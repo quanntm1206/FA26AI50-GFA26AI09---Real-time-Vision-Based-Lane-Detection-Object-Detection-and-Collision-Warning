@@ -1,0 +1,41 @@
+{
+  "phase": "confirmation",
+  "dataset": {
+    "name": "BDD100K",
+    "train_manifest": "manifests/bdd100k_train.json",
+    "validation_manifest": "manifests/bdd100k_val.json"
+  },
+  "training": {
+    "max_epochs": 100,
+    "patience": 15,
+    "imgsz": 640,
+    "augmentation_profile": "shared_bdd100k_v1",
+    "seeds": [17, 29, 43]
+  },
+  "candidates": [
+    {
+      "plan_name": "YOLOv10n",
+      "checkpoint": "yolov10n.pt",
+      "auto_download": false,
+      "batch": 16,
+      "accumulate": 1,
+      "effective_batch": 16
+    },
+    {
+      "plan_name": "YOLOv10s",
+      "checkpoint": "yolov10s.pt",
+      "auto_download": false,
+      "batch": 16,
+      "accumulate": 1,
+      "effective_batch": 16
+    },
+    {
+      "plan_name": "YOLOv10m",
+      "checkpoint": "yolov10m.pt",
+      "auto_download": false,
+      "batch": 16,
+      "accumulate": 1,
+      "effective_batch": 16
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "camera_id": "front-camera-example",
+  "image_width": 1280,
+  "image_height": 720,
+  "fx": 1000.0,
+  "fy": 1000.0,
+  "cx": 640.0,
+  "cy": 360.0,
+  "distortion_coefficients": [0.0, 0.0, 0.0, 0.0, 0.0],
+  "camera_height_m": 1.5,
+  "camera_pitch_deg": 0.0,
+  "camera_yaw_deg": 0.0,
+  "camera_roll_deg": 0.0,
+  "camera_offset_from_vehicle_center_m": 1.0,
+  "calibration_method": "REPLACE_WITH_MEASURED_METHOD",
+  "calibration_error": 0.0
+}

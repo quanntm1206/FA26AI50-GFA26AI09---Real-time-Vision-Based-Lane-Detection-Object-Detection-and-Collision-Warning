@@ -1,0 +1,20 @@
+name: adas-lane-baselines
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python>=3.10,<3.13
+  - numpy>=1.24
+  - pillow
+  - pytorch
+  - torchvision
+  - pytorch-cuda=12.1
+  - pytest
+  - jupyterlab
+  - nbconvert
+  - ipykernel
+  - tensorboard
+  - pip
+  - pip:
+      - opencv-python>=4.8

@@ -1,0 +1,29 @@
+{
+  "name": "lstr_culane_transformer",
+  "kind": "external_repository",
+  "paper_url": "https://arxiv.org/abs/2011.04233",
+  "official_repo_url": "https://github.com/liuruijin17/LSTR",
+  "revision": {
+    "value": "80874dbbc5d72d14e395b3a6dcc2b648b498acfe",
+    "status": "verified"
+  },
+  "branch": "culane",
+  "repository_path": "external/lane/lstr",
+  "dataset": "CULane official train/val/test",
+  "training_protocol": {
+    "screening_epochs": 15,
+    "batch_size": 16,
+    "seed": 17,
+    "input_size": [295, 820],
+    "optimizer": "Adam",
+    "learning_rate": 0.0001,
+    "checkpoint_every_epoch": true,
+    "selection_split": "val",
+    "final_split": "test"
+  },
+  "readiness": {
+    "status": "ready",
+    "reason": "Official CULane branch is pinned; modern torchvision compatibility patch and WSL CUDA smoke passed."
+  },
+  "notes": "Official CULane README reports an untuned F-measure around 0.64. LSTR is included as a lightweight transformer architecture baseline, not as a presumed replacement for CLRNet."
+}

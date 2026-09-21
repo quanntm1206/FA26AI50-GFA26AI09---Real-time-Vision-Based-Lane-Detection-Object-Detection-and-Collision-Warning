@@ -1,0 +1,18 @@
+{
+  "protocol": "ttc_methods_v1",
+  "reference_method": "linear_regression",
+  "closing_epsilon_mps": 0.05,
+  "methods": [
+    {"name": "finite_difference", "minimum_observations": 2},
+    {"name": "linear_regression", "minimum_observations": 2},
+    {"name": "theil_sen", "minimum_observations": 2},
+    {
+      "name": "kalman_constant_velocity",
+      "minimum_observations": 2,
+      "process_noise": 0.05,
+      "measurement_noise": 1.0
+    }
+  ],
+  "oracle_is_upper_bound_only": true,
+  "missing_ttc": null
+}

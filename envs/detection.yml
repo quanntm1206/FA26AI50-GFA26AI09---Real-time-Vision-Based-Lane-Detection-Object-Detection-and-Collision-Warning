@@ -1,0 +1,19 @@
+name: adas-detection
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+dependencies:
+  - python=3.10
+  - numpy
+  - pillow
+  - pytorch
+  - torchvision
+  - pytorch-cuda=12.1
+  - jupyter
+  - nbconvert
+  - tensorboard
+  - pytest
+  - pip
+  - pip:
+      - ultralytics

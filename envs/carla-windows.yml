@@ -1,0 +1,11 @@
+name: adas-carla
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - numpy
+  - pillow
+  - jupyter
+  - nbconvert
+  - pytest

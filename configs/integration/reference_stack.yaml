@@ -1,0 +1,36 @@
+{
+  "name": "quan_frozen_reference_stack_v1",
+  "status": "structural_smoke_ready",
+  "lane": {
+    "model": "UFLD-R18",
+    "revision": "353df107756b8c03c22c27201e33fc63d84ecfe6",
+    "checkpoint_sha256": "7cb18e128fda9f7f6be36a338dd8e7a2a948ce2a03dad878f0e651409b4a5b51"
+  },
+  "detection": {
+    "model": "YOLOv10s",
+    "revision": "453c6e38a51e9d1d5a2aa5fb7f1014a711913397",
+    "checkpoint_sha256": "96af3fc7c7169abcc4867f3e3088b761bb33cf801283c2ec05f9703d63a0ba77",
+    "checkpoint_scope": "official_COCO_provisional_until_BDD100K_reference_freeze"
+  },
+  "tracking": {
+    "model": "ByteTrack",
+    "official_revision": "d1bf0191adff59bc8fcfeaa0b33d3d1642552a99",
+    "integration_implementation": "YOLOv10 repository packaged ByteTrack tracker config"
+  },
+  "depth": {
+    "model": "Depth Anything V2 Metric Outdoor Small",
+    "revision": "a561b849ebae10a6f5ef49e26c83cbbcd36c71bf",
+    "checkpoint_sha256": "9203e538d35255c90dda4b7fedb47ff33fe725497bcca3b1e53b3a65ee63f0cb",
+    "max_depth_m": 80
+  },
+  "ttc": {
+    "method": "theil_sen",
+    "source": "track_id + object median metric depth history",
+    "null_when_not_closing": true
+  },
+  "protected": true,
+  "notes": [
+    "Do not use the structural smoke as a joint accuracy claim.",
+    "Replace only the provisional detector checkpoint through a reviewed reference-stack freeze."
+  ]
+}

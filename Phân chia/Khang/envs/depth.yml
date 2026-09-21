@@ -1,0 +1,24 @@
+name: adas-depth
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - numpy=1.26
+  - scipy
+  - pillow
+  - matplotlib
+  - opencv
+  - jupyterlab
+  - ipykernel
+  - nbconvert
+  - tensorboard
+  - pytest
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.11.0+cu128
+      - torchvision==0.26.0+cu128
+      - huggingface-hub>=0.22
+      - open3d
+      - timm
+      - tqdm

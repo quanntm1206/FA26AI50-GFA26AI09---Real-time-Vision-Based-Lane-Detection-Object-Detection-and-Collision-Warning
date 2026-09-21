@@ -1,0 +1,38 @@
+{
+  "experiment": "p121_synthetic_pretraining_v1",
+  "task": "detect",
+  "dataset": {
+    "name": "Vietnam_P121_CUSTOM",
+    "source_kind": "synthetic_train_only",
+    "root_env": "ADAS_DATA_ROOT",
+    "data_yaml": "staging/Vietnam_P121_CUSTOM/yolo_train_v2/data_train_only.yaml",
+    "validation_split": null,
+    "test_split": null
+  },
+  "model": {
+    "family": "YOLOv10",
+    "variant": "YOLOv10s",
+    "checkpoint_root_env": "ADAS_CHECKPOINT_ROOT",
+    "checkpoint": "detection/yolov10s.pt",
+    "auto_download": false
+  },
+  "training": {
+    "epochs": 50,
+    "imgsz": 640,
+    "batch": 16,
+    "workers": 8,
+    "seed": 17,
+    "device": 0,
+    "amp": true,
+    "deterministic": true,
+    "validation_enabled": false
+  },
+  "artifacts": {
+    "root": "artifacts/detection/p121_pretraining",
+    "run_name": "yolov10s_synthetic_v2"
+  },
+  "reporting": {
+    "final_metrics_allowed": false,
+    "warning": "Synthetic-only results are training diagnostics, not a real-world benchmark."
+  }
+}

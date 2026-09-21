@@ -1,0 +1,40 @@
+name: adas-lane-baselines
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip=25.2
+  - setuptools=80.9
+  - wheel=0.45
+  - numpy=1.26.4
+  - pillow=11.3
+  - scipy=1.16
+  - pandas=2.3
+  - scikit-learn=1.7
+  - scikit-image=0.25
+  - matplotlib=3.10
+  - opencv=4.12
+  - pyyaml=6.0
+  - tqdm=4.67
+  - pytest=8.4
+  - jupyterlab=4.4
+  - nbconvert=7.16
+  - ipykernel=6.30
+  - tensorboard=2.20
+  - packaging
+  - cmake
+  - ninja
+  - make
+  - pkg-config
+  - gcc_linux-64=13
+  - gxx_linux-64=13
+  - cuda-nvcc=12.8
+  - cuda-cudart-dev=12.8
+  - pip:
+      - h5py>=3.11
+      - imgaug==0.4.0
+      - pathos==0.3.5
+      - progressbar2>=4.5
+      - tabulate==0.9.0
+      - thop==0.1.1.post2209072238
+      - ujson>=5.10

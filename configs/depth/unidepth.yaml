@@ -1,0 +1,11 @@
+{
+  "name": "unidepth",
+  "repository_url": "https://github.com/lpiccinelli-eth/UniDepth",
+  "paper_url": "https://doi.org/10.1109/CVPR52733.2024.00963",
+  "revision": "PIN_BEFORE_TRAINING",
+  "checkpoint": "checkpoints/unidepth-smallest-compatible.pth",
+  "scale_type": "metric",
+  "units": "m",
+  "auto_download": false,
+  "command": []
+}

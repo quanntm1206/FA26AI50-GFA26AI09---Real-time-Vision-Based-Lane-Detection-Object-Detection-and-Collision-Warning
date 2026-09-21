@@ -1,0 +1,26 @@
+{
+  "name": "depth_anything_v2_metric",
+  "repository_url": "https://github.com/DepthAnything/Depth-Anything-V2",
+  "paper_url": "https://arxiv.org/abs/2406.09414",
+  "revision": "a561b849ebae10a6f5ef49e26c83cbbcd36c71bf",
+  "checkpoint": "metric_depth/checkpoints/depth_anything_v2_metric_vkitti_vits.pth",
+  "scale_type": "metric",
+  "units": "m",
+  "auto_download": false,
+  "command": [
+    "python",
+    "{repo}/metric_depth/run.py",
+    "--encoder",
+    "vits",
+    "--load-from",
+    "{checkpoint}",
+    "--max-depth",
+    "80",
+    "--img-path",
+    "{input}",
+    "--outdir",
+    "{output}",
+    "--save-numpy",
+    "--pred-only"
+  ]
+}

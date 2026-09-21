@@ -1,0 +1,25 @@
+{
+  "name": "laneatt",
+  "kind": "external_repository",
+  "paper_url": "https://arxiv.org/abs/2009.13568",
+  "official_repo_url": "https://github.com/lucastabelini/LaneATT",
+  "revision": {
+    "value": "TODO_PIN_VERIFIED_COMMIT",
+    "status": "placeholder"
+  },
+  "repository_path": null,
+  "checkpoint_path": null,
+  "command": [],
+  "readiness": {
+    "status": "blocked",
+    "reason": "Pin a reviewed revision and configure local repository, checkpoint, and command values."
+  },
+  "expected_output": {
+    "format": "culane_lines",
+    "coordinate_space": "pixel_xy",
+    "one_file_per_frame": true,
+    "row_schema": "x1 y1 x2 y2 ...",
+    "path": "predictions"
+  },
+  "notes": "No download or upstream command is assumed. Pin a reviewed commit, set local paths, and configure the official inference command before load()."
+}

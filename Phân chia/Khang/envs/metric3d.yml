@@ -1,0 +1,31 @@
+name: adas-metric3d
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - pip
+  - numpy=1.26
+  - scipy
+  - pillow
+  - matplotlib
+  - opencv
+  - cmake
+  - ninja
+  - ipykernel
+  - pytest
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.11.0+cu128
+      - torchvision==0.26.0+cu128
+      - DateTime
+      - HTML4Vision
+      - imagecorruptions
+      - imgaug
+      - iopath
+      - plyfile
+      - tensorboardX
+      - timm
+      - tqdm
+
+# Intentionally omit the upstream legacy torch/xformers pins and mmcv.
+# Validate modern Blackwell-compatible builds before marking Metric3D READY.

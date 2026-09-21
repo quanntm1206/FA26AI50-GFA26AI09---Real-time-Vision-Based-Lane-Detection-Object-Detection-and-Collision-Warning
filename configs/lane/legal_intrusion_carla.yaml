@@ -1,0 +1,16 @@
+{
+  "protocol_version": "1.0",
+  "offsets_cm": [-50, -30, -20, -10, -5, 0, 5, 10, 20, 30, 50],
+  "modes": ["oracle", "predicted"],
+  "scenarios": [
+    {"id": "white-solid-straight-day", "lane_case": "white_solid", "geometry": "straight", "surface": "flat", "weather": "day"},
+    {"id": "white-dashed-straight-day", "lane_case": "white_dashed", "geometry": "straight", "surface": "flat", "weather": "day"},
+    {"id": "yellow-solid-straight-day", "lane_case": "yellow_solid", "geometry": "straight", "surface": "flat", "weather": "day"},
+    {"id": "double-yellow-ego-dashed-day", "lane_case": "double_yellow_ego_dashed", "geometry": "straight", "surface": "flat", "weather": "day"},
+    {"id": "double-yellow-ego-solid-day", "lane_case": "double_yellow_ego_solid", "geometry": "straight", "surface": "flat", "weather": "day"},
+    {"id": "white-solid-curve-day", "lane_case": "white_solid", "geometry": "curve", "surface": "flat", "weather": "day"},
+    {"id": "yellow-solid-curve-rain", "lane_case": "yellow_solid", "geometry": "curve", "surface": "flat", "weather": "rain"},
+    {"id": "white-solid-straight-slope", "lane_case": "white_solid", "geometry": "straight", "surface": "slope", "weather": "day"},
+    {"id": "double-yellow-ego-solid-night", "lane_case": "double_yellow_ego_solid", "geometry": "straight", "surface": "flat", "weather": "night"}
+  ]
+}

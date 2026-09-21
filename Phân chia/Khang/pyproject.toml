@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "adas-baselines"
+version = "0.1.0"
+description = "Shared contracts and artifact utilities for reproducible ADAS baselines"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+adas-baselines = "adas_baselines.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,20 @@
+# Local datasets and generated experiment outputs
+Data/
+artifacts/**
+!artifacts/.gitkeep
+checkpoints/
+external/
+
+# Python and notebook caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.fastembed_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Environments and editor state
+.venv/
+.env
+.vscode/
+.idea/

@@ -1,0 +1,13 @@
+{
+  "dataset": "kitti_depth_selection",
+  "split": "val_selection_cropped",
+  "min_depth_m": 0.001,
+  "max_depth_m": 80.0,
+  "metrics": ["mae", "abs_rel", "sq_rel", "rmse", "rmse_log", "delta1", "delta2", "delta3", "valid_ratio"],
+  "runtime": {
+    "warmup_runs": 1,
+    "measured_runs": 5,
+    "target_hardware": "RTX 4060 Laptop",
+    "report_percentiles": [50, 95]
+  }
+}

@@ -1,0 +1,35 @@
+name: adas-unidepth
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - numpy>=2.0
+  - scipy
+  - pillow>=10.2
+  - matplotlib
+  - opencv
+  - h5py>=3.10
+  - pandas
+  - pytables
+  - ipykernel
+  - pytest
+  - pip:
+      - --extra-index-url https://download.pytorch.org/whl/cu128
+      - torch==2.11.0+cu128
+      - torchvision==0.26.0+cu128
+      - torchaudio==2.11.0+cu128
+      - einops>=0.7
+      - gradio
+      - huggingface-hub>=0.22
+      - imageio
+      - protobuf>=4.25.3
+      - tabulate
+      - termcolor
+      - timm
+      - tqdm
+      - trimesh
+      - wandb
+
+# xformers is a compatibility gate on RTX 50-series GPUs. Install it only after
+# confirming that its wheel does not replace the pinned torch/cu128 packages.

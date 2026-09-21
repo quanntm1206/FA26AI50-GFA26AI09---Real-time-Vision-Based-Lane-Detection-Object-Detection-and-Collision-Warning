@@ -1,0 +1,11 @@
+{
+  "name": "metric3d",
+  "repository_url": "https://github.com/YvanYin/Metric3D",
+  "paper_url": "https://doi.org/10.1109/ICCV51070.2023.00830",
+  "revision": "PIN_BEFORE_TRAINING",
+  "checkpoint": "checkpoints/metric3d-smallest-compatible.pth",
+  "scale_type": "metric",
+  "units": "m",
+  "auto_download": false,
+  "command": []
+}

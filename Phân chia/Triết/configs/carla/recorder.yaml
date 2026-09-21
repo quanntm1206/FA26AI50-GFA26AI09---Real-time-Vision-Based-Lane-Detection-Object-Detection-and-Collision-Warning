@@ -1,0 +1,10 @@
+{
+  "mode": "predicted",
+  "sensors": ["rgb", "depth", "collision"],
+  "record_ground_truth_separately": true,
+  "output": {
+    "frames": "artifacts/carla/frames.jsonl",
+    "oracle": "artifacts/carla/oracle.jsonl"
+  },
+  "scenario_fields": ["scenario_id", "seed", "town", "weather", "route_id"]
+}

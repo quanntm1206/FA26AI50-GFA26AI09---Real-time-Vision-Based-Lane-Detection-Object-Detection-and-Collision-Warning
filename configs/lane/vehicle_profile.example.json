@@ -1,0 +1,8 @@
+{
+  "vehicle_profile_id": "vehicle-example",
+  "vehicle_width_m": 1.8,
+  "vehicle_length_m": 4.4,
+  "camera_lateral_offset_m": 0.0,
+  "front_axle_offset_m": 1.2,
+  "ego_footprint_polygon_m": [[2.2, 0.9], [2.2, -0.9], [-2.2, -0.9], [-2.2, 0.9]]
+}

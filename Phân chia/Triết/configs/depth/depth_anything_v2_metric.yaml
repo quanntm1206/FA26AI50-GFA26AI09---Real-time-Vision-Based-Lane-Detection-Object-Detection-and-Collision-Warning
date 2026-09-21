@@ -1,0 +1,11 @@
+{
+  "name": "depth_anything_v2_metric",
+  "repository_url": "https://github.com/DepthAnything/Depth-Anything-V2",
+  "paper_url": "https://arxiv.org/abs/2406.09414",
+  "revision": "PIN_BEFORE_TRAINING",
+  "checkpoint": "checkpoints/depth_anything_v2_metric_outdoor_small.pth",
+  "scale_type": "metric",
+  "units": "m",
+  "auto_download": false,
+  "command": []
+}
