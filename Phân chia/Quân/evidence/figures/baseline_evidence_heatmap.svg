@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+<rect width="100%" height="100%" fill="#f5f1e8"/>
+<text x="70.00" y="55.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" text-anchor="start" dominant-baseline="middle">Baseline evidence completeness</text>
+<text x="70.00" y="92.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" dominant-baseline="middle">Green=available/pass, amber=partial/external, gray=N/A, red=missing</text>
+<text x="332.50" y="145.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">Canonical</text>
+<text x="477.50" y="145.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">Raw eval</text>
+<text x="622.50" y="145.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">Config/ckpt</text>
+<text x="767.50" y="145.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">Runtime</text>
+<text x="912.50" y="145.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">3 seeds</text>
+<text x="1057.50" y="145.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">Scenario</text>
+<text x="1202.50" y="145.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle">Repo portable</text>
+<text x="235.00" y="221.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" dominant-baseline="middle">CLRNet-R18</text>
+<rect x="264.00" y="184.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="332.50" y="221.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="409.00" y="184.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="477.50" y="221.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="554.00" y="184.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="622.50" y="221.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="699.00" y="184.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="767.50" y="221.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="844.00" y="184.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="912.50" y="221.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="989.00" y="184.00" width="137.00" height="70.00" rx="8" fill="#b64b42" stroke="none" stroke-width="1"/>
+<text x="1057.50" y="221.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">MISSING</text>
+<rect x="1134.00" y="184.00" width="137.00" height="70.00" rx="8" fill="#b58a2b" stroke="none" stroke-width="1"/>
+<text x="1202.50" y="221.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PARTIAL</text>
+<text x="235.00" y="303.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" dominant-baseline="middle">RESA-R50</text>
+<rect x="264.00" y="266.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="332.50" y="303.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="409.00" y="266.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="477.50" y="303.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="554.00" y="266.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="622.50" y="303.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="699.00" y="266.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="767.50" y="303.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="844.00" y="266.00" width="137.00" height="70.00" rx="8" fill="#aaa59b" stroke="none" stroke-width="1"/>
+<text x="912.50" y="303.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">N/A</text>
+<rect x="989.00" y="266.00" width="137.00" height="70.00" rx="8" fill="#b64b42" stroke="none" stroke-width="1"/>
+<text x="1057.50" y="303.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">MISSING</text>
+<rect x="1134.00" y="266.00" width="137.00" height="70.00" rx="8" fill="#b58a2b" stroke="none" stroke-width="1"/>
+<text x="1202.50" y="303.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PARTIAL</text>
+<text x="235.00" y="385.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" dominant-baseline="middle">LaneATT-R18</text>
+<rect x="264.00" y="348.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="332.50" y="385.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="409.00" y="348.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="477.50" y="385.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="554.00" y="348.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="622.50" y="385.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="699.00" y="348.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="767.50" y="385.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="844.00" y="348.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="912.50" y="385.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="989.00" y="348.00" width="137.00" height="70.00" rx="8" fill="#b64b42" stroke="none" stroke-width="1"/>
+<text x="1057.50" y="385.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">MISSING</text>
+<rect x="1134.00" y="348.00" width="137.00" height="70.00" rx="8" fill="#b58a2b" stroke="none" stroke-width="1"/>
+<text x="1202.50" y="385.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PARTIAL</text>
+<text x="235.00" y="467.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" dominant-baseline="middle">UFLD-R18</text>
+<rect x="264.00" y="430.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="332.50" y="467.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="409.00" y="430.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="477.50" y="467.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="554.00" y="430.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="622.50" y="467.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="699.00" y="430.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="767.50" y="467.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="844.00" y="430.00" width="137.00" height="70.00" rx="8" fill="#aaa59b" stroke="none" stroke-width="1"/>
+<text x="912.50" y="467.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">N/A</text>
+<rect x="989.00" y="430.00" width="137.00" height="70.00" rx="8" fill="#b64b42" stroke="none" stroke-width="1"/>
+<text x="1057.50" y="467.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">MISSING</text>
+<rect x="1134.00" y="430.00" width="137.00" height="70.00" rx="8" fill="#b58a2b" stroke="none" stroke-width="1"/>
+<text x="1202.50" y="467.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PARTIAL</text>
+<text x="235.00" y="549.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" dominant-baseline="middle">LSTR Transformer</text>
+<rect x="264.00" y="512.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="332.50" y="549.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="409.00" y="512.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="477.50" y="549.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="554.00" y="512.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="622.50" y="549.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="699.00" y="512.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="767.50" y="549.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="844.00" y="512.00" width="137.00" height="70.00" rx="8" fill="#aaa59b" stroke="none" stroke-width="1"/>
+<text x="912.50" y="549.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">N/A</text>
+<rect x="989.00" y="512.00" width="137.00" height="70.00" rx="8" fill="#b64b42" stroke="none" stroke-width="1"/>
+<text x="1057.50" y="549.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">MISSING</text>
+<rect x="1134.00" y="512.00" width="137.00" height="70.00" rx="8" fill="#b58a2b" stroke="none" stroke-width="1"/>
+<text x="1202.50" y="549.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PARTIAL</text>
+<text x="235.00" y="631.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="end" dominant-baseline="middle">Canny-ROI-Hough</text>
+<rect x="264.00" y="594.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="332.50" y="631.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="409.00" y="594.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="477.50" y="631.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="554.00" y="594.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="622.50" y="631.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="699.00" y="594.00" width="137.00" height="70.00" rx="8" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="767.50" y="631.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PASS</text>
+<rect x="844.00" y="594.00" width="137.00" height="70.00" rx="8" fill="#aaa59b" stroke="none" stroke-width="1"/>
+<text x="912.50" y="631.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">N/A</text>
+<rect x="989.00" y="594.00" width="137.00" height="70.00" rx="8" fill="#b64b42" stroke="none" stroke-width="1"/>
+<text x="1057.50" y="631.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">MISSING</text>
+<rect x="1134.00" y="594.00" width="137.00" height="70.00" rx="8" fill="#b58a2b" stroke="none" stroke-width="1"/>
+<text x="1202.50" y="631.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="700" text-anchor="middle" dominant-baseline="middle">PARTIAL</text>
+</svg>

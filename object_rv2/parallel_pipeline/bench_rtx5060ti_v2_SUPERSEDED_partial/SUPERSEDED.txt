@@ -1,0 +1,1 @@
+Superseded: stopped after 4 runs; live-mode parallel e2e was inflated by up to one frame period because fusion did not run while the producer waited for the next camera frame. Fixed in runner (wait_for_camera) -> see bench_rtx5060ti_v3.

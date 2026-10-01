@@ -1,0 +1,105 @@
+{
+  "condition_review": {
+    "lighting": [
+      "day",
+      "night",
+      "tunnel",
+      "unknown"
+    ],
+    "occlusion": [
+      "none",
+      "partial",
+      "heavy",
+      "unknown"
+    ],
+    "paint_quality": [
+      "good",
+      "worn",
+      "ambiguous",
+      "unknown"
+    ],
+    "road_geometry": [
+      "straight",
+      "curve",
+      "intersection",
+      "unknown"
+    ],
+    "weather": [
+      "clear",
+      "rain",
+      "fog",
+      "unknown"
+    ]
+  },
+  "human_annotation": {
+    "adjudication_required_for_disagreement": true,
+    "independent_annotators": 2,
+    "machine_legal_attributes_visible": false,
+    "preannotation": "geometry_only",
+    "review_ratio_train": 0.2,
+    "review_ratio_val": 1.0
+  },
+  "ontology": {
+    "color": [
+      "white",
+      "yellow",
+      "other",
+      "unknown"
+    ],
+    "direction_role": [
+      "same_direction_separator",
+      "opposite_direction_divider",
+      "road_edge",
+      "unknown"
+    ],
+    "ego_relation": [
+      "left_boundary",
+      "right_boundary",
+      "other"
+    ],
+    "multiplicity": [
+      "single",
+      "double",
+      "unknown"
+    ],
+    "review_status": [
+      "pending",
+      "approved",
+      "rejected"
+    ],
+    "style": [
+      "solid",
+      "dashed",
+      "unknown"
+    ]
+  },
+  "pilot": {
+    "excluded_splits": [
+      "test"
+    ],
+    "max_frames_per_scene": 3,
+    "quality_minimums_by_split": {
+      "train": {
+        "high": 5,
+        "medium": 5,
+        "unresolved": 10
+      },
+      "val": {
+        "unresolved": 5
+      }
+    },
+    "split_targets": {
+      "train": 80,
+      "val": 20
+    },
+    "total_frames": 100
+  },
+  "protected_interfaces": {
+    "group_key": "scene_cluster",
+    "no_test_feedback": true,
+    "sealed_split": "test",
+    "split_field": "split"
+  },
+  "protocol_id": "quan-lane-legal-pilot-v1",
+  "seed": 20260918
+}

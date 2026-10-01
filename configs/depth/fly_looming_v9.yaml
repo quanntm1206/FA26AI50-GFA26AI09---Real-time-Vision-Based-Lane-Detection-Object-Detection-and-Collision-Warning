@@ -1,0 +1,93 @@
+{
+  "schema": "fly_looming_public_ttc_experiment",
+  "schema_version": 1,
+  "protocol_version": "v9",
+  "status": "preregistered",
+  "artifact_root": "artifacts/depth/looming_v9",
+  "experimental_method_id": "looming_time_to_contact_experimental",
+  "registered_in_ttc_methods": false,
+  "source_v8": {
+    "run": "artifacts/depth/looming_v8/fly_looming_v8_dev_20260930_100516",
+    "conclusion": "reject",
+    "ttc_predictions": "artifacts/depth/looming_v8/fly_looming_v8_dev_20260930_100516/ttc_predictions.jsonl",
+    "ttc_predictions_sha256": "7a961f4771fd9e9eb747a69bcc4df666800b8287c555297f9acf84113e84ed3f",
+    "final_summary": "artifacts/depth/looming_v8/fly_looming_v8_dev_20260930_100516/final_summary.json",
+    "final_summary_sha256": "3ccb83bdd2a1c01afdbc8f345a89442a53b410d76f3cdf9f64511f91d1eb0e5c"
+  },
+  "controlled_change": {
+    "id": "conservative_baseline_looming_hybrid_v9",
+    "single_hypothesis": true,
+    "baseline_method": "finite_difference",
+    "formula": "baseline when looming is null or >= baseline; otherwise baseline - alpha*(baseline-looming)",
+    "never_increase_baseline_ttc": true,
+    "fallback_to_baseline": true,
+    "future_frames_for_features": false,
+    "statement": "A conservative full-coverage hybrid can use V8 looming only to lower an overestimated finite-difference TTC, preserving existing warnings while improving accuracy."
+  },
+  "selection": {
+    "unit": "scene",
+    "method": "leave-one-scene-out",
+    "alpha_grid": [
+      0.0,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "ranking": "lowest training-scene MAE, then RMSE, then smaller alpha",
+    "no_validation_tuning": true
+  },
+  "attribution_ablation": {
+    "id": "baseline_only_multiplicative_recalibration",
+    "scale_grid": [
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "selection": "same leave-one-scene-out protocol",
+    "gate": "hybrid must beat baseline-only recalibration on both MAE and RMSE"
+  },
+  "calibration": {
+    "bootstrap": {
+      "unit": "scene",
+      "repetitions": 2000,
+      "confidence_level": 0.95,
+      "seed": 17
+    }
+  },
+  "gates": {
+    "minimum_finite_events": 200,
+    "minimum_sequences": 10,
+    "minimum_coverage": 0.8,
+    "minimum_mae_improvement_fraction": 0.05,
+    "minimum_rmse_improvement_fraction": 0.05,
+    "bootstrap_improvement_lower_bound": 0.0,
+    "maximum_dangerous_recall_regression_pp": 1.0,
+    "maximum_false_warning_relative_increase": 0.1,
+    "maximum_subgroup_missed_danger_regression_pp": 5.0,
+    "detector_p95_ms_max": 10.0,
+    "incremental_rss_mb_max": 100.0,
+    "runtime_median_drift_fraction_max": 0.1,
+    "require_looming_attribution": true
+  },
+  "warning_protocol": {
+    "dangerous_ttc_seconds": 3.0,
+    "warning_ttc_seconds": 1.5,
+    "looming_must_not_suppress_existing_warning": true,
+    "outside_ego_path_forward_warning": false
+  },
+  "runtime": {
+    "warmup_rows": 50,
+    "measured_rows": 1000,
+    "repeats": 3,
+    "inherited_detector_runtime": "artifacts/depth/looming_v7/fly_looming_v7_dev_20260930_093100/runtime.json"
+  },
+  "hypothesis": {
+    "failure_taxonomy": "V8 reduced RMSE on finite cases but coverage fell to 43.81% and dangerous recall regressed. The finite-difference baseline has positive TTC bias and 100% coverage.",
+    "single_change": "use V8 looming as a conservative downward correction to finite_difference with full baseline fallback; do not alter feature extraction or TTC registry.",
+    "expected_result": "100% coverage, no dangerous-recall regression, and >=5% MAE/RMSE improvement attributable to looming rather than baseline-only scaling."
+  }
+}

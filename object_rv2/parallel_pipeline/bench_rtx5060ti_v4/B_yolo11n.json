@@ -1,0 +1,144 @@
+{
+  "schema": "object-rv2-parallel-v3",
+  "dummy": false,
+  "models": [
+    "lane_ufld_onnx",
+    "object_yolo11n",
+    "depth_da2_small"
+  ],
+  "backend_info": {
+    "lane_ufld_onnx": {
+      "onnx_providers_active": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ]
+    },
+    "object_yolo11n": {},
+    "depth_da2_small": {
+      "depth_impl": "direct",
+      "depth_input_wh": [
+        644,
+        364
+      ],
+      "dtype": "torch.float16"
+    }
+  },
+  "stale_ms": 300.0,
+  "source_fps": 30.0,
+  "every": {},
+  "max_inflight": 2,
+  "runs": {
+    "sequential": {
+      "frames": 199,
+      "wall_s": 6.657,
+      "throughput_fps": 29.89,
+      "e2e_ms_from_capture": {
+        "p50": 24.069,
+        "p95": 46.273,
+        "mean": 27.592,
+        "n": 199
+      },
+      "per_model_infer_ms": {
+        "depth_da2_small": {
+          "p50": 8.971,
+          "p95": 19.635,
+          "mean": 10.001,
+          "n": 199
+        },
+        "lane_ufld_onnx": {
+          "p50": 5.513,
+          "p95": 6.857,
+          "mean": 5.625,
+          "n": 199
+        },
+        "object_yolo11n": {
+          "p50": 9.131,
+          "p95": 23.942,
+          "mean": 10.241,
+          "n": 199
+        }
+      },
+      "per_model_age_ms": {
+        "depth_da2_small": {
+          "p50": 24.069,
+          "p95": 46.273,
+          "mean": 27.592,
+          "n": 199
+        },
+        "lane_ufld_onnx": {
+          "p50": 24.069,
+          "p95": 46.273,
+          "mean": 27.592,
+          "n": 199
+        },
+        "object_yolo11n": {
+          "p50": 24.069,
+          "p95": 46.273,
+          "mean": 27.592,
+          "n": 199
+        }
+      },
+      "degraded_frames": 0,
+      "reason_counts": {},
+      "dropped_frames": 1,
+      "offered_frames": 200
+    },
+    "parallel": {
+      "frames": 199,
+      "wall_s": 6.668,
+      "throughput_fps": 29.84,
+      "e2e_ms_from_capture": {
+        "p50": 26.834,
+        "p95": 33.286,
+        "mean": 27.065,
+        "n": 199
+      },
+      "per_model_infer_ms": {
+        "depth_da2_small": {
+          "p50": 26.426,
+          "p95": 32.894,
+          "mean": 26.377,
+          "n": 199
+        },
+        "lane_ufld_onnx": {
+          "p50": 5.946,
+          "p95": 7.528,
+          "mean": 6.188,
+          "n": 199
+        },
+        "object_yolo11n": {
+          "p50": 15.202,
+          "p95": 18.72,
+          "mean": 15.789,
+          "n": 199
+        }
+      },
+      "per_model_age_ms": {
+        "depth_da2_small": {
+          "p50": 26.834,
+          "p95": 33.286,
+          "mean": 27.065,
+          "n": 199
+        },
+        "lane_ufld_onnx": {
+          "p50": 26.834,
+          "p95": 33.286,
+          "mean": 27.065,
+          "n": 199
+        },
+        "object_yolo11n": {
+          "p50": 26.834,
+          "p95": 33.286,
+          "mean": 27.065,
+          "n": 199
+        }
+      },
+      "degraded_frames": 0,
+      "reason_counts": {},
+      "dropped_frames": 1,
+      "offered_frames": 200
+    }
+  },
+  "speedup_throughput": 0.998,
+  "gpu_peak_allocated_mb_torch": 277.5
+}

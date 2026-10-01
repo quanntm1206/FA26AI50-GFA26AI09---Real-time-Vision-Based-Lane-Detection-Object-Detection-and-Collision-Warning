@@ -1,0 +1,51 @@
+{
+  "schema": "object-rv2-result-v1",
+  "model": "yolov10n",
+  "run_name": "yolov10n_seed17_smoke",
+  "smoke": true,
+  "created_utc": "2026-10-01T18:38:40.587162+00:00",
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.171",
+    "cuda_available": true,
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_mem_gb": 17.1
+  },
+  "protocol_sha256": "79bcf993a88faf6f86a8205235ce81da578d6167f036522f69c7ff9835c4ebeb",
+  "overrides": {},
+  "pretrained_weights_sha256": "11287ed0735678e7ba1ac2a9b3098c049155b3fde123992e724c1264bcc16b6f",
+  "data_yaml": "/home/admin_mugen/object_rv2_data/bdd100k_det_yolo/data.yaml",
+  "metrics_val": {
+    "mAP50": 2.1392244356381525e-05,
+    "mAP50_95": 1.5430528383344995e-05,
+    "precision": 1.525429314791886e-05,
+    "recall": 0.006881848431451941,
+    "per_class_mAP50_95": {
+      "rider": 4.428925831970496e-07,
+      "car": 0.0,
+      "truck": 0.0,
+      "bus": 0.0,
+      "train": 0.0,
+      "traffic light": 0.0,
+      "traffic sign": 0.00010757080610021788
+    }
+  },
+  "speed_ms_this_machine": {
+    "preprocess": 0.25736007209925443,
+    "inference": 1.1315411501996095,
+    "loss": 0.0003003513996191032,
+    "postprocess": 0.8959984817993245
+  },
+  "speed_note": "machine-specific; use benchmark_latency.py on one common machine for the paper table",
+  "params": 2710940,
+  "gflops": 8.471296,
+  "best_pt": {
+    "path": "/home/admin_mugen/object_rv2_smoke/runs/yolov10n_seed17_smoke/weights/best.pt",
+    "bytes": 5729722,
+    "sha256": "d3b9de737d35cf94d08513fe30001958636047543006e2f4c15b6d7c25d65ded"
+  },
+  "train_wall_s": 225.2
+}
