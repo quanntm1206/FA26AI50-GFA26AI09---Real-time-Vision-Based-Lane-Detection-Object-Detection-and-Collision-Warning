@@ -1,0 +1,23 @@
+{
+ "rule": "two lowest Town05 road ids, lane -1 >=120 m, both markings painted at s=15 m, excluding used {5,19,24,30,37,38,45}",
+ "routes": [
+  {
+   "name": "road9",
+   "road_id": 9,
+   "lane_id": -1,
+   "station_m": 15,
+   "length_m": 120.0,
+   "left": "Broken",
+   "right": "Broken"
+  },
+  {
+   "name": "road20",
+   "road_id": 20,
+   "lane_id": -1,
+   "station_m": 15,
+   "length_m": 214.0,
+   "left": "Solid",
+   "right": "Solid"
+  }
+ ]
+}
