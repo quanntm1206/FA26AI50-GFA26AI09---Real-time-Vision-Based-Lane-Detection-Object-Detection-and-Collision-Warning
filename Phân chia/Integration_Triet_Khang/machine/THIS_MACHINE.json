@@ -1,4 +1,4 @@
 {
-  "machine": null,
-  "note": "base branch: no machine"
+  "machine": "machine_2_medium",
+  "note": "VỪA (mid GPU, >= 8 GB VRAM) -> yolo11s, yolo11s-seg; branch object/machine-2-medium-yolo11s"
 }
