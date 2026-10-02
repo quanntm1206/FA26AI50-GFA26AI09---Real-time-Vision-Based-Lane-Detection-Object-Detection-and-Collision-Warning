@@ -41,7 +41,7 @@ Bước tiếp theo:
 
 ## 1c. Cập nhật cuối 2026-10-02: đã chạy đủ mọi phase A→F → **NO-GO ở gate predictor**
 
-Decision: `E:\FA26AI71_Quanrtifacts\lane\intrusion_next\cm_goal_decision_20261002\decision_v1.json` (`acaf0e79…04dc`). Bản copy trong repo: `scripts/quan_near_wheel_20261002/goal_decision_cm_v1.json`.
+Decision: `E:\FA26AI71_Quan\artifacts\lane\intrusion_next\cm_goal_decision_20261002\decision_v1.json` (`acaf0e79…04dc`). Bản copy trong repo: `scripts/quan_near_wheel_20261002/goal_decision_cm_v1.json`.
 
 | Gate | Kết quả |
 |---|---|
