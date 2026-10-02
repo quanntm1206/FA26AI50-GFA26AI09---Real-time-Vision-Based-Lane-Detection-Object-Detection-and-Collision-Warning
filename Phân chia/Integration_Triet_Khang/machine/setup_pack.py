@@ -1,0 +1,87 @@
+"""Extract one YOLO dataset pack (bdd100k_det_yolo_v1.zip or bdd100k_insseg_yolo_v1.zip), verify SHA-256, write data.yaml.
+
+Usage: python setup_pack.py --zip <pack.zip> --dest <work>/datasets
+The expected sha256 comes from <pack>.zip.sha256.json next to the zip and must equal protocol/dataset_registry_v1.json
+(unless the registry still says PENDING_PACK_BUILD). Idempotent: an already-extracted pack with matching counts is reused.
+Prints the data.yaml path on the last line (the runners read it).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import zipfile
+from pathlib import Path
+
+PACKAGE = Path(__file__).resolve().parents[1]
+REGISTRY = PACKAGE / "protocol" / "dataset_registry_v1.json"
+
+
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 24), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _count(folder: Path, pattern: str) -> int:
+    return sum(1 for _ in folder.glob(pattern)) if folder.is_dir() else 0
+
+
+def setup(zip_path: Path, dest: Path) -> Path:
+    if not zip_path.is_file():
+        raise SystemExit(f"dataset zip not found: {zip_path}")
+    key = zip_path.stem  # bdd100k_det_yolo_v1 | bdd100k_insseg_yolo_v1
+    packs = json.loads(REGISTRY.read_text(encoding="utf-8"))["packs"]
+    if key not in packs:
+        raise SystemExit(f"{zip_path.name} is not a registered pack {sorted(packs)}")
+    with zipfile.ZipFile(zip_path) as z:
+        names = z.namelist()
+    root_name = names[0].split("/", 1)[0]
+    for n in names:
+        if not n.startswith(root_name + "/") or ".." in Path(n).parts:
+            raise SystemExit(f"unsafe or unexpected member: {n}")
+    root = dest / root_name
+    data_yaml = root / "data.yaml"
+    manifest = root / "PACK_MANIFEST.json"
+    if data_yaml.is_file() and manifest.is_file():
+        counts = json.loads(manifest.read_text(encoding="utf-8"))["counts"]
+        if all(_count(root / "images" / s, "*.jpg") == c and _count(root / "labels" / s, "*.txt") == c for s, c in counts.items()):
+            print(f"already set up: {data_yaml}")
+            return data_yaml
+    side = zip_path.with_suffix(".zip.sha256.json")
+    if not side.is_file():
+        raise SystemExit(f"missing {side.name} next to the zip - copy it together with the zip")
+    want = json.loads(side.read_text(encoding="utf-8"))["sha256"]
+    reg = packs[key]["sha256"]
+    if reg != "PENDING_PACK_BUILD" and want != reg:
+        raise SystemExit(f"{side.name} sha {want} != registered {reg} (protocol/dataset_registry_v1.json)")
+    got = sha256(zip_path)
+    if got != want:
+        raise SystemExit(f"SHA-256 mismatch for {zip_path.name}: got {got}, expected {want}")
+    print(f"sha256 ok: {got}")
+    dest.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path) as z:
+        z.extractall(dest)
+    counts = json.loads(manifest.read_text(encoding="utf-8"))["counts"]
+    for split, c in counts.items():
+        imgs, labs = _count(root / "images" / split, "*.jpg"), _count(root / "labels" / split, "*.txt")
+        if imgs != c or labs != c:
+            raise SystemExit(f"{split}: expected {c}, found images={imgs} labels={labs}")
+    template = (root / "data_template.yaml").read_text(encoding="utf-8")
+    data_yaml.write_text(template.replace("__DATASET_ROOT__", root.resolve().as_posix()), encoding="utf-8")
+    return data_yaml
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--zip", type=Path, required=True)
+    ap.add_argument("--dest", type=Path, required=True)
+    a = ap.parse_args(argv)
+    print(setup(a.zip, a.dest).resolve())
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (BDD_CLASSES, DET_MODELS, PROTOCOL, SEG_CLASSES, SEG_MODELS, ULTRALYTICS_PIN, class_mapping, load_json,  # noqa: E402
+from common import (BDD_CLASSES, DET_MODELS, PROTOCOL, SEG_CLASSES, SEG_MODELS, ULTRALYTICS_PIN, class_mapping, insseg_pack_sha, load_json,  # noqa: E402
                     sha256)
 
 FAKE = "SYNTHETIC_FIXTURE_NOT_A_RESULT"
@@ -99,8 +99,8 @@ def write_triet(sub: Path) -> None:
     for m in SEG_MODELS:
         _w(sub / "segmentation" / f"result_{m}_seed17.json", {
             "schema": "handoff-seg-result-v1", "model": m, "run_name": f"{m}_seed17", "smoke": False, "created_utc": "2026-10-02T00:00:00Z",
-            "environment": env, "protocol_sha256": proto, "dataset_pack_sha256": load_json(PROTOCOL)["segmentation"]["dataset_pack"]["sha256"]
-            if len(load_json(PROTOCOL)["segmentation"]["dataset_pack"]["sha256"]) == 64 else H64,
+            "environment": env, "protocol_sha256": proto, "dataset_pack_sha256": insseg_pack_sha()
+            if len(insseg_pack_sha()) == 64 else H64,
             "overrides": {}, "metrics_val": {"box": ap, "mask": ap, "per_class_mask_mAP50_95": {c: 0.3 for c in SEG_CLASSES}},
             "best_pt": {"path": "external", "bytes": 1, "sha256": H64}, "params_fused": 10_000_000, "gflops_fused": 40.0, "note": FAKE})
     _w(sub / "tracking" / "bytetrack.yaml", f"# {FAKE}\ntracker_type: bytetrack\n")

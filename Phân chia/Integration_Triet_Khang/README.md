@@ -24,6 +24,23 @@ Khớp 3 thư mục máy của `object_rv2/`. Chi tiết: `protocol/machine_assi
 
 Cả 3 máy dùng cùng env, protocol, seed 17. Tốc độ train giữa các máy **không** được so sánh. Latency chỉ lấy từ máy đo chung.
 
+### Mỗi máy một nhánh — pull về là chạy
+| Nhánh | Máy |
+|---|---|
+| `object/machine-1-light-yolov10s` | YẾU |
+| `object/machine-2-medium-yolo11s` | VỪA |
+| `object/machine-3-heavy-yolov8s` | MẠNH |
+
+Mỗi nhánh có `AGENTS.md` (+ `CLAUDE.md`) ở gốc repo để agent biết phải làm gì, và `machine/THIS_MACHINE.json` để runner tự chọn model. Một lệnh làm hết: venv Python 3.11 → torch 2.11.0 cu128 + `ultralytics==8.4.171` → kiểm env → kiểm sha dataset → smoke → train → đóng gói `handoff_<máy>_*` → chạy gate:
+```powershell
+& ".\Phân chia\Integration_Triet_Khang\machine\run_machine.ps1" -DetZip <bdd100k_det_yolo_v1.zip> [-SegZip <bdd100k_insseg_yolo_v1.zip>] -Author <tên>
+```
+```bash
+bash "Phân chia/Integration_Triet_Khang/machine/run_machine.sh" --det-zip <zip> [--seg-zip <zip>] --author <tên>
+```
+Không có trong git (phải copy tay): file dataset `*.zip` **kèm** `*.zip.sha256.json`. Cần sẵn trên máy: driver NVIDIA, Python 3.11, internet (tải torch + weight COCO chính thức). Thư mục làm việc mặc định `~/adas_object_work`, nằm ngoài repo để tránh lỗi đường dẫn quá dài trên Windows.
+Gộp 3 máy (Triết): `python machine/submission_tools.py merge --inputs <h1> <h2> <h3> --env-json <gate_env.json> --out <triet_run> --author <tên>`.
+
 ## Đọc theo thứ tự
 1. `REQUIREMENTS.md` — từng REQ, owner, ngưỡng số, bằng chứng cần nộp.
 2. `env/README.md` — môi trường chung (Python 3.11, torch 2.11.0 cu128, ultralytics 8.4.171).

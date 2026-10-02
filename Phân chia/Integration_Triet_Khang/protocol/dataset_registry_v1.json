@@ -1,0 +1,18 @@
+{
+  "schema": "handoff-dataset-registry-v1",
+  "note": "sha256 of dataset packs; editing this file does NOT change train_protocol_v1.json, so already-trained results stay valid",
+  "packs": {
+    "bdd100k_det_yolo_v1": {
+      "file": "bdd100k_det_yolo_v1.zip",
+      "sha256": "49948bc88abe3a81fb7337bd14dc63cd07978035c0f91fcc931843f6f2dc84cc",
+      "train": 69863,
+      "val": 10000
+    },
+    "bdd100k_insseg_yolo_v1": {
+      "file": "bdd100k_insseg_yolo_v1.zip",
+      "sha256": "PENDING_PACK_BUILD",
+      "train": 7000,
+      "val": 1000
+    }
+  }
+}

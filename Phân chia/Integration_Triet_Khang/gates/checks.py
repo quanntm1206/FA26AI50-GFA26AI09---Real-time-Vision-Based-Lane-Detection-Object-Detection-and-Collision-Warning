@@ -6,9 +6,9 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Callable
 
-from common import (BDD_CLASSES, DET_MODELS, FAIL, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS, ULTRALYTICS_PIN,
-                    PROTOCOL, Result, accepted_protocol_shas, class_mapping, final_or_provisional, load_json, load_jsonl,
-                    schema_errors, sha256)
+from common import (BDD_CLASSES, DET_MODELS, FAIL, MACHINE_ROLES, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS,
+                    ULTRALYTICS_PIN, Result, accepted_protocol_shas, class_mapping, final_or_provisional, insseg_pack_sha,
+                    load_json, load_jsonl, role_models, schema_errors, sha256)
 
 T = THRESHOLDS
 
@@ -61,9 +61,9 @@ _DET_KEYS = ("schema", "model", "run_name", "smoke", "environment", "protocol_sh
              "best_pt", "params_fused", "gflops_fused")
 
 
-def _det_results(sub: Path) -> dict[str, dict]:
+def _det_results(sub: Path, models=DET_MODELS) -> dict[str, dict]:
     out = {}
-    for m in DET_MODELS:
+    for m in models:
         p = sub / "detection" / f"result_{m}_seed17.json"
         if p.is_file():
             out[m] = load_json(p)
@@ -71,9 +71,10 @@ def _det_results(sub: Path) -> dict[str, dict]:
 
 
 def det_01(sub: Path, role: str) -> Result:
-    res = _det_results(sub)
-    if len(res) < len(DET_MODELS):
-        return Result("DET-01", PENDING, [f"missing detection/result_{m}_seed17.json" for m in DET_MODELS if m not in res])
+    models = role_models(role)[0]
+    res = _det_results(sub, models)
+    if len(res) < len(models):
+        return Result("DET-01", PENDING, [f"missing detection/result_{m}_seed17.json" for m in models if m not in res])
     det, protos = [], accepted_protocol_shas()
     for m, r in res.items():
         miss = [k for k in _DET_KEYS if k not in r]
@@ -92,8 +93,9 @@ def det_01(sub: Path, role: str) -> Result:
 
 
 def det_02(sub: Path, role: str) -> Result:
-    res = _det_results(sub)
-    if len(res) < len(DET_MODELS):
+    models = role_models(role)[0]
+    res = _det_results(sub, models)
+    if len(res) < len(models):
         return Result("DET-02", PENDING, ["needs all detection results (DET-01)"])
     det, info = [], []
     for m, r in res.items():
@@ -112,9 +114,9 @@ def det_02(sub: Path, role: str) -> Result:
     return Result("DET-02", FAIL if det else PASS, det + info)
 
 
-def _seg_results(sub: Path) -> dict[str, dict]:
+def _seg_results(sub: Path, models=SEG_MODELS) -> dict[str, dict]:
     out = {}
-    for m in SEG_MODELS:
+    for m in models:
         p = sub / "segmentation" / f"result_{m}_seed17.json"
         if p.is_file():
             out[m] = load_json(p)
@@ -122,10 +124,11 @@ def _seg_results(sub: Path) -> dict[str, dict]:
 
 
 def seg_01(sub: Path, role: str) -> Result:
-    pack_sha = load_json(PROTOCOL)["segmentation"]["dataset_pack"]["sha256"]
-    res = _seg_results(sub)
-    if len(res) < len(SEG_MODELS):
-        return Result("SEG-01", PENDING, [f"missing segmentation/result_{m}_seed17.json" for m in SEG_MODELS if m not in res])
+    pack_sha = insseg_pack_sha()
+    models = role_models(role)[1]
+    res = _seg_results(sub, models)
+    if len(res) < len(models):
+        return Result("SEG-01", PENDING, [f"missing segmentation/result_{m}_seed17.json" for m in models if m not in res])
     det, protos = [], accepted_protocol_shas()
     for m, r in res.items():
         errs = schema_errors(r, "seg_result_v1")
@@ -145,13 +148,14 @@ def seg_01(sub: Path, role: str) -> Result:
     if det:
         return Result("SEG-01", FAIL, det)
     if pack_sha == "PENDING_PACK_BUILD":
-        return Result("SEG-01", PENDING, ["results valid but the ins_seg pack sha is not registered in protocol/train_protocol_v1.json yet"])
+        return Result("SEG-01", PENDING, ["results valid but the ins_seg pack sha is not registered in protocol/dataset_registry_v1.json yet"])
     return Result("SEG-01", PASS, [])
 
 
 def seg_02(sub: Path, role: str) -> Result:
-    res = _seg_results(sub)
-    if len(res) < len(SEG_MODELS):
+    models = role_models(role)[1]
+    res = _seg_results(sub, models)
+    if len(res) < len(models):
         return Result("SEG-02", PENDING, ["needs both segmentation results (SEG-01)"])
     det, info = [], []
     for m, r in res.items():
@@ -497,3 +501,7 @@ REGISTRY: dict[str, list[tuple[str, Callable[[Path, str], Result]]]] = {
               ("FUS-03", fus_03)],
     "integration": [("ART-01", art_01), ("ENV-01", env_01), ("INT-01", int_01), ("INT-02", int_02)],
 }
+# One role per machine branch: only the models assigned in protocol/machine_assignment_v1.json are required.
+for _m in MACHINE_ROLES:
+    REGISTRY[_m] = [("ART-01", art_01), ("ENV-01", env_01), ("DET-01", det_01), ("DET-02", det_02)] + (
+        [("SEG-01", seg_01), ("SEG-02", seg_02)] if role_models(_m)[1] else [])

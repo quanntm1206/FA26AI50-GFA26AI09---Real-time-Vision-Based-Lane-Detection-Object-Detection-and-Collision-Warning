@@ -1,0 +1,111 @@
+"""machine/: pack setup, result building (fake Ultralytics metrics), per-machine submission + gate, merge into Triết."""
+from __future__ import annotations
+
+import hashlib
+import json
+import sys
+import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+PKG = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(PKG / "machine"), str(PKG / "gates")]
+import gate_handoff  # noqa: E402
+import setup_pack  # noqa: E402
+import submission_tools as ST  # noqa: E402
+from common import BDD_CLASSES, SEG_CLASSES, role_models  # noqa: E402
+
+
+def _zip(tmp: Path, stem: str, root: str, sha_override: str | None = None) -> Path:
+    z = tmp / f"{stem}.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        for split in ("train", "val"):
+            f.writestr(f"{root}/images/{split}/a.jpg", b"x")
+            f.writestr(f"{root}/labels/{split}/a.txt", "0 0.1 0.1 0.2 0.1 0.2 0.2\n")
+        f.writestr(f"{root}/data_template.yaml", "path: __DATASET_ROOT__\ntrain: images/train\nval: images/val\n")
+        f.writestr(f"{root}/PACK_MANIFEST.json", json.dumps({"counts": {"train": 1, "val": 1}}))
+    sha = sha_override or hashlib.sha256(z.read_bytes()).hexdigest()
+    z.with_suffix(".zip.sha256.json").write_text(json.dumps({"sha256": sha}), encoding="utf-8")
+    return z
+
+
+def test_setup_pack_extracts_and_is_idempotent(tmp_path):
+    z = _zip(tmp_path, "bdd100k_insseg_yolo_v1", "bdd100k_insseg_yolo")  # registry still PENDING -> zip sha json is trusted
+    y = setup_pack.setup(z, tmp_path / "ds")
+    assert y.read_text(encoding="utf-8").startswith("path: ") and "__DATASET_ROOT__" not in y.read_text(encoding="utf-8")
+    assert setup_pack.setup(z, tmp_path / "ds") == y
+
+
+def test_setup_pack_rejects_unregistered_sha_and_corruption(tmp_path):
+    z = _zip(tmp_path, "bdd100k_det_yolo_v1", "bdd100k_det_yolo")       # registry pins the real det pack sha
+    with pytest.raises(SystemExit, match="registered"):
+        setup_pack.setup(z, tmp_path / "ds")
+    other = tmp_path / "x"
+    other.mkdir()
+    z2 = _zip(other, "bdd100k_insseg_yolo_v1", "bdd100k_insseg_yolo", sha_override="00" * 32)
+    with pytest.raises(SystemExit, match="mismatch"):
+        setup_pack.setup(z2, tmp_path / "ds2")
+
+
+def _metric(v):
+    return SimpleNamespace(map50=v, map=v / 2, mp=v, mr=v, maps=[v / 2] * 10)
+
+
+def test_build_result_matches_gate_schemas(tmp_path):
+    th = pytest.importorskip("train_handoff")
+    best = tmp_path / "best.pt"
+    best.write_bytes(b"w")
+    env = {"python": "3.11.9", "torch": "2.11.0+cu128", "ultralytics": "8.4.171", "cuda_available": True, "gpu": "X"}
+    common = dict(smoke=False, overrides={}, pretrained_sha=None, data_yaml="d", pack_sha="ab" * 32, best=best,
+                  params={"params": 1, "gflops": 1.0, "params_fused": 1, "gflops_fused": 1.0}, speed={}, train_s=1.0, env=env)
+    det = SimpleNamespace(box=SimpleNamespace(**vars(_metric(0.6)), ap_class_index=list(range(10))))
+    r = th.build_result(model="yolo11s", name="yolo11s_seed17", metrics=det, names=dict(enumerate(BDD_CLASSES)), **common)
+    assert r["schema"] == "object-rv2-result-v1" and set(r["metrics_val"]["per_class_mAP50_95"]) == set(BDD_CLASSES)
+    seg = SimpleNamespace(box=_metric(0.6), seg=_metric(0.5), ap_class_index=list(range(8)))
+    r2 = th.build_result(model="yolo11s-seg", name="yolo11s-seg_seed17", metrics=seg, names=dict(enumerate(SEG_CLASSES)), **common)
+    from common import schema_errors
+    assert schema_errors(r2, "seg_result_v1") == []
+    assert set(r2["metrics_val"]["per_class_mask_mAP50_95"]) == set(SEG_CLASSES)
+
+
+def _fake_results(base: Path, machine: str) -> Path:
+    """Copy the synthetic Triết fixture results that belong to this machine into a results dir (+ a smoke file to ignore)."""
+    fx = PKG / "gates" / "fixtures" / "example_pass" / "triet"
+    res = base / f"results_{machine}"
+    res.mkdir(parents=True)
+    det, seg = role_models(machine)
+    for m in det:
+        (res / f"result_{m}_seed17.json").write_bytes((fx / "detection" / f"result_{m}_seed17.json").read_bytes())
+    for m in seg:
+        (res / f"result_{m}_seed17.json").write_bytes((fx / "segmentation" / f"result_{m}_seed17.json").read_bytes())
+    (res / f"result_{(det + seg)[0]}_seed17_smoke.json").write_text(json.dumps({"smoke": True}), encoding="utf-8")
+    return res
+
+
+@pytest.mark.parametrize("machine", ["machine_1_light", "machine_2_medium", "machine_3_heavy"])
+def test_machine_submission_gate(tmp_path, machine):
+    env = PKG / "gates" / "fixtures" / "example_pass" / "triet" / "env" / "gate_env.json"
+    sub = ST.make(machine, _fake_results(tmp_path, machine), env, tmp_path / f"handoff_{machine}", "test")
+    rep = gate_handoff.run(machine, sub)
+    st = {r["req"]: r["status"] for r in rep["results"]}
+    assert st["ART-01"] == "PASS" and st["DET-01"] == "PASS" and st["DET-02"] == "PASS"
+    assert ("SEG-01" in st) == bool(role_models(machine)[1])          # light machine has no segmentation REQs
+    assert not list(sub.rglob("*_smoke.json"))
+
+
+def test_merge_three_machines_into_triet(tmp_path):
+    env = PKG / "gates" / "fixtures" / "example_pass" / "triet" / "env" / "gate_env.json"
+    subs = [ST.make(m, _fake_results(tmp_path, m), env, tmp_path / f"handoff_{m}", "test")
+            for m in ("machine_1_light", "machine_2_medium", "machine_3_heavy")]
+    out = ST.merge(subs, env, tmp_path / "triet_run", "test")
+    st = {r["req"]: r["status"] for r in gate_handoff.run("triet", out)["results"]}
+    assert st["ART-01"] == "PASS" and st["DET-01"] == "PASS"
+    assert st["TRK-01"] == st["OUT-01"] == st["RT-01"] == "PENDING"   # Triết still has to add tracking/tracks/latency
+    assert len(list((out / "env" / "machines").glob("*.json"))) == 3
+
+
+def test_base_branch_has_no_machine():
+    assert json.loads((PKG / "machine" / "THIS_MACHINE.json").read_text(encoding="utf-8"))["machine"] in (
+        None, "machine_1_light", "machine_2_medium", "machine_3_heavy")

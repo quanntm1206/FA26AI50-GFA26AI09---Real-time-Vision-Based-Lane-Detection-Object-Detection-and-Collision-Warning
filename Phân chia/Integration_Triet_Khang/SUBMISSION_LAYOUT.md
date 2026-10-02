@@ -24,6 +24,16 @@ latency/latency.json                      # benchmark_latency.py, 1 lần chạy
 ```
 Checkpoint `best.pt` (lớn) không nằm trong thư mục nộp: ghi vào `manifest.json → external_files` (`path`, `sha256`) và `best_pt` trong result.
 
+## Từng máy (`--role machine_1_light | machine_2_medium | machine_3_heavy`)
+Do `machine/run_machine.*` tự tạo (`machine/submission_tools.py make`). Chỉ chứa model được giao cho máy đó:
+```text
+handoff_<máy>_<thời gian>/
+  manifest.json  env/gate_env.json
+  detection/result_<model>_seed17.json          # model detection của máy
+  segmentation/result_<model>-seg_seed17.json   # chỉ máy vừa/mạnh
+```
+`best.pt` nằm ngoài, ghi trong `manifest.json → external_files`. Kết quả smoke không bao giờ được đóng gói.
+
 ## Khang (`--role khang`)
 ```text
 depth/depth_frames.jsonl                  # contracts/depth_frame_v1.schema.json

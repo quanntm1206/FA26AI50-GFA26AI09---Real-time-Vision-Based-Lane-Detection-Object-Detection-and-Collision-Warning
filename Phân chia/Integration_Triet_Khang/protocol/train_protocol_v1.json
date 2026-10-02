@@ -10,33 +10,109 @@
   "inherits": {
     "file": "object_rv2/common/protocol.json",
     "sha256": "79bcf993a88faf6f86a8205235ce81da578d6167f036522f69c7ff9835c4ebeb",
-    "copied_blocks": ["train", "val", "allowed_overrides"],
+    "copied_blocks": [
+      "train",
+      "val",
+      "allowed_overrides"
+    ],
     "note": "train/val hyperparameters below are a verbatim copy; a result whose protocol_sha256 equals either this file or the inherited object_rv2 protocol is accepted"
   },
-  "trainer": {"package": "ultralytics", "version": "8.4.171", "reason": "one trainer for all three families = fair comparison; already run with torch 2.11.0+cu128 (D:/Object RV2/verification)"},
+  "trainer": {
+    "package": "ultralytics",
+    "version": "8.4.171",
+    "reason": "one trainer for all three families = fair comparison; already run with torch 2.11.0+cu128 (D:/Object RV2/verification)"
+  },
   "detection": {
-    "models": ["yolov10s.pt", "yolo11s.pt", "yolov8s.pt"],
-    "dataset_pack": {"file": "E:\\Đồ án\\data\\packages\\bdd100k_det_yolo_v1.zip", "sha256": "49948bc88abe3a81fb7337bd14dc63cd07978035c0f91fcc931843f6f2dc84cc",
-                     "train_images": 69863, "val_images": 10000, "test_used": false},
-    "classes": ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign"],
-    "runner": "object_rv2/common/train_one.py (writes result_<model>_seed17.json, schema object-rv2-result-v1)"
+    "models": [
+      "yolov10s.pt",
+      "yolo11s.pt",
+      "yolov8s.pt"
+    ],
+    "dataset_pack": {
+      "file": "E:\\Đồ án\\data\\packages\\bdd100k_det_yolo_v1.zip",
+      "sha256": "49948bc88abe3a81fb7337bd14dc63cd07978035c0f91fcc931843f6f2dc84cc",
+      "train_images": 69863,
+      "val_images": 10000,
+      "test_used": false
+    },
+    "classes": [
+      "pedestrian",
+      "rider",
+      "car",
+      "truck",
+      "bus",
+      "train",
+      "motorcycle",
+      "bicycle",
+      "traffic light",
+      "traffic sign"
+    ],
+    "runner": "machine/train_handoff.py (det + seg, writes the result schemas the gate checks)"
   },
   "segmentation": {
-    "models": ["yolo11s-seg.pt", "yolov8s-seg.pt"],
-    "dataset_pack": {"file": "E:\\Đồ án\\data\\packages\\bdd100k_insseg_yolo_v1.zip", "sha256": "PENDING_PACK_BUILD",
-                     "builder": "E:\\Đồ án\\data\\packages\\build_bdd100k_insseg_yolo_pack_v1.py",
-                     "expected_train_images": 7000, "expected_val_images": 1000, "test_used": false},
-    "classes": ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle"],
+    "models": [
+      "yolo11s-seg.pt",
+      "yolov8s-seg.pt"
+    ],
+    "dataset_pack": {
+      "file": "E:\\Đồ án\\data\\packages\\bdd100k_insseg_yolo_v1.zip",
+      "builder": "E:\\Đồ án\\data\\packages\\build_bdd100k_insseg_yolo_pack_v1.py",
+      "expected_train_images": 7000,
+      "expected_val_images": 1000,
+      "test_used": false,
+      "sha256_registry": "protocol/dataset_registry_v1.json (kept outside this file so registering the pack later does not change this protocol sha)"
+    },
+    "classes": [
+      "pedestrian",
+      "rider",
+      "car",
+      "truck",
+      "bus",
+      "train",
+      "motorcycle",
+      "bicycle"
+    ],
     "result_schema": "contracts/seg_result_v1.schema.json (handoff-seg-result-v1)"
   },
   "train": {
-    "imgsz": 640, "epochs": 50, "patience": 10, "batch": 16, "nbs": 64, "optimizer": "SGD", "lr0": 0.01, "lrf": 0.01,
-    "momentum": 0.937, "weight_decay": 0.0005, "warmup_epochs": 3.0, "cos_lr": false, "close_mosaic": 10, "seed": 17,
-    "deterministic": true, "amp": true, "pretrained": true, "hsv_h": 0.015, "hsv_s": 0.7, "hsv_v": 0.4, "degrees": 0.0,
-    "translate": 0.1, "scale": 0.5, "shear": 0.0, "perspective": 0.0, "flipud": 0.0, "fliplr": 0.5, "mosaic": 1.0,
-    "mixup": 0.0, "copy_paste": 0.0
+    "imgsz": 640,
+    "epochs": 50,
+    "patience": 10,
+    "batch": 16,
+    "nbs": 64,
+    "optimizer": "SGD",
+    "lr0": 0.01,
+    "lrf": 0.01,
+    "momentum": 0.937,
+    "weight_decay": 0.0005,
+    "warmup_epochs": 3.0,
+    "cos_lr": false,
+    "close_mosaic": 10,
+    "seed": 17,
+    "deterministic": true,
+    "amp": true,
+    "pretrained": true,
+    "hsv_h": 0.015,
+    "hsv_s": 0.7,
+    "hsv_v": 0.4,
+    "degrees": 0.0,
+    "translate": 0.1,
+    "scale": 0.5,
+    "shear": 0.0,
+    "perspective": 0.0,
+    "flipud": 0.0,
+    "fliplr": 0.5,
+    "mosaic": 1.0,
+    "mixup": 0.0,
+    "copy_paste": 0.0
   },
-  "val": {"imgsz": 640, "batch": 16, "conf": 0.001, "iou": 0.7, "split": "val"},
+  "val": {
+    "imgsz": 640,
+    "batch": 16,
+    "conf": 0.001,
+    "iou": 0.7,
+    "split": "val"
+  },
   "allowed_overrides": {
     "batch": "only if GPU OOM; Ultralytics accumulates to nbs=64 so effective batch is kept; must be recorded",
     "workers": "machine-specific, no effect on results beyond loading speed"
@@ -54,7 +130,15 @@
   "integration_runtime": {
     "runner": "object_rv2/parallel_pipeline/parallel_runner.py (extended so the object backend emits track_frame_v1, not a box count)",
     "config": "D: source 30 FPS, admission control max 2 in flight, depth every 3rd frame (--every depth_da2_small=3), stale 300 ms",
-    "throughput_fps_min": 29.5, "dropped_frame_ratio_max": 0.01, "e2e_p95_ms_max": 66.0, "peak_vram_mb_max": 8192
+    "throughput_fps_min": 29.5,
+    "dropped_frame_ratio_max": 0.01,
+    "e2e_p95_ms_max": 66.0,
+    "peak_vram_mb_max": 8192
   },
-  "forbidden": ["using BDD100K test or the sealed integration test for selection", "auto-downloading weights inside a scored run", "overwriting a finished result_*.json"]
+  "forbidden": [
+    "using BDD100K test or the sealed integration test for selection",
+    "pretrained weights other than the official Ultralytics COCO checkpoints (download once; sha256 recorded in the result)",
+    "overwriting a finished result_*.json"
+  ],
+  "runner": "machine/run_machine.ps1 | machine/run_machine.sh (reads machine/THIS_MACHINE.json on the machine branch)"
 }

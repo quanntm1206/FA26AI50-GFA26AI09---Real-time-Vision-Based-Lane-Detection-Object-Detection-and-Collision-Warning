@@ -18,7 +18,7 @@ import make_fixtures  # noqa: E402
 from common import PACKAGE, THRESHOLDS, load_json  # noqa: E402
 from jsonschema_lite import validate  # noqa: E402
 
-PENDING_PACK = load_json(PACKAGE / "protocol" / "train_protocol_v1.json")["segmentation"]["dataset_pack"]["sha256"] == "PENDING_PACK_BUILD"
+PENDING_PACK = load_json(PACKAGE / "protocol" / "dataset_registry_v1.json")["packs"]["bdd100k_insseg_yolo_v1"]["sha256"] == "PENDING_PACK_BUILD"
 
 
 @pytest.fixture(scope="module")

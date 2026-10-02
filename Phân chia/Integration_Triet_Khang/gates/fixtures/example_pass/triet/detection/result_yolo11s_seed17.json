@@ -10,7 +10,7 @@
   "cuda_available": true,
   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
  },
- "protocol_sha256": "2c539abd67823182b6d19162fff25bf03db1cab0b6ed684cd72425c9c5b57824",
+ "protocol_sha256": "9521ee108e3de71809d692d3c789579add7e445b5dcc85715a7d9f264c96fe1c",
  "overrides": {},
  "params_fused": 7000000,
  "gflops_fused": 21.0,

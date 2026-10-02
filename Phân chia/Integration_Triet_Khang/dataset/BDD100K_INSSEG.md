@@ -24,6 +24,6 @@ python build_bdd100k_insseg_yolo_pack_v1.py                  # ghi bdd100k_insse
 ```
 - Class id 0–7: pedestrian, rider, car, truck, bus, train, motorcycle, bicycle (trùng id 0–7 của pack detection).
 - Bỏ (có đếm trong `PACK_MANIFEST.json`): category khác 8 class trên, nhãn `crowd`/`ignore`.
-- Sau khi build: Quân ghi sha256 của zip vào `protocol/train_protocol_v1.json → segmentation.dataset_pack.sha256` (thay `PENDING_PACK_BUILD`), tăng version gói, rồi Triết mới train seg.
+- Sau khi build: Quân ghi sha256 của zip vào `protocol/dataset_registry_v1.json → packs.bdd100k_insseg_yolo_v1.sha256` (thay `PENDING_PACK_BUILD`). File registry tách khỏi protocol nên kết quả detection đã train **không** bị mất hiệu lực. Sau đó máy vừa/mạnh mới train seg.
 
 License: BDD100K chỉ dùng cho nghiên cứu, **không** đưa pack lên GitHub/Drive công khai.

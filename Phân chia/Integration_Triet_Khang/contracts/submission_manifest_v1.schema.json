@@ -4,26 +4,73 @@
   "title": "manifest.json at the root of every submission folder checked by gates/gate_handoff.py",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "role", "run_id", "created_utc", "author", "git_revision", "files"],
+  "required": [
+    "schema",
+    "role",
+    "run_id",
+    "created_utc",
+    "author",
+    "git_revision",
+    "files"
+  ],
   "properties": {
-    "schema": {"enum": ["handoff-submission-v1"]},
-    "role": {"enum": ["triet", "khang", "integration"]},
-    "run_id": {"type": "string", "pattern": "^[A-Za-z0-9._-]+$"},
-    "created_utc": {"type": "string", "minLength": 10},
-    "author": {"type": "string", "minLength": 1},
-    "git_revision": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"},
+    "schema": {
+      "enum": [
+        "handoff-submission-v1"
+      ]
+    },
+    "role": {
+      "enum": [
+        "triet",
+        "khang",
+        "integration",
+        "machine_1_light",
+        "machine_2_medium",
+        "machine_3_heavy"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._-]+$"
+    },
+    "created_utc": {
+      "type": "string",
+      "minLength": 10
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1
+    },
+    "git_revision": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$"
+    },
     "files": {
       "type": "object",
       "description": "relative POSIX path inside the submission -> sha256; every file except manifest.json must be listed",
-      "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
     },
     "external_files": {
       "type": "object",
       "description": "large files kept outside the submission (checkpoints): logical name -> {path, sha256}",
       "additionalProperties": {
         "type": "object",
-        "required": ["path", "sha256"],
-        "properties": {"path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
       }
     }
   }

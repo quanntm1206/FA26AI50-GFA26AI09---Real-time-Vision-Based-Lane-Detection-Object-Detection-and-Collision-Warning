@@ -12,6 +12,9 @@ from jsonschema_lite import validate
 PACKAGE = Path(__file__).resolve().parents[1]
 CONTRACTS = PACKAGE / "contracts"
 PROTOCOL = PACKAGE / "protocol" / "train_protocol_v1.json"
+REGISTRY_FILE = PACKAGE / "protocol" / "dataset_registry_v1.json"
+ASSIGNMENT = PACKAGE / "protocol" / "machine_assignment_v1.json"
+MACHINE_ROLES = ("machine_1_light", "machine_2_medium", "machine_3_heavy")
 
 PASS, FAIL, PENDING, PROVISIONAL = "PASS", "FAIL", "PENDING", "PROVISIONAL"
 
@@ -86,6 +89,18 @@ def class_mapping() -> dict:
 def accepted_protocol_shas() -> set[str]:
     proto = load_json(PROTOCOL)
     return {sha256(PROTOCOL), proto["inherits"]["sha256"]}
+
+
+def insseg_pack_sha() -> str:
+    return load_json(REGISTRY_FILE)["packs"]["bdd100k_insseg_yolo_v1"]["sha256"]
+
+
+def role_models(role: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """(detection models, segmentation models) a role must deliver: all five for 'triet', the assigned ones per machine."""
+    if role in MACHINE_ROLES:
+        train = load_json(ASSIGNMENT)["machines"][role]["train"]
+        return tuple(m for m in DET_MODELS if m in train), tuple(m for m in SEG_MODELS if m in train)
+    return DET_MODELS, SEG_MODELS
 
 
 def gpu_name(sub: Path) -> str | None:
