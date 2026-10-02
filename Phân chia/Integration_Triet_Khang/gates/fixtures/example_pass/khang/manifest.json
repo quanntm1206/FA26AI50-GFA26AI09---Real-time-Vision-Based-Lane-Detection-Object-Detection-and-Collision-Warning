@@ -6,13 +6,13 @@
  "author": "SYNTHETIC_FIXTURE_NOT_A_RESULT",
  "git_revision": "0000000",
  "files": {
-  "depth/depth_frames.jsonl": "fb1678f4e21c540be7a5681678316912bf707a22c485db19d36ffa5326416f83",
+  "depth/depth_frames.jsonl": "a006fd91d1909d69e8dd002f57b41b0b134352c7b4d7bbf07c518ef282c3498e",
   "depth/maps/d0.npy": "b6aa7ab4c696aa5c46d3682baafb00bef64253bad87d969e33ff49335b5ee9dc",
   "depth/maps/d1.npy": "b6aa7ab4c696aa5c46d3682baafb00bef64253bad87d969e33ff49335b5ee9dc",
   "depth/maps/d2.npy": "b6aa7ab4c696aa5c46d3682baafb00bef64253bad87d969e33ff49335b5ee9dc",
-  "env/gate_env.json": "4c5af1639cd8a9f19f8270a0ce7bc9d9261363da8c69ff2f84d64a24d966cedc",
-  "fusion/distance_eval.json": "bc5c8476a0dd5d0e3ae0938a7f22bae0ea7f9d4c6695ad12ed273f40c4ab8aa7",
-  "fusion/size_prior_v1.json": "1e57cbc4f16615e267274e106a1e04b0290e3d7d935a70d43dd66157e1eba71f",
-  "fusion/track_range_risk.jsonl": "d7cf5d9853dfcabce46ffd7632ec1724130c475b64ebd1628a52d488fc2d7ccf"
+  "env/gate_env.json": "f919732d27367defc5523736e71b4fd9d480d1342f5932e4c181703c73899df6",
+  "fusion/distance_eval.json": "24d1ae660e2015d503243be014d68d8c0b02a16c5877e0a7a77f5a4554a36ed2",
+  "fusion/size_prior_v1.json": "52de47612cf3498ce3567865e5d0d5dc11e0a5feda5e160692569d393b76afb9",
+  "fusion/track_range_risk.jsonl": "adf3195f3e7b934185250b3efcee91024853aa9c5a3f290afddf57b0ba2375ee"
  }
 }

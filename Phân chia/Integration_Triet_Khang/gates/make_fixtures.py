@@ -21,12 +21,13 @@ GPU_FINAL = "NVIDIA GeForce RTX 4060 Laptop GPU"
 
 def _w(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    # newline="\n": identical bytes (and sha256) on Windows and Linux
     if isinstance(obj, list):
-        path.write_text("".join(json.dumps(o) + "\n" for o in obj), encoding="utf-8")
+        path.write_text("".join(json.dumps(o) + "\n" for o in obj), encoding="utf-8", newline="\n")
     elif isinstance(obj, str):
-        path.write_text(obj, encoding="utf-8")
+        path.write_text(obj, encoding="utf-8", newline="\n")
     else:
-        path.write_text(json.dumps(obj, indent=1) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(obj, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
 def _env(sub: Path) -> None:

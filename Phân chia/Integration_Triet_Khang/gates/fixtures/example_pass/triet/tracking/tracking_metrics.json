@@ -8,7 +8,7 @@
  "detector_model_id": "yolo11s-seg",
  "detector_weights_sha256": "abababababababababababababababababababababababababababababababab",
  "tracker": "bytetrack",
- "tracker_config_sha256": "e568851093f2effb3c33fa511f6b94a441abe926165f11dbcb289fb485023052",
+ "tracker_config_sha256": "51b8b8dfc21449f6abd9c1a04305aec6f3bd188f91a4e04b1cc7b865d66c875c",
  "evaluator": {
   "name": "SYNTHETIC_FIXTURE_NOT_A_RESULT",
   "version_or_commit": "0"
