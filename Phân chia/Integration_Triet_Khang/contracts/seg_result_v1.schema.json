@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "seg_result_v1",
+  "title": "Triết segmentation result (one file per -seg model), produced after val on the BDD100K ins_seg pack",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "model", "run_name", "smoke", "created_utc", "environment", "protocol_sha256", "dataset_pack_sha256",
+               "overrides", "metrics_val", "best_pt", "params_fused", "gflops_fused"],
+  "properties": {
+    "schema": {"enum": ["handoff-seg-result-v1"]},
+    "model": {"enum": ["yolo11s-seg", "yolov8s-seg"]},
+    "run_name": {"type": "string", "minLength": 1},
+    "smoke": {"enum": [false]},
+    "created_utc": {"type": "string", "minLength": 10},
+    "environment": {
+      "type": "object",
+      "required": ["python", "torch", "ultralytics", "cuda_available", "gpu"],
+      "properties": {
+        "python": {"type": "string"}, "torch": {"type": "string"}, "ultralytics": {"type": "string"},
+        "cuda_available": {"type": "boolean"}, "gpu": {"type": "string"}
+      }
+    },
+    "protocol_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "dataset_pack_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "overrides": {"type": "object"},
+    "metrics_val": {
+      "type": "object",
+      "required": ["box", "mask", "per_class_mask_mAP50_95"],
+      "properties": {
+        "box": {"$ref": "#/definitions/ap"},
+        "mask": {"$ref": "#/definitions/ap"},
+        "per_class_mask_mAP50_95": {"type": "object"}
+      }
+    },
+    "best_pt": {
+      "type": "object",
+      "required": ["path", "bytes", "sha256"],
+      "properties": {"path": {"type": "string"}, "bytes": {"type": "integer", "minimum": 1}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+    },
+    "params_fused": {"type": "integer", "minimum": 1},
+    "gflops_fused": {"type": "number", "exclusiveMinimum": 0}
+  },
+  "definitions": {
+    "ap": {
+      "type": "object",
+      "required": ["mAP50", "mAP50_95", "precision", "recall"],
+      "properties": {
+        "mAP50": {"type": "number", "minimum": 0, "maximum": 1},
+        "mAP50_95": {"type": "number", "minimum": 0, "maximum": 1},
+        "precision": {"type": "number", "minimum": 0, "maximum": 1},
+        "recall": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    }
+  }
+}

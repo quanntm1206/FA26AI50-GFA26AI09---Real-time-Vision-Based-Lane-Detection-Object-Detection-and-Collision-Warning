@@ -1,0 +1,55 @@
+{
+ "schema": "size-prior-v1",
+ "status": "filled",
+ "owner": "Khang",
+ "use": "object_length/width/height_m and dimension_sigma_m inputs of adas_baselines.depth.geometric.estimate_size_range",
+ "rules": [
+  "every value must be a positive number in metres; sigma = 1 standard deviation of the class population, not a guess",
+  "citation must name a verifiable source (dataset statistics such as KITTI/nuScenes 3D box stats, or a published standard) with URL and access date",
+  "do NOT tune priors on the CARLA evaluation set used for distance_eval.json"
+ ],
+ "classes": {
+  "car": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "truck": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "bus": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "person": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "bicycle": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "motorcycle": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  }
+ }
+}

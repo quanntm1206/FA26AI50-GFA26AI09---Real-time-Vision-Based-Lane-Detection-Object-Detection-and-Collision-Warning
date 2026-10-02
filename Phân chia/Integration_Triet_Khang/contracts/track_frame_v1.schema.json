@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "track_frame_v1",
+  "title": "Triết -> Khang/Quân: one JSON line per camera frame (detector or segmenter + ByteTrack)",
+  "description": "Pixel coordinates are in the ORIGINAL image (letterbox removed). Missing values are JSON null, never -1/NaN/inf. Timestamps are monotonic nanoseconds of frame capture (same clock as depth and lane).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "frame_id", "timestamp_ns", "image_wh", "source", "model", "detections", "timing_ms"],
+  "properties": {
+    "schema": {"enum": ["track-frame-v1"]},
+    "frame_id": {"type": "string", "minLength": 1},
+    "timestamp_ns": {"type": "integer", "minimum": 0},
+    "image_wh": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sequence_id", "frame_index"],
+      "properties": {
+        "sequence_id": {"type": "string", "minLength": 1},
+        "frame_index": {"type": "integer", "minimum": 0}
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "task", "weights_sha256", "tracker", "tracker_config_sha256"],
+      "properties": {
+        "model_id": {"enum": ["yolov10s", "yolo11s", "yolov8s", "yolo11s-seg", "yolov8s-seg"]},
+        "task": {"enum": ["detect", "segment"]},
+        "weights_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "tracker": {"type": ["string", "null"]},
+        "tracker_config_sha256": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "detections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["track_id", "class_id", "label", "broad_class", "confidence", "bbox_xyxy_px",
+                     "contact_point_px", "truncated", "mask", "mask_source"],
+        "properties": {
+          "track_id": {"type": ["string", "null"], "minLength": 1},
+          "class_id": {"type": "integer", "minimum": 0, "maximum": 9},
+          "label": {"enum": ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign"]},
+          "broad_class": {"enum": ["person", "bicycle", "motorcycle", "car", "bus", "truck", null]},
+          "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+          "bbox_xyxy_px": {"type": "array", "minItems": 4, "maxItems": 4, "items": {"type": "number", "minimum": 0}},
+          "contact_point_px": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}},
+          "truncated": {"type": "boolean"},
+          "mask": {
+            "oneOf": [
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["format", "polygons"],
+                "properties": {
+                  "format": {"enum": ["polygon_px"]},
+                  "polygons": {"type": "array", "minItems": 1, "items": {"type": "array", "minItems": 3,
+                               "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}}}
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["format", "size_hw", "counts"],
+                "properties": {
+                  "format": {"enum": ["rle_coco"]},
+                  "size_hw": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}},
+                  "counts": {"type": "string", "minLength": 1}
+                }
+              }
+            ]
+          },
+          "mask_source": {"enum": ["seg_model", "none"]}
+        }
+      }
+    },
+    "timing_ms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preprocess", "inference", "postprocess", "tracking"],
+      "properties": {
+        "preprocess": {"type": "number", "minimum": 0},
+        "inference": {"type": "number", "minimum": 0},
+        "postprocess": {"type": "number", "minimum": 0},
+        "tracking": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

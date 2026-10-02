@@ -1,0 +1,76 @@
+{
+ "schema": "quan-lane-roles-for-integration-v1",
+ "source_manifest": "E:/FA26AI71_Quan/artifacts/lane/step_b/20260928/deployment_manifest.json",
+ "source_manifest_sha256": "2fbea3847a6ede11df665a876dff2423e7d88e89f93ed9ec40b5abc48c6c5c58",
+ "use_for_integration": "desktop_accuracy (CLRNet-R18) primary; fallback (UFLD-R18) per fallback_policy",
+ "blockers": [
+  "A73_DEVICE_TIMING_REQUIRED_FOR_ANDROID_BALANCED_FREEZE"
+ ],
+ "fallback_policy": {
+  "activate": "use UFLD-R18 when the selected deployment model cannot create a valid session or misses its device gate",
+  "fail_closed": "do not emit metric lane outputs until model hash, session, calibration and fresh output are valid"
+ },
+ "roles": {
+  "android_balanced": {
+   "model_id": "laneatt-r18",
+   "decision": "pending_device_timing",
+   "onnx": "E:\\FA26AI71_Quan\\artifacts\\lane\\export\\validation_review1\\laneatt_bestval_20260928_r3\\laneatt-r18.onnx",
+   "onnx_sha256": "8cd8e60d469e075f5700d74ce6e4b3bfac688b32e76190d670b3464ebe35406c",
+   "checkpoint_sha256": "60c9be2a007fe8864372662d0919eeccc0f96f6ca9d0cf16eb73ba4067a410de",
+   "input_resolution": {
+    "height": 360,
+    "width": 640
+   },
+   "crop_top_px": null,
+   "preprocess": "BGR resize; float/255; NCHW",
+   "decoder": "official LaneATT confidence filter + CUDA NMS + original-coordinate restoration",
+   "onnx_validation_f1_culane": 0.778647,
+   "desktop_runtime_rtx5060ti": {
+    "p50_ms": 6.705048996082041,
+    "p95_ms": 9.09491399943363
+   }
+  },
+  "desktop_accuracy": {
+   "model_id": "clrnet-r18",
+   "decision": "frozen",
+   "onnx": "E:\\FA26AI71_Quan\\artifacts\\lane\\export\\validation_review1\\clrnet_bestval_20260928_r4\\clrnet-r18.onnx",
+   "onnx_sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
+   "checkpoint_sha256": "db2824a8c380a12345f53ef5f0651ee50dd5644ad27f4e85c87852db21ed95a7",
+   "input_resolution": {
+    "height": 320,
+    "width": 800
+   },
+   "crop_top_px": 270,
+   "preprocess": "BGR top crop; resize; float/255; NCHW",
+   "decoder": "official CLRNet confidence filter + CUDA NMS + CULane 8-pixel writer grid",
+   "onnx_validation_f1_culane": 0.805599,
+   "desktop_runtime_rtx5060ti": {
+    "p50_ms": 8.453963499050587,
+    "p95_ms": 10.122654988663271
+   }
+  },
+  "fallback": {
+   "model_id": "ufld-r18",
+   "decision": "frozen",
+   "onnx": "E:\\FA26AI71_Quan\\artifacts\\lane\\export\\validation_review1\\ufld_bestval_20260928_r4\\ufld-r18.onnx",
+   "onnx_sha256": "d55f247525f3bb5b5aa184cb9861b36bbee04a2b64fbbe4bffe65ed5b9e1aab0",
+   "checkpoint_sha256": "14f510799280e6919d0b584f3ffb887045d2bdbc083e8dd0ebef1503d9479d9b",
+   "input_resolution": {
+    "height": 288,
+    "width": 800
+   },
+   "crop_top_px": null,
+   "preprocess": "RGB resize 800x288; float/255; ImageNet mean/std; NCHW",
+   "decoder": "official UFLD softmax/expectation with CULane row anchors",
+   "onnx_validation_f1_culane": 0.739801,
+   "desktop_runtime_rtx5060ti": {
+    "p50_ms": 8.016563500859775,
+    "p95_ms": 9.924473997671157
+   }
+  }
+ },
+ "not_for_integration": {
+  "CARLA fine-tuned CLRNet/LaneATT/V3 (cs_finetune_arms_20261002)": "simulator-only research arms; Town05 decision NO-GO; never use for real video"
+ },
+ "decoder_code": "scripts/export_quan_lane_onnx.py (_load_clrnet, _load_ufld, sample_clrnet_culane_lane, _preprocess_image)"
+}

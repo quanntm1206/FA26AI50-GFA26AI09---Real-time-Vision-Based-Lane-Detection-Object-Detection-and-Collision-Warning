@@ -1,0 +1,19 @@
+{
+  "schema": "size-prior-v1",
+  "status": "TEMPLATE_KHANG_MUST_FILL",
+  "owner": "Khang",
+  "use": "object_length/width/height_m and dimension_sigma_m inputs of adas_baselines.depth.geometric.estimate_size_range",
+  "rules": [
+    "every value must be a positive number in metres; sigma = 1 standard deviation of the class population, not a guess",
+    "citation must name a verifiable source (dataset statistics such as KITTI/nuScenes 3D box stats, or a published standard) with URL and access date",
+    "do NOT tune priors on the CARLA evaluation set used for distance_eval.json"
+  ],
+  "classes": {
+    "car": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
+    "truck": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
+    "bus": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
+    "person": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
+    "bicycle": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
+    "motorcycle": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""}
+  }
+}
