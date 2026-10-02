@@ -62,7 +62,6 @@
   "machine/run_machine.sh": "d900d68eceebd27444e8952cfc39323f5f951e12acc729ce68acaa077831e7c6",
   "machine/setup_pack.py": "d26b8b8d206457d961eee845cbb5a9849751a169dec5235e17134308760bd9d9",
   "machine/submission_tools.py": "a4505a768a549530befcb0fb1e13a74c9bd0bb935d4f9170786d84d98d990af4",
-  "machine/THIS_MACHINE.json": "f27ca03d53b9d665c2eb4112ceb958dc2d93f315ab0cafb1abeecb0348bb66f9",
   "machine/train_handoff.py": "82a201cf1b906733ad61b285e591ff073f5b53c6ab14dc3c8955d780b3793e78",
   "protocol/dataset_registry_v1.json": "754a41c920ea037d2615e45bcb52034460ea3f8b5ca72a0b677b0134a7805f86",
   "protocol/machine_assignment_v1.json": "be82b076ae4fed08dadf9b959c9c7c976f3ee27bdd857e9b2266945125a3ea10",
@@ -72,5 +71,10 @@
   "README.md": "f1e5ca8f9c144fd6d379130ca1b62829497a86f33311ba90c24bb90cc19c30da",
   "REQUIREMENTS.md": "dc8755763ad15260c6e357710d141c7385c0bc3115deaa5ba213dd43a191397c",
   "SUBMISSION_LAYOUT.md": "01e1fc20c5a1a1666de9c7328ebe69e0679fc2f327e7a8728ecb0ed962e86865"
- }
+ },
+ "per_branch_files": [
+  "machine/THIS_MACHINE.json (machine id differs per branch)",
+  "<repo>/AGENTS.md",
+  "<repo>/CLAUDE.md"
+ ]
 }
