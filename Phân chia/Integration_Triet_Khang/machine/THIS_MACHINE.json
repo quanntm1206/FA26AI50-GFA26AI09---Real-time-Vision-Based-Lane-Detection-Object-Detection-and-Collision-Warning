@@ -1,4 +1,4 @@
 {
-  "machine": null,
-  "note": "base branch: no machine"
+  "machine": "machine_3_heavy",
+  "note": "MẠNH (strongest GPU) -> yolov8s, yolov8s-seg; branch object/machine-3-heavy-yolov8s"
 }

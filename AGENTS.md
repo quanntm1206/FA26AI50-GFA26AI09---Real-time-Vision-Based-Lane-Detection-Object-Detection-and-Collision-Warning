@@ -1,16 +1,32 @@
-# AGENTS.md — nhánh gốc phần Object (object/machines-light-medium-heavy-20261003)
+# AGENTS.md — máy MẠNH (strongest GPU) · `machine_3_heavy` · nhánh `object/machine-3-heavy-yolov8s`
 
-Nhánh này chứa code + gate dùng chung, **không** train model nào (`Phân chia/Integration_Triet_Khang/machine/THIS_MACHINE.json` có `machine: null`).
-Mỗi máy phải checkout **đúng nhánh của máy đó**:
+**Nhiệm vụ của nhánh này:** train và nộp đúng các model **yolov8s, yolov8s-seg** của phần Object (dự án ADAS FA26AI71). Không train model khác.
+Model được runner tự chọn từ `Phân chia/Integration_Triet_Khang/machine/THIS_MACHINE.json` (= `machine_3_heavy`) → `Phân chia/Integration_Triet_Khang/protocol/machine_assignment_v1.json`.
 
-| Nhánh | Máy | Train |
-|---|---|---|
-| `object/machine-1-light-yolov10s` | YẾU (weakest GPU, >= 8 GB VRAM) | yolov10s |
-| `object/machine-2-medium-yolo11s` | VỪA (mid GPU, >= 8 GB VRAM) | yolo11s, yolo11s-seg |
-| `object/machine-3-heavy-yolov8s` | MẠNH (strongest GPU) | yolov8s, yolov8s-seg |
+## Agent làm theo thứ tự
+1. Xác nhận nhánh: `git branch --show-current` phải là `object/machine-3-heavy-yolov8s`. Sai → dừng, báo người dùng.
+2. Hỏi người dùng đường dẫn `bdd100k_det_yolo_v1.zip` (+ `.zip.sha256.json` cạnh nó) và `bdd100k_insseg_yolo_v1.zip`. Không tự tải dataset.
+3. Chạy **một lệnh** (tạo venv Python 3.11, cài torch 2.11.0 cu128 + `ultralytics==8.4.171`, kiểm môi trường, kiểm sha dataset, smoke, train, đóng gói, chạy gate):
+   - Windows PowerShell:
+     ```powershell
+     & ".\Phân chia\Integration_Triet_Khang\machine\run_machine.ps1" -DetZip "D:\data\bdd100k_det_yolo_v1.zip" -SegZip "D:\data\bdd100k_insseg_yolo_v1.zip" -Author "<tên>"
+     ```
+   - Linux/WSL:
+     ```bash
+     bash "Phân chia/Integration_Triet_Khang/machine/run_machine.sh" --det-zip /data/bdd100k_det_yolo_v1.zip --seg-zip /data/bdd100k_insseg_yolo_v1.zip --author "<tên>"
+     ```
+   Thêm `-Batch 8` / `--batch 8` **chỉ khi** báo OOM. Bị ngắt → chạy lại y nguyên lệnh.
+4. Model seg (yolov8s-seg) cần pack `bdd100k_insseg_yolo_v1.zip`. Chưa có pack → runner tự bỏ qua seg, SEG-01/02 = PENDING; báo người dùng, **không** tự tạo dữ liệu seg thay thế.
+5. Kết thúc: runner in đường dẫn `~/adas_object_work/handoff_machine_3_heavy_<thời gian>` và `...gate_report.json`. Báo người dùng: dòng `OVERALL`, trạng thái từng REQ, mAP50-95 từng model, đường dẫn các `best.pt` (trong `manifest.json → external_files`).
+6. Gửi thư mục `handoff_machine_3_heavy_*` + các `best.pt` cho Triết. Triết gộp 3 máy bằng `Phân chia/Integration_Triet_Khang/machine/submission_tools.py merge`.
 
-Việc của agent trên nhánh này: chỉ sửa code/tài liệu dùng chung nếu người dùng yêu cầu, chạy `python -m pytest -q "Phân chia/Integration_Triet_Khang/gates/tests"`, không chạy train.
-Đọc trước: `Phân chia/Integration_Triet_Khang/README.md`, `Phân chia/Integration_Triet_Khang/REQUIREMENTS.md`.
+## Gate phải đạt trên máy này
+`python "Phân chia/Integration_Triet_Khang/gates/gate_handoff.py" --role machine_3_heavy --submission <handoff folder>` → mong đợi `READY`: ART-01, ENV-01, DET-01, DET-02, SEG-01, SEG-02.
+- `ENV-01` FAIL → đọc `Phân chia/Integration_Triet_Khang/env/README.md` (thường do ONNX Runtime rơi về CPU, hoặc torch không phải cu128).
+- Runtime cuối (RT-01, INT-*) **không** đo ở máy này — chỉ đo trên RTX 4060 laptop.
+
+## Ghi chú máy này
+heaviest family at s scale; also the natural place to run ByteTrack evaluation (TRK-01) and produce tracks/*/track_frames.jsonl (OUT-01..03)
 
 ## Luật bắt buộc (không được vi phạm)
 - Không sửa `src/adas_baselines/contracts.py`, `pipeline.py`, class order, evaluator, `Phân chia/Integration_Triet_Khang/protocol/*.json`, `Phân chia/Integration_Triet_Khang/contracts/*`. Cần đổi thì báo Quân.
@@ -20,3 +36,5 @@ Việc của agent trên nhánh này: chỉ sửa code/tài liệu dùng chung n
 - Không bao giờ báo "xong" khi gate chưa chạy. Phải dán dòng `OVERALL ...` của gate report vào báo cáo.
 - Dataset zip (vài GB) **không có trong git**: phải copy `*.zip` **kèm** `*.zip.sha256.json` vào máy.
 - Không commit dataset, `.venv`, `best.pt`, thư mục `adas_object_work` vào git.
+
+Tài liệu đầy đủ: `Phân chia/Integration_Triet_Khang/README.md`, `Phân chia/Integration_Triet_Khang/REQUIREMENTS.md`, `Phân chia/Integration_Triet_Khang/interfaces/INTERFACES.md`.
