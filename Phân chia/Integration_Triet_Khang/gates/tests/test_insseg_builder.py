@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 PIL = pytest.importorskip("PIL.Image")
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "data"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "dataset"))
 import build_bdd100k_insseg_yolo_pack_v1 as B  # noqa: E402
 
 

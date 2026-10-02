@@ -1,7 +1,7 @@
 {
  "schema": "triet-khang-integration-package-v1",
- "created_utc": "2026-10-02T07:08:54.187049+00:00",
- "git_base_revision": "5eae916704f3dfa5a813cdf9b85bfa7b95d92995",
+ "created_utc": "2026-10-02T07:09:51.825279+00:00",
+ "git_base_revision": "287c3af196994dc61c5c429ab546a9a86b7e8042",
  "tests": "python -m pytest -q gates/tests -> 21 passed (2026-10-02)",
  "contains": "docs, JSON schemas, protocol, gates, synthetic fixtures; NO data, NO checkpoints",
  "files": {
@@ -15,8 +15,8 @@
   "contracts/track_frame_v1.schema.json": "d12f3b30625f2c04fb523fcecf228536f06e6aded0339bbdd637fe35c31db4f7",
   "contracts/track_range_risk_v1.schema.json": "aa4c3f686e07d74746486c14b668df92f8ee584f9b384ae2da20ea3c01f048fd",
   "contracts/tracking_metrics_v1.schema.json": "8645f7358f595c05836d9c88ec05166b62de972a7ab3ce150a4c0e32b644e202",
-  "data/BDD100K_INSSEG.md": "70787348466912de9bb35a2c08b857f070ee9576cb2756c0733de35ea2eb06ed",
-  "data/build_bdd100k_insseg_yolo_pack_v1.py": "e103108332a30c77abc66ce6e1973f4baa03bd360aae1c5364dbee8a3995c194",
+  "dataset/BDD100K_INSSEG.md": "70787348466912de9bb35a2c08b857f070ee9576cb2756c0733de35ea2eb06ed",
+  "dataset/build_bdd100k_insseg_yolo_pack_v1.py": "e103108332a30c77abc66ce6e1973f4baa03bd360aae1c5364dbee8a3995c194",
   "env/README.md": "e22d248ae33b832f7b709487e3f56ac3c3a236c531493c9afedf99706143ad9e",
   "env/requirements-integration.txt": "38efab25ff9fcf9a714e8956e78dac9b98526c4fafed59a48cc3178f8c30c44c",
   "gates/checks.py": "8c02b7b2ca0d8c1787eb6b0da990e4a6e8fe43a4a2a48bcc7cb2b4f6304d50ba",
@@ -53,12 +53,12 @@
   "gates/jsonschema_lite.py": "7f33e9ecb7400a73d6a63dd298f80c3c0afa5d2549fb2a229f0c054198f139b0",
   "gates/make_fixtures.py": "f30d9049b43a17797167ad26294dd8587aeb4912b9e017228d66da4dd5911d8c",
   "gates/tests/test_gates.py": "a59633e97149a4df6a33d4b32b1fb629ad83b2a3f57d8d292ac5bf0b935fe6e3",
-  "gates/tests/test_insseg_builder.py": "8253b0f1b4df6d3d66c08137ee4654301163d3da78b07e7aeca6dc6bf2a9f04b",
+  "gates/tests/test_insseg_builder.py": "b6bb8ee330822f45e8061f84c457d5a4dde123f633a86fa9c5e8395e610ba60e",
   "interfaces/INTERFACES.md": "aa4ca3aa0bd99c3e035656acc54ed3ff21be398abf00f95ed0a52efbcc633ef1",
   "protocol/train_protocol_v1.json": "2c539abd67823182b6d19162fff25bf03db1cab0b6ed684cd72425c9c5b57824",
   "quan_provides/lane_reference.md": "949366cf8fdbc05402a983eb6032dcbb4b02577d8e5c857a7aab2ff14b890f75",
   "quan_provides/lane_roles.json": "763728033863e0c67920a7fc610f97d52ad253e3d50ca8ef27c395a95ce0c540",
-  "README.md": "aaa4dd7d327279fd4d175c989d2fb01272d6a52b0f5cb72a230065c3a6f87baf",
+  "README.md": "6cd3bc15cc872b3aca20f3d48f02050ac858efab71fcecf546af1ebce46e67c4",
   "REQUIREMENTS.md": "c4c1c55fae1cf715110a3bbdebc73705f0bd166df3bf208d637db772fa9dd873",
   "SUBMISSION_LAYOUT.md": "8bb2097c7b6b8c031f6e2defa996177ea59a28ca7cb4e39b6a875d7f7907beb7"
  }

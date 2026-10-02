@@ -19,7 +19,7 @@ Triết và Khang tự dựng code và môi trường. Gói này chỉ định *
 4. `contracts/` — JSON Schema cho mọi file trao đổi, map class, mẫu size prior.
 5. `interfaces/INTERFACES.md` — luồng dữ liệu, hàm có sẵn cần tái dùng (file:line), phần còn thiếu phải viết.
 6. `SUBMISSION_LAYOUT.md` — cấu trúc thư mục nộp + cách tạo `manifest.json`.
-7. `data/BDD100K_INSSEG.md` — dữ liệu mask (đang chờ người dùng tải).
+7. `dataset/BDD100K_INSSEG.md` — dữ liệu mask (đang chờ người dùng tải).
 8. `quan_provides/` — lane model, hash, cách lấy biên làn trên mặt đường.
 
 ## Kiểm bài nộp
