@@ -16,9 +16,9 @@ Không phải `lane_software_complete_simulator_demo_ready`. Warning vẫn OFF. 
 
 Bản copy báo cáo trong repo: `docs/reports/Quan_Task2_Lane_Report_v2.docx` và `.pdf`.
 
-**Blocker:**
-- Host có 15.35 GiB RAM, không đủ cho CARLA 0.9.16 Town04_Opt. Cần máy ≥32 GiB RAM, hoặc một phiên Windows sạch.
-- Chưa có runner capture liên tục.
+**Blocker** (cập nhật ở mục 1b):
+- ~~RAM không đủ cho CARLA~~: đã giải quyết bằng run `cg`/`cj`.
+- Còn lại: gate nhãn của vạch đứt bên phải.
 - Còn chờ bên ngoài: người duyệt nhãn, A73, tích hợp Object/Depth.
 
 
