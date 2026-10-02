@@ -1,4 +1,4 @@
 {
-  "machine": null,
-  "note": "base branch: no machine"
+  "machine": "machine_1_light",
+  "note": "YẾU (weakest GPU, >= 8 GB VRAM) -> yolov10s; branch object/machine-1-light-yolov10s"
 }
