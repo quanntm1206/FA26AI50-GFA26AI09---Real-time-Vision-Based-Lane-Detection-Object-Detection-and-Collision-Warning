@@ -214,3 +214,18 @@ def test_gate_never_overwrites_report(base, tmp_path):
     with pytest.raises(SystemExit):
         gate_handoff.main(["--role", "khang", "--submission", str(base / "khang"), "--out", str(out)])
     assert out.read_text(encoding="utf-8") == "{}"  # untouched
+
+
+def test_machine_assignment_covers_each_model_once():
+    from checks import REGISTRY
+    from common import DET_MODELS, SEG_MODELS
+    ma = load_json(PACKAGE / "protocol" / "machine_assignment_v1.json")["machines"]
+    trained = [m for mach in ma.values() for m in mach["train"]]
+    assert sorted(trained) == sorted(DET_MODELS + SEG_MODELS)
+    known = {req for reqs in REGISTRY.values() for req, _ in reqs}
+    assert {r for mach in ma.values() for r in mach["requirements"]} <= known
+    assert list(ma)[:3] == ["machine_1_light", "machine_2_medium", "machine_3_heavy"]
+    rv2 = PACKAGE.parents[1] / "object_rv2"
+    if rv2.is_dir():  # inside the repo; the standalone zip has no object_rv2/ next to it
+        for name in list(ma)[:3]:
+            assert (rv2 / name).is_dir(), name

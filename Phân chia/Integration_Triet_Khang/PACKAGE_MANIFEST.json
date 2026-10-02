@@ -1,8 +1,9 @@
 {
  "schema": "triet-khang-integration-package-v1",
- "created_utc": "2026-10-02T07:09:51.825279+00:00",
- "git_base_revision": "287c3af196994dc61c5c429ab546a9a86b7e8042",
- "tests": "python -m pytest -q gates/tests -> 21 passed (2026-10-02)",
+ "created_utc": "2026-10-02T18:21:30.090349+00:00",
+ "git_base_revision": "f5450b050f7f5db644eff219fe2b6b93a6c4e201",
+ "tests": "python -m pytest -q gates/tests -> 22 passed (2026-10-03)",
+ "machine_split": "protocol/machine_assignment_v1.json: machine_1_light=yolov10s | machine_2_medium=yolo11s+yolo11s-seg | machine_3_heavy=yolov8s+yolov8s-seg | RTX 4060 laptop=final runtime",
  "contains": "docs, JSON schemas, protocol, gates, synthetic fixtures; NO data, NO checkpoints",
  "files": {
   ".gitattributes": "02cde23139aeeb3f6b197388c68beab4fa59153a3b4598bc92ab270be13abcf4",
@@ -52,13 +53,14 @@
   "gates/gate_handoff.py": "256a8e48917e3c8ac1182db60ff853df25a17cbefcb837c27a936f45870c4594",
   "gates/jsonschema_lite.py": "7f33e9ecb7400a73d6a63dd298f80c3c0afa5d2549fb2a229f0c054198f139b0",
   "gates/make_fixtures.py": "f30d9049b43a17797167ad26294dd8587aeb4912b9e017228d66da4dd5911d8c",
-  "gates/tests/test_gates.py": "a59633e97149a4df6a33d4b32b1fb629ad83b2a3f57d8d292ac5bf0b935fe6e3",
+  "gates/tests/test_gates.py": "c2e87f662164b4c0c9da80ec00f9a9479c901a90c15e8c54f16147e25f14200a",
   "gates/tests/test_insseg_builder.py": "b6bb8ee330822f45e8061f84c457d5a4dde123f633a86fa9c5e8395e610ba60e",
   "interfaces/INTERFACES.md": "aa4ca3aa0bd99c3e035656acc54ed3ff21be398abf00f95ed0a52efbcc633ef1",
+  "protocol/machine_assignment_v1.json": "be82b076ae4fed08dadf9b959c9c7c976f3ee27bdd857e9b2266945125a3ea10",
   "protocol/train_protocol_v1.json": "2c539abd67823182b6d19162fff25bf03db1cab0b6ed684cd72425c9c5b57824",
   "quan_provides/lane_reference.md": "949366cf8fdbc05402a983eb6032dcbb4b02577d8e5c857a7aab2ff14b890f75",
   "quan_provides/lane_roles.json": "763728033863e0c67920a7fc610f97d52ad253e3d50ca8ef27c395a95ce0c540",
-  "README.md": "6cd3bc15cc872b3aca20f3d48f02050ac858efab71fcecf546af1ebce46e67c4",
+  "README.md": "81a0164e5a394ace14958fb70de5981be0afc56b7900e816655386c4dabbb052",
   "REQUIREMENTS.md": "c4c1c55fae1cf715110a3bbdebc73705f0bd166df3bf208d637db772fa9dd873",
   "SUBMISSION_LAYOUT.md": "8bb2097c7b6b8c031f6e2defa996177ea59a28ca7cb4e39b6a875d7f7907beb7"
  }

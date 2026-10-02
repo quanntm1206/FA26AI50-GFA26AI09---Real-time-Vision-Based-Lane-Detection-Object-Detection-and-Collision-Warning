@@ -12,6 +12,18 @@
 
 Triết và Khang tự dựng code và môi trường. Gói này chỉ định **phải giao gì** và **kiểm bằng gì**.
 
+## Chia máy cho phần Object (yếu → vừa → mạnh)
+Khớp 3 thư mục máy của `object_rv2/`. Chi tiết: `protocol/machine_assignment_v1.json`.
+
+| Máy | Mức | Train | Gate phải PASS |
+|---|---|---|---|
+| `machine_1_light` | **YẾU** | `yolov10s` (chỉ detection; YOLOv10 không có `-seg`) | DET-01, DET-02 |
+| `machine_2_medium` | **VỪA** | `yolo11s` + `yolo11s-seg` | DET-01/02, SEG-01/02 |
+| `machine_3_heavy` | **MẠNH** | `yolov8s` + `yolov8s-seg` (+ ByteTrack, xuất track) | DET-01/02, SEG-01/02, TRK-01, OUT-01..03 |
+| RTX 4060 laptop | **MÁY ĐO CHUNG** | — (gom 5 `best.pt`) | RT-01, INT-01, INT-02 |
+
+Cả 3 máy dùng cùng env, protocol, seed 17. Tốc độ train giữa các máy **không** được so sánh. Latency chỉ lấy từ máy đo chung.
+
 ## Đọc theo thứ tự
 1. `REQUIREMENTS.md` — từng REQ, owner, ngưỡng số, bằng chứng cần nộp.
 2. `env/README.md` — môi trường chung (Python 3.11, torch 2.11.0 cu128, ultralytics 8.4.171).
