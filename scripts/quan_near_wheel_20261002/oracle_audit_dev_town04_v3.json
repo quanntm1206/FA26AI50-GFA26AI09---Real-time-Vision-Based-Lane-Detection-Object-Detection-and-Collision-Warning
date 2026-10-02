@@ -1,0 +1,271 @@
+{
+ "schema": "quan-near-wheel-oracle-audit-v1",
+ "labels": "dev_town04_v3",
+ "labels_sha256": "e4e9de94c8f899115cff298c304c6b67ac26c755938f7c14b53e338a7d95e714",
+ "lock_utc": "2026-10-02T02:32:27.338196+00:00",
+ "oracle_definition": "signed distance of front-wheel contact beyond the query-side lane edge (map lane_width/2)",
+ "summary": {
+  "all": {
+   "frames": 1440,
+   "oracle_crossed": 282,
+   "labeled": 861,
+   "agree": 861,
+   "unknown": 579,
+   "unknown_while_oracle_crossed": 161,
+   "coverage": 0.5979,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_FIT_UNCERTAIN": 61,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 38,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 489,
+    "INNER_STRIPE_NOT_OBSERVABLE": 496,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 52,
+    "INNER_NO_INTERPOLATION_SUPPORT": 22
+   }
+  },
+  "straight": {
+   "frames": 480,
+   "oracle_crossed": 95,
+   "labeled": 293,
+   "agree": 293,
+   "unknown": 187,
+   "unknown_while_oracle_crossed": 58,
+   "coverage": 0.6104,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_FIT_UNCERTAIN": 28,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 6,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 172,
+    "INNER_STRIPE_NOT_OBSERVABLE": 155,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 9,
+    "INNER_NO_INTERPOLATION_SUPPORT": 4
+   }
+  },
+  "left": {
+   "frames": 720,
+   "oracle_crossed": 145,
+   "labeled": 534,
+   "agree": 534,
+   "unknown": 186,
+   "unknown_while_oracle_crossed": 81,
+   "coverage": 0.7417,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_FIT_UNCERTAIN": 46,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 11,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 167,
+    "INNER_STRIPE_NOT_OBSERVABLE": 128,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 8,
+    "INNER_NO_INTERPOLATION_SUPPORT": 12
+   }
+  },
+  "stay": {
+   "frames": 480,
+   "oracle_crossed": 0,
+   "labeled": 284,
+   "agree": 284,
+   "unknown": 196,
+   "unknown_while_oracle_crossed": 0,
+   "coverage": 0.5917,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_NOT_OBSERVABLE": 194,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 35,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 143,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 18,
+    "INNER_NO_INTERPOLATION_SUPPORT": 2
+   }
+  },
+  "straight/left": {
+   "frames": 240,
+   "oracle_crossed": 47,
+   "labeled": 217,
+   "agree": 217,
+   "unknown": 23,
+   "unknown_while_oracle_crossed": 21,
+   "coverage": 0.9042,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_FIT_UNCERTAIN": 23,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 4,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 19
+   }
+  },
+  "approach": {
+   "frames": 480,
+   "oracle_crossed": 0,
+   "labeled": 317,
+   "agree": 317,
+   "unknown": 163,
+   "unknown_while_oracle_crossed": 0,
+   "coverage": 0.6604,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_NOT_OBSERVABLE": 156,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 12,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 144,
+    "INNER_NO_INTERPOLATION_SUPPORT": 6,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 7,
+    "INNER_STRIPE_FIT_UNCERTAIN": 1
+   }
+  },
+  "cross_return": {
+   "frames": 480,
+   "oracle_crossed": 282,
+   "labeled": 260,
+   "agree": 260,
+   "unknown": 220,
+   "unknown_while_oracle_crossed": 161,
+   "coverage": 0.5417,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_FIT_UNCERTAIN": 60,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 13,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 202,
+    "INNER_STRIPE_NOT_OBSERVABLE": 146,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 5,
+    "INNER_NO_INTERPOLATION_SUPPORT": 14
+   }
+  },
+  "right": {
+   "frames": 720,
+   "oracle_crossed": 137,
+   "labeled": 327,
+   "agree": 327,
+   "unknown": 393,
+   "unknown_while_oracle_crossed": 80,
+   "coverage": 0.4542,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_NOT_OBSERVABLE": 368,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 44,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 322,
+    "INNER_NO_INTERPOLATION_SUPPORT": 10,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 27,
+    "INNER_STRIPE_FIT_UNCERTAIN": 15
+   }
+  },
+  "straight/right": {
+   "frames": 240,
+   "oracle_crossed": 48,
+   "labeled": 76,
+   "agree": 76,
+   "unknown": 164,
+   "unknown_while_oracle_crossed": 37,
+   "coverage": 0.3167,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_NOT_OBSERVABLE": 155,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 9,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 153,
+    "INNER_NO_INTERPOLATION_SUPPORT": 4,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 2,
+    "INNER_STRIPE_FIT_UNCERTAIN": 5
+   }
+  },
+  "curve": {
+   "frames": 480,
+   "oracle_crossed": 93,
+   "labeled": 293,
+   "agree": 293,
+   "unknown": 187,
+   "unknown_while_oracle_crossed": 42,
+   "coverage": 0.6104,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_NOT_OBSERVABLE": 170,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 29,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 130,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 28,
+    "INNER_NO_INTERPOLATION_SUPPORT": 12,
+    "INNER_STRIPE_FIT_UNCERTAIN": 5
+   }
+  },
+  "curve/left": {
+   "frames": 240,
+   "oracle_crossed": 51,
+   "labeled": 99,
+   "agree": 99,
+   "unknown": 141,
+   "unknown_while_oracle_crossed": 40,
+   "coverage": 0.4125,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_NOT_OBSERVABLE": 128,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 8,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 130,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 3,
+    "INNER_NO_INTERPOLATION_SUPPORT": 12,
+    "INNER_STRIPE_FIT_UNCERTAIN": 1
+   }
+  },
+  "curve/right": {
+   "frames": 240,
+   "oracle_crossed": 42,
+   "labeled": 194,
+   "agree": 194,
+   "unknown": 46,
+   "unknown_while_oracle_crossed": 2,
+   "coverage": 0.8083,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_NOT_OBSERVABLE": 42,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 25,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 21,
+    "INNER_STRIPE_FIT_UNCERTAIN": 4
+   }
+  },
+  "slope": {
+   "frames": 480,
+   "oracle_crossed": 94,
+   "labeled": 275,
+   "agree": 275,
+   "unknown": 205,
+   "unknown_while_oracle_crossed": 61,
+   "coverage": 0.5729,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_FIT_UNCERTAIN": 28,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 4,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 187,
+    "INNER_STRIPE_NOT_OBSERVABLE": 171,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 14,
+    "INNER_NO_INTERPOLATION_SUPPORT": 6
+   }
+  },
+  "slope/left": {
+   "frames": 240,
+   "oracle_crossed": 47,
+   "labeled": 218,
+   "agree": 218,
+   "unknown": 22,
+   "unknown_while_oracle_crossed": 20,
+   "coverage": 0.9083,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_FIT_UNCERTAIN": 22,
+    "OUTER_STRIPE_FIT_UNCERTAIN": 4,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 18
+   }
+  },
+  "slope/right": {
+   "frames": 240,
+   "oracle_crossed": 47,
+   "unknown": 183,
+   "unknown_while_oracle_crossed": 41,
+   "labeled": 57,
+   "agree": 57,
+   "coverage": 0.2375,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "INNER_STRIPE_NOT_OBSERVABLE": 171,
+    "OUTER_STRIPE_NOT_OBSERVABLE": 169,
+    "OUTER_NO_INTERPOLATION_SUPPORT": 14,
+    "INNER_NO_INTERPOLATION_SUPPORT": 6,
+    "INNER_STRIPE_FIT_UNCERTAIN": 6
+   }
+  }
+ },
+ "disagreements": [],
+ "disagreement_count": 0
+}

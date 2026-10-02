@@ -1,0 +1,85 @@
+{
+  "schema": "quan-near-wheel-static-projection-v4",
+  "status": "projection_only_unverified_visibility",
+  "protocol_sha256": "bf757ffe7c8dcdc3bee07f5d6ae003be14496442f1cb607f283afb1a002ea13e",
+  "rows": [
+    {
+      "mount": "front_diag_a",
+      "landmarks": {
+        "front_wheel_contact": {
+          "pixel_xy": [
+            717.3414820776504,
+            372.29372925480345
+          ],
+          "in_frame": true,
+          "camera_forward_m": 1.2078145383614323
+        },
+        "outside_road_1m": {
+          "pixel_xy": [
+            273.27661854937253,
+            397.6604255619192
+          ],
+          "in_frame": true,
+          "camera_forward_m": 1.039010997128407
+        },
+        "forward_5m": {
+          "pixel_xy": null,
+          "in_frame": false,
+          "camera_forward_m": -2.465975487692294
+        }
+      }
+    },
+    {
+      "mount": "front_diag_b",
+      "landmarks": {
+        "front_wheel_contact": {
+          "pixel_xy": [
+            662.6758688631722,
+            370.6368527938316
+          ],
+          "in_frame": true,
+          "camera_forward_m": 1.6071034437249008
+        },
+        "outside_road_1m": {
+          "pixel_xy": [
+            332.01553959888975,
+            399.94120435959644
+          ],
+          "in_frame": true,
+          "camera_forward_m": 1.3452219096437237
+        },
+        "forward_5m": {
+          "pixel_xy": null,
+          "in_frame": false,
+          "camera_forward_m": -2.0842779038447694
+        }
+      }
+    },
+    {
+      "mount": "front_low_out",
+      "landmarks": {
+        "front_wheel_contact": {
+          "pixel_xy": [
+            780.128921914649,
+            391.7161366778213
+          ],
+          "in_frame": true,
+          "camera_forward_m": 0.9345991269931198
+        },
+        "outside_road_1m": {
+          "pixel_xy": [
+            271.5311098535365,
+            377.1475206135156
+          ],
+          "in_frame": true,
+          "camera_forward_m": 1.0418180764887337
+        },
+        "forward_5m": {
+          "pixel_xy": null,
+          "in_frame": false,
+          "camera_forward_m": -2.5632290458818705
+        }
+      }
+    }
+  ]
+}
