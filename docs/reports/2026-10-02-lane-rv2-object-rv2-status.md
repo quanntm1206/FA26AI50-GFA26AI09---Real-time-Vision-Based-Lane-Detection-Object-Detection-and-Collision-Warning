@@ -38,6 +38,23 @@ Bước tiếp theo:
 - Khóa trước một mô hình "cùng boundary" theo chiều dọc cho vạch đứt, có ngưỡng bất định.
 - Gán nhãn lại chỉ trên Town04, giữ gate 0.90.
 
+
+## 1c. Cập nhật cuối 2026-10-02: đã chạy đủ mọi phase A→F → **NO-GO ở gate predictor**
+
+Decision: `E:\FA26AI71_Quanrtifacts\lane\intrusion_next\cm_goal_decision_20261002\decision_v1.json` (`acaf0e79…04dc`). Bản copy trong repo: `scripts/quan_near_wheel_20261002/goal_decision_cm_v1.json`.
+
+| Gate | Kết quả |
+|---|---|
+| Nhãn Town04 (luật v6: chiếu đa camera xuống mặt đường + bám cùng boundary) | **PASS**: coverage 0.9924, khớp oracle 0.9979 |
+| Nhãn Town05 | PASS: coverage 0.9917, khớp oracle 0.9968 |
+| Predictor Town05 (frozen `profile_town04_v1.json`, biến thể temporal_causal) | **FAIL**: coverage 0.089, F1 0.712, stay FP 1.0 |
+
+Nguyên nhân gốc của predictor:
+- Feature có sẵn dùng biên trong vùng gần 0–5 m, nhưng camera onboard chỉ nhìn thấy mặt đường từ khoảng 5 m.
+- Sau khi vượt vạch, slot ego của UFLD nhảy sang boundary kế tiếp (mất định danh boundary).
+
+Warning OFF. Test: `test_pipeline_ch.py` 12 passed. Còn chờ: người duyệt nhãn, A73, tích hợp Object/Depth.
+
 ## 2. Object RV2: YOLOv10 / YOLO11 / YOLOv8
 
 - Package: `D:\Object RV2\`. Bản sao code nằm ở `object_rv2/` trong repo này.

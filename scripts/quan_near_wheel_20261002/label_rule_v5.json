@@ -1,0 +1,41 @@
+{
+  "schema": "quan-near-wheel-label-rule-v5",
+  "status": "locked_before_capture_and_labeling",
+  "prompt_basis": [
+    "labels from the third-person view ('provenance t\u1eeb g\u00f3c ba')",
+    "dashed markings may be interpolated only along the SAME boundary with uncertainty below a pre-locked threshold"
+  ],
+  "cameras": [
+    "outer front_low_out",
+    "inner front_low_in_c",
+    "third third_side_high"
+  ],
+  "geometry": "pinhole back-projection of every roadline(24) run centre (every 2nd row) to the vehicle ground plane z=0 using the rigid simulated camera mounts; vehicle frame x fwd, y right (CARLA)",
+  "region": {
+    "x_m": [
+      -8.0,
+      15.0
+    ],
+    "abs_dy_from_contact_m_max": 2.6
+  },
+  "same_boundary_model": {
+    "model": "quadratic y(x) RANSAC (3-pt) + least-squares refit",
+    "iterations": 400,
+    "seed": 0,
+    "inlier_tol_m": 0.08,
+    "min_inliers": 30,
+    "max_lines": 3,
+    "require_inliers_ahead_and_behind_contact_x": true
+  },
+  "tracking": "frame 0: nearest line on the query side outside the contact (sign check); later frames: line whose y(contact_x) is within 0.5 m of the previous frame's boundary; none -> unknown (previous kept)",
+  "contact_x_m": 1.25,
+  "contact_y_m": {
+    "right": 0.715,
+    "left": -0.715
+  },
+  "uncertainty_m": "max(inlier residual std, 0.01) * sqrt(1 + leverage at contact_x)",
+  "unknown_if_uncertainty_m_gt": 0.06,
+  "unknown_if_abs_margin_lt_uncertainty": true,
+  "decision": "crossed iff (contact_y - boundary_y(contact_x)) * side_sign > 0, side_sign=+1 right, -1 left",
+  "policy": "locked before the v3 capture exists; result accepted whatever it is; gate 0.90 unchanged; oracle audit only after lock"
+}

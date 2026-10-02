@@ -1,0 +1,110 @@
+{
+  "schema": "quan-onboard-crossing-profile-v1",
+  "status": "frozen",
+  "frozen_utc": "2026-10-02T02:56:41.242289+00:00",
+  "variant": "temporal_causal",
+  "threshold_m": -2.531,
+  "unknown_rule": "no ego-boundary feature (baseline) / no valid feature within 0.5 s (temporal)",
+  "temporal": {
+    "n_last_valid": 3,
+    "max_age_ns": 500000000
+  },
+  "model": {
+    "onnx": "E:\\FA26AI71_Quan\\artifacts\\lane\\export\\validation_review1\\ufld_bestval_20260928_r4\\ufld-r18.onnx",
+    "sha256": "d55f247525f3bb5b5aa184cb9861b36bbee04a2b64fbbe4bffe65ed5b9e1aab0"
+  },
+  "camera": {
+    "camera_id": "carla_onboard_1640x590_fov90",
+    "image_width": 1640,
+    "image_height": 590,
+    "fx": 820.0000000000001,
+    "fy": 820.0000000000001,
+    "cx": 820.0,
+    "cy": 295.0,
+    "distortion_coefficients": [],
+    "camera_height_m": 1.6,
+    "camera_pitch_deg": 5.0,
+    "camera_yaw_deg": 0.0,
+    "camera_roll_deg": 0.0,
+    "camera_offset_from_vehicle_center_m": 1.5,
+    "calibration_method": "simulator_rig_known",
+    "calibration_error": 0.0
+  },
+  "mount": {
+    "width": 1640,
+    "height": 590,
+    "fov_deg": 90.0,
+    "x": 1.5,
+    "y": 0.0,
+    "z": 1.6,
+    "pitch": -5.0
+  },
+  "vehicle": {
+    "vehicle_profile_id": "audi_a2_front_contact",
+    "vehicle_width_m": 1.79,
+    "vehicle_length_m": 3.74,
+    "camera_lateral_offset_m": 0.0,
+    "front_axle_offset_m": 1.25,
+    "ego_footprint_polygon_m": [
+      [
+        1.25,
+        0.715
+      ],
+      [
+        1.25,
+        -0.715
+      ],
+      [
+        1.2,
+        0.0
+      ]
+    ]
+  },
+  "feature": "signed intrusion (m) of the front-wheel contact line vs the ego boundary from adas_baselines.lane.intrusion (calibrated_ipm, near-field 0-5 m median)",
+  "ego_boundary_slot": {
+    "left": 1,
+    "right": 2
+  },
+  "fit_data": {
+    "labels": "labels_dev_town04_v6.json",
+    "labels_sha256": "85a45a0513a293c7e8ef0d2475a155f703083fa982d2dad20aca0b0ec295ec60",
+    "features": "features_dev_town04_v4.json",
+    "features_sha256": "f77a754b7f84dba3e1f6be10a1aa11e8cf1758bdabf32f6bd4e24202614f9a51"
+  },
+  "town05_used": false,
+  "variants_town04": {
+    "baseline": {
+      "threshold_m": -2.531,
+      "town04": {
+        "coverage": 0.5885234429671099,
+        "precision": 0.1272294887039239,
+        "recall": 1.0,
+        "f1": 0.2257383966244726,
+        "tp": 107,
+        "fp": 734,
+        "fn": 0,
+        "tn": 0,
+        "stay_fp_rate": 1.0,
+        "labeled_frames": 1429,
+        "covered_frames": 841
+      }
+    },
+    "temporal_causal": {
+      "threshold_m": -2.531,
+      "town04": {
+        "coverage": 0.6920923722883136,
+        "precision": 0.15470171890798787,
+        "recall": 1.0,
+        "f1": 0.26795096322241685,
+        "tp": 153,
+        "fp": 836,
+        "fn": 0,
+        "tn": 0,
+        "stay_fp_rate": 1.0,
+        "labeled_frames": 1429,
+        "covered_frames": 989
+      }
+    }
+  },
+  "predictor_sha256": "61b5c25896c4d0528c3e03bfa1ce98451d0d56eaf3e8f7b3f33e464bc2ced3bd"
+}
