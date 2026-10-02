@@ -24,7 +24,7 @@ Bản copy báo cáo trong repo: `docs/reports/Quan_Task2_Lane_Report_v2.docx` v
 
 ## 1b. Cập nhật 2026-10-02 (sau): CARLA chạy được trên máy này → nút chặn chuyển sang gate nhãn
 
-Lane vẫn **NO-GO**. Decision mới: `E:\FA26AI71_Quanrtifacts\lane\intrusion_next\ck_goal_decision_20261002\decision_v1.json` (`8dd075ca…1ded`). Bản copy trong repo: `scripts/quan_near_wheel_20261002/goal_decision_ck_v1.json`.
+Lane vẫn **NO-GO**. Decision mới: `E:\FA26AI71_Quan\artifacts\lane\intrusion_next\ck_goal_decision_20261002\decision_v1.json` (`8dd075ca…1ded`). Bản copy trong repo: `scripts/quan_near_wheel_20261002/goal_decision_ck_v1.json`.
 
 | Bước | Kết quả |
 |---|---|
