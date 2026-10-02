@@ -1,6 +1,6 @@
 {
  "schema": "object-rv2-package-manifest-v1",
- "created_utc": "2026-10-01T18:59:49.476068+00:00",
+ "created_utc": "2026-10-02T02:00:38.597917+00:00",
  "dataset": {
   "path": "E:\\Đồ án\\data\\packages\\bdd100k_det_yolo_v1.zip",
   "bytes": 4711973344,
@@ -9,8 +9,8 @@
  "tests": "python -m pytest -q tests -> 16 passed (2026-10-02)",
  "files": {
   "README.md": {
-   "bytes": 6779,
-   "sha256": "eee3ae25954a3921b21035890d7f8ad21eccd918d2e7cf10ab8ef6f4b8a5d180"
+   "bytes": 7066,
+   "sha256": "4e8adc333cbe640f76fb21e7767f88394c34786edfb6b8257932f5c9efde3fa7"
   },
   "common/benchmark_latency.py": {
    "bytes": 3536,

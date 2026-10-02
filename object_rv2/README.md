@@ -77,6 +77,7 @@ python common\benchmark_latency.py --results results_all --data <dataset>\bdd100
 python common\compare_results.py --results results_all --latency latency.json --out comparison
 ```
 
+- Máy chung đề xuất: **RTX 4060 laptop**, vì repo `README.md` quy định runtime cuối báo trên máy này. Chạy cả `benchmark_latency.py` và `parallel_pipeline/parallel_runner.py` ở đó; số đo trên RTX 5060 Ti trong `RESULTS.md` chỉ là phép đo phát triển.
 - Latency **chỉ** lấy từ `benchmark_latency.py` chạy trên **một máy chung**: 300 ảnh val, 3 vòng xáo thứ tự, FP16, đo end-to-end.
 - Speed in ra lúc train trên từng máy **không** dùng để so sánh.
 - Kết quả gồm: `comparison.md/csv`, `per_class_mAP.csv`, `fig_map_vs_params.png`, `fig_map_vs_latency.png`.
