@@ -1,0 +1,128 @@
+"""Cityscapes + nuImages YOLO-seg pack builders: label decoding, class mapping, skips, pack layout (synthetic data only)."""
+from __future__ import annotations
+
+import base64
+import json
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+
+cv2 = pytest.importorskip("cv2")
+np = pytest.importorskip("numpy")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "dataset"))
+import build_cityscapes_insseg_yolo_v1 as CS  # noqa: E402
+import build_nuimages_insseg_yolo_v1 as NI  # noqa: E402
+
+
+def _encode(mask: np.ndarray) -> dict:
+    """Binary mask -> nuImages-style RLE dict (column-major runs starting with 0, COCO string, base64)."""
+    flat = mask.T.reshape(-1)
+    cnts, cur, run = [], 0, 0
+    for v in flat:
+        if v == cur:
+            run += 1
+        else:
+            cnts.append(run)
+            cur, run = v, 1
+    cnts.append(run)
+    return {"size": list(mask.shape), "counts": base64.b64encode(NI.rle_counts_to_string(cnts)).decode()}
+
+
+def test_coco_rle_string_codec():
+    assert NI.rle_counts_to_string([1, 2, 1]) == b"121"
+    for cnts in ([0, 5, 3, 2, 1, 7], [100000, 3, 99990, 7, 1, 1], [4, 40, 2, 300, 1]):
+        assert NI.rle_counts_from_string(NI.rle_counts_to_string(cnts)) == cnts
+
+
+def test_mask_decode_round_trip_column_major():
+    m = np.zeros((7, 11), np.uint8)
+    m[1:4, 2:9] = 1
+    m[5, 0] = 1
+    m[6, 10] = 1
+    assert (NI.mask_decode(_encode(m)) == m).all()
+    with pytest.raises(ValueError):
+        NI.mask_decode({"size": [7, 12], "counts": _encode(m)["counts"]})
+
+
+def _ids():
+    ids = np.full((64, 128), 7, np.int32)             # road (labelId 7)
+    ids[5:20, 5:40] = 26 * 1000 + 0                   # car #0
+    ids[5:20, 60:90] = 26 * 1000 + 1                  # car #1
+    ids[30:60, 100:110] = 24 * 1000 + 0               # person #0
+    ids[40:50, 10:30] = 26                            # cargroup (no instance id) -> skipped
+    ids[40:50, 40:60] = 30 * 1000 + 0                 # trailer -> skipped
+    ids[62:64, 0:2] = 33 * 1000 + 0                   # 4 px bicycle -> dropped
+    return ids
+
+
+def test_cityscapes_instances_mapping_and_skips():
+    from collections import Counter
+    notes = Counter()
+    found = CS.instances_from_ids(_ids().astype(np.int64), 10, notes)
+    assert sorted(c for c, _ in found) == [0, 2, 2]
+    assert notes["skipped_group_regions"] == 1 and notes["skipped_trailer"] == 1 and notes["dropped_small"] == 1
+
+
+def test_cityscapes_build_pack(tmp_path):
+    imgs, gt = tmp_path / "leftImg8bit_trainvaltest.zip", tmp_path / "gtFine_trainvaltest.zip"
+    png = cv2.imencode(".png", np.zeros((64, 128, 3), np.uint8))[1].tobytes()
+    ids_png = cv2.imencode(".png", _ids().astype(np.uint16))[1].tobytes()
+    with zipfile.ZipFile(imgs, "w") as zi, zipfile.ZipFile(gt, "w") as zg:
+        for split in ("train", "val", "test"):
+            zi.writestr(f"leftImg8bit/{split}/aachen/aachen_000000_00001{len(split)}_leftImg8bit.png", png)
+            zg.writestr(f"gtFine/{split}/aachen/aachen_000000_00001{len(split)}_gtFine_instanceIds.png", ids_png)
+    out = tmp_path / "cityscapes_insseg_yolo_v1.zip"
+    info = CS.build(imgs, gt, out, min_area=10)
+    assert info["counts"] == {"train": 1, "val": 1} and info["instances"] == {"car": 4, "pedestrian": 2}
+    with zipfile.ZipFile(out) as z:
+        names = z.namelist()
+        man = json.loads(z.read("cityscapes_insseg_yolo/PACK_MANIFEST.json"))
+        lines = z.read("cityscapes_insseg_yolo/labels/train/aachen_000000_000015.txt").decode().splitlines()
+        assert z.read("cityscapes_insseg_yolo/images/train/aachen_000000_000015.png") == png   # byte-for-byte
+    assert not any("/test/" in n for n in names) and "OFFICIAL" in man["label_source"]
+    assert len(lines) == 3 and all(len(l.split()) >= 7 and len(l.split()) % 2 == 1 for l in lines)
+    with pytest.raises(SystemExit):
+        CS.build(imgs, gt, out, min_area=10)
+
+
+def _nuimages(root: Path) -> None:
+    h, w = 90, 160
+    cats = [{"token": "c_car", "name": "vehicle.car"}, {"token": "c_ped", "name": "human.pedestrian.adult"},
+            {"token": "c_trl", "name": "vehicle.trailer"}, {"token": "c_cone", "name": "movable_object.trafficcone"}]
+    for version, tag in (("v1.0-train", "tr"), ("v1.0-val", "va")):
+        (root / version).mkdir(parents=True)
+        car = np.zeros((h, w), np.uint8)
+        car[20:50, 30:90] = 1
+        ped = np.zeros((h, w), np.uint8)
+        ped[10:80, 120:130] = 1
+        sds = [{"token": f"sd_{tag}", "filename": f"samples/CAM_FRONT/{tag}_key.jpg", "is_key_frame": True, "width": w, "height": h},
+               {"token": f"sw_{tag}", "filename": f"sweeps/CAM_FRONT/{tag}_sweep.jpg", "is_key_frame": False, "width": w, "height": h}]
+        anns = [{"token": f"a1{tag}", "sample_data_token": f"sd_{tag}", "category_token": "c_car", "mask": _encode(car)},
+                {"token": f"a2{tag}", "sample_data_token": f"sd_{tag}", "category_token": "c_ped", "mask": _encode(ped)},
+                {"token": f"a3{tag}", "sample_data_token": f"sd_{tag}", "category_token": "c_trl", "mask": _encode(car)},
+                {"token": f"a4{tag}", "sample_data_token": f"sd_{tag}", "category_token": "c_cone", "mask": None},
+                {"token": f"a5{tag}", "sample_data_token": f"sd_{tag}", "category_token": "c_car", "mask": None}]
+        for name, rows in (("category", cats), ("object_ann", anns), ("sample_data", sds)):
+            (root / version / f"{name}.json").write_text(json.dumps(rows), encoding="utf-8")
+        img = root / sds[0]["filename"]
+        img.parent.mkdir(parents=True, exist_ok=True)
+        img.write_bytes(cv2.imencode(".jpg", np.zeros((h, w, 3), np.uint8))[1].tobytes())
+
+
+def test_nuimages_build_pack(tmp_path):
+    root = tmp_path / "nuimages"
+    _nuimages(root)
+    out = tmp_path / "nuimages_insseg_yolo_v1.zip"
+    info = NI.build(root, out, min_area=10)
+    assert info["counts"] == {"train": 1, "val": 1}                     # sweeps are never packed
+    assert info["instances"] == {"car": 2, "pedestrian": 2}
+    assert info["notes"]["skipped_vehicle.trailer"] == 2 and info["notes"]["skipped_null_mask"] == 2
+    assert info["notes"]["skipped_movable_object.trafficcone"] == 2
+    with zipfile.ZipFile(out) as z:
+        lines = z.read("nuimages_insseg_yolo/labels/train/tr_key.txt").decode().splitlines()
+        assert "nuimages_insseg_yolo/images/val/va_key.jpg" in z.namelist()
+    car_line = next(l for l in lines if l.startswith("2 "))
+    xy = np.array(car_line.split()[1:], float).reshape(-1, 2)
+    assert xy[:, 0].min() == pytest.approx(30 / 160, abs=0.01) and xy[:, 1].max() == pytest.approx(49 / 90, abs=0.02)
