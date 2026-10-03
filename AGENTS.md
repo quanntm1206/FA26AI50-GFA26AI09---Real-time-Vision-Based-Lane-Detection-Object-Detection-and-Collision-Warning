@@ -10,7 +10,39 @@ Mỗi máy phải checkout **đúng nhánh của máy đó**:
 | `object/machine-3-heavy-yolov8s` | MẠNH (strongest GPU) | yolov8s, yolov8s-seg |
 
 Việc của agent trên nhánh này: chỉ sửa code/tài liệu dùng chung nếu người dùng yêu cầu, chạy `python -m pytest -q "Phân chia/Integration_Triet_Khang/gates/tests"`, không chạy train.
+Sửa code dùng chung: commit ở nhánh này rồi **merge** sang 3 nhánh máy (không force-push), chạy lại `machine/make_branch_files.py` trên từng nhánh máy.
 Đọc trước: `Phân chia/Integration_Triet_Khang/README.md`, `Phân chia/Integration_Triet_Khang/REQUIREMENTS.md`.
+
+## Máy đo chung (RTX 4060 laptop) — chạy từ nhánh này
+1. `run_machine.ps1 -SetupOnly -DetZip <bdd100k_det_yolo_v1.zip> -Author <tên>` (Linux: `run_machine.sh --setup-only --det-zip ... --author ...`) → venv + `ENV PASS` + giải nén dataset.
+2. Gom 5 checkpoint: mỗi model một `result_<model>_seed17.json` và `best.pt` đặt tại `<dir>/runs/<model>_seed17/weights/best.pt`.
+3. Latency (RT-01): `<venv python> object_rv2/common/benchmark_latency.py --results <dir> --data ~/adas_object_work/datasets/bdd100k_det_yolo/data.yaml --out latency.json` → đặt vào bài nộp Triết `latency/latency.json`.
+4. Chạy song song (INT-01/02): `object_rv2/parallel_pipeline/parallel_runner.py` cấu hình D (`--every depth_da2_small=3`), cần object backend xuất `track_frame_v1` và fusion của Khang.
+
+## 0. Điều kiện máy — kiểm bằng preflight trước khi làm gì khác
+Chạy: `python "Phân chia/Integration_Triet_Khang/machine/preflight.py" --work-dir ~/adas_object_work --det-zip <bdd100k_det_yolo_v1.zip> [--seg-zip <...>] [--kitti <...>]`
+(runner cũng tự chạy bước này). Mỗi dòng FAIL có hướng dẫn sửa. **Hỏi người dùng trước khi cài phần mềm hệ thống** (driver, Python, Git).
+
+| Thành phần | Yêu cầu | Cài thế nào |
+|---|---|---|
+| GPU | NVIDIA, VRAM ≥ 8 GB | — |
+| Driver NVIDIA | ≥ 570.65 (Windows) / ≥ 570.26 (Linux) — tối thiểu cho CUDA 12.8 theo NVIDIA CUDA release notes | nvidia.com/drivers, khởi động lại máy |
+| Python | **3.11** (đúng 3.11; venv do runner tạo) | Windows: `winget install -e --id Python.Python.3.11` · Ubuntu: `sudo apt install python3.11 python3.11-venv` (không có thì deadsnakes PPA / pyenv) |
+| Git | bất kỳ | Windows: `winget install -e --id Git.Git` · Ubuntu: `sudo apt install git` |
+| Ổ đĩa trống tại work dir | yếu ≥ 30 GB · vừa ≥ 36 GB · mạnh ≥ 40 GB | work dir mặc định `~/adas_object_work` (ngoài repo, tránh lỗi đường dẫn dài Windows) |
+| Mạng | pypi.org, download.pytorch.org, github.com (Ultralytics tải weight COCO chính thức lần đầu) | — |
+| PowerShell (Windows) | cho phép chạy script | `Set-ExecutionPolicy -Scope Process Bypass` (chỉ phiên hiện tại) |
+
+**Package Python** (runner tự cài vào venv, KHÔNG cài tay, KHÔNG đổi version) — nguồn: `Phân chia/Integration_Triet_Khang/env/requirements-integration.txt`:
+`torch==2.11.0` + `torchvision==0.26.0` (index `https://download.pytorch.org/whl/cu128`), `ultralytics==8.4.171`, `onnx>=1.16`,
+`onnxruntime-gpu[cuda,cudnn]>=1.30`, `transformers>=4.56`, `numpy>=1.26`, `opencv-python>=4.8`, `pillow>=10`, `pandas>=2.0`,
+`matplotlib>=3.8`, `pyyaml>=6`, `pytest>=8`. Môi trường đạt khi `gates/gate_env.py` in `ENV PASS`.
+Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C++ Redistributable" (x64) rồi chạy lại.
+
+**Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
+- `bdd100k_det_yolo_v1.zip` (4.7 GB) + `bdd100k_det_yolo_v1.zip.sha256.json` — mọi máy.
+- `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, Quân build sau khi có BDD100K ins_seg (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
+- KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
 
 ## Luật bắt buộc (không được vi phạm)
 - Không sửa `src/adas_baselines/contracts.py`, `pipeline.py`, class order, evaluator, `Phân chia/Integration_Triet_Khang/protocol/*.json`, `Phân chia/Integration_Triet_Khang/contracts/*`. Cần đổi thì báo Quân.

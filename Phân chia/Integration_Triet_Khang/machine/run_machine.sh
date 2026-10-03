@@ -1,25 +1,34 @@
 #!/usr/bin/env bash
 # One-command runner for the Object part on THIS machine branch (Linux / WSL). Same steps as run_machine.ps1.
-#   bash run_machine.sh --det-zip /data/bdd100k_det_yolo_v1.zip [--seg-zip /data/bdd100k_insseg_yolo_v1.zip] --author Triet
-#        [--work-dir ~/adas_object_work] [--device 0] [--batch 8 only on OOM] [--skip-smoke] [--skip-install]
+#   bash run_machine.sh --det-zip /data/bdd100k_det_yolo_v1.zip [--seg-zip /data/bdd100k_insseg_yolo_v1.zip] [--kitti /data/KITTI/Tracking] --author Triet
+#        [--work-dir ~/adas_object_work] [--device 0] [--batch 8 only on OOM] [--skip-smoke] [--skip-install] [--skip-preflight]
+#   bash run_machine.sh --setup-only --author x      # only venv + deps + env gate (common RTX 4060 machine / base branch)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; PKG="$(dirname "$HERE")"
-DET_ZIP=""; SEG_ZIP=""; AUTHOR=""; WORK="$HOME/adas_object_work"; DEVICE=0; BATCH=0; SMOKE=1; INSTALL=1
+DET_ZIP=""; SEG_ZIP=""; KITTI=""; AUTHOR=""; WORK="$HOME/adas_object_work"; DEVICE=0; BATCH=0
+SMOKE=1; INSTALL=1; PREFLIGHT=1; SETUP_ONLY=0
 while [ $# -gt 0 ]; do case "$1" in
-  --det-zip) DET_ZIP="$2"; shift 2;; --seg-zip) SEG_ZIP="$2"; shift 2;; --author) AUTHOR="$2"; shift 2;;
-  --work-dir) WORK="$2"; shift 2;; --device) DEVICE="$2"; shift 2;; --batch) BATCH="$2"; shift 2;;
-  --skip-smoke) SMOKE=0; shift;; --skip-install) INSTALL=0; shift;; *) echo "unknown arg $1"; exit 2;; esac; done
-[ -n "$DET_ZIP" ] && [ -n "$AUTHOR" ] || { echo "usage: --det-zip ZIP --author NAME [--seg-zip ZIP]"; exit 2; }
-SYS_PY="$(command -v python3.11 || true)"
+  --det-zip) DET_ZIP="$2"; shift 2;; --seg-zip) SEG_ZIP="$2"; shift 2;; --kitti) KITTI="$2"; shift 2;;
+  --author) AUTHOR="$2"; shift 2;; --work-dir) WORK="$2"; shift 2;; --device) DEVICE="$2"; shift 2;; --batch) BATCH="$2"; shift 2;;
+  --skip-smoke) SMOKE=0; shift;; --skip-install) INSTALL=0; shift;; --skip-preflight) PREFLIGHT=0; shift;;
+  --setup-only) SETUP_ONLY=1; shift;; *) echo "unknown arg $1"; exit 2;; esac; done
+[ -n "$AUTHOR" ] || { echo "usage: --det-zip ZIP --author NAME [--seg-zip ZIP] [--kitti DIR] | --setup-only --author NAME"; exit 2; }
 MACHINE="$(python3 -c "import json;print(json.load(open('$HERE/THIS_MACHINE.json'))['machine'] or '')")"
-[ -n "$MACHINE" ] || { echo "This branch has no machine: checkout object/machine-1-light-yolov10s | object/machine-2-medium-yolo11s | object/machine-3-heavy-yolov8s"; exit 2; }
-mapfile -t MODELS < <(python3 -c "import json;print('\n'.join(json.load(open('$PKG/protocol/machine_assignment_v1.json'))['machines']['$MACHINE']['train']))")
-echo "Machine: $MACHINE -> models: ${MODELS[*]}"
-RESULTS="$WORK/results_$MACHINE"; mkdir -p "$RESULTS"; STAMP="$(date +%Y%m%d_%H%M%S)"
-exec > >(tee -a "$RESULTS/run_$STAMP.log") 2>&1
+if [ -z "$MACHINE" ] && [ "$SETUP_ONLY" = 0 ]; then
+  echo "This branch has no machine: checkout object/machine-1-light-yolov10s | object/machine-2-medium-yolo11s | object/machine-3-heavy-yolov8s (or --setup-only)"; exit 2; fi
+[ "$SETUP_ONLY" = 1 ] || [ -n "$DET_ZIP" ] || { echo "--det-zip is required (copy it with its .zip.sha256.json)"; exit 2; }
+RESULTS="$WORK/results_${MACHINE:-setup}"; mkdir -p "$RESULTS"; STAMP="$(date +%Y%m%d_%H%M%S)"
+LOG="$RESULTS/run_$STAMP.log"
+run_all() {
+trap 'echo "FAILED (exit $?) at run_machine.sh line $LINENO - re-run the same command to resume; log: $LOG"' ERR
+if [ "$PREFLIGHT" = 1 ]; then
+  PF=("$HERE/preflight.py" --work-dir "$WORK")
+  [ -n "$DET_ZIP" ] && PF+=(--det-zip "$DET_ZIP"); [ -n "$SEG_ZIP" ] && PF+=(--seg-zip "$SEG_ZIP"); [ -n "$KITTI" ] && PF+=(--kitti "$KITTI")
+  python3 "${PF[@]}" || { echo "PREFLIGHT FAIL - fix the FAIL lines above (or --skip-preflight if you know why)"; return 2; }
+fi
 if [ ! -x "$WORK/.venv/bin/python" ]; then
-  [ -n "$SYS_PY" ] || { echo "python3.11 not found: install Python 3.11, then re-run"; exit 2; }
-  "$SYS_PY" -m venv "$WORK/.venv"
+  command -v python3.11 >/dev/null || { echo "python3.11 not found: sudo apt install python3.11 python3.11-venv (or deadsnakes / pyenv)"; return 2; }
+  python3.11 -m venv "$WORK/.venv"
 fi
 PY="$WORK/.venv/bin/python"
 if [ "$INSTALL" = 1 ]; then
@@ -28,8 +37,14 @@ if [ "$INSTALL" = 1 ]; then
   "$PY" -m pip install -r "$PKG/env/requirements-integration.txt"
 fi
 ENV_JSON="$WORK/gate_env_$STAMP.json"
-"$PY" "$PKG/gates/gate_env.py" --out "$ENV_JSON" || { echo "ENV-01 failed - see $ENV_JSON and env/README.md"; exit 3; }
+"$PY" "$PKG/gates/gate_env.py" --out "$ENV_JSON" || { echo "ENV-01 failed - see $ENV_JSON and env/README.md"; return 3; }
 DATASETS="$WORK/datasets"
+if [ "$SETUP_ONLY" = 1 ]; then
+  [ -n "$DET_ZIP" ] && "$PY" "$HERE/setup_pack.py" --zip "$DET_ZIP" --dest "$DATASETS"
+  echo "SETUP DONE. Python: $PY  env report: $ENV_JSON"; return 0
+fi
+mapfile -t MODELS < <(python3 -c "import json;print('\n'.join(json.load(open('$PKG/protocol/machine_assignment_v1.json'))['machines']['$MACHINE']['train']))")
+echo "Machine: $MACHINE -> models: ${MODELS[*]}"
 DET_YAML="$("$PY" "$HERE/setup_pack.py" --zip "$DET_ZIP" --dest "$DATASETS" | tail -1)"
 SEG_YAML=""
 if printf '%s\n' "${MODELS[@]}" | grep -q -- '-seg$'; then
@@ -47,7 +62,28 @@ for m in "${MODELS[@]}"; do
     "$PY" "$HERE/train_handoff.py" --model "$m" --data "$DET_YAML" --pack-zip "$DET_ZIP" --out "$RESULTS" --resume "${EXTRA[@]}"
   fi
 done
+MK=(make --machine "$MACHINE" --results "$RESULTS" --env-json "$ENV_JSON" --author "$AUTHOR")
+if [ "$MACHINE" = machine_3_heavy ]; then
+  if [ -n "$KITTI" ]; then
+    TRK="$WORK/tracking_$MACHINE"; SRC=""   # fixed dir: a re-run resumes finished KITTI sequences
+    for m in yolov8s-seg yolov8s; do [ -f "$RESULTS/result_${m}_seed17.json" ] && { SRC="$RESULTS/result_${m}_seed17.json"; break; }; done
+    if [ -n "$SRC" ]; then
+      [ -f "$TRK/tracking_metrics.json" ] || "$PY" "$HERE/track_tools.py" kitti-eval --result "$SRC" --kitti "$KITTI" --out "$TRK" --device "$DEVICE"
+      for m in yolov8s yolov8s-seg; do
+        [ -f "$RESULTS/result_${m}_seed17.json" ] && [ ! -f "$TRK/tracks/$m/track_frames.jsonl" ] && "$PY" "$HERE/track_tools.py" export --result "$RESULTS/result_${m}_seed17.json" \
+          --images "$KITTI/training/image_02/0000" --sequence-id kitti_0000 --fps 10 --out "$TRK/tracks/$m/track_frames.jsonl" --device "$DEVICE"
+      done
+      MK+=(--tracking "$TRK" --tracks "$TRK/tracks")
+    fi
+  else
+    echo "WARNING: no --kitti: TRK-01 / OUT-01..03 stay PENDING (KITTI Tracking is in 00_SHARED_INTEGRATION.zip -> canonical/KITTI/Tracking)"
+  fi
+fi
 SUB="$WORK/handoff_${MACHINE}_$STAMP"
-"$PY" "$HERE/submission_tools.py" make --machine "$MACHINE" --results "$RESULTS" --env-json "$ENV_JSON" --out "$SUB" --author "$AUTHOR"
+"$PY" "$HERE/submission_tools.py" "${MK[@]}" --out "$SUB"
 "$PY" "$PKG/gates/gate_handoff.py" --role "$MACHINE" --submission "$SUB" --out "$SUB.gate_report.json" || true
 echo "DONE. Send: $SUB (+ $SUB.gate_report.json) and the best.pt files listed in its manifest external_files."
+}
+# pipe (not exec > >(tee)): the last error lines always reach the terminal and the log; exit code is preserved
+run_all 2>&1 | tee -a "$LOG"
+exit "${PIPESTATUS[0]}"
