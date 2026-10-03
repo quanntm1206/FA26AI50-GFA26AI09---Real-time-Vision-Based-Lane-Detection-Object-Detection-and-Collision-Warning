@@ -38,6 +38,7 @@ Mỗi nhánh có `AGENTS.md` (+ `CLAUDE.md`) ở gốc repo để agent biết p
 ```bash
 bash "Phân chia/Integration_Triet_Khang/machine/run_machine.sh" --det-zip <zip> [--seg-zip <zip>] --author <tên>
 ```
+Bước đầu tiên runner tự chạy `machine/preflight.py` (driver ≥ 570.65 Win / ≥ 570.26 Linux, Python 3.11, ổ đĩa, git, mạng, dataset); FAIL thì dừng kèm cách sửa. Máy mạnh thêm `-Kitti <KITTI/Tracking>` để làm TRK-01 + OUT-01..03. Máy đo chung / chỉ dựng env: `-SetupOnly`. Toàn bộ yêu cầu máy + package: `env/README.md` và `AGENTS.md` của từng nhánh.
 Không có trong git (phải copy tay): file dataset `*.zip` **kèm** `*.zip.sha256.json`. Cần sẵn trên máy: driver NVIDIA, Python 3.11, internet (tải torch + weight COCO chính thức). Thư mục làm việc mặc định `~/adas_object_work`, nằm ngoài repo để tránh lỗi đường dẫn quá dài trên Windows.
 Gộp 3 máy (Triết): `python machine/submission_tools.py merge --inputs <h1> <h2> <h3> --env-json <gate_env.json> --out <triet_run> --author <tên>`.
 

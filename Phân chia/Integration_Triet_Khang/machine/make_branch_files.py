@@ -32,6 +32,33 @@ COMMON_RULES = f"""## Luật bắt buộc (không được vi phạm)
 """
 
 
+PREREQ = f"""## 0. Điều kiện máy — kiểm bằng preflight trước khi làm gì khác
+Chạy: `python "{PKG_REL}/machine/preflight.py" --work-dir ~/adas_object_work --det-zip <bdd100k_det_yolo_v1.zip> [--seg-zip <...>] [--kitti <...>]`
+(runner cũng tự chạy bước này). Mỗi dòng FAIL có hướng dẫn sửa. **Hỏi người dùng trước khi cài phần mềm hệ thống** (driver, Python, Git).
+
+| Thành phần | Yêu cầu | Cài thế nào |
+|---|---|---|
+| GPU | NVIDIA, VRAM ≥ 8 GB | — |
+| Driver NVIDIA | ≥ 570.65 (Windows) / ≥ 570.26 (Linux) — tối thiểu cho CUDA 12.8 theo NVIDIA CUDA release notes | nvidia.com/drivers, khởi động lại máy |
+| Python | **3.11** (đúng 3.11; venv do runner tạo) | Windows: `winget install -e --id Python.Python.3.11` · Ubuntu: `sudo apt install python3.11 python3.11-venv` (không có thì deadsnakes PPA / pyenv) |
+| Git | bất kỳ | Windows: `winget install -e --id Git.Git` · Ubuntu: `sudo apt install git` |
+| Ổ đĩa trống tại work dir | yếu ≥ 30 GB · vừa ≥ 36 GB · mạnh ≥ 40 GB | work dir mặc định `~/adas_object_work` (ngoài repo, tránh lỗi đường dẫn dài Windows) |
+| Mạng | pypi.org, download.pytorch.org, github.com (Ultralytics tải weight COCO chính thức lần đầu) | — |
+| PowerShell (Windows) | cho phép chạy script | `Set-ExecutionPolicy -Scope Process Bypass` (chỉ phiên hiện tại) |
+
+**Package Python** (runner tự cài vào venv, KHÔNG cài tay, KHÔNG đổi version) — nguồn: `{PKG_REL}/env/requirements-integration.txt`:
+`torch==2.11.0` + `torchvision==0.26.0` (index `https://download.pytorch.org/whl/cu128`), `ultralytics==8.4.171`, `onnx>=1.16`,
+`onnxruntime-gpu[cuda,cudnn]>=1.30`, `transformers>=4.56`, `numpy>=1.26`, `opencv-python>=4.8`, `pillow>=10`, `pandas>=2.0`,
+`matplotlib>=3.8`, `pyyaml>=6`, `pytest>=8`. Môi trường đạt khi `gates/gate_env.py` in `ENV PASS`.
+Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C++ Redistributable" (x64) rồi chạy lại.
+
+**Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
+- `bdd100k_det_yolo_v1.zip` (4.7 GB) + `bdd100k_det_yolo_v1.zip.sha256.json` — mọi máy.
+- `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, Quân build sau khi có BDD100K ins_seg (`{PKG_REL}/dataset/BDD100K_INSSEG.md`).
+- KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
+"""
+
+
 def agents_md(machine: str | None) -> str:
     if machine is None:
         rows = "\n".join(f"| `{BRANCHES[m]}` | {ASSIGN[m]['tier']} | {', '.join(ASSIGN[m]['train'])} |" for m in BRANCHES)
@@ -45,12 +72,21 @@ Mỗi máy phải checkout **đúng nhánh của máy đó**:
 {rows}
 
 Việc của agent trên nhánh này: chỉ sửa code/tài liệu dùng chung nếu người dùng yêu cầu, chạy `python -m pytest -q "{PKG_REL}/gates/tests"`, không chạy train.
+Sửa code dùng chung: commit ở nhánh này rồi **merge** sang 3 nhánh máy (không force-push), chạy lại `machine/make_branch_files.py` trên từng nhánh máy.
 Đọc trước: `{PKG_REL}/README.md`, `{PKG_REL}/REQUIREMENTS.md`.
 
+## Máy đo chung (RTX 4060 laptop) — chạy từ nhánh này
+1. `run_machine.ps1 -SetupOnly -DetZip <bdd100k_det_yolo_v1.zip> -Author <tên>` (Linux: `run_machine.sh --setup-only --det-zip ... --author ...`) → venv + `ENV PASS` + giải nén dataset.
+2. Gom 5 checkpoint: mỗi model một `result_<model>_seed17.json` và `best.pt` đặt tại `<dir>/runs/<model>_seed17/weights/best.pt`.
+3. Latency (RT-01): `<venv python> object_rv2/common/benchmark_latency.py --results <dir> --data ~/adas_object_work/datasets/bdd100k_det_yolo/data.yaml --out latency.json` → đặt vào bài nộp Triết `latency/latency.json`.
+4. Chạy song song (INT-01/02): `object_rv2/parallel_pipeline/parallel_runner.py` cấu hình D (`--every depth_da2_small=3`), cần object backend xuất `track_frame_v1` và fusion của Khang.
+
+{PREREQ}
 {COMMON_RULES}"""
     a = ASSIGN[machine]
     models = a["train"]
     seg = [m for m in models if m.endswith("-seg")]
+    heavy = machine == "machine_3_heavy"
     seg_step = (f"""4. Model seg ({', '.join(seg)}) cần pack `bdd100k_insseg_yolo_v1.zip`. Chưa có pack → runner tự bỏ qua seg, SEG-01/02 = PENDING; báo người dùng, **không** tự tạo dữ liệu seg thay thế.""" if seg else
                 "4. Máy này không train segmentation (YOLOv10 không có bản `-seg` chính thức).")
     return f"""# AGENTS.md — máy {a['tier']} · `{machine}` · nhánh `{BRANCHES[machine]}`
@@ -58,25 +94,26 @@ Việc của agent trên nhánh này: chỉ sửa code/tài liệu dùng chung n
 **Nhiệm vụ của nhánh này:** train và nộp đúng các model **{', '.join(models)}** của phần Object (dự án ADAS FA26AI71). Không train model khác.
 Model được runner tự chọn từ `{PKG_REL}/machine/THIS_MACHINE.json` (= `{machine}`) → `{PKG_REL}/protocol/machine_assignment_v1.json`.
 
+{PREREQ}
 ## Agent làm theo thứ tự
 1. Xác nhận nhánh: `git branch --show-current` phải là `{BRANCHES[machine]}`. Sai → dừng, báo người dùng.
 2. Hỏi người dùng đường dẫn `bdd100k_det_yolo_v1.zip` (+ `.zip.sha256.json` cạnh nó){' và `bdd100k_insseg_yolo_v1.zip`' if seg else ''}. Không tự tải dataset.
 3. Chạy **một lệnh** (tạo venv Python 3.11, cài torch 2.11.0 cu128 + `ultralytics==8.4.171`, kiểm môi trường, kiểm sha dataset, smoke, train, đóng gói, chạy gate):
    - Windows PowerShell:
      ```powershell
-     & ".\\{PKG_REL.replace('/', chr(92))}\\machine\\run_machine.ps1" -DetZip "D:\\data\\bdd100k_det_yolo_v1.zip"{' -SegZip "D:\\data\\bdd100k_insseg_yolo_v1.zip"' if seg else ''} -Author "<tên>"
+     & ".\\{PKG_REL.replace('/', chr(92))}\\machine\\run_machine.ps1" -DetZip "D:\\data\\bdd100k_det_yolo_v1.zip"{' -SegZip "D:\\data\\bdd100k_insseg_yolo_v1.zip"' if seg else ''}{' -Kitti "D:\\data\\KITTI\\Tracking"' if heavy else ''} -Author "<tên>"
      ```
    - Linux/WSL:
      ```bash
-     bash "{PKG_REL}/machine/run_machine.sh" --det-zip /data/bdd100k_det_yolo_v1.zip{' --seg-zip /data/bdd100k_insseg_yolo_v1.zip' if seg else ''} --author "<tên>"
+     bash "{PKG_REL}/machine/run_machine.sh" --det-zip /data/bdd100k_det_yolo_v1.zip{' --seg-zip /data/bdd100k_insseg_yolo_v1.zip' if seg else ''}{' --kitti /data/KITTI/Tracking' if heavy else ''} --author "<tên>"
      ```
    Thêm `-Batch 8` / `--batch 8` **chỉ khi** báo OOM. Bị ngắt → chạy lại y nguyên lệnh.
-{seg_step}
+{seg_step}{chr(10) + "4b. Máy mạnh: `-Kitti`/`--kitti` làm thêm đánh giá ByteTrack trên KITTI Tracking (TRK-01, IDF1/MOTA/ID switch) và xuất `tracks/<model>/track_frames.jsonl` cho yolov8s + yolov8s-seg (OUT-01..03). Thiếu KITTI → các REQ này PENDING; không dùng chuỗi KITTI để tune." if heavy else ""}
 5. Kết thúc: runner in đường dẫn `~/adas_object_work/handoff_{machine}_<thời gian>` và `...gate_report.json`. Báo người dùng: dòng `OVERALL`, trạng thái từng REQ, mAP50-95 từng model, đường dẫn các `best.pt` (trong `manifest.json → external_files`).
 6. Gửi thư mục `handoff_{machine}_*` + các `best.pt` cho Triết. Triết gộp 3 máy bằng `{PKG_REL}/machine/submission_tools.py merge`.
 
 ## Gate phải đạt trên máy này
-`python "{PKG_REL}/gates/gate_handoff.py" --role {machine} --submission <handoff folder>` → mong đợi `READY`: {', '.join(['ART-01', 'ENV-01', 'DET-01', 'DET-02'] + (['SEG-01', 'SEG-02'] if seg else []))}.
+`python "{PKG_REL}/gates/gate_handoff.py" --role {machine} --submission <handoff folder>` → mong đợi `READY`: {', '.join(['ART-01', 'ENV-01'] + a['requirements'])}.
 - `ENV-01` FAIL → đọc `{PKG_REL}/env/README.md` (thường do ONNX Runtime rơi về CPU, hoặc torch không phải cu128).
 - Runtime cuối (RT-01, INT-*) **không** đo ở máy này — chỉ đo trên RTX 4060 laptop.
 
