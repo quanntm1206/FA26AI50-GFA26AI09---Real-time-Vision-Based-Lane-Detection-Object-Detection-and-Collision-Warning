@@ -33,6 +33,7 @@ import numpy as np
 MARK_TYPES = ["solid", "broken", "double_solid", "solid_broken", "broken_solid", "double_broken", "none", "unsure"]
 QUEUE_COLUMNS = ["frame_file", "video_ms", "reason", "app_state", "speed_kmh", "lat", "lon", "left_type", "right_type", "crossing", "notes"]
 CROSS_STATES = {"CROSS_LEFT", "CROSS_RIGHT"}
+REALTIME_P95_MS = 500.0
 
 
 def sha256(p: Path) -> str:
@@ -110,13 +111,45 @@ def qc(rows: list[dict[str, str]], vmeta: dict | None, has_profile: bool) -> dic
         "teach_profile_complete": has_profile and states.get("UNTAUGHT", 0) / n < 0.5,
         "lane_visible": rep["no_lane_fraction_of_taught"] is not None and rep["no_lane_fraction_of_taught"] <= 0.5,
         "speed_logged": rep["speed_kmh"]["coverage"] >= 0.5,
-        "app_realtime": rep["infer_ms"]["p95"] is not None and rep["infer_ms"]["p95"] <= 100,
     }
+    if infer:                                        # model-on rows only; A73 CPU runs UFLD-R18 at ~0.3 s/frame
+        checks["app_realtime"] = rep["infer_ms"]["p95"] <= REALTIME_P95_MS
+    if states.get("MODEL_OFF", 0) == len(rows):      # record-only session: no lane state to check
+        checks.pop("teach_profile_complete"); checks.pop("lane_visible")
     if vmeta and vmeta.get("readable") and vms and vmeta.get("duration_s"):
         checks["video_duration_matches_log"] = abs(max(vms) / 1000 - vmeta["duration_s"]) <= 5
     rep["checks"] = {k: "PASS" if v else "WARN" for k, v in checks.items()}
     rep["overall"] = "PASS" if all(checks.values()) else "WARN"
     return rep
+
+
+def imu_qc(p: Path) -> dict:
+    """Sample rate per sensor and the largest gap (app >= 0.3.0 imu.csv)."""
+    by: dict[str, list[float]] = {}
+    for r in read_frames(p):
+        ns = fnum(r["elapsed_ns"])
+        if ns is not None:
+            by.setdefault(r["sensor"], []).append(ns)
+    out = {}
+    for k, ts in by.items():
+        ts.sort()
+        span = (ts[-1] - ts[0]) / 1e9 if len(ts) > 1 else 0.0
+        out[k] = {"samples": len(ts), "rate_hz": round(len(ts) / span, 1) if span else None,
+                  "max_gap_s": round(float(np.diff(ts).max()) / 1e9, 3) if len(ts) > 1 else None}
+    return out
+
+
+def health_qc(p: Path) -> dict:
+    """Battery/thermal/storage trend over the session (app >= 0.3.0 health.csv)."""
+    rows = read_frames(p)
+    temps = [x for x in (fnum(r["battery_temp_c"]) for r in rows) if x is not None]
+    pcts = [x for x in (fnum(r["battery_pct"]) for r in rows) if x is not None]
+    thermal = [x for x in (fnum(r["thermal_status"]) for r in rows) if x is not None]
+    return {"rows": len(rows), "battery_temp_c_max": max(temps) if temps else None,
+            "battery_pct_start_end": [pcts[0], pcts[-1]] if pcts else None,
+            "thermal_status_max": max(thermal) if thermal else None,
+            "plugged_fraction": round(sum(r["plugged"] == "true" for r in rows) / len(rows), 3) if rows else None,
+            "model_off_fraction": round(sum(r["model_on"] == "false" for r in rows) / len(rows), 3) if rows else None}
 
 
 def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -227,6 +260,15 @@ def ingest(sid: str, parts: dict[str, Path], out_root: Path, every_s: float) -> 
     rep["gps"] = gps_qc(fixes, session_s)
     g = rep["gps"]
     rep["checks"]["gps_track"] = "PASS" if g["fixes"] and g["fix_rate_hz"] >= 0.5 and (g["h_acc_m"]["p50"] or 99) <= 15 else "WARN"
+    if d and (d / "imu.csv").exists():
+        rep["imu"] = imu_qc(d / "imu.csv")
+        rep["checks"]["imu_logged"] = "PASS" if all((v["rate_hz"] or 0) >= 25 and (v["max_gap_s"] or 99) <= 1.0
+                                                    for v in rep["imu"].values()) and {"gyro", "accel"} <= set(rep["imu"]) else "WARN"
+    if d and (d / "health.csv").exists():
+        rep["health"] = health_qc(d / "health.csv")
+        rep["checks"]["device_not_critical"] = "PASS" if (rep["health"]["thermal_status_max"] or 0) < 4 else "WARN"
+    if d and (d / "camera.json").exists():
+        rep["camera"] = json.loads((d / "camera.json").read_text(encoding="utf-8"))
     rep["overall"] = "PASS" if all(v == "PASS" for v in rep["checks"].values()) else "WARN"
     if fixes:
         write_track(fixes, sid, out)

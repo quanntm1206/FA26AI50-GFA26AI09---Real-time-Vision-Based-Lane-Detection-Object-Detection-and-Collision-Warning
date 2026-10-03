@@ -95,3 +95,20 @@ def test_v010_session_without_gps_warns(tmp_path):
     make_session(raw)
     res = ing.ingest("20261004_080000", ing.find_sessions(raw)["20261004_080000"], out, 1.0)
     assert res["checks"]["gps_track"] == "WARN" and not (out / "20261004_080000" / "track.geojson").exists()
+
+
+def test_v030_imu_health_camera(tmp_path):
+    raw, out = tmp_path / "raw", tmp_path / "out"
+    make_session(raw, gps=True)
+    doc = raw / "Documents/LaneTeach/20261004_080000"
+    imu = ["elapsed_ns,sensor,x,y,z"] + [f"{i * 20_000_000},{s},0.01,0.02,9.8" for i in range(200) for s in ("gyro", "accel")]
+    (doc / "imu.csv").write_text("\n".join(imu) + "\n", encoding="utf-8")
+    hl = ["elapsed_ns,video_ms,battery_pct,battery_temp_c,plugged,current_ma,thermal_status,free_gb,infer_ms,model_on",
+          "0,,80,35.0,true,500,1,100.0,280.0,true", "10000000000,10000,79,38.5,true,450,2,99.9,300.0,true"]
+    (doc / "health.csv").write_text("\n".join(hl) + "\n", encoding="utf-8")
+    (doc / "camera.json").write_text(json.dumps({"schema": "laneteach-camera-v1", "focal_lengths_mm": [5.06]}), encoding="utf-8")
+    res = ing.ingest("20261004_080000", ing.find_sessions(raw)["20261004_080000"], out, 1.0)
+    assert res["checks"]["imu_logged"] == "PASS" and res["checks"]["device_not_critical"] == "PASS"
+    assert res["checks"]["app_realtime"] == "PASS"                   # 12.5 ms synthetic rows, threshold 500 ms
+    q = json.loads((out / "20261004_080000" / "qc.json").read_text(encoding="utf-8"))
+    assert q["imu"]["gyro"]["rate_hz"] == 50.3 and q["health"]["battery_temp_c_max"] == 38.5 and q["camera"]["focal_lengths_mm"] == [5.06]
