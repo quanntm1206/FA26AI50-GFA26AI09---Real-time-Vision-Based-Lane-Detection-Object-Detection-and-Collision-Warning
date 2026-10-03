@@ -31,20 +31,35 @@ def _zip(tmp: Path, stem: str, root: str, sha_override: str | None = None) -> Pa
     return z
 
 
-def test_setup_pack_extracts_and_is_idempotent(tmp_path):
-    z = _zip(tmp_path, "bdd100k_insseg_yolo_v1", "bdd100k_insseg_yolo")  # registry still PENDING -> zip sha json is trusted
+def _registry(tmp: Path, monkeypatch, insseg_sha: str) -> None:
+    reg = json.loads(setup_pack.REGISTRY.read_text(encoding="utf-8"))
+    reg["packs"]["bdd100k_insseg_yolo_v1"]["sha256"] = insseg_sha
+    p = tmp / "registry.json"
+    p.write_text(json.dumps(reg), encoding="utf-8")
+    monkeypatch.setattr(setup_pack, "REGISTRY", p)
+
+
+def test_registry_pins_built_insseg_pack():
+    reg = json.loads(setup_pack.REGISTRY.read_text(encoding="utf-8"))["packs"]["bdd100k_insseg_yolo_v1"]
+    assert reg["sha256"] == "a9e7505614cf46cd4305d325f3c2ade1e5f50e494308ba04f2fa8cdf42d562bf" and "DERIVED" in reg["label_source"]
+
+
+def test_setup_pack_extracts_and_is_idempotent(tmp_path, monkeypatch):
+    z = _zip(tmp_path, "bdd100k_insseg_yolo_v1", "bdd100k_insseg_yolo")
+    _registry(tmp_path, monkeypatch, hashlib.sha256(z.read_bytes()).hexdigest())
     y = setup_pack.setup(z, tmp_path / "ds")
     assert y.read_text(encoding="utf-8").startswith("path: ") and "__DATASET_ROOT__" not in y.read_text(encoding="utf-8")
     assert setup_pack.setup(z, tmp_path / "ds") == y
 
 
-def test_setup_pack_rejects_unregistered_sha_and_corruption(tmp_path):
+def test_setup_pack_rejects_unregistered_sha_and_corruption(tmp_path, monkeypatch):
     z = _zip(tmp_path, "bdd100k_det_yolo_v1", "bdd100k_det_yolo")       # registry pins the real det pack sha
     with pytest.raises(SystemExit, match="registered"):
         setup_pack.setup(z, tmp_path / "ds")
     other = tmp_path / "x"
     other.mkdir()
     z2 = _zip(other, "bdd100k_insseg_yolo_v1", "bdd100k_insseg_yolo", sha_override="00" * 32)
+    _registry(tmp_path, monkeypatch, "PENDING_PACK_BUILD")  # sidecar trusted -> actual zip sha mismatches it
     with pytest.raises(SystemExit, match="mismatch"):
         setup_pack.setup(z2, tmp_path / "ds2")
 

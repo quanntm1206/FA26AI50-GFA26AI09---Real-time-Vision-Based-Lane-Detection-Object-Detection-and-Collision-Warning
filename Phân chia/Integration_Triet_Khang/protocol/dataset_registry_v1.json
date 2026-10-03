@@ -10,9 +10,27 @@
     },
     "bdd100k_insseg_yolo_v1": {
       "file": "bdd100k_insseg_yolo_v1.zip",
-      "sha256": "PENDING_PACK_BUILD",
+      "sha256": "a9e7505614cf46cd4305d325f3c2ade1e5f50e494308ba04f2fa8cdf42d562bf",
       "train": 7000,
-      "val": 1000
+      "val": 1000,
+      "bytes": 1063887557,
+      "instances": {
+        "pedestrian": 7993,
+        "rider": 486,
+        "car": 33011,
+        "truck": 3897,
+        "bus": 1693,
+        "train": 87,
+        "motorcycle": 391,
+        "bicycle": 801
+      },
+      "label_source": "DERIVED: 8-connected components of object classes in the official BDD100K semantic maps (bdd100k_seg_maps.zip). Official ins_seg labels are no longer hosted (dl.cv.ethz.ch NXDOMAIN, 2026-10-03); user chose this option 2026-10-03.",
+      "known_limitation": "touching same-class objects merge into one mask; occluder-split objects become several masks",
+      "builder": "dataset/build_bdd100k_insseg_from_semantic_v1.py",
+      "sources": {
+        "bdd100k_images_10k.zip": "http://128.32.162.150/bdd100k/bdd100k_images_10k.zip (1103797977 B)",
+        "bdd100k_seg_maps.zip": "http://128.32.162.150/bdd100k/bdd100k_seg_maps.zip (167867229 B)"
+      }
     }
   }
 }

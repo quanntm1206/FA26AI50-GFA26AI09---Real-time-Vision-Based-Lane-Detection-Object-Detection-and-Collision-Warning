@@ -54,7 +54,7 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
 
 **Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
 - `bdd100k_det_yolo_v1.zip` (4.7 GB) + `bdd100k_det_yolo_v1.zip.sha256.json` — mọi máy.
-- `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, Quân build sau khi có BDD100K ins_seg (`{PKG_REL}/dataset/BDD100K_INSSEG.md`).
+- `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, 1.06 GB, đã build 2026-10-03 (sha `a9e75056…62bf`, mask dẫn xuất từ semantic map chính thức) (`{PKG_REL}/dataset/BDD100K_INSSEG.md`).
 - KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
 """
 
@@ -87,7 +87,7 @@ Sửa code dùng chung: commit ở nhánh này rồi **merge** sang 3 nhánh má
     models = a["train"]
     seg = [m for m in models if m.endswith("-seg")]
     heavy = machine == "machine_3_heavy"
-    seg_step = (f"""4. Model seg ({', '.join(seg)}) cần pack `bdd100k_insseg_yolo_v1.zip`. Chưa có pack → runner tự bỏ qua seg, SEG-01/02 = PENDING; báo người dùng, **không** tự tạo dữ liệu seg thay thế.""" if seg else
+    seg_step = (f"""4. Model seg ({', '.join(seg)}) cần pack `bdd100k_insseg_yolo_v1.zip`. Không có pack trên máy → runner tự bỏ qua seg, SEG-01/02 = PENDING; xin người dùng file zip, **không** tự tạo dữ liệu seg thay thế.""" if seg else
                 "4. Máy này không train segmentation (YOLOv10 không có bản `-seg` chính thức).")
     return f"""# AGENTS.md — máy {a['tier']} · `{machine}` · nhánh `{BRANCHES[machine]}`
 

@@ -41,7 +41,7 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
 
 **Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
 - `bdd100k_det_yolo_v1.zip` (4.7 GB) + `bdd100k_det_yolo_v1.zip.sha256.json` — mọi máy.
-- `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, Quân build sau khi có BDD100K ins_seg (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
+- `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, 1.06 GB, đã build 2026-10-03 (sha `a9e75056…62bf`, mask dẫn xuất từ semantic map chính thức) (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
 - KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
 
 ## Luật bắt buộc (không được vi phạm)
