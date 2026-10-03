@@ -153,3 +153,20 @@ def test_miotcd_build_pack(tmp_path):
         bus = z.read("miotcd_det_yolo/labels/val/00000010.txt").decode().split()
     assert car[0] == "3" and [float(v) for v in car[1:]] == pytest.approx([20 / 64, 15 / 48, 20 / 64, 10 / 48], abs=1e-5)
     assert bus[0] == "2" and float(bus[3]) == pytest.approx(4 / 64, abs=1e-5)   # clipped to the image
+
+
+def test_instance_polygon_joins_split_parts_without_losing_area():
+    m = np.zeros((60, 120), np.uint8)
+    m[10:40, 5:35] = 1        # part A (occluder in between)
+    m[15:45, 70:110] = 1      # part B, larger
+    m[50:55, 50:56] = 1       # small part C
+    poly, parts = CS.instance_polygon(m)
+    assert parts == 3
+    f = np.zeros_like(m)
+    cv2.fillPoly(f, [poly.astype(np.int32)], 1)
+    iou = (f & m).sum() / (f | m).sum()
+    assert iou > 0.95                                   # largest part alone would give ~0.53
+    single = np.zeros_like(m)
+    single[5:25, 5:25] = 1
+    p1, n1 = CS.instance_polygon(single)
+    assert n1 == 1 and len(p1) == 4
