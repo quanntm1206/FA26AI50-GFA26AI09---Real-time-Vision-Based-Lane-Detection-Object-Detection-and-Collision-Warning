@@ -1,0 +1,62 @@
+import csv
+import importlib.util
+import json
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+SPEC = importlib.util.spec_from_file_location("a73_ingest", Path(__file__).resolve().parents[3] / "scripts/lane/a73_ingest.py")
+ing = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(ing)
+
+HEADER = "elapsed_ns,image_ts_ns,frame,infer_ms,n_lines,state,left_progress,right_progress,pitch_deg,roll_deg,speed_mps,video_ms,event,lines"
+
+
+def make_session(raw: Path, sid: str = "20261004_080000", seconds: int = 4) -> None:
+    mov, doc = raw / "Movies/LaneTeach", raw / "Documents/LaneTeach" / sid
+    mov.mkdir(parents=True); doc.mkdir(parents=True)
+    vw = cv2.VideoWriter(str(mov / f"LaneTeach_{sid}.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 10, (160, 90))
+    for i in range(10 * seconds):
+        vw.write(np.full((90, 160, 3), i % 255, np.uint8))
+    vw.release()
+    (doc / "session.json").write_text(json.dumps({"schema": "laneteach-session-v1", "id": sid}), encoding="utf-8")
+    (doc / "teach_profile.json").write_text("{}", encoding="utf-8")
+    lines = [HEADER]
+    for i in range(10 * seconds):
+        state = "CROSS_LEFT" if 20 <= i < 25 else "OK"
+        event = "STATE_OK_TO_CROSS_LEFT" if i == 20 else ("VIDEO_START" if i == 0 else "")
+        lines.append(f"{i},{i},{i},12.5,2,{state},0.1,0.2,-3.0,0.5,13.9,{i * 100},{event},\"1.0:2.0 3.0:4.0|5.0:6.0\"")
+    (doc / "frames.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def test_ingest_end_to_end(tmp_path):
+    raw, out = tmp_path / "raw", tmp_path / "out"
+    make_session(raw)
+    sessions = ing.find_sessions(raw)
+    assert set(sessions) == {"20261004_080000"} and set(sessions["20261004_080000"]) == {"dir", "video"}
+    res = ing.ingest("20261004_080000", sessions["20261004_080000"], out, 1.0)
+    assert res["status"] == "ingested"
+    d = out / "20261004_080000"
+    qc = json.loads((d / "qc.json").read_text(encoding="utf-8"))
+    assert qc["rows"] == 40 and qc["cross_events"] == 1
+    assert qc["checks"]["video_present_and_readable"] == "PASS" and qc["checks"]["video_sync_ok"] == "PASS"
+    assert qc["speed_kmh"]["p50"] == 50.04
+    queue = list(csv.DictReader((d / "label_queue.csv").open(encoding="utf-8-sig")))
+    reasons = {r["reason"] for r in queue}
+    assert {"grid", "pre_cross", "cross_event", "post_cross"} <= reasons
+    assert all((d / r["frame_file"]).exists() for r in queue)
+    assert [r for r in queue if r["reason"] == "cross_event"][0]["app_state"] == "CROSS_LEFT"
+    man = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
+    assert len(man["raw_files"]) == 4 and all(len(f["sha256"]) == 64 for f in man["raw_files"])
+    assert ing.ingest("20261004_080000", sessions["20261004_080000"], out, 1.0)["status"] == "skipped_exists"
+
+
+def test_missing_video_warns(tmp_path):
+    raw, out = tmp_path / "raw", tmp_path / "out"
+    make_session(raw)
+    for p in (raw / "Movies/LaneTeach").iterdir():
+        p.unlink()
+    res = ing.ingest("20261004_080000", ing.find_sessions(raw)["20261004_080000"], out, 1.0)
+    assert res["overall"] == "WARN" and res["checks"]["video_present_and_readable"] == "WARN"
+    assert res["label_queue_frames"] == 0
