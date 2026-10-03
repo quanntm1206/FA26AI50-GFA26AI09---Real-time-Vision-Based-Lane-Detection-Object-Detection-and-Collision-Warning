@@ -126,3 +126,30 @@ def test_nuimages_build_pack(tmp_path):
     car_line = next(l for l in lines if l.startswith("2 "))
     xy = np.array(car_line.split()[1:], float).reshape(-1, 2)
     assert xy[:, 0].min() == pytest.approx(30 / 160, abs=0.01) and xy[:, 1].max() == pytest.approx(49 / 90, abs=0.02)
+
+
+def test_miotcd_build_pack(tmp_path):
+    import io
+    import tarfile
+    import build_miotcd_det_yolo_v1 as MT
+
+    jpg = cv2.imencode(".jpg", np.zeros((48, 64, 3), np.uint8))[1].tobytes()
+    gt = "00000001,car,10,10,30,20\n00000001,pickup_truck,0,0,64,48\n00000010,work_van,5,5,5,9\n00000010,bus,60,40,80,60\n"
+    tar = tmp_path / "MIO-TCD-Localization.tar"
+    with tarfile.open(tar, "w") as tf:
+        for name, data in (("gt_train.csv", gt.encode()), ("train/00000001.jpg", jpg), ("train/00000010.jpg", jpg),
+                           ("train/00000011.jpg", jpg), ("test/00200000.jpg", jpg)):
+            ti = tarfile.TarInfo(MT.PREFIX + name)
+            ti.size = len(data)
+            tf.addfile(ti, io.BytesIO(data))
+    out = tmp_path / "miotcd_det_yolo_v1.zip"
+    info = MT.build(tar, out)
+    assert info["counts"] == {"train": 2, "val": 1}                    # id 10 -> val; test never packed
+    assert info["instances"] == {"car": 1, "pickup_truck": 1, "bus": 1}
+    assert info["notes"] == {"dropped_degenerate_boxes": 1, "images_without_objects": 1}
+    with zipfile.ZipFile(out) as z:
+        assert not any("/test/" in n or "00200000" in n for n in z.namelist())
+        car = z.read("miotcd_det_yolo/labels/train/00000001.txt").decode().splitlines()[0].split()
+        bus = z.read("miotcd_det_yolo/labels/val/00000010.txt").decode().split()
+    assert car[0] == "3" and [float(v) for v in car[1:]] == pytest.approx([20 / 64, 15 / 48, 20 / 64, 10 / 48], abs=1e-5)
+    assert bus[0] == "2" and float(bus[3]) == pytest.approx(4 / 64, abs=1e-5)   # clipped to the image
