@@ -24,6 +24,19 @@ python gates/gate_env.py --out <run_id>/env/gate_env.json
 - `onnxruntime_cuda_ep_real FAIL` với providers `['CPUExecutionProvider']`: thiếu CUDA/cuDNN DLL → cài đúng extra `[cuda,cudnn]`, gọi `preload_dlls()`; ORT **im lặng** rơi về CPU nếu không kiểm.
 - `torch_cu128_cuda FAIL`: đang dùng bản CPU hoặc cu121 → cài lại từ index cu128.
 
+## Điều kiện máy (kiểm tự động bằng `machine/preflight.py`, runner chạy bước này đầu tiên)
+| Thành phần | Yêu cầu | Cài |
+|---|---|---|
+| GPU / VRAM | NVIDIA, ≥ 8 GB | — |
+| Driver | ≥ 570.65 (Windows) / ≥ 570.26 (Linux), tối thiểu cho CUDA 12.8 ([NVIDIA CUDA release notes](https://docs.nvidia.com/cuda/cuda-toolkit-release-notes/index.html)) | nvidia.com/drivers |
+| Python | 3.11 | `winget install -e --id Python.Python.3.11` · `sudo apt install python3.11 python3.11-venv` |
+| Git | bất kỳ | `winget install -e --id Git.Git` · `sudo apt install git` |
+| Ổ đĩa | ≥ 30 / 36 / 40 GB (máy yếu / vừa / mạnh) tại work dir | — |
+| Mạng | pypi.org, download.pytorch.org, github.com | — |
+
+Đã kiểm 2026-10-03: wheel `torch-2.11.0+cu128` có bản `cp311` cho `win_amd64` và `manylinux_2_28_x86_64` trên index cu128; winget có `Python.Python.3.11` (3.11.9) và `Git.Git`.
+Windows: `import torch` báo thiếu DLL → cài Microsoft Visual C++ Redistributable (x64). PowerShell chặn script → `Set-ExecutionPolicy -Scope Process Bypass`.
+
 ## Máy đo
 - Train/dev: GPU NVIDIA ≥ 8 GB bất kỳ (kết quả runtime = PROVISIONAL).
 - Runtime cuối (RT-01, INT-01): **RTX 4060 laptop**, một lần đo chung cho mọi model (theo `object_rv2` latency_rule).

@@ -6,28 +6,61 @@
     "machine_1_light": {
       "tier": "YẾU (weakest GPU, >= 8 GB VRAM)",
       "object_rv2_folder": "object_rv2/machine_1_light",
-      "train": ["yolov10s"],
-      "requirements": ["DET-01", "DET-02"],
+      "train": [
+        "yolov10s"
+      ],
+      "requirements": [
+        "DET-01",
+        "DET-02"
+      ],
       "note": "detection only (YOLOv10 has no official -seg); the object_rv2 runner also trains yolov10n first as a quick check - n results are not gated"
     },
     "machine_2_medium": {
       "tier": "VỪA (mid GPU, >= 8 GB VRAM)",
       "object_rv2_folder": "object_rv2/machine_2_medium",
-      "train": ["yolo11s", "yolo11s-seg"],
-      "requirements": ["DET-01", "DET-02", "SEG-01", "SEG-02"],
+      "train": [
+        "yolo11s",
+        "yolo11s-seg"
+      ],
+      "requirements": [
+        "DET-01",
+        "DET-02",
+        "SEG-01",
+        "SEG-02"
+      ],
       "note": "yolo11s-seg needs the BDD100K ins_seg pack (dataset/BDD100K_INSSEG.md); if VRAM runs out use the allowed batch override and record it"
     },
     "machine_3_heavy": {
       "tier": "MẠNH (strongest GPU)",
       "object_rv2_folder": "object_rv2/machine_3_heavy",
-      "train": ["yolov8s", "yolov8s-seg"],
-      "requirements": ["DET-01", "DET-02", "SEG-01", "SEG-02"],
-      "note": "heaviest family at s scale; also the natural place to run ByteTrack evaluation (TRK-01) and produce tracks/*/track_frames.jsonl (OUT-01..03)"
+      "train": [
+        "yolov8s",
+        "yolov8s-seg"
+      ],
+      "requirements": [
+        "DET-01",
+        "DET-02",
+        "SEG-01",
+        "SEG-02",
+        "TRK-01",
+        "OUT-01",
+        "OUT-02",
+        "OUT-03"
+      ],
+      "note": "heaviest family at s scale; also runs ByteTrack evaluation on KITTI Tracking (TRK-01) and exports tracks/*/track_frames.jsonl (OUT-01..03)",
+      "tracking": {
+        "data": "KITTI Tracking training split from upload package 00_SHARED_INTEGRATION.zip -> canonical/KITTI/Tracking (21 sequences, evaluation only)",
+        "command": "run_machine.* -Kitti <dir> / --kitti <dir> runs machine/track_tools.py kitti-eval (yolov8s-seg, fallback yolov8s) and exports tracks for yolov8s + yolov8s-seg on sequence 0000"
+      }
     },
     "common_machine_rtx4060_laptop": {
       "tier": "MÁY ĐO CHUNG (final runtime)",
       "train": [],
-      "requirements": ["RT-01", "INT-01", "INT-02"],
+      "requirements": [
+        "RT-01",
+        "INT-01",
+        "INT-02"
+      ],
       "note": "collect all 5 best.pt here; run object_rv2/common/benchmark_latency.py once for all 5 and the parallel_runner config D; only this machine makes RT/INT results PASS instead of PROVISIONAL"
     }
   }

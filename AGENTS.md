@@ -3,6 +3,31 @@
 **Nhiệm vụ của nhánh này:** train và nộp đúng các model **yolo11s, yolo11s-seg** của phần Object (dự án ADAS FA26AI71). Không train model khác.
 Model được runner tự chọn từ `Phân chia/Integration_Triet_Khang/machine/THIS_MACHINE.json` (= `machine_2_medium`) → `Phân chia/Integration_Triet_Khang/protocol/machine_assignment_v1.json`.
 
+## 0. Điều kiện máy — kiểm bằng preflight trước khi làm gì khác
+Chạy: `python "Phân chia/Integration_Triet_Khang/machine/preflight.py" --work-dir ~/adas_object_work --det-zip <bdd100k_det_yolo_v1.zip> [--seg-zip <...>] [--kitti <...>]`
+(runner cũng tự chạy bước này). Mỗi dòng FAIL có hướng dẫn sửa. **Hỏi người dùng trước khi cài phần mềm hệ thống** (driver, Python, Git).
+
+| Thành phần | Yêu cầu | Cài thế nào |
+|---|---|---|
+| GPU | NVIDIA, VRAM ≥ 8 GB | — |
+| Driver NVIDIA | ≥ 570.65 (Windows) / ≥ 570.26 (Linux) — tối thiểu cho CUDA 12.8 theo NVIDIA CUDA release notes | nvidia.com/drivers, khởi động lại máy |
+| Python | **3.11** (đúng 3.11; venv do runner tạo) | Windows: `winget install -e --id Python.Python.3.11` · Ubuntu: `sudo apt install python3.11 python3.11-venv` (không có thì deadsnakes PPA / pyenv) |
+| Git | bất kỳ | Windows: `winget install -e --id Git.Git` · Ubuntu: `sudo apt install git` |
+| Ổ đĩa trống tại work dir | yếu ≥ 30 GB · vừa ≥ 36 GB · mạnh ≥ 40 GB | work dir mặc định `~/adas_object_work` (ngoài repo, tránh lỗi đường dẫn dài Windows) |
+| Mạng | pypi.org, download.pytorch.org, github.com (Ultralytics tải weight COCO chính thức lần đầu) | — |
+| PowerShell (Windows) | cho phép chạy script | `Set-ExecutionPolicy -Scope Process Bypass` (chỉ phiên hiện tại) |
+
+**Package Python** (runner tự cài vào venv, KHÔNG cài tay, KHÔNG đổi version) — nguồn: `Phân chia/Integration_Triet_Khang/env/requirements-integration.txt`:
+`torch==2.11.0` + `torchvision==0.26.0` (index `https://download.pytorch.org/whl/cu128`), `ultralytics==8.4.171`, `onnx>=1.16`,
+`onnxruntime-gpu[cuda,cudnn]>=1.30`, `transformers>=4.56`, `numpy>=1.26`, `opencv-python>=4.8`, `pillow>=10`, `pandas>=2.0`,
+`matplotlib>=3.8`, `pyyaml>=6`, `pytest>=8`. Môi trường đạt khi `gates/gate_env.py` in `ENV PASS`.
+Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C++ Redistributable" (x64) rồi chạy lại.
+
+**Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
+- `bdd100k_det_yolo_v1.zip` (4.7 GB) + `bdd100k_det_yolo_v1.zip.sha256.json` — mọi máy.
+- `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, Quân build sau khi có BDD100K ins_seg (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
+- KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
+
 ## Agent làm theo thứ tự
 1. Xác nhận nhánh: `git branch --show-current` phải là `object/machine-2-medium-yolo11s`. Sai → dừng, báo người dùng.
 2. Hỏi người dùng đường dẫn `bdd100k_det_yolo_v1.zip` (+ `.zip.sha256.json` cạnh nó) và `bdd100k_insseg_yolo_v1.zip`. Không tự tải dataset.

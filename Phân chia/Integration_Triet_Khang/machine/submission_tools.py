@@ -49,7 +49,20 @@ def write_manifest(folder: Path, role: str, author: str, external: dict | None =
     return old
 
 
-def make(machine: str, results: Path, env_json: Path, out: Path, author: str) -> Path:
+def _copy_tracking(out: Path, tracking: Path | None, tracks: Path | None) -> None:
+    """tracking/: only tracking_metrics.json + bytetrack.yaml; tracks/<model>/track_frames.jsonl only (no per-sequence dumps)."""
+    if tracking and (tracking / "tracking_metrics.json").is_file():
+        (out / "tracking").mkdir()
+        for name in ("tracking_metrics.json", "bytetrack.yaml"):
+            shutil.copyfile(tracking / name, out / "tracking" / name)
+    if tracks and tracks.is_dir():
+        for f in sorted(tracks.glob("*/track_frames.jsonl")):
+            (out / "tracks" / f.parent.name).mkdir(parents=True)
+            shutil.copyfile(f, out / "tracks" / f.parent.name / f.name)
+
+
+def make(machine: str, results: Path, env_json: Path, out: Path, author: str,
+         tracking: Path | None = None, tracks: Path | None = None) -> Path:
     if machine not in ASSIGNMENT or not ASSIGNMENT[machine]["train"]:
         raise SystemExit(f"{machine} has no training assignment")
     if out.exists():
@@ -69,6 +82,7 @@ def make(machine: str, results: Path, env_json: Path, out: Path, author: str) ->
         shutil.copyfile(src, out / sub / src.name)
         external[f"{model} best.pt"] = {"path": r["best_pt"]["path"], "sha256": r["best_pt"]["sha256"]}
         found.append(model)
+    _copy_tracking(out, tracking, tracks)
     write_manifest(out, machine, author, external)
     print(f"submission {out} models={found} (missing: {[m for m in ASSIGNMENT[machine]['train'] if m not in found]})")
     return out
@@ -110,6 +124,8 @@ def main(argv=None) -> int:
     for k in ("--results", "--env-json", "--out"):
         m.add_argument(k, type=Path, required=True)
     m.add_argument("--author", required=True)
+    m.add_argument("--tracking", type=Path, help="dir with tracking_metrics.json + bytetrack.yaml (machine_3_heavy)")
+    m.add_argument("--tracks", type=Path, help="dir with <model>/track_frames.jsonl (machine_3_heavy)")
     g = sub.add_parser("merge")
     g.add_argument("--inputs", type=Path, nargs="+", required=True)
     g.add_argument("--env-json", type=Path, required=True)
@@ -121,7 +137,7 @@ def main(argv=None) -> int:
     f.add_argument("--author", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "make":
-        make(a.machine, a.results, a.env_json, a.out, a.author)
+        make(a.machine, a.results, a.env_json, a.out, a.author, a.tracking, a.tracks)
     elif a.cmd == "merge":
         merge(a.inputs, a.env_json, a.out, a.author)
     else:

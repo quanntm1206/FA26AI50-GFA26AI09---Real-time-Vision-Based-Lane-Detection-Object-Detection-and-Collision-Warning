@@ -33,6 +33,7 @@ handoff_<máy>_<thời gian>/
   segmentation/result_<model>-seg_seed17.json   # chỉ máy vừa/mạnh
 ```
 `best.pt` nằm ngoài, ghi trong `manifest.json → external_files`. Kết quả smoke không bao giờ được đóng gói.
+Riêng máy mạnh (khi chạy với `-Kitti`): thêm `tracking/tracking_metrics.json`, `tracking/bytetrack.yaml`, `tracks/yolov8s/track_frames.jsonl`, `tracks/yolov8s-seg/track_frames.jsonl` (KITTI chuỗi 0000) → TRK-01, OUT-01..03.
 
 ## Khang (`--role khang`)
 ```text
