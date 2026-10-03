@@ -48,8 +48,9 @@ def find_sessions(raw: Path) -> dict[str, dict[str, Path]]:
     out: dict[str, dict[str, Path]] = {}
     for sj in raw.rglob("session.json"):
         out.setdefault(sj.parent.name, {})["dir"] = sj.parent
-    for mp4 in raw.rglob("LaneTeach_*.mp4"):
-        out.setdefault(mp4.stem[len("LaneTeach_"):], {})["video"] = mp4
+    for prefix in ("LaneTeach_", "LaneMarking_"):                # app flavors (>= 0.4.0)
+        for mp4 in raw.rglob(f"{prefix}*.mp4"):
+            out.setdefault(mp4.stem[len(prefix):], {})["video"] = mp4
     return out
 
 
