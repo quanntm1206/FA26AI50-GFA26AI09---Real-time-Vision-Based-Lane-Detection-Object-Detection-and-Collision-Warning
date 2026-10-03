@@ -4,12 +4,13 @@ Research data only; LaneTeach warnings are experimental and not a safety system.
 
 Expected raw layout (copied as-is from the phone):
   <raw>/**/LaneTeach_<id>.mp4                     (Movies/LaneTeach)
-  <raw>/**/<id>/{session.json, frames.csv[, teach_profile.json]}   (Documents/LaneTeach)
+  <raw>/**/<id>/{session.json, frames.csv[, teach_profile.json, gps.csv (app >= 0.2.0)]}   (Documents/LaneTeach)
 
 Per session it writes <out>/<id>/:
   manifest.json   sha256 + size of every raw file, video metadata (fps, frames, duration, resolution)
   qc.json         rows, state mix, infer_ms p50/p95, tilt, speed coverage, teach outcome, video sync, PASS/WARN checks
   events.csv      every non-empty event (TEACH_*, STATE_*, VIDEO_START ...) with video_ms
+  track.geojson / track.gpx   GPS track (app >= 0.2.0), for the road map
   frames/         one JPEG every --every-s seconds of video (labelling pool) + CROSS event frames
   label_queue.csv frames to label by hand: left/right marking type (solid, broken, double_solid, solid_broken,
                   broken_solid, double_broken, none, unsure) + crossing truth (none/left/right) + notes
@@ -30,7 +31,7 @@ import cv2
 import numpy as np
 
 MARK_TYPES = ["solid", "broken", "double_solid", "solid_broken", "broken_solid", "double_broken", "none", "unsure"]
-QUEUE_COLUMNS = ["frame_file", "video_ms", "reason", "app_state", "speed_kmh", "left_type", "right_type", "crossing", "notes"]
+QUEUE_COLUMNS = ["frame_file", "video_ms", "reason", "app_state", "speed_kmh", "lat", "lon", "left_type", "right_type", "crossing", "notes"]
 CROSS_STATES = {"CROSS_LEFT", "CROSS_RIGHT"}
 
 
@@ -118,6 +119,60 @@ def qc(rows: list[dict[str, str]], vmeta: dict | None, has_profile: bool) -> dic
     return rep
 
 
+def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371000.0
+    p1, p2 = np.radians(lat1), np.radians(lat2)
+    a = np.sin((p2 - p1) / 2) ** 2 + np.cos(p1) * np.cos(p2) * np.sin(np.radians(lon2 - lon1) / 2) ** 2
+    return float(2 * r * np.arcsin(np.sqrt(a)))
+
+
+def read_gps(p: Path) -> list[dict]:
+    """Fixes sorted by elapsed_ns; rows without a numeric lat/lon are dropped."""
+    out = []
+    for r in read_frames(p):
+        lat, lon, ns = fnum(r["lat"]), fnum(r["lon"]), fnum(r["elapsed_ns"])
+        if lat is None or lon is None or ns is None:
+            continue
+        out.append({**r, "lat": lat, "lon": lon, "ns": ns, "vms": fnum(r["video_ms"]), "acc": fnum(r["h_acc_m"]), "utc_ms": fnum(r["utc_ms"])})
+    return sorted(out, key=lambda g: g["ns"])
+
+
+def gps_qc(fixes: list[dict], session_s: float | None) -> dict:
+    if not fixes:
+        return {"fixes": 0}
+    acc = [g["acc"] for g in fixes if g["acc"] is not None]
+    gaps = np.diff([g["ns"] for g in fixes]) / 1e9
+    length = sum(haversine_m(a["lat"], a["lon"], b["lat"], b["lon"]) for a, b in zip(fixes, fixes[1:]))
+    span = (fixes[-1]["ns"] - fixes[0]["ns"]) / 1e9
+    return {"fixes": len(fixes), "span_s": round(span, 1), "fix_rate_hz": round(len(fixes) / max(session_s or span, 1e-9), 3),
+            "h_acc_m": {"p50": pct(acc, 50), "p95": pct(acc, 95)}, "gaps_over_5s": int((gaps > 5).sum()),
+            "max_gap_s": round(float(gaps.max()), 1) if gaps.size else 0.0, "track_km": round(length / 1000, 3),
+            "video_synced": round(sum(g["vms"] is not None for g in fixes) / len(fixes), 4)}
+
+
+def gps_at(fixes: list[dict], ms: float, max_gap_ms: float = 3000) -> tuple[float, float] | None:
+    """Linear interpolation of lat/lon at video time ms between the two surrounding video-synced fixes."""
+    pts = [(g["vms"], g["lat"], g["lon"]) for g in fixes if g["vms"] is not None]
+    for (t0, la0, lo0), (t1, la1, lo1) in zip(pts, pts[1:]):
+        if t0 <= ms <= t1 and t1 - t0 <= max_gap_ms:
+            w = (ms - t0) / (t1 - t0) if t1 > t0 else 0.0
+            return round(la0 + w * (la1 - la0), 7), round(lo0 + w * (lo1 - lo0), 7)
+    return None
+
+
+def write_track(fixes: list[dict], sid: str, out: Path) -> None:
+    coords = [[g["lon"], g["lat"]] for g in fixes]
+    gj = {"type": "FeatureCollection", "features": [{"type": "Feature", "geometry": {"type": "LineString", "coordinates": coords},
+                                                     "properties": {"session": sid, "fixes": len(fixes)}}]}
+    (out / "track.geojson").write_text(json.dumps(gj) + "\n", encoding="utf-8")
+    pts = []
+    for g in fixes:
+        t = datetime.fromtimestamp(g["utc_ms"] / 1000, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z" if g["utc_ms"] else None
+        pts.append(f'<trkpt lat="{g["lat"]:.7f}" lon="{g["lon"]:.7f}">' + (f"<time>{t}</time>" if t else "") + "</trkpt>")
+    (out / "track.gpx").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="a73_ingest" xmlns="http://www.topografix.com/GPX/1/1">'
+                                   f"<trk><name>{sid}</name><trkseg>" + "".join(pts) + "</trkseg></trk></gpx>\n", encoding="utf-8")
+
+
 def nearest_row(rows_vms: list[tuple[float, dict]], ms: float) -> dict | None:
     if not rows_vms:
         return None
@@ -125,7 +180,7 @@ def nearest_row(rows_vms: list[tuple[float, dict]], ms: float) -> dict | None:
     return rows_vms[i][1] if abs(rows_vms[i][0] - ms) <= 500 else None
 
 
-def extract(video: Path, out: Path, rows: list[dict[str, str]], every_s: float) -> list[dict]:
+def extract(video: Path, out: Path, rows: list[dict[str, str]], every_s: float, fixes: list[dict] | None = None) -> list[dict]:
     rows_vms: list[tuple[float, dict]] = [(v, r) for r in rows if (v := fnum(r["video_ms"])) is not None]
     targets: list[tuple[float, str]] = []
     cap = cv2.VideoCapture(str(video))
@@ -149,8 +204,9 @@ def extract(video: Path, out: Path, rows: list[dict[str, str]], every_s: float) 
         cv2.imwrite(str(out / name), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
         r = nearest_row(rows_vms, ms)
         sp = fnum(r["speed_mps"]) if r else None
+        ll = gps_at(fixes or [], ms)
         queue.append({"frame_file": f"frames/{name}", "video_ms": int(ms), "reason": why, "app_state": r["state"] if r else "",
-                      "speed_kmh": round(sp * 3.6, 1) if sp is not None else "", "left_type": "", "right_type": "", "crossing": "", "notes": ""})
+                      "speed_kmh": round(sp * 3.6, 1) if sp is not None else "", "lat": ll[0] if ll else "", "lon": ll[1] if ll else "", "left_type": "", "right_type": "", "crossing": "", "notes": ""})
     cap.release()
     return queue
 
@@ -165,10 +221,19 @@ def ingest(sid: str, parts: dict[str, Path], out_root: Path, every_s: float) -> 
     rows = read_frames(d / "frames.csv") if d and (d / "frames.csv").exists() else []
     out.mkdir(parents=True, exist_ok=True)
     rep = qc(rows, vmeta, bool(d and (d / "teach_profile.json").exists()))
+    fixes = read_gps(d / "gps.csv") if d and (d / "gps.csv").exists() else []
+    t0, t1 = (fnum(rows[0]["elapsed_ns"]), fnum(rows[-1]["elapsed_ns"])) if rows else (None, None)
+    session_s = (t1 - t0) / 1e9 if t0 is not None and t1 is not None and t1 > t0 else None
+    rep["gps"] = gps_qc(fixes, session_s)
+    g = rep["gps"]
+    rep["checks"]["gps_track"] = "PASS" if g["fixes"] and g["fix_rate_hz"] >= 0.5 and (g["h_acc_m"]["p50"] or 99) <= 15 else "WARN"
+    rep["overall"] = "PASS" if all(v == "PASS" for v in rep["checks"].values()) else "WARN"
+    if fixes:
+        write_track(fixes, sid, out)
     events = [{"video_ms": r["video_ms"], "elapsed_ns": r["elapsed_ns"], "state": r["state"], "event": r["event"]} for r in rows if r["event"]]
     with (out / "events.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, ["video_ms", "elapsed_ns", "state", "event"]); w.writeheader(); w.writerows(events)
-    queue = extract(video, out / "frames", rows, every_s) if video and vmeta and vmeta.get("readable") else []
+    queue = extract(video, out / "frames", rows, every_s, fixes) if video and vmeta and vmeta.get("readable") else []
     with (out / "label_queue.csv").open("w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, QUEUE_COLUMNS); w.writeheader(); w.writerows(queue)
     rep["label_queue_frames"] = len(queue)

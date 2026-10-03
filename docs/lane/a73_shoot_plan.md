@@ -1,4 +1,4 @@
-# Kế hoạch buổi quay A73 — LaneTeach v0.1.0
+# Kế hoạch buổi quay A73 — LaneTeach v0.2.0 (có GPS)
 
 Mục đích: lấy **ảnh thật có nhãn** cho 2 gap mà CARLA không làm được:
 - H3: phân loại nét liền / nét đứt trên ảnh thật (đang 0.946, gate 0.95).
@@ -11,7 +11,7 @@ Ngoài ra lấy dữ liệu thử cảnh báo lấn làn bằng mốc dạy (th�
 - [ ] Trống ≥ 15 GB bộ nhớ (video 30 phút khoảng 3–6 GB).
 - [ ] Cài APK theo `HUONG_DAN.md`, cấp quyền Camera, Micro, Vị trí.
 - [ ] **Chạy thử khô 2 phút**: mở app → ● Ghi → đi lại trong nhà → ■ Dừng ghi → cắm cáp, chép cả `Movies/LaneTeach` và `Documents/LaneTeach` vào `E:\A73_raw\` → báo tui chạy kiểm tra. Kiểm tra phải ra video đọc được + đồng bộ log PASS (lane/tốc độ WARN là bình thường khi ở trong nhà).
-- [ ] Bật Không làm phiền (cuộc gọi bật màn hình có thể ngắt camera). Giữ GPS bật (tốc độ lấy từ GPS).
+- [ ] Bật Không làm phiền (cuộc gọi bật màn hình có thể ngắt camera). Bật Vị trí chính xác cao — app v0.2.0 tự ghi `gps.csv` (tọa độ, độ chính xác, hướng, tốc độ) để dựng bản đồ.
 - [ ] Lau kính lái phía trong và ngoài chỗ đặt camera.
 
 ## B. Tại bãi đỗ (~10 phút) — dạy mốc

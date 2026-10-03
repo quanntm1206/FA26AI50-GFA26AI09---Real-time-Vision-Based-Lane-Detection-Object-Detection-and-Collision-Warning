@@ -13,7 +13,10 @@ SPEC.loader.exec_module(ing)
 HEADER = "elapsed_ns,image_ts_ns,frame,infer_ms,n_lines,state,left_progress,right_progress,pitch_deg,roll_deg,speed_mps,video_ms,event,lines"
 
 
-def make_session(raw: Path, sid: str = "20261004_080000", seconds: int = 4) -> None:
+GPS_HEADER = "elapsed_ns,utc_ms,lat,lon,alt_m,h_acc_m,speed_mps,speed_acc_mps,bearing_deg,bearing_acc_deg,video_ms"
+
+
+def make_session(raw: Path, sid: str = "20261004_080000", seconds: int = 4, gps: bool = False) -> None:
     mov, doc = raw / "Movies/LaneTeach", raw / "Documents/LaneTeach" / sid
     mov.mkdir(parents=True); doc.mkdir(parents=True)
     vw = cv2.VideoWriter(str(mov / f"LaneTeach_{sid}.mp4"), cv2.VideoWriter_fourcc(*"mp4v"), 10, (160, 90))
@@ -28,6 +31,10 @@ def make_session(raw: Path, sid: str = "20261004_080000", seconds: int = 4) -> N
         event = "STATE_OK_TO_CROSS_LEFT" if i == 20 else ("VIDEO_START" if i == 0 else "")
         lines.append(f"{i},{i},{i},12.5,2,{state},0.1,0.2,-3.0,0.5,13.9,{i * 100},{event},\"1.0:2.0 3.0:4.0|5.0:6.0\"")
     (doc / "frames.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if gps:                                          # 1 Hz fixes heading north, ~11.1 m per 0.0001 deg lat
+        g = [GPS_HEADER] + [f"{i * 10**9},{1791100000000 + i * 1000},{21.0 + i * 0.0001:.7f},105.8000000,12.0,4.0,11.10,0.5,0.0,5.0,{i * 1000}"
+                            for i in range(seconds)]
+        (doc / "gps.csv").write_text("\n".join(g) + "\n", encoding="utf-8")
 
 
 def test_ingest_end_to_end(tmp_path):
@@ -60,3 +67,31 @@ def test_missing_video_warns(tmp_path):
     res = ing.ingest("20261004_080000", ing.find_sessions(raw)["20261004_080000"], out, 1.0)
     assert res["overall"] == "WARN" and res["checks"]["video_present_and_readable"] == "WARN"
     assert res["label_queue_frames"] == 0
+
+
+def test_gps_track_and_geotagged_queue(tmp_path):
+    raw, out = tmp_path / "raw", tmp_path / "out"
+    make_session(raw, gps=True)
+    res = ing.ingest("20261004_080000", ing.find_sessions(raw)["20261004_080000"], out, 1.0)
+    assert res["checks"]["gps_track"] == "PASS"
+    d = out / "20261004_080000"
+    g = json.loads((d / "qc.json").read_text(encoding="utf-8"))["gps"]
+    assert g["fixes"] == 4 and g["gaps_over_5s"] == 0 and abs(g["track_km"] - 0.0334) < 0.001
+    gj = json.loads((d / "track.geojson").read_text(encoding="utf-8"))
+    assert gj["features"][0]["geometry"]["coordinates"][0] == [105.8, 21.0]
+    assert (d / "track.gpx").read_text(encoding="utf-8").count("<trkpt") == 4
+    q = {r["video_ms"]: r for r in csv.DictReader((d / "label_queue.csv").open(encoding="utf-8-sig"))}
+    assert q["1000"]["lat"] == "21.0001" and q["1000"]["lon"] == "105.8"
+
+
+def test_gps_interpolation_skips_long_gaps():
+    fixes = [{"vms": 0.0, "lat": 21.0, "lon": 105.0}, {"vms": 1000.0, "lat": 21.001, "lon": 105.0}, {"vms": 9000.0, "lat": 21.1, "lon": 105.0}]
+    assert ing.gps_at(fixes, 500) == (21.0005, 105.0)
+    assert ing.gps_at(fixes, 5000) is None
+
+
+def test_v010_session_without_gps_warns(tmp_path):
+    raw, out = tmp_path / "raw", tmp_path / "out"
+    make_session(raw)
+    res = ing.ingest("20261004_080000", ing.find_sessions(raw)["20261004_080000"], out, 1.0)
+    assert res["checks"]["gps_track"] == "WARN" and not (out / "20261004_080000" / "track.geojson").exists()
