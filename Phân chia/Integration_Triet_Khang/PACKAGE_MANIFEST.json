@@ -1,10 +1,15 @@
 {
  "schema": "triet-khang-integration-package-v1",
- "created_utc": "2026-10-02T18:47:17.498222+00:00",
- "git_base_revision": "6a28a2645ee62be3319ce1f705e456f7f784ea92",
- "tests": "python -m pytest -q gates/tests -> 30 passed (2026-10-03); real GPU smoke: train_handoff det+seg OK; run_machine.sh end-to-end through smoke + start of full training OK",
+ "created_utc": "2026-10-03T05:04:25.391908+00:00",
+ "git_base_revision": "d20ddeec36429e1557c66f0c09a9bab4cda6304e",
+ "tests": "python -m pytest -q gates/tests -> 36 passed (2026-10-03); real GPU: train_handoff det+seg smoke, run_machine.sh light (smoke + training start) and heavy (preflight, env, KITTI 21 seq with resume, track export, submission, gate: TRK-01 + OUT-01..03 PASS)",
  "machine_split": "protocol/machine_assignment_v1.json; branches object/machine-1-light-yolov10s | object/machine-2-medium-yolo11s | object/machine-3-heavy-yolov8s",
- "contains": "docs, JSON schemas, protocol, gates, machine runners, synthetic fixtures; NO data, NO checkpoints",
+ "per_branch_files": [
+  "machine/THIS_MACHINE.json (machine id differs per branch)",
+  "<repo>/AGENTS.md",
+  "<repo>/CLAUDE.md"
+ ],
+ "contains": "docs, JSON schemas, protocol, gates, machine runners + preflight + tracking tools, synthetic fixtures; NO data, NO checkpoints",
  "files": {
   ".gitattributes": "02cde23139aeeb3f6b197388c68beab4fa59153a3b4598bc92ab270be13abcf4",
   "contracts/class_mapping_v1.json": "f120bf1ab64dbf0395ffe18886aea97e0c9b71acf1a72498160b95875e7692e4",
@@ -18,9 +23,9 @@
   "contracts/tracking_metrics_v1.schema.json": "8645f7358f595c05836d9c88ec05166b62de972a7ab3ce150a4c0e32b644e202",
   "dataset/BDD100K_INSSEG.md": "b67db6fee91d2612aedd766d4ac9bc5115a76e560c4537c9f07dc247171e3c18",
   "dataset/build_bdd100k_insseg_yolo_pack_v1.py": "e103108332a30c77abc66ce6e1973f4baa03bd360aae1c5364dbee8a3995c194",
-  "env/README.md": "e22d248ae33b832f7b709487e3f56ac3c3a236c531493c9afedf99706143ad9e",
+  "env/README.md": "791e45cf19dceae56fad4804a2efb88c060488416fbeac8c8f25965b5f0725d7",
   "env/requirements-integration.txt": "38efab25ff9fcf9a714e8956e78dac9b98526c4fafed59a48cc3178f8c30c44c",
-  "gates/checks.py": "3b285d6fc00671dcd5402be3c95c8b0d699dbce0d457e23c761ab536a89e6d8e",
+  "gates/checks.py": "d13a0225f1b490f4b59bcbf2e308cd61c9407c9503e952472a07e3fd8103de14",
   "gates/common.py": "611f6c132d96cc87848e676848fbb3520445d4f0129c95f602c7dee9d4851ef5",
   "gates/fixtures/example_pass/integration/env/gate_env.json": "f919732d27367defc5523736e71b4fd9d480d1342f5932e4c181703c73899df6",
   "gates/fixtures/example_pass/integration/manifest.json": "4f93cbd938e940fdd66360f620f1f168f6a8c3e438d8682310755e113cc08645",
@@ -56,25 +61,23 @@
   "gates/tests/test_gates.py": "9ee0911df8749664d0b5f7164cee37e8fc3f47f329a335394d67059ba7e0e253",
   "gates/tests/test_insseg_builder.py": "b6bb8ee330822f45e8061f84c457d5a4dde123f633a86fa9c5e8395e610ba60e",
   "gates/tests/test_machine_tools.py": "d326b95af3b3e75d325887b5a8fbbdd9cad8b45ac51ff08664a27f3e0bb2e3bf",
+  "gates/tests/test_track_tools.py": "6e3935405ab198dc58b617b9c1617b1f5e4db55a1c80f04445b0a34a7fc7a706",
   "interfaces/INTERFACES.md": "aa4ca3aa0bd99c3e035656acc54ed3ff21be398abf00f95ed0a52efbcc633ef1",
-  "machine/make_branch_files.py": "b30cd4f2717118ef520b32666e03b86d82fae23be7740de0c685089b469af02f",
-  "machine/run_machine.ps1": "fc3f3c1229856cb3515a26a9212b06cdd722a2336254f6c842835bdacc91c9b3",
-  "machine/run_machine.sh": "d900d68eceebd27444e8952cfc39323f5f951e12acc729ce68acaa077831e7c6",
+  "machine/make_branch_files.py": "d6d7877f14e008305b8862ed8d9dd2c9eb01cfa44e3c784757dc132f9080f9d3",
+  "machine/preflight.py": "e26e5a544b7ef207a9d1cb82418d67dda30a64c1cbbfaae4d49f68cd58fb425c",
+  "machine/run_machine.ps1": "e607718d3e71fcd662d7608fec07ed33fb8edb0bdd08df075f66a240ae630f38",
+  "machine/run_machine.sh": "be24b216cc9c087bdd7841f41c7330538819322ae50c78875ca37185b17f2fcb",
   "machine/setup_pack.py": "d26b8b8d206457d961eee845cbb5a9849751a169dec5235e17134308760bd9d9",
-  "machine/submission_tools.py": "a4505a768a549530befcb0fb1e13a74c9bd0bb935d4f9170786d84d98d990af4",
+  "machine/submission_tools.py": "9e1a5df5d4cab513cfba8dc4c76f25ae5807b7524b63a5f3729c470d11bb4046",
+  "machine/track_tools.py": "2fc69e829d3c39efbe10c98b77fb567b259897ca92d31182aaf6d6a8dd12e902",
   "machine/train_handoff.py": "82a201cf1b906733ad61b285e591ff073f5b53c6ab14dc3c8955d780b3793e78",
   "protocol/dataset_registry_v1.json": "754a41c920ea037d2615e45bcb52034460ea3f8b5ca72a0b677b0134a7805f86",
-  "protocol/machine_assignment_v1.json": "be82b076ae4fed08dadf9b959c9c7c976f3ee27bdd857e9b2266945125a3ea10",
+  "protocol/machine_assignment_v1.json": "61999628bb4a5679e9837b5b4f4e591da72f495fd1e3dd49e7ece774b8abcf26",
   "protocol/train_protocol_v1.json": "9521ee108e3de71809d692d3c789579add7e445b5dcc85715a7d9f264c96fe1c",
   "quan_provides/lane_reference.md": "949366cf8fdbc05402a983eb6032dcbb4b02577d8e5c857a7aab2ff14b890f75",
   "quan_provides/lane_roles.json": "763728033863e0c67920a7fc610f97d52ad253e3d50ca8ef27c395a95ce0c540",
-  "README.md": "f1e5ca8f9c144fd6d379130ca1b62829497a86f33311ba90c24bb90cc19c30da",
-  "REQUIREMENTS.md": "dc8755763ad15260c6e357710d141c7385c0bc3115deaa5ba213dd43a191397c",
-  "SUBMISSION_LAYOUT.md": "01e1fc20c5a1a1666de9c7328ebe69e0679fc2f327e7a8728ecb0ed962e86865"
- },
- "per_branch_files": [
-  "machine/THIS_MACHINE.json (machine id differs per branch)",
-  "<repo>/AGENTS.md",
-  "<repo>/CLAUDE.md"
- ]
+  "README.md": "f2fc1254ed9c124bfcb0ca829d78dd96634a65dcb642a0b082076336deebcbce",
+  "REQUIREMENTS.md": "b4c92c2e8d4ef0c91a967137d15c1e835567515c1d4bcb6990144ad11f4d958e",
+  "SUBMISSION_LAYOUT.md": "e07cd79800608ed84e6c7d48cfa26388d350e1c35267ba3363e6fd23f95273bf"
+ }
 }

@@ -6,7 +6,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Callable
 
-from common import (BDD_CLASSES, DET_MODELS, FAIL, MACHINE_ROLES, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS,
+from common import (ASSIGNMENT, BDD_CLASSES, DET_MODELS, FAIL, MACHINE_ROLES, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS,
                     ULTRALYTICS_PIN, Result, accepted_protocol_shas, class_mapping, final_or_provisional, insseg_pack_sha,
                     load_json, load_jsonl, role_models, schema_errors, sha256)
 
@@ -502,6 +502,8 @@ REGISTRY: dict[str, list[tuple[str, Callable[[Path, str], Result]]]] = {
     "integration": [("ART-01", art_01), ("ENV-01", env_01), ("INT-01", int_01), ("INT-02", int_02)],
 }
 # One role per machine branch: only the models assigned in protocol/machine_assignment_v1.json are required.
+_ALL = {"ART-01": art_01, "ENV-01": env_01, "DET-01": det_01, "DET-02": det_02, "SEG-01": seg_01, "SEG-02": seg_02,
+        "TRK-01": trk_01, "OUT-01": out_01, "OUT-02": out_02, "OUT-03": out_03}
 for _m in MACHINE_ROLES:
-    REGISTRY[_m] = [("ART-01", art_01), ("ENV-01", env_01), ("DET-01", det_01), ("DET-02", det_02)] + (
-        [("SEG-01", seg_01), ("SEG-02", seg_02)] if role_models(_m)[1] else [])
+    _reqs = ["ART-01", "ENV-01"] + load_json(ASSIGNMENT)["machines"][_m]["requirements"]
+    REGISTRY[_m] = [(r, _ALL[r]) for r in _reqs]

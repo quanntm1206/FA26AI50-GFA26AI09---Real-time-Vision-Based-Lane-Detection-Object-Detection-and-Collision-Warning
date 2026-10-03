@@ -1,0 +1,279 @@
+"""Tracking tools for OUT-01..03 and TRK-01 (run inside the machine venv).
+
+  export     --result <result_<model>_seed17.json> --images <dir of frames> --sequence-id ID --fps 10 --out tracks/<model>/track_frames.jsonl
+             -> contracts/track_frame_v1 JSONL (ByteTrack from ultralytics, frozen tracker yaml copied next to the output)
+  kitti-eval --result <result json> --kitti <KITTI/Tracking> --out <submission>/tracking [--sequences 0000 0001 ...]
+             -> tracking/bytetrack.yaml + tracking/tracking_metrics.json (+ tracking/kitti_tracks/<seq>.jsonl)
+KITTI metrics are this package's own implementation (IoU >= 0.5, CLEAR-MOT style MOTA/ID switches with match continuity,
+IDF1 by global ID assignment; DontCare regions and 'Van'/'Person_sitting' GT are ignored, not FN/FP). HOTA = null.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import shutil
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+PKG = Path(__file__).resolve().parents[1]
+MAPPING = json.loads((PKG / "contracts" / "class_mapping_v1.json").read_text(encoding="utf-8"))["bdd_to_broad"]
+BDD = ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign"]
+EVALUATOR = {"name": "Integration_Triet_Khang/machine/track_tools.py kitti-eval (own CLEAR-MOT + IDF1, IoU 0.5)", "version_or_commit": "v1"}
+KITTI_EVAL = {"Car": {"gt_ignore": {"Van"}, "pred": {"car"}}, "Pedestrian": {"gt_ignore": {"Person_sitting"}, "pred": {"pedestrian"}}}
+TOL = 2.0
+
+
+def sha256(p: Path) -> str:
+    h = hashlib.sha256()
+    with Path(p).open("rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------- export
+def frozen_tracker_yaml(dst_dir: Path) -> Path:
+    import ultralytics
+    src = Path(ultralytics.__file__).parent / "cfg" / "trackers" / "bytetrack.yaml"
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    dst = dst_dir / "bytetrack.yaml"
+    if not dst.exists():
+        shutil.copyfile(src, dst)
+    return dst
+
+
+def detection_record(label: str, conf: float, box, tid, poly, w: int, h: int) -> dict:
+    x1, y1, x2, y2 = (float(v) for v in box)
+    x1, y1, x2, y2 = max(0.0, x1), max(0.0, y1), min(float(w), x2), min(float(h), y2)
+    mask = None
+    if poly is not None and len(poly) >= 3:
+        pts = [[min(max(float(px), x1), x2), min(max(float(py), y1), y2)] for px, py in poly]  # clip to its box
+        mask = {"format": "polygon_px", "polygons": [pts]}
+    return {"track_id": None if tid is None else str(int(tid)), "class_id": BDD.index(label), "label": label,
+            "broad_class": MAPPING[label], "confidence": round(float(conf), 4), "bbox_xyxy_px": [x1, y1, x2, y2],
+            "contact_point_px": [(x1 + x2) / 2, y2],
+            "truncated": x1 <= TOL or y1 <= TOL or x2 >= w - TOL or y2 >= h - TOL,
+            "mask": mask, "mask_source": "seg_model" if mask else "none"}
+
+
+def export(result_json: Path, images: Path, sequence_id: str, fps: float, out: Path, device: str = "0", conf: float = 0.25) -> dict:
+    from ultralytics import YOLO
+    import cv2
+    r = json.loads(result_json.read_text(encoding="utf-8"))
+    weights = Path(r["best_pt"]["path"])
+    if not weights.is_file() or sha256(weights) != r["best_pt"]["sha256"]:
+        raise SystemExit(f"best.pt missing or sha mismatch: {weights}")
+    if out.exists():
+        raise SystemExit(f"refusing to overwrite {out}")
+    model_id = r["model"]
+    task = "segment" if model_id.endswith("-seg") else "detect"
+    tracker = frozen_tracker_yaml(out.parent)
+    model = YOLO(str(weights))
+    frames = sorted(p for p in images.iterdir() if p.suffix.lower() in (".jpg", ".png"))
+    if not frames:
+        raise SystemExit(f"no frames in {images}")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    period_ns = int(round(1e9 / fps))
+    part = out.with_name(out.name + ".partial")  # renamed only when the whole sequence is written (safe resume)
+    with part.open("w", encoding="utf-8", newline="\n") as fh:
+        for i, fp in enumerate(frames):
+            img = cv2.imread(str(fp))  # BGR, as Ultralytics expects for numpy input
+            h, w = img.shape[:2]
+            t0 = time.perf_counter()
+            res = model.track(img, persist=True, tracker=str(tracker), imgsz=640, conf=conf, device=device, verbose=False)[0]
+            wall = (time.perf_counter() - t0) * 1000
+            sp = res.speed
+            dets = []
+            if res.boxes is not None and len(res.boxes):
+                ids = res.boxes.id.tolist() if res.boxes.id is not None else [None] * len(res.boxes)
+                polys = res.masks.xy if (task == "segment" and res.masks is not None) else [None] * len(res.boxes)
+                for box, c, k, tid, poly in zip(res.boxes.xyxy.tolist(), res.boxes.conf.tolist(), res.boxes.cls.tolist(), ids, polys):
+                    dets.append(detection_record(res.names[int(k)], c, box, tid, poly, w, h))
+            fh.write(json.dumps({
+                "schema": "track-frame-v1", "frame_id": f"{sequence_id}_{i:06d}", "timestamp_ns": i * period_ns,
+                "image_wh": [w, h], "source": {"sequence_id": sequence_id, "frame_index": i},
+                "model": {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"], "tracker": "bytetrack",
+                          "tracker_config_sha256": sha256(tracker)},
+                "detections": dets,
+                "timing_ms": {"preprocess": round(sp.get("preprocess", 0.0), 3), "inference": round(sp.get("inference", 0.0), 3),
+                              "postprocess": round(sp.get("postprocess", 0.0), 3),
+                              "tracking": round(max(0.0, wall - sum(sp.values())), 3)}}) + "\n")
+    part.replace(out)
+    model.predictor = None  # drop tracker state before the next sequence
+    return {"frames": len(frames), "out": str(out), "tracker_yaml": str(tracker)}
+
+
+# ------------------------------------------------------------------------------------------------- KITTI eval
+def _iou(a, b) -> np.ndarray:
+    a, b = np.asarray(a, float).reshape(-1, 4), np.asarray(b, float).reshape(-1, 4)
+    if not len(a) or not len(b):
+        return np.zeros((len(a), len(b)))
+    x1 = np.maximum(a[:, None, 0], b[None, :, 0]); y1 = np.maximum(a[:, None, 1], b[None, :, 1])
+    x2 = np.minimum(a[:, None, 2], b[None, :, 2]); y2 = np.minimum(a[:, None, 3], b[None, :, 3])
+    inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+    area = lambda z: (z[:, 2] - z[:, 0]) * (z[:, 3] - z[:, 1])  # noqa: E731
+    return inter / (area(a)[:, None] + area(b)[None, :] - inter + 1e-9)
+
+
+def _ioa(pred, region) -> np.ndarray:
+    """fraction of each pred box inside each region box."""
+    p, g = np.asarray(pred, float).reshape(-1, 4), np.asarray(region, float).reshape(-1, 4)
+    if not len(p) or not len(g):
+        return np.zeros((len(p), len(g)))
+    x1 = np.maximum(p[:, None, 0], g[None, :, 0]); y1 = np.maximum(p[:, None, 1], g[None, :, 1])
+    x2 = np.minimum(p[:, None, 2], g[None, :, 2]); y2 = np.minimum(p[:, None, 3], g[None, :, 3])
+    inter = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+    return inter / (((p[:, 2] - p[:, 0]) * (p[:, 3] - p[:, 1]))[:, None] + 1e-9)
+
+
+def read_kitti_labels(path: Path) -> dict[int, list[tuple]]:
+    out = defaultdict(list)
+    for line in path.read_text(encoding="utf-8").splitlines():
+        f = line.split()
+        if len(f) >= 10:
+            out[int(f[0])].append((int(f[1]), f[2], [float(f[6]), float(f[7]), float(f[8]), float(f[9])]))
+    return out
+
+
+def evaluate_sequence(gt: dict[int, list[tuple]], pred: dict[int, list[tuple]], cls: str, thr: float = 0.5) -> dict:
+    """gt/pred: frame -> [(id, label, box)]. Returns counts for CLEAR-MOT and the IDF1 overlap table."""
+    from scipy.optimize import linear_sum_assignment
+    cfg = KITTI_EVAL[cls]
+    n_gt = n_pred = fp = fn = idsw = tp = 0
+    last_match: dict[int, int] = {}
+    overlap = defaultdict(int)
+    gt_count, pred_count = defaultdict(int), defaultdict(int)
+    for fr in sorted(set(gt) | set(pred)):
+        g_all = gt.get(fr, [])
+        G = [(i, b) for i, lab, b in g_all if lab == cls]
+        ign = [b for i, lab, b in g_all if lab in cfg["gt_ignore"] or lab == "DontCare"]
+        P = [(i, b) for i, lab, b in pred.get(fr, []) if lab in cfg["pred"] and i is not None]
+        iou = _iou([b for _, b in G], [b for _, b in P])
+        final: list[tuple[int, int]] = []
+        used_g, used_p = set(), set()
+        for gi, (gid, _) in enumerate(G):  # continuity: keep last frame's correspondence when still valid
+            pid = last_match.get(gid)
+            for pj, (qid, _) in enumerate(P):
+                if qid == pid and pj not in used_p and iou[gi, pj] >= thr:
+                    final.append((gi, pj)); used_g.add(gi); used_p.add(pj)
+                    break
+        free_g = [i for i in range(len(G)) if i not in used_g]
+        free_p = [j for j in range(len(P)) if j not in used_p]
+        if free_g and free_p:  # remaining: max-IoU 1-1 assignment, keep pairs >= thr
+            sub = iou[np.ix_(free_g, free_p)]
+            for r, c in zip(*linear_sum_assignment(-sub)):
+                if sub[r, c] >= thr:
+                    final.append((free_g[r], free_p[c])); used_g.add(free_g[r]); used_p.add(free_p[c])
+        for gi, pj in final:
+            gid, pid = G[gi][0], P[pj][0]
+            if gid in last_match and last_match[gid] != pid:
+                idsw += 1
+            last_match[gid] = pid
+            tp += 1
+            overlap[(gid, pid)] += 1
+        unmatched_p = [j for j in range(len(P)) if j not in used_p]
+        if ign and unmatched_p:  # predictions on DontCare / ignored GT are neither FP nor counted
+            ioa = _ioa([P[j][1] for j in unmatched_p], ign)
+            unmatched_p = [j for k, j in enumerate(unmatched_p) if ioa[k].max() < 0.5]
+        fp += len(unmatched_p)
+        fn += len(G) - len(used_g)
+        n_gt += len(G)
+        n_pred += len(used_p) + len(unmatched_p)
+        for gid, _ in G:
+            gt_count[gid] += 1
+        for j in list(used_p) + unmatched_p:
+            pred_count[P[j][0]] += 1
+    return {"n_gt": n_gt, "n_pred": n_pred, "tp": tp, "fp": fp, "fn": fn, "idsw": idsw, "overlap": dict(overlap)}
+
+
+def idf1(seq_results: list[dict]) -> float:
+    from scipy.optimize import linear_sum_assignment
+    idtp = 0
+    n_gt = sum(s["n_gt"] for s in seq_results)
+    n_pred = sum(s["n_pred"] for s in seq_results)
+    for s in seq_results:  # ids are only comparable within one sequence
+        if not s["overlap"]:
+            continue
+        gids = sorted({g for g, _ in s["overlap"]}); pids = sorted({p for _, p in s["overlap"]})
+        m = np.zeros((len(gids), len(pids)))
+        for (g, p), n in s["overlap"].items():
+            m[gids.index(g), pids.index(p)] = n
+        r, c = linear_sum_assignment(-m)
+        idtp += int(m[r, c].sum())
+    return 2 * idtp / (n_gt + n_pred) if (n_gt + n_pred) else 0.0
+
+
+def summarize(seq_results: list[dict]) -> dict:
+    n_gt = sum(s["n_gt"] for s in seq_results)
+    fp, fn, idsw = (sum(s[k] for s in seq_results) for k in ("fp", "fn", "idsw"))
+    return {"IDF1": round(idf1(seq_results), 6), "ID_switches": int(idsw), "MOTA": round(1 - (fp + fn + idsw) / n_gt, 6) if n_gt else 0.0,
+            "HOTA": None, "FP": int(fp), "FN": int(fn), "GT": int(n_gt)}
+
+
+def jsonl_to_kitti_pred(path: Path) -> dict[int, list[tuple]]:
+    out = defaultdict(list)
+    for line in path.read_text(encoding="utf-8").splitlines():
+        r = json.loads(line)
+        for d in r["detections"]:
+            out[r["source"]["frame_index"]].append((d["track_id"], d["label"], d["bbox_xyxy_px"]))
+    return out
+
+
+def kitti_eval(result_json: Path, kitti: Path, out_dir: Path, sequences: list[str] | None, device: str = "0") -> dict:
+    if (out_dir / "tracking_metrics.json").exists():
+        raise SystemExit(f"refusing to overwrite {out_dir / 'tracking_metrics.json'}")
+    r = json.loads(result_json.read_text(encoding="utf-8"))
+    seqs = sequences or sorted(p.stem for p in (kitti / "training" / "label_02").glob("*.txt"))
+    per_seq, results_by_cls = {}, {c: [] for c in KITTI_EVAL}
+    for s in seqs:
+        jl = out_dir / "kitti_tracks" / f"{s}.jsonl"
+        if not jl.exists():  # completed sequences are reused on re-run (resume)
+            export(result_json, kitti / "training" / "image_02" / s, f"kitti_{s}", 10.0, jl, device)
+            print(f"kitti {s}: exported", flush=True)
+        gt = read_kitti_labels(kitti / "training" / "label_02" / f"{s}.txt")
+        pred = jsonl_to_kitti_pred(jl)
+        per_seq[s] = {}
+        for cls in KITTI_EVAL:
+            res = evaluate_sequence(gt, pred, cls)
+            results_by_cls[cls].append(res)
+            per_seq[s][cls] = summarize([res])
+    tracker = out_dir / "kitti_tracks" / "bytetrack.yaml"
+    shutil.copyfile(tracker, out_dir / "bytetrack.yaml")
+    overall = summarize(results_by_cls["Car"] + results_by_cls["Pedestrian"])
+    doc = {"schema": "handoff-tracking-v1", "dataset": "KITTI Tracking", "split": "train_eval", "sequences": seqs,
+           "detector_model_id": r["model"], "detector_weights_sha256": r["best_pt"]["sha256"], "tracker": "bytetrack",
+           "tracker_config_sha256": sha256(out_dir / "bytetrack.yaml"), "evaluator": EVALUATOR,
+           "metrics": {k: overall[k] for k in ("IDF1", "ID_switches", "MOTA", "HOTA")},
+           "metrics_detail": {"overall": overall, **{c: summarize(v) for c, v in results_by_cls.items()}},
+           "class_mapping": {"Car": "BDD car (KITTI Van ignored)", "Pedestrian": "BDD pedestrian (Person_sitting ignored)"},
+           "note": "KITTI training split used only for evaluation (no tuning). Own evaluator, not the official HOTA/TrackEval.",
+           "per_sequence": per_seq}
+    (out_dir / "tracking_metrics.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return doc["metrics"]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    e = sub.add_parser("export")
+    e.add_argument("--result", type=Path, required=True); e.add_argument("--images", type=Path, required=True)
+    e.add_argument("--sequence-id", required=True); e.add_argument("--fps", type=float, required=True)
+    e.add_argument("--out", type=Path, required=True); e.add_argument("--device", default="0")
+    k = sub.add_parser("kitti-eval")
+    k.add_argument("--result", type=Path, required=True); k.add_argument("--kitti", type=Path, required=True)
+    k.add_argument("--out", type=Path, required=True); k.add_argument("--sequences", nargs="*"); k.add_argument("--device", default="0")
+    a = ap.parse_args(argv)
+    if a.cmd == "export":
+        print(json.dumps(export(a.result, a.images, a.sequence_id, a.fps, a.out, a.device)))
+    else:
+        print(json.dumps(kitti_eval(a.result, a.kitti, a.out, a.sequences, a.device)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
