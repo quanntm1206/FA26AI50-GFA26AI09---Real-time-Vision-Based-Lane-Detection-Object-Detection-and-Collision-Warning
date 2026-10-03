@@ -41,7 +41,7 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
      bash "Phân chia/Integration_Triet_Khang/machine/run_machine.sh" --det-zip /data/bdd100k_det_yolo_v1.zip --seg-zip /data/bdd100k_insseg_yolo_v1.zip --author "<tên>"
      ```
    Thêm `-Batch 8` / `--batch 8` **chỉ khi** báo OOM. Bị ngắt → chạy lại y nguyên lệnh.
-4. Model seg (yolo11s-seg) cần pack `bdd100k_insseg_yolo_v1.zip`. Chưa có pack → runner tự bỏ qua seg, SEG-01/02 = PENDING; báo người dùng, **không** tự tạo dữ liệu seg thay thế.
+4. Model seg (yolo11s-seg) cần pack `bdd100k_insseg_yolo_v1.zip`. Không có pack trên máy → runner tự bỏ qua seg, SEG-01/02 = PENDING; xin người dùng file zip, **không** tự tạo dữ liệu seg thay thế.
 5. Kết thúc: runner in đường dẫn `~/adas_object_work/handoff_machine_2_medium_<thời gian>` và `...gate_report.json`. Báo người dùng: dòng `OVERALL`, trạng thái từng REQ, mAP50-95 từng model, đường dẫn các `best.pt` (trong `manifest.json → external_files`).
 6. Gửi thư mục `handoff_machine_2_medium_*` + các `best.pt` cho Triết. Triết gộp 3 máy bằng `Phân chia/Integration_Triet_Khang/machine/submission_tools.py merge`.
 
