@@ -55,6 +55,7 @@ def run(args: argparse.Namespace) -> dict:
         sample.append(eval_rows[-1])
     ways = {}
     failed_batches = []
+    requests_sent = 0
     for start in range(0, len(sample), 25):
         index = start // 25
         cache = args.out / f"overpass_batch_{index:02d}.json"
@@ -63,7 +64,10 @@ def run(args: argparse.Namespace) -> dict:
         else:
             query = "[out:json][timeout:70];(" + "".join(
                 f'way(around:100,{r["lat"]},{r["lon"]})["highway"];' for r in sample[start:start + 25]) + ");out tags geom;"
+            if requests_sent:
+                time.sleep(10)
             try:
+                requests_sent += 1
                 response = requests.post(ENDPOINT, data={"data": query}, headers={"User-Agent": USER_AGENT}, timeout=90)
                 response.raise_for_status()
                 data = response.json()
@@ -73,8 +77,9 @@ def run(args: argparse.Namespace) -> dict:
                                              "response": data}, ensure_ascii=False), encoding="utf-8")
             except (requests.RequestException, ValueError) as exc:
                 failed_batches.append({"batch": index, "error": f"{type(exc).__name__}: {exc}"})
+                if isinstance(exc, requests.HTTPError) and getattr(exc.response, "status_code", None) == 429:
+                    break
                 continue
-            time.sleep(1)
         payload = data.get("response", data)
         for way in payload["elements"]:
             if way.get("type") == "way" and isinstance(way.get("geometry"), list):
@@ -99,6 +104,7 @@ def run(args: argparse.Namespace) -> dict:
     summary = {"schema": "a73-eval-osm-road-proxy-v1", "endpoint": ENDPOINT,
                "eval_a73_frames": len(eval_rows), "query_centres": len(sample), "ways": len(ways),
                "matched_within_40m": sum(bool(r["osm_way_id"]) for r in result),
+               "requests_sent_this_run": requests_sent,
                "road_proxy_counts": dict(Counter(r["road_proxy"] for r in result)),
                "failed_batches": failed_batches,
                "limitations": "OSM nearest way is not a verified road identity; GPS/parallel roads/overpasses can misassign. Split remains frozen."}
