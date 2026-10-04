@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 
 from build_bdd100k_insseg_from_semantic_v1 import NAMES, sha256, yolo_line
-from build_cityscapes_insseg_yolo_v1 import largest_polygon
+from build_cityscapes_insseg_yolo_v1 import instance_polygon
 
 ROOT = "nuimages_insseg_yolo"
 CATEGORY_TO_PACK = {
@@ -129,12 +129,12 @@ def build(dataroot: Path, out: Path, min_area: int = 64) -> dict:
                     if int(m.sum()) < min_area:
                         notes["dropped_small"] += 1
                         continue
-                    poly, parts = largest_polygon(m)
+                    poly, parts = instance_polygon(m)
                     if poly is None:
                         notes["dropped_degenerate"] += 1
                         continue
                     if parts > 1:
-                        notes["multi_part_instances_largest_part_kept"] += 1
+                        notes["multi_part_instances_merged"] += 1
                     cls = CATEGORY_TO_PACK[name]
                     inst[NAMES[cls]] += 1
                     lines.append(yolo_line(cls, poly, w, h))
@@ -149,8 +149,8 @@ def build(dataroot: Path, out: Path, min_area: int = 64) -> dict:
         z.writestr(f"{ROOT}/PACK_MANIFEST.json", json.dumps({
             "schema": "nuimages-insseg-yolo-pack-v1", "created_utc": datetime.now(timezone.utc).isoformat(),
             "label_source": "OFFICIAL nuImages instance masks (object_ann.mask, key frames only)",
-            "known_limitation": "no rider/train classes (riders are inside bicycle/motorcycle masks); occluder-split instances keep "
-                                "their largest part; car includes vans/SUVs and truck includes pick-ups (nuScenes taxonomy)",
+            "known_limitation": "no rider/train classes (riders are inside bicycle/motorcycle masks); occluder-split instances are "
+                                "joined into one polygon with zero-width bridges; car includes vans/SUVs and truck includes pick-ups (nuScenes taxonomy)",
             "min_instance_area_px": min_area, "class_map": {k: NAMES[v] for k, v in CATEGORY_TO_PACK.items()},
             "counts": counts, "instances": dict(inst), "notes": dict(notes),
             "sources": {"metadata_sha256": meta_sha, "url": "https://www.nuscenes.org/nuimages#download"},
