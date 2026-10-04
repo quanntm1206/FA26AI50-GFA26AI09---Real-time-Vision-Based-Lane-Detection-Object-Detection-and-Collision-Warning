@@ -26,10 +26,10 @@ def test_pilot_package_has_only_chosen_images_and_metadata(tmp_path):
     source_xml = tmp_path / "all.xml"
     ET.ElementTree(root).write(source_xml, encoding="utf-8")
     out_zip, out_xml = tmp_path / "pilot.zip", tmp_path / "pilot.xml"
-    mod.make_subset(source_zip, source_xml, ["b.jpg"], out_zip, out_xml)
+    mod.make_subset(source_zip, source_xml, ["b.jpg", "a.jpg"], out_zip, out_xml)
     with ZipFile(out_zip) as archive:
-        assert archive.namelist() == ["b.jpg"]
-    assert [x.attrib["name"] for x in ET.parse(out_xml).getroot().findall("image")] == ["b.jpg"]
+        assert archive.namelist() == ["a.jpg", "b.jpg"]
+    assert [x.attrib["name"] for x in ET.parse(out_xml).getroot().findall("image")] == ["a.jpg", "b.jpg"]
 
 
 def test_roundtrip_checks_coordinates_and_attributes(tmp_path):

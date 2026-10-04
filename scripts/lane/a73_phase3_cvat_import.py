@@ -36,6 +36,7 @@ def make_subset(source_zip: Path, source_xml: Path, names: list[str],
                 out_zip: Path, out_xml: Path) -> None:
     if len(names) != len(set(names)):
         raise ValueError("Duplicate pilot image names")
+    names = sorted(names)  # Server uses lexicographical sorting; keep XML ids and ZIP order aligned.
     tree = ET.parse(source_xml)
     root = tree.getroot()
     images = {image.attrib["name"]: image for image in root.findall("image")}
