@@ -1,0 +1,5 @@
+session,t_start_s,t_end_s,reason,evidence_frame
+20261004_105903,30,75,visual_double_yellow_candidate,20261004_105903/frames/00060000_grid.jpg
+20261004_130656,280,320,visual_ramp_curve_candidate,20261004_130656/frames/00300000_grid.jpg
+20261004_124656,280,320,visual_multilane_highway_candidate,20261004_124656/frames/00300000_grid.jpg
+20261004_082052,580,620,visual_overpass_multilane_candidate,20261004_082052/frames/00600000_grid.jpg
