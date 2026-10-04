@@ -21,7 +21,8 @@ import requests
 
 
 BASE = "http://localhost:8080"
-FORMAT = "CVAT for images 1.1"
+IMPORT_FORMAT = "CVAT 1.1"
+EXPORT_FORMAT = "CVAT for images 1.1"
 BDD_CLASSES = ("pedestrian", "rider", "car", "truck", "bus", "train",
                "motorcycle", "bicycle", "traffic light", "traffic sign")
 PROJECT_NAME = "VN A73 drive 20261004"
@@ -182,7 +183,7 @@ class CVAT:
         with archive.open("rb") as stream:
             response = self.json("POST", f"/api/tasks/{task_id}/data/",
                                  data={"image_quality": "80", "sorting_method": "lexicographical"},
-                                 files={"client_files": (archive.name, stream, "application/zip")})
+                                 files={"client_files[0]": (archive.name, stream, "application/zip")})
         if response.get("rq_id"):
             self.poll(response["rq_id"])
         deadline = time.monotonic() + 900
@@ -196,14 +197,14 @@ class CVAT:
     def import_xml(self, task_id: int, xml: Path) -> None:
         with xml.open("rb") as stream:
             response = self.json("POST", f"/api/tasks/{task_id}/annotations/",
-                                 params={"format": FORMAT, "location": "local", "import_mode": "replace"},
+                                 params={"format": IMPORT_FORMAT, "location": "local", "import_mode": "replace"},
                                  files={"annotation_file": (xml.name, stream, "application/xml")})
         if response.get("rq_id"):
             self.poll(response["rq_id"])
 
     def export_xml(self, task_id: int, dest_zip: Path, dest_xml: Path) -> None:
         response = self.json("POST", f"/api/tasks/{task_id}/dataset/export",
-                             params={"format": FORMAT, "save_images": "false", "location": "local"})
+                             params={"format": EXPORT_FORMAT, "save_images": "false", "location": "local"})
         if not response.get("rq_id"):
             raise RuntimeError("CVAT export did not return rq_id")
         request = self.poll(response["rq_id"])

@@ -48,3 +48,32 @@ def test_roundtrip_checks_coordinates_and_attributes(tmp_path):
     assert not mod.compare_xml(expected, actual)["pass"]
     write_xml(actual, 10, "true")
     assert not mod.compare_xml(expected, actual)["pass"]
+
+
+def test_upload_uses_indexed_client_files_field_required_by_cvat(tmp_path):
+    archive = tmp_path / "pilot.zip"
+    archive.write_bytes(b"test")
+    cvat = object.__new__(mod.CVAT)
+    sent = []
+
+    def fake_json(method, path, **kwargs):
+        if method == "POST":
+            sent.append(kwargs)
+            return {"rq_id": "request-1"}
+        return {"size": 1}
+
+    cvat.json = fake_json
+    cvat.poll = lambda request_id: None
+    cvat.upload_images(1, archive, 1)
+    assert list(sent[0]["files"]) == ["client_files[0]"]
+
+
+def test_annotation_import_uses_cvat_input_format_not_export_format(tmp_path):
+    xml = tmp_path / "labels.xml"
+    xml.write_text("<annotations/>")
+    cvat = object.__new__(mod.CVAT)
+    sent = []
+    cvat.json = lambda method, path, **kwargs: sent.append(kwargs) or {"rq_id": "request-1"}
+    cvat.poll = lambda request_id: None
+    cvat.import_xml(1, xml)
+    assert sent[0]["params"]["format"] == "CVAT 1.1"

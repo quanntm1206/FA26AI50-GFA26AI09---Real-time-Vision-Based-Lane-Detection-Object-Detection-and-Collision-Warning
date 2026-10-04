@@ -6,13 +6,13 @@
 
 ## Gói nhập CVAT
 
-Tạo **project VN riêng**, task đầu `VN A73 eval 597`. Gói nằm tại `E:/FA26AI71_Quan/artifacts/lane/a73_drive_20261004/cvat_v1/`:
+**Cập nhật pha 3:** project VN **ID 1** đã tạo; task pilot **ID 1** và task eval **ID 2** đã import pseudo, export lại và so round-trip PASS (`cvat_v1/import_report.json`). **Không tạo task mới hoặc import lại XML vào task eval khi người gán nhãn đã bắt đầu sửa.** Gói nguồn nằm tại `E:/FA26AI71_Quan/artifacts/lane/a73_drive_20261004/cvat_v1/`:
 
-1. `cvat_eval_images.zip`: 597 ảnh **gốc**, tên file phẳng/duy nhất. Nạp ảnh vào task; không nạp overlay thay ảnh.
-2. `cvat_eval_annotations.xml`: gợi ý pseudo theo CVAT for images 1.1. Import vào **đúng task** sau khi task có đủ ảnh, xác nhận tên ảnh khớp và đếm 597 ảnh, 1.169 polyline, 2.258 box. Dạng XML tuân theo [CVAT exporter/parser](https://github.com/cvat-ai/cvat/blob/develop/cvat/apps/dataset_manager/formats/cvat.py); **chưa được kiểm nhập trên server local** nên kiểm thử một task nhỏ trước.
+1. `cvat_eval_images.zip`: 597 ảnh **gốc**, tên file phẳng/duy nhất; đã nạp vào task eval ID 2, không dùng overlay thay ảnh.
+2. `cvat_eval_annotations.xml`: gợi ý pseudo theo CVAT 1.1; đã nhập và export lại trên server: 597 ảnh, 1.169 polyline, 2.258 box. Xem `eval_roundtrip.xml` và `import_report.json`; đây vẫn là nhãn **chưa duyệt**.
 3. `cvat_frame_map.csv`: tên trong CVAT ↔ `frame_file` gốc ↔ split. `cvat_all_annotations.xml` chứa gợi ý cho toàn bộ 8.378 ảnh, **không** import vào task eval 597.
 
-Mỗi shape có `source=auto`, `reviewed=false`; **không phải ground truth**. Sau khi sửa, đổi `reviewed=true`, chuyển job cho người kiểm tra thứ hai nếu có, rồi export nhãn và hash bản export. Nếu CVAT server vẫn chưa chạy, giữ gói nguyên vẹn, không đánh dấu đã nhập.
+Mỗi shape có `source=auto`, `reviewed=false`; **không phải ground truth**. Sau khi sửa, đổi `reviewed=true`, chuyển job cho người kiểm tra thứ hai nếu có, rồi export nhãn và hash bản export.
 
 ## Lane/vạch
 
