@@ -23,6 +23,7 @@ Chạy: `python "Phân chia/Integration_Triet_Khang/machine/preflight.py" --work
 `matplotlib>=3.8`, `pyyaml>=6`, `pytest>=8`. Môi trường đạt khi `gates/gate_env.py` in `ENV PASS`.
 Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C++ Redistributable" (x64) rồi chạy lại.
 
+**Data ở đâu (máy Quân hay Google Drive folder `ADAS`)**: đọc `DATA_LOCATIONS.md` — local `E:\Đồ án\data\DATA_LOCATIONS.md`, bản sao trên Drive `ADAS/DATA_LOCATIONS.md` (https://drive.google.com/drive/folders/1UMRSfzoa-7mS-3X3iKktB2kmHQdeJwMB). Sau mỗi lần upload / tải data về / xoá bản local trên máy Quân: chạy `python "E:\Đồ án\data\tools\update_data_locations.py"`.
 **Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
 - `bdd100k_det_yolo_v1.zip` (4.7 GB) + `bdd100k_det_yolo_v1.zip.sha256.json` — mọi máy.
 - `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, 1.06 GB, đã build 2026-10-03 (sha `a9e75056…62bf`, mask dẫn xuất từ semantic map chính thức) (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
