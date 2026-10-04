@@ -14,6 +14,16 @@ Cùng 8 class / id với pack BDD: 0 pedestrian, 1 rider, 2 car, 3 truck, 4 bus,
 
 Giới hạn chung: YOLO-seg = 1 polygon / instance → instance bị che tách nhiều mảnh được **nối thành 1 polygon bằng cầu nối bề rộng 0** (không mất diện tích; chỉ giữ mảnh lớn nhất làm mất trung vị 30 % mask trên nuImages val). Số instance được nối: `PACK_MANIFEST.json` → `notes.multi_part_instances_merged`. Instance < 64 px bị bỏ.
 
+## Đã build (2026-10-04, máy Quân, `E:\Đồ án\data\packages\`, bản sao trên Drive `ADAS/data/packages/`)
+| Pack | Bytes | SHA-256 | Ảnh train / val | Instance |
+|---|---:|---|---|---|
+| `nuimages_insseg_yolo_v1.zip` | 15,948,009,189 | `2e48aa4e2ae3156e8790f29313b12270cc27f1ddc7870af593a31746067576ce` | 67,279 / 16,445 | car 248,739 · pedestrian 163,348 · truck 36,189 · bicycle 16,950 · motorcycle 16,710 · bus 8,582 (111,292 instance tách mảnh đã nối) |
+| `miotcd_det_yolo_v1.zip` | 2,818,085,668 | `d0660ed5d82d04dd7807b6f2dabea50e0584960bd5210b6de4bdc26a36767380` | 98,993 / 11,007 | car 233,494 · pickup_truck 44,282 · motorized_vehicle 25,845 · bus 10,598 · articulated_truck 9,301 · work_van 8,709 · pedestrian 7,128 · single_unit_truck 5,740 · non-motorized_vehicle 2,350 · bicycle 2,260 · motorcycle 1,837 |
+| `cityscapes_insseg_yolo_v1.zip` | — | chưa build: Cityscapes cần đăng nhập, chưa có file | — | — |
+
+Kiểm tra nuImages (3,000 mask val ngẫu nhiên, IoU giữa polygon tô đầy và mask gốc): tất cả p50 1.000 / p1 0.946; riêng instance
+tách mảnh p50 0.995 (bản chỉ giữ mảnh lớn nhất: 0.695). Đã vẽ polygon/box lên ảnh để kiểm bằng mắt.
+
 ## Chạy (máy Quân, Python có `opencv-python` + `numpy`)
 ```powershell
 cd "Phân chia\Integration_Triet_Khang\dataset"
