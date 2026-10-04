@@ -34,13 +34,43 @@ LABEL_ID_TO_PACK = {24: 0, 25: 1, 26: 2, 27: 3, 28: 4, 31: 5, 32: 6, 33: 7}
 SKIPPED_LABEL_IDS = {29: "caravan", 30: "trailer"}
 
 
-def largest_polygon(mask: np.ndarray) -> tuple[np.ndarray | None, int]:
-    """Largest external contour of a binary mask and the number of separate parts (occluder-split instances have > 1)."""
-    contours, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-    if not contours:
-        return None, 0
-    c = max(contours, key=cv2.contourArea).reshape(-1, 2)
-    return (c if len(c) >= 3 else None), len(contours)
+def instance_polygon(mask: np.ndarray) -> tuple[np.ndarray | None, int]:
+    """ONE polygon covering every part of a binary instance mask, and the number of parts.
+
+    YOLO-seg allows one polygon per instance, but occluded objects are often split into several parts. Keeping only the
+    largest part loses area (measured on nuImages val: median 30 % of the mask for split instances), so the parts are
+    chained greedily from the largest one and joined by zero-width bridges between their nearest contour points:
+    each bridge is walked out and back, so it adds no area and filling the polygon reproduces the union of the parts.
+    """
+    contours, _ = cv2.findContours(np.ascontiguousarray(mask, dtype=np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    parts = sorted((c.reshape(-1, 2) for c in contours if len(c) >= 3), key=lambda c: -cv2.contourArea(c))
+    if not parts:
+        return None, len(contours)
+    chain, links = [parts.pop(0)], []  # links[k] = (exit index in chain[k], entry index in chain[k + 1])
+    while parts:
+        cur, best = chain[-1].astype(np.int64), None
+        for j, p in enumerate(parts):
+            d = ((cur[:, None, :] - p[None, :, :].astype(np.int64)) ** 2).sum(-1)
+            i, k = np.unravel_index(int(d.argmin()), d.shape)
+            if best is None or d[i, k] < best[0]:
+                best = (d[i, k], j, int(i), int(k))
+        assert best is not None
+        _, j, i, k = best
+        links.append((i, k))
+        chain.append(parts.pop(j))
+    # Build from the last part backwards: each tour starts and ends at its entry point (closed loop).
+    seq: list[np.ndarray] = []
+    for n in range(len(chain) - 1, -1, -1):
+        p = chain[n]
+        start = links[n - 1][1] if n > 0 else 0
+        order = list(range(start, len(p))) + list(range(0, start)) + [start]
+        if n < len(links):
+            pos = order.index(links[n][0])
+            order_pts = [p[t] for t in order]
+            seq = order_pts[:pos + 1] + seq + order_pts[pos:]
+        else:
+            seq = [p[t] for t in order]
+    return np.array(seq[:-1]), len(contours)  # drop the closing duplicate of the first point
 
 
 def instances_from_ids(ids: np.ndarray, min_area: int, stats: Counter) -> list[tuple[int, np.ndarray]]:
@@ -60,12 +90,12 @@ def instances_from_ids(ids: np.ndarray, min_area: int, stats: Counter) -> list[t
         if int(m.sum()) < min_area:
             stats["dropped_small"] += 1
             continue
-        poly, parts = largest_polygon(m)
+        poly, parts = instance_polygon(m)
         if poly is None:
             stats["dropped_degenerate"] += 1
             continue
         if parts > 1:
-            stats["multi_part_instances_largest_part_kept"] += 1
+            stats["multi_part_instances_merged"] += 1
         out.append((LABEL_ID_TO_PACK[label_id], poly))
     return out
 
@@ -103,7 +133,7 @@ def build(images_zip: Path, gt_zip: Path, out: Path, min_area: int = 64) -> dict
         z.writestr(f"{ROOT}/PACK_MANIFEST.json", json.dumps({
             "schema": "cityscapes-insseg-yolo-pack-v1", "created_utc": datetime.now(timezone.utc).isoformat(),
             "label_source": "OFFICIAL Cityscapes gtFine instance annotations (gtFine_trainvaltest.zip, *_gtFine_instanceIds.png)",
-            "known_limitation": "instances split by an occluder keep only their largest part (YOLO-seg = one polygon per instance); "
+            "known_limitation": "instances split by an occluder are joined into one polygon with zero-width bridges (YOLO-seg = one polygon per instance); "
                                 "group regions (no instance id) and caravan/trailer are skipped; no 'rider-free' bicycle distinction",
             "min_instance_area_px": min_area, "class_map_label_id_to_pack": {str(k): NAMES[v] for k, v in LABEL_ID_TO_PACK.items()},
             "skipped_label_ids": {str(k): v for k, v in SKIPPED_LABEL_IDS.items()},
