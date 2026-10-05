@@ -13,6 +13,7 @@ param(
     [string]$WorkDir = (Join-Path $HOME 'adas_object_work'),
     [string]$Device = '0',
     [int]$Batch = 0,
+    [int]$Workers = 0,
     [switch]$SetupOnly,
     [switch]$SkipSmoke,
     [switch]$SkipInstall,
@@ -84,6 +85,7 @@ try {
     }
     $extra = @('--device', $Device)
     if ($Batch -gt 0) { $extra += @('--batch', $Batch) }
+    if ($Workers -gt 0) { $extra += @('--workers', $Workers) }  # allowed override (e.g. 4 when RAM is short; recorded in the result JSON)
     $Train = Join-Path $Here 'train_handoff.py'
     Push-Location $Results   # official pretrained weights download here; their sha256 goes into the result JSON
     try {

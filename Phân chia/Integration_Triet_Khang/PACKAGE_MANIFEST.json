@@ -1,7 +1,7 @@
 {
  "schema": "triet-khang-integration-package-v1",
- "created_utc": "2026-10-04T07:33:09.489121+00:00",
- "git_base_revision": "58031784ba926be3c0819164413722c428bd4e0b",
+ "created_utc": "2026-10-05T03:16:38.771900+00:00",
+ "git_base_revision": "8a5d5770932844ff98c2b44e41d4e0caf66b29f2",
  "tests": "python -m pytest -q gates/tests -> 46 passed (2026-10-03); real GPU: train_handoff det+seg smoke, run_machine.sh light (smoke + training start) and heavy (preflight, env, KITTI 21 seq with resume, track export, submission, gate: TRK-01 + OUT-01..03 PASS)",
  "machine_split": "protocol/machine_assignment_v1.json; branches object/machine-1-light-yolov10s | object/machine-2-medium-yolo11s | object/machine-3-heavy-yolov8s",
  "per_branch_files": [
@@ -75,8 +75,8 @@
   "interfaces/INTERFACES.md": "aa4ca3aa0bd99c3e035656acc54ed3ff21be398abf00f95ed0a52efbcc633ef1",
   "machine/make_branch_files.py": "ad9a96fbf982db3e8246ef587db00be0b5e0430222c7f4586371c2fbf9a5ff0e",
   "machine/preflight.py": "e26e5a544b7ef207a9d1cb82418d67dda30a64c1cbbfaae4d49f68cd58fb425c",
-  "machine/run_machine.ps1": "e607718d3e71fcd662d7608fec07ed33fb8edb0bdd08df075f66a240ae630f38",
-  "machine/run_machine.sh": "be24b216cc9c087bdd7841f41c7330538819322ae50c78875ca37185b17f2fcb",
+  "machine/run_machine.ps1": "60732e0a0a0f073dcc0f1f8d7b0ca4a8c9542eda186966e381e34e08e1f616da",
+  "machine/run_machine.sh": "1cd71d04c611b68efc38b8af53feb6a33f09ee84a8aefd5e926540a9756222f3",
   "machine/setup_pack.py": "d26b8b8d206457d961eee845cbb5a9849751a169dec5235e17134308760bd9d9",
   "machine/submission_tools.py": "9e1a5df5d4cab513cfba8dc4c76f25ae5807b7524b63a5f3729c470d11bb4046",
   "machine/track_tools.py": "2fc69e829d3c39efbe10c98b77fb567b259897ca92d31182aaf6d6a8dd12e902",
