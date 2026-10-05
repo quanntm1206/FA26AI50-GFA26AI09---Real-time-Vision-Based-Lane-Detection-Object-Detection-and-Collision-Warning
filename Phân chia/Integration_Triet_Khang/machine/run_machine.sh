@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # One-command runner for the Object part on THIS machine branch (Linux / WSL). Same steps as run_machine.ps1.
 #   bash run_machine.sh --det-zip /data/bdd100k_det_yolo_v1.zip [--seg-zip /data/bdd100k_insseg_yolo_v1.zip] [--kitti /data/KITTI/Tracking] --author Triet
-#        [--work-dir ~/adas_object_work] [--device 0] [--batch 8 only on OOM] [--skip-smoke] [--skip-install] [--skip-preflight]
+#        [--work-dir ~/adas_object_work] [--device 0] [--batch 8 only on OOM] [--workers 4 if RAM is short] [--skip-smoke] [--skip-install] [--skip-preflight]
 #   bash run_machine.sh --setup-only --author x      # only venv + deps + env gate (common RTX 4060 machine / base branch)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; PKG="$(dirname "$HERE")"
-DET_ZIP=""; SEG_ZIP=""; KITTI=""; AUTHOR=""; WORK="$HOME/adas_object_work"; DEVICE=0; BATCH=0
+DET_ZIP=""; SEG_ZIP=""; KITTI=""; AUTHOR=""; WORK="$HOME/adas_object_work"; DEVICE=0; BATCH=0; WORKERS=0
 SMOKE=1; INSTALL=1; PREFLIGHT=1; SETUP_ONLY=0
 while [ $# -gt 0 ]; do case "$1" in
   --det-zip) DET_ZIP="$2"; shift 2;; --seg-zip) SEG_ZIP="$2"; shift 2;; --kitti) KITTI="$2"; shift 2;;
-  --author) AUTHOR="$2"; shift 2;; --work-dir) WORK="$2"; shift 2;; --device) DEVICE="$2"; shift 2;; --batch) BATCH="$2"; shift 2;;
+  --author) AUTHOR="$2"; shift 2;; --work-dir) WORK="$2"; shift 2;; --device) DEVICE="$2"; shift 2;; --batch) BATCH="$2"; shift 2;; --workers) WORKERS="$2"; shift 2;;
   --skip-smoke) SMOKE=0; shift;; --skip-install) INSTALL=0; shift;; --skip-preflight) PREFLIGHT=0; shift;;
   --setup-only) SETUP_ONLY=1; shift;; *) echo "unknown arg $1"; exit 2;; esac; done
 [ -n "$AUTHOR" ] || { echo "usage: --det-zip ZIP --author NAME [--seg-zip ZIP] [--kitti DIR] | --setup-only --author NAME"; exit 2; }
@@ -51,7 +51,7 @@ if printf '%s\n' "${MODELS[@]}" | grep -q -- '-seg$'; then
   if [ -n "$SEG_ZIP" ] && [ -f "$SEG_ZIP" ]; then SEG_YAML="$("$PY" "$HERE/setup_pack.py" --zip "$SEG_ZIP" --dest "$DATASETS" | tail -1)"
   else echo "WARNING: no --seg-zip: segmentation models skipped (SEG-01/02 stay PENDING). See dataset/BDD100K_INSSEG.md"; fi
 fi
-EXTRA=(--device "$DEVICE"); [ "$BATCH" -gt 0 ] && EXTRA+=(--batch "$BATCH")
+EXTRA=(--device "$DEVICE"); [ "$BATCH" -gt 0 ] && EXTRA+=(--batch "$BATCH"); [ "$WORKERS" -gt 0 ] && EXTRA+=(--workers "$WORKERS")
 cd "$RESULTS"   # official pretrained weights download here; their sha256 goes into the result JSON
 [ "$SMOKE" = 1 ] && "$PY" "$HERE/train_handoff.py" --model "${MODELS[0]}" --data "$DET_YAML" --pack-zip "$DET_ZIP" --out "$RESULTS" --smoke "${EXTRA[@]}"
 for m in "${MODELS[@]}"; do
