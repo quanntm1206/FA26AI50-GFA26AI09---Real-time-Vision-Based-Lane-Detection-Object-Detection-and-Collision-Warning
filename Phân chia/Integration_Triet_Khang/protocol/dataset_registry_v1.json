@@ -126,29 +126,30 @@
     },
     "car_type_cls_v2": {
       "file": "car_type_cls_v2.zip",
-      "sha256": "0b4b6bbb517b569d8458e6fc881adda924063dc7c868d4877e4e2a7c79287d1c",
+      "sha256": "45216adcc1583f6c0749a3fd14b013858578a06bae0edbdd6a8bc6730a0b4f7e",
       "builder": "dataset/build_vehicle_type_cls_v2.py",
       "label_source": "CompCars web-nature, 4 size groups",
       "train_augmentation": "50 % of train crops dash-cam degraded (vehicle_type_protocol_v1.json)",
-      "bytes": 2049781453,
+      "bytes": 2181015628,
       "train_val": {
         "low": [
-          49161,
-          10237
+          51364,
+          10712
         ],
         "minibus_van": [
-          3807,
+          4037,
           692
         ],
         "pickup": [
-          1608,
-          268
+          1758,
+          375
         ],
         "tall": [
-          22192,
-          4181
+          24338,
+          4555
         ]
-      }
+      },
+      "rebuilt": "2026-10-07 with the complete CompCars set (data.z02 recovered; 1 image still unreadable); superseded sha 0b4b6bbb517b569d8458e6fc881adda924063dc7c868d4877e4e2a7c79287d1c"
     },
     "truck_type_cls_v2": {
       "file": "truck_type_cls_v2.zip",
