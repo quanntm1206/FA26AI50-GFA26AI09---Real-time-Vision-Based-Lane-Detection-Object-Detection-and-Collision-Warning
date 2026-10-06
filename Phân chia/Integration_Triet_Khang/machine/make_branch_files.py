@@ -56,7 +56,7 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
 **Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
 - `bdd100k_det_yolo_v2.zip` (~4.7 GB) + `bdd100k_det_yolo_v2.zip.sha256.json` — mọi máy. **KHÔNG dùng `bdd100k_det_yolo_v1.zip`**: v1 không có box pedestrian/motorcycle/bicycle (registry ghi INVALID, `setup_pack.py` từ chối, gate DET-01 FAIL mọi kết quả train trên v1). Đã train trên v1 → đổi tên thư mục work cũ (không xoá) rồi chạy lại.
 - `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, 1.06 GB, đã build 2026-10-03 (sha `a9e75056…62bf`, mask dẫn xuất từ semantic map chính thức) (`{PKG_REL}/dataset/BDD100K_INSSEG.md`).
-- `vehicle_type_cls_v1.zip` + `.sha256.json` — máy yếu (classifier loại xe `yolo11s-cls`, VTC-01; `{PKG_REL}/dataset/VEHICLE_TYPE.md`). Chưa có pack → runner bỏ qua classifier, VTC-01 = PENDING.
+- `car_type_cls_v2.zip` + `truck_type_cls_v2.zip` (+ `.sha256.json`) — máy yếu (2 classifier loại xe, VTC-01; `{PKG_REL}/dataset/VEHICLE_TYPE.md`). `vehicle_type_cls_v1.zip` đã bị thay (học theo miền ảnh). Chưa có pack → runner bỏ qua classifier, VTC-01 = PENDING.
 - KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
 """
 
@@ -89,7 +89,7 @@ Sửa code dùng chung: commit ở nhánh này rồi **merge** sang 3 nhánh má
     models = a["train"]
     seg = [m for m in models if m.endswith("-seg")]
     heavy = machine == "machine_3_heavy"
-    vt = any(m.endswith("-cls") for m in models)
+    vt = any("-cls-" in m for m in models)
     seg_step = (f"""4. Model seg ({', '.join(seg)}) cần pack `bdd100k_insseg_yolo_v1.zip`. Không có pack trên máy → runner tự bỏ qua seg, SEG-01/02 = PENDING; xin người dùng file zip, **không** tự tạo dữ liệu seg thay thế.""" if seg else
                 "4. Máy này không train segmentation (YOLOv10 không có bản `-seg` chính thức).")
     return f"""# AGENTS.md — máy {a['tier']} · `{machine}` · nhánh `{BRANCHES[machine]}`
@@ -100,18 +100,18 @@ Model được runner tự chọn từ `{PKG_REL}/machine/THIS_MACHINE.json` (= 
 {PREREQ}
 ## Agent làm theo thứ tự
 1. Xác nhận nhánh: `git branch --show-current` phải là `{BRANCHES[machine]}`. Sai → dừng, báo người dùng.
-2. Hỏi người dùng đường dẫn `bdd100k_det_yolo_v2.zip` (+ `.zip.sha256.json` cạnh nó){' và `bdd100k_insseg_yolo_v1.zip`' if seg else ''}{' và `vehicle_type_cls_v1.zip`' if vt else ''}. Không tự tải dataset.
+2. Hỏi người dùng đường dẫn `bdd100k_det_yolo_v2.zip` (+ `.zip.sha256.json` cạnh nó){' và `bdd100k_insseg_yolo_v1.zip`' if seg else ''}{' và `car_type_cls_v2.zip` + `truck_type_cls_v2.zip`' if vt else ''}. Không tự tải dataset.
 3. Chạy **một lệnh** (tạo venv Python 3.11, cài torch 2.11.0 cu128 + `ultralytics==8.4.171`, kiểm môi trường, kiểm sha dataset, smoke, train, đóng gói, chạy gate):
    - Windows PowerShell:
      ```powershell
-     & ".\\{PKG_REL.replace('/', chr(92))}\\machine\\run_machine.ps1" -DetZip "D:\\data\\bdd100k_det_yolo_v2.zip"{' -SegZip "D:\\data\\bdd100k_insseg_yolo_v1.zip"' if seg else ''}{' -Kitti "D:\\data\\KITTI\\Tracking"' if heavy else ''}{' -VtZip "D:\\data\\vehicle_type_cls_v1.zip"' if vt else ''} -Author "<tên>"
+     & ".\\{PKG_REL.replace('/', chr(92))}\\machine\\run_machine.ps1" -DetZip "D:\\data\\bdd100k_det_yolo_v2.zip"{' -SegZip "D:\\data\\bdd100k_insseg_yolo_v1.zip"' if seg else ''}{' -Kitti "D:\\data\\KITTI\\Tracking"' if heavy else ''}{' -VtCarZip "D:\\data\\car_type_cls_v2.zip" -VtTruckZip "D:\\data\\truck_type_cls_v2.zip"' if vt else ''} -Author "<tên>"
      ```
    - Linux/WSL:
      ```bash
-     bash "{PKG_REL}/machine/run_machine.sh" --det-zip /data/bdd100k_det_yolo_v2.zip{' --seg-zip /data/bdd100k_insseg_yolo_v1.zip' if seg else ''}{' --kitti /data/KITTI/Tracking' if heavy else ''}{' --vt-zip /data/vehicle_type_cls_v1.zip' if vt else ''} --author "<tên>"
+     bash "{PKG_REL}/machine/run_machine.sh" --det-zip /data/bdd100k_det_yolo_v2.zip{' --seg-zip /data/bdd100k_insseg_yolo_v1.zip' if seg else ''}{' --kitti /data/KITTI/Tracking' if heavy else ''}{' --vt-car-zip /data/car_type_cls_v2.zip --vt-truck-zip /data/truck_type_cls_v2.zip' if vt else ''} --author "<tên>"
      ```
    Thêm `-Batch 8` / `--batch 8` **chỉ khi** báo OOM. Bị ngắt → chạy lại y nguyên lệnh.
-{seg_step}{chr(10) + "4b. Máy mạnh: `-Kitti`/`--kitti` làm thêm đánh giá ByteTrack trên KITTI Tracking (TRK-01, IDF1/MOTA/ID switch) và xuất `tracks/<model>/track_frames.jsonl` cho yolov8s + yolov8s-seg (OUT-01..03). Thiếu KITTI → các REQ này PENDING; không dùng chuỗi KITTI để tune." if heavy else ""}{chr(10) + "4c. Máy yếu: `-VtZip`/`--vt-zip` train thêm classifier loại thân xe `yolo11s-cls` (VTC-01, dataset/VEHICLE_TYPE.md) sau yolov10s; thiếu pack → bỏ qua, VTC-01 PENDING. Chạy lại cùng lệnh với `-VtZip` khi có pack: yolov10s đã xong sẽ được bỏ qua." if vt else ""}
+{seg_step}{chr(10) + "4b. Máy mạnh: `-Kitti`/`--kitti` làm thêm đánh giá ByteTrack trên KITTI Tracking (TRK-01, IDF1/MOTA/ID switch) và xuất `tracks/<model>/track_frames.jsonl` cho yolov8s + yolov8s-seg (OUT-01..03). Thiếu KITTI → các REQ này PENDING; không dùng chuỗi KITTI để tune." if heavy else ""}{chr(10) + "4c. Máy yếu: `-VtCarZip`/`-VtTruckZip` (`--vt-car-zip`/`--vt-truck-zip`) train thêm 2 classifier loại thân xe `yolo11s-cls-car` + `yolo11s-cls-truck` (VTC-01, protocol/vehicle_type_protocol_v1.json, dataset/VEHICLE_TYPE.md) sau yolov10s; thiếu pack → bỏ qua, VTC-01 PENDING. Chạy lại cùng lệnh khi có pack: yolov10s đã xong sẽ được bỏ qua." if vt else ""}
 5. Kết thúc: runner in đường dẫn `~/adas_object_work/handoff_{machine}_<thời gian>` và `...gate_report.json`. Báo người dùng: dòng `OVERALL`, trạng thái từng REQ, mAP50-95 từng model, đường dẫn các `best.pt` (trong `manifest.json → external_files`).
 6. Gửi thư mục `handoff_{machine}_*` + các `best.pt` cho Triết. Triết gộp 3 máy bằng `{PKG_REL}/machine/submission_tools.py merge`.
 

@@ -1,7 +1,8 @@
 {
- "schema": "vehicle-type-result-v1",
- "model": "yolo11s-cls",
- "run_name": "yolo11s-cls_seed17",
+ "schema": "vehicle-type-result-v2",
+ "model": "yolo11s-cls-car",
+ "head": "car",
+ "run_name": "yolo11s-cls-car_seed17",
  "smoke": false,
  "environment": {
   "python": "3.11.9",
@@ -10,50 +11,40 @@
   "cuda_available": true,
   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
  },
- "protocol_sha256": "3f9e68ada796bffcafae2dc1180a441e4285d36035299a63f7c85714644bd042",
- "dataset_pack_sha256": "abababababababababababababababababababababababababababababababab",
+ "protocol_sha256": "11ef4cf2bdaef75c26b46640c4e0ae7193c7afbc29c573d6aff89e314ebdcc09",
+ "dataset_pack_sha256": "0b4b6bbb517b569d8458e6fc881adda924063dc7c868d4877e4e2a7c79287d1c",
  "overrides": {},
  "classes": [
-  "hatchback",
-  "mpv",
+  "low",
+  "minibus_van",
   "pickup",
-  "sedan",
-  "suv",
-  "work_van"
+  "tall"
  ],
  "metrics_val": {
   "top1": 0.8,
-  "top5": 0.99,
+  "top5": 1.0,
   "per_class_accuracy": {
-   "hatchback": 0.8,
-   "mpv": 0.8,
+   "low": 0.8,
+   "minibus_van": 0.8,
    "pickup": 0.8,
-   "sedan": 0.8,
-   "suv": 0.8,
-   "work_van": 0.8
+   "tall": 0.8
   },
   "per_class_n": {
-   "hatchback": 10,
-   "mpv": 10,
+   "low": 10,
+   "minibus_van": 10,
    "pickup": 10,
-   "sedan": 10,
-   "suv": 10,
-   "work_van": 10
+   "tall": 10
   },
   "confusion_matrix": [
    [
     8,
     0,
     0,
-    0,
-    0,
     0
    ],
    [
     0,
     8,
-    0,
-    0,
     0,
     0
    ],
@@ -61,29 +52,9 @@
     0,
     0,
     8,
-    0,
-    0,
     0
    ],
    [
-    0,
-    0,
-    0,
-    8,
-    0,
-    0
-   ],
-   [
-    0,
-    0,
-    0,
-    0,
-    8,
-    0
-   ],
-   [
-    0,
-    0,
     0,
     0,
     0,
