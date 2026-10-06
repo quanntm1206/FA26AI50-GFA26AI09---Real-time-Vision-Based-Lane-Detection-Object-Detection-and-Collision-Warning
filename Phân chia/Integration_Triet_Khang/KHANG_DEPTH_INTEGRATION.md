@@ -53,7 +53,7 @@ Bài mẫu đúng format: `gates/fixtures/example_pass/khang/` (số giả, khô
 |---|---|---|---|
 | xe con | top-1 0.907 | 0.810 (v1: 0.448); đêm 0.683 | box ≥ 48 px, conf ≥ 0.7 → 0.853, giữ 89 % |
 | xe tải | top-1 0.947 | 0.785 sau gộp `heavy_truck` | box ≥ 48 px, conf ≥ 0.6 → 0.85, giữ 65 % |
-Silver chưa có người duyệt và cũng dùng để chọn ngưỡng → lạc quan. Track mẫu KITTI 0000: 45 % box xe con có `vehicle_type`.
+Silver đã được người duyệt 50 mẫu: khớp 49/50 (0.98, CI 95 % từ 0.90); vẫn dùng để chọn ngưỡng → hơi lạc quan. Track mẫu KITTI 0000: 45 % box xe con có `vehicle_type`.
 Chi tiết, giới hạn: `dataset/VEHICLE_TYPE.md`.
 
 ## 7. Dữ liệu
