@@ -72,9 +72,8 @@ def export(result_json: Path, images: Path, sequence_id: str, fps: float, out: P
         from vehicle_type_infer import VehicleTypeClassifier
         vt = VehicleTypeClassifier(vt_car, vt_truck, device=device)
     r = json.loads(result_json.read_text(encoding="utf-8"))
-    weights = Path(r["best_pt"]["path"])
-    if not weights.is_file() or sha256(weights) != r["best_pt"]["sha256"]:
-        raise SystemExit(f"best.pt missing or sha mismatch: {weights}")
+    from vehicle_type_infer import resolve_weights
+    weights = resolve_weights(result_json, r)  # recorded path, or '<model>_best.pt' next to the result JSON; sha checked
     if out.exists():
         raise SystemExit(f"refusing to overwrite {out}")
     model_id = r["model"]
