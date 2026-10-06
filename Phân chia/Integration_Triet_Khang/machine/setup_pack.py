@@ -5,7 +5,7 @@ The expected sha256 comes from <pack>.zip.sha256.json next to the zip and must e
 (unless the registry still says PENDING_PACK_BUILD); packs marked INVALID are refused. After extraction every class must have
 training boxes. Idempotent: a folder extracted from exactly this zip (.pack_sha256 marker) with matching counts is reused;
 any other existing folder is refused, never reused.
-Prints the data.yaml path on the last line (the runners read it).
+Prints the data.yaml path (detection/segmentation) or the pack root (classification) on the last line (the runners read it).
 """
 from __future__ import annotations
 
@@ -48,6 +48,26 @@ def class_ids_missing(root: Path, split: str = "train") -> list[str]:
     return [f"{i}:{n}" for i, n in sorted(names.items()) if i not in seen]
 
 
+def _is_cls(manifest: Path) -> bool:
+    return str(json.loads(manifest.read_text(encoding="utf-8")).get("schema", "")).startswith("vehicle-type-cls")
+
+
+def _counts_ok(root: Path, manifest: Path) -> str | None:
+    """None when the extracted files match PACK_MANIFEST counts, else the first mismatch."""
+    counts = json.loads(manifest.read_text(encoding="utf-8"))["counts"]
+    if _is_cls(manifest):  # classification pack: counts["<split>/<class>"] images in <split>/<class>/
+        for key, c in counts.items():
+            got = _count(root / key, "*.jpg")
+            if got != c:
+                return f"{key}: expected {c}, found {got}"
+        return None
+    for split, c in counts.items():
+        imgs, labs = _count(root / "images" / split, "*.jpg"), _count(root / "labels" / split, "*.txt")
+        if imgs != c or labs != c:
+            return f"{split}: expected {c}, found images={imgs} labels={labs}"
+    return None
+
+
 def setup(zip_path: Path, dest: Path) -> Path:
     if not zip_path.is_file():
         raise SystemExit(f"dataset zip not found: {zip_path}")
@@ -78,11 +98,10 @@ def setup(zip_path: Path, dest: Path) -> Path:
         if not (marker.is_file() and marker.read_text(encoding="utf-8").strip() == want):
             raise SystemExit(f"{root} exists but was not extracted from {zip_path.name} (sha {want}); "
                              "move that folder away (never reuse an unverified dataset folder) and re-run")
-        counts = json.loads(manifest.read_text(encoding="utf-8"))["counts"]
-        if data_yaml.is_file() and all(_count(root / "images" / s, "*.jpg") == c and _count(root / "labels" / s, "*.txt") == c
-                                       for s, c in counts.items()):
-            print(f"already set up: {data_yaml}")
-            return data_yaml
+        target = root if _is_cls(manifest) else data_yaml
+        if target.exists() and _counts_ok(root, manifest) is None:
+            print(f"already set up: {target}")
+            return target
     got = sha256(zip_path)
     if got != want:
         raise SystemExit(f"SHA-256 mismatch for {zip_path.name}: got {got}, expected {want}")
@@ -90,11 +109,17 @@ def setup(zip_path: Path, dest: Path) -> Path:
     dest.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path) as z:
         z.extractall(dest)
-    counts = json.loads(manifest.read_text(encoding="utf-8"))["counts"]
-    for split, c in counts.items():
-        imgs, labs = _count(root / "images" / split, "*.jpg"), _count(root / "labels" / split, "*.txt")
-        if imgs != c or labs != c:
-            raise SystemExit(f"{split}: expected {c}, found images={imgs} labels={labs}")
+    bad = _counts_ok(root, manifest)
+    if bad:
+        raise SystemExit(bad)
+    if _is_cls(manifest):  # every class needs train AND val images; Ultralytics classify reads the folder itself
+        counts = json.loads(manifest.read_text(encoding="utf-8"))["counts"]
+        classes = {k.split("/", 1)[1] for k in counts}
+        empty = sorted(f"{sp}/{c}" for c in classes for sp in ("train", "val") if not counts.get(f"{sp}/{c}"))
+        if empty:
+            raise SystemExit(f"{zip_path.name}: empty class folders {empty} - broken pack, do not train")
+        marker.write_text(want, encoding="utf-8")
+        return root
     missing = class_ids_missing(root)
     if missing:
         raise SystemExit(f"{zip_path.name}: classes with no training box {missing} - broken pack, do not train")

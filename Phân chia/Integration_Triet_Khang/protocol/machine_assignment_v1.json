@@ -7,13 +7,15 @@
       "tier": "YẾU (weakest GPU, >= 8 GB VRAM)",
       "object_rv2_folder": "object_rv2/machine_1_light",
       "train": [
-        "yolov10s"
+        "yolov10s",
+        "yolo11s-cls"
       ],
       "requirements": [
         "DET-01",
-        "DET-02"
+        "DET-02",
+        "VTC-01"
       ],
-      "note": "detection only (YOLOv10 has no official -seg); the object_rv2 runner also trains yolov10n first as a quick check - n results are not gated"
+      "note": "detection only (YOLOv10 has no official -seg); the object_rv2 runner also trains yolov10n first as a quick check - n results are not gated; also trains the vehicle-type classifier yolo11s-cls (small, 224 px) on vehicle_type_cls_v1 (VTC-01)"
     },
     "machine_2_medium": {
       "tier": "VỪA (mid GPU, >= 8 GB VRAM)",

@@ -1,0 +1,100 @@
+{
+ "schema": "vehicle-type-result-v1",
+ "model": "yolo11s-cls",
+ "run_name": "yolo11s-cls_seed17",
+ "smoke": false,
+ "environment": {
+  "python": "3.11.9",
+  "torch": "2.11.0+cu128",
+  "ultralytics": "8.4.171",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "protocol_sha256": "3f9e68ada796bffcafae2dc1180a441e4285d36035299a63f7c85714644bd042",
+ "dataset_pack_sha256": "abababababababababababababababababababababababababababababababab",
+ "overrides": {},
+ "classes": [
+  "hatchback",
+  "mpv",
+  "pickup",
+  "sedan",
+  "suv",
+  "work_van"
+ ],
+ "metrics_val": {
+  "top1": 0.8,
+  "top5": 0.99,
+  "per_class_accuracy": {
+   "hatchback": 0.8,
+   "mpv": 0.8,
+   "pickup": 0.8,
+   "sedan": 0.8,
+   "suv": 0.8,
+   "work_van": 0.8
+  },
+  "per_class_n": {
+   "hatchback": 10,
+   "mpv": 10,
+   "pickup": 10,
+   "sedan": 10,
+   "suv": 10,
+   "work_van": 10
+  },
+  "confusion_matrix": [
+   [
+    8,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    8,
+    0,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    8,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    8,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    8,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    0,
+    0,
+    8
+   ]
+  ]
+ },
+ "best_pt": {
+  "path": "external",
+  "bytes": 1,
+  "sha256": "abababababababababababababababababababababababababababababababab"
+ },
+ "note": "SYNTHETIC_FIXTURE_NOT_A_RESULT"
+}
