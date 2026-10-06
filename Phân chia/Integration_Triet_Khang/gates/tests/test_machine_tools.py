@@ -18,22 +18,25 @@ import submission_tools as ST  # noqa: E402
 from common import BDD_CLASSES, SEG_CLASSES, role_models  # noqa: E402
 
 
-def _zip(tmp: Path, stem: str, root: str, sha_override: str | None = None) -> Path:
+def _zip(tmp: Path, stem: str, root: str, sha_override: str | None = None, names: tuple[str, ...] = ("a",)) -> Path:
     z = tmp / f"{stem}.zip"
     with zipfile.ZipFile(z, "w") as f:
         for split in ("train", "val"):
             f.writestr(f"{root}/images/{split}/a.jpg", b"x")
             f.writestr(f"{root}/labels/{split}/a.txt", "0 0.1 0.1 0.2 0.1 0.2 0.2\n")
-        f.writestr(f"{root}/data_template.yaml", "path: __DATASET_ROOT__\ntrain: images/train\nval: images/val\n")
+        f.writestr(f"{root}/data_template.yaml", "path: __DATASET_ROOT__\ntrain: images/train\nval: images/val\nnames:\n"
+                   + "".join(f"  {i}: {n}\n" for i, n in enumerate(names)))
         f.writestr(f"{root}/PACK_MANIFEST.json", json.dumps({"counts": {"train": 1, "val": 1}}))
     sha = sha_override or hashlib.sha256(z.read_bytes()).hexdigest()
     z.with_suffix(".zip.sha256.json").write_text(json.dumps({"sha256": sha}), encoding="utf-8")
     return z
 
 
-def _registry(tmp: Path, monkeypatch, insseg_sha: str) -> None:
+def _registry(tmp: Path, monkeypatch, insseg_sha: str, det_sha: str | None = None) -> None:
     reg = json.loads(setup_pack.REGISTRY.read_text(encoding="utf-8"))
     reg["packs"]["bdd100k_insseg_yolo_v1"]["sha256"] = insseg_sha
+    if det_sha:
+        reg["packs"]["bdd100k_det_yolo_v2"]["sha256"] = det_sha
     p = tmp / "registry.json"
     p.write_text(json.dumps(reg), encoding="utf-8")
     monkeypatch.setattr(setup_pack, "REGISTRY", p)
@@ -53,7 +56,8 @@ def test_setup_pack_extracts_and_is_idempotent(tmp_path, monkeypatch):
 
 
 def test_setup_pack_rejects_unregistered_sha_and_corruption(tmp_path, monkeypatch):
-    z = _zip(tmp_path, "bdd100k_det_yolo_v1", "bdd100k_det_yolo")       # registry pins the real det pack sha
+    z = _zip(tmp_path, "bdd100k_det_yolo_v2", "bdd100k_det_yolo")
+    _registry(tmp_path, monkeypatch, "PENDING_PACK_BUILD", det_sha="ab" * 32)   # zip sidecar != registered sha
     with pytest.raises(SystemExit, match="registered"):
         setup_pack.setup(z, tmp_path / "ds")
     other = tmp_path / "x"
@@ -62,6 +66,51 @@ def test_setup_pack_rejects_unregistered_sha_and_corruption(tmp_path, monkeypatc
     _registry(tmp_path, monkeypatch, "PENDING_PACK_BUILD")  # sidecar trusted -> actual zip sha mismatches it
     with pytest.raises(SystemExit, match="mismatch"):
         setup_pack.setup(z2, tmp_path / "ds2")
+
+
+def test_setup_pack_refuses_invalid_v1_pack(tmp_path):
+    z = _zip(tmp_path, "bdd100k_det_yolo_v1", "bdd100k_det_yolo")
+    with pytest.raises(SystemExit, match="INVALID"):
+        setup_pack.setup(z, tmp_path / "ds")
+
+
+def test_setup_pack_refuses_pack_missing_classes(tmp_path, monkeypatch):
+    """The v1 failure mode: a class of data_template.yaml has no training box -> refuse before any training."""
+    z = _zip(tmp_path, "bdd100k_det_yolo_v2", "bdd100k_det_yolo", names=("pedestrian", "car"))
+    _registry(tmp_path, monkeypatch, "PENDING_PACK_BUILD", det_sha=hashlib.sha256(z.read_bytes()).hexdigest())
+    with pytest.raises(SystemExit, match="1:car"):
+        setup_pack.setup(z, tmp_path / "ds")
+
+
+def test_setup_pack_never_reuses_unverified_folder(tmp_path, monkeypatch):
+    z = _zip(tmp_path, "bdd100k_insseg_yolo_v1", "bdd100k_insseg_yolo")
+    _registry(tmp_path, monkeypatch, hashlib.sha256(z.read_bytes()).hexdigest())
+    stale = tmp_path / "ds" / "bdd100k_insseg_yolo"
+    stale.mkdir(parents=True)                                     # e.g. a folder copied/symlinked from an older pack
+    with pytest.raises(SystemExit, match="move that folder away"):
+        setup_pack.setup(z, tmp_path / "ds")
+
+
+def test_train_handoff_refuses_unverified_data_and_foreign_runs(tmp_path):
+    th = pytest.importorskip("train_handoff")
+    root = tmp_path / "bdd100k_det_yolo"
+    root.mkdir()
+    (root / "data.yaml").write_text("x", encoding="utf-8")
+    zp = tmp_path / "bdd100k_det_yolo_v2.zip"
+    zp.with_suffix(".zip.sha256.json").write_text(json.dumps({"sha256": "ab" * 32}), encoding="utf-8")
+    args = ["--model", "yolov10s", "--data", str(root / "data.yaml"), "--pack-zip", str(zp), "--out", str(tmp_path / "res")]
+    with pytest.raises(SystemExit, match="not set up from"):
+        th.main(args)
+    (root / ".pack_sha256").write_text("ab" * 32, encoding="utf-8")
+    res = tmp_path / "res"
+    res.mkdir()
+    (res / "result_yolov10s_seed17.json").write_text(json.dumps({"dataset_pack_sha256": "cd" * 32}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="trained on another pack"):
+        th.main(args)
+    (res / "result_yolov10s_seed17.json").unlink()
+    (res / "runs" / "yolov10s_seed17").mkdir(parents=True)        # old run dir without a pack marker
+    with pytest.raises(SystemExit, match="was not trained on"):
+        th.main(args)
 
 
 def _metric(v):
@@ -99,8 +148,20 @@ def _fake_results(base: Path, machine: str) -> Path:
     return res
 
 
+@pytest.fixture
+def det_pack_registered(tmp_path, monkeypatch):
+    """Register the fixture's det pack sha so DET-01 can PASS (the real v2 sha is PENDING until the pack is built)."""
+    import common
+    fx = PKG / "gates" / "fixtures" / "example_pass" / "triet" / "detection" / "result_yolov10s_seed17.json"
+    reg = json.loads(common.REGISTRY_FILE.read_text(encoding="utf-8"))
+    reg["packs"]["bdd100k_det_yolo_v2"]["sha256"] = json.loads(fx.read_text(encoding="utf-8"))["dataset_pack_sha256"]
+    p = tmp_path / "registry_gate.json"
+    p.write_text(json.dumps(reg), encoding="utf-8")
+    monkeypatch.setattr(common, "REGISTRY_FILE", p)
+
+
 @pytest.mark.parametrize("machine", ["machine_1_light", "machine_2_medium", "machine_3_heavy"])
-def test_machine_submission_gate(tmp_path, machine):
+def test_machine_submission_gate(tmp_path, machine, det_pack_registered):
     env = PKG / "gates" / "fixtures" / "example_pass" / "triet" / "env" / "gate_env.json"
     sub = ST.make(machine, _fake_results(tmp_path, machine), env, tmp_path / f"handoff_{machine}", "test")
     rep = gate_handoff.run(machine, sub)
@@ -110,7 +171,7 @@ def test_machine_submission_gate(tmp_path, machine):
     assert not list(sub.rglob("*_smoke.json"))
 
 
-def test_merge_three_machines_into_triet(tmp_path):
+def test_merge_three_machines_into_triet(tmp_path, det_pack_registered):
     env = PKG / "gates" / "fixtures" / "example_pass" / "triet" / "env" / "gate_env.json"
     subs = [ST.make(m, _fake_results(tmp_path, m), env, tmp_path / f"handoff_{m}", "test")
             for m in ("machine_1_light", "machine_2_medium", "machine_3_heavy")]

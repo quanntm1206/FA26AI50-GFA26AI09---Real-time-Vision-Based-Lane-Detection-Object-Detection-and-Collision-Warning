@@ -18,7 +18,9 @@ import make_fixtures  # noqa: E402
 from common import PACKAGE, THRESHOLDS, load_json  # noqa: E402
 from jsonschema_lite import validate  # noqa: E402
 
-PENDING_PACK = load_json(PACKAGE / "protocol" / "dataset_registry_v1.json")["packs"]["bdd100k_insseg_yolo_v1"]["sha256"] == "PENDING_PACK_BUILD"
+_PACKS = load_json(PACKAGE / "protocol" / "dataset_registry_v1.json")["packs"]
+PENDING_PACK = _PACKS["bdd100k_insseg_yolo_v1"]["sha256"] == "PENDING_PACK_BUILD"
+PENDING_DET_PACK = _PACKS["bdd100k_det_yolo_v2"]["sha256"] == "PENDING_PACK_BUILD"
 
 
 @pytest.fixture(scope="module")
@@ -58,7 +60,7 @@ def _edit_json(path: Path, fn) -> None:
 @pytest.mark.parametrize("role", ["triet", "khang", "integration"])
 def test_synthetic_pass_fixture(base, role):
     st = _status(gate_handoff.run(role, base / role))
-    expected_not_pass = {"SEG-01"} if (role == "triet" and PENDING_PACK) else set()
+    expected_not_pass = ({"SEG-01"} if PENDING_PACK else set()) | ({"DET-01"} if PENDING_DET_PACK else set()) if role == "triet" else set()
     assert {k for k, v in st.items() if v != "PASS"} == expected_not_pass, st
 
 
@@ -229,3 +231,32 @@ def test_machine_assignment_covers_each_model_once():
     if rv2.is_dir():  # inside the repo; the standalone zip has no object_rv2/ next to it
         for name in list(ma)[:3]:
             assert (rv2 / name).is_dir(), name
+
+
+def _registry_with_det_sha(tmp_path: Path, monkeypatch, sha: str) -> None:
+    import common
+    reg = load_json(common.REGISTRY_FILE)
+    reg["packs"]["bdd100k_det_yolo_v2"]["sha256"] = sha
+    p = tmp_path / "registry.json"
+    p.write_text(json.dumps(reg), encoding="utf-8")
+    monkeypatch.setattr(common, "REGISTRY_FILE", p)
+
+
+def test_det01_requires_registered_det_pack(base, tmp_path, monkeypatch):
+    """Results trained on another pack (e.g. the INVALID v1 without pedestrian/motorcycle/bicycle) must FAIL DET-01."""
+    sub = _copy(base, "triet", tmp_path)
+    used = load_json(sub / "detection" / "result_yolov10s_seed17.json")["dataset_pack_sha256"]
+    _registry_with_det_sha(tmp_path, monkeypatch, used)
+    assert _status(gate_handoff.run("triet", sub))["DET-01"] == "PASS"
+    _registry_with_det_sha(tmp_path, monkeypatch, "f" * 64)
+    st = _status(gate_handoff.run("triet", sub))
+    assert st["DET-01"] == "FAIL" and st["ART-01"] == "PASS"
+    _registry_with_det_sha(tmp_path, monkeypatch, "PENDING_PACK_BUILD")
+    assert _status(gate_handoff.run("triet", sub))["DET-01"] == "PENDING"
+
+
+def test_registry_marks_det_v1_invalid():
+    v1, v2 = _PACKS["bdd100k_det_yolo_v1"], _PACKS["bdd100k_det_yolo_v2"]
+    assert v1["status"].startswith("INVALID") and v2["instances_train_val"]["pedestrian"] > 100000
+    proto = load_json(PACKAGE / "protocol" / "train_protocol_v1.json")["detection"]["dataset_pack"]
+    assert proto["registry_key"] == "bdd100k_det_yolo_v2" and "49948bc8" not in json.dumps(proto["registry_key"])
