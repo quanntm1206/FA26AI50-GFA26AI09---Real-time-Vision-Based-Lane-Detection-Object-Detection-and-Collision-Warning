@@ -86,3 +86,12 @@ Giới hạn phải ghi trong báo cáo:
   → con số silver (đặc biệt xe tải, n = 93) lạc quan. Nên có người duyệt ~50 nhãn để xác nhận.
 - Đêm: chính người gán (AI) không xác định được 40/81 crop xe con ban đêm → classifier trả null nhiều ở đêm là đúng mong đợi.
 - Pickup xe con chỉ có 1,608 ảnh train (CompCars) → yếu nhất (0.705 trên val).
+
+## Human review of silver labels (addresses "not human-verified")
+Run a stratified sample in the browser, then merge agreement stats (does not modify `silver_labels.json`):
+```text
+python dataset/review_silver_labels.py html --silver <silver_dir> --n 50 --seed 17 --out review.html
+# open review.html → correct labels in the dropdowns → Export JSON → human_review.json
+python dataset/review_silver_labels.py merge --silver <silver_dir> --review human_review.json --out silver_review_v1.json
+```
+`silver_review_v1.json` reports overall / per-class agreement and disagreements for the sampled crops.
