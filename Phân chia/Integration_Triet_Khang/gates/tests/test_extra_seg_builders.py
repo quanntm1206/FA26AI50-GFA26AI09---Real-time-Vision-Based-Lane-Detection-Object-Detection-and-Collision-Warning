@@ -210,7 +210,7 @@ def _compcars(root: Path) -> Path:
         d_img, d_lab = data / "image" / "5" / str(mid) / "2014", data / "label" / "5" / str(mid) / "2014"
         d_img.mkdir(parents=True)
         d_lab.mkdir(parents=True)
-        cv2.imwrite(str(d_img / "a.jpg"), img)
+        (d_img / "a.jpg").write_bytes(cv2.imencode(".jpg", img)[1].tobytes())   # imwrite fails on non-ASCII paths
         (d_lab / "a.txt").write_text("2\n1\n21 11 180 110\n", encoding="utf-8")
     return data
 
@@ -218,7 +218,7 @@ def _compcars(root: Path) -> Path:
 def test_vehicle_type_pack_splits_by_model_and_maps_types(tmp_path):
     import build_vehicle_type_cls_v1 as VT
 
-    data = _compcars(tmp_path)
+    data = _compcars(tmp_path / "Đồ án")                        # non-ASCII path: cv2.imread fails there on Windows
     assert VT.compcars_type_names(data / "misc" / "car_type.mat") == {1: "mpv", 2: "suv", 3: "sedan"}
     out = tmp_path / "vehicle_type_cls_v1.zip"
     info = VT.build(data, out)

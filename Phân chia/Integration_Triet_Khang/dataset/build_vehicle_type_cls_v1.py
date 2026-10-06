@@ -108,7 +108,9 @@ def add_compcars(z: zipfile.ZipFile, data: Path, counts: Counter, notes: Counter
         except (ValueError, IndexError):
             notes["compcars_bad_label"] += 1
             continue
-        img = cv2.imread(str(data / "image" / rel.with_suffix(".jpg")), cv2.IMREAD_COLOR)
+        img_path = data / "image" / rel.with_suffix(".jpg")
+        # np.fromfile + imdecode: cv2.imread cannot open non-ASCII paths on Windows (e.g. "E:\Đồ án")
+        img = cv2.imdecode(np.fromfile(str(img_path), np.uint8), cv2.IMREAD_COLOR) if img_path.is_file() else None
         if img is None:
             notes["compcars_missing_image"] += 1
             continue
@@ -162,6 +164,8 @@ def build(compcars: Path, out: Path, miotcd_tar: Path | None = None) -> dict:
     part = out.with_name(out.name + ".partial")
     with zipfile.ZipFile(part, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
         cc = add_compcars(z, compcars, counts, notes)
+        if not sum(counts.values()):
+            raise SystemExit(f"CompCars produced no crops from {compcars} (notes: {dict(notes)}) - check the extraction/paths")
         if miotcd_tar:
             add_miotcd(z, miotcd_tar, counts, notes)
         classes = sorted({k.split("/", 1)[1] for k in counts})
