@@ -51,5 +51,22 @@
    "sigma_m": 0.2,
    "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
   }
+ },
+ "vehicle_types_rule": "optional but needed to use vehicle_type: one entry per class of the vehicle_type_cls_v1 pack (see its PACK_MANIFEST classes), same fields and citation rule as 'classes'; the fusion uses classes.car/truck when vehicle_type is null or unknown",
+ "vehicle_types": {
+  "sedan": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "suv": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  }
  }
 }

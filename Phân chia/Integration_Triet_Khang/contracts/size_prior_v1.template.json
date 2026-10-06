@@ -9,11 +9,64 @@
     "do NOT tune priors on the CARLA evaluation set used for distance_eval.json"
   ],
   "classes": {
-    "car": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
-    "truck": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
-    "bus": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
-    "person": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
-    "bicycle": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""},
-    "motorcycle": {"length_m": null, "width_m": null, "height_m": null, "sigma_m": null, "citation": ""}
+    "car": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "truck": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "bus": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "person": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "bicycle": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "motorcycle": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    }
+  },
+  "vehicle_types_rule": "optional but needed to use vehicle_type: one entry per class of the vehicle_type_cls_v1 pack (see its PACK_MANIFEST classes), same fields and citation rule as 'classes'; the fusion uses classes.car/truck when vehicle_type is null or unknown",
+  "vehicle_types": {
+    "sedan": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "suv": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    }
   }
 }
