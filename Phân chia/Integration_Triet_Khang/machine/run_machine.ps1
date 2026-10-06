@@ -1,6 +1,6 @@
 # One-command runner for the Object part on THIS machine branch (Windows PowerShell 5.1+ / 7).
 # The branch decides the models: machine/THIS_MACHINE.json -> protocol/machine_assignment_v1.json.
-#   .\run_machine.ps1 -DetZip E:\data\bdd100k_det_yolo_v2.zip [-SegZip E:\data\bdd100k_insseg_yolo_v1.zip] [-Kitti E:\data\KITTI\Tracking] -Author "Triet"
+#   .\run_machine.ps1 -DetZip E:\data\bdd100k_det_yolo_v2.zip [-SegZip E:\data\bdd100k_insseg_yolo_v1.zip] [-VtZip E:\data\vehicle_type_cls_v1.zip] [-Kitti E:\data\KITTI\Tracking] -Author "Triet"
 #   .\run_machine.ps1 -SetupOnly -Author "x"      # only venv + deps + env gate (common RTX 4060 machine / base branch)
 # Steps: preflight -> Python 3.11 venv -> torch 2.11.0 cu128 + pinned deps -> gate_env -> dataset packs (sha check) -> smoke ->
 #        train assigned models (resume-safe) -> [machine_3_heavy: KITTI tracking + track export] -> submission folder -> gate.
@@ -8,6 +8,7 @@
 param(
     [string]$DetZip = '',
     [string]$SegZip = '',
+    [string]$VtZip = '',
     [string]$Kitti = '',
     [Parameter(Mandatory)] [string]$Author,
     [string]$WorkDir = (Join-Path $HOME 'adas_object_work'),
@@ -83,6 +84,15 @@ try {
             Write-Warning "No -SegZip: $($SegModels -join ', ') skipped (SEG-01/02 stay PENDING). See dataset\BDD100K_INSSEG.md."
         }
     }
+    $VtRoot = $null
+    if (@($Models | Where-Object { $_ -like '*-cls' }).Count -gt 0) {
+        if ($VtZip -and (Test-Path $VtZip)) {
+            $VtRoot = (& $Py (Join-Path $Here 'setup_pack.py') --zip $VtZip --dest $Datasets | Select-Object -Last 1)
+            if ($LASTEXITCODE -ne 0) { throw 'vehicle-type pack setup failed' }
+        } else {
+            Write-Warning "No -VtZip: vehicle-type classifier skipped (VTC-01 stays PENDING). See dataset\VEHICLE_TYPE.md."
+        }
+    }
     $extra = @('--device', $Device)
     if ($Batch -gt 0) { $extra += @('--batch', $Batch) }
     if ($Workers -gt 0) { $extra += @('--workers', $Workers) }  # allowed override (e.g. 4 when RAM is short; recorded in the result JSON)
@@ -94,7 +104,10 @@ try {
             if ($LASTEXITCODE -ne 0) { throw 'smoke run failed' }
         }
         foreach ($m in $Models) {
-            if ($m -like '*-seg') {
+            if ($m -like '*-cls') {
+                if (-not $VtRoot) { continue }
+                & $Py (Join-Path $Here 'train_vehicle_type.py') --data $VtRoot --pack-zip $VtZip --out $Results --resume @extra
+            } elseif ($m -like '*-seg') {
                 if (-not $SegYaml) { continue }
                 & $Py $Train --model $m --data $SegYaml --pack-zip $SegZip --out $Results --resume @extra
             } else {

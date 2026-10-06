@@ -6,16 +6,17 @@
  "author": "SYNTHETIC_FIXTURE_NOT_A_RESULT",
  "git_revision": "0000000",
  "files": {
-  "detection/result_yolo11s_seed17.json": "5b490452c3d9e0678538adcbf37a04fbd37043f3e3b1fe94710a1c60db2ac622",
-  "detection/result_yolov10s_seed17.json": "0e917e9d943d44813acc2e44381c1fc31ed6d6bcc9e848e966d16bd5f5066d38",
-  "detection/result_yolov8s_seed17.json": "7e92711674f5a214f59aaacb07701cefb3380f93cf23eff6859a812bf99c2c95",
+  "detection/result_yolo11s_seed17.json": "154e7617c9dbba514884d6a856498a9e4905231f15c07daf597829a2d4a3398d",
+  "detection/result_yolov10s_seed17.json": "b0ba1e4b90ee356882299dfca2c7eb43aefeb7bbba76d880ee660cfc34318a0f",
+  "detection/result_yolov8s_seed17.json": "28a334a757ae45845aea175b62cae878c8be678a4472a51eb5e1cb536d9e1ce2",
   "env/gate_env.json": "f919732d27367defc5523736e71b4fd9d480d1342f5932e4c181703c73899df6",
   "latency/latency.json": "f9ac849c14aba3f1ac5a0b58d8907a202c6a2f138a603639004e7339551f9762",
-  "segmentation/result_yolo11s-seg_seed17.json": "1513763fa835ce2493b646ad0ffebc51426318f01971ac6787a3bc9916c71ccf",
-  "segmentation/result_yolov8s-seg_seed17.json": "a33c2fcba0f7f8dba664e61e0ec318a921a3623d40edc7c73e98530fcc821a72",
+  "segmentation/result_yolo11s-seg_seed17.json": "ecb2419a020e074d398415d866fd5c70f384ca0ee704d288ce790953f9e29dca",
+  "segmentation/result_yolov8s-seg_seed17.json": "93a6d066981d3a0852cd2b9385940056cf2299632e2e4f64d9217c873df6de4a",
   "tracking/bytetrack.yaml": "51b8b8dfc21449f6abd9c1a04305aec6f3bd188f91a4e04b1cc7b865d66c875c",
   "tracking/tracking_metrics.json": "ca3f33b5c3023ccd2db382d3463748eae77187df4d3c66b5d8060139f8a5bb48",
   "tracks/yolo11s-seg/track_frames.jsonl": "423c1728d297c3261423ff2cbc2d7bcbd8e766c46363dc6fe11e0044a7e7d689",
-  "tracks/yolov10s/track_frames.jsonl": "6cef0dc14eebcd894c0a9d4a66f5293273f7f12af5053119f6801f87276d6fd5"
+  "tracks/yolov10s/track_frames.jsonl": "6cef0dc14eebcd894c0a9d4a66f5293273f7f12af5053119f6801f87276d6fd5",
+  "vehicle_type/result_yolo11s-cls_seed17.json": "13e63042a775d71e556c92e7cd67c3103b613f02598fb5be2fca7ed1b666ac24"
  }
 }

@@ -12,7 +12,7 @@
     },
     "bdd100k_det_yolo_v2": {
       "file": "bdd100k_det_yolo_v2.zip",
-      "sha256": "PENDING_PACK_BUILD",
+      "sha256": "ac06bdd9e770b915cb40feac2af6885b522c97c0ec3d462761f239d2f2843055",
       "train": 69863,
       "val": 10000,
       "instances_train_val": {
@@ -29,7 +29,9 @@
       },
       "label_source": "official bdd100k_labels_images_{train,val}.json box2d, explicit map person->pedestrian, motor->motorcycle, bike->bicycle; unknown categories fail the build",
       "builder": "dataset/build_bdd100k_yolo_pack_v2.py (copy: E:/Đồ án/data/packages/build_bdd100k_yolo_pack_v2.py)",
-      "verified": "for every train/val image the lines of the 7 classes v1 did contain are identical to v1 (--verify-against-v1, 0 differing images)"
+      "verified": "for every train/val image the lines of the 7 classes v1 did contain are identical to v1 (--verify-against-v1, 0 differing images)",
+      "bytes": 4716392505,
+      "built": "2026-10-06 on Quân's machine; val box counts equal the official JSON (person 13262, motor 452, bike 1007, ...)"
     },
     "bdd100k_insseg_yolo_v1": {
       "file": "bdd100k_insseg_yolo_v1.zip",
@@ -53,6 +55,16 @@
       "sources": {
         "bdd100k_images_10k.zip": "http://128.32.162.150/bdd100k/bdd100k_images_10k.zip (1103797977 B)",
         "bdd100k_seg_maps.zip": "http://128.32.162.150/bdd100k/bdd100k_seg_maps.zip (167867229 B)"
+      }
+    },
+    "vehicle_type_cls_v1": {
+      "file": "vehicle_type_cls_v1.zip",
+      "sha256": "PENDING_PACK_BUILD",
+      "builder": "dataset/build_vehicle_type_cls_v1.py",
+      "label_source": "CompCars car type (misc/attributes.txt + car_type.mat) on official bboxes; MIO-TCD work_van / single_unit_truck / articulated_truck (+ pickup_truck -> pickup)",
+      "sources": {
+        "compcars": "https://mmlab.ie.cuhk.edu.hk/datasets/comp_cars/ (instruction.txt: data.zip + data.z01-z22)",
+        "miotcd": "https://tcd.miovision.com/static/dataset/MIO-TCD-Localization.tar"
       }
     }
   }

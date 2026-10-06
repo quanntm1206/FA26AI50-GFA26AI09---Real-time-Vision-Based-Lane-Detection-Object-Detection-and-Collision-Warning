@@ -141,5 +141,31 @@
     "pretrained weights other than the official Ultralytics COCO checkpoints (download once; sha256 recorded in the result)",
     "overwriting a finished result_*.json"
   ],
-  "runner": "machine/run_machine.ps1 | machine/run_machine.sh (reads machine/THIS_MACHINE.json on the machine branch)"
+  "runner": "machine/run_machine.ps1 | machine/run_machine.sh (reads machine/THIS_MACHINE.json on the machine branch)",
+  "vehicle_type": {
+    "purpose": "2nd stage on car/truck detections: body type -> type-specific size prior for size-based distance (Khang FUS)",
+    "models": [
+      "yolo11s-cls.pt"
+    ],
+    "dataset_pack": {
+      "registry_key": "vehicle_type_cls_v1",
+      "sha256": "see protocol/dataset_registry_v1.json packs.vehicle_type_cls_v1"
+    },
+    "train": {
+      "imgsz": 224,
+      "epochs": 30,
+      "patience": 10,
+      "batch": 64,
+      "seed": 17,
+      "deterministic": true,
+      "optimizer": "SGD",
+      "lr0": 0.01,
+      "pretrained": true
+    },
+    "val": {
+      "split": "val",
+      "note": "per-class accuracy + confusion matrix computed by machine/train_vehicle_type.py over every val image"
+    },
+    "split_rule": "CompCars by car MODEL (unseen models in val); MIO-TCD by image id % 10 == 0"
+  }
 }
