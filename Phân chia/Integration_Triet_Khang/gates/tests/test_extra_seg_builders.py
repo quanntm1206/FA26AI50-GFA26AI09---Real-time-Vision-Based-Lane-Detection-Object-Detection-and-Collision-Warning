@@ -249,3 +249,40 @@ def test_vehicle_type_evaluate_bookkeeping(tmp_path):
     m = tv.evaluate(fake, ["sedan", "suv"], tmp_path)
     assert m["top1"] == pytest.approx(3 / 5) and m["top5"] == 1.0 and m["n_val"] == 5
     assert m["per_class_accuracy"] == {"sedan": 1.0, "suv": 0.0} and m["confusion_matrix"] == [[3, 0], [2, 0]]
+
+
+def test_dashcam_degradation_is_deterministic_and_shape_preserving():
+    import build_vehicle_type_cls_v2 as V2
+    img = np.random.default_rng(0).integers(0, 255, (120, 200, 3), dtype=np.uint8)
+    a, ops_a = V2.degrade(img, V2.rng_for("x"))
+    b, ops_b = V2.degrade(img, V2.rng_for("x"))
+    assert a.shape == img.shape and ops_a == ops_b and np.array_equal(a, b) and ops_a
+    night = V2.degrade(img, V2.rng_for(next(k for k in map(str, range(500)) if "night" in V2.degrade(img, V2.rng_for(k))[1])))[0]
+    assert night.mean() < img.mean() * 0.6
+
+
+def test_car_head_pack_size_groups_and_clean_val(tmp_path):
+    scipy_io = pytest.importorskip("scipy.io")
+    import build_vehicle_type_cls_v2 as V2
+    data = tmp_path / "Đồ án" / "data"
+    (data / "misc").mkdir(parents=True)
+    names = np.empty((1, 4), dtype=object)
+    for i, n in enumerate(["sedan", "SUV", "pickup", "minibus"]):
+        names[0, i] = np.array([n])
+    scipy_io.savemat(str(data / "misc" / "car_type.mat"), {"types": names})
+    attrs = ["model_id maximum_speed displacement door_number seat_number type"] + [f"{m} 200 2.0 4 5 {(m % 4) + 1}" for m in range(1, 401)]
+    (data / "misc" / "attributes.txt").write_text("\n".join(attrs) + "\n", encoding="utf-8")
+    img = cv2.imencode(".jpg", np.full((120, 200, 3), 120, np.uint8))[1].tobytes()
+    for m in range(1, 401):
+        d_img, d_lab = data / "image" / "3" / str(m) / "2015", data / "label" / "3" / str(m) / "2015"
+        d_img.mkdir(parents=True)
+        d_lab.mkdir(parents=True)
+        (d_img / "a.jpg").write_bytes(img)
+        (d_lab / "a.txt").write_text("2\n1\n21 11 180 110\n", encoding="utf-8")
+    info = V2.build("car", tmp_path / "car_type_cls_v2.zip", compcars=data)
+    assert info["classes"] == ["low", "minibus_van", "pickup", "tall"]
+    assert 0.3 < info["notes"]["train_degraded"] / sum(v for k, v in info["counts"].items() if k.startswith("train/")) < 0.7
+    with zipfile.ZipFile(tmp_path / "car_type_cls_v2.zip") as z:
+        vals = [n for n in z.namelist() if "/val/" in n and n.endswith(".jpg")]
+        crop = cv2.imdecode(np.frombuffer(z.read(vals[0]), np.uint8), 1)
+    assert abs(float(crop.mean()) - 120) < 3                         # validation crops are never degraded
