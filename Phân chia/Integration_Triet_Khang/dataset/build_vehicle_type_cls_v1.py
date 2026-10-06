@@ -8,7 +8,7 @@ Sources (both official):
       misc/attributes.txt ("model_id max_speed displacement doors seats type", type 1..12, 0 = unavailable),
       misc/car_type.mat (names of types 1..12).
   MIO-TCD-Localization.tar (optional, --miotcd-tar) for truck/van types CompCars lacks: work_van, single_unit_truck,
-    articulated_truck (pickup_truck is merged into CompCars "pickup"). Fixed traffic cameras -> recorded as a separate source.
+    articulated_truck (its pickup_truck is NOT used, see MIOTCD_TO_TYPE). Fixed traffic cameras -> recorded as a separate source.
 
 Split: by CompCars MODEL (hash of model_id) so validation measures generalisation to unseen car models, ~15 % of models in val;
 MIO-TCD crops follow the det pack split (val = image id % 10 == 0). Crops = bbox + 8 % margin, longer side resized to <= 320 px,
@@ -36,8 +36,9 @@ import numpy as np
 ROOT = "vehicle_type_cls"
 MAX_SIDE = 320
 MARGIN = 0.08
-MIOTCD_TO_TYPE = {"pickup_truck": "pickup", "work_van": "work_van", "single_unit_truck": "single_unit_truck",
-                  "articulated_truck": "articulated_truck"}
+# MIO-TCD only supplies types CompCars lacks. Its pickup_truck crops are NOT merged into "pickup": that would make the
+# class ~96 % elevated surveillance views and let the classifier key on the camera domain instead of the body shape.
+MIOTCD_TO_TYPE = {"work_van": "work_van", "single_unit_truck": "single_unit_truck", "articulated_truck": "articulated_truck"}
 VIEWPOINTS = {-1: "uncertain", 1: "front", 2: "rear", 3: "side", 4: "front_side", 5: "rear_side"}
 # CompCars has 12 types, several with only 13-22 car models. The classifier exists to pick a SIZE prior, so body types of
 # similar dimensions are merged (recorded in PACK_MANIFEST.json -> type_merge); unlisted types keep their own class.
