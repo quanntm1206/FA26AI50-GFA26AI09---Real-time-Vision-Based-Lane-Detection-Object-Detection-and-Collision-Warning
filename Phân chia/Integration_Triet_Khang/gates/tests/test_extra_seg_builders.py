@@ -219,6 +219,7 @@ def test_vehicle_type_pack_splits_by_model_and_maps_types(tmp_path):
     import build_vehicle_type_cls_v1 as VT
 
     data = _compcars(tmp_path / "Đồ án")                        # non-ASCII path: cv2.imread fails there on Windows
+    (data / "image" / "5" / "59" / "2014" / "a.jpg").write_bytes(b"")   # 0-byte file left by a missing archive part
     assert VT.compcars_type_names(data / "misc" / "car_type.mat") == {1: "mpv", 2: "suv", 3: "sedan"}
     out = tmp_path / "vehicle_type_cls_v1.zip"
     info = VT.build(data, out)
@@ -229,7 +230,8 @@ def test_vehicle_type_pack_splits_by_model_and_maps_types(tmp_path):
     models_val = {n.split("_")[2] for n in names if "/val/" in n}
     models_train = {n.split("_")[2] for n in names if "/train/" in n}
     assert models_val and not models_val & models_train            # unseen car models in val
-    assert man["notes"]["compcars_no_type"] == 1 and man["notes"]["viewpoint_rear"] == 60
+    assert man["notes"]["compcars_no_type"] == 1 and man["notes"]["viewpoint_rear"] == 59
+    assert man["notes"]["compcars_missing_image"] == 1
     crop = cv2.imdecode(np.frombuffer(zipfile.ZipFile(out).read(names[0]), np.uint8), 1)
     assert crop.shape[0] < 120 and crop.shape[1] < 200              # cropped to the (1-based) bbox + margin
 

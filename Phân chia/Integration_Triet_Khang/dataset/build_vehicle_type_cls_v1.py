@@ -110,7 +110,8 @@ def add_compcars(z: zipfile.ZipFile, data: Path, counts: Counter, notes: Counter
             continue
         img_path = data / "image" / rel.with_suffix(".jpg")
         # np.fromfile + imdecode: cv2.imread cannot open non-ASCII paths on Windows (e.g. "E:\Đồ án")
-        img = cv2.imdecode(np.fromfile(str(img_path), np.uint8), cv2.IMREAD_COLOR) if img_path.is_file() else None
+        buf = np.fromfile(str(img_path), np.uint8) if img_path.is_file() else np.empty(0, np.uint8)
+        img = cv2.imdecode(buf, cv2.IMREAD_COLOR) if buf.size else None  # 0-byte files = parts lost from a split archive
         if img is None:
             notes["compcars_missing_image"] += 1
             continue
