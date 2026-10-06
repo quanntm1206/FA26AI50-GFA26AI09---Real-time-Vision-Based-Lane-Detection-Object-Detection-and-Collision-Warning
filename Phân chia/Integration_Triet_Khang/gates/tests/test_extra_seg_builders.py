@@ -315,3 +315,16 @@ def test_silver_threshold_rule():
     assert t["meets_target"] and t["accuracy"] == 1.0 and t["n_kept"] == 8
     assert (t["min_box_height_px"], t["min_confidence"]) == (48, 0.5)   # largest coverage, then lowest height/conf
     assert ev.accuracy(rows) == {"n_labelled": 12, "n_unsure": 1, "accuracy": 8 / 12}
+
+
+def test_weights_resolve_next_to_result_json_with_sha_check(tmp_path):
+    import hashlib as _h
+    import sys as _s
+    _s.path.insert(0, str(Path(__file__).resolve().parents[2] / "machine"))
+    vi = pytest.importorskip("vehicle_type_infer")
+    (tmp_path / "yolo11s-cls-car_best.pt").write_bytes(b"weights")
+    r = {"model": "yolo11s-cls-car", "best_pt": {"path": "/home/other/machine/best.pt", "sha256": _h.sha256(b"weights").hexdigest()}}
+    assert vi.resolve_weights(tmp_path / "result.json", r).name == "yolo11s-cls-car_best.pt"
+    r["best_pt"]["sha256"] = "0" * 64
+    with pytest.raises(SystemExit, match="sha256"):
+        vi.resolve_weights(tmp_path / "result.json", r)
