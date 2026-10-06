@@ -190,3 +190,60 @@ def test_bdd_det_v2_maps_official_2018_names_and_fails_on_unknown():
     assert st["dropped_degenerate"] == 1 and st["pedestrian"] == st["motorcycle"] == st["bicycle"] == 1
     with pytest.raises(SystemExit, match="unknown box category"):
         V2.yolo_lines({"name": "y.jpg", "labels": [{"category": "pedestrian", "box2d": {"x1": 0, "y1": 0, "x2": 1, "y2": 1}}]}, st)
+
+
+def _compcars(root: Path) -> Path:
+    scipy_io = pytest.importorskip("scipy.io")
+    data = root / "data"
+    (data / "misc").mkdir(parents=True)
+    names = np.empty((1, 3), dtype=object)
+    names[0, 0], names[0, 1], names[0, 2] = np.array(["MPV"]), np.array(["SUV"]), np.array(["sedan"])
+    scipy_io.savemat(str(data / "misc" / "car_type.mat"), {"types": names})
+    # model ids: 1 -> sedan, 2 -> SUV, 3 -> no type (0); many models so the 15 % val split by model is non-empty
+    attrs = ["model_id maximum_speed displacement door_number seat_number type"]
+    for mid in range(1, 61):
+        attrs.append(f"{mid} 200 2.0 4 5 {3 if mid % 2 else 2}")
+    attrs.append("999 0 0 0 0 0")
+    (data / "misc" / "attributes.txt").write_text("\n".join(attrs) + "\n", encoding="utf-8")
+    img = np.full((120, 200, 3), 90, np.uint8)
+    for mid in list(range(1, 61)) + [999]:
+        d_img, d_lab = data / "image" / "5" / str(mid) / "2014", data / "label" / "5" / str(mid) / "2014"
+        d_img.mkdir(parents=True)
+        d_lab.mkdir(parents=True)
+        cv2.imwrite(str(d_img / "a.jpg"), img)
+        (d_lab / "a.txt").write_text("2\n1\n21 11 180 110\n", encoding="utf-8")
+    return data
+
+
+def test_vehicle_type_pack_splits_by_model_and_maps_types(tmp_path):
+    import build_vehicle_type_cls_v1 as VT
+
+    data = _compcars(tmp_path)
+    assert VT.compcars_type_names(data / "misc" / "car_type.mat") == {1: "mpv", 2: "suv", 3: "sedan"}
+    out = tmp_path / "vehicle_type_cls_v1.zip"
+    info = VT.build(data, out)
+    assert info["classes"] == ["sedan", "suv"]
+    with zipfile.ZipFile(out) as z:
+        names = [n for n in z.namelist() if n.endswith(".jpg")]
+        man = json.loads(z.read("vehicle_type_cls/PACK_MANIFEST.json"))
+    models_val = {n.split("_")[2] for n in names if "/val/" in n}
+    models_train = {n.split("_")[2] for n in names if "/train/" in n}
+    assert models_val and not models_val & models_train            # unseen car models in val
+    assert man["notes"]["compcars_no_type"] == 1 and man["notes"]["viewpoint_rear"] == 60
+    crop = cv2.imdecode(np.frombuffer(zipfile.ZipFile(out).read(names[0]), np.uint8), 1)
+    assert crop.shape[0] < 120 and crop.shape[1] < 200              # cropped to the (1-based) bbox + margin
+
+
+def test_vehicle_type_evaluate_bookkeeping(tmp_path):
+    import sys as _s
+    _s.path.insert(0, str(Path(__file__).resolve().parents[2] / "machine"))
+    tv = pytest.importorskip("train_vehicle_type")
+    for c, n in (("sedan", 3), ("suv", 2)):
+        (tmp_path / c).mkdir()
+        for i in range(n):
+            (tmp_path / c / f"{i}.jpg").write_bytes(b"x")
+    def fake(paths):  # every suv predicted as sedan, sedans right
+        return [("sedan", ["sedan", "suv"]) for _ in paths]
+    m = tv.evaluate(fake, ["sedan", "suv"], tmp_path)
+    assert m["top1"] == pytest.approx(3 / 5) and m["top5"] == 1.0 and m["n_val"] == 5
+    assert m["per_class_accuracy"] == {"sedan": 1.0, "suv": 0.0} and m["confusion_matrix"] == [[3, 0], [2, 0]]

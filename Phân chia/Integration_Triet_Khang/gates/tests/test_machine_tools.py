@@ -15,7 +15,7 @@ sys.path[:0] = [str(PKG / "machine"), str(PKG / "gates")]
 import gate_handoff  # noqa: E402
 import setup_pack  # noqa: E402
 import submission_tools as ST  # noqa: E402
-from common import BDD_CLASSES, SEG_CLASSES, role_models  # noqa: E402
+from common import BDD_CLASSES, SEG_CLASSES, role_models, role_vt_models  # noqa: E402
 
 
 def _zip(tmp: Path, stem: str, root: str, sha_override: str | None = None, names: tuple[str, ...] = ("a",)) -> Path:
@@ -144,6 +144,8 @@ def _fake_results(base: Path, machine: str) -> Path:
         (res / f"result_{m}_seed17.json").write_bytes((fx / "detection" / f"result_{m}_seed17.json").read_bytes())
     for m in seg:
         (res / f"result_{m}_seed17.json").write_bytes((fx / "segmentation" / f"result_{m}_seed17.json").read_bytes())
+    for m in role_vt_models(machine):
+        (res / f"result_{m}_seed17.json").write_bytes((fx / "vehicle_type" / f"result_{m}_seed17.json").read_bytes())
     (res / f"result_{(det + seg)[0]}_seed17_smoke.json").write_text(json.dumps({"smoke": True}), encoding="utf-8")
     return res
 
@@ -155,6 +157,8 @@ def det_pack_registered(tmp_path, monkeypatch):
     fx = PKG / "gates" / "fixtures" / "example_pass" / "triet" / "detection" / "result_yolov10s_seed17.json"
     reg = json.loads(common.REGISTRY_FILE.read_text(encoding="utf-8"))
     reg["packs"]["bdd100k_det_yolo_v2"]["sha256"] = json.loads(fx.read_text(encoding="utf-8"))["dataset_pack_sha256"]
+    vt = fx.parents[1] / "vehicle_type" / "result_yolo11s-cls_seed17.json"
+    reg["packs"]["vehicle_type_cls_v1"]["sha256"] = json.loads(vt.read_text(encoding="utf-8"))["dataset_pack_sha256"]
     p = tmp_path / "registry_gate.json"
     p.write_text(json.dumps(reg), encoding="utf-8")
     monkeypatch.setattr(common, "REGISTRY_FILE", p)
@@ -185,3 +189,23 @@ def test_merge_three_machines_into_triet(tmp_path, det_pack_registered):
 def test_base_branch_has_no_machine():
     assert json.loads((PKG / "machine" / "THIS_MACHINE.json").read_text(encoding="utf-8"))["machine"] in (
         None, "machine_1_light", "machine_2_medium", "machine_3_heavy")
+
+
+def test_setup_pack_classification_pack(tmp_path, monkeypatch):
+    z = tmp_path / "vehicle_type_cls_v1.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        for sp in ("train", "val"):
+            for c in ("sedan", "suv"):
+                f.writestr(f"vehicle_type_cls/{sp}/{c}/a.jpg", b"x")
+        f.writestr("vehicle_type_cls/PACK_MANIFEST.json", json.dumps({"schema": "vehicle-type-cls-pack-v1",
+                   "counts": {f"{sp}/{c}": 1 for sp in ("train", "val") for c in ("sedan", "suv")}}))
+    sha = hashlib.sha256(z.read_bytes()).hexdigest()
+    z.with_suffix(".zip.sha256.json").write_text(json.dumps({"sha256": sha}), encoding="utf-8")
+    reg = json.loads(setup_pack.REGISTRY.read_text(encoding="utf-8"))
+    reg["packs"]["vehicle_type_cls_v1"]["sha256"] = sha
+    p = tmp_path / "r.json"
+    p.write_text(json.dumps(reg), encoding="utf-8")
+    monkeypatch.setattr(setup_pack, "REGISTRY", p)
+    root = setup_pack.setup(z, tmp_path / "ds")
+    assert root.name == "vehicle_type_cls" and (root / ".pack_sha256").read_text(encoding="utf-8") == sha
+    assert setup_pack.setup(z, tmp_path / "ds") == root               # idempotent reuse of the verified folder

@@ -36,6 +36,7 @@ THRESHOLDS = {
 }
 DET_MODELS = ("yolov10s", "yolo11s", "yolov8s")
 SEG_MODELS = ("yolo11s-seg", "yolov8s-seg")
+VT_MODELS = ("yolo11s-cls",)  # vehicle body-type classifier (VTC-01)
 BDD_CLASSES = ("pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign")
 SEG_CLASSES = BDD_CLASSES[:8]
 ULTRALYTICS_PIN = "8.4.171"
@@ -100,6 +101,16 @@ DET_PACK_KEY = "bdd100k_det_yolo_v2"  # v1 is INVALID: it has no pedestrian/moto
 
 def det_pack_sha() -> str:
     return load_json(REGISTRY_FILE)["packs"][DET_PACK_KEY]["sha256"]
+
+
+def vt_pack_sha() -> str:
+    return load_json(REGISTRY_FILE)["packs"]["vehicle_type_cls_v1"]["sha256"]
+
+
+def role_vt_models(role: str) -> tuple[str, ...]:
+    if role in MACHINE_ROLES:
+        return tuple(m for m in VT_MODELS if m in load_json(ASSIGNMENT)["machines"][role]["train"])
+    return VT_MODELS
 
 
 def role_models(role: str) -> tuple[tuple[str, ...], tuple[str, ...]]:

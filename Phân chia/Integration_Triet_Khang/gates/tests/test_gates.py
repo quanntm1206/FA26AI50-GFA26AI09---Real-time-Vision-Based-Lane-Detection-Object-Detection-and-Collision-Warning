@@ -21,6 +21,7 @@ from jsonschema_lite import validate  # noqa: E402
 _PACKS = load_json(PACKAGE / "protocol" / "dataset_registry_v1.json")["packs"]
 PENDING_PACK = _PACKS["bdd100k_insseg_yolo_v1"]["sha256"] == "PENDING_PACK_BUILD"
 PENDING_DET_PACK = _PACKS["bdd100k_det_yolo_v2"]["sha256"] == "PENDING_PACK_BUILD"
+PENDING_VT_PACK = _PACKS["vehicle_type_cls_v1"]["sha256"] == "PENDING_PACK_BUILD"
 
 
 @pytest.fixture(scope="module")
@@ -60,7 +61,8 @@ def _edit_json(path: Path, fn) -> None:
 @pytest.mark.parametrize("role", ["triet", "khang", "integration"])
 def test_synthetic_pass_fixture(base, role):
     st = _status(gate_handoff.run(role, base / role))
-    expected_not_pass = ({"SEG-01"} if PENDING_PACK else set()) | ({"DET-01"} if PENDING_DET_PACK else set()) if role == "triet" else set()
+    expected_not_pass = (({"SEG-01"} if PENDING_PACK else set()) | ({"DET-01"} if PENDING_DET_PACK else set())
+                         | ({"VTC-01"} if PENDING_VT_PACK else set())) if role == "triet" else set()
     assert {k for k, v in st.items() if v != "PASS"} == expected_not_pass, st
 
 
@@ -220,10 +222,10 @@ def test_gate_never_overwrites_report(base, tmp_path):
 
 def test_machine_assignment_covers_each_model_once():
     from checks import REGISTRY
-    from common import DET_MODELS, SEG_MODELS
+    from common import DET_MODELS, SEG_MODELS, VT_MODELS
     ma = load_json(PACKAGE / "protocol" / "machine_assignment_v1.json")["machines"]
     trained = [m for mach in ma.values() for m in mach["train"]]
-    assert sorted(trained) == sorted(DET_MODELS + SEG_MODELS)
+    assert sorted(trained) == sorted(DET_MODELS + SEG_MODELS + VT_MODELS)
     known = {req for reqs in REGISTRY.values() for req, _ in reqs}
     assert {r for mach in ma.values() for r in mach["requirements"]} <= known
     assert list(ma)[:3] == ["machine_1_light", "machine_2_medium", "machine_3_heavy"]
@@ -260,3 +262,20 @@ def test_registry_marks_det_v1_invalid():
     assert v1["status"].startswith("INVALID") and v2["instances_train_val"]["pedestrian"] > 100000
     proto = load_json(PACKAGE / "protocol" / "train_protocol_v1.json")["detection"]["dataset_pack"]
     assert proto["registry_key"] == "bdd100k_det_yolo_v2" and "49948bc8" not in json.dumps(proto["registry_key"])
+
+
+def test_vtc01_checks_per_class_accuracy_and_pack(base, tmp_path, monkeypatch):
+    import common
+    sub = _copy(base, "triet", tmp_path)
+    f = sub / "vehicle_type" / "result_yolo11s-cls_seed17.json"
+    used = load_json(f)["dataset_pack_sha256"]
+    reg = load_json(common.REGISTRY_FILE)
+    reg["packs"]["vehicle_type_cls_v1"]["sha256"] = used
+    p = tmp_path / "reg_vt.json"
+    p.write_text(json.dumps(reg), encoding="utf-8")
+    monkeypatch.setattr(common, "REGISTRY_FILE", p)
+    assert _status(gate_handoff.run("triet", sub))["VTC-01"] == "PASS"
+    _edit_json(f, lambda d: d["metrics_val"]["per_class_accuracy"].pop("suv"))
+    _rehash(sub, "triet")
+    st = _status(gate_handoff.run("triet", sub))
+    assert st["VTC-01"] == "FAIL" and st["ART-01"] == "PASS"

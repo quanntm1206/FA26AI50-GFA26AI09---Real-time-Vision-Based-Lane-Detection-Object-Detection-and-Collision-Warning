@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Callable
 
 from common import (ASSIGNMENT, BDD_CLASSES, DET_MODELS, FAIL, MACHINE_ROLES, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS,
-                    ULTRALYTICS_PIN, DET_PACK_KEY, Result, accepted_protocol_shas, class_mapping, det_pack_sha, final_or_provisional, insseg_pack_sha,
+                    ULTRALYTICS_PIN, DET_PACK_KEY, Result, accepted_protocol_shas, class_mapping, det_pack_sha, final_or_provisional, insseg_pack_sha, role_vt_models, vt_pack_sha,
                     load_json, load_jsonl, role_models, schema_errors, sha256)
 
 T = THRESHOLDS
@@ -373,6 +373,13 @@ def fus_01(sub: Path, role: str) -> Result:
                 det.append(f"{c}.{k} must be > 0 (got {v})")
         if len(str(e.get("citation", "")).strip()) < 10 or "http" not in str(e.get("citation", "")):
             det.append(f"{c}: citation must include a URL")
+    for c, e in (r.get("vehicle_types") or {}).items():  # optional type-specific priors (vehicle_type from VTC-01)
+        for k in ("length_m", "width_m", "height_m", "sigma_m"):
+            v = e.get(k)
+            if not isinstance(v, (int, float)) or v <= 0:
+                det.append(f"vehicle_types.{c}.{k} must be > 0 (got {v})")
+        if len(str(e.get("citation", "")).strip()) < 10 or "http" not in str(e.get("citation", "")):
+            det.append(f"vehicle_types.{c}: citation must include a URL")
     return Result("FUS-01", FAIL if det else PASS, det)
 
 
@@ -499,16 +506,56 @@ def int_02(sub: Path, role: str) -> Result:
     return Result("INT-02", FAIL if det else PASS, det or [f"{st.get('frames')} frames, {len(rows)} track rows"])
 
 
+def vtc_01(sub: Path, role: str) -> Result:
+    """Vehicle body-type classifier: honest per-class accuracy on unseen car models, registered pack, pinned env."""
+    models = role_vt_models(role)
+    res = {m: load_json(sub / "vehicle_type" / f"result_{m}_seed17.json") for m in models
+           if (sub / "vehicle_type" / f"result_{m}_seed17.json").is_file()}
+    if len(res) < len(models):
+        return Result("VTC-01", PENDING, [f"missing vehicle_type/result_{m}_seed17.json" for m in models if m not in res])
+    det, info, protos, pack_sha = [], [], accepted_protocol_shas(), vt_pack_sha()
+    for m, r in res.items():
+        if r.get("schema") != "vehicle-type-result-v1" or r.get("model") != m or r.get("smoke") is not False:
+            det.append(f"{m}: schema/model/smoke wrong")
+            continue
+        if r.get("protocol_sha256") not in protos:
+            det.append(f"{m}: protocol_sha256 not accepted")
+        if r.get("environment", {}).get("ultralytics") != ULTRALYTICS_PIN:
+            det.append(f"{m}: ultralytics != {ULTRALYTICS_PIN}")
+        if set(r.get("overrides", {})) - {"batch", "workers"}:
+            det.append(f"{m}: forbidden overrides")
+        if pack_sha != "PENDING_PACK_BUILD" and r.get("dataset_pack_sha256") != pack_sha:
+            det.append(f"{m}: dataset_pack_sha256 != registered vehicle_type_cls_v1")
+        mv, classes = r.get("metrics_val", {}), r.get("classes", [])
+        top1 = mv.get("top1")
+        if not isinstance(top1, (int, float)) or not 0 <= top1 <= 1:
+            det.append(f"{m}: metrics_val.top1 invalid ({top1})")
+        pca, n = mv.get("per_class_accuracy", {}), mv.get("per_class_n", {})
+        if not classes or set(pca) != set(classes) or set(n) != set(classes) or min(n.values() or [0]) < 1:
+            det.append(f"{m}: per_class_accuracy / per_class_n must cover every class with >= 1 val image")
+        cm = mv.get("confusion_matrix")
+        if not (isinstance(cm, list) and len(cm) == len(classes) and all(len(row) == len(classes) for row in cm)):
+            det.append(f"{m}: confusion_matrix must be {len(classes)}x{len(classes)}")
+        if len(str(r.get("best_pt", {}).get("sha256", ""))) != 64:
+            det.append(f"{m}: best_pt.sha256 missing")
+        info.append(f"{m}: top1 {top1}, worst class {min(pca, key=pca.get) if pca else None}")
+    if det:
+        return Result("VTC-01", FAIL, det)
+    if pack_sha == "PENDING_PACK_BUILD":
+        return Result("VTC-01", PENDING, ["results valid but vehicle_type_cls_v1 sha is not registered yet"] + info)
+    return Result("VTC-01", PASS, info)
+
+
 REGISTRY: dict[str, list[tuple[str, Callable[[Path, str], Result]]]] = {
     "triet": [("ART-01", art_01), ("ENV-01", env_01), ("DET-01", det_01), ("DET-02", det_02), ("SEG-01", seg_01),
-              ("SEG-02", seg_02), ("TRK-01", trk_01), ("OUT-01", out_01), ("OUT-02", out_02), ("OUT-03", out_03),
-              ("RT-01", rt_01)],
+              ("SEG-02", seg_02), ("VTC-01", vtc_01), ("TRK-01", trk_01), ("OUT-01", out_01), ("OUT-02", out_02),
+              ("OUT-03", out_03), ("RT-01", rt_01)],
     "khang": [("ART-01", art_01), ("ENV-01", env_01), ("DEP-01", dep_01), ("FUS-01", fus_01), ("FUS-02", fus_02),
               ("FUS-03", fus_03)],
     "integration": [("ART-01", art_01), ("ENV-01", env_01), ("INT-01", int_01), ("INT-02", int_02)],
 }
 # One role per machine branch: only the models assigned in protocol/machine_assignment_v1.json are required.
-_ALL = {"ART-01": art_01, "ENV-01": env_01, "DET-01": det_01, "DET-02": det_02, "SEG-01": seg_01, "SEG-02": seg_02,
+_ALL = {"ART-01": art_01, "ENV-01": env_01, "DET-01": det_01, "DET-02": det_02, "SEG-01": seg_01, "SEG-02": seg_02, "VTC-01": vtc_01,
         "TRK-01": trk_01, "OUT-01": out_01, "OUT-02": out_02, "OUT-03": out_03}
 for _m in MACHINE_ROLES:
     _reqs = ["ART-01", "ENV-01"] + load_json(ASSIGNMENT)["machines"][_m]["requirements"]

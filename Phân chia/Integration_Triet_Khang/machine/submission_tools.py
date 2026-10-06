@@ -77,7 +77,7 @@ def make(machine: str, results: Path, env_json: Path, out: Path, author: str,
         r = json.loads(src.read_text(encoding="utf-8"))
         if r.get("smoke"):
             continue
-        sub = "segmentation" if model in SEG_MODELS else "detection"
+        sub = "segmentation" if model in SEG_MODELS else ("vehicle_type" if model.endswith("-cls") else "detection")
         (out / sub).mkdir(exist_ok=True)
         shutil.copyfile(src, out / sub / src.name)
         external[f"{model} best.pt"] = {"path": r["best_pt"]["path"], "sha256": r["best_pt"]["sha256"]}
