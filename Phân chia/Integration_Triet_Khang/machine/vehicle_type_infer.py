@@ -4,6 +4,7 @@
     fields = vt.classify_frame(bgr_image, [(detector_label, [x1, y1, x2, y2]), ...])   # list of dict | None, same order
 
 Rules (protocol/vehicle_type_protocol_v1.json + protocol/vehicle_type_inference_v1.json):
+  * output_label_map merges head classes for the size prior (truck: single_unit_truck + articulated_truck -> heavy_truck)
   * a detection is classified ONLY by the head of its detector class (car -> car head, truck -> truck head); others -> None
   * boxes lower than min_box_height_px, or a top-1 confidence below min_confidence[head], -> None (fusion then uses the
     class-level size prior); None is an honest "unknown", never a guess
@@ -46,7 +47,14 @@ def decide(detector_label: str, box_h: float, top1: str, conf: float, thr: dict,
         return None
     if top1 not in VTP["heads"][head]["classes"]:
         raise ValueError(f"{top1!r} is not a {head} head class")
-    return {"label": top1, "confidence": round(float(conf), 4), "model_id": model_id}
+    label = thr.get("output_label_map", {}).get(head, {}).get(top1, top1)  # e.g. box truck / semi seen from behind -> heavy_truck
+    return {"label": label, "confidence": round(float(conf), 4), "model_id": model_id}
+
+
+def allowed_labels(head: str, thr: dict) -> set[str]:
+    """Labels a head may emit at runtime: its classes after output_label_map."""
+    m = thr.get("output_label_map", {}).get(head, {})
+    return {m.get(c, c) for c in VTP["heads"][head]["classes"]}
 
 
 def crop(img: np.ndarray, box) -> np.ndarray | None:

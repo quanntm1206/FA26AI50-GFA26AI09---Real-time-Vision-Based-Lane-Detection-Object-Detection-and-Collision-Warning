@@ -234,8 +234,11 @@ def _validate_track_file(path: Path, expect_task: str | None) -> tuple[list[str]
                 head = heads.get(d["label"])
                 if head is None:
                     errs.append(f"{where}: vehicle_type only allowed on {sorted(heads)} detections")
-                elif vt["label"] not in load_json(VT_PROTOCOL)["heads"][head]["classes"]:
-                    errs.append(f"{where}: vehicle_type {vt['label']!r} is not a {head} head class")
+                else:
+                    lmap = load_json(VT_PROTOCOL.with_name("vehicle_type_inference_v1.json")).get("output_label_map", {}).get(head, {})
+                    allowed = {lmap.get(x, x) for x in load_json(VT_PROTOCOL)["heads"][head]["classes"]}
+                    if vt["label"] not in allowed:
+                        errs.append(f"{where}: vehicle_type {vt['label']!r} is not a {head} head output {sorted(allowed)}")
             touches = x1 <= tol or y1 <= tol or x2 >= w - tol or y2 >= h - tol
             if d["truncated"] != touches:
                 errs.append(f"{where}: truncated={d['truncated']} but box touches border={touches}")

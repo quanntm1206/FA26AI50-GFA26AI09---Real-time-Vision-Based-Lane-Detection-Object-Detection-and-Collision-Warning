@@ -301,8 +301,9 @@ def test_vehicle_type_runtime_gating_rule():
     assert vi.decide("truck", 200, "work_van", 0.5, thr, "m")["label"] == "work_van"
     with pytest.raises(ValueError):
         vi.decide("car", 120, "articulated_truck", 0.9, thr, "m")          # a car head can never emit truck types
-    with pytest.raises(SystemExit):
-        vi.load_thresholds()                                               # still pending until chosen on the silver set
+    thr2 = {**thr, "output_label_map": {"truck": {"articulated_truck": "heavy_truck"}}}
+    assert vi.decide("truck", 200, "articulated_truck", 0.9, thr2, "m")["label"] == "heavy_truck"
+    assert vi.load_thresholds()["status"] == "chosen" and "heavy_truck" in vi.allowed_labels("truck", vi.load_thresholds())
 
 
 def test_silver_threshold_rule():
