@@ -69,6 +69,17 @@ def crop(img: np.ndarray, box) -> np.ndarray | None:
     return cv2.resize(c, (round(c.shape[1] * s), round(c.shape[0] * s)), interpolation=cv2.INTER_AREA) if s < 1 else c
 
 
+def resolve_weights(result_json: Path, r: dict) -> Path:
+    """best.pt at the path recorded in the result JSON, else '<model>_best.pt' next to the JSON (handoff packages);
+    either way its sha256 must equal the recorded one."""
+    for w in (Path(r["best_pt"]["path"]), Path(result_json).parent / f"{r['model']}_best.pt"):
+        if w.is_file():
+            if sha256(w) != r["best_pt"]["sha256"]:
+                raise SystemExit(f"{w}: sha256 != {result_json} best_pt.sha256")
+            return w
+    raise SystemExit(f"best.pt for {r['model']} not found (recorded path or {r['model']}_best.pt next to {result_json})")
+
+
 class VehicleTypeClassifier:
     def __init__(self, car_result: Path, truck_result: Path, device: str = "0", thresholds: Path = THRESHOLDS_FILE):
         from ultralytics import YOLO
@@ -77,9 +88,7 @@ class VehicleTypeClassifier:
             r = json.loads(Path(path).read_text(encoding="utf-8"))
             if r.get("schema") != "vehicle-type-result-v2" or r.get("head") != head:
                 raise SystemExit(f"{path}: not a vehicle-type-result-v2 {head} head")
-            w = Path(r["best_pt"]["path"])
-            if not w.is_file() or sha256(w) != r["best_pt"]["sha256"]:
-                raise SystemExit(f"{w}: missing or sha256 != result JSON")
+            w = resolve_weights(Path(path), r)
             self.models[head] = (YOLO(str(w)), r["model"])
 
     def classify_frame(self, img: np.ndarray, dets: list[tuple[str, list[float]]]) -> list[dict | None]:
