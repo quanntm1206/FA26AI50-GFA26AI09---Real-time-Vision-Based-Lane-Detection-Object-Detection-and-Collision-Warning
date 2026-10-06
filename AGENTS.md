@@ -14,13 +14,13 @@ Sửa code dùng chung: commit ở nhánh này rồi **merge** sang 3 nhánh má
 Đọc trước: `Phân chia/Integration_Triet_Khang/README.md`, `Phân chia/Integration_Triet_Khang/REQUIREMENTS.md`.
 
 ## Máy đo chung (RTX 4060 laptop) — chạy từ nhánh này
-1. `run_machine.ps1 -SetupOnly -DetZip <bdd100k_det_yolo_v1.zip> -Author <tên>` (Linux: `run_machine.sh --setup-only --det-zip ... --author ...`) → venv + `ENV PASS` + giải nén dataset.
+1. `run_machine.ps1 -SetupOnly -DetZip <bdd100k_det_yolo_v2.zip> -Author <tên>` (Linux: `run_machine.sh --setup-only --det-zip ... --author ...`) → venv + `ENV PASS` + giải nén dataset.
 2. Gom 5 checkpoint: mỗi model một `result_<model>_seed17.json` và `best.pt` đặt tại `<dir>/runs/<model>_seed17/weights/best.pt`.
 3. Latency (RT-01): `<venv python> object_rv2/common/benchmark_latency.py --results <dir> --data ~/adas_object_work/datasets/bdd100k_det_yolo/data.yaml --out latency.json` → đặt vào bài nộp Triết `latency/latency.json`.
 4. Chạy song song (INT-01/02): `object_rv2/parallel_pipeline/parallel_runner.py` cấu hình D (`--every depth_da2_small=3`), cần object backend xuất `track_frame_v1` và fusion của Khang.
 
 ## 0. Điều kiện máy — kiểm bằng preflight trước khi làm gì khác
-Chạy: `python "Phân chia/Integration_Triet_Khang/machine/preflight.py" --work-dir ~/adas_object_work --det-zip <bdd100k_det_yolo_v1.zip> [--seg-zip <...>] [--kitti <...>]`
+Chạy: `python "Phân chia/Integration_Triet_Khang/machine/preflight.py" --work-dir ~/adas_object_work --det-zip <bdd100k_det_yolo_v2.zip> [--seg-zip <...>] [--kitti <...>]`
 (runner cũng tự chạy bước này). Mỗi dòng FAIL có hướng dẫn sửa. **Hỏi người dùng trước khi cài phần mềm hệ thống** (driver, Python, Git).
 
 | Thành phần | Yêu cầu | Cài thế nào |
@@ -41,7 +41,7 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
 
 **Data ở đâu (máy Quân hay Google Drive folder `ADAS`)**: đọc `DATA_LOCATIONS.md` — local `E:\Đồ án\data\DATA_LOCATIONS.md`, bản sao trên Drive `ADAS/DATA_LOCATIONS.md` (https://drive.google.com/drive/folders/1UMRSfzoa-7mS-3X3iKktB2kmHQdeJwMB). Sau mỗi lần upload / tải data về / xoá bản local trên máy Quân: chạy `python "E:\Đồ án\data\tools\update_data_locations.py"`.
 **Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
-- `bdd100k_det_yolo_v1.zip` (4.7 GB) + `bdd100k_det_yolo_v1.zip.sha256.json` — mọi máy.
+- `bdd100k_det_yolo_v2.zip` (~4.7 GB) + `bdd100k_det_yolo_v2.zip.sha256.json` — mọi máy. **KHÔNG dùng `bdd100k_det_yolo_v1.zip`**: v1 không có box pedestrian/motorcycle/bicycle (registry ghi INVALID, `setup_pack.py` từ chối, gate DET-01 FAIL mọi kết quả train trên v1). Đã train trên v1 → đổi tên thư mục work cũ (không xoá) rồi chạy lại.
 - `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, 1.06 GB, đã build 2026-10-03 (sha `a9e75056…62bf`, mask dẫn xuất từ semantic map chính thức) (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
 - KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
 

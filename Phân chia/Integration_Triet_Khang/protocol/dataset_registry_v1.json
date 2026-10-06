@@ -6,7 +6,30 @@
       "file": "bdd100k_det_yolo_v1.zip",
       "sha256": "49948bc88abe3a81fb7337bd14dc63cd07978035c0f91fcc931843f6f2dc84cc",
       "train": 69863,
-      "val": 10000
+      "val": 10000,
+      "status": "INVALID - do not train on it",
+      "defect": "contains NO pedestrian/motorcycle/bicycle boxes: the canonical YOLO labels were converted from the official 2018 JSON looking for 'pedestrian'/'motorcycle'/'bicycle', but that JSON names them 'person'/'motor'/'bike' (val alone loses 13,262 person + 452 motor + 1,007 bike). Found 2026-10-06 by gate DET-02 on the yolov10s run."
+    },
+    "bdd100k_det_yolo_v2": {
+      "file": "bdd100k_det_yolo_v2.zip",
+      "sha256": "PENDING_PACK_BUILD",
+      "train": 69863,
+      "val": 10000,
+      "instances_train_val": {
+        "pedestrian": 104611,
+        "rider": 5166,
+        "car": 815717,
+        "truck": 34216,
+        "bus": 13269,
+        "train": 151,
+        "motorcycle": 3454,
+        "bicycle": 8217,
+        "traffic light": 213002,
+        "traffic sign": 274594
+      },
+      "label_source": "official bdd100k_labels_images_{train,val}.json box2d, explicit map person->pedestrian, motor->motorcycle, bike->bicycle; unknown categories fail the build",
+      "builder": "dataset/build_bdd100k_yolo_pack_v2.py (copy: E:/Đồ án/data/packages/build_bdd100k_yolo_pack_v2.py)",
+      "verified": "for every train/val image the lines of the 7 classes v1 did contain are identical to v1 (--verify-against-v1, 0 differing images)"
     },
     "bdd100k_insseg_yolo_v1": {
       "file": "bdd100k_insseg_yolo_v1.zip",

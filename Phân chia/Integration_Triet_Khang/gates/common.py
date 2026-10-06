@@ -95,6 +95,13 @@ def insseg_pack_sha() -> str:
     return load_json(REGISTRY_FILE)["packs"]["bdd100k_insseg_yolo_v1"]["sha256"]
 
 
+DET_PACK_KEY = "bdd100k_det_yolo_v2"  # v1 is INVALID: it has no pedestrian/motorcycle/bicycle boxes (see the registry)
+
+
+def det_pack_sha() -> str:
+    return load_json(REGISTRY_FILE)["packs"][DET_PACK_KEY]["sha256"]
+
+
 def role_models(role: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """(detection models, segmentation models) a role must deliver: all five for 'triet', the assigned ones per machine."""
     if role in MACHINE_ROLES:
