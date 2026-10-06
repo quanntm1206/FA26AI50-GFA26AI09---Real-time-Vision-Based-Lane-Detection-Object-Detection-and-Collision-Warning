@@ -121,7 +121,22 @@
           845
         ]
       },
-      "known_limitation": "CompCars data.z02 unavailable (Drive quota, Dropbox removed) -> 5,693 typed images missing, clustered by make/model; truck/van types only from MIO-TCD surveillance views"
+      "known_limitation": "CompCars data.z02 unavailable (Drive quota, Dropbox removed) -> 5,693 typed images missing, clustered by make/model; truck/van types only from MIO-TCD surveillance views",
+      "status": "SUPERSEDED - v1 single classifier learned the camera domain (BDD probe 2026-10-06); use car_type_cls_v2 + truck_type_cls_v2"
+    },
+    "car_type_cls_v2": {
+      "file": "car_type_cls_v2.zip",
+      "sha256": "PENDING_PACK_BUILD",
+      "builder": "dataset/build_vehicle_type_cls_v2.py",
+      "label_source": "CompCars web-nature, 4 size groups",
+      "train_augmentation": "50 % of train crops dash-cam degraded (vehicle_type_protocol_v1.json)"
+    },
+    "truck_type_cls_v2": {
+      "file": "truck_type_cls_v2.zip",
+      "sha256": "PENDING_PACK_BUILD",
+      "builder": "dataset/build_vehicle_type_cls_v2.py",
+      "label_source": "MIO-TCD, 4 truck/van types",
+      "train_augmentation": "50 % of train crops dash-cam degraded (vehicle_type_protocol_v1.json)"
     }
   }
 }

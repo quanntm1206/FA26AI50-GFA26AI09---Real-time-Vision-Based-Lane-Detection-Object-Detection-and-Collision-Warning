@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (BDD_CLASSES, DET_MODELS, PROTOCOL, SEG_CLASSES, SEG_MODELS, ULTRALYTICS_PIN, class_mapping, det_pack_sha, insseg_pack_sha, load_json, vt_pack_sha,  # noqa: E402
+from common import (BDD_CLASSES, DET_MODELS, PROTOCOL, SEG_CLASSES, SEG_MODELS, ULTRALYTICS_PIN, class_mapping, det_pack_sha, insseg_pack_sha, load_json, vt_pack_sha, VT_MODELS, VT_PROTOCOL, vt_head,  # noqa: E402
                     sha256)
 
 FAKE = "SYNTHETIC_FIXTURE_NOT_A_RESULT"
@@ -104,13 +104,16 @@ def write_triet(sub: Path) -> None:
             if len(insseg_pack_sha()) == 64 else H64,
             "overrides": {}, "metrics_val": {"box": ap, "mask": ap, "per_class_mask_mAP50_95": {c: 0.3 for c in SEG_CLASSES}},
             "best_pt": {"path": "external", "bytes": 1, "sha256": H64}, "params_fused": 10_000_000, "gflops_fused": 40.0, "note": FAKE})
-    vt_classes = ["hatchback", "mpv", "pickup", "sedan", "suv", "work_van"]
-    _w(sub / "vehicle_type" / "result_yolo11s-cls_seed17.json", {
-        "schema": "vehicle-type-result-v1", "model": "yolo11s-cls", "run_name": "yolo11s-cls_seed17", "smoke": False, "environment": env,
-        "protocol_sha256": proto, "dataset_pack_sha256": vt_pack_sha() if len(vt_pack_sha()) == 64 else H64, "overrides": {},
-        "classes": vt_classes, "metrics_val": {"top1": 0.8, "top5": 0.99, "per_class_accuracy": {c: 0.8 for c in vt_classes},
-        "per_class_n": {c: 10 for c in vt_classes}, "confusion_matrix": [[8 if i == j else 0 for j in vt_classes] for i in vt_classes]},
-        "best_pt": {"path": "external", "bytes": 1, "sha256": H64}, "note": FAKE})
+    for m in VT_MODELS:
+        head = vt_head(m)
+        cls_ = head["classes"]
+        _w(sub / "vehicle_type" / f"result_{m}_seed17.json", {
+            "schema": "vehicle-type-result-v2", "model": m, "head": [k for k, h in load_json(VT_PROTOCOL)["heads"].items() if h["run_name"] == m][0],
+            "run_name": f"{m}_seed17", "smoke": False, "environment": env, "protocol_sha256": sha256(VT_PROTOCOL),
+            "dataset_pack_sha256": vt_pack_sha(m) if len(vt_pack_sha(m)) == 64 else H64, "overrides": {}, "classes": cls_,
+            "metrics_val": {"top1": 0.8, "top5": 1.0, "per_class_accuracy": {c: 0.8 for c in cls_}, "per_class_n": {c: 10 for c in cls_},
+                            "confusion_matrix": [[8 if i == j else 0 for j in cls_] for i in cls_]},
+            "best_pt": {"path": "external", "bytes": 1, "sha256": H64}, "note": FAKE})
     _w(sub / "tracking" / "bytetrack.yaml", f"# {FAKE}\ntracker_type: bytetrack\n")
     _w(sub / "tracking" / "tracking_metrics.json", {
         "schema": "handoff-tracking-v1", "dataset": "KITTI Tracking", "split": "train_eval", "sequences": ["0000"],

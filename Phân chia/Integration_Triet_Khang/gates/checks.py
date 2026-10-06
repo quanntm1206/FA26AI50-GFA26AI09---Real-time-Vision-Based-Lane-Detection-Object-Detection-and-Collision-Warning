@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Callable
 
 from common import (ASSIGNMENT, BDD_CLASSES, DET_MODELS, FAIL, MACHINE_ROLES, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS,
-                    ULTRALYTICS_PIN, DET_PACK_KEY, Result, accepted_protocol_shas, class_mapping, det_pack_sha, final_or_provisional, insseg_pack_sha, role_vt_models, vt_pack_sha,
+                    ULTRALYTICS_PIN, DET_PACK_KEY, Result, accepted_protocol_shas, class_mapping, det_pack_sha, final_or_provisional, insseg_pack_sha, role_vt_models, vt_head, vt_pack_sha, VT_PROTOCOL,
                     load_json, load_jsonl, role_models, schema_errors, sha256)
 
 T = THRESHOLDS
@@ -507,26 +507,34 @@ def int_02(sub: Path, role: str) -> Result:
 
 
 def vtc_01(sub: Path, role: str) -> Result:
-    """Vehicle body-type classifier: honest per-class accuracy on unseen car models, registered pack, pinned env."""
+    """Vehicle body-type classifiers (car head + truck head): pinned env, vehicle_type_protocol_v1.json, registered packs,
+    honest per-class accuracy on unseen models. The superseded v1 single classifier (schema v1) does not count."""
     models = role_vt_models(role)
     res = {m: load_json(sub / "vehicle_type" / f"result_{m}_seed17.json") for m in models
            if (sub / "vehicle_type" / f"result_{m}_seed17.json").is_file()}
     if len(res) < len(models):
         return Result("VTC-01", PENDING, [f"missing vehicle_type/result_{m}_seed17.json" for m in models if m not in res])
-    det, info, protos, pack_sha = [], [], accepted_protocol_shas(), vt_pack_sha()
+    det, info, pending = [], [], []
+    vt_proto = sha256(VT_PROTOCOL)
     for m, r in res.items():
-        if r.get("schema") != "vehicle-type-result-v1" or r.get("model") != m or r.get("smoke") is not False:
-            det.append(f"{m}: schema/model/smoke wrong")
+        head = vt_head(m)
+        if r.get("schema") != "vehicle-type-result-v2" or r.get("model") != m or r.get("smoke") is not False:
+            det.append(f"{m}: schema must be vehicle-type-result-v2, model {m}, smoke false")
             continue
-        if r.get("protocol_sha256") not in protos:
-            det.append(f"{m}: protocol_sha256 not accepted")
+        if r.get("protocol_sha256") != vt_proto:
+            det.append(f"{m}: protocol_sha256 != protocol/vehicle_type_protocol_v1.json")
         if r.get("environment", {}).get("ultralytics") != ULTRALYTICS_PIN:
             det.append(f"{m}: ultralytics != {ULTRALYTICS_PIN}")
         if set(r.get("overrides", {})) - {"batch", "workers"}:
             det.append(f"{m}: forbidden overrides")
-        if pack_sha != "PENDING_PACK_BUILD" and r.get("dataset_pack_sha256") != pack_sha:
-            det.append(f"{m}: dataset_pack_sha256 != registered vehicle_type_cls_v1")
+        pack_sha = vt_pack_sha(m)
+        if pack_sha == "PENDING_PACK_BUILD":
+            pending.append(f"{m}: {head['pack_registry_key']} sha not registered yet")
+        elif r.get("dataset_pack_sha256") != pack_sha:
+            det.append(f"{m}: dataset_pack_sha256 != registered {head['pack_registry_key']}")
         mv, classes = r.get("metrics_val", {}), r.get("classes", [])
+        if classes != head["classes"]:
+            det.append(f"{m}: classes {classes} != protocol {head['classes']}")
         top1 = mv.get("top1")
         if not isinstance(top1, (int, float)) or not 0 <= top1 <= 1:
             det.append(f"{m}: metrics_val.top1 invalid ({top1})")
@@ -541,10 +549,9 @@ def vtc_01(sub: Path, role: str) -> Result:
         info.append(f"{m}: top1 {top1}, worst class {min(pca, key=pca.get) if pca else None}")
     if det:
         return Result("VTC-01", FAIL, det)
-    if pack_sha == "PENDING_PACK_BUILD":
-        return Result("VTC-01", PENDING, ["results valid but vehicle_type_cls_v1 sha is not registered yet"] + info)
+    if pending:
+        return Result("VTC-01", PENDING, pending + info)
     return Result("VTC-01", PASS, info)
-
 
 REGISTRY: dict[str, list[tuple[str, Callable[[Path, str], Result]]]] = {
     "triet": [("ART-01", art_01), ("ENV-01", env_01), ("DET-01", det_01), ("DET-02", det_02), ("SEG-01", seg_01),

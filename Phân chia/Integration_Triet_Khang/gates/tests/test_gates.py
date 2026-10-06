@@ -21,7 +21,7 @@ from jsonschema_lite import validate  # noqa: E402
 _PACKS = load_json(PACKAGE / "protocol" / "dataset_registry_v1.json")["packs"]
 PENDING_PACK = _PACKS["bdd100k_insseg_yolo_v1"]["sha256"] == "PENDING_PACK_BUILD"
 PENDING_DET_PACK = _PACKS["bdd100k_det_yolo_v2"]["sha256"] == "PENDING_PACK_BUILD"
-PENDING_VT_PACK = _PACKS["vehicle_type_cls_v1"]["sha256"] == "PENDING_PACK_BUILD"
+PENDING_VT_PACK = any(_PACKS[k]["sha256"] == "PENDING_PACK_BUILD" for k in ("car_type_cls_v2", "truck_type_cls_v2"))
 
 
 @pytest.fixture(scope="module")
@@ -267,15 +267,29 @@ def test_registry_marks_det_v1_invalid():
 def test_vtc01_checks_per_class_accuracy_and_pack(base, tmp_path, monkeypatch):
     import common
     sub = _copy(base, "triet", tmp_path)
-    f = sub / "vehicle_type" / "result_yolo11s-cls_seed17.json"
-    used = load_json(f)["dataset_pack_sha256"]
     reg = load_json(common.REGISTRY_FILE)
-    reg["packs"]["vehicle_type_cls_v1"]["sha256"] = used
+    for m in common.VT_MODELS:
+        used = load_json(sub / "vehicle_type" / f"result_{m}_seed17.json")["dataset_pack_sha256"]
+        reg["packs"][common.vt_head(m)["pack_registry_key"]]["sha256"] = used
     p = tmp_path / "reg_vt.json"
     p.write_text(json.dumps(reg), encoding="utf-8")
     monkeypatch.setattr(common, "REGISTRY_FILE", p)
     assert _status(gate_handoff.run("triet", sub))["VTC-01"] == "PASS"
-    _edit_json(f, lambda d: d["metrics_val"]["per_class_accuracy"].pop("suv"))
+    f = sub / "vehicle_type" / "result_yolo11s-cls-car_seed17.json"
+    _edit_json(f, lambda d: d["metrics_val"]["per_class_accuracy"].pop("tall"))
     _rehash(sub, "triet")
     st = _status(gate_handoff.run("triet", sub))
     assert st["VTC-01"] == "FAIL" and st["ART-01"] == "PASS"
+
+
+def test_v1_single_classifier_result_no_longer_counts(base, tmp_path):
+    sub = _copy(base, "triet", tmp_path)
+    _edit_json(sub / "vehicle_type" / "result_yolo11s-cls-car_seed17.json", lambda d: d.update(schema="vehicle-type-result-v1"))
+    _rehash(sub, "triet")
+    assert _status(gate_handoff.run("triet", sub))["VTC-01"] == "FAIL"
+
+
+def test_frozen_detection_protocol_sha():
+    """Finished detection results record this sha; any edit of train_protocol_v1.json would FAIL their DET-01."""
+    from common import PROTOCOL, sha256
+    assert sha256(PROTOCOL) == "3f9e68ada796bffcafae2dc1180a441e4285d36035299a63f7c85714644bd042"

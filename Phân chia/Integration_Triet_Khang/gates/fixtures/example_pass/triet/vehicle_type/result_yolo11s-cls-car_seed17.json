@@ -1,0 +1,71 @@
+{
+ "schema": "vehicle-type-result-v2",
+ "model": "yolo11s-cls-car",
+ "head": "car",
+ "run_name": "yolo11s-cls-car_seed17",
+ "smoke": false,
+ "environment": {
+  "python": "3.11.9",
+  "torch": "2.11.0+cu128",
+  "ultralytics": "8.4.171",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "protocol_sha256": "11ef4cf2bdaef75c26b46640c4e0ae7193c7afbc29c573d6aff89e314ebdcc09",
+ "dataset_pack_sha256": "abababababababababababababababababababababababababababababababab",
+ "overrides": {},
+ "classes": [
+  "low",
+  "minibus_van",
+  "pickup",
+  "tall"
+ ],
+ "metrics_val": {
+  "top1": 0.8,
+  "top5": 1.0,
+  "per_class_accuracy": {
+   "low": 0.8,
+   "minibus_van": 0.8,
+   "pickup": 0.8,
+   "tall": 0.8
+  },
+  "per_class_n": {
+   "low": 10,
+   "minibus_van": 10,
+   "pickup": 10,
+   "tall": 10
+  },
+  "confusion_matrix": [
+   [
+    8,
+    0,
+    0,
+    0
+   ],
+   [
+    0,
+    8,
+    0,
+    0
+   ],
+   [
+    0,
+    0,
+    8,
+    0
+   ],
+   [
+    0,
+    0,
+    0,
+    8
+   ]
+  ]
+ },
+ "best_pt": {
+  "path": "external",
+  "bytes": 1,
+  "sha256": "abababababababababababababababababababababababababababababababab"
+ },
+ "note": "SYNTHETIC_FIXTURE_NOT_A_RESULT"
+}
