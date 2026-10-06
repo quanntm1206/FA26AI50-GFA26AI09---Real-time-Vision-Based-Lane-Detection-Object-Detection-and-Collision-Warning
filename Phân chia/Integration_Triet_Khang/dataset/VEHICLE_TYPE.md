@@ -95,3 +95,6 @@ python dataset/review_silver_labels.py html --silver <silver_dir> --n 50 --seed 
 python dataset/review_silver_labels.py merge --silver <silver_dir> --review human_review.json --out silver_review_v1.json
 ```
 `silver_review_v1.json` reports overall / per-class agreement and disagreements for the sampled crops.
+
+## Người duyệt nhãn silver (2026-10-07)
+Quân duyệt 50 crop lấy mẫu phân tầng (seed 17): khớp với nhãn AI **49/50 = 0.98** (khoảng tin cậy 95 % Wilson từ 0.90); xe con 36/37, xe tải 13/13; lệch duy nhất `car_209` (AI tall → người low). Giới hạn: nhãn AI được chọn sẵn khi duyệt (có thể thiên về đồng ý). Kết quả: `bdd_vehicle_type_silver/review/silver_review_v1.json`.

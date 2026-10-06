@@ -3,11 +3,50 @@
   "status": "chosen",
   "chosen_on": "BDD100K val SILVER set (dataset/make_bdd_vehicle_silver_set.py, 320 car + 120 truck crops, AI-annotated, not human-verified), rule fixed in dataset/eval_vehicle_type_silver.py: largest coverage with kept accuracy >= 0.85",
   "min_box_height_px": 48,
-  "min_confidence": {"car": 0.7, "truck": 0.6},
-  "output_label_map": {"truck": {"single_unit_truck": "heavy_truck", "articulated_truck": "heavy_truck"}},
+  "min_confidence": {
+    "car": 0.7,
+    "truck": 0.6
+  },
+  "output_label_map": {
+    "truck": {
+      "single_unit_truck": "heavy_truck",
+      "articulated_truck": "heavy_truck"
+    }
+  },
   "output_label_map_reason": "from behind (the dash-cam view) box trucks and semi trailers have near-identical width/height (their length is not visible), and the truck head confuses them (28 of 55 silver box trucks -> articulated); merged for the size prior. Decided AFTER seeing the silver results -> the truck numbers below are optimistic.",
   "silver_results": {
-    "car":   {"v1_accuracy": 0.448, "v2_accuracy": 0.810, "kept_accuracy": 0.853, "coverage": 0.889, "n_labelled": 252},
-    "truck": {"v1_accuracy": 0.366, "v2_accuracy_unmerged": 0.484, "v2_accuracy_merged": 0.785, "kept_accuracy": 0.850, "coverage": 0.645, "n_labelled": 93}
+    "car": {
+      "v1_accuracy": 0.448,
+      "v2_accuracy": 0.81,
+      "kept_accuracy": 0.853,
+      "coverage": 0.889,
+      "n_labelled": 252
+    },
+    "truck": {
+      "v1_accuracy": 0.366,
+      "v2_accuracy_unmerged": 0.484,
+      "v2_accuracy_merged": 0.785,
+      "kept_accuracy": 0.85,
+      "coverage": 0.645,
+      "n_labelled": 93
+    }
+  },
+  "human_review": {
+    "date": "2026-10-07",
+    "reviewer": "Quân (human)",
+    "n": 50,
+    "sample": "stratified seed 17 (dataset/review_silver_labels.py)",
+    "agreement_with_ai_silver": 0.98,
+    "agreement_95ci_wilson_low": 0.895,
+    "car": "36/37",
+    "truck": "13/13",
+    "disagreements": [
+      {
+        "crop_id": "car_209",
+        "ai": "tall",
+        "human": "low"
+      }
+    ],
+    "caveat": "the reviewer saw the AI label preselected (possible anchoring); 0 crops marked unsure"
   }
 }
