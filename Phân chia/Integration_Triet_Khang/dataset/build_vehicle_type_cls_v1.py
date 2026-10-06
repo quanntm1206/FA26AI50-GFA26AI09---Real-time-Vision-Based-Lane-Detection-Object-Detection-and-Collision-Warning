@@ -8,7 +8,7 @@ Sources (both official):
       misc/attributes.txt ("model_id max_speed displacement doors seats type", type 1..12, 0 = unavailable),
       misc/car_type.mat (names of types 1..12).
   MIO-TCD-Localization.tar (optional, --miotcd-tar) for truck/van types CompCars lacks: work_van, single_unit_truck,
-    articulated_truck (pickup_truck is merged into CompCars "pickup"). Fixed traffic cameras -> recorded as a separate source.
+    articulated_truck (its pickup_truck is NOT used, see MIOTCD_TO_TYPE). Fixed traffic cameras -> recorded as a separate source.
 
 Split: by CompCars MODEL (hash of model_id) so validation measures generalisation to unseen car models, ~15 % of models in val;
 MIO-TCD crops follow the det pack split (val = image id % 10 == 0). Crops = bbox + 8 % margin, longer side resized to <= 320 px,
@@ -36,9 +36,13 @@ import numpy as np
 ROOT = "vehicle_type_cls"
 MAX_SIDE = 320
 MARGIN = 0.08
-MIOTCD_TO_TYPE = {"pickup_truck": "pickup", "work_van": "work_van", "single_unit_truck": "single_unit_truck",
-                  "articulated_truck": "articulated_truck"}
+# MIO-TCD only supplies types CompCars lacks. Its pickup_truck crops are NOT merged into "pickup": that would make the
+# class ~96 % elevated surveillance views and let the classifier key on the camera domain instead of the body shape.
+MIOTCD_TO_TYPE = {"work_van": "work_van", "single_unit_truck": "single_unit_truck", "articulated_truck": "articulated_truck"}
 VIEWPOINTS = {-1: "uncertain", 1: "front", 2: "rear", 3: "side", 4: "front_side", 5: "rear_side"}
+# CompCars has 12 types, several with only 13-22 car models. The classifier exists to pick a SIZE prior, so body types of
+# similar dimensions are merged (recorded in PACK_MANIFEST.json -> type_merge); unlisted types keep their own class.
+TYPE_MERGE = {"fastback": "sedan", "estate": "sedan", "crossover": "suv", "convertible": "sports", "hardtop_convertible": "sports"}
 
 
 def sha256(p: Path) -> str:
@@ -105,7 +109,10 @@ def add_compcars(z: zipfile.ZipFile, data: Path, counts: Counter, notes: Counter
         except (ValueError, IndexError):
             notes["compcars_bad_label"] += 1
             continue
-        img = cv2.imread(str(data / "image" / rel.with_suffix(".jpg")), cv2.IMREAD_COLOR)
+        img_path = data / "image" / rel.with_suffix(".jpg")
+        # np.fromfile + imdecode: cv2.imread cannot open non-ASCII paths on Windows (e.g. "E:\Đồ án")
+        buf = np.fromfile(str(img_path), np.uint8) if img_path.is_file() else np.empty(0, np.uint8)
+        img = cv2.imdecode(buf, cv2.IMREAD_COLOR) if buf.size else None  # 0-byte files = parts lost from a split archive
         if img is None:
             notes["compcars_missing_image"] += 1
             continue
@@ -114,11 +121,11 @@ def add_compcars(z: zipfile.ZipFile, data: Path, counts: Counter, notes: Counter
             notes["compcars_tiny_box"] += 1
             continue
         split = "val" if is_val_model(model) else "train"
-        cls = types[t]
+        cls = TYPE_MERGE.get(types[t], types[t])
         z.writestr(f"{ROOT}/{split}/{cls}/cc_{make}_{model}_{rel.parts[2]}_{lab.stem}.jpg", jpg)
         counts[f"{split}/{cls}"] += 1
         notes[f"viewpoint_{VIEWPOINTS.get(view, 'other')}"] += 1
-    return {"type_names": types, "val_split": "15 % of model_ids by sha256 hash (unseen models in val)"}
+    return {"type_names": types, "type_merge": TYPE_MERGE, "val_split": "15 % of model_ids by sha256 hash (unseen models in val)"}
 
 
 def add_miotcd(z: zipfile.ZipFile, tar_path: Path, counts: Counter, notes: Counter) -> None:
@@ -159,6 +166,8 @@ def build(compcars: Path, out: Path, miotcd_tar: Path | None = None) -> dict:
     part = out.with_name(out.name + ".partial")
     with zipfile.ZipFile(part, "w", compression=zipfile.ZIP_STORED, allowZip64=True) as z:
         cc = add_compcars(z, compcars, counts, notes)
+        if not sum(counts.values()):
+            raise SystemExit(f"CompCars produced no crops from {compcars} (notes: {dict(notes)}) - check the extraction/paths")
         if miotcd_tar:
             add_miotcd(z, miotcd_tar, counts, notes)
         classes = sorted({k.split("/", 1)[1] for k in counts})
