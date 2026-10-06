@@ -66,3 +66,23 @@ Script: `vt_bdd_probe.py` (bản chạy nằm trong scratchpad phiên 2026-10-06
 Hướng sửa (v2): tách file protocol riêng cho classifier để không đổi sha `train_protocol_v1.json` (G6); 2 classifier theo class
 detector — xe con (CompCars, gom 3–4 nhóm kích thước) và xe tải (MIO-TCD) (G1, G4); tăng cường dữ liệu kiểu camera hành trình
 (tối, nhòe, JPEG, thu nhỏ) và chỉ dùng loại xe khi box ≥ 80 px (G2, G3); tập kiểm thật ~500 crop BDD gán nhãn tay (G5).
+
+## v2 (2026-10-06) — 2 classifier theo class detector, đã sửa lỗi học theo miền ảnh
+Protocol `protocol/vehicle_type_protocol_v1.json` (file riêng; `train_protocol_v1.json` đóng băng), pack `car_type_cls_v2`
+(CompCars, 4 nhóm kích thước) + `truck_type_cls_v2` (MIO-TCD), 50 % ảnh train làm hỏng kiểu camera hành trình.
+
+| | Val trong miền (mẫu xe chưa thấy) | Silver BDD (AI gán nhãn) v1 → v2 |
+|---|---|---|
+| Xe con (`yolo11s-cls-car`) | top-1 **0.907**; low 0.943, tall 0.841, minibus_van 0.851, pickup 0.705 | **0.448 → 0.810** (ngày 0.821, đêm 0.683, box 48–80 px 0.773, ≥150 px 0.861) |
+| Xe tải (`yolo11s-cls-truck`) | top-1 **0.947**; articulated 0.942, pickup 0.979, single_unit 0.753, work_van 0.915 | 0.366 → 0.484; gộp box truck + đầu kéo thành `heavy_truck` → **0.785** |
+
+Ngưỡng dùng thực tế (`protocol/vehicle_type_inference_v1.json`, luật cố định trong `eval_vehicle_type_silver.py`):
+xe con box ≥ 48 px và độ tin cậy ≥ 0.7 → độ chính xác 0.853, giữ 89 % box có nhãn; xe tải ≥ 48 px, ≥ 0.6 → 0.85, giữ 65 %.
+Gate máy yếu với v2: `OVERALL READY {'PASS': 5}` (ART, ENV, DET-01, DET-02, VTC-01).
+Track mẫu KITTI 0000: 295/651 box xe con có `vehicle_type` (low 128, tall 119, minibus_van 48), còn lại null (box nhỏ / không chắc).
+
+Giới hạn phải ghi trong báo cáo:
+- Tập silver do **AI gán nhãn**, chưa có người duyệt; cùng tập đó dùng để chọn ngưỡng và quyết định gộp `heavy_truck`
+  → con số silver (đặc biệt xe tải, n = 93) lạc quan. Nên có người duyệt ~50 nhãn để xác nhận.
+- Đêm: chính người gán (AI) không xác định được 40/81 crop xe con ban đêm → classifier trả null nhiều ở đêm là đúng mong đợi.
+- Pickup xe con chỉ có 1,608 ảnh train (CompCars) → yếu nhất (0.705 trên val).

@@ -11,7 +11,7 @@ Từ output của phần Object (Triết/Quân) — detection + track + mask + *
 | Thứ | Ở đâu | Ghi chú |
 |---|---|---|
 | Contract track mỗi frame | `contracts/track_frame_v1.schema.json` | bbox ảnh gốc, `contact_point_px` (giữa mép dưới box), `mask` polygon (model seg) hoặc null, `track_id` ByteTrack |
-| **`vehicle_type`** (mới, tuỳ chọn) | trường của từng detection `car`/`truck` | `{"label", "confidence", "model_id"}` hoặc `null` (= không chắc → dùng prior theo class). Nhãn xe con: `low` (sedan/hatchback/sports…), `tall` (SUV/MPV/crossover), `pickup`, `minibus_van`; nhãn xe tải: `pickup`, `work_van`, `single_unit_truck`, `articulated_truck` |
+| **`vehicle_type`** (mới, tuỳ chọn) | trường của từng detection `car`/`truck` | `{"label", "confidence", "model_id"}` hoặc `null` (= không chắc → dùng prior theo class). Nhãn xe con: `low` (sedan/hatchback/sports…), `tall` (SUV/MPV/crossover), `pickup`, `minibus_van`; nhãn xe tải: `pickup`, `work_van`, `heavy_truck` (xe tải thùng + đầu kéo, nhìn từ sau gần như cùng kích thước) |
 | Detector đã train (máy yếu) | Drive `ADAS/results/machine_1_light_20261006/` | yolov10s trên pack BDD v2 (đủ 10 class): mAP50-95 0.297; gate máy yếu READY |
 | Classifier loại xe v2 | Drive `ADAS/results/vehicle_type_v2_20261006/` (best.pt + result JSON) | `protocol/vehicle_type_protocol_v1.json`; số liệu ở mục 6 |
 | Xuất track kèm loại xe | `machine/track_tools.py export ... --vt-car-result <result_yolo11s-cls-car_seed17.json> --vt-truck-result <..._truck_...>` | ngưỡng dùng: `protocol/vehicle_type_inference_v1.json` |
@@ -20,7 +20,7 @@ Từ output của phần Object (Triết/Quân) — detection + track + mask + *
 ## 3. Việc Khang phải làm (REQ trong `REQUIREMENTS.md`)
 1. **DEP-01** — `depth/depth_frames.jsonl` theo `contracts/depth_frame_v1.schema.json` (Depth Anything V2 Metric Outdoor Small, metric m).
 2. **FUS-01** — điền `fusion/size_prior_v1.json` từ `contracts/size_prior_v1.template.json`:
-   - `classes` (car, truck, bus, person, bicycle, motorcycle) **và** `vehicle_types` (7 nhóm ở trên). Mỗi mục: L/W/H/sigma (m) > 0,
+   - `classes` (car, truck, bus, person, bicycle, motorcycle) **và** `vehicle_types` (6 nhóm: low, tall, pickup, minibus_van, work_van, heavy_truck). Mỗi mục: L/W/H/sigma (m) > 0,
      `citation` có URL nguồn kiểm được (thống kê box 3D nuScenes/KITTI, hoặc dữ liệu kích thước xe đã công bố). Không tune trên tập CARLA dùng cho FUS-03.
 3. **FUS-02** — `fusion/track_range_risk.jsonl` theo `contracts/track_range_risk_v1.schema.json`, luật fail-closed (REQUIREMENTS.md).
    Cue `size`: ghi `prior` = `"vehicle_types.<label>"` khi detection có `vehicle_type`, ngược lại `"classes.<class>"`.
@@ -48,8 +48,33 @@ python gates/gate_handoff.py --role khang --submission <sub> --out <sub>.gate_re
 ```
 Bài mẫu đúng format: `gates/fixtures/example_pass/khang/` (số giả, không trích vào báo cáo). Môi trường: `env/requirements-integration.txt`.
 
-## 6. Classifier loại xe v2 — số liệu và giới hạn (điền 2026-10-06)
-(xem `dataset/VEHICLE_TYPE.md` cho đầy đủ)
+## 6. Classifier loại xe v2 — số liệu và giới hạn (2026-10-06)
+| Head | Val (mẫu xe chưa thấy) | BDD silver (AI gán nhãn) | Ngưỡng dùng (`protocol/vehicle_type_inference_v1.json`) |
+|---|---|---|---|
+| xe con | top-1 0.907 | 0.810 (v1: 0.448); đêm 0.683 | box ≥ 48 px, conf ≥ 0.7 → 0.853, giữ 89 % |
+| xe tải | top-1 0.947 | 0.785 sau gộp `heavy_truck` | box ≥ 48 px, conf ≥ 0.6 → 0.85, giữ 65 % |
+Silver chưa có người duyệt và cũng dùng để chọn ngưỡng → lạc quan. Track mẫu KITTI 0000: 45 % box xe con có `vehicle_type`.
+Chi tiết, giới hạn: `dataset/VEHICLE_TYPE.md`.
 
 ## 7. Dữ liệu
 Data ở máy Quân / Google Drive folder `ADAS`: đọc `ADAS/DATA_LOCATIONS.md`. KITTI Depth / Object / Tracking, CCD nằm trên Drive.
+
+## 8. Gói `05_KHANG_DEPTH_INTEGRATION.zip` (Drive `ADAS/upload_packages/`)
+```
+KHANG_DEPTH_INTEGRATION.md            # file này
+Integration_Triet_Khang/              # code + contract + gate (nhánh object/machines-light-medium-heavy-20261003)
+models/                               # mỗi model: <model>_best.pt + result JSON (sha256 trong JSON được kiểm khi load)
+  yolov10s_best.pt, result_yolov10s_seed17.json
+  yolo11s-cls-car_best.pt, result_yolo11s-cls-car_seed17.json
+  yolo11s-cls-truck_best.pt, result_yolo11s-cls-truck_seed17.json
+khang_samples/kitti_0000_yolov10s/    # track_frames.jsonl (154 frame, có vehicle_type) + bytetrack.yaml
+reports/                              # gate report máy yếu (READY), silver_eval.json
+```
+Tạo track trên dữ liệu khác (trong venv cài từ `env/requirements-integration.txt`):
+```bash
+cd Integration_Triet_Khang/machine
+python track_tools.py export --result ../../models/result_yolov10s_seed17.json --images <thư mục frame> \
+  --sequence-id <id> --fps 10 --out <out>/track_frames.jsonl \
+  --vt-car-result ../../models/result_yolo11s-cls-car_seed17.json --vt-truck-result ../../models/result_yolo11s-cls-truck_seed17.json
+```
+`best.pt` được tìm ở đường dẫn ghi trong result JSON, không có thì tìm `<model>_best.pt` cạnh JSON; sha256 sai → dừng.
