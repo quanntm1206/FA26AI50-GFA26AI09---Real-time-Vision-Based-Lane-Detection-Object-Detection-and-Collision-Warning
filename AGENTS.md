@@ -1,6 +1,6 @@
 # AGENTS.md — máy YẾU (weakest GPU, >= 8 GB VRAM) · `machine_1_light` · nhánh `object/machine-1-light-yolov10s`
 
-**Nhiệm vụ của nhánh này:** train và nộp đúng các model **yolov10s, yolo11s-cls** của phần Object (dự án ADAS FA26AI71). Không train model khác.
+**Nhiệm vụ của nhánh này:** train và nộp đúng các model **yolov10s, yolo11s-cls-car, yolo11s-cls-truck** của phần Object (dự án ADAS FA26AI71). Không train model khác.
 Model được runner tự chọn từ `Phân chia/Integration_Triet_Khang/machine/THIS_MACHINE.json` (= `machine_1_light`) → `Phân chia/Integration_Triet_Khang/protocol/machine_assignment_v1.json`.
 
 ## 0. Điều kiện máy — kiểm bằng preflight trước khi làm gì khác
@@ -27,24 +27,24 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
 **Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
 - `bdd100k_det_yolo_v2.zip` (~4.7 GB) + `bdd100k_det_yolo_v2.zip.sha256.json` — mọi máy. **KHÔNG dùng `bdd100k_det_yolo_v1.zip`**: v1 không có box pedestrian/motorcycle/bicycle (registry ghi INVALID, `setup_pack.py` từ chối, gate DET-01 FAIL mọi kết quả train trên v1). Đã train trên v1 → đổi tên thư mục work cũ (không xoá) rồi chạy lại.
 - `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, 1.06 GB, đã build 2026-10-03 (sha `a9e75056…62bf`, mask dẫn xuất từ semantic map chính thức) (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
-- `vehicle_type_cls_v1.zip` + `.sha256.json` — máy yếu (classifier loại xe `yolo11s-cls`, VTC-01; `Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md`). Chưa có pack → runner bỏ qua classifier, VTC-01 = PENDING.
+- `car_type_cls_v2.zip` + `truck_type_cls_v2.zip` (+ `.sha256.json`) — máy yếu (2 classifier loại xe, VTC-01; `Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md`). `vehicle_type_cls_v1.zip` đã bị thay (học theo miền ảnh). Chưa có pack → runner bỏ qua classifier, VTC-01 = PENDING.
 - KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
 
 ## Agent làm theo thứ tự
 1. Xác nhận nhánh: `git branch --show-current` phải là `object/machine-1-light-yolov10s`. Sai → dừng, báo người dùng.
-2. Hỏi người dùng đường dẫn `bdd100k_det_yolo_v2.zip` (+ `.zip.sha256.json` cạnh nó) và `vehicle_type_cls_v1.zip`. Không tự tải dataset.
+2. Hỏi người dùng đường dẫn `bdd100k_det_yolo_v2.zip` (+ `.zip.sha256.json` cạnh nó) và `car_type_cls_v2.zip` + `truck_type_cls_v2.zip`. Không tự tải dataset.
 3. Chạy **một lệnh** (tạo venv Python 3.11, cài torch 2.11.0 cu128 + `ultralytics==8.4.171`, kiểm môi trường, kiểm sha dataset, smoke, train, đóng gói, chạy gate):
    - Windows PowerShell:
      ```powershell
-     & ".\Phân chia\Integration_Triet_Khang\machine\run_machine.ps1" -DetZip "D:\data\bdd100k_det_yolo_v2.zip" -VtZip "D:\data\vehicle_type_cls_v1.zip" -Author "<tên>"
+     & ".\Phân chia\Integration_Triet_Khang\machine\run_machine.ps1" -DetZip "D:\data\bdd100k_det_yolo_v2.zip" -VtCarZip "D:\data\car_type_cls_v2.zip" -VtTruckZip "D:\data\truck_type_cls_v2.zip" -Author "<tên>"
      ```
    - Linux/WSL:
      ```bash
-     bash "Phân chia/Integration_Triet_Khang/machine/run_machine.sh" --det-zip /data/bdd100k_det_yolo_v2.zip --vt-zip /data/vehicle_type_cls_v1.zip --author "<tên>"
+     bash "Phân chia/Integration_Triet_Khang/machine/run_machine.sh" --det-zip /data/bdd100k_det_yolo_v2.zip --vt-car-zip /data/car_type_cls_v2.zip --vt-truck-zip /data/truck_type_cls_v2.zip --author "<tên>"
      ```
    Thêm `-Batch 8` / `--batch 8` **chỉ khi** báo OOM. Bị ngắt → chạy lại y nguyên lệnh.
 4. Máy này không train segmentation (YOLOv10 không có bản `-seg` chính thức).
-4c. Máy yếu: `-VtZip`/`--vt-zip` train thêm classifier loại thân xe `yolo11s-cls` (VTC-01, dataset/VEHICLE_TYPE.md) sau yolov10s; thiếu pack → bỏ qua, VTC-01 PENDING. Chạy lại cùng lệnh với `-VtZip` khi có pack: yolov10s đã xong sẽ được bỏ qua.
+4c. Máy yếu: `-VtCarZip`/`-VtTruckZip` (`--vt-car-zip`/`--vt-truck-zip`) train thêm 2 classifier loại thân xe `yolo11s-cls-car` + `yolo11s-cls-truck` (VTC-01, protocol/vehicle_type_protocol_v1.json, dataset/VEHICLE_TYPE.md) sau yolov10s; thiếu pack → bỏ qua, VTC-01 PENDING. Chạy lại cùng lệnh khi có pack: yolov10s đã xong sẽ được bỏ qua.
 5. Kết thúc: runner in đường dẫn `~/adas_object_work/handoff_machine_1_light_<thời gian>` và `...gate_report.json`. Báo người dùng: dòng `OVERALL`, trạng thái từng REQ, mAP50-95 từng model, đường dẫn các `best.pt` (trong `manifest.json → external_files`).
 6. Gửi thư mục `handoff_machine_1_light_*` + các `best.pt` cho Triết. Triết gộp 3 máy bằng `Phân chia/Integration_Triet_Khang/machine/submission_tools.py merge`.
 
@@ -54,7 +54,7 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
 - Runtime cuối (RT-01, INT-*) **không** đo ở máy này — chỉ đo trên RTX 4060 laptop.
 
 ## Ghi chú máy này
-detection only (YOLOv10 has no official -seg); the object_rv2 runner also trains yolov10n first as a quick check - n results are not gated; also trains the vehicle-type classifier yolo11s-cls (small, 224 px) on vehicle_type_cls_v1 (VTC-01)
+detection only (YOLOv10 has no official -seg); the object_rv2 runner also trains yolov10n first as a quick check - n results are not gated; also trains the vehicle-type classifiers yolo11s-cls-car / -truck (VTC-01, protocol/vehicle_type_protocol_v1.json)
 
 ## Luật bắt buộc (không được vi phạm)
 - Không sửa `src/adas_baselines/contracts.py`, `pipeline.py`, class order, evaluator, `Phân chia/Integration_Triet_Khang/protocol/*.json`, `Phân chia/Integration_Triet_Khang/contracts/*`. Cần đổi thì báo Quân.

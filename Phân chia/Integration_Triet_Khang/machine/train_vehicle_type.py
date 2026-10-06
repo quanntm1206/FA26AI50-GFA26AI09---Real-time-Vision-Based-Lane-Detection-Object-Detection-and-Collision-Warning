@@ -1,7 +1,8 @@
-"""Train + evaluate the vehicle body-type classifier (protocol/train_protocol_v1.json "vehicle_type") -> result JSON for VTC-01.
+"""Train + evaluate ONE vehicle body-type classifier head (protocol/vehicle_type_protocol_v1.json) -> result JSON for VTC-01.
 
 Usage:
-  python train_vehicle_type.py --data <work>/datasets/vehicle_type_cls --pack-zip <vehicle_type_cls_v1.zip> --out <work>/results
+  python train_vehicle_type.py --head car   --data <work>/datasets/car_type_cls   --pack-zip <car_type_cls_v2.zip>   --out <work>/results
+  python train_vehicle_type.py --head truck --data <work>/datasets/truck_type_cls --pack-zip <truck_type_cls_v2.zip> --out <work>/results
   ... --resume   continue an interrupted run (same --out)      ... --smoke   1 epoch on 1 % data (machine check, not a result)
 --data is the extracted pack root (setup_pack.py writes .pack_sha256 there). Evaluation predicts EVERY val image with best.pt and
 reports top-1/top-5, per-class accuracy, per-class count and the confusion matrix (rows = true class, columns = predicted).
@@ -15,10 +16,10 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from train_handoff import PROTOCOL, PROTOCOL_FILE, environment, sha256, this_machine, training_finished
+from train_handoff import PACKAGE, environment, sha256, this_machine, training_finished
 
-VT = PROTOCOL["vehicle_type"]
-MODEL = Path(VT["models"][0]).stem  # yolo11s-cls
+VT_FILE = PACKAGE / "protocol" / "vehicle_type_protocol_v1.json"  # train_protocol_v1.json is frozen (detection results pin its sha)
+VT = json.loads(VT_FILE.read_text(encoding="utf-8"))
 
 
 def evaluate(predict, classes: list[str], val_dir: Path, batch: int = 64) -> dict:
@@ -43,6 +44,7 @@ def evaluate(predict, classes: list[str], val_dir: Path, batch: int = 64) -> dic
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--head", required=True, choices=sorted(VT["heads"]))
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--pack-zip", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
@@ -61,11 +63,13 @@ def main(argv: list[str] | None = None) -> int:
     marker = root / ".pack_sha256"
     if not (marker.is_file() and marker.read_text(encoding="utf-8").strip() == pack_sha):
         raise SystemExit(f"{root} was not set up from {a.pack_zip.name} by setup_pack.py (.pack_sha256 missing or different)")
+    head = VT["heads"][a.head]
+    model_id, weights = head["run_name"], head["weights"]
     classes = sorted(d.name for d in (root / "train").iterdir() if d.is_dir())
-    if classes != sorted(d.name for d in (root / "val").iterdir() if d.is_dir()):
-        raise SystemExit("train/ and val/ class folders differ")
+    if classes != sorted(d.name for d in (root / "val").iterdir() if d.is_dir()) or classes != head["classes"]:
+        raise SystemExit(f"pack class folders {classes} != protocol head classes {head['classes']}")
 
-    name = f"{MODEL}_seed{VT['train']['seed']}" + ("_smoke" if a.smoke else "")
+    name = f"{model_id}_seed{VT['train']['seed']}" + ("_smoke" if a.smoke else "")
     a.out.mkdir(parents=True, exist_ok=True)
     result_path = a.out / f"result_{name}.json"
     if result_path.exists():
@@ -93,7 +97,6 @@ def main(argv: list[str] | None = None) -> int:
 
     from ultralytics import YOLO
 
-    weights = f"{MODEL}.pt"
     t0 = time.time()
     if training_finished(last, best):
         print(f"training already finished for {name}; evaluation only")
@@ -120,9 +123,10 @@ def main(argv: list[str] | None = None) -> int:
     if sorted(names.values()) != classes:
         raise SystemExit(f"model classes {sorted(names.values())} != pack classes {classes}")
     metrics = evaluate(predict, classes, root / "val")
-    result = {"schema": "vehicle-type-result-v1", "model": MODEL, "run_name": name, "smoke": a.smoke,
+    result = {"schema": "vehicle-type-result-v2", "model": model_id, "head": a.head, "run_name": name, "smoke": a.smoke,
+              "applies_to_detector_classes": head["applies_to_detector_classes"],
               "created_utc": datetime.now(timezone.utc).isoformat(), "environment": environment(),
-              "protocol_sha256": sha256(PROTOCOL_FILE), "overrides": overrides, "dataset_pack_sha256": pack_sha,
+              "protocol_sha256": sha256(VT_FILE), "overrides": overrides, "dataset_pack_sha256": pack_sha,
               "pretrained_weights_sha256": sha256(pre) if pre.is_file() else None, "machine": this_machine(), "classes": classes,
               "params": sum(p.numel() for p in model.model.parameters()), "metrics_val": metrics,
               "best_pt": {"path": str(best), "bytes": best.stat().st_size, "sha256": sha256(best)}, "train_wall_s": round(train_s, 1)}

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # One-command runner for the Object part on THIS machine branch (Linux / WSL). Same steps as run_machine.ps1.
-#   bash run_machine.sh --det-zip /data/bdd100k_det_yolo_v2.zip [--seg-zip /data/bdd100k_insseg_yolo_v1.zip] [--vt-zip /data/vehicle_type_cls_v1.zip] [--kitti /data/KITTI/Tracking] --author Triet
+#   bash run_machine.sh --det-zip /data/bdd100k_det_yolo_v2.zip [--seg-zip /data/bdd100k_insseg_yolo_v1.zip] [--vt-car-zip /data/car_type_cls_v2.zip --vt-truck-zip /data/truck_type_cls_v2.zip] [--kitti /data/KITTI/Tracking] --author Triet
 #        [--work-dir ~/adas_object_work] [--device 0] [--batch 8 only on OOM] [--workers 4 if RAM is short] [--skip-smoke] [--skip-install] [--skip-preflight]
 #   bash run_machine.sh --setup-only --author x      # only venv + deps + env gate (common RTX 4060 machine / base branch)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; PKG="$(dirname "$HERE")"
-DET_ZIP=""; SEG_ZIP=""; VT_ZIP=""; KITTI=""; AUTHOR=""; WORK="$HOME/adas_object_work"; DEVICE=0; BATCH=0; WORKERS=0
+DET_ZIP=""; SEG_ZIP=""; VT_CAR_ZIP=""; VT_TRUCK_ZIP=""; KITTI=""; AUTHOR=""; WORK="$HOME/adas_object_work"; DEVICE=0; BATCH=0; WORKERS=0
 SMOKE=1; INSTALL=1; PREFLIGHT=1; SETUP_ONLY=0
 while [ $# -gt 0 ]; do case "$1" in
-  --det-zip) DET_ZIP="$2"; shift 2;; --seg-zip) SEG_ZIP="$2"; shift 2;; --vt-zip) VT_ZIP="$2"; shift 2;; --kitti) KITTI="$2"; shift 2;;
+  --det-zip) DET_ZIP="$2"; shift 2;; --seg-zip) SEG_ZIP="$2"; shift 2;; --vt-car-zip) VT_CAR_ZIP="$2"; shift 2;; --vt-truck-zip) VT_TRUCK_ZIP="$2"; shift 2;; --kitti) KITTI="$2"; shift 2;;
   --author) AUTHOR="$2"; shift 2;; --work-dir) WORK="$2"; shift 2;; --device) DEVICE="$2"; shift 2;; --batch) BATCH="$2"; shift 2;; --workers) WORKERS="$2"; shift 2;;
   --skip-smoke) SMOKE=0; shift;; --skip-install) INSTALL=0; shift;; --skip-preflight) PREFLIGHT=0; shift;;
   --setup-only) SETUP_ONLY=1; shift;; *) echo "unknown arg $1"; exit 2;; esac; done
@@ -51,19 +51,20 @@ if printf '%s\n' "${MODELS[@]}" | grep -q -- '-seg$'; then
   if [ -n "$SEG_ZIP" ] && [ -f "$SEG_ZIP" ]; then SEG_YAML="$("$PY" "$HERE/setup_pack.py" --zip "$SEG_ZIP" --dest "$DATASETS" | tail -1)"
   else echo "WARNING: no --seg-zip: segmentation models skipped (SEG-01/02 stay PENDING). See dataset/BDD100K_INSSEG.md"; fi
 fi
-VT_ROOT=""
-if printf '%s
-' "${MODELS[@]}" | grep -q -- '-cls$'; then
-  if [ -n "$VT_ZIP" ] && [ -f "$VT_ZIP" ]; then VT_ROOT="$("$PY" "$HERE/setup_pack.py" --zip "$VT_ZIP" --dest "$DATASETS" | tail -1)"
-  else echo "WARNING: no --vt-zip: vehicle-type classifier skipped (VTC-01 stays PENDING). See dataset/VEHICLE_TYPE.md"; fi
-fi
+declare -A VT_ROOT VT_ZIPS=([car]="$VT_CAR_ZIP" [truck]="$VT_TRUCK_ZIP")
+for h in car truck; do
+  if printf '%s\n' "${MODELS[@]}" | grep -q -- "-cls-$h$"; then
+    if [ -n "${VT_ZIPS[$h]}" ] && [ -f "${VT_ZIPS[$h]}" ]; then VT_ROOT[$h]="$("$PY" "$HERE/setup_pack.py" --zip "${VT_ZIPS[$h]}" --dest "$DATASETS" | tail -1)"
+    else echo "WARNING: no --vt-$h-zip: $h vehicle-type classifier skipped (VTC-01 stays PENDING). See dataset/VEHICLE_TYPE.md"; fi
+  fi
+done
 EXTRA=(--device "$DEVICE"); [ "$BATCH" -gt 0 ] && EXTRA+=(--batch "$BATCH"); [ "$WORKERS" -gt 0 ] && EXTRA+=(--workers "$WORKERS")
 cd "$RESULTS"   # official pretrained weights download here; their sha256 goes into the result JSON
 [ "$SMOKE" = 1 ] && "$PY" "$HERE/train_handoff.py" --model "${MODELS[0]}" --data "$DET_YAML" --pack-zip "$DET_ZIP" --out "$RESULTS" --smoke "${EXTRA[@]}"
 for m in "${MODELS[@]}"; do
-  if [[ "$m" == *-cls ]]; then
-    [ -n "$VT_ROOT" ] || continue
-    "$PY" "$HERE/train_vehicle_type.py" --data "$VT_ROOT" --pack-zip "$VT_ZIP" --out "$RESULTS" --resume "${EXTRA[@]}"
+  if [[ "$m" == *-cls-* ]]; then
+    h="${m##*-cls-}"; [ -n "${VT_ROOT[$h]:-}" ] || continue
+    "$PY" "$HERE/train_vehicle_type.py" --head "$h" --data "${VT_ROOT[$h]}" --pack-zip "${VT_ZIPS[$h]}" --out "$RESULTS" --resume "${EXTRA[@]}"
   elif [[ "$m" == *-seg ]]; then
     [ -n "$SEG_YAML" ] || continue
     "$PY" "$HERE/train_handoff.py" --model "$m" --data "$SEG_YAML" --pack-zip "$SEG_ZIP" --out "$RESULTS" --resume "${EXTRA[@]}"

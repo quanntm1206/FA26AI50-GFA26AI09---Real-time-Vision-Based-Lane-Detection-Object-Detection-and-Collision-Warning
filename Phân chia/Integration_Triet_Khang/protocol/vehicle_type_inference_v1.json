@@ -1,0 +1,7 @@
+{
+  "schema": "handoff-vehicle-type-inference-v1",
+  "status": "pending",
+  "note": "Runtime gating for machine/vehicle_type_infer.py. Chosen on the BDD100K val SILVER set (dataset/VEHICLE_TYPE.md, AI-annotated, not human-verified) AFTER the v2 heads are trained; kept out of vehicle_type_protocol_v1.json so tuning it never changes the training protocol sha.",
+  "min_box_height_px": null,
+  "min_confidence": {"car": null, "truck": null}
+}

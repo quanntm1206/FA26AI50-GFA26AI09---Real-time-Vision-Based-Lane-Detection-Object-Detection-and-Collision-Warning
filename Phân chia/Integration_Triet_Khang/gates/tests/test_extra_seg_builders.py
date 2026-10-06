@@ -249,3 +249,68 @@ def test_vehicle_type_evaluate_bookkeeping(tmp_path):
     m = tv.evaluate(fake, ["sedan", "suv"], tmp_path)
     assert m["top1"] == pytest.approx(3 / 5) and m["top5"] == 1.0 and m["n_val"] == 5
     assert m["per_class_accuracy"] == {"sedan": 1.0, "suv": 0.0} and m["confusion_matrix"] == [[3, 0], [2, 0]]
+
+
+def test_dashcam_degradation_is_deterministic_and_shape_preserving():
+    import build_vehicle_type_cls_v2 as V2
+    img = np.random.default_rng(0).integers(0, 255, (120, 200, 3), dtype=np.uint8)
+    a, ops_a = V2.degrade(img, V2.rng_for("x"))
+    b, ops_b = V2.degrade(img, V2.rng_for("x"))
+    assert a.shape == img.shape and ops_a == ops_b and np.array_equal(a, b) and ops_a
+    night = V2.degrade(img, V2.rng_for(next(k for k in map(str, range(500)) if "night" in V2.degrade(img, V2.rng_for(k))[1])))[0]
+    assert night.mean() < img.mean() * 0.6
+
+
+def test_car_head_pack_size_groups_and_clean_val(tmp_path):
+    scipy_io = pytest.importorskip("scipy.io")
+    import build_vehicle_type_cls_v2 as V2
+    data = tmp_path / "Đồ án" / "data"
+    (data / "misc").mkdir(parents=True)
+    names = np.empty((1, 4), dtype=object)
+    for i, n in enumerate(["sedan", "SUV", "pickup", "minibus"]):
+        names[0, i] = np.array([n])
+    scipy_io.savemat(str(data / "misc" / "car_type.mat"), {"types": names})
+    attrs = ["model_id maximum_speed displacement door_number seat_number type"] + [f"{m} 200 2.0 4 5 {(m % 4) + 1}" for m in range(1, 401)]
+    (data / "misc" / "attributes.txt").write_text("\n".join(attrs) + "\n", encoding="utf-8")
+    img = cv2.imencode(".jpg", np.full((120, 200, 3), 120, np.uint8))[1].tobytes()
+    for m in range(1, 401):
+        d_img, d_lab = data / "image" / "3" / str(m) / "2015", data / "label" / "3" / str(m) / "2015"
+        d_img.mkdir(parents=True)
+        d_lab.mkdir(parents=True)
+        (d_img / "a.jpg").write_bytes(img)
+        (d_lab / "a.txt").write_text("2\n1\n21 11 180 110\n", encoding="utf-8")
+    info = V2.build("car", tmp_path / "car_type_cls_v2.zip", compcars=data)
+    assert info["classes"] == ["low", "minibus_van", "pickup", "tall"]
+    assert 0.3 < info["notes"]["train_degraded"] / sum(v for k, v in info["counts"].items() if k.startswith("train/")) < 0.7
+    with zipfile.ZipFile(tmp_path / "car_type_cls_v2.zip") as z:
+        vals = [n for n in z.namelist() if "/val/" in n and n.endswith(".jpg")]
+        crop = cv2.imdecode(np.frombuffer(z.read(vals[0]), np.uint8), 1)
+    assert abs(float(crop.mean()) - 120) < 3                         # validation crops are never degraded
+
+
+def test_vehicle_type_runtime_gating_rule():
+    import sys as _s
+    _s.path.insert(0, str(Path(__file__).resolve().parents[2] / "machine"))
+    vi = pytest.importorskip("vehicle_type_infer")
+    thr = {"min_box_height_px": 80, "min_confidence": {"car": 0.6, "truck": 0.5}}
+    ok = vi.decide("car", 120, "tall", 0.9, thr, "yolo11s-cls-car")
+    assert ok == {"label": "tall", "confidence": 0.9, "model_id": "yolo11s-cls-car"}
+    assert vi.decide("car", 60, "tall", 0.99, thr, "m") is None            # box too small
+    assert vi.decide("car", 120, "tall", 0.55, thr, "m") is None           # not confident enough
+    assert vi.decide("bus", 300, "tall", 0.99, thr, "m") is None           # no head for this detector class
+    assert vi.decide("truck", 200, "work_van", 0.5, thr, "m")["label"] == "work_van"
+    with pytest.raises(ValueError):
+        vi.decide("car", 120, "articulated_truck", 0.9, thr, "m")          # a car head can never emit truck types
+    with pytest.raises(SystemExit):
+        vi.load_thresholds()                                               # still pending until chosen on the silver set
+
+
+def test_silver_threshold_rule():
+    ev = pytest.importorskip("eval_vehicle_type_silver")
+    rows = ([{"silver": "low", "pred": "low", "conf": 0.9, "box_h": 120} for _ in range(8)]
+            + [{"silver": "low", "pred": "tall", "conf": 0.4, "box_h": 60} for _ in range(4)]
+            + [{"silver": None, "pred": "tall", "conf": 0.2, "box_h": 50}])
+    t = ev.choose_thresholds(rows)
+    assert t["meets_target"] and t["accuracy"] == 1.0 and t["n_kept"] == 8
+    assert (t["min_box_height_px"], t["min_confidence"]) == (48, 0.5)   # largest coverage, then lowest height/conf
+    assert ev.accuracy(rows) == {"n_labelled": 12, "n_unsure": 1, "accuracy": 8 / 12}

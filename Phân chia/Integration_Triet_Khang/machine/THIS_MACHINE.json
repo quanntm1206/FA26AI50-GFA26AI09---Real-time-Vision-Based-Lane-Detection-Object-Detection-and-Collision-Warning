@@ -1,4 +1,4 @@
 {
   "machine": "machine_1_light",
-  "note": "YẾU (weakest GPU, >= 8 GB VRAM) -> yolov10s, yolo11s-cls; branch object/machine-1-light-yolov10s"
+  "note": "YẾU (weakest GPU, >= 8 GB VRAM) -> yolov10s, yolo11s-cls-car, yolo11s-cls-truck; branch object/machine-1-light-yolov10s"
 }
