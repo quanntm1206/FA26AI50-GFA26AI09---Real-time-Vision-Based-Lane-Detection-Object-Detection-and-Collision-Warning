@@ -303,3 +303,14 @@ def test_vehicle_type_runtime_gating_rule():
         vi.decide("car", 120, "articulated_truck", 0.9, thr, "m")          # a car head can never emit truck types
     with pytest.raises(SystemExit):
         vi.load_thresholds()                                               # still pending until chosen on the silver set
+
+
+def test_silver_threshold_rule():
+    ev = pytest.importorskip("eval_vehicle_type_silver")
+    rows = ([{"silver": "low", "pred": "low", "conf": 0.9, "box_h": 120} for _ in range(8)]
+            + [{"silver": "low", "pred": "tall", "conf": 0.4, "box_h": 60} for _ in range(4)]
+            + [{"silver": None, "pred": "tall", "conf": 0.2, "box_h": 50}])
+    t = ev.choose_thresholds(rows)
+    assert t["meets_target"] and t["accuracy"] == 1.0 and t["n_kept"] == 8
+    assert (t["min_box_height_px"], t["min_confidence"]) == (48, 0.5)   # largest coverage, then lowest height/conf
+    assert ev.accuracy(rows) == {"n_labelled": 12, "n_unsure": 1, "accuracy": 8 / 12}
