@@ -39,6 +39,9 @@ MARGIN = 0.08
 MIOTCD_TO_TYPE = {"pickup_truck": "pickup", "work_van": "work_van", "single_unit_truck": "single_unit_truck",
                   "articulated_truck": "articulated_truck"}
 VIEWPOINTS = {-1: "uncertain", 1: "front", 2: "rear", 3: "side", 4: "front_side", 5: "rear_side"}
+# CompCars has 12 types, several with only 13-22 car models. The classifier exists to pick a SIZE prior, so body types of
+# similar dimensions are merged (recorded in PACK_MANIFEST.json -> type_merge); unlisted types keep their own class.
+TYPE_MERGE = {"fastback": "sedan", "estate": "sedan", "crossover": "suv", "convertible": "sports", "hardtop_convertible": "sports"}
 
 
 def sha256(p: Path) -> str:
@@ -114,11 +117,11 @@ def add_compcars(z: zipfile.ZipFile, data: Path, counts: Counter, notes: Counter
             notes["compcars_tiny_box"] += 1
             continue
         split = "val" if is_val_model(model) else "train"
-        cls = types[t]
+        cls = TYPE_MERGE.get(types[t], types[t])
         z.writestr(f"{ROOT}/{split}/{cls}/cc_{make}_{model}_{rel.parts[2]}_{lab.stem}.jpg", jpg)
         counts[f"{split}/{cls}"] += 1
         notes[f"viewpoint_{VIEWPOINTS.get(view, 'other')}"] += 1
-    return {"type_names": types, "val_split": "15 % of model_ids by sha256 hash (unseen models in val)"}
+    return {"type_names": types, "type_merge": TYPE_MERGE, "val_split": "15 % of model_ids by sha256 hash (unseen models in val)"}
 
 
 def add_miotcd(z: zipfile.ZipFile, tar_path: Path, counts: Counter, notes: Counter) -> None:
