@@ -59,13 +59,69 @@
     },
     "vehicle_type_cls_v1": {
       "file": "vehicle_type_cls_v1.zip",
-      "sha256": "PENDING_PACK_BUILD",
+      "sha256": "6dd2e6675ba6b584f0fffb53a05eb56739ff1bb6b181fa24e5ac87127a2319fe",
       "builder": "dataset/build_vehicle_type_cls_v1.py",
       "label_source": "CompCars car type (misc/attributes.txt + car_type.mat) on official bboxes; MIO-TCD work_van / single_unit_truck / articulated_truck (+ pickup_truck -> pickup)",
       "sources": {
         "compcars": "https://mmlab.ie.cuhk.edu.hk/datasets/comp_cars/ (instruction.txt: data.zip + data.z01-z22)",
         "miotcd": "https://tcd.miovision.com/static/dataset/MIO-TCD-Localization.tar"
-      }
+      },
+      "bytes": 2802240648,
+      "classes": [
+        "articulated_truck",
+        "hatchback",
+        "minibus",
+        "mpv",
+        "pickup",
+        "sedan",
+        "single_unit_truck",
+        "sports",
+        "suv",
+        "work_van"
+      ],
+      "train_val": {
+        "articulated_truck": [
+          8214,
+          972
+        ],
+        "hatchback": [
+          13818,
+          2231
+        ],
+        "minibus": [
+          3807,
+          692
+        ],
+        "mpv": [
+          4818,
+          843
+        ],
+        "pickup": [
+          1608,
+          268
+        ],
+        "sedan": [
+          28067,
+          5887
+        ],
+        "single_unit_truck": [
+          5050,
+          543
+        ],
+        "sports": [
+          7276,
+          2119
+        ],
+        "suv": [
+          17374,
+          3338
+        ],
+        "work_van": [
+          7636,
+          845
+        ]
+      },
+      "known_limitation": "CompCars data.z02 unavailable (Drive quota, Dropbox removed) -> 5,693 typed images missing, clustered by make/model; truck/van types only from MIO-TCD surveillance views"
     }
   }
 }

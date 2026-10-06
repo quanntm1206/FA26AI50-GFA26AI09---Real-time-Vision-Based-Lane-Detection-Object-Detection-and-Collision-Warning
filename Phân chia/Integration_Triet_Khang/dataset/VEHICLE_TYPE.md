@@ -9,7 +9,7 @@ Luồng: detector (`car` / `truck` / `bus`) → cắt từng xe → `yolo11s-cls
 | Model | `yolo11s-cls.pt` (Ultralytics chính thức), imgsz 224, 30 epoch, patience 10, batch 64, SGD lr0 0.01, seed 17 — block `vehicle_type` của `protocol/train_protocol_v1.json` |
 | Máy train | máy YẾU (`object/machine-1-light-yolov10s`), sau yolov10s |
 | Pack | `vehicle_type_cls_v1.zip` (registry `vehicle_type_cls_v1`), builder `dataset/build_vehicle_type_cls_v1.py` |
-| Nguồn | **CompCars** web-nature (loại xe chính thức của từng mẫu xe: MPV, SUV, hatchback, sedan, minibus, fastback, estate, pickup, sports, crossover, convertible, hardtop convertible — tên lấy từ `misc/car_type.mat`), cắt theo bbox chính thức; **MIO-TCD** cho `work_van`, `single_unit_truck`, `articulated_truck` (+ `pickup_truck` gộp vào `pickup`) |
+| Nguồn | **CompCars** web-nature (loại xe chính thức của từng mẫu xe: MPV, SUV, hatchback, sedan, minibus, fastback, estate, pickup, sports, crossover, convertible, hardtop convertible — tên lấy từ `misc/car_type.mat`), cắt theo bbox chính thức; **MIO-TCD** chỉ cho `work_van`, `single_unit_truck`, `articulated_truck` (KHÔNG lấy `pickup_truck` của MIO-TCD: class pickup sẽ thành ~96 % ảnh camera giám sát góc cao → model học theo miền ảnh thay vì hình dáng xe) |
 | Chia val | CompCars theo **mẫu xe** (15 % model_id, hash cố định) → val đo khả năng nhận loại trên mẫu xe chưa thấy; MIO-TCD theo id ảnh % 10 |
 | Kết quả | `vehicle_type/result_yolo11s-cls_seed17.json`: top-1/top-5, độ chính xác từng class, số ảnh val từng class, confusion matrix (dòng = loại thật) — predict trên TOÀN BỘ ảnh val |
 
@@ -25,3 +25,8 @@ instruction.txt. File công khai trên Google Drive hay báo "Quota exceeded" �
 cd "Phân chia\Integration_Triet_Khang\dataset"
 python build_vehicle_type_cls_v1.py --compcars "E:\Đồ án\data\staging\CompCars\data" --miotcd-tar <MIO-TCD-Localization.tar> --out "E:\Đồ án\data\packages\vehicle_type_cls_v1.zip"
 ```
+
+## Kết quả build và giới hạn đã biết
+- CompCars: thiếu `data.z02` (Drive tác giả báo Quota exceeded, Dropbox đã gỡ file) → 7878 file không giải nén được; builder ghi `compcars_missing_image` trong PACK_MANIFEST. Ảnh thiếu tập trung theo vài hãng/mẫu xe (không ngẫu nhiên).
+- 3 loại xe tải/van chỉ có ảnh MIO-TCD (camera giám sát) → dùng classifier theo class detector: detection `car` chỉ chọn trong các loại xe con (sedan, suv, hatchback, mpv, minibus, sports, pickup), detection `truck` chỉ chọn trong pickup/work_van/single_unit_truck/articulated_truck.
+- Gộp loại theo kích thước: fastback, estate → sedan; crossover → suv; convertible, hardtop convertible → sports.
