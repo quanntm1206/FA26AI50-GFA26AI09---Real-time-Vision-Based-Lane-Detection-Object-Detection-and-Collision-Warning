@@ -2,7 +2,7 @@
 checks (detection: object-rv2-result-v1 fields; segmentation: contracts/seg_result_v1.schema.json).
 
 Usage:
-  python train_handoff.py --model yolo11s --data <det data.yaml> --pack-zip <bdd100k_det_yolo_v1.zip> --out <work>/results
+  python train_handoff.py --model yolo11s --data <det data.yaml> --pack-zip <bdd100k_det_yolo_v2.zip> --out <work>/results
   python train_handoff.py --model yolo11s-seg --data <insseg data.yaml> --pack-zip <bdd100k_insseg_yolo_v1.zip> --out ...
   ... --resume   continue an interrupted run (same --out)      ... --smoke   1 epoch on 1 % data (machine check, not a result)
 Never overwrites a finished result_<model>_seed17.json. Logic follows object_rv2/common/train_one.py.
@@ -107,14 +107,18 @@ def main(argv: list[str] | None = None) -> int:
     pack_sha = json.loads(side.read_text(encoding="utf-8"))["sha256"] if side.is_file() else None
     if not pack_sha:
         raise SystemExit(f"missing {side}")
-
-    from ultralytics import YOLO
-    from ultralytics.utils.torch_utils import get_flops
+    data_marker = a.data.resolve().parent / ".pack_sha256"  # written by setup_pack.py after a verified extraction
+    if not (data_marker.is_file() and data_marker.read_text(encoding="utf-8").strip() == pack_sha):
+        raise SystemExit(f"{a.data} was not set up from {a.pack_zip.name} by setup_pack.py (.pack_sha256 missing or different); "
+                         "never train on a dataset folder that was not extracted from the registered zip")
 
     name = f"{a.model}_seed{PROTOCOL['train']['seed']}" + ("_smoke" if a.smoke else "")
     a.out.mkdir(parents=True, exist_ok=True)
     result_path = a.out / f"result_{name}.json"
     if result_path.exists():
+        done_sha = json.loads(result_path.read_text(encoding="utf-8")).get("dataset_pack_sha256")
+        if done_sha != pack_sha:
+            raise SystemExit(f"{result_path} was trained on another pack ({done_sha}); move {a.out} aside (never delete or overwrite) and re-run")
         print(f"already finished: {result_path}")
         return 0
     hp = dict(PROTOCOL["train"])
@@ -130,6 +134,15 @@ def main(argv: list[str] | None = None) -> int:
     project = a.out / "runs"
     last, best = project / name / "weights" / "last.pt", project / name / "weights" / "best.pt"
     weights = f"{a.model}.pt"
+    run_marker = project / f"{name}.pack_sha256"  # which pack this run directory belongs to (checked before resume/reuse)
+    if (project / name).exists() and not (run_marker.is_file() and run_marker.read_text(encoding="utf-8").strip() == pack_sha):
+        raise SystemExit(f"{project / name} was not trained on {a.pack_zip.name} ({pack_sha}); move {a.out} aside (never delete) and re-run")
+    project.mkdir(parents=True, exist_ok=True)
+    run_marker.write_text(pack_sha, encoding="utf-8")
+
+    from ultralytics import YOLO
+    from ultralytics.utils.torch_utils import get_flops
+
     t0 = time.time()
     if training_finished(last, best):
         print(f"training already finished for {name}; validation only")

@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import (BDD_CLASSES, DET_MODELS, PROTOCOL, SEG_CLASSES, SEG_MODELS, ULTRALYTICS_PIN, class_mapping, insseg_pack_sha, load_json,  # noqa: E402
+from common import (BDD_CLASSES, DET_MODELS, PROTOCOL, SEG_CLASSES, SEG_MODELS, ULTRALYTICS_PIN, class_mapping, det_pack_sha, insseg_pack_sha, load_json,  # noqa: E402
                     sha256)
 
 FAKE = "SYNTHETIC_FIXTURE_NOT_A_RESULT"
@@ -92,6 +92,7 @@ def write_triet(sub: Path) -> None:
         _w(sub / "detection" / f"result_{m}_seed17.json", {
             "schema": "object-rv2-result-v1", "model": m, "run_name": f"{m}_seed17", "smoke": False, "environment": env,
             "protocol_sha256": proto, "overrides": {}, "params_fused": 7_000_000, "gflops_fused": 21.0, "note": FAKE,
+            "dataset_pack_sha256": det_pack_sha() if len(det_pack_sha()) == 64 else H64,
             "metrics_val": {"mAP50": 0.5, "mAP50_95": 0.3, "precision": 0.6, "recall": 0.5,
                             "per_class_mAP50_95": {c: 0.3 for c in BDD_CLASSES}},
             "best_pt": {"path": "external", "bytes": 1, "sha256": H64}})

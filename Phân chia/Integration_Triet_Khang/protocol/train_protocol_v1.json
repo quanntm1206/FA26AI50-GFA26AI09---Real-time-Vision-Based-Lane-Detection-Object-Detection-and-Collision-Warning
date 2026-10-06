@@ -29,11 +29,12 @@
       "yolov8s.pt"
     ],
     "dataset_pack": {
-      "file": "E:\\Đồ án\\data\\packages\\bdd100k_det_yolo_v1.zip",
-      "sha256": "49948bc88abe3a81fb7337bd14dc63cd07978035c0f91fcc931843f6f2dc84cc",
+      "registry_key": "bdd100k_det_yolo_v2",
+      "sha256": "see protocol/dataset_registry_v1.json packs.bdd100k_det_yolo_v2",
       "train_images": 69863,
       "val_images": 10000,
-      "test_used": false
+      "test_used": false,
+      "note": "v1 (sha 49948bc8...) was INVALID (no pedestrian/motorcycle/bicycle boxes); every result trained on it is rejected by DET-01"
     },
     "classes": [
       "pedestrian",

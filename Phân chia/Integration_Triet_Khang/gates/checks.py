@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Callable
 
 from common import (ASSIGNMENT, BDD_CLASSES, DET_MODELS, FAIL, MACHINE_ROLES, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS,
-                    ULTRALYTICS_PIN, Result, accepted_protocol_shas, class_mapping, final_or_provisional, insseg_pack_sha,
+                    ULTRALYTICS_PIN, DET_PACK_KEY, Result, accepted_protocol_shas, class_mapping, det_pack_sha, final_or_provisional, insseg_pack_sha,
                     load_json, load_jsonl, role_models, schema_errors, sha256)
 
 T = THRESHOLDS
@@ -58,7 +58,7 @@ def env_01(sub: Path, role: str) -> Result:
 
 # ----------------------------------------------------------------------------------------------------- Triết
 _DET_KEYS = ("schema", "model", "run_name", "smoke", "environment", "protocol_sha256", "overrides", "metrics_val",
-             "best_pt", "params_fused", "gflops_fused")
+             "best_pt", "params_fused", "gflops_fused", "dataset_pack_sha256")
 
 
 def _det_results(sub: Path, models=DET_MODELS) -> dict[str, dict]:
@@ -75,7 +75,7 @@ def det_01(sub: Path, role: str) -> Result:
     res = _det_results(sub, models)
     if len(res) < len(models):
         return Result("DET-01", PENDING, [f"missing detection/result_{m}_seed17.json" for m in models if m not in res])
-    det, protos = [], accepted_protocol_shas()
+    det, protos, pack_sha = [], accepted_protocol_shas(), det_pack_sha()
     for m, r in res.items():
         miss = [k for k in _DET_KEYS if k not in r]
         if miss:
@@ -89,7 +89,13 @@ def det_01(sub: Path, role: str) -> Result:
             det.append(f"{m}: ultralytics {r['environment'].get('ultralytics')} != {ULTRALYTICS_PIN}")
         if set(r["overrides"]) - {"batch", "workers"}:
             det.append(f"{m}: forbidden overrides {sorted(set(r['overrides']) - {'batch', 'workers'})}")
-    return Result("DET-01", FAIL if det else PASS, det)
+        if pack_sha != "PENDING_PACK_BUILD" and r.get("dataset_pack_sha256") != pack_sha:
+            det.append(f"{m}: dataset_pack_sha256 {r.get('dataset_pack_sha256')} != registered {DET_PACK_KEY} {pack_sha}")
+    if det:
+        return Result("DET-01", FAIL, det)
+    if pack_sha == "PENDING_PACK_BUILD":
+        return Result("DET-01", PENDING, [f"results valid but the {DET_PACK_KEY} sha is not registered in protocol/dataset_registry_v1.json yet"])
+    return Result("DET-01", PASS, [])
 
 
 def det_02(sub: Path, role: str) -> Result:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # One-command runner for the Object part on THIS machine branch (Linux / WSL). Same steps as run_machine.ps1.
-#   bash run_machine.sh --det-zip /data/bdd100k_det_yolo_v1.zip [--seg-zip /data/bdd100k_insseg_yolo_v1.zip] [--kitti /data/KITTI/Tracking] --author Triet
+#   bash run_machine.sh --det-zip /data/bdd100k_det_yolo_v2.zip [--seg-zip /data/bdd100k_insseg_yolo_v1.zip] [--kitti /data/KITTI/Tracking] --author Triet
 #        [--work-dir ~/adas_object_work] [--device 0] [--batch 8 only on OOM] [--workers 4 if RAM is short] [--skip-smoke] [--skip-install] [--skip-preflight]
 #   bash run_machine.sh --setup-only --author x      # only venv + deps + env gate (common RTX 4060 machine / base branch)
 set -euo pipefail
