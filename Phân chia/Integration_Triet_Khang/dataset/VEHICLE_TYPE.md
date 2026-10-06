@@ -52,3 +52,17 @@ top-1 **0.788**, top-5 0.998, trung bình theo class 0.776.
 (hatchback/sedan/sports) → sai số chiều cao nhỏ; nhầm SUV ↔ sedan (chênh chiều cao lớn) thấp hơn (suv→sedan 198/3,338).
 Fusion nên dùng `confidence` của `vehicle_type` để trộn prior theo loại với prior chung khi classifier không chắc.
 Con số trên là trên ảnh CompCars/MIO-TCD, CHƯA kiểm trên crop xe thật từ camera hành trình (BDD) — cần làm trước khi báo cáo.
+
+## Kiểm trên crop xe BDD100K val (2026-10-06) — KẾT LUẬN: classifier v1 CHƯA dùng được cho camera hành trình
+BDD không có nhãn loại thân xe → dùng chỉ số thay thế trên 3,000 crop (2,801 box `car`, 199 `truck`; không bị che/cắt, cao ≥ 48 px):
+- **66 % box `car` bị đoán là loại xe tải** (articulated_truck 725, work_van 626, single_unit_truck 495); lưới ảnh cho thấy
+  phần lớn là xe con ban đêm/nhòe → model học "ảnh mờ/tối = xe tải" vì các class xe tải chỉ có ảnh camera giám sát MIO-TCD (G1).
+- Độ tin cậy top-1 trung vị: 0.99 trên val CompCars/MIO-TCD → 0.72 trên BDD; 20 % crop BDD < 0.5 (val: 2 %);
+  theo chiều cao box: 48–80 px 0.67, 80–150 px 0.71, ≥ 150 px 0.85 (G2).
+- Overfit theo mẫu xe: train loss 1.00 → 0.12, val loss 0.85 → 1.18, early stop epoch 28 (G3).
+- Crop rõ nét ban ngày nhìn từ sau: `sedan` đúng khi kiểm bằng mắt.
+Script: `vt_bdd_probe.py` (bản chạy nằm trong scratchpad phiên 2026-10-06).
+
+Hướng sửa (v2): tách file protocol riêng cho classifier để không đổi sha `train_protocol_v1.json` (G6); 2 classifier theo class
+detector — xe con (CompCars, gom 3–4 nhóm kích thước) và xe tải (MIO-TCD) (G1, G4); tăng cường dữ liệu kiểu camera hành trình
+(tối, nhòe, JPEG, thu nhỏ) và chỉ dùng loại xe khi box ≥ 80 px (G2, G3); tập kiểm thật ~500 crop BDD gán nhãn tay (G5).

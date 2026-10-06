@@ -157,8 +157,10 @@ def det_pack_registered(tmp_path, monkeypatch):
     fx = PKG / "gates" / "fixtures" / "example_pass" / "triet" / "detection" / "result_yolov10s_seed17.json"
     reg = json.loads(common.REGISTRY_FILE.read_text(encoding="utf-8"))
     reg["packs"]["bdd100k_det_yolo_v2"]["sha256"] = json.loads(fx.read_text(encoding="utf-8"))["dataset_pack_sha256"]
-    vt = fx.parents[1] / "vehicle_type" / "result_yolo11s-cls_seed17.json"
-    reg["packs"]["vehicle_type_cls_v1"]["sha256"] = json.loads(vt.read_text(encoding="utf-8"))["dataset_pack_sha256"]
+    import common as _c
+    for m in _c.VT_MODELS:
+        vt = fx.parents[1] / "vehicle_type" / f"result_{m}_seed17.json"
+        reg["packs"][_c.vt_head(m)["pack_registry_key"]]["sha256"] = json.loads(vt.read_text(encoding="utf-8"))["dataset_pack_sha256"]
     p = tmp_path / "registry_gate.json"
     p.write_text(json.dumps(reg), encoding="utf-8")
     monkeypatch.setattr(common, "REGISTRY_FILE", p)

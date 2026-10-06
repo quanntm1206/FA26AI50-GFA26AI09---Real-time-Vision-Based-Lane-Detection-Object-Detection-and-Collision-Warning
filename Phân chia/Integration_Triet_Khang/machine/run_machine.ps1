@@ -1,6 +1,6 @@
 # One-command runner for the Object part on THIS machine branch (Windows PowerShell 5.1+ / 7).
 # The branch decides the models: machine/THIS_MACHINE.json -> protocol/machine_assignment_v1.json.
-#   .\run_machine.ps1 -DetZip E:\data\bdd100k_det_yolo_v2.zip [-SegZip E:\data\bdd100k_insseg_yolo_v1.zip] [-VtZip E:\data\vehicle_type_cls_v1.zip] [-Kitti E:\data\KITTI\Tracking] -Author "Triet"
+#   .\run_machine.ps1 -DetZip E:\data\bdd100k_det_yolo_v2.zip [-SegZip E:\data\bdd100k_insseg_yolo_v1.zip] [-VtCarZip E:\data\car_type_cls_v2.zip -VtTruckZip E:\data\truck_type_cls_v2.zip] [-Kitti E:\data\KITTI\Tracking] -Author "Triet"
 #   .\run_machine.ps1 -SetupOnly -Author "x"      # only venv + deps + env gate (common RTX 4060 machine / base branch)
 # Steps: preflight -> Python 3.11 venv -> torch 2.11.0 cu128 + pinned deps -> gate_env -> dataset packs (sha check) -> smoke ->
 #        train assigned models (resume-safe) -> [machine_3_heavy: KITTI tracking + track export] -> submission folder -> gate.
@@ -8,7 +8,8 @@
 param(
     [string]$DetZip = '',
     [string]$SegZip = '',
-    [string]$VtZip = '',
+    [string]$VtCarZip = '',
+    [string]$VtTruckZip = '',
     [string]$Kitti = '',
     [Parameter(Mandatory)] [string]$Author,
     [string]$WorkDir = (Join-Path $HOME 'adas_object_work'),
@@ -84,13 +85,15 @@ try {
             Write-Warning "No -SegZip: $($SegModels -join ', ') skipped (SEG-01/02 stay PENDING). See dataset\BDD100K_INSSEG.md."
         }
     }
-    $VtRoot = $null
-    if (@($Models | Where-Object { $_ -like '*-cls' }).Count -gt 0) {
-        if ($VtZip -and (Test-Path $VtZip)) {
-            $VtRoot = (& $Py (Join-Path $Here 'setup_pack.py') --zip $VtZip --dest $Datasets | Select-Object -Last 1)
-            if ($LASTEXITCODE -ne 0) { throw 'vehicle-type pack setup failed' }
+    $VtZips = @{ car = $VtCarZip; truck = $VtTruckZip }
+    $VtRoot = @{}
+    foreach ($h in @('car', 'truck')) {
+        if (@($Models | Where-Object { $_ -like "*-cls-$h" }).Count -eq 0) { continue }
+        if ($VtZips[$h] -and (Test-Path $VtZips[$h])) {
+            $VtRoot[$h] = (& $Py (Join-Path $Here 'setup_pack.py') --zip $VtZips[$h] --dest $Datasets | Select-Object -Last 1)
+            if ($LASTEXITCODE -ne 0) { throw "$h vehicle-type pack setup failed" }
         } else {
-            Write-Warning "No -VtZip: vehicle-type classifier skipped (VTC-01 stays PENDING). See dataset\VEHICLE_TYPE.md."
+            Write-Warning "No -Vt$((Get-Culture).TextInfo.ToTitleCase($h))Zip: $h vehicle-type classifier skipped (VTC-01 stays PENDING). See dataset\VEHICLE_TYPE.md."
         }
     }
     $extra = @('--device', $Device)
@@ -104,9 +107,10 @@ try {
             if ($LASTEXITCODE -ne 0) { throw 'smoke run failed' }
         }
         foreach ($m in $Models) {
-            if ($m -like '*-cls') {
-                if (-not $VtRoot) { continue }
-                & $Py (Join-Path $Here 'train_vehicle_type.py') --data $VtRoot --pack-zip $VtZip --out $Results --resume @extra
+            if ($m -like '*-cls-*') {
+                $h = $m.Substring($m.LastIndexOf('-') + 1)
+                if (-not $VtRoot[$h]) { continue }
+                & $Py (Join-Path $Here 'train_vehicle_type.py') --head $h --data $VtRoot[$h] --pack-zip $VtZips[$h] --out $Results --resume @extra
             } elseif ($m -like '*-seg') {
                 if (-not $SegYaml) { continue }
                 & $Py $Train --model $m --data $SegYaml --pack-zip $SegZip --out $Results --resume @extra

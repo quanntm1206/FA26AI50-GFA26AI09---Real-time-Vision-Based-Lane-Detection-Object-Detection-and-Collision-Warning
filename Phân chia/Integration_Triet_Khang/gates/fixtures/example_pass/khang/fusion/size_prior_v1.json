@@ -52,16 +52,51 @@
    "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
   }
  },
- "vehicle_types_rule": "optional but needed to use vehicle_type: one entry per class of the vehicle_type_cls_v1 pack (see its PACK_MANIFEST classes), same fields and citation rule as 'classes'; the fusion uses classes.car/truck when vehicle_type is null or unknown",
+ "vehicle_types_rule": "one entry per class of protocol/vehicle_type_protocol_v1.json heads (car head: low, tall, pickup, minibus_van; truck head: pickup, work_van, single_unit_truck, articulated_truck; 'pickup' is shared), same fields and citation rule as 'classes'. Fusion uses vehicle_types[vehicle_type.label] when the track_frame detection carries vehicle_type, else classes.car/truck. Suggested use: mix with the class prior by vehicle_type.confidence.",
  "vehicle_types": {
-  "sedan": {
+  "low": {
    "length_m": 1.0,
    "width_m": 1.0,
    "height_m": 1.0,
    "sigma_m": 0.2,
    "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
   },
-  "suv": {
+  "tall": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "pickup": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "minibus_van": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "work_van": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "single_unit_truck": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "articulated_truck": {
    "length_m": 1.0,
    "width_m": 1.0,
    "height_m": 1.0,

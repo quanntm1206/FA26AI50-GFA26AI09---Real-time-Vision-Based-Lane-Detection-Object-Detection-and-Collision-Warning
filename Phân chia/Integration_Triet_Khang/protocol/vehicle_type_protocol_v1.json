@@ -1,0 +1,77 @@
+{
+  "schema": "handoff-vehicle-type-protocol-v1",
+  "status": "locked",
+  "created": "2026-10-06",
+  "why_separate_file": "protocol/train_protocol_v1.json is FROZEN (sha 3f9e68ada796bffcafae2dc1180a441e4285d36035299a63f7c85714644bd042) because finished detection results record its sha; its 'vehicle_type' block is the SUPERSEDED v1 single classifier (domain shortcut: 66 % of BDD car boxes predicted as truck types). Classifier results record the sha of THIS file instead.",
+  "heads": {
+    "car": {
+      "run_name": "yolo11s-cls-car",
+      "weights": "yolo11s-cls.pt",
+      "pack_registry_key": "car_type_cls_v2",
+      "applies_to_detector_classes": [
+        "car"
+      ],
+      "classes": [
+        "low",
+        "minibus_van",
+        "pickup",
+        "tall"
+      ],
+      "class_definition": {
+        "low": [
+          "sedan",
+          "hatchback",
+          "sports",
+          "fastback",
+          "estate",
+          "convertible",
+          "hardtop_convertible"
+        ],
+        "tall": [
+          "suv",
+          "crossover",
+          "mpv"
+        ],
+        "pickup": [
+          "pickup"
+        ],
+        "minibus_van": [
+          "minibus"
+        ]
+      },
+      "source": "CompCars web-nature only"
+    },
+    "truck": {
+      "run_name": "yolo11s-cls-truck",
+      "weights": "yolo11s-cls.pt",
+      "pack_registry_key": "truck_type_cls_v2",
+      "applies_to_detector_classes": [
+        "truck"
+      ],
+      "classes": [
+        "articulated_truck",
+        "pickup",
+        "single_unit_truck",
+        "work_van"
+      ],
+      "source": "MIO-TCD localization only (pickup_truck -> pickup)"
+    }
+  },
+  "train": {
+    "imgsz": 224,
+    "epochs": 30,
+    "patience": 10,
+    "batch": 64,
+    "seed": 17,
+    "deterministic": true,
+    "optimizer": "SGD",
+    "lr0": 0.01,
+    "pretrained": true
+  },
+  "dashcam_degradation": "applied OFFLINE by dataset/build_vehicle_type_cls_v2.py to 50 % of TRAIN crops (val untouched): night (gain 0.2-0.5, gamma 1.4-2.2, sensor noise), blur (gaussian or motion), downscale 0.25-0.6 + upscale, JPEG quality 25-60",
+  "val": {
+    "split": "val",
+    "note": "per-class accuracy + confusion matrix over every val image (machine/train_vehicle_type.py)"
+  },
+  "inference_thresholds": "NOT here (would change this sha): protocol/vehicle_type_inference_v1.json, chosen on the BDD silver set"
+}

@@ -1,0 +1,55 @@
+# KHANG_DEPTH_INTEGRATION.md — hướng dẫn cho agent trên máy Khang (Depth + TTC + Fusion)
+
+Đọc file này trước, rồi `README.md`, `REQUIREMENTS.md` (mục DEP / FUS / INT), `interfaces/INTERFACES.md`.
+Không sửa `protocol/*.json`, `contracts/*` (cần đổi thì báo Quân). Không bao giờ báo "xong" khi gate chưa chạy; dán dòng `OVERALL` vào báo cáo.
+
+## 1. Mục tiêu
+Từ output của phần Object (Triết/Quân) — detection + track + mask + **loại thân xe** — Khang tính khoảng cách tới từng track
+(depth + kích thước xe + điểm chạm mặt đường), lọc theo thời gian, TTC và mức rủi ro, rồi nộp bài theo role `khang`.
+
+## 2. Phần Object giao cho Khang (đã có)
+| Thứ | Ở đâu | Ghi chú |
+|---|---|---|
+| Contract track mỗi frame | `contracts/track_frame_v1.schema.json` | bbox ảnh gốc, `contact_point_px` (giữa mép dưới box), `mask` polygon (model seg) hoặc null, `track_id` ByteTrack |
+| **`vehicle_type`** (mới, tuỳ chọn) | trường của từng detection `car`/`truck` | `{"label", "confidence", "model_id"}` hoặc `null` (= không chắc → dùng prior theo class). Nhãn xe con: `low` (sedan/hatchback/sports…), `tall` (SUV/MPV/crossover), `pickup`, `minibus_van`; nhãn xe tải: `pickup`, `work_van`, `single_unit_truck`, `articulated_truck` |
+| Detector đã train (máy yếu) | Drive `ADAS/results/machine_1_light_20261006/` | yolov10s trên pack BDD v2 (đủ 10 class): mAP50-95 0.297; gate máy yếu READY |
+| Classifier loại xe v2 | Drive `ADAS/results/vehicle_type_v2_20261006/` (best.pt + result JSON) | `protocol/vehicle_type_protocol_v1.json`; số liệu ở mục 6 |
+| Xuất track kèm loại xe | `machine/track_tools.py export ... --vt-car-result <result_yolo11s-cls-car_seed17.json> --vt-truck-result <..._truck_...>` | ngưỡng dùng: `protocol/vehicle_type_inference_v1.json` |
+| Track mẫu | `khang_samples/` trong gói zip | KITTI Tracking seq 0000, yolov10s + loại xe |
+
+## 3. Việc Khang phải làm (REQ trong `REQUIREMENTS.md`)
+1. **DEP-01** — `depth/depth_frames.jsonl` theo `contracts/depth_frame_v1.schema.json` (Depth Anything V2 Metric Outdoor Small, metric m).
+2. **FUS-01** — điền `fusion/size_prior_v1.json` từ `contracts/size_prior_v1.template.json`:
+   - `classes` (car, truck, bus, person, bicycle, motorcycle) **và** `vehicle_types` (7 nhóm ở trên). Mỗi mục: L/W/H/sigma (m) > 0,
+     `citation` có URL nguồn kiểm được (thống kê box 3D nuScenes/KITTI, hoặc dữ liệu kích thước xe đã công bố). Không tune trên tập CARLA dùng cho FUS-03.
+3. **FUS-02** — `fusion/track_range_risk.jsonl` theo `contracts/track_range_risk_v1.schema.json`, luật fail-closed (REQUIREMENTS.md).
+   Cue `size`: ghi `prior` = `"vehicle_types.<label>"` khi detection có `vehicle_type`, ngược lại `"classes.<class>"`.
+4. **FUS-03** — `fusion/distance_eval.json` trên CARLA: ablation bắt buộc mask_median / box_core_median / box_full_median / fused.
+   **Thêm (khuyến nghị):** MAE của cue size khi dùng prior theo class so với prior theo loại xe, trên cùng tập.
+5. **INT-01/02** — chạy song song cấu hình D trên máy RTX 4060 chung (`object_rv2/parallel_pipeline/parallel_runner.py`).
+
+## 4. Cách dùng `vehicle_type` trong cue kích thước (đề xuất)
+```
+if det.vehicle_type is not None:
+    p, c = size_prior.vehicle_types[det.vehicle_type.label], det.vehicle_type.confidence
+    prior_dim  = c * p.dim + (1 - c) * size_prior.classes[det.broad_class].dim        # trộn theo độ tin cậy
+    prior_sigma = sqrt(c * p.sigma**2 + (1 - c) * size_prior.classes[...].sigma**2)   # không bao giờ nhỏ hơn sigma theo loại
+else:
+    prior = size_prior.classes[det.broad_class]                                         # như cũ
+range_from_size = f_px * prior_dim / box_dim_px      # dùng CHIỀU RỘNG khi nhìn từ sau/trước; chiều cao kém tin khi box bị cắt
+```
+Đưa vào `adas_baselines.depth.geometric.estimate_size_range` (đã có) rồi `fuse_range_cues` cùng depth + ground-contact.
+`vehicle_type` = null là bình thường (box nhỏ, ban đêm, không chắc) — không được đoán thay.
+
+## 5. Kiểm và nộp
+```bash
+python gates/gate_env.py --out <sub>/env/gate_env.json
+python gates/gate_handoff.py --role khang --submission <sub> --out <sub>.gate_report.json
+```
+Bài mẫu đúng format: `gates/fixtures/example_pass/khang/` (số giả, không trích vào báo cáo). Môi trường: `env/requirements-integration.txt`.
+
+## 6. Classifier loại xe v2 — số liệu và giới hạn (điền 2026-10-06)
+(xem `dataset/VEHICLE_TYPE.md` cho đầy đủ)
+
+## 7. Dữ liệu
+Data ở máy Quân / Google Drive folder `ADAS`: đọc `ADAS/DATA_LOCATIONS.md`. KITTI Depth / Object / Tracking, CCD nằm trên Drive.

@@ -36,7 +36,8 @@ THRESHOLDS = {
 }
 DET_MODELS = ("yolov10s", "yolo11s", "yolov8s")
 SEG_MODELS = ("yolo11s-seg", "yolov8s-seg")
-VT_MODELS = ("yolo11s-cls",)  # vehicle body-type classifier (VTC-01)
+VT_MODELS = ("yolo11s-cls-car", "yolo11s-cls-truck")  # vehicle body-type classifiers per detector class (VTC-01)
+VT_PROTOCOL = PACKAGE / "protocol" / "vehicle_type_protocol_v1.json"
 BDD_CLASSES = ("pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign")
 SEG_CLASSES = BDD_CLASSES[:8]
 ULTRALYTICS_PIN = "8.4.171"
@@ -103,8 +104,14 @@ def det_pack_sha() -> str:
     return load_json(REGISTRY_FILE)["packs"][DET_PACK_KEY]["sha256"]
 
 
-def vt_pack_sha() -> str:
-    return load_json(REGISTRY_FILE)["packs"]["vehicle_type_cls_v1"]["sha256"]
+def vt_head(model: str) -> dict:
+    """protocol/vehicle_type_protocol_v1.json head for a run name (yolo11s-cls-car -> heads.car)."""
+    heads = load_json(VT_PROTOCOL)["heads"]
+    return next(h for h in heads.values() if h["run_name"] == model)
+
+
+def vt_pack_sha(model: str) -> str:
+    return load_json(REGISTRY_FILE)["packs"][vt_head(model)["pack_registry_key"]]["sha256"]
 
 
 def role_vt_models(role: str) -> tuple[str, ...]:
