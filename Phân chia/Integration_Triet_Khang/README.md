@@ -33,7 +33,7 @@ Cả 3 máy dùng cùng env, protocol, seed 17. Tốc độ train giữa các m�
 
 Mỗi nhánh có `AGENTS.md` (+ `CLAUDE.md`) ở gốc repo để agent biết phải làm gì, và `machine/THIS_MACHINE.json` để runner tự chọn model. Một lệnh làm hết: venv Python 3.11 → torch 2.11.0 cu128 + `ultralytics==8.4.171` → kiểm env → kiểm sha dataset → smoke → train → đóng gói `handoff_<máy>_*` → chạy gate:
 ```powershell
-& ".\Phân chia\Integration_Triet_Khang\machine\run_machine.ps1" -DetZip <bdd100k_det_yolo_v1.zip> [-SegZip <bdd100k_insseg_yolo_v1.zip>] -Author <tên>
+& ".\Phân chia\Integration_Triet_Khang\machine\run_machine.ps1" -DetZip <bdd100k_det_yolo_v2.zip> [-SegZip <bdd100k_insseg_yolo_v1.zip>] -Author <tên>
 ```
 ```bash
 bash "Phân chia/Integration_Triet_Khang/machine/run_machine.sh" --det-zip <zip> [--seg-zip <zip>] --author <tên>

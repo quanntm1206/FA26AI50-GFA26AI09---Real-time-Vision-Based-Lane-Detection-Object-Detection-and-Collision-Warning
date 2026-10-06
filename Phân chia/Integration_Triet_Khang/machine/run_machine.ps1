@@ -1,6 +1,6 @@
 # One-command runner for the Object part on THIS machine branch (Windows PowerShell 5.1+ / 7).
 # The branch decides the models: machine/THIS_MACHINE.json -> protocol/machine_assignment_v1.json.
-#   .\run_machine.ps1 -DetZip E:\data\bdd100k_det_yolo_v1.zip [-SegZip E:\data\bdd100k_insseg_yolo_v1.zip] [-Kitti E:\data\KITTI\Tracking] -Author "Triet"
+#   .\run_machine.ps1 -DetZip E:\data\bdd100k_det_yolo_v2.zip [-SegZip E:\data\bdd100k_insseg_yolo_v1.zip] [-Kitti E:\data\KITTI\Tracking] -Author "Triet"
 #   .\run_machine.ps1 -SetupOnly -Author "x"      # only venv + deps + env gate (common RTX 4060 machine / base branch)
 # Steps: preflight -> Python 3.11 venv -> torch 2.11.0 cu128 + pinned deps -> gate_env -> dataset packs (sha check) -> smoke ->
 #        train assigned models (resume-safe) -> [machine_3_heavy: KITTI tracking + track export] -> submission folder -> gate.
@@ -25,7 +25,7 @@ $Here = $PSScriptRoot
 $Pkg = Split-Path -Parent $Here
 $Machine = (Get-Content (Join-Path $Here 'THIS_MACHINE.json') -Raw -Encoding UTF8 | ConvertFrom-Json).machine
 if (-not $Machine -and -not $SetupOnly) { throw 'This branch has no machine. Checkout object/machine-1-light-yolov10s, object/machine-2-medium-yolo11s or object/machine-3-heavy-yolov8s (or use -SetupOnly).' }
-if (-not $SetupOnly -and -not $DetZip) { throw '-DetZip <bdd100k_det_yolo_v1.zip> is required (copy it together with its .zip.sha256.json).' }
+if (-not $SetupOnly -and -not $DetZip) { throw '-DetZip <bdd100k_det_yolo_v2.zip> is required (copy it together with its .zip.sha256.json).' }
 New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
 $Stamp = Get-Date -Format yyyyMMdd_HHmmss
 $Results = Join-Path $WorkDir "results_$(if ($Machine) { $Machine } else { 'setup' })"

@@ -170,3 +170,23 @@ def test_instance_polygon_joins_split_parts_without_losing_area():
     single[5:25, 5:25] = 1
     p1, n1 = CS.instance_polygon(single)
     assert n1 == 1 and len(p1) == 4
+
+
+def test_bdd_det_v2_maps_official_2018_names_and_fails_on_unknown():
+    """v1 lost every person/motor/bike box; v2 must map them and refuse unknown categories."""
+    import collections
+    import build_bdd100k_yolo_pack_v2 as V2
+
+    frame = {"name": "x.jpg", "labels": [
+        {"category": "person", "box2d": {"x1": 10, "y1": 20, "x2": 30, "y2": 80}},
+        {"category": "motor", "box2d": {"x1": 100, "y1": 100, "x2": 200, "y2": 180}},
+        {"category": "bike", "box2d": {"x1": 1270, "y1": 700, "x2": 1300, "y2": 760}},   # clipped to 1280x720
+        {"category": "car", "box2d": {"x1": 5, "y1": 5, "x2": 5, "y2": 9}},               # degenerate -> dropped
+        {"category": "drivable area", "poly2d": []}]}
+    st = collections.Counter()
+    lines = V2.yolo_lines(frame, st)
+    assert [l.split()[0] for l in lines] == ["0", "6", "7"]
+    assert lines[0] == "0 0.015625 0.069444 0.015625 0.083333"
+    assert st["dropped_degenerate"] == 1 and st["pedestrian"] == st["motorcycle"] == st["bicycle"] == 1
+    with pytest.raises(SystemExit, match="unknown box category"):
+        V2.yolo_lines({"name": "y.jpg", "labels": [{"category": "pedestrian", "box2d": {"x1": 0, "y1": 0, "x2": 1, "y2": 1}}]}, st)

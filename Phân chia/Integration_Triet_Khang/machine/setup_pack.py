@@ -1,8 +1,10 @@
-"""Extract one YOLO dataset pack (bdd100k_det_yolo_v1.zip or bdd100k_insseg_yolo_v1.zip), verify SHA-256, write data.yaml.
+"""Extract one YOLO dataset pack (bdd100k_det_yolo_v2.zip or bdd100k_insseg_yolo_v1.zip), verify SHA-256, write data.yaml.
 
 Usage: python setup_pack.py --zip <pack.zip> --dest <work>/datasets
 The expected sha256 comes from <pack>.zip.sha256.json next to the zip and must equal protocol/dataset_registry_v1.json
-(unless the registry still says PENDING_PACK_BUILD). Idempotent: an already-extracted pack with matching counts is reused.
+(unless the registry still says PENDING_PACK_BUILD); packs marked INVALID are refused. After extraction every class must have
+training boxes. Idempotent: a folder extracted from exactly this zip (.pack_sha256 marker) with matching counts is reused;
+any other existing folder is refused, never reused.
 Prints the data.yaml path on the last line (the runners read it).
 """
 from __future__ import annotations
@@ -29,13 +31,39 @@ def _count(folder: Path, pattern: str) -> int:
     return sum(1 for _ in folder.glob(pattern)) if folder.is_dir() else 0
 
 
+def class_ids_missing(root: Path, split: str = "train") -> list[str]:
+    """Class names from data_template.yaml that have NO box in <split> labels (v1 det pack lost 3 classes silently)."""
+    names = {}
+    for line in (root / "data_template.yaml").read_text(encoding="utf-8").splitlines():
+        k, _, v = line.strip().partition(":")
+        if k.isdigit() and v.strip():
+            names[int(k)] = v.strip()
+    seen = set()
+    for lab in (root / "labels" / split).glob("*.txt"):
+        for line in lab.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                seen.add(int(line.split()[0]))
+        if len(seen) >= len(names):
+            break
+    return [f"{i}:{n}" for i, n in sorted(names.items()) if i not in seen]
+
+
 def setup(zip_path: Path, dest: Path) -> Path:
     if not zip_path.is_file():
         raise SystemExit(f"dataset zip not found: {zip_path}")
-    key = zip_path.stem  # bdd100k_det_yolo_v1 | bdd100k_insseg_yolo_v1
+    key = zip_path.stem  # bdd100k_det_yolo_v2 | bdd100k_insseg_yolo_v1
     packs = json.loads(REGISTRY.read_text(encoding="utf-8"))["packs"]
     if key not in packs:
         raise SystemExit(f"{zip_path.name} is not a registered pack {sorted(packs)}")
+    if str(packs[key].get("status", "")).startswith("INVALID"):
+        raise SystemExit(f"{zip_path.name} is {packs[key]['status']}: {packs[key].get('defect', '')}")
+    side = zip_path.with_suffix(".zip.sha256.json")
+    if not side.is_file():
+        raise SystemExit(f"missing {side.name} next to the zip - copy it together with the zip")
+    want = json.loads(side.read_text(encoding="utf-8"))["sha256"]
+    reg = packs[key]["sha256"]
+    if reg != "PENDING_PACK_BUILD" and want != reg:
+        raise SystemExit(f"{side.name} sha {want} != registered {reg} (protocol/dataset_registry_v1.json)")
     with zipfile.ZipFile(zip_path) as z:
         names = z.namelist()
     root_name = names[0].split("/", 1)[0]
@@ -45,18 +73,16 @@ def setup(zip_path: Path, dest: Path) -> Path:
     root = dest / root_name
     data_yaml = root / "data.yaml"
     manifest = root / "PACK_MANIFEST.json"
-    if data_yaml.is_file() and manifest.is_file():
+    marker = root / ".pack_sha256"  # written only after a verified extraction of exactly this zip
+    if root.exists():
+        if not (marker.is_file() and marker.read_text(encoding="utf-8").strip() == want):
+            raise SystemExit(f"{root} exists but was not extracted from {zip_path.name} (sha {want}); "
+                             "move that folder away (never reuse an unverified dataset folder) and re-run")
         counts = json.loads(manifest.read_text(encoding="utf-8"))["counts"]
-        if all(_count(root / "images" / s, "*.jpg") == c and _count(root / "labels" / s, "*.txt") == c for s, c in counts.items()):
+        if data_yaml.is_file() and all(_count(root / "images" / s, "*.jpg") == c and _count(root / "labels" / s, "*.txt") == c
+                                       for s, c in counts.items()):
             print(f"already set up: {data_yaml}")
             return data_yaml
-    side = zip_path.with_suffix(".zip.sha256.json")
-    if not side.is_file():
-        raise SystemExit(f"missing {side.name} next to the zip - copy it together with the zip")
-    want = json.loads(side.read_text(encoding="utf-8"))["sha256"]
-    reg = packs[key]["sha256"]
-    if reg != "PENDING_PACK_BUILD" and want != reg:
-        raise SystemExit(f"{side.name} sha {want} != registered {reg} (protocol/dataset_registry_v1.json)")
     got = sha256(zip_path)
     if got != want:
         raise SystemExit(f"SHA-256 mismatch for {zip_path.name}: got {got}, expected {want}")
@@ -69,8 +95,12 @@ def setup(zip_path: Path, dest: Path) -> Path:
         imgs, labs = _count(root / "images" / split, "*.jpg"), _count(root / "labels" / split, "*.txt")
         if imgs != c or labs != c:
             raise SystemExit(f"{split}: expected {c}, found images={imgs} labels={labs}")
+    missing = class_ids_missing(root)
+    if missing:
+        raise SystemExit(f"{zip_path.name}: classes with no training box {missing} - broken pack, do not train")
     template = (root / "data_template.yaml").read_text(encoding="utf-8")
     data_yaml.write_text(template.replace("__DATASET_ROOT__", root.resolve().as_posix()), encoding="utf-8")
+    marker.write_text(want, encoding="utf-8")
     return data_yaml
 
 
