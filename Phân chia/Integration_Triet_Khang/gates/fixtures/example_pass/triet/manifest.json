@@ -17,7 +17,7 @@
   "tracking/tracking_metrics.json": "ca3f33b5c3023ccd2db382d3463748eae77187df4d3c66b5d8060139f8a5bb48",
   "tracks/yolo11s-seg/track_frames.jsonl": "f9b16466cb71f1c79b94ee1819f421bdee8a85c3b5850d0e85abfad7428924ee",
   "tracks/yolov10s/track_frames.jsonl": "39419d5c40f0084dd48c903fa343fc75d5094c2828754c595bf0ddbfdcced36b",
-  "vehicle_type/result_yolo11s-cls-car_seed17.json": "06919b58eed443fa046d43adcdd54c5ca7500ede0a1e412560fa285487c77673",
-  "vehicle_type/result_yolo11s-cls-truck_seed17.json": "c0f0d3c75b957c0de88db436722ec14e8c52e75479524f9cf135b24f34c92a67"
+  "vehicle_type/result_yolo11s-cls-car_seed17.json": "4c9013365b2c982b9cb6e5fb187ae982b7baf06ec8e029ccde1087881479168b",
+  "vehicle_type/result_yolo11s-cls-truck_seed17.json": "e13942b7d71523b1a8467cd7ae7678ca899cb0e4f73634cd88937775fc02c53c"
  }
 }

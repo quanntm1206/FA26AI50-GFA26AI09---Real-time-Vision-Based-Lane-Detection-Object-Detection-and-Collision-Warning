@@ -12,7 +12,7 @@
   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
  },
  "protocol_sha256": "11ef4cf2bdaef75c26b46640c4e0ae7193c7afbc29c573d6aff89e314ebdcc09",
- "dataset_pack_sha256": "abababababababababababababababababababababababababababababababab",
+ "dataset_pack_sha256": "3491fc22faa29fbf659fe9310ac20e4731cb0139a0aa6e1569234745a97fe71a",
  "overrides": {},
  "classes": [
   "articulated_truck",
