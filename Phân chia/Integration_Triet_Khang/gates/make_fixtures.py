@@ -58,6 +58,8 @@ def _track_rows(model_id: str, task: str, frames: int = 8) -> list[dict]:
             dets.append({"track_id": tid, "class_id": BDD_CLASSES.index(label), "label": label, "broad_class": mapping[label],
                          "confidence": 0.8, "bbox_xyxy_px": box, "contact_point_px": [(x1 + x2) / 2, y2], "truncated": False,
                          "mask": mask, "mask_source": "seg_model" if mask else "none"})
+            if label == "car":  # optional VTC-01 field (2nd-stage body type)
+                dets[-1]["vehicle_type"] = {"label": "tall", "confidence": 0.9, "model_id": "yolo11s-cls-car"} if i % 2 == 0 else None
         rows.append({"schema": "track-frame-v1", "frame_id": f"seq0001_{i:06d}", "timestamp_ns": 1_000_000_000 + i * 33_333_333,
                      "image_wh": [W, H], "source": {"sequence_id": "seq0001", "frame_index": i},
                      "model": {"model_id": model_id, "task": task, "weights_sha256": H64, "tracker": "bytetrack",

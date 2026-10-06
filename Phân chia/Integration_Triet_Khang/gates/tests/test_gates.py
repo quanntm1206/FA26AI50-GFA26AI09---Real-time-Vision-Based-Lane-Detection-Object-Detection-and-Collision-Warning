@@ -293,3 +293,16 @@ def test_frozen_detection_protocol_sha():
     """Finished detection results record this sha; any edit of train_protocol_v1.json would FAIL their DET-01."""
     from common import PROTOCOL, sha256
     assert sha256(PROTOCOL) == "3f9e68ada796bffcafae2dc1180a441e4285d36035299a63f7c85714644bd042"
+
+
+def test_vehicle_type_field_in_tracks_is_checked(base, tmp_path):
+    sub = _copy(base, "triet", tmp_path)
+    f = sub / "tracks" / "yolov10s" / "track_frames.jsonl"
+    def bad(rows):
+        for r in rows:
+            for d in r["detections"]:
+                if d["label"] == "car" and d.get("vehicle_type"):
+                    d["vehicle_type"]["label"] = "articulated_truck"      # a car-head result can never be a truck type
+    _edit_jsonl(f, bad)
+    _rehash(sub, "triet")
+    assert _status(gate_handoff.run("triet", sub))["OUT-01"] == "FAIL"

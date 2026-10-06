@@ -286,3 +286,20 @@ def test_car_head_pack_size_groups_and_clean_val(tmp_path):
         vals = [n for n in z.namelist() if "/val/" in n and n.endswith(".jpg")]
         crop = cv2.imdecode(np.frombuffer(z.read(vals[0]), np.uint8), 1)
     assert abs(float(crop.mean()) - 120) < 3                         # validation crops are never degraded
+
+
+def test_vehicle_type_runtime_gating_rule():
+    import sys as _s
+    _s.path.insert(0, str(Path(__file__).resolve().parents[2] / "machine"))
+    vi = pytest.importorskip("vehicle_type_infer")
+    thr = {"min_box_height_px": 80, "min_confidence": {"car": 0.6, "truck": 0.5}}
+    ok = vi.decide("car", 120, "tall", 0.9, thr, "yolo11s-cls-car")
+    assert ok == {"label": "tall", "confidence": 0.9, "model_id": "yolo11s-cls-car"}
+    assert vi.decide("car", 60, "tall", 0.99, thr, "m") is None            # box too small
+    assert vi.decide("car", 120, "tall", 0.55, thr, "m") is None           # not confident enough
+    assert vi.decide("bus", 300, "tall", 0.99, thr, "m") is None           # no head for this detector class
+    assert vi.decide("truck", 200, "work_van", 0.5, thr, "m")["label"] == "work_van"
+    with pytest.raises(ValueError):
+        vi.decide("car", 120, "articulated_truck", 0.9, thr, "m")          # a car head can never emit truck types
+    with pytest.raises(SystemExit):
+        vi.load_thresholds()                                               # still pending until chosen on the silver set

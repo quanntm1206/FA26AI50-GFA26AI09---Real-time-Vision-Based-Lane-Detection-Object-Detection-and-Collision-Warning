@@ -228,6 +228,14 @@ def _validate_track_file(path: Path, expect_task: str | None) -> tuple[list[str]
             cx, cy = d["contact_point_px"]
             if abs(cx - (x1 + x2) / 2) > tol or abs(cy - y2) > tol:
                 errs.append(f"{where}: contact_point_px must be bottom-centre of the box")
+            vt = d.get("vehicle_type")
+            if vt is not None:  # optional VTC-01 field: only on the head's detector class, only that head's classes
+                heads = {c: h for h, spec in load_json(VT_PROTOCOL)["heads"].items() for c in spec["applies_to_detector_classes"]}
+                head = heads.get(d["label"])
+                if head is None:
+                    errs.append(f"{where}: vehicle_type only allowed on {sorted(heads)} detections")
+                elif vt["label"] not in load_json(VT_PROTOCOL)["heads"][head]["classes"]:
+                    errs.append(f"{where}: vehicle_type {vt['label']!r} is not a {head} head class")
             touches = x1 <= tol or y1 <= tol or x2 >= w - tol or y2 >= h - tol
             if d["truncated"] != touches:
                 errs.append(f"{where}: truncated={d['truncated']} but box touches border={touches}")

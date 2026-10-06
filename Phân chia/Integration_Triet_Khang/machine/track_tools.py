@@ -61,9 +61,16 @@ def detection_record(label: str, conf: float, box, tid, poly, w: int, h: int) ->
             "mask": mask, "mask_source": "seg_model" if mask else "none"}
 
 
-def export(result_json: Path, images: Path, sequence_id: str, fps: float, out: Path, device: str = "0", conf: float = 0.25) -> dict:
+def export(result_json: Path, images: Path, sequence_id: str, fps: float, out: Path, device: str = "0", conf: float = 0.25,
+           vt_car: Path | None = None, vt_truck: Path | None = None) -> dict:
     from ultralytics import YOLO
     import cv2
+    vt = None
+    if vt_car or vt_truck:
+        if not (vt_car and vt_truck):
+            raise SystemExit("--vt-car-result and --vt-truck-result go together")
+        from vehicle_type_infer import VehicleTypeClassifier
+        vt = VehicleTypeClassifier(vt_car, vt_truck, device=device)
     r = json.loads(result_json.read_text(encoding="utf-8"))
     weights = Path(r["best_pt"]["path"])
     if not weights.is_file() or sha256(weights) != r["best_pt"]["sha256"]:
@@ -94,6 +101,9 @@ def export(result_json: Path, images: Path, sequence_id: str, fps: float, out: P
                 polys = res.masks.xy if (task == "segment" and res.masks is not None) else [None] * len(res.boxes)
                 for box, c, k, tid, poly in zip(res.boxes.xyxy.tolist(), res.boxes.conf.tolist(), res.boxes.cls.tolist(), ids, polys):
                     dets.append(detection_record(res.names[int(k)], c, box, tid, poly, w, h))
+                if vt is not None:  # optional 2nd stage: body type for car/truck boxes (None = unknown -> class prior)
+                    for d, f in zip(dets, vt.classify_frame(img, [(d["label"], d["bbox_xyxy_px"]) for d in dets])):
+                        d["vehicle_type"] = f
             fh.write(json.dumps({
                 "schema": "track-frame-v1", "frame_id": f"{sequence_id}_{i:06d}", "timestamp_ns": i * period_ns,
                 "image_wh": [w, h], "source": {"sequence_id": sequence_id, "frame_index": i},
@@ -264,12 +274,14 @@ def main(argv=None) -> int:
     e.add_argument("--result", type=Path, required=True); e.add_argument("--images", type=Path, required=True)
     e.add_argument("--sequence-id", required=True); e.add_argument("--fps", type=float, required=True)
     e.add_argument("--out", type=Path, required=True); e.add_argument("--device", default="0")
+    e.add_argument("--vt-car-result", type=Path, help="result_yolo11s-cls-car_seed17.json (adds vehicle_type to car boxes)")
+    e.add_argument("--vt-truck-result", type=Path, help="result_yolo11s-cls-truck_seed17.json")
     k = sub.add_parser("kitti-eval")
     k.add_argument("--result", type=Path, required=True); k.add_argument("--kitti", type=Path, required=True)
     k.add_argument("--out", type=Path, required=True); k.add_argument("--sequences", nargs="*"); k.add_argument("--device", default="0")
     a = ap.parse_args(argv)
     if a.cmd == "export":
-        print(json.dumps(export(a.result, a.images, a.sequence_id, a.fps, a.out, a.device)))
+        print(json.dumps(export(a.result, a.images, a.sequence_id, a.fps, a.out, a.device, vt_car=a.vt_car_result, vt_truck=a.vt_truck_result)))
     else:
         print(json.dumps(kitti_eval(a.result, a.kitti, a.out, a.sequences, a.device)))
     return 0
