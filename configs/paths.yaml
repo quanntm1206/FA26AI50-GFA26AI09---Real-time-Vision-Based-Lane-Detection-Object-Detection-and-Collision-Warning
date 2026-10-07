@@ -1,0 +1,6 @@
+kitti_object: ${KITTI_OBJECT_ROOT}
+kitti_tracking: ${KITTI_TRACKING_ROOT}
+handoff_root: ${HANDOFF_ROOT}
+handoff_models: ${HANDOFF_MODELS}
+carla_root: ${CARLA_ROOT:-}
+outputs: ${GEODEPTH_OUTPUTS:-outputs}
