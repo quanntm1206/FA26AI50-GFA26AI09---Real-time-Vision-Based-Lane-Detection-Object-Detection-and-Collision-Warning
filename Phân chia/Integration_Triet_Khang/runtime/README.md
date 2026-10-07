@@ -66,6 +66,9 @@ python perception_runtime.py --video FILE.mp4 --out-dir OUT   --det-result resul
 ```
 
 At least one of `--det-result` / `--lane-roles` is required (object-only or lane-only OK).
+Object tracking flags: `--conf` (default omit = Ultralytics track default 0.1; see `../machine/TRACKING.md`),
+`--imgsz` (default 640), `--tracker` (`bytetrack`|`botsort`, default bytetrack). Values are written into
+`run_manifest.json` (`imgsz` / `conf` / `tracker` and `models.det`).
 `--out-dir` must not already exist; the tool writes `<out-dir>.partial/` then renames on success.
 Empty image folders fail before any output directory is created.
 
