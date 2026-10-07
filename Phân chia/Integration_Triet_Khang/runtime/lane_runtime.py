@@ -41,6 +41,22 @@ CULANE_ROW_ANCHORS = (
 
 ONNX_PROVIDERS = ["CUDAExecutionProvider", "CPUExecutionProvider"]
 
+# ort.preload_dlls() once per process (CUDA/cuDNN DLLs from onnxruntime-gpu extras).
+_ORT_DLLS_PRELOADED = False
+
+
+def _preload_ort_dlls(ort: Any) -> None:
+    global _ORT_DLLS_PRELOADED
+    if _ORT_DLLS_PRELOADED:
+        return
+    _ORT_DLLS_PRELOADED = True
+    if not hasattr(ort, "preload_dlls"):
+        return
+    try:
+        ort.preload_dlls()
+    except Exception as exc:  # noqa: BLE001 — log and continue; session may still work on CPU
+        print(f"lane runtime: ort.preload_dlls failed: {exc}", file=sys.stderr)
+
 
 def _sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -459,11 +475,20 @@ class _OnnxLaneBase:
         self.onnx_sha256 = actual
         self.role = role
         self.model_id = model_id
+        _preload_ort_dlls(ort)
         self.session = ort.InferenceSession(str(onnx_path), providers=list(ONNX_PROVIDERS))
         providers = self.session.get_providers()
         if not providers:
             raise RuntimeError("onnxruntime session has no providers")
         self.provider = providers[0]
+        available = []
+        if hasattr(ort, "get_available_providers"):
+            available = list(ort.get_available_providers())
+        if "CUDAExecutionProvider" in available and self.provider != "CUDAExecutionProvider":
+            print(
+                f"lane runtime: CUDA EP requested but session runs on {self.provider}",
+                file=sys.stderr,
+            )
         self.input_name = self.session.get_inputs()[0].name
 
     def infer_lanes(

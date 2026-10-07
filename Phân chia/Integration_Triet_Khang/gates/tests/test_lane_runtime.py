@@ -16,6 +16,7 @@ sys.path.insert(0, str(RUNTIME))
 
 from lane_frames_check import validate_lane_file  # noqa: E402
 from jsonschema_lite import validate  # noqa: E402
+import lane_runtime as LR  # noqa: E402
 from lane_runtime import (  # noqa: E402
     LaneRuntime,
     _interpolate_lane_xs,
@@ -567,3 +568,58 @@ def test_cli_video_timestamps_strictly_increasing(tmp_path: Path, monkeypatch: p
     assert stamps[1] == int(5.0 * 1e6)
     assert stamps[2] == stamps[1] + 1
     assert stamps[0] < stamps[1] < stamps[2]
+
+def test_ort_preload_once_and_cuda_fallback_warning(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys):
+    """preload_dlls once per process; warn when CUDA is available but session is on CPU."""
+    calls = {"preload": 0}
+
+    class FakeSession:
+        def __init__(self, *args, **kwargs):
+            self._providers = ["CPUExecutionProvider"]
+
+        def get_providers(self):
+            return list(self._providers)
+
+        def get_inputs(self):
+            class I:
+                name = "input"
+                shape = [1, 3, 320, 800]
+
+            return [I()]
+
+        def run(self, *_args, **_kwargs):
+            return [np.zeros((1, 192, 78), dtype=np.float32)]
+
+    class FakeOrt:
+        @staticmethod
+        def preload_dlls():
+            calls["preload"] += 1
+
+        @staticmethod
+        def get_available_providers():
+            return ["CUDAExecutionProvider", "CPUExecutionProvider"]
+
+        @staticmethod
+        def InferenceSession(*args, **kwargs):
+            return FakeSession()
+
+    monkeypatch.setitem(sys.modules, "onnxruntime", FakeOrt)
+    LR._ORT_DLLS_PRELOADED = False
+
+    onnx_a = tmp_path / "a.onnx"
+    onnx_b = tmp_path / "b.onnx"
+    onnx_a.write_bytes(b"fake-a")
+    onnx_b.write_bytes(b"fake-b")
+    import hashlib
+    from lane_runtime import ClrnetLane
+
+    sha_a = hashlib.sha256(b"fake-a").hexdigest()
+    sha_b = hashlib.sha256(b"fake-b").hexdigest()
+    b1 = ClrnetLane(onnx_a, sha_a, role="desktop_accuracy")
+    b2 = ClrnetLane(onnx_b, sha_b, role="desktop_accuracy")
+    assert b1.provider == "CPUExecutionProvider"
+    assert b2.provider == "CPUExecutionProvider"
+    assert calls["preload"] == 1
+    err = capsys.readouterr().err
+    assert err.count("lane runtime: CUDA EP requested but session runs on CPUExecutionProvider") == 2
+

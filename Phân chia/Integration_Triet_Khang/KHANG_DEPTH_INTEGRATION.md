@@ -1,5 +1,7 @@
 # KHANG_DEPTH_INTEGRATION.md — hướng dẫn cho agent trên máy Khang (Depth + TTC + Fusion)
 
+**Prototype 1 (Object + Lane chạy được ngay, 2026-10-07): đọc `KHANG_PROTOTYPE_QUICKSTART.md` / gói `06_KHANG_OBJECT_LANE_PROTOTYPE.zip`.**
+
 Đọc file này trước, rồi `README.md`, `REQUIREMENTS.md` (mục DEP / FUS / INT), `interfaces/INTERFACES.md`.
 Không sửa `protocol/*.json`, `contracts/*` (cần đổi thì báo Quân). Không bao giờ báo "xong" khi gate chưa chạy; dán dòng `OVERALL` vào báo cáo.
 
