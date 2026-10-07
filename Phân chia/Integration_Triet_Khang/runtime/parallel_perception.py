@@ -1,0 +1,994 @@
+"""Real-time parallel Object + Lane + Depth perception with optional fusion hook.
+
+Uses object_rv2.parallel_pipeline.parallel_runner scheduling (imported, not copied).
+Streaming variant of run_parallel lives in this file (see run_parallel_stream).
+"""
+from __future__ import annotations
+
+import argparse
+import importlib
+import json
+import queue
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import traceback
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Iterator
+
+import cv2
+import numpy as np
+
+RUNTIME = Path(__file__).resolve().parent
+PKG = RUNTIME.parent
+REPO_ROOT = Path(__file__).resolve().parents[3]
+sys.path[:0] = [
+    str(REPO_ROOT),
+    str(REPO_ROOT / "src"),
+    str(REPO_ROOT / "object_rv2" / "parallel_pipeline"),
+    str(PKG / "machine"),
+    str(RUNTIME),
+    str(PKG / "gates"),
+]
+
+import parallel_runner as PR  # noqa: E402
+from track_tools import frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
+
+
+
+def _git_revision() -> str | None:
+    try:
+        r = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=str(PKG),
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if r.returncode == 0:
+            rev = r.stdout.strip()
+            return rev or None
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def _percentile(values: list[float], q: float) -> float | None:
+    if not values:
+        return None
+    xs = sorted(float(v) for v in values)
+    if len(xs) == 1:
+        return round(xs[0], 3)
+    rank = (q / 100.0) * (len(xs) - 1)
+    lo = int(rank)
+    hi = min(lo + 1, len(xs) - 1)
+    frac = rank - lo
+    return round(xs[lo] * (1.0 - frac) + xs[hi] * frac, 3)
+
+
+def _read_image(path: Path) -> np.ndarray:
+    raw = np.fromfile(str(path), dtype=np.uint8)
+    img = cv2.imdecode(raw, cv2.IMREAD_COLOR) if raw.size else None
+    if img is None:
+        raise SystemExit(f"unreadable frame: {path}")
+    return img
+
+
+def _iter_image_paths(directory: Path) -> list[Path]:
+    paths = [
+        p
+        for p in directory.iterdir()
+        if p.is_file() and p.suffix.lower() in {".jpg", ".jpeg", ".png"}
+    ]
+    return sorted(paths, key=lambda p: p.name)
+
+
+def load_fusion_hook(spec: str) -> Callable[..., list[dict[str, Any]]]:
+    if ":" not in spec:
+        raise SystemExit(f"--fusion-hook must be package.module:function, got {spec!r}")
+    mod_name, func_name = spec.rsplit(":", 1)
+    mod = importlib.import_module(mod_name)
+    fn = getattr(mod, func_name, None)
+    if not callable(fn):
+        raise SystemExit(f"fusion hook not callable: {spec}")
+    return fn
+
+
+def _resolve_max_inflight(source_fps: float, max_inflight: int | None) -> int:
+    if max_inflight is not None:
+        return int(max_inflight)
+    return 2 if float(source_fps) > 0 else 0
+
+
+def _gpu_name() -> str | None:
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            return str(torch.cuda.get_device_name())
+    except Exception:  # noqa: BLE001
+        return None
+    return None
+
+
+def _latency_result(gpu_name: str | None) -> str:
+    if gpu_name is not None and "4060" in gpu_name:
+        return "FINAL"
+    return "PROVISIONAL"
+
+
+def _chain_frames(first: PR.Frame, rest: Iterator[PR.Frame]) -> Iterator[PR.Frame]:
+    yield first
+    yield from rest
+
+
+def _warmup_backends(
+    backends: list[PR.Backend],
+    first: PR.Frame,
+    n: int,
+    *,
+    model=None,
+    conf: float = 0.25,
+    device: str = "0",
+) -> None:
+    """Run each backend N times on the first frame before timing; discard all outputs."""
+    if n <= 0:
+        return
+    for b in backends:
+        if b.name == "object" and model is not None:
+            bgr = _rgb_to_bgr(first.image)
+            for _ in range(n):
+                model.predict(bgr, imgsz=640, conf=conf, device=device, verbose=False)
+            model.predictor = None
+        else:
+            infer_frame = getattr(b, "_infer_frame", None)
+            for _ in range(n):
+                if infer_frame is not None:
+                    infer_frame(first)
+                else:
+                    b.infer(first.image)
+    for b in backends:
+        reset = getattr(b, "_reset_state", None)
+        if callable(reset):
+            reset()
+        if b.name == "object" and model is not None:
+            model.predictor = None
+
+
+# Streaming variant of parallel_runner.run_parallel: same admission/fuse algorithm, but
+# frames arrive from an iterator (no full-video buffering).
+def run_parallel_stream(
+    backends: list[PR.Backend],
+    frames: Iterator[PR.Frame],
+    stale_ms: float = PR.STALE_MS_DEFAULT,
+    fps: float = 0.0,
+    every: dict[str, int] | None = None,
+    max_inflight: int = 0,
+    dropped: list[int] | None = None,
+    on_fused: Callable[[PR.Frame, dict, list[PR.Output]], None] | None = None,
+) -> list[dict]:
+    every = every or {}
+    inboxes = {b.name: queue.Queue(maxsize=2) for b in backends}
+    results: queue.Queue = queue.Queue()
+
+    def worker(b: PR.Backend):
+        while True:
+            fr = inboxes[b.name].get()
+            if fr is None:
+                return
+            results.put(run_one_frame_aware(b, fr))
+
+    threads = [threading.Thread(target=worker, args=(b,), daemon=True, name=b.name) for b in backends]
+    for th in threads:
+        th.start()
+    fusion = PR.Fusion([b.name for b in backends], stale_ms)
+    expected: dict[int, int] = {}
+    arrived: dict[int, list[PR.Output]] = {}
+    by_id: dict[int, PR.Frame] = {}
+    admitted: list[int] = []
+    state = {"next": 0}
+
+    def try_fuse():
+        while state["next"] < len(admitted):
+            fid = admitted[state["next"]]
+            if len(arrived.get(fid, [])) < expected[fid]:
+                return
+            fresh = arrived.pop(fid, [])
+            fr = by_id[fid]
+            rec = fusion.complete(fr, fresh)
+            if on_fused is not None:
+                on_fused(fr, rec, fresh)
+            by_id.pop(fid, None)
+            state["next"] += 1
+
+    def drain(block: bool, timeout: float = 30.0) -> bool:
+        try:
+            o = results.get(timeout=timeout) if block else results.get_nowait()
+        except queue.Empty:
+            if block and timeout >= 30.0:
+                raise RuntimeError("worker timeout (>30 s without output)")
+            return False
+        arrived.setdefault(o.frame_id, []).append(o)
+        try_fuse()
+        return True
+
+    start = time.monotonic_ns()
+    prev_ts = -1
+
+    def wait_for_camera(index: int) -> int:
+        if fps <= 0:
+            ts = time.monotonic_ns()
+        else:
+            target = start + int(index * 1e9 / fps)
+            while (remaining := (target - time.monotonic_ns()) / 1e9) > 0:
+                drain(block=True, timeout=min(remaining, 0.005))
+            ts = target
+        return ts
+
+    for i, fr in enumerate(frames):
+        ts = wait_for_camera(i)
+        if ts <= prev_ts:
+            ts = prev_ts + 1
+        prev_ts = ts
+        fr.timestamp_ns = ts
+        while drain(block=False):
+            pass
+        if max_inflight > 0 and len(admitted) - state["next"] >= max_inflight:
+            if dropped is not None:
+                dropped.append(fr.frame_id)
+            continue
+        by_id[fr.frame_id] = fr
+        targets = [b for b in backends if PR.due(b, i, every)]
+        expected[fr.frame_id] = len(targets)
+        admitted.append(fr.frame_id)
+        for b in targets:
+            while True:
+                try:
+                    inboxes[b.name].put(fr, timeout=0.005)
+                    break
+                except queue.Full:
+                    drain(block=False)
+        while drain(block=False):
+            pass
+        try_fuse()
+    try_fuse()
+    while state["next"] < len(admitted):
+        drain(block=True)
+    for b in backends:
+        inboxes[b.name].put(None)
+    for th in threads:
+        th.join(timeout=5)
+    return fusion.records
+
+
+
+def _rgb_to_bgr(img: np.ndarray) -> np.ndarray:
+    return np.ascontiguousarray(img[..., ::-1])
+
+
+def make_object_backend(
+    *,
+    model,
+    tracker: Path,
+    model_meta: dict[str, Any],
+    vt,
+    conf: float,
+    device: str,
+    sequence_id: str,
+    id_map: dict[int, str],
+    ts_map: dict[int, int],
+) -> PR.Backend:
+    state = {"index": 0}
+
+    def infer(img):
+        if img is None:
+            raise ValueError("object backend requires an image")
+        bgr = _rgb_to_bgr(img)
+        # frame_id may not be on the image; runner passes only image. We read maps filled
+        # by the stream wrapper just before dispatch via thread-local / closure index.
+        raise RuntimeError("object infer must be wrapped with frame context")
+
+    def infer_with_frame(fr: PR.Frame):
+        bgr = _rgb_to_bgr(fr.image)
+        fid = id_map[fr.frame_id]
+        idx = state["index"]
+        state["index"] = idx + 1
+        return object_frame_record(
+            model, tracker, bgr, fid, int(fr.timestamp_ns), sequence_id, idx, model_meta, vt, conf, device
+        )
+
+    # Custom Backend that uses Frame-aware infer via run_one monkeypatch pattern:
+    # We override by wrapping run_one usage — see FrameAwareBackend below.
+    b = PR.Backend("object", lambda img: None)
+    b.info = {
+        "model_id": model_meta.get("model_id"),
+        "weights_sha256": model_meta.get("weights_sha256"),
+        "provider": f"ultralytics:{device}",
+    }
+    b._infer_frame = infer_with_frame  # type: ignore[attr-defined]
+
+    def reset_state():
+        state["index"] = 0
+
+    b._reset_state = reset_state  # type: ignore[attr-defined]
+    return b
+
+
+def make_lane_backend(
+    lane_rt,
+    *,
+    camera_profile,
+    id_map: dict[int, str],
+    ts_map: dict[int, int],
+) -> PR.Backend:
+    from lane_ground import lane_row_to_ground
+
+    def infer_with_frame(fr: PR.Frame):
+        bgr = _rgb_to_bgr(fr.image)
+        fid = id_map[fr.frame_id]
+        row = lane_rt.infer(bgr, frame_id=fid, timestamp_ns=int(fr.timestamp_ns))
+        ground = None
+        if camera_profile is not None:
+            ground = lane_row_to_ground(row, camera_profile)
+        return {"lane_row": row, "lane_ground": ground}
+
+    b = PR.Backend("lane", lambda img: None)
+    provider = None
+    if getattr(lane_rt, "backend", None) is not None:
+        provider = getattr(lane_rt.backend, "provider", None)
+    b.info = {
+        "model_id": (lane_rt.backend.model_id if lane_rt.backend else "clrnet-r18"),
+        "onnx_sha256": (lane_rt.backend.onnx_sha256 if lane_rt.backend else "0" * 64),
+        "provider": provider or "none",
+        "fallback_reason": lane_rt.fallback_reason,
+    }
+    b._infer_frame = infer_with_frame  # type: ignore[attr-defined]
+    return b
+
+
+def make_depth_backend(
+    model_id: str,
+    device: str,
+    size: tuple[int, int],
+    *,
+    id_map: dict[int, str],
+) -> PR.Backend:
+    """Same Depth-Anything-V2 direct path as parallel_runner.depth_backend, but payload is the map."""
+    import torch
+    from transformers import AutoModelForDepthEstimation
+
+    w, h = size
+    if w % 14 or h % 14:
+        raise SystemExit(f"--depth-size {w}x{h}: both must be multiples of 14")
+    cuda = torch.cuda.is_available() and str(device).isdigit()
+    dev = torch.device(f"cuda:{device}" if cuda else "cpu")
+    dtype = torch.float16 if cuda else torch.float32
+    stream = torch.cuda.Stream(device=dev) if cuda else None
+    model = AutoModelForDepthEstimation.from_pretrained(model_id, dtype=dtype).to(dev).eval()
+    mean = torch.tensor([0.485, 0.456, 0.406], device=dev, dtype=dtype).view(1, 3, 1, 1)
+    std = torch.tensor([0.229, 0.224, 0.225], device=dev, dtype=dtype).view(1, 3, 1, 1)
+
+    def run(img: np.ndarray) -> np.ndarray:
+        x = torch.from_numpy(np.ascontiguousarray(cv2.resize(img, (w, h)))).to(dev, non_blocking=True)
+        x = (x.permute(2, 0, 1)[None].to(dtype) / 255.0 - mean) / std
+        with torch.inference_mode():
+            d = model(pixel_values=x).predicted_depth
+        arr = d.detach().float().cpu().numpy()
+        if arr.ndim == 3:
+            arr = arr[0]
+        return np.asarray(arr, dtype=np.float32)
+
+    def infer_with_frame(fr: PR.Frame):
+        img = fr.image
+        if stream is not None:
+            with torch.cuda.stream(stream):
+                depth = run(img)
+            stream.synchronize()
+        else:
+            depth = run(img)
+        fh, fw = img.shape[:2]
+        return {
+            "map": depth,
+            "input_wh": [int(w), int(h)],
+            "frame_wh": [int(fw), int(fh)],
+            "frame_id": id_map[fr.frame_id],
+        }
+
+    b = PR.Backend("depth", lambda img: None)
+    b.info = {
+        "model_id": model_id,
+        "depth_impl": "direct",
+        "depth_input_wh": [int(w), int(h)],
+        "dtype": str(dtype),
+        "provider": str(dev),
+    }
+    b._infer_frame = infer_with_frame  # type: ignore[attr-defined]
+
+    def close():
+        del model
+
+    b.close = close
+    return b
+
+
+def run_one_frame_aware(backend: PR.Backend, fr: PR.Frame) -> PR.Output:
+    t = time.perf_counter()
+    try:
+        infer_frame = getattr(backend, "_infer_frame", None)
+        if infer_frame is not None:
+            payload, err = infer_frame(fr), None
+        else:
+            payload, err = backend.infer(fr.image), None
+    except Exception as exc:  # noqa: BLE001 — fail-closed like parallel_runner
+        payload, err = None, f"{type(exc).__name__}: {exc}"[:300]
+    return PR.Output(
+        backend.name, fr.frame_id, (time.perf_counter() - t) * 1000, time.monotonic_ns(), payload, err
+    )
+
+
+
+def _load_det(result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None):
+    from ultralytics import YOLO
+    from vehicle_type_infer import VehicleTypeClassifier, resolve_weights
+
+    r = json.loads(result_json.read_text(encoding="utf-8"))
+    weights = resolve_weights(result_json, r)
+    model_id = r["model"]
+    task = "segment" if model_id.endswith("-seg") else "detect"
+    tracker = frozen_tracker_yaml(out_dir)
+    model = YOLO(str(weights))
+    model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
+    vt = None
+    vt_meta = None
+    if vt_car or vt_truck:
+        if not (vt_car and vt_truck):
+            raise SystemExit("--vt-car-result and --vt-truck-result go together")
+        vt = VehicleTypeClassifier(vt_car, vt_truck, device=device)
+        car_r = json.loads(Path(vt_car).read_text(encoding="utf-8"))
+        truck_r = json.loads(Path(vt_truck).read_text(encoding="utf-8"))
+        vt_meta = {
+            "car": {"model_id": car_r["model"], "weights_sha256": car_r["best_pt"]["sha256"]},
+            "truck": {"model_id": truck_r["model"], "weights_sha256": truck_r["best_pt"]["sha256"]},
+        }
+    det_meta = {
+        "model_id": model_id,
+        "weights_sha256": r["best_pt"]["sha256"],
+        "tracker_config_sha256": sha256(tracker),
+        "provider": f"ultralytics:{device}",
+    }
+    return model, tracker, model_meta, vt, det_meta, vt_meta, task
+
+
+def _frame_iter_images(
+    images_dir: Path, max_frames: int | None, sequence_id: str, id_map: dict[int, str]
+) -> Iterator[PR.Frame]:
+    paths = _iter_image_paths(images_dir)
+    if not paths:
+        raise SystemExit(f"no frames in {images_dir}")
+    for i, p in enumerate(paths):
+        if max_frames is not None and i >= max_frames:
+            break
+        bgr = _read_image(p)
+        rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+        id_map[i] = f"{sequence_id}_{i:06d}"
+        yield PR.Frame(i, 0, rgb)
+
+
+def _frame_iter_video(
+    video_path: Path, max_frames: int | None, sequence_id: str, id_map: dict[int, str]
+) -> Iterator[PR.Frame]:
+    cap = cv2.VideoCapture(str(video_path))
+    if not cap.isOpened():
+        raise SystemExit(f"cannot open video {video_path}")
+    index = 0
+    try:
+        while True:
+            if max_frames is not None and index >= max_frames:
+                break
+            ok, bgr = cap.read()
+            if not ok or bgr is None:
+                break
+            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+            id_map[index] = f"{sequence_id}_{index:06d}"
+            yield PR.Frame(index, 0, rgb)
+            index += 1
+    finally:
+        cap.release()
+
+
+
+def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    src = ap.add_mutually_exclusive_group(required=True)
+    src.add_argument("--images", type=Path)
+    src.add_argument("--video", type=Path)
+    ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--det-result", type=Path, default=None)
+    ap.add_argument("--vt-car-result", type=Path, default=None)
+    ap.add_argument("--vt-truck-result", type=Path, default=None)
+    ap.add_argument("--lane-roles", type=Path, default=None)
+    ap.add_argument("--onnx-dir", type=Path, default=None)
+    ap.add_argument("--camera", type=Path, default=None)
+    ap.add_argument(
+        "--depth",
+        default="depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf",
+    )
+    ap.add_argument("--no-depth", action="store_true")
+    ap.add_argument("--depth-size", default="644x364")
+    ap.add_argument("--every", nargs="*", default=[], metavar="MODEL=N")
+    ap.add_argument("--source-fps", type=float, default=0.0)
+    ap.add_argument(
+        "--max-inflight",
+        type=int,
+        default=None,
+        help="live policy: drop new frames while this many are unfused "
+        "(default: 2 if --source-fps > 0, else 0 = queue everything)",
+    )
+    ap.add_argument(
+        "--warmup",
+        type=int,
+        default=10,
+        help="run each backend N times on the first frame before timing (default 10)",
+    )
+    ap.add_argument("--max-frames", type=int, default=None)
+    ap.add_argument("--device", default="0")
+    ap.add_argument("--conf", type=float, default=0.25)
+    ap.add_argument("--fusion-hook", default=None)
+    ap.add_argument("--stale-ms", type=float, default=PR.STALE_MS_DEFAULT)
+    return ap.parse_args(argv)
+
+
+def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int, str], tracker_tmpdir: Path):
+    backends: list[PR.Backend] = []
+    model = None
+    expect_task = None
+    det_meta = None
+    vt_meta = None
+    lane_model_info = None
+    camera_profile = None
+    camera_meta = None
+
+    if args.camera is not None:
+        from lane_ground import load_camera_profile
+
+        camera_profile, camera_meta = load_camera_profile(args.camera)
+
+    if args.det_result is not None:
+        model, tracker, model_meta, vt, det_meta, vt_meta, expect_task = _load_det(
+            Path(args.det_result),
+            tracker_tmpdir,
+            args.device,
+            args.vt_car_result,
+            args.vt_truck_result,
+        )
+        backends.append(
+            make_object_backend(
+                model=model,
+                tracker=tracker,
+                model_meta=model_meta,
+                vt=vt,
+                conf=args.conf,
+                device=args.device,
+                sequence_id=sequence_id,
+                id_map=id_map,
+                ts_map={},
+            )
+        )
+
+    if args.lane_roles is not None:
+        from lane_runtime import LaneRuntime
+
+        lane_rt = LaneRuntime.from_roles(args.lane_roles, onnx_dir=args.onnx_dir)
+        lane_rt.sequence_id = sequence_id
+        backends.append(
+            make_lane_backend(
+                lane_rt,
+                camera_profile=camera_profile,
+                id_map=id_map,
+                ts_map={},
+            )
+        )
+        lane_model_info = dict(backends[-1].info)
+
+    if not args.no_depth:
+        dw, dh = (int(v) for v in args.depth_size.lower().split("x"))
+        backends.append(make_depth_backend(args.depth, args.device, (dw, dh), id_map=id_map))
+
+    return backends, model, expect_task, det_meta, vt_meta, lane_model_info, camera_profile, camera_meta
+
+
+def _open_outputs(parallel_dir: Path, backends: list[PR.Backend], camera_profile, fusion_hook):
+    names = {b.name for b in backends}
+    track_fh = (parallel_dir / "track_frames.jsonl").open("w", encoding="utf-8", newline="\n") if "object" in names else None
+    lane_fh = (parallel_dir / "lane_frames.jsonl").open("w", encoding="utf-8", newline="\n") if "lane" in names else None
+    ground_fh = (
+        (parallel_dir / "lane_ground.jsonl").open("w", encoding="utf-8", newline="\n")
+        if camera_profile is not None and "lane" in names
+        else None
+    )
+    risk_fh = (
+        (parallel_dir / "track_range_risk.jsonl").open("w", encoding="utf-8", newline="\n")
+        if fusion_hook is not None
+        else None
+    )
+    return track_fh, lane_fh, ground_fh, risk_fh
+
+
+def _make_on_fused(
+    *,
+    id_map: dict[int, str],
+    track_fh,
+    lane_fh,
+    ground_fh,
+    risk_fh,
+    fusion_hook,
+    latest_payload: dict[str, Any],
+    state: dict[str, Any],
+):
+    def on_fused(fr: PR.Frame, rec: dict, fresh: list[PR.Output]) -> None:
+        fid = id_map[fr.frame_id]
+        for o in fresh:
+            if o.error is not None or o.payload is None:
+                continue
+            latest_payload[o.model] = o.payload
+            if o.model == "object" and track_fh is not None:
+                row = dict(o.payload)
+                row["timestamp_ns"] = int(fr.timestamp_ns)
+                row["frame_id"] = fid
+                track_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            if o.model == "lane" and lane_fh is not None:
+                lane_row = dict(o.payload["lane_row"])
+                lane_row["timestamp_ns"] = int(fr.timestamp_ns)
+                lane_row["frame_id"] = fid
+                lane_fh.write(json.dumps(lane_row, ensure_ascii=False) + "\n")
+                state["lane_model_info"] = {
+                    "model_id": lane_row["model"]["model_id"],
+                    "role": lane_row["model"]["role"],
+                    "onnx_sha256": lane_row["model"]["onnx_sha256"],
+                    "provider": lane_row["model"]["provider"],
+                    "fallback_reason": lane_row["model"]["fallback_reason"],
+                }
+                if ground_fh is not None and o.payload.get("lane_ground") is not None:
+                    g = dict(o.payload["lane_ground"])
+                    g["timestamp_ns"] = int(fr.timestamp_ns)
+                    g["frame_id"] = fid
+                    ground_fh.write(json.dumps(g, ensure_ascii=False) + "\n")
+
+        if fusion_hook is None or risk_fh is None:
+            return
+        track_row = latest_payload.get("object")
+        if track_row is None:
+            return
+        track_row = dict(track_row)
+        track_row["frame_id"] = fid
+        track_row["timestamp_ns"] = int(fr.timestamp_ns)
+        lane_pack = latest_payload.get("lane")
+        lane_row = None if lane_pack is None else lane_pack.get("lane_row")
+        lane_ground = None if lane_pack is None else lane_pack.get("lane_ground")
+        depth_pack = latest_payload.get("depth")
+        depth_arg = None
+        if depth_pack is not None:
+            depth_arg = {
+                "map": depth_pack["map"],
+                "input_wh": depth_pack["input_wh"],
+                "frame_wh": depth_pack["frame_wh"],
+                "frame_id": depth_pack.get("frame_id"),
+            }
+        ages_ms = {name: (rec["models"].get(name) or {}).get("age_ms") for name in rec["models"]}
+        frame_info = {
+            "frame_id": fid,
+            "timestamp_ns": int(fr.timestamp_ns),
+            "image_wh": (
+                [int(fr.image.shape[1]), int(fr.image.shape[0])] if fr.image is not None else None
+            ),
+        }
+        try:
+            rows = fusion_hook(frame_info, track_row, lane_row, lane_ground, depth_arg, ages_ms)
+            for row in rows or []:
+                risk_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        except Exception as exc:  # noqa: BLE001
+            state["fusion_errors"] = int(state.get("fusion_errors", 0)) + 1
+            n_err = int(state["fusion_errors"])
+            if n_err == 1:
+                traceback.print_exc(file=sys.stderr)
+            elif n_err <= 21:
+                # first = full traceback; later ones: one line each, max 20 lines
+                print(f"{type(exc).__name__}: {exc}", file=sys.stderr)
+            codes = list(rec.get("reason_codes") or [])
+            if "FUSION_HOOK_ERROR" not in codes:
+                codes.append("FUSION_HOOK_ERROR")
+            rec["reason_codes"] = sorted(set(codes))
+            rec["status"] = "degraded"
+
+    return on_fused
+
+
+def _run_cli(argv: list[str] | None = None) -> int:
+    args = _parse_cli(argv)
+    if args.det_result is None and args.lane_roles is None:
+        print("at least one of --det-result / --lane-roles is required", file=sys.stderr)
+        return 2
+    every = PR.parse_every(args.every)
+    if every.get("object", 1) > 1:
+        print("refusing --every object=N with N>1 (ByteTrack is stateful)", file=sys.stderr)
+        return 2
+
+    out_dir = Path(args.out_dir)
+    if out_dir.exists():
+        print(f"refusing: --out-dir already exists: {out_dir}", file=sys.stderr)
+        return 2
+    partial = Path(str(out_dir) + ".partial")
+    if partial.exists():
+        print(f"refusing: partial dir already exists: {partial}", file=sys.stderr)
+        return 2
+
+    fusion_hook = load_fusion_hook(args.fusion_hook) if args.fusion_hook else None
+    id_map: dict[int, str] = {}
+
+    if args.images is not None:
+        images_dir = Path(args.images)
+        sequence_id = images_dir.name
+        if not _iter_image_paths(images_dir):
+            print(f"no frames in {images_dir}", file=sys.stderr)
+            return 2
+        frame_iter = _frame_iter_images(images_dir, args.max_frames, sequence_id, id_map)
+        input_meta: dict[str, Any] = {
+            "kind": "images",
+            "path": str(images_dir.resolve()),
+            "frames": 0,
+        }
+    else:
+        video_path = Path(args.video)
+        sequence_id = video_path.stem
+        frame_iter = _frame_iter_video(video_path, args.max_frames, sequence_id, id_map)
+        input_meta = {"kind": "video", "path": str(video_path.resolve()), "frames": 0}
+
+    partial.mkdir(parents=True, exist_ok=False)
+    parallel_dir = partial / "parallel"
+    parallel_dir.mkdir(parents=True, exist_ok=True)
+
+    tracker_tmpdir = Path(tempfile.mkdtemp(prefix="parallel_perception_tracker_"))
+    backends: list[PR.Backend] = []
+    model = None
+    track_fh = lane_fh = ground_fh = risk_fh = None
+    n_frames = 0
+    fused: list[dict] = []
+    wall_s = 0.0
+    expect_task = None
+    det_meta = vt_meta = lane_model_info = camera_meta = None
+    camera_profile = None
+    state: dict[str, Any] = {"fusion_errors": 0, "lane_model_info": None}
+
+    try:
+        (
+            backends,
+            model,
+            expect_task,
+            det_meta,
+            vt_meta,
+            lane_model_info,
+            camera_profile,
+            camera_meta,
+        ) = _build_backends(args, sequence_id, id_map, tracker_tmpdir)
+        state["lane_model_info"] = lane_model_info
+        unknown = set(every) - {b.name for b in backends}
+        if unknown:
+            print(
+                f"--every names unknown models: {sorted(unknown)}; known: {[b.name for b in backends]}",
+                file=sys.stderr,
+            )
+            return 2
+
+        track_fh, lane_fh, ground_fh, risk_fh = _open_outputs(
+            parallel_dir, backends, camera_profile, fusion_hook
+        )
+        latest_payload: dict[str, Any] = {}
+        on_fused = _make_on_fused(
+            id_map=id_map,
+            track_fh=track_fh,
+            lane_fh=lane_fh,
+            ground_fh=ground_fh,
+            risk_fh=risk_fh,
+            fusion_hook=fusion_hook,
+            latest_payload=latest_payload,
+            state=state,
+        )
+        max_inflight = _resolve_max_inflight(float(args.source_fps), args.max_inflight)
+        args.max_inflight = max_inflight
+        try:
+            first_frame = next(frame_iter)
+        except StopIteration:
+            print("no frames decoded", file=sys.stderr)
+            return 1
+        _warmup_backends(
+            backends,
+            first_frame,
+            int(args.warmup),
+            model=model,
+            conf=float(args.conf),
+            device=str(args.device),
+        )
+        dropped: list[int] = []
+        t_wall0 = time.perf_counter()
+        fused = run_parallel_stream(
+            backends,
+            _chain_frames(first_frame, frame_iter),
+            stale_ms=float(args.stale_ms),
+            fps=float(args.source_fps),
+            every=every,
+            max_inflight=max_inflight,
+            dropped=dropped,
+            on_fused=on_fused,
+        )
+        wall_s = max(time.perf_counter() - t_wall0, 1e-9)
+        n_frames = len(fused)
+        input_meta["frames"] = n_frames
+        state["dropped_frames"] = len(dropped)
+        state["offered_frames"] = n_frames + len(dropped)
+    finally:
+        for fh in (track_fh, lane_fh, ground_fh, risk_fh):
+            if fh is not None:
+                fh.close()
+        for b in backends:
+            try:
+                b.close()
+            except Exception:  # noqa: BLE001
+                pass
+        if model is not None:
+            model.predictor = None
+        shutil.rmtree(tracker_tmpdir, ignore_errors=True)
+
+    if n_frames == 0:
+        print("no frames decoded", file=sys.stderr)
+        return 1
+
+    return _finalize_outputs(
+        args=args,
+        partial=partial,
+        out_dir=out_dir,
+        parallel_dir=parallel_dir,
+        fused=fused,
+        id_map=id_map,
+        wall_s=wall_s,
+        n_frames=n_frames,
+        input_meta=input_meta,
+        every=every,
+        backends=backends,
+        expect_task=expect_task,
+        det_meta=det_meta,
+        vt_meta=vt_meta,
+        lane_model_info=state.get("lane_model_info") or lane_model_info,
+        camera_meta=camera_meta,
+        fusion_errors=int(state.get("fusion_errors", 0)),
+        dropped_frames=int(state.get("dropped_frames", 0)),
+        offered_frames=int(state.get("offered_frames", n_frames)),
+    )
+
+
+def _finalize_outputs(
+    *,
+    args: argparse.Namespace,
+    partial: Path,
+    out_dir: Path,
+    parallel_dir: Path,
+    fused: list[dict],
+    id_map: dict[int, str],
+    wall_s: float,
+    n_frames: int,
+    input_meta: dict[str, Any],
+    every: dict[str, int],
+    backends: list[PR.Backend],
+    expect_task,
+    det_meta,
+    vt_meta,
+    lane_model_info,
+    camera_meta,
+    fusion_errors: int,
+    dropped_frames: int = 0,
+    offered_frames: int | None = None,
+) -> int:
+    fused_report = []
+    for rec in fused:
+        r = dict(rec)
+        r["frame_id"] = id_map.get(rec["frame_id"], rec["frame_id"])
+        fused_report.append(r)
+
+    from checks import _validate_track_file
+    from lane_frames_check import validate_lane_file
+
+    track_path = parallel_dir / "track_frames.jsonl"
+    lane_path = parallel_dir / "lane_frames.jsonl"
+    if track_path.is_file():
+        errs, _ = _validate_track_file(track_path, expect_task)
+        if errs:
+            print("FAIL track_frames.jsonl", file=sys.stderr)
+            for e in errs[:20]:
+                print(f"  {e}", file=sys.stderr)
+            return 1
+    if lane_path.is_file():
+        errs, _ = validate_lane_file(lane_path)
+        if errs:
+            print("FAIL lane_frames.jsonl", file=sys.stderr)
+            for e in errs[:20]:
+                print(f"  {e}", file=sys.stderr)
+            return 1
+
+    summary = PR.summarize(fused_report, wall_s)
+    summary["dropped_frames"] = int(dropped_frames)
+    summary["offered_frames"] = int(n_frames if offered_frames is None else offered_frames)
+    if fusion_errors:
+        summary.setdefault("reason_counts", {})
+        summary["reason_counts"]["FUSION_HOOK_ERROR"] = int(
+            summary["reason_counts"].get("FUSION_HOOK_ERROR", 0)
+        ) + fusion_errors
+
+    models_doc = {
+        "det": det_meta,
+        "vehicle_type": vt_meta,
+        "lane": lane_model_info,
+        "depth": next((b.info for b in backends if b.name == "depth"), None),
+        "camera": {
+            "path": str(Path(args.camera).resolve()) if args.camera else None,
+            "calibration_valid": None if camera_meta is None else camera_meta.get("calibration_valid"),
+            "source": None if camera_meta is None else camera_meta.get("source"),
+        },
+    }
+    report = {
+        "schema": "object-rv2-parallel-v3",
+        "dummy": False,
+        "models": [b.name for b in backends],
+        "backend_info": {b.name: b.info for b in backends},
+        "stale_ms": float(args.stale_ms),
+        "source_fps": float(args.source_fps),
+        "every": every,
+        "max_inflight": int(getattr(args, "max_inflight", 0) or 0),
+        "gpu_name": (gpu := _gpu_name()),
+        "latency_result": _latency_result(gpu),
+        "runs": {"parallel": summary},
+        "models_meta": models_doc,
+        "fusion_hook": args.fusion_hook,
+        "fusion_hook_errors": fusion_errors,
+    }
+    (parallel_dir / "report.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
+
+    created_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    artifact_names = [
+        n
+        for n in (
+            "parallel/track_frames.jsonl",
+            "parallel/lane_frames.jsonl",
+            "parallel/lane_ground.jsonl",
+            "parallel/track_range_risk.jsonl",
+            "parallel/report.json",
+        )
+        if (partial / n).is_file()
+    ]
+    outputs = {name: sha256(partial / name) for name in artifact_names}
+    man = {
+        "schema": "perception-run-v1",
+        "created_utc": created_utc,
+        "git_revision": _git_revision(),
+        "input": input_meta,
+        "models": models_doc,
+        "timing_ms": {"wall_fps": round(n_frames / wall_s, 3)},
+        "outputs": outputs,
+        "mode": "parallel",
+        "every": every,
+    }
+    (partial / "run_manifest.json").write_text(
+        json.dumps(man, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
+    )
+    partial.replace(out_dir)
+    print(f"wrote {n_frames} frames -> {out_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_run_cli())

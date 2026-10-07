@@ -1,0 +1,52 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "camera_profile_v1",
+  "title": "Camera profile for ground-plane projection (KITTI P2 or measured)",
+  "description": "CameraProfile fields plus schema/calibration_valid/source. Ranges are from the camera. Extra unknown keys must be rejected by consumers that validate this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "camera_id",
+    "image_width",
+    "image_height",
+    "fx",
+    "fy",
+    "cx",
+    "cy",
+    "distortion_coefficients",
+    "camera_height_m",
+    "camera_pitch_deg",
+    "camera_yaw_deg",
+    "camera_roll_deg",
+    "camera_offset_from_vehicle_center_m",
+    "calibration_method",
+    "calibration_error",
+    "calibration_valid",
+    "source"
+  ],
+  "properties": {
+    "schema": {"enum": ["camera-profile-v1"]},
+    "camera_id": {"type": "string", "minLength": 1},
+    "image_width": {"type": "integer", "minimum": 1},
+    "image_height": {"type": "integer", "minimum": 1},
+    "fx": {"type": "number", "exclusiveMinimum": 0},
+    "fy": {"type": "number", "exclusiveMinimum": 0},
+    "cx": {"type": "number"},
+    "cy": {"type": "number"},
+    "distortion_coefficients": {
+      "type": "array",
+      "items": {"type": "number"}
+    },
+    "camera_height_m": {"type": "number", "exclusiveMinimum": 0},
+    "camera_pitch_deg": {"type": "number"},
+    "camera_yaw_deg": {"type": "number"},
+    "camera_roll_deg": {"type": "number"},
+    "camera_offset_from_vehicle_center_m": {"type": "number"},
+    "calibration_method": {"type": "string", "minLength": 1},
+    "calibration_error": {"type": "number", "minimum": 0},
+    "calibration_valid": {"type": "boolean"},
+    "source": {"type": "string", "minLength": 1},
+    "notes": {"type": "string"}
+  }
+}

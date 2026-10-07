@@ -1,0 +1,27 @@
+{
+  "camera_id": "kitti_tracking_0018",
+  "image_width": 1238,
+  "image_height": 374,
+  "fx": 718.3351,
+  "fy": 718.3351,
+  "cx": 600.3891,
+  "cy": 181.5122,
+  "distortion_coefficients": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "camera_height_m": 1.65,
+  "camera_pitch_deg": 0.0,
+  "camera_yaw_deg": 0.0,
+  "camera_roll_deg": 0.0,
+  "camera_offset_from_vehicle_center_m": 0.0,
+  "calibration_method": "KITTI official P2 + nominal mounting height",
+  "calibration_error": 0.0,
+  "schema": "camera-profile-v1",
+  "calibration_valid": true,
+  "source": "KITTI setup: cameras 1.65 m above ground (Geiger et al. 2013, IJRR, https://www.cvlibs.net/publications/Geiger2013IJRR.pdf)",
+  "notes": "cameras mounted approximately level with the ground plane (https://www.cvlibs.net/datasets/kitti/setup.php)"
+}
