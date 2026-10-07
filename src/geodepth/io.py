@@ -41,3 +41,25 @@ def sha256_file(path: str | Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def update_runs(runs_file: str | Path, key: str, run_dir: str | Path) -> None:
+    """Record the run directory name (relative to outputs) used as input by later steps."""
+    import yaml
+
+    runs_file = Path(runs_file)
+    data = yaml.safe_load(runs_file.read_text(encoding="utf-8")) if runs_file.exists() else {}
+    data = data or {}
+    data[key] = Path(run_dir).name
+    runs_file.write_text(yaml.safe_dump(data, sort_keys=True), encoding="utf-8")
+
+
+def run_path(key: str) -> Path:
+    import yaml
+
+    from geodepth.config import PROJECT_ROOT, paths
+
+    data = yaml.safe_load((PROJECT_ROOT / "configs" / "runs.yaml").read_text(encoding="utf-8")) or {}
+    if key not in data:
+        raise KeyError(f"configs/runs.yaml has no '{key}' — run the step that produces it first")
+    return paths()["outputs"] / data[key]
