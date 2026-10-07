@@ -99,3 +99,106 @@ same decoded frame, so IDs and timestamps match 1:1 when both models are enabled
 - KITTI Tracking 0000 (154 frames, 1242x375): object stream identical to `machine/track_tools.py export` (154/154 frames, same labels/boxes/track_ids); vehicle_type on 264 of 651 car boxes (others null = below 48 px or confidence < 0.7).
 - Lane: CLRNet is trained on CULane (1640x590). On KITTI it reports a lane in 67/154 frames, including false "ego" lanes on streets without markings -> treat lane output outside CULane-like highway/urban footage as unvalidated; Khang's fusion must not use lane relation for warnings without its own check.
 - Wall FPS measured 4.0 while another training job shared the GPU and lane ran on CPU — not a latency result.
+
+
+# Lane ground (camera profile + ground-plane boundaries)
+
+Projects ego lane polylines from `lane_frame_v1` onto the ground plane (metres) using
+`CameraProfile` + `project_image_points_to_ground`.
+
+## Usage
+
+```bash
+python lane_ground.py kitti-profiles --calib-dir KITTI/Tracking/training/calib \
+  --image-dir KITTI/Tracking/training/image_02 --out-dir camera_profiles/
+
+python lane_ground.py project --lane-frames lane_frames.jsonl --camera cam.json \
+  --out lane_ground.jsonl
+```
+
+`--out` / existing profile JSON paths refuse overwrite. Schema:
+`../contracts/camera_profile_v1.schema.json` (`camera-profile-v1`).
+
+## KITTI profile facts
+
+- Intrinsics from official calib `P2:` (rectified → distortion zeros).
+- Height 1.65 m (Geiger et al. 2013, IJRR,
+  https://www.cvlibs.net/publications/Geiger2013IJRR.pdf).
+- Pitch/yaw/roll 0 (cameras mounted approximately level with the ground plane,
+  https://www.cvlibs.net/datasets/kitti/setup.php).
+- `camera_offset_from_vehicle_center_m = 0` → ranges are from the camera.
+- BDD100K has no per-video calibration → no lane relation / ground-contact cue on BDD
+  unless Khang calibrates a profile for that camera.
+
+`lane_row_to_ground` returns left/right boundary points `[[x,y],...]` (x forward, y left),
+`valid`, and reason codes (`IMAGE_SIZE_MISMATCH`, `LANE_STATUS_*`, `MISSING_EGO_*`,
+`BOUNDARY_ORDER`). Helper `detection_ground_contact` projects a detection's
+`contact_point_px` for TrackFootprint (longitudinal_m=x, lateral_m=y).
+
+# Parallel perception (real-time Object + Lane + Depth)
+
+Streaming, multi-threaded scheduler (imports `object_rv2.parallel_pipeline.parallel_runner`;
+does not modify it). One worker thread per model; `--every MODEL=N` reuses the latest
+output for skipped frames (same semantics as parallel_runner). Object must run every
+frame (ByteTrack state) — `--every object=N` with N>1 is rejected.
+
+## Usage
+
+```bash
+python parallel_perception.py --images DIR --out-dir OUT \
+  --det-result result_yolov10s_seed17.json \
+  --vt-car-result result_yolo11s-cls-car_seed17.json \
+  --vt-truck-result result_yolo11s-cls-truck_seed17.json \
+  --lane-roles ../quan_provides/lane_roles.json --onnx-dir DIR \
+  --camera camera_profiles/0000.json \
+  --depth depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf \
+  --every depth=3 --source-fps 10 --device 0 \
+  --max-inflight 2 --warmup 10 \
+  --fusion-hook package.module:function --stale-ms 300
+```
+
+`--out-dir` must not exist (writes `<out>.partial/` then renames). Frames are fed lazily
+(no full-video buffer). Use `--no-depth` to skip depth. `--camera` enables
+`parallel/lane_ground.jsonl`. `--fusion-hook` enables `parallel/track_range_risk.jsonl`.
+`--warmup N` (default 10) runs each backend N times on the first frame before timing; those calls are not written to JSONL and are not counted in the report. Object warm-up uses `model.predict` (or resets the tracker) so ByteTrack ids start fresh on the real run.
+
+### Live camera vs offline evaluation
+
+With `--source-fps > 0`, `--max-inflight` defaults to 2 (override with the flag; `0` = queue every frame). When that many frames are still unfused, newer camera frames are **dropped**: they get no rows in any JSONL, and the report records `dropped_frames` / `offered_frames`. For a live camera this is correct — stale frames must not drive warnings. For offline evaluation / throughput measurement, use `--source-fps 0` (default `--max-inflight 0`) so every frame is processed.
+
+## Outputs
+
+| File | Notes |
+|------|--------|
+| `parallel/track_frames.jsonl` | every frame (object) |
+| `parallel/lane_frames.jsonl` | only frames where lane actually ran |
+| `parallel/lane_ground.jsonl` | only with `--camera`, only when lane ran |
+| `parallel/track_range_risk.jsonl` | only with `--fusion-hook` |
+| `parallel/report.json` | `object-rv2-parallel-v3` + summarize(parallel) |
+| `run_manifest.json` | `perception-run-v1` + `"mode": "parallel"` + `every` |
+
+## Fusion hook contract
+
+`hook(frame, track_row, lane_row, lane_ground, depth, ages_ms) -> list[dict]`
+
+- `frame`: `{frame_id, timestamp_ns, image_wh}`
+- `lane_row` / `lane_ground` / `depth` may be from an earlier frame (see `ages_ms`)
+- `depth`: `{"map": float32 HxW metres, "input_wh", "frame_wh", "frame_id"}`
+- Returned rows are appended to `track_range_risk.jsonl` unchanged
+- Exceptions → reason code `FUSION_HOOK_ERROR` for that frame; run continues. The first exception prints a full traceback to stderr; later ones print one line each (max 20 lines).
+
+Template (returns `[]`, documents INTERFACES.md steps): `example_fusion_hook.py:hook`.
+
+Exact CLI for Khang on a KITTI sequence with camera profile:
+
+```bash
+python "Phân chia/Integration_Triet_Khang/runtime/parallel_perception.py" \
+  --images /path/to/KITTI/tracking/training/image_02/0000 \
+  --out-dir /path/to/out_kitti_0000 \
+  --det-result /path/to/result_<det>_seed17.json \
+  --lane-roles "Phân chia/Integration_Triet_Khang/quan_provides/lane_roles.json" \
+  --onnx-dir /path/to/onnx \
+  --camera /path/to/camera_profiles/0000.json \
+  --every depth=3 --source-fps 10 --device 0 \
+  --fusion-hook your_pkg.fusion:hook
+```
