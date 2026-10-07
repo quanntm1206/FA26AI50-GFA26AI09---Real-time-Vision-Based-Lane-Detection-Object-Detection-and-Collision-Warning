@@ -20,7 +20,7 @@ Chạy: `python "Phân chia/Integration_Triet_Khang/machine/preflight.py" --work
 **Package Python** (runner tự cài vào venv, KHÔNG cài tay, KHÔNG đổi version) — nguồn: `Phân chia/Integration_Triet_Khang/env/requirements-integration.txt`:
 `torch==2.11.0` + `torchvision==0.26.0` (index `https://download.pytorch.org/whl/cu128`), `ultralytics==8.4.171`, `onnx>=1.16`,
 `onnxruntime-gpu[cuda,cudnn]>=1.30`, `transformers>=4.56`, `numpy>=1.26`, `opencv-python>=4.8`, `pillow>=10`, `pandas>=2.0`,
-`matplotlib>=3.8`, `pyyaml>=6`, `pytest>=8`. Môi trường đạt khi `gates/gate_env.py` in `ENV PASS`.
+`matplotlib>=3.8`, `pyyaml>=6`, `pytest>=8`, `scipy>=1.11`. Môi trường đạt khi `gates/gate_env.py` in `ENV PASS`.
 Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C++ Redistributable" (x64) rồi chạy lại.
 
 **Data ở đâu (máy Quân hay Google Drive folder `ADAS`)**: đọc `DATA_LOCATIONS.md` — local `E:\Đồ án\data\DATA_LOCATIONS.md`, bản sao trên Drive `ADAS/DATA_LOCATIONS.md` (https://drive.google.com/drive/folders/1UMRSfzoa-7mS-3X3iKktB2kmHQdeJwMB). Sau mỗi lần upload / tải data về / xoá bản local trên máy Quân: chạy `python "E:\Đồ án\data\tools\update_data_locations.py"`.
