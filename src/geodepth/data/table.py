@@ -13,10 +13,10 @@ def join_type_probs(objects: list[dict], type_probs: list[dict]) -> list[dict]:
     return objects
 
 
-def load_table() -> list[dict]:
+def load_table(type_probs_key: str = "type_probs_run") -> list[dict]:
     objects = read_jsonl(run_path("objects_run") / "objects.jsonl")
     try:
-        probs = read_jsonl(run_path("type_probs_run") / "type_probs.jsonl")
+        probs = read_jsonl(run_path(type_probs_key) / "type_probs.jsonl")
     except KeyError:
         probs = []
     return join_type_probs(objects, probs)

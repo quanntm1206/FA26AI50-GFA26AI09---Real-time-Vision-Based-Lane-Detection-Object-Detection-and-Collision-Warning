@@ -19,12 +19,13 @@ from geodepth.perception.vehicle_type import VehicleTypeClassifier
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/data/kitti_object.yaml")
+    ap.add_argument("--min-box-height", type=float, default=48.0)
     ap.add_argument("--device", default=os.environ.get("GEODEPTH_DEVICE", "cuda:0"))
     args = ap.parse_args()
     cfg = load_yaml(PROJECT_ROOT / args.config)
     models = paths()["handoff_models"]
     clf = VehicleTypeClassifier({"car": models / "yolo11s-cls-car_best.pt", "truck": models / "yolo11s-cls-truck_best.pt"},
-                                device=args.device)
+                                device=args.device, min_box_height_px=args.min_box_height)
     rows = read_jsonl(run_path("objects_run") / "objects.jsonl")
     by_frame: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
@@ -41,7 +42,7 @@ def main() -> None:
         out += [{"object_id": o["object_id"], "head": h, "probs": p} for o, h, p in zip(objs, heads, probs)]
         if k % 1000 == 0:
             print(k, len(by_frame), flush=True)
-    run = new_run_dir(paths()["outputs"], "type_probs")
+    run = new_run_dir(paths()["outputs"], f"type_probs_min{int(args.min_box_height)}")
     write_jsonl(run / "type_probs.jsonl", out)
     obj = {r["object_id"]: r for r in rows}
     summ = Counter()
@@ -51,7 +52,7 @@ def main() -> None:
             lab = max(t["probs"], key=t["probs"].get) if t["probs"] else "null"
             summ[f"{o['split_day']}|{o['kitti_class']}|{lab}"] += 1
     write_json(run / "summary.json", dict(sorted(summ.items())))
-    update_runs(PROJECT_ROOT / "configs" / "runs.yaml", "type_probs_run", run)
+    update_runs(PROJECT_ROOT / "configs" / "runs.yaml", f"type_probs_min{int(args.min_box_height)}_run", run)
     print(run)
 
 

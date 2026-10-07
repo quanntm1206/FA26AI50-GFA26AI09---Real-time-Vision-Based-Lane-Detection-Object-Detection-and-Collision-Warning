@@ -16,3 +16,17 @@ methods:
   - {method: b_residual, seed: 17, label: b_residual_s17}
   - {method: b_residual, seed: 29, label: b_residual_s29}
   - {method: b_residual, seed: 43, label: b_residual_s43}
+  # --- pre-registered improvements (research_log R2) ---
+  - {method: b_residual, seed: 17, features: camera, label: b_cam_s17}
+  - {method: b_residual, seed: 29, features: camera, label: b_cam_s29}
+  - {method: b_residual, seed: 43, features: camera, label: b_cam_s43}
+  - method: ensemble
+    label: disnet_ens
+    members: [{method: disnet, seed: 17}, {method: disnet, seed: 29}, {method: disnet, seed: 43}]
+  - method: ensemble
+    label: b_cam_ens
+    members: [{method: b_residual, seed: 17, features: camera}, {method: b_residual, seed: 29, features: camera}, {method: b_residual, seed: 43, features: camera}]
+  - method: c_fusion
+    label: c_ground_b_cam_ens
+    primary: {method: ensemble, members: [{method: b_residual, seed: 17, features: camera}, {method: b_residual, seed: 29, features: camera}, {method: b_residual, seed: 43, features: camera}]}
+    use_ground: true

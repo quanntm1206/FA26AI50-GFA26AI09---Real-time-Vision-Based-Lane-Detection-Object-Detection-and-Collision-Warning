@@ -1,0 +1,126 @@
+import json
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+HANDOFF = Path(os.environ.get("HANDOFF_ROOT", ""))
+PKG = HANDOFF / "Phân chia" / "Integration_Triet_Khang"
+pytestmark = pytest.mark.skipif(not PKG.is_dir(), reason="HANDOFF_ROOT not set")
+if PKG.is_dir():
+    sys.path[:0] = [str(PKG / "gates")]
+    from checks import _check_range_risk_rows  # noqa: E402
+    from jsonschema_lite import validate  # noqa: E402
+
+from geodepth.integration.handoff_hook import FusionEngine  # noqa: E402
+
+CAMERA = HANDOFF.parent / "camera_profiles" / "kitti_tracking" / "0000.json"
+SIZE_PRIOR = PKG / "gates" / "fixtures" / "example_pass" / "khang" / "fusion" / "size_prior_v1.json"
+TS0 = 1_659_501_578_000_000
+
+
+FY, CY, H_CAM = 721.5377, 172.854, 1.65
+
+
+def _realistic_prior(tmp_path):
+    doc = json.loads(SIZE_PRIOR.read_text(encoding="utf-8"))
+    for sect in ("classes", "vehicle_types"):
+        for e in doc[sect].values():
+            e.update(height_m=1.6, width_m=1.8, length_m=4.2, sigma_m=0.15)
+    p = tmp_path / "size_prior.json"
+    p.write_text(json.dumps(doc), encoding="utf-8")
+    return p
+
+
+def _engine(tmp_path):
+    return FusionEngine.from_files(size_prior=_realistic_prior(tmp_path), camera=CAMERA, residual=None,
+                                   depth_out=tmp_path / "depth")
+
+
+def _box_at(z, x1=560.0):
+    """Box of a 1.6 m tall car at range z, consistent with both the size and the ground-contact cue."""
+    h = FY * 1.6 / z
+    y2 = CY + FY * H_CAM / z
+    return (x1, y2 - h, x1 + 1.2 * h, y2)
+
+
+def _frame(ts):
+    return {"frame_id": f"f{ts}", "timestamp_ns": ts, "image_wh": [1242, 375]}
+
+
+def _track(ts, box=None, vt=None, tid="7", cls="car"):
+    box = box or _box_at(15.0)
+    return {"frame_id": f"f{ts}", "timestamp_ns": ts, "image_wh": [1242, 375], "detections": [
+        {"track_id": tid, "broad_class": cls, "label": cls, "confidence": 0.9, "bbox_xyxy_px": list(box),
+         "contact_point_px": [(box[0] + box[2]) / 2, box[3]], "truncated": False, "vehicle_type": vt}]}
+
+
+def _depth(fid="d0", wh=(644, 364), value=12.0):
+    return {"map": np.full((wh[1], wh[0]), value, np.float32), "input_wh": list(wh), "frame_wh": [1242, 375], "frame_id": fid}
+
+
+def test_rows_valid_and_fail_closed(tmp_path):
+    schema = json.loads((PKG / "contracts" / "track_range_risk_v1.schema.json").read_text(encoding="utf-8"))
+    eng = _engine(tmp_path)
+    rows = []
+    vt = {"label": "tall", "confidence": 0.9, "model_id": "yolo11s-cls-car"}
+    for k in range(4):
+        ts = TS0 + k * 100_000_000
+        age = {"depth": 0.0 if k < 3 else 450.0, "lane": None}
+        rows += eng(_frame(ts), _track(ts, vt=vt), None, None, _depth(), age)
+    assert len(rows) == 4
+    for r in rows:
+        assert validate(r, schema, schema) == []
+    assert _check_range_risk_rows(rows) == []
+    assert rows[0]["cues"]["box_core_median"]["value_m"] is not None
+    assert rows[-1]["cues"]["box_core_median"]["value_m"] is None
+    assert "DEPTH_STALE" in rows[-1]["cues"]["box_core_median"]["reason_codes"]
+    assert rows[0]["cues"]["size"]["prior"].startswith("vehicle_types.tall")
+    assert all(r["lane_relation"]["relation"] == "UNKNOWN" and r["risk"]["in_ego_path"] is None for r in rows)
+    assert rows[-1]["fused"]["range_longitudinal_m"] is not None
+
+
+def test_track_reappears_with_older_timestamp_resets(tmp_path):
+    eng = _engine(tmp_path)
+    eng(_frame(TS0 + 500), _track(TS0 + 500), None, None, None, {"depth": None})
+    rows = eng(_frame(TS0 + 400), _track(TS0 + 400), None, None, None, {"depth": None})
+    assert rows and "TRACK_RESET" in rows[0]["fused"]["reason_codes"]
+
+
+def test_closing_track_gets_ttc(tmp_path):
+    eng = _engine(tmp_path)
+    rows = []
+    for k in range(6):  # box grows -> range shrinks
+        ts = TS0 + k * 100_000_000
+        rows += eng(_frame(ts), _track(ts, box=_box_at(20.0 - 1.0 * k)), None, None, None, {"depth": None})
+    assert rows[-1]["ttc"]["ttc_seconds"] is not None and rows[-1]["ttc"]["relative_speed_mps"] > 0
+    assert rows[0]["ttc"]["ttc_seconds"] is None
+
+
+def test_unsupported_class_skipped(tmp_path):
+    eng = _engine(tmp_path)
+    assert eng(_frame(TS0), _track(TS0, cls="traffic light"), None, None, None, {"depth": None}) == []
+
+
+def test_depth_frames_written_once_per_depth_frame(tmp_path):
+    eng = _engine(tmp_path)
+    for k in range(3):
+        ts = TS0 + k * 100_000_000
+        eng(_frame(ts), _track(ts), None, None, _depth(wh=(20, 10), value=5.0), {"depth": 0.0})
+    lines = (tmp_path / "depth" / "depth_frames.jsonl").read_text(encoding="utf-8").splitlines()
+    schema = json.loads((PKG / "contracts" / "depth_frame_v1.schema.json").read_text(encoding="utf-8"))
+    assert len(lines) == 1 and validate(json.loads(lines[0]), schema, schema) == []
+
+
+def test_conflicting_cues_abstain_with_reason(tmp_path):
+    doc = json.loads(SIZE_PRIOR.read_text(encoding="utf-8"))
+    doc["classes"]["car"].update(height_m=0.5, sigma_m=0.02)  # size cue ~4.7 m vs ground cue 15 m
+    prior = tmp_path / "bad_prior.json"
+    prior.write_text(json.dumps(doc), encoding="utf-8")
+    eng = FusionEngine.from_files(size_prior=prior, camera=CAMERA)
+    rows = eng(_frame(TS0), _track(TS0, box=_box_at(15.0)), None, None, None, {"depth": None})
+    f = rows[0]["fused"]
+    assert f["range_longitudinal_m"] is None and "CUE_DISAGREEMENT_3SIGMA" in f["reason_codes"]
+    assert rows[0]["temporal"]["range_m"] is None and rows[0]["ttc"]["ttc_seconds"] is None

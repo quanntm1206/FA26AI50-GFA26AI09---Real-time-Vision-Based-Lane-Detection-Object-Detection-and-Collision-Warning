@@ -73,7 +73,7 @@ def main() -> None:
     cfg_sha = hashlib.sha256(cfg_path.read_bytes()).hexdigest()
     if args.split in TEST_SPLITS:
         guard_test(cfg["name"], cfg_sha, args.confirm_reopen)
-    rows = load_table()
+    rows = load_table(cfg.get("type_probs_key", "type_probs_run"))
     methods = resolve_runs(cfg["methods"])
     res = evaluate(rows, methods, split_field=cfg["split_field"], fit_splits=tuple(cfg["fit_splits"]), eval_split=args.split,
                    bins=cfg["bins"], baseline=cfg["baseline"], primary=cfg["primary"], class_filter=cfg.get("class_filter"))
@@ -83,7 +83,8 @@ def main() -> None:
     ids, ans = res.pop("_object_ids"), res.pop("_answered")
     states = res.pop("_states")
     res.update({"eval_config": args.eval_config, "eval_config_sha256": cfg_sha, "split": args.split,
-                "objects_run": run_path("objects_run").name})
+                "objects_run": run_path("objects_run").name,
+                "type_probs_run": run_path(cfg.get("type_probs_key", "type_probs_run")).name})
     write_json(run / "results.json", res)
     write_json(run / "method_states.json", states)
     write_jsonl(run / "predictions.jsonl", [{"object_id": i, "answered": a, **{f"z_{n}": preds[n][k] for n in preds},

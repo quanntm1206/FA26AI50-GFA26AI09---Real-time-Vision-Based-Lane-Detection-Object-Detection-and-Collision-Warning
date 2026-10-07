@@ -65,3 +65,16 @@ def test_residual_ignores_nonpositive_gt():
     b.fit(rows)
     z, _ = b.predict(_rows(3, "val", 4))
     assert np.all(np.isfinite(z))
+
+
+def test_camera_features_invariant_to_intrinsics():
+    """Same object seen by two cameras (different fy, cy): camera-normalised features must match."""
+    r1 = _rows(1, "train", 0)[0]
+    r1.update({"fy": 700.0, "fx": 700.0, "cy": 180.0, "cx": 600.0})
+    k = 720.0 / 700.0
+    x1, y1, x2, y2 = r1["bbox_xyxy"]
+    r2 = dict(r1, fy=720.0, fx=720.0, cy=172.0, cx=610.0, box_h=r1["box_h"] * k, box_w=r1["box_w"] * k,
+              bbox_xyxy=[610 + (x1 - 600) * k, 172 + (y1 - 180) * k, 610 + (x2 - 600) * k, 172 + (y2 - 180) * k])
+    f1 = residual_features(r1, 20.0, mode="camera")
+    f2 = residual_features(r2, 20.0, mode="camera")
+    assert np.allclose(f1, f2, atol=1e-9)
