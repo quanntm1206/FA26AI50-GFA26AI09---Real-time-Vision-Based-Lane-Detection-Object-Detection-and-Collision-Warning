@@ -1,6 +1,5 @@
 import math
 
-import numpy as np
 
 from geodepth.depth.ensemble import Ensemble
 from geodepth.integration.handoff_hook import ResidualRuntime

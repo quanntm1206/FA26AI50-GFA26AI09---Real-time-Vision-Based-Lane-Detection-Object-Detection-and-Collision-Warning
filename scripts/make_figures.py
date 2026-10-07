@@ -21,6 +21,8 @@ from geodepth.io import read_jsonl, run_path  # noqa: E402
 
 SURFACE, INK, MUTED, GRID = "#fcfcfb", "#1f1f1e", "#6b6a64", "#e4e3dc"
 SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"]  # fixed order, never cycled
+# colour follows the entity in every figure
+COLOR = {"G1 class prior": SERIES[0], "A type prior": SERIES[1], "DisNet (ens)": SERIES[2], "Ours: B shape (ens)": SERIES[3]}
 LABEL_GAP = 0.007
 OUT = PROJECT_ROOT / "reports" / "figures"
 
@@ -47,7 +49,7 @@ def fig_bins(res: dict, methods: list[tuple[str, str]], name: str) -> None:
         ax.plot(
             x,
             y,
-            color=SERIES[k],
+            color=COLOR[label],
             linewidth=2,
             marker="o",
             markersize=6,
@@ -123,7 +125,7 @@ def fig_scatter(eval_key: str, methods: list[tuple[str, str]], name: str) -> Non
         _style(ax)
         z = np.array([p[f"z_{key}"] for p in preds])
         ax.plot([0, 90], [0, 90], color=MUTED, linewidth=1)
-        ax.scatter(gt, z, s=8, color=SERIES[[m for m, _ in methods].index(key)], alpha=0.35, linewidths=0)
+        ax.scatter(gt, z, s=8, color=COLOR[label], alpha=0.55, linewidths=0)
         ax.set_title(label, color=INK, fontsize=10, loc="left")
         ax.set_xlabel("ground truth (m)", color=MUTED, fontsize=9)
         ax.set_xlim(0, 90)

@@ -36,8 +36,8 @@ def build_size_prior(template: dict, class_priors: dict, type_priors: dict, *, k
     out["status"] = "filled"
     for name in out["classes"]:
         if name in NUSCENES:
-            l, w, h = NUSCENES[name]
-            out["classes"][name] = _entry({"length_m": l, "width_m": w, "height_m": h, "sigma_m": h * ASSUMED_REL_SIGMA},
+            length, w, h = NUSCENES[name]
+            out["classes"][name] = _entry({"length_m": length, "width_m": w, "height_m": h, "sigma_m": h * ASSUMED_REL_SIGMA},
                                           f"{NUSCENES_SRC} ({ACCESSED}); sigma = 10 % of height (assumption, not published)")
         else:
             p = class_priors[name]

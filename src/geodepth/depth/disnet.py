@@ -15,9 +15,9 @@ DEFAULT_DIMS = (1.5, 1.6, 4.0)
 
 def disnet_features(row, class_dims: dict) -> np.ndarray:
     bh, bw = max(row["box_h"], 1.0), max(row["box_w"], 1.0)
-    h, w, l = class_dims.get(row["broad_class"], DEFAULT_DIMS)
+    h, w, length = class_dims.get(row["broad_class"], DEFAULT_DIMS)
     diag_img, diag_box = math.hypot(row["img_w"], row["img_h"]), math.hypot(bw, bh)
-    return np.array([row["img_h"] / bh, row["img_w"] / bw, diag_img / diag_box, h, w, l], float)
+    return np.array([row["img_h"] / bh, row["img_w"] / bw, diag_img / diag_box, h, w, length], float)
 
 
 def mlp(n_in: int, hidden, n_out: int = 1, act=nn.SELU) -> nn.Sequential:

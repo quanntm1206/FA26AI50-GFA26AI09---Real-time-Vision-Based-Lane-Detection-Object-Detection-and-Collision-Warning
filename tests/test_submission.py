@@ -1,4 +1,3 @@
-import json
 
 from geodepth.integration.submission import build_manifest, merge_track_rows
 
