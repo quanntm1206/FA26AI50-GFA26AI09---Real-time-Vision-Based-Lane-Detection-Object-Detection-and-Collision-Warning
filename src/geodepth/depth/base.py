@@ -32,3 +32,8 @@ def build_method(cfg: dict):
     if cfg["method"] not in REGISTRY:
         raise KeyError(f"unknown method {cfg['method']!r}; known: {sorted(REGISTRY)}")
     return REGISTRY[cfg["method"]](**params)
+
+
+def learnable_rows(rows: list[dict], field: str, split: str) -> list[dict]:
+    """Rows a learned method may train on: the given split, evaluation population (vehicles), positive GT."""
+    return [r for r in rows if r.get(field) == split and r.get("eval_vehicle", True) and r.get("gt_nearest_m", 0) > 0]

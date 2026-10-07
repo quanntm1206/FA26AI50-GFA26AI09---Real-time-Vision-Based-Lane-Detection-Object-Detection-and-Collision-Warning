@@ -1,0 +1,4 @@
+method: b_residual
+base: {method: a_type_prior, soft: true}
+hidden: [32, 32]
+epochs: 400

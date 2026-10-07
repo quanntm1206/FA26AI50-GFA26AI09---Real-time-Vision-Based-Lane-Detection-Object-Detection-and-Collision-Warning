@@ -8,3 +8,11 @@ methods:
   - {method: g1_class_prior, label: g1_class_prior}
   - {method: a_type_prior, soft: false, label: a_type_prior_hard}
   - {method: a_type_prior, soft: true, label: a_type_prior}
+  - {method: disnet, seed: 17, label: disnet_s17}
+  - {method: disnet, seed: 29, label: disnet_s29}
+  - {method: disnet, seed: 43, label: disnet_s43}
+  - {method: dav2_box_median, cache_run: runs.dense_cache, core_frac: 0.5, label: dav2_box_core}
+  - {method: dav2_box_median, cache_run: runs.dense_cache, core_frac: 1.0, label: dav2_box_full}
+  - {method: b_residual, seed: 17, label: b_residual_s17}
+  - {method: b_residual, seed: 29, label: b_residual_s29}
+  - {method: b_residual, seed: 43, label: b_residual_s43}
