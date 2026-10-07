@@ -78,3 +78,19 @@ def test_camera_features_invariant_to_intrinsics():
     f1 = residual_features(r1, 20.0, mode="camera")
     f2 = residual_features(r2, 20.0, mode="camera")
     assert np.allclose(f1, f2, atol=1e-9)
+
+
+def test_shape_features_ignore_vertical_position():
+    r1 = _rows(1, "train", 0)[0]
+    r1.update({"fy": 700.0, "fx": 700.0, "cy": 180.0, "cx": 600.0, "box_h": 40.0, "box_w": 60.0,
+               "bbox_xyxy": [600.0, 150.0, 660.0, 190.0]})
+    r2 = dict(r1, bbox_xyxy=[600.0, 190.0, 660.0, 230.0])  # same box shifted down, still inside the image
+    assert np.allclose(residual_features(r1, 20.0, mode="shape"), residual_features(r2, 20.0, mode="shape"))
+
+
+def test_shape_features_invariant_to_focal_length():
+    r1 = _rows(1, "train", 0)[0]
+    r1.update({"fy": 700.0, "fx": 700.0, "cy": 180.0, "cx": 600.0})
+    k = 720.0 / 700.0
+    r2 = dict(r1, fy=720.0, fx=720.0, box_h=r1["box_h"] * k, box_w=r1["box_w"] * k)
+    assert np.allclose(residual_features(r1, 20.0, mode="shape"), residual_features(r2, 20.0, mode="shape"))

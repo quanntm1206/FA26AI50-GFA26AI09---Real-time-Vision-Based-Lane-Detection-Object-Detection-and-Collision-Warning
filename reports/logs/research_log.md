@@ -23,3 +23,19 @@
 - I2 seed ensemble: average the predicted log-residual over seeds 17/29/43 (variance reduction; same for DisNet as fair comparison).
 - I3 classifier on smaller boxes (min_box_height_px 24): extends vehicle-type coverage to 30-50 m.
 Selection rule unchanged: lowest val AbsRel among {A, B variants, C}; must beat best baseline (DisNet, same treatment) with CI95 < 0.
+
+## 2026-10-08 — R3: I1 / I2 / C (P-day val) — run outputs/20261007T211615Z_eval_p_day_val
+- I1 camera-normalised B: AbsRel 0.136-0.154 (much worse). C (B_cam_ens + ground ray): 0.174 (worse).
+- Diagnosis: both lean on the vertical position / ground-contact ray ((y2-cy)/fy). It is the strongest cue within the
+  train day but does not transfer to another recording day (camera pitch / mounting differ) — the IPM failure mode
+  (error ~ Z^2 per pitch error) seen in the literature and in adas-monocular (IPM MAE 6.41 m).
+- I2 seed ensemble: DisNet ens 0.0603 (no gain over single seeds 0.0591-0.0625).
+- B pixel s17 is far better than every other method at 0-10 m (AbsRel 0.037 vs DisNet 0.074) but unstable across seeds.
+
+### Ruling: research budget extended beyond 3 (user goal: iterate until better). Selection stays on val only; the test
+split is still opened exactly once; every variant tried is listed in the report (multiple-comparison caveat).
+- I4 "shape" residual: geometric anchor Z_A + intrinsics-normalised size/shape only (log h/fy, log w/fx, log diag/f,
+  aspect, edge, type probs) — NO vertical-position feature. Rationale: keep DisNet's multi-measurement advantage
+  (width + diagonal average out pixel quantisation), keep the type-aware anchor, be invariant to fx/fy across days
+  (DisNet normalises by image size, i.e. carries a ~2 % bias when fy changes 721 -> 707), drop the non-transferable ray.
+- I3 (classifier >= 24 px) evaluated with A and I4.

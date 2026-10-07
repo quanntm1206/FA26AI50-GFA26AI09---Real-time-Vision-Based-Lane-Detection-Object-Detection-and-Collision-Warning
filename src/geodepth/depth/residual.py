@@ -32,6 +32,9 @@ def residual_features(row, z_a: float, labels=CAR_LABELS, mode: str = "pixel") -
         fx, fy, cx, cy = row["fx"], row["fy"], row["cx"], row["cy"]
         ah, aw = row["box_h"] / fy, row["box_w"] / fx
         geo = [ah, aw, math.hypot(ah, aw), (y2 - cy) / fy, (y1 - cy) / fy, ((x1 + x2) / 2 - cx) / fx, aspect, edge]
+    elif mode == "shape":
+        ah, aw = row["box_h"] / row["fy"], row["box_w"] / row["fx"]
+        geo = [math.log(ah), math.log(aw), math.log(math.hypot(ah, aw)), aspect, edge]
     elif mode == "pixel":
         geo = [row["box_h"], row["box_w"], aspect, y2 / h_img, ((x1 + x2) / 2) / w_img, edge, y1 / h_img]
     else:
@@ -76,7 +79,7 @@ class ResidualCorrector:
         za, _ = self.base.predict(rows)
         ok = np.isfinite(za)
         x = (np.stack([residual_features(r, z, mode=self.features) for r, z, k in zip(rows, za, ok) if k])
-             if ok.any() else np.zeros((0, N_FEATURES + (1 if self.features == "camera" else 0))))
+             if ok.any() else np.zeros((0, N_FEATURES + {"camera": 1, "shape": -2}.get(self.features, 0))))
         return za, ok, x
 
     def _xy(self, rows):
