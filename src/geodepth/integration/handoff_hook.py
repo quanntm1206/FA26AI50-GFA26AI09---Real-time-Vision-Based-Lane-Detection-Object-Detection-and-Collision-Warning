@@ -35,6 +35,11 @@ from geodepth.io import sha256_file
 SCHEMA_CLASSES = ("person", "bicycle", "motorcycle", "car", "bus", "truck")
 IN_PATH = {"SAME_LANE": True, "CUT_IN": True, "ADJACENT": False, "OUTSIDE_COVERAGE": False, "UNKNOWN": None}
 NS = 1_000_000_000
+# residual B was trained on KITTI Car/Van/Truck only (learnable_rows); never apply it to other classes
+RESIDUAL_CLASSES = {"car", "truck"}
+# runtime vehicle_type labels valid per detector class (size_prior_v1 'pickup' comes from the car head only)
+TYPE_LABELS_FOR_CLASS = {"car": {"low", "tall", "pickup", "minibus_van"}, "truck": {"work_van", "heavy_truck"}}
+TRUNCATED_SIGMA_FACTOR = 2.0  # box cut by the image border: visible height < true height -> range is an over-estimate
 
 
 @dataclass
@@ -215,17 +220,22 @@ class FusionEngine:
         )
 
     # ---- cues -------------------------------------------------------------------------------------------------
-    def _height_prior(self, det: dict) -> tuple[float, float, str, dict]:
+    def _height_prior(self, det: dict, image_wh) -> tuple[float, float, str, dict]:
         cls_entry = self.prior["classes"][det["broad_class"]]
-        vt = det.get("vehicle_type")
+        vt = det.get("vehicle_type") or {}
         box_h = det["bbox_xyxy_px"][3] - det["bbox_xyxy_px"][1]
-        if vt and vt.get("label") in self.prior.get("vehicle_types", {}) and box_h >= self.cfg.min_type_box_px:
-            t, w = self.prior["vehicle_types"][vt["label"]], float(vt["confidence"])
+        label, conf = vt.get("label"), vt.get("confidence")
+        usable = (label in TYPE_LABELS_FOR_CLASS.get(det["broad_class"], set())
+                  and label in self.prior.get("vehicle_types", {})
+                  and isinstance(conf, (int, float)) and math.isfinite(conf) and 0.0 <= conf <= 1.0
+                  and box_h >= self.cfg.min_type_box_px and not touches_edge(det["bbox_xyxy_px"], image_wh))
+        if usable:
+            t, w = self.prior["vehicle_types"][label], float(conf)
             mu = w * t["height_m"] + (1 - w) * cls_entry["height_m"]
             second = w * (t["sigma_m"] ** 2 + t["height_m"] ** 2) + (1 - w) * (
                 cls_entry["sigma_m"] ** 2 + cls_entry["height_m"] ** 2
             )
-            return mu, math.sqrt(max(second - mu * mu, 1e-12)), f"vehicle_types.{vt['label']}", t
+            return mu, math.sqrt(max(second - mu * mu, 1e-12)), f"vehicle_types.{label}", t
         return cls_entry["height_m"], cls_entry["sigma_m"], f"classes.{det['broad_class']}", cls_entry
 
     def _row_for_residual(self, det: dict, image_wh) -> dict:
@@ -234,8 +244,9 @@ class FusionEngine:
         probs = None
         if vt and det["broad_class"] == "car":
             labels = ["low", "minibus_van", "pickup", "tall"]
-            rest = (1.0 - float(vt["confidence"])) / (len(labels) - 1)
-            probs = {k: (float(vt["confidence"]) if k == vt["label"] else rest) for k in labels}
+            conf = float(vt["confidence"])
+            rest = (1.0 - conf) / (len(labels) - 1)
+            probs = {k: (conf if k == vt["label"] else rest) for k in labels}
         return {
             "bbox_xyxy": [x1, y1, x2, y2],
             "box_h": y2 - y1,
@@ -251,14 +262,20 @@ class FusionEngine:
         }
 
     def _size_cue(self, det: dict, image_wh, ts: int) -> tuple[RangeCue, str, dict]:
-        h_m, sd_m, key, entry = self._height_prior(det)
+        h_m, sd_m, key, entry = self._height_prior(det, image_wh)
         box_h = det["bbox_xyxy_px"][3] - det["bbox_xyxy_px"][1]
         if box_h <= 1:
             return RangeCue.invalid("size", "BOX_TOO_SMALL", timestamp_ns=ts), key, entry
         z, s = z_sigma(self.camera.fy, h_m, sd_m, box_h, self.cfg.bbox_sigma_px)
-        if self.residual is not None:
+        reasons: tuple[str, ...] = ()
+        if touches_edge(det["bbox_xyxy_px"], image_wh):
+            s *= TRUNCATED_SIGMA_FACTOR
+            reasons = ("SIZE_BOX_TRUNCATED",)
+        elif self.residual is not None and det["broad_class"] in RESIDUAL_CLASSES:
             z, s = self.residual.correct(self._row_for_residual(det, image_wh), z)
-        return RangeCue("size", z, max(s, 1e-6), timestamp_ns=ts), key, entry
+        if not (math.isfinite(z) and z > 0 and math.isfinite(s) and s > 0):
+            return RangeCue.invalid("size", "SIZE_NONFINITE", timestamp_ns=ts), key, entry
+        return RangeCue("size", z, max(s, 1e-6), timestamp_ns=ts, reason_codes=reasons), key, entry
 
     def _ground_cue(self, det: dict, image_wh, ts: int) -> RangeCue:
         if not self.calibration_valid:
@@ -331,12 +348,33 @@ class FusionEngine:
         for det in track_row.get("detections", []):
             if det.get("broad_class") not in SCHEMA_CLASSES or det.get("track_id") is None:
                 continue
-            rows.append(
-                self._track_row(
-                    str(det["track_id"]), det, image_wh, depth, depth_age, lane_row, lane_ground, lane_age, frame, ts
-                )
-            )
+            tid = str(det["track_id"])
+            x1, y1, x2, y2 = det["bbox_xyxy_px"]
+            if x2 - x1 <= 1 or y2 - y1 <= 1:
+                rows.append(self._abstain_row(tid, det, frame, ts, depth_age, "DEGENERATE_BOX"))
+                continue
+            try:
+                rows.append(self._track_row(tid, det, image_wh, depth, depth_age, lane_row, lane_ground, lane_age, frame, ts))
+            except Exception as exc:  # noqa: BLE001  one bad detection must not drop the other tracks of the frame
+                self.tracks.pop(tid, None)
+                rows.append(self._abstain_row(tid, det, frame, ts, depth_age, f"INTERNAL_ERROR_{type(exc).__name__}"))
         return rows
+
+    @staticmethod
+    def _abstain_row(tid, det, frame, ts, depth_age, reason) -> dict:
+        null = {"value_m": None, "sigma_m": None, "reason_codes": [reason]}
+        return {
+            "schema": "track-range-risk-v1", "frame_id": frame["frame_id"], "timestamp_ns": ts, "track_id": tid,
+            "broad_class": det["broad_class"], "depth_age_ms": depth_age,
+            "cues": {k: dict(null) for k in ("mask_median", "box_core_median", "box_full_median", "size", "ground_contact")},
+            "fused": {"range_longitudinal_m": None, "range_sigma_m": None, "range_lateral_m": None, "valid_cues": [],
+                      "stale": False, "reason_codes": [reason]},
+            "temporal": {"range_m": None, "range_rate_mps": None, "sigma_m": None},
+            "ttc": {"ttc_seconds": None, "relative_speed_mps": None, "method": "linear_regression", "history_len": 0,
+                    "reason": reason},
+            "lane_relation": {"relation": "UNKNOWN", "lane_model_id": None, "lane_age_ms": None, "reason_codes": [reason]},
+            "risk": {"level": "safe", "in_ego_path": None, "presentation": "OFF", "reason_codes": [reason]},
+        }
 
     def _track_row(self, tid, det, image_wh, depth, depth_age, lane_row, lane_ground, lane_age, frame, ts) -> dict:
         reasons: list[str] = []

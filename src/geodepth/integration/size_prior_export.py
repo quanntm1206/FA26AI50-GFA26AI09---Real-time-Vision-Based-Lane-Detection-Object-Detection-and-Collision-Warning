@@ -12,9 +12,10 @@ NUSCENES_SRC = ("nuScenes per-class mean box size (l, w, h) used as anchors in m
 # stated as an assumption in the citation (the gate only checks positivity; the report flags it).
 NUSCENES = {"bus": (11.1885991, 2.94046906, 3.47030982), "motorcycle": (2.09973778, 0.76279481, 1.44403034)}
 ASSUMED_REL_SIGMA = 0.10
-# runtime vehicle_type label -> fitted prior keys (prediction-conditioned on KITTI train) to pool
+# runtime vehicle_type label -> fitted prior keys. 'pickup' = car head only: truck-head 'pickup' boxes on KITTI are
+# real trucks (H 3.2 m) and the hook never uses this entry for truck detections (prediction-conditioned on KITTI train) to pool
 TYPE_SOURCES = {"low": ["car:low"], "tall": ["car:tall"], "minibus_van": ["car:minibus_van"],
-                "pickup": ["car:pickup", "truck:pickup"], "work_van": ["truck:work_van"],
+                "pickup": ["car:pickup"], "work_van": ["truck:work_van"],
                 "heavy_truck": ["truck:articulated_truck", "truck:single_unit_truck"]}
 
 

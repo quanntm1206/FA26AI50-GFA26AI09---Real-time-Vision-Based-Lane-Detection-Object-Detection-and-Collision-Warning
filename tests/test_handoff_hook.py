@@ -135,3 +135,53 @@ def test_nonpositive_kalman_range_resets_instead_of_crashing():
     out = temporal_update(st, 0.5, 50.0, TS0 + 200_000_000)               # noisy cue -> prediction dominates (< 0)
     assert out is None and st.history == [] and st.filt is not None
     assert temporal_update(st, 6.0, 0.5, TS0 + 300_000_000) is not None   # filter restarted cleanly
+
+
+class _ShiftResidual:
+    """Stand-in residual that doubles every range, to detect where it is applied."""
+
+    def correct(self, row, z_a):
+        return 2.0 * z_a, 0.1 * z_a
+
+
+def test_residual_only_applied_to_vehicle_classes_it_was_trained_on(tmp_path):
+    eng = _engine(tmp_path)
+    plain = eng._size_cue(_track(TS0, cls="person")["detections"][0], [1242, 375], TS0)[0].longitudinal_m
+    eng.residual = _ShiftResidual()
+    person = eng._size_cue(_track(TS0, cls="person")["detections"][0], [1242, 375], TS0)[0].longitudinal_m
+    car_plain = FusionEngine.from_files(size_prior=_realistic_prior(tmp_path), camera=CAMERA)._size_cue(
+        _track(TS0)["detections"][0], [1242, 375], TS0)[0].longitudinal_m
+    car = eng._size_cue(_track(TS0)["detections"][0], [1242, 375], TS0)[0].longitudinal_m
+    assert person == plain and abs(car - 2 * car_plain) < 1e-9
+
+
+def test_truck_labelled_pickup_does_not_use_car_pickup_prior(tmp_path):
+    doc = json.loads(_realistic_prior(tmp_path).read_text(encoding="utf-8"))
+    doc["classes"]["truck"].update(height_m=3.2)
+    doc["vehicle_types"]["pickup"].update(height_m=1.7)
+    p = tmp_path / "p2.json"
+    p.write_text(json.dumps(doc), encoding="utf-8")
+    eng = FusionEngine.from_files(size_prior=p, camera=CAMERA)
+    det = _track(TS0, cls="truck", vt={"label": "pickup", "confidence": 0.9, "model_id": "yolo11s-cls-truck"})["detections"][0]
+    h, _, key, _ = eng._height_prior(det, [1242, 375])
+    assert h == 3.2 and key == "classes.truck"
+
+
+def test_edge_truncated_box_uses_class_prior_with_reason(tmp_path):
+    eng = _engine(tmp_path)
+    vt = {"label": "tall", "confidence": 0.9, "model_id": "m"}
+    det = _track(TS0, box=(400.0, 250.0, 700.0, 375.0), vt=vt)["detections"][0]  # bottom cut by the image border
+    cue, key, _ = eng._size_cue(det, [1242, 375], TS0)
+    assert key == "classes.car" and "SIZE_BOX_TRUNCATED" in cue.reason_codes
+
+
+def test_one_bad_detection_does_not_drop_the_frame(tmp_path):
+    eng = _engine(tmp_path)
+    good = _track(TS0)["detections"][0]
+    bad = dict(good, track_id="9", bbox_xyxy_px=[600.0, 200.0, 600.0, 200.0],
+               vehicle_type={"label": "tall", "confidence": None, "model_id": "m"})
+    rows = eng(_frame(TS0), {"detections": [bad, good]}, None, None, None, {"depth": None})
+    assert len(rows) == 2
+    bad_row = next(r for r in rows if r["track_id"] == "9")
+    assert bad_row["fused"]["range_longitudinal_m"] is None and bad_row["fused"]["reason_codes"]
+    assert next(r for r in rows if r["track_id"] == "7")["fused"]["range_longitudinal_m"] is not None
