@@ -60,6 +60,33 @@ def detection_record(label: str, conf: float, box, tid, poly, w: int, h: int) ->
             "truncated": x1 <= TOL or y1 <= TOL or x2 >= w - TOL or y2 >= h - TOL,
             "mask": mask, "mask_source": "seg_model" if mask else "none"}
 
+def object_frame_record(model, tracker_yaml, img, frame_id, timestamp_ns, sequence_id, frame_index, model_meta, vt, conf, device) -> dict:
+    """One track-frame-v1 row from a BGR frame (ByteTrack via ultralytics; optional vehicle_type)."""
+    h, w = img.shape[:2]
+    task = model_meta["task"]
+    t0 = time.perf_counter()
+    res = model.track(img, persist=True, tracker=str(tracker_yaml), imgsz=640, conf=conf, device=device, verbose=False)[0]
+    wall = (time.perf_counter() - t0) * 1000
+    sp = res.speed
+    dets = []
+    if res.boxes is not None and len(res.boxes):
+        ids = res.boxes.id.tolist() if res.boxes.id is not None else [None] * len(res.boxes)
+        polys = res.masks.xy if (task == "segment" and res.masks is not None) else [None] * len(res.boxes)
+        for box, c, k, tid, poly in zip(res.boxes.xyxy.tolist(), res.boxes.conf.tolist(), res.boxes.cls.tolist(), ids, polys):
+            dets.append(detection_record(res.names[int(k)], c, box, tid, poly, w, h))
+        if vt is not None:  # optional 2nd stage: body type for car/truck boxes (None = unknown -> class prior)
+            for d, f in zip(dets, vt.classify_frame(img, [(d["label"], d["bbox_xyxy_px"]) for d in dets])):
+                d["vehicle_type"] = f
+    return {
+        "schema": "track-frame-v1", "frame_id": frame_id, "timestamp_ns": timestamp_ns,
+        "image_wh": [w, h], "source": {"sequence_id": sequence_id, "frame_index": frame_index},
+        "model": {"model_id": model_meta["model_id"], "task": task, "weights_sha256": model_meta["weights_sha256"],
+                  "tracker": "bytetrack", "tracker_config_sha256": sha256(Path(tracker_yaml))},
+        "detections": dets,
+        "timing_ms": {"preprocess": round(sp.get("preprocess", 0.0), 3), "inference": round(sp.get("inference", 0.0), 3),
+                      "postprocess": round(sp.get("postprocess", 0.0), 3),
+                      "tracking": round(max(0.0, wall - sum(sp.values())), 3)}}
+
 
 def export(result_json: Path, images: Path, sequence_id: str, fps: float, out: Path, device: str = "0", conf: float = 0.25,
            vt_car: Path | None = None, vt_truck: Path | None = None) -> dict:
@@ -86,32 +113,17 @@ def export(result_json: Path, images: Path, sequence_id: str, fps: float, out: P
     out.parent.mkdir(parents=True, exist_ok=True)
     period_ns = int(round(1e9 / fps))
     part = out.with_name(out.name + ".partial")  # renamed only when the whole sequence is written (safe resume)
+    model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
     with part.open("w", encoding="utf-8", newline="\n") as fh:
         for i, fp in enumerate(frames):
-            img = cv2.imread(str(fp))  # BGR, as Ultralytics expects for numpy input
-            h, w = img.shape[:2]
-            t0 = time.perf_counter()
-            res = model.track(img, persist=True, tracker=str(tracker), imgsz=640, conf=conf, device=device, verbose=False)[0]
-            wall = (time.perf_counter() - t0) * 1000
-            sp = res.speed
-            dets = []
-            if res.boxes is not None and len(res.boxes):
-                ids = res.boxes.id.tolist() if res.boxes.id is not None else [None] * len(res.boxes)
-                polys = res.masks.xy if (task == "segment" and res.masks is not None) else [None] * len(res.boxes)
-                for box, c, k, tid, poly in zip(res.boxes.xyxy.tolist(), res.boxes.conf.tolist(), res.boxes.cls.tolist(), ids, polys):
-                    dets.append(detection_record(res.names[int(k)], c, box, tid, poly, w, h))
-                if vt is not None:  # optional 2nd stage: body type for car/truck boxes (None = unknown -> class prior)
-                    for d, f in zip(dets, vt.classify_frame(img, [(d["label"], d["bbox_xyxy_px"]) for d in dets])):
-                        d["vehicle_type"] = f
-            fh.write(json.dumps({
-                "schema": "track-frame-v1", "frame_id": f"{sequence_id}_{i:06d}", "timestamp_ns": i * period_ns,
-                "image_wh": [w, h], "source": {"sequence_id": sequence_id, "frame_index": i},
-                "model": {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"], "tracker": "bytetrack",
-                          "tracker_config_sha256": sha256(tracker)},
-                "detections": dets,
-                "timing_ms": {"preprocess": round(sp.get("preprocess", 0.0), 3), "inference": round(sp.get("inference", 0.0), 3),
-                              "postprocess": round(sp.get("postprocess", 0.0), 3),
-                              "tracking": round(max(0.0, wall - sum(sp.values())), 3)}}) + "\n")
+            raw = np.fromfile(str(fp), dtype=np.uint8)
+            img = cv2.imdecode(raw, cv2.IMREAD_COLOR) if raw.size else None
+            if img is None:
+                raise SystemExit(f"unreadable frame: {fp}")
+            row = object_frame_record(
+                model, tracker, img, f"{sequence_id}_{i:06d}", i * period_ns, sequence_id, i, model_meta, vt, conf, device,
+            )
+            fh.write(json.dumps(row) + "\n")
     part.replace(out)
     model.predictor = None  # drop tracker state before the next sequence
     return {"frames": len(frames), "out": str(out), "tracker_yaml": str(tracker)}
