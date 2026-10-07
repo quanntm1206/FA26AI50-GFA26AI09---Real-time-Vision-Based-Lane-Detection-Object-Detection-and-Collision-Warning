@@ -1,0 +1,27 @@
+name: p_day_final
+split_field: split_day
+fit_splits: [train]
+bins: [0, 10, 20, 30, 50, .inf]
+baseline: disnet_ens
+primary: abs_rel
+type_probs_key: type_probs_min24_run
+methods:
+  - {method: g1_class_prior, label: g1_class_prior}
+  - {method: a_type_prior, min_box_height_px: 24, label: a_type_prior_24}
+  - method: ensemble
+    label: disnet_ens
+    members: [{method: disnet, seed: 17}, {method: disnet, seed: 29}, {method: disnet, seed: 43}]
+  - {method: dav2_box_median, cache_run: runs.dense_cache, core_frac: 0.5, label: dav2_box_core}
+  - method: ensemble
+    label: b_pixel_ens
+    members: [{method: b_residual, seed: 17, features: pixel, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 29, features: pixel, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 43, features: pixel, base: {method: a_type_prior, min_box_height_px: 24}}]
+  - method: ensemble
+    label: b_cam_ens
+    members: [{method: b_residual, seed: 17, features: camera, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 29, features: camera, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 43, features: camera, base: {method: a_type_prior, min_box_height_px: 24}}]
+  - method: ensemble
+    label: b_shape_ens_24
+    members: [{method: b_residual, seed: 17, features: shape, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 29, features: shape, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 43, features: shape, base: {method: a_type_prior, min_box_height_px: 24}}]
+  - method: c_fusion
+    label: c_ground_b_shape_24
+    use_ground: true
+    primary: {method: ensemble, members: [{method: b_residual, seed: 17, features: shape, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 29, features: shape, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 43, features: shape, base: {method: a_type_prior, min_box_height_px: 24}}]}

@@ -39,3 +39,17 @@ split is still opened exactly once; every variant tried is listed in the report 
   (width + diagonal average out pixel quantisation), keep the type-aware anchor, be invariant to fx/fy across days
   (DisNet normalises by image size, i.e. carries a ~2 % bias when fy changes 721 -> 707), drop the non-transferable ray.
 - I3 (classifier >= 24 px) evaluated with A and I4.
+
+## 2026-10-08 — R4: I4 shape residual + I3 classifier >= 24 px (P-day val)
+- runs: outputs/*_eval_p_day_r4_val (type probs >= 48 px) and outputs/*_eval_p_day_r4_min24_val (>= 24 px)
+- B shape (48): s17/s29/s43 0.0524/0.0496/0.0519, ens 0.0506; vs DisNet ens -0.0098 [-0.0136, -0.0058].
+- B shape (24): s17/s29/s43 0.0514/0.0477/0.0492, ens 0.0488; vs DisNet ens -0.0115 [-0.0148, -0.0081].
+- A (24) 0.0647 vs A (48) 0.0679: the classifier on 24-48 px boxes still helps (30-50 m bin 0.0763 -> 0.0675).
+- B shape beats DisNet in every bin except >50 m (0.032 vs 0.029).
+
+### Final selection (fixed BEFORE opening test)
+- FINAL (research claim): B shape, 3-seed ensemble, vehicle-type probs on boxes >= 24 px  [label b_shape_ens_24].
+  Ensemble chosen over the best single seed (s29) to avoid selecting on val noise.
+- DEPLOYABLE under the frozen handoff runtime (classifier only on boxes >= 48 px): b_shape_ens_48.
+- Baseline for the paired claim: DisNet 3-seed ensemble (strongest baseline on val). Also reported: G1, A, DAv2, B pixel, B camera, C.
+- Variants tried on val in total: A soft/hard, A24, B pixel x3, B camera x3 + ens, B shape x3 + ens (x2 settings), C, DisNet x3 + ens.
