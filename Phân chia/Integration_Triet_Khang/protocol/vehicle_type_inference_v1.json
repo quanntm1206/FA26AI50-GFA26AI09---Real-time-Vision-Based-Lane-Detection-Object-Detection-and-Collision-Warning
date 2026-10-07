@@ -17,10 +17,12 @@
   "silver_results": {
     "car": {
       "v1_accuracy": 0.448,
-      "v2_accuracy": 0.81,
+      "v2_accuracy": 0.806,
       "kept_accuracy": 0.853,
-      "coverage": 0.889,
-      "n_labelled": 252
+      "coverage": 0.893,
+      "n_labelled": 252,
+      "weights": "car head retrained 2026-10-07 on car_type_cls_v2 (complete CompCars, pack sha 45216adcc158...), best.pt sha256 c252f68baf368b373826e63eb9790f91d6eb536751f069d8c38b4332944c824c",
+      "previous_weights": "car head on the pack missing CompCars z02: v2 0.810 / kept 0.853 / coverage 0.889 -> same thresholds"
     },
     "truck": {
       "v1_accuracy": 0.366,

@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lane_frame_v1",
+  "title": "Quân lane output: one JSON line per camera frame (CLRNet primary / UFLD fallback)",
+  "description": "Portable lane_frame_v1 record emitted by runtime/lane_runtime.py. Points are in original image pixels.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "frame_id", "timestamp_ns", "image_wh", "model", "status", "lanes", "domain_note", "timing_ms"],
+  "properties": {
+    "schema": {"enum": ["lane-frame-v1"]},
+    "frame_id": {"type": "string", "minLength": 1},
+    "timestamp_ns": {"type": "integer", "minimum": 0},
+    "image_wh": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {"type": "integer", "minimum": 1}
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "role", "onnx_sha256", "provider", "fallback_reason"],
+      "properties": {
+        "model_id": {"type": "string", "minLength": 1},
+        "role": {"enum": ["desktop_accuracy", "fallback"]},
+        "onnx_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "provider": {"type": "string", "minLength": 1},
+        "fallback_reason": {"type": ["string", "null"]}
+      }
+    },
+    "status": {"enum": ["ok", "no_lanes", "model_unavailable"]},
+    "lanes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["lane_index", "ego_side", "confidence", "points_px"],
+        "properties": {
+          "lane_index": {"type": "integer", "minimum": 0},
+          "ego_side": {"enum": ["ego_left", "ego_right", "other"]},
+          "confidence": {"type": ["number", "null"]},
+          "points_px": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {"type": "number"}
+            }
+          }
+        }
+      }
+    },
+    "domain_note": {"type": "string", "minLength": 1},
+    "timing_ms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preprocess", "inference", "postprocess"],
+      "properties": {
+        "preprocess": {"type": "number", "minimum": 0},
+        "inference": {"type": "number", "minimum": 0},
+        "postprocess": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}
