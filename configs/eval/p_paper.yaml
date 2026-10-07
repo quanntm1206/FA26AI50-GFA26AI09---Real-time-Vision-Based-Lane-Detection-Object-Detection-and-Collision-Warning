@@ -1,0 +1,10 @@
+name: p_paper
+split_field: split_paper
+fit_splits: [train]
+bins: [0, 10, 20, 30, 50, .inf]
+baseline: g1_class_prior
+primary: abs_rel
+class_filter: [Car]
+methods:
+  - {method: g1_class_prior, train_field: split_paper, label: g1_class_prior}
+  - {method: a_type_prior, soft: true, train_field: split_paper, label: a_type_prior}

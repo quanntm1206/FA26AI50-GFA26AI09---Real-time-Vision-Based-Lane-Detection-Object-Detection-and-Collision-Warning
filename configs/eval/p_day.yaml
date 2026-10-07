@@ -1,0 +1,10 @@
+name: p_day
+split_field: split_day
+fit_splits: [train]
+bins: [0, 10, 20, 30, 50, .inf]
+baseline: g1_class_prior
+primary: abs_rel
+methods:
+  - {method: g1_class_prior, label: g1_class_prior}
+  - {method: a_type_prior, soft: false, label: a_type_prior_hard}
+  - {method: a_type_prior, soft: true, label: a_type_prior}
