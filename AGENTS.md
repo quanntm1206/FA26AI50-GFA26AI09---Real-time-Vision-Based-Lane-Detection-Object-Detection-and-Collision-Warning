@@ -1,56 +1,53 @@
-# AGENTS.md — nhánh gốc phần Object (object/machines-light-medium-heavy-20261003)
+# AGENTS.md — agent trên máy Khang (nhánh `khang/pipeline-handoff-20261007`)
 
-Nhánh này chứa code + gate dùng chung, **không** train model nào (`Phân chia/Integration_Triet_Khang/machine/THIS_MACHINE.json` có `machine: null`).
-Mỗi máy phải checkout **đúng nhánh của máy đó**:
+Bạn là agent code cho **Khang** (phần Depth + Fusion + TTC + Cảnh báo). Object + Lane đã có sẵn và đã kiểm; nhiệm vụ là ráp
+pipeline hoàn chỉnh và nộp bài role `khang`. Đọc theo thứ tự:
+1. `HANDOFF_KHANG/README.md` (trong zip: `README.md`) — gửi gì, trạng thái, lệnh chạy, giới hạn đã đo.
+2. `Phân chia/Integration_Triet_Khang/runtime/README.md` — CLI + output + hook contract.
+3. `Phân chia/Integration_Triet_Khang/REQUIREMENTS.md` (DEP / FUS / INT), `interfaces/INTERFACES.md` (mục "Khang"),
+   `KHANG_DEPTH_INTEGRATION.md` (size prior, vehicle_type), `SUBMISSION_LAYOUT.md` (mục Khang).
 
-| Nhánh | Máy | Train |
-|---|---|---|
-| `object/machine-1-light-yolov10s` | YẾU (weakest GPU, >= 8 GB VRAM) | yolov10s, yolo11s-cls-car, yolo11s-cls-truck |
-| `object/machine-2-medium-yolo11s` | VỪA (mid GPU, >= 8 GB VRAM) | yolo11s, yolo11s-seg |
-| `object/machine-3-heavy-yolov8s` | MẠNH (strongest GPU) | yolov8s, yolov8s-seg |
+## 0. Chuẩn bị máy (dừng và hỏi Khang trước khi cài phần mềm hệ thống: driver, Python, Git)
+- GPU NVIDIA ≥ 8 GB, driver ≥ 570.65 (Windows) / ≥ 570.26 (Linux). Python **3.11**.
+- `run_machine.ps1 -SetupOnly -Author Khang` (Windows) hoặc `run_machine.sh --setup-only --author Khang` (Linux/WSL) trong
+  `Phân chia/Integration_Triet_Khang/machine/` → phải in `ENV PASS` (gồm ONNX Runtime chạy CUDA thật). Không cài package tay, không đổi version.
+- `<venv python> -m pip install -e . --no-deps` ở gốc repo (cho `import adas_baselines`).
+- Weights + lane ONNX + profile camera: lấy từ zip `07_KHANG_PIPELINE_HANDOFF.zip` (Drive `ADAS/upload_packages/` hoặc GitHub Release),
+  kiểm sha256 theo `.sha256.json`. **Không commit weights/ONNX/dataset vào git.**
+- Dataset: KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, cần `training/image_02`, `calib`, `label_02`), BDD100K
+  theo `DATA_LOCATIONS.md` trên Drive `ADAS`. Không đưa ảnh dataset vào git, issue, chat hay dịch vụ ngoài (license).
 
-Việc của agent trên nhánh này: chỉ sửa code/tài liệu dùng chung nếu người dùng yêu cầu, chạy `python -m pytest -q "Phân chia/Integration_Triet_Khang/gates/tests"`, không chạy train.
-Sửa code dùng chung: commit ở nhánh này rồi **merge** sang 3 nhánh máy (không force-push), chạy lại `machine/make_branch_files.py` trên từng nhánh máy.
-Đọc trước: `Phân chia/Integration_Triet_Khang/README.md`, `Phân chia/Integration_Triet_Khang/REQUIREMENTS.md`.
+## 1. Kiểm khởi động (bắt buộc, dán output vào báo cáo)
+```
+python -m pytest -q -p no:cacheprovider "Phân chia/Integration_Triet_Khang/gates/tests"      # tất cả pass (skip do thiếu scipy là bình thường)
+python "Phân chia/Integration_Triet_Khang/runtime/parallel_perception.py" --images <KITTI>/training/image_02/0000 --out-dir <tmp>/par0 \
+  --det-result <zip>/models/result_yolov10s_seed17.json --lane-roles "Phân chia/Integration_Triet_Khang/quan_provides/lane_roles.json" \
+  --onnx-dir <zip>/models/lane_onnx --camera <zip>/camera_profiles/kitti_tracking/0000.json --every depth=3 --source-fps 0 \
+  --fusion-hook example_fusion_hook:hook
+```
+Đối chiếu với `<zip>/samples/kitti_0000/parallel/`: cùng số frame, `track_frames.jsonl` cùng box (máy khác GPU có thể lệch rất nhỏ).
+`run_manifest.json` phải ghi lane provider `CUDAExecutionProvider`; nếu là CPU → sửa môi trường (chạy lại `gates/gate_env.py`), không bỏ qua.
 
-## Máy đo chung (RTX 4060 laptop) — chạy từ nhánh này
-1. `run_machine.ps1 -SetupOnly -DetZip <bdd100k_det_yolo_v2.zip> -Author <tên>` (Linux: `run_machine.sh --setup-only --det-zip ... --author ...`) → venv + `ENV PASS` + giải nén dataset.
-2. Gom 5 checkpoint: mỗi model một `result_<model>_seed17.json` và `best.pt` đặt tại `<dir>/runs/<model>_seed17/weights/best.pt`.
-3. Latency (RT-01): `<venv python> object_rv2/common/benchmark_latency.py --results <dir> --data ~/adas_object_work/datasets/bdd100k_det_yolo/data.yaml --out latency.json` → đặt vào bài nộp Triết `latency/latency.json`.
-4. Chạy song song (INT-01/02): `object_rv2/parallel_pipeline/parallel_runner.py` cấu hình D (`--every depth_da2_small=3`), cần object backend xuất `track_frame_v1` và fusion của Khang.
+## 2. Việc cần làm
+Code mới đặt trong `Phân chia/Integration_Triet_Khang/khang/` (tạo mới): `fusion_hook.py` (hàm `hook`), test trong `khang/tests/`.
+Làm theo bảng mục 5 của README: depth trong box → cue size (+ vehicle_type) / ground-contact → `fuse_range_cues` → `GeometricRangeFilter`
+(mỗi `track_id` một instance, reset khi track mất) → `estimate_ttc` → `TrackFootprint` + `classify_track_lane_relation` (biên làn lấy từ
+`lane_ground`, quá 300 ms = stale) → `classify_warning` → row `track_range_risk_v1`.
+Luật fail-closed (REQUIREMENTS.md FUS-02): cue cũ > 300 ms, không cue hợp lệ, cue lệch > 3σ, đổi track_id → giá trị null + reason code;
+TTC null khi không tiến lại gần; lane không hợp lệ / thiếu calib → quan hệ làn UNKNOWN → không coi là trong làn.
+Depth map trong hook ở **độ phân giải model** (`depth["input_wh"]`), box ở **ảnh gốc** (`frame["image_wh"]`) → phải scale box trước khi lấy median.
+Depth có thể là của frame trước (`--every depth=3`): dùng `ages_ms["depth"]`, quá 300 ms thì bỏ cue depth.
 
-## 0. Điều kiện máy — kiểm bằng preflight trước khi làm gì khác
-Chạy: `python "Phân chia/Integration_Triet_Khang/machine/preflight.py" --work-dir ~/adas_object_work --det-zip <bdd100k_det_yolo_v2.zip> [--seg-zip <...>] [--kitti <...>]`
-(runner cũng tự chạy bước này). Mỗi dòng FAIL có hướng dẫn sửa. **Hỏi người dùng trước khi cài phần mềm hệ thống** (driver, Python, Git).
+## 3. Kiểm trước khi báo xong
+- `pytest` toàn bộ `gates/tests` + `khang/tests` pass.
+- Chạy (b) với `--fusion-hook khang.fusion_hook:hook` trên ít nhất KITTI 0000–0003: `FUSION_HOOK_ERROR` = 0, `track_range_risk.jsonl` qua
+  schema; tự đối chiếu khoảng cách với GT KITTI `label_02` (location z ≈ khoảng cách dọc) và ghi MAE theo class.
+- Bài nộp: `python gates/gate_handoff.py --role khang --submission <sub> --out <sub>.gate_report.json` → dán dòng `OVERALL ...`.
+  **Không bao giờ báo "xong" khi gate chưa chạy.**
 
-| Thành phần | Yêu cầu | Cài thế nào |
-|---|---|---|
-| GPU | NVIDIA, VRAM ≥ 8 GB | — |
-| Driver NVIDIA | ≥ 570.65 (Windows) / ≥ 570.26 (Linux) — tối thiểu cho CUDA 12.8 theo NVIDIA CUDA release notes | nvidia.com/drivers, khởi động lại máy |
-| Python | **3.11** (đúng 3.11; venv do runner tạo) | Windows: `winget install -e --id Python.Python.3.11` · Ubuntu: `sudo apt install python3.11 python3.11-venv` (không có thì deadsnakes PPA / pyenv) |
-| Git | bất kỳ | Windows: `winget install -e --id Git.Git` · Ubuntu: `sudo apt install git` |
-| Ổ đĩa trống tại work dir | yếu ≥ 30 GB · vừa ≥ 36 GB · mạnh ≥ 40 GB | work dir mặc định `~/adas_object_work` (ngoài repo, tránh lỗi đường dẫn dài Windows) |
-| Mạng | pypi.org, download.pytorch.org, github.com (Ultralytics tải weight COCO chính thức lần đầu) | — |
-| PowerShell (Windows) | cho phép chạy script | `Set-ExecutionPolicy -Scope Process Bypass` (chỉ phiên hiện tại) |
-
-**Package Python** (runner tự cài vào venv, KHÔNG cài tay, KHÔNG đổi version) — nguồn: `Phân chia/Integration_Triet_Khang/env/requirements-integration.txt`:
-`torch==2.11.0` + `torchvision==0.26.0` (index `https://download.pytorch.org/whl/cu128`), `ultralytics==8.4.171`, `onnx>=1.16`,
-`onnxruntime-gpu[cuda,cudnn]>=1.30`, `transformers>=4.56`, `numpy>=1.26`, `opencv-python>=4.8`, `pillow>=10`, `pandas>=2.0`,
-`matplotlib>=3.8`, `pyyaml>=6`, `pytest>=8`. Môi trường đạt khi `gates/gate_env.py` in `ENV PASS`.
-Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C++ Redistributable" (x64) rồi chạy lại.
-
-**Data ở đâu (máy Quân hay Google Drive folder `ADAS`)**: đọc `DATA_LOCATIONS.md` — local `E:\Đồ án\data\DATA_LOCATIONS.md`, bản sao trên Drive `ADAS/DATA_LOCATIONS.md` (https://drive.google.com/drive/folders/1UMRSfzoa-7mS-3X3iKktB2kmHQdeJwMB). Sau mỗi lần upload / tải data về / xoá bản local trên máy Quân: chạy `python "E:\Đồ án\data\tools\update_data_locations.py"`.
-**Dữ liệu (không có trong git, copy tay, luôn kèm file `.sha256.json`):**
-- `bdd100k_det_yolo_v2.zip` (~4.7 GB) + `bdd100k_det_yolo_v2.zip.sha256.json` — mọi máy. **KHÔNG dùng `bdd100k_det_yolo_v1.zip`**: v1 không có box pedestrian/motorcycle/bicycle (registry ghi INVALID, `setup_pack.py` từ chối, gate DET-01 FAIL mọi kết quả train trên v1). Đã train trên v1 → đổi tên thư mục work cũ (không xoá) rồi chạy lại.
-- `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, 1.06 GB, đã build 2026-10-03 (sha `a9e75056…62bf`, mask dẫn xuất từ semantic map chính thức) (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
-- `car_type_cls_v2.zip` + `truck_type_cls_v2.zip` (+ `.sha256.json`) — máy yếu (2 classifier loại xe, VTC-01; `Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md`). `vehicle_type_cls_v1.zip` đã bị thay (học theo miền ảnh). Chưa có pack → runner bỏ qua classifier, VTC-01 = PENDING.
-- KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
-
-## Luật bắt buộc (không được vi phạm)
-- Không sửa `src/adas_baselines/contracts.py`, `pipeline.py`, class order, evaluator, `Phân chia/Integration_Triet_Khang/protocol/*.json`, `Phân chia/Integration_Triet_Khang/contracts/*`. Cần đổi thì báo Quân.
-- Không đổi hyperparameter. Chỉ được override `batch` khi OOM (runner tự ghi lại) và `workers`.
-- Không dùng BDD100K test hoặc sealed integration test. Không ghi đè `result_*.json` đã xong. Không xoá run cũ.
-- Chạy lại đúng lệnh cũ nếu bị ngắt: runner tự resume từ `last.pt`.
-- Không bao giờ báo "xong" khi gate chưa chạy. Phải dán dòng `OVERALL ...` của gate report vào báo cáo.
-- Dataset zip (vài GB) **không có trong git**: phải copy `*.zip` **kèm** `*.zip.sha256.json` vào máy.
-- Không commit dataset, `.venv`, `best.pt`, thư mục `adas_object_work` vào git.
+## 4. Cấm
+- Không sửa: `src/adas_baselines/contracts*.py`, `pipeline.py`, evaluator, class order, `Phân chia/Integration_Triet_Khang/protocol/*.json`,
+  `contracts/*`, `quan_provides/*`, `runtime/lane_runtime.py` decode, weights/ONNX. Cần đổi → báo Quân (mở issue/nhắn) kèm lý do.
+- Không dùng BDD100K test / sealed integration test để chỉnh tham số. Không tune size prior trên tập CARLA dùng cho FUS-03.
+- Không ghi đè output/run cũ (runtime tự từ chối), không xoá run cũ, không force-push.
+- Commit trên nhánh này hoặc nhánh con `khang/<việc>`; không commit dataset, `.venv`, `*.pt`, `*.onnx`, thư mục output.

@@ -1,5 +1,8 @@
 # FA26AI71 ADAS Baseline Package
 
+> **Nhánh bàn giao cho Khang (2026-10-07):** đọc [`HANDOFF_KHANG/README.md`](HANDOFF_KHANG/README.md) (gửi gì, chạy thế nào, làm gì tiếp) và [`AGENTS.md`](AGENTS.md) (luật cho agent).
+
+
 Khung thực nghiệm paper-based cho lane detection, object detection/tracking, metric depth và collision warning. Ba thành viên nhận cùng một **full pipeline**, dùng chung output contract và chỉ nghiên cứu sâu một component.
 
 ## Reference stack
