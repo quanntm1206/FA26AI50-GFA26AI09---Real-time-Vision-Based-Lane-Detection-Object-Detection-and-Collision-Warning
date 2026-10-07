@@ -50,3 +50,52 @@ lane start (decoder alone matches the official fixtures to 2e-5 px). All 1000 fr
 Validated on **CULane only** (CLRNet ONNX val F1 ≈ 0.806, UFLD ≈ 0.740). Not validated on this team's real video.
 
 For non-CULane resolutions, CLRNet uses `crop_top = round(H * 270 / 590)` (native CULane is 270 on 590). That formula is stated in each frame's `domain_note`.
+
+# Perception runtime (Object + vehicle type + Lane)
+
+One command for Khang's depth/fusion prototype: dash-cam video or image folder →
+`track_frames.jsonl` and/or `lane_frames.jsonl` with **identical** `frame_id` /
+`timestamp_ns`, plus `run_manifest.json` and optional `overlay.mp4`.
+
+## Usage
+
+```bash
+python perception_runtime.py --images DIR --out-dir OUT   --det-result result_yolov10s_seed17.json   --vt-car-result result_yolo11s-cls-car_seed17.json   --vt-truck-result result_yolo11s-cls-truck_seed17.json   --lane-roles ../quan_provides/lane_roles.json   --onnx-dir DIR --fps 10 --overlay
+
+python perception_runtime.py --video FILE.mp4 --out-dir OUT   --det-result result_yolov10s_seed17.json   --lane-roles ../quan_provides/lane_roles.json
+```
+
+At least one of `--det-result` / `--lane-roles` is required (object-only or lane-only OK).
+`--out-dir` must not already exist; the tool writes `<out-dir>.partial/` then renames on success.
+Empty image folders fail before any output directory is created.
+
+Frames are decoded one at a time (generator); peak memory does not grow with clip length.
+Progress: one stderr line every 100 frames (`frames=N object_ms_p50=... lane_ms_p50=...`).
+
+Video timestamps use `CAP_PROP_POS_MSEC` when > 0; otherwise `index / fps` with the video's
+`CAP_PROP_FPS` if > 0, else `--fps`. Timestamps are forced strictly increasing.
+
+## Outputs
+
+| File | Schema |
+|------|--------|
+| `track_frames.jsonl` | `track-frame-v1` (ByteTrack + optional `vehicle_type`) |
+| `lane_frames.jsonl` | `lane-frame-v1` |
+| `run_manifest.json` | `perception-run-v1` (models, timing p50/p95, sha256 of stream/overlay outputs — not of itself) |
+| `overlay.mp4` | only with `--overlay` (boxes `label#track_id`, ego lane polylines) |
+
+## How Khang joins streams
+
+Join object and lane on `frame_id` (and/or `timestamp_ns`). Both streams are emitted from the
+same decoded frame, so IDs and timestamps match 1:1 when both models are enabled.
+
+## Caveats
+
+- Lane is validated on **CULane only** (see Lane runtime section above); not validated on this team's real video.
+- `vehicle_type` may be JSON `null` (unknown / below threshold) → fusion should fall back to the class-level size prior.
+
+## Known limits (real-data check 2026-10-07)
+
+- KITTI Tracking 0000 (154 frames, 1242x375): object stream identical to `machine/track_tools.py export` (154/154 frames, same labels/boxes/track_ids); vehicle_type on 264 of 651 car boxes (others null = below 48 px or confidence < 0.7).
+- Lane: CLRNet is trained on CULane (1640x590). On KITTI it reports a lane in 67/154 frames, including false "ego" lanes on streets without markings -> treat lane output outside CULane-like highway/urban footage as unvalidated; Khang's fusion must not use lane relation for warnings without its own check.
+- Wall FPS measured 4.0 while another training job shared the GPU and lane ran on CPU — not a latency result.
