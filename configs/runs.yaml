@@ -1,4 +1,4 @@
-carla_eval: 20261007T213119Z_carla_eval
+carla_eval: 20261007T220427Z_carla_eval
 dense_cache: 20261007T210236Z_dense_dav2
 eval_p_day_ablation_val: 20261007T214153Z_eval_p_day_ablation_val
 eval_p_day_final_rt48_test: 20261007T212820Z_eval_p_day_final_rt48_test
@@ -10,7 +10,7 @@ eval_p_paper_val: 20261007T213347Z_eval_p_paper_val
 export_b_shape_ens_48: 20261007T213100Z_export_b_shape_ens_48
 objects_run: 20261007T205742Z_objects
 priors_split_day: 20261007T210102Z_priors_split_day
-size_prior_v1: 20261007T211557Z_size_prior_v1
-submission_khang: 20261007T214334Z_submission_khang
+size_prior_v1: 20261007T215803Z_size_prior_v1
+submission_khang: 20261007T220514Z_submission_khang
 type_probs_min24_run: 20261007T211149Z_type_probs_min24
 type_probs_run: 20261007T210050Z_type_probs

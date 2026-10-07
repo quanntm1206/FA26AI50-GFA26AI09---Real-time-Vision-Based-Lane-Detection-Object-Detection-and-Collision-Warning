@@ -9,13 +9,14 @@ Ngày: 2026-10-08 · Tác giả: Khang · Repo: `adas-geodepth` (nhánh `feat/ge
   - Bước 1, neo hình học: dùng tam giác đồng dạng `Z_A = f_y · H / h`, với chiều cao H lấy theo **loại xe** mà classifier dự đoán.
   - Bước 2, hiệu chỉnh: một MLP nhỏ (1,506 tham số × 3 seed) học phần hiệu chỉnh `log(Z / Z_A)` chỉ từ **hình dạng box đã chuẩn hoá theo intrinsics** (h/f_y, w/f_x, đường chéo, tỉ lệ cạnh, chạm mép) và xác suất loại xe.
 - **Kết quả trên test leak-free** (KITTI Object, split theo ngày ghi hình, n = 2,776 xe, test mở 1 lần):
-  - AbsRel **0.0709** (bản triển khai được trong runtime) / **0.0730** (bản chốt nghiên cứu).
-  - So với DisNet 0.0920: giảm **23% / 21%**. Paired bootstrap CI95 của ΔAbsRel là [−0.0230, −0.0192] / [−0.0208, −0.0170], hoàn toàn dưới 0.
+  - AbsRel **0.0730** (model chốt nghiên cứu, ngưỡng loại xe 24 px) và **0.0709** (cùng kiến trúc, ngưỡng 48 px như runtime).
+  - So với DisNet 0.0920: giảm **21% / 23%**. Paired bootstrap CI95 của ΔAbsRel là [−0.0208, −0.0170] / [−0.0230, −0.0192], hoàn toàn dưới 0.
+  - **Đúng hàm đang chạy trong runtime** (loại xe top-1 + ngưỡng conf, prior trong `size_prior_v1.json`; đo parity §4.1): AbsRel **0.0769**, vẫn thắng DisNet −0.0150 [−0.0168, −0.0132].
   - So với tam giác đồng dạng thuần theo class (G1) 0.1017: giảm 30%.
   - Thắng ở **mọi** khoảng cách, từ 0–10 m đến > 50 m.
 - **Tích hợp:** ráp với Object (YOLOv10s + ByteTrack + classifier loại xe) và Lane (CLRNet) của handoff qua `--fusion-hook`, chạy song song real-time.
   - Gate `gate_handoff.py --role khang`: **OVERALL READY {PASS: 6}**.
-  - Video 3 module: `outputs/20261007T214510Z_video/geodepth_demo.mp4` (1,038 frame, KITTI Tracking 0000–0003).
+  - Video 3 module: `outputs/20261007T220518Z_video/geodepth_demo.mp4` (1,038 frame, KITTI Tracking 0000–0003).
 - **Cơ chế thật sự của cải tiến** (ablation trên val, §6): phần lớn mức cải thiện đến từ **residual học trên neo hình học, dùng feature bất biến với intrinsics**, chứ không phải từ prior loại xe.
   - Loại xe giúp rõ cho phương pháp tam giác đồng dạng **thuần**: A so với G1, −7.6% AbsRel trên test, có ý nghĩa thống kê. Riêng loại minibus/van: 0.337 → 0.200.
   - Khi đã có residual nhìn hình dạng box, thông tin loại xe gần như dư thừa.
@@ -88,7 +89,7 @@ Nguồn: `outputs/20261007T212820Z_eval_p_day_final_rt48_test/` và `outputs/202
 
 | Method | AbsRel ↓ | MAE (m) ↓ | RMSE (m) ↓ | δ1 ↑ | Δ AbsRel vs DisNet [CI95] |
 |---|---|---|---|---|---|
-| **B-shape ens, loại xe ≥ 48 px (triển khai được)** | **0.0709** | **2.09** | 3.32 | 0.937 | **−0.0211 [−0.0230, −0.0192]** |
+| **B-shape ens, loại xe ≥ 48 px (offline)** | **0.0709** | **2.09** | 3.32 | 0.937 | **−0.0211 [−0.0230, −0.0192]** |
 | **B-shape ens, loại xe ≥ 24 px (model chốt)** | **0.0730** | 2.15 | **3.31** | 0.943 | **−0.0189 [−0.0208, −0.0170]** |
 | C = B-shape + ground cue | 0.0769 | 2.25 | 3.33 | 0.970 | −0.0151 [−0.0174, −0.0128] |
 | DisNet ens | 0.0920 | 2.56 | 3.64 | 0.918 | — |
@@ -112,6 +113,20 @@ AbsRel theo khoảng cách GT (bản ≥ 48 px):
 ![Dự đoán vs GT](figures/scatter_eval_p_day_final_rt48_test.png)
 
 So sánh thêm trên test (post-hoc, nhưng giữa các method đã khai báo trước): A vs G1 ΔAbsRel −0.0077 [−0.0092, −0.0063]; B vs G1 −0.0308 [−0.0335, −0.0281].
+
+### 4.1 Parity với runtime (đo sau review, `outputs/20261007T215831Z_runtime_parity/parity.json`)
+
+Offline, B nhận đủ softmax 4 lớp và prior điều kiện theo dự đoán. Runtime handoff chỉ đưa vào top-1 `vehicle_type` (box ≥ 48 px, conf ≥ 0.7 với car / ≥ 0.6 với truck), còn prior lấy từ `size_prior_v1.json`. Tôi đưa box GT + `vehicle_type` theo đúng luật runtime qua `FusionEngine._size_cue`, chấm trên cùng 2,776 vật:
+
+| | AbsRel | MAE (m) | δ1 |
+|---|---|---|---|
+| B-shape ens 48 offline | 0.0709 | 2.09 | 0.937 |
+| **Size cue của hook (hàm được triển khai)** | **0.0769** | 2.19 | 0.924 |
+| DisNet ens | 0.0920 | 2.56 | 0.918 |
+
+- Runtime − offline: +0.0061 [+0.0046, +0.0075]. Đây là cái giá của việc mất thông tin softmax và phải dùng prior gộp.
+- Runtime − DisNet: −0.0150 [−0.0168, −0.0132]. Bản triển khai vẫn tốt hơn có ý nghĩa thống kê.
+- Đây là phép đo post-hoc trên một model đã chọn; nó không dùng để chọn lại model.
 
 ## 5. So với paper (P-paper: split 3DOP, lớp Car, n = 12,545)
 
@@ -193,30 +208,35 @@ Bốn biến thể khác nhau ≤ 0.0015, CI95 đều chứa 0. Cả 4 thắng D
 - Mỗi row gồm: cue size (A + B ensemble ≥ 48 px, export `outputs/20261007T213100Z_export_b_shape_ens_48`), cue ground-contact, cue DAv2 lõi/toàn box (chỉ báo cáo), fuse, Kalman theo track, TTC, quan hệ làn, mức cảnh báo.
 - Luật fail-closed: cue stale > 300 ms bị bỏ; cue lệch > 3σ → abstain; track tái xuất hiện → reset; range Kalman ≤ 0 → reset (bug này đã gây 4 `FUSION_HOOK_ERROR` trên seq 0001, đã sửa và có regression test); lane không hợp lệ → UNKNOWN; cảnh báo chỉ phát khi in_ego_path = true.
 
-**End-to-end, real-time 10 fps** (box YOLO, không dùng box GT; `outputs/20261007T214249Z_ttc_eval_final_0000_0003`, `..._214250Z_ttc_eval_ttc_test_0018_0020`):
+**End-to-end, real-time 10 fps** (box YOLO, không dùng box GT; sau các fix review; `outputs/20261007T220500Z_ttc_eval_final2_0000_0003`, `outputs/20261007T220501Z_ttc_eval_ttc2_test_0018_0020`):
 
-| | 0000–0003 | 0018–0020 (test TTC) |
+| | 0000–0003 (**cùng ngày/camera với train**, fx 721.54) | 0018–0020 (**ngày test**, leak-free) |
 |---|---|---|
 | `FUSION_HOOK_ERROR` | 0 | 0 |
-| AbsRel size cue / ground / DAv2 lõi | 0.143 / 0.156 / 0.324 | 0.211 / 0.761 / 0.462 |
-| **AbsRel fused / sau Kalman** | **0.087 / 0.093** | **0.161 / 0.168** |
-| MAE sau Kalman theo class | Car 2.08 m · Van 2.74 · Truck 5.71 · Ped 0.40 · Cyclist 1.18 | Car 3.52 · Van 5.93 · Ped 2.44 · Cyclist 6.38 |
-| TTC MAE (GT TTC ≤ 10 s) | 2.88 s (n = 2,314) | 3.24 s (n = 4,529) |
-| Warning P / R (GT proxy: \|lateral\| ≤ 1.5 m) | 0 / 0 (8 GT warning) | 0.14 / 0.24 (21 GT warning) |
+| AbsRel size cue / ground / DAv2 lõi (mỗi cue trên tập nó trả lời) | 0.121 / 0.156 / 0.325 | 0.108 / 0.761 / 0.462 |
+| **AbsRel fused / sau Kalman** | **0.087 / 0.093** | **0.141 / 0.147** |
+| MAE sau Kalman theo class | Car 2.09 m · Van 2.71 · Truck 5.49 · Ped 0.20 · Cyclist 1.26 | Car 3.52 · Van 5.91 · Truck 4.69 · Ped 1.55 · Cyclist 3.61 |
+| TTC MAE (GT TTC ≤ 10 s) | 2.96 s (n = 2,334) | 3.34 s (n = 4,522) |
+| Warning P / R (GT proxy: \|lateral\| ≤ 1.5 m) | 0 / 0 (8 GT warning) | 0.18 / 0.19 (21 GT warning) |
 
-**CARLA FUS-03** (`outputs/20261007T213119Z_carla_eval/distance_eval.json`; 300 frame, 459 vật được detector bắt, recall 0.82; không tune gì trên tập này):
+- Trên ngày test 0018–0020, **fused (0.141) kém hơn size cue đứng riêng (0.108)**. Nguyên nhân: ground cue sai nặng (0.76), vì pitch/độ dốc đường khác calib phẳng.
+- Điều này khớp với bằng chứng có từ trước khi mở test: trên val, C (thêm ground) kém hơn B, và trên test object C cũng kém hơn B.
+- Tôi **không** đổi cấu hình theo số của các sequence test này. Đề xuất cho bản sau: tắt fuse ground cue (config `use_ground` / σ ground rất lớn) cho tới khi có ước lượng chân trời/pitch online (Park & Hwang 2014).
+- Cột 0000–0003 được đo trên đúng ngày/camera mà prior, DisNet và B được train, nên là số lạc quan. Số end-to-end leak-free là cột 0018–0020.
+
+**CARLA FUS-03** (`outputs/20261007T220427Z_carla_eval/distance_eval.json`; 300 frame, 459 vật được detector bắt, recall 0.82; không tune gì trên tập này):
 
 | | n | AbsRel | MAE (m) |
 |---|---|---|---|
 | mask_median (mask oracle CARLA + DAv2) | 459 | 0.166 | 5.47 |
 | box_core_median (DAv2) | 459 | 0.162 | 5.42 |
 | box_full_median (DAv2) | 459 | 0.178 | 5.70 |
-| **fused (ours)** | 453 | **0.107** | **4.52** |
+| **fused (ours)** | 454 | **0.108** | **4.52** |
 
-**Gate:** `ART-01 PASS · ENV-01 PASS · DEP-01 PASS (326 depth frames) · FUS-01 PASS · FUS-02 PASS (6,645 row, 344 track) · FUS-03 PASS` → **OVERALL READY** (`reports/logs/gate_khang.txt`). Bài nộp: `outputs/20261007T214334Z_submission_khang/`.
+**Gate (chạy lại sau fix review):** `ART-01 PASS · ENV-01 PASS · DEP-01 PASS (327 depth frames) · FUS-01 PASS · FUS-02 PASS (6,664 row, 342 track) · FUS-03 PASS` → **OVERALL READY** (`reports/logs/gate_khang.txt`). Bài nộp: `outputs/20261007T220514Z_submission_khang/`.
 
-**Video** `outputs/20261007T214510Z_video/geodepth_demo.mp4`:
-- Gồm KITTI 0000–0003, 10 fps, 978 frame cảnh + title card; 5 frame bị runtime bỏ (đang bận) được ghi rõ trên hình.
+**Video** `outputs/20261007T220518Z_video/geodepth_demo.mp4`:
+- Gồm KITTI 0000–0003, 10 fps, 978 frame cảnh + title card; 4 frame bị runtime bỏ (đang bận) được ghi rõ trên hình.
 - Box màu theo mức cảnh báo; nhãn `#id lớp/loại_xe Z±σ m TTC s`; lane ego màu xanh; panel trạng thái trên cùng.
 
 ![Frame video](figures/video_frame_0120.png)
@@ -230,7 +250,12 @@ Bốn biến thể khác nhau ≤ 0.0015, CI95 đều chứa 0. Cả 4 thắng D
   - GT cảnh báo chỉ là proxy theo lateral.
   - Lane CLRNet chỉ được kiểm trên CULane; handoff đã ghi nhận nó báo ego-lane giả trên KITTI.
   - Study cũ đạt 0.65 s là trên box GT, 0–30 m. Hướng sửa: TTC theo tốc độ phình của box (Dagan 2004), và tune Kalman trên các seq train 0000–0012.
-- **Ground cue** chỉ đáng tin khi pitch và mặt đường khớp calib. Hook có fuse nó và có luật 3σ bảo vệ, nhưng trên 0018–0020 nó rất sai. Nên cân nhắc nới σ hoặc tắt khi không có ước lượng chân trời online.
+- **Ground cue** chỉ đáng tin khi pitch và mặt đường khớp calib. Trên 0018–0020 nó làm fused kém hơn size cue (0.141 so với 0.108); xem §8 về đề xuất tắt nó.
+- **Fix sau final review** (đều có regression test):
+  - residual B chỉ áp cho car/truck (trước đó áp nhầm lên pedestrian/cyclist; sửa xong, size cue trên 0018–0020 từ 0.211 xuống 0.108);
+  - prior `pickup` chỉ lấy từ car head (trước đó truck bị gán pickup thì Z lệch khoảng −33%);
+  - box bị cắt mép dùng prior class, σ × 2 và reason `SIZE_BOX_TRUNCATED`;
+  - một detection lỗi không làm mất cả frame.
 - **Prior** `bus`/`motorcycle` lấy từ trung bình nuScenes (KITTI không có 2 class này), σ là **giả định** 10% chiều cao. `bicycle` lấy từ KITTI Cyclist, gồm cả người lái, có thể không khớp quy ước box `bicycle` của BDD (trên runtime 0000 lệch +17%).
 - Domain BDD → KITTI của classifier: ~55% box xe < 48 px nên không có loại xe ở runtime.
 - Mọi số latency/FPS là PROVISIONAL (RTX 5060 Ti, chưa đo trên RTX 4060 theo yêu cầu INT-01).
@@ -262,13 +287,14 @@ python scripts/evaluate.py --eval-config configs/eval/p_day_final_rt48.yaml --sp
 python scripts/evaluate.py --eval-config configs/eval/p_paper.yaml --split val
 python scripts/evaluate.py --eval-config configs/eval/p_day_ablation.yaml --split val
 python scripts/export_residual.py --eval-config configs/eval/p_day_final_rt48.yaml --label b_shape_ens_48
-python scripts/run_parallel.py --seq 0000 --tag final --residual-key export_b_shape_ens_48     # ... 0001-0003
-python scripts/evaluate_ttc.py --runs outputs/*_par_000?_final --name final_0000_0003
+python scripts/run_parallel.py --seq 0000 --tag final2 --residual-key export_b_shape_ens_48    # ... 0001-0003; 0018-0020 --tag ttc2
+python scripts/evaluate_ttc.py --runs outputs/*_par_000?_final2 --name final2_0000_0003
+python scripts/eval_runtime_parity.py
 <carla venv> scripts/carla/capture_distance_gt.py --out outputs/<stamp>_carla_capture       # cần CarlaUE4 đang chạy
 python scripts/carla/eval_carla.py --capture outputs/<stamp>_carla_capture
-python scripts/build_submission.py --tag final --gate-env <gate_env.json>
+python scripts/build_submission.py --tag final2 --gate-env <gate_env.json>
 python "<handoff>/Phân chia/Integration_Triet_Khang/gates/gate_handoff.py" --role khang --submission <sub> --out <sub>.gate_report.json
 python scripts/make_video.py && python scripts/make_figures.py --eval-key eval_p_day_final_rt48_test
 ```
 
-Kiểm thử: `pytest` → 75 passed (geodepth); `gates/tests + khang/tests` → 101 passed, 5 skipped.
+Kiểm thử: `pytest` → 80 passed (geodepth); `gates/tests + khang/tests` → 101 passed, 5 skipped.

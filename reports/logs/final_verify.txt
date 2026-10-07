@@ -1,7 +1,6 @@
 == geodepth pytest
-75 passed in 4.13s
+80 passed in 4.11s
 == handoff gates+khang
-101 passed, 5 skipped in 20.72s
-== ruff
-D:\adas_work\.venv\Scripts\python.exe: No module named ruff
-== ruff (0.15.1, system): All checks passed!
+101 passed, 5 skipped in 20.82s
+== ruff 0.15.1
+All checks passed!
