@@ -11,6 +11,24 @@ FONT = cv2.FONT_HERSHEY_SIMPLEX
 PANEL_H = 26
 
 
+def _overlaps(a, b) -> bool:
+    return not (a[2] <= b[0] or b[2] <= a[0] or a[3] <= b[1] or b[3] <= a[1])
+
+
+def place_labels(wanted, image_h: int, top: int = PANEL_H) -> list[int]:
+    """Greedy de-collision of label boxes. wanted = [(x, y_bottom, w, h)]; returns the y_bottom used for each.
+    A label moves up (then down, if it would hit the top panel) in steps of its height until it is free."""
+    placed: list[tuple[float, float, float, float]] = []
+    out = []
+    for x, y0, w, h in wanted:
+        candidates = [y0 - k * (h + 1) for k in range(0, 40)] + [y0 + k * (h + 1) for k in range(1, 40)]
+        y = next((c for c in candidates if c - h >= top and c <= image_h
+                  and not any(_overlaps((x, c - h, x + w, c), r) for r in placed)), max(y0, top + h))
+        placed.append((x, y - h, x + w, y))
+        out.append(int(y))
+    return out
+
+
 def _label(det: dict, risk: dict | None) -> str:
     vt = det.get("vehicle_type") or {}
     name = f"{det.get('label', det.get('broad_class'))}" + (f"/{vt['label']}" if vt.get("label") else "")
@@ -33,6 +51,7 @@ def draw_frame(image_bgr: np.ndarray, track_row: dict | None, lane_row: dict | N
             colour = LANE_BGR.get(lane.get("ego_side"), OTHER_LANE_BGR)
             cv2.polylines(out, [pts], False, colour, 3 if lane.get("ego_side") in LANE_BGR else 1, cv2.LINE_AA)
     worst = "safe"
+    labels = []
     for det in (track_row or {}).get("detections", []):
         risk = risk_by_track.get(str(det["track_id"]))
         level = risk["risk"]["level"] if risk else None
@@ -43,9 +62,11 @@ def draw_frame(image_bgr: np.ndarray, track_row: dict | None, lane_row: dict | N
         cv2.rectangle(out, (x1, y1), (x2, y2), colour, 2)
         text = _label(det, risk)
         (tw, th), _ = cv2.getTextSize(text, FONT, 0.45, 1)
-        ty = max(y1 - 4, th + 2)
-        cv2.rectangle(out, (x1, ty - th - 3), (x1 + tw + 4, ty + 2), (0, 0, 0), -1)
-        cv2.putText(out, text, (x1 + 2, ty), FONT, 0.45, colour, 1, cv2.LINE_AA)
+        labels.append((text, colour, x1, max(y1 - 4, th + 2), tw + 4, th + 5))
+    ys = place_labels([(x, y, w, h) for _, _, x, y, w, h in labels], out.shape[0])
+    for (text, colour, x, _, w, h), y in zip(labels, ys):
+        cv2.rectangle(out, (x, y - h + 2), (x + w, y + 2), (0, 0, 0), -1)
+        cv2.putText(out, text, (x + 2, y - 1), FONT, 0.45, colour, 1, cv2.LINE_AA)
     lanes = (lane_row or {}).get("status", "no lane data")
     panel = f"{(track_row or {}).get('frame_id', '')} | tracks {len((track_row or {}).get('detections', []))} | lane {lanes} | max risk {worst}"
     cv2.rectangle(out, (0, 0), (out.shape[1], PANEL_H), (0, 0, 0), -1)

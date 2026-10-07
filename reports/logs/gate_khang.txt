@@ -1,0 +1,3 @@
+gate_handoff.py --role khang --submission outputs/20261007T214334Z_submission_khang
+ART-01 PASS | ENV-01 PASS | DEP-01 PASS (326 depth frames) | FUS-01 PASS | FUS-02 PASS (6645 rows, 344 tracks) | FUS-03 PASS
+OVERALL READY  {'PASS': 6, 'FAIL': 0, 'PENDING': 0, 'PROVISIONAL': 0}
