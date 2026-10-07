@@ -55,3 +55,17 @@ class VehicleTypeClassifier:
                 p = p / p.sum()
                 out[i] = {lab: float(v) for lab, v in zip(labels, p)}
         return out
+
+# handoff protocol/vehicle_type_inference_v1.json (frozen): applied by the runtime before a type reaches fusion
+RUNTIME_MIN_BOX_HEIGHT_PX = 48
+RUNTIME_MIN_CONFIDENCE = {"car": 0.7, "truck": 0.6}
+
+
+def runtime_vehicle_type(probs: dict[str, float] | None, head: str | None, box_h: float, model_id: str = "") -> dict | None:
+    """Top-1 label as the handoff runtime emits it (track_frame vehicle_type), or None when unsure."""
+    if not probs or head not in RUNTIME_MIN_CONFIDENCE or box_h < RUNTIME_MIN_BOX_HEIGHT_PX:
+        return None
+    label = max(probs, key=probs.get)
+    if probs[label] < RUNTIME_MIN_CONFIDENCE[head]:
+        return None
+    return {"label": RUNTIME_LABEL_MAP.get(label, label), "confidence": float(probs[label]), "model_id": model_id}
