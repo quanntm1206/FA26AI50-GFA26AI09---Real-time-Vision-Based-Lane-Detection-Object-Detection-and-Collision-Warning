@@ -124,3 +124,14 @@ def test_conflicting_cues_abstain_with_reason(tmp_path):
     f = rows[0]["fused"]
     assert f["range_longitudinal_m"] is None and "CUE_DISAGREEMENT_3SIGMA" in f["reason_codes"]
     assert rows[0]["temporal"]["range_m"] is None and rows[0]["ttc"]["ttc_seconds"] is None
+
+
+def test_nonpositive_kalman_range_resets_instead_of_crashing():
+    from geodepth.integration.handoff_hook import _Track, temporal_update
+
+    st = _Track()
+    assert temporal_update(st, 20.0, 0.1, TS0) is not None
+    assert temporal_update(st, 5.0, 0.1, TS0 + 100_000_000) is not None   # -150 m/s apparent closing speed
+    out = temporal_update(st, 0.5, 50.0, TS0 + 200_000_000)               # noisy cue -> prediction dominates (< 0)
+    assert out is None and st.history == [] and st.filt is not None
+    assert temporal_update(st, 6.0, 0.5, TS0 + 300_000_000) is not None   # filter restarted cleanly

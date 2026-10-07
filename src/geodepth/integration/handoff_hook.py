@@ -59,6 +59,17 @@ class _Track:
     last_ts: int = -1
 
 
+def temporal_update(st: _Track, measurement_m: float, sigma_m: float, ts: int):
+    """Kalman update + history append. A non-positive / non-finite filtered range (fast closing extrapolated past the
+    camera) cannot be a distance: reset the track's filter and history and return None (fail-closed)."""
+    state = st.filt.update(measurement_m, timestamp_ns=ts, measurement_sigma_m=sigma_m)
+    if not (math.isfinite(state.range_m) and state.range_m > 0 and math.isfinite(state.sigma_m) and state.sigma_m > 0):
+        st.filt, st.history = GeometricRangeFilter(), []
+        return None
+    st.history.append(DistanceObservation(ts / NS, float(state.range_m)))
+    return state
+
+
 def camera_profile_from_json(path: str | Path) -> CameraProfile:
     doc = json.loads(Path(path).read_text(encoding="utf-8"))
     names = {f.name for f in fields(CameraProfile)}
@@ -146,7 +157,9 @@ class ResidualRuntime:
             net = LaplaceHead(len(m["mu"]), m["hidden"])
             net.load_state_dict({k: torch.tensor(v) for k, v in m["state_dict"].items()})
             net.eval()
-            self.heads.append((m["features"], np.asarray(m["mu"]), np.asarray(m["sd"]), net))
+            self.heads.append(
+                (m["features"], m.get("use_type_probs", True), np.asarray(m["mu"]), np.asarray(m["sd"]), net)
+            )
 
     def correct(self, row: dict, z_a: float) -> tuple[float, float]:
         import torch
@@ -154,8 +167,8 @@ class ResidualRuntime:
         from geodepth.depth.residual import residual_features
 
         logs, sigmas = [], []
-        for mode, mu, sd, net in self.heads:
-            x = (residual_features(row, z_a, mode=mode) - mu) / sd
+        for mode, use_probs, mu, sd, net in self.heads:
+            x = (residual_features(row, z_a, mode=mode, use_type_probs=use_probs) - mu) / sd
             with torch.no_grad():
                 m, lb = net(torch.tensor(x[None], dtype=torch.float32))
             z = z_a * math.exp(float(m[0]))
@@ -357,11 +370,15 @@ class FusionEngine:
             "reason": "no_range",
         }
         rng = sig = None
+        state = None
         if fused.range_longitudinal_m is not None:
-            state = st.filt.update(fused.range_longitudinal_m, timestamp_ns=ts, measurement_sigma_m=fused.range_sigma_m)
+            state = temporal_update(st, fused.range_longitudinal_m, fused.range_sigma_m, ts)
+            if state is None:
+                reasons.append("TEMPORAL_RANGE_NONPOSITIVE_RESET")
+                ttc["reason"] = "temporal_reset"
+        if state is not None:
             rng, sig = float(state.range_m), float(state.sigma_m)
             temporal = {"range_m": rng, "range_rate_mps": float(state.relative_range_rate_mps), "sigma_m": sig}
-            st.history.append(DistanceObservation(ts / NS, rng))
             st.history = st.history[-self.cfg.ttc_window :]
             ttc["history_len"] = len(st.history)
             if len(st.history) >= 2:

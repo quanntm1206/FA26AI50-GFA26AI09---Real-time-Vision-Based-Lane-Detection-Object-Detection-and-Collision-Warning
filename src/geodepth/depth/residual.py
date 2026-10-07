@@ -19,13 +19,13 @@ EDGE_PX = 2.0
 N_FEATURES = 13
 
 
-def residual_features(row, z_a: float, labels=CAR_LABELS, mode: str = "pixel") -> np.ndarray:
+def residual_features(row, z_a: float, labels=CAR_LABELS, mode: str = "pixel", use_type_probs: bool = True) -> np.ndarray:
     """Observable features only. mode="pixel": raw pixel geometry (v1). mode="camera": viewing angles normalised by
     the intrinsics (h/fy, (y2-cy)/fy, ...), invariant to focal length and principal point across recording setups."""
     x1, y1, x2, y2 = row["bbox_xyxy"]
     w_img, h_img = row["img_w"], row["img_h"]
     edge = float(x1 <= EDGE_PX or y1 <= EDGE_PX or x2 >= w_img - EDGE_PX or y2 >= h_img - EDGE_PX)
-    probs = row.get("type_probs") if row.get("head") == "car" else None
+    probs = row.get("type_probs") if row.get("head") == "car" and use_type_probs else None
     p = [float(probs.get(k, 0.0)) for k in labels] if probs else [0.0] * len(labels)
     aspect = row["box_w"] / max(row["box_h"], 1.0)
     if mode == "camera":
@@ -67,8 +67,8 @@ def laplace_nll(mu, log_b, target):
 class ResidualCorrector:
     def __init__(self, base: dict | None = None, hidden=(32, 32), epochs: int = 400, lr: float = 3e-3,
                  weight_decay: float = 1e-4, seed: int = 17, patience: int = 40, batch: int = 256,
-                 train_field: str = "split_day", features: str = "pixel") -> None:
-        self.features = features
+                 train_field: str = "split_day", features: str = "pixel", use_type_probs: bool = True) -> None:
+        self.features, self.use_type_probs = features, use_type_probs
         base = dict(base or {"method": "a_type_prior"})
         base.setdefault("train_field", train_field)
         self.base = build_method(base)
@@ -78,7 +78,7 @@ class ResidualCorrector:
     def _prep(self, rows):
         za, _ = self.base.predict(rows)
         ok = np.isfinite(za)
-        x = (np.stack([residual_features(r, z, mode=self.features) for r, z, k in zip(rows, za, ok) if k])
+        x = (np.stack([residual_features(r, z, mode=self.features, use_type_probs=self.use_type_probs) for r, z, k in zip(rows, za, ok) if k])
              if ok.any() else np.zeros((0, N_FEATURES + {"camera": 1, "shape": -2}.get(self.features, 0))))
         return za, ok, x
 
@@ -131,7 +131,7 @@ class ResidualCorrector:
 
     def export(self) -> dict:
         """Everything needed to rebuild the corrector at inference (torch state as lists)."""
-        return {"features": self.features, "hidden": list(self.hidden), "mu": self.mu.tolist(), "sd": self.sd.tolist(),
+        return {"features": self.features, "use_type_probs": self.use_type_probs, "hidden": list(self.hidden), "mu": self.mu.tolist(), "sd": self.sd.tolist(),
                 "state_dict": {k: v.tolist() for k, v in self.net.state_dict().items()}, "base": self.base.state()}
 
     def state(self):

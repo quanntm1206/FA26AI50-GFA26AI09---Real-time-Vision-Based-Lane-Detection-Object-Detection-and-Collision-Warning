@@ -1,0 +1,21 @@
+# Ablation on VAL only (explains the final model; the test split is not reopened)
+name: p_day_ablation
+split_field: split_day
+fit_splits: [train]
+bins: [0, 10, 20, 30, 50, .inf]
+baseline: abl_g1_anchor_no_types
+primary: abs_rel
+type_probs_key: type_probs_min24_run
+methods:
+  - method: ensemble
+    label: abl_full
+    members: [{method: b_residual, seed: 17, features: shape, use_type_probs: true, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 29, features: shape, use_type_probs: true, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 43, features: shape, use_type_probs: true, base: {method: a_type_prior, min_box_height_px: 24}}]
+  - method: ensemble
+    label: abl_type_anchor_no_type_feat
+    members: [{method: b_residual, seed: 17, features: shape, use_type_probs: false, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 29, features: shape, use_type_probs: false, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 43, features: shape, use_type_probs: false, base: {method: a_type_prior, min_box_height_px: 24}}]
+  - method: ensemble
+    label: abl_g1_anchor_type_feat
+    members: [{method: b_residual, seed: 17, features: shape, use_type_probs: true, base: {method: g1_class_prior}}, {method: b_residual, seed: 29, features: shape, use_type_probs: true, base: {method: g1_class_prior}}, {method: b_residual, seed: 43, features: shape, use_type_probs: true, base: {method: g1_class_prior}}]
+  - method: ensemble
+    label: abl_g1_anchor_no_types
+    members: [{method: b_residual, seed: 17, features: shape, use_type_probs: false, base: {method: g1_class_prior}}, {method: b_residual, seed: 29, features: shape, use_type_probs: false, base: {method: g1_class_prior}}, {method: b_residual, seed: 43, features: shape, use_type_probs: false, base: {method: g1_class_prior}}]

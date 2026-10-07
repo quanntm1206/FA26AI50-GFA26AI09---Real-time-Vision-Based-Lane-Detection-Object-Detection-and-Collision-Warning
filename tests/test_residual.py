@@ -94,3 +94,10 @@ def test_shape_features_invariant_to_focal_length():
     k = 720.0 / 700.0
     r2 = dict(r1, fy=720.0, fx=720.0, box_h=r1["box_h"] * k, box_w=r1["box_w"] * k)
     assert np.allclose(residual_features(r1, 20.0, mode="shape"), residual_features(r2, 20.0, mode="shape"))
+
+
+def test_type_probs_can_be_disabled_for_ablation():
+    r = _rows(1, "train", 0)[0]
+    r["type_probs"] = {"low": 0.7, "minibus_van": 0.1, "pickup": 0.0, "tall": 0.2}
+    f = residual_features(r, 20.0, mode="shape", use_type_probs=False)
+    assert np.all(f[-5:] == 0)
