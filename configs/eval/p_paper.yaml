@@ -1,10 +1,19 @@
+# Paper-comparable protocol: KITTI Object split of Chen et al. (3DOP) 3712 train / 3769 val, class Car, GT 2D boxes.
+# Random-by-frame split -> leaks recording days (see adas-monocular leakage audit); numbers only for comparison with papers.
 name: p_paper
 split_field: split_paper
 fit_splits: [train]
 bins: [0, 10, 20, 30, 50, .inf]
-baseline: g1_class_prior
+baseline: disnet_ens
 primary: abs_rel
 class_filter: [Car]
+type_probs_key: type_probs_min24_run
 methods:
   - {method: g1_class_prior, train_field: split_paper, label: g1_class_prior}
-  - {method: a_type_prior, soft: true, train_field: split_paper, label: a_type_prior}
+  - {method: a_type_prior, min_box_height_px: 24, train_field: split_paper, label: a_type_prior_24}
+  - method: ensemble
+    label: disnet_ens
+    members: [{method: disnet, seed: 17, train_field: split_paper}, {method: disnet, seed: 29, train_field: split_paper}, {method: disnet, seed: 43, train_field: split_paper}]
+  - method: ensemble
+    label: b_shape_ens_24
+    members: [{method: b_residual, seed: 17, features: shape, train_field: split_paper, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 29, features: shape, train_field: split_paper, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 43, features: shape, train_field: split_paper, base: {method: a_type_prior, min_box_height_px: 24}}]

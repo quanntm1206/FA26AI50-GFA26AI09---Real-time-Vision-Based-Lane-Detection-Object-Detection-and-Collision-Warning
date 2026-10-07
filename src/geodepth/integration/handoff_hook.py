@@ -133,29 +133,35 @@ class DepthFrameWriter:
 
 
 class ResidualRuntime:
-    """Method B at inference: rebuilds the exported Laplace head (see ResidualCorrector.export)."""
+    """Method B at inference: rebuilds exported Laplace heads (ResidualCorrector.export); an export with "members"
+    is a seed ensemble combined like depth.ensemble.Ensemble (geometric mean of ranges, mean sigma)."""
 
     def __init__(self, export: dict) -> None:
         import torch
 
         from geodepth.depth.residual import LaplaceHead
 
-        self.mode = export["features"]
-        self.mu, self.sd = np.asarray(export["mu"]), np.asarray(export["sd"])
-        self.net = LaplaceHead(len(self.mu), export["hidden"])
-        self.net.load_state_dict({k: torch.tensor(v) for k, v in export["state_dict"].items()})
-        self.net.eval()
+        self.heads = []
+        for m in export.get("members", [export]):
+            net = LaplaceHead(len(m["mu"]), m["hidden"])
+            net.load_state_dict({k: torch.tensor(v) for k, v in m["state_dict"].items()})
+            net.eval()
+            self.heads.append((m["features"], np.asarray(m["mu"]), np.asarray(m["sd"]), net))
 
     def correct(self, row: dict, z_a: float) -> tuple[float, float]:
         import torch
 
         from geodepth.depth.residual import residual_features
 
-        x = (residual_features(row, z_a, mode=self.mode) - self.mu) / self.sd
-        with torch.no_grad():
-            m, lb = self.net(torch.tensor(x[None], dtype=torch.float32))
-        z = z_a * math.exp(float(m[0]))
-        return z, z * math.sqrt(2) * math.exp(float(lb[0]))
+        logs, sigmas = [], []
+        for mode, mu, sd, net in self.heads:
+            x = (residual_features(row, z_a, mode=mode) - mu) / sd
+            with torch.no_grad():
+                m, lb = net(torch.tensor(x[None], dtype=torch.float32))
+            z = z_a * math.exp(float(m[0]))
+            logs.append(math.log(z))
+            sigmas.append(z * math.sqrt(2) * math.exp(float(lb[0])))
+        return math.exp(sum(logs) / len(logs)), sum(sigmas) / len(sigmas)
 
 
 class FusionEngine:

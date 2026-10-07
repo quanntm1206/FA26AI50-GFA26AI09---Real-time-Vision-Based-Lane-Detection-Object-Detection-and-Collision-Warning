@@ -29,3 +29,16 @@ def test_projection_centre_and_fx():
 
 def test_projection_behind_camera_none():
     assert project_box(np.eye(4), _box(-10.0, 0.0, 0.0), 621.0, 621.0, 187.5, (1242, 375)) is None
+
+
+def test_visible_fraction_either_byte_order():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("cap", Path(__file__).parents[1] / "scripts" / "carla" / "capture_distance_gt.py")
+    cap = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cap)
+    inst = np.zeros((10, 10, 4), np.uint8)
+    inst[:5, :, 1], inst[:5, :, 0] = 0x34, 0x12  # G=0x34, B=0x12
+    assert math.isclose(cap.visible_fraction(inst, [0, 0, 10, 10], 0x1234), 0.5)
+    assert math.isclose(cap.visible_fraction(inst, [0, 0, 10, 10], 0x3412), 0.5)
+    assert cap.visible_fraction(inst, [0, 0, 10, 10], 7) == 0.0
