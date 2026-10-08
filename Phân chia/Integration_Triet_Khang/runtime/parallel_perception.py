@@ -37,6 +37,7 @@ sys.path[:0] = [
 
 import parallel_runner as PR  # noqa: E402
 from track_tools import DEFAULT_CONF, DEFAULT_IMGSZ, DEFAULT_TRACKER, assert_tracker_protocol_sha, frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
+from two_wheeler import TwoWheelerGrouper  # noqa: E402
 
 
 
@@ -288,6 +289,7 @@ def make_object_backend(
     ts_map: dict[int, int],
     imgsz: int = DEFAULT_IMGSZ,
     tracker_name: str = DEFAULT_TRACKER,
+    two_wheeler: TwoWheelerGrouper | None = None,
 ) -> PR.Backend:
     state = {"index": 0}
 
@@ -306,7 +308,7 @@ def make_object_backend(
         state["index"] = idx + 1
         return object_frame_record(
             model, tracker, bgr, fid, int(fr.timestamp_ns), sequence_id, idx, model_meta, vt, conf, device,
-            imgsz=imgsz, tracker=tracker_name,
+            imgsz=imgsz, tracker=tracker_name, two_wheeler=two_wheeler,
         )
 
     # Custom Backend that uses Frame-aware infer via run_one monkeypatch pattern:
@@ -587,6 +589,8 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--tracker", choices=("bytetrack", "botsort"), default=DEFAULT_TRACKER)
     ap.add_argument("--vt-mode", choices=("track", "frame"), default="track",
                     help="vehicle_type: track-level voting (default) or per-frame")
+    ap.add_argument("--two-wheeler", choices=("on", "off"), default="on",
+                    help="emit track_frame two_wheelers[] grouping (default on)")
     ap.add_argument("--fusion-hook", default=None)
     ap.add_argument("--stale-ms", type=float, default=PR.STALE_MS_DEFAULT)
     return ap.parse_args(argv)
@@ -632,6 +636,7 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
                 ts_map={},
                 imgsz=args.imgsz,
                 tracker_name=args.tracker,
+                two_wheeler=(TwoWheelerGrouper() if args.two_wheeler == "on" else None),
             )
         )
 
@@ -1079,6 +1084,7 @@ def _finalize_outputs(
         "tracker": (None if args.det_result is None else args.tracker),
         "half": (None if args.det_result is None else (det_meta or {}).get("half")),
         "vehicle_type_mode": (None if vt_meta is None else vt_meta.get("mode")),
+        "two_wheeler": getattr(args, "two_wheeler", "on"),
     }
     (partial / "run_manifest.json").write_text(
         json.dumps(man, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"

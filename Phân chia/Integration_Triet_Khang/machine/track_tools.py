@@ -20,6 +20,8 @@ from pathlib import Path
 
 import numpy as np
 
+from two_wheeler import TwoWheelerGrouper  # noqa: E402
+
 PKG = Path(__file__).resolve().parents[1]
 MAPPING = json.loads((PKG / "contracts" / "class_mapping_v1.json").read_text(encoding="utf-8"))["bdd_to_broad"]
 TRACKING_PROTOCOL = json.loads((PKG / "protocol" / "tracking_protocol_v2.json").read_text(encoding="utf-8"))
@@ -111,6 +113,7 @@ def detection_record(label: str, conf: float, box, tid, poly, w: int, h: int) ->
 def object_frame_record(
     model, tracker_yaml, img, frame_id, timestamp_ns, sequence_id, frame_index, model_meta, vt, conf, device,
     imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER, half: bool | None = None,
+    two_wheeler: TwoWheelerGrouper | None = None,
 ) -> dict:
     """One track-frame-v1 row from a BGR frame (tracker via ultralytics; optional vehicle_type).
 
@@ -140,7 +143,7 @@ def object_frame_record(
                 fields = vt.classify_frame(img, [(d["label"], d["bbox_xyxy_px"]) for d in dets])
             for d, f in zip(dets, fields):
                 d["vehicle_type"] = f
-    return {
+    row = {
         "schema": "track-frame-v1", "frame_id": frame_id, "timestamp_ns": timestamp_ns,
         "image_wh": [w, h], "source": {"sequence_id": sequence_id, "frame_index": frame_index},
         "model": {"model_id": model_meta["model_id"], "task": task, "weights_sha256": model_meta["weights_sha256"],
@@ -149,13 +152,16 @@ def object_frame_record(
         "timing_ms": {"preprocess": round(sp.get("preprocess", 0.0), 3), "inference": round(sp.get("inference", 0.0), 3),
                       "postprocess": round(sp.get("postprocess", 0.0), 3),
                       "tracking": round(max(0.0, wall - sum(sp.values())), 3)}}
+    if two_wheeler is not None:
+        row["two_wheelers"] = two_wheeler.group(dets, frame_index)
+    return row
 
 
 def export(
     result_json: Path, images: Path, sequence_id: str, fps: float, out: Path, device: str = "0",
     conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
     vt_car: Path | None = None, vt_truck: Path | None = None, mask_result: Path | None = None,
-    half: bool | None = None, vt_mode: str = "track",
+    half: bool | None = None, vt_mode: str = "track", two_wheeler: str = "on",
 ) -> dict:
     if tracker not in TRACKERS:
         raise SystemExit(f"tracker must be one of {TRACKERS}, got {tracker!r}")
@@ -171,6 +177,9 @@ def export(
     use_half = DEFAULT_HALF if half is None else bool(half)
     if vt_mode not in ("track", "frame"):
         raise SystemExit(f"--vt-mode must be track|frame, got {vt_mode!r}")
+    if two_wheeler not in ("on", "off"):
+        raise SystemExit(f"--two-wheeler must be on|off, got {two_wheeler!r}")
+    tw_grouper = TwoWheelerGrouper() if two_wheeler == "on" else None
     vt = None
     vt_meta = None
     if vt_car or vt_truck:
@@ -209,7 +218,7 @@ def export(
                 raise SystemExit(f"unreadable frame: {fp}")
             row = object_frame_record(
                 model, tracker_yaml, img, f"{sequence_id}_{i:06d}", i * period_ns, sequence_id, i, model_meta, vt, conf, device,
-                imgsz=imgsz, tracker=tracker, half=use_half,
+                imgsz=imgsz, tracker=tracker, half=use_half, two_wheeler=tw_grouper,
             )
             if mask_prov is not None:
                 t0 = time.perf_counter()
@@ -222,6 +231,7 @@ def export(
     out_doc = {"frames": len(frames), "out": str(out), "tracker_yaml": str(tracker_yaml), "half": use_half}
     if vt_meta is not None:
         out_doc["vehicle_type"] = vt_meta
+    out_doc["two_wheeler"] = two_wheeler
     if mask_prov is not None:
         out_doc["mask"] = mask_prov.meta()
         out_doc["mask_ms"] = mask_ms
@@ -401,7 +411,7 @@ def mean_det_track_ms(jsonl_paths: list[Path]) -> float | None:
 def kitti_eval(
     result_json: Path, kitti: Path, out_dir: Path, sequences: list[str] | None, device: str = "0",
     conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
-    half: bool | None = None, vt_mode: str = "track",
+    half: bool | None = None, vt_mode: str = "track", two_wheeler: str = "on",
 ) -> dict:
     if tracker not in TRACKERS:
         raise SystemExit(f"tracker must be one of {TRACKERS}, got {tracker!r}")
@@ -417,7 +427,7 @@ def kitti_eval(
         if not jl.exists():  # completed sequences are reused on re-run (resume)
             export(
                 result_json, kitti / "training" / "image_02" / s, f"kitti_{s}", 10.0, jl, device,
-                conf=conf, imgsz=imgsz, tracker=tracker, half=half, vt_mode=vt_mode,
+                conf=conf, imgsz=imgsz, tracker=tracker, half=half, vt_mode=vt_mode, two_wheeler=two_wheeler,
             )
             print(f"kitti {s}: exported", flush=True)
         jsonls.append(jl)
@@ -446,6 +456,7 @@ def kitti_eval(
         "tracker_config_sha256": sha256(out_dir / f"{tracker}.yaml"), "evaluator": EVALUATOR,
         "tracker_protocol": proto_tag, "imgsz": int(imgsz), "conf": conf_eff, "half": use_half,
         "vehicle_type_mode": vt_mode,
+        "two_wheeler": two_wheeler,
         "metrics": {k: overall[k] for k in ("IDF1", "ID_switches", "MOTA", "HOTA")},
         "metrics_detail": {"overall": overall, **{c: summarize(v) for c, v in results_by_cls.items()}},
         "metrics_kitti_filtered": {
@@ -479,6 +490,7 @@ def main(argv=None) -> int:
     e.add_argument("--vt-truck-result", type=Path, help="result_yolo11s-cls-truck_seed17.json")
     e.add_argument("--mask-result", type=Path, help="result_yolov8s-seg_seed17.json: attach seg masks to detect tracks (protocol v2)")
     e.add_argument("--vt-mode", choices=("track", "frame"), default="track", help="vehicle_type: track-level voting (default) or per-frame")
+    e.add_argument("--two-wheeler", choices=("on", "off"), default="on", help="emit track_frame two_wheelers[] grouping (default on)")
     k = sub.add_parser("kitti-eval")
     k.add_argument("--result", type=Path, required=True); k.add_argument("--kitti", type=Path, required=True)
     k.add_argument("--out", type=Path, required=True); k.add_argument("--sequences", nargs="*"); k.add_argument("--device", default="0")
@@ -486,16 +498,18 @@ def main(argv=None) -> int:
     k.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
     k.add_argument("--tracker", choices=list(TRACKERS), default=DEFAULT_TRACKER)
     k.add_argument("--vt-mode", choices=("track", "frame"), default="track")
+    k.add_argument("--two-wheeler", choices=("on", "off"), default="on")
     a = ap.parse_args(argv)
     if a.cmd == "export":
         print(json.dumps(export(
             a.result, a.images, a.sequence_id, a.fps, a.out, a.device, conf=a.conf, imgsz=a.imgsz, tracker=a.tracker,
             vt_car=a.vt_car_result, vt_truck=a.vt_truck_result, mask_result=a.mask_result, vt_mode=a.vt_mode,
+            two_wheeler=a.two_wheeler,
         )))
     else:
         print(json.dumps(kitti_eval(
             a.result, a.kitti, a.out, a.sequences, a.device, conf=a.conf, imgsz=a.imgsz, tracker=a.tracker,
-            vt_mode=a.vt_mode,
+            vt_mode=a.vt_mode, two_wheeler=a.two_wheeler,
         )))
     return 0
 
