@@ -24,5 +24,15 @@ def hook(
     depth: dict[str, Any] | None,
     ages_ms: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    """Return track_range_risk_v1 rows for this frame. Template returns []."""
+    """Return track_range_risk_v1 rows for this frame. Template returns [].
+
+    frame may include frame["corridor"]: a corridor_frame_v1 row (or None) with
+    assignments[].bin, corridor.source / confidence, and adjacent_left/right
+    existence (detected|assumed|none). Fusion rule of thumb:
+      - TTC for bin == ego
+      - TTC + cut-in watch for adj_* and straddling
+      - watch = VRU / predicted entry
+      - virtual / assumed corridors are NOT measured -> degrade risk, never
+        escalate warnings on them alone.
+    """
     return []
