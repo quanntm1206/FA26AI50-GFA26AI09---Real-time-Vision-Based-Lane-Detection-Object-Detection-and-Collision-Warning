@@ -1,6 +1,17 @@
 # Bàn giao cho Khang — pipeline ADAS hoàn chỉnh (Object + Lane đã xong, Khang ráp Depth + Fusion + Cảnh báo)
 
-Ngày: 2026-10-08 (bản v2; bản đầu 2026-10-07) · Người gửi: Quân · Nhánh GitHub: `khang/pipeline-handoff-20261007` · Gói: `08_KHANG_PIPELINE_V2.zip`
+Ngày: 2026-10-08 (bản v2; bản đầu 2026-10-07) · Người gửi: Quân · Nhánh GitHub: `khang/pipeline-handoff-20261007` · Gói: `09_KHANG_PIPELINE_V21.zip`
+
+## Có gì mới ở v2.1 (2026-10-08 tối) — dùng gói 09 (model giống gói 08)
+| Thay đổi | Số đo / bằng chứng |
+|---|---|
+| **`two_wheelers`** (mới, tuỳ chọn trong `track_frame_v1` v1.1): mỗi xe máy/xe đạp + người lái = **1 đơn vị** (box hợp, điểm chạm = mép dưới box xe, `subtype`, `ridden`, `track_id`) — dùng cho khoảng cách/TTC/quan hệ làn thay vì 2 box rời | KITTI `Cyclist` (1 box người+xe): recall@IoU0.5 box rider riêng 0.16–0.24 → **đơn vị 0.41–0.48**, IoU TB 0.21 → 0.30–0.32 |
+| `contracts/class_mapping_v2.json` + `size_prior_v1.template.json` mục `two_wheeler_units` (motorcycle/bicycle × ridden/parked) | Khang điền L/W/H/sigma + nguồn |
+| **Lưu ý VN**: detector (học BDD-Mỹ) gọi xe tay ga VN là `bicycle` và người lái là `pedestrian` khá thường | A73 (SG–Vũng Tàu): 30/32 box `bicycle` (cao ≥ 40 px) là xe máy → dùng `two_wheelers`, coi `subtype` chỉ là gợi ý |
+| `ridden` chưa tin được khi người lái bị sót (đơn vị chỉ có xe) | đừng dùng `ridden=false` để coi là xe đỗ |
+| Confidence detector: ECE 0.06–0.10 (BDD val), temperature scaling không cải thiện → dùng trực tiếp, sai số ~±0.1 | `calibration` trong báo cáo |
+| HOTA chính thức (TrackEval) xác nhận tracker v2: KITTI held-out Car HOTA 0.669 (ByteTrack 0.636), Pedestrian 0.475 (0.424) | |
+| Điểm yếu đã đo (BDD val @960): đêm car AP 0.447 (ngày 0.542); cao tốc motorcycle 0.089; recall motorcycle box ≥ 64 px chỉ 0.53 | cảnh báo xe máy ban đêm/cao tốc cần fail-closed |
 
 ## Có gì mới ở v2 (2026-10-08) — dùng gói 08, bỏ gói 07
 | Thay đổi | Số đo (bằng chứng trong `reports/`, protocol `protocol/tracking_protocol_v2.json`) |
@@ -24,10 +35,10 @@ Mặc định của mọi CLI đã theo protocol v2 (imgsz 960, conf 0.25, BoT-S
 | Thứ | Ở đâu | Dùng để |
 |---|---|---|
 | Code + tài liệu (nhánh) | GitHub https://github.com/quanntm1206/FA26AI71-vision-adas/tree/khang/pipeline-handoff-20261007 | `git clone` / `git pull` — làm việc, commit trên nhánh này hoặc nhánh con |
-| Gói đầy đủ (zip, có weights) | Drive thư mục `ADAS/upload_packages/` (https://drive.google.com/drive/folders/1UMRSfzoa-7mS-3X3iKktB2kmHQdeJwMB) · GitHub Release https://github.com/quanntm1206/FA26AI71-vision-adas/releases/tag/khang-pipeline-v2-20261008 | giải nén là chạy được, không cần git |
+| Gói đầy đủ (zip, có weights) | Drive thư mục `ADAS/upload_packages/` (https://drive.google.com/drive/folders/1UMRSfzoa-7mS-3X3iKktB2kmHQdeJwMB) · GitHub Release https://github.com/quanntm1206/FA26AI71-vision-adas/releases/tag/khang-pipeline-v2.1-20261008 | giải nén là chạy được, không cần git |
 | `.sha256.json` đi kèm zip | cùng chỗ | kiểm file tải về không hỏng |
 
-### Trong zip `08_KHANG_PIPELINE_V2.zip`
+### Trong zip `09_KHANG_PIPELINE_V21.zip`
 | Đường dẫn | Nội dung |
 |---|---|
 | `README.md`, `AGENTS.md` | file này + hướng dẫn cho agent (Cursor/Claude/Codex) trên máy Khang |
