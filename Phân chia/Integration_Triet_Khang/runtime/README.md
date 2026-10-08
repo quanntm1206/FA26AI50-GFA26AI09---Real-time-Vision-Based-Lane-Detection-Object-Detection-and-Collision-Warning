@@ -66,6 +66,9 @@ python perception_runtime.py --video FILE.mp4 --out-dir OUT   --det-result resul
 ```
 
 At least one of `--det-result` / `--lane-roles` is required (object-only or lane-only OK).
+Object tracking flags (defaults from `protocol/tracking_protocol_v2.json`): `--conf` (default 0.25),
+`--imgsz` (default 960), `--tracker` (`bytetrack`|`botsort`, default botsort). Values are written into
+`run_manifest.json` (`imgsz` / `conf` / `tracker` and `models.det`). See `../machine/TRACKING.md`.
 `--out-dir` must not already exist; the tool writes `<out-dir>.partial/` then renames on success.
 Empty image folders fail before any output directory is created.
 

@@ -75,13 +75,14 @@ done
 MK=(make --machine "$MACHINE" --results "$RESULTS" --env-json "$ENV_JSON" --author "$AUTHOR")
 if [ "$MACHINE" = machine_3_heavy ]; then
   if [ -n "$KITTI" ]; then
-    TRK="$WORK/tracking_$MACHINE"; SRC=""   # fixed dir: a re-run resumes finished KITTI sequences
-    for m in yolov8s-seg yolov8s; do [ -f "$RESULTS/result_${m}_seed17.json" ] && { SRC="$RESULTS/result_${m}_seed17.json"; break; }; done
-    if [ -n "$SRC" ]; then
-      [ -f "$TRK/tracking_metrics.json" ] || "$PY" "$HERE/track_tools.py" kitti-eval --result "$SRC" --kitti "$KITTI" --out "$TRK" --device "$DEVICE"
+    # tracking_protocol_v2: detect yolov8s + report_split -> tracking_v2_$MACHINE (never touch tracking_$MACHINE)
+    TRK="$WORK/tracking_v2_$MACHINE"
+    SRC="$RESULTS/result_yolov8s_seed17.json"
+    REPORT_SEQS=$("$PY" -c "import json,pathlib; p=pathlib.Path(r\"$PKG\")/\"protocol\"/\"tracking_protocol_v2.json\"; print(\" \".join(json.loads(p.read_text(encoding=\"utf-8\"))[\"evaluation\"][\"report_split\"]))")
+    if [ -f "$SRC" ]; then
+      [ -f "$TRK/tracking_metrics.json" ] || "$PY" "$HERE/track_tools.py" kitti-eval --result "$SRC" --kitti "$KITTI" --out "$TRK" --device "$DEVICE" --sequences $REPORT_SEQS
       for m in yolov8s yolov8s-seg; do
-        [ -f "$RESULTS/result_${m}_seed17.json" ] && [ ! -f "$TRK/tracks/$m/track_frames.jsonl" ] && "$PY" "$HERE/track_tools.py" export --result "$RESULTS/result_${m}_seed17.json" \
-          --images "$KITTI/training/image_02/0000" --sequence-id kitti_0000 --fps 10 --out "$TRK/tracks/$m/track_frames.jsonl" --device "$DEVICE"
+        [ -f "$RESULTS/result_${m}_seed17.json" ] && [ ! -f "$TRK/tracks/$m/track_frames.jsonl" ] && "$PY" "$HERE/track_tools.py" export --result "$RESULTS/result_${m}_seed17.json"           --images "$KITTI/training/image_02/0000" --sequence-id kitti_0000 --fps 10 --out "$TRK/tracks/$m/track_frames.jsonl" --device "$DEVICE"
       done
       MK+=(--tracking "$TRK" --tracks "$TRK/tracks")
     fi
@@ -89,6 +90,7 @@ if [ "$MACHINE" = machine_3_heavy ]; then
     echo "WARNING: no --kitti: TRK-01 / OUT-01..03 stay PENDING (KITTI Tracking is in 00_SHARED_INTEGRATION.zip -> canonical/KITTI/Tracking)"
   fi
 fi
+
 SUB="$WORK/handoff_${MACHINE}_$STAMP"
 "$PY" "$HERE/submission_tools.py" "${MK[@]}" --out "$SUB"
 "$PY" "$PKG/gates/gate_handoff.py" --role "$MACHINE" --submission "$SUB" --out "$SUB.gate_report.json" || true

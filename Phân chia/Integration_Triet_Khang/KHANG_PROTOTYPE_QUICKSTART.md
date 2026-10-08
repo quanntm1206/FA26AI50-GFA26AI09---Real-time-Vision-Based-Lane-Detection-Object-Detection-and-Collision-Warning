@@ -1,6 +1,6 @@
 # KHANG_PROTOTYPE_QUICKSTART.md — prototype 1: Object + Lane → Depth/Fusion của Khang
 
-Gói `06_KHANG_OBJECT_LANE_PROTOTYPE.zip` (Drive `ADAS/upload_packages/`) — chạy được ngay phần **Object** (yolov10s + ByteTrack +
+Gói `06_KHANG_OBJECT_LANE_PROTOTYPE.zip` (Drive `ADAS/upload_packages/`) — chạy được ngay phần **Object** (yolov10s + tracker; production TRK defaults = tracking_protocol_v2 yolov8s/imgsz960/BoT-SORT; prototype still +
 loại thân xe) và **Lane** (CLRNet-R18, fallback UFLD-R18) trên video dash-cam hoặc thư mục ảnh, xuất 2 luồng JSONL cùng
 `frame_id` / `timestamp_ns` để fusion của Khang ghép vào. Depth/TTC/fusion là phần của Khang (`KHANG_DEPTH_INTEGRATION.md`).
 
