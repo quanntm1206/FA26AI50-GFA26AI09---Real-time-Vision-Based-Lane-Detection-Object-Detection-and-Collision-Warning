@@ -100,6 +100,16 @@ def select_track_clips(
     return picked
 
 
+def video_duration_ms(mp4: Path) -> float | None:
+    import cv2  # noqa: E402
+    cap = cv2.VideoCapture(str(mp4))
+    try:
+        n, fps = cap.get(cv2.CAP_PROP_FRAME_COUNT), cap.get(cv2.CAP_PROP_FPS)
+        return float(n) / float(fps) * 1000.0 if n > 0 and fps > 0 else None
+    finally:
+        cap.release()
+
+
 def clip_time_window(video_ms: float, seconds: float) -> tuple[float, float]:
     half = float(seconds) * 1000.0 / 2.0
     return float(video_ms) - half, float(video_ms) + half
@@ -121,12 +131,18 @@ def extract_clip_frames(
     period_ms = 1000.0 / float(fps)
     paths: list[Path] = []
     try:
-        for i in range(n_frames):
-            t_ms = t_start_ms + i * period_ms
-            cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, t_ms))
+        # Seek once, then decode sequentially and keep the first frame at/after each target time (per-frame seeking on
+        # H.264 snaps to keyframes and can duplicate/skip frames, which breaks tracking ground truth).
+        cap.set(cv2.CAP_PROP_POS_MSEC, max(0.0, t_start_ms - 2000.0))
+        targets = [t_start_ms + i * period_ms for i in range(n_frames)]
+        i = 0
+        while i < n_frames:
             ok, frame = cap.read()
             if not ok or frame is None:
-                raise SystemExit(f"decode failed at {t_ms} ms in {mp4}")
+                raise SystemExit(f"decode failed at {targets[i]} ms in {mp4}")
+            pos = float(cap.get(cv2.CAP_PROP_POS_MSEC))
+            if pos + 1e-6 < targets[i]:
+                continue
             dest = out_dir / f"{i:06d}.jpg"
             # write via imencode to avoid Unicode path issues on Windows
             ok, buf = cv2.imencode(".jpg", frame)
@@ -134,6 +150,7 @@ def extract_clip_frames(
                 raise SystemExit(f"jpeg encode failed for {dest}")
             dest.write_bytes(buf.tobytes())
             paths.append(dest)
+            i += 1
     finally:
         cap.release()
     return paths
@@ -170,10 +187,9 @@ def write_cvat_video_xml(tracks: dict[str, list[tuple[int, dict]]], out_xml: Pat
     for new_id, (_tid, frames) in enumerate(ordered):
         label = frames[0][1]["label"]
         tr = ET.SubElement(root, "track", {"id": str(new_id), "label": label, "source": "auto"})
-        last_fi = frames[-1][0]
-        for fi, det in frames:
+
+        def add_box(fi: int, det: dict, outside: str) -> None:
             x1, y1, x2, y2 = (round(float(v), 2) for v in det["bbox_xyxy_px"])
-            outside = "1" if fi == last_fi else "0"
             box = ET.SubElement(
                 tr, "box",
                 {"frame": str(fi), "keyframe": "1", "outside": outside, "occluded": "0",
@@ -182,6 +198,15 @@ def write_cvat_video_xml(tracks: dict[str, list[tuple[int, dict]]], out_xml: Pat
             )
             attr = ET.SubElement(box, "attribute", {"name": "reviewed"})
             attr.text = "false"
+
+        # CVAT video semantics: a visible keyframe per detected frame; an `outside="1"` keyframe right AFTER the last
+        # visible frame of each run (track end, or a gap) so CVAT neither hides the last real box nor interpolates
+        # across frames where the tracker had no detection.
+        for k, (fi, det) in enumerate(frames):
+            add_box(fi, det, "0")
+            nxt = frames[k + 1][0] if k + 1 < len(frames) else None
+            if (nxt is None or nxt > fi + 1) and fi + 1 < n_frames:
+                add_box(fi + 1, det, "1")
     partial = out_xml.with_name(out_xml.name + ".partial")
     ET.ElementTree(root).write(str(partial), encoding="utf-8", xml_declaration=True)
     raw = partial.read_bytes().replace(bytes([13, 10]), bytes([10]))
@@ -227,9 +252,13 @@ def run_track_clips(
     for i, row in enumerate(selected):
         clip_id = f"clip_{i:02d}_{row['session']}_{int(float(row['video_ms']))}"
         t0, t1 = clip_time_window(float(row["video_ms"]), seconds)
+        mp4 = raw_root / "raw" / "Movies" / "LaneTeach" / f"LaneTeach_{row['session']}.mp4"
+        dur_ms = video_duration_ms(mp4) if extract_fn is None else None
+        if dur_ms is not None:  # keep the whole window inside the video (shift, do not drop)
+            t0 = min(max(0.0, t0), dur_ms - seconds * 1000.0 - 500.0)
+            t1 = t0 + seconds * 1000.0
         clip_dir = out_dir / clip_id
         frames_dir = clip_dir / "frames"
-        mp4 = raw_root / "raw" / "Movies" / "LaneTeach" / f"LaneTeach_{row['session']}.mp4"
         if extract_fn is not None:
             extract_fn(mp4, t0, seconds, fps, frames_dir)
         else:

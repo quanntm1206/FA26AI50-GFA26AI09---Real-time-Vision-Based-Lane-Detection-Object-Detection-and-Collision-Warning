@@ -373,14 +373,31 @@ def test_cvat_video_xml_track_structure(tmp_path):
     assert all(t.attrib["source"] == "auto" for t in trs)
     # ids are remapped 0..n-1
     assert {t.attrib["id"] for t in trs} == {"0", "1"}
+    by_label = {t.attrib["label"]: t for t in trs}
     for tr in trs:
         boxes = tr.findall("box")
         assert boxes
         assert all(b.attrib["keyframe"] == "1" for b in boxes)
-        assert boxes[-1].attrib["outside"] == "1"
-        assert all(b.attrib["outside"] == "0" for b in boxes[:-1])
         assert boxes[0].find("attribute").attrib["name"] == "reviewed"
         assert boxes[0].find("attribute").text == "false"
+    # car visible on frames 0-4 = the whole clip: every box visible, no outside keyframe past the last frame
+    car = [(int(b.attrib["frame"]), b.attrib["outside"]) for b in by_label["car"].findall("box")]
+    assert car == [(0, "0"), (1, "0"), (2, "0"), (3, "0"), (4, "0")]
+    # pedestrian visible on frames 0-2: last real box stays visible, then an outside keyframe on frame 3
+    ped = [(int(b.attrib["frame"]), b.attrib["outside"]) for b in by_label["pedestrian"].findall("box")]
+    assert ped == [(0, "0"), (1, "0"), (2, "0"), (3, "1")]
+
+
+def test_cvat_video_xml_gap_gets_outside_keyframe(tmp_path):
+    jsonl = tmp_path / "tracks.jsonl"
+    rows = [{"schema": "track-frame-v1", "source": {"frame_index": fi},
+             "detections": ([{"track_id": "5", "label": "car", "bbox_xyxy_px": [1, 1, 9, 9], "confidence": 0.9}] if fi in (0, 1, 4) else [])}
+            for fi in range(6)]
+    jsonl.write_text(chr(10).join(json.dumps(r) for r in rows) + chr(10), encoding="utf-8", newline=chr(10))
+    out = tmp_path / "gap.xml"
+    CLIP.write_cvat_video_xml(CLIP.tracks_from_jsonl(jsonl), out, n_frames=6)
+    boxes = [(int(b.attrib["frame"]), b.attrib["outside"]) for b in ET.parse(out).getroot().find("track").findall("box")]
+    assert boxes == [(0, "0"), (1, "0"), (2, "1"), (4, "0"), (5, "1")]
 
 
 def test_run_track_clips_writes_clips_csv(tmp_path):
