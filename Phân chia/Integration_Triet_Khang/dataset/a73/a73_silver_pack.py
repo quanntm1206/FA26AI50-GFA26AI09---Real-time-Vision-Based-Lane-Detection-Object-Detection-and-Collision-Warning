@@ -62,7 +62,13 @@ def build_silver(
     bdd_det_root: Path,
     min_conf: float = 0.6,
     guard_seconds: float = 60.0,
+    remap: dict | None = None,
+    remap_min_height: float = 40.0,
+    class_min_conf: dict | None = None,
+    drop_uncertain_max: int | None = None,
 ) -> dict:
+    n_remapped = 0
+    n_dropped_uncertain = 0
     manifest_path = Path(out) / "silver_manifest.json"
     refuse_overwrite(manifest_path)
     a_root = Path(a_root); out = Path(out); bdd_det_root = Path(bdd_det_root)
@@ -92,15 +98,29 @@ def build_silver(
         iw = r.get("image_wh", [1920, 1080])[0]
         ih = r.get("image_wh", [1920, 1080])[1]
         label_lines = []
+        kept: list[tuple[str, float, list]] = []
+        n_uncertain = 0
         for box in boxes:
             conf = float(box.get("confidence", 0.0))
-            if conf < min_conf:
-                continue
             label = box.get("label", "")
+            x1, y1, x2, y2 = box["xyxy"]
+            # VN fix (Claude 2026-10-08): BDD-trained detector calls Vietnamese scooters "bicycle" (30/32 sampled crops with
+            # height >= 40 px were motorcycles) -> remap BEFORE thresholding so they are not silently dropped as background
+            if label in (remap or {}) and (y2 - y1) >= remap_min_height:
+                label = remap[label]
+                n_remapped += 1
+            thr = (class_min_conf or {}).get(label, min_conf)
+            if conf < thr:
+                n_uncertain += 1
+                continue
             if label not in BDD_10:
                 continue
+            kept.append((label, conf, [x1, y1, x2, y2]))
+        if drop_uncertain_max is not None and n_uncertain > drop_uncertain_max:
+            n_dropped_uncertain += 1
+            continue
+        for label, conf, (x1, y1, x2, y2) in kept:
             cls_id = BDD_10.index(label)
-            x1, y1, x2, y2 = box["xyxy"]
             label_lines.append(xyxy_to_yolo_line(cls_id, x1, y1, x2, y2, iw, ih))
             cls_hist[label] += 1
         dst_img = out_img_dir / Path(ff).name
@@ -128,6 +148,9 @@ def build_silver(
         "class_histogram": dict(cls_hist),
         "min_conf": min_conf,
         "guard_seconds": guard_seconds,
+        "remap": remap or {}, "remap_min_height_px": remap_min_height, "n_remapped": n_remapped,
+        "class_min_conf": class_min_conf or {}, "drop_uncertain_max": drop_uncertain_max,
+        "n_dropped_uncertain_images": n_dropped_uncertain,
     }
     manifest_path.write_text(json.dumps(manifest, indent=2) + chr(10), encoding="utf-8", newline=chr(10))
     print(json.dumps(manifest, indent=1))
@@ -142,8 +165,15 @@ def main(argv=None) -> int:
     ap.add_argument("--guard-seconds", type=float, default=60.0)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--bdd-det-root", type=Path, required=True)
+    ap.add_argument("--remap", nargs="*", default=[], metavar="FROM:TO", help="e.g. bicycle:motorcycle (applied before thresholds)")
+    ap.add_argument("--remap-min-height", type=float, default=40.0)
+    ap.add_argument("--class-min-conf", nargs="*", default=[], metavar="CLASS=CONF", help="per-class threshold, e.g. motorcycle=0.3")
+    ap.add_argument("--drop-uncertain-max", type=int, default=None, help="drop images with more than N sub-threshold boxes")
     a = ap.parse_args(argv)
-    build_silver(a.a_root, a.objects, a.out, a.bdd_det_root, a.min_conf, a.guard_seconds)
+    remap = dict(x.split(":", 1) for x in a.remap)
+    cmc = {k: float(v) for k, v in (x.split("=", 1) for x in a.class_min_conf)}
+    build_silver(a.a_root, a.objects, a.out, a.bdd_det_root, a.min_conf, a.guard_seconds, remap, a.remap_min_height, cmc,
+                 a.drop_uncertain_max)
     return 0
 
 
