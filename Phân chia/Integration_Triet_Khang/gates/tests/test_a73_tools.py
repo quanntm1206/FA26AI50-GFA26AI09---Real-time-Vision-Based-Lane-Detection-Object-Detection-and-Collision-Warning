@@ -291,7 +291,9 @@ def test_camera_profile_scale_centre_pitch_sign(tmp_path):
     )
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert doc["calibration_valid"] is False
-    assert doc["gravity_pitch_deg_median"] == pytest.approx(4.0)  # median of 2,4,6
+    assert "gravity_pitch_deg_median" not in doc  # camera_profile_v1 has additionalProperties false
+    side = json.loads((out.parent / f"{sess}.calibration.json").read_text(encoding="utf-8"))
+    assert side["gravity_pitch_deg_median"] == pytest.approx(4.0)  # median of 2,4,6
     assert doc["camera_pitch_deg"] == pytest.approx(-4.0)
     assert doc["camera_roll_deg"] == pytest.approx(1.0)
     assert doc["fx"] == pytest.approx(K["fx"])
