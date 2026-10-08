@@ -20,6 +20,7 @@ for p in (SRC, REPO_ROOT):
 from adas_baselines.lane.intrusion import (  # noqa: E402
     CameraProfile,
     LaneIntrusionError,
+    _rotation_matrix,
     project_image_points_to_ground,
 )
 
@@ -91,6 +92,12 @@ def load_camera_profile(path: str | Path) -> tuple[CameraProfile, dict[str, Any]
     }
     if "notes" in doc:
         meta["notes"] = doc["notes"]
+    # optional calibration sidecar <profile>.calibration.json (keys camera_profile_v1 does not allow)
+    side_path = Path(path).with_name(Path(path).stem + ".calibration.json")
+    if side_path.is_file():
+        side = json.loads(side_path.read_text(encoding="utf-8"))
+        if isinstance(side, dict) and side.get("lane_width_prior_m") is not None:  # ego corridor cold start
+            meta["lane_width_prior_m"] = float(side["lane_width_prior_m"])
     return profile, meta
 
 
@@ -163,24 +170,41 @@ def _side_points_px(lane_row: dict[str, Any], side: str) -> list[list[float]] | 
     return None
 
 
+def project_points_to_ground_np(points_px: Any, profile: CameraProfile) -> tuple[np.ndarray, np.ndarray]:
+    """Vectorised project_image_points_to_ground (same maths, z=0 plane, vehicle x-forward/y-left).
+
+    Returns (xy[N, 2], ok[N]); ok is False where a pixel is not finite or its ray misses the ground in front of the
+    camera (the cases where the scalar function raises LaneIntrusionError).
+    """
+    uv = np.asarray(points_px, dtype=np.float64).reshape(-1, 2)
+    ok = np.isfinite(uv).all(axis=1)
+    uv = np.where(ok[:, None], uv, 0.0)
+    rot = np.asarray(_rotation_matrix(profile), dtype=np.float64)
+    base = np.stack(
+        (np.ones(len(uv)), -(uv[:, 0] - profile.cx) / profile.fx, -(uv[:, 1] - profile.cy) / profile.fy), axis=1
+    )
+    d = base @ rot.T
+    dz = d[:, 2]
+    ok &= dz < -1e-9
+    scale = np.where(ok, -profile.camera_height_m / np.where(ok, dz, -1.0), 0.0)
+    ok &= scale > 0
+    xy = np.stack((profile.camera_offset_from_vehicle_center_m + scale * d[:, 0], scale * d[:, 1]), axis=1)
+    return xy, ok
+
+
 def _project_side(
     points_px: list[list[float]],
     profile: CameraProfile,
     *,
     max_range_m: float,
 ) -> list[list[float]]:
-    out: list[list[float]] = []
-    for pt in points_px:
-        try:
-            xyz = project_image_points_to_ground((pt,), profile)[0]
-        except LaneIntrusionError:
-            continue
-        x, y = float(xyz[0]), float(xyz[1])
-        if x <= 0 or x > max_range_m:
-            continue
-        out.append([x, y])
-    out.sort(key=lambda p: p[0])
-    return out
+    if not points_px:
+        return []
+    xy, ok = project_points_to_ground_np(points_px, profile)
+    keep = ok & (xy[:, 0] > 0) & (xy[:, 0] <= max_range_m)
+    xy = xy[keep]
+    xy = xy[np.argsort(xy[:, 0], kind="stable")]
+    return xy.tolist()
 
 
 def _y_at(points: list[list[float]], x: float) -> float | None:

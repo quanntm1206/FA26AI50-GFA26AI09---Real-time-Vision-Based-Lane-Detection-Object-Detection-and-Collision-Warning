@@ -66,6 +66,15 @@ python perception_runtime.py --video FILE.mp4 --out-dir OUT   --det-result resul
 ```
 
 At least one of `--det-result` / `--lane-roles` is required (object-only or lane-only OK).
+`--camera-profile PATH` + `--corridor on|off` (default **on**) + `--roi-mode tag|skip-extras` (default **tag**; `skip-extras` measured no gain, see KHANG_DEPTH_INTEGRATION.md) enable `corridor_frames.jsonl` when det+lane+camera are all present (otherwise silently off; manifest records `corridor`/`corridor_reason`/`roi_mode`). `--corridor-cold-width-m` / `--curvature-mode straight|hold_shape|ego_motion` (default `hold_shape`) tune the ego corridor. Example:
+
+```bash
+python perception_runtime.py --video drive.mp4 --out-dir OUT \
+  --det-result result_yolov8s_seed17.json \
+  --lane-roles ../quan_provides/lane_roles.json --onnx-dir DIR \
+  --camera-profile ../quan_provides/camera_profiles/a73/20261004_124656.json --corridor on --roi-mode tag
+```
+
 Object tracking flags (defaults from `protocol/tracking_protocol_v2.json`): `--conf` (default 0.25),
 `--imgsz` (default 960), `--tracker` (`bytetrack`|`botsort`, default botsort). Values are written into
 `run_manifest.json` (`imgsz` / `conf` / `tracker` and `models.det`). See `../machine/TRACKING.md`.
@@ -87,7 +96,8 @@ Video timestamps use `CAP_PROP_POS_MSEC` when > 0; otherwise `index / fps` with 
 | `track_frames.jsonl` | `track-frame-v1` (ByteTrack + optional `vehicle_type` + optional `two_wheelers`) |
 | `lane_frames.jsonl` | `lane-frame-v1` |
 | `run_manifest.json` | `perception-run-v1` (models, timing p50/p95, sha256 of stream/overlay outputs — not of itself) |
-| `overlay.mp4` | only with `--overlay` (boxes `label#track_id`, ego lane polylines) |
+| `corridor_frames.jsonl` | `corridor_frame_v1` (only when corridor active) |
+| `overlay.mp4` | only with `--overlay` (boxes `label#track_id`, ego lane polylines, corridor polys) |
 
 ## How Khang joins streams
 
@@ -167,8 +177,7 @@ python parallel_perception.py --images DIR --out-dir OUT \
 ```
 
 `--out-dir` must not exist (writes `<out>.partial/` then renames). Frames are fed lazily
-(no full-video buffer). Use `--no-depth` to skip depth. `--camera` enables
-`parallel/lane_ground.jsonl`. `--fusion-hook` enables `parallel/track_range_risk.jsonl`.
+(no full-video buffer). Use `--no-depth` to skip depth. `--camera` enables `parallel/lane_ground.jsonl` and (with det+lane+`--corridor on`) `parallel/corridor_frames.jsonl`. Same corridor flags as sequential: `--corridor`, `--roi-mode`, `--corridor-cold-width-m`, `--curvature-mode`. `--fusion-hook` enables `parallel/track_range_risk.jsonl`; the hook receives `frame_info["corridor"]`.
 `--warmup N` (default 10) runs each backend N times on the first frame before timing; those calls are not written to JSONL and are not counted in the report. Object warm-up uses `model.predict` (or resets the tracker) so ByteTrack ids start fresh on the real run.
 
 ### Live camera vs offline evaluation
@@ -183,6 +192,7 @@ With `--source-fps > 0`, `--max-inflight` defaults to 2 (override with the flag;
 | `parallel/lane_frames.jsonl` | only frames where lane actually ran |
 | `parallel/lane_ground.jsonl` | only with `--camera`, only when lane ran |
 | `parallel/track_range_risk.jsonl` | only with `--fusion-hook` |
+| `parallel/corridor_frames.jsonl` | only when corridor active (det+lane+camera) |
 | `parallel/report.json` | `object-rv2-parallel-v3` + summarize(parallel) |
 | `run_manifest.json` | `perception-run-v1` + `"mode": "parallel"` + `every` |
 
@@ -190,7 +200,7 @@ With `--source-fps > 0`, `--max-inflight` defaults to 2 (override with the flag;
 
 `hook(frame, track_row, lane_row, lane_ground, depth, ages_ms) -> list[dict]`
 
-- `frame`: `{frame_id, timestamp_ns, image_wh}`
+- `frame`: `{frame_id, timestamp_ns, image_wh, corridor?}` — `corridor` is a `corridor_frame_v1` row or `null` (bins / `source` / `confidence` / adjacent exists)
 - `lane_row` / `lane_ground` / `depth` may be from an earlier frame (see `ages_ms`)
 - `depth`: `{"map": float32 HxW metres, "input_wh", "frame_wh", "frame_id"}`
 - Returned rows are appended to `track_range_risk.jsonl` unchanged

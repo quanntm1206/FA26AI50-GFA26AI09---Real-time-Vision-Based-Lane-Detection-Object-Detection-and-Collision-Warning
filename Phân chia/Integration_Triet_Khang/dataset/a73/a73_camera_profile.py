@@ -133,13 +133,21 @@ def build_camera_profile(
         "calibration_valid": False,
         "source": f"A73 RAW session {session}; height_source={height_source}",
         "notes": chr(10).join(notes),
+    }
+    # camera_profile_v1 rejects unknown keys -> calibration evidence goes to a sidecar next to the profile
+    side = {
+        "schema": "camera-profile-calibration-sidecar-v1",
+        "camera_id": doc["camera_id"],
+        "profile_file": out_json.name,
         "gravity_pitch_deg_median": float(g_pitch),
     }
     out_json.parent.mkdir(parents=True, exist_ok=True)
     partial = out_json.with_name(out_json.name + ".partial")
     partial.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8", newline=chr(10))
     partial.replace(out_json)
-    return {"out": str(out_json), "pitch_series": str(sidecar), "n_pitch_rows": n_series,
+    side_path = out_json.with_name(out_json.stem + ".calibration.json")
+    side_path.write_text(json.dumps(side, indent=2, ensure_ascii=False) + chr(10), encoding="utf-8", newline=chr(10))
+    return {"calibration_sidecar": str(side_path), "out": str(out_json), "pitch_series": str(sidecar), "n_pitch_rows": n_series,
             "gravity_pitch_deg_median": g_pitch, "camera_pitch_deg": camera_pitch, "scale": K["scale"]}
 
 

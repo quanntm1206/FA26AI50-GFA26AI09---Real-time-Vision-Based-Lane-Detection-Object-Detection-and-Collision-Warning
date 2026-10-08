@@ -138,9 +138,31 @@ def _frame_stream_video(
 
     return sequence_id, write_fps, _gen()
 
-def _draw_overlay(bgr: np.ndarray, track_row: dict | None, lane_row: dict | None) -> np.ndarray:
+def _draw_overlay(
+    bgr: np.ndarray,
+    track_row: dict | None,
+    lane_row: dict | None,
+    corridor_row: dict | None = None,
+    image_polys: dict[str, list] | None = None,
+    bin_by_tid: dict[str, str] | None = None,
+) -> np.ndarray:
     canvas = bgr.copy()
     n_dets = 0
+
+    def _blend_poly(pts_px: list, color_bgr: tuple[int, int, int], alpha: float) -> None:
+        nonlocal canvas
+        if not pts_px or len(pts_px) < 3:
+            return
+        overlay = canvas.copy()
+        pts = np.asarray(pts_px, dtype=np.int32).reshape(-1, 1, 2)
+        cv2.fillPoly(overlay, [pts], color_bgr)
+        cv2.addWeighted(overlay, alpha, canvas, 1.0 - alpha, 0, canvas)
+
+    if image_polys:
+        _blend_poly(image_polys.get("ego") or [], (0, 255, 0), 0.25)
+        for key in ("adj_left", "adj_right"):
+            _blend_poly(image_polys.get(key) or [], (0, 255, 255), 0.25)
+
     if track_row is not None:
         detections = track_row.get("detections", [])
         n_dets = len(detections)
@@ -162,6 +184,27 @@ def _draw_overlay(bgr: np.ndarray, track_row: dict | None, lane_row: dict | None
                 1,
                 cv2.LINE_AA,
             )
+            if bin_by_tid is not None and tid is not None:
+                b = bin_by_tid.get(str(tid))
+                initial = {
+                    "ego": "E",
+                    "adj_left": "L",
+                    "adj_right": "R",
+                    "watch": "W",
+                    "outside": "O",
+                    "unknown": "U",
+                }.get(b or "", "")
+                if initial:
+                    cv2.putText(
+                        canvas,
+                        initial,
+                        (x2 + 4, y1 + 14),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        0.55,
+                        (0, 255, 0),
+                        1,
+                        cv2.LINE_AA,
+                    )
     if lane_row is not None:
         colors = {
             "ego_left": (0, 255, 0),
@@ -203,6 +246,20 @@ def _draw_overlay(bgr: np.ndarray, track_row: dict | None, lane_row: dict | None
         1,
         cv2.LINE_AA,
     )
+    if corridor_row is not None:
+        corr = corridor_row.get("corridor") or {}
+        src = corr.get("source", "-")
+        width = corr.get("width_m", "-")
+        cv2.putText(
+            canvas,
+            f"corridor: {src} w={width}",
+            (8, 40),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.5,
+            (0, 255, 0),
+            1,
+            cv2.LINE_AA,
+        )
     return canvas
 
 
@@ -291,6 +348,15 @@ def _run_cli(argv: list[str] | None = None) -> int:
                     help="emit track_frame two_wheelers[] grouping (default on)")
     ap.add_argument("--vt-mode", choices=("track", "frame"), default="track",
                     help="vehicle_type: track-level voting (default) or per-frame")
+    ap.add_argument("--camera-profile", type=Path, default=None,
+                    help="camera_profile_v1 JSON (required with lane+det for ego corridor)")
+    ap.add_argument("--corridor", choices=("on", "off"), default="on",
+                    help="ego corridor (active only with --det-result + --lane-roles + --camera-profile)")
+    ap.add_argument("--roi-mode", choices=("tag", "skip-extras"), default="tag",
+                    help="vehicle_type ROI: tag=all tracks; skip-extras=skip previous-frame outside")
+    ap.add_argument("--corridor-cold-width-m", type=float, default=None)
+    ap.add_argument("--curvature-mode", choices=("straight", "hold_shape", "ego_motion"),
+                    default="hold_shape")
     ap.add_argument("--overlay", action="store_true")
     args = ap.parse_args(argv)
 
@@ -371,41 +437,82 @@ def _run_cli(argv: list[str] | None = None) -> int:
         lane_rt = LaneRuntime.from_roles(args.lane_roles, onnx_dir=args.onnx_dir)
         lane_rt.sequence_id = sequence_id
 
+    camera_profile = None
+    camera_meta = None
+    corridor_reason = None
+    if args.camera_profile is not None:
+        from lane_ground import load_camera_profile
+
+        try:
+            camera_profile, camera_meta = load_camera_profile(args.camera_profile)
+        except Exception as exc:  # noqa: BLE001
+            print(f"bad --camera-profile: {exc}", file=sys.stderr)
+            return 2
+
+    corridor_wanted = args.corridor == "on"
+    corridor_active = (
+        corridor_wanted
+        and model is not None
+        and lane_rt is not None
+        and camera_profile is not None
+    )
+    if not corridor_active:
+        if not corridor_wanted:
+            corridor_reason = "flag_off"
+        elif model is None:
+            corridor_reason = "missing_det"
+        elif lane_rt is None:
+            corridor_reason = "missing_lane"
+        elif camera_profile is None:
+            corridor_reason = "missing_camera_profile"
+        else:
+            corridor_reason = "inactive"
+
+    corridor = None
+    track_history = None
+    if corridor_active:
+        from ego_corridor import EgoCorridor, TrackHistory
+
+        corridor = EgoCorridor(
+            cold_start_width_m=(
+                args.corridor_cold_width_m
+                if args.corridor_cold_width_m is not None
+                else (camera_meta or {}).get("lane_width_prior_m")
+            ),
+            curvature_mode=args.curvature_mode,
+        )
+        track_history = TrackHistory()
+
     track_path = partial / "track_frames.jsonl" if model is not None else None
     lane_path = partial / "lane_frames.jsonl" if lane_rt is not None else None
+    corridor_path = partial / "corridor_frames.jsonl" if corridor_active else None
     overlay_path = partial / "overlay.mp4" if args.overlay else None
 
     track_fh = track_path.open("w", encoding="utf-8", newline="\n") if track_path else None
     lane_fh = lane_path.open("w", encoding="utf-8", newline="\n") if lane_path else None
+    corridor_fh = corridor_path.open("w", encoding="utf-8", newline="\n") if corridor_path else None
     writer = None
     object_ms: list[float] = []
     lane_ms: list[float] = []
     mask_ms: list[float] = []
+    corridor_ms: list[float] = []
+    vt_calls = 0
+    vt_skipped = 0
+    prev_bins: dict[str, str] = {}
     lane_model_info: dict[str, Any] | None = None
     n_frames = 0
     t_wall0 = time.perf_counter()
+    calib_valid = True if camera_meta is None else bool(camera_meta.get("calibration_valid"))
 
     try:
         for bgr, frame_id, ts in frame_iter:
             track_row = None
             lane_row = None
-            if model is not None:
-                t0 = time.perf_counter()
-                track_row = object_frame_record(
-                    model, tracker, bgr, frame_id, ts, sequence_id, n_frames,
-                    model_meta, vt, args.conf, args.device,
-                    imgsz=args.imgsz, tracker=args.tracker,
-                    two_wheeler=tw_grouper,
-                )
-                object_ms.append((time.perf_counter() - t0) * 1000.0)
-                if mask_prov is not None:
-                    from mask_attach import attach_masks
-                    t_m = time.perf_counter()
-                    seg = mask_prov.predict(bgr)
-                    attach_masks(track_row["detections"], seg)
-                    mask_ms.append((time.perf_counter() - t_m) * 1000.0)
-                assert track_fh is not None
-                track_fh.write(json.dumps(track_row, ensure_ascii=False) + "\n")
+            corridor_row = None
+            image_polys = None
+            bin_by_tid: dict[str, str] = {}
+
+            # Lane first (required for corridor ROI before object / vehicle_type).
             if lane_rt is not None:
                 t0 = time.perf_counter()
                 lane_row = lane_rt.infer(bgr, frame_id=frame_id, timestamp_ns=ts)
@@ -419,8 +526,108 @@ def _run_cli(argv: list[str] | None = None) -> int:
                 }
                 assert lane_fh is not None
                 lane_fh.write(json.dumps(lane_row, ensure_ascii=False) + "\n")
+
+            lane_ground = None
+            if corridor_active:
+                from lane_ground import lane_row_to_ground
+
+                assert corridor is not None and track_history is not None and camera_profile is not None
+                t_c0 = time.perf_counter()
+                if lane_row is not None:
+                    lane_ground = lane_row_to_ground(lane_row, camera_profile)
+                corridor.update(
+                    lane_ground,
+                    lane_row,
+                    camera_profile,
+                    int(ts),
+                    calibration_valid=calib_valid,
+                )
+                corridor_ms_pre = (time.perf_counter() - t_c0) * 1000.0
+            else:
+                corridor_ms_pre = 0.0
+
+            vt_filter = None
+            filter_stats = {"passed": 0, "skipped": 0}
+            if model is not None and vt is not None and corridor_active and args.roi_mode == "skip-extras":
+                bins_snapshot = dict(prev_bins)
+
+                def vt_filter(det, _bins=bins_snapshot, _stats=filter_stats):
+                    tid = det.get("track_id")
+                    if tid is None:
+                        _stats["passed"] += 1
+                        return True
+                    if _bins.get(str(tid)) == "outside":
+                        _stats["skipped"] += 1
+                        return False
+                    _stats["passed"] += 1
+                    return True
+
+            if model is not None:
+                t0 = time.perf_counter()
+                track_row = object_frame_record(
+                    model, tracker, bgr, frame_id, ts, sequence_id, n_frames,
+                    model_meta, vt, args.conf, args.device,
+                    imgsz=args.imgsz, tracker=args.tracker,
+                    two_wheeler=tw_grouper,
+                    vt_filter=vt_filter,
+                )
+                object_ms.append((time.perf_counter() - t0) * 1000.0)
+                if vt is not None:
+                    if vt_filter is not None:
+                        vt_calls += filter_stats["passed"]
+                        vt_skipped += filter_stats["skipped"]
+                    else:
+                        vt_calls += len(track_row.get("detections") or [])
+                if mask_prov is not None:
+                    from mask_attach import attach_masks
+                    t_m = time.perf_counter()
+                    seg = mask_prov.predict(bgr)
+                    attach_masks(track_row["detections"], seg)
+                    mask_ms.append((time.perf_counter() - t_m) * 1000.0)
+                assert track_fh is not None
+                track_fh.write(json.dumps(track_row, ensure_ascii=False) + "\n")
+
+            if corridor_active and track_row is not None:
+                from ego_corridor import assign_tracks, corridor_frame_record
+
+                assert corridor is not None and track_history is not None and camera_profile is not None
+                t_c1 = time.perf_counter()
+                assignments = assign_tracks(
+                    corridor, track_row, camera_profile, track_history, int(ts)
+                )
+                state = corridor.state_dict(timestamp_ns=int(ts))
+                polys = corridor.ground_polygons()
+                corridor_row = corridor_frame_record(
+                    state,
+                    assignments,
+                    frame_id,
+                    int(ts),
+                    getattr(camera_profile, "camera_id", None),
+                    polys,
+                )
+                corridor_ms.append(corridor_ms_pre + (time.perf_counter() - t_c1) * 1000.0)
+                assert corridor_fh is not None
+                corridor_fh.write(json.dumps(corridor_row, ensure_ascii=False) + "\n")
+                prev_bins = {
+                    str(a["track_id"]): a["bin"]
+                    for a in assignments
+                    if a.get("track_id") is not None
+                }
+                bin_by_tid = dict(prev_bins)
+                if args.overlay:
+                    image_polys = corridor.image_polygons(camera_profile)
+            elif corridor_active:
+                corridor_ms.append(corridor_ms_pre)
+
             if overlay_path is not None:
-                vis = _draw_overlay(bgr, track_row, lane_row)
+                vis = _draw_overlay(
+                    bgr,
+                    track_row,
+                    lane_row,
+                    corridor_row=corridor_row,
+                    image_polys=image_polys,
+                    bin_by_tid=bin_by_tid or None,
+                )
                 if writer is None:
                     h, w = vis.shape[:2]
                     fourcc = cv2.VideoWriter_fourcc(*"mp4v")
@@ -433,7 +640,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
             if n_frames % 100 == 0:
                 print(
                     f"frames={n_frames} object_ms_p50={_percentile(object_ms, 50)} "
-                    f"lane_ms_p50={_percentile(lane_ms, 50)}",
+                    f"lane_ms_p50={_percentile(lane_ms, 50)} "
+                    f"corridor_ms_p50={_percentile(corridor_ms, 50)}",
                     file=sys.stderr,
                 )
     finally:
@@ -441,6 +649,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
             track_fh.close()
         if lane_fh is not None:
             lane_fh.close()
+        if corridor_fh is not None:
+            corridor_fh.close()
         if writer is not None:
             writer.release()
         if model is not None:
@@ -476,6 +686,15 @@ def _run_cli(argv: list[str] | None = None) -> int:
             for e in errs[:20]:
                 print(f"  {e}", file=sys.stderr)
             return 1
+    if corridor_path is not None:
+        from corridor_frames_check import validate_corridor_file
+
+        errs, _ = validate_corridor_file(corridor_path)
+        if errs:
+            print("FAIL corridor_frames.jsonl", file=sys.stderr)
+            for e in errs[:20]:
+                print(f"  {e}", file=sys.stderr)
+            return 1
 
     created_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     timing_ms = {
@@ -485,6 +704,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "lane_p95": _percentile(lane_ms, 95),
         "mask_p50": _percentile(mask_ms, 50),
         "mask_p95": _percentile(mask_ms, 95),
+        "corridor_p50": _percentile(corridor_ms, 50),
+        "corridor_p95": _percentile(corridor_ms, 95),
         "wall_fps": round(n_frames / wall_s, 3),
     }
     models = {"det": det_meta, "vehicle_type": vt_meta, "lane": lane_model_info, "mask": mask_meta}
@@ -493,6 +714,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
         for n, p in (
             ("track_frames.jsonl", track_path),
             ("lane_frames.jsonl", lane_path),
+            ("corridor_frames.jsonl", corridor_path),
             ("overlay.mp4", overlay_path),
         )
         if p is not None and p.is_file()
@@ -513,7 +735,13 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "half": (None if args.det_result is None else (det_meta or {}).get("half")),
         "vehicle_type_mode": (None if vt_meta is None else vt_meta.get("mode")),
         "two_wheeler": args.two_wheeler,
+        "corridor": "on" if corridor_active else "off",
+        "roi_mode": args.roi_mode,
+        "vt_calls": vt_calls,
+        "vt_skipped": vt_skipped,
     }
+    if not corridor_active:
+        doc["corridor_reason"] = corridor_reason
     man_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
     partial.replace(out_dir)
@@ -523,3 +751,4 @@ def _run_cli(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(_run_cli())
+

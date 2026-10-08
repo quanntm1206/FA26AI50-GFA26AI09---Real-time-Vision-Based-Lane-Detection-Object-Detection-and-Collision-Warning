@@ -290,6 +290,9 @@ def make_object_backend(
     imgsz: int = DEFAULT_IMGSZ,
     tracker_name: str = DEFAULT_TRACKER,
     two_wheeler: TwoWheelerGrouper | None = None,
+    roi_mode: str = "tag",
+    corridor_bins_ref: list | None = None,
+    vt_stats: dict | None = None,
 ) -> PR.Backend:
     state = {"index": 0}
 
@@ -301,15 +304,38 @@ def make_object_backend(
         # by the stream wrapper just before dispatch via thread-local / closure index.
         raise RuntimeError("object infer must be wrapped with frame context")
 
+    def _vt_filter(det: dict) -> bool:
+        # Previous-frame bins (atomic list slot replacement from on_fused).
+        bins = {} if not corridor_bins_ref else (corridor_bins_ref[0] or {})
+        tid = det.get("track_id")
+        if tid is None:
+            keep = True
+        else:
+            keep = bins.get(str(tid)) != "outside"
+        if vt_stats is not None:
+            if keep:
+                vt_stats["calls"] = int(vt_stats.get("calls", 0)) + 1
+            else:
+                vt_stats["skipped"] = int(vt_stats.get("skipped", 0)) + 1
+        return keep
+
     def infer_with_frame(fr: PR.Frame):
         bgr = _rgb_to_bgr(fr.image)
         fid = id_map[fr.frame_id]
         idx = state["index"]
         state["index"] = idx + 1
-        return object_frame_record(
+        vt_filter = _vt_filter if (roi_mode == "skip-extras" and corridor_bins_ref is not None) else None
+        if vt is not None and vt_filter is None and vt_stats is not None:
+            # tag mode: count after classify via wrapper below
+            pass
+        row = object_frame_record(
             model, tracker, bgr, fid, int(fr.timestamp_ns), sequence_id, idx, model_meta, vt, conf, device,
             imgsz=imgsz, tracker=tracker_name, two_wheeler=two_wheeler,
+            vt_filter=vt_filter,
         )
+        if vt is not None and vt_filter is None and vt_stats is not None:
+            vt_stats["calls"] = int(vt_stats.get("calls", 0)) + len(row.get("detections") or [])
+        return row
 
     # Custom Backend that uses Frame-aware infer via run_one monkeypatch pattern:
     # We override by wrapping run_one usage — see FrameAwareBackend below.
@@ -567,6 +593,12 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--lane-roles", type=Path, default=None)
     ap.add_argument("--onnx-dir", type=Path, default=None)
     ap.add_argument("--camera", type=Path, default=None)
+    ap.add_argument("--corridor", choices=("on", "off"), default="on",
+                    help="ego corridor (active only with det+lane+camera)")
+    ap.add_argument("--roi-mode", choices=("tag", "skip-extras"), default="tag")
+    ap.add_argument("--corridor-cold-width-m", type=float, default=None)
+    ap.add_argument("--curvature-mode", choices=("straight", "hold_shape", "ego_motion"),
+                    default="hold_shape")
     ap.add_argument(
         "--depth",
         default="depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf",
@@ -602,7 +634,15 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     return ap.parse_args(argv)
 
 
-def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int, str], tracker_tmpdir: Path):
+def _cold_width(cli_value: float | None, camera_meta: dict | None) -> float | None:
+    """--corridor-cold-width-m wins; else the camera profile's measured lane_width_prior_m; else ego_corridor default."""
+    if cli_value is not None:
+        return float(cli_value)
+    prior = (camera_meta or {}).get("lane_width_prior_m")
+    return None if prior is None else float(prior)
+
+
+def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int, str], tracker_tmpdir: Path, corridor_bins_ref=None, vt_stats=None):
     backends: list[PR.Backend] = []
     model = None
     expect_task = None
@@ -644,6 +684,9 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
                 imgsz=args.imgsz,
                 tracker_name=args.tracker,
                 two_wheeler=(TwoWheelerGrouper() if args.two_wheeler == "on" else None),
+                roi_mode=getattr(args, "roi_mode", "tag"),
+                corridor_bins_ref=corridor_bins_ref,
+                vt_stats=vt_stats,
             )
         )
 
@@ -683,7 +726,7 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
     return backends, model, expect_task, det_meta, vt_meta, lane_model_info, camera_profile, camera_meta
 
 
-def _open_outputs(parallel_dir: Path, backends: list[PR.Backend], camera_profile, fusion_hook):
+def _open_outputs(parallel_dir: Path, backends: list[PR.Backend], camera_profile, fusion_hook, corridor_active: bool = False):
     names = {b.name for b in backends}
     track_fh = (parallel_dir / "track_frames.jsonl").open("w", encoding="utf-8", newline="\n") if "object" in names else None
     lane_fh = (parallel_dir / "lane_frames.jsonl").open("w", encoding="utf-8", newline="\n") if "lane" in names else None
@@ -697,7 +740,12 @@ def _open_outputs(parallel_dir: Path, backends: list[PR.Backend], camera_profile
         if fusion_hook is not None
         else None
     )
-    return track_fh, lane_fh, ground_fh, risk_fh
+    corridor_fh = (
+        (parallel_dir / "corridor_frames.jsonl").open("w", encoding="utf-8", newline="\n")
+        if corridor_active
+        else None
+    )
+    return track_fh, lane_fh, ground_fh, risk_fh, corridor_fh
 
 
 def _make_on_fused(
@@ -707,10 +755,18 @@ def _make_on_fused(
     lane_fh,
     ground_fh,
     risk_fh,
+    corridor_fh,
     fusion_hook,
     latest_payload: dict[str, Any],
     state: dict[str, Any],
+    corridor=None,
+    track_history=None,
+    camera_profile=None,
+    camera_meta=None,
+    corridor_bins_ref=None,
 ):
+    calib_valid = True if camera_meta is None else bool(camera_meta.get("calibration_valid"))
+
     def on_fused(fr: PR.Frame, rec: dict, fresh: list[PR.Output]) -> None:
         fid = id_map[fr.frame_id]
         fresh_ok: dict[str, Any] = {}
@@ -738,6 +794,7 @@ def _make_on_fused(
                     ground_fh.write(json.dumps(g, ensure_ascii=False) + "\n")
 
         # Object row: write after this frame's object (+ mask if that worker ran). Never reuse a stale mask.
+        wrote_object = False
         if "object" in fresh_ok:
             from mask_attach import attach_masks
             row = dict(fresh_ok["object"])
@@ -748,6 +805,62 @@ def _make_on_fused(
             latest_payload["object"] = row
             if track_fh is not None:
                 track_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            wrote_object = True
+
+        corridor_frame = None
+        if (
+            corridor is not None
+            and track_history is not None
+            and camera_profile is not None
+            and corridor_fh is not None
+            and wrote_object
+            and latest_payload.get("lane") is not None
+        ):
+            from ego_corridor import assign_tracks, corridor_frame_record
+            import time as _time
+
+            t0 = _time.perf_counter()
+            lane_pack = latest_payload.get("lane") or {}
+            fresh_lane = "lane" in fresh_ok
+            if fresh_lane:
+                lg = lane_pack.get("lane_ground")
+                lr = lane_pack.get("lane_row")
+            else:
+                lg = None
+                lr = None
+            corridor.update(
+                lg,
+                lr,
+                camera_profile,
+                int(fr.timestamp_ns),
+                calibration_valid=calib_valid,
+            )
+            track_row = latest_payload["object"]
+            assignments = assign_tracks(
+                corridor, track_row, camera_profile, track_history, int(fr.timestamp_ns)
+            )
+            state_c = corridor.state_dict(timestamp_ns=int(fr.timestamp_ns))
+            polys = corridor.ground_polygons()
+            corridor_frame = corridor_frame_record(
+                state_c,
+                assignments,
+                fid,
+                int(fr.timestamp_ns),
+                getattr(camera_profile, "camera_id", None),
+                polys,
+            )
+            corridor_fh.write(json.dumps(corridor_frame, ensure_ascii=False) + "\n")
+            bins = {
+                str(a["track_id"]): a["bin"]
+                for a in assignments
+                if a.get("track_id") is not None
+            }
+            # Atomic dict replacement for the object worker's vt_filter.
+            latest_payload["corridor"] = bins
+            if corridor_bins_ref is not None:
+                corridor_bins_ref[0] = bins
+            latest_payload["corridor_frame"] = corridor_frame
+            state.setdefault("corridor_ms", []).append((_time.perf_counter() - t0) * 1000.0)
 
         if fusion_hook is None or risk_fh is None:
             return
@@ -776,6 +889,7 @@ def _make_on_fused(
             "image_wh": (
                 [int(fr.image.shape[1]), int(fr.image.shape[0])] if fr.image is not None else None
             ),
+            "corridor": corridor_frame if corridor_frame is not None else latest_payload.get("corridor_frame"),
         }
         try:
             rows = fusion_hook(frame_info, track_row, lane_row, lane_ground, depth_arg, ages_ms)
@@ -845,7 +959,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
     tracker_tmpdir = Path(tempfile.mkdtemp(prefix="parallel_perception_tracker_"))
     backends: list[PR.Backend] = []
     model = None
-    track_fh = lane_fh = ground_fh = risk_fh = None
+    track_fh = lane_fh = ground_fh = risk_fh = corridor_fh = None
     n_frames = 0
     fused: list[dict] = []
     wall_s = 0.0
@@ -853,19 +967,48 @@ def _run_cli(argv: list[str] | None = None) -> int:
     det_meta = vt_meta = lane_model_info = camera_meta = None
     mask_meta = None
     camera_profile = None
-    state: dict[str, Any] = {"fusion_errors": 0, "lane_model_info": None}
+    state: dict[str, Any] = {"fusion_errors": 0, "lane_model_info": None, "corridor_ms": []}
+    corridor_bins_ref: list = [{}]
+    vt_stats: dict[str, int] = {"calls": 0, "skipped": 0}
+    corridor = None
+    track_history = None
+    corridor_active = False
+    corridor_reason = None
+    corridor_fh = None
 
     try:
-        (
-            backends,
-            model,
-            expect_task,
-            det_meta,
-            vt_meta,
-            lane_model_info,
-            camera_profile,
-            camera_meta,
-        ) = _build_backends(args, sequence_id, id_map, tracker_tmpdir)
+        try:
+            (
+                backends,
+                model,
+                expect_task,
+                det_meta,
+                vt_meta,
+                lane_model_info,
+                camera_profile,
+                camera_meta,
+            ) = _build_backends(
+                args,
+                sequence_id,
+                id_map,
+                tracker_tmpdir,
+                corridor_bins_ref=corridor_bins_ref,
+                vt_stats=vt_stats,
+            )
+        except TypeError as exc:
+            # Test doubles may still use the pre-corridor signature; any other TypeError is a real bug.
+            if "corridor_bins_ref" not in str(exc) and "vt_stats" not in str(exc):
+                raise
+            (
+                backends,
+                model,
+                expect_task,
+                det_meta,
+                vt_meta,
+                lane_model_info,
+                camera_profile,
+                camera_meta,
+            ) = _build_backends(args, sequence_id, id_map, tracker_tmpdir)
         mask_b = next((b for b in backends if b.name == "mask"), None)
         mask_meta = None if mask_b is None else {
             k: mask_b.info.get(k)
@@ -881,8 +1024,36 @@ def _run_cli(argv: list[str] | None = None) -> int:
             )
             return 2
 
-        track_fh, lane_fh, ground_fh, risk_fh = _open_outputs(
-            parallel_dir, backends, camera_profile, fusion_hook
+        names = {b.name for b in backends}
+        corridor_wanted = getattr(args, "corridor", "on") == "on"
+        corridor_active = (
+            corridor_wanted
+            and "object" in names
+            and "lane" in names
+            and camera_profile is not None
+        )
+        if not corridor_active:
+            if not corridor_wanted:
+                corridor_reason = "flag_off"
+            elif "object" not in names:
+                corridor_reason = "missing_det"
+            elif "lane" not in names:
+                corridor_reason = "missing_lane"
+            elif camera_profile is None:
+                corridor_reason = "missing_camera"
+            else:
+                corridor_reason = "inactive"
+        else:
+            from ego_corridor import EgoCorridor, TrackHistory
+
+            corridor = EgoCorridor(
+                cold_start_width_m=_cold_width(getattr(args, "corridor_cold_width_m", None), camera_meta),
+                curvature_mode=getattr(args, "curvature_mode", "hold_shape"),
+            )
+            track_history = TrackHistory()
+
+        track_fh, lane_fh, ground_fh, risk_fh, corridor_fh = _open_outputs(
+            parallel_dir, backends, camera_profile, fusion_hook, corridor_active=corridor_active
         )
         latest_payload: dict[str, Any] = {}
         on_fused = _make_on_fused(
@@ -891,9 +1062,15 @@ def _run_cli(argv: list[str] | None = None) -> int:
             lane_fh=lane_fh,
             ground_fh=ground_fh,
             risk_fh=risk_fh,
+            corridor_fh=corridor_fh,
             fusion_hook=fusion_hook,
             latest_payload=latest_payload,
             state=state,
+            corridor=corridor,
+            track_history=track_history,
+            camera_profile=camera_profile,
+            camera_meta=camera_meta,
+            corridor_bins_ref=corridor_bins_ref,
         )
         max_inflight = _resolve_max_inflight(float(args.source_fps), args.max_inflight)
         args.max_inflight = max_inflight
@@ -929,7 +1106,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
         state["dropped_frames"] = len(dropped)
         state["offered_frames"] = n_frames + len(dropped)
     finally:
-        for fh in (track_fh, lane_fh, ground_fh, risk_fh):
+        for fh in (track_fh, lane_fh, ground_fh, risk_fh, corridor_fh):
             if fh is not None:
                 fh.close()
         for b in backends:
@@ -966,6 +1143,11 @@ def _run_cli(argv: list[str] | None = None) -> int:
         fusion_errors=int(state.get("fusion_errors", 0)),
         dropped_frames=int(state.get("dropped_frames", 0)),
         offered_frames=int(state.get("offered_frames", n_frames)),
+        corridor_active=corridor_active,
+        corridor_reason=corridor_reason,
+        corridor_ms=list(state.get("corridor_ms") or []),
+        vt_calls=int(vt_stats.get("calls", 0)),
+        vt_skipped=int(vt_stats.get("skipped", 0)),
     )
 
 
@@ -991,6 +1173,11 @@ def _finalize_outputs(
     fusion_errors: int,
     dropped_frames: int = 0,
     offered_frames: int | None = None,
+    corridor_active: bool = False,
+    corridor_reason: str | None = None,
+    corridor_ms: list | None = None,
+    vt_calls: int = 0,
+    vt_skipped: int = 0,
 ) -> int:
     fused_report = []
     for rec in fused:
@@ -1017,6 +1204,16 @@ def _finalize_outputs(
         errs, _ = validate_lane_file(lane_path)
         if errs:
             print("FAIL lane_frames.jsonl", file=sys.stderr)
+            for e in errs[:20]:
+                print(f"  {e}", file=sys.stderr)
+            return 1
+    corridor_path = parallel_dir / "corridor_frames.jsonl"
+    if corridor_path.is_file():
+        from corridor_frames_check import validate_corridor_file
+
+        errs, _ = validate_corridor_file(corridor_path)
+        if errs:
+            print("FAIL corridor_frames.jsonl", file=sys.stderr)
             for e in errs[:20]:
                 print(f"  {e}", file=sys.stderr)
             return 1
@@ -1071,6 +1268,7 @@ def _finalize_outputs(
             "parallel/lane_frames.jsonl",
             "parallel/lane_ground.jsonl",
             "parallel/track_range_risk.jsonl",
+            "parallel/corridor_frames.jsonl",
             "parallel/report.json",
         )
         if (partial / n).is_file()
@@ -1086,6 +1284,8 @@ def _finalize_outputs(
             "wall_fps": round(n_frames / wall_s, 3),
             "mask_p50": ((summary.get("per_model_infer_ms") or {}).get("mask") or {}).get("p50"),
             "mask_p95": ((summary.get("per_model_infer_ms") or {}).get("mask") or {}).get("p95"),
+            "corridor_p50": _percentile(list(corridor_ms or []), 50),
+            "corridor_p95": _percentile(list(corridor_ms or []), 95),
         },
         "outputs": outputs,
         "mode": "parallel",
@@ -1096,7 +1296,13 @@ def _finalize_outputs(
         "half": (None if args.det_result is None else (det_meta or {}).get("half")),
         "vehicle_type_mode": (None if vt_meta is None else vt_meta.get("mode")),
         "two_wheeler": getattr(args, "two_wheeler", "on"),
+        "corridor": "on" if corridor_active else "off",
+        "roi_mode": getattr(args, "roi_mode", "tag"),
+        "vt_calls": int(vt_calls),
+        "vt_skipped": int(vt_skipped),
     }
+    if not corridor_active:
+        man["corridor_reason"] = corridor_reason
     (partial / "run_manifest.json").write_text(
         json.dumps(man, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
