@@ -12,6 +12,7 @@ from jsonschema_lite import validate
 PACKAGE = Path(__file__).resolve().parents[1]
 CONTRACTS = PACKAGE / "contracts"
 PROTOCOL = PACKAGE / "protocol" / "train_protocol_v1.json"
+TRACKING_PROTOCOL_FILE = PACKAGE / "protocol" / "tracking_protocol_v2.json"
 REGISTRY_FILE = PACKAGE / "protocol" / "dataset_registry_v1.json"
 ASSIGNMENT = PACKAGE / "protocol" / "machine_assignment_v1.json"
 MACHINE_ROLES = ("machine_1_light", "machine_2_medium", "machine_3_heavy")
@@ -63,6 +64,37 @@ def sha256(path: Path) -> str:
 
 def load_json(path: Path) -> Any:
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+TRACKING_PROTOCOL = load_json(TRACKING_PROTOCOL_FILE)
+
+
+def tracking_detector_imgsz() -> int:
+    return int(TRACKING_PROTOCOL["detector"]["inference"]["imgsz"])
+
+
+def tracking_detector_conf() -> float:
+    return float(TRACKING_PROTOCOL["detector"]["inference"]["conf"])
+
+
+def tracking_tracker_name() -> str:
+    return str(TRACKING_PROTOCOL["tracker"]["name"])
+
+
+def tracking_tracker_config_sha() -> str:
+    return str(TRACKING_PROTOCOL["tracker"]["config_sha256"])
+
+
+def tracking_mask_settings() -> dict:
+    return dict(TRACKING_PROTOCOL["masks"])
+
+
+def tracking_selection_split() -> list[str]:
+    return list(TRACKING_PROTOCOL["evaluation"]["selection_split"])
+
+
+def tracking_report_split() -> list[str]:
+    return list(TRACKING_PROTOCOL["evaluation"]["report_split"])
 
 
 def load_jsonl(path: Path) -> list[dict]:

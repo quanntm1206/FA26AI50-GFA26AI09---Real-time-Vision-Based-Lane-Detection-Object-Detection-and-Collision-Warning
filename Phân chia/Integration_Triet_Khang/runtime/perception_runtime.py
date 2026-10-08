@@ -22,7 +22,7 @@ RUNTIME = Path(__file__).resolve().parent
 PKG = RUNTIME.parent
 sys.path[:0] = [str(PKG / "machine"), str(RUNTIME), str(PKG / "gates")]
 
-from track_tools import frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
+from track_tools import DEFAULT_CONF, DEFAULT_IMGSZ, DEFAULT_TRACKER, assert_tracker_protocol_sha, frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
 
 
 def _git_revision() -> str | None:
@@ -205,15 +205,20 @@ def _draw_overlay(bgr: np.ndarray, track_row: dict | None, lane_row: dict | None
     return canvas
 
 
-def _load_det(result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None):
+def _load_det(
+    result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None,
+    tracker: str = DEFAULT_TRACKER, conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ,
+):
     from ultralytics import YOLO
     from vehicle_type_infer import VehicleTypeClassifier, resolve_weights
+    from track_tools import effective_conf, _freeze_tracker
 
     r = json.loads(result_json.read_text(encoding="utf-8"))
     weights = resolve_weights(result_json, r)
     model_id = r["model"]
     task = "segment" if model_id.endswith("-seg") else "detect"
-    tracker = frozen_tracker_yaml(out_dir)
+    tracker_yaml = _freeze_tracker(out_dir, tracker)
+    assert_tracker_protocol_sha(tracker_yaml, tracker)
     model = YOLO(str(weights))
     model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
     vt = None
@@ -237,9 +242,12 @@ def _load_det(result_json: Path, out_dir: Path, device: str, vt_car: Path | None
     det_meta = {
         "model_id": model_id,
         "weights_sha256": r["best_pt"]["sha256"],
-        "tracker_config_sha256": sha256(tracker),
+        "tracker": tracker,
+        "tracker_config_sha256": sha256(tracker_yaml),
+        "imgsz": int(imgsz),
+        "conf": effective_conf(conf),
     }
-    return model, tracker, model_meta, vt, det_meta, vt_meta, task
+    return model, tracker_yaml, model_meta, vt, det_meta, vt_meta, task
 
 
 def _run_cli(argv: list[str] | None = None) -> int:
@@ -256,7 +264,9 @@ def _run_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--fps", type=float, default=10.0)
     ap.add_argument("--max-frames", type=int, default=None)
     ap.add_argument("--device", default="0")
-    ap.add_argument("--conf", type=float, default=0.25)
+    ap.add_argument("--conf", type=float, default=DEFAULT_CONF, help="protocol v2 default from tracking_protocol_v2.json")
+    ap.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
+    ap.add_argument("--tracker", choices=("bytetrack", "botsort"), default=DEFAULT_TRACKER)
     ap.add_argument("--overlay", action="store_true")
     args = ap.parse_args(argv)
 
@@ -312,6 +322,9 @@ def _run_cli(argv: list[str] | None = None) -> int:
                 args.device,
                 args.vt_car_result,
                 args.vt_truck_result,
+                tracker=args.tracker,
+                conf=args.conf,
+                imgsz=args.imgsz,
             )
         except SystemExit as exc:
             print(exc.args[0] if exc.args else str(exc), file=sys.stderr)
@@ -346,6 +359,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
                 track_row = object_frame_record(
                     model, tracker, bgr, frame_id, ts, sequence_id, n_frames,
                     model_meta, vt, args.conf, args.device,
+                    imgsz=args.imgsz, tracker=args.tracker,
                 )
                 object_ms.append((time.perf_counter() - t0) * 1000.0)
                 assert track_fh is not None
@@ -446,6 +460,9 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "models": models,
         "timing_ms": timing_ms,
         "outputs": outputs,
+        "imgsz": int(args.imgsz),
+        "conf": (None if args.det_result is None else (det_meta or {}).get("conf")),
+        "tracker": (None if args.det_result is None else args.tracker),
     }
     man_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 

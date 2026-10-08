@@ -1,0 +1,3 @@
+tracker_type: botsort
+gmc_method: sparseOptFlow
+with_reid: False
