@@ -326,6 +326,24 @@ def make_object_backend(
     return b
 
 
+def make_mask_backend(
+    mask_prov,
+    *,
+    id_map: dict[int, str],
+) -> PR.Backend:
+    """Seg predict worker; payload is list[(label, box_xyxy, polygon_px)]. Never reused across frames."""
+
+    def infer_with_frame(fr: PR.Frame):
+        bgr = _rgb_to_bgr(fr.image)
+        return mask_prov.predict(bgr)
+
+    b = PR.Backend("mask", lambda img: None)
+    b.info = dict(mask_prov.meta())
+    b.info["provider"] = f"ultralytics:mask"
+    b._infer_frame = infer_with_frame  # type: ignore[attr-defined]
+    return b
+
+
 def make_lane_backend(
     lane_rt,
     *,
@@ -525,6 +543,7 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--det-result", type=Path, default=None)
     ap.add_argument("--vt-car-result", type=Path, default=None)
     ap.add_argument("--vt-truck-result", type=Path, default=None)
+    ap.add_argument("--mask-result", type=Path, default=None, help="result_yolov8s-seg_seed17.json (protocol v2 mask_attach worker)")
     ap.add_argument("--lane-roles", type=Path, default=None)
     ap.add_argument("--onnx-dir", type=Path, default=None)
     ap.add_argument("--camera", type=Path, default=None)
@@ -620,6 +639,18 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
         dw, dh = (int(v) for v in args.depth_size.lower().split("x"))
         backends.append(make_depth_backend(args.depth, args.device, (dw, dh), id_map=id_map))
 
+    mask_meta = None
+    if getattr(args, "mask_result", None) is not None:
+        if args.det_result is None:
+            raise SystemExit("--mask-result requires --det-result")
+        from mask_attach import MaskProvider, reject_mask_result_for_seg_detector
+        # expect_task / model_id from det already loaded
+        det_model_id = (det_meta or {}).get("model_id") or ""
+        reject_mask_result_for_seg_detector(det_model_id, Path(args.mask_result))
+        mask_prov = MaskProvider(Path(args.mask_result), device=args.device)
+        mask_meta = mask_prov.meta()
+        backends.append(make_mask_backend(mask_prov, id_map=id_map))
+
     return backends, model, expect_task, det_meta, vt_meta, lane_model_info, camera_profile, camera_meta
 
 
@@ -653,15 +684,12 @@ def _make_on_fused(
 ):
     def on_fused(fr: PR.Frame, rec: dict, fresh: list[PR.Output]) -> None:
         fid = id_map[fr.frame_id]
+        fresh_ok: dict[str, Any] = {}
         for o in fresh:
             if o.error is not None or o.payload is None:
                 continue
             latest_payload[o.model] = o.payload
-            if o.model == "object" and track_fh is not None:
-                row = dict(o.payload)
-                row["timestamp_ns"] = int(fr.timestamp_ns)
-                row["frame_id"] = fid
-                track_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            fresh_ok[o.model] = o.payload
             if o.model == "lane" and lane_fh is not None:
                 lane_row = dict(o.payload["lane_row"])
                 lane_row["timestamp_ns"] = int(fr.timestamp_ns)
@@ -679,6 +707,18 @@ def _make_on_fused(
                     g["timestamp_ns"] = int(fr.timestamp_ns)
                     g["frame_id"] = fid
                     ground_fh.write(json.dumps(g, ensure_ascii=False) + "\n")
+
+        # Object row: write after this frame's object (+ mask if that worker ran). Never reuse a stale mask.
+        if "object" in fresh_ok:
+            from mask_attach import attach_masks
+            row = dict(fresh_ok["object"])
+            row["timestamp_ns"] = int(fr.timestamp_ns)
+            row["frame_id"] = fid
+            if "mask" in fresh_ok:
+                attach_masks(row["detections"], fresh_ok["mask"])
+            latest_payload["object"] = row
+            if track_fh is not None:
+                track_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
 
         if fusion_hook is None or risk_fh is None:
             return
@@ -782,6 +822,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
     wall_s = 0.0
     expect_task = None
     det_meta = vt_meta = lane_model_info = camera_meta = None
+    mask_meta = None
     camera_profile = None
     state: dict[str, Any] = {"fusion_errors": 0, "lane_model_info": None}
 
@@ -796,6 +837,10 @@ def _run_cli(argv: list[str] | None = None) -> int:
             camera_profile,
             camera_meta,
         ) = _build_backends(args, sequence_id, id_map, tracker_tmpdir)
+        mask_b = next((b for b in backends if b.name == "mask"), None)
+        mask_meta = None if mask_b is None else {
+            k: mask_b.info.get(k) for k in ("model_id", "weights_sha256", "imgsz", "conf")
+        }
         state["lane_model_info"] = lane_model_info
         unknown = set(every) - {b.name for b in backends}
         if unknown:
@@ -886,6 +931,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
         vt_meta=vt_meta,
         lane_model_info=state.get("lane_model_info") or lane_model_info,
         camera_meta=camera_meta,
+        mask_meta=mask_meta,
         fusion_errors=int(state.get("fusion_errors", 0)),
         dropped_frames=int(state.get("dropped_frames", 0)),
         offered_frames=int(state.get("offered_frames", n_frames)),
@@ -910,6 +956,7 @@ def _finalize_outputs(
     vt_meta,
     lane_model_info,
     camera_meta,
+    mask_meta=None,
     fusion_errors: int,
     dropped_frames: int = 0,
     offered_frames: int | None = None,
@@ -926,7 +973,10 @@ def _finalize_outputs(
     track_path = parallel_dir / "track_frames.jsonl"
     lane_path = parallel_dir / "lane_frames.jsonl"
     if track_path.is_file():
-        errs, _ = _validate_track_file(track_path, expect_task)
+        try:
+            errs, _ = _validate_track_file(track_path, expect_task, allow_mask_attach=mask_meta is not None)
+        except TypeError:
+            errs, _ = _validate_track_file(track_path, expect_task)
         if errs:
             print("FAIL track_frames.jsonl", file=sys.stderr)
             for e in errs[:20]:
@@ -954,6 +1004,7 @@ def _finalize_outputs(
         "vehicle_type": vt_meta,
         "lane": lane_model_info,
         "depth": next((b.info for b in backends if b.name == "depth"), None),
+        "mask": mask_meta,
         "camera": {
             "path": str(Path(args.camera).resolve()) if args.camera else None,
             "calibration_valid": None if camera_meta is None else camera_meta.get("calibration_valid"),
@@ -975,6 +1026,7 @@ def _finalize_outputs(
         "models_meta": models_doc,
         "fusion_hook": args.fusion_hook,
         "fusion_hook_errors": fusion_errors,
+        "mask_latency_ms": (summary.get("per_model_infer_ms") or {}).get("mask"),
     }
     (parallel_dir / "report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
@@ -999,7 +1051,11 @@ def _finalize_outputs(
         "git_revision": _git_revision(),
         "input": input_meta,
         "models": models_doc,
-        "timing_ms": {"wall_fps": round(n_frames / wall_s, 3)},
+        "timing_ms": {
+            "wall_fps": round(n_frames / wall_s, 3),
+            "mask_p50": ((summary.get("per_model_infer_ms") or {}).get("mask") or {}).get("p50"),
+            "mask_p95": ((summary.get("per_model_infer_ms") or {}).get("mask") or {}).get("p95"),
+        },
         "outputs": outputs,
         "mode": "parallel",
         "every": every,
