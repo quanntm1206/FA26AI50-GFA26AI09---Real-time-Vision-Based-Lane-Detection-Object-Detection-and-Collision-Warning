@@ -162,6 +162,7 @@ def export(
     conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
     vt_car: Path | None = None, vt_truck: Path | None = None, mask_result: Path | None = None,
     half: bool | None = None, vt_mode: str = "track", two_wheeler: str = "on",
+    det_engine: Path | None = None, mask_engine: Path | None = None,
 ) -> dict:
     if tracker not in TRACKERS:
         raise SystemExit(f"tracker must be one of {TRACKERS}, got {tracker!r}")
@@ -193,15 +194,18 @@ def export(
         else:
             vt = clf
             vt_meta = {"mode": "frame", "half": use_half}
-    from vehicle_type_infer import resolve_weights
-    weights = resolve_weights(result_json, r)  # recorded path, or '<model>_best.pt' next to the result JSON; sha checked
-    mask_prov = MaskProvider(mask_result, device=device) if mask_result is not None else None
+    from vehicle_type_infer import load_yolo_weights
+    mask_prov = (
+        MaskProvider(mask_result, device=device, engine=mask_engine) if mask_result is not None else None
+    )
     tracker_yaml = _freeze_tracker(out.parent, tracker)
     # Test doubles may ignore the tracker name and return bytetrack.yaml; trust the file.
     if tracker_yaml.name != f"{tracker}.yaml":
         tracker = tracker_yaml.stem
     assert_tracker_protocol_sha(tracker_yaml, tracker)
-    model = YOLO(str(weights))
+    model, _mid, _task, engine_meta = load_yolo_weights(
+        result_json, r, engine=det_engine, protocol_imgsz=DEFAULT_IMGSZ,
+    )
     frames = sorted(p for p in images.iterdir() if p.suffix.lower() in (".jpg", ".png"))
     if not frames:
         raise SystemExit(f"no frames in {images}")
@@ -209,6 +213,9 @@ def export(
     period_ns = int(round(1e9 / fps))
     part = out.with_name(out.name + ".partial")  # renamed only when the whole sequence is written (safe resume)
     model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
+    if engine_meta is not None:
+        model_meta["engine_sha256"] = engine_meta["engine_sha256"]
+        model_meta["engine_built_on"] = engine_meta["engine_built_on"]
     mask_ms: list[float] = []
     with part.open("w", encoding="utf-8", newline="\n") as fh:
         for i, fp in enumerate(frames):
@@ -489,6 +496,8 @@ def main(argv=None) -> int:
     e.add_argument("--vt-car-result", type=Path, help="result_yolo11s-cls-car_seed17.json (adds vehicle_type to car boxes)")
     e.add_argument("--vt-truck-result", type=Path, help="result_yolo11s-cls-truck_seed17.json")
     e.add_argument("--mask-result", type=Path, help="result_yolov8s-seg_seed17.json: attach seg masks to detect tracks (protocol v2)")
+    e.add_argument("--det-engine", type=Path, default=None, help="optional TensorRT .engine for detector (sidecar <engine>.json required)")
+    e.add_argument("--mask-engine", type=Path, default=None, help="optional TensorRT .engine for mask model")
     e.add_argument("--vt-mode", choices=("track", "frame"), default="track", help="vehicle_type: track-level voting (default) or per-frame")
     e.add_argument("--two-wheeler", choices=("on", "off"), default="on", help="emit track_frame two_wheelers[] grouping (default on)")
     k = sub.add_parser("kitti-eval")
@@ -504,7 +513,7 @@ def main(argv=None) -> int:
         print(json.dumps(export(
             a.result, a.images, a.sequence_id, a.fps, a.out, a.device, conf=a.conf, imgsz=a.imgsz, tracker=a.tracker,
             vt_car=a.vt_car_result, vt_truck=a.vt_truck_result, mask_result=a.mask_result, vt_mode=a.vt_mode,
-            two_wheeler=a.two_wheeler,
+            two_wheeler=a.two_wheeler, det_engine=a.det_engine, mask_engine=a.mask_engine,
         )))
     else:
         print(json.dumps(kitti_eval(
