@@ -9,7 +9,7 @@ from typing import Callable
 from common import (ASSIGNMENT, BDD_CLASSES, DET_MODELS, FAIL, MACHINE_ROLES, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS,
                     ULTRALYTICS_PIN, DET_PACK_KEY, Result, accepted_protocol_shas, class_mapping, det_pack_sha, final_or_provisional, insseg_pack_sha, role_vt_models, vt_head, vt_pack_sha, VT_PROTOCOL,
                     TRACKING_PROTOCOL, load_json, load_jsonl, role_models, schema, schema_errors, sha256,
-                    tracking_detector_conf, tracking_detector_imgsz, tracking_report_split, tracking_tracker_config_sha,
+                    tracking_detector_conf, tracking_detector_half, tracking_detector_imgsz, tracking_report_split, tracking_tracker_config_sha,
                     tracking_tracker_name)
 from jsonschema_lite import validate
 import copy
@@ -215,6 +215,8 @@ def trk_01(sub: Path, role: str) -> Result:
             details_fail.append(f"imgsz {r.get('imgsz')} != protocol {tracking_detector_imgsz()}")
         if float(r.get("conf", -1)) != tracking_detector_conf():
             details_fail.append(f"conf {r.get('conf')} != protocol {tracking_detector_conf()}")
+        if "half" in r and bool(r.get("half")) != tracking_detector_half():
+            details_fail.append(f"half {r.get('half')} != protocol {tracking_detector_half()}")
         if tracker != tracking_tracker_name():
             details_fail.append(f"tracker {tracker!r} != protocol {tracking_tracker_name()!r}")
         if y_sha != tracking_tracker_config_sha():
