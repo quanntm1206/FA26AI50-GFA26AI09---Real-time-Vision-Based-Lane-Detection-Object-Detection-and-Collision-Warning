@@ -9,7 +9,11 @@
     "task": "detect",
     "result_json": "results_machine_3_heavy/result_yolov8s_seed17.json",
     "why": "the -seg models track far worse (KITTI dev IDF1 0.446 for yolov8s-seg vs 0.813 for yolov8s, same tracker): they are trained on 7K ins_seg images vs 70K detection images",
-    "inference": {"imgsz": 960, "conf": 0.25, "half": true},
+    "inference": {
+      "imgsz": 960,
+      "conf": 0.25,
+      "half": true
+    },
     "imgsz_evidence": "BDD100K val, yolov8s trained at 640: imgsz 640 -> mAP50-95 0.2989 / mAP50 0.5299 / total p50 5.21 ms; imgsz 960 -> 0.3199 / 0.5675 / 5.90 ms (RTX 5060 Ti, PROVISIONAL); every class improves",
     "conf_evidence": "KITTI dev: conf 0.25 vs Ultralytics tracking default 0.1 -> IDF1 0.870 vs 0.868 (BoT-SORT 960), fewer FP"
   },
@@ -21,15 +25,69 @@
   },
   "masks": {
     "model_id": "yolov8s-seg",
-    "result_json": "results_machine_3_heavy/result_yolov8s-seg_seed17.json",
-    "inference": {"imgsz": 640, "conf": 0.25, "half": true},
+    "result_json": "results_finetune/result_yolov8s-seg_ft960_seed17.json",
+    "inference": {
+      "imgsz": 960,
+      "conf": 0.25,
+      "half": true
+    },
     "association": "run the seg model on the same frame (predict, not track); attach a seg mask to a tracked detect box when same BDD label and box IoU >= 0.5 (greedy, highest IoU first, one mask per box); polygon clipped to the detect box; otherwise mask null / mask_source none",
-    "why": "keep detect-quality boxes/tracks and still provide masks for the mask-median depth cue (FUS-03 ablation)"
+    "why": "keep detect-quality boxes/tracks and still provide masks for the mask-median depth cue (FUS-03 ablation); the fine-tuned seg model is used because BDD ins_seg val mask mAP50-95 is 0.254 (fine-tune @960) vs 0.187 (v1 model @960) vs 0.157 (v1 model @640)",
+    "weights_sha256": "a12d373369413b1981a174668a20df2b4c3b82374b6c40b1dc6754f43cfbf731",
+    "previous": {
+      "result_json": "results_machine_3_heavy/result_yolov8s-seg_seed17.json",
+      "imgsz": 640,
+      "note": "masks v2.0 (2026-10-08 morning), replaced the same day"
+    },
+    "evidence": {
+      "bdd_insseg_val": {
+        "v1@640": {
+          "mask": 0.1574,
+          "box": 0.1799
+        },
+        "v1@960": {
+          "mask": 0.187,
+          "box": 0.2209
+        },
+        "ft@960": {
+          "mask": 0.2538,
+          "box": 0.299
+        },
+        "ft@640": {
+          "mask": 0.2003,
+          "box": 0.2488
+        }
+      },
+      "caveat": "the fine-tune's best epoch was selected on this same val split (slightly optimistic); all 15 epochs scored mask 0.200-0.253"
+    }
   },
   "evaluation": {
     "dataset": "KITTI Tracking training split (never used for training)",
-    "selection_split": ["0000", "0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0009", "0010"],
-    "report_split": ["0011", "0012", "0013", "0014", "0015", "0016", "0017", "0018", "0019", "0020"],
+    "selection_split": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0009",
+      "0010"
+    ],
+    "report_split": [
+      "0011",
+      "0012",
+      "0013",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0018",
+      "0019",
+      "0020"
+    ],
     "rule": "configurations may only be compared on selection_split; TRK-01 numbers come from report_split, run once per chosen configuration",
     "primary_metric": "metrics_kitti_filtered (TrackEval kitti_2d_box rules: max_occlusion 2, max_truncation 0, min_height 25; Van / Person_sitting distractors)",
     "evaluator": "machine/track_tools.py kitti-eval v2 (own CLEAR-MOT + IDF1, IoU 0.5); HOTA not computed",
@@ -37,14 +95,72 @@
   },
   "results": {
     "selection_split": {
-      "yolov8s-seg bytetrack 640 conf0.25": {"IDF1": 0.446, "MOTA": 0.259},
-      "yolov8s bytetrack 640 conf0.25": {"IDF1": 0.813, "MOTA": 0.708, "ID_switches": 173},
-      "yolov8s botsort 960 conf0.25": {"IDF1": 0.8726, "MOTA": 0.8043, "ID_switches": 77}
+      "yolov8s-seg bytetrack 640 conf0.25": {
+        "IDF1": 0.446,
+        "MOTA": 0.259
+      },
+      "yolov8s bytetrack 640 conf0.25": {
+        "IDF1": 0.813,
+        "MOTA": 0.708,
+        "ID_switches": 173
+      },
+      "yolov8s botsort 960 conf0.25": {
+        "IDF1": 0.8726,
+        "MOTA": 0.8043,
+        "ID_switches": 77
+      }
     },
     "report_split": {
-      "yolov8s bytetrack 640 conf0.25 (baseline)": {"IDF1": 0.7068, "MOTA": 0.5976, "ID_switches": 291, "Car": {"IDF1": 0.8258, "MOTA": 0.7407}, "Pedestrian": {"IDF1": 0.5896, "MOTA": 0.4662}},
-      "yolov8s botsort 960 conf0.25 (chosen)": {"IDF1": 0.7117, "MOTA": 0.6419, "ID_switches": 228, "Car": {"IDF1": 0.8128, "MOTA": 0.7793}, "Pedestrian": {"IDF1": 0.6165, "MOTA": 0.5158}}
+      "yolov8s bytetrack 640 conf0.25 (baseline)": {
+        "IDF1": 0.7068,
+        "MOTA": 0.5976,
+        "ID_switches": 291,
+        "Car": {
+          "IDF1": 0.8258,
+          "MOTA": 0.7407
+        },
+        "Pedestrian": {
+          "IDF1": 0.5896,
+          "MOTA": 0.4662
+        }
+      },
+      "yolov8s botsort 960 conf0.25 (chosen)": {
+        "IDF1": 0.7117,
+        "MOTA": 0.6419,
+        "ID_switches": 228,
+        "Car": {
+          "IDF1": 0.8128,
+          "MOTA": 0.7793
+        },
+        "Pedestrian": {
+          "IDF1": 0.6165,
+          "MOTA": 0.5158
+        }
+      }
     },
     "previous_official_TRK01": "yolov8s-seg + ByteTrack 640, all 21 sequences, own metric v1: IDF1 0.3819, MOTA 0.2531, ID switches 727"
+  },
+  "experiments": {
+    "yolov8s_ft960": {
+      "result_json": "results_finetune/result_yolov8s_ft960_seed17.json",
+      "weights_sha256": "268c9befe543cc5c5a5a65cf5d8f54551f195083547457202fc1d363d1f4110e",
+      "recipe": "protocol-v1 yolov8s best.pt fine-tuned at imgsz 960, 12 epochs, SGD lr0 0.002 lrf 0.1, no warmup, close_mosaic 3, seed 17",
+      "bdd_val_map50_95": {
+        "v1@640": 0.2989,
+        "v1@960": 0.3199,
+        "ft@960": 0.3306
+      },
+      "kitti_selection_split_botsort960": {
+        "v1": {
+          "IDF1": 0.8726,
+          "MOTA": 0.8043
+        },
+        "ft": {
+          "IDF1": 0.8701,
+          "MOTA": 0.797
+        }
+      },
+      "decision": "NOT adopted for tracking: tie on the selection split (rule: choose on selection split only); kept as the best BDD detector for detection-only use"
+    }
   }
 }
