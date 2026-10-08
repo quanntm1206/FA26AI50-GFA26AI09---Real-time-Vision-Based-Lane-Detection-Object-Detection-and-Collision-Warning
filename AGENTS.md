@@ -28,7 +28,7 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
 - `bdd100k_det_yolo_v2.zip` (~4.7 GB) + `bdd100k_det_yolo_v2.zip.sha256.json` — mọi máy. **KHÔNG dùng `bdd100k_det_yolo_v1.zip`**: v1 không có box pedestrian/motorcycle/bicycle (registry ghi INVALID, `setup_pack.py` từ chối, gate DET-01 FAIL mọi kết quả train trên v1). Đã train trên v1 → đổi tên thư mục work cũ (không xoá) rồi chạy lại.
 - `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, 1.06 GB, đã build 2026-10-03 (sha `a9e75056…62bf`, mask dẫn xuất từ semantic map chính thức) (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
 - `car_type_cls_v2.zip` + `truck_type_cls_v2.zip` (+ `.sha256.json`) — máy yếu (2 classifier loại xe, VTC-01; `Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md`). `vehicle_type_cls_v1.zip` đã bị thay (học theo miền ảnh). Chưa có pack → runner bỏ qua classifier, VTC-01 = PENDING.
-- KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh; TRK-01 theo tracking_protocol_v2 (yolov8s detect, imgsz 960, BoT-SORT, report_split -> tracking_v2_<machine>).
+- KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
 
 ## Agent làm theo thứ tự
 1. Xác nhận nhánh: `git branch --show-current` phải là `object/machine-3-heavy-yolov8s`. Sai → dừng, báo người dùng.
@@ -44,7 +44,7 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
      ```
    Thêm `-Batch 8` / `--batch 8` **chỉ khi** báo OOM. Bị ngắt → chạy lại y nguyên lệnh.
 4. Model seg (yolov8s-seg) cần pack `bdd100k_insseg_yolo_v1.zip`. Không có pack trên máy → runner tự bỏ qua seg, SEG-01/02 = PENDING; xin người dùng file zip, **không** tự tạo dữ liệu seg thay thế.
-4b. Máy mạnh: `-Kitti`/`--kitti` làm thêm đánh giá ByteTrack trên KITTI Tracking (TRK-01, IDF1/MOTA/ID switch) và xuất `tracks/<model>/track_frames.jsonl` cho yolov8s + yolov8s-seg (OUT-01..03). Thiếu KITTI → các REQ này PENDING; không dùng chuỗi KITTI để tune.
+4b. Máy mạnh: `-Kitti`/`--kitti` chạy tracking_protocol_v2 (yolov8s detect, imgsz 960, BoT-SORT) trên report_split -> tracking_v2_<machine> (TRK-01) và xuất `tracks/<model>/track_frames.jsonl` cho yolov8s + yolov8s-seg (OUT-01..03). Thiếu KITTI → các REQ này PENDING; không dùng chuỗi KITTI để tune.
 5. Kết thúc: runner in đường dẫn `~/adas_object_work/handoff_machine_3_heavy_<thời gian>` và `...gate_report.json`. Báo người dùng: dòng `OVERALL`, trạng thái từng REQ, mAP50-95 từng model, đường dẫn các `best.pt` (trong `manifest.json → external_files`).
 6. Gửi thư mục `handoff_machine_3_heavy_*` + các `best.pt` cho Triết. Triết gộp 3 máy bằng `Phân chia/Integration_Triet_Khang/machine/submission_tools.py merge`.
 
