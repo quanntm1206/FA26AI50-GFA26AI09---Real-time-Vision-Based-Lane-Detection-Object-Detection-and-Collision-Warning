@@ -357,6 +357,24 @@ def _validate_track_file(
                     errs.append(f"{where}: RLE size_hw {d['mask']['size_hw']} != image [{h},{w}]")
             if len(errs) > 20:
                 return errs[:20] + ["... (truncated)"], {}
+        for tw in r.get("two_wheelers") or []:
+            where = f"line {i + 1} two_wheeler {tw.get('group_id')}"
+            members = tw.get("member_indices") or []
+            n_det = len(r["detections"])
+            bad_idx = [mi for mi in members if not isinstance(mi, int) or mi < 0 or mi >= n_det]
+            if bad_idx:
+                errs.append(f"{where}: bad member_indices {bad_idx} for {n_det} detections")
+                continue
+            ux1, uy1, ux2, uy2 = tw["bbox_xyxy_px"]
+            for mi in members:
+                x1, y1, x2, y2 = r["detections"][mi]["bbox_xyxy_px"]
+                if x1 < ux1 - tol or y1 < uy1 - tol or x2 > ux2 + tol or y2 > uy2 + tol:
+                    errs.append(f"{where}: union box does not contain member {mi}")
+            cx, cy = tw["contact_point_px"]
+            if not (ux1 - tol <= cx <= ux2 + tol and uy1 - tol <= cy <= uy2 + tol):
+                errs.append(f"{where}: contact_point_px outside union bbox")
+            if len(errs) > 20:
+                return errs[:20] + ["... (truncated)"], {}
     stats = {"frames": len(rows), "range_targets": tracked,
              "track_id_ratio": with_id / tracked if tracked else None,
              "median_track_length": statistics.median(lengths.values()) if lengths else None,

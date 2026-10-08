@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "track_frame_v1",
   "title": "Triết -> Khang/Quân: one JSON line per camera frame (detector or segmenter + ByteTrack)",
-  "description": "Pixel coordinates are in the ORIGINAL image (letterbox removed). Missing values are JSON null, never -1/NaN/inf. Timestamps are monotonic nanoseconds of frame capture (same clock as depth and lane).",
+  "description": "v1.1: optional two_wheelers, 2026-10-08. Pixel coordinates are in the ORIGINAL image (letterbox removed). Missing values are JSON null, never -1/NaN/inf. Timestamps are monotonic nanoseconds of frame capture (same clock as depth and lane).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -309,6 +309,95 @@
         "tracking": {
           "type": "number",
           "minimum": 0
+        }
+      }
+    },
+    "two_wheelers": {
+      "description": "Optional rider+vehicle grouping units (class_mapping_v2). Absent on older rows; detections keep v1 broad_class.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group_id",
+          "track_id",
+          "member_indices",
+          "bbox_xyxy_px",
+          "contact_point_px",
+          "subtype",
+          "ridden",
+          "rider_label",
+          "confidence",
+          "pairing"
+        ],
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "track_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "member_indices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "bbox_xyxy_px": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "contact_point_px": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "subtype": {
+            "enum": [
+              "motorcycle",
+              "bicycle",
+              "unknown"
+            ]
+          },
+          "ridden": {
+            "type": "boolean"
+          },
+          "rider_label": {
+            "enum": [
+              "rider",
+              "pedestrian",
+              null
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "pairing": {
+            "enum": [
+              "geometric",
+              "memory",
+              "single"
+            ]
+          }
         }
       }
     }
