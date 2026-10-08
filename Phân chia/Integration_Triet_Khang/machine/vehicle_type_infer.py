@@ -84,6 +84,50 @@ def resolve_weights(result_json: Path, r: dict) -> Path:
     raise SystemExit(f"best.pt for {r['model']} not found (recorded path or {r['model']}_best.pt next to {result_json})")
 
 
+def resolve_engine(engine_path: Path, *, protocol_imgsz: int) -> dict:
+    """Validate TensorRT engine + sidecar ``<engine>.json``; return manifest fields.
+
+    Refuses if sidecar imgsz != protocol_imgsz (engines must be exported at protocol size).
+    """
+    engine_path = Path(engine_path)
+    if not engine_path.is_file():
+        raise SystemExit(f"engine not found: {engine_path}")
+    sidecar_path = Path(str(engine_path) + ".json")
+    if not sidecar_path.is_file():
+        raise SystemExit(f"engine sidecar missing: {sidecar_path}")
+    side = json.loads(sidecar_path.read_text(encoding="utf-8"))
+    imgsz = int(side.get("imgsz", -1))
+    if imgsz != int(protocol_imgsz):
+        raise SystemExit(
+            f"engine imgsz {imgsz} != protocol imgsz {protocol_imgsz} (sidecar {sidecar_path})"
+        )
+    return {
+        "engine_sha256": sha256(engine_path),
+        "engine_built_on": {
+            "gpu": side.get("gpu_name"),
+            "tensorrt": side.get("tensorrt_version"),
+        },
+        "engine_path": str(engine_path),
+        "sidecar": side,
+    }
+
+
+def load_yolo_weights(result_json: Path, r: dict, *, engine: Path | None = None, protocol_imgsz: int = 960):
+    """Load YOLO from .pt (sha-checked) or optional TensorRT .engine; still use result JSON for model_id/sha."""
+    from ultralytics import YOLO
+
+    model_id = r["model"]
+    task = "segment" if str(model_id).endswith("-seg") else "detect"
+    engine_meta = None
+    if engine is not None:
+        engine_meta = resolve_engine(Path(engine), protocol_imgsz=protocol_imgsz)
+        model = YOLO(str(engine), task=task)
+    else:
+        weights = resolve_weights(result_json, r)
+        model = YOLO(str(weights))
+    return model, model_id, task, engine_meta
+
+
 class VehicleTypeClassifier:
     def __init__(self, car_result: Path, truck_result: Path, device: str = "0", thresholds: Path = THRESHOLDS_FILE, half: bool = True):
         from ultralytics import YOLO

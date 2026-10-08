@@ -211,3 +211,33 @@ python "Phân chia/Integration_Triet_Khang/runtime/parallel_perception.py" \
   --every depth=3 --source-fps 10 --device 0 \
   --fusion-hook your_pkg.fusion:hook
 ```
+
+
+## TensorRT engines (optional)
+
+Engines are **GPU/driver specific** — build on the machine that will run them; never copy `.engine` files between machines.
+
+Build on your GPU (from the integration venv):
+
+```bash
+python "../machine/exp/trt_export.py"   --weights /path/to/best.pt --task detect --imgsz 960   --data /path/to/bdd100k_det_yolo/data.yaml --out /path/to/trt_out
+```
+
+This writes `best.engine` next to the weights and a sidecar `best.engine.json` (`weights_sha256`, `imgsz`, `half`, `gpu_name`, `tensorrt_version`, `ultralytics_version`, `created_utc`). The sidecar `imgsz` must be the protocol size (960); runtimes refuse otherwise.
+
+Use at runtime:
+
+```bash
+python perception_runtime.py --images DIR --out-dir OUT   --det-result result_<model>_seed17.json --det-engine /path/to/best.engine
+
+python parallel_perception.py --images DIR --out-dir OUT   --det-result result_<model>_seed17.json --det-engine /path/to/best.engine   --mask-result result_yolov8s-seg_seed17.json --mask-engine /path/to/seg.engine
+```
+
+`track_tools export` accepts the same `--det-engine` / `--mask-engine` flags. Result JSON is still read for `model_id` / weights sha; the manifest records `engine_sha256` and `engine_built_on` `{gpu, tensorrt}` from the sidecar.
+
+### Measured gain (RTX 5060 Ti, PROVISIONAL)
+
+| Task | .pt p50 | .engine p50 | mAP delta (1000 BDD val) |
+|------|---------|-------------|---------------------------|
+| detect | 6.4 ms | 4.3 ms | mAP50-95 −0.0014 |
+| seg | 8.0 ms | 5.3 ms | box mAP −0.0025 |

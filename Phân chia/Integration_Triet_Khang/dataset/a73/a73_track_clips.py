@@ -15,6 +15,8 @@ import numpy as np
 PKG = Path(__file__).resolve().parents[2]
 VRU_LABELS = {"motorcycle", "rider", "pedestrian"}
 LIGHTINGS = ("day", "night", "dusk")
+DASHCAM_LIGHTINGS = ("night", "dusk", "day")  # night/dusk first
+DASHCAM_AVI_DURATION_MS = 60_000.0
 SEED = 17
 MIN_GAP_MS = 30_000
 
@@ -44,6 +46,32 @@ def vru_count(rec: dict | None) -> int:
     if not rec:
         return 0
     return sum(1 for b in rec.get("boxes", []) if b.get("label") in VRU_LABELS)
+
+
+def dashcam_avi_from_frame(frame_file: str) -> tuple[str, float]:
+    """Map dashcam_frames/VID_017_0005.jpg -> (VID_017.AVI, 5.0 seconds)."""
+    stem = Path(frame_file).stem
+    if "_" not in stem:
+        raise SystemExit(f"cannot parse dashcam frame name: {frame_file}")
+    vid, sec_s = stem.rsplit("_", 1)
+    try:
+        sec = float(int(sec_s))
+    except ValueError as e:
+        raise SystemExit(f"cannot parse dashcam seconds from {frame_file}") from e
+    return f"{vid}.AVI", sec
+
+
+def dashcam_video_path(raw_root: Path, frame_file: str) -> Path:
+    avi, _sec = dashcam_avi_from_frame(frame_file)
+    return Path(raw_root) / "dashcam_F" / "1" / avi  # RAW root = E:/A73_raw/drive_20261004 (dashcam_F sits next to raw/)
+
+
+def crop_dashcam_frame(frame):
+    """1920x1088 dashcam frames: drop bottom 8 padding rows -> 1920x1080."""
+    h, w = frame.shape[:2]
+    if h == 1088 and w == 1920:
+        return frame[:1080, :, :]
+    return frame
 
 
 def select_track_clips(
@@ -100,6 +128,67 @@ def select_track_clips(
     return picked
 
 
+
+def select_dashcam_clips(
+    queue_rows: list[dict],
+    objects: dict[str, dict],
+    n: int = 18,
+    min_gap_ms: int = MIN_GAP_MS,
+    seed: int = SEED,
+) -> list[dict]:
+    """Pick eval/dashcam windows; lighting night/dusk first, ranked by VRU, spaced >=30s."""
+    rng = random.Random(seed)
+    _ = rng
+    by_light: dict[str, list[tuple[int, dict]]] = defaultdict(list)
+    for row in queue_rows:
+        if row.get("split") != "eval" or row.get("source") != "dashcam":
+            continue
+        lighting = row.get("lighting") or ""
+        if lighting not in DASHCAM_LIGHTINGS:
+            continue
+        score = vru_count(objects.get(row["frame_file"]))
+        # derive video_ms from frame name when missing
+        row = dict(row)
+        if row.get("video_ms") in (None, ""):
+            _avi, sec = dashcam_avi_from_frame(row["frame_file"])
+            row["video_ms"] = str(sec * 1000.0)
+        by_light[lighting].append((score, row))
+    for lighting in by_light:
+        by_light[lighting].sort(
+            key=lambda t: (-t[0], t[1].get("session", ""), float(t[1].get("video_ms") or 0), t[1]["frame_file"])
+        )
+    picked: list[dict] = []
+    idxs = {L: 0 for L in DASHCAM_LIGHTINGS}
+
+    def ok_spacing(cand: dict) -> bool:
+        cms = float(cand["video_ms"])
+        sess = cand.get("session") or Path(cand["frame_file"]).stem.rsplit("_", 1)[0]
+        for p in picked:
+            ps = p.get("session") or Path(p["frame_file"]).stem.rsplit("_", 1)[0]
+            if ps != sess:
+                continue
+            if abs(float(p["video_ms"]) - cms) < min_gap_ms:
+                return False
+        return True
+
+    while len(picked) < n:
+        progress = False
+        for L in DASHCAM_LIGHTINGS:
+            if len(picked) >= n:
+                break
+            cands = by_light.get(L, [])
+            while idxs[L] < len(cands):
+                score, row = cands[idxs[L]]
+                idxs[L] += 1
+                if ok_spacing(row):
+                    picked.append(dict(row, vru_score=score, lighting=L, source="dashcam"))
+                    progress = True
+                    break
+        if not progress:
+            break
+    return picked
+
+
 def video_duration_ms(mp4: Path) -> float | None:
     import cv2  # noqa: E402
     cap = cv2.VideoCapture(str(mp4))
@@ -121,6 +210,7 @@ def extract_clip_frames(
     seconds: float,
     fps: float,
     out_dir: Path,
+    crop_fn=None,
 ) -> list[Path]:
     import cv2  # noqa: E402
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -144,6 +234,8 @@ def extract_clip_frames(
             if pos + 1e-6 < targets[i]:
                 continue
             dest = out_dir / f"{i:06d}.jpg"
+            if crop_fn is not None:
+                frame = crop_fn(frame)
             # write via imencode to avoid Unicode path issues on Windows
             ok, buf = cv2.imencode(".jpg", frame)
             if not ok:
@@ -236,24 +328,42 @@ def run_track_clips(
     device: str = "0",
     export_fn=None,
     extract_fn=None,
+    source: str = "A73",
 ) -> dict:
     a_root, raw_root, out_dir = Path(a_root), Path(raw_root), Path(out_dir)
+    if source not in ("A73", "dashcam"):
+        raise SystemExit(f"--source must be A73|dashcam, got {source!r}")
     if out_dir.exists() and any(out_dir.iterdir()):
         raise SystemExit(f"refusing to overwrite non-empty {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
     queue_rows = load_queue(queue_path)
     objects = load_objects(objects_path)
-    selected = select_track_clips(queue_rows, objects, n=n)
+    if source == "dashcam":
+        selected = select_dashcam_clips(queue_rows, objects, n=n)
+    else:
+        selected = select_track_clips(queue_rows, objects, n=n)
     clips_csv = out_dir / "clips.csv"
     readme = out_dir / "README.md"
     refuse_overwrite(clips_csv)
     refuse_overwrite(readme)
     rows_out = []
     for i, row in enumerate(selected):
-        clip_id = f"clip_{i:02d}_{row['session']}_{int(float(row['video_ms']))}"
-        t0, t1 = clip_time_window(float(row["video_ms"]), seconds)
-        mp4 = raw_root / "raw" / "Movies" / "LaneTeach" / f"LaneTeach_{row['session']}.mp4"
-        dur_ms = video_duration_ms(mp4) if extract_fn is None else None
+        sess = row.get("session") or Path(row["frame_file"]).stem.rsplit("_", 1)[0]
+        video_ms = float(row["video_ms"])
+        clip_id = f"clip_{i:02d}_{sess}_{int(video_ms)}"
+        t0, t1 = clip_time_window(video_ms, seconds)
+        if source == "dashcam":
+            mp4 = dashcam_video_path(raw_root, row["frame_file"])
+            dur_ms = DASHCAM_AVI_DURATION_MS if extract_fn is None else None
+            if extract_fn is None:
+                probed = video_duration_ms(mp4)
+                if probed is not None:
+                    dur_ms = probed
+            crop_fn = crop_dashcam_frame
+        else:
+            mp4 = raw_root / "raw" / "Movies" / "LaneTeach" / f"LaneTeach_{row['session']}.mp4"
+            dur_ms = video_duration_ms(mp4) if extract_fn is None else None
+            crop_fn = None
         if dur_ms is not None:  # keep the whole window inside the video (shift, do not drop)
             t0 = min(max(0.0, t0), dur_ms - seconds * 1000.0 - 500.0)
             t1 = t0 + seconds * 1000.0
@@ -262,7 +372,7 @@ def run_track_clips(
         if extract_fn is not None:
             extract_fn(mp4, t0, seconds, fps, frames_dir)
         else:
-            extract_clip_frames(mp4, t0, seconds, fps, frames_dir)
+            extract_clip_frames(mp4, t0, seconds, fps, frames_dir, crop_fn=crop_fn)
         n_frames = len(sorted(frames_dir.glob("*.jpg")))
         xml_path = clip_dir / f"{clip_id}.xml"
         if det_result is not None:
@@ -273,12 +383,13 @@ def run_track_clips(
             write_cvat_video_xml(tracks, xml_path, n_frames)
         counts = {"vru": int(row.get("vru_score", vru_count(objects.get(row["frame_file"]))))}
         rows_out.append({
-            "clip_id": clip_id, "session": row["session"], "t_start_ms": t0,
+            "clip_id": clip_id, "session": sess, "t_start_ms": t0,
             "lighting": row["lighting"], "counts_vru": counts["vru"],
+            "source": source,
         })
     partial_csv = clips_csv.with_name(clips_csv.name + ".partial")
     with partial_csv.open("w", encoding="utf-8", newline=chr(10)) as fh:
-        w = csv.DictWriter(fh, fieldnames=["clip_id", "session", "t_start_ms", "lighting", "counts"])
+        w = csv.DictWriter(fh, fieldnames=["clip_id", "session", "t_start_ms", "lighting", "counts", "source"])
         w.writeheader()
         for r in rows_out:
             w.writerow({
@@ -287,10 +398,11 @@ def run_track_clips(
                 "t_start_ms": r["t_start_ms"],
                 "lighting": r["lighting"],
                 "counts": r["counts_vru"],
+                "source": r["source"],
             })
     partial_csv.replace(clips_csv)
     readme_lines = [
-        "# A73 track clips v1",
+        "# Dashcam track clips v1" if source == "dashcam" else "# A73 track clips v1",
         "",
         "For each clip folder:",
         "1. Create a CVAT task from the `frames/` directory (image sequence).",
@@ -299,7 +411,7 @@ def run_track_clips(
         "",
     ]
     readme.write_text(chr(10).join(readme_lines), encoding="utf-8", newline=chr(10))
-    return {"out": str(out_dir), "n_clips": len(rows_out), "clips_csv": str(clips_csv)}
+    return {"out": str(out_dir), "n_clips": len(rows_out), "clips_csv": str(clips_csv), "source": source}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -314,11 +426,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--det-result", type=Path, default=None)
     ap.add_argument("--device", default="0")
+    ap.add_argument("--source", choices=("A73", "dashcam"), default="A73")
     a = ap.parse_args(argv)
     summary = run_track_clips(
         a_root=a.a_root, raw_root=a.raw, queue_path=a.queue, objects_path=a.objects,
         out_dir=a.out, n=a.n, seconds=a.seconds, fps=a.fps, det_result=a.det_result,
-        device=a.device,
+        device=a.device, source=a.source,
     )
     print(json.dumps(summary, indent=2))
     return 0

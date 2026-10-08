@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -12,6 +14,45 @@ import numpy as np
 def refuse_overwrite(path: Path) -> None:
     if path.exists():
         raise SystemExit(f"refusing to overwrite {path}")
+
+
+def sha256_file(p: Path) -> str:
+    h = hashlib.sha256()
+    with Path(p).open("rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def write_engine_sidecar(engine_path: Path, weights: Path, imgsz: int, half: bool = True) -> Path:
+    """Write ``<engine>.json`` sidecar with build provenance (GPU/driver specific)."""
+    try:
+        import torch
+        gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
+    except Exception:
+        gpu_name = None
+    try:
+        import tensorrt
+        trt_ver = getattr(tensorrt, "__version__", None)
+    except Exception:
+        trt_ver = None
+    try:
+        import ultralytics
+        ultra_ver = getattr(ultralytics, "__version__", None)
+    except Exception:
+        ultra_ver = None
+    doc = {
+        "weights_sha256": sha256_file(weights),
+        "imgsz": int(imgsz),
+        "half": bool(half),
+        "gpu_name": gpu_name,
+        "tensorrt_version": trt_ver,
+        "ultralytics_version": ultra_ver,
+        "created_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    side = Path(str(engine_path) + ".json")
+    side.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8", newline="\n")
+    return side
 
 
 def percentile(arr, p: float) -> float:
@@ -131,6 +172,8 @@ def run_trt_export(
             raise
     if not engine_path.is_file():
         raise SystemExit(f"Engine file not found after export: {engine_path}")
+    if not Path(str(engine_path) + ".json").exists():  # runtimes refuse engines without build provenance
+        write_engine_sidecar(engine_path, weights, imgsz, half=True)
     engine_model = YOLO(str(engine_path))
     # Parity check on first 1000 val images
     data = Path(data)
