@@ -49,12 +49,31 @@ def write_manifest(folder: Path, role: str, author: str, external: dict | None =
     return old
 
 
+def _resolve_tracking_dir(machine: str, tracking: Path | None) -> Path | None:
+    """Prefer tracking_v2_<machine> next to a legacy tracking_<machine> path when present."""
+    if tracking is None:
+        return None
+    tracking = Path(tracking)
+    v2 = tracking.parent / f"tracking_v2_{machine}"
+    if (v2 / "tracking_metrics.json").is_file():
+        return v2
+    return tracking
+
+
 def _copy_tracking(out: Path, tracking: Path | None, tracks: Path | None) -> None:
-    """tracking/: only tracking_metrics.json + bytetrack.yaml; tracks/<model>/track_frames.jsonl only (no per-sequence dumps)."""
+    """tracking/: tracking_metrics.json + <tracker>.yaml; tracks/<model>/track_frames.jsonl only."""
     if tracking and (tracking / "tracking_metrics.json").is_file():
         (out / "tracking").mkdir()
-        for name in ("tracking_metrics.json", "bytetrack.yaml"):
-            shutil.copyfile(tracking / name, out / "tracking" / name)
+        shutil.copyfile(tracking / "tracking_metrics.json", out / "tracking" / "tracking_metrics.json")
+        meta = json.loads((tracking / "tracking_metrics.json").read_text(encoding="utf-8"))
+        tracker = meta.get("tracker", "bytetrack")
+        yaml_name = f"{tracker}.yaml"
+        src = tracking / yaml_name
+        if not src.is_file():
+            src = tracking / "bytetrack.yaml"
+            yaml_name = "bytetrack.yaml"
+        if src.is_file():
+            shutil.copyfile(src, out / "tracking" / yaml_name)
     if tracks and tracks.is_dir():
         for f in sorted(tracks.glob("*/track_frames.jsonl")):
             (out / "tracks" / f.parent.name).mkdir(parents=True)
@@ -82,6 +101,11 @@ def make(machine: str, results: Path, env_json: Path, out: Path, author: str,
         shutil.copyfile(src, out / sub / src.name)
         external[f"{model} best.pt"] = {"path": r["best_pt"]["path"], "sha256": r["best_pt"]["sha256"]}
         found.append(model)
+    tracking = _resolve_tracking_dir(machine, tracking)
+    if tracking is not None and tracks is None:
+        cand = tracking / "tracks"
+        if cand.is_dir():
+            tracks = cand
     _copy_tracking(out, tracking, tracks)
     write_manifest(out, machine, author, external)
     print(f"submission {out} models={found} (missing: {[m for m in ASSIGNMENT[machine]['train'] if m not in found]})")

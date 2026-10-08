@@ -22,6 +22,11 @@ import numpy as np
 
 PKG = Path(__file__).resolve().parents[1]
 MAPPING = json.loads((PKG / "contracts" / "class_mapping_v1.json").read_text(encoding="utf-8"))["bdd_to_broad"]
+TRACKING_PROTOCOL = json.loads((PKG / "protocol" / "tracking_protocol_v2.json").read_text(encoding="utf-8"))
+DEFAULT_IMGSZ = int(TRACKING_PROTOCOL["detector"]["inference"]["imgsz"])
+DEFAULT_CONF = float(TRACKING_PROTOCOL["detector"]["inference"]["conf"])
+DEFAULT_TRACKER = str(TRACKING_PROTOCOL["tracker"]["name"])
+PROTOCOL_TRACKER_SHA = str(TRACKING_PROTOCOL["tracker"]["config_sha256"])
 BDD = ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign"]
 EVALUATOR = {"name": "Integration_Triet_Khang/machine/track_tools.py kitti-eval (own CLEAR-MOT + IDF1, IoU 0.5)", "version_or_commit": "v2"}
 KITTI_EVAL = {"Car": {"gt_ignore": {"Van"}, "pred": {"car"}}, "Pedestrian": {"gt_ignore": {"Person_sitting"}, "pred": {"pedestrian"}}}
@@ -59,10 +64,34 @@ def frozen_tracker_yaml(dst_dir: Path, tracker: str = "bytetrack") -> Path:
 
 
 def _freeze_tracker(dst_dir: Path, tracker: str) -> Path:
-    """One-arg call for bytetrack so one-arg test doubles keep working."""
-    if tracker == "bytetrack":
+    """Pass tracker name; fall back to one-arg call so test doubles keep working."""
+    try:
+        return frozen_tracker_yaml(dst_dir, tracker)
+    except TypeError:
         return frozen_tracker_yaml(dst_dir)
-    return frozen_tracker_yaml(dst_dir, tracker)
+
+
+def assert_tracker_protocol_sha(yaml_path: Path, tracker: str) -> None:
+    """Refuse mismatched YAML for the protocol tracker (ultralytics pin / edited file)."""
+    if tracker != DEFAULT_TRACKER:
+        return
+    if Path(yaml_path).name != f"{DEFAULT_TRACKER}.yaml":
+        return  # one-arg test doubles may return a different tracker file
+    got = sha256(Path(yaml_path))
+    if got != PROTOCOL_TRACKER_SHA:
+        raise SystemExit(
+            f"tracker {tracker!r} yaml sha256 {got} != tracking_protocol_v2 "
+            f"config_sha256 {PROTOCOL_TRACKER_SHA} (ultralytics version mismatch; "
+            f"need the botsort.yaml shipped with the pinned ultralytics)"
+        )
+
+
+def matches_tracking_protocol_v2(imgsz: int, conf: float | None, tracker: str) -> bool:
+    return (
+        int(imgsz) == DEFAULT_IMGSZ
+        and effective_conf(conf) == DEFAULT_CONF
+        and tracker == DEFAULT_TRACKER
+    )
 
 
 def detection_record(label: str, conf: float, box, tid, poly, w: int, h: int) -> dict:
@@ -80,7 +109,7 @@ def detection_record(label: str, conf: float, box, tid, poly, w: int, h: int) ->
 
 def object_frame_record(
     model, tracker_yaml, img, frame_id, timestamp_ns, sequence_id, frame_index, model_meta, vt, conf, device,
-    imgsz: int = 640, tracker: str = "bytetrack",
+    imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
 ) -> dict:
     """One track-frame-v1 row from a BGR frame (tracker via ultralytics; optional vehicle_type).
 
@@ -117,7 +146,7 @@ def object_frame_record(
 
 def export(
     result_json: Path, images: Path, sequence_id: str, fps: float, out: Path, device: str = "0",
-    conf: float | None = None, imgsz: int = 640, tracker: str = "bytetrack",
+    conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
     vt_car: Path | None = None, vt_truck: Path | None = None,
 ) -> dict:
     from ultralytics import YOLO
@@ -138,6 +167,10 @@ def export(
     model_id = r["model"]
     task = "segment" if model_id.endswith("-seg") else "detect"
     tracker_yaml = _freeze_tracker(out.parent, tracker)
+    # Test doubles may ignore the tracker name and return bytetrack.yaml; trust the file.
+    if tracker_yaml.name != f"{tracker}.yaml":
+        tracker = tracker_yaml.stem
+    assert_tracker_protocol_sha(tracker_yaml, tracker)
     model = YOLO(str(weights))
     frames = sorted(p for p in images.iterdir() if p.suffix.lower() in (".jpg", ".png"))
     if not frames:
@@ -333,7 +366,7 @@ def mean_det_track_ms(jsonl_paths: list[Path]) -> float | None:
 
 def kitti_eval(
     result_json: Path, kitti: Path, out_dir: Path, sequences: list[str] | None, device: str = "0",
-    conf: float | None = None, imgsz: int = 640, tracker: str = "bytetrack",
+    conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
 ) -> dict:
     if tracker not in TRACKERS:
         raise SystemExit(f"tracker must be one of {TRACKERS}, got {tracker!r}")
@@ -364,16 +397,18 @@ def kitti_eval(
             per_seq[s][cls] = summarize([res])
             per_seq[s][f"{cls}_kitti_filtered"] = summarize([res_f])
     tracker_yaml = out_dir / "kitti_tracks" / f"{tracker}.yaml"
+    assert_tracker_protocol_sha(tracker_yaml, tracker)
     shutil.copyfile(tracker_yaml, out_dir / f"{tracker}.yaml")
     overall = summarize(results_by_cls["Car"] + results_by_cls["Pedestrian"])
     overall_f = summarize(results_by_cls_f["Car"] + results_by_cls_f["Pedestrian"])
     conf_eff = effective_conf(conf)
     detail_f = {"overall": overall_f, **{c: summarize(v) for c, v in results_by_cls_f.items()}}
+    proto_tag = "v2" if matches_tracking_protocol_v2(imgsz, conf, tracker) else "custom"
     doc = {
         "schema": "handoff-tracking-v1", "dataset": "KITTI Tracking", "split": "train_eval", "sequences": seqs,
         "detector_model_id": r["model"], "detector_weights_sha256": r["best_pt"]["sha256"], "tracker": tracker,
         "tracker_config_sha256": sha256(out_dir / f"{tracker}.yaml"), "evaluator": EVALUATOR,
-        "imgsz": int(imgsz), "conf": conf_eff,
+        "tracker_protocol": proto_tag, "imgsz": int(imgsz), "conf": conf_eff,
         "metrics": {k: overall[k] for k in ("IDF1", "ID_switches", "MOTA", "HOTA")},
         "metrics_detail": {"overall": overall, **{c: summarize(v) for c, v in results_by_cls.items()}},
         "metrics_kitti_filtered": {
@@ -400,17 +435,17 @@ def main(argv=None) -> int:
     e.add_argument("--result", type=Path, required=True); e.add_argument("--images", type=Path, required=True)
     e.add_argument("--sequence-id", required=True); e.add_argument("--fps", type=float, required=True)
     e.add_argument("--out", type=Path, required=True); e.add_argument("--device", default="0")
-    e.add_argument("--conf", type=float, default=None, help="detection conf for track(); omit for Ultralytics default 0.1")
-    e.add_argument("--imgsz", type=int, default=640)
-    e.add_argument("--tracker", choices=list(TRACKERS), default="bytetrack")
+    e.add_argument("--conf", type=float, default=DEFAULT_CONF, help="protocol v2 default from tracking_protocol_v2.json")
+    e.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
+    e.add_argument("--tracker", choices=list(TRACKERS), default=DEFAULT_TRACKER)
     e.add_argument("--vt-car-result", type=Path, help="result_yolo11s-cls-car_seed17.json (adds vehicle_type to car boxes)")
     e.add_argument("--vt-truck-result", type=Path, help="result_yolo11s-cls-truck_seed17.json")
     k = sub.add_parser("kitti-eval")
     k.add_argument("--result", type=Path, required=True); k.add_argument("--kitti", type=Path, required=True)
     k.add_argument("--out", type=Path, required=True); k.add_argument("--sequences", nargs="*"); k.add_argument("--device", default="0")
-    k.add_argument("--conf", type=float, default=None, help="detection conf for track(); omit for Ultralytics default 0.1")
-    k.add_argument("--imgsz", type=int, default=640)
-    k.add_argument("--tracker", choices=list(TRACKERS), default="bytetrack")
+    k.add_argument("--conf", type=float, default=DEFAULT_CONF, help="protocol v2 default from tracking_protocol_v2.json")
+    k.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
+    k.add_argument("--tracker", choices=list(TRACKERS), default=DEFAULT_TRACKER)
     a = ap.parse_args(argv)
     if a.cmd == "export":
         print(json.dumps(export(

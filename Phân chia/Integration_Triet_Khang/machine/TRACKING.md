@@ -59,7 +59,7 @@ python tracking_sweep.py   --result /path/to/result_yolov8s-seg_seed17.json   --
 ```
 
 Each combo lands in
-`<out-dir>/<model>_<tracker>_img<imgsz>_conf<c>/` (resume: skip if `tracking_metrics.json`
+`<out-dir>/<split>/<model>_<tracker>_img<imgsz>_conf<c>/` (resume: skip if `tracking_metrics.json`
 exists; never overwrite). Summary: `sweep_dev.json` + `sweep_dev.md` (IDF1/MOTA/FN/FP/IDSW for
 own and kitti_filtered, plus mean detector+tracker ms/frame).
 
@@ -76,6 +76,41 @@ python tracking_sweep.py ... --split heldout --confirm-heldout --imgsz <chosen> 
 3. Re-run that single combo on **heldout** with `--confirm-heldout`.
 4. Ship those flags to `export` / `kitti-eval` / `perception_runtime` / `parallel_perception`.
 
-## Result (filled after sweep)
+## Result (tracking_protocol_v2)
 
-_Placeholder — Claude fills after the sweep runs on real KITTI data._
+Chosen config (protocol v2): **yolov8s detect**, **imgsz 960**, **conf 0.25**, **BoT-SORT** (ultralytics botsort.yaml frozen; sha in protocol).
+Masks still come from **yolov8s-seg** predict + IoU association (see protocol masks).
+
+### Selection split (0000-0010) - tune only
+
+| Config | IDF1 | MOTA | ID switches |
+|--------|------|------|-------------|
+| yolov8s-seg bytetrack 640 conf0.25 | 0.446 | 0.259 | - |
+| yolov8s bytetrack 640 conf0.25 | 0.813 | 0.708 | 173 |
+| yolov8s botsort 960 conf0.25 **(chosen)** | 0.8726 | 0.8043 | 77 |
+
+### Report split (0011-0020) - TRK-01 numbers
+
+| Config | IDF1 | MOTA | ID switches | Car IDF1/MOTA | Pedestrian IDF1/MOTA |
+|--------|------|------|-------------|---------------|----------------------|
+| yolov8s bytetrack 640 conf0.25 (baseline) | 0.7068 | 0.5976 | 291 | 0.8258 / 0.7407 | 0.5896 / 0.4662 |
+| yolov8s botsort 960 conf0.25 **(chosen)** | 0.7117 | 0.6419 | 228 | 0.8128 / 0.7793 | 0.6165 / 0.5158 |
+
+Primary metric for reporting: metrics_kitti_filtered (TrackEval-style filters). Class-balance limit: Pedestrian GT 479 (selection) vs 10591 (report) - do not compare Pedestrian across splits.
+
+### Previous official TRK-01 (superseded)
+
+yolov8s-seg + ByteTrack 640, all 21 sequences, own metric v1: IDF1 0.3819, MOTA 0.2531, ID switches 727.
+
+### Reproduce
+
+```bash
+# report_split once (machine_3 runner writes tracking_v2_<machine>)
+python track_tools.py kitti-eval \
+  --result results_machine_3_heavy/result_yolov8s_seed17.json \
+  --kitti /path/to/KITTI/Tracking \
+  --out /path/to/tracking_v2_machine_3_heavy \
+  --sequences 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020
+# defaults: imgsz 960, conf 0.25, tracker botsort (from protocol/tracking_protocol_v2.json)
+```
+

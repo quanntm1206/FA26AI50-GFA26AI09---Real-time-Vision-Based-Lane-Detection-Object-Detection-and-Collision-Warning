@@ -1,7 +1,7 @@
 """Hyperparameter sweep for KITTI tracking (dev / held-out).
 
 Runs track_tools.kitti_eval for each (result, tracker, imgsz, conf) combo.
-Writes <out-dir>/<model>_<tracker>_img<imgsz>_conf<c>/ then sweep_<split>.json/.md.
+Writes <out-dir>/<split>/<model>_<tracker>_img<imgsz>_conf<c>/ then sweep_<split>.json/.md.
 
 Dev = sequences 0000-0010 (tune here). Held-out = 0011-0020 (final config only).
 """
@@ -97,6 +97,8 @@ def run_sweep(
     eval_fn = kitti_eval_fn or T.kitti_eval
     seqs = sequences_for(split)
     out_dir.mkdir(parents=True, exist_ok=True)
+    split_dir = out_dir / split
+    split_dir.mkdir(parents=True, exist_ok=True)
     rows: list[dict] = []
     combos: list[dict] = []
     for result_json in results:
@@ -106,7 +108,7 @@ def run_sweep(
             for imgsz in imgsz_list:
                 for conf in conf_list:
                     name = combo_dirname(model_id, tracker, imgsz, conf)
-                    combo_dir = out_dir / name
+                    combo_dir = split_dir / name
                     metrics_path = combo_dir / "tracking_metrics.json"
                     entry = {
                         "combo": name,
@@ -134,11 +136,18 @@ def run_sweep(
                     entry["metrics"] = row
                     combos.append(entry)
                     print(f"sweep {name}: skipped={entry['skipped']} IDF1={row.get('IDF1')}", flush=True)
-    summary = {"split": split, "sequences": seqs, "combos": combos, "rows": rows}
+    # Aggregate ALL finished combos under <out-dir>/<split>/ (not only this invocation).
+    agg_rows: list[dict] = []
+    for metrics_path in sorted(split_dir.glob("*/tracking_metrics.json")):
+        doc = json.loads(metrics_path.read_text(encoding="utf-8"))
+        agg_rows.append({"combo": metrics_path.parent.name, **_metrics_row(doc)})
+    if not agg_rows:
+        agg_rows = rows
+    summary = {"split": split, "sequences": seqs, "combos": combos, "rows": agg_rows}
     (out_dir / f"sweep_{split}.json").write_text(
         json.dumps(summary, indent=2) + chr(10), encoding="utf-8", newline=chr(10)
     )
-    write_markdown(out_dir / f"sweep_{split}.md", rows)
+    write_markdown(out_dir / f"sweep_{split}.md", agg_rows)
     return summary
 
 

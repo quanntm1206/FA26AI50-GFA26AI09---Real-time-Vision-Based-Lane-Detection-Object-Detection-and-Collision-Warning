@@ -6,7 +6,7 @@
 
 | Người | Làm | Không làm |
 |---|---|---|
-| Triết | Train **yolov10s, yolo11s, yolov8s** (detection) + **yolo11s-seg, yolov8s-seg** (mask bắt buộc), ByteTrack, xuất `track_frame_v1`, đo latency | Không sửa contract dùng chung, không đổi class order |
+| Triết | Train **yolov10s, yolo11s, yolov8s** (detection) + **yolo11s-seg, yolov8s-seg** (mask bắt buộc), tracking_protocol_v2 (yolov8s detect / imgsz 960 / BoT-SORT), xuất `track_frame_v1`, đo latency | Không sửa contract dùng chung, không đổi class order |
 | Khang | Depth Anything V2 Metric, **fusion** box/mask → khoảng cách → TTC → quan hệ làn → mức rủi ro, đánh giá trên CARLA | Không tune prior/threshold trên tập đánh giá |
 | Quân | Lane ONNX (`quan_provides/`), contract + gate trong gói này, chạy gate, review | Không train lại model của Triết/Khang |
 
@@ -19,7 +19,7 @@ Khớp 3 thư mục máy của `object_rv2/`. Chi tiết: `protocol/machine_assi
 |---|---|---|---|
 | `machine_1_light` | **YẾU** | `yolov10s` (chỉ detection; YOLOv10 không có `-seg`) | DET-01, DET-02 |
 | `machine_2_medium` | **VỪA** | `yolo11s` + `yolo11s-seg` | DET-01/02, SEG-01/02 |
-| `machine_3_heavy` | **MẠNH** | `yolov8s` + `yolov8s-seg` (+ ByteTrack, xuất track) | DET-01/02, SEG-01/02, TRK-01, OUT-01..03 |
+| `machine_3_heavy` | **MẠNH** | `yolov8s` + `yolov8s-seg` (+ tracking_protocol_v2: yolov8s detect, imgsz 960, BoT-SORT) | DET-01/02, SEG-01/02, TRK-01, OUT-01..03 |
 | RTX 4060 laptop | **MÁY ĐO CHUNG** | — (gom 5 `best.pt`) | RT-01, INT-01, INT-02 |
 
 Cả 3 máy dùng cùng env, protocol, seed 17. Tốc độ train giữa các máy **không** được so sánh. Latency chỉ lấy từ máy đo chung.

@@ -36,7 +36,7 @@ sys.path[:0] = [
 ]
 
 import parallel_runner as PR  # noqa: E402
-from track_tools import frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
+from track_tools import DEFAULT_CONF, DEFAULT_IMGSZ, DEFAULT_TRACKER, assert_tracker_protocol_sha, frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
 
 
 
@@ -133,8 +133,8 @@ def _warmup_backends(
     n: int,
     *,
     model=None,
-    conf: float | None = None,
-    imgsz: int = 640,
+    conf: float | None = DEFAULT_CONF,
+    imgsz: int = DEFAULT_IMGSZ,
     device: str = "0",
 ) -> None:
     """Run each backend N times on the first frame before timing; discard all outputs."""
@@ -286,8 +286,8 @@ def make_object_backend(
     sequence_id: str,
     id_map: dict[int, str],
     ts_map: dict[int, int],
-    imgsz: int = 640,
-    tracker_name: str = "bytetrack",
+    imgsz: int = DEFAULT_IMGSZ,
+    tracker_name: str = DEFAULT_TRACKER,
 ) -> PR.Backend:
     state = {"index": 0}
 
@@ -441,7 +441,7 @@ def run_one_frame_aware(backend: PR.Backend, fr: PR.Frame) -> PR.Output:
 
 def _load_det(
     result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None,
-    tracker: str = "bytetrack", conf: float | None = None, imgsz: int = 640,
+    tracker: str = DEFAULT_TRACKER, conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ,
 ):
     from ultralytics import YOLO
     from vehicle_type_infer import VehicleTypeClassifier, resolve_weights
@@ -452,6 +452,7 @@ def _load_det(
     model_id = r["model"]
     task = "segment" if model_id.endswith("-seg") else "detect"
     tracker_yaml = _freeze_tracker(out_dir, tracker)
+    assert_tracker_protocol_sha(tracker_yaml, tracker)
     model = YOLO(str(weights))
     model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
     vt = None
@@ -550,9 +551,9 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     )
     ap.add_argument("--max-frames", type=int, default=None)
     ap.add_argument("--device", default="0")
-    ap.add_argument("--conf", type=float, default=None, help="omit for Ultralytics track default 0.1")
-    ap.add_argument("--imgsz", type=int, default=640)
-    ap.add_argument("--tracker", choices=("bytetrack", "botsort"), default="bytetrack")
+    ap.add_argument("--conf", type=float, default=DEFAULT_CONF, help="protocol v2 default from tracking_protocol_v2.json")
+    ap.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
+    ap.add_argument("--tracker", choices=("bytetrack", "botsort"), default=DEFAULT_TRACKER)
     ap.add_argument("--fusion-hook", default=None)
     ap.add_argument("--stale-ms", type=float, default=PR.STALE_MS_DEFAULT)
     return ap.parse_args(argv)

@@ -125,26 +125,30 @@ try {
     if ($Machine -eq 'machine_3_heavy') {
         if ($Kitti) {
             $Tools = Join-Path $Here 'track_tools.py'
-            $TrkDir = Join-Path $WorkDir "tracking_$Machine"   # fixed dir: a re-run resumes finished KITTI sequences
-            $TrkSrc = @('yolov8s-seg', 'yolov8s') | ForEach-Object { Join-Path $Results "result_$($_)_seed17.json" } | Where-Object { Test-Path $_ } | Select-Object -First 1
-            if ($TrkSrc) {
+            # tracking_protocol_v2: detect yolov8s + report_split -> tracking_v2_$Machine (never touch tracking_$Machine)
+            $TrkDir = Join-Path $WorkDir "tracking_v2_$Machine"
+            $TrkSrc = Join-Path $Results 'result_yolov8s_seed17.json'
+            $Proto = Join-Path $Pkg 'protocol/tracking_protocol_v2.json'
+            $ReportSeqs = & $Py -c "import json,pathlib; p=pathlib.Path(r'$Proto'); print(' '.join(json.loads(p.read_text(encoding='utf-8'))['evaluation']['report_split']))"
+            if (Test-Path $TrkSrc) {
                 if (-not (Test-Path (Join-Path $TrkDir 'tracking_metrics.json'))) {
-                    & $Py $Tools kitti-eval --result $TrkSrc --kitti $Kitti --out $TrkDir --device $Device
+                    & $Py $Tools kitti-eval --result $TrkSrc --kitti $Kitti --out $TrkDir --device $Device --sequences ($ReportSeqs -split ' ')
                     if ($LASTEXITCODE -ne 0) { throw 'KITTI tracking evaluation failed (re-run the same command to resume)' }
                 }
                 foreach ($m in @('yolov8s', 'yolov8s-seg')) {
                     $rj = Join-Path $Results "result_$($m)_seed17.json"
-                    if ((Test-Path $rj) -and -not (Test-Path (Join-Path $TrkDir "tracks\$m\track_frames.jsonl"))) {
-                        & $Py $Tools export --result $rj --images (Join-Path $Kitti 'training\image_02\0000') --sequence-id kitti_0000 --fps 10 --out (Join-Path $TrkDir "tracks\$m\track_frames.jsonl") --device $Device
+                    if ((Test-Path $rj) -and -not (Test-Path (Join-Path $TrkDir ("tracks/" + $m + "/track_frames.jsonl")))) {
+                        & $Py $Tools export --result $rj --images (Join-Path $Kitti 'training/image_02/0000') --sequence-id kitti_0000 --fps 10 --out (Join-Path $TrkDir ("tracks/" + $m + "/track_frames.jsonl")) --device $Device
                         if ($LASTEXITCODE -ne 0) { throw "track export failed for $m" }
                     }
                 }
                 $mk += @('--tracking', $TrkDir, '--tracks', (Join-Path $TrkDir 'tracks'))
             }
         } else {
-            Write-Warning 'No -Kitti: TRK-01 / OUT-01..03 stay PENDING (KITTI Tracking is in 00_SHARED_INTEGRATION.zip -> canonical\KITTI\Tracking).'
+            Write-Warning 'No -Kitti: TRK-01 / OUT-01..03 stay PENDING (KITTI Tracking is in 00_SHARED_INTEGRATION.zip -> canonical/KITTI/Tracking).'
         }
     }
+
     $Sub = Join-Path $WorkDir "handoff_${Machine}_$Stamp"
     & $Py (Join-Path $Here 'submission_tools.py') @mk --out $Sub
     if ($LASTEXITCODE -ne 0) { throw 'submission assembly failed' }

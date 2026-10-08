@@ -8,7 +8,11 @@ from typing import Callable
 
 from common import (ASSIGNMENT, BDD_CLASSES, DET_MODELS, FAIL, MACHINE_ROLES, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS,
                     ULTRALYTICS_PIN, DET_PACK_KEY, Result, accepted_protocol_shas, class_mapping, det_pack_sha, final_or_provisional, insseg_pack_sha, role_vt_models, vt_head, vt_pack_sha, VT_PROTOCOL,
-                    load_json, load_jsonl, role_models, schema_errors, sha256)
+                    TRACKING_PROTOCOL, load_json, load_jsonl, role_models, schema, schema_errors, sha256,
+                    tracking_detector_conf, tracking_detector_imgsz, tracking_report_split, tracking_tracker_config_sha,
+                    tracking_tracker_name)
+from jsonschema_lite import validate
+import copy
 
 T = THRESHOLDS
 
@@ -172,20 +176,70 @@ def seg_02(sub: Path, role: str) -> Result:
     return Result("SEG-02", FAIL if det else PASS, det + info)
 
 
+def _tracking_metrics_schema_errors(r: dict) -> list[str]:
+    """Allow botsort in addition to the frozen schema enum (contract file stays untouched)."""
+    sch = copy.deepcopy(schema("tracking_metrics_v1"))
+    sch.setdefault("properties", {}).setdefault("tracker", {})["enum"] = ["bytetrack", "botsort"]
+    return validate(r, sch)[:5]
+
+
 def trk_01(sub: Path, role: str) -> Result:
-    p, y = sub / "tracking" / "tracking_metrics.json", sub / "tracking" / "bytetrack.yaml"
+    p = sub / "tracking" / "tracking_metrics.json"
     if not p.is_file():
         return Result("TRK-01", PENDING, ["tracking/tracking_metrics.json missing"])
     r = load_json(p)
-    errs = schema_errors(r, "tracking_metrics_v1")
+    errs = _tracking_metrics_schema_errors(r)
     if errs:
         return Result("TRK-01", FAIL, errs)
+    tracker = r.get("tracker", "bytetrack")
+    if tracker not in ("bytetrack", "botsort"):
+        return Result("TRK-01", FAIL, [f"tracker {tracker!r} not bytetrack|botsort"])
+    y = sub / "tracking" / f"{tracker}.yaml"
     if not y.is_file():
-        return Result("TRK-01", FAIL, ["tracking/bytetrack.yaml (frozen tracker config) missing"])
-    if sha256(y) != r["tracker_config_sha256"]:
-        return Result("TRK-01", FAIL, ["tracker_config_sha256 != sha256(tracking/bytetrack.yaml)"])
+        return Result("TRK-01", FAIL, [f"tracking/{tracker}.yaml (frozen tracker config) missing"])
+    y_sha = sha256(y)
+    if y_sha != r["tracker_config_sha256"]:
+        return Result("TRK-01", FAIL, [f"tracker_config_sha256 != sha256(tracking/{tracker}.yaml)"])
     m = r["metrics"]
-    return Result("TRK-01", PASS, [f"IDF1 {m['IDF1']}, ID switches {m['ID_switches']}, MOTA {m['MOTA']}, HOTA {m['HOTA']}"])
+    proto = r.get("tracker_protocol")
+    if proto == "v2":
+        details_fail: list[str] = []
+        model_id = r.get("detector_model_id", "")
+        task = "segment" if str(model_id).endswith("-seg") else "detect"
+        if task != "detect":
+            details_fail.append(f"detector task {task!r} != detect (protocol v2)")
+        want_seqs = tracking_report_split()
+        if list(r.get("sequences") or []) != want_seqs:
+            details_fail.append(f"sequences != protocol report_split ({len(want_seqs)} seqs)")
+        if int(r.get("imgsz", -1)) != tracking_detector_imgsz():
+            details_fail.append(f"imgsz {r.get('imgsz')} != protocol {tracking_detector_imgsz()}")
+        if float(r.get("conf", -1)) != tracking_detector_conf():
+            details_fail.append(f"conf {r.get('conf')} != protocol {tracking_detector_conf()}")
+        if tracker != tracking_tracker_name():
+            details_fail.append(f"tracker {tracker!r} != protocol {tracking_tracker_name()!r}")
+        if y_sha != tracking_tracker_config_sha():
+            details_fail.append("yaml sha != protocol tracker.config_sha256")
+        if "metrics_kitti_filtered" not in r:
+            details_fail.append("metrics_kitti_filtered missing")
+        if details_fail:
+            return Result("TRK-01", FAIL, details_fail)
+        mf = r["metrics_kitti_filtered"]
+        return Result(
+            "TRK-01", PASS,
+            [f"protocol v2: IDF1_kitti_filtered {mf.get('IDF1')}, MOTA_kitti_filtered {mf.get('MOTA')}, "
+             f"ID_switches {mf.get('ID_switches')}; raw IDF1 {m['IDF1']}, MOTA {m['MOTA']}"],
+        )
+    # Legacy v1: bytetrack, no tracker_protocol
+    if tracker == "bytetrack" and proto is None:
+        return Result(
+            "TRK-01", PASS,
+            [f"IDF1 {m['IDF1']}, ID switches {m['ID_switches']}, MOTA {m['MOTA']}, HOTA {m['HOTA']}; "
+             f"legacy v1 (superseded by tracking_protocol_v2)"],
+        )
+    return Result(
+        "TRK-01", PASS,
+        [f"IDF1 {m['IDF1']}, ID switches {m['ID_switches']}, MOTA {m['MOTA']}, HOTA {m['HOTA']}"],
+    )
 
 
 def _track_files(base: Path) -> dict[str, Path]:
