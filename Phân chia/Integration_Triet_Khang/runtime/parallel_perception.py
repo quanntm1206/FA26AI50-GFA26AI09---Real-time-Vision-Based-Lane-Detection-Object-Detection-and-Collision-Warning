@@ -462,20 +462,21 @@ def run_one_frame_aware(backend: PR.Backend, fr: PR.Frame) -> PR.Output:
 def _load_det(
     result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None,
     tracker: str = DEFAULT_TRACKER, conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ,
-    half: bool | None = None, vt_mode: str = "track",
+    half: bool | None = None, vt_mode: str = "track", det_engine: Path | None = None,
 ):
-    from ultralytics import YOLO
-    from vehicle_type_infer import VehicleTypeClassifier, VehicleTypeTrackVoter, resolve_weights
+    from vehicle_type_infer import VehicleTypeClassifier, VehicleTypeTrackVoter, load_yolo_weights
     from track_tools import DEFAULT_HALF, effective_conf, _freeze_tracker
 
     r = json.loads(result_json.read_text(encoding="utf-8"))
-    weights = resolve_weights(result_json, r)
-    model_id = r["model"]
-    task = "segment" if model_id.endswith("-seg") else "detect"
     tracker_yaml = _freeze_tracker(out_dir, tracker)
     assert_tracker_protocol_sha(tracker_yaml, tracker)
-    model = YOLO(str(weights))
+    model, model_id, task, engine_meta = load_yolo_weights(
+        result_json, r, engine=det_engine, protocol_imgsz=DEFAULT_IMGSZ,
+    )
     model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
+    if engine_meta is not None:
+        model_meta["engine_sha256"] = engine_meta["engine_sha256"]
+        model_meta["engine_built_on"] = engine_meta["engine_built_on"]
     use_half = DEFAULT_HALF if half is None else bool(half)
     if vt_mode not in ("track", "frame"):
         raise SystemExit(f"--vt-mode must be track|frame, got {vt_mode!r}")
@@ -508,6 +509,9 @@ def _load_det(
         "conf": effective_conf(conf),
         "half": use_half,
     }
+    if engine_meta is not None:
+        det_meta["engine_sha256"] = engine_meta["engine_sha256"]
+        det_meta["engine_built_on"] = engine_meta["engine_built_on"]
     return model, tracker_yaml, model_meta, vt, det_meta, vt_meta, task
 
 def _frame_iter_images(
@@ -558,6 +562,8 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--vt-car-result", type=Path, default=None)
     ap.add_argument("--vt-truck-result", type=Path, default=None)
     ap.add_argument("--mask-result", type=Path, default=None, help="result_yolov8s-seg_seed17.json (protocol v2 mask_attach worker)")
+    ap.add_argument("--det-engine", type=Path, default=None, help="optional TensorRT .engine for detector")
+    ap.add_argument("--mask-engine", type=Path, default=None, help="optional TensorRT .engine for mask model")
     ap.add_argument("--lane-roles", type=Path, default=None)
     ap.add_argument("--onnx-dir", type=Path, default=None)
     ap.add_argument("--camera", type=Path, default=None)
@@ -622,6 +628,7 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
             conf=args.conf,
             imgsz=args.imgsz,
             vt_mode=args.vt_mode,
+            det_engine=getattr(args, "det_engine", None),
         )
         backends.append(
             make_object_backend(
@@ -667,7 +674,9 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
         # expect_task / model_id from det already loaded
         det_model_id = (det_meta or {}).get("model_id") or ""
         reject_mask_result_for_seg_detector(det_model_id, Path(args.mask_result))
-        mask_prov = MaskProvider(Path(args.mask_result), device=args.device)
+        mask_prov = MaskProvider(
+            Path(args.mask_result), device=args.device, engine=getattr(args, "mask_engine", None),
+        )
         mask_meta = mask_prov.meta()
         backends.append(make_mask_backend(mask_prov, id_map=id_map))
 
@@ -859,7 +868,9 @@ def _run_cli(argv: list[str] | None = None) -> int:
         ) = _build_backends(args, sequence_id, id_map, tracker_tmpdir)
         mask_b = next((b for b in backends if b.name == "mask"), None)
         mask_meta = None if mask_b is None else {
-            k: mask_b.info.get(k) for k in ("model_id", "weights_sha256", "imgsz", "conf")
+            k: mask_b.info.get(k)
+            for k in ("model_id", "weights_sha256", "imgsz", "conf", "engine_sha256", "engine_built_on")
+            if mask_b.info.get(k) is not None or k in ("model_id", "weights_sha256", "imgsz", "conf")
         }
         state["lane_model_info"] = lane_model_info
         unknown = set(every) - {b.name for b in backends}
