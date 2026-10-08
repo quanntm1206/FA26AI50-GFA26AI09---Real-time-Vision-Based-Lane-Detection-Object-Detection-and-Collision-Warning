@@ -23,6 +23,7 @@ PKG = RUNTIME.parent
 sys.path[:0] = [str(PKG / "machine"), str(RUNTIME), str(PKG / "gates")]
 
 from track_tools import DEFAULT_CONF, DEFAULT_IMGSZ, DEFAULT_TRACKER, assert_tracker_protocol_sha, frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
+from two_wheeler import TwoWheelerGrouper  # noqa: E402
 
 
 def _git_revision() -> str | None:
@@ -280,6 +281,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--conf", type=float, default=DEFAULT_CONF, help="protocol v2 default from tracking_protocol_v2.json")
     ap.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
     ap.add_argument("--tracker", choices=("bytetrack", "botsort"), default=DEFAULT_TRACKER)
+    ap.add_argument("--two-wheeler", choices=("on", "off"), default="on",
+                    help="emit track_frame two_wheelers[] grouping (default on)")
     ap.add_argument("--vt-mode", choices=("track", "frame"), default="track",
                     help="vehicle_type: track-level voting (default) or per-frame")
     ap.add_argument("--overlay", action="store_true")
@@ -330,6 +333,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
     tracker_tmpdir = None
     mask_prov = None
     mask_meta = None
+    tw_grouper = TwoWheelerGrouper() if args.two_wheeler == "on" else None
     if args.det_result is not None:
         try:
             tracker_tmpdir = Path(tempfile.mkdtemp(prefix="perception_tracker_"))
@@ -384,6 +388,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
                     model, tracker, bgr, frame_id, ts, sequence_id, n_frames,
                     model_meta, vt, args.conf, args.device,
                     imgsz=args.imgsz, tracker=args.tracker,
+                    two_wheeler=tw_grouper,
                 )
                 object_ms.append((time.perf_counter() - t0) * 1000.0)
                 if mask_prov is not None:
@@ -500,6 +505,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "tracker": (None if args.det_result is None else args.tracker),
         "half": (None if args.det_result is None else (det_meta or {}).get("half")),
         "vehicle_type_mode": (None if vt_meta is None else vt_meta.get("mode")),
+        "two_wheeler": args.two_wheeler,
     }
     man_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
