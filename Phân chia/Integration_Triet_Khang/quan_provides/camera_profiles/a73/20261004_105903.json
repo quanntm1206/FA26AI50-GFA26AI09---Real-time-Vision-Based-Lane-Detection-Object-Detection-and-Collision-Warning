@@ -1,0 +1,42 @@
+{
+  "schema": "camera-profile-v1",
+  "camera_id": "a73_20261004_105903",
+  "image_width": 1920,
+  "image_height": 1080,
+  "fx": 1278.315703125,
+  "fy": 1278.315703125,
+  "cx": 960.0,
+  "cy": 540.0,
+  "distortion_coefficients": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "camera_height_m": 1.5,
+  "camera_pitch_deg": 0.6,
+  "camera_yaw_deg": 0.0,
+  "camera_roll_deg": 0.61,
+  "camera_offset_from_vehicle_center_m": 0.0,
+  "calibration_method": "A73 sensor intrinsics scaled to 1920x1080 + centre principal point + pitch self-calibrated from lane parallelism + user height estimate 1.5 m",
+  "calibration_error": 0.0,
+  "calibration_valid": false,
+  "source": "A73 RAW session 20261004_105903; height_source=user estimate 2026-10-08",
+  "notes": "Assumptions:\n- active_array width 4000 px; video 1920x1080; scale=0.48\n- centred 16:9 crop of 4:3 active array; crop_height=2250.0\n- camera.json cx=cy=0 treated as unknown -> principal point at video centre\n- distortion coefficients set to zeros (unknown)\n- gravity_pitch_deg_median=2.95 (raw from frames.csv); camera_pitch_deg = gravity * pitch_sign(1.0)\n- camera_roll_deg = median gravity roll for speed_mps>3 -> 0.61\n- camera_height_m=1.5 from: user estimate 2026-10-08\n- camera_yaw_deg=0; offset_from_vehicle_center_m=0 (windshield centre / forward)\n- calibration_valid=false (not a surveyed calibration)\n- vehicle_setup.json present: vehicle_setup.json | 2026-10-08: pitch self-calibrated (see pitch_calibration); height still an estimate -> absolute metres carry ~+-7 % scale uncertainty (1.4-1.6 m); calibration_valid stays false until height/intrinsics are measured.",
+  "gravity_pitch_deg_median": 2.95,
+  "pitch_calibration": {
+    "method": "lane-parallelism self-calibration: per frame, the pitch that makes CLRNet ego boundaries parallel on the ground (width at 25 m / width at 10 m = 1 +- 0.05); session median",
+    "frames_used": 43,
+    "pitch_fit_iqr_deg": [
+      0.45,
+      0.7
+    ],
+    "gravity_pitch_median_deg": 2.95,
+    "gravity_minus_fit_deg": 2.35,
+    "per_frame_rule": "camera_pitch(t) = gravity_pitch(t) - gravity_minus_fit_deg (series in <session>_pitch_series.csv)",
+    "lane_width_at_10m_with_fit_m": 3.82,
+    "date": "2026-10-08",
+    "by": "Claude"
+  }
+}

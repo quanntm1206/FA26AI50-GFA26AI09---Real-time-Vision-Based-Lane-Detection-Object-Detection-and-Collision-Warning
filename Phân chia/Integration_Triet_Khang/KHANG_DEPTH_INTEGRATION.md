@@ -46,6 +46,25 @@ range_from_size = f_px * prior_dim / box_dim_px      # dùng CHIỀU RỘNG khi 
 
 **Track-level voting (mặc định, `--vt-mode track`):** mỗi `track_id` được classify frame đầu và tối đa mỗi 5 lần xuất hiện; dừng khi 3 quyết định non-null cùng nhãn. Giá trị ghi ra = nhãn có tổng confidence lớn nhất (confidence = trung bình của nhãn đó); chưa có quyết định → `null`. Đổi nhãn detector car↔truck thì reset vote; track không thấy 60 frame thì quên. `--vt-mode frame` = classify từng frame như trước. Contract field vẫn chỉ `label` / `confidence` / `model_id`.
 
+
+
+## 4b. Cách dùng `two_wheelers` (nhóm rider + xe hai bánh) — 2026-10-08
+
+Contract `track_frame_v1` (v1.1) có thể kèm mảng tuỳ chọn `two_wheelers[]` (xem `contracts/class_mapping_v2.json`). Mỗi phần tử là **một đơn vị** rider+motorcycle/bicycle (hoặc xe đỗ / rider thiếu xe):
+
+| Trường | Dùng cho fusion |
+|---|---|
+| `bbox_xyxy_px` | box hợp (union) — IoU / che khuất |
+| `contact_point_px` | **điểm chạm mặt đường của VEHICLE** nếu có, không phải rider; thiếu vehicle thì đáy union |
+| `subtype` | `motorcycle` / `bicycle` / `unknown` — **gợi ý prior**; trên xe máy VN nhãn BDD `bicycle` hay sai → ưu tiên prior scooter/motorcycle khi không chắc |
+| `ridden` | chọn `two_wheeler_units.motorcycle_ridden` vs `motorcycle_parked` (tương tự bicycle_*) trong `size_prior_v1` |
+| `track_id` / `group_id` | range/TTC **theo unit**, không tính hai lần cho rider và xe |
+| `member_indices` | chỉ số vào `detections[]` (vẫn giữ broad_class v1 trên từng detection) |
+
+Bật/tắt khi xuất: `track_tools export --two-wheeler on|off` (mặc định **on**); runtime: `--two-wheeler on|off`. Ghi vào `run_manifest.json` / `tracking_metrics.json` field `two_wheeler`.
+
+Size prior: điền `contracts/size_prior_v1.template.json` → `two_wheeler_units` (`motorcycle_ridden`, `motorcycle_parked`, `bicycle_ridden`, `bicycle_parked`). Cue size cho unit: dùng prior unit, không cộng rider+xe.
+
 ## 5. Kiểm và nộp
 ```bash
 python gates/gate_env.py --out <sub>/env/gate_env.json

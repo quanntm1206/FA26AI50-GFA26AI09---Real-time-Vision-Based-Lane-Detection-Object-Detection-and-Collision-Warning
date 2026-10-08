@@ -69,6 +69,7 @@ At least one of `--det-result` / `--lane-roles` is required (object-only or lane
 Object tracking flags (defaults from `protocol/tracking_protocol_v2.json`): `--conf` (default 0.25),
 `--imgsz` (default 960), `--tracker` (`bytetrack`|`botsort`, default botsort). Values are written into
 `run_manifest.json` (`imgsz` / `conf` / `tracker` and `models.det`). See `../machine/TRACKING.md`.
+`--two-wheeler on|off` (default **on**): after tracking, emit optional `two_wheelers[]` on each track-frame row (rider/pedestrian + motorcycle/bicycle unit; see `../contracts/class_mapping_v2.json`). Recorded in `run_manifest.json` as `two_wheeler`. Fusion should range/TTC per unit using the vehicle contact point and `size_prior` `two_wheeler_units` (VN: treat `subtype` as a hint only).
 `--mask-result result_yolov8s-seg_seed17.json` (detect detectors only): run the seg model with protocol v2 `masks.inference` (`predict`, never `track`) and attach masks to tracked boxes (same BDD label, IoU ≥ 0.5, greedy one-to-one; polygon clipped to the det box). Rejected if the detector is itself `-seg` (keep its own masks). Mask latency goes to `timing_ms.mask_p50/p95` and `models.mask` in `run_manifest.json` — never into `timing_ms.postprocess` of the track row.
 `--out-dir` must not already exist; the tool writes `<out-dir>.partial/` then renames on success.
 Empty image folders fail before any output directory is created.
@@ -83,7 +84,7 @@ Video timestamps use `CAP_PROP_POS_MSEC` when > 0; otherwise `index / fps` with 
 
 | File | Schema |
 |------|--------|
-| `track_frames.jsonl` | `track-frame-v1` (ByteTrack + optional `vehicle_type`) |
+| `track_frames.jsonl` | `track-frame-v1` (ByteTrack + optional `vehicle_type` + optional `two_wheelers`) |
 | `lane_frames.jsonl` | `lane-frame-v1` |
 | `run_manifest.json` | `perception-run-v1` (models, timing p50/p95, sha256 of stream/overlay outputs — not of itself) |
 | `overlay.mp4` | only with `--overlay` (boxes `label#track_id`, ego lane polylines) |
@@ -96,6 +97,7 @@ same decoded frame, so IDs and timestamps match 1:1 when both models are enabled
 ## Caveats
 
 - Lane is validated on **CULane only** (see Lane runtime section above); not validated on this team's real video.
+- Optional `two_wheelers[]`: one fusion unit per rider+bike group; use vehicle `contact_point_px` and `two_wheeler_units` size prior. `subtype` is a hint only on Vietnamese scooters.
 - `vehicle_type` may be JSON `null` (unknown / below threshold) → fusion should fall back to the class-level size prior.
 - Default `--vt-mode track`: classify each car/truck track on its first frame, then at most once every 5 appearances; stop after 3 agreeing non-null decisions. Output is the label with largest summed confidence (mean conf of that label); null until the first kept decision. Detector label car↔truck resets votes; tracks unseen for 60 frames are forgotten. `--vt-mode frame` keeps the old per-frame classify. Mode + params go to `run_manifest.json` (`vehicle_type_mode` / `models.vehicle_type`).
 - Detector `model.track` and vehicle_type `predict` use FP16 when `tracking_protocol_v2.detector.inference.half` is true (recorded as `half` in `run_manifest.json` / `models.det`; Ultralytics ignores half on CPU).

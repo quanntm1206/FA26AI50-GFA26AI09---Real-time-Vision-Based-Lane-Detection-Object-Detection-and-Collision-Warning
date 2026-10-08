@@ -6,7 +6,8 @@
   "rules": [
     "every value must be a positive number in metres; sigma = 1 standard deviation of the class population, not a guess",
     "citation must name a verifiable source (dataset statistics such as KITTI/nuScenes 3D box stats, or a published standard) with URL and access date",
-    "do NOT tune priors on the CARLA evaluation set used for distance_eval.json"
+    "do NOT tune priors on the CARLA evaluation set used for distance_eval.json",
+    "two_wheeler_units: fill L/W/H/sigma for motorcycle_ridden / motorcycle_parked / bicycle_ridden / bicycle_parked (same citation rule as classes). Fusion should size-range a track_frame two_wheelers[] unit from the matching key (ridden + subtype); VN bicycle labels are unreliable — prefer motorcycle_* when subtype is unknown on scooters."
   ],
   "classes": {
     "car": {
@@ -90,6 +91,36 @@
       "citation": ""
     },
     "heavy_truck": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    }
+  },
+  "two_wheeler_units": {
+    "motorcycle_ridden": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "motorcycle_parked": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "bicycle_ridden": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "bicycle_parked": {
       "length_m": null,
       "width_m": null,
       "height_m": null,
