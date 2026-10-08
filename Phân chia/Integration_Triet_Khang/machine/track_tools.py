@@ -17,6 +17,7 @@ import sys
 import time
 from collections import defaultdict
 from pathlib import Path
+from typing import Callable
 
 import numpy as np
 
@@ -114,11 +115,14 @@ def object_frame_record(
     model, tracker_yaml, img, frame_id, timestamp_ns, sequence_id, frame_index, model_meta, vt, conf, device,
     imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER, half: bool | None = None,
     two_wheeler: TwoWheelerGrouper | None = None,
+    vt_filter: Callable[[dict], bool] | None = None,
 ) -> dict:
     """One track-frame-v1 row from a BGR frame (tracker via ultralytics; optional vehicle_type).
 
     conf=None means do not pass conf to model.track (Ultralytics default 0.1 for tracking).
     half defaults to tracking_protocol_v2 detector.inference.half (Ultralytics ignores half on CPU).
+    vt_filter: when set, only detections with vt_filter(det) True are passed to vt.classify_frame
+    (order preserved); others get vehicle_type=None. Default None = classify all (unchanged).
     """
     h, w = img.shape[:2]
     task = model_meta["task"]
@@ -137,12 +141,20 @@ def object_frame_record(
         for box, c, k, tid, poly in zip(res.boxes.xyxy.tolist(), res.boxes.conf.tolist(), res.boxes.cls.tolist(), ids, polys):
             dets.append(detection_record(res.names[int(k)], c, box, tid, poly, w, h))
         if vt is not None:  # optional 2nd stage: body type for car/truck boxes (None = unknown -> class prior)
-            if getattr(vt, "track_aware", False):
-                fields = vt.classify_frame(img, [(d["label"], d["bbox_xyxy_px"], d["track_id"]) for d in dets])
+            if vt_filter is None:
+                selected = list(enumerate(dets))
             else:
-                fields = vt.classify_frame(img, [(d["label"], d["bbox_xyxy_px"]) for d in dets])
-            for d, f in zip(dets, fields):
-                d["vehicle_type"] = f
+                selected = [(i, d) for i, d in enumerate(dets) if vt_filter(d)]
+            for d in dets:
+                d["vehicle_type"] = None
+            if selected:
+                if getattr(vt, "track_aware", False):
+                    items = [(d["label"], d["bbox_xyxy_px"], d["track_id"]) for _, d in selected]
+                else:
+                    items = [(d["label"], d["bbox_xyxy_px"]) for _, d in selected]
+                fields = vt.classify_frame(img, items)
+                for (i, _d), f in zip(selected, fields):
+                    dets[i]["vehicle_type"] = f
     row = {
         "schema": "track-frame-v1", "frame_id": frame_id, "timestamp_ns": timestamp_ns,
         "image_wh": [w, h], "source": {"sequence_id": sequence_id, "frame_index": frame_index},

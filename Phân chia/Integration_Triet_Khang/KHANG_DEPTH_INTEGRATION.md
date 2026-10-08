@@ -65,6 +65,53 @@ Bật/tắt khi xuất: `track_tools export --two-wheeler on|off` (mặc định
 
 Size prior: điền `contracts/size_prior_v1.template.json` → `two_wheeler_units` (`motorcycle_ridden`, `motorcycle_parked`, `bicycle_ridden`, `bicycle_parked`). Cue size cho unit: dùng prior unit, không cộng rider+xe.
 
+
+
+## Ego corridor (corridor_frame_v1)
+
+Sequential (`perception_runtime.py --camera-profile`) and parallel (`parallel_perception.py --camera`)
+can emit `corridor_frames.jsonl` / `parallel/corridor_frames.jsonl` when det + lane + camera are all set
+(`--corridor on`, default). Each row is `corridor_frame_v1`:
+
+- `corridor.source` / `confidence` / `width_m` / `width_source` / `centerline_coeffs` / `adjacent_*` / `age_ms`
+- `polygons_ground_m.ego` (+ optional `adj_left` / `adj_right`)
+- `assignments[]` with `bin` ∈ {ego, adj_left, adj_right, watch, outside, unknown}, lateral/longitudinal, straddling
+
+Fusion hook (`frame_info["corridor"]`) rule:
+
+- **TTC** for `bin == ego`
+- **TTC + cut-in watch** for `adj_*` and `straddling`
+- **watch** = VRU / predicted entry into the corridor
+- `source` in {`virtual`} or adjacent `assumed` are **not measured** → degrade; never escalate warnings on them alone
+
+`--roi-mode skip-extras` skips vehicle_type for tracks whose previous-frame bin was `outside`.
+
+How the corridor behaves (`runtime/ego_corridor.py`):
+
+- `detected`: CLRNet ego boundaries valid -> width / centre line (quadratic, x 5-40 m) measured, EMA 0.3, outliers
+  (width outside 2.5-4.5 m, jump > 0.5 m/frame) rejected. Adjacent lane = an extra CLRNet line one lane-width beyond
+  the ego boundary (3 lanes A|B|C: in A only B is checked, in B both, in C only B); no such line -> `none`.
+- `held` (lanes lost <= 2 s): last shape kept, confidence 0.9 -> 0.3.
+- `virtual` (> 2 s, or never seen): straight lane at the session-median offset/heading and width (cold start: camera
+  profile sidecar `lane_width_prior_m`, else 3.5 m), adjacent `assumed`, confidence 0.2.
+- Confidences are halved when the camera profile has `calibration_valid: false` (all A73 profiles today).
+- Only road users get a bin (traffic signs/lights are skipped). Objects are binned up to 150 m (confidence x0.5 beyond
+  80 m). A contact point above the horizon -> `unknown` (`NO_GROUND_CONTACT`), or `outside` (`FAR_BY_SIZE`) when the
+  box height proves > 150 m. `watch` = VRU within one more lane-width (x <= 40 m) or any object whose lateral velocity
+  predicts entry into ego/adjacent within 2 s.
+- The corridor is only as good as the camera profile: A73 yaw was self-calibrated on 2026-10-09 (was 0, real
+  2.4-4.3 deg -> ~2.5 m lateral error at 40 m). Height 1.5 m is still an estimate (+-7 % on all metres).
+
+Evidence (2026-10-09, scripts `machine/exp/corridor_*.py`, results in
+`E:/FA26AI71_Quan/artifacts/lane/a73_drive_20261004/corridor_v1` and `E:/FA26AI71_Quan/artifacts/object/corridor_v1`):
+
+| Question | Data | Result | Decision |
+|---|---|---|---|
+| Lanes lost: corridor error (ego boundary at 20 m, median / p90) | A73, 4 x 300 s @10 fps, CLRNet, lanes hidden 0.5-5 s | hold_shape 0.5 s 0.08/0.21 m, 2 s 0.18/0.48 m; virtual median pose 0.21/0.54 m at any age; IMU-yaw propagation 2 s 0.28/0.68 m; straight 2 s 0.23/0.61 m | hold 2 s, then virtual median pose; IMU propagation not used |
+| Crop the detector input to the corridor? | KITTI tracking 0000-0010 (8694 GT), yolov8s | recall inside corridor+watch: full 0.932, crop@960 0.915, crop@640 0.891; VRU 0.616 / 0.594 / 0.518; det ms p50 7.0 / 5.9 / 5.7 | crop rejected (rule: lose <= 0.5 pt): detection always full frame |
+| `skip-extras` saving | A73 1500 frames, yolov8s + vehicle_type | object ms p50 14.83 (tag) vs 14.90; vehicle_type differs on 2.5 % of rows | default `tag` |
+| Corridor cost | A73 replay | 0.73 ms p50 / 0.83 ms p95 per frame (CPU) | within the 1 ms budget |
+
 ## 5. Kiểm và nộp
 ```bash
 python gates/gate_env.py --out <sub>/env/gate_env.json

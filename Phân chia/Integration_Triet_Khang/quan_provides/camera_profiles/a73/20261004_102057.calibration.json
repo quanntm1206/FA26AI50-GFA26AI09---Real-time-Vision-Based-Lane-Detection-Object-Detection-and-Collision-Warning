@@ -1,0 +1,24 @@
+{
+  "schema": "camera-profile-calibration-sidecar-v1",
+  "camera_id": "a73_20261004_102057",
+  "profile_file": "20261004_102057.json",
+  "gravity_pitch_deg_median": 6.165,
+  "pitch_calibration": {
+    "method": "no fittable frame in this session (no fast daytime frames with both ego boundaries); pitch = gravity median - median offset of the other 14 sessions",
+    "gravity_pitch_median_deg": 6.165,
+    "gravity_minus_fit_deg": 2.65,
+    "offset_from_sessions": 14,
+    "date": "2026-10-08",
+    "by": "Claude"
+  },
+  "yaw_calibration": {
+    "method": "lane-heading self-calibration: CLRNet ego-lane centre line fitted on the ground plane with yaw=0; the car drives parallel to its lane on average, so camera_yaw_deg = -atan(median heading). Frames: eval_split grid frames, day, speed > 30 km/h. Sign checked: +4.16 deg turns median heading -0.0725 -> 0.0002 on 20261004_084053.",
+    "frames_used": 11,
+    "fallback": "too few lane frames; median of the same-mount morning sessions (082052-100056)",
+    "cross_check": "continuous 10 fps CLRNet windows (corridor_v1/lane_seq) gave 4.16/4.28/3.13/3.23 deg for 084053/094055/111903/124656",
+    "date": "2026-10-09",
+    "by": "Claude"
+  },
+  "lane_width_prior_m": 3.82,
+  "lane_width_prior_source": "median over all 2026-10-04 sessions (too few frames in this session); scales with camera_height_m (1.5 m estimate, +-7 %)"
+}
