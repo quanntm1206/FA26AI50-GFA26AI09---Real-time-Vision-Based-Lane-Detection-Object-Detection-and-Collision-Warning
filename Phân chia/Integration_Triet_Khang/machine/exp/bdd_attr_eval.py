@@ -229,7 +229,7 @@ def run_attr_eval(
             safe = val.replace("/", "_").replace(" ", "_")
             tag = f"{attr}__{safe}"
             yaml_path = write_subset_yaml(det_root, work, tag, paths)
-            metrics = model.val(data=str(yaml_path), imgsz=imgsz, half=True, batch=16, verbose=False)
+            metrics = model.val(data=str(yaml_path), imgsz=imgsz, half=True, batch=16, workers=2, verbose=False)
             results["subsets"][attr][val] = {
                 "n_images": len(paths),
                 "per_class": metrics_per_class(metrics, names),

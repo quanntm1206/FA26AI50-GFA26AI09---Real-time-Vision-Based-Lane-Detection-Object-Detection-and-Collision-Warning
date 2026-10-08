@@ -73,7 +73,7 @@ def _make_botsort_yaml(weights: Path, tmp_dir: Path, reid_weights: str) -> Path:
         raise SystemExit(f"botsort.yaml not found at {src}")
     cfg = yaml.safe_load(src.read_text(encoding="utf-8"))
     cfg["with_reid"] = True
-    cfg["model"] = reid_weights
+    cfg["model"] = "auto"  # Ultralytics BoT-SORT ReID: "auto" = reuse detector features (boxmot OSNet weights do not apply here)
     tmp_dir.mkdir(parents=True, exist_ok=True)
     out_yaml = tmp_dir / "botsort_reid.yaml"
     out_yaml.write_text(yaml.dump(cfg), encoding="utf-8", newline=chr(10))

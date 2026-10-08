@@ -234,10 +234,11 @@ def test_build_seqmap(tmp_path):
 def test_extract_metrics_returns_dict():
     # Simulate a TrackEval result structure
     fake_hota = np.array([0.5, 0.6, 0.7])
+    # real TrackEval layout at output_res[dataset][tracker]["COMBINED_SEQ"][class] = {metric: {field: value}}
     fake_result = {
-        "HOTA": {"COMBINED_SEQ": {"HOTA": fake_hota, "DetA": fake_hota, "AssA": fake_hota}},
-        "CLEAR": {"COMBINED_SEQ": {"MOTA": 0.65}},
-        "Identity": {"COMBINED_SEQ": {"IDF1": 0.70}},
+        "HOTA": {"HOTA": fake_hota, "DetA": fake_hota, "AssA": fake_hota},
+        "CLEAR": {"MOTA": 0.65},
+        "Identity": {"IDF1": 0.70},
     }
     m = TE.extract_metrics(fake_result, "Car")
     assert abs(m["HOTA"] - float(np.mean(fake_hota))) < 1e-6

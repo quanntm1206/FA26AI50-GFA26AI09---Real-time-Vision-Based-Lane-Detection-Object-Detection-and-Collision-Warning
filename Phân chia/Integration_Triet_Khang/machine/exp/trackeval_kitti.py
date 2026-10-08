@@ -63,7 +63,7 @@ def extract_metrics(te_result: dict, kitti_class: str) -> dict:
     import numpy as np
     out: dict = {}
     for metric_name in ("HOTA", "CLEAR", "Identity"):
-        sub = te_result.get(metric_name, {}).get("COMBINED_SEQ", {})
+        sub = te_result.get(metric_name, {})  # already the COMBINED_SEQ / class level (see run_trackeval)
         if metric_name == "HOTA":
             hota_arr = sub.get("HOTA", None)
             deta_arr = sub.get("DetA", None)
@@ -166,7 +166,8 @@ def run_trackeval(
     te_result, _ = evaluator.evaluate([dataset], metrics_list)
     per_class: dict[str, dict] = {}
     for kls in KITTI_CLASSES:
-        per_class[kls] = extract_metrics(te_result[name][kls], kls)
+        # TrackEval layout: output_res[dataset][tracker][sequence|"COMBINED_SEQ"][class][metric][field]
+        per_class[kls] = extract_metrics(te_result[dataset.get_name()][name]["COMBINED_SEQ"][kls.lower()], kls)
     doc = {
         "dataset": "KITTI Tracking",
         "split": "training",
