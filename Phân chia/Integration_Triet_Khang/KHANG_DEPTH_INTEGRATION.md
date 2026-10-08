@@ -44,6 +44,8 @@ range_from_size = f_px * prior_dim / box_dim_px      # dùng CHIỀU RỘNG khi 
 Đưa vào `adas_baselines.depth.geometric.estimate_size_range` (đã có) rồi `fuse_range_cues` cùng depth + ground-contact.
 `vehicle_type` = null là bình thường (box nhỏ, ban đêm, không chắc) — không được đoán thay.
 
+**Track-level voting (mặc định, `--vt-mode track`):** mỗi `track_id` được classify frame đầu và tối đa mỗi 5 lần xuất hiện; dừng khi 3 quyết định non-null cùng nhãn. Giá trị ghi ra = nhãn có tổng confidence lớn nhất (confidence = trung bình của nhãn đó); chưa có quyết định → `null`. Đổi nhãn detector car↔truck thì reset vote; track không thấy 60 frame thì quên. `--vt-mode frame` = classify từng frame như trước. Contract field vẫn chỉ `label` / `confidence` / `model_id`.
+
 ## 5. Kiểm và nộp
 ```bash
 python gates/gate_env.py --out <sub>/env/gate_env.json
