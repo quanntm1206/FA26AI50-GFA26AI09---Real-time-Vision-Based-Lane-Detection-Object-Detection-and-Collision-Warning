@@ -36,7 +36,7 @@ sys.path[:0] = [
 ]
 
 import parallel_runner as PR  # noqa: E402
-from track_tools import frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
+from track_tools import DEFAULT_CONF, DEFAULT_IMGSZ, DEFAULT_TRACKER, assert_tracker_protocol_sha, frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
 
 
 
@@ -133,7 +133,8 @@ def _warmup_backends(
     n: int,
     *,
     model=None,
-    conf: float = 0.25,
+    conf: float | None = DEFAULT_CONF,
+    imgsz: int = DEFAULT_IMGSZ,
     device: str = "0",
 ) -> None:
     """Run each backend N times on the first frame before timing; discard all outputs."""
@@ -142,8 +143,11 @@ def _warmup_backends(
     for b in backends:
         if b.name == "object" and model is not None:
             bgr = _rgb_to_bgr(first.image)
+            pred_kw = dict(imgsz=imgsz, device=device, verbose=False)
+            if conf is not None:
+                pred_kw["conf"] = conf
             for _ in range(n):
-                model.predict(bgr, imgsz=640, conf=conf, device=device, verbose=False)
+                model.predict(bgr, **pred_kw)
             model.predictor = None
         else:
             infer_frame = getattr(b, "_infer_frame", None)
@@ -277,11 +281,13 @@ def make_object_backend(
     tracker: Path,
     model_meta: dict[str, Any],
     vt,
-    conf: float,
+    conf: float | None,
     device: str,
     sequence_id: str,
     id_map: dict[int, str],
     ts_map: dict[int, int],
+    imgsz: int = DEFAULT_IMGSZ,
+    tracker_name: str = DEFAULT_TRACKER,
 ) -> PR.Backend:
     state = {"index": 0}
 
@@ -299,7 +305,8 @@ def make_object_backend(
         idx = state["index"]
         state["index"] = idx + 1
         return object_frame_record(
-            model, tracker, bgr, fid, int(fr.timestamp_ns), sequence_id, idx, model_meta, vt, conf, device
+            model, tracker, bgr, fid, int(fr.timestamp_ns), sequence_id, idx, model_meta, vt, conf, device,
+            imgsz=imgsz, tracker=tracker_name,
         )
 
     # Custom Backend that uses Frame-aware infer via run_one monkeypatch pattern:
@@ -432,15 +439,20 @@ def run_one_frame_aware(backend: PR.Backend, fr: PR.Frame) -> PR.Output:
 
 
 
-def _load_det(result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None):
+def _load_det(
+    result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None,
+    tracker: str = DEFAULT_TRACKER, conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ,
+):
     from ultralytics import YOLO
     from vehicle_type_infer import VehicleTypeClassifier, resolve_weights
+    from track_tools import effective_conf, _freeze_tracker
 
     r = json.loads(result_json.read_text(encoding="utf-8"))
     weights = resolve_weights(result_json, r)
     model_id = r["model"]
     task = "segment" if model_id.endswith("-seg") else "detect"
-    tracker = frozen_tracker_yaml(out_dir)
+    tracker_yaml = _freeze_tracker(out_dir, tracker)
+    assert_tracker_protocol_sha(tracker_yaml, tracker)
     model = YOLO(str(weights))
     model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
     vt = None
@@ -458,11 +470,13 @@ def _load_det(result_json: Path, out_dir: Path, device: str, vt_car: Path | None
     det_meta = {
         "model_id": model_id,
         "weights_sha256": r["best_pt"]["sha256"],
-        "tracker_config_sha256": sha256(tracker),
+        "tracker": tracker,
+        "tracker_config_sha256": sha256(tracker_yaml),
         "provider": f"ultralytics:{device}",
+        "imgsz": int(imgsz),
+        "conf": effective_conf(conf),
     }
-    return model, tracker, model_meta, vt, det_meta, vt_meta, task
-
+    return model, tracker_yaml, model_meta, vt, det_meta, vt_meta, task
 
 def _frame_iter_images(
     images_dir: Path, max_frames: int | None, sequence_id: str, id_map: dict[int, str]
@@ -537,7 +551,9 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     )
     ap.add_argument("--max-frames", type=int, default=None)
     ap.add_argument("--device", default="0")
-    ap.add_argument("--conf", type=float, default=0.25)
+    ap.add_argument("--conf", type=float, default=DEFAULT_CONF, help="protocol v2 default from tracking_protocol_v2.json")
+    ap.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
+    ap.add_argument("--tracker", choices=("bytetrack", "botsort"), default=DEFAULT_TRACKER)
     ap.add_argument("--fusion-hook", default=None)
     ap.add_argument("--stale-ms", type=float, default=PR.STALE_MS_DEFAULT)
     return ap.parse_args(argv)
@@ -565,6 +581,9 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
             args.device,
             args.vt_car_result,
             args.vt_truck_result,
+            tracker=args.tracker,
+            conf=args.conf,
+            imgsz=args.imgsz,
         )
         backends.append(
             make_object_backend(
@@ -577,6 +596,8 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
                 sequence_id=sequence_id,
                 id_map=id_map,
                 ts_map={},
+                imgsz=args.imgsz,
+                tracker_name=args.tracker,
             )
         )
 
@@ -810,7 +831,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
             first_frame,
             int(args.warmup),
             model=model,
-            conf=float(args.conf),
+            conf=args.conf,
+            imgsz=int(args.imgsz),
             device=str(args.device),
         )
         dropped: list[int] = []
@@ -981,6 +1003,9 @@ def _finalize_outputs(
         "outputs": outputs,
         "mode": "parallel",
         "every": every,
+        "imgsz": int(args.imgsz),
+        "conf": (None if args.det_result is None else (det_meta or {}).get("conf")),
+        "tracker": (None if args.det_result is None else args.tracker),
     }
     (partial / "run_manifest.json").write_text(
         json.dumps(man, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
