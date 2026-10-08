@@ -1,6 +1,17 @@
 # Bàn giao cho Khang — pipeline ADAS hoàn chỉnh (Object + Lane đã xong, Khang ráp Depth + Fusion + Cảnh báo)
 
-Ngày: 2026-10-08 (bản v2; bản đầu 2026-10-07) · Người gửi: Quân · Nhánh GitHub: `khang/pipeline-handoff-20261007` · Gói: `09_KHANG_PIPELINE_V21.zip`
+Ngày: 2026-10-09 (bản v2.2; v2 2026-10-08, bản đầu 2026-10-07) · Người gửi: Quân · Nhánh GitHub: `khang/pipeline-handoff-20261007` · Gói: `10_KHANG_PIPELINE_V22.zip`
+
+## Có gì mới ở v2.2 (2026-10-09) — dùng gói 10 (model giống gói 08/09)
+**Ego corridor** = làn đang đi + làn liền kề, luôn có kể cả khi không thấy vạch (lane ảo) → mỗi xe/người được gắn **bin** để Khang biết tính TTC cho ai.
+| Thay đổi | Số đo / bằng chứng (`reports/corridor/`, chi tiết `KHANG_DEPTH_INTEGRATION.md` mục "Ego corridor") |
+|---|---|
+| Stream mới `corridor_frames.jsonl` (`contracts/corridor_frame_v1.schema.json`, validator `gates/corridor_frames_check.py`), bật mặc định khi có det + lane + camera; hook nhận `frame["corridor"]` (chữ ký hook không đổi) | KITTI 0000 song song: corridor 0.65 ms p50 |
+| `bin` mỗi road user / `two_wheelers`: `ego` → **TTC**; `adj_left`/`adj_right` hoặc `straddling` → **TTC + canh cắt làn**; `watch` → VRU sát corridor hoặc vận tốc ngang dự đoán vào corridor trong 2 s; `outside`/`unknown` → bỏ qua | A73: xe vượt lane trái → `adj_left`, xe khách xa 100 m cùng làn → `ego` (tới 150 m) |
+| Corridor `detected` (theo CLRNet) → `held` ≤ 2 s → `virtual` (thẳng, vị trí/độ rộng trung vị đã học); `virtual` / adjacent `assumed` = **không phải đo thật** → chỉ giảm mức, không được nâng cảnh báo dựa trên chúng | mất vạch: sai số biên làn ở 20 m 0.18 m (2 s), lane ảo 0.21 m (median) |
+| Lane liền kề theo vạch thật: 3 làn A|B|C — đi A chỉ xét B, đi B xét A+C, đi C xét B | thấy vạch ngoài → `detected`, không → `none` (lề khẩn cấp đôi khi bị tính là làn: dư, an toàn) |
+| Detector **vẫn chạy cả khung** (cắt ảnh theo corridor bị loại) | KITTI: crop làm mất 1.7–4.1 điểm recall trong corridor, VRU tới −9.8 điểm, chỉ lợi ~1 ms |
+| Profile camera A73 đã hiệu chỉnh **yaw** (trước = 0, thực tế 2.4–4.3°: lệch ngang ~2.5 m ở 40 m); dữ liệu hiệu chỉnh ở file `<session>.calibration.json` | profile chính đúng `camera_profile_v1` |
 
 ## Có gì mới ở v2.1 (2026-10-08 tối) — dùng gói 09 (model giống gói 08)
 | Thay đổi | Số đo / bằng chứng |
@@ -35,10 +46,10 @@ Mặc định của mọi CLI đã theo protocol v2 (imgsz 960, conf 0.25, BoT-S
 | Thứ | Ở đâu | Dùng để |
 |---|---|---|
 | Code + tài liệu (nhánh) | GitHub https://github.com/quanntm1206/FA26AI71-vision-adas/tree/khang/pipeline-handoff-20261007 | `git clone` / `git pull` — làm việc, commit trên nhánh này hoặc nhánh con |
-| Gói đầy đủ (zip, có weights) | Drive thư mục `ADAS/upload_packages/` (https://drive.google.com/drive/folders/1UMRSfzoa-7mS-3X3iKktB2kmHQdeJwMB) · GitHub Release https://github.com/quanntm1206/FA26AI71-vision-adas/releases/tag/khang-pipeline-v2.1-20261008 | giải nén là chạy được, không cần git |
+| Gói đầy đủ (zip, có weights) | Drive thư mục `ADAS/upload_packages/` (https://drive.google.com/drive/folders/1UMRSfzoa-7mS-3X3iKktB2kmHQdeJwMB) · GitHub Release https://github.com/quanntm1206/FA26AI71-vision-adas/releases/tag/khang-pipeline-v2.2-20261009 | giải nén là chạy được, không cần git |
 | `.sha256.json` đi kèm zip | cùng chỗ | kiểm file tải về không hỏng |
 
-### Trong zip `09_KHANG_PIPELINE_V21.zip`
+### Trong zip `10_KHANG_PIPELINE_V22.zip`
 | Đường dẫn | Nội dung |
 |---|---|
 | `README.md`, `AGENTS.md` | file này + hướng dẫn cho agent (Cursor/Claude/Codex) trên máy Khang |
@@ -48,8 +59,10 @@ Mặc định của mọi CLI đã theo protocol v2 (imgsz 960, conf 0.25, BoT-S
 | `models/yolo11s-cls-{car,truck}_best.pt` + result JSON | classifier loại thân xe (top-1 val 0.910 / 0.947) |
 | `models/lane_onnx/clrnet-r18.onnx`, `ufld-r18.onnx` | lane ONNX (CULane F1 0.806 / dự phòng), sha256 khớp `quan_provides/lane_roles.json` |
 | `camera_profiles/kitti_tracking/0000.json … 0020.json` | profile camera KITTI Tracking (fx, fy, cx, cy từ P2; cao 1.65 m) |
-| `samples/kitti_0000/parallel_v2_live10fps/` | output thật `parallel_perception.py` v2 (track có mask + vehicle_type, lane, lane_ground, report) |
-| `reports/` | gate 3 máy (`OVERALL READY`), tracking v2 held-out, so sánh 640/960, seg val, latency, silver eval loại xe |
+| `samples/kitti_0000/parallel_v22_live10fps/` | output thật `parallel_perception.py` v2.2 (track có mask + vehicle_type, lane, lane_ground, **corridor_frames**, report) |
+| `samples/a73_124656/` | A73 (cao tốc VN, 1500 frame 10 FPS): track + lane + corridor JSONL (không có video: ảnh có mặt người/biển số) |
+| `camera_profiles/a73/` | profile A73 15 session (+ `.calibration.json`: pitch/yaw tự hiệu chỉnh, `lane_width_prior_m`) |
+| `reports/` | gate 3 máy (`OVERALL READY`), tracking v2 held-out, so sánh 640/960, seg val, latency, silver eval loại xe, `corridor/` (mất vạch, ROI mode, yaw) |
 
 Không có ảnh/video dataset trong gói (license BDD100K/KITTI/CULane): Khang tự lấy KITTI/BDD từ Drive `ADAS` (xem `DATA_LOCATIONS.md`).
 

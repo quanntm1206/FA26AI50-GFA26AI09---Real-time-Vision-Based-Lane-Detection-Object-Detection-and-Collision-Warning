@@ -12,8 +12,8 @@ pipeline hoàn chỉnh và nộp bài role `khang`. Đọc theo thứ tự:
 - `run_machine.ps1 -SetupOnly -Author Khang` (Windows) hoặc `run_machine.sh --setup-only --author Khang` (Linux/WSL) trong
   `Phân chia/Integration_Triet_Khang/machine/` → phải in `ENV PASS` (gồm ONNX Runtime chạy CUDA thật). Không cài package tay, không đổi version.
 - `<venv python> -m pip install -e . --no-deps` ở gốc repo (cho `import adas_baselines`).
-- Weights + lane ONNX + profile camera: lấy từ zip `09_KHANG_PIPELINE_V21.zip` (Drive `ADAS/upload_packages/` hoặc GitHub Release
-  `khang-pipeline-v2.1-20261008`; gói 07/08 đã cũ),
+- Weights + lane ONNX + profile camera: lấy từ zip `10_KHANG_PIPELINE_V22.zip` (Drive `ADAS/upload_packages/` hoặc GitHub Release
+  `khang-pipeline-v2.2-20261009`; gói 07/08/09 đã cũ),
   kiểm sha256 theo `.sha256.json`. **Không commit weights/ONNX/dataset vào git.**
 - Dataset: KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, cần `training/image_02`, `calib`, `label_02`), BDD100K
   theo `DATA_LOCATIONS.md` trên Drive `ADAS`. Không đưa ảnh dataset vào git, issue, chat hay dịch vụ ngoài (license).
@@ -27,13 +27,15 @@ python "Phân chia/Integration_Triet_Khang/runtime/parallel_perception.py" --ima
   --lane-roles "Phân chia/Integration_Triet_Khang/quan_provides/lane_roles.json" --onnx-dir <zip>/models/lane_onnx \
   --camera <zip>/camera_profiles/kitti_tracking/0000.json --every depth=3 --source-fps 10 --fusion-hook example_fusion_hook:hook
 ```
-Đối chiếu với `<zip>/samples/kitti_0000/parallel_v2_live10fps/`: số frame gần bằng (live 10 FPS có thể bỏ vài frame tuỳ GPU), detection
+Đối chiếu với `<zip>/samples/kitti_0000/parallel_v22_live10fps/` (có thêm `parallel/corridor_frames.jsonl`): số frame gần bằng (live 10 FPS có thể bỏ vài frame tuỳ GPU), detection
 cùng vị trí ở các frame chung (FP16 + GPU khác có thể lệch rất nhỏ). Mặc định CLI theo `protocol/tracking_protocol_v2.json` — không tự đổi.
 `run_manifest.json` phải ghi lane provider `CUDAExecutionProvider`; nếu là CPU → sửa môi trường (chạy lại `gates/gate_env.py`), không bỏ qua.
 
 ## 2. Việc cần làm
 Code mới đặt trong `Phân chia/Integration_Triet_Khang/khang/` (tạo mới): `fusion_hook.py` (hàm `hook`), test trong `khang/tests/`.
-Dùng `two_wheelers` (mục v2.1 của README) cho xe máy/xe đạp thay vì box rider/xe rời. Làm theo bảng mục 5 của README: depth trong box → cue size (+ vehicle_type) / ground-contact → `fuse_range_cues` → `GeometricRangeFilter`
+Dùng `two_wheelers` (mục v2.1 của README) cho xe máy/xe đạp thay vì box rider/xe rời. Chọn đối tượng tính TTC theo `frame["corridor"]`
+(mục v2.2): `ego` → TTC; `adj_*`/`straddling` → TTC + canh cắt làn; `watch` → theo dõi; corridor `virtual` hoặc adjacent `assumed` không được
+nâng mức cảnh báo (fail-closed). Corridor chỉ là bộ lọc ứng viên: quan hệ làn cuối cùng vẫn dùng `classify_track_lane_relation` với `lane_ground`. Làm theo bảng mục 5 của README: depth trong box → cue size (+ vehicle_type) / ground-contact → `fuse_range_cues` → `GeometricRangeFilter`
 (mỗi `track_id` một instance, reset khi track mất) → `estimate_ttc` → `TrackFootprint` + `classify_track_lane_relation` (biên làn lấy từ
 `lane_ground`, quá 300 ms = stale) → `classify_warning` → row `track_range_risk_v1`.
 Luật fail-closed (REQUIREMENTS.md FUS-02): cue cũ > 300 ms, không cue hợp lệ, cue lệch > 3σ, đổi track_id → giá trị null + reason code;
