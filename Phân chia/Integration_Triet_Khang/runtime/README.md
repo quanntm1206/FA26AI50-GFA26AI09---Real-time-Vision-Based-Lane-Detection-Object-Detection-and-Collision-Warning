@@ -97,6 +97,8 @@ same decoded frame, so IDs and timestamps match 1:1 when both models are enabled
 
 - Lane is validated on **CULane only** (see Lane runtime section above); not validated on this team's real video.
 - `vehicle_type` may be JSON `null` (unknown / below threshold) → fusion should fall back to the class-level size prior.
+- Default `--vt-mode track`: classify each car/truck track on its first frame, then at most once every 5 appearances; stop after 3 agreeing non-null decisions. Output is the label with largest summed confidence (mean conf of that label); null until the first kept decision. Detector label car↔truck resets votes; tracks unseen for 60 frames are forgotten. `--vt-mode frame` keeps the old per-frame classify. Mode + params go to `run_manifest.json` (`vehicle_type_mode` / `models.vehicle_type`).
+- Detector `model.track` and vehicle_type `predict` use FP16 when `tracking_protocol_v2.detector.inference.half` is true (recorded as `half` in `run_manifest.json` / `models.det`; Ultralytics ignores half on CPU).
 
 ## Known limits (real-data check 2026-10-07)
 

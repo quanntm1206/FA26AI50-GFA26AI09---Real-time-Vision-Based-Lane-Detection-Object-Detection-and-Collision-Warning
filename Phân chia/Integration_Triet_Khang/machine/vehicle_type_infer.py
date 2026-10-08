@@ -3,6 +3,10 @@
     vt = VehicleTypeClassifier(car_result=<result_yolo11s-cls-car_seed17.json>, truck_result=<..._truck_...json>, device="0")
     fields = vt.classify_frame(bgr_image, [(detector_label, [x1, y1, x2, y2]), ...])   # list of dict | None, same order
 
+    # Track-level voting (default in export / runtimes via --vt-mode track):
+    voter = VehicleTypeTrackVoter(vt)
+    fields = voter.classify_frame(bgr_image, [(label, box, track_id), ...])
+
 Rules (protocol/vehicle_type_protocol_v1.json + protocol/vehicle_type_inference_v1.json):
   * output_label_map merges head classes for the size prior (truck: single_unit_truck + articulated_truck -> heavy_truck)
   * a detection is classified ONLY by the head of its detector class (car -> car head, truck -> truck head); others -> None
@@ -81,9 +85,9 @@ def resolve_weights(result_json: Path, r: dict) -> Path:
 
 
 class VehicleTypeClassifier:
-    def __init__(self, car_result: Path, truck_result: Path, device: str = "0", thresholds: Path = THRESHOLDS_FILE):
+    def __init__(self, car_result: Path, truck_result: Path, device: str = "0", thresholds: Path = THRESHOLDS_FILE, half: bool = True):
         from ultralytics import YOLO
-        self.thr, self.device, self.models = load_thresholds(thresholds), device, {}
+        self.thr, self.device, self.half, self.models = load_thresholds(thresholds), device, bool(half), {}
         for head, path in (("car", car_result), ("truck", truck_result)):
             r = json.loads(Path(path).read_text(encoding="utf-8"))
             if r.get("schema") != "vehicle-type-result-v2" or r.get("head") != head:
@@ -103,7 +107,131 @@ class VehicleTypeClassifier:
                         crops.append(c)
             if not crops:
                 continue
-            for i, r in zip(idx, model.predict(crops, imgsz=VTP["train"]["imgsz"], device=self.device, verbose=False)):
+            for i, r in zip(idx, model.predict(crops, imgsz=VTP["train"]["imgsz"], device=self.device, half=self.half, verbose=False)):
                 label, box = dets[i]
                 out[i] = decide(label, box[3] - box[1], model.names[int(r.probs.top1)], float(r.probs.top1conf), self.thr, model_id)
         return out
+
+
+class VehicleTypeTrackVoter:
+    """Per-track aggregation of vehicle_type decisions (fail-closed; same field contract as per-frame)."""
+
+    track_aware = True
+
+    def __init__(
+        self,
+        classifier: VehicleTypeClassifier,
+        *,
+        classify_every: int = 5,
+        stable_after: int = 3,
+        forget_after: int = 60,
+    ):
+        self.classifier = classifier
+        self.classify_every = int(classify_every)
+        self.stable_after = int(stable_after)
+        self.forget_after = int(forget_after)
+        self._frame_i = 0
+        self._tracks: dict[str, dict] = {}
+
+    def params(self) -> dict:
+        return {
+            "mode": "track",
+            "classify_every": self.classify_every,
+            "stable_after": self.stable_after,
+            "forget_after": self.forget_after,
+            "half": bool(getattr(self.classifier, "half", True)),
+        }
+
+    def _aggregate(self, st: dict) -> dict | None:
+        decisions = st["decisions"]
+        if not decisions:
+            return None
+        sums: dict[str, float] = {}
+        confs: dict[str, list[float]] = {}
+        for lab, conf in decisions:
+            sums[lab] = sums.get(lab, 0.0) + float(conf)
+            confs.setdefault(lab, []).append(float(conf))
+        best = max(sums, key=sums.get)
+        mean_conf = sum(confs[best]) / len(confs[best])
+        return {"label": best, "confidence": round(mean_conf, 4), "model_id": st["model_id"]}
+
+    def _maybe_stable(self, st: dict) -> None:
+        if len(st["decisions"]) < self.stable_after:
+            return
+        recent = st["decisions"][-self.stable_after :]
+        if len({lab for lab, _ in recent}) == 1:
+            st["stable"] = True
+
+    def classify_frame(
+        self, img: np.ndarray, dets: list[tuple[str, list[float], str | None]]
+    ) -> list[dict | None]:
+        """dets = (detector_label, bbox_xyxy, track_id). track_id None -> per-frame decide (unchanged)."""
+        self._frame_i += 1
+        for tid in [t for t, st in self._tracks.items() if self._frame_i - st["last_seen"] > self.forget_after]:
+            del self._tracks[tid]
+
+        out: list[dict | None] = [None] * len(dets)
+        no_tid_idx: list[int] = []
+        no_tid_pairs: list[tuple[str, list[float]]] = []
+        need_idx: list[int] = []
+        need_pairs: list[tuple[str, list[float]]] = []
+
+        for i, (label, box, tid) in enumerate(dets):
+            if HEAD_OF.get(label) is None:
+                continue
+            if tid is None:
+                no_tid_idx.append(i)
+                no_tid_pairs.append((label, box))
+                continue
+            st = self._tracks.get(tid)
+            if st is None:
+                st = {
+                    "detector_label": label,
+                    "decisions": [],
+                    "last_classify_at": None,
+                    "appearances": 0,
+                    "last_seen": self._frame_i,
+                    "stable": False,
+                    "model_id": None,
+                }
+                self._tracks[tid] = st
+            st["last_seen"] = self._frame_i
+            st["appearances"] += 1
+            if st["detector_label"] != label:
+                st["detector_label"] = label
+                st["decisions"] = []
+                st["stable"] = False
+                st["last_classify_at"] = None
+                st["model_id"] = None
+            should = False
+            if not st["stable"]:
+                if st["last_classify_at"] is None:
+                    should = True
+                elif st["appearances"] - st["last_classify_at"] >= self.classify_every:
+                    should = True
+            if should:
+                need_idx.append(i)
+                need_pairs.append((label, box))
+
+        if need_pairs:
+            fields = self.classifier.classify_frame(img, need_pairs)
+            for i, f in zip(need_idx, fields):
+                tid = dets[i][2]
+                assert tid is not None
+                st = self._tracks[tid]
+                st["last_classify_at"] = st["appearances"]
+                if f is not None:
+                    st["decisions"].append((f["label"], float(f["confidence"])))
+                    st["model_id"] = f["model_id"]
+                    self._maybe_stable(st)
+
+        if no_tid_pairs:
+            for i, f in zip(no_tid_idx, self.classifier.classify_frame(img, no_tid_pairs)):
+                out[i] = f
+
+        for i, (label, box, tid) in enumerate(dets):
+            if tid is None or HEAD_OF.get(label) is None:
+                continue
+            out[i] = self._aggregate(self._tracks[tid])
+        return out
+

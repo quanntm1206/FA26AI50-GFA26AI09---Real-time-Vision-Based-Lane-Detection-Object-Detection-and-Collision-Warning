@@ -208,10 +208,11 @@ def _draw_overlay(bgr: np.ndarray, track_row: dict | None, lane_row: dict | None
 def _load_det(
     result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None,
     tracker: str = DEFAULT_TRACKER, conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ,
+    half: bool | None = None, vt_mode: str = "track",
 ):
     from ultralytics import YOLO
-    from vehicle_type_infer import VehicleTypeClassifier, resolve_weights
-    from track_tools import effective_conf, _freeze_tracker
+    from vehicle_type_infer import VehicleTypeClassifier, VehicleTypeTrackVoter, resolve_weights
+    from track_tools import DEFAULT_HALF, effective_conf, _freeze_tracker
 
     r = json.loads(result_json.read_text(encoding="utf-8"))
     weights = resolve_weights(result_json, r)
@@ -221,12 +222,21 @@ def _load_det(
     assert_tracker_protocol_sha(tracker_yaml, tracker)
     model = YOLO(str(weights))
     model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
+    use_half = DEFAULT_HALF if half is None else bool(half)
+    if vt_mode not in ("track", "frame"):
+        raise SystemExit(f"--vt-mode must be track|frame, got {vt_mode!r}")
     vt = None
     vt_meta = None
     if vt_car or vt_truck:
         if not (vt_car and vt_truck):
             raise SystemExit("--vt-car-result and --vt-truck-result go together")
-        vt = VehicleTypeClassifier(vt_car, vt_truck, device=device)
+        clf = VehicleTypeClassifier(vt_car, vt_truck, device=device, half=use_half)
+        if vt_mode == "track":
+            vt = VehicleTypeTrackVoter(clf)
+            vt_meta_mode = vt.params()
+        else:
+            vt = clf
+            vt_meta_mode = {"mode": "frame", "half": use_half}
         car_r = json.loads(Path(vt_car).read_text(encoding="utf-8"))
         truck_r = json.loads(Path(vt_truck).read_text(encoding="utf-8"))
         vt_meta = {
@@ -238,6 +248,7 @@ def _load_det(
                 "model_id": truck_r["model"],
                 "weights_sha256": truck_r["best_pt"]["sha256"],
             },
+            **vt_meta_mode,
         }
     det_meta = {
         "model_id": model_id,
@@ -246,6 +257,7 @@ def _load_det(
         "tracker_config_sha256": sha256(tracker_yaml),
         "imgsz": int(imgsz),
         "conf": effective_conf(conf),
+        "half": use_half,
     }
     return model, tracker_yaml, model_meta, vt, det_meta, vt_meta, task
 
@@ -268,6 +280,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--conf", type=float, default=DEFAULT_CONF, help="protocol v2 default from tracking_protocol_v2.json")
     ap.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
     ap.add_argument("--tracker", choices=("bytetrack", "botsort"), default=DEFAULT_TRACKER)
+    ap.add_argument("--vt-mode", choices=("track", "frame"), default="track",
+                    help="vehicle_type: track-level voting (default) or per-frame")
     ap.add_argument("--overlay", action="store_true")
     args = ap.parse_args(argv)
 
@@ -328,6 +342,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
                 tracker=args.tracker,
                 conf=args.conf,
                 imgsz=args.imgsz,
+                vt_mode=args.vt_mode,
             )
             if args.mask_result is not None:
                 from mask_attach import MaskProvider, reject_mask_result_for_seg_detector
@@ -483,6 +498,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "imgsz": int(args.imgsz),
         "conf": (None if args.det_result is None else (det_meta or {}).get("conf")),
         "tracker": (None if args.det_result is None else args.tracker),
+        "half": (None if args.det_result is None else (det_meta or {}).get("half")),
+        "vehicle_type_mode": (None if vt_meta is None else vt_meta.get("mode")),
     }
     man_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
