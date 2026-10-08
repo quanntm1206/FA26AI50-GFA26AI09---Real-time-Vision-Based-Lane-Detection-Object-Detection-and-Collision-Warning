@@ -81,31 +81,37 @@ def attach_masks(dets: list[dict], seg: list[tuple], iou_thr: float = DEFAULT_IO
 class MaskProvider:
     """Seg-model predict -> list[(label, box_xyxy, polygon_px)] per protocol v2 masks.inference."""
 
-    def __init__(self, result_json: Path, device: str = "0"):
-        from ultralytics import YOLO
-        from vehicle_type_infer import resolve_weights
+    def __init__(self, result_json: Path, device: str = "0", engine: Path | None = None):
+        from vehicle_type_infer import load_yolo_weights
 
         path = Path(result_json)
         r = json.loads(path.read_text(encoding="utf-8"))
         model_id = r.get("model") or ""
         if not str(model_id).endswith("-seg"):
             raise SystemExit(f"--mask-result must be a *-seg result JSON, got model={model_id!r}")
-        weights = resolve_weights(path, r)
         self.device = device
         self.model_id = str(model_id)
         self.weights_sha256 = r["best_pt"]["sha256"]
         self.imgsz = int(MASK_INFER["imgsz"])
         self.conf = float(MASK_INFER["conf"])
         self.half = bool(MASK_INFER["half"])
-        self.model = YOLO(str(weights))
+        model, _mid, _task, engine_meta = load_yolo_weights(
+            path, r, engine=engine, protocol_imgsz=self.imgsz,
+        )
+        self.model = model
+        self.engine_meta = engine_meta
 
     def meta(self) -> dict:
-        return {
+        out = {
             "model_id": self.model_id,
             "weights_sha256": self.weights_sha256,
             "imgsz": self.imgsz,
             "conf": self.conf,
         }
+        if self.engine_meta is not None:
+            out["engine_sha256"] = self.engine_meta["engine_sha256"]
+            out["engine_built_on"] = self.engine_meta["engine_built_on"]
+        return out
 
     def predict(self, bgr: np.ndarray) -> list[tuple]:
         t0 = time.perf_counter()
