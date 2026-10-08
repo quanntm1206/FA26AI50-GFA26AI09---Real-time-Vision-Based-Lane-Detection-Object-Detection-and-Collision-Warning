@@ -22,7 +22,7 @@ RUNTIME = Path(__file__).resolve().parent
 PKG = RUNTIME.parent
 sys.path[:0] = [str(PKG / "machine"), str(RUNTIME), str(PKG / "gates")]
 
-from track_tools import frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
+from track_tools import DEFAULT_CONF, DEFAULT_IMGSZ, DEFAULT_TRACKER, assert_tracker_protocol_sha, frozen_tracker_yaml, object_frame_record, sha256  # noqa: E402
 
 
 def _git_revision() -> str | None:
@@ -205,23 +205,38 @@ def _draw_overlay(bgr: np.ndarray, track_row: dict | None, lane_row: dict | None
     return canvas
 
 
-def _load_det(result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None):
+def _load_det(
+    result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None,
+    tracker: str = DEFAULT_TRACKER, conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ,
+    half: bool | None = None, vt_mode: str = "track",
+):
     from ultralytics import YOLO
-    from vehicle_type_infer import VehicleTypeClassifier, resolve_weights
+    from vehicle_type_infer import VehicleTypeClassifier, VehicleTypeTrackVoter, resolve_weights
+    from track_tools import DEFAULT_HALF, effective_conf, _freeze_tracker
 
     r = json.loads(result_json.read_text(encoding="utf-8"))
     weights = resolve_weights(result_json, r)
     model_id = r["model"]
     task = "segment" if model_id.endswith("-seg") else "detect"
-    tracker = frozen_tracker_yaml(out_dir)
+    tracker_yaml = _freeze_tracker(out_dir, tracker)
+    assert_tracker_protocol_sha(tracker_yaml, tracker)
     model = YOLO(str(weights))
     model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
+    use_half = DEFAULT_HALF if half is None else bool(half)
+    if vt_mode not in ("track", "frame"):
+        raise SystemExit(f"--vt-mode must be track|frame, got {vt_mode!r}")
     vt = None
     vt_meta = None
     if vt_car or vt_truck:
         if not (vt_car and vt_truck):
             raise SystemExit("--vt-car-result and --vt-truck-result go together")
-        vt = VehicleTypeClassifier(vt_car, vt_truck, device=device)
+        clf = VehicleTypeClassifier(vt_car, vt_truck, device=device, half=use_half)
+        if vt_mode == "track":
+            vt = VehicleTypeTrackVoter(clf)
+            vt_meta_mode = vt.params()
+        else:
+            vt = clf
+            vt_meta_mode = {"mode": "frame", "half": use_half}
         car_r = json.loads(Path(vt_car).read_text(encoding="utf-8"))
         truck_r = json.loads(Path(vt_truck).read_text(encoding="utf-8"))
         vt_meta = {
@@ -233,13 +248,18 @@ def _load_det(result_json: Path, out_dir: Path, device: str, vt_car: Path | None
                 "model_id": truck_r["model"],
                 "weights_sha256": truck_r["best_pt"]["sha256"],
             },
+            **vt_meta_mode,
         }
     det_meta = {
         "model_id": model_id,
         "weights_sha256": r["best_pt"]["sha256"],
-        "tracker_config_sha256": sha256(tracker),
+        "tracker": tracker,
+        "tracker_config_sha256": sha256(tracker_yaml),
+        "imgsz": int(imgsz),
+        "conf": effective_conf(conf),
+        "half": use_half,
     }
-    return model, tracker, model_meta, vt, det_meta, vt_meta, task
+    return model, tracker_yaml, model_meta, vt, det_meta, vt_meta, task
 
 
 def _run_cli(argv: list[str] | None = None) -> int:
@@ -251,12 +271,17 @@ def _run_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--det-result", type=Path, default=None, help="result_<model>_seed17.json")
     ap.add_argument("--vt-car-result", type=Path, default=None)
     ap.add_argument("--vt-truck-result", type=Path, default=None)
+    ap.add_argument("--mask-result", type=Path, default=None, help="result_yolov8s-seg_seed17.json (protocol v2 mask_attach)")
     ap.add_argument("--lane-roles", type=Path, default=None, help="lane_roles.json")
     ap.add_argument("--onnx-dir", type=Path, default=None)
     ap.add_argument("--fps", type=float, default=10.0)
     ap.add_argument("--max-frames", type=int, default=None)
     ap.add_argument("--device", default="0")
-    ap.add_argument("--conf", type=float, default=0.25)
+    ap.add_argument("--conf", type=float, default=DEFAULT_CONF, help="protocol v2 default from tracking_protocol_v2.json")
+    ap.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
+    ap.add_argument("--tracker", choices=("bytetrack", "botsort"), default=DEFAULT_TRACKER)
+    ap.add_argument("--vt-mode", choices=("track", "frame"), default="track",
+                    help="vehicle_type: track-level voting (default) or per-frame")
     ap.add_argument("--overlay", action="store_true")
     args = ap.parse_args(argv)
 
@@ -303,6 +328,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
     det_meta = vt_meta = None
     expect_task = None
     tracker_tmpdir = None
+    mask_prov = None
+    mask_meta = None
     if args.det_result is not None:
         try:
             tracker_tmpdir = Path(tempfile.mkdtemp(prefix="perception_tracker_"))
@@ -312,7 +339,16 @@ def _run_cli(argv: list[str] | None = None) -> int:
                 args.device,
                 args.vt_car_result,
                 args.vt_truck_result,
+                tracker=args.tracker,
+                conf=args.conf,
+                imgsz=args.imgsz,
+                vt_mode=args.vt_mode,
             )
+            if args.mask_result is not None:
+                from mask_attach import MaskProvider, reject_mask_result_for_seg_detector
+                reject_mask_result_for_seg_detector(model_meta["model_id"], Path(args.mask_result))
+                mask_prov = MaskProvider(Path(args.mask_result), device=args.device)
+                mask_meta = mask_prov.meta()
         except SystemExit as exc:
             print(exc.args[0] if exc.args else str(exc), file=sys.stderr)
             return 2
@@ -333,6 +369,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
     writer = None
     object_ms: list[float] = []
     lane_ms: list[float] = []
+    mask_ms: list[float] = []
     lane_model_info: dict[str, Any] | None = None
     n_frames = 0
     t_wall0 = time.perf_counter()
@@ -346,8 +383,15 @@ def _run_cli(argv: list[str] | None = None) -> int:
                 track_row = object_frame_record(
                     model, tracker, bgr, frame_id, ts, sequence_id, n_frames,
                     model_meta, vt, args.conf, args.device,
+                    imgsz=args.imgsz, tracker=args.tracker,
                 )
                 object_ms.append((time.perf_counter() - t0) * 1000.0)
+                if mask_prov is not None:
+                    from mask_attach import attach_masks
+                    t_m = time.perf_counter()
+                    seg = mask_prov.predict(bgr)
+                    attach_masks(track_row["detections"], seg)
+                    mask_ms.append((time.perf_counter() - t_m) * 1000.0)
                 assert track_fh is not None
                 track_fh.write(json.dumps(track_row, ensure_ascii=False) + "\n")
             if lane_rt is not None:
@@ -404,7 +448,10 @@ def _run_cli(argv: list[str] | None = None) -> int:
     from lane_frames_check import validate_lane_file
 
     if track_path is not None:
-        errs, _ = _validate_track_file(track_path, expect_task)
+        try:
+            errs, _ = _validate_track_file(track_path, expect_task, allow_mask_attach=mask_prov is not None)
+        except TypeError:
+            errs, _ = _validate_track_file(track_path, expect_task)
         if errs:
             print("FAIL track_frames.jsonl", file=sys.stderr)
             for e in errs[:20]:
@@ -424,9 +471,11 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "object_p95": _percentile(object_ms, 95),
         "lane_p50": _percentile(lane_ms, 50),
         "lane_p95": _percentile(lane_ms, 95),
+        "mask_p50": _percentile(mask_ms, 50),
+        "mask_p95": _percentile(mask_ms, 95),
         "wall_fps": round(n_frames / wall_s, 3),
     }
-    models = {"det": det_meta, "vehicle_type": vt_meta, "lane": lane_model_info}
+    models = {"det": det_meta, "vehicle_type": vt_meta, "lane": lane_model_info, "mask": mask_meta}
     artifact_names = [
         n
         for n, p in (
@@ -446,6 +495,11 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "models": models,
         "timing_ms": timing_ms,
         "outputs": outputs,
+        "imgsz": int(args.imgsz),
+        "conf": (None if args.det_result is None else (det_meta or {}).get("conf")),
+        "tracker": (None if args.det_result is None else args.tracker),
+        "half": (None if args.det_result is None else (det_meta or {}).get("half")),
+        "vehicle_type_mode": (None if vt_meta is None else vt_meta.get("mode")),
     }
     man_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 

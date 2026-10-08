@@ -16,6 +16,7 @@ Từ output của phần Object (Triết/Quân) — detection + track + mask + *
 | **`vehicle_type`** (mới, tuỳ chọn) | trường của từng detection `car`/`truck` | `{"label", "confidence", "model_id"}` hoặc `null` (= không chắc → dùng prior theo class). Nhãn xe con: `low` (sedan/hatchback/sports…), `tall` (SUV/MPV/crossover), `pickup`, `minibus_van`; nhãn xe tải: `pickup`, `work_van`, `heavy_truck` (xe tải thùng + đầu kéo, nhìn từ sau gần như cùng kích thước) |
 | Detector đã train (máy yếu) | Drive `ADAS/results/machine_1_light_20261006/` | yolov10s trên pack BDD v2 (đủ 10 class): mAP50-95 0.297; gate máy yếu READY |
 | Classifier loại xe v2 | Drive `ADAS/results/vehicle_type_v2_20261006/` (best.pt + result JSON) | `protocol/vehicle_type_protocol_v1.json`; số liệu ở mục 6 |
+| Mask gắn từ yolov8s-seg lên track yolov8s (protocol v2) | `machine/mask_attach.py` + `--mask-result` trên `track_tools export` / `perception_runtime` / `parallel_perception` (worker `mask`) | cùng nhãn BDD + IoU≥0.5 greedy; không khớp → `mask` null / `mask_source` none |
 | Xuất track kèm loại xe | `machine/track_tools.py export ... --vt-car-result <result_yolo11s-cls-car_seed17.json> --vt-truck-result <..._truck_...>` | ngưỡng dùng: `protocol/vehicle_type_inference_v1.json` |
 | Track mẫu | `khang_samples/` trong gói zip | KITTI Tracking seq 0000, yolov10s + loại xe |
 
@@ -42,6 +43,8 @@ range_from_size = f_px * prior_dim / box_dim_px      # dùng CHIỀU RỘNG khi 
 ```
 Đưa vào `adas_baselines.depth.geometric.estimate_size_range` (đã có) rồi `fuse_range_cues` cùng depth + ground-contact.
 `vehicle_type` = null là bình thường (box nhỏ, ban đêm, không chắc) — không được đoán thay.
+
+**Track-level voting (mặc định, `--vt-mode track`):** mỗi `track_id` được classify frame đầu và tối đa mỗi 5 lần xuất hiện; dừng khi 3 quyết định non-null cùng nhãn. Giá trị ghi ra = nhãn có tổng confidence lớn nhất (confidence = trung bình của nhãn đó); chưa có quyết định → `null`. Đổi nhãn detector car↔truck thì reset vote; track không thấy 60 frame thì quên. `--vt-mode frame` = classify từng frame như trước. Contract field vẫn chỉ `label` / `confidence` / `model_id`.
 
 ## 5. Kiểm và nộp
 ```bash

@@ -8,7 +8,11 @@ from typing import Callable
 
 from common import (ASSIGNMENT, BDD_CLASSES, DET_MODELS, FAIL, MACHINE_ROLES, PASS, PENDING, SEG_CLASSES, SEG_MODELS, THRESHOLDS,
                     ULTRALYTICS_PIN, DET_PACK_KEY, Result, accepted_protocol_shas, class_mapping, det_pack_sha, final_or_provisional, insseg_pack_sha, role_vt_models, vt_head, vt_pack_sha, VT_PROTOCOL,
-                    load_json, load_jsonl, role_models, schema_errors, sha256)
+                    TRACKING_PROTOCOL, load_json, load_jsonl, role_models, schema, schema_errors, sha256,
+                    tracking_detector_conf, tracking_detector_half, tracking_detector_imgsz, tracking_report_split, tracking_tracker_config_sha,
+                    tracking_tracker_name)
+from jsonschema_lite import validate
+import copy
 
 T = THRESHOLDS
 
@@ -172,27 +176,109 @@ def seg_02(sub: Path, role: str) -> Result:
     return Result("SEG-02", FAIL if det else PASS, det + info)
 
 
+def _tracking_metrics_schema_errors(r: dict) -> list[str]:
+    """Allow botsort in addition to the frozen schema enum (contract file stays untouched)."""
+    sch = copy.deepcopy(schema("tracking_metrics_v1"))
+    sch.setdefault("properties", {}).setdefault("tracker", {})["enum"] = ["bytetrack", "botsort"]
+    return validate(r, sch)[:5]
+
+
 def trk_01(sub: Path, role: str) -> Result:
-    p, y = sub / "tracking" / "tracking_metrics.json", sub / "tracking" / "bytetrack.yaml"
+    p = sub / "tracking" / "tracking_metrics.json"
     if not p.is_file():
         return Result("TRK-01", PENDING, ["tracking/tracking_metrics.json missing"])
     r = load_json(p)
-    errs = schema_errors(r, "tracking_metrics_v1")
+    errs = _tracking_metrics_schema_errors(r)
     if errs:
         return Result("TRK-01", FAIL, errs)
+    tracker = r.get("tracker", "bytetrack")
+    if tracker not in ("bytetrack", "botsort"):
+        return Result("TRK-01", FAIL, [f"tracker {tracker!r} not bytetrack|botsort"])
+    y = sub / "tracking" / f"{tracker}.yaml"
     if not y.is_file():
-        return Result("TRK-01", FAIL, ["tracking/bytetrack.yaml (frozen tracker config) missing"])
-    if sha256(y) != r["tracker_config_sha256"]:
-        return Result("TRK-01", FAIL, ["tracker_config_sha256 != sha256(tracking/bytetrack.yaml)"])
+        return Result("TRK-01", FAIL, [f"tracking/{tracker}.yaml (frozen tracker config) missing"])
+    y_sha = sha256(y)
+    if y_sha != r["tracker_config_sha256"]:
+        return Result("TRK-01", FAIL, [f"tracker_config_sha256 != sha256(tracking/{tracker}.yaml)"])
     m = r["metrics"]
-    return Result("TRK-01", PASS, [f"IDF1 {m['IDF1']}, ID switches {m['ID_switches']}, MOTA {m['MOTA']}, HOTA {m['HOTA']}"])
+    proto = r.get("tracker_protocol")
+    if proto == "v2":
+        details_fail: list[str] = []
+        model_id = r.get("detector_model_id", "")
+        task = "segment" if str(model_id).endswith("-seg") else "detect"
+        if task != "detect":
+            details_fail.append(f"detector task {task!r} != detect (protocol v2)")
+        want_seqs = tracking_report_split()
+        if list(r.get("sequences") or []) != want_seqs:
+            details_fail.append(f"sequences != protocol report_split ({len(want_seqs)} seqs)")
+        if int(r.get("imgsz", -1)) != tracking_detector_imgsz():
+            details_fail.append(f"imgsz {r.get('imgsz')} != protocol {tracking_detector_imgsz()}")
+        if float(r.get("conf", -1)) != tracking_detector_conf():
+            details_fail.append(f"conf {r.get('conf')} != protocol {tracking_detector_conf()}")
+        if "half" in r and bool(r.get("half")) != tracking_detector_half():
+            details_fail.append(f"half {r.get('half')} != protocol {tracking_detector_half()}")
+        if tracker != tracking_tracker_name():
+            details_fail.append(f"tracker {tracker!r} != protocol {tracking_tracker_name()!r}")
+        if y_sha != tracking_tracker_config_sha():
+            details_fail.append("yaml sha != protocol tracker.config_sha256")
+        if "metrics_kitti_filtered" not in r:
+            details_fail.append("metrics_kitti_filtered missing")
+        if details_fail:
+            return Result("TRK-01", FAIL, details_fail)
+        mf = r["metrics_kitti_filtered"]
+        return Result(
+            "TRK-01", PASS,
+            [f"protocol v2: IDF1_kitti_filtered {mf.get('IDF1')}, MOTA_kitti_filtered {mf.get('MOTA')}, "
+             f"ID_switches {mf.get('ID_switches')}; raw IDF1 {m['IDF1']}, MOTA {m['MOTA']}"],
+        )
+    # Legacy v1: bytetrack, no tracker_protocol
+    if tracker == "bytetrack" and proto is None:
+        return Result(
+            "TRK-01", PASS,
+            [f"IDF1 {m['IDF1']}, ID switches {m['ID_switches']}, MOTA {m['MOTA']}, HOTA {m['HOTA']}; "
+             f"legacy v1 (superseded by tracking_protocol_v2)"],
+        )
+    return Result(
+        "TRK-01", PASS,
+        [f"IDF1 {m['IDF1']}, ID switches {m['ID_switches']}, MOTA {m['MOTA']}, HOTA {m['HOTA']}"],
+    )
 
 
 def _track_files(base: Path) -> dict[str, Path]:
     return {p.parent.name: p for p in sorted(base.glob("*/track_frames.jsonl"))} if base.is_dir() else {}
 
 
-def _validate_track_file(path: Path, expect_task: str | None) -> tuple[list[str], dict]:
+def _mask_attach_declared(sub: Path) -> bool:
+    """True when run_manifest / tracking metadata says masks came from protocol v2 mask_attach."""
+    candidates = [sub / "run_manifest.json", sub / "tracking" / "tracking_metrics.json"]
+    tracks = sub / "tracks"
+    if tracks.is_dir():
+        candidates.extend(sorted(tracks.glob("*/run_manifest.json")))
+    for p in candidates:
+        if not p.is_file():
+            continue
+        try:
+            doc = load_json(p)
+        except Exception:  # noqa: BLE001
+            continue
+        models = doc.get("models")
+        if isinstance(models, dict):
+            mask = models.get("mask")
+            if isinstance(mask, dict) and mask.get("model_id"):
+                return True
+        if doc.get("mask_attach") is True:
+            return True
+        if doc.get("mask_source") == "tracking_protocol_v2_mask_attach":
+            return True
+        mask = doc.get("mask")
+        if isinstance(mask, dict) and mask.get("model_id"):
+            return True
+    return False
+
+
+def _validate_track_file(
+    path: Path, expect_task: str | None, allow_mask_attach: bool = False,
+) -> tuple[list[str], dict]:
     """Schema + geometric/temporal consistency of one track_frames.jsonl. Returns (errors, stats)."""
     mapping, tol = class_mapping(), T["bbox_tolerance_px"]
     rows = load_jsonl(path)
@@ -249,10 +335,14 @@ def _validate_track_file(path: Path, expect_task: str | None) -> tuple[list[str]
                 if d["track_id"] is not None:
                     with_id += 1
                     lengths[d["track_id"]] += 1
-                if r["model"]["task"] == "segment":
+                if r["model"]["task"] == "segment" or allow_mask_attach:
                     targets += 1
                     masked += d["mask"] is not None
-            if r["model"]["task"] == "detect" and (d["mask"] is not None or d["mask_source"] != "none"):
+            if (
+                r["model"]["task"] == "detect"
+                and not allow_mask_attach
+                and (d["mask"] is not None or d["mask_source"] != "none")
+            ):
                 errs.append(f"{where}: detect model must emit mask null / mask_source none")
             if d["mask"] is not None:
                 if d["mask_source"] != "seg_model":
@@ -278,14 +368,16 @@ def out_01(sub: Path, role: str) -> Result:
     files = _track_files(sub / "tracks")
     det_f = {m: p for m, p in files.items() if m in DET_MODELS}
     seg_f = {m: p for m, p in files.items() if m in SEG_MODELS}
-    if not det_f or not seg_f:
+    attach = _mask_attach_declared(sub)
+    if not det_f or (not seg_f and not attach):
         return Result("OUT-01", PENDING, ["need tracks/<det model>/track_frames.jsonl and tracks/<seg model>/track_frames.jsonl"])
     det = []
     for m, p in files.items():
         if m not in DET_MODELS + SEG_MODELS:
             det.append(f"tracks/{m}: unknown model folder")
             continue
-        e, _ = _validate_track_file(p, "segment" if m in SEG_MODELS else "detect")
+        allow = attach and m in DET_MODELS
+        e, _ = _validate_track_file(p, "segment" if m in SEG_MODELS else "detect", allow_mask_attach=allow)
         det += [f"{m}: {x}" for x in e]
     return Result("OUT-01", FAIL if det else PASS, det or [f"validated {sorted(files)}"])
 
@@ -294,9 +386,11 @@ def out_02(sub: Path, role: str) -> Result:
     files = _track_files(sub / "tracks")
     if not files:
         return Result("OUT-02", PENDING, ["no tracks/*/track_frames.jsonl"])
+    attach = _mask_attach_declared(sub)
     det, info = [], []
     for m, p in files.items():
-        e, st = _validate_track_file(p, None)
+        allow = attach and m in DET_MODELS
+        e, st = _validate_track_file(p, None, allow_mask_attach=allow)
         if e:
             det.append(f"{m}: consistency errors (see OUT-01)")
             continue
@@ -309,17 +403,44 @@ def out_02(sub: Path, role: str) -> Result:
 
 
 def out_03(sub: Path, role: str) -> Result:
-    seg_f = {m: p for m, p in _track_files(sub / "tracks").items() if m in SEG_MODELS}
-    if not seg_f:
+    files = _track_files(sub / "tracks")
+    seg_f = {m: p for m, p in files.items() if m in SEG_MODELS}
+    attach = _mask_attach_declared(sub)
+    # Protocol v2: detect tracks may carry seg masks via mask_attach (run_manifest.models.mask).
+    det_attach_f: dict[str, Path] = {}
+    if attach:
+        preferred = None
+        man = sub / "run_manifest.json"
+        if man.is_file():
+            try:
+                preferred = ((load_json(man).get("models") or {}).get("det") or {}).get("model_id")
+            except Exception:  # noqa: BLE001
+                preferred = None
+        if preferred is None:
+            tm = sub / "tracking" / "tracking_metrics.json"
+            if tm.is_file():
+                try:
+                    preferred = load_json(tm).get("detector_model_id")
+                except Exception:  # noqa: BLE001
+                    preferred = None
+        for m, p in files.items():
+            if m not in DET_MODELS:
+                continue
+            if preferred is None or m == preferred:
+                det_attach_f[m] = p
+    candidates = {**seg_f, **det_attach_f}
+    if not candidates:
         return Result("OUT-03", PENDING, ["no segmentation track_frames.jsonl"])
     det, info = [], []
-    for m, p in seg_f.items():
-        e, st = _validate_track_file(p, "segment")
+    for m, p in candidates.items():
+        allow = attach and m in DET_MODELS
+        expect = "segment" if m in SEG_MODELS else "detect"
+        e, st = _validate_track_file(p, expect, allow_mask_attach=allow)
         if e:
             det.append(f"{m}: invalid file (see OUT-01)")
             continue
         r = st["mask_ratio"]
-        info.append(f"{m}: mask on {r} of range targets")
+        info.append(f"{m}: mask on {r} of range targets" + (" (mask_attach)" if allow else ""))
         if r is None or r < T["seg_mask_ratio_min"]:
             det.append(f"{m}: mask ratio {r} < {T['seg_mask_ratio_min']}")
     return Result("OUT-03", FAIL if det else PASS, det + info)

@@ -66,6 +66,10 @@ python perception_runtime.py --video FILE.mp4 --out-dir OUT   --det-result resul
 ```
 
 At least one of `--det-result` / `--lane-roles` is required (object-only or lane-only OK).
+Object tracking flags (defaults from `protocol/tracking_protocol_v2.json`): `--conf` (default 0.25),
+`--imgsz` (default 960), `--tracker` (`bytetrack`|`botsort`, default botsort). Values are written into
+`run_manifest.json` (`imgsz` / `conf` / `tracker` and `models.det`). See `../machine/TRACKING.md`.
+`--mask-result result_yolov8s-seg_seed17.json` (detect detectors only): run the seg model with protocol v2 `masks.inference` (`predict`, never `track`) and attach masks to tracked boxes (same BDD label, IoU ≥ 0.5, greedy one-to-one; polygon clipped to the det box). Rejected if the detector is itself `-seg` (keep its own masks). Mask latency goes to `timing_ms.mask_p50/p95` and `models.mask` in `run_manifest.json` — never into `timing_ms.postprocess` of the track row.
 `--out-dir` must not already exist; the tool writes `<out-dir>.partial/` then renames on success.
 Empty image folders fail before any output directory is created.
 
@@ -93,6 +97,8 @@ same decoded frame, so IDs and timestamps match 1:1 when both models are enabled
 
 - Lane is validated on **CULane only** (see Lane runtime section above); not validated on this team's real video.
 - `vehicle_type` may be JSON `null` (unknown / below threshold) → fusion should fall back to the class-level size prior.
+- Default `--vt-mode track`: classify each car/truck track on its first frame, then at most once every 5 appearances; stop after 3 agreeing non-null decisions. Output is the label with largest summed confidence (mean conf of that label); null until the first kept decision. Detector label car↔truck resets votes; tracks unseen for 60 frames are forgotten. `--vt-mode frame` keeps the old per-frame classify. Mode + params go to `run_manifest.json` (`vehicle_type_mode` / `models.vehicle_type`).
+- Detector `model.track` and vehicle_type `predict` use FP16 when `tracking_protocol_v2.detector.inference.half` is true (recorded as `half` in `run_manifest.json` / `models.det`; Ultralytics ignores half on CPU).
 
 ## Known limits (real-data check 2026-10-07)
 
@@ -141,6 +147,7 @@ Streaming, multi-threaded scheduler (imports `object_rv2.parallel_pipeline.paral
 does not modify it). One worker thread per model; `--every MODEL=N` reuses the latest
 output for skipped frames (same semantics as parallel_runner). Object must run every
 frame (ByteTrack state) — `--every object=N` with N>1 is rejected.
+Optional mask worker (`--mask-result`): backend name `mask`, runs every frame by default; `--every mask=N` allowed. Masks attach only on frames where the worker ran (never reused from an older frame — a stale mask is worse than none). The object JSONL row is written after object and mask outputs of that frame are fused. Latency: `report.json` `mask_latency_ms` / `per_model_infer_ms.mask` and `run_manifest.json` `timing_ms.mask_p50/p95`.
 
 ## Usage
 

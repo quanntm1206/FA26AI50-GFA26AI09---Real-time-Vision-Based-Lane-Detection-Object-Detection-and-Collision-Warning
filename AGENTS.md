@@ -12,7 +12,8 @@ pipeline hoàn chỉnh và nộp bài role `khang`. Đọc theo thứ tự:
 - `run_machine.ps1 -SetupOnly -Author Khang` (Windows) hoặc `run_machine.sh --setup-only --author Khang` (Linux/WSL) trong
   `Phân chia/Integration_Triet_Khang/machine/` → phải in `ENV PASS` (gồm ONNX Runtime chạy CUDA thật). Không cài package tay, không đổi version.
 - `<venv python> -m pip install -e . --no-deps` ở gốc repo (cho `import adas_baselines`).
-- Weights + lane ONNX + profile camera: lấy từ zip `07_KHANG_PIPELINE_HANDOFF.zip` (Drive `ADAS/upload_packages/` hoặc GitHub Release),
+- Weights + lane ONNX + profile camera: lấy từ zip `08_KHANG_PIPELINE_V2.zip` (Drive `ADAS/upload_packages/` hoặc GitHub Release
+  `khang-pipeline-v2-20261008`; gói 07 đã cũ),
   kiểm sha256 theo `.sha256.json`. **Không commit weights/ONNX/dataset vào git.**
 - Dataset: KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, cần `training/image_02`, `calib`, `label_02`), BDD100K
   theo `DATA_LOCATIONS.md` trên Drive `ADAS`. Không đưa ảnh dataset vào git, issue, chat hay dịch vụ ngoài (license).
@@ -21,11 +22,13 @@ pipeline hoàn chỉnh và nộp bài role `khang`. Đọc theo thứ tự:
 ```
 python -m pytest -q -p no:cacheprovider "Phân chia/Integration_Triet_Khang/gates/tests"      # tất cả pass (skip do thiếu scipy là bình thường)
 python "Phân chia/Integration_Triet_Khang/runtime/parallel_perception.py" --images <KITTI>/training/image_02/0000 --out-dir <tmp>/par0 \
-  --det-result <zip>/models/result_yolov10s_seed17.json --lane-roles "Phân chia/Integration_Triet_Khang/quan_provides/lane_roles.json" \
-  --onnx-dir <zip>/models/lane_onnx --camera <zip>/camera_profiles/kitti_tracking/0000.json --every depth=3 --source-fps 0 \
-  --fusion-hook example_fusion_hook:hook
+  --det-result <zip>/models/result_yolov8s_seed17.json --mask-result <zip>/models/result_yolov8s-seg_ft960_seed17.json \
+  --vt-car-result <zip>/models/result_yolo11s-cls-car_seed17.json --vt-truck-result <zip>/models/result_yolo11s-cls-truck_seed17.json \
+  --lane-roles "Phân chia/Integration_Triet_Khang/quan_provides/lane_roles.json" --onnx-dir <zip>/models/lane_onnx \
+  --camera <zip>/camera_profiles/kitti_tracking/0000.json --every depth=3 --source-fps 10 --fusion-hook example_fusion_hook:hook
 ```
-Đối chiếu với `<zip>/samples/kitti_0000/parallel/`: cùng số frame, `track_frames.jsonl` cùng box (máy khác GPU có thể lệch rất nhỏ).
+Đối chiếu với `<zip>/samples/kitti_0000/parallel_v2_live10fps/`: số frame gần bằng (live 10 FPS có thể bỏ vài frame tuỳ GPU), detection
+cùng vị trí ở các frame chung (FP16 + GPU khác có thể lệch rất nhỏ). Mặc định CLI theo `protocol/tracking_protocol_v2.json` — không tự đổi.
 `run_manifest.json` phải ghi lane provider `CUDAExecutionProvider`; nếu là CPU → sửa môi trường (chạy lại `gates/gate_env.py`), không bỏ qua.
 
 ## 2. Việc cần làm
