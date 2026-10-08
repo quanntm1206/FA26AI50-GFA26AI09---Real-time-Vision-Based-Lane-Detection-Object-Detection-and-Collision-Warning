@@ -1,0 +1,37 @@
+{
+  "schema": "perception-run-v1",
+  "created_utc": "2026-10-08T00:00:00Z",
+  "git_revision": null,
+  "input": {
+    "kind": "images",
+    "path": "synthetic",
+    "frames": 8
+  },
+  "models": {
+    "det": {
+      "model_id": "yolov8s",
+      "weights_sha256": "abababababababababababababababababababababababababababababababab",
+      "tracker": "botsort",
+      "tracker_config_sha256": "abababababababababababababababababababababababababababababababab",
+      "imgsz": 960,
+      "conf": 0.25
+    },
+    "vehicle_type": null,
+    "lane": null,
+    "mask": {
+      "model_id": "yolov8s-seg",
+      "weights_sha256": "abababababababababababababababababababababababababababababababab",
+      "imgsz": 640,
+      "conf": 0.25
+    }
+  },
+  "timing_ms": {
+    "mask_p50": 4.0,
+    "mask_p95": 5.0,
+    "wall_fps": 10.0
+  },
+  "outputs": {},
+  "imgsz": 960,
+  "conf": 0.25,
+  "tracker": "botsort"
+}
