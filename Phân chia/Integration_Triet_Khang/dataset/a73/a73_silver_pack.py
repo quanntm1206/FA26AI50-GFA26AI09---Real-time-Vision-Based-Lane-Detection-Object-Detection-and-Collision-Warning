@@ -123,9 +123,13 @@ def build_silver(
             cls_id = BDD_10.index(label)
             label_lines.append(xyxy_to_yolo_line(cls_id, x1, y1, x2, y2, iw, ih))
             cls_hist[label] += 1
-        dst_img = out_img_dir / Path(ff).name
+        # frame names repeat across sessions (e.g. 00012000_grid.jpg) -> prefix the session folder to keep every frame
+        uniq = "__".join(Path(ff).parts[:-1] + (Path(ff).stem,)).replace("/", "__")
+        dst_img = out_img_dir / (uniq + Path(ff).suffix)
+        if dst_img.exists():
+            raise SystemExit(f"duplicate output image name {dst_img.name} for {ff}")
         shutil.copyfile(src_img, dst_img)
-        lab_path = out_lab_dir / (Path(ff).stem + ".txt")
+        lab_path = out_lab_dir / (uniq + ".txt")
         lab_path.write_text(chr(10).join(label_lines) + chr(10), encoding="utf-8", newline=chr(10))
         n_included += 1
     bdd_train = bdd_det_root / "images" / "train"

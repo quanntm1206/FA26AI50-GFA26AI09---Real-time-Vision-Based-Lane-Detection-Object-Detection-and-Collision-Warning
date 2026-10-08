@@ -436,3 +436,30 @@ def test_silver_pack_refuse_overwrite(tmp_path):
     SP.build_silver(a_root, jsonl, out, bdd)
     with pytest.raises(SystemExit, match="refusing"):
         SP.build_silver(a_root, jsonl, out, bdd)
+
+def test_silver_pack_keeps_same_frame_name_from_two_sessions(tmp_path):
+    """Regression (2026-10-08): frame files repeat across sessions; both must survive with unique names."""
+    import importlib
+    import sys as _sys
+    from pathlib import Path as _P
+    _sys.path.insert(0, str(_P(__file__).resolve().parents[2] / "dataset" / "a73"))
+    sp = importlib.import_module("a73_silver_pack")
+    a = tmp_path / "A"
+    rows = []
+    for sess in ("20261004_090054", "20261004_124656"):
+        d = a / sess / "frames"
+        d.mkdir(parents=True)
+        (d / "00012000_grid.jpg").write_bytes(b"jpg-" + sess.encode())
+        rows.append({"frame_file": f"{sess}/frames/00012000_grid.jpg", "split": "pool", "source": "A73", "session": sess,
+                     "video_ms": "12000", "image_wh": [100, 100],
+                     "boxes": [{"label": "car", "confidence": 0.9, "xyxy": [10, 10, 50, 50]}]})
+    objs = tmp_path / "o.jsonl"
+    objs.write_text("\n".join(__import__("json").dumps(r) for r in rows) + "\n", encoding="utf-8")
+    bdd = tmp_path / "bdd"
+    (bdd / "images" / "train").mkdir(parents=True)
+    (bdd / "images" / "val").mkdir(parents=True)
+    m = sp.build_silver(a, objs, tmp_path / "out", bdd, 0.5, 0.0)
+    imgs = sorted((tmp_path / "out" / "images" / "train").iterdir())
+    labs = sorted((tmp_path / "out" / "labels" / "train").iterdir())
+    assert m["counts"]["included"] == 2 and len(imgs) == 2 and len(labs) == 2
+    assert {p.read_bytes() for p in imgs} == {b"jpg-20261004_090054", b"jpg-20261004_124656"}
