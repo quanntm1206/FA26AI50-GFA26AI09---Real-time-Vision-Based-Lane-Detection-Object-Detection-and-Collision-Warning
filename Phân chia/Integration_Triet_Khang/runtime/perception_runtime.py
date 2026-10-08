@@ -259,6 +259,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--det-result", type=Path, default=None, help="result_<model>_seed17.json")
     ap.add_argument("--vt-car-result", type=Path, default=None)
     ap.add_argument("--vt-truck-result", type=Path, default=None)
+    ap.add_argument("--mask-result", type=Path, default=None, help="result_yolov8s-seg_seed17.json (protocol v2 mask_attach)")
     ap.add_argument("--lane-roles", type=Path, default=None, help="lane_roles.json")
     ap.add_argument("--onnx-dir", type=Path, default=None)
     ap.add_argument("--fps", type=float, default=10.0)
@@ -313,6 +314,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
     det_meta = vt_meta = None
     expect_task = None
     tracker_tmpdir = None
+    mask_prov = None
+    mask_meta = None
     if args.det_result is not None:
         try:
             tracker_tmpdir = Path(tempfile.mkdtemp(prefix="perception_tracker_"))
@@ -326,6 +329,11 @@ def _run_cli(argv: list[str] | None = None) -> int:
                 conf=args.conf,
                 imgsz=args.imgsz,
             )
+            if args.mask_result is not None:
+                from mask_attach import MaskProvider, reject_mask_result_for_seg_detector
+                reject_mask_result_for_seg_detector(model_meta["model_id"], Path(args.mask_result))
+                mask_prov = MaskProvider(Path(args.mask_result), device=args.device)
+                mask_meta = mask_prov.meta()
         except SystemExit as exc:
             print(exc.args[0] if exc.args else str(exc), file=sys.stderr)
             return 2
@@ -346,6 +354,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
     writer = None
     object_ms: list[float] = []
     lane_ms: list[float] = []
+    mask_ms: list[float] = []
     lane_model_info: dict[str, Any] | None = None
     n_frames = 0
     t_wall0 = time.perf_counter()
@@ -362,6 +371,12 @@ def _run_cli(argv: list[str] | None = None) -> int:
                     imgsz=args.imgsz, tracker=args.tracker,
                 )
                 object_ms.append((time.perf_counter() - t0) * 1000.0)
+                if mask_prov is not None:
+                    from mask_attach import attach_masks
+                    t_m = time.perf_counter()
+                    seg = mask_prov.predict(bgr)
+                    attach_masks(track_row["detections"], seg)
+                    mask_ms.append((time.perf_counter() - t_m) * 1000.0)
                 assert track_fh is not None
                 track_fh.write(json.dumps(track_row, ensure_ascii=False) + "\n")
             if lane_rt is not None:
@@ -418,7 +433,10 @@ def _run_cli(argv: list[str] | None = None) -> int:
     from lane_frames_check import validate_lane_file
 
     if track_path is not None:
-        errs, _ = _validate_track_file(track_path, expect_task)
+        try:
+            errs, _ = _validate_track_file(track_path, expect_task, allow_mask_attach=mask_prov is not None)
+        except TypeError:
+            errs, _ = _validate_track_file(track_path, expect_task)
         if errs:
             print("FAIL track_frames.jsonl", file=sys.stderr)
             for e in errs[:20]:
@@ -438,9 +456,11 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "object_p95": _percentile(object_ms, 95),
         "lane_p50": _percentile(lane_ms, 50),
         "lane_p95": _percentile(lane_ms, 95),
+        "mask_p50": _percentile(mask_ms, 50),
+        "mask_p95": _percentile(mask_ms, 95),
         "wall_fps": round(n_frames / wall_s, 3),
     }
-    models = {"det": det_meta, "vehicle_type": vt_meta, "lane": lane_model_info}
+    models = {"det": det_meta, "vehicle_type": vt_meta, "lane": lane_model_info, "mask": mask_meta}
     artifact_names = [
         n
         for n, p in (

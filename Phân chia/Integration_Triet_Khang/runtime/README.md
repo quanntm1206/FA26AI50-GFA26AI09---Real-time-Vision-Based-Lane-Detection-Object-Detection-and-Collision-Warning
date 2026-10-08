@@ -69,6 +69,7 @@ At least one of `--det-result` / `--lane-roles` is required (object-only or lane
 Object tracking flags (defaults from `protocol/tracking_protocol_v2.json`): `--conf` (default 0.25),
 `--imgsz` (default 960), `--tracker` (`bytetrack`|`botsort`, default botsort). Values are written into
 `run_manifest.json` (`imgsz` / `conf` / `tracker` and `models.det`). See `../machine/TRACKING.md`.
+`--mask-result result_yolov8s-seg_seed17.json` (detect detectors only): run the seg model with protocol v2 `masks.inference` (`predict`, never `track`) and attach masks to tracked boxes (same BDD label, IoU ≥ 0.5, greedy one-to-one; polygon clipped to the det box). Rejected if the detector is itself `-seg` (keep its own masks). Mask latency goes to `timing_ms.mask_p50/p95` and `models.mask` in `run_manifest.json` — never into `timing_ms.postprocess` of the track row.
 `--out-dir` must not already exist; the tool writes `<out-dir>.partial/` then renames on success.
 Empty image folders fail before any output directory is created.
 
@@ -144,6 +145,7 @@ Streaming, multi-threaded scheduler (imports `object_rv2.parallel_pipeline.paral
 does not modify it). One worker thread per model; `--every MODEL=N` reuses the latest
 output for skipped frames (same semantics as parallel_runner). Object must run every
 frame (ByteTrack state) — `--every object=N` with N>1 is rejected.
+Optional mask worker (`--mask-result`): backend name `mask`, runs every frame by default; `--every mask=N` allowed. Masks attach only on frames where the worker ran (never reused from an older frame — a stale mask is worse than none). The object JSONL row is written after object and mask outputs of that frame are fused. Latency: `report.json` `mask_latency_ms` / `per_model_infer_ms.mask` and `run_manifest.json` `timing_ms.mask_p50/p95`.
 
 ## Usage
 

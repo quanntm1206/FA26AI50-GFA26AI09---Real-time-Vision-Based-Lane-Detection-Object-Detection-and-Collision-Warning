@@ -147,25 +147,28 @@ def object_frame_record(
 def export(
     result_json: Path, images: Path, sequence_id: str, fps: float, out: Path, device: str = "0",
     conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
-    vt_car: Path | None = None, vt_truck: Path | None = None,
+    vt_car: Path | None = None, vt_truck: Path | None = None, mask_result: Path | None = None,
 ) -> dict:
-    from ultralytics import YOLO
-    import cv2
     if tracker not in TRACKERS:
         raise SystemExit(f"tracker must be one of {TRACKERS}, got {tracker!r}")
+    if out.exists():
+        raise SystemExit(f"refusing to overwrite {out}")
+    r = json.loads(result_json.read_text(encoding="utf-8"))
+    model_id = r["model"]
+    task = "segment" if model_id.endswith("-seg") else "detect"
+    from mask_attach import MaskProvider, attach_masks, reject_mask_result_for_seg_detector
+    reject_mask_result_for_seg_detector(model_id, mask_result)
+    from ultralytics import YOLO
+    import cv2
     vt = None
     if vt_car or vt_truck:
         if not (vt_car and vt_truck):
             raise SystemExit("--vt-car-result and --vt-truck-result go together")
         from vehicle_type_infer import VehicleTypeClassifier
         vt = VehicleTypeClassifier(vt_car, vt_truck, device=device)
-    r = json.loads(result_json.read_text(encoding="utf-8"))
     from vehicle_type_infer import resolve_weights
     weights = resolve_weights(result_json, r)  # recorded path, or '<model>_best.pt' next to the result JSON; sha checked
-    if out.exists():
-        raise SystemExit(f"refusing to overwrite {out}")
-    model_id = r["model"]
-    task = "segment" if model_id.endswith("-seg") else "detect"
+    mask_prov = MaskProvider(mask_result, device=device) if mask_result is not None else None
     tracker_yaml = _freeze_tracker(out.parent, tracker)
     # Test doubles may ignore the tracker name and return bytetrack.yaml; trust the file.
     if tracker_yaml.name != f"{tracker}.yaml":
@@ -179,6 +182,7 @@ def export(
     period_ns = int(round(1e9 / fps))
     part = out.with_name(out.name + ".partial")  # renamed only when the whole sequence is written (safe resume)
     model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
+    mask_ms: list[float] = []
     with part.open("w", encoding="utf-8", newline="\n") as fh:
         for i, fp in enumerate(frames):
             raw = np.fromfile(str(fp), dtype=np.uint8)
@@ -189,10 +193,20 @@ def export(
                 model, tracker_yaml, img, f"{sequence_id}_{i:06d}", i * period_ns, sequence_id, i, model_meta, vt, conf, device,
                 imgsz=imgsz, tracker=tracker,
             )
+            if mask_prov is not None:
+                t0 = time.perf_counter()
+                seg = mask_prov.predict(img)
+                attach_masks(row["detections"], seg)
+                mask_ms.append((time.perf_counter() - t0) * 1000.0)
             fh.write(json.dumps(row) + "\n")
     part.replace(out)
     model.predictor = None  # drop tracker state before the next sequence
-    return {"frames": len(frames), "out": str(out), "tracker_yaml": str(tracker_yaml)}
+    out_doc = {"frames": len(frames), "out": str(out), "tracker_yaml": str(tracker_yaml)}
+    if mask_prov is not None:
+        out_doc["mask"] = mask_prov.meta()
+        out_doc["mask_ms"] = mask_ms
+    return out_doc
+
 
 # ------------------------------------------------------------------------------------------------- KITTI eval
 def _iou(a, b) -> np.ndarray:
@@ -440,6 +454,7 @@ def main(argv=None) -> int:
     e.add_argument("--tracker", choices=list(TRACKERS), default=DEFAULT_TRACKER)
     e.add_argument("--vt-car-result", type=Path, help="result_yolo11s-cls-car_seed17.json (adds vehicle_type to car boxes)")
     e.add_argument("--vt-truck-result", type=Path, help="result_yolo11s-cls-truck_seed17.json")
+    e.add_argument("--mask-result", type=Path, help="result_yolov8s-seg_seed17.json: attach seg masks to detect tracks (protocol v2)")
     k = sub.add_parser("kitti-eval")
     k.add_argument("--result", type=Path, required=True); k.add_argument("--kitti", type=Path, required=True)
     k.add_argument("--out", type=Path, required=True); k.add_argument("--sequences", nargs="*"); k.add_argument("--device", default="0")
@@ -450,7 +465,7 @@ def main(argv=None) -> int:
     if a.cmd == "export":
         print(json.dumps(export(
             a.result, a.images, a.sequence_id, a.fps, a.out, a.device, conf=a.conf, imgsz=a.imgsz, tracker=a.tracker,
-            vt_car=a.vt_car_result, vt_truck=a.vt_truck_result,
+            vt_car=a.vt_car_result, vt_truck=a.vt_truck_result, mask_result=a.mask_result,
         )))
     else:
         print(json.dumps(kitti_eval(
