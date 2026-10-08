@@ -25,6 +25,7 @@ MAPPING = json.loads((PKG / "contracts" / "class_mapping_v1.json").read_text(enc
 TRACKING_PROTOCOL = json.loads((PKG / "protocol" / "tracking_protocol_v2.json").read_text(encoding="utf-8"))
 DEFAULT_IMGSZ = int(TRACKING_PROTOCOL["detector"]["inference"]["imgsz"])
 DEFAULT_CONF = float(TRACKING_PROTOCOL["detector"]["inference"]["conf"])
+DEFAULT_HALF = bool(TRACKING_PROTOCOL["detector"]["inference"]["half"])
 DEFAULT_TRACKER = str(TRACKING_PROTOCOL["tracker"]["name"])
 PROTOCOL_TRACKER_SHA = str(TRACKING_PROTOCOL["tracker"]["config_sha256"])
 BDD = ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign"]
@@ -109,16 +110,18 @@ def detection_record(label: str, conf: float, box, tid, poly, w: int, h: int) ->
 
 def object_frame_record(
     model, tracker_yaml, img, frame_id, timestamp_ns, sequence_id, frame_index, model_meta, vt, conf, device,
-    imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
+    imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER, half: bool | None = None,
 ) -> dict:
     """One track-frame-v1 row from a BGR frame (tracker via ultralytics; optional vehicle_type).
 
     conf=None means do not pass conf to model.track (Ultralytics default 0.1 for tracking).
+    half defaults to tracking_protocol_v2 detector.inference.half (Ultralytics ignores half on CPU).
     """
     h, w = img.shape[:2]
     task = model_meta["task"]
+    use_half = DEFAULT_HALF if half is None else bool(half)
     t0 = time.perf_counter()
-    track_kw: dict = dict(persist=True, tracker=str(tracker_yaml), imgsz=imgsz, device=device, verbose=False)
+    track_kw: dict = dict(persist=True, tracker=str(tracker_yaml), imgsz=imgsz, device=device, half=use_half, verbose=False)
     if conf is not None:
         track_kw["conf"] = conf
     res = model.track(img, **track_kw)[0]
@@ -131,7 +134,11 @@ def object_frame_record(
         for box, c, k, tid, poly in zip(res.boxes.xyxy.tolist(), res.boxes.conf.tolist(), res.boxes.cls.tolist(), ids, polys):
             dets.append(detection_record(res.names[int(k)], c, box, tid, poly, w, h))
         if vt is not None:  # optional 2nd stage: body type for car/truck boxes (None = unknown -> class prior)
-            for d, f in zip(dets, vt.classify_frame(img, [(d["label"], d["bbox_xyxy_px"]) for d in dets])):
+            if getattr(vt, "track_aware", False):
+                fields = vt.classify_frame(img, [(d["label"], d["bbox_xyxy_px"], d["track_id"]) for d in dets])
+            else:
+                fields = vt.classify_frame(img, [(d["label"], d["bbox_xyxy_px"]) for d in dets])
+            for d, f in zip(dets, fields):
                 d["vehicle_type"] = f
     return {
         "schema": "track-frame-v1", "frame_id": frame_id, "timestamp_ns": timestamp_ns,
@@ -148,6 +155,7 @@ def export(
     result_json: Path, images: Path, sequence_id: str, fps: float, out: Path, device: str = "0",
     conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
     vt_car: Path | None = None, vt_truck: Path | None = None, mask_result: Path | None = None,
+    half: bool | None = None, vt_mode: str = "track",
 ) -> dict:
     if tracker not in TRACKERS:
         raise SystemExit(f"tracker must be one of {TRACKERS}, got {tracker!r}")
@@ -160,12 +168,22 @@ def export(
     reject_mask_result_for_seg_detector(model_id, mask_result)
     from ultralytics import YOLO
     import cv2
+    use_half = DEFAULT_HALF if half is None else bool(half)
+    if vt_mode not in ("track", "frame"):
+        raise SystemExit(f"--vt-mode must be track|frame, got {vt_mode!r}")
     vt = None
+    vt_meta = None
     if vt_car or vt_truck:
         if not (vt_car and vt_truck):
             raise SystemExit("--vt-car-result and --vt-truck-result go together")
-        from vehicle_type_infer import VehicleTypeClassifier
-        vt = VehicleTypeClassifier(vt_car, vt_truck, device=device)
+        from vehicle_type_infer import VehicleTypeClassifier, VehicleTypeTrackVoter
+        clf = VehicleTypeClassifier(vt_car, vt_truck, device=device, half=use_half)
+        if vt_mode == "track":
+            vt = VehicleTypeTrackVoter(clf)
+            vt_meta = vt.params()
+        else:
+            vt = clf
+            vt_meta = {"mode": "frame", "half": use_half}
     from vehicle_type_infer import resolve_weights
     weights = resolve_weights(result_json, r)  # recorded path, or '<model>_best.pt' next to the result JSON; sha checked
     mask_prov = MaskProvider(mask_result, device=device) if mask_result is not None else None
@@ -191,7 +209,7 @@ def export(
                 raise SystemExit(f"unreadable frame: {fp}")
             row = object_frame_record(
                 model, tracker_yaml, img, f"{sequence_id}_{i:06d}", i * period_ns, sequence_id, i, model_meta, vt, conf, device,
-                imgsz=imgsz, tracker=tracker,
+                imgsz=imgsz, tracker=tracker, half=use_half,
             )
             if mask_prov is not None:
                 t0 = time.perf_counter()
@@ -201,7 +219,9 @@ def export(
             fh.write(json.dumps(row) + "\n")
     part.replace(out)
     model.predictor = None  # drop tracker state before the next sequence
-    out_doc = {"frames": len(frames), "out": str(out), "tracker_yaml": str(tracker_yaml)}
+    out_doc = {"frames": len(frames), "out": str(out), "tracker_yaml": str(tracker_yaml), "half": use_half}
+    if vt_meta is not None:
+        out_doc["vehicle_type"] = vt_meta
     if mask_prov is not None:
         out_doc["mask"] = mask_prov.meta()
         out_doc["mask_ms"] = mask_ms
@@ -381,6 +401,7 @@ def mean_det_track_ms(jsonl_paths: list[Path]) -> float | None:
 def kitti_eval(
     result_json: Path, kitti: Path, out_dir: Path, sequences: list[str] | None, device: str = "0",
     conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ, tracker: str = DEFAULT_TRACKER,
+    half: bool | None = None, vt_mode: str = "track",
 ) -> dict:
     if tracker not in TRACKERS:
         raise SystemExit(f"tracker must be one of {TRACKERS}, got {tracker!r}")
@@ -396,7 +417,7 @@ def kitti_eval(
         if not jl.exists():  # completed sequences are reused on re-run (resume)
             export(
                 result_json, kitti / "training" / "image_02" / s, f"kitti_{s}", 10.0, jl, device,
-                conf=conf, imgsz=imgsz, tracker=tracker,
+                conf=conf, imgsz=imgsz, tracker=tracker, half=half, vt_mode=vt_mode,
             )
             print(f"kitti {s}: exported", flush=True)
         jsonls.append(jl)
@@ -418,11 +439,13 @@ def kitti_eval(
     conf_eff = effective_conf(conf)
     detail_f = {"overall": overall_f, **{c: summarize(v) for c, v in results_by_cls_f.items()}}
     proto_tag = "v2" if matches_tracking_protocol_v2(imgsz, conf, tracker) else "custom"
+    use_half = DEFAULT_HALF if half is None else bool(half)
     doc = {
         "schema": "handoff-tracking-v1", "dataset": "KITTI Tracking", "split": "train_eval", "sequences": seqs,
         "detector_model_id": r["model"], "detector_weights_sha256": r["best_pt"]["sha256"], "tracker": tracker,
         "tracker_config_sha256": sha256(out_dir / f"{tracker}.yaml"), "evaluator": EVALUATOR,
-        "tracker_protocol": proto_tag, "imgsz": int(imgsz), "conf": conf_eff,
+        "tracker_protocol": proto_tag, "imgsz": int(imgsz), "conf": conf_eff, "half": use_half,
+        "vehicle_type_mode": vt_mode,
         "metrics": {k: overall[k] for k in ("IDF1", "ID_switches", "MOTA", "HOTA")},
         "metrics_detail": {"overall": overall, **{c: summarize(v) for c, v in results_by_cls.items()}},
         "metrics_kitti_filtered": {
@@ -455,21 +478,24 @@ def main(argv=None) -> int:
     e.add_argument("--vt-car-result", type=Path, help="result_yolo11s-cls-car_seed17.json (adds vehicle_type to car boxes)")
     e.add_argument("--vt-truck-result", type=Path, help="result_yolo11s-cls-truck_seed17.json")
     e.add_argument("--mask-result", type=Path, help="result_yolov8s-seg_seed17.json: attach seg masks to detect tracks (protocol v2)")
+    e.add_argument("--vt-mode", choices=("track", "frame"), default="track", help="vehicle_type: track-level voting (default) or per-frame")
     k = sub.add_parser("kitti-eval")
     k.add_argument("--result", type=Path, required=True); k.add_argument("--kitti", type=Path, required=True)
     k.add_argument("--out", type=Path, required=True); k.add_argument("--sequences", nargs="*"); k.add_argument("--device", default="0")
     k.add_argument("--conf", type=float, default=DEFAULT_CONF, help="protocol v2 default from tracking_protocol_v2.json")
     k.add_argument("--imgsz", type=int, default=DEFAULT_IMGSZ)
     k.add_argument("--tracker", choices=list(TRACKERS), default=DEFAULT_TRACKER)
+    k.add_argument("--vt-mode", choices=("track", "frame"), default="track")
     a = ap.parse_args(argv)
     if a.cmd == "export":
         print(json.dumps(export(
             a.result, a.images, a.sequence_id, a.fps, a.out, a.device, conf=a.conf, imgsz=a.imgsz, tracker=a.tracker,
-            vt_car=a.vt_car_result, vt_truck=a.vt_truck_result, mask_result=a.mask_result,
+            vt_car=a.vt_car_result, vt_truck=a.vt_truck_result, mask_result=a.mask_result, vt_mode=a.vt_mode,
         )))
     else:
         print(json.dumps(kitti_eval(
             a.result, a.kitti, a.out, a.sequences, a.device, conf=a.conf, imgsz=a.imgsz, tracker=a.tracker,
+            vt_mode=a.vt_mode,
         )))
     return 0
 

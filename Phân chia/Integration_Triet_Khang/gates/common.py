@@ -77,6 +77,10 @@ def tracking_detector_conf() -> float:
     return float(TRACKING_PROTOCOL["detector"]["inference"]["conf"])
 
 
+def tracking_detector_half() -> bool:
+    return bool(TRACKING_PROTOCOL["detector"]["inference"]["half"])
+
+
 def tracking_tracker_name() -> str:
     return str(TRACKING_PROTOCOL["tracker"]["name"])
 
