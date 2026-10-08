@@ -42,6 +42,20 @@ Mặc định của mọi CLI đã theo protocol v2 (imgsz 960, conf 0.25, BoT-S
 
 Không có ảnh/video dataset trong gói (license BDD100K/KITTI/CULane): Khang tự lấy KITTI/BDD từ Drive `ADAS` (xem `DATA_LOCATIONS.md`).
 
+### Model nào cắm vào đâu (một bộ duy nhất, đã ghép sẵn — máy đọc được: `models/MODELS.json`)
+| Vai trò | File trong zip | Tham số CLI | Ghép với | Ghi chú |
+|---|---|---|---|---|
+| Detector + tracking (box, `track_id`) | `result_yolov8s_seed17.json` (+ `yolov8s_best.pt`) | `--det-result` | mọi thứ bên dưới | model **detect**; chạy imgsz 960, BoT-SORT, FP16 (mặc định) |
+| Mask cho box | `result_yolov8s-seg_ft960_seed17.json` (+ `yolov8s-seg_best.pt`) | `--mask-result` | chỉ đi cùng detector **detect** ở trên | không dùng làm detector; mask gắn vào box theo IoU ≥ 0.5 cùng class |
+| Loại thân xe (car) | `result_yolo11s-cls-car_seed17.json` | `--vt-car-result` | luôn đi cặp với truck | chỉ cho box `car` |
+| Loại thân xe (truck) | `result_yolo11s-cls-truck_seed17.json` | `--vt-truck-result` | luôn đi cặp với car | chỉ cho box `truck` |
+| Lane chính / dự phòng | `lane_onnx/clrnet-r18.onnx`, `ufld-r18.onnx` | `--lane-roles … --onnx-dir models/lane_onnx` | độc lập với object | tự fallback sang UFLD nếu CLRNet lỗi/sai sha |
+| Camera | `camera_profiles/kitti_tracking/<seq>.json` | `--camera` | đúng sequence KITTI đang chạy | BDD không có calib → bỏ `--camera` |
+
+**Không có trong gói (cố ý):** yolov10s, yolo11s, yolo11s-seg, yolov8s-seg bản v1 — đã train và qua gate nhưng **không dùng** cho pipeline
+(lý do + số đo trong `protocol/tracking_protocol_v2.json`, `reports/`). Đừng trộn: model `-seg` làm detector làm tracking kém hẳn (KITTI IDF1 0.446
+so với 0.813); muốn thử detector khác thì chỉ đổi `--det-result`, giữ nguyên các dòng còn lại.
+
 ## 2. Trạng thái từng phần
 | Phần | Trạng thái | Bằng chứng |
 |---|---|---|
