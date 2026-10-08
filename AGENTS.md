@@ -28,7 +28,7 @@ Lỗi `import torch` báo thiếu DLL trên Windows → cài "Microsoft Visual C
 - `bdd100k_det_yolo_v2.zip` (~4.7 GB) + `bdd100k_det_yolo_v2.zip.sha256.json` — mọi máy. **KHÔNG dùng `bdd100k_det_yolo_v1.zip`**: v1 không có box pedestrian/motorcycle/bicycle (registry ghi INVALID, `setup_pack.py` từ chối, gate DET-01 FAIL mọi kết quả train trên v1). Đã train trên v1 → đổi tên thư mục work cũ (không xoá) rồi chạy lại.
 - `bdd100k_insseg_yolo_v1.zip` + `.sha256.json` — máy vừa/mạnh, 1.06 GB, đã build 2026-10-03 (sha `a9e75056…62bf`, mask dẫn xuất từ semantic map chính thức) (`Phân chia/Integration_Triet_Khang/dataset/BDD100K_INSSEG.md`).
 - `car_type_cls_v2.zip` + `truck_type_cls_v2.zip` (+ `.sha256.json`) — máy yếu (2 classifier loại xe, VTC-01; `Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md`). `vehicle_type_cls_v1.zip` đã bị thay (học theo miền ảnh). Chưa có pack → runner bỏ qua classifier, VTC-01 = PENDING.
-- KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh; TRK-01 theo tracking_protocol_v2 (yolov8s detect, imgsz 960, BoT-SORT, report_split -> tracking_v2_<machine>).
+- KITTI Tracking (`00_SHARED_INTEGRATION.zip` → `canonical/KITTI/Tracking`, chỉ cần `training/`) — máy mạnh.
 
 ## Agent làm theo thứ tự
 1. Xác nhận nhánh: `git branch --show-current` phải là `object/machine-2-medium-yolo11s`. Sai → dừng, báo người dùng.
