@@ -36,7 +36,7 @@ Khi trích trong báo cáo: dùng đúng mục "Trích dẫn" bên dưới, ghi 
 | Depth Anything V2 | Lihe Yang et al. *Depth Anything V2.* NeurIPS 2024. arXiv:2406.09414 | https://arxiv.org/abs/2406.09414 | depth metric (Khang) |
 | TrackEval `kitti_2d_box` (ĐANG DÙNG luật lọc) | Jonathon Luiten, Arne Hoffhues. *TrackEval* (code đi kèm HOTA) | https://github.com/JonathonLuiten/TrackEval/blob/master/trackeval/datasets/kitti_2d_box.py | luật lọc `metrics_kitti_filtered` (max_occlusion 2, max_truncation 0, min_height 25) trong `track_tools.py` evaluator v2 |
 
-## 3b. Paper tham khảo cho kế hoạch gap Object (`OBJECT_GAPS_PLAN.md`) — CHƯA dùng trong kết quả, đã kiểm tên/nguồn 2026-10-08
+## 3b. Paper tham khảo cho kế hoạch gap Object (kế hoạch gap Object — file local, không lên git) — CHƯA dùng trong kết quả, đã kiểm tên/nguồn 2026-10-08
 | Paper | Trích dẫn | Link | Gap / phase | Dùng thế nào |
 |---|---|---|---|---|
 | OC-SORT | Jinkun Cao, Jiangmiao Pang, Xinshuo Weng et al. *Observation-Centric SORT: Rethinking SORT for Robust Multi-Object Tracking.* CVPR 2023. arXiv:2203.14360 | https://arxiv.org/abs/2203.14360 | O-G1 pedestrian tracking / P2 | dùng quan sát thật để sửa lỗi Kalman tích luỹ khi bị che → ứng viên tracker cho người đi bộ, xe máy |
