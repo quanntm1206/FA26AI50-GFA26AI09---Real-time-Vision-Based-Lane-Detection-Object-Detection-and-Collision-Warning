@@ -209,20 +209,21 @@ def _draw_overlay(bgr: np.ndarray, track_row: dict | None, lane_row: dict | None
 def _load_det(
     result_json: Path, out_dir: Path, device: str, vt_car: Path | None, vt_truck: Path | None,
     tracker: str = DEFAULT_TRACKER, conf: float | None = DEFAULT_CONF, imgsz: int = DEFAULT_IMGSZ,
-    half: bool | None = None, vt_mode: str = "track",
+    half: bool | None = None, vt_mode: str = "track", det_engine: Path | None = None,
 ):
-    from ultralytics import YOLO
-    from vehicle_type_infer import VehicleTypeClassifier, VehicleTypeTrackVoter, resolve_weights
+    from vehicle_type_infer import VehicleTypeClassifier, VehicleTypeTrackVoter, load_yolo_weights
     from track_tools import DEFAULT_HALF, effective_conf, _freeze_tracker
 
     r = json.loads(result_json.read_text(encoding="utf-8"))
-    weights = resolve_weights(result_json, r)
-    model_id = r["model"]
-    task = "segment" if model_id.endswith("-seg") else "detect"
     tracker_yaml = _freeze_tracker(out_dir, tracker)
     assert_tracker_protocol_sha(tracker_yaml, tracker)
-    model = YOLO(str(weights))
+    model, model_id, task, engine_meta = load_yolo_weights(
+        result_json, r, engine=det_engine, protocol_imgsz=DEFAULT_IMGSZ,
+    )
     model_meta = {"model_id": model_id, "task": task, "weights_sha256": r["best_pt"]["sha256"]}
+    if engine_meta is not None:
+        model_meta["engine_sha256"] = engine_meta["engine_sha256"]
+        model_meta["engine_built_on"] = engine_meta["engine_built_on"]
     use_half = DEFAULT_HALF if half is None else bool(half)
     if vt_mode not in ("track", "frame"):
         raise SystemExit(f"--vt-mode must be track|frame, got {vt_mode!r}")
@@ -260,6 +261,9 @@ def _load_det(
         "conf": effective_conf(conf),
         "half": use_half,
     }
+    if engine_meta is not None:
+        det_meta["engine_sha256"] = engine_meta["engine_sha256"]
+        det_meta["engine_built_on"] = engine_meta["engine_built_on"]
     return model, tracker_yaml, model_meta, vt, det_meta, vt_meta, task
 
 
@@ -273,6 +277,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--vt-car-result", type=Path, default=None)
     ap.add_argument("--vt-truck-result", type=Path, default=None)
     ap.add_argument("--mask-result", type=Path, default=None, help="result_yolov8s-seg_seed17.json (protocol v2 mask_attach)")
+    ap.add_argument("--det-engine", type=Path, default=None, help="optional TensorRT .engine for detector")
+    ap.add_argument("--mask-engine", type=Path, default=None, help="optional TensorRT .engine for mask model")
     ap.add_argument("--lane-roles", type=Path, default=None, help="lane_roles.json")
     ap.add_argument("--onnx-dir", type=Path, default=None)
     ap.add_argument("--fps", type=float, default=10.0)
@@ -347,11 +353,12 @@ def _run_cli(argv: list[str] | None = None) -> int:
                 conf=args.conf,
                 imgsz=args.imgsz,
                 vt_mode=args.vt_mode,
+                det_engine=args.det_engine,
             )
             if args.mask_result is not None:
                 from mask_attach import MaskProvider, reject_mask_result_for_seg_detector
                 reject_mask_result_for_seg_detector(model_meta["model_id"], Path(args.mask_result))
-                mask_prov = MaskProvider(Path(args.mask_result), device=args.device)
+                mask_prov = MaskProvider(Path(args.mask_result), device=args.device, engine=args.mask_engine)
                 mask_meta = mask_prov.meta()
         except SystemExit as exc:
             print(exc.args[0] if exc.args else str(exc), file=sys.stderr)
