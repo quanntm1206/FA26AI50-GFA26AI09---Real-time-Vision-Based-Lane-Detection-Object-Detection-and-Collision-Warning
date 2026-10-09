@@ -597,6 +597,8 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
                     help="ego corridor (active only with det+lane+camera)")
     ap.add_argument("--roi-mode", choices=("tag", "skip-extras"), default="tag")
     ap.add_argument("--corridor-cold-width-m", type=float, default=None)
+    ap.add_argument("--horizon", choices=("objects", "off"), default="objects",
+                    help="per-frame pitch from car boxes (active only with corridor; default objects)")
     ap.add_argument("--curvature-mode", choices=("straight", "hold_shape", "ego_motion"),
                     default="hold_shape")
     ap.add_argument(
@@ -764,6 +766,7 @@ def _make_on_fused(
     camera_profile=None,
     camera_meta=None,
     corridor_bins_ref=None,
+    horizon_est=None,
 ):
     calib_valid = True if camera_meta is None else bool(camera_meta.get("calibration_valid"))
 
@@ -836,8 +839,23 @@ def _make_on_fused(
                 calibration_valid=calib_valid,
             )
             track_row = latest_payload["object"]
+            if horizon_est is not None:
+                t_h0 = _time.perf_counter()
+                horizon_info = horizon_est.update(
+                    track_row.get("detections") or [], camera_profile
+                )
+                state.setdefault("horizon_ms", []).append((_time.perf_counter() - t_h0) * 1000.0)
+                assign_profile = horizon_est.corrected(camera_profile)
+            else:
+                horizon_info = {
+                    "offset_deg": 0.0,
+                    "n_window": 0,
+                    "updated": False,
+                    "source": "none",
+                }
+                assign_profile = camera_profile
             assignments = assign_tracks(
-                corridor, track_row, camera_profile, track_history, int(fr.timestamp_ns)
+                corridor, track_row, assign_profile, track_history, int(fr.timestamp_ns)
             )
             state_c = corridor.state_dict(timestamp_ns=int(fr.timestamp_ns))
             polys = corridor.ground_polygons()
@@ -849,6 +867,7 @@ def _make_on_fused(
                 getattr(camera_profile, "camera_id", None),
                 polys,
             )
+            corridor_frame["horizon"] = horizon_info
             corridor_fh.write(json.dumps(corridor_frame, ensure_ascii=False) + "\n")
             bins = {
                 str(a["track_id"]): a["bin"]
@@ -967,7 +986,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
     det_meta = vt_meta = lane_model_info = camera_meta = None
     mask_meta = None
     camera_profile = None
-    state: dict[str, Any] = {"fusion_errors": 0, "lane_model_info": None, "corridor_ms": []}
+    state: dict[str, Any] = {"fusion_errors": 0, "lane_model_info": None, "corridor_ms": [], "horizon_ms": []}
     corridor_bins_ref: list = [{}]
     vt_stats: dict[str, int] = {"calls": 0, "skipped": 0}
     corridor = None
@@ -1051,6 +1070,11 @@ def _run_cli(argv: list[str] | None = None) -> int:
                 curvature_mode=getattr(args, "curvature_mode", "hold_shape"),
             )
             track_history = TrackHistory()
+        horizon_est = None
+        if corridor_active and getattr(args, "horizon", "objects") == "objects":
+            from horizon import ObjectHorizon
+
+            horizon_est = ObjectHorizon()
 
         track_fh, lane_fh, ground_fh, risk_fh, corridor_fh = _open_outputs(
             parallel_dir, backends, camera_profile, fusion_hook, corridor_active=corridor_active
@@ -1071,6 +1095,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
             camera_profile=camera_profile,
             camera_meta=camera_meta,
             corridor_bins_ref=corridor_bins_ref,
+            horizon_est=horizon_est,
         )
         max_inflight = _resolve_max_inflight(float(args.source_fps), args.max_inflight)
         args.max_inflight = max_inflight
@@ -1146,6 +1171,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
         corridor_active=corridor_active,
         corridor_reason=corridor_reason,
         corridor_ms=list(state.get("corridor_ms") or []),
+        horizon_ms=list(state.get("horizon_ms") or []),
+        horizon_flag=getattr(args, "horizon", "objects"),
         vt_calls=int(vt_stats.get("calls", 0)),
         vt_skipped=int(vt_stats.get("skipped", 0)),
     )
@@ -1176,6 +1203,8 @@ def _finalize_outputs(
     corridor_active: bool = False,
     corridor_reason: str | None = None,
     corridor_ms: list | None = None,
+    horizon_ms: list | None = None,
+    horizon_flag: str = "objects",
     vt_calls: int = 0,
     vt_skipped: int = 0,
 ) -> int:
@@ -1286,6 +1315,8 @@ def _finalize_outputs(
             "mask_p95": ((summary.get("per_model_infer_ms") or {}).get("mask") or {}).get("p95"),
             "corridor_p50": _percentile(list(corridor_ms or []), 50),
             "corridor_p95": _percentile(list(corridor_ms or []), 95),
+            "horizon_p50": _percentile(list(horizon_ms or []), 50),
+            "horizon_p95": _percentile(list(horizon_ms or []), 95),
         },
         "outputs": outputs,
         "mode": "parallel",
@@ -1297,6 +1328,7 @@ def _finalize_outputs(
         "vehicle_type_mode": (None if vt_meta is None else vt_meta.get("mode")),
         "two_wheeler": getattr(args, "two_wheeler", "on"),
         "corridor": "on" if corridor_active else "off",
+        "horizon": horizon_flag,
         "roi_mode": getattr(args, "roi_mode", "tag"),
         "vt_calls": int(vt_calls),
         "vt_skipped": int(vt_skipped),
