@@ -66,7 +66,7 @@ python perception_runtime.py --video FILE.mp4 --out-dir OUT   --det-result resul
 ```
 
 At least one of `--det-result` / `--lane-roles` is required (object-only or lane-only OK).
-`--camera-profile PATH` + `--corridor on|off` (default **on**) + `--roi-mode tag|skip-extras` (default **tag**; `skip-extras` measured no gain, see KHANG_DEPTH_INTEGRATION.md) enable `corridor_frames.jsonl` when det+lane+camera are all present (otherwise silently off; manifest records `corridor`/`corridor_reason`/`roi_mode`). `--corridor-cold-width-m` / `--curvature-mode straight|hold_shape|ego_motion` (default `hold_shape`) tune the ego corridor. Example:
+`--camera-profile PATH` + `--corridor on|off` (default **on**) + `--horizon objects|off` (default **objects**; per-frame pitch from car boxes, active only with corridor) + `--roi-mode tag|skip-extras` (default **tag**; `skip-extras` measured no gain, see KHANG_DEPTH_INTEGRATION.md) enable `corridor_frames.jsonl` when det+lane+camera are all present (otherwise silently off; manifest records `corridor`/`corridor_reason`/`horizon`/`roi_mode`). `--corridor-cold-width-m` / `--curvature-mode straight|hold_shape|ego_motion` (default `hold_shape`) tune the ego corridor. Example:
 
 ```bash
 python perception_runtime.py --video drive.mp4 --out-dir OUT \
@@ -177,7 +177,7 @@ python parallel_perception.py --images DIR --out-dir OUT \
 ```
 
 `--out-dir` must not exist (writes `<out>.partial/` then renames). Frames are fed lazily
-(no full-video buffer). Use `--no-depth` to skip depth. `--camera` enables `parallel/lane_ground.jsonl` and (with det+lane+`--corridor on`) `parallel/corridor_frames.jsonl`. Same corridor flags as sequential: `--corridor`, `--roi-mode`, `--corridor-cold-width-m`, `--curvature-mode`. `--fusion-hook` enables `parallel/track_range_risk.jsonl`; the hook receives `frame_info["corridor"]`.
+(no full-video buffer). Use `--no-depth` to skip depth. `--camera` enables `parallel/lane_ground.jsonl` and (with det+lane+`--corridor on`) `parallel/corridor_frames.jsonl`. Same corridor flags as sequential: `--corridor`, `--horizon`, `--roi-mode`, `--corridor-cold-width-m`, `--curvature-mode`. `--fusion-hook` enables `parallel/track_range_risk.jsonl`; the hook receives `frame_info["corridor"]`.
 `--warmup N` (default 10) runs each backend N times on the first frame before timing; those calls are not written to JSONL and are not counted in the report. Object warm-up uses `model.predict` (or resets the tracker) so ByteTrack ids start fresh on the real run.
 
 ### Live camera vs offline evaluation

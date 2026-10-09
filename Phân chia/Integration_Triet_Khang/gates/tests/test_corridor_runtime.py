@@ -123,13 +123,14 @@ def _ground_to_px_polyline(y_m: float, profile: CameraProfile) -> list[list[floa
     pts = EC.ground_to_image([[x, y_m] for x in _xs()], profile)
     return sorted(pts, key=lambda p: -p[1])
 
-def _det_box_at(x_m: float, y_m: float, profile: CameraProfile, *, track_id: float, half_w: float = 0.9):
+def _det_box_at(x_m: float, y_m: float, profile: CameraProfile, *, track_id: float, half_w: float = 0.9, height_m: float = 1.5):
     cp = EC.ground_to_image([[x_m, y_m]], profile)[0]
     bl = EC.ground_to_image([[x_m, y_m - half_w]], profile)[0]
     br = EC.ground_to_image([[x_m, y_m + half_w]], profile)[0]
     u1, u2 = sorted([bl[0], br[0]])
     v = cp[1]
-    return [u1, v - 40.0, u2, v], float(track_id)
+    box_h = float(profile.fy) * float(height_m) / float(x_m)
+    return [u1, v - box_h, u2, v], float(track_id)
 
 class _Boxes:
     def __init__(self, boxes, confs, clss, ids):
@@ -454,3 +455,83 @@ def test_parallel_corridor_and_hook(tmp_path, monkeypatch):
     assert errs == [], errs
     assert any(x is not None and isinstance(x, dict) and x.get("schema") == "corridor_frame_v1" for x in seen)
 
+
+def test_horizon_off_source_none_and_static_assignments(tmp_path, monkeypatch):
+    _patch_seq(monkeypatch)
+    imgs = _synth_images(tmp_path, 3)
+    det = _det_result(tmp_path)
+    roles = _roles(tmp_path)
+    cam = _camera_json(tmp_path)
+    out = tmp_path / "out_hz_off"
+    rc = PR._run_cli([
+        "--images", str(imgs), "--out-dir", str(out),
+        "--det-result", str(det), "--lane-roles", str(roles),
+        "--camera-profile", str(cam), "--horizon", "off",
+        "--fps", "10", "--two-wheeler", "off",
+    ])
+    assert rc == 0
+    rows = [json.loads(l) for l in (out / "corridor_frames.jsonl").read_text(encoding="utf-8").splitlines() if l]
+    assert rows
+    for row in rows:
+        hz = row["horizon"]
+        assert hz["source"] == "none"
+        assert hz["offset_deg"] == 0.0
+        assert hz["updated"] is False
+        by = {a["key"]: a for a in row["assignments"]}
+        assert by["1"]["bin"] == "ego"
+    man = json.loads((out / "run_manifest.json").read_text(encoding="utf-8"))
+    assert man["horizon"] == "off"
+
+
+def test_horizon_objects_field_present_validator_passes(tmp_path, monkeypatch):
+    _patch_seq(monkeypatch)
+    imgs = _synth_images(tmp_path, 3)
+    det = _det_result(tmp_path)
+    roles = _roles(tmp_path)
+    cam = _camera_json(tmp_path)
+    out = tmp_path / "out_hz_on"
+    rc = PR._run_cli([
+        "--images", str(imgs), "--out-dir", str(out),
+        "--det-result", str(det), "--lane-roles", str(roles),
+        "--camera-profile", str(cam), "--horizon", "objects",
+        "--fps", "10", "--two-wheeler", "off",
+    ])
+    assert rc == 0
+    corr = out / "corridor_frames.jsonl"
+    errs, _ = CFC.validate_corridor_file(corr)
+    assert errs == [], errs
+    rows = [json.loads(l) for l in corr.read_text(encoding="utf-8").splitlines() if l]
+    for row in rows:
+        assert "horizon" in row
+        assert set(row["horizon"]) == {"offset_deg", "n_window", "updated", "source"}
+    man = json.loads((out / "run_manifest.json").read_text(encoding="utf-8"))
+    assert man["horizon"] == "objects"
+    assert "horizon_p50" in man["timing_ms"]
+
+
+def test_horizon_validator_rejects_offset_and_extra_keys(tmp_path):
+    profile = _profile()
+    corr = EC.EgoCorridor(cold_start_width_m=3.5)
+    xs = _xs()
+    lg = {
+        "frame_id": "f0", "timestamp_ns": 0,
+        "left_boundary_ground_points_m": [[float(x), 1.75] for x in xs],
+        "right_boundary_ground_points_m": [[float(x), -1.75] for x in xs],
+        "valid": True, "reason": None,
+    }
+    corr.update(lg, None, profile, 0, calibration_valid=True)
+    state = corr.state_dict(timestamp_ns=0)
+    polys = corr.ground_polygons()
+    row = EC.corridor_frame_record(state, [], "f0", 0, "test", polys)
+
+    p = tmp_path / "bad_offset.jsonl"
+    row["horizon"] = {"offset_deg": 5.1, "n_window": 1, "updated": True, "source": "objects"}
+    p.write_text(json.dumps(row) + chr(10), encoding="utf-8")
+    errs, _ = CFC.validate_corridor_file(p)
+    assert any("offset_deg" in e for e in errs), errs
+
+    p2 = tmp_path / "bad_extra.jsonl"
+    row["horizon"] = {"offset_deg": 0.0, "n_window": 0, "updated": False, "source": "none", "extra": 1}
+    p2.write_text(json.dumps(row) + chr(10), encoding="utf-8")
+    errs, _ = CFC.validate_corridor_file(p2)
+    assert errs, "expected schema error for extra key"
