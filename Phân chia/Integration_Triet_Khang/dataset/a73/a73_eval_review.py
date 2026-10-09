@@ -394,7 +394,7 @@ def cmd_split(
     union_path: Path,
     objects_path: Path,
     queue_path: Path | None,
-    review_path: Path,
+    review_path: Path | None,
     page: int,
     chunk: int,
     parts: int,
@@ -407,7 +407,8 @@ def cmd_split(
         raise SystemExit("--parts must be >= 1 and --chunk > 0")
     union_rows = load_jsonl(union_path)
     page_rows = union_rows[(page - 1) * chunk:page * chunk]
-    items = json.loads(Path(review_path).read_text(encoding="utf-8")).get("items") or {}
+    # no export yet (page never started) -> every frame of the page is still to do
+    items = json.loads(Path(review_path).read_text(encoding="utf-8")).get("items") or {} if review_path else {}
     todo = [r for r in page_rows if not (items.get(r["frame_file"]) or {}).get("done")]
     if not todo:
         print(json.dumps({"wrote": [], "todo": 0}))
@@ -763,7 +764,8 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument("--union", type=Path, required=True)
         ap.add_argument("--objects", type=Path, required=True)
         ap.add_argument("--queue", type=Path, default=None)
-        ap.add_argument("--review", type=Path, required=True, help="export of that page (a73_eval_review_pNN.json)")
+        ap.add_argument("--review", type=Path, default=None,
+                        help="export of that page (a73_eval_review_pNN.json); omit when the page was never started")
         ap.add_argument("--page", type=int, required=True)
         ap.add_argument("--chunk", type=int, default=100)
         ap.add_argument("--parts", type=int, default=2)

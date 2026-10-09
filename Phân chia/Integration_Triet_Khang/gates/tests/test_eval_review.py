@@ -365,3 +365,27 @@ def test_split_not_done_frames_prefilled_and_score_prefers_done(tmp_path):
                         "--review", *map(str, order), "--out", str(out)]) == 0
         r = json.loads(out.read_text(encoding="utf-8"))
         assert r["models"]["v1"]["fp"] == 4  # the 4 boxes of f1 judged false_positive in the done split export
+
+
+def test_split_without_review_takes_every_frame_of_the_page(tmp_path):
+    a_root = tmp_path / "A"
+    frames = []
+    for i in range(6):
+        ff = "s/f%d.jpg" % i
+        _write_jpg(a_root / ff)
+        frames.append({"frame_file": ff, "image_wh": [160, 120], "clusters": [
+            {"rep_xyxy": [10, 10, 60, 60], "label": "car", "max_conf": 0.9,
+             "members": {"v1": {"label": "car", "confidence": 0.9, "xyxy": [10, 10, 60, 60]}}}]})
+    union = tmp_path / "union.jsonl"
+    union.write_text(chr(10).join(json.dumps(r) for r in frames) + chr(10), encoding="utf-8", newline=chr(10))
+    objs = tmp_path / "objects.jsonl"
+    objs.write_text(chr(10).join(json.dumps({"frame_file": f["frame_file"], "split": "eval", "source": "A73", "boxes": []})
+                                 for f in frames) + chr(10), encoding="utf-8", newline=chr(10))
+    out_dir = tmp_path / "split"
+    assert ER.main(["split", "--a-root", str(a_root), "--union", str(union), "--objects", str(objs),
+                    "--page", "2", "--chunk", "3", "--parts", "2", "--out-dir", str(out_dir)]) == 0
+    pa = (out_dir / "a73_eval_review_p02a.html").read_text(encoding="utf-8")
+    pb = (out_dir / "a73_eval_review_p02b.html").read_text(encoding="utf-8")
+    got = [ff for ff in ("s/f3.jpg", "s/f4.jpg", "s/f5.jpg") if ff in pa or ff in pb]
+    assert got == ["s/f3.jpg", "s/f4.jpg", "s/f5.jpg"] and "s/f0.jpg" not in pa + pb
+    assert "a73_eval_review_p02a.json" in pa and "const PAGE = 2;" in pb
