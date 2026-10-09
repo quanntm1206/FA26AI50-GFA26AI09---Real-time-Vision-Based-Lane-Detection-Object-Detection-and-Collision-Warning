@@ -111,6 +111,14 @@ Evidence (2026-10-09, scripts `machine/exp/corridor_*.py`, results in
 | Crop the detector input to the corridor? | KITTI tracking 0000-0010 (8694 GT), yolov8s | recall inside corridor+watch: full 0.932, crop@960 0.915, crop@640 0.891; VRU 0.616 / 0.594 / 0.518; det ms p50 7.0 / 5.9 / 5.7 | crop rejected (rule: lose <= 0.5 pt): detection always full frame |
 | `skip-extras` saving | A73 1500 frames, yolov8s + vehicle_type | object ms p50 14.83 (tag) vs 14.90; vehicle_type differs on 2.5 % of rows | default `tag` |
 | Corridor cost | A73 replay | 0.73 ms p50 / 0.83 ms p95 per frame (CPU) | within the 1 ms budget |
+| Per-frame camera pitch from the phone gravity sensor (`<session>_pitch_series.csv`) instead of the static profile pitch? | A73 4 x 300 s, CLRNet ego width at 10 m and parallelism w25/w10 | static: width IQR 0.20-0.22 m, \|w25/w10-1\| median 0.02-0.04; per-frame: 0.49-0.53 m, 0.07-0.13 (2 s median smoothing does not help) | keep the static profile pitch; the gravity reading moves with acceleration/braking |
+
+### Detector `bus` on Vietnamese roads (2026-10-09, `E:/FA26AI71_Quan/artifacts/object/corridor_v1/bus_van_probe/`)
+48 random A73 `bus` boxes (height >= 48 px), checked by eye: 26 real buses, **12 vans of 9-16 seats** (Ford Transit,
+Hyundai Solati, ~2.4-2.8 m tall), **10 trucks**. The car vehicle-type head cannot fix this: it outputs `minibus_van` for big
+buses too (p = 1.0 on city buses). For size-based range, a too-tall prior makes the object look FARTHER than it is (unsafe);
+so for `bus` use a conservative (low) height prior, e.g. the van height, and a wide sigma, until the detector is fine-tuned
+on Vietnamese data. Vans labelled `car` + `vehicle_type: minibus_van` should use the `minibus_van` prior.
 
 ## 5. Kiểm và nộp
 ```bash
