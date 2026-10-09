@@ -175,16 +175,15 @@ def cmd_union(*, preds_path: Path, iou: float, out: Path) -> int:
     return 0
 
 
-def _eval_box_options() -> str:
+def _eval_box_options(selected: str = "correct") -> str:
     q = chr(34)
-    opts = ["<option value=" + q + "correct" + q + " selected>correct</option>"]
-    for c in BDD_10:
-        opts.append(
-            "<option value=" + q + "wrong_class:" + c + q + ">wrong_class:" + c + "</option>"
-        )
-    opts.append("<option value=" + q + "false_positive" + q + ">false_positive</option>")
-    opts.append("<option value=" + q + "duplicate" + q + ">duplicate</option>")
-    return "".join(opts)
+    values = ["correct"] + ["wrong_class:" + c for c in BDD_10] + ["false_positive", "duplicate"]
+    if selected not in values:
+        selected = "correct"
+    return "".join(
+        "<option value=" + q + v + q + (" selected" if v == selected else "") + ">" + v + "</option>"
+        for v in values
+    )
 
 
 def _eval_instructions_panel() -> str:
@@ -207,11 +206,11 @@ def _eval_instructions_panel() -> str:
     return chr(10).join(lines)
 
 
-def _page_script(page: int, n_sample: int, frame_hash: str) -> str:
+def _page_script(page: int, n_sample: int, frame_hash: str, page_label: str | None = None) -> str:
     raw = base64.b64decode(_JS_B64).decode("utf-8")
     return (
-        raw.replace("__PAGE__", str(page))
-        .replace("__PAGE_PAD__", "%02d" % page)
+        raw.replace("__PAGE_PAD__", page_label or "%02d" % page)
+        .replace("__PAGE__", str(page))
         .replace("__N__", str(n_sample))
         .replace("__FRAME_HASH__", repr(frame_hash))
     )
@@ -288,30 +287,34 @@ def _render_page(
     n_sample: int,
     frame_hash: str,
     out_path: Path,
+    page_label: str | None = None,
+    sibling_labels: list[str] | None = None,
 ) -> None:
     refuse_overwrite(out_path)
     q = chr(34)
+    label = page_label or "%02d" % page
+    labels = sibling_labels or ["%02d" % pnum for pnum in range(1, n_pages + 1)]
     links = []
-    for pnum in range(1, n_pages + 1):
-        name = "a73_eval_review_p%02d.html" % pnum
-        cls = " current" if pnum == page else ""
+    for lab in labels:
+        name = "a73_eval_review_p" + lab + ".html"
+        cls = " current" if lab == label else ""
         links.append(
             "<a class=" + q + ("pagelink" + cls).strip() + q
-            + " href=" + q + name + q + ">p%02d</a>" % pnum
+            + " href=" + q + name + q + ">p" + lab + "</a>"
         )
     link_row = "<div class=" + q + "pagelinks" + q + ">" + "".join(links) + "</div>"
     bar = (
         "<div id=" + q + "bar" + q + "><strong>A73 eval review</strong> (page "
-        + "%02d/%02d" % (page, n_pages) + ")"
+        + (label if page_label else "%02d/%02d" % (page, n_pages)) + ")"
         + "<span id=" + q + "done-count" + q + ">done 0 / " + str(n_sample) + "</span>"
         + "<button type=" + q + "button" + q + " id=" + q + "reset" + q + ">Reset all</button>"
         + "<button type=" + q + "button" + q + " id=" + q + "export" + q + ">Export JSON</button></div>"
     )
-    script = _page_script(page, n_sample, frame_hash)
+    script = _page_script(page, n_sample, frame_hash, page_label)
     html = (
         "<!DOCTYPE html>\n"
         + "<html lang=" + q + "vi" + q + "><head><meta charset=" + q + "utf-8" + q
-        + "/><title>A73 eval review p%02d</title>\n" % page
+        + "/><title>A73 eval review p" + label + "</title>\n"
         + "<style>" + _page_style() + "</style></head><body>\n"
         + bar + "\n"
         + link_row + "\n"
@@ -323,6 +326,117 @@ def _render_page(
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(html, encoding="utf-8", newline="\n")
+
+
+def _card_html(rec: dict, obj_by: dict, lighting_map: dict, a_root: Path, prefill: dict | None = None) -> str:
+    """One review card. ``prefill`` = an exported item (boxes/van/missed_n/note) to start from; done is not carried."""
+    q = chr(34)
+    pre = prefill or {}
+    pre_boxes = list(pre.get("boxes") or [])
+    pre_van = list(pre.get("van") or [])
+    ff = rec["frame_file"]
+    clusters = list(rec.get("clusters") or [])
+    boxes_for_svg = [{"label": c.get("label"), "xyxy": c.get("rep_xyxy")} for c in clusters]
+    jpg, orig_w, orig_h = _encode_review_jpeg(Path(a_root) / ff)
+    b64 = base64.b64encode(jpg).decode("ascii")
+    svg = _svg_overlay(boxes_for_svg, orig_w, orig_h)
+    box_html = []
+    for i, c in enumerate(clusters):
+        lab = str(c.get("label") or "")
+        conf = c.get("max_conf")
+        conf_s = ("%.2f" % float(conf)) if conf is not None else "?"
+        color = BOX_COLORS[i % len(BOX_COLORS)]
+        verdict = str(pre_boxes[i]) if i < len(pre_boxes) else "correct"
+        van_checked = " checked" if (i < len(pre_van) and pre_van[i]) else ""
+        box_html.append(
+            "<label class=" + q + "box-row" + q + " data-box=" + q + str(i) + q
+            + " tabindex=" + q + "0" + q + ">"
+            + "<span class=" + q + "swatch" + q + " style=" + q + "background:" + color + q + "></span>"
+            + "#" + str(i) + " " + html_mod.escape(lab)
+            + " (" + conf_s + ") "
+            + "<select data-box=" + q + str(i) + q + ">" + _eval_box_options(verdict) + "</select>"
+            + "<label><input type=" + q + "checkbox" + q + " class=" + q + "van" + q
+            + " data-box=" + q + str(i) + q + van_checked + "/> 9–16 chỗ</label>"
+            + "</label>"
+        )
+    obj = obj_by.get(ff) or {}
+    source = str(obj.get("source") or "")
+    light = lighting_map.get(ff, "")
+    missed_n = int(pre.get("missed_n") or 0)
+    note = html_mod.escape(str(pre.get("note") or ""), quote=True)
+    return (
+        "<div class=" + q + "card" + q + " data-frame=" + q + html_mod.escape(ff, quote=True) + q + ">"
+        + "<div class=" + q + "card-media" + q + ">"
+        + "<div class=" + q + "viewer" + q + " tabindex=" + q + "0" + q + ">"
+        + "<img src=" + q + "data:image/jpeg;base64," + b64 + q + " alt=" + q
+        + html_mod.escape(ff, quote=True) + q + "/>"
+        + svg
+        + "</div></div>"
+        + "<div class=" + q + "card-side" + q + ">"
+        + "<div class=" + q + "meta" + q + "><b>" + html_mod.escape(ff) + "</b><br/>source="
+        + html_mod.escape(source) + " lighting=" + html_mod.escape(str(light))
+        + " boxes=" + str(len(clusters)) + "</div>"
+        + "<div class=" + q + "boxes" + q + ">" + "".join(box_html) + "</div>"
+        + "<label class=" + q + "field" + q + ">Số đối tượng bị sót"
+        + "<input type=" + q + "number" + q + " class=" + q + "missed_n" + q
+        + " min=" + q + "0" + q + " value=" + q + str(missed_n) + q + "/></label>"
+        + "<label class=" + q + "field" + q + ">Ghi chú <input type=" + q + "text" + q
+        + " class=" + q + "note" + q + " value=" + q + note + q + "/></label>"
+        + "<label class=" + q + "field" + q + "><input type=" + q + "checkbox" + q
+        + " class=" + q + "done" + q + "/> done</label>"
+        + "</div></div>"
+    )
+
+
+def cmd_split(
+    *,
+    a_root: Path,
+    union_path: Path,
+    objects_path: Path,
+    queue_path: Path | None,
+    review_path: Path,
+    page: int,
+    chunk: int,
+    parts: int,
+    out_dir: Path,
+) -> int:
+    """Split the NOT-done frames of one page into ``parts`` pages (balanced by box count, order kept), prefilled
+    with the partial choices from ``review_path``. Pages are named p<NN>a, p<NN>b, ... with their own storage key and
+    export file name; ``score`` prefers done items, so all exports can be passed in any order."""
+    if parts < 1 or chunk <= 0:
+        raise SystemExit("--parts must be >= 1 and --chunk > 0")
+    union_rows = load_jsonl(union_path)
+    page_rows = union_rows[(page - 1) * chunk:page * chunk]
+    items = json.loads(Path(review_path).read_text(encoding="utf-8")).get("items") or {}
+    todo = [r for r in page_rows if not (items.get(r["frame_file"]) or {}).get("done")]
+    if not todo:
+        print(json.dumps({"wrote": [], "todo": 0}))
+        return 0
+    obj_by = {r["frame_file"]: r for r in load_objects(objects_path)}
+    lighting_map = load_queue_lighting(queue_path)
+    weights = [max(1, len(r.get("clusters") or [])) for r in todo]
+    total = float(sum(weights))
+    groups: list[list[dict]] = [[] for _ in range(parts)]
+    acc = 0.0
+    for r, w in zip(todo, weights):
+        gi = min(parts - 1, int(acc * parts / total))
+        groups[gi].append(r)
+        acc += w
+    labels = ["%02d%s" % (page, chr(ord("a") + k)) for k in range(parts)]
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    wrote = []
+    for label, rows in zip(labels, groups):
+        frame_files = [str(r["frame_file"]) for r in rows]
+        frame_hash = hashlib.sha256(chr(10).join(frame_files).encode("utf-8")).hexdigest()[:16]
+        cards = [_card_html(r, obj_by, lighting_map, a_root, items.get(r["frame_file"])) for r in rows]
+        out_path = out_dir / ("a73_eval_review_p" + label + ".html")
+        _render_page(page=page, n_pages=parts, cards_html="".join(cards), n_sample=len(rows),
+                     frame_hash=frame_hash, out_path=out_path, page_label=label, sibling_labels=labels)
+        wrote.append({"page": label, "frames": len(rows), "boxes": sum(len(r.get("clusters") or []) for r in rows),
+                      "out": str(out_path)})
+    print(json.dumps({"wrote": wrote, "todo": len(todo), "done_kept": len(page_rows) - len(todo)}, ensure_ascii=False))
+    return 0
 
 
 def cmd_html(
@@ -352,58 +466,7 @@ def cmd_html(
         page = pi + 1
         frame_files = [str(r["frame_file"]) for r in chunk_rows]
         frame_hash = hashlib.sha256(chr(10).join(frame_files).encode("utf-8")).hexdigest()[:16]
-        cards = []
-        for rec in chunk_rows:
-            ff = rec["frame_file"]
-            clusters = list(rec.get("clusters") or [])
-            boxes_for_svg = [
-                {"label": c.get("label"), "xyxy": c.get("rep_xyxy")} for c in clusters
-            ]
-            jpg, orig_w, orig_h = _encode_review_jpeg(a_root / ff)
-            b64 = base64.b64encode(jpg).decode("ascii")
-            svg = _svg_overlay(boxes_for_svg, orig_w, orig_h)
-            box_html = []
-            for i, c in enumerate(clusters):
-                lab = str(c.get("label") or "")
-                conf = c.get("max_conf")
-                conf_s = ("%.2f" % float(conf)) if conf is not None else "?"
-                color = BOX_COLORS[i % len(BOX_COLORS)]
-                box_html.append(
-                    "<label class=" + q + "box-row" + q + " data-box=" + q + str(i) + q
-                    + " tabindex=" + q + "0" + q + ">"
-                    + "<span class=" + q + "swatch" + q + " style=" + q + "background:" + color + q + "></span>"
-                    + "#" + str(i) + " " + html_mod.escape(lab)
-                    + " (" + conf_s + ") "
-                    + "<select data-box=" + q + str(i) + q + ">" + _eval_box_options() + "</select>"
-                    + "<label><input type=" + q + "checkbox" + q + " class=" + q + "van" + q
-                    + " data-box=" + q + str(i) + q + "/> 9\u201316 ch\u1ed7</label>"
-                    + "</label>"
-                )
-            obj = obj_by.get(ff) or {}
-            source = str(obj.get("source") or "")
-            light = lighting_map.get(ff, "")
-            cards.append(
-                "<div class=" + q + "card" + q + " data-frame=" + q + html_mod.escape(ff, quote=True) + q + ">"
-                + "<div class=" + q + "card-media" + q + ">"
-                + "<div class=" + q + "viewer" + q + " tabindex=" + q + "0" + q + ">"
-                + "<img src=" + q + "data:image/jpeg;base64," + b64 + q + " alt=" + q
-                + html_mod.escape(ff, quote=True) + q + "/>"
-                + svg
-                + "</div></div>"
-                + "<div class=" + q + "card-side" + q + ">"
-                + "<div class=" + q + "meta" + q + "><b>" + html_mod.escape(ff) + "</b><br/>source="
-                + html_mod.escape(source) + " lighting=" + html_mod.escape(str(light))
-                + " boxes=" + str(len(clusters)) + "</div>"
-                + "<div class=" + q + "boxes" + q + ">" + "".join(box_html) + "</div>"
-                + "<label class=" + q + "field" + q + ">S\u1ed1 \u0111\u1ed1i t\u01b0\u1ee3ng b\u1ecb s\u00f3t"
-                + "<input type=" + q + "number" + q + " class=" + q + "missed_n" + q
-                + " min=" + q + "0" + q + " value=" + q + "0" + q + "/></label>"
-                + "<label class=" + q + "field" + q + ">Ghi ch\u00fa <input type=" + q + "text" + q
-                + " class=" + q + "note" + q + "/></label>"
-                + "<label class=" + q + "field" + q + "><input type=" + q + "checkbox" + q
-                + " class=" + q + "done" + q + "/> done</label>"
-                + "</div></div>"
-            )
+        cards = [_card_html(rec, obj_by, lighting_map, a_root) for rec in chunk_rows]
         out_path = out_dir / ("a73_eval_review_p%02d.html" % page)
         _render_page(
             page=page,
@@ -473,6 +536,10 @@ def cmd_score(
     for rp in review_paths:
         doc = json.loads(Path(rp).read_text(encoding="utf-8"))
         for ff, entry in (doc.get("items") or {}).items():
+            # a page export holds every frame of the page (defaults for untouched ones): a done item from a split
+            # page must not be overwritten by the not-done copy in the original page export, whatever the order
+            if ff in reviews and reviews[ff].get("done") and not entry.get("done"):
+                continue
             reviews[ff] = entry
 
     model_names: set[str] = set()
@@ -689,6 +756,21 @@ def main(argv: list[str] | None = None) -> int:
             review_paths=a.review,
             out=a.out,
         )
+    if cmd == "split":
+        ap = argparse.ArgumentParser(description="Split the not-done frames of one page into N prefilled pages")
+        ap.add_argument("cmd")
+        ap.add_argument("--a-root", type=Path, required=True)
+        ap.add_argument("--union", type=Path, required=True)
+        ap.add_argument("--objects", type=Path, required=True)
+        ap.add_argument("--queue", type=Path, default=None)
+        ap.add_argument("--review", type=Path, required=True, help="export of that page (a73_eval_review_pNN.json)")
+        ap.add_argument("--page", type=int, required=True)
+        ap.add_argument("--chunk", type=int, default=100)
+        ap.add_argument("--parts", type=int, default=2)
+        ap.add_argument("--out-dir", type=Path, required=True)
+        a = ap.parse_args(argv)
+        return cmd_split(a_root=a.a_root, union_path=a.union, objects_path=a.objects, queue_path=a.queue,
+                         review_path=a.review, page=a.page, chunk=a.chunk, parts=a.parts, out_dir=a.out_dir)
     raise SystemExit("unknown subcommand %r" % (cmd,))
 
 
