@@ -76,6 +76,7 @@ can emit `corridor_frames.jsonl` / `parallel/corridor_frames.jsonl` when det + l
 - `corridor.source` / `confidence` / `width_m` / `width_source` / `centerline_coeffs` / `adjacent_*` / `age_ms`
 - `polygons_ground_m.ego` (+ optional `adj_left` / `adj_right`)
 - `assignments[]` with `bin` ∈ {ego, adj_left, adj_right, watch, outside, unknown}, lateral/longitudinal, straddling
+- optional top-level `horizon` `{offset_deg, n_window, updated, source}` — object-based pitch offset (Hoiem et al. 2006): matches car box-height range to ground-contact range so sloped roads do not push objects too far. It corrects **only** object contact projection (`assignments` `longitudinal_m` / `lateral_m`); lane_ground and corridor geometry keep the static camera pitch. KITTI held-out (0011-0020, yolov8s v2 boxes matched to GT, |lateral| < 6 m, 5-80 m): flat-ground over-range (>20% too far, the unsafe direction) fell from 28.8% to 5.2%, under-range (>20% too near: earlier / more false warnings) rose from 1.6% to 23%, p90 |error| 0.435 -> 0.411; seq 0017 stays +40% (unexplained). A73: offset +0.3 / +0.7 deg, agreeing with the lane-based pitch calibration. Cost 0.05 ms/frame. Evidence `E:/FA26AI71_Quan/artifacts/object/corridor_v1/kitti_horizon_heldout.json`. Khang may reuse `frame["corridor"]["horizon"]["offset_deg"]` for the ground-contact range cue. Flag `--horizon objects|off` (default objects).
 
 Fusion hook (`frame_info["corridor"]`) rule:
 
