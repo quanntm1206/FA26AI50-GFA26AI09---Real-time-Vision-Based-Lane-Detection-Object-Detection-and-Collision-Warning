@@ -312,3 +312,56 @@ def test_predict_monkeypatch_meta_sha_overwrite(tmp_path, monkeypatch):
             "--model", "v1=" + str(bad), "--out", str(out2),
         ])
     assert ei.value.code == 2
+
+
+def test_split_not_done_frames_prefilled_and_score_prefers_done(tmp_path):
+    a_root = tmp_path / "A"
+    frames = []
+    for i in range(5):
+        ff = "sess/f%d.jpg" % i
+        _write_jpg(a_root / ff)
+        n_cl = [1, 4, 1, 1, 3][i]
+        frames.append({"frame_file": ff, "image_wh": [160, 120], "clusters": [
+            {"rep_xyxy": [10 + k, 10, 60 + k, 60], "label": "car", "max_conf": 0.9,
+             "members": {"v1": {"label": "car", "confidence": 0.9, "xyxy": [10 + k, 10, 60 + k, 60]}}}
+            for k in range(n_cl)]})
+    union = tmp_path / "union.jsonl"
+    union.write_text(chr(10).join(json.dumps(r) for r in frames) + chr(10), encoding="utf-8", newline=chr(10))
+    objs = tmp_path / "objects.jsonl"
+    objs.write_text(chr(10).join(json.dumps({"frame_file": f["frame_file"], "split": "eval", "source": "A73", "boxes": []})
+                                 for f in frames) + chr(10), encoding="utf-8", newline=chr(10))
+    page_export = {"schema": "a73-eval-review-v1", "page": 1, "items": {
+        "sess/f0.jpg": {"boxes": ["correct"], "van": [False], "missed_n": 0, "note": "", "done": True},
+        "sess/f1.jpg": {"boxes": ["correct", "false_positive", "duplicate", "correct"], "van": [True, False, False, False],
+                        "missed_n": 2, "note": "dở", "done": False},
+        "sess/f2.jpg": {"boxes": ["correct"], "van": [False], "missed_n": 0, "note": "", "done": False},
+        "sess/f3.jpg": {"boxes": ["correct"], "van": [False], "missed_n": 0, "note": "", "done": False},
+        "sess/f4.jpg": {"boxes": ["correct"] * 3, "van": [False] * 3, "missed_n": 0, "note": "", "done": False},
+    }}
+    rev = tmp_path / "p01.json"
+    rev.write_text(json.dumps(page_export), encoding="utf-8")
+    out_dir = tmp_path / "split"
+    assert ER.main(["split", "--a-root", str(a_root), "--union", str(union), "--objects", str(objs),
+                    "--review", str(rev), "--page", "1", "--chunk", "100", "--parts", "2", "--out-dir", str(out_dir)]) == 0
+    pa = (out_dir / "a73_eval_review_p01a.html").read_text(encoding="utf-8")
+    pb = (out_dir / "a73_eval_review_p01b.html").read_text(encoding="utf-8")
+    # f0 is done -> in neither page; 4 not-done frames split by box count (4+1 | 1+3), order kept
+    assert "sess/f0.jpg" not in pa and "sess/f0.jpg" not in pb
+    assert "sess/f1.jpg" in pa and "sess/f2.jpg" in pa and "sess/f3.jpg" in pb and "sess/f4.jpg" in pb
+    assert "a73-eval-review-p01a-" in pa and "a73_eval_review_p01b.json" in pb
+    assert "a73_eval_review_p01b.html" in pa and "a73_eval_review_p01a.html" in pb
+    # prefill: verdicts, van tick, missed count, note
+    assert '<option value="false_positive" selected>' in pa and '<option value="duplicate" selected>' in pa
+    assert "checked/>" in pa and 'value="2"' in pa and 'value="dở"' in pa
+    assert "const PAGE = 1;" in pa
+    # score: the not-done copy in the page export must not overwrite a done split-page item (either order)
+    split_export = {"schema": "a73-eval-review-v1", "page": 1, "items": {
+        "sess/f1.jpg": {"boxes": ["false_positive"] * 4, "van": [False] * 4, "missed_n": 0, "note": "", "done": True}}}
+    sp = tmp_path / "p01a.json"
+    sp.write_text(json.dumps(split_export), encoding="utf-8")
+    for order, name in (([sp, rev], "s1.json"), ([rev, sp], "s2.json")):
+        out = tmp_path / name
+        assert ER.main(["score", "--union", str(union), "--preds", str(union), "--objects", str(objs),
+                        "--review", *map(str, order), "--out", str(out)]) == 0
+        r = json.loads(out.read_text(encoding="utf-8"))
+        assert r["models"]["v1"]["fp"] == 4  # the 4 boxes of f1 judged false_positive in the done split export
