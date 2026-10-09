@@ -107,6 +107,12 @@ def validate_corridor_file(path: str | Path) -> tuple[list[str], dict[str, Any]]
         if len(keys) != len(set(keys)):
             errs.append(f"{where}: duplicate assignment keys")
 
+        horizon = row.get("horizon")
+        if horizon is not None:
+            off = horizon.get("offset_deg")
+            if off is not None and abs(float(off)) > 5.0:
+                errs.append(f"{where}: horizon.offset_deg {off} outside [-5, 5]")
+
         if len(errs) > 30:
             return errs[:30] + ["... (truncated)"], {}
 

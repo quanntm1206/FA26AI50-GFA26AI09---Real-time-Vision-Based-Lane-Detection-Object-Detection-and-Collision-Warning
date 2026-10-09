@@ -49,7 +49,13 @@ Khi trích trong báo cáo: dùng đúng mục "Trích dẫn" bên dưới, ghi 
 | Multivariate detection calibration | Fabian Küppers, Jan Kronenberger, Amirhossein Shantia et al. *Multivariate Confidence Calibration for Object Detection.* CVPR 2020 Workshops (SAIAD). arXiv:2004.13546 | https://arxiv.org/abs/2004.13546 | O-G6 / P5 | calibration theo cả vị trí/kích thước box (box nhỏ, ở rìa ảnh) |
 | ACDC | Christos Sakaridis, Haoran Wang, Ke Li et al. *ACDC: The Adverse Conditions Dataset with Correspondences for Robust Semantic Driving Scene Perception.* ICCV 2021 (bản mở rộng T-PAMI). arXiv:2104.13395 | https://arxiv.org/abs/2104.13395 | O-G5 thời tiết xấu / P5 | tập kiểm ngoài miền: 4,006 ảnh sương mù / đêm / mưa / tuyết (chỉ đánh giá) |
 
+## 3c. Paper ĐÃ DÙNG cho ego corridor (2026-10-09)
+| Tên | Trích dẫn | Link | Dùng ở đâu | Dùng thế nào |
+|---|---|---|---|---|
+| Putting Objects in Perspective | Derek Hoiem, Alexei A. Efros, Martial Hebert. CVPR 2006, pp. 2137–2144, doi:10.1109/CVPR.2006.232 (bản mở rộng IJCV 80(1):3–15, 2008) | https://mlanthology.org/cvpr/2006/hoiem2006cvpr-putting | `runtime/horizon.py` (ego corridor, ground-contact range) | ý tưởng: chiều cao ảnh của vật + chiều cao thật tiền định → ước lượng góc nhìn/đường chân trời. Bản đơn giản: offset pitch theo frame từ box `car` (cao 1.5 m), median 10 frame. KITTI held-out: ước lượng xa hơn thật > 20 %: 28.8 % → 5.2 % |
+
 ## 4. Ghi chú phương pháp tự làm (không phải paper, phải mô tả trong báo cáo)
 - Pack seg BDD100K v1: mask **dẫn xuất** = vùng liên thông 8 hướng của semantic map chính thức (`dataset/BDD100K_INSSEG.md`).
 - Pack det BDD100K v2: sửa lỗi v1 thiếu pedestrian/motorcycle/bicycle (tên 2018 `person/motor/bike`), `protocol/dataset_registry_v1.json`.
+- A73 camera yaw tự hiệu chỉnh: hướng trung vị của tâm làn CLRNet trên mặt đường (xe chạy song song làn trung bình) → `camera_yaw_deg = -atan(median heading)`; pitch tĩnh tốt hơn pitch trọng lực theo frame (bề rộng làn IQR 0.20 vs 0.49–0.53 m).
 - Instance bị che tách mảnh → nối 1 polygon bằng cầu nối bề rộng 0 (IoU polygon–mask trên nuImages val: 0.695 → 0.995).

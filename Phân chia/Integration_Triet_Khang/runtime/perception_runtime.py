@@ -355,6 +355,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--roi-mode", choices=("tag", "skip-extras"), default="tag",
                     help="vehicle_type ROI: tag=all tracks; skip-extras=skip previous-frame outside")
     ap.add_argument("--corridor-cold-width-m", type=float, default=None)
+    ap.add_argument("--horizon", choices=("objects", "off"), default="objects",
+                    help="per-frame pitch from car boxes (active only with corridor; default objects)")
     ap.add_argument("--curvature-mode", choices=("straight", "hold_shape", "ego_motion"),
                     default="hold_shape")
     ap.add_argument("--overlay", action="store_true")
@@ -470,6 +472,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
 
     corridor = None
     track_history = None
+    horizon_est = None
     if corridor_active:
         from ego_corridor import EgoCorridor, TrackHistory
 
@@ -482,6 +485,10 @@ def _run_cli(argv: list[str] | None = None) -> int:
             curvature_mode=args.curvature_mode,
         )
         track_history = TrackHistory()
+        if args.horizon == "objects":
+            from horizon import ObjectHorizon
+
+            horizon_est = ObjectHorizon()
 
     track_path = partial / "track_frames.jsonl" if model is not None else None
     lane_path = partial / "lane_frames.jsonl" if lane_rt is not None else None
@@ -496,6 +503,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
     lane_ms: list[float] = []
     mask_ms: list[float] = []
     corridor_ms: list[float] = []
+    horizon_ms: list[float] = []
     vt_calls = 0
     vt_skipped = 0
     prev_bins: dict[str, str] = {}
@@ -592,8 +600,23 @@ def _run_cli(argv: list[str] | None = None) -> int:
 
                 assert corridor is not None and track_history is not None and camera_profile is not None
                 t_c1 = time.perf_counter()
+                if horizon_est is not None:
+                    t_h0 = time.perf_counter()
+                    horizon_info = horizon_est.update(
+                        track_row.get("detections") or [], camera_profile
+                    )
+                    horizon_ms.append((time.perf_counter() - t_h0) * 1000.0)
+                    assign_profile = horizon_est.corrected(camera_profile)
+                else:
+                    horizon_info = {
+                        "offset_deg": 0.0,
+                        "n_window": 0,
+                        "updated": False,
+                        "source": "none",
+                    }
+                    assign_profile = camera_profile
                 assignments = assign_tracks(
-                    corridor, track_row, camera_profile, track_history, int(ts)
+                    corridor, track_row, assign_profile, track_history, int(ts)
                 )
                 state = corridor.state_dict(timestamp_ns=int(ts))
                 polys = corridor.ground_polygons()
@@ -605,6 +628,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
                     getattr(camera_profile, "camera_id", None),
                     polys,
                 )
+                corridor_row["horizon"] = horizon_info
                 corridor_ms.append(corridor_ms_pre + (time.perf_counter() - t_c1) * 1000.0)
                 assert corridor_fh is not None
                 corridor_fh.write(json.dumps(corridor_row, ensure_ascii=False) + "\n")
@@ -706,6 +730,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "mask_p95": _percentile(mask_ms, 95),
         "corridor_p50": _percentile(corridor_ms, 50),
         "corridor_p95": _percentile(corridor_ms, 95),
+        "horizon_p50": _percentile(horizon_ms, 50),
+        "horizon_p95": _percentile(horizon_ms, 95),
         "wall_fps": round(n_frames / wall_s, 3),
     }
     models = {"det": det_meta, "vehicle_type": vt_meta, "lane": lane_model_info, "mask": mask_meta}
@@ -736,6 +762,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
         "vehicle_type_mode": (None if vt_meta is None else vt_meta.get("mode")),
         "two_wheeler": args.two_wheeler,
         "corridor": "on" if corridor_active else "off",
+        "horizon": args.horizon,
         "roi_mode": args.roi_mode,
         "vt_calls": vt_calls,
         "vt_skipped": vt_skipped,
