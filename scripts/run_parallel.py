@@ -56,6 +56,7 @@ def main() -> None:
     ap.add_argument(
         "--residual", default=str(DEFAULT_RESIDUAL), help="model B export; '' = geometric prior only (method A)"
     )
+    ap.add_argument("--profile", default="v1_pkg07", help="runtime profile in configs/data/kitti_tracking.yaml")
     ap.add_argument("--tag", default="run")
     ap.add_argument(
         "--source-fps", type=float, default=None, help="10 for KITTI, 30 for a camera; 0 = process every frame"
@@ -68,7 +69,10 @@ def main() -> None:
     pkg = p["handoff_root"] / "Phân chia" / "Integration_Triet_Khang"
     models = require("handoff_models", "HANDOFF_MODELS")
     if args.seq:
-        source = ["--images", str(require("kitti_tracking", "KITTI_TRACKING_ROOT") / "training" / "image_02" / args.seq)]
+        source = [
+            "--images",
+            str(require("kitti_tracking", "KITTI_TRACKING_ROOT") / "training" / "image_02" / args.seq),
+        ]
         camera, name = Path(args.camera) if args.camera else kitti_camera(cfg, args.seq), args.seq
     else:
         if not args.camera:
@@ -90,18 +94,27 @@ def main() -> None:
         }
     )
     fps = args.source_fps if args.source_fps is not None else cfg["runtime"]["source_fps"]
+    prof = cfg["profiles"][args.profile]
+    model_args = [
+        "--det-result",
+        str(models / prof["det_result"]),
+        "--vt-car-result",
+        str(models / prof["vt_car_result"]),
+        "--vt-truck-result",
+        str(models / prof["vt_truck_result"]),
+    ]
+    if prof.get("mask_result"):
+        model_args += ["--mask-result", str(models / prof["mask_result"])]
+    missing = [a for a in model_args[1::2] if not Path(a).is_file()]
+    if missing:
+        ap.error(f"profile {args.profile}: model files not found in HANDOFF_MODELS: {missing}")
     cmd = [
         sys.executable,
         str(pkg / "runtime" / "parallel_perception.py"),
         *source,
         "--out-dir",
         str(run / "runtime"),
-        "--det-result",
-        str(models / "result_yolov10s_seed17.json"),
-        "--vt-car-result",
-        str(models / "result_yolo11s-cls-car_seed17.json"),
-        "--vt-truck-result",
-        str(models / "result_yolo11s-cls-truck_seed17.json"),
+        *model_args,
         "--lane-roles",
         str(pkg / "quan_provides" / "lane_roles.json"),
         "--onnx-dir",
@@ -114,6 +127,8 @@ def main() -> None:
         str(fps),
         "--fusion-hook",
         "khang.fusion_hook:hook",
+        *prof["runtime_flags"],
+        *runtime_extra,
     ]
     with (run / "runtime.log").open("w", encoding="utf-8") as log:
         rc = subprocess.call(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=str(pkg / "runtime"))
