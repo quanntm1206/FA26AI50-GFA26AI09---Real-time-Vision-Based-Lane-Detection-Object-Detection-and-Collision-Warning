@@ -36,7 +36,7 @@ def hf_weights_sha(model_id: str) -> str:
 
 
 def kitti_camera(cfg: dict, seq: str) -> Path:
-    root = cfg.get("camera_profiles") or str(paths()["handoff_models"].parent / "camera_profiles" / "kitti_tracking")
+    root = cfg.get("camera_profiles") or str(PROJECT_ROOT / "configs" / "camera" / "kitti_tracking")
     return Path(root) / f"{seq}.json"
 
 
