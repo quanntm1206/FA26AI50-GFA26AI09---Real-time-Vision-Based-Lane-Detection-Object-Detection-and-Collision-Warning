@@ -138,31 +138,27 @@ def _warmup_backends(
     imgsz: int = DEFAULT_IMGSZ,
     device: str = "0",
 ) -> None:
-    """Run each backend N times on the first frame before timing; discard all outputs."""
+    """Run each backend N times on the first frame before timing; discard all outputs.
+
+    The object backend is warmed through its real path (model.track with the run's half/imgsz/tracker,
+    vehicle_type, two_wheeler) and its predictor is kept; only tracker/vote state is reset afterwards.
+    Warming with model.predict and then dropping the predictor rebuilt it (FP16 + tracker) on the first
+    live frame, which stalled ~1-3 s and dropped 13-29 frames at 10 FPS (KITTI 0000, 2026-10-11).
+    model/conf/imgsz/device are kept for call compatibility only.
+    """
     if n <= 0:
         return
     for b in backends:
-        if b.name == "object" and model is not None:
-            bgr = _rgb_to_bgr(first.image)
-            pred_kw = dict(imgsz=imgsz, device=device, verbose=False)
-            if conf is not None:
-                pred_kw["conf"] = conf
-            for _ in range(n):
-                model.predict(bgr, **pred_kw)
-            model.predictor = None
-        else:
-            infer_frame = getattr(b, "_infer_frame", None)
-            for _ in range(n):
-                if infer_frame is not None:
-                    infer_frame(first)
-                else:
-                    b.infer(first.image)
+        infer_frame = getattr(b, "_infer_frame", None)
+        for _ in range(n):
+            if infer_frame is not None:
+                infer_frame(first)
+            else:
+                b.infer(first.image)
     for b in backends:
         reset = getattr(b, "_reset_state", None)
         if callable(reset):
             reset()
-        if b.name == "object" and model is not None:
-            model.predictor = None
 
 
 # Streaming variant of parallel_runner.run_parallel: same admission/fuse algorithm, but
@@ -348,7 +344,14 @@ def make_object_backend(
     b._infer_frame = infer_with_frame  # type: ignore[attr-defined]
 
     def reset_state():
+        # Called after warm-up: keep the built predictor (FP16 weights, CUDA kernels) but forget
+        # every track, vote and pairing so frame 0 of the real stream starts clean (track ids from 1).
         state["index"] = 0
+        for trk in getattr(getattr(model, "predictor", None), "trackers", None) or []:
+            trk.reset()
+        for st in (vt, two_wheeler):
+            if callable(getattr(st, "reset", None)):
+                st.reset()
 
     b._reset_state = reset_state  # type: ignore[attr-defined]
     return b

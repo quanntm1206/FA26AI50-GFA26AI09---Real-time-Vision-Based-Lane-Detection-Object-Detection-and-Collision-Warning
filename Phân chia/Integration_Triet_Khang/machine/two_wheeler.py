@@ -173,6 +173,10 @@ class TwoWheelerGrouper:
         self.forget_after = int(forget_after)
         self._memory: dict[str, dict[str, Any]] = {}
 
+    def reset(self) -> None:
+        """Forget rider->vehicle pairings (used after runtime warm-up)."""
+        self._memory.clear()
+
     def group(self, dets: list[dict], frame_index: int = 0) -> list[dict]:
         self._forget(frame_index)
         persons = [(i, d) for i, d in enumerate(dets) if d.get("label") in PERSON_PAIR_LABELS]
