@@ -1,0 +1,28 @@
+{
+  "0000": {
+    "frames": 154,
+    "with_data": 153,
+    "dropped": 1,
+    "run": "20261007T215803Z_par_0000_final2"
+  },
+  "0001": {
+    "frames": 447,
+    "with_data": 446,
+    "dropped": 1,
+    "run": "20261007T215827Z_par_0001_final2"
+  },
+  "0002": {
+    "frames": 233,
+    "with_data": 232,
+    "dropped": 1,
+    "run": "20261007T215920Z_par_0002_final2"
+  },
+  "0003": {
+    "frames": 144,
+    "with_data": 143,
+    "dropped": 1,
+    "run": "20261007T215951Z_par_0003_final2"
+  },
+  "video_frames_read_back": 1038,
+  "frames_written": 1038
+}

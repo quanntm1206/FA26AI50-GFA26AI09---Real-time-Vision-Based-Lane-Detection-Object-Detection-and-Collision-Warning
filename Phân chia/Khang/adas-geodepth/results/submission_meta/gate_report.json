@@ -1,0 +1,72 @@
+{
+ "schema": "handoff-gate-report-v1",
+ "role": "khang",
+ "submission": "D:\\FPTUNIVERSITY\\Do_an\\adas-geodepth\\outputs\\20261007T220514Z_submission_khang",
+ "overall": "READY",
+ "created_utc": "2026-10-07T22:05:18.599340+00:00",
+ "gate_sha256": "256a8e48917e3c8ac1182db60ff853df25a17cbefcb837c27a936f45870c4594",
+ "checks_sha256": "356627c5de6ef74aca3d9de94a42685904d7733b30870272cdfbebcf8bb6194a",
+ "thresholds": {
+  "model_total_p95_ms_max": 12.0,
+  "throughput_fps_min": 29.5,
+  "dropped_frame_ratio_max": 0.01,
+  "e2e_p95_ms_max": 66.0,
+  "peak_vram_mb_max": 8192.0,
+  "depth_every_n": 3,
+  "source_fps": 30.0,
+  "stale_ms": 300.0,
+  "bbox_tolerance_px": 2.0,
+  "track_id_ratio_min": 0.95,
+  "median_track_length_min": 5,
+  "seg_mask_ratio_min": 0.9,
+  "final_gpu_substring": "4060"
+ },
+ "counts": {
+  "PASS": 6,
+  "FAIL": 0,
+  "PENDING": 0,
+  "PROVISIONAL": 0
+ },
+ "results": [
+  {
+   "req": "ART-01",
+   "status": "PASS",
+   "details": []
+  },
+  {
+   "req": "ENV-01",
+   "status": "PASS",
+   "details": []
+  },
+  {
+   "req": "DEP-01",
+   "status": "PASS",
+   "details": [
+    "327 depth frames"
+   ]
+  },
+  {
+   "req": "FUS-01",
+   "status": "PASS",
+   "details": []
+  },
+  {
+   "req": "FUS-02",
+   "status": "PASS",
+   "details": [
+    "6664 track-frame rows, 342 tracks"
+   ]
+  },
+  {
+   "req": "FUS-03",
+   "status": "PASS",
+   "details": [
+    "mask_median: MAE 5.4743 m, AbsRel 0.1659, coverage 0.8211, n 459",
+    "box_core_median: MAE 5.4179 m, AbsRel 0.1618, coverage 0.8211, n 459",
+    "box_full_median: MAE 5.703 m, AbsRel 0.1778, coverage 0.8211, n 459",
+    "fused: MAE 4.519 m, AbsRel 0.1078, coverage 0.8122, n 454",
+    "lowest MAE: fused (reported, not gated)"
+   ]
+  }
+ ]
+}
