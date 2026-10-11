@@ -1,4 +1,4 @@
-root: ${KITTI_TRACKING_ROOT}
+root: ${KITTI_TRACKING_ROOT:-}
 camera_profiles: ${KITTI_CAMERA_PROFILES:-}   # default: configs/camera/kitti_tracking (committed, from KITTI P2 + 1.65 m mount)
 submission_sequences: ["0000", "0001", "0002", "0003"]
 ttc_val_sequences: ["0014", "0015", "0016", "0017"]

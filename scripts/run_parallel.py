@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from geodepth.config import PROJECT_ROOT, load_yaml, paths
+from geodepth.config import PROJECT_ROOT, load_yaml, paths, require
 from geodepth.io import new_run_dir, sha256_file
 
 RESULTS = PROJECT_ROOT / "results"
@@ -65,9 +65,9 @@ def main() -> None:
     cfg = load_yaml(PROJECT_ROOT / "configs" / "data" / "kitti_tracking.yaml")
     p = paths()
     pkg = p["handoff_root"] / "Phân chia" / "Integration_Triet_Khang"
-    models = p["handoff_models"]
+    models = require("handoff_models", "HANDOFF_MODELS")
     if args.seq:
-        source = ["--images", str(Path(cfg["root"]) / "training" / "image_02" / args.seq)]
+        source = ["--images", str(require("kitti_tracking", "KITTI_TRACKING_ROOT") / "training" / "image_02" / args.seq)]
         camera, name = Path(args.camera) if args.camera else kitti_camera(cfg, args.seq), args.seq
     else:
         if not args.camera:
