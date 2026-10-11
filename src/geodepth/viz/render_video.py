@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from pathlib import Path
-from typing import Callable
+from typing import Callable, Iterable, Iterator
 
 import cv2
 import numpy as np
@@ -13,17 +13,37 @@ from geodepth.io import read_jsonl
 from .overlay import FONT, draw_frame
 
 
-def render_sequence(image_dir: Path, run_dir: Path, seq: str, emit: Callable[[np.ndarray], None]) -> dict:
+def iter_frames(images: Path | None = None, video: Path | None = None) -> Iterator[tuple[int, np.ndarray]]:
+    """(frame index, BGR image) from an image folder (index = file stem) or a video (index = decode order)."""
+    if images is not None:
+        for path in sorted(Path(images).glob("*.png")) + sorted(Path(images).glob("*.jpg")):
+            yield int(path.stem), cv2.imread(str(path), cv2.IMREAD_COLOR)
+        return
+    cap = cv2.VideoCapture(str(video))
+    idx = 0
+    while True:
+        ok, img = cap.read()
+        if not ok:
+            break
+        yield idx, img
+        idx += 1
+    cap.release()
+
+
+def render_run(frames: Iterable[tuple[int, np.ndarray]], run_dir: Path, emit: Callable[[np.ndarray], None],
+               seq: str | None = None) -> dict:
+    """Overlay the runtime outputs of run_dir on the source frames; frame ids are '<seq>_<index:06d>'."""
     par = Path(run_dir) / "runtime" / "parallel"
     tracks = {r["frame_id"]: r for r in read_jsonl(par / "track_frames.jsonl")}
     lanes = {r["frame_id"]: r for r in read_jsonl(par / "lane_frames.jsonl")}
     risk: dict[str, dict] = defaultdict(dict)
     for r in read_jsonl(par / "track_range_risk.jsonl"):
         risk[r["frame_id"]][r["track_id"]] = r
+    if seq is None:
+        seq = next(iter(tracks)).rsplit("_", 1)[0] if tracks else ""
     stats = {"frames": 0, "with_data": 0, "dropped": 0}
-    for path in sorted(Path(image_dir).glob("*.png")):
-        fid = f"{seq}_{int(path.stem):06d}"
-        img = cv2.imread(str(path), cv2.IMREAD_COLOR)
+    for idx, img in frames:
+        fid = f"{seq}_{idx:06d}"
         if fid in tracks:
             frame = draw_frame(img, tracks[fid], lanes.get(fid), risk.get(fid, {}))
             stats["with_data"] += 1
@@ -35,6 +55,10 @@ def render_sequence(image_dir: Path, run_dir: Path, seq: str, emit: Callable[[np
         stats["frames"] += 1
         emit(frame)
     return stats
+
+
+def render_sequence(image_dir: Path, run_dir: Path, seq: str, emit: Callable[[np.ndarray], None]) -> dict:
+    return render_run(iter_frames(images=image_dir), run_dir, emit, seq)
 
 
 def title_card(size_wh, lines: list[str]) -> np.ndarray:

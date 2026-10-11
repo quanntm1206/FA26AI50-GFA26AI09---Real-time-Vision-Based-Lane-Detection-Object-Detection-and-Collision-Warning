@@ -1,0 +1,134 @@
+{
+  "schema": "handoff-distance-eval-v1",
+  "dataset": "CARLA 0.9.16 Town10HD_Opt seed 17, 300 frames, capture 20261007T212644Z_carla_capture; mask_median uses CARLA instance masks (oracle mask: yolov10s has no segmentation head)",
+  "gt_source": "carla_actor_geometry",
+  "frames": 300,
+  "objects": 559,
+  "detector_model_id": "yolov10s",
+  "depth_model_id": "depth-anything-v2-metric-outdoor-small",
+  "methods": {
+    "mask_median": {
+      "n": 459,
+      "coverage": 0.8211,
+      "MAE_m": 5.4743,
+      "AbsRel": 0.1659,
+      "p90_abs_err_m": 10.5163
+    },
+    "box_core_median": {
+      "n": 459,
+      "coverage": 0.8211,
+      "MAE_m": 5.4179,
+      "AbsRel": 0.1618,
+      "p90_abs_err_m": 10.5208
+    },
+    "box_full_median": {
+      "n": 459,
+      "coverage": 0.8211,
+      "MAE_m": 5.703,
+      "AbsRel": 0.1778,
+      "p90_abs_err_m": 10.6745
+    },
+    "fused": {
+      "n": 454,
+      "coverage": 0.8122,
+      "MAE_m": 4.519,
+      "AbsRel": 0.1078,
+      "p90_abs_err_m": 10.0724
+    }
+  },
+  "per_class": {
+    "bicycle": {},
+    "car": {
+      "mask_median": {
+        "n": 409,
+        "coverage": 0.8381,
+        "MAE_m": 5.3345,
+        "AbsRel": 0.1692,
+        "p90_abs_err_m": 10.059
+      },
+      "box_core_median": {
+        "n": 409,
+        "coverage": 0.8381,
+        "MAE_m": 5.2478,
+        "AbsRel": 0.1641,
+        "p90_abs_err_m": 9.9751
+      },
+      "box_full_median": {
+        "n": 409,
+        "coverage": 0.8381,
+        "MAE_m": 5.5992,
+        "AbsRel": 0.1824,
+        "p90_abs_err_m": 10.389
+      },
+      "fused": {
+        "n": 404,
+        "coverage": 0.8279,
+        "MAE_m": 4.3351,
+        "AbsRel": 0.1039,
+        "p90_abs_err_m": 9.5605
+      }
+    },
+    "motorcycle": {
+      "mask_median": {
+        "n": 1,
+        "coverage": 0.0625,
+        "MAE_m": 2.916,
+        "AbsRel": 0.1208,
+        "p90_abs_err_m": 2.916
+      },
+      "box_core_median": {
+        "n": 1,
+        "coverage": 0.0625,
+        "MAE_m": 2.5567,
+        "AbsRel": 0.1059,
+        "p90_abs_err_m": 2.5567
+      },
+      "box_full_median": {
+        "n": 1,
+        "coverage": 0.0625,
+        "MAE_m": 3.5254,
+        "AbsRel": 0.1461,
+        "p90_abs_err_m": 3.5254
+      },
+      "fused": {
+        "n": 1,
+        "coverage": 0.0625,
+        "MAE_m": 0.8964,
+        "AbsRel": 0.0371,
+        "p90_abs_err_m": 0.8964
+      }
+    },
+    "truck": {
+      "mask_median": {
+        "n": 49,
+        "coverage": 0.9245,
+        "MAE_m": 6.6934,
+        "AbsRel": 0.1399,
+        "p90_abs_err_m": 15.3508
+      },
+      "box_core_median": {
+        "n": 49,
+        "coverage": 0.9245,
+        "MAE_m": 6.8963,
+        "AbsRel": 0.1442,
+        "p90_abs_err_m": 15.8008
+      },
+      "box_full_median": {
+        "n": 49,
+        "coverage": 0.9245,
+        "MAE_m": 6.6133,
+        "AbsRel": 0.1403,
+        "p90_abs_err_m": 14.2863
+      },
+      "fused": {
+        "n": 49,
+        "coverage": 0.9245,
+        "MAE_m": 6.1093,
+        "AbsRel": 0.1416,
+        "p90_abs_err_m": 12.74
+      }
+    }
+  },
+  "size_prior_sha256": "9cf2ed0d3dd74da3b029e555c9f65f106bc8bb7a7e62226e7ec209e362cd15d1",
+  "tuned_on_this_set": false
+}

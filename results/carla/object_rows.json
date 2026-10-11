@@ -1,0 +1,5195 @@
+{
+  "detector_recall": 0.8211091234347049,
+  "rows": [
+    {
+      "frame": 0,
+      "broad_class": "car",
+      "gt_m": 9.333758417137972,
+      "detected": true,
+      "box_core_median": 10.671875,
+      "box_full_median": 11.21875,
+      "mask_median": 10.9296875,
+      "fused": 9.728388542434882
+    },
+    {
+      "frame": 0,
+      "broad_class": "car",
+      "gt_m": 63.14878135595083,
+      "detected": true,
+      "box_core_median": 47.03125,
+      "box_full_median": 47.125,
+      "mask_median": 46.75,
+      "fused": 53.700808859296444
+    },
+    {
+      "frame": 1,
+      "broad_class": "car",
+      "gt_m": 9.865781659117967,
+      "detected": true,
+      "box_core_median": 10.9453125,
+      "box_full_median": 11.5,
+      "mask_median": 11.1640625,
+      "fused": 10.124027418693004
+    },
+    {
+      "frame": 1,
+      "broad_class": "car",
+      "gt_m": 64.43323934187019,
+      "detected": false
+    },
+    {
+      "frame": 2,
+      "broad_class": "car",
+      "gt_m": 11.229766379758559,
+      "detected": true,
+      "box_core_median": 12.71875,
+      "box_full_median": 13.125,
+      "mask_median": 12.796875,
+      "fused": 11.940622443019754
+    },
+    {
+      "frame": 2,
+      "broad_class": "car",
+      "gt_m": 65.44819253216588,
+      "detected": true,
+      "box_core_median": 44.046875,
+      "box_full_median": 44.3125,
+      "mask_median": 44.09375,
+      "fused": 52.517749493547996
+    },
+    {
+      "frame": 3,
+      "broad_class": "car",
+      "gt_m": 12.54932687339928,
+      "detected": true,
+      "box_core_median": 14.109375,
+      "box_full_median": 14.8046875,
+      "mask_median": 14.296875,
+      "fused": 13.08638952554122
+    },
+    {
+      "frame": 3,
+      "broad_class": "car",
+      "gt_m": 66.38122414368009,
+      "detected": true,
+      "box_core_median": 45.4375,
+      "box_full_median": 45.875,
+      "mask_median": 45.59375,
+      "fused": 54.74751198708361
+    },
+    {
+      "frame": 4,
+      "broad_class": "car",
+      "gt_m": 13.653155456011014,
+      "detected": true,
+      "box_core_median": 15.05078125,
+      "box_full_median": 16.03125,
+      "mask_median": 15.4921875,
+      "fused": 13.96012063600966
+    },
+    {
+      "frame": 4,
+      "broad_class": "car",
+      "gt_m": 67.22206515584023,
+      "detected": true,
+      "box_core_median": 47.328125,
+      "box_full_median": 47.34375,
+      "mask_median": 47.84375,
+      "fused": 67.20394073413934
+    },
+    {
+      "frame": 6,
+      "broad_class": "car",
+      "gt_m": 53.7197996261998,
+      "detected": true,
+      "box_core_median": 43.9375,
+      "box_full_median": 43.90625,
+      "mask_median": 43.78125,
+      "fused": 49.33639234625831
+    },
+    {
+      "frame": 6,
+      "broad_class": "car",
+      "gt_m": 50.67571985894065,
+      "detected": true,
+      "box_core_median": 41.90625,
+      "box_full_median": 42.375,
+      "mask_median": 41.71875,
+      "fused": 45.632941357955715
+    },
+    {
+      "frame": 6,
+      "broad_class": "car",
+      "gt_m": 67.12613403095739,
+      "detected": true,
+      "box_core_median": 44.03125,
+      "box_full_median": 44.109375,
+      "mask_median": 44.046875,
+      "fused": 50.84348546143165
+    },
+    {
+      "frame": 7,
+      "broad_class": "car",
+      "gt_m": 46.51861572389356,
+      "detected": true,
+      "box_core_median": 41.6875,
+      "box_full_median": 42.03125,
+      "mask_median": 41.625,
+      "fused": 44.543698538170915
+    },
+    {
+      "frame": 7,
+      "broad_class": "car",
+      "gt_m": 60.08566475256485,
+      "detected": true,
+      "box_core_median": 42.25,
+      "box_full_median": 42.4375,
+      "mask_median": 42.3125,
+      "fused": 48.7342805877485
+    },
+    {
+      "frame": 7,
+      "broad_class": "car",
+      "gt_m": 43.623977201632954,
+      "detected": true,
+      "box_core_median": 39.0625,
+      "box_full_median": 39.25,
+      "mask_median": 39.0625,
+      "fused": 40.95126884046463
+    },
+    {
+      "frame": 8,
+      "broad_class": "car",
+      "gt_m": 39.54947332549291,
+      "detected": true,
+      "box_core_median": 36.859375,
+      "box_full_median": 37.25,
+      "mask_median": 36.90625,
+      "fused": 42.09734209140057
+    },
+    {
+      "frame": 8,
+      "broad_class": "car",
+      "gt_m": 53.799656791110905,
+      "detected": true,
+      "box_core_median": 37.703125,
+      "box_full_median": 39.03125,
+      "mask_median": 38.0,
+      "fused": 50.556834638122716
+    },
+    {
+      "frame": 8,
+      "broad_class": "car",
+      "gt_m": 36.72022595715879,
+      "detected": true,
+      "box_core_median": 35.46875,
+      "box_full_median": 35.6875,
+      "mask_median": 35.546875,
+      "fused": 42.10186669104372
+    },
+    {
+      "frame": 8,
+      "broad_class": "car",
+      "gt_m": 62.92136367048377,
+      "detected": true,
+      "box_core_median": 41.625,
+      "box_full_median": 42.375,
+      "mask_median": 41.84375,
+      "fused": 47.50609910096688
+    },
+    {
+      "frame": 9,
+      "broad_class": "car",
+      "gt_m": 32.70572174142458,
+      "detected": true,
+      "box_core_median": 32.34375,
+      "box_full_median": 32.5,
+      "mask_median": 32.3125,
+      "fused": 32.537611358451976
+    },
+    {
+      "frame": 9,
+      "broad_class": "car",
+      "gt_m": 30.05650853416688,
+      "detected": true,
+      "box_core_median": 29.96875,
+      "box_full_median": 30.34375,
+      "mask_median": 29.984375,
+      "fused": 28.333508922052868
+    },
+    {
+      "frame": 9,
+      "broad_class": "car",
+      "gt_m": 60.499524791483964,
+      "detected": true,
+      "box_core_median": 40.96875,
+      "box_full_median": 41.109375,
+      "mask_median": 40.65625,
+      "fused": 51.280351636352634
+    },
+    {
+      "frame": 10,
+      "broad_class": "car",
+      "gt_m": 25.901536264165784,
+      "detected": true,
+      "box_core_median": 28.828125,
+      "box_full_median": 29.078125,
+      "mask_median": 28.765625,
+      "fused": 27.31225494574389
+    },
+    {
+      "frame": 10,
+      "broad_class": "car",
+      "gt_m": 40.78235179186184,
+      "detected": true,
+      "box_core_median": 34.484375,
+      "box_full_median": 34.4375,
+      "mask_median": 34.3125,
+      "fused": 42.61898406065953
+    },
+    {
+      "frame": 10,
+      "broad_class": "car",
+      "gt_m": 23.494023061553804,
+      "detected": true,
+      "box_core_median": 25.640625,
+      "box_full_median": 26.0,
+      "mask_median": 25.7890625,
+      "fused": 25.456787889241728
+    },
+    {
+      "frame": 10,
+      "broad_class": "car",
+      "gt_m": 57.65750893610159,
+      "detected": true,
+      "box_core_median": 41.0,
+      "box_full_median": 42.25,
+      "mask_median": 41.90625,
+      "fused": 43.45951813380851
+    },
+    {
+      "frame": 11,
+      "broad_class": "car",
+      "gt_m": 19.329950922458877,
+      "detected": true,
+      "box_core_median": 22.09375,
+      "box_full_median": 22.75,
+      "mask_median": 22.1875,
+      "fused": 20.48842471242631
+    },
+    {
+      "frame": 11,
+      "broad_class": "car",
+      "gt_m": 35.665853533612434,
+      "detected": true,
+      "box_core_median": 31.875,
+      "box_full_median": 33.375,
+      "mask_median": 34.4375,
+      "fused": 35.68269875675171
+    },
+    {
+      "frame": 11,
+      "broad_class": "car",
+      "gt_m": 16.923897662208546,
+      "detected": true,
+      "box_core_median": 19.1875,
+      "box_full_median": 20.0625,
+      "mask_median": 19.421875,
+      "fused": 17.899892733174838
+    },
+    {
+      "frame": 11,
+      "broad_class": "car",
+      "gt_m": 54.40949394953445,
+      "detected": true,
+      "box_core_median": 43.125,
+      "box_full_median": 43.5,
+      "mask_median": 43.125,
+      "fused": 44.62310919129505
+    },
+    {
+      "frame": 12,
+      "broad_class": "car",
+      "gt_m": 12.842683084546138,
+      "detected": true,
+      "box_core_median": 14.640625,
+      "box_full_median": 15.234375,
+      "mask_median": 14.8828125,
+      "fused": 13.615451667101459
+    },
+    {
+      "frame": 12,
+      "broad_class": "car",
+      "gt_m": 29.84679363196203,
+      "detected": true,
+      "box_core_median": 27.34375,
+      "box_full_median": 28.5625,
+      "mask_median": 32.53125,
+      "fused": 28.7522097137741
+    },
+    {
+      "frame": 13,
+      "broad_class": "car",
+      "gt_m": 23.33589657564913,
+      "detected": true,
+      "box_core_median": 25.4375,
+      "box_full_median": 25.921875,
+      "mask_median": 25.546875,
+      "fused": 25.43942237399362
+    },
+    {
+      "frame": 14,
+      "broad_class": "car",
+      "gt_m": 16.151175175758326,
+      "detected": true,
+      "box_core_median": 18.6875,
+      "box_full_median": 19.125,
+      "mask_median": 18.6875,
+      "fused": 16.990738626380534
+    },
+    {
+      "frame": 21,
+      "broad_class": "car",
+      "gt_m": 43.0052999970014,
+      "detected": true,
+      "box_core_median": 45.765625,
+      "box_full_median": 45.90625,
+      "mask_median": 45.375,
+      "fused": 33.635636212943474
+    },
+    {
+      "frame": 22,
+      "broad_class": "car",
+      "gt_m": 39.2754153163436,
+      "detected": false
+    },
+    {
+      "frame": 22,
+      "broad_class": "car",
+      "gt_m": 42.06502947461428,
+      "detected": true,
+      "box_core_median": 44.875,
+      "box_full_median": 45.15625,
+      "mask_median": 44.625,
+      "fused": 34.06144067974809
+    },
+    {
+      "frame": 23,
+      "broad_class": "car",
+      "gt_m": 38.481067523917474,
+      "detected": false
+    },
+    {
+      "frame": 23,
+      "broad_class": "car",
+      "gt_m": 41.1491808883266,
+      "detected": true,
+      "box_core_median": 45.359375,
+      "box_full_median": 46.125,
+      "mask_median": 45.15625,
+      "fused": 33.762223613797865
+    },
+    {
+      "frame": 24,
+      "broad_class": "car",
+      "gt_m": 36.88051551012157,
+      "detected": true,
+      "box_core_median": 41.3125,
+      "box_full_median": 43.3125,
+      "mask_median": 41.25,
+      "fused": 28.4873521502634
+    },
+    {
+      "frame": 24,
+      "broad_class": "car",
+      "gt_m": 39.55646792584612,
+      "detected": true,
+      "box_core_median": 43.796875,
+      "box_full_median": 43.9375,
+      "mask_median": 43.5625,
+      "fused": 32.616023094589316
+    },
+    {
+      "frame": 25,
+      "broad_class": "car",
+      "gt_m": 36.40319839854405,
+      "detected": true,
+      "box_core_median": 41.71875,
+      "box_full_median": 43.0625,
+      "mask_median": 41.875,
+      "fused": 35.00633627425519
+    },
+    {
+      "frame": 25,
+      "broad_class": "car",
+      "gt_m": 39.05033848670619,
+      "detected": true,
+      "box_core_median": 42.875,
+      "box_full_median": 43.71875,
+      "mask_median": 42.96875,
+      "fused": 31.26622118392161
+    },
+    {
+      "frame": 26,
+      "broad_class": "car",
+      "gt_m": 35.746663936837734,
+      "detected": true,
+      "box_core_median": 42.0,
+      "box_full_median": 43.1875,
+      "mask_median": 41.875,
+      "fused": 32.00335245745483
+    },
+    {
+      "frame": 26,
+      "broad_class": "car",
+      "gt_m": 38.15183912118281,
+      "detected": true,
+      "box_core_median": 42.9375,
+      "box_full_median": 43.40625,
+      "mask_median": 42.5625,
+      "fused": 31.425873982938075
+    },
+    {
+      "frame": 27,
+      "broad_class": "car",
+      "gt_m": 34.744142348946085,
+      "detected": true,
+      "box_core_median": 42.3125,
+      "box_full_median": 43.25,
+      "mask_median": 42.3125,
+      "fused": 31.55704154848381
+    },
+    {
+      "frame": 27,
+      "broad_class": "car",
+      "gt_m": 37.16593189187406,
+      "detected": true,
+      "box_core_median": 43.4375,
+      "box_full_median": 44.09375,
+      "mask_median": 43.40625,
+      "fused": 32.5459264926771
+    },
+    {
+      "frame": 28,
+      "broad_class": "car",
+      "gt_m": 33.28341592145179,
+      "detected": true,
+      "box_core_median": 41.4375,
+      "box_full_median": 42.34375,
+      "mask_median": 41.59375,
+      "fused": 33.6042260614187
+    },
+    {
+      "frame": 28,
+      "broad_class": "car",
+      "gt_m": 35.059735718018885,
+      "detected": true,
+      "box_core_median": 43.875,
+      "box_full_median": 43.90625,
+      "mask_median": 43.15625,
+      "fused": 31.07945456727663
+    },
+    {
+      "frame": 29,
+      "broad_class": "car",
+      "gt_m": 32.84318525686913,
+      "detected": true,
+      "box_core_median": 41.8125,
+      "box_full_median": 42.53125,
+      "mask_median": 41.6875,
+      "fused": 29.0836076326326
+    },
+    {
+      "frame": 29,
+      "broad_class": "car",
+      "gt_m": 34.05229868884617,
+      "detected": true,
+      "box_core_median": 43.625,
+      "box_full_median": 44.8125,
+      "mask_median": 43.5625,
+      "fused": 29.50727615361084
+    },
+    {
+      "frame": 30,
+      "broad_class": "car",
+      "gt_m": 33.576798555650505,
+      "detected": true,
+      "box_core_median": 40.1875,
+      "box_full_median": 41.09375,
+      "mask_median": 40.25,
+      "fused": 31.812523185681698
+    },
+    {
+      "frame": 30,
+      "broad_class": "car",
+      "gt_m": 33.71599359435392,
+      "detected": true,
+      "box_core_median": 42.0625,
+      "box_full_median": 42.53125,
+      "mask_median": 42.0,
+      "fused": 29.93670746937134
+    },
+    {
+      "frame": 31,
+      "broad_class": "car",
+      "gt_m": 34.16745813612009,
+      "detected": true,
+      "box_core_median": 39.359375,
+      "box_full_median": 40.875,
+      "mask_median": 39.46875,
+      "fused": 32.35948403636326
+    },
+    {
+      "frame": 31,
+      "broad_class": "car",
+      "gt_m": 34.16497334717315,
+      "detected": true,
+      "box_core_median": 39.5,
+      "box_full_median": 40.28125,
+      "mask_median": 39.71875,
+      "fused": 30.121546855151134
+    },
+    {
+      "frame": 32,
+      "broad_class": "car",
+      "gt_m": 34.68476523133954,
+      "detected": true,
+      "box_core_median": 39.625,
+      "box_full_median": 41.625,
+      "mask_median": 39.4375,
+      "fused": 27.143345033275327
+    },
+    {
+      "frame": 32,
+      "broad_class": "car",
+      "gt_m": 34.563881848414134,
+      "detected": true,
+      "box_core_median": 43.15625,
+      "box_full_median": 44.1875,
+      "mask_median": 43.28125,
+      "fused": 31.471510935969626
+    },
+    {
+      "frame": 33,
+      "broad_class": "car",
+      "gt_m": 34.850503021251924,
+      "detected": true,
+      "box_core_median": 39.96875,
+      "box_full_median": 41.0,
+      "mask_median": 40.25,
+      "fused": 37.10403004645585
+    },
+    {
+      "frame": 33,
+      "broad_class": "car",
+      "gt_m": 35.08088146420241,
+      "detected": true,
+      "box_core_median": 43.5,
+      "box_full_median": 44.1875,
+      "mask_median": 43.3125,
+      "fused": 32.446898417047144
+    },
+    {
+      "frame": 34,
+      "broad_class": "car",
+      "gt_m": 34.81215425192737,
+      "detected": true,
+      "box_core_median": 38.84375,
+      "box_full_median": 40.5,
+      "mask_median": 39.21875,
+      "fused": 36.022783944548245
+    },
+    {
+      "frame": 34,
+      "broad_class": "car",
+      "gt_m": 35.73733061624756,
+      "detected": true,
+      "box_core_median": 43.28125,
+      "box_full_median": 43.6875,
+      "mask_median": 43.28125,
+      "fused": 31.583229699955936
+    },
+    {
+      "frame": 35,
+      "broad_class": "car",
+      "gt_m": 34.47251641274638,
+      "detected": true,
+      "box_core_median": 34.625,
+      "box_full_median": 36.40625,
+      "mask_median": 34.84375,
+      "fused": 34.32062352588155
+    },
+    {
+      "frame": 35,
+      "broad_class": "car",
+      "gt_m": 36.57702353522095,
+      "detected": true,
+      "box_core_median": 43.09375,
+      "box_full_median": 43.75,
+      "mask_median": 43.09375,
+      "fused": 32.58082017571814
+    },
+    {
+      "frame": 36,
+      "broad_class": "car",
+      "gt_m": 33.589944922676274,
+      "detected": true,
+      "box_core_median": 32.125,
+      "box_full_median": 33.25,
+      "mask_median": 32.375,
+      "fused": 32.22171853413878
+    },
+    {
+      "frame": 36,
+      "broad_class": "car",
+      "gt_m": 37.66560532140403,
+      "detected": true,
+      "box_core_median": 41.84375,
+      "box_full_median": 42.53125,
+      "mask_median": 41.9375,
+      "fused": 33.57404481718764
+    },
+    {
+      "frame": 37,
+      "broad_class": "car",
+      "gt_m": 31.878766224079673,
+      "detected": true,
+      "box_core_median": 29.78125,
+      "box_full_median": 30.734375,
+      "mask_median": 30.03125,
+      "fused": 30.706087718640692
+    },
+    {
+      "frame": 37,
+      "broad_class": "car",
+      "gt_m": 38.91991589209615,
+      "detected": true,
+      "box_core_median": 43.90625,
+      "box_full_median": 44.40625,
+      "mask_median": 43.78125,
+      "fused": 34.36873913162229
+    },
+    {
+      "frame": 38,
+      "broad_class": "car",
+      "gt_m": 76.38201816148839,
+      "detected": true,
+      "box_core_median": 51.09375,
+      "box_full_median": 51.71875,
+      "mask_median": 51.59375,
+      "fused": 27.764929329831556
+    },
+    {
+      "frame": 38,
+      "broad_class": "car",
+      "gt_m": 40.43145683972731,
+      "detected": true,
+      "box_core_median": 43.90625,
+      "box_full_median": 44.8125,
+      "mask_median": 44.0625,
+      "fused": 35.10929854515296
+    },
+    {
+      "frame": 39,
+      "broad_class": "car",
+      "gt_m": 70.03293136132939,
+      "detected": true,
+      "box_core_median": 48.75,
+      "box_full_median": 49.125,
+      "mask_median": 49.09375,
+      "fused": 25.676356452111754
+    },
+    {
+      "frame": 39,
+      "broad_class": "car",
+      "gt_m": 53.670625188081964,
+      "detected": false
+    },
+    {
+      "frame": 39,
+      "broad_class": "car",
+      "gt_m": 42.05499009838789,
+      "detected": true,
+      "box_core_median": 42.75,
+      "box_full_median": 44.3125,
+      "mask_median": 43.09375,
+      "fused": 36.0114354890565
+    },
+    {
+      "frame": 40,
+      "broad_class": "car",
+      "gt_m": 64.02554833255554,
+      "detected": true,
+      "box_core_median": 49.515625,
+      "box_full_median": 50.5,
+      "mask_median": 50.328125,
+      "fused": 50.829972826906584
+    },
+    {
+      "frame": 40,
+      "broad_class": "car",
+      "gt_m": 51.43103167707069,
+      "detected": false
+    },
+    {
+      "frame": 40,
+      "broad_class": "car",
+      "gt_m": 43.84714095469102,
+      "detected": true,
+      "box_core_median": 48.0625,
+      "box_full_median": 49.1875,
+      "mask_median": 48.375,
+      "fused": 37.08255063639729
+    },
+    {
+      "frame": 41,
+      "broad_class": "car",
+      "gt_m": 58.352095064296165,
+      "detected": true,
+      "box_core_median": 47.796875,
+      "box_full_median": 48.59375,
+      "mask_median": 48.375,
+      "fused": 31.30856892626828
+    },
+    {
+      "frame": 41,
+      "broad_class": "car",
+      "gt_m": 49.30208769729829,
+      "detected": false
+    },
+    {
+      "frame": 41,
+      "broad_class": "car",
+      "gt_m": 45.75070285630434,
+      "detected": true,
+      "box_core_median": 51.5625,
+      "box_full_median": 52.53125,
+      "mask_median": 51.75,
+      "fused": 42.154148397446775
+    },
+    {
+      "frame": 42,
+      "broad_class": "car",
+      "gt_m": 52.58803414801976,
+      "detected": true,
+      "box_core_median": 46.4375,
+      "box_full_median": 47.21875,
+      "mask_median": 46.875,
+      "fused": 29.761255537408335
+    },
+    {
+      "frame": 42,
+      "broad_class": "car",
+      "gt_m": 46.82806867886097,
+      "detected": false
+    },
+    {
+      "frame": 42,
+      "broad_class": "car",
+      "gt_m": 47.309266495326305,
+      "detected": true,
+      "box_core_median": 51.875,
+      "box_full_median": 52.71875,
+      "mask_median": 52.03125,
+      "fused": 39.01662912565672
+    },
+    {
+      "frame": 43,
+      "broad_class": "car",
+      "gt_m": 46.030337464070286,
+      "detected": true,
+      "box_core_median": 48.40625,
+      "box_full_median": 49.5,
+      "mask_median": 49.0625,
+      "fused": 36.668802837306124
+    },
+    {
+      "frame": 43,
+      "broad_class": "car",
+      "gt_m": 43.34732443313698,
+      "detected": false
+    },
+    {
+      "frame": 43,
+      "broad_class": "car",
+      "gt_m": 47.86056470261652,
+      "detected": true,
+      "box_core_median": 55.03125,
+      "box_full_median": 56.875,
+      "mask_median": 55.5,
+      "fused": 38.623278352059884
+    },
+    {
+      "frame": 44,
+      "broad_class": "car",
+      "gt_m": 38.943784273391564,
+      "detected": true,
+      "box_core_median": 42.4375,
+      "box_full_median": 44.09375,
+      "mask_median": 43.375,
+      "fused": 33.10364391217319
+    },
+    {
+      "frame": 44,
+      "broad_class": "car",
+      "gt_m": 73.76540826374601,
+      "detected": true,
+      "box_core_median": 68.6875,
+      "box_full_median": 68.875,
+      "mask_median": 68.6875,
+      "fused": 51.404277490613346
+    },
+    {
+      "frame": 44,
+      "broad_class": "car",
+      "gt_m": 39.13480041321101,
+      "detected": false
+    },
+    {
+      "frame": 44,
+      "broad_class": "car",
+      "gt_m": 47.68190658456813,
+      "detected": true,
+      "box_core_median": 55.75,
+      "box_full_median": 56.78125,
+      "mask_median": 56.1875,
+      "fused": 40.93298864531926
+    },
+    {
+      "frame": 45,
+      "broad_class": "car",
+      "gt_m": 34.541968202821145,
+      "detected": true,
+      "box_core_median": 40.28125,
+      "box_full_median": 41.375,
+      "mask_median": 41.1875,
+      "fused": 31.10113971673639
+    },
+    {
+      "frame": 45,
+      "broad_class": "car",
+      "gt_m": 66.10053275427401,
+      "detected": true,
+      "box_core_median": 70.125,
+      "box_full_median": 70.125,
+      "mask_median": 69.875,
+      "fused": 48.74707482696807
+    },
+    {
+      "frame": 45,
+      "broad_class": "car",
+      "gt_m": 35.36765700679097,
+      "detected": true,
+      "box_core_median": 40.4375,
+      "box_full_median": 40.796875,
+      "mask_median": 40.65625,
+      "fused": 33.129591837567375
+    },
+    {
+      "frame": 45,
+      "broad_class": "car",
+      "gt_m": 47.94727071187175,
+      "detected": true,
+      "box_core_median": 51.1875,
+      "box_full_median": 52.84375,
+      "mask_median": 52.0,
+      "fused": 39.48432877521336
+    },
+    {
+      "frame": 46,
+      "broad_class": "car",
+      "gt_m": 30.388351722816452,
+      "detected": true,
+      "box_core_median": 34.15625,
+      "box_full_median": 35.75,
+      "mask_median": 35.21875,
+      "fused": 27.931701898559524
+    },
+    {
+      "frame": 46,
+      "broad_class": "car",
+      "gt_m": 58.04622962345432,
+      "detected": true,
+      "box_core_median": 61.75,
+      "box_full_median": 63.453125,
+      "mask_median": 62.625,
+      "fused": 38.697721639678996
+    },
+    {
+      "frame": 46,
+      "broad_class": "car",
+      "gt_m": 31.23535164633774,
+      "detected": true,
+      "box_core_median": 36.1875,
+      "box_full_median": 36.59375,
+      "mask_median": 36.5625,
+      "fused": 28.61971304082444
+    },
+    {
+      "frame": 46,
+      "broad_class": "car",
+      "gt_m": 47.84901754633832,
+      "detected": true,
+      "box_core_median": 50.8125,
+      "box_full_median": 52.53125,
+      "mask_median": 51.46875,
+      "fused": 39.42509838215084
+    },
+    {
+      "frame": 47,
+      "broad_class": "car",
+      "gt_m": 26.44807109538528,
+      "detected": true,
+      "box_core_median": 28.875,
+      "box_full_median": 30.390625,
+      "mask_median": 29.875,
+      "fused": 24.169988057772695
+    },
+    {
+      "frame": 47,
+      "broad_class": "car",
+      "gt_m": 50.164080953199104,
+      "detected": true,
+      "box_core_median": 53.5,
+      "box_full_median": 54.953125,
+      "mask_median": 54.8125,
+      "fused": 34.39427775217814
+    },
+    {
+      "frame": 47,
+      "broad_class": "car",
+      "gt_m": 27.28936693751529,
+      "detected": true,
+      "box_core_median": 31.4375,
+      "box_full_median": 31.703125,
+      "mask_median": 31.734375,
+      "fused": 28.507890297730594
+    },
+    {
+      "frame": 47,
+      "broad_class": "car",
+      "gt_m": 47.931288337345194,
+      "detected": true,
+      "box_core_median": 55.0625,
+      "box_full_median": 55.34375,
+      "mask_median": 55.15625,
+      "fused": 40.677396655389124
+    },
+    {
+      "frame": 48,
+      "broad_class": "car",
+      "gt_m": 22.4562819884379,
+      "detected": true,
+      "box_core_median": 25.21875,
+      "box_full_median": 26.234375,
+      "mask_median": 25.96875,
+      "fused": 21.225902090377883
+    },
+    {
+      "frame": 48,
+      "broad_class": "car",
+      "gt_m": 42.220076873668745,
+      "detected": true,
+      "box_core_median": 45.609375,
+      "box_full_median": 46.125,
+      "mask_median": 46.21875,
+      "fused": 30.584276651846785
+    },
+    {
+      "frame": 48,
+      "broad_class": "car",
+      "gt_m": 23.298645241246142,
+      "detected": true,
+      "box_core_median": 25.96875,
+      "box_full_median": 26.3203125,
+      "mask_median": 26.1875,
+      "fused": 24.911044262427357
+    },
+    {
+      "frame": 48,
+      "broad_class": "car",
+      "gt_m": 47.963141422902595,
+      "detected": true,
+      "box_core_median": 52.0,
+      "box_full_median": 52.46875,
+      "mask_median": 52.0625,
+      "fused": 40.01233201954655
+    },
+    {
+      "frame": 49,
+      "broad_class": "car",
+      "gt_m": 18.37488963927057,
+      "detected": true,
+      "box_core_median": 21.21875,
+      "box_full_median": 22.3125,
+      "mask_median": 22.03125,
+      "fused": 18.118030222918247
+    },
+    {
+      "frame": 49,
+      "broad_class": "car",
+      "gt_m": 34.406475646280214,
+      "detected": true,
+      "box_core_median": 36.78125,
+      "box_full_median": 37.4375,
+      "mask_median": 37.15625,
+      "fused": 22.707811013483358
+    },
+    {
+      "frame": 49,
+      "broad_class": "car",
+      "gt_m": 19.217510870601757,
+      "detected": true,
+      "box_core_median": 21.78125,
+      "box_full_median": 22.515625,
+      "mask_median": 22.03125,
+      "fused": 19.83800486612355
+    },
+    {
+      "frame": 49,
+      "broad_class": "car",
+      "gt_m": 47.86925846268575,
+      "detected": true,
+      "box_core_median": 52.4375,
+      "box_full_median": 53.4375,
+      "mask_median": 52.9375,
+      "fused": 39.3666333513951
+    },
+    {
+      "frame": 50,
+      "broad_class": "car",
+      "gt_m": 14.403649043196069,
+      "detected": true,
+      "box_core_median": 16.421875,
+      "box_full_median": 17.0625,
+      "mask_median": 16.8125,
+      "fused": 14.82265392530477
+    },
+    {
+      "frame": 50,
+      "broad_class": "car",
+      "gt_m": 28.186369651813024,
+      "detected": true,
+      "box_core_median": 33.453125,
+      "box_full_median": 34.75,
+      "mask_median": 34.40625,
+      "fused": 21.034351586282906
+    },
+    {
+      "frame": 50,
+      "broad_class": "car",
+      "gt_m": 15.246004415414511,
+      "detected": true,
+      "box_core_median": 17.03125,
+      "box_full_median": 17.84375,
+      "mask_median": 17.34375,
+      "fused": 15.559578225320454
+    },
+    {
+      "frame": 50,
+      "broad_class": "car",
+      "gt_m": 47.866901823340925,
+      "detected": true,
+      "box_core_median": 51.84375,
+      "box_full_median": 52.6875,
+      "mask_median": 52.015625,
+      "fused": 38.28376044150698
+    },
+    {
+      "frame": 51,
+      "broad_class": "car",
+      "gt_m": 59.00040593403975,
+      "detected": true,
+      "box_core_median": 42.96875,
+      "box_full_median": 43.59375,
+      "mask_median": 44.09375,
+      "fused": 51.23679178287421
+    },
+    {
+      "frame": 51,
+      "broad_class": "car",
+      "gt_m": 22.961647055825615,
+      "detected": true,
+      "box_core_median": 27.59375,
+      "box_full_median": 28.6875,
+      "mask_median": 28.3125,
+      "fused": 26.591900374352715
+    },
+    {
+      "frame": 51,
+      "broad_class": "car",
+      "gt_m": 11.267760481847859,
+      "detected": true,
+      "box_core_median": 13.6640625,
+      "box_full_median": 14.5234375,
+      "mask_median": 13.8984375,
+      "fused": 11.881278588537288
+    },
+    {
+      "frame": 51,
+      "broad_class": "car",
+      "gt_m": 47.85230848493005,
+      "detected": true,
+      "box_core_median": 50.625,
+      "box_full_median": 51.6875,
+      "mask_median": 51.0625,
+      "fused": 37.9321773099754
+    },
+    {
+      "frame": 52,
+      "broad_class": "car",
+      "gt_m": 51.10936293889014,
+      "detected": true,
+      "box_core_median": 47.03125,
+      "box_full_median": 47.78125,
+      "mask_median": 47.375,
+      "fused": 39.801619230694996
+    },
+    {
+      "frame": 52,
+      "broad_class": "car",
+      "gt_m": 17.321897219975206,
+      "detected": true,
+      "box_core_median": 22.359375,
+      "box_full_median": 23.84375,
+      "mask_median": 23.53125,
+      "fused": 19.46761403942476
+    },
+    {
+      "frame": 52,
+      "broad_class": "car",
+      "gt_m": 47.731653301915216,
+      "detected": true,
+      "box_core_median": 50.5625,
+      "box_full_median": 51.40625,
+      "mask_median": 50.8125,
+      "fused": 37.69096947407709
+    },
+    {
+      "frame": 53,
+      "broad_class": "car",
+      "gt_m": 43.29459147186368,
+      "detected": true,
+      "box_core_median": 42.5,
+      "box_full_median": 42.84375,
+      "mask_median": 42.5625,
+      "fused": 36.151139129558416
+    },
+    {
+      "frame": 53,
+      "broad_class": "car",
+      "gt_m": 11.787556865306662,
+      "detected": true,
+      "box_core_median": 15.3046875,
+      "box_full_median": 16.125,
+      "mask_median": 15.8515625,
+      "fused": 12.667812183756574
+    },
+    {
+      "frame": 53,
+      "broad_class": "car",
+      "gt_m": 47.61358866255165,
+      "detected": true,
+      "box_core_median": 52.9375,
+      "box_full_median": 53.625,
+      "mask_median": 53.09375,
+      "fused": 38.10596803304149
+    },
+    {
+      "frame": 54,
+      "broad_class": "car",
+      "gt_m": 35.38687645636263,
+      "detected": true,
+      "box_core_median": 38.5625,
+      "box_full_median": 39.5625,
+      "mask_median": 39.0625,
+      "fused": 31.497776993422363
+    },
+    {
+      "frame": 54,
+      "broad_class": "car",
+      "gt_m": 47.48680588836807,
+      "detected": true,
+      "box_core_median": 53.1875,
+      "box_full_median": 54.09375,
+      "mask_median": 53.4375,
+      "fused": 36.57278218091441
+    },
+    {
+      "frame": 55,
+      "broad_class": "car",
+      "gt_m": 27.343256344620002,
+      "detected": true,
+      "box_core_median": 32.03125,
+      "box_full_median": 33.28125,
+      "mask_median": 32.875,
+      "fused": 25.25081376295499
+    },
+    {
+      "frame": 55,
+      "broad_class": "car",
+      "gt_m": 47.201415971215155,
+      "detected": true,
+      "box_core_median": 53.8125,
+      "box_full_median": 54.40625,
+      "mask_median": 53.9375,
+      "fused": 37.826779577059
+    },
+    {
+      "frame": 56,
+      "broad_class": "car",
+      "gt_m": 19.344166637680928,
+      "detected": true,
+      "box_core_median": 23.71875,
+      "box_full_median": 24.984375,
+      "mask_median": 24.40625,
+      "fused": 18.795760748307114
+    },
+    {
+      "frame": 56,
+      "broad_class": "car",
+      "gt_m": 46.902818409608926,
+      "detected": true,
+      "box_core_median": 57.15625,
+      "box_full_median": 57.3125,
+      "mask_median": 56.875,
+      "fused": 37.424110524274475
+    },
+    {
+      "frame": 57,
+      "broad_class": "car",
+      "gt_m": 46.57350491172107,
+      "detected": false
+    },
+    {
+      "frame": 58,
+      "broad_class": "car",
+      "gt_m": 46.04835612740503,
+      "detected": true,
+      "box_core_median": 54.84375,
+      "box_full_median": 55.5625,
+      "mask_median": 55.125,
+      "fused": 36.249342866301426
+    },
+    {
+      "frame": 59,
+      "broad_class": "car",
+      "gt_m": 45.43465961732399,
+      "detected": true,
+      "box_core_median": 51.9375,
+      "box_full_median": 52.75,
+      "mask_median": 52.0625,
+      "fused": 35.54810362206229
+    },
+    {
+      "frame": 60,
+      "broad_class": "car",
+      "gt_m": 44.99346853157162,
+      "detected": true,
+      "box_core_median": 54.4375,
+      "box_full_median": 54.78125,
+      "mask_median": 54.03125,
+      "fused": 34.47245238113872
+    },
+    {
+      "frame": 61,
+      "broad_class": "car",
+      "gt_m": 44.58243126257926,
+      "detected": true,
+      "box_core_median": 49.96875,
+      "box_full_median": 51.21875,
+      "mask_median": 50.78125,
+      "fused": 35.98298785474978
+    },
+    {
+      "frame": 62,
+      "broad_class": "car",
+      "gt_m": 44.16657068088885,
+      "detected": true,
+      "box_core_median": 47.625,
+      "box_full_median": 48.0625,
+      "mask_median": 47.53125,
+      "fused": 35.068785460663115
+    },
+    {
+      "frame": 63,
+      "broad_class": "car",
+      "gt_m": 43.89524035824684,
+      "detected": true,
+      "box_core_median": 45.875,
+      "box_full_median": 47.125,
+      "mask_median": 46.3125,
+      "fused": 36.35952295400096
+    },
+    {
+      "frame": 64,
+      "broad_class": "car",
+      "gt_m": 43.72502554355292,
+      "detected": true,
+      "box_core_median": 44.96875,
+      "box_full_median": 45.46875,
+      "mask_median": 44.84375,
+      "fused": 37.21966714771264
+    },
+    {
+      "frame": 65,
+      "broad_class": "car",
+      "gt_m": 43.213932478631264,
+      "detected": true,
+      "box_core_median": 46.421875,
+      "box_full_median": 46.5625,
+      "mask_median": 45.9375,
+      "fused": 31.83320147210077
+    },
+    {
+      "frame": 66,
+      "broad_class": "car",
+      "gt_m": 44.30643187875107,
+      "detected": false
+    },
+    {
+      "frame": 66,
+      "broad_class": "car",
+      "gt_m": 42.6463569031782,
+      "detected": true,
+      "box_core_median": 43.25,
+      "box_full_median": 44.0,
+      "mask_median": 43.46875,
+      "fused": 37.039762677399025
+    },
+    {
+      "frame": 67,
+      "broad_class": "car",
+      "gt_m": 39.887751836945455,
+      "detected": true,
+      "box_core_median": 38.65625,
+      "box_full_median": 39.21875,
+      "mask_median": 38.8125,
+      "fused": 41.549693781833206
+    },
+    {
+      "frame": 67,
+      "broad_class": "car",
+      "gt_m": 41.914158067240834,
+      "detected": true,
+      "box_core_median": 44.125,
+      "box_full_median": 44.5625,
+      "mask_median": 44.1875,
+      "fused": 34.667247184343424
+    },
+    {
+      "frame": 68,
+      "broad_class": "car",
+      "gt_m": 34.92759282079531,
+      "detected": false
+    },
+    {
+      "frame": 68,
+      "broad_class": "motorcycle",
+      "gt_m": 35.49017402338028,
+      "detected": false
+    },
+    {
+      "frame": 68,
+      "broad_class": "car",
+      "gt_m": 41.08538717502746,
+      "detected": true,
+      "box_core_median": 40.5,
+      "box_full_median": 40.8125,
+      "mask_median": 40.625,
+      "fused": 37.19607232243248
+    },
+    {
+      "frame": 69,
+      "broad_class": "car",
+      "gt_m": 29.03628995146275,
+      "detected": false
+    },
+    {
+      "frame": 69,
+      "broad_class": "motorcycle",
+      "gt_m": 30.10164298259818,
+      "detected": false
+    },
+    {
+      "frame": 69,
+      "broad_class": "car",
+      "gt_m": 39.939746044051006,
+      "detected": true,
+      "box_core_median": 38.90625,
+      "box_full_median": 39.25,
+      "mask_median": 38.859375,
+      "fused": 33.83653264414598
+    },
+    {
+      "frame": 70,
+      "broad_class": "car",
+      "gt_m": 22.651922493969096,
+      "detected": true,
+      "box_core_median": 25.375,
+      "box_full_median": 26.59375,
+      "mask_median": 25.609375,
+      "fused": 23.408064067842187
+    },
+    {
+      "frame": 70,
+      "broad_class": "motorcycle",
+      "gt_m": 24.130841963485466,
+      "detected": true,
+      "box_core_median": 26.6875,
+      "box_full_median": 27.65625,
+      "mask_median": 27.046875,
+      "fused": 25.02724511413015
+    },
+    {
+      "frame": 70,
+      "broad_class": "car",
+      "gt_m": 38.66359779885572,
+      "detected": true,
+      "box_core_median": 38.015625,
+      "box_full_median": 38.53125,
+      "mask_median": 38.21875,
+      "fused": 32.87779735437299
+    },
+    {
+      "frame": 71,
+      "broad_class": "car",
+      "gt_m": 15.778062445641723,
+      "detected": true,
+      "box_core_median": 19.5625,
+      "box_full_median": 20.3125,
+      "mask_median": 19.7578125,
+      "fused": 17.213808826566396
+    },
+    {
+      "frame": 71,
+      "broad_class": "motorcycle",
+      "gt_m": 17.692850017380522,
+      "detected": false
+    },
+    {
+      "frame": 71,
+      "broad_class": "car",
+      "gt_m": 37.22497409331223,
+      "detected": false
+    },
+    {
+      "frame": 72,
+      "broad_class": "car",
+      "gt_m": 36.2441855934438,
+      "detected": true,
+      "box_core_median": 34.671875,
+      "box_full_median": 35.28125,
+      "mask_median": 34.78125,
+      "fused": 30.760202434994504
+    },
+    {
+      "frame": 73,
+      "broad_class": "car",
+      "gt_m": 34.65722771383149,
+      "detected": true,
+      "box_core_median": 32.8125,
+      "box_full_median": 33.28125,
+      "mask_median": 32.84375,
+      "fused": 29.927765510293185
+    },
+    {
+      "frame": 74,
+      "broad_class": "car",
+      "gt_m": 33.569608969952526,
+      "detected": true,
+      "box_core_median": 31.734375,
+      "box_full_median": 32.3125,
+      "mask_median": 31.8125,
+      "fused": 27.76482701769886
+    },
+    {
+      "frame": 75,
+      "broad_class": "car",
+      "gt_m": 32.89192417547571,
+      "detected": false
+    },
+    {
+      "frame": 76,
+      "broad_class": "car",
+      "gt_m": 51.614907323623996,
+      "detected": true,
+      "box_core_median": 43.71875,
+      "box_full_median": 43.9375,
+      "mask_median": 43.8125,
+      "fused": 37.66473184071223
+    },
+    {
+      "frame": 76,
+      "broad_class": "car",
+      "gt_m": 32.51439830121433,
+      "detected": false
+    },
+    {
+      "frame": 77,
+      "broad_class": "car",
+      "gt_m": 51.03717667045917,
+      "detected": true,
+      "box_core_median": 47.84375,
+      "box_full_median": 48.28125,
+      "mask_median": 47.84375,
+      "fused": 36.70772198827323
+    },
+    {
+      "frame": 77,
+      "broad_class": "car",
+      "gt_m": 33.102066266706856,
+      "detected": false
+    },
+    {
+      "frame": 78,
+      "broad_class": "car",
+      "gt_m": 50.3118979875766,
+      "detected": true,
+      "box_core_median": 45.796875,
+      "box_full_median": 46.5,
+      "mask_median": 46.28125,
+      "fused": 43.771740672821664
+    },
+    {
+      "frame": 78,
+      "broad_class": "car",
+      "gt_m": 33.776293953866,
+      "detected": false
+    },
+    {
+      "frame": 79,
+      "broad_class": "car",
+      "gt_m": 49.071014327029374,
+      "detected": true,
+      "box_core_median": 45.3125,
+      "box_full_median": 45.625,
+      "mask_median": 45.453125,
+      "fused": 40.08913989515866
+    },
+    {
+      "frame": 79,
+      "broad_class": "car",
+      "gt_m": 34.735090152897776,
+      "detected": false
+    },
+    {
+      "frame": 80,
+      "broad_class": "car",
+      "gt_m": 47.80478442298305,
+      "detected": true,
+      "box_core_median": 45.59375,
+      "box_full_median": 46.125,
+      "mask_median": 45.75,
+      "fused": 37.03168915910462
+    },
+    {
+      "frame": 80,
+      "broad_class": "car",
+      "gt_m": 48.834824817651196,
+      "detected": true,
+      "box_core_median": 50.359375,
+      "box_full_median": 51.28125,
+      "mask_median": 50.75,
+      "fused": 49.11321667873817
+    },
+    {
+      "frame": 80,
+      "broad_class": "car",
+      "gt_m": 35.91193361734361,
+      "detected": false
+    },
+    {
+      "frame": 81,
+      "broad_class": "car",
+      "gt_m": 45.49434744250759,
+      "detected": true,
+      "box_core_median": 45.5625,
+      "box_full_median": 46.3125,
+      "mask_median": 45.96875,
+      "fused": 36.72079341494668
+    },
+    {
+      "frame": 81,
+      "broad_class": "car",
+      "gt_m": 46.3738497998241,
+      "detected": true,
+      "box_core_median": 48.796875,
+      "box_full_median": 49.84375,
+      "mask_median": 49.21875,
+      "fused": 48.48465934536088
+    },
+    {
+      "frame": 81,
+      "broad_class": "car",
+      "gt_m": 36.875341655910894,
+      "detected": true,
+      "box_core_median": 44.84375,
+      "box_full_median": 45.671875,
+      "mask_median": 44.859375,
+      "fused": 33.66735261869567
+    },
+    {
+      "frame": 82,
+      "broad_class": "car",
+      "gt_m": 45.11530024542754,
+      "detected": true,
+      "box_core_median": 47.4375,
+      "box_full_median": 47.8125,
+      "mask_median": 47.6875,
+      "fused": 36.208881886495234
+    },
+    {
+      "frame": 82,
+      "broad_class": "car",
+      "gt_m": 45.54762411879231,
+      "detected": true,
+      "box_core_median": 48.40625,
+      "box_full_median": 48.9375,
+      "mask_median": 48.5625,
+      "fused": 49.14604480745897
+    },
+    {
+      "frame": 82,
+      "broad_class": "car",
+      "gt_m": 38.92638195340102,
+      "detected": true,
+      "box_core_median": 53.3125,
+      "box_full_median": 53.5625,
+      "mask_median": 53.15625,
+      "fused": 33.08303256203808
+    },
+    {
+      "frame": 83,
+      "broad_class": "car",
+      "gt_m": 44.605507060658276,
+      "detected": true,
+      "box_core_median": 44.703125,
+      "box_full_median": 44.96875,
+      "mask_median": 44.8125,
+      "fused": 38.13483868953997
+    },
+    {
+      "frame": 83,
+      "broad_class": "car",
+      "gt_m": 44.33064505050947,
+      "detected": true,
+      "box_core_median": 47.15625,
+      "box_full_median": 47.640625,
+      "mask_median": 47.234375,
+      "fused": 46.40256396843366
+    },
+    {
+      "frame": 83,
+      "broad_class": "car",
+      "gt_m": 39.975050831017775,
+      "detected": false
+    },
+    {
+      "frame": 84,
+      "broad_class": "car",
+      "gt_m": 48.356228334457604,
+      "detected": false
+    },
+    {
+      "frame": 84,
+      "broad_class": "car",
+      "gt_m": 42.12597469258981,
+      "detected": true,
+      "box_core_median": 47.6875,
+      "box_full_median": 48.0625,
+      "mask_median": 47.9375,
+      "fused": 39.11702636798626
+    },
+    {
+      "frame": 84,
+      "broad_class": "car",
+      "gt_m": 41.457089926657126,
+      "detected": true,
+      "box_core_median": 48.71875,
+      "box_full_median": 49.75,
+      "mask_median": 49.1875,
+      "fused": 47.447750921733146
+    },
+    {
+      "frame": 84,
+      "broad_class": "car",
+      "gt_m": 41.16371140920844,
+      "detected": true,
+      "box_core_median": 50.25,
+      "box_full_median": 50.453125,
+      "mask_median": 50.25,
+      "fused": 42.61735310457768
+    },
+    {
+      "frame": 85,
+      "broad_class": "car",
+      "gt_m": 46.16566927501543,
+      "detected": false
+    },
+    {
+      "frame": 85,
+      "broad_class": "car",
+      "gt_m": 39.26172247721017,
+      "detected": true,
+      "box_core_median": 43.28125,
+      "box_full_median": 44.0,
+      "mask_median": 43.75,
+      "fused": 30.78669483041542
+    },
+    {
+      "frame": 85,
+      "broad_class": "car",
+      "gt_m": 38.06900741317973,
+      "detected": true,
+      "box_core_median": 42.78125,
+      "box_full_median": 43.6875,
+      "mask_median": 42.875,
+      "fused": 38.31850994091546
+    },
+    {
+      "frame": 85,
+      "broad_class": "car",
+      "gt_m": 42.87662442728347,
+      "detected": true,
+      "box_core_median": 49.703125,
+      "box_full_median": 51.0,
+      "mask_median": 50.09375,
+      "fused": 35.718783494582894
+    },
+    {
+      "frame": 86,
+      "broad_class": "car",
+      "gt_m": 43.926853139144875,
+      "detected": false
+    },
+    {
+      "frame": 86,
+      "broad_class": "car",
+      "gt_m": 43.21874327849529,
+      "detected": true,
+      "box_core_median": 41.65625,
+      "box_full_median": 42.203125,
+      "mask_median": 42.671875,
+      "fused": 57.865496194634886
+    },
+    {
+      "frame": 86,
+      "broad_class": "car",
+      "gt_m": 36.071178924773456,
+      "detected": false
+    },
+    {
+      "frame": 86,
+      "broad_class": "car",
+      "gt_m": 34.139624587592394,
+      "detected": true,
+      "box_core_median": 39.9375,
+      "box_full_median": 40.625,
+      "mask_median": 40.125,
+      "fused": 33.37824225034154
+    },
+    {
+      "frame": 86,
+      "broad_class": "car",
+      "gt_m": 44.80679331194987,
+      "detected": true,
+      "box_core_median": 51.5625,
+      "box_full_median": 51.8125,
+      "mask_median": 51.5,
+      "fused": 37.36862101643851
+    },
+    {
+      "frame": 87,
+      "broad_class": "car",
+      "gt_m": 40.328440475569934,
+      "detected": false
+    },
+    {
+      "frame": 87,
+      "broad_class": "car",
+      "gt_m": 40.21836360775263,
+      "detected": true,
+      "box_core_median": 38.875,
+      "box_full_median": 39.859375,
+      "mask_median": 40.125,
+      "fused": 50.479710916419215
+    },
+    {
+      "frame": 87,
+      "broad_class": "car",
+      "gt_m": 32.11446098766874,
+      "detected": true,
+      "box_core_median": 39.65625,
+      "box_full_median": 40.65625,
+      "mask_median": 40.296875,
+      "fused": 27.500028124000025
+    },
+    {
+      "frame": 87,
+      "broad_class": "car",
+      "gt_m": 29.620199062357486,
+      "detected": true,
+      "box_core_median": 37.25,
+      "box_full_median": 37.921875,
+      "mask_median": 37.25,
+      "fused": 29.850553583102382
+    },
+    {
+      "frame": 87,
+      "broad_class": "car",
+      "gt_m": 46.53691304714056,
+      "detected": false
+    },
+    {
+      "frame": 88,
+      "broad_class": "car",
+      "gt_m": 35.950768455310346,
+      "detected": false
+    },
+    {
+      "frame": 88,
+      "broad_class": "car",
+      "gt_m": 36.70785923712583,
+      "detected": true,
+      "box_core_median": 36.65625,
+      "box_full_median": 37.109375,
+      "mask_median": 37.21875,
+      "fused": 37.3006174887202
+    },
+    {
+      "frame": 88,
+      "broad_class": "car",
+      "gt_m": 27.574700590155082,
+      "detected": true,
+      "box_core_median": 34.3125,
+      "box_full_median": 34.890625,
+      "mask_median": 34.5,
+      "fused": 29.32230393812068
+    },
+    {
+      "frame": 88,
+      "broad_class": "car",
+      "gt_m": 25.247142928787646,
+      "detected": true,
+      "box_core_median": 32.078125,
+      "box_full_median": 33.0,
+      "mask_median": 32.21875,
+      "fused": 25.91440252822038
+    },
+    {
+      "frame": 88,
+      "broad_class": "car",
+      "gt_m": 48.69296791536905,
+      "detected": true,
+      "box_core_median": 54.25,
+      "box_full_median": 54.4375,
+      "mask_median": 54.3125,
+      "fused": 42.64662428288106
+    },
+    {
+      "frame": 89,
+      "broad_class": "car",
+      "gt_m": 31.003971465729972,
+      "detected": false
+    },
+    {
+      "frame": 89,
+      "broad_class": "car",
+      "gt_m": 32.045174074464704,
+      "detected": true,
+      "box_core_median": 36.9375,
+      "box_full_median": 37.875,
+      "mask_median": 38.03125,
+      "fused": 33.03805904838879
+    },
+    {
+      "frame": 89,
+      "broad_class": "car",
+      "gt_m": 22.57171489718842,
+      "detected": true,
+      "box_core_median": 29.1875,
+      "box_full_median": 30.078125,
+      "mask_median": 29.703125,
+      "fused": 19.267864185769387
+    },
+    {
+      "frame": 89,
+      "broad_class": "car",
+      "gt_m": 20.15462080417258,
+      "detected": true,
+      "box_core_median": 25.765625,
+      "box_full_median": 26.5625,
+      "mask_median": 26.03125,
+      "fused": 21.137569169727566
+    },
+    {
+      "frame": 89,
+      "broad_class": "car",
+      "gt_m": 50.16002811765551,
+      "detected": true,
+      "box_core_median": 59.46875,
+      "box_full_median": 59.359375,
+      "mask_median": 58.875,
+      "fused": 47.58388334508252
+    },
+    {
+      "frame": 90,
+      "broad_class": "car",
+      "gt_m": 25.562709085264487,
+      "detected": true,
+      "box_core_median": 32.25,
+      "box_full_median": 33.46875,
+      "mask_median": 33.34375,
+      "fused": 25.582121493140807
+    },
+    {
+      "frame": 90,
+      "broad_class": "car",
+      "gt_m": 16.199930561894462,
+      "detected": true,
+      "box_core_median": 21.625,
+      "box_full_median": 22.296875,
+      "mask_median": 21.96875,
+      "fused": 16.719613034229035
+    },
+    {
+      "frame": 90,
+      "broad_class": "car",
+      "gt_m": 13.21309041006733,
+      "detected": true,
+      "box_core_median": 17.40625,
+      "box_full_median": 18.578125,
+      "mask_median": 17.375,
+      "fused": 13.257728217057624
+    },
+    {
+      "frame": 90,
+      "broad_class": "car",
+      "gt_m": 50.43007244502671,
+      "detected": true,
+      "box_core_median": 58.0625,
+      "box_full_median": 58.1875,
+      "mask_median": 58.3125,
+      "fused": 46.18704264825668
+    },
+    {
+      "frame": 91,
+      "broad_class": "car",
+      "gt_m": 18.425280920798944,
+      "detected": true,
+      "box_core_median": 28.9375,
+      "box_full_median": 29.0859375,
+      "mask_median": 29.34375,
+      "fused": 23.525416159053506
+    },
+    {
+      "frame": 91,
+      "broad_class": "car",
+      "gt_m": 19.043004176350433,
+      "detected": true,
+      "box_core_median": 25.4375,
+      "box_full_median": 25.96875,
+      "mask_median": 25.6875,
+      "fused": 19.80462612685495
+    },
+    {
+      "frame": 91,
+      "broad_class": "car",
+      "gt_m": 50.5039774276175,
+      "detected": false
+    },
+    {
+      "frame": 92,
+      "broad_class": "car",
+      "gt_m": 12.307976863492623,
+      "detected": true,
+      "box_core_median": 16.5625,
+      "box_full_median": 17.6875,
+      "mask_median": 16.78125,
+      "fused": 12.50111381722954
+    },
+    {
+      "frame": 92,
+      "broad_class": "car",
+      "gt_m": 12.964182588921037,
+      "detected": true,
+      "box_core_median": 16.984375,
+      "box_full_median": 17.640625,
+      "mask_median": 17.21875,
+      "fused": 13.163365348063788
+    },
+    {
+      "frame": 92,
+      "broad_class": "car",
+      "gt_m": 50.77470110930752,
+      "detected": false
+    },
+    {
+      "frame": 93,
+      "broad_class": "car",
+      "gt_m": 6.810624625269561,
+      "detected": true,
+      "box_core_median": 8.9765625,
+      "box_full_median": 9.796875,
+      "mask_median": 9.2421875,
+      "fused": 7.509678375286498
+    },
+    {
+      "frame": 93,
+      "broad_class": "car",
+      "gt_m": 50.77952350338486,
+      "detected": false
+    },
+    {
+      "frame": 94,
+      "broad_class": "car",
+      "gt_m": 50.762795458532274,
+      "detected": false
+    },
+    {
+      "frame": 95,
+      "broad_class": "car",
+      "gt_m": 50.84269693101393,
+      "detected": true,
+      "box_core_median": 67.5,
+      "box_full_median": 67.25,
+      "mask_median": 67.75,
+      "fused": 42.286270588479994
+    },
+    {
+      "frame": 96,
+      "broad_class": "car",
+      "gt_m": 50.86849140950697,
+      "detected": false
+    },
+    {
+      "frame": 97,
+      "broad_class": "car",
+      "gt_m": 50.82172576201503,
+      "detected": true,
+      "box_core_median": 70.5,
+      "box_full_median": 70.5,
+      "mask_median": 70.5,
+      "fused": 43.147710692849095
+    },
+    {
+      "frame": 98,
+      "broad_class": "car",
+      "gt_m": 50.87522386587605,
+      "detected": true,
+      "box_core_median": 65.6875,
+      "box_full_median": 67.625,
+      "mask_median": 67.4375,
+      "fused": 44.258669408090604
+    },
+    {
+      "frame": 99,
+      "broad_class": "car",
+      "gt_m": 50.922923706735574,
+      "detected": false
+    },
+    {
+      "frame": 100,
+      "broad_class": "car",
+      "gt_m": 50.88230857110985,
+      "detected": false
+    },
+    {
+      "frame": 101,
+      "broad_class": "car",
+      "gt_m": 57.43761235002021,
+      "detected": true,
+      "box_core_median": 66.28125,
+      "box_full_median": 68.84375,
+      "mask_median": 67.6875,
+      "fused": 55.037602957455334
+    },
+    {
+      "frame": 101,
+      "broad_class": "car",
+      "gt_m": 50.90763783552087,
+      "detected": true,
+      "box_core_median": 58.90625,
+      "box_full_median": 60.28125,
+      "mask_median": 59.421875,
+      "fused": 43.33812321418358
+    },
+    {
+      "frame": 102,
+      "broad_class": "car",
+      "gt_m": 49.464788084845786,
+      "detected": true,
+      "box_core_median": 58.09375,
+      "box_full_median": 59.4375,
+      "mask_median": 58.6875,
+      "fused": 44.0232881163135
+    },
+    {
+      "frame": 102,
+      "broad_class": "car",
+      "gt_m": 50.98217043219672,
+      "detected": false
+    },
+    {
+      "frame": 103,
+      "broad_class": "car",
+      "gt_m": 41.3665935033034,
+      "detected": true,
+      "box_core_median": 51.828125,
+      "box_full_median": 52.65625,
+      "mask_median": 52.0,
+      "fused": 37.88332784888805
+    },
+    {
+      "frame": 103,
+      "broad_class": "car",
+      "gt_m": 50.9598229263601,
+      "detected": true,
+      "box_core_median": 59.53125,
+      "box_full_median": 60.40625,
+      "mask_median": 59.8125,
+      "fused": 44.497512912471755
+    },
+    {
+      "frame": 104,
+      "broad_class": "car",
+      "gt_m": 33.306676561256474,
+      "detected": true,
+      "box_core_median": 46.21875,
+      "box_full_median": 46.28125,
+      "mask_median": 45.59375,
+      "fused": 31.331543478474053
+    },
+    {
+      "frame": 104,
+      "broad_class": "car",
+      "gt_m": 50.957505853047834,
+      "detected": false
+    },
+    {
+      "frame": 105,
+      "broad_class": "car",
+      "gt_m": 25.33241323374331,
+      "detected": true,
+      "box_core_median": 35.28125,
+      "box_full_median": 36.0625,
+      "mask_median": 35.34375,
+      "fused": 26.868407909861595
+    },
+    {
+      "frame": 105,
+      "broad_class": "car",
+      "gt_m": 51.000529662485235,
+      "detected": false
+    },
+    {
+      "frame": 106,
+      "broad_class": "car",
+      "gt_m": 17.298825634449607,
+      "detected": true,
+      "box_core_median": 23.359375,
+      "box_full_median": 23.984375,
+      "mask_median": 23.46875,
+      "fused": 17.99871140906557
+    },
+    {
+      "frame": 106,
+      "broad_class": "car",
+      "gt_m": 50.93126009482481,
+      "detected": true,
+      "box_core_median": 60.65625,
+      "box_full_median": 61.6875,
+      "mask_median": 61.1875,
+      "fused": 40.62893671383303
+    },
+    {
+      "frame": 107,
+      "broad_class": "car",
+      "gt_m": 9.24555488260031,
+      "detected": true,
+      "box_core_median": 11.7578125,
+      "box_full_median": 12.5390625,
+      "mask_median": 11.9921875,
+      "fused": 9.839209503962998
+    },
+    {
+      "frame": 107,
+      "broad_class": "car",
+      "gt_m": 46.352514957381345,
+      "detected": true,
+      "box_core_median": 53.25,
+      "box_full_median": 54.09375,
+      "mask_median": 52.6875,
+      "fused": 41.07092678719349
+    },
+    {
+      "frame": 107,
+      "broad_class": "car",
+      "gt_m": 50.76453466130499,
+      "detected": true,
+      "box_core_median": 56.9375,
+      "box_full_median": 57.15625,
+      "mask_median": 56.59375,
+      "fused": 40.20056380983928
+    },
+    {
+      "frame": 108,
+      "broad_class": "car",
+      "gt_m": 38.46552214951869,
+      "detected": true,
+      "box_core_median": 50.359375,
+      "box_full_median": 48.796875,
+      "mask_median": 49.125,
+      "fused": 41.26643346436064
+    },
+    {
+      "frame": 108,
+      "broad_class": "car",
+      "gt_m": 50.66657354783065,
+      "detected": true,
+      "box_core_median": 52.0,
+      "box_full_median": 53.09375,
+      "mask_median": 52.46875,
+      "fused": 45.37102802779865
+    },
+    {
+      "frame": 109,
+      "broad_class": "car",
+      "gt_m": 30.476330226293896,
+      "detected": true,
+      "box_core_median": 38.40625,
+      "box_full_median": 39.71875,
+      "mask_median": 38.25,
+      "fused": 26.385388696374093
+    },
+    {
+      "frame": 109,
+      "broad_class": "car",
+      "gt_m": 50.437349264121536,
+      "detected": true,
+      "box_core_median": 49.53125,
+      "box_full_median": 49.75,
+      "mask_median": 49.5625,
+      "fused": 46.00902947612736
+    },
+    {
+      "frame": 110,
+      "broad_class": "car",
+      "gt_m": 22.390814030942508,
+      "detected": true,
+      "box_core_median": 28.265625,
+      "box_full_median": 30.171875,
+      "mask_median": 29.0546875,
+      "fused": 21.46256956924348
+    },
+    {
+      "frame": 110,
+      "broad_class": "car",
+      "gt_m": 50.005651721082174,
+      "detected": true,
+      "box_core_median": 48.5,
+      "box_full_median": 49.09375,
+      "mask_median": 48.71875,
+      "fused": 45.782700957174946
+    },
+    {
+      "frame": 111,
+      "broad_class": "car",
+      "gt_m": 14.399288311440728,
+      "detected": true,
+      "box_core_median": 17.8125,
+      "box_full_median": 19.21875,
+      "mask_median": 18.625,
+      "fused": 14.328249796142877
+    },
+    {
+      "frame": 111,
+      "broad_class": "car",
+      "gt_m": 49.52116271712303,
+      "detected": true,
+      "box_core_median": 48.59375,
+      "box_full_median": 49.1875,
+      "mask_median": 48.75,
+      "fused": 44.49075466823804
+    },
+    {
+      "frame": 112,
+      "broad_class": "car",
+      "gt_m": 48.85109862361978,
+      "detected": true,
+      "box_core_median": 47.5,
+      "box_full_median": 48.40625,
+      "mask_median": 47.953125,
+      "fused": 44.409028774816086
+    },
+    {
+      "frame": 113,
+      "broad_class": "car",
+      "gt_m": 47.86049949746126,
+      "detected": true,
+      "box_core_median": 46.53125,
+      "box_full_median": 47.6875,
+      "mask_median": 46.90625,
+      "fused": 42.175912221945
+    },
+    {
+      "frame": 114,
+      "broad_class": "car",
+      "gt_m": 46.696856982264975,
+      "detected": true,
+      "box_core_median": 46.5625,
+      "box_full_median": 47.0,
+      "mask_median": 46.6875,
+      "fused": 43.238460269560015
+    },
+    {
+      "frame": 115,
+      "broad_class": "car",
+      "gt_m": 49.046476382791326,
+      "detected": true,
+      "box_core_median": 41.09375,
+      "box_full_median": 41.5,
+      "mask_median": 41.0625,
+      "fused": 45.727992850095376
+    },
+    {
+      "frame": 115,
+      "broad_class": "car",
+      "gt_m": 45.33314510662635,
+      "detected": true,
+      "box_core_median": 44.390625,
+      "box_full_median": 44.96875,
+      "mask_median": 44.96875,
+      "fused": 48.786347155232555
+    },
+    {
+      "frame": 116,
+      "broad_class": "car",
+      "gt_m": 44.11598245549661,
+      "detected": true,
+      "box_core_median": 38.9375,
+      "box_full_median": 39.15625,
+      "mask_median": 39.0,
+      "fused": 45.55170688448282
+    },
+    {
+      "frame": 116,
+      "broad_class": "car",
+      "gt_m": 43.61923656755003,
+      "detected": false
+    },
+    {
+      "frame": 117,
+      "broad_class": "car",
+      "gt_m": 41.668197017830764,
+      "detected": false
+    },
+    {
+      "frame": 118,
+      "broad_class": "car",
+      "gt_m": 34.284328019896066,
+      "detected": true,
+      "box_core_median": 35.875,
+      "box_full_median": 36.4375,
+      "mask_median": 35.90625,
+      "fused": 34.57292090206572
+    },
+    {
+      "frame": 118,
+      "broad_class": "car",
+      "gt_m": 40.20238443367403,
+      "detected": true,
+      "box_core_median": 41.90625,
+      "box_full_median": 42.3125,
+      "mask_median": 42.15625,
+      "fused": 38.67774646862721
+    },
+    {
+      "frame": 119,
+      "broad_class": "car",
+      "gt_m": 29.02033714993462,
+      "detected": true,
+      "box_core_median": 32.15625,
+      "box_full_median": 32.5625,
+      "mask_median": 32.4375,
+      "fused": 29.942200520614026
+    },
+    {
+      "frame": 119,
+      "broad_class": "car",
+      "gt_m": 38.65804344481626,
+      "detected": true,
+      "box_core_median": 39.734375,
+      "box_full_median": 40.15625,
+      "mask_median": 39.90625,
+      "fused": 33.06359522616436
+    },
+    {
+      "frame": 120,
+      "broad_class": "car",
+      "gt_m": 24.53482467954487,
+      "detected": true,
+      "box_core_median": 27.734375,
+      "box_full_median": 28.203125,
+      "mask_median": 27.984375,
+      "fused": 24.020702764695475
+    },
+    {
+      "frame": 121,
+      "broad_class": "car",
+      "gt_m": 18.90343092032986,
+      "detected": true,
+      "box_core_median": 23.921875,
+      "box_full_median": 24.53125,
+      "mask_median": 24.046875,
+      "fused": 19.489663208352727
+    },
+    {
+      "frame": 121,
+      "broad_class": "car",
+      "gt_m": 38.67302600116862,
+      "detected": true,
+      "box_core_median": 39.65625,
+      "box_full_median": 39.625,
+      "mask_median": 39.375,
+      "fused": 33.49333274965154
+    },
+    {
+      "frame": 122,
+      "broad_class": "car",
+      "gt_m": 12.345784971493217,
+      "detected": true,
+      "box_core_median": 15.7109375,
+      "box_full_median": 16.109375,
+      "mask_median": 15.7734375,
+      "fused": 13.01843591412643
+    },
+    {
+      "frame": 122,
+      "broad_class": "car",
+      "gt_m": 38.75553863290746,
+      "detected": true,
+      "box_core_median": 43.65625,
+      "box_full_median": 44.5,
+      "mask_median": 43.59375,
+      "fused": 32.31561904625454
+    },
+    {
+      "frame": 123,
+      "broad_class": "car",
+      "gt_m": 39.180440026582154,
+      "detected": false
+    },
+    {
+      "frame": 124,
+      "broad_class": "car",
+      "gt_m": 32.86610425164065,
+      "detected": true,
+      "box_core_median": 39.359375,
+      "box_full_median": 39.96875,
+      "mask_median": 39.3125,
+      "fused": 29.793233672213486
+    },
+    {
+      "frame": 124,
+      "broad_class": "car",
+      "gt_m": 39.474771788925075,
+      "detected": false
+    },
+    {
+      "frame": 125,
+      "broad_class": "car",
+      "gt_m": 29.43538511815464,
+      "detected": true,
+      "box_core_median": 37.9375,
+      "box_full_median": 38.0,
+      "mask_median": 37.78125,
+      "fused": 29.21734524132323
+    },
+    {
+      "frame": 125,
+      "broad_class": "car",
+      "gt_m": 24.929404054983493,
+      "detected": true,
+      "box_core_median": 30.5,
+      "box_full_median": 31.171875,
+      "mask_median": 30.765625,
+      "fused": 23.75810519115118
+    },
+    {
+      "frame": 125,
+      "broad_class": "bicycle",
+      "gt_m": 17.058174427866575,
+      "detected": false
+    },
+    {
+      "frame": 125,
+      "broad_class": "car",
+      "gt_m": 40.2161376181541,
+      "detected": false
+    },
+    {
+      "frame": 126,
+      "broad_class": "car",
+      "gt_m": 24.18387713084461,
+      "detected": true,
+      "box_core_median": 29.3046875,
+      "box_full_median": 30.9375,
+      "mask_median": 31.125,
+      "fused": 24.882153577172105
+    },
+    {
+      "frame": 126,
+      "broad_class": "car",
+      "gt_m": 19.652154569057736,
+      "detected": true,
+      "box_core_median": 24.859375,
+      "box_full_median": 25.296875,
+      "mask_median": 24.828125,
+      "fused": 18.79898434263615
+    },
+    {
+      "frame": 126,
+      "broad_class": "bicycle",
+      "gt_m": 10.20786246095988,
+      "detected": false
+    },
+    {
+      "frame": 126,
+      "broad_class": "car",
+      "gt_m": 41.130829222677974,
+      "detected": true,
+      "box_core_median": 46.578125,
+      "box_full_median": 46.90625,
+      "mask_median": 46.71875,
+      "fused": 33.28091484515611
+    },
+    {
+      "frame": 127,
+      "broad_class": "car",
+      "gt_m": 17.735621284839432,
+      "detected": true,
+      "box_core_median": 23.28125,
+      "box_full_median": 24.15625,
+      "mask_median": 23.53125,
+      "fused": 17.902967884211684
+    },
+    {
+      "frame": 127,
+      "broad_class": "car",
+      "gt_m": 13.131405400105603,
+      "detected": true,
+      "box_core_median": 16.671875,
+      "box_full_median": 17.484375,
+      "mask_median": 16.953125,
+      "fused": 12.41718846379579
+    },
+    {
+      "frame": 127,
+      "broad_class": "car",
+      "gt_m": 41.61174964746719,
+      "detected": false
+    },
+    {
+      "frame": 128,
+      "broad_class": "car",
+      "gt_m": 10.706098013062402,
+      "detected": true,
+      "box_core_median": 13.640625,
+      "box_full_median": 14.0234375,
+      "mask_median": 13.734375,
+      "fused": 11.255221609797848
+    },
+    {
+      "frame": 128,
+      "broad_class": "car",
+      "gt_m": 42.40382591418719,
+      "detected": false
+    },
+    {
+      "frame": 129,
+      "broad_class": "car",
+      "gt_m": 43.062789727875504,
+      "detected": true,
+      "box_core_median": 48.484375,
+      "box_full_median": 48.4375,
+      "mask_median": 48.40625,
+      "fused": 38.03970186774126
+    },
+    {
+      "frame": 130,
+      "broad_class": "car",
+      "gt_m": 43.44559227693258,
+      "detected": true,
+      "box_core_median": 49.6875,
+      "box_full_median": 49.65625,
+      "mask_median": 49.25,
+      "fused": 36.058904603282365
+    },
+    {
+      "frame": 131,
+      "broad_class": "car",
+      "gt_m": 43.74278204215323,
+      "detected": true,
+      "box_core_median": 51.90625,
+      "box_full_median": 50.5,
+      "mask_median": 50.59375,
+      "fused": 36.605515644851735
+    },
+    {
+      "frame": 132,
+      "broad_class": "car",
+      "gt_m": 43.610672860789705,
+      "detected": false
+    },
+    {
+      "frame": 133,
+      "broad_class": "car",
+      "gt_m": 43.02180642109149,
+      "detected": false
+    },
+    {
+      "frame": 134,
+      "broad_class": "car",
+      "gt_m": 42.21413398191356,
+      "detected": true,
+      "box_core_median": 49.53125,
+      "box_full_median": 49.390625,
+      "mask_median": 47.78125,
+      "fused": 48.70869150206358
+    },
+    {
+      "frame": 135,
+      "broad_class": "car",
+      "gt_m": 40.944771216181316,
+      "detected": false
+    },
+    {
+      "frame": 136,
+      "broad_class": "car",
+      "gt_m": 37.839007031353155,
+      "detected": true,
+      "box_core_median": 43.28125,
+      "box_full_median": 43.875,
+      "mask_median": 43.25,
+      "fused": 31.77771849010905
+    },
+    {
+      "frame": 137,
+      "broad_class": "car",
+      "gt_m": 33.832351522662314,
+      "detected": false
+    },
+    {
+      "frame": 138,
+      "broad_class": "car",
+      "gt_m": 29.846087521195123,
+      "detected": true,
+      "box_core_median": 35.1875,
+      "box_full_median": 36.6875,
+      "mask_median": 34.8125,
+      "fused": 24.79751628761499
+    },
+    {
+      "frame": 139,
+      "broad_class": "car",
+      "gt_m": 25.764944975541027,
+      "detected": false
+    },
+    {
+      "frame": 140,
+      "broad_class": "car",
+      "gt_m": 21.748928450152654,
+      "detected": true,
+      "box_core_median": 25.765625,
+      "box_full_median": 26.421875,
+      "mask_median": 25.765625,
+      "fused": 20.340727258884154
+    },
+    {
+      "frame": 141,
+      "broad_class": "truck",
+      "gt_m": 42.756188117576016,
+      "detected": false
+    },
+    {
+      "frame": 141,
+      "broad_class": "car",
+      "gt_m": 17.79186762494207,
+      "detected": true,
+      "box_core_median": 21.1015625,
+      "box_full_median": 21.59375,
+      "mask_median": 21.265625,
+      "fused": 17.404355425263827
+    },
+    {
+      "frame": 142,
+      "broad_class": "truck",
+      "gt_m": 38.793361965696704,
+      "detected": false
+    },
+    {
+      "frame": 142,
+      "broad_class": "car",
+      "gt_m": 13.8169924156728,
+      "detected": true,
+      "box_core_median": 16.46875,
+      "box_full_median": 17.0,
+      "mask_median": 16.59375,
+      "fused": 13.933204022844471
+    },
+    {
+      "frame": 143,
+      "broad_class": "car",
+      "gt_m": 10.21401191458908,
+      "detected": true,
+      "box_core_median": 12.5,
+      "box_full_median": 13.109375,
+      "mask_median": 12.6484375,
+      "fused": 10.471031072153407
+    },
+    {
+      "frame": 144,
+      "broad_class": "car",
+      "gt_m": 6.871951157489853,
+      "detected": true,
+      "box_core_median": 8.375,
+      "box_full_median": 8.8515625,
+      "mask_median": 8.5234375,
+      "fused": 7.599198152229325
+    },
+    {
+      "frame": 150,
+      "broad_class": "truck",
+      "gt_m": 22.841683692396124,
+      "detected": true,
+      "box_core_median": 22.34375,
+      "box_full_median": 22.53125,
+      "mask_median": 22.359375,
+      "fused": 26.078395664412394
+    },
+    {
+      "frame": 151,
+      "broad_class": "truck",
+      "gt_m": 23.33767830343147,
+      "detected": true,
+      "box_core_median": 24.140625,
+      "box_full_median": 24.53125,
+      "mask_median": 24.15625,
+      "fused": 27.800030950152134
+    },
+    {
+      "frame": 152,
+      "broad_class": "truck",
+      "gt_m": 24.88538920982897,
+      "detected": true,
+      "box_core_median": 25.234375,
+      "box_full_median": 25.5,
+      "mask_median": 25.296875,
+      "fused": 29.93877237923589
+    },
+    {
+      "frame": 153,
+      "broad_class": "truck",
+      "gt_m": 27.64751699727356,
+      "detected": true,
+      "box_core_median": 27.734375,
+      "box_full_median": 28.9765625,
+      "mask_median": 28.03125,
+      "fused": 30.96923310650724
+    },
+    {
+      "frame": 153,
+      "broad_class": "car",
+      "gt_m": 16.216859573879184,
+      "detected": true,
+      "box_core_median": 17.59375,
+      "box_full_median": 18.484375,
+      "mask_median": 18.0,
+      "fused": 14.203331159317955
+    },
+    {
+      "frame": 154,
+      "broad_class": "truck",
+      "gt_m": 31.21088889108796,
+      "detected": true,
+      "box_core_median": 30.625,
+      "box_full_median": 31.28125,
+      "mask_median": 30.90625,
+      "fused": 35.81631450320462
+    },
+    {
+      "frame": 154,
+      "broad_class": "car",
+      "gt_m": 12.93014134439239,
+      "detected": true,
+      "box_core_median": 15.453125,
+      "box_full_median": 15.90625,
+      "mask_median": 15.6171875,
+      "fused": 12.91497195113203
+    },
+    {
+      "frame": 155,
+      "broad_class": "truck",
+      "gt_m": 35.1710608884157,
+      "detected": true,
+      "box_core_median": 33.5625,
+      "box_full_median": 34.4375,
+      "mask_median": 33.8125,
+      "fused": 24.758727544375297
+    },
+    {
+      "frame": 155,
+      "broad_class": "car",
+      "gt_m": 9.156807366406447,
+      "detected": true,
+      "box_core_median": 11.2109375,
+      "box_full_median": 11.8046875,
+      "mask_median": 11.3671875,
+      "fused": 9.7976279786492
+    },
+    {
+      "frame": 156,
+      "broad_class": "truck",
+      "gt_m": 39.30935478415669,
+      "detected": true,
+      "box_core_median": 36.21875,
+      "box_full_median": 36.4375,
+      "mask_median": 36.296875,
+      "fused": 32.20619615117143
+    },
+    {
+      "frame": 157,
+      "broad_class": "truck",
+      "gt_m": 43.43707374581674,
+      "detected": true,
+      "box_core_median": 36.3125,
+      "box_full_median": 38.0625,
+      "mask_median": 36.40625,
+      "fused": 33.122424789499476
+    },
+    {
+      "frame": 158,
+      "broad_class": "truck",
+      "gt_m": 47.53018977409475,
+      "detected": true,
+      "box_core_median": 39.09375,
+      "box_full_median": 40.65625,
+      "mask_median": 39.3125,
+      "fused": 35.370196255881204
+    },
+    {
+      "frame": 159,
+      "broad_class": "truck",
+      "gt_m": 51.6071196798532,
+      "detected": true,
+      "box_core_median": 39.5625,
+      "box_full_median": 40.375,
+      "mask_median": 39.65625,
+      "fused": 38.95036824094405
+    },
+    {
+      "frame": 160,
+      "broad_class": "truck",
+      "gt_m": 55.67490342376717,
+      "detected": true,
+      "box_core_median": 40.328125,
+      "box_full_median": 41.84375,
+      "mask_median": 40.78125,
+      "fused": 45.1091338033366
+    },
+    {
+      "frame": 161,
+      "broad_class": "truck",
+      "gt_m": 59.74181143208661,
+      "detected": true,
+      "box_core_median": 42.125,
+      "box_full_median": 44.28125,
+      "mask_median": 42.5625,
+      "fused": 45.13678645177538
+    },
+    {
+      "frame": 161,
+      "broad_class": "car",
+      "gt_m": 16.56159996475628,
+      "detected": true,
+      "box_core_median": 18.21875,
+      "box_full_median": 18.875,
+      "mask_median": 18.515625,
+      "fused": 17.04617087710392
+    },
+    {
+      "frame": 162,
+      "broad_class": "truck",
+      "gt_m": 63.814250488035015,
+      "detected": true,
+      "box_core_median": 43.25,
+      "box_full_median": 45.5,
+      "mask_median": 43.6875,
+      "fused": 50.7412263994675
+    },
+    {
+      "frame": 162,
+      "broad_class": "car",
+      "gt_m": 13.808727613623041,
+      "detected": true,
+      "box_core_median": 15.6171875,
+      "box_full_median": 16.1875,
+      "mask_median": 15.828125,
+      "fused": 14.370082965718781
+    },
+    {
+      "frame": 163,
+      "broad_class": "truck",
+      "gt_m": 67.85716560493583,
+      "detected": true,
+      "box_core_median": 45.09375,
+      "box_full_median": 46.09375,
+      "mask_median": 45.3125,
+      "fused": 48.195155850895354
+    },
+    {
+      "frame": 163,
+      "broad_class": "car",
+      "gt_m": 10.140895249930878,
+      "detected": true,
+      "box_core_median": 12.1171875,
+      "box_full_median": 12.703125,
+      "mask_median": 12.2265625,
+      "fused": 10.41389395009222
+    },
+    {
+      "frame": 164,
+      "broad_class": "truck",
+      "gt_m": 71.87384991826988,
+      "detected": true,
+      "box_core_median": 45.484375,
+      "box_full_median": 46.984375,
+      "mask_median": 45.71875,
+      "fused": 51.57886427445778
+    },
+    {
+      "frame": 165,
+      "broad_class": "truck",
+      "gt_m": 75.83119817501706,
+      "detected": true,
+      "box_core_median": 47.875,
+      "box_full_median": 48.3125,
+      "mask_median": 48.140625,
+      "fused": 53.62335638587777
+    },
+    {
+      "frame": 165,
+      "broad_class": "car",
+      "gt_m": 17.044567250535874,
+      "detected": true,
+      "box_core_median": 18.46875,
+      "box_full_median": 19.046875,
+      "mask_median": 18.71875,
+      "fused": 18.047278514520407
+    },
+    {
+      "frame": 166,
+      "broad_class": "car",
+      "gt_m": 16.14281849656365,
+      "detected": true,
+      "box_core_median": 17.6875,
+      "box_full_median": 18.265625,
+      "mask_median": 18.015625,
+      "fused": 17.47026542008735
+    },
+    {
+      "frame": 167,
+      "broad_class": "car",
+      "gt_m": 14.18842330013841,
+      "detected": true,
+      "box_core_median": 16.2734375,
+      "box_full_median": 16.984375,
+      "mask_median": 16.640625,
+      "fused": 15.744580908753989
+    },
+    {
+      "frame": 168,
+      "broad_class": "car",
+      "gt_m": 11.0959601401525,
+      "detected": true,
+      "box_core_median": 13.125,
+      "box_full_median": 13.3671875,
+      "mask_median": 13.234375,
+      "fused": 12.367788351019371
+    },
+    {
+      "frame": 171,
+      "broad_class": "car",
+      "gt_m": 17.28344717627556,
+      "detected": true,
+      "box_core_median": 18.28125,
+      "box_full_median": 18.890625,
+      "mask_median": 18.5625,
+      "fused": 17.65369690654233
+    },
+    {
+      "frame": 172,
+      "broad_class": "car",
+      "gt_m": 14.898300912508574,
+      "detected": true,
+      "box_core_median": 16.765625,
+      "box_full_median": 17.359375,
+      "mask_median": 17.0,
+      "fused": 15.434737149397309
+    },
+    {
+      "frame": 173,
+      "broad_class": "car",
+      "gt_m": 11.888303564792693,
+      "detected": true,
+      "box_core_median": 14.15625,
+      "box_full_median": 14.859375,
+      "mask_median": 14.40625,
+      "fused": 12.579301363596633
+    },
+    {
+      "frame": 174,
+      "broad_class": "car",
+      "gt_m": 8.115548454523768,
+      "detected": true,
+      "box_core_median": 9.65625,
+      "box_full_median": 9.9921875,
+      "mask_median": 9.7421875,
+      "fused": 9.094742936377322
+    },
+    {
+      "frame": 204,
+      "broad_class": "car",
+      "gt_m": 76.41185980857797,
+      "detected": false
+    },
+    {
+      "frame": 205,
+      "broad_class": "car",
+      "gt_m": 72.28775044668441,
+      "detected": true,
+      "box_core_median": 48.1875,
+      "box_full_median": 46.71875,
+      "mask_median": 47.78125,
+      "fused": 56.1505759227166
+    },
+    {
+      "frame": 206,
+      "broad_class": "car",
+      "gt_m": 54.955258618126955,
+      "detected": true,
+      "box_core_median": 44.875,
+      "box_full_median": 45.875,
+      "mask_median": 44.0625,
+      "fused": 46.77214420537702
+    },
+    {
+      "frame": 206,
+      "broad_class": "car",
+      "gt_m": 54.07189923879932,
+      "detected": true,
+      "box_core_median": 41.203125,
+      "box_full_median": 42.125,
+      "mask_median": 41.625,
+      "fused": 53.624754578367856
+    },
+    {
+      "frame": 206,
+      "broad_class": "car",
+      "gt_m": 67.421763697274,
+      "detected": false
+    },
+    {
+      "frame": 207,
+      "broad_class": "car",
+      "gt_m": 52.77111669670216,
+      "detected": true,
+      "box_core_median": 40.15625,
+      "box_full_median": 41.53125,
+      "mask_median": 40.71875,
+      "fused": 55.299679295578315
+    },
+    {
+      "frame": 207,
+      "broad_class": "car",
+      "gt_m": 51.88563846456558,
+      "detected": true,
+      "box_core_median": 40.953125,
+      "box_full_median": 41.5,
+      "mask_median": 41.03125,
+      "fused": 55.87244703717783
+    },
+    {
+      "frame": 207,
+      "broad_class": "car",
+      "gt_m": 63.0958667531567,
+      "detected": false
+    },
+    {
+      "frame": 208,
+      "broad_class": "car",
+      "gt_m": 50.53645318694265,
+      "detected": true,
+      "box_core_median": 41.828125,
+      "box_full_median": 42.53125,
+      "mask_median": 42.03125,
+      "fused": 48.53423143715493
+    },
+    {
+      "frame": 208,
+      "broad_class": "car",
+      "gt_m": 49.65055465864381,
+      "detected": true,
+      "box_core_median": 41.1875,
+      "box_full_median": 41.71875,
+      "mask_median": 41.375,
+      "fused": 50.81821040466601
+    },
+    {
+      "frame": 208,
+      "broad_class": "car",
+      "gt_m": 59.403132023956104,
+      "detected": false
+    },
+    {
+      "frame": 209,
+      "broad_class": "car",
+      "gt_m": 48.34047846085575,
+      "detected": true,
+      "box_core_median": 40.328125,
+      "box_full_median": 40.84375,
+      "mask_median": 40.5,
+      "fused": 45.73990843886348
+    },
+    {
+      "frame": 209,
+      "broad_class": "car",
+      "gt_m": 47.47027335443868,
+      "detected": true,
+      "box_core_median": 40.03125,
+      "box_full_median": 40.5625,
+      "mask_median": 40.28125,
+      "fused": 47.57269538814191
+    },
+    {
+      "frame": 209,
+      "broad_class": "car",
+      "gt_m": 55.6862000618394,
+      "detected": false
+    },
+    {
+      "frame": 210,
+      "broad_class": "car",
+      "gt_m": 45.37071035061544,
+      "detected": true,
+      "box_core_median": 39.1875,
+      "box_full_median": 40.25,
+      "mask_median": 39.21875,
+      "fused": 41.685784242007514
+    },
+    {
+      "frame": 210,
+      "broad_class": "car",
+      "gt_m": 44.51474850977366,
+      "detected": true,
+      "box_core_median": 39.03125,
+      "box_full_median": 39.03125,
+      "mask_median": 38.90625,
+      "fused": 42.453745559589585
+    },
+    {
+      "frame": 210,
+      "broad_class": "car",
+      "gt_m": 51.15230820920066,
+      "detected": true,
+      "box_core_median": 40.0625,
+      "box_full_median": 40.75,
+      "mask_median": 41.421875,
+      "fused": 50.845731249232216
+    },
+    {
+      "frame": 211,
+      "broad_class": "car",
+      "gt_m": 41.2985087526565,
+      "detected": true,
+      "box_core_median": 36.875,
+      "box_full_median": 37.15625,
+      "mask_median": 36.90625,
+      "fused": 39.88518621693613
+    },
+    {
+      "frame": 211,
+      "broad_class": "car",
+      "gt_m": 40.6861074416296,
+      "detected": true,
+      "box_core_median": 37.671875,
+      "box_full_median": 37.78125,
+      "mask_median": 37.625,
+      "fused": 40.252779577964006
+    },
+    {
+      "frame": 211,
+      "broad_class": "car",
+      "gt_m": 46.59889497706786,
+      "detected": false
+    },
+    {
+      "frame": 212,
+      "broad_class": "car",
+      "gt_m": 36.688145371499374,
+      "detected": true,
+      "box_core_median": 34.5625,
+      "box_full_median": 34.78125,
+      "mask_median": 34.65625,
+      "fused": 37.34254717687742
+    },
+    {
+      "frame": 212,
+      "broad_class": "car",
+      "gt_m": 36.64695351567609,
+      "detected": true,
+      "box_core_median": 34.96875,
+      "box_full_median": 35.25,
+      "mask_median": 35.03125,
+      "fused": 38.01846701048276
+    },
+    {
+      "frame": 212,
+      "broad_class": "car",
+      "gt_m": 42.38690232333066,
+      "detected": false
+    },
+    {
+      "frame": 213,
+      "broad_class": "car",
+      "gt_m": 30.443550851817193,
+      "detected": true,
+      "box_core_median": 31.109375,
+      "box_full_median": 31.71875,
+      "mask_median": 31.328125,
+      "fused": 30.71463909109458
+    },
+    {
+      "frame": 213,
+      "broad_class": "car",
+      "gt_m": 31.10243978193069,
+      "detected": true,
+      "box_core_median": 33.46875,
+      "box_full_median": 33.625,
+      "mask_median": 33.34375,
+      "fused": 31.61593445286588
+    },
+    {
+      "frame": 213,
+      "broad_class": "car",
+      "gt_m": 36.429500609536866,
+      "detected": true,
+      "box_core_median": 34.8125,
+      "box_full_median": 35.25,
+      "mask_median": 35.71875,
+      "fused": 49.657435138769536
+    },
+    {
+      "frame": 214,
+      "broad_class": "car",
+      "gt_m": 24.31701401686537,
+      "detected": false
+    },
+    {
+      "frame": 214,
+      "broad_class": "car",
+      "gt_m": 29.029279739728302,
+      "detected": true,
+      "box_core_median": 28.515625,
+      "box_full_median": 28.71875,
+      "mask_median": 28.375,
+      "fused": 34.318318994897275
+    },
+    {
+      "frame": 224,
+      "broad_class": "truck",
+      "gt_m": 79.55524745809804,
+      "detected": true,
+      "box_core_median": 65.125,
+      "box_full_median": 65.5625,
+      "mask_median": 64.75,
+      "fused": 79.36699925734
+    },
+    {
+      "frame": 225,
+      "broad_class": "truck",
+      "gt_m": 75.59445244478323,
+      "detected": false
+    },
+    {
+      "frame": 226,
+      "broad_class": "truck",
+      "gt_m": 71.53789942680162,
+      "detected": true,
+      "box_core_median": 58.5625,
+      "box_full_median": 59.21875,
+      "mask_median": 58.8125,
+      "fused": 71.95164059884115
+    },
+    {
+      "frame": 226,
+      "broad_class": "car",
+      "gt_m": 47.581437886924384,
+      "detected": false
+    },
+    {
+      "frame": 227,
+      "broad_class": "truck",
+      "gt_m": 67.48831590402779,
+      "detected": true,
+      "box_core_median": 59.359375,
+      "box_full_median": 59.5,
+      "mask_median": 59.375,
+      "fused": 64.94434845472617
+    },
+    {
+      "frame": 227,
+      "broad_class": "car",
+      "gt_m": 39.48584983396038,
+      "detected": true,
+      "box_core_median": 40.1875,
+      "box_full_median": 40.53125,
+      "mask_median": 39.625,
+      "fused": 41.31510286920512
+    },
+    {
+      "frame": 228,
+      "broad_class": "truck",
+      "gt_m": 63.529774865345296,
+      "detected": false
+    },
+    {
+      "frame": 228,
+      "broad_class": "car",
+      "gt_m": 52.89825941386038,
+      "detected": true,
+      "box_core_median": 60.09375,
+      "box_full_median": 59.25,
+      "mask_median": 59.65625,
+      "fused": 46.979576955187866
+    },
+    {
+      "frame": 228,
+      "broad_class": "car",
+      "gt_m": 31.570392281552095,
+      "detected": true,
+      "box_core_median": 32.46875,
+      "box_full_median": 33.8125,
+      "mask_median": 32.5625,
+      "fused": 33.712143565761444
+    },
+    {
+      "frame": 229,
+      "broad_class": "truck",
+      "gt_m": 59.49497621827156,
+      "detected": true,
+      "box_core_median": 53.625,
+      "box_full_median": 53.6875,
+      "mask_median": 53.90625,
+      "fused": 60.63431454300105
+    },
+    {
+      "frame": 229,
+      "broad_class": "car",
+      "gt_m": 48.86379812818745,
+      "detected": true,
+      "box_core_median": 52.9375,
+      "box_full_median": 53.1875,
+      "mask_median": 52.875,
+      "fused": 45.53676077429503
+    },
+    {
+      "frame": 229,
+      "broad_class": "car",
+      "gt_m": 23.49747357093415,
+      "detected": true,
+      "box_core_median": 26.9375,
+      "box_full_median": 28.09375,
+      "mask_median": 27.359375,
+      "fused": 26.90307369852394
+    },
+    {
+      "frame": 230,
+      "broad_class": "truck",
+      "gt_m": 55.427341083247114,
+      "detected": true,
+      "box_core_median": 49.875,
+      "box_full_median": 50.78125,
+      "mask_median": 49.96875,
+      "fused": 62.97649137154582
+    },
+    {
+      "frame": 230,
+      "broad_class": "car",
+      "gt_m": 48.02699671511438,
+      "detected": true,
+      "box_core_median": 54.375,
+      "box_full_median": 55.1875,
+      "mask_median": 53.734375,
+      "fused": 47.46468148094927
+    },
+    {
+      "frame": 230,
+      "broad_class": "car",
+      "gt_m": 44.79612179345672,
+      "detected": true,
+      "box_core_median": 51.21875,
+      "box_full_median": 51.0,
+      "mask_median": 50.90625,
+      "fused": 43.47015950203816
+    },
+    {
+      "frame": 230,
+      "broad_class": "car",
+      "gt_m": 15.36777920300851,
+      "detected": true,
+      "box_core_median": 19.53125,
+      "box_full_median": 20.078125,
+      "mask_median": 19.640625,
+      "fused": 16.12092407829091
+    },
+    {
+      "frame": 231,
+      "broad_class": "truck",
+      "gt_m": 51.45357847476331,
+      "detected": true,
+      "box_core_median": 47.203125,
+      "box_full_median": 47.125,
+      "mask_median": 47.0,
+      "fused": 54.95440276578868
+    },
+    {
+      "frame": 231,
+      "broad_class": "car",
+      "gt_m": 44.05324537765458,
+      "detected": true,
+      "box_core_median": 51.078125,
+      "box_full_median": 51.3125,
+      "mask_median": 50.125,
+      "fused": 46.13943080111072
+    },
+    {
+      "frame": 231,
+      "broad_class": "car",
+      "gt_m": 40.82238506579293,
+      "detected": true,
+      "box_core_median": 45.9375,
+      "box_full_median": 46.9375,
+      "mask_median": 46.125,
+      "fused": 37.98990261677307
+    },
+    {
+      "frame": 232,
+      "broad_class": "truck",
+      "gt_m": 47.456485605434224,
+      "detected": true,
+      "box_core_median": 45.90625,
+      "box_full_median": 45.96875,
+      "mask_median": 46.0,
+      "fused": 50.66667035639392
+    },
+    {
+      "frame": 232,
+      "broad_class": "car",
+      "gt_m": 40.05544392054899,
+      "detected": true,
+      "box_core_median": 50.859375,
+      "box_full_median": 50.8125,
+      "mask_median": 49.5,
+      "fused": 39.31541783143767
+    },
+    {
+      "frame": 232,
+      "broad_class": "car",
+      "gt_m": 36.824966828188536,
+      "detected": true,
+      "box_core_median": 44.09375,
+      "box_full_median": 44.75,
+      "mask_median": 44.3125,
+      "fused": 37.07160212424289
+    },
+    {
+      "frame": 233,
+      "broad_class": "truck",
+      "gt_m": 43.381068689392634,
+      "detected": true,
+      "box_core_median": 44.0,
+      "box_full_median": 44.125,
+      "mask_median": 44.3125,
+      "fused": 48.75499612000022
+    },
+    {
+      "frame": 233,
+      "broad_class": "car",
+      "gt_m": 35.97891062187621,
+      "detected": true,
+      "box_core_median": 44.21875,
+      "box_full_median": 44.34375,
+      "mask_median": 44.1875,
+      "fused": 38.18591129148431
+    },
+    {
+      "frame": 233,
+      "broad_class": "car",
+      "gt_m": 32.749062879155474,
+      "detected": true,
+      "box_core_median": 38.34375,
+      "box_full_median": 39.78125,
+      "mask_median": 38.9375,
+      "fused": 33.71180471030155
+    },
+    {
+      "frame": 234,
+      "broad_class": "truck",
+      "gt_m": 39.3958362994624,
+      "detected": true,
+      "box_core_median": 41.625,
+      "box_full_median": 42.625,
+      "mask_median": 41.203125,
+      "fused": 40.31399251389841
+    },
+    {
+      "frame": 234,
+      "broad_class": "car",
+      "gt_m": 31.980133943011264,
+      "detected": true,
+      "box_core_median": 40.6875,
+      "box_full_median": 41.59375,
+      "mask_median": 40.65625,
+      "fused": 31.656845094348167
+    },
+    {
+      "frame": 234,
+      "broad_class": "car",
+      "gt_m": 28.74987442208132,
+      "detected": true,
+      "box_core_median": 36.21875,
+      "box_full_median": 38.390625,
+      "mask_median": 36.5625,
+      "fused": 28.107154089075568
+    },
+    {
+      "frame": 235,
+      "broad_class": "truck",
+      "gt_m": 36.35112700063905,
+      "detected": true,
+      "box_core_median": 44.125,
+      "box_full_median": 43.625,
+      "mask_median": 44.125,
+      "fused": 41.09904556877677
+    },
+    {
+      "frame": 235,
+      "broad_class": "car",
+      "gt_m": 28.008649128908186,
+      "detected": true,
+      "box_core_median": 37.59375,
+      "box_full_median": 37.703125,
+      "mask_median": 37.25,
+      "fused": 29.704965265162592
+    },
+    {
+      "frame": 235,
+      "broad_class": "car",
+      "gt_m": 24.77752561342378,
+      "detected": true,
+      "box_core_median": 30.703125,
+      "box_full_median": 31.25,
+      "mask_median": 30.84375,
+      "fused": 25.50477523205288
+    },
+    {
+      "frame": 236,
+      "broad_class": "truck",
+      "gt_m": 34.41654390752518,
+      "detected": true,
+      "box_core_median": 41.265625,
+      "box_full_median": 40.75,
+      "mask_median": 41.09375,
+      "fused": 37.740710455736384
+    },
+    {
+      "frame": 236,
+      "broad_class": "car",
+      "gt_m": 23.93234940970093,
+      "detected": true,
+      "box_core_median": 32.625,
+      "box_full_median": 33.03125,
+      "mask_median": 32.53125,
+      "fused": 24.711459715683805
+    },
+    {
+      "frame": 236,
+      "broad_class": "car",
+      "gt_m": 20.70169254695833,
+      "detected": true,
+      "box_core_median": 26.546875,
+      "box_full_median": 27.265625,
+      "mask_median": 26.703125,
+      "fused": 20.841999135633785
+    },
+    {
+      "frame": 237,
+      "broad_class": "truck",
+      "gt_m": 32.450444641198004,
+      "detected": true,
+      "box_core_median": 43.84375,
+      "box_full_median": 42.875,
+      "mask_median": 42.9375,
+      "fused": 37.02169240149669
+    },
+    {
+      "frame": 237,
+      "broad_class": "car",
+      "gt_m": 22.100025797414006,
+      "detected": true,
+      "box_core_median": 31.703125,
+      "box_full_median": 32.046875,
+      "mask_median": 33.203125,
+      "fused": 22.80916386288291
+    },
+    {
+      "frame": 237,
+      "broad_class": "car",
+      "gt_m": 19.9065401689383,
+      "detected": true,
+      "box_core_median": 27.65625,
+      "box_full_median": 28.03125,
+      "mask_median": 27.59375,
+      "fused": 20.075493874484586
+    },
+    {
+      "frame": 237,
+      "broad_class": "car",
+      "gt_m": 16.675908945058605,
+      "detected": true,
+      "box_core_median": 21.5625,
+      "box_full_median": 22.5703125,
+      "mask_median": 21.75,
+      "fused": 17.128537122917894
+    },
+    {
+      "frame": 238,
+      "broad_class": "car",
+      "gt_m": 54.50974315260559,
+      "detected": false
+    },
+    {
+      "frame": 238,
+      "broad_class": "truck",
+      "gt_m": 30.790649868815457,
+      "detected": true,
+      "box_core_median": 38.0625,
+      "box_full_median": 38.46875,
+      "mask_median": 38.40625,
+      "fused": 36.162316070336246
+    },
+    {
+      "frame": 238,
+      "broad_class": "car",
+      "gt_m": 20.030675099202703,
+      "detected": true,
+      "box_core_median": 31.234375,
+      "box_full_median": 30.953125,
+      "mask_median": 32.375,
+      "fused": 19.59431848751874
+    },
+    {
+      "frame": 238,
+      "broad_class": "car",
+      "gt_m": 15.946409286880941,
+      "detected": true,
+      "box_core_median": 21.4375,
+      "box_full_median": 22.09375,
+      "mask_median": 21.53125,
+      "fused": 16.82096615872517
+    },
+    {
+      "frame": 238,
+      "broad_class": "car",
+      "gt_m": 12.742108583542809,
+      "detected": true,
+      "box_core_median": 15.96875,
+      "box_full_median": 16.859375,
+      "mask_median": 16.1875,
+      "fused": 12.867464922016625
+    },
+    {
+      "frame": 239,
+      "broad_class": "car",
+      "gt_m": 50.580369979727436,
+      "detected": false
+    },
+    {
+      "frame": 239,
+      "broad_class": "truck",
+      "gt_m": 29.021823913685797,
+      "detected": true,
+      "box_core_median": 39.4375,
+      "box_full_median": 39.4375,
+      "mask_median": 39.5,
+      "fused": 34.77910123258442
+    },
+    {
+      "frame": 239,
+      "broad_class": "car",
+      "gt_m": 18.151743261140986,
+      "detected": true,
+      "box_core_median": 27.53125,
+      "box_full_median": 28.3125,
+      "mask_median": 28.15625,
+      "fused": 18.49989372806704
+    },
+    {
+      "frame": 239,
+      "broad_class": "car",
+      "gt_m": 12.286610840766386,
+      "detected": true,
+      "box_core_median": 16.421875,
+      "box_full_median": 16.9609375,
+      "mask_median": 16.34375,
+      "fused": null
+    },
+    {
+      "frame": 239,
+      "broad_class": "car",
+      "gt_m": 9.383555860920609,
+      "detected": true,
+      "box_core_median": 11.703125,
+      "box_full_median": 12.4140625,
+      "mask_median": 11.8125,
+      "fused": 10.039411855320923
+    },
+    {
+      "frame": 240,
+      "broad_class": "car",
+      "gt_m": 49.133729661598515,
+      "detected": true,
+      "box_core_median": 41.4375,
+      "box_full_median": 41.5,
+      "mask_median": 40.78125,
+      "fused": 45.216737225807016
+    },
+    {
+      "frame": 240,
+      "broad_class": "truck",
+      "gt_m": 30.16227349439816,
+      "detected": true,
+      "box_core_median": 36.296875,
+      "box_full_median": 36.59375,
+      "mask_median": 36.59375,
+      "fused": 36.57031123075876
+    },
+    {
+      "frame": 240,
+      "broad_class": "car",
+      "gt_m": 19.10278700827111,
+      "detected": true,
+      "box_core_median": 27.3125,
+      "box_full_median": 28.03125,
+      "mask_median": 27.890625,
+      "fused": 19.14101215606358
+    },
+    {
+      "frame": 240,
+      "broad_class": "car",
+      "gt_m": 11.878912677515029,
+      "detected": true,
+      "box_core_median": 15.3515625,
+      "box_full_median": 16.046875,
+      "mask_median": 15.3984375,
+      "fused": 14.911982786674583
+    },
+    {
+      "frame": 240,
+      "broad_class": "car",
+      "gt_m": 9.427669735840615,
+      "detected": true,
+      "box_core_median": 11.828125,
+      "box_full_median": 12.4140625,
+      "mask_median": 12.0,
+      "fused": 10.73667180474932
+    },
+    {
+      "frame": 241,
+      "broad_class": "car",
+      "gt_m": 48.19972079185791,
+      "detected": true,
+      "box_core_median": 48.1875,
+      "box_full_median": 48.40625,
+      "mask_median": 48.375,
+      "fused": 39.09437105492957
+    },
+    {
+      "frame": 241,
+      "broad_class": "truck",
+      "gt_m": 31.847964468547104,
+      "detected": true,
+      "box_core_median": 39.34375,
+      "box_full_median": 40.25,
+      "mask_median": 39.65625,
+      "fused": 41.933992652690605
+    },
+    {
+      "frame": 241,
+      "broad_class": "car",
+      "gt_m": 20.624205965286894,
+      "detected": true,
+      "box_core_median": 28.96875,
+      "box_full_median": 29.1875,
+      "mask_median": 29.0625,
+      "fused": 19.250984061946657
+    },
+    {
+      "frame": 241,
+      "broad_class": "car",
+      "gt_m": 12.705627735807864,
+      "detected": true,
+      "box_core_median": 16.828125,
+      "box_full_median": 17.375,
+      "mask_median": 16.765625,
+      "fused": 13.279452195621786
+    },
+    {
+      "frame": 241,
+      "broad_class": "car",
+      "gt_m": 10.799699746994898,
+      "detected": true,
+      "box_core_median": 13.71875,
+      "box_full_median": 14.1875,
+      "mask_median": 13.85546875,
+      "fused": 11.052095682609737
+    },
+    {
+      "frame": 242,
+      "broad_class": "car",
+      "gt_m": 46.14375187490997,
+      "detected": true,
+      "box_core_median": 44.625,
+      "box_full_median": 45.03125,
+      "mask_median": 44.53125,
+      "fused": 37.542687407098775
+    },
+    {
+      "frame": 242,
+      "broad_class": "truck",
+      "gt_m": 32.502592939834,
+      "detected": true,
+      "box_core_median": 38.6875,
+      "box_full_median": 38.46875,
+      "mask_median": 38.40625,
+      "fused": 37.98284498062603
+    },
+    {
+      "frame": 242,
+      "broad_class": "car",
+      "gt_m": 20.91603965703888,
+      "detected": true,
+      "box_core_median": 28.71875,
+      "box_full_median": 29.078125,
+      "mask_median": 28.9375,
+      "fused": 19.615364162415307
+    },
+    {
+      "frame": 242,
+      "broad_class": "car",
+      "gt_m": 12.719565007377884,
+      "detected": true,
+      "box_core_median": 16.515625,
+      "box_full_median": 17.578125,
+      "mask_median": 16.375,
+      "fused": null
+    },
+    {
+      "frame": 242,
+      "broad_class": "car",
+      "gt_m": 11.038955176422826,
+      "detected": true,
+      "box_core_median": 13.7890625,
+      "box_full_median": 14.4921875,
+      "mask_median": 13.984375,
+      "fused": 11.26293705677434
+    },
+    {
+      "frame": 243,
+      "broad_class": "car",
+      "gt_m": 44.4943361678687,
+      "detected": true,
+      "box_core_median": 46.90625,
+      "box_full_median": 46.9375,
+      "mask_median": 46.8125,
+      "fused": 40.460325921380345
+    },
+    {
+      "frame": 243,
+      "broad_class": "truck",
+      "gt_m": 33.64773553720341,
+      "detected": true,
+      "box_core_median": 40.75,
+      "box_full_median": 41.1875,
+      "mask_median": 40.96875,
+      "fused": 37.165707883031615
+    },
+    {
+      "frame": 243,
+      "broad_class": "car",
+      "gt_m": 21.467833357040437,
+      "detected": true,
+      "box_core_median": 31.75,
+      "box_full_median": 31.921875,
+      "mask_median": 31.84375,
+      "fused": 21.48100796899563
+    },
+    {
+      "frame": 243,
+      "broad_class": "car",
+      "gt_m": 12.721192895182636,
+      "detected": true,
+      "box_core_median": 16.359375,
+      "box_full_median": 16.5625,
+      "mask_median": 16.3125,
+      "fused": null
+    },
+    {
+      "frame": 243,
+      "broad_class": "car",
+      "gt_m": 11.526211787239784,
+      "detected": true,
+      "box_core_median": 14.265625,
+      "box_full_median": 14.90625,
+      "mask_median": 14.3828125,
+      "fused": 12.294706236740655
+    },
+    {
+      "frame": 244,
+      "broad_class": "car",
+      "gt_m": 42.6237488293723,
+      "detected": true,
+      "box_core_median": 43.59375,
+      "box_full_median": 43.90625,
+      "mask_median": 43.625,
+      "fused": 37.67910711833411
+    },
+    {
+      "frame": 244,
+      "broad_class": "truck",
+      "gt_m": 34.62466155050814,
+      "detected": true,
+      "box_core_median": 39.640625,
+      "box_full_median": 41.4375,
+      "mask_median": 40.625,
+      "fused": 39.0931925570689
+    },
+    {
+      "frame": 244,
+      "broad_class": "car",
+      "gt_m": 21.69134975481088,
+      "detected": true,
+      "box_core_median": 33.25,
+      "box_full_median": 33.6875,
+      "mask_median": 33.8125,
+      "fused": 20.669233946592133
+    },
+    {
+      "frame": 244,
+      "broad_class": "car",
+      "gt_m": 12.744953279013671,
+      "detected": true,
+      "box_core_median": 16.34375,
+      "box_full_median": 16.84375,
+      "mask_median": 16.2734375,
+      "fused": 13.392376083775963
+    },
+    {
+      "frame": 244,
+      "broad_class": "car",
+      "gt_m": 11.635228678311503,
+      "detected": true,
+      "box_core_median": 14.78125,
+      "box_full_median": 15.578125,
+      "mask_median": 14.9296875,
+      "fused": 11.924981404653138
+    },
+    {
+      "frame": 245,
+      "broad_class": "car",
+      "gt_m": 40.845090346767776,
+      "detected": true,
+      "box_core_median": 43.28125,
+      "box_full_median": 43.5625,
+      "mask_median": 43.25,
+      "fused": 34.156836326018954
+    },
+    {
+      "frame": 245,
+      "broad_class": "truck",
+      "gt_m": 35.74656942274937,
+      "detected": true,
+      "box_core_median": 40.5,
+      "box_full_median": 42.53125,
+      "mask_median": 41.59375,
+      "fused": 39.34205850119423
+    },
+    {
+      "frame": 245,
+      "broad_class": "car",
+      "gt_m": 22.59345141379665,
+      "detected": true,
+      "box_core_median": 36.96875,
+      "box_full_median": 36.875,
+      "mask_median": 37.3125,
+      "fused": 23.245129205469382
+    },
+    {
+      "frame": 245,
+      "broad_class": "car",
+      "gt_m": 13.122617827539585,
+      "detected": true,
+      "box_core_median": 16.21875,
+      "box_full_median": 16.65625,
+      "mask_median": 16.3125,
+      "fused": 14.16910122313174
+    },
+    {
+      "frame": 245,
+      "broad_class": "car",
+      "gt_m": 12.004157935702644,
+      "detected": true,
+      "box_core_median": 14.578125,
+      "box_full_median": 15.1875,
+      "mask_median": 14.6875,
+      "fused": 12.219532934416414
+    },
+    {
+      "frame": 246,
+      "broad_class": "car",
+      "gt_m": 38.76900618466481,
+      "detected": true,
+      "box_core_median": 42.25,
+      "box_full_median": 42.6875,
+      "mask_median": 42.4375,
+      "fused": 34.99636911474302
+    },
+    {
+      "frame": 246,
+      "broad_class": "truck",
+      "gt_m": 36.62610319523433,
+      "detected": true,
+      "box_core_median": 41.84375,
+      "box_full_median": 42.5625,
+      "mask_median": 42.59375,
+      "fused": 40.22755054014282
+    },
+    {
+      "frame": 246,
+      "broad_class": "car",
+      "gt_m": 77.14679644698481,
+      "detected": true,
+      "box_core_median": 45.453125,
+      "box_full_median": 48.25,
+      "mask_median": 44.53125,
+      "fused": 50.5446635219669
+    },
+    {
+      "frame": 246,
+      "broad_class": "car",
+      "gt_m": 13.485520663048153,
+      "detected": true,
+      "box_core_median": 16.71875,
+      "box_full_median": 17.296875,
+      "mask_median": 16.765625,
+      "fused": 15.571561560366426
+    },
+    {
+      "frame": 246,
+      "broad_class": "car",
+      "gt_m": 12.379071336309732,
+      "detected": true,
+      "box_core_median": 15.34375,
+      "box_full_median": 15.7734375,
+      "mask_median": 15.421875,
+      "fused": 13.679587905620116
+    },
+    {
+      "frame": 246,
+      "broad_class": "car",
+      "gt_m": 42.05161867507204,
+      "detected": false
+    },
+    {
+      "frame": 247,
+      "broad_class": "car",
+      "gt_m": 37.154616728604594,
+      "detected": true,
+      "box_core_median": 39.09375,
+      "box_full_median": 39.5,
+      "mask_median": 39.28125,
+      "fused": 32.497253382269314
+    },
+    {
+      "frame": 247,
+      "broad_class": "truck",
+      "gt_m": 38.01918941490534,
+      "detected": true,
+      "box_core_median": 39.1875,
+      "box_full_median": 40.4375,
+      "mask_median": 39.828125,
+      "fused": 38.970486594114675
+    },
+    {
+      "frame": 247,
+      "broad_class": "car",
+      "gt_m": 72.02128957575248,
+      "detected": true,
+      "box_core_median": 46.046875,
+      "box_full_median": 47.0625,
+      "mask_median": 45.3125,
+      "fused": 27.147560671427843
+    },
+    {
+      "frame": 247,
+      "broad_class": "car",
+      "gt_m": 14.092669010543904,
+      "detected": true,
+      "box_core_median": 17.21875,
+      "box_full_median": 17.984375,
+      "mask_median": 17.203125,
+      "fused": 14.223178586294772
+    },
+    {
+      "frame": 247,
+      "broad_class": "car",
+      "gt_m": 13.082113449778017,
+      "detected": true,
+      "box_core_median": 15.921875,
+      "box_full_median": 16.734375,
+      "mask_median": 16.015625,
+      "fused": 13.122601124615725
+    },
+    {
+      "frame": 248,
+      "broad_class": "car",
+      "gt_m": 34.406228067388945,
+      "detected": true,
+      "box_core_median": 35.09375,
+      "box_full_median": 35.8125,
+      "mask_median": 35.34375,
+      "fused": 29.707968816923497
+    },
+    {
+      "frame": 248,
+      "broad_class": "motorcycle",
+      "gt_m": 56.36516871352313,
+      "detected": false
+    },
+    {
+      "frame": 248,
+      "broad_class": "truck",
+      "gt_m": 38.329864638880125,
+      "detected": true,
+      "box_core_median": 41.53125,
+      "box_full_median": 41.9375,
+      "mask_median": 41.59375,
+      "fused": 36.8019439307317
+    },
+    {
+      "frame": 248,
+      "broad_class": "car",
+      "gt_m": 25.37652427672421,
+      "detected": true,
+      "box_core_median": 28.96875,
+      "box_full_median": 29.046875,
+      "mask_median": 28.8125,
+      "fused": null
+    },
+    {
+      "frame": 248,
+      "broad_class": "car",
+      "gt_m": 65.7435039632665,
+      "detected": true,
+      "box_core_median": 46.59375,
+      "box_full_median": 47.1875,
+      "mask_median": 45.796875,
+      "fused": 49.85607103984366
+    },
+    {
+      "frame": 248,
+      "broad_class": "car",
+      "gt_m": 29.01883044754311,
+      "detected": false
+    },
+    {
+      "frame": 248,
+      "broad_class": "car",
+      "gt_m": 13.419096040320053,
+      "detected": true,
+      "box_core_median": 16.6875,
+      "box_full_median": 17.046875,
+      "mask_median": 16.6875,
+      "fused": null
+    },
+    {
+      "frame": 248,
+      "broad_class": "car",
+      "gt_m": 54.73077510596842,
+      "detected": false
+    },
+    {
+      "frame": 248,
+      "broad_class": "car",
+      "gt_m": 12.508395354837518,
+      "detected": true,
+      "box_core_median": 15.0078125,
+      "box_full_median": 15.53125,
+      "mask_median": 15.125,
+      "fused": 12.358980792788255
+    },
+    {
+      "frame": 249,
+      "broad_class": "car",
+      "gt_m": 31.195088882348855,
+      "detected": true,
+      "box_core_median": 31.7421875,
+      "box_full_median": 32.40625,
+      "mask_median": 32.15625,
+      "fused": 29.223358357657016
+    },
+    {
+      "frame": 249,
+      "broad_class": "motorcycle",
+      "gt_m": 53.15472139660906,
+      "detected": false
+    },
+    {
+      "frame": 249,
+      "broad_class": "truck",
+      "gt_m": 38.22974581729451,
+      "detected": true,
+      "box_core_median": 41.3125,
+      "box_full_median": 42.0,
+      "mask_median": 41.4375,
+      "fused": 42.23652667428198
+    },
+    {
+      "frame": 249,
+      "broad_class": "car",
+      "gt_m": 23.57036821195757,
+      "detected": true,
+      "box_core_median": 27.203125,
+      "box_full_median": 29.28125,
+      "mask_median": 28.046875,
+      "fused": 21.318875134754002
+    },
+    {
+      "frame": 249,
+      "broad_class": "car",
+      "gt_m": 59.589976058405156,
+      "detected": true,
+      "box_core_median": 43.25,
+      "box_full_median": 44.53125,
+      "mask_median": 42.96875,
+      "fused": 49.1575023189521
+    },
+    {
+      "frame": 249,
+      "broad_class": "car",
+      "gt_m": 29.54526262609013,
+      "detected": false
+    },
+    {
+      "frame": 249,
+      "broad_class": "car",
+      "gt_m": 12.525681426886429,
+      "detected": true,
+      "box_core_median": 15.5625,
+      "box_full_median": 15.953125,
+      "mask_median": 15.5390625,
+      "fused": 13.779528464423862
+    },
+    {
+      "frame": 249,
+      "broad_class": "car",
+      "gt_m": 51.520254215154665,
+      "detected": true,
+      "box_core_median": 47.34375,
+      "box_full_median": 46.25,
+      "mask_median": 46.59375,
+      "fused": 55.629220818331376
+    },
+    {
+      "frame": 249,
+      "broad_class": "car",
+      "gt_m": 11.400163974299605,
+      "detected": true,
+      "box_core_median": 13.4453125,
+      "box_full_median": 14.09375,
+      "mask_median": 13.578125,
+      "fused": 11.767051835247917
+    },
+    {
+      "frame": 250,
+      "broad_class": "motorcycle",
+      "gt_m": 50.61403290599891,
+      "detected": false
+    },
+    {
+      "frame": 250,
+      "broad_class": "truck",
+      "gt_m": 38.851645071301846,
+      "detected": true,
+      "box_core_median": 39.9375,
+      "box_full_median": 41.03125,
+      "mask_median": 39.71875,
+      "fused": 39.01660342324312
+    },
+    {
+      "frame": 250,
+      "broad_class": "car",
+      "gt_m": 56.098366028196864,
+      "detected": true,
+      "box_core_median": 42.5625,
+      "box_full_median": 43.71875,
+      "mask_median": 42.53125,
+      "fused": 46.873361366785744
+    },
+    {
+      "frame": 250,
+      "broad_class": "car",
+      "gt_m": 30.87690317145794,
+      "detected": false
+    },
+    {
+      "frame": 250,
+      "broad_class": "car",
+      "gt_m": 12.915832679028021,
+      "detected": true,
+      "box_core_median": 15.984375,
+      "box_full_median": 16.296875,
+      "mask_median": 15.96875,
+      "fused": 13.913954137966298
+    },
+    {
+      "frame": 250,
+      "broad_class": "car",
+      "gt_m": 48.97928264883903,
+      "detected": true,
+      "box_core_median": 44.046875,
+      "box_full_median": 44.21875,
+      "mask_median": 44.125,
+      "fused": 44.60492175266477
+    },
+    {
+      "frame": 250,
+      "broad_class": "car",
+      "gt_m": 11.61250962580041,
+      "detected": true,
+      "box_core_median": 13.625,
+      "box_full_median": 14.1328125,
+      "mask_median": 13.6875,
+      "fused": 11.649752518176406
+    },
+    {
+      "frame": 251,
+      "broad_class": "car",
+      "gt_m": 50.484520611256926,
+      "detected": false
+    },
+    {
+      "frame": 251,
+      "broad_class": "motorcycle",
+      "gt_m": 47.76583995053271,
+      "detected": false
+    },
+    {
+      "frame": 251,
+      "broad_class": "truck",
+      "gt_m": 39.21493056510904,
+      "detected": true,
+      "box_core_median": 39.203125,
+      "box_full_median": 40.4375,
+      "mask_median": 39.0625,
+      "fused": 38.476416286128405
+    },
+    {
+      "frame": 251,
+      "broad_class": "car",
+      "gt_m": 51.66534755885,
+      "detected": true,
+      "box_core_median": 42.5,
+      "box_full_median": 42.875,
+      "mask_median": 42.34375,
+      "fused": 43.30097843848304
+    },
+    {
+      "frame": 251,
+      "broad_class": "car",
+      "gt_m": 31.86873943271052,
+      "detected": false
+    },
+    {
+      "frame": 251,
+      "broad_class": "car",
+      "gt_m": 13.828853798723735,
+      "detected": true,
+      "box_core_median": 17.203125,
+      "box_full_median": 17.546875,
+      "mask_median": 17.21875,
+      "fused": 14.807078686891028
+    },
+    {
+      "frame": 251,
+      "broad_class": "car",
+      "gt_m": 46.13147193112856,
+      "detected": true,
+      "box_core_median": 43.375,
+      "box_full_median": 43.71875,
+      "mask_median": 43.4375,
+      "fused": 44.10917007455005
+    },
+    {
+      "frame": 251,
+      "broad_class": "car",
+      "gt_m": 12.636816981142161,
+      "detected": true,
+      "box_core_median": 14.4375,
+      "box_full_median": 15.140625,
+      "mask_median": 14.546875,
+      "fused": 12.932860709323837
+    },
+    {
+      "frame": 252,
+      "broad_class": "car",
+      "gt_m": 49.0377975751738,
+      "detected": true,
+      "box_core_median": 43.625,
+      "box_full_median": 43.6875,
+      "mask_median": 44.0,
+      "fused": 49.57660585879342
+    },
+    {
+      "frame": 252,
+      "broad_class": "motorcycle",
+      "gt_m": 46.31911672369155,
+      "detected": false
+    },
+    {
+      "frame": 252,
+      "broad_class": "truck",
+      "gt_m": 41.030561863180935,
+      "detected": true,
+      "box_core_median": 39.3125,
+      "box_full_median": 40.84375,
+      "mask_median": 40.59375,
+      "fused": 43.716839810413774
+    },
+    {
+      "frame": 252,
+      "broad_class": "car",
+      "gt_m": 50.02240656355575,
+      "detected": true,
+      "box_core_median": 43.0,
+      "box_full_median": 43.15625,
+      "mask_median": 43.0,
+      "fused": 43.00472318367689
+    },
+    {
+      "frame": 252,
+      "broad_class": "car",
+      "gt_m": 15.222865368331,
+      "detected": true,
+      "box_core_median": 18.609375,
+      "box_full_median": 18.890625,
+      "mask_median": 18.6875,
+      "fused": 16.700217795653327
+    },
+    {
+      "frame": 252,
+      "broad_class": "car",
+      "gt_m": 44.684757445214274,
+      "detected": true,
+      "box_core_median": 43.28125,
+      "box_full_median": 43.4375,
+      "mask_median": 43.3125,
+      "fused": 44.15462284508223
+    },
+    {
+      "frame": 252,
+      "broad_class": "car",
+      "gt_m": 15.15450902122057,
+      "detected": true,
+      "box_core_median": 17.25,
+      "box_full_median": 18.453125,
+      "mask_median": 17.453125,
+      "fused": 15.230671880831917
+    },
+    {
+      "frame": 253,
+      "broad_class": "car",
+      "gt_m": 59.76232676752153,
+      "detected": false
+    },
+    {
+      "frame": 253,
+      "broad_class": "car",
+      "gt_m": 46.93251672366884,
+      "detected": true,
+      "box_core_median": 44.25,
+      "box_full_median": 44.5625,
+      "mask_median": 44.4375,
+      "fused": 49.47493671007762
+    },
+    {
+      "frame": 253,
+      "broad_class": "motorcycle",
+      "gt_m": 44.21390674156903,
+      "detected": false
+    },
+    {
+      "frame": 253,
+      "broad_class": "truck",
+      "gt_m": 42.18155489382522,
+      "detected": true,
+      "box_core_median": 41.09375,
+      "box_full_median": 44.78125,
+      "mask_median": 42.65625,
+      "fused": 45.722560223679025
+    },
+    {
+      "frame": 253,
+      "broad_class": "car",
+      "gt_m": 47.904891816804536,
+      "detected": true,
+      "box_core_median": 41.40625,
+      "box_full_median": 41.625,
+      "mask_median": 41.4375,
+      "fused": 41.30256223581168
+    },
+    {
+      "frame": 253,
+      "broad_class": "car",
+      "gt_m": 31.111120619163252,
+      "detected": false
+    },
+    {
+      "frame": 253,
+      "broad_class": "car",
+      "gt_m": 13.359950966036259,
+      "detected": true,
+      "box_core_median": 16.171875,
+      "box_full_median": 16.4375,
+      "mask_median": 16.234375,
+      "fused": 15.313113300499154
+    },
+    {
+      "frame": 253,
+      "broad_class": "car",
+      "gt_m": 42.579521080676656,
+      "detected": true,
+      "box_core_median": 41.84375,
+      "box_full_median": 42.125,
+      "mask_median": 41.75,
+      "fused": 42.54245123476698
+    },
+    {
+      "frame": 253,
+      "broad_class": "car",
+      "gt_m": 17.06998014031867,
+      "detected": true,
+      "box_core_median": 20.234375,
+      "box_full_median": 20.78125,
+      "mask_median": 20.328125,
+      "fused": 17.20873162598256
+    },
+    {
+      "frame": 254,
+      "broad_class": "car",
+      "gt_m": 57.09336254483459,
+      "detected": false
+    },
+    {
+      "frame": 254,
+      "broad_class": "car",
+      "gt_m": 44.879305184331656,
+      "detected": true,
+      "box_core_median": 43.453125,
+      "box_full_median": 43.65625,
+      "mask_median": 43.6875,
+      "fused": 46.85180190069526
+    },
+    {
+      "frame": 254,
+      "broad_class": "motorcycle",
+      "gt_m": 42.16064409143925,
+      "detected": false
+    },
+    {
+      "frame": 254,
+      "broad_class": "truck",
+      "gt_m": 43.20441767924585,
+      "detected": true,
+      "box_core_median": 39.421875,
+      "box_full_median": 41.359375,
+      "mask_median": 42.34375,
+      "fused": 48.29181860021416
+    },
+    {
+      "frame": 254,
+      "broad_class": "car",
+      "gt_m": 45.85608114064176,
+      "detected": true,
+      "box_core_median": 40.5,
+      "box_full_median": 40.9375,
+      "mask_median": 40.75,
+      "fused": 39.42274090856957
+    },
+    {
+      "frame": 254,
+      "broad_class": "car",
+      "gt_m": 31.41504056555332,
+      "detected": false
+    },
+    {
+      "frame": 254,
+      "broad_class": "car",
+      "gt_m": 12.147949699009075,
+      "detected": true,
+      "box_core_median": 14.375,
+      "box_full_median": 14.7578125,
+      "mask_median": 14.4453125,
+      "fused": 12.865902450528774
+    },
+    {
+      "frame": 254,
+      "broad_class": "car",
+      "gt_m": 40.526251713755144,
+      "detected": true,
+      "box_core_median": 40.34375,
+      "box_full_median": 40.75,
+      "mask_median": 40.375,
+      "fused": 38.245728919811064
+    },
+    {
+      "frame": 254,
+      "broad_class": "car",
+      "gt_m": 18.995655750067293,
+      "detected": true,
+      "box_core_median": 20.640625,
+      "box_full_median": 22.125,
+      "mask_median": 21.0,
+      "fused": 18.317895350740454
+    },
+    {
+      "frame": 255,
+      "broad_class": "car",
+      "gt_m": 53.84075980409904,
+      "detected": true,
+      "box_core_median": 44.0,
+      "box_full_median": 45.125,
+      "mask_median": 44.34375,
+      "fused": 54.096693890480616
+    },
+    {
+      "frame": 255,
+      "broad_class": "car",
+      "gt_m": 42.87006471150602,
+      "detected": false
+    },
+    {
+      "frame": 255,
+      "broad_class": "motorcycle",
+      "gt_m": 40.153583612012824,
+      "detected": false
+    },
+    {
+      "frame": 255,
+      "broad_class": "truck",
+      "gt_m": 43.96759772175142,
+      "detected": true,
+      "box_core_median": 42.046875,
+      "box_full_median": 43.875,
+      "mask_median": 43.25,
+      "fused": 45.67803911003562
+    },
+    {
+      "frame": 255,
+      "broad_class": "car",
+      "gt_m": 43.860520722266,
+      "detected": true,
+      "box_core_median": 38.71875,
+      "box_full_median": 39.0625,
+      "mask_median": 38.8125,
+      "fused": 36.797076014297815
+    },
+    {
+      "frame": 255,
+      "broad_class": "car",
+      "gt_m": 31.571503889992627,
+      "detected": false
+    },
+    {
+      "frame": 255,
+      "broad_class": "car",
+      "gt_m": 11.690035322967056,
+      "detected": true,
+      "box_core_median": 14.0703125,
+      "box_full_median": 14.44921875,
+      "mask_median": 14.1328125,
+      "fused": 12.375195156688243
+    },
+    {
+      "frame": 255,
+      "broad_class": "car",
+      "gt_m": 38.54384452936513,
+      "detected": true,
+      "box_core_median": 38.34375,
+      "box_full_median": 38.5,
+      "mask_median": 38.375,
+      "fused": 39.51999998785754
+    },
+    {
+      "frame": 255,
+      "broad_class": "car",
+      "gt_m": 20.887799992686602,
+      "detected": true,
+      "box_core_median": 23.734375,
+      "box_full_median": 24.140625,
+      "mask_median": 23.84375,
+      "fused": 20.4387293803383
+    },
+    {
+      "frame": 256,
+      "broad_class": "car",
+      "gt_m": 49.741583209920776,
+      "detected": true,
+      "box_core_median": 46.671875,
+      "box_full_median": 47.34375,
+      "mask_median": 47.15625,
+      "fused": 41.37279342924164
+    },
+    {
+      "frame": 256,
+      "broad_class": "car",
+      "gt_m": 40.399681050629056,
+      "detected": true,
+      "box_core_median": 41.390625,
+      "box_full_median": 41.4375,
+      "mask_median": 41.625,
+      "fused": 37.82282690974236
+    },
+    {
+      "frame": 256,
+      "broad_class": "motorcycle",
+      "gt_m": 37.71105936922059,
+      "detected": false
+    },
+    {
+      "frame": 256,
+      "broad_class": "truck",
+      "gt_m": 43.095886264042946,
+      "detected": true,
+      "box_core_median": 36.109375,
+      "box_full_median": 39.1875,
+      "mask_median": 38.671875,
+      "fused": 46.52280075485443
+    },
+    {
+      "frame": 256,
+      "broad_class": "car",
+      "gt_m": 41.50656840614134,
+      "detected": true,
+      "box_core_median": 38.859375,
+      "box_full_median": 39.15625,
+      "mask_median": 39.03125,
+      "fused": 36.17850464843
+    },
+    {
+      "frame": 256,
+      "broad_class": "car",
+      "gt_m": 30.131511727047688,
+      "detected": false
+    },
+    {
+      "frame": 256,
+      "broad_class": "car",
+      "gt_m": 11.085051117086032,
+      "detected": true,
+      "box_core_median": 13.5859375,
+      "box_full_median": 13.9453125,
+      "mask_median": 13.6875,
+      "fused": 11.667335517051697
+    },
+    {
+      "frame": 256,
+      "broad_class": "car",
+      "gt_m": 36.259677459108715,
+      "detected": true,
+      "box_core_median": 37.34375,
+      "box_full_median": 38.1875,
+      "mask_median": 37.6875,
+      "fused": 34.721048071868964
+    },
+    {
+      "frame": 256,
+      "broad_class": "car",
+      "gt_m": 21.85345627292012,
+      "detected": true,
+      "box_core_median": 25.3125,
+      "box_full_median": 26.4921875,
+      "mask_median": 25.953125,
+      "fused": 20.414157604931525
+    },
+    {
+      "frame": 257,
+      "broad_class": "car",
+      "gt_m": 44.31474639857801,
+      "detected": true,
+      "box_core_median": 40.28125,
+      "box_full_median": 40.515625,
+      "mask_median": 40.375,
+      "fused": 37.86910080236187
+    },
+    {
+      "frame": 257,
+      "broad_class": "car",
+      "gt_m": 36.73150607071818,
+      "detected": true,
+      "box_core_median": 35.4375,
+      "box_full_median": 35.5625,
+      "mask_median": 35.59375,
+      "fused": 34.72715525985237
+    },
+    {
+      "frame": 257,
+      "broad_class": "motorcycle",
+      "gt_m": 34.14571101417293,
+      "detected": false
+    },
+    {
+      "frame": 257,
+      "broad_class": "truck",
+      "gt_m": 37.882852480352994,
+      "detected": true,
+      "box_core_median": 35.59375,
+      "box_full_median": 37.15625,
+      "mask_median": 36.75,
+      "fused": 46.98167728297729
+    },
+    {
+      "frame": 257,
+      "broad_class": "car",
+      "gt_m": 38.12295766281848,
+      "detected": true,
+      "box_core_median": 35.46875,
+      "box_full_median": 35.4375,
+      "mask_median": 35.53125,
+      "fused": 33.36050330275239
+    },
+    {
+      "frame": 257,
+      "broad_class": "car",
+      "gt_m": 27.137640126967483,
+      "detected": true,
+      "box_core_median": 36.53125,
+      "box_full_median": 37.0,
+      "mask_median": 37.546875,
+      "fused": 27.659034719137733
+    },
+    {
+      "frame": 257,
+      "broad_class": "car",
+      "gt_m": 9.39681226448453,
+      "detected": true,
+      "box_core_median": 11.8359375,
+      "box_full_median": 12.3515625,
+      "mask_median": 11.8828125,
+      "fused": 10.085653730423726
+    },
+    {
+      "frame": 257,
+      "broad_class": "car",
+      "gt_m": 33.116010082092885,
+      "detected": true,
+      "box_core_median": 34.296875,
+      "box_full_median": 34.9375,
+      "mask_median": 34.5,
+      "fused": 30.480056707121925
+    },
+    {
+      "frame": 257,
+      "broad_class": "car",
+      "gt_m": 20.89461036523288,
+      "detected": true,
+      "box_core_median": 22.9375,
+      "box_full_median": 24.3515625,
+      "mask_median": 23.5,
+      "fused": 21.564209686446695
+    },
+    {
+      "frame": 258,
+      "broad_class": "car",
+      "gt_m": 36.5289728038362,
+      "detected": false
+    },
+    {
+      "frame": 258,
+      "broad_class": "car",
+      "gt_m": 31.07227908635096,
+      "detected": true,
+      "box_core_median": 31.671875,
+      "box_full_median": 31.8125,
+      "mask_median": 32.15625,
+      "fused": 42.00498388995331
+    },
+    {
+      "frame": 258,
+      "broad_class": "motorcycle",
+      "gt_m": 28.846991580283998,
+      "detected": false
+    },
+    {
+      "frame": 258,
+      "broad_class": "truck",
+      "gt_m": 28.771953772339586,
+      "detected": true,
+      "box_core_median": 33.875,
+      "box_full_median": 33.34375,
+      "mask_median": 33.1875,
+      "fused": 35.686923029559146
+    },
+    {
+      "frame": 258,
+      "broad_class": "car",
+      "gt_m": 32.983288645450116,
+      "detected": true,
+      "box_core_median": 31.25,
+      "box_full_median": 31.5,
+      "mask_median": 31.5,
+      "fused": 31.009949342406372
+    },
+    {
+      "frame": 258,
+      "broad_class": "car",
+      "gt_m": 21.55874420404878,
+      "detected": true,
+      "box_core_median": 28.875,
+      "box_full_median": 29.1875,
+      "mask_median": 28.9375,
+      "fused": 23.918556762292226
+    },
+    {
+      "frame": 258,
+      "broad_class": "car",
+      "gt_m": 28.76028794224443,
+      "detected": true,
+      "box_core_median": 29.875,
+      "box_full_median": 30.640625,
+      "mask_median": 30.25,
+      "fused": 28.95640317557511
+    },
+    {
+      "frame": 259,
+      "broad_class": "car",
+      "gt_m": 23.629621964921512,
+      "detected": true,
+      "box_core_median": 27.3046875,
+      "box_full_median": 27.484375,
+      "mask_median": 27.65625,
+      "fused": 27.53068210312839
+    },
+    {
+      "frame": 259,
+      "broad_class": "motorcycle",
+      "gt_m": 21.89139935107933,
+      "detected": false
+    },
+    {
+      "frame": 259,
+      "broad_class": "car",
+      "gt_m": 25.893267758361148,
+      "detected": true,
+      "box_core_median": 28.15625,
+      "box_full_median": 28.515625,
+      "mask_median": 28.46875,
+      "fused": 25.113170790222224
+    },
+    {
+      "frame": 259,
+      "broad_class": "car",
+      "gt_m": 53.111542425951086,
+      "detected": false
+    },
+    {
+      "frame": 259,
+      "broad_class": "car",
+      "gt_m": 22.6875173227442,
+      "detected": true,
+      "box_core_median": 26.53125,
+      "box_full_median": 27.28125,
+      "mask_median": 26.796875,
+      "fused": 24.348920972980856
+    },
+    {
+      "frame": 262,
+      "broad_class": "car",
+      "gt_m": 12.955958231542795,
+      "detected": true,
+      "box_core_median": 15.625,
+      "box_full_median": 16.46875,
+      "mask_median": 15.9453125,
+      "fused": 12.004823222011929
+    },
+    {
+      "frame": 263,
+      "broad_class": "car",
+      "gt_m": 10.38344420192832,
+      "detected": true,
+      "box_core_median": 12.6171875,
+      "box_full_median": 13.328125,
+      "mask_median": 12.859375,
+      "fused": 10.638863320023084
+    },
+    {
+      "frame": 263,
+      "broad_class": "car",
+      "gt_m": 29.2943807780716,
+      "detected": true,
+      "box_core_median": 28.9375,
+      "box_full_median": 29.140625,
+      "mask_median": 29.1875,
+      "fused": 25.086335183552364
+    },
+    {
+      "frame": 274,
+      "broad_class": "car",
+      "gt_m": 52.169684149612664,
+      "detected": true,
+      "box_core_median": 55.984375,
+      "box_full_median": 57.328125,
+      "mask_median": 56.5,
+      "fused": 49.67661039694862
+    },
+    {
+      "frame": 275,
+      "broad_class": "car",
+      "gt_m": 48.17676047754205,
+      "detected": true,
+      "box_core_median": 47.59375,
+      "box_full_median": 48.90625,
+      "mask_median": 47.875,
+      "fused": 47.60147297774433
+    },
+    {
+      "frame": 276,
+      "broad_class": "car",
+      "gt_m": 51.17354039121204,
+      "detected": false
+    },
+    {
+      "frame": 276,
+      "broad_class": "car",
+      "gt_m": 44.0889614173216,
+      "detected": true,
+      "box_core_median": 42.9375,
+      "box_full_median": 44.1875,
+      "mask_median": 43.3125,
+      "fused": 37.308228070632595
+    },
+    {
+      "frame": 277,
+      "broad_class": "car",
+      "gt_m": 47.438294878115954,
+      "detected": true,
+      "box_core_median": 43.5,
+      "box_full_median": 43.5625,
+      "mask_median": 43.59375,
+      "fused": 45.35391720507375
+    },
+    {
+      "frame": 277,
+      "broad_class": "car",
+      "gt_m": 40.27392853188667,
+      "detected": true,
+      "box_core_median": 38.96875,
+      "box_full_median": 39.875,
+      "mask_median": 39.25,
+      "fused": 39.220601382825386
+    },
+    {
+      "frame": 278,
+      "broad_class": "car",
+      "gt_m": 43.98440965215764,
+      "detected": true,
+      "box_core_median": 37.375,
+      "box_full_median": 37.59375,
+      "mask_median": 37.34375,
+      "fused": 37.75558874020211
+    },
+    {
+      "frame": 278,
+      "broad_class": "car",
+      "gt_m": 36.70135846587439,
+      "detected": true,
+      "box_core_median": 34.765625,
+      "box_full_median": 36.25,
+      "mask_median": 34.875,
+      "fused": 30.226720845664452
+    },
+    {
+      "frame": 279,
+      "broad_class": "car",
+      "gt_m": 40.71515251484121,
+      "detected": true,
+      "box_core_median": 36.5625,
+      "box_full_median": 37.25,
+      "mask_median": 36.53125,
+      "fused": 35.036750601221044
+    },
+    {
+      "frame": 279,
+      "broad_class": "car",
+      "gt_m": 33.12763169290716,
+      "detected": true,
+      "box_core_median": 31.8125,
+      "box_full_median": 32.90625,
+      "mask_median": 32.0,
+      "fused": 30.098980826075774
+    },
+    {
+      "frame": 280,
+      "broad_class": "car",
+      "gt_m": 37.68004094574897,
+      "detected": true,
+      "box_core_median": 35.0625,
+      "box_full_median": 35.6875,
+      "mask_median": 35.28125,
+      "fused": 33.401912830051266
+    },
+    {
+      "frame": 280,
+      "broad_class": "car",
+      "gt_m": 29.5650575659474,
+      "detected": true,
+      "box_core_median": 29.34375,
+      "box_full_median": 30.015625,
+      "mask_median": 29.5,
+      "fused": 27.742124236119345
+    },
+    {
+      "frame": 281,
+      "broad_class": "car",
+      "gt_m": 34.8860152917965,
+      "detected": true,
+      "box_core_median": 25.4296875,
+      "box_full_median": 29.078125,
+      "mask_median": 27.8359375,
+      "fused": 32.45634847432134
+    }
+  ]
+}
