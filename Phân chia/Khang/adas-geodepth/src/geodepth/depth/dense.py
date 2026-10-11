@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .base import register
+from .base import REGISTRY, register
 
 
 def box_depth_median(depth: np.ndarray, box_xyxy, image_wh, core_frac: float) -> float:
@@ -51,3 +51,6 @@ class DenseBoxMedian:
 
     def state(self):
         return {"cache": self.cache.name, "core_frac": self.core_frac, **self.meta}
+
+
+REGISTRY["dense_box_median"] = DenseBoxMedian

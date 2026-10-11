@@ -1,0 +1,5 @@
+variant: vit_small
+input_hw: [616, 1064]
+cache_wh: [644, 364]
+splits: [val, test]
+hub_repo: yvanyin/metric3d

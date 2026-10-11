@@ -1,0 +1,19 @@
+{
+  "variant": "vit_small",
+  "input_hw": [
+    616,
+    1064
+  ],
+  "cache_wh": [
+    644,
+    364
+  ],
+  "splits": [
+    "test",
+    "val"
+  ],
+  "hub_repo": "yvanyin/metric3d",
+  "sha256": "b34b2a2be9148054991cef7e417930e1320602ba7bc503b0ee4e7888543728f6",
+  "bytes": 150120967,
+  "n_frames": 834
+}

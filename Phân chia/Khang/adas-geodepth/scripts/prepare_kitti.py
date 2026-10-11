@@ -18,9 +18,10 @@ from geodepth.io import new_run_dir, update_runs, write_json, write_jsonl
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/data/kitti_object.yaml")
+    ap.add_argument("--image-size-mode", default="read", choices=["read", "calib_group"])
     args = ap.parse_args()
     cfg = load_yaml(PROJECT_ROOT / args.config)
-    rows = build_object_table(Path(cfg["root"]), cfg)
+    rows = build_object_table(Path(cfg["root"]), cfg, image_size_mode=args.image_size_mode)
 
     sp = day_split(rows, **cfg["split_day"])
     pcfg = cfg["split_paper"]

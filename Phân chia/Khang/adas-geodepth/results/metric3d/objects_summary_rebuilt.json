@@ -1,0 +1,50 @@
+{
+  "n_objects": 40570,
+  "n_frames": 7481,
+  "groups": {
+    "g1_fx707.05:val": 770,
+    "g0_fx721.54:train": 5452,
+    "g2_fx718.34:test": 358,
+    "g3_fx718.86:test": 296,
+    "g0_fx721.54:holdout": 605
+  },
+  "eval_vehicle_by_split": {
+    "train": 22353,
+    "test": 2776,
+    "holdout": 2537,
+    "val": 692
+  },
+  "eval_vehicle_by_split_bin": {
+    "train|>50": 3003,
+    "train|30-50": 6887,
+    "train|10-20": 5353,
+    "test|30-50": 856,
+    "test|20-30": 776,
+    "test|10-20": 713,
+    "train|20-30": 5166,
+    "train|0-10": 1944,
+    "holdout|30-50": 770,
+    "holdout|10-20": 634,
+    "holdout|0-10": 220,
+    "holdout|20-30": 616,
+    "holdout|>50": 297,
+    "test|>50": 247,
+    "val|30-50": 219,
+    "val|>50": 77,
+    "val|10-20": 116,
+    "val|20-30": 243,
+    "test|0-10": 184,
+    "val|0-10": 37
+  },
+  "eval_vehicle_by_class": {
+    "Truck": 823,
+    "Car": 25423,
+    "Van": 2112
+  },
+  "paper_split": {
+    "unavailable": 7481
+  },
+  "paper_car_eval_by_split": {
+    "unavailable": 25423
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "model_id": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf",
+  "input_wh": [
+    644,
+    364
+  ],
+  "splits": [
+    "test",
+    "val"
+  ],
+  "n_frames": 834
+}

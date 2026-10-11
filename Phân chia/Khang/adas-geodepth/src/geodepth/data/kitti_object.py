@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -63,16 +64,55 @@ def nearest_footprint(xyz, hwl, ry) -> tuple[float, float]:
     return nearest, lateral
 
 
-def build_object_table(root: Path, cfg: dict) -> list[dict]:
+def _png_size(path: Path) -> tuple[int, int]:
+    with Image.open(path) as im:  # header only, no decode
+        return im.size
+
+
+def _sizes_calib_group(samples: list[tuple[str, KittiCalib]], image_dir: Path) -> dict[str, tuple[int, int]]:
+    by_key: dict[str, list[str]] = defaultdict(list)
+    for sid, calib in samples:
+        by_key[calib.key].append(sid)
+    sizes: dict[str, tuple[int, int]] = {}
+    missing: list[str] = []
+    for key, sids in by_key.items():
+        size = None
+        for sid in sorted(sids):
+            p = image_dir / f"{sid}.png"
+            if p.is_file():
+                size = _png_size(p)
+                break
+        if size is None:
+            missing.append(key)
+        else:
+            sizes[key] = size
+    if missing:
+        raise RuntimeError(f"calib groups with no image: {missing}")
+    return sizes
+
+
+def build_object_table(root: Path, cfg: dict, image_size_mode: str = "read") -> list[dict]:
     sub = cfg["eval_subset"]
     label_dir, calib_dir, image_dir = (root / "training" / d for d in ("label_2", "calib", "image_2"))
-    out: list[dict] = []
-    for label_path in sorted(label_dir.glob("*.txt")):
+    label_paths = sorted(label_dir.glob("*.txt"))
+    samples: list[tuple[str, KittiCalib, list[dict]]] = []
+    for label_path in label_paths:
         sid = label_path.stem
         calib = read_calib(calib_dir / f"{sid}.txt")
-        with Image.open(image_dir / f"{sid}.png") as im:  # header only, no decode
-            w_img, h_img = im.size
-        for idx, lab in enumerate(read_labels(label_path)):
+        samples.append((sid, calib, read_labels(label_path)))
+
+    if image_size_mode == "read":
+        size_by_sid = {sid: _png_size(image_dir / f"{sid}.png") for sid, _, _ in samples}
+    elif image_size_mode == "calib_group":
+        size_by_key = _sizes_calib_group([(sid, calib) for sid, calib, _ in samples], image_dir)
+        size_by_sid = {sid: size_by_key[calib.key] for sid, calib, _ in samples}
+    else:
+        raise ValueError(f"unknown image_size_mode {image_size_mode!r}")
+
+    out: list[dict] = []
+    for sid, calib, labels in samples:
+        w_img, h_img = size_by_sid[sid]
+        for idx, lab in enumerate(labels):
             x1, y1, x2, y2 = lab["bbox_xyxy"]
             gt, lat = nearest_footprint(lab["xyz"], lab["hwl"], lab["ry"])
             out.append({

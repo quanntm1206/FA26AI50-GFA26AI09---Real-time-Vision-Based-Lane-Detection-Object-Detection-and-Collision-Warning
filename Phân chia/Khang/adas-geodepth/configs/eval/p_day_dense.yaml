@@ -1,0 +1,12 @@
+name: p_day_dense
+split_field: split_day
+fit_splits: [train]
+bins: [0, 10, 20, 30, 50, .inf]
+baseline: g1_class_prior
+primary: abs_rel
+# dense baselines need no vehicle-type probabilities; a key absent from runs.yaml loads none
+type_probs_key: type_probs_not_used
+methods:
+  - {method: g1_class_prior, label: g1_class_prior}
+  - {method: dense_box_median, cache_run: runs.dense_cache, core_frac: 0.5, label: dav2_box_core}
+  - {method: dense_box_median, cache_run: runs.dense_cache_metric3d, core_frac: 0.5, label: metric3d_box_core}

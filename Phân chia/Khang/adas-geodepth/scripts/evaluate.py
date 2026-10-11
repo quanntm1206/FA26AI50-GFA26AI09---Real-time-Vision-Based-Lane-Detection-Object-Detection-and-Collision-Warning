@@ -82,9 +82,14 @@ def main() -> None:
     sig = res.pop("_sigmas")
     ids, ans = res.pop("_object_ids"), res.pop("_answered")
     states = res.pop("_states")
+    tp_key = cfg.get("type_probs_key", "type_probs_run")
+    try:
+        type_probs_run = run_path(tp_key).name
+    except KeyError:
+        type_probs_run = None
     res.update({"eval_config": args.eval_config, "eval_config_sha256": cfg_sha, "split": args.split,
                 "objects_run": run_path("objects_run").name,
-                "type_probs_run": run_path(cfg.get("type_probs_key", "type_probs_run")).name})
+                "type_probs_run": type_probs_run})
     write_json(run / "results.json", res)
     write_json(run / "method_states.json", states)
     write_jsonl(run / "predictions.jsonl", [{"object_id": i, "answered": a, **{f"z_{n}": preds[n][k] for n in preds},
