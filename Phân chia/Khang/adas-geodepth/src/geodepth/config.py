@@ -43,3 +43,11 @@ def paths() -> dict[str, Path | None]:
         p = Path(value)
         out[key] = p if p.is_absolute() else PROJECT_ROOT / p
     return out
+
+
+def require(key: str, env: str):
+    """paths()[key], or a clear error naming the env var to set."""
+    value = paths().get(key)
+    if value is None:
+        raise SystemExit(f"{key} is not configured: set the environment variable {env} (see .env.example)")
+    return value

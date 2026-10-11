@@ -1,6 +1,8 @@
-kitti_object: ${KITTI_OBJECT_ROOT}
-kitti_tracking: ${KITTI_TRACKING_ROOT}
+# Every root comes from an env var (see .env.example). Unset optional roots resolve to None; the step that needs one
+# fails with a clear message (geodepth.config.require).
+kitti_object: ${KITTI_OBJECT_ROOT:-}
+kitti_tracking: ${KITTI_TRACKING_ROOT:-}
 handoff_root: ${HANDOFF_ROOT:-../../..}   # default: adas-geodepth lives in <repo>/Phân chia/Khang/
-handoff_models: ${HANDOFF_MODELS}
+handoff_models: ${HANDOFF_MODELS:-}
 carla_root: ${CARLA_ROOT:-}
 outputs: ${GEODEPTH_OUTPUTS:-outputs}
