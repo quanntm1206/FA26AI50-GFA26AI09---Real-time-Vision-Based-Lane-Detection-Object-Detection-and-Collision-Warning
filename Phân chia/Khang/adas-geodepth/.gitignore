@@ -1,0 +1,10 @@
+outputs/
+*.pt
+*.onnx
+*.npy
+*.mp4
+.venv/
+__pycache__/
+*.egg-info/
+configs/local*.yaml
+.superpowers/

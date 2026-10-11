@@ -1,0 +1,19 @@
+name: p_day_r4_min24
+split_field: split_day
+fit_splits: [train]
+bins: [0, 10, 20, 30, 50, .inf]
+baseline: disnet_ens
+primary: abs_rel
+type_probs_key: type_probs_min24_run   # classifier on boxes >= 24 px (I3)
+methods:
+  - {method: g1_class_prior, label: g1_class_prior}
+  - {method: a_type_prior, min_box_height_px: 24, label: a_type_prior_24}
+  - method: ensemble
+    label: disnet_ens
+    members: [{method: disnet, seed: 17}, {method: disnet, seed: 29}, {method: disnet, seed: 43}]
+  - {method: b_residual, seed: 17, features: shape, base: {method: a_type_prior, min_box_height_px: 24}, label: b_shape_s17}
+  - {method: b_residual, seed: 29, features: shape, base: {method: a_type_prior, min_box_height_px: 24}, label: b_shape_s29}
+  - {method: b_residual, seed: 43, features: shape, base: {method: a_type_prior, min_box_height_px: 24}, label: b_shape_s43}
+  - method: ensemble
+    label: b_shape_ens
+    members: [{method: b_residual, seed: 17, features: shape, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 29, features: shape, base: {method: a_type_prior, min_box_height_px: 24}}, {method: b_residual, seed: 43, features: shape, base: {method: a_type_prior, min_box_height_px: 24}}]

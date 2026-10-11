@@ -1,0 +1,8 @@
+gate_handoff.py --role khang --submission outputs/20261007T220514Z_submission_khang (after final-review fixes)
+ART-01  PASS        
+ENV-01  PASS        
+DEP-01  PASS        327 depth frames
+FUS-01  PASS        
+FUS-02  PASS        6664 track-frame rows, 342 tracks
+FUS-03  PASS        mask_median: MAE 5.4743 m, AbsRel 0.1659, coverage 0.8211, n 459; box_core_median: MAE 5.4179 m, AbsRel 0.1618, coverage 0.8211, n 459; box_full_median: MAE 5.703 m, AbsRel 0.1778, coverage 0.8211, n 459
+OVERALL READY  {'PASS': 6, 'FAIL': 0, 'PENDING': 0, 'PROVISIONAL': 0}

@@ -1,0 +1,13 @@
+# Fusion hook config (read by geodepth.integration.handoff_hook.FusionEngine.from_env)
+size_prior: ${GEODEPTH_SIZE_PRIOR}
+camera: ${GEODEPTH_CAMERA}
+residual: ${GEODEPTH_RESIDUAL:-}
+depth_out: ${GEODEPTH_HOOK_OUT:-}
+depth_weights_sha256: ${GEODEPTH_DEPTH_SHA:-0000000000000000000000000000000000000000000000000000000000000000}
+stale_ms: 300
+box_core_frac: 0.5
+contact_point_sigma_px: 5.0
+dense_rel_sigma: 0.25
+fuse_dense: false
+ttc_window: 10
+min_type_box_px: 48

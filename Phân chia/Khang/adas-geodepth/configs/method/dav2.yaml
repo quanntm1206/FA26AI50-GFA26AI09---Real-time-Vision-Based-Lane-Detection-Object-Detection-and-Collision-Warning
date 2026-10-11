@@ -1,0 +1,4 @@
+# Same model and preprocessing as the handoff runtime (parallel_perception.py depth backend)
+model_id: depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf
+input_wh: [644, 364]
+splits: [holdout, val, test]

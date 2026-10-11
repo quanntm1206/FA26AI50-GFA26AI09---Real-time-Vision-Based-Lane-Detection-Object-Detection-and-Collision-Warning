@@ -1,0 +1,6 @@
+Startup check (AGENTS.md §1) — 2026-10-08
+- run_machine.ps1 -SetupOnly -WorkDir D:\adas_work: ENV PASS (python 3.11.9, torch 2.11.0+cu128 cuda, ultralytics 8.4.171, ORT 1.30.0 CUDA EP, RTX 5060 Ti 15.9 GiB). Report: D:\adas_work\gate_env_20261008_032905.json
+- gates/tests: 100 passed, 5 skipped
+- parallel_perception KITTI 0000 (--source-fps 0, depth=3, example hook): 154 frames, lane provider CUDAExecutionProvider
+- vs samples/kitti_0000/offline/track_frames.jsonl: 154/154 frames, 1042/1042 detections, median box diff 0.003 px
+- Note: ultralytics auto-installed lap==0.5.13 (ByteTrack dependency) on first run.

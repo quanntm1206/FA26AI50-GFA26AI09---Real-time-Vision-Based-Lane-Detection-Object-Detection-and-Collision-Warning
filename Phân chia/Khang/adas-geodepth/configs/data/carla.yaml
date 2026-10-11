@@ -1,0 +1,19 @@
+# CARLA 0.9.16 capture for FUS-03 (test only, never tuned on). KITTI-like camera: 1242x375, fx ~ 721 -> fov 81.4 deg.
+host: localhost
+port: 2000
+tm_port: 8000
+town: Town10HD_Opt
+seed: 17
+sync_delta_s: 0.1
+warmup_ticks: 40
+save_every_ticks: 5          # 0.5 s between saved frames
+n_frames: 300
+n_vehicles: 60
+ego_blueprint: vehicle.lincoln.mkz_2020
+image_wh: [1242, 375]
+fov_deg: 81.4
+camera_height_m: 1.65
+camera_x_m: 0.5
+min_box_h_px: 20
+max_range_m: 80
+min_visible_fraction: 0.3

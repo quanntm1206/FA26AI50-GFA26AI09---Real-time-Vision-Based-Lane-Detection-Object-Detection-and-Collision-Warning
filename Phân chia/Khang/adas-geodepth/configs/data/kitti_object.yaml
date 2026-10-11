@@ -1,0 +1,13 @@
+root: ${KITTI_OBJECT_ROOT}
+eval_subset: {classes: [Car, Van, Truck], max_truncation: 0.3, max_occlusion: 2}
+bins_m: [0, 10, 20, 30, 50, .inf]
+split_day: {seed: 17, holdout_fraction: 0.1}
+split_paper:
+  seed: 17
+  holdout_fraction: 0.1
+  train_list: ${GEODEPTH_OUTPUTS:-outputs}/splits/paper_train.txt
+  val_list: ${GEODEPTH_OUTPUTS:-outputs}/splits/paper_val.txt
+# KITTI class -> vehicle-type classifier head (absent = no head)
+head_for_class: {Car: car, Van: car, Truck: truck}
+# KITTI class -> handoff broad_class (size_prior_v1 "classes" key)
+broad_class: {Car: car, Van: car, Truck: truck, Pedestrian: person, Person_sitting: person, Cyclist: bicycle, Tram: bus, Misc: car}

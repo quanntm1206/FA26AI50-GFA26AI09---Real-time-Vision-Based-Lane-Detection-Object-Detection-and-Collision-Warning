@@ -1,0 +1,7 @@
+# One video with the three modules (object+type, lane, distance/TTC/warning) over KITTI Tracking sequences.
+sequences: ["0000", "0001", "0002", "0003"]
+run_tag: final2         # uses outputs/*_par_<seq>_<run_tag> (latest)
+fps: 10
+title_seconds: 1.5
+size_wh: [1242, 375]
+out_name: geodepth_demo.mp4

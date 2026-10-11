@@ -1,0 +1,6 @@
+== geodepth pytest
+80 passed in 4.11s
+== handoff gates+khang
+101 passed, 5 skipped in 20.82s
+== ruff 0.15.1
+All checks passed!
