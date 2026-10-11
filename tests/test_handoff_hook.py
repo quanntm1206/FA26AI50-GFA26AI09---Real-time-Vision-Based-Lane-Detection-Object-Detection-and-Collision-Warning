@@ -16,7 +16,7 @@ if PKG.is_dir():
 
 from geodepth.integration.handoff_hook import FusionEngine  # noqa: E402
 
-CAMERA = HANDOFF.parent / "camera_profiles" / "kitti_tracking" / "0000.json"
+CAMERA = Path(__file__).resolve().parents[1] / "configs" / "camera" / "kitti_tracking" / "0000.json"
 SIZE_PRIOR = PKG / "gates" / "fixtures" / "example_pass" / "khang" / "fusion" / "size_prior_v1.json"
 TS0 = 1_659_501_578_000_000
 
