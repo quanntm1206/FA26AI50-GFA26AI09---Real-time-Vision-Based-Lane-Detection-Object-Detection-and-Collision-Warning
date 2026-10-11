@@ -7,3 +7,18 @@ runtime:
   source_fps: 10          # KITTI capture rate; frames arriving while busy are dropped (safe behaviour)
   every: "depth=3"
   depth_model_id: depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf
+
+# Runtime profiles (scripts/run_parallel.py --profile). Model files are looked up in $HANDOFF_MODELS.
+profiles:
+  v1_pkg07:   # conditions of every number in this prototype (handoff package 07)
+    det_result: result_yolov10s_seed17.json
+    mask_result: null
+    vt_car_result: result_yolo11s-cls-car_seed17.json
+    vt_truck_result: result_yolo11s-cls-truck_seed17.json
+    runtime_flags: [--imgsz, "640", --tracker, bytetrack, --vt-mode, frame, --corridor, "off", --two-wheeler, "off"]
+  v22_pkg10:  # handoff v2.2 defaults (package 10: yolov8s@960 + BoT-SORT + seg mask); not yet evaluated with geodepth
+    det_result: result_yolov8s_seed17.json
+    mask_result: result_yolov8s-seg_ft960_seed17.json
+    vt_car_result: result_yolo11s-cls-car_seed17.json
+    vt_truck_result: result_yolo11s-cls-truck_seed17.json
+    runtime_flags: []
