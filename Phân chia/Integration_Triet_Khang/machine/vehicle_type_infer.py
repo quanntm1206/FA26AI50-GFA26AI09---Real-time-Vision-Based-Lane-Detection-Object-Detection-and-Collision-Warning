@@ -177,6 +177,11 @@ class VehicleTypeTrackVoter:
         self._frame_i = 0
         self._tracks: dict[str, dict] = {}
 
+    def reset(self) -> None:
+        """Forget all per-track votes (used after runtime warm-up)."""
+        self._frame_i = 0
+        self._tracks.clear()
+
     def params(self) -> dict:
         return {
             "mode": "track",

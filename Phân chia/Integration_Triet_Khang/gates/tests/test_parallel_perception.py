@@ -444,3 +444,41 @@ def test_live_max_inflight_drops_consistent_ids(tmp_path: Path, monkeypatch):
     assert offered == dropped + len(tracks)
     assert len(tracks) == report["runs"]["parallel"]["frames"]
 
+
+
+def test_object_warmup_keeps_predictor_and_resets_state():
+    """Warm-up runs the real object path; afterwards tracks/votes/pairings are cleared but the
+    predictor (FP16 + tracker objects) is kept, so the first live frame does not stall."""
+    calls = {"tracker_reset": 0, "vt_reset": 0, "tw_reset": 0, "infer": 0}
+
+    class _Trk:
+        def reset(self):
+            calls["tracker_reset"] += 1
+
+    class _Pred:
+        trackers = [_Trk()]
+
+    class _Model:
+        predictor = _Pred()
+
+    class _Stateful:
+        def __init__(self, key):
+            self.key = key
+
+        def reset(self):
+            calls[self.key] += 1
+
+    model = _Model()
+    b = PP.make_object_backend(
+        model=model, tracker=Path("t.yaml"), model_meta={"task": "detect"}, vt=_Stateful("vt_reset"),
+        conf=None, device="cpu", sequence_id="s", id_map={0: "s_000000"}, ts_map={},
+        two_wheeler=_Stateful("tw_reset"),
+    )
+
+    def fake_infer(fr):
+        calls["infer"] += 1
+
+    b._infer_frame = fake_infer
+    PP._warmup_backends([b], PR.Frame(0, 0, np.zeros((4, 4, 3), np.uint8)), 3, model=model)
+    assert calls == {"tracker_reset": 1, "vt_reset": 1, "tw_reset": 1, "infer": 3}
+    assert model.predictor is not None
