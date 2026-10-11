@@ -6,6 +6,7 @@ Usage:
   python scripts/run_parallel.py --images DIR --camera cam.json --tag mycam  # any image folder
   python scripts/run_parallel.py --video clip.mp4 --camera cam.json --tag mycam
 Defaults: size prior + model B from results/ (committed), weights from $HANDOFF_MODELS, runtime from the handoff repo.
+Extra flags are passed to the runtime unchanged, e.g. `--corridor off`.
 Writes <out-root>/<stamp>_par_<name>_<tag>/{runtime/, hook/, runtime.log}.
 """
 
@@ -60,7 +61,7 @@ def main() -> None:
         "--source-fps", type=float, default=None, help="10 for KITTI, 30 for a camera; 0 = process every frame"
     )
     ap.add_argument("--out-root", default=None, help="default: $GEODEPTH_OUTPUTS or <project>/outputs")
-    args = ap.parse_args()
+    args, runtime_extra = ap.parse_known_args()  # unknown flags go to parallel_perception.py (e.g. --corridor off)
 
     cfg = load_yaml(PROJECT_ROOT / "configs" / "data" / "kitti_tracking.yaml")
     p = paths()
