@@ -81,6 +81,8 @@ class FakeBackend(PerceptionBackend):
                 }
                 track_row = {
                     "track_id": track_id,
+                    "label": "car",
+                    "broad_class": "car",
                     "class": "car",
                     "bbox_xyxy_px": [float(x1), float(y1), float(x2), float(y2)],
                 }

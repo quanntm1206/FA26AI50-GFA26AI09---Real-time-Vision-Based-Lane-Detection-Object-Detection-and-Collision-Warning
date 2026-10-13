@@ -21,6 +21,7 @@
         <div><span>Margin</span><strong id="margin">—</strong></div>
         <div><span>TTC</span><strong id="ttc">—</strong></div>
       </div>
+      <div class="card gt-card" id="gtCard" hidden>GT: —</div>
       <h3>Latency</h3>
       <table id="latTable"><thead><tr><th>stage</th><th>p50</th><th>p95</th></tr></thead><tbody></tbody></table>
       <div class="row">FPS in <strong id="fpsIn">0</strong> · out <strong id="fpsOut">0</strong> · drop <strong id="dropped">0</strong></div>
@@ -30,8 +31,16 @@
     </aside>
   </main>
   <footer class="charts">
-    <canvas id="gapChart" width="640" height="140"></canvas>
-    <canvas id="latChart" width="640" height="140"></canvas>
+    <div class="chart-wrap">
+      <div class="chart-title">Gap (last 60 s)</div>
+      <canvas id="gapChart" width="640" height="160"></canvas>
+      <div class="chart-legend"><span class="swatch range"></span>lead range (m) <span class="swatch req"></span>required gap (m)</div>
+    </div>
+    <div class="chart-wrap">
+      <div class="chart-title">Latency (last 60 s)</div>
+      <canvas id="latChart" width="640" height="160"></canvas>
+      <div class="chart-legend"><span class="swatch e2e"></span>server e2e (ms)</div>
+    </div>
   </footer>
   <script src="/app.js"></script>
 </body>

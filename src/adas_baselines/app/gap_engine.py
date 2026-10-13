@@ -9,6 +9,18 @@ from adas_baselines.risk.safe_gap import assess, load_rule, select_lead_hybrid
 DEFAULT_RULE = str(Path(__file__).resolve().parents[3] / "configs" / "risk" / "safe_gap_rule_v2.json")
 
 
+def _sanitize_ttc(ttc: float | None) -> float | None:
+    if ttc is None:
+        return None
+    try:
+        v = float(ttc)
+    except (TypeError, ValueError):
+        return None
+    if v < 0.0 or v > 20.0:
+        return None
+    return v
+
+
 class GapEngine:
     def __init__(
         self,
@@ -24,6 +36,12 @@ class GapEngine:
 
     def set_adverse(self, on: bool) -> None:
         self.adverse = bool(on)
+
+    def _ttc_from_risk(self, lead: dict | None) -> float | None:
+        if not lead:
+            return None
+        ttc_obj = lead.get("ttc") or {}
+        return _sanitize_ttc(ttc_obj.get("ttc_seconds"))
 
     def _ttc_s(self, track_id: str | None, t_ns: int, range_m: float | None) -> float | None:
         if track_id is None or range_m is None:
@@ -44,7 +62,7 @@ class GapEngine:
         hist.append((int(t_ns), float(range_m)))
         while hist and hist[0][0] < cutoff:
             hist.popleft()
-        return ttc
+        return _sanitize_ttc(ttc)
 
     def step(
         self,
@@ -53,6 +71,8 @@ class GapEngine:
         risk_rows: list[dict],
         corridor_row: dict | None,
         speed: tuple[float | None, float | None, str],
+        *,
+        range_offset_m: float = 0.0,
     ) -> dict:
         v_mps, sigma_mps, speed_source = speed
         lead, lead_reasons = select_lead_hybrid(risk_rows or [], corridor_row, int(t_ns))
@@ -64,9 +84,11 @@ class GapEngine:
         else:
             fused = lead.get("fused") or {}
             range_m = fused.get("range_longitudinal_m")
+            if range_m is not None and range_offset_m:
+                range_m = float(range_m) - float(range_offset_m)
             range_sigma = fused.get("range_sigma_m")
             lead_id = lead.get("track_id")
-            lead_class = lead.get("class") or lead.get("cls") or lead.get("label")
+            lead_class = lead.get("class") or lead.get("cls") or lead.get("label") or lead.get("broad_class")
         result = assess(
             range_m,
             range_sigma,
@@ -76,7 +98,17 @@ class GapEngine:
             adverse=self.adverse,
             k=self.k,
         )
-        ttc = self._ttc_s(None if lead_id is None else str(lead_id), int(t_ns), result.get("range_m"))
+        ttc = self._ttc_from_risk(lead)
+        if ttc is None:
+            ttc = self._ttc_s(None if lead_id is None else str(lead_id), int(t_ns), result.get("range_m"))
+        else:
+            # still record history for fallback path on later frames
+            if lead_id is not None and result.get("range_m") is not None:
+                hist = self._range_hist[str(lead_id)]
+                hist.append((int(t_ns), float(result["range_m"])))
+                cutoff = int(t_ns) - 1_000_000_000
+                while hist and hist[0][0] < cutoff:
+                    hist.popleft()
         speed_kmh = None if v_mps is None else float(v_mps) * 3.6
         speed_sigma_kmh = None if sigma_mps is None else float(sigma_mps) * 3.6
         return {

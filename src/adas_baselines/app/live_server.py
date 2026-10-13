@@ -44,6 +44,34 @@ def _percentile(xs: list[float], q: float) -> float | None:
     return arr[lo] * (1.0 - frac) + arr[hi] * frac
 
 
+
+
+def _rename_stage_ms(stage: dict | None) -> dict:
+    if not stage:
+        return {}
+    out = {str(k): v for k, v in stage.items()}
+    if "e2e" in out:
+        out["pipeline_e2e"] = out.pop("e2e")
+    return out
+
+
+def _gt_from_header(header: dict) -> dict:
+    raw = header.get("gt")
+    if isinstance(raw, dict):
+        out: dict = {}
+        if raw.get("gt_speed_mps") is not None:
+            out["gt_speed_mps"] = float(raw["gt_speed_mps"])
+        if raw.get("gt_gap_m") is not None:
+            out["gt_gap_m"] = float(raw["gt_gap_m"])
+        return out
+    out = {}
+    if header.get("gt_speed_mps") is not None:
+        out["gt_speed_mps"] = float(header["gt_speed_mps"])
+    if header.get("gt_gap_m") is not None:
+        out["gt_gap_m"] = float(header["gt_gap_m"])
+    return out
+
+
 def _query_gpu() -> dict | None:
     try:
         r = subprocess.run(
@@ -95,7 +123,7 @@ class LiveApp:
         self.gap_engine = GapEngine()
         self.frame_q: queue.Queue = queue.Queue(maxsize=2)
         self.dropped_frames = 0
-        self._frames_by_id: dict[int, tuple[np.ndarray, float]] = {}
+        self._frames_by_id: dict[int, tuple[np.ndarray, float, dict]] = {}
         self._frame_order: deque[int] = deque(maxlen=8)
         self._latest_jpeg: bytes | None = None
         self._latest_jpeg_lock = threading.Lock()
@@ -106,9 +134,12 @@ class LiveApp:
         self._stage_ms: dict[str, deque[float]] = {}
         self._in_times: deque[float] = deque(maxlen=120)
         self._out_times: deque[float] = deque(maxlen=120)
-        self._client = {"device": None, "source": None, "connected": False, "seq": 0}
-        self._session_id = time.strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
-        self._session_dir = self.record_dir / self._session_id
+        self._client = {"device": None, "source": None, "connected": False, "seq": 0, "fps_hint": None}
+        self._metrics_hist: deque[dict] = deque()
+        self._session_id: str | None = None
+        self._session_dir: Path | None = None
+        self._last_session: str | None = None
+        self._latest_gt: dict = {}
         self._writer = None
         self._writer_fps = 15.0
         self._metrics_fh = None
@@ -126,8 +157,29 @@ class LiveApp:
         self._client_sock = None
         self._client_lock = threading.Lock()
 
-    def _enqueue_frame(self, frame_id: int, t_ns: int, rgb: np.ndarray, recv_t: float) -> None:
-        item = (frame_id, t_ns, rgb, recv_t)
+
+    def _begin_session(self) -> None:
+        self._close_recording()
+        self._session_id = time.strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
+        self._session_dir = self.record_dir / self._session_id
+        self._session_dir.mkdir(parents=True, exist_ok=True)
+        meta = {
+            "session_id": self._session_id,
+            "start": time.time(),
+            "backend": self.backend_name,
+            "args": self.khang_args,
+            "note": NOTE,
+        }
+        (self._session_dir / "session.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+        self._writer = None
+        self._metrics_fh = None
+        self._overlay_size = None
+        self._n_in = 0
+        self._n_results = 0
+        self.dropped_frames = 0
+
+    def _enqueue_frame(self, frame_id: int, t_ns: int, rgb: np.ndarray, recv_t: float, gt: dict) -> None:
+        item = (frame_id, t_ns, rgb, recv_t, gt)
         while True:
             try:
                 self.frame_q.put_nowait(item)
@@ -140,7 +192,7 @@ class LiveApp:
                     pass
         self._n_in += 1
         self._in_times.append(recv_t)
-        self._frames_by_id[frame_id] = (rgb, recv_t)
+        self._frames_by_id[frame_id] = (rgb, recv_t, gt)
         self._frame_order.append(frame_id)
         while len(self._frames_by_id) > 8:
             old = None
@@ -160,8 +212,35 @@ class LiveApp:
                 continue
             if item is None:
                 break
-            frame_id, t_ns, rgb, _recv = item
+            frame_id, t_ns, rgb, _recv, _gt = item
             yield Frame(frame_id=frame_id, t_ns=t_ns, rgb=rgb)
+
+
+    def _append_metrics_hist(self, rec: dict) -> None:
+        now = time.time()
+        rec = dict(rec)
+        rec["ts"] = now
+        self._metrics_hist.append(rec)
+        while self._metrics_hist and now - float(self._metrics_hist[0]["ts"]) > 60.0:
+            self._metrics_hist.popleft()
+
+    def _summary_60s(self) -> dict:
+        now = time.time()
+        with self._metrics_lock:
+            rows = [r for r in self._metrics_hist if now - float(r["ts"]) <= 60.0]
+        e2e_vals = [float(r["server_e2e_latency_ms"]) for r in rows if r.get("server_e2e_latency_ms") is not None]
+        ranges = [float(r["gap"]["range_m"]) for r in rows if isinstance(r.get("gap"), dict) and r["gap"].get("range_m") is not None]
+        states = [str(r["gap"]["state"]) for r in rows if isinstance(r.get("gap"), dict) and r["gap"].get("state") is not None]
+        state_counts: dict[str, int] = {}
+        for s in states:
+            state_counts[s] = state_counts.get(s, 0) + 1
+        return {
+            "window_s": 60.0,
+            "n_samples": len(rows),
+            "server_e2e_latency_ms": {"p50": _percentile(e2e_vals, 50), "p95": _percentile(e2e_vals, 95)},
+            "gap_range_m": {"p50": _percentile(ranges, 50), "min": min(ranges) if ranges else None, "max": max(ranges) if ranges else None},
+            "gap_state_counts": state_counts,
+        }
 
     def _on_result(self, result: FrameResult) -> None:
         now = time.perf_counter()
@@ -170,12 +249,15 @@ class LiveApp:
             result.frame_id, result.t_ns, result.risk_rows, result.corridor_row, speed
         )
         recv_t = None
+        gt: dict = {}
         pair = self._frames_by_id.get(result.frame_id)
         if pair is not None:
-            rgb, recv_t = pair
+            rgb, recv_t, gt = pair
             bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
         else:
             bgr = np.zeros((360, 640, 3), dtype=np.uint8)
+        if gt:
+            self._latest_gt = dict(gt)
         metrics = self.snapshot_metrics()
         overlay = draw(bgr, result, gap, metrics)
         ok, enc = cv2.imencode(".jpg", overlay, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
@@ -190,10 +272,11 @@ class LiveApp:
             if (overlay.shape[1], overlay.shape[0]) != self._overlay_size:
                 overlay = cv2.resize(overlay, self._overlay_size, interpolation=cv2.INTER_AREA)
             self._writer.write(overlay)
-        e2e = None if recv_t is None else (now - recv_t) * 1000.0
-        if e2e is not None:
-            self._e2e_ms.append(e2e)
-        for k, v in (result.stage_ms or {}).items():
+        server_e2e = None if recv_t is None else (now - recv_t) * 1000.0
+        if server_e2e is not None:
+            self._e2e_ms.append(server_e2e)
+        renamed_stage = _rename_stage_ms(result.stage_ms)
+        for k, v in renamed_stage.items():
             self._stage_ms.setdefault(k, deque(maxlen=300)).append(float(v))
         self._out_times.append(now)
         self._n_results += 1
@@ -208,11 +291,14 @@ class LiveApp:
                 "frame_id": result.frame_id,
                 "t_ns": result.t_ns,
                 "gap": gap,
-                "e2e_latency_ms": e2e,
-                "stage_ms": result.stage_ms,
+                "server_e2e_latency_ms": server_e2e,
+                "e2e_latency_ms": server_e2e,
+                "stage_ms": renamed_stage,
+                "gt": dict(gt) if gt else None,
             }
             self._metrics_fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
             self._metrics_fh.flush()
+            self._append_metrics_hist(rec)
         with self._sse_cond:
             self._sse_seq += 1
             self._sse_cond.notify_all()
@@ -237,27 +323,35 @@ class LiveApp:
                     "p50": _percentile(list(vals), 50),
                     "p95": _percentile(list(vals), 95),
                 }
+            server_e2e = {
+                "p50": _percentile(list(self._e2e_ms), 50),
+                "p95": _percentile(list(self._e2e_ms), 95),
+            }
+            recording = None if self._session_dir is None else str(self._session_dir)
             return {
                 "fps_in": self._fps(self._in_times),
                 "fps_out": self._fps(self._out_times),
                 "dropped_frames": self.dropped_frames,
-                "e2e_latency_ms": {
-                    "p50": _percentile(list(self._e2e_ms), 50),
-                    "p95": _percentile(list(self._e2e_ms), 95),
-                },
+                "server_e2e_latency_ms": server_e2e,
+                "e2e_latency_ms": dict(server_e2e),
                 "stage_ms": stage,
                 "gap": dict(self._latest_gap),
                 "lane": dict(self._latest_lane),
+                "gt": dict(self._latest_gt) if self._latest_gt else None,
                 "gpu": self._gpu,
                 "client": dict(self._client),
                 "session_id": self._session_id,
-                "recording": str(self._session_dir),
+                "recording": recording,
+                "last_session": self._last_session,
                 "n_results": self._n_results,
                 "adverse": self.gap_engine.adverse,
                 "note": NOTE,
             }
 
     def _open_recording(self) -> None:
+        if self._session_dir is None:
+            self._begin_session()
+        assert self._session_dir is not None
         self._session_dir.mkdir(parents=True, exist_ok=True)
         if self._overlay_size is None:
             return
@@ -267,28 +361,24 @@ class LiveApp:
         fps = max(1.0, float(self._writer_fps))
         self._writer = cv2.VideoWriter(str(path), fourcc, fps, (int(w), int(h)))
         self._metrics_fh = (self._session_dir / "metrics.jsonl").open("w", encoding="utf-8")
-        meta = {
-            "session_id": self._session_id,
-            "start": time.time(),
-            "backend": self.backend_name,
-            "args": self.khang_args,
-            "note": NOTE,
-        }
-        (self._session_dir / "session.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
 
     def _close_recording(self) -> None:
+        if self._session_dir is None and self._writer is None and self._metrics_fh is None:
+            return
         if self._writer is not None:
             self._writer.release()
             self._writer = None
         if self._metrics_fh is not None:
             self._metrics_fh.close()
             self._metrics_fh = None
-        meta_path = self._session_dir / "session.json"
-        if meta_path.exists():
-            meta = json.loads(meta_path.read_text(encoding="utf-8"))
-            meta["end"] = time.time()
-            meta["counts"] = {"n_in": self._n_in, "n_results": self._n_results, "dropped": self.dropped_frames}
-            meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+        if self._session_dir is not None:
+            meta_path = self._session_dir / "session.json"
+            if meta_path.exists():
+                meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                meta["end"] = time.time()
+                meta["counts"] = {"n_in": self._n_in, "n_results": self._n_results, "dropped": self.dropped_frames}
+                meta_path.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            self._last_session = str(self._session_dir)
 
     def _handle_client(self, conn: socket.socket, addr) -> None:
         with self._client_lock:
@@ -316,11 +406,13 @@ class LiveApp:
                     self._client["device"] = header.get("device")
                     self._client["source"] = header.get("source")
                     fps_hint = header.get("fps_hint")
+                    self._client["fps_hint"] = fps_hint
                     if fps_hint:
                         try:
                             self._writer_fps = float(fps_hint)
                         except (TypeError, ValueError):
                             pass
+                    self._begin_session()
                 elif mtype == "frame":
                     arr = np.frombuffer(payload, dtype=np.uint8)
                     bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
@@ -334,7 +426,8 @@ class LiveApp:
                     rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
                     fid = int(header.get("frame_id", header.get("seq", 0)))
                     t_ns = int(header.get("t_ns") or time.monotonic_ns())
-                    self._enqueue_frame(fid, t_ns, rgb, time.perf_counter())
+                    gt = _gt_from_header(header)
+                    self._enqueue_frame(fid, t_ns, rgb, time.perf_counter(), gt)
                 elif mtype == "sensor":
                     for g in header.get("gps") or []:
                         self.speed.on_gps(g)
@@ -344,6 +437,7 @@ class LiveApp:
                 elif mtype == "bye":
                     break
         finally:
+            self._close_recording()
             self._client["connected"] = False
             try:
                 conn.close()
@@ -352,6 +446,23 @@ class LiveApp:
             with self._client_lock:
                 if self._client_sock is conn:
                     self._client_sock = None
+
+
+    def _stats_loop(self) -> None:
+        while not self._stop.is_set():
+            if self._stop.wait(10.0):
+                break
+            m = self.snapshot_metrics()
+            e2e_p50 = (m.get("server_e2e_latency_ms") or m.get("e2e_latency_ms") or {}).get("p50")
+            line = {
+                "fps_in": m.get("fps_in"),
+                "fps_out": m.get("fps_out"),
+                "e2e_p50_ms": e2e_p50,
+                "drop": m.get("dropped_frames"),
+                "n_results": m.get("n_results"),
+                "note": NOTE,
+            }
+            print(json.dumps(line, ensure_ascii=False), flush=True)
 
     def _tcp_loop(self) -> None:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -416,6 +527,22 @@ class LiveApp:
                     body = json.dumps(app.snapshot_metrics(), ensure_ascii=False).encode("utf-8")
                     self._send(200, body, "application/json")
                     return
+                if path == "/api/snapshot.jpg":
+                    with app._latest_jpeg_lock:
+                        jpg = app._latest_jpeg
+                    if not jpg:
+                        self._send(404, b"no snapshot yet", "text/plain")
+                        return
+                    self._send(200, jpg, "image/jpeg")
+                    return
+                if path == "/api/evidence":
+                    payload = {
+                        "state": app.snapshot_metrics(),
+                        "summary_60s": app._summary_60s(),
+                    }
+                    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                    self._send(200, body, "application/json")
+                    return
                 if path == "/events":
                     self.send_response(200)
                     self.send_header("Content-Type", "text/event-stream")
@@ -475,13 +602,14 @@ class LiveApp:
 
     def start(self) -> None:
         self._stop.clear()
-        self._session_dir.mkdir(parents=True, exist_ok=True)
+        self.record_dir.mkdir(parents=True, exist_ok=True)
         if self.backend_name == "fake":
             self._backend = FakeBackend(sleep_s=self.fake_sleep_s)
         elif self.backend_name == "khang":
             argv = list(self.khang_args)
+            tag = self._session_id or uuid.uuid4().hex[:8]
             if "--video" not in argv:
-                argv = ["--video", f"live_{self._session_id}", *argv]
+                argv = ["--video", f"live_{tag}", *argv]
             if "--source-fps" not in argv:
                 argv += ["--source-fps", "0"]
             if "--max-inflight" not in argv:
@@ -493,6 +621,9 @@ class LiveApp:
         t_tcp = threading.Thread(target=self._tcp_loop, name="tcp", daemon=True)
         t_tcp.start()
         self._threads.append(t_tcp)
+        t_stats = threading.Thread(target=self._stats_loop, name="stats", daemon=True)
+        t_stats.start()
+        self._threads.append(t_stats)
         for _ in range(50):
             if self._tcp_sock is not None:
                 break

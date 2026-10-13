@@ -50,16 +50,17 @@ def draw(bgr: np.ndarray, result: FrameResult, gap: dict, metrics: dict) -> np.n
         color = (0, 255, 255) if is_lead else (200, 200, 50)
         thick = 3 if is_lead else 1
         cv2.rectangle(img, (x1, y1), (x2, y2), color, thick)
-        label = f'{tr.get("class", "?")}:{tid}'
+        name = tr.get("label") or tr.get("broad_class") or tr.get("class") or "?"
+        label = f"{name} #{tid}"
         if is_lead:
             rng = gap.get("range_m")
             sig = gap.get("range_sigma_m")
             ttc = gap.get("ttc_s")
             if rng is not None:
                 if sig is not None:
-                    label += f" {float(rng):.1f}+/-{float(sig):.1f}m"
+                    label += f" {float(rng):.1f}\u00b1{float(sig):.1f} m"
                 else:
-                    label += f" {float(rng):.1f}m"
+                    label += f" {float(rng):.1f} m"
             if ttc is not None:
                 label += f" TTC {float(ttc):.1f}s"
         cv2.putText(img, label, (x1, max(15, y1 - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 1, cv2.LINE_AA)
@@ -82,8 +83,29 @@ def draw(bgr: np.ndarray, result: FrameResult, gap: dict, metrics: dict) -> np.n
         parts.append(f"rng {float(rng):.1f}m")
     cv2.putText(img, " | ".join(parts), (8, 24), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 2, cv2.LINE_AA)
 
+    gt = metrics.get("gt") or gap.get("gt")
+    if gt:
+        gt_gap = gt.get("gt_gap_m")
+        gt_spd = gt.get("gt_speed_mps")
+        gt_bits = []
+        if gt_gap is not None:
+            gt_bits.append(f"GT gap {float(gt_gap):.1f} m")
+        if gt_spd is not None:
+            gt_bits.append(f"GT speed {float(gt_spd) * 3.6:.0f} km/h")
+        if gt_bits:
+            cv2.putText(
+                img,
+                " / ".join(gt_bits),
+                (8, bar_h + 22),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.55,
+                (220, 220, 80),
+                1,
+                cv2.LINE_AA,
+            )
+
     fps = metrics.get("fps_out")
-    lat = ((metrics.get("e2e_latency_ms") or {}).get("p50"))
+    lat = ((metrics.get("server_e2e_latency_ms") or metrics.get("e2e_latency_ms") or {}).get("p50"))
     bl = []
     if fps is not None:
         bl.append(f"FPS {float(fps):.1f}")
