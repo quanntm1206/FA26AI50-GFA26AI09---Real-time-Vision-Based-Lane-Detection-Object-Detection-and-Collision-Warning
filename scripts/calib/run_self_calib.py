@@ -55,6 +55,18 @@ def _find_run_jsonl(runs_root: Path, session: str, name: str) -> Path | None:
         runs_root / session / f"{name}.jsonl.gz",
         runs_root / session / f"{name}.jsonl",
     ]
+    # pipeline run dirs are named "<utc>_par_LaneTeach_<session>_<tag>" (Khang run_parallel.py)
+    for run_dir in sorted(runs_root.glob(f"*{session}*"), reverse=True):
+        if run_dir.is_dir():
+            candidates.extend(
+                [
+                    run_dir / "runtime" / "parallel" / f"{name}.jsonl.gz",
+                    run_dir / "runtime" / "parallel" / f"{name}.jsonl",
+                    # runs salvaged after the inverted-box runtime-contract failure keep rows in runtime.partial
+                    run_dir / "runtime.partial" / "parallel" / f"{name}.jsonl.gz",
+                    run_dir / "runtime.partial" / "parallel" / f"{name}.jsonl",
+                ]
+            )
     # also search one level of run-* dirs
     if (runs_root / session).is_dir():
         for child in sorted((runs_root / session).iterdir()):

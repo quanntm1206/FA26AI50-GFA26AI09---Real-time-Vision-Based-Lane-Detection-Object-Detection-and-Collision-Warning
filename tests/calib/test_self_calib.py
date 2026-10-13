@@ -9,11 +9,14 @@ import numpy as np
 import pytest
 
 from adas_baselines.calib.self_calib import (
+    fit_pitch_yaw,
     fit_roll,
     gravity_roll_deg,
     ground_to_image,
+    pitch_yaw_from_vanishing_point,
     profile_from_dict,
     self_calibrate,
+    _vanishing_point_ego,
 )
 from adas_baselines.calib.validate import (
     load_validation_gates,
@@ -324,3 +327,27 @@ def test_dev_split_never_sets_calibration_valid():
     )
     assert res["all_pass"] is True
     assert res["calibration_valid"] is False
+
+
+def test_vanishing_point_pitch_yaw():
+    """Image-space VP recovers pitch/yaw on synthetic parallel ego lanes."""
+    true = profile_from_dict(_true_profile_dict())
+    row = _lane_row_from_ground(true, 'vp0', y_left=LANE_HALF, y_right=-LANE_HALF)
+    left = row['lanes'][0]['points_px']
+    right = row['lanes'][1]['points_px']
+    vp = _vanishing_point_ego(left, right)
+    assert vp is not None
+    u_vp, v_vp, rms = vp
+    assert rms < 2.0
+    pitch, yaw = pitch_yaw_from_vanishing_point(u_vp, v_vp, true)
+    assert abs(pitch - TRUE_PITCH) <= 0.25
+    assert abs(yaw - TRUE_YAW) <= 0.25
+
+    seed = _true_profile_dict(camera_pitch_deg=0.0, camera_yaw_deg=0.0, camera_roll_deg=0.0)
+    lanes = [_lane_row_from_ground(true, f'vp_{i}', y_left=LANE_HALF, y_right=-LANE_HALF) for i in range(12)]
+    pitch_m, yaw_m, report = fit_pitch_yaw(lanes, seed)
+    assert abs(pitch_m - TRUE_PITCH) <= 0.25
+    assert abs(yaw_m - TRUE_YAW) <= 0.25
+    assert report['frames_used_pitch'] >= 10
+    assert 'vanishing-point' in report['method_pitch']
+

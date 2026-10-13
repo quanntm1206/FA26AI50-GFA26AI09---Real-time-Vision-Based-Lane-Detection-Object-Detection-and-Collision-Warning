@@ -1,14 +1,14 @@
 """Lane-geometry + IMU self-calibration for dashcam camera profiles.
 
-Methods match the A73 camera-profile calibration sidecar notes:
+Methods:
 
-* Pitch: per straight frame, pitch that makes ego boundaries parallel on the
-  ground (width(25 m) / width(10 m) = 1); session median + IQR.
-* Yaw: with yaw=0, fit ego-lane centre on ground;
-  camera_yaw_deg = -atan(median heading).
+* Pitch/yaw (pitch-agnostic): image-space vanishing point of ego-lane
+  boundaries. Per frame with both sides above conf, fit lines u=m*v+b,
+  intersect at (u_vp, v_vp); pitch = atan((cy-v_vp)/fy),
+  yaw = atan((u_vp-cx)/fx). Session median over frames with small VP spread.
 * Roll: median gravity roll from IMU accel while speed > 3 m/s
-  (roll_deg = atan2(ax, az); positive = right-side-down).
-* Height: h = h0 * lane_width_prior / median_width(h0).
+  (standard Z-up: atan2(ax, az); phone X-up A73: atan2(ay, ax)).
+* Height: h = h0 * lane_width_prior / median_width(h0) after pitch/yaw/roll.
 
 self_calibrate always leaves calibration_valid=False; cross-cue validation
 (see validate.py) may promote it on holdout sessions only.
@@ -39,6 +39,10 @@ FAR_X_M = 25.0
 WIDTH_BAND_LO_M = 10.0
 WIDTH_BAND_HI_M = 20.0
 MIN_SPEED_MPS = 3.0
+VP_MAX_LINE_RMS_PX = 12.0
+VP_MIN_SLOPE_SEP = 0.015
+VP_MAX_SPREAD_PX = 80.0
+VP_MAX_U_OFFSET_FRAC = 1.0
 
 SELF_CALIB_METHOD = "self-calibrated (lane geometry + IMU), not surveyed"
 
@@ -314,6 +318,80 @@ def _width_ratio_for_pitch(
     return float(w25 / w10)
 
 
+def _fit_image_line_u_of_v(
+    points_px: Sequence[Sequence[float]],
+) -> tuple[float, float, float] | None:
+    """Fit u = m*v + b; return (m, b, rms_px) or None."""
+    pts = np.asarray(points_px, dtype=np.float64).reshape(-1, 2)
+    if len(pts) < 2:
+        return None
+    v = pts[:, 1]
+    u = pts[:, 0]
+    if float(np.max(v) - np.min(v)) < 1.0:
+        return None
+    m, b = np.polyfit(v, u, 1)
+    resid = u - (m * v + b)
+    rms = float(np.sqrt(np.mean(resid * resid)))
+    return float(m), float(b), rms
+
+
+def _vanishing_point_ego(
+    left_px: Sequence[Sequence[float]],
+    right_px: Sequence[Sequence[float]],
+    *,
+    max_rms_px: float = VP_MAX_LINE_RMS_PX,
+    min_slope_sep: float = VP_MIN_SLOPE_SEP,
+) -> tuple[float, float, float] | None:
+    """Intersect ego boundary lines in image space -> (u_vp, v_vp, max_rms)."""
+    left = _fit_image_line_u_of_v(left_px)
+    right = _fit_image_line_u_of_v(right_px)
+    if left is None or right is None:
+        return None
+    m1, b1, rms1 = left
+    m2, b2, rms2 = right
+    if rms1 > max_rms_px or rms2 > max_rms_px:
+        return None
+    if abs(m1 - m2) < min_slope_sep:
+        return None
+    v_vp = (b2 - b1) / (m1 - m2)
+    u_vp = m1 * v_vp + b1
+    if not (math.isfinite(u_vp) and math.isfinite(v_vp)):
+        return None
+    return float(u_vp), float(v_vp), float(max(rms1, rms2))
+
+
+def pitch_yaw_from_vanishing_point(
+    u_vp: float, v_vp: float, profile: CameraProfile
+) -> tuple[float, float]:
+    """Map vanishing point to camera pitch/yaw (flat road, small roll)."""
+    pitch = math.degrees(math.atan((profile.cy - float(v_vp)) / profile.fy))
+    yaw = math.degrees(math.atan((float(u_vp) - profile.cx) / profile.fx))
+    return float(pitch), float(yaw)
+
+
+def _vp_pitch_yaw_one_frame(
+    left_px: Sequence[Sequence[float]],
+    right_px: Sequence[Sequence[float]],
+    base: CameraProfile,
+    *,
+    pitch_lo: float = -5.0,
+    pitch_hi: float = 20.0,
+) -> tuple[float, float, float, float] | None:
+    """Per-frame VP pitch/yaw. Returns (pitch, yaw, u_vp, v_vp) or None."""
+    vp = _vanishing_point_ego(left_px, right_px)
+    if vp is None:
+        return None
+    u_vp, v_vp, _rms = vp
+    if v_vp < -base.image_height or v_vp > base.image_height * 1.5:
+        return None
+    if abs(u_vp - base.cx) > VP_MAX_U_OFFSET_FRAC * base.image_width:
+        return None
+    pitch, yaw = pitch_yaw_from_vanishing_point(u_vp, v_vp, base)
+    if pitch < pitch_lo or pitch > pitch_hi:
+        return None
+    return pitch, yaw, u_vp, v_vp
+
+
 def _fit_pitch_one_frame(
     left_px: Sequence[Sequence[float]],
     right_px: Sequence[Sequence[float]],
@@ -359,13 +437,20 @@ def fit_pitch_yaw(
     max_heading: float = DEFAULT_MAX_HEADING,
     pitch_lo: float = -5.0,
     pitch_hi: float = 20.0,
+    max_vp_spread_px: float = VP_MAX_SPREAD_PX,
 ) -> tuple[float, float, dict[str, Any]]:
-    """Fit session pitch (parallelism) and yaw (zero median heading)."""
+    """Fit session pitch/yaw from ego-lane vanishing points (image space).
+
+    ``max_heading`` is retained for API compatibility; VP yaw replaces the
+    ground-heading estimator (pitch-agnostic, no ground projection gates).
+    """
+    del max_heading  # VP yaw supersedes ground-heading gate
     base = profile if isinstance(profile, CameraProfile) else profile_from_dict(profile)
     pitches: list[float] = []
-    headings_at_yaw0: list[float] = []
-    frames_pitch: list[str] = []
-    frames_yaw: list[str] = []
+    yaws: list[float] = []
+    vp_us: list[float] = []
+    vp_vs: list[float] = []
+    frames: list[str] = []
 
     for row in lane_rows:
         if row.get("status") not in (None, "ok"):
@@ -374,77 +459,73 @@ def fit_pitch_yaw(
         right_px = _side_points(row, "ego_right", min_conf)
         if left_px is None or right_px is None:
             continue
-        pitch = _fit_pitch_one_frame(
+        got = _vp_pitch_yaw_one_frame(
             left_px, right_px, base, pitch_lo=pitch_lo, pitch_hi=pitch_hi
         )
-        if pitch is None:
+        if got is None:
             continue
-        trial = replace(base, camera_pitch_deg=pitch, camera_yaw_deg=0.0)
-        left = _project_side(left_px, trial)
-        right = _project_side(right_px, trial)
-        heading = _centre_heading(left, right)
-        if heading is None or not _is_straight_lane(left, right):
-            continue
+        pitch, yaw, u_vp, v_vp = got
         pitches.append(pitch)
-        headings_at_yaw0.append(heading)
-        fid = str(row.get("frame_id", len(pitches)))
-        frames_pitch.append(fid)
-        frames_yaw.append(fid)
+        yaws.append(yaw)
+        vp_us.append(u_vp)
+        vp_vs.append(v_vp)
+        frames.append(str(row.get("frame_id", len(pitches))))
 
     if not pitches:
         raise ValueError("fit_pitch_yaw: no straight ego-lane frames passed gates")
 
-    pitch_med = _median(pitches)
-    headings: list[float] = []
-    for row in lane_rows:
-        if row.get("status") not in (None, "ok"):
-            continue
-        left_px = _side_points(row, "ego_left", min_conf)
-        right_px = _side_points(row, "ego_right", min_conf)
-        if left_px is None or right_px is None:
-            continue
-        trial = replace(base, camera_pitch_deg=pitch_med, camera_yaw_deg=0.0)
-        left = _project_side(left_px, trial)
-        right = _project_side(right_px, trial)
-        heading = _centre_heading(left, right)
-        if heading is None or not _is_straight_lane(left, right):
-            continue
-        headings.append(heading)
+    u_med = _median(vp_us)
+    v_med = _median(vp_vs)
+    keep_idx = [
+        i
+        for i, (u, v) in enumerate(zip(vp_us, vp_vs))
+        if math.hypot(u - u_med, v - v_med) <= max_vp_spread_px
+    ]
+    if len(keep_idx) < max(5, int(0.15 * len(pitches))):
+        keep_idx = list(range(len(pitches)))
 
-    if not headings:
-        headings = headings_at_yaw0
-    heading_med = _median(headings)
-    yaw_deg = -math.degrees(math.atan(heading_med))
+    pitches_k = [pitches[i] for i in keep_idx]
+    yaws_k = [yaws[i] for i in keep_idx]
+    frames_k = [frames[i] for i in keep_idx]
+    pitch_med = _median(pitches_k)
+    yaw_med = _median(yaws_k)
 
     report = {
         "method_pitch": (
-            "lane-parallelism self-calibration: per straight frame, pitch that makes "
-            "ego boundaries parallel on the ground (width at 25 m / width at 10 m = 1); "
-            "session median + IQR"
+            "vanishing-point self-calibration: ego boundary lines in image space; "
+            "pitch = atan((cy - v_vp)/fy); session median over low-VP-spread frames"
         ),
         "method_yaw": (
-            "lane-heading self-calibration: ego-lane centre line on ground with yaw=0; "
-            "camera_yaw_deg = -atan(median heading)"
+            "vanishing-point self-calibration: yaw = atan((u_vp - cx)/fx); "
+            "session median over the same low-VP-spread frames"
         ),
-        "frames_used_pitch": len(pitches),
-        "frames_used_yaw": len(headings),
-        "pitch_fit_iqr_deg": _iqr(pitches),
+        "frames_used_pitch": len(pitches_k),
+        "frames_used_yaw": len(yaws_k),
+        "frames_vp_candidates": len(pitches),
+        "pitch_fit_iqr_deg": _iqr(pitches_k),
         "pitch_deg": pitch_med,
-        "median_heading_c1_at_yaw0": heading_med,
-        "c1_iqr": _iqr(headings),
-        "yaw_deg": yaw_deg,
-        "frame_ids_pitch": frames_pitch[:50],
-        "frame_ids_yaw": frames_yaw[:50],
+        "yaw_deg": yaw_med,
+        "yaw_fit_iqr_deg": _iqr(yaws_k),
+        "vp_u_median_px": u_med,
+        "vp_v_median_px": v_med,
+        "vp_spread_gate_px": float(max_vp_spread_px),
+        "frame_ids_pitch": frames_k[:50],
+        "frame_ids_yaw": frames_k[:50],
+        "median_heading_c1_at_yaw0": float("nan"),
+        "c1_iqr": [float("nan"), float("nan")],
     }
-    return pitch_med, yaw_deg, report
+    return pitch_med, yaw_med, report
+
 
 
 def gravity_roll_deg(ax: float, ay: float, az: float) -> float:
     """Roll from gravity/accel (positive = right-side-down).
 
-    Uses atan2(ax, az). ay unused for roll (API clarity / future pitch check).
+    Standard Z-up IMU (synthetic / camera-frame): atan2(ax, az).
+    Phone body with X-up (A73 dashcam accel): atan2(ay, ax).
     """
-    del ay
+    if abs(ax) >= abs(az) and abs(ax) >= abs(ay):
+        return float(math.degrees(math.atan2(ay, ax)))
     return float(math.degrees(math.atan2(ax, az)))
 
 
@@ -483,7 +564,7 @@ def fit_roll(
     return roll_med, {
         "method": (
             "median gravity roll from IMU accel while speed_mps > "
-            f"{min_speed_mps}; roll_deg = atan2(ax, az)"
+            f"{min_speed_mps}; Z-up atan2(ax,az) / X-up atan2(ay,ax)"
         ),
         "frames_used": len(rolls),
         "roll_deg": roll_med,
