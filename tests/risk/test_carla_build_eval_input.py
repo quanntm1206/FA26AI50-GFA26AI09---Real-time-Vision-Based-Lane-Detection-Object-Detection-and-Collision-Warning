@@ -164,3 +164,16 @@ def test_refuses_overwrite(tmp_path: Path):
     mod.main(["--frames", str(frames), "--tracks", str(tracks), "--out", str(out)])
     with pytest.raises(SystemExit, match="refusing to overwrite"):
         mod.main(["--frames", str(frames), "--tracks", str(tracks), "--out", str(out)])
+
+
+def test_runtime_clock_and_range_offset():
+    import importlib.util
+    from pathlib import Path as _P
+    spec = importlib.util.spec_from_file_location("cbei", _P(__file__).resolve().parents[2] / "scripts/risk/carla_build_eval_input.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    frames = [{"frame_id": "ep_000000", "episode": "ep", "t_s": 3.0, "gt_speed_mps": 10.0, "gt_gap_m": 15.0,
+               "sim_gps_speed_mps": 10.0, "sim_gps_sigma_mps": 0.1, "weather_adverse": False}]
+    rec = {"frame_id": "ep_000000", "timestamp_ns": 987_000_000_000, "lane_relation": {"relation": "SAME_LANE"},
+           "fused": {"stale": False, "range_longitudinal_m": 17.0, "range_sigma_m": 1.0}}
+    rows = m.build_episodes(frames, {"ep_000000": [rec]}, {}, "same_lane", 0.5, range_offset_m=1.625)
+    assert abs(rows[0]["pred_range_m"] - 15.375) < 1e-9

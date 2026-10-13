@@ -113,7 +113,11 @@ def build_episodes(
     corridor_by_frame: dict[str, dict],
     lead_mode: str,
     latency: float,
+    range_offset_m: float = 0.0,
 ) -> list[dict]:
+    """range_offset_m: subtracted from the pipeline range (camera-referenced) to put it on the GT reference (ego front bumper).
+    Staleness is judged on the perception runtime clock: t_ns = newest record timestamp of that frame (the runtime clock is
+    independent of the simulator clock t_s)."""
     lat_key = f"sim_gps_speed_mps_L{latency:g}"
     out = []
     for fr in frames:
@@ -123,6 +127,8 @@ def build_episodes(
             t_ns = int(float(fr["t_s"]) * 1e9)
         t_ns = int(t_ns) if t_ns is not None else 0
         records = tracks_by_frame.get(fid, [])
+        if records:
+            t_ns = max(int(r.get("timestamp_ns", 0)) for r in records)
         if lead_mode == "corridor":
             lead, _reasons = select_lead_corridor(records, corridor_by_frame.get(fid), t_ns)
         else:
@@ -134,6 +140,8 @@ def build_episodes(
         else:
             fused = lead.get("fused") or {}
             pred_range = fused.get("range_longitudinal_m")
+            if pred_range is not None:
+                pred_range = float(pred_range) - range_offset_m
             pred_sigma = fused.get("range_sigma_m")
 
         sim_speed = fr.get("sim_gps_speed_mps")
@@ -181,6 +189,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("--lead-mode", choices=("same_lane", "corridor"), default="same_lane")
     ap.add_argument("--latency", type=float, default=0.5)
+    ap.add_argument("--range-offset-m", type=float, default=0.0,
+                    help="subtract from pipeline range (camera -> ego front bumper offset)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
 
@@ -208,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     frames = read_jsonl(args.frames)
     tracks = merge_tracks(track_paths)
     corridor = merge_corridor(corridor_paths) if corridor_paths else {}
-    episodes = build_episodes(frames, tracks, corridor, args.lead_mode, args.latency)
+    episodes = build_episodes(frames, tracks, corridor, args.lead_mode, args.latency, args.range_offset_m)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as f:
         for row in episodes:
