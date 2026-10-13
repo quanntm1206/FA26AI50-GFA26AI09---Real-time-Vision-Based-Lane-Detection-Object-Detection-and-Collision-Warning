@@ -9,7 +9,7 @@ class ProtocolError(message: String) : Exception(message)
 
 /**
  * Buffered ADAS message reader (handles partial TCP reads).
- * Wire format matches `src/adas_baselines/app/protocol.py`.
+ * Wire format matches src/adas_baselines/app/protocol.py.
  */
 class ProtocolDecoder {
     private val buf = ByteArrayOutputBuffer()

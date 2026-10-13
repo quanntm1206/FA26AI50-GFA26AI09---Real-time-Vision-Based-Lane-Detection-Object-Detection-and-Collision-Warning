@@ -1,10 +1,8 @@
 package com.fa26ai71.adas.proto
 
-import android.graphics.Rect
-
 /**
- * Stride-aware YUV_420_888 → NV21 conversion.
- * Handles pixelStride 1 (planar) and 2 (semi-planar / interleaved UV), and rowStride ≥ width.
+ * Stride-aware YUV_420_888 to NV21 conversion.
+ * Handles pixelStride 1 (planar) and 2 (semi-planar / interleaved UV), and rowStride >= width.
  */
 object Yuv420ToNv21 {
     fun convert(
@@ -19,13 +17,16 @@ object Yuv420ToNv21 {
         v: ByteArray,
         vRowStride: Int,
         vPixelStride: Int,
-        crop: Rect = Rect(0, 0, width, height),
+        cropLeft: Int = 0,
+        cropTop: Int = 0,
+        cropRight: Int = width,
+        cropBottom: Int = height,
     ): ByteArray {
         require(width > 0 && height > 0)
-        val left = crop.left.coerceIn(0, width - 1)
-        val top = crop.top.coerceIn(0, height - 1)
-        val right = crop.right.coerceIn(left + 1, width)
-        val bottom = crop.bottom.coerceIn(top + 1, height)
+        val left = cropLeft.coerceIn(0, width - 1)
+        val top = cropTop.coerceIn(0, height - 1)
+        val right = cropRight.coerceIn(left + 1, width)
+        val bottom = cropBottom.coerceIn(top + 1, height)
         val outW = right - left
         val outH = bottom - top
         val nv21 = ByteArray(outW * outH + outW * outH / 2)
@@ -34,8 +35,7 @@ object Yuv420ToNv21 {
         for (row in top until bottom) {
             val yRow = row * yRowStride
             if (yPixelStride == 1) {
-                val src = yRow + left
-                System.arraycopy(y, src, nv21, out, outW)
+                System.arraycopy(y, yRow + left, nv21, out, outW)
                 out += outW
             } else {
                 var col = left
@@ -62,7 +62,6 @@ object Yuv420ToNv21 {
                 col++
                 written++
             }
-            // Pad odd widths if crop produced fewer chroma samples than expected.
             while (written < chromaOutW) {
                 nv21[out++] = 0
                 nv21[out++] = 0

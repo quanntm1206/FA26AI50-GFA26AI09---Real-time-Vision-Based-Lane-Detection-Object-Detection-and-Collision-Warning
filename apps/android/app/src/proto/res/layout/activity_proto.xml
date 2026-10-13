@@ -24,59 +24,74 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <LinearLayout
+    <ScrollView
         android:id="@+id/proto_home"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
+        android:fillViewport="true"
         android:padding="0dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/proto_banner"
-            android:textColor="#F0C040"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:paddingBottom="16dp" />
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingTop="24dp"
+            android:paddingBottom="24dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="ADAS Proto v1"
-            android:textColor="#FFFFFF"
-            android:textSize="28sp"
-            android:textStyle="bold"
-            android:paddingBottom="24dp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/proto_banner"
+                android:textColor="#F0C040"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:paddingBottom="16dp" />
 
-        <Button
-            android:id="@+id/btn_mode_camera"
-            android:layout_width="320dp"
-            android:layout_height="wrap_content"
-            android:text="On-device ADAS – Camera"
-            android:layout_marginBottom="12dp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ADAS Proto v1"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:paddingBottom="24dp" />
 
-        <Button
-            android:id="@+id/btn_mode_video"
-            android:layout_width="320dp"
-            android:layout_height="wrap_content"
-            android:text="On-device ADAS – Video replay"
-            android:layout_marginBottom="12dp" />
+            <Button
+                android:id="@+id/btn_mode_camera"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="On-device ADAS – Camera"
+                android:layout_marginBottom="12dp" />
 
-        <Button
-            android:id="@+id/btn_mode_stream"
-            android:layout_width="320dp"
-            android:layout_height="wrap_content"
-            android:text="Stream to PC"
-            android:layout_marginBottom="24dp" />
+            <Button
+                android:id="@+id/btn_mode_video"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="On-device ADAS – Video replay"
+                android:layout_marginBottom="12dp" />
 
-        <Button
-            android:id="@+id/btn_settings"
-            android:layout_width="320dp"
-            android:layout_height="wrap_content"
-            android:text="Settings" />
-    </LinearLayout>
+            <Button
+                android:id="@+id/btn_mode_stream"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="Stream to PC"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btn_mode_pc_stream"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="PC to phone stream"
+                android:layout_marginBottom="24dp" />
+
+            <Button
+                android:id="@+id/btn_settings"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="Settings" />
+        </LinearLayout>
+    </ScrollView>
 
     <LinearLayout
         android:id="@+id/proto_cooling"

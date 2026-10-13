@@ -28,6 +28,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
@@ -53,6 +54,7 @@ import com.fa26ai71.adas.inference.ModelAsset
 import com.fa26ai71.adas.inference.ModelSessionOpenResult
 import com.fa26ai71.adas.inference.OnnxSessionFactory
 import com.fa26ai71.adas.inference.UfldLaneRuntime
+import com.fa26ai71.adas.marking.ClrnetLaneRuntime
 import com.fa26ai71.adas.runtime.ThermalMonitor
 import org.json.JSONArray
 import org.json.JSONObject
@@ -66,9 +68,9 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.roundToInt
 
 class ProtoActivity : ComponentActivity(), SensorEventListener {
-    private enum class Mode { HOME, CAMERA, VIDEO, STREAM }
+    private enum class Mode { HOME, CAMERA, VIDEO, STREAM, PC_STREAM }
 
-    private lateinit var home: LinearLayout
+    private lateinit var home: ScrollView
     private lateinit var cooling: LinearLayout
     private lateinit var controls: LinearLayout
     private lateinit var preview: PreviewView
@@ -94,6 +96,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var loggedFrames = 0
     private var yoloSession: AutoCloseable? = null
     private var laneRuntime: UfldLaneRuntime? = null
+    private var clrnetRuntime: ClrnetLaneRuntime? = null
+    private var pcReceiver: PcStreamReceiver? = null
     private var cameraProvider: ProcessCameraProvider? = null
     private var videoReplay: VideoReplay? = null
     private var streamSender: StreamSender? = null
@@ -114,6 +118,14 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var adverse = false
     private var showMetrics = false
     private var simSpeedKmh = 0
+    private var demoSpeedCamera = false
+    private var laneCropTop = 0.17
+    private var preferClrnet = true
+    private var showTraffic = false
+    private var listenPort = 5601
+    private var lastThermalLogMs = 0L
+    private var lastSpeedSource: String? = null
+    private var activeLaneLabel = "ufld"
     private var lastVideoUri: Uri? = null
     private var gpsCsv: GpsCsvSpeed? = null
     private var thermalStatus = PowerManager.THERMAL_STATUS_NONE
@@ -194,6 +206,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         yHorizon = prefs().getFloat("y_horizon", 0.45f)
         adverse = prefs().getBoolean("adverse", false)
         simSpeedKmh = prefs().getInt("sim_speed", 0)
+        demoSpeedCamera = prefs().getBoolean("demo_speed_camera", false)
+        laneCropTop = prefs().getFloat("lane_crop_top", 0.17f).toDouble()
+        preferClrnet = prefs().getBoolean("prefer_clrnet", true)
+        showTraffic = prefs().getBoolean("show_traffic", false)
+        listenPort = prefs().getInt("listen_port", 5601)
         simBar.progress = simSpeedKmh
         simLabel.text = "SIM speed $simSpeedKmh km/h"
         prefs().getString("last_video", null)?.let { lastVideoUri = Uri.parse(it) }
@@ -204,6 +221,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             showVideoQuickPicks()
         }
         findViewById<Button>(R.id.btn_mode_stream).setOnClickListener { showStreamChooser() }
+        findViewById<Button>(R.id.btn_mode_pc_stream).setOnClickListener { startMode(Mode.PC_STREAM) }
         findViewById<Button>(R.id.btn_settings).setOnClickListener { showSettings() }
         findViewById<Button>(R.id.btn_stop_mode).setOnClickListener { stopMode() }
         findViewById<Button>(R.id.btn_screenshot).setOnClickListener { screenshot() }
@@ -216,7 +234,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 simSpeedKmh = progress
                 simLabel.text = "SIM speed $progress km/h"
-                if (fromUser) prefs().edit().putInt("sim_speed", progress).apply()
+                if (fromUser) {
+                    prefs().edit().putInt("sim_speed", progress).apply()
+                    if (mode == Mode.CAMERA || mode == Mode.PC_STREAM) pipeline?.setDemoSpeed(demoSpeedCamera, progress.toDouble())
+                }
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
@@ -307,6 +328,32 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                                 Log.e("AdasProto", "loadModels: lane unavailable ${lr.reasonCode} ${lr.detail}")
                             }
                         }
+                        val clrAsset = ModelAsset(
+                            "clrnet",
+                            "models/clrnet-r18.onnx",
+                            "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
+                            "clrnet-r18",
+                        )
+                        val tClr = SystemClock.elapsedRealtime()
+                        when (val cr = OnnxSessionFactory.open(assets, clrAsset, File(filesDir, "models"))) {
+                            is ModelSessionOpenResult.Ready -> {
+                                clrnetRuntime = ClrnetLaneRuntime(cr.session)
+                                Log.i("AdasProto", "loadModels: CLRNet ready in ${SystemClock.elapsedRealtime() - tClr} ms")
+                            }
+                            is ModelSessionOpenResult.Unavailable -> {
+                                Log.w("AdasProto", "loadModels: CLRNet unavailable ${cr.reasonCode} ${cr.detail}")
+                            }
+                        }
+                        if (preferClrnet && clrnetRuntime != null) {
+                            activeLaneLabel = "CLRNet"
+                        } else if (laneRuntime != null) {
+                            activeLaneLabel = "UFLD"
+                        } else if (clrnetRuntime != null) {
+                            activeLaneLabel = "CLRNet"
+                        } else {
+                            activeLaneLabel = "none"
+                        }
+                        Log.i("AdasProto", "loadModels: active lane preference=$activeLaneLabel preferClrnet=$preferClrnet")
                         val sizePrior = RangeSizePrior.fromJson(
                             assets.open("size_prior_v1.json").bufferedReader().use { it.readText() },
                         )
@@ -317,7 +364,18 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         Log.i("AdasProto", "loadModels: safe gap rule parsed")
                         pipeline = AdasPipeline(
                             YoloDetector(r.session, classNames, 320),
-                            laneRuntime, sizePrior, safeGap, bumperOffset, fyOverride, yHorizon, adverse,
+                            laneRuntime,
+                            clrnetRuntime,
+                            sizePrior,
+                            safeGap,
+                            bumperOffset,
+                            fyOverride,
+                            yHorizon,
+                            adverse,
+                            cropTopFraction = laneCropTop,
+                            preferClrnet = preferClrnet,
+                            demoSpeedEnabled = demoSpeedCamera,
+                            demoSpeedKmh = simSpeedKmh.toDouble(),
                         )
                         modelsReady = true
                         modelsLoading = false
@@ -404,34 +462,67 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             return EditText(this).apply { setText(value); box.addView(this) }
         }
         val hostPortEt = field("Stream host:port", "$host:$port")
+        val listenEt = field("PC stream listen port", listenPort.toString())
         val bumpEt = field("Camera-to-bumper offset m", bumperOffset.toString())
         val fyEt = field("fy override (blank=auto)", fyOverride?.toString() ?: "")
         val yhEt = field("y_horizon fraction", yHorizon.toString())
-        box.addView(TextView(this).apply { text = "Sim speed (km/h)" })
+        val cropEt = field("Lane crop top (0-0.6)", laneCropTop.toString())
+        box.addView(TextView(this).apply { text = "Demo / SIM speed (km/h)" })
         val simEt = EditText(this).apply { setText(simSpeedKmh.toString()); box.addView(this) }
-        val adv = android.widget.CheckBox(this).apply { text = "Adverse weather (2x gap)"; isChecked = adverse; box.addView(this) }
+        val demoCam = android.widget.CheckBox(this).apply {
+            text = "Demo speed (SIM) in CAMERA mode"; isChecked = demoSpeedCamera; box.addView(this)
+        }
+        val adv = android.widget.CheckBox(this).apply {
+            text = "Adverse weather (2x gap)"; isChecked = adverse; box.addView(this)
+        }
+        val traffic = android.widget.CheckBox(this).apply {
+            text = "Show traffic lights/signs"; isChecked = showTraffic; box.addView(this)
+        }
+        val clr = android.widget.CheckBox(this).apply {
+            text = "Lane model CLRNet (else UFLD)"; isChecked = preferClrnet; box.addView(this)
+        }
         android.app.AlertDialog.Builder(this).setTitle("Settings").setView(box)
             .setPositiveButton("Save") { _, _ ->
                 val hp = hostPortEt.text.toString().ifBlank { "127.0.0.1:5600" }
                 val parts = hp.split(":")
                 host = parts.getOrNull(0)?.ifBlank { "127.0.0.1" } ?: "127.0.0.1"
                 port = parts.getOrNull(1)?.toIntOrNull() ?: 5600
+                listenPort = listenEt.text.toString().toIntOrNull() ?: 5601
                 bumperOffset = bumpEt.text.toString().toDoubleOrNull() ?: 1.6
                 fyOverride = fyEt.text.toString().toDoubleOrNull()
                 yHorizon = yhEt.text.toString().toFloatOrNull() ?: 0.45f
+                laneCropTop = cropEt.text.toString().toDoubleOrNull()?.coerceIn(0.0, 0.6) ?: 0.17
                 simSpeedKmh = simEt.text.toString().toIntOrNull()?.coerceIn(0, 130) ?: simSpeedKmh
+                demoSpeedCamera = demoCam.isChecked
                 adverse = adv.isChecked
+                showTraffic = traffic.isChecked
+                preferClrnet = clr.isChecked
                 simBar.progress = simSpeedKmh
                 simLabel.text = "SIM speed $simSpeedKmh km/h"
                 prefs().edit()
                     .putString("host", host).putInt("port", port)
+                    .putInt("listen_port", listenPort)
                     .putFloat("bumper", bumperOffset.toFloat())
                     .putFloat("fy", (fyOverride ?: -1.0).toFloat())
                     .putFloat("y_horizon", yHorizon)
+                    .putFloat("lane_crop_top", laneCropTop.toFloat())
                     .putBoolean("adverse", adverse)
+                    .putBoolean("demo_speed_camera", demoSpeedCamera)
+                    .putBoolean("show_traffic", showTraffic)
+                    .putBoolean("prefer_clrnet", preferClrnet)
                     .putInt("sim_speed", simSpeedKmh)
                     .apply()
                 pipeline?.setAdverse(adverse)
+                pipeline?.setCropTopFraction(laneCropTop)
+                pipeline?.setPreferClrnet(preferClrnet)
+                pipeline?.setDemoSpeed(demoSpeedCamera && (mode == Mode.CAMERA || mode == Mode.PC_STREAM), simSpeedKmh.toDouble())
+                activeLaneLabel = when {
+                    preferClrnet && clrnetRuntime != null -> "CLRNet"
+                    laneRuntime != null -> "UFLD"
+                    clrnetRuntime != null -> "CLRNet"
+                    else -> "none"
+                }
+                Log.i("AdasProto", "settings: lane=$activeLaneLabel cropTop=$laneCropTop demoCam=$demoSpeedCamera")
             }.setNegativeButton("Cancel", null).show()
     }
 
@@ -455,7 +546,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val settings = JSONObject().put("host", host).put("port", port).put("bumper", bumperOffset)
             .put("adverse", adverse).put("y_horizon", yHorizon)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings)
-        startSensors()
+        if (m != Mode.PC_STREAM) startSensors()
         val loadNotice = when {
             modelsFailedReason != null -> modelsFailedReason
             modelsLoading -> {
@@ -473,14 +564,27 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             notice = loadNotice,
             noticeError = modelsFailedReason != null,
         )
+        pipeline?.setCropTopFraction(laneCropTop)
+        pipeline?.setPreferClrnet(preferClrnet)
+        pipeline?.setDemoSpeed(demoSpeedCamera && (m == Mode.CAMERA || m == Mode.PC_STREAM), simSpeedKmh.toDouble())
         when (m) {
-            Mode.CAMERA -> startCamera(stream = false)
+            Mode.CAMERA -> {
+                startCamera(stream = false)
+                if (demoSpeedCamera) {
+                    simBar.visibility = View.VISIBLE
+                    simLabel.visibility = View.VISIBLE
+                }
+            }
             Mode.VIDEO -> {
                 simBar.visibility = View.VISIBLE
                 simLabel.visibility = View.VISIBLE
                 videoView.visibility = View.VISIBLE
             }
             Mode.STREAM -> startStreamSender()
+            Mode.PC_STREAM -> {
+                videoView.visibility = View.VISIBLE
+                startPcReceiver()
+            }
             Mode.HOME -> {}
         }
     }
@@ -515,6 +619,53 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .setNeutralButton("GPS CSV") { _, _ -> pickGps.launch(arrayOf("*/*")) }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    private fun startPcReceiver() {
+        pcReceiver?.stop()
+        pcReceiver = PcStreamReceiver(
+            listenPort,
+            onFrame = { bmp, tNs ->
+                runOnUiThread { videoView.setImageBitmap(bmp) }
+                try {
+                    processFrame(bmp, tNs, videoMs = null, stream = false)
+                } catch (err: Throwable) {
+                    Log.e("AdasProto", "pc processFrame", err)
+                }
+                updatePcStreamStatus()
+            },
+            onGps = { speed, acc, tNs ->
+                pipeline?.onGps(speed, acc, tNs, source = "GPS(PC)")
+            },
+            onImu = { sensor, x, y, z, tNs ->
+                if (sensor == "accel") {
+                    pipeline?.onAccel(x, y, z, tNs)
+                }
+            },
+            onStatus = { msg ->
+                runOnUiThread {
+                    val st = pcReceiver?.stats()
+                    if (st != null && st.connected) {
+                        streamStatus.text = pcStatusText(st)
+                    } else {
+                        streamStatus.text = msg
+                    }
+                }
+            },
+        ).also { it.start() }
+        streamStatus.text = "listening :" + listenPort + " (adb forward tcp:" + listenPort + " tcp:" + listenPort + ")"
+    }
+
+    private fun pcStatusText(st: PcStreamStats): String =
+        "rx=%.1f proc=%.1f drop=%d %s".format(
+            st.rxFps, st.procFps, st.dropped,
+            if (st.connected) "connected" else "disconnected",
+        )
+
+    private fun updatePcStreamStatus() {
+        if (mode != Mode.PC_STREAM) return
+        val st = pcReceiver?.stats() ?: return
+        runOnUiThread { streamStatus.text = pcStatusText(st) }
     }
 
     private fun startStreamSender() {
@@ -605,6 +756,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         leadId: Int? = null,
         state: String = if (mode == Mode.HOME) "UNKNOWN" else overlay.state.state,
         speedKmh: Double? = null,
+        speedSource: String? = lastSpeedSource,
         requiredGapM: Double? = null,
         rangeM: Double? = null,
         marginM: Double? = null,
@@ -619,11 +771,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         leadId = leadId,
         state = state,
         speedKmh = speedKmh,
+        speedSource = speedSource,
         requiredGapM = requiredGapM,
         rangeM = rangeM,
         marginM = marginM,
         ttcS = ttcS,
         showMetrics = showMetrics,
+        showTraffic = showTraffic,
         fpsIn = fpsIn,
         fpsOut = fpsOut,
         detMs = detMs,
@@ -634,12 +788,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         batteryTempC = batteryTempC,
         batteryPct = batteryPct,
         throttle = lastDecision.reason,
-        modelLabel = "yolov8s 320 + ufld",
+        modelLabel = "yolov8s 320 + $activeLaneLabel",
         notice = notice,
         noticeError = noticeError,
         hudVisible = mode != Mode.HOME,
         srcW = srcW,
         srcH = srcH,
+        fitCenter = mode == Mode.VIDEO || mode == Mode.PC_STREAM,
     )
 
     private fun processFrame(bitmap: Bitmap, tNs: Long, videoMs: Long?, stream: Boolean) {
@@ -718,8 +873,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         try {
             if (videoMs != null) {
                 val sample = gpsCsv?.at(videoMs.toDouble())
-                if (sample != null) pipe.onGps(sample.speedMps, sample.speedAccMps, tNs)
+                if (sample != null) pipe.onGps(sample.speedMps, sample.speedAccMps, tNs, source = "GPS")
                 else pipe.setSimSpeed(simSpeedKmh.toDouble(), tNs)
+            } else if (demoSpeedCamera && (mode == Mode.CAMERA || mode == Mode.PC_STREAM)) {
+                pipe.setDemoSpeed(true, simSpeedKmh.toDouble())
             }
             laneFrameCounter++
             val runLane = laneFrameCounter % lastDecision.laneEveryNth == 0
@@ -747,6 +904,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 ).joinToString(","),
             )
             val sorted = totalMsHist.sorted()
+            lastSpeedSource = out.speedSource
+            if (out.laneModel.isNotBlank() && out.laneModel != "none") {
+                activeLaneLabel = out.laneModel
+            }
             val ov = metricsOverlay(
                 srcW = bitmap.width,
                 srcH = bitmap.height,
@@ -755,6 +916,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 leadId = out.lead?.id,
                 state = out.assessment.state,
                 speedKmh = out.speedMps?.times(3.6),
+                speedSource = out.speedSource,
                 requiredGapM = out.assessment.requiredGapM,
                 rangeM = out.assessment.rangeM,
                 marginM = out.assessment.marginM,
@@ -823,6 +985,17 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }
         val prev = lastDecision
         lastDecision = ThermalPolicy.decide(thermalStatus, batteryTempC, batteryPct, charging)
+        val nowMs = SystemClock.elapsedRealtime()
+        if (mode != Mode.HOME && nowMs - lastThermalLogMs >= 2000L) {
+            lastThermalLogMs = nowMs
+            runLogger?.thermalRow(
+                SystemClock.elapsedRealtimeNanos(),
+                thermalName(thermalStatus),
+                batteryTempC,
+                batteryPct,
+                lastDecision.targetFps,
+            )
+        }
         if (lastDecision.action == ThermalAction.STOP && mode != Mode.HOME) {
             runOnUiThread { showCooling(lastDecision.reason) }
             stopCaptureOnly()
@@ -879,6 +1052,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             loc.speed.toDouble(),
             if (loc.hasSpeedAccuracy()) loc.speedAccuracyMetersPerSecond.toDouble() else null,
             SystemClock.elapsedRealtimeNanos(),
+            source = "GPS",
         )
         lastGps = loc
     }
@@ -951,11 +1125,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun stopCaptureOnly() {
         videoReplay?.stop(); videoReplay = null
         cameraProvider?.unbindAll()
+        pcReceiver?.stop(); pcReceiver = null
     }
 
     private fun stopMode(keepHome: Boolean = true) {
         videoReplay?.stop(); videoReplay = null
         cameraProvider?.unbindAll()
+        pcReceiver?.stop(); pcReceiver = null
         streamSender?.stop(); streamSender = null
         runLogger?.close(); runLogger = null
         stopSensors()
@@ -990,6 +1166,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         runCatching { unregisterReceiver(batteryReceiver) }
         yoloSession?.close()
         laneRuntime = null
+        clrnetRuntime = null
         analysisExecutor.shutdownNow()
         loadExecutor.shutdownNow()
         guardExecutor.shutdownNow()

@@ -87,6 +87,11 @@ android {
     }
 
     sourceSets {
+        getByName("proto") {
+            // CLRNet-R18 from marking2 assets (models/clrnet-r18.onnx only via that tree).
+            // File lives at src/marking2/assets/models/clrnet-r18.onnx (gitignored *.onnx).
+            assets.srcDir("src/marking2/assets")
+        }
         getByName("testProto") {
             resources.srcDir("src/proto/assets")
             resources.srcDir("src/main/assets")

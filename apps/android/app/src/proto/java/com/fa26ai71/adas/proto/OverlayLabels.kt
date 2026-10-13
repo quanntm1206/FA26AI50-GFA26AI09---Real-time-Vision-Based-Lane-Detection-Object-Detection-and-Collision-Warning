@@ -16,17 +16,13 @@ object OverlayLabels {
     fun formatTrackLabel(className: String, id: Int, rangeM: Double?, sigmaM: Double?): String {
         return when {
             rangeM != null && sigmaM != null ->
-                "%s #%d %.1f±%.1f m".format(className, id, rangeM, sigmaM)
+                "%s #%d %.1f%s%.1f m".format(className, id, rangeM, "±", sigmaM)
             rangeM != null ->
                 "%s #%d %.1f m".format(className, id, rangeM)
             else -> "%s #%d".format(className, id)
         }
     }
 
-    /**
-     * Stagger label Y positions so overlapping labels (same approx y, overlapping x) separate.
-     * [desiredY] is the preferred baseline y for each label; returns adjusted y list.
-     */
     fun staggerYs(
         desiredY: FloatArray,
         boxLeft: FloatArray,
@@ -72,4 +68,12 @@ object OverlayLabels {
             parts += "rng=%.1fm".format(rangeM)
             marginM?.let { parts += "mrg=%.1fm".format(it) }
         }
-    
+        if (ttcS != null && ttcS > 0.0 && ttcS <= 20.0) {
+            parts += "TTC=%.1fs".format(ttcS)
+        }
+        return parts.joinToString("  ")
+    }
+
+    fun displayTtc(ttcS: Double?): Double? =
+        ttcS?.takeIf { it > 0.0 && it <= 20.0 }
+}

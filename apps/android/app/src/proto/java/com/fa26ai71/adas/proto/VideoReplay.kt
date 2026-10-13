@@ -15,6 +15,8 @@ import android.os.Handler
 import android.os.HandlerThread
 import android.util.Log
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
@@ -45,7 +47,6 @@ class VideoReplay(
     private fun decodeLoop() {
         val extractor = MediaExtractor()
         try {
-            // SAF content:// URIs: prefer MediaExtractor.setDataSource(context, uri, null)
             extractor.setDataSource(context, uri, null)
             var track = -1
             var format: MediaFormat? = null
@@ -63,7 +64,19 @@ class VideoReplay(
             val mime = format.getString(MediaFormat.KEY_MIME)!!
             val width = format.getInteger(MediaFormat.KEY_WIDTH)
             val height = format.getInteger(MediaFormat.KEY_HEIGHT)
-            val reader = ImageReader.newInstance(width, height, ImageFormat.YUV_420_888, 2)
+            val reader = ImageReader.newInstance(width, height, ImageFormat.YUV_420_888, 3)
+            val imageQueue = ArrayBlockingQueue<Image>(1)
+            val readerHandler = Handler(thread!!.looper)
+            reader.setOnImageAvailableListener({ r ->
+                try {
+                    val img = r.acquireLatestImage() ?: return@setOnImageAvailableListener
+                    val old = imageQueue.poll()
+                    old?.close()
+                    if (!imageQueue.offer(img)) img.close()
+                } catch (t: Throwable) {
+                    Log.e("AdasProto", "ImageReader listener", t)
+                }
+            }, readerHandler)
             val codec = MediaCodec.createDecoderByType(mime)
             codec.configure(format, reader.surface, null, 0)
             codec.start()
@@ -98,22 +111,33 @@ class VideoReplay(
                         try { Thread.sleep(sleepNs / 1_000_000L) } catch (_: InterruptedException) {}
                     }
                     val render = !busy.get()
-                    codec.releaseOutputBuffer(outIndex, render)
-                    if (render) {
-                        reader.acquireLatestImage()?.use { img ->
-                            val bmp = yuvToBitmap(img) ?: return@use
-                            busy.set(true)
-                            try {
-                                onFrame(bmp, System.nanoTime(), videoMs.toLong())
-                            } catch (t: Throwable) {
-                                Log.e("AdasProto", "video onFrame", t)
-                            } finally {
-                                busy.set(false)
+                    try {
+                        codec.releaseOutputBuffer(outIndex, render)
+                        if (render) {
+                            val img = imageQueue.poll(80, TimeUnit.MILLISECONDS)
+                            if (img != null) {
+                                img.use { image ->
+                                    val bmp = yuvToBitmap(image) ?: return@use
+                                    busy.set(true)
+                                    try {
+                                        onFrame(bmp, System.nanoTime(), videoMs.toLong())
+                                    } catch (t: Throwable) {
+                                        Log.e("AdasProto", "video onFrame", t)
+                                    } finally {
+                                        busy.set(false)
+                                    }
+                                }
                             }
                         }
+                    } catch (t: Throwable) {
+                        Log.e("AdasProto", "release/decode frame", t)
                     }
                     if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
                 }
+            }
+            while (true) {
+                val leftover = imageQueue.poll() ?: break
+                leftover.close()
             }
             codec.stop(); codec.release(); reader.close()
         } catch (t: Throwable) {
@@ -126,19 +150,35 @@ class VideoReplay(
 
     private fun yuvToBitmap(image: Image): Bitmap? {
         return try {
-            val yBuffer = image.planes[0].buffer
-            val uBuffer = image.planes[1].buffer
-            val vBuffer = image.planes[2].buffer
-            val ySize = yBuffer.remaining()
-            val uSize = uBuffer.remaining()
-            val vSize = vBuffer.remaining()
-            val nv21 = ByteArray(ySize + uSize + vSize)
-            yBuffer.get(nv21, 0, ySize)
-            vBuffer.get(nv21, ySize, vSize)
-            uBuffer.get(nv21, ySize + vSize, uSize)
-            val yuv = YuvImage(nv21, ImageFormat.NV21, image.width, image.height, null)
+            val crop = image.cropRect
+            val yPlane = image.planes[0]
+            val uPlane = image.planes[1]
+            val vPlane = image.planes[2]
+            val y = ByteArray(yPlane.buffer.remaining()).also { yPlane.buffer.get(it) }
+            val u = ByteArray(uPlane.buffer.remaining()).also { uPlane.buffer.get(it) }
+            val v = ByteArray(vPlane.buffer.remaining()).also { vPlane.buffer.get(it) }
+            val nv21 = Yuv420ToNv21.convert(
+                width = image.width,
+                height = image.height,
+                y = y,
+                yRowStride = yPlane.rowStride,
+                yPixelStride = yPlane.pixelStride,
+                u = u,
+                uRowStride = uPlane.rowStride,
+                uPixelStride = uPlane.pixelStride,
+                v = v,
+                vRowStride = vPlane.rowStride,
+                vPixelStride = vPlane.pixelStride,
+                cropLeft = crop.left,
+                cropTop = crop.top,
+                cropRight = crop.right,
+                cropBottom = crop.bottom,
+            )
+            val outW = crop.width()
+            val outH = crop.height()
+            val yuv = YuvImage(nv21, ImageFormat.NV21, outW, outH, null)
             val out = ByteArrayOutputStream()
-            yuv.compressToJpeg(Rect(0, 0, image.width, image.height), 90, out)
+            yuv.compressToJpeg(Rect(0, 0, outW, outH), 90, out)
             val bytes = out.toByteArray()
             android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
         } catch (t: Throwable) {

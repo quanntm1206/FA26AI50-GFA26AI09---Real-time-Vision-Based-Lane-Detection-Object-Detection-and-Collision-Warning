@@ -14,11 +14,13 @@ data class OverlayState(
     val leadId: Int? = null,
     val state: String = "UNKNOWN",
     val speedKmh: Double? = null,
+    val speedSource: String? = null,
     val requiredGapM: Double? = null,
     val rangeM: Double? = null,
     val marginM: Double? = null,
     val ttcS: Double? = null,
     val showMetrics: Boolean = false,
+    val showTraffic: Boolean = false,
     val fpsIn: Double = 0.0,
     val fpsOut: Double = 0.0,
     val detMs: Double = 0.0,
@@ -35,6 +37,7 @@ data class OverlayState(
     val hudVisible: Boolean = false,
     val srcW: Int = 1280,
     val srcH: Int = 720,
+    val fitCenter: Boolean = false,
 )
 
 class ProtoOverlayView @JvmOverloads constructor(
@@ -44,7 +47,7 @@ class ProtoOverlayView @JvmOverloads constructor(
         set(value) { field = value; postInvalidateOnAnimation() }
 
     private val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.GREEN }
-    private val leadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 6f; color = Color.YELLOW }
+    private val leadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 8f }
     private val lanePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = Color.CYAN }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 36f }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 28f }
@@ -55,28 +58,52 @@ class ProtoOverlayView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val s = state
-        val sx = width.toFloat() / s.srcW.coerceAtLeast(1)
-        val sy = height.toFloat() / s.srcH.coerceAtLeast(1)
         val top = paddingTop.toFloat()
         val left = paddingLeft.toFloat()
+        val vw = width
+        val vh = height
+        fun map(x: Float, y: Float): Pair<Float, Float> =
+            if (s.fitCenter) LaneCoords.fitCenter(x, y, s.srcW, s.srcH, vw, vh)
+            else LaneCoords.fillCenter(x, y, s.srcW, s.srcH, vw, vh)
         for (lane in s.lanes) {
             if (lane.size < 2) continue
             val path = Path()
-            path.moveTo(lane[0].first * sx, lane[0].second * sy)
-            for (i in 1 until lane.size) path.lineTo(lane[i].first * sx, lane[i].second * sy)
+            val p0 = map(lane[0].first, lane[0].second)
+            path.moveTo(p0.first, p0.second)
+            for (i in 1 until lane.size) {
+                val pi = map(lane[i].first, lane[i].second)
+                path.lineTo(pi.first, pi.second)
+            }
             canvas.drawPath(path, lanePaint)
         }
-        for (t in s.tracks) {
-            val p = if (t.id == s.leadId) leadPaint else boxPaint
-            val b = t.box
-            canvas.drawRect(b.x1 * sx, b.y1 * sy, b.x2 * sx, b.y2 * sy, p)
-            val rng = t.rangeM
-            val sig = t.rangeSigmaM
-            val label = if (rng != null) {
-                if (sig != null) "%s %d %.1f±%.1f m".format(b.className, t.id, rng, sig)
-                else "%s %d %.1f m".format(b.className, t.id, rng)
-            } else "%s %d".format(b.className, t.id)
-            canvas.drawText(label, b.x1 * sx, (b.y1 * sy - 8f).coerceAtLeast(top + 40f), small)
+        val visible = s.tracks.filter { OverlayLabels.shouldDraw(it.box.className, s.showTraffic) }
+        val desiredY = FloatArray(visible.size)
+        val boxLeft = FloatArray(visible.size)
+        val boxRight = FloatArray(visible.size)
+        for (i in visible.indices) {
+            val tr = visible[i]
+            val tl = map(tr.box.x1, tr.box.y1)
+            val br = map(tr.box.x2, tr.box.y2)
+            desiredY[i] = (tl.second - 8f).coerceAtLeast(top + 40f)
+            boxLeft[i] = tl.first
+            boxRight[i] = br.first
+        }
+        val labelY = OverlayLabels.staggerYs(desiredY, boxLeft, boxRight)
+        leadPaint.color = when (s.state) {
+            "SAFE" -> Color.rgb(40, 200, 80)
+            "TOO_CLOSE" -> Color.rgb(220, 40, 40)
+            "UNCERTAIN" -> Color.rgb(240, 192, 64)
+            else -> Color.YELLOW
+        }
+        for (i in visible.indices) {
+            val tr = visible[i]
+            val p = if (tr.id == s.leadId) leadPaint else boxPaint
+            val b = tr.box
+            val tl = map(b.x1, b.y1)
+            val br = map(b.x2, b.y2)
+            canvas.drawRect(tl.first, tl.second, br.first, br.second, p)
+            val label = OverlayLabels.formatTrackLabel(b.className, tr.id, tr.rangeM, tr.rangeSigmaM)
+            canvas.drawText(label, tl.first, labelY[i], small)
         }
         if (s.hudVisible) {
             barPaint.color = when (s.state) {
@@ -86,14 +113,11 @@ class ProtoOverlayView @JvmOverloads constructor(
                 else -> Color.rgb(60, 60, 60)
             }
             canvas.drawRect(0f, top, width.toFloat(), top + 72f, barPaint)
-            val parts = ArrayList<String>()
-            parts += s.state
-            s.speedKmh?.let { parts += "%.0f km/h".format(it) }
-            s.requiredGapM?.let { parts += "req=%.1fm".format(it) }
-            s.rangeM?.let { parts += "rng=%.1fm".format(it) }
-            s.marginM?.let { parts += "mrg=%.1fm".format(it) }
-            s.ttcS?.let { parts += "TTC=%.1fs".format(it) }
-            canvas.drawText(parts.joinToString("  "), left + 16f, top + 48f, textPaint)
+            val hud = OverlayLabels.formatHud(
+                s.state, s.speedKmh, s.speedSource, s.requiredGapM, s.rangeM, s.marginM,
+                OverlayLabels.displayTtc(s.ttcS),
+            )
+            canvas.drawText(hud, left + 16f, top + 48f, textPaint)
             if (s.showMetrics) {
                 val m = "in=%.1f out=%.1f det=%.0fms lane=%.0fms tot p50=%.0f p95=%.0f | %s bat=%.0fC %d%% thr=%s %s".format(
                     s.fpsIn, s.fpsOut, s.detMs, s.laneMs, s.totalP50, s.totalP95,
