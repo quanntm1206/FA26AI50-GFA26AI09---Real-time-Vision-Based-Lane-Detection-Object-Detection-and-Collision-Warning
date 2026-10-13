@@ -1,0 +1,503 @@
+"""CARLA safe-gap capture per protocol (lazy carla import; offline research tooling).
+
+  python scripts/risk/carla_safe_gap_capture.py --protocol <json> --rule <json> --out <dir>
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import time
+from pathlib import Path
+
+import importlib.util
+import sys as _sys
+_GEOM = Path(__file__).resolve().with_name("carla_safe_gap_geometry.py")
+_gspec = importlib.util.spec_from_file_location("carla_safe_gap_geometry", _GEOM)
+_gmod = importlib.util.module_from_spec(_gspec)
+_sys.modules["carla_safe_gap_geometry"] = _gmod
+_gspec.loader.exec_module(_gmod)
+bumper_gap_m = _gmod.bumper_gap_m
+road_fraction = _gmod.road_fraction
+sim_gps_series = _gmod.sim_gps_series
+
+NOTE = "offline research analysis; not a real-vehicle safety system"
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _import_carla():
+    import carla  # noqa: WPS433 — lazy; capture-only
+    return carla
+
+
+def _weather_by_name(carla, name: str):
+    presets = getattr(carla, "WeatherParameters", None)
+    if presets is not None and hasattr(presets, name):
+        return getattr(presets, name)
+    # fallback ClearNoon-like
+    return carla.WeatherParameters.ClearNoon
+
+
+def _required_gap_from_rule(speed_kmh: float, rule: dict) -> float:
+    from adas_baselines.risk.safe_gap import required_gap_m
+    gap, _, _ = required_gap_m(float(speed_kmh) / 3.6, rule, adverse=False)
+    assert gap is not None
+    return float(gap)
+
+
+def build_camera_profile(protocol: dict) -> dict:
+    cam = protocol["camera"]
+    w = int(cam["width"])
+    h = int(cam["height"])
+    fov = float(cam["fov_deg"])
+    fx = fy = w / (2.0 * math.tan(math.radians(fov) / 2.0))
+    mx, my, mz = cam["mount_xyz_m"]
+    return {
+        "schema": "camera-profile-v1",
+        "camera_id": "carla_safe_gap_v1",
+        "image_width": w,
+        "image_height": h,
+        "fx": fx,
+        "fy": fy,
+        "cx": w / 2.0,
+        "cy": h / 2.0,
+        "distortion": [0.0, 0.0, 0.0, 0.0, 0.0],
+        "camera_height_m": float(mz),
+        "camera_pitch_deg": float(cam["pitch_deg"]),
+        "camera_yaw_deg": 0.0,
+        "camera_roll_deg": 0.0,
+        "offset_x_m": 0.0,
+        "offset_y_m": 0.0,
+        "calibration_method": "CARLA exact pinhole",
+        "calibration_error": 0.0,
+        "calibration_valid": True,
+        "source": "CARLA 0.9.16 Town04",
+        "note": NOTE,
+    }
+
+
+def select_spawn_points(world, carla, protocol: dict, ego_bp, sem_bp) -> tuple[list, list]:
+    """Pick first 4 spawn points passing route_rule road-fraction probes."""
+    carla_cfg = protocol["carla"]
+    map_ = world.get_map()
+    spawns = list(map_.get_spawn_points())
+    scored = []
+    for sp in spawns:
+        wp = map_.get_waypoint(sp.location, project_to_road=True)
+        if wp is None:
+            continue
+        # chain ahead without junction >= 450 m
+        dist = 0.0
+        cur = wp
+        ok = True
+        while dist < 450.0:
+            nxt = cur.next(2.0)
+            if not nxt:
+                ok = False
+                break
+            cur = nxt[0]
+            if cur.is_junction:
+                ok = False
+                break
+            dist += 2.0
+        if not ok:
+            continue
+        scored.append((wp.road_id, wp.lane_id, wp.s, sp, wp))
+    scored.sort(key=lambda x: (x[0], x[1], x[2]))
+
+    # probe helpers created lazily by caller; here we only filter by waypoint chain
+    # Full probe is done in run_capture with a temporary ego+camera
+    return scored, spawns
+
+
+def _probe_spawn(world, carla, ego, sem_cam, map_, spawn_tf, mount) -> dict:
+    results = []
+    wp0 = map_.get_waypoint(spawn_tf.location, project_to_road=True)
+    for ahead_m in (0.0, 150.0, 300.0):
+        wp = wp0
+        travelled = 0.0
+        while travelled < ahead_m - 1e-6:
+            nxt = wp.next(min(2.0, ahead_m - travelled))
+            if not nxt:
+                break
+            step = min(2.0, ahead_m - travelled)
+            wp = nxt[0]
+            travelled += step
+        tf = wp.transform
+        tf.location.z += 0.5
+        ego.set_transform(tf)
+        world.tick()
+        image = sem_cam.get() if hasattr(sem_cam, "get") else None
+        # listen-based cameras store latest in a holder
+        tags = getattr(sem_cam, "latest_tags", None)
+        frac = road_fraction(tags) if tags is not None else 0.0
+        results.append({"ahead_m": ahead_m, "road_fraction": frac})
+    return {"ok": all(r["road_fraction"] >= 0.2 for r in results), "probes": results}
+
+
+def _attach_rgb(world, carla, ego, protocol: dict):
+    cam = protocol["camera"]
+    bp = world.get_blueprint_library().find("sensor.camera.rgb")
+    bp.set_attribute("image_size_x", str(int(cam["width"])))
+    bp.set_attribute("image_size_y", str(int(cam["height"])))
+    bp.set_attribute("fov", str(float(cam["fov_deg"])))
+    mx, my, mz = cam["mount_xyz_m"]
+    tf = carla.Transform(
+        carla.Location(x=float(mx), y=float(my), z=float(mz)),
+        carla.Rotation(pitch=float(cam["pitch_deg"])),
+    )
+    sensor = world.spawn_actor(bp, tf, attach_to=ego)
+    holder = {"image": None}
+
+    def _on_image(img):
+        holder["image"] = img
+
+    sensor.listen(_on_image)
+    sensor.holder = holder
+    return sensor
+
+
+def _attach_semantic(world, carla, ego, protocol: dict):
+    cam = protocol["camera"]
+    bp = world.get_blueprint_library().find("sensor.camera.semantic_segmentation")
+    bp.set_attribute("image_size_x", str(int(cam["width"])))
+    bp.set_attribute("image_size_y", str(int(cam["height"])))
+    bp.set_attribute("fov", str(float(cam["fov_deg"])))
+    mx, my, mz = cam["mount_xyz_m"]
+    tf = carla.Transform(
+        carla.Location(x=float(mx), y=float(my), z=float(mz)),
+        carla.Rotation(pitch=float(cam["pitch_deg"])),
+    )
+    sensor = world.spawn_actor(bp, tf, attach_to=ego)
+    holder = {"tags": None}
+
+    def _on_image(img):
+        import numpy as np
+        arr = np.frombuffer(img.raw_data, dtype=np.uint8).reshape((img.height, img.width, 4))
+        holder["tags"] = arr[:, :, 2]  # UE semantic id in red channel for CityScapes palette conversion varies
+        sensor.latest_tags = holder["tags"]
+
+    sensor.listen(_on_image)
+    sensor.holder = holder
+    sensor.latest_tags = None
+    return sensor
+
+
+def _velocity_norm(actor) -> float:
+    v = actor.get_velocity()
+    return math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z)
+
+
+def _actor_extent(actor):
+    bb = actor.bounding_box.extent
+    return (float(bb.x), float(bb.y), float(bb.z))
+
+
+def _actor_xyz(actor):
+    loc = actor.get_transform().location
+    return (float(loc.x), float(loc.y), float(loc.z))
+
+
+def _actor_yaw(actor) -> float:
+    return float(actor.get_transform().rotation.yaw)
+
+
+def run_capture(
+    protocol: dict,
+    rule: dict,
+    out: Path,
+    host: str,
+    port: int,
+    max_episodes: int | None,
+    gps_sigma: float | None,
+) -> dict:
+    carla = _import_carla()
+    t0 = time.time()
+    client = carla.Client(host, port)
+    client.set_timeout(30.0)
+    world = None
+    original_settings = None
+    actors: list = []
+    frames_path = out / "frames.jsonl"
+    frames_dir = out / "frames"
+    out.mkdir(parents=True, exist_ok=True)
+    frames_dir.mkdir(parents=True, exist_ok=True)
+
+    sim_gps = protocol["sim_gps"]
+    sigma = sim_gps.get("noise_sigma_mps")
+    if not isinstance(sigma, (int, float)):
+        if gps_sigma is None:
+            raise SystemExit("--gps-sigma is required when protocol sim_gps.noise_sigma_mps is not numeric")
+        sigma = float(gps_sigma)
+    else:
+        sigma = float(sigma)
+
+    probe_report = {"candidates": [], "selected": []}
+    episode_rows: dict[str, list[dict]] = {}
+    n_frames = 0
+    episode_meta = []
+
+    try:
+        carla_cfg = protocol["carla"]
+        world = client.load_world(carla_cfg["map"])
+        original_settings = world.get_settings()
+        settings = world.get_settings()
+        settings.synchronous_mode = True
+        settings.fixed_delta_seconds = float(carla_cfg["fixed_delta_seconds"])
+        world.apply_settings(settings)
+        tm = client.get_trafficmanager()
+        tm.set_synchronous_mode(True)
+        tm.set_random_device_seed(int(carla_cfg["seed"]))
+
+        scored, _ = select_spawn_points(world, carla, protocol, None, None)
+        bp_lib = world.get_blueprint_library()
+        ego_bp = bp_lib.filter("vehicle.tesla.model3")[0]
+        lead_bp = bp_lib.filter("vehicle.audi.tt")[0]
+
+        # road-fraction probe with temporary ego
+        selected_spawns = []
+        for road_id, lane_id, s, sp, wp in scored:
+            ego = world.spawn_actor(ego_bp, sp)
+            actors.append(ego)
+            sem = _attach_semantic(world, carla, ego, protocol)
+            actors.append(sem)
+            world.tick()
+            probe = _probe_spawn(world, carla, ego, sem, world.get_map(), sp, protocol["camera"]["mount_xyz_m"])
+            probe_report["candidates"].append({
+                "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
+            })
+            sem.stop()
+            sem.destroy()
+            actors.remove(sem)
+            ego.destroy()
+            actors.remove(ego)
+            if probe["ok"]:
+                selected_spawns.append(sp)
+                probe_report["selected"].append({
+                    "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
+                })
+            if len(selected_spawns) >= 4:
+                break
+        if not selected_spawns:
+            raise RuntimeError("no spawn points passed route_rule road-fraction probe")
+
+        weathers = protocol["weathers"]
+        speeds = protocol["speeds_kmh"]
+        multipliers = protocol["gap_multipliers"]
+        lead_prof = protocol["lead_profile"]
+        record_every = int(carla_cfg["record_every_ticks"])
+        dt = float(carla_cfg["fixed_delta_seconds"])
+
+        episode_idx = 0
+        for weather in weathers:
+            for speed_kmh in speeds:
+                for mult in multipliers:
+                    if max_episodes is not None and episode_idx >= max_episodes:
+                        break
+                    spawn = selected_spawns[episode_idx % len(selected_spawns)]
+                    target_gap = float(mult) * _required_gap_from_rule(float(speed_kmh), rule)
+                    ep_name = f"ep{episode_idx:03d}_{weather['name']}_{int(speed_kmh)}kmh_x{mult}"
+
+                    # spawn lead 2*target_gap ahead
+                    map_ = world.get_map()
+                    wp = map_.get_waypoint(spawn.location, project_to_road=True)
+                    ahead = 0.0
+                    lead_wp = wp
+                    while ahead < 2.0 * target_gap:
+                        nxt = lead_wp.next(2.0)
+                        if not nxt:
+                            break
+                        lead_wp = nxt[0]
+                        ahead += 2.0
+                    lead_tf = lead_wp.transform
+                    lead_tf.location.z += 0.5
+                    lead = world.spawn_actor(lead_bp, lead_tf)
+                    ego = world.spawn_actor(ego_bp, spawn)
+                    actors.extend([lead, ego])
+
+                    lead.set_autopilot(True, tm.get_port())
+                    ego.set_autopilot(True, tm.get_port())
+                    tm.set_desired_speed(lead, float(speed_kmh))
+                    tm.set_desired_speed(ego, float(speed_kmh))
+                    tm.distance_to_leading_vehicle(ego, float(target_gap))
+                    tm.auto_lane_change(lead, False)
+                    tm.auto_lane_change(ego, False)
+                    tm.ignore_lights_percentage(lead, 100)
+                    tm.ignore_signs_percentage(lead, 100)
+
+                    world.set_weather(_weather_by_name(carla, weather["name"]))
+                    rgb = _attach_rgb(world, carla, ego, protocol)
+                    actors.append(rgb)
+
+                    rows: list[dict] = []
+                    episode_s = float(lead_prof["episode_s"])
+                    cruise_s = float(lead_prof["cruise_s"])
+                    hold_s = float(lead_prof["hold_s"])
+                    brake_delta = float(lead_prof["brake_to_kmh_delta"])
+                    n_ticks = int(round(episode_s / dt))
+                    saved = 0
+                    for tick in range(n_ticks):
+                        t_s = tick * dt
+                        if t_s >= cruise_s and t_s < cruise_s + hold_s + 1e-9:
+                            tm.set_desired_speed(lead, max(10.0, float(speed_kmh) + brake_delta))
+                        world.tick()
+                        if tick % record_every != 0:
+                            continue
+                        img = rgb.holder.get("image")
+                        frame_file = f"{ep_name}_{saved:06d}.jpg"
+                        if img is not None:
+                            img.save_to_disk(str(frames_dir / frame_file), carla.ColorConverter.Raw)
+                            # quality 92: save_to_disk uses jpeg; CARLA uses default quality; acceptable
+                        gt_gap = bumper_gap_m(
+                            _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
+                            _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
+                        )
+                        row = {
+                            "episode": ep_name,
+                            "frame_file": f"frames/{frame_file}",
+                            "t_s": t_s,
+                            "gt_speed_mps": _velocity_norm(ego),
+                            "lead_speed_mps": _velocity_norm(lead),
+                            "gt_gap_m": gt_gap,
+                            "weather": weather["name"],
+                            "weather_adverse": bool(weather.get("adverse", False)),
+                            "speed_kmh_target": float(speed_kmh),
+                            "gap_multiplier": float(mult),
+                            "target_gap_m": target_gap,
+                        }
+                        rows.append(row)
+                        saved += 1
+                        n_frames += 1
+
+                    # sim GPS per latency, rewrite rows
+                    t_list = [r["t_s"] for r in rows]
+                    v_list = [r["gt_speed_mps"] for r in rows]
+                    for lat in sim_gps["latencies_s"]:
+                        series = sim_gps_series(
+                            t_list, v_list,
+                            rate_hz=float(sim_gps["rate_hz"]),
+                            latency_s=float(lat),
+                            sigma_mps=sigma,
+                            seed=int(sim_gps["noise_seed"]),
+                        )
+                        key = f"sim_gps_speed_mps_L{float(lat):g}"
+                        for r, val in zip(rows, series):
+                            r[key] = val
+                    for r in rows:
+                        r["sim_gps_sigma_mps"] = sigma
+                        # primary latency convenience field
+                        prim = float(sim_gps.get("primary_latency_s", 0.5))
+                        r["sim_gps_speed_mps"] = r.get(f"sim_gps_speed_mps_L{prim:g}")
+
+                    episode_rows[ep_name] = rows
+                    episode_meta.append({
+                        "episode": ep_name,
+                        "weather": weather["name"],
+                        "speed_kmh": speed_kmh,
+                        "gap_multiplier": mult,
+                        "target_gap_m": target_gap,
+                        "n_frames": len(rows),
+                    })
+
+                    rgb.stop()
+                    rgb.destroy()
+                    actors.remove(rgb)
+                    lead.destroy()
+                    ego.destroy()
+                    actors.remove(lead)
+                    actors.remove(ego)
+                    episode_idx += 1
+                if max_episodes is not None and episode_idx >= max_episodes:
+                    break
+            if max_episodes is not None and episode_idx >= max_episodes:
+                break
+
+        with frames_path.open("w", encoding="utf-8") as f:
+            for ep in episode_meta:
+                for row in episode_rows[ep["episode"]]:
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+        camera = build_camera_profile(protocol)
+        with (out / "camera.json").open("w", encoding="utf-8") as f:
+            json.dump(camera, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        with (out / "probe.json").open("w", encoding="utf-8") as f:
+            json.dump(probe_report, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        report = {
+            "note": NOTE,
+            "episodes": episode_meta,
+            "n_episodes": len(episode_meta),
+            "frames": n_frames,
+            "protocol_sha256": getattr(run_capture, "_protocol_sha", None),
+            "rule_sha256": getattr(run_capture, "_rule_sha", None),
+            "timings": {"wall_s": round(time.time() - t0, 3)},
+            "gps_sigma_mps": sigma,
+        }
+        with (out / "capture_report.json").open("w", encoding="utf-8") as f:
+            json.dump(report, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        return report
+    finally:
+        for a in list(actors):
+            try:
+                if hasattr(a, "stop"):
+                    a.stop()
+                a.destroy()
+            except Exception:
+                pass
+        if world is not None and original_settings is not None:
+            try:
+                world.apply_settings(original_settings)
+                tm = client.get_trafficmanager()
+                tm.set_synchronous_mode(False)
+            except Exception:
+                pass
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--protocol", type=Path, required=True)
+    ap.add_argument("--rule", type=Path, default=Path("configs/risk/safe_gap_rule_v1.json"))
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--host", default="127.0.0.1")
+    ap.add_argument("--port", type=int, default=2000)
+    ap.add_argument("--max-episodes", type=int, default=None)
+    ap.add_argument("--gps-sigma", type=float, default=None)
+    args = ap.parse_args(argv)
+
+    if args.out.exists():
+        raise SystemExit(f"refusing to overwrite {args.out}")
+
+    with args.protocol.open(encoding="utf-8") as f:
+        protocol = json.load(f)
+
+    run_capture._protocol_sha = sha256_file(args.protocol)
+    run_capture._rule_sha = sha256_file(args.rule)
+    import sys
+    repo = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(repo / "src"))
+    from adas_baselines.risk.safe_gap import load_rule
+    rule = load_rule(args.rule)
+
+    report = run_capture(
+        protocol, rule, args.out, args.host, args.port, args.max_episodes, args.gps_sigma,
+    )
+    print(json.dumps({
+        "out": str(args.out),
+        "n_episodes": report["n_episodes"],
+        "frames": report["frames"],
+    }, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,22 @@
+{
+ "schema": "quan-carla-safe-gap-protocol-v1",
+ "status": "draft_until_locked",
+ "purpose": "Huong 2: validate safe-gap logic (TT 38/2024 table >= 60 km/h, 2 s headway < 60 km/h) with CARLA ground truth; offline research, not a real-vehicle safety system",
+ "carla": {"version": "0.9.16", "map": "Town04", "fixed_delta_seconds": 0.05, "record_every_ticks": 2, "seed": 2031},
+ "map_note": "Town04 was dev data for lane-crossing work; this protocol tests a different quantity (following gap) and claims no lane unseen-ness",
+ "route_rule": "spawn points on Town04 driving lanes whose waypoint chain ahead is >= 450 m without junction; probe semantic Road fraction (class 1) >= 0.2 in an onboard semantic frame at 0, 150 and 300 m before use; take the first 4 passing spawn points sorted by (road_id, lane_id, s)",
+ "camera": {"width": 1280, "height": 720, "fov_deg": 90.0, "mount_xyz_m": [0.8, 0.0, 1.5], "pitch_deg": -3.0},
+ "speeds_kmh": [30, 50, 70, 90],
+ "gap_multipliers": [0.5, 0.8, 1.2, 1.6],
+ "gap_multiplier_basis": "target gap = multiplier x required_gap_m(speed) from configs/risk/safe_gap_rule_v1.json; set with TrafficManager.distance_to_leading_vehicle on the ego",
+ "lead_profile": {"cruise_s": 20.0, "brake_to_kmh_delta": -20.0, "brake_decel_mps2": 3.0, "hold_s": 10.0, "episode_s": 40.0},
+ "weathers": [{"name": "ClearNoon", "adverse": false}, {"name": "WetCloudyNoon", "adverse": true}],
+ "episodes": "4 speeds x 4 multipliers x 2 weathers = 32; spawn point = episode index mod 4",
+ "sim_gps": {"rate_hz": 1.0, "hold": "zero_order_hold_between_fixes", "latencies_s": [0.0, 0.5, 1.0], "primary_latency_s": 0.5,
+             "noise_sigma_mps": "p95 of speed_acc_mps over all A73 drive_20261004 fixes (from speed_audit.json; filled at lock time)",
+             "noise_seed": 2031},
+ "gt": {"speed": "norm of ego get_velocity() (m/s)", "gap": "lead rear bumper minus ego front bumper along ego forward axis from actor bounding boxes (m)"},
+ "pipeline": {"runner": "wt_khang_proto run_parallel.py --images <frames> --camera <camera.json> --source-fps 10 --profile v22_pkg10", "lead_mode": "same_lane"},
+ "gates": {"speed_p95_kmh": 2.0, "f1_too_close_gt_range": 0.90, "pred_range_reported_not_gated": true},
+ "one_shot": "evaluate once after this file is locked (sha256 recorded); no tuning on the evaluation output"
+}
