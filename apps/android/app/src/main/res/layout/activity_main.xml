@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black"
+    android:keepScreenOn="true">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/preview_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/camera_preview_description" />
+
+    <com.fa26ai71.adas.teach.LaneOverlayView
+        android:id="@+id/overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no" />
+
+    <TextView
+        android:id="@+id/banner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|center_horizontal"
+        android:layout_marginTop="10dp"
+        android:background="#444444"
+        android:paddingHorizontal="22dp"
+        android:paddingVertical="8dp"
+        android:text="@string/starting"
+        android:textColor="@android:color/white"
+        android:textSize="26sp"
+        android:textStyle="bold" />
+
+    <ScrollView
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_gravity="end"
+        android:background="#88000000"
+        android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:padding="4dp">
+
+        <Button android:id="@+id/btn_teach_left" style="@style/LaneButton" android:text="@string/btn_teach_left" />
+        <Button android:id="@+id/btn_teach_center" style="@style/LaneButton" android:text="@string/btn_teach_center" />
+        <Button android:id="@+id/btn_teach_right" style="@style/LaneButton" android:text="@string/btn_teach_right" />
+        <Button android:id="@+id/btn_record" style="@style/LaneButton" android:text="@string/btn_record" />
+        <Button android:id="@+id/btn_storage" style="@style/LaneButton" android:text="@string/btn_storage" />
+        <Button android:id="@+id/btn_model" style="@style/LaneButton" android:text="@string/btn_model" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btn_crop_up" style="@style/LaneButtonSmall" android:text="@string/btn_crop_up" />
+            <Button android:id="@+id/btn_crop_down" style="@style/LaneButtonSmall" android:text="@string/btn_crop_down" />
+        </LinearLayout>
+    </LinearLayout>
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginEnd="150dp"
+        android:background="#99000000"
+        android:padding="6dp"
+        android:textColor="@android:color/white"
+        android:textSize="12sp" />
+</FrameLayout>

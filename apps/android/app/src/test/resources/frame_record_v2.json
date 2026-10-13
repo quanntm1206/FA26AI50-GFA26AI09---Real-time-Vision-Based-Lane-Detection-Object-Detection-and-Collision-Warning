@@ -1,0 +1,85 @@
+{
+  "frame_id": "000007",
+  "timestamp_ns": 1250000000,
+  "timing": {
+    "preprocess_ms": 1.0,
+    "inference_ms": 5.0,
+    "postprocess_ms": 2.0,
+    "total_ms": 8.0,
+    "fps": null,
+    "peak_vram_mb": null
+  },
+  "range_aux_estimates": [
+    {
+      "track_id": "track-7",
+      "broad_class": "car",
+      "size_family": "passenger_car",
+      "size_family_confidence": 0.82,
+      "dimensions_m": [4.5, 1.8, 1.5],
+      "dimensions_sigma_m": [0.3, 0.15, 0.12],
+      "yaw_deg": 12.0,
+      "yaw_sigma_deg": 3.0,
+      "contact_point_px": [640.0, 700.0],
+      "contact_point_sigma_px": 2.5,
+      "timestamp_ns": 1250000000
+    }
+  ],
+  "geometric_ranges": [
+    {
+      "track_id": "track-7",
+      "range_longitudinal_m": 18.2,
+      "range_lateral_m": -0.4,
+      "range_sigma_m": 0.9,
+      "size_range_m": 18.8,
+      "ground_plane_range_m": 17.9,
+      "temporal_range_m": 18.1,
+      "valid_cues": ["size", "ground_plane", "temporal"],
+      "confidence": 0.86,
+      "stale": false,
+      "reason_codes": [],
+      "timestamp_ns": 1250000000
+    }
+  ],
+  "track_lane_relations": [
+    {
+      "track_id": "track-7",
+      "relation": "SAME_LANE",
+      "lane_interval_m": [-1.75, 1.75],
+      "current_lateral_interval_m": [-1.2, 0.4],
+      "predicted_lateral_interval_m": [-1.0, 0.6],
+      "prediction_horizon_s": 2.0,
+      "freshness_ms": 40.0,
+      "uncertainty_m": 0.1,
+      "reason_codes": ["FOOTPRINT_OVERLAPS_EGO_LANE"],
+      "timestamp_ns": 1250000000
+    }
+  ],
+  "lane_position": {
+    "lane_width_m": 3.5,
+    "center_offset_m": 0.28,
+    "left_clearance_m": 0.57,
+    "right_clearance_m": 1.13,
+    "left_intrusion_m": 0.0,
+    "right_intrusion_m": 0.0,
+    "correction_to_center_m": -0.28,
+    "heading_error_deg": 1.2,
+    "lateral_velocity_mps": 0.08,
+    "time_to_lane_crossing_s": 7.1,
+    "uncertainty_m": 0.04,
+    "state": "CENTERED",
+    "reason_codes": [],
+    "timestamp_ns": 1250000000
+  },
+  "lane_alert": {
+    "side": "left",
+    "position_severity": "approaching",
+    "legal_severity": "none",
+    "intrusion_cm": 0.0,
+    "correction_direction": "right",
+    "correction_cm_rounded": 30,
+    "audio_allowed": false,
+    "haptic_allowed": false,
+    "reason_codes": []
+  },
+  "contract_version": "2.0"
+}
