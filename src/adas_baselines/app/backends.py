@@ -32,6 +32,8 @@ class FrameResult:
     corridor_row: dict | None = None
     risk_rows: list[dict] = field(default_factory=list)
     stage_ms: dict = field(default_factory=dict)
+    # sender clock (phone / simulator) of the source frame; sensor (GPS/IMU) timestamps use this clock
+    src_t_ns: int | None = None
 
 
 class PerceptionBackend(ABC):
@@ -111,6 +113,7 @@ class FakeBackend(PerceptionBackend):
                     corridor_row=None,
                     risk_rows=[risk],
                     stage_ms={"fake": round(dt_ms, 3)},
+                    src_t_ns=int(fr.t_ns),
                 )
                 if self.sleep_s > 0:
                     time.sleep(self.sleep_s)
@@ -252,7 +255,7 @@ class KhangBackend(PerceptionBackend):
                     fid_str = str(id_map.get(fid_int, fid_int))
                     # pop: rows of a fused frame are complete once the inner callback returned
                     streams = bufs.pop(fid_str, None) or bufs.pop(str(fid_int), None) or {}
-                    src_fid, _src_t = src_by_index.pop(fid_int, (fid_int, 0))
+                    src_fid, src_t = src_by_index.pop(fid_int, (fid_int, None))
                     track_rows = []
                     for row in streams.get("track") or []:
                         dets = row.get("detections") or []
@@ -277,6 +280,7 @@ class KhangBackend(PerceptionBackend):
                     result = FrameResult(
                         frame_id=src_fid,
                         t_ns=t_ns,
+                        src_t_ns=src_t,
                         track_rows=track_rows,
                         lane_row=lane_row,
                         corridor_row=corridor_row,

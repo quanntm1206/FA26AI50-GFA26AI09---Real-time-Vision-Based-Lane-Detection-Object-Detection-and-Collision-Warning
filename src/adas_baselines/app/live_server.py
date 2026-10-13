@@ -247,7 +247,8 @@ class LiveApp:
 
     def _on_result(self, result: FrameResult) -> None:
         now = time.perf_counter()
-        speed = self.speed.speed(result.t_ns)
+        # GPS/IMU timestamps come from the sender clock -> query speed on that clock (pipeline clock is unrelated)
+        speed = self.speed.speed(result.src_t_ns if result.src_t_ns is not None else result.t_ns)
         gap = self.gap_engine.step(
             result.frame_id,
             result.t_ns,

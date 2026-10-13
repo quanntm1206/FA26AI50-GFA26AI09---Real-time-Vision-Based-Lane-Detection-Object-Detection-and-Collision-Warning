@@ -91,7 +91,18 @@ def setup_sync_world(client, protocol: dict) -> SyncWorld:
     """Load the protocol map and switch world + traffic manager to synchronous mode."""
     carla = _import_carla()
     cfg = protocol["carla"]
-    world = client.load_world(cfg["map"])
+    client.set_timeout(120.0)
+    world = client.get_world()
+    # an interrupted previous client can leave the server in synchronous mode (load_world then times out
+    # waiting for a tick): go back to async first, and reuse the world when the map is already loaded
+    settings = world.get_settings()
+    if settings.synchronous_mode:
+        settings.synchronous_mode = False
+        settings.fixed_delta_seconds = None
+        world.apply_settings(settings)
+        client.get_trafficmanager().set_synchronous_mode(False)
+    if not world.get_map().name.split("/")[-1].startswith(str(cfg["map"])):
+        world = client.load_world(cfg["map"])
     original = world.get_settings()
     settings = world.get_settings()
     settings.synchronous_mode = True
