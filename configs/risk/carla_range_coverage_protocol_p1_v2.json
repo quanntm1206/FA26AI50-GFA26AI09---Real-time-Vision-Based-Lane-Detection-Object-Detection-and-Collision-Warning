@@ -1,6 +1,6 @@
 {
  "schema": "quan-carla-range-coverage-protocol-v1",
- "status": "draft",
+ "status": "locked",
  "purpose": "P1 v2: raise far-range (40-80 m) lead coverage via image-space ego-lane lead selection (hybrid_img). Choose selection on DEV grid; evaluate once on a NEW capture_v5. Offline research, not a real-vehicle safety system",
  "dev": {
   "capture": "C:/safegap_carla/capture_v2 (dev only; same as v1) plus perception runs with lane_frames + track_frames",
@@ -31,17 +31,24 @@
     3
    ]
   },
-  "selection": "TBD by dev grid",
+  "selection": {
+   "lead_mode": "hybrid_img",
+   "margin_frac": 0.2,
+   "corridor_max_m": 40.0,
+   "lead_hold_s": 2.0,
+   "source_fps": 0,
+   "pred_k": 0.0
+  },
   "selection_metric": "TOO_CLOSE F1 with camera (predicted) range and fused speed at 0.5 s latency; tie-break: lead coverage 40-80 m then 0-40 m",
-  "selection_output": "artifacts/risk/safe_gap_20261013/p1_dev_grid_v2.json, written before capture_v5 is evaluated",
+  "selection_output": "artifacts/risk/safe_gap_20261013/p1_selection_v2.json (dev F1 0.8908, cov 0-40 0.9843, cov 40-80 0.7039)",
   "candidates_note": "hybrid_img adds image-lane fallback beyond corridor_max_m; margin_frac expands ego image corridor; lead_hold_s sticky-lead seconds (grid: hold>0 only on hybrid_img m0.2 c40)"
  },
  "test": {
-  "capture": "capture_v5 (new, never seen)",
-  "test_capture": "capture_v5 (new, never seen)",
+  "capture": "C:/safegap_carla/capture_v5 (new, never seen)",
+  "test_capture": "C:/safegap_carla/capture_v5 (new, never seen)",
   "speed_source": "fused (protocol v3 locked params)",
   "range_offset_m": 1.625,
-  "capture_protocol": "configs/risk/carla_safe_gap_protocol_v4.json (camera_pitch sign fixed in capture script)"
+  "capture_protocol": "configs/risk/carla_safe_gap_protocol_v5.json"
  },
  "gates": {
   "lead_coverage_0_40m": 0.8,
