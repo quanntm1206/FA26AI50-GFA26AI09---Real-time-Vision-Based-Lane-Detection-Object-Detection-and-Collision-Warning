@@ -84,6 +84,22 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
+def _write_jpeg(img, dest: Path, quality: int = 92) -> None:
+    """Encode a CARLA BGRA camera image as a real JPEG (save_to_disk writes PNG data regardless of the .jpg suffix)."""
+    import cv2
+    import numpy as np
+    arr = np.frombuffer(img.raw_data, dtype=np.uint8).reshape((img.height, img.width, 4))[:, :, :3]
+    ok, buf = cv2.imencode(".jpg", arr, [cv2.IMWRITE_JPEG_QUALITY, quality])
+    if not ok:
+        raise RuntimeError(f"jpeg encode failed for {dest}")
+    dest.write_bytes(buf.tobytes())
+
+
+def _free_gb(path: Path) -> float:
+    import shutil
+    return shutil.disk_usage(path).free / 1e9
+
+
 def _import_carla():
     import carla  # noqa: WPS433 — lazy; capture-only
     return carla
@@ -362,6 +378,8 @@ def run_capture(
                 for mult in multipliers:
                     if max_episodes is not None and episode_idx >= max_episodes:
                         break
+                    if _free_gb(out) < 3.0:
+                        raise RuntimeError(f"less than 3 GB free at {out}; stopping before episode {episode_idx}")
                     spawn = selected_spawns[episode_idx % len(selected_spawns)]
                     target_gap = float(mult) * _required_gap_from_rule(float(speed_kmh), rule)
                     ep_name = f"ep{episode_idx:03d}_{weather['name']}_{int(speed_kmh)}kmh_x{mult}"
@@ -425,8 +443,7 @@ def run_capture(
                         frame_name = f"{saved:06d}.jpg"
                         frame_rel = f"frames/{ep_name}/{frame_name}"
                         dest = ep_dir / frame_name
-                        img.save_to_disk(str(dest), carla.ColorConverter.Raw)
-                        # quality 92: save_to_disk uses jpeg; CARLA uses default quality; acceptable
+                        _write_jpeg(img, dest)
                         if not dest.is_file():
                             raise RuntimeError(f"failed to save frame image: {dest}")
                         gt_gap = bumper_gap_m(
@@ -472,6 +489,9 @@ def run_capture(
                         r["sim_gps_speed_mps"] = r.get(f"sim_gps_speed_mps_L{prim:g}")
 
                     episode_rows[ep_name] = rows
+                    with frames_path.open("a", encoding="utf-8") as f:  # incremental: completed episodes survive a crash
+                        for row in rows:
+                            f.write(json.dumps(row, ensure_ascii=False) + "\n")
                     episode_meta.append({
                         "episode": ep_name,
                         "weather": weather["name"],
@@ -495,10 +515,6 @@ def run_capture(
             if max_episodes is not None and episode_idx >= max_episodes:
                 break
 
-        with frames_path.open("w", encoding="utf-8") as f:
-            for ep in episode_meta:
-                for row in episode_rows[ep["episode"]]:
-                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
         camera = build_camera_profile(protocol)
         with (out / "camera.json").open("w", encoding="utf-8") as f:
