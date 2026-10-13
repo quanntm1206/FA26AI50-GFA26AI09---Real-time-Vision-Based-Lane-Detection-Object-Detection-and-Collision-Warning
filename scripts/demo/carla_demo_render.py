@@ -338,6 +338,7 @@ def render_episode(
     range_offset_m: float,
     fps: float,
     max_frames: int | None = None,
+    lead_mode: str = "hybrid_img",
 ) -> dict:
     import cv2
     from adas_baselines.app import overlay
@@ -345,7 +346,7 @@ def render_episode(
 
     out_dir.mkdir(parents=True, exist_ok=True)
     adverse = bool(rows[0].get("weather_adverse", False)) if rows else False
-    engine = GapEngine(rule_path=rule_path, adverse=adverse, k=0.0)
+    engine = GapEngine(rule_path=rule_path, adverse=adverse, k=0.0, lead_mode=lead_mode)
     fus_ep, fus_fid = fusion
 
     writer = None
@@ -371,6 +372,8 @@ def render_episode(
             v, sig, src, last_zoh = speed_for(row, frow, last_zoh)
             gap = engine.step(
                 n_frames, fres.t_ns, fres.risk_rows, fres.corridor_row, (v, sig, src),
+                track_rows=fres.track_rows,
+                lane_row=fres.lane_row,
                 range_offset_m=range_offset_m,
             )
             gt = gt_assess(row, rule)
@@ -487,6 +490,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--range-offset-m", type=float, default=1.625)
     ap.add_argument("--fps", type=float, default=10.0)
     ap.add_argument("--max-frames", type=int, default=None, help="optional per-episode frame cap (debug)")
+    ap.add_argument("--lead-mode", choices=("hybrid", "hybrid_img"), default="hybrid_img")
     return ap
 
 
@@ -516,6 +520,7 @@ def main(argv: list[str] | None = None) -> int:
         s = render_episode(
             ep, capture[ep], args.capture, runs, run_dir, fusion, rule, args.rule,
             args.out / ep, args.range_offset_m, args.fps, args.max_frames,
+            lead_mode=args.lead_mode,
         )
         summaries.append(s)
         print(f"{ep}: frames={s['frames']} agreement={s['agreement_rate']} coverage={s['coverage']}")

@@ -4,7 +4,13 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from pathlib import Path
 
-from adas_baselines.risk.safe_gap import assess, load_rule, select_lead_hybrid
+from adas_baselines.risk.safe_gap import (
+    LeadHold,
+    assess,
+    load_rule,
+    select_lead_hybrid,
+    select_lead_hybrid_img,
+)
 
 DEFAULT_RULE = str(Path(__file__).resolve().parents[3] / "configs" / "risk" / "safe_gap_rule_v2.json")
 
@@ -27,15 +33,30 @@ class GapEngine:
         rule_path: str | Path = DEFAULT_RULE,
         adverse: bool = False,
         k: float = 0.0,
+        lead_mode: str = "hybrid_img",
+        margin_frac: float = 0.2,
+        corridor_max_m: float = 40.0,
+        lead_hold_s: float = 2.0,
     ) -> None:
+        if lead_mode not in ("hybrid", "hybrid_img"):
+            raise ValueError(f"unsupported lead_mode: {lead_mode}")
         self.rule = load_rule(rule_path)
         self.adverse = bool(adverse)
         self.k = float(k)
+        self.lead_mode = str(lead_mode)
+        self.margin_frac = float(margin_frac)
+        self.corridor_max_m = float(corridor_max_m)
+        self.lead_hold_s = float(lead_hold_s)
+        self._lead_hold = LeadHold(hold_s=self.lead_hold_s)
         # track_id -> deque of (t_ns, range_m)
         self._range_hist: dict[str, deque[tuple[int, float]]] = defaultdict(deque)
 
     def set_adverse(self, on: bool) -> None:
         self.adverse = bool(on)
+
+    def reset_lead_hold(self) -> None:
+        """Clear sticky lead state (call on new client session)."""
+        self._lead_hold.reset()
 
     def _ttc_from_risk(self, lead: dict | None) -> float | None:
         if not lead:
@@ -64,6 +85,27 @@ class GapEngine:
             hist.popleft()
         return _sanitize_ttc(ttc)
 
+    def _select_lead(
+        self,
+        risk_rows: list[dict],
+        corridor_row: dict | None,
+        track_rows: list[dict] | None,
+        lane_row: dict | None,
+        t_ns: int,
+    ) -> tuple[dict | None, list[str]]:
+        if self.lead_mode == "hybrid":
+            return select_lead_hybrid(risk_rows or [], corridor_row, int(t_ns))
+        track_frame = {"detections": list(track_rows or [])}
+        return select_lead_hybrid_img(
+            risk_rows or [],
+            corridor_row,
+            track_frame,
+            lane_row,
+            int(t_ns),
+            margin_frac=self.margin_frac,
+            corridor_max_m=self.corridor_max_m,
+        )
+
     def step(
         self,
         frame_id: int,
@@ -72,10 +114,20 @@ class GapEngine:
         corridor_row: dict | None,
         speed: tuple[float | None, float | None, str],
         *,
+        track_rows: list[dict] | None = None,
+        lane_row: dict | None = None,
         range_offset_m: float = 0.0,
     ) -> dict:
         v_mps, sigma_mps, speed_source = speed
-        lead, lead_reasons = select_lead_hybrid(risk_rows or [], corridor_row, int(t_ns))
+        lead, lead_reasons = self._select_lead(
+            risk_rows or [], corridor_row, track_rows, lane_row, int(t_ns)
+        )
+        lead_reasons = list(lead_reasons or [])
+        if self.lead_hold_s > 0.0:
+            lead, hold_reasons = self._lead_hold.update(lead, risk_rows or [], int(t_ns))
+            for r in hold_reasons or []:
+                if r not in lead_reasons:
+                    lead_reasons.append(r)
         if lead is None:
             range_m = None
             range_sigma = None
@@ -128,4 +180,5 @@ class GapEngine:
             "reason_codes": list(result.get("reason_codes") or []),
             "ttc_s": ttc,
             "lead_reasons": list(lead_reasons or []),
+            "lead_mode": self.lead_mode,
         }

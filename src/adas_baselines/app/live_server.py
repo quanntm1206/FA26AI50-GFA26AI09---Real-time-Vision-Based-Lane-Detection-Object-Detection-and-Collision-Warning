@@ -110,6 +110,7 @@ class LiveApp:
         khang_args: list[str] | None = None,
         host: str = "0.0.0.0",
         fake_sleep_s: float = 0.02,
+        lead_mode: str = "hybrid_img",
     ) -> None:
         self.backend_name = backend
         self.tcp_port = int(tcp_port)
@@ -118,9 +119,10 @@ class LiveApp:
         self.khang_args = list(khang_args or [])
         self.host = host
         self.fake_sleep_s = float(fake_sleep_s)
+        self.lead_mode = str(lead_mode)
         self._stop = threading.Event()
         self.speed = LiveSpeed()
-        self.gap_engine = GapEngine()
+        self.gap_engine = GapEngine(lead_mode=self.lead_mode)
         self.frame_q: queue.Queue = queue.Queue(maxsize=2)
         self.dropped_frames = 0
         self._frames_by_id: dict[int, tuple[np.ndarray, float, dict]] = {}
@@ -177,6 +179,7 @@ class LiveApp:
         self._n_in = 0
         self._n_results = 0
         self.dropped_frames = 0
+        self.gap_engine.reset_lead_hold()
 
     def _enqueue_frame(self, frame_id: int, t_ns: int, rgb: np.ndarray, recv_t: float, gt: dict) -> None:
         item = (frame_id, t_ns, rgb, recv_t, gt)
@@ -246,7 +249,13 @@ class LiveApp:
         now = time.perf_counter()
         speed = self.speed.speed(result.t_ns)
         gap = self.gap_engine.step(
-            result.frame_id, result.t_ns, result.risk_rows, result.corridor_row, speed
+            result.frame_id,
+            result.t_ns,
+            result.risk_rows,
+            result.corridor_row,
+            speed,
+            track_rows=result.track_rows,
+            lane_row=result.lane_row,
         )
         recv_t = None
         gt: dict = {}
@@ -685,6 +694,7 @@ def build_argparser() -> argparse.ArgumentParser:
     ap.add_argument("--record-dir", type=Path, default=Path("C:/adas_demo/sessions"))
     ap.add_argument("--khang-args", type=str, default="", help="extra argv for KhangBackend")
     ap.add_argument("--host", default="0.0.0.0")
+    ap.add_argument("--lead-mode", choices=("hybrid", "hybrid_img"), default="hybrid_img")
     return ap
 
 
@@ -698,6 +708,7 @@ def main(argv: list[str] | None = None) -> int:
         record_dir=args.record_dir,
         khang_args=khang,
         host=args.host,
+        lead_mode=args.lead_mode,
     )
 
     def _sig(*_a):
