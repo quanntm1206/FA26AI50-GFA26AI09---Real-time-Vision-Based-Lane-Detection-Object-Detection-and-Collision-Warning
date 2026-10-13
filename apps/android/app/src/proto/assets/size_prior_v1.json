@@ -1,0 +1,100 @@
+{
+  "schema": "size-prior-v1",
+  "status": "filled",
+  "owner": "Khang",
+  "use": "object_length/width/height_m and dimension_sigma_m inputs of adas_baselines.depth.geometric.estimate_size_range",
+  "rules": [
+    "every value must be a positive number in metres; sigma = 1 standard deviation of the class population, not a guess",
+    "citation must name a verifiable source (dataset statistics such as KITTI/nuScenes 3D box stats, or a published standard) with URL and access date",
+    "do NOT tune priors on the CARLA evaluation set used for distance_eval.json"
+  ],
+  "classes": {
+    "car": {
+      "length_m": 3.9526,
+      "width_m": 1.6424,
+      "height_m": 1.5884,
+      "sigma_m": 0.2668,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; n = 25529 (accessed 2026-10-08)"
+    },
+    "truck": {
+      "length_m": 9.7395,
+      "width_m": 2.5903,
+      "height_m": 3.2128,
+      "sigma_m": 0.4144,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; n = 919 (accessed 2026-10-08)"
+    },
+    "bus": {
+      "length_m": 11.1886,
+      "width_m": 2.9405,
+      "height_m": 3.4703,
+      "sigma_m": 0.347,
+      "citation": "nuScenes per-class mean box size (l, w, h) used as anchors in mmdetection3d configs/ssn/ssn_hv_secfpn_sbn-all_16xb2-2x_nus-3d.py https://github.com/open-mmlab/mmdetection3d/blob/main/configs/ssn/ssn_hv_secfpn_sbn-all_16xb2-2x_nus-3d.py (accessed 2026-10-08); sigma = 10 % of height (assumption, not published)"
+    },
+    "person": {
+      "length_m": 0.7075,
+      "width_m": 0.6067,
+      "height_m": 1.7117,
+      "sigma_m": 0.1595,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; n = 1516 (accessed 2026-10-08)"
+    },
+    "bicycle": {
+      "length_m": 1.7715,
+      "width_m": 0.5731,
+      "height_m": 1.7303,
+      "sigma_m": 0.1009,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; n = 1069 (accessed 2026-10-08)"
+    },
+    "motorcycle": {
+      "length_m": 2.0997,
+      "width_m": 0.7628,
+      "height_m": 1.444,
+      "sigma_m": 0.1444,
+      "citation": "nuScenes per-class mean box size (l, w, h) used as anchors in mmdetection3d configs/ssn/ssn_hv_secfpn_sbn-all_16xb2-2x_nus-3d.py https://github.com/open-mmlab/mmdetection3d/blob/main/configs/ssn/ssn_hv_secfpn_sbn-all_16xb2-2x_nus-3d.py (accessed 2026-10-08); sigma = 10 % of height (assumption, not published)"
+    }
+  },
+  "vehicle_types_rule": "one entry per class of protocol/vehicle_type_protocol_v1.json heads (car head: low, tall, pickup, minibus_van; truck head runtime outputs: pickup, work_van, heavy_truck (= single_unit + articulated, protocol/vehicle_type_inference_v1.json output_label_map); 'pickup' is shared), same fields and citation rule as 'classes'. Fusion uses vehicle_types[vehicle_type.label] when the track_frame detection carries vehicle_type, else classes.car/truck. Suggested use: mix with the class prior by vehicle_type.confidence.",
+  "vehicle_types": {
+    "low": {
+      "length_m": 3.8744,
+      "width_m": 1.6292,
+      "height_m": 1.5337,
+      "sigma_m": 0.1882,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; objects predicted as car:low by the handoff classifier, n = 6923 (accessed 2026-10-08)"
+    },
+    "tall": {
+      "length_m": 4.0065,
+      "width_m": 1.6538,
+      "height_m": 1.6254,
+      "sigma_m": 0.233,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; objects predicted as car:tall by the handoff classifier, n = 4446 (accessed 2026-10-08)"
+    },
+    "pickup": {
+      "length_m": 4.2652,
+      "width_m": 1.6982,
+      "height_m": 1.6751,
+      "sigma_m": 0.2759,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; objects predicted as car:pickup by the handoff classifier, n = 190 (accessed 2026-10-08)"
+    },
+    "minibus_van": {
+      "length_m": 4.8044,
+      "width_m": 1.8322,
+      "height_m": 2.0955,
+      "sigma_m": 0.4002,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; objects predicted as car:minibus_van by the handoff classifier, n = 667 (accessed 2026-10-08)"
+    },
+    "work_van": {
+      "length_m": 8.9697,
+      "width_m": 2.4457,
+      "height_m": 3.2546,
+      "sigma_m": 0.3247,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; objects predicted as truck:work_van by the handoff classifier, n = 35 (accessed 2026-10-08)"
+    },
+    "heavy_truck": {
+      "length_m": 9.1366,
+      "width_m": 2.6047,
+      "height_m": 3.3732,
+      "sigma_m": 0.3886,
+      "citation": "KITTI Object 3D box labels, train split = calibration group g0 (Geiger et al., CVPR 2012, https://www.cvlibs.net/datasets/kitti/eval_object.php), statistics by adas-geodepth scripts/fit_priors.py run 20261007T210102Z_priors_split_day; objects predicted as truck:articulated_truck+truck:single_unit_truck by the handoff classifier, n = 483 (accessed 2026-10-08)"
+    }
+  }
+}

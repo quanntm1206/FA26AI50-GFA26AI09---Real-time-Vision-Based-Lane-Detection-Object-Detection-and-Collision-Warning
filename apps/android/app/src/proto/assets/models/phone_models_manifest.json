@@ -1,0 +1,48 @@
+{
+  "schema": "phone-model-manifest-v1",
+  "source_weights": "/home/admin_mugen/phone_export/yolov8s_ft960a73_best.pt",
+  "source_sha256": "9282313285ff0ddad36e93721756fa2917dd63143e706414c61fcd95adcedc4e",
+  "class_names": [
+    "pedestrian",
+    "rider",
+    "car",
+    "truck",
+    "bus",
+    "train",
+    "motorcycle",
+    "bicycle",
+    "traffic light",
+    "traffic sign"
+  ],
+  "input": "RGB float32 [0,1], NCHW, letterbox pad 114, centred",
+  "output": "(1, 4+nc, N) cx,cy,w,h in input pixels + class scores; NMS done by the app",
+  "parity_video": "LaneTeach_20261004_084053.mp4",
+  "parity_frames": 20,
+  "models": [
+    {
+      "file": "yolov8s_a73_320.onnx",
+      "imgsz": 320,
+      "sha256": "f8841714700b8a98174186ee069e6fa14d58bf4607318f650af39dfeb82fd5e8",
+      "bytes": 44634487,
+      "parity_boxes_torch": 88,
+      "parity_matched_iou_ge_0_9": 88,
+      "parity_match_rate": 1.0,
+      "parity_iou_min": 0.9999909996986389,
+      "raw_max_abs_diff": 0.00148773193359375,
+      "parity_pass": true
+    },
+    {
+      "file": "yolov8s_a73_416.onnx",
+      "imgsz": 416,
+      "sha256": "7945da044c116cd60e6e1cb851ecaeb053548ccee2748422b27f361b5c41af51",
+      "bytes": 44663471,
+      "parity_boxes_torch": 88,
+      "parity_matched_iou_ge_0_9": 88,
+      "parity_match_rate": 1.0,
+      "parity_iou_min": 0.9999911785125732,
+      "raw_max_abs_diff": 0.0023040771484375,
+      "parity_pass": true
+    }
+  ],
+  "note": "research prototype, not a safety system"
+}

@@ -1,0 +1,998 @@
+package com.fa26ai71.adas.proto
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.Matrix
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
+import android.net.Uri
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.os.SystemClock
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.util.Log
+import android.view.View
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.ImageProxy
+import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import com.fa26ai71.adas.R
+import com.fa26ai71.adas.inference.DeploymentModelManifest
+import com.fa26ai71.adas.inference.ModelAsset
+import com.fa26ai71.adas.inference.ModelSessionOpenResult
+import com.fa26ai71.adas.inference.OnnxSessionFactory
+import com.fa26ai71.adas.inference.UfldLaneRuntime
+import com.fa26ai71.adas.runtime.ThermalMonitor
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.UUID
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
+import kotlin.math.roundToInt
+
+class ProtoActivity : ComponentActivity(), SensorEventListener {
+    private enum class Mode { HOME, CAMERA, VIDEO, STREAM }
+
+    private lateinit var home: LinearLayout
+    private lateinit var cooling: LinearLayout
+    private lateinit var controls: LinearLayout
+    private lateinit var preview: PreviewView
+    private lateinit var videoView: ImageView
+    private lateinit var overlay: ProtoOverlayView
+    private lateinit var simBar: SeekBar
+    private lateinit var simLabel: TextView
+    private lateinit var streamStatus: TextView
+    private lateinit var coolingDetail: TextView
+
+    /** Camera / inference — must NOT share loadModels or the guard loop. */
+    private val analysisExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val loadExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val guardExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val inferBusy = AtomicBoolean(false)
+    private val frameId = AtomicLong(0)
+    private var mode = Mode.HOME
+    @Volatile private var pipeline: AdasPipeline? = null
+    @Volatile private var modelsReady = false
+    @Volatile private var modelsFailedReason: String? = null
+    @Volatile private var modelsLoading = true
+    private var loadStartedAt = 0L
+    private var loggedFrames = 0
+    private var yoloSession: AutoCloseable? = null
+    private var laneRuntime: UfldLaneRuntime? = null
+    private var cameraProvider: ProcessCameraProvider? = null
+    private var videoReplay: VideoReplay? = null
+    private var streamSender: StreamSender? = null
+    private var runLogger: RunLogger? = null
+    private var thermalMonitor: ThermalMonitor? = null
+    private var powerManager: PowerManager? = null
+    private var sensorManager: SensorManager? = null
+    private var locationManager: LocationManager? = null
+    private var insetsController: WindowInsetsControllerCompat? = null
+
+    private var classNames: List<String> = emptyList()
+    private var modelSha: String = ""
+    private var host = "127.0.0.1"
+    private var port = 5600
+    private var bumperOffset = 1.6
+    private var fyOverride: Double? = null
+    private var yHorizon = 0.45f
+    private var adverse = false
+    private var showMetrics = false
+    private var simSpeedKmh = 0
+    private var lastVideoUri: Uri? = null
+    private var gpsCsv: GpsCsvSpeed? = null
+    private var thermalStatus = PowerManager.THERMAL_STATUS_NONE
+    private var batteryTempC = 25f
+    private var batteryPct = 100
+    private var charging = false
+    private var lastDecision = ThermalPolicy.decide(0, 25f, 100, true)
+    private var lastStateLogged: String? = null
+    private val totalMsHist = ArrayDeque<Double>()
+    private var fpsIn = 0.0
+    private var fpsOut = 0.0
+    private var fpsInCount = 0
+    private var fpsOutCount = 0
+    private var fpsWindowStart = SystemClock.elapsedRealtime()
+    private val imuBatch = JSONArray()
+    private val imuLock = Any()
+    private var lastDetMs = 0.0
+    private var lastLaneMs = 0.0
+    private var laneFrameCounter = 0
+    private var streamSourceIsVideo = false
+    @Volatile private var lastGps: Location? = null
+    @Volatile private var destroyed = false
+
+    private val pickVideo = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            lastVideoUri = uri
+            prefs().edit().putString("last_video", uri.toString()).apply()
+            if (mode == Mode.VIDEO || (mode == Mode.STREAM && streamSourceIsVideo)) {
+                startVideo(uri, stream = mode == Mode.STREAM)
+            }
+        }
+    }
+    private val pickGps = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            contentResolver.openInputStream(uri)?.bufferedReader()?.use {
+                gpsCsv = GpsCsvSpeed.parse(it.readText())
+                Toast.makeText(this, "GPS CSV loaded", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+    private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        setContentView(R.layout.activity_proto)
+        home = findViewById(R.id.proto_home)
+        cooling = findViewById(R.id.proto_cooling)
+        controls = findViewById(R.id.proto_controls)
+        preview = findViewById(R.id.proto_preview)
+        videoView = findViewById(R.id.proto_video_view)
+        overlay = findViewById(R.id.proto_overlay)
+        simBar = findViewById(R.id.sim_speed_bar)
+        simLabel = findViewById(R.id.sim_speed_label)
+        streamStatus = findViewById(R.id.stream_status)
+        coolingDetail = findViewById(R.id.cooling_detail)
+        powerManager = getSystemService(PowerManager::class.java)
+        sensorManager = getSystemService(SensorManager::class.java)
+        locationManager = getSystemService(LocationManager::class.java)
+        insetsController = WindowInsetsControllerCompat(window, window.decorView)
+
+        ViewCompat.setOnApplyWindowInsetsListener(overlay) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(home) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left + 48, bars.top + 24, bars.right + 48, bars.bottom + 24)
+            insets
+        }
+
+        host = prefs().getString("host", "127.0.0.1") ?: "127.0.0.1"
+        port = prefs().getInt("port", 5600)
+        bumperOffset = prefs().getFloat("bumper", 1.6f).toDouble()
+        fyOverride = prefs().getFloat("fy", -1f).toDouble().takeIf { it > 0 }
+        yHorizon = prefs().getFloat("y_horizon", 0.45f)
+        adverse = prefs().getBoolean("adverse", false)
+        simSpeedKmh = prefs().getInt("sim_speed", 0)
+        simBar.progress = simSpeedKmh
+        simLabel.text = "SIM speed $simSpeedKmh km/h"
+        prefs().getString("last_video", null)?.let { lastVideoUri = Uri.parse(it) }
+
+        findViewById<Button>(R.id.btn_mode_camera).setOnClickListener { startMode(Mode.CAMERA) }
+        findViewById<Button>(R.id.btn_mode_video).setOnClickListener {
+            startMode(Mode.VIDEO)
+            showVideoQuickPicks()
+        }
+        findViewById<Button>(R.id.btn_mode_stream).setOnClickListener { showStreamChooser() }
+        findViewById<Button>(R.id.btn_settings).setOnClickListener { showSettings() }
+        findViewById<Button>(R.id.btn_stop_mode).setOnClickListener { stopMode() }
+        findViewById<Button>(R.id.btn_screenshot).setOnClickListener { screenshot() }
+        findViewById<Button>(R.id.btn_metrics_toggle).setOnClickListener {
+            showMetrics = !showMetrics
+            overlay.state = overlay.state.copy(showMetrics = showMetrics)
+        }
+        findViewById<Button>(R.id.btn_cooling_home).setOnClickListener { stopMode() }
+        simBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                simSpeedKmh = progress
+                simLabel.text = "SIM speed $progress km/h"
+                if (fromUser) prefs().edit().putInt("sim_speed", progress).apply()
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+
+        val perms = mutableListOf(
+            Manifest.permission.CAMERA,
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION,
+        )
+        if (Build.VERSION.SDK_INT >= 33) {
+            perms += Manifest.permission.READ_MEDIA_VIDEO
+        } else {
+            @Suppress("DEPRECATION")
+            perms += Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        permissions.launch(perms.toTypedArray())
+
+        applyBatteryIntent(
+            registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED)),
+        )
+        loadModels()
+        thermalMonitor = ThermalMonitor(this) { }.also { it.start() }
+        guardExecutor.execute {
+            while (!destroyed) {
+                try {
+                    pollGuards()
+                    Thread.sleep(500)
+                } catch (_: InterruptedException) {
+                    break
+                } catch (t: Throwable) {
+                    Log.e("AdasProto", "pollGuards", t)
+                }
+            }
+        }
+        overlay.state = OverlayState(
+            hudVisible = false,
+            batteryTempC = batteryTempC,
+            batteryPct = batteryPct,
+            notice = "Loading models… (0 s)",
+        )
+    }
+
+    private fun prefs() = getSharedPreferences("adas_proto", MODE_PRIVATE)
+
+    private fun loadModels() {
+        modelsLoading = true
+        modelsReady = false
+        modelsFailedReason = null
+        loadStartedAt = SystemClock.elapsedRealtime()
+        loadExecutor.execute {
+            try {
+                Log.i("AdasProto", "loadModels: start")
+                val manifestText = assets.open("models/phone_models_manifest.json").bufferedReader().use { it.readText() }
+                val root = JSONObject(manifestText)
+                val names = root.getJSONArray("class_names")
+                classNames = (0 until names.length()).map { names.getString(it) }
+                Log.i("AdasProto", "loadModels: phone manifest parsed classes=${classNames.size}")
+                val models = root.getJSONArray("models")
+                var sha = ""
+                var file = "models/yolov8s_a73_320.onnx"
+                for (i in 0 until models.length()) {
+                    val m = models.getJSONObject(i)
+                    if (m.getInt("imgsz") == 320) {
+                        sha = m.getString("sha256")
+                        file = "models/" + m.getString("file")
+                    }
+                }
+                modelSha = sha
+                val yoloAsset = ModelAsset("yolo", file, sha, "yolov8s")
+                val tYolo = SystemClock.elapsedRealtime()
+                when (val r = ProtoOrt.openCpu(assets, yoloAsset, File(filesDir, "models"))) {
+                    is ModelSessionOpenResult.Ready -> {
+                        yoloSession = r.session
+                        Log.i("AdasProto", "loadModels: YOLO session opened in ${SystemClock.elapsedRealtime() - tYolo} ms path=$file")
+                        val laneManifest = assets.open("models/models_manifest.json").bufferedReader().use { it.readText() }
+                        val laneAsset = DeploymentModelManifest.decodeStrict(
+                            laneManifest, requiredIds = setOf("lane"), allowedIds = setOf("detector", "lane"),
+                        ).first { it.id == "lane" }
+                        Log.i("AdasProto", "loadModels: lane manifest parsed id=${laneAsset.id} type=${laneAsset.modelType}")
+                        val tLane = SystemClock.elapsedRealtime()
+                        when (val lr = OnnxSessionFactory.open(assets, laneAsset, File(filesDir, "models"))) {
+                            is ModelSessionOpenResult.Ready -> {
+                                laneRuntime = UfldLaneRuntime(lr.session)
+                                Log.i("AdasProto", "loadModels: lane runtime ready in ${SystemClock.elapsedRealtime() - tLane} ms")
+                            }
+                            is ModelSessionOpenResult.Unavailable -> {
+                                Log.e("AdasProto", "loadModels: lane unavailable ${lr.reasonCode} ${lr.detail}")
+                            }
+                        }
+                        val sizePrior = RangeSizePrior.fromJson(
+                            assets.open("size_prior_v1.json").bufferedReader().use { it.readText() },
+                        )
+                        Log.i("AdasProto", "loadModels: size prior parsed")
+                        val safeGap = SafeGapRule.fromJson(
+                            assets.open("safe_gap_rule_v2.json").bufferedReader().use { it.readText() },
+                        )
+                        Log.i("AdasProto", "loadModels: safe gap rule parsed")
+                        pipeline = AdasPipeline(
+                            YoloDetector(r.session, classNames, 320),
+                            laneRuntime, sizePrior, safeGap, bumperOffset, fyOverride, yHorizon, adverse,
+                        )
+                        modelsReady = true
+                        modelsLoading = false
+                        Log.i("AdasProto", "loadModels: pipeline ready total=${SystemClock.elapsedRealtime() - loadStartedAt} ms")
+                        runOnUiThread {
+                            overlay.state = overlay.state.copy(
+                                notice = null,
+                                noticeError = false,
+                                batteryTempC = batteryTempC,
+                                batteryPct = batteryPct,
+                            )
+                        }
+                    }
+                    is ModelSessionOpenResult.Unavailable -> {
+                        val reason = "YOLO: ${r.reasonCode} ${r.detail}"
+                        modelsFailedReason = reason
+                        modelsLoading = false
+                        Log.e("AdasProto", "loadModels: $reason")
+                        runOnUiThread {
+                            overlay.state = overlay.state.copy(
+                                notice = reason,
+                                noticeError = true,
+                                hudVisible = mode != Mode.HOME,
+                            )
+                            Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            } catch (t: Throwable) {
+                val reason = "Model load: ${t.message}"
+                modelsFailedReason = reason
+                modelsLoading = false
+                Log.e("AdasProto", "loadModels failed", t)
+                runOnUiThread {
+                    overlay.state = overlay.state.copy(
+                        notice = reason,
+                        noticeError = true,
+                        hudVisible = mode != Mode.HOME,
+                    )
+                    Toast.makeText(this, reason, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+        // Loading notice on UI thread — never block analysisExecutor
+        val loadTicker = object : Runnable {
+            override fun run() {
+                if (destroyed || !modelsLoading) return
+                val sec = ((SystemClock.elapsedRealtime() - loadStartedAt) / 1000L).toInt()
+                overlay.state = overlay.state.copy(
+                    notice = "Loading models… ($sec s)",
+                    noticeError = false,
+                    batteryTempC = batteryTempC,
+                    batteryPct = batteryPct,
+                    fpsIn = fpsIn,
+                    thermal = thermalName(thermalStatus),
+                )
+                window.decorView.postDelayed(this, 500L)
+            }
+        }
+        window.decorView.post(loadTicker)
+    }
+
+    private fun showStreamChooser() {
+        val opts = arrayOf("Stream camera", "Stream video", "Pick GPS CSV (optional)")
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Stream to PC")
+            .setItems(opts) { _, which ->
+                when (which) {
+                    0 -> { streamSourceIsVideo = false; startMode(Mode.STREAM); startCamera(stream = true) }
+                    1 -> {
+                        streamSourceIsVideo = true
+                        startMode(Mode.STREAM)
+                        showVideoQuickPicks(stream = true)
+                    }
+                    2 -> pickGps.launch(arrayOf("*/*"))
+                }
+            }.show()
+    }
+
+    private fun showSettings() {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 24, 48, 24) }
+        fun field(label: String, value: String): EditText {
+            box.addView(TextView(this).apply { text = label })
+            return EditText(this).apply { setText(value); box.addView(this) }
+        }
+        val hostPortEt = field("Stream host:port", "$host:$port")
+        val bumpEt = field("Camera-to-bumper offset m", bumperOffset.toString())
+        val fyEt = field("fy override (blank=auto)", fyOverride?.toString() ?: "")
+        val yhEt = field("y_horizon fraction", yHorizon.toString())
+        box.addView(TextView(this).apply { text = "Sim speed (km/h)" })
+        val simEt = EditText(this).apply { setText(simSpeedKmh.toString()); box.addView(this) }
+        val adv = android.widget.CheckBox(this).apply { text = "Adverse weather (2x gap)"; isChecked = adverse; box.addView(this) }
+        android.app.AlertDialog.Builder(this).setTitle("Settings").setView(box)
+            .setPositiveButton("Save") { _, _ ->
+                val hp = hostPortEt.text.toString().ifBlank { "127.0.0.1:5600" }
+                val parts = hp.split(":")
+                host = parts.getOrNull(0)?.ifBlank { "127.0.0.1" } ?: "127.0.0.1"
+                port = parts.getOrNull(1)?.toIntOrNull() ?: 5600
+                bumperOffset = bumpEt.text.toString().toDoubleOrNull() ?: 1.6
+                fyOverride = fyEt.text.toString().toDoubleOrNull()
+                yHorizon = yhEt.text.toString().toFloatOrNull() ?: 0.45f
+                simSpeedKmh = simEt.text.toString().toIntOrNull()?.coerceIn(0, 130) ?: simSpeedKmh
+                adverse = adv.isChecked
+                simBar.progress = simSpeedKmh
+                simLabel.text = "SIM speed $simSpeedKmh km/h"
+                prefs().edit()
+                    .putString("host", host).putInt("port", port)
+                    .putFloat("bumper", bumperOffset.toFloat())
+                    .putFloat("fy", (fyOverride ?: -1.0).toFloat())
+                    .putFloat("y_horizon", yHorizon)
+                    .putBoolean("adverse", adverse)
+                    .putInt("sim_speed", simSpeedKmh)
+                    .apply()
+                pipeline?.setAdverse(adverse)
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun enterImmersive() {
+        insetsController?.hide(WindowInsetsCompat.Type.systemBars())
+        insetsController?.systemBarsBehavior =
+            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    private fun exitImmersive() {
+        insetsController?.show(WindowInsetsCompat.Type.systemBars())
+    }
+
+    private fun startMode(m: Mode) {
+        stopMode(keepHome = false)
+        mode = m
+        home.visibility = View.GONE
+        controls.visibility = View.VISIBLE
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        enterImmersive()
+        val settings = JSONObject().put("host", host).put("port", port).put("bumper", bumperOffset)
+            .put("adverse", adverse).put("y_horizon", yHorizon)
+        runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings)
+        startSensors()
+        val loadNotice = when {
+            modelsFailedReason != null -> modelsFailedReason
+            modelsLoading -> {
+                val sec = ((SystemClock.elapsedRealtime() - loadStartedAt) / 1000L).toInt()
+                "Loading models… ($sec s)"
+            }
+            else -> null
+        }
+        overlay.state = OverlayState(
+            hudVisible = true,
+            showMetrics = showMetrics,
+            batteryTempC = batteryTempC,
+            batteryPct = batteryPct,
+            thermal = thermalName(thermalStatus),
+            notice = loadNotice,
+            noticeError = modelsFailedReason != null,
+        )
+        when (m) {
+            Mode.CAMERA -> startCamera(stream = false)
+            Mode.VIDEO -> {
+                simBar.visibility = View.VISIBLE
+                simLabel.visibility = View.VISIBLE
+                videoView.visibility = View.VISIBLE
+            }
+            Mode.STREAM -> startStreamSender()
+            Mode.HOME -> {}
+        }
+    }
+
+    private fun showVideoQuickPicks(stream: Boolean = false) {
+        val dir = File("/sdcard/Movies/AdasProto")
+        val files = if (dir.isDirectory) {
+            dir.listFiles { f -> f.extension.lowercase() in setOf("mp4", "mkv") }?.sortedBy { it.name }.orEmpty()
+        } else {
+            emptyList()
+        }
+        val labels = ArrayList<String>()
+        labels += "Pick with SAF…"
+        if (lastVideoUri != null) labels += "Last video"
+        files.forEach { labels += it.name }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Video source")
+            .setItems(labels.toTypedArray()) { _, which ->
+                when {
+                    which == 0 -> pickVideo.launch(arrayOf("video/*"))
+                    which == 1 && lastVideoUri != null -> startVideo(lastVideoUri!!, stream)
+                    else -> {
+                        val idx = which - (if (lastVideoUri != null) 2 else 1)
+                        if (idx in files.indices) {
+                            val uri = Uri.fromFile(files[idx])
+                            lastVideoUri = uri
+                            startVideo(uri, stream)
+                        }
+                    }
+                }
+            }
+            .setNeutralButton("GPS CSV") { _, _ -> pickGps.launch(arrayOf("*/*")) }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun startStreamSender() {
+        streamSender = StreamSender(
+            host, port, UUID.randomUUID().toString(),
+            "${Build.MANUFACTURER} ${Build.MODEL}",
+            if (streamSourceIsVideo) "video" else "camera",
+            null, 10.0,
+        ).also { it.start() }
+    }
+
+    private fun selector(): ResolutionSelector = ResolutionSelector.Builder()
+        .setAspectRatioStrategy(AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY)
+        .setResolutionStrategy(
+            ResolutionStrategy(
+                android.util.Size(1280, 720),
+                ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER,
+            ),
+        ).build()
+
+    private fun startCamera(stream: Boolean) {
+        preview.visibility = View.VISIBLE
+        if (stream && streamSender == null) startStreamSender()
+        val future = ProcessCameraProvider.getInstance(this)
+        future.addListener({
+            val provider = future.get()
+            cameraProvider = provider
+            val previewUse = Preview.Builder().setResolutionSelector(selector()).build().also {
+                it.surfaceProvider = preview.surfaceProvider
+            }
+            val analysis = ImageAnalysis.Builder().setResolutionSelector(selector())
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
+                .build().also {
+                    it.setAnalyzer(analysisExecutor) { image ->
+                        try {
+                            onCameraFrame(image, stream)
+                        } catch (t: Throwable) {
+                            Log.e("AdasProto", "analyzer", t)
+                            image.close()
+                        }
+                    }
+                }
+            provider.unbindAll()
+            provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewUse, analysis)
+        }, ContextCompat.getMainExecutor(this))
+    }
+
+    private fun startVideo(uri: Uri, stream: Boolean = false) {
+        videoView.visibility = View.VISIBLE
+        if (stream && streamSender == null) startStreamSender()
+        videoReplay?.stop()
+        videoReplay = VideoReplay(this, uri) { bmp, tNs, videoMs ->
+            runOnUiThread { videoView.setImageBitmap(bmp) }
+            try {
+                processFrame(bmp, tNs, videoMs, stream)
+            } catch (t: Throwable) {
+                Log.e("AdasProto", "video processFrame", t)
+            }
+        }.also { it.start() }
+    }
+
+    private fun onCameraFrame(image: ImageProxy, stream: Boolean) {
+        try {
+            val bmp = upright(image)
+            processFrame(bmp, SystemClock.elapsedRealtimeNanos(), null, stream)
+        } finally {
+            image.close()
+        }
+    }
+
+    private fun upright(image: ImageProxy): Bitmap {
+        val raw = image.toBitmap()
+        val rot = image.imageInfo.rotationDegrees
+        if (rot == 0) return raw
+        val out = Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, Matrix().apply { postRotate(rot.toFloat()) }, true)
+        raw.recycle()
+        return out
+    }
+
+    private fun metricsOverlay(
+        srcW: Int,
+        srcH: Int,
+        notice: String? = null,
+        noticeError: Boolean = false,
+        tracks: List<Track> = emptyList(),
+        lanes: List<List<Pair<Float, Float>>> = emptyList(),
+        leadId: Int? = null,
+        state: String = if (mode == Mode.HOME) "UNKNOWN" else overlay.state.state,
+        speedKmh: Double? = null,
+        requiredGapM: Double? = null,
+        rangeM: Double? = null,
+        marginM: Double? = null,
+        ttcS: Double? = null,
+        detMs: Double = lastDetMs,
+        laneMs: Double = lastLaneMs,
+        totalP50: Double = 0.0,
+        totalP95: Double = 0.0,
+    ): OverlayState = OverlayState(
+        lanes = lanes,
+        tracks = tracks,
+        leadId = leadId,
+        state = state,
+        speedKmh = speedKmh,
+        requiredGapM = requiredGapM,
+        rangeM = rangeM,
+        marginM = marginM,
+        ttcS = ttcS,
+        showMetrics = showMetrics,
+        fpsIn = fpsIn,
+        fpsOut = fpsOut,
+        detMs = detMs,
+        laneMs = laneMs,
+        totalP50 = totalP50,
+        totalP95 = totalP95,
+        thermal = thermalName(thermalStatus),
+        batteryTempC = batteryTempC,
+        batteryPct = batteryPct,
+        throttle = lastDecision.reason,
+        modelLabel = "yolov8s 320 + ufld",
+        notice = notice,
+        noticeError = noticeError,
+        hudVisible = mode != Mode.HOME,
+        srcW = srcW,
+        srcH = srcH,
+    )
+
+    private fun processFrame(bitmap: Bitmap, tNs: Long, videoMs: Long?, stream: Boolean) {
+        fpsInCount++
+        updateFps()
+        if (lastDecision.action == ThermalAction.STOP) {
+            runOnUiThread {
+                showCooling("thermal/battery stop: ${lastDecision.reason}")
+                overlay.state = metricsOverlay(bitmap.width, bitmap.height, notice = lastDecision.reason, noticeError = true)
+            }
+            return
+        }
+        if (stream) {
+            val jpeg = encodeJpeg(bitmap, 960, 80)
+            streamSender?.offerFrame(jpeg, frameId.incrementAndGet(), bitmap.width, bitmap.height, tNs)
+            flushSensors(tNs)
+            val st = streamSender?.stats()
+            runOnUiThread {
+                streamStatus.text = if (st == null) "stream off" else
+                    "conn=${st.connected} fps=%.1f drop=%d".format(st.sentFps, st.dropped)
+                if (mode == Mode.STREAM) {
+                    overlay.state = metricsOverlay(bitmap.width, bitmap.height)
+                }
+            }
+            if (mode == Mode.STREAM) return
+        }
+        if (lastDecision.action == ThermalAction.PAUSE_INFERENCE) {
+            runOnUiThread {
+                overlay.state = metricsOverlay(
+                    bitmap.width, bitmap.height,
+                    notice = "Inference paused (thermal SEVERE)",
+                    noticeError = true,
+                )
+            }
+            return
+        }
+        if (modelsLoading) {
+            val sec = ((SystemClock.elapsedRealtime() - loadStartedAt) / 1000L).toInt()
+            runOnUiThread {
+                overlay.state = metricsOverlay(
+                    bitmap.width, bitmap.height,
+                    notice = "Loading models… ($sec s)",
+                )
+            }
+            return
+        }
+        val fail = modelsFailedReason
+        if (fail != null) {
+            runOnUiThread {
+                overlay.state = metricsOverlay(bitmap.width, bitmap.height, notice = fail, noticeError = true)
+            }
+            return
+        }
+        if (!inferBusy.compareAndSet(false, true)) {
+            runOnUiThread {
+                overlay.state = metricsOverlay(
+                    bitmap.width, bitmap.height,
+                    notice = overlay.state.notice,
+                    noticeError = overlay.state.noticeError,
+                )
+            }
+            return
+        }
+        val pipe = pipeline
+        if (pipe == null) {
+            inferBusy.set(false)
+            runOnUiThread {
+                overlay.state = metricsOverlay(
+                    bitmap.width, bitmap.height,
+                    notice = "Pipeline not ready",
+                    noticeError = true,
+                )
+            }
+            return
+        }
+        try {
+            if (videoMs != null) {
+                val sample = gpsCsv?.at(videoMs.toDouble())
+                if (sample != null) pipe.onGps(sample.speedMps, sample.speedAccMps, tNs)
+                else pipe.setSimSpeed(simSpeedKmh.toDouble(), tNs)
+            }
+            laneFrameCounter++
+            val runLane = laneFrameCounter % lastDecision.laneEveryNth == 0
+            val out = pipe.process(bitmap, tNs, runLane)
+            lastDetMs = out.detMs
+            lastLaneMs = out.laneMs
+            totalMsHist.addLast(out.totalMs)
+            while (totalMsHist.size > 100) totalMsHist.removeFirst()
+            fpsOutCount++
+            if (loggedFrames < 5) {
+                loggedFrames++
+                Log.i(
+                    "AdasProto",
+                    "frame#$loggedFrames detMs=${out.detMs} laneMs=${out.laneMs} totalMs=${out.totalMs} nTracks=${out.tracks.size} nLanes=${out.lanes.size}",
+                )
+            }
+            if (out.assessment.state != lastStateLogged) {
+                runLogger?.event(tNs, "state", out.assessment.state)
+                lastStateLogged = out.assessment.state
+            }
+            runLogger?.metric(
+                listOf(
+                    tNs, frameId.get(), out.detMs, out.laneMs, out.totalMs,
+                    out.speedMps ?: "", out.lead?.rangeM ?: "", out.assessment.state, out.ttcS ?: "",
+                ).joinToString(","),
+            )
+            val sorted = totalMsHist.sorted()
+            val ov = metricsOverlay(
+                srcW = bitmap.width,
+                srcH = bitmap.height,
+                tracks = out.tracks,
+                lanes = out.lanes,
+                leadId = out.lead?.id,
+                state = out.assessment.state,
+                speedKmh = out.speedMps?.times(3.6),
+                requiredGapM = out.assessment.requiredGapM,
+                rangeM = out.assessment.rangeM,
+                marginM = out.assessment.marginM,
+                ttcS = out.ttcS,
+                detMs = out.detMs,
+                laneMs = out.laneMs,
+                totalP50 = percentile(sorted, 0.50),
+                totalP95 = percentile(sorted, 0.95),
+            )
+            runOnUiThread { overlay.state = ov }
+        } catch (t: Throwable) {
+            Log.e("AdasProto", "processFrame", t)
+            runOnUiThread {
+                overlay.state = metricsOverlay(
+                    bitmap.width, bitmap.height,
+                    notice = "Infer: ${t.message}",
+                    noticeError = true,
+                )
+            }
+        } finally {
+            inferBusy.set(false)
+        }
+    }
+
+    private fun encodeJpeg(bitmap: Bitmap, longest: Int, quality: Int): ByteArray {
+        val scale = longest.toFloat() / maxOf(bitmap.width, bitmap.height)
+        val w = (bitmap.width * scale).roundToInt().coerceAtLeast(1)
+        val h = (bitmap.height * scale).roundToInt().coerceAtLeast(1)
+        val scaled = if (w == bitmap.width) bitmap else Bitmap.createScaledBitmap(bitmap, w, h, true)
+        val out = ByteArrayOutputStream()
+        scaled.compress(Bitmap.CompressFormat.JPEG, quality, out)
+        if (scaled !== bitmap) scaled.recycle()
+        return out.toByteArray()
+    }
+
+    private fun percentile(sorted: List<Double>, p: Double): Double {
+        if (sorted.isEmpty()) return 0.0
+        val idx = ((sorted.size - 1) * p).roundToInt().coerceIn(0, sorted.lastIndex)
+        return sorted[idx]
+    }
+
+    private fun updateFps() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - fpsWindowStart >= 1000) {
+            fpsIn = fpsInCount * 1000.0 / (now - fpsWindowStart)
+            fpsOut = fpsOutCount * 1000.0 / (now - fpsWindowStart)
+            fpsInCount = 0
+            fpsOutCount = 0
+            fpsWindowStart = now
+        }
+    }
+
+    private fun thermalName(status: Int): String = when (status) {
+        PowerManager.THERMAL_STATUS_NONE -> "NONE"
+        PowerManager.THERMAL_STATUS_LIGHT -> "LIGHT"
+        PowerManager.THERMAL_STATUS_MODERATE -> "MODERATE"
+        PowerManager.THERMAL_STATUS_SEVERE -> "SEVERE"
+        PowerManager.THERMAL_STATUS_CRITICAL -> "CRITICAL"
+        else -> "HOT$status"
+    }
+
+    private fun pollGuards() {
+        val pm = powerManager ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            thermalStatus = pm.currentThermalStatus
+        }
+        val prev = lastDecision
+        lastDecision = ThermalPolicy.decide(thermalStatus, batteryTempC, batteryPct, charging)
+        if (lastDecision.action == ThermalAction.STOP && mode != Mode.HOME) {
+            runOnUiThread { showCooling(lastDecision.reason) }
+            stopCaptureOnly()
+        } else if (prev.reason != lastDecision.reason) {
+            runLogger?.event(SystemClock.elapsedRealtimeNanos(), "throttle", lastDecision.reason)
+        }
+    }
+
+    private fun showCooling(detail: String) {
+        cooling.visibility = View.VISIBLE
+        coolingDetail.text = detail
+    }
+
+    private fun applyBatteryIntent(intent: Intent?) {
+        if (intent == null) return
+        val temp = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 250) / 10f
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, 100)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+        val status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN)
+        batteryTempC = temp
+        batteryPct = (level * 100) / scale
+        charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL
+    }
+
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            applyBatteryIntent(intent)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startSensors() {
+        sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
+            sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
+        }
+        sensorManager?.getDefaultSensor(Sensor.TYPE_GYROSCOPE)?.let {
+            sensorManager?.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
+        }
+        try {
+            locationManager?.requestLocationUpdates(
+                LocationManager.GPS_PROVIDER, 1000L, 0f, locationListener, mainLooper,
+            )
+        } catch (_: Exception) {}
+    }
+
+    private fun stopSensors() {
+        sensorManager?.unregisterListener(this)
+        try { locationManager?.removeUpdates(locationListener) } catch (_: Exception) {}
+    }
+
+    private val locationListener = LocationListener { loc ->
+        pipeline?.onGps(
+            loc.speed.toDouble(),
+            if (loc.hasSpeedAccuracy()) loc.speedAccuracyMetersPerSecond.toDouble() else null,
+            SystemClock.elapsedRealtimeNanos(),
+        )
+        lastGps = loc
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        val tNs = SystemClock.elapsedRealtimeNanos()
+        val name = if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) "accel" else "gyro"
+        if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
+            pipeline?.onAccel(event.values[0], event.values[1], event.values[2], tNs)
+        }
+        synchronized(imuLock) {
+            imuBatch.put(
+                JSONObject()
+                    .put("t_ns", tNs)
+                    .put("sensor", name)
+                    .put("x", event.values[0].toDouble())
+                    .put("y", event.values[1].toDouble())
+                    .put("z", event.values[2].toDouble()),
+            )
+        }
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+
+    private fun flushSensors(tNs: Long) {
+        val gpsArr = JSONArray()
+        lastGps?.let { loc ->
+            gpsArr.put(
+                JSONObject()
+                    .put("t_ns", tNs)
+                    .put("speed_mps", loc.speed.toDouble())
+                    .put(
+                        "speed_acc_mps",
+                        if (loc.hasSpeedAccuracy()) loc.speedAccuracyMetersPerSecond.toDouble()
+                        else JSONObject.NULL,
+                    )
+                    .put("lat", loc.latitude)
+                    .put("lon", loc.longitude)
+                    .put("h_acc_m", if (loc.hasAccuracy()) loc.accuracy.toDouble() else JSONObject.NULL)
+                    .put("bearing_deg", if (loc.hasBearing()) loc.bearing.toDouble() else JSONObject.NULL),
+            )
+        }
+        val imu: JSONArray
+        synchronized(imuLock) {
+            imu = JSONArray()
+            for (i in 0 until imuBatch.length()) imu.put(imuBatch.get(i))
+            while (imuBatch.length() > 0) imuBatch.remove(0)
+        }
+        streamSender?.offerSensor(gpsArr, imu, tNs)
+    }
+
+    private fun screenshot() {
+        val logger = runLogger ?: return
+        val root = findViewById<View>(android.R.id.content)
+        try {
+            val bmp = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
+            android.view.PixelCopy.request(window, bmp, { res ->
+                if (res == android.view.PixelCopy.SUCCESS) {
+                    File(logger.dir, "screenshot_${System.currentTimeMillis()}.png").outputStream().use {
+                        bmp.compress(Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                    Toast.makeText(this, "Saved screenshot", Toast.LENGTH_SHORT).show()
+                }
+            }, android.os.Handler(mainLooper))
+        } catch (e: Exception) {
+            Toast.makeText(this, "Screenshot failed: ${e.message}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun stopCaptureOnly() {
+        videoReplay?.stop(); videoReplay = null
+        cameraProvider?.unbindAll()
+    }
+
+    private fun stopMode(keepHome: Boolean = true) {
+        videoReplay?.stop(); videoReplay = null
+        cameraProvider?.unbindAll()
+        streamSender?.stop(); streamSender = null
+        runLogger?.close(); runLogger = null
+        stopSensors()
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        preview.visibility = View.GONE
+        videoView.visibility = View.GONE
+        simBar.visibility = View.GONE
+        simLabel.visibility = View.GONE
+        cooling.visibility = View.GONE
+        controls.visibility = View.GONE
+        mode = Mode.HOME
+        if (keepHome) home.visibility = View.VISIBLE
+        exitImmersive()
+        overlay.state = OverlayState(
+            hudVisible = false,
+            batteryTempC = batteryTempC,
+            batteryPct = batteryPct,
+            notice = modelsFailedReason,
+            noticeError = modelsFailedReason != null,
+        )
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (mode != Mode.HOME) stopCaptureOnly()
+    }
+
+    override fun onDestroy() {
+        destroyed = true
+        stopMode()
+        thermalMonitor?.stop()
+        runCatching { unregisterReceiver(batteryReceiver) }
+        yoloSession?.close()
+        laneRuntime = null
+        analysisExecutor.shutdownNow()
+        loadExecutor.shutdownNow()
+        guardExecutor.shutdownNow()
+        super.onDestroy()
+    }
+}

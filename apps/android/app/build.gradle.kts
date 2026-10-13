@@ -48,6 +48,15 @@ android {
             buildConfigField("String", "DETECTOR", "\"clrnet\"")
             manifestPlaceholders["appLabel"] = "LaneMarking 2"
         }
+        create("proto") {
+            dimension = "app"
+            applicationId = "com.fa26ai71.adasproto"
+            versionNameSuffix = "-proto"
+            buildConfigField("boolean", "MARKING", "false")
+            buildConfigField("String", "APP_DIR", "\"AdasProto\"")
+            buildConfigField("String", "DETECTOR", "\"ufld\"")
+            manifestPlaceholders["appLabel"] = "ADAS Proto v1"
+        }
     }
 
     buildTypes {
@@ -75,6 +84,14 @@ android {
     }
     testOptions {
         unitTests.isIncludeAndroidResources = true
+    }
+
+    sourceSets {
+        getByName("testProto") {
+            resources.srcDir("src/proto/assets")
+            resources.srcDir("src/main/assets")
+            resources.srcDir("src/test/resources")
+        }
     }
 }
 
