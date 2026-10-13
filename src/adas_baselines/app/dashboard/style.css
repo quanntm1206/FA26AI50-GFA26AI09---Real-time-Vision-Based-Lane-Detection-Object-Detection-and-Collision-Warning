@@ -1,0 +1,76 @@
+:root {
+  --bg: #0f1419;
+  --panel: #1a222c;
+  --text: #e7eef7;
+  --muted: #8aa0b5;
+  --safe: #1f8f4e;
+  --close: #c0392b;
+  --unknown: #5c6770;
+  --amber: #c47a16;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", "IBM Plex Sans", sans-serif;
+  background: radial-gradient(1200px 600px at 20% 0%, #1b2735, var(--bg));
+  color: var(--text);
+  min-height: 100vh;
+}
+.banner {
+  text-align: center;
+  padding: 0.45rem;
+  background: #3a2a12;
+  color: #f0d39a;
+  letter-spacing: 0.02em;
+  font-size: 0.9rem;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1rem;
+  padding: 1rem;
+}
+.video img {
+  width: 100%;
+  background: #000;
+  min-height: 320px;
+  object-fit: contain;
+  border: 1px solid #2a3644;
+}
+.panel { background: var(--panel); padding: 1rem; }
+.state {
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.8rem;
+  margin-bottom: 0.8rem;
+}
+.state.safe { background: var(--safe); }
+.state.too_close { background: var(--close); }
+.state.unknown { background: var(--unknown); }
+.state.uncertain, .state.other { background: var(--amber); }
+.metrics { display: grid; gap: 0.35rem; margin-bottom: 0.8rem; }
+.metrics div { display: flex; justify-content: space-between; color: var(--muted); }
+.metrics strong { color: var(--text); }
+table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 0.6rem; }
+th, td { border-bottom: 1px solid #2c3a4a; padding: 0.25rem; text-align: left; }
+.card { background: #121820; padding: 0.5rem; margin: 0.4rem 0; font-size: 0.85rem; color: var(--muted); }
+button {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.6rem;
+  background: #243141;
+  color: var(--text);
+  border: 1px solid #3a4b5e;
+  cursor: pointer;
+}
+.charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  padding: 0 1rem 1rem;
+}
+canvas { width: 100%; background: #121820; border: 1px solid #2a3644; }
+@media (max-width: 900px) {
+  .layout, .charts { grid-template-columns: 1fr; }
+}
