@@ -36,6 +36,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from adas_baselines.risk.safe_gap import (  # noqa: E402
+    LeadHold,
     select_lead,
     select_lead_corridor,
     select_lead_hybrid,
@@ -349,6 +350,7 @@ def collect_sequence_metrics(
     lane_frames: list[dict] | None = None,
     margin_frac: float = 0.0,
     corridor_max_m: float = 40.0,
+    lead_hold_s: float = 0.0,
 ) -> dict:
     frames_by_id, risk_by_frame, corridor_by_frame = _index_run(
         track_frames, track_risk, corridor_frames,
@@ -358,6 +360,7 @@ def collect_sequence_metrics(
         fid = fr.get("frame_id")
         if fid is not None:
             lane_by_frame[str(fid)] = fr
+    holder = LeadHold(hold_s=float(lead_hold_s)) if float(lead_hold_s) > 0.0 else None
     absrels: list[float] = []
     gt_n = 0
     matched_n = 0
@@ -431,6 +434,8 @@ def collect_sequence_metrics(
                 track_frame=frame_rec, lane_frame=lane_by_frame.get(fid),
                 margin_frac=margin_frac, corridor_max_m=corridor_max_m,
             )
+            if holder is not None:
+                pred_lead, _ = holder.update(pred_lead, records, t_ns)
             if pred_lead is not None:
                 lead_both += 1
                 tid = str(pred_lead.get("track_id"))
@@ -541,6 +546,7 @@ def evaluate_runs(
     lead_mode: str,
     margin_frac: float = 0.0,
     corridor_max_m: float = 40.0,
+    lead_hold_s: float = 0.0,
 ) -> dict:
     label_dir = kitti_root / "training" / "label_02"
     if not label_dir.is_dir():
@@ -597,6 +603,7 @@ def evaluate_runs(
         raw = collect_sequence_metrics(
             seq_id, labels, track_frames, track_risk, corridor_rows, lead_mode,
             lane_frames=lane_rows, margin_frac=margin_frac, corridor_max_m=corridor_max_m,
+            lead_hold_s=lead_hold_s,
         )
         per_sequence.append(metrics_from_raw(raw, seq_id=seq_id))
 
@@ -629,6 +636,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--lead-mode", choices=("same_lane", "corridor", "hybrid", "hybrid_img"), required=True)
     ap.add_argument("--margin-frac", type=float, default=0.0)
     ap.add_argument("--corridor-max-m", type=float, default=40.0)
+    ap.add_argument("--lead-hold-s", type=float, default=0.0,
+                    help="sticky lead hold seconds (0=off)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
 
@@ -639,7 +648,7 @@ def main(argv: list[str] | None = None) -> int:
     if json_path.exists() or png_path.exists():
         raise SystemExit(f"refusing to overwrite outputs under {out}")
 
-    summary = evaluate_runs(args.kitti_root, list(args.runs), args.lead_mode, margin_frac=args.margin_frac, corridor_max_m=args.corridor_max_m)
+    summary = evaluate_runs(args.kitti_root, list(args.runs), args.lead_mode, margin_frac=args.margin_frac, corridor_max_m=args.corridor_max_m, lead_hold_s=args.lead_hold_s)
     with json_path.open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, ensure_ascii=False)
         f.write(chr(10))

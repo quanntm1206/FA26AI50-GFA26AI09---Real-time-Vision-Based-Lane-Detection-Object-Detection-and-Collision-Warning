@@ -32,7 +32,7 @@ import numpy as np
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from adas_baselines.risk.safe_gap import assess, load_rule  # noqa: E402
+from adas_baselines.risk.safe_gap import LeadHold, assess, load_rule  # noqa: E402
 from adas_baselines.risk.speed_fusion import (  # noqa: E402
     SpeedKalman,
     _interp_v,
@@ -298,6 +298,7 @@ def evaluate_sequence(
     lane_frames: list[dict] | None = None,
     margin_frac: float = 0.0,
     corridor_max_m: float = 40.0,
+    lead_hold_s: float = 0.0,
 ) -> dict:
     t_gps, v_gps = simulate_gps(
         vf,
@@ -333,6 +334,7 @@ def evaluate_sequence(
         fid0 = fr.get("frame_id")
         if fid0 is not None:
             lane_by_frame[str(fid0)] = fr
+    holder = LeadHold(hold_s=float(lead_hold_s)) if float(lead_hold_s) > 0.0 else None
     tp_a = fp_a = fn_a = 0
     tp_b = fp_b = fn_b = 0
     known_b = 0
@@ -381,6 +383,8 @@ def evaluate_sequence(
             track_frame=frame_rec, lane_frame=lane_by_frame.get(fid),
             margin_frac=margin_frac, corridor_max_m=corridor_max_m,
         )
+        if holder is not None:
+            pred_lead, _ = holder.update(pred_lead, records, t_ns)
         pred_range = None
         pred_sigma = None
         if pred_lead is not None:
@@ -514,6 +518,7 @@ def evaluate_runs(
     rule: dict,
     q_acc: float,
     q_bias: float,
+    lead_hold_s: float = 0.0,
 ) -> dict:
     label_dir = kitti_root / "training" / "label_02"
     oxts_dir = kitti_root / "training" / "oxts"
@@ -592,6 +597,7 @@ def evaluate_runs(
             lane_frames=lane_rows,
             margin_frac=margin_frac,
             corridor_max_m=corridor_max_m,
+            lead_hold_s=lead_hold_s,
         )
         series = seq.pop("_series")
         plot_series[seq_id] = series
@@ -670,6 +676,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="override protocol margin_frac for hybrid_img")
     ap.add_argument("--corridor-max-m", type=float, default=None,
                     help="override protocol corridor_max_m for hybrid_img")
+    ap.add_argument("--lead-hold-s", type=float, default=0.0,
+                    help="sticky lead hold seconds (0=off)")
     args = ap.parse_args(argv)
 
     out = args.out
@@ -697,6 +705,7 @@ def main(argv: list[str] | None = None) -> int:
         rule,
         q_acc,
         q_bias,
+        lead_hold_s=args.lead_hold_s,
     )
     plot_series = result.pop("_plot_series")
     for seq_id, series in plot_series.items():

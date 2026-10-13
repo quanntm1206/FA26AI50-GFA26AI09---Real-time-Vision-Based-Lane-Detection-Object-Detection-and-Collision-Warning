@@ -19,6 +19,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from adas_baselines.risk.safe_gap import (
+    LeadHold,
     select_lead,
     select_lead_corridor,
     select_lead_hybrid,
@@ -133,13 +134,43 @@ def build_episodes(
     lane_frame_by_frame: dict[str, dict] | None = None,
     margin_frac: float = 0.0,
     corridor_max_m: float = 40.0,
+    lead_hold_s: float = 0.0,
 ) -> list[dict]:
     """range_offset_m: subtracted from the pipeline range (camera-referenced) to put it on the GT reference (ego front bumper).
     Staleness is judged on the perception runtime clock: t_ns = newest record timestamp of that frame (the runtime clock is
     independent of the simulator clock t_s)."""
     lat_key = f"sim_gps_speed_mps_L{latency:g}"
     out = []
+    holders: dict[str, LeadHold] = {}
+    use_hold = float(lead_hold_s) > 0.0
+
+    def _frame_sort_key(fr: dict):
+        t_s = fr.get("t_s")
+        try:
+            t_s_f = float(t_s) if t_s is not None else float("inf")
+        except (TypeError, ValueError):
+            t_s_f = float("inf")
+        ts = fr.get("timestamp_ns")
+        try:
+            ts_i = int(ts) if ts is not None else 0
+        except (TypeError, ValueError):
+            ts_i = 0
+        return (t_s_f, ts_i, resolve_frame_id(fr))
+
+    # Process each episode in time order with its own LeadHold; emit in that order.
+    by_episode: dict[str, list[dict]] = defaultdict(list)
+    episode_order: list[str] = []
     for fr in frames:
+        ep = str(fr.get("episode") or "")
+        if ep not in by_episode:
+            episode_order.append(ep)
+        by_episode[ep].append(fr)
+
+    ordered_frames: list[dict] = []
+    for ep in episode_order:
+        ordered_frames.extend(sorted(by_episode[ep], key=_frame_sort_key))
+
+    for fr in ordered_frames:
         fid = resolve_frame_id(fr)
         t_ns = fr.get("timestamp_ns")
         if t_ns is None and fr.get("t_s") is not None:
@@ -166,6 +197,14 @@ def build_episodes(
             )
         else:
             lead = select_lead(records, t_ns)
+
+        if use_hold:
+            ep = str(fr.get("episode") or "")
+            holder = holders.get(ep)
+            if holder is None:
+                holder = LeadHold(hold_s=float(lead_hold_s))
+                holders[ep] = holder
+            lead, _ = holder.update(lead, records, t_ns)
 
         if lead is None:
             pred_range = None
@@ -230,6 +269,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="image-lane lateral margin as fraction of ego width (hybrid_img)")
     ap.add_argument("--corridor-max-m", type=float, default=40.0,
                     help="max range for corridor fallback in hybrid_img")
+    ap.add_argument("--lead-hold-s", type=float, default=0.0,
+                    help="sticky lead hold seconds (0=off)")
     ap.add_argument(
         "--lane-frames",
         type=Path,
@@ -307,6 +348,7 @@ def main(argv: list[str] | None = None) -> int:
         speed_source=args.speed_source, fusion_by_frame=fusion_by_frame,
         track_frame_by_frame=track_frame_by_frame, lane_frame_by_frame=lane_by_frame,
         margin_frac=args.margin_frac, corridor_max_m=args.corridor_max_m,
+        lead_hold_s=args.lead_hold_s,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as f:

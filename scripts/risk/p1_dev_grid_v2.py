@@ -1,4 +1,4 @@
-"""P1 v2 DEV grid: hybrid vs hybrid_img x margin_frac x corridor_max_m (offline research).
+"""P1 v2 DEV grid: hybrid vs hybrid_img x margin_frac x corridor_max_m, plus lead_hold_s on hybrid_img m0.2/c40 (offline research).
 
   python scripts/risk/p1_dev_grid_v2.py --frames frames.jsonl --runs-root <dev_runs>     --fusion-rows fusion.jsonl --protocol configs/risk/carla_range_coverage_protocol_p1_v2.json     --out <dir>
 
@@ -22,6 +22,9 @@ NOTE = "offline research analysis; not a real-vehicle safety system"
 LEAD_MODES = ("hybrid", "hybrid_img")
 MARGIN_FRACS = (0.0, 0.1, 0.2)
 CORRIDOR_MAX_M = (30.0, 40.0)
+LEAD_HOLD_S_EXTRA = (1.0, 2.0, 3.0)  # plus hold 0 on the full base grid
+HOLD_GRID_MARGIN_FRAC = 0.2
+HOLD_GRID_CORRIDOR_MAX_M = 40.0
 SOURCE_FPS = 0
 PRED_K = 0.0
 
@@ -60,60 +63,71 @@ def main(argv: list[str] | None = None) -> int:
     metrics_mod = _load("p1_metrics", REPO_ROOT / "scripts" / "risk" / "p1_metrics.py")
 
     rows: list[dict] = []
+
+    def run_cell(lead_mode: str, margin_frac: float, corridor_max_m: float, lead_hold_s: float) -> None:
+        tag = f"{lead_mode}_m{margin_frac:g}_c{corridor_max_m:g}_h{lead_hold_s:g}"
+        ep_path = out / f"episodes_{tag}.jsonl"
+        ev_dir = out / f"eval_{tag}"
+        if ep_path.exists() or (ev_dir / "eval.json").exists():
+            raise SystemExit(f"refusing to overwrite outputs for {tag}")
+
+        build_argv = [
+            "--frames", str(args.frames),
+            "--runs-root", str(args.runs_root),
+            "--lead-mode", lead_mode,
+            "--latency", str(args.latency),
+            "--range-offset-m", str(args.range_offset_m),
+            "--speed-source", "fused",
+            "--fusion-rows", str(args.fusion_rows),
+            "--lead-hold-s", str(lead_hold_s),
+            "--out", str(ep_path),
+        ]
+        if lead_mode == "hybrid_img":
+            build_argv.extend([
+                "--margin-frac", str(margin_frac),
+                "--corridor-max-m", str(corridor_max_m),
+            ])
+        rc = build.main(build_argv)
+        if rc != 0:
+            raise SystemExit(f"carla_build_eval_input failed for {tag}")
+
+        rc = eval_mod.main([
+            "--episodes", str(ep_path),
+            "--protocol", str(args.protocol),
+            "--out", str(ev_dir),
+            "--pred-k", str(PRED_K),
+        ])
+        if rc != 0:
+            raise SystemExit(f"carla_safe_gap_eval failed for {tag}")
+
+        m = metrics_mod.metrics(str(ep_path), str(ev_dir / "eval.json"))
+        bins = m.get("bins") or {}
+        b040 = bins.get("0-40") or {}
+        b4080 = bins.get("40-80") or {}
+        rows.append({
+            "lead_mode": lead_mode,
+            "margin_frac": margin_frac,
+            "corridor_max_m": corridor_max_m,
+            "lead_hold_s": lead_hold_s,
+            "source_fps": SOURCE_FPS,
+            "pred_k": PRED_K,
+            "f1": m.get("f1_too_close_pred_range"),
+            "coverage_0_40": b040.get("coverage"),
+            "coverage_40_80": b4080.get("coverage"),
+            "absrel_0_40": b040.get("absrel_p50"),
+            "absrel_40_80": b4080.get("absrel_p50"),
+            "tag": tag,
+        })
+
+    # Existing grid at hold 0.
     for lead_mode in LEAD_MODES:
         for margin_frac in MARGIN_FRACS:
             for corridor_max_m in CORRIDOR_MAX_M:
-                tag = f"{lead_mode}_m{margin_frac:g}_c{corridor_max_m:g}"
-                ep_path = out / f"episodes_{tag}.jsonl"
-                ev_dir = out / f"eval_{tag}"
-                if ep_path.exists() or (ev_dir / "eval.json").exists():
-                    raise SystemExit(f"refusing to overwrite outputs for {tag}")
+                run_cell(lead_mode, margin_frac, corridor_max_m, 0.0)
 
-                build_argv = [
-                    "--frames", str(args.frames),
-                    "--runs-root", str(args.runs_root),
-                    "--lead-mode", lead_mode,
-                    "--latency", str(args.latency),
-                    "--range-offset-m", str(args.range_offset_m),
-                    "--speed-source", "fused",
-                    "--fusion-rows", str(args.fusion_rows),
-                    "--out", str(ep_path),
-                ]
-                if lead_mode == "hybrid_img":
-                    build_argv.extend([
-                        "--margin-frac", str(margin_frac),
-                        "--corridor-max-m", str(corridor_max_m),
-                    ])
-                rc = build.main(build_argv)
-                if rc != 0:
-                    raise SystemExit(f"carla_build_eval_input failed for {tag}")
-
-                rc = eval_mod.main([
-                    "--episodes", str(ep_path),
-                    "--protocol", str(args.protocol),
-                    "--out", str(ev_dir),
-                    "--pred-k", str(PRED_K),
-                ])
-                if rc != 0:
-                    raise SystemExit(f"carla_safe_gap_eval failed for {tag}")
-
-                m = metrics_mod.metrics(str(ep_path), str(ev_dir / "eval.json"))
-                bins = m.get("bins") or {}
-                b040 = bins.get("0-40") or {}
-                b4080 = bins.get("40-80") or {}
-                rows.append({
-                    "lead_mode": lead_mode,
-                    "margin_frac": margin_frac,
-                    "corridor_max_m": corridor_max_m,
-                    "source_fps": SOURCE_FPS,
-                    "pred_k": PRED_K,
-                    "f1": m.get("f1_too_close_pred_range"),
-                    "coverage_0_40": b040.get("coverage"),
-                    "coverage_40_80": b4080.get("coverage"),
-                    "absrel_0_40": b040.get("absrel_p50"),
-                    "absrel_40_80": b4080.get("absrel_p50"),
-                    "tag": tag,
-                })
+    # Extra lead_hold_s dimension only for hybrid_img / margin 0.2 / corridor 40.
+    for lead_hold_s in LEAD_HOLD_S_EXTRA:
+        run_cell("hybrid_img", HOLD_GRID_MARGIN_FRAC, HOLD_GRID_CORRIDOR_MAX_M, float(lead_hold_s))
 
     summary = {
         "note": NOTE,

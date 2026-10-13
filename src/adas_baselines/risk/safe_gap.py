@@ -646,3 +646,120 @@ def assess(
         "reason_codes": reasons,
         "note": NOTE,
     }
+
+
+def _optional_float(value) -> float | None:
+    if value is None:
+        return None
+    try:
+        out = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(out):
+        return None
+    return out
+
+
+class LeadHold:
+    """Sticky lead: keep last selected track_id briefly when the selector finds nothing."""
+
+    def __init__(
+        self,
+        hold_s: float = 2.0,
+        release_relations: tuple[str, ...] = ("ADJACENT",),
+        max_lateral_jump_m: float = 1.5,
+        max_range_jump_frac: float = 0.3,
+    ):
+        self.hold_s = float(hold_s)
+        self.release_relations = tuple(release_relations)
+        self.max_lateral_jump_m = float(max_lateral_jump_m)
+        self.max_range_jump_frac = float(max_range_jump_frac)
+        self.reset()
+
+    def reset(self) -> None:
+        self._track_id = None
+        self._last_selected_t_ns: int | None = None
+        self._range_m: float | None = None
+        self._lateral_m: float | None = None
+
+    def _geometry(self, rec: dict) -> tuple[float | None, float | None]:
+        fused = rec.get("fused") or {}
+        return (
+            _optional_float(fused.get("range_longitudinal_m")),
+            _optional_float(fused.get("range_lateral_m")),
+        )
+
+    def _remember_selected(self, rec: dict, t_ns: int) -> None:
+        self._track_id = rec.get("track_id")
+        self._last_selected_t_ns = int(t_ns)
+        self._range_m, self._lateral_m = self._geometry(rec)
+
+    def _update_remembered_geometry(self, rec: dict) -> None:
+        rng, lat = self._geometry(rec)
+        if rng is not None:
+            self._range_m = rng
+        if lat is not None:
+            self._lateral_m = lat
+
+    def _find_held(self, records: list[dict]) -> dict | None:
+        if self._track_id is None:
+            return None
+        tid = str(self._track_id)
+        for rec in records:
+            if str(rec.get("track_id")) == tid:
+                return rec
+        return None
+
+    def update(
+        self,
+        selected: dict | None,
+        records: list[dict],
+        t_ns: int,
+    ) -> tuple[dict | None, list[str]]:
+        if selected is not None:
+            self._remember_selected(selected, t_ns)
+            return selected, ["LEAD_SELECTED"]
+
+        if self._track_id is None or self._last_selected_t_ns is None:
+            return None, []
+
+        held = self._find_held(records)
+        if held is None:
+            self.reset()
+            return None, ["LEAD_RELEASED_MISSING"]
+
+        fused = held.get("fused") or {}
+        if fused.get("stale") is not False:
+            self.reset()
+            return None, ["LEAD_RELEASED_STALE"]
+
+        age_s = (int(t_ns) - int(self._last_selected_t_ns)) / 1e9
+        if age_s > self.hold_s:
+            self.reset()
+            return None, ["LEAD_RELEASED_HOLD_EXPIRED"]
+
+        relation = (held.get("lane_relation") or {}).get("relation")
+        if relation in self.release_relations:
+            self.reset()
+            return None, [f"LEAD_RELEASED_{relation}"]
+
+        cur_rng, cur_lat = self._geometry(held)
+        if (
+            cur_lat is not None
+            and self._lateral_m is not None
+            and abs(cur_lat - self._lateral_m) > self.max_lateral_jump_m
+        ):
+            self.reset()
+            return None, ["LEAD_RELEASED_LATERAL_JUMP"]
+
+        if (
+            cur_rng is not None
+            and self._range_m is not None
+            and abs(self._range_m) > 0.0
+            and abs(cur_rng - self._range_m) / abs(self._range_m) > self.max_range_jump_frac
+        ):
+            self.reset()
+            return None, ["LEAD_RELEASED_RANGE_JUMP"]
+
+        self._update_remembered_geometry(held)
+        return held, ["LEAD_HELD"]

@@ -23,12 +23,18 @@
    ],
    "pred_k": [
     0.0
+   ],
+   "lead_hold_s": [
+    0,
+    1,
+    2,
+    3
    ]
   },
   "selection": "TBD by dev grid",
   "selection_metric": "TOO_CLOSE F1 with camera (predicted) range and fused speed at 0.5 s latency; tie-break: lead coverage 40-80 m then 0-40 m",
   "selection_output": "artifacts/risk/safe_gap_20261013/p1_dev_grid_v2.json, written before capture_v5 is evaluated",
-  "candidates_note": "hybrid_img adds image-lane fallback beyond corridor_max_m; margin_frac expands ego image corridor"
+  "candidates_note": "hybrid_img adds image-lane fallback beyond corridor_max_m; margin_frac expands ego image corridor; lead_hold_s sticky-lead seconds (grid: hold>0 only on hybrid_img m0.2 c40)"
  },
  "test": {
   "capture": "capture_v5 (new, never seen)",
