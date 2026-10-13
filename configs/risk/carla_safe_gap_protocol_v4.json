@@ -1,6 +1,6 @@
 {
  "schema": "quan-carla-safe-gap-protocol-v4-capture",
- "status": "draft_until_locked",
+ "status": "locked",
  "purpose": "Capture-only protocol for P1 test set capture_v4 (same as v3 except seeds and spawn points); evaluation rules in carla_range_coverage_protocol_p1_v1.json",
  "supersedes_result_of": "configs/risk/carla_safe_gap_protocol_v2.json (v2 decision NO-GO stands; v2 capture is used ONLY as dev data for tuning in v3)",
  "carla": {
@@ -109,5 +109,6 @@
   "stress GPS sigma 0.84 m/s",
   "speed error by phase (steady / transient / first 10 s)"
  ],
- "one_shot": "evaluate the v3 capture once after fusion_params_v3.json and this file are locked (sha256 recorded); no tuning on v3 output"
+ "one_shot": "evaluate the v3 capture once after fusion_params_v3.json and this file are locked (sha256 recorded); no tuning on v3 output",
+ "locked_utc": "2026-10-13T17:17:06.488133+00:00"
 }
