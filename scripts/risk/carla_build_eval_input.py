@@ -1,14 +1,19 @@
 """Join CARLA capture frames with pipeline tracks into eval episodes (offline research only).
 
   python scripts/risk/carla_build_eval_input.py --frames frames.jsonl --tracks tracks.jsonl --out episodes.jsonl
+
+Perception runs use frame_id = "<images_dir_name>_<i:06d>" (0-based name-sorted index).
+Capture writes the same as frame_id = "<episode>_<NNNNNN>" with frames under frames/<episode>/.
 """
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import Iterable, TextIO
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
@@ -17,10 +22,20 @@ from adas_baselines.risk.safe_gap import select_lead, select_lead_corridor
 
 NOTE = "offline research analysis; not a real-vehicle safety system"
 
+TRACK_BASENAMES = ("track_range_risk.jsonl", "track_range_risk.jsonl.gz")
+CORRIDOR_BASENAMES = ("corridor_frames.jsonl", "corridor_frames.jsonl.gz")
+
+
+def _open_text(path: Path) -> TextIO:
+    name = path.name.lower()
+    if name.endswith(".gz"):
+        return gzip.open(path, "rt", encoding="utf-8")
+    return path.open(encoding="utf-8")
+
 
 def read_jsonl(path: Path) -> list[dict]:
     rows = []
-    with path.open(encoding="utf-8") as f:
+    with _open_text(path) as f:
         for line in f:
             line = line.strip()
             if line:
@@ -50,6 +65,48 @@ def frame_stem(frame_file: str) -> str:
     return Path(frame_file).stem
 
 
+def resolve_frame_id(fr: dict) -> str:
+    """Join key: capture ``frame_id`` = "<episode>_<NNNNNN>" (matches perception --images)."""
+    fid = fr.get("frame_id")
+    if fid is not None and str(fid) != "":
+        return str(fid)
+    episode = fr.get("episode")
+    ff = Path(str(fr.get("frame_file", "")))
+    # frames/<episode>/<NNNNNN>.jpg → episode_NNNNNN
+    if episode is not None and ff.parent.name not in ("", ".", "frames"):
+        return f"{episode}_{ff.stem}"
+    return ff.stem
+
+
+def merge_tracks(paths: Iterable[Path]) -> dict[str, list[dict]]:
+    merged: dict[str, list[dict]] = {}
+    for path in paths:
+        by_frame = read_tracks(path)
+        for fid, recs in by_frame.items():
+            if fid in merged:
+                raise SystemExit(f"duplicate frame_id across inputs: {fid}")
+            merged[fid] = recs
+    return merged
+
+
+def merge_corridor(paths: Iterable[Path]) -> dict[str, dict]:
+    merged: dict[str, dict] = {}
+    for path in paths:
+        by_frame = read_corridor(path)
+        for fid, rec in by_frame.items():
+            if fid in merged:
+                raise SystemExit(f"duplicate frame_id across inputs: {fid}")
+            merged[fid] = rec
+    return merged
+
+
+def discover_run_files(root: Path, basenames: tuple[str, ...]) -> list[Path]:
+    found: list[Path] = []
+    for base in basenames:
+        found.extend(p for p in root.rglob(base) if p.is_file())
+    return sorted(set(found))
+
+
 def build_episodes(
     frames: list[dict],
     tracks_by_frame: dict[str, list[dict]],
@@ -58,17 +115,16 @@ def build_episodes(
     latency: float,
 ) -> list[dict]:
     lat_key = f"sim_gps_speed_mps_L{latency:g}"
-    # also accept exact primary field names
     out = []
     for fr in frames:
-        stem = frame_stem(str(fr.get("frame_file", "")))
+        fid = resolve_frame_id(fr)
         t_ns = fr.get("timestamp_ns")
         if t_ns is None and fr.get("t_s") is not None:
             t_ns = int(float(fr["t_s"]) * 1e9)
         t_ns = int(t_ns) if t_ns is not None else 0
-        records = tracks_by_frame.get(stem, [])
+        records = tracks_by_frame.get(fid, [])
         if lead_mode == "corridor":
-            lead, _reasons = select_lead_corridor(records, corridor_by_frame.get(stem), t_ns)
+            lead, _reasons = select_lead_corridor(records, corridor_by_frame.get(fid), t_ns)
         else:
             lead = select_lead(records, t_ns)
 
@@ -103,8 +159,26 @@ def build_episodes(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--frames", type=Path, required=True)
-    ap.add_argument("--tracks", type=Path, required=True)
-    ap.add_argument("--corridor", type=Path, default=None)
+    ap.add_argument(
+        "--tracks",
+        type=Path,
+        action="append",
+        default=None,
+        help="track_range_risk.jsonl[.gz]; may be repeated (one per episode run)",
+    )
+    ap.add_argument(
+        "--corridor",
+        type=Path,
+        action="append",
+        default=None,
+        help="corridor_frames.jsonl[.gz]; may be repeated",
+    )
+    ap.add_argument(
+        "--runs-root",
+        type=Path,
+        default=None,
+        help="search recursively for track_range_risk.jsonl[.gz] and corridor_frames.jsonl[.gz]",
+    )
     ap.add_argument("--lead-mode", choices=("same_lane", "corridor"), default="same_lane")
     ap.add_argument("--latency", type=float, default=0.5)
     ap.add_argument("--out", type=Path, required=True)
@@ -112,12 +186,28 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.out.exists():
         raise SystemExit(f"refusing to overwrite {args.out}")
-    if args.lead_mode == "corridor" and args.corridor is None:
-        raise SystemExit("--corridor is required for --lead-mode corridor")
+
+    track_paths: list[Path]
+    corridor_paths: list[Path]
+    if args.runs_root is not None:
+        track_paths = discover_run_files(args.runs_root, TRACK_BASENAMES)
+        corridor_paths = discover_run_files(args.runs_root, CORRIDOR_BASENAMES)
+        if args.tracks:
+            track_paths = list(args.tracks) + track_paths
+        if args.corridor:
+            corridor_paths = list(args.corridor) + corridor_paths
+    else:
+        if not args.tracks:
+            raise SystemExit("--tracks or --runs-root is required")
+        track_paths = list(args.tracks)
+        corridor_paths = list(args.corridor) if args.corridor else []
+
+    if args.lead_mode == "corridor" and not corridor_paths:
+        raise SystemExit("--corridor (or corridor files under --runs-root) is required for --lead-mode corridor")
 
     frames = read_jsonl(args.frames)
-    tracks = read_tracks(args.tracks)
-    corridor = read_corridor(args.corridor) if args.corridor else {}
+    tracks = merge_tracks(track_paths)
+    corridor = merge_corridor(corridor_paths) if corridor_paths else {}
     episodes = build_episodes(frames, tracks, corridor, args.lead_mode, args.latency)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as f:

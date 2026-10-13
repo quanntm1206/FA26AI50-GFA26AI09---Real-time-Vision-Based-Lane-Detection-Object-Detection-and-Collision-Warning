@@ -1,5 +1,9 @@
 """CARLA safe-gap capture per protocol (lazy carla import; offline research tooling).
 
+Lead speed profile: cruise at target for ``cruise_s``, then brake (desired speed =
+``max(10, v + brake_to_kmh_delta)``) for ``hold_s``, then restore the lead desired
+speed to the cruise speed for the remainder of ``episode_s``.
+
   python scripts/risk/carla_safe_gap_capture.py --protocol <json> --rule <json> --out <dir>
 """
 from __future__ import annotations
@@ -8,6 +12,7 @@ import argparse
 import hashlib
 import json
 import math
+import queue
 import time
 from pathlib import Path
 
@@ -23,6 +28,52 @@ road_fraction = _gmod.road_fraction
 sim_gps_series = _gmod.sim_gps_series
 
 NOTE = "offline research analysis; not a real-vehicle safety system"
+
+CAMERA_PROFILE_V1_KEYS = (
+    "schema",
+    "camera_id",
+    "image_width",
+    "image_height",
+    "fx",
+    "fy",
+    "cx",
+    "cy",
+    "distortion_coefficients",
+    "camera_height_m",
+    "camera_pitch_deg",
+    "camera_yaw_deg",
+    "camera_roll_deg",
+    "camera_offset_from_vehicle_center_m",
+    "calibration_method",
+    "calibration_error",
+    "calibration_valid",
+    "source",
+)
+
+
+def wait_for_frame(q, frame_id: int, timeout_s: float = 10.0):
+    """Drain ``q`` until an item with ``.frame == frame_id``; drop older frames.
+
+    Works with any object that has a ``.frame`` attribute. Raises ``RuntimeError``
+    on timeout or if a newer frame arrives before the requested one.
+    """
+    deadline = time.monotonic() + float(timeout_s)
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError(f"timeout waiting for sensor frame {frame_id}")
+        try:
+            item = q.get(timeout=remaining)
+        except queue.Empty as exc:
+            raise RuntimeError(f"timeout waiting for sensor frame {frame_id}") from exc
+        item_frame = int(item.frame)
+        if item_frame == int(frame_id):
+            return item
+        if item_frame < int(frame_id):
+            continue
+        raise RuntimeError(
+            f"missed sensor frame {frame_id}; got newer frame {item_frame}"
+        )
 
 
 def sha256_file(path: Path) -> str:
@@ -59,7 +110,7 @@ def build_camera_profile(protocol: dict) -> dict:
     h = int(cam["height"])
     fov = float(cam["fov_deg"])
     fx = fy = w / (2.0 * math.tan(math.radians(fov) / 2.0))
-    mx, my, mz = cam["mount_xyz_m"]
+    _mx, _my, mz = cam["mount_xyz_m"]
     return {
         "schema": "camera-profile-v1",
         "camera_id": "carla_safe_gap_v1",
@@ -69,18 +120,16 @@ def build_camera_profile(protocol: dict) -> dict:
         "fy": fy,
         "cx": w / 2.0,
         "cy": h / 2.0,
-        "distortion": [0.0, 0.0, 0.0, 0.0, 0.0],
+        "distortion_coefficients": [0.0, 0.0, 0.0, 0.0, 0.0],
         "camera_height_m": float(mz),
         "camera_pitch_deg": float(cam["pitch_deg"]),
         "camera_yaw_deg": 0.0,
         "camera_roll_deg": 0.0,
-        "offset_x_m": 0.0,
-        "offset_y_m": 0.0,
+        "camera_offset_from_vehicle_center_m": 0.0,
         "calibration_method": "CARLA exact pinhole",
         "calibration_error": 0.0,
         "calibration_valid": True,
         "source": "CARLA 0.9.16 Town04",
-        "note": NOTE,
     }
 
 
@@ -118,6 +167,14 @@ def select_spawn_points(world, carla, protocol: dict, ego_bp, sem_bp) -> tuple[l
     return scored, spawns
 
 
+def _semantic_tags(image):
+    import numpy as np
+    arr = np.frombuffer(image.raw_data, dtype=np.uint8).reshape(
+        (image.height, image.width, 4)
+    )
+    return arr[:, :, 2]
+
+
 def _probe_spawn(world, carla, ego, sem_cam, map_, spawn_tf, mount) -> dict:
     results = []
     wp0 = map_.get_waypoint(spawn_tf.location, project_to_road=True)
@@ -134,11 +191,12 @@ def _probe_spawn(world, carla, ego, sem_cam, map_, spawn_tf, mount) -> dict:
         tf = wp.transform
         tf.location.z += 0.5
         ego.set_transform(tf)
-        world.tick()
-        image = sem_cam.get() if hasattr(sem_cam, "get") else None
-        # listen-based cameras store latest in a holder
-        tags = getattr(sem_cam, "latest_tags", None)
-        frac = road_fraction(tags) if tags is not None else 0.0
+        frame_id = world.tick()
+        image = wait_for_frame(sem_cam.queue, frame_id, timeout_s=10.0)
+        if image is None:
+            raise RuntimeError(f"no semantic image for probe frame {frame_id}")
+        tags = _semantic_tags(image)
+        frac = road_fraction(tags)
         results.append({"ahead_m": ahead_m, "road_fraction": frac})
     return {"ok": all(r["road_fraction"] >= 0.2 for r in results), "probes": results}
 
@@ -155,13 +213,13 @@ def _attach_rgb(world, carla, ego, protocol: dict):
         carla.Rotation(pitch=float(cam["pitch_deg"])),
     )
     sensor = world.spawn_actor(bp, tf, attach_to=ego)
-    holder = {"image": None}
+    q: queue.Queue = queue.Queue()
 
     def _on_image(img):
-        holder["image"] = img
+        q.put(img)
 
     sensor.listen(_on_image)
-    sensor.holder = holder
+    sensor.queue = q
     return sensor
 
 
@@ -177,17 +235,13 @@ def _attach_semantic(world, carla, ego, protocol: dict):
         carla.Rotation(pitch=float(cam["pitch_deg"])),
     )
     sensor = world.spawn_actor(bp, tf, attach_to=ego)
-    holder = {"tags": None}
+    q: queue.Queue = queue.Queue()
 
     def _on_image(img):
-        import numpy as np
-        arr = np.frombuffer(img.raw_data, dtype=np.uint8).reshape((img.height, img.width, 4))
-        holder["tags"] = arr[:, :, 2]  # UE semantic id in red channel for CityScapes palette conversion varies
-        sensor.latest_tags = holder["tags"]
+        q.put(img)
 
     sensor.listen(_on_image)
-    sensor.holder = holder
-    sensor.latest_tags = None
+    sensor.queue = q
     return sensor
 
 
@@ -269,7 +323,12 @@ def run_capture(
             actors.append(ego)
             sem = _attach_semantic(world, carla, ego, protocol)
             actors.append(sem)
-            world.tick()
+            world.tick()  # allow sensor registration; drain before probe
+            while not sem.queue.empty():
+                try:
+                    sem.queue.get_nowait()
+                except queue.Empty:
+                    break
             probe = _probe_spawn(world, carla, ego, sem, world.get_map(), sp, protocol["camera"]["mount_xyz_m"])
             probe_report["candidates"].append({
                 "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
@@ -295,6 +354,7 @@ def run_capture(
         lead_prof = protocol["lead_profile"]
         record_every = int(carla_cfg["record_every_ticks"])
         dt = float(carla_cfg["fixed_delta_seconds"])
+        noise_seed = int(sim_gps["noise_seed"])
 
         episode_idx = 0
         for weather in weathers:
@@ -305,6 +365,7 @@ def run_capture(
                     spawn = selected_spawns[episode_idx % len(selected_spawns)]
                     target_gap = float(mult) * _required_gap_from_rule(float(speed_kmh), rule)
                     ep_name = f"ep{episode_idx:03d}_{weather['name']}_{int(speed_kmh)}kmh_x{mult}"
+                    ep_seed = noise_seed + episode_idx
 
                     # spawn lead 2*target_gap ahead
                     map_ = world.get_map()
@@ -344,25 +405,38 @@ def run_capture(
                     brake_delta = float(lead_prof["brake_to_kmh_delta"])
                     n_ticks = int(round(episode_s / dt))
                     saved = 0
+                    cruise_speed = float(speed_kmh)
                     for tick in range(n_ticks):
                         t_s = tick * dt
                         if t_s >= cruise_s and t_s < cruise_s + hold_s + 1e-9:
-                            tm.set_desired_speed(lead, max(10.0, float(speed_kmh) + brake_delta))
-                        world.tick()
+                            tm.set_desired_speed(lead, max(10.0, cruise_speed + brake_delta))
+                        elif t_s >= cruise_s + hold_s:
+                            # restore lead desired speed to cruise after hold
+                            tm.set_desired_speed(lead, cruise_speed)
+                        frame_id = world.tick()
                         if tick % record_every != 0:
+                            # non-recorded ticks must still drain the RGB queue
+                            wait_for_frame(rgb.queue, frame_id, timeout_s=10.0)
                             continue
-                        img = rgb.holder.get("image")
-                        frame_file = f"{ep_name}_{saved:06d}.jpg"
-                        if img is not None:
-                            img.save_to_disk(str(frames_dir / frame_file), carla.ColorConverter.Raw)
-                            # quality 92: save_to_disk uses jpeg; CARLA uses default quality; acceptable
+                        img = wait_for_frame(rgb.queue, frame_id, timeout_s=10.0)
+                        # per-episode folder; NNNNNN = 0-based contiguous record index
+                        ep_dir = frames_dir / ep_name
+                        ep_dir.mkdir(parents=True, exist_ok=True)
+                        frame_name = f"{saved:06d}.jpg"
+                        frame_rel = f"frames/{ep_name}/{frame_name}"
+                        dest = ep_dir / frame_name
+                        img.save_to_disk(str(dest), carla.ColorConverter.Raw)
+                        # quality 92: save_to_disk uses jpeg; CARLA uses default quality; acceptable
+                        if not dest.is_file():
+                            raise RuntimeError(f"failed to save frame image: {dest}")
                         gt_gap = bumper_gap_m(
                             _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
                             _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
                         )
                         row = {
                             "episode": ep_name,
-                            "frame_file": f"frames/{frame_file}",
+                            "frame_file": frame_rel,
+                            "frame_id": f"{ep_name}_{saved:06d}",
                             "t_s": t_s,
                             "gt_speed_mps": _velocity_norm(ego),
                             "lead_speed_mps": _velocity_norm(lead),
@@ -386,7 +460,7 @@ def run_capture(
                             rate_hz=float(sim_gps["rate_hz"]),
                             latency_s=float(lat),
                             sigma_mps=sigma,
-                            seed=int(sim_gps["noise_seed"]),
+                            seed=ep_seed,
                         )
                         key = f"sim_gps_speed_mps_L{float(lat):g}"
                         for r, val in zip(rows, series):
@@ -405,6 +479,7 @@ def run_capture(
                         "gap_multiplier": mult,
                         "target_gap_m": target_gap,
                         "n_frames": len(rows),
+                        "noise_seed": ep_seed,
                     })
 
                     rgb.stop()
