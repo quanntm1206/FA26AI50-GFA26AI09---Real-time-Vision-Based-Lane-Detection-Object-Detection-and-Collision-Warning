@@ -1,0 +1,41 @@
+{
+  "schema": "self-calib-validation-v1",
+  "description": "Pre-registered independent cross-cue gates for A73 self-calibration. V3 alone is not sufficient.",
+  "v1_range_agreement": {
+    "broad_classes": [
+      "car",
+      "truck",
+      "bus"
+    ],
+    "min_box_height_px": 40,
+    "range_min_m": 8.0,
+    "range_max_m": 60.0,
+    "min_n": 300,
+    "median_abs_ln_max": 0.1,
+    "p90_abs_ln_max": 0.3,
+    "metric": "median |ln(r_ground / r_size)| and p90; ground-contact recomputed with calibrated profile"
+  },
+  "v2_lane_parallelism": {
+    "median_abs_ratio_err_max": 0.08,
+    "metric": "median |width_25 / width_10 - 1|"
+  },
+  "v3_lane_width": {
+    "prior_m": 3.75,
+    "tolerance_m": 0.3,
+    "x_lo_m": 10.0,
+    "x_hi_m": 20.0,
+    "metric": "median ego-lane width at 10-20 m within prior +/- tolerance",
+    "note": "sanity only; not sufficient without V1"
+  },
+  "decision": {
+    "calibration_valid_requires": [
+      "V1",
+      "V2",
+      "V3"
+    ],
+    "split": "holdout",
+    "fit_on": "dev",
+    "mounts": "one mount until 10:20, re-mounted from 10:59",
+    "method_string": "self-calibrated (lane geometry + IMU) and cross-cue validated (size-prior vs ground-contact), not surveyed"
+  }
+}
