@@ -236,7 +236,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 simLabel.text = "SIM speed $progress km/h"
                 if (fromUser) {
                     prefs().edit().putInt("sim_speed", progress).apply()
-                    if (mode == Mode.CAMERA || mode == Mode.PC_STREAM) pipeline?.setDemoSpeed(demoSpeedCamera, progress.toDouble())
+                    if (mode == Mode.CAMERA || mode == Mode.PC_STREAM) {
+                        pipeline?.setDemoSpeed(demoSpeedCamera, progress.toDouble())
+                    } else if (mode == Mode.VIDEO || (mode == Mode.STREAM && streamSourceIsVideo)) {
+                        pipeline?.setSimSpeed(progress.toDouble(), SystemClock.elapsedRealtimeNanos())
+                        lastSpeedSource = "SIM"
+                    }
                 }
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
@@ -579,7 +584,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             Mode.VIDEO -> {
                 simBar.visibility = View.VISIBLE
                 simLabel.visibility = View.VISIBLE
-                videoView.visibility = View.VISIBLE
+                videoView.visibility = View.GONE
             }
             Mode.STREAM -> startStreamSender()
             Mode.PC_STREAM -> {
@@ -716,15 +721,41 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun startVideo(uri: Uri, stream: Boolean = false) {
-        videoView.visibility = View.VISIBLE
+        videoView.visibility = View.GONE
         if (stream && streamSender == null) startStreamSender()
         videoReplay?.stop()
         videoReplay = VideoReplay(this, uri) { bmp, tNs, videoMs ->
-            runOnUiThread { videoView.setImageBitmap(bmp) }
-            try {
-                processFrame(bmp, tNs, videoMs, stream)
-            } catch (t: Throwable) {
-                Log.e("AdasProto", "video processFrame", t)
+            // Apply SIM/GPS speed even when this frame skips inference.
+            val gpsSample = gpsCsv?.at(videoMs.toDouble())
+            if (gpsSample != null) {
+                pipeline?.onGps(gpsSample.speedMps, gpsSample.speedAccMps, tNs, source = "GPS")
+                lastSpeedSource = "GPS"
+            } else {
+                pipeline?.setSimSpeed(simSpeedKmh.toDouble(), tNs)
+                lastSpeedSource = "SIM"
+            }
+            val hudSpeed = if (gpsSample != null) gpsSample.speedMps * 3.6 else simSpeedKmh.toDouble()
+            val hudSrc = if (gpsSample != null) "GPS" else "SIM"
+            // Always paint the decoded frame on the overlay (camera preview unused).
+            runOnUiThread {
+                overlay.replayBackground = bmp
+                overlay.state = overlay.state.copy(
+                    srcW = bmp.width,
+                    srcH = bmp.height,
+                    fitCenter = true,
+                    hudVisible = true,
+                    speedKmh = hudSpeed,
+                    speedSource = hudSrc,
+                )
+            }
+            // Do not block the decoder thread on inference — drop if busy.
+            if (inferBusy.get()) return@VideoReplay
+            analysisExecutor.execute {
+                try {
+                    processFrame(bmp, tNs, videoMs, stream)
+                } catch (t: Throwable) {
+                    Log.e("AdasProto", "video processFrame", t)
+                }
             }
         }.also { it.start() }
     }
@@ -800,9 +831,26 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         fitCenter = mode == Mode.VIDEO || mode == Mode.PC_STREAM,
     )
 
+    private fun videoReplaySpeedKmh(videoMs: Long?): Double? {
+        if (videoMs == null) return null
+        val sample = gpsCsv?.at(videoMs.toDouble())
+        return if (sample != null) sample.speedMps * 3.6 else simSpeedKmh.toDouble()
+    }
+
     private fun processFrame(bitmap: Bitmap, tNs: Long, videoMs: Long?, stream: Boolean) {
         fpsInCount++
         updateFps()
+        // Video replay without gps.csv: SIM slider drives speed (also when inference is skipped).
+        if (videoMs != null) {
+            val sample = gpsCsv?.at(videoMs.toDouble())
+            if (sample != null) {
+                pipeline?.onGps(sample.speedMps, sample.speedAccMps, tNs, source = "GPS")
+                lastSpeedSource = "GPS"
+            } else {
+                pipeline?.setSimSpeed(simSpeedKmh.toDouble(), tNs)
+                lastSpeedSource = "SIM"
+            }
+        }
         if (lastDecision.action == ThermalAction.STOP) {
             runOnUiThread {
                 showCooling("thermal/battery stop: ${lastDecision.reason}")
@@ -830,6 +878,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     bitmap.width, bitmap.height,
                     notice = "Inference paused (thermal SEVERE)",
                     noticeError = true,
+                    speedKmh = videoReplaySpeedKmh(videoMs),
+                    speedSource = lastSpeedSource,
                 )
             }
             return
@@ -840,6 +890,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 overlay.state = metricsOverlay(
                     bitmap.width, bitmap.height,
                     notice = "Loading models… ($sec s)",
+                    speedKmh = videoReplaySpeedKmh(videoMs),
+                    speedSource = lastSpeedSource,
                 )
             }
             return
@@ -847,16 +899,34 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val fail = modelsFailedReason
         if (fail != null) {
             runOnUiThread {
-                overlay.state = metricsOverlay(bitmap.width, bitmap.height, notice = fail, noticeError = true)
+                overlay.state = metricsOverlay(
+                    bitmap.width, bitmap.height,
+                    notice = fail,
+                    noticeError = true,
+                    speedKmh = videoReplaySpeedKmh(videoMs),
+                    speedSource = lastSpeedSource,
+                )
             }
             return
         }
         if (!inferBusy.compareAndSet(false, true)) {
+            val speedKmh = if (videoMs != null) {
+                pipeline?.fusedSpeedMps()?.times(3.6) ?: simSpeedKmh.toDouble()
+            } else null
+            val speedSrc = if (videoMs != null) lastSpeedSource else lastSpeedSource
             runOnUiThread {
+                overlay.replayBackground = if (mode == Mode.VIDEO || (mode == Mode.STREAM && streamSourceIsVideo)) {
+                    bitmap
+                } else {
+                    overlay.replayBackground
+                }
                 overlay.state = metricsOverlay(
                     bitmap.width, bitmap.height,
                     notice = overlay.state.notice,
                     noticeError = overlay.state.noticeError,
+                    speedKmh = speedKmh ?: overlay.state.speedKmh,
+                    speedSource = speedSrc ?: overlay.state.speedSource,
+                    state = overlay.state.state,
                 )
             }
             return
@@ -874,11 +944,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             return
         }
         try {
-            if (videoMs != null) {
-                val sample = gpsCsv?.at(videoMs.toDouble())
-                if (sample != null) pipe.onGps(sample.speedMps, sample.speedAccMps, tNs, source = "GPS")
-                else pipe.setSimSpeed(simSpeedKmh.toDouble(), tNs)
-            } else if (demoSpeedCamera && (mode == Mode.CAMERA || mode == Mode.PC_STREAM)) {
+            if (videoMs == null && demoSpeedCamera && (mode == Mode.CAMERA || mode == Mode.PC_STREAM)) {
                 pipe.setDemoSpeed(true, simSpeedKmh.toDouble())
             }
             laneFrameCounter++
@@ -1142,6 +1208,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         preview.visibility = View.GONE
         videoView.visibility = View.GONE
+        overlay.replayBackground = null
         simBar.visibility = View.GONE
         simLabel.visibility = View.GONE
         cooling.visibility = View.GONE

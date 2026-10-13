@@ -1,6 +1,7 @@
 package com.fa26ai71.adas.proto
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -47,6 +48,10 @@ class ProtoOverlayView @JvmOverloads constructor(
     @Volatile var state = OverlayState()
         set(value) { field = value; postInvalidateOnAnimation() }
 
+    /** Video / PC-stream frame drawn under HUD (camera preview unused in replay). */
+    @Volatile var replayBackground: Bitmap? = null
+        set(value) { field = value; postInvalidateOnAnimation() }
+
     private val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.GREEN }
     private val leadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 8f }
     private val lanePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = Color.CYAN }
@@ -63,6 +68,21 @@ class ProtoOverlayView @JvmOverloads constructor(
         val left = paddingLeft.toFloat()
         val vw = width
         val vh = height
+        replayBackground?.let { bmp ->
+            if (!bmp.isRecycled && vw > 0 && vh > 0) {
+                val dest = if (s.fitCenter) {
+                    val scale = minOf(vw.toFloat() / bmp.width, vh.toFloat() / bmp.height)
+                    val dw = bmp.width * scale
+                    val dh = bmp.height * scale
+                    val dx = (vw - dw) / 2f
+                    val dy = (vh - dh) / 2f
+                    android.graphics.RectF(dx, dy, dx + dw, dy + dh)
+                } else {
+                    android.graphics.RectF(0f, 0f, vw.toFloat(), vh.toFloat())
+                }
+                canvas.drawBitmap(bmp, null, dest, null)
+            }
+        }
         fun map(x: Float, y: Float): Pair<Float, Float> =
             if (s.fitCenter) LaneCoords.fitCenter(x, y, s.srcW, s.srcH, vw, vh)
             else LaneCoords.fillCenter(x, y, s.srcW, s.srcH, vw, vh)
