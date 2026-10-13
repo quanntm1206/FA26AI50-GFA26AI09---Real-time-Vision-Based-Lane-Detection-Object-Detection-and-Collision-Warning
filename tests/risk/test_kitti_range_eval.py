@@ -183,3 +183,12 @@ def test_plot_by_bin_from_json(tmp_path: Path):
     mod.plot_by_bin(summary, png)
     assert png.is_file() and png.stat().st_size > 0
 
+
+
+def test_detection_index_uses_track_frame_v1_field():
+    import importlib.util
+    from pathlib import Path as _P
+    spec = importlib.util.spec_from_file_location("kre2", _P(__file__).resolve().parents[2] / "scripts/risk/kitti_range_eval.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    idx = m.detection_bbox_index({"detections": [{"track_id": "7", "bbox_xyxy_px": [10.0, 20.0, 50.0, 60.0]}]})
+    assert idx == {"7": (10.0, 20.0, 50.0, 60.0)}

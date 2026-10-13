@@ -255,7 +255,7 @@ def detection_bbox_index(frame_rec: dict) -> dict[str, tuple[float, float, float
         tid = det.get("track_id")
         if tid is None:
             continue
-        bb = parse_bbox(det.get("bbox"))
+        bb = parse_bbox(det.get("bbox_xyxy_px", det.get("bbox")))  # track-frame-v1 field name
         if bb is not None:
             out[str(tid)] = bb
     return out
