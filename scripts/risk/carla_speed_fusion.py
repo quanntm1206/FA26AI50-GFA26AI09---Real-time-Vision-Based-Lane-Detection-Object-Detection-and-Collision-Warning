@@ -110,9 +110,10 @@ def fuse_episode(
     v_gt = [float(r["gt_speed_mps"]) for r in rows]
     sim_imu = protocol["sim_imu"]
     noise = float(sim_imu["noise_sigma_mps2"])
-    rng = np.random.default_rng(2032 + int(ep_index))
+    seed_base = int(protocol.get("carla", {}).get("seed", 2032))  # protocol sim_imu.seed = "<carla.seed> + episode index"
+    rng = np.random.default_rng(seed_base + int(ep_index))
     bias = float(rng.normal(0.0, 0.10))
-    a_imu = sim_imu_from_speed(t, v_gt, noise, bias, seed=2032 + int(ep_index))
+    a_imu = sim_imu_from_speed(t, v_gt, noise, bias, seed=seed_base + int(ep_index))
     lat_key = f"sim_gps_speed_mps_L{float(latency_s):g}"
     rate = float(protocol["sim_gps"]["rate_hz"])
     t_gps, v_gps = gps_fixes_from_frames(rows, lat_key, rate)

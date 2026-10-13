@@ -71,7 +71,7 @@ def warning_latencies(frames: list[dict], pred_flags: list[bool]) -> dict:
             i += 1
     return {"p50_s": pct(lats, 50), "p95_s": pct(lats, 95), "n": len(lats), "missed": missed}
 
-def evaluate(episodes: list[dict], protocol: dict, rule: dict) -> dict:
+def evaluate(episodes: list[dict], protocol: dict, rule: dict, pred_k: float = 2.0) -> dict:
     gates = protocol.get("gates") or protocol
     speed_errs = []
     gap_errs = []
@@ -119,7 +119,7 @@ def evaluate(episodes: list[dict], protocol: dict, rule: dict) -> dict:
         b = assess(None if pred_range is None else float(pred_range),
                    None if pred_rsigma is None else float(pred_rsigma),
                    None if sim_speed is None else float(sim_speed),
-                   None if sim_sigma is None else float(sim_sigma), rule, adverse=adverse)
+                   None if sim_sigma is None else float(sim_sigma), rule, adverse=adverse, k=pred_k)
         if b["state"] != "UNKNOWN":
             known_b += 1
         pred_b = is_too_close_pred(b["state"])
@@ -166,6 +166,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--episodes", type=Path, required=True)
     ap.add_argument("--protocol", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--pred-k", type=float, default=2.0, help="uncertainty multiplier for the predicted-range assessment (b)")
     args = ap.parse_args(argv)
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
@@ -176,7 +177,8 @@ def main(argv: list[str] | None = None) -> int:
         protocol = json.load(f)
     rule = load_rule()
     episodes = load_episodes(args.episodes)
-    result = evaluate(episodes, protocol, rule)
+    result = evaluate(episodes, protocol, rule, pred_k=args.pred_k)
+    result["pred_k"] = args.pred_k
     with eval_path.open("w", encoding="utf-8") as f:
         json.dump(result, f, indent=1, ensure_ascii=False)
         f.write(chr(10))

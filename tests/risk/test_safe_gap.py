@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from adas_baselines.risk.safe_gap import (
+    REPO_ROOT,
     SpeedSample,
     SpeedSeries,
     assess,
@@ -14,6 +15,8 @@ from adas_baselines.risk.safe_gap import (
     required_gap_m,
     select_lead,
     select_lead_corridor,
+    select_lead_hybrid,
+    visibility_check,
 )
 
 
@@ -198,3 +201,108 @@ def test_select_lead_corridor_filters_and_reasons():
     assert lead is None
     assert "NO_LEAD_IN_CORRIDOR" in reasons
     assert "CORRIDOR_HELD" in reasons
+
+def test_select_lead_hybrid_lane_wins_fallback_and_adjacent():
+    t = 1_000_000_000
+    corridor = {
+        "corridor": {
+            "source": "detected",
+            "width_m": 4.0,
+            "centerline_coeffs": [0.0, 0.0, 0.0],
+            "reject_reason": None,
+        }
+    }
+    same = _rec("SAME_LANE", False, 30.0, t, "lane")
+    unk = _crec(False, 10.0, 0.0, t, "unk")
+    adj = {
+        "track_id": "adj",
+        "timestamp_ns": t,
+        "lane_relation": {"relation": "ADJACENT"},
+        "fused": {"stale": False, "range_longitudinal_m": 5.0, "range_lateral_m": 0.0, "range_sigma_m": 0.5},
+    }
+    lead, reasons = select_lead_hybrid([same, unk, adj], corridor, t)
+    assert lead["track_id"] == "lane"
+    assert reasons == ["LEAD_BY_LANE_RELATION"]
+
+    lead, reasons = select_lead_hybrid([unk, adj], corridor, t)
+    assert lead["track_id"] == "unk"
+    assert "LEAD_BY_CORRIDOR" in reasons
+    assert "LEAD_BY_CORRIDOR_FALLBACK" in reasons
+
+    only_adj = [adj]
+    lead, reasons = select_lead_hybrid(only_adj, corridor, t)
+    assert lead is None
+    assert "LEAD_BY_CORRIDOR_FALLBACK" in reasons
+    assert "NO_LEAD_IN_CORRIDOR" in reasons
+
+
+@pytest.fixture
+def rule_v2():
+    return load_rule(REPO_ROOT / "configs" / "risk" / "safe_gap_rule_v2.json")
+
+
+def test_load_rule_v1_and_v2(rule, rule_v2):
+    assert rule["schema"] == "quan-safe-gap-rule-v1"
+    assert rule_v2["schema"] == "quan-safe-gap-rule-v2"
+    assert "adverse_policy" in rule_v2
+    assert "visibility_check" in rule_v2
+
+
+def test_v2_adverse_doubles_gap(rule_v2):
+    dry50, rid50, reasons50 = required_gap_m(_mps(50), rule_v2)
+    assert dry50 == pytest.approx(27.8, abs=0.05)
+    assert rid50 == "time_headway_2s"
+    adv50, rid50a, reasons50a = required_gap_m(_mps(50), rule_v2, adverse=True)
+    assert adv50 == pytest.approx(55.6, abs=0.05)
+    assert rid50a == "time_headway_2s+adverse_x2"
+    assert "ADVERSE_CONDITIONS_LARGER_GAP_REQUIRED" in reasons50a
+    assert "ADVERSE_POLICY_X2" in reasons50a
+
+    dry70, rid70, _ = required_gap_m(_mps(70), rule_v2)
+    assert dry70 == pytest.approx(55.0)
+    assert rid70 == "vn_tt38_2024_art11"
+    adv70, rid70a, reasons70a = required_gap_m(_mps(70), rule_v2, adverse=True)
+    assert adv70 == pytest.approx(110.0)
+    assert rid70a == "vn_tt38_2024_art11+adverse_x2"
+    assert "ADVERSE_CONDITIONS_LARGER_GAP_REQUIRED" in reasons70a
+    assert "ADVERSE_POLICY_X2" in reasons70a
+
+
+def test_v2_condition_argument(rule_v2):
+    gap, rid, reasons = required_gap_m(_mps(70), rule_v2, condition="rain")
+    assert gap == pytest.approx(110.0)
+    assert rid == "vn_tt38_2024_art11+adverse_x2"
+    assert "ADVERSE_POLICY_X2" in reasons
+    # non-listed condition does not double
+    gap2, rid2, reasons2 = required_gap_m(_mps(70), rule_v2, condition="dry")
+    assert gap2 == pytest.approx(55.0)
+    assert rid2 == "vn_tt38_2024_art11"
+    assert "ADVERSE_POLICY_X2" not in reasons2
+
+
+def test_v2_assess_uses_doubled_gap_for_lo_hi(rule_v2):
+    r = assess(100.0, 0.0, _mps(70), 0.0, rule_v2, adverse=True)
+    assert r["required_gap_m"] == pytest.approx(110.0)
+    assert r["required_gap_lo_m"] == pytest.approx(110.0)
+    assert r["required_gap_hi_m"] == pytest.approx(110.0)
+    assert r["rule_id"] == "vn_tt38_2024_art11+adverse_x2"
+
+
+def test_visibility_check_v2(rule_v2, rule):
+    bad = visibility_check(_mps(90), 50.0, rule_v2, wet=True)
+    assert bad["ok"] is False
+    assert "SPEED_TOO_HIGH_FOR_VISIBILITY" in bad["reason_codes"]
+    good = visibility_check(_mps(90), 150.0, rule_v2, wet=True)
+    assert good["ok"] is True
+    assert good["reason_codes"] == []
+    with pytest.raises(ValueError):
+        visibility_check(_mps(90), 50.0, rule, wet=True)
+
+
+def test_v1_adverse_unchanged_gap(rule):
+    dry, _, _ = required_gap_m(_mps(70), rule)
+    adv, rid, reasons = required_gap_m(_mps(70), rule, adverse=True)
+    assert adv == pytest.approx(dry)
+    assert rid == "vn_tt38_2024_art11"
+    assert "ADVERSE_CONDITIONS_LARGER_GAP_REQUIRED" in reasons
+    assert "ADVERSE_POLICY_X2" not in reasons

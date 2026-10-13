@@ -18,7 +18,7 @@ from typing import Iterable, TextIO
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from adas_baselines.risk.safe_gap import select_lead, select_lead_corridor
+from adas_baselines.risk.safe_gap import select_lead, select_lead_corridor, select_lead_hybrid
 
 NOTE = "offline research analysis; not a real-vehicle safety system"
 
@@ -133,6 +133,8 @@ def build_episodes(
             t_ns = max(int(r.get("timestamp_ns", 0)) for r in records)
         if lead_mode == "corridor":
             lead, _reasons = select_lead_corridor(records, corridor_by_frame.get(fid), t_ns)
+        elif lead_mode == "hybrid":
+            lead, _reasons = select_lead_hybrid(records, corridor_by_frame.get(fid), t_ns)
         else:
             lead = select_lead(records, t_ns)
 
@@ -194,7 +196,7 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="search recursively for track_range_risk.jsonl[.gz] and corridor_frames.jsonl[.gz]",
     )
-    ap.add_argument("--lead-mode", choices=("same_lane", "corridor"), default="same_lane")
+    ap.add_argument("--lead-mode", choices=("same_lane", "corridor", "hybrid"), default="same_lane")
     ap.add_argument("--latency", type=float, default=0.5)
     ap.add_argument("--range-offset-m", type=float, default=0.0,
                     help="subtract from pipeline range (camera -> ego front bumper offset)")
@@ -223,8 +225,10 @@ def main(argv: list[str] | None = None) -> int:
         track_paths = list(args.tracks)
         corridor_paths = list(args.corridor) if args.corridor else []
 
-    if args.lead_mode == "corridor" and not corridor_paths:
-        raise SystemExit("--corridor (or corridor files under --runs-root) is required for --lead-mode corridor")
+    if args.lead_mode in ("corridor", "hybrid") and not corridor_paths:
+        raise SystemExit(
+            f"--corridor (or corridor files under --runs-root) is required for --lead-mode {args.lead_mode}"
+        )
 
     frames = read_jsonl(args.frames)
     tracks = merge_tracks(track_paths)

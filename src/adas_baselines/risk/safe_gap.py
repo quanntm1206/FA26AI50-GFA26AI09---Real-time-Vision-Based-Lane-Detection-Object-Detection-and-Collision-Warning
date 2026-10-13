@@ -10,16 +10,22 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_RULE_PATH = REPO_ROOT / "configs" / "risk" / "safe_gap_rule_v1.json"
-SCHEMA = "quan-safe-gap-rule-v1"
+SCHEMA_V1 = "quan-safe-gap-rule-v1"
+SCHEMA_V2 = "quan-safe-gap-rule-v2"
+ALLOWED_SCHEMAS = {SCHEMA_V1, SCHEMA_V2}
 NOTE = "offline research analysis; not a real-vehicle safety system"
+G = 9.81
 
 
 def load_rule(path: str | Path | None = None) -> dict:
     p = Path(path) if path is not None else DEFAULT_RULE_PATH
     with p.open(encoding="utf-8") as f:
         rule = json.load(f)
-    if rule.get("schema") != SCHEMA:
-        raise ValueError(f"unexpected schema {rule.get('schema')!r}; expected {SCHEMA!r}")
+    schema = rule.get("schema")
+    if schema not in ALLOWED_SCHEMAS:
+        raise ValueError(
+            f"unexpected schema {schema!r}; expected one of {sorted(ALLOWED_SCHEMAS)}"
+        )
     return rule
 
 
@@ -37,6 +43,7 @@ def required_gap_m(
     speed_mps: float | None,
     rule: dict,
     adverse: bool = False,
+    condition: str | None = None,
 ) -> tuple[float | None, str, list[str]]:
     if _bad_speed(speed_mps):
         return None, "none", ["NO_SPEED"]
@@ -66,7 +73,17 @@ def required_gap_m(
             raise ValueError(f"speed {v_kmh} km/h not covered by table")
         rule_id = "vn_tt38_2024_art11"
 
-    if adverse:
+    policy = rule.get("adverse_policy")
+    applies_to = (policy or {}).get("applies_to") or []
+    adverse_active = bool(adverse) or (condition is not None and condition in applies_to)
+
+    if adverse_active and rule.get("schema") == SCHEMA_V2 and policy is not None:
+        factor = float(policy["factor"])
+        gap = factor * gap
+        reasons.append(str(rule["adverse_conditions_reason_code"]))
+        reasons.append("ADVERSE_POLICY_X2")
+        rule_id = f"{rule_id}+adverse_x2"
+    elif adverse_active:
         reasons.append(str(rule["adverse_conditions_reason_code"]))
     return gap, rule_id, reasons
 
@@ -252,6 +269,52 @@ def select_lead_corridor(
     return best, reasons
 
 
+def select_lead_hybrid(
+    records: list[dict],
+    corridor_frame: dict | None,
+    t_ns: int,
+    stale_ms: float = 300.0,
+    max_range_m: float = 80.0,
+) -> tuple[dict | None, list[str]]:
+    """SAME_LANE lead first; else corridor over OUTSIDE_COVERAGE/UNKNOWN only."""
+    lane_lead = select_lead(records, t_ns, stale_ms=stale_ms)
+    if lane_lead is not None:
+        return lane_lead, ["LEAD_BY_LANE_RELATION"]
+    fallback_records = []
+    for rec in records:
+        lane = rec.get("lane_relation") or {}
+        if lane.get("relation") in ("OUTSIDE_COVERAGE", "UNKNOWN"):
+            fallback_records.append(rec)
+    lead, reasons = select_lead_corridor(
+        fallback_records, corridor_frame, t_ns, stale_ms=stale_ms, max_range_m=max_range_m,
+    )
+    return lead, reasons + ["LEAD_BY_CORRIDOR_FALLBACK"]
+
+
+
+def visibility_check(
+    speed_mps: float,
+    visible_range_m: float,
+    rule: dict,
+    wet: bool,
+) -> dict:
+    if rule.get("schema") != SCHEMA_V2 or "visibility_check" not in rule:
+        raise ValueError("visibility_check not configured for this rule schema")
+    cfg = rule["visibility_check"]
+    v = float(speed_mps)
+    t_r = float(cfg["t_r_s"])
+    mu = float(cfg["mu_wet"] if wet else cfg["mu_dry"])
+    stopping = v * t_r + (v * v) / (2.0 * mu * G)
+    ok = stopping <= float(visible_range_m)
+    reasons: list[str] = []
+    if not ok:
+        reasons.append("SPEED_TOO_HIGH_FOR_VISIBILITY")
+    return {
+        "stopping_distance_m": stopping,
+        "ok": ok,
+        "reason_codes": reasons,
+    }
+
 def assess(
     range_m: float | None,
     range_sigma_m: float | None,
@@ -260,6 +323,7 @@ def assess(
     rule: dict,
     adverse: bool = False,
     k: float = 2.0,
+    condition: str | None = None,
 ) -> dict:
     if _bad_speed(speed_mps):
         return {
@@ -276,11 +340,11 @@ def assess(
 
     v = float(speed_mps)
     sv = 0.0 if speed_sigma_mps is None else float(speed_sigma_mps)
-    req, rule_id, reasons = required_gap_m(v, rule, adverse=adverse)
+    req, rule_id, reasons = required_gap_m(v, rule, adverse=adverse, condition=condition)
     lo_speed = max(v - k * sv, 0.0)
     hi_speed = v + k * sv
-    req_lo, _, _ = required_gap_m(lo_speed, rule, adverse=adverse)
-    req_hi, _, _ = required_gap_m(hi_speed, rule, adverse=adverse)
+    req_lo, _, _ = required_gap_m(lo_speed, rule, adverse=adverse, condition=condition)
+    req_hi, _, _ = required_gap_m(hi_speed, rule, adverse=adverse, condition=condition)
 
     if range_m is None or (isinstance(range_m, float) and math.isnan(range_m)):
         return {
