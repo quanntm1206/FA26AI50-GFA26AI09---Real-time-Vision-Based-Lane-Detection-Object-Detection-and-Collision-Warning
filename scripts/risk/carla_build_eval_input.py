@@ -18,12 +18,19 @@ from typing import Iterable, TextIO
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from adas_baselines.risk.safe_gap import select_lead, select_lead_corridor, select_lead_hybrid
+from adas_baselines.risk.safe_gap import (
+    select_lead,
+    select_lead_corridor,
+    select_lead_hybrid,
+    select_lead_hybrid_img,
+)
 
 NOTE = "offline research analysis; not a real-vehicle safety system"
 
 TRACK_BASENAMES = ("track_range_risk.jsonl", "track_range_risk.jsonl.gz")
 CORRIDOR_BASENAMES = ("corridor_frames.jsonl", "corridor_frames.jsonl.gz")
+LANE_BASENAMES = ("lane_frames.jsonl", "lane_frames.jsonl.gz")
+TRACK_FRAME_BASENAMES = ("track_frames.jsonl", "track_frames.jsonl.gz")
 
 
 def _open_text(path: Path) -> TextIO:
@@ -100,6 +107,12 @@ def merge_corridor(paths: Iterable[Path]) -> dict[str, dict]:
     return merged
 
 
+
+def merge_frame_index(paths: Iterable[Path]) -> dict[str, dict]:
+    """Merge lane_frames / track_frames style files keyed by frame_id."""
+    return merge_corridor(paths)
+
+
 def discover_run_files(root: Path, basenames: tuple[str, ...]) -> list[Path]:
     found: list[Path] = []
     for base in basenames:
@@ -116,6 +129,10 @@ def build_episodes(
     range_offset_m: float = 0.0,
     speed_source: str = "zoh",
     fusion_by_frame: dict[str, dict] | None = None,
+    track_frame_by_frame: dict[str, dict] | None = None,
+    lane_frame_by_frame: dict[str, dict] | None = None,
+    margin_frac: float = 0.0,
+    corridor_max_m: float = 40.0,
 ) -> list[dict]:
     """range_offset_m: subtracted from the pipeline range (camera-referenced) to put it on the GT reference (ego front bumper).
     Staleness is judged on the perception runtime clock: t_ns = newest record timestamp of that frame (the runtime clock is
@@ -131,10 +148,22 @@ def build_episodes(
         records = tracks_by_frame.get(fid, [])
         if records:
             t_ns = max(int(r.get("timestamp_ns", 0)) for r in records)
+        tf = (track_frame_by_frame or {}).get(fid)
+        lf = (lane_frame_by_frame or {}).get(fid)
         if lead_mode == "corridor":
             lead, _reasons = select_lead_corridor(records, corridor_by_frame.get(fid), t_ns)
         elif lead_mode == "hybrid":
             lead, _reasons = select_lead_hybrid(records, corridor_by_frame.get(fid), t_ns)
+        elif lead_mode == "hybrid_img":
+            lead, _reasons = select_lead_hybrid_img(
+                records,
+                corridor_by_frame.get(fid),
+                tf,
+                lf,
+                t_ns,
+                margin_frac=margin_frac,
+                corridor_max_m=corridor_max_m,
+            )
         else:
             lead = select_lead(records, t_ns)
 
@@ -196,7 +225,25 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="search recursively for track_range_risk.jsonl[.gz] and corridor_frames.jsonl[.gz]",
     )
-    ap.add_argument("--lead-mode", choices=("same_lane", "corridor", "hybrid"), default="same_lane")
+    ap.add_argument("--lead-mode", choices=("same_lane", "corridor", "hybrid", "hybrid_img"), default="same_lane")
+    ap.add_argument("--margin-frac", type=float, default=0.0,
+                    help="image-lane lateral margin as fraction of ego width (hybrid_img)")
+    ap.add_argument("--corridor-max-m", type=float, default=40.0,
+                    help="max range for corridor fallback in hybrid_img")
+    ap.add_argument(
+        "--lane-frames",
+        type=Path,
+        action="append",
+        default=None,
+        help="lane_frames.jsonl[.gz]; may be repeated (hybrid_img)",
+    )
+    ap.add_argument(
+        "--track-frames",
+        type=Path,
+        action="append",
+        default=None,
+        help="track_frames.jsonl[.gz]; may be repeated (hybrid_img)",
+    )
     ap.add_argument("--latency", type=float, default=0.5)
     ap.add_argument("--range-offset-m", type=float, default=0.0,
                     help="subtract from pipeline range (camera -> ego front bumper offset)")
@@ -215,24 +262,38 @@ def main(argv: list[str] | None = None) -> int:
     if args.runs_root is not None:
         track_paths = discover_run_files(args.runs_root, TRACK_BASENAMES)
         corridor_paths = discover_run_files(args.runs_root, CORRIDOR_BASENAMES)
+        lane_paths = discover_run_files(args.runs_root, LANE_BASENAMES)
+        track_frame_paths = discover_run_files(args.runs_root, TRACK_FRAME_BASENAMES)
         if args.tracks:
             track_paths = list(args.tracks) + track_paths
         if args.corridor:
             corridor_paths = list(args.corridor) + corridor_paths
+        if args.lane_frames:
+            lane_paths = list(args.lane_frames) + lane_paths
+        if args.track_frames:
+            track_frame_paths = list(args.track_frames) + track_frame_paths
     else:
         if not args.tracks:
             raise SystemExit("--tracks or --runs-root is required")
         track_paths = list(args.tracks)
         corridor_paths = list(args.corridor) if args.corridor else []
+        lane_paths = list(args.lane_frames) if args.lane_frames else []
+        track_frame_paths = list(args.track_frames) if args.track_frames else []
 
     if args.lead_mode in ("corridor", "hybrid") and not corridor_paths:
         raise SystemExit(
             f"--corridor (or corridor files under --runs-root) is required for --lead-mode {args.lead_mode}"
         )
+    if args.lead_mode == "hybrid_img" and (not lane_paths or not track_frame_paths):
+        raise SystemExit(
+            "--lane-frames and --track-frames (or files under --runs-root) are required for --lead-mode hybrid_img"
+        )
 
     frames = read_jsonl(args.frames)
     tracks = merge_tracks(track_paths)
     corridor = merge_corridor(corridor_paths) if corridor_paths else {}
+    lane_by_frame = merge_frame_index(lane_paths) if lane_paths else {}
+    track_frame_by_frame = merge_frame_index(track_frame_paths) if track_frame_paths else {}
     fusion_by_frame: dict[str, dict] = {}
     if args.speed_source == "fused":
         if args.fusion_rows is None:
@@ -244,6 +305,8 @@ def main(argv: list[str] | None = None) -> int:
     episodes = build_episodes(
         frames, tracks, corridor, args.lead_mode, args.latency, args.range_offset_m,
         speed_source=args.speed_source, fusion_by_frame=fusion_by_frame,
+        track_frame_by_frame=track_frame_by_frame, lane_frame_by_frame=lane_by_frame,
+        margin_frac=args.margin_frac, corridor_max_m=args.corridor_max_m,
     )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as f:

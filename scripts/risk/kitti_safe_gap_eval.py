@@ -295,6 +295,9 @@ def evaluate_sequence(
     q_bias: float,
     lead_mode: str,
     range_offset_m: float,
+    lane_frames: list[dict] | None = None,
+    margin_frac: float = 0.0,
+    corridor_max_m: float = 40.0,
 ) -> dict:
     t_gps, v_gps = simulate_gps(
         vf,
@@ -325,6 +328,11 @@ def evaluate_sequence(
     frames_by_id, risk_by_frame, corridor_by_frame = kre._index_run(
         track_frames, track_risk, corridor_frames,
     )
+    lane_by_frame: dict[str, dict] = {}
+    for fr in lane_frames or []:
+        fid0 = fr.get("frame_id")
+        if fid0 is not None:
+            lane_by_frame[str(fid0)] = fr
     tp_a = fp_a = fn_a = 0
     tp_b = fp_b = fn_b = 0
     known_b = 0
@@ -367,8 +375,11 @@ def evaluate_sequence(
             frame_rec = frames_by_id.get(fid)
             if frame_rec and frame_rec.get("timestamp_ns") is not None:
                 t_ns = int(frame_rec["timestamp_ns"])
+        frame_rec = frames_by_id.get(fid)
         pred_lead, _ = kre.select_predicted_lead(
             records, corridor_by_frame.get(fid), t_ns, lead_mode,
+            track_frame=frame_rec, lane_frame=lane_by_frame.get(fid),
+            margin_frac=margin_frac, corridor_max_m=corridor_max_m,
         )
         pred_range = None
         pred_sigma = None
@@ -514,6 +525,8 @@ def evaluate_runs(
     allowed = {str(s) for s in protocol.get("sequences") or []}
     lead_mode = str(protocol.get("lead_mode", "hybrid"))
     range_offset_m = float(protocol.get("range_offset_m", 0.0))
+    margin_frac = float(protocol.get("margin_frac", 0.0))
+    corridor_max_m = float(protocol.get("corridor_max_m", 40.0))
 
     per_sequence: list[dict] = []
     plot_series: dict[str, dict] = {}
@@ -537,6 +550,13 @@ def evaluate_runs(
             if lead_mode in ("corridor", "hybrid"):
                 raise
             corridor_rows = []
+        try:
+            lf_path = kre.find_run_file(run_dir, kre.LANE_FRAMES)
+            lane_rows = kre.read_jsonl(lf_path)
+        except SystemExit:
+            if lead_mode == "hybrid_img":
+                raise
+            lane_rows = []
 
         track_frames = kre.read_jsonl(tf_path)
         track_risk = kre.read_jsonl(tr_path)
@@ -569,6 +589,9 @@ def evaluate_runs(
             q_bias=q_bias,
             lead_mode=lead_mode,
             range_offset_m=range_offset_m,
+            lane_frames=lane_rows,
+            margin_frac=margin_frac,
+            corridor_max_m=corridor_max_m,
         )
         series = seq.pop("_series")
         plot_series[seq_id] = series
@@ -643,6 +666,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rule", type=Path, required=True)
     ap.add_argument("--protocol", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--margin-frac", type=float, default=None,
+                    help="override protocol margin_frac for hybrid_img")
+    ap.add_argument("--corridor-max-m", type=float, default=None,
+                    help="override protocol corridor_max_m for hybrid_img")
     args = ap.parse_args(argv)
 
     out = args.out
@@ -653,6 +680,10 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f"refusing to overwrite outputs under {out}")
 
     protocol = json.loads(args.protocol.read_text(encoding="utf-8"))
+    if args.margin_frac is not None:
+        protocol["margin_frac"] = args.margin_frac
+    if args.corridor_max_m is not None:
+        protocol["corridor_max_m"] = args.corridor_max_m
     params = json.loads(args.fusion_params.read_text(encoding="utf-8"))
     best = params.get("best", params)
     q_acc = float(best["q_acc"])

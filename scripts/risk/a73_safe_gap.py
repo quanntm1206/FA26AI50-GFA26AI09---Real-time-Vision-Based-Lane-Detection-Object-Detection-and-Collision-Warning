@@ -18,6 +18,7 @@ from adas_baselines.risk.safe_gap import (
     load_rule,
     select_lead,
     select_lead_corridor,
+    select_lead_hybrid_img,
 )
 
 NOTE = "offline research analysis; not a real-vehicle safety system"
@@ -129,6 +130,10 @@ def run(
     corridor: Path | None = None,
     video_fps: float | None = None,
     calibration_unverified: bool = False,
+    lane_frames: Path | None = None,
+    track_frames: Path | None = None,
+    margin_frac: float = 0.0,
+    corridor_max_m: float = 40.0,
 ) -> dict:
     for name in OUT_FILES:
         if (out / name).exists():
@@ -139,10 +144,19 @@ def run(
     series = SpeedSeries.from_gps_csv(gps)
     by_frame = read_tracks(tracks)
     corridor_by_frame: dict[str, dict] = {}
+    lane_by_frame: dict[str, dict] = {}
+    track_frame_by_frame: dict[str, dict] = {}
     if lead_mode == "corridor":
         if corridor is None:
             raise SystemExit("--corridor is required for --lead-mode corridor")
         corridor_by_frame = read_corridor(corridor)
+    elif lead_mode == "hybrid_img":
+        if lane_frames is None or track_frames is None:
+            raise SystemExit("--lane-frames and --track-frames are required for --lead-mode hybrid_img")
+        if corridor is not None:
+            corridor_by_frame = read_corridor(corridor)
+        lane_by_frame = read_corridor(lane_frames)
+        track_frame_by_frame = read_corridor(track_frames)
 
     if frames is None:
         if video_fps is None:
@@ -171,6 +185,16 @@ def run(
                 by_frame.get(str(frame_id), []),
                 corridor_by_frame.get(str(frame_id)),
                 t_ns,
+            )
+        elif lead_mode == "hybrid_img":
+            lead, lead_reasons = select_lead_hybrid_img(
+                by_frame.get(str(frame_id), []),
+                corridor_by_frame.get(str(frame_id)),
+                track_frame_by_frame.get(str(frame_id)),
+                lane_by_frame.get(str(frame_id)),
+                t_ns,
+                margin_frac=margin_frac,
+                corridor_max_m=corridor_max_m,
             )
         else:
             lead = select_lead(by_frame.get(str(frame_id), []), t_ns)
@@ -245,13 +269,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--frames", type=Path, default=None)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--adverse", action="store_true")
-    ap.add_argument("--lead-mode", choices=("same_lane", "corridor"), default="same_lane")
+    ap.add_argument("--lead-mode", choices=("same_lane", "corridor", "hybrid_img"), default="same_lane")
     ap.add_argument("--corridor", type=Path, default=None)
+    ap.add_argument("--lane-frames", type=Path, default=None)
+    ap.add_argument("--track-frames", type=Path, default=None)
+    ap.add_argument("--margin-frac", type=float, default=0.0)
+    ap.add_argument("--corridor-max-m", type=float, default=40.0)
     ap.add_argument("--video-fps", type=float, default=None)
     ap.add_argument("--calibration-unverified", action="store_true")
     args = ap.parse_args(argv)
     if args.lead_mode == "corridor" and args.corridor is None:
         raise SystemExit("--corridor is required for --lead-mode corridor")
+    if args.lead_mode == "hybrid_img" and (args.lane_frames is None or args.track_frames is None):
+        raise SystemExit("--lane-frames and --track-frames are required for --lead-mode hybrid_img")
     if args.frames is None and args.video_fps is None:
         raise SystemExit("--video-fps is required when --frames is omitted")
     summary = run(
@@ -264,6 +294,10 @@ def main(argv: list[str] | None = None) -> int:
         corridor=args.corridor,
         video_fps=args.video_fps,
         calibration_unverified=args.calibration_unverified,
+        lane_frames=args.lane_frames,
+        track_frames=args.track_frames,
+        margin_frac=args.margin_frac,
+        corridor_max_m=args.corridor_max_m,
     )
     print(json.dumps({"out": str(args.out), "n_frames": summary["n_frames"]}, indent=1, ensure_ascii=False))
     return 0
