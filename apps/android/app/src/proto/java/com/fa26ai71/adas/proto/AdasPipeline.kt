@@ -49,6 +49,9 @@ class AdasPipeline(
     private var lastA = 0.0
     private var accelSamples = 0
     private var lastSpeedSource: String? = null
+    /** When true, rule/HUD use [simSpeedMps] directly; Kalman is not predicted/updated. */
+    private var simActive: Boolean = false
+    private var simSpeedMps: Double? = null
     private var activeLaneModel: String = "none"
     private var lastLanes: List<List<Pair<Float, Float>>> = emptyList()
 
@@ -64,11 +67,17 @@ class AdasPipeline(
         clrnetRuntime = clrnet
     }
     fun activeLaneModel(): String = activeLaneModel
-    fun fusedSpeedMps(): Double? = kf.speed()
+    fun fusedSpeedMps(): Double? = if (simActive) simSpeedMps else kf.speed()
+    fun fusedSpeedSigmaMps(): Double? =
+        if (simActive) 0.0
+        else kf.p00()?.let { kotlin.math.sqrt(it.coerceAtLeast(0.0)) }
     fun fusedSpeedSource(): String? = lastSpeedSource
 
     fun onGps(speedMps: Double, speedAcc: Double?, tNs: Long, source: String = "GPS") {
         if (demoSpeedEnabled) return
+        // Real / PC GPS clears SIM bypass and drives the Kalman.
+        simActive = false
+        simSpeedMps = null
         val r = maxOf(speedAcc ?: 0.05, 0.05)
         val rVar = r * r
         val prev = lastTNs
@@ -82,7 +91,8 @@ class AdasPipeline(
     }
 
     fun onAccel(x: Float, y: Float, z: Float, tNs: Long) {
-        if (demoSpeedEnabled) return
+        // SIM: ignore phone (and any) accel — do not predict the Kalman.
+        if (demoSpeedEnabled || simActive) return
         forward.add(x, y, z)
         accelSamples++
         val a = forward.project(x, y, z)
@@ -98,13 +108,9 @@ class AdasPipeline(
     }
 
     fun setSimSpeed(kmh: Double, tNs: Long) {
-        val rVar = 0.0001
-        val prev = lastTNs
-        if (prev != null && kf.speed() != null) {
-            val dt = (tNs - prev) / 1e9
-            if (dt > 0) kf.predict(0.0, dt)
-        }
-        kf.update(kmh / 3.6, rVar)
+        // Bypass Kalman entirely: slider value is the single source of truth (sigma 0).
+        simActive = true
+        simSpeedMps = kmh.coerceIn(0.0, 130.0) / 3.6
         lastTNs = tNs
         lastSpeedSource = "SIM"
     }
@@ -122,14 +128,25 @@ class AdasPipeline(
             ?: YoloResult(emptyList(), 0.0, LetterboxMeta(320, 1f, 0f, 0f, bitmap.width, bitmap.height))
         val fy = RangeSizePrior.fyForFrameWidth(bitmap.width, fyOverride)
         val ranged = det.boxes.map { box ->
-            val est = sizePrior.estimate(box.className, box.h.toDouble(), fy, bumperOffsetM)
-            box to est
+            val usable = RangeLeadFilter.usableForRangeLead(box, bitmap.height)
+            val est = if (usable) {
+                sizePrior.estimate(box.className, box.h.toDouble(), fy, bumperOffsetM)
+            } else {
+                null
+            }
+            Triple(box, est, !usable)
         }
         val tracks = tracker.update(ranged.map { it.first }).map { tr ->
-            val est = ranged.firstOrNull { it.first === tr.box ||
+            val match = ranged.firstOrNull { it.first === tr.box ||
                 (it.first.classId == tr.box.classId &&
-                    kotlin.math.abs(it.first.cx - tr.box.cx) < 1f) }?.second
-            if (est != null) tr.copy(rangeM = est.rangeM, rangeSigmaM = est.sigmaM) else tr
+                    kotlin.math.abs(it.first.cx - tr.box.cx) < 1f) }
+            val est = match?.second
+            val decorative = match?.third ?: false
+            if (est != null) {
+                tr.copy(rangeM = est.rangeM, rangeSigmaM = est.sigmaM, decorative = decorative)
+            } else {
+                tr.copy(rangeM = null, rangeSigmaM = null, decorative = decorative)
+            }
         }
         var laneMs = 0.0
         var lanes: List<List<Pair<Float, Float>>> = emptyList()
@@ -174,8 +191,8 @@ class AdasPipeline(
             rangeHist.addLast(RangeSample(tNs, lead.rangeM))
             while (rangeHist.size > 120) rangeHist.removeFirst()
         }
-        val speed = kf.speed()
-        val speedSigma = kf.p00()?.let { kotlin.math.sqrt(it.coerceAtLeast(0.0)) }
+        val speed = fusedSpeedMps()
+        val speedSigma = fusedSpeedSigmaMps()
         val assess = safeGap.assess(
             rangeM = lead?.rangeM,
             rangeSigmaM = lead?.rangeSigmaM,
@@ -189,7 +206,7 @@ class AdasPipeline(
         val totalMs = (System.nanoTime() - t0) / 1e6
         val src = when {
             speed == null -> null
-            demoSpeedEnabled || lastSpeedSource == "SIM" -> "SIM"
+            simActive || demoSpeedEnabled || lastSpeedSource == "SIM" -> "SIM"
             else -> lastSpeedSource ?: "GPS"
         }
         return PipelineOutput(
@@ -203,5 +220,7 @@ class AdasPipeline(
         leadHold.reset()
         rangeHist.clear()
         lastLanes = emptyList()
+        simActive = false
+        simSpeedMps = null
     }
 }

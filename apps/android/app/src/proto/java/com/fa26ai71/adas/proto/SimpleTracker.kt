@@ -7,6 +7,8 @@ data class Track(
     val hits: Int,
     val rangeM: Double? = null,
     val rangeSigmaM: Double? = null,
+    /** True: draw thin/grey; excluded from range/lead. */
+    val decorative: Boolean = false,
 )
 
 class SimpleTracker(

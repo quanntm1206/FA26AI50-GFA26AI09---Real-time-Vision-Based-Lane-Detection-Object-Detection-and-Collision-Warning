@@ -53,6 +53,9 @@ class ProtoOverlayView @JvmOverloads constructor(
         set(value) { field = value; postInvalidateOnAnimation() }
 
     private val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3f; color = Color.GREEN }
+    private val decoPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 1.5f; color = Color.GRAY
+    }
     private val leadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 8f }
     private val lanePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = Color.CYAN }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 36f }
@@ -118,7 +121,11 @@ class ProtoOverlayView @JvmOverloads constructor(
         }
         for (i in visible.indices) {
             val tr = visible[i]
-            val p = if (tr.id == s.leadId) leadPaint else boxPaint
+            val p = when {
+                tr.decorative -> decoPaint
+                tr.id == s.leadId -> leadPaint
+                else -> boxPaint
+            }
             val b = tr.box
             val tl = map(b.x1, b.y1)
             val br = map(b.x2, b.y2)

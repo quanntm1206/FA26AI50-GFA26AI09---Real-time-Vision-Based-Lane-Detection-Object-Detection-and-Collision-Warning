@@ -1118,19 +1118,24 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }
 
     private val locationListener = LocationListener { loc ->
+        lastGps = loc
+        // VIDEO uses gps.csv / SIM; PC_STREAM uses GPS(PC) messages only — never phone GPS.
+        if (mode == Mode.VIDEO || mode == Mode.PC_STREAM) return@LocationListener
         pipeline?.onGps(
             loc.speed.toDouble(),
             if (loc.hasSpeedAccuracy()) loc.speedAccuracyMetersPerSecond.toDouble() else null,
             SystemClock.elapsedRealtimeNanos(),
             source = "GPS",
         )
-        lastGps = loc
     }
 
     override fun onSensorChanged(event: SensorEvent) {
         val tNs = SystemClock.elapsedRealtimeNanos()
         val name = if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) "accel" else "gyro"
-        if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
+        // Phone IMU must not feed the Kalman in VIDEO (SIM/csv) or PC_STREAM (PC IMU only).
+        if (event.sensor.type == Sensor.TYPE_ACCELEROMETER &&
+            mode != Mode.VIDEO && mode != Mode.PC_STREAM
+        ) {
             pipeline?.onAccel(event.values[0], event.values[1], event.values[2], tNs)
         }
         synchronized(imuLock) {
