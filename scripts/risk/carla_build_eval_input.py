@@ -114,6 +114,8 @@ def build_episodes(
     lead_mode: str,
     latency: float,
     range_offset_m: float = 0.0,
+    speed_source: str = "zoh",
+    fusion_by_frame: dict[str, dict] | None = None,
 ) -> list[dict]:
     """range_offset_m: subtracted from the pipeline range (camera-referenced) to put it on the GT reference (ego front bumper).
     Staleness is judged on the perception runtime clock: t_ns = newest record timestamp of that frame (the runtime clock is
@@ -144,8 +146,15 @@ def build_episodes(
                 pred_range = float(pred_range) - range_offset_m
             pred_sigma = fused.get("range_sigma_m")
 
-        sim_speed = fr.get(lat_key) if lat_key in fr else fr.get("sim_gps_speed_mps")  # requested latency first
-        sim_sigma = fr.get("sim_gps_sigma_mps")
+        if speed_source == "fused":
+            # fused speed at requested latency; sigma documented as 0.1 m/s for fused source
+            frow = (fusion_by_frame or {}).get(fid, {})
+            fkey = f"fused_speed_mps_L{latency:g}"
+            sim_speed = frow.get(fkey)
+            sim_sigma = 0.1
+        else:
+            sim_speed = fr.get(lat_key) if lat_key in fr else fr.get("sim_gps_speed_mps")  # requested latency first
+            sim_sigma = fr.get("sim_gps_sigma_mps")
 
         out.append({
             "episode": fr.get("episode"),
@@ -189,6 +198,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--latency", type=float, default=0.5)
     ap.add_argument("--range-offset-m", type=float, default=0.0,
                     help="subtract from pipeline range (camera -> ego front bumper offset)")
+    ap.add_argument("--speed-source", choices=("zoh", "fused"), default="zoh",
+                    help="zoh=capture GPS hold (default); fused=Kalman fusion rows")
+    ap.add_argument("--fusion-rows", type=Path, default=None,
+                    help="apply-mode jsonl from carla_speed_fusion.py (required for --speed-source fused)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
 
@@ -216,7 +229,18 @@ def main(argv: list[str] | None = None) -> int:
     frames = read_jsonl(args.frames)
     tracks = merge_tracks(track_paths)
     corridor = merge_corridor(corridor_paths) if corridor_paths else {}
-    episodes = build_episodes(frames, tracks, corridor, args.lead_mode, args.latency, args.range_offset_m)
+    fusion_by_frame: dict[str, dict] = {}
+    if args.speed_source == "fused":
+        if args.fusion_rows is None:
+            raise SystemExit("--fusion-rows is required when --speed-source fused")
+        for row in read_jsonl(args.fusion_rows):
+            fid = row.get("frame_id")
+            if fid is not None:
+                fusion_by_frame[str(fid)] = row
+    episodes = build_episodes(
+        frames, tracks, corridor, args.lead_mode, args.latency, args.range_offset_m,
+        speed_source=args.speed_source, fusion_by_frame=fusion_by_frame,
+    )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", encoding="utf-8") as f:
         for row in episodes:

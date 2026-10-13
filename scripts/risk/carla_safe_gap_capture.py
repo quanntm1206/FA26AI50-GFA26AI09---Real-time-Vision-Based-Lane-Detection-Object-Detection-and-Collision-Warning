@@ -334,6 +334,8 @@ def run_capture(
 
         # road-fraction probe with temporary ego
         selected_spawns = []
+        skip_first = int(protocol.get("route_skip_first", 0))
+        skipped = 0
         for road_id, lane_id, s, sp, wp in scored:
             ego = world.spawn_actor(ego_bp, sp)
             actors.append(ego)
@@ -355,10 +357,16 @@ def run_capture(
             ego.destroy()
             actors.remove(ego)
             if probe["ok"]:
-                selected_spawns.append(sp)
-                probe_report["selected"].append({
-                    "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
-                })
+                if skipped < skip_first:
+                    skipped += 1
+                    probe_report.setdefault("skipped", []).append({
+                        "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
+                    })
+                else:
+                    selected_spawns.append(sp)
+                    probe_report["selected"].append({
+                        "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
+                    })
             if len(selected_spawns) >= 4:
                 break
         if not selected_spawns:
