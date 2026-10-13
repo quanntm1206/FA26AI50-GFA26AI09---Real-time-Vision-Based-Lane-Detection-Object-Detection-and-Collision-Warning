@@ -11,6 +11,7 @@ import java.util.ArrayDeque
 data class PipelineOutput(
     val tracks: List<Track>,
     val lead: Track?,
+    val leadHeld: Boolean,
     val lanes: List<List<Pair<Float, Float>>>,
     val ego: LaneBoundary?,
     val assessment: SafeGapAssessment,
@@ -39,6 +40,7 @@ class AdasPipeline(
     private var demoSpeedKmh: Double = 0.0,
 ) {
     private val tracker = SimpleTracker()
+    private val leadHold = LeadHold()
     private val kf = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
     private val forward = ForwardAccel()
     private val rangeHist = ArrayDeque<RangeSample>()
@@ -165,7 +167,9 @@ class AdasPipeline(
             lanes = lastLanes
         }
         val ego = LeadSelector.egoLaneFromUfld(lanes, bitmap.width, bitmap.height)
-        val lead = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac)
+        val selected = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac)
+        val hold = leadHold.update(selected, tracks, tNs, ego)
+        val lead = hold.lead
         if (lead?.rangeM != null) {
             rangeHist.addLast(RangeSample(tNs, lead.rangeM))
             while (rangeHist.size > 120) rangeHist.removeFirst()
@@ -189,10 +193,15 @@ class AdasPipeline(
             else -> lastSpeedSource ?: "GPS"
         }
         return PipelineOutput(
-            tracks, lead, lanes, ego, assess, speed, src, ttc,
+            tracks, lead, hold.isHeld, lanes, ego, assess, speed, src, ttc,
             det.inferMs, laneMs, totalMs, activeLaneModel,
         )
     }
 
-    fun clear() { tracker.clear(); rangeHist.clear(); lastLanes = emptyList() }
+    fun clear() {
+        tracker.clear()
+        leadHold.reset()
+        rangeHist.clear()
+        lastLanes = emptyList()
+    }
 }

@@ -13,14 +13,21 @@ object OverlayLabels {
         return false
     }
 
-    fun formatTrackLabel(className: String, id: Int, rangeM: Double?, sigmaM: Double?): String {
-        return when {
+    fun formatTrackLabel(
+        className: String,
+        id: Int,
+        rangeM: Double?,
+        sigmaM: Double?,
+        held: Boolean = false,
+    ): String {
+        val base = when {
             rangeM != null && sigmaM != null ->
                 "%s #%d %.1f%s%.1f m".format(className, id, rangeM, "±", sigmaM)
             rangeM != null ->
                 "%s #%d %.1f m".format(className, id, rangeM)
             else -> "%s #%d".format(className, id)
         }
+        return if (held) "$base HELD" else base
     }
 
     fun staggerYs(

@@ -22,6 +22,9 @@ class OverlayLabelsTest {
         assertTrue(s.contains("car #86"))
         assertTrue(s.contains("12.9"))
         assertTrue(s.contains("2.4"))
+        assertTrue(!s.contains("HELD"))
+        val held = OverlayLabels.formatTrackLabel("car", 86, 12.9, 2.4, held = true)
+        assertTrue(held.endsWith("HELD"))
     }
 
     @Test

@@ -538,6 +538,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
 
     private fun startMode(m: Mode) {
         stopMode(keepHome = false)
+        pipeline?.clear()
         mode = m
         home.visibility = View.GONE
         controls.visibility = View.VISIBLE
@@ -754,6 +755,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         tracks: List<Track> = emptyList(),
         lanes: List<List<Pair<Float, Float>>> = emptyList(),
         leadId: Int? = null,
+        leadHeld: Boolean = false,
         state: String = if (mode == Mode.HOME) "UNKNOWN" else overlay.state.state,
         speedKmh: Double? = null,
         speedSource: String? = lastSpeedSource,
@@ -769,6 +771,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         lanes = lanes,
         tracks = tracks,
         leadId = leadId,
+        leadHeld = leadHeld,
         state = state,
         speedKmh = speedKmh,
         speedSource = speedSource,
@@ -914,6 +917,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 tracks = out.tracks,
                 lanes = out.lanes,
                 leadId = out.lead?.id,
+                leadHeld = out.leadHeld,
                 state = out.assessment.state,
                 speedKmh = out.speedMps?.times(3.6),
                 speedSource = out.speedSource,

@@ -12,6 +12,7 @@ data class OverlayState(
     val lanes: List<List<Pair<Float, Float>>> = emptyList(),
     val tracks: List<Track> = emptyList(),
     val leadId: Int? = null,
+    val leadHeld: Boolean = false,
     val state: String = "UNKNOWN",
     val speedKmh: Double? = null,
     val speedSource: String? = null,
@@ -102,7 +103,10 @@ class ProtoOverlayView @JvmOverloads constructor(
             val tl = map(b.x1, b.y1)
             val br = map(b.x2, b.y2)
             canvas.drawRect(tl.first, tl.second, br.first, br.second, p)
-            val label = OverlayLabels.formatTrackLabel(b.className, tr.id, tr.rangeM, tr.rangeSigmaM)
+            val label = OverlayLabels.formatTrackLabel(
+                b.className, tr.id, tr.rangeM, tr.rangeSigmaM,
+                held = tr.id == s.leadId && s.leadHeld,
+            )
             canvas.drawText(label, tl.first, labelY[i], small)
         }
         if (s.hudVisible) {
