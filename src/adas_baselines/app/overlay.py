@@ -58,7 +58,7 @@ def draw(bgr: np.ndarray, result: FrameResult, gap: dict, metrics: dict) -> np.n
             ttc = gap.get("ttc_s")
             if rng is not None:
                 if sig is not None:
-                    label += f" {float(rng):.1f}\u00b1{float(sig):.1f} m"
+                    label += f" {float(rng):.1f}+/-{float(sig):.1f} m"  # cv2.putText is ASCII-only
                 else:
                     label += f" {float(rng):.1f} m"
             if ttc is not None:
