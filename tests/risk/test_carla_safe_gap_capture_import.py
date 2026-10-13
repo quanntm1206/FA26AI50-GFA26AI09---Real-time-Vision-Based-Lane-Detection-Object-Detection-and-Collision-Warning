@@ -90,3 +90,13 @@ def test_wait_for_frame_missed_newer():
     q.put(SimpleNamespace(frame=9))
     with pytest.raises(RuntimeError, match="missed"):
         mod.wait_for_frame(q, 5, timeout_s=1.0)
+
+
+def test_camera_profile_pitch_sign_follows_profile_convention():
+    """CARLA pitch -3 (down) must become +3 in camera-profile-v1 (positive = looking down, adas_baselines.lane.intrusion)."""
+    import importlib.util
+    from pathlib import Path as _P
+    spec = importlib.util.spec_from_file_location("cap_p", _P(__file__).resolve().parents[2] / "scripts/risk/carla_safe_gap_capture.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    prof = m.build_camera_profile({"camera": {"width": 1280, "height": 720, "fov_deg": 90.0, "mount_xyz_m": [0.8, 0.0, 1.5], "pitch_deg": -3.0}})
+    assert prof["camera_pitch_deg"] == 3.0

@@ -138,7 +138,7 @@ def build_camera_profile(protocol: dict) -> dict:
         "cy": h / 2.0,
         "distortion_coefficients": [0.0, 0.0, 0.0, 0.0, 0.0],
         "camera_height_m": float(mz),
-        "camera_pitch_deg": float(cam["pitch_deg"]),
+        "camera_pitch_deg": -float(cam["pitch_deg"]),  # CARLA pitch < 0 = looking down; camera-profile-v1 pitch > 0 = looking down
         "camera_yaw_deg": 0.0,
         "camera_roll_deg": 0.0,
         "camera_offset_from_vehicle_center_m": 0.0,
