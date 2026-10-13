@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import shutil
 import sys
 import time
@@ -38,6 +39,9 @@ TOL = 2.0
 TRACKERS = ("bytetrack", "botsort")
 # ultralytics/engine/model.py Model.track: conf defaults to 0.1 when omitted ("trackers need low-confidence input")
 ULTRALYTICS_TRACK_CONF_DEFAULT = 0.1
+MIN_BOX_PX = 1.0
+DROPPED_INVALID_BOXES = 0
+_LOG = logging.getLogger(__name__)
 
 
 def sha256(p: Path) -> str:
@@ -98,9 +102,11 @@ def matches_tracking_protocol_v2(imgsz: int, conf: float | None, tracker: str) -
     )
 
 
-def detection_record(label: str, conf: float, box, tid, poly, w: int, h: int) -> dict:
+def detection_record(label: str, conf: float, box, tid, poly, w: int, h: int) -> dict | None:
     x1, y1, x2, y2 = (float(v) for v in box)
     x1, y1, x2, y2 = max(0.0, x1), max(0.0, y1), min(float(w), x2), min(float(h), y2)
+    if x2 - x1 < MIN_BOX_PX or y2 - y1 < MIN_BOX_PX:
+        return None
     mask = None
     if poly is not None and len(poly) >= 3:
         pts = [[min(max(float(px), x1), x2), min(max(float(py), y1), y2)] for px, py in poly]  # clip to its box
@@ -124,6 +130,7 @@ def object_frame_record(
     vt_filter: when set, only detections with vt_filter(det) True are passed to vt.classify_frame
     (order preserved); others get vehicle_type=None. Default None = classify all (unchanged).
     """
+    global DROPPED_INVALID_BOXES
     h, w = img.shape[:2]
     task = model_meta["task"]
     use_half = DEFAULT_HALF if half is None else bool(half)
@@ -139,7 +146,13 @@ def object_frame_record(
         ids = res.boxes.id.tolist() if res.boxes.id is not None else [None] * len(res.boxes)
         polys = res.masks.xy if (task == "segment" and res.masks is not None) else [None] * len(res.boxes)
         for box, c, k, tid, poly in zip(res.boxes.xyxy.tolist(), res.boxes.conf.tolist(), res.boxes.cls.tolist(), ids, polys):
-            dets.append(detection_record(res.names[int(k)], c, box, tid, poly, w, h))
+            det = detection_record(res.names[int(k)], c, box, tid, poly, w, h)
+            if det is None:
+                DROPPED_INVALID_BOXES += 1
+                if DROPPED_INVALID_BOXES % 100 == 0:
+                    _LOG.warning("dropped %d invalid/degenerate tracker boxes", DROPPED_INVALID_BOXES)
+                continue
+            dets.append(det)
         if vt is not None:  # optional 2nd stage: body type for car/truck boxes (None = unknown -> class prior)
             if vt_filter is None:
                 selected = list(enumerate(dets))
