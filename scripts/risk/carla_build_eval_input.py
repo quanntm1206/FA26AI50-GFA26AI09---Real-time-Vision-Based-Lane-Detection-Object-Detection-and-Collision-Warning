@@ -144,9 +144,7 @@ def build_episodes(
                 pred_range = float(pred_range) - range_offset_m
             pred_sigma = fused.get("range_sigma_m")
 
-        sim_speed = fr.get("sim_gps_speed_mps")
-        if sim_speed is None:
-            sim_speed = fr.get(lat_key)
+        sim_speed = fr.get(lat_key) if lat_key in fr else fr.get("sim_gps_speed_mps")  # requested latency first
         sim_sigma = fr.get("sim_gps_sigma_mps")
 
         out.append({

@@ -177,3 +177,14 @@ def test_runtime_clock_and_range_offset():
            "fused": {"stale": False, "range_longitudinal_m": 17.0, "range_sigma_m": 1.0}}
     rows = m.build_episodes(frames, {"ep_000000": [rec]}, {}, "same_lane", 0.5, range_offset_m=1.625)
     assert abs(rows[0]["pred_range_m"] - 15.375) < 1e-9
+
+
+def test_requested_latency_column_wins():
+    import importlib.util
+    from pathlib import Path as _P
+    spec = importlib.util.spec_from_file_location("cbei2", _P(__file__).resolve().parents[2] / "scripts/risk/carla_build_eval_input.py")
+    m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    fr = {"frame_id": "e_000000", "episode": "e", "t_s": 1.0, "gt_speed_mps": 10.0, "gt_gap_m": 20.0, "sim_gps_speed_mps": 9.0,
+          "sim_gps_speed_mps_L0": 10.0, "sim_gps_speed_mps_L1": 8.0, "sim_gps_sigma_mps": 0.1, "weather_adverse": False}
+    assert m.build_episodes([fr], {}, {}, "same_lane", 0.0)[0]["sim_gps_speed_mps"] == 10.0
+    assert m.build_episodes([fr], {}, {}, "same_lane", 1.0)[0]["sim_gps_speed_mps"] == 8.0
