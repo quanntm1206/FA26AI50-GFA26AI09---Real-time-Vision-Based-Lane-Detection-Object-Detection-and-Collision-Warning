@@ -36,9 +36,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "src"))
 
 from adas_baselines.risk.safe_gap import (  # noqa: E402
+    LeadHold,
     select_lead,
     select_lead_corridor,
     select_lead_hybrid,
+    select_lead_hybrid_img,
 )
 
 NOTE = "offline research analysis; not a real-vehicle safety system"
@@ -52,6 +54,7 @@ LEAD_LATERAL_M = 1.8
 TRACK_FRAMES = ("track_frames.jsonl", "track_frames.jsonl.gz")
 TRACK_RANGE = ("track_range_risk.jsonl", "track_range_risk.jsonl.gz")
 CORRIDOR = ("corridor_frames.jsonl", "corridor_frames.jsonl.gz")
+LANE_FRAMES = ("lane_frames.jsonl", "lane_frames.jsonl.gz")
 
 
 def _open_text(path: Path) -> TextIO:
@@ -266,6 +269,10 @@ def select_predicted_lead(
     corridor: dict | None,
     t_ns: int,
     lead_mode: str,
+    track_frame: dict | None = None,
+    lane_frame: dict | None = None,
+    margin_frac: float = 0.0,
+    corridor_max_m: float = 40.0,
 ) -> tuple[dict | None, list[str]]:
     if lead_mode == "same_lane":
         lead = select_lead(records, t_ns)
@@ -274,6 +281,11 @@ def select_predicted_lead(
         return select_lead_corridor(records, corridor, t_ns)
     if lead_mode == "hybrid":
         return select_lead_hybrid(records, corridor, t_ns)
+    if lead_mode == "hybrid_img":
+        return select_lead_hybrid_img(
+            records, corridor, track_frame, lane_frame, t_ns,
+            margin_frac=margin_frac, corridor_max_m=corridor_max_m,
+        )
     raise SystemExit(f"unknown lead mode: {lead_mode}")
 
 
@@ -335,10 +347,20 @@ def collect_sequence_metrics(
     track_risk: list[dict],
     corridor_frames: list[dict],
     lead_mode: str,
+    lane_frames: list[dict] | None = None,
+    margin_frac: float = 0.0,
+    corridor_max_m: float = 40.0,
+    lead_hold_s: float = 0.0,
 ) -> dict:
     frames_by_id, risk_by_frame, corridor_by_frame = _index_run(
         track_frames, track_risk, corridor_frames,
     )
+    lane_by_frame: dict[str, dict] = {}
+    for fr in lane_frames or []:
+        fid = fr.get("frame_id")
+        if fid is not None:
+            lane_by_frame[str(fid)] = fr
+    holder = LeadHold(hold_s=float(lead_hold_s)) if float(lead_hold_s) > 0.0 else None
     absrels: list[float] = []
     gt_n = 0
     matched_n = 0
@@ -409,7 +431,11 @@ def collect_sequence_metrics(
                 t_ns = int(frame_rec["timestamp_ns"])
             pred_lead, _ = select_predicted_lead(
                 records, corridor_by_frame.get(fid), t_ns, lead_mode,
+                track_frame=frame_rec, lane_frame=lane_by_frame.get(fid),
+                margin_frac=margin_frac, corridor_max_m=corridor_max_m,
             )
+            if holder is not None:
+                pred_lead, _ = holder.update(pred_lead, records, t_ns)
             if pred_lead is not None:
                 lead_both += 1
                 tid = str(pred_lead.get("track_id"))
@@ -518,6 +544,9 @@ def evaluate_runs(
     kitti_root: Path,
     run_dirs: list[Path],
     lead_mode: str,
+    margin_frac: float = 0.0,
+    corridor_max_m: float = 40.0,
+    lead_hold_s: float = 0.0,
 ) -> dict:
     label_dir = kitti_root / "training" / "label_02"
     if not label_dir.is_dir():
@@ -547,6 +576,13 @@ def evaluate_runs(
             if lead_mode in ("corridor", "hybrid"):
                 raise
             corridor_rows = []
+        try:
+            lf_path = find_run_file(run_dir, LANE_FRAMES)
+            lane_rows = read_jsonl(lf_path)
+        except SystemExit:
+            if lead_mode == "hybrid_img":
+                raise
+            lane_rows = []
 
         track_frames = read_jsonl(tf_path)
         track_risk = read_jsonl(tr_path)
@@ -566,6 +602,8 @@ def evaluate_runs(
         labels = load_kitti_labels(label_path)
         raw = collect_sequence_metrics(
             seq_id, labels, track_frames, track_risk, corridor_rows, lead_mode,
+            lane_frames=lane_rows, margin_frac=margin_frac, corridor_max_m=corridor_max_m,
+            lead_hold_s=lead_hold_s,
         )
         per_sequence.append(metrics_from_raw(raw, seq_id=seq_id))
 
@@ -595,7 +633,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--kitti-root", type=Path, required=True)
     ap.add_argument("--runs", type=Path, nargs="+", required=True)
-    ap.add_argument("--lead-mode", choices=("same_lane", "corridor", "hybrid"), required=True)
+    ap.add_argument("--lead-mode", choices=("same_lane", "corridor", "hybrid", "hybrid_img"), required=True)
+    ap.add_argument("--margin-frac", type=float, default=0.0)
+    ap.add_argument("--corridor-max-m", type=float, default=40.0)
+    ap.add_argument("--lead-hold-s", type=float, default=0.0,
+                    help="sticky lead hold seconds (0=off)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
 
@@ -606,7 +648,7 @@ def main(argv: list[str] | None = None) -> int:
     if json_path.exists() or png_path.exists():
         raise SystemExit(f"refusing to overwrite outputs under {out}")
 
-    summary = evaluate_runs(args.kitti_root, list(args.runs), args.lead_mode)
+    summary = evaluate_runs(args.kitti_root, list(args.runs), args.lead_mode, margin_frac=args.margin_frac, corridor_max_m=args.corridor_max_m, lead_hold_s=args.lead_hold_s)
     with json_path.open("w", encoding="utf-8") as f:
         json.dump(summary, f, indent=1, ensure_ascii=False)
         f.write(chr(10))

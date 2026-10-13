@@ -13,11 +13,13 @@ from collections import defaultdict
 from pathlib import Path
 
 from adas_baselines.risk.safe_gap import (
+    LeadHold,
     SpeedSeries,
     assess,
     load_rule,
     select_lead,
     select_lead_corridor,
+    select_lead_hybrid_img,
 )
 
 NOTE = "offline research analysis; not a real-vehicle safety system"
@@ -129,6 +131,11 @@ def run(
     corridor: Path | None = None,
     video_fps: float | None = None,
     calibration_unverified: bool = False,
+    lane_frames: Path | None = None,
+    track_frames: Path | None = None,
+    margin_frac: float = 0.0,
+    corridor_max_m: float = 40.0,
+    lead_hold_s: float = 0.0,
 ) -> dict:
     for name in OUT_FILES:
         if (out / name).exists():
@@ -139,10 +146,19 @@ def run(
     series = SpeedSeries.from_gps_csv(gps)
     by_frame = read_tracks(tracks)
     corridor_by_frame: dict[str, dict] = {}
+    lane_by_frame: dict[str, dict] = {}
+    track_frame_by_frame: dict[str, dict] = {}
     if lead_mode == "corridor":
         if corridor is None:
             raise SystemExit("--corridor is required for --lead-mode corridor")
         corridor_by_frame = read_corridor(corridor)
+    elif lead_mode == "hybrid_img":
+        if lane_frames is None or track_frames is None:
+            raise SystemExit("--lane-frames and --track-frames are required for --lead-mode hybrid_img")
+        if corridor is not None:
+            corridor_by_frame = read_corridor(corridor)
+        lane_by_frame = read_corridor(lane_frames)
+        track_frame_by_frame = read_corridor(track_frames)
 
     if frames is None:
         if video_fps is None:
@@ -154,8 +170,15 @@ def run(
     rows_out = []
     band_stats = {band_label(lo, hi): empty_band_counts() for lo, hi in BANDS}
     overall = empty_band_counts()
+    holder = LeadHold(hold_s=float(lead_hold_s)) if float(lead_hold_s) > 0.0 else None
 
-    for fr in frame_rows:
+    def _frame_time_key(fr: dict):
+        try:
+            return (float(fr.get("video_ms", 0.0)), int(float(fr.get("timestamp_ns", 0))))
+        except (TypeError, ValueError):
+            return (float("inf"), 0)
+
+    for fr in sorted(frame_rows, key=_frame_time_key):
         frame_id = fr.get("frame_id", "")
         try:
             video_ms = float(fr["video_ms"])
@@ -166,14 +189,31 @@ def run(
         speed_mps = sp[0] if sp else None
         speed_sigma = sp[1] if sp else None
         lead_reasons: list[str] = []
+        records = by_frame.get(str(frame_id), [])
         if lead_mode == "corridor":
             lead, lead_reasons = select_lead_corridor(
-                by_frame.get(str(frame_id), []),
+                records,
                 corridor_by_frame.get(str(frame_id)),
                 t_ns,
             )
+        elif lead_mode == "hybrid_img":
+            lead, lead_reasons = select_lead_hybrid_img(
+                records,
+                corridor_by_frame.get(str(frame_id)),
+                track_frame_by_frame.get(str(frame_id)),
+                lane_by_frame.get(str(frame_id)),
+                t_ns,
+                margin_frac=margin_frac,
+                corridor_max_m=corridor_max_m,
+            )
         else:
-            lead = select_lead(by_frame.get(str(frame_id), []), t_ns)
+            lead = select_lead(records, t_ns)
+        if holder is not None:
+            lead, hold_reasons = holder.update(lead, records, t_ns)
+            if lead_reasons:
+                lead_reasons = list(lead_reasons) + [r for r in hold_reasons if r not in lead_reasons]
+            else:
+                lead_reasons = list(hold_reasons)
         if lead is None:
             range_m = None
             range_sigma = None
@@ -245,13 +285,21 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--frames", type=Path, default=None)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--adverse", action="store_true")
-    ap.add_argument("--lead-mode", choices=("same_lane", "corridor"), default="same_lane")
+    ap.add_argument("--lead-mode", choices=("same_lane", "corridor", "hybrid_img"), default="same_lane")
+    ap.add_argument("--lead-hold-s", type=float, default=0.0,
+                    help="sticky lead hold seconds (0=off)")
     ap.add_argument("--corridor", type=Path, default=None)
+    ap.add_argument("--lane-frames", type=Path, default=None)
+    ap.add_argument("--track-frames", type=Path, default=None)
+    ap.add_argument("--margin-frac", type=float, default=0.0)
+    ap.add_argument("--corridor-max-m", type=float, default=40.0)
     ap.add_argument("--video-fps", type=float, default=None)
     ap.add_argument("--calibration-unverified", action="store_true")
     args = ap.parse_args(argv)
     if args.lead_mode == "corridor" and args.corridor is None:
         raise SystemExit("--corridor is required for --lead-mode corridor")
+    if args.lead_mode == "hybrid_img" and (args.lane_frames is None or args.track_frames is None):
+        raise SystemExit("--lane-frames and --track-frames are required for --lead-mode hybrid_img")
     if args.frames is None and args.video_fps is None:
         raise SystemExit("--video-fps is required when --frames is omitted")
     summary = run(
@@ -264,6 +312,11 @@ def main(argv: list[str] | None = None) -> int:
         corridor=args.corridor,
         video_fps=args.video_fps,
         calibration_unverified=args.calibration_unverified,
+        lane_frames=args.lane_frames,
+        track_frames=args.track_frames,
+        margin_frac=args.margin_frac,
+        corridor_max_m=args.corridor_max_m,
+        lead_hold_s=args.lead_hold_s,
     )
     print(json.dumps({"out": str(args.out), "n_frames": summary["n_frames"]}, indent=1, ensure_ascii=False))
     return 0
