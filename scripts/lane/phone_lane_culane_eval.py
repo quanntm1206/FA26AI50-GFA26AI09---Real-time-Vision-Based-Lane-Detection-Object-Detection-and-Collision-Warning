@@ -48,7 +48,7 @@ from adas_baselines.lane.culane import (  # noqa: E402
 )
 from adas_baselines.lane.laneatt_finalize import build_culane_evaluator_command  # noqa: E402
 from adas_baselines.lane.rv3 import clrnet_decode as CD  # noqa: E402
-from phone_pipeline_pc import clrnet_lanes, ufld_lanes  # noqa: E402
+from phone_pipeline_pc import clrnet_lanes, ufld_decode_logits, ufld_lanes  # noqa: E402
 
 # Protocol lane.pc_recorded_culane_test / floors_pc / gate_phone_vs_pc
 PC_RECORDED_F1 = {"clrnet": 0.7906, "ufld": 0.6935}
@@ -264,36 +264,12 @@ def phone_ufld_decode_from_logits(
     height: int = CULANE_H,
     top: int = 0,
     ch: int | None = None,
+    decode: str = "full",
 ) -> list[np.ndarray]:
     """Same maths as phone_pipeline_pc.ufld_lanes post-ONNX (for parity vs kotlin_ufld_decode)."""
-    grid, rows, lanes_n = 200, 18, 4
     ch = height if ch is None else ch
-    arr = np.asarray(logits, dtype=np.float32).reshape(grid + 1, rows, lanes_n)
-    step = 799.0 / (grid - 1.0)
-    loc = np.zeros((rows, lanes_n))
-    for orow in range(rows):
-        srow = rows - 1 - orow
-        for ln in range(lanes_n):
-            col = arr[:, srow, ln]
-            if int(np.argmax(col)) == grid:
-                continue
-            p = np.exp(col[:grid] - col[:grid].max())
-            p /= p.sum()
-            loc[orow, ln] = float((p * (np.arange(grid) + 1)).sum())
-    out: list[np.ndarray] = []
-    for ln in range(lanes_n):
-        if (loc[:, ln] > 0).sum() <= 2:
-            continue
-        pts = []
-        for r in range(rows):
-            if loc[r, ln] <= 0:
-                continue
-            cx = loc[r, ln] * step * 1640.0 / 800.0 - 1.0
-            cy = 590.0 - r * 20.0 - 1.0
-            mx, my = cx / 1640.0 * 799.0, cy / 590.0 * 287.0
-            pts.append((mx * (width - 1.0) / 799.0, top + my * (ch - 1.0) / 287.0))
-        out.append(np.asarray(pts, dtype=np.float64))
-    return out
+    raw = ufld_decode_logits(logits, decode, top, ch, width)
+    return [np.asarray(item["pts"], dtype=np.float64) for item in raw]
 
 
 # ---------------------------------------------------------------------------
@@ -416,14 +392,27 @@ def make_session(model_path: Path, providers: Sequence[str]):
     return ort.InferenceSession(str(model_path), sess_options=so, providers=list(providers))
 
 
-def detect_lanes(model: str, sess, img: np.ndarray) -> list[np.ndarray]:
+def ufld_pred_dirname(ufld_decode: str = "full") -> str:
+    """Default ``full`` keeps historical ``ufld`` path; others include the decode name."""
+    if ufld_decode == "full":
+        return "ufld"
+    return "ufld_" + ufld_decode.replace(":", "_")
+
+
+def detect_lanes(
+    model: str,
+    sess,
+    img: np.ndarray,
+    *,
+    ufld_decode: str = "full",
+) -> list[np.ndarray]:
     """Full-frame CULane crop (1640x590 aspect already)."""
     h, _w = img.shape[:2]
     top, ch = 0, h
     if model == "clrnet":
         raw = clrnet_lanes(sess, img, top, ch)
     elif model == "ufld":
-        raw = ufld_lanes(sess, img, top, ch)
+        raw = ufld_lanes(sess, img, top, ch, decode=ufld_decode)
     else:
         raise ValueError(model)
     return [np.asarray(item["pts"], dtype=np.float64) for item in raw]
@@ -447,6 +436,7 @@ def run_predictions_for_model(
     fields: Sequence[str],
     pred_root: Path,
     workers: int,
+    ufld_decode: str = "full",
 ) -> dict[str, Any]:
     latencies_ms: list[float] = []
     lock = threading.Lock()
@@ -463,7 +453,7 @@ def run_predictions_for_model(
         img = _imread(culane_root / Path(field.lstrip("/\\")))
         sess = session_for_thread()
         t0 = time.perf_counter()
-        lanes = detect_lanes(model, sess, img)
+        lanes = detect_lanes(model, sess, img, ufld_decode=ufld_decode)
         dt = (time.perf_counter() - t0) * 1000.0
         write_lines_txt(prediction_path(pred_root, field), lanes)
         return dt
@@ -474,7 +464,7 @@ def run_predictions_for_model(
         for field in fields:
             img = _imread(culane_root / Path(field.lstrip("/\\")))
             t0 = time.perf_counter()
-            lanes = detect_lanes(model, sess, img)
+            lanes = detect_lanes(model, sess, img, ufld_decode=ufld_decode)
             dt = (time.perf_counter() - t0) * 1000.0
             write_lines_txt(prediction_path(pred_root, field), lanes)
             latencies_ms.append(dt)
@@ -494,6 +484,7 @@ def run_predictions_for_model(
         "provider": active[0] if active else None,
         "providers": active,
         "predictions_root": str(pred_root),
+        "ufld_decode": ufld_decode if model == "ufld" else None,
     }
 
 
@@ -547,6 +538,7 @@ def provider_equivalence_check(
     out_dir: Path,
     workers: int,
     n: int = 50,
+    ufld_decode: str = "full",
 ) -> dict[str, Any]:
     import onnxruntime as ort
 
@@ -568,6 +560,7 @@ def provider_equivalence_check(
         fields=subset,
         pred_root=cpu_root,
         workers=workers,
+        ufld_decode=ufld_decode,
     )
     run_predictions_for_model(
         model=model,
@@ -577,6 +570,7 @@ def provider_equivalence_check(
         fields=subset,
         pred_root=cuda_root,
         workers=workers,
+        ufld_decode=ufld_decode,
     )
     cmp = compare_prediction_trees(cpu_root, cuda_root, subset)
     return {"status": "ran", "n": len(subset), **cmp}
@@ -747,6 +741,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--evaluator", type=Path, default=DEFAULT_EVALUATOR)
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--split", choices=("test", "val"), default="test")
+    ap.add_argument(
+        "--ufld-decode",
+        default="full",
+        help="UFLD decode: full (default) | local1 | gate:<tau>. Included in UFLD output paths.",
+    )
     ap.add_argument("--max-images", type=int, default=None)
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--provider", choices=("AUTO", "CPU", "CUDA", "auto", "cpu", "cuda"), default="AUTO")
@@ -767,12 +766,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     fields = image_fields_from_list(list_path, args.max_images)
     overall_list = write_image_only_list(fields, out_dir / f"{args.split}_images.txt")
     fields_set = set(fields)
+    ufld_decode = str(args.ufld_decode)
 
     wanted = ("clrnet", "ufld") if args.models == "both" else (args.models,)
     model_paths = {"clrnet": args.clrnet.resolve(), "ufld": args.ufld.resolve()}
     report: dict[str, Any] = {
         "schema": "quan-phone-lane-culane-v1",
         "split": args.split,
+        "ufld_decode": ufld_decode,
         "culane_root": str(culane_root),
         "n_images": len(fields),
         "provider_request": args.provider.upper(),
@@ -791,7 +792,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         path = model_paths[name]
         if not path.is_file():
             raise FileNotFoundError(path)
-        pred_root = out_dir / "predictions" / name
+        pred_name = ufld_pred_dirname(ufld_decode) if name == "ufld" else name
+        pred_root = out_dir / "predictions" / pred_name
         runtime = run_predictions_for_model(
             model=name,
             model_path=path,
@@ -800,6 +802,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             fields=fields,
             pred_root=pred_root,
             workers=args.workers,
+            ufld_decode=ufld_decode,
         )
         entry: dict[str, Any] = {
             "model_path": str(path),
@@ -815,7 +818,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 culane_root=culane_root,
                 pred_root=pred_root,
                 overall_list=overall_list,
-                out_dir=out_dir / "eval" / name,
+                out_dir=out_dir / "eval" / pred_name,
                 fields_set=fields_set if args.max_images is not None else None,
             )
             entry["overall"] = ev["overall"]
@@ -830,6 +833,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 out_dir=out_dir / "equivalence",
                 workers=args.workers,
                 n=args.equivalence_n,
+                ufld_decode=ufld_decode,
             )
 
     report["provider_equivalence"] = equiv

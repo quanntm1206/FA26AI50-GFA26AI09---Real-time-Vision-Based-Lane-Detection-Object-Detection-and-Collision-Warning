@@ -28,23 +28,69 @@ MEAN = np.array([0.485, 0.456, 0.406], np.float32); STD = np.array([0.229, 0.224
 C4 = {"k": 3, "t_min": 6, "rho": 0.5, "double_frac": 0.2, "o_solid": 0.6, "g_solid": 1.6, "g_broken": 0.8}
 
 
-def ufld_lanes(sess, img, top, ch):
-    H, W = img.shape[:2]
-    crop = img[top:top + ch]
-    x = cv2.resize(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB), (800, 288), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
-    x = ((x - MEAN) / STD).transpose(2, 0, 1)[None]
-    logits = sess.run(None, {"images": x})[0].reshape(GRID + 1, ROWS, LANES)
-    out = []
+def parse_ufld_decode(decode: str) -> tuple[str, float | None]:
+    """Return (mode, tau). mode in {full, local1, gate}; tau set only for gate."""
+    if decode == "full":
+        return "full", None
+    if decode == "local1":
+        return "local1", None
+    if decode.startswith("gate:"):
+        return "gate", float(decode.split(":", 1)[1])
+    raise ValueError(f"unsupported ufld decode: {decode!r}")
+
+
+def ufld_row_location(col: np.ndarray, decode: str = "full") -> tuple[float, bool]:
+    """One row/lane column (GRID+1,). Returns (location_1indexed, dropped_by_gate).
+
+    location 0 means absent (no-lane / gated). ``full`` matches historical UFLD decode.
+    """
+    mode, tau = parse_ufld_decode(decode)
+    if int(np.argmax(col)) == GRID:
+        return 0.0, False
+    cells = col[:GRID]
+    # full softmax over 200 cells (bit-identical path for mode=="full")
+    p = np.exp(cells - cells.max())
+    p /= p.sum()
+    if mode == "full":
+        return float((p * (np.arange(GRID) + 1)).sum()), False
+    am = int(np.argmax(p))
+    if mode == "local1":
+        lo = max(0, am - 1)
+        hi = min(GRID, am + 2)
+        local = cells[lo:hi]
+        pl = np.exp(local - local.max())
+        pl /= pl.sum()
+        return float((pl * (np.arange(lo, hi) + 1)).sum()), False
+    # gate:<tau> — full expectation, drop when second-peak ratio > tau
+    peak = float(p.max())
+    mask = np.ones(GRID, dtype=bool)
+    mask[max(0, am - 3) : min(GRID, am + 4)] = False
+    second = float(p[mask].max()) if mask.any() else 0.0
+    ratio = second / peak if peak > 0.0 else 0.0
+    if tau is not None and ratio > tau:
+        return 0.0, True
+    return float((p * (np.arange(GRID) + 1)).sum()), False
+
+
+def ufld_decode_logits(logits, decode: str, top: int, ch: int, W: int, *, dropped_out: list | None = None):
+    """Decode UFLD logits (GRID+1, ROWS, LANES) → list of {\"pts\": ndarray}.
+
+    decode: \"full\" | \"local1\" | \"gate:<tau>\". ``full`` is bit-identical to the
+    historical decoder. If ``dropped_out`` is a one-slot list, store rows_dropped in [0].
+    """
+    arr = np.asarray(logits, dtype=np.float32).reshape(GRID + 1, ROWS, LANES)
     step = 799.0 / (GRID - 1.0)
     loc = np.zeros((ROWS, LANES))
+    rows_dropped = 0
     for orow in range(ROWS):
         srow = ROWS - 1 - orow
         for ln in range(LANES):
-            col = logits[:, srow, ln]
-            if int(np.argmax(col)) == GRID:
-                continue
-            p = np.exp(col[:GRID] - col[:GRID].max()); p /= p.sum()
-            loc[orow, ln] = float((p * (np.arange(GRID) + 1)).sum())
+            val, dropped = ufld_row_location(arr[:, srow, ln], decode)
+            if dropped:
+                rows_dropped += 1
+            if val > 0:
+                loc[orow, ln] = val
+    out = []
     for ln in range(LANES):
         if (loc[:, ln] > 0).sum() <= 2:
             continue
@@ -57,7 +103,18 @@ def ufld_lanes(sess, img, top, ch):
             mx, my = cx / 1640.0 * 799.0, cy / 590.0 * 287.0           # model px (modelWidth-1, modelHeight-1)
             pts.append((mx * (W - 1.0) / 799.0, top + my * (ch - 1.0) / 287.0))   # CameraFrameGeometry.modelToOriginal
         out.append({"pts": np.array(pts)})
+    if dropped_out is not None:
+        dropped_out[:] = [rows_dropped]
     return out
+
+
+def ufld_lanes(sess, img, top, ch, decode: str = "full"):
+    H, W = img.shape[:2]
+    crop = img[top:top + ch]
+    x = cv2.resize(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB), (800, 288), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
+    x = ((x - MEAN) / STD).transpose(2, 0, 1)[None]
+    logits = sess.run(None, {"images": x})[0].reshape(GRID + 1, ROWS, LANES)
+    return ufld_decode_logits(logits, decode, top, ch, W)
 
 
 def clrnet_lanes(sess, img, top, ch):
