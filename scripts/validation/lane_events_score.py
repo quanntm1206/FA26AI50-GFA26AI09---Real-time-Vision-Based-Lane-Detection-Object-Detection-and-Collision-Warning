@@ -13,6 +13,7 @@ import json
 import math
 from pathlib import Path
 
+LANE_CHANGE_PREFIXES = ("LANE_CHANGE_", "VIOLATION_SOLID_", "CROSSING_UNKNOWN_MARKING_")
 MATCH_S = 1.5
 WINDOW_HALF_S = 3.0
 GATES = {"G1_recall": 0.80, "G2_precision": 0.80, "G3_direction": 0.95, "G4_crossed_marking": 0.85}
@@ -25,7 +26,9 @@ def load_detector(run: Path) -> list[dict]:
         if not ep.is_file():
             continue
         for e in json.loads(ep.read_text(encoding="utf-8")):
-            if not str(e.get("type", "")).startswith("LANE_CHANGE_"):
+            # every centreline crossing of an ego boundary is a lane change; the type prefix only carries the
+            # severity of the crossed marking (lane_events.py: LANE_CHANGE_* / VIOLATION_SOLID_* / CROSSING_UNKNOWN_MARKING_*)
+            if not str(e.get("type", "")).startswith(LANE_CHANGE_PREFIXES):
                 continue
             out.append({
                 "session": sdir.name,

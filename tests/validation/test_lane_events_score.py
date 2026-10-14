@@ -29,8 +29,9 @@ def test_score_end_to_end(tmp_path):
     run.mkdir(parents=True)
     (run / "events.json").write_text(json.dumps([
         {"type": "LANE_CHANGE_LEFT", "timestamp_ns": 10_300_000_000, "severity": "LANE_CHANGE"},
-        {"type": "LANE_CHANGE_RIGHT", "timestamp_ns": 50_000_000_000, "severity": "VIOLATION_SOLID"},
+        {"type": "VIOLATION_SOLID_RIGHT", "timestamp_ns": 50_000_000_000, "severity": "VIOLATION_SOLID"},
         {"type": "CROSSING_LEFT", "timestamp_ns": 70_000_000_000, "severity": "x"},
+        {"type": "CROSSING_UNKNOWN_MARKING_RIGHT", "timestamp_ns": 90_400_000_000, "severity": "CROSSING_UNKNOWN_MARKING"},
     ]))
     rev = tmp_path / "rev"
     rev.mkdir()
@@ -46,8 +47,11 @@ def test_score_end_to_end(tmp_path):
         "s1_0090000": {"lane_change": "right", "t_ms": 90000, "crossed_marking": "solid"},
     }))
     m = S.score(tmp_path / "run", rev)
-    assert m["n_detector_lane_changes"] == 2
-    assert m["recall"] == 0.5 and m["precision"] == 0.5
-    assert m["direction_accuracy"] == 1.0 and m["crossed_marking_accuracy"] == 1.0
+    assert m["n_detector_lane_changes"] == 3
+    assert m["recall"] == 1.0 and m["precision"] == 2 / 3
+    assert m["direction_accuracy"] == 1.0
+    # matched: broken==broken, solid vs detector 'unknown' -> wrong
+    assert m["n_marking_scored"] == 2 and m["crossed_marking_accuracy"] == 0.5
+    assert m["n_marking_detector_unknown"] == 1
     assert m["random_false_alarms"] == 1
-    assert m["gates"]["G1_recall"] is False
+    assert m["gates"]["G2_precision"] is False
