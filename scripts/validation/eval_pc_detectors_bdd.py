@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -104,7 +105,10 @@ def evaluate_one(entry: dict[str, Any], data: Path, split: str = "val") -> dict[
     imgsz = int(entry.get("imgsz", 640))
     batch = int(entry.get("batch", 8))
     model = YOLO(str(weights))
-    val_args = dict(data=str(data), imgsz=imgsz, batch=batch, conf=0.001, iou=0.7, split=split, plots=False, verbose=False)
+    # workers: 8 dataloader workers deadlocked in WSL (main blocked on unix_stream_read, workers in futex);
+    # AGENTS.md allows overriding workers, it does not change metrics.
+    workers = int(entry.get("workers", os.environ.get("EVAL_WORKERS", 2)))
+    val_args = dict(data=str(data), imgsz=imgsz, batch=batch, conf=0.001, iou=0.7, split=split, plots=False, verbose=False, workers=workers)
     if model.task == "segment":
         # Box-only evaluation of a segmentation checkpoint on the detection pack (no masks):
         # the segment validator refuses a dataset without polygons, the detection validator
