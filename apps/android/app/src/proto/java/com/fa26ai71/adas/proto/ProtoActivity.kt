@@ -130,7 +130,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var ortEp = ""
     private var ortThreads = 2
     private var lastVideoUri: Uri? = null
+    private var lastGpsCsvUri: Uri? = null
     private var gpsCsv: GpsCsvSpeed? = null
+    /** Next CSV row index for stream-to-PC video GPS emission. */
+    private var streamGpsEmitIndex = 0
     private var thermalStatus = PowerManager.THERMAL_STATUS_NONE
     private var batteryTempC = 25f
     private var batteryPct = 100
@@ -165,10 +168,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }
     private val pickGps = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
-            contentResolver.openInputStream(uri)?.bufferedReader()?.use {
-                gpsCsv = GpsCsvSpeed.parse(it.readText())
-                Toast.makeText(this, "GPS CSV loaded", Toast.LENGTH_SHORT).show()
-            }
+            contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            lastGpsCsvUri = uri
+            prefs().edit().putString("last_gps_csv", uri.toString()).apply()
+            loadGpsCsv(uri, toast = true)
         }
     }
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
@@ -219,6 +222,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         simBar.progress = simSpeedKmh
         simLabel.text = "SIM speed $simSpeedKmh km/h"
         prefs().getString("last_video", null)?.let { lastVideoUri = Uri.parse(it) }
+        prefs().getString("last_gps_csv", null)?.let { raw ->
+            lastGpsCsvUri = Uri.parse(raw)
+            loadGpsCsv(lastGpsCsvUri!!, toast = false)
+        }
 
         findViewById<Button>(R.id.btn_mode_camera).setOnClickListener { startMode(Mode.CAMERA) }
         findViewById<Button>(R.id.btn_mode_video).setOnClickListener {
@@ -292,6 +299,24 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun prefs() = getSharedPreferences("adas_proto", MODE_PRIVATE)
+
+    private fun loadGpsCsv(uri: Uri, toast: Boolean) {
+        try {
+            contentResolver.openInputStream(uri)?.bufferedReader()?.use {
+                gpsCsv = GpsCsvSpeed.parse(it.readText())
+                streamGpsEmitIndex = 0
+                if (toast) {
+                    Toast.makeText(this, "GPS CSV loaded (${gpsCsv?.size ?: 0} rows)", Toast.LENGTH_SHORT).show()
+                }
+            }
+        } catch (e: Exception) {
+            Log.w("AdasProto", "loadGpsCsv failed: ${e.message}")
+            gpsCsv = null
+        }
+    }
+
+    private fun streamGpsStatusLabel(): String =
+        StreamVideoGps.statusLabel(streamSourceIsVideo, gpsCsv?.size ?: 0)
 
     private fun loadModels() {
         modelsLoading = true
@@ -578,7 +603,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val settings = JSONObject().put("host", host).put("port", port).put("bumper", bumperOffset)
             .put("adverse", adverse).put("y_horizon", yHorizon)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings)
-        if (m != Mode.PC_STREAM) startSensors()
+        // Video stream-to-PC uses CSV GPS only — never phone LocationManager / IMU.
+        val skipPhoneSensors = m == Mode.PC_STREAM || (m == Mode.STREAM && streamSourceIsVideo)
+        if (!skipPhoneSensors) startSensors()
         val loadNotice = when {
             modelsFailedReason != null -> modelsFailedReason
             modelsLoading -> {
@@ -701,6 +728,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun startStreamSender() {
+        streamGpsEmitIndex = 0
         streamSender = StreamSender(
             host, port, UUID.randomUUID().toString(),
             "${Build.MANUFACTURER} ${Build.MODEL}",
@@ -890,11 +918,16 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         if (stream) {
             val jpeg = encodeJpeg(bitmap, 960, 80)
             streamSender?.offerFrame(jpeg, frameId.incrementAndGet(), bitmap.width, bitmap.height, tNs)
-            flushSensors(tNs)
+            flushSensors(tNs, videoMs)
             val st = streamSender?.stats()
             runOnUiThread {
-                streamStatus.text = if (st == null) "stream off" else
-                    "conn=${st.connected} fps=%.1f drop=%d".format(st.sentFps, st.dropped)
+                streamStatus.text = if (st == null) {
+                    "stream off | ${streamGpsStatusLabel()}"
+                } else {
+                    "conn=${st.connected} fps=%.1f drop=%d | %s".format(
+                        st.sentFps, st.dropped, streamGpsStatusLabel(),
+                    )
+                }
                 if (mode == Mode.STREAM) {
                     overlay.state = metricsOverlay(bitmap.width, bitmap.height)
                 }
@@ -1176,8 +1209,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
 
     private val locationListener = LocationListener { loc ->
         lastGps = loc
-        // VIDEO uses gps.csv / SIM; PC_STREAM uses GPS(PC) messages only — never phone GPS.
-        if (mode == Mode.VIDEO || mode == Mode.PC_STREAM) return@LocationListener
+        // VIDEO / stream-video use gps.csv; PC_STREAM uses GPS(PC) — never phone GPS.
+        if (mode == Mode.VIDEO || mode == Mode.PC_STREAM ||
+            (mode == Mode.STREAM && streamSourceIsVideo)
+        ) {
+            return@LocationListener
+        }
         pipeline?.onGps(
             loc.speed.toDouble(),
             if (loc.hasSpeedAccuracy()) loc.speedAccuracyMetersPerSecond.toDouble() else null,
@@ -1189,12 +1226,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     override fun onSensorChanged(event: SensorEvent) {
         val tNs = SystemClock.elapsedRealtimeNanos()
         val name = if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) "accel" else "gyro"
-        // Phone IMU must not feed the Kalman in VIDEO (SIM/csv) or PC_STREAM (PC IMU only).
-        if (event.sensor.type == Sensor.TYPE_ACCELEROMETER &&
-            mode != Mode.VIDEO && mode != Mode.PC_STREAM
-        ) {
+        val blockPhoneImu = mode == Mode.VIDEO || mode == Mode.PC_STREAM ||
+            (mode == Mode.STREAM && streamSourceIsVideo)
+        // Phone IMU must not feed Kalman in VIDEO / stream-video / PC_STREAM.
+        if (event.sensor.type == Sensor.TYPE_ACCELEROMETER && !blockPhoneImu) {
             pipeline?.onAccel(event.values[0], event.values[1], event.values[2], tNs)
         }
+        if (blockPhoneImu) return
         synchronized(imuLock) {
             imuBatch.put(
                 JSONObject()
@@ -1209,7 +1247,20 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
-    private fun flushSensors(tNs: Long) {
+    private fun flushSensors(tNs: Long, videoMs: Long? = null) {
+        if (streamSourceIsVideo) {
+            val csv = gpsCsv
+            val gpsArr = if (csv != null && videoMs != null) {
+                val emitted = StreamVideoGps.dueGps(csv.samples(), streamGpsEmitIndex, videoMs, tNs)
+                streamGpsEmitIndex = emitted.nextIndex
+                emitted.gps
+            } else {
+                JSONArray()
+            }
+            // Video source: CSV GPS (or none) + empty IMU — never live phone sensors.
+            streamSender?.offerSensor(gpsArr, JSONArray(), tNs)
+            return
+        }
         val gpsArr = JSONArray()
         lastGps?.let { loc ->
             gpsArr.put(
