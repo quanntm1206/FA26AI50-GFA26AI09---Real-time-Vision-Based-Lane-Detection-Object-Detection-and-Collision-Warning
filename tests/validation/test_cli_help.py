@@ -16,6 +16,9 @@ SCRIPTS = [
     "eval_kitti_cross_domain.py",
     "object_report.py",
     "phone_parity.py",
+    "export_vehicle_type_onnx.py",
+    "eval_phone_type_range.py",
+    "int8_accuracy_parity.py",
 ]
 
 
