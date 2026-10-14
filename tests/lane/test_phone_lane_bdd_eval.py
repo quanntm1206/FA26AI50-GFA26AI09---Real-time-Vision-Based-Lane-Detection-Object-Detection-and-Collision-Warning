@@ -125,6 +125,16 @@ def test_category_direction_filter(mod):
     assert not mod.keep_lane_label(
         {"category": "car", "attributes": {"laneDirection": "parallel"}}
     )
+    # v1 json format (bdd100k_labels_images_val.json): category "lane", kind in laneType
+    assert mod.keep_lane_label(
+        {"category": "lane", "attributes": {"laneDirection": "parallel", "laneType": "double yellow"}}
+    )
+    assert not mod.keep_lane_label(
+        {"category": "lane", "attributes": {"laneDirection": "parallel", "laneType": "road curb"}}
+    )
+    assert not mod.keep_lane_label(
+        {"category": "lane", "attributes": {"laneDirection": "parallel", "laneType": "crosswalk"}}
+    )
 
 
 def test_gt_lines_txt_writer(mod, tmp_path):

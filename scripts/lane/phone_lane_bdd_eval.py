@@ -83,11 +83,15 @@ def normalize_weather(value: str | None) -> str:
 def keep_lane_label(label: dict[str, Any]) -> bool:
     """Keep parallel lane/* markings; drop crosswalk and road curb."""
     cat = str(label.get("category") or "")
+    attrs = label.get("attributes") or {}
+    # bdd100k_labels_images_*.json (v1 format): category "lane", marking kind in attributes.laneType
+    # ("single white", "road curb", "crosswalk", ...); newer format: category "lane/<kind>".
+    if cat == "lane":
+        cat = "lane/" + str(attrs.get("laneType") or "")
     if not cat.startswith("lane/"):
         return False
     if cat in DROP_CATEGORIES:
         return False
-    attrs = label.get("attributes") or {}
     direction = attrs.get("laneDirection") or attrs.get("direction")
     return direction == "parallel"
 
