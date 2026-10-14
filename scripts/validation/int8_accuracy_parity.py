@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -307,6 +308,22 @@ def identity_iou09(ref_items: list[dict], other_items: list[dict], conf: float =
     return detection_agreement(ref_items, other_items, conf=conf, iou_thr=0.9)
 
 
+_BOOT_DATA = None
+
+
+def _boot_one(idx) -> tuple[float, float]:
+    from adas_baselines.app.phone_yolo import ap_per_class_coco
+
+    (d_boxes, d_scores, d_cls), (p_boxes, p_scores, p_cls), (g_boxes, g_cls), class_ids = _BOOT_DATA
+
+    def take(arrs):
+        return [arrs[int(i)] for i in idx]
+
+    md = ap_per_class_coco(take(d_boxes), take(d_scores), take(d_cls), take(g_boxes), take(g_cls), class_ids)
+    mp = ap_per_class_coco(take(p_boxes), take(p_scores), take(p_cls), take(g_boxes), take(g_cls), class_ids)
+    return md["mAP50"] - mp["mAP50"], md["mAP50_95"] - mp["mAP50_95"]
+
+
 def bootstrap_map_diffs(
     device_pred: tuple,
     pc_pred: tuple,
@@ -317,27 +334,28 @@ def bootstrap_map_diffs(
 ) -> dict:
     from adas_baselines.app.phone_yolo import ap_per_class_coco
 
-    d_boxes, d_scores, d_cls = device_pred
-    p_boxes, p_scores, p_cls = pc_pred
-    g_boxes, g_cls = gt
+    g_boxes, _ = gt
     n_img = len(g_boxes)
     rng = np.random.default_rng(seed)
-    diffs50 = []
-    diffs95 = []
-    for _ in range(n):
-        idx = rng.integers(0, n_img, size=n_img)
-        def take(arrs, ii):
-            return [arrs[int(i)] for i in ii]
-        md = ap_per_class_coco(
-            take(d_boxes, idx), take(d_scores, idx), take(d_cls, idx),
-            take(g_boxes, idx), take(g_cls, idx), class_ids,
-        )
-        mp = ap_per_class_coco(
-            take(p_boxes, idx), take(p_scores, idx), take(p_cls, idx),
-            take(g_boxes, idx), take(g_cls, idx), class_ids,
-        )
-        diffs50.append(md["mAP50"] - mp["mAP50"])
-        diffs95.append(md["mAP50_95"] - mp["mAP50_95"])
+    # resample indices drawn sequentially from one generator (same draws as a serial loop), evaluated in parallel
+    idx_list = [rng.integers(0, n_img, size=n_img) for _ in range(n)]
+    global _BOOT_DATA
+    _BOOT_DATA = (device_pred, pc_pred, gt, class_ids)
+    workers = max(1, min(int(os.environ.get("BOOT_WORKERS", os.cpu_count() or 1)), 16))
+    pairs = None
+    if workers > 1 and n > 1:
+        import multiprocessing as mp_
+        import pickle
+
+        try:
+            with mp_.get_context("fork").Pool(workers) as pool:
+                pairs = pool.map(_boot_one, idx_list, chunksize=max(1, n // (workers * 4)))
+        except (pickle.PicklingError, AttributeError):  # module loaded under another name (tests) -> serial
+            pairs = None
+    if pairs is None:
+        pairs = [_boot_one(ix) for ix in idx_list]
+    diffs50 = [a for a, _ in pairs]
+    diffs95 = [b for _, b in pairs]
     a50 = np.asarray(diffs50)
     a95 = np.asarray(diffs95)
     return {
@@ -373,6 +391,11 @@ def run_compare(args) -> dict:
     pc_fp32 = json.loads(Path(args.pc_fp32).read_text(encoding="utf-8")) if args.pc_fp32 else None
 
     phone_items = phone.get("items") or phone.get("results") or []
+    # the app bench nests detections under item["object"]["boxes"]; flatten to the replica schema
+    phone_items = [
+        {**it, "boxes": (it.get("object") or {}).get("boxes", [])} if "boxes" not in it and "object" in it else it
+        for it in phone_items
+    ]
     pc8_items = pc_int8.get("items") or []
     names = list(pc_int8.get("class_names") or phone.get("class_names") or [])
     if not names:
@@ -435,6 +458,7 @@ def run_compare(args) -> dict:
             (p_boxes, p_scores, p_cls),
             (g_boxes, g_cls),
             class_ids,
+            n=int(os.environ.get("BOOT_N", BOOTSTRAP_N)),
         )
     else:
         boot = {
