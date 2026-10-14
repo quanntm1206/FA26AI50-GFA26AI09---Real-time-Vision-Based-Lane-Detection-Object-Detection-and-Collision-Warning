@@ -19,6 +19,7 @@ SCRIPTS = [
     "export_vehicle_type_onnx.py",
     "eval_phone_type_range.py",
     "int8_accuracy_parity.py",
+    "lane_events_a73.py",
 ]
 
 

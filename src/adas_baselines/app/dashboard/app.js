@@ -15,6 +15,11 @@
   const adverseBtn = document.getElementById("adverseBtn");
   const gapChart = document.getElementById("gapChart");
   const latChart = document.getElementById("latChart");
+  const laneStateEl = document.getElementById("laneState");
+  const laneMarkLEl = document.getElementById("laneMarkL");
+  const laneMarkREl = document.getElementById("laneMarkR");
+  const laneLastEvtEl = document.getElementById("laneLastEvt");
+  const laneEventListEl = document.getElementById("laneEventList");
 
   const history = [];
   const WINDOW_S = 60;
@@ -140,9 +145,37 @@
       gtCard.hidden = true;
     }
     adverseBtn.textContent = "Adverse: " + (m.adverse ? "ON" : "OFF");
+    renderLane(m);
     pushHist(m);
     drawSeries(gapChart, [history.map((h) => h.range), history.map((h) => h.req)], ["#5dade2", "#f5b041"], "m");
     drawSeries(latChart, [history.map((h) => h.e2e)], ["#58d68d"], "ms");
+  }
+
+  function fmtMarking(mk) {
+    if (!mk || mk.type == null) return "-";
+    let s = mk.type;
+    if (mk.multiplicity) s += "/" + mk.multiplicity;
+    if (mk.color) s += " " + mk.color;
+    return s;
+  }
+
+  function renderLane(m) {
+    const lev = m.lane_events_live || {};
+    laneStateEl.textContent = lev.position_state || "-";
+    laneMarkLEl.textContent = fmtMarking(lev.marking_left);
+    laneMarkREl.textContent = fmtMarking(lev.marking_right);
+    const le = lev.last_event;
+    laneLastEvtEl.textContent = le ? le.type + " @" + (le.timestamp_ns / 1e9).toFixed(1) + "s" : "-";
+    if (laneEventListEl) {
+      laneEventListEl.innerHTML = "";
+      const evts = (lev.events || []).slice().reverse().slice(0, 10);
+      evts.forEach((ev) => {
+        const d = document.createElement("div");
+        d.className = "event-item";
+        d.textContent = ev.type + " @ " + (ev.timestamp_ns / 1e9).toFixed(2) + "s";
+        laneEventListEl.appendChild(d);
+      });
+    }
   }
 
   adverseBtn.addEventListener("click", () => {

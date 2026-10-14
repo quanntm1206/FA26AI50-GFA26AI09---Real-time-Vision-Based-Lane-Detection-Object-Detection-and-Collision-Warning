@@ -23,9 +23,12 @@ import numpy as np
 
 from adas_baselines.app.backends import FakeBackend, Frame, FrameResult, KhangBackend, PerceptionBackend
 from adas_baselines.app.gap_engine import GapEngine
+from adas_baselines.app.lane_events import FrameLaneEvents, LaneEventEngine, load_camera_profile
+from adas_baselines.app.marking_ref import MarkDecision, MarkingRef
 from adas_baselines.app.overlay import draw
 from adas_baselines.app.protocol import MessageReader, ProtocolError
 from adas_baselines.app.speed_source import LiveSpeed
+from adas_baselines.lane.intrusion import CameraProfile
 
 DASHBOARD_DIR = Path(__file__).resolve().parent / "dashboard"
 NOTE = "Research prototype - not a safety system"
@@ -100,6 +103,58 @@ def _query_gpu() -> dict | None:
     except (OSError, subprocess.SubprocessError, ValueError):
         return None
 
+def _synthetic_camera_profile(W: int, H: int) -> CameraProfile:
+    """Build a synthetic pinhole CameraProfile from frame dimensions.
+
+    Uses fx=fy=0.9*W, cx=W/2, cy=H/2, height=1.5 m, pitch=8 deg (task ruling).
+    """
+    return CameraProfile(
+        camera_id="synthetic_pinhole",
+        image_width=int(W),
+        image_height=int(H),
+        fx=0.9 * W,
+        fy=0.9 * W,
+        cx=W / 2.0,
+        cy=H / 2.0,
+        distortion_coefficients=(0.0, 0.0, 0.0, 0.0, 0.0),
+        camera_height_m=1.5,
+        camera_pitch_deg=8.0,
+        camera_yaw_deg=0.0,
+        camera_roll_deg=0.0,
+        camera_offset_from_vehicle_center_m=0.0,
+        calibration_method="synthetic_pinhole",
+        calibration_error=0.0,
+    )
+
+
+def _lanes_as_pts(lane_row: dict | None) -> list[dict]:
+    """Convert lane_row lanes to list of {"pts": ndarray} for engine consumption."""
+    if not lane_row:
+        return []
+    out = []
+    for ln in lane_row.get("lanes") or []:
+        raw = ln.get("pts") or ln.get("points_px") or ln.get("points_xy_px") or ln.get("points") or []
+        arr = np.asarray(raw, dtype=np.float64)
+        if arr.ndim == 1 and len(arr) == 0:
+            arr = np.empty((0, 2), dtype=np.float64)
+        elif arr.ndim == 1:
+            arr = arr.reshape(-1, 2)
+        out.append({"pts": arr})
+    return out
+
+
+def _ego_indices_from_row(lane_row: dict | None) -> tuple[int, int]:
+    """Find ego left/right indices from lane_row ego_side annotations."""
+    left_idx, right_idx = -1, -1
+    for i, ln in enumerate((lane_row or {}).get("lanes") or []):
+        side = ln.get("ego_side") or ""
+        if side == "left" and left_idx < 0:
+            left_idx = i
+        elif side == "right" and right_idx < 0:
+            right_idx = i
+    return left_idx, right_idx
+
+
 class LiveApp:
     def __init__(
         self,
@@ -111,6 +166,9 @@ class LiveApp:
         host: str = "0.0.0.0",
         fake_sleep_s: float = 0.02,
         lead_mode: str = "hybrid_img",
+        camera_profile_path: Path | None = None,
+        marking_onnx_path: Path | None = None,
+        lane_events_enabled: bool = True,
     ) -> None:
         self.backend_name = backend
         self.tcp_port = int(tcp_port)
@@ -120,6 +178,10 @@ class LiveApp:
         self.host = host
         self.fake_sleep_s = float(fake_sleep_s)
         self.lead_mode = str(lead_mode)
+        # Lane events config
+        self._lane_events_enabled: bool = lane_events_enabled
+        self._camera_profile_path: Path | None = camera_profile_path
+        self._marking_onnx_path: Path | None = marking_onnx_path
         self._stop = threading.Event()
         self.speed = LiveSpeed()
         self.gap_engine = GapEngine(lead_mode=self.lead_mode)
@@ -158,6 +220,18 @@ class LiveApp:
         self._threads: list[threading.Thread] = []
         self._client_sock = None
         self._client_lock = threading.Lock()
+        # Lane events runtime state (initialised lazily per session)
+        self._camera_profile: CameraProfile | None = None
+        self._lane_engine: LaneEventEngine | None = None
+        self._marking_ref: MarkingRef | None = None
+        self._marking_onnx = None  # onnxruntime.InferenceSession or None
+        self._mark_frame_counter: int = 0
+        self._last_marking_frame = None  # MarkingFrame | None
+        self._latest_lane_events_dict: dict = {}
+        self._latest_marking_voted: dict = {}
+        self._lane_event_history: deque = deque(maxlen=10)
+        self._banner_text: str | None = None
+        self._banner_until_ns: float = 0.0
 
 
     def _begin_session(self) -> None:
@@ -165,6 +239,17 @@ class LiveApp:
         self._session_id = time.strftime("%Y%m%d_%H%M%S") + "_" + uuid.uuid4().hex[:6]
         self._session_dir = self.record_dir / self._session_id
         self._session_dir.mkdir(parents=True, exist_ok=True)
+        # Look for camera_stream.json in session dir or env
+        cam_json = self._session_dir / "camera_stream.json"
+        if not cam_json.is_file():
+            env_cam = os.environ.get("GEODEPTH_CAMERA") or os.environ.get("CAMERA_STREAM_JSON")
+            if env_cam and Path(env_cam).is_file():
+                cam_json = Path(env_cam)
+        if self._camera_profile_path is None and cam_json.is_file():
+            try:
+                self._camera_profile = load_camera_profile(cam_json)
+            except Exception:
+                self._camera_profile = None
         meta = {
             "session_id": self._session_id,
             "start": time.time(),
@@ -180,6 +265,17 @@ class LiveApp:
         self._n_results = 0
         self.dropped_frames = 0
         self.gap_engine.reset_lead_hold()
+        # Reset lane-events per-session state (voter persists within session)
+        self._mark_frame_counter = 0
+        self._last_marking_frame = None
+        self._latest_lane_events_dict = {}
+        self._latest_marking_voted = {}
+        self._lane_event_history.clear()
+        self._banner_text = None
+        self._banner_until_ns = 0.0
+        # Reset lane engine and marking ref (new session may have a different profile)
+        self._lane_engine = None
+        self._marking_ref = None
 
     def _enqueue_frame(self, frame_id: int, t_ns: int, rgb: np.ndarray, recv_t: float, gt: dict) -> None:
         item = (frame_id, t_ns, rgb, recv_t, gt)
@@ -245,6 +341,102 @@ class LiveApp:
             "gap_state_counts": state_counts,
         }
 
+    def _init_lane_engine(self, W: int, H: int) -> None:
+        """Initialise LaneEventEngine + MarkingRef (called once per session on first frame)."""
+        if not self._lane_events_enabled:
+            return
+        # Load camera profile from path if specified
+        if self._camera_profile is None and self._camera_profile_path is not None:
+            try:
+                self._camera_profile = load_camera_profile(self._camera_profile_path)
+            except Exception as exc:
+                print(json.dumps({"warn": "camera_profile_load_failed", "exc": str(exc)}), flush=True)
+        # Fall back to synthetic pinhole if still no profile
+        if self._camera_profile is None:
+            self._camera_profile = _synthetic_camera_profile(W, H)
+        self._lane_engine = LaneEventEngine(self._camera_profile)
+        self._marking_ref = MarkingRef()
+        if self._marking_onnx_path is not None and self._marking_onnx is None:
+            try:
+                import onnxruntime as ort  # noqa: PLC0415
+                self._marking_onnx = ort.InferenceSession(str(self._marking_onnx_path))
+            except Exception:
+                self._marking_onnx = None
+
+    def _process_lane_events(self, result: FrameResult, bgr: np.ndarray) -> dict | None:
+        """Run marking (every 3rd frame) and LaneEventEngine (every frame).
+
+        Returns FrameLaneEvents.to_dict() or None if lane events are disabled / unavailable.
+        """
+        if not self._lane_events_enabled:
+            return None
+        lane_row = result.lane_row
+        lanes_pts = _lanes_as_pts(lane_row)
+        if not lanes_pts:
+            return None
+
+        H, W = bgr.shape[:2]
+        if self._lane_engine is None:
+            self._init_lane_engine(W, H)
+        if self._lane_engine is None:
+            return None
+
+        # Run MarkingRef every 3rd frame (voter persists between frames)
+        self._mark_frame_counter += 1
+        if self._mark_frame_counter % 3 == 1:
+            try:
+                mf = self._marking_ref.process(bgr, lanes_pts, onnx_session=self._marking_onnx)
+                self._last_marking_frame = mf
+                self._latest_marking_voted = {
+                    "left": mf.results["left"].voted.to_dict() if "left" in mf.results else None,
+                    "right": mf.results["right"].voted.to_dict() if "right" in mf.results else None,
+                }
+            except Exception:
+                pass
+
+        # Determine ego boundary indices
+        left_idx, right_idx = -1, -1
+        if self._last_marking_frame is not None and self._last_marking_frame.ego_geometry is not None:
+            left_idx = self._last_marking_frame.ego_geometry.left_index
+            right_idx = self._last_marking_frame.ego_geometry.right_index
+        if left_idx < 0 or right_idx < 0:
+            left_idx, right_idx = _ego_indices_from_row(lane_row)
+        if left_idx < 0 or right_idx < 0:
+            return None
+
+        # Get voted marking decisions
+        mk_left: MarkDecision | None = None
+        mk_right: MarkDecision | None = None
+        if self._last_marking_frame is not None:
+            lr = self._last_marking_frame.results
+            mk_left = lr["left"].voted if "left" in lr else None
+            mk_right = lr["right"].voted if "right" in lr else None
+
+        try:
+            frame_events: FrameLaneEvents = self._lane_engine.update(
+                result.t_ns,
+                lanes_pts,
+                left_idx,
+                right_idx,
+                mk_left,
+                mk_right,
+            )
+        except Exception:
+            return None
+
+        d = frame_events.to_dict()
+        self._latest_lane_events_dict = d
+
+        # Update event history and banner
+        for ev in frame_events.events:
+            self._lane_event_history.append(ev.to_dict())
+            et = ev.type
+            if any(k in et for k in ("NEAR_", "CROSSING_", "LANE_CHANGE_", "VIOLATION_SOLID")):
+                self._banner_text = et
+                self._banner_until_ns = float(time.monotonic_ns() + int(1.5e9))
+
+        return d
+
     def _on_result(self, result: FrameResult) -> None:
         now = time.perf_counter()
         # GPS/IMU timestamps come from the sender clock -> query speed on that clock (pipeline clock is unrelated)
@@ -268,6 +460,7 @@ class LiveApp:
             bgr = np.zeros((360, 640, 3), dtype=np.uint8)
         if gt:
             self._latest_gt = dict(gt)
+        lane_events_dict = self._process_lane_events(result, bgr)
         metrics = self.snapshot_metrics()
         overlay = draw(bgr, result, gap, metrics)
         ok, enc = cv2.imencode(".jpg", overlay, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
@@ -305,6 +498,7 @@ class LiveApp:
                 "e2e_latency_ms": server_e2e,
                 "stage_ms": renamed_stage,
                 "gt": dict(gt) if gt else None,
+                "lane_events": lane_events_dict,
             }
             self._metrics_fh.write(json.dumps(rec, ensure_ascii=False) + chr(10))
             self._metrics_fh.flush()
@@ -338,6 +532,20 @@ class LiveApp:
                 "p95": _percentile(list(self._e2e_ms), 95),
             }
             recording = None if self._session_dir is None else str(self._session_dir)
+            now_ns = time.monotonic_ns()
+            banner_active = (self._banner_text is not None
+                             and float(now_ns) < self._banner_until_ns)
+            last_event = list(self._lane_event_history)[-1] if self._lane_event_history else None
+            lev = self._latest_lane_events_dict
+            lane_events_live = {
+                "position_state": lev.get("position_state"),
+                "marking_left": self._latest_marking_voted.get("left"),
+                "marking_right": self._latest_marking_voted.get("right"),
+                "last_event": last_event,
+                "events": list(self._lane_event_history),
+                "banner_text": self._banner_text if banner_active else None,
+                "banner_active": banner_active,
+            }
             return {
                 "fps_in": self._fps(self._in_times),
                 "fps_out": self._fps(self._out_times),
@@ -347,6 +555,7 @@ class LiveApp:
                 "stage_ms": stage,
                 "gap": dict(self._latest_gap),
                 "lane": dict(self._latest_lane),
+                "lane_events_live": lane_events_live,
                 "gt": dict(self._latest_gt) if self._latest_gt else None,
                 "gpu": self._gpu,
                 "client": dict(self._client),
@@ -696,6 +905,28 @@ def build_argparser() -> argparse.ArgumentParser:
     ap.add_argument("--khang-args", type=str, default="", help="extra argv for KhangBackend")
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--lead-mode", choices=("hybrid", "hybrid_img"), default="hybrid_img")
+    ap.add_argument(
+        "--camera-profile",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="camera-profile-v1 JSON for lane events; if absent, a synthetic pinhole is built "
+             "from the first frame size (fx=fy=0.9*W, cx=W/2, cy=H/2, h=1.5m, pitch=8deg)",
+    )
+    ap.add_argument(
+        "--marking-onnx",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="path to marking C16 ONNX model; if absent, marking still provides ego geometry "
+             "via C4 rule but CNN probs are None → LOW_CONFIDENCE decisions",
+    )
+    ap.add_argument(
+        "--no-lane-events",
+        action="store_true",
+        default=False,
+        help="disable lane event engine entirely (old behaviour, loopback-safe)",
+    )
     return ap
 
 
@@ -710,6 +941,9 @@ def main(argv: list[str] | None = None) -> int:
         khang_args=khang,
         host=args.host,
         lead_mode=args.lead_mode,
+        camera_profile_path=args.camera_profile,
+        marking_onnx_path=args.marking_onnx,
+        lane_events_enabled=not args.no_lane_events,
     )
 
     def _sig(*_a):

@@ -350,7 +350,9 @@ def bootstrap_map_diffs(
         try:
             with mp_.get_context("fork").Pool(workers) as pool:
                 pairs = pool.map(_boot_one, idx_list, chunksize=max(1, n // (workers * 4)))
-        except (pickle.PicklingError, AttributeError):  # module loaded under another name (tests) -> serial
+        except (pickle.PicklingError, AttributeError, ValueError):
+            # PicklingError/AttributeError: module loaded under another name (tests).
+            # ValueError: fork context unavailable (Windows) -> serial.
             pairs = None
     if pairs is None:
         pairs = [_boot_one(ix) for ix in idx_list]

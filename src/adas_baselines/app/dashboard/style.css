@@ -57,6 +57,12 @@ table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-botto
 th, td { border-bottom: 1px solid #2c3a4a; padding: 0.25rem; text-align: left; }
 .card { background: #121820; padding: 0.5rem; margin: 0.4rem 0; font-size: 0.85rem; color: var(--muted); }
 .gt-card { color: #f0d39a; border: 1px solid #5a4a22; }
+.lane-card { border: 1px solid #2a3a4a; }
+.card-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.3rem; }
+.lane-row { display: flex; justify-content: space-between; margin: 0.15rem 0; }
+.lane-row strong { color: var(--text); }
+.event-list { margin-top: 0.3rem; max-height: 120px; overflow-y: auto; }
+.event-item { font-size: 0.78rem; padding: 0.1rem 0; border-bottom: 1px solid #1e2a36; white-space: nowrap; }
 button {
   width: 100%;
   margin-top: 0.5rem;

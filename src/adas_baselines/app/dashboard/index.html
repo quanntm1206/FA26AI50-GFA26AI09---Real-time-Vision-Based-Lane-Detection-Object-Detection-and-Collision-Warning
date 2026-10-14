@@ -27,6 +27,14 @@
       <div class="row">FPS in <strong id="fpsIn">0</strong> · out <strong id="fpsOut">0</strong> · drop <strong id="dropped">0</strong></div>
       <div class="card" id="gpuCard">GPU: —</div>
       <div class="card" id="clientCard">Client: —</div>
+      <div class="card lane-card" id="laneCard">
+        <div class="card-title">Lane</div>
+        <div class="lane-row"><span>State</span><strong id="laneState">—</strong></div>
+        <div class="lane-row"><span>Marking L</span><strong id="laneMarkL">—</strong></div>
+        <div class="lane-row"><span>Marking R</span><strong id="laneMarkR">—</strong></div>
+        <div class="lane-row"><span>Last event</span><strong id="laneLastEvt">—</strong></div>
+        <div id="laneEventList" class="event-list"></div>
+      </div>
       <button id="adverseBtn" type="button">Adverse: OFF</button>
     </aside>
   </main>
