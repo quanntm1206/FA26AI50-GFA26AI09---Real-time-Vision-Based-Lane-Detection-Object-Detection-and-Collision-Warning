@@ -280,6 +280,123 @@ def _actor_yaw(actor) -> float:
     return float(actor.get_transform().rotation.yaw)
 
 
+def _actor_bbox_center_offset(actor):
+    loc = actor.bounding_box.location
+    return (float(loc.x), float(loc.y), float(loc.z))
+
+
+def _blueprint_short(bp_id: str) -> str:
+    return bp_id.rsplit(".", 1)[-1]
+
+
+def _ego_blueprint_id(protocol: dict) -> str:
+    return str(protocol.get("ego_blueprint") or "vehicle.tesla.model3")
+
+
+def _default_lead_blueprint_id() -> str:
+    return "vehicle.audi.tt"
+
+
+def resolve_lead_blueprints(protocol: dict, bp_lib) -> tuple[list[str], list[str]]:
+    """Return (available, missing) for ``protocol['lead_blueprints']`` via ``bp_lib.filter``."""
+    ids = protocol.get("lead_blueprints")
+    if not ids:
+        return [], []
+    available: list[str] = []
+    missing: list[str] = []
+    for bp_id in ids:
+        if bp_lib.filter(bp_id):
+            available.append(str(bp_id))
+        else:
+            missing.append(str(bp_id))
+    return available, missing
+
+
+def build_episode_plan_legacy(protocol: dict) -> list[dict]:
+    """v2–v5 plan: weathers × speeds_kmh × gap_multipliers (outer weather).
+
+    Episode names: ``ep{idx:03d}_{weather}_{speed}kmh_x{gap}`` (no blueprint suffix).
+    """
+    weathers = protocol["weathers"]
+    speeds = protocol["speeds_kmh"]
+    multipliers = protocol["gap_multipliers"]
+    lead_bp = _default_lead_blueprint_id()
+    episodes: list[dict] = []
+    idx = 0
+    for weather in weathers:
+        for speed_kmh in speeds:
+            for mult in multipliers:
+                ep_name = f"ep{idx:03d}_{weather['name']}_{int(speed_kmh)}kmh_x{mult}"
+                episodes.append({
+                    "episode": ep_name,
+                    "weather": weather,
+                    "speed_kmh": speed_kmh,
+                    "gap_multiplier": mult,
+                    "lead_blueprint": lead_bp,
+                })
+                idx += 1
+    return episodes
+
+
+def build_episode_plan(
+    protocol: dict,
+    *,
+    available_leads: list[str] | None = None,
+    missing_leads: list[str] | None = None,
+) -> tuple[list[dict], list[str]]:
+    """Build the capture episode plan.
+
+    Without ``lead_blueprints``: same order/names as ``build_episode_plan_legacy``.
+
+    With ``lead_blueprints``: available leads (list order) × speeds × gaps; weather by
+    episode-index parity (even → weathers[0], odd → weathers[1]); names end with
+    ``_{short}`` where short is the blueprint id after the last dot.
+
+    When ``available_leads`` is None (e.g. dry-run), all listed blueprints are treated
+    as available. Returns ``(episodes, missing_lead_blueprints)``.
+    """
+    lead_bps = protocol.get("lead_blueprints")
+    if not lead_bps:
+        return build_episode_plan_legacy(protocol), []
+
+    if available_leads is None:
+        available = [str(x) for x in lead_bps]
+        missing = list(missing_leads or [])
+    else:
+        available = [str(x) for x in available_leads]
+        missing = list(missing_leads or [])
+
+    weathers = protocol["weathers"]
+    speeds = protocol["speeds_kmh"]
+    multipliers = protocol["gap_multipliers"]
+    episodes: list[dict] = []
+    idx = 0
+    for bp_id in available:
+        short = _blueprint_short(bp_id)
+        for speed_kmh in speeds:
+            for mult in multipliers:
+                weather = weathers[0] if idx % 2 == 0 else weathers[1]
+                ep_name = (
+                    f"ep{idx:03d}_{weather['name']}_{int(speed_kmh)}kmh_x{mult}_{short}"
+                )
+                episodes.append({
+                    "episode": ep_name,
+                    "weather": weather,
+                    "speed_kmh": speed_kmh,
+                    "gap_multiplier": mult,
+                    "lead_blueprint": bp_id,
+                })
+                idx += 1
+    return episodes, missing
+
+
+def _bbox_entry(actor) -> dict:
+    return {
+        "extent_xyz": list(_actor_extent(actor)),
+        "center_offset_xyz": list(_actor_bbox_center_offset(actor)),
+    }
+
+
 def run_capture(
     protocol: dict,
     rule: dict,
@@ -329,16 +446,32 @@ def run_capture(
 
         scored, _ = select_spawn_points(world, carla, protocol, None, None)
         bp_lib = world.get_blueprint_library()
-        ego_bp = bp_lib.filter("vehicle.tesla.model3")[0]
-        lead_bp = bp_lib.filter("vehicle.audi.tt")[0]
+        ego_bp_id = _ego_blueprint_id(protocol)
+        ego_bp = bp_lib.filter(ego_bp_id)[0]
+        multi_lead = bool(protocol.get("lead_blueprints"))
+        if multi_lead:
+            available_leads, missing_leads = resolve_lead_blueprints(protocol, bp_lib)
+        else:
+            available_leads, missing_leads = [], []
+        plan, missing_leads = build_episode_plan(
+            protocol,
+            available_leads=available_leads if multi_lead else None,
+            missing_leads=missing_leads if multi_lead else None,
+        )
+        if max_episodes is not None:
+            plan = plan[: max_episodes]
+        lead_bp_cache: dict[str, object] = {}
 
         # road-fraction probe with temporary ego
         selected_spawns = []
         skip_first = int(protocol.get("route_skip_first", 0))
         skipped = 0
+        vehicle_bbox: dict[str, dict] = {}
         for road_id, lane_id, s, sp, wp in scored:
             ego = world.spawn_actor(ego_bp, sp)
             actors.append(ego)
+            if ego_bp_id not in vehicle_bbox:
+                vehicle_bbox[ego_bp_id] = _bbox_entry(ego)
             sem = _attach_semantic(world, carla, ego, protocol)
             actors.append(sem)
             world.tick()  # allow sensor registration; drain before probe
@@ -372,157 +505,160 @@ def run_capture(
         if not selected_spawns:
             raise RuntimeError("no spawn points passed route_rule road-fraction probe")
 
-        weathers = protocol["weathers"]
-        speeds = protocol["speeds_kmh"]
-        multipliers = protocol["gap_multipliers"]
         lead_prof = protocol["lead_profile"]
         record_every = int(carla_cfg["record_every_ticks"])
         dt = float(carla_cfg["fixed_delta_seconds"])
         noise_seed = int(sim_gps["noise_seed"])
 
-        episode_idx = 0
-        for weather in weathers:
-            for speed_kmh in speeds:
-                for mult in multipliers:
-                    if max_episodes is not None and episode_idx >= max_episodes:
-                        break
-                    if _free_gb(out) < 3.0:
-                        raise RuntimeError(f"less than 3 GB free at {out}; stopping before episode {episode_idx}")
-                    spawn = selected_spawns[episode_idx % len(selected_spawns)]
-                    target_gap = float(mult) * _required_gap_from_rule(float(speed_kmh), rule)
-                    ep_name = f"ep{episode_idx:03d}_{weather['name']}_{int(speed_kmh)}kmh_x{mult}"
-                    ep_seed = noise_seed + episode_idx
+        for episode_idx, ep in enumerate(plan):
+            if _free_gb(out) < 3.0:
+                raise RuntimeError(f"less than 3 GB free at {out}; stopping before episode {episode_idx}")
+            weather = ep["weather"]
+            speed_kmh = ep["speed_kmh"]
+            mult = ep["gap_multiplier"]
+            lead_bp_id = ep["lead_blueprint"]
+            spawn = selected_spawns[episode_idx % len(selected_spawns)]
+            target_gap = float(mult) * _required_gap_from_rule(float(speed_kmh), rule)
+            ep_name = ep["episode"]
+            ep_seed = noise_seed + episode_idx
 
-                    # spawn lead 2*target_gap ahead
-                    map_ = world.get_map()
-                    wp = map_.get_waypoint(spawn.location, project_to_road=True)
-                    ahead = 0.0
-                    lead_wp = wp
-                    while ahead < 2.0 * target_gap:
-                        nxt = lead_wp.next(2.0)
-                        if not nxt:
-                            break
-                        lead_wp = nxt[0]
-                        ahead += 2.0
-                    lead_tf = lead_wp.transform
-                    lead_tf.location.z += 0.5
-                    lead = world.spawn_actor(lead_bp, lead_tf)
-                    ego = world.spawn_actor(ego_bp, spawn)
-                    actors.extend([lead, ego])
+            if lead_bp_id not in lead_bp_cache:
+                lead_bp_cache[lead_bp_id] = bp_lib.filter(lead_bp_id)[0]
+            lead_bp = lead_bp_cache[lead_bp_id]
 
-                    lead.set_autopilot(True, tm.get_port())
-                    ego.set_autopilot(True, tm.get_port())
-                    tm.set_desired_speed(lead, float(speed_kmh))
-                    tm.set_desired_speed(ego, float(speed_kmh))
-                    tm.distance_to_leading_vehicle(ego, float(target_gap))
-                    tm.auto_lane_change(lead, False)
-                    tm.auto_lane_change(ego, False)
-                    tm.ignore_lights_percentage(lead, 100)
-                    tm.ignore_signs_percentage(lead, 100)
-
-                    world.set_weather(_weather_by_name(carla, weather["name"]))
-                    rgb = _attach_rgb(world, carla, ego, protocol)
-                    actors.append(rgb)
-
-                    rows: list[dict] = []
-                    episode_s = float(lead_prof["episode_s"])
-                    cruise_s = float(lead_prof["cruise_s"])
-                    hold_s = float(lead_prof["hold_s"])
-                    brake_delta = float(lead_prof["brake_to_kmh_delta"])
-                    n_ticks = int(round(episode_s / dt))
-                    saved = 0
-                    cruise_speed = float(speed_kmh)
-                    for tick in range(n_ticks):
-                        t_s = tick * dt
-                        if t_s >= cruise_s and t_s < cruise_s + hold_s + 1e-9:
-                            tm.set_desired_speed(lead, max(10.0, cruise_speed + brake_delta))
-                        elif t_s >= cruise_s + hold_s:
-                            # restore lead desired speed to cruise after hold
-                            tm.set_desired_speed(lead, cruise_speed)
-                        frame_id = world.tick()
-                        if tick % record_every != 0:
-                            # non-recorded ticks must still drain the RGB queue
-                            wait_for_frame(rgb.queue, frame_id, timeout_s=10.0)
-                            continue
-                        img = wait_for_frame(rgb.queue, frame_id, timeout_s=10.0)
-                        # per-episode folder; NNNNNN = 0-based contiguous record index
-                        ep_dir = frames_dir / ep_name
-                        ep_dir.mkdir(parents=True, exist_ok=True)
-                        frame_name = f"{saved:06d}.jpg"
-                        frame_rel = f"frames/{ep_name}/{frame_name}"
-                        dest = ep_dir / frame_name
-                        _write_jpeg(img, dest)
-                        if not dest.is_file():
-                            raise RuntimeError(f"failed to save frame image: {dest}")
-                        gt_gap = bumper_gap_m(
-                            _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
-                            _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
-                        )
-                        row = {
-                            "episode": ep_name,
-                            "frame_file": frame_rel,
-                            "frame_id": f"{ep_name}_{saved:06d}",
-                            "t_s": t_s,
-                            "gt_speed_mps": _velocity_norm(ego),
-                            "lead_speed_mps": _velocity_norm(lead),
-                            "gt_gap_m": gt_gap,
-                            "weather": weather["name"],
-                            "weather_adverse": bool(weather.get("adverse", False)),
-                            "speed_kmh_target": float(speed_kmh),
-                            "gap_multiplier": float(mult),
-                            "target_gap_m": target_gap,
-                        }
-                        rows.append(row)
-                        saved += 1
-                        n_frames += 1
-
-                    # sim GPS per latency, rewrite rows
-                    t_list = [r["t_s"] for r in rows]
-                    v_list = [r["gt_speed_mps"] for r in rows]
-                    for lat in sim_gps["latencies_s"]:
-                        series = sim_gps_series(
-                            t_list, v_list,
-                            rate_hz=float(sim_gps["rate_hz"]),
-                            latency_s=float(lat),
-                            sigma_mps=sigma,
-                            seed=ep_seed,
-                        )
-                        key = f"sim_gps_speed_mps_L{float(lat):g}"
-                        for r, val in zip(rows, series):
-                            r[key] = val
-                    for r in rows:
-                        r["sim_gps_sigma_mps"] = sigma
-                        # primary latency convenience field
-                        prim = float(sim_gps.get("primary_latency_s", 0.5))
-                        r["sim_gps_speed_mps"] = r.get(f"sim_gps_speed_mps_L{prim:g}")
-
-                    episode_rows[ep_name] = rows
-                    with frames_path.open("a", encoding="utf-8") as f:  # incremental: completed episodes survive a crash
-                        for row in rows:
-                            f.write(json.dumps(row, ensure_ascii=False) + "\n")
-                    episode_meta.append({
-                        "episode": ep_name,
-                        "weather": weather["name"],
-                        "speed_kmh": speed_kmh,
-                        "gap_multiplier": mult,
-                        "target_gap_m": target_gap,
-                        "n_frames": len(rows),
-                        "noise_seed": ep_seed,
-                    })
-
-                    rgb.stop()
-                    rgb.destroy()
-                    actors.remove(rgb)
-                    lead.destroy()
-                    ego.destroy()
-                    actors.remove(lead)
-                    actors.remove(ego)
-                    episode_idx += 1
-                if max_episodes is not None and episode_idx >= max_episodes:
+            # spawn lead 2*target_gap ahead
+            map_ = world.get_map()
+            wp = map_.get_waypoint(spawn.location, project_to_road=True)
+            ahead = 0.0
+            lead_wp = wp
+            while ahead < 2.0 * target_gap:
+                nxt = lead_wp.next(2.0)
+                if not nxt:
                     break
-            if max_episodes is not None and episode_idx >= max_episodes:
-                break
+                lead_wp = nxt[0]
+                ahead += 2.0
+            lead_tf = lead_wp.transform
+            lead_tf.location.z += 0.5
+            lead = world.spawn_actor(lead_bp, lead_tf)
+            ego = world.spawn_actor(ego_bp, spawn)
+            actors.extend([lead, ego])
+            if lead_bp_id not in vehicle_bbox:
+                vehicle_bbox[lead_bp_id] = _bbox_entry(lead)
+            if ego_bp_id not in vehicle_bbox:
+                vehicle_bbox[ego_bp_id] = _bbox_entry(ego)
 
+            lead.set_autopilot(True, tm.get_port())
+            ego.set_autopilot(True, tm.get_port())
+            tm.set_desired_speed(lead, float(speed_kmh))
+            tm.set_desired_speed(ego, float(speed_kmh))
+            tm.distance_to_leading_vehicle(ego, float(target_gap))
+            tm.auto_lane_change(lead, False)
+            tm.auto_lane_change(ego, False)
+            tm.ignore_lights_percentage(lead, 100)
+            tm.ignore_signs_percentage(lead, 100)
+
+            world.set_weather(_weather_by_name(carla, weather["name"]))
+            rgb = _attach_rgb(world, carla, ego, protocol)
+            actors.append(rgb)
+
+            rows: list[dict] = []
+            episode_s = float(lead_prof["episode_s"])
+            cruise_s = float(lead_prof["cruise_s"])
+            hold_s = float(lead_prof["hold_s"])
+            brake_delta = float(lead_prof["brake_to_kmh_delta"])
+            n_ticks = int(round(episode_s / dt))
+            saved = 0
+            cruise_speed = float(speed_kmh)
+            for tick in range(n_ticks):
+                t_s = tick * dt
+                if t_s >= cruise_s and t_s < cruise_s + hold_s + 1e-9:
+                    tm.set_desired_speed(lead, max(10.0, cruise_speed + brake_delta))
+                elif t_s >= cruise_s + hold_s:
+                    # restore lead desired speed to cruise after hold
+                    tm.set_desired_speed(lead, cruise_speed)
+                frame_id = world.tick()
+                if tick % record_every != 0:
+                    # non-recorded ticks must still drain the RGB queue
+                    wait_for_frame(rgb.queue, frame_id, timeout_s=10.0)
+                    continue
+                img = wait_for_frame(rgb.queue, frame_id, timeout_s=10.0)
+                # per-episode folder; NNNNNN = 0-based contiguous record index
+                ep_dir = frames_dir / ep_name
+                ep_dir.mkdir(parents=True, exist_ok=True)
+                frame_name = f"{saved:06d}.jpg"
+                frame_rel = f"frames/{ep_name}/{frame_name}"
+                dest = ep_dir / frame_name
+                _write_jpeg(img, dest)
+                if not dest.is_file():
+                    raise RuntimeError(f"failed to save frame image: {dest}")
+                gt_gap = bumper_gap_m(
+                    _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
+                    _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
+                )
+                row = {
+                    "episode": ep_name,
+                    "frame_file": frame_rel,
+                    "frame_id": f"{ep_name}_{saved:06d}",
+                    "t_s": t_s,
+                    "gt_speed_mps": _velocity_norm(ego),
+                    "lead_speed_mps": _velocity_norm(lead),
+                    "gt_gap_m": gt_gap,
+                    "weather": weather["name"],
+                    "weather_adverse": bool(weather.get("adverse", False)),
+                    "speed_kmh_target": float(speed_kmh),
+                    "gap_multiplier": float(mult),
+                    "target_gap_m": target_gap,
+                }
+                if multi_lead:
+                    row["lead_blueprint"] = lead_bp_id
+                rows.append(row)
+                saved += 1
+                n_frames += 1
+
+            # sim GPS per latency, rewrite rows
+            t_list = [r["t_s"] for r in rows]
+            v_list = [r["gt_speed_mps"] for r in rows]
+            for lat in sim_gps["latencies_s"]:
+                series = sim_gps_series(
+                    t_list, v_list,
+                    rate_hz=float(sim_gps["rate_hz"]),
+                    latency_s=float(lat),
+                    sigma_mps=sigma,
+                    seed=ep_seed,
+                )
+                key = f"sim_gps_speed_mps_L{float(lat):g}"
+                for r, val in zip(rows, series):
+                    r[key] = val
+            for r in rows:
+                r["sim_gps_sigma_mps"] = sigma
+                # primary latency convenience field
+                prim = float(sim_gps.get("primary_latency_s", 0.5))
+                r["sim_gps_speed_mps"] = r.get(f"sim_gps_speed_mps_L{prim:g}")
+
+            episode_rows[ep_name] = rows
+            with frames_path.open("a", encoding="utf-8") as f:  # incremental: completed episodes survive a crash
+                for row in rows:
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+            meta = {
+                "episode": ep_name,
+                "weather": weather["name"],
+                "speed_kmh": speed_kmh,
+                "gap_multiplier": mult,
+                "target_gap_m": target_gap,
+                "n_frames": len(rows),
+                "noise_seed": ep_seed,
+            }
+            if multi_lead:
+                meta["lead_blueprint"] = lead_bp_id
+            episode_meta.append(meta)
+
+            rgb.stop()
+            rgb.destroy()
+            actors.remove(rgb)
+            lead.destroy()
+            ego.destroy()
+            actors.remove(lead)
+            actors.remove(ego)
 
         camera = build_camera_profile(protocol)
         with (out / "camera.json").open("w", encoding="utf-8") as f:
@@ -530,6 +666,9 @@ def run_capture(
             f.write("\n")
         with (out / "probe.json").open("w", encoding="utf-8") as f:
             json.dump(probe_report, f, indent=1, ensure_ascii=False)
+            f.write("\n")
+        with (out / "vehicle_bbox.json").open("w", encoding="utf-8") as f:
+            json.dump(vehicle_bbox, f, indent=1, ensure_ascii=False)
             f.write("\n")
         report = {
             "note": NOTE,
@@ -541,6 +680,8 @@ def run_capture(
             "timings": {"wall_s": round(time.time() - t0, 3)},
             "gps_sigma_mps": sigma,
         }
+        if multi_lead:
+            report["missing_lead_blueprints"] = missing_leads
         with (out / "capture_report.json").open("w", encoding="utf-8") as f:
             json.dump(report, f, indent=1, ensure_ascii=False)
             f.write("\n")
@@ -571,13 +712,29 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--port", type=int, default=2000)
     ap.add_argument("--max-episodes", type=int, default=None)
     ap.add_argument("--gps-sigma", type=float, default=None)
+    ap.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Print the episode plan without connecting to CARLA",
+    )
     args = ap.parse_args(argv)
-
-    if args.out.exists():
-        raise SystemExit(f"refusing to overwrite {args.out}")
 
     with args.protocol.open(encoding="utf-8") as f:
         protocol = json.load(f)
+
+    if args.dry_run:
+        plan, missing = build_episode_plan(protocol)
+        if args.max_episodes is not None:
+            plan = plan[: args.max_episodes]
+        for ep in plan:
+            print(ep["episode"])
+        if missing:
+            print(json.dumps({"missing_lead_blueprints": missing}, indent=1), file=_sys.stderr)
+        print(json.dumps({"n_episodes": len(plan), "dry_run": True}, indent=1))
+        return 0
+
+    if args.out.exists():
+        raise SystemExit(f"refusing to overwrite {args.out}")
 
     run_capture._protocol_sha = sha256_file(args.protocol)
     run_capture._rule_sha = sha256_file(args.rule)
