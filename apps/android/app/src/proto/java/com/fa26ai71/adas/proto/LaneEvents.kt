@@ -7,11 +7,11 @@ import com.fa26ai71.adas.teach.Pt
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * crossing_v1 (protocol `lane_events_protocol_v1` / components_fixed.crossing_v1).
  * Ground projection ports `adas_baselines.lane.intrusion.project_image_points_to_ground`.
+ * Lane-change tracking ports `_MultiBoundaryTracker` from `adas_baselines.app.lane_events`.
  *
  * Schema tip for JSONL / bench (`lane_events_frame_v1`): margins, raw/held state, fits,
  * marking L/R (frame+voted), events emitted this frame, timings.
@@ -54,13 +54,15 @@ data class LaneEvent(
     val tNs: Long,
     val side: String,
     val severity: String,
+    val trackId: Int = -1,
+    val emittedNs: Long = 0L,
 )
 
 data class FrameLaneEvents(
     val marginLeftM: Double?,
     val marginRightM: Double?,
-    val rawState: String,
-    val heldState: String,
+    val rawState: String?,
+    val heldState: String?,
     val leftFit: BoundaryFit?,
     val rightFit: BoundaryFit?,
     val events: List<LaneEvent>,
@@ -80,6 +82,8 @@ object LaneEventsGeom {
     const val LANE_CHANGE_PERSIST_S = 0.5
     const val TRACK_GATE_M = 1.0
     const val BANNER_S = 1.5
+    const val HOLD_NS = 300_000_000L
+    const val LC_PERSIST_NS = 500_000_000L
 
     class GroundProjectError(msg: String) : IllegalArgumentException(msg)
 
@@ -174,9 +178,27 @@ object LaneEventsGeom {
         val t = voted?.type
         val m = voted?.multiplicity
         if (t == null) return "CROSSING_UNKNOWN_MARKING"
-        if (t == "solid" || m == "double") return "VIOLATION_SOLID"
+        if (t == "solid" || t == "mixed" || m == "double") return "VIOLATION_SOLID"
         if (t == "broken") return "LANE_CHANGE"
         return "CROSSING_UNKNOWN_MARKING"
+    }
+
+    /** Port of `_event_severity_and_type`. */
+    fun eventTypeAndSeverity(side: String, votedType: String?, votedMultiplicity: String?): Pair<String, String> {
+        val direction = if (side == "left") "LEFT" else "RIGHT"
+        val sev: String
+        val etype: String
+        if (votedType == "solid" || votedType == "mixed" || votedMultiplicity == "double") {
+            sev = "VIOLATION_SOLID"
+            etype = "VIOLATION_SOLID_$direction"
+        } else if (votedType == "broken") {
+            sev = "LANE_CHANGE"
+            etype = "LANE_CHANGE_$direction"
+        } else {
+            sev = "CROSSING_UNKNOWN_MARKING"
+            etype = "CROSSING_UNKNOWN_MARKING_$direction"
+        }
+        return etype to sev
     }
 
     fun markingLabel(voted: MarkDecision?): String {
@@ -186,23 +208,173 @@ object LaneEventsGeom {
         return "${mult}${voted.type}_$color"
     }
 
-    fun rawState(marginLeft: Double?, marginRight: Double?): String {
-        data class Cand(val state: String, val rank: Int, val margin: Double)
-        val cands = ArrayList<Cand>()
-        if (marginLeft != null) {
-            when {
-                marginLeft < 0.0 -> cands += Cand("CROSSING_LEFT", 2, marginLeft)
-                marginLeft < NEAR_M -> cands += Cand("NEAR_LEFT", 1, marginLeft)
+    /** Port of `_margin_to_raw_state` (left crossing/near takes priority over right). */
+    fun rawState(marginLeft: Double?, marginRight: Double?): String? {
+        if (marginLeft == null && marginRight == null) return null
+        val crossingL = marginLeft != null && marginLeft < 0
+        val crossingR = marginRight != null && marginRight < 0
+        val nearL = marginLeft != null && marginLeft >= 0 && marginLeft < NEAR_M
+        val nearR = marginRight != null && marginRight >= 0 && marginRight < NEAR_M
+        if (crossingL) return "CROSSING_LEFT"
+        if (crossingR) return "CROSSING_RIGHT"
+        if (nearL) return "NEAR_LEFT"
+        if (nearR) return "NEAR_RIGHT"
+        return "CENTERED"
+    }
+
+    fun ySign(y: Double): Int = when {
+        y > 0.0 -> 1
+        y < 0.0 -> -1
+        else -> 0
+    }
+}
+
+private data class MarkingPair(val type: String?, val multiplicity: String?)
+
+private class BoundaryTrack(
+    val id: Int,
+    var y: Double,
+    var lastSeenNs: Long,
+    var signBefore: Int,
+    var candSign: Int? = null,
+    var candStartNs: Long? = null,
+    var emitted: Boolean = false,
+    var marking: MarkingPair? = null,
+    var markingAtCand: MarkingPair? = null,
+)
+
+/**
+ * Port of `_MultiBoundaryTracker`: greedy nearest-|Δy| association (gate 1.0 m),
+ * one-to-one; unmatched observations start tracks; expiry after > 0.5 s unseen.
+ */
+private class MultiBoundaryTracker {
+    private val tracks = ArrayList<BoundaryTrack>()
+    private var nextId = 1
+
+    fun reset() {
+        tracks.clear()
+        nextId = 1
+    }
+
+    /** laneIdx → (track, yObs, fit). Does not advance lane-change state. */
+    fun associate(observations: List<Triple<Int, Double, BoundaryFit>>, tNs: Long): Map<Int, Triple<BoundaryTrack, Double, BoundaryFit>> {
+        data class PairCand(val dy: Double, val ti: Int, val oi: Int)
+        val pairs = ArrayList<PairCand>()
+        for (ti in tracks.indices) {
+            val tr = tracks[ti]
+            for (oi in observations.indices) {
+                val y = observations[oi].second
+                val dy = abs(tr.y - y)
+                if (dy <= LaneEventsGeom.TRACK_GATE_M) {
+                    pairs += PairCand(dy, ti, oi)
+                }
             }
         }
-        if (marginRight != null) {
-            when {
-                marginRight < 0.0 -> cands += Cand("CROSSING_RIGHT", 2, marginRight)
-                marginRight < NEAR_M -> cands += Cand("NEAR_RIGHT", 1, marginRight)
-            }
+        pairs.sortBy { it.dy }
+
+        val usedT = HashSet<Int>()
+        val usedO = HashSet<Int>()
+        val matchOiTi = HashMap<Int, Int>()
+        for (p in pairs) {
+            if (p.ti in usedT || p.oi in usedO) continue
+            usedT += p.ti
+            usedO += p.oi
+            matchOiTi[p.oi] = p.ti
         }
-        if (cands.isEmpty()) return "CENTERED"
-        return cands.maxWith(compareBy({ it.rank }, { -it.margin })).state
+
+        val laneTo = HashMap<Int, Triple<BoundaryTrack, Double, BoundaryFit>>()
+        for (oi in observations.indices) {
+            val (laneIdx, y, fit) = observations[oi]
+            val tr = if (oi in matchOiTi) {
+                tracks[matchOiTi.getValue(oi)]
+            } else {
+                var initSign = LaneEventsGeom.ySign(y)
+                if (initSign == 0) initSign = 1
+                val created = BoundaryTrack(
+                    id = nextId,
+                    y = y,
+                    lastSeenNs = tNs,
+                    signBefore = initSign,
+                )
+                nextId += 1
+                tracks += created
+                created
+            }
+            laneTo[laneIdx] = Triple(tr, y, fit)
+        }
+        return laneTo
+    }
+
+    /** Update y / last_seen; return pending (track, newSign, candStartNs) emissions. */
+    fun advance(
+        laneTo: Map<Int, Triple<BoundaryTrack, Double, BoundaryFit>>,
+        tNs: Long,
+    ): List<Triple<BoundaryTrack, Int, Long>> {
+        val pending = ArrayList<Triple<BoundaryTrack, Int, Long>>()
+        val seenIds = HashSet<Int>()
+        for ((_, triple) in laneTo) {
+            val (tr, y, _) = triple
+            if (tr.id in seenIds) continue
+            seenIds += tr.id
+            val emit = advanceTrack(tr, y, tNs)
+            if (emit != null) pending += emit
+        }
+        tracks.removeAll { (tNs - it.lastSeenNs) > LaneEventsGeom.LC_PERSIST_NS }
+        return pending
+    }
+
+    private fun advanceTrack(tr: BoundaryTrack, y: Double, tNs: Long): Triple<BoundaryTrack, Int, Long>? {
+        tr.y = y
+        tr.lastSeenNs = tNs
+        val sign = LaneEventsGeom.ySign(y)
+        if (sign == 0) return null
+
+        if (sign == tr.signBefore) {
+            tr.candSign = null
+            tr.candStartNs = null
+            tr.emitted = false
+            tr.markingAtCand = null
+            return null
+        }
+
+        if (tr.candSign != sign) {
+            tr.candSign = sign
+            tr.candStartNs = tNs
+            tr.emitted = false
+            tr.markingAtCand = tr.marking
+        }
+
+        val candStart = tr.candStartNs ?: return null
+        if (!tr.emitted && (tNs - candStart) >= LaneEventsGeom.LC_PERSIST_NS) {
+            tr.emitted = true
+            tr.signBefore = sign
+            return Triple(tr, sign, candStart)
+        }
+        return null
+    }
+}
+
+/** Port of `_HoldFilter`: hold a state for HOLD_NS before switching. */
+private class HoldFilter {
+    private var current: String? = null
+    private var candidate: String? = null
+    private var candidateSinceNs: Long = 0L
+
+    fun reset() {
+        current = null
+        candidate = null
+        candidateSinceNs = 0L
+    }
+
+    fun push(raw: String?, tNs: Long): String? {
+        if (raw != candidate) {
+            candidate = raw
+            candidateSinceNs = tNs
+        }
+        if (raw == candidate && (tNs - candidateSinceNs) >= LaneEventsGeom.HOLD_NS) {
+            current = raw
+        }
+        return current
     }
 }
 
@@ -210,45 +382,16 @@ object LaneEventsGeom {
  * Stateful crossing / lane-change engine. One instance per live session or bench run.
  */
 class LaneEventEngine(private var profile: CameraProfile) {
-    private var heldState: String = "CENTERED"
-    private var pendingState: String = "CENTERED"
-    private var pendingSinceNs: Long? = null
-
-    private var trackLeftY: Double? = null
-    private var trackRightY: Double? = null
-    private var prevLeftY: Double? = null
-    private var prevRightY: Double? = null
-
-    private var leftSignChangeNs: Long? = null
-    private var leftSignChangeFirstNs: Long? = null
-    private var leftTargetSign: Int = 0
-    private var leftEmitted: Boolean = false
-
-    private var rightSignChangeNs: Long? = null
-    private var rightSignChangeFirstNs: Long? = null
-    private var rightTargetSign: Int = 0
-    private var rightEmitted: Boolean = false
+    private val multi = MultiBoundaryTracker()
+    private val hold = HoldFilter()
 
     fun setProfile(p: CameraProfile) {
         profile = p
     }
 
     fun reset() {
-        heldState = "CENTERED"
-        pendingState = "CENTERED"
-        pendingSinceNs = null
-        trackLeftY = null
-        trackRightY = null
-        prevLeftY = null
-        prevRightY = null
-        leftSignChangeNs = null
-        leftSignChangeFirstNs = null
-        leftTargetSign = 0
-        leftEmitted = false
-        rightSignChangeNs = null
-        rightSignChangeFirstNs = null
-        rightTargetSign = 0
-        rightEmitted = false
+        multi.reset()
+        hold.reset()
     }
 
     fun update(
@@ -273,59 +416,66 @@ class LaneEventEngine(private var profile: CameraProfile) {
         val leftIdx = egoLeftIdx ?: geo?.left
         val rightIdx = egoRightIdx ?: geo?.right
 
-        val leftFit = leftIdx?.let { idx ->
-            if (idx !in lanes.indices) null
-            else fitLane(lanes[idx])
-        }
-        val rightFit = rightIdx?.let { idx ->
-            if (idx !in lanes.indices) null
-            else fitLane(lanes[idx])
+        val observations = ArrayList<Triple<Int, Double, BoundaryFit>>()
+        for (li in lanes.indices) {
+            val lane = lanes[li]
+            if (lane.size < 2) continue
+            val fit = fitLane(lane) ?: continue
+            observations += Triple(li, fit.yAt5m, fit)
         }
 
-        val marginLeft = leftFit?.let { it.yAt5m - LaneEventsGeom.HALF_WIDTH_M }
-        val marginRight = rightFit?.let { -it.yAt5m - LaneEventsGeom.HALF_WIDTH_M }
+        val laneTo = multi.associate(observations, tNs)
+        // Advance first so cand freezes track.marking from prior frames.
+        val pending = multi.advance(laneTo, tNs)
+
+        fun markingPair(mk: MarkDecision?): MarkingPair? {
+            if (mk == null) return null
+            return MarkingPair(mk.type, mk.multiplicity)
+        }
+
+        for ((idx, mk) in listOf(leftIdx to markingLeft, rightIdx to markingRight)) {
+            if (idx == null || idx !in laneTo) continue
+            val pair = markingPair(mk)
+            if (pair != null) {
+                laneTo.getValue(idx).first.marking = pair
+            }
+        }
+
+        fun sideMargin(side: String, idx: Int?): Pair<Double?, BoundaryFit?> {
+            if (idx == null || idx !in laneTo) return null to null
+            val (_, yTracked, fit) = laneTo.getValue(idx)
+            val margin = if (side == "left") {
+                yTracked - LaneEventsGeom.HALF_WIDTH_M
+            } else {
+                -yTracked - LaneEventsGeom.HALF_WIDTH_M
+            }
+            return margin to fit
+        }
+
+        val (marginLeft, leftFit) = sideMargin("left", leftIdx)
+        val (marginRight, rightFit) = sideMargin("right", rightIdx)
         val raw = LaneEventsGeom.rawState(marginLeft, marginRight)
-        val held = updateHold(tNs, raw)
+        val held = hold.push(raw, tNs)
 
         val events = ArrayList<LaneEvent>()
-        events += updateLaneChange(
-            tNs = tNs,
-            side = "left",
-            fit = leftFit,
-            trackY = { trackLeftY },
-            setTrack = { trackLeftY = it },
-            prevY = { prevLeftY },
-            setPrev = { prevLeftY = it },
-            marking = markingLeft,
-            getSignChangeNs = { leftSignChangeNs },
-            setSignChangeNs = { leftSignChangeNs = it },
-            getFirstNs = { leftSignChangeFirstNs },
-            setFirstNs = { leftSignChangeFirstNs = it },
-            getTarget = { leftTargetSign },
-            setTarget = { leftTargetSign = it },
-            getEmitted = { leftEmitted },
-            setEmitted = { leftEmitted = it },
-            expectFromPositive = true,
-        )
-        events += updateLaneChange(
-            tNs = tNs,
-            side = "right",
-            fit = rightFit,
-            trackY = { trackRightY },
-            setTrack = { trackRightY = it },
-            prevY = { prevRightY },
-            setPrev = { prevRightY = it },
-            marking = markingRight,
-            getSignChangeNs = { rightSignChangeNs },
-            setSignChangeNs = { rightSignChangeNs = it },
-            getFirstNs = { rightSignChangeFirstNs },
-            setFirstNs = { rightSignChangeFirstNs = it },
-            getTarget = { rightTargetSign },
-            setTarget = { rightTargetSign = it },
-            getEmitted = { rightEmitted },
-            setEmitted = { rightEmitted = it },
-            expectFromPositive = false,
-        )
+        for ((tr, newSign, candStartNs) in pending) {
+            // + → − (newSign < 0) = LEFT; − → + (newSign > 0) = RIGHT
+            val side = if (newSign < 0) "left" else "right"
+            val mkPair = tr.markingAtCand ?: tr.marking
+            val (etype, sev) = LaneEventsGeom.eventTypeAndSeverity(
+                side,
+                mkPair?.type,
+                mkPair?.multiplicity,
+            )
+            events += LaneEvent(
+                kind = etype,
+                tNs = candStartNs,
+                side = side,
+                severity = sev,
+                trackId = tr.id,
+                emittedNs = tNs,
+            )
+        }
 
         return FrameLaneEvents(
             marginLeftM = marginLeft,
@@ -345,109 +495,5 @@ class LaneEventEngine(private var profile: CameraProfile) {
         val pts = lane.map { it.x to it.y }
         val ground = LaneEventsGeom.projectSoft(pts, profile)
         return LaneEventsGeom.fitBoundary(ground)
-    }
-
-    private fun updateHold(tNs: Long, raw: String): String {
-        if (raw == pendingState) {
-            val since = pendingSinceNs
-            if (since != null && (tNs - since) / 1e9 >= LaneEventsGeom.HOLD_S) {
-                heldState = raw
-            }
-        } else {
-            pendingState = raw
-            pendingSinceNs = tNs
-        }
-        return heldState
-    }
-
-    private fun updateLaneChange(
-        tNs: Long,
-        side: String,
-        fit: BoundaryFit?,
-        trackY: () -> Double?,
-        setTrack: (Double?) -> Unit,
-        prevY: () -> Double?,
-        setPrev: (Double?) -> Unit,
-        marking: MarkDecision?,
-        getSignChangeNs: () -> Long?,
-        setSignChangeNs: (Long?) -> Unit,
-        getFirstNs: () -> Long?,
-        setFirstNs: (Long?) -> Unit,
-        getTarget: () -> Int,
-        setTarget: (Int) -> Unit,
-        getEmitted: () -> Boolean,
-        setEmitted: (Boolean) -> Unit,
-        expectFromPositive: Boolean,
-    ): List<LaneEvent> {
-        if (fit == null) return emptyList()
-        val y = fit.yAt5m
-        val prevTrack = trackY()
-        if (prevTrack == null || abs(y - prevTrack) <= LaneEventsGeom.TRACK_GATE_M) {
-            setTrack(y)
-        } else {
-            // New boundary identity — reset sign-change bookkeeping for this side.
-            setTrack(y)
-            setPrev(null)
-            setSignChangeNs(null)
-            setFirstNs(null)
-            setTarget(0)
-            setEmitted(false)
-            setPrev(y)
-            return emptyList()
-        }
-
-        val prev = prevY()
-        setPrev(y)
-        if (prev == null) return emptyList()
-
-        val prevSign = sign(prev)
-        val curSign = sign(y)
-        val events = ArrayList<LaneEvent>()
-
-        if (prevSign != 0 && curSign != 0 && prevSign != curSign) {
-            val okDirection = if (expectFromPositive) prevSign > 0 && curSign < 0 else prevSign < 0 && curSign > 0
-            if (okDirection) {
-                setSignChangeNs(tNs)
-                setFirstNs(tNs)
-                setTarget(curSign)
-                setEmitted(false)
-            } else {
-                setSignChangeNs(null)
-                setFirstNs(null)
-                setTarget(0)
-                setEmitted(false)
-            }
-        }
-
-        val changeNs = getSignChangeNs()
-        val firstNs = getFirstNs()
-        if (changeNs != null && firstNs != null && !getEmitted()) {
-            if (curSign == getTarget() && curSign != 0) {
-                if ((tNs - changeNs) / 1e9 >= LaneEventsGeom.LANE_CHANGE_PERSIST_S) {
-                    val sev = LaneEventsGeom.severity(marking)
-                    val kind = when (sev) {
-                        "VIOLATION_SOLID" -> "VIOLATION_SOLID"
-                        "CROSSING_UNKNOWN_MARKING" -> "CROSSING_UNKNOWN_MARKING"
-                        else -> if (side == "left") "LANE_CHANGE_LEFT" else "LANE_CHANGE_RIGHT"
-                    }
-                    events += LaneEvent(kind = kind, tNs = firstNs, side = side, severity = sev)
-                    setEmitted(true)
-                    setSignChangeNs(null)
-                }
-            } else {
-                // Flicker / reverse before persistence — ignore.
-                setSignChangeNs(null)
-                setFirstNs(null)
-                setTarget(0)
-                setEmitted(false)
-            }
-        }
-        return events
-    }
-
-    private fun sign(v: Double): Int = when {
-        v > 1e-9 -> 1
-        v < -1e-9 -> -1
-        else -> 0
     }
 }

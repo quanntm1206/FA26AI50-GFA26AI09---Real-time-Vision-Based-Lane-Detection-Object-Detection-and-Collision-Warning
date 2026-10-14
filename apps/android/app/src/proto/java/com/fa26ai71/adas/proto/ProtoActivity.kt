@@ -1153,10 +1153,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             val markRight = LaneEventsGeom.markingLabel(mk?.right?.voted)
             val laneEventKinds = le?.events?.joinToString("|") { it.kind }.orEmpty()
             if (le != null && le.heldState != lastLaneStateLogged) {
-                runLogger?.event(tNs, "lane_state", le.heldState)
+                runLogger?.event(tNs, "lane_state", le.heldState ?: "")
                 lastLaneStateLogged = le.heldState
-                if (le.heldState.startsWith("NEAR_") || le.heldState.startsWith("CROSSING_")) {
-                    laneBannerText = le.heldState
+                val hs = le.heldState
+                if (hs != null && (hs.startsWith("NEAR_") || hs.startsWith("CROSSING_"))) {
+                    laneBannerText = hs
                     laneBannerUntilMs = SystemClock.elapsedRealtime() + (LaneEventsGeom.BANNER_S * 1000).toLong()
                 }
             }

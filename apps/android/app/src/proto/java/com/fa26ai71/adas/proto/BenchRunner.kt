@@ -277,7 +277,9 @@ class BenchRunner(
                     .put("kind", ev.kind)
                     .put("t_ns", ev.tNs)
                     .put("side", ev.side)
-                    .put("severity", ev.severity),
+                    .put("severity", ev.severity)
+                    .put("track_id", ev.trackId)
+                    .put("emitted_ns", ev.emittedNs),
             )
         }
         fun fitJson(f: BoundaryFit?) = if (f == null) JSONObject.NULL else JSONObject()
@@ -292,8 +294,8 @@ class BenchRunner(
             .put("marking_right", sideJson(mk?.right))
             .put("margin_left_m", le.marginLeftM ?: JSONObject.NULL)
             .put("margin_right_m", le.marginRightM ?: JSONObject.NULL)
-            .put("raw_state", le.rawState)
-            .put("held_state", le.heldState)
+            .put("raw_state", le.rawState ?: JSONObject.NULL)
+            .put("held_state", le.heldState ?: JSONObject.NULL)
             .put("left_fit", fitJson(le.leftFit))
             .put("right_fit", fitJson(le.rightFit))
             .put("events", events)
