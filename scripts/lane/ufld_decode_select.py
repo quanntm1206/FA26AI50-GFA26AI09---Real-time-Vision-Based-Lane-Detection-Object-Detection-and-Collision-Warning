@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -37,7 +38,19 @@ from phone_pipeline_pc import (  # noqa: E402
     ufld_decode_logits,
 )
 
-PHONE_PARITY_PATH = Path("E:/wt_cursor_proto/scripts/validation/phone_parity.py")
+def _phone_parity_path() -> Path:
+    """validation v1 matcher; env PHONE_PARITY_PY, else the Windows or WSL path of the proto worktree."""
+    env = os.environ.get("PHONE_PARITY_PY")
+    cands = [Path(env)] if env else []
+    cands += [Path("E:/wt_cursor_proto/scripts/validation/phone_parity.py"),
+              Path("/mnt/e/wt_cursor_proto/scripts/validation/phone_parity.py")]
+    for c in cands:
+        if c.is_file():
+            return c
+    return cands[0]
+
+
+PHONE_PARITY_PATH = _phone_parity_path()
 GATE_TAUS = (0.2, 0.3, 0.4, 0.5)
 F1_MARGIN = 0.005
 NOTE = "offline research analysis; not a real-vehicle safety system"
@@ -170,19 +183,71 @@ def apply_selection_rule(
     }
 
 
+# --- validation v1 lane matcher, copied verbatim (logic) from wt_cursor_proto scripts/validation/phone_parity.py
+# (commit e70dbef): importing that module here collides with this worktree's own `adas_baselines` package.
+_LANE_Y_STEP = 10
+_LANE_MIN_ROWS = 5
+_LANE_MATCH_PX = 2.0
+
+
+def _lane_x_at_y(points, y: float):
+    if len(points) < 2:
+        return None
+    pts = sorted(((float(p[0]), float(p[1])) for p in points), key=lambda t: t[1])
+    if y < pts[0][1] or y > pts[-1][1]:
+        return None
+    for i in range(len(pts) - 1):
+        x0, y0 = pts[i]
+        x1, y1 = pts[i + 1]
+        if (y0 <= y <= y1) or (y1 <= y <= y0):
+            if y1 == y0:
+                return x0
+            return x0 + (y - y0) / (y1 - y0) * (x1 - x0)
+    return None
+
+
+def _lane_pair_cost(phone_lane, replica_lane) -> float:
+    import math
+
+    if not len(phone_lane) or not len(replica_lane):
+        return float("inf")
+    pys = [float(p[1]) for p in phone_lane]
+    rys = [float(p[1]) for p in replica_lane]
+    y_lo, y_hi = max(min(pys), min(rys)), min(max(pys), max(rys))
+    if y_hi < y_lo:
+        return float("inf")
+    y = int(math.ceil(y_lo / _LANE_Y_STEP) * _LANE_Y_STEP)
+    diffs = []
+    while y <= y_hi + 1e-9:
+        xp, xr = _lane_x_at_y(phone_lane, float(y)), _lane_x_at_y(replica_lane, float(y))
+        if xp is not None and xr is not None:
+            diffs.append(abs(xp - xr))
+        y += _LANE_Y_STEP
+    return float(sum(diffs) / len(diffs)) if len(diffs) >= _LANE_MIN_ROWS else float("inf")
+
+
+def match_lanes_v1(phone_lanes, replica_lanes, match_px: float = _LANE_MATCH_PX) -> dict:
+    import math
+
+    from scipy.optimize import linear_sum_assignment
+
+    n_p, n_r = len(phone_lanes), len(replica_lanes)
+    if n_r == 0:
+        return {"matched": 0, "replica_lanes": 0, "phone_lanes": n_p, "match_rate": 1.0, "mean_abs_dx": []}
+    if n_p == 0:
+        return {"matched": 0, "replica_lanes": n_r, "phone_lanes": 0, "match_rate": 0.0, "mean_abs_dx": []}
+    cost = np.full((n_p, n_r), 1e9, dtype=np.float64)
+    for i in range(n_p):
+        for j in range(n_r):
+            c = _lane_pair_cost(phone_lanes[i], replica_lanes[j])
+            cost[i, j] = c if math.isfinite(c) else 1e9
+    ri, cj = linear_sum_assignment(cost)
+    dxs = [float(cost[i, j]) for i, j in zip(ri, cj) if cost[i, j] <= match_px]
+    return {"matched": len(dxs), "replica_lanes": n_r, "phone_lanes": n_p, "match_rate": len(dxs) / n_r, "mean_abs_dx": dxs}
+
+
 def _load_match_lanes():
-    proto_root = PHONE_PARITY_PATH.parents[2]
-    for extra in (proto_root / "src", PHONE_PARITY_PATH.parent):
-        s = str(extra)
-        if s not in sys.path:
-            sys.path.insert(0, s)
-    spec = importlib.util.spec_from_file_location("phone_parity_ufld", PHONE_PARITY_PATH)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"cannot load {PHONE_PARITY_PATH}")
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = mod
-    spec.loader.exec_module(mod)
-    return mod.match_lanes
+    return match_lanes_v1
 
 
 def lanes_to_lists(lanes: list[dict[str, Any]]) -> list[list[list[float]]]:
