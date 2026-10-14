@@ -1,0 +1,26 @@
+{
+ "schema": "quan-dav2-input-size-protocol-v1",
+ "status": "locked",
+ "date": "2026-10-14",
+ "purpose": "Fix the DAv2 depth input aspect ratio (runtime squashes 1242x375 / 1216x352 frames to 644x364) and measure the effect on the depth cue against LiDAR-annotated KITTI Object 3D boxes. Offline research, not a safety system.",
+ "why_this_data": "KITTI Depth val (1,000) and KITTI Tracking 0000-0020 are already consumed by kitti_full_protocol_v1; KITTI Object has no velodyne on Drive, so the check is object-level (3D boxes are annotated in LiDAR).",
+ "data": {
+  "root": "D:/kitti_object/training (copied from Drive ADAS/data/canonical/KITTI/Object)",
+  "split": "adas-geodepth day_split (geodepth.data.splits.day_split, seed 17, holdout 0.1): calibration groups by P2 fx; dev = g0 holdout, test = g1 val",
+  "objects": "Car, Van, Truck; truncated <= 0.3, occluded <= 1, 2D box height >= 25 px, GT range 2-80 m",
+  "gt_range": "camera-z of the nearest bottom corner of the 3D box (same definition as kitti_range_eval.py and adas-geodepth)"
+ },
+ "model": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf through the runtime make_depth_backend (RGB, ImageNet norm, fp16 CUDA); depth map resized back to the image size (bilinear)",
+ "cue": "box_core: median predicted depth inside the central 50 % (width and height) of the GT 2D box",
+ "candidates_wh": [[644, 364], [644, 196], [868, 266], [1218, 364]],
+ "baseline_wh": [644, 364],
+ "selection_on_dev": "lowest box_core AbsRel median among candidates whose GPU latency p50 <= 1.5 x baseline (same GPU, batch 1, after 20 warm-up frames); ties -> lower latency",
+ "test_gate": {
+  "absrel_p50_relative_improvement_vs_baseline": {"threshold": 0.20, "op": ">="},
+  "delta1_not_worse": "delta1(selected) >= delta1(baseline) - 0.01",
+  "def": "evaluated once on g1 val with the selected size and the baseline"
+ },
+ "reported": ["AbsRel p50/p90 by range bin 0-10/10-20/20-40/40-80 m", "signed median log ratio (scale bias)", "latency p50/p95 per size"],
+ "one_shot": true,
+ "note": "offline research analysis; not a real-vehicle safety system"
+}
