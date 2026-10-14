@@ -104,7 +104,8 @@ def load_lead_blueprints(capture_dir: Path) -> dict[str, str]:
     report = Path(capture_dir) / "capture_report.json"
     if report.is_file():
         doc = json.loads(report.read_text(encoding="utf-8"))
-        for row in doc.get("frames") or []:
+        frames_list = doc.get("frames")
+        for row in frames_list if isinstance(frames_list, list) else []:  # capture_report "frames" is a count
             bp = row.get("lead_blueprint") or row.get("lead_vehicle_blueprint")
             fid = row.get("frame_id") or row.get("id")
             if fid is not None and bp is not None:
@@ -115,7 +116,31 @@ def load_lead_blueprints(capture_dir: Path) -> dict[str, str]:
     return out
 
 
+_FRAME_FILES: dict[str, dict[str, str]] = {}
+
+
+def _frame_files(capture_dir: Path) -> dict[str, str]:
+    """frame_id -> frame_file (relative) from the capture frames.jsonl (CARLA safe-gap captures)."""
+    key = str(capture_dir)
+    if key not in _FRAME_FILES:
+        m: dict[str, str] = {}
+        p = Path(capture_dir) / "frames.jsonl"
+        if p.is_file():
+            with open(p, encoding="utf-8") as fh:
+                for line in fh:
+                    if line.strip():
+                        r = json.loads(line)
+                        if r.get("frame_id") and r.get("frame_file"):
+                            m[str(r["frame_id"])] = str(r["frame_file"])
+        _FRAME_FILES[key] = m
+    return _FRAME_FILES[key]
+
+
 def find_frame_image(capture_dir: Path, frame_id: str) -> Path | None:
+    rel = _frame_files(Path(capture_dir)).get(str(frame_id))
+    if rel is not None:
+        p = Path(capture_dir) / rel
+        return p if p.is_file() else None
     for sub in ("frames", "rgb", "images", "."):
         d = Path(capture_dir) / sub
         if not d.is_dir() and sub != ".":
@@ -201,7 +226,8 @@ def run_carla(args) -> dict:
             fid = str(r["frame_id"])
             gt = float(r["gt_gap_m"])
             adverse = bool(r.get("weather_adverse"))
-            bp = blueprints.get(fid) or r.get("lead_blueprint") or "unknown"
+            # captures v2-v5 had one fixed lead (vehicle.audi.tt hard-coded in the capture script) and no field
+            bp = blueprints.get(fid) or r.get("lead_blueprint") or ("vehicle.audi.tt" if not blueprints else "unknown")
             pc_fused = r.get("pred_range_m")
             sc = r.get("lead_size_cue_m")
             pc_size = None if sc is None else float(sc) - PC_OFFSET_M
