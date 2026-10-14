@@ -51,6 +51,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional dir for 1 RGB thumbnail per chosen route",
     )
     ap.add_argument("--timeout", type=float, default=120.0)
+    # v1 tight curves (yaw >= 30 deg / 45 m) only have paint decals on grass in Town06 (no road mesh, verified
+    # visually 2026-10-14) -> allow gentler curves; still metadata-only selection before any model run
+    ap.add_argument("--min-yaw-deg", type=float, default=30.0, help="min yaw change over the first 45 m")
     return ap
 
 
@@ -90,7 +93,7 @@ def _yaw_change_45m(wp0) -> float | None:
         return None
 
 
-def _enumerate_candidates(carla_map) -> list[dict]:
+def _enumerate_candidates(carla_map, min_yaw_deg: float = 30.0) -> list[dict]:
     rows = []
     seen = set()
     for start, _end in carla_map.get_topology():
@@ -128,7 +131,7 @@ def _enumerate_candidates(carla_map) -> list[dict]:
                 ),
             }
         )
-    return filter_curve_candidates(rows)
+    return filter_curve_candidates(rows, min_yaw_deg=min_yaw_deg)
 
 
 def _world_camera_transform(carla, wp):
@@ -140,13 +143,16 @@ def _world_camera_transform(carla, wp):
         ),
         wp.transform.rotation,
     )
-    rel = carla.Transform(
-        carla.Location(
-            x=ONBOARD_CAMERA["x"], y=ONBOARD_CAMERA["y"], z=ONBOARD_CAMERA["z"]
-        ),
-        carla.Rotation(pitch=ONBOARD_CAMERA["pitch"]),
+    # carla.Transform has no composition operator: map the mount offset with Transform.transform()
+    loc = vehicle_tf.transform(
+        carla.Location(x=ONBOARD_CAMERA["x"], y=ONBOARD_CAMERA["y"], z=ONBOARD_CAMERA["z"])
     )
-    return vehicle_tf * rel
+    rot = carla.Rotation(
+        pitch=wp.transform.rotation.pitch + ONBOARD_CAMERA["pitch"],
+        yaw=wp.transform.rotation.yaw,
+        roll=wp.transform.rotation.roll,
+    )
+    return carla.Transform(loc, rot)
 
 
 def _get_image(q: Queue, frame: int, timeout: float = 30.0):
@@ -202,7 +208,7 @@ def run_probe(args) -> dict:
     world.apply_settings(settings)
     world.set_weather(carla.WeatherParameters.ClearNoon)
     cmap = world.get_map()
-    candidates = _enumerate_candidates(cmap)
+    candidates = _enumerate_candidates(cmap, min_yaw_deg=args.min_yaw_deg)
     lib = world.get_blueprint_library()
     oc = ONBOARD_CAMERA
     probed = []
@@ -318,7 +324,7 @@ def run_probe(args) -> dict:
             "driving lanes (+/- ids), length>=%sm, yaw_change_45m>=%sdeg; "
             "mesh gate Road frac>=0.9 bottom-third and RoadLine pixels>=500 "
             "lower-half at s=%s"
-            % (MIN_LENGTH_M, MIN_YAW_CHANGE_45M_DEG, list(STATIONS_M))
+            % (MIN_LENGTH_M, args.min_yaw_deg, list(STATIONS_M))
         ),
         "capture_mount": dict(ONBOARD_CAMERA),
         "candidates": probed,
