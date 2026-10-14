@@ -29,6 +29,8 @@ json.dump(p, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 EOF
 CAM="$RUN/camera_stream.json"
 export PYTHONUTF8=1 HANDOFF_ROOT=$R HANDOFF_MODELS=${HANDOFF_MODELS:-~/khang_proto_v1/models_pkg10}
+# lane marking (C16 via vendored rv2/rv3 modules) reads frozen artifacts at import time
+export QUAN_LANE_ARTIFACTS=${QUAN_LANE_ARTIFACTS:-/mnt/e/FA26AI71_Quan/artifacts/lane/intrusion_next}
 export KHANG_RUNTIME_DIR="$PKG/runtime"
 export PYTHONPATH="$APP/src:$APP:$PKG:$G/src:$R/src:$R/object_rv2/parallel_pipeline"
 export GEODEPTH_HOOK_CONFIG=${GEODEPTH_HOOK_CONFIG:-~/khang_proto_v1/hook_safegap_nomaps.yaml}
