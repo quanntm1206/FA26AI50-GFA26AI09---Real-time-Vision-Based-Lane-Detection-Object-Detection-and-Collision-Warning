@@ -117,6 +117,52 @@ def build_culane_evaluator_command(
     ]
 
 
+def build_culane_evaluator_command_sized(
+    *,
+    executable: str | Path,
+    anno_dir: str | Path,
+    predictions: str | Path,
+    image_dir: str | Path,
+    split_file: str | Path,
+    output_file: str | Path,
+    width: int,
+    height: int,
+    lane_width: int = 30,
+    iou_threshold: float = 0.5,
+) -> list[str]:
+    """Like ``build_culane_evaluator_command`` but with explicit image size / lane width.
+
+    Official CULane defaults remain in ``build_culane_evaluator_command`` (1640x590, w=30).
+    Use this for BDD (1280x720) and lane-width sensitivity (e.g. w=15).
+    """
+    anno = str(anno_dir).rstrip("/\\") + "/"
+    pred = str(predictions).rstrip("/\\") + "/"
+    images = str(image_dir).rstrip("/\\") + "/"
+    return [
+        str(executable),
+        "-a",
+        anno,
+        "-d",
+        pred,
+        "-i",
+        images,
+        "-l",
+        str(split_file),
+        "-w",
+        str(int(lane_width)),
+        "-t",
+        str(float(iou_threshold)),
+        "-c",
+        str(int(width)),
+        "-r",
+        str(int(height)),
+        "-f",
+        "1",
+        "-o",
+        str(output_file),
+    ]
+
+
 def validate_official_scenario_result(name: str, result: CULaneEvaluatorResult) -> None:
     """Reject the silent 0/0/0 result produced when evaluator paths are invalid."""
     counts = (result.true_positives, result.false_positives, result.false_negatives)
