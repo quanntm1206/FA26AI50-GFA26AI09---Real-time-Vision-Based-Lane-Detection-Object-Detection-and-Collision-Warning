@@ -673,12 +673,25 @@ def compare_vtype_parity(phone_results: Path, pc_replica: Path) -> dict:
     same = 0
     n = 0
     conf_diffs: list[float] = []
+    # The app bench writes one row per item with vtype.boxes[] (index = box_i, conf in top1_conf);
+    # flat rows with box_i/conf are accepted too. Boxes the phone skips (< min box height) are counted.
+    phone_rows: list[dict] = []
     for pr in phone_items:
+        boxes = (pr.get("vtype") or {}).get("boxes")
+        if boxes is None:
+            phone_rows.append(pr)
+            continue
+        for bi, b in enumerate(boxes):
+            phone_rows.append({"id": pr["id"], "box_i": bi, "top1": b.get("top1"),
+                               "conf": b.get("top1_conf", b.get("conf"))})
+    skipped = 0
+    for pr in phone_rows:
         key = (pr["id"], int(pr.get("box_i", 0)))
         cr = pc_items.get(key)
         if cr is None:
             continue
         if pr.get("top1") is None or cr.get("top1") is None:
+            skipped += 1
             continue
         n += 1
         if pr["top1"] == cr["top1"]:
@@ -688,6 +701,7 @@ def compare_vtype_parity(phone_results: Path, pc_replica: Path) -> dict:
     return {
         "schema": "vtype-parity-compare-v1",
         "n": n,
+        "skipped_one_side": skipped,
         "top1_identical_rate": float(same / n) if n else None,
         "conf_abs_diff_p95": float(np.percentile(conf_arr, 95)),
         "gate_G4": {
