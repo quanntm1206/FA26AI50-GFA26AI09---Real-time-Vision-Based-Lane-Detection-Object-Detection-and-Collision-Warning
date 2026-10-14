@@ -15,8 +15,10 @@ Covers:
 """
 from __future__ import annotations
 
+import json
 import math
 from dataclasses import dataclass
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -28,7 +30,9 @@ from adas_baselines.app.lane_events import (
     LaneEventEngine,
     _BoundaryTracker,
     _HoldFilter,
+    _LC_PERSIST_NS,
     _LaneChangeDetector,
+    _MultiBoundaryTracker,
     _event_severity_and_type,
     _project_to_ground,
     fit_boundary,
@@ -38,6 +42,8 @@ from adas_baselines.app.lane_events import (
     score_crossing,
 )
 from adas_baselines.lane.intrusion import CameraProfile
+
+_FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "lane_events_sequences_v1.json"
 
 # ---------------------------------------------------------------------------
 # Synthetic CameraProfile (pinhole, no distortion, level, 1.5 m height)
@@ -308,6 +314,65 @@ class TestLaneChangeDetector:
                 events += 1
             t += _STEP_100MS
         assert events == 1, "event must fire exactly once per sign change"
+
+
+# ---------------------------------------------------------------------------
+# Multi-boundary tracker association edge cases
+# ---------------------------------------------------------------------------
+
+class TestMultiBoundaryTracker:
+    def _step(self, mt: _MultiBoundaryTracker, obs_ys: list[float], t_ns: int):
+        obs = [(i, y, 5) for i, y in enumerate(obs_ys)]
+        lane_to = mt.associate(obs, t_ns)
+        pending = mt.advance(lane_to, t_ns)
+        return lane_to, pending
+
+    def test_greedy_two_candidates_within_gate(self):
+        """When two tracks could claim one observation, nearest |Δy| wins one-to-one."""
+        mt = _MultiBoundaryTracker()
+        self._step(mt, [1.0, -1.0], 0)
+        assert len(mt.tracks) == 2
+        ids_before = {tr.id: tr.y for tr in mt.tracks}
+        # Observations both near 1.0: (0.7 and 1.2) — only one should bind to the +1 track;
+        # the other starts a new track (or binds to -1 if within gate — 0.7-(-1)=1.7 > gate).
+        lane_to, _ = self._step(mt, [0.7, 1.2], _STEP_100MS)
+        # Nearest to old 1.0 is 1.2 (|Δ|=0.2) vs 0.7 (|Δ|=0.3) → 1.2 keeps track id of +1.
+        # 0.7 is still within gate of +1 but that track is taken → new track.
+        assert len(mt.tracks) == 3
+        matched_old = lane_to[1][0]  # obs 1.2 should be the closer match to old +1
+        assert matched_old.y == pytest.approx(1.2)
+        assert any(abs(y - 1.0) < 1e-9 for y in ids_before.values())
+
+    def test_track_expiry_at_half_second(self):
+        mt = _MultiBoundaryTracker()
+        self._step(mt, [1.5], 0)
+        assert len(mt.tracks) == 1
+        # Unseen for exactly 0.5 s → still kept (<= gate)
+        self._step(mt, [-1.5], _LC_PERSIST_NS)  # different obs; old track not matched
+        # Old track last_seen=0; t=_LC_PERSIST_NS → age == 0.5 s → kept
+        ages_ok = any(( _LC_PERSIST_NS - tr.last_seen_ns) <= _LC_PERSIST_NS for tr in mt.tracks)
+        assert ages_ok
+        # One more step without seeing old y → age > 0.5 s → expired
+        self._step(mt, [-1.5], _LC_PERSIST_NS + _STEP_100MS)
+        assert all(tr.y < 0 for tr in mt.tracks), "positive track must expire after >0.5 s unseen"
+
+    def test_sign_change_timestamp_is_cand_start(self):
+        mt = _MultiBoundaryTracker()
+        t = 0
+        self._step(mt, [0.8], t); t += _STEP_100MS
+        self._step(mt, [0.3], t); t += _STEP_100MS
+        cand_t = t
+        pending = []
+        for _ in range(8):
+            _lane_to, pending = self._step(mt, [-0.2], t)
+            if pending:
+                break
+            t += _STEP_100MS
+        assert pending, "expected a lane-change emit"
+        _tr, sign, cand_start = pending[0]
+        assert sign < 0
+        assert cand_start == cand_t
+        assert t - cand_start >= _LC_PERSIST_NS
 
 
 # ---------------------------------------------------------------------------
@@ -688,3 +753,157 @@ class TestParityStats:
         stats = _a73.parity_stats([], [], phone_mk, pc_mk, dt_event_ns=int(0.5e9))
         # right matches (both broken), left mismatches (solid vs broken)
         assert stats["marking_type_parity"] == pytest.approx(0.5)
+
+
+# ---------------------------------------------------------------------------
+# Shared fixture sequences (Kotlin port parity)
+# ---------------------------------------------------------------------------
+
+@dataclass
+class _MarkDecFixture:
+    type: str | None
+    multiplicity: str | None
+    color: str | None = None
+
+
+def _load_sequences_fixture() -> dict:
+    assert _FIXTURE_PATH.is_file(), f"missing fixture {_FIXTURE_PATH}"
+    return json.loads(_FIXTURE_PATH.read_text(encoding="utf-8"))
+
+
+def _profile_from_fixture(doc: dict) -> CameraProfile:
+    d = dict(doc["camera_profile"])
+    d["distortion_coefficients"] = tuple(d["distortion_coefficients"])
+    return CameraProfile(**d)
+
+
+def _replay_sequence(seq: dict, profile: CameraProfile) -> list[FrameLaneEvents]:
+    eng = LaneEventEngine(profile)
+    out: list[FrameLaneEvents] = []
+    for fr in seq["frames"]:
+        lanes = [{"pts": np.asarray(lane["pts"], dtype=np.float64)} for lane in fr["lanes"]]
+        mk_l = fr.get("marking_left")
+        mk_r = fr.get("marking_right")
+        ml = _MarkDecFixture(**mk_l) if isinstance(mk_l, dict) else None
+        mr = _MarkDecFixture(**mk_r) if isinstance(mk_r, dict) else None
+        out.append(eng.update(
+            int(fr["t_ns"]),
+            lanes,
+            int(fr["ego_left_idx"]),
+            int(fr["ego_right_idx"]),
+            ml,
+            mr,
+        ))
+    return out
+
+
+def _approx_side(actual: dict, expected: dict, tol: float = 1e-6) -> None:
+    for key in ("margin_m", "boundary_y"):
+        a, e = actual[key], expected[key]
+        if a is None or e is None:
+            assert a is e, f"{key}: {a!r} != {e!r}"
+        else:
+            assert a == pytest.approx(e, abs=tol), f"{key}: {a} != {e}"
+    assert actual["fit_n"] == expected["fit_n"]
+
+
+@pytest.fixture(scope="module")
+def _lane_seq_doc() -> dict:
+    return _load_sequences_fixture()
+
+
+@pytest.fixture(scope="module")
+def _lane_seq_profile(_lane_seq_doc: dict) -> CameraProfile:
+    return _profile_from_fixture(_lane_seq_doc)
+
+
+class TestLaneEventsSequencesFixture:
+    """Replay lane_events_sequences_v1.json against the Python reference."""
+
+    def test_fixture_has_six_sequences(self, _lane_seq_doc: dict):
+        names = [s["name"] for s in _lane_seq_doc["sequences"]]
+        assert names == [
+            "straight",
+            "lane_change_left_broken",
+            "lane_change_right_solid",
+            "flicker_0_3s",
+            "lane_loss_mid_change",
+            "three_lanes_reassignment",
+        ]
+
+    def test_reference_reproduces_fixture_exactly(
+        self, _lane_seq_doc: dict, _lane_seq_profile: CameraProfile
+    ):
+        for seq in _lane_seq_doc["sequences"]:
+            results = _replay_sequence(seq, _lane_seq_profile)
+            assert len(results) == len(seq["frames"])
+            for fr, got in zip(seq["frames"], results):
+                exp = fr["expected"]
+                assert got.position_state == exp["position_state"]
+                _approx_side(got.left.to_dict(), exp["left"])
+                _approx_side(got.right.to_dict(), exp["right"])
+                assert [e.to_dict() for e in got.events] == exp["events"], (
+                    f"{seq['name']} t={fr['t_ns']}: events mismatch"
+                )
+
+    def test_straight_no_events(self, _lane_seq_doc: dict, _lane_seq_profile: CameraProfile):
+        seq = next(s for s in _lane_seq_doc["sequences"] if s["name"] == "straight")
+        results = _replay_sequence(seq, _lane_seq_profile)
+        assert all(not r.events for r in results)
+        assert results[-1].left.boundary_y == pytest.approx(1.8, abs=1e-6)
+        assert results[-1].right.boundary_y == pytest.approx(-1.8, abs=1e-6)
+
+    def test_lane_change_left_broken(
+        self, _lane_seq_doc: dict, _lane_seq_profile: CameraProfile
+    ):
+        seq = next(s for s in _lane_seq_doc["sequences"] if s["name"] == "lane_change_left_broken")
+        results = _replay_sequence(seq, _lane_seq_profile)
+        events = [e for r in results for e in r.events]
+        assert len(events) == 1
+        ev = events[0]
+        assert ev.type == "LANE_CHANGE_LEFT"
+        assert ev.severity == "LANE_CHANGE"
+        assert ev.side == "left"
+        assert ev.timestamp_ns < ev.emitted_ns
+        assert ev.emitted_ns - ev.timestamp_ns >= _LC_PERSIST_NS
+
+    def test_lane_change_right_solid(
+        self, _lane_seq_doc: dict, _lane_seq_profile: CameraProfile
+    ):
+        seq = next(s for s in _lane_seq_doc["sequences"] if s["name"] == "lane_change_right_solid")
+        results = _replay_sequence(seq, _lane_seq_profile)
+        events = [e for r in results for e in r.events]
+        assert len(events) == 1
+        ev = events[0]
+        assert ev.type == "VIOLATION_SOLID_RIGHT"
+        assert ev.severity == "VIOLATION_SOLID"
+        assert ev.side == "right"
+        assert ev.timestamp_ns < ev.emitted_ns
+
+    def test_flicker_no_event(self, _lane_seq_doc: dict, _lane_seq_profile: CameraProfile):
+        seq = next(s for s in _lane_seq_doc["sequences"] if s["name"] == "flicker_0_3s")
+        results = _replay_sequence(seq, _lane_seq_profile)
+        assert all(not r.events for r in results)
+
+    def test_lane_loss_mid_change_still_emits(
+        self, _lane_seq_doc: dict, _lane_seq_profile: CameraProfile
+    ):
+        seq = next(s for s in _lane_seq_doc["sequences"] if s["name"] == "lane_loss_mid_change")
+        results = _replay_sequence(seq, _lane_seq_profile)
+        events = [e for r in results for e in r.events]
+        assert len(events) == 1
+        assert events[0].type == "LANE_CHANGE_LEFT"
+        drop = [fr for fr in seq["frames"] if fr["ego_left_idx"] < 0]
+        assert len(drop) == 3
+
+    def test_three_lanes_reassignment_emits(
+        self, _lane_seq_doc: dict, _lane_seq_profile: CameraProfile
+    ):
+        seq = next(s for s in _lane_seq_doc["sequences"] if s["name"] == "three_lanes_reassignment")
+        ego_pairs = {(fr["ego_left_idx"], fr["ego_right_idx"]) for fr in seq["frames"]}
+        assert len(ego_pairs) >= 2
+        results = _replay_sequence(seq, _lane_seq_profile)
+        events = [e for r in results for e in r.events]
+        assert len(events) == 1
+        assert events[0].type == "LANE_CHANGE_LEFT"
+        assert events[0].track_id >= 1

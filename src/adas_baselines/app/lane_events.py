@@ -32,8 +32,11 @@ lane_events_frame_v1 JSON schema
       "type":         "LANE_CHANGE_LEFT" | "LANE_CHANGE_RIGHT"
                     | "VIOLATION_SOLID_LEFT" | "VIOLATION_SOLID_RIGHT"
                     | "CROSSING_UNKNOWN_MARKING_LEFT" | "CROSSING_UNKNOWN_MARKING_RIGHT",
-      "timestamp_ns": int,
-      "severity":     "LANE_CHANGE" | "VIOLATION_SOLID" | "CROSSING_UNKNOWN_MARKING"
+      "timestamp_ns": int,   // first frame after the sign change (cand_start_ns)
+      "severity":     "LANE_CHANGE" | "VIOLATION_SOLID" | "CROSSING_UNKNOWN_MARKING",
+      "side":         "left" | "right",
+      "track_id":     int,
+      "emitted_ns":   int    // frame where 0.5 s persistence completed
     }
   ]
 }
@@ -222,7 +225,7 @@ def fit_boundary(
 
 
 # ---------------------------------------------------------------------------
-# Boundary tracker (nearest y, gate 1.0 m)
+# Boundary tracker (nearest y, gate 1.0 m) — kept for unit tests / compat
 # ---------------------------------------------------------------------------
 
 class _BoundaryTracker:
@@ -305,7 +308,7 @@ class _HoldFilter:
 
 
 # ---------------------------------------------------------------------------
-# Lane-change sign-change detector (0.5 s persistence)
+# Lane-change sign-change detector (legacy single-side; kept for unit tests)
 # ---------------------------------------------------------------------------
 
 class _LaneChangeDetector:
@@ -359,6 +362,158 @@ class _LaneChangeDetector:
         return False
 
 
+def _y_sign(y: float) -> int:
+    """Sign of lateral offset; y == 0 returns 0 (caller keeps previous sign)."""
+    if y > 0.0:
+        return 1
+    if y < 0.0:
+        return -1
+    return 0
+
+
+def _marking_pair(mk: Any | None) -> tuple[str | None, str | None] | None:
+    if mk is None:
+        return None
+    return (getattr(mk, "type", None), getattr(mk, "multiplicity", None))
+
+
+# ---------------------------------------------------------------------------
+# Multi-boundary tracker (crossing_v1 lane_change_event)
+# ---------------------------------------------------------------------------
+
+@dataclass
+class _BoundaryTrack:
+    id: int
+    y: float
+    last_seen_ns: int
+    sign_before: int
+    cand_sign: int | None = None
+    cand_start_ns: int | None = None
+    emitted: bool = False
+    marking: tuple[str | None, str | None] | None = None
+    _marking_at_cand: tuple[str | None, str | None] | None = None
+
+
+class _MultiBoundaryTracker:
+    """Track every lane boundary by nearest lateral offset (gate 1.0 m).
+
+    Association is greedy one-to-one by smallest |Δy|.  Unmatched observations
+    start new tracks.  Tracks unseen for > 0.5 s are removed.  A persisting
+    sign change (>= 0.5 s) emits one lane-change event per track with
+    ``timestamp_ns = cand_start_ns`` (first frame after the sign change).
+    """
+
+    def __init__(self) -> None:
+        self._tracks: list[_BoundaryTrack] = []
+        self._next_id: int = 1
+
+    @property
+    def tracks(self) -> list[_BoundaryTrack]:
+        return self._tracks
+
+    def associate(
+        self,
+        observations: list[tuple[int, float, int]],
+        t_ns: int,
+    ) -> dict[int, tuple[_BoundaryTrack, float, int]]:
+        """Greedy nearest-y association; create tracks for unmatched observations.
+
+        Does not advance lane-change state.  Returns
+        ``lane_idx → (track, y_obs, fit_n)`` for every observation this frame.
+        """
+        pairs: list[tuple[float, int, int]] = []
+        for ti, tr in enumerate(self._tracks):
+            for oi, (_li, y, _n) in enumerate(observations):
+                dy = abs(tr.y - y)
+                if dy <= _BOUNDARY_GATE_M:
+                    pairs.append((dy, ti, oi))
+        pairs.sort(key=lambda p: p[0])
+
+        used_t: set[int] = set()
+        used_o: set[int] = set()
+        match_oi_ti: dict[int, int] = {}
+        for _dy, ti, oi in pairs:
+            if ti in used_t or oi in used_o:
+                continue
+            used_t.add(ti)
+            used_o.add(oi)
+            match_oi_ti[oi] = ti
+
+        lane_to: dict[int, tuple[_BoundaryTrack, float, int]] = {}
+        for oi, (lane_idx, y, fit_n) in enumerate(observations):
+            if oi in match_oi_ti:
+                tr = self._tracks[match_oi_ti[oi]]
+            else:
+                init_sign = _y_sign(y)
+                if init_sign == 0:
+                    init_sign = 1
+                tr = _BoundaryTrack(
+                    id=self._next_id,
+                    y=y,
+                    last_seen_ns=t_ns,
+                    sign_before=init_sign,
+                )
+                self._next_id += 1
+                self._tracks.append(tr)
+            lane_to[lane_idx] = (tr, y, fit_n)
+        return lane_to
+
+    def advance(
+        self,
+        lane_to: dict[int, tuple[_BoundaryTrack, float, int]],
+        t_ns: int,
+    ) -> list[tuple[_BoundaryTrack, int, int]]:
+        """Update track y / last_seen and emit persisting sign-change events."""
+        pending: list[tuple[_BoundaryTrack, int, int]] = []
+        seen_ids: set[int] = set()
+        for _li, (tr, y, _fit_n) in lane_to.items():
+            if tr.id in seen_ids:
+                continue
+            seen_ids.add(tr.id)
+            emit = self._advance_track(tr, y, t_ns)
+            if emit is not None:
+                pending.append(emit)
+
+        self._tracks = [
+            tr for tr in self._tracks
+            if (t_ns - tr.last_seen_ns) <= _LC_PERSIST_NS
+        ]
+        return pending
+
+    def _advance_track(
+        self,
+        tr: _BoundaryTrack,
+        y: float,
+        t_ns: int,
+    ) -> tuple[_BoundaryTrack, int, int] | None:
+        tr.y = y
+        tr.last_seen_ns = t_ns
+        sign = _y_sign(y)
+        if sign == 0:
+            return None  # keep previous sign_before / candidate
+
+        if sign == tr.sign_before:
+            tr.cand_sign = None
+            tr.cand_start_ns = None
+            tr.emitted = False
+            tr._marking_at_cand = None
+            return None
+
+        if tr.cand_sign != sign:
+            tr.cand_sign = sign
+            tr.cand_start_ns = t_ns
+            tr.emitted = False
+            tr._marking_at_cand = tr.marking
+
+        assert tr.cand_start_ns is not None
+        if (not tr.emitted) and (t_ns - tr.cand_start_ns) >= _LC_PERSIST_NS:
+            tr.emitted = True
+            cand_start = tr.cand_start_ns
+            tr.sign_before = sign
+            return (tr, sign, cand_start)
+        return None
+
+
 # ---------------------------------------------------------------------------
 # Event dataclasses
 # ---------------------------------------------------------------------------
@@ -367,8 +522,11 @@ class _LaneChangeDetector:
 class LaneEvent:
     """A single lane-crossing or lane-change event."""
     type: str          # LANE_CHANGE_LEFT | LANE_CHANGE_RIGHT | VIOLATION_SOLID_LEFT | …
-    timestamp_ns: int
+    timestamp_ns: int  # first frame after the sign change (cand_start_ns)
     severity: str      # LANE_CHANGE | VIOLATION_SOLID | CROSSING_UNKNOWN_MARKING
+    side: str = ""     # "left" | "right"
+    track_id: int = -1
+    emitted_ns: int = 0  # frame where persistence completed
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -447,12 +605,8 @@ class LaneEventEngine:
 
     def __init__(self, profile: CameraProfile) -> None:
         self._profile = profile
-        self._trackers = {"left": _BoundaryTracker(), "right": _BoundaryTracker()}
+        self._multi = _MultiBoundaryTracker()
         self._hold = _HoldFilter()
-        self._lc_detectors = {
-            "left": _LaneChangeDetector("left"),
-            "right": _LaneChangeDetector("right"),
-        }
 
     def update(
         self,
@@ -478,47 +632,69 @@ class LaneEventEngine:
             FrameLaneEvents with margins, position state, and any new events.
         """
         profile = self._profile
+        observations: list[tuple[int, float, int]] = []
+        fit_n_by_lane: dict[int, int] = {}
+
+        for li, lane in enumerate(lanes):
+            pts_px = np.asarray(lane["pts"], dtype=np.float64) if "pts" in lane else None
+            if pts_px is None or len(pts_px) < 2:
+                continue
+            xy, ok = _project_to_ground(pts_px, profile)
+            gpts = [(float(xy[i, 0]), float(xy[i, 1])) for i in range(len(xy)) if ok[i]]
+            fit = fit_boundary(gpts)
+            if fit is None:
+                continue
+            observations.append((li, fit.y_at_5m, fit.n_points))
+            fit_n_by_lane[li] = fit.n_points
+
+        lane_to = self._multi.associate(observations, t_ns)
+
+        # Advance sign-change first so cand freezes track.marking from prior frames
+        # ("last value before the change started"), then refresh ego markings.
+        pending = self._multi.advance(lane_to, t_ns)
+
+        for idx, mk in ((ego_left_idx, marking_left), (ego_right_idx, marking_right)):
+            entry = lane_to.get(idx)
+            if entry is not None:
+                pair = _marking_pair(mk)
+                if pair is not None:
+                    entry[0].marking = pair
+
         side_states: dict[str, SideState] = {}
         margin_vals: dict[str, float | None] = {}
-
         for side, idx in (("left", ego_left_idx), ("right", ego_right_idx)):
-            pts_px = np.asarray(lanes[idx]["pts"], dtype=np.float64) if 0 <= idx < len(lanes) else None
-            fit: BoundaryFit | None = None
-
-            if pts_px is not None and len(pts_px) >= 2:
-                xy, ok = _project_to_ground(pts_px, profile)
-                gpts = [(float(xy[i, 0]), float(xy[i, 1])) for i in range(len(xy)) if ok[i]]
-                fit = fit_boundary(gpts)
-
-            y_tracked = self._trackers[side].update(fit.y_at_5m if fit else None)
-
+            entry = lane_to.get(idx)
+            y_tracked = entry[1] if entry is not None else None
             if y_tracked is not None:
                 margin = (y_tracked - _HALF_WIDTH_M) if side == "left" else (-y_tracked - _HALF_WIDTH_M)
             else:
                 margin = None
-
             margin_vals[side] = margin
             side_states[side] = SideState(
                 margin_m=margin,
                 boundary_y=y_tracked,
-                fit_n=fit.n_points if fit else None,
+                fit_n=fit_n_by_lane.get(idx),
             )
 
-        # Position state with hold filter
         raw_state = _margin_to_raw_state(margin_vals["left"], margin_vals["right"])
         held_state = self._hold.push(raw_state, t_ns)
 
-        # Lane-change event detection
         events: list[LaneEvent] = []
-        for side in ("left", "right"):
-            y_tracked = self._trackers[side].tracked_y
-            changed = self._lc_detectors[side].push(y_tracked, t_ns)
-            if changed:
-                mk = marking_left if side == "left" else marking_right
-                mk_type = getattr(mk, "type", None) if mk else None
-                mk_mult = getattr(mk, "multiplicity", None) if mk else None
-                etype, sev = _event_severity_and_type(side, mk_type, mk_mult)
-                events.append(LaneEvent(type=etype, timestamp_ns=t_ns, severity=sev))
+        for tr, new_sign, cand_start_ns in pending:
+            # + → − (new_sign < 0) = LEFT; − → + (new_sign > 0) = RIGHT
+            side = "left" if new_sign < 0 else "right"
+            mk_pair = tr._marking_at_cand if tr._marking_at_cand is not None else tr.marking
+            mk_type = mk_pair[0] if mk_pair else None
+            mk_mult = mk_pair[1] if mk_pair else None
+            etype, sev = _event_severity_and_type(side, mk_type, mk_mult)
+            events.append(LaneEvent(
+                type=etype,
+                timestamp_ns=cand_start_ns,
+                severity=sev,
+                side=side,
+                track_id=tr.id,
+                emitted_ns=t_ns,
+            ))
 
         return FrameLaneEvents(
             timestamp_ns=t_ns,

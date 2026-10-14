@@ -647,6 +647,17 @@ def build_summary_md(
 # Subcommand handlers
 # ---------------------------------------------------------------------------
 
+def _providers(ort):
+    # ORT >= 1.21 GPU wheels need the pip CUDA/cuDNN libs preloaded, else CUDA EP silently falls back to CPU
+    if hasattr(ort, "preload_dlls"):
+        try:
+            ort.preload_dlls()
+        except Exception as exc:  # noqa: BLE001
+            print(f"WARN: preload_dlls failed: {exc}", file=sys.stderr)
+    avail = ort.get_available_providers()
+    return [p for p in ("CUDAExecutionProvider", "CPUExecutionProvider") if p in avail]
+
+
 def cmd_run(args: argparse.Namespace) -> int:
     """Decode A73 MP4 sessions and run the full lane-event pipeline."""
     try:
@@ -670,7 +681,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.marking:
         try:
             import onnxruntime as ort  # noqa: PLC0415
-            onnx_sess = ort.InferenceSession(str(args.marking))
+            onnx_sess = ort.InferenceSession(str(args.marking), providers=_providers(ort))
         except Exception as exc:
             print(f"WARN: marking ONNX not loaded: {exc}", file=sys.stderr)
 
@@ -678,7 +689,7 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.clrnet:
         try:
             import onnxruntime as ort  # noqa: PLC0415
-            clrnet_sess = ort.InferenceSession(str(args.clrnet))
+            clrnet_sess = ort.InferenceSession(str(args.clrnet), providers=_providers(ort))
         except Exception as exc:
             print(f"WARN: CLRNet ONNX not loaded: {exc}", file=sys.stderr)
 
@@ -704,6 +715,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         # Find video
         # A73 drive structure: <drive_root>/Documents/LaneTeach/<session>/<session>.mp4
         video_cands = [
+            drive_root / "Movies" / "LaneTeach" / f"LaneTeach_{sid}.mp4",  # LaneTeach 0.5.1 layout
             drive_root / "Documents" / "LaneTeach" / sid / f"{sid}.mp4",
             drive_root / f"{sid}.mp4",
         ]
@@ -742,46 +754,35 @@ def cmd_run(args: argparse.Namespace) -> int:
             bgr = cv2.resize(bgr, (1280, 720), interpolation=cv2.INTER_AREA)
             t_ns = int(t_s * 1e9)
 
-            # CLRNet lane detection (skip if no ONNX)
-            lanes: list[dict] = []
-            if clrnet_sess is not None:
-                try:
-                    from adas_baselines.app.phone_lane import CropSpec, decode  # noqa: PLC0415
-                    spec = CropSpec(1280, 720)
-                    crop = bgr[spec.top: spec.bottom, :]
-                    inp = cv2.resize(crop, (800, 320)).astype(np.float32) / 255.0
-                    inp = inp.transpose(2, 0, 1)[None]
-                    out = clrnet_sess.run(None, {"input": inp})[0]
-                    raw_lanes = decode(out, spec)
-                    lanes = [{"pts": np.array(ln, dtype=np.float64)} for ln in raw_lanes]
-                except Exception:
-                    pass
+            # CLRNet phone replica (vendored phone_pipeline_pc.clrnet_lanes, app crop top 0.17); errors propagate
+            from adas_baselines.app.phone_lane import run_clrnet  # noqa: PLC0415
+            lanes = run_clrnet(clrnet_sess, bgr) if clrnet_sess is not None else []
 
-            if not lanes:
-                frame_idx += 1
-                continue
-
-            # Marking every 3rd frame
+            # Marking every 3rd processed frame (voter state carries between runs, as on the phone)
             mark_counter += 1
-            if mark_counter % 3 == 1:
-                try:
-                    last_mf = marking_ref.process(bgr, lanes, onnx_session=onnx_sess)
-                except Exception:
-                    pass
+            if mark_counter % 3 == 1 and lanes:
+                last_mf = marking_ref.process(bgr, lanes, onnx_session=onnx_sess)
 
-            # Ego indices
-            left_idx, right_idx = -1, -1
-            if last_mf is not None and last_mf.ego_geometry is not None:
-                left_idx = last_mf.ego_geometry.left_index
-                right_idx = last_mf.ego_geometry.right_index
-            if left_idx < 0 or right_idx < 0:
-                continue
+            # Ego indices for THIS frame's lanes (same egoGeometry rule as the marking); missing -> -1,
+            # the engine still updates (trackers coast / state UNKNOWN) so time continuity is kept
+            from adas_baselines.app.marking_ref import ego_geometry_indices  # noqa: PLC0415
+            geo = ego_geometry_indices(lanes, 1280, 720) if lanes else None
+            left_idx, right_idx = (geo[0], geo[1]) if geo is not None else (-1, -1)
 
             mk_left = last_mf.results["left"].voted if last_mf and "left" in last_mf.results else None
             mk_right = last_mf.results["right"].voted if last_mf and "right" in last_mf.results else None
 
             fe = engine.update(t_ns, lanes, left_idx, right_idx, mk_left, mk_right)
             row = {"t_s": t_s, **fe.to_dict()}
+            # raw inputs kept so the engine can be re-run / audited without re-inferring CLRNet + C16
+            row["lanes"] = [np.round(np.asarray(ln["pts"], dtype=np.float64), 1).tolist() for ln in lanes]
+            row["ego_idx"] = [int(left_idx), int(right_idx)]
+            row["mark"] = {
+                side: (None if mk is None else {"type": getattr(mk, "type", None),
+                                                "multiplicity": getattr(mk, "multiplicity", None),
+                                                "color": getattr(mk, "color", None)})
+                for side, mk in (("left", mk_left), ("right", mk_right))
+            }
             frame_rows.append(row)
             all_events.extend(ev.to_dict() for ev in fe.events)
 
@@ -874,6 +875,7 @@ def cmd_candidates(args: argparse.Namespace) -> int:
         sheets_dir = out_dir / "sheets"
         sheets_dir.mkdir(exist_ok=True)
         video_cands = [
+            drive_root / "Movies" / "LaneTeach" / f"LaneTeach_{sid}.mp4",  # LaneTeach 0.5.1 layout
             drive_root / "Documents" / "LaneTeach" / sid / f"{sid}.mp4",
             drive_root / f"{sid}.mp4",
         ]
@@ -991,6 +993,7 @@ def cmd_make_bench(args: argparse.Namespace) -> int:
     video_path = None
     if drive_root:
         cands = [
+            drive_root / "Movies" / "LaneTeach" / f"LaneTeach_{sid}.mp4",  # LaneTeach 0.5.1 layout
             drive_root / "Documents" / "LaneTeach" / sid / f"{sid}.mp4",
             drive_root / f"{sid}.mp4",
         ]
