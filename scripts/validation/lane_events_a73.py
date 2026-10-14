@@ -708,6 +708,11 @@ def cmd_run(args: argparse.Namespace) -> int:
             continue
         try:
             profile = load_camera_profile(profile_path)
+            # frames are processed at 1280x720 (phone stream size): scale intrinsics like the phone app (LaneEvents.kt)
+            import dataclasses as _dc  # noqa: PLC0415
+            _s = 1280.0 / float(profile.image_width)
+            profile = _dc.replace(profile, image_width=1280, image_height=int(round(profile.image_height * _s)),
+                                  fx=profile.fx * _s, fy=profile.fy * _s, cx=profile.cx * _s, cy=profile.cy * _s)
         except Exception as exc:
             print(f"WARN: profile load failed for {sid}: {exc}", file=sys.stderr)
             continue
