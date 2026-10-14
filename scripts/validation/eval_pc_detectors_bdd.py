@@ -71,6 +71,8 @@ def extract_ultralytics_metrics(metrics) -> dict[str, Any]:
     ap_per = getattr(box, "ap", None)
     names = getattr(metrics, "names", None) or getattr(box, "names", None) or {}
     per_class = {}
+    ap50_by_id: dict[int, float] = {}
+    ap95_by_id: dict[int, float] = {}
     if ap_per is not None:
         ap_arr = np_asarray(ap_per)
         # ap shape often (nc, 10) IoU thresholds — mean over IoU -> AP50-95
@@ -78,12 +80,27 @@ def extract_ultralytics_metrics(metrics) -> dict[str, Any]:
             ap95 = ap_arr.mean(axis=1)
         else:
             ap95 = ap_arr
-        for i, v in enumerate(ap95):
-            label = names[i] if isinstance(names, dict) and i in names else (
-                names[i] if isinstance(names, (list, tuple)) and i < len(names) else str(i)
+        # rows of box.ap follow ap_class_index (classes present in GT), not 0..nc-1
+        class_ids = getattr(box, "ap_class_index", None)
+        class_ids = list(np_asarray(class_ids).astype(int)) if class_ids is not None else list(range(len(ap95)))
+        ap50_arr = getattr(box, "ap50", None)
+        ap50_arr = np_asarray(ap50_arr) if ap50_arr is not None else None
+        for row, (cid, v) in enumerate(zip(class_ids, ap95)):
+            label = names[cid] if isinstance(names, dict) and cid in names else (
+                names[cid] if isinstance(names, (list, tuple)) and cid < len(names) else str(cid)
             )
             per_class[str(label)] = float(v)
+            ap95_by_id[int(cid)] = float(v)
+            if ap50_arr is not None and row < len(ap50_arr):
+                ap50_by_id[int(cid)] = float(ap50_arr[row])
     result["AP50_95_per_class"] = per_class
+    # Classes 0-7 (no traffic light/sign) are shared by every detector and the instance-seg models (8 classes):
+    # report a same-classes mean so seg checkpoints are comparable.
+    shared = [c for c in range(8) if c in ap95_by_id]
+    result["mAP50_95_shared8"] = float(sum(ap95_by_id[c] for c in shared) / len(shared)) if shared else None
+    result["mAP50_shared8"] = (
+        float(sum(ap50_by_id[c] for c in shared) / len(shared)) if shared and all(c in ap50_by_id for c in shared) else None
+    )
     speed = getattr(metrics, "speed", None)
     if isinstance(speed, dict):
         result["speed"] = {k: float(v) for k, v in speed.items() if isinstance(v, (int, float))}
@@ -115,7 +132,17 @@ def evaluate_one(entry: dict[str, Any], data: Path, split: str = "val") -> dict[
         # uses the box branch of the same forward pass (NMS keeps the first 4+nc channels).
         from ultralytics.models.yolo.detect import DetectionValidator
 
-        validator = DetectionValidator(args={**val_args, "model": str(weights), "mode": "val"})
+        model_nc = int(model.model.nc)
+
+        class _BoxOnlyValidator(DetectionValidator):
+            # Segment head returns ((pred[1, 4+nc+nm, N], protos), dict): keep the decoded tensor and drop the nm
+            # mask coefficients, otherwise detect-task NMS (nc=0 -> inferred from channels) treats them as classes.
+            def postprocess(self, preds):
+                while isinstance(preds, (tuple, list)):
+                    preds = preds[0]
+                return super().postprocess(preds[:, : 4 + model_nc])
+
+        validator = _BoxOnlyValidator(args={**val_args, "model": str(weights), "mode": "val"})
         validator(model=model.model)
         metrics = validator.metrics
     else:
