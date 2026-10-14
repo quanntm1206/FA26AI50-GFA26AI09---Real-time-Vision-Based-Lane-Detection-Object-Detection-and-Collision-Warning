@@ -136,6 +136,7 @@ class ProtoOverlayView @JvmOverloads constructor(
             val label = OverlayLabels.formatTrackLabel(
                 b.className, tr.id, tr.rangeM, tr.rangeSigmaM,
                 held = tr.id == s.leadId && s.leadHeld,
+                vehicleTypeLabel = if (tr.id == s.leadId) tr.vehicleTypeLabel else null,
             )
             canvas.drawText(label, tl.first, labelY[i], small)
         }

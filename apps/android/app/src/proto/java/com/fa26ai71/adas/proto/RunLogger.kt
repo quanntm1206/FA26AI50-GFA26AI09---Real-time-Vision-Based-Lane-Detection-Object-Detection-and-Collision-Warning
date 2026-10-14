@@ -26,7 +26,7 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
                 .toString(2),
         )
         metrics = File(dir, "metrics.csv").printWriter()
-        metrics.println("t_ns,frame_id,det_ms,lane_ms,total_ms,speed_mps,range_m,state,ttc_s")
+        metrics.println("t_ns,frame_id,det_ms,lane_ms,total_ms,speed_mps,range_m,state,ttc_s,vt_label,vt_conf,vt_ms")
         events = File(dir, "events.csv").printWriter()
         events.println("t_ns,kind,detail")
         thermal = File(dir, "thermal.csv").printWriter()

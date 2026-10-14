@@ -28,6 +28,27 @@ class BenchManifestTest {
     }
 
     @Test
+    fun parsesVtypeAndExtras() {
+        val m = BenchManifest.parse(
+            """
+            {"set":"vt","items":[
+              {"id":"v1","file":"img/v1.jpg","tasks":["vtype"],"fy":700.0,
+               "vt_boxes":[{"cls":"car","x1":1,"y1":2,"x2":100,"y2":90}]}
+            ]}
+            """.trimIndent(),
+        )
+        assertEquals(BenchTask.VTYPE, m.items.single().tasks.single())
+        assertEquals("car", m.items.single().vtBoxes.single().cls)
+
+        val extras = BenchExtras.parse("0.25", "cv2", "gate:0.3", "1", "fp32")
+        assertEquals(0.25f, extras.conf, 1e-6f)
+        assertEquals(300, extras.maxBoxes)
+        assertEquals("cv2", extras.toHeaderJson().getString("resize"))
+        assertEquals("gate:0.3", extras.toHeaderJson().getString("ufld_decode"))
+        assertEquals(1, extras.toHeaderJson().getInt("dump_logits"))
+    }
+
+    @Test
     fun rejectsUnknownTask() {
         try {
             BenchManifest.parse(

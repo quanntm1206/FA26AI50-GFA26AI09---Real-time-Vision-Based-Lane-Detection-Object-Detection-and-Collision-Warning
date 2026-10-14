@@ -17,30 +17,36 @@ import com.fa26ai71.adas.inference.InferenceSession
 import com.fa26ai71.adas.inference.ModelAsset
 import com.fa26ai71.adas.inference.ModelSessionOpenResult
 import com.fa26ai71.adas.inference.OnnxSessionFactory
+import com.fa26ai71.adas.inference.UfldDecodeMode
 import com.fa26ai71.adas.inference.UfldLaneRuntime
 import com.fa26ai71.adas.marking.ClrnetLaneRuntime
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.security.MessageDigest
 
 /**
- * Headless batch runner: same models/sessions/thresholds as the live proto pipeline.
+ * Headless batch runner: same models/sessions/thresholds as the live proto pipeline
+ * unless optional [BenchExtras] select conf / resize / ufld_decode / dump_logits / vtype.
  */
 class BenchRunner(
     private val context: Context,
-    /** Detector precision: "int8" (live default, parity gate) or "fp32" (diagnostic only). */
-    private val precision: String = "int8",
+    private val extras: BenchExtras = BenchExtras(),
     private val onProgress: (index: Int, total: Int, module: String, thermal: Int) -> Unit = { _, _, _, _ -> },
 ) {
     private val tag = "AdasBench"
     private val powerManager = context.getSystemService(PowerManager::class.java)
     private val modelDir = File(context.filesDir, "models")
+    private val precision: String get() = extras.precision
 
     private var yolo: YoloDetector? = null
     private var ufld: UfldLaneRuntime? = null
     private var clrnet: ClrnetLaneRuntime? = null
     private var sizePrior: RangeSizePrior? = null
+    private var vtClassifier: VehicleTypeClassifier? = null
+    private var vtManifestText: String? = null
     private val openSessions = ArrayList<InferenceSession>()
     private var intraOpThreads = 2
     private val loadedModels = JSONArray()
@@ -70,7 +76,7 @@ class BenchRunner(
                 val total = manifest.items.size
                 onProgress(idx, total, item.tasks.firstOrNull()?.wire ?: "?", currentThermalStatus())
                 val pausedS = BenchThermalGuard.awaitBelowSevere(::currentThermalStatus)
-                val row = runItem(benchRoot, item, pausedS) { module ->
+                val row = runItem(benchRoot, outDir, item, pausedS) { module ->
                     onProgress(idx, total, module, currentThermalStatus())
                 }
                 if (row.has("error") && !row.isNull("error")) err++ else ok++
@@ -90,11 +96,21 @@ class BenchRunner(
             .put("ort_version", ortVersion())
             .put("intra_op_threads", intraOpThreads)
             .put("detector_precision", precision)
+            .put("extras", extras.toHeaderJson())
             .put("start_time_ms", startMs)
             .put("end_time_ms", endMs)
             .put("item_count", manifest.items.size)
             .put("ok_count", ok)
             .put("error_count", err)
+        vtManifestText?.let { text ->
+            header.put(
+                "vehicle_type_manifest",
+                JSONObject()
+                    .put("asset", VehicleTypeManifest.ASSET_PATH)
+                    .put("sha256", sha256OfString(text))
+                    .put("raw", JSONObject(text)),
+            )
+        }
         val doc = BenchResultWriter.buildDocument(setName, header, itemsOut)
         BenchResultWriter.writeResults(outDir, doc)
         BenchResultWriter.writeDoneMarker(outDir)
@@ -103,6 +119,7 @@ class BenchRunner(
 
     private fun runItem(
         benchRoot: File,
+        outDir: File,
         item: BenchItem,
         pausedS: Double,
         onModule: (String) -> Unit,
@@ -128,8 +145,9 @@ class BenchRunner(
                     when (task) {
                         BenchTask.OBJECT -> row.put("object", runObject(bitmap!!))
                         BenchTask.LANE_CLRNET -> row.put("lane_clrnet", runClrnet(bitmap!!))
-                        BenchTask.LANE_UFLD -> row.put("lane_ufld", runUfld(bitmap!!))
+                        BenchTask.LANE_UFLD -> row.put("lane_ufld", runUfld(bitmap!!, outDir, item.id))
                         BenchTask.RANGE -> row.put("range", runRange(item))
+                        BenchTask.VTYPE -> row.put("vtype", runVtype(bitmap!!, item))
                     }
                 }
             } finally {
@@ -145,7 +163,12 @@ class BenchRunner(
     private fun runObject(bitmap: Bitmap): JSONObject {
         val det = yolo ?: error("YOLO not loaded")
         val t0 = System.nanoTime()
-        val result = det.detect(bitmap)
+        val result = det.detect(
+            bitmap,
+            confThresh = extras.conf,
+            maxBoxes = extras.maxBoxes,
+            resizeMode = extras.resize,
+        )
         val totalMs = (System.nanoTime() - t0) / 1e6
         val boxes = JSONArray()
         for (b in result.boxes) {
@@ -169,7 +192,7 @@ class BenchRunner(
         val runtime = clrnet ?: error("CLRNet not loaded")
         val rect = Rect(0, 0, bitmap.width, bitmap.height)
         val t0 = System.nanoTime()
-        val lanes = runtime.run(bitmap, rect)
+        val lanes = runtime.run(bitmap, rect, extras.resize)
         val totalMs = (System.nanoTime() - t0) / 1e6
         return JSONObject()
             .put("lanes", lanesToJson(lanes.map { ln -> ln.map { p -> p.x.toDouble() to p.y.toDouble() } }))
@@ -177,16 +200,32 @@ class BenchRunner(
             .put("total_ms", totalMs)
     }
 
-    private fun runUfld(bitmap: Bitmap): JSONObject {
+    private fun runUfld(bitmap: Bitmap, outDir: File, itemId: String): JSONObject {
         val runtime = ufld ?: error("UFLD not loaded")
         val rect = Rect(0, 0, bitmap.width, bitmap.height)
         val t0 = System.nanoTime()
-        val result = runtime.run(bitmap, rect, 0)
+        val result = runtime.run(
+            bitmap, rect, 0,
+            resizeMode = extras.resize,
+            decodeMode = extras.ufldDecode,
+            dumpLogits = extras.dumpLogits,
+        )
         val totalMs = (System.nanoTime() - t0) / 1e6
-        return JSONObject()
+        val obj = JSONObject()
             .put("lanes", lanesToJson(result.lanes.map { ln -> ln.map { p -> p.x to p.y } }))
             .put("infer_ms", result.inferenceMs)
             .put("total_ms", totalMs)
+            .put("ufld_decode", UfldDecodeMode.toWire(extras.ufldDecode))
+        if (extras.dumpLogits) {
+            val logits = result.logits ?: error("dump_logits requested but logits null")
+            val input = result.inputTensor ?: error("dump_logits requested but input null")
+            val logitsDir = File(outDir, "logits").also { it.mkdirs() }
+            val bin = File(logitsDir, "$itemId.bin")
+            writeFloat32Le(bin, logits)
+            obj.put("logits_file", "logits/$itemId.bin")
+            obj.put("ufld_input_sha256", sha256OfFloats(input))
+        }
+        return obj
     }
 
     private fun runRange(item: BenchItem): JSONObject {
@@ -208,6 +247,93 @@ class BenchRunner(
             )
         }
         return JSONObject().put("estimates", estimates)
+    }
+
+    private fun runVtype(bitmap: Bitmap, item: BenchItem): JSONObject {
+        val clf = vtClassifier ?: error("vehicle type classifier not loaded")
+        val prior = sizePrior ?: error("size prior not loaded")
+        val results = JSONArray()
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        for (box in item.vtBoxes) {
+            val crop = VehicleTypeCropV1.marginCrop(
+                bitmap.width, bitmap.height, box.x1, box.y1, box.x2, box.y2,
+            )
+            val accepted = crop != null
+            val entry = JSONObject()
+                .put("cls", box.cls)
+                .put("x1", box.x1)
+                .put("y1", box.y1)
+                .put("x2", box.x2)
+                .put("y2", box.y2)
+                .put("crop_accepted", accepted)
+            if (!accepted) {
+                entry.put("top1", JSONObject.NULL)
+                    .put("top1_conf", JSONObject.NULL)
+                    .put("probs", JSONObject.NULL)
+                    .put("decide", JSONObject.NULL)
+                    .put("range_m", JSONObject.NULL)
+                    .put("infer_ms", JSONObject.NULL)
+                results.put(entry)
+                continue
+            }
+            val nchw = VehicleTypeCropV1.preprocessArgb(
+                pixels, bitmap.width, bitmap.height, box.x1, box.y1, box.x2, box.y2, clf.imgsz,
+            )
+            if (nchw == null) {
+                entry.put("crop_accepted", false)
+                results.put(entry)
+                continue
+            }
+            val t0 = System.nanoTime()
+            val (decision, probs) = clf.classifyNchw(box.cls, box.y2 - box.y1, nchw)
+            val inferMs = (System.nanoTime() - t0) / 1e6
+            entry.put("infer_ms", inferMs)
+            if (probs != null) {
+                entry.put("top1", probs.top1)
+                entry.put("top1_conf", probs.top1Conf.toDouble())
+                val pObj = JSONObject()
+                for (i in probs.classes.indices) {
+                    pObj.put(probs.classes[i], probs.probs[i].toDouble())
+                }
+                entry.put("probs", pObj)
+            } else {
+                entry.put("top1", JSONObject.NULL).put("top1_conf", JSONObject.NULL).put("probs", JSONObject.NULL)
+            }
+            if (decision != null) {
+                entry.put(
+                    "decide",
+                    JSONObject()
+                        .put("label", decision.label)
+                        .put("confidence", decision.confidence)
+                        .put("model_id", decision.modelId),
+                )
+            } else {
+                entry.put("decide", JSONObject.NULL)
+            }
+            if (item.fy != null && item.fy > 0.0) {
+                val typePair = decision?.let { it.label to it.confidence }
+                val est = prior.estimateWithType(
+                    className = box.cls,
+                    boxHeightPx = box.y2 - box.y1,
+                    fy = item.fy,
+                    vehicleType = typePair,
+                    boxX1 = box.x1,
+                    boxY1 = box.y1,
+                    boxX2 = box.x2,
+                    boxY2 = box.y2,
+                    imageW = bitmap.width,
+                    imageH = bitmap.height,
+                )
+                entry.put("range_m", if (est != null) est.rangeM else JSONObject.NULL)
+                entry.put("sigma_m", if (est != null) est.sigmaM else JSONObject.NULL)
+            } else {
+                entry.put("range_m", JSONObject.NULL)
+                entry.put("sigma_m", JSONObject.NULL)
+            }
+            results.put(entry)
+        }
+        return JSONObject().put("boxes", results)
     }
 
     private fun lanesToJson(lanes: List<List<Pair<Double, Double>>>): JSONArray {
@@ -301,6 +427,18 @@ class BenchRunner(
                 sha256OfString(priorText),
             ),
         )
+
+        vtManifestText = try {
+            assets.open(VehicleTypeManifest.ASSET_PATH).bufferedReader().use { it.readText() }
+        } catch (_: Exception) {
+            null
+        }
+        vtClassifier = VehicleTypeClassifier.tryOpen(assets, modelDir)
+        vtClassifier?.manifest?.heads?.forEach { (head, spec) ->
+            loadedModels.put(
+                BenchResultWriter.modelEntry("vt_$head", "models/${spec.file}", spec.sha256),
+            )
+        }
     }
 
     private fun closeModels() {
@@ -308,6 +446,8 @@ class BenchRunner(
         ufld = null
         clrnet = null
         sizePrior = null
+        runCatching { vtClassifier?.close() }
+        vtClassifier = null
         for (s in openSessions.asReversed()) {
             try {
                 s.close()
@@ -347,5 +487,18 @@ class BenchRunner(
         val digest = MessageDigest.getInstance("SHA-256")
         val bytes = digest.digest(text.toByteArray(Charsets.UTF_8))
         return bytes.joinToString("") { "%02x".format(it) }
+    }
+
+    private fun sha256OfFloats(floats: FloatArray): String {
+        val buf = ByteBuffer.allocate(floats.size * 4).order(ByteOrder.LITTLE_ENDIAN)
+        for (f in floats) buf.putFloat(f)
+        val digest = MessageDigest.getInstance("SHA-256").digest(buf.array())
+        return digest.joinToString("") { "%02x".format(it) }
+    }
+
+    private fun writeFloat32Le(file: File, floats: FloatArray) {
+        val buf = ByteBuffer.allocate(floats.size * 4).order(ByteOrder.LITTLE_ENDIAN)
+        for (f in floats) buf.putFloat(f)
+        file.writeBytes(buf.array())
     }
 }

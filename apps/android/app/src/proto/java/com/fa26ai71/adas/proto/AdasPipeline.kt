@@ -22,6 +22,9 @@ data class PipelineOutput(
     val laneMs: Double,
     val totalMs: Double,
     val laneModel: String,
+    val vtLabel: String? = null,
+    val vtConf: Double? = null,
+    val vtMs: Double = 0.0,
 )
 
 class AdasPipeline(
@@ -38,6 +41,8 @@ class AdasPipeline(
     private var preferClrnet: Boolean = true,
     private var demoSpeedEnabled: Boolean = false,
     private var demoSpeedKmh: Double = 0.0,
+    private var vehicleTypeOn: Boolean = false,
+    private var vtVoter: VehicleTypeTrackVoter? = null,
 ) {
     private val tracker = SimpleTracker()
     private val leadHold = LeadHold()
@@ -61,6 +66,11 @@ class AdasPipeline(
     fun setDemoSpeed(enabled: Boolean, kmh: Double) {
         demoSpeedEnabled = enabled
         demoSpeedKmh = kmh.coerceIn(0.0, 130.0)
+    }
+    fun setVehicleTypeOn(v: Boolean) { vehicleTypeOn = v }
+    fun setVehicleTypeVoter(voter: VehicleTypeTrackVoter?) {
+        vtVoter = voter
+        voter?.reset()
     }
     fun setLaneRuntimes(ufld: UfldLaneRuntime?, clrnet: ClrnetLaneRuntime?) {
         ufldRuntime = ufld
@@ -136,7 +146,7 @@ class AdasPipeline(
             }
             Triple(box, est, !usable)
         }
-        val tracks = tracker.update(ranged.map { it.first }).map { tr ->
+        var tracks = tracker.update(ranged.map { it.first }).map { tr ->
             val match = ranged.firstOrNull { it.first === tr.box ||
                 (it.first.classId == tr.box.classId &&
                     kotlin.math.abs(it.first.cx - tr.box.cx) < 1f) }
@@ -186,7 +196,49 @@ class AdasPipeline(
         val ego = LeadSelector.egoLaneFromUfld(lanes, bitmap.width, bitmap.height)
         val selected = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac)
         val hold = leadHold.update(selected, tracks, tNs, ego)
-        val lead = hold.lead
+        var lead = hold.lead
+        var vtLabel: String? = null
+        var vtConf: Double? = null
+        var vtMs = 0.0
+        val voter = vtVoter
+        if (vehicleTypeOn && voter != null && lead != null && !lead.decorative) {
+            val vt0 = System.nanoTime()
+            val decision = voter.updateLead(
+                bitmap,
+                lead.id.toString(),
+                lead.box.className,
+                lead.box.x1.toDouble(),
+                lead.box.y1.toDouble(),
+                lead.box.x2.toDouble(),
+                lead.box.y2.toDouble(),
+            )
+            vtMs = (System.nanoTime() - vt0) / 1e6
+            if (decision != null) {
+                vtLabel = decision.label
+                vtConf = decision.confidence
+            }
+            val typePair = if (decision != null) decision.label to decision.confidence else null
+            val est = sizePrior.estimateWithType(
+                className = lead.box.className,
+                boxHeightPx = lead.box.h.toDouble(),
+                fy = fy,
+                vehicleType = typePair,
+                bumperOffsetM = bumperOffsetM,
+                boxX1 = lead.box.x1.toDouble(),
+                boxY1 = lead.box.y1.toDouble(),
+                boxX2 = lead.box.x2.toDouble(),
+                boxY2 = lead.box.y2.toDouble(),
+                imageW = bitmap.width,
+                imageH = bitmap.height,
+            )
+            lead = lead.copy(
+                rangeM = est?.rangeM,
+                rangeSigmaM = est?.sigmaM,
+                vehicleTypeLabel = vtLabel,
+                vehicleTypeConf = vtConf,
+            )
+            tracks = tracks.map { if (it.id == lead!!.id) lead!! else it }
+        }
         if (lead?.rangeM != null) {
             rangeHist.addLast(RangeSample(tNs, lead.rangeM))
             while (rangeHist.size > 120) rangeHist.removeFirst()
@@ -212,6 +264,7 @@ class AdasPipeline(
         return PipelineOutput(
             tracks, lead, hold.isHeld, lanes, ego, assess, speed, src, ttc,
             det.inferMs, laneMs, totalMs, activeLaneModel,
+            vtLabel, vtConf, vtMs,
         )
     }
 
@@ -222,5 +275,6 @@ class AdasPipeline(
         lastLanes = emptyList()
         simActive = false
         simSpeedMps = null
+        vtVoter?.reset()
     }
 }

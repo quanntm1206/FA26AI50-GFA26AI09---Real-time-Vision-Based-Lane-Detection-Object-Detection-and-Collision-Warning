@@ -9,6 +9,8 @@ data class Track(
     val rangeSigmaM: Double? = null,
     /** True: draw thin/grey; excluded from range/lead. */
     val decorative: Boolean = false,
+    val vehicleTypeLabel: String? = null,
+    val vehicleTypeConf: Double? = null,
 )
 
 class SimpleTracker(

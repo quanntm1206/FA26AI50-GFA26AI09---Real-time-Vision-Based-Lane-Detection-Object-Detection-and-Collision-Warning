@@ -7,6 +7,7 @@ enum class BenchTask(val wire: String) {
     LANE_CLRNET("lane_clrnet"),
     LANE_UFLD("lane_ufld"),
     RANGE("range"),
+    VTYPE("vtype"),
     ;
 
     companion object {
@@ -24,12 +25,21 @@ data class BenchRangeBox(
     val y2: Double,
 )
 
+data class BenchVtBox(
+    val cls: String,
+    val x1: Double,
+    val y1: Double,
+    val x2: Double,
+    val y2: Double,
+)
+
 data class BenchItem(
     val id: String,
     val file: String,
     val tasks: List<BenchTask>,
     val fy: Double? = null,
     val rangeBoxes: List<BenchRangeBox> = emptyList(),
+    val vtBoxes: List<BenchVtBox> = emptyList(),
 )
 
 data class BenchManifest(
@@ -85,8 +95,30 @@ data class BenchManifest(
                     )
                 }
             }
+            val vtBoxes = ArrayList<BenchVtBox>()
+            if (o.has("vt_boxes") && !o.isNull("vt_boxes")) {
+                val boxes = o.getJSONArray("vt_boxes")
+                for (b in 0 until boxes.length()) {
+                    val box = boxes.getJSONObject(b)
+                    val cls = box.optString("cls", "").trim()
+                    require(cls == "car" || cls == "truck") {
+                        "items[$index].vt_boxes[$b]: cls must be car|truck"
+                    }
+                    require(box.has("x1") && box.has("y1") && box.has("x2") && box.has("y2")) {
+                        "items[$index].vt_boxes[$b]: missing box coords"
+                    }
+                    vtBoxes.add(
+                        BenchVtBox(
+                            cls = cls,
+                            x1 = box.getDouble("x1"),
+                            y1 = box.getDouble("y1"),
+                            x2 = box.getDouble("x2"),
+                            y2 = box.getDouble("y2"),
+                        ),
+                    )
+                }
+            }
             if (BenchTask.RANGE in tasks) {
-                // An empty list is valid (image with no eligible GT box); only a missing key is an error.
                 require(o.has("range_boxes")) {
                     "items[$index]: range task requires range_boxes"
                 }
@@ -94,7 +126,12 @@ data class BenchManifest(
                     "items[$index]: range task requires fy > 0"
                 }
             }
-            return BenchItem(id, file, tasks, fy, rangeBoxes)
+            if (BenchTask.VTYPE in tasks) {
+                require(o.has("vt_boxes")) {
+                    "items[$index]: vtype task requires vt_boxes"
+                }
+            }
+            return BenchItem(id, file, tasks, fy, rangeBoxes, vtBoxes)
         }
     }
 }

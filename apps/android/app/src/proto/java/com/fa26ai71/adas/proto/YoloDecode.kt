@@ -47,6 +47,7 @@ object YoloDecode {
         meta: LetterboxMeta,
         confThresh: Float = 0.30f,
         iouThresh: Float = 0.50f,
+        maxBoxes: Int? = null,
     ): List<DetBox> {
         val channels = 4 + numClasses
         require(output.size == channels * numAnchors) {
@@ -80,7 +81,12 @@ object YoloDecode {
             val name = classNames.getOrElse(bestCls) { "cls$bestCls" }
             candidates += DetBox(x1, y1, x2, y2, bestScore, bestCls, name)
         }
-        return nmsPerClass(candidates, iouThresh)
+        val nmsed = nmsPerClass(candidates, iouThresh)
+        return if (maxBoxes != null && nmsed.size > maxBoxes) {
+            nmsed.sortedByDescending { it.score }.take(maxBoxes)
+        } else {
+            nmsed
+        }
     }
 
     fun nmsPerClass(boxes: List<DetBox>, iouThresh: Float): List<DetBox> {

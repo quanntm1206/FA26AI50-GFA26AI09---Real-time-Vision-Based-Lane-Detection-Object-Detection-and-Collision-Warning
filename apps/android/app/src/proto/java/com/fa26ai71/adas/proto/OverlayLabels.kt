@@ -19,13 +19,15 @@ object OverlayLabels {
         rangeM: Double?,
         sigmaM: Double?,
         held: Boolean = false,
+        vehicleTypeLabel: String? = null,
     ): String {
+        val type = vehicleTypeLabel?.takeIf { it.isNotBlank() }?.let { "/$it" }.orEmpty()
         val base = when {
             rangeM != null && sigmaM != null ->
-                "%s #%d %.1f%s%.1f m".format(className, id, rangeM, "±", sigmaM)
+                "%s%s #%d %.1f%s%.1f m".format(className, type, id, rangeM, "±", sigmaM)
             rangeM != null ->
-                "%s #%d %.1f m".format(className, id, rangeM)
-            else -> "%s #%d".format(className, id)
+                "%s%s #%d %.1f m".format(className, type, id, rangeM)
+            else -> "%s%s #%d".format(className, type, id)
         }
         return if (held) "$base HELD" else base
     }

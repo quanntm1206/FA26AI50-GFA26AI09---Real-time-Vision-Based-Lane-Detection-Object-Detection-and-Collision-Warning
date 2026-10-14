@@ -121,6 +121,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var demoSpeedCamera = false
     private var laneCropTop = 0.17
     private var preferClrnet = true
+    private var vehicleTypeOn = true
+    private var vehicleTypeAvailable = false
+    private var vtClassifier: VehicleTypeClassifier? = null
     private var showTraffic = false
     private var listenPort = 5601
     private var lastThermalLogMs = 0L
@@ -217,6 +220,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         laneCropTop = prefs().getFloat("lane_crop_top", 0.17f).toDouble()
         preferClrnet = prefs().getBoolean("prefer_clrnet", true)
         detectorPrecision = prefs().getString("detector_precision", "int8") ?: "int8"
+        vehicleTypeAvailable = VehicleTypeClassifier.assetsPresent(assets)
+        vehicleTypeOn = prefs().getBoolean("vehicle_type_on", vehicleTypeAvailable)
         showTraffic = prefs().getBoolean("show_traffic", false)
         listenPort = prefs().getInt("listen_port", 5601)
         simBar.progress = simSpeedKmh
@@ -404,6 +409,17 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                             assets.open("safe_gap_rule_v2.json").bufferedReader().use { it.readText() },
                         )
                         Log.i("AdasProto", "loadModels: safe gap rule parsed")
+                        runCatching { vtClassifier?.close() }
+                        vtClassifier = VehicleTypeClassifier.tryOpen(assets, File(filesDir, "models"))
+                        vehicleTypeAvailable = vtClassifier != null
+                        if (!prefs().contains("vehicle_type_on")) {
+                            vehicleTypeOn = vehicleTypeAvailable
+                        }
+                        val vtVoter = vtClassifier?.let { VehicleTypeTrackVoter(it) }
+                        Log.i(
+                            "AdasProto",
+                            "loadModels: vehicle_type available=$vehicleTypeAvailable on=$vehicleTypeOn",
+                        )
                         pipeline = AdasPipeline(
                             YoloDetector(r.session, classNames, 320),
                             laneRuntime,
@@ -418,6 +434,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                             preferClrnet = preferClrnet,
                             demoSpeedEnabled = demoSpeedCamera,
                             demoSpeedKmh = simSpeedKmh.toDouble(),
+                            vehicleTypeOn = vehicleTypeOn && vehicleTypeAvailable,
+                            vtVoter = vtVoter,
                         )
                         modelsReady = true
                         modelsLoading = false
@@ -523,6 +541,16 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val clr = android.widget.CheckBox(this).apply {
             text = "Lane model CLRNet (else UFLD)"; isChecked = preferClrnet; box.addView(this)
         }
+        val vtToggle = android.widget.CheckBox(this).apply {
+            text = if (vehicleTypeAvailable) {
+                "Vehicle type on lead (size-prior blend)"
+            } else {
+                "Vehicle type (assets missing)"
+            }
+            isChecked = vehicleTypeOn && vehicleTypeAvailable
+            isEnabled = vehicleTypeAvailable
+            box.addView(this)
+        }
         box.addView(TextView(this).apply { text = "Detector precision: int8 (default) | fp32" })
         val precFp32 = android.widget.CheckBox(this).apply {
             text = "Use fp32 detector (default: int8)"; isChecked = detectorPrecision == "fp32"; box.addView(this)
@@ -543,6 +571,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 adverse = adv.isChecked
                 showTraffic = traffic.isChecked
                 preferClrnet = clr.isChecked
+                vehicleTypeOn = vtToggle.isChecked && vehicleTypeAvailable
                 val prevPrec = detectorPrecision
                 detectorPrecision = if (precFp32.isChecked) "fp32" else "int8"
                 simBar.progress = simSpeedKmh
@@ -558,12 +587,14 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     .putBoolean("demo_speed_camera", demoSpeedCamera)
                     .putBoolean("show_traffic", showTraffic)
                     .putBoolean("prefer_clrnet", preferClrnet)
+                    .putBoolean("vehicle_type_on", vehicleTypeOn)
                     .putString("detector_precision", detectorPrecision)
                     .putInt("sim_speed", simSpeedKmh)
                     .apply()
                 pipeline?.setAdverse(adverse)
                 pipeline?.setCropTopFraction(laneCropTop)
                 pipeline?.setPreferClrnet(preferClrnet)
+                pipeline?.setVehicleTypeOn(vehicleTypeOn && vehicleTypeAvailable)
                 pipeline?.setDemoSpeed(demoSpeedCamera && (mode == Mode.CAMERA || mode == Mode.PC_STREAM), simSpeedKmh.toDouble())
                 activeLaneLabel = when {
                     preferClrnet && clrnetRuntime != null -> "CLRNet"
@@ -1060,6 +1091,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 listOf(
                     tNs, frameId.get(), out.detMs, out.laneMs, out.totalMs,
                     out.speedMps ?: "", out.lead?.rangeM ?: "", out.assessment.state, out.ttcS ?: "",
+                    out.vtLabel ?: "", out.vtConf ?: "", out.vtMs,
                 ).joinToString(","),
             )
             val sorted = totalMsHist.sorted()

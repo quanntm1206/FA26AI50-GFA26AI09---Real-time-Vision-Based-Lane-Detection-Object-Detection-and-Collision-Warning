@@ -14,6 +14,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Headless on-device bench entry: `adb shell am start -n <pkg>/…BenchActivity --es set <name>`.
+ *
+ * Optional extras: `conf`, `resize`, `ufld_decode`, `dump_logits`, `precision`.
  */
 class BenchActivity : Activity() {
     private val tag = "AdasBench"
@@ -53,11 +55,26 @@ class BenchActivity : Activity() {
             return
         }
 
+        val extras = try {
+            BenchExtras.parse(
+                confRaw = intent?.getStringExtra("conf") ?: intent?.extras?.get("conf")?.toString(),
+                resizeRaw = intent?.getStringExtra("resize"),
+                ufldDecodeRaw = intent?.getStringExtra("ufld_decode"),
+                dumpLogitsRaw = intent?.getStringExtra("dump_logits")
+                    ?: intent?.extras?.get("dump_logits")?.toString(),
+                precisionRaw = intent?.getStringExtra("precision")?.trim()?.ifEmpty { null },
+            )
+        } catch (t: Throwable) {
+            statusView.text = "ERROR: ${t.message}"
+            Log.e(tag, "bad extras", t)
+            finishSoon()
+            return
+        }
+
         statusView.text = "Bench set=$setName\nloading…"
         executor.execute {
             try {
-                val precision = intent?.getStringExtra("precision")?.trim()?.ifEmpty { null } ?: "int8"
-                BenchRunner(this, precision) { index, total, module, thermal ->
+                BenchRunner(this, extras) { index, total, module, thermal ->
                     runOnUiThread {
                         statusView.text =
                             "Bench $index/$total\nmodule=$module\nthermal=${thermalName(thermal)}"
