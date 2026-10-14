@@ -1052,6 +1052,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         rangeM = overlay.state.rangeM,
                         marginM = overlay.state.marginM,
                         ttcS = overlay.state.ttcS,
+                        // keep the last lane-marking / lane-event overlay between inferred frames
+                        egoMarks = overlay.state.egoMarks,
+                        laneState = overlay.state.laneState,
+                        laneBanner = if (SystemClock.elapsedRealtime() <= laneBannerUntilMs) laneBannerText else null,
                     )
                 }
                 return
