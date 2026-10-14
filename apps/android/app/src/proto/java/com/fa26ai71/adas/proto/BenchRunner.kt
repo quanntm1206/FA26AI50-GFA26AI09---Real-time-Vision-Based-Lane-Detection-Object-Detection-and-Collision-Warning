@@ -1,0 +1,348 @@
+package com.fa26ai71.adas.proto
+
+import ai.onnxruntime.OrtEnvironment
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Rect
+import android.os.BatteryManager
+import android.os.Build
+import android.os.PowerManager
+import android.util.Log
+import com.fa26ai71.adas.BuildConfig
+import com.fa26ai71.adas.inference.DeploymentModelManifest
+import com.fa26ai71.adas.inference.InferenceSession
+import com.fa26ai71.adas.inference.ModelAsset
+import com.fa26ai71.adas.inference.ModelSessionOpenResult
+import com.fa26ai71.adas.inference.OnnxSessionFactory
+import com.fa26ai71.adas.inference.UfldLaneRuntime
+import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.security.MessageDigest
+
+/**
+ * Headless batch runner: same models/sessions/thresholds as the live proto pipeline.
+ */
+class BenchRunner(
+    private val context: Context,
+    private val onProgress: (index: Int, total: Int, module: String, thermal: Int) -> Unit = { _, _, _, _ -> },
+) {
+    private val tag = "AdasBench"
+    private val powerManager = context.getSystemService(PowerManager::class.java)
+    private val modelDir = File(context.filesDir, "models")
+
+    private var yolo: YoloDetector? = null
+    private var ufld: UfldLaneRuntime? = null
+    private var clrnet: ClrnetLaneRuntime? = null
+    private var sizePrior: RangeSizePrior? = null
+    private val openSessions = ArrayList<InferenceSession>()
+    private var intraOpThreads = 2
+    private val loadedModels = JSONArray()
+
+    fun run(setName: String) {
+        val benchRoot = File(context.filesDir, "bench/$setName")
+        val manifestFile = File(benchRoot, "manifest.json")
+        require(manifestFile.isFile) { "missing manifest: ${manifestFile.absolutePath}" }
+        val manifest = BenchManifest.parse(manifestFile.readText())
+        require(manifest.set == setName) {
+            "manifest set=${manifest.set} does not match --es set=$setName"
+        }
+        val outDir = File(context.filesDir, "bench_out/$setName")
+        outDir.mkdirs()
+        File(outDir, "DONE").delete()
+        BenchResultWriter.writeProgress(outDir, 0, manifest.items.size)
+
+        val startMs = System.currentTimeMillis()
+        openModels()
+        val itemsOut = JSONArray()
+        var ok = 0
+        var err = 0
+
+        try {
+            for ((i, item) in manifest.items.withIndex()) {
+                val idx = i + 1
+                val total = manifest.items.size
+                onProgress(idx, total, item.tasks.firstOrNull()?.wire ?: "?", currentThermalStatus())
+                val pausedS = BenchThermalGuard.awaitBelowSevere(::currentThermalStatus)
+                val row = runItem(benchRoot, item, pausedS) { module ->
+                    onProgress(idx, total, module, currentThermalStatus())
+                }
+                if (row.has("error") && !row.isNull("error")) err++ else ok++
+                itemsOut.put(row)
+                BenchResultWriter.writeProgress(outDir, idx, total)
+            }
+        } finally {
+            closeModels()
+        }
+
+        val endMs = System.currentTimeMillis()
+        val header = JSONObject()
+            .put("device_model", "${Build.MANUFACTURER} ${Build.MODEL}")
+            .put("android_sdk", Build.VERSION.SDK_INT)
+            .put("app_version", BuildConfig.VERSION_NAME)
+            .put("models", loadedModels)
+            .put("ort_version", ortVersion())
+            .put("intra_op_threads", intraOpThreads)
+            .put("start_time_ms", startMs)
+            .put("end_time_ms", endMs)
+            .put("item_count", manifest.items.size)
+            .put("ok_count", ok)
+            .put("error_count", err)
+        val doc = BenchResultWriter.buildDocument(setName, header, itemsOut)
+        BenchResultWriter.writeResults(outDir, doc)
+        BenchResultWriter.writeDoneMarker(outDir)
+        Log.i(tag, "bench done set=$setName ok=$ok err=$err out=${outDir.absolutePath}")
+    }
+
+    private fun runItem(
+        benchRoot: File,
+        item: BenchItem,
+        pausedS: Double,
+        onModule: (String) -> Unit,
+    ): JSONObject {
+        val row = JSONObject()
+            .put("id", item.id)
+            .put("file", item.file)
+            .put("tasks", JSONArray(item.tasks.map { it.wire }))
+            .put("timestamp_ms", System.currentTimeMillis())
+            .put("thermal_status", currentThermalStatus())
+            .put("battery_temp_c", batteryTempC())
+            .put("paused_s", pausedS)
+        try {
+            val needsBitmap = item.tasks.any { it != BenchTask.RANGE }
+            val bitmap = if (needsBitmap) {
+                decodeStill(File(benchRoot, item.file))
+            } else {
+                null
+            }
+            try {
+                for (task in item.tasks) {
+                    onModule(task.wire)
+                    when (task) {
+                        BenchTask.OBJECT -> row.put("object", runObject(bitmap!!))
+                        BenchTask.LANE_CLRNET -> row.put("lane_clrnet", runClrnet(bitmap!!))
+                        BenchTask.LANE_UFLD -> row.put("lane_ufld", runUfld(bitmap!!))
+                        BenchTask.RANGE -> row.put("range", runRange(item))
+                    }
+                }
+            } finally {
+                bitmap?.recycle()
+            }
+        } catch (t: Throwable) {
+            Log.w(tag, "item ${item.id} failed: ${t.message}", t)
+            row.put("error", t.message ?: t.javaClass.simpleName)
+        }
+        return row
+    }
+
+    private fun runObject(bitmap: Bitmap): JSONObject {
+        val det = yolo ?: error("YOLO not loaded")
+        val t0 = System.nanoTime()
+        val result = det.detect(bitmap)
+        val totalMs = (System.nanoTime() - t0) / 1e6
+        val boxes = JSONArray()
+        for (b in result.boxes) {
+            boxes.put(
+                JSONObject()
+                    .put("cls", b.className)
+                    .put("score", b.score.toDouble())
+                    .put("x1", b.x1.toDouble())
+                    .put("y1", b.y1.toDouble())
+                    .put("x2", b.x2.toDouble())
+                    .put("y2", b.y2.toDouble()),
+            )
+        }
+        return JSONObject()
+            .put("boxes", boxes)
+            .put("infer_ms", result.inferMs)
+            .put("total_ms", totalMs)
+    }
+
+    private fun runClrnet(bitmap: Bitmap): JSONObject {
+        val runtime = clrnet ?: error("CLRNet not loaded")
+        val rect = Rect(0, 0, bitmap.width, bitmap.height)
+        val t0 = System.nanoTime()
+        val lanes = runtime.run(bitmap, rect)
+        val totalMs = (System.nanoTime() - t0) / 1e6
+        return JSONObject()
+            .put("lanes", lanesToJson(lanes.map { ln -> ln.map { p -> p.x.toDouble() to p.y.toDouble() } }))
+            .put("infer_ms", runtime.lastInferMs)
+            .put("total_ms", totalMs)
+    }
+
+    private fun runUfld(bitmap: Bitmap): JSONObject {
+        val runtime = ufld ?: error("UFLD not loaded")
+        val rect = Rect(0, 0, bitmap.width, bitmap.height)
+        val t0 = System.nanoTime()
+        val result = runtime.run(bitmap, rect, 0)
+        val totalMs = (System.nanoTime() - t0) / 1e6
+        return JSONObject()
+            .put("lanes", lanesToJson(result.lanes.map { ln -> ln.map { p -> p.x to p.y } }))
+            .put("infer_ms", result.inferenceMs)
+            .put("total_ms", totalMs)
+    }
+
+    private fun runRange(item: BenchItem): JSONObject {
+        val prior = sizePrior ?: error("size prior not loaded")
+        val fy = item.fy ?: error("fy required")
+        val estimates = JSONArray()
+        for (box in item.rangeBoxes) {
+            val h = box.y2 - box.y1
+            val est = prior.estimate(box.cls, h, fy)
+            estimates.put(
+                JSONObject()
+                    .put("cls", box.cls)
+                    .put("x1", box.x1)
+                    .put("y1", box.y1)
+                    .put("x2", box.x2)
+                    .put("y2", box.y2)
+                    .put("range_m", if (est != null) est.rangeM else JSONObject.NULL)
+                    .put("sigma_m", if (est != null) est.sigmaM else JSONObject.NULL),
+            )
+        }
+        return JSONObject().put("estimates", estimates)
+    }
+
+    private fun lanesToJson(lanes: List<List<Pair<Double, Double>>>): JSONArray {
+        val out = JSONArray()
+        for (lane in lanes) {
+            val pts = JSONArray()
+            for ((x, y) in lane) {
+                pts.put(JSONArray().put(x).put(y))
+            }
+            out.put(pts)
+        }
+        return out
+    }
+
+    private fun decodeStill(file: File): Bitmap {
+        require(file.isFile) { "image missing: ${file.absolutePath}" }
+        val opts = BitmapFactory.Options().apply {
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+            inScaled = false
+        }
+        return BitmapFactory.decodeFile(file.absolutePath, opts)
+            ?: error("BitmapFactory.decodeFile failed: ${file.absolutePath}")
+    }
+
+    private fun openModels() {
+        val assets = context.assets
+        val manifestText = assets.open("models/phone_models_manifest.json").bufferedReader().use { it.readText() }
+        val root = JSONObject(manifestText)
+        val namesArr = root.getJSONArray("class_names")
+        val classNames = (0 until namesArr.length()).map { namesArr.getString(it) }
+        val selected = PhoneModelsManifest.selectDetector(manifestText, imgsz = 320, precision = "int8")
+        val yoloAsset = ModelAsset("yolo", selected.assetPath, selected.sha256, "yolov8s")
+        var openMeta: ProtoOrt.OpenMeta? = null
+        when (
+            val r = ProtoOrt.openCpu(
+                assets, yoloAsset, modelDir,
+                intraOpThreads = 2,
+                metaOut = { openMeta = it },
+            )
+        ) {
+            is ModelSessionOpenResult.Ready -> {
+                intraOpThreads = openMeta?.intraOpThreads ?: 2
+                openSessions.add(r.session)
+                yolo = YoloDetector(r.session, classNames, 320)
+                loadedModels.put(
+                    BenchResultWriter.modelEntry("yolo", selected.assetPath, selected.sha256),
+                )
+            }
+            is ModelSessionOpenResult.Unavailable ->
+                error("YOLO: ${r.reasonCode} ${r.detail}")
+        }
+
+        val laneManifest = assets.open("models/models_manifest.json").bufferedReader().use { it.readText() }
+        val laneAsset = DeploymentModelManifest.decodeStrict(
+            laneManifest, requiredIds = setOf("lane"), allowedIds = setOf("detector", "lane"),
+        ).first { it.id == "lane" }
+        when (val lr = OnnxSessionFactory.open(assets, laneAsset, modelDir)) {
+            is ModelSessionOpenResult.Ready -> {
+                openSessions.add(lr.session)
+                ufld = UfldLaneRuntime(lr.session)
+                loadedModels.put(
+                    BenchResultWriter.modelEntry(
+                        "lane_ufld",
+                        laneAsset.assetPath,
+                        laneAsset.expectedSha256 ?: "",
+                    ),
+                )
+            }
+            is ModelSessionOpenResult.Unavailable ->
+                Log.w(tag, "UFLD unavailable ${lr.reasonCode} ${lr.detail}")
+        }
+
+        val clrSha = "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4"
+        val clrAsset = ModelAsset("clrnet", "models/clrnet-r18.onnx", clrSha, "clrnet-r18")
+        when (val cr = OnnxSessionFactory.open(assets, clrAsset, modelDir)) {
+            is ModelSessionOpenResult.Ready -> {
+                openSessions.add(cr.session)
+                clrnet = ClrnetLaneRuntime(cr.session)
+                loadedModels.put(BenchResultWriter.modelEntry("lane_clrnet", clrAsset.assetPath, clrSha))
+            }
+            is ModelSessionOpenResult.Unavailable ->
+                Log.w(tag, "CLRNet unavailable ${cr.reasonCode} ${cr.detail}")
+        }
+
+        val priorText = assets.open("size_prior_v1.json").bufferedReader().use { it.readText() }
+        sizePrior = RangeSizePrior.fromJson(priorText)
+        loadedModels.put(
+            BenchResultWriter.modelEntry(
+                "size_prior",
+                "size_prior_v1.json",
+                sha256OfString(priorText),
+            ),
+        )
+    }
+
+    private fun closeModels() {
+        yolo = null
+        ufld = null
+        clrnet = null
+        sizePrior = null
+        for (s in openSessions.asReversed()) {
+            try {
+                s.close()
+            } catch (_: Throwable) {
+            }
+        }
+        openSessions.clear()
+    }
+
+    private fun currentThermalStatus(): Int {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return powerManager?.currentThermalStatus ?: PowerManager.THERMAL_STATUS_NONE
+        }
+        return PowerManager.THERMAL_STATUS_NONE
+    }
+
+    private fun batteryTempC(): Float {
+        val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val temp = intent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 250) ?: 250
+        return temp / 10f
+    }
+
+    private fun ortVersion(): String {
+        return try {
+            val env = OrtEnvironment.getEnvironment()
+            env.javaClass.methods.firstOrNull { it.name == "getVersion" && it.parameterCount == 0 }
+                ?.invoke(env)?.toString()
+                ?: env.javaClass.fields.firstOrNull { it.name.equals("version", ignoreCase = true) }
+                    ?.get(null)?.toString()
+                ?: "unknown"
+        } catch (_: Throwable) {
+            "unknown"
+        }
+    }
+
+    private fun sha256OfString(text: String): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val bytes = digest.digest(text.toByteArray(Charsets.UTF_8))
+        return bytes.joinToString("") { "%02x".format(it) }
+    }
+}
