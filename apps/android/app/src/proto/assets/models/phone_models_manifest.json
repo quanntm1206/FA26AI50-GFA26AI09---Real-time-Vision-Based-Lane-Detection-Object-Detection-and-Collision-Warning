@@ -42,6 +42,17 @@
       "parity_iou_min": 0.9999911785125732,
       "raw_max_abs_diff": 0.0023040771484375,
       "parity_pass": true
+    },
+    {
+      "file": "yolov8s_a73_320_int8conv.onnx",
+      "imgsz": 320,
+      "precision": "int8 (Conv-only QDQ, static, calib A73 session 090054)",
+      "sha256": "40ba462c8ec1027835368a7b0678b3f781f0c3e3d24a1ee34406a591c5e4d0d4",
+      "bytes": 11521405,
+      "parity_vs_fp32_match_rate_iou_0_5": 0.9432624113475178,
+      "parity_boxes": 141,
+      "parity_video": "LaneTeach_20261004_111903.mp4",
+      "parity_pass": true
     }
   ],
   "note": "research prototype, not a safety system"

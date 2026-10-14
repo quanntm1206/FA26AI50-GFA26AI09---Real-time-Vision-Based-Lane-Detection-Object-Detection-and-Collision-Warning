@@ -32,8 +32,11 @@ object ThermalPolicy {
             return ThermalDecision(ThermalAction.PAUSE_INFERENCE, 0.0, Int.MAX_VALUE, "severe")
         }
         if (thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE) {
-            return ThermalDecision(ThermalAction.RUN, 5.0, 3, "moderate")
+            return ThermalDecision(ThermalAction.RUN, 3.0, 5, "moderate")
         }
-        return ThermalDecision(ThermalAction.RUN, 10.0, 2, "normal")
+        if (thermalStatus >= PowerManager.THERMAL_STATUS_LIGHT) {
+            return ThermalDecision(ThermalAction.RUN, 6.0, 3, "light")
+        }
+        return ThermalDecision(ThermalAction.RUN, 8.0, 3, "none")
     }
 }

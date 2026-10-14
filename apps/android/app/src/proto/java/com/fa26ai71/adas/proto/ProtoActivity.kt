@@ -126,6 +126,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var lastThermalLogMs = 0L
     private var lastSpeedSource: String? = null
     private var activeLaneLabel = "ufld"
+    private var detectorPrecision = "int8"
+    private var ortEp = ""
+    private var ortThreads = 2
     private var lastVideoUri: Uri? = null
     private var gpsCsv: GpsCsvSpeed? = null
     private var thermalStatus = PowerManager.THERMAL_STATUS_NONE
@@ -145,6 +148,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var lastDetMs = 0.0
     private var lastLaneMs = 0.0
     private var laneFrameCounter = 0
+    private var lastInferAtMs = 0L
     private var streamSourceIsVideo = false
     @Volatile private var lastGps: Location? = null
     @Volatile private var destroyed = false
@@ -209,6 +213,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         demoSpeedCamera = prefs().getBoolean("demo_speed_camera", false)
         laneCropTop = prefs().getFloat("lane_crop_top", 0.17f).toDouble()
         preferClrnet = prefs().getBoolean("prefer_clrnet", true)
+        detectorPrecision = prefs().getString("detector_precision", "int8") ?: "int8"
         showTraffic = prefs().getBoolean("show_traffic", false)
         listenPort = prefs().getInt("listen_port", 5601)
         simBar.progress = simSpeedKmh
@@ -301,23 +306,30 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 val names = root.getJSONArray("class_names")
                 classNames = (0 until names.length()).map { names.getString(it) }
                 Log.i("AdasProto", "loadModels: phone manifest parsed classes=${classNames.size}")
-                val models = root.getJSONArray("models")
-                var sha = ""
-                var file = "models/yolov8s_a73_320.onnx"
-                for (i in 0 until models.length()) {
-                    val m = models.getJSONObject(i)
-                    if (m.getInt("imgsz") == 320) {
-                        sha = m.getString("sha256")
-                        file = "models/" + m.getString("file")
-                    }
-                }
+                val selected = PhoneModelsManifest.selectDetector(
+                    manifestText, imgsz = 320, precision = detectorPrecision,
+                )
+                val sha = selected.sha256
+                val file = selected.assetPath
                 modelSha = sha
+                detectorPrecision = selected.precisionLabel
                 val yoloAsset = ModelAsset("yolo", file, sha, "yolov8s")
                 val tYolo = SystemClock.elapsedRealtime()
-                when (val r = ProtoOrt.openCpu(assets, yoloAsset, File(filesDir, "models"))) {
+                var openMeta: ProtoOrt.OpenMeta? = null
+                when (val r = ProtoOrt.openCpu(
+                    assets, yoloAsset, File(filesDir, "models"),
+                    intraOpThreads = 2,
+                    metaOut = { openMeta = it },
+                )) {
                     is ModelSessionOpenResult.Ready -> {
                         yoloSession = r.session
-                        Log.i("AdasProto", "loadModels: YOLO session opened in ${SystemClock.elapsedRealtime() - tYolo} ms path=$file")
+                        ortEp = openMeta?.executionProvider ?: "CPU"
+                        ortThreads = openMeta?.intraOpThreads ?: 2
+                        val loadMs = SystemClock.elapsedRealtime() - tYolo
+                        Log.i(
+                            "AdasProto",
+                            "loadModels: YOLO session opened in $loadMs ms path=$file sha=$sha prec=$detectorPrecision ep=$ortEp threads=$ortThreads",
+                        )
                         val laneManifest = assets.open("models/models_manifest.json").bufferedReader().use { it.readText() }
                         val laneAsset = DeploymentModelManifest.decodeStrict(
                             laneManifest, requiredIds = setOf("lane"), allowedIds = setOf("detector", "lane"),
@@ -486,6 +498,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val clr = android.widget.CheckBox(this).apply {
             text = "Lane model CLRNet (else UFLD)"; isChecked = preferClrnet; box.addView(this)
         }
+        box.addView(TextView(this).apply { text = "Detector precision: int8 (default) | fp32" })
+        val precFp32 = android.widget.CheckBox(this).apply {
+            text = "Use fp32 detector (default: int8)"; isChecked = detectorPrecision == "fp32"; box.addView(this)
+        }
         android.app.AlertDialog.Builder(this).setTitle("Settings").setView(box)
             .setPositiveButton("Save") { _, _ ->
                 val hp = hostPortEt.text.toString().ifBlank { "127.0.0.1:5600" }
@@ -502,6 +518,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 adverse = adv.isChecked
                 showTraffic = traffic.isChecked
                 preferClrnet = clr.isChecked
+                val prevPrec = detectorPrecision
+                detectorPrecision = if (precFp32.isChecked) "fp32" else "int8"
                 simBar.progress = simSpeedKmh
                 simLabel.text = "SIM speed $simSpeedKmh km/h"
                 prefs().edit()
@@ -515,6 +533,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     .putBoolean("demo_speed_camera", demoSpeedCamera)
                     .putBoolean("show_traffic", showTraffic)
                     .putBoolean("prefer_clrnet", preferClrnet)
+                    .putString("detector_precision", detectorPrecision)
                     .putInt("sim_speed", simSpeedKmh)
                     .apply()
                 pipeline?.setAdverse(adverse)
@@ -527,7 +546,14 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     clrnetRuntime != null -> "CLRNet"
                     else -> "none"
                 }
-                Log.i("AdasProto", "settings: lane=$activeLaneLabel cropTop=$laneCropTop demoCam=$demoSpeedCamera")
+                Log.i(
+                    "AdasProto",
+                    "settings: lane=$activeLaneLabel cropTop=$laneCropTop demoCam=$demoSpeedCamera prec=$detectorPrecision",
+                )
+                if (prevPrec != detectorPrecision) {
+                    Log.i("AdasProto", "settings: detector precision changed $prevPrec -> $detectorPrecision; reloading models")
+                    loadModels()
+                }
             }.setNegativeButton("Cancel", null).show()
     }
 
@@ -822,7 +848,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         batteryTempC = batteryTempC,
         batteryPct = batteryPct,
         throttle = lastDecision.reason,
-        modelLabel = "yolov8s 320 + $activeLaneLabel",
+        modelLabel = "yolov8s 320 $detectorPrecision + $activeLaneLabel",
+        ortEp = ortEp,
+        detectorPrecision = detectorPrecision,
+        ortThreads = ortThreads,
         notice = notice,
         noticeError = noticeError,
         hudVisible = mode != Mode.HOME,
@@ -883,6 +912,33 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 )
             }
             return
+        }
+        val fpsCap = lastDecision.targetFps
+        if (fpsCap > 0.0) {
+            val minGapMs = (1000.0 / fpsCap)
+            val nowMs = SystemClock.elapsedRealtime()
+            if (nowMs - lastInferAtMs < minGapMs) {
+                runOnUiThread {
+                    if (mode == Mode.VIDEO || mode == Mode.PC_STREAM || (mode == Mode.STREAM && streamSourceIsVideo)) {
+                        overlay.replayBackground = bitmap
+                    }
+                    overlay.state = metricsOverlay(
+                        bitmap.width, bitmap.height,
+                        speedKmh = videoReplaySpeedKmh(videoMs) ?: overlay.state.speedKmh,
+                        speedSource = lastSpeedSource ?: overlay.state.speedSource,
+                        state = overlay.state.state,
+                        tracks = overlay.state.tracks,
+                        lanes = overlay.state.lanes,
+                        leadId = overlay.state.leadId,
+                        leadHeld = overlay.state.leadHeld,
+                        requiredGapM = overlay.state.requiredGapM,
+                        rangeM = overlay.state.rangeM,
+                        marginM = overlay.state.marginM,
+                        ttcS = overlay.state.ttcS,
+                    )
+                }
+                return
+            }
         }
         if (modelsLoading) {
             val sec = ((SystemClock.elapsedRealtime() - loadStartedAt) / 1000L).toInt()
@@ -947,6 +1003,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             if (videoMs == null && demoSpeedCamera && (mode == Mode.CAMERA || mode == Mode.PC_STREAM)) {
                 pipe.setDemoSpeed(true, simSpeedKmh.toDouble())
             }
+            lastInferAtMs = SystemClock.elapsedRealtime()
             laneFrameCounter++
             val runLane = laneFrameCounter % lastDecision.laneEveryNth == 0
             val out = pipe.process(bitmap, tNs, runLane)

@@ -34,6 +34,9 @@ data class OverlayState(
     val batteryPct: Int = 0,
     val throttle: String = "",
     val modelLabel: String = "yolov8s 320",
+    val ortEp: String = "",
+    val detectorPrecision: String = "",
+    val ortThreads: Int = 0,
     val notice: String? = null,
     val noticeError: Boolean = false,
     val hudVisible: Boolean = false,
@@ -150,9 +153,10 @@ class ProtoOverlayView @JvmOverloads constructor(
             )
             canvas.drawText(hud, left + 16f, top + 48f, textPaint)
             if (s.showMetrics) {
-                val m = "in=%.1f out=%.1f det=%.0fms lane=%.0fms tot p50=%.0f p95=%.0f | %s bat=%.0fC %d%% thr=%s %s".format(
+                val m = "in=%.1f out=%.1f det=%.0fms lane=%.0fms tot p50=%.0f p95=%.0f | %s bat=%.0fC %d%% thr=%s %s | ep=%s prec=%s thrds=%d".format(
                     s.fpsIn, s.fpsOut, s.detMs, s.laneMs, s.totalP50, s.totalP95,
                     s.thermal, s.batteryTempC, s.batteryPct, s.throttle, s.modelLabel,
+                    s.ortEp, s.detectorPrecision, s.ortThreads,
                 )
                 canvas.drawText(m, left + 16f, top + 110f, small)
             }

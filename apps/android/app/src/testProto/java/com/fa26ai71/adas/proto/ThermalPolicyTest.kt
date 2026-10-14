@@ -9,15 +9,20 @@ class ThermalPolicyTest {
     fun mapsStatusToCaps() {
         val none = ThermalPolicy.decide(PowerManager.THERMAL_STATUS_NONE, 30f, 50, false)
         assertEquals(ThermalAction.RUN, none.action)
-        assertEquals(10.0, none.targetFps, 0.0)
-        assertEquals(2, none.laneEveryNth)
+        assertEquals(8.0, none.targetFps, 0.0)
+        assertEquals(3, none.laneEveryNth)
+        assertEquals("none", none.reason)
 
         val light = ThermalPolicy.decide(PowerManager.THERMAL_STATUS_LIGHT, 30f, 50, false)
-        assertEquals(10.0, light.targetFps, 0.0)
+        assertEquals(ThermalAction.RUN, light.action)
+        assertEquals(6.0, light.targetFps, 0.0)
+        assertEquals(3, light.laneEveryNth)
+        assertEquals("light", light.reason)
 
         val mod = ThermalPolicy.decide(PowerManager.THERMAL_STATUS_MODERATE, 30f, 50, false)
-        assertEquals(5.0, mod.targetFps, 0.0)
-        assertEquals(3, mod.laneEveryNth)
+        assertEquals(3.0, mod.targetFps, 0.0)
+        assertEquals(5, mod.laneEveryNth)
+        assertEquals("moderate", mod.reason)
 
         val sev = ThermalPolicy.decide(PowerManager.THERMAL_STATUS_SEVERE, 30f, 50, false)
         assertEquals(ThermalAction.PAUSE_INFERENCE, sev.action)
@@ -33,5 +38,7 @@ class ThermalPolicyTest {
 
         val charging = ThermalPolicy.decide(PowerManager.THERMAL_STATUS_NONE, 30f, 10, true)
         assertEquals(ThermalAction.RUN, charging.action)
+        assertEquals(8.0, charging.targetFps, 0.0)
+        assertEquals(3, charging.laneEveryNth)
     }
 }
