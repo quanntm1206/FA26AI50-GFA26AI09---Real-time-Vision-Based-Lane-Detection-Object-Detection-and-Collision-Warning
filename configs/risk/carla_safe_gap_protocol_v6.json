@@ -1,0 +1,31 @@
+{
+ "schema": "quan-carla-safe-gap-protocol-v6-capture",
+ "status": "locked",
+ "date": "2026-10-14",
+ "purpose": "Capture-only protocol for capture_v6: test set of configs/validation/phone_vehicle_type_protocol_v1.json (phone range with vehicle-type prior). Same scenario as v5 (Town04, camera, lead profile, sim GPS/IMU, fusion params v3) except seed, spawn points and the lead vehicle model, which varies per episode.",
+ "carla": {"version": "0.9.16", "map": "Town04", "fixed_delta_seconds": 0.05, "record_every_ticks": 2, "seed": 2035},
+ "route_rule": "skip the first 16 passing spawn points (v2-v5 used 1-16)",
+ "route_skip_first": 16,
+ "camera": {"width": 1280, "height": 720, "fov_deg": 90.0, "mount_xyz_m": [0.8, 0.0, 1.5], "pitch_deg": -3.0},
+ "ego_blueprint": "vehicle.tesla.model3",
+ "lead_blueprints": [
+  "vehicle.audi.tt",
+  "vehicle.lincoln.mkz_2020",
+  "vehicle.mini.cooper_s_2021",
+  "vehicle.nissan.patrol_2021",
+  "vehicle.jeep.wrangler_rubicon",
+  "vehicle.mercedes.sprinter",
+  "vehicle.volkswagen.t2_2021",
+  "vehicle.carlamotors.carlacola"
+ ],
+ "lead_blueprint_rule": "use each listed blueprint that exists in the server blueprint library; record the bbox extent of every used model in vehicle_bbox.json; a missing blueprint is replaced by none (episode count shrinks) and recorded in capture_report.json",
+ "episodes": "8 lead models x speeds {40, 70} km/h x gap multipliers {0.8, 1.6}; weather ClearNoon for even episode index, WetCloudyNoon (adverse) for odd -> 32 episodes, 400 recorded frames each",
+ "lead_profile": {"cruise_s": 20.0, "brake_to_kmh_delta": -20.0, "brake_decel_mps2": 3.0, "hold_s": 10.0, "episode_s": 40.0},
+ "sim_gps": "as v5 (rate 1 Hz, latencies 0/0.5/1.0 s, sigma 0.09 m/s, noise seed 2035)",
+ "sim_imu": "as v5 (seed 2035 + episode index)",
+ "fusion": "fusion_params_v3.json locked (sha256 62458a28...), not re-tuned",
+ "gt": {"speed": "norm of ego get_velocity()", "gap": "lead rear bumper minus ego front bumper along ego forward axis from actor bounding boxes (m)"},
+ "pipeline": "wt_khang_proto run_parallel.py --profile v22_pkg10, depth maps off, same as v5",
+ "one_shot": "captured once; used only as the test set of phone_vehicle_type_protocol_v1",
+ "note": "offline research analysis in simulation; not a real-vehicle safety system"
+}
