@@ -399,11 +399,14 @@ def build_predict_fn(
         # "cuda" / "cuda:0" -> "0"
         parts = device.split(":")
         dev_arg = parts[1] if len(parts) > 1 else "0"
-    backend = make_backend(model_id, dev_arg, depth_size, id_map={})
+    # the backend reports id_map[frame_id] in its payload; one synthetic frame id is enough here
+    backend = make_backend(model_id, dev_arg, depth_size, id_map={0: "kitti_depth_val"})
     info = dict(getattr(backend, "info", {}) or {})
     info["backend"] = "make_depth_backend"
 
     def predict(img_bgr: np.ndarray) -> np.ndarray:
+        import cv2
+
         infer = getattr(backend, "_infer_frame", None)
         if infer is not None:
             # Build a minimal frame-like object
@@ -411,7 +414,9 @@ def build_predict_fn(
                 pass
 
             fr = _Fr()
-            fr.image = img_bgr
+            # runtime frames are RGB (parallel_perception converts BGR->RGB before backends; the model
+            # normalises with ImageNet RGB mean/std) -> feeding BGR would bias the depth
+            fr.image = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
             fr.frame_id = 0
             payload = infer(fr)
             depth = payload["map"] if isinstance(payload, dict) else payload
