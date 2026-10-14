@@ -71,6 +71,17 @@ def cmd_make(a: argparse.Namespace) -> int:
     return 0
 
 
+def _mark(decision) -> list | None:
+    """Voted marking as [type, multiplicity]; a decision without a type (voter undecided) == no decision (phone: null)."""
+    if decision is None or getattr(decision, "type", None) is None:
+        return None
+    return [decision.type, decision.multiplicity]
+
+
+def _norm(m):
+    return None if (m is None or m[0] is None) else m
+
+
 def _providers(ort):
     if hasattr(ort, "preload_dlls"):
         ort.preload_dlls()
@@ -107,8 +118,7 @@ def cmd_pc(a: argparse.Namespace) -> int:
         mr = last.results["right"].voted if last and "right" in last.results else None
         fe = eng.update(int(it["t_ms"]) * 1_000_000, lanes, li, ri, ml, mr).to_dict()
         frames.append({"t_ms": it["t_ms"], "state": fe["position_state"],
-                       "mark_left": None if ml is None else [ml.type, ml.multiplicity],
-                       "mark_right": None if mr is None else [mr.type, mr.multiplicity]})
+                       "mark_left": _mark(ml), "mark_right": _mark(mr)})
         events += [{"kind": e["type"], "t_ms": e["timestamp_ns"] // 1_000_000} for e in fe["events"]]
     Path(a.out).write_text(json.dumps({"frames": frames, "events": events}, indent=1), encoding="utf-8")
     print(f"PC: {len(frames)} frames, {len(events)} events -> {a.out}")
@@ -154,7 +164,8 @@ def parity(phone: dict, pc: dict) -> dict:
     if [f["t_ms"] for f in pf] != [f["t_ms"] for f in cf]:
         raise SystemExit("phone and PC frame lists differ")
     n = len(cf)
-    mk_same = sum((p["mark_left"] == c["mark_left"]) + (p["mark_right"] == c["mark_right"]) for p, c in zip(pf, cf))
+    mk_same = sum((_norm(p["mark_left"]) == _norm(c["mark_left"])) + (_norm(p["mark_right"]) == _norm(c["mark_right"]))
+                  for p, c in zip(pf, cf))
     st_same = sum(p["state"] == c["state"] for p, c in zip(pf, cf))
     m = _match_events(pc["events"], phone["events"])
     denom = max(len(pc["events"]), len(phone["events"]))
