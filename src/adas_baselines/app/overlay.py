@@ -153,9 +153,15 @@ def draw(bgr: np.ndarray, result: FrameResult, gap: dict, metrics: dict) -> np.n
     mk_left = lane_events_live.get("marking_left")
     mk_right = lane_events_live.get("marking_right")
 
-    for lane in lane_row.get("lanes") or []:
+    ego_idx = lane_events_live.get("ego_idx") or [None, None]
+    for i, lane in enumerate(lane_row.get("lanes") or []):
         pts = _lane_points(lane)
-        ego_side = lane.get("ego_side") or ""
+        # ego boundaries = the lanes the marking/lane-events engine used (same source as the voted marking);
+        # backend ego_side only when the engine has none
+        if ego_idx[0] is not None or ego_idx[1] is not None:
+            ego_side = "left" if i == ego_idx[0] else "right" if i == ego_idx[1] else ""
+        else:
+            ego_side = lane.get("ego_side") or ""
         if ego_side == "left":
             _draw_ego_boundary(img, pts, mk_left)
         elif ego_side == "right":

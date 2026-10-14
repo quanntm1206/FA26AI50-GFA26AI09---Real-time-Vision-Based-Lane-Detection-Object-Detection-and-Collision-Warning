@@ -22,6 +22,8 @@ def load_gps(path: Path) -> list[dict]:
     rows = []
     with path.open(encoding="utf-8", newline="") as f:
         for r in csv.DictReader(f):
+            if not (r.get("video_ms") or "").strip() or not (r.get("speed_mps") or "").strip():
+                continue  # fix logged outside the recording / without speed: no video time to align
             rows.append({
                 "elapsed_ns": int(float(r["elapsed_ns"])),
                 "video_ms": float(r["video_ms"]),
@@ -119,6 +121,12 @@ def main(argv: list[str] | None = None) -> int:
     end_ms = start_ms + float(args.duration_s) * 1000.0
     if start_ms > 0:
         cap.set(cv2.CAP_PROP_POS_MSEC, start_ms)
+        # skip sensor history before the window (keep 2 s for the speed filter): one message with minutes of
+        # IMU samples exceeds the server's frame-header limit and the connection is dropped
+        while gps_i < len(gps_rows) and gps_rows[gps_i]["video_ms"] < start_ms - 2000.0:
+            gps_i += 1
+        while imu_i < len(imu_rows) and imu_rows[imu_i].get("_video_ms", 0) < start_ms - 2000.0:
+            imu_i += 1
 
     frame_period = 1.0 / max(float(args.fps), 1e-3)
     frame_id = 0

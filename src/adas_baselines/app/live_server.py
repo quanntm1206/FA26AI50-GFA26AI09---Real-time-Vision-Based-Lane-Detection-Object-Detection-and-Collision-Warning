@@ -229,6 +229,7 @@ class LiveApp:
         self._last_marking_frame = None  # MarkingFrame | None
         self._latest_lane_events_dict: dict = {}
         self._latest_marking_voted: dict = {}
+        self._latest_ego_idx: tuple[int, int] | None = None
         self._lane_event_history: deque = deque(maxlen=10)
         self._banner_text: str | None = None
         self._banner_until_ns: float = 0.0
@@ -270,6 +271,7 @@ class LiveApp:
         self._last_marking_frame = None
         self._latest_lane_events_dict = {}
         self._latest_marking_voted = {}
+        self._latest_ego_idx = None
         self._lane_event_history.clear()
         self._banner_text = None
         self._banner_until_ns = 0.0
@@ -402,7 +404,10 @@ class LiveApp:
         if left_idx < 0 or right_idx < 0:
             left_idx, right_idx = _ego_indices_from_row(lane_row)
         if left_idx < 0 or right_idx < 0:
+            self._latest_ego_idx = None
             return None
+        # overlay styles these two lanes by voted marking (backend lane rows carry no ego_side)
+        self._latest_ego_idx = (int(left_idx), int(right_idx))
 
         # Get voted marking decisions
         mk_left: MarkDecision | None = None
@@ -541,6 +546,7 @@ class LiveApp:
                 "position_state": lev.get("position_state"),
                 "marking_left": self._latest_marking_voted.get("left"),
                 "marking_right": self._latest_marking_voted.get("right"),
+                "ego_idx": list(self._latest_ego_idx) if self._latest_ego_idx else None,
                 "last_event": last_event,
                 "events": list(self._lane_event_history),
                 "banner_text": self._banner_text if banner_active else None,

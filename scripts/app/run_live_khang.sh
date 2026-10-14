@@ -48,4 +48,5 @@ EOF
 echo "RUN_DIR $RUN"
 cd "$PKG/runtime"
 exec "$PY" -m adas_baselines.app.live_server --backend khang --tcp-port "$TCP" --http-port "$HTTP" \
-  --record-dir "${RECORD_DIR:-/mnt/c/adas_demo/sessions}" --khang-args "$ARGS"
+  --record-dir "${RECORD_DIR:-/mnt/c/adas_demo/sessions}" --khang-args "$ARGS" \
+  --marking-onnx "${MARKING_ONNX:-$QUAN_LANE_ARTIFACTS/ed_phone_marking_20261003/marking_c16_ensemble.onnx}"
