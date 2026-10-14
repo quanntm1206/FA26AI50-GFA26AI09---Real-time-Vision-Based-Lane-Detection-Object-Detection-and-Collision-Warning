@@ -165,7 +165,8 @@ def crop_v1(img_rgb: np.ndarray, box: Sequence[float]) -> np.ndarray | None:
     s = IMGSZ / float(min(cw, ch))
     new_w = int(round(cw * s))
     new_h = int(round(ch * s))
-    resized = bilinear_resize(crop, new_w, new_h)
+    # float resize (no uint8 rounding) — the Kotlin VehicleTypeCropV1 keeps float values too
+    resized = bilinear_resize(crop.astype(np.float64), new_w, new_h)
     # centre crop 224x224
     off_x = int(math.floor((new_w - IMGSZ) / 2.0))
     off_y = int(math.floor((new_h - IMGSZ) / 2.0))
