@@ -29,6 +29,8 @@ import java.security.MessageDigest
  */
 class BenchRunner(
     private val context: Context,
+    /** Detector precision: "int8" (live default, parity gate) or "fp32" (diagnostic only). */
+    private val precision: String = "int8",
     private val onProgress: (index: Int, total: Int, module: String, thermal: Int) -> Unit = { _, _, _, _ -> },
 ) {
     private val tag = "AdasBench"
@@ -51,7 +53,7 @@ class BenchRunner(
         require(manifest.set == setName) {
             "manifest set=${manifest.set} does not match --es set=$setName"
         }
-        val outDir = File(context.filesDir, "bench_out/$setName")
+        val outDir = File(context.filesDir, if (precision == "int8") "bench_out/$setName" else "bench_out/${setName}_$precision")
         outDir.mkdirs()
         File(outDir, "DONE").delete()
         BenchResultWriter.writeProgress(outDir, 0, manifest.items.size)
@@ -87,6 +89,7 @@ class BenchRunner(
             .put("models", loadedModels)
             .put("ort_version", ortVersion())
             .put("intra_op_threads", intraOpThreads)
+            .put("detector_precision", precision)
             .put("start_time_ms", startMs)
             .put("end_time_ms", endMs)
             .put("item_count", manifest.items.size)
@@ -235,7 +238,7 @@ class BenchRunner(
         val root = JSONObject(manifestText)
         val namesArr = root.getJSONArray("class_names")
         val classNames = (0 until namesArr.length()).map { namesArr.getString(it) }
-        val selected = PhoneModelsManifest.selectDetector(manifestText, imgsz = 320, precision = "int8")
+        val selected = PhoneModelsManifest.selectDetector(manifestText, imgsz = 320, precision = precision)
         val yoloAsset = ModelAsset("yolo", selected.assetPath, selected.sha256, "yolov8s")
         var openMeta: ProtoOrt.OpenMeta? = null
         when (

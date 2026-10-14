@@ -86,7 +86,8 @@ data class BenchManifest(
                 }
             }
             if (BenchTask.RANGE in tasks) {
-                require(rangeBoxes.isNotEmpty()) {
+                // An empty list is valid (image with no eligible GT box); only a missing key is an error.
+                require(o.has("range_boxes")) {
                     "items[$index]: range task requires range_boxes"
                 }
                 require(fy != null && fy > 0.0) {

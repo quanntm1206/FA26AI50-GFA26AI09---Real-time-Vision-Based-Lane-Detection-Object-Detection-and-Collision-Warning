@@ -56,7 +56,8 @@ class BenchActivity : Activity() {
         statusView.text = "Bench set=$setName\nloading…"
         executor.execute {
             try {
-                BenchRunner(this) { index, total, module, thermal ->
+                val precision = intent?.getStringExtra("precision")?.trim()?.ifEmpty { null } ?: "int8"
+                BenchRunner(this, precision) { index, total, module, thermal ->
                     runOnUiThread {
                         statusView.text =
                             "Bench $index/$total\nmodule=$module\nthermal=${thermalName(thermal)}"

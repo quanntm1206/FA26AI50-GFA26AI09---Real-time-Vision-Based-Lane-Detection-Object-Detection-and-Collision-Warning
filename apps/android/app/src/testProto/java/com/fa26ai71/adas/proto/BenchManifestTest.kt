@@ -61,5 +61,10 @@ class BenchManifestTest {
         } catch (e: IllegalArgumentException) {
             assertTrue(e.message!!.contains("range_boxes"))
         }
+        // empty range_boxes (no eligible GT box in the image) is valid
+        val empty = BenchManifest.parse(
+            """{"set":"s","items":[{"id":"a","file":"f.png","tasks":["range"],"fy":721.5,"range_boxes":[]}]}""",
+        )
+        assertTrue(empty.items.single().rangeBoxes.isEmpty())
     }
 }
