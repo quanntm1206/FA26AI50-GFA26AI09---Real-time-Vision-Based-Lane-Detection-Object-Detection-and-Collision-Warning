@@ -236,6 +236,11 @@ def build_episodes(
             "pred_range_m": pred_range,
             "pred_range_sigma_m": pred_sigma,
             "weather_adverse": bool(fr.get("weather_adverse", False)),
+            # additive (validation v1): identify the selected lead so per-cue / phone-replica ranges can be joined
+            "frame_id": fid,
+            "lead_track_id": None if lead is None else lead.get("track_id"),
+            "lead_class": None if lead is None else lead.get("broad_class"),
+            "lead_size_cue_m": None if lead is None else ((lead.get("cues") or {}).get("size") or {}).get("value_m"),
             "note": NOTE,
         })
     return out
