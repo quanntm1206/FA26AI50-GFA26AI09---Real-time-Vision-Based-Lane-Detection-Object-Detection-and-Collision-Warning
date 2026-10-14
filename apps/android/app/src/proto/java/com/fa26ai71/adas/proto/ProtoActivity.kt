@@ -55,6 +55,7 @@ import com.fa26ai71.adas.inference.ModelSessionOpenResult
 import com.fa26ai71.adas.inference.OnnxSessionFactory
 import com.fa26ai71.adas.inference.UfldLaneRuntime
 import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import com.fa26ai71.adas.marking.MarkingRuntime
 import com.fa26ai71.adas.runtime.ThermalMonitor
 import org.json.JSONArray
 import org.json.JSONObject
@@ -124,6 +125,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var vehicleTypeOn = true
     private var vehicleTypeAvailable = false
     private var vtClassifier: VehicleTypeClassifier? = null
+    private var markingRuntime: MarkingRuntime? = null
+    private var markingSession: AutoCloseable? = null
+    private var cameraProfileBase: CameraProfile? = null
+    private var laneEventsOn = true
+    private var lastLaneStateLogged: String? = null
+    private var laneBannerText: String? = null
+    private var laneBannerUntilMs = 0L
     private var showTraffic = false
     private var listenPort = 5601
     private var lastThermalLogMs = 0L
@@ -222,6 +230,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         detectorPrecision = prefs().getString("detector_precision", "int8") ?: "int8"
         vehicleTypeAvailable = VehicleTypeClassifier.assetsPresent(assets)
         vehicleTypeOn = prefs().getBoolean("vehicle_type_on", vehicleTypeAvailable)
+        laneEventsOn = prefs().getBoolean("lane_events_on", true)
         showTraffic = prefs().getBoolean("show_traffic", false)
         listenPort = prefs().getInt("listen_port", 5601)
         simBar.progress = simSpeedKmh
@@ -420,6 +429,33 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                             "AdasProto",
                             "loadModels: vehicle_type available=$vehicleTypeAvailable on=$vehicleTypeOn",
                         )
+                        runCatching { markingSession?.close() }
+                        markingSession = null
+                        markingRuntime = null
+                        val markAsset = ModelAsset(
+                            "marking",
+                            AdasPipeline.MARKING_ASSET,
+                            AdasPipeline.MARKING_SHA256,
+                            "c16-ensemble",
+                        )
+                        when (val mr = OnnxSessionFactory.open(assets, markAsset, File(filesDir, "models"))) {
+                            is ModelSessionOpenResult.Ready -> {
+                                markingSession = mr.session
+                                markingRuntime = MarkingRuntime(mr.session)
+                                Log.i("AdasProto", "loadModels: MarkingRuntime ready")
+                            }
+                            is ModelSessionOpenResult.Unavailable -> {
+                                Log.w("AdasProto", "loadModels: marking unavailable ${mr.reasonCode} ${mr.detail}")
+                            }
+                        }
+                        cameraProfileBase = runCatching {
+                            CameraProfileIo.fromJson(
+                                assets.open(CameraProfileIo.BUNDLED_ASSET).bufferedReader().use { it.readText() },
+                            )
+                        }.onFailure {
+                            Log.w("AdasProto", "loadModels: camera profile missing: ${it.message}")
+                        }.getOrNull()
+                        val laneEngine = cameraProfileBase?.let { LaneEventEngine(it) }
                         pipeline = AdasPipeline(
                             YoloDetector(r.session, classNames, 320),
                             laneRuntime,
@@ -436,6 +472,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                             demoSpeedKmh = simSpeedKmh.toDouble(),
                             vehicleTypeOn = vehicleTypeOn && vehicleTypeAvailable,
                             vtVoter = vtVoter,
+                            markingRuntime = markingRuntime,
+                            laneEventEngine = laneEngine,
+                            laneEventsOn = laneEventsOn,
                         )
                         modelsReady = true
                         modelsLoading = false
@@ -551,6 +590,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             isEnabled = vehicleTypeAvailable
             box.addView(this)
         }
+        val laneEvToggle = android.widget.CheckBox(this).apply {
+            text = "Lane marking + crossing events"
+            isChecked = laneEventsOn
+            box.addView(this)
+        }
         box.addView(TextView(this).apply { text = "Detector precision: int8 (default) | fp32" })
         val precFp32 = android.widget.CheckBox(this).apply {
             text = "Use fp32 detector (default: int8)"; isChecked = detectorPrecision == "fp32"; box.addView(this)
@@ -572,6 +616,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 showTraffic = traffic.isChecked
                 preferClrnet = clr.isChecked
                 vehicleTypeOn = vtToggle.isChecked && vehicleTypeAvailable
+                laneEventsOn = laneEvToggle.isChecked
                 val prevPrec = detectorPrecision
                 detectorPrecision = if (precFp32.isChecked) "fp32" else "int8"
                 simBar.progress = simSpeedKmh
@@ -588,6 +633,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     .putBoolean("show_traffic", showTraffic)
                     .putBoolean("prefer_clrnet", preferClrnet)
                     .putBoolean("vehicle_type_on", vehicleTypeOn)
+                    .putBoolean("lane_events_on", laneEventsOn)
                     .putString("detector_precision", detectorPrecision)
                     .putInt("sim_speed", simSpeedKmh)
                     .apply()
@@ -595,6 +641,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 pipeline?.setCropTopFraction(laneCropTop)
                 pipeline?.setPreferClrnet(preferClrnet)
                 pipeline?.setVehicleTypeOn(vehicleTypeOn && vehicleTypeAvailable)
+                pipeline?.setLaneEventsOn(laneEventsOn)
                 pipeline?.setDemoSpeed(demoSpeedCamera && (mode == Mode.CAMERA || mode == Mode.PC_STREAM), simSpeedKmh.toDouble())
                 activeLaneLabel = when {
                     preferClrnet && clrnetRuntime != null -> "CLRNet"
@@ -883,6 +930,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         laneMs: Double = lastLaneMs,
         totalP50: Double = 0.0,
         totalP95: Double = 0.0,
+        egoMarks: List<EgoMarkStyle> = emptyList(),
+        laneState: String? = null,
+        laneBanner: String? = null,
     ): OverlayState = OverlayState(
         lanes = lanes,
         tracks = tracks,
@@ -917,6 +967,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         srcW = srcW,
         srcH = srcH,
         fitCenter = mode == Mode.VIDEO || mode == Mode.PC_STREAM,
+        egoMarks = egoMarks,
+        laneState = laneState,
+        laneBanner = laneBanner,
     )
 
     private fun videoReplaySpeedKmh(videoMs: Long?): Double? {
@@ -1070,6 +1123,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             lastInferAtMs = SystemClock.elapsedRealtime()
             laneFrameCounter++
             val runLane = laneFrameCounter % lastDecision.laneEveryNth == 0
+            cameraProfileBase?.scaledToFrame(bitmap.width, bitmap.height)?.let { scaled ->
+                pipe.updateLaneCameraProfile(scaled)
+            }
             val out = pipe.process(bitmap, tNs, runLane)
             lastDetMs = out.detMs
             lastLaneMs = out.laneMs
@@ -1087,11 +1143,34 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 runLogger?.event(tNs, "state", out.assessment.state)
                 lastStateLogged = out.assessment.state
             }
+            val le = out.laneEvents
+            val mk = out.marking
+            val markLeft = LaneEventsGeom.markingLabel(mk?.left?.voted)
+            val markRight = LaneEventsGeom.markingLabel(mk?.right?.voted)
+            val laneEventKinds = le?.events?.joinToString("|") { it.kind }.orEmpty()
+            if (le != null && le.heldState != lastLaneStateLogged) {
+                runLogger?.event(tNs, "lane_state", le.heldState)
+                lastLaneStateLogged = le.heldState
+                if (le.heldState.startsWith("NEAR_") || le.heldState.startsWith("CROSSING_")) {
+                    laneBannerText = le.heldState
+                    laneBannerUntilMs = SystemClock.elapsedRealtime() + (LaneEventsGeom.BANNER_S * 1000).toLong()
+                }
+            }
+            le?.events?.forEach { ev ->
+                runLogger?.event(tNs, "lane_event", "${ev.kind};${ev.side};${ev.severity}")
+                laneBannerText = ev.kind
+                laneBannerUntilMs = SystemClock.elapsedRealtime() + (LaneEventsGeom.BANNER_S * 1000).toLong()
+            }
+            val bannerNow = if (SystemClock.elapsedRealtime() <= laneBannerUntilMs) laneBannerText else null
             runLogger?.metric(
                 listOf(
                     tNs, frameId.get(), out.detMs, out.laneMs, out.totalMs,
                     out.speedMps ?: "", out.lead?.rangeM ?: "", out.assessment.state, out.ttcS ?: "",
                     out.vtLabel ?: "", out.vtConf ?: "", out.vtMs,
+                    markLeft, markRight,
+                    le?.marginLeftM ?: "", le?.marginRightM ?: "",
+                    le?.heldState ?: "", laneEventKinds,
+                    out.markMs, out.laneEventsMs,
                 ).joinToString(","),
             )
             val sorted = totalMsHist.sorted()
@@ -1099,6 +1178,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             if (out.laneModel.isNotBlank() && out.laneModel != "none") {
                 activeLaneLabel = out.laneModel
             }
+            val egoMarks = buildEgoMarks(out)
             val ov = metricsOverlay(
                 srcW = bitmap.width,
                 srcH = bitmap.height,
@@ -1117,6 +1197,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 laneMs = out.laneMs,
                 totalP50 = percentile(sorted, 0.50),
                 totalP95 = percentile(sorted, 0.95),
+                egoMarks = egoMarks,
+                laneState = le?.heldState,
+                laneBanner = bannerNow,
             )
             runOnUiThread { overlay.state = ov }
         } catch (t: Throwable) {
@@ -1337,6 +1420,24 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }
     }
 
+    private fun buildEgoMarks(out: PipelineOutput): List<EgoMarkStyle> {
+        val le = out.laneEvents ?: return emptyList()
+        val mk = out.marking
+        val marks = ArrayList<EgoMarkStyle>(2)
+        fun side(idx: Int?, voted: com.fa26ai71.adas.marking.MarkDecision?) {
+            if (idx == null || idx !in out.lanes.indices) return
+            marks += EgoMarkStyle(
+                points = out.lanes[idx],
+                type = voted?.type,
+                multiplicity = voted?.multiplicity,
+                color = voted?.color,
+            )
+        }
+        side(le.egoLeftIdx, mk?.left?.voted)
+        side(le.egoRightIdx, mk?.right?.voted)
+        return marks
+    }
+
     private fun stopCaptureOnly() {
         videoReplay?.stop(); videoReplay = null
         cameraProvider?.unbindAll()
@@ -1381,6 +1482,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         thermalMonitor?.stop()
         runCatching { unregisterReceiver(batteryReceiver) }
         yoloSession?.close()
+        runCatching { markingSession?.close() }
+        markingSession = null
+        markingRuntime = null
         laneRuntime = null
         clrnetRuntime = null
         analysisExecutor.shutdownNow()

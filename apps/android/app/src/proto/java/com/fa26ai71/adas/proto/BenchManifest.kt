@@ -8,6 +8,7 @@ enum class BenchTask(val wire: String) {
     LANE_UFLD("lane_ufld"),
     RANGE("range"),
     VTYPE("vtype"),
+    LANE_EVENTS("lane_events"),
     ;
 
     companion object {
@@ -40,11 +41,13 @@ data class BenchItem(
     val fy: Double? = null,
     val rangeBoxes: List<BenchRangeBox> = emptyList(),
     val vtBoxes: List<BenchVtBox> = emptyList(),
+    val tMs: Long? = null,
 )
 
 data class BenchManifest(
     val set: String,
     val items: List<BenchItem>,
+    val cameraProfile: CameraProfile? = null,
 ) {
     companion object {
         fun parse(json: String): BenchManifest {
@@ -58,7 +61,15 @@ data class BenchManifest(
             for (i in 0 until arr.length()) {
                 items.add(parseItem(arr.getJSONObject(i), i))
             }
-            return BenchManifest(set, items)
+            val cam = if (root.has("camera_profile") && !root.isNull("camera_profile")) {
+                CameraProfileIo.fromJson(root.getJSONObject("camera_profile"))
+            } else {
+                null
+            }
+            if (items.any { BenchTask.LANE_EVENTS in it.tasks }) {
+                require(cam != null) { "lane_events task requires camera_profile" }
+            }
+            return BenchManifest(set, items, cam)
         }
 
         private fun parseItem(o: JSONObject, index: Int): BenchItem {
@@ -74,6 +85,10 @@ data class BenchManifest(
                 tasks.add(BenchTask.fromWire(tasksArr.getString(t)))
             }
             val fy = if (o.has("fy") && !o.isNull("fy")) o.getDouble("fy") else null
+            val tMs = when {
+                o.has("t_ms") && !o.isNull("t_ms") -> o.getLong("t_ms")
+                else -> null
+            }
             val rangeBoxes = ArrayList<BenchRangeBox>()
             if (o.has("range_boxes") && !o.isNull("range_boxes")) {
                 val boxes = o.getJSONArray("range_boxes")
@@ -131,7 +146,10 @@ data class BenchManifest(
                     "items[$index]: vtype task requires vt_boxes"
                 }
             }
-            return BenchItem(id, file, tasks, fy, rangeBoxes, vtBoxes)
+            if (BenchTask.LANE_EVENTS in tasks) {
+                require(tMs != null) { "items[$index]: lane_events task requires t_ms" }
+            }
+            return BenchItem(id, file, tasks, fy, rangeBoxes, vtBoxes, tMs)
         }
     }
 }

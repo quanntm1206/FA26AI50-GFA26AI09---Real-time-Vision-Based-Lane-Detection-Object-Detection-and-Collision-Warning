@@ -20,6 +20,8 @@ import com.fa26ai71.adas.inference.OnnxSessionFactory
 import com.fa26ai71.adas.inference.UfldDecodeMode
 import com.fa26ai71.adas.inference.UfldLaneRuntime
 import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import com.fa26ai71.adas.marking.MarkingRuntime
+import com.fa26ai71.adas.teach.CropSpec
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -47,9 +49,14 @@ class BenchRunner(
     private var sizePrior: RangeSizePrior? = null
     private var vtClassifier: VehicleTypeClassifier? = null
     private var vtManifestText: String? = null
+    private var markingRuntime: MarkingRuntime? = null
+    private var laneEventEngine: LaneEventEngine? = null
+    private var laneEventsProduceCount = 0L
+    private var lastBenchMarking: com.fa26ai71.adas.marking.MarkingFrame? = null
     private val openSessions = ArrayList<InferenceSession>()
     private var intraOpThreads = 2
     private val loadedModels = JSONArray()
+    private val cropTopFraction = 0.17
 
     fun run(setName: String) {
         val benchRoot = File(context.filesDir, "bench/$setName")
@@ -66,6 +73,11 @@ class BenchRunner(
 
         val startMs = System.currentTimeMillis()
         openModels()
+        // ONE pipeline state across lane_events items (CLRNet → marking every 3rd → LaneEvents).
+        laneEventsProduceCount = 0L
+        lastBenchMarking = null
+        laneEventEngine = manifest.cameraProfile?.let { LaneEventEngine(it) }
+        laneEventEngine?.reset()
         val itemsOut = JSONArray()
         var ok = 0
         var err = 0
@@ -76,7 +88,7 @@ class BenchRunner(
                 val total = manifest.items.size
                 onProgress(idx, total, item.tasks.firstOrNull()?.wire ?: "?", currentThermalStatus())
                 val pausedS = BenchThermalGuard.awaitBelowSevere(::currentThermalStatus)
-                val row = runItem(benchRoot, outDir, item, pausedS) { module ->
+                val row = runItem(benchRoot, outDir, item, pausedS, manifest) { module ->
                     onProgress(idx, total, module, currentThermalStatus())
                 }
                 if (row.has("error") && !row.isNull("error")) err++ else ok++
@@ -85,6 +97,8 @@ class BenchRunner(
             }
         } finally {
             closeModels()
+            laneEventEngine = null
+            lastBenchMarking = null
         }
 
         val endMs = System.currentTimeMillis()
@@ -122,6 +136,7 @@ class BenchRunner(
         outDir: File,
         item: BenchItem,
         pausedS: Double,
+        manifest: BenchManifest,
         onModule: (String) -> Unit,
     ): JSONObject {
         val row = JSONObject()
@@ -132,6 +147,7 @@ class BenchRunner(
             .put("thermal_status", currentThermalStatus())
             .put("battery_temp_c", batteryTempC())
             .put("paused_s", pausedS)
+        item.tMs?.let { row.put("t_ms", it) }
         try {
             val needsBitmap = item.tasks.any { it != BenchTask.RANGE }
             val bitmap = if (needsBitmap) {
@@ -148,6 +164,10 @@ class BenchRunner(
                         BenchTask.LANE_UFLD -> row.put("lane_ufld", runUfld(bitmap!!, outDir, item.id))
                         BenchTask.RANGE -> row.put("range", runRange(item))
                         BenchTask.VTYPE -> row.put("vtype", runVtype(bitmap!!, item))
+                        BenchTask.LANE_EVENTS -> row.put(
+                            "lane_events",
+                            runLaneEvents(bitmap!!, item, manifest.cameraProfile!!),
+                        )
                     }
                 }
             } finally {
@@ -198,6 +218,89 @@ class BenchRunner(
             .put("lanes", lanesToJson(lanes.map { ln -> ln.map { p -> p.x.toDouble() to p.y.toDouble() } }))
             .put("infer_ms", runtime.lastInferMs)
             .put("total_ms", totalMs)
+    }
+
+    /**
+     * Ordered bench task: CLRNet (app crop) → marking every 3rd item → LaneEventEngine.
+     * State is held on the runner across items.
+     */
+    private fun runLaneEvents(bitmap: Bitmap, item: BenchItem, profile: CameraProfile): JSONObject {
+        val runtime = clrnet ?: error("CLRNet not loaded")
+        val mkRt = markingRuntime ?: error("MarkingRuntime not loaded")
+        val eng = laneEventEngine ?: error("LaneEventEngine not ready")
+        eng.setProfile(profile)
+
+        val crop = CropSpec(bitmap.width, bitmap.height, cropTopFraction)
+        val rect = Rect(0, crop.top, bitmap.width, crop.bottom)
+        val tLane0 = System.nanoTime()
+        val lanesPt = runtime.run(bitmap, rect, extras.resize)
+        val laneMs = (System.nanoTime() - tLane0) / 1e6
+        laneEventsProduceCount++
+
+        var markMs = 0.0
+        if ((laneEventsProduceCount - 1L) % 3L == 0L) {
+            val argb = IntArray(bitmap.width * bitmap.height)
+            bitmap.getPixels(argb, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+            val mk = mkRt.process(argb, bitmap.width, bitmap.height, lanesPt)
+            lastBenchMarking = mk
+            markMs = mk.ms
+        } else {
+            markMs = lastBenchMarking?.ms ?: 0.0
+        }
+        val mk = lastBenchMarking
+        val tNs = (item.tMs ?: 0L) * 1_000_000L
+        val le = eng.update(
+            tNs = tNs,
+            lanes = lanesPt,
+            imageW = bitmap.width,
+            imageH = bitmap.height,
+            markingLeft = mk?.left?.voted,
+            markingRight = mk?.right?.voted,
+        )
+
+        fun sideJson(side: com.fa26ai71.adas.marking.SideResult?): JSONObject {
+            if (side == null) return JSONObject()
+            fun dec(d: com.fa26ai71.adas.marking.MarkDecision?) = JSONObject()
+                .put("type", d?.type)
+                .put("multiplicity", d?.multiplicity)
+                .put("color", d?.color)
+                .put("reason", d?.reason)
+            return JSONObject()
+                .put("frame", dec(side.frame))
+                .put("voted", dec(side.voted))
+        }
+
+        val events = JSONArray()
+        for (ev in le.events) {
+            events.put(
+                JSONObject()
+                    .put("kind", ev.kind)
+                    .put("t_ns", ev.tNs)
+                    .put("side", ev.side)
+                    .put("severity", ev.severity),
+            )
+        }
+        fun fitJson(f: BoundaryFit?) = if (f == null) JSONObject.NULL else JSONObject()
+            .put("y_at_5m", f.yAt5m)
+            .put("slope", f.slope)
+            .put("n_points", f.nPoints)
+
+        return JSONObject()
+            .put("t_ms", item.tMs)
+            .put("lanes", lanesToJson(lanesPt.map { ln -> ln.map { p -> p.x to p.y } }))
+            .put("marking_left", sideJson(mk?.left))
+            .put("marking_right", sideJson(mk?.right))
+            .put("margin_left_m", le.marginLeftM ?: JSONObject.NULL)
+            .put("margin_right_m", le.marginRightM ?: JSONObject.NULL)
+            .put("raw_state", le.rawState)
+            .put("held_state", le.heldState)
+            .put("left_fit", fitJson(le.leftFit))
+            .put("right_fit", fitJson(le.rightFit))
+            .put("events", events)
+            .put("lane_ms", laneMs)
+            .put("mark_ms", markMs)
+            .put("lane_events_ms", le.ms)
+            .put("clrnet_infer_ms", runtime.lastInferMs)
     }
 
     private fun runUfld(bitmap: Bitmap, outDir: File, itemId: String): JSONObject {
@@ -418,6 +521,24 @@ class BenchRunner(
                 Log.w(tag, "CLRNet unavailable ${cr.reasonCode} ${cr.detail}")
         }
 
+        val markAsset = ModelAsset(
+            "marking",
+            AdasPipeline.MARKING_ASSET,
+            AdasPipeline.MARKING_SHA256,
+            "c16-ensemble",
+        )
+        when (val mr = OnnxSessionFactory.open(assets, markAsset, modelDir)) {
+            is ModelSessionOpenResult.Ready -> {
+                openSessions.add(mr.session)
+                markingRuntime = MarkingRuntime(mr.session)
+                loadedModels.put(
+                    BenchResultWriter.modelEntry("marking", markAsset.assetPath, AdasPipeline.MARKING_SHA256),
+                )
+            }
+            is ModelSessionOpenResult.Unavailable ->
+                Log.w(tag, "Marking unavailable ${mr.reasonCode} ${mr.detail}")
+        }
+
         val priorText = assets.open("size_prior_v1.json").bufferedReader().use { it.readText() }
         sizePrior = RangeSizePrior.fromJson(priorText)
         loadedModels.put(
@@ -446,6 +567,7 @@ class BenchRunner(
         ufld = null
         clrnet = null
         sizePrior = null
+        markingRuntime = null
         runCatching { vtClassifier?.close() }
         vtClassifier = null
         for (s in openSessions.asReversed()) {

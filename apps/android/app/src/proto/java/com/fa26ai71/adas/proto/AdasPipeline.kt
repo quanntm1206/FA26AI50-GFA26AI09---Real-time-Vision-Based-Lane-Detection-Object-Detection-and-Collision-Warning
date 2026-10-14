@@ -5,7 +5,10 @@ import android.graphics.Rect
 import android.util.Log
 import com.fa26ai71.adas.inference.UfldLaneRuntime
 import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import com.fa26ai71.adas.marking.MarkingFrame
+import com.fa26ai71.adas.marking.MarkingRuntime
 import com.fa26ai71.adas.teach.CropSpec
+import com.fa26ai71.adas.teach.Pt
 import java.util.ArrayDeque
 
 data class PipelineOutput(
@@ -25,6 +28,10 @@ data class PipelineOutput(
     val vtLabel: String? = null,
     val vtConf: Double? = null,
     val vtMs: Double = 0.0,
+    val marking: MarkingFrame? = null,
+    val laneEvents: FrameLaneEvents? = null,
+    val markMs: Double = 0.0,
+    val laneEventsMs: Double = 0.0,
 )
 
 class AdasPipeline(
@@ -43,6 +50,9 @@ class AdasPipeline(
     private var demoSpeedKmh: Double = 0.0,
     private var vehicleTypeOn: Boolean = false,
     private var vtVoter: VehicleTypeTrackVoter? = null,
+    private var markingRuntime: MarkingRuntime? = null,
+    private var laneEventEngine: LaneEventEngine? = null,
+    private var laneEventsOn: Boolean = true,
 ) {
     private val tracker = SimpleTracker()
     private val leadHold = LeadHold()
@@ -59,6 +69,12 @@ class AdasPipeline(
     private var simSpeedMps: Double? = null
     private var activeLaneModel: String = "none"
     private var lastLanes: List<List<Pair<Float, Float>>> = emptyList()
+    private var laneProduceCount = 0L
+    private var lastMarking: MarkingFrame? = null
+    private var lastMarkMs = 0.0
+    private var cachedArgb: IntArray? = null
+    private var cachedArgbW = 0
+    private var cachedArgbH = 0
 
     fun setAdverse(v: Boolean) { adverse = v }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
@@ -76,6 +92,20 @@ class AdasPipeline(
         ufldRuntime = ufld
         clrnetRuntime = clrnet
     }
+    fun setMarkingRuntime(rt: MarkingRuntime?) {
+        markingRuntime = rt
+        lastMarking = null
+        laneProduceCount = 0L
+    }
+    fun setLaneEventEngine(engine: LaneEventEngine?) {
+        laneEventEngine = engine
+        engine?.reset()
+    }
+    fun setLaneEventsOn(v: Boolean) { laneEventsOn = v }
+    fun updateLaneCameraProfile(profile: CameraProfile) {
+        laneEventEngine?.setProfile(profile)
+    }
+    fun lastMarkingFrame(): MarkingFrame? = lastMarking
     fun activeLaneModel(): String = activeLaneModel
     fun fusedSpeedMps(): Double? = if (simActive) simSpeedMps else kf.speed()
     fun fusedSpeedSigmaMps(): Double? =
@@ -159,7 +189,10 @@ class AdasPipeline(
             }
         }
         var laneMs = 0.0
+        var markMs = 0.0
+        var laneEventsMs = 0.0
         var lanes: List<List<Pair<Float, Float>>> = emptyList()
+        var laneEvents: FrameLaneEvents? = null
         if (runLane) {
             val crop = CropSpec(bitmap.width, bitmap.height, cropTopFraction)
             val rect = Rect(0, crop.top, bitmap.width, crop.bottom)
@@ -184,14 +217,44 @@ class AdasPipeline(
             }
             laneMs = (System.nanoTime() - lt0) / 1e6
             lastLanes = lanes
+            laneProduceCount++
             if (frameIndex < 3L) {
                 Log.i(
                     "AdasProto",
                     "lane model=$activeLaneModel cropTop=${crop.top} cropH=${crop.cropHeight} nLanes=${lanes.size}",
                 )
             }
+            val mkRt = markingRuntime
+            if (mkRt != null && laneEventsOn && (laneProduceCount - 1L) % 3L == 0L) {
+                val argb = pixelsOf(bitmap)
+                val pts = lanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } }
+                val mk = mkRt.process(argb, bitmap.width, bitmap.height, pts)
+                lastMarking = mk
+                lastMarkMs = mk.ms
+                markMs = mk.ms
+            } else {
+                markMs = lastMarkMs
+            }
         } else {
             lanes = lastLanes
+            markMs = lastMarkMs
+        }
+        if (laneEventsOn) {
+            val eng = laneEventEngine
+            if (eng != null) {
+                val pts = lanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } }
+                val mk = lastMarking
+                val le = eng.update(
+                    tNs = tNs,
+                    lanes = pts,
+                    imageW = bitmap.width,
+                    imageH = bitmap.height,
+                    markingLeft = mk?.left?.voted,
+                    markingRight = mk?.right?.voted,
+                )
+                laneEvents = le
+                laneEventsMs = le.ms
+            }
         }
         val ego = LeadSelector.egoLaneFromUfld(lanes, bitmap.width, bitmap.height)
         val selected = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac)
@@ -265,6 +328,10 @@ class AdasPipeline(
             tracks, lead, hold.isHeld, lanes, ego, assess, speed, src, ttc,
             det.inferMs, laneMs, totalMs, activeLaneModel,
             vtLabel, vtConf, vtMs,
+            marking = lastMarking,
+            laneEvents = laneEvents,
+            markMs = markMs,
+            laneEventsMs = laneEventsMs,
         )
     }
 
@@ -276,5 +343,32 @@ class AdasPipeline(
         simActive = false
         simSpeedMps = null
         vtVoter?.reset()
+        lastMarking = null
+        lastMarkMs = 0.0
+        laneProduceCount = 0L
+        cachedArgb = null
+        laneEventEngine?.reset()
+    }
+
+    private fun pixelsOf(bitmap: Bitmap): IntArray {
+        val n = bitmap.width * bitmap.height
+        val buf = cachedArgb
+        val argb = if (buf != null && buf.size == n && cachedArgbW == bitmap.width && cachedArgbH == bitmap.height) {
+            buf
+        } else {
+            IntArray(n).also {
+                cachedArgb = it
+                cachedArgbW = bitmap.width
+                cachedArgbH = bitmap.height
+            }
+        }
+        bitmap.getPixels(argb, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        return argb
+    }
+
+    companion object {
+        /** ed_phone_marking_20261003/marking_c16_ensemble.onnx sha256. */
+        const val MARKING_SHA256 = "eecaadc6d4343e3b84df5c5561fce765ed1e12a2de4886235c1b3a994c2999cf"
+        const val MARKING_ASSET = "models/marking_c16_ensemble.onnx"
     }
 }

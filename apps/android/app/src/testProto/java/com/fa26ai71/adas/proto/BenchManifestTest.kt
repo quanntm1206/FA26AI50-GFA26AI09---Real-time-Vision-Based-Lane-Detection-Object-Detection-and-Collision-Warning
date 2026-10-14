@@ -49,6 +49,23 @@ class BenchManifestTest {
     }
 
     @Test
+    fun parsesLaneEventsWithCameraProfile() {
+        val m = BenchManifest.parse(
+            """
+            {"set":"le","camera_profile":{
+              "camera_id":"c","image_width":1280,"image_height":720,
+              "fx":1,"fy":1,"cx":1,"cy":1,"distortion_coefficients":[0,0,0,0,0],
+              "camera_height_m":1.5,"camera_pitch_deg":0,"camera_yaw_deg":0,"camera_roll_deg":0,
+              "camera_offset_from_vehicle_center_m":0,"calibration_method":"t","calibration_error":0
+            },"items":[{"id":"a","file":"f.jpg","t_ms":10,"tasks":["lane_events"]}]}
+            """.trimIndent(),
+        )
+        assertEquals(BenchTask.LANE_EVENTS, m.items.single().tasks.single())
+        assertEquals(10L, m.items.single().tMs)
+        assertEquals("c", m.cameraProfile!!.cameraId)
+    }
+
+    @Test
     fun rejectsUnknownTask() {
         try {
             BenchManifest.parse(

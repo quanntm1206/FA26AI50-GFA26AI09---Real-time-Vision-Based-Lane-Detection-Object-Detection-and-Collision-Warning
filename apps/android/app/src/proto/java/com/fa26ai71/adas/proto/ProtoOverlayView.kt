@@ -8,6 +8,14 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
+import kotlin.math.sqrt
+
+data class EgoMarkStyle(
+    val points: List<Pair<Float, Float>>,
+    val type: String?,
+    val multiplicity: String?,
+    val color: String?,
+)
 
 data class OverlayState(
     val lanes: List<List<Pair<Float, Float>>> = emptyList(),
@@ -43,6 +51,9 @@ data class OverlayState(
     val srcW: Int = 1280,
     val srcH: Int = 720,
     val fitCenter: Boolean = false,
+    val egoMarks: List<EgoMarkStyle> = emptyList(),
+    val laneState: String? = null,
+    val laneBanner: String? = null,
 )
 
 class ProtoOverlayView @JvmOverloads constructor(
@@ -94,6 +105,7 @@ class ProtoOverlayView @JvmOverloads constructor(
             else LaneCoords.fillCenter(x, y, s.srcW, s.srcH, vw, vh)
         for (lane in s.lanes) {
             if (lane.size < 2) continue
+            if (s.egoMarks.any { it.points == lane }) continue
             val path = Path()
             val p0 = map(lane[0].first, lane[0].second)
             path.moveTo(p0.first, p0.second)
@@ -102,6 +114,9 @@ class ProtoOverlayView @JvmOverloads constructor(
                 path.lineTo(pi.first, pi.second)
             }
             canvas.drawPath(path, lanePaint)
+        }
+        for (ego in s.egoMarks) {
+            drawEgoMark(canvas, ego, ::map)
         }
         val visible = s.tracks.filter { OverlayLabels.shouldDraw(it.box.className, s.showTraffic) }
         val desiredY = FloatArray(visible.size)
@@ -148,10 +163,11 @@ class ProtoOverlayView @JvmOverloads constructor(
                 else -> Color.rgb(60, 60, 60)
             }
             canvas.drawRect(0f, top, width.toFloat(), top + 72f, barPaint)
-            val hud = OverlayLabels.formatHud(
+            val hudBase = OverlayLabels.formatHud(
                 s.state, s.speedKmh, s.speedSource, s.requiredGapM, s.rangeM, s.marginM,
                 OverlayLabels.displayTtc(s.ttcS),
             )
+            val hud = if (s.laneState.isNullOrBlank()) hudBase else "$hudBase | lane=${s.laneState}"
             canvas.drawText(hud, left + 16f, top + 48f, textPaint)
             if (s.showMetrics) {
                 val m = "in=%.1f out=%.1f det=%.0fms lane=%.0fms tot p50=%.0f p95=%.0f | %s bat=%.0fC %d%% thr=%s %s | ep=%s prec=%s thrds=%d".format(
@@ -161,6 +177,12 @@ class ProtoOverlayView @JvmOverloads constructor(
                 )
                 canvas.drawText(m, left + 16f, top + 110f, small)
             }
+        }
+        s.laneBanner?.let { b ->
+            barPaint.color = Color.argb(180, 20, 20, 20)
+            canvas.drawRect(0f, top + 72f, width.toFloat(), top + 128f, barPaint)
+            noticePaint.color = Color.rgb(255, 200, 60)
+            canvas.drawText(b, left + 16f, top + 112f, noticePaint)
         }
         canvas.drawText(
             "Research prototype - not a safety system",
@@ -172,5 +194,97 @@ class ProtoOverlayView @JvmOverloads constructor(
             noticePaint.color = if (s.noticeError) Color.rgb(255, 80, 80) else Color.WHITE
             canvas.drawText(it, left + 16f, height / 2f, noticePaint)
         }
+    }
+
+    private fun drawEgoMark(
+        canvas: Canvas,
+        ego: EgoMarkStyle,
+        map: (Float, Float) -> Pair<Float, Float>,
+    ) {
+        if (ego.points.size < 2) return
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = 5f
+            color = when {
+                ego.type == null -> Color.GRAY
+                ego.color == "yellow" -> Color.rgb(240, 200, 40)
+                else -> Color.WHITE
+            }
+        }
+        val mapped = ego.points.map { map(it.first, it.second) }
+        when {
+            ego.multiplicity == "double" -> {
+                drawOffsetPolyline(canvas, mapped, paint, -4f)
+                drawOffsetPolyline(canvas, mapped, paint, 4f)
+            }
+            ego.type == "broken" -> drawDashedPolyline(canvas, mapped, paint)
+            else -> drawSolidPolyline(canvas, mapped, paint)
+        }
+    }
+
+    private fun drawSolidPolyline(canvas: Canvas, pts: List<Pair<Float, Float>>, paint: Paint) {
+        val path = Path()
+        path.moveTo(pts[0].first, pts[0].second)
+        for (i in 1 until pts.size) path.lineTo(pts[i].first, pts[i].second)
+        canvas.drawPath(path, paint)
+    }
+
+    private fun drawDashedPolyline(canvas: Canvas, pts: List<Pair<Float, Float>>, paint: Paint) {
+        var draw = true
+        var remain = 24f
+        for (i in 0 until pts.size - 1) {
+            var x0 = pts[i].first; var y0 = pts[i].second
+            val x1 = pts[i + 1].first; val y1 = pts[i + 1].second
+            var dx = x1 - x0; var dy = y1 - y0
+            var seg = sqrt(dx * dx + dy * dy)
+            if (seg < 1e-3f) continue
+            dx /= seg; dy /= seg
+            while (seg > 0f) {
+                val step = minOf(remain, seg)
+                val nx = x0 + dx * step
+                val ny = y0 + dy * step
+                if (draw) canvas.drawLine(x0, y0, nx, ny, paint)
+                x0 = nx; y0 = ny
+                seg -= step
+                remain -= step
+                if (remain <= 0f) {
+                    remain = 24f
+                    draw = !draw
+                }
+            }
+        }
+    }
+
+    private fun drawOffsetPolyline(
+        canvas: Canvas,
+        pts: List<Pair<Float, Float>>,
+        paint: Paint,
+        offset: Float,
+    ) {
+        if (pts.size < 2) return
+        val out = ArrayList<Pair<Float, Float>>(pts.size)
+        for (i in pts.indices) {
+            val (x, y) = pts[i]
+            val (tx, ty) = when (i) {
+                0 -> {
+                    val dx = pts[1].first - x; val dy = pts[1].second - y
+                    val len = sqrt(dx * dx + dy * dy).coerceAtLeast(1e-3f)
+                    -dy / len to dx / len
+                }
+                pts.lastIndex -> {
+                    val dx = x - pts[i - 1].first; val dy = y - pts[i - 1].second
+                    val len = sqrt(dx * dx + dy * dy).coerceAtLeast(1e-3f)
+                    -dy / len to dx / len
+                }
+                else -> {
+                    val dx = pts[i + 1].first - pts[i - 1].first
+                    val dy = pts[i + 1].second - pts[i - 1].second
+                    val len = sqrt(dx * dx + dy * dy).coerceAtLeast(1e-3f)
+                    -dy / len to dx / len
+                }
+            }
+            out += (x + tx * offset) to (y + ty * offset)
+        }
+        drawSolidPolyline(canvas, out, paint)
     }
 }
