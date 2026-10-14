@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
@@ -83,6 +84,10 @@ def sha256_file(path: Path) -> str:
 
 
 def git_commit() -> str | None:
+    # Worktrees created on Windows keep a Windows gitdir path that WSL git cannot resolve.
+    override = os.environ.get("ADAS_GIT_COMMIT", "").strip()
+    if override:
+        return override
     try:
         out = subprocess.check_output(
             ["git", "rev-parse", "HEAD"],

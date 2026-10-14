@@ -104,16 +104,18 @@ def evaluate_one(entry: dict[str, Any], data: Path, split: str = "val") -> dict[
     imgsz = int(entry.get("imgsz", 640))
     batch = int(entry.get("batch", 8))
     model = YOLO(str(weights))
-    metrics = model.val(
-        data=str(data),
-        imgsz=imgsz,
-        batch=batch,
-        conf=0.001,
-        iou=0.7,
-        split=split,
-        plots=False,
-        verbose=False,
-    )
+    val_args = dict(data=str(data), imgsz=imgsz, batch=batch, conf=0.001, iou=0.7, split=split, plots=False, verbose=False)
+    if model.task == "segment":
+        # Box-only evaluation of a segmentation checkpoint on the detection pack (no masks):
+        # the segment validator refuses a dataset without polygons, the detection validator
+        # uses the box branch of the same forward pass (NMS keeps the first 4+nc channels).
+        from ultralytics.models.yolo.detect import DetectionValidator
+
+        validator = DetectionValidator(args={**val_args, "model": str(weights), "mode": "val"})
+        validator(model=model.model)
+        metrics = validator.metrics
+    else:
+        metrics = model.val(**val_args)
     extracted = extract_ultralytics_metrics(metrics)
     return {
         "name": entry.get("name", Path(weights).stem),
@@ -153,9 +155,24 @@ def compare_to_protocol(results: list[dict[str, Any]], protocol_object: dict) ->
     return {"gate_reproduce": all_ok, "per_model": comparisons, "rule": protocol_object.get("gate_reproduce")}
 
 
+def _safe_name(name: str) -> str:
+    return "".join(c if c.isalnum() or c in "-_." else "_" for c in name)
+
+
 def run(weights_list: Path, data: Path, out_dir: Path, protocol: Path = PROTOCOL_PATH) -> dict:
     entries = load_weights_list(weights_list)
-    rows = [evaluate_one(e, data) for e in entries]
+    # Per-model results are cached so a crash in one checkpoint does not lose the others (resume).
+    per_model_dir = out_dir / "per_model"
+    per_model_dir.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for e in entries:
+        cache = per_model_dir / (_safe_name(e.get("name", Path(e["weights"]).stem)) + ".json")
+        if cache.is_file():
+            rows.append(load_json(cache))
+            continue
+        row = evaluate_one(e, data)
+        write_json(cache, row)
+        rows.append(row)
     proto = load_json(protocol)
     comparison = compare_to_protocol(rows, proto.get("object") or {})
     payload = {
