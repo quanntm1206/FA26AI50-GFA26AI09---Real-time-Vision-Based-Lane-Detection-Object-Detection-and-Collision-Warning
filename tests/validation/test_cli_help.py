@@ -15,6 +15,7 @@ SCRIPTS = [
     "eval_pc_detectors_bdd.py",
     "eval_kitti_cross_domain.py",
     "object_report.py",
+    "phone_parity.py",
 ]
 
 

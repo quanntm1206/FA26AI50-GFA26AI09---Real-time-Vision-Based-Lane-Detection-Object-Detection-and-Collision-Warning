@@ -90,7 +90,14 @@ def load_frame_labels(label_path: Path, frame_idx: int) -> tuple[list[DetBox], l
     return gts, dontcares
 
 
-def predict_onnx(onnx_path: Path, image_bgr: np.ndarray, class_names: list[str], imgsz: int = 320) -> list[DetBox]:
+def predict_onnx(
+    onnx_path: Path,
+    image_bgr: np.ndarray,
+    class_names: list[str],
+    imgsz: int = 320,
+    conf_thresh: float = CURVE_CONF,
+    iou_thresh: float = DEFAULT_IOU,
+) -> list[DetBox]:
     import cv2
     import onnxruntime as ort
     from eval_yolo_onnx_bdd import letterbox_nchw_cv2
@@ -107,7 +114,9 @@ def predict_onnx(onnx_path: Path, image_bgr: np.ndarray, class_names: list[str],
         predict_onnx._path = str(onnx_path)
         predict_onnx._input = predict_onnx._sess.get_inputs()[0].name
     raw = predict_onnx._sess.run(None, {predict_onnx._input: tensor})[0]
-    return decode_and_nms(raw, len(class_names), class_names, meta, conf_thresh=CURVE_CONF, iou_thresh=DEFAULT_IOU)
+    return decode_and_nms(
+        raw, len(class_names), class_names, meta, conf_thresh=conf_thresh, iou_thresh=iou_thresh
+    )
 
 
 def predict_ultralytics(weights: Path, image_bgr: np.ndarray, imgsz: int) -> list[DetBox]:
