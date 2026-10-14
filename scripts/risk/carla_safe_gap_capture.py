@@ -405,6 +405,7 @@ def run_capture(
     port: int,
     max_episodes: int | None,
     gps_sigma: float | None,
+    resume: bool = False,
 ) -> dict:
     carla = _import_carla()
     t0 = time.time()
@@ -431,10 +432,35 @@ def run_capture(
     episode_rows: dict[str, list[dict]] = {}
     n_frames = 0
     episode_meta = []
+    # --resume after a client crash: episodes whose rows are in frames.jsonl (written only when an episode
+    # completes) are kept; same episode index -> same spawn point and noise seed. Traffic-manager RNG state is
+    # not restored, so resumed episodes are valid protocol data but not bit-identical to an uninterrupted run.
+    done_rows: dict[str, list[dict]] = {}
+    if resume and frames_path.is_file():
+        with frames_path.open(encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    done_rows.setdefault(r["episode"], []).append(r)
+    resumed: list[str] = []
 
     try:
         carla_cfg = protocol["carla"]
-        world = client.load_world(carla_cfg["map"])
+        # map load can exceed the 30 s RPC timeout (resume after a crash timed out); reuse the map when already
+        # loaded and clear leftover vehicles/sensors from an interrupted run.
+        client.set_timeout(180.0)
+        world = client.get_world()
+        if world.get_map().name.split("/")[-1] != carla_cfg["map"]:
+            world = client.load_world(carla_cfg["map"])
+        else:
+            for a in list(world.get_actors().filter("sensor.*")) + list(world.get_actors().filter("vehicle.*")):
+                try:
+                    if hasattr(a, "stop"):
+                        a.stop()
+                    a.destroy()
+                except Exception:
+                    pass
+        client.set_timeout(30.0)
         original_settings = world.get_settings()
         settings = world.get_settings()
         settings.synchronous_mode = True
@@ -525,6 +551,26 @@ def run_capture(
             if lead_bp_id not in lead_bp_cache:
                 lead_bp_cache[lead_bp_id] = bp_lib.filter(lead_bp_id)[0]
             lead_bp = lead_bp_cache[lead_bp_id]
+
+            if ep_name in done_rows:
+                rows = done_rows[ep_name]
+                n_imgs = len(list((frames_dir / ep_name).glob("*.jpg")))
+                if n_imgs != len(rows):
+                    raise RuntimeError(f"resume: {ep_name} has {n_imgs} images but {len(rows)} rows")
+                if lead_bp_id not in vehicle_bbox:  # bbox of a lead model captured before the crash
+                    tmp = world.spawn_actor(lead_bp, spawn)
+                    vehicle_bbox[lead_bp_id] = _bbox_entry(tmp)
+                    tmp.destroy()
+                episode_rows[ep_name] = rows
+                n_frames += len(rows)
+                meta = {"episode": ep_name, "weather": weather["name"], "speed_kmh": speed_kmh,
+                        "gap_multiplier": mult, "target_gap_m": target_gap, "n_frames": len(rows),
+                        "noise_seed": ep_seed, "resumed_from_previous_run": True}
+                if multi_lead:
+                    meta["lead_blueprint"] = lead_bp_id
+                episode_meta.append(meta)
+                resumed.append(ep_name)
+                continue
 
             # spawn lead 2*target_gap ahead
             map_ = world.get_map()
@@ -682,6 +728,8 @@ def run_capture(
         }
         if multi_lead:
             report["missing_lead_blueprints"] = missing_leads
+        if resume:
+            report["resumed_episodes_kept"] = resumed
         with (out / "capture_report.json").open("w", encoding="utf-8") as f:
             json.dump(report, f, indent=1, ensure_ascii=False)
             f.write("\n")
@@ -717,6 +765,8 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Print the episode plan without connecting to CARLA",
     )
+    ap.add_argument("--resume", action="store_true",
+                    help="continue an interrupted capture: keep completed episodes (rows in frames.jsonl)")
     args = ap.parse_args(argv)
 
     with args.protocol.open(encoding="utf-8") as f:
@@ -733,8 +783,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"n_episodes": len(plan), "dry_run": True}, indent=1))
         return 0
 
-    if args.out.exists():
+    if args.out.exists() and not args.resume:
         raise SystemExit(f"refusing to overwrite {args.out}")
+    if args.resume and (args.out / "capture_report.json").exists():
+        raise SystemExit(f"{args.out} is complete (capture_report.json exists); nothing to resume")
 
     run_capture._protocol_sha = sha256_file(args.protocol)
     run_capture._rule_sha = sha256_file(args.rule)
@@ -746,6 +798,7 @@ def main(argv: list[str] | None = None) -> int:
 
     report = run_capture(
         protocol, rule, args.out, args.host, args.port, args.max_episodes, args.gps_sigma,
+        resume=args.resume,
     )
     print(json.dumps({
         "out": str(args.out),
