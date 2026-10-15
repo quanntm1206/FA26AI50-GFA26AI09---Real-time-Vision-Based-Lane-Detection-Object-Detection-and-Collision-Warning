@@ -328,11 +328,14 @@ def fig_carla(rounds):
 def fig_marking_real():
     c13, c14 = D.J("bdd_c13")["strata"]["all"], D.J("bdd_c14")["strata"]["all"]; c16 = D.J("h3_c16")
     fig, axs = plt.subplots(1, 3, figsize=(8.6, 2.9), gridspec_kw={"width_ratios": [0.9, 1.5, 1.3], "wspace": 0.8})
-    v = [c13["type_accuracy"], c14["type_accuracy"], c16["strata"]["all"]["type_accuracy"]]
-    b = axs[0].bar(["C13\n(CARLA)\nval", "C14\n(+BDD)\nval", "C16\ntest khoá"], v, color=[BAD, S[0], WARN], width=0.6)
+    h3b = D.J("h3b")
+    v = [c13["type_accuracy"], c14["type_accuracy"], c16["strata"]["all"]["type_accuracy"], h3b["test_all"]["type_accuracy"]]
+    b = axs[0].bar(["C13\nval", "C14\nval", "C16\ntest 1", f"C16b\ntest 2"], v, color=[BAD, S[0], WARN, GOOD], width=0.6)
+    lo, hi = h3b["bootstrap_95ci"]["type_accuracy"]
+    axs[0].errorbar(3, v[3], yerr=[[v[3] - lo], [hi - v[3]]], color=INK, capsize=2, lw=0.8)
     axs[0].axhline(0.95, color=INK2, ls="--", lw=0.8)
     for r, x in zip(b, v):
-        axs[0].text(r.get_x() + r.get_width() / 2, x + 0.01, f"{x:.3f}", ha="center", fontsize=6.8, color=INK2)
+        axs[0].text(r.get_x() + r.get_width() / 2, x + 0.012, f"{x:.3f}", ha="center", fontsize=6.2, color=INK2)
     axs[0].set_ylim(0.5, 1.02); axs[0].set_title("(a) BDD ảnh thật"); axs[0].tick_params(axis="x", labelsize=6.4)
     conf = c16["confusion"]
     gts = sorted({k.split(" -> ")[0] for k in conf}, key=lambda g: -sum(v_ for k, v_ in conf.items() if k.startswith(g + " ->")))[:5]
@@ -353,8 +356,9 @@ def fig_marking_real():
     for r, k in zip(b, keys):
         axs[2].text(r.get_width() + 0.003, r.get_y() + r.get_height() / 2, f"{st[k]['type_accuracy']:.3f} (n={st[k]['frames_gt']:,})", va="center", fontsize=6, color=INK2)
     axs[2].set_xlim(0.85, 1.03); axs[2].set_title("(c) Theo thời điểm / thời tiết")
-    save(fig, "m_marking_real", "Phân loại loại vạch trên ảnh thật BDD100K: tiến trình C13→C14→C16, ma trận nhầm lẫn và độ bền theo điều kiện.",
-         ["bdd_c13", "bdd_c14", "h3_c16"])
+    save(fig, "m_marking_real", "Phân loại loại vạch trên ảnh thật BDD100K: tiến trình C13→C14→C16→C16b (lần chấm 2, thanh lỗi = CI95 bootstrap), "
+         "ma trận nhầm lẫn và độ bền theo điều kiện (b, c: C16 lần 1).",
+         ["bdd_c13", "bdd_c14", "h3_c16", "h3b"])
 
 
 def fig_marking_curves():

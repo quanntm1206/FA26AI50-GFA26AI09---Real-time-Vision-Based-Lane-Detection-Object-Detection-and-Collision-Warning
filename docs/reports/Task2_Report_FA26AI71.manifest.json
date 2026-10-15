@@ -1,6 +1,6 @@
 {
  "schema": "fa26ai71-task2-report-manifest-v1",
- "created_utc": "2026-10-15T06:02:53.123182+00:00",
+ "created_utc": "2026-10-15T06:14:52.351720+00:00",
  "docx": "..\\Task2_Report_FA26AI71.docx",
  "manual_metric_entry": false,
  "figures": {
@@ -72,6 +72,9 @@
   "h3": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\dz_rv3_h3_bdd_20261003\\decision_h3_v1.json",
   "h3_sel": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\dz_rv3_h3_bdd_20261003\\h3_selection_v1.json",
   "h3_c16": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\dz_rv3_h3_bdd_20261003\\test_C16_metrics.json",
+  "h3b": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\gb_rv3_h3b_tau_20261015\\decision_h3b_v1.json",
+  "h3b_sel": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\gb_rv3_h3b_tau_20261015\\h3b_selection_v1.json",
+  "h3b_c16b": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\gb_rv3_h3b_tau_20261015\\test_C16b_metrics.json",
   "h4": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ec_rv3_h4_town06_20261003\\decision_h4_v1.json",
   "imb": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\dz_rv3_h3_bdd_20261003\\imbalance_ablation_v1\\imbalance_ablation_v1.json",
   "f_crossing": "E:\\FA26AI71_Quan\\artifacts\\lane\\task2_report\\ed_task2_report_20261003\\figures_v7\\f16_unseen_crossing.png",
