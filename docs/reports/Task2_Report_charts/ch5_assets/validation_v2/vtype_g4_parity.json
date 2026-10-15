@@ -1,0 +1,14 @@
+{
+ "n_pairs_both_classified": 168,
+ "top1_identical_rate": 1.0,
+ "conf_abs_diff_p50": 5.960464477539063e-08,
+ "conf_abs_diff_p95": 3.5762786865234375e-07,
+ "phone_skipped_pc_classified": 151,
+ "pc_skipped_phone_classified": 0,
+ "both_skipped": 0,
+ "phone_skipped_box_h_max": 47.97999999999999,
+ "gate_G4": {
+  "pass": true,
+  "rule": "top-1 identical >= 0.98 and |conf diff| p95 <= 0.02 (boxes classified on both sides)"
+ }
+}

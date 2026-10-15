@@ -1,0 +1,133 @@
+{
+  "bootstrap": {
+    "mAP50_95_diff": {
+      "mean": -0.0021596228745369545,
+      "p2_5": -0.005672650418255723,
+      "p97_5": 0.0012275142729213332
+    },
+    "mAP50_diff": {
+      "mean": -0.0033796733199775238,
+      "p2_5": -0.00975745459460165,
+      "p97_5": 0.0024907411997433385
+    },
+    "n": 1000,
+    "seed": 0
+  },
+  "detection_agreement_iou50": {
+    "matched": 9877,
+    "rate": 0.9295125164690382,
+    "total_ref": 10626
+  },
+  "device_int8": {
+    "mAP50": 0.2678814492574686,
+    "mAP50_95": 0.14241974182525635,
+    "operating_point": {
+      "conf": 0.3,
+      "fn": 11526,
+      "fp": 2927,
+      "precision": 0.7248025573523881,
+      "recall": 0.4007798284377437,
+      "tp": 7709
+    }
+  },
+  "gates": {
+    "A_map_equivalence": {
+      "device": {
+        "mAP50": 0.2678814492574686,
+        "mAP50_95": 0.14241974182525635,
+        "operating_point": {
+          "conf": 0.3,
+          "fn": 11526,
+          "fp": 2927,
+          "precision": 0.7248025573523881,
+          "recall": 0.4007798284377437,
+          "tp": 7709
+        }
+      },
+      "pass": true,
+      "pc_int8": {
+        "mAP50": 0.27245698526320933,
+        "mAP50_95": 0.1456198301867209,
+        "operating_point": {
+          "conf": 0.3,
+          "fn": 11562,
+          "fp": 2953,
+          "precision": 0.7220967438358743,
+          "recall": 0.3989082401871588,
+          "tp": 7673
+        }
+      },
+      "rule": "|mAP50(device_int8) - mAP50(pc_int8)| <= 0.01 and |mAP50-95(device_int8) - mAP50-95(pc_int8)| <= 0.01"
+    },
+    "B_vs_fp32": {
+      "device_mAP50": 0.2678814492574686,
+      "pass": true,
+      "pc_fp32_mAP50": 0.2792846418551752,
+      "rule": "mAP50(device_int8) >= mAP50(pc_fp32) - 0.03"
+    },
+    "C_operating_point": {
+      "device": {
+        "conf": 0.3,
+        "fn": 11526,
+        "fp": 2927,
+        "precision": 0.7248025573523881,
+        "recall": 0.4007798284377437,
+        "tp": 7709
+      },
+      "pass": true,
+      "pc_int8": {
+        "conf": 0.3,
+        "fn": 11562,
+        "fp": 2953,
+        "precision": 0.7220967438358743,
+        "recall": 0.3989082401871588,
+        "tp": 7673
+      },
+      "rule": "at the app threshold conf 0.30: |precision diff| <= 0.02 and |recall diff| <= 0.02 (device_int8 vs pc_int8)"
+    },
+    "D_detection_agreement": {
+      "detail": {
+        "matched": 9877,
+        "rate": 0.9295125164690382,
+        "total_ref": 10626
+      },
+      "pass": false,
+      "rate": 0.9295125164690382,
+      "rule": "conf >= 0.30 boxes: >= 0.95 of pc_int8 boxes have a device box of the same class with IoU >= 0.5"
+    }
+  },
+  "identity_iou09": {
+    "matched": 6674,
+    "rate": 0.6280820628646716,
+    "total_ref": 10626
+  },
+  "note": "offline research analysis; not a real-vehicle safety system",
+  "overall_pass": false,
+  "pc_fp32": {
+    "mAP50": 0.2792846418551752,
+    "mAP50_95": 0.15359032661481634,
+    "operating_point": {
+      "conf": 0.3,
+      "fn": 11501,
+      "fp": 2389,
+      "precision": 0.7640027659784648,
+      "recall": 0.40207954250064987,
+      "tp": 7734
+    }
+  },
+  "pc_int8": {
+    "mAP50": 0.27245698526320933,
+    "mAP50_95": 0.1456198301867209,
+    "operating_point": {
+      "conf": 0.3,
+      "fn": 11562,
+      "fp": 2953,
+      "precision": 0.7220967438358743,
+      "recall": 0.3989082401871588,
+      "tp": 7673
+    }
+  },
+  "protocol": "/mnt/e/wt_cursor_proto/configs/validation/int8_accuracy_parity_protocol_v1.json",
+  "protocol_sha256": "33f8315f0da1ae3d4ce351353ce03db96691bf440c37c6be695bb02de48e7c5e",
+  "schema": "int8-accuracy-parity-v1"
+}

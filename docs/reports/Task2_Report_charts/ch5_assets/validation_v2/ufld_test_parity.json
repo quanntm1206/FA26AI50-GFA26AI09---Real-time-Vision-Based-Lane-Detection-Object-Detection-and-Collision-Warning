@@ -1,0 +1,21 @@
+{
+ "decode": "local1",
+ "header_extras": {
+  "conf": 0.30000001192092896,
+  "resize": "cv2",
+  "ufld_decode": "local1",
+  "dump_logits": 0,
+  "precision": "int8",
+  "max_boxes": null
+ },
+ "n_items": 200,
+ "matched": 535,
+ "replica_lanes": 572,
+ "match_rate": 0.9353146853146853,
+ "gate": {
+  "threshold": 0.95,
+  "pass": false
+ },
+ "phone_infer_ms_p50": 171.778177,
+ "note": "offline research analysis; not a real-vehicle safety system"
+}
