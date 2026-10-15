@@ -4,6 +4,7 @@ checks (detection: object-rv2-result-v1 fields; segmentation: contracts/seg_resu
 Usage:
   python train_handoff.py --model yolo11s --data <det data.yaml> --pack-zip <bdd100k_det_yolo_v2.zip> --out <work>/results
   python train_handoff.py --model yolo11s-seg --data <insseg data.yaml> --pack-zip <bdd100k_insseg_yolo_v1.zip> --out ...
+  python train_handoff.py --model yolov10n --baseline-protocol baselines/yolov10n_baseline_protocol_v1.json ...
   ... --resume   continue an interrupted run (same --out)      ... --smoke   1 epoch on 1 % data (machine check, not a result)
 Never overwrites a finished result_<model>_seed17.json. Logic follows object_rv2/common/train_one.py.
 """
@@ -87,9 +88,14 @@ def build_result(*, model: str, name: str, smoke: bool, metrics, names, override
             "metrics_val": {**_ap(box), "per_class_mAP50_95": _per_class(box, box.ap_class_index, names)}}
 
 
-def main(argv: list[str] | None = None) -> int:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse CLI. Without --baseline-protocol, --model choices stay DET + SEG (byte-for-byte)."""
+    pre = argparse.ArgumentParser(add_help=False)
+    pre.add_argument("--baseline-protocol", type=Path, default=None)
+    known, _ = pre.parse_known_args(argv)
+    choices = DET + SEG + (("yolov10n",) if known.baseline_protocol else ())
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", required=True, choices=DET + SEG)
+    ap.add_argument("--model", required=True, choices=choices)
     ap.add_argument("--data", type=Path, required=True)
     ap.add_argument("--pack-zip", type=Path, required=True, help="the pack zip the data.yaml came from (its sha256 is recorded)")
     ap.add_argument("--out", type=Path, required=True)
@@ -98,7 +104,30 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--device", default="0")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--smoke", action="store_true")
-    a = ap.parse_args(argv)
+    ap.add_argument("--baseline-protocol", type=Path, default=None,
+                    help="baseline-only protocol JSON; required to train yolov10n (checklist Baseline 1)")
+    return ap.parse_args(argv)
+
+
+def load_baseline_protocol(path: Path) -> dict:
+    """Load baseline protocol and refuse if inherits_sha256 does not match current train_protocol_v1."""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    actual = sha256(PROTOCOL_FILE)
+    expected = doc.get("inherits_sha256")
+    if expected != actual:
+        raise SystemExit(f"{path}: inherits_sha256 {expected} != current {PROTOCOL_FILE.name} {actual}")
+    return doc
+
+
+def main(argv: list[str] | None = None) -> int:
+    a = parse_args(argv)
+    baseline_doc = None
+    if a.baseline_protocol:
+        baseline_doc = load_baseline_protocol(a.baseline_protocol)
+        if a.model != "yolov10n":
+            raise SystemExit("--baseline-protocol requires --model yolov10n")
+        if Path(baseline_doc.get("model", "")).stem != a.model:
+            raise SystemExit(f"--model {a.model} != baseline protocol model {baseline_doc.get('model')}")
 
     want_root = "bdd100k_insseg_yolo" if a.model in SEG else "bdd100k_det_yolo"
     if want_root not in a.data.resolve().as_posix():
@@ -170,6 +199,13 @@ def main(argv: list[str] | None = None) -> int:
     result = build_result(model=a.model, name=name, smoke=a.smoke, metrics=metrics, names=best_model.names, overrides=overrides,
                           pretrained_sha=pretrained_sha, data_yaml=str(a.data), pack_sha=pack_sha, best=best, params=params,
                           speed={k: float(x) for k, x in metrics.speed.items()}, train_s=train_s, env=environment())
+    if baseline_doc is not None:
+        # Same detection schema plus baseline markers; train/val copied from the locked protocol used to train.
+        result["baseline_only"] = True
+        result["baseline_protocol_sha256"] = sha256(a.baseline_protocol)
+        result["train"] = dict(PROTOCOL["train"])
+        result["val"] = dict(PROTOCOL["val"])
+        result["classes"] = list(PROTOCOL["detection"]["classes"])
     result_path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     key = "mask" if a.model in SEG else None
     print(json.dumps({"result": str(result_path), "mAP50_95": result["metrics_val"][key]["mAP50_95"] if key else result["metrics_val"]["mAP50_95"]}))

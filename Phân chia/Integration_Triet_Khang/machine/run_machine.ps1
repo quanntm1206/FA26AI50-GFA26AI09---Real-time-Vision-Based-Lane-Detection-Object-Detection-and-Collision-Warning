@@ -19,7 +19,8 @@ param(
     [switch]$SetupOnly,
     [switch]$SkipSmoke,
     [switch]$SkipInstall,
-    [switch]$SkipPreflight
+    [switch]$SkipPreflight,
+    [switch]$BaselineV10n
 )
 # Continue (not Stop): pip/torch write warnings to stderr; every native call is checked via $LASTEXITCODE instead.
 $ErrorActionPreference = 'Continue'
@@ -118,6 +119,11 @@ try {
                 & $Py $Train --model $m --data $DetYaml --pack-zip $DetZip --out $Results --resume @extra
             }
             if ($LASTEXITCODE -ne 0) { throw "training failed for $m (re-run the same command to resume)" }
+        }
+        if ($BaselineV10n) {
+            $Bp = Join-Path $Pkg 'baselines\yolov10n_baseline_protocol_v1.json'
+            & $Py $Train --model yolov10n --baseline-protocol $Bp --data $DetYaml --pack-zip $DetZip --out $Results --resume @extra
+            if ($LASTEXITCODE -ne 0) { throw 'baseline yolov10n training failed (re-run the same command to resume)' }
         }
     } finally { Pop-Location }
 

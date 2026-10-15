@@ -6,12 +6,13 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; PKG="$(dirname "$HERE")"
 DET_ZIP=""; SEG_ZIP=""; VT_CAR_ZIP=""; VT_TRUCK_ZIP=""; KITTI=""; AUTHOR=""; WORK="$HOME/adas_object_work"; DEVICE=0; BATCH=0; WORKERS=0
-SMOKE=1; INSTALL=1; PREFLIGHT=1; SETUP_ONLY=0
+SMOKE=1; INSTALL=1; PREFLIGHT=1; SETUP_ONLY=0; BASELINE_V10N=0
 while [ $# -gt 0 ]; do case "$1" in
   --det-zip) DET_ZIP="$2"; shift 2;; --seg-zip) SEG_ZIP="$2"; shift 2;; --vt-car-zip) VT_CAR_ZIP="$2"; shift 2;; --vt-truck-zip) VT_TRUCK_ZIP="$2"; shift 2;; --kitti) KITTI="$2"; shift 2;;
   --author) AUTHOR="$2"; shift 2;; --work-dir) WORK="$2"; shift 2;; --device) DEVICE="$2"; shift 2;; --batch) BATCH="$2"; shift 2;; --workers) WORKERS="$2"; shift 2;;
   --skip-smoke) SMOKE=0; shift;; --skip-install) INSTALL=0; shift;; --skip-preflight) PREFLIGHT=0; shift;;
-  --setup-only) SETUP_ONLY=1; shift;; *) echo "unknown arg $1"; exit 2;; esac; done
+  --setup-only) SETUP_ONLY=1; shift;; --baseline-v10n) BASELINE_V10N=1; shift;;
+  *) echo "unknown arg $1"; exit 2;; esac; done
 [ -n "$AUTHOR" ] || { echo "usage: --det-zip ZIP --author NAME [--seg-zip ZIP] [--kitti DIR] | --setup-only --author NAME"; exit 2; }
 MACHINE="$(python3 -c "import json;print(json.load(open('$HERE/THIS_MACHINE.json'))['machine'] or '')")"
 if [ -z "$MACHINE" ] && [ "$SETUP_ONLY" = 0 ]; then
@@ -72,6 +73,10 @@ for m in "${MODELS[@]}"; do
     "$PY" "$HERE/train_handoff.py" --model "$m" --data "$DET_YAML" --pack-zip "$DET_ZIP" --out "$RESULTS" --resume "${EXTRA[@]}"
   fi
 done
+if [ "$BASELINE_V10N" = 1 ]; then
+  "$PY" "$HERE/train_handoff.py" --model yolov10n --baseline-protocol "$PKG/baselines/yolov10n_baseline_protocol_v1.json" \
+    --data "$DET_YAML" --pack-zip "$DET_ZIP" --out "$RESULTS" --resume "${EXTRA[@]}"
+fi
 MK=(make --machine "$MACHINE" --results "$RESULTS" --env-json "$ENV_JSON" --author "$AUTHOR")
 if [ "$MACHINE" = machine_3_heavy ]; then
   if [ -n "$KITTI" ]; then
