@@ -1,0 +1,193 @@
+{
+ "recall": 0.9857142857142858,
+ "precision": 0.8518518518518519,
+ "direction_accuracy": 0.9857142857142858,
+ "crossed_marking_accuracy": 1.0,
+ "n_silver_lane_changes": 70,
+ "n_detector_lane_changes": 81,
+ "n_detector_lane_changes_all": 94,
+ "n_matched": 69,
+ "n_time_matched_any_direction": 70,
+ "n_direction_correct": 69,
+ "n_marking_scored": 69,
+ "n_marking_correct": 69,
+ "n_marking_detector_unknown": 0,
+ "random_windows_none": 38,
+ "random_hours": 0.06333333333333334,
+ "random_false_alarms": 2,
+ "random_false_alarms_per_hour": 31.57894736842105,
+ "window_label_counts": {
+  "none": 135,
+  "left": 35,
+  "right": 35,
+  "unsure": 11
+ },
+ "n_unsure_windows": 11,
+ "per_session": {
+  "20261004_094055": {
+   "detector": 7,
+   "silver": 7
+  },
+  "20261004_100056": {
+   "detector": 17,
+   "silver": 5
+  },
+  "20261004_105903": {
+   "detector": 10,
+   "silver": 8
+  },
+  "20261004_111903": {
+   "detector": 7,
+   "silver": 5
+  },
+  "20261004_113904": {
+   "detector": 2,
+   "silver": 2
+  },
+  "20261004_120654": {
+   "detector": 13,
+   "silver": 13
+  },
+  "20261004_122655": {
+   "detector": 10,
+   "silver": 10
+  },
+  "20261004_124656": {
+   "detector": 4,
+   "silver": 4
+  },
+  "20261004_130656": {
+   "detector": 7,
+   "silver": 5
+  },
+  "20261004_132657": {
+   "detector": 17,
+   "silver": 11
+  }
+ },
+ "missed_silver": [
+  {
+   "session": "20261004_120654",
+   "t": 413.5,
+   "dir": "right",
+   "marking": "broken",
+   "window_id": "20261004_120654_0413459"
+  }
+ ],
+ "unmatched_detector": [
+  {
+   "session": "20261004_100056",
+   "t": 510.533133333,
+   "dir": "left",
+   "marking": "broken",
+   "severity": "LANE_CHANGE"
+  },
+  {
+   "session": "20261004_100056",
+   "t": 512.032733333,
+   "dir": "right",
+   "marking": "broken",
+   "severity": "LANE_CHANGE"
+  },
+  {
+   "session": "20261004_100056",
+   "t": 563.4862,
+   "dir": "right",
+   "marking": "solid",
+   "severity": "VIOLATION_SOLID"
+  },
+  {
+   "session": "20261004_100056",
+   "t": 564.685888888,
+   "dir": "left",
+   "marking": "solid",
+   "severity": "VIOLATION_SOLID"
+  },
+  {
+   "session": "20261004_100056",
+   "t": 576.049377777,
+   "dir": "left",
+   "marking": "broken",
+   "severity": "LANE_CHANGE"
+  },
+  {
+   "session": "20261004_100056",
+   "t": 639.432622222,
+   "dir": "left",
+   "marking": "unknown",
+   "severity": "CROSSING_UNKNOWN_MARKING"
+  },
+  {
+   "session": "20261004_105903",
+   "t": 150.259677777,
+   "dir": "right",
+   "marking": "unknown",
+   "severity": "CROSSING_UNKNOWN_MARKING"
+  },
+  {
+   "session": "20261004_111903",
+   "t": 475.108477777,
+   "dir": "right",
+   "marking": "broken",
+   "severity": "LANE_CHANGE"
+  },
+  {
+   "session": "20261004_111903",
+   "t": 478.208033333,
+   "dir": "left",
+   "marking": "broken",
+   "severity": "LANE_CHANGE"
+  },
+  {
+   "session": "20261004_120654",
+   "t": 413.458622222,
+   "dir": "left",
+   "marking": "solid",
+   "severity": "VIOLATION_SOLID"
+  },
+  {
+   "session": "20261004_132657",
+   "t": 102.540488888,
+   "dir": "left",
+   "marking": "broken",
+   "severity": "LANE_CHANGE"
+  },
+  {
+   "session": "20261004_132657",
+   "t": 750.038711111,
+   "dir": "right",
+   "marking": "broken",
+   "severity": "LANE_CHANGE"
+  }
+ ],
+ "direction_disagreements": [
+  {
+   "silver": {
+    "session": "20261004_120654",
+    "t": 413.5,
+    "dir": "right",
+    "marking": "broken",
+    "window_id": "20261004_120654_0413459"
+   },
+   "detector": {
+    "session": "20261004_120654",
+    "t": 413.458622222,
+    "dir": "left",
+    "marking": "solid",
+    "severity": "VIOLATION_SOLID"
+   }
+  }
+ ],
+ "gates": {
+  "G1_recall": true,
+  "G2_precision": true,
+  "G3_direction": true,
+  "G4_crossed_marking": true
+ },
+ "user_spotcheck": {
+  "date": "2026-10-14",
+  "sample": "20 random windows of 216 (seed 17), blind (Claude label shown only after the user's choice)",
+  "agreement_lane_change": "19/19 comparable windows identical; 1 window Claude 'unsure' -> user 'right' (adopted)",
+  "agreement_crossed_marking": "2/2 windows where the user filled it (both broken)"
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "accuracy": [
+  {
+   "metric": "Lane CLRNet F1 (CULane test)",
+   "pc": 0.7906,
+   "phone": 0.79344
+  },
+  {
+   "metric": "Lane UFLD F1 (CULane test)",
+   "pc": 0.6935,
+   "phone": 0.698068
+  },
+  {
+   "metric": "Object mAP50 (BDD 1k, int8)",
+   "pc": 0.27245698526320933,
+   "phone": 0.2678814492574686,
+   "pc_fp32": 0.2792846418551752
+  },
+  {
+   "metric": "Khoảng cách AbsRel KITTI g1 (↓)",
+   "pc": 0.0453,
+   "phone": 0.04546615282864894,
+   "lower_better": true
+  },
+  {
+   "metric": "Khoảng cách AbsRel CARLA v6 (↓)",
+   "pc": 0.17340073023189526,
+   "phone": 0.186925603059755,
+   "pc_fused": 0.083,
+   "lower_better": true
+  }
+ ],
+ "latency_ms_p50": [
+  {
+   "stage": "Lane CLRNet",
+   "pc": 16.75,
+   "pc_src": "D1 stage_ms",
+   "phone": 430.7141145
+  },
+  {
+   "stage": "Object",
+   "pc": 37.8245,
+   "pc_src": "D1 stage_ms (YOLOv8s@960)",
+   "phone": 63.690312500000005
+  },
+  {
+   "stage": "Lane CLRNet (offline, batch 1)",
+   "pc": 8.471549,
+   "pc_src": "BASELINE_STATUS_MATRIX",
+   "phone": null
+  },
+  {
+   "stage": "Lane events (CLRNet + engine)",
+   "pc": null,
+   "phone": 429.803333
+  }
+ ],
+ "fps": [
+  {
+   "run": "D1 PC live",
+   "fps": 20.99
+  },
+  {
+   "run": "D3 CARLA (PC)",
+   "fps": 9.973945674767535
+  },
+  {
+   "run": "D2 phone",
+   "fps": 2.62
+  },
+  {
+   "run": "D4 phone replay",
+   "fps": 3.8
+  }
+ ],
+ "parity_on_device": {
+  "lane_clrnet": 0.9897750511247444,
+  "lane_ufld_v2": 0.9353146853146853,
+  "object_int8_v2": 0.9295125164690382,
+  "vehicle_type_top1": 1.0,
+  "lane_events_marking": 0.9907511210762332
+ }
+}

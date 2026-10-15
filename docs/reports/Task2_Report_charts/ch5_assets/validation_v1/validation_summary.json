@@ -1,0 +1,629 @@
+{
+ "lane": {
+  "culane_test_phone": {
+   "clrnet": {
+    "f_measure": 0.79344,
+    "precision": 0.877593,
+    "recall": 0.724015,
+    "latency_ms_p50": 19.384681000701676,
+    "scenarios": {
+     "arrow": 0.901666,
+     "crossroad": 0.0,
+     "crowd": 0.780543,
+     "curve": 0.679386,
+     "highlight": 0.721234,
+     "night": 0.746774,
+     "no_line": 0.514537,
+     "normal": 0.932526,
+     "shadow": 0.784344
+    }
+   },
+   "ufld": {
+    "f_measure": 0.688096,
+    "precision": 0.706799,
+    "recall": 0.670356,
+    "latency_ms_p50": 9.569087500494788,
+    "scenarios": {
+     "arrow": 0.815424,
+     "crossroad": 0.0,
+     "crowd": 0.666309,
+     "curve": 0.566357,
+     "highlight": 0.56745,
+     "night": 0.629913,
+     "no_line": 0.391503,
+     "normal": 0.884571,
+     "shadow": 0.583483
+    }
+   }
+  },
+  "culane_test_pc_recorded": {
+   "source": "E:/FA26AI71_Quan/artifacts/lane/comparison/lane_model_comparison.md (sealed test, run once)",
+   "CLRNet-R18": 0.7906,
+   "RESA-R50": 0.7548,
+   "LaneATT-R18": 0.7491,
+   "UFLD-R18": 0.6935,
+   "LSTR": 0.4974,
+   "Canny-Hough": 0.1192
+  },
+  "paper": {
+   "CLRNet-R18 CULane test F1@50": {
+    "value": 79.58,
+    "source": "https://github.com/Turoad/CLRNet (README results table)"
+   },
+   "UFLD-R18 CULane test F1": {
+    "value": 68.4,
+    "source": "https://github.com/cfzd/Ultra-Fast-Lane-Detection (README, paper value; repo model 69.7)"
+   },
+   "LaneATT-R18 CULane test F1": {
+    "value": 75.13,
+    "source": "https://github.com/lucastabelini/LaneATT (README, official impl.)"
+   },
+   "RESA-R50 CULane test F1": {
+    "value": 75.3,
+    "source": "RESA paper value as tabulated in BSNet arXiv:2301.06910; reproduction 74.04 in PriorLane arXiv:2209.06994"
+   }
+  },
+  "provider_equivalence_cpu_cuda": {
+   "clrnet": {
+    "atol": 0.001,
+    "n": 50,
+    "n_compared": 50,
+    "n_mismatch": 40,
+    "pass": false,
+    "status": "ran"
+   },
+   "ufld": {
+    "atol": 0.001,
+    "n": 50,
+    "n_compared": 50,
+    "n_mismatch": 42,
+    "pass": false,
+    "status": "ran"
+   }
+  },
+  "bdd_val_phone": {
+   "clrnet": {
+    "overall": {
+     "f_measure": 0.283229,
+     "false_negatives": 25132,
+     "false_positives": 5434,
+     "precision": 0.526366,
+     "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v1/lane/bdd_val/eval/clrnet/overall_w30.txt\ntp: 6039 fp: 5434 fn: 25132\nprecision: 0.526366\nrecall: 0.193738\nFmeasure: 0.283229\n\n",
+     "recall": 0.193738,
+     "true_positives": 6039
+    },
+    "overall_w15": null,
+    "groups": {
+     "timeofday_dawn_dusk": 0.265794,
+     "timeofday_daytime": 0.276719,
+     "timeofday_night": 0.297752,
+     "timeofday_undefined": 0.241135,
+     "weather_clear": 0.300581,
+     "weather_foggy": 0.205128,
+     "weather_overcast": 0.290221,
+     "weather_partly_cloudy": 0.279046,
+     "weather_rainy": 0.200984,
+     "weather_snowy": 0.221591,
+     "weather_undefined": 0.260255
+    }
+   },
+   "ufld": {
+    "overall": {
+     "f_measure": 0.208244,
+     "false_negatives": 26536,
+     "false_positives": 8709,
+     "precision": 0.347347,
+     "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v1/lane/bdd_val/eval/ufld/overall_w30.txt\ntp: 4635 fp: 8709 fn: 26536\nprecision: 0.347347\nrecall: 0.148696\nFmeasure: 0.208244\n\n",
+     "recall": 0.148696,
+     "true_positives": 4635
+    },
+    "overall_w15": null,
+    "groups": {
+     "timeofday_dawn_dusk": 0.202662,
+     "timeofday_daytime": 0.197925,
+     "timeofday_night": 0.225419,
+     "timeofday_undefined": 0.228571,
+     "weather_clear": 0.225017,
+     "weather_foggy": 0.190476,
+     "weather_overcast": 0.224886,
+     "weather_partly_cloudy": 0.192508,
+     "weather_rainy": 0.131474,
+     "weather_snowy": 0.13245,
+     "weather_undefined": 0.188865
+    }
+   }
+  },
+  "bdd_merges": 6946
+ },
+ "object": {
+  "pc_bdd_val": [
+   {
+    "name": "yolo11s-seg@640(box)",
+    "imgsz": 640,
+    "mAP50": 0.2309106453189081,
+    "mAP50_95": 0.11981669479511128,
+    "mAP50_shared8": 0.23091064531890806,
+    "mAP50_95_shared8": 0.1198166947951113,
+    "precision": 0.3829437127257974,
+    "recall": 0.24300779350921667,
+    "inference_ms": 4.465905389801082
+   },
+   {
+    "name": "yolo11s@640",
+    "imgsz": 640,
+    "mAP50": 0.5236308848763701,
+    "mAP50_95": 0.2956415278486693,
+    "mAP50_shared8": 0.4935767924447239,
+    "mAP50_95_shared8": 0.29667725045733623,
+    "precision": 0.7266804650000149,
+    "recall": 0.470986236634514,
+    "inference_ms": 1.909002178499577
+   },
+   {
+    "name": "yolov10s@640",
+    "imgsz": 640,
+    "mAP50": 0.5225119794203097,
+    "mAP50_95": 0.2967027615657475,
+    "mAP50_shared8": 0.4927593121884152,
+    "mAP50_95_shared8": 0.29804776776233766,
+    "precision": 0.6427413575706644,
+    "recall": 0.4668002493122126,
+    "inference_ms": 1.8556969270010084
+   },
+   {
+    "name": "yolov8s-seg@640(box)",
+    "imgsz": 640,
+    "mAP50": 0.2400302471030993,
+    "mAP50_95": 0.1291115053153114,
+    "mAP50_shared8": 0.24003024710309928,
+    "mAP50_95_shared8": 0.12911150531531143,
+    "precision": 0.5091145577408577,
+    "recall": 0.2502438796505032,
+    "inference_ms": 5.10465492129515
+   },
+   {
+    "name": "yolov8s@640",
+    "imgsz": 640,
+    "mAP50": 0.5305581519465119,
+    "mAP50_95": 0.29992173399299943,
+    "mAP50_shared8": 0.501250933929934,
+    "mAP50_95_shared8": 0.30171764397424433,
+    "precision": 0.738106792531367,
+    "recall": 0.47375827966824036,
+    "inference_ms": 1.9097645805983121
+   },
+   {
+    "name": "yolov8s@960",
+    "imgsz": 960,
+    "mAP50": 0.5682236990410481,
+    "mAP50_95": 0.32095081195011127,
+    "mAP50_shared8": 0.5329704968131201,
+    "mAP50_95_shared8": 0.3193838252313904,
+    "precision": 0.637323857694897,
+    "recall": 0.5158664902995148,
+    "inference_ms": 5.3640325289961766
+   },
+   {
+    "name": "yolov8s_ft960@960",
+    "imgsz": 960,
+    "mAP50": 0.5817795700190694,
+    "mAP50_95": 0.3314806918051316,
+    "mAP50_shared8": 0.547979472254352,
+    "mAP50_95_shared8": 0.3304276919555017,
+    "precision": 0.6468527560191257,
+    "recall": 0.5273263062496232,
+    "inference_ms": 5.408989585999734
+   },
+   {
+    "name": "yolov8s_ft960a73@320(pt, phone source)",
+    "imgsz": 320,
+    "mAP50": 0.31148227343412405,
+    "mAP50_95": 0.1693888913940519,
+    "mAP50_shared8": 0.31576825977260664,
+    "mAP50_95_shared8": 0.18233758889872867,
+    "precision": 0.6001900757449161,
+    "recall": 0.2988249528674353,
+    "inference_ms": 0.9572410741993735
+   },
+   {
+    "name": "yolov8s_ft960a73@960",
+    "imgsz": 960,
+    "mAP50": 0.5808912332291769,
+    "mAP50_95": 0.3305730336334081,
+    "mAP50_shared8": 0.546607179348195,
+    "mAP50_95_shared8": 0.3291891494944057,
+    "precision": 0.6494159140826604,
+    "recall": 0.524571777113608,
+    "inference_ms": 6.086734459901163
+   }
+  ],
+  "phone_bdd_val": {
+   "fp32": {
+    "mAP50": 0.2981058067338238,
+    "mAP50_95": 0.161794166247774,
+    "operating_point": {
+     "conf": 0.3,
+     "fn": 110298,
+     "fp": 23706,
+     "precision": 0.760385711686579,
+     "recall": 0.4054849455062902,
+     "tp": 75228
+    },
+    "latency_ms": {
+     "threads_1": {
+      "p50": 58.92543249956361,
+      "p95": 69.13187050049599
+     },
+     "threads_4": {
+      "p50": 19.54210750045604,
+      "p95": 29.917873049362242
+     }
+    }
+   },
+   "int8": {
+    "mAP50": 0.28549054813169933,
+    "mAP50_95": 0.15162082280711908,
+    "operating_point": {
+     "conf": 0.3,
+     "fn": 110154,
+     "fp": 29165,
+     "precision": 0.7210078728105838,
+     "recall": 0.40626111704019924,
+     "tp": 75372
+    },
+    "latency_ms": {
+     "threads_1": {
+      "p50": 25.768362999770034,
+      "p95": 37.238257349963526
+     },
+     "threads_4": {
+      "p50": 13.44731200060778,
+      "p95": 23.290203500800985
+     }
+    }
+   }
+  },
+  "kitti_cross_domain_mAP50": {
+   "pc_ft960a73_320pt": 0.4234001077846982,
+   "pc_ft960a73_960": 0.5119396940763774,
+   "pc_yolov8s_960": 0.5159189247145342,
+   "phone_fp32_320": 0.40985499490447397,
+   "phone_int8_320": 0.3816502704515295
+  },
+  "tracking_kitti_0011_0020": {
+   "raw": {
+    "IDF1": 0.696048,
+    "ID_switches": 281,
+    "MOTA": 0.604271,
+    "HOTA": null
+   },
+   "filtered": {
+    "IDF1": 0.716641,
+    "MOTA": 0.639098,
+    "ID_switches": 240
+   }
+  }
+ },
+ "depth": {
+  "kitti_full": {
+   "decision_system": "GO on clean test 0000-0012: all 6 gates pass (object range AbsRel p50 0.069, lead coverage 0.947, lead AbsRel p50 0.046, fused speed p95 0.59 km/h, TOO_CLOSE F1 0.834, TTC rel err p50 0.144)",
+   "decision_depth": "NO-GO: DAv2-metric-outdoor-small vs LiDAR (KITTI Depth val 1,000 images) AbsRel 0.189 > 0.12, delta1 0.756 < 0.85",
+   "per_cue_clean_absrel_p50": {
+    "size": 0.065,
+    "ground_contact": 0.102,
+    "box_core_DAv2": 0.33,
+    "fused": 0.069
+   }
+  },
+  "dav2_input_size": {
+   "baseline": "644x364",
+   "selected": "1218x364",
+   "metrics": {
+    "644x364": {
+     "absrel_p50": 0.296954,
+     "delta1": 0.391982,
+     "latency_p50": 10.054898
+    },
+    "1218x364": {
+     "absrel_p50": 0.203944,
+     "delta1": 0.66147,
+     "latency_p50": 14.45074
+    }
+   }
+  },
+  "phone_range_kitti_object": {
+   "phone_cam": {
+    "n": 449,
+    "absrel_p50": 0.0474039638282948,
+    "delta1": 0.9955456570155902,
+    "signed_median_log_ratio": 0.038748625005741825
+   },
+   "phone_app": {
+    "n": 449,
+    "absrel_p50": 0.0586333886742461,
+    "delta1": 0.8641425389755011,
+    "signed_median_log_ratio": -0.054037519878522254
+   },
+   "pc_size_cue": {
+    "n": 449,
+    "absrel_p50": 0.03697448206012441,
+    "delta1": 0.9955456570155902,
+    "signed_median_log_ratio": -0.008304419784707608
+   },
+   "pc_class_prior": {
+    "n": 449,
+    "absrel_p50": 0.0474039638282948,
+    "delta1": 0.9955456570155902,
+    "signed_median_log_ratio": 0.038748625005741825
+   }
+  },
+  "carla_v5_lead_range_0_40": {
+   "pc_fused": {
+    "n": 5307,
+    "coverage": 0.9755040512530619,
+    "absrel_p50": 0.05055903152606181,
+    "absrel_p95": 0.09996950606506226,
+    "signed_median_rel": 0.05055903152606181
+   },
+   "pc_size_cue": {
+    "n": 5307,
+    "coverage": 0.9755040512530619,
+    "absrel_p50": 0.08651537288086879,
+    "absrel_p95": 0.18204562069189664,
+    "signed_median_rel": 0.08651537288086879
+   },
+   "phone_app": {
+    "n": 5307,
+    "coverage": 0.9755040512530619,
+    "absrel_p50": 0.156669122126241,
+    "absrel_p95": 0.23199312960399265,
+    "signed_median_rel": 0.156669122126241
+   },
+   "phone_same_offset": {
+    "n": 5307,
+    "coverage": 0.9755040512530619,
+    "absrel_p50": 0.1554157626767049,
+    "absrel_p95": 0.2293465385717124,
+    "signed_median_rel": 0.1554157626767049
+   }
+  },
+  "carla_v5_lead_range_40_80": {
+   "pc_fused": {
+    "n": 3656,
+    "coverage": 0.6017505470459519,
+    "absrel_p50": 0.04964424697304845,
+    "absrel_p95": 0.13627716444213026,
+    "signed_median_rel": -0.03748839452299063
+   },
+   "pc_size_cue": {
+    "n": 3656,
+    "coverage": 0.6017505470459519,
+    "absrel_p50": 0.053167900897425666,
+    "absrel_p95": 0.13933367342140524,
+    "signed_median_rel": -0.03633302585536244
+   },
+   "phone_app": {
+    "n": 3656,
+    "coverage": 0.6017505470459519,
+    "absrel_p50": 0.04329696506006965,
+    "absrel_p95": 0.11418104497193175,
+    "signed_median_rel": 0.01660620581792891
+   },
+   "phone_same_offset": {
+    "n": 3656,
+    "coverage": 0.6017505470459519,
+    "absrel_p50": 0.0431403980384399,
+    "absrel_p95": 0.11395616688169471,
+    "signed_median_rel": 0.01619282494472674
+   }
+  }
+ },
+ "phone_on_device": {
+  "culane_test": {
+   "gates": {
+    "lane_clrnet": {
+     "pass": true,
+     "rate": 0.9897750511247444,
+     "threshold": 0.95
+    },
+    "lane_ufld": {
+     "pass": false,
+     "rate": 0.8827838827838828,
+     "threshold": 0.95
+    },
+    "overall": "FAIL"
+   },
+   "latency": {
+    "battery_temp_c": {
+     "max": 36.2,
+     "min": 36.2
+    },
+    "paused_s_total": 0.0,
+    "tasks": {
+     "lane_clrnet": {
+      "infer_ms_p50": 424.057318,
+      "infer_ms_p95": 491.0636039499996,
+      "n": 200,
+      "total_ms_p50": 430.7141145,
+      "total_ms_p95": 499.2455157999996
+     },
+     "lane_ufld": {
+      "infer_ms_p50": 203.19203149999998,
+      "infer_ms_p95": 246.65513809999996,
+      "n": 200,
+      "total_ms_p50": 209.629453,
+      "total_ms_p95": 254.92546349999998
+     }
+    },
+    "thermal_status_hist": {
+     "0": 45,
+     "1": 45,
+     "2": 110
+    }
+   }
+  },
+  "bdd_val": {
+   "gates": {
+    "object": {
+     "pass": false,
+     "rate": 0.6476462196861626,
+     "threshold": 0.95
+    },
+    "overall": "FAIL"
+   },
+   "latency": {
+    "battery_temp_c": {
+     "max": 36.2,
+     "min": 36.2
+    },
+    "paused_s_total": 0.0,
+    "tasks": {
+     "object": {
+      "infer_ms_p50": 60.97401,
+      "infer_ms_p95": 63.09525,
+      "n": 200,
+      "total_ms_p50": 63.690312500000005,
+      "total_ms_p95": 67.03440579999999
+     }
+    },
+    "thermal_status_hist": {
+     "0": 200
+    }
+   }
+  },
+  "kitti_object": {
+   "gates": {
+    "overall": "PASS",
+    "range": {
+     "all_within_1pct": true,
+     "pass": true
+    }
+   },
+   "latency": {
+    "battery_temp_c": {
+     "max": 36.2,
+     "min": 36.2
+    },
+    "paused_s_total": 0.0,
+    "tasks": {
+     "range": {
+      "infer_ms_p50": null,
+      "infer_ms_p95": null,
+      "n": 0,
+      "total_ms_p50": null,
+      "total_ms_p95": null
+     }
+    },
+    "thermal_status_hist": {
+     "0": 200
+    }
+   }
+  },
+  "bdd_val_fp32_diagnostic": {
+   "gates": {
+    "object": {
+     "pass": true,
+     "rate": 0.9929006085192698,
+     "threshold": 0.95
+    },
+    "overall": "PASS"
+   },
+   "object": {
+    "match_rate": 0.9929006085192698,
+    "matched": 1958,
+    "replica_boxes": 1972
+   }
+  }
+ },
+ "gates": {
+  "lane_phone_clrnet_culane_test": {
+   "f1": 0.79344,
+   "pass": true,
+   "pc_recorded": 0.7906,
+   "threshold": 0.7806,
+   "threshold_floor": 0.7162,
+   "threshold_pc_minus_delta": 0.7806
+  },
+  "lane_phone_ufld_culane_test": {
+   "f1": 0.688096,
+   "pass": true,
+   "pc_recorded": 0.6935,
+   "threshold": 0.6835,
+   "threshold_floor": 0.6156,
+   "threshold_pc_minus_delta": 0.6835
+  },
+  "object_reproduce_recorded": {
+   "yolov8s@640": {
+    "value": 0.29992173399299943,
+    "recorded": 0.2989,
+    "pass": true
+   },
+   "yolov8s@960": {
+    "value": 0.32095081195011127,
+    "recorded": 0.3199,
+    "pass": true
+   },
+   "yolov10s@640": {
+    "value": 0.2967027615657475,
+    "recorded": 0.297,
+    "pass": true
+   },
+   "tracking_IDF1": {
+    "value": 0.716641,
+    "recorded": 0.7117,
+    "pass": true
+   },
+   "tracking_MOTA": {
+    "value": 0.639098,
+    "recorded": 0.6419,
+    "pass": true
+   }
+  },
+  "object_int8_vs_fp32_mAP50": {
+   "int8": 0.28549054813169933,
+   "fp32": 0.2981058067338238,
+   "threshold": 0.2681058067338238,
+   "pass": true
+  },
+  "depth_phone_range_kitti_object": {
+   "value": 0.0474039638282948,
+   "threshold": 0.05697448206012441,
+   "pass": true,
+   "rule": "phone_cam AbsRel p50 <= pc_size_cue AbsRel p50 + 0.02 (same boxes)"
+  },
+  "depth_dav2_input_size_test": {
+   "decision": "GO",
+   "absrel_p50_relative_improvement": 0.313213,
+   "absrel_improve_thresh": 0.2,
+   "absrel_ok": true,
+   "delta1_baseline": 0.391982,
+   "delta1_selected": 0.66147,
+   "delta1_slack": 0.01,
+   "delta1_ok": true,
+   "baseline_absrel_p50": 0.296954,
+   "selected_absrel_p50": 0.203944
+  },
+  "parity_lane_clrnet": {
+   "pass": true,
+   "rate": 0.9897750511247444,
+   "threshold": 0.95
+  },
+  "parity_lane_ufld": {
+   "pass": false,
+   "rate": 0.8827838827838828,
+   "threshold": 0.95
+  },
+  "parity_object_int8": {
+   "pass": false,
+   "rate": 0.6476462196861626,
+   "threshold": 0.95
+  },
+  "parity_range": {
+   "all_within_1pct": true,
+   "pass": true
+  }
+ },
+ "protocol_sha256": "78ddbff4f0cb0513396609b596b0319d2a661b0b8527f41e32b00423edc45d40",
+ "git_commit": "08024e93564fb23370ab793249ecf3310ce3aefa",
+ "note": "offline research analysis; not a real-vehicle safety system"
+}

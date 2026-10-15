@@ -1,0 +1,37 @@
+{
+ "schema": "quan-phone-vehicle-type-protocol-v1",
+ "status": "locked",
+ "date": "2026-10-14",
+ "purpose": "Remove the phone size-prior range bias (validation v1: +16 % on CARLA v5, 0-40 m) by porting the PC vehicle-type heads and the PC height-prior blend to the phone. Offline research, not a safety system.",
+ "user_decision": "port the PC type classifier (not a per-domain prior); new CARLA capture v6 as test",
+ "finding_v1": "CARLA v5 lead = vehicle.audi.tt (bbox height 2 x 0.6926 = 1.385 m) vs phone class prior car 1.5884 m -> expected +14.7 % range bias; measured +15.7 % (validation v1 report)",
+ "method_fixed": {
+  "heads": "yolo11s-cls-car (best.pt sha256 c252f68b...) and yolo11s-cls-truck (sha256 f79577a4...), exported to ONNX at imgsz 224 with the Ultralytics classify preprocessing replicated exactly (parity test vs Ultralytics predict on synthetic crops: top-1 identical, |prob diff| <= 1e-3)",
+  "decision_rule": "Phân chia/Integration_Triet_Khang/protocol/vehicle_type_inference_v1.json unchanged: box height >= 48 px, top-1 conf >= 0.7 (car) / 0.6 (truck), truck label map articulated/single_unit -> heavy_truck",
+  "track_voting": "runtime README --vt-mode track: classify on first frame, then at most every 5 appearances, stop after 3 agreeing decisions; label = largest summed confidence (mean conf of that label); reset on detector class change; forget after 60 frames unseen",
+  "height_prior": "geodepth FusionEngine._height_prior: mu = w*type.height + (1-w)*class.height, sigma from the mixture second moment, w = vote confidence; fallback class prior when no decision; size_prior_v1.json vehicle_types (same file as the app asset)",
+  "not_ported": "PC residual model b_shape_ens_48 (KITTI-trained); the phone range stays size-prior only",
+  "no_tuned_parameters": true
+ },
+ "data": {
+  "dev": ["CARLA capture_v4 (C:/safegap_carla/capture_v4, P1 dev set)", "KITTI Object g0 holdout (605 images, dav2_size_v1 split_ids.json dev)"],
+  "test": ["CARLA capture_v6 (configs/risk/carla_safe_gap_protocol_v6.json: new seed/spawns, 8 lead vehicle models, never seen)", "KITTI Object g1 val (770 images, split_ids.json test; already used by validation v1 for the phone class prior - stated)"],
+  "boxes": "CARLA: the P1 v2 locked lead selection on the PC pipeline run (hybrid_img, margin 0.2, corridor 40 m, LeadHold 2 s), detector box of the selected lead; KITTI: GT 2D boxes with the dav2_input_size filters (Car/Van/Truck, trunc <= 0.3, occ <= 1, h >= 25 px, 2-80 m)",
+  "classifier_input": "crop of the frame at that box (CARLA frames / KITTI image_2), track voting over the episode on CARLA; per-object single decision on KITTI (no tracks)"
+ },
+ "methods_compared": {
+  "phone_class_prior": "validation v1 phone (RangeSizePrior class prior)",
+  "phone_type": "this protocol",
+  "pc_size_cue": "runtime size cue (type prior + residual)",
+  "pc_fused": "runtime fused range (CARLA only)"
+ },
+ "gates_test": {
+  "G1_carla_better_than_v1": "CARLA v6 0-40 m AbsRel p50(phone_type) < AbsRel p50(phone_class_prior) on the same frames",
+  "G2_carla_close_to_pc": "CARLA v6 0-40 m AbsRel p50(phone_type) <= AbsRel p50(pc_size_cue) + 0.02",
+  "G3_kitti_no_regression": "KITTI g1 AbsRel p50(phone_type) <= AbsRel p50(phone_class_prior) + 0.005",
+  "G4_on_device_parity": "200 crops (100 CARLA v6 + 100 KITTI g1) on the A73: top-1 label identical >= 0.98 and |top-1 conf diff| p95 <= 0.02 vs the PC ONNX replica"
+ },
+ "reported": ["AbsRel p50/p95 and signed bias by lead vehicle model and range bin", "classifier coverage (decision rate) and label histogram per lead model", "phone classifier latency p50/p95 per crop", "dev numbers (sanity only, nothing is selected on dev)"],
+ "one_shot": "test evaluated once after this file, the ONNX exports and the app build are committed",
+ "note": "offline research analysis; not a real-vehicle safety system"
+}
