@@ -24,7 +24,7 @@ import numpy as np
 from adas_baselines.app.backends import FakeBackend, Frame, FrameResult, KhangBackend, PerceptionBackend
 from adas_baselines.app.gap_engine import GapEngine
 from adas_baselines.app.lane_events import FrameLaneEvents, LaneEventEngine, load_camera_profile
-from adas_baselines.app.marking_ref import MarkDecision, MarkingRef
+from adas_baselines.app.marking_ref import MarkDecision, MarkingRef, ego_geometry_indices
 from adas_baselines.app.overlay import draw
 from adas_baselines.app.protocol import MessageReader, ProtocolError
 from adas_baselines.app.speed_source import LiveSpeed
@@ -397,10 +397,10 @@ class LiveApp:
                 pass
 
         # Determine ego boundary indices
-        left_idx, right_idx = -1, -1
-        if self._last_marking_frame is not None and self._last_marking_frame.ego_geometry is not None:
-            left_idx = self._last_marking_frame.ego_geometry.left_index
-            right_idx = self._last_marking_frame.ego_geometry.right_index
+        # ego indices from THIS frame's lanes (as LaneEvents.kt and the offline runner); the last marking
+        # frame is up to 2 frames old and its indices point into a different lane list
+        geo = ego_geometry_indices(lanes_pts, W, H)
+        left_idx, right_idx = (int(geo[0]), int(geo[1])) if geo is not None else (-1, -1)
         if left_idx < 0 or right_idx < 0:
             left_idx, right_idx = _ego_indices_from_row(lane_row)
         if left_idx < 0 or right_idx < 0:
