@@ -1,0 +1,29 @@
+{
+  "cpu_pc": "Core Ultra 5 245K (WSL Linux)",
+  "pstates": [
+    "P0",
+    "P4",
+    "P5",
+    "P8"
+  ],
+  "ac_power": true,
+  "note": "diagnostic run (not gated): TRT det+mask, 900 frames, nvidia-smi every 200 ms + Windows CPU counter 1 s",
+  "sm_clock_mhz": {
+    "median": 2010,
+    "max": 2535
+  },
+  "cpu_laptop": "i5-12500H (Windows native)",
+  "cpu_total_pct": {
+    "max": 99,
+    "mean": 19.1,
+    "logical": 16
+  },
+  "gpu_util_pct": {
+    "n": 208,
+    "p90": 40.0,
+    "mean": 22.9,
+    "active_mean": 29.7,
+    "median": 27.0
+  },
+  "schema": "int01-4060-gpu-diag-v1"
+}

@@ -1,0 +1,73 @@
+{
+ "schema": "quan-lane-int8-clrnet-selection-v3",
+ "status": "frozen",
+ "frozen_utc": "2026-10-15T16:20:51.852240+00:00",
+ "fp32_val_f1": 0.805368,
+ "eligibility_threshold": 0.795368,
+ "val_f1": {
+  "convgemm": 0.799254,
+  "backbone_neck": 0.804093
+ },
+ "eligible": [
+  "convgemm",
+  "backbone_neck"
+ ],
+ "selected": "backbone_neck",
+ "proceed_to_test": true,
+ "model": {
+  "file": "clrnet-r18.int8.backbone_neck.onnx",
+  "sha256": "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203",
+  "size_mb": 13.6
+ },
+ "models": {
+  "convgemm": {
+   "file": "clrnet-r18.int8.convgemm.onnx",
+   "sha256": "aaafc236a35cfaecea93e5ad755730dde1ec507f69b2a757c0fea273d0db40c9",
+   "size_mb": 12.44
+  },
+  "backbone_neck": {
+   "file": "clrnet-r18.int8.backbone_neck.onnx",
+   "sha256": "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203",
+   "size_mb": 13.6
+  }
+ },
+ "val_raw": {
+  "convgemm": {
+   "precision": 0.867716,
+   "recall": 0.740805,
+   "f_measure": 0.799254,
+   "true_positives": 24211,
+   "false_positives": 3691,
+   "false_negatives": 8471
+  },
+  "backbone_neck": {
+   "precision": 0.872868,
+   "recall": 0.745364,
+   "f_measure": 0.804093,
+   "true_positives": 24360,
+   "false_positives": 3548,
+   "false_negatives": 8322
+  }
+ },
+ "cpu_p50_ms_4threads": {
+  "fp32": 133.02,
+  "convgemm": 81.07,
+  "backbone_neck": 83.91
+ },
+ "latency_ratio_fp32_over_int8": {
+  "convgemm": 1.641,
+  "backbone_neck": 1.585
+ },
+ "latency_proxy_gate": {
+  "convgemm": true,
+  "backbone_neck": true
+ },
+ "protocol_sha256": "3bd99092d2fc45c8335198d5d52d9f0acec9dfb65d0759140db590df68bf034f",
+ "amendments_sha256": [
+  "ac6883d5cb0200863b4672544d95b89e80313eaacff101dc8dc4674e296cf28f",
+  "6afdb321543eaa7aed6956ddcb88dcd748e6935a9b721962748145d25d2483cb",
+  "1bf025367ee49b2bded463f413d9959bfcd6835dc262111ea03716c9c931a9cd"
+ ],
+ "selection_v1_sha256": "0291a8a9c37b66fb2fb2b1f3ecdb2779d2ad3c096bfc61aa2a8bce6b7cd3a404",
+ "test_scored": false
+}

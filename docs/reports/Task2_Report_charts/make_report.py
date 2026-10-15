@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import statistics
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -219,6 +220,8 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      f"Depth: phương pháp B-shape của Khang đạt AbsRel {f4(kt48['b_shape_ens_48']['overall']['abs_rel'])} trên KITTI test chia theo ngày "
      f"(DisNet {f4(kt['disnet_ens']['overall']['abs_rel'])}, Metric3D v2 {f4(m3t['abs_rel'])}, Depth Anything V2 {f4(kt['dav2_box_core']['overall']['abs_rel'])}). "
      "Toàn pipeline 3 module chạy real-time 10 FPS trên KITTI (đo trên RTX 5060 Ti, PROVISIONAL). Latency FINAL detector trên RTX 4060 laptop: PyTorch không đạt RT-01 (p95 > 12 ms), engine TensorRT FP16 đạt (p95 ≤ 8 ms, ΔmAP ≤ 0.002). "
+     f"CLRNet int8 cho điện thoại (head giữ fp32) đạt F1 CULane test {D.J('int8_dec')['test_f1']:.4f} so với fp32 {D.J('int8_dec')['fp32_test_f1_reference']:.4f}, "
+     f"nhanh hơn {D.J('int8_dec')['gate_latency_proxy']['speedup']:.2f} lần trên CPU (GO). "
      f"Sau ngày chốt số, nhóm dựng prototype v1 (Chương V): app PC live nhận camera từ điện thoại đạt {d5['d1']['fps_out']:.1f} fps, "
      f"e2e p50 {d5['d1']['e2e_ms_p50']:.0f} ms; validation khoá trước v1 đạt {n_v1_pass}/{n_v1} gate, v2 đạt {n_v2_pass}/{len(v2_rows)} gate; "
      f"chức năng loại vạch + đổi làn trên đường thật A73 đạt G1–G4 (recall {f3(le['recall'])}, precision {f3(le['precision'])}, "
@@ -249,6 +252,18 @@ rows += [
     ["Lane events · G5 parity phone↔PC", f"marking {d5['g5']['094055'][1]['marking_rate']:.3f}/{d5['g5']['132657'][1]['marking_rate']:.3f} sau sửa 76a4993",
      "PASS" if all(g5_ok.values()) else "FAIL"],
 ]
+_i8 = D.J("int8_dec")
+rows.append(["Lane · CLRNet int8 cho phone (CULane test, chấm 1 lần)",
+             f"F1 {_i8['test_f1']:.4f} (fp32 {_i8['fp32_test_f1_reference']:.4f}) · CPU ×{_i8['gate_latency_proxy']['speedup']:.2f}", _i8["decision"]])
+_i4s = D.J("int01_4060") if D.SRC["int01_4060"].is_file() else None
+if _i4s and "trt_det_mask" in _i4s["by_config"]:
+    _t = _i4s["by_config"]["trt_det_mask"]
+    rows.append(["Toàn pipeline · A73 1080p @30 FPS (INT-01, RTX 4060)",
+                 f"{_t['throughput_fps']['mean']:.1f} fps · bỏ {_t['dropped']['mean']:.0f}/1800 · e2e p95 {_t['e2e_p95']['mean']:.1f} ms", f"{'PASS' if _t['gate'].startswith(str(_t['n_runs'])) else 'FAIL'} (FINAL, {_t['gate']})"])
+else:
+    _t = D.J("int01_pc")["by_config"]["trt_det_mask"]
+    rows.append(["Toàn pipeline · A73 1080p @30 FPS (INT-01, RTX 5060 Ti)",
+                 f"{_t['throughput_fps']['mean']:.1f} fps · bỏ {_t['dropped']['mean']:.0f}/1800 · e2e p95 {_t['e2e_p95']['mean']:.1f} ms", "PROVISIONAL · FAIL sát"])
 table("Kết quả chính.", ["Hạng mục", "Kết quả", "Trạng thái"], rows, [6.0, 7.6, 3.0])
 h("Mục lục", 1)
 field(doc.add_paragraph(), 'TOC \\o "1-2" \\h \\z \\u')
@@ -605,12 +620,14 @@ for b, t in [("Data: ", "3 component có nguồn, quy trình làm sạch, thốn
               f"A73 loại vạch của vạch bị cắt đạt {f3(le['crossed_marking_accuracy'])} với nhãn silver — phép đo khác, xem 5.6); "
               "Object cải thiện bằng imgsz 960 và BoT-SORT; Depth B-shape vượt DisNet và Depth Anything V2 có ý nghĩa thống kê."),
              ("Khả thi: ", "mỗi model đơn lẻ < 12 ms p50; toàn pipeline đạt real-time ở 10 FPS (KITTI, p95 < 66 ms, gần như không bỏ frame) nhưng "
-              "chưa đạt 30 FPS với video 1080p; còn phải tối ưu (TensorRT, ROI), đo trên RTX 4060 và cải thiện TTC trước khi bật cảnh báo.")]:
+              "chưa đạt 30 FPS với video 1080p: TensorRT đưa PC lên ~29 fps nhưng máy FINAL RTX 4060 chỉ ~18 fps (INT-01 FAIL, mục 5.7); "
+              "còn phải giảm tải worker object/mask (ROI, chạy thưa) và cải thiện TTC trước khi bật cảnh báo.")]:
     bullet(t, bold=b)
 h("4.2 Kế hoạch Task 3", 2)
-for t in ["Đo chính thức INT-01/INT-02 (pipeline song song cấu hình D) trên RTX 4060 laptop với engine TensorRT; RT-01 đã đo (PyTorch FAIL, TensorRT PASS).",
+for t in [("INT-01 @30 FPS 1080p: giảm thời gian worker object (đầu loại xe chỉ cho xe trong làn ego/kề, tracker tối ưu) cho đến khi đạt gate trên RTX 4060 "
+           "(số đo FINAL ở mục 5.7); RT-01 đã đạt với TensorRT."),
           f"Đổi làn real-time trên phone: on-device ~{d5['d4_phone_fps']} fps chỉ bắt {d5['d4_phone_lc'].group(1)}/{d5['d4_phone_lc'].group(2)} lần đổi làn "
-          "(bench 10 fps bắt đủ) → cần tăng fps (lane model nhẹ hơn / int8, chạy marking thưa hơn).",
+          "(bench 10 fps bắt đủ) → tích hợp CLRNet int8 đã GO (mục 5.7) vào app, đo latency thật trên A73 bằng BenchActivity, chạy marking thưa hơn.",
           f"Các FAIL còn lại của validation: parity UFLD trên máy {d5['ufld_par']['match_rate']:.3f} (ngưỡng 0.95), độ khớp phát hiện int8 "
           f"{d5['int8']['detection_agreement_iou50']['rate']:.3f} (ngưỡng 0.95), "
           "DAv2 so với LiDAR NO-GO.",
@@ -783,8 +800,69 @@ para(f"Demo D4: trên PC (sau f4332e7) clip 094055 cho {len(d4_ev)} lần đổi
      f"bench 10 fps bắt đủ {d5['d4_phone_lc'].group(2)}/{d5['d4_phone_lc'].group(2)}. Phiên 082052 cho VIOLATION_SOLID_LEFT trên cả PC và phone (phone: t ≈ {d5['d4_phone_violation_s'][0]:.1f} s).")
 figure("c5_g_d4", 16.5)
 
-h("5.7 Lỗi phát hiện và bài học", 2)
+h("5.7 Lane int8 cho điện thoại và INT-01 trên RTX 4060 (15/10)", 2)
+i8d, i8s1, i8s3 = D.J("int8_dec"), D.J("int8_sel1"), D.J("int8_sel3")
+para("Lane là nút cổ chai trên A73 (mục 5.5), nên nhóm thử lượng tử hoá sau huấn luyện (PTQ) int8 cho CLRNet-R18 ONNX của điện thoại theo protocol khoá trước: "
+     "ONNX Runtime quantize_static định dạng QDQ, trọng số int8 per-channel, activation uint8, 500 ảnh CULane train để hiệu chỉnh; chọn trên CULane val "
+     "bằng evaluator chính thức, sau đó chấm test đúng một lần. Ngưỡng: F1 test ≥ 0,7806 (giống gate lane của validation v1) và latency CPU 4 luồng "
+     "(proxy cho 4 nhân lớn của A73, đo trên i5-12500H) giảm ít nhất 1,5 lần.")
+_v3 = i8s3["val_f1"]; _p = i8s3["cpu_p50_ms_4threads"]
+table("int8 CLRNet-R18: các bước chọn trên CULane val (9.675 ảnh) và kết quả test chấm một lần (34.680 ảnh).",
+      ["Phiên bản", "Phần lượng tử hoá", "F1 val", "CPU p50 (ms)", "Kết quả"],
+      [["fp32 (tham chiếu)", "—", f"{i8s3['fp32_val_f1']:.4f}", f"{_p['fp32']:.1f}", "—"],
+       ["int8 toàn graph (MinMax)", "mọi op", f"{i8s1['val_f1']['minmax']:.4f}", f"{i8s1['cpu_p50_ms_4threads']['minmax']:.1f}*", "Sập (loại)"],
+       ["int8 conv/gemm", "Conv, Gemm, MatMul", f"{_v3['convgemm']:.4f}", f"{_p['convgemm']:.1f}", "Đạt điều kiện"],
+       ["int8 backbone+neck", "head giữ fp32", f"{_v3['backbone_neck']:.4f}", f"{_p['backbone_neck']:.1f}", "Được chọn"],
+       ["→ test (một lần)", "backbone+neck", f"F1 test {i8d['test_f1']:.4f} (fp32 {i8d['fp32_test_f1_reference']:.4f})",
+        f"×{i8d['gate_latency_proxy']['speedup']:.2f}", i8d["decision"]]],
+      [3.4, 3.4, 4.2, 2.4, 2.4], fs=8.5)
+para(f"Bản lượng tử hoá toàn graph cho F1 val = 0 (tp 0). Chẩn đoán từng tensor (SQNR int8 so với fp32): backbone/neck vẫn tốt (18–29 dB) nhưng SQNR "
+     "rơi về ≈ 0 dB từ phép tính toạ độ prior (Div/Add/Mul) dựng lưới lấy mẫu GridSample cho 2 tầng refine của head. Lượng tử hoá toạ độ lấy mẫu "
+     "về uint8 làm lệch mọi điểm ROI, nên logit lớp 'lane' âm trên cả 192 prior. Amendment 3 (ghi trước khi build và chấm) thay luật 'không loại trừ op' "
+     "bằng 2 ứng viên mixed precision cố định; bản giữ head fp32 được chọn vì F1 val cao nhất. "
+     f"Kết quả test: F1 {i8d['test_f1']:.4f}, kém fp32 {abs(i8d['delta_vs_fp32']):.4f}, nhanh hơn {i8d['gate_latency_proxy']['speedup']:.2f} lần trên CPU, "
+     f"model {i8s3['models']['backbone_neck']['size_mb']:.1f} MB so với 47,4 MB → {i8d['decision']}. "
+     "(*) Lần đo đầu và lần đo amendment 3 chạy ở hai trạng thái nguồn khác nhau của laptop (fp32 p50 84 → 133 ms), nên chỉ so tỉ số trong cùng một lần đo. "
+     "Đây là proxy CPU; latency thật trên A73 sẽ đo bằng BenchActivity ở Task 3.", size=10)
+_ipc = D.J("int01_pc")["by_config"]
+_i4 = D.J("int01_4060") if D.SRC["int01_4060"].is_file() else None
+_irows = [["RTX 5060 Ti · PyTorch", f"{_ipc['pytorch']['throughput_fps']['mean']:.1f}", f"{_ipc['pytorch']['dropped']['mean']:.0f}/1800",
+           f"{_ipc['pytorch']['e2e_p95']['mean']:.1f}", "PROVISIONAL · FAIL"],
+          ["RTX 5060 Ti · TensorRT det+mask", f"{_ipc['trt_det_mask']['throughput_fps']['mean']:.1f}", f"{_ipc['trt_det_mask']['dropped']['mean']:.0f}/1800",
+           f"{_ipc['trt_det_mask']['e2e_p95']['mean']:.1f}", "PROVISIONAL · FAIL"]]
+if _i4:
+    for c, v in _i4["by_config"].items():
+        _irows.append([f"RTX 4060 laptop · {'PyTorch' if c == 'pytorch' else 'TensorRT det+mask'}", f"{v['throughput_fps']['mean']:.1f}",
+                       f"{v['dropped']['mean']:.0f}/1800", f"{v['e2e_p95']['mean']:.1f}", f"{'PASS' if v['gate'].startswith(str(v['n_runs'])) else 'FAIL'} (FINAL, {v['gate']})"])
+table("INT-01 trên clip A73 1080p @30 fps (1.800 frame, runtime v2.2 gói 10, depth mỗi 3 frame, fusion hook thật; trung bình các lần chạy). "
+      "Gate: ≥ 29,5 fps, bỏ ≤ 1% frame, e2e p95 ≤ 66 ms, VRAM ≤ 8 GB.",
+      ["Máy · backend", "fps", "Bỏ frame", "e2e p95 (ms)", "INT-01"], _irows, [5.0, 1.6, 2.2, 2.4, 3.6], fs=8.5)
+para("Engine TensorRT FP16 cho detector và mask đưa pipeline từ ~21,7 lên ~29,2 fps trên PC; nút cổ chai còn lại là worker object (~28 ms p50: "
+     "BoT-SORT + 2 đầu loại xe + corridor, chạy bằng Python). Khi chấm gate chính thức lần đầu, nhóm phát hiện runtime production không ghi hai trường "
+     "mà gate INT-01 đọc (VRAM đỉnh, provider ONNX Runtime của lane) và INT-02 từ chối mask gắn vào track của detector (mask_attach gói 10); "
+     "đã bổ sung trường báo cáo và sửa INT-02 theo đúng luật của OUT-01/02, không đổi ngưỡng (commit bbc56a0, 250 test gate PASS)."
+     + (" " + _i4["summary_vi"] if _i4 else " Số đo FINAL trên RTX 4060 laptop đang chạy."), size=10)
+if _i4:
+    _st = lambda rs: {m: statistics.fmean(r["infer_p50"][m] for r in rs) for m in ("object", "mask", "lane", "depth")}
+    _l4 = _st([r for r in _i4["runs"] if r["config"] == "trt_det_mask"])
+    _lp = _st([r for r in D.J("int01_pc")["runs"] if r["config"] == "trt_det_mask"])
+    para("Chẩn đoán FINAL: trên RTX 4060 laptop mọi stage chạy song song đều chậm hơn RTX 5060 Ti — infer p50 object "
+         f"{_l4['object']:.0f} so với {_lp['object']:.0f} ms, mask {_l4['mask']:.0f} so với {_lp['mask']:.0f}, lane {_l4['lane']:.0f} so với {_lp['lane']:.0f}, "
+         f"depth {_l4['depth']:.0f} so với {_lp['depth']:.0f} ms. Mọi model đều chạy trên GPU (engine TensorRT build trên máy, lane CUDA EP, depth cuda:0 FP16, "
+         f"VRAM ~0,4 GB), nhưng một lần chạy chẩn đoán cho thấy GPU gần như rảnh: utilization trung vị {D.J('int01_diag')['gpu_util_pct']['median']:.0f}% "
+         f"(p90 {D.J('int01_diag')['gpu_util_pct']['p90']:.0f}%), CPU tổng trung bình {D.J('int01_diag')['cpu_total_pct']['mean']:.0f}% trên 16 luồng. "
+         "Nút cổ chai là phần Python tuần tự phía CPU (decode 1080p, tiền/hậu xử lý, BoT-SORT, đầu loại xe, các worker tranh GIL): depth thuần GPU gần như bằng PC, "
+         "còn các stage nặng phần CPU chậm ~1,8 lần do nhân i5-12500H laptop yếu hơn Core Ultra 5 245K desktop (PC chạy Linux/WSL, laptop chạy Windows). "
+         "Pipeline chỉ giữ được ~18 fps nên INT-01 FAIL rõ. "
+         "Lần đo này chạy native Windows vì WSL trên laptop chết 2/2 lần khi TensorRT build engine (incident trong vault). "
+         "Parity mAP của engine build trên laptop chưa chấm được (lỗi đường dẫn subset của trt_export trên Windows); parity TensorRT ở RT-01 "
+         "(ΔmAP50-95 ≤ 0,002) là tham chiếu. Hướng Task 3: worker object nhẹ hơn (đầu loại xe chỉ cho xe trong làn ego/kề, gộp mask vào detector seg), "
+         "chạy mask/lane thưa hơn hoặc input 720p, rồi đo lại INT-01 trên máy này.", size=10)
+
+h("5.8 Lỗi phát hiện và bài học", 2)
 table("Lỗi tìm thấy trong quá trình kiểm định (chi tiết trong incident note của vault).", ["Triệu chứng", "Nguyên nhân", "Sửa", "Commit"], [
+    ["int8 CLRNet F1 val 0,805 → 0", "QDQ trên toạ độ lấy mẫu GridSample của head (SQNR ≈ 0 dB)", "mixed precision: head fp32 (amendment 3, chọn trên val)", "protocol int8 v1 + amendment 3"],
+    ["Gate INT-01/02 FAIL dù pipeline chạy đúng", "runtime không ghi VRAM / provider lane; INT-02 thiếu mask_attach", "thêm trường báo cáo, INT-02 theo luật OUT-01", "bbc56a0"],
     ["G5 marking 0.942 / 0.846 (FAIL)", "voter PC bỏ qua frame thiếu hình học ego, phone giữ phiếu", "PC làm như phone + test TestNoEgoGeometryKeepsVote", "76a4993"],
     ["Demo PC: VIOLATION_SOLID khi đổi làn qua vạch đứt", "live server dùng chỉ số làn ego của frame cũ (lệch tới 2 frame)", "tính chỉ số trên chính frame hiện tại", "f4332e7"],
     ["App live: mọi lần cắt vạch đều 'unknown'", "app live không nạp model C16", "run_live_khang.sh truyền --marking-onnx", "không ghi trong nguồn"],

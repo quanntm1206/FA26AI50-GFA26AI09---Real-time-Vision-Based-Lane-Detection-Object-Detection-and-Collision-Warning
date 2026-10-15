@@ -1,0 +1,9 @@
+{
+ "schema": "quan-lane-int8-clrnet-protocol-amendment",
+ "amends": "int8_clrnet_protocol_v1.json (sha 3bd99092...034f)",
+ "date": "2026-10-15",
+ "reason": "Entropy calibration was OOM-killed on the laptop WSL (python anon-rss 7.3 GB, dmesg) because ORT histogram calibrators keep all intermediate outputs of the 500 calibration images in memory.",
+ "change": "quantize_static extra_options CalibMaxIntermediateOutputs=4 for the Entropy and Percentile candidates (histograms accumulated every 4 images; 25 still OOM-killed at 7.3 GB). The finished MinMax model from the first run is kept (resume).",
+ "unchanged": "calibration images (500, seed 17), methods, per-channel QDQ settings, selection rule, gates, one-shot test",
+ "before_any_val_or_test_scoring": true
+}

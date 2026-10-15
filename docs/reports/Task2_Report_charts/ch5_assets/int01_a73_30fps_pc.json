@@ -1,0 +1,230 @@
+{
+ "schema": "int01-a73-30fps-summary-v1",
+ "status": "PROVISIONAL (RTX 5060 Ti, not the final GPU)",
+ "gate_int01": {
+  "throughput_fps_min": 29.5,
+  "dropped_ratio_max": 0.01,
+  "e2e_p95_ms_max": 66.0,
+  "final_gpu": "RTX 4060"
+ },
+ "source": "A73 LaneTeach_20261004_084053 1080p, 1800 frames @30 fps, Khang runtime v22_pkg10, depth every 3, real fusion hook",
+ "runs": [
+  {
+   "run": "pytorch",
+   "config": "pytorch",
+   "throughput_fps": 21.64,
+   "dropped": 501,
+   "offered": 1800,
+   "e2e_p50": 74.663,
+   "e2e_p95": 102.966,
+   "infer_p50": {
+    "depth": 35.652,
+    "lane": 19.935,
+    "mask": 34.809,
+    "object": 39.168
+   },
+   "det_engine_used": false,
+   "mask_engine_used": false,
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "source_fps": 30.0,
+   "every": {
+    "depth": 3
+   },
+   "stale_ms": 300.0
+  },
+  {
+   "run": "trt",
+   "config": "trt_det",
+   "throughput_fps": 26.24,
+   "dropped": 225,
+   "offered": 1800,
+   "e2e_p50": 54.216,
+   "e2e_p95": 81.632,
+   "infer_p50": {
+    "depth": 32.783,
+    "lane": 18.538,
+    "mask": 30.303,
+    "object": 29.108
+   },
+   "det_engine_used": true,
+   "mask_engine_used": false,
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "source_fps": 30.0,
+   "every": {
+    "depth": 3
+   },
+   "stale_ms": 300.0
+  },
+  {
+   "run": "trt2",
+   "config": "trt_det_mask",
+   "throughput_fps": 28.86,
+   "dropped": 68,
+   "offered": 1800,
+   "e2e_p50": 44.889,
+   "e2e_p95": 70.509,
+   "infer_p50": {
+    "depth": 27.933,
+    "lane": 18.186,
+    "mask": 23.542,
+    "object": 28.629
+   },
+   "det_engine_used": true,
+   "mask_engine_used": true,
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "source_fps": 30.0,
+   "every": {
+    "depth": 3
+   },
+   "stale_ms": 300.0
+  },
+  {
+   "run": "pytorch_r2",
+   "config": "pytorch",
+   "throughput_fps": 21.15,
+   "dropped": 530,
+   "offered": 1800,
+   "e2e_p50": 73.433,
+   "e2e_p95": 107.99,
+   "infer_p50": {
+    "depth": 33.593,
+    "lane": 20.209,
+    "mask": 35.882,
+    "object": 39.475
+   },
+   "det_engine_used": false,
+   "mask_engine_used": false,
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "source_fps": 30.0,
+   "every": {
+    "depth": 3
+   },
+   "stale_ms": 300.0
+  },
+  {
+   "run": "trt2_r2",
+   "config": "trt_det_mask",
+   "throughput_fps": 29.4,
+   "dropped": 36,
+   "offered": 1800,
+   "e2e_p50": 39.907,
+   "e2e_p95": 62.398,
+   "infer_p50": {
+    "depth": 25.466,
+    "lane": 18.187,
+    "mask": 23.165,
+    "object": 28.46
+   },
+   "det_engine_used": true,
+   "mask_engine_used": true,
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "source_fps": 30.0,
+   "every": {
+    "depth": 3
+   },
+   "stale_ms": 300.0
+  },
+  {
+   "run": "pytorch_r3",
+   "config": "pytorch",
+   "throughput_fps": 22.4,
+   "dropped": 456,
+   "offered": 1800,
+   "e2e_p50": 72.198,
+   "e2e_p95": 97.149,
+   "infer_p50": {
+    "depth": 33.539,
+    "lane": 19.513,
+    "mask": 35.363,
+    "object": 39.528
+   },
+   "det_engine_used": false,
+   "mask_engine_used": false,
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "source_fps": 30.0,
+   "every": {
+    "depth": 3
+   },
+   "stale_ms": 300.0
+  },
+  {
+   "run": "trt2_r3",
+   "config": "trt_det_mask",
+   "throughput_fps": 29.44,
+   "dropped": 33,
+   "offered": 1800,
+   "e2e_p50": 40.805,
+   "e2e_p95": 61.005,
+   "infer_p50": {
+    "depth": 25.499,
+    "lane": 18.268,
+    "mask": 23.221,
+    "object": 28.43
+   },
+   "det_engine_used": true,
+   "mask_engine_used": true,
+   "gpu": "NVIDIA GeForce RTX 5060 Ti",
+   "source_fps": 30.0,
+   "every": {
+    "depth": 3
+   },
+   "stale_ms": 300.0
+  }
+ ],
+ "by_config": {
+  "pytorch": {
+   "throughput_fps": {
+    "mean": 21.73,
+    "min": 21.15,
+    "max": 22.4
+   },
+   "dropped": {
+    "mean": 495.67,
+    "min": 456,
+    "max": 530
+   },
+   "e2e_p95": {
+    "mean": 102.7,
+    "min": 97.149,
+    "max": 107.99
+   },
+   "n_runs": 3
+  },
+  "trt_det": {
+   "throughput_fps": {
+    "mean": 26.24,
+    "min": 26.24,
+    "max": 26.24
+   },
+   "dropped": {
+    "mean": 225.0,
+    "min": 225,
+    "max": 225
+   },
+   "e2e_p95": {
+    "mean": 81.63,
+    "min": 81.632,
+    "max": 81.632
+   },
+   "n_runs": 1
+  },
+  "trt_det_mask": {
+   "throughput_fps": {
+    "mean": 29.23,
+    "min": 28.86,
+    "max": 29.44
+   },
+   "dropped": {
+    "mean": 45.67,
+    "min": 33,
+    "max": 68
+   },
+   "e2e_p95": {
+    "mean": 64.64,
+    "min": 61.005,
+    "max": 70.509
+   },
+   "n_runs": 3
+  }
+ }
+}

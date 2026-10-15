@@ -1,0 +1,26 @@
+{
+ "schema": "quan-lane-int8-clrnet-protocol-v1",
+ "status": "locked_before_quantization_and_any_val_or_test_scoring",
+ "date": "2026-10-15",
+ "question": "can post-training int8 quantization of the phone CLRNet-R18 ONNX keep CULane accuracy (phone gate) while cutting CPU latency (proxy for the A73 lane bottleneck, p50 430 ms fp32)?",
+ "gap": "decisions/2026-10-15-open-gaps-research-map #1 (phone lane latency)",
+ "papers": ["krishnamoorthi-2018-quantization-whitepaper (per-channel PTQ)", "jacob-2018-integer-quantization"],
+ "model_fp32": "ee_phone_screen_test_20261003/clrnet-r18.onnx (sha a6f17c53...), app pre/post (phone_lane_culane_eval.py, conf 0.4, NMS 50, top-4)",
+ "quantization": {
+  "tool": "onnxruntime.quantization.quantize_static (onnxruntime-gpu 1.26 on the laptop side venv)",
+  "format": "QDQ, weights int8 per-channel symmetric, activations uint8 per-tensor",
+  "calibration_data": "500 CULane TRAIN images (list/train_gt.txt, random seed 17), same preprocessing as the app",
+  "candidates": ["MinMax", "Entropy", "Percentile (99.999)"],
+  "fixed": "op types quantized = default (Conv, MatMul, ...); no op-level exclusions are tuned"
+ },
+ "selection": "highest CULane VAL F1 (official evaluator, IoU 0.5, width 30) among the candidates; ties within 0.002 -> lower CPU latency; SHA-frozen before test",
+ "test": "selected int8 model scored ONCE on CULane test (34,680 images), official evaluator; fp32 phone-path F1 0.79344 is the reference (validation_v1)",
+ "gates": {
+  "accuracy": "test F1 >= 0.7806 (phone gate: fp32 0.7906 - 0.01) — identical to validation v1 lane gate",
+  "latency_proxy": "ORT CPU EP, 4 threads (A73 big cores), batch 1, 300 val images after 30 warmup: int8 p50 <= fp32 p50 / 1.5 on the laptop i5-12500H",
+  "note": "real A73 latency needs the phone (user AFK): reported later via BenchActivity; the CPU proxy is not a phone number"
+ },
+ "compute_split": "inference + quantization on the RTX 4060 laptop (CPU EP, 12 threads for throughput runs); official evaluator on the main PC (conda env adas-lane-baselines) on the returned prediction files",
+ "one_shot_test": true,
+ "note": "offline research; not a safety system"
+}

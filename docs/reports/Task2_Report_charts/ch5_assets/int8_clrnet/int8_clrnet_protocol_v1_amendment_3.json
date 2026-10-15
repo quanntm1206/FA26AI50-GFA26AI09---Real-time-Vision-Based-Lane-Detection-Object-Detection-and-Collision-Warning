@@ -1,0 +1,12 @@
+{
+ "schema": "quan-lane-int8-clrnet-protocol-amendment",
+ "amends": "int8_clrnet_protocol_v1.json + amendment_1 + amendment_2",
+ "date": "2026-10-15",
+ "reason": "Full-graph MinMax int8 (amendment_2 candidate) collapsed on VAL: F1 0.805368 (fp32) -> 0.0 (tp 0, fp 196); selection v1 frozen with proceed_to_test=false. Root cause (diag/diag_int8.py, diag/diag_out.txt, 8 val images, int8 vs fp32 per-tensor SQNR): backbone/neck/stage-1 head are fine (18-29 dB) but SQNR drops to ~0 dB from /heads/Div (node 609) on: the prior-coordinate arithmetic (Div/Add/Mul/Sub/Concat) that builds the GridSample sampling grid for refinement stages 2-3. The default quantizer put QDQ on Shape, Tan, Div, GridSample, Softmax, LayerNormalization inputs; uint8 per-tensor sampling coordinates move every ROI sample, the lane-class logit becomes negative on all 192 priors.",
+ "change": "v1 'no op-level exclusions are tuned' is replaced by two candidates fixed now, before they are built or scored (no further variants): (A) convgemm = op_types_to_quantize [Conv, Gemm, MatMul] (compute-heavy ops int8, all elementwise/coordinate/sampling ops fp32); (B) backbone_neck = default op types but every node whose name starts with /heads/ excluded (whole head fp32). Both: MinMax, same 500 calibration images, QDQ, per-channel int8 weights, uint8 asymmetric activations, same runtime (Windows-native ORT 1.26 CPU on the laptop).",
+ "selection": "official VAL F1; a candidate is eligible only if VAL F1 >= fp32 VAL F1 - 0.01 (0.795368); among eligible the highest VAL F1, ties within 0.002 -> lower CPU 4-thread p50. No eligible candidate -> stop, report negative result, no test run. Selection frozen as int8_selection_v3.json (SHA) before the single test run.",
+ "unchanged": "fp32 reference, gates (test F1 >= 0.7806; CPU 4-thread p50 int8 <= fp32/1.5 on the laptop i5-12500H), one-shot test, app pre/post-processing",
+ "literature": "mixed precision / keeping sensitive layers in float is standard PTQ practice (krishnamoorthi-2018 whitepaper; ORT qdq_loss_debug workflow)",
+ "before_any_scoring_of_these_candidates": true,
+ "test_touched_so_far": false
+}
