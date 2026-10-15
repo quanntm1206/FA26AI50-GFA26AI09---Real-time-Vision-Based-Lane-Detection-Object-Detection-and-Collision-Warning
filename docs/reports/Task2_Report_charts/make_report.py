@@ -280,11 +280,25 @@ table("Công cụ và tiêu chí gán nhãn (checklist 1.2.1–1.2.3).", ["Compo
      "Nhãn BDD/KITTI chính thức; loại xe: CompCars/MIO-TCD; silver BDD do AI gán + người kiểm", "10 lớp BDD; loại xe car: low/tall/pickup/minibus_van, truck: 4 lớp MIO-TCD"],
     ["Depth", "Split theo ngày ghi (nhóm calib), kiểm rò rỉ; bỏ box bị cắt quá nhiều", "Tự code từ label 3D KITTI", "GT = khoảng cách dọc tới góc gần nhất của đáy box 3D (m)"],
 ], [2.0, 5.0, 4.6, 5.0], fs=8)
-para(f"Độ tin cậy nhãn (checklist 1.2.4): mỗi component chỉ có một người gán nhãn nên không tính Cohen's Kappa giữa 2 người. "
+para(f"Độ tin cậy nhãn (checklist 1.2.4): dữ liệu train dùng nhãn chính thức của dataset (một nguồn), nên Cohen's κ chỉ tính được ở các tập nhóm tự gán nhãn có 2 người (Bảng 4). "
      f"Thay vào đó nhóm đo độ khớp với nguồn độc lập: nhãn cán vạch CARLA khớp oracle {cm['oracle_agreement']:.4f} "
      f"(coverage {cm['coverage']:.4f}, qua 7 phiên bản luật {cm['history']['v1']:.2f} → {cm['history']['v6']:.2f}); "
      f"nhãn loại xe silver được người duyệt {m_silver.group(2)} mẫu, khớp {m_silver.group(1)}/{m_silver.group(2)} ({m_silver.group(3)}); "
      f"detector trên ảnh A73 được duyệt tay {m_pool.group(1)} ảnh / {m_pool.group(2)} box, precision {m_pool.group(3)}.")
+kp = D.J("kappa")
+kb, ks, kl = kp["h3v2_marking_blind"], kp["h3v2_marking_shown"], kp["lane_events_spotcheck"]
+table("Cohen's κ giữa 2 người gán nhãn: Claude (gán trước) và người (thành viên nhóm). Nhóm 'ẩn gợi ý' là đo độc lập; nhóm 'có gợi ý' chỉ đo mức chấp nhận.",
+      ["Dữ liệu", "Số mẫu", "Đồng ý", "κ (CI95)", "κ khi cả hai chọn loại cụ thể"], [
+    ["Loại vạch A73 (H3 v2), ẩn gợi ý", f"{kb['all_categories']['n']} biên", f"{kb['all_categories']['agreement']:.3f}",
+     f"{kb['all_categories']['kappa']:.3f} ({kb['all_categories']['ci95'][0]:.2f}–{kb['all_categories']['ci95'][1]:.2f})",
+     f"{kb['both_typed']['kappa']:.3f} (n {kb['both_typed']['n']})"],
+    ["Loại vạch A73 (H3 v2), có gợi ý", f"{ks['all_categories']['n']} biên", f"{ks['all_categories']['agreement']:.3f}",
+     f"{ks['all_categories']['kappa']:.3f} ({ks['all_categories']['ci95'][0]:.2f}–{ks['all_categories']['ci95'][1]:.2f})",
+     f"{ks['both_typed']['kappa']:.3f} (n {ks['both_typed']['n']})"],
+    ["Đổi làn A73 (spot-check ngẫu nhiên, người làm mù)", f"{kl['n']} cửa sổ", f"{kl['agreement']:.3f}",
+     f"{kl['kappa']:.3f} ({kl['ci95'][0]:.2f}–{kl['ci95'][1]:.2f})", f"{kl['comparable_agreement']} cửa sổ trùng"]], [5.2, 2.0, 1.8, 3.4, 3.6], fs=8.5)
+para("κ 6 lớp thấp hơn κ 2 lớp vì mọi chỗ lệch là Claude để 'không chắc / lệch vạch / không có vạch' còn người chọn hẳn một loại; "
+     "khi cả hai cùng chọn liền/đứt thì không có biên nào khác nhau. Object: 2 người duyệt chia đôi tập ảnh (không trùng) nên không tính κ.", size=10)
 
 h("1.3 Thống kê mô tả và mất cân bằng", 2)
 figure("c_culane", 16.5)
@@ -511,6 +525,15 @@ fr = [["Lane (CLRNet-R18)", f"F1 test {test['CLRNet-R18']['f1']:.3f}", f"{float(
        f"{ms['yolov8s']['params'] / 1e6:.1f} M · {ms['yolov8s']['bytes'] / 1e6:.0f} MB", "Khả thi"],
       ["Depth (DAv2-S + B-shape)", f"AbsRel {f4(b48['abs_rel'])}", "chạy mỗi 3 frame", f"{ms['depth-anything-v2-metric-outdoor-small']['params'] / 1e6:.1f} M + MLP", "Khả thi (TTC còn yếu)"]]
 table("Kết luận khả thi từng component (checklist 3.4.1–3.4.4).", ["Component", "Metric cuối", "Latency p50/p95 (ms)", "Kích thước", "Kết luận"], fr, [3.8, 4.2, 3.0, 3.2, 2.4], fs=8.5)
+msz = D.J("model_sizes_all")["models"]
+table("Kích thước và số tham số mọi model dùng trong báo cáo (checklist 3.4.3; đọc trực tiếp từ file model).",
+      ["Component", "Model", "Vai trò", "Tham số (M)", "File (MB)"],
+      [[m["component"], m["model"], m["role"], f"{m['params_m']:.2f}", f"{m['size_mb']:.1f}"] for m in msz], [2.0, 5.0, 4.4, 2.2, 2.0], fs=8)
+_run = {"YOLOv8s", "YOLOv8s-seg ft960", "yolo11s-cls car", "yolo11s-cls truck", "CLRNet-R18 (ONNX)", "C16 marking (3-seed ONNX)", "Depth Anything V2 Metric-S"}
+_ph = [m for m in msz if m["component"] == "Phone"]
+para(f"Runtime PC (prototype v1) chạy {len(_run)} model, tổng {sum(m['params_m'] for m in msz if m['model'] in _run):.1f} M tham số / "
+     f"{sum(m['size_mb'] for m in msz if m['model'] in _run):.0f} MB; điện thoại dùng {_ph[0]['model']} ({_ph[0]['size_mb']:.0f} MB) + CLRNet-R18 + C16 + 2 đầu loại xe. "
+     "Số tham số YOLOv10s gồm cả 2 đầu one-to-many / one-to-one lúc train.", size=10)
 figure("v_e2e", 16.5)
 if ev:
     lines = []

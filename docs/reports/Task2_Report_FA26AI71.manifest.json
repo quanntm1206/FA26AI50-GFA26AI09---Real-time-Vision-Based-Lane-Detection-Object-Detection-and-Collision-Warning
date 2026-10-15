@@ -1,6 +1,6 @@
 {
  "schema": "fa26ai71-task2-report-manifest-v1",
- "created_utc": "2026-10-15T07:18:45.401941+00:00",
+ "created_utc": "2026-10-15T08:00:54.669920+00:00",
  "docx": "..\\Task2_Report_FA26AI71.docx",
  "manual_metric_entry": false,
  "figures": {
@@ -39,7 +39,7 @@
   "c5_f_g5": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\lane_events\\g5_parity_before_after.png",
   "c5_g_d4": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\figures\\c5_g_d4.png"
  },
- "tables": 27,
+ "tables": 29,
  "figure_count": 34,
  "sources": {
   "lane_matrix": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\Phân chia\\Quân\\evidence\\BASELINE_STATUS_MATRIX.csv",
@@ -75,6 +75,8 @@
   "h3b": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\gb_rv3_h3b_tau_20261015\\decision_h3b_v1.json",
   "h3b_sel": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\gb_rv3_h3b_tau_20261015\\h3b_selection_v1.json",
   "h3b_c16b": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\gb_rv3_h3b_tau_20261015\\test_C16b_metrics.json",
+  "kappa": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\kappa_v1.json",
+  "model_sizes_all": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\model_sizes_v1.json",
   "h3v2": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\fg_rv3_h3v2_a73_20261015\\decision_h3v2_v1.json",
   "h3v2_protocol": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\fg_rv3_h3v2_a73_20261015\\h3v2_protocol_v1.json",
   "h4": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ec_rv3_h4_town06_20261003\\decision_h4_v1.json",
