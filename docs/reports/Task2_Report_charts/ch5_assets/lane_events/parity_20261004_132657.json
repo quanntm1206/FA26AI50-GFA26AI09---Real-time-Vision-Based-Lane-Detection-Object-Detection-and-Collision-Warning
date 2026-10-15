@@ -1,0 +1,17 @@
+{
+ "n_frames": 1781,
+ "pc_events": 6,
+ "phone_events": 6,
+ "events_matched": 5,
+ "event_rate": 0.8333333333333334,
+ "marking_rate": 0.8461538461538461,
+ "state_rate": 0.9977540707467715,
+ "phone_latency_ms_p50": 431.333437,
+ "phone_latency_ms_p95": 456.769949,
+ "gates": {
+  "events": false,
+  "marking": false,
+  "state": true
+ },
+ "G5": false
+}

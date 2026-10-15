@@ -1,0 +1,38 @@
+{
+ "schema": "a73-object-eval-protocol-v1",
+ "status": "locked_before_any_human_review_export_is_scored",
+ "date": "2026-10-15",
+ "question": "how well do the 5 frozen detectors work on Vietnamese roads (A73 day + dashcam night/dusk), and should a VN-adapted detector (d3_a73 / d3b_a73 / d1_rfs) replace v1 in the runtime?",
+ "data": {
+  "frames": "A73 drive 2026-10-04 frozen eval split: 597 rows with split=eval in a73_drive_20261004/eval_split.csv (sha e942f307...ec42); never used for training or selection",
+  "predictions": "eval_review_v1/eval_preds.jsonl (sha16 1a4bda8e0da8731c) — imgsz 960, conf 0.25, half; models v1, ft960, d1_rfs, d3_a73, d3b_a73 (weights sha256 in eval_preds.jsonl.meta.json)",
+  "union": "eval_review_v1/eval_union.jsonl (sha16 6155dce469ec8aa1), IoU 0.5 clusters",
+  "review_pages": "eval_review_v1/chia_2_nguoi/nguoi_1 p01a-p06a and nguoi_2 p01b-p06b (each frame reviewed by exactly one person; no overlap, so no inter-annotator kappa)",
+  "review_ui": "verdict per cluster: correct | wrong_class:<class> | false_positive | duplicate; 'van' tick (9-16 seat van); missed_n = objects no model boxed; done flag"
+ },
+ "labels": {
+  "source": "12 page exports a73_eval_review_p0Xa/b.json from the reviewers (HTML -> JSON)",
+  "freeze": "copy to eval_review_v1/exports_final_v1/, write SHA-256 of every file to exports_final_v1/labels_lock_sha256.txt BEFORE scoring",
+  "completeness": "every eval frame present with done=true; otherwise report the undone count and score only done frames (no relabelling after scores are seen)"
+ },
+ "scorer": "dataset/a73/a73_eval_review.py score (sha16 d05027134d58a820) unchanged: per-model precision (overall, per predicted class, per lighting, per box height), pooled recall = TP / (correct clusters + missed_n), recall_pool_only",
+ "extra_analysis_prespecified": {
+  "ci": "95% bootstrap over frames (2000 resamples, seed 17) for precision and pooled recall of every model",
+  "vru_recall": "recall_pool_only per TRUE class for pedestrian, rider, motorcycle, bicycle (clusters judged correct or wrong_class:<c>), per model",
+  "strata": "lighting day / night / dusk; source A73 vs dashcam",
+  "van": "share of van-ticked clusters labelled bus / car / truck per model"
+ },
+ "decision_rule": {
+  "baseline": "v1 (yolov8s @960, the current runtime detector)",
+  "adopt_candidate_if": "for the best of d1_rfs / d3_a73 / d3b_a73 by mean VRU recall_pool_only: (a) mean VRU recall_pool_only >= v1 + 0.03 AND (b) overall precision >= v1 - 0.01 AND (c) pooled recall >= v1 - 0.01; ties within 0.005 -> higher precision",
+  "otherwise": "keep v1; report the result as a domain finding",
+  "note": "selection uses this eval set once; the chosen detector must still pass DET-01/TRK-01 on BDD/KITTI before entering a new tracking protocol"
+ },
+ "caveats": [
+  "pooled recall only counts objects that at least one model boxed plus reviewer-counted misses: optimistic and not a full-annotation mAP",
+  "verdicts are judged on model boxes (precision is exact); localisation quality beyond IoU-0.5 clustering is not scored",
+  "two reviewers on disjoint halves: reviewer effect is confounded with page content"
+ ],
+ "one_shot": true,
+ "note": "offline research; not a safety system"
+}

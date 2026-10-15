@@ -1,0 +1,123 @@
+{
+ "schema": "fa26ai71-model-sizes-v1",
+ "note": "size = file on disk in MB (10^6 bytes) (ultralytics .pt include optimizer-free EMA weights in fp16); params = tensor elements",
+ "models": [
+  {
+   "component": "Object",
+   "model": "YOLOv10s",
+   "role": "baseline (machine 1)",
+   "file": "best.pt",
+   "size_mb": 16.52,
+   "params_m": 8.07,
+   "sha256_16": "086207dc5b6cb08b"
+  },
+  {
+   "component": "Object",
+   "model": "YOLO11s",
+   "role": "baseline (machine 2)",
+   "file": "best.pt",
+   "size_mb": 19.16,
+   "params_m": 9.43,
+   "sha256_16": "04e618ef0133ea1b"
+  },
+  {
+   "component": "Object",
+   "model": "YOLOv8s",
+   "role": "detector chọn (@960 + BoT-SORT)",
+   "file": "best.pt",
+   "size_mb": 22.5,
+   "params_m": 11.14,
+   "sha256_16": "b8df7a7bb73f3602"
+  },
+  {
+   "component": "Object",
+   "model": "YOLOv8s-seg ft960",
+   "role": "mask",
+   "file": "best.pt",
+   "size_mb": 23.92,
+   "params_m": 11.79,
+   "sha256_16": "a12d373369413b19"
+  },
+  {
+   "component": "Object",
+   "model": "yolo11s-cls car",
+   "role": "loại xe",
+   "file": "best.pt",
+   "size_mb": 11.03,
+   "params_m": 5.45,
+   "sha256_16": "c252f68baf368b37"
+  },
+  {
+   "component": "Object",
+   "model": "yolo11s-cls truck",
+   "role": "loại xe",
+   "file": "best.pt",
+   "size_mb": 11.03,
+   "params_m": 5.45,
+   "sha256_16": "f79577a4ce917e38"
+  },
+  {
+   "component": "Lane",
+   "model": "CLRNet-R18 (ONNX)",
+   "role": "lane chọn",
+   "file": "clrnet-r18.onnx",
+   "size_mb": 47.39,
+   "params_m": 11.79,
+   "sha256_16": "a6f17c53c9da9046"
+  },
+  {
+   "component": "Lane",
+   "model": "UFLD-R18 (ONNX)",
+   "role": "baseline 2 / fallback",
+   "file": "lane_detector.onnx",
+   "size_mb": 178.08,
+   "params_m": 44.52,
+   "sha256_16": "d55f247525f3bb5b"
+  },
+  {
+   "component": "Lane",
+   "model": "C16 marking (3-seed ONNX)",
+   "role": "loại vạch",
+   "file": "marking_c16_ensemble.onnx",
+   "size_mb": 1.48,
+   "params_m": 0.37,
+   "sha256_16": "eecaadc6d4343e3b"
+  },
+  {
+   "component": "Depth",
+   "model": "Depth Anything V2 Metric-S",
+   "role": "baseline 1 / runtime",
+   "file": "model.safetensors",
+   "size_mb": 99.17,
+   "params_m": 24.79,
+   "sha256_16": "ad065c77a7421ca5"
+  },
+  {
+   "component": "Depth",
+   "model": "Metric3D v2 ViT-S",
+   "role": "baseline 2",
+   "file": "metric_depth_vit_small_800k.pth",
+   "size_mb": 150.12,
+   "params_m": 37.5,
+   "sha256_16": "b34b2a2be9148054"
+  },
+  {
+   "component": "Phone",
+   "model": "YOLOv8s-A73 int8 @320",
+   "role": "object trên điện thoại",
+   "file": "yolov8s_a73_320_int8conv.onnx",
+   "size_mb": 11.52,
+   "params_m": 11.18,
+   "sha256_16": "40ba462c8ec10278"
+  },
+  {
+   "component": "Phone",
+   "model": "yolo11s-cls car 224 (ONNX)",
+   "role": "loại xe trên điện thoại",
+   "file": "vt_car_224.onnx",
+   "size_mb": 21.8,
+   "params_m": 5.44,
+   "sha256_16": "4f2e7478d3d78360"
+  }
+ ]
+}

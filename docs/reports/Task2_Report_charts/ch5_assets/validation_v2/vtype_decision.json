@@ -1,0 +1,34 @@
+{
+  "schema": "phone-vehicle-type-gates-v1",
+  "protocol": "/mnt/e/wt_cursor_proto/configs/validation/phone_vehicle_type_protocol_v1.json",
+  "protocol_sha256": "915c50b6f6640569cd0f3527c570254b0fb821e324a26d55a9343839e6d58bad",
+  "gates": {
+    "G1_carla_better_than_v1": {
+      "pass": true,
+      "phone_type": 0.186925603059755,
+      "phone_class_prior": 0.196002709268551,
+      "rule": "CARLA v6 0-40 m AbsRel p50(phone_type) < AbsRel p50(phone_class_prior) on the same frames"
+    },
+    "G2_carla_close_to_pc": {
+      "pass": true,
+      "phone_type": 0.186925603059755,
+      "pc_size_cue": 0.17340073023189526,
+      "threshold": 0.19340073023189525,
+      "rule": "CARLA v6 0-40 m AbsRel p50(phone_type) <= AbsRel p50(pc_size_cue) + 0.02"
+    },
+    "G3_kitti_no_regression": {
+      "pass": true,
+      "phone_type": 0.04546615282864894,
+      "phone_class_prior": 0.0474039638282948,
+      "threshold": 0.0524039638282948,
+      "rule": "KITTI g1 AbsRel p50(phone_type) <= AbsRel p50(phone_class_prior) + 0.005"
+    },
+    "G4_on_device_parity": {
+      "pass": null,
+      "rule": "200 crops (100 CARLA v6 + 100 KITTI g1) on the A73: top-1 label identical >= 0.98 and |top-1 conf diff| p95 <= 0.02 vs the PC ONNX replica",
+      "note": "evaluated by phone bench vtype_parity / parity tool"
+    }
+  },
+  "overall_pass": true,
+  "note": "offline research analysis; not a real-vehicle safety system"
+}
