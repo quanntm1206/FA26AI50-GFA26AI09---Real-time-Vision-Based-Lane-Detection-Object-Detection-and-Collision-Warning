@@ -56,6 +56,8 @@ SRC: dict[str, Path] = {
     "h3b": INX / "gb_rv3_h3b_tau_20261015/decision_h3b_v1.json",
     "h3b_sel": INX / "gb_rv3_h3b_tau_20261015/h3b_selection_v1.json",
     "h3b_c16b": INX / "gb_rv3_h3b_tau_20261015/test_C16b_metrics.json",
+    "h3v2": INX / "fg_rv3_h3v2_a73_20261015/decision_h3v2_v1.json",
+    "h3v2_protocol": INX / "fg_rv3_h3v2_a73_20261015/h3v2_protocol_v1.json",
     "h4": INX / "ec_rv3_h4_town06_20261003/decision_h4_v1.json",
     "imb": INX / "dz_rv3_h3_bdd_20261003/imbalance_ablation_v1/imbalance_ablation_v1.json",
     "f_crossing": V7 / "figures_v7/f16_unseen_crossing.png",
