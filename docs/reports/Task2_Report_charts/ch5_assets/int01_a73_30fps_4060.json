@@ -1,0 +1,217 @@
+{
+ "schema": "int01-a73-30fps-summary-v1",
+ "status": "FINAL (RTX 4060 laptop)",
+ "gate_int01": {
+  "throughput_fps_min": 29.5,
+  "dropped_ratio_max": 0.01,
+  "e2e_p95_ms_max": 66.0,
+  "peak_vram_mb_max": 8192.0
+ },
+ "runs": [
+  {
+   "run": "pytorch",
+   "config": "pytorch",
+   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+   "throughput_fps": 14.29,
+   "dropped": 942,
+   "offered": 1800,
+   "e2e_p50": 122.0,
+   "e2e_p95": 159.0,
+   "infer_p50": {
+    "depth": 53.303,
+    "lane": 36.207,
+    "mask": 57.732,
+    "object": 68.674
+   },
+   "vram_mb_torch": 433.0,
+   "lane_providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "det_engine": null,
+   "INT-01": {
+    "status": "FAIL",
+    "details": [
+     "throughput 14.29 FPS (min 29.5)",
+     "dropped ratio 0.5233 (max 0.01)",
+     "e2e p95 159.0 ms (max 66.0)",
+     "peak VRAM 433.0 MB (max 8192.0)"
+    ]
+   },
+   "INT-02": {
+    "status": "PASS",
+    "details": [
+     "858 frames, 3900 track rows"
+    ]
+   }
+  },
+  {
+   "run": "trt_r1",
+   "config": "trt_det_mask",
+   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+   "throughput_fps": 17.56,
+   "dropped": 745,
+   "offered": 1800,
+   "e2e_p50": 97.667,
+   "e2e_p95": 128.0,
+   "infer_p50": {
+    "depth": 27.879,
+    "lane": 35.577,
+    "mask": 42.22,
+    "object": 53.901
+   },
+   "vram_mb_torch": 412.8,
+   "lane_providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "det_engine": "84063afcdc691ecad9e695beea6419f27832e08bfdd3f0fea99967fae00d789a",
+   "INT-01": {
+    "status": "FAIL",
+    "details": [
+     "throughput 17.56 FPS (min 29.5)",
+     "dropped ratio 0.4139 (max 0.01)",
+     "e2e p95 128.0 ms (max 66.0)",
+     "peak VRAM 412.8 MB (max 8192.0)"
+    ]
+   },
+   "INT-02": {
+    "status": "PASS",
+    "details": [
+     "1055 frames, 4866 track rows"
+    ]
+   }
+  },
+  {
+   "run": "trt_r2",
+   "config": "trt_det_mask",
+   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+   "throughput_fps": 18.12,
+   "dropped": 712,
+   "offered": 1800,
+   "e2e_p50": 93.0,
+   "e2e_p95": 122.667,
+   "infer_p50": {
+    "depth": 27.375,
+    "lane": 35.235,
+    "mask": 42.068,
+    "object": 52.742
+   },
+   "vram_mb_torch": 413.9,
+   "lane_providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "det_engine": "84063afcdc691ecad9e695beea6419f27832e08bfdd3f0fea99967fae00d789a",
+   "INT-01": {
+    "status": "FAIL",
+    "details": [
+     "throughput 18.12 FPS (min 29.5)",
+     "dropped ratio 0.3956 (max 0.01)",
+     "e2e p95 122.667 ms (max 66.0)",
+     "peak VRAM 413.9 MB (max 8192.0)"
+    ]
+   },
+   "INT-02": {
+    "status": "PASS",
+    "details": [
+     "1088 frames, 5061 track rows"
+    ]
+   }
+  },
+  {
+   "run": "trt_r3",
+   "config": "trt_det_mask",
+   "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+   "throughput_fps": 17.95,
+   "dropped": 722,
+   "offered": 1800,
+   "e2e_p50": 94.0,
+   "e2e_p95": 122.667,
+   "infer_p50": {
+    "depth": 27.993,
+    "lane": 34.83,
+    "mask": 41.998,
+    "object": 53.024
+   },
+   "vram_mb_torch": 432.3,
+   "lane_providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "det_engine": "84063afcdc691ecad9e695beea6419f27832e08bfdd3f0fea99967fae00d789a",
+   "INT-01": {
+    "status": "FAIL",
+    "details": [
+     "throughput 17.95 FPS (min 29.5)",
+     "dropped ratio 0.4011 (max 0.01)",
+     "e2e p95 122.667 ms (max 66.0)",
+     "peak VRAM 432.3 MB (max 8192.0)"
+    ]
+   },
+   "INT-02": {
+    "status": "PASS",
+    "details": [
+     "1078 frames, 4971 track rows"
+    ]
+   }
+  }
+ ],
+ "by_config": {
+  "pytorch": {
+   "throughput_fps": {
+    "mean": 14.29,
+    "min": 14.29,
+    "max": 14.29
+   },
+   "dropped": {
+    "mean": 942.0,
+    "min": 942,
+    "max": 942
+   },
+   "e2e_p95": {
+    "mean": 159.0,
+    "min": 159.0,
+    "max": 159.0
+   },
+   "n_runs": 1,
+   "int01_status": [
+    "FAIL"
+   ],
+   "int02_status": [
+    "PASS"
+   ],
+   "gate": "0/1 PASS"
+  },
+  "trt_det_mask": {
+   "throughput_fps": {
+    "mean": 17.88,
+    "min": 17.56,
+    "max": 18.12
+   },
+   "dropped": {
+    "mean": 726.33,
+    "min": 712,
+    "max": 745
+   },
+   "e2e_p95": {
+    "mean": 124.44,
+    "min": 122.667,
+    "max": 128.0
+   },
+   "n_runs": 3,
+   "int01_status": [
+    "FAIL",
+    "FAIL",
+    "FAIL"
+   ],
+   "int02_status": [
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "gate": "0/3 PASS"
+  }
+ },
+ "summary_vi": "Đo FINAL trên RTX 4060 laptop (engine build trên chính máy này): TensorRT det+mask 17.9 fps (17.56–18.12), bỏ 726/1800 frame, e2e p95 124.4 ms; INT-01 0/3 PASS, INT-02 3/3 PASS."
+}

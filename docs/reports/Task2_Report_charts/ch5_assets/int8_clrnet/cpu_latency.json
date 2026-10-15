@@ -1,0 +1,19 @@
+{
+ "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+ "threads": 4,
+ "ort": "1.26.0",
+ "models": {
+  "clrnet-r18.onnx": {
+   "p50_ms": 84.35,
+   "p95_ms": 93.34,
+   "mean_ms": 84.45,
+   "n": 300
+  },
+  "clrnet-r18.int8.minmax.onnx": {
+   "p50_ms": 51.77,
+   "p95_ms": 55.43,
+   "mean_ms": 51.7,
+   "n": 300
+  }
+ }
+}

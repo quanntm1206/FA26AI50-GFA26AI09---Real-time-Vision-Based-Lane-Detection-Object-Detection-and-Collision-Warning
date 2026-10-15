@@ -1,0 +1,44 @@
+{
+ "schema": "quan-lane-int8-clrnet-selection-v1",
+ "status": "frozen",
+ "frozen_utc": "2026-10-15T15:56:01.126211+00:00",
+ "selected": null,
+ "proceed_to_test": false,
+ "model": {
+  "sha256": "097cac58295cf5f8641f08b4c0eb67ffe28a31854c7744055e111125a119395e",
+  "file": "clrnet-r18.int8.minmax.onnx"
+ },
+ "val_f1": {
+  "fp32": 0.805368,
+  "minmax": 0.0
+ },
+ "val_raw": {
+  "fp32": {
+   "precision": 0.871898,
+   "recall": 0.748271,
+   "f_measure": 0.805368,
+   "true_positives": 24455,
+   "false_positives": 3593,
+   "false_negatives": 8227
+  },
+  "minmax": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f_measure": null,
+   "true_positives": 0,
+   "false_positives": 196,
+   "false_negatives": 32682
+  }
+ },
+ "cpu_p50_ms_4threads": {
+  "fp32": 84.35,
+  "minmax": 51.77
+ },
+ "latency_proxy_gate": true,
+ "protocol_sha256": "3bd99092d2fc45c8335198d5d52d9f0acec9dfb65d0759140db590df68bf034f",
+ "amendments_sha256": [
+  "ac6883d5cb0200863b4672544d95b89e80313eaacff101dc8dc4674e296cf28f",
+  "6afdb321543eaa7aed6956ddcb88dcd748e6935a9b721962748145d25d2483cb"
+ ],
+ "test_scored": false
+}
