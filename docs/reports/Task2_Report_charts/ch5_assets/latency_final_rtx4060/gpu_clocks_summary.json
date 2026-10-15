@@ -1,0 +1,38 @@
+{
+ "samples": 666,
+ "busy_samples": 602,
+ "pstate": {
+  "P0": 602
+ },
+ "clock_gr_mhz": {
+  "min": 1065,
+  "p5": 1125,
+  "median": 1380.0,
+  "max": 2010
+ },
+ "util_gpu_median": 37.0,
+ "power_w_median": 16.8,
+ "temp_max": 47,
+ "latency_total_p50_p95": {
+  "yolo11s-seg": [
+   12.463,
+   20.95
+  ],
+  "yolo11s": [
+   9.789,
+   16.628
+  ],
+  "yolov10s": [
+   9.233,
+   16.027
+  ],
+  "yolov8s-seg": [
+   9.722,
+   16.944
+  ],
+  "yolov8s": [
+   7.82,
+   14.008
+  ]
+ }
+}

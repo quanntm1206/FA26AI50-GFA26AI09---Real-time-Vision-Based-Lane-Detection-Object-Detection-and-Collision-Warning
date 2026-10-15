@@ -117,6 +117,25 @@ def _gpu_name() -> str | None:
     return None
 
 
+def _gpu_peak_allocated_mb_torch() -> float | None:
+    """Peak CUDA allocator use (MB), same definition as parallel_runner.gpu_peak_mb."""
+    try:
+        import torch
+
+        return round(torch.cuda.max_memory_allocated() / 1e6, 1) if torch.cuda.is_available() else None
+    except ImportError:
+        return None
+
+
+def _lane_onnx_providers_active(lane_rt) -> list:
+    """Active ONNX Runtime EPs from the lane session, or [] when no session."""
+    backend = getattr(lane_rt, "backend", None)
+    session = getattr(backend, "session", None) if backend is not None else None
+    if session is None:
+        return []
+    return list(session.get_providers())
+
+
 def _latency_result(gpu_name: str | None) -> str:
     if gpu_name is not None and "4060" in gpu_name:
         return "FINAL"
@@ -340,6 +359,8 @@ def make_object_backend(
         "model_id": model_meta.get("model_id"),
         "weights_sha256": model_meta.get("weights_sha256"),
         "provider": f"ultralytics:{device}",
+        "engine_sha256": model_meta.get("engine_sha256"),
+        "engine_built_on": model_meta.get("engine_built_on"),
     }
     b._infer_frame = infer_with_frame  # type: ignore[attr-defined]
 
@@ -402,6 +423,7 @@ def make_lane_backend(
         "onnx_sha256": (lane_rt.backend.onnx_sha256 if lane_rt.backend else "0" * 64),
         "provider": provider or "none",
         "fallback_reason": lane_rt.fallback_reason,
+        "onnx_providers_active": _lane_onnx_providers_active(lane_rt),
     }
     b._infer_frame = infer_with_frame  # type: ignore[attr-defined]
     return b
@@ -1282,6 +1304,7 @@ def _finalize_outputs(
         "max_inflight": int(getattr(args, "max_inflight", 0) or 0),
         "gpu_name": (gpu := _gpu_name()),
         "latency_result": _latency_result(gpu),
+        "gpu_peak_allocated_mb_torch": _gpu_peak_allocated_mb_torch(),
         "runs": {"parallel": summary},
         "models_meta": models_doc,
         "fusion_hook": args.fusion_hook,

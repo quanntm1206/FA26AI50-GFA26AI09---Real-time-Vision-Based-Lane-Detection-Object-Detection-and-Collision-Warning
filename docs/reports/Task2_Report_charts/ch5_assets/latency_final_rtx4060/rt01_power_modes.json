@@ -1,0 +1,83 @@
+{
+ "schema": "rt01-power-mode-compare-v1",
+ "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+ "threshold_total_p95_ms": 12.0,
+ "rows": [
+  {
+   "model": "yolo11s-seg",
+   "balanced": {
+    "total_p50": 11.641,
+    "total_p95": 20.212,
+    "inference_p95": 17.004,
+    "rt01_pass": false
+   },
+   "best_performance": {
+    "total_p50": 13.549,
+    "total_p95": 22.94,
+    "inference_p95": 18.804,
+    "rt01_pass": false
+   }
+  },
+  {
+   "model": "yolo11s",
+   "balanced": {
+    "total_p50": 9.61,
+    "total_p95": 16.709,
+    "inference_p95": 13.868,
+    "rt01_pass": false
+   },
+   "best_performance": {
+    "total_p50": 10.618,
+    "total_p95": 18.723,
+    "inference_p95": 15.618,
+    "rt01_pass": false
+   }
+  },
+  {
+   "model": "yolov10s",
+   "balanced": {
+    "total_p50": 8.695,
+    "total_p95": 14.976,
+    "inference_p95": 12.559,
+    "rt01_pass": false
+   },
+   "best_performance": {
+    "total_p50": 9.756,
+    "total_p95": 18.088,
+    "inference_p95": 15.256,
+    "rt01_pass": false
+   }
+  },
+  {
+   "model": "yolov8s-seg",
+   "balanced": {
+    "total_p50": 9.689,
+    "total_p95": 17.491,
+    "inference_p95": 14.011,
+    "rt01_pass": false
+   },
+   "best_performance": {
+    "total_p50": 10.897,
+    "total_p95": 18.112,
+    "inference_p95": 14.467,
+    "rt01_pass": false
+   }
+  },
+  {
+   "model": "yolov8s",
+   "balanced": {
+    "total_p50": 7.716,
+    "total_p95": 14.301,
+    "inference_p95": 11.808,
+    "rt01_pass": false
+   },
+   "best_performance": {
+    "total_p50": 8.916,
+    "total_p95": 15.76,
+    "inference_p95": 12.621,
+    "rt01_pass": false
+   }
+  }
+ ],
+ "rt01_all_pass_best_performance": false
+}
