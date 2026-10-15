@@ -642,7 +642,8 @@ page_break()
 h("Chương V. Prototype tích hợp và kiểm định (13–15/10)", 1)
 para("Chương này bổ sung phần nhóm làm sau ngày chốt số 12/10. Mọi số đọc từ file kết quả đã copy vào Task2_Report_charts/ch5_assets/; "
      "mọi protocol được khoá (commit) trước khi chạy test. Đây là prototype nghiên cứu, KHÔNG phải hệ thống an toàn: cảnh báo chỉ hiển thị, "
-     "không điều khiển xe. Latency đo trên RTX 5060 Ti và Samsung Galaxy A73 nên là PROVISIONAL như các chương trước.", italic=True)
+     "không điều khiển xe. Latency đo trên RTX 5060 Ti và Samsung Galaxy A73 nên là PROVISIONAL như các chương trước, "
+     "trừ INT-01 ở mục 5.7 đã đo FINAL trên RTX 4060 laptop.", italic=True)
 
 h("5.1 Kiến trúc prototype v1", 2)
 figure("c5_a_proto_arch", 16.5)
