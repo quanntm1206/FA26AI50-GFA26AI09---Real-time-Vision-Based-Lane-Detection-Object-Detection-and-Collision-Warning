@@ -645,7 +645,11 @@ def int_02(sub: Path, role: str) -> Result:
     tf, rr = sub / "parallel" / "track_frames.jsonl", sub / "parallel" / "track_range_risk.jsonl"
     if not tf.is_file() or not rr.is_file():
         return Result("INT-02", PENDING, ["parallel/track_frames.jsonl and parallel/track_range_risk.jsonl from the same parallel run are required"])
-    e, st = _validate_track_file(tf, None)
+    parallel_d = sub / "parallel" / "parallel_D.json"
+    parallel_doc = load_json(parallel_d) if parallel_d.is_file() else {}
+    mask_meta = ((parallel_doc.get("models_meta") or {}).get("mask") or {})
+    allow = _mask_attach_declared(sub) or bool(mask_meta.get("model_id"))
+    e, st = _validate_track_file(tf, None, allow_mask_attach=allow)
     det = [f"track_frames: {x}" for x in e]
     rows = load_jsonl(rr)
     det += [f"track_range_risk: {x}" for x in _check_range_risk_rows(rows)]
