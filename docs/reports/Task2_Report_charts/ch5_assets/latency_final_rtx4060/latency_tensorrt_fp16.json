@@ -1,0 +1,124 @@
+{
+  "schema": "object-rv2-latency-v1",
+  "environment": {
+    "torch": "2.11.0+cu128",
+    "tensorrt": "10.16.1.11",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "half": true,
+    "backend": "tensorrt-engine"
+  },
+  "images": 300,
+  "rounds": 3,
+  "models": {
+    "yolo11s-seg": {
+      "preprocess": {
+        "p50": 1.009,
+        "p95": 1.276,
+        "mean": 1.037
+      },
+      "inference": {
+        "p50": 2.991,
+        "p95": 3.278,
+        "mean": 3.013
+      },
+      "postprocess": {
+        "p50": 2.045,
+        "p95": 3.781,
+        "mean": 2.321
+      },
+      "total": {
+        "p50": 6.132,
+        "p95": 7.995,
+        "mean": 6.371
+      }
+    },
+    "yolo11s": {
+      "preprocess": {
+        "p50": 0.999,
+        "p95": 1.281,
+        "mean": 1.032
+      },
+      "inference": {
+        "p50": 2.709,
+        "p95": 2.797,
+        "mean": 2.705
+      },
+      "postprocess": {
+        "p50": 1.372,
+        "p95": 2.749,
+        "mean": 1.649
+      },
+      "total": {
+        "p50": 5.149,
+        "p95": 6.654,
+        "mean": 5.386
+      }
+    },
+    "yolov10s": {
+      "preprocess": {
+        "p50": 0.98,
+        "p95": 1.267,
+        "mean": 1.007
+      },
+      "inference": {
+        "p50": 2.688,
+        "p95": 2.777,
+        "mean": 2.688
+      },
+      "postprocess": {
+        "p50": 1.408,
+        "p95": 2.766,
+        "mean": 1.703
+      },
+      "total": {
+        "p50": 5.124,
+        "p95": 6.571,
+        "mean": 5.398
+      }
+    },
+    "yolov8s-seg": {
+      "preprocess": {
+        "p50": 0.99,
+        "p95": 1.282,
+        "mean": 1.02
+      },
+      "inference": {
+        "p50": 2.898,
+        "p95": 3.158,
+        "mean": 2.88
+      },
+      "postprocess": {
+        "p50": 2.055,
+        "p95": 3.839,
+        "mean": 2.336
+      },
+      "total": {
+        "p50": 5.966,
+        "p95": 7.893,
+        "mean": 6.235
+      }
+    },
+    "yolov8s": {
+      "preprocess": {
+        "p50": 0.987,
+        "p95": 1.235,
+        "mean": 1.009
+      },
+      "inference": {
+        "p50": 2.373,
+        "p95": 2.553,
+        "mean": 2.386
+      },
+      "postprocess": {
+        "p50": 1.412,
+        "p95": 2.69,
+        "mean": 1.662
+      },
+      "total": {
+        "p50": 4.845,
+        "p95": 6.249,
+        "mean": 5.057
+      }
+    }
+  }
+}

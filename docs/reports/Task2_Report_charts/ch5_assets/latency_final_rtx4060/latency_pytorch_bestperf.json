@@ -1,0 +1,122 @@
+{
+  "schema": "object-rv2-latency-v1",
+  "environment": {
+    "torch": "2.11.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "half": true
+  },
+  "images": 300,
+  "rounds": 3,
+  "models": {
+    "yolo11s-seg": {
+      "preprocess": {
+        "p50": 0.914,
+        "p95": 1.279,
+        "mean": 0.951
+      },
+      "inference": {
+        "p50": 10.505,
+        "p95": 18.804,
+        "mean": 11.534
+      },
+      "postprocess": {
+        "p50": 1.928,
+        "p95": 3.911,
+        "mean": 2.379
+      },
+      "total": {
+        "p50": 13.549,
+        "p95": 22.94,
+        "mean": 14.864
+      }
+    },
+    "yolo11s": {
+      "preprocess": {
+        "p50": 0.887,
+        "p95": 1.211,
+        "mean": 0.919
+      },
+      "inference": {
+        "p50": 8.115,
+        "p95": 15.618,
+        "mean": 9.25
+      },
+      "postprocess": {
+        "p50": 1.26,
+        "p95": 2.649,
+        "mean": 1.507
+      },
+      "total": {
+        "p50": 10.618,
+        "p95": 18.723,
+        "mean": 11.676
+      }
+    },
+    "yolov10s": {
+      "preprocess": {
+        "p50": 0.869,
+        "p95": 1.203,
+        "mean": 0.902
+      },
+      "inference": {
+        "p50": 7.32,
+        "p95": 15.256,
+        "mean": 8.516
+      },
+      "postprocess": {
+        "p50": 1.257,
+        "p95": 2.587,
+        "mean": 1.517
+      },
+      "total": {
+        "p50": 9.756,
+        "p95": 18.088,
+        "mean": 10.934
+      }
+    },
+    "yolov8s-seg": {
+      "preprocess": {
+        "p50": 0.871,
+        "p95": 1.12,
+        "mean": 0.896
+      },
+      "inference": {
+        "p50": 7.794,
+        "p95": 14.467,
+        "mean": 8.743
+      },
+      "postprocess": {
+        "p50": 1.871,
+        "p95": 3.642,
+        "mean": 2.141
+      },
+      "total": {
+        "p50": 10.897,
+        "p95": 18.112,
+        "mean": 11.78
+      }
+    },
+    "yolov8s": {
+      "preprocess": {
+        "p50": 0.888,
+        "p95": 1.246,
+        "mean": 0.928
+      },
+      "inference": {
+        "p50": 6.469,
+        "p95": 12.621,
+        "mean": 7.309
+      },
+      "postprocess": {
+        "p50": 1.284,
+        "p95": 2.632,
+        "mean": 1.535
+      },
+      "total": {
+        "p50": 8.916,
+        "p95": 15.76,
+        "mean": 9.771
+      }
+    }
+  }
+}

@@ -146,6 +146,7 @@ tab_no, fig_no = [0], [0]
 def table(caption, header, rows, widths=None, fs=8.8):
     tab_no[0] += 1
     cp = doc.add_paragraph(); cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cp.paragraph_format.keep_with_next = True  # caption never orphaned at a page bottom
     r = cp.add_run(f"Bảng {tab_no[0]}. {caption}"); r.bold = True; r.font.size = Pt(9.5)
     t = doc.add_table(rows=1, cols=len(header)); t.style = "Table Grid"
     for i, x in enumerate(header):
@@ -217,7 +218,7 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      f"tracking BoT-SORT IDF1 {f3(trk_chosen['IDF1'])} trên KITTI held-out. "
      f"Depth: phương pháp B-shape của Khang đạt AbsRel {f4(kt48['b_shape_ens_48']['overall']['abs_rel'])} trên KITTI test chia theo ngày "
      f"(DisNet {f4(kt['disnet_ens']['overall']['abs_rel'])}, Metric3D v2 {f4(m3t['abs_rel'])}, Depth Anything V2 {f4(kt['dav2_box_core']['overall']['abs_rel'])}). "
-     "Toàn pipeline 3 module chạy real-time 10 FPS trên KITTI; mọi số latency đo trên RTX 5060 Ti (PROVISIONAL, chính thức đo trên RTX 4060). "
+     "Toàn pipeline 3 module chạy real-time 10 FPS trên KITTI (đo trên RTX 5060 Ti, PROVISIONAL). Latency FINAL detector trên RTX 4060 laptop: PyTorch không đạt RT-01 (p95 > 12 ms), engine TensorRT FP16 đạt (p95 ≤ 8 ms, ΔmAP ≤ 0.002). "
      f"Sau ngày chốt số, nhóm dựng prototype v1 (Chương V): app PC live nhận camera từ điện thoại đạt {d5['d1']['fps_out']:.1f} fps, "
      f"e2e p50 {d5['d1']['e2e_ms_p50']:.0f} ms; validation khoá trước v1 đạt {n_v1_pass}/{n_v1} gate, v2 đạt {n_v2_pass}/{len(v2_rows)} gate; "
      f"chức năng loại vạch + đổi làn trên đường thật A73 đạt G1–G4 (recall {f3(le['recall'])}, precision {f3(le['precision'])}, "
@@ -230,6 +231,11 @@ rows = [
     ["Object · BDD100K val (YOLOv8s)", f"mAP50-95 {f3(res['yolov8s']['metrics_val']['mAP50_95'])} @640 · {f3(ftx['v1@960'])} @960", "PASS (DET-01/02)"],
     ["Object · tracking KITTI held-out", f"IDF1 {f3(trk_chosen['IDF1'])} · MOTA {f3(trk_chosen['MOTA'])} · HOTA car {f3(D.hota('hota_bot_car')['HOTA'])}", "PASS (TRK-01)"],
     ["Object · loại xe (yolo11s-cls)", f"car {f3(cls_car['metrics_val']['top1'])} · truck {f3(cls_truck['metrics_val']['top1'])}", "PASS (VTC-01)"],
+    ["Object · latency FINAL RTX 4060 (RT-01, p95 ≤ 12 ms)",
+     f"PyTorch p95 {min(v['total']['p95'] for v in D.J('lat_final_pt')['models'].values()):.1f}–{max(v['total']['p95'] for v in D.J('lat_final_pt')['models'].values()):.1f} ms · "
+     f"TensorRT p95 {min(v['total']['p95'] for v in D.J('lat_final_trt')['models'].values()):.1f}–{max(v['total']['p95'] for v in D.J('lat_final_trt')['models'].values()):.1f} ms",
+     "PASS với TensorRT (PyTorch FAIL)"],
+    ["Object · Baseline 1 YOLOv10-N (BDD100K val)", f"mAP50-95 {f3(D.J('v10n')['metrics_val']['mAP50_95'])} · {D.J('v10n')['params_fused'] / 1e6:.2f} M tham số", "PASS (BASELINE-01)"],
     ["Depth · khoảng cách KITTI test (B-shape)", f"AbsRel {f4(kt48['b_shape_ens_48']['overall']['abs_rel'])} · MAE {kt48['b_shape_ens_48']['overall']['mae']:.2f} m", f"{kgate['overall']} (gate khang)"],
 ]
 if ev:
@@ -377,7 +383,12 @@ table("Lane: Paper vs Nhóm trên CULane test (checklist 2.2.1–2.2.3).", ["Mod
 figure("j_lane_scen", 15.5)
 figure("i_lane_acclat", 14)
 pvy = paper["yolov10"]["YOLOv10-S"]
+pvn = paper["yolov10"]["YOLOv10-N"]
+v10n = D.J("v10n")
+assert v10n["model"] == "yolov10n" and v10n["baseline_only"] and not v10n["smoke"]
 table("Object và Depth: Paper vs Nhóm.", ["Model", "Metric", "Paper", "Nhóm", "Ghi chú"], [
+    ["YOLOv10-N (Baseline 1)", "mAP50-95", f"{pvn['APval']:.1f} (COCO)", f"{v10n['metrics_val']['mAP50_95'] * 100:.1f} (BDD100K)", "cùng protocol train với 3 model “s”"],
+    ["YOLOv10-N (Baseline 1)", "params", f"{pvn['params_M']} M", f"{v10n['params_fused'] / 1e6:.2f} M", "khớp (đầu 10 lớp)"],
     ["YOLOv10-S", "mAP50-95", f"{pvy['APval']:.1f} (COCO)", f"{res['yolov10s']['metrics_val']['mAP50_95'] * 100:.1f} (BDD100K)", "khác dataset: BDD có vật nhỏ, đêm, 10 lớp xe/đèn/biển"],
     ["YOLOv10-S", "params", f"{pvy['params_M']} M", f"{res['yolov10s']['params_fused'] / 1e6:.2f} M", "khớp (sai khác do đầu 10 lớp)"],
     ["YOLOv10-S", "latency", f"{pvy['latency_ms']} ms (T4, TensorRT)", f"{lat['yolov10s']['total']['p50']:.2f} ms (5060 Ti, PyTorch FP16, có pre/post)", "khác backend"],
@@ -386,8 +397,12 @@ table("Object và Depth: Paper vs Nhóm.", ["Model", "Metric", "Paper", "Nhóm",
     ["Metric3D v2 (ViT-S)", "AbsRel khoảng cách vật", "0.044 KITTI (ViT-L, depth dày đặc; ViT-S không báo)",
      f"{f4(m3t['abs_rel'])} (val {f4(m3v['abs_rel'])})", "median trong box, zero-shot, có intrinsics"],
 ], [3.2, 2.4, 3.2, 4.0, 3.8], fs=8)
-para(f"Ghi chú: YOLOv10-N không được huấn luyện. Ngày 02/10/2026 nhóm thống nhất chỉ dùng scale “s” cho cả 3 họ YOLO "
-     f"(train_protocol_v1.json) để so sánh công bằng, nên Baseline 2 của Detection là YOLO11s và YOLOv8s.", italic=True, size=9.5)
+para(f"Ghi chú: Baseline 1 của Detection theo checklist là YOLOv10-N. Model này được train ngày 15/10 bằng protocol riêng chỉ cho baseline "
+     f"(baselines/yolov10n_baseline_protocol_v1.json, siêu tham số giống hệt train_protocol_v1, gate BASELINE-01 PASS), không đưa vào runtime. "
+     f"YOLOv10-N đạt {v10n['metrics_val']['mAP50_95'] * 100:.1f} so với YOLOv10-S {res['yolov10s']['metrics_val']['mAP50_95'] * 100:.1f} trên BDD100K "
+     f"(chênh {(res['yolov10s']['metrics_val']['mAP50_95'] - v10n['metrics_val']['mAP50_95']) * 100:.1f} điểm, paper COCO chênh {pvy['APval'] - pvn['APval']:.1f} điểm): "
+     "bản “n” mất nhiều hơn trên BDD vì vật nhỏ chiếm tỉ lệ lớn. Ba model “s” (YOLOv10s, YOLO11s, YOLOv8s) dùng làm Baseline 2 và ứng viên chọn.",
+     italic=True, size=9.5)
 
 h("2.3 Gap analysis", 2)
 d_cl = test["CLRNet-R18"]["f1"] * 100 - PV["CLRNet-R18"][0]
@@ -534,6 +549,32 @@ _ph = [m for m in msz if m["component"] == "Phone"]
 para(f"Runtime PC (prototype v1) chạy {len(_run)} model, tổng {sum(m['params_m'] for m in msz if m['model'] in _run):.1f} M tham số / "
      f"{sum(m['size_mb'] for m in msz if m['model'] in _run):.0f} MB; điện thoại dùng {_ph[0]['model']} ({_ph[0]['size_mb']:.0f} MB) + CLRNet-R18 + C16 + 2 đầu loại xe. "
      "Số tham số YOLOv10s gồm cả 2 đầu one-to-many / one-to-one lúc train.", size=10)
+lf_pt, lf_pb, lf_trt = D.J("lat_final_pt"), D.J("lat_final_pt_best"), D.J("lat_final_trt")
+tpar, gclk = D.J("trt_parity"), D.J("gpu_clocks")
+P95MAX = 12.0  # gates/common.py THRESHOLDS["model_total_p95_ms_max"] (RT-01)
+assert "4060" in lf_pt["environment"]["gpu"] and "4060" in lf_trt["environment"]["gpu"]
+rt_rows = []
+for m in ["yolov8s", "yolov10s", "yolo11s", "yolov8s-seg", "yolo11s-seg"]:
+    a_, b_, c_ = lf_pt["models"][m]["total"], lf_pb["models"][m]["total"], lf_trt["models"][m]["total"]
+    rt_rows.append([m, f"{lat[m]['total']['p50']:.1f} / {lat[m]['total']['p95']:.1f}", f"{a_['p50']:.1f} / {a_['p95']:.1f}",
+                    f"{b_['p50']:.1f} / {b_['p95']:.1f}", f"{c_['p50']:.1f} / {c_['p95']:.1f}",
+                    "PASS" if c_["p95"] <= P95MAX else "FAIL",
+                    f"{tpar[m]['delta_mAP50_95']:+.4f}" if m in tpar else "—"])
+rt_trt_pass = all(lf_trt["models"][m]["total"]["p95"] <= P95MAX for m in lf_trt["models"])
+rt_pt_pass = all(lf_pt["models"][m]["total"]["p95"] <= P95MAX for m in lf_pt["models"])
+table(f"Latency FINAL trên RTX 4060 Laptop (RT-01: p95 tổng ≤ {P95MAX:.0f} ms; 300 ảnh BDD val × 3 vòng, imgsz 640, batch 1, FP16, có pre/post). "
+      "Cột cuối: ΔmAP50-95 của engine TensorRT so với PyTorch trên BDD val.",
+      ["Model", "5060 Ti PyTorch (PROV.)", "4060 PyTorch Balanced", "4060 PyTorch Best perf.", "4060 TensorRT FP16", "RT-01 (TRT)", "ΔmAP TRT"],
+      rt_rows, [2.4, 2.4, 2.4, 2.4, 2.4, 1.6, 1.8], fs=8)
+para(f"Kết quả FINAL (15/10, đo trên chính RTX 4060 laptop qua SSH): chạy PyTorch thì RT-01 {'PASS' if rt_pt_pass else 'FAIL'}, "
+     f"vì p50 đạt ({min(v['total']['p50'] for v in lf_pt['models'].values()):.1f}–{max(v['total']['p50'] for v in lf_pt['models'].values()):.1f} ms) nhưng p95 vượt 12 ms. "
+     f"Chẩn đoán: GPU luôn ở P0, nhiệt độ tối đa {gclk['temp_max']} °C, nhưng xung nhịp đồ hoạ trung vị chỉ {gclk['clock_gr_mhz']['median']:.0f} MHz "
+     f"(min {gclk['clock_gr_mhz']['min']}, max {gclk['clock_gr_mhz']['max']}) và GPU bận trung vị {gclk['util_gpu_median']:.0f}%: chạy batch 1 tải nhẹ "
+     "làm GPU laptop không lên xung ổn định, nên đuôi p95 nằm ở phần inference. Chế độ điện Best performance không cải thiện. "
+     f"Engine TensorRT FP16 build trên máy đích giải quyết được: RT-01 {'PASS' if rt_trt_pass else 'FAIL'} cho cả 5 model, độ chính xác gần như giữ nguyên "
+     f"(ΔmAP50-95 {min(v['delta_mAP50_95'] for v in tpar.values()):+.4f} đến {max(v['delta_mAP50_95'] for v in tpar.values()):+.4f}). "
+     "Runtime FINAL vì vậy dùng engine TensorRT cho detector. Driver laptop 573.22 chỉ hỗ trợ CUDA 12.8 nên phần đo dùng venv phụ "
+     "(onnxruntime-gpu 1.26, CUDA 12); bản ORT ≥ 1.27 trong requirements cần driver ≥ 580.", size=10)
 figure("v_e2e", 16.5)
 if ev:
     lines = []
@@ -567,7 +608,7 @@ for b, t in [("Data: ", "3 component có nguồn, quy trình làm sạch, thốn
               "chưa đạt 30 FPS với video 1080p; còn phải tối ưu (TensorRT, ROI), đo trên RTX 4060 và cải thiện TTC trước khi bật cảnh báo.")]:
     bullet(t, bold=b)
 h("4.2 Kế hoạch Task 3", 2)
-for t in ["Đo chính thức RT-01/INT-01/INT-02 trên RTX 4060 laptop với checkpoint đã train (mọi số latency hiện là PROVISIONAL).",
+for t in ["Đo chính thức INT-01/INT-02 (pipeline song song cấu hình D) trên RTX 4060 laptop với engine TensorRT; RT-01 đã đo (PyTorch FAIL, TensorRT PASS).",
           f"Đổi làn real-time trên phone: on-device ~{d5['d4_phone_fps']} fps chỉ bắt {d5['d4_phone_lc'].group(1)}/{d5['d4_phone_lc'].group(2)} lần đổi làn "
           "(bench 10 fps bắt đủ) → cần tăng fps (lane model nhẹ hơn / int8, chạy marking thưa hơn).",
           f"Các FAIL còn lại của validation: parity UFLD trên máy {d5['ufld_par']['match_rate']:.3f} (ngưỡng 0.95), độ khớp phát hiện int8 "
