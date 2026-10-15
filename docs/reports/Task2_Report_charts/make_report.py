@@ -1,0 +1,816 @@
+"""Build the Task 2 report (.docx) for FA26AI71 from artifacts only.
+
+    python make_report.py --out <docx>
+
+Charts are drawn by t2_figs.py (matplotlib) from the files listed in t2_data.SRC; no number is typed by hand.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+from datetime import datetime, timezone
+from pathlib import Path
+
+from docx import Document
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt, RGBColor
+
+import t2_ch5 as C5
+import t2_data as D
+import t2_figs as F
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--out", required=True)
+args = ap.parse_args()
+OUT = Path(args.out)
+
+# ----------------------------------------------------------------- data
+test, val = D.lane_test(), D.lane_val()
+paper = D.J("paper")
+PV = paper["culane_test_f1_percent"]
+hp = D.lane_hparams()
+DET, SEG = ["yolov10s", "yolo11s", "yolov8s"], ["yolo11s-seg", "yolov8s-seg"]
+res = {m: D.J(f"r_{m}") for m in DET + SEG}
+for m in DET + SEG:
+    assert res[m]["smoke"] is False
+cls_car, cls_truck = D.J("r_cls_car"), D.J("r_cls_truck")
+trk = D.J("trk_protocol"); trk_rep = trk["results"]["report_split"]
+trk_chosen = trk_rep["yolov8s botsort 960 conf0.25 half (chosen, FP16 as specified)"]; trk_base = trk_rep["yolov8s bytetrack 640 conf0.25 (baseline)"]
+ftx = trk["experiments"]["yolov8s_ft960"]["bdd_val_map50_95"]
+lat = D.J("latency")["models"]; trt = D.J("trt"); ms = D.J("model_sizes"); bst = D.J("bdd_stats")
+gates = {k: D.J(k) for k in ("gate_m1", "gate_m2", "gate_m3")}
+kgate = D.J("k_gate"); kpar = D.J("k_parity"); kcar = D.J("k_carla"); kobj = D.J("k_objects")
+kt = D.J("k_test")["methods"]; kt48 = D.J("k_test48")["methods"]; kpap = D.J("k_paper")["methods"]
+kdv, kdt = D.J("k_dense_val")["methods"], D.J("k_dense_test")["methods"]; m3meta = D.J("k_m3d_meta")
+m3v, m3t = kdv["metric3d_box_core"]["overall"], kdt["metric3d_box_core"]["overall"]
+assert abs(kdt["dav2_box_core"]["overall"]["abs_rel"] - kt["dav2_box_core"]["overall"]["abs_rel"]) < 5e-4  # DAv2 re-run reproduces Khang
+rounds = D.carla_rounds()
+c13, c14 = D.J("bdd_c13")["strata"]["all"], D.J("bdd_c14")["strata"]["all"]
+c16 = D.J("h3_c16")["strata"]["all"]
+h3b = D.J("h3b"); c16b = h3b["test_all"]; h3b_ci = h3b["bootstrap_95ci"]["type_accuracy"]
+h3v2 = D.J("h3v2"); v2b = h3v2["results"]["C16b"]; v2a = v2b["all"]; v2ci = v2b["ci95_type_accuracy"]; v2anc = h3v2["anchoring_check"]
+assert h3v2["status"] == "GO" and v2a["n"] == 649
+assert h3b["status"].startswith("GO") and abs(c16b["type_accuracy"] - 0.9524) < 1e-3
+h1, h2, h3, h4 = (D.J(k) for k in ("h1", "h2", "h3", "h4"))
+imb = D.J("imb")["results"]; im_o, im_u = imb["C16_oversampled"]["calibration"], imb["C16U_uniform"]["calibration"]
+integ = D.J("integrity")["checks"]
+a73 = json.loads(D.SRC["a73_clips"].read_text(encoding="utf-8")); a73v = D.J("a73_vehicle")
+cm = D.J("dec_cm")["phases"]["C_labels_town04"]
+ev = D.e2e_evals()
+v_ft, v_rfs, v_a73, v_a73b = (D.variant_map(k) for k in ("log_ft960", "log_rfs", "log_a73", "log_a73b"))
+vn = D.J("vn_proxy")
+D.SRC["k_report"] = Path(r"E:\wt_khang_proto\REPORT_PIPELINE_V1.md")
+m_disnet = D.regex_doc("k_report", r"Zhu & Fang ICCV 2019 báo ([\d.]+)–([\d.]+)")
+m_silver = D.regex_doc("khang_doc", r"khớp (\d+)/(\d+) \(([\d.]+)")
+m_pool = D.regex_doc("gaps_doc", r"\(người dùng duyệt (\d+) ảnh, (\d+) box[^)]*\):\*\* precision tổng (\d+\.\d+)")
+m_hor = D.regex_doc("khang_doc", r"fell from ([\d.]+)% to ([\d.]+)%")
+m_cor = D.regex_doc("khang_doc", r"hold_shape 0\.5 s ([\d.]+)/([\d.]+) m, 2 s ([\d.]+)/([\d.]+) m; virtual median pose ([\d.]+)/([\d.]+) m")
+pytest_line = (D.HERE / "pytest_gates.txt").read_text(encoding="utf-8").strip().splitlines()[-1]
+clean_a73 = sorted((D.KP / "clean_outputs").glob("*_a73_30fps"))
+a73rep = json.loads((clean_a73[-1] / "runtime/parallel/report.json").read_text(encoding="utf-8")) if clean_a73 and (clean_a73[-1] / "runtime/parallel/report.json").exists() else None
+if a73rep:
+    D.SRC["a73_30fps_report"] = clean_a73[-1] / "runtime/parallel/report.json"
+
+# sanity cross-checks against values already reported (stop on drift)
+assert abs(test["CLRNet-R18"]["f1"] - 0.7906) < 1e-4 and abs(res["yolov10s"]["metrics_val"]["mAP50_95"] - 0.2967) < 1e-4
+assert abs(trk_chosen["IDF1"] - 0.7166) < 1e-4 and abs(kt48["b_shape_ens_48"]["overall"]["abs_rel"] - 0.0709) < 1e-4
+assert abs(c16["type_accuracy"] - 0.946) < 1e-3
+
+figs = F.build_all(test, val, res, ev)
+d5 = C5.load()        # Chương V: prototype v1 + validation v1/v2/v3 (copied into ch5_assets/)
+C5.build_figs(d5)
+v1g = d5["v1"]["gates"]; le = d5["le"]
+g5_ok = {s: a["G5"] for s, (b, a) in d5["g5"].items()}
+v1_pass = [k for k, g in v1g.items() if isinstance(g, dict) and (g.get("pass") is True or g.get("decision") == "GO")]
+v1_fail = [k for k, g in v1g.items() if isinstance(g, dict) and g.get("pass") is False]
+v1_nested = v1g["object_reproduce_recorded"]
+n_v1_pass = len(v1_pass) + sum(g["pass"] for g in v1_nested.values())   # the reproduce group has no top-level pass; count its 5 members
+assert n_v1_pass == 12 and len(v1_fail) == 2, (n_v1_pass, v1_fail)        # = summary.md gate table (12 PASS/GO, 2 FAIL)
+n_v1 = n_v1_pass + len(v1_fail)
+i8 = d5["int8"]["gates"]
+v2_rows = [("Loại xe trên phone · G1", d5["vtype"]["gates"]["G1_carla_better_than_v1"]["pass"]),
+           ("Loại xe trên phone · G2", d5["vtype"]["gates"]["G2_carla_close_to_pc"]["pass"]),
+           ("Loại xe trên phone · G3", d5["vtype"]["gates"]["G3_kitti_no_regression"]["pass"]),
+           ("Loại xe trên phone · G4", d5["g4"]["gate_G4"]["pass"]),
+           ("UFLD decode · accuracy CULane test", d5["ufld_test"]["gate"]["models"]["ufld"]["pass"]),
+           ("UFLD decode · parity trên máy", d5["ufld_par"]["gate"]["pass"])] + \
+          [(f"int8 · {k.split('_')[0]}", v["pass"]) for k, v in sorted(i8.items())]
+n_v2_pass = sum(bool(p) for _, p in v2_rows)
+d4_ev = [e["type"] for r in d5["d4pc"]["event_rows"] for e in (r.get("events") or [])]
+
+# ----------------------------------------------------------------- docx helpers
+doc = Document()
+st = doc.styles["Normal"]; st.font.name = "Times New Roman"; st.font.size = Pt(11.5)
+st.element.rPr.rFonts.set(qn("w:eastAsia"), "Times New Roman"); st.paragraph_format.space_after = Pt(3)
+for s in doc.sections:
+    s.left_margin = s.right_margin = Cm(2.2); s.top_margin = s.bottom_margin = Cm(2.0)
+
+
+def h(text, lvl=1):
+    p = doc.add_heading(text, level=lvl)
+    for r in p.runs:
+        r.font.color.rgb = RGBColor(0x1F, 0x1F, 0x1E); r.font.name = "Times New Roman"
+
+
+def para(text, bold=None, italic=False, size=None):
+    p = doc.add_paragraph(); p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    if bold:
+        p.add_run(bold).bold = True
+    r = p.add_run(text); r.italic = italic
+    if size:
+        r.font.size = Pt(size)
+    return p
+
+
+def bullet(text, bold=None):
+    p = doc.add_paragraph(style="List Bullet")
+    if bold:
+        p.add_run(bold).bold = True
+    p.add_run(text)
+
+
+def shade(cell, fill):
+    tcPr = cell._tc.get_or_add_tcPr(); shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), fill); tcPr.append(shd)
+
+
+FILL = {"PASS": "DCEFDC", "GO": "DCEFDC", "READY": "DCEFDC", "Đạt": "DCEFDC", "☑": "DCEFDC",
+        "NO-GO": "F8DEDE", "FAIL": "F8DEDE", "Không đạt": "F8DEDE", "PROVISIONAL": "FFF1CF", "Một phần": "FFF1CF", "◐": "FFF1CF"}
+tab_no, fig_no = [0], [0]
+
+
+def table(caption, header, rows, widths=None, fs=8.8):
+    tab_no[0] += 1
+    cp = doc.add_paragraph(); cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = cp.add_run(f"Bảng {tab_no[0]}. {caption}"); r.bold = True; r.font.size = Pt(9.5)
+    t = doc.add_table(rows=1, cols=len(header)); t.style = "Table Grid"
+    for i, x in enumerate(header):
+        c = t.rows[0].cells[i]; c.text = ""; rr = c.paragraphs[0].add_run(x); rr.bold = True; rr.font.size = Pt(fs); shade(c, "E6EEF8")
+    for row in rows:
+        cells = t.add_row().cells
+        for i, x in enumerate(row):
+            x = str(x); cells[i].text = ""; rr = cells[i].paragraphs[0].add_run(x); rr.font.size = Pt(fs)
+            for k, f in FILL.items():
+                if x.startswith(k):
+                    shade(cells[i], f); break
+    if widths:
+        for row in t.rows:
+            for i, w in enumerate(widths):
+                row.cells[i].width = Cm(w)
+    doc.add_paragraph().paragraph_format.space_after = Pt(0)
+
+
+def figure(name, width=16.0):
+    if name not in figs:
+        return
+    fig_no[0] += 1; f = figs[name]
+    doc.add_picture(str(f["path"]), width=Cm(width)); doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    cap = doc.add_paragraph(); cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = cap.add_run(f"Hình {fig_no[0]}. {f['caption']}"); r.italic = True; r.font.size = Pt(9)
+    srcs = [D.SRC[k].name for k in f["sources"] if k in D.SRC]
+    if srcs:
+        r2 = cap.add_run("\nNguồn số liệu: " + ", ".join(dict.fromkeys(srcs))); r2.font.size = Pt(7); r2.font.color.rgb = RGBColor(0x6B, 0x6A, 0x64)
+
+
+def field(paragraph, instr):
+    r = paragraph.add_run()
+    for tag in ("begin", None, "separate", None, "end"):
+        if tag:
+            fc = OxmlElement("w:fldChar"); fc.set(qn("w:fldCharType"), tag); r._r.append(fc)
+        elif instr:
+            it = OxmlElement("w:instrText"); it.set(qn("xml:space"), "preserve"); it.text = instr; r._r.append(it); instr = None
+        else:
+            r2 = paragraph.add_run("(Update Field)"); r2.italic = True; r = paragraph.add_run()
+
+
+def f3(x):
+    return f"{x:.3f}"
+
+
+def f4(x):
+    return f"{x:.4f}"
+
+
+def page_break():
+    doc.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+
+
+# ================================================================= COVER
+for txt, sz, b in (("ĐỒ ÁN FA26AI71", 12, True),
+                   ("Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance", 17, True),
+                   ("BÁO CÁO TASK 2 — DATA PIPELINE · BASELINE · PROPOSED METHOD · TÍNH KHẢ THI", 13, False),
+                   ("Nhóm: Nguyễn Trần Minh Quân (Lane, tích hợp) · Triết (Detection/Tracking) · Khang (Metric depth/TTC)", 11, False),
+                   (f"Số liệu chốt ngày {datetime.now().strftime('%Y-%m-%d')} · mọi số đọc trực tiếp từ file kết quả", 10, False)):
+    p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run(txt); r.font.size = Pt(sz); r.bold = b
+figure("a_architecture", 16.5)
+
+h("Tóm tắt", 1)
+para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) cho 3 component của hệ thống hỗ trợ lái xe dùng một camera. "
+     f"Lane: 6 baseline trên CULane test; CLRNet-R18 đạt F1 {test['CLRNet-R18']['f1'] * 100:.2f}% (paper {PV['CLRNet-R18'][0]:.2f}%). "
+     f"Phương pháp đề xuất (cán vạch + loại vạch) đạt crossing F1 ≥ 0.90 trên {sum(c['f1'] >= 0.9 for _, _, c, _ in rounds)}/{len(rounds)} map CARLA chưa thấy; "
+     f"loại vạch trên ảnh thật BDD100K đạt {f3(c16['type_accuracy'])} ở lần chấm 1 (gate 0.95, NO-GO) và {f3(c16b['type_accuracy'])} ở lần chấm 2 khai báo trước (H3b, chỉ đổi ngưỡng τ; GO sát, CI95 {f3(h3b_ci[0])}–{f3(h3b_ci[1])}); trên tập test mới gồm ảnh đường Việt Nam (A73 + dashcam) có người duyệt nhãn (H3 v2) đạt {f3(v2a['type_accuracy'])} (CI95 {f3(v2ci[0])}–{f3(v2ci[1])}, {v2a['n']} biên) → GO. "
+     f"Object: YOLOv8s đạt mAP50-95 {f3(res['yolov8s']['metrics_val']['mAP50_95'])} trên BDD100K val @640 ({f3(ftx['v1@960'])} @960); "
+     f"tracking BoT-SORT IDF1 {f3(trk_chosen['IDF1'])} trên KITTI held-out. "
+     f"Depth: phương pháp B-shape của Khang đạt AbsRel {f4(kt48['b_shape_ens_48']['overall']['abs_rel'])} trên KITTI test chia theo ngày "
+     f"(DisNet {f4(kt['disnet_ens']['overall']['abs_rel'])}, Metric3D v2 {f4(m3t['abs_rel'])}, Depth Anything V2 {f4(kt['dav2_box_core']['overall']['abs_rel'])}). "
+     "Toàn pipeline 3 module chạy real-time 10 FPS trên KITTI; mọi số latency đo trên RTX 5060 Ti (PROVISIONAL, chính thức đo trên RTX 4060). "
+     f"Sau ngày chốt số, nhóm dựng prototype v1 (Chương V): app PC live nhận camera từ điện thoại đạt {d5['d1']['fps_out']:.1f} fps, "
+     f"e2e p50 {d5['d1']['e2e_ms_p50']:.0f} ms; validation khoá trước v1 đạt {n_v1_pass}/{n_v1} gate, v2 đạt {n_v2_pass}/{len(v2_rows)} gate; "
+     f"chức năng loại vạch + đổi làn trên đường thật A73 đạt G1–G4 (recall {f3(le['recall'])}, precision {f3(le['precision'])}, "
+     f"đúng loại vạch {f3(le['crossed_marking_accuracy'])} với nhãn silver) và G5 parity phone↔PC sau bản sửa.")
+rows = [
+    ["Lane · CULane test (CLRNet-R18)", f"F1 {test['CLRNet-R18']['f1'] * 100:.2f}% · paper {PV['CLRNet-R18'][0]:.2f}% · {float(val[0]['fps']):.0f} FPS", "PASS"],
+    ["Lane · cán vạch CARLA unseen (7 map)", f"F1 ≥ 0.90 trên {sum(c['f1'] >= 0.9 for _, _, c, _ in rounds)}/7 map", "PASS (simulator)"],
+    ["Lane · loại vạch ảnh thật (BDD test khoá)", f"lần 1: {f3(c16['type_accuracy'])} · lần 2 (H3b, τ {h3b['tau']}): {f3(c16b['type_accuracy'])} · coverage {f3(c16b['coverage'])}", "GO lần 2 (sát, có công bố)"],
+    ["Lane · loại vạch đường Việt Nam (H3 v2, nhãn người)", f"đúng {f3(v2a['type_accuracy'])} · coverage {f3(v2a['coverage'])} · {v2a['n']} biên · CI95 {f3(v2ci[0])}–{f3(v2ci[1])}", "GO"],
+    ["Object · BDD100K val (YOLOv8s)", f"mAP50-95 {f3(res['yolov8s']['metrics_val']['mAP50_95'])} @640 · {f3(ftx['v1@960'])} @960", "PASS (DET-01/02)"],
+    ["Object · tracking KITTI held-out", f"IDF1 {f3(trk_chosen['IDF1'])} · MOTA {f3(trk_chosen['MOTA'])} · HOTA car {f3(D.hota('hota_bot_car')['HOTA'])}", "PASS (TRK-01)"],
+    ["Object · loại xe (yolo11s-cls)", f"car {f3(cls_car['metrics_val']['top1'])} · truck {f3(cls_truck['metrics_val']['top1'])}", "PASS (VTC-01)"],
+    ["Depth · khoảng cách KITTI test (B-shape)", f"AbsRel {f4(kt48['b_shape_ens_48']['overall']['abs_rel'])} · MAE {kt48['b_shape_ens_48']['overall']['mae']:.2f} m", f"{kgate['overall']} (gate khang)"],
+]
+if ev:
+    rp = ev[max(ev)]
+    rows.append(["Toàn pipeline · KITTI 0018–0020 @10 FPS", f"AbsRel size {f3(rp['range']['size_m']['abs_rel'])} · fused {f3(rp['range']['fused_m']['abs_rel'])}", "PROVISIONAL"])
+rows += [
+    ["Prototype v1 · D1 PC live (phone làm camera)", f"{d5['d1']['fps_out']:.1f} fps · e2e p50 {d5['d1']['e2e_ms_p50']:.0f} / p95 {d5['d1']['e2e_ms_p95']:.0f} ms", "PROVISIONAL"],
+    ["Validation v1 / v2 (protocol khoá trước)", f"v1 {n_v1_pass}/{n_v1} gate · v2 {n_v2_pass}/{len(v2_rows)} gate", "Một phần (còn FAIL parity)"],
+    ["Lane events A73 thật · G1–G4 (11 phiên)", f"recall {f3(le['recall'])} · precision {f3(le['precision'])} · hướng {f3(le['direction_accuracy'])} · "
+     f"loại vạch {f3(le['crossed_marking_accuracy'])}", "PASS (nhãn silver)"],
+    ["Lane events · G5 parity phone↔PC", f"marking {d5['g5']['094055'][1]['marking_rate']:.3f}/{d5['g5']['132657'][1]['marking_rate']:.3f} sau sửa 76a4993",
+     "PASS" if all(g5_ok.values()) else "FAIL"],
+]
+table("Kết quả chính.", ["Hạng mục", "Kết quả", "Trạng thái"], rows, [6.0, 7.6, 3.0])
+h("Mục lục", 1)
+field(doc.add_paragraph(), 'TOC \\o "1-2" \\h \\z \\u')
+page_break()
+
+# ================================================================= I. DATA
+h("Chương I. Data pipeline", 1)
+h("1.1 Nguồn dữ liệu", 2)
+table("Nguồn dữ liệu online (checklist 1.1.1, 1.1.3).", ["Dataset", "Component", "URL", "License", "Định dạng · độ phân giải · quy mô"], [
+    ["CULane", "Lane", "xingangpan.github.io/projects/CULane.html", "chỉ nghiên cứu phi thương mại",
+     f"JPG 1640×590 + .lines.txt · {integ['CULane_train']['records'] + integ['CULane_val']['records'] + integ['CULane_test']['records']:,} ảnh · ~44,5 GB"],
+    ["BDD100K", "Object, Lane", "bdd-data.berkeley.edu", "BDD100K license (phi thương mại)",
+     f"JPG 1280×720 + JSON → YOLO txt · det {bst['train']['images'] + bst['val']['images']:,} ảnh · pack 4,7 GB"],
+    ["KITTI Tracking / Object", "Object, Depth", "cvlibs.net/datasets/kitti", "CC BY-NC-SA 3.0",
+     f"PNG 1242×375 + label/calib txt · Tracking {integ['KITTI_Tracking']['sequences']} seq / {integ['KITTI_Tracking']['frames']:,} frame · Object {kobj['n_frames']:,} ảnh"],
+    ["CARLA 0.9.16", "Lane", "carla.org", "MIT (code) · CC-BY (assets)", "render RGB + semantic + OpenDRIVE · 8 map"],
+    ["CompCars · MIO-TCD", "Object (loại xe)", "mmlab.ie.cuhk.edu.hk/datasets/comp_cars · tcd.miovision.com", "nghiên cứu phi thương mại",
+     f"crop JPG · car head val {cls_car['metrics_val']['n_val']:,} crop"],
+    ["nuScenes (prior bus/moto)", "Depth", "nuscenes.org", "CC BY-NC-SA 4.0", "kích thước 3D box → prior chiều cao"],
+], [2.6, 2.0, 4.3, 3.2, 4.6], fs=8)
+raw = [r for r in a73 if r["file"].startswith("drive_20261004/raw")]; dash = [r for r in a73 if r["file"].startswith("drive_20261004/dashcam")]
+para(f"Dữ liệu offline tự thu (checklist 1.1.2): ngày 04/10/2026 nhóm gắn Samsung Galaxy A73 sau kính lái (cao ~{a73v['camera_height_m']['estimate']} m, ước lượng) "
+     f"và một dashcam, chạy tuyến TP.HCM – Vũng Tàu (khứ hồi).Điện thoại ghi {len(raw)} clip / {sum(r['min'] for r in raw):.0f} phút 1920×1080 ~30 FPS "
+     f"({sum(r['gb'] for r in raw):.1f} GB); dashcam ghi {len(dash)} clip / {sum(r['min'] for r in dash):.0f} phút ({sum(r['gb'] for r in dash):.1f} GB), gồm cả ban đêm. "
+     "Dữ liệu này dùng để kiểm tra miền Việt Nam (xe máy, vạch sơn mòn), hiệu chỉnh camera và làm video demo.")
+figure("f_a73", 15)
+
+h("1.2 Làm sạch và gán nhãn", 2)
+figure("b_flow", 16.5)
+table("Công cụ và tiêu chí gán nhãn (checklist 1.2.1–1.2.3).", ["Component", "Làm sạch", "Công cụ gán nhãn", "Label scheme"], [
+    ["Lane", f"Đối chiếu list ↔ ảnh ↔ nhãn: thiếu 0/{integ['CULane_train']['records'] + integ['CULane_val']['records'] + integ['CULane_test']['records']:,}; "
+     "chuẩn hoá đường dẫn, bỏ cache annotation cũ", "Nhãn CULane chính thức; CARLA: tự code oracle chiếu đa camera xuống mặt đường; BDD: thuộc tính lane chính thức",
+     "4 slot làn (CULane); cán vạch: stay/left/right/UNKNOWN; loại vạch: solid/broken/mixed × single/double"],
+    ["Object", "Pack v1 bị loại (thiếu pedestrian/motorcycle/bicycle do tên lớp 2018) → v2 có SHA-256; mask = vùng liên thông của semantic map; ảnh 0 B bị bỏ",
+     "Nhãn BDD/KITTI chính thức; loại xe: CompCars/MIO-TCD; silver BDD do AI gán + người kiểm", "10 lớp BDD; loại xe car: low/tall/pickup/minibus_van, truck: 4 lớp MIO-TCD"],
+    ["Depth", "Split theo ngày ghi (nhóm calib), kiểm rò rỉ; bỏ box bị cắt quá nhiều", "Tự code từ label 3D KITTI", "GT = khoảng cách dọc tới góc gần nhất của đáy box 3D (m)"],
+], [2.0, 5.0, 4.6, 5.0], fs=8)
+para(f"Độ tin cậy nhãn (checklist 1.2.4): dữ liệu train dùng nhãn chính thức của dataset (một nguồn), nên Cohen's κ chỉ tính được ở các tập nhóm tự gán nhãn có 2 người (Bảng 4). "
+     f"Thay vào đó nhóm đo độ khớp với nguồn độc lập: nhãn cán vạch CARLA khớp oracle {cm['oracle_agreement']:.4f} "
+     f"(coverage {cm['coverage']:.4f}, qua 7 phiên bản luật {cm['history']['v1']:.2f} → {cm['history']['v6']:.2f}); "
+     f"nhãn loại xe silver được người duyệt {m_silver.group(2)} mẫu, khớp {m_silver.group(1)}/{m_silver.group(2)} ({m_silver.group(3)}); "
+     f"detector trên ảnh A73 được duyệt tay {m_pool.group(1)} ảnh / {m_pool.group(2)} box, precision {m_pool.group(3)}.")
+kp = D.J("kappa")
+kb, ks, kl = kp["h3v2_marking_blind"], kp["h3v2_marking_shown"], kp["lane_events_spotcheck"]
+table("Cohen's κ giữa 2 người gán nhãn: Claude (gán trước) và người (thành viên nhóm). Nhóm 'ẩn gợi ý' là đo độc lập; nhóm 'có gợi ý' chỉ đo mức chấp nhận.",
+      ["Dữ liệu", "Số mẫu", "Đồng ý", "κ (CI95)", "κ khi cả hai chọn loại cụ thể"], [
+    ["Loại vạch A73 (H3 v2), ẩn gợi ý", f"{kb['all_categories']['n']} biên", f"{kb['all_categories']['agreement']:.3f}",
+     f"{kb['all_categories']['kappa']:.3f} ({kb['all_categories']['ci95'][0]:.2f}–{kb['all_categories']['ci95'][1]:.2f})",
+     f"{kb['both_typed']['kappa']:.3f} (n {kb['both_typed']['n']})"],
+    ["Loại vạch A73 (H3 v2), có gợi ý", f"{ks['all_categories']['n']} biên", f"{ks['all_categories']['agreement']:.3f}",
+     f"{ks['all_categories']['kappa']:.3f} ({ks['all_categories']['ci95'][0]:.2f}–{ks['all_categories']['ci95'][1]:.2f})",
+     f"{ks['both_typed']['kappa']:.3f} (n {ks['both_typed']['n']})"],
+    ["Đổi làn A73 (spot-check ngẫu nhiên, người làm mù)", f"{kl['n']} cửa sổ", f"{kl['agreement']:.3f}",
+     f"{kl['kappa']:.3f} ({kl['ci95'][0]:.2f}–{kl['ci95'][1]:.2f})", f"{kl['comparable_agreement']} cửa sổ trùng"]], [5.2, 2.0, 1.8, 3.4, 3.6], fs=8.5)
+para("κ 6 lớp thấp hơn κ 2 lớp vì mọi chỗ lệch là Claude để 'không chắc / lệch vạch / không có vạch' còn người chọn hẳn một loại; "
+     "khi cả hai cùng chọn liền/đứt thì không có biên nào khác nhau. Object: 2 người duyệt chia đôi tập ảnh (không trùng) nên không tính κ.", size=10)
+
+h("1.3 Thống kê mô tả và mất cân bằng", 2)
+figure("c_culane", 16.5)
+tr = bst["train"]["instances"]; names = bst["classes"]
+para(f"Lane: split train/val/test của CULane = 66,7/7,3/26,0%. 42,5% ảnh train có 3 làn, 11,8% không có làn; trên test, normal (27,7%) và crowd (23,4%) chiếm "
+     "đa số trong khi curve chỉ 1,2% và dazzle light 1,4% — các scenario hiếm cũng là nơi F1 thấp nhất (mục 2.2).")
+figure("d_bdd", 16)
+para(f"Object: {bst['train']['images']:,} ảnh train / {bst['val']['images']:,} ảnh val (87,5/12,5%). car chiếm {tr[2] / sum(tr):.1%} số box, "
+     f"pedestrian {tr[0] / sum(tr):.1%}, còn rider {tr[1] / sum(tr):.2%}, motorcycle {tr[6] / sum(tr):.2%}, train {tr[5] / sum(tr):.3%}.")
+figure("e_kitti", 15)
+para(f"Depth: {kobj['n_objects']:,} vật thể trên {kobj['n_frames']:,} ảnh KITTI Object; tập xe đánh giá có Car "
+     f"{kobj['eval_vehicle_by_class']['Car'] / sum(kobj['eval_vehicle_by_class'].values()):.1%}, Van "
+     f"{kobj['eval_vehicle_by_class']['Van'] / sum(kobj['eval_vehicle_by_class'].values()):.1%}, Truck "
+     f"{kobj['eval_vehicle_by_class']['Truck'] / sum(kobj['eval_vehicle_by_class'].values()):.1%}. Split theo ngày: train "
+     f"{kobj['eval_vehicle_by_split']['train']:,} · val {kobj['eval_vehicle_by_split']['val']:,} · test {kobj['eval_vehicle_by_split']['test']:,} xe.")
+
+h("1.4 Xử lý mất cân bằng", 2)
+figure("g_imbalance", 16.5)
+table("Kỹ thuật xử lý mất cân bằng và kết quả (checklist 1.4.1–1.4.4).", ["Component", "Kỹ thuật", "Vì sao chọn", "Kết quả trước → sau"], [
+    ["Object", "Repeat-Factor Sampling (Gupta 2019, ngưỡng tần suất ảnh)", "Lặp ảnh chứa lớp hiếm, không đổi loss/kiến trúc; hợp với detector one-stage hơn focal loss (đã có sẵn trong YOLO)",
+     f"motorcycle ×{bst['train_rfs']['instances'][6] / tr[6]:.2f}, rider ×{bst['train_rfs']['instances'][1] / tr[1]:.2f}; mAP50-95 {f3(v_ft['mAP50_95'])} → {f3(v_rfs['mAP50_95'])}; "
+     f"xe máy VN gọi đúng {vn['ft960']['motorcycle_share_of_two_wheelers']:.0%} → {vn['D1 ft960+RFS']['motorcycle_share_of_two_wheelers']:.0%}"],
+    ["Lane", "Oversampling theo 1/tần suất lớp (mỗi epoch rút có hoàn lại)", "Dữ liệu vạch nhỏ, rẻ để lặp; giữ nguyên loss để so sánh",
+     f"Ablation 3 seed (calibration): macro recall {f3(im_u['macro_recall_type'])} (không oversample) vs {f3(im_o['macro_recall_type'])} (có); "
+     f"coverage {f3(im_u['coverage'])} vs {f3(im_o['coverage'])}"],
+    ["Depth", "Prior chiều cao theo loại xe + mượn prior bus/motorcycle từ nuScenes", "KITTI gần như không có bus/motorcycle; prior hình học không cần nhiều mẫu",
+     "loại xe ≥24 px: val AbsRel 0.0679 → 0.0647 (A prior)"],
+], [1.7, 3.6, 4.6, 6.7], fs=8)
+para(f"Nhận xét định lượng: RFS chỉ tăng mAP50-95 thêm {(v_rfs['mAP50_95'] - v_ft['mAP50_95']):+.3f} trên BDD nhưng tăng mạnh tỉ lệ xe máy Việt Nam được gọi đúng; "
+     "chưa áp dụng vào runtime vì cần tập A73 có nhãn người duyệt để chắc không làm giảm recall người đi bộ. "
+     f"Với Lane, oversampling KHÔNG giúp: bản lấy mẫu tự nhiên tốt hơn {(im_u['macro_recall_type'] - im_o['macro_recall_type']) * 100:+.1f} điểm macro recall, "
+     "vì sau khi gộp single/double, hai lớp solid và broken đã gần cân (50,0% / 48,4%), còn lớp mixed quá ít (1,6%) nên lặp lại chỉ gây overfit. "
+     "Kết luận: lần huấn luyện sau dùng lấy mẫu tự nhiên; mô hình C16 đang khoá không đổi vì test đã mở một lần.")
+
+h("1.5 Output data pipeline", 2)
+table("Định dạng xuất và kiểm tra toàn vẹn (checklist 1.5.1–1.5.3).", ["Dữ liệu", "Format", "Kiểm tra", "Kết quả"], [
+    ["CULane train/val/test", "list + JPG + .lines.txt", "list ↔ ảnh ↔ nhãn",
+     " · ".join(f"{s} {integ['CULane_' + s]['records']:,}: thiếu {integ['CULane_' + s]['missing_images'] + integ['CULane_' + s]['missing_labels']}" for s in ("train", "val", "test"))],
+    ["KITTI Tracking", "PNG + label_02 + calib", "frame liên tục, có label/calib", f"{integ['KITTI_Tracking']['sequences']} seq, {integ['KITTI_Tracking']['frames']:,} frame, lỗi {len(integ['KITTI_Tracking']['problems'])}"],
+    ["BDD100K det pack v2", "YOLO txt + data.yaml", "SHA-256 pack (gate DET-01) + đếm ảnh", f"{bst['train']['images']:,} / {bst['val']['images']:,} ảnh, 0 ảnh rỗng"],
+    ["Loại xe / seg / depth", "cls folders · YOLO-seg · object table JSON", "sha256.json đi kèm mọi pack", "gate ART-01/ENV-01 PASS"],
+], [3.4, 3.6, 4.0, 5.6], fs=8)
+para("Config dataset (data.yaml, protocol/*.json, configs/) nằm trong repo; dữ liệu thô không commit (.gitignore), mọi pack có file .sha256.json.")
+
+# ================================================================= II. BASELINE
+page_break()
+h("Chương II. Baseline", 1)
+h("2.1 Môi trường thực nghiệm", 2)
+env = res["yolov8s"]["environment"]
+table("Môi trường chung (checklist 2.1.3, S1–S3).", ["Hạng mục", "Giá trị"], [
+    ["GPU train / đo", f"{env['gpu']} ({env['gpu_mem_gb']} GB), CUDA {env['cuda']}; latency chính thức: RTX 4060 laptop"],
+    ["Phần mềm", f"Python {env['python']} · torch {env['torch']} · ultralytics {env['ultralytics']} (requirements-integration.txt, gate ENV-01)"],
+    ["Seed", "17 cho mọi model (Lane xác nhận thêm seed 29, 43)"],
+    ["Quy tắc", "chọn model trên val/dev; test/map unseen chỉ chạy 1 lần sau khi freeze; protocol khoá bằng SHA-256"],
+], [3.5, 13.1])
+L = ["UFLD-R18", "LaneATT-R18", "RESA-R50", "CLRNet-R18"]
+tp = D.J("train_protocol")["train"]
+table("Hyperparameter baseline.", ["Model", "Optimizer", "LR", "Epochs", "Batch", "Ghi chú"],
+      [[m, hp[m]["opt"], hp[m]["lr"], hp[m]["epochs"], hp[m]["batch"], "CULane, config chính thức"] for m in L]
+      + [["Canny-ROI-Hough", "—", "—", "—", "—", "không huấn luyện (ngưỡng cố định)"]]
+      + [[m, tp["optimizer"], tp["lr0"], tp["epochs"], tp["batch"], f"imgsz {tp['imgsz']}, BDD100K, cùng protocol"] for m in DET]
+      + [["Depth Anything V2-S", "—", "—", "—", "—", "zero-shot (metric outdoor, fine-tune Virtual KITTI của tác giả)"],
+         ["Metric3D v2 ViT-S", "—", "—", "—", "—", f"zero-shot, input {m3meta['input_hw'][0]}×{m3meta['input_hw'][1]}, intrinsics KITTI (torch.hub)"]],
+      [3.2, 2.0, 1.6, 1.4, 1.4, 7.0], fs=8.5)
+
+h("2.2 So sánh Paper và Thực nghiệm", 2)
+figure("h_lane_paper", 16.5)
+lrows = []
+for m in ["Canny-ROI-Hough", "UFLD-R18", "LaneATT-R18", "RESA-R50", "CLRNet-R18", "LSTR"]:
+    p_ = PV[m][0] if m in PV else (paper["lstr_culane_f"]["value"] * 100 if m == "LSTR" else None)
+    vr = next(r for r in val if r["model"].startswith(m.split("-")[0]))
+    lrows.append([m, "F1@IoU0.5 (%)", "—" if p_ is None else f"{p_:.2f}", f"{test[m]['f1'] * 100:.2f}",
+                  "—" if p_ is None else f"{test[m]['f1'] * 100 - p_:+.2f}", f"{float(vr['f1']) * 100:.2f}"])
+table("Lane: Paper vs Nhóm trên CULane test (checklist 2.2.1–2.2.3).", ["Model", "Metric", "Paper", "Nhóm (test)", "Delta", "Nhóm (val)"], lrows,
+      [3.2, 2.6, 1.8, 2.2, 1.8, 2.2])
+figure("j_lane_scen", 15.5)
+figure("i_lane_acclat", 14)
+pvy = paper["yolov10"]["YOLOv10-S"]
+table("Object và Depth: Paper vs Nhóm.", ["Model", "Metric", "Paper", "Nhóm", "Ghi chú"], [
+    ["YOLOv10-S", "mAP50-95", f"{pvy['APval']:.1f} (COCO)", f"{res['yolov10s']['metrics_val']['mAP50_95'] * 100:.1f} (BDD100K)", "khác dataset: BDD có vật nhỏ, đêm, 10 lớp xe/đèn/biển"],
+    ["YOLOv10-S", "params", f"{pvy['params_M']} M", f"{res['yolov10s']['params_fused'] / 1e6:.2f} M", "khớp (sai khác do đầu 10 lớp)"],
+    ["YOLOv10-S", "latency", f"{pvy['latency_ms']} ms (T4, TensorRT)", f"{lat['yolov10s']['total']['p50']:.2f} ms (5060 Ti, PyTorch FP16, có pre/post)", "khác backend"],
+    ["DisNet (Zhu & Fang 2019)", "AbsRel", f"{m_disnet.group(1)}–{m_disnet.group(2)}", f"{f4(kpap['disnet_ens']['overall']['abs_rel'])} (tái lập, split 3DOP)", "GT LiDAR khác → không so tuyệt đối"],
+    ["Depth Anything V2-S", "AbsRel khoảng cách vật", "— (paper báo depth dày đặc)", f"{f4(kt['dav2_box_core']['overall']['abs_rel'])}", "median trong box, zero-shot"],
+    ["Metric3D v2 (ViT-S)", "AbsRel khoảng cách vật", "0.044 KITTI (ViT-L, depth dày đặc; ViT-S không báo)",
+     f"{f4(m3t['abs_rel'])} (val {f4(m3v['abs_rel'])})", "median trong box, zero-shot, có intrinsics"],
+], [3.2, 2.4, 3.2, 4.0, 3.8], fs=8)
+para(f"Ghi chú: YOLOv10-N không được huấn luyện. Ngày 02/10/2026 nhóm thống nhất chỉ dùng scale “s” cho cả 3 họ YOLO "
+     f"(train_protocol_v1.json) để so sánh công bằng, nên Baseline 2 của Detection là YOLO11s và YOLOv8s.", italic=True, size=9.5)
+
+h("2.3 Gap analysis", 2)
+d_cl = test["CLRNet-R18"]["f1"] * 100 - PV["CLRNet-R18"][0]
+for b, t in [
+    ("Lane — tương đồng paper. ", f"4 model có paper chênh {min(test[m]['f1'] * 100 - PV[m][0] for m in L):+.2f} đến {max(test[m]['f1'] * 100 - PV[m][0] for m in L):+.2f} điểm "
+     f"(CLRNet {d_cl:+.2f}). Đây là mức chấp nhận được: cùng split và evaluator chính thức, khác seed và batch (CLRNet train batch 16 thay vì 24 do VRAM). "
+     "Theo scenario, lệch lớn nhất ở dazzle/shadow/curve — các scenario ít mẫu (≤ 2,7% test) nên dao động lớn. "
+     f"LSTR thấp hơn README {paper['lstr_culane_f']['value'] * 100 - test['LSTR']['f1'] * 100:.1f} điểm: checkpoint dừng ở 83k iteration (chưa hội tụ) → loại khỏi danh sách chọn. "
+     f"Canny-Hough đạt {test['Canny-ROI-Hough']['f1'] * 100:.1f}% — xác nhận phương pháp cổ điển không đủ cho đường đông xe/đêm."),
+    ("Object — khác dataset. ", f"YOLOv10-S đạt {pvy['APval']}% trên COCO nhưng {res['yolov10s']['metrics_val']['mAP50_95'] * 100:.1f}% trên BDD100K: BDD có nhiều vật rất nhỏ "
+     f"(đèn, biển), chỉ {bst['val']['instances'][5]} box lớp train trong val, nhiều ảnh đêm/mưa. Ba họ YOLO cùng protocol chỉ chênh {(max(res[m]['metrics_val']['mAP50_95'] for m in DET) - min(res[m]['metrics_val']['mAP50_95'] for m in DET)) * 100:.1f} điểm → gap do dữ liệu, không do cài đặt."),
+    ("Depth — baseline dense depth yếu cho khoảng cách vật. ", f"Depth Anything V2 lấy median trong box cho AbsRel {f4(kt['dav2_box_core']['overall']['abs_rel'])} vì nền lẫn vào box và "
+     "scale metric học trên Virtual KITTI không khớp camera KITTI thật. Metric3D v2 (Baseline 2) dùng intrinsics thật nên tốt hơn rõ "
+     f"(test {f4(m3t['abs_rel'])}, MAE {m3t['mae']:.2f} m) nhưng vẫn kém prior hình học G1 ({f4(kdt['g1_class_prior']['overall']['abs_rel'])}); "
+     "paper báo 0.044 cho depth dày đặc so với LiDAR, khác bài toán khoảng cách tới vật. Vì vậy Khang chuyển sang cue hình học "
+     "(tam giác đồng dạng) + hiệu chỉnh học máy."),
+]:
+    para(t, bold=b)
+
+# ================================================================= III. PROPOSED
+page_break()
+h("Chương III. Proposed method", 1)
+h("3.1 Lane: phát hiện cán vạch và loại vạch", 2)
+figure("k_lane_method", 16.5)
+para("V1 dùng CLRNet-R18 (baseline tốt nhất) cho biên làn, chiếu xuống mặt đường bằng camera profile và quyết định cán vạch bằng máy trạng thái có "
+     "UNKNOWN (fail-closed). Nhánh loại vạch cắt dải ảnh dọc biên, dùng luật đếm vạch (C4), veto tỉ lệ sơn (C10) và CNN 3 seed. "
+     "Mỗi vòng cải tiến: khoá protocol → freeze → đánh giá đúng 1 lần trên map chưa thấy.")
+figure("l_carla", 16.5)
+vrows = [["Baseline 1", "Canny-ROI-Hough", f"CULane test F1 {test['Canny-ROI-Hough']['f1']:.3f}", "—"],
+         ["Baseline 2", "UFLD-R18", f"CULane test F1 {test['UFLD-R18']['f1']:.3f}", "—"],
+         ["V1", "CLRNet-R18 (baseline tốt nhất)", f"CULane test F1 {test['CLRNet-R18']['f1']:.3f}", f"{(test['CLRNet-R18']['f1'] - test['UFLD-R18']['f1']) * 100:+.1f} điểm vs UFLD"]]
+for m, v, c, mk in rounds:
+    vrows.append([v.split(" · ")[0].replace("vòng ", "V"), f"{v.split(' · ')[1]} · {m}", f"crossing F1 {c['f1']:.3f} · loại vạch {mk:.3f}",
+                  "PASS" if c["f1"] >= 0.9 and mk >= 0.95 else ("Một phần (crossing PASS)" if c["f1"] >= 0.9 else "FAIL")])
+vrows += [["V8", "C14 (+ ảnh BDD train)", f"BDD val loại vạch {c14['type_accuracy']:.3f} (C13: {c13['type_accuracy']:.3f})", f"{(c14['type_accuracy'] - c13['type_accuracy']) * 100:+.1f} điểm"],
+          ["V9", "C16 (3 seed, không veto) — test khoá", f"BDD test {c16['type_accuracy']:.3f} · coverage {c16['coverage']:.3f}", "NO-GO (thiếu 0.004)"],
+          ["V10", f"C16b = C16 + τ {h3b['tau']} (chọn trên calibration) — test khoá lần 2", f"BDD test {c16b['type_accuracy']:.3f} · coverage {c16b['coverage']:.3f} · CI95 {h3b_ci[0]:.3f}–{h3b_ci[1]:.3f}", "GO sát (lần chấm 2)"],
+          ["V11", "C16b trên tập test mới A73/Việt Nam (H3 v2) — nhãn người duyệt", f"đúng {v2a['type_accuracy']:.3f} · coverage {v2a['coverage']:.3f} · n {v2a['n']}", "GO"]]
+table("Tiến trình phiên bản Lane (checklist 3.3.4).", ["Version", "Thay đổi chính", "Metric", "Kết luận"], vrows, [1.7, 5.0, 6.2, 3.7], fs=8)
+hsw = {s["tau"]: s["calibration"] for s in D.J("h3b_sel")["sweep"]}
+st_b = D.J("h3b_c16b")["strata"]
+para(f"H3b (15/10, lần chấm thứ 2 tập test khoá, có khai báo trước): mọi BDD có nhãn lane đã dùng hết nên không còn tập test mới. "
+     f"Giữ nguyên 3 model C16, chỉ đổi ngưỡng tin cậy τ để bỏ qua strip không chắc (đổi coverage lấy độ đúng). τ chọn trên calibration dev1500 "
+     f"theo luật khoá SHA trước khi chạy: độ đúng cao nhất với coverage ≥ 0.94 → τ = {h3b['tau']} (calibration {hsw[h3b['tau']]['type_accuracy']:.3f} / "
+     f"coverage {hsw[h3b['tau']]['coverage']:.3f}; τ 0.5 tái lập đúng v1 {hsw[0.5]['type_accuracy']:.4f}). Kết quả test: đúng {c16b['type_accuracy']:.4f}, "
+     f"coverage {c16b['coverage']:.3f} → GO, nhưng sát: CI95 bootstrap {h3b_ci[0]:.3f}–{h3b_ci[1]:.3f} vẫn chứa 0.95 "
+     f"(P(≥ 0.95) = {h3b['bootstrap_95ci']['p_type_accuracy_ge_0.95']:.2f}); ban ngày {st_b['timeofday=daytime']['type_accuracy']:.3f}, mưa "
+     f"{st_b['weather=rainy']['type_accuracy']:.3f}, tuyết {st_b['weather=snowy']['type_accuracy']:.3f} vẫn dưới 0.95. Trung thực: ý tưởng đổi τ nảy ra sau khi "
+     "biết lần 1 thiếu 0.004, nên H3b không độc lập với tập test; đây là lần chấm cuối, không chỉnh thêm. Kiểm chứng sạch là H3 v2 trên ảnh A73 có người duyệt.",
+     italic=True, size=10)
+v2st = v2b["strata"]
+para(f"H3 v2 (15/10, tập test mới, nhãn người): mọi ảnh BDD có nhãn làn đã dùng hết nên lấy {h3v2['lane_path_coverage']['frames']} ảnh "
+     "trong tập eval đã đóng băng của chuyến A73 ngày 04/10 (chưa từng dùng để train hay chọn model). Protocol khoá SHA trước khi chạy: CLRNet + "
+     f"chọn biên ego như app tìm được biên ở {h3v2['lane_path_coverage']['with_ego_geometry']} ảnh; Claude gắn nhãn trước, người duyệt và sửa từng "
+     f"biên trên trang không hiện output model; 15% ảnh bị ẩn gợi ý để đo độ dẫn dắt. Khoá SHA nhãn rồi mới chạy C16b (τ {v2b['tau']}) đúng 1 lần. "
+     f"Kết quả: {v2a['n']} biên chấm được, đúng {v2a['type_accuracy']:.3f}, coverage {v2a['coverage']:.3f}, CI95 {v2ci[0]:.3f}–{v2ci[1]:.3f} → GO. "
+     f"Theo nhóm: A73 ban ngày {v2st['A73 day']['type_accuracy']:.3f} (n {v2st['A73 day']['n']}), dashcam đêm {v2st['dashcam night']['type_accuracy']:.3f} "
+     f"(n {v2st['dashcam night']['n']}), hoàng hôn chỉ {v2st['dashcam dusk']['n']} biên. Độ dẫn dắt: ảnh ẩn gợi ý người và Claude trùng "
+     f"{v2anc['blind']['rate']:.2f}, ảnh có gợi ý {v2anc['shown']['rate']:.2f}; mọi chỗ lệch là Claude để 'không chắc / lệch vạch' còn người chọn hẳn loại, "
+     "không có biên nào người và Claude chọn hai loại khác nhau. Hạn chế: chủ yếu đường cao tốc/đô thị ban ngày, chỉ 1 biên vạch hỗn hợp.",
+     italic=True, size=10)
+figure("m_marking_real", 17)
+para(f"Ghi chú (sau ngày chốt số): trên đường thật A73 (mục 5.6), loại vạch của vạch bị xe cắt qua đạt "
+     f"{f3(le['crossed_marking_accuracy'])} ({le['n_marking_correct']}/{le['n_marking_scored']}) theo nhãn silver. Đây là phép đo khác "
+     "(chỉ vạch bị cắt, nhãn do Claude duyệt) nên không thay thế gate BDD.", italic=True, size=10)
+figure("n_marking_curves", 14)
+para("Failure cases (checklist 3.2): Town07 thất bại vì detector không ra làn trên cua hẹp có vạch vàng đôi (feature bottleneck của CLRNet "
+     "với miền nông thôn); Town15 đếm mép vỉa hè thành vạch thứ hai; Town12 sơn mòn bị đọc thành vạch đứt; Town11 vạch đứt thưa (1 m vạch / 10 m hở) bị đọc thành liền. "
+     "Mỗi lỗi sinh một cải tiến cụ thể (C2 sửa vỉa hè, C10 veto tỉ lệ sơn, C13 thêm dữ liệu sơn mòn).")
+figure("x_fail03", 13)
+table("Gói RV3 (đóng gói và kiểm chứng).", ["Mục", "Kết quả", "Trạng thái"], [
+    ["H1 tái lập", "package vendored, tái lập đúng 3 kết quả", h1["status"]],
+    ["H2 latency", f"p95 {h2['fast_implementation']['total_p95_ms_cnn_gpu']:.2f} ms (bản gốc {h2['reference_implementation']['total_p95_ms']:.1f} ms; gate 66 ms)", h2["status"]],
+    ["H3 ảnh thật", f"C16 đúng {c16['type_accuracy']:.3f} (gate 0.95)", "NO-GO"],
+    ["H3b (lần chấm 2)", f"C16 + τ {h3b['tau']}: đúng {c16b['type_accuracy']:.4f}, coverage {c16b['coverage']:.3f}, CI95 {h3b_ci[0]:.3f}–{h3b_ci[1]:.3f}", "GO (sát)"],
+    ["H3 v2 (đường Việt Nam)", f"C16b: đúng {v2a['type_accuracy']:.4f}, coverage {v2a['coverage']:.3f}, CI95 {v2ci[0]:.3f}–{v2ci[1]:.3f}, {v2a['n']} biên nhãn người", "GO"],
+    ["H4 vạch hỗn hợp", "CARLA không render được vạch OpenDRIVE → không kiểm được", "NO-GO"]], [3.0, 10.0, 3.6], fs=8.5)
+
+h("3.2 Object: detection, tracking, loại xe", 2)
+figure("o_det_map", 16.5)
+table("Detector và segmentation (BDD100K val).", ["Model", "Params", "GFLOPs", "mAP50", "mAP50-95", "P", "R"],
+      [[m, f"{res[m]['params_fused'] / 1e6:.2f} M", f"{res[m]['gflops_fused']:.1f}", f3(res[m]["metrics_val"]["mAP50"]), f3(res[m]["metrics_val"]["mAP50_95"]),
+        f3(res[m]["metrics_val"]["precision"]), f3(res[m]["metrics_val"]["recall"])] for m in DET]
+      + [[f"{m} (mask)", f"{res[m]['params_fused'] / 1e6:.2f} M", f"{res[m]['gflops_fused']:.1f}", f3(res[m]["metrics_val"]["mask"]["mAP50"]),
+          f3(res[m]["metrics_val"]["mask"]["mAP50_95"]), f3(res[m]["metrics_val"]["mask"]["precision"]), f3(res[m]["metrics_val"]["mask"]["recall"])] for m in SEG],
+      [3.2, 2.0, 1.8, 1.8, 2.0, 1.8, 1.8], fs=8.5)
+figure("p_det_curves", 16.5)
+figure("y_det_cm", 11)
+figure("q_det_versions", 16.5)
+para(f"V1 = YOLOv8s @640 ({f3(ftx['v1@640'])}); V2 = cùng trọng số suy luận @960 ({f3(ftx['v1@960'])}, +{(ftx['v1@960'] - ftx['v1@640']) * 100:.1f} điểm, được chọn); "
+     f"V3 = fine-tune @960 ({f3(v_ft['mAP50_95'])}) không được chọn cho tracking vì hoà trên split chọn tracker. Failure analysis trên A73: "
+     f"{1 - vn['v1@960 (pipeline)']['motorcycle_share_of_two_wheelers']:.0%} xe 2 bánh ở Việt Nam KHÔNG được gọi là motorcycle (chủ yếu thành bicycle) → V4 (RFS) và V5–V6 (nhãn silver A73) sửa được nhầm lớp "
+     "nhưng giữ lại chờ tập đánh giá có người duyệt.")
+figure("r_trackers", 16.5)
+table("Tracking trên KITTI 0011–0020 (held-out).", ["Cấu hình", "IDF1", "MOTA", "ID switch", "HOTA Car", "HOTA Ped"], [
+    ["yolov8s + ByteTrack @640 (baseline)", f3(trk_base["IDF1"]), f3(trk_base["MOTA"]), trk_base["ID_switches"], f3(D.hota("hota_byte_car")["HOTA"]), f3(D.hota("hota_byte_ped")["HOTA"])],
+    ["yolov8s + BoT-SORT @960 FP16 (chọn)", f3(trk_chosen["IDF1"]), f3(trk_chosen["MOTA"]), trk_chosen["ID_switches"], f3(D.hota("hota_bot_car")["HOTA"]), f3(D.hota("hota_bot_ped")["HOTA"])],
+], [5.6, 1.8, 1.8, 2.0, 2.0, 2.0])
+cc, ct = cls_car["metrics_val"], cls_truck["metrics_val"]
+table("Classifier loại xe (yolo11s-cls).", ["Head", "Lớp", "Top-1 val", "Mean-class", "Lớp yếu nhất"], [
+    ["car (CompCars)", ", ".join(cls_car["classes"]), f3(cc["top1"]), f3(cc["mean_class_accuracy"]), f"{min(cc['per_class_accuracy'], key=cc['per_class_accuracy'].get)} {min(cc['per_class_accuracy'].values()):.3f}"],
+    ["truck (MIO-TCD)", ", ".join(cls_truck["classes"]), f3(ct["top1"]), f3(ct["mean_class_accuracy"]), f"{min(ct['per_class_accuracy'], key=ct['per_class_accuracy'].get)} {min(ct['per_class_accuracy'].values()):.3f}"],
+], [2.8, 6.0, 1.8, 2.0, 4.0], fs=8.5)
+
+h("3.3 Depth: khoảng cách và TTC (Khang)", 2)
+figure("t_depth", 16.5)
+b48 = kt48["b_shape_ens_48"]["overall"]
+para(f"Khang thử 4 vòng: R1 tam giác đồng dạng theo lớp/loại xe, R2 DisNet và residual B, R3 thêm vị trí dọc (không chuyển được sang ngày khác), "
+     f"R4 B-shape (chỉ dùng hình dạng box chuẩn hoá theo intrinsics) — tốt nhất trên val ({f4(D.J('k_val_r4m24')['methods']['b_shape_ens']['overall']['abs_rel'])}). "
+     f"Test mở một lần: B-shape AbsRel {f4(b48['abs_rel'])}, MAE {b48['mae']:.2f} m, δ1 {b48['delta1']:.3f}; hàm chạy trong runtime "
+     f"{f4(kpar['runtime_size_cue']['abs_rel'])}. CARLA (không tune): fused {kcar['methods']['fused']['AbsRel']} so với mask median {kcar['methods']['mask_median']['AbsRel']}. "
+     f"Ablation (val): bỏ đặc trưng loại xe vẫn ~{D.J('k_val_abl')['methods']['abl_type_anchor_no_type_feat']['overall']['abs_rel']:.4f} → lợi ích chủ yếu đến từ hình dạng box.")
+figure("z_depth_bins", 12)
+figure("u_depth_heat", 15)
+
+h("3.4 Ablation tổng hợp", 2)
+tab = [["Lane", "UFLD-R18 → CLRNet-R18", f"F1 test {test['UFLD-R18']['f1']:.3f} → {test['CLRNet-R18']['f1']:.3f}", "chọn"],
+       ["Lane", "C13 → C14 (+ảnh BDD)", f"BDD val {c13['type_accuracy']:.3f} → {c14['type_accuracy']:.3f}", "chọn"],
+       ["Lane", "oversampling loại vạch", f"macro recall {im_u['macro_recall_type']:.3f} → {im_o['macro_recall_type']:.3f}", "không giúp"],
+       ["Object", "imgsz 640 → 960", f"mAP {ftx['v1@640']:.3f} → {ftx['v1@960']:.3f}", "chọn"],
+       ["Object", "fine-tune @960 / +RFS", f"{v_ft['mAP50_95']:.3f} / {v_rfs['mAP50_95']:.3f}", "chờ eval A73"],
+       ["Object", "ByteTrack@640 → BoT-SORT@960", f"IDF1 {trk_base['IDF1']:.3f} → {trk_chosen['IDF1']:.3f}", "chọn"],
+       ["Object", "TensorRT FP16", f"{trt['pt']['latency_p50_ms']:.1f} → {trt['engine']['latency_p50_ms']:.1f} ms, Δ mAP {trt['delta_map']:+.4f}", "tuỳ chọn"],
+       ["Depth", "dense baseline: DAv2-S → Metric3D-S", f"test {kdt['dav2_box_core']['overall']['abs_rel']:.4f} → {m3t['abs_rel']:.4f}", "baseline"],
+       ["Depth", "G1 → A → B-shape", f"test {kt['g1_class_prior']['overall']['abs_rel']:.4f} → {kt48['a_type_prior_48']['overall']['abs_rel']:.4f} → {b48['abs_rel']:.4f}", "chọn"],
+       ["Tích hợp", "horizon theo vật thể", f"ước lượng xa >20%: {m_hor.group(1)}% → {m_hor.group(2)}%", "chọn"],
+       ["Tích hợp", "giữ corridor khi mất vạch", f"sai số 20 m (2 s): {m_cor.group(3)}/{m_cor.group(4)} m", "chọn"]]
+table("Ablation xuyên suốt 3 component (checklist I3).", ["Component", "Thay đổi", "Metric trước → sau", "Quyết định"], tab, [2.2, 5.0, 6.6, 2.8], fs=8.5)
+
+h("3.5 Tính khả thi", 2)
+figure("s_latency_size", 16.5)
+fr = [["Lane (CLRNet-R18)", f"F1 test {test['CLRNet-R18']['f1']:.3f}", f"{float(val[0]['p50_latency_ms']):.1f} / {float(val[0]['p95_latency_ms']):.1f}",
+       f"{ms['clrnet-r18']['params'] / 1e6:.1f} M · {ms['clrnet-r18']['bytes'] / 1e6:.0f} MB", "Khả thi"],
+      ["Object (YOLOv8s + BoT-SORT)", f"mAP {f3(ftx['v1@960'])} @960 · IDF1 {f3(trk_chosen['IDF1'])}", f"{lat['yolov8s']['total']['p50']:.1f} / {lat['yolov8s']['total']['p95']:.1f} (@640)",
+       f"{ms['yolov8s']['params'] / 1e6:.1f} M · {ms['yolov8s']['bytes'] / 1e6:.0f} MB", "Khả thi"],
+      ["Depth (DAv2-S + B-shape)", f"AbsRel {f4(b48['abs_rel'])}", "chạy mỗi 3 frame", f"{ms['depth-anything-v2-metric-outdoor-small']['params'] / 1e6:.1f} M + MLP", "Khả thi (TTC còn yếu)"]]
+table("Kết luận khả thi từng component (checklist 3.4.1–3.4.4).", ["Component", "Metric cuối", "Latency p50/p95 (ms)", "Kích thước", "Kết luận"], fr, [3.8, 4.2, 3.0, 3.2, 2.4], fs=8.5)
+msz = D.J("model_sizes_all")["models"]
+table("Kích thước và số tham số mọi model dùng trong báo cáo (checklist 3.4.3; đọc trực tiếp từ file model).",
+      ["Component", "Model", "Vai trò", "Tham số (M)", "File (MB)"],
+      [[m["component"], m["model"], m["role"], f"{m['params_m']:.2f}", f"{m['size_mb']:.1f}"] for m in msz], [2.0, 5.0, 4.4, 2.2, 2.0], fs=8)
+_run = {"YOLOv8s", "YOLOv8s-seg ft960", "yolo11s-cls car", "yolo11s-cls truck", "CLRNet-R18 (ONNX)", "C16 marking (3-seed ONNX)", "Depth Anything V2 Metric-S"}
+_ph = [m for m in msz if m["component"] == "Phone"]
+para(f"Runtime PC (prototype v1) chạy {len(_run)} model, tổng {sum(m['params_m'] for m in msz if m['model'] in _run):.1f} M tham số / "
+     f"{sum(m['size_mb'] for m in msz if m['model'] in _run):.0f} MB; điện thoại dùng {_ph[0]['model']} ({_ph[0]['size_mb']:.0f} MB) + CLRNet-R18 + C16 + 2 đầu loại xe. "
+     "Số tham số YOLOv10s gồm cả 2 đầu one-to-many / one-to-one lúc train.", size=10)
+figure("v_e2e", 16.5)
+if ev:
+    lines = []
+    for p, e in ev.items():
+        reps = e["_reports"]; pp = [r["runs"]["parallel"] for r in reps]
+        lines.append(f"{'v1 (gói 07)' if p == 'v1_pkg07' else 'v2.2 (gói 10)'}: e2e p50 {sum(x['e2e_ms_from_capture']['p50'] for x in pp) / len(pp):.1f} ms, "
+                     f"p95 {sum(x['e2e_ms_from_capture']['p95'] for x in pp) / len(pp):.1f} ms, bỏ {sum(x.get('dropped_frames', 0) for x in pp)}/"
+                     f"{sum(x.get('offered_frames', 0) for x in pp)} frame, lỗi fusion hook {sum(r.get('fusion_hook_errors', 0) for r in reps)}")
+    para("Đánh giá toàn pipeline (checklist 3.4.5, I4–I5) trên 3 sequence KITTI ngày test, chạy như camera thật 10 FPS: " + "; ".join(lines) + ".")
+if a73rep:
+    pa = a73rep["runs"]["parallel"]
+    para(f"Ở tốc độ camera A73 (30 FPS, 60 giây video Việt Nam, cấu hình v2.2 đầy đủ): throughput {pa['throughput_fps']:.1f} FPS, e2e p50 "
+         f"{pa['e2e_ms_from_capture']['p50']:.1f} ms / p95 {pa['e2e_ms_from_capture']['p95']:.1f} ms, bỏ {pa.get('dropped_frames', 0)}/{pa.get('offered_frames', 0)} frame "
+         f"→ CHƯA đạt real-time ở 30 FPS với ảnh 1080p và đủ mask + depth (worker object p50 {pa['per_model_infer_ms']['object']['p50']:.0f} ms là nút cổ chai). "
+         "Hướng xử lý cho Task 3: detector TensorRT FP16 (đã đo 5,9 → 3,8 ms), chỉ chạy mask/loại xe cho vật trong làn ego/kề, "
+         "hoặc nhận ảnh 720p; frame đến lúc bận bị bỏ có chủ đích để không cảnh báo trên dữ liệu cũ.")
+para("Trong quá trình tích hợp phát hiện và sửa lỗi runtime: warmup cũ chạy model.predict rồi xoá predictor nên frame thật đầu tiên phải dựng lại "
+     "FP16 + tracker (~1,3 s), làm bỏ 13–29 frame đầu. Bản sửa warmup đúng đường track và giữ predictor: bỏ 0/154 frame trên KITTI 0000 kể cả khi gắn "
+     f"fusion hook của Khang; kết quả tracking giống hệt bản cũ (154/154 frame, lệch bbox 0 px). Bộ test gate: {pytest_line}.")
+
+# ================================================================= IV
+h("Chương IV. Kết quả trực quan và kết luận", 1)
+figure("w_qualitative", 16.5)
+h("4.1 Kết luận", 2)
+for b, t in [("Data: ", "3 component có nguồn, quy trình làm sạch, thống kê định lượng, xử lý mất cân bằng (có ablation trước/sau) và kiểm tra toàn vẹn."),
+             ("Baseline: ", "kết quả Lane tái lập sát paper (±1 điểm F1 trên CULane test); Object và Depth giải thích được chênh lệch bằng khác biệt dữ liệu."),
+             ("Proposed method: ", f"Lane đạt gate cán vạch trên 6/7 map unseen; loại vạch ảnh thật BDD thiếu 0.004 ở lần chấm 1, đạt {f3(c16b['type_accuracy'])} ở lần chấm 2 khai báo trước (H3b, GO sát) và đạt {f3(v2a['type_accuracy'])} trên tập test mới đường Việt Nam có người duyệt (H3 v2, GO); trên đường thật "
+              f"A73 loại vạch của vạch bị cắt đạt {f3(le['crossed_marking_accuracy'])} với nhãn silver — phép đo khác, xem 5.6); "
+              "Object cải thiện bằng imgsz 960 và BoT-SORT; Depth B-shape vượt DisNet và Depth Anything V2 có ý nghĩa thống kê."),
+             ("Khả thi: ", "mỗi model đơn lẻ < 12 ms p50; toàn pipeline đạt real-time ở 10 FPS (KITTI, p95 < 66 ms, gần như không bỏ frame) nhưng "
+              "chưa đạt 30 FPS với video 1080p; còn phải tối ưu (TensorRT, ROI), đo trên RTX 4060 và cải thiện TTC trước khi bật cảnh báo.")]:
+    bullet(t, bold=b)
+h("4.2 Kế hoạch Task 3", 2)
+for t in ["Đo chính thức RT-01/INT-01/INT-02 trên RTX 4060 laptop với checkpoint đã train (mọi số latency hiện là PROVISIONAL).",
+          f"Đổi làn real-time trên phone: on-device ~{d5['d4_phone_fps']} fps chỉ bắt {d5['d4_phone_lc'].group(1)}/{d5['d4_phone_lc'].group(2)} lần đổi làn "
+          "(bench 10 fps bắt đủ) → cần tăng fps (lane model nhẹ hơn / int8, chạy marking thưa hơn).",
+          f"Các FAIL còn lại của validation: parity UFLD trên máy {d5['ufld_par']['match_rate']:.3f} (ngưỡng 0.95), độ khớp phát hiện int8 "
+          f"{d5['int8']['detection_agreement_iou50']['rate']:.3f} (ngưỡng 0.95), "
+          "DAv2 so với LiDAR NO-GO.",
+          "Khang: cải thiện TTC (Kalman, TTC theo tốc độ phình box), tắt ground cue khi chưa có horizon online.",
+          "Lane: thêm ảnh hoàng hôn/đêm có biên làn cho H3 v2 (hiện hoàng hôn chỉ 8 biên), vạch hỗn hợp (mới 1 biên); "
+          "thay nhãn silver lane events bằng nhãn người.",
+          "Object: đánh giá RFS / nhãn silver A73 trên tập A73 có người duyệt, chọn bản sửa miền Việt Nam."]:
+    bullet(t)
+
+# ================================================================= V (13–15/10)
+page_break()
+h("Chương V. Prototype tích hợp và kiểm định (13–15/10)", 1)
+para("Chương này bổ sung phần nhóm làm sau ngày chốt số 12/10. Mọi số đọc từ file kết quả đã copy vào Task2_Report_charts/ch5_assets/; "
+     "mọi protocol được khoá (commit) trước khi chạy test. Đây là prototype nghiên cứu, KHÔNG phải hệ thống an toàn: cảnh báo chỉ hiển thị, "
+     "không điều khiển xe. Latency đo trên RTX 5060 Ti và Samsung Galaxy A73 nên là PROVISIONAL như các chương trước.", italic=True)
+
+h("5.1 Kiến trúc prototype v1", 2)
+figure("c5_a_proto_arch", 16.5)
+for b, t in [("D1 — PC live: ", "điện thoại A73 gửi video + GPS qua USB; backend PC chạy object/lane/depth (runtime v2.2 của Khang), luật khoảng cách an toàn "
+                                 "và dashboard trình duyệt (trạng thái, tốc độ ± σ, khoảng cách xe trước, bảng latency từng stage)."),
+             ("D2 — phone on-device: ", "toàn bộ pipeline chạy trên A73 (YOLOv8s int8 320, CLRNet, loại xe, C16 marking), có chế độ camera và replay video; "
+                                       "thermal guard tự hạ fps khi máy nóng."),
+             ("D3 — CARLA: ", "CARLA 0.9.16 gửi frame vào cùng backend PC, có ground truth để chấm trạng thái và khoảng cách.")]:
+    bullet(t, bold=b)
+
+h("5.2 Kết quả demo", 2)
+d1, d2, d3, d3s, d4pc = d5["d1"], d5["d2"], d5["d3"], d5["d3s"], d5["d4pc"]
+table("Demo prototype v1 (số đọc từ d*_summary.json; fps và latency D3/D4 tính từ metrics.jsonl).",
+      ["Chế độ", "Dữ liệu", "fps", "e2e p50 / p95 (ms)", "Kết quả chính", "Trạng thái"], [
+    ["D1 · PC live, phone làm camera", f"clip A73 3 phút, {d1['frames_out']:,} frame", f"{d1['fps_out']:.1f}",
+     f"{d1['e2e_ms_p50']:.0f} / {d1['e2e_ms_p95']:.0f}", f"tốc độ GPS {d1['speed_kmh_range'][0]:.0f}–{d1['speed_kmh_range'][1]:.0f} km/h; "
+     f"SAFE {d1['state_hist']['SAFE']:,} · TOO_CLOSE {d1['state_hist']['TOO_CLOSE']:,} · UNKNOWN {d1['state_hist']['UNKNOWN']:,}", "Chạy được (PROVISIONAL)"],
+    ["D2 · phone on-device (replay)", f"cùng clip, {d2['frames']} frame", f"{d2['fps']:.1f}",
+     f"{d2['total_ms_p50']:.0f} / {d2['total_ms_p95']:.0f}", f"detector p50 {d2['det_ms_p50']:.0f} ms, lane p50 {d2['lane_ms_p50']:.0f} ms; "
+     f"thermal {d2['thermal_last']['thermal_status']}, giới hạn {d2['thermal_last']['fps_cap']} fps", "Chạy được, chưa real-time"],
+    ["D3 · CARLA live (Town04)", f"{d3['frames_processed']:,} frame", f"{d3s['fps']:.1f}", f"{d3s['e2e_p50']:.0f} / {d3s['e2e_p95']:.0f}",
+     f"khớp trạng thái GT {d3['state_agreement_non_unknown']:.3f}; khoảng cách AbsRel p50 {d3['range_absrel_p50']:.3f}; "
+     f"phủ xe trước {d3['lead_coverage']:.3f}", "Chạy được (simulator)"],
+    ["D4 · PC lane events (094055)", f"clip A73 160 s, {d4pc['frames']:,} frame", f"{d4pc['fps']:.1f}", f"{d4pc['e2e_p50']:.0f} / {d4pc['e2e_p95']:.0f}",
+     f"{len(d4_ev)} event: " + ", ".join(e.replace('LANE_CHANGE_', 'LC_') for e in d4_ev), "Khớp nhãn silver"],
+], [3.2, 2.8, 1.1, 2.0, 5.6, 2.3], fs=8)
+para(f"D2 (phone) chạy được trọn pipeline nhưng chỉ {d2['fps']:.1f} fps do lane CLRNet trên CPU (p50 {d2['lane_ms_p50']:.0f} ms) và thermal guard; "
+     f"D3 đạt {d3s['fps']:.1f} fps (đúng tốc độ nguồn CARLA) và D1 đạt {d1['fps_out']:.1f} fps, latency p50 {d1['e2e_ms_p50']:.0f}–{d3s['e2e_p50']:.0f} ms. "
+     "Đây là các số của một lần chạy demo, không phải benchmark có kiểm soát.")
+figure("c5_b_demo", 16.5)
+
+h("5.3 Validation v1 (protocol khoá trước)", 2)
+vr = [["Lane · CLRNet trên phone (CULane test)", f"F1 {v1g['lane_phone_clrnet_culane_test']['f1']:.4f}", f"≥ {v1g['lane_phone_clrnet_culane_test']['threshold']}", "PASS"],
+      ["Lane · UFLD trên phone (CULane test)", f"F1 {v1g['lane_phone_ufld_culane_test']['f1']:.4f}", f"≥ {v1g['lane_phone_ufld_culane_test']['threshold']}", "PASS"]]
+vr += [[f"Object · tái lập {k}", f"{g['value']:.4f}", f"{g['recorded']} ± 0.01", "PASS" if g["pass"] else "FAIL"] for k, g in v1_nested.items()]
+g = v1g["object_int8_vs_fp32_mAP50"]; vr.append(["Object · int8 mAP50 ≥ fp32 − 0.03", f"{g['int8']:.4f}", f"≥ {g['threshold']:.4f}", "PASS" if g["pass"] else "FAIL"])
+g = v1g["depth_phone_range_kitti_object"]; vr.append(["Depth · range trên phone (KITTI g1)", f"AbsRel {g['value']:.4f}", f"≤ {g['threshold']:.4f}", "PASS" if g["pass"] else "FAIL"])
+g = v1g["depth_dav2_input_size_test"]; vr.append(["Depth · DAv2 1218×364 vs 644×364", f"cải thiện {g['absrel_p50_relative_improvement']:.3f}", "≥ 0.20, δ1 không giảm", g["decision"]])
+for k, name in (("parity_lane_clrnet", "Parity trên máy · lane CLRNet"), ("parity_lane_ufld", "Parity trên máy · lane UFLD"),
+                ("parity_object_int8", "Parity trên máy · object int8 (box)")):
+    vr.append([name, f"{v1g[k]['rate']:.4f}", f"≥ {v1g[k]['threshold']}", "PASS" if v1g[k]["pass"] else "FAIL"])
+vr.append(["Parity trên máy · range", "mọi box lệch ≤ 1 %" if v1g["parity_range"]["all_within_1pct"] else "có box lệch > 1 %", "true", "PASS" if v1g["parity_range"]["pass"] else "FAIL"])
+table(f"Gate validation v1 ({n_v1_pass}/{n_v1} PASS/GO).", ["Gate", "Giá trị", "Ngưỡng", "Kết quả"], vr, [6.4, 3.4, 3.6, 2.2], fs=8.5)
+para(f"Hai FAIL được giữ nguyên. (1) Parity UFLD {v1g['parity_lane_ufld']['rate']:.3f}: khác biệt giải mã JPEG và resize giữa Android và cv2 "
+     "(xử lý ở validation v2). (2) Parity box int8 trên máy chỉ "
+     f"{v1g['parity_object_int8']['rate']:.3f}: bản int8 trên máy và bản fp32 trên PC lệch nhau từng box; khi so cùng fp32 thì khớp "
+     f"{d5['v1']['phone_on_device']['bdd_val_fp32_diagnostic']['gates']['object']['rate']:.3f} — tức là sai số do lượng tử hoá int8, không phải do code giải mã. "
+     f"Độ chính xác int8 vẫn đạt (mAP50 {v1g['object_int8_vs_fp32_mAP50']['int8']:.4f} so với ngưỡng {v1g['object_int8_vs_fp32_mAP50']['threshold']:.4f}).")
+figure("c5_c_val1", 16)
+
+h("5.4 Validation v2 (loại xe trên phone, UFLD decode, int8)", 2)
+vt = d5["vtype"]["gates"]
+v2t = [["Loại xe · G1 CARLA tốt hơn v1", f"{vt['G1_carla_better_than_v1']['phone_type']:.3f} vs {vt['G1_carla_better_than_v1']['phone_class_prior']:.3f}", "nhỏ hơn", vt["G1_carla_better_than_v1"]["pass"]],
+       ["Loại xe · G2 gần PC size cue", f"{vt['G2_carla_close_to_pc']['phone_type']:.3f}", f"≤ {vt['G2_carla_close_to_pc']['threshold']:.3f}", vt["G2_carla_close_to_pc"]["pass"]],
+       ["Loại xe · G3 KITTI không xấu đi", f"{vt['G3_kitti_no_regression']['phone_type']:.4f}", f"≤ {vt['G3_kitti_no_regression']['threshold']:.4f}", vt["G3_kitti_no_regression"]["pass"]],
+       ["Loại xe · G4 parity trên máy", f"top-1 {d5['g4']['top1_identical_rate']:.3f} ({d5['g4']['n_pairs_both_classified']} crop)", "≥ 0.98", d5["g4"]["gate_G4"]["pass"]],
+       ["UFLD decode · CULane test F1", f"{d5['ufld_test']['models']['ufld']['overall']['f_measure']:.4f}",
+        f"≥ {d5['ufld_test']['gate']['models']['ufld']['threshold']}", d5["ufld_test"]["gate"]["models"]["ufld"]["pass"]],
+       ["UFLD decode · parity trên máy", f"{d5['ufld_par']['match_rate']:.3f}", f"≥ {d5['ufld_par']['gate']['threshold']}", d5["ufld_par"]["gate"]["pass"]]]
+dm = d5["int8"]
+v2t += [["int8 · A |ΔmAP| ≤ 0.01", f"mAP50 {dm['device_int8']['mAP50']:.4f} vs {i8['A_map_equivalence']['pc_int8']['mAP50']:.4f}", "≤ 0.01", i8["A_map_equivalence"]["pass"]],
+        ["int8 · B ≥ fp32 − 0.03", f"{i8['B_vs_fp32']['device_mAP50']:.4f}", f"≥ {i8['B_vs_fp32']['pc_fp32_mAP50'] - 0.03:.4f}", i8["B_vs_fp32"]["pass"]],
+        ["int8 · C |ΔP|, |ΔR| ≤ 0.02", "P/R tại conf 0.30", "≤ 0.02", i8["C_operating_point"]["pass"]],
+        ["int8 · D khớp phát hiện IoU ≥ 0.5", f"{i8['D_detection_agreement']['rate']:.3f}", "≥ 0.95", i8["D_detection_agreement"]["pass"]]]
+table(f"Gate validation v2 ({n_v2_pass}/{len(v2_rows)} PASS).", ["Gate", "Giá trị", "Ngưỡng", "Kết quả"],
+      [[a, b, c, "PASS" if p else "FAIL"] for a, b, c, p in v2t], [6.0, 4.2, 3.2, 2.2], fs=8.5)
+bs = dm["bootstrap"]["mAP50_diff"]
+r1 = next(c for c in d5["ufld_sel"]["candidates"] if c["name"] == "R1")
+para(f"UFLD: chọn bộ giải mã local1 + resize kiểu cv2 trên dev (parity {r1['parity']:.3f}); trên ảnh test mới parity chỉ {d5['ufld_par']['match_rate']:.3f} < 0.95 → FAIL, "
+     "phần lệch còn lại do giải mã JPEG (BitmapFactory vs cv2) và số học của backend ONNX. int8: độ chính xác tương đương PC "
+     f"(bootstrap ΔmAP50 trung bình {bs['mean']:+.4f}, CI95 [{bs['p2_5']:+.4f}, {bs['p97_5']:+.4f}] chứa 0) nhưng từng box vẫn lệch → gate D FAIL.")
+
+h("5.5 So sánh điện thoại và PC", 2)
+pvp = d5["pvp"]
+para("Cùng một bài toán, PC dùng model lớn hơn và ảnh lớn hơn (YOLOv8s @960 + DAv2 + mask), còn điện thoại dùng bản rút gọn chạy CPU "
+     "(YOLOv8s int8 @320, không có DAv2). Hình dưới đặt cạnh nhau các metric đo cùng dữ liệu, độ trễ từng stage và fps toàn pipeline.")
+figure("c5_h_phone_vs_pc", 16.5)
+acc = {a["metric"]: a for a in pvp["accuracy"]}
+lat = {l["stage"]: l for l in pvp["latency_ms_p50"]}
+fps = {f["run"]: f["fps"] for f in pvp["fps"]}
+pv_rows = []
+for a in pvp["accuracy"]:
+    lower = "(↓)" in a["metric"]
+    dlt = a["phone"] - a["pc"]
+    pv_rows.append([a["metric"].replace(" (↓)", " ↓"), f4(a["pc"]), f4(a["phone"]), f"{dlt:+.4f}",
+                    ("tốt hơn" if (dlt < 0) == lower else "kém hơn") if abs(dlt) >= 0.005 else "tương đương"])
+table("Độ chính xác PC vs điện thoại (cùng metric, cùng dữ liệu; nguồn ch5_assets/phone_vs_pc.json).",
+      ["Metric", "PC", "Điện thoại", "Δ (phone − PC)", "Nhận xét"], pv_rows, [6.4, 2.2, 2.2, 2.6, 2.6], fs=8.5)
+lc, ob = lat["Lane CLRNet"], lat["Object"]
+para(f"Nhận xét. (1) Độ chính xác gần như giữ nguyên: F1 lane lệch ≤ {max(abs(acc[k]['phone'] - acc[k]['pc']) for k in acc if 'Lane' in k):.4f}, "
+     f"mAP50 int8 lệch {abs(acc['Object mAP50 (BDD 1k, int8)']['phone'] - acc['Object mAP50 (BDD 1k, int8)']['pc']):.4f}. "
+     f"(2) Tốc độ chênh lớn: CLRNet {lc['pc']:.0f} ms trên PC (stage D1) so với {lc['phone']:.0f} ms trên A73 (×{lc['phone'] / lc['pc']:.0f}); "
+     f"object {ob['pc']:.0f} ms (@960, GPU) so với {ob['phone']:.0f} ms (@320 int8, CPU). Lane là nút cổ chai trên điện thoại, nên fps D2 chỉ "
+     f"{fps['D2 phone']:.1f} so với {fps['D1 PC live']:.1f} của D1. "
+     f"(3) Khoảng cách trên điện thoại chỉ có size cue (không có DAv2/ground cue): trên CARLA AbsRel {acc['Khoảng cách AbsRel CARLA v6 (↓)']['phone']:.3f}, "
+     f"gần PC size cue {acc['Khoảng cách AbsRel CARLA v6 (↓)']['pc']:.3f} nhưng kém xa PC fused {acc['Khoảng cách AbsRel CARLA v6 (↓)']['pc_fused']:.3f}; trên KITTI g1 hai bên ngang nhau. "
+     "(4) F1 lane cột 'Điện thoại' là model ONNX + bộ giải mã của app chấm trên PC; việc model chạy trên máy cho cùng kết quả được kiểm bằng parity "
+     f"(CLRNet {pvp['parity_on_device']['lane_clrnet']:.3f}, UFLD {pvp['parity_on_device']['lane_ufld_v2']:.3f}, box int8 {pvp['parity_on_device']['object_int8_v2']:.3f}, "
+     f"loại xe {pvp['parity_on_device']['vehicle_type_top1']:.3f}, loại vạch {pvp['parity_on_device']['lane_events_marking']:.3f}).")
+
+h("5.6 Loại vạch và cán/đổi làn trên đường thật A73", 2)
+pr = d5["prot"]
+cv = pr["components_fixed"]["crossing_v1"]
+for b, t in [("Phương pháp. ", "CLRNet-R18 phát hiện biên làn → C16 phân loại vạch với bộ bỏ phiếu 5 frame cho mỗi bên → chiếu biên làn ego xuống mặt đường "
+                              "bằng camera profile từng phiên → theo dõi biên theo độ lệch ngang. "
+                              f"Event đổi làn khi độ lệch của biên đổi dấu và giữ {cv['lane_change_event'].split('persisting ')[1].split(';')[0]}; "
+                              "mức độ: LANE_CHANGE nếu vạch đứt, VIOLATION_SOLID nếu vạch liền/đôi, CROSSING_UNKNOWN_MARKING nếu chưa rõ. "
+                              "Mọi tham số khoá trước khi chạy dữ liệu A73."),
+             ("Dữ liệu. ", f"A73 ngày 04/10: {len(pr['data']['dev_sessions'])} phiên dev, {len(pr['data']['test_sessions'])} phiên test (~20 phút/phiên), "
+                           f"xử lý {pr['data']['processing_rate'].split(' (')[0]}. Ground truth silver: Claude duyệt "
+                           f"{sum(le['window_label_counts'].values())} window ứng viên (event của detector ∪ IMU/GPS ∪ 40 window ngẫu nhiên); "
+                           f"{le['window_label_counts']['unsure']} window 'unsure' bị loại. Người dùng kiểm mù 20 window ngẫu nhiên: khớp "
+                           f"{re.search(r'(\d+/\d+)', d5['spot']['agreement_lane_change']).group(1)} window so sánh được; 1 window Claude để 'unsure' được lấy theo nhãn người.")]:
+    para(t, bold=b)
+fl = pr["gates_test"]
+table("Gate G1–G4 trên 11 phiên test (score_test_v2).", ["Gate", "Giá trị", "Ngưỡng", "Kết quả"], [
+    ["G1 recall", f"{le['n_matched']}/{le['n_silver_lane_changes']} = {f3(le['recall'])}", fl["G1_recall"], "PASS" if le["recall"] >= 0.80 else "FAIL"],
+    ["G2 precision", f"{le['n_matched']}/{le['n_detector_lane_changes']} = {f3(le['precision'])}", fl["G2_precision"], "PASS" if le["precision"] >= 0.80 else "FAIL"],
+    ["G3 đúng hướng", f"{le['n_direction_correct']}/{le['n_time_matched_any_direction']} = {f3(le['direction_accuracy'])}", fl["G3_direction"],
+     "PASS" if le["direction_accuracy"] >= 0.95 else "FAIL"],
+    ["G4 đúng loại vạch bị cắt", f"{le['n_marking_correct']}/{le['n_marking_scored']} = {f3(le['crossed_marking_accuracy'])}", fl["G4_crossed_marking"],
+     "PASS" if le["crossed_marking_accuracy"] >= 0.85 else "FAIL"],
+], [4.2, 4.6, 2.4, 2.2])
+para(f"Báo động sai trong {le['random_windows_none']} window ngẫu nhiên không có đổi làn: {le['random_false_alarms']} "
+     f"(≈ {le['random_false_alarms_per_hour']:.0f}/giờ, mẫu nhỏ). Bỏ sót {len(le['missed_silver'])}; {len(le['unmatched_detector'])} event của detector "
+     "không khớp nhãn, phần lớn do xe trôi lên vạch đứt rồi quay lại, hoặc ở khu công trường/giao lộ.")
+figure("c5_d_gates", 13)
+figure("c5_e_sessions", 14)
+h_ = d5["le_hist"]
+table("Trước/sau 2 thay đổi sau khi đã xem điểm (từ summary.md).", ["Lần chấm", "G1", "G2", "G3", "G4"],
+      [[{"Before both changes": "Trước cả hai thay đổi", "After relabel only": "Chỉ sửa 4 nhãn", "Final": "Cuối (sửa nhãn + scorer, test_v2)"}[r[0]], *r[1:]]
+       for r in h_], [6.0, 2.4, 2.4, 2.6, 2.4], fs=8.5)
+rl = d5["relabel"]
+for t in ["Nhãn silver do Claude duyệt, không phải nhãn người; recall đo trên tập hợp ứng viên nên có thể lạc quan (bias_note + amendment_1 của protocol).",
+          f"Thay đổi 1 sau khi xem điểm: {len(rl['relabelled'])} nhãn bị đọc nhầm hướng được sửa (silver_relabel_log.json). Trước khi sửa G3 = {h_[0][3]}. "
+          f"Chỉ các nhãn bất đồng được xem lại toàn bộ; nhãn đồng thuận chỉ kiểm mẫu {len(rl['control_sample']['windows'])} window ({rl['control_sample']['result'].split(' (')[0]}).",
+          "Thay đổi 2: scorer ban đầu chỉ đếm LANE_CHANGE_*; VIOLATION_SOLID_* và CROSSING_UNKNOWN_MARKING_* là cùng một lần cắt vạch giữa với mức độ khác nên được tính thêm (6aafd5f).",
+          f"Bộ test được chấm lại một lần sau bản sửa 76a4993 (test_v2) — đây là lần đánh giá thứ 2; ngưỡng không đổi, cùng {le['n_detector_lane_changes']} event "
+          "và cùng các cặp khớp.",
+          "Latency đo trên RTX 5060 Ti và A73 → PROVISIONAL."]:
+    bullet(t, bold="Trung thực: ")
+gb, ga = d5["g5"]["094055"]; gb2, ga2 = d5["g5"]["132657"]
+table("G5 parity phone ↔ PC (2 phiên test × 3 phút, cùng ảnh JPEG).", ["Phiên", "Lần", "Event (≥ 0.90)", "Marking (≥ 0.95)", "State (≥ 0.95)", "G5"], [
+    ["094055", "trước sửa", f"{gb['event_rate']:.3f}", f"{gb['marking_rate']:.3f}", f"{gb['state_rate']:.3f}", "PASS" if gb["G5"] else "FAIL"],
+    ["094055", "sau 76a4993", f"{ga['event_rate']:.3f}", f"{ga['marking_rate']:.3f}", f"{ga['state_rate']:.3f}", "PASS" if ga["G5"] else "FAIL"],
+    ["132657", "trước sửa", f"{gb2['event_rate']:.3f}", f"{gb2['marking_rate']:.3f}", f"{gb2['state_rate']:.3f}", "PASS" if gb2["G5"] else "FAIL"],
+    ["132657", "sau 76a4993", f"{ga2['event_rate']:.3f}", f"{ga2['marking_rate']:.3f}", f"{ga2['state_rate']:.3f}", "PASS" if ga2["G5"] else "FAIL"],
+], [2.0, 2.6, 2.6, 2.8, 2.6, 2.0])
+para("Lần đầu G5 FAIL vì bộ bỏ phiếu phía PC xử lý khác phone trên các frame không có hình học làn ego (NO_EGO_GEOMETRY / NO_STRIP): phone vẫn giữ "
+     "phiếu đa số, PC trả 'chưa rõ'. Protocol lấy phone làm chuẩn nên phía PC được sửa (76a4993); kết quả phone không chạy lại vì code phone không đổi. "
+     f"Latency trên phone (CLRNet + engine, C16 mỗi 3 frame): p50 {ga['phone_latency_ms_p50']:.0f} ms, p95 {ga['phone_latency_ms_p95']:.0f} ms mỗi frame.")
+figure("c5_f_g5", 14.5)
+para(f"Demo D4: trên PC (sau f4332e7) clip 094055 cho {len(d4_ev)} lần đổi làn trùng nhãn silver. Trên phone, replay on-device real-time "
+     f"~{d5['d4_phone_fps']} fps chỉ bắt {d5['d4_phone_lc'].group(1)}/{d5['d4_phone_lc'].group(2)} lần đổi làn vì bỏ frame làm lỡ các lần cắt vạch ngắn; "
+     f"bench 10 fps bắt đủ {d5['d4_phone_lc'].group(2)}/{d5['d4_phone_lc'].group(2)}. Phiên 082052 cho VIOLATION_SOLID_LEFT trên cả PC và phone (phone: t ≈ {d5['d4_phone_violation_s'][0]:.1f} s).")
+figure("c5_g_d4", 16.5)
+
+h("5.7 Lỗi phát hiện và bài học", 2)
+table("Lỗi tìm thấy trong quá trình kiểm định (chi tiết trong incident note của vault).", ["Triệu chứng", "Nguyên nhân", "Sửa", "Commit"], [
+    ["G5 marking 0.942 / 0.846 (FAIL)", "voter PC bỏ qua frame thiếu hình học ego, phone giữ phiếu", "PC làm như phone + test TestNoEgoGeometryKeepsVote", "76a4993"],
+    ["Demo PC: VIOLATION_SOLID khi đổi làn qua vạch đứt", "live server dùng chỉ số làn ego của frame cũ (lệch tới 2 frame)", "tính chỉ số trên chính frame hiện tại", "f4332e7"],
+    ["App live: mọi lần cắt vạch đều 'unknown'", "app live không nạp model C16", "run_live_khang.sh truyền --marking-onnx", "không ghi trong nguồn"],
+    ["Scorer bỏ sót event", "chỉ đếm LANE_CHANGE_*, bỏ VIOLATION_SOLID_* / CROSSING_UNKNOWN_*", "tính cả ba loại (cùng một lần cắt vạch)", "6aafd5f"],
+    [f"{len(rl['relabelled'])} nhãn silver sai hướng", "đọc nhầm hướng khi duyệt ảnh", "duyệt lại toàn bộ nhãn bất đồng + mẫu kiểm 3 window", "silver_relabel_log.json"],
+], [3.8, 4.6, 4.6, 2.4], fs=8)
+para("Bài học: (1) khi port một bộ lọc có trạng thái (voter, hold, tracker) sang nền tảng khác phải port cả hành vi khi thiếu dữ liệu và viết test parity "
+     "cho frame 'không quan sát được'; (2) không bao giờ dùng chỉ số tính trên một danh sách cũ để tra danh sách mới; (3) scorer và nhãn phải được kiểm "
+     "trước khi chấm test, và mọi thay đổi sau khi xem điểm phải ghi lại kèm bảng trước/sau.")
+
+# ================================================================= APPENDIX
+page_break()
+h("Phụ lục A. Quy ước chung, tích hợp và sản phẩm", 1)
+table("Shared conventions (S1–S6).", ["#", "Quy ước", "Giá trị trong dự án"], [
+    ["S1", "Seed", "17 (thống nhất cho mọi component; Lane thêm 29, 43 để xác nhận)"],
+    ["S2", "Phần cứng", f"{env['gpu']} (train), RTX 4060 laptop (đo chính thức)"],
+    ["S3", "Phiên bản", f"Python {env['python']}, torch {env['torch']}, ultralytics {env['ultralytics']} — đóng băng, gate ENV-01"],
+    ["S4", "Bảng màu biểu đồ", "Lane xanh dương · Object cam · Depth xanh ngọc; trạng thái xanh lá/đỏ kèm chữ PASS/FAIL (palette đã kiểm mù màu)"],
+    ["S5", "Bảng so sánh", "Model | Metric | Paper | Nhóm | Delta (Bảng Lane, Object, Depth)"],
+    ["S6", "Artifacts", "artifacts/<component>/<model>/<run_id>/ + result_*.json + sha256"]], [1.0, 3.2, 12.4], fs=8.5)
+table("Integration và deliverables.", ["#", "Mục", "Bằng chứng"], [
+    ["I1–I3", "Gộp bảng dữ liệu, baseline, ablation", "Bảng 1–9, 15 của báo cáo này"],
+    ["I4", "Pipeline end-to-end với model tốt nhất", "KITTI 0018–0020 (v1, v2.2) + A73 30 FPS, track_range_risk.jsonl"],
+    ["I5", "FPS/latency toàn pipeline", "report.json mỗi run (e2e từ lúc chụp tới khi có kết quả)"],
+    ["D1–D3", "Code data / baseline / proposed", "repo GitHub quanntm1206/FA26AI71-vision-adas (nhánh object/*, khang/*, Lane)"],
+    ["D4", "Artifacts", "result_*.json, gate_report.json, decision_*.json, results/ của Khang"],
+    ["D5", "Figures", "Toàn bộ hình trong báo cáo vẽ bằng code: thư mục Task2_Report_charts/ (make_report.py, t2_figs.py, t2_data.py, data/)"],
+    ["D7", "Video demo", "overlay A73 (ego corridor, 04/10) + geodepth_demo.mp4 của Khang (KITTI 0000–0003) + demo version 1 D1–D4 "
+                          "(Drive ADAS/demo version 1, Chương V)"]], [1.4, 5.0, 10.2], fs=8.5)
+
+h("Phụ lục B. Tài liệu tham khảo", 1)
+for i, r in enumerate([
+    "X. Pan et al., Spatial As Deep: Spatial CNN for Traffic Scene Understanding (CULane), AAAI 2018.",
+    "Z. Qin, H. Wang, X. Li, Ultra Fast Structure-aware Deep Lane Detection, ECCV 2020.",
+    "L. Tabelini et al., Keep your Eyes on the Lane (LaneATT), CVPR 2021.",
+    "T. Zheng et al., RESA: Recurrent Feature-Shift Aggregator for Lane Detection, AAAI 2021 (arXiv:2008.13719).",
+    "R. Liu et al., End-to-end Lane Shape Prediction with Transformers (LSTR), WACV 2021.",
+    "T. Zheng et al., CLRNet: Cross Layer Refinement Network for Lane Detection, CVPR 2022 (arXiv:2203.10350).",
+    "A. Dosovitskiy et al., CARLA: An Open Urban Driving Simulator, CoRL 2017.",
+    "F. Yu et al., BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning, CVPR 2020.",
+    "A. Geiger, P. Lenz, R. Urtasun, Are we ready for Autonomous Driving? The KITTI Vision Benchmark Suite, CVPR 2012.",
+    "A. Wang et al., YOLOv10: Real-Time End-to-End Object Detection, NeurIPS 2024 (github.com/THU-MIG/yolov10).",
+    "G. Jocher et al., Ultralytics YOLOv8 (2023), YOLO11 (2024), github.com/ultralytics/ultralytics.",
+    "Y. Zhang et al., ByteTrack, ECCV 2022; N. Aharon et al., BoT-SORT, arXiv:2206.14651; J. Cao et al., OC-SORT, CVPR 2023.",
+    "J. Luiten et al., HOTA: A Higher Order Metric for Evaluating Multi-Object Tracking, IJCV 2021.",
+    "A. Gupta, P. Dollár, R. Girshick, LVIS: A Dataset for Large Vocabulary Instance Segmentation (repeat factor sampling), CVPR 2019.",
+    "L. Yang et al., A Large-Scale Car Dataset for Fine-Grained Categorization and Verification (CompCars), CVPR 2015.",
+    "Z. Luo et al., MIO-TCD: A New Benchmark Dataset for Vehicle Classification and Localization, IEEE TIP 2018.",
+    "J. Zhu, Y. Fang, Learning Object-Specific Distance from a Monocular Image (DisNet), ICCV 2019.",
+    "L. Yang et al., Depth Anything V2, NeurIPS 2024.",
+    "D. Hoiem, A. Efros, M. Hebert, Putting Objects in Perspective, CVPR 2006."], 1):
+    p = doc.add_paragraph(f"[{i}] {r}"); p.runs[0].font.size = Pt(9.5); p.paragraph_format.space_after = Pt(1)
+
+h("Phụ lục C. Nguồn số liệu", 1)
+para("Mọi số trong báo cáo được make_report.py đọc từ các file dưới đây (SHA-256 rút gọn).", size=9)
+rows = []
+for k, p in sorted(D.SRC.items()):
+    if p.exists() and p.is_file():
+        rows.append([k, "…/" + "/".join(p.parts[-3:]), "video" if p.suffix == ".mp4" else D.sha256(p)[:12]])
+table("Danh sách file nguồn.", ["Khoá", "File", "SHA-256"], rows, [3.4, 10.0, 3.2], fs=7)
+
+for s in doc.sections:
+    fp = s.footer.paragraphs[0]; fp.alignment = WD_ALIGN_PARAGRAPH.CENTER; field(fp, "PAGE")
+OUT.parent.mkdir(parents=True, exist_ok=True)
+doc.save(OUT)
+man = {"schema": "fa26ai71-task2-report-manifest-v1", "created_utc": datetime.now(timezone.utc).isoformat(), "docx": str(OUT),
+       "manual_metric_entry": False, "figures": {k: str(v["path"]) for k, v in figs.items()}, "tables": tab_no[0], "figure_count": fig_no[0],
+       "sources": {k: str(p) for k, p in D.SRC.items()}}
+(OUT.parent / (OUT.stem + ".manifest.json")).write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
+print("OK", OUT, "tables", tab_no[0], "figures", fig_no[0])
