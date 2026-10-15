@@ -338,3 +338,19 @@ class TestMarkingRefNoOnnx:
         if frame.ego_geometry is not None:
             # With high solid confidence, frame decision should be solid
             assert frame.results["left"].decision.type in ("solid", None)
+
+
+class TestNoEgoGeometryKeepsVote:
+    """Parity with MarkingRuntime.kt: a frame without ego geometry is pushed to the voters as a miss,
+    so the voted type stays the majority of the window instead of dropping to None (G5 parity bug)."""
+
+    def test_vote_survives_missing_geometry(self):
+        ref = MarkingRef()
+        solid = MarkDecision("solid", "single", "white", None)
+        for _ in range(3):
+            ref._voters["left"].push(solid)
+        frame = ref.process((np.zeros((720, 1280), np.uint8), np.zeros((720, 1280, 3), np.uint8)), [])
+        assert frame.ego_geometry is None
+        assert frame.results["left"].decision.reason == "NO_EGO_GEOMETRY"
+        assert frame.results["left"].voted.type == "solid"
+        assert frame.results["right"].voted.type is None

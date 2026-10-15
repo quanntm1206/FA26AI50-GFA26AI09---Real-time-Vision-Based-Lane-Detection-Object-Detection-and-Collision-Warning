@@ -306,9 +306,10 @@ class MarkingRef:
 
         geo = ego_geometry_indices(lanes, W, H)
         if geo is None:
+            # as MarkingRuntime.kt: the miss is pushed, so the voter keeps the majority of its window
             no_dec = MarkDecision(None, None, None, "NO_EGO_GEOMETRY")
             results = {
-                side: SideResult(strip=None, c4=None, decision=no_dec, voted=no_dec)
+                side: SideResult(strip=None, c4=None, decision=no_dec, voted=self._voters[side].push(no_dec))
                 for side in ("left", "right")
             }
             return MarkingFrame(ego_geometry=None, results=results)
@@ -339,7 +340,9 @@ class MarkingRef:
         for i, (side, g_strip, yl_strip, x_max, c4_dict) in enumerate(side_data):
             c4_obj = C4Decision.from_dict(c4_dict, None)
             probs = probs_all[i]
-            if probs is None:
+            if not np.isfinite(x_max):
+                fd = MarkDecision(None, None, None, "NO_STRIP")  # as MarkingRuntime.kt
+            elif probs is None:
                 fd = MarkDecision(None, None, None, "NO_ONNX")
             else:
                 fd = frame_decision(probs, c4_dict, TAU)

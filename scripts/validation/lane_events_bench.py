@@ -110,7 +110,7 @@ def cmd_pc(a: argparse.Namespace) -> int:
         if bgr is None:
             raise SystemExit(f"cannot read {it['file']}")
         lanes = run_clrnet(clr, bgr)
-        if n % 3 == 0 and lanes:  # phone BenchRunner: marking on items 1, 4, 7, ... (voter state carries)
+        if n % 3 == 0:  # phone BenchRunner: marking on items 1, 4, 7, ... even without lanes (miss pushed to voter)
             last = mref.process(bgr, lanes, onnx_session=mk_sess)
         geo = ego_geometry_indices(lanes, bgr.shape[1], bgr.shape[0]) if lanes else None
         li, ri = (geo[0], geo[1]) if geo is not None else (-1, -1)
@@ -118,7 +118,10 @@ def cmd_pc(a: argparse.Namespace) -> int:
         mr = last.results["right"].voted if last and "right" in last.results else None
         fe = eng.update(int(it["t_ms"]) * 1_000_000, lanes, li, ri, ml, mr).to_dict()
         frames.append({"t_ms": it["t_ms"], "state": fe["position_state"],
-                       "mark_left": _mark(ml), "mark_right": _mark(mr)})
+                       "mark_left": _mark(ml), "mark_right": _mark(mr),
+                       # diagnostics: raw per-frame decision on marking frames (before the voter)
+                       "frame_left": _mark(last.results["left"].decision) if (n % 3 == 0 and last) else None,
+                       "frame_right": _mark(last.results["right"].decision) if (n % 3 == 0 and last) else None})
         events += [{"kind": e["type"], "t_ms": e["timestamp_ns"] // 1_000_000} for e in fe["events"]]
     Path(a.out).write_text(json.dumps({"frames": frames, "events": events}, indent=1), encoding="utf-8")
     print(f"PC: {len(frames)} frames, {len(events)} events -> {a.out}")
