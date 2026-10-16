@@ -226,7 +226,8 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      f"Depth: phương pháp B-shape của Khang đạt AbsRel {f4(kt48['b_shape_ens_48']['overall']['abs_rel'])} trên KITTI test chia theo ngày "
      f"(DisNet {f4(kt['disnet_ens']['overall']['abs_rel'])}, Metric3D v2 {f4(m3t['abs_rel'])}, Depth Anything V2 {f4(kt['dav2_box_core']['overall']['abs_rel'])}). "
      "Về tính real-time: toàn pipeline 3 module theo kịp nguồn 10 Hz của KITTI (RTX 5060 Ti, PROVISIONAL), nhưng CHƯA đạt real-time ở 30 fps 1080p trên máy đích "
-     f"RTX 4060 (INT-01 FAIL, ~{D.J('int01_4060')['by_config']['trt_det_mask']['throughput_fps']['mean']:.0f} fps) và trên điện thoại (~{d5['d2']['fps']:.1f} fps). "
+     f"RTX 4060 (INT-01 FAIL, ~{D.J('int01_4060')['by_config']['trt_det_mask']['throughput_fps']['mean']:.0f} fps lúc chốt; sau tối ưu giữ nguyên kết quả ở mục 4.9 "
+     f"lên ~{sum([x['fps'] for x in D.J('spd_runs') if x['run'].startswith('S1_')]) / len([x['fps'] for x in D.J('spd_runs') if x['run'].startswith('S1_')]):.0f} fps, vẫn FAIL) và trên điện thoại (~{d5['d2']['fps']:.1f} fps). "
      "Latency từng detector trên RTX 4060 @640: PyTorch không đạt RT-01 (p95 > 12 ms), engine TensorRT FP16 đạt (p95 ≤ 8 ms, ΔmAP ≤ 0.002); cấu hình triển khai YOLOv8s @960 với TensorRT cũng đạt "
      f"(p95 {D.J('rt01_960')['models']['tensorrt_fp16']['total_p95']:.1f} ms, ΔmAP50-95 {D.J('rt01_960')['parity']['delta_map']:+.4f}). "
      "Về cảnh báo va chạm: kiểm định sau phản biện trên 2 tập CARLA có ground truth (mục 4.9) cho kết quả âm — TTC hiện tại không bắt được sự kiện nào có TTC thật < 3 s "
@@ -258,7 +259,8 @@ rows = [
 ]
 if ev:
     rp = ev[max(ev)]
-    rows.append(["Toàn pipeline · KITTI 0018–0020 @10 Hz (khoảng cách)", f"AbsRel size {f3(rp['range']['size_m']['abs_rel'])} · fused {f3(rp['range']['fused_m']['abs_rel'])} (fusion kém hơn) · TTC chưa kiểm định", "PROVISIONAL"])
+    rows.append(["Toàn pipeline · KITTI 0018–0020 @10 Hz (khoảng cách)", f"AbsRel size {f3(rp['range']['size_m']['abs_rel'])} · fused {f3(rp['range']['fused_m']['abs_rel'])} (fusion kém hơn)", "PROVISIONAL"])
+rows.append(["Cảnh báo va chạm · TTC so với ground truth CARLA (2 tập)", f"bắt {D.J('ttc_v6')['results']['warn_ttc_lt_3.0s']['events_detected'] + D.J('ttc_sg')['results']['warn_ttc_lt_3.0s']['events_detected']}/{D.J('ttc_v6')['results']['warn_ttc_lt_3.0s']['events'] + D.J('ttc_sg')['results']['warn_ttc_lt_3.0s']['events']} sự kiện TTC < 3 s · MAE TTC ~{D.J('ttc_v6')['results']['ttc']['mae_s']:.0f} s", "FAIL (kết quả âm, mục 4.9)"])
 rows += [
     ["Prototype v1 · D1 PC live (phone làm camera)", f"{d5['d1']['fps_out']:.1f} fps · e2e p50 {d5['d1']['e2e_ms_p50']:.0f} / p95 {d5['d1']['e2e_ms_p95']:.0f} ms", "PROVISIONAL"],
     ["Validation v1 / v2 (protocol khoá trước)", f"v1 {n_v1_pass}/{n_v1} gate · v2 {n_v2_pass}/{len(v2_rows)} gate", "Một phần (còn FAIL parity)"],
@@ -269,12 +271,16 @@ rows += [
 ]
 _i8 = D.J("int8_dec")
 rows.append(["Lane · CLRNet int8 cho phone (CULane test, chấm 1 lần)",
-             f"F1 {_i8['test_f1']:.4f} (fp32 {_i8['fp32_test_f1_reference']:.4f}) · CPU ×{_i8['gate_latency_proxy']['speedup']:.2f}", _i8["decision"]])
+             f"F1 {_i8['test_f1']:.4f} (fp32 {_i8['fp32_test_f1_reference']:.4f}) · CPU ×{_i8['gate_latency_proxy']['speedup']:.2f} · A73 ×{D.J('b5_a73')['speedup_median']:.2f}", _i8["decision"]])
 _i4s = D.J("int01_4060") if D.SRC["int01_4060"].is_file() else None
 if _i4s and "trt_det_mask" in _i4s["by_config"]:
     _t = _i4s["by_config"]["trt_det_mask"]
     rows.append(["Toàn pipeline · A73 1080p @30 FPS (INT-01, RTX 4060)",
                  f"{_t['throughput_fps']['mean']:.1f} fps · bỏ {_t['dropped']['mean']:.0f}/1800 · e2e p95 {_t['e2e_p95']['mean']:.1f} ms", f"{'PASS' if _t['gate'].startswith(str(_t['n_runs'])) else 'FAIL'} (FINAL, {_t['gate']})"])
+    _s1 = [x for x in D.J("spd_runs") if x["run"].startswith("S1_")]
+    rows.append(["Toàn pipeline · INT-01 sau tối ưu (RTX 4060, đổi màu 1 lần + GMC song song)",
+                 f"{sum(x['fps'] for x in _s1) / len(_s1):.1f} fps · bỏ {sum(x['dropped'] for x in _s1) / len(_s1):.0f}/1800 · "
+                 f"e2e p95 {sum(x['p95'] for x in _s1) / len(_s1):.1f} ms", f"FAIL (0/{len(_s1)}; mục 4.9)"])
 else:
     _t = D.J("int01_pc")["by_config"]["trt_det_mask"]
     rows.append(["Toàn pipeline · A73 1080p @30 FPS (INT-01, RTX 5060 Ti)",
@@ -877,8 +883,7 @@ if _i4:
          "Lần đo này chạy native Windows vì WSL trên laptop chết 2/2 lần khi TensorRT build engine (incident trong vault; sau khi giới hạn tài nguyên WSL bằng "
          ".wslconfig thì build lại thành công). Riêng detector @960 với TensorRT trên chính máy này đạt p95 "
          f"{D.J('rt01_960')['models']['tensorrt_fp16']['total_p95']:.1f} ms, nên thời gian model không phải nguyên nhân. "
-         "Hướng Task 3: worker object nhẹ hơn (đầu loại xe chỉ cho xe trong làn ego/kề, gộp mask vào detector seg), "
-         "chạy mask/lane thưa hơn hoặc input 720p, rồi đo lại INT-01 trên máy này.", size=10)
+         "Sau ngày chốt số, nhóm tìm và sửa từng nút cổ chai phía CPU trên chính máy này (mục 4.9): INT-01 lên ~24 fps nhưng vẫn FAIL.", size=10)
 
 h("4.8 Lỗi phát hiện và bài học", 2)
 table("Lỗi tìm thấy trong quá trình kiểm định (chi tiết trong incident note của vault).", ["Triệu chứng", "Nguyên nhân", "Sửa", "Commit"], [
@@ -1006,7 +1011,7 @@ for b, t in [("Quy trình đánh giá. ", "Một số kết quả là post-hoc, 
                                    f"không bắt được sự kiện nào có TTC thật < 3 s (0/{D.J('ttc_v6')['results']['warn_ttc_lt_3.0s']['events']} và "
                                    f"0/{D.J('ttc_sg')['results']['warn_ttc_lt_3.0s']['events']}), MAE TTC ~{D.J('ttc_v6')['results']['ttc']['mae_s']:.0f} s; "
                                    "khoảng cách sau fusion còn kém dùng riêng kích thước xe trên KITTI. Hệ thống vì vậy chỉ hiển thị, chưa bật cảnh báo."),
-             ("Real-time. ", "Chưa đạt 30 fps 1080p trên máy đích RTX 4060 (INT-01 FAIL) và trên điện thoại (~2,6 fps). Từng model thì đạt (detector TensorRT @960 "
+             ("Real-time. ", "Chưa đạt 30 fps 1080p trên máy đích RTX 4060 (INT-01 FAIL, ~24 fps sau tối ưu ở mục 4.9) và trên điện thoại (~2,6 fps). Từng model thì đạt (detector TensorRT @960 "
                             "p95 < 8 ms); phần chậm là xử lý Python phía CPU khi ghép 4 worker (mục 4.7)."),
              ("Ngưỡng gate. ", "Các ngưỡng (0,95 loại vạch, 0,80 recall/precision đổi làn, 66 ms p95…) do nhóm tự đặt cho mục tiêu nghiên cứu, chưa suy ra từ tiêu chuẩn "
                               "an toàn như ISO 17361 (cảnh báo chệch làn) hay ISO 15623 (cảnh báo va chạm phía trước) và chưa theo quy trình thử của các tiêu chuẩn đó. "
@@ -1034,13 +1039,15 @@ for b, t in [("Data: ", "3 component có nguồn, quy trình làm sạch, thốn
               "Phần mới của nhóm chủ yếu là thiết kế hệ thống (cán vạch fail-closed, loại vạch theo dải ảnh, tích hợp 3 module + phone) và quy trình kiểm định khoá trước, "
               "không phải kiến trúc mạng mới."),
              ("Khả thi: ", "mỗi model đơn lẻ < 12 ms p50 (TensorRT, @640); toàn pipeline theo kịp nguồn 10 Hz (KITTI, PROVISIONAL) nhưng "
-              "chưa đạt 30 FPS với video 1080p: TensorRT đưa PC lên ~29 fps nhưng máy FINAL RTX 4060 chỉ ~18 fps (INT-01 FAIL, mục 4.7), phone ~2,6 fps; "
+              "chưa đạt 30 FPS với video 1080p: TensorRT đưa PC lên ~29 fps nhưng máy FINAL RTX 4060 chỉ ~18 fps lúc chốt và ~24 fps sau tối ưu "
+              "giữ nguyên kết quả (INT-01 FAIL, mục 4.7 và 4.9), phone ~2,6 fps; "
               "TTC/cảnh báo va chạm chưa được kiểm định định lượng nên chưa bật cảnh báo; còn phải giảm tải worker object/mask (ROI, chạy thưa).")]:
     bullet(t, bold=b)
 h("5.5 Kế hoạch Task 3", 2)
 table("Kế hoạch Task 3: mỗi hạng mục có người phụ trách, tiêu chí nghiệm thu đo được (khoá protocol trước khi chạy) và ưu tiên.",
       ["Hạng mục", "Phụ trách", "Tiêu chí nghiệm thu", "Ưu tiên"], [
-    ["INT-01 @30 fps 1080p trên RTX 4060: giảm tải worker object/mask (đầu loại xe chỉ cho làn ego/kề, mask thưa, decode tách luồng)", "Quân + Triết",
+    ["INT-01 @30 fps 1080p trên RTX 4060: tách worker object/mask/lane thành process riêng (đã thử đổi màu 1 lần, GMC song song, "
+     "tiền xử lý GPU, decode tách luồng: ~24 fps; nút còn lại là tranh GIL giữa các worker)", "Quân + Triết",
      "gate INT-01: ≥ 29,5 fps, bỏ ≤ 1% frame, e2e p95 ≤ 66 ms, 3/3 lần chạy", "P1"],
     ["Kiểm định TTC / cảnh báo va chạm có ground truth (CARLA, KITTI)", "Khang + Quân",
      "báo lỗi TTC (MAE theo dải), precision/recall cảnh báo, lead-time; fusion không kém size cue", "P1"],
