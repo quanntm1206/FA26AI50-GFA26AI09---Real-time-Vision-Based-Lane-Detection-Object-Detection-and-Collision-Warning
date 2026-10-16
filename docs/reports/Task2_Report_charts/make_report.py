@@ -1088,6 +1088,13 @@ table("Thử ngay hai cổng đó trên DEV (protocol fcw_gate_v1 khoá trước
 para("Không cấu hình nào đạt: cổng chặt nhất (≤ 30 m, ≥ 10 frame) vẫn báo sai 1.7 lần / 10 phút trên CARLA và 2.7 lần trên A73, trong khi số tình huống báo kịp giảm từ "
      f"{_gg['grid'][0]['warned_ge_2.0s']} xuống 17/51. Theo luật khoá trước, nhóm dừng ở đây và KHÔNG chạy tập test mới. Kết luận: TTC từ tốc độ giãn box một camera quá nhiễu "
      "để cảnh báo trên đường thật; cần đầu vào khác (khoảng cách có độ bất định nhỏ hơn, theo dõi điểm đặc trưng trong box, hoặc tốc độ ego) — việc của Task 3.", size=10)
+_kl = D.J("fcw_klt")
+para("Thử khám phá (CHỈ trên dev, không có test, không tinh chỉnh): thay tốc độ giãn cạnh box bằng tốc độ giãn khoảng cách giữa các điểm đặc trưng trong box xe dẫn "
+     "(góc Shi–Tomasi, theo dõi Lucas–Kanade qua 0.3 s, trung vị tỉ lệ theo cặp điểm; cùng luật 3.5 s / 2 frame). Kết quả: FCW v1 báo kịp "
+     f"{_kl['fcw_v1']['warned_ge_2.0s']}/{_kl['fcw_v1']['events']} (box: 31/51); báo sai CARLA FA {_kl['carla_fa_v1']['per_10min']:.1f} / 10 phút (box: 5.7); "
+     f"A73 {_kl['a73_v2_dev']['per_10min']:.0f} / 10 phút (box: 29). Tín hiệu điểm đặc trưng giảm một nửa báo sai trên mô phỏng nhưng gần như không đổi trên video thật — "
+     "trên A73 phần lớn báo sai đến từ việc chọn sai xe dẫn (xe rất xa, xe làn bên), không chỉ từ nhiễu TTC. Task 3 vì vậy cần sửa cả hai: chọn xe dẫn (calibration + gán làn) "
+     "và tín hiệu TTC.", size=10)
 _fz, _fi = D.J("fusion_abl")["splits"], D.J("fusion_int")["splits"]
 table("Khoảng cách từng cue và biến thể fusion trên KITTI tracking (tính lại offline từ output runtime; chọn trên 0000–0010, xác nhận 0011–0017, "
       "báo cáo 0018–0020). AbsRel (thấp = tốt).",
