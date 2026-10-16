@@ -1,0 +1,219 @@
+{
+ "schema": "fcw-fa-heldout-v1",
+ "protocol": "carla_fa_protocol_v1.json (git 05c5bbf)",
+ "rule": "E4/3.5 s/2, lead source lane (runtime b05b34d)",
+ "fa_definition": "warning frame with GT in-path TTC >= 3 s or no in-path vehicle; onset = rising edge",
+ "by_scenario": {
+  "FOLLOW": {
+   "episodes": 8,
+   "frames": 14400,
+   "fa_frames": 15,
+   "fa_onsets": 9,
+   "hazard_frames": 0,
+   "hazard_warned": 0,
+   "minutes": 24.0,
+   "fa_onsets_per_min": 0.375,
+   "fa_frames_per_min": 0.625
+  },
+  "CUTIN": {
+   "episodes": 8,
+   "frames": 2400,
+   "fa_frames": 6,
+   "fa_onsets": 4,
+   "hazard_frames": 0,
+   "hazard_warned": 0,
+   "minutes": 4.0,
+   "fa_onsets_per_min": 1.0,
+   "fa_frames_per_min": 1.5
+  },
+  "ADJPASS": {
+   "episodes": 4,
+   "frames": 1200,
+   "fa_frames": 4,
+   "fa_onsets": 3,
+   "hazard_frames": 14,
+   "hazard_warned": 4,
+   "minutes": 2.0,
+   "fa_onsets_per_min": 1.5,
+   "fa_frames_per_min": 2.0
+  }
+ },
+ "total": {
+  "episodes": 20,
+  "frames": 18000,
+  "fa_frames": 25,
+  "fa_onsets": 16,
+  "hazard_frames": 14,
+  "hazard_warned": 4,
+  "minutes": 30.0,
+  "fa_onsets_per_min": 0.5333333333333333,
+  "fa_frames_per_min": 0.8333333333333334
+ },
+ "per_episode": [
+  {
+   "episode": "ep000_FOLLOW_ClearNoon_50kmh_a2_g20",
+   "scenario": "FOLLOW",
+   "fused": 1800,
+   "frames": 1800,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep001_FOLLOW_CloudySunset_50kmh_patrol_2021_g20",
+   "scenario": "FOLLOW",
+   "fused": 1800,
+   "frames": 1800,
+   "fa_onsets": [
+    "ep001_FOLLOW_CloudySunset_50kmh_patrol_2021_g20_000002",
+    "ep001_FOLLOW_CloudySunset_50kmh_patrol_2021_g20_000012"
+   ]
+  },
+  {
+   "episode": "ep002_FOLLOW_ClearNoon_50kmh_crown_g35",
+   "scenario": "FOLLOW",
+   "fused": 1799,
+   "frames": 1800,
+   "fa_onsets": [
+    "ep002_FOLLOW_ClearNoon_50kmh_crown_g35_000962",
+    "ep002_FOLLOW_ClearNoon_50kmh_crown_g35_001578",
+    "ep002_FOLLOW_ClearNoon_50kmh_crown_g35_001603"
+   ]
+  },
+  {
+   "episode": "ep003_FOLLOW_CloudySunset_50kmh_coupe_2020_g35",
+   "scenario": "FOLLOW",
+   "fused": 1799,
+   "frames": 1800,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep004_FOLLOW_ClearNoon_70kmh_a2_g20",
+   "scenario": "FOLLOW",
+   "fused": 1798,
+   "frames": 1800,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep005_FOLLOW_CloudySunset_70kmh_patrol_2021_g20",
+   "scenario": "FOLLOW",
+   "fused": 1800,
+   "frames": 1800,
+   "fa_onsets": [
+    "ep005_FOLLOW_CloudySunset_70kmh_patrol_2021_g20_000002",
+    "ep005_FOLLOW_CloudySunset_70kmh_patrol_2021_g20_000012",
+    "ep005_FOLLOW_CloudySunset_70kmh_patrol_2021_g20_000944"
+   ]
+  },
+  {
+   "episode": "ep006_FOLLOW_ClearNoon_70kmh_crown_g35",
+   "scenario": "FOLLOW",
+   "fused": 1800,
+   "frames": 1800,
+   "fa_onsets": [
+    "ep006_FOLLOW_ClearNoon_70kmh_crown_g35_001294"
+   ]
+  },
+  {
+   "episode": "ep007_FOLLOW_CloudySunset_70kmh_coupe_2020_g35",
+   "scenario": "FOLLOW",
+   "fused": 1798,
+   "frames": 1800,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep008_CUTIN_ClearNoon_50kmh_a2_a12",
+   "scenario": "CUTIN",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep009_CUTIN_CloudySunset_50kmh_patrol_2021_a12",
+   "scenario": "CUTIN",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": [
+    "ep009_CUTIN_CloudySunset_50kmh_patrol_2021_a12_000201"
+   ]
+  },
+  {
+   "episode": "ep010_CUTIN_ClearNoon_50kmh_crown_a20",
+   "scenario": "CUTIN",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep011_CUTIN_CloudySunset_50kmh_coupe_2020_a20",
+   "scenario": "CUTIN",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": [
+    "ep011_CUTIN_CloudySunset_50kmh_coupe_2020_a20_000089"
+   ]
+  },
+  {
+   "episode": "ep012_CUTIN_ClearNoon_70kmh_a2_a12",
+   "scenario": "CUTIN",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep013_CUTIN_CloudySunset_70kmh_patrol_2021_a12",
+   "scenario": "CUTIN",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": [
+    "ep013_CUTIN_CloudySunset_70kmh_patrol_2021_a12_000273"
+   ]
+  },
+  {
+   "episode": "ep014_CUTIN_ClearNoon_70kmh_crown_a20",
+   "scenario": "CUTIN",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep015_CUTIN_CloudySunset_70kmh_coupe_2020_a20",
+   "scenario": "CUTIN",
+   "fused": 298,
+   "frames": 300,
+   "fa_onsets": [
+    "ep015_CUTIN_CloudySunset_70kmh_coupe_2020_a20_000123"
+   ]
+  },
+  {
+   "episode": "ep016_ADJPASS_ClearNoon_60kmh_a2",
+   "scenario": "ADJPASS",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": [
+    "ep016_ADJPASS_ClearNoon_60kmh_a2_000057",
+    "ep016_ADJPASS_ClearNoon_60kmh_a2_000071",
+    "ep016_ADJPASS_ClearNoon_60kmh_a2_000080"
+   ]
+  },
+  {
+   "episode": "ep017_ADJPASS_ClearNoon_60kmh_patrol_2021",
+   "scenario": "ADJPASS",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep018_ADJPASS_ClearNoon_60kmh_crown",
+   "scenario": "ADJPASS",
+   "fused": 298,
+   "frames": 300,
+   "fa_onsets": []
+  },
+  {
+   "episode": "ep019_ADJPASS_ClearNoon_60kmh_coupe_2020",
+   "scenario": "ADJPASS",
+   "fused": 299,
+   "frames": 300,
+   "fa_onsets": []
+  }
+ ]
+}
