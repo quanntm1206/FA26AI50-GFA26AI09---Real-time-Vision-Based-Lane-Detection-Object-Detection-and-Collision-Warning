@@ -1271,13 +1271,15 @@ for b, t in [("Data: ", "3 component có nguồn, quy trình làm sạch, thốn
               "còn phải giảm tải worker object/mask (ROI, chạy thưa).")]:
     bullet(t, bold=b)
 h("5.5 Kế hoạch Task 3", 2)
-table("Kế hoạch Task 3: mỗi hạng mục có người phụ trách, tiêu chí nghiệm thu đo được (khoá protocol trước khi chạy) và ưu tiên.",
+table("Kế hoạch Task 3: mỗi hạng mục có người phụ trách, tiêu chí nghiệm thu đo được (khoá protocol trước khi chạy) và ưu tiên "
+      "(P1 = tuần 1–2 của Task 3, P2 = tuần 3–4, P3 = nếu còn thời gian).",
       ["Hạng mục", "Phụ trách", "Tiêu chí nghiệm thu", "Ưu tiên"], [
     ["INT-01 @30 fps 1080p trên RTX 4060: tách worker object/mask/lane thành process riêng (đã thử đổi màu 1 lần, GMC song song, "
      "tiền xử lý GPU, decode tách luồng: ~24 fps; nút còn lại là tranh GIL giữa các worker)", "Quân + Triết",
      "gate INT-01: ≥ 29,5 fps, bỏ ≤ 1% frame, e2e p95 ≤ 66 ms, 3/3 lần chạy", "P1"],
-    ["Kiểm định TTC / cảnh báo va chạm có ground truth (CARLA, KITTI)", "Khang + Quân",
-     "báo lỗi TTC (MAE theo dải), precision/recall cảnh báo, lead-time; fusion không kém size cue", "P1"],
+    ["Cảnh báo va chạm dùng được: tín hiệu TTC ít nhiễu hơn tốc độ giãn box (khoảng cách có độ bất định nhỏ, điểm đặc trưng trong box, tốc độ ego); "
+     "sửa calibration A73 để hook gán làn; fusion dùng size cue", "Khang + Quân",
+     "chọn trên dev, chấm 1 lần trên tập mới: ≥ 30/51 tình huống báo khi TTC ≥ 2 s VÀ ≤ 1 lần báo sai / 10 phút trên CARLA held-out và A73 thật", "P1"],
     ["Tập A73 mới gán nhãn mù cho lane events (không lấy ứng viên từ detector), 2 người gán chung để đo κ", "Quân",
      "chấm 1 lần theo protocol mới; κ người–người ≥ 0,8 trên ≥ 100 mẫu", "P1"],
     [f"Lane trên phone: tích hợp CLRNet int8 (GO), đo latency thật trên A73; đổi làn on-device hiện chỉ bắt {d5['d4_phone_lc'].group(1)}/{d5['d4_phone_lc'].group(2)}", "Quân",
@@ -1338,7 +1340,13 @@ for i, r in enumerate([
     "B. Efron, R. Tibshirani, An Introduction to the Bootstrap, Chapman & Hall, 1993.",
     "G. P. Stein, O. Mano, A. Shashua, Vision-based ACC with a Single Camera: Bounds on Range and Range Rate Accuracy, IEEE Intelligent Vehicles Symposium, 2003.",
     "ISO 17361:2017, Intelligent transport systems — Lane departure warning systems — Performance requirements and test procedures.",
-    "ISO 15623:2013, Intelligent transport systems — Forward vehicle collision warning systems — Performance requirements and test procedures."], 1):
+    "ISO 15623:2013, Intelligent transport systems — Forward vehicle collision warning systems — Performance requirements and test procedures.",
+    "Euro NCAP, Test Protocol — AEB Car-to-Car systems (kịch bản CCRs / CCRm / CCRb; nhóm chỉ dùng làm cảm hứng kịch bản, không phải bài thử chuẩn).",
+    "P. K. Sen, Estimates of the Regression Coefficient Based on Kendall's Tau, Journal of the American Statistical Association, 1968 (ước lượng Theil–Sen).",
+    "R. E. Kalman, A New Approach to Linear Filtering and Prediction Problems, Journal of Basic Engineering, 1960.",
+    "C. J. Clopper, E. S. Pearson, The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial, Biometrika, 1934.",
+    "Nghị định 13/2023/NĐ-CP của Chính phủ về bảo vệ dữ liệu cá nhân.",
+    "BDD100K License (bdd-data.berkeley.edu) — điều khoản sử dụng dữ liệu cho nghiên cứu."], 1):
     p = doc.add_paragraph(f"[{i}] {r}"); p.runs[0].font.size = Pt(9.5); p.paragraph_format.space_after = Pt(1)
 
 h("Phụ lục C. Nguồn số liệu", 1)
