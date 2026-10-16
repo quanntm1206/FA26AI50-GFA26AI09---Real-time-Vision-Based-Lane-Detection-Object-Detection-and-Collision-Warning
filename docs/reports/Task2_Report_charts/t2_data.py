@@ -92,6 +92,7 @@ SRC: dict[str, Path] = {
     **{f"gmcs_dev_{v}": HERE / f"ch5_assets/t3_int01/gmc_scale_dev_{v}.json" for v in ("protocol", "W320", "W240")},
     **{f"gmcs_ho_{v}": HERE / f"ch5_assets/t3_int01/gmc_scale_heldout_{v}.json" for v in ("protocol", "W240")},
     "gmcs_cost": HERE / "ch5_assets/t3_int01/gmc_cost_4060.json",
+    "gmcs_filt": HERE / "ch5_assets/t3_int01/gmc_scale_filtered_v1.json",
     "gmcs_int01": HERE / "ch5_assets/t3_int01/gmc_scale_int01_runs.json",
     "h3v2": INX /"fg_rv3_h3v2_a73_20261015/decision_h3v2_v1.json",
     "h3v2_protocol": INX / "fg_rv3_h3v2_a73_20261015/h3v2_protocol_v1.json",

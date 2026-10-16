@@ -955,8 +955,10 @@ para("Tìm tiếp nút cổ chai INT-01: (1) Tắt GMC trên KITTI dev (0000–0
      f"(trước 53), mask ~{sum(x['mask_p50'] for x in _rf) / len(_rf):.0f} (trước 42), lane ~{sum(x['lane_p50'] for x in _rf) / len(_rf):.0f} (trước 35). "
      "INT-01 vẫn FAIL (cần ≥ 29,5 fps). Phần còn lại: GMC ~15 ms/frame, đồng bộ CUDA và letterbox trong Ultralytics; bước tiếp theo là GMC trên ảnh thu nhỏ "
      "và tiền xử lý trên GPU.", size=10)
-_gd = {v: D.J(f"gmcs_dev_{v}")["metrics"] for v in ("protocol", "W320", "W240")}
-_gh = {v: D.J(f"gmcs_ho_{v}")["metrics"] for v in ("protocol", "W240")}
+_gf = D.J("gmcs_filt")  # official TRK-01 metric = metrics_kitti_filtered (TrackEval-style truncation/occlusion/min-height filters)
+_gd = {v: _gf[f"dev_{v}"]["filtered"] for v in ("protocol", "W320", "W240")}
+_gh = {v: _gf[f"heldout_{v}"]["filtered"] for v in ("protocol", "W240")}
+_gu = {v: _gf[f"heldout_{v}"]["own_unfiltered"] for v in ("protocol", "W240")}
 _gc = D.J("gmcs_cost")
 _gr = D.J("gmcs_int01")
 table("GMC của BoT-SORT trên ảnh thu nhỏ (khoá protocol trước; chọn trên KITTI dev, xác nhận 1 lần trên held-out). "
@@ -973,7 +975,8 @@ para(f"Thu nhỏ GMC giảm chi phí tracker {_gc['protocol_ds2']['p50_ms'] - _g
      f"{_gh['protocol']['ID_switches']}) → không đạt luật chọn, giữ GMC như protocol. Đây là ví dụ chọn cấu hình trên tập dev nhỏ (11 chuỗi) bị quá khớp. "
      f"INT-01 với W240: {', '.join(f'{v:.1f}' for v in _w240)} fps; lượt cao bất thường có MỌI model nhanh hơn ~25% (kể cả lane và depth, không liên quan GMC), "
      "tức do trạng thái nguồn/nhiệt của laptop chứ không do cấu hình — độ trôi giữa các lượt trên laptop lớn, cần ghi công suất/nhiệt khi đo. "
-     "Ghi chú: IDF1 held-out của protocol ở đây (đo lại cùng code với biến thể) thấp hơn số TRK-01 0,717 đã báo; nguyên nhân chưa rõ, cần kiểm lại.", size=10)
+     f"Bảng dùng metric chính thức của TRK-01 (lọc truncation/occlusion/chiều cao kiểu TrackEval); đo lại protocol cho đúng {_gh['protocol']['IDF1']:.4f} như số đã báo. "
+     f"Không lọc (evaluator riêng, mọi box) thì IDF1 held-out thấp hơn ({_gu['protocol']['IDF1']:.3f} protocol, {_gu['W240']['IDF1']:.3f} W240) nhưng kết luận giống nhau.", size=10)
 
 # ================================================================= V (kết luận)
 page_break()
