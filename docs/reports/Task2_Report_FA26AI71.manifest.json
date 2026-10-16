@@ -1,6 +1,6 @@
 {
  "schema": "fa26ai71-task2-report-manifest-v1",
- "created_utc": "2026-10-16T04:33:26.189167+00:00",
+ "created_utc": "2026-10-16T07:46:21.056660+00:00",
  "docx": "..\\Task2_Report_FA26AI71.docx",
  "manual_metric_entry": false,
  "figures": {
@@ -39,7 +39,7 @@
   "c5_f_g5": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\lane_events\\g5_parity_before_after.png",
   "c5_g_d4": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\figures\\c5_g_d4.png"
  },
- "tables": 36,
+ "tables": 38,
  "figure_count": 34,
  "sources": {
   "lane_matrix": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\Phân chia\\Quân\\evidence\\BASELINE_STATUS_MATRIX.csv",
@@ -117,6 +117,11 @@
   "gmcs_filt": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_int01\\gmc_scale_filtered_v1.json",
   "spd_runs": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_int01\\speedup_int01_runs.json",
   "spd_eq": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_int01\\speedup_eq_check_v1.json",
+  "pc_on_phone": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_phone_vs_pc\\pc_deploy_on_phone_set_v1.json",
+  "ttc_x_v6": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_ttc\\ttc_extra_v6.json",
+  "ttc_x_sg": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_ttc\\ttc_extra_safegap.json",
+  "fusion_abl": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_fusion\\fusion_ablation_v1.json",
+  "proto_tl": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\protocol_timeline_v1.json",
   "gmcs_int01": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_int01\\gmc_scale_int01_runs.json",
   "h3v2": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\fg_rv3_h3v2_a73_20261015\\decision_h3v2_v1.json",
   "h3v2_protocol": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\fg_rv3_h3v2_a73_20261015\\h3v2_protocol_v1.json",
