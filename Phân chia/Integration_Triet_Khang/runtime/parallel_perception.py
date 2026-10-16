@@ -287,8 +287,28 @@ def run_parallel_stream(
 
 
 
+_RGB_TO_BGR_LOCK = threading.Lock()
+_RGB_TO_BGR_CACHE_SRC: np.ndarray | None = None
+_RGB_TO_BGR_CACHE_BGR: np.ndarray | None = None
+
+
 def _rgb_to_bgr(img: np.ndarray) -> np.ndarray:
-    return np.ascontiguousarray(img[..., ::-1])
+    """Convert RGB→BGR once per frame object.
+
+    Callers must not modify the returned array: it may be a shared single-entry
+    cache hit across object/mask/lane workers on the same input object.
+    """
+    global _RGB_TO_BGR_CACHE_SRC, _RGB_TO_BGR_CACHE_BGR
+    with _RGB_TO_BGR_LOCK:
+        if _RGB_TO_BGR_CACHE_SRC is not None and img is _RGB_TO_BGR_CACHE_SRC:
+            return _RGB_TO_BGR_CACHE_BGR  # type: ignore[return-value]
+        if img.ndim == 3 and img.shape[-1] == 3 and img.dtype == np.uint8:
+            out = cv2.cvtColor(img, cv2.COLOR_RGB2BGR)
+        else:
+            out = np.ascontiguousarray(img[..., ::-1])
+        _RGB_TO_BGR_CACHE_SRC = img
+        _RGB_TO_BGR_CACHE_BGR = out
+        return out
 
 
 def make_object_backend(

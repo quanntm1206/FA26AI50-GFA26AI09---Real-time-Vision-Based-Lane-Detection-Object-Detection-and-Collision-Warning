@@ -1,0 +1,21 @@
+{
+ "schema": "quan-bootstrap-ci-v1",
+ "metrics_sha256": "ceff67eaf8cade3ac1157efcc8fb9e6cef13e4713cf579e56fee9cb25b0ff0a2",
+ "n_boot": 2000,
+ "seed": 17,
+ "unit": "episode",
+ "ci95": {
+  "f1": [
+   0.6439956087287718,
+   0.9199534050179211
+  ],
+  "coverage": [
+   0.8491983506834611,
+   0.9491320526561828
+  ],
+  "stay_fp": [
+   0.0,
+   0.09434240716401951
+  ]
+ }
+}

@@ -1,0 +1,104 @@
+{
+ "schema": "ttc-fcw-carla-eval-v1",
+ "dataset": "v6",
+ "episodes": 30,
+ "runs": {
+  "ep000_ClearNoon_40kmh_x0.8_tt": "20261014T094730Z_par_ep000_ClearNoon_40kmh_x0_p1v6",
+  "ep001_WetCloudyNoon_40kmh_x1.6_tt": "20261014T094836Z_par_ep001_WetCloudyNoon_40kmh_x1_p1v6",
+  "ep002_ClearNoon_70kmh_x0.8_tt": "20261014T094930Z_par_ep002_ClearNoon_70kmh_x0_p1v6",
+  "ep004_ClearNoon_40kmh_x0.8_mkz_2020": "20261014T095114Z_par_ep004_ClearNoon_40kmh_x0_p1v6",
+  "ep005_WetCloudyNoon_40kmh_x1.6_mkz_2020": "20261014T095206Z_par_ep005_WetCloudyNoon_40kmh_x1_p1v6",
+  "ep006_ClearNoon_70kmh_x0.8_mkz_2020": "20261014T095257Z_par_ep006_ClearNoon_70kmh_x0_p1v6",
+  "ep007_WetCloudyNoon_70kmh_x1.6_mkz_2020": "20261014T095348Z_par_ep007_WetCloudyNoon_70kmh_x1_p1v6",
+  "ep008_ClearNoon_40kmh_x0.8_cooper_s_2021": "20261014T095438Z_par_ep008_ClearNoon_40kmh_x0_p1v6",
+  "ep009_WetCloudyNoon_40kmh_x1.6_cooper_s_2021": "20261014T095531Z_par_ep009_WetCloudyNoon_40kmh_x1_p1v6",
+  "ep010_ClearNoon_70kmh_x0.8_cooper_s_2021": "20261014T095623Z_par_ep010_ClearNoon_70kmh_x0_p1v6",
+  "ep011_WetCloudyNoon_70kmh_x1.6_cooper_s_2021": "20261014T095713Z_par_ep011_WetCloudyNoon_70kmh_x1_p1v6",
+  "ep012_ClearNoon_40kmh_x0.8_patrol_2021": "20261014T095804Z_par_ep012_ClearNoon_40kmh_x0_p1v6",
+  "ep013_WetCloudyNoon_40kmh_x1.6_patrol_2021": "20261014T095856Z_par_ep013_WetCloudyNoon_40kmh_x1_p1v6",
+  "ep014_ClearNoon_70kmh_x0.8_patrol_2021": "20261014T095947Z_par_ep014_ClearNoon_70kmh_x0_p1v6",
+  "ep015_WetCloudyNoon_70kmh_x1.6_patrol_2021": "20261014T100038Z_par_ep015_WetCloudyNoon_70kmh_x1_p1v6",
+  "ep016_ClearNoon_40kmh_x0.8_wrangler_rubicon": "20261014T100129Z_par_ep016_ClearNoon_40kmh_x0_p1v6",
+  "ep017_WetCloudyNoon_40kmh_x1.6_wrangler_rubicon": "20261014T100222Z_par_ep017_WetCloudyNoon_40kmh_x1_p1v6",
+  "ep018_ClearNoon_70kmh_x0.8_wrangler_rubicon": "20261014T100314Z_par_ep018_ClearNoon_70kmh_x0_p1v6",
+  "ep020_ClearNoon_40kmh_x0.8_sprinter": "20261014T100455Z_par_ep020_ClearNoon_40kmh_x0_p1v6",
+  "ep021_WetCloudyNoon_40kmh_x1.6_sprinter": "20261014T100548Z_par_ep021_WetCloudyNoon_40kmh_x1_p1v6",
+  "ep022_ClearNoon_70kmh_x0.8_sprinter": "20261014T100640Z_par_ep022_ClearNoon_70kmh_x0_p1v6",
+  "ep023_WetCloudyNoon_70kmh_x1.6_sprinter": "20261014T100732Z_par_ep023_WetCloudyNoon_70kmh_x1_p1v6",
+  "ep024_ClearNoon_40kmh_x0.8_t2_2021": "20261014T100822Z_par_ep024_ClearNoon_40kmh_x0_p1v6",
+  "ep025_WetCloudyNoon_40kmh_x1.6_t2_2021": "20261014T100914Z_par_ep025_WetCloudyNoon_40kmh_x1_p1v6",
+  "ep026_ClearNoon_70kmh_x0.8_t2_2021": "20261014T101007Z_par_ep026_ClearNoon_70kmh_x0_p1v6",
+  "ep027_WetCloudyNoon_70kmh_x1.6_t2_2021": "20261014T101100Z_par_ep027_WetCloudyNoon_70kmh_x1_p1v6",
+  "ep028_ClearNoon_40kmh_x0.8_carlacola": "20261014T101150Z_par_ep028_ClearNoon_40kmh_x0_p1v6",
+  "ep029_WetCloudyNoon_40kmh_x1.6_carlacola": "20261014T101243Z_par_ep029_WetCloudyNoon_40kmh_x1_p1v6",
+  "ep030_ClearNoon_70kmh_x0.8_carlacola": "20261014T101333Z_par_ep030_ClearNoon_70kmh_x0_p1v6",
+  "ep031_WetCloudyNoon_70kmh_x1.6_carlacola": "20261014T101426Z_par_ep031_WetCloudyNoon_70kmh_x1_p1v6"
+ },
+ "results": {
+  "ttc": {
+   "n_gt_le_10s": 1501,
+   "coverage": 0.4423717521652232,
+   "mae_s": 8.494770977908992,
+   "median_abs_s": 2.295486699742592,
+   "bands": {
+    "0-10m": {
+     "n": 2,
+     "mae_s": 6.537116963849616
+    },
+    "10-20m": {
+     "n": 409,
+     "mae_s": 6.5825082161340704
+    },
+    "20-30m": {
+     "n": 186,
+     "mae_s": 11.49019678199908
+    },
+    "30-50m": {
+     "n": 56,
+     "mae_s": 13.67229800582305
+    }
+   }
+  },
+  "warn_ttc_lt_3.0s": {
+   "frames_gt_pos": 28,
+   "tp": 0,
+   "fp": 21,
+   "fn": 28,
+   "precision": 0.0,
+   "recall": 0.0,
+   "events": 10,
+   "events_detected": 0,
+   "event_recall": 0.0,
+   "lead_time_s_median": null
+  },
+  "warn_ttc_lt_2.0s": {
+   "frames_gt_pos": 0,
+   "tp": 0,
+   "fp": 21,
+   "fn": 0,
+   "precision": 0.0,
+   "recall": null,
+   "events": 0,
+   "events_detected": 0,
+   "event_recall": null,
+   "lead_time_s_median": null
+  },
+  "false_alarm_frames_per_min": 1.105263157894737,
+  "frames": 11400,
+  "frames_with_any_prediction": 9700
+ },
+ "ci95_by_episode": {
+  "ttc_mae_s": [
+   5.947610347949342,
+   11.239544955490613
+  ],
+  "recall_3s": [
+   0.0,
+   0.0
+  ],
+  "precision_3s": [
+   0.0,
+   0.0
+  ]
+ }
+}
