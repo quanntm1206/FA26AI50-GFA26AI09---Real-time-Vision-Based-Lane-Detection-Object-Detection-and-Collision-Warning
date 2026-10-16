@@ -1,6 +1,6 @@
 {
  "schema": "fa26ai71-task2-report-manifest-v1",
- "created_utc": "2026-10-16T20:19:20.431296+00:00",
+ "created_utc": "2026-10-16T20:38:16.297250+00:00",
  "docx": "..\\Task2_Report_FA26AI71.docx",
  "manual_metric_entry": false,
  "figures": {
@@ -139,7 +139,7 @@
   "fa_2def": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_fcw_gate\\fa_two_defs_v1.json",
   "fcw_lead": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_fcw_lead\\lead_grid_dev_v1.json",
   "lap_abab": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_int01\\laptop_abab_gate_v1.json",
-  "crash_sum": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_crash\\crash_summary_v1.json",
+  "crash_sum": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_crash\\crash_summary_v2.json",
   "crash_cal": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_crash\\brake_calib_v1.json",
   "a73_fa_dev": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_fcw_a73\\dev_lead_coverage_v1.json",
   "a73_fa_on": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_fcw_a73\\onsets_fcwa73v2.json",

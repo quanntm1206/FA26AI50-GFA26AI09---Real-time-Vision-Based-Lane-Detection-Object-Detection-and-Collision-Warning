@@ -116,7 +116,7 @@ SRC: dict[str, Path] = {
     "fa_2def": HERE / "ch5_assets/t3_fcw_gate/fa_two_defs_v1.json",
     "fcw_lead": HERE / "ch5_assets/t3_fcw_lead/lead_grid_dev_v1.json",
     "lap_abab": HERE / "ch5_assets/t3_int01/laptop_abab_gate_v1.json",
-    "crash_sum": HERE / "ch5_assets/t3_crash/crash_summary_v1.json",
+    "crash_sum": HERE / "ch5_assets/t3_crash/crash_summary_v2.json",
     "crash_cal": HERE / "ch5_assets/t3_crash/brake_calib_v1.json",
     "a73_fa_dev": HERE / "ch5_assets/t3_fcw_a73/dev_lead_coverage_v1.json",
     "a73_fa_on": HERE / "ch5_assets/t3_fcw_a73/onsets_fcwa73v2.json",
