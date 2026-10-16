@@ -1011,7 +1011,9 @@ table("Chọn luật cảnh báo sớm hơn trên DEV (tập FCW v1 cho thời �
         f"{g['fa_frames_per_min']:.2f}" + (" (vượt)" if g["fa_frames_per_min"] > 0.2 else "")] for g in _wg["grid"]], [2.4, 2.2, 2.0, 2.0, 2.8, 2.8], fs=8)
 para(f"Luật được chọn: {_wg['selected']['estimator'].split('_')[0]}, ngưỡng {_wg['selected']['threshold_s']:.1f} s, debounce {_wg['selected']['debounce']} frame — "
      f"{_wg['selected']['warned_ge_2.0s']}/{_wg['selected']['events']} sự kiện được báo khi TTC ≥ 2 s (luật cũ 3/51), báo sai {_wg['selected']['fa_frames_per_min']:.2f}/phút khi lái bám xe. "
-     "Vì chọn trên dev, kết quả trên chưa phải bằng chứng; luật này được chấm MỘT lần trên tập FCW v2 mới (spawn point, mẫu xe, seed mới; protocol khoá trước, commit b4af2d0).", size=10)
+     "Vì chọn trên dev, kết quả trên chưa phải bằng chứng; luật này được chấm MỘT lần trên tập FCW v2 mới (mẫu xe dẫn và seed mới; protocol khoá trước, commit b4af2d0). Đính chính: protocol v2 ghi cả 'spawn point mới' "
+     "(route_skip_first 40), nhưng code capture FCW không đọc tham số này, nên v1 và v2 xuất phát ở CÙNG 4 vị trí trên Town04 (đã kiểm bằng ảnh frame đầu ep000); "
+     "lỗi được phát hiện tối 16/10 khi dựng tập báo sai held-out.", size=10)
 _wt = D.J("warn_test")
 _pr, _ol = _wt["pre_registered_rule"], _wt["old_rule"]
 table("Kết quả TEST trên tập FCW v2 (51 tình huống mới, chấm một lần): luật chọn trước so với luật cũ.",
@@ -1022,7 +1024,8 @@ table("Kết quả TEST trên tập FCW v2 (51 tình huống mới, chấm một
         f"{_pr['median_gt_ttc_at_warning_s']:.2f} s", f"{_pr['fa_frames_per_min']:.2f}"]], [5.0, 1.8, 1.6, 1.6, 2.8, 3.0], fs=8.5)
 para(f"Cải thiện được giữ trên tập test mới: {_pr['warned_ge_2.0s']}/{_pr['events']} tình huống được cảnh báo khi TTC thật ≥ 2 s (luật cũ {_ol['warned_ge_2.0s']}/{_ol['events']}), "
      f"TTC trung vị lúc cảnh báo {_pr['median_gt_ttc_at_warning_s']:.1f} s. Giới hạn: (1) tỉ lệ báo sai vẫn ước lượng trên CHÍNH v6 + safegap đã dùng lúc chọn luật, nên chưa phải số "
-     "held-out; (2) chỉ CARLA, một map, xe con/van, không người đi bộ, xe máy hay cảnh đông; (3) vẫn còn khoảng 1/3 tình huống cảnh báo khi TTC < 2 s, chủ yếu khi xe trước phanh gấp. "
+     "held-out; (2) chỉ CARLA, một map, xe con/van, không người đi bộ, xe máy hay cảnh đông; (3) vẫn còn khoảng 1/3 tình huống cảnh báo khi TTC < 2 s, chủ yếu khi xe trước phanh gấp; "
+     "(4) v2 dùng cùng đoạn đường xuất phát với v1 (xem đính chính trên), nên v2 chỉ held-out về mẫu xe và seed, không về vị trí. "
      "Luật mới đã được đưa vào runtime (đoạn dưới).", size=10)
 from scipy.stats import beta as _beta
 _bci = lambda k, n: (_beta.ppf(0.025, k, n - k + 1) if k else 0.0, _beta.ppf(0.975, k + 1, n - k) if k < n else 1.0)
@@ -1047,6 +1050,21 @@ para(f"Chạy lại cả {_r51['events']} tình huống FCW v2 qua runtime thậ
      f"{_r51['median_gt_ttc_at_warning_s']:.2f} s (offline {_pr['median_gt_ttc_at_warning_s']:.2f} s). Runtime bỏ {_r51['dropped_frames_total']}/{_r51['frames_total']} frame; "
      f"{_r51['episodes_with_drop_in_last_1.5s']}/{_r51['events']} tình huống có bỏ frame trong 1.5 s cuối, nhưng kết quả gần như không đổi ở mức bỏ frame này. "
      "Trên máy FINAL RTX 4060 pipeline chỉ ~24 fps với nguồn 30 fps (INT-01 FAIL), nên con số này chưa được kiểm ở điều kiện bỏ frame nhiều hơn.", size=10)
+_as, _ad, _ao, _al = D.J("a73_fa_san"), D.J("a73_fa_dev"), D.J("a73_fa_on")["clips"], D.J("a73_fa_lab")["totals"]
+_as_fr = sum(v["frames"] for v in _as.values()); _as_ld = sum(v["frames_with_lead"] for v in _as.values())
+_ad_fr = sum(v["frames"] for v in _ad.values()); _ad_ld = sum(v["frames_with_corridor_lead"] for v in _ad.values())
+_ao_fr = sum(c["fused_frames"] for c in _ao); _ao_ld = sum(c["frames_with_lead"] for c in _ao)
+para("Báo sai trên đường thật (A73, held-out). Lượt 1 (protocol khoá trước, 3 clip × 10 phút, lái bình thường, 10 Hz) cho 0 cảnh báo — nhưng đó KHÔNG phải kết quả tốt: "
+     f"{_as_ld}/{_as_fr} frame có xe dẫn, vì trên A73 hook đánh dấu mọi track lane_relation = UNKNOWN (camera profile A73 có calibration_valid = false) nên luật "
+     "không bao giờ có đối tượng để cảnh báo. Nhóm thêm nguồn xe dẫn dự phòng (cờ --fcw-lead-source lane+corridor, mặc định tắt, commit a85005b): khi làn UNKNOWN, dùng "
+     f"track được corridor ego gán bin 'ego' — không tham số mới, luật E4/3.5 s/2 giữ nguyên; trên 3 clip của lượt 1 (nay là dev, chỉ đo độ phủ) có xe dẫn ở {_ad_ld}/{_ad_fr} frame. "
+     f"Lượt 2 trên 3 clip MỚI (protocol v2 khoá trước): xe dẫn ở {_ao_ld}/{_ao_fr} frame, {_al['onsets']} lần bắt đầu cảnh báo trong {_al['minutes']:.0f} phút. "
+     f"Xem bằng mắt từng lần (frame cảnh báo và 1 s trước, có vẽ box xe dẫn): {_al['TRUE_HAZARD']} nguy hiểm thật, {_al['UNCLEAR']} không rõ (tiến tới xe dừng đèn đỏ, xe máy cắt "
+     f"ngang ở giao lộ), {_al['FALSE']} sai — {_al['false_by_category']['FAR']} do xe ở rất xa (box vài chục pixel, tốc độ giãn box bị nhiễu), {_al['false_by_category']['ADJ']} do "
+     f"xe làn bên / ngược chiều / bị vượt bị gán nhầm vào làn ego, {_al['false_by_category']['PARKED']} xe đỗ, {_al['false_by_category']['BESIDE']} xe máy cạnh xe lúc dừng. "
+     f"Tức ≈ {_al['false_onsets_per_10min']:.0f} báo sai / 10 phút, vượt xa ngưỡng khoá trước (≤ 1 / 10 phút) → luật FCW hiện KHÔNG dùng được trên video thật và giữ tắt mặc định. "
+     "Nhãn do Claude gán (một người, chưa có người thứ hai). Hướng sửa cho Task 3 (sẽ chọn trên dev, kiểm trên tập mới): chỉ cảnh báo khi box đủ lớn / khoảng cách đủ gần, "
+     "yêu cầu xe dẫn ổn định qua nhiều frame trước khi tin TTC, và sửa calibration A73 để hook gán làn được.", size=10)
 _fz = D.J("fusion_abl")["splits"]
 table("Khoảng cách từng cue và biến thể fusion trên KITTI tracking (tính lại offline từ output runtime; chọn trên 0000–0010, xác nhận 0011–0017, "
       "báo cáo 0018–0020). AbsRel (thấp = tốt).",
@@ -1185,6 +1203,7 @@ for b, t in [("Quy trình đánh giá. ", "Một số kết quả là post-hoc, 
              ("Cảnh báo va chạm. ", "Trên tập FCW mô phỏng, luật chọn trước báo kịp (TTC ≥ 2 s) 34/51 tình huống held-out; còn lại báo muộn, nhất là khi xe trước phanh gấp (mục 4.9); "
                                    "kết quả chỉ trên CARLA (một map, ba mẫu xe, không có người đi bộ/xe máy) và chưa có ground truth TTC trên đường thật. "
                                    "Thời điểm cảnh báo đo offline trên mọi frame; runtime thật bỏ frame khi chậm, nên ở < 30 fps cảnh báo có thể muộn hơn. "
+                                   "Trên video thật A73 luật này báo sai ≈ 23 lần / 10 phút (mục 4.9), nên chưa dùng được ngoài mô phỏng. "
                                    "Khoảng cách sau fusion còn kém dùng riêng kích thước xe trên KITTI. Hệ thống vì vậy chỉ hiển thị, chưa bật cảnh báo mặc định."),
              ("Real-time. ", "Chưa đạt 30 fps 1080p trên máy đích RTX 4060 (INT-01 FAIL, ~24 fps sau tối ưu ở mục 4.9) và trên điện thoại (~2,6 fps). Từng model thì đạt (detector TensorRT @960 "
                             "p95 < 8 ms); phần chậm là xử lý Python phía CPU khi ghép 4 worker (mục 4.7)."),

@@ -1,0 +1,32 @@
+{
+ "20261004_090054": {
+  "frames": 5944,
+  "frames_with_lead": 0,
+  "frames_with_ttc": 0,
+  "ttc_lt_5s": 0,
+  "ttc_lt_3.5s": 0,
+  "ttc_p05": null,
+  "lowest": [],
+  "distinct_leads": 0
+ },
+ "20261004_100056": {
+  "frames": 5989,
+  "frames_with_lead": 0,
+  "frames_with_ttc": 0,
+  "ttc_lt_5s": 0,
+  "ttc_lt_3.5s": 0,
+  "ttc_p05": null,
+  "lowest": [],
+  "distinct_leads": 0
+ },
+ "20261004_122655": {
+  "frames": 6000,
+  "frames_with_lead": 0,
+  "frames_with_ttc": 0,
+  "ttc_lt_5s": 0,
+  "ttc_lt_3.5s": 0,
+  "ttc_p05": null,
+  "lowest": [],
+  "distinct_leads": 0
+ }
+}
