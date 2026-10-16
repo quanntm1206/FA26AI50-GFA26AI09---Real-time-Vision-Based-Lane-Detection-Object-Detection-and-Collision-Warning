@@ -1040,7 +1040,13 @@ _fr_drop = sum(1 for e in _frc if e["fused_frames"] < e["gt_frames"])
 para(f"Đưa vào runtime: luật trên được cài thành cờ --fcw-scale (mặc định tắt; commit b05b34d, merge sang 3 nhánh máy, gate 271 passed), ghi "
      f"parallel/fcw_frames.jsonl mỗi frame. Kiểm trên {len(_frc)} tình huống FCW v2 chạy lại qua runtime: TTC khớp scorer offline tới 1e-6 cho tới frame đầu tiên bị "
      f"bỏ; {_fr_drop}/{len(_frc)} tình huống có bỏ frame và lệch bắt đầu đúng tại frame đó (runtime dùng dt thật, scorer dùng 0.1 s cố định), tình huống không bỏ frame "
-     f"khớp hoàn toàn; cảnh báo khớp {_fr_n - _fr_w}/{_fr_n} frame. Cờ chưa bật mặc định vì báo sai chưa được đo trên dữ liệu held-out và trên video thật.", size=10)
+     f"khớp hoàn toàn; cảnh báo khớp {_fr_n - _fr_w}/{_fr_n} frame.", size=10)
+_r51 = D.J("fcw_rt51")
+para(f"Chạy lại cả {_r51['events']} tình huống FCW v2 qua runtime thật (nhịp 10 fps, bỏ frame khi bận; PC RTX 5060 Ti): {_r51['warned']}/{_r51['events']} được cảnh báo, "
+     f"{_r51['warned_ge_2.0s']}/{_r51['events']} khi TTC thật ≥ 2 s (offline {_pr['warned_ge_2.0s']}), {_r51['warned_ge_1.5s']}/{_r51['events']} khi ≥ 1.5 s, TTC trung vị lúc cảnh báo "
+     f"{_r51['median_gt_ttc_at_warning_s']:.2f} s (offline {_pr['median_gt_ttc_at_warning_s']:.2f} s). Runtime bỏ {_r51['dropped_frames_total']}/{_r51['frames_total']} frame; "
+     f"{_r51['episodes_with_drop_in_last_1.5s']}/{_r51['events']} tình huống có bỏ frame trong 1.5 s cuối, nhưng kết quả gần như không đổi ở mức bỏ frame này. "
+     "Trên máy FINAL RTX 4060 pipeline chỉ ~24 fps với nguồn 30 fps (INT-01 FAIL), nên con số này chưa được kiểm ở điều kiện bỏ frame nhiều hơn.", size=10)
 _fz = D.J("fusion_abl")["splits"]
 table("Khoảng cách từng cue và biến thể fusion trên KITTI tracking (tính lại offline từ output runtime; chọn trên 0000–0010, xác nhận 0011–0017, "
       "báo cáo 0018–0020). AbsRel (thấp = tốt).",
