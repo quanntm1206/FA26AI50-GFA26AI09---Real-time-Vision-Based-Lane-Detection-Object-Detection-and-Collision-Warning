@@ -215,7 +215,7 @@ for txt, sz, b in (("ĐỒ ÁN FA26AI71", 12, True),
                    ("BÁO CÁO TASK 2 — DATA PIPELINE · BASELINE · PROPOSED METHOD · TÍNH KHẢ THI", 13, False),
                    ("Nhóm: Nguyễn Trần Minh Quân (Lane, tích hợp) · Triết (Detection/Tracking) · Khang (Metric depth/TTC)", 11, False),
                    ("Trạng thái 16/10: phát hiện làn, vật thể và khoảng cách chạy end-to-end; cảnh báo va chạm bắt đủ tình huống va chạm mô phỏng nhưng mới 34/51 "
-                    "được báo kịp (TTC ≥ 2 s) với luật cải tiến, chưa đưa vào runtime (mục 4.9); CHƯA real-time 30 fps trên máy đích — tên đề tài là mục tiêu, chưa phải kết quả", 10, True),
+                    "được báo kịp (TTC ≥ 2 s) với luật cải tiến, đã có trong runtime dưới cờ tuỳ chọn, mặc định tắt (mục 4.9); CHƯA real-time 30 fps trên máy đích — tên đề tài là mục tiêu, chưa phải kết quả", 10, True),
                    (f"Số liệu chốt ngày {datetime.now().strftime('%Y-%m-%d')} · mọi số đọc trực tiếp từ file kết quả", 10, False)):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run(txt); r.font.size = Pt(sz); r.bold = b
 figure("a_architecture", 16.5)
@@ -245,7 +245,7 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      f"bộ ước lượng TTC chọn trước bắt được {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']} không báo sai, "
      f"nhưng cảnh báo muộn: TTC thật trung vị lúc cảnh báo {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['median_gt_ttc_at_warning_s']:.1f} s, chỉ "
      f"{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned_at_gt_ttc_ge_2.0s']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']} sự kiện được báo khi TTC ≥ 2 s; "
-     f"luật cảnh báo sớm hơn chọn trên dev đạt {D.J('warn_test')['pre_registered_rule']['warned_ge_2.0s']}/51 trên tập test FCW mới — chưa đưa vào runtime, chưa bật cảnh báo; "
+     f"luật cảnh báo sớm hơn chọn trên dev đạt {D.J('warn_test')['pre_registered_rule']['warned_ge_2.0s']}/51 trên tập test FCW mới — đã đưa vào runtime dưới cờ --fcw-scale (mặc định tắt), chưa bật mặc định; "
      "trên KITTI khoảng cách sau fusion "
      f"(AbsRel {f3(ev[max(ev)]['range']['fused_m']['abs_rel'])}) còn kém dùng riêng kích thước xe ({f3(ev[max(ev)]['range']['size_m']['abs_rel'])}) vì ground cue (giả định đường phẳng) hỏng trên các chuỗi KITTI 0011–0020; khuyến nghị dùng riêng size cue (mục 4.9). "
      f"CLRNet int8 cho điện thoại (head giữ fp32) đạt F1 CULane test {D.J('int8_dec')['test_f1']:.4f} so với fp32 {D.J('int8_dec')['fp32_test_f1_reference']:.4f}, "
@@ -280,7 +280,7 @@ rows.append(["Cảnh báo va chạm · tập FCW CARLA (51 tình huống va ch�
              f"≥ 2 s chỉ {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned_at_gt_ttc_ge_2.0s']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']}", "FAIL (cảnh báo muộn, mục 4.9)"])
 rows.append(["Cảnh báo va chạm · luật sớm hơn, tập TEST FCW v2", f"≥ 2 s: {D.J('warn_test')['pre_registered_rule']['warned_ge_2.0s']}/51 · TTC lúc cảnh báo "
              f"{D.J('warn_test')['pre_registered_rule']['median_gt_ttc_at_warning_s']:.1f} s · báo sai {D.J('warn_test')['pre_registered_rule']['fa_frames_per_min']:.2f}/phút",
-             "Một phần (chưa vào runtime)"])
+             "Một phần (runtime: cờ tuỳ chọn)"])
 rows += [
     ["Prototype v1 · D1 PC live (phone làm camera)", f"{d5['d1']['fps_out']:.1f} fps · e2e p50 {d5['d1']['e2e_ms_p50']:.0f} / p95 {d5['d1']['e2e_ms_p95']:.0f} ms", "PROVISIONAL"],
     ["Validation v1 / v2 (protocol khoá trước)", f"v1 {n_v1_pass}/{n_v1} gate · v2 {n_v2_pass}/{len(v2_rows)} gate", "Một phần (còn FAIL parity)"],
@@ -1011,7 +1011,14 @@ table("Kết quả TEST trên tập FCW v2 (51 tình huống mới, chấm một
 para(f"Cải thiện được giữ trên tập test mới: {_pr['warned_ge_2.0s']}/{_pr['events']} tình huống được cảnh báo khi TTC thật ≥ 2 s (luật cũ {_ol['warned_ge_2.0s']}/{_ol['events']}), "
      f"TTC trung vị lúc cảnh báo {_pr['median_gt_ttc_at_warning_s']:.1f} s. Giới hạn: (1) tỉ lệ báo sai vẫn ước lượng trên CHÍNH v6 + safegap đã dùng lúc chọn luật, nên chưa phải số "
      "held-out; (2) chỉ CARLA, một map, xe con/van, không người đi bộ, xe máy hay cảnh đông; (3) vẫn còn khoảng 1/3 tình huống cảnh báo khi TTC < 2 s, chủ yếu khi xe trước phanh gấp. "
-     "Luật mới chưa được đưa vào runtime (đề xuất cho Task 3).", size=10)
+     "Luật mới đã được đưa vào runtime (đoạn dưới).", size=10)
+_frc = D.J("fcw_rtchk")["episodes"]
+_fr_n = sum(e["fused_frames"] for e in _frc); _fr_w = sum(e["warn_differ"] for e in _frc)
+_fr_drop = sum(1 for e in _frc if e["fused_frames"] < e["gt_frames"])
+para(f"Đưa vào runtime: luật trên được cài thành cờ --fcw-scale (mặc định tắt; commit b05b34d, merge sang 3 nhánh máy, gate 271 passed), ghi "
+     f"parallel/fcw_frames.jsonl mỗi frame. Kiểm trên {len(_frc)} tình huống FCW v2 chạy lại qua runtime: TTC khớp scorer offline tới 1e-6 cho tới frame đầu tiên bị "
+     f"bỏ; {_fr_drop}/{len(_frc)} tình huống có bỏ frame và lệch bắt đầu đúng tại frame đó (runtime dùng dt thật, scorer dùng 0.1 s cố định), tình huống không bỏ frame "
+     f"khớp hoàn toàn; cảnh báo khớp {_fr_n - _fr_w}/{_fr_n} frame. Cờ chưa bật mặc định vì báo sai chưa được đo trên dữ liệu held-out và trên video thật.", size=10)
 _fz = D.J("fusion_abl")["splits"]
 table("Khoảng cách từng cue và biến thể fusion trên KITTI tracking (tính lại offline từ output runtime; chọn trên 0000–0010, xác nhận 0011–0017, "
       "báo cáo 0018–0020). AbsRel (thấp = tốt).",

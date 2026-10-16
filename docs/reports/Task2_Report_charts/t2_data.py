@@ -105,6 +105,7 @@ SRC: dict[str, Path] = {
     "procs_gate": HERE / "ch5_assets/t3_int01/pc_procs_abab_gate_v2.json",
     "warn_grid": HERE / "ch5_assets/t3_ttc/warn_rule_grid_dev_v1.json",
     "warn_test": HERE / "ch5_assets/t3_ttc/warn_rule_test_result_v1.json",
+    "fcw_rtchk": HERE / "ch5_assets/t3_ttc/fcw_runtime_check_v1.json",
     "ttc_v2d": HERE / "ch5_assets/t3_ttc/ttc_v2_v6_dev.json",
     "ttc_v2t": HERE / "ch5_assets/t3_ttc/ttc_v2_safegap_test.json",
     "fcw_v2": HERE / "ch5_assets/t3_ttc/ttc_v2_fcw1.json",
