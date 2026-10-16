@@ -10,7 +10,9 @@ from typing import Any
 
 import numpy as np
 
-_LEAD_SOURCES = frozenset({"lane", "lane+corridor"})
+_LEAD_SOURCES = frozenset({"lane", "lane+corridor", "lane+corridor-strict"})
+_STRICT_OVERLAP_EGO = 0.5
+_STRICT_LATERAL_M = 1.0
 
 
 def lead(
@@ -59,6 +61,59 @@ def _lead_source_used(row: dict[str, Any] | None) -> str | None:
     ).get("in_ego_path"):
         return "lane"
     return "corridor"
+
+
+def _assignment_is_strict_ego(assignment: dict[str, Any]) -> bool:
+    if assignment.get("bin") != "ego":
+        return False
+    overlap = assignment.get("overlap_ego")
+    lat = assignment.get("lateral_offset_from_center_m")
+    if overlap is None or lat is None:
+        return False
+    return float(overlap) >= _STRICT_OVERLAP_EGO and abs(float(lat)) <= _STRICT_LATERAL_M
+
+
+def _bins_from_assignments(
+    assignments: dict[str, Any] | None,
+    *,
+    strict: bool,
+) -> dict[str, str] | None:
+    """Convert full corridor assignment dicts to bin map for ``lead``."""
+    if assignments is None:
+        return None
+    out: dict[str, str] = {}
+    for tid, a in assignments.items():
+        if not isinstance(a, dict):
+            continue
+        b = a.get("bin")
+        if b is None:
+            continue
+        tid_s = str(tid)
+        if strict:
+            if _assignment_is_strict_ego(a):
+                out[tid_s] = "ego"
+            else:
+                out[tid_s] = str(b) if b != "ego" else "outside"
+        else:
+            out[tid_s] = str(b)
+    return out
+
+
+def _resolve_corridor_bins(
+    lead_source: str,
+    corridor_bins: dict[str, str] | None,
+    corridor_assignments: dict[str, Any] | None,
+) -> dict[str, str] | None:
+    if lead_source == "lane":
+        return None
+    if lead_source == "lane+corridor":
+        if corridor_assignments is not None:
+            return _bins_from_assignments(corridor_assignments, strict=False)
+        return corridor_bins
+    # lane+corridor-strict
+    if corridor_assignments is not None:
+        return _bins_from_assignments(corridor_assignments, strict=True)
+    return {}
 
 
 class FcwScale:
@@ -136,9 +191,10 @@ class FcwScale:
         track_row: dict[str, Any] | None,
         risk_rows: list[dict[str, Any]] | None,
         corridor_bins: dict[str, str] | None = None,
+        corridor_assignments: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         ts = int(timestamp_ns)
-        bins = corridor_bins if self.lead_source == "lane+corridor" else None
+        bins = _resolve_corridor_bins(self.lead_source, corridor_bins, corridor_assignments)
         ld = lead(risk_rows, bins)
         tid = str(ld["track_id"]) if ld is not None else None
         used = _lead_source_used(ld)

@@ -789,9 +789,12 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     )
     ap.add_argument(
         "--fcw-lead-source",
-        choices=("lane", "lane+corridor"),
+        choices=("lane", "lane+corridor", "lane+corridor-strict"),
         default="lane",
-        help="lead selection for --fcw-scale: lane relation/in_ego_path only, or also ego-corridor bins",
+        help=(
+            "lead selection for --fcw-scale: lane relation/in_ego_path only, "
+            "also ego-corridor bins, or strict ego (overlap>=0.5 and |lat|<=1m)"
+        ),
     )
     ap.add_argument("--stale-ms", type=float, default=PR.STALE_MS_DEFAULT)
     ap.add_argument(
@@ -1044,6 +1047,7 @@ def _make_on_fused(
 
         corridor_frame = None
         bins = None
+        assignments = None
         if (
             corridor is not None
             and track_history is not None
@@ -1149,12 +1153,31 @@ def _make_on_fused(
                 risk_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             if fcw_scale is not None and fcw_fh is not None:
                 corridor_for_fcw = bins if bins is not None else latest_payload.get("corridor")
+                if assignments is not None:
+                    corridor_assignments = {
+                        str(a["track_id"]): a
+                        for a in assignments
+                        if a.get("track_id") is not None
+                    }
+                else:
+                    cf = latest_payload.get("corridor_frame") or {}
+                    alist = cf.get("assignments") or []
+                    corridor_assignments = (
+                        {
+                            str(a["track_id"]): a
+                            for a in alist
+                            if isinstance(a, dict) and a.get("track_id") is not None
+                        }
+                        if alist
+                        else None
+                    )
                 fcw_row = fcw_scale.update(
                     fid,
                     int(fr.timestamp_ns),
                     track_row,
                     rows or [],
                     corridor_bins=corridor_for_fcw,
+                    corridor_assignments=corridor_assignments,
                 )
                 fcw_fh.write(json.dumps(fcw_row, ensure_ascii=False) + "\n")
         except Exception as exc:  # noqa: BLE001
@@ -1182,13 +1205,14 @@ def _run_cli(argv: list[str] | None = None) -> int:
     if getattr(args, "fcw_scale", False) and not args.fusion_hook:
         print("--fcw-scale requires --fusion-hook", file=sys.stderr)
         return 2
+    _fcw_ls = getattr(args, "fcw_lead_source", "lane")
     if (
         getattr(args, "fcw_scale", False)
-        and getattr(args, "fcw_lead_source", "lane") == "lane+corridor"
+        and _fcw_ls in ("lane+corridor", "lane+corridor-strict")
         and getattr(args, "corridor", "on") == "off"
     ):
         print(
-            "--fcw-lead-source lane+corridor requires an active ego corridor "
+            f"--fcw-lead-source {_fcw_ls} requires an active ego corridor "
             "(refusing --corridor off)",
             file=sys.stderr,
         )
@@ -1369,9 +1393,13 @@ def _run_cli(argv: list[str] | None = None) -> int:
 
         fcw_scale_active = bool(getattr(args, "fcw_scale", False))
         fcw_lead_source = getattr(args, "fcw_lead_source", "lane")
-        if fcw_scale_active and fcw_lead_source == "lane+corridor" and not corridor_active:
+        if (
+            fcw_scale_active
+            and fcw_lead_source in ("lane+corridor", "lane+corridor-strict")
+            and not corridor_active
+        ):
             print(
-                "--fcw-lead-source lane+corridor requires an active ego corridor "
+                f"--fcw-lead-source {fcw_lead_source} requires an active ego corridor "
                 f"(inactive: {corridor_reason or 'unknown'}; need --corridor on with det+lane+camera)",
                 file=sys.stderr,
             )
