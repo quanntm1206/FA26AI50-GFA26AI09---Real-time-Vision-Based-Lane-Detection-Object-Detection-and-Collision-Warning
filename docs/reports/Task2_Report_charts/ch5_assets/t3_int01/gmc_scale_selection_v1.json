@@ -1,0 +1,1 @@
+{"selected": "W240", "rule": "cheapest W with dev IDF1 >= protocol - 0.005 and ID switches <= 1.10 x protocol", "dev": {"protocol": [0.809215, 135], "W320": [0.830147, 88], "W240": [0.835562, 102]}, "decided_before_heldout": true}

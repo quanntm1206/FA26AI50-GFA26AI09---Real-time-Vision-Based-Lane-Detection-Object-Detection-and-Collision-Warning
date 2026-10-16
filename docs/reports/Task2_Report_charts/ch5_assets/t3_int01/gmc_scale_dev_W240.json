@@ -1,0 +1,10 @@
+{
+ "variant": "W240",
+ "split": "dev",
+ "metrics": {
+  "IDF1": 0.835562,
+  "ID_switches": 102,
+  "MOTA": 0.740181,
+  "HOTA": null
+ }
+}

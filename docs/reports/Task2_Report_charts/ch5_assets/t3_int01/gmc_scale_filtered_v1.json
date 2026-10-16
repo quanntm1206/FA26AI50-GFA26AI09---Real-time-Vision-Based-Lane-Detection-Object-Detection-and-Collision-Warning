@@ -1,0 +1,75 @@
+{
+ "dev_protocol": {
+  "filtered": {
+   "IDF1": 0.869779,
+   "MOTA": 0.801998,
+   "ID_switches": 80
+  },
+  "own_unfiltered": {
+   "IDF1": 0.809215,
+   "MOTA": 0.719103,
+   "ID_switches": 135
+  }
+ },
+ "dev_W480": {
+  "filtered": {
+   "IDF1": 0.869779,
+   "MOTA": 0.801998,
+   "ID_switches": 80
+  },
+  "own_unfiltered": {
+   "IDF1": 0.809215,
+   "MOTA": 0.719103,
+   "ID_switches": 135
+  }
+ },
+ "dev_W320": {
+  "filtered": {
+   "IDF1": 0.881925,
+   "MOTA": 0.803842,
+   "ID_switches": 55
+  },
+  "own_unfiltered": {
+   "IDF1": 0.830147,
+   "MOTA": 0.726691,
+   "ID_switches": 88
+  }
+ },
+ "dev_W240": {
+  "filtered": {
+   "IDF1": 0.878944,
+   "MOTA": 0.804327,
+   "ID_switches": 62
+  },
+  "own_unfiltered": {
+   "IDF1": 0.835562,
+   "MOTA": 0.740181,
+   "ID_switches": 102
+  }
+ },
+ "heldout_protocol": {
+  "filtered": {
+   "IDF1": 0.716572,
+   "MOTA": 0.639295,
+   "ID_switches": 239
+  },
+  "own_unfiltered": {
+   "IDF1": 0.695977,
+   "MOTA": 0.604393,
+   "ID_switches": 280
+  }
+ },
+ "heldout_W240": {
+  "filtered": {
+   "IDF1": 0.705167,
+   "MOTA": 0.643233,
+   "ID_switches": 255
+  },
+  "own_unfiltered": {
+   "IDF1": 0.685658,
+   "MOTA": 0.613726,
+   "ID_switches": 310
+  }
+ },
+ "selection_on_filtered_metric": "W240"
+}

@@ -247,8 +247,9 @@ def fig_phone_vs_pc(d):
         axs[2].text(f["fps"] + 0.4, i, f"{f['fps']:.1f}", va="center", fontsize=6.4, color=F.INK2)
     axs[2].set_yticks(y, [f["run"] for f in fp], fontsize=6.6); axs[2].invert_yaxis(); axs[2].set_xlim(0, 26); axs[2].set_xlabel("fps")
     axs[2].set_title("(c) fps toàn pipeline")
-    F.save(fig, "c5_h_phone_vs_pc", "Điện thoại (A73) vs PC: độ chính xác gần như giữ nguyên, nhưng chậm hơn hàng chục lần. "
-           "F1 lane 'điện thoại' = model ONNX + bộ giải mã của app chấm trên PC; trên máy thật đo bằng parity (Bảng 18–19).",
+    F.save(fig, "c5_h_phone_vs_pc", "Điện thoại (A73) vs PC: cùng model thì độ chính xác gần như giữ nguyên (detector so int8 @320 với chính nó; "
+           "so với PC triển khai @960 thì phone mất ~55% mAP50-95, xem Nhận xét), nhưng chậm hơn hàng chục lần. "
+           "F1 lane 'điện thoại' = model ONNX + bộ giải mã của app chấm trên PC; trên máy thật đo bằng parity (mục 4.3–4.4).",
            ["c5_phone_vs_pc", "c5_v1_summary", "c5_v2_int8", "c5_v2_vtype", "c5_d1_metrics", "c5_d2_summary"])
 
 
@@ -284,15 +285,39 @@ def montage(name, keys_titles, caption, ncols=2, width=7.8, row_h=2.4):
     F.save(fig, name, caption, [k for k, _ in keys_titles])
 
 
+def fig_val1_margin(d):
+    """Validation v1 gates on one readable axis: relative margin to the threshold (+ = pass side), raw value vs threshold as labels."""
+    g = d["v1"]["gates"]
+    rows = []  # (label, value, threshold, higher_is_better)
+    for k, lab in (("lane_phone_clrnet_culane_test", "Lane CLRNet F1 (CULane test)"), ("lane_phone_ufld_culane_test", "Lane UFLD F1 (CULane test)")):
+        if k in g:
+            rows.append((lab, g[k]["f1"], g[k]["threshold"], True))
+    o = g["object_int8_vs_fp32_mAP50"]; rows.append(("Object int8 mAP50 (BDD val)", o["int8"], o["threshold"], True))
+    r = g["depth_phone_range_kitti_object"]; rows.append(("Range AbsRel p50 (KITTI, thấp = tốt)", r["value"], r["threshold"], False))
+    for k, lab in (("parity_lane_clrnet", "Parity CLRNet phone↔PC"), ("parity_lane_ufld", "Parity UFLD phone↔PC"), ("parity_object_int8", "Parity box int8 phone↔PC")):
+        rows.append((lab, g[k]["rate"], g[k]["threshold"], True))
+    m = [((v - t) / t if hib else (t - v) / t) * 100 for _, v, t, hib in rows]
+    fig, ax = plt.subplots(figsize=(7.8, 0.42 * len(rows) + 0.8))
+    y = np.arange(len(rows))
+    ax.barh(y, m, 0.55, color=[F.LANE_C if x >= 0 else "#c0504d" for x in m])
+    ax.axvline(0, color=F.INK2, lw=0.8)
+    for i, ((lab, v, t, hib), x) in enumerate(zip(rows, m)):
+        ax.text(x + (1 if x >= 0 else -1), i, f"{v:.3f} vs ngưỡng {t:.3f} → {'PASS' if x >= 0 else 'FAIL'}", va="center",
+                ha="left" if x >= 0 else "right", fontsize=7, color=F.INK2)
+    ax.set_yticks(y, [r[0] for r in rows], fontsize=7.4); ax.invert_yaxis()
+    lo, hi = min(m + [0]), max(m + [0])
+    ax.set_xlim(lo - 45, hi + 45); ax.set_xlabel("biên so với ngưỡng (%, dương = đạt)", fontsize=7.4)
+    F.save(fig, "c5_c_val1", "Validation v1: mỗi gate vẽ theo biên tương đối so với ngưỡng (vẽ lại trực tiếp từ validation_summary.json; "
+           "nhãn ghi giá trị thật và ngưỡng). Hai gate parity UFLD và box int8 không đạt.", ["c5_v1_summary"])
+
+
 def build_figs(d):
     fig_pipeline_detail(d)
     fig_phone_vs_pc(d)
     montage("c5_b_demo", [("c5_img_d1", "(a) D1 dashboard PC — TOO_CLOSE"), ("c5_img_d2", "(b) D2 phone on-device (replay)"),
                           ("c5_img_d3", "(c) D3 CARLA live — có panel ground truth")],
             "Demo prototype v1 (ảnh A73 do nhóm tự quay và CARLA).", ncols=3, width=9.6, row_h=2.2)
-    montage("c5_c_val1", [("c5_v1_png_lane", "(a) Lane CULane test"), ("c5_v1_png_obj", "(b) Object BDD val"),
-                          ("c5_v1_png_depth", "(c) Depth / range"), ("c5_v1_png_parity", "(d) Parity phone ↔ PC")],
-            "Validation v1 — biểu đồ gốc do build_validation_report.py vẽ từ validation_summary.json.", ncols=2, width=8.6, row_h=3.0)
+    fig_val1_margin(d)
     F.reuse("c5_d_gates", "c5_le_png_gates", "Lane events G1–G4 trên 11 phiên test A73 (run test_v2); đường đỏ = ngưỡng.")
     F.reuse("c5_e_sessions", "c5_le_png_sessions", "Số lần đổi làn theo phiên: nhãn silver vs detector.")
     F.reuse("c5_f_g5", "c5_le_png_g5", "G5 parity phone ↔ PC trước/sau bản sửa 76a4993 (cùng kết quả phone, PC tham chiếu mới).")
