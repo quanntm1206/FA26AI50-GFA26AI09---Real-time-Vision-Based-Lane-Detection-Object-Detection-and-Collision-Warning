@@ -1078,6 +1078,16 @@ para("Báo sai trên đường thật (A73, held-out). Lượt 1 (protocol khoá
      f"Tức ≈ {_al['false_onsets_per_10min']:.0f} báo sai / 10 phút, vượt xa ngưỡng khoá trước (≤ 1 / 10 phút) → luật FCW hiện KHÔNG dùng được trên video thật và giữ tắt mặc định. "
      "Nhãn do Claude gán (một người, chưa có người thứ hai). Hướng sửa cho Task 3 (sẽ chọn trên dev, kiểm trên tập mới): chỉ cảnh báo khi box đủ lớn / khoảng cách đủ gần, "
      "yêu cầu xe dẫn ổn định qua nhiều frame trước khi tin TTC, và sửa calibration A73 để hook gán làn được.", size=10)
+_gg = D.J("fcw_gate")
+table("Thử ngay hai cổng đó trên DEV (protocol fcw_gate_v1 khoá trước; replay offline đúng code runtime; FCW v1 cho thời điểm cảnh báo; ba tập báo sai: lái bám xe v6 + safegap, "
+      "tập CARLA FA ở trên — nay thành dev — và 3 clip A73 dev). Cổng R: xe dẫn ở ≤ R m; cổng A: cùng một xe dẫn ≥ A frame liên tiếp. Đạt = ≤ 1 lần báo sai / 10 phút ở CẢ ba tập.",
+      ["R (m)", "A (frame)", "≥ 2 s (FCW v1)", "Lái bám xe /10 ph", "CARLA FA /10 ph", "A73 dev /10 ph", "Đạt"],
+      [["—" if g["R_max_m"] is None else g["R_max_m"], g["A_min_frames"], f"{g['warned_ge_2.0s']}/{g['events']}", f"{g['fa_carfollow_dev']['per_10min']:.2f}",
+        f"{g['fa_carla_fa_set']['per_10min']:.2f}", f"{g['fa_a73_dev']['per_10min']:.2f}", "có" if g["qualifies"] else "không"] for g in _gg["grid"]],
+      [1.6, 1.8, 2.6, 2.6, 2.6, 2.6, 1.4], fs=8)
+para("Không cấu hình nào đạt: cổng chặt nhất (≤ 30 m, ≥ 10 frame) vẫn báo sai 1.7 lần / 10 phút trên CARLA và 2.7 lần trên A73, trong khi số tình huống báo kịp giảm từ "
+     f"{_gg['grid'][0]['warned_ge_2.0s']} xuống 17/51. Theo luật khoá trước, nhóm dừng ở đây và KHÔNG chạy tập test mới. Kết luận: TTC từ tốc độ giãn box một camera quá nhiễu "
+     "để cảnh báo trên đường thật; cần đầu vào khác (khoảng cách có độ bất định nhỏ hơn, theo dõi điểm đặc trưng trong box, hoặc tốc độ ego) — việc của Task 3.", size=10)
 _fz = D.J("fusion_abl")["splits"]
 table("Khoảng cách từng cue và biến thể fusion trên KITTI tracking (tính lại offline từ output runtime; chọn trên 0000–0010, xác nhận 0011–0017, "
       "báo cáo 0018–0020). AbsRel (thấp = tốt).",
