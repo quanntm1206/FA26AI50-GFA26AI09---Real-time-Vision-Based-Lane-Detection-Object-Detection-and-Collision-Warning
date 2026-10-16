@@ -1,0 +1,13 @@
+{
+  "schema": "int01-laptop-procs-protocol-v1",
+  "date": "2026-10-16",
+  "question": "review R6 / K1 + INT-01 FINAL: on the target RTX 4060 laptop, does S1 (GMC prefetch) + --worker-processes raise INT-01 versus the TRT baseline, measured INTERLEAVED (ABAB) with machine-state logs?",
+  "machine": "RTX 4060 Laptop (FINAL), Windows-native win_gpu_venv, on AC power (checked before every run)",
+  "config": "same as the FINAL INT-01 runs (int01_speedup.ps1): A73 LaneTeach_20261004_084053 1080p @30, 1800 frames, profile v22_pkg10, TRT det + mask engines built on the laptop, depth every 3; repo snapshot 46034a1 + overlay of runtime/{parallel_perception,speedups,proc_workers,fcw_scale}.py from base branch commit recorded in the log",
+  "arms": {"A_baseline": "no extra flags", "B_s1_procs": "--gmc-prefetch --worker-processes"},
+  "design": "A,B,A,B,A,B (3 pairs), 20 s pause, nvidia-smi clock/power/temp/pstate + battery status + CPU MHz before and after each run",
+  "metrics": "throughput fps, dropped/1800, e2e p95, object p50 per run; paired B-A per pair; official gates.checks int_01 per run (scored on the PC)",
+  "gate": "INT-01: >= 29.5 fps, <= 1 % dropped, e2e p95 <= 66 ms, 3/3 runs",
+  "reporting": "every run reported; runs whose GPU clock differs > 15 % from the median of their arm are flagged, not removed",
+  "note": "offline research, not a safety system"
+}

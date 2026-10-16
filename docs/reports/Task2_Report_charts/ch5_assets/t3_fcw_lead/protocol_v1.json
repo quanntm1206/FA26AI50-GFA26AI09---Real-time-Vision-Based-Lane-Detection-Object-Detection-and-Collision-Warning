@@ -1,0 +1,21 @@
+{
+  "schema": "protocol-v1",
+  "id": "fcw_lead_klt_v1",
+  "created": "2026-10-16 22:10",
+  "question": "Does a stricter corridor lead (used only when lane relation is UNKNOWN) combined with a TTC signal choice and a range gate bring false warnings <= 1 / 10 min on every dev pool (strict definition) while keeping early warnings?",
+  "grid": {
+    "signal": ["box_E4", "klt"],
+    "corridor_lead": ["base: bin == ego", "strict: bin == ego AND overlap_ego >= 0.5 AND |lateral_offset_from_center_m| <= 1.0"],
+    "R_max_m": [null, 30]
+  },
+  "rule": "TTC < 3.5 s on 2 consecutive frames (frames failing the range gate break the streak); KLT: K=3 frames, >=8 points, same lead over the window",
+  "dev_pools": {
+    "timing": "FCW v1 (lane relation known; corridor setting has no effect there)",
+    "false_alarm_strict_definition": ["v6 + safegap car-following (TTC >= 3 s or no lead => false), warm-up 2 s excluded",
+                                      "CARLA FA set v1 (same definition), warm-up 2 s excluded",
+                                      "A73 v2 clips 105903/111903/130656 (every onset counted false; 0/86 were true in the visual labelling)"]
+  },
+  "selection_rule": "points with false onsets <= 1.0 / 10 min on all three FA pools; maximise warned at GT TTC >= 2 s on FCW v1; ties -> fewer total false onsets. If none qualifies: report and stop (no test).",
+  "test_if_selected": "unused data only: FCW v3 (Town04 spawns #5-8, new seed and lead models), CARLA FA v2 (spawns #9-12), A73 clips 082052/092055/124656; scored once",
+  "note": "research analysis; not a safety validation"
+}
