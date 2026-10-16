@@ -1,0 +1,306 @@
+{
+ "schema": "fcw-gate-grid-dev-v1",
+ "grid": [
+  {
+   "R_max_m": null,
+   "A_min_frames": 0,
+   "events": 51,
+   "warned": 51,
+   "warned_ge_2.0s": 31,
+   "warned_ge_1.5s": 45,
+   "median_gt_ttc_at_warning_s": 2.1030444861283573,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 3,
+    "per_10min": 0.7401315789473685
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 17,
+    "per_10min": 5.666666666666666
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 49,
+    "per_10min": 16.394356772430715
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": null,
+   "A_min_frames": 5,
+   "events": 51,
+   "warned": 51,
+   "warned_ge_2.0s": 25,
+   "warned_ge_1.5s": 39,
+   "median_gt_ttc_at_warning_s": 1.9935806352058039,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 2,
+    "per_10min": 0.493421052631579
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 8,
+    "per_10min": 2.6666666666666665
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 20,
+    "per_10min": 6.691574192828863
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": null,
+   "A_min_frames": 10,
+   "events": 51,
+   "warned": 48,
+   "warned_ge_2.0s": 20,
+   "warned_ge_1.5s": 28,
+   "median_gt_ttc_at_warning_s": 1.6698454026568768,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 2,
+    "per_10min": 0.493421052631579
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 7,
+    "per_10min": 2.3333333333333335
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 12,
+    "per_10min": 4.014944515697318
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": 40,
+   "A_min_frames": 0,
+   "events": 51,
+   "warned": 51,
+   "warned_ge_2.0s": 31,
+   "warned_ge_1.5s": 45,
+   "median_gt_ttc_at_warning_s": 2.1030444861283573,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 2,
+    "per_10min": 0.493421052631579
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 17,
+    "per_10min": 5.666666666666666
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 21,
+    "per_10min": 7.026152902470306
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": 40,
+   "A_min_frames": 5,
+   "events": 51,
+   "warned": 51,
+   "warned_ge_2.0s": 25,
+   "warned_ge_1.5s": 39,
+   "median_gt_ttc_at_warning_s": 1.9935806352058039,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 2,
+    "per_10min": 0.493421052631579
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 8,
+    "per_10min": 2.6666666666666665
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 14,
+    "per_10min": 4.684101934980204
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": 40,
+   "A_min_frames": 10,
+   "events": 51,
+   "warned": 48,
+   "warned_ge_2.0s": 20,
+   "warned_ge_1.5s": 28,
+   "median_gt_ttc_at_warning_s": 1.6698454026568768,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 2,
+    "per_10min": 0.493421052631579
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 7,
+    "per_10min": 2.3333333333333335
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 8,
+    "per_10min": 2.676629677131545
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": 30,
+   "A_min_frames": 0,
+   "events": 51,
+   "warned": 51,
+   "warned_ge_2.0s": 27,
+   "warned_ge_1.5s": 44,
+   "median_gt_ttc_at_warning_s": 2.071810069046114,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 1,
+    "per_10min": 0.2467105263157895
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 15,
+    "per_10min": 5.0
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 17,
+    "per_10min": 5.687838063904533
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": 30,
+   "A_min_frames": 5,
+   "events": 51,
+   "warned": 51,
+   "warned_ge_2.0s": 22,
+   "warned_ge_1.5s": 38,
+   "median_gt_ttc_at_warning_s": 1.8734749595506268,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 1,
+    "per_10min": 0.2467105263157895
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 6,
+    "per_10min": 2.0
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 12,
+    "per_10min": 4.014944515697318
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": 30,
+   "A_min_frames": 10,
+   "events": 51,
+   "warned": 48,
+   "warned_ge_2.0s": 17,
+   "warned_ge_1.5s": 28,
+   "median_gt_ttc_at_warning_s": 1.6234495127900939,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 1,
+    "per_10min": 0.2467105263157895
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 5,
+    "per_10min": 1.6666666666666665
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 8,
+    "per_10min": 2.676629677131545
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": 20,
+   "A_min_frames": 0,
+   "events": 51,
+   "warned": 51,
+   "warned_ge_2.0s": 10,
+   "warned_ge_1.5s": 18,
+   "median_gt_ttc_at_warning_s": 1.1814060334592915,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 1,
+    "per_10min": 0.2467105263157895
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 11,
+    "per_10min": 3.6666666666666665
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 16,
+    "per_10min": 5.35325935426309
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": 20,
+   "A_min_frames": 5,
+   "events": 51,
+   "warned": 51,
+   "warned_ge_2.0s": 10,
+   "warned_ge_1.5s": 17,
+   "median_gt_ttc_at_warning_s": 1.155807399005967,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 1,
+    "per_10min": 0.2467105263157895
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 4,
+    "per_10min": 1.3333333333333333
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 12,
+    "per_10min": 4.014944515697318
+   },
+   "qualifies": false
+  },
+  {
+   "R_max_m": 20,
+   "A_min_frames": 10,
+   "events": 51,
+   "warned": 47,
+   "warned_ge_2.0s": 10,
+   "warned_ge_1.5s": 17,
+   "median_gt_ttc_at_warning_s": 1.1661532935675638,
+   "fa_carfollow_dev": {
+    "minutes": 40.53333333333333,
+    "onsets": 1,
+    "per_10min": 0.2467105263157895
+   },
+   "fa_carla_fa_set": {
+    "minutes": 30.0,
+    "onsets": 3,
+    "per_10min": 1.0
+   },
+   "fa_a73_dev": {
+    "minutes": 29.888333333333332,
+    "onsets": 8,
+    "per_10min": 2.676629677131545
+   },
+   "qualifies": false
+  }
+ ],
+ "selected": null
+}

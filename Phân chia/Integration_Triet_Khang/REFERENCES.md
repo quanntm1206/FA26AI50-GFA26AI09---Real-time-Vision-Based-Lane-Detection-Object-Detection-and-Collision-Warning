@@ -59,3 +59,12 @@ Khi trích trong báo cáo: dùng đúng mục "Trích dẫn" bên dưới, ghi 
 - Pack det BDD100K v2: sửa lỗi v1 thiếu pedestrian/motorcycle/bicycle (tên 2018 `person/motor/bike`), `protocol/dataset_registry_v1.json`.
 - A73 camera yaw tự hiệu chỉnh: hướng trung vị của tâm làn CLRNet trên mặt đường (xe chạy song song làn trung bình) → `camera_yaw_deg = -atan(median heading)`; pitch tĩnh tốt hơn pitch trọng lực theo frame (bề rộng làn IQR 0.20 vs 0.49–0.53 m).
 - Instance bị che tách mảnh → nối 1 polygon bằng cầu nối bề rộng 0 (IoU polygon–mask trên nuImages val: 0.695 → 0.995).
+
+## 3d. Paper / tài liệu ĐÃ DÙNG cho TTC và cảnh báo va chạm (2026-10-16)
+| Tên | Trích dẫn | Link | Dùng ở đâu | Dùng thế nào |
+|---|---|---|---|---|
+| Scale-change TTC | G. P. Stein, O. Mano, A. Shashua. *Vision-based ACC with a Single Camera: Bounds on Range and Range Rate Accuracy.* IEEE Intelligent Vehicles Symposium 2003 | — | `runtime/fcw_scale.py`, artifacts `t3_ttc_fcw_carla_20261016/ttc_v2.py` | TTC ≈ 1 / (tốc độ thay đổi ln chiều cao box) thay vì đạo hàm khoảng cách |
+| Theil–Sen | P. K. Sen. *Estimates of the Regression Coefficient Based on Kendall's Tau.* JASA 1968 | — | `ttc_v2.py` (E2) | độ dốc trung vị của ln(h) theo thời gian, cửa sổ 1 s |
+| Kalman filter | R. E. Kalman. *A New Approach to Linear Filtering and Prediction Problems.* J. Basic Engineering 1960 | — | `runtime/fcw_scale.py` (E4) | Kalman vận tốc hằng trên ln(h), q 0.5, r 0.02 |
+| Euro NCAP AEB C2C | Euro NCAP, *Test Protocol — AEB Car-to-Car systems* (CCRs / CCRm / CCRb) | https://www.euroncap.com | `scripts/risk/carla_fcw_capture.py` | chỉ là cảm hứng kịch bản trên CARLA, không phải bài thử chuẩn |
+| Clopper–Pearson | C. J. Clopper, E. S. Pearson. *The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial.* Biometrika 1934 | — | báo cáo 4.9 | CI95 chính xác cho tỉ lệ 34/51 |
