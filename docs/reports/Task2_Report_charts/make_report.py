@@ -215,7 +215,7 @@ for txt, sz, b in (("ĐỒ ÁN FA26AI71", 12, True),
                    ("BÁO CÁO TASK 2 — DATA PIPELINE · BASELINE · PROPOSED METHOD · TÍNH KHẢ THI", 13, False),
                    ("Nhóm: Nguyễn Trần Minh Quân (Lane, tích hợp) · Triết (Detection/Tracking) · Khang (Metric depth/TTC)", 11, False),
                    ("Trạng thái 16/10: phát hiện làn, vật thể và khoảng cách chạy end-to-end; cảnh báo va chạm báo kịp (TTC ≥ 2 s) 34/51 tình huống va chạm mô phỏng "
-                    "held-out với luật chọn trước, đã có trong runtime dưới cờ tuỳ chọn, mặc định tắt (mục 4.9); CHƯA real-time 30 fps trên máy đích — tên đề tài là mục tiêu, chưa phải kết quả", 10, True),
+                    "held-out với luật chọn trước nhưng báo sai held-out quá cao (CARLA ~5, video thật ~23 lần / 10 phút) nên vẫn tắt (mục 4.9); CHƯA real-time 30 fps trên máy đích — tên đề tài là mục tiêu, chưa phải kết quả", 10, True),
                    (f"Số liệu chốt ngày {datetime.now().strftime('%Y-%m-%d')} · mọi số đọc trực tiếp từ file kết quả", 10, False)):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run(txt); r.font.size = Pt(sz); r.bold = b
 figure("a_architecture", 16.5)
@@ -246,7 +246,8 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      f"bộ ước lượng TTC chọn trước bắt được {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']} không báo sai, "
      f"nhưng cảnh báo muộn: TTC thật trung vị lúc cảnh báo {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['median_gt_ttc_at_warning_s']:.1f} s, chỉ "
      f"{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned_at_gt_ttc_ge_2.0s']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']} sự kiện được báo khi TTC ≥ 2 s; "
-     f"luật cảnh báo sớm hơn chọn trên dev đạt {D.J('warn_test')['pre_registered_rule']['warned_ge_2.0s']}/51 trên tập test FCW mới — đã đưa vào runtime dưới cờ --fcw-scale (mặc định tắt), chưa bật mặc định; "
+     f"luật cảnh báo sớm hơn chọn trên dev đạt {D.J('warn_test')['pre_registered_rule']['warned_ge_2.0s']}/51 trên tập test FCW mới — đã đưa vào runtime dưới cờ --fcw-scale (mặc định tắt) nhưng báo sai held-out quá nhiều "
+     f"(≈ {D.J('fa_ho')['total']['fa_onsets_per_min'] * 10:.0f} lần / 10 phút trên CARLA, ≈ {D.J('a73_fa_lab')['totals']['false_onsets_per_10min']:.0f} lần / 10 phút trên video thật A73) nên chưa bật; "
      "trên KITTI khoảng cách sau fusion "
      f"(AbsRel {f3(ev[max(ev)]['range']['fused_m']['abs_rel'])}) còn kém dùng riêng kích thước xe ({f3(ev[max(ev)]['range']['size_m']['abs_rel'])}) vì ground cue (giả định đường phẳng) hỏng trên các chuỗi KITTI 0011–0020; khuyến nghị dùng riêng size cue (mục 4.9). "
      f"CLRNet int8 cho điện thoại (head giữ fp32) đạt F1 CULane test {D.J('int8_dec')['test_f1']:.4f} so với fp32 {D.J('int8_dec')['fp32_test_f1_reference']:.4f}, "
@@ -281,8 +282,9 @@ rows.append(["Cảnh báo va chạm · tập FCW CARLA (51 tình huống va ch�
              f"≥ 2 s chỉ {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned_at_gt_ttc_ge_2.0s']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']}", "FAIL (cảnh báo muộn, mục 4.9)"])
 rows.append(["Cảnh báo va chạm · luật sớm hơn, tập TEST FCW v2", f"≥ 2 s: {D.J('warn_test')['pre_registered_rule']['warned_ge_2.0s']}/51 · TTC lúc cảnh báo "
              f"{D.J('warn_test')['pre_registered_rule']['median_gt_ttc_at_warning_s']:.1f} s · báo sai {D.J('fa_ev')['rules']['pre_registered']['dev_car_following_in_sample']['fa_onsets']} lần/"
-             f"{D.J('fa_ev')['rules']['pre_registered']['dev_car_following_in_sample']['minutes']:.0f} phút (dev, in-sample)",
-             "Một phần (runtime: cờ tuỳ chọn)"])
+             f"{D.J('fa_ev')['rules']['pre_registered']['dev_car_following_in_sample']['minutes']:.0f} phút (dev) · báo sai held-out "
+             f"{D.J('fa_ho')['total']['fa_onsets_per_min'] * 10:.1f}/10 phút CARLA, {D.J('a73_fa_lab')['totals']['false_onsets_per_10min']:.0f}/10 phút A73 thật",
+             "FAIL báo sai (runtime: cờ tuỳ chọn, tắt)"])
 rows += [
     ["Prototype v1 · D1 PC live (phone làm camera)", f"{d5['d1']['fps_out']:.1f} fps · e2e p50 {d5['d1']['e2e_ms_p50']:.0f} / p95 {d5['d1']['e2e_ms_p95']:.0f} ms", "PROVISIONAL"],
     ["Validation v1 / v2 (protocol khoá trước)", f"v1 {n_v1_pass}/{n_v1} gate · v2 {n_v2_pass}/{len(v2_rows)} gate", "Một phần (còn FAIL parity)"],
@@ -1054,6 +1056,17 @@ _as, _ad, _ao, _al = D.J("a73_fa_san"), D.J("a73_fa_dev"), D.J("a73_fa_on")["cli
 _as_fr = sum(v["frames"] for v in _as.values()); _as_ld = sum(v["frames_with_lead"] for v in _as.values())
 _ad_fr = sum(v["frames"] for v in _ad.values()); _ad_ld = sum(v["frames_with_corridor_lead"] for v in _ad.values())
 _ao_fr = sum(c["fused_frames"] for c in _ao); _ao_ld = sum(c["frames_with_lead"] for c in _ao)
+_fh = D.J("fa_ho"); _fht = _fh["total"]; _fhs = _fh["by_scenario"]
+table("Báo sai HELD-OUT trên CARLA (protocol carla_fa_protocol_v1 khoá trước, sửa 4 lần trước khi capture — chọn spawn/map, không đổi luật; 20 tình huống, 30 phút, "
+      "runtime thật --fcw-scale). Báo sai = cảnh báo khi TTC thật ≥ 3 s hoặc không có xe trong làn ego; một lần = một lần bắt đầu cảnh báo.",
+      ["Kịch bản", "Tập", "Phút", "Lần báo sai", "Lần / phút", "Khung báo sai / phút"],
+      [[k, v["episodes"], f"{v['minutes']:.0f}", v["fa_onsets"], f"{v['fa_onsets_per_min']:.2f}", f"{v['fa_frames_per_min']:.2f}"] for k, v in
+       list(_fhs.items()) + [("Tổng", _fht)]], [3.4, 1.4, 1.4, 2.2, 2.2, 3.0], fs=8.5)
+para(f"Trên dữ liệu chưa dùng để chọn luật, luật mới báo sai {_fht['fa_onsets']} lần trong {_fht['minutes']:.0f} phút ({_fht['fa_onsets_per_min']:.2f}/phút, "
+     f"≈ {_fht['fa_onsets_per_min'] * 10:.1f} lần / 10 phút) — cao gấp ~{_fht['fa_onsets_per_min'] / _pd['fa_onsets_per_min']:.0f} lần số in-sample trên dev "
+     f"({_pd['fa_onsets_per_min']:.3f}/phút) và vượt ngưỡng khoá trước 1 lần / 10 phút. Ghi chú về tập: FOLLOW (xe dẫn đổi tốc độ 80–105%) đúng thiết kế; CUTIN gần như "
+     "không cắt vào làn ego (4/8 tập không có xe trong làn, còn lại chỉ thấy xe ở 20–50 m vài frame cuối) nên thực chất là 'xe làn bên vượt lên'; "
+     "ở ADJPASS có ~25 frame GT coi xe làn bên là trong làn (đoạn cua), được tính là nguy hiểm, không phải báo sai. Spawn: 4 vị trí #21–24 của Town04, khác FCW v1/v2.", size=10)
 para("Báo sai trên đường thật (A73, held-out). Lượt 1 (protocol khoá trước, 3 clip × 10 phút, lái bình thường, 10 Hz) cho 0 cảnh báo — nhưng đó KHÔNG phải kết quả tốt: "
      f"{_as_ld}/{_as_fr} frame có xe dẫn, vì trên A73 hook đánh dấu mọi track lane_relation = UNKNOWN (camera profile A73 có calibration_valid = false) nên luật "
      "không bao giờ có đối tượng để cảnh báo. Nhóm thêm nguồn xe dẫn dự phòng (cờ --fcw-lead-source lane+corridor, mặc định tắt, commit a85005b): khi làn UNKNOWN, dùng "
@@ -1065,6 +1078,16 @@ para("Báo sai trên đường thật (A73, held-out). Lượt 1 (protocol khoá
      f"Tức ≈ {_al['false_onsets_per_10min']:.0f} báo sai / 10 phút, vượt xa ngưỡng khoá trước (≤ 1 / 10 phút) → luật FCW hiện KHÔNG dùng được trên video thật và giữ tắt mặc định. "
      "Nhãn do Claude gán (một người, chưa có người thứ hai). Hướng sửa cho Task 3 (sẽ chọn trên dev, kiểm trên tập mới): chỉ cảnh báo khi box đủ lớn / khoảng cách đủ gần, "
      "yêu cầu xe dẫn ổn định qua nhiều frame trước khi tin TTC, và sửa calibration A73 để hook gán làn được.", size=10)
+_gg = D.J("fcw_gate")
+table("Thử ngay hai cổng đó trên DEV (protocol fcw_gate_v1 khoá trước; replay offline đúng code runtime; FCW v1 cho thời điểm cảnh báo; ba tập báo sai: lái bám xe v6 + safegap, "
+      "tập CARLA FA ở trên — nay thành dev — và 3 clip A73 dev). Cổng R: xe dẫn ở ≤ R m; cổng A: cùng một xe dẫn ≥ A frame liên tiếp. Đạt = ≤ 1 lần báo sai / 10 phút ở CẢ ba tập.",
+      ["R (m)", "A (frame)", "≥ 2 s (FCW v1)", "Lái bám xe /10 ph", "CARLA FA /10 ph", "A73 dev /10 ph", "Đạt"],
+      [["—" if g["R_max_m"] is None else g["R_max_m"], g["A_min_frames"], f"{g['warned_ge_2.0s']}/{g['events']}", f"{g['fa_carfollow_dev']['per_10min']:.2f}",
+        f"{g['fa_carla_fa_set']['per_10min']:.2f}", f"{g['fa_a73_dev']['per_10min']:.2f}", "có" if g["qualifies"] else "không"] for g in _gg["grid"]],
+      [1.6, 1.8, 2.6, 2.6, 2.6, 2.6, 1.4], fs=8)
+para("Không cấu hình nào đạt: cổng chặt nhất (≤ 30 m, ≥ 10 frame) vẫn báo sai 1.7 lần / 10 phút trên CARLA và 2.7 lần trên A73, trong khi số tình huống báo kịp giảm từ "
+     f"{_gg['grid'][0]['warned_ge_2.0s']} xuống 17/51. Theo luật khoá trước, nhóm dừng ở đây và KHÔNG chạy tập test mới. Kết luận: TTC từ tốc độ giãn box một camera quá nhiễu "
+     "để cảnh báo trên đường thật; cần đầu vào khác (khoảng cách có độ bất định nhỏ hơn, theo dõi điểm đặc trưng trong box, hoặc tốc độ ego) — việc của Task 3.", size=10)
 _fz = D.J("fusion_abl")["splits"]
 table("Khoảng cách từng cue và biến thể fusion trên KITTI tracking (tính lại offline từ output runtime; chọn trên 0000–0010, xác nhận 0011–0017, "
       "báo cáo 0018–0020). AbsRel (thấp = tốt).",
@@ -1203,7 +1226,7 @@ for b, t in [("Quy trình đánh giá. ", "Một số kết quả là post-hoc, 
              ("Cảnh báo va chạm. ", "Trên tập FCW mô phỏng, luật chọn trước báo kịp (TTC ≥ 2 s) 34/51 tình huống held-out; còn lại báo muộn, nhất là khi xe trước phanh gấp (mục 4.9); "
                                    "kết quả chỉ trên CARLA (một map, ba mẫu xe, không có người đi bộ/xe máy) và chưa có ground truth TTC trên đường thật. "
                                    "Thời điểm cảnh báo đo offline trên mọi frame; runtime thật bỏ frame khi chậm, nên ở < 30 fps cảnh báo có thể muộn hơn. "
-                                   "Trên video thật A73 luật này báo sai ≈ 23 lần / 10 phút (mục 4.9), nên chưa dùng được ngoài mô phỏng. "
+                                   "Báo sai held-out ≈ 5 lần / 10 phút trên CARLA và ≈ 23 lần / 10 phút trên video thật A73 (mục 4.9), nên luật chưa dùng được. "
                                    "Khoảng cách sau fusion còn kém dùng riêng kích thước xe trên KITTI. Hệ thống vì vậy chỉ hiển thị, chưa bật cảnh báo mặc định."),
              ("Real-time. ", "Chưa đạt 30 fps 1080p trên máy đích RTX 4060 (INT-01 FAIL, ~24 fps sau tối ưu ở mục 4.9) và trên điện thoại (~2,6 fps). Từng model thì đạt (detector TensorRT @960 "
                             "p95 < 8 ms); phần chậm là xử lý Python phía CPU khi ghép 4 worker (mục 4.7)."),
@@ -1248,13 +1271,15 @@ for b, t in [("Data: ", "3 component có nguồn, quy trình làm sạch, thốn
               "còn phải giảm tải worker object/mask (ROI, chạy thưa).")]:
     bullet(t, bold=b)
 h("5.5 Kế hoạch Task 3", 2)
-table("Kế hoạch Task 3: mỗi hạng mục có người phụ trách, tiêu chí nghiệm thu đo được (khoá protocol trước khi chạy) và ưu tiên.",
+table("Kế hoạch Task 3: mỗi hạng mục có người phụ trách, tiêu chí nghiệm thu đo được (khoá protocol trước khi chạy) và ưu tiên "
+      "(P1 = tuần 1–2 của Task 3, P2 = tuần 3–4, P3 = nếu còn thời gian).",
       ["Hạng mục", "Phụ trách", "Tiêu chí nghiệm thu", "Ưu tiên"], [
     ["INT-01 @30 fps 1080p trên RTX 4060: tách worker object/mask/lane thành process riêng (đã thử đổi màu 1 lần, GMC song song, "
      "tiền xử lý GPU, decode tách luồng: ~24 fps; nút còn lại là tranh GIL giữa các worker)", "Quân + Triết",
      "gate INT-01: ≥ 29,5 fps, bỏ ≤ 1% frame, e2e p95 ≤ 66 ms, 3/3 lần chạy", "P1"],
-    ["Kiểm định TTC / cảnh báo va chạm có ground truth (CARLA, KITTI)", "Khang + Quân",
-     "báo lỗi TTC (MAE theo dải), precision/recall cảnh báo, lead-time; fusion không kém size cue", "P1"],
+    ["Cảnh báo va chạm dùng được: tín hiệu TTC ít nhiễu hơn tốc độ giãn box (khoảng cách có độ bất định nhỏ, điểm đặc trưng trong box, tốc độ ego); "
+     "sửa calibration A73 để hook gán làn; fusion dùng size cue", "Khang + Quân",
+     "chọn trên dev, chấm 1 lần trên tập mới: ≥ 30/51 tình huống báo khi TTC ≥ 2 s VÀ ≤ 1 lần báo sai / 10 phút trên CARLA held-out và A73 thật", "P1"],
     ["Tập A73 mới gán nhãn mù cho lane events (không lấy ứng viên từ detector), 2 người gán chung để đo κ", "Quân",
      "chấm 1 lần theo protocol mới; κ người–người ≥ 0,8 trên ≥ 100 mẫu", "P1"],
     [f"Lane trên phone: tích hợp CLRNet int8 (GO), đo latency thật trên A73; đổi làn on-device hiện chỉ bắt {d5['d4_phone_lc'].group(1)}/{d5['d4_phone_lc'].group(2)}", "Quân",
@@ -1315,7 +1340,13 @@ for i, r in enumerate([
     "B. Efron, R. Tibshirani, An Introduction to the Bootstrap, Chapman & Hall, 1993.",
     "G. P. Stein, O. Mano, A. Shashua, Vision-based ACC with a Single Camera: Bounds on Range and Range Rate Accuracy, IEEE Intelligent Vehicles Symposium, 2003.",
     "ISO 17361:2017, Intelligent transport systems — Lane departure warning systems — Performance requirements and test procedures.",
-    "ISO 15623:2013, Intelligent transport systems — Forward vehicle collision warning systems — Performance requirements and test procedures."], 1):
+    "ISO 15623:2013, Intelligent transport systems — Forward vehicle collision warning systems — Performance requirements and test procedures.",
+    "Euro NCAP, Test Protocol — AEB Car-to-Car systems (kịch bản CCRs / CCRm / CCRb; nhóm chỉ dùng làm cảm hứng kịch bản, không phải bài thử chuẩn).",
+    "P. K. Sen, Estimates of the Regression Coefficient Based on Kendall's Tau, Journal of the American Statistical Association, 1968 (ước lượng Theil–Sen).",
+    "R. E. Kalman, A New Approach to Linear Filtering and Prediction Problems, Journal of Basic Engineering, 1960.",
+    "C. J. Clopper, E. S. Pearson, The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial, Biometrika, 1934.",
+    "Nghị định 13/2023/NĐ-CP của Chính phủ về bảo vệ dữ liệu cá nhân.",
+    "BDD100K License (bdd-data.berkeley.edu) — điều khoản sử dụng dữ liệu cho nghiên cứu."], 1):
     p = doc.add_paragraph(f"[{i}] {r}"); p.runs[0].font.size = Pt(9.5); p.paragraph_format.space_after = Pt(1)
 
 h("Phụ lục C. Nguồn số liệu", 1)
