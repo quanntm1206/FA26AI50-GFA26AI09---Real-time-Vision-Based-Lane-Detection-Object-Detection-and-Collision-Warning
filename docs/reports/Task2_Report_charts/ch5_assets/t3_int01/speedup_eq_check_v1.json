@@ -1,0 +1,46 @@
+{
+ "S1_pt": {
+  "frames": 300,
+  "identical": true,
+  "first_diff_frames": [],
+  "median_ms_base": 16.5231444998426,
+  "median_ms_prefetch": 10.639895499934937
+ },
+ "S1_engine": {
+  "frames": 300,
+  "identical": true,
+  "first_diff_frames": [],
+  "median_ms_base": 13.409099999989849,
+  "median_ms_prefetch": 8.560942500025703
+ },
+ "S2_tracks_engine": {
+  "frames_identical": 1,
+  "frames": 300,
+  "median_ms_gpu": 13.629143500565988
+ },
+ "S2_map_engine": {
+  "cpu_mAP50_95": 0.31106812731982925,
+  "gpu_mAP50_95": 0.31162420366760185,
+  "delta": 0.000556076347772605,
+  "pass_0.002": true,
+  "cpu_mAP50": 0.5533165047434051,
+  "gpu_mAP50": 0.5537912414267269
+ },
+ "S2_map_pt": {
+  "cpu_mAP50_95": 0.31069308594363687,
+  "gpu_mAP50_95": 0.3101468852304492,
+  "delta": -0.0005462007131876723,
+  "pass_0.002": true,
+  "cpu_mAP50": 0.5568995810459368,
+  "gpu_mAP50": 0.5566378249707505
+ },
+ "S3_decode_thread": {
+  "frames": 300,
+  "identical": true
+ },
+ "S3_hw_decode": {
+  "active": true,
+  "frames": 300,
+  "max_abs_diff": 0
+ }
+}

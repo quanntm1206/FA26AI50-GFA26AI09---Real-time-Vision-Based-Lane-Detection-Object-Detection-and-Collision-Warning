@@ -977,6 +977,15 @@ para(f"Thu nhỏ GMC giảm chi phí tracker {_gc['protocol_ds2']['p50_ms'] - _g
      "tức do trạng thái nguồn/nhiệt của laptop chứ không do cấu hình — độ trôi giữa các lượt trên laptop lớn, cần ghi công suất/nhiệt khi đo. "
      f"Bảng dùng metric chính thức của TRK-01 (lọc truncation/occlusion/chiều cao kiểu TrackEval); đo lại protocol cho đúng {_gh['protocol']['IDF1']:.4f} như số đã báo. "
      f"Không lọc (evaluator riêng, mọi box) thì IDF1 held-out thấp hơn ({_gu['protocol']['IDF1']:.3f} protocol, {_gu['W240']['IDF1']:.3f} W240) nhưng kết luận giống nhau.", size=10)
+_sr, _se = D.J("spd_runs"), D.J("spd_eq")
+_fp = lambda k: [x["fps"] for x in _sr if x["run"].startswith(k + "_")]
+para("Ba thay đổi giữ nguyên hành vi (cờ tuỳ chọn, mặc định tắt; protocol khoá trước): S1 tính GMC trên thread riêng song song với detector — "
+     f"kết quả tracker giống hệt bản gốc trên 300 frame A73 (cả .pt và TensorRT); S2 tiền xử lý trên GPU — Δ mAP50-95 {_se['S2_map_engine']['delta']:+.4f} "
+     f"trên 1.000 ảnh BDD val (ngưỡng ±0,002); S3 decode video trên thread riêng — frame giống hệt (decode phần cứng cũng giống hệt). "
+     f"INT-01 trên RTX 4060 (3 lượt mỗi cấu hình): S1 {', '.join(f'{v:.1f}' for v in _fp('S1'))} fps; S1+S2 {', '.join(f'{v:.1f}' for v in _fp('S12'))}; "
+     f"S1+S2+S3 {', '.join(f'{v:.1f}' for v in _fp('S123'))} (trước: ~20,5). S1 tăng ~18% và đưa worker object về ~35 ms; S2, S3 không giúp thêm "
+     "vì giờ ba worker object/mask/lane đều ~30–36 ms và tranh nhau GIL của Python. INT-01 vẫn FAIL; bước tiếp theo (Task 3) là chạy mỗi worker trong "
+     "một process riêng.", size=10)
 
 # ================================================================= V (kết luận)
 page_break()
