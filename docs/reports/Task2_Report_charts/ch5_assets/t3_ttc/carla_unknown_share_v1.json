@@ -1,0 +1,10 @@
+{
+ "rows": 5802,
+ "relation": {
+  "SAME_LANE": 2685,
+  "UNKNOWN": 268,
+  "OUTSIDE_COVERAGE": 2441,
+  "ADJACENT": 408
+ },
+ "in_ego_path_none": 268
+}

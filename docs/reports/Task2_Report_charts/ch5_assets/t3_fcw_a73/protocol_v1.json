@@ -1,0 +1,20 @@
+{
+  "schema": "protocol-v1",
+  "id": "fcw_scale_a73_false_alarm_v1",
+  "created": "2026-10-16",
+  "question": "False-alarm rate of the pre-registered FCW rule (--fcw-scale: E4 Kalman ln(h), TTC < 3.5 s, debounce 2 @10 Hz) on real normal driving never used for rule selection.",
+  "data": {
+    "clips": ["LaneTeach_20261004_090054.mp4", "LaneTeach_20261004_100056.mp4", "LaneTeach_20261004_122655.mp4"],
+    "segment": "first 600 s of each clip",
+    "resample": "ffmpeg -vf fps=10 (JPEG q 3, full 1920x1080)",
+    "camera": "quan_provides/camera_profiles/a73/<clip>.json",
+    "held_out": "not used in FCW rule selection (dev = CARLA FCW v1 + v6 + safegap); A73 clip 084053 was used only for worker-process equivalence"
+  },
+  "runtime": "Khang run_parallel.py --profile v22_pkg10 --source-fps 10 --fcw-scale (code b05b34d)",
+  "metrics": {
+    "primary": "warning onsets per minute (onset = warning false->true)",
+    "secondary": "warning frames per minute; onsets labelled by visual inspection of the frame at onset and 1 s before: TRUE_HAZARD (closing on lead at short gap, braking lead, cut-in), FALSE (no closing hazard), UNCLEAR",
+    "labelling": "done by Claude on the owner's own A73 frames; labels written before computing totals; UNCLEAR reported separately, not merged"
+  },
+  "decision": "report-only; no threshold change from this data (would leak). If FALSE onsets > 1 per 10 min, flag as not deployable by default."
+}

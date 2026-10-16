@@ -1,0 +1,10 @@
+{
+ "schema": "protocol-timeline-extra-v1",
+ "note": "git commit times (git log, +0700) and file times for the FCW v1/v2 chain; added after examiner review round 3 (A8). Local time 2026-10-16.",
+ "rows": [
+  {"experiment": "FCW v1 capture (CARLA)", "protocol_evidence": "git 2f4c39c 14:59:15 (carla_fcw_protocol_v1.json)", "result_evidence": "first frame dir 14:59:25, capture_report 15:02:45; scored 3028e7f 15:27:06", "verdict": "có (git)"},
+  {"experiment": "Luật cảnh báo (chọn trên dev)", "protocol_evidence": "warn_rule_protocol_v1.json 15:28:35 (file), commit cùng grid ở 51e544d 15:51:12", "result_evidence": "warn_rule_grid_dev_v1.json 15:47:54, warn_rule_selection_v1.json 15:48:26", "verdict": "có (file); git không tách được"},
+  {"experiment": "FCW v2 capture + test 1 lần", "protocol_evidence": "git b4af2d0 15:29:18 (carla_fcw_protocol_v2.json); luật chọn 15:48:26", "result_evidence": "first frame dir 15:49:02, capture_report 15:52:20, test scored 16:10:08, report de0b4a5 16:11:52", "verdict": "có: luật chốt 36 s trước khi capture bắt đầu, 22 phút trước khi chấm"},
+  {"experiment": "FCW false-alarm set (held-out)", "protocol_evidence": "git 05c5bbf (carla_fa_protocol_v1.json)", "result_evidence": "xem mục FA held-out", "verdict": "có (git)"}
+ ]
+}

@@ -787,6 +787,12 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
         default=False,
         help="opt-in scale-based FCW (E4 ln(h) Kalman); requires --fusion-hook; writes parallel/fcw_frames.jsonl",
     )
+    ap.add_argument(
+        "--fcw-lead-source",
+        choices=("lane", "lane+corridor"),
+        default="lane",
+        help="lead selection for --fcw-scale: lane relation/in_ego_path only, or also ego-corridor bins",
+    )
     ap.add_argument("--stale-ms", type=float, default=PR.STALE_MS_DEFAULT)
     ap.add_argument(
         "--gmc-prefetch",
@@ -1037,6 +1043,7 @@ def _make_on_fused(
             wrote_object = True
 
         corridor_frame = None
+        bins = None
         if (
             corridor is not None
             and track_history is not None
@@ -1141,7 +1148,14 @@ def _make_on_fused(
             for row in rows or []:
                 risk_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             if fcw_scale is not None and fcw_fh is not None:
-                fcw_row = fcw_scale.update(fid, int(fr.timestamp_ns), track_row, rows or [])
+                corridor_for_fcw = bins if bins is not None else latest_payload.get("corridor")
+                fcw_row = fcw_scale.update(
+                    fid,
+                    int(fr.timestamp_ns),
+                    track_row,
+                    rows or [],
+                    corridor_bins=corridor_for_fcw,
+                )
                 fcw_fh.write(json.dumps(fcw_row, ensure_ascii=False) + "\n")
         except Exception as exc:  # noqa: BLE001
             state["fusion_errors"] = int(state.get("fusion_errors", 0)) + 1
@@ -1167,6 +1181,17 @@ def _run_cli(argv: list[str] | None = None) -> int:
         return 2
     if getattr(args, "fcw_scale", False) and not args.fusion_hook:
         print("--fcw-scale requires --fusion-hook", file=sys.stderr)
+        return 2
+    if (
+        getattr(args, "fcw_scale", False)
+        and getattr(args, "fcw_lead_source", "lane") == "lane+corridor"
+        and getattr(args, "corridor", "on") == "off"
+    ):
+        print(
+            "--fcw-lead-source lane+corridor requires an active ego corridor "
+            "(refusing --corridor off)",
+            file=sys.stderr,
+        )
         return 2
     every = PR.parse_every(args.every)
     if every.get("object", 1) > 1:
@@ -1343,10 +1368,18 @@ def _run_cli(argv: list[str] | None = None) -> int:
             horizon_est = ObjectHorizon()
 
         fcw_scale_active = bool(getattr(args, "fcw_scale", False))
+        fcw_lead_source = getattr(args, "fcw_lead_source", "lane")
+        if fcw_scale_active and fcw_lead_source == "lane+corridor" and not corridor_active:
+            print(
+                "--fcw-lead-source lane+corridor requires an active ego corridor "
+                f"(inactive: {corridor_reason or 'unknown'}; need --corridor on with det+lane+camera)",
+                file=sys.stderr,
+            )
+            return 2
         if fcw_scale_active:
             from fcw_scale import FcwScale
 
-            fcw_scale = FcwScale()
+            fcw_scale = FcwScale(lead_source=fcw_lead_source)
         track_fh, lane_fh, ground_fh, risk_fh, corridor_fh, fcw_fh = _open_outputs(
             parallel_dir,
             backends,
@@ -1601,6 +1634,7 @@ def _finalize_outputs(
                     "debounce": 2,
                     "q": 0.5,
                     "r": 0.02,
+                    "lead_source": getattr(args, "fcw_lead_source", "lane"),
                 }
                 if getattr(args, "fcw_scale", False)
                 else None
