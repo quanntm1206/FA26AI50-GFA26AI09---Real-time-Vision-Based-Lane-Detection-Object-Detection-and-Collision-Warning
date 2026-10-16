@@ -1,0 +1,38 @@
+{
+ "20261016T093208Z_par_20261004_090054_fcwa73": {
+  "frames": 5944,
+  "frames_with_corridor_lead": 5356,
+  "bin_counts": {
+   "outside": 18527,
+   "adj_right": 6338,
+   "ego": 7161,
+   "watch": 8093,
+   "unknown": 209,
+   "adj_left": 977
+  }
+ },
+ "20261016T094405Z_par_20261004_100056_fcwa73": {
+  "frames": 5989,
+  "frames_with_corridor_lead": 4555,
+  "bin_counts": {
+   "outside": 21319,
+   "adj_right": 3916,
+   "watch": 3534,
+   "ego": 6839,
+   "adj_left": 2752,
+   "unknown": 4
+  }
+ },
+ "20261016T095542Z_par_20261004_122655_fcwa73": {
+  "frames": 6000,
+  "frames_with_corridor_lead": 5960,
+  "bin_counts": {
+   "ego": 10112,
+   "outside": 8294,
+   "adj_right": 6450,
+   "adj_left": 7152,
+   "unknown": 417,
+   "watch": 5441
+  }
+ }
+}

@@ -25,10 +25,14 @@ import parallel_perception as PP  # noqa: E402
 from fcw_scale import FcwScale, lead  # noqa: E402
 
 
-def _risk(tid, range_m, *, same_lane=True, in_path=False):
+def _risk(tid, range_m, *, same_lane=True, in_path=False, relation=None):
+    if relation is not None:
+        rel = relation
+    else:
+        rel = "SAME_LANE" if same_lane else "OTHER"
     return {
         "track_id": tid,
-        "lane_relation": {"relation": "SAME_LANE" if same_lane else "OTHER"},
+        "lane_relation": {"relation": rel},
         "risk": {"in_ego_path": in_path, "level": "none"},
         "fused": {"range_longitudinal_m": range_m},
     }
@@ -220,3 +224,78 @@ def test_fcw_scale_requires_fusion_hook(tmp_path, capsys):
     assert rc == 2
     err = capsys.readouterr().err
     assert "--fcw-scale" in err and "fusion-hook" in err.lower()
+
+
+def _unknown_risk(tid, range_m):
+    return _risk(tid, range_m, relation="UNKNOWN", in_path=None)
+
+
+def test_lead_corridor_fallback_picks_nearest_ego_bin():
+    rows = [
+        _unknown_risk("near_ego", 15.0),
+        _unknown_risk("far_ego", 40.0),
+        _unknown_risk("adj", 10.0),
+        _unknown_risk("watch", 8.0),
+    ]
+    bins = {
+        "near_ego": "ego",
+        "far_ego": "ego",
+        "adj": "adj_left",
+        "watch": "watch",
+    }
+    ld = lead(rows, bins)
+    assert ld is not None
+    assert str(ld["track_id"]) == "near_ego"
+
+
+def test_lead_corridor_ignores_known_relation_even_if_ego_bin():
+    rows = [
+        _risk("other", 12.0, relation="OTHER_LANE", in_path=None),
+        _unknown_risk("ego_unknown", 30.0),
+    ]
+    bins = {"other": "ego", "ego_unknown": "ego"}
+    ld = lead(rows, bins)
+    assert ld is not None
+    assert str(ld["track_id"]) == "ego_unknown"
+
+
+def test_lead_source_lane_ignores_bins():
+    rows = [_unknown_risk("ego_unknown", 15.0)]
+    bins = {"ego_unknown": "ego"}
+    assert lead(rows, None) is None
+    fcw_lane = FcwScale(lead_source="lane")
+    row = fcw_lane.update("f0", 0, _track("ego_unknown", 40.0), rows, corridor_bins=bins)
+    assert row["lead_track_id"] is None
+    assert row["lead_source_used"] is None
+    assert row["rule"]["lead_source"] == "lane"
+
+    fcw_both = FcwScale(lead_source="lane+corridor")
+    row2 = fcw_both.update("f0", 0, _track("ego_unknown", 40.0), rows, corridor_bins=bins)
+    assert row2["lead_track_id"] == "ego_unknown"
+    assert row2["lead_source_used"] == "corridor"
+    assert row2["rule"]["lead_source"] == "lane+corridor"
+
+
+def test_fcw_lead_source_corridor_requires_corridor_on(tmp_path, capsys):
+    imgs = tmp_path / "seq"
+    imgs.mkdir()
+    rc = PP._run_cli(
+        [
+            "--images",
+            str(imgs),
+            "--out-dir",
+            str(tmp_path / "out"),
+            "--det-result",
+            str(tmp_path / "d.json"),
+            "--fcw-scale",
+            "--fusion-hook",
+            "dummy:hook",
+            "--fcw-lead-source",
+            "lane+corridor",
+            "--corridor",
+            "off",
+        ]
+    )
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "lane+corridor" in err and "corridor" in err.lower()

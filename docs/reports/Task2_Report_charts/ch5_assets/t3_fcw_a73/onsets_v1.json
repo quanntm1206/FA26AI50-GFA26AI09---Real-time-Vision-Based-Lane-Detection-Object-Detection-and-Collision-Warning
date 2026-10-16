@@ -1,0 +1,31 @@
+{
+ "clips": [
+  {
+   "clip": "20261004_090054",
+   "fused_frames": 5944,
+   "offered": 6000,
+   "dropped": 56,
+   "minutes": 9.906666666666666,
+   "warning_frames": 0,
+   "onsets": []
+  },
+  {
+   "clip": "20261004_100056",
+   "fused_frames": 5989,
+   "offered": 6000,
+   "dropped": 11,
+   "minutes": 9.981666666666667,
+   "warning_frames": 0,
+   "onsets": []
+  },
+  {
+   "clip": "20261004_122655",
+   "fused_frames": 6000,
+   "offered": 6000,
+   "dropped": 0,
+   "minutes": 10.0,
+   "warning_frames": 0,
+   "onsets": []
+  }
+ ]
+}
