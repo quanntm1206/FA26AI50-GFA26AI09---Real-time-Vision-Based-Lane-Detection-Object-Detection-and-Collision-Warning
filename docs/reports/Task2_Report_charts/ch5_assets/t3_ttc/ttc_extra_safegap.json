@@ -1,0 +1,38 @@
+{
+ "dataset": "safegap",
+ "episodes_scored": 32,
+ "runs_without_any_risk_row": [],
+ "per_method": {
+  "runtime": {
+   "frames": 12160,
+   "warning_frames_issued": 0,
+   "events": 24,
+   "events_with_warning": 0,
+   "lead_times_s": [],
+   "events_warned_before_start": 0
+  },
+  "scale_0.5s": {
+   "frames": 12160,
+   "warning_frames_issued": 4,
+   "events": 24,
+   "events_with_warning": 2,
+   "lead_times_s": [
+    -0.5,
+    -0.5
+   ],
+   "events_warned_before_start": 0
+  }
+ },
+ "mae_on_common_frames": {
+  "runtime": {
+   "n": 349,
+   "mae_s": 6.5786524608756505,
+   "median_abs_s": 1.2280860762433141
+  },
+  "scale_0.5s": {
+   "n": 349,
+   "mae_s": 7.734541966889135,
+   "median_abs_s": 1.6698691149888347
+  }
+ }
+}

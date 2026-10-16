@@ -321,7 +321,8 @@ def fig_carla(rounds):
         for r, v in zip(b, vals):
             ax.text(r.get_x() + r.get_width() / 2, v + 0.015, f"{v:.3f}\n{'PASS' if v >= gate else 'FAIL'}", ha="center", fontsize=6.2, color=INK2)
         ax.set_xticks(range(len(vals)), names, fontsize=6.2); ax.set_ylim(0, 1.18); ax.set_title(t)
-    save(fig, "l_carla", "Đánh giá one-shot trên 7 map CARLA chưa thấy (mỗi map chạy đúng 1 lần sau khi freeze). Xanh = PASS, đỏ = FAIL.",
+    save(fig, "l_carla", "Đánh giá one-shot trên 7 map CARLA chưa thấy (mỗi map chạy đúng 1 lần sau khi freeze), MỖI map bằng model của vòng tương ứng "
+         "(crossing FT1r2/FT1r3a/FT1r4; nhãn C7/C13 là model loại vạch). Model cuối FT1r4 chấm lại Town03/Town07 ở mục 4.9. Xanh = PASS, đỏ = FAIL.",
          ["dec_da", "dec_dh", "dec_dk", "dec_dn", "dec_dq", "dec_dt", "dec_du"])
 
 
@@ -497,16 +498,18 @@ def fig_depth():
         a1.text(x + 0.002, i, f"{x:.4f}", va="center", fontsize=6.4, color=INK2)
     a1.set_yticks(range(len(steps)), [s[0] for s in steps], fontsize=6.6); a1.invert_yaxis(); a1.set_xlim(0, 0.17); a1.set_xlabel("AbsRel (val, thấp = tốt)")
     a1.set_title("(a) 4 vòng nghiên cứu (val)")
-    tm = [("B-shape ≥48px", test48["b_shape_ens_48"]), ("B-shape ≥24px", test["b_shape_ens_24"]), ("DisNet", test["disnet_ens"]),
-          ("A prior loại xe", test48["a_type_prior_48"]), ("G1 prior lớp", test["g1_class_prior"]),
+    tm = [("B pixel ≥24px (chưa chọn)", test["b_pixel_ens"]), ("B-shape ≥48px", test48["b_shape_ens_48"]), ("B-shape ≥24px", test["b_shape_ens_24"]),
+          ("DisNet", test["disnet_ens"]), ("A prior ≥48px", test48["a_type_prior_48"]), ("A prior ≥24px", test["a_type_prior_24"]),
+          ("G1 prior lớp", test["g1_class_prior"]),
           ("Metric3D-S median box", D.J("k_dense_test")["methods"]["metric3d_box_core"]), ("DAv2 median box", test["dav2_box_core"])]
     v = [m[1]["overall"]["abs_rel"] for m in tm]
     a2.barh(range(len(tm)), v, color=[DEP_C if "B-shape" in m[0] else "#c3c2b7" for m in tm], height=0.6)
     for i, x in enumerate(v):
         a2.text(x + 0.004, i, f"{x:.4f}", va="center", fontsize=6.4, color=INK2)
     a2.set_yticks(range(len(tm)), [m[0] for m in tm], fontsize=6.6); a2.invert_yaxis(); a2.set_xlim(0, 0.36); a2.set_xlabel("AbsRel (test, n=2.776)")
-    a2.set_title("(b) Test mở 1 lần")
-    save(fig, "t_depth", "Depth/khoảng cách (Khang): tiến trình 4 vòng trên val và kết quả test KITTI Object chia theo ngày.",
+    a2.set_title("(b) Test KITTI (mọi phương pháp đã chấm, 2 cấu hình lọc)")
+    save(fig, "t_depth", "Depth/khoảng cách (Khang): tiến trình 4 vòng trên val và mọi phương pháp đã chấm trên test KITTI Object chia theo ngày. "
+         "Test đã được mở với 2 cấu hình lọc (≥24 px và ≥48 px); B pixel có AbsRel thấp nhất nhưng chưa được chọn — lý do chờ Khang xác nhận.",
          ["k_val_r12", "k_val_r4", "k_val_r4m24", "k_test", "k_test48", "k_dense_test"])
 
 
@@ -558,7 +561,7 @@ def fig_e2e(ev):
     a2.axhline(66, color=INK2, ls="--", lw=0.8); a2.text(1.45, 67, "gate e2e p95 66 ms", fontsize=6.2, color=INK2, ha="right")
     a2.set_xticks(range(len(profs)), [lab[p].split(" (")[0] for p in profs]); a2.set_ylim(0, max(85, a2.get_ylim()[1] * 1.12)); a2.set_ylabel("ms (camera → kết quả)")
     a2.set_title("(b) Độ trễ toàn pipeline @10 FPS")
-    save(fig, "v_e2e", "Toàn pipeline 3 module (lane + object + depth + fusion của Khang) trên KITTI 0018–0020 (ngày test), chạy real-time 10 FPS.",
+    save(fig, "v_e2e", "Toàn pipeline 3 module (lane + object + depth + fusion của Khang) trên KITTI 0018–0020 (ngày test), theo kịp nguồn 10 Hz của KITTI (RTX 5060 Ti, PROVISIONAL; không phải real-time 30 fps).",
          [f"e2e_{p}" for p in profs])
 
 
@@ -607,6 +610,6 @@ def build_all(test, val, res, ev):
     fig_det(res); fig_det_curves(); fig_det_versions(); fig_trackers(); fig_latency()
     reuse("y_det_cm", "cm_yolov8s", "Ma trận nhầm lẫn chuẩn hoá của YOLOv8s trên BDD val (Ultralytics).")
     fig_depth(); fig_depth_heat()
-    reuse("z_depth_bins", "k_fig_bins", "AbsRel theo khoảng cách trên test (Khang): B-shape tốt nhất ở mọi dải.")
+    reuse("z_depth_bins", "k_fig_bins", "AbsRel theo dải khoảng cách trên test (hình gốc của Khang, chỉ gồm các phương pháp trong hình; không có B pixel).")
     fig_e2e(ev); fig_qual()
     return figs
