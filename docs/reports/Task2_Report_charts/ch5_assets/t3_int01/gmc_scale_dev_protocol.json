@@ -1,0 +1,10 @@
+{
+ "variant": "protocol",
+ "split": "dev",
+ "metrics": {
+  "IDF1": 0.809215,
+  "ID_switches": 135,
+  "MOTA": 0.719103,
+  "HOTA": null
+ }
+}

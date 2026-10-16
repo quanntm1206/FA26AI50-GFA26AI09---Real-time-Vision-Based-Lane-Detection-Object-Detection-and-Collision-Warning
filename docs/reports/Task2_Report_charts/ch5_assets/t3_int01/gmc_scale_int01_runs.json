@@ -1,0 +1,42 @@
+[
+    {
+        "run":  "20261016T031024Z_par_LaneTeach_20261004_084053_int01_gmcW480_r1",
+        "fps":  20.79,
+        "dropped":  552,
+        "offered":  1800,
+        "p95":  112.0,
+        "object_p50":  43.942
+    },
+    {
+        "run":  "20261016T031142Z_par_LaneTeach_20261004_084053_int01_gmcW320_r1",
+        "fps":  21.55,
+        "dropped":  507,
+        "offered":  1800,
+        "p95":  106.0,
+        "object_p50":  42.497
+    },
+    {
+        "run":  "20261016T031301Z_par_LaneTeach_20261004_084053_int01_gmcW240_r1",
+        "fps":  21.21,
+        "dropped":  527,
+        "offered":  1800,
+        "p95":  113.0,
+        "object_p50":  42.881
+    },
+    {
+        "run":  "20261016T031754Z_par_LaneTeach_20261004_084053_int01_gmcW240_r2",
+        "fps":  27.56,
+        "dropped":  146,
+        "offered":  1800,
+        "p95":  75.0,
+        "object_p50":  32.693
+    },
+    {
+        "run":  "20261016T031911Z_par_LaneTeach_20261004_084053_int01_gmcW240_r3",
+        "fps":  20.54,
+        "dropped":  567,
+        "offered":  1800,
+        "p95":  117.333,
+        "object_p50":  43.058
+    }
+]

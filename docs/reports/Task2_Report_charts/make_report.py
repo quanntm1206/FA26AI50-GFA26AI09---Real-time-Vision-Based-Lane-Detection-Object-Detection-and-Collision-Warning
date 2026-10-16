@@ -955,6 +955,25 @@ para("Tìm tiếp nút cổ chai INT-01: (1) Tắt GMC trên KITTI dev (0000–0
      f"(trước 53), mask ~{sum(x['mask_p50'] for x in _rf) / len(_rf):.0f} (trước 42), lane ~{sum(x['lane_p50'] for x in _rf) / len(_rf):.0f} (trước 35). "
      "INT-01 vẫn FAIL (cần ≥ 29,5 fps). Phần còn lại: GMC ~15 ms/frame, đồng bộ CUDA và letterbox trong Ultralytics; bước tiếp theo là GMC trên ảnh thu nhỏ "
      "và tiền xử lý trên GPU.", size=10)
+_gd = {v: D.J(f"gmcs_dev_{v}")["metrics"] for v in ("protocol", "W320", "W240")}
+_gh = {v: D.J(f"gmcs_ho_{v}")["metrics"] for v in ("protocol", "W240")}
+_gc = D.J("gmcs_cost")
+_gr = D.J("gmcs_int01")
+table("GMC của BoT-SORT trên ảnh thu nhỏ (khoá protocol trước; chọn trên KITTI dev, xác nhận 1 lần trên held-out). "
+      "Wxxx = GMC chạy trên ảnh rộng ~xxx px; protocol = thư viện mặc định (thu nhỏ 2 lần).",
+      ["Cấu hình", "Tracker p50 trên 4060, 1080p (ms)", "KITTI dev IDF1 / ID switch", "KITTI held-out IDF1 / ID switch"], [
+    ["protocol", f"{_gc['protocol_ds2']['p50_ms']:.1f}", f"{_gd['protocol']['IDF1']:.3f} / {_gd['protocol']['ID_switches']}",
+     f"{_gh['protocol']['IDF1']:.3f} / {_gh['protocol']['ID_switches']}"],
+    ["W320", f"{_gc['W320']['p50_ms']:.1f}", f"{_gd['W320']['IDF1']:.3f} / {_gd['W320']['ID_switches']}", "—"],
+    ["W240 (được chọn trên dev)", f"{_gc['W240']['p50_ms']:.1f}", f"{_gd['W240']['IDF1']:.3f} / {_gd['W240']['ID_switches']}",
+     f"{_gh['W240']['IDF1']:.3f} / {_gh['W240']['ID_switches']}"]], [4.4, 3.6, 4.2, 4.4], fs=8.5)
+_w240 = [x["fps"] for x in _gr if "gmcW240" in x["run"]]
+para(f"Thu nhỏ GMC giảm chi phí tracker {_gc['protocol_ds2']['p50_ms'] - _gc['W240']['p50_ms']:.0f} ms/frame và trên KITTI dev còn tăng IDF1, nhưng mức cải thiện "
+     f"không giữ được trên held-out (IDF1 {_gh['W240']['IDF1']:.3f} so với {_gh['protocol']['IDF1']:.3f}, ID switch {_gh['W240']['ID_switches']} so với "
+     f"{_gh['protocol']['ID_switches']}) → không đạt luật chọn, giữ GMC như protocol. Đây là ví dụ chọn cấu hình trên tập dev nhỏ (11 chuỗi) bị quá khớp. "
+     f"INT-01 với W240: {', '.join(f'{v:.1f}' for v in _w240)} fps; lượt cao bất thường có MỌI model nhanh hơn ~25% (kể cả lane và depth, không liên quan GMC), "
+     "tức do trạng thái nguồn/nhiệt của laptop chứ không do cấu hình — độ trôi giữa các lượt trên laptop lớn, cần ghi công suất/nhiệt khi đo. "
+     "Ghi chú: IDF1 held-out của protocol ở đây (đo lại cùng code với biến thể) thấp hơn số TRK-01 0,717 đã báo; nguyên nhân chưa rõ, cần kiểm lại.", size=10)
 
 # ================================================================= V (kết luận)
 page_break()
