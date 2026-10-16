@@ -213,6 +213,7 @@ def run_fcw_capture(
 
         # road-fraction probe with temporary ego (no route_skip_first)
         selected_spawns = []
+        skipped = 0
         probe_report = {"candidates": [], "selected": []}
         vehicle_bbox: dict[str, dict] = {}
         for road_id, lane_id, s, sp, wp in scored:
@@ -237,7 +238,10 @@ def run_fcw_capture(
             actors.remove(sem)
             ego.destroy()
             actors.remove(ego)
-            if probe["ok"]:
+            if probe["ok"] and protocol.get("apply_route_skip") and skipped < int(protocol.get("route_skip_first", 0)):
+                # v1/v2 protocols predate this flag: there route_skip_first was NOT applied (kept for reproducibility)
+                skipped += 1
+            elif probe["ok"]:
                 selected_spawns.append(sp)
                 probe_report["selected"].append({
                     "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
