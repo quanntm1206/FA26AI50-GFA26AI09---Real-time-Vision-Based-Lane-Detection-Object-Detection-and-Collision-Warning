@@ -806,6 +806,18 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
         default=False,
         help="request OpenCV CAP_FFMPEG hardware decode (falls back if unsupported)",
     )
+    ap.add_argument(
+        "--worker-processes",
+        action="store_true",
+        default=False,
+        help="run selected backends in spawned processes (opt-in GIL bypass; default off)",
+    )
+    ap.add_argument(
+        "--proc-workers",
+        default="object,mask,lane",
+        help="comma list of backend names to move into processes when --worker-processes "
+        "(default object,mask,lane; others e.g. depth stay as threads)",
+    )
     return ap.parse_args(argv)
 
 
@@ -817,7 +829,16 @@ def _cold_width(cli_value: float | None, camera_meta: dict | None) -> float | No
     return None if prior is None else float(prior)
 
 
-def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int, str], tracker_tmpdir: Path, corridor_bins_ref=None, vt_stats=None):
+def _build_backends(
+    args: argparse.Namespace,
+    sequence_id: str,
+    id_map: dict[int, str],
+    tracker_tmpdir: Path,
+    corridor_bins_ref=None,
+    vt_stats=None,
+    only: set[str] | None = None,
+):
+    """Build perception backends. ``only`` limits which names are constructed (None = all)."""
     backends: list[PR.Backend] = []
     model = None
     expect_task = None
@@ -827,12 +848,15 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
     camera_profile = None
     camera_meta = None
 
+    def want(name: str) -> bool:
+        return only is None or name in only
+
     if args.camera is not None:
         from lane_ground import load_camera_profile
 
         camera_profile, camera_meta = load_camera_profile(args.camera)
 
-    if args.det_result is not None:
+    if args.det_result is not None and want("object"):
         model, tracker, model_meta, vt, det_meta, vt_meta, expect_task = _load_det(
             Path(args.det_result),
             tracker_tmpdir,
@@ -867,7 +891,7 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
             )
         )
 
-    if args.lane_roles is not None:
+    if args.lane_roles is not None and want("lane"):
         from lane_runtime import LaneRuntime
 
         lane_rt = LaneRuntime.from_roles(args.lane_roles, onnx_dir=args.onnx_dir)
@@ -882,17 +906,21 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
         )
         lane_model_info = dict(backends[-1].info)
 
-    if not args.no_depth:
+    if not args.no_depth and want("depth"):
         dw, dh = (int(v) for v in args.depth_size.lower().split("x"))
         backends.append(make_depth_backend(args.depth, args.device, (dw, dh), id_map=id_map))
 
     mask_meta = None
-    if getattr(args, "mask_result", None) is not None:
+    if getattr(args, "mask_result", None) is not None and want("mask"):
         if args.det_result is None:
             raise SystemExit("--mask-result requires --det-result")
         from mask_attach import MaskProvider, reject_mask_result_for_seg_detector
-        # expect_task / model_id from det already loaded
-        det_model_id = (det_meta or {}).get("model_id") or ""
+        # expect_task / model_id from det already loaded; mask-only child reads result JSON.
+        if det_meta is None:
+            det_r = json.loads(Path(args.det_result).read_text(encoding="utf-8"))
+            det_model_id = str(det_r.get("model") or det_r.get("model_id") or "")
+        else:
+            det_model_id = (det_meta or {}).get("model_id") or ""
         reject_mask_result_for_seg_detector(det_model_id, Path(args.mask_result))
         mask_prov = MaskProvider(
             Path(args.mask_result),
@@ -1231,6 +1259,28 @@ def _run_cli(argv: list[str] | None = None) -> int:
             )
             return 2
 
+        proc_worker_names: list[str] = []
+        proc_ring = None
+        if bool(getattr(args, "worker_processes", False)):
+            from proc_workers import wrap_backends
+
+            raw = str(getattr(args, "proc_workers", "object,mask,lane") or "")
+            wanted = {p.strip() for p in raw.split(",") if p.strip()}
+            args_dict = dict(vars(args))
+            args_dict["_sequence_id"] = sequence_id
+            backends, proc_ring, proc_worker_names = wrap_backends(
+                backends,
+                enabled=True,
+                worker_names=wanted,
+                args_dict=args_dict,
+                id_map=id_map,
+                warmup_n=int(args.warmup),
+            )
+            if "object" in proc_worker_names:
+                model = None
+        args.proc_worker_names = list(proc_worker_names)
+        state["proc_ring"] = proc_ring
+
         names = {b.name for b in backends}
         corridor_wanted = getattr(args, "corridor", "on") == "on"
         corridor_active = (
@@ -1295,8 +1345,15 @@ def _run_cli(argv: list[str] | None = None) -> int:
         # Set after the video generator opens the capture (images leave it False).
         if hw_decode_active_out:
             args.hw_decode_active = bool(hw_decode_active_out[0])
+        from proc_workers import ProcessBackend
+
+        for b in backends:
+            if isinstance(b, ProcessBackend):
+                b.ensure_ready(first_frame)
+        # Process backends warm up inside the child before READY; only thread backends warm here.
+        thread_backends = [b for b in backends if not isinstance(b, ProcessBackend)]
         _warmup_backends(
-            backends,
+            thread_backends,
             first_frame,
             int(args.warmup),
             model=model,
@@ -1328,6 +1385,12 @@ def _run_cli(argv: list[str] | None = None) -> int:
         for b in backends:
             try:
                 b.close()
+            except Exception:  # noqa: BLE001
+                pass
+        proc_ring = state.get("proc_ring")
+        if proc_ring is not None:
+            try:
+                proc_ring.close()
             except Exception:  # noqa: BLE001
                 pass
         if model is not None:
@@ -1464,6 +1527,10 @@ def _finalize_outputs(
         "gpu_preprocess": bool(getattr(args, "gpu_preprocess", False)),
         "decode_thread": bool(getattr(args, "decode_thread", False)),
         "hw_decode_active": bool(getattr(args, "hw_decode_active", False)),
+        "worker_processes": {
+            "enabled": bool(getattr(args, "worker_processes", False)),
+            "workers": list(getattr(args, "proc_worker_names", []) or []),
+        },
     }
     for b in backends:
         pref = getattr(b, "_gmc_prefetcher", None)
