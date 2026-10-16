@@ -1,0 +1,206 @@
+{
+ "schema": "fcw-lead-klt-grid-dev-v1",
+ "grid": [
+  {
+   "signal": "box_E4",
+   "corridor_strict": false,
+   "R_max_m": null,
+   "events": 51,
+   "warned_ge_2.0s": 31,
+   "warned_ge_1.5s": 45,
+   "median_gt_ttc_at_warning_s": 2.1030444861283573,
+   "fa_carfollow": {
+    "minutes": 40.53,
+    "onsets": 11,
+    "per_10min": 2.713815789473684
+   },
+   "fa_carla_fa_v1": {
+    "minutes": 29.33,
+    "onsets": 13,
+    "per_10min": 4.431818181818182
+   },
+   "fa_a73_v2": {
+    "minutes": 30.0,
+    "onsets": 86,
+    "per_10min": 28.671445240873478
+   },
+   "qualifies": false
+  },
+  {
+   "signal": "box_E4",
+   "corridor_strict": false,
+   "R_max_m": 30,
+   "events": 51,
+   "warned_ge_2.0s": 27,
+   "warned_ge_1.5s": 44,
+   "median_gt_ttc_at_warning_s": 2.071810069046114,
+   "fa_carfollow": {
+    "minutes": 40.53,
+    "onsets": 9,
+    "per_10min": 2.2203947368421053
+   },
+   "fa_carla_fa_v1": {
+    "minutes": 29.33,
+    "onsets": 11,
+    "per_10min": 3.75
+   },
+   "fa_a73_v2": {
+    "minutes": 30.0,
+    "onsets": 42,
+    "per_10min": 14.002333722287048
+   },
+   "qualifies": false
+  },
+  {
+   "signal": "box_E4",
+   "corridor_strict": true,
+   "R_max_m": null,
+   "events": 51,
+   "warned_ge_2.0s": 31,
+   "warned_ge_1.5s": 45,
+   "median_gt_ttc_at_warning_s": 2.1030444861283573,
+   "fa_carfollow": {
+    "minutes": 40.53,
+    "onsets": 11,
+    "per_10min": 2.713815789473684
+   },
+   "fa_carla_fa_v1": {
+    "minutes": 29.33,
+    "onsets": 13,
+    "per_10min": 4.431818181818182
+   },
+   "fa_a73_v2": {
+    "minutes": 30.0,
+    "onsets": 53,
+    "per_10min": 17.669611601933653
+   },
+   "qualifies": false
+  },
+  {
+   "signal": "box_E4",
+   "corridor_strict": true,
+   "R_max_m": 30,
+   "events": 51,
+   "warned_ge_2.0s": 27,
+   "warned_ge_1.5s": 44,
+   "median_gt_ttc_at_warning_s": 2.071810069046114,
+   "fa_carfollow": {
+    "minutes": 40.53,
+    "onsets": 9,
+    "per_10min": 2.2203947368421053
+   },
+   "fa_carla_fa_v1": {
+    "minutes": 29.33,
+    "onsets": 11,
+    "per_10min": 3.75
+   },
+   "fa_a73_v2": {
+    "minutes": 30.0,
+    "onsets": 10,
+    "per_10min": 3.3338889814969157
+   },
+   "qualifies": false
+  },
+  {
+   "signal": "klt",
+   "corridor_strict": false,
+   "R_max_m": null,
+   "events": 51,
+   "warned_ge_2.0s": 34,
+   "warned_ge_1.5s": 44,
+   "median_gt_ttc_at_warning_s": 2.186240620302267,
+   "fa_carfollow": {
+    "minutes": 40.53,
+    "onsets": 15,
+    "per_10min": 3.7006578947368425
+   },
+   "fa_carla_fa_v1": {
+    "minutes": 29.33,
+    "onsets": 8,
+    "per_10min": 2.7272727272727275
+   },
+   "fa_a73_v2": {
+    "minutes": 30.0,
+    "onsets": 72,
+    "per_10min": 24.004000666777795
+   },
+   "qualifies": false
+  },
+  {
+   "signal": "klt",
+   "corridor_strict": false,
+   "R_max_m": 30,
+   "events": 51,
+   "warned_ge_2.0s": 29,
+   "warned_ge_1.5s": 43,
+   "median_gt_ttc_at_warning_s": 2.1052525950059144,
+   "fa_carfollow": {
+    "minutes": 40.53,
+    "onsets": 9,
+    "per_10min": 2.2203947368421053
+   },
+   "fa_carla_fa_v1": {
+    "minutes": 29.33,
+    "onsets": 6,
+    "per_10min": 2.0454545454545454
+   },
+   "fa_a73_v2": {
+    "minutes": 30.0,
+    "onsets": 61,
+    "per_10min": 20.33672278713119
+   },
+   "qualifies": false
+  },
+  {
+   "signal": "klt",
+   "corridor_strict": true,
+   "R_max_m": null,
+   "events": 51,
+   "warned_ge_2.0s": 34,
+   "warned_ge_1.5s": 44,
+   "median_gt_ttc_at_warning_s": 2.186240620302267,
+   "fa_carfollow": {
+    "minutes": 40.53,
+    "onsets": 15,
+    "per_10min": 3.7006578947368425
+   },
+   "fa_carla_fa_v1": {
+    "minutes": 29.33,
+    "onsets": 8,
+    "per_10min": 2.7272727272727275
+   },
+   "fa_a73_v2": {
+    "minutes": 30.0,
+    "onsets": 43,
+    "per_10min": 14.335722620436739
+   },
+   "qualifies": false
+  },
+  {
+   "signal": "klt",
+   "corridor_strict": true,
+   "R_max_m": 30,
+   "events": 51,
+   "warned_ge_2.0s": 29,
+   "warned_ge_1.5s": 43,
+   "median_gt_ttc_at_warning_s": 2.1052525950059144,
+   "fa_carfollow": {
+    "minutes": 40.53,
+    "onsets": 9,
+    "per_10min": 2.2203947368421053
+   },
+   "fa_carla_fa_v1": {
+    "minutes": 29.33,
+    "onsets": 6,
+    "per_10min": 2.0454545454545454
+   },
+   "fa_a73_v2": {
+    "minutes": 30.0,
+    "onsets": 22,
+    "per_10min": 7.334555759293215
+   },
+   "qualifies": false
+  }
+ ],
+ "selected": null
+}

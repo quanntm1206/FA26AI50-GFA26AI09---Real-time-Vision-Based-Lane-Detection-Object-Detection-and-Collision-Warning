@@ -1,0 +1,38 @@
+{
+ "tol": 0.001,
+ "episodes": {
+  "ep000_CCRs_ClearNoon_50kmh_a2": {
+   "rows_a": 108,
+   "rows_b": 108,
+   "compared": 108,
+   "max_abs_diff": 0.0,
+   "first_bad": null,
+   "identical": true
+  },
+  "ep001_CCRb_ClearNoon_50kmh_a2_g12_b0.8": {
+   "rows_a": 127,
+   "rows_b": 127,
+   "compared": 127,
+   "max_abs_diff": 0.0,
+   "first_bad": null,
+   "identical": true
+  },
+  "ep002_MOTO_ClearNoon_40kmh_zx125": {
+   "rows_a": 107,
+   "rows_b": 107,
+   "compared": 107,
+   "max_abs_diff": 0.0,
+   "first_bad": null,
+   "identical": true
+  },
+  "ep003_CUTIN_CLOSE_ClearNoon_50kmh_a2_c12": {
+   "rows_a": 8,
+   "rows_b": 8,
+   "compared": 8,
+   "max_abs_diff": 0.0,
+   "first_bad": null,
+   "identical": true
+  }
+ },
+ "all_identical": true
+}

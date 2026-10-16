@@ -1,0 +1,856 @@
+{
+ "schema": "crash-summary-v1",
+ "rule": "E4 box-scale TTC < 3.5 s x 2 frames, no range gate, lead lane + strict corridor (runtime flags, 59a2ae4)",
+ "reaction_s": 1.2,
+ "brake_levels": [
+  1.0,
+  0.4
+ ],
+ "test_highway_b1.0": {
+  "summary": {
+   "CCRs": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 6,
+    "avoid_rate": 0.75,
+    "ci95": [
+     0.40926987910258916,
+     0.9285223111419724
+    ],
+    "mean_impact_speed_no_system_kmh": 37.44903186161817,
+    "mean_impact_speed_system_kmh": 0.8930367853986256,
+    "oracle_avoid_rate": 1.0
+   },
+   "REAR_le50": {
+    "n": 22,
+    "warned": 22,
+    "avoided": 19,
+    "avoid_rate": 0.8636363636363636,
+    "ci95": [
+     0.6666458812053,
+     0.9525108273576373
+    ],
+    "mean_impact_speed_no_system_kmh": 40.174504941515735,
+    "mean_impact_speed_system_kmh": 2.6197589567078756,
+    "oracle_avoid_rate": 0.8636363636363636
+   },
+   "ALL": {
+    "n": 34,
+    "warned": 34,
+    "avoided": 27,
+    "avoid_rate": 0.7941176470588235,
+    "ci95": [
+     0.6320128389178602,
+     0.8965060397764867
+    ],
+    "mean_impact_speed_no_system_kmh": 44.686298508904635,
+    "mean_impact_speed_system_kmh": 3.4485319246763173,
+    "oracle_avoid_rate": 0.8235294117647058
+   },
+   "REAR_gt50": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 4,
+    "avoid_rate": 0.5,
+    "ci95": [
+     0.2152125268244419,
+     0.7847874731755581
+    ],
+    "mean_impact_speed_no_system_kmh": 50.456215313586966,
+    "mean_impact_speed_system_kmh": 7.45192354892769,
+    "oracle_avoid_rate": 1.0
+   },
+   "CCRm": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.95756912842207,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 1.0
+   },
+   "CCRb": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 3,
+    "avoid_rate": 0.75,
+    "ci95": [
+     0.30063605244263664,
+     0.9544139373553638
+    ],
+    "mean_impact_speed_no_system_kmh": 47.961198905332765,
+    "mean_impact_speed_system_kmh": 1.3410110760713563,
+    "oracle_avoid_rate": 0.25
+   },
+   "MOTO": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 5,
+    "avoid_rate": 0.625,
+    "ci95": [
+     0.3057378545838018,
+     0.863158240538479
+    ],
+    "mean_impact_speed_no_system_kmh": 35.57771706995773,
+    "mean_impact_speed_system_kmh": 8.976178288065446,
+    "oracle_avoid_rate": 1.0
+   },
+   "MOTOm": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 3,
+    "avoid_rate": 0.75,
+    "ci95": [
+     0.30063605244263664,
+     0.9544139373553638
+    ],
+    "mean_impact_speed_no_system_kmh": 51.57357529081086,
+    "mean_impact_speed_system_kmh": 8.233080136749196,
+    "oracle_avoid_rate": 1.0
+   },
+   "MOTOb": {
+    "n": 2,
+    "warned": 2,
+    "avoided": 2,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.3423719528896193,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 36.65273323558605,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 1.0
+   },
+   "CUTIN_CLOSE": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.96132952017891,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 0.25
+   },
+   "other": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.96132952017891,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 0.25
+   }
+  },
+  "pred_mismatch_n": 20,
+  "pred_err_mean_m": -0.20089564018872458
+ },
+ "test_highway_b0.4": {
+  "summary": {
+   "CCRs": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 4,
+    "avoid_rate": 0.5,
+    "ci95": [
+     0.2152125268244419,
+     0.7847874731755581
+    ],
+    "mean_impact_speed_no_system_kmh": 37.44903186161817,
+    "mean_impact_speed_system_kmh": 1.8360466984315478,
+    "oracle_avoid_rate": 1.0
+   },
+   "REAR_le50": {
+    "n": 22,
+    "warned": 22,
+    "avoided": 16,
+    "avoid_rate": 0.7272727272727273,
+    "ci95": [
+     0.5184787630099803,
+     0.8684941798418556
+    ],
+    "mean_impact_speed_no_system_kmh": 40.174504941515735,
+    "mean_impact_speed_system_kmh": 2.8239706476216253,
+    "oracle_avoid_rate": 0.8636363636363636
+   },
+   "ALL": {
+    "n": 34,
+    "warned": 34,
+    "avoided": 24,
+    "avoid_rate": 0.7058823529411765,
+    "ci95": [
+     0.5383077411853625,
+     0.8316554739006805
+    ],
+    "mean_impact_speed_no_system_kmh": 44.686298508904635,
+    "mean_impact_speed_system_kmh": 3.9855391563932123,
+    "oracle_avoid_rate": 0.8235294117647058
+   },
+   "REAR_gt50": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 4,
+    "avoid_rate": 0.5,
+    "ci95": [
+     0.2152125268244419,
+     0.7847874731755581
+    ],
+    "mean_impact_speed_no_system_kmh": 50.456215313586966,
+    "mean_impact_speed_system_kmh": 9.172622133711682,
+    "oracle_avoid_rate": 1.0
+   },
+   "CCRm": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.95756912842207,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 1.0
+   },
+   "CCRb": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 2,
+    "avoid_rate": 0.5,
+    "ci95": [
+     0.15003570882017145,
+     0.8499642911798285
+    ],
+    "mean_impact_speed_no_system_kmh": 47.961198905332765,
+    "mean_impact_speed_system_kmh": 1.7849390751897218,
+    "oracle_avoid_rate": 0.25
+   },
+   "MOTO": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 5,
+    "avoid_rate": 0.625,
+    "ci95": [
+     0.3057378545838018,
+     0.863158240538479
+    ],
+    "mean_impact_speed_no_system_kmh": 35.57771706995773,
+    "mean_impact_speed_system_kmh": 9.374962218045189,
+    "oracle_avoid_rate": 1.0
+   },
+   "MOTOm": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 3,
+    "avoid_rate": 0.75,
+    "ci95": [
+     0.30063605244263664,
+     0.9544139373553638
+    ],
+    "mean_impact_speed_no_system_kmh": 51.57357529081086,
+    "mean_impact_speed_system_kmh": 9.670125921199103,
+    "oracle_avoid_rate": 1.0
+   },
+   "MOTOb": {
+    "n": 2,
+    "warned": 2,
+    "avoided": 2,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.3423719528896193,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 36.65273323558605,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 1.0
+   },
+   "CUTIN_CLOSE": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.96132952017891,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 0.25
+   },
+   "other": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.96132952017891,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 0.25
+   }
+  },
+  "pred_mismatch_n": 15,
+  "pred_err_mean_m": -0.5257291790601273
+ },
+ "test_ped_b1.0": {
+  "summary": {
+   "PED": {
+    "n": 14,
+    "warned": 0,
+    "avoided": 0,
+    "avoid_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "mean_impact_speed_no_system_kmh": 31.63804249490078,
+    "mean_impact_speed_system_kmh": 31.63804249490078,
+    "oracle_avoid_rate": 1.0
+   },
+   "other": {
+    "n": 14,
+    "warned": 0,
+    "avoided": 0,
+    "avoid_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "mean_impact_speed_no_system_kmh": 31.63804249490078,
+    "mean_impact_speed_system_kmh": 31.63804249490078,
+    "oracle_avoid_rate": 1.0
+   },
+   "ALL": {
+    "n": 14,
+    "warned": 0,
+    "avoided": 0,
+    "avoid_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "mean_impact_speed_no_system_kmh": 31.63804249490078,
+    "mean_impact_speed_system_kmh": 31.63804249490078,
+    "oracle_avoid_rate": 1.0
+   }
+  },
+  "pred_mismatch_n": 0,
+  "pred_err_mean_m": null
+ },
+ "test_ped_b0.4": {
+  "summary": {
+   "PED": {
+    "n": 14,
+    "warned": 0,
+    "avoided": 0,
+    "avoid_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "mean_impact_speed_no_system_kmh": 31.63804249490078,
+    "mean_impact_speed_system_kmh": 31.63804249490078,
+    "oracle_avoid_rate": 1.0
+   },
+   "other": {
+    "n": 14,
+    "warned": 0,
+    "avoided": 0,
+    "avoid_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "mean_impact_speed_no_system_kmh": 31.63804249490078,
+    "mean_impact_speed_system_kmh": 31.63804249490078,
+    "oracle_avoid_rate": 1.0
+   },
+   "ALL": {
+    "n": 14,
+    "warned": 0,
+    "avoided": 0,
+    "avoid_rate": 0.0,
+    "ci95": [
+     0.0,
+     0.21531701192718142
+    ],
+    "mean_impact_speed_no_system_kmh": 31.63804249490078,
+    "mean_impact_speed_system_kmh": 31.63804249490078,
+    "oracle_avoid_rate": 1.0
+   }
+  },
+  "pred_mismatch_n": 0,
+  "pred_err_mean_m": null
+ },
+ "dev_highway_b1.0": {
+  "summary": {
+   "CCRs": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 6,
+    "avoid_rate": 0.75,
+    "ci95": [
+     0.40926987910258916,
+     0.9285223111419724
+    ],
+    "mean_impact_speed_no_system_kmh": 31.979639909368547,
+    "mean_impact_speed_system_kmh": 2.0150209768895406,
+    "oracle_avoid_rate": 1.0
+   },
+   "REAR_le50": {
+    "n": 22,
+    "warned": 22,
+    "avoided": 18,
+    "avoid_rate": 0.8181818181818182,
+    "ci95": [
+     0.6148297802336214,
+     0.9269323397589488
+    ],
+    "mean_impact_speed_no_system_kmh": 42.81030149024368,
+    "mean_impact_speed_system_kmh": 1.5402591584084142,
+    "oracle_avoid_rate": 0.8636363636363636
+   },
+   "ALL": {
+    "n": 34,
+    "warned": 34,
+    "avoided": 27,
+    "avoid_rate": 0.7941176470588235,
+    "ci95": [
+     0.6320128389178602,
+     0.8965060397764867
+    ],
+    "mean_impact_speed_no_system_kmh": 45.98677278303981,
+    "mean_impact_speed_system_kmh": 2.4889429987232177,
+    "oracle_avoid_rate": 0.8529411764705882
+   },
+   "REAR_gt50": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 5,
+    "avoid_rate": 0.625,
+    "ci95": [
+     0.3057378545838018,
+     0.863158240538479
+    ],
+    "mean_impact_speed_no_system_kmh": 48.7364571799577,
+    "mean_impact_speed_system_kmh": 6.342295058950535,
+    "oracle_avoid_rate": 1.0
+   },
+   "CCRm": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 3,
+    "avoid_rate": 0.75,
+    "ci95": [
+     0.30063605244263664,
+     0.9544139373553638
+    ],
+    "mean_impact_speed_no_system_kmh": 57.95519699543847,
+    "mean_impact_speed_system_kmh": 8.654548164121989,
+    "oracle_avoid_rate": 1.0
+   },
+   "CCRb": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 1,
+    "avoid_rate": 0.25,
+    "ci95": [
+     0.045586062644636216,
+     0.6993639475573634
+    ],
+    "mean_impact_speed_no_system_kmh": 47.96252317625911,
+    "mean_impact_speed_system_kmh": 5.819473173250025,
+    "oracle_avoid_rate": 0.25
+   },
+   "MOTO": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 7,
+    "avoid_rate": 0.875,
+    "ci95": [
+     0.5291051942301385,
+     0.9775830911367039
+    ],
+    "mean_impact_speed_no_system_kmh": 43.215367673221415,
+    "mean_impact_speed_system_kmh": 1.3259760989981262,
+    "oracle_avoid_rate": 1.0
+   },
+   "MOTOm": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 52.63979067392371,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 1.0
+   },
+   "MOTOb": {
+    "n": 2,
+    "warned": 2,
+    "avoided": 2,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.3423719528896193,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 47.96409309090878,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 1.0
+   },
+   "CUTIN_CLOSE": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.95799609958281,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 0.5
+   },
+   "other": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.95799609958281,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 0.5
+   }
+  },
+  "pred_mismatch_n": 21,
+  "pred_err_mean_m": -0.4124988690809595
+ },
+ "dev_highway_b0.4": {
+  "summary": {
+   "CCRs": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 4,
+    "avoid_rate": 0.5,
+    "ci95": [
+     0.2152125268244419,
+     0.7847874731755581
+    ],
+    "mean_impact_speed_no_system_kmh": 31.979639909368547,
+    "mean_impact_speed_system_kmh": 2.8858203374899922,
+    "oracle_avoid_rate": 1.0
+   },
+   "REAR_le50": {
+    "n": 22,
+    "warned": 22,
+    "avoided": 15,
+    "avoid_rate": 0.6818181818181818,
+    "ci95": [
+     0.4731822278283934,
+     0.8363961264530752
+    ],
+    "mean_impact_speed_no_system_kmh": 42.81030149024368,
+    "mean_impact_speed_system_kmh": 2.0047877558545815,
+    "oracle_avoid_rate": 0.8636363636363636
+   },
+   "ALL": {
+    "n": 34,
+    "warned": 34,
+    "avoided": 23,
+    "avoid_rate": 0.6764705882352942,
+    "ci95": [
+     0.5084258404811939,
+     0.8086854867354143
+    ],
+    "mean_impact_speed_no_system_kmh": 45.98677278303981,
+    "mean_impact_speed_system_kmh": 3.774709781633075,
+    "oracle_avoid_rate": 0.8529411764705882
+   },
+   "REAR_gt50": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 4,
+    "avoid_rate": 0.5,
+    "ci95": [
+     0.2152125268244419,
+     0.7847874731755581
+    ],
+    "mean_impact_speed_no_system_kmh": 48.7364571799577,
+    "mean_impact_speed_system_kmh": 10.52935024334047,
+    "oracle_avoid_rate": 1.0
+   },
+   "CCRm": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 2,
+    "avoid_rate": 0.5,
+    "ci95": [
+     0.15003570882017145,
+     0.8499642911798285
+    ],
+    "mean_impact_speed_no_system_kmh": 57.95519699543847,
+    "mean_impact_speed_system_kmh": 16.516061855385985,
+    "oracle_avoid_rate": 1.0
+   },
+   "CCRb": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 1,
+    "avoid_rate": 0.25,
+    "ci95": [
+     0.045586062644636216,
+     0.6993639475573634
+    ],
+    "mean_impact_speed_no_system_kmh": 47.96252317625911,
+    "mean_impact_speed_system_kmh": 5.770925361650054,
+    "oracle_avoid_rate": 0.25
+   },
+   "MOTO": {
+    "n": 8,
+    "warned": 8,
+    "avoided": 6,
+    "avoid_rate": 0.75,
+    "ci95": [
+     0.40926987910258916,
+     0.9285223111419724
+    ],
+    "mean_impact_speed_no_system_kmh": 43.215367673221415,
+    "mean_impact_speed_system_kmh": 2.0132026259325575,
+    "oracle_avoid_rate": 1.0
+   },
+   "MOTOm": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 52.63979067392371,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 1.0
+   },
+   "MOTOb": {
+    "n": 2,
+    "warned": 2,
+    "avoided": 2,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.3423719528896193,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 47.96409309090878,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 1.0
+   },
+   "CUTIN_CLOSE": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.95799609958281,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 0.5
+   },
+   "other": {
+    "n": 4,
+    "warned": 4,
+    "avoided": 4,
+    "avoid_rate": 1.0,
+    "ci95": [
+     0.5100999795960008,
+     1.0
+    ],
+    "mean_impact_speed_no_system_kmh": 57.95799609958281,
+    "mean_impact_speed_system_kmh": 0.0,
+    "oracle_avoid_rate": 0.5
+   }
+  },
+  "pred_mismatch_n": 19,
+  "pred_err_mean_m": -0.2582302384961549
+ },
+ "dev_ped_b1.0": {
+  "summary": {
+   "PED": {
+    "n": 16,
+    "warned": 16,
+    "avoided": 13,
+    "avoid_rate": 0.8125,
+    "ci95": [
+     0.5699064013154177,
+     0.9340852122641323
+    ],
+    "mean_impact_speed_no_system_kmh": 33.51340998764475,
+    "mean_impact_speed_system_kmh": 8.761387252699047,
+    "oracle_avoid_rate": 1.0
+   },
+   "other": {
+    "n": 16,
+    "warned": 16,
+    "avoided": 13,
+    "avoid_rate": 0.8125,
+    "ci95": [
+     0.5699064013154177,
+     0.9340852122641323
+    ],
+    "mean_impact_speed_no_system_kmh": 33.51340998764475,
+    "mean_impact_speed_system_kmh": 8.761387252699047,
+    "oracle_avoid_rate": 1.0
+   },
+   "ALL": {
+    "n": 16,
+    "warned": 16,
+    "avoided": 13,
+    "avoid_rate": 0.8125,
+    "ci95": [
+     0.5699064013154177,
+     0.9340852122641323
+    ],
+    "mean_impact_speed_no_system_kmh": 33.51340998764475,
+    "mean_impact_speed_system_kmh": 8.761387252699047,
+    "oracle_avoid_rate": 1.0
+   }
+  },
+  "pred_mismatch_n": 11,
+  "pred_err_mean_m": -0.8512073401075845
+ },
+ "dev_ped_b0.4": {
+  "summary": {
+   "PED": {
+    "n": 16,
+    "warned": 16,
+    "avoided": 13,
+    "avoid_rate": 0.8125,
+    "ci95": [
+     0.5699064013154177,
+     0.9340852122641323
+    ],
+    "mean_impact_speed_no_system_kmh": 33.51340998764475,
+    "mean_impact_speed_system_kmh": 8.761387252699047,
+    "oracle_avoid_rate": 1.0
+   },
+   "other": {
+    "n": 16,
+    "warned": 16,
+    "avoided": 13,
+    "avoid_rate": 0.8125,
+    "ci95": [
+     0.5699064013154177,
+     0.9340852122641323
+    ],
+    "mean_impact_speed_no_system_kmh": 33.51340998764475,
+    "mean_impact_speed_system_kmh": 8.761387252699047,
+    "oracle_avoid_rate": 1.0
+   },
+   "ALL": {
+    "n": 16,
+    "warned": 16,
+    "avoided": 13,
+    "avoid_rate": 0.8125,
+    "ci95": [
+     0.5699064013154177,
+     0.9340852122641323
+    ],
+    "mean_impact_speed_no_system_kmh": 33.51340998764475,
+    "mean_impact_speed_system_kmh": 8.761387252699047,
+    "oracle_avoid_rate": 1.0
+   }
+  },
+  "pred_mismatch_n": 11,
+  "pred_err_mean_m": -0.8516937631263715
+ },
+ "fa_carla_v2": {
+  "schema": "crash-fa-test-v1",
+  "minutes": 29.31,
+  "false_onsets": 6,
+  "per_10min": 2.047432178809077,
+  "ci95_per_10min": [
+   0.7513715248219931,
+   4.456397892004328
+  ],
+  "by_scenario": {
+   "FOLLOW": {
+    "frames": 14237,
+    "onsets": 3,
+    "per_10min": 1.2643113015382454
+   },
+   "CUTIN": {
+    "frames": 2232,
+    "onsets": 3,
+    "per_10min": 8.064516129032258
+   },
+   "ADJPASS": {
+    "frames": 1114,
+    "onsets": 0,
+    "per_10min": 0.0
+   }
+  },
+  "runtime_vs_replay": {
+   "frames": 17983,
+   "warning_differ": 0
+  }
+ },
+ "fa_a73_test": {
+  "minutes": 29.99,
+  "onsets": 32,
+  "per_clip": [
+   25,
+   2,
+   5
+  ],
+  "TRUE_HAZARD": 0,
+  "UNCLEAR": 10,
+  "FALSE": 22,
+  "false_by_category": {
+   "FAR": 18,
+   "ADJ": 3,
+   "PARKED": 1
+  },
+  "false_onsets_per_10min": 7.334555759293217,
+  "false_ci95_per_10min": [
+   4.596527045250745,
+   11.104605563302297
+  ],
+  "false_plus_unclear_per_10min": 10.668444740790132,
+  "fpu_ci95_per_10min": [
+   7.297208305145713,
+   15.060660803274038
+  ]
+ },
+ "gate": {
+  "rear_le50_avoid": 0.8636363636363636,
+  "rear_ok": true,
+  "fa_carla_per10": 2.047432178809077,
+  "fa_a73_per10": 7.334555759293217,
+  "fa_ok": false,
+  "overall": "FAIL"
+ },
+ "dev_select": {
+  "v1": "fallback",
+  "v2_after_ped_fix": "fallback"
+ },
+ "determinism": true
+}

@@ -1,0 +1,129 @@
+{
+  "camera": {
+    "width": 1280,
+    "height": 720,
+    "fov_deg": 90.0,
+    "mount_xyz_m": [
+      0.8,
+      0.0,
+      1.5
+    ],
+    "pitch_deg": -3.0
+  },
+  "ego_blueprint": "vehicle.tesla.model3",
+  "carla": {
+    "version": "0.9.16",
+    "map": "Town04",
+    "fixed_delta_seconds": 0.05,
+    "record_every_ticks": 2,
+    "seed": 4116
+  },
+  "route_skip_first": 4,
+  "apply_route_skip": true,
+  "spawn_take": 8,
+  "weathers": [
+    {
+      "name": "ClearNoon",
+      "adverse": false
+    }
+  ],
+  "scenarios": {
+    "CCRs": {
+      "ego_kmh": [
+        30,
+        40,
+        50,
+        60
+      ],
+      "lead_kmh": 0,
+      "initial_gap_m": 120,
+      "weathers": "ClearNoon"
+    },
+    "CCRm": {
+      "ego_kmh": [
+        50,
+        70
+      ],
+      "lead_kmh": 20,
+      "initial_gap_m": 60,
+      "weathers": "ClearNoon"
+    },
+    "CCRb": {
+      "ego_kmh": [
+        50
+      ],
+      "lead_kmh": 50,
+      "follow_gap_m": [
+        12,
+        40
+      ],
+      "lead_brake": [
+        0.8
+      ],
+      "cruise_s": 10.0,
+      "weathers": "ClearNoon"
+    },
+    "MOTO": {
+      "ego_kmh": [
+        30,
+        40,
+        50,
+        60
+      ],
+      "lead_kmh": 0,
+      "initial_gap_m": 100,
+      "weathers": "ClearNoon"
+    },
+    "MOTOm": {
+      "ego_kmh": [
+        50,
+        60
+      ],
+      "lead_kmh": 20,
+      "initial_gap_m": 60,
+      "weathers": "ClearNoon"
+    },
+    "MOTOb": {
+      "ego_kmh": [
+        50
+      ],
+      "lead_kmh": 50,
+      "follow_gap_m": [
+        15
+      ],
+      "lead_brake": [
+        0.8
+      ],
+      "cruise_s": 10.0,
+      "weathers": "ClearNoon"
+    },
+    "CUTIN_CLOSE": {
+      "ego_kmh": [
+        50,
+        70
+      ],
+      "other_kmh_delta": 10,
+      "other_ahead_m": 5,
+      "cut_gap_m": 12,
+      "other_brake": 0.8,
+      "weathers": "ClearNoon"
+    }
+  },
+  "lead_blueprints": [
+    "vehicle.toyota.prius",
+    "vehicle.nissan.micra"
+  ],
+  "moto_blueprints": [
+    "vehicle.yamaha.yzf",
+    "vehicle.harley-davidson.low_rider"
+  ],
+  "walker_blueprints": [
+    "walker.pedestrian.0001"
+  ],
+  "schema": "quan-carla-crash-protocol-v1",
+  "status": "locked",
+  "date": "2026-10-17",
+  "parent_protocol": "crash_closed_loop_protocol_v1.json",
+  "role": "dev",
+  "note": "research in simulation; not a safety validation"
+}
