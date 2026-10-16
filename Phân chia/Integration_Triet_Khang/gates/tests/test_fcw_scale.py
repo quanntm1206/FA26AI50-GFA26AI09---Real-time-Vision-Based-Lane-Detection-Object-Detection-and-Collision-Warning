@@ -299,3 +299,96 @@ def test_fcw_lead_source_corridor_requires_corridor_on(tmp_path, capsys):
     assert rc == 2
     err = capsys.readouterr().err
     assert "lane+corridor" in err and "corridor" in err.lower()
+
+
+def _assignment(tid, *, bin_name="ego", overlap_ego=1.0, lateral_m=0.0):
+    return {
+        "track_id": tid,
+        "bin": bin_name,
+        "overlap_ego": overlap_ego,
+        "lateral_offset_from_center_m": lateral_m,
+    }
+
+
+def test_lead_source_corridor_strict_rejects_low_overlap_or_far_lateral():
+    rows = [_unknown_risk("t1", 15.0)]
+    fcw = FcwScale(lead_source="lane+corridor-strict")
+
+    low_overlap = {"t1": _assignment("t1", overlap_ego=0.3, lateral_m=0.5)}
+    row = fcw.update("f0", 0, _track("t1", 40.0), rows, corridor_assignments=low_overlap)
+    assert row["lead_track_id"] is None
+    assert row["rule"]["lead_source"] == "lane+corridor-strict"
+
+    far_lat = {"t1": _assignment("t1", overlap_ego=0.6, lateral_m=1.4)}
+    row2 = fcw.update("f1", 0, _track("t1", 40.0), rows, corridor_assignments=far_lat)
+    assert row2["lead_track_id"] is None
+
+
+def test_lead_source_corridor_strict_accepts_overlap_and_lateral():
+    rows = [_unknown_risk("t1", 15.0)]
+    assignments = {"t1": _assignment("t1", overlap_ego=0.6, lateral_m=0.5)}
+    fcw = FcwScale(lead_source="lane+corridor-strict")
+    row = fcw.update("f0", 0, _track("t1", 40.0), rows, corridor_assignments=assignments)
+    assert row["lead_track_id"] == "t1"
+    assert row["lead_source_used"] == "corridor"
+    assert row["rule"]["lead_source"] == "lane+corridor-strict"
+
+
+def test_lead_source_corridor_strict_never_overrides_known_relation():
+    rows = [
+        _risk("other", 12.0, relation="OTHER_LANE", in_path=None),
+        _unknown_risk("ego_unknown", 30.0),
+    ]
+    assignments = {
+        "other": _assignment("other", overlap_ego=0.9, lateral_m=0.1),
+        "ego_unknown": _assignment("ego_unknown", overlap_ego=0.6, lateral_m=0.5),
+    }
+    fcw = FcwScale(lead_source="lane+corridor-strict")
+    row = fcw.update("f0", 0, _track("ego_unknown", 40.0), rows, corridor_assignments=assignments)
+    assert row["lead_track_id"] == "ego_unknown"
+    assert row["lead_source_used"] == "corridor"
+
+
+def test_lead_source_lane_plus_corridor_unchanged_with_bins():
+    """lane+corridor still accepts bin-ego via corridor_bins (no strict filters)."""
+    rows = [_unknown_risk("ego_unknown", 15.0)]
+    bins = {"ego_unknown": "ego"}
+    # Low overlap / far lateral would fail strict, but lane+corridor ignores those fields.
+    assignments = {
+        "ego_unknown": _assignment("ego_unknown", overlap_ego=0.3, lateral_m=1.4),
+    }
+    fcw = FcwScale(lead_source="lane+corridor")
+    row_bins = fcw.update("f0", 0, _track("ego_unknown", 40.0), rows, corridor_bins=bins)
+    assert row_bins["lead_track_id"] == "ego_unknown"
+    assert row_bins["lead_source_used"] == "corridor"
+
+    row_asg = fcw.update(
+        "f1", 0, _track("ego_unknown", 40.0), rows, corridor_assignments=assignments
+    )
+    assert row_asg["lead_track_id"] == "ego_unknown"
+    assert row_asg["lead_source_used"] == "corridor"
+
+
+def test_fcw_lead_source_strict_requires_corridor_on(tmp_path, capsys):
+    imgs = tmp_path / "seq"
+    imgs.mkdir()
+    rc = PP._run_cli(
+        [
+            "--images",
+            str(imgs),
+            "--out-dir",
+            str(tmp_path / "out"),
+            "--det-result",
+            str(tmp_path / "d.json"),
+            "--fcw-scale",
+            "--fusion-hook",
+            "dummy:hook",
+            "--fcw-lead-source",
+            "lane+corridor-strict",
+            "--corridor",
+            "off",
+        ]
+    )
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "lane+corridor-strict" in err and "corridor" in err.lower()

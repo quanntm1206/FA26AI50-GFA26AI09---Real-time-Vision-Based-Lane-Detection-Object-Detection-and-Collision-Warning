@@ -1,0 +1,88 @@
+{
+  "carla": {
+    "version": "0.9.16",
+    "map": "Town04",
+    "fixed_delta_seconds": 0.05,
+    "record_every_ticks": 2,
+    "seed": 4016
+  },
+  "camera": {
+    "width": 1280,
+    "height": 720,
+    "fov_deg": 90.0,
+    "mount_xyz_m": [
+      0.8,
+      0.0,
+      1.5
+    ],
+    "pitch_deg": -3.0
+  },
+  "ego_blueprint": "vehicle.tesla.model3",
+  "weathers": [
+    {
+      "name": "ClearNoon",
+      "adverse": false
+    },
+    {
+      "name": "WetCloudyNoon",
+      "adverse": true
+    }
+  ],
+  "schema": "quan-carla-crash-smoke-v1",
+  "status": "engineering-check",
+  "purpose": "determinism + braking + family smoke checks for crash_closed_loop_v1 (not scored)",
+  "route_skip_first": 4,
+  "apply_route_skip": true,
+  "spawn_take": 8,
+  "lead_blueprints": [
+    "vehicle.audi.a2"
+  ],
+  "moto_blueprints": [
+    "vehicle.vespa.zx125"
+  ],
+  "walker_blueprints": [
+    "walker.pedestrian.0001"
+  ],
+  "scenarios": {
+    "CCRs": {
+      "ego_kmh": [
+        50
+      ],
+      "lead_kmh": 0,
+      "initial_gap_m": 120,
+      "weathers": "ClearNoon"
+    },
+    "CCRb": {
+      "ego_kmh": [
+        50
+      ],
+      "lead_kmh": 50,
+      "follow_gap_m": [
+        12
+      ],
+      "lead_brake": [
+        0.8
+      ],
+      "cruise_s": 10.0,
+      "weathers": "ClearNoon"
+    },
+    "MOTO": {
+      "ego_kmh": [
+        40
+      ],
+      "lead_kmh": 0,
+      "initial_gap_m": 100,
+      "weathers": "ClearNoon"
+    },
+    "CUTIN_CLOSE": {
+      "ego_kmh": [
+        50
+      ],
+      "other_kmh_delta": 10,
+      "other_ahead_m": 5,
+      "cut_gap_m": 12,
+      "other_brake": 0.8,
+      "weathers": "ClearNoon"
+    }
+  }
+}
