@@ -1,0 +1,38 @@
+{
+  "schema": "protocol-v1",
+  "id": "crash_closed_loop_v1",
+  "created": "2026-10-16",
+  "question": "Does the FCW warning, followed by simulated driver braking 1.2 s later, avoid collisions (or reduce impact speed) in CARLA crash scenarios versus no system, and at what held-out false-warning rate?",
+  "method": {
+    "pass1": "scenario captured with the ego NOT reacting (as FCW v1/v2); runtime --fcw-scale with the selected rule gives the first urgent-warning time t_w per episode. Pass 1 is also the 'no system' baseline.",
+    "pass2": "same scenario re-run (same seed, spawn, actor plan); at t_w + 1.2 s ego autopilot off and VehicleControl(throttle=0, brake=b) until stop or collision; b in {1.0, 0.4} (both reported, success gate on b=1.0). Never set_target_velocity(0).",
+    "oracle": "pass 2 with braking at the GT-TTC = 2.4 s moment + 1.2 s (upper bound for a perfect warning).",
+    "analytic_crosscheck": "predicted outcome from pass-1 kinematics + the ego deceleration measured in the brake check; episodes where predicted vs observed min gap differ > 0.5 m are listed",
+    "reaction_time_s": 1.2,
+    "reaction_time_source": "Euro NCAP AEB C2C FCW test: brake robot applies the brakes 1.2 s after the warning (to be re-checked against the PDF before citing)",
+    "determinism_check": "before any scored run: 3 CCR episodes captured twice without braking must give identical frames.jsonl (gap and speeds within 1e-3); otherwise stop and report"
+  },
+  "scenario_families": {
+    "CCR": "car ahead: stationary / 20 km/h / braking (as FCW v1)",
+    "MOTO": "motorcycle ahead in the ego lane: stationary / 20 km/h / braking; ego 30-60 km/h",
+    "PED": "pedestrian crossing from the right kerb at 5 km/h, timed for impact at ~50 % of the ego width (CPNA-like); ego 20-50 km/h; urban map",
+    "CUTIN_CLOSE": "adjacent car cuts into the ego lane at 8-15 m ahead and then brakes; ego 50/70 km/h"
+  },
+  "splits": {
+    "highway_families (CCR, MOTO, CUTIN_CLOSE) Town04 probe-passing spawns, route_skip applied": {"dev": "#5-12", "test": "#13-16", "fa_test_v2": "#17-20"},
+    "PED": "urban map spawns passing a 150 m straight probe, sorted; first half dev, second half test (counts recorded by a probe script before capture)",
+    "a73_test": "LaneTeach_20261004_082052 / 092055 / 124656, first 600 s at 10 Hz, onsets labelled visually",
+    "fa_dev_pools": "v6 + safegap car-following, CARLA FA v1, A73 clips of fcwa73 (v1) and fcwa73v2 (v2)"
+  },
+  "false_warning_definition": "an urgent-warning ONSET (rising edge) is false when, at onset, GT TTC >= 4 s, or no object in the ego path, or the object is not closing (closing <= 0.3 m/s); first 2 s of each episode excluded; rate per 10 min with exact Poisson CI95. A73 (no GT): onsets labelled visually TRUE_HAZARD / FALSE / UNCLEAR; FALSE counted, FALSE+UNCLEAR also reported.",
+  "rule_selection_on_dev": {
+    "candidates": "urgent rule = runtime E4 box-scale (--fcw-scale) with TTC threshold {3.0, 3.5} s, debounce 2, range gate {none, 30 m}, corridor lead {base, strict(bin ego & overlap>=0.5 & |offset|<=1 m)}",
+    "criterion": "maximise avoidance rate (b=1.0) on the dev crash set subject to false onsets <= 1 / 10 min on every dev FA pool; ties -> lower total false onsets",
+    "fallback": "if no candidate meets the FA bound, choose the candidate with the smallest maximum FA rate among those avoiding >= 80 % of dev rear-end (CCR+MOTO <= 50 km/h) episodes; it is still tested once and the gate is reported FAIL",
+    "note": "any runtime change needed for a selected candidate is implemented behind a default-off flag and checked frame-equal to the replay before the test capture"
+  },
+  "metrics": ["avoidance rate per family and speed band (Wilson CI95)", "impact speed with system vs without (pass1) and the reduction", "warning TTC (GT) at t_w", "false onsets per 10 min (CARLA FA v2, A73 test)"],
+  "success_gate": "rear-end (CCR + MOTO, ego <= 50 km/h) avoidance >= 80 % with b = 1.0 on the TEST set AND false onsets <= 1 / 10 min on CARLA FA v2 AND on A73 test. PED and CUTIN_CLOSE reported, not gated.",
+  "one_shot": "each test set captured and scored once; this file SHA-locked and committed before any capture",
+  "note": "research analysis in simulation, not a safety validation"
+}
