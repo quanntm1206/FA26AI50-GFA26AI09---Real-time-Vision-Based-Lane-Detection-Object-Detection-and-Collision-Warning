@@ -1,0 +1,40 @@
+{
+ "n_matched": 33081,
+ "variants": [
+  "runtime",
+  "size_only",
+  "ground_only",
+  "size_ground_s2",
+  "size_ground_s4",
+  "size_gated"
+ ],
+ "splits": {
+  "select": {
+   "n_intersection": 12888,
+   "runtime": 0.08815031525505886,
+   "size_only": 0.1003375960153951,
+   "ground_only": 0.19379232956697617,
+   "size_ground_s2": 0.08339786390498301,
+   "size_ground_s4": 0.08762766440779926,
+   "size_gated": 0.09179535233948333
+  },
+  "confirm": {
+   "n_intersection": 7431,
+   "runtime": 0.11102630411932245,
+   "size_only": 0.09160287856787587,
+   "ground_only": 0.3379385110967077,
+   "size_ground_s2": 0.09509382541325707,
+   "size_ground_s4": 0.08984580168390144,
+   "size_gated": 0.10039467937537755
+  },
+  "report": {
+   "n_intersection": 10775,
+   "runtime": 0.13603438117465994,
+   "size_only": 0.09903123908839477,
+   "ground_only": 0.4422118095214695,
+   "size_ground_s2": 0.11305788153690419,
+   "size_ground_s4": 0.10193522018327991,
+   "size_gated": 0.12004610526584217
+  }
+ }
+}
