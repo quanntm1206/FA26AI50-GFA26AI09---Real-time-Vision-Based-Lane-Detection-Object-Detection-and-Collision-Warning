@@ -8,3 +8,6 @@ beb2d30aa70d0e7520c9ec20a6e226be18f6e39aed893b1ab983b49feab4d99b  ttc_v2.py
 6963758f7541067de60cb046032400e9df5eccbcc10fbc6782145a3dcf7fe29e  ttc_v2_selection_v1.json
 b5ef4edeee0202eac497a1c78864a077462e6da8b4541141a96e4b550451edf6  ttc_v2.py (amend 1: bug fix — dedupe runs per episode like score_ttc.py; first safegap scoring counted duplicate runs, kept as *_INVALID_*)
 6a11f5c7094311c6fffcacd6a8ef7b64d9947530a4a08d38cc8eac15b0fa3539  fcw_warn_timing.py (exact GT TTC at first warning; report-only)
+32e864628b559be088e871bf8dd2ebfdaa949be33cc6f9e905d46dc5977c24a3  warn_rule_protocol_v1.json
+6b03a5798a65adf431698a04054eca582eba030eecec9aed8d926a3d49ac6751  warn_rule_grid.py
+c964458232245302425b7f70da5ebfccee9c844e2e3ef065adf23bbbab73b2ef  warn_rule_selection_v1.json

@@ -987,6 +987,14 @@ para(f"Khi thật sự có nguy cơ va chạm, hệ thống phát hiện đượ
      "của cửa sổ ước lượng 1 s. E4 (Kalman trên log chiều cao) cảnh báo sớm hơn nhưng có báo sai và không phải bộ được chọn trước. "
      "Lưu ý của tập: phanh 0.4 và 0.8 cho cùng mức giảm tốc ~6.7 m/s² (vật lý CARLA bão hoà), sprinter chỉ ~3.8 m/s²; mọi tình huống dừng ghi khi khoảng cách ≤ 0.5 m. "
      "Task 3: bộ lọc ước lượng tốc độ giãn có độ trễ thấp hơn, cảnh báo theo mức (TTC dự báo có xét gia tốc), và kiểm báo sai trên lái bám xe trước khi dùng ngưỡng sớm hơn.", size=10)
+_wg = D.J("warn_grid")
+table("Chọn luật cảnh báo sớm hơn trên DEV (tập FCW v1 cho thời điểm cảnh báo; v6 + safegap lái bám xe cho báo sai). Luật chọn khoá trước: nhiều sự kiện được báo khi "
+      "TTC ≥ 2 s nhất, với báo sai ≤ 0.2/phút.", ["Ước lượng", "Ngưỡng TTC", "Debounce", "≥ 2 s", "TTC lúc cảnh báo", "Báo sai / phút"],
+      [[g["estimator"].split("_")[0], f"{g['threshold_s']:.1f} s", g["debounce"], f"{g['warned_ge_2.0s']}/{g['events']}", f"{g['median_gt_ttc_at_warning_s']:.2f} s",
+        f"{g['fa_frames_per_min']:.2f}" + (" (vượt)" if g["fa_frames_per_min"] > 0.2 else "")] for g in _wg["grid"]], [2.4, 2.2, 2.0, 2.0, 2.8, 2.8], fs=8)
+para(f"Luật được chọn: {_wg['selected']['estimator'].split('_')[0]}, ngưỡng {_wg['selected']['threshold_s']:.1f} s, debounce {_wg['selected']['debounce']} frame — "
+     f"{_wg['selected']['warned_ge_2.0s']}/{_wg['selected']['events']} sự kiện được báo khi TTC ≥ 2 s (luật cũ 3/51), báo sai {_wg['selected']['fa_frames_per_min']:.2f}/phút khi lái bám xe. "
+     "Vì chọn trên dev, kết quả trên chưa phải bằng chứng; luật này được chấm MỘT lần trên tập FCW v2 mới (spawn point, mẫu xe, seed mới; protocol khoá trước, commit b4af2d0).", size=10)
 _fz = D.J("fusion_abl")["splits"]
 table("Khoảng cách từng cue và biến thể fusion trên KITTI tracking (tính lại offline từ output runtime; chọn trên 0000–0010, xác nhận 0011–0017, "
       "báo cáo 0018–0020). AbsRel (thấp = tốt).",
@@ -1079,6 +1087,20 @@ para("Ba thay đổi (cờ tuỳ chọn, mặc định tắt; protocol khoá tr�
      "vì giờ ba worker object/mask/lane đều ~30–36 ms và tranh nhau GIL của Python. INT-01 vẫn FAIL; bước tiếp theo (Task 3) là chạy mỗi worker trong "
      "một process riêng. Lưu ý độ tin cậy: các cấu hình được đo ở các thời điểm khác nhau (không xen kẽ ABBA), trong khi chính máy này từng có một lượt nhanh bất thường ~25% "
      "do trạng thái nguồn/nhiệt; mức tăng ~18% của S1 vì vậy cần xác nhận bằng đo xen kẽ baseline/S1 có log xung nhịp (log trạng thái máy lưu kèm số liệu).", size=10)
+_pe, _pg = D.J("procs_eq"), D.J("procs_gate")
+para("Bước tiếp theo đã làm: chạy worker object, mask và lane trong process riêng (cờ --worker-processes, mặc định tắt; frame qua shared memory). "
+     f"Kiểm tương đương với model thật trên 300 frame A73 (xếp hàng mọi frame): track {_pe['track_frames']['differ']}/{_pe['track_frames']['common']} frame khác, "
+     f"lane {_pe['lane_frames']['differ']}/{_pe['lane_frames']['common']} frame khác — giống hệt. Laptop RTX 4060 không truy cập được hôm 16/10 chiều, nên đo PROVISIONAL "
+     "trên PC RTX 5060 Ti, xen kẽ A/B/A/B/A/B có log trạng thái máy (khắc phục điểm 'không xen kẽ' của phản biện).", size=10)
+table("INT-01 trên PC (PROVISIONAL), xen kẽ 3 cặp: A = TensorRT như cấu hình FINAL; B = A + GMC song song + worker trong process riêng. "
+      f"Ngưỡng gate: ≥ {_pg['thresholds']['throughput_fps_min']} fps, bỏ ≤ {_pg['thresholds']['dropped_frame_ratio_max'] * 100:.0f}% frame, e2e p95 ≤ {_pg['thresholds']['e2e_p95_ms_max']:.0f} ms.",
+      ["Lượt", "fps", "Bỏ / 1800", "e2e p95 (ms)", "Object p50 (ms)", "Gate"],
+      [[r["run"], f"{r['fps']:.2f}", r["dropped"], f"{r['e2e_p95']:.1f}", f"{r['object_p50']:.1f}", "PASS" if r["pass"] else "FAIL (" + ", ".join(r["fails"]) + ")"]
+       for r in _pg["runs"]], [2.0, 1.8, 2.2, 2.4, 2.6, 4.0], fs=8.5)
+para(f"A đạt {_pg['A_pass']}/3, B đạt {_pg['B_pass']}/3: ở nguồn 30 fps cả hai đã sát trần nên khác biệt nằm ở số frame bỏ và độ trễ (B bỏ ít hơn ở 2/3 cặp, e2e p95 "
+     "31–44 ms so với 45–50 ms, object p50 ~19 ms so với ~25 ms). Cặp đầu của cả hai nhánh đều trượt vì bỏ nhiều frame (lượt khởi động lạnh). INT-01 vẫn chưa đạt 3/3 trên PC "
+     "và chưa được đo lại trên máy FINAL RTX 4060 với bản này — số FINAL trong báo cáo vẫn là ~24 fps (S1). Lần chạy đầu của bảng này lỗi nạp engine TensorRT do dùng nhầm venv "
+     "(log giữ lại), không có số đo nào bị loại.", size=10)
 
 _tl = D.J("proto_tl")["rows"]
 table("Mốc thời gian protocol so với kết quả của các thí nghiệm sau phản biện (thời điểm sửa file trên ổ đĩa, không phải commit git; file khoá SHA được ghi thêm "
