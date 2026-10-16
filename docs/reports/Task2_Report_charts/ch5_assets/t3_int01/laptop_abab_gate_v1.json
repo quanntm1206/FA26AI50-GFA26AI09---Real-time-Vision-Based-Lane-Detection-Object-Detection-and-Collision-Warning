@@ -1,0 +1,121 @@
+{
+ "schema": "int01-laptop-abab-gate-v1",
+ "machine": "RTX 4060 Laptop (FINAL)",
+ "runs": [
+  {
+   "run": "A_r1",
+   "arm": "A",
+   "fps": 12.37,
+   "dropped": 1057,
+   "offered": 1800,
+   "e2e_p95": 192.333,
+   "object_p50": 75.706,
+   "gate_status": "FAIL",
+   "gate_details": [
+    "throughput 12.37 FPS (min 29.5)",
+    "dropped ratio 0.5872 (max 0.01)",
+    "e2e p95 192.333 ms (max 66.0)",
+    "peak VRAM 412.6 MB (max 8192.0)"
+   ]
+  },
+  {
+   "run": "B_r1",
+   "arm": "B",
+   "fps": 19.28,
+   "dropped": 642,
+   "offered": 1800,
+   "e2e_p95": 132.667,
+   "object_p50": 41.552,
+   "gate_status": "FAIL",
+   "gate_details": [
+    "throughput 19.28 FPS (min 29.5)",
+    "dropped ratio 0.3567 (max 0.01)",
+    "e2e p95 132.667 ms (max 66.0)",
+    "peak VRAM 198.0 MB (max 8192.0)"
+   ]
+  },
+  {
+   "run": "A_r2",
+   "arm": "A",
+   "fps": 10.59,
+   "dropped": 1164,
+   "offered": 1800,
+   "e2e_p95": 228.667,
+   "object_p50": 91.632,
+   "gate_status": "FAIL",
+   "gate_details": [
+    "throughput 10.59 FPS (min 29.5)",
+    "dropped ratio 0.6467 (max 0.01)",
+    "e2e p95 228.667 ms (max 66.0)",
+    "peak VRAM 407.6 MB (max 8192.0)"
+   ]
+  },
+  {
+   "run": "B_r2",
+   "arm": "B",
+   "fps": 18.62,
+   "dropped": 681,
+   "offered": 1800,
+   "e2e_p95": 137.0,
+   "object_p50": 44.793,
+   "gate_status": "FAIL",
+   "gate_details": [
+    "throughput 18.62 FPS (min 29.5)",
+    "dropped ratio 0.3783 (max 0.01)",
+    "e2e p95 137.0 ms (max 66.0)",
+    "peak VRAM 198.0 MB (max 8192.0)"
+   ]
+  },
+  {
+   "run": "A_r3",
+   "arm": "A",
+   "fps": 11.62,
+   "dropped": 1102,
+   "offered": 1800,
+   "e2e_p95": 202.333,
+   "object_p50": 82.795,
+   "gate_status": "FAIL",
+   "gate_details": [
+    "throughput 11.62 FPS (min 29.5)",
+    "dropped ratio 0.6122 (max 0.01)",
+    "e2e p95 202.333 ms (max 66.0)",
+    "peak VRAM 424.8 MB (max 8192.0)"
+   ]
+  },
+  {
+   "run": "B_r3",
+   "arm": "B",
+   "fps": 18.01,
+   "dropped": 718,
+   "offered": 1800,
+   "e2e_p95": 147.0,
+   "object_p50": 46.444,
+   "gate_status": "FAIL",
+   "gate_details": [
+    "throughput 18.01 FPS (min 29.5)",
+    "dropped ratio 0.3989 (max 0.01)",
+    "e2e p95 147.0 ms (max 66.0)",
+    "peak VRAM 198.0 MB (max 8192.0)"
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "pair": "1",
+   "fps_B_minus_A": 6.910000000000002,
+   "dropped_B_minus_A": -415
+  },
+  {
+   "pair": "2",
+   "fps_B_minus_A": 8.030000000000001,
+   "dropped_B_minus_A": -483
+  },
+  {
+   "pair": "3",
+   "fps_B_minus_A": 6.390000000000002,
+   "dropped_B_minus_A": -384
+  }
+ ],
+ "A_pass": 0,
+ "B_pass": 0
+}

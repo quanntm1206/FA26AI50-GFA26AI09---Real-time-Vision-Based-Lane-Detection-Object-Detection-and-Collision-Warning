@@ -1104,6 +1104,19 @@ para("Thử khám phá (CHỈ trên dev, không có test, không tinh chỉnh; '
      f"A73 {_kl['a73_v2_dev']['per_10min']:.0f} / 10 phút (box: 29). Tín hiệu điểm đặc trưng giảm một nửa báo sai trên mô phỏng nhưng gần như không đổi trên video thật — "
      "trên A73 phần lớn báo sai đến từ việc chọn sai xe dẫn (xe rất xa, xe làn bên), không chỉ từ nhiễu TTC. Task 3 vì vậy cần sửa cả hai: chọn xe dẫn (calibration + gán làn) "
      "và tín hiệu TTC.", size=10)
+_lg = D.J("fcw_lead")
+table("Vòng thử tiếp theo trên DEV (protocol fcw_lead_klt_v1 khoá trước): tín hiệu TTC × xe dẫn corridor chặt (bin ego VÀ overlap làn ego ≥ 0.5 VÀ lệch tâm ≤ 1 m, chỉ dùng "
+      "khi làn UNKNOWN) × cổng khoảng cách. Báo sai theo định nghĩa chặt (TTC thật ≥ 3 s hoặc không có xe trong làn), bỏ 2 s đầu.",
+      ["Tín hiệu", "Lead chặt", "R (m)", "≥ 2 s (FCW v1)", "Lái bám xe /10 ph", "CARLA FA /10 ph", "A73 /10 ph"],
+      [["box E4" if g["signal"] == "box_E4" else "KLT", "có" if g["corridor_strict"] else "—", "—" if g["R_max_m"] is None else g["R_max_m"],
+        f"{g['warned_ge_2.0s']}/{g['events']}", f"{g['fa_carfollow']['per_10min']:.2f}", f"{g['fa_carla_fa_v1']['per_10min']:.2f}", f"{g['fa_a73_v2']['per_10min']:.2f}"]
+       for g in _lg["grid"]], [1.8, 1.8, 1.4, 2.4, 2.6, 2.6, 2.4], fs=8)
+_lb = min(_lg["grid"], key=lambda g: g["fa_a73_v2"]["per_10min"])
+para(f"Không cấu hình nào đạt (≤ 1 / 10 phút ở cả ba tập) → dừng, không chạy test. Xe dẫn chặt + cổng 30 m giảm báo sai trên A73 mạnh nhất "
+     f"({_lb['fa_a73_v2']['per_10min']:.1f} lần / 10 phút với {'box E4' if _lb['signal'] == 'box_E4' else 'KLT'}, từ {_lg['grid'][0]['fa_a73_v2']['per_10min']:.1f}), "
+     f"nhưng tập lái bám xe không xuống dưới {min(g['fa_carfollow']['per_10min'] for g in _lg['grid']):.1f}: theo định nghĩa chặt, mọi cảnh báo khi TTC thật 3–5 s "
+     "lúc bám sát xe trước đều bị tính là sai. Đây cũng là câu hỏi thiết kế cho Task 3: cảnh báo ở TTC 3–5 s khi bám sát có nên coi là sai hay không (ví dụ tách thành hai mức: cảnh báo sớm và cảnh báo khẩn "
+     ") — phải chốt định nghĩa TRƯỚC vòng chọn tiếp theo.", size=10)
 table("Vai trò của từng tập dữ liệu FCW theo thời gian (16/10). Một tập chỉ được dùng làm bằng chứng ở lần chấm test duy nhất của nó.",
       ["Tập", "Vai trò ban đầu", "Sau đó", "Ghi chú"],
       [["CARLA v6 + safegap (lái bám xe)", "dev (TTC) / test 1 lần (safegap)", "dev báo sai khi chọn luật", "không có tình huống va chạm thật"],
@@ -1222,8 +1235,18 @@ table("INT-01 trên PC (PROVISIONAL), xen kẽ 3 cặp: A = TensorRT như cấu 
        for r in _pg["runs"]], [2.0, 1.8, 2.2, 2.4, 2.6, 4.0], fs=8.5)
 para(f"A đạt {_pg['A_pass']}/3, B đạt {_pg['B_pass']}/3: ở nguồn 30 fps cả hai đã sát trần nên khác biệt nằm ở số frame bỏ và độ trễ (B bỏ ít hơn ở 2/3 cặp, e2e p95 "
      "31–44 ms so với 45–50 ms, object p50 ~19 ms so với ~25 ms). Cặp đầu của cả hai nhánh đều trượt vì bỏ nhiều frame (lượt khởi động lạnh). INT-01 vẫn chưa đạt 3/3 trên PC "
-     "và chưa được đo lại trên máy FINAL RTX 4060 với bản này — số FINAL trong báo cáo vẫn là ~24 fps (S1). Lần chạy đầu của bảng này lỗi nạp engine TensorRT do dùng nhầm venv "
-     "(log giữ lại), không có số đo nào bị loại.", size=10)
+     "Lần chạy đầu của bảng này lỗi nạp engine TensorRT do dùng nhầm venv (log giữ lại), không có số đo nào bị loại.", size=10)
+_lab = D.J("lap_abab")
+table("INT-01 trên máy FINAL RTX 4060 laptop, xen kẽ 3 cặp A/B (protocol laptop_procs_protocol_v1 khoá trước; Windows-native, cắm sạc mọi lượt; code base 2586b60 chép đè lên snapshot). "
+      "A = TensorRT như cấu hình FINAL; B = A + GMC song song + worker trong process riêng.",
+      ["Lượt", "fps", "Bỏ / 1800", "e2e p95 (ms)", "Object p50 (ms)", "Gate"],
+      [[r["run"], f"{r['fps']:.2f}", r["dropped"], f"{r['e2e_p95']:.1f}", f"{r['object_p50']:.1f}", "PASS" if "PASS" in r["gate_status"] else "FAIL"] for r in _lab["runs"]],
+      [2.0, 1.8, 2.2, 2.4, 2.6, 2.0], fs=8.5)
+para(f"Trên máy FINAL, B nhanh hơn A ở cả 3 cặp: +{min(p['fps_B_minus_A'] for p in _lab['pairs']):.1f} đến +{max(p['fps_B_minus_A'] for p in _lab['pairs']):.1f} fps, "
+     f"bỏ ít hơn {min(-p['dropped_B_minus_A'] for p in _lab['pairs'])}–{max(-p['dropped_B_minus_A'] for p in _lab['pairs'])} frame, worker object p50 giảm khoảng một nửa. "
+     f"Nhưng cả hai nhánh đều FAIL (A {_lab['A_pass']}/3, B {_lab['B_pass']}/3). Số tuyệt đối lần này THẤP hơn các lần đo trước trên cùng máy (FINAL A 17.9 fps, S1 ~24 fps): "
+     "laptop vừa khởi động lại, Defender và Windows Search đang chạy nền, power plan Balanced — pipeline nghẽn ở CPU nên nhạy với tải nền; vì vậy chỉ so sánh trong cặp, không so "
+     "sánh với các lần đo khác. INT-01 FINAL vẫn FAIL; khoảng cách tới 29.5 fps vẫn lớn.", size=10)
 
 _tl = D.J("proto_tl")["rows"]
 table("Mốc thời gian protocol so với kết quả của các thí nghiệm sau phản biện (thời điểm sửa file trên ổ đĩa, không phải commit git; file khoá SHA được ghi thêm "
