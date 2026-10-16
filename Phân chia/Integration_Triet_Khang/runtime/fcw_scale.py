@@ -10,19 +10,55 @@ from typing import Any
 
 import numpy as np
 
+_LEAD_SOURCES = frozenset({"lane", "lane+corridor"})
 
-def lead(rows: list[dict[str, Any]] | None) -> dict[str, Any] | None:
-    """Same-lane / in-path risk row with smallest longitudinal range (score_ttc.lead)."""
-    c = [
-        r
-        for r in (rows or [])
-        if (
-            (r.get("lane_relation") or {}).get("relation") == "SAME_LANE"
-            or (r.get("risk") or {}).get("in_ego_path")
-        )
-        and (r.get("fused") or {}).get("range_longitudinal_m") is not None
-    ]
+
+def lead(
+    rows: list[dict[str, Any]] | None,
+    corridor_bins: dict[str, str] | None = None,
+) -> dict[str, Any] | None:
+    """Same-lane / in-path risk row with smallest longitudinal range (score_ttc.lead).
+
+    When ``corridor_bins`` is not None, also accept rows whose lane relation is
+    UNKNOWN/missing and ``risk.in_ego_path`` is None if their corridor bin is
+    ``\"ego\"``. With ``corridor_bins=None`` behaviour matches the lane-only path.
+    """
+    if corridor_bins is None:
+        c = [
+            r
+            for r in (rows or [])
+            if (
+                (r.get("lane_relation") or {}).get("relation") == "SAME_LANE"
+                or (r.get("risk") or {}).get("in_ego_path")
+            )
+            and (r.get("fused") or {}).get("range_longitudinal_m") is not None
+        ]
+    else:
+        c = [
+            r
+            for r in (rows or [])
+            if (
+                (r.get("lane_relation") or {}).get("relation") == "SAME_LANE"
+                or (r.get("risk") or {}).get("in_ego_path")
+                or (
+                    (r.get("lane_relation") or {}).get("relation") in (None, "UNKNOWN")
+                    and (r.get("risk") or {}).get("in_ego_path") is None
+                    and corridor_bins.get(str(r.get("track_id"))) == "ego"
+                )
+            )
+            and (r.get("fused") or {}).get("range_longitudinal_m") is not None
+        ]
     return min(c, key=lambda r: r["fused"]["range_longitudinal_m"]) if c else None
+
+
+def _lead_source_used(row: dict[str, Any] | None) -> str | None:
+    if row is None:
+        return None
+    if (row.get("lane_relation") or {}).get("relation") == "SAME_LANE" or (
+        row.get("risk") or {}
+    ).get("in_ego_path"):
+        return "lane"
+    return "corridor"
 
 
 class FcwScale:
@@ -34,11 +70,15 @@ class FcwScale:
         debounce: int = 2,
         q: float = 0.5,
         r: float = 0.02,
+        lead_source: str = "lane",
     ) -> None:
+        if lead_source not in _LEAD_SOURCES:
+            raise ValueError(f"lead_source must be one of {sorted(_LEAD_SOURCES)}, got {lead_source!r}")
         self.threshold_s = float(threshold_s)
         self.debounce = int(debounce)
         self.q = float(q)
         self.r = float(r)
+        self.lead_source = str(lead_source)
         self._lead_id: str | None = None
         self._x: np.ndarray | None = None
         self._P: np.ndarray | None = None
@@ -51,6 +91,7 @@ class FcwScale:
             "debounce": self.debounce,
             "q": self.q,
             "r": self.r,
+            "lead_source": self.lead_source,
         }
 
     def _reset_filter(self) -> None:
@@ -94,10 +135,13 @@ class FcwScale:
         timestamp_ns: int,
         track_row: dict[str, Any] | None,
         risk_rows: list[dict[str, Any]] | None,
+        corridor_bins: dict[str, str] | None = None,
     ) -> dict[str, Any]:
         ts = int(timestamp_ns)
-        ld = lead(risk_rows)
+        bins = corridor_bins if self.lead_source == "lane+corridor" else None
+        ld = lead(risk_rows, bins)
         tid = str(ld["track_id"]) if ld is not None else None
+        used = _lead_source_used(ld)
 
         if tid != self._lead_id:
             self._reset_filter()
@@ -132,6 +176,7 @@ class FcwScale:
             "frame_id": frame_id,
             "timestamp_ns": ts,
             "lead_track_id": tid,
+            "lead_source_used": used,
             "ttc_scale_s": ttc,
             "warning": bool(warning),
             "rule": self.rule(),

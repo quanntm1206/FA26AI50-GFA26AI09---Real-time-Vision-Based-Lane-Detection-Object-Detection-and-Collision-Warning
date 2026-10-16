@@ -1,0 +1,51 @@
+{
+ "schema": "fcw-fa-events-v1",
+ "definition": [
+  "False-alarm frame = warning frame with GT TTC > 5 s or not closing (same definition as warn_rule_grid.py).",
+  "False-alarm onset = warning rising edge (False->True) whose frame is a false-alarm frame."
+ ],
+ "rules": {
+  "pre_registered": {
+   "estimator": "E4_kalman_logh_cv",
+   "threshold_s": 3.5,
+   "debounce": 2,
+   "dev_car_following_in_sample": {
+    "episodes": 62,
+    "minutes": 39.27,
+    "fa_frames": 3,
+    "fa_onsets": 3,
+    "fa_frames_per_min": 0.07640067911714771,
+    "fa_onsets_per_min": 0.07640067911714771
+   },
+   "fcw_v2_test_in_episode": {
+    "episodes": 51,
+    "minutes": 7.98,
+    "fa_frames": 3,
+    "fa_onsets": 0,
+    "fa_frames_per_min": 0.37609694943585453,
+    "fa_onsets_per_min": 0.0
+   }
+  },
+  "old": {
+   "estimator": "E2_scale_theilsen_1s",
+   "threshold_s": 3.0,
+   "debounce": 3,
+   "dev_car_following_in_sample": {
+    "episodes": 62,
+    "minutes": 39.27,
+    "fa_frames": 1,
+    "fa_onsets": 1,
+    "fa_frames_per_min": 0.025466893039049237,
+    "fa_onsets_per_min": 0.025466893039049237
+   },
+   "fcw_v2_test_in_episode": {
+    "episodes": 51,
+    "minutes": 7.98,
+    "fa_frames": 1,
+    "fa_onsets": 1,
+    "fa_frames_per_min": 0.1253656498119515,
+    "fa_onsets_per_min": 0.1253656498119515
+   }
+  }
+ }
+}

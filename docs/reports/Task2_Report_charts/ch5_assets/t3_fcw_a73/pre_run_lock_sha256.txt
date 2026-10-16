@@ -1,0 +1,4 @@
+59b6b23ae58e5fc87085db6988065c79d1429df081bb90e10d37dde7edee81d7  protocol_v1.json
+86874dfc2af590d5132eb6b2231cd391184b2f654382baa1e69fe537b7ceec08  run.sh
+2ff097c4cadd164deb5fa97e0b61f54a8e97a3af67bea782e95e5661cfa31036  protocol_v2.json (before any v2 run)
+bd1d2ad150bacb9e45bc13558723538a4b5eef5265ed0a2ea9b8bad6da896740  run_v2.sh (before run; code a85005b)
