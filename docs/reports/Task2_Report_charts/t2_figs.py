@@ -509,7 +509,7 @@ def fig_depth():
     a2.set_yticks(range(len(tm)), [m[0] for m in tm], fontsize=6.6); a2.invert_yaxis(); a2.set_xlim(0, 0.36); a2.set_xlabel("AbsRel (test, n=2.776)")
     a2.set_title("(b) Test KITTI (mọi phương pháp đã chấm, 2 cấu hình lọc)")
     save(fig, "t_depth", "Depth/khoảng cách (Khang): tiến trình 4 vòng trên val và mọi phương pháp đã chấm trên test KITTI Object chia theo ngày. "
-         "Test đã được mở với 2 cấu hình lọc (≥24 px và ≥48 px); B pixel có AbsRel thấp nhất nhưng chưa được chọn — lý do chờ Khang xác nhận.",
+         "Test đã được mở với 2 cấu hình lọc (≥24 px và ≥48 px); B pixel có AbsRel thấp nhất trên test nhưng không có điểm val nên không được chọn (chọn trên val: B-shape).",
          ["k_val_r12", "k_val_r4", "k_val_r4m24", "k_test", "k_test48", "k_dense_test"])
 
 
