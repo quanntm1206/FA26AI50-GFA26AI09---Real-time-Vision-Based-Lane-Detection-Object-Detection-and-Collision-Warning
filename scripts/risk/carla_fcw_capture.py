@@ -423,6 +423,18 @@ def _dist_to_ego_lane_centre(map_, ego, other) -> float:
     return abs(float(dx * right.x + dy * right.y))
 
 
+def pure_pursuit_steer(
+    alpha_rad: float,
+    lookahead_m: float,
+    wheelbase_m: float = 2.8,
+    max_steer_rad: float = math.radians(70),
+    limit: float = 0.6,
+) -> float:
+    """Map heading error alpha to a clamped steer command in [-limit, limit]."""
+    delta = math.atan2(2.0 * wheelbase_m * math.sin(alpha_rad), lookahead_m)
+    return max(-limit, min(limit, delta / max_steer_rad))
+
+
 def _empty_brake_meta(sched: dict | None) -> dict:
     return {
         "braked": False,
@@ -758,13 +770,11 @@ def run_fcw_capture(
                             _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
                         )
                         if gap >= float(ep["cut_gap_m"]):
-                            toward_left = not other_on_left
-                            tm.force_lane_change(lead, toward_left)
+                            lead.set_autopilot(False)
                             cutin_forced = True
                             cutin_done_s = t_s
                     elif not cutin_braking:
                         if _dist_to_ego_lane_centre(map_, ego, lead) <= 0.8:
-                            lead.set_autopilot(False)
                             cutin_braking = True
 
                 # hazard controls (before world tick)
@@ -778,10 +788,37 @@ def run_fcw_capture(
                     lead.apply_control(carla.VehicleControl(hand_brake=True))
                 elif is_ccrb and braking:
                     lead.apply_control(carla.VehicleControl(throttle=0.0, brake=float(ep["lead_brake"])))
-                elif is_cutin and cutin_braking:
-                    lead.apply_control(
-                        carla.VehicleControl(throttle=0.0, brake=float(ep["other_brake"]))
+                elif is_cutin and cutin_forced:
+                    other_loc = lead.get_location()
+                    ego_wp = map_.get_waypoint(ego.get_location(), project_to_road=True)
+                    lane_wp = _ego_lane_wp_near(map_, ego_wp, other_loc)
+                    speed_mps = _velocity_norm(lead)
+                    lookahead_m = max(6.0, 0.8 * speed_mps)
+                    nxt = lane_wp.next(lookahead_m)
+                    target_wp = nxt[0] if nxt else lane_wp
+                    target_loc = target_wp.transform.location
+                    fwd = lead.get_transform().get_forward_vector()
+                    dx = float(target_loc.x - other_loc.x)
+                    dy = float(target_loc.y - other_loc.y)
+                    alpha = math.atan2(
+                        float(fwd.x) * dy - float(fwd.y) * dx,
+                        float(fwd.x) * dx + float(fwd.y) * dy,
                     )
+                    steer = pure_pursuit_steer(alpha, lookahead_m)
+                    if cutin_braking:
+                        lead.apply_control(
+                            carla.VehicleControl(
+                                throttle=0.0,
+                                steer=steer,
+                                brake=float(ep["other_brake"]),
+                            )
+                        )
+                    else:
+                        v_target = (ego_kmh + float(ep["other_kmh_delta"])) / 3.6
+                        throttle = max(0.0, min(0.75, 0.6 * (v_target - speed_mps)))
+                        lead.apply_control(
+                            carla.VehicleControl(throttle=throttle, steer=steer, brake=0.0)
+                        )
 
                 # pass-2 ego brake schedule
                 if sched is not None and t_s + 1e-9 >= float(sched["t_brake_s"]):
@@ -812,6 +849,9 @@ def run_fcw_capture(
                     )
                     lead_speed = _velocity_norm(lead)
                     ped_lateral_m = None
+                    if is_cutin and _dist_to_ego_lane_centre(map_, ego, lead) > 1.0:
+                        # not (yet) in the ego lane: no in-path gap (keeps GT TTC / stop condition meaningful)
+                        gt_gap = None
 
                 if gt_gap is not None and gt_gap < min_gap:
                     min_gap = gt_gap
