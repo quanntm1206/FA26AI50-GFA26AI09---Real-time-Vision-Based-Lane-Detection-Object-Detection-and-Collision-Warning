@@ -215,7 +215,8 @@ for txt, sz, b in (("ĐỒ ÁN FA26AI71", 12, True),
                    ("BÁO CÁO TASK 2 — DATA PIPELINE · BASELINE · PROPOSED METHOD · TÍNH KHẢ THI", 13, False),
                    ("Nhóm: Nguyễn Trần Minh Quân (Lane, tích hợp) · Triết (Detection/Tracking) · Khang (Metric depth/TTC)", 11, False),
                    ("Trạng thái 16/10: phát hiện làn, vật thể và khoảng cách chạy end-to-end; cảnh báo va chạm báo kịp (TTC ≥ 2 s) 34/51 tình huống va chạm mô phỏng "
-                    "mới (mẫu xe dẫn + seed mới, cùng vị trí xuất phát) với luật chọn trước; closed-loop tránh được 86 % vụ đâm đuôi ≤ 50 km/h trên tập test (mục 4.10) nhưng báo sai held-out quá cao (CARLA ~5, video thật ~23 lần / 10 phút) nên vẫn tắt (mục 4.9); CHƯA real-time 30 fps trên máy đích — tên đề tài là mục tiêu, chưa phải kết quả", 10, True),
+                    "mới (mẫu xe dẫn + seed mới, cùng vị trí xuất phát) với luật 4.9 (báo sai held-out CARLA ~5, video thật ~23 lần / 10 phút); luật 4.10 trong closed-loop tránh 18/22 vụ "
+                    "đâm đuôi ≤ 50 km/h nhưng 0/14 người đi bộ, báo sai CARLA ~2, video thật ~7 lần / 10 phút — vẫn tắt; CHƯA real-time 30 fps trên máy đích — tên đề tài là mục tiêu, chưa phải kết quả", 10, True),
                    (f"Số liệu chốt ngày {datetime.now().strftime('%Y-%m-%d')} · mọi số đọc trực tiếp từ file kết quả", 10, False)):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run(txt); r.font.size = Pt(sz); r.bold = b
 figure("a_architecture", 16.5)
@@ -287,8 +288,9 @@ rows.append(["Cảnh báo va chạm · luật sớm hơn, tập TEST FCW v2", f"
              "FAIL báo sai (runtime: cờ tuỳ chọn, tắt)"])
 _csm = D.J("crash_sum"); _ctr = _csm["test_highway_b1.0"]["summary"]
 rows.append(["Cảnh báo va chạm · closed-loop TEST (phanh 1.2 s sau cảnh báo)", f"đâm đuôi ≤ 50 km/h tránh {_ctr['REAR_le50']['avoided']}/{_ctr['REAR_le50']['n']} · "
-             f"tốc độ va chạm {_ctr['ALL']['mean_impact_speed_no_system_kmh']:.0f} → {_ctr['ALL']['mean_impact_speed_system_kmh']:.1f} km/h · người đi bộ 0/{_csm['test_ped_b1.0']['summary']['PED']['n']}",
-             "FAIL (va chạm đạt, báo sai không đạt)"])
+             f"(chỉ tính cảnh báo đúng {_ctr['REAR_le50']['avoided_valid_warning']}/{_ctr['REAR_le50']['n']}) · người đi bộ 0/{_csm['test_ped_b1.0']['summary']['PED']['n']} · "
+             f"báo sai CARLA {_csm['fa_carla_v2']['per_10min']:.1f}, A73 {_csm['fa_a73_test']['false_onsets_per_10min']:.1f} /10 ph",
+             "FAIL (va chạm vừa qua, không vững; báo sai không đạt)"])
 rows += [
     ["Prototype v1 · D1 PC live (phone làm camera)", f"{d5['d1']['fps_out']:.1f} fps · e2e p50 {d5['d1']['e2e_ms_p50']:.0f} / p95 {d5['d1']['e2e_ms_p95']:.0f} ms", "PROVISIONAL"],
     ["Validation v1 / v2 (protocol khoá trước)", f"v1 {n_v1_pass}/{n_v1} gate · v2 {n_v2_pass}/{len(v2_rows)} gate", "Một phần (còn FAIL parity)"],
@@ -1267,64 +1269,73 @@ para("Mọi thí nghiệm ở mục này được viết và chạy trong ngày 
 # ----------------------------------------------------------------- 4.10 crash closed-loop (17/10)
 h("4.10 Hiệu quả closed-loop trên tình huống va chạm (CARLA, 17/10)", 2)
 _cs = D.J("crash_sum"); _ct, _ct4, _cp = _cs["test_highway_b1.0"]["summary"], _cs["test_highway_b0.4"]["summary"], _cs["test_ped_b1.0"]["summary"]
-_cdh, _cdp = _cs["dev_highway_b1.0"]["summary"], _cs["dev_ped_b1.0"]["summary"]
+_cdh, _cdp, _cv1 = _cs["dev_highway_b1.0"]["summary"], _cs["dev_ped_b1.0"]["summary"], _cs["test_highway_b1.0"]["v1_summary"]
 para("Câu hỏi: khi hệ thống cảnh báo và tài xế phanh 1.2 s sau đó (cách thử FCW của Euro NCAP AEB C2C), có tránh được va chạm không, so với không có hệ thống? "
-     "Cách đo 2 pass trên CARLA, cùng seed: pass 1 ego không phản ứng (đó cũng là mốc 'không có hệ thống'); runtime --fcw-scale cho thời điểm cảnh báo đầu tiên t_w; pass 2 chạy lại "
-     "đúng tình huống đó, ego phanh từ t_w + 1.2 s (mức phanh 1.0 và 0.4). Thêm mốc 'oracle': phanh 1.2 s sau lúc TTC thật = 2.4 s. Bốn nhóm tình huống: đâm đuôi xe con (CCRs/m/b), "
-     "xe máy phía trước (MOTO/m/b, có Vespa), xe cắt làn sát rồi phanh (CUTIN_CLOSE) và người đi bộ băng ngang (PED, ngày và đêm, Town05). Protocol khoá trước mọi capture "
-     "(git 2e97d6c + 8e17513); tập test (spawn Town04 #13–16, Town05 #11–18, mẫu xe/người/seed mới) chấm một lần.", size=10)
-para(f"Kiểm kỹ thuật trước khi đo: (1) CARLA lặp lại được — 4 tình huống chạy hai lần cho GT trùng hoàn toàn (sai khác 0.0), và phần trước lúc phanh của pass 2 trùng pass 1; "
-     f"(2) phanh dùng VehicleControl (không dùng set_target_velocity), giảm tốc đo được trong 1 s đầu 6.4 m/s² (phanh 1.0) và 5.1 m/s² (0.4); (3) phát hiện và sửa hai lỗi của "
-     "Traffic Manager: lane change của TM không tạo được cắt làn sát (thay bằng bộ điều khiển pure-pursuit) và TM tự giảm tốc ego khi gặp người đi bộ dù đã 'bỏ qua xe' — "
-     "tập PED dev đầu tiên vì vậy không hợp lệ, đã đánh dấu INVALID, sửa (ignore_walkers) trước khi capture tập test PED và capture lại dev. "
-     f"Chọn luật trên dev (dự đoán bằng mô hình phanh hiệu chuẩn): không ứng viên nào đạt cả hai điều kiện, nên theo amendment ghi trước khi chạy test chọn ứng viên tránh va "
-     f"chạm tốt nhất: ngưỡng 3.5 s, không cổng khoảng cách, lead corridor chặt (runtime: --fcw-lead-source lane+corridor-strict, commit 59a2ae4). Trên dev pass 2 thật: "
-     f"highway {_cdh['ALL']['avoided']}/{_cdh['ALL']['n']}, PED {_cdp['ALL']['avoided']}/{_cdp['ALL']['n']}.", size=10)
+     "Đo 2 pass trên CARLA, cùng seed: pass 1 ego không phản ứng (mốc 'không có hệ thống'); runtime --fcw-scale cho thời điểm cảnh báo đầu tiên t_w; pass 2 chạy lại đúng tình huống, "
+     "ego phanh từ t_w + 1.2 s (mức phanh 1.0 và 0.4). Mốc tham chiếu 'oracle': phanh 1.2 s sau lúc TTC thật = 2.4 s (một thời điểm cảnh báo cố định, KHÔNG phải cận trên). "
+     "Bốn nhóm: đâm đuôi xe con (CCRs/m/b), xe máy phía trước (MOTO/m/b, có Vespa), xe cắt làn sát rồi phanh (CUTIN_CLOSE), người đi bộ băng ngang (PED, ngày/đêm, Town05). "
+     "Protocol khoá trước mọi capture (git 2e97d6c + 8e17513); tập test (Town04 spawn #13–16, Town05 #11–18, mẫu xe/người/seed mới) chấm một lần.", size=10)
+para("Kiểm kỹ thuật: (1) CARLA lặp lại được — 4 tình huống chạy hai lần cho GT trùng hoàn toàn, phần trước lúc phanh của pass 2 trùng pass 1; (2) phanh bằng VehicleControl "
+     "(không dùng set_target_velocity): lần kiểm phanh ở 50 km/h đo giảm tốc trung bình 1 s đầu 6.4 m/s² (phanh 1.0) / 5.1 m/s² (0.4); đường cong hiệu chuẩn trên 3 tốc độ cho "
+     "7.6 / 6.0 m/s² và có gai do lấy sai phân ở 10 Hz; (3) hai lỗi của Traffic Manager được phát hiện và sửa trước tập test: lane change của TM không tạo được cắt làn sát "
+     "(thay bằng bộ lái pure-pursuit) và TM tự giảm tốc ego khi gặp người đi bộ — tập PED dev đầu tiên vì vậy không hợp lệ (đổi tên INVALID, sửa ignore_walkers 16 s trước khi "
+     "capture PED test, rồi capture lại dev). Chọn luật trên dev (mô hình phanh dự đoán): không ứng viên nào đạt cả hai điều kiện; amendment 1 (ghi trước tập test) chọn ngưỡng 3.5 s, "
+     "không cổng khoảng cách, lead corridor CHẶT (runtime --fcw-lead-source lane+corridor-strict, 59a2ae4). Khai báo: hai ứng viên corridor cơ bản và chặt hoà về tỉ lệ tránh dự đoán; "
+     "luật phá hoà khoá trước (ít báo sai hơn) sẽ chọn corridor cơ bản, nhưng amendment chọn bản chặt vì bản cơ bản không có xe dẫn nào trên video thật A73; lý do 'không ảnh hưởng "
+     "CARLA' ghi trong amendment không đúng hoàn toàn (FA dev CARLA 4.43 → 4.77). Việc kiểm lại lựa chọn sau khi capture lại PED dev được làm khi đã có thời điểm cảnh báo của tập test "
+     "(không mù), nhưng lựa chọn không đổi.", size=10)
+para(f"Sửa định nghĩa chấm sau phản biện (amendment 2, không thêm dữ liệu, không đổi luật): bản chấm đầu tính 'tránh được' cả những tình huống đã chạm ngưỡng va chạm TRƯỚC khi kịp phanh; "
+     f"bản sửa yêu cầu đã phanh VÀ không va chạm, và tính tốc độ va chạm tương đối (ego − vật cản) tại lúc chạm ngưỡng. Số cũ được giữ trong file (đâm đuôi ≤ 50 km/h "
+     f"{_cv1['REAR_le50']['avoided']}/{_cv1['REAR_le50']['n']}, toàn highway {_cv1['ALL']['avoided']}/{_cv1['ALL']['n']}); bảng dưới dùng định nghĩa đã sửa.", size=10)
 _rows = []
 for k, lab in (("CCRs", "Xe con đứng yên"), ("CCRm", "Xe con chạy chậm"), ("CCRb", "Xe con phanh"), ("MOTO", "Xe máy đứng yên"), ("MOTOm", "Xe máy chạy chậm"),
                ("MOTOb", "Xe máy phanh"), ("CUTIN_CLOSE", "Cắt làn sát rồi phanh"), ("REAR_le50", "Đâm đuôi ≤ 50 km/h (gate)"), ("REAR_gt50", "Đâm đuôi > 50 km/h"), ("ALL", "Tất cả highway")):
     g, g4 = _ct[k], _ct4[k]
-    _rows.append([lab, f"{g['avoided']}/{g['n']}", f"{g['ci95'][0]:.2f}–{g['ci95'][1]:.2f}", f"{g4['avoided']}/{g4['n']}",
-                  f"{g['mean_impact_speed_no_system_kmh']:.0f} → {g['mean_impact_speed_system_kmh']:.1f}", "—" if g["oracle_avoid_rate"] is None else f"{g['oracle_avoid_rate']:.2f}"])
+    _rows.append([lab, f"{g['avoided']}/{g['n']}", f"{g['ci95'][0]:.2f}–{g['ci95'][1]:.2f}", f"{g['avoided_valid_warning']}/{g['n']}", f"{g4['avoided']}/{g4['n']}",
+                  f"{g['mean_rel_impact_no_system_kmh']:.1f} → {g['mean_rel_impact_system_kmh']:.1f}", "—" if g["oracle_avoid_rate"] is None else f"{g['oracle_avoid_rate']:.2f}"])
 _g = _cp["PED"]
-_rows.append(["Người đi bộ băng ngang", f"{_g['avoided']}/{_g['n']}", f"{_g['ci95'][0]:.2f}–{_g['ci95'][1]:.2f}", f"{_cs['test_ped_b0.4']['summary']['PED']['avoided']}/{_g['n']}",
-              f"{_g['mean_impact_speed_no_system_kmh']:.0f} → {_g['mean_impact_speed_system_kmh']:.1f}", f"{_g['oracle_avoid_rate']:.2f}"])
-table("TEST closed-loop (chấm một lần): tránh va chạm khi tài xế phanh 1.2 s sau cảnh báo. Tốc độ va chạm trung bình km/h (không có hệ thống → có hệ thống, phanh 1.0; tránh được tính 0). "
-      "Oracle = cảnh báo hoàn hảo lúc TTC thật 2.4 s.", ["Nhóm", "Tránh (phanh 1.0)", "CI95", "Tránh (phanh 0.4)", "Tốc độ va chạm", "Oracle"], _rows,
-      [4.4, 2.2, 2.0, 2.2, 3.0, 1.6], fs=8)
+_rows.append(["Người đi bộ băng ngang", f"{_g['avoided']}/{_g['n']}", f"{_g['ci95'][0]:.2f}–{_g['ci95'][1]:.2f}", f"{_g['avoided_valid_warning']}/{_g['n']}",
+              f"{_cs['test_ped_b0.4']['summary']['PED']['avoided']}/{_g['n']}", f"{_g['mean_rel_impact_no_system_kmh']:.1f} → {_g['mean_rel_impact_system_kmh']:.1f}", f"{_g['oracle_avoid_rate']:.2f}"])
+table("TEST closed-loop (chấm một lần, định nghĩa amendment 2): tránh va chạm khi tài xế phanh 1.2 s sau cảnh báo. 'Tránh, cảnh báo đúng' = bỏ những lần tránh được nhờ "
+      "một cảnh báo mà chính định nghĩa báo sai coi là sai (TTC thật ≥ 4 s hoặc không có vật cản trên đường). Tốc độ va chạm tương đối trung bình km/h (không HT → có HT, phanh 1.0).",
+      ["Nhóm", "Tránh (phanh 1.0)", "CI95", "Tránh, cảnh báo đúng", "Tránh (phanh 0.4)", "Tốc độ va chạm", "Oracle"], _rows, [4.0, 2.0, 1.8, 2.2, 2.0, 2.6, 1.4], fs=7.5)
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as _plt
 _keys = ["CCRs", "CCRm", "CCRb", "MOTO", "MOTOm", "MOTOb", "CUTIN_CLOSE"]
-_fig, _ax = _plt.subplots(1, 2, figsize=(11, 4.0))
-_x = range(len(_keys) + 1)
-_vals = [_ct[k]["avoid_rate"] for k in _keys] + [_g["avoid_rate"]]
-_orc = [_ct[k]["oracle_avoid_rate"] for k in _keys] + [_g["oracle_avoid_rate"]]
 _lbl = ["CCRs", "CCRm", "CCRb", "MOTO", "MOTOm", "MOTOb", "CUTIN", "PED"]
-_ax[0].bar([i - 0.2 for i in _x], _vals, 0.4, label="hệ thống (phanh 1.0)", color="#1f77b4"); _ax[0].bar([i + 0.2 for i in _x], _orc, 0.4, label="oracle (TTC 2.4 s)", color="#bbbbbb")
-_ax[0].axhline(0.8, ls="--", c="k", lw=0.8); _ax[0].set_xticks(list(_x)); _ax[0].set_xticklabels(_lbl, fontsize=8); _ax[0].set_ylim(0, 1.05); _ax[0].set_ylabel("tỉ lệ tránh va chạm")
-_ax[0].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False); _ax[0].set_title("(a) TEST: tránh va chạm theo nhóm", fontsize=9)
-_ns = [_ct[k]["mean_impact_speed_no_system_kmh"] for k in _keys] + [_g["mean_impact_speed_no_system_kmh"]]
-_ws = [_ct[k]["mean_impact_speed_system_kmh"] for k in _keys] + [_g["mean_impact_speed_system_kmh"]]
+_fig, _ax = _plt.subplots(1, 2, figsize=(11, 4.0)); _x = list(range(len(_lbl)))
+_v = [_ct[k]["avoid_rate"] for k in _keys] + [_g["avoid_rate"]]; _vv = [_ct[k]["avoid_rate_valid_warning"] for k in _keys] + [_g["avoid_rate_valid_warning"]]
+_o = [_ct[k]["oracle_avoid_rate"] for k in _keys] + [_g["oracle_avoid_rate"]]
+_ax[0].bar([i - 0.27 for i in _x], _v, 0.27, label="hệ thống", color="#1f77b4"); _ax[0].bar(_x, _vv, 0.27, label="hệ thống, chỉ cảnh báo đúng", color="#9ecae1")
+_ax[0].bar([i + 0.27 for i in _x], _o, 0.27, label="oracle TTC 2.4 s", color="#bbbbbb"); _ax[0].axhline(0.8, ls="--", c="k", lw=0.8)
+_ax[0].set_xticks(_x); _ax[0].set_xticklabels(_lbl, fontsize=8); _ax[0].set_ylim(0, 1.05); _ax[0].set_ylabel("tỉ lệ tránh va chạm"); _ax[0].set_title("(a) TEST: tránh va chạm (phanh 1.0)", fontsize=9)
+_ax[0].legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3, frameon=False)
+_ns = [_ct[k]["mean_rel_impact_no_system_kmh"] for k in _keys] + [_g["mean_rel_impact_no_system_kmh"]]; _ws = [_ct[k]["mean_rel_impact_system_kmh"] for k in _keys] + [_g["mean_rel_impact_system_kmh"]]
 _ax[1].bar([i - 0.2 for i in _x], _ns, 0.4, label="không có hệ thống", color="#d62728"); _ax[1].bar([i + 0.2 for i in _x], _ws, 0.4, label="có hệ thống", color="#2ca02c")
-_ax[1].set_xticks(list(_x)); _ax[1].set_xticklabels(_lbl, fontsize=8); _ax[1].set_ylabel("tốc độ va chạm TB (km/h)"); _ax[1].legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
-_ax[1].set_title("(b) TEST: tốc độ va chạm trung bình", fontsize=9)
+_ax[1].set_xticks(_x); _ax[1].set_xticklabels(_lbl, fontsize=8); _ax[1].set_ylabel("tốc độ va chạm tương đối TB (km/h)"); _ax[1].set_title("(b) TEST: tốc độ va chạm tương đối", fontsize=9)
+_ax[1].legend(fontsize=7.5, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
 _plt.tight_layout(); _cpath = D.HERE / "figures" / "t_crash_closed_loop.png"; _fig.savefig(_cpath, dpi=170); _plt.close(_fig)
-figs["t_crash_closed_loop"] = {"path": _cpath, "caption": "Kết quả closed-loop trên tập TEST: (a) tỉ lệ tránh va chạm theo nhóm tình huống, hệ thống so với oracle, đường gạch = gate 80 %; "
-                               "(b) tốc độ va chạm trung bình khi không có và có hệ thống (vẽ bằng code từ crash_summary_v1.json).", "sources": ["crash_sum"]}
+figs["t_crash_closed_loop"] = {"path": _cpath, "caption": "Closed-loop trên tập TEST (định nghĩa amendment 2): (a) tỉ lệ tránh va chạm theo nhóm — hệ thống, hệ thống chỉ tính cảnh báo đúng, "
+                               "và mốc oracle; đường gạch = gate 80 %; (b) tốc độ va chạm tương đối trung bình (vẽ bằng code từ crash_summary_v2.json).", "sources": ["crash_sum"]}
 figure("t_crash_closed_loop", 16.0)
 _fa2, _fa3 = _cs["fa_carla_v2"], _cs["fa_a73_test"]
-para(f"Kết quả: với phanh 1.0, hệ thống tránh được {_ct['REAR_le50']['avoided']}/{_ct['REAR_le50']['n']} vụ đâm đuôi ở ≤ 50 km/h ({_ct['REAR_le50']['avoid_rate']*100:.0f} %, "
-     f"CI95 {_ct['REAR_le50']['ci95'][0]*100:.0f}–{_ct['REAR_le50']['ci95'][1]*100:.0f} %) — đạt phần va chạm của gate (≥ 80 %); tốc độ va chạm trung bình toàn highway giảm từ "
-     f"{_ct['ALL']['mean_impact_speed_no_system_kmh']:.0f} xuống {_ct['ALL']['mean_impact_speed_system_kmh']:.1f} km/h; trên 50 km/h chỉ tránh {_ct['REAR_gt50']['avoided']}/{_ct['REAR_gt50']['n']} "
-     f"(cảnh báo vẫn muộn so với quãng phanh). Phanh nhẹ 0.4 tránh được {_ct4['REAR_le50']['avoided']}/{_ct4['REAR_le50']['n']}. Người đi bộ: hệ thống KHÔNG cảnh báo lần nào trên tập test "
-     f"(0/{_g['n']}), dù dev cho {_cdp['ALL']['avoided']}/{_cdp['ALL']['n']} và oracle tránh được hết — ở đoạn đường của tập test, hook gán làn UNKNOWN cho 152/160 hàng của người đi bộ "
-     "và lead corridor chặt không xác nhận được người trong làn, nên luật không có đối tượng (detector cũng ít phát hiện người hơn: 240 so với 433 lần ở dev). "
-     f"Báo sai held-out của cùng luật: CARLA FA v2 {_fa2['per_10min']:.2f} lần / 10 phút (CI95 {_fa2['ci95_per_10min'][0]:.2f}–{_fa2['ci95_per_10min'][1]:.2f}; runtime khớp replay "
-     f"{_fa2['runtime_vs_replay']['frames'] - _fa2['runtime_vs_replay']['warning_differ']}/{_fa2['runtime_vs_replay']['frames']} frame), A73 thật {_fa3['false_onsets_per_10min']:.1f} lần / 10 phút "
-     f"(CI95 {_fa3['false_ci95_per_10min'][0]:.1f}–{_fa3['false_ci95_per_10min'][1]:.1f}; {_fa3['TRUE_HAZARD']} nguy hiểm thật, {_fa3['UNCLEAR']} không rõ, {_fa3['FALSE']} sai trên "
-     f"{_fa3['onsets']} lần; nhãn bằng mắt, một người gán). Gate tổng: {_cs['gate']['overall']} — phần tránh va chạm đạt, phần báo sai không đạt.", size=10)
-para("Đọc kết quả cho đúng: (1) đây là mô phỏng, một map highway (Town04) và một map đô thị (Town05), xe dẫn chạy theo kịch bản không phản ứng; (2) tài xế được mô hình bằng "
-     "phản ứng cố định 1.2 s và phanh hết, không có lái tránh; (3) mô hình giải tích dùng lúc chọn luật lệch > 0.5 m so với pass 2 ở phần lớn tình huống và bi quan hơn "
-     "kết quả thật, nên kết luận chỉ dựa trên pass 2; (4) kết quả người đi bộ cho thấy chuỗi phụ thuộc gán làn → chọn xe dẫn là điểm yếu lớn nhất, trùng với nguyên nhân báo sai trên A73.", size=10)
+para(f"Kết quả: với phanh 1.0, hệ thống tránh {_ct['REAR_le50']['avoided']}/{_ct['REAR_le50']['n']} vụ đâm đuôi ≤ 50 km/h ({_ct['REAR_le50']['avoid_rate']*100:.0f} %, "
+     f"CI95 {_ct['REAR_le50']['ci95'][0]*100:.0f}–{_ct['REAR_le50']['ci95'][1]*100:.0f} %): điểm ước lượng vừa qua ngưỡng 80 % nhưng KHÔNG vững — cận dưới CI 61 %, và nếu bỏ "
+     f"{_ct['REAR_le50']['avoided'] - _ct['REAR_le50']['avoided_valid_warning']} lần tránh được nhờ cảnh báo sớm sai (TTC thật ≥ 4 s) thì còn {_ct['REAR_le50']['avoided_valid_warning']}/{_ct['REAR_le50']['n']} "
+     f"({_ct['REAR_le50']['avoid_rate_valid_warning']*100:.0f} %). Trên 50 km/h chỉ {_ct['REAR_gt50']['avoided']}/{_ct['REAR_gt50']['n']} (cảnh báo muộn so với quãng phanh); "
+     f"toàn highway {_ct['ALL']['avoided']}/{_ct['ALL']['n']}, tốc độ va chạm tương đối trung bình {_ct['ALL']['mean_rel_impact_no_system_kmh']:.0f} → {_ct['ALL']['mean_rel_impact_system_kmh']:.1f} km/h. "
+     f"Cắt làn: {_ct['CUTIN_CLOSE']['avoided']}/{_ct['CUTIN_CLOSE']['n']}, cả hai lần tránh đều do ego đã phanh trước khi xe kia cắt vào (cảnh báo không có vật cản), nên không phải "
+     f"bằng chứng phát hiện cắt làn; đó cũng là lý do 'hệ thống' cao hơn oracle ở nhóm này. Người đi bộ: hệ thống KHÔNG cảnh báo lần nào trên tập test (0/{_g['n']}; 2/16 tình huống "
+     f"không chạm ngưỡng va chạm ở pass 1 nên không tính), dev cũng 0/{_cdp['ALL']['n']} (cảnh báo đến khi TTC thật chỉ 0.5–0.9 s, ngắn hơn phản ứng 1.2 s), trong khi oracle tránh hết. "
+     "Trên đoạn đường của tập test, 152/160 hàng risk (155/160 là người) có làn UNKNOWN và lead corridor chặt không xác nhận được người trong làn; detector cũng ít phát hiện người hơn "
+     f"(240 so với 433 lần ở dev). Báo sai held-out của CÙNG luật: CARLA FA v2 {_fa2['per_10min']:.2f} lần / 10 phút (CI95 {_fa2['ci95_per_10min'][0]:.2f}–{_fa2['ci95_per_10min'][1]:.2f}; "
+     f"runtime khớp replay {_fa2['runtime_vs_replay']['frames'] - _fa2['runtime_vs_replay']['warning_differ']}/{_fa2['runtime_vs_replay']['frames']} frame), A73 thật "
+     f"{_fa3['false_onsets_per_10min']:.1f} lần / 10 phút (CI95 {_fa3['false_ci95_per_10min'][0]:.1f}–{_fa3['false_ci95_per_10min'][1]:.1f}; {_fa3['TRUE_HAZARD']} nguy hiểm thật, "
+     f"{_fa3['UNCLEAR']} không rõ, {_fa3['FALSE']} sai trên {_fa3['onsets']} lần; nhãn bằng mắt do Claude (LLM) gán, một người gán, clip 082052 chiếm 25/32 lần). "
+     f"Gate tổng: {_cs['gate']['overall']} — phần tránh va chạm vừa qua ở điểm ước lượng, phần báo sai không đạt.", size=10)
+para("Đọc kết quả cho đúng: (1) mô phỏng, một map highway (Town04) và một map đô thị (Town05), một kiểu thời tiết cho highway; vật cản chạy theo kịch bản, không phản ứng; các "
+     "tình huống từng cặp gần giống nhau (khác mẫu xe) nên CI Wilson có thể hẹp hơn thực tế; (2) tài xế được mô hình bằng phản ứng cố định 1.2 s và phanh hết, không lái tránh; "
+     "(3) mô hình giải tích dùng lúc chọn luật lệch > 0.5 m so với pass 2 ở phần lớn tình huống, nên kết luận chỉ dựa trên pass 2; (4) chuỗi gán làn → chọn xe dẫn là điểm yếu lớn "
+     "nhất: nó làm mất hết cảnh báo người đi bộ và cũng là nguồn báo sai chính trên A73.", size=10)
 
 # ================================================================= V (kết luận)
 page_break()
@@ -1341,7 +1352,7 @@ for b, t in [("Quy trình đánh giá. ", "Một số kết quả là post-hoc, 
                             "các CI khác resample theo frame/ảnh nên có thể hẹp hơn thực tế."),
              ("Phạm vi. ", "Kết quả cán vạch tốt nhất là trên simulator CARLA; trên ảnh thật chỉ kiểm loại vạch và đổi làn. H3 v2 chỉ phủ phần ảnh CLRNet tìm được làn ego "
                            f"(~{D.J('h3v2_clu')['coverage']['boundaries_with_typed_prediction_over_all_sampled'] * 100:.0f}% biên trên toàn bộ ảnh lấy mẫu). Độ đúng màu vạch chỉ ~0,77 nên chưa dùng."),
-             ("Cảnh báo va chạm. ", "Closed-loop trên CARLA (mục 4.10) cho thấy hệ thống tránh được phần lớn vụ đâm đuôi ở ≤ 50 km/h nhưng không cảnh báo người đi bộ trên tập test; trên tập FCW mô phỏng, luật chọn trước báo kịp (TTC ≥ 2 s) 34/51 tình huống held-out; còn lại báo muộn, nhất là khi xe trước phanh gấp (mục 4.9); "
+             ("Cảnh báo va chạm. ", "Closed-loop trên CARLA (mục 4.10, có xe máy, người đi bộ, hai map) tránh được 18/22 vụ đâm đuôi ở ≤ 50 km/h (không vững) nhưng 0/14 người đi bộ; trên tập FCW mô phỏng, luật chọn trước báo kịp (TTC ≥ 2 s) 34/51 tình huống held-out; còn lại báo muộn, nhất là khi xe trước phanh gấp (mục 4.9); "
                                    "thời điểm cảnh báo chỉ đo trên CARLA (một map, ba mẫu xe, không có người đi bộ/xe máy) vì chưa có ground truth TTC trên đường thật; báo sai thì đã đo trên cả CARLA held-out và video thật A73. "
                                    "Thời điểm cảnh báo đo offline trên mọi frame; runtime thật bỏ frame khi chậm, nên ở < 30 fps cảnh báo có thể muộn hơn. "
                                    "Báo sai held-out ≈ 5 lần / 10 phút trên CARLA và ≈ 23 lần / 10 phút trên video thật A73 (mục 4.9), nên luật chưa dùng được. "
@@ -1385,7 +1396,7 @@ for b, t in [("Data: ", "3 component có nguồn, quy trình làm sạch, thốn
              ("Khả thi: ", "mỗi detector đơn lẻ đạt RT-01 (p95 ≤ 12 ms với TensorRT trên RTX 4060, cả @640 và @960); toàn pipeline theo kịp nguồn 10 Hz (KITTI, PROVISIONAL) nhưng "
               "chưa đạt 30 FPS với video 1080p: TensorRT đưa PC lên ~29 fps nhưng máy FINAL RTX 4060 chỉ ~18 fps lúc chốt và ~24 fps sau tối ưu "
               "giữ nguyên kết quả (INT-01 FAIL, mục 4.7 và 4.9), phone ~2,6 fps; "
-              "cảnh báo va chạm: closed-loop trên CARLA tránh được 86 % vụ đâm đuôi ≤ 50 km/h trên tập test (tốc độ va chạm TB 45 → 3 km/h) nhưng 0/14 vụ người đi bộ; báo kịp 34/51 (offline) và 33/51 (runtime thật trên PC) trên tập FCW v2, nhưng báo sai held-out ≈ 5 lần / 10 phút trên CARLA và ≈ 23 lần / 10 phút trên video thật A73 "
+              "cảnh báo va chạm: closed-loop trên CARLA (luật 4.10) tránh 18/22 vụ đâm đuôi ≤ 50 km/h trên tập test nhưng 0/14 vụ người đi bộ, báo sai held-out CARLA ~2 và A73 ~7 lần / 10 phút; luật 4.9 báo kịp 34/51 (offline) và 33/51 (runtime thật trên PC) trên tập FCW v2, nhưng báo sai held-out ≈ 5 lần / 10 phút trên CARLA và ≈ 23 lần / 10 phút trên video thật A73 "
               "nên luật vẫn tắt; chưa đo thời điểm cảnh báo ở tốc độ runtime < 30 fps; "
               "còn phải giảm tải worker object/mask (ROI, chạy thưa).")]:
     bullet(t, bold=b)
