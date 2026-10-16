@@ -1,0 +1,27 @@
+{
+ "schema": "fcw-warning-rule-test-v1",
+ "test_set": "capture_fcw_v2 (held-out, protocol carla_fcw_protocol_v2, commit b4af2d0)",
+ "pre_registered_rule": {
+  "estimator": "E4_kalman_logh_cv",
+  "threshold_s": 3.5,
+  "debounce": 2,
+  "events": 51,
+  "warned": 51,
+  "warned_ge_2.0s": 34,
+  "warned_ge_1.5s": 44,
+  "median_gt_ttc_at_warning_s": 2.351280474586366,
+  "fa_frames_per_min": 0.07640067911714771
+ },
+ "old_rule": {
+  "estimator": "E2_scale_theilsen_1s",
+  "threshold_s": 3.0,
+  "debounce": 3,
+  "events": 51,
+  "warned": 50,
+  "warned_ge_2.0s": 7,
+  "warned_ge_1.5s": 37,
+  "median_gt_ttc_at_warning_s": 1.7520624115974122,
+  "fa_frames_per_min": 0.025466893039049237
+ },
+ "note": "warn_rule_grid_test_fcw2_v1.json field selected is the grid re-ranked on the TEST set and must NOT be used; the result is pre_registered_rule (selected on dev, warn_rule_selection_v1.json)"
+}

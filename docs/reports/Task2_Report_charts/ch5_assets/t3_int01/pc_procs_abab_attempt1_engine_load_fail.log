@@ -1,0 +1,19 @@
+[08:27:58] run pcab_A_r1  | before gpu[397 MHz, 6.03 W, 39, P8, 3 %] cpu_mhz=4186
+/home/admin_mugen/pc_procs_outputs/20261016T082758Z_par_LaneTeach_20261004_084053_pcab_A_r1 exit 1
+[08:31:35] end pcab_A_r1 | after gpu[180 MHz, 4.74 W, 39, P8, 0 %] cpu_mhz=4186
+[08:31:56] run pcab_B_r1 --gmc-prefetch --worker-processes | before gpu[180 MHz, 4.77 W, 39, P8, 0 %] cpu_mhz=4186
+/home/admin_mugen/pc_procs_outputs/20261016T083156Z_par_LaneTeach_20261004_084053_pcab_B_r1 exit 1
+[08:32:14] end pcab_B_r1 | after gpu[2565 MHz, 17.12 W, 40, P0, 0 %] cpu_mhz=4186
+[08:32:34] run pcab_A_r2  | before gpu[187 MHz, 5.00 W, 39, P8, 0 %] cpu_mhz=4186
+/home/admin_mugen/pc_procs_outputs/20261016T083234Z_par_LaneTeach_20261004_084053_pcab_A_r2 exit 1
+[08:32:39] end pcab_A_r2 | after gpu[2565 MHz, 17.66 W, 40, P0, 0 %] cpu_mhz=4186
+[08:32:59] run pcab_B_r2 --gmc-prefetch --worker-processes | before gpu[180 MHz, 4.76 W, 39, P8, 0 %] cpu_mhz=4186
+/home/admin_mugen/pc_procs_outputs/20261016T083259Z_par_LaneTeach_20261004_084053_pcab_B_r2 exit 1
+[08:33:08] end pcab_B_r2 | after gpu[2565 MHz, 17.14 W, 40, P0, 0 %] cpu_mhz=4186
+[08:33:28] run pcab_A_r3  | before gpu[187 MHz, 4.98 W, 39, P8, 0 %] cpu_mhz=4186
+/home/admin_mugen/pc_procs_outputs/20261016T083328Z_par_LaneTeach_20261004_084053_pcab_A_r3 exit 1
+[08:33:34] end pcab_A_r3 | after gpu[2565 MHz, 17.55 W, 40, P0, 0 %] cpu_mhz=4186
+[08:33:54] run pcab_B_r3 --gmc-prefetch --worker-processes | before gpu[187 MHz, 4.90 W, 39, P8, 0 %] cpu_mhz=4186
+/home/admin_mugen/pc_procs_outputs/20261016T083354Z_par_LaneTeach_20261004_084053_pcab_B_r3 exit 1
+[08:34:02] end pcab_B_r3 | after gpu[2572 MHz, 17.21 W, 41, P0, 0 %] cpu_mhz=4186
+ABAB_DONE

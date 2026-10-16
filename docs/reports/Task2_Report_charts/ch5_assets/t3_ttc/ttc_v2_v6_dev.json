@@ -1,0 +1,59 @@
+{
+ "schema": "ttc-v2-estimators-v1",
+ "dataset": "v6_dev",
+ "episodes": 30,
+ "results": {
+  "E1_runtime": {
+   "mae_common_s": 5.5080175948438646,
+   "n_common": 513,
+   "mae_own_s": 8.494770977908992,
+   "coverage_own": 0.4423717521652232,
+   "events": 10,
+   "events_hit": 0,
+   "event_recall": 0.0,
+   "lead_times_s": [],
+   "warned_before_start": 0,
+   "warning_frames": 33,
+   "false_alarm_frames_per_min": 1.368421052631579
+  },
+  "E2_scale_theilsen_1s": {
+   "mae_common_s": 2.452951264581719,
+   "n_common": 513,
+   "mae_own_s": 8.842124325877336,
+   "coverage_own": 0.5089940039973351,
+   "events": 10,
+   "events_hit": 0,
+   "event_recall": 0.0,
+   "lead_times_s": [],
+   "warned_before_start": 0,
+   "warning_frames": 0,
+   "false_alarm_frames_per_min": 0.0
+  },
+  "E3_kalman_range_cv": {
+   "mae_common_s": 8.737885291568537,
+   "n_common": 513,
+   "mae_own_s": 9.119336754808497,
+   "coverage_own": 0.35909393737508327,
+   "events": 10,
+   "events_hit": 0,
+   "event_recall": 0.0,
+   "lead_times_s": [],
+   "warned_before_start": 0,
+   "warning_frames": 14,
+   "false_alarm_frames_per_min": 0.7368421052631579
+  },
+  "E4_kalman_logh_cv": {
+   "mae_common_s": 2.5525303614025994,
+   "n_common": 513,
+   "mae_own_s": 3.5552736499583446,
+   "coverage_own": 0.47834776815456365,
+   "events": 10,
+   "events_hit": 0,
+   "event_recall": 0.0,
+   "lead_times_s": [],
+   "warned_before_start": 0,
+   "warning_frames": 1,
+   "false_alarm_frames_per_min": 0.0
+  }
+ }
+}

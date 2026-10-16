@@ -1,0 +1,18 @@
+{
+ "schema": "ttc-v2-estimators-protocol-v1",
+ "date": "2026-10-16",
+ "question": "review R1/R3: runtime TTC catches 0/34 events with GT TTC < 3 s. Do standard temporally filtered monocular TTC estimators (Stein et al. 2003 scale-change idea; constant-velocity Kalman filters) give usable forward-collision warnings on the same CARLA data?",
+ "data": "same as protocol_v1.json / scale_ttc_protocol_v1.json: CARLA v6 (30 scored episodes) = DEV for selection, safegap capture_v2 (32 episodes) = TEST scored once; existing runtime outputs (track_frames + track_range_risk), no re-run",
+ "lead": "same association as score_ttc.py (in-path track with the smallest fused range); estimators use that track id's history only",
+ "estimators_fixed_a_priori": {
+  "E1_runtime": "runtime ttc.ttc_seconds (reference)",
+  "E2_scale_theilsen_1s": "box height h of the lead track; Theil-Sen slope of ln(h) vs t over the trailing 1.0 s (>= 6 points); TTC = 1/slope if slope > 0",
+  "E3_kalman_range_cv": "constant-velocity Kalman on the size-cue range (state [r, rdot], dt = 0.1 s, accel noise sigma 3 m/s^2, measurement sigma = cue sigma_m), reset when the lead track id changes; TTC = r / (-rdot) if rdot < -0.3 m/s",
+  "E4_kalman_logh_cv": "constant-velocity Kalman on s = ln(h) (state [s, sdot], process sigma on sddot 0.5 /s^2, measurement sigma 0.02), reset on track change; TTC = 1/sdot if sdot > 0.01 /s"
+ },
+ "warning_rule": "TTC < 3.0 s on 3 consecutive frames (same for all estimators); runtime E1 keeps its own risk.level as well as this rule",
+ "metrics": "TTC MAE on frames where ALL estimators have a finite TTC and GT TTC <= 10 s; event recall (GT TTC < 3 s runs, warning in [start - 1 s, end]); lead time (start - first warning); warnings issued; false-alarm frames/min (warning while GT TTC > 5 s or not closing)",
+ "selection": "on DEV: highest event recall, ties -> fewer false-alarm frames/min, then lower MAE; the selected estimator is scored ONCE on TEST and reported with all others",
+ "no_changes": "runtime untouched; adoption into the runtime would be a Task 3 change for Khang",
+ "note": "simulator only; not a safety validation"
+}

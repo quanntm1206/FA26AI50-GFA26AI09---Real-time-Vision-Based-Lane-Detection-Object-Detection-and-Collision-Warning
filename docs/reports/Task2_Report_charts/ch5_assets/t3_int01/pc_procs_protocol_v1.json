@@ -1,0 +1,11 @@
+{
+ "schema": "int01-pc-procs-protocol-v1",
+ "date": "2026-10-16",
+ "question": "review R6 + INT-01: does S1 (GMC prefetch) + --worker-processes raise INT-01 throughput versus the TRT baseline, measured INTERLEAVED (ABAB) with machine-state logs? PC RTX 5060 Ti = PROVISIONAL (the FINAL machine, the RTX 4060 laptop, is unreachable today).",
+ "config": "INT-01 config D as the 2026-10-15 PC runs: A73 LaneTeach_20261004_084053 1080p @30 (source-fps 30), 1800 frames, profile v22_pkg10, TRT det engine 4d9f39ae / mask engine 356f2ef3, depth every 3, stale 300 ms; code = base branch with a06ab2d (RGB->BGR once) + 99829aa (speed-ups) + 409b2d5 (worker processes)",
+ "arms": {"A_baseline": "no extra flags", "B_s1_procs": "--gmc-prefetch --worker-processes (object, mask, lane in processes)"},
+ "design": "A,B,A,B,A,B (3 pairs), 20 s pause between runs, nvidia-smi clocks/power/temp + CPU MHz logged before and after each run",
+ "metrics": "throughput fps, dropped/1800, e2e p95 per run; paired difference B-A per pair; official gates.checks int_01 on each run",
+ "gate": "INT-01: >= 29.5 fps, <= 1 % dropped, e2e p95 <= 66 ms, 3/3 runs (PROVISIONAL on this machine)",
+ "note": "offline research, not a safety system"
+}
