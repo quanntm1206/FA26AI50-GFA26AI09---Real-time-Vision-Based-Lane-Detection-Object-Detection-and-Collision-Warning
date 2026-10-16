@@ -214,8 +214,8 @@ for txt, sz, b in (("ĐỒ ÁN FA26AI71", 12, True),
                    ("Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance", 17, True),
                    ("BÁO CÁO TASK 2 — DATA PIPELINE · BASELINE · PROPOSED METHOD · TÍNH KHẢ THI", 13, False),
                    ("Nhóm: Nguyễn Trần Minh Quân (Lane, tích hợp) · Triết (Detection/Tracking) · Khang (Metric depth/TTC)", 11, False),
-                   ("Trạng thái 16/10: phát hiện làn, vật thể và khoảng cách chạy end-to-end; CẢNH BÁO VA CHẠM CHƯA ĐẠT (0/34 sự kiện, mục 4.9) "
-                    "và CHƯA real-time 30 fps trên máy đích — tên đề tài là mục tiêu, chưa phải kết quả", 10, True),
+                   ("Trạng thái 16/10: phát hiện làn, vật thể và khoảng cách chạy end-to-end; cảnh báo va chạm bắt được 51/51 tình huống va chạm mô phỏng "
+                    "nhưng CẢNH BÁO MUỘN (TTC trung vị ~1.7 s, mục 4.9) và CHƯA real-time 30 fps trên máy đích — tên đề tài là mục tiêu, chưa phải kết quả", 10, True),
                    (f"Số liệu chốt ngày {datetime.now().strftime('%Y-%m-%d')} · mọi số đọc trực tiếp từ file kết quả", 10, False)):
     p = doc.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER; r = p.add_run(txt); r.font.size = Pt(sz); r.bold = b
 figure("a_architecture", 16.5)
@@ -240,8 +240,11 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      f"lên ~{sum([x['fps'] for x in D.J('spd_runs') if x['run'].startswith('S1_')]) / len([x['fps'] for x in D.J('spd_runs') if x['run'].startswith('S1_')]):.0f} fps, vẫn FAIL) và trên điện thoại (~{d5['d2']['fps']:.1f} fps). "
      "Latency từng detector trên RTX 4060 @640: PyTorch không đạt RT-01 (p95 > 12 ms), engine TensorRT FP16 đạt (p95 ≤ 8 ms, ΔmAP ≤ 0.002); cấu hình triển khai YOLOv8s @960 với TensorRT cũng đạt "
      f"(p95 {D.J('rt01_960')['models']['tensorrt_fp16']['total_p95']:.1f} ms, ΔmAP50-95 {D.J('rt01_960')['parity']['delta_map']:+.4f}). "
-     "Về cảnh báo va chạm: kiểm định sau phản biện trên 2 tập CARLA có ground truth (mục 4.9) cho kết quả âm — TTC hiện tại không bắt được sự kiện nào có TTC thật < 3 s "
-     f"(MAE ~{D.J('ttc_v6')['results']['ttc']['mae_s']:.0f} s), nên cảnh báo va chạm chưa được bật; trên KITTI khoảng cách sau fusion "
+     "Về cảnh báo va chạm (mục 4.9): hai tập CARLA cũ là lái bám xe nên không có tình huống va chạm thật (TTC < 3 s chỉ thoáng qua vài frame); "
+     f"trên tập mới {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']} tình huống va chạm kiểu Euro NCAP (xe trước đứng yên / chạy chậm / phanh, ego không phản ứng), "
+     f"bộ ước lượng TTC chọn trước bắt được {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']} không báo sai, "
+     f"nhưng cảnh báo muộn: TTC thật trung vị lúc cảnh báo {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['median_gt_ttc_at_warning_s']:.1f} s, chỉ "
+     f"{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned_at_gt_ttc_ge_2.0s']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']} sự kiện được báo khi TTC ≥ 2 s — chưa bật cảnh báo; trên KITTI khoảng cách sau fusion "
      f"(AbsRel {f3(ev[max(ev)]['range']['fused_m']['abs_rel'])}) còn kém dùng riêng kích thước xe ({f3(ev[max(ev)]['range']['size_m']['abs_rel'])}) vì ground cue (giả định đường phẳng) hỏng trên các chuỗi KITTI 0011–0020; khuyến nghị dùng riêng size cue (mục 4.9). "
      f"CLRNet int8 cho điện thoại (head giữ fp32) đạt F1 CULane test {D.J('int8_dec')['test_f1']:.4f} so với fp32 {D.J('int8_dec')['fp32_test_f1_reference']:.4f}, "
      f"nhanh hơn {D.J('int8_dec')['gate_latency_proxy']['speedup']:.2f} lần trên CPU laptop và ×{D.J('b5_a73')['speedup_median']:.2f} "
@@ -270,7 +273,9 @@ rows = [
 if ev:
     rp = ev[max(ev)]
     rows.append(["Toàn pipeline · KITTI 0018–0020 @10 Hz (khoảng cách)", f"AbsRel size {f3(rp['range']['size_m']['abs_rel'])} · fused {f3(rp['range']['fused_m']['abs_rel'])} (fusion kém hơn; ground cue hỏng, xem 4.9)", "PROVISIONAL"])
-rows.append(["Cảnh báo va chạm · TTC so với ground truth CARLA (2 tập)", f"bắt {D.J('ttc_v6')['results']['warn_ttc_lt_3.0s']['events_detected'] + D.J('ttc_sg')['results']['warn_ttc_lt_3.0s']['events_detected']}/{D.J('ttc_v6')['results']['warn_ttc_lt_3.0s']['events'] + D.J('ttc_sg')['results']['warn_ttc_lt_3.0s']['events']} sự kiện TTC < 3 s · MAE TTC ~{D.J('ttc_v6')['results']['ttc']['mae_s']:.0f} s", "FAIL (kết quả âm, mục 4.9)"])
+rows.append(["Cảnh báo va chạm · tập FCW CARLA (51 tình huống va chạm)", f"bắt {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']}, "
+             f"0 báo sai · TTC lúc cảnh báo trung vị {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['median_gt_ttc_at_warning_s']:.1f} s · "
+             f"≥ 2 s chỉ {D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['warned_at_gt_ttc_ge_2.0s']}/{D.J('fcw_t')['E2_scale_theilsen_1s']['summary']['events']}", "FAIL (cảnh báo muộn, mục 4.9)"])
 rows += [
     ["Prototype v1 · D1 PC live (phone làm camera)", f"{d5['d1']['fps_out']:.1f} fps · e2e p50 {d5['d1']['e2e_ms_p50']:.0f} / p95 {d5['d1']['e2e_ms_p95']:.0f} ms", "PROVISIONAL"],
     ["Validation v1 / v2 (protocol khoá trước)", f"v1 {n_v1_pass}/{n_v1} gate · v2 {n_v2_pass}/{len(v2_rows)} gate", "Một phần (còn FAIL parity)"],
@@ -950,12 +955,38 @@ para("Đọc bảng cho đúng: (1) 'Báo động sai 0.0/phút' trên safegap K
      f"{', '.join(f'{x:+.1f}' for x in _ld)} s — cảnh báo ĐẾN SAU khi sự kiện bắt đầu; không sự kiện nào ở cả hai tập được cảnh báo trước. "
      f"(4) v6 chỉ chấm {_xv['episodes_scored']}/32 episode: {len(_xv['runs_without_any_risk_row'])} episode 70 km/h với xe trước ở ~148 m, detector gần như không thấy xe "
      "nên runtime không ghi dòng nào; các episode này không có frame TTC thật < 3 s. (5) Tập quá ít sự kiện (v6: 10, safegap: 24; không sự kiện nào < 2 s ở v6), "
-     "CI của recall suy biến [0, 0]; định nghĩa gt_gap_m (đuôi xe hay tâm xe) chưa được kiểm lại. Dòng KITTI dùng ground truth giả (|lateral| ≤ 1.5 m), "
+     "CI của recall suy biến [0, 0]. gt_gap_m là khoảng cách cản sau xe trước – cản trước ego (đã kiểm trong protocol capture v6). Dòng KITTI dùng ground truth giả (|lateral| ≤ 1.5 m), "
      "không so trực tiếp được với CARLA.", size=10)
-para("Kết luận: TTC hiện tại không dùng được cho cảnh báo — sai số tuyệt đối trung vị 1.5–2.3 s đã ngang ngưỡng cảnh báo 3 s, và không lần nào cảnh báo kịp. "
-     "Tốc độ đổi khoảng cách lấy từ khoảng cách một camera bị nhiễu, đổi dấu giữa các frame. Cách tính TTC trực tiếp từ tốc độ giãn kích thước box "
-     "(Stein và cộng sự 2003) tốt hơn trên v6 nhưng không giữ được trên safegap. Đây là kết quả âm; Task 3 cần một tập CARLA có nhiều kịch bản phanh gấp "
-     "(≥ 50 sự kiện), đo giãn bằng đặc trưng ảnh và lọc theo thời gian trước khi bật cảnh báo.", size=10)
+_e2d, _e2t = D.J("ttc_v2d")["results"], D.J("ttc_v2t")["results"]
+para("Trên hai tập lái bám xe: sai số tuyệt đối trung vị 1.5–2.3 s đã ngang ngưỡng 3 s. Tốc độ đổi khoảng cách từ khoảng cách một camera bị nhiễu, đổi dấu giữa các frame. "
+     "Bốn bộ ước lượng TTC có lọc theo thời gian (khoá trước: E1 runtime, E2 giãn box Theil-Sen 1 s theo Stein và cộng sự 2003, E3 Kalman trên khoảng cách, "
+     f"E4 Kalman trên log chiều cao box) đều bắt 0/{_e2d['E2_scale_theilsen_1s']['events']} sự kiện trên v6 (dev); E2 được chọn theo luật (báo sai ít nhất, rồi MAE) "
+     f"và trên safegap (test, một lần) bắt {_e2t['E2_scale_theilsen_1s']['events_hit']}/{_e2t['E2_scale_theilsen_1s']['events']}; áp cùng luật lên TTC của runtime bắt "
+     f"{_e2t['E1_runtime']['events_hit']}/{_e2t['E1_runtime']['events']} (risk.level gốc 0/24 — logic risk chặn chặt hơn). Lần chấm safegap đầu tiên bị lỗi đếm trùng lượt chạy "
+     "(48 sự kiện), đã sửa code và chấm lại; bản lỗi giữ trong thư mục kết quả với tên *_INVALID_*.", size=10)
+_fr, _ft, _fv = D.J("fcw_rt")["results"], D.J("fcw_t"), D.J("fcw_v2")["results"]
+para("Vì sao hai tập trên không đủ: ego chạy autopilot giữ khoảng cách, xe trước chỉ giảm tốc nhẹ, nên TTC thật < 3 s chỉ xuất hiện 1–4 frame khi ego áp sát "
+     "khoảng cách bám (đã kiểm từng frame). Vì vậy nhóm tạo tập FCW mới trên CARLA theo kiểu kịch bản Euro NCAP AEB xe–xe phía sau (chỉ là cảm hứng kịch bản, "
+     "không phải bài thử chuẩn): CCRs xe trước đứng yên (ego 30–60 km/h), CCRm xe trước chạy 20 km/h (ego 50/70 km/h), CCRb xe trước phanh (50/70 km/h); "
+     f"ego KHÔNG phản ứng; {D.J('fcw_cap')['n_episodes'] if 'n_episodes' in D.J('fcw_cap') else len(D.J('fcw_cap')['episodes'])} tình huống, protocol khoá trước "
+     "(carla_fcw_protocol_v1.json), gt_gap_m là khoảng cách cản sau xe trước – cản trước ego. Bộ ước lượng TTC đã được chọn TRƯỚC trên v6 (E2), "
+     "tập FCW chấm một lần; mọi bộ ước lượng đều được báo.", size=10)
+table("Cảnh báo va chạm trên tập FCW CARLA (51 tình huống, mỗi tình huống một lần tiến tới va chạm). Cùng luật cảnh báo: TTC < 3 s trong 3 frame liên tiếp; "
+      "'TTC lúc cảnh báo' = TTC thật tại frame cảnh báo đầu tiên.",
+      ["Cách tính TTC", "Bắt được", "TTC lúc cảnh báo (trung vị)", "≥ 2 s / ≥ 1.5 s", "CCRb (trung vị)", "Báo sai / phút", "MAE TTC (frame chung)"],
+      [[lab, f"{_ft[k]['summary']['warned']}/{_ft[k]['summary']['events']}", f"{_ft[k]['summary']['median_gt_ttc_at_warning_s']:.2f} s",
+        f"{_ft[k]['summary']['warned_at_gt_ttc_ge_2.0s']} / {_ft[k]['summary']['warned_at_gt_ttc_ge_1.5s']}", f"{_ft[k]['summary']['by_scenario_median']['CCRb']:.2f} s",
+        f"{_fv[k]['false_alarm_frames_per_min']:.2f}", f"{_fv[k]['mae_common_s']:.1f} s"] for k, lab in
+       (("E1_runtime", "E1 runtime"), ("E2_scale_theilsen_1s", "E2 giãn box Theil-Sen 1 s (chọn trước)"), ("E3_kalman_range_cv", "E3 Kalman trên khoảng cách"),
+        ("E4_kalman_logh_cv", "E4 Kalman trên log chiều cao box"))],
+      [4.4, 1.5, 2.4, 2.0, 2.0, 1.8, 2.2], fs=7.8)
+para(f"Khi thật sự có nguy cơ va chạm, hệ thống phát hiện được: E2 bắt {_ft['E2_scale_theilsen_1s']['summary']['warned']}/{_ft['E2_scale_theilsen_1s']['summary']['events']} "
+     f"không báo sai, MAE TTC trong dải 0–10 m của runtime {_fr['ttc']['bands']['0-10m']['mae_s']:.2f} s. Nhưng cảnh báo đến muộn: TTC thật trung vị lúc cảnh báo "
+     f"{_ft['E2_scale_theilsen_1s']['summary']['median_gt_ttc_at_warning_s']:.1f} s, chỉ {_ft['E2_scale_theilsen_1s']['summary']['warned_at_gt_ttc_ge_2.0s']}/51 khi TTC ≥ 2 s; "
+     f"với xe trước phanh gấp chỉ ~{_ft['E2_scale_theilsen_1s']['summary']['by_scenario_median']['CCRb']:.1f} s. Nguyên nhân: ngưỡng 3 s cộng debounce 3 frame cộng độ trễ "
+     "của cửa sổ ước lượng 1 s. E4 (Kalman trên log chiều cao) cảnh báo sớm hơn nhưng có báo sai và không phải bộ được chọn trước. "
+     "Lưu ý của tập: phanh 0.4 và 0.8 cho cùng mức giảm tốc ~6.7 m/s² (vật lý CARLA bão hoà), sprinter chỉ ~3.8 m/s²; mọi tình huống dừng ghi khi khoảng cách ≤ 0.5 m. "
+     "Task 3: bộ lọc ước lượng tốc độ giãn có độ trễ thấp hơn, cảnh báo theo mức (TTC dự báo có xét gia tốc), và kiểm báo sai trên lái bám xe trước khi dùng ngưỡng sớm hơn.", size=10)
 _fz = D.J("fusion_abl")["splits"]
 table("Khoảng cách từng cue và biến thể fusion trên KITTI tracking (tính lại offline từ output runtime; chọn trên 0000–0010, xác nhận 0011–0017, "
       "báo cáo 0018–0020). AbsRel (thấp = tốt).",
@@ -1071,10 +1102,9 @@ for b, t in [("Quy trình đánh giá. ", "Một số kết quả là post-hoc, 
                             "các CI khác resample theo frame/ảnh nên có thể hẹp hơn thực tế."),
              ("Phạm vi. ", "Kết quả cán vạch tốt nhất là trên simulator CARLA; trên ảnh thật chỉ kiểm loại vạch và đổi làn. H3 v2 chỉ phủ phần ảnh CLRNet tìm được làn ego "
                            f"(~{D.J('h3v2_clu')['coverage']['boundaries_with_typed_prediction_over_all_sampled'] * 100:.0f}% biên trên toàn bộ ảnh lấy mẫu). Độ đúng màu vạch chỉ ~0,77 nên chưa dùng."),
-             ("Cảnh báo va chạm. ", "Kiểm định sau phản biện (mục 4.9) cho thấy TTC hiện tại KHÔNG dùng được để cảnh báo: trên 2 tập CARLA có ground truth, "
-                                   f"không bắt được sự kiện nào có TTC thật < 3 s (0/{D.J('ttc_v6')['results']['warn_ttc_lt_3.0s']['events']} và "
-                                   f"0/{D.J('ttc_sg')['results']['warn_ttc_lt_3.0s']['events']}), MAE TTC ~{D.J('ttc_v6')['results']['ttc']['mae_s']:.0f} s; "
-                                   "khoảng cách sau fusion còn kém dùng riêng kích thước xe trên KITTI. Hệ thống vì vậy chỉ hiển thị, chưa bật cảnh báo."),
+             ("Cảnh báo va chạm. ", "Trên tập FCW mô phỏng, cảnh báo bắt đủ tình huống nhưng đến muộn (mục 4.9), nhất là khi xe trước phanh gấp; "
+                                   "kết quả chỉ trên CARLA (một map, ba mẫu xe, không có người đi bộ/xe máy) và chưa có ground truth TTC trên đường thật. "
+                                   "Khoảng cách sau fusion còn kém dùng riêng kích thước xe trên KITTI. Hệ thống vì vậy chỉ hiển thị, chưa bật cảnh báo."),
              ("Real-time. ", "Chưa đạt 30 fps 1080p trên máy đích RTX 4060 (INT-01 FAIL, ~24 fps sau tối ưu ở mục 4.9) và trên điện thoại (~2,6 fps). Từng model thì đạt (detector TensorRT @960 "
                             "p95 < 8 ms); phần chậm là xử lý Python phía CPU khi ghép 4 worker (mục 4.7)."),
              ("Ngưỡng gate. ", "Các ngưỡng (0,95 loại vạch, 0,80 recall/precision đổi làn, 66 ms p95…) do nhóm tự đặt cho mục tiêu nghiên cứu, chưa suy ra từ tiêu chuẩn "
