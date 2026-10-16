@@ -215,7 +215,8 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      f"Lane: 6 baseline trên CULane test; CLRNet-R18 đạt F1 {test['CLRNet-R18']['f1'] * 100:.2f}% (paper {PV['CLRNet-R18'][0]:.2f}%). "
      f"Phương pháp đề xuất (cán vạch + loại vạch): model cán vạch cuối (FT1r4) đạt crossing F1 ≥ 0.90 trên "
      f"{sum(c['f1'] >= 0.9 for _, m, c, _ in rounds if 'FT1r2' not in m and 'FT1r3a' not in m)}/{sum(1 for _, m, _, _ in rounds if 'FT1r2' not in m and 'FT1r3a' not in m)} map CARLA "
-     "chưa thấy được chấm bằng nó (Town03/Town07 là map của các phiên bản trước, Town07 không đạt và chưa chấm lại); "
+     f"chưa thấy được chấm bằng nó; chấm lại model này trên hai map đã dùng ở các vòng trước cho Town03 {D.J('ft4_t03')['strata']['all']['f1']:.3f} "
+     f"nhưng Town07 chỉ {D.J('ft4_t07')['strata']['all']['f1']:.3f} (CI95 {D.J('ft4_t07_ci')['ci95']['f1'][0]:.2f}–{D.J('ft4_t07_ci')['ci95']['f1'][1]:.2f}) — vạch vàng đôi trên cua hẹp vẫn là điểm yếu; "
      f"loại vạch trên ảnh thật BDD100K đạt {f3(c16['type_accuracy'])} ở lần chấm theo protocol (gate 0.95 → NO-GO); lần chấm 2 với ngưỡng τ chọn sau khi đã thấy kết quả (H3b) cho {f3(c16b['type_accuracy'])} "
      f"(CI95 {f3(h3b_ci[0])}–{f3(h3b_ci[1])}) và chỉ được coi là phân tích độ nhạy post-hoc; trên tập test mới gồm ảnh đường Việt Nam (A73 + dashcam) có người duyệt nhãn (H3 v2) "
      f"đạt {f3(v2a['type_accuracy'])} (CI95 {f3(v2ci[0])}–{f3(v2ci[1])}, {v2a['n']} biên) → GO, nhưng chỉ trên {D.J('h3v2')['lane_path_coverage']['with_ego_geometry']}/"
@@ -228,7 +229,8 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      f"RTX 4060 (INT-01 FAIL, ~{D.J('int01_4060')['by_config']['trt_det_mask']['throughput_fps']['mean']:.0f} fps) và trên điện thoại (~{d5['d2']['fps']:.1f} fps). "
      "Latency từng detector trên RTX 4060 @640: PyTorch không đạt RT-01 (p95 > 12 ms), engine TensorRT FP16 đạt (p95 ≤ 8 ms, ΔmAP ≤ 0.002); cấu hình triển khai YOLOv8s @960 với TensorRT cũng đạt "
      f"(p95 {D.J('rt01_960')['models']['tensorrt_fp16']['total_p95']:.1f} ms, ΔmAP50-95 {D.J('rt01_960')['parity']['delta_map']:+.4f}). "
-     "Về cảnh báo va chạm: báo cáo này mới đánh giá khoảng cách; TTC và cảnh báo va chạm CHƯA được kiểm định định lượng, và trên KITTI khoảng cách sau fusion "
+     "Về cảnh báo va chạm: kiểm định sau phản biện trên 2 tập CARLA có ground truth (mục 4.9) cho kết quả âm — TTC hiện tại không bắt được sự kiện nào có TTC thật < 3 s "
+     f"(MAE ~{D.J('ttc_v6')['results']['ttc']['mae_s']:.0f} s), nên cảnh báo va chạm chưa được bật; trên KITTI khoảng cách sau fusion "
      f"(AbsRel {f3(ev[max(ev)]['range']['fused_m']['abs_rel'])}) còn kém dùng riêng kích thước xe ({f3(ev[max(ev)]['range']['size_m']['abs_rel'])}). "
      f"CLRNet int8 cho điện thoại (head giữ fp32) đạt F1 CULane test {D.J('int8_dec')['test_f1']:.4f} so với fp32 {D.J('int8_dec')['fp32_test_f1_reference']:.4f}, "
      f"nhanh hơn {D.J('int8_dec')['gate_latency_proxy']['speedup']:.2f} lần trên CPU (GO). "
@@ -240,7 +242,7 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      "do LLM duyệt, cần một tập test mới gán nhãn mù để khẳng định; G5 parity phone↔PC đạt sau bản sửa.")
 rows = [
     ["Lane · CULane test (CLRNet-R18)", f"F1 {test['CLRNet-R18']['f1'] * 100:.2f}% · paper {PV['CLRNet-R18'][0]:.2f}% · {float(val[0]['fps']):.0f} FPS", "PASS"],
-    ["Lane · cán vạch CARLA unseen (model cuối FT1r4)", f"F1 ≥ 0.90 trên {sum(c['f1'] >= 0.9 for _, m, c, _ in rounds if 'FT1r2' not in m and 'FT1r3a' not in m)}/{sum(1 for _, m, _, _ in rounds if 'FT1r2' not in m and 'FT1r3a' not in m)} map · Town07 (FT1r3a) 0.821 chưa chấm lại", "PASS (simulator)"],
+    ["Lane · cán vạch CARLA unseen (model cuối FT1r4)", f"F1 ≥ 0.90 trên {sum(c['f1'] >= 0.9 for _, m, c, _ in rounds if 'FT1r2' not in m and 'FT1r3a' not in m)}/{sum(1 for _, m, _, _ in rounds if 'FT1r2' not in m and 'FT1r3a' not in m)} map · chấm lại map cũ: Town03 {D.J('ft4_t03')['strata']['all']['f1']:.3f}, Town07 {D.J('ft4_t07')['strata']['all']['f1']:.3f} (FAIL)", "PASS (simulator)"],
     ["Lane · loại vạch ảnh thật (BDD test khoá)", f"lần 1: {f3(c16['type_accuracy'])} · lần 2 (H3b, τ {h3b['tau']}): {f3(c16b['type_accuracy'])} · coverage {f3(c16b['coverage'])}", "NO-GO (lần 2 post-hoc)"],
     ["Lane · loại vạch đường Việt Nam (H3 v2, nhãn người)", f"đúng {f3(v2a['type_accuracy'])} · coverage {f3(v2a['coverage'])} · {v2a['n']} biên · CI95 {f3(v2ci[0])}–{f3(v2ci[1])}", "GO"],
     ["Object · BDD100K val (YOLOv8s)", f"mAP50-95 {f3(res['yolov8s']['metrics_val']['mAP50_95'])} @640 · {f3(ftx['v1@960'])} @960", "PASS (DET-01/02)"],
@@ -891,6 +893,47 @@ para("Bài học: (1) khi port một bộ lọc có trạng thái (voter, hold, 
      "cho frame 'không quan sát được'; (2) không bao giờ dùng chỉ số tính trên một danh sách cũ để tra danh sách mới; (3) scorer và nhãn phải được kiểm "
      "trước khi chấm test, và mọi thay đổi sau khi xem điểm phải ghi lại kèm bảng trước/sau.")
 
+h("4.9 Kết quả bổ sung sau phản biện (16/10, Task 3 sớm)", 2)
+para("Sau bản phản biện nội bộ, nhóm chạy thêm các thí nghiệm dưới đây. Mỗi thí nghiệm khoá protocol (SHA) trước khi chạy, chấm một lần, "
+     "không đổi model hay ngưỡng nào; file protocol, script và kết quả nằm trong ch5_assets/.", italic=True, size=10)
+_tv, _ts, _sd, _st, _kt = D.J("ttc_v6")["results"], D.J("ttc_sg")["results"], D.J("ttc_scale_dev")["results_by_window_s"]["0.5"], \
+    D.J("ttc_scale_test")["results_by_window_s"]["0.5"], D.J("ttc_kitti")
+table("TTC và cảnh báo va chạm so với ground truth (CARLA: TTC thật = khoảng cách / tốc độ tiếp cận; cảnh báo = risk.level 'warning'; "
+      "sự kiện = chuỗi frame có TTC thật < 3 s).",
+      ["Tập", "Cách tính TTC", "MAE TTC (s)", "Trung vị |sai số| (s)", "Phủ", "Sự kiện bắt được", "Báo động sai / phút"], [
+    ["CARLA v6 (30 ep.)", "runtime: khoảng cách / tốc độ đổi khoảng cách", f"{_tv['ttc']['mae_s']:.1f}", f"{_tv['ttc']['median_abs_s']:.1f}", f"{_tv['ttc']['coverage']:.2f}",
+     f"{_tv['warn_ttc_lt_3.0s']['events_detected']}/{_tv['warn_ttc_lt_3.0s']['events']}", f"{_tv['false_alarm_frames_per_min']:.1f}"],
+    ["CARLA safegap (32 ep.)", "runtime", f"{_ts['ttc']['mae_s']:.1f}", f"{_ts['ttc']['median_abs_s']:.1f}", f"{_ts['ttc']['coverage']:.2f}",
+     f"{_ts['warn_ttc_lt_3.0s']['events_detected']}/{_ts['warn_ttc_lt_3.0s']['events']}", f"{_ts['false_alarm_frames_per_min']:.1f}"],
+    ["CARLA v6 (dev)", "giãn kích thước box, cửa sổ 0,5 s", f"{_sd['ttc']['mae_s']:.1f}", f"{_sd['ttc']['median_abs_s']:.1f}", f"{_sd['ttc']['coverage']:.2f}",
+     f"{_sd['warn_ttc_lt_3.0s']['events_detected']}/{_sd['warn_ttc_lt_3.0s']['events']}", f"{_sd['false_alarm_frames_per_min']:.1f}"],
+    ["CARLA safegap (test, 1 lần)", "giãn kích thước box, 0,5 s", f"{_st['ttc']['mae_s']:.1f}", f"{_st['ttc']['median_abs_s']:.1f}", f"{_st['ttc']['coverage']:.2f}",
+     f"{_st['warn_ttc_lt_3.0s']['events_detected']}/{_st['warn_ttc_lt_3.0s']['events']}", f"{_st['false_alarm_frames_per_min']:.1f}"],
+    ["KITTI 0018–0020 (Khang, có sẵn)", "runtime", f"{_kt['ttc']['mae_s']:.1f}", "—", f"{_kt['ttc']['n_pairs']} cặp",
+     f"cảnh báo đúng {_kt['warning']['tp']}, sai {_kt['warning']['fp']}, sót {_kt['warning']['fn']} (frame)", "—"]],
+      [3.0, 3.6, 1.6, 2.0, 1.2, 2.6, 1.8], fs=7.5)
+para("Kết luận: TTC hiện tại chưa dùng được cho cảnh báo. Tốc độ đổi khoảng cách lấy từ khoảng cách một camera bị nhiễu, đổi dấu giữa các frame, "
+     "nên TTC chỉ đúng về trung vị (~1,5–2,3 s) còn MAE lớn và không lần nào cảnh báo kịp khi TTC thật < 3 s. Cách tính TTC trực tiếp từ tốc độ giãn kích thước box "
+     "(không cần khoảng cách, theo hướng của Stein và cộng sự 2003) giảm sai số trên tập dev nhưng không giữ được trên tập test và mới bắt được "
+     f"{_st['warn_ttc_lt_3.0s']['events_detected']}/{_st['warn_ttc_lt_3.0s']['events']} sự kiện. Đây là kết quả âm; Task 3 cần đo giãn kích thước bằng "
+     "đặc trưng ảnh (không chỉ cạnh box) và lọc theo thời gian trước khi bật cảnh báo.", size=10)
+_tc, _d1 = D.J("trk_cost"), D.J("d1_ladder")
+para(f"INT-01 trên RTX 4060: giảm tải theo thang khoá trước (vehicle-type chỉ cho vùng làn ego; thêm mask mỗi 2 frame; thêm lane mỗi 2 frame) chỉ đạt "
+     f"{', '.join(f'{x[chr(102)+chr(112)+chr(115)]:.1f}' for x in _d1)} fps — vẫn FAIL, vì đường găng là worker object (~{_d1[0]['object_p50']:.0f} ms/frame). "
+     f"Đo riêng trên cùng máy, 300 frame A73 1080p, detector TensorRT @960: chỉ dự đoán {_tc['predict_only']['p50_ms']:.1f} ms; thêm ByteTrack {_tc['bytetrack']['p50_ms']:.1f} ms; "
+     f"BoT-SORT như protocol (bù chuyển động camera GMC '{_tc['gmc_method_shipped']}') {_tc['botsort_shipped']['p50_ms']:.1f} ms; BoT-SORT tắt GMC {_tc['botsort_no_gmc']['p50_ms']:.1f} ms. "
+     "Như vậy GMC chạy trên CPU với ảnh 1080p tốn ~15 ms/frame và là nút cổ chai lớn nhất. Protocol tracking v2 đang khoá BoT-SORT có GMC, nên đề xuất cho Task 3 "
+     "(cần nhóm duyệt): tắt GMC hoặc chạy GMC trên ảnh thu nhỏ, chấm lại IDF1 trên KITTI rồi đo lại INT-01.", size=10)
+_b = D.J("det_boot")
+para(f"Chọn detector (bootstrap ghép cặp theo ảnh, BDD100K val 10.000 ảnh, {_b['n_boot']} lần): YOLOv8s − YOLOv10s = "
+     f"{_b['paired_diff']['yolov8s - yolov10s']['point']:+.4f} (CI95 {_b['paired_diff']['yolov8s - yolov10s']['ci95'][0]:+.4f} đến {_b['paired_diff']['yolov8s - yolov10s']['ci95'][1]:+.4f}), "
+     f"YOLOv8s − YOLO11s = {_b['paired_diff']['yolov8s - yolo11s']['point']:+.4f} (CI95 {_b['paired_diff']['yolov8s - yolo11s']['ci95'][0]:+.4f} đến {_b['paired_diff']['yolov8s - yolo11s']['ci95'][1]:+.4f}). "
+     "Cả hai CI không chứa 0, nên với cùng trọng số YOLOv8s tốt hơn thật trên BDD val; nhưng CI chỉ tính sai số lấy mẫu ảnh, không tính dao động giữa các lần train (1 seed).", size=10)
+para(f"Cán vạch: model cuối FT1r4 chấm lại trên hai map của các vòng trước (không phải map chưa thấy): Town03 F1 {D.J('ft4_t03')['strata']['all']['f1']:.3f} "
+     f"(CI95 {D.J('ft4_t03_ci')['ci95']['f1'][0]:.2f}–{D.J('ft4_t03_ci')['ci95']['f1'][1]:.2f}), Town07 F1 {D.J('ft4_t07')['strata']['all']['f1']:.3f} "
+     f"(CI95 {D.J('ft4_t07_ci')['ci95']['f1'][0]:.2f}–{D.J('ft4_t07_ci')['ci95']['f1'][1]:.2f}, recall {D.J('ft4_t07')['strata']['all']['recall']:.2f}). "
+     "Town07 vẫn dưới gate 0,90: lỗi vạch vàng đôi trên cua hẹp chưa được sửa bởi các vòng sau.", size=10)
+
 # ================================================================= V (kết luận)
 page_break()
 h("Chương V. Kết quả trực quan, hạn chế và kết luận", 1)
@@ -901,12 +944,15 @@ for b, t in [("Quy trình đánh giá. ", "Một số kết quả là post-hoc, 
                                      "H3b (ngưỡng τ chọn sau khi xem lần 1; 3.1). Cả hai được báo kèm số theo protocol."),
              ("Nhãn. ", "Nhiều nhãn do LLM (Claude) gán hoặc gán trước rồi người duyệt (lane events silver, H3 v2, A73 silver cho object); κ trong Bảng κ là đồng thuận "
                         "LLM–người, chưa có κ giữa hai người. Tập A73 object do người gán đang hoàn thiện."),
-             ("Thống kê. ", "Mỗi model chỉ train 1 seed; chênh lệch nhỏ giữa các detector nằm trong sai số lấy mẫu (3.2). CI đã tính lại theo cụm thời gian cho H3 v2; "
+             ("Thống kê. ", "Mỗi model chỉ train 1 seed; bootstrap ghép cặp theo ảnh cho thấy YOLOv8s hơn YOLOv10s/YOLO11s với CI95 không chứa 0, "
+                            "nhưng mức chênh (0,003–0,004) có thể nhỏ hơn dao động giữa các seed, chưa đo (3.2). CI đã tính lại theo cụm thời gian cho H3 v2; "
                             "các CI khác resample theo frame/ảnh nên có thể hẹp hơn thực tế."),
              ("Phạm vi. ", "Kết quả cán vạch tốt nhất là trên simulator CARLA; trên ảnh thật chỉ kiểm loại vạch và đổi làn. H3 v2 chỉ phủ phần ảnh CLRNet tìm được làn ego "
                            f"(~{D.J('h3v2_clu')['coverage']['boundaries_with_typed_prediction_over_all_sampled'] * 100:.0f}% biên trên toàn bộ ảnh lấy mẫu). Độ đúng màu vạch chỉ ~0,77 nên chưa dùng."),
-             ("Cảnh báo va chạm. ", "TTC và cảnh báo va chạm chưa được kiểm định định lượng (chưa có lỗi TTC, tỉ lệ cảnh báo đúng/sai, lead-time); khoảng cách sau fusion "
-                                   "còn kém dùng riêng kích thước xe trên KITTI. Hệ thống vì vậy chỉ hiển thị, chưa bật cảnh báo."),
+             ("Cảnh báo va chạm. ", "Kiểm định sau phản biện (mục 4.9) cho thấy TTC hiện tại KHÔNG dùng được để cảnh báo: trên 2 tập CARLA có ground truth, "
+                                   f"không bắt được sự kiện nào có TTC thật < 3 s (0/{D.J('ttc_v6')['results']['warn_ttc_lt_3.0s']['events']} và "
+                                   f"0/{D.J('ttc_sg')['results']['warn_ttc_lt_3.0s']['events']}), MAE TTC ~{D.J('ttc_v6')['results']['ttc']['mae_s']:.0f} s; "
+                                   "khoảng cách sau fusion còn kém dùng riêng kích thước xe trên KITTI. Hệ thống vì vậy chỉ hiển thị, chưa bật cảnh báo."),
              ("Real-time. ", "Chưa đạt 30 fps 1080p trên máy đích RTX 4060 (INT-01 FAIL) và trên điện thoại (~2,6 fps). Từng model thì đạt (detector TensorRT @960 "
                             "p95 < 8 ms); phần chậm là xử lý Python phía CPU khi ghép 4 worker (mục 4.7)."),
              ("Ngưỡng gate. ", "Các ngưỡng (0,95 loại vạch, 0,80 recall/precision đổi làn, 66 ms p95…) do nhóm tự đặt cho mục tiêu nghiên cứu, chưa suy ra từ tiêu chuẩn "
@@ -929,7 +975,8 @@ for b, t in [("Data: ", "3 component có nguồn, quy trình làm sạch, thốn
              ("Proposed method: ", f"Lane: model cán vạch cuối đạt gate trên mọi map CARLA chưa thấy được chấm bằng nó (simulator); loại vạch ảnh thật BDD KHÔNG đạt gate theo protocol "
               f"({f3(c16['type_accuracy'])} < 0.95; lần chấm 2 {f3(c16b['type_accuracy'])} là post-hoc), đạt {f3(v2a['type_accuracy'])} trên tập test mới đường Việt Nam có người duyệt (H3 v2, GO) "
               "nhưng chỉ trên phần ảnh model tìm được làn; đổi làn trên A73 đạt gate chỉ sau thay đổi post-hoc trên nhãn silver (4.6). "
-              "Object cải thiện bằng imgsz 960 và BoT-SORT, nhưng chênh lệch giữa các họ YOLO nằm trong sai số của 1 seed (3.2). "
+              "Object cải thiện bằng imgsz 960 và BoT-SORT; YOLOv8s hơn YOLOv10s/YOLO11s rất ít (0,003–0,004 mAP50-95) — có ý nghĩa theo bootstrap ảnh "
+              "nhưng chưa kiểm phương sai giữa các seed (3.2). "
               "Depth: B-shape tốt hơn DisNet và Depth Anything V2 trên KITTI test; so sánh với biến thể b_pixel còn chờ Khang xác nhận (xem Hạn chế). "
               "Phần mới của nhóm chủ yếu là thiết kế hệ thống (cán vạch fail-closed, loại vạch theo dải ảnh, tích hợp 3 module + phone) và quy trình kiểm định khoá trước, "
               "không phải kiến trúc mạng mới."),
@@ -1002,6 +1049,7 @@ for i, r in enumerate([
     "R. Krishnamoorthi, Quantizing deep convolutional networks for efficient inference: A whitepaper, arXiv:1806.08342, 2018.",
     "ONNX Runtime (Microsoft), onnxruntime.ai; NVIDIA TensorRT, developer.nvidia.com/tensorrt.",
     "B. Efron, R. Tibshirani, An Introduction to the Bootstrap, Chapman & Hall, 1993.",
+    "G. P. Stein, O. Mano, A. Shashua, Vision-based ACC with a Single Camera: Bounds on Range and Range Rate Accuracy, IEEE Intelligent Vehicles Symposium, 2003.",
     "ISO 17361:2017, Intelligent transport systems — Lane departure warning systems — Performance requirements and test procedures.",
     "ISO 15623:2013, Intelligent transport systems — Forward vehicle collision warning systems — Performance requirements and test procedures."], 1):
     p = doc.add_paragraph(f"[{i}] {r}"); p.runs[0].font.size = Pt(9.5); p.paragraph_format.space_after = Pt(1)

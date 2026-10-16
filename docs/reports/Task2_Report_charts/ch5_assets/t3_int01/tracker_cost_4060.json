@@ -1,0 +1,23 @@
+{
+ "gmc_method_shipped": "sparseOptFlow",
+ "botsort_shipped": {
+  "p50_ms": 22.15,
+  "p95_ms": 26.74,
+  "n": 300
+ },
+ "botsort_no_gmc": {
+  "p50_ms": 7.55,
+  "p95_ms": 9.49,
+  "n": 300
+ },
+ "bytetrack": {
+  "p50_ms": 7.21,
+  "p95_ms": 8.55,
+  "n": 300
+ },
+ "predict_only": {
+  "p50_ms": 5.92,
+  "p95_ms": 7.12,
+  "n": 300
+ }
+}

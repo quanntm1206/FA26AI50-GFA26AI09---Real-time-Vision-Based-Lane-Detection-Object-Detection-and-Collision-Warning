@@ -1,0 +1,12 @@
+{
+ "schema": "quan-lane-rescore-protocol-v1",
+ "date": "2026-10-16",
+ "question": "professor review C2: the report's '6/7 unseen maps' mixed three crossing models; how does the FINAL crossing model FT1r4 score on the two maps that were only scored with earlier versions (Town03 round 2 with FT1r2, Town07 round 3 with FT1r3a)?",
+ "status_of_data": "Town03 and Town07 captures were test maps of rounds 2-3, then used to motivate later fixes -> they are DEV for FT1r4, not unseen test. Results are reported as 'final model on earlier maps', not as a new unseen-map test.",
+ "model": "FT1r4 CLRNet checkpoint /mnt/d/lane_rv2_v3/r4_clrnet_work/20261002_162042_lr_6e-04_b_16/ckpt/5.pth (sha 3b49dbda...), config di_round4_20261002/ft_clrnet/clrnet_r18_carla_ft_r4.py, runner cs_finetune_arms_20261002/ft_runner_v1.py",
+ "scorer": "di_round4_20261002/arms_score_r4.py evaluate + ci with profile_FT1r4_frozen_v1.json (identical to rounds 4-7)",
+ "captures": ["D:/lane_rv2_v3/test_town03", "D:/lane_rv2_v3/test_town07_ClearNoon", "D:/lane_rv2_v3/test_town07_WetCloudySunset"],
+ "labels": "ch_near_wheel_pipeline_20261002/labels_test_town03_v6.json, labels_test_town07_{ClearNoon,WetCloudySunset}_v6.json (locked v6 labels, unchanged)",
+ "gate_reference": "crossing F1 >= 0.90 (same as rounds)",
+ "no_changes": "no retraining, no threshold change, single run"
+}
