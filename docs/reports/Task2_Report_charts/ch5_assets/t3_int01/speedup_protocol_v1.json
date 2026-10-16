@@ -1,0 +1,19 @@
+{
+ "schema": "int01-4060-speedup-protocol-v1",
+ "date": "2026-10-16",
+ "question": "Can three behaviour-preserving runtime changes make INT-01 pass on the RTX 4060? (object worker ~45 ms/frame after a06ab2d; budget ~34 ms)",
+ "changes": {
+  "S1 --gmc-prefetch": "BoT-SORT GMC (sparseOptFlow) for frame t computed on a dedicated thread in frame order while the detector runs; the tracker consumes the precomputed warp. Must be EXACTLY equivalent.",
+  "S2 --gpu-preprocess": "detector + mask predictor preprocess (letterbox, BGR->RGB, CHW, half, /255) done with torch on the GPU from one uint8 upload; original image stays on the CPU for GMC/postprocess. Small numeric differences allowed (bilinear resize).",
+  "S3 --decode-thread [--hw-decode]": "video decode on its own thread with a prefetch queue; optional OpenCV hardware decode. Pacing to --source-fps unchanged."
+ },
+ "defaults": "all flags default OFF; protocol / gates / existing results unchanged",
+ "equivalence_checks_PC": {
+  "S1": "KITTI tracking dev 0000-0010 with object_frame_record + prefetch: per-frame track ids and boxes identical to no-prefetch; A73 clip 300 frames with --source-fps 0 (queue everything): track_frames.jsonl identical",
+  "S2": "BDD100K val first 1000 images, yolov8s TRT engine @960: |delta mAP50-95| <= 0.002 vs CPU preprocess; KITTI dev filtered IDF1 delta reported (no threshold, informative)",
+  "S3": "first 300 decoded frames identical (array_equal) with --decode-thread; --hw-decode reported as max abs pixel diff (accepted only if 0, otherwise left off)"
+ },
+ "measurement_laptop": "INT-01 FINAL config (A73 LaneTeach_20261004_084053 1080p@30, 1800 frames, v22_pkg10, TRT det+mask built on the laptop, depth every 3, Windows-native) with cumulative flags: S1, S1+S2, S1+S2+S3; 3 runs each; every run logs nvidia-smi (clock, power, temp, pstate), AC/battery state and CPU clock before and after. Gate: official gates.checks INT-01 (>= 29.5 fps, <= 1% dropped, e2e p95 <= 66 ms, 3/3 runs).",
+ "reporting": "every configuration reported, including failures; a run whose GPU/CPU clocks differ by > 15% from the median of its configuration is flagged, not removed",
+ "note": "offline research, not a safety system"
+}
