@@ -19,7 +19,11 @@
     "CUTIN_CLOSE": "adjacent car cuts into the ego lane at 8-15 m ahead and then brakes; ego 50/70 km/h"
   },
   "splits": {
-    "highway_families (CCR, MOTO, CUTIN_CLOSE) Town04 probe-passing spawns, route_skip applied": {"dev": "#5-12", "test": "#13-16", "fa_test_v2": "#17-20"},
+    "highway_families (CCR, MOTO, CUTIN_CLOSE) Town04 probe-passing spawns, route_skip applied": {
+      "dev": "#5-12",
+      "test": "#13-16",
+      "fa_test_v2": "#17-20"
+    },
     "PED": "urban map spawns passing a 150 m straight probe, sorted; first half dev, second half test (counts recorded by a probe script before capture)",
     "a73_test": "LaneTeach_20261004_082052 / 092055 / 124656, first 600 s at 10 Hz, onsets labelled visually",
     "fa_dev_pools": "v6 + safegap car-following, CARLA FA v1, A73 clips of fcwa73 (v1) and fcwa73v2 (v2)"
@@ -31,8 +35,14 @@
     "fallback": "if no candidate meets the FA bound, choose the candidate with the smallest maximum FA rate among those avoiding >= 80 % of dev rear-end (CCR+MOTO <= 50 km/h) episodes; it is still tested once and the gate is reported FAIL",
     "note": "any runtime change needed for a selected candidate is implemented behind a default-off flag and checked frame-equal to the replay before the test capture"
   },
-  "metrics": ["avoidance rate per family and speed band (Wilson CI95)", "impact speed with system vs without (pass1) and the reduction", "warning TTC (GT) at t_w", "false onsets per 10 min (CARLA FA v2, A73 test)"],
+  "metrics": [
+    "avoidance rate per family and speed band (Wilson CI95)",
+    "impact speed with system vs without (pass1) and the reduction",
+    "warning TTC (GT) at t_w",
+    "false onsets per 10 min (CARLA FA v2, A73 test)"
+  ],
   "success_gate": "rear-end (CCR + MOTO, ego <= 50 km/h) avoidance >= 80 % with b = 1.0 on the TEST set AND false onsets <= 1 / 10 min on CARLA FA v2 AND on A73 test. PED and CUTIN_CLOSE reported, not gated.",
   "one_shot": "each test set captured and scored once; this file SHA-locked and committed before any capture",
-  "note": "research analysis in simulation, not a safety validation"
+  "note": "research analysis in simulation, not a safety validation",
+  "amendment_1": "2026-10-17, after the dev grid (dev_select_v1.json) and BEFORE any test capture: no candidate met the FA bound and none reached 80 %% predicted dev rear-end avoidance, so the fallback set was empty. Selected the candidate with the highest predicted dev avoidance: threshold 3.5 s, no range gate, corridor lead strict (so the rule has a lead on real video; no effect on CARLA where lane relation is known). It is tested once; the gate is reported as measured (expected FAIL on FA)."
 }
