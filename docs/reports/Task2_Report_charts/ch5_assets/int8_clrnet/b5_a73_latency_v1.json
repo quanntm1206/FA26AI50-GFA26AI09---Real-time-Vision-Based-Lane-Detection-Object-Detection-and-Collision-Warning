@@ -1,0 +1,75 @@
+{
+ "schema": "int8-clrnet-a73-latency-v1",
+ "runs": [
+  {
+   "run": "run1_fp32",
+   "precision": "fp32",
+   "model_sha8": "a6f17c53",
+   "n": 300,
+   "p50_ms": 377.54739600000005,
+   "p95_ms": 421.4984862,
+   "max_thermal": 1,
+   "battery_temp_c_max": 34.2
+  },
+  {
+   "run": "run2_int8",
+   "precision": "int8",
+   "model_sha8": "260e5e9b",
+   "n": 300,
+   "p50_ms": 273.26854149999997,
+   "p95_ms": 277.0914816,
+   "max_thermal": 1,
+   "battery_temp_c_max": 34.2
+  },
+  {
+   "run": "run3_fp32",
+   "precision": "fp32",
+   "model_sha8": "a6f17c53",
+   "n": 300,
+   "p50_ms": 422.6939845,
+   "p95_ms": 438.33091445,
+   "max_thermal": 2,
+   "battery_temp_c_max": 35.4
+  },
+  {
+   "run": "run4_int8",
+   "precision": "int8",
+   "model_sha8": "260e5e9b",
+   "n": 300,
+   "p50_ms": 272.546849,
+   "p95_ms": 276.43524455,
+   "max_thermal": 2,
+   "battery_temp_c_max": 35.4
+  },
+  {
+   "run": "run5_fp32",
+   "precision": "fp32",
+   "model_sha8": "a6f17c53",
+   "n": 300,
+   "p50_ms": 423.41674450000005,
+   "p95_ms": 431.65675995000004,
+   "max_thermal": 2,
+   "battery_temp_c_max": 36.7
+  },
+  {
+   "run": "run6_int8",
+   "precision": "int8",
+   "model_sha8": "260e5e9b",
+   "n": 300,
+   "p50_ms": 272.446901,
+   "p95_ms": 276.66390135,
+   "max_thermal": 2,
+   "battery_temp_c_max": 36.7
+  }
+ ],
+ "speedup_pairs": [
+  1.381598459623645,
+  1.5509039493610142,
+  1.5541257505439565
+ ],
+ "speedup_median": 1.5509039493610142,
+ "speedup_min": 1.381598459623645,
+ "speedup_max": 1.5541257505439565,
+ "gate_1.5x_median": true,
+ "lane_count_agreement_int8_vs_fp32": 0.996969696969697
+}

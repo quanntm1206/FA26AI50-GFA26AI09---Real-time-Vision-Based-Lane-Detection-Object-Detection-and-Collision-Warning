@@ -233,7 +233,8 @@ para(f"Báo cáo tổng hợp Task 2 của nhóm theo checklist chung (4 phase) 
      f"(MAE ~{D.J('ttc_v6')['results']['ttc']['mae_s']:.0f} s), nên cảnh báo va chạm chưa được bật; trên KITTI khoảng cách sau fusion "
      f"(AbsRel {f3(ev[max(ev)]['range']['fused_m']['abs_rel'])}) còn kém dùng riêng kích thước xe ({f3(ev[max(ev)]['range']['size_m']['abs_rel'])}). "
      f"CLRNet int8 cho điện thoại (head giữ fp32) đạt F1 CULane test {D.J('int8_dec')['test_f1']:.4f} so với fp32 {D.J('int8_dec')['fp32_test_f1_reference']:.4f}, "
-     f"nhanh hơn {D.J('int8_dec')['gate_latency_proxy']['speedup']:.2f} lần trên CPU (GO). "
+     f"nhanh hơn {D.J('int8_dec')['gate_latency_proxy']['speedup']:.2f} lần trên CPU laptop và ×{D.J('b5_a73')['speedup_median']:.2f} "
+     f"(trung vị 3 cặp, {D.J('b5_a73')['speedup_min']:.2f}–{D.J('b5_a73')['speedup_max']:.2f}) khi đo thật trên điện thoại A73 (GO). "
      f"Sau ngày chốt số, nhóm dựng prototype v1 (Chương IV): app PC live nhận camera từ điện thoại đạt {d5['d1']['fps_out']:.1f} fps, "
      f"e2e p50 {d5['d1']['e2e_ms_p50']:.0f} ms; validation khoá trước v1 đạt {n_v1_pass}/{n_v1} gate, v2 đạt {n_v2_pass}/{len(v2_rows)} gate; "
      "chức năng loại vạch + đổi làn trên đường thật A73: lần chấm đầu theo protocol (một lần) cho G3 hướng đổi làn "
@@ -923,7 +924,7 @@ para(f"INT-01 trên RTX 4060: giảm tải theo thang khoá trước (vehicle-ty
      f"Đo riêng trên cùng máy, 300 frame A73 1080p, detector TensorRT @960: chỉ dự đoán {_tc['predict_only']['p50_ms']:.1f} ms; thêm ByteTrack {_tc['bytetrack']['p50_ms']:.1f} ms; "
      f"BoT-SORT như protocol (bù chuyển động camera GMC '{_tc['gmc_method_shipped']}') {_tc['botsort_shipped']['p50_ms']:.1f} ms; BoT-SORT tắt GMC {_tc['botsort_no_gmc']['p50_ms']:.1f} ms. "
      "Như vậy GMC chạy trên CPU với ảnh 1080p tốn ~15 ms/frame và là nút cổ chai lớn nhất. Protocol tracking v2 đang khoá BoT-SORT có GMC, nên đề xuất cho Task 3 "
-     "(cần nhóm duyệt): tắt GMC hoặc chạy GMC trên ảnh thu nhỏ, chấm lại IDF1 trên KITTI rồi đo lại INT-01.", size=10)
+     "(cần nhóm duyệt): chạy GMC trên ảnh thu nhỏ (không tắt hẳn — xem thí nghiệm bên dưới), chấm lại IDF1 trên KITTI rồi đo lại INT-01.", size=10)
 _b = D.J("det_boot")
 para(f"Chọn detector (bootstrap ghép cặp theo ảnh, BDD100K val 10.000 ảnh, {_b['n_boot']} lần): YOLOv8s − YOLOv10s = "
      f"{_b['paired_diff']['yolov8s - yolov10s']['point']:+.4f} (CI95 {_b['paired_diff']['yolov8s - yolov10s']['ci95'][0]:+.4f} đến {_b['paired_diff']['yolov8s - yolov10s']['ci95'][1]:+.4f}), "
@@ -933,6 +934,27 @@ para(f"Cán vạch: model cuối FT1r4 chấm lại trên hai map của các vò
      f"(CI95 {D.J('ft4_t03_ci')['ci95']['f1'][0]:.2f}–{D.J('ft4_t03_ci')['ci95']['f1'][1]:.2f}), Town07 F1 {D.J('ft4_t07')['strata']['all']['f1']:.3f} "
      f"(CI95 {D.J('ft4_t07_ci')['ci95']['f1'][0]:.2f}–{D.J('ft4_t07_ci')['ci95']['f1'][1]:.2f}, recall {D.J('ft4_t07')['strata']['all']['recall']:.2f}). "
      "Town07 vẫn dưới gate 0,90: lỗi vạch vàng đôi trên cua hẹp chưa được sửa bởi các vòng sau.", size=10)
+_b5 = D.J("b5_a73")
+table("CLRNet-R18 fp32 và int8 đo thật trên Samsung A73 (BenchActivity, 300 ảnh CULane val sau 30 ảnh khởi động, 6 lượt xen kẽ, đang sạc).",
+      ["Lượt", "Độ chính xác số", "p50 (ms)", "p95 (ms)", "Thermal tối đa", "Nhiệt pin (°C)"],
+      [[r["run"].split("_")[0], r["precision"], f"{r['p50_ms']:.0f}", f"{r['p95_ms']:.0f}", r["max_thermal"], f"{r['battery_temp_c_max']:.1f}"] for r in _b5["runs"]],
+      [2.0, 2.6, 2.2, 2.2, 2.6, 2.6], fs=8.5)
+para(f"int8 nhanh hơn ×{_b5['speedup_median']:.2f} (trung vị 3 cặp; {_b5['speedup_min']:.2f}–{_b5['speedup_max']:.2f}) → đạt ngưỡng ×1,5 trên chính A73, "
+     f"không chỉ trên CPU laptop. int8 ổn định (~{min(r['p50_ms'] for r in _b5['runs'] if r['precision'] == 'int8'):.0f} ms) trong khi fp32 chậm dần khi máy nóng lên "
+     f"(thermal 1 → 2), nên cặp đầu chỉ ×{_b5['speedup_min']:.2f}. Số làn int8 và fp32 trả về khớp {_b5['lane_count_agreement_int8_vs_fp32'] * 100:.1f}% ảnh "
+     "(độ chính xác chính thức vẫn là F1 CULane test ở mục 4.7). Với 3 cặp, không tính CI.", size=10)
+_g, _ps, _rf = D.J("gmc_abl"), D.J("pyspy"), D.J("rgbfix")
+_obj = next(v for k, v in _ps.items() if k.endswith('"object"'))
+para("Tìm tiếp nút cổ chai INT-01: (1) Tắt GMC trên KITTI dev (0000–0010, chỉ để thử, không thay protocol): IDF1 "
+     f"{_g['botsort_protocol']['IDF1']:.3f} → {_g['botsort_no_gmc']['IDF1']:.3f} nhưng số lần đổi ID tăng {_g['botsort_protocol']['ID_switches']} → "
+     f"{_g['botsort_no_gmc']['ID_switches']}, nên không tắt hẳn GMC; hướng đúng là chạy GMC trên ảnh thu nhỏ. Chạy INT-01 với ByteTrack (không GMC) đạt 23,7 fps — "
+     "vẫn chưa đủ. (2) Profile toàn pipeline bằng py-spy (mọi thread): ở các worker object, mask và lane, riêng việc đổi RGB→BGR của cùng một frame 1080p chiếm "
+     f"~{_obj['top_self'][0][1] * 100:.0f}% thời gian mỗi worker (mỗi worker tự đổi một lần, bằng numpy và giữ GIL). Sửa: đổi một lần mỗi frame bằng OpenCV "
+     "(kết quả giống từng pixel, có test, commit a06ab2d). (3) Chạy lại INT-01 đúng cấu hình FINAL với bản sửa: "
+     f"{', '.join(f'{x[chr(102) + chr(112) + chr(115)]:.1f}' for x in _rf)} fps (trước: 17,6–18,1), object p50 ~{sum(x['object_p50'] for x in _rf) / len(_rf):.0f} ms "
+     f"(trước 53), mask ~{sum(x['mask_p50'] for x in _rf) / len(_rf):.0f} (trước 42), lane ~{sum(x['lane_p50'] for x in _rf) / len(_rf):.0f} (trước 35). "
+     "INT-01 vẫn FAIL (cần ≥ 29,5 fps). Phần còn lại: GMC ~15 ms/frame, đồng bộ CUDA và letterbox trong Ultralytics; bước tiếp theo là GMC trên ảnh thu nhỏ "
+     "và tiền xử lý trên GPU.", size=10)
 
 # ================================================================= V (kết luận)
 page_break()
