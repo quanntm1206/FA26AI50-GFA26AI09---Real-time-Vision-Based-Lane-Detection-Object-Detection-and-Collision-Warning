@@ -12,6 +12,7 @@ data class BenchExtras(
     val ufldDecode: UfldDecodeMode = UfldDecodeMode.Full,
     val dumpLogits: Boolean = false,
     val precision: String = "int8",
+    val lanePrecision: String = "fp32",
 ) {
     val maxBoxes: Int? get() = if (conf < 0.30f) 300 else null
 
@@ -25,6 +26,7 @@ data class BenchExtras(
             .put("ufld_decode", UfldDecodeMode.toWire(ufldDecode))
             .put("dump_logits", if (dumpLogits) 1 else 0)
             .put("precision", precision)
+            .put("lane_precision", lanePrecision)
             .put("max_boxes", maxBoxes ?: org.json.JSONObject.NULL)
 
     companion object {
@@ -34,6 +36,7 @@ data class BenchExtras(
             ufldDecodeRaw: String?,
             dumpLogitsRaw: String?,
             precisionRaw: String?,
+            lanePrecisionRaw: String? = null,
         ): BenchExtras {
             val conf = confRaw?.trim()?.takeIf { it.isNotEmpty() }?.toFloatOrNull()
                 ?: 0.30f
@@ -43,12 +46,17 @@ data class BenchExtras(
                 else -> dumpLogitsRaw.toIntOrNull() == 1
             }
             val precision = precisionRaw?.trim()?.ifEmpty { null } ?: "int8"
+            val lanePrecision = when (val raw = lanePrecisionRaw?.trim()?.ifEmpty { null } ?: "fp32") {
+                "fp32", "int8" -> raw
+                else -> throw IllegalArgumentException("unknown lane_precision: $raw")
+            }
             return BenchExtras(
                 conf = conf,
                 resize = BenchResizeMode.fromWire(resizeRaw),
                 ufldDecode = UfldDecodeMode.fromWire(ufldDecodeRaw),
                 dumpLogits = dump,
                 precision = precision,
+                lanePrecision = lanePrecision,
             )
         }
     }

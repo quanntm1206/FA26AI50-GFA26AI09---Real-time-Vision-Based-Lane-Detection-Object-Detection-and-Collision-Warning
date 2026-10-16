@@ -66,7 +66,9 @@ class BenchRunner(
         require(manifest.set == setName) {
             "manifest set=${manifest.set} does not match --es set=$setName"
         }
-        val outDir = File(context.filesDir, if (precision == "int8") "bench_out/$setName" else "bench_out/${setName}_$precision")
+        val baseOut = if (precision == "int8") "bench_out/$setName" else "bench_out/${setName}_$precision"
+        val outDirName = if (extras.lanePrecision == "int8") "${baseOut}_laneint8" else baseOut
+        val outDir = File(context.filesDir, outDirName)
         outDir.mkdirs()
         File(outDir, "DONE").delete()
         BenchResultWriter.writeProgress(outDir, 0, manifest.items.size)
@@ -110,6 +112,7 @@ class BenchRunner(
             .put("ort_version", ortVersion())
             .put("intra_op_threads", intraOpThreads)
             .put("detector_precision", precision)
+            .put("lane_precision", extras.lanePrecision)
             .put("extras", extras.toHeaderJson())
             .put("start_time_ms", startMs)
             .put("end_time_ms", endMs)
@@ -511,13 +514,32 @@ class BenchRunner(
                 Log.w(tag, "UFLD unavailable ${lr.reasonCode} ${lr.detail}")
         }
 
-        val clrSha = "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4"
-        val clrAsset = ModelAsset("clrnet", "models/clrnet-r18.onnx", clrSha, "clrnet-r18")
+        val clrAsset = if (extras.lanePrecision == "int8") {
+            ModelAsset(
+                "clrnet",
+                "models/clrnet-r18.int8.backbone_neck.onnx",
+                "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203",
+                "clrnet-r18-int8",
+            )
+        } else {
+            ModelAsset(
+                "clrnet",
+                "models/clrnet-r18.onnx",
+                "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
+                "clrnet-r18",
+            )
+        }
         when (val cr = OnnxSessionFactory.open(assets, clrAsset, modelDir)) {
             is ModelSessionOpenResult.Ready -> {
                 openSessions.add(cr.session)
                 clrnet = ClrnetLaneRuntime(cr.session)
-                loadedModels.put(BenchResultWriter.modelEntry("lane_clrnet", clrAsset.assetPath, clrSha))
+                loadedModels.put(
+                    BenchResultWriter.modelEntry(
+                        "lane_clrnet",
+                        clrAsset.assetPath,
+                        clrAsset.expectedSha256 ?: "",
+                    ),
+                )
             }
             is ModelSessionOpenResult.Unavailable ->
                 Log.w(tag, "CLRNet unavailable ${cr.reasonCode} ${cr.detail}")
