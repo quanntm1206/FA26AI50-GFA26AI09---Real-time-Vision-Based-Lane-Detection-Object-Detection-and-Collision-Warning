@@ -695,6 +695,9 @@ def run_fcw_capture(
             tm.auto_lane_change(ego, False)
             tm.ignore_lights_percentage(ego, 100)
             tm.ignore_signs_percentage(ego, 100)
+            if is_ped:
+                # TM otherwise slows/stops the ego for walkers -> pass 1 would not be "no reaction" (found on dev PED v1)
+                tm.ignore_walkers_percentage(ego, 100)
             if is_ccrb:
                 tm.distance_to_leading_vehicle(ego, float(ep["follow_gap_m"]))
             else:
