@@ -1,0 +1,28 @@
+{
+  "schema": "quan-carla-fa-protocol-v1",
+  "status": "locked",
+  "date": "2026-10-16",
+  "purpose": "Held-out FALSE-ALARM set for the frozen FCW rule (--fcw-scale: E4 Kalman ln(h), TTC < 3.5 s, debounce 2 @10 Hz; warn_rule_selection_v1.json). Classic FCW nuisance triggers with no collision course. Offline research in simulation; not a safety validation.",
+  "carla": {"version": "0.9.16", "map": "Town04", "fixed_delta_seconds": 0.05, "record_every_ticks": 2, "seed": 3316},
+  "route_skip_first": 60,
+  "camera": {"width": 1280, "height": 720, "fov_deg": 90.0, "mount_xyz_m": [0.8, 0.0, 1.5], "pitch_deg": -3.0},
+  "ego_blueprint": "vehicle.tesla.model3",
+  "other_blueprints": ["vehicle.audi.a2", "vehicle.nissan.patrol_2021", "vehicle.ford.crown", "vehicle.mercedes.coupe_2020"],
+  "weathers": [{"name": "ClearNoon", "adverse": false}, {"name": "CloudySunset", "adverse": false}],
+  "scenarios": {
+    "FOLLOW": {"ego_kmh": [50, 70], "lead_kmh_profile": "lead TM autopilot at ego_kmh, speed target changes every 8 s between 80% and 105% of ego_kmh (seeded)", "start_gap_m": [20, 35], "duration_s": 180},
+    "CUTIN": {"ego_kmh": [50, 70], "other_kmh_delta": [5, 15], "other_start": "adjacent lane, 10 m behind ego front bumper", "lane_change_when_ahead_m": [12, 20], "duration_s": 30, "note": "other is faster than ego, so the gap opens after the cut-in: no collision course"},
+    "ADJPASS": {"ego_kmh": [60], "other_kmh": [30], "other_start": "adjacent lane, 60 m ahead", "duration_s": 30, "note": "ego overtakes a slower car in the adjacent lane; nothing in the ego lane"}
+  },
+  "episodes": "FOLLOW 2 speeds x 2 gaps x 2 weathers = 8 (24 min); CUTIN 2 x 2 x 2 weathers = 8 (4 min); ADJPASS 1 x 4 others = 4, ClearNoon (2 min); others/leads cycled over other_blueprints -> 20 episodes, ~30 min",
+  "ego_behaviour": "TM autopilot, no lane change, desired speed ego_kmh; ego does NOT ignore vehicles (keeps a safe gap like normal driving)",
+  "gt": {
+    "per frame": "episode, frame_id, t_s, scenario, gt_speed_mps, and for the nearest vehicle whose centre is within 1.8 m laterally of the ego lane centre line and ahead within 100 m: inpath_actor_id, lead_speed_mps, gt_gap_m (rear bumper minus ego front bumper, same helper as FCW capture); null fields when no such vehicle",
+    "gt_ttc": "gt_gap_m / (gt_speed - lead_speed) when closing > 0.3 m/s, else inf"
+  },
+  "stop": "duration_s, or ego collision (then episode flagged and excluded from FA counts, reported)",
+  "pipeline": "wt_khang_proto run_parallel.py --images <ep frames> --camera camera.json --source-fps 10 --profile v22_pkg10 --fcw-scale (runtime b05b34d)",
+  "scoring": "false alarm = runtime fcw_frames warning frame where GT in-path TTC >= 3.0 s or no in-path vehicle; report (a) false warning ONSETS per minute (event level, primary), (b) false warning frames per minute, (c) any true-hazard frames (GT TTC < 3 s) separately; scored once, no rule change",
+  "one_shot": "captured once and scored once (held-out)",
+  "note": "offline research analysis in simulation; not a real-vehicle safety system"
+}
