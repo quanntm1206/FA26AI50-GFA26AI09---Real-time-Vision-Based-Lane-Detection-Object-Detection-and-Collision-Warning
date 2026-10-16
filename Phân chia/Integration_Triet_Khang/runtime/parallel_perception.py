@@ -781,6 +781,12 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--two-wheeler", choices=("on", "off"), default="on",
                     help="emit track_frame two_wheelers[] grouping (default on)")
     ap.add_argument("--fusion-hook", default=None)
+    ap.add_argument(
+        "--fcw-scale",
+        action="store_true",
+        default=False,
+        help="opt-in scale-based FCW (E4 ln(h) Kalman); requires --fusion-hook; writes parallel/fcw_frames.jsonl",
+    )
     ap.add_argument("--stale-ms", type=float, default=PR.STALE_MS_DEFAULT)
     ap.add_argument(
         "--gmc-prefetch",
@@ -934,7 +940,14 @@ def _build_backends(
     return backends, model, expect_task, det_meta, vt_meta, lane_model_info, camera_profile, camera_meta
 
 
-def _open_outputs(parallel_dir: Path, backends: list[PR.Backend], camera_profile, fusion_hook, corridor_active: bool = False):
+def _open_outputs(
+    parallel_dir: Path,
+    backends: list[PR.Backend],
+    camera_profile,
+    fusion_hook,
+    corridor_active: bool = False,
+    fcw_scale_active: bool = False,
+):
     names = {b.name for b in backends}
     track_fh = (parallel_dir / "track_frames.jsonl").open("w", encoding="utf-8", newline="\n") if "object" in names else None
     lane_fh = (parallel_dir / "lane_frames.jsonl").open("w", encoding="utf-8", newline="\n") if "lane" in names else None
@@ -953,7 +966,12 @@ def _open_outputs(parallel_dir: Path, backends: list[PR.Backend], camera_profile
         if corridor_active
         else None
     )
-    return track_fh, lane_fh, ground_fh, risk_fh, corridor_fh
+    fcw_fh = (
+        (parallel_dir / "fcw_frames.jsonl").open("w", encoding="utf-8", newline="\n")
+        if fcw_scale_active
+        else None
+    )
+    return track_fh, lane_fh, ground_fh, risk_fh, corridor_fh, fcw_fh
 
 
 def _make_on_fused(
@@ -965,6 +983,8 @@ def _make_on_fused(
     risk_fh,
     corridor_fh,
     fusion_hook,
+    fcw_fh=None,
+    fcw_scale=None,
     latest_payload: dict[str, Any],
     state: dict[str, Any],
     corridor=None,
@@ -1120,6 +1140,9 @@ def _make_on_fused(
             rows = fusion_hook(frame_info, track_row, lane_row, lane_ground, depth_arg, ages_ms)
             for row in rows or []:
                 risk_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+            if fcw_scale is not None and fcw_fh is not None:
+                fcw_row = fcw_scale.update(fid, int(fr.timestamp_ns), track_row, rows or [])
+                fcw_fh.write(json.dumps(fcw_row, ensure_ascii=False) + "\n")
         except Exception as exc:  # noqa: BLE001
             state["fusion_errors"] = int(state.get("fusion_errors", 0)) + 1
             n_err = int(state["fusion_errors"])
@@ -1141,6 +1164,9 @@ def _run_cli(argv: list[str] | None = None) -> int:
     args = _parse_cli(argv)
     if args.det_result is None and args.lane_roles is None:
         print("at least one of --det-result / --lane-roles is required", file=sys.stderr)
+        return 2
+    if getattr(args, "fcw_scale", False) and not args.fusion_hook:
+        print("--fcw-scale requires --fusion-hook", file=sys.stderr)
         return 2
     every = PR.parse_every(args.every)
     if every.get("object", 1) > 1:
@@ -1194,7 +1220,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
     tracker_tmpdir = Path(tempfile.mkdtemp(prefix="parallel_perception_tracker_"))
     backends: list[PR.Backend] = []
     model = None
-    track_fh = lane_fh = ground_fh = risk_fh = corridor_fh = None
+    track_fh = lane_fh = ground_fh = risk_fh = corridor_fh = fcw_fh = None
     n_frames = 0
     fused: list[dict] = []
     wall_s = 0.0
@@ -1210,6 +1236,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
     corridor_active = False
     corridor_reason = None
     corridor_fh = None
+    fcw_scale = None
+    fcw_fh = None
 
     try:
         try:
@@ -1314,8 +1342,18 @@ def _run_cli(argv: list[str] | None = None) -> int:
 
             horizon_est = ObjectHorizon()
 
-        track_fh, lane_fh, ground_fh, risk_fh, corridor_fh = _open_outputs(
-            parallel_dir, backends, camera_profile, fusion_hook, corridor_active=corridor_active
+        fcw_scale_active = bool(getattr(args, "fcw_scale", False))
+        if fcw_scale_active:
+            from fcw_scale import FcwScale
+
+            fcw_scale = FcwScale()
+        track_fh, lane_fh, ground_fh, risk_fh, corridor_fh, fcw_fh = _open_outputs(
+            parallel_dir,
+            backends,
+            camera_profile,
+            fusion_hook,
+            corridor_active=corridor_active,
+            fcw_scale_active=fcw_scale_active,
         )
         latest_payload: dict[str, Any] = {}
         on_fused = _make_on_fused(
@@ -1325,7 +1363,9 @@ def _run_cli(argv: list[str] | None = None) -> int:
             ground_fh=ground_fh,
             risk_fh=risk_fh,
             corridor_fh=corridor_fh,
+            fcw_fh=fcw_fh,
             fusion_hook=fusion_hook,
+            fcw_scale=fcw_scale,
             latest_payload=latest_payload,
             state=state,
             corridor=corridor,
@@ -1379,7 +1419,7 @@ def _run_cli(argv: list[str] | None = None) -> int:
         state["dropped_frames"] = len(dropped)
         state["offered_frames"] = n_frames + len(dropped)
     finally:
-        for fh in (track_fh, lane_fh, ground_fh, risk_fh, corridor_fh):
+        for fh in (track_fh, lane_fh, ground_fh, risk_fh, corridor_fh, fcw_fh):
             if fh is not None:
                 fh.close()
         for b in backends:
@@ -1553,6 +1593,19 @@ def _finalize_outputs(
         "models_meta": models_doc,
         "fusion_hook": args.fusion_hook,
         "fusion_hook_errors": fusion_errors,
+        "fcw_scale": {
+            "enabled": bool(getattr(args, "fcw_scale", False)),
+            "rule": (
+                {
+                    "threshold_s": 3.5,
+                    "debounce": 2,
+                    "q": 0.5,
+                    "r": 0.02,
+                }
+                if getattr(args, "fcw_scale", False)
+                else None
+            ),
+        },
         "mask_latency_ms": (summary.get("per_model_infer_ms") or {}).get("mask"),
         "speedups": speedups,
     }
@@ -1569,6 +1622,7 @@ def _finalize_outputs(
             "parallel/lane_ground.jsonl",
             "parallel/track_range_risk.jsonl",
             "parallel/corridor_frames.jsonl",
+            "parallel/fcw_frames.jsonl",
             "parallel/report.json",
         )
         if (partial / n).is_file()

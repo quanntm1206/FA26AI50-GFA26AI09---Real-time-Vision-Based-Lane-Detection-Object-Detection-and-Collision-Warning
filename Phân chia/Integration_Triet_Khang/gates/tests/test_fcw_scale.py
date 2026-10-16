@@ -1,0 +1,222 @@
+"""Tests for runtime/fcw_scale.py and --fcw-scale CLI wiring (no models/images)."""
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+GATES = Path(__file__).resolve().parents[1]
+PKG = GATES.parent
+RUNTIME = PKG / "runtime"
+REPO = PKG.parents[1]
+sys.path[:0] = [
+    str(REPO),
+    str(REPO / "src"),
+    str(REPO / "object_rv2" / "parallel_pipeline"),
+    str(PKG / "machine"),
+    str(RUNTIME),
+    str(GATES),
+]
+
+import parallel_perception as PP  # noqa: E402
+from fcw_scale import FcwScale, lead  # noqa: E402
+
+
+def _risk(tid, range_m, *, same_lane=True, in_path=False):
+    return {
+        "track_id": tid,
+        "lane_relation": {"relation": "SAME_LANE" if same_lane else "OTHER"},
+        "risk": {"in_ego_path": in_path, "level": "none"},
+        "fused": {"range_longitudinal_m": range_m},
+    }
+
+
+def _track(tid, h, *, y0=10.0, x0=10.0, w=20.0):
+    return {
+        "detections": [
+            {
+                "track_id": tid,
+                "bbox_xyxy_px": [x0, y0, x0 + w, y0 + h],
+            }
+        ]
+    }
+
+
+# --- reference E4 + streak (fixed dt=0.1), copied from ttc_v2 KF / episode ---
+
+
+class _RefKF:
+    def __init__(self, q_acc, dt=0.1):
+        self.dt, self.q, self.x, self.P = dt, q_acc, None, None
+
+    def step(self, z, r):
+        F = np.array([[1, self.dt], [0, 1]])
+        G = np.array([[0.5 * self.dt**2], [self.dt]])
+        Q = G @ G.T * self.q**2
+        if self.x is None:
+            self.x, self.P = np.array([z, 0.0]), np.diag([r**2, 10.0**2])
+            return self.x
+        self.x = F @ self.x
+        self.P = F @ self.P @ F.T + Q
+        if z is not None:
+            H = np.array([[1.0, 0.0]])
+            S = H @ self.P @ H.T + r**2
+            K = self.P @ H.T / S
+            self.x = self.x + (K * (z - H @ self.x)).ravel()
+            self.P = (np.eye(2) - K @ H) @ self.P
+        return self.x
+
+
+def _ref_e4_sequence(frames, *, threshold_s=3.5, debounce=2, q=0.5, r=0.02):
+    """frames: list of (frame_id, risk_rows, track_row). Fixed dt=0.1."""
+    kh, cur, streak = _RefKF(q), None, 0
+    out = []
+    for fid, risk_rows, track_row in frames:
+        boxes = {
+            str(d.get("track_id")): d["bbox_xyxy_px"]
+            for d in (track_row or {}).get("detections") or []
+            if d.get("track_id") is not None
+        }
+        ld = lead(risk_rows)
+        tid = str(ld["track_id"]) if ld else None
+        if tid != cur:
+            kh, cur = _RefKF(q), tid
+        ttc = None
+        if ld is not None and tid in boxes:
+            bb = boxes[tid]
+            x = kh.step(math.log(max(bb[3] - bb[1], 2)), r)
+            ttc = 1 / x[1] if x[1] > 0.01 else None
+        streak = streak + 1 if (ttc is not None and ttc < threshold_s) else 0
+        warn = streak >= debounce
+        out.append((ttc, warn, tid))
+    return out
+
+
+def test_lead_picks_closest_same_lane_or_in_path():
+    rows = [
+        _risk("a", 40.0, same_lane=True),
+        _risk("b", 20.0, same_lane=False, in_path=True),
+        _risk("c", 10.0, same_lane=False, in_path=False),  # ignored
+    ]
+    assert str(lead(rows)["track_id"]) == "b"
+
+
+def test_approaching_lead_ttc_and_warning_band():
+    """h(t)=k/(Z0-v t) at 10 Hz; after 1 s TTC within 0.3 s; warn in [3.0, 3.6] true TTC."""
+    Z0, v, k = 40.0, 8.0, 800.0  # true TTC0 = 5.0 s
+    fcw = FcwScale()
+    hz = 10.0
+    first_warn_true_ttc = None
+    ttc_at_1s = None
+    for i in range(0, 60):
+        t = i / hz
+        gap = Z0 - v * t
+        if gap <= 0.5:
+            break
+        h = k / gap
+        true_ttc = gap / v
+        ts = int(round(t * 1e9))
+        row = fcw.update(
+            f"f_{i}",
+            ts,
+            _track("1", h),
+            [_risk("1", gap)],
+        )
+        if abs(t - 1.0) < 1e-9:
+            ttc_at_1s = row["ttc_scale_s"]
+            assert ttc_at_1s is not None
+            assert abs(ttc_at_1s - true_ttc) <= 0.3
+        if row["warning"] and first_warn_true_ttc is None:
+            first_warn_true_ttc = true_ttc
+    assert ttc_at_1s is not None
+    assert first_warn_true_ttc is not None
+    assert 3.0 <= first_warn_true_ttc <= 3.6
+
+
+def test_no_warning_receding_or_constant_distance():
+    for kind in ("recede", "const"):
+        fcw = FcwScale()
+        Z0, v, k = 30.0, 5.0, 600.0
+        warned = False
+        for i in range(40):
+            t = i / 10.0
+            if kind == "recede":
+                gap = Z0 + v * t
+            else:
+                gap = Z0
+            h = k / gap
+            row = fcw.update(
+                f"{kind}_{i}",
+                int(round(t * 1e9)),
+                _track("1", h),
+                [_risk("1", gap)],
+            )
+            warned = warned or row["warning"]
+        assert not warned, kind
+
+
+def test_equivalence_vs_reference_e4_fixed_dt():
+    rng = np.random.default_rng(17)
+    frames = []
+    tids = ["10", "20", "30"]
+    cur = "10"
+    for i in range(80):
+        if rng.random() < 0.12:
+            cur = str(rng.choice(tids))
+        gap = float(rng.uniform(8.0, 50.0))
+        risk = [_risk(cur, gap)]
+        # occasionally add a distractor farther away
+        if rng.random() < 0.3:
+            risk.append(_risk("99", gap + 20.0))
+        miss = rng.random() < 0.15
+        if miss:
+            track = {"detections": []}
+        else:
+            h = float(rng.uniform(12.0, 120.0))
+            track = _track(cur, h)
+            # sometimes a second box
+            if rng.random() < 0.2:
+                track["detections"].append(
+                    {
+                        "track_id": "99",
+                        "bbox_xyxy_px": [0.0, 0.0, 10.0, 30.0],
+                    }
+                )
+        frames.append((f"ep_{i}", risk, track))
+
+    ref = _ref_e4_sequence(frames)
+    fcw = FcwScale()
+    for i, (fid, risk, track) in enumerate(frames):
+        ts = int(round(i * 0.1 * 1e9))
+        row = fcw.update(fid, ts, track, risk)
+        r_ttc, r_warn, r_tid = ref[i]
+        assert row["lead_track_id"] == r_tid
+        if r_ttc is None:
+            assert row["ttc_scale_s"] is None
+        else:
+            assert row["ttc_scale_s"] is not None
+            assert abs(row["ttc_scale_s"] - r_ttc) <= 1e-9
+        assert bool(row["warning"]) is bool(r_warn)
+
+
+def test_fcw_scale_requires_fusion_hook(tmp_path, capsys):
+    imgs = tmp_path / "seq"
+    imgs.mkdir()
+    # no real decode needed — fails at startup before backends
+    rc = PP._run_cli(
+        [
+            "--images",
+            str(imgs),
+            "--out-dir",
+            str(tmp_path / "out"),
+            "--det-result",
+            str(tmp_path / "d.json"),
+            "--fcw-scale",
+        ]
+    )
+    assert rc == 2
+    err = capsys.readouterr().err
+    assert "--fcw-scale" in err and "fusion-hook" in err.lower()
