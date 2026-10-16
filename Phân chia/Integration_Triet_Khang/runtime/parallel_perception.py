@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import logging
 import queue
 import shutil
 import subprocess
@@ -22,6 +23,8 @@ from typing import Any, Callable, Iterator
 
 import cv2
 import numpy as np
+
+_LOG = logging.getLogger(__name__)
 
 RUNTIME = Path(__file__).resolve().parent
 PKG = RUNTIME.parent
@@ -328,8 +331,15 @@ def make_object_backend(
     roi_mode: str = "tag",
     corridor_bins_ref: list | None = None,
     vt_stats: dict | None = None,
+    gmc_prefetch: bool = False,
+    gpu_preprocess: bool = False,
 ) -> PR.Backend:
-    state = {"index": 0}
+    state = {"index": 0, "gpu_preprocess_installed": False}
+    gmc_prefetcher = None
+    if gmc_prefetch:
+        from speedups import GmcPrefetcher
+
+        gmc_prefetcher = GmcPrefetcher()
 
     def infer(img):
         if img is None:
@@ -354,6 +364,16 @@ def make_object_backend(
                 vt_stats["skipped"] = int(vt_stats.get("skipped", 0)) + 1
         return keep
 
+    def _maybe_install_gpu_preprocess() -> None:
+        if not gpu_preprocess or state["gpu_preprocess_installed"]:
+            return
+        if getattr(model, "predictor", None) is None:
+            return
+        from speedups import install_gpu_preprocess
+
+        install_gpu_preprocess(model)
+        state["gpu_preprocess_installed"] = True
+
     def infer_with_frame(fr: PR.Frame):
         bgr = _rgb_to_bgr(fr.image)
         fid = id_map[fr.frame_id]
@@ -363,11 +383,19 @@ def make_object_backend(
         if vt is not None and vt_filter is None and vt_stats is not None:
             # tag mode: count after classify via wrapper below
             pass
+        _maybe_install_gpu_preprocess()
+        if gmc_prefetcher is not None:
+            gmc_prefetcher.try_install(model)
+            # Submit GMC for this frame before the detector so sparseOptFlow overlaps inference.
+            gmc_prefetcher.submit(bgr)
         row = object_frame_record(
             model, tracker, bgr, fid, int(fr.timestamp_ns), sequence_id, idx, model_meta, vt, conf, device,
             imgsz=imgsz, tracker=tracker_name, two_wheeler=two_wheeler,
             vt_filter=vt_filter,
         )
+        if gmc_prefetcher is not None:
+            gmc_prefetcher.try_install(model)
+        _maybe_install_gpu_preprocess()
         if vt is not None and vt_filter is None and vt_stats is not None:
             vt_stats["calls"] = int(vt_stats.get("calls", 0)) + len(row.get("detections") or [])
         return row
@@ -383,11 +411,14 @@ def make_object_backend(
         "engine_built_on": model_meta.get("engine_built_on"),
     }
     b._infer_frame = infer_with_frame  # type: ignore[attr-defined]
+    b._gmc_prefetcher = gmc_prefetcher  # type: ignore[attr-defined]
 
     def reset_state():
         # Called after warm-up: keep the built predictor (FP16 weights, CUDA kernels) but forget
         # every track, vote and pairing so frame 0 of the real stream starts clean (track ids from 1).
         state["index"] = 0
+        if gmc_prefetcher is not None:
+            gmc_prefetcher.drain()
         for trk in getattr(getattr(model, "predictor", None), "trackers", None) or []:
             trk.reset()
         for st in (vt, two_wheeler):
@@ -600,26 +631,99 @@ def _frame_iter_images(
         yield PR.Frame(i, 0, rgb)
 
 
-def _frame_iter_video(
-    video_path: Path, max_frames: int | None, sequence_id: str, id_map: dict[int, str]
-) -> Iterator[PR.Frame]:
+def _open_video_capture(video_path: Path, hw_decode: bool = False) -> tuple[cv2.VideoCapture, bool]:
+    """Open a video; optional CAP_FFMPEG HW accel with fallback to a normal open."""
+    if hw_decode:
+        try:
+            cap = cv2.VideoCapture(
+                str(video_path),
+                cv2.CAP_FFMPEG,
+                [cv2.CAP_PROP_HW_ACCELERATION, cv2.VIDEO_ACCELERATION_ANY],
+            )
+            if cap.isOpened():
+                return cap, True
+            cap.release()
+            _LOG.warning("hw-decode: open failed for %s; falling back to software decode", video_path)
+        except Exception as exc:  # noqa: BLE001
+            _LOG.warning("hw-decode: unsupported/failed (%s); falling back to software decode", exc)
     cap = cv2.VideoCapture(str(video_path))
     if not cap.isOpened():
         raise SystemExit(f"cannot open video {video_path}")
-    index = 0
+    return cap, False
+
+
+def _frame_iter_video(
+    video_path: Path,
+    max_frames: int | None,
+    sequence_id: str,
+    id_map: dict[int, str],
+    *,
+    decode_thread: bool = False,
+    hw_decode: bool = False,
+    hw_decode_active_out: list | None = None,
+) -> Iterator[PR.Frame]:
+    cap, hw_active = _open_video_capture(video_path, hw_decode=hw_decode)
+    if hw_decode_active_out is not None:
+        hw_decode_active_out.clear()
+        hw_decode_active_out.append(bool(hw_active))
+
+    if not decode_thread:
+        index = 0
+        try:
+            while True:
+                if max_frames is not None and index >= max_frames:
+                    break
+                ok, bgr = cap.read()
+                if not ok or bgr is None:
+                    break
+                rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+                id_map[index] = f"{sequence_id}_{index:06d}"
+                yield PR.Frame(index, 0, rgb)
+                index += 1
+        finally:
+            cap.release()
+        return
+
+    q: queue.Queue = queue.Queue(maxsize=4)
+    stop = threading.Event()
+
+    def _reader() -> None:
+        index = 0
+        try:
+            while not stop.is_set():
+                if max_frames is not None and index >= max_frames:
+                    break
+                ok, bgr = cap.read()
+                if not ok or bgr is None:
+                    break
+                rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+                q.put((index, rgb))
+                index += 1
+        finally:
+            try:
+                cap.release()
+            except Exception:  # noqa: BLE001
+                pass
+            q.put(None)
+
+    th = threading.Thread(target=_reader, name="decode-thread", daemon=True)
+    th.start()
     try:
         while True:
-            if max_frames is not None and index >= max_frames:
+            item = q.get()
+            if item is None:
                 break
-            ok, bgr = cap.read()
-            if not ok or bgr is None:
-                break
-            rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
+            index, rgb = item
             id_map[index] = f"{sequence_id}_{index:06d}"
             yield PR.Frame(index, 0, rgb)
-            index += 1
     finally:
-        cap.release()
+        stop.set()
+        while True:
+            try:
+                q.get_nowait()
+            except queue.Empty:
+                break
+        th.join(timeout=5.0)
 
 
 
@@ -678,6 +782,30 @@ def _parse_cli(argv: list[str] | None = None) -> argparse.Namespace:
                     help="emit track_frame two_wheelers[] grouping (default on)")
     ap.add_argument("--fusion-hook", default=None)
     ap.add_argument("--stale-ms", type=float, default=PR.STALE_MS_DEFAULT)
+    ap.add_argument(
+        "--gmc-prefetch",
+        action="store_true",
+        default=False,
+        help="overlap BoT-SORT sparseOptFlow GMC with the detector (exact warp equivalence)",
+    )
+    ap.add_argument(
+        "--gpu-preprocess",
+        action="store_true",
+        default=False,
+        help="letterbox/BGR->RGB/CHW/half//255 on GPU from one uint8 upload (detector + mask)",
+    )
+    ap.add_argument(
+        "--decode-thread",
+        action="store_true",
+        default=False,
+        help="decode video frames on a background thread (queue size 4)",
+    )
+    ap.add_argument(
+        "--hw-decode",
+        action="store_true",
+        default=False,
+        help="request OpenCV CAP_FFMPEG hardware decode (falls back if unsupported)",
+    )
     return ap.parse_args(argv)
 
 
@@ -734,6 +862,8 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
                 roi_mode=getattr(args, "roi_mode", "tag"),
                 corridor_bins_ref=corridor_bins_ref,
                 vt_stats=vt_stats,
+                gmc_prefetch=bool(getattr(args, "gmc_prefetch", False)),
+                gpu_preprocess=bool(getattr(args, "gpu_preprocess", False)),
             )
         )
 
@@ -765,7 +895,10 @@ def _build_backends(args: argparse.Namespace, sequence_id: str, id_map: dict[int
         det_model_id = (det_meta or {}).get("model_id") or ""
         reject_mask_result_for_seg_detector(det_model_id, Path(args.mask_result))
         mask_prov = MaskProvider(
-            Path(args.mask_result), device=args.device, engine=getattr(args, "mask_engine", None),
+            Path(args.mask_result),
+            device=args.device,
+            engine=getattr(args, "mask_engine", None),
+            gpu_preprocess=bool(getattr(args, "gpu_preprocess", False)),
         )
         mask_meta = mask_prov.meta()
         backends.append(make_mask_backend(mask_prov, id_map=id_map))
@@ -998,6 +1131,8 @@ def _run_cli(argv: list[str] | None = None) -> int:
     fusion_hook = load_fusion_hook(args.fusion_hook) if args.fusion_hook else None
     id_map: dict[int, str] = {}
 
+    args.hw_decode_active = False
+    hw_decode_active_out: list = []
     if args.images is not None:
         images_dir = Path(args.images)
         sequence_id = images_dir.name
@@ -1013,7 +1148,15 @@ def _run_cli(argv: list[str] | None = None) -> int:
     else:
         video_path = Path(args.video)
         sequence_id = video_path.stem
-        frame_iter = _frame_iter_video(video_path, args.max_frames, sequence_id, id_map)
+        frame_iter = _frame_iter_video(
+            video_path,
+            args.max_frames,
+            sequence_id,
+            id_map,
+            decode_thread=bool(getattr(args, "decode_thread", False)),
+            hw_decode=bool(getattr(args, "hw_decode", False)),
+            hw_decode_active_out=hw_decode_active_out,
+        )
         input_meta = {"kind": "video", "path": str(video_path.resolve()), "frames": 0}
 
     partial.mkdir(parents=True, exist_ok=False)
@@ -1149,6 +1292,9 @@ def _run_cli(argv: list[str] | None = None) -> int:
         except StopIteration:
             print("no frames decoded", file=sys.stderr)
             return 1
+        # Set after the video generator opens the capture (images leave it False).
+        if hw_decode_active_out:
+            args.hw_decode_active = bool(hw_decode_active_out[0])
         _warmup_backends(
             backends,
             first_frame,
@@ -1313,6 +1459,17 @@ def _finalize_outputs(
             "source": None if camera_meta is None else camera_meta.get("source"),
         },
     }
+    speedups = {
+        "gmc_prefetch": bool(getattr(args, "gmc_prefetch", False)),
+        "gpu_preprocess": bool(getattr(args, "gpu_preprocess", False)),
+        "decode_thread": bool(getattr(args, "decode_thread", False)),
+        "hw_decode_active": bool(getattr(args, "hw_decode_active", False)),
+    }
+    for b in backends:
+        pref = getattr(b, "_gmc_prefetcher", None)
+        if pref is not None and hasattr(pref, "stats"):
+            speedups["gmc_prefetch_stats"] = pref.stats()
+            break
     report = {
         "schema": "object-rv2-parallel-v3",
         "dummy": False,
@@ -1330,6 +1487,7 @@ def _finalize_outputs(
         "fusion_hook": args.fusion_hook,
         "fusion_hook_errors": fusion_errors,
         "mask_latency_ms": (summary.get("per_model_infer_ms") or {}).get("mask"),
+        "speedups": speedups,
     }
     (parallel_dir / "report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
@@ -1378,6 +1536,7 @@ def _finalize_outputs(
         "roi_mode": getattr(args, "roi_mode", "tag"),
         "vt_calls": int(vt_calls),
         "vt_skipped": int(vt_skipped),
+        "speedups": speedups,
     }
     if not corridor_active:
         man["corridor_reason"] = corridor_reason

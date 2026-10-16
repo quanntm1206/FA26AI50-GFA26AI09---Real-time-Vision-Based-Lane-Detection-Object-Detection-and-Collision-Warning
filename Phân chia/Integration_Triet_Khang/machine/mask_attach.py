@@ -7,6 +7,7 @@ highest-IoU-first, same BDD label, one-to-one, polygon clipped to the detect box
 from __future__ import annotations
 
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -81,7 +82,13 @@ def attach_masks(dets: list[dict], seg: list[tuple], iou_thr: float = DEFAULT_IO
 class MaskProvider:
     """Seg-model predict -> list[(label, box_xyxy, polygon_px)] per protocol v2 masks.inference."""
 
-    def __init__(self, result_json: Path, device: str = "0", engine: Path | None = None):
+    def __init__(
+        self,
+        result_json: Path,
+        device: str = "0",
+        engine: Path | None = None,
+        gpu_preprocess: bool = False,
+    ):
         from vehicle_type_infer import load_yolo_weights
 
         path = Path(result_json)
@@ -95,6 +102,8 @@ class MaskProvider:
         self.imgsz = int(MASK_INFER["imgsz"])
         self.conf = float(MASK_INFER["conf"])
         self.half = bool(MASK_INFER["half"])
+        self.gpu_preprocess = bool(gpu_preprocess)
+        self._gpu_preprocess_installed = False
         model, _mid, _task, engine_meta = load_yolo_weights(
             path, r, engine=engine, protocol_imgsz=self.imgsz,
         )
@@ -113,7 +122,21 @@ class MaskProvider:
             out["engine_built_on"] = self.engine_meta["engine_built_on"]
         return out
 
+    def _maybe_install_gpu_preprocess(self) -> None:
+        if not self.gpu_preprocess or self._gpu_preprocess_installed:
+            return
+        if getattr(self.model, "predictor", None) is None:
+            return
+        runtime = Path(__file__).resolve().parents[1] / "runtime"
+        if str(runtime) not in sys.path:
+            sys.path.insert(0, str(runtime))
+        from speedups import install_gpu_preprocess
+
+        install_gpu_preprocess(self.model)
+        self._gpu_preprocess_installed = True
+
     def predict(self, bgr: np.ndarray) -> list[tuple]:
+        self._maybe_install_gpu_preprocess()
         t0 = time.perf_counter()
         res = self.model.predict(
             bgr,
@@ -124,6 +147,7 @@ class MaskProvider:
             verbose=False,
         )[0]
         self.last_latency_ms = (time.perf_counter() - t0) * 1000.0
+        self._maybe_install_gpu_preprocess()
         out: list[tuple] = []
         if res.boxes is None or not len(res.boxes):
             return out
