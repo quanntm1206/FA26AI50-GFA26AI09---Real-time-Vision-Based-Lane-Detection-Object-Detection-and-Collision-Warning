@@ -1,0 +1,14 @@
+{
+ "schema": "fcw-warning-rule-protocol-v1",
+ "date": "2026-10-16",
+ "question": "The selected estimator (E2) catches 51/51 FCW collision courses with 0 false alarms but warns late (median GT TTC 1.7 s; 3/51 at >= 2 s). Can an earlier warning rule warn in time without raising false alarms in normal car-following?",
+ "dev_data": {
+  "timing": "capture_fcw_v1 (51 collision-course scenarios) — now DEV because its result has been seen",
+  "false_alarms": "CARLA v6 (30 ep) + safegap (32 ep) car-following captures (frames with GT TTC > 5 s or not closing)"
+ },
+ "candidates": {"estimator": ["E2_scale_theilsen_1s", "E4_kalman_logh_cv"], "ttc_threshold_s": [3.0, 3.5, 4.0], "debounce_frames": [2, 3]},
+ "selection_rule": "maximise the number of FCW-v1 events warned at GT TTC >= 2.0 s subject to false-alarm frames/min <= 0.2 on v6+safegap combined; ties -> lower false-alarm rate -> larger debounce",
+ "test": "capture_fcw_v2: same scenario families, NEW spawn points (route_skip_first 40), NEW lead models (lincoln.mkz_2020, volkswagen.t2_2021, mini.cooper_s_2021), seed 2216; captured and scored ONCE with the selected rule; all candidates reported",
+ "metrics": "events warned / events; warned at GT TTC >= 2.0 / 1.5 s; median GT TTC at first warning; false-alarm frames/min on v6+safegap",
+ "note": "simulator only; not a safety validation"
+}

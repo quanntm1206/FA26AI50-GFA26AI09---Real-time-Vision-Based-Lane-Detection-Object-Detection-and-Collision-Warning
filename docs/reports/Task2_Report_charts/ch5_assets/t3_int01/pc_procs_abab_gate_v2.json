@@ -1,0 +1,87 @@
+{
+ "thresholds": {
+  "throughput_fps_min": 29.5,
+  "dropped_frame_ratio_max": 0.01,
+  "e2e_p95_ms_max": 66.0
+ },
+ "runs": [
+  {
+   "run": "A_r1",
+   "fps": 29.45,
+   "dropped": 33,
+   "offered": 1800,
+   "e2e_p95": 50.285,
+   "object_p50": 25.029,
+   "drop_ratio": 0.0183,
+   "pass": false,
+   "fails": [
+    "fps",
+    "drop"
+   ]
+  },
+  {
+   "run": "B_r1",
+   "fps": 29.37,
+   "dropped": 38,
+   "offered": 1800,
+   "e2e_p95": 43.838,
+   "object_p50": 19.435,
+   "drop_ratio": 0.0211,
+   "pass": false,
+   "fails": [
+    "fps",
+    "drop"
+   ]
+  },
+  {
+   "run": "A_r2",
+   "fps": 29.68,
+   "dropped": 19,
+   "offered": 1800,
+   "e2e_p95": 45.432,
+   "object_p50": 25.018,
+   "drop_ratio": 0.0106,
+   "pass": false,
+   "fails": [
+    "drop"
+   ]
+  },
+  {
+   "run": "B_r2",
+   "fps": 29.84,
+   "dropped": 10,
+   "offered": 1800,
+   "e2e_p95": 33.089,
+   "object_p50": 19.02,
+   "drop_ratio": 0.0056,
+   "pass": true,
+   "fails": []
+  },
+  {
+   "run": "A_r3",
+   "fps": 29.67,
+   "dropped": 20,
+   "offered": 1800,
+   "e2e_p95": 49.83,
+   "object_p50": 25.189,
+   "drop_ratio": 0.0111,
+   "pass": false,
+   "fails": [
+    "drop"
+   ]
+  },
+  {
+   "run": "B_r3",
+   "fps": 29.8,
+   "dropped": 12,
+   "offered": 1800,
+   "e2e_p95": 30.834,
+   "object_p50": 19.271,
+   "drop_ratio": 0.0067,
+   "pass": true,
+   "fails": []
+  }
+ ],
+ "A_pass": 0,
+ "B_pass": 2
+}

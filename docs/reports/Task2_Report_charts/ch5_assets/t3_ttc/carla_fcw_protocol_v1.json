@@ -1,0 +1,29 @@
+{
+ "schema": "quan-carla-fcw-protocol-v1",
+ "status": "locked",
+ "date": "2026-10-16",
+ "purpose": "Forward-collision test set (professor review R1/R3): the v6/safegap captures contain no real collision course (ego on Traffic-Manager autopilot keeps a safe gap, lead brakes mildly), so GT TTC < 3 s occurs only as 1-4 frame blips. This capture creates Euro NCAP AEB Car-to-Car-Rear style scenarios (CCRs stationary lead, CCRm slower lead, CCRb braking lead) in which the ego does NOT react, so every episode contains one genuine approach to collision. Offline research in simulation; not a safety validation.",
+ "reference": "Euro NCAP AEB Car-to-Car test protocol (CCRs / CCRm / CCRb scenario families) - used only as scenario inspiration, not as a compliant test",
+ "carla": {"version": "0.9.16", "map": "Town04", "fixed_delta_seconds": 0.05, "record_every_ticks": 2, "seed": 2116},
+ "route_skip_first": 24,
+ "camera": {"width": 1280, "height": 720, "fov_deg": 90.0, "mount_xyz_m": [0.8, 0.0, 1.5], "pitch_deg": -3.0},
+ "ego_blueprint": "vehicle.tesla.model3",
+ "lead_blueprints": ["vehicle.audi.tt", "vehicle.nissan.patrol_2021", "vehicle.mercedes.sprinter"],
+ "weathers": [{"name": "ClearNoon", "adverse": false}, {"name": "WetCloudyNoon", "adverse": true}],
+ "scenarios": {
+  "CCRs": {"ego_kmh": [30, 40, 50, 60], "lead_kmh": 0, "initial_gap_m": 120, "weathers": "both"},
+  "CCRm": {"ego_kmh": [50, 70], "lead_kmh": 20, "initial_gap_m": 60, "weathers": "both"},
+  "CCRb": {"ego_kmh": [50], "lead_kmh": 50, "follow_gap_m": [12, 40], "lead_brake": [0.4, 0.8], "cruise_s": 10.0, "weathers": "ClearNoon"},
+  "CCRb70": {"ego_kmh": [70], "lead_kmh": 70, "follow_gap_m": [40], "lead_brake": [0.8], "cruise_s": 10.0, "weathers": "ClearNoon"}
+ },
+ "ego_behaviour": "Traffic Manager autopilot, no lane change, desired speed = ego_kmh, ignore_vehicles_percentage 100 from the start (CCRs/CCRm) or from brake onset (CCRb; during cruise the ego follows the lead at follow_gap_m)",
+ "lead_behaviour": "CCRs: spawned initial_gap_m ahead on the ego lane, autopilot off, hand brake on. CCRm: autopilot at lead_kmh, no lane change. CCRb: autopilot at lead_kmh during cruise_s, then autopilot off and VehicleControl(throttle=0, brake=lead_brake) until the end; measured deceleration recorded",
+ "stop": "episode ends at the first of: ego collision sensor event, GT bumper gap <= 0.5 m, 45 s simulated time, or (CCRb) 15 s after brake onset",
+ "gt": {"speed": "norm of get_velocity()", "gap": "lead rear bumper minus ego front bumper along ego forward axis (same helper as capture v6)"},
+ "output_format": "identical to capture_v6 (frames/<episode>/NNNNNN.jpg, frames.jsonl with episode/frame_id/t_s/gt_speed_mps/lead_speed_mps/gt_gap_m, camera.json, vehicle_bbox.json, capture_report.json) plus per-row 'scenario' and 'phase' (cruise|brake|approach) and per-episode 'collision', 'lead_decel_mps2'",
+ "episodes": "CCRs 4 speeds x 3 leads x 2 weathers = 24; CCRm 2 x 3 x 2 = 12; CCRb 2 gaps x 2 brakes x 3 leads = 12; CCRb70 3 -> 51 episodes, 51 approach-to-collision events",
+ "pipeline": "wt_khang_proto run_parallel.py --images <ep frames> --camera camera.json --source-fps 10 --profile v22_pkg10 (same as v6)",
+ "scoring": "E:/FA26AI71_Quan/artifacts/t3_ttc_fcw_carla_20261016/ttc_v2.py and score_ttc.py unchanged; estimator selection already fixed on v6 (ttc_v2_selection_v1.json: E2), all estimators reported; additional FCW metrics: warning issued at GT TTC >= 1.5 s counts as timely",
+ "one_shot": "captured once and scored once",
+ "note": "offline research analysis in simulation; not a real-vehicle safety system"
+}
