@@ -1,0 +1,14 @@
+{
+ "botsort_protocol": {
+  "IDF1": 0.809215,
+  "ID_switches": 135,
+  "MOTA": 0.719103,
+  "HOTA": null
+ },
+ "botsort_no_gmc": {
+  "IDF1": 0.805961,
+  "ID_switches": 261,
+  "MOTA": 0.71264,
+  "HOTA": null
+ }
+}

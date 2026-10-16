@@ -1,0 +1,10 @@
+{
+ "variant": "W240",
+ "split": "heldout",
+ "metrics": {
+  "IDF1": 0.685658,
+  "ID_switches": 310,
+  "MOTA": 0.613726,
+  "HOTA": null
+ }
+}

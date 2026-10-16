@@ -431,12 +431,16 @@ def fig_det_versions():
     axs[0].set_ylim(0.28, 0.345); axs[0].set_xticks(range(len(vs)), [v[0] for v in vs], rotation=25, fontsize=6.6); axs[0].set_title("(a) BDD val mAP50-95")
     vv = vs[1:]
     b = axs[1].bar(range(len(vv)), [v[2] * 100 for v in vv], color=[OBJ_C if i == 0 else "#f3c3ac" for i in range(len(vv))], width=0.6)
-    for r, v in zip(b, vv):
+    keys = ["v1@960 (pipeline)", "ft960", "D1 ft960+RFS", "D3 ft960+A73silver", "D3b silver v2 (keep pedestrians)"]
+    for r, v, k in zip(b, vv, keys):
         axs[1].text(r.get_x() + r.get_width() / 2, v[2] * 100 + 1.5, f"{v[2]:.0%}", ha="center", fontsize=6.6, color=INK2)
+        axs[1].text(r.get_x() + r.get_width() / 2, 4, f"ped {vn[k]['pedestrian']}\nbic {vn[k]['bicycle']}", ha="center", fontsize=5.6, color="white")
     axs[1].set_ylim(0, 112); axs[1].set_xticks(range(len(vv)), [v[0] for v in vv], rotation=25, fontsize=6.6)
-    axs[1].set_title("(b) A73 VN: % xe 2 bánh gọi đúng 'motorcycle'")
-    save(fig, "q_det_versions", "Các phiên bản Detection: tăng imgsz 960 là cải tiến được chọn; các fine-tune sửa miền VN (cam) tăng tỉ lệ "
-         "motorcycle nhưng chưa được chọn vì chưa có tập đánh giá A73 do người duyệt.", ["trk_protocol", "vn_proxy", "log_ft960", "log_rfs", "log_a73", "log_a73b"])
+    axs[1].set_title("(b) A73 VN: tỉ lệ DỰ ĐOÁN motorcycle / xe 2 bánh (không có GT)")
+    save(fig, "q_det_versions", "Các phiên bản Detection: tăng imgsz 960 là cải tiến được chọn. (b) chỉ là tỉ lệ dự đoán trên 400 frame A73, không có nhãn: "
+         "bản fine-tune bằng nhãn silver A73 đạt 100% vì KHÔNG còn dự đoán bicycle nào và số pedestrian giảm mạnh (số trong cột) — đây là dấu hiệu sụp lớp, "
+         "không phải cải thiện; các bản fine-tune vì vậy không được chọn khi chưa có tập A73 do người gán nhãn.",
+         ["trk_protocol", "vn_proxy", "log_ft960", "log_rfs", "log_a73", "log_a73b"])
 
 
 def fig_trackers():
@@ -576,11 +580,30 @@ def fig_qual():
          ["a73_overlay", "k_fig_video", "bdd_pred", "f_carla_demo"])
 
 
+def fig_fail03():
+    """Town03 failure montage (review m8): the archived 2x5 grid is only 656x594 px with unreadable burnt-in text, so show 4 tiles larger
+    (text strip cropped) with readable titles. Rows 1-3 of the grid: label 'crossed' but a numeric (not-crossed) offset predicted;
+    rows 4-5: prediction None -> UNKNOWN (fail-closed)."""
+    im = cv2.cvtColor(cv2.imdecode(np.fromfile(str(D.SRC["f_fail03"]), np.uint8), 1), cv2.COLOR_BGR2RGB)
+    H, W = im.shape[:2]
+    th, tw = H / 5, W / 2
+    def tile(r, c):
+        y0, x0 = int(r * th + (0.24 if r == 0 else 0.17) * th), int(c * tw)  # the first grid row carries a taller text strip
+        return im[y0:int((r + 1) * th - 0.12 * th), x0 + 3:int((c + 1) * tw) - 3]
+    panels = [(tile(0, 0), "(a) nhãn: cán vạch · dự đoán: không cán (bỏ sót)"), (tile(1, 0), "(b) nhãn: cán vạch · dự đoán: không cán (bỏ sót)"),
+              (tile(3, 0), "(c) nhãn: cán vạch · dự đoán: UNKNOWN"), (tile(3, 1), "(d) không ra làn → UNKNOWN (fail-closed)")]
+    fig, axs = plt.subplots(2, 2, figsize=(7.8, 3.6), gridspec_kw={"hspace": 0.22, "wspace": 0.03})
+    for a, (t, ttl) in zip(axs.flat, panels):
+        a.imshow(t); a.set_title(ttl, fontsize=7.4, fontweight="normal"); a.axis("off")
+    save(fig, "x_fail03", "Failure cases Town03 (CARLA, vòng 2): ở khúc cua có vạch vàng đôi, model hoặc bỏ sót lần cán vạch (a–b) "
+         "hoặc trả UNKNOWN khi không chắc / không ra làn (c–d); 4 ô trích từ lưới 10 frame lỗi của vòng 2.", ["f_fail03"])
+
+
 def build_all(test, val, res, ev):
     fig_architecture(); fig_flow(); fig_culane(); fig_bdd(); fig_kitti_obj(); fig_a73(); fig_imbalance()
     fig_lane_paper(test); fig_lane_acc_lat(test, val); fig_lane_scen(test); fig_lane_method(); fig_carla(D.carla_rounds())
     fig_marking_real(); fig_marking_curves()
-    reuse("x_fail03", "f_fail03", "Failure cases (Town03): frame dự đoán sai/UNKNOWN; nhiều frame ở khúc cua có vạch vàng đôi.")
+    fig_fail03()
     fig_det(res); fig_det_curves(); fig_det_versions(); fig_trackers(); fig_latency()
     reuse("y_det_cm", "cm_yolov8s", "Ma trận nhầm lẫn chuẩn hoá của YOLOv8s trên BDD val (Ultralytics).")
     fig_depth(); fig_depth_heat()

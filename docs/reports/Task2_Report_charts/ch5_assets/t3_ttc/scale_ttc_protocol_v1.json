@@ -1,0 +1,11 @@
+{
+ "schema": "ttc-scale-expansion-protocol-v1",
+ "date": "2026-10-16",
+ "motivation": "ttc_fcw_v6.json / ttc_fcw_safegap.json: runtime TTC (range / range-rate from monocular range) has MAE ~8 s and 0 detected TTC<3 s events on both CARLA sets; the range rate of a monocular estimate is too noisy (sign flips frame to frame). Literature: TTC can be estimated directly from the image expansion rate of the object, TTC = s / (ds/dt), without metric range (Stein et al. 2003 vision-based ACC; Badki et al. 2021 binary TTC; vault notes).",
+ "method": "offline, on the existing predicted tracks (track_frames, no re-run): lead track per frame = same association as score_ttc.py (SAME_LANE / in_ego_path, smallest fused range); box height h_t (px) of that track id over a trailing window of W seconds; least-squares slope b of ln(h) vs time (frame time = frame index / 10 Hz); TTC_scale = 1 / b if b > 0 else infinite; needs >= max(4, 0.6 * W * 10) points of the same track id; warning = TTC_scale < 3.0 s on 3 consecutive frames (debounce)",
+ "selection": "W in {0.5, 1.0, 1.5} s chosen on the v6 set (dev) by highest event recall at TTC<3 s, ties -> lower false-alarm rate, then lower TTC MAE",
+ "test": "the selected W is scored ONCE on the safegap set (held-out; different scenario generator), same metrics as protocol_v1.json (TTC MAE/coverage by band, frame and event precision/recall, lead time, false alarms per minute, episode bootstrap CI)",
+ "comparison": "runtime TTC on the same frames (ttc_fcw_*.json)",
+ "no_changes": "runtime code and predictions untouched; if it helps, integrating it into the runtime is Task 3 work",
+ "note": "simulator only; not a safety validation"
+}

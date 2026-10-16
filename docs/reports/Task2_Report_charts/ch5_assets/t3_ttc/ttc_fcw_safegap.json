@@ -1,0 +1,106 @@
+{
+ "schema": "ttc-fcw-carla-eval-v1",
+ "dataset": "safegap",
+ "episodes": 32,
+ "runs": {
+  "ep000_ClearNoon_30kmh_x0.5": "20261013T132517Z_par_ep000_ClearNoon_30kmh_x0_carla",
+  "ep001_ClearNoon_30kmh_x0.8": "20261013T132617Z_par_ep001_ClearNoon_30kmh_x0_carla",
+  "ep002_ClearNoon_30kmh_x1.2": "20261013T132714Z_par_ep002_ClearNoon_30kmh_x1_carla",
+  "ep003_ClearNoon_30kmh_x1.6": "20261013T132810Z_par_ep003_ClearNoon_30kmh_x1_carla",
+  "ep004_ClearNoon_50kmh_x0.5": "20261013T132916Z_par_ep004_ClearNoon_50kmh_x0_carla",
+  "ep005_ClearNoon_50kmh_x0.8": "20261013T133010Z_par_ep005_ClearNoon_50kmh_x0_carla",
+  "ep006_ClearNoon_50kmh_x1.2": "20261013T133106Z_par_ep006_ClearNoon_50kmh_x1_carla",
+  "ep007_ClearNoon_50kmh_x1.6": "20261013T133200Z_par_ep007_ClearNoon_50kmh_x1_carla",
+  "ep008_ClearNoon_70kmh_x0.5": "20261013T133253Z_par_ep008_ClearNoon_70kmh_x0_carla",
+  "ep009_ClearNoon_70kmh_x0.8": "20261013T133349Z_par_ep009_ClearNoon_70kmh_x0_carla",
+  "ep010_ClearNoon_70kmh_x1.2": "20261013T133443Z_par_ep010_ClearNoon_70kmh_x1_carla",
+  "ep011_ClearNoon_70kmh_x1.6": "20261013T133538Z_par_ep011_ClearNoon_70kmh_x1_carla",
+  "ep012_ClearNoon_90kmh_x0.5": "20261013T133632Z_par_ep012_ClearNoon_90kmh_x0_carla",
+  "ep013_ClearNoon_90kmh_x0.8": "20261013T133734Z_par_ep013_ClearNoon_90kmh_x0_carla",
+  "ep014_ClearNoon_90kmh_x1.2": "20261013T133829Z_par_ep014_ClearNoon_90kmh_x1_carla",
+  "ep015_ClearNoon_90kmh_x1.6": "20261013T133920Z_par_ep015_ClearNoon_90kmh_x1_carla",
+  "ep016_WetCloudyNoon_30kmh_x0.5": "20261013T134020Z_par_ep016_WetCloudyNoon_30kmh_x0_carla",
+  "ep017_WetCloudyNoon_30kmh_x0.8": "20261013T134116Z_par_ep017_WetCloudyNoon_30kmh_x0_carla",
+  "ep018_WetCloudyNoon_30kmh_x1.2": "20261013T134209Z_par_ep018_WetCloudyNoon_30kmh_x1_carla",
+  "ep019_WetCloudyNoon_30kmh_x1.6": "20261013T134301Z_par_ep019_WetCloudyNoon_30kmh_x1_carla",
+  "ep020_WetCloudyNoon_50kmh_x0.5": "20261013T134353Z_par_ep020_WetCloudyNoon_50kmh_x0_carla",
+  "ep021_WetCloudyNoon_50kmh_x0.8": "20261013T134446Z_par_ep021_WetCloudyNoon_50kmh_x0_carla",
+  "ep022_WetCloudyNoon_50kmh_x1.2": "20261013T134537Z_par_ep022_WetCloudyNoon_50kmh_x1_carla",
+  "ep023_WetCloudyNoon_50kmh_x1.6": "20261013T134629Z_par_ep023_WetCloudyNoon_50kmh_x1_carla",
+  "ep024_WetCloudyNoon_70kmh_x0.5": "20261013T134720Z_par_ep024_WetCloudyNoon_70kmh_x0_carla",
+  "ep025_WetCloudyNoon_70kmh_x0.8": "20261013T134814Z_par_ep025_WetCloudyNoon_70kmh_x0_carla",
+  "ep026_WetCloudyNoon_70kmh_x1.2": "20261013T134904Z_par_ep026_WetCloudyNoon_70kmh_x1_carla",
+  "ep027_WetCloudyNoon_70kmh_x1.6": "20261013T134955Z_par_ep027_WetCloudyNoon_70kmh_x1_carla",
+  "ep028_WetCloudyNoon_90kmh_x0.5": "20261013T135046Z_par_ep028_WetCloudyNoon_90kmh_x0_carla",
+  "ep029_WetCloudyNoon_90kmh_x0.8": "20261013T135138Z_par_ep029_WetCloudyNoon_90kmh_x0_carla",
+  "ep030_WetCloudyNoon_90kmh_x1.2": "20261013T135231Z_par_ep030_WetCloudyNoon_90kmh_x1_carla",
+  "ep031_WetCloudyNoon_90kmh_x1.6": "20261013T135322Z_par_ep031_WetCloudyNoon_90kmh_x1_carla"
+ },
+ "results": {
+  "ttc": {
+   "n_gt_le_10s": 844,
+   "coverage": 0.4443127962085308,
+   "mae_s": 8.274539188418027,
+   "median_abs_s": 1.4933426204109868,
+   "bands": {
+    "0-10m": {
+     "n": 21,
+     "mae_s": 17.613571968803768
+    },
+    "10-20m": {
+     "n": 146,
+     "mae_s": 8.61449458881679
+    },
+    "20-30m": {
+     "n": 150,
+     "mae_s": 6.849611680483786
+    },
+    "30-50m": {
+     "n": 58,
+     "mae_s": 7.722572797794167
+    }
+   }
+  },
+  "warn_ttc_lt_3.0s": {
+   "frames_gt_pos": 144,
+   "tp": 0,
+   "fp": 0,
+   "fn": 144,
+   "precision": null,
+   "recall": 0.0,
+   "events": 24,
+   "events_detected": 0,
+   "event_recall": 0.0,
+   "lead_time_s_median": null
+  },
+  "warn_ttc_lt_2.0s": {
+   "frames_gt_pos": 44,
+   "tp": 0,
+   "fp": 0,
+   "fn": 44,
+   "precision": null,
+   "recall": 0.0,
+   "events": 14,
+   "events_detected": 0,
+   "event_recall": 0.0,
+   "lead_time_s_median": null
+  },
+  "false_alarm_frames_per_min": 0.0,
+  "frames": 12160,
+  "frames_with_any_prediction": 9111
+ },
+ "ci95_by_episode": {
+  "ttc_mae_s": [
+   5.199881086955113,
+   12.186803071251862
+  ],
+  "recall_3s": [
+   0.0,
+   0.0
+  ],
+  "precision_3s": [
+   NaN,
+   NaN
+  ]
+ }
+}
