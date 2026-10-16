@@ -1,0 +1,42 @@
+{
+  "schema": "crash-plan-fixture-v1",
+  "weathers": [
+    {"name": "ClearNoon", "adverse": false},
+    {"name": "WetCloudyNoon", "adverse": true}
+  ],
+  "lead_blueprints": ["vehicle.audi.tt"],
+  "moto_blueprints": ["vehicle.yamaha.yzf", "vehicle.kawasaki.ninja"],
+  "walker_blueprints": ["walker.pedestrian.0001"],
+  "scenarios": {
+    "MOTO": {
+      "ego_kmh": [40, 50],
+      "lead_kmh": 0,
+      "initial_gap_m": 80,
+      "weathers": "ClearNoon"
+    },
+    "MOTOb": {
+      "ego_kmh": [50],
+      "lead_kmh": 50,
+      "follow_gap_m": [20],
+      "lead_brake": [0.8],
+      "cruise_s": 10.0,
+      "weathers": "ClearNoon"
+    },
+    "PED": {
+      "ego_kmh": [30, 40],
+      "ped_speed_kmh": 5,
+      "ped_start_lateral_m": 3.5,
+      "ped_cross_at_m": 40,
+      "impact_offset_m": 0,
+      "weathers": "ClearNoon"
+    },
+    "CUTIN_CLOSE": {
+      "ego_kmh": [50, 70],
+      "other_kmh_delta": 10,
+      "other_ahead_m": 20,
+      "cut_gap_m": 12,
+      "other_brake": 0.8,
+      "weathers": "ClearNoon"
+    }
+  }
+}

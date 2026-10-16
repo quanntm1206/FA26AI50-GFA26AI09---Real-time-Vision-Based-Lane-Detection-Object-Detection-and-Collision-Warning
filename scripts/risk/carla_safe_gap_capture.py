@@ -149,9 +149,12 @@ def build_camera_profile(protocol: dict) -> dict:
     }
 
 
-def select_spawn_points(world, carla, protocol: dict, ego_bp, sem_bp) -> tuple[list, list]:
-    """Pick first 4 spawn points passing route_rule road-fraction probes."""
+def select_spawn_points(
+    world, carla, protocol: dict, ego_bp, sem_bp, probe_chain_m: float = 450.0,
+) -> tuple[list, list]:
+    """Pick spawn points with a junction-free waypoint chain of at least probe_chain_m."""
     carla_cfg = protocol["carla"]
+    chain_m = float(protocol.get("probe_chain_m", probe_chain_m))
     map_ = world.get_map()
     spawns = list(map_.get_spawn_points())
     scored = []
@@ -159,11 +162,11 @@ def select_spawn_points(world, carla, protocol: dict, ego_bp, sem_bp) -> tuple[l
         wp = map_.get_waypoint(sp.location, project_to_road=True)
         if wp is None:
             continue
-        # chain ahead without junction >= 450 m
+        # chain ahead without junction >= probe_chain_m (default 450 m)
         dist = 0.0
         cur = wp
         ok = True
-        while dist < 450.0:
+        while dist < chain_m:
             nxt = cur.next(2.0)
             if not nxt:
                 ok = False
@@ -191,10 +194,17 @@ def _semantic_tags(image):
     return arr[:, :, 2]
 
 
-def _probe_spawn(world, carla, ego, sem_cam, map_, spawn_tf, mount) -> dict:
+def _probe_spawn(
+    world, carla, ego, sem_cam, map_, spawn_tf, mount, probe_ahead_m=None,
+) -> dict:
+    aheads = (
+        [float(x) for x in probe_ahead_m]
+        if probe_ahead_m is not None
+        else [0.0, 150.0, 300.0]
+    )
     results = []
     wp0 = map_.get_waypoint(spawn_tf.location, project_to_road=True)
-    for ahead_m in (0.0, 150.0, 300.0):
+    for ahead_m in aheads:
         wp = wp0
         travelled = 0.0
         while travelled < ahead_m - 1e-6:
