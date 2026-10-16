@@ -1088,7 +1088,7 @@ table("Thử ngay hai cổng đó trên DEV (protocol fcw_gate_v1 khoá trước
 para("Không cấu hình nào đạt: cổng chặt nhất (≤ 30 m, ≥ 10 frame) vẫn báo sai 1.7 lần / 10 phút trên CARLA và 2.7 lần trên A73, trong khi số tình huống báo kịp giảm từ "
      f"{_gg['grid'][0]['warned_ge_2.0s']} xuống 17/51. Theo luật khoá trước, nhóm dừng ở đây và KHÔNG chạy tập test mới. Kết luận: TTC từ tốc độ giãn box một camera quá nhiễu "
      "để cảnh báo trên đường thật; cần đầu vào khác (khoảng cách có độ bất định nhỏ hơn, theo dõi điểm đặc trưng trong box, hoặc tốc độ ego) — việc của Task 3.", size=10)
-_fz = D.J("fusion_abl")["splits"]
+_fz, _fi = D.J("fusion_abl")["splits"], D.J("fusion_int")["splits"]
 table("Khoảng cách từng cue và biến thể fusion trên KITTI tracking (tính lại offline từ output runtime; chọn trên 0000–0010, xác nhận 0011–0017, "
       "báo cáo 0018–0020). AbsRel (thấp = tốt).",
       ["Biến thể", "0000–0010 (chọn)", "0011–0017 (xác nhận)", "0018–0020 (báo cáo)"],
@@ -1100,7 +1100,10 @@ para(f"Fusion có lợi trên 0000–0010 nhưng có hại trên 0011–0020, v�
      f"(AbsRel {_fz['select']['ground_only']['abs_rel']:.2f} → {_fz['confirm']['ground_only']['abs_rel']:.2f} → {_fz['report']['ground_only']['abs_rel']:.2f}) "
      "mà σ của nó không phản ánh điều đó. Biến thể tốt nhất trên tập chọn (σ ×2) không thắng size cue trên tập xác nhận → theo luật khoá trước, "
      "khuyến nghị dùng size cue một mình cho tới khi có kiểm tra độ tin cậy ground cue theo từng frame (đề xuất cho runtime của Khang, chưa đổi). "
-     f"Tính lại khớp runtime tuyệt đối ({D.J('fusion_abl')['refit_check']['n_both']} dòng, sai khác 0 m).", size=10)
+     f"Tính lại khớp runtime tuyệt đối ({D.J('fusion_abl')['refit_check']['n_both']} dòng, sai khác 0 m). Vì các biến thể có độ phủ khác nhau, nhóm chấm lại trên phần GIAO "
+     f"(chỉ dòng mà mọi biến thể đều có giá trị; n {_fi['select']['n_intersection']}/{_fi['confirm']['n_intersection']}/{_fi['report']['n_intersection']}): runtime "
+     f"{_fi['select']['runtime']:.3f}/{_fi['confirm']['runtime']:.3f}/{_fi['report']['runtime']:.3f}, chỉ size {_fi['select']['size_only']:.3f}/{_fi['confirm']['size_only']:.3f}/"
+     f"{_fi['report']['size_only']:.3f} — cùng kết luận.", size=10)
 _tc, _d1 = D.J("trk_cost"), D.J("d1_ladder")
 para(f"INT-01 trên RTX 4060: giảm tải theo thang khoá trước (vehicle-type chỉ cho vùng làn ego; thêm mask mỗi 2 frame; thêm lane mỗi 2 frame) chỉ đạt "
      f"{', '.join(f'{x[chr(102)+chr(112)+chr(115)]:.1f}' for x in _d1)} fps — vẫn FAIL, vì đường găng là worker object (~{_d1[0]['object_p50']:.0f} ms/frame). "
