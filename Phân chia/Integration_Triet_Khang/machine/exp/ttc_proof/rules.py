@@ -1,0 +1,237 @@
+"""Warning rules A0-A5 with a shared first_warning / onsets interface."""
+from __future__ import annotations
+
+import math
+import sys
+from collections import defaultdict
+from pathlib import Path
+from typing import Any, Callable
+
+from .io_util import find_stem, gt_ttc, jl
+
+# Runtime FcwScale
+_RT = Path(__file__).resolve().parents[2] / "runtime"
+if str(_RT) not in sys.path:
+    sys.path.insert(0, str(_RT))
+from fcw_scale import FcwScale  # noqa: E402
+
+WARM_S = 2.0
+ORACLE_TTC_S = 2.4
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5")
+
+
+def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
+    if assignments is None:
+        return None
+    out: dict[str, str] = {}
+    for tid, a in assignments.items():
+        if not isinstance(a, dict):
+            continue
+        ego = (
+            a.get("bin") == "ego"
+            and (a.get("overlap_ego") or 0) >= 0.5
+            and a.get("lateral_offset_from_center_m") is not None
+            and abs(float(a["lateral_offset_from_center_m"])) <= 1.0
+        )
+        out[str(tid)] = "ego" if ego else "other"
+    return out
+
+
+def _load_runtime(run_dir: str | Path) -> tuple[list[dict], dict[str, list], dict[str, dict]]:
+    tf = find_stem(run_dir, "track_frames")
+    rf = find_stem(run_dir, "track_range_risk")
+    cf = find_stem(run_dir, "corridor_frames")
+    if tf is None or rf is None:
+        raise FileNotFoundError(f"missing track_frames/track_range_risk under {run_dir}")
+    tracks = jl(tf)
+    risk: dict[str, list] = defaultdict(list)
+    for r in jl(rf):
+        risk[r["frame_id"]].append(r)
+    asg: dict[str, dict] = {}
+    if cf is not None:
+        for c in jl(cf):
+            asg[c["frame_id"]] = {
+                str(a["track_id"]): a
+                for a in c.get("assignments", [])
+                if a.get("track_id") is not None
+            }
+    return tracks, risk, asg
+
+
+class _RangeKF:
+    """Constant-velocity Kalman on range (E3), matching ttc_v2 defaults."""
+
+    def __init__(self, q_acc: float = 3.0, dt: float = 0.1):
+        self.dt, self.q = dt, q_acc
+        self.x = None
+        self.P = None
+
+    def reset(self) -> None:
+        self.x = None
+        self.P = None
+
+    def step(self, z: float, r: float):
+        import numpy as np
+
+        F = np.array([[1.0, self.dt], [0.0, 1.0]])
+        G = np.array([[0.5 * self.dt ** 2], [self.dt]])
+        Q = G @ G.T * self.q ** 2
+        if self.x is None:
+            self.x = np.array([z, 0.0])
+            self.P = np.diag([r ** 2, 10.0 ** 2])
+            return self.x
+        self.x = F @ self.x
+        self.P = F @ self.P @ F.T + Q
+        H = np.array([[1.0, 0.0]])
+        S = H @ self.P @ H.T + r ** 2
+        K = self.P @ H.T / S
+        self.x = self.x + (K * (z - H @ self.x)).ravel()
+        self.P = (np.eye(2) - K @ H) @ self.P
+        return self.x
+
+
+def _lead_row(rows: list[dict], bins: dict[str, str] | None) -> dict | None:
+    from fcw_scale import lead
+
+    return lead(rows, bins)
+
+
+def warning_series(
+    arm: str,
+    *,
+    gt_rows: list[dict[str, Any]],
+    run_dir: str | Path | None = None,
+    threshold: float | None = None,
+    debounce: int = 2,
+) -> dict[str, bool]:
+    """Per-frame warning bool keyed by frame_id (after internal streak)."""
+    if arm == "A0":
+        return {r["frame_id"]: False for r in gt_rows}
+    if arm == "A5":
+        out = {}
+        for r in gt_rows:
+            ped = r.get("scenario") == "PED"
+            ok = (not ped or r.get("phase") == "cross") and gt_ttc(r) <= ORACLE_TTC_S
+            out[r["frame_id"]] = bool(ok)
+        # rising-edge continuous: once True while condition holds (no debounce for oracle)
+        return out
+
+    if run_dir is None:
+        raise ValueError(f"{arm} requires run_dir")
+    tracks, risk, asg = _load_runtime(run_dir)
+
+    if arm == "A4":
+        thr = 3.5 if threshold is None else float(threshold)
+        f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            bins = _strict_bins(asg.get(fid))
+            o = f.update(fid, int(t["timestamp_ns"]), t, risk.get(fid, []), corridor_bins=bins)
+            out[fid] = bool(o["warning"])
+        return out
+
+    if arm == "A1":
+        thr = 20.0 if threshold is None else float(threshold)
+        streak = 0
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            ld = _lead_row(risk.get(fid, []), _strict_bins(asg.get(fid)))
+            rng = None if ld is None else (ld.get("fused") or {}).get("range_longitudinal_m")
+            ok = rng is not None and rng < thr
+            streak = streak + 1 if ok else 0
+            out[fid] = streak >= debounce
+        return out
+
+    if arm == "A2":
+        thr = 1.2 if threshold is None else float(threshold)
+        gt_by = {r["frame_id"]: r for r in gt_rows}
+        streak = 0
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            g = gt_by.get(fid)
+            ld = _lead_row(risk.get(fid, []), _strict_bins(asg.get(fid)))
+            rng = None if ld is None else (ld.get("fused") or {}).get("range_longitudinal_m")
+            ego = None if g is None else g.get("gt_speed_mps")
+            ok = rng is not None and ego is not None and ego > 0.5 and (rng / ego) < thr
+            streak = streak + 1 if ok else 0
+            out[fid] = streak >= debounce
+        return out
+
+    if arm in ("A3_E1", "A3_E3"):
+        thr = 3.5 if threshold is None else float(threshold)
+        streak = 0
+        out = {}
+        kf = _RangeKF()
+        cur = None
+        for t in tracks:
+            fid = t["frame_id"]
+            ld = _lead_row(risk.get(fid, []), _strict_bins(asg.get(fid)))
+            tid = None if ld is None else str(ld.get("track_id"))
+            if tid != cur:
+                kf.reset()
+                cur = tid
+            ttc = None
+            if ld is not None:
+                if arm == "A3_E1":
+                    rt = (ld.get("ttc") or {}).get("ttc_seconds")
+                    ttc = rt if (rt is not None and math.isfinite(rt)) else None
+                else:
+                    sz = (ld.get("cues") or {}).get("size") or {}
+                    if sz.get("value_m") and sz.get("sigma_m"):
+                        x = kf.step(float(sz["value_m"]), float(sz["sigma_m"]))
+                        ttc = float(x[0] / -x[1]) if x[1] < -0.3 else None
+            ok = ttc is not None and ttc < thr
+            streak = streak + 1 if ok else 0
+            out[fid] = streak >= debounce
+        return out
+
+    raise ValueError(f"unknown arm {arm}")
+
+
+def first_warning(
+    arm: str,
+    gt_rows: list[dict[str, Any]],
+    run_dir: str | Path | None = None,
+    *,
+    threshold: float | None = None,
+    debounce: int = 2,
+    warm_s: float = WARM_S,
+) -> float | None:
+    rows = sorted(gt_rows, key=lambda r: r["t_s"])
+    series = warning_series(arm, gt_rows=rows, run_dir=run_dir, threshold=threshold, debounce=debounce)
+    for r in rows:
+        if r["t_s"] >= warm_s and series.get(r["frame_id"]):
+            return float(r["t_s"])
+    return None
+
+
+def onsets(
+    arm: str,
+    gt_rows: list[dict[str, Any]],
+    run_dir: str | Path | None = None,
+    *,
+    threshold: float | None = None,
+    debounce: int = 2,
+    warm_s: float = WARM_S,
+) -> list[dict[str, Any]]:
+    """Rising-edge warning onsets with GT-TTC at onset (for FA scoring)."""
+    rows = sorted(gt_rows, key=lambda r: r["t_s"])
+    series = warning_series(arm, gt_rows=rows, run_dir=run_dir, threshold=threshold, debounce=debounce)
+    prev = False
+    out = []
+    for r in rows:
+        w = bool(series.get(r["frame_id"]))
+        if r["t_s"] >= warm_s and w and not prev:
+            out.append(
+                {
+                    "frame_id": r["frame_id"],
+                    "t_s": r["t_s"],
+                    "gt_ttc_s": gt_ttc(r),
+                    "episode": r.get("episode"),
+                }
+            )
+        prev = w
+    return out

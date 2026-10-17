@@ -1,0 +1,16 @@
+{
+  "status": "WEIGHTS_PRESENT_ANNOTATION_OK",
+  "n_crash_copied": 20,
+  "n_normal_copied": 20,
+  "n_ego_involved_ann": 801,
+  "n_ann_total": 1500,
+  "lead_proxy_n": 200,
+  "weights": "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt",
+  "note": "Annotation-level pilot ready. Full YOLO+ByteTrack+E4 after crash data upload.",
+  "limitations": [
+    "no ego speed -> A2 not applicable",
+    "A1 needs assumed fy for size prior",
+    "CCD supports C2/C3 external validity only, not C4"
+  ],
+  "ultralytics": true
+}

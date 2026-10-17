@@ -1,0 +1,173 @@
+{
+  "grid": [
+    {
+      "reaction_s": 0.8,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A1": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A2": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A4": {
+          "avoided": 4,
+          "n": 4,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 1.0,
+      "A4_minus_A2": 1.0
+    },
+    {
+      "reaction_s": 0.8,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A1": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A2": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A4": {
+          "avoided": 4,
+          "n": 4,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 1.0,
+      "A4_minus_A2": 1.0
+    },
+    {
+      "reaction_s": 1.2,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A1": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A2": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A4": {
+          "avoided": 4,
+          "n": 4,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 1.0,
+      "A4_minus_A2": 1.0
+    },
+    {
+      "reaction_s": 1.2,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A1": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A2": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A4": {
+          "avoided": 4,
+          "n": 4,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 1.0,
+      "A4_minus_A2": 1.0
+    },
+    {
+      "reaction_s": 1.6,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A1": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A2": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A4": {
+          "avoided": 4,
+          "n": 4,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 1.0,
+      "A4_minus_A2": 1.0
+    },
+    {
+      "reaction_s": 1.6,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A1": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A2": {
+          "avoided": 0,
+          "n": 4,
+          "rate": 0.0
+        },
+        "A4": {
+          "avoided": 4,
+          "n": 4,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 1.0,
+      "A4_minus_A2": 1.0
+    }
+  ],
+  "pool": "synthetic_test"
+}

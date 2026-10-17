@@ -1,0 +1,230 @@
+{
+  "schema": "ttc-proof-calibration-v1",
+  "pool": "synthetic_follow_v1",
+  "a4_reference_fa_per_10min": 0.0,
+  "chosen": {
+    "A4": {
+      "threshold": 3.5,
+      "fa_per_10min": 0.0,
+      "recall": 1.0
+    },
+    "A1": {
+      "threshold": 7.5,
+      "fa_per_10min": 0.0,
+      "recall": 1.0
+    },
+    "A2": {
+      "threshold": 0.4,
+      "fa_per_10min": 0.0,
+      "recall": 1.0
+    },
+    "A3_E1": {
+      "threshold": 1.5,
+      "fa_per_10min": 0.0,
+      "recall": 1.0
+    },
+    "A3_E3": {
+      "threshold": 1.5,
+      "fa_per_10min": 0.0,
+      "recall": 1.0
+    }
+  },
+  "curves": {
+    "A4": [
+      {
+        "thr": 3.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      }
+    ],
+    "A1": [
+      {
+        "thr": 5,
+        "fa_per_10min": 0.0,
+        "recall": 0.75
+      },
+      {
+        "thr": 7.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 10,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 12.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 15,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 17.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 20,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 25,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 30,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 35,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 40,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      }
+    ],
+    "A2": [
+      {
+        "thr": 0.4,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 0.6,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 0.8,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 1.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 1.2,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 1.4,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 1.6,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 1.8,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 2.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      }
+    ],
+    "A3_E1": [
+      {
+        "thr": 1.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 2.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 2.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 3.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 3.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 4.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 4.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 5.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      }
+    ],
+    "A3_E3": [
+      {
+        "thr": 1.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 2.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 2.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 3.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 3.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 4.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 4.5,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      },
+      {
+        "thr": 5.0,
+        "fa_per_10min": 0.0,
+        "recall": 1.0
+      }
+    ]
+  },
+  "note": "Replace with real FA-dev pool when crash_v2_20261016 uploaded"
+}

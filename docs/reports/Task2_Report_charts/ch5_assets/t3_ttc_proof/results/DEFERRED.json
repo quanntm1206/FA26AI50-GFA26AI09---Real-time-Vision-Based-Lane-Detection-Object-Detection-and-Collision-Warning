@@ -1,0 +1,9 @@
+{
+  "status": "DEFERRED",
+  "reason": [
+    "CARLA 0.9.16 not installed on this machine",
+    "D: free ~26 GB; CARLA package ~20 GB leaves insufficient headroom",
+    "RAM 16 GB; prior runbook requires docker desktop stop + wsl --shutdown",
+    "Plan contingency: skip P6, rely on analytic counterfactual"
+  ]
+}

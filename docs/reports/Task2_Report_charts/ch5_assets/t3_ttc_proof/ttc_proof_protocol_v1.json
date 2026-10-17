@@ -1,0 +1,176 @@
+{
+  "schema": "ttc-proof-protocol-v1",
+  "title": "Paired FCW rule ablation at matched false-alarm rate",
+  "research_question": "At matched FA/10min, does scale-TTC (E4) improve crash avoidance vs distance and time-headway rules and vs no system?",
+  "claims": {
+    "C1": "TTC AbsRel on common frame support, stratified by GT-TTC bands",
+    "C2": "Warning timeliness vs NHTSA FCW TTC thresholds (2.1/2.4/2.0 s)",
+    "C3": "Crash reduction vs A0 (no system): avoid rate and relative impact speed",
+    "C4": "TTC-specific contribution: A4 beats A1 and A2 at matched FA"
+  },
+  "constants": {
+    "lead_source": "lane+corridor-strict",
+    "debounce_frames": 2,
+    "warm_s": 2.0,
+    "reaction_s_primary": 1.2,
+    "brake_primary": 1.0,
+    "oracle_gt_ttc_s": 2.4,
+    "fa_gt_ttc_false_s": 4.0,
+    "crash_gap_m": 0.5,
+    "closing_min_mps": 0.3,
+    "seed": 17
+  },
+  "arms": {
+    "A0": {
+      "name": "no_system",
+      "rule": "pass1_outcome"
+    },
+    "A1": {
+      "name": "distance_threshold",
+      "signal": "fused.range_longitudinal_m",
+      "grid_m": [
+        5,
+        7.5,
+        10,
+        12.5,
+        15,
+        17.5,
+        20,
+        25,
+        30,
+        35,
+        40
+      ]
+    },
+    "A2": {
+      "name": "time_headway",
+      "signal": "range/ego_speed",
+      "grid_s": [
+        0.4,
+        0.6,
+        0.8,
+        1.0,
+        1.2,
+        1.4,
+        1.6,
+        1.8,
+        2.0
+      ]
+    },
+    "A3": {
+      "name": "metric_ttc",
+      "variants": [
+        "E1_runtime",
+        "E3_kalman_range_cv"
+      ],
+      "grid_s": [
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5,
+        5.0
+      ]
+    },
+    "A4": {
+      "name": "scale_ttc_E4",
+      "locked": {
+        "threshold_s": 3.5,
+        "debounce": 2
+      },
+      "grid_s_for_curve": [
+        1.5,
+        2.0,
+        2.5,
+        3.0,
+        3.5,
+        4.0,
+        4.5,
+        5.0
+      ]
+    },
+    "A5": {
+      "name": "oracle_gt_ttc",
+      "gt_ttc_s": 2.4
+    }
+  },
+  "splits": {
+    "dev_for_calibration": [
+      "highway_dev",
+      "ped_dev",
+      "a73_dev",
+      "safe_gap_follow",
+      "pre_hazard_crash_dev"
+    ],
+    "test_once": {
+      "highway_test_n": 34,
+      "ped_test_n": 14,
+      "fa_carla_test_n": 20,
+      "a73_test": true
+    }
+  },
+  "matched_fa": {
+    "definition": "On FA-dev pool, choose A1/A2/A3 thresholds so FA/10min <= A4 FA/10min on same pool; also report full recall-FA curves",
+    "a4_locked_reference": "E4 thr=3.5 debounce=2 lane+corridor-strict"
+  },
+  "outcomes": {
+    "primary": "avoided (braked and no collision / analytic pred_collision=False with min_gap>0.5)",
+    "secondary": [
+      "rel_impact_speed_mps",
+      "gt_ttc_at_warn_s",
+      "nhtsa_timely_rate"
+    ]
+  },
+  "statistics": {
+    "mcnemar_exact": [
+      "A4_vs_A1",
+      "A4_vs_A2"
+    ],
+    "wilcoxon_signed_rank": "rel_impact_speed",
+    "clopper_pearson": "avoid_rate",
+    "poisson_exact": "fa_per_10min",
+    "bootstrap_episodes": {
+      "n": 10000,
+      "seed": 17
+    },
+    "multiplicity": "holm on 2 primary paired tests"
+  },
+  "power_note": "McNemar exact needs >=6 discordant pairs same direction for p<0.05 (6/6 -> 0.031). With n=48, C4 may stay Moderate.",
+  "decision_rule": {
+    "accept_ttc_works": [
+      "C3: A4 > A0 with p<0.05",
+      "C4: A4 >= A1 and A4 >= A2 at matched FA with Holm p<0.05 on primary avoid or Wilcoxon impact",
+      "sign of A4 advantage holds on all P5 sensitivity cells"
+    ],
+    "on_fail": "report negative result; do not retune rules after seeing test"
+  },
+  "sensitivity": {
+    "reaction_s": [
+      0.8,
+      1.2,
+      1.6
+    ],
+    "brake": [
+      0.4,
+      1.0
+    ],
+    "matched_recall_variant": true
+  },
+  "nhtsa_fcw_ttc_s": {
+    "LVS": 2.1,
+    "LVD": 2.4,
+    "LVM": 2.0
+  },
+  "data_roots": {
+    "local": "D:/adas_rtx4060/ttc_proof/data",
+    "drive_upload_slot": "G:/My Drive/ADAS/results/crash_v2_20261016",
+    "artifacts": "Phân chia/Integration_Triet_Khang/artifacts/ttc_proof_v1"
+  },
+  "locked_references": {
+    "crash_summary_v2": "docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json",
+    "fcw_scale": "Phân chia/Integration_Triet_Khang/runtime/fcw_scale.py",
+    "crash_predict": "docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_predict.py"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "summary": {
+    "A0": {
+      "n": 4,
+      "avoided": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.6023646356164746
+      ]
+    },
+    "A1": {
+      "n": 4,
+      "avoided": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.6023646356164746
+      ]
+    },
+    "A2": {
+      "n": 4,
+      "avoided": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.6023646356164746
+      ]
+    },
+    "A3_E1": {
+      "n": 4,
+      "avoided": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.6023646356164746
+      ]
+    },
+    "A3_E3": {
+      "n": 4,
+      "avoided": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.6023646356164746
+      ]
+    },
+    "A4": {
+      "n": 4,
+      "avoided": 4,
+      "rate": 1.0,
+      "ci95": [
+        0.3976353643835253,
+        1.0
+      ]
+    },
+    "A5": {
+      "n": 4,
+      "avoided": 4,
+      "rate": 1.0,
+      "ci95": [
+        0.3976353643835253,
+        1.0
+      ]
+    }
+  },
+  "paired": {
+    "A4_vs_A0": {
+      "n01": 0,
+      "n10": 4,
+      "n_discordant": 4,
+      "p_value": 0.125
+    },
+    "A4_vs_A1": {
+      "n01": 0,
+      "n10": 4,
+      "n_discordant": 4,
+      "p_value": 0.125
+    },
+    "A4_vs_A2": {
+      "n01": 0,
+      "n10": 4,
+      "n_discordant": 4,
+      "p_value": 0.125
+    },
+    "A4_vs_A3_E1": {
+      "n01": 0,
+      "n10": 4,
+      "n_discordant": 4,
+      "p_value": 0.125
+    },
+    "A4_vs_A5": {
+      "n01": 0,
+      "n10": 0,
+      "n_discordant": 0,
+      "p_value": 1.0
+    },
+    "holm_A4_vs_A1_A2": [
+      0.25,
+      0.25
+    ]
+  },
+  "wilcoxon_A4_minus_A1_impact": {
+    "n": 4,
+    "statistic": null,
+    "p_value": 0.125,
+    "method": "sign_test"
+  },
+  "thresholds": {
+    "A0": null,
+    "A1": 7.5,
+    "A2": 0.4,
+    "A3_E1": 1.5,
+    "A3_E3": 1.5,
+    "A4": 3.5,
+    "A5": null
+  },
+  "decision_synth": {
+    "C3_A4_gt_A0": false,
+    "C4_A4_ge_A1_A2": true,
+    "note": "SYNTHETIC dry-run only; not real-data accept/reject"
+  }
+}

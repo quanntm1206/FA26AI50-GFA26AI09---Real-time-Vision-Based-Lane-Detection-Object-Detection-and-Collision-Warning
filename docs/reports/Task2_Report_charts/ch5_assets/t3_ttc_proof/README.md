@@ -1,0 +1,1 @@
+# t3_ttc_proof\n\nPre-registered protocol for matched-FA FCW rule ablation (A0-A5).\nSee `ttc_proof_protocol_v1.json`. Implementation: `Phân chia/Integration_Triet_Khang/machine/exp/ttc_proof/`.\n
