@@ -40,6 +40,11 @@ _free_gb = _fcw._free_gb
 sha256_file = _fcw.sha256_file
 _blueprint_short = _fcw._blueprint_short
 _lead_transform_ahead = _fcw._lead_transform_ahead
+_is_large_map = _fcw._is_large_map
+_large_map_warmup_ticks = _fcw._large_map_warmup_ticks
+_configure_ego_bp_large_map = _fcw._configure_ego_bp_large_map
+_apply_large_map_world_settings = _fcw._apply_large_map_world_settings
+_stream_warmup_ego = _fcw._stream_warmup_ego
 
 NOTE = "offline research analysis in simulation; not a real-vehicle safety system"
 _INPATH_LAT_M = 1.8
@@ -239,21 +244,24 @@ def run_fa_capture(
         world = client.get_world()
         if world.get_map().name.split("/")[-1] != carla_cfg["map"]:
             world = client.load_world(carla_cfg["map"])
-        else:
-            for a in list(world.get_actors().filter("sensor.*")) + list(
-                world.get_actors().filter("vehicle.*")
-            ):
-                try:
-                    if hasattr(a, "stop"):
-                        a.stop()
-                    a.destroy()
-                except Exception:
-                    pass
+        for a in (
+            list(world.get_actors().filter("sensor.*"))
+            + list(world.get_actors().filter("vehicle.*"))
+            + list(world.get_actors().filter("walker.*"))
+            + list(world.get_actors().filter("controller.*"))
+        ):
+            try:
+                if hasattr(a, "stop"):
+                    a.stop()
+                a.destroy()
+            except Exception:
+                pass
         client.set_timeout(30.0)
         original_settings = world.get_settings()
         settings = world.get_settings()
         settings.synchronous_mode = True
         settings.fixed_delta_seconds = float(carla_cfg["fixed_delta_seconds"])
+        _apply_large_map_world_settings(settings, protocol)
         world.apply_settings(settings)
         tm = client.get_trafficmanager()
         tm.set_synchronous_mode(True)
@@ -263,6 +271,9 @@ def run_fa_capture(
         bp_lib = world.get_blueprint_library()
         ego_bp_id = str(protocol["ego_blueprint"])
         ego_bp = bp_lib.filter(ego_bp_id)[0]
+        _configure_ego_bp_large_map(ego_bp, protocol)
+        large_map = _is_large_map(protocol)
+        lm_warmup = _large_map_warmup_ticks(protocol) if large_map else 0
         plan = build_fa_plan(protocol)
         if max_episodes is not None:
             plan = plan[:max_episodes]
@@ -276,6 +287,8 @@ def run_fa_capture(
         for road_id, lane_id, s, sp, wp in scored:
             ego = world.spawn_actor(ego_bp, sp)
             actors.append(ego)
+            if large_map:
+                _stream_warmup_ego(world, ego, sp, lm_warmup)
             if ego_bp_id not in vehicle_bbox:
                 vehicle_bbox[ego_bp_id] = _bbox_entry(ego)
             sem = _attach_semantic(world, carla, ego, protocol)
@@ -375,9 +388,17 @@ def run_fa_capture(
                 else:
                     raise RuntimeError(f"{ep_name}: no selected spawn has a same-direction adjacent lane")
 
-            other = world.spawn_actor(other_bp, other_tf)
-            ego = world.spawn_actor(ego_bp, spawn)
-            actors.extend([other, ego])
+            if large_map:
+                # hero + stream warm-up before other vehicle and sensors
+                ego = world.spawn_actor(ego_bp, spawn)
+                actors.append(ego)
+                _stream_warmup_ego(world, ego, spawn, lm_warmup)
+                other = world.spawn_actor(other_bp, other_tf)
+                actors.append(other)
+            else:
+                other = world.spawn_actor(other_bp, other_tf)
+                ego = world.spawn_actor(ego_bp, spawn)
+                actors.extend([other, ego])
             if other_bp_id not in vehicle_bbox:
                 vehicle_bbox[other_bp_id] = _bbox_entry(other)
             if ego_bp_id not in vehicle_bbox:

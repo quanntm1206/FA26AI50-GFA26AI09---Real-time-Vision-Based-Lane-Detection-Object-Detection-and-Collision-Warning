@@ -688,6 +688,62 @@ def _attach_collision(world, carla, ego):
     return sensor
 
 
+# Large (tiled) maps stream tiles around the actor with role_name "hero".
+# Docs: https://carla.readthedocs.io/en/latest/large_map_overview/
+_LARGE_MAP_NAMES = frozenset({"Town12", "Town13", "Town15"})
+
+
+def _is_large_map(protocol: dict) -> bool:
+    if bool(protocol.get("large_map")):
+        return True
+    map_name = str(protocol.get("carla", {}).get("map", "")).split("/")[-1]
+    return map_name in _LARGE_MAP_NAMES
+
+
+def _large_map_warmup_ticks(protocol: dict) -> int:
+    return int(protocol.get("large_map_warmup_ticks", 40))
+
+
+def _configure_ego_bp_large_map(ego_bp, protocol: dict) -> None:
+    if _is_large_map(protocol) and ego_bp.has_attribute("role_name"):
+        ego_bp.set_attribute("role_name", "hero")
+
+
+def _apply_large_map_world_settings(settings, protocol: dict) -> None:
+    """Optional tile_stream_distance / actor_active_distance for large maps.
+
+    See https://carla.readthedocs.io/en/latest/large_map_overview/
+    """
+    if not _is_large_map(protocol):
+        return
+    tsd = protocol.get("tile_stream_distance")
+    if tsd is None:
+        return
+    tsd_f = float(tsd)
+    settings.tile_stream_distance = tsd_f
+    aad = protocol.get("actor_active_distance")
+    if aad is not None:
+        settings.actor_active_distance = float(aad)
+    else:
+        cur = float(getattr(settings, "actor_active_distance", tsd_f))
+        settings.actor_active_distance = min(tsd_f, cur)
+
+
+def _stream_warmup_ego(world, ego, pose, n_ticks: int) -> None:
+    """Warm tile streaming around hero before spawning other actors / sensors.
+
+    Not recorded (before t=0). Same in pass 1 and pass 2.
+    See https://carla.readthedocs.io/en/latest/large_map_overview/
+    """
+    if n_ticks <= 0:
+        return
+    ego.set_simulate_physics(False)
+    for _ in range(int(n_ticks)):
+        world.tick()
+    ego.set_transform(pose)
+    ego.set_simulate_physics(True)
+
+
 def _spawn_from_start_segment(map_, carla, segment: dict, offset_m: float = DEFAULT_EGO_START_OFFSET_M):
     """Ego start = segment start + offset_m along the same lane (protocol start_segments)."""
     road_id = int(segment["road_id"])
@@ -1232,18 +1288,39 @@ def _lane_pure_pursuit_steer(map_, actor, lateral_offset_m: float = 0.0) -> floa
     return pure_pursuit_steer(alpha, lookahead_m)
 
 
-def _probe_blueprint_extent(world, carla, bp, spawn, extent_cache: dict, bp_id: str):
-    """Cache and return bounding-box extent; probe at spawn raised by z+50 m."""
+def _probe_blueprint_extent(
+    world, carla, bp, spawn, extent_cache: dict, bp_id: str, *, large_map: bool = False,
+):
+    """Cache and return bounding-box extent; probe at spawn raised by z+50 m.
+
+    On large (tiled) maps, probing above an unloaded tile can ghost-spawn at the
+    origin and leave a blocker on the road — use a map spawn point instead.
+    See https://carla.readthedocs.io/en/latest/large_map_overview/
+    """
     if bp_id in extent_cache:
         return extent_cache[bp_id]
-    probe_tf = carla.Transform(
-        carla.Location(
-            x=float(spawn.location.x),
-            y=float(spawn.location.y),
-            z=float(spawn.location.z) + 50.0,
-        ),
-        spawn.rotation,
-    )
+    if large_map:
+        sps = world.get_map().get_spawn_points()
+        if not sps:
+            raise RuntimeError(f"large_map extent probe: no spawn points for {bp_id}")
+        base = sps[0]
+        probe_tf = carla.Transform(
+            carla.Location(
+                x=float(base.location.x),
+                y=float(base.location.y),
+                z=float(base.location.z) + 50.0,
+            ),
+            base.rotation,
+        )
+    else:
+        probe_tf = carla.Transform(
+            carla.Location(
+                x=float(spawn.location.x),
+                y=float(spawn.location.y),
+                z=float(spawn.location.z) + 50.0,
+            ),
+            spawn.rotation,
+        )
     tmp = world.try_spawn_actor(bp, probe_tf)
     if tmp is None:
         raise RuntimeError(f"extent probe try_spawn_actor returned None for {bp_id}")
@@ -1330,25 +1407,26 @@ def run_fcw_capture(
         world = client.get_world()
         if world.get_map().name.split("/")[-1] != carla_cfg["map"]:
             world = client.load_world(carla_cfg["map"])
-        else:
-            leftovers = (
-                list(world.get_actors().filter("sensor.*"))
-                + list(world.get_actors().filter("vehicle.*"))
-                + list(world.get_actors().filter("walker.*"))
-                + list(world.get_actors().filter("controller.*"))
-            )
-            for a in leftovers:
-                try:
-                    if hasattr(a, "stop"):
-                        a.stop()
-                    a.destroy()
-                except Exception:
-                    pass
+        # Always clear leftovers (interrupted runs / prior probes); never delete output dirs.
+        leftovers = (
+            list(world.get_actors().filter("sensor.*"))
+            + list(world.get_actors().filter("vehicle.*"))
+            + list(world.get_actors().filter("walker.*"))
+            + list(world.get_actors().filter("controller.*"))
+        )
+        for a in leftovers:
+            try:
+                if hasattr(a, "stop"):
+                    a.stop()
+                a.destroy()
+            except Exception:
+                pass
         client.set_timeout(30.0)
         original_settings = world.get_settings()
         settings = world.get_settings()
         settings.synchronous_mode = True
         settings.fixed_delta_seconds = float(carla_cfg["fixed_delta_seconds"])
+        _apply_large_map_world_settings(settings, protocol)
         world.apply_settings(settings)
         tm = client.get_trafficmanager()
         tm.set_synchronous_mode(True)
@@ -1357,6 +1435,9 @@ def run_fcw_capture(
         bp_lib = world.get_blueprint_library()
         ego_bp_id = str(protocol["ego_blueprint"])
         ego_bp = _require_blueprint(bp_lib, ego_bp_id)
+        _configure_ego_bp_large_map(ego_bp, protocol)
+        large_map = _is_large_map(protocol)
+        lm_warmup = _large_map_warmup_ticks(protocol) if large_map else 0
         plan = build_fcw_plan(protocol)
         if episodes_filter is not None:
             wanted = set(episodes_filter)
@@ -1399,6 +1480,8 @@ def run_fcw_capture(
             for road_id, lane_id, s, sp, wp in scored:
                 ego = world.spawn_actor(ego_bp, sp)
                 actors.append(ego)
+                if large_map:
+                    _stream_warmup_ego(world, ego, sp, lm_warmup)
                 if ego_bp_id not in vehicle_bbox:
                     vehicle_bbox[ego_bp_id] = _bbox_entry(ego)
                 sem = _attach_semantic(world, carla, ego, protocol)
@@ -1487,9 +1570,16 @@ def run_fcw_capture(
                     if n_imgs != len(rows):
                         raise RuntimeError(f"resume: {ep_name} has {n_imgs} images but {len(rows)} rows")
                 if lead_bp_id not in vehicle_bbox and not is_ped:
-                    tmp = world.spawn_actor(lead_bp, spawn)
+                    # On large maps avoid spawning on the (possibly unloaded) segment start.
+                    if large_map:
+                        sps = world.get_map().get_spawn_points()
+                        tmp_tf = sps[0] if sps else spawn
+                    else:
+                        tmp_tf = spawn
+                    tmp = world.spawn_actor(lead_bp, tmp_tf)
                     vehicle_bbox[lead_bp_id] = _bbox_entry(tmp)
                     tmp.destroy()
+                    world.tick()
                 n_frames += len(rows)
                 if ep_name in sidecar_meta:
                     meta = dict(sidecar_meta[ep_name])
@@ -1528,9 +1618,17 @@ def run_fcw_capture(
                     float(ep["ped_cross_at_m"]),
                     float(ep["ped_start_lateral_m"]),
                 )
-                walker = world.spawn_actor(lead_bp, ped_tf)
-                ego = world.spawn_actor(ego_bp, spawn)
-                actors.extend([walker, ego])
+                if large_map:
+                    # hero + stream warm-up before target/walker and sensors
+                    ego = world.spawn_actor(ego_bp, spawn)
+                    actors.append(ego)
+                    _stream_warmup_ego(world, ego, spawn, lm_warmup)
+                    walker = world.spawn_actor(lead_bp, ped_tf)
+                    actors.append(walker)
+                else:
+                    walker = world.spawn_actor(lead_bp, ped_tf)
+                    ego = world.spawn_actor(ego_bp, spawn)
+                    actors.extend([walker, ego])
                 hazard = walker
             elif is_cutin:
                 for k in range(len(selected_spawns)):
@@ -1545,20 +1643,39 @@ def run_fcw_capture(
                     break
                 else:
                     raise RuntimeError(f"{ep_name}: no selected spawn has a same-direction adjacent lane")
-                lead = world.spawn_actor(lead_bp, other_tf)
-                ego = world.spawn_actor(ego_bp, spawn)
-                actors.extend([lead, ego])
+                if large_map:
+                    ego = world.spawn_actor(ego_bp, spawn)
+                    actors.append(ego)
+                    _stream_warmup_ego(world, ego, spawn, lm_warmup)
+                    lead = world.spawn_actor(lead_bp, other_tf)
+                    actors.append(lead)
+                else:
+                    lead = world.spawn_actor(lead_bp, other_tf)
+                    ego = world.spawn_actor(ego_bp, spawn)
+                    actors.extend([lead, ego])
                 if lead_bp_id not in vehicle_bbox:
                     vehicle_bbox[lead_bp_id] = _bbox_entry(lead)
                 hazard = lead
             elif is_v2:
                 # measure extents via elevated try_spawn + cache (sync-safe; no same-transform re-spawn)
-                ego_ext = _probe_blueprint_extent(
-                    world, carla, ego_bp, spawn, _extent_cache, ego_bp_id,
-                )
-                lead_ext = _probe_blueprint_extent(
-                    world, carla, lead_bp, spawn, _extent_cache, lead_bp_id,
-                )
+                if large_map:
+                    # hero + stream warm-up BEFORE extent probes / target (unloaded tiles ghost probes)
+                    ego = world.spawn_actor(ego_bp, spawn)
+                    actors.append(ego)
+                    _stream_warmup_ego(world, ego, spawn, lm_warmup)
+                    ego_ext = _actor_extent(ego)
+                    _extent_cache[ego_bp_id] = ego_ext
+                    lead_ext = _probe_blueprint_extent(
+                        world, carla, lead_bp, spawn, _extent_cache, lead_bp_id,
+                        large_map=True,
+                    )
+                else:
+                    ego_ext = _probe_blueprint_extent(
+                        world, carla, ego_bp, spawn, _extent_cache, ego_bp_id,
+                    )
+                    lead_ext = _probe_blueprint_extent(
+                        world, carla, lead_bp, spawn, _extent_cache, lead_bp_id,
+                    )
                 ego_ext_x = float(ego_ext[0])
                 ego_width_meas = 2.0 * float(ego_ext[1])
                 lead_ext_x = float(lead_ext[0])
@@ -1568,9 +1685,13 @@ def run_fcw_capture(
                 lead_tf = _lead_transform_gap_overlap(
                     map_, spawn, bumper, lat_off, ego_ext_x, lead_ext_x,
                 )
-                lead = world.spawn_actor(lead_bp, lead_tf)
-                ego = world.spawn_actor(ego_bp, spawn)
-                actors.extend([lead, ego])
+                if large_map:
+                    lead = world.spawn_actor(lead_bp, lead_tf)
+                    actors.append(lead)
+                else:
+                    lead = world.spawn_actor(lead_bp, lead_tf)
+                    ego = world.spawn_actor(ego_bp, spawn)
+                    actors.extend([lead, ego])
                 if lead_bp_id not in vehicle_bbox:
                     vehicle_bbox[lead_bp_id] = _bbox_entry(lead)
                 hazard = lead
@@ -1581,15 +1702,28 @@ def run_fcw_capture(
                 else:
                     spawn_gap = float(ep["initial_gap_m"])
                 lead_tf = _lead_transform_ahead(map_, spawn, spawn_gap)
-                lead = world.spawn_actor(lead_bp, lead_tf)
-                ego = world.spawn_actor(ego_bp, spawn)
-                actors.extend([lead, ego])
+                if large_map:
+                    ego = world.spawn_actor(ego_bp, spawn)
+                    actors.append(ego)
+                    _stream_warmup_ego(world, ego, spawn, lm_warmup)
+                    lead = world.spawn_actor(lead_bp, lead_tf)
+                    actors.append(lead)
+                else:
+                    lead = world.spawn_actor(lead_bp, lead_tf)
+                    ego = world.spawn_actor(ego_bp, spawn)
+                    actors.extend([lead, ego])
                 if lead_bp_id not in vehicle_bbox:
                     vehicle_bbox[lead_bp_id] = _bbox_entry(lead)
                 hazard = lead
 
             if ego_bp_id not in vehicle_bbox:
                 vehicle_bbox[ego_bp_id] = _bbox_entry(ego)
+            # Planned ego start pose (spawn transform); checked vs first recorded frame.
+            ego_spawn_xyz = [
+                float(spawn.location.x),
+                float(spawn.location.y),
+                float(spawn.location.z),
+            ]
 
             world.set_weather(_weather_by_name(carla, weather["name"]))
 
@@ -2280,6 +2414,10 @@ def run_fcw_capture(
                     if is_v2:
                         # CARLA PythonAPI: Actor.get_angular_velocity() -> Vector3D deg/s
                         row["ego_yaw_rate_dps"] = float(ego.get_angular_velocity().z)
+                        ex, ey, ez = _actor_xyz(ego)
+                        row["ego_x"] = float(ex)
+                        row["ego_y"] = float(ey)
+                        row["ego_z"] = float(ez)
                     if brake_schedule is not None:
                         row["ego_braking"] = bool(ego_braking)
                     rows.append(row)
@@ -2367,6 +2505,7 @@ def run_fcw_capture(
                 meta["start_segment_id"] = select_start_segment(start_segments, episode_idx).get(
                     "segment_id"
                 )
+            meta["ego_spawn_xyz"] = ego_spawn_xyz
             episode_meta.append(meta)
             _append_episode_meta_sidecar(meta_sidecar_path, meta)
 
