@@ -1,0 +1,25 @@
+{
+  "schema": "ttc-proof-internal-ablation-stub-v0",
+  "status": "DESIGN_ONLY_NOT_FOR_TEST",
+  "parent": "ttc_proof_protocol_v1.json",
+  "arms": {
+    "A6": {
+      "name": "e4_lane_only_lead",
+      "lead_source": "lane"
+    },
+    "A7": {
+      "name": "e4_plus_range_gate",
+      "lead_source": "lane+corridor-strict",
+      "R_m": 30
+    },
+    "A8": {
+      "name": "depth_or_metric_ttc",
+      "estimator": "E1_or_E3"
+    },
+    "A9": {
+      "name": "e4_oracle_lead",
+      "lead": "gt_in_path"
+    }
+  },
+  "note": "Do not run until crash runtime is local AND a sha256-locked v1 protocol replaces this stub."
+}

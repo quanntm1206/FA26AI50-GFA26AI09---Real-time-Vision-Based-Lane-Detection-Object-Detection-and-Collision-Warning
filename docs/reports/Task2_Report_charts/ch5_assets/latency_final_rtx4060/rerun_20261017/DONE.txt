@@ -1,0 +1,10 @@
+status: PARTIAL_FINAL_OBJECT_ONLY
+commit: (pending commit on exp/ttc-proof)
+machine: RTX 4060 Laptop, torch 2.11.0+cu128
+model: yolov10s (sha 086207dc...81b2)
+protocol: object_rv2/common/benchmark_latency.py imgsz=640 half N=300 rounds=3 warmup=30 seed=17
+result_total_p50_ms: 10.17
+result_total_p95_ms: 13.792
+pre_smi: 210 MHz, 405 MHz, 5.48 W, 39, 28 %
+caveat: pre-state clocks were low (210 MHz SM); re-run on AC + High Performance before treating as FINAL vs 20261015.
+missing_for_multi_model: other result_*.json/best.pt collection; full runtime stack latency separate.

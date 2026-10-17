@@ -1,0 +1,34 @@
+{
+  "schema": "object-rv2-latency-v1",
+  "environment": {
+    "torch": "2.11.0+cu128",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "half": true
+  },
+  "images": 300,
+  "rounds": 3,
+  "models": {
+    "yolov10s": {
+      "preprocess": {
+        "p50": 0.89,
+        "p95": 1.246,
+        "mean": 0.933
+      },
+      "inference": {
+        "p50": 7.697,
+        "p95": 11.334,
+        "mean": 8.23
+      },
+      "postprocess": {
+        "p50": 1.367,
+        "p95": 2.468,
+        "mean": 1.549
+      },
+      "total": {
+        "p50": 10.17,
+        "p95": 13.792,
+        "mean": 10.712
+      }
+    }
+  }
+}

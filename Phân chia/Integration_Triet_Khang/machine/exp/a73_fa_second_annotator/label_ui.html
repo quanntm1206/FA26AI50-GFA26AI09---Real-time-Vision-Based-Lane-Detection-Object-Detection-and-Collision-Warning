@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"/>
+<title>A73 FA blind label (second annotator)</title>
+<style>
+ body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem}
+ img{max-width:100%;border:1px solid #ccc}
+ .row{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+ button{padding:.6rem 1rem;font-size:1rem;cursor:pointer}
+ .muted{color:#555}
+</style>
+<h1>A73 FA — blind second pass</h1>
+<p class="muted">Open this folder’s tiles one by one. Record <code>clip_id,label,category,notes</code> into <code>labels_human.csv</code>. Do not look at <code>blind_map_PRIVATE.json</code>.</p>
+<p>Labels: <b>TRUE_HAZARD</b> | <b>FALSE</b> | <b>UNCLEAR</b></p>
+<p>FALSE categories (optional): FAR | WRONG_LANE | OTHER</p>
+<div class="row">
+  <button type="button" onclick="alert('Use labels_human.csv offline; this HTML is a reminder UI only.')">OK</button>
+</div>

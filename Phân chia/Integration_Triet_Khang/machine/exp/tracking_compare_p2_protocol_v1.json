@@ -1,0 +1,100 @@
+{
+  "schema": "tracking-compare-p2-protocol-v1",
+  "status": "LOCKED_PENDING_DATA",
+  "locked_on": "2026-10-17",
+  "parent": "protocol/tracking_protocol_v2.json",
+  "research_question": "Does an alternate tracker beat BoT-SORT on KITTI Tracking selection (0000-0010) for pedestrian HOTA/IDF1 without adding >3 ms/frame tracker latency?",
+  "detector": {
+    "model_id": "yolov8s",
+    "imgsz": 960,
+    "conf": 0.25,
+    "half": true,
+    "result_json": "result_yolov8s_seed17.json",
+    "note": "weights not yet on this machine; required before run"
+  },
+  "arms": [
+    {
+      "id": "botsort_baseline",
+      "tracker": "botsort",
+      "with_reid": false,
+      "impl": "ultralytics",
+      "role": "baseline"
+    },
+    {
+      "id": "botsort_reid",
+      "tracker": "botsort",
+      "with_reid": true,
+      "impl": "ultralytics_or_boxmot",
+      "role": "challenger"
+    },
+    {
+      "id": "ocsort",
+      "tracker": "ocsort",
+      "impl": "boxmot",
+      "role": "challenger"
+    },
+    {
+      "id": "deep_ocsort",
+      "tracker": "deepocsort",
+      "impl": "boxmot",
+      "role": "challenger"
+    }
+  ],
+  "dataset": {
+    "name": "KITTI Tracking training",
+    "selection_split": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0004",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0009",
+      "0010"
+    ],
+    "report_split": [
+      "0011",
+      "0012",
+      "0013",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0018",
+      "0019",
+      "0020"
+    ],
+    "selection_metric_primary": "Pedestrian HOTA then IDF1",
+    "latency_constraint_ms": 3.0,
+    "latency_reference": "botsort_baseline median ms/frame on same machine"
+  },
+  "decision_rule": {
+    "promote_to_tracking_protocol_v3": [
+      "selection Pedestrian HOTA strictly > baseline",
+      "selection Pedestrian IDF1 >= baseline",
+      "tracker-only latency delta <= +3.0 ms/frame vs baseline",
+      "Car HOTA does not fall by > 2.0 absolute points"
+    ],
+    "on_fail": "record negative result; keep tracking_protocol_v2"
+  },
+  "reproducibility": {
+    "seed": 17,
+    "pin_packages": [
+      "ultralytics==8.4.171",
+      "boxmot (record version+licence at run)",
+      "torch==2.11.0"
+    ],
+    "refuse_overwrite": true
+  },
+  "code_hooks": {
+    "boxmot_track": "Ph\u00e2n chia/Integration_Triet_Khang/machine/exp/boxmot_track.py",
+    "trackeval_kitti": "Ph\u00e2n chia/Integration_Triet_Khang/machine/exp/trackeval_kitti.py"
+  },
+  "blocked_on": [
+    "KITTI Tracking on Drive/local",
+    "yolov8s best.pt + result_yolov8s_seed17.json"
+  ]
+}
