@@ -1,0 +1,716 @@
+[
+ {
+  "episode": "ep000_CCRs_ClearNoon_30kmh_tt",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep001_CCRs_WetCloudyNoon_30kmh_tt",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep002_CCRs_ClearNoon_30kmh_patrol_2021",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep003_CCRs_WetCloudyNoon_30kmh_patrol_2021",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep004_CCRs_ClearNoon_30kmh_sprinter",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep005_CCRs_WetCloudyNoon_30kmh_sprinter",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep006_CCRs_ClearNoon_40kmh_tt",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep007_CCRs_WetCloudyNoon_40kmh_tt",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep008_CCRs_ClearNoon_40kmh_patrol_2021",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep009_CCRs_WetCloudyNoon_40kmh_patrol_2021",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep010_CCRs_ClearNoon_40kmh_sprinter",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep011_CCRs_WetCloudyNoon_40kmh_sprinter",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep012_CCRs_ClearNoon_50kmh_tt",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep013_CCRs_WetCloudyNoon_50kmh_tt",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep014_CCRs_ClearNoon_50kmh_patrol_2021",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep015_CCRs_WetCloudyNoon_50kmh_patrol_2021",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep016_CCRs_ClearNoon_50kmh_sprinter",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep017_CCRs_WetCloudyNoon_50kmh_sprinter",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep018_CCRs_ClearNoon_60kmh_tt",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep019_CCRs_WetCloudyNoon_60kmh_tt",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep020_CCRs_ClearNoon_60kmh_patrol_2021",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep021_CCRs_WetCloudyNoon_60kmh_patrol_2021",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep022_CCRs_ClearNoon_60kmh_sprinter",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep023_CCRs_WetCloudyNoon_60kmh_sprinter",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep024_CCRm_ClearNoon_50kmh_tt",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep025_CCRm_WetCloudyNoon_50kmh_tt",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep026_CCRm_ClearNoon_50kmh_patrol_2021",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep027_CCRm_WetCloudyNoon_50kmh_patrol_2021",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep028_CCRm_ClearNoon_50kmh_sprinter",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep029_CCRm_WetCloudyNoon_50kmh_sprinter",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep030_CCRm_ClearNoon_70kmh_tt",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep031_CCRm_WetCloudyNoon_70kmh_tt",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep032_CCRm_ClearNoon_70kmh_patrol_2021",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep033_CCRm_WetCloudyNoon_70kmh_patrol_2021",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep034_CCRm_ClearNoon_70kmh_sprinter",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep035_CCRm_WetCloudyNoon_70kmh_sprinter",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep036_CCRb_ClearNoon_50kmh_tt_g12_b0.4",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "follow_gap_m": 12.0,
+  "lead_brake": 0.4,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep037_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.4",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "follow_gap_m": 12.0,
+  "lead_brake": 0.4,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep038_CCRb_ClearNoon_50kmh_sprinter_g12_b0.4",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "follow_gap_m": 12.0,
+  "lead_brake": 0.4,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep039_CCRb_ClearNoon_50kmh_tt_g12_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "follow_gap_m": 12.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep040_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "follow_gap_m": 12.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep041_CCRb_ClearNoon_50kmh_sprinter_g12_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "follow_gap_m": 12.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep042_CCRb_ClearNoon_50kmh_tt_g40_b0.4",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.4,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep043_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.4",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.4,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep044_CCRb_ClearNoon_50kmh_sprinter_g40_b0.4",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.4,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep045_CCRb_ClearNoon_50kmh_tt_g40_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep046_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep047_CCRb_ClearNoon_50kmh_sprinter_g40_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep048_CCRb70_ClearNoon_70kmh_tt_g40_b0.8",
+  "scenario": "CCRb70",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 70.0,
+  "lead_blueprint": "vehicle.audi.tt",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep049_CCRb70_ClearNoon_70kmh_patrol_2021_g40_b0.8",
+  "scenario": "CCRb70",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 70.0,
+  "lead_blueprint": "vehicle.nissan.patrol_2021",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep050_CCRb70_ClearNoon_70kmh_sprinter_g40_b0.8",
+  "scenario": "CCRb70",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 70.0,
+  "lead_blueprint": "vehicle.mercedes.sprinter",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ }
+]

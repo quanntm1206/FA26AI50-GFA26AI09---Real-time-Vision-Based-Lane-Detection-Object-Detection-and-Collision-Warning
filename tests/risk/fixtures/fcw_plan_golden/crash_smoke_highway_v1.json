@@ -1,0 +1,61 @@
+[
+ {
+  "episode": "ep000_CCRs_ClearNoon_50kmh_a2",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.audi.a2",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep001_CCRb_ClearNoon_50kmh_a2_g12_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.audi.a2",
+  "follow_gap_m": 12.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep002_MOTO_ClearNoon_40kmh_zx125",
+  "scenario": "MOTO",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.vespa.zx125",
+  "initial_gap_m": 100.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep003_CUTIN_CLOSE_ClearNoon_50kmh_a2_c12",
+  "scenario": "CUTIN_CLOSE",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 60.0,
+  "lead_blueprint": "vehicle.audi.a2",
+  "other_kmh_delta": 10.0,
+  "other_ahead_m": 5.0,
+  "cut_gap_m": 12.0,
+  "other_brake": 0.8,
+  "lead_brake": null,
+  "cruise_s": null
+ }
+]

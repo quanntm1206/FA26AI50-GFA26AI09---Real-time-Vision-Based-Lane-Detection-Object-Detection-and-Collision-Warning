@@ -1,0 +1,290 @@
+[
+ {
+  "episode": "ep000_PED_ClearNoon_20kmh_0001",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 20.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0001",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 16.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep001_PED_ClearNight_20kmh_0001",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNight",
+   "adverse": true
+  },
+  "ego_kmh": 20.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0001",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 16.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep002_PED_ClearNoon_20kmh_0002",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 20.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0002",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 16.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep003_PED_ClearNight_20kmh_0002",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNight",
+   "adverse": true
+  },
+  "ego_kmh": 20.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0002",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 16.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep004_PED_ClearNoon_30kmh_0001",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0001",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 24.000000000000004,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep005_PED_ClearNight_30kmh_0001",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNight",
+   "adverse": true
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0001",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 24.000000000000004,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep006_PED_ClearNoon_30kmh_0002",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0002",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 24.000000000000004,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep007_PED_ClearNight_30kmh_0002",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNight",
+   "adverse": true
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0002",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 24.000000000000004,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep008_PED_ClearNoon_40kmh_0001",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0001",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 32.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep009_PED_ClearNight_40kmh_0001",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNight",
+   "adverse": true
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0001",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 32.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep010_PED_ClearNoon_40kmh_0002",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0002",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 32.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep011_PED_ClearNight_40kmh_0002",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNight",
+   "adverse": true
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0002",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 32.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep012_PED_ClearNoon_50kmh_0001",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0001",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 40.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep013_PED_ClearNight_50kmh_0001",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNight",
+   "adverse": true
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0001",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 40.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep014_PED_ClearNoon_50kmh_0002",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0002",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 40.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep015_PED_ClearNight_50kmh_0002",
+  "scenario": "PED",
+  "weather": {
+   "name": "ClearNight",
+   "adverse": true
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "walker.pedestrian.0002",
+  "ped_speed_kmh": 5.0,
+  "ped_start_lateral_m": 4.0,
+  "ped_cross_at_m": 60.0,
+  "impact_offset_m": 0.0,
+  "trigger_dist_m": 40.0,
+  "lead_brake": null,
+  "cruise_s": null
+ }
+]

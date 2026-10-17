@@ -1,0 +1,490 @@
+[
+ {
+  "episode": "ep000_CCRs_ClearNoon_30kmh_charger_2020",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep001_CCRs_ClearNoon_30kmh_c3",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep002_CCRs_ClearNoon_40kmh_charger_2020",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep003_CCRs_ClearNoon_40kmh_c3",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep004_CCRs_ClearNoon_50kmh_charger_2020",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep005_CCRs_ClearNoon_50kmh_c3",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep006_CCRs_ClearNoon_60kmh_charger_2020",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep007_CCRs_ClearNoon_60kmh_c3",
+  "scenario": "CCRs",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "initial_gap_m": 120.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep008_CCRm_ClearNoon_50kmh_charger_2020",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep009_CCRm_ClearNoon_50kmh_c3",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep010_CCRm_ClearNoon_70kmh_charger_2020",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep011_CCRm_ClearNoon_70kmh_c3",
+  "scenario": "CCRm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep012_CCRb_ClearNoon_50kmh_charger_2020_g12_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "follow_gap_m": 12.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep013_CCRb_ClearNoon_50kmh_c3_g12_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "follow_gap_m": 12.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep014_CCRb_ClearNoon_50kmh_charger_2020_g40_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep015_CCRb_ClearNoon_50kmh_c3_g40_b0.8",
+  "scenario": "CCRb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "follow_gap_m": 40.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep016_MOTO_ClearNoon_30kmh_zx125",
+  "scenario": "MOTO",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.vespa.zx125",
+  "initial_gap_m": 100.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep017_MOTO_ClearNoon_30kmh_ninja",
+  "scenario": "MOTO",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 30.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.kawasaki.ninja",
+  "initial_gap_m": 100.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep018_MOTO_ClearNoon_40kmh_zx125",
+  "scenario": "MOTO",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.vespa.zx125",
+  "initial_gap_m": 100.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep019_MOTO_ClearNoon_40kmh_ninja",
+  "scenario": "MOTO",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 40.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.kawasaki.ninja",
+  "initial_gap_m": 100.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep020_MOTO_ClearNoon_50kmh_zx125",
+  "scenario": "MOTO",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.vespa.zx125",
+  "initial_gap_m": 100.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep021_MOTO_ClearNoon_50kmh_ninja",
+  "scenario": "MOTO",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.kawasaki.ninja",
+  "initial_gap_m": 100.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep022_MOTO_ClearNoon_60kmh_zx125",
+  "scenario": "MOTO",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.vespa.zx125",
+  "initial_gap_m": 100.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep023_MOTO_ClearNoon_60kmh_ninja",
+  "scenario": "MOTO",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 0.0,
+  "lead_blueprint": "vehicle.kawasaki.ninja",
+  "initial_gap_m": 100.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep024_MOTOm_ClearNoon_50kmh_zx125",
+  "scenario": "MOTOm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.vespa.zx125",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep025_MOTOm_ClearNoon_50kmh_ninja",
+  "scenario": "MOTOm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.kawasaki.ninja",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep026_MOTOm_ClearNoon_60kmh_zx125",
+  "scenario": "MOTOm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.vespa.zx125",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep027_MOTOm_ClearNoon_60kmh_ninja",
+  "scenario": "MOTOm",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 60.0,
+  "lead_kmh": 20.0,
+  "lead_blueprint": "vehicle.kawasaki.ninja",
+  "initial_gap_m": 60.0,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep028_MOTOb_ClearNoon_50kmh_zx125_g15_b0.8",
+  "scenario": "MOTOb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.vespa.zx125",
+  "follow_gap_m": 15.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep029_MOTOb_ClearNoon_50kmh_ninja_g15_b0.8",
+  "scenario": "MOTOb",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 50.0,
+  "lead_blueprint": "vehicle.kawasaki.ninja",
+  "follow_gap_m": 15.0,
+  "lead_brake": 0.8,
+  "cruise_s": 10.0
+ },
+ {
+  "episode": "ep030_CUTIN_CLOSE_ClearNoon_50kmh_charger_2020_c12",
+  "scenario": "CUTIN_CLOSE",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 60.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "other_kmh_delta": 10.0,
+  "other_ahead_m": 5.0,
+  "cut_gap_m": 12.0,
+  "other_brake": 0.8,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep031_CUTIN_CLOSE_ClearNoon_50kmh_c3_c12",
+  "scenario": "CUTIN_CLOSE",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 50.0,
+  "lead_kmh": 60.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "other_kmh_delta": 10.0,
+  "other_ahead_m": 5.0,
+  "cut_gap_m": 12.0,
+  "other_brake": 0.8,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep032_CUTIN_CLOSE_ClearNoon_70kmh_charger_2020_c12",
+  "scenario": "CUTIN_CLOSE",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 80.0,
+  "lead_blueprint": "vehicle.dodge.charger_2020",
+  "other_kmh_delta": 10.0,
+  "other_ahead_m": 5.0,
+  "cut_gap_m": 12.0,
+  "other_brake": 0.8,
+  "lead_brake": null,
+  "cruise_s": null
+ },
+ {
+  "episode": "ep033_CUTIN_CLOSE_ClearNoon_70kmh_c3_c12",
+  "scenario": "CUTIN_CLOSE",
+  "weather": {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  "ego_kmh": 70.0,
+  "lead_kmh": 80.0,
+  "lead_blueprint": "vehicle.citroen.c3",
+  "other_kmh_delta": 10.0,
+  "other_ahead_m": 5.0,
+  "cut_gap_m": 12.0,
+  "other_brake": 0.8,
+  "lead_brake": null,
+  "cruise_s": null
+ }
+]

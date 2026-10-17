@@ -41,3 +41,14 @@ def test_pure_pursuit_steer_clamping(mod):
     assert steer == pytest.approx(0.6)
     steer_neg = mod.pure_pursuit_steer(-math.pi / 2, 1.0, limit=0.6)
     assert steer_neg == pytest.approx(-0.6)
+
+
+def test_offset_target_xy(mod):
+    assert mod.offset_target_xy((10.0, 20.0), (1.0, 0.0), 0.0) == pytest.approx((10.0, 20.0))
+    assert mod.offset_target_xy((10.0, 20.0), (1.0, 0.0), 1.5) == pytest.approx((11.5, 20.0))
+    assert mod.offset_target_xy((0.0, 0.0), (0.0, 1.0), -0.5) == pytest.approx((0.0, -0.5))
+    # diagonal unit right: off scales both axes
+    inv = math.sqrt(0.5)
+    assert mod.offset_target_xy((1.0, 1.0), (inv, inv), 2.0) == pytest.approx(
+        (1.0 + 2.0 * inv, 1.0 + 2.0 * inv)
+    )

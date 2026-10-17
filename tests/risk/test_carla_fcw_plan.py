@@ -133,7 +133,7 @@ def test_brake_schedule_parse_and_validation():
         {"ep000_a": {"t_brake_s": 1.2, "brake": 1.0}},
         known_episodes=known,
     )
-    assert ok == {"ep000_a": {"t_brake_s": 1.2, "brake": 1.0}}
+    assert ok == {"ep000_a": {"t_brake_s": 1.2, "brake": 1.0, "ramp_s": 0.0}}
 
     with pytest.raises(ValueError, match="unknown episode"):
         mod.parse_brake_schedule(
