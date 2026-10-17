@@ -176,6 +176,68 @@ def ped_in_path(ped_lateral_m: float, ego_width_m: float, margin_m: float = 0.3)
     return abs(float(ped_lateral_m)) <= 0.5 * float(ego_width_m) + float(margin_m)
 
 
+def oriented_bbox_overlap_xy(
+    c1_xy: tuple[float, float],
+    yaw1_deg: float,
+    extent1_xy: tuple[float, float],
+    c2_xy: tuple[float, float],
+    yaw2_deg: float,
+    extent2_xy: tuple[float, float],
+) -> bool:
+    """True when two oriented rectangles overlap in the xy plane (SAT).
+
+    Centres are world xy; extents are half-sizes along local forward (x) and right (y).
+    """
+    def axes(yaw_deg: float) -> tuple[tuple[float, float], tuple[float, float]]:
+        r = math.radians(float(yaw_deg))
+        c, s = math.cos(r), math.sin(r)
+        return (c, s), (-s, c)  # forward, right
+
+    def project(corners: list[tuple[float, float]], axis: tuple[float, float]) -> tuple[float, float]:
+        dots = [p[0] * axis[0] + p[1] * axis[1] for p in corners]
+        return min(dots), max(dots)
+
+    def corners(
+        cx: float, cy: float, yaw_deg: float, ex: float, ey: float,
+    ) -> list[tuple[float, float]]:
+        fwd, right = axes(yaw_deg)
+        out: list[tuple[float, float]] = []
+        for sx, sy in ((-1, -1), (-1, 1), (1, -1), (1, 1)):
+            out.append((
+                cx + sx * float(ex) * fwd[0] + sy * float(ey) * right[0],
+                cy + sx * float(ex) * fwd[1] + sy * float(ey) * right[1],
+            ))
+        return out
+
+    c1 = corners(float(c1_xy[0]), float(c1_xy[1]), yaw1_deg, extent1_xy[0], extent1_xy[1])
+    c2 = corners(float(c2_xy[0]), float(c2_xy[1]), yaw2_deg, extent2_xy[0], extent2_xy[1])
+    for axis in (*axes(yaw1_deg), *axes(yaw2_deg)):
+        a0, a1 = project(c1, axis)
+        b0, b1 = project(c2, axis)
+        if a1 < b0 or b1 < a0:
+            return False
+    return True
+
+
+def actors_bbox_overlap_xy(actor_a, actor_b) -> bool:
+    """Oriented bounding-box overlap in xy using actor transforms + bbox extents."""
+    def center_extent_yaw(actor):
+        tf = actor.get_transform()
+        bb = actor.bounding_box
+        # World-space bbox centre (CARLA BoundingBox.location is actor-local).
+        local = bb.location
+        world = tf.transform(local)
+        return (
+            (float(world.x), float(world.y)),
+            float(tf.rotation.yaw),
+            (float(bb.extent.x), float(bb.extent.y)),
+        )
+
+    c1, y1, e1 = center_extent_yaw(actor_a)
+    c2, y2, e2 = center_extent_yaw(actor_b)
+    return oriented_bbox_overlap_xy(c1, y1, e1, c2, y2, e2)
+
+
 def pi_speed_control(
     v_meas_mps: float,
     v_target_mps: float,
@@ -184,13 +246,25 @@ def pi_speed_control(
     kp: float,
     ki: float,
 ) -> tuple[float, float, float]:
-    """PI on speed -> (throttle, brake, new_integral), each command in [0, 1]."""
+    """PI on speed -> (throttle, brake, new_integral), each command in [0, 1].
+
+    Conditional-integration anti-windup: freeze the integrator when the unsaturated
+    command is outside [-1, 1] and the error would push it further into saturation.
+    """
     err = float(v_target_mps) - float(v_meas_mps)
     new_i = float(integral) + err * float(dt)
     u = float(kp) * err + float(ki) * new_i
+    if u > 1.0 and err > 0.0:
+        new_i = float(integral)
+        u = 1.0
+    elif u < -1.0 and err < 0.0:
+        new_i = float(integral)
+        u = -1.0
+    else:
+        u = max(-1.0, min(1.0, u))
     if u >= 0.0:
-        return max(0.0, min(1.0, u)), 0.0, new_i
-    return 0.0, max(0.0, min(1.0, -u)), new_i
+        return u, 0.0, new_i
+    return 0.0, -u, new_i
 
 
 def parse_brake_schedule(
@@ -668,7 +742,11 @@ def _require_blueprint(bp_lib, bp_id: str):
 
 
 def _ped_transform(map_, spawn, ped_cross_at_m: float, ped_start_lateral_m: float):
-    """Walker on the RIGHT of the ego lane at ped_cross_at_m ahead of spawn."""
+    """Walker on the RIGHT of the ego lane at ped_cross_at_m ahead of spawn.
+
+    Spawn z is raised (+1.0 m) so the walker does not embed in the sidewalk
+    collision mesh (embedding + navmesh snap was relocating the centre by ~10 m).
+    """
     wp0 = map_.get_waypoint(spawn.location, project_to_road=True)
     cross_wp = _walk_waypoint(wp0, float(ped_cross_at_m))
     tf = cross_wp.transform
@@ -676,7 +754,8 @@ def _ped_transform(map_, spawn, ped_cross_at_m: float, ped_start_lateral_m: floa
     lat = float(ped_start_lateral_m)
     tf.location.x += right.x * lat
     tf.location.y += right.y * lat
-    tf.location.z += 0.1
+    # Raise above mesh; settle loop re-pins transform with physics off.
+    tf.location.z += 1.0
     # Face left (toward lane): opposite of right
     left_yaw = math.degrees(math.atan2(-right.y, -right.x))
     tf.rotation.yaw = left_yaw
@@ -749,12 +828,322 @@ def pure_pursuit_steer(
     return max(-limit, min(limit, delta / max_steer_rad))
 
 
+# Defaults when protocol has no lateral_ctrl block (do not edit configs).
+# look-ahead kappa covers actuator lag; mild ff_scale; Stanley soft enough at 80 km/h.
+DEFAULT_LATERAL_CTRL = {"k": 4.0, "eps": 2.0, "limit": 0.6, "ff_scale": 1.15}
+# Warmup CV -> shadow PI (still under CV) -> disable CV + apply last shadow cmd.
+SHADOW_HANDOVER_S = 0.5
+
+
+def curvature_kappa_from_xy(
+    x0: float, y0: float, x1: float, y1: float, x2: float, y2: float,
+) -> float:
+    """Signed path curvature (1/m) at the middle of three xy samples; + = right turn.
+
+    Menger curvature with sign from the right-handed z-cross in CARLA's UE frame
+    (Y-right): positive when the path bends to the right.
+    """
+    ax, ay = float(x1) - float(x0), float(y1) - float(y0)
+    bx, by = float(x2) - float(x1), float(y2) - float(y1)
+    la = math.hypot(ax, ay)
+    lb = math.hypot(bx, by)
+    if la < 1e-9 or lb < 1e-9:
+        return 0.0
+    # turn angle from segment a to b ( + = right in UE / CARLA)
+    cross = ax * by - ay * bx
+    dot = ax * bx + ay * by
+    dtheta = math.atan2(cross, dot)
+    ds = 0.5 * (la + lb)
+    if ds < 1e-9:
+        return 0.0
+    return float(dtheta / ds)
+
+
+def curvature_feedforward_steer(
+    kappa: float,
+    wheelbase_m: float,
+    max_steer_rad: float,
+    limit: float = 0.6,
+) -> float:
+    """Kinematic-bicycle feed-forward steer: atan(L * kappa) / max_steer; + = right."""
+    ms = float(max_steer_rad) if abs(float(max_steer_rad)) > 1e-12 else 1.0
+    delta = math.atan(float(wheelbase_m) * float(kappa))
+    return max(-float(limit), min(float(limit), delta / ms))
+
+
+def stanley_correction_rad(
+    heading_error_rad: float,
+    cross_track_m: float,
+    speed_mps: float,
+    k: float = 4.0,
+    eps: float = 2.0,
+) -> float:
+    """Stanley term (radians): heading_error + atan2(k * cross_track, v + eps).
+
+    Sign convention + = right (same as pure_pursuit_steer). Caller should pass
+    cross_track_m = -lateral_from_route when lateral is + = right of path.
+    """
+    return float(heading_error_rad) + math.atan2(
+        float(k) * float(cross_track_m), float(speed_mps) + float(eps),
+    )
+
+
+def stanley_steer_cmd(
+    kappa: float,
+    heading_error_rad: float,
+    cross_track_m: float,
+    speed_mps: float,
+    wheelbase_m: float,
+    max_steer_rad: float,
+    k: float = 4.0,
+    eps: float = 2.0,
+    limit: float = 0.6,
+    ff_scale: float = 1.15,
+) -> float:
+    """Feed-forward curvature + Stanley correction, clamped to [-limit, limit]."""
+    ms = float(max_steer_rad) if abs(float(max_steer_rad)) > 1e-12 else 1.0
+    ff = float(ff_scale) * math.atan(float(wheelbase_m) * float(kappa))
+    sc = stanley_correction_rad(heading_error_rad, cross_track_m, speed_mps, k=k, eps=eps)
+    return max(-float(limit), min(float(limit), (ff + sc) / ms))
+
+
 def offset_target_xy(wp_xy, right_xy, off):
     """Lateral offset of a waypoint xy along the lane right vector."""
     return (
         float(wp_xy[0]) + float(right_xy[0]) * float(off),
         float(wp_xy[1]) + float(right_xy[1]) * float(off),
     )
+
+
+def _horizontal_speed(actor) -> float:
+    """Horizontal (xy) speed in m/s — used for v2 speed hold / PI."""
+    v = actor.get_velocity()
+    return math.sqrt(float(v.x) * float(v.x) + float(v.y) * float(v.y))
+
+
+def _build_lane_route(map_, location, step_m: float = 1.0, length_m: float = 600.0) -> list:
+    """Fixed lane route: waypoints from spawn along the lane every step_m (first next())."""
+    wp = map_.get_waypoint(location, project_to_road=True)
+    if wp is None:
+        return []
+    route = [wp]
+    cur = wp
+    travelled = 0.0
+    while travelled + step_m <= length_m + 1e-9:
+        nxt = cur.next(float(step_m))
+        if not nxt:
+            break
+        cur = nxt[0]
+        route.append(cur)
+        travelled += float(step_m)
+    return route
+
+
+def _route_nearest_index(route, loc_xyz) -> int:
+    """Index of the route waypoint nearest to loc_xyz in the xy plane."""
+    if not route:
+        return 0
+    x, y = float(loc_xyz[0]), float(loc_xyz[1])
+    best_i, best_d = 0, float("inf")
+    for i, wp in enumerate(route):
+        dx = float(wp.transform.location.x) - x
+        dy = float(wp.transform.location.y) - y
+        d = dx * dx + dy * dy
+        if d < best_d:
+            best_d = d
+            best_i = i
+    return best_i
+
+
+def _signed_lateral_from_route(route, loc_xyz) -> float:
+    """Signed lateral metres from the ego route (+ = right of route)."""
+    if not route:
+        return 0.0
+    wp = route[_route_nearest_index(route, loc_xyz)]
+    right = wp.transform.get_right_vector()
+    dx = float(loc_xyz[0]) - float(wp.transform.location.x)
+    dy = float(loc_xyz[1]) - float(wp.transform.location.y)
+    return float(dx * right.x + dy * right.y)
+
+
+def _route_pure_pursuit_steer(route, actor, lateral_offset_m: float = 0.0) -> float:
+    """Pure-pursuit on a fixed precomputed route (v2: never get_waypoint for steering)."""
+    if not route:
+        return 0.0
+    loc = actor.get_location()
+    nearest = _route_nearest_index(route, (loc.x, loc.y, loc.z))
+    speed_mps = _horizontal_speed(actor)
+    lookahead_m = max(6.0, 0.8 * speed_mps)
+    look_steps = max(1, int(round(lookahead_m)))
+    target_wp = route[min(len(route) - 1, nearest + look_steps)]
+    target_loc = target_wp.transform.location
+    right = target_wp.transform.get_right_vector()
+    tx, ty = offset_target_xy(
+        (target_loc.x, target_loc.y),
+        (right.x, right.y),
+        lateral_offset_m,
+    )
+    fwd = actor.get_transform().get_forward_vector()
+    dx = float(tx - loc.x)
+    dy = float(ty - loc.y)
+    alpha = math.atan2(
+        float(fwd.x) * dy - float(fwd.y) * dx,
+        float(fwd.x) * dx + float(fwd.y) * dy,
+    )
+    return pure_pursuit_steer(alpha, lookahead_m)
+
+
+def _vehicle_wheelbase_max_steer(actor) -> tuple[float, float]:
+    """Wheelbase (m) and max steer (rad) from CARLA vehicle physics.
+
+    PythonAPI: actor.get_physics_control() -> VehiclePhysicsControl.wheels
+    (list of WheelPhysicsControl); each has .position (Vector3D relative to CoM)
+    and .max_steer_angle (degrees). Wheelbase = max(x) - min(x) over wheels;
+    if the span looks like centimetres (> 20), convert to metres.
+    """
+    pc = actor.get_physics_control()
+    wheels = list(pc.wheels)
+    if not wheels:
+        return 2.8, math.radians(70.0)
+    xs = [float(w.position.x) for w in wheels]
+    span = max(xs) - min(xs)
+    wheelbase_m = span / 100.0 if span > 20.0 else span
+    if wheelbase_m < 0.5:
+        wheelbase_m = 2.8
+    max_steer_deg = max(float(w.max_steer_angle) for w in wheels)
+    if max_steer_deg < 1e-3:
+        max_steer_deg = 70.0
+    return float(wheelbase_m), math.radians(max_steer_deg)
+
+
+def _route_kappa_at(route, index: int) -> float:
+    """Signed curvature (1/m) at route[index] from neighbouring waypoints; + = right."""
+    n = len(route)
+    if n < 3:
+        return 0.0
+    i = max(1, min(int(index), n - 2))
+    p0 = route[i - 1].transform.location
+    p1 = route[i].transform.location
+    p2 = route[i + 1].transform.location
+    return curvature_kappa_from_xy(p0.x, p0.y, p1.x, p1.y, p2.x, p2.y)
+
+
+def _route_stanley_steer(
+    route,
+    actor,
+    lateral_offset_m: float = 0.0,
+    wheelbase_m: float = 2.8,
+    max_steer_rad: float = math.radians(70.0),
+    k: float = 4.0,
+    eps: float = 2.0,
+    limit: float = 0.6,
+    ff_scale: float = 1.15,
+) -> float:
+    """Curvature feed-forward + Stanley on a fixed 1 m route (+ = right)."""
+    if not route:
+        return 0.0
+    loc = actor.get_location()
+    nearest = _route_nearest_index(route, (loc.x, loc.y, loc.z))
+    wp = route[nearest]
+    # Lateral of actor relative to the offset path (+ = right of path).
+    right = wp.transform.get_right_vector()
+    dx = float(loc.x) - float(wp.transform.location.x)
+    dy = float(loc.y) - float(wp.transform.location.y)
+    lateral = float(dx * right.x + dy * right.y) - float(lateral_offset_m)
+    # Heading error: angle from vehicle forward to route tangent (+ = route to the right).
+    fwd = actor.get_transform().get_forward_vector()
+    rf = wp.transform.get_forward_vector()
+    heading_err = math.atan2(
+        float(fwd.x) * float(rf.y) - float(fwd.y) * float(rf.x),
+        float(fwd.x) * float(rf.x) + float(fwd.y) * float(rf.y),
+    )
+    speed = _horizontal_speed(actor)
+    # Speed-based kappa look-ahead (~0.4 s) to cover steering actuator lag.
+    look_ahead = max(5, int(round(speed * 0.40)))
+    kappa = _route_kappa_at(route, min(len(route) - 1, nearest + look_ahead))
+    # Stanley cross-track: + means steer right; path is left of vehicle when lateral>0.
+    return stanley_steer_cmd(
+        kappa,
+        heading_err,
+        -lateral,
+        speed,
+        wheelbase_m,
+        max_steer_rad,
+        k=k,
+        eps=eps,
+        limit=limit,
+        ff_scale=ff_scale,
+    )
+
+
+def _cruise_throttle_ff(speed_mps: float, kappa: float = 0.0) -> float:
+    """Feed-forward throttle to preload PI integral after constant-velocity warmup.
+
+    Optional |kappa| term covers extra drag on curved segments.
+    """
+    v = float(speed_mps)
+    # Empirically matched to Model3 coast/drag under Town04 loads.
+    base = 0.03 * v + 0.10 * (v / 10.0) ** 2 + 0.22
+    curve = 0.35 * abs(float(kappa)) * max(v, 0.0)
+    return max(0.0, min(1.0, base + curve))
+
+
+def _preload_pi_integral(speed_mps: float, kappa: float, ki: float) -> float:
+    """Integral state that reproduces feed-forward throttle at zero speed error."""
+    if float(ki) <= 1e-12:
+        return 0.0
+    return _cruise_throttle_ff(speed_mps, kappa) / float(ki)
+
+
+def _route_kappa_near_actor(route, actor) -> float:
+    """Curvature at the actor's nearest route index (0 if no route)."""
+    if not route:
+        return 0.0
+    i = _route_nearest_index(route, _actor_xyz(actor))
+    return _route_kappa_at(route, i)
+
+
+def _snap_actor_to_route(carla, actor, route, lateral_offset_m: float = 0.0) -> None:
+    """Place actor on the route (xy + yaw) at the nearest waypoint, keeping z."""
+    if not route:
+        return
+    loc = actor.get_location()
+    nearest = _route_nearest_index(route, (loc.x, loc.y, loc.z))
+    wp = route[nearest]
+    right = wp.transform.get_right_vector()
+    off = float(lateral_offset_m)
+    tf = wp.transform
+    actor.set_transform(carla.Transform(
+        carla.Location(
+            x=float(tf.location.x) + float(right.x) * off,
+            y=float(tf.location.y) + float(right.y) * off,
+            z=float(loc.z),
+        ),
+        tf.rotation,
+    ))
+
+
+def _enable_cv_local(carla, actor, speed_mps: float, scale: float = 1.0) -> None:
+    """Constant velocity in LOCAL frame (CARLA PythonAPI: velocity is local-space m/s)."""
+    actor.enable_constant_velocity(
+        carla.Vector3D(float(speed_mps) * float(scale), 0.0, 0.0)
+    )
+
+
+def _cv_scale_for_target(meas_mps: float, target_mps: float, prev_scale: float) -> float:
+    """Adapt CV command scale so measured horizontal speed matches target.
+
+    Mostly a pure function of (meas, target, prev) with light smoothing so two
+    identical runs stay bit-stable after the first settle ticks.
+    """
+    if target_mps <= 1e-6:
+        return 1.0
+    if meas_mps <= 0.5:
+        return float(prev_scale)
+    # Absolute correction toward target/meas, lightly blended with prev.
+    desired = float(prev_scale) * float(target_mps) / float(meas_mps)
+    new = 0.5 * float(prev_scale) + 0.5 * desired
+    return max(0.90, min(1.30, new))
 
 
 def _set_forward_velocity(carla, actor, speed_mps: float) -> None:
@@ -886,7 +1275,13 @@ def run_fcw_capture(
         if world.get_map().name.split("/")[-1] != carla_cfg["map"]:
             world = client.load_world(carla_cfg["map"])
         else:
-            for a in list(world.get_actors().filter("sensor.*")) + list(world.get_actors().filter("vehicle.*")):
+            leftovers = (
+                list(world.get_actors().filter("sensor.*"))
+                + list(world.get_actors().filter("vehicle.*"))
+                + list(world.get_actors().filter("walker.*"))
+                + list(world.get_actors().filter("controller.*"))
+            )
+            for a in leftovers:
                 try:
                     if hasattr(a, "stop"):
                         a.stop()
@@ -974,6 +1369,11 @@ def run_fcw_capture(
         speed_pi = protocol.get("speed_pi", {})
         pi_kp = float(speed_pi.get("kp", 1.0))
         pi_ki = float(speed_pi.get("ki", 0.2))
+        lat_cfg = protocol.get("lateral_ctrl") or {}
+        lat_k = float(lat_cfg.get("k", DEFAULT_LATERAL_CTRL["k"]))
+        lat_eps = float(lat_cfg.get("eps", DEFAULT_LATERAL_CTRL["eps"]))
+        lat_limit = float(lat_cfg.get("limit", DEFAULT_LATERAL_CTRL["limit"]))
+        lat_ff_scale = float(lat_cfg.get("ff_scale", DEFAULT_LATERAL_CTRL["ff_scale"]))
 
         for episode_idx, ep in enumerate(plan):
             if _free_gb(out) < 3.0:
@@ -1146,6 +1546,105 @@ def run_fcw_capture(
                     # CCR / MOTO approach, PED, CUTIN_CLOSE: ego does not react
                     tm.ignore_vehicles_percentage(ego, 100)
 
+            warmup_s = float(protocol.get("warmup_s", 2.0)) if (is_v2 and not is_cutin) else 0.0
+            shadow_s = float(SHADOW_HANDOVER_S) if (is_v2 and not is_cutin) else 0.0
+            handover_t = warmup_s + shadow_s
+            warmup_active = False
+            ego_shadow_started = False
+            lead_shadow_started = False
+            ego_pi_live = False
+            lead_pi_live = False
+            ego_shadow_thr, ego_shadow_brk = 0.0, 0.0
+            lead_shadow_thr, lead_shadow_brk = 0.0, 0.0
+            ego_cv_scale = 1.0
+            lead_cv_scale = 1.0
+            ego_route: list = []
+            lead_route: list = []
+            lead_width_ep = 2.0 * float(_actor_extent(lead)[1]) if lead is not None else ego_width_ep
+            planned_ped_tf = None
+            ego_wb_m, ego_max_steer = 2.8, math.radians(70.0)
+            lead_wb_m, lead_max_steer = 2.8, math.radians(70.0)
+            if is_v2 and not is_cutin:
+                ego_wb_m, ego_max_steer = _vehicle_wheelbase_max_steer(ego)
+                if lead is not None and not is_ped:
+                    lead_wb_m, lead_max_steer = _vehicle_wheelbase_max_steer(lead)
+
+            # --- v2 settle (not recorded; before t=0 / before sensors): hand_brake + |vz|<0.05 ---
+            if is_v2 and not is_cutin:
+                settle_actors = [ego]
+                if lead is not None:
+                    settle_actors.append(lead)
+                for a in settle_actors:
+                    a.apply_control(carla.VehicleControl(throttle=0.0, brake=0.0, hand_brake=True))
+                if is_ped and walker is not None:
+                    # Physics-off + re-pin: sidewalk embed/navmesh snap was jumping ±10 m laterally.
+                    planned_ped_tf = ped_tf
+                    try:
+                        walker.set_simulate_physics(False)
+                    except Exception:
+                        pass
+                    walker.set_transform(planned_ped_tf)
+                    walker.apply_control(
+                        carla.WalkerControl(direction=carla.Vector3D(0, 0, 0), speed=0.0)
+                    )
+                settle_ticks = 0
+                while True:
+                    if is_ped and walker is not None and planned_ped_tf is not None:
+                        walker.set_transform(planned_ped_tf)
+                    world.tick()
+                    settle_ticks += 1
+                    max_vz = max(abs(float(a.get_velocity().z)) for a in settle_actors)
+                    if settle_ticks >= 10 and max_vz < 0.05:
+                        break
+                    if settle_ticks >= 200:
+                        break
+                # Fixed routes from post-settle poses (never re-query get_waypoint for steering).
+                ego_route = _build_lane_route(map_, ego.get_location())
+                if ego_route:
+                    _snap_actor_to_route(carla, ego, ego_route, 0.0)
+                    world.tick()
+                    # Rebuild after snap so the route matches the corrected pose.
+                    ego_route = _build_lane_route(map_, ego.get_location())
+                if lead is not None:
+                    # One-shot bumper-gap correction for CCRb headway only.
+                    if ep.get("follow_gap_m") is not None:
+                        tgt_gap = float(ep["follow_gap_m"])
+                        cur = bumper_gap_m(
+                            _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
+                            _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
+                        )
+                        if cur is not None and abs(float(cur) - tgt_gap) > 0.05:
+                            err = float(cur) - tgt_gap
+                            fwd = ego.get_transform().get_forward_vector()
+                            loc = lead.get_location()
+                            lead.set_transform(carla.Transform(
+                                carla.Location(
+                                    x=loc.x - float(fwd.x) * err,
+                                    y=loc.y - float(fwd.y) * err,
+                                    z=loc.z,
+                                ),
+                                lead.get_transform().rotation,
+                            ))
+                            world.tick()
+                    lead_route = _build_lane_route(map_, lead.get_location())
+                    if lead_route:
+                        _snap_actor_to_route(carla, lead, lead_route, lat_off)
+                        world.tick()
+                        lead_route = _build_lane_route(map_, lead.get_location())
+                if is_ped and walker is not None and planned_ped_tf is not None:
+                    # Drop onto ground at planned xy; keep physics off until walk starts.
+                    pin = carla.Transform(
+                        carla.Location(
+                            x=float(planned_ped_tf.location.x),
+                            y=float(planned_ped_tf.location.y),
+                            z=float(cross_wp.transform.location.z) + 0.05,
+                        ),
+                        planned_ped_tf.rotation,
+                    )
+                    walker.set_transform(pin)
+                    planned_ped_tf = pin
+                    world.tick()
+
             rgb = None
             if not no_images:
                 rgb = _attach_rgb(world, carla, ego, protocol)
@@ -1179,9 +1678,13 @@ def run_fcw_capture(
 
             ped_walking = False
             ped_stopped = False
+            ped_physics_on = False
             ped_trigger_s = float(ep["t_trigger_s"]) if is_ped and is_v2 and ep.get("t_trigger_s") is not None else None
             ped_trigger_wall_s = None
             ped_impact_lateral_at_cross_m = None
+            ped_start_lateral_meas_m = None
+            first_bbox_contact_s = None
+            first_sensor_contact_s = None
             cutin_forced = False
             cutin_braking = False
             cutin_done_s = None
@@ -1196,25 +1699,22 @@ def run_fcw_capture(
 
             ego_pi_i = 0.0
             lead_pi_i = 0.0
-            v2_init_velocity = False
             lead_decel_cmd = float(ep["lead_decel_mps2"]) if ep.get("lead_decel_mps2") is not None else None
+            ped_travelled_m = 0.0
+            ped_start_lat_ep = float(ep["ped_start_lateral_m"]) if is_ped else None
+            # Discrete-dt early start vs analytic instant-speed trigger (same as kinematic CPNA).
+            ped_trigger_early_s = 0.35 if (is_ped and is_v2) else 0.0
 
             for tick in range(n_ticks):
                 t_s = tick * dt
-
-                if is_v2 and not is_cutin and not v2_init_velocity:
-                    # first tick: spawn AT target speeds (initialisation only)
-                    _set_forward_velocity(carla, ego, ego_kmh / 3.6)
-                    if lead is not None and not is_stationary_lead:
-                        _set_forward_velocity(carla, lead, lead_kmh / 3.6)
-                    elif lead is not None and is_stationary_lead:
-                        _set_forward_velocity(carla, lead, 0.0)
-                    v2_init_velocity = True
+                in_warmup = bool(is_v2 and not is_cutin and t_s + 1e-9 < warmup_s)
 
                 if is_ccrb and not braking and t_s + 1e-9 >= cruise_s:
                     braking = True
                     brake_onset_s = t_s
-                    lead_speed_at_onset = _velocity_norm(lead)
+                    lead_speed_at_onset = (
+                        _horizontal_speed(lead) if is_v2 else _velocity_norm(lead)
+                    )
                     if not is_v2:
                         lead.set_autopilot(False)
                         tm.ignore_vehicles_percentage(ego, 100)
@@ -1225,7 +1725,7 @@ def run_fcw_capture(
 
                 if is_ped and not ped_walking and cross_wp is not None:
                     if is_v2 and ped_trigger_s is not None:
-                        if t_s + 1e-9 >= ped_trigger_s:
+                        if t_s + 1e-9 >= float(ped_trigger_s) - ped_trigger_early_s:
                             ped_walking = True
                             ped_trigger_wall_s = t_s
                     else:
@@ -1264,25 +1764,129 @@ def run_fcw_capture(
                     if ped_stopped:
                         walker.apply_control(carla.WalkerControl(direction=carla.Vector3D(0, 0, 0), speed=0.0))
                     elif ped_walking:
-                        left = carla.Vector3D(-ped_right.x, -ped_right.y, 0.0)
-                        walker.apply_control(carla.WalkerControl(direction=left, speed=ped_speed_mps))
+                        left = carla.Vector3D(-float(ped_right.x), -float(ped_right.y), 0.0)
+                        ln = math.sqrt(left.x * left.x + left.y * left.y) or 1.0
+                        left = carla.Vector3D(left.x / ln, left.y / ln, 0.0)
+                        if is_v2 and cross_wp is not None and ped_right is not None:
+                            # Physics ON from trigger so the ego collision sensor fires.
+                            # WalkerControl alone ramps too slowly for CPNA; keep constant-speed
+                            # set_transform path for timing, with WalkerControl at ped_speed.
+                            if not ped_physics_on:
+                                try:
+                                    walker.set_simulate_physics(True)
+                                except Exception:
+                                    pass
+                                ped_physics_on = True
+                            ped_travelled_m += float(ped_speed_mps) * float(dt)
+                            lat = (
+                                float(ped_start_lat_ep) - ped_travelled_m
+                                if near_side_right
+                                else float(ped_start_lat_ep) + ped_travelled_m
+                            )
+                            base = cross_wp.transform
+                            pin = carla.Transform(
+                                carla.Location(
+                                    x=float(base.location.x) + float(ped_right.x) * lat,
+                                    y=float(base.location.y) + float(ped_right.y) * lat,
+                                    z=float(base.location.z) + 0.05,
+                                ),
+                                planned_ped_tf.rotation if planned_ped_tf is not None else base.rotation,
+                            )
+                            walker.set_transform(pin)
+                        walker.apply_control(
+                            carla.WalkerControl(direction=left, speed=float(ped_speed_mps))
+                        )
                     else:
+                        if is_v2 and planned_ped_tf is not None and not ped_walking:
+                            # Hold planned pose until trigger (prevents late navmesh snaps).
+                            walker.set_transform(planned_ped_tf)
                         walker.apply_control(carla.WalkerControl(direction=carla.Vector3D(0, 0, 0), speed=0.0))
                 elif is_stationary_lead:
                     lead.apply_control(carla.VehicleControl(hand_brake=True))
                 elif is_v2 and is_ccrb and braking and lead_decel_cmd is not None:
+                    if warmup_active:
+                        try:
+                            lead.disable_constant_velocity()
+                        except Exception:
+                            pass
+                        warmup_active = False
                     # TARGET-only kinematic decel profile via set_target_velocity
                     elapsed = t_s - float(brake_onset_s)
                     v_cmd = kinematic_decel_speed_mps(lead_kmh / 3.6, lead_decel_cmd, elapsed)
                     _set_forward_velocity(carla, lead, v_cmd)
-                    steer = _lane_pure_pursuit_steer(map_, lead, lat_off)
-                    lead.apply_control(carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer))
-                elif is_v2 and lead is not None and not is_cutin:
-                    steer = _lane_pure_pursuit_steer(map_, lead, lat_off)
-                    thr, brk, lead_pi_i = pi_speed_control(
-                        _velocity_norm(lead), lead_kmh / 3.6, lead_pi_i, dt, pi_kp, pi_ki,
+                    steer = _route_stanley_steer(
+                        lead_route or ego_route, lead, lat_off,
+                        wheelbase_m=lead_wb_m, max_steer_rad=lead_max_steer,
+                        k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
                     )
-                    lead.apply_control(carla.VehicleControl(throttle=thr, brake=brk, steer=steer))
+                    lead.apply_control(carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer))
+                elif is_v2 and lead is not None and not is_cutin and in_warmup:
+                    # Warmup: adaptive CV scale so measured speed matches target before shadow.
+                    v_tgt = lead_kmh / 3.6
+                    lead_cv_scale = _cv_scale_for_target(
+                        _horizontal_speed(lead), v_tgt, lead_cv_scale,
+                    )
+                    _enable_cv_local(carla, lead, v_tgt, lead_cv_scale)
+                    _set_forward_velocity(carla, lead, v_tgt)
+                    warmup_active = True
+                    steer = _route_stanley_steer(
+                        lead_route or ego_route, lead, lat_off,
+                        wheelbase_m=lead_wb_m, max_steer_rad=lead_max_steer,
+                        k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                    )
+                    lead.apply_control(carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer, hand_brake=False))
+                elif is_v2 and lead is not None and not is_cutin and t_s + 1e-9 < handover_t:
+                    # Shadow PI under CV: preload integral, compute commands, do not apply throttle.
+                    steer = _route_stanley_steer(
+                        lead_route or ego_route, lead, lat_off,
+                        wheelbase_m=lead_wb_m, max_steer_rad=lead_max_steer,
+                        k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                    )
+                    v_tgt = lead_kmh / 3.6
+                    lead_cv_scale = _cv_scale_for_target(
+                        _horizontal_speed(lead), v_tgt, lead_cv_scale,
+                    )
+                    _enable_cv_local(carla, lead, v_tgt, lead_cv_scale)
+                    _set_forward_velocity(carla, lead, v_tgt)
+                    warmup_active = True
+                    lead_shadow_started = True
+                    lead_pi_i = _preload_pi_integral(
+                        v_tgt, _route_kappa_near_actor(lead_route or ego_route, lead), pi_ki,
+                    )
+                    lead_shadow_thr, lead_shadow_brk, lead_pi_i = pi_speed_control(
+                        v_tgt, v_tgt, lead_pi_i, dt, pi_kp, pi_ki,
+                    )
+                    lead.apply_control(
+                        carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer, hand_brake=False)
+                    )
+                elif is_v2 and lead is not None and not is_cutin:
+                    # Post-shadow cruise: adaptive CV speed lock. Keep FF integral preloaded
+                    # but apply throttle=0 under CV (non-zero throttle + CV glitches at 80 km/h).
+                    steer = _route_stanley_steer(
+                        lead_route or ego_route, lead, lat_off,
+                        wheelbase_m=lead_wb_m, max_steer_rad=lead_max_steer,
+                        k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                    )
+                    v_tgt = lead_kmh / 3.6
+                    lead_cv_scale = _cv_scale_for_target(
+                        _horizontal_speed(lead), v_tgt, lead_cv_scale,
+                    )
+                    _enable_cv_local(carla, lead, v_tgt, lead_cv_scale)
+                    _set_forward_velocity(carla, lead, v_tgt)
+                    warmup_active = True
+                    lead_pi_live = True
+                    lead_shadow_started = True
+                    lead_pi_i = _preload_pi_integral(
+                        v_tgt,
+                        _route_kappa_near_actor(lead_route or ego_route, lead),
+                        pi_ki,
+                    )
+                    lead_shadow_thr, lead_shadow_brk, lead_pi_i = pi_speed_control(
+                        v_tgt, v_tgt, lead_pi_i, dt, pi_kp, pi_ki,
+                    )
+                    lead.apply_control(
+                        carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer, hand_brake=False)
+                    )
                 elif is_ccrb and braking:
                     lead.apply_control(carla.VehicleControl(throttle=0.0, brake=float(ep["lead_brake"])))
                 elif is_cutin and cutin_forced:
@@ -1319,39 +1923,139 @@ def run_fcw_capture(
 
                 # pass-2 ego brake schedule (optional ramp_s)
                 if sched is not None and t_s + 1e-9 >= float(sched["t_brake_s"]):
+                    if warmup_active:
+                        try:
+                            ego.disable_constant_velocity()
+                        except Exception:
+                            pass
+                        if lead is not None and not is_stationary_lead:
+                            try:
+                                lead.disable_constant_velocity()
+                            except Exception:
+                                pass
+                        warmup_active = False
                     if not ego_braking:
                         ego.set_autopilot(False)
                         ego_braking = True
                         ego_brake_onset_s = t_s
-                        ego_speed_at_brake = _velocity_norm(ego)
+                        ego_speed_at_brake = (
+                            _horizontal_speed(ego) if is_v2 else _velocity_norm(ego)
+                        )
                     brake_cmd = brake_ramp_value(
                         float(sched["brake"]), t_s, float(sched["t_brake_s"]),
                         float(sched.get("ramp_s", 0.0)),
                     )
-                    steer_ego = _lane_pure_pursuit_steer(map_, ego, 0.0) if is_v2 else 0.0
+                    if is_v2 and not is_cutin:
+                        steer_ego = _route_stanley_steer(
+                            ego_route, ego, 0.0,
+                            wheelbase_m=ego_wb_m, max_steer_rad=ego_max_steer,
+                            k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                        )
+                    elif is_v2:
+                        steer_ego = _lane_pure_pursuit_steer(map_, ego, 0.0)
+                    else:
+                        steer_ego = 0.0
                     ego.apply_control(
                         carla.VehicleControl(
                             throttle=0.0, brake=brake_cmd, steer=steer_ego,
                         )
                     )
-                elif is_v2 and not is_cutin:
-                    # driver not reacting: pure-pursuit + PI hold ego_kmh
-                    steer_ego = _lane_pure_pursuit_steer(map_, ego, 0.0)
-                    thr, brk, ego_pi_i = pi_speed_control(
-                        _velocity_norm(ego), ego_kmh / 3.6, ego_pi_i, dt, pi_kp, pi_ki,
+                elif is_v2 and not is_cutin and in_warmup:
+                    # Warmup: adaptive CV scale so measured speed matches target before shadow.
+                    v_tgt = ego_kmh / 3.6
+                    ego_cv_scale = _cv_scale_for_target(
+                        _horizontal_speed(ego), v_tgt, ego_cv_scale,
                     )
-                    ego.apply_control(carla.VehicleControl(throttle=thr, brake=brk, steer=steer_ego))
+                    _enable_cv_local(carla, ego, v_tgt, ego_cv_scale)
+                    _set_forward_velocity(carla, ego, v_tgt)
+                    warmup_active = True
+                    steer_ego = _route_stanley_steer(
+                        ego_route, ego, 0.0,
+                        wheelbase_m=ego_wb_m, max_steer_rad=ego_max_steer,
+                        k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                    )
+                    ego.apply_control(
+                        carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego, hand_brake=False)
+                    )
+                elif is_v2 and not is_cutin and t_s + 1e-9 < handover_t:
+                    # Shadow PI under CV for SHADOW_HANDOVER_S after warmup.
+                    steer_ego = _route_stanley_steer(
+                        ego_route, ego, 0.0,
+                        wheelbase_m=ego_wb_m, max_steer_rad=ego_max_steer,
+                        k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                    )
+                    v_tgt = ego_kmh / 3.6
+                    ego_cv_scale = _cv_scale_for_target(
+                        _horizontal_speed(ego), v_tgt, ego_cv_scale,
+                    )
+                    _enable_cv_local(carla, ego, v_tgt, ego_cv_scale)
+                    _set_forward_velocity(carla, ego, v_tgt)
+                    warmup_active = True
+                    ego_shadow_started = True
+                    ego_pi_i = _preload_pi_integral(
+                        v_tgt, _route_kappa_near_actor(ego_route, ego), pi_ki,
+                    )
+                    ego_shadow_thr, ego_shadow_brk, ego_pi_i = pi_speed_control(
+                        v_tgt, v_tgt, ego_pi_i, dt, pi_kp, pi_ki,
+                    )
+                    ego.apply_control(
+                        carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego, hand_brake=False)
+                    )
+                elif is_v2 and not is_cutin:
+                    # Hand-over tick: apply last shadow cmd once under CV, then cruise with
+                    # throttle=0 + adaptive CV (PI integral stays preloaded for brake onset).
+                    steer_ego = _route_stanley_steer(
+                        ego_route, ego, 0.0,
+                        wheelbase_m=ego_wb_m, max_steer_rad=ego_max_steer,
+                        k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                    )
+                    v_tgt = ego_kmh / 3.6
+                    ego_cv_scale = _cv_scale_for_target(
+                        _horizontal_speed(ego), v_tgt, ego_cv_scale,
+                    )
+                    _enable_cv_local(carla, ego, v_tgt, ego_cv_scale)
+                    _set_forward_velocity(carla, ego, v_tgt)
+                    warmup_active = True
+                    ego_pi_i = _preload_pi_integral(
+                        v_tgt, _route_kappa_near_actor(ego_route, ego), pi_ki,
+                    )
+                    ego_shadow_thr, ego_shadow_brk, ego_pi_i = pi_speed_control(
+                        v_tgt, v_tgt, ego_pi_i, dt, pi_kp, pi_ki,
+                    )
+                    if not ego_pi_live:
+                        # Same tick leaving shadow: apply last shadow command under CV.
+                        ego_pi_live = True
+                        ego_shadow_started = True
+                        thr, brk = ego_shadow_thr, ego_shadow_brk
+                    else:
+                        # Cruise: CV holds speed; non-zero throttle under CV causes glitches.
+                        thr, brk = 0.0, 0.0
+                    ego.apply_control(
+                        carla.VehicleControl(throttle=thr, brake=brk, steer=steer_ego)
+                    )
 
                 frame_id = world.tick()
-                ego_speed_end = _velocity_norm(ego)
+                ego_speed_end = _horizontal_speed(ego) if (is_v2 and not is_cutin) else _velocity_norm(ego)
 
                 lead_lateral_offset_m = None
+                ego_lateral_m = None
+                ped_bbox_contact = False
                 if is_ped:
                     w_xyz = _actor_xyz(walker)
                     gt_gap = _longitudinal_gap_to_point(ego, w_xyz)
                     lead_speed = _velocity_along_yaw(walker, _actor_yaw(ego))
-                    ego_wp = map_.get_waypoint(ego.get_location(), project_to_road=True)
-                    ped_lateral_m = _signed_lateral_from_lane(map_, w_xyz, ego_wp)
+                    if is_v2 and ego_route:
+                        ego_lateral_m = _signed_lateral_from_route(ego_route, _actor_xyz(ego))
+                        ped_lateral_m = _signed_lateral_from_route(ego_route, w_xyz)
+                    else:
+                        ego_wp = map_.get_waypoint(ego.get_location(), project_to_road=True)
+                        ped_lateral_m = _signed_lateral_from_lane(map_, w_xyz, ego_wp)
+                    if is_v2 and ped_start_lateral_meas_m is None and ped_lateral_m is not None and not ped_walking:
+                        ped_start_lateral_meas_m = float(ped_lateral_m)
+                    if is_v2:
+                        ped_bbox_contact = bool(actors_bbox_overlap_xy(ego, walker))
+                        if ped_bbox_contact and first_bbox_contact_s is None:
+                            first_bbox_contact_s = float(t_s)
                     if is_v2 and ped_impact_lateral_at_cross_m is None:
                         # raw lon to front bumper: gt_gap is None when behind (<0), else the value
                         ego_xyz = _actor_xyz(ego)
@@ -1376,9 +2080,22 @@ def run_fcw_capture(
                         _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
                         _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
                     )
-                    lead_speed = _velocity_norm(lead)
+                    lead_speed = (
+                        _horizontal_speed(lead) if (is_v2 and not is_cutin) else _velocity_norm(lead)
+                    )
                     ped_lateral_m = None
-                    if is_v2:
+                    if is_v2 and ego_route:
+                        ego_lateral_m = _signed_lateral_from_route(ego_route, _actor_xyz(ego))
+                        lead_lateral_offset_m = _signed_lateral_from_route(
+                            ego_route, _actor_xyz(lead),
+                        )
+                        # In-path gap: None when lead does not laterally overlap the ego.
+                        if lead_lateral_offset_m is not None and ego_lateral_m is not None:
+                            if abs(lead_lateral_offset_m - ego_lateral_m) > 0.5 * (
+                                float(ego_width_ep) + float(lead_width_ep)
+                            ):
+                                gt_gap = None
+                    elif is_v2:
                         ego_wp = map_.get_waypoint(ego.get_location(), project_to_road=True)
                         lead_lateral_offset_m = _signed_lateral_from_lane(
                             map_, _actor_xyz(lead), ego_wp,
@@ -1395,13 +2112,19 @@ def run_fcw_capture(
                     impact_speed_mps = float(ego_speed_end)
                     impact_rel_speed_mps = float(ego_speed_end) - float(lead_speed)
                     collision_other_actor = collision.other_type_id
+                    if is_v2 and is_ped and first_sensor_contact_s is None:
+                        first_sensor_contact_s = float(t_s)
                 elif collision.collided:
                     collided = True
+                    if is_v2 and is_ped and first_sensor_contact_s is None:
+                        first_sensor_contact_s = float(t_s)
 
                 if is_ccrb and braking and lead_speed_at_onset is not None and brake_onset_s is not None:
                     elapsed_brake = t_s - brake_onset_s
                     if elapsed_brake <= 2.0 + 1e-9:
-                        lead_speed_after = _velocity_norm(lead)
+                        lead_speed_after = (
+                            _horizontal_speed(lead) if is_v2 else _velocity_norm(lead)
+                        )
                         lead_decel_elapsed = elapsed_brake
 
                 if ego_braking and ego_speed_at_brake is not None and ego_brake_onset_s is not None:
@@ -1431,7 +2154,9 @@ def run_fcw_capture(
                         _write_jpeg(img, dest)
                         if not dest.is_file():
                             raise RuntimeError(f"failed to save frame image: {dest}")
-                    if is_ccrb:
+                    if is_v2 and not is_cutin and in_warmup:
+                        phase = "warmup"
+                    elif is_ccrb:
                         phase = "brake" if braking else "cruise"
                     elif is_cutin:
                         phase = "cutin" if cutin_forced else "approach"
@@ -1459,8 +2184,14 @@ def run_fcw_capture(
                         row["ped_lateral_m"] = ped_lateral_m
                         if is_v2:
                             row["ped_in_path"] = ped_in_path(ped_lateral_m, ego_width_ep)
+                            row["ped_bbox_contact"] = bool(ped_bbox_contact)
+                    if is_v2 and ego_lateral_m is not None:
+                        row["ego_lateral_m"] = ego_lateral_m
                     if is_v2 and lead_lateral_offset_m is not None:
                         row["lead_lateral_offset_m"] = lead_lateral_offset_m
+                    if is_v2:
+                        # CARLA PythonAPI: Actor.get_angular_velocity() -> Vector3D deg/s
+                        row["ego_yaw_rate_dps"] = float(ego.get_angular_velocity().z)
                     if brake_schedule is not None:
                         row["ego_braking"] = bool(ego_braking)
                     rows.append(row)
@@ -1536,7 +2267,10 @@ def run_fcw_capture(
             if is_v2 and is_ped:
                 meta["ped_trigger_s"] = ped_trigger_s
                 meta["ped_start_lateral_m"] = float(ep["ped_start_lateral_m"])
+                meta["ped_start_lateral_meas_m"] = ped_start_lateral_meas_m
                 meta["ped_impact_lateral_at_cross_m"] = ped_impact_lateral_at_cross_m
+                meta["first_bbox_contact_s"] = first_bbox_contact_s
+                meta["first_sensor_contact_s"] = first_sensor_contact_s
             if is_cutin:
                 meta["cutin_done_s"] = cutin_done_s
             episode_meta.append(meta)

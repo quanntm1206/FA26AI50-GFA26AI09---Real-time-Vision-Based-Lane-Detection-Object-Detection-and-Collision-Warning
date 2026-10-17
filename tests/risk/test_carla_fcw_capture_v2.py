@@ -146,6 +146,29 @@ def test_ped_in_path(mod):
     assert mod.ped_in_path(1.31, 2.0) is False
 
 
+def test_oriented_bbox_overlap_xy(mod):
+    # Identical axis-aligned boxes overlap.
+    assert mod.oriented_bbox_overlap_xy(
+        (0.0, 0.0), 0.0, (1.0, 0.5),
+        (0.0, 0.0), 0.0, (1.0, 0.5),
+    )
+    # Separated along x.
+    assert not mod.oriented_bbox_overlap_xy(
+        (0.0, 0.0), 0.0, (1.0, 0.5),
+        (3.0, 0.0), 0.0, (1.0, 0.5),
+    )
+    # Touching edges still overlap (closed SAT).
+    assert mod.oriented_bbox_overlap_xy(
+        (0.0, 0.0), 0.0, (1.0, 0.5),
+        (2.0, 0.0), 0.0, (1.0, 0.5),
+    )
+    # Rotated 90 deg: same footprint, still overlaps neighbour.
+    assert mod.oriented_bbox_overlap_xy(
+        (0.0, 0.0), 0.0, (2.0, 0.5),
+        (0.0, 1.0), 90.0, (2.0, 0.5),
+    )
+
+
 def test_brake_schedule_ramp_s_default(mod):
     known = {"ep000_a"}
     ok = mod.parse_brake_schedule(
