@@ -1,0 +1,83 @@
+{
+ "camera": {
+  "width": 1280,
+  "height": 720,
+  "fov_deg": 90.0,
+  "mount_xyz_m": [
+   0.8,
+   0.0,
+   1.5
+  ],
+  "pitch_deg": -3.0
+ },
+ "ego_blueprint": "vehicle.tesla.model3",
+ "carla": {
+  "version": "0.9.16",
+  "map": "Town01",
+  "fixed_delta_seconds": 0.05,
+  "record_every_ticks": 2,
+  "seed": 4516
+ },
+ "route_skip_first": 0,
+ "apply_route_skip": true,
+ "spawn_take": 8,
+ "probe_chain_m": 150,
+ "probe_ahead_m": [
+  0,
+  75,
+  150
+ ],
+ "weathers": [
+  {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  {
+   "name": "ClearNight",
+   "adverse": true
+  }
+ ],
+ "scenarios": {
+  "PED": {
+   "ego_kmh": [
+    20,
+    30,
+    40,
+    50
+   ],
+   "ped_speed_kmh": 5,
+   "ped_cross_at_m": 60,
+   "impact_points": [
+    0.25,
+    0.5,
+    0.75
+   ],
+   "weathers": "both"
+  }
+ },
+ "lead_blueprints": [
+  "vehicle.dodge.charger_2020"
+ ],
+ "moto_blueprints": [
+  "vehicle.vespa.zx125"
+ ],
+ "walker_blueprints": [
+  "walker.pedestrian.0010",
+  "walker.pedestrian.0011"
+ ],
+ "schema": "quan-carla-crash-protocol-v2",
+ "status": "locked",
+ "date": "2026-10-17",
+ "parent_protocol": "crash_protocol_v2.json",
+ "role": "test (scored once)",
+ "note": "research in simulation; not a safety validation",
+ "capture_version": 2,
+ "ego_width_m": 2.1,
+ "lane_width_m": 3.5,
+ "ped_start_clearance_m": 2.0,
+ "ped_near_side_right": true,
+ "speed_pi": {
+  "kp": 1.0,
+  "ki": 0.2
+ }
+}

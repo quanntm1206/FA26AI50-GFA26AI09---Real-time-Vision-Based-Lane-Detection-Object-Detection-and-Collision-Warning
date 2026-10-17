@@ -1,0 +1,106 @@
+{
+ "camera": {
+  "width": 1280,
+  "height": 720,
+  "fov_deg": 90.0,
+  "mount_xyz_m": [
+   0.8,
+   0.0,
+   1.5
+  ],
+  "pitch_deg": -3.0
+ },
+ "ego_blueprint": "vehicle.tesla.model3",
+ "capture_version": 2,
+ "carla": {
+  "version": "0.9.16",
+  "map": "Town04",
+  "fixed_delta_seconds": 0.05,
+  "record_every_ticks": 2,
+  "seed": 4400
+ },
+ "route_skip_first": 4,
+ "apply_route_skip": true,
+ "spawn_take": 2,
+ "probe_chain_m": 450,
+ "ego_width_m": 2.1,
+ "speed_pi": {
+  "kp": 1.0,
+  "ki": 0.2
+ },
+ "weathers": [
+  {
+   "name": "ClearNoon",
+   "adverse": false
+  }
+ ],
+ "scenarios": {
+  "CCRs": {
+   "ego_kmh": [
+    30,
+    80
+   ],
+   "lead_kmh": 0,
+   "initial_gap_m": 100,
+   "overlaps": [
+    1.0,
+    0.5
+   ],
+   "weathers": "ClearNoon"
+  },
+  "CCRm": {
+   "ego_kmh": [
+    50
+   ],
+   "lead_kmh": 20,
+   "initial_gap_m": 60,
+   "overlaps": [
+    -0.5
+   ],
+   "weathers": "ClearNoon"
+  },
+  "CCRb": {
+   "ego_kmh": [
+    50
+   ],
+   "lead_kmh": 50,
+   "follow_gap_m": [
+    12
+   ],
+   "lead_decel_mps2": [
+    6
+   ],
+   "cruise_s": 10.0,
+   "overlaps": [
+    1.0
+   ],
+   "weathers": "ClearNoon"
+  },
+  "MOTO": {
+   "ego_kmh": [
+    30
+   ],
+   "lead_kmh": 0,
+   "initial_gap_m": 100,
+   "overlaps": [
+    0.5
+   ],
+   "weathers": "ClearNoon"
+  }
+ },
+ "lead_blueprints": [
+  "vehicle.dodge.charger_2020"
+ ],
+ "moto_blueprints": [
+  "vehicle.vespa.zx125"
+ ],
+ "walker_blueprints": [
+  "walker.pedestrian.0010"
+ ],
+ "schema": "quan-carla-crash-protocol-v2",
+ "status": "locked",
+ "date": "2026-10-17",
+ "parent_protocol": "crash_protocol_v2.json",
+ "role": "smoke (controller checks only, never scored)",
+ "note": "research in simulation; not a safety validation"
+}
