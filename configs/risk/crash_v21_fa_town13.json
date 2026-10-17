@@ -1,0 +1,96 @@
+{
+ "schema": "quan-carla-fa-protocol-v3.1",
+ "status": "locked",
+ "date": "2026-10-17",
+ "purpose": "Held-out FALSE-ALARM test for crash v2 (frozen rule lane+corridor-strict, E4 TTC<3.5 x2); same false definition as crash_protocol_v1",
+ "carla": {
+  "version": "0.9.16",
+  "map": "Town13",
+  "fixed_delta_seconds": 0.05,
+  "record_every_ticks": 2,
+  "seed": 4816
+ },
+ "route_skip_first": 0,
+ "camera": {
+  "width": 1280,
+  "height": 720,
+  "fov_deg": 90.0,
+  "mount_xyz_m": [
+   0.8,
+   0.0,
+   1.5
+  ],
+  "pitch_deg": -3.0
+ },
+ "ego_blueprint": "vehicle.tesla.model3",
+ "other_blueprints": [
+  "vehicle.seat.leon",
+  "vehicle.mercedes.coupe_2020",
+  "vehicle.ford.mustang",
+  "vehicle.bmw.grandtourer"
+ ],
+ "weathers": [
+  {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  {
+   "name": "CloudySunset",
+   "adverse": false
+  }
+ ],
+ "scenarios": {
+  "FOLLOW": {
+   "ego_kmh": [
+    50,
+    70
+   ],
+   "lead_kmh_profile": "lead TM autopilot at ego_kmh, speed target changes every 8 s between 80% and 105% of ego_kmh (seeded)",
+   "start_gap_m": [
+    20,
+    35
+   ],
+   "duration_s": 600
+  },
+  "CUTIN": {
+   "ego_kmh": [
+    50,
+    70
+   ],
+   "other_kmh_delta": [
+    5,
+    15
+   ],
+   "other_start": "adjacent lane, 10 m behind ego front bumper",
+   "lane_change_when_ahead_m": [
+    12,
+    20
+   ],
+   "duration_s": 30,
+   "note": "other is faster than ego, so the gap opens after the cut-in: no collision course"
+  },
+  "ADJPASS": {
+   "ego_kmh": [
+    60
+   ],
+   "other_kmh": [
+    30
+   ],
+   "other_start": "adjacent lane, 60 m ahead",
+   "duration_s": 30,
+   "note": "ego overtakes a slower car in the adjacent lane; nothing in the ego lane"
+  }
+ },
+ "episodes": "FOLLOW 2 speeds x 2 gaps x 2 weathers = 8 x 10 min (80 min); CUTIN 8 (4 min); ADJPASS 4 (2 min) -> ~86 min per map",
+ "ego_behaviour": "TM autopilot, no lane change, desired speed ego_kmh; ego does NOT ignore vehicles (keeps a safe gap like normal driving)",
+ "gt": {
+  "per frame": "episode, frame_id, t_s, scenario, gt_speed_mps, and for the nearest vehicle whose centre is within 1.8 m laterally of the ego lane centre line and ahead within 100 m: inpath_actor_id, lead_speed_mps, gt_gap_m (rear bumper minus ego front bumper, same helper as FCW capture); null fields when no such vehicle",
+  "gt_ttc": "gt_gap_m / (gt_speed - lead_speed) when closing > 0.3 m/s, else inf"
+ },
+ "stop": "duration_s, or ego collision (then episode flagged and excluded from FA counts, reported)",
+ "pipeline": "wt_khang_proto run_parallel.py --images <ep frames> --camera camera.json --source-fps 10 --profile v22_pkg10 --fcw-scale (runtime b05b34d)",
+ "scoring": "false = urgent onset (not frame) with GT in-path TTC >= 4 s, or no in-path vehicle, or not closing; first 2 s of each episode ignored; per 10 min with exact Poisson CI; scored once",
+ "one_shot": "captured once and scored once (held-out)",
+ "note": "offline research analysis in simulation; not a real-vehicle safety system",
+ "fallback": "if carla_fa_capture cannot run on Town13 in the smoke (semantic camera crash), use Town03 with the same scenarios (decided before any test capture)"
+}

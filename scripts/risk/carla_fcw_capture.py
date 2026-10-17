@@ -12,13 +12,21 @@ import argparse
 import importlib.util
 import json
 import math
+import sys
 import time
 from pathlib import Path
 
 _CAPTURE = Path(__file__).resolve().with_name("carla_safe_gap_capture.py")
 _spec = importlib.util.spec_from_file_location("carla_safe_gap_capture", _CAPTURE)
 _cap = importlib.util.module_from_spec(_spec)
+sys.modules.setdefault("carla_safe_gap_capture", _cap)
 _spec.loader.exec_module(_cap)
+
+_PURE = Path(__file__).resolve().with_name("carla_segment_pure.py")
+_pspec = importlib.util.spec_from_file_location("carla_segment_pure", _PURE)
+_pure = importlib.util.module_from_spec(_pspec)
+sys.modules["carla_segment_pure"] = _pure
+_pspec.loader.exec_module(_pure)
 
 _import_carla = _cap._import_carla
 _weather_by_name = _cap._weather_by_name
@@ -39,7 +47,11 @@ _free_gb = _cap._free_gb
 sha256_file = _cap.sha256_file
 _blueprint_short = _cap._blueprint_short
 
+select_start_segment = _pure.select_start_segment
+DEFAULT_EGO_START_OFFSET_M = _pure.DEFAULT_EGO_START_OFFSET_M
+
 NOTE = "offline research analysis in simulation; not a real-vehicle safety system"
+EPISODE_META_SIDECAR = "episode_meta.jsonl"
 
 
 def _scenario_weathers(protocol: dict, weather_spec: str) -> list[dict]:
@@ -668,10 +680,52 @@ def _attach_collision(world, carla, ego):
         try:
             sensor.other_type_id = event.other_actor.type_id
         except Exception:
-            sensor.other_type_id = None
+            sensor.other_type_id = "unknown"
+        if sensor.other_type_id is None:
+            sensor.other_type_id = "unknown"
 
     sensor.listen(_on_collision)
     return sensor
+
+
+def _spawn_from_start_segment(map_, carla, segment: dict, offset_m: float = DEFAULT_EGO_START_OFFSET_M):
+    """Ego start = segment start + offset_m along the same lane (protocol start_segments)."""
+    road_id = int(segment["road_id"])
+    lane_id = int(segment["lane_id"])
+    s0 = float(segment["s_start"])
+    wp = map_.get_waypoint_xodr(road_id, lane_id, s0)
+    if wp is None:
+        st = segment["start"]
+        wp = map_.get_waypoint(
+            carla.Location(x=float(st["x"]), y=float(st["y"]), z=float(st["z"])),
+            project_to_road=True,
+        )
+    if wp is None:
+        raise RuntimeError(
+            f"start_segments: cannot resolve waypoint road={road_id} lane={lane_id} s={s0}"
+        )
+    dest = _walk_waypoint(wp, float(offset_m))
+    tf = dest.transform
+    tf.location.z += 0.5
+    return tf
+
+
+def _load_episode_meta_sidecar(path: Path) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    if not path.is_file():
+        return out
+    with path.open(encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            meta = json.loads(line)
+            out[str(meta["name"])] = meta
+    return out
+
+
+def _append_episode_meta_sidecar(path: Path, meta: dict) -> None:
+    with path.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(meta, ensure_ascii=False) + "\n")
 
 
 def _lead_transform_ahead(map_, spawn, gap_m: float):
@@ -1257,6 +1311,8 @@ def run_fcw_capture(
     episode_meta = []
     n_frames = 0
     done_rows: dict[str, list[dict]] = {}
+    meta_sidecar_path = out / EPISODE_META_SIDECAR
+    sidecar_meta = _load_episode_meta_sidecar(meta_sidecar_path) if resume else {}
     if resume and frames_path.is_file():
         with frames_path.open(encoding="utf-8") as f:
             for line in f:
@@ -1298,13 +1354,6 @@ def run_fcw_capture(
         tm.set_synchronous_mode(True)
         tm.set_random_device_seed(int(carla_cfg["seed"]))
 
-        probe_chain_m = float(protocol.get("probe_chain_m", 450))
-        probe_ahead_m = protocol.get("probe_ahead_m", [0, 150, 300])
-        spawn_take = int(protocol.get("spawn_take", 4))
-
-        scored, _ = select_spawn_points(
-            world, carla, protocol, None, None, probe_chain_m=probe_chain_m,
-        )
         bp_lib = world.get_blueprint_library()
         ego_bp_id = str(protocol["ego_blueprint"])
         ego_bp = _require_blueprint(bp_lib, ego_bp_id)
@@ -1316,50 +1365,75 @@ def run_fcw_capture(
             plan = plan[: max_episodes]
         lead_bp_cache: dict[str, object] = {}
 
-        # road-fraction probe with temporary ego (no route_skip_first)
+        start_segments = protocol.get("start_segments")
         selected_spawns = []
-        skipped = 0
-        probe_report = {"candidates": [], "selected": []}
+        probe_report = {"candidates": [], "selected": [], "start_segments": bool(start_segments)}
         vehicle_bbox: dict[str, dict] = {}
         _extent_cache: dict[str, tuple] = {}
-        for road_id, lane_id, s, sp, wp in scored:
-            ego = world.spawn_actor(ego_bp, sp)
-            actors.append(ego)
-            if ego_bp_id not in vehicle_bbox:
-                vehicle_bbox[ego_bp_id] = _bbox_entry(ego)
-            sem = _attach_semantic(world, carla, ego, protocol)
-            actors.append(sem)
-            world.tick()
-            while not sem.queue.empty():
-                try:
-                    sem.queue.get_nowait()
-                except Exception:
-                    break
-            probe = _probe_spawn(
-                world, carla, ego, sem, world.get_map(), sp,
-                protocol["camera"]["mount_xyz_m"],
-                probe_ahead_m=probe_ahead_m,
-            )
-            probe_report["candidates"].append({
-                "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
-            })
-            sem.stop()
-            sem.destroy()
-            actors.remove(sem)
-            ego.destroy()
-            actors.remove(ego)
-            if probe["ok"] and protocol.get("apply_route_skip") and skipped < int(protocol.get("route_skip_first", 0)):
-                # v1/v2 protocols predate this flag: there route_skip_first was NOT applied (kept for reproducibility)
-                skipped += 1
-            elif probe["ok"]:
+
+        if start_segments:
+            # Protocol-provided proving-ground poses (capture_version 2); skip spawn-point probe.
+            if not isinstance(start_segments, list) or not start_segments:
+                raise RuntimeError("protocol start_segments must be a non-empty list")
+            map_probe = world.get_map()
+            for i, seg in enumerate(start_segments):
+                sp = _spawn_from_start_segment(map_probe, carla, seg)
                 selected_spawns.append(sp)
                 probe_report["selected"].append({
+                    "segment_id": seg.get("segment_id"),
+                    "road_id": seg.get("road_id"),
+                    "lane_id": seg.get("lane_id"),
+                    "s_start": seg.get("s_start"),
+                    "episode_mod_index": i,
+                })
+        else:
+            probe_chain_m = float(protocol.get("probe_chain_m", 450))
+            probe_ahead_m = protocol.get("probe_ahead_m", [0, 150, 300])
+            spawn_take = int(protocol.get("spawn_take", 4))
+
+            scored, _ = select_spawn_points(
+                world, carla, protocol, None, None, probe_chain_m=probe_chain_m,
+            )
+            # road-fraction probe with temporary ego (no route_skip_first)
+            skipped = 0
+            for road_id, lane_id, s, sp, wp in scored:
+                ego = world.spawn_actor(ego_bp, sp)
+                actors.append(ego)
+                if ego_bp_id not in vehicle_bbox:
+                    vehicle_bbox[ego_bp_id] = _bbox_entry(ego)
+                sem = _attach_semantic(world, carla, ego, protocol)
+                actors.append(sem)
+                world.tick()
+                while not sem.queue.empty():
+                    try:
+                        sem.queue.get_nowait()
+                    except Exception:
+                        break
+                probe = _probe_spawn(
+                    world, carla, ego, sem, world.get_map(), sp,
+                    protocol["camera"]["mount_xyz_m"],
+                    probe_ahead_m=probe_ahead_m,
+                )
+                probe_report["candidates"].append({
                     "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
                 })
-            if len(selected_spawns) >= spawn_take:
-                break
-        if not selected_spawns:
-            raise RuntimeError("no spawn points passed route_rule road-fraction probe")
+                sem.stop()
+                sem.destroy()
+                actors.remove(sem)
+                ego.destroy()
+                actors.remove(ego)
+                if probe["ok"] and protocol.get("apply_route_skip") and skipped < int(protocol.get("route_skip_first", 0)):
+                    # v1/v2 protocols predate this flag: there route_skip_first was NOT applied (kept for reproducibility)
+                    skipped += 1
+                elif probe["ok"]:
+                    selected_spawns.append(sp)
+                    probe_report["selected"].append({
+                        "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
+                    })
+                if len(selected_spawns) >= spawn_take:
+                    break
+            if not selected_spawns:
+                raise RuntimeError("no spawn points passed route_rule road-fraction probe")
 
         record_every = int(carla_cfg["record_every_ticks"])
         dt = float(carla_cfg["fixed_delta_seconds"])
@@ -1383,7 +1457,11 @@ def run_fcw_capture(
             lead_kmh = float(ep["lead_kmh"])
             lead_bp_id = ep["lead_blueprint"]
             scenario = ep["scenario"]
-            spawn = selected_spawns[episode_idx % len(selected_spawns)]
+            if start_segments:
+                seg = select_start_segment(start_segments, episode_idx)
+                spawn = _spawn_from_start_segment(world.get_map(), carla, seg)
+            else:
+                spawn = selected_spawns[episode_idx % len(selected_spawns)]
             ep_name = ep["episode"]
             is_ped = scenario == "PED"
             is_cutin = scenario == "CUTIN_CLOSE"
@@ -1413,17 +1491,25 @@ def run_fcw_capture(
                     vehicle_bbox[lead_bp_id] = _bbox_entry(tmp)
                     tmp.destroy()
                 n_frames += len(rows)
-                meta = {
-                    "name": ep_name,
-                    "scenario": scenario,
-                    "n_frames": len(rows),
-                    "collision": False,
-                    "min_gap_m": min((r["gt_gap_m"] for r in rows if r.get("gt_gap_m") is not None), default=None),
-                    "lead_decel_mps2": None,
-                    "ego_speed_at_end_mps": rows[-1]["gt_speed_mps"] if rows else None,
-                    "resumed_from_previous_run": True,
-                }
-                meta.update(_empty_brake_meta(sched))
+                if ep_name in sidecar_meta:
+                    meta = dict(sidecar_meta[ep_name])
+                    meta["resumed_from_previous_run"] = True
+                    meta["n_frames"] = len(rows)
+                else:
+                    # Legacy resume without sidecar: rebuild stub (collision_other_actor may be lost).
+                    meta = {
+                        "name": ep_name,
+                        "scenario": scenario,
+                        "n_frames": len(rows),
+                        "collision": False,
+                        "min_gap_m": min((r["gt_gap_m"] for r in rows if r.get("gt_gap_m") is not None), default=None),
+                        "lead_decel_mps2": None,
+                        "ego_speed_at_end_mps": rows[-1]["gt_speed_mps"] if rows else None,
+                        "resumed_from_previous_run": True,
+                    }
+                    meta.update(_empty_brake_meta(sched))
+                if meta.get("collision") and meta.get("collision_other_actor") is None:
+                    meta["collision_other_actor"] = "unknown"
                 episode_meta.append(meta)
                 resumed.append(ep_name)
                 continue
@@ -2111,11 +2197,13 @@ def run_fcw_capture(
                     collided = True
                     impact_speed_mps = float(ego_speed_end)
                     impact_rel_speed_mps = float(ego_speed_end) - float(lead_speed)
-                    collision_other_actor = collision.other_type_id
+                    collision_other_actor = collision.other_type_id or "unknown"
                     if is_v2 and is_ped and first_sensor_contact_s is None:
                         first_sensor_contact_s = float(t_s)
                 elif collision.collided:
                     collided = True
+                    if collision_other_actor is None:
+                        collision_other_actor = collision.other_type_id or "unknown"
                     if is_v2 and is_ped and first_sensor_contact_s is None:
                         first_sensor_contact_s = float(t_s)
 
@@ -2243,6 +2331,8 @@ def run_fcw_capture(
                 for row in rows:
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
+            if collided and collision_other_actor is None:
+                collision_other_actor = "unknown"
             meta = {
                 "name": ep_name,
                 "scenario": scenario,
@@ -2273,7 +2363,12 @@ def run_fcw_capture(
                 meta["first_sensor_contact_s"] = first_sensor_contact_s
             if is_cutin:
                 meta["cutin_done_s"] = cutin_done_s
+            if start_segments:
+                meta["start_segment_id"] = select_start_segment(start_segments, episode_idx).get(
+                    "segment_id"
+                )
             episode_meta.append(meta)
+            _append_episode_meta_sidecar(meta_sidecar_path, meta)
 
             if rgb is not None:
                 rgb.stop()
