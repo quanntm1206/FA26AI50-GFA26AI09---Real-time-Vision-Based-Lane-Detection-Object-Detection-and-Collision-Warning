@@ -87,9 +87,10 @@ def _in_ncap_window(rows: list[dict], scenario: str, warmup_s: float) -> list[di
             t = float(row.get("t_s", 0.0))
             if t + 1e-12 < t0:
                 continue
-            out.append(row)
+            # Contact frame is exclusive: impact impulse drops ego speed below NCAP tol.
             if row.get("ped_bbox_contact"):
                 break
+            out.append(row)
         return out
     out = []
     for row in rows:

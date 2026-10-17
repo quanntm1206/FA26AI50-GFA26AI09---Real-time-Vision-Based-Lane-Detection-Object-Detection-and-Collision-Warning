@@ -139,6 +139,44 @@ def test_ped_cpna_trigger_and_lateral_start(mod):
     assert t75 == pytest.approx(0.5)
 
 
+def test_ped_v2_ego_preroll_shifts_short_triggers(mod):
+    """50 km/h CPNA with short t_trigger must preroll so walk starts after warmup+1."""
+    warmup_s = 2.0
+    frame_s = 0.1
+    # Analytic trigger before NCAP open -> positive preroll, target t = warmup+1+frame.
+    t_short = 1.75
+    preroll = mod.ped_v2_ego_preroll_m(50.0, t_short, warmup_s)
+    v = 50.0 / 3.6
+    assert preroll == pytest.approx(v * (warmup_s + 1.0 + frame_s - t_short))
+    # Long trigger already clears the window -> no preroll.
+    assert mod.ped_v2_ego_preroll_m(30.0, 5.0, warmup_s) == pytest.approx(0.0)
+
+
+def test_ped_v2_plan_applies_preroll_fields(mod):
+    proto = {
+        "capture_version": 2,
+        "warmup_s": 2.0,
+        "ego_width_m": 2.0,
+        "weathers": [{"name": "ClearNoon", "adverse": False}],
+        "walker_blueprints": ["walker.pedestrian.0001"],
+        "scenarios": {
+            "PED": {
+                "ego_kmh": [50],
+                "ped_speed_kmh": 5,
+                "ped_cross_at_m": 60,
+                "impact_points": [0.75],
+                "weathers": "ClearNoon",
+            },
+        },
+    }
+    plan = mod.build_fcw_plan(proto)
+    assert len(plan) == 1
+    ep = plan[0]
+    assert ep["ego_preroll_m"] > 0.0
+    assert ep["ped_cross_at_m"] == pytest.approx(60.0 + ep["ego_preroll_m"])
+    assert ep["t_trigger_s"] == pytest.approx(2.0 + 1.0 + 0.1)
+
+
 def test_ped_in_path(mod):
     assert mod.ped_in_path(0.0, 2.0) is True
     assert mod.ped_in_path(1.0, 2.0) is True  # = w/2

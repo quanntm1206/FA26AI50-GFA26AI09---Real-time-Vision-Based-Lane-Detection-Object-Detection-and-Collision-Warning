@@ -44,7 +44,7 @@
     50
    ],
    "ped_speed_kmh": 5,
-   "ped_cross_at_m": 60,
+   "ped_cross_at_m": 90,
    "impact_points": [
     0.25,
     0.5,
@@ -76,5 +76,6 @@
  "speed_pi": {
   "kp": 1.0,
   "ki": 0.2
- }
+ },
+ "amendment_4": "2026-10-17 before any PED test capture: ped_cross_at_m 60 -> 90 so the walker trigger is >= warm-up + 1 s at 50 km/h (3.9 s) without ego pre-roll"
 }

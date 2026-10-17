@@ -183,6 +183,35 @@ def ped_v2_trigger_time_s(
     return (float(ped_cross_at_m) - d_impact) / v_ego
 
 
+# Runtime starts the walker this many seconds before analytic t_trigger_s (discrete-dt).
+PED_TRIGGER_EARLY_S = 0.35
+
+
+def ped_v2_ego_preroll_m(
+    ego_kmh: float,
+    t_trigger_s: float,
+    warmup_s: float = 2.0,
+    *,
+    frame_s: float = 0.1,
+) -> float:
+    """Metres to start the ego further back so PED clears the Euro-NCAP window.
+
+    When analytic ``t_trigger_s`` would start the walker at/before ``warmup_s + 1.0``,
+    shift the ego origin back by ``v_ego * dt`` and lengthen ``ped_cross_at_m`` by the
+    same amount so crossing geometry is unchanged. Target walk start is one frame
+    after NCAP open (so amendment_1 ``phase==cross`` does not empty the window).
+    Preroll episodes use ``early_s=0`` at runtime (early start skewed CPNA by ~0.3 m).
+    """
+    ncap_t0 = float(warmup_s) + 1.0
+    target_trigger = ncap_t0 + float(frame_s)
+    if float(t_trigger_s) + 1e-12 >= target_trigger:
+        return 0.0
+    v_ego = float(ego_kmh) / 3.6
+    if v_ego <= 0.0:
+        raise ValueError("ego_kmh must be > 0")
+    return v_ego * (target_trigger - float(t_trigger_s))
+
+
 def ped_in_path(ped_lateral_m: float, ego_width_m: float, margin_m: float = 0.3) -> bool:
     """True when |lateral from ego centre| <= ego_width/2 + margin."""
     return abs(float(ped_lateral_m)) <= 0.5 * float(ego_width_m) + float(margin_m)
@@ -480,6 +509,7 @@ def _build_fcw_plan_v2(protocol: dict) -> list[dict]:
     ego_width_m = float(protocol.get("ego_width_m", 2.1))
     ped_clearance_m = float(protocol.get("ped_start_clearance_m", 2.0))
     near_side_right = bool(protocol.get("ped_near_side_right", True))
+    warmup_s = float(protocol.get("warmup_s", 2.0))
 
     for scenario_name, cfg in scenarios.items():
         weathers = _scenario_weathers(protocol, cfg["weathers"])
@@ -504,6 +534,13 @@ def _build_fcw_plan_v2(protocol: dict) -> list[dict]:
                         float(ego_kmh), ped_speed_kmh, ped_cross_at_m, start_lat,
                         impact_point, width, near_side_right,
                     )
+                    ego_preroll_m = ped_v2_ego_preroll_m(
+                        float(ego_kmh), float(t_trigger), warmup_s,
+                    )
+                    ped_cross_eff = float(ped_cross_at_m) + float(ego_preroll_m)
+                    if ego_preroll_m > 1e-12:
+                        # One frame after NCAP open; runtime early_s disabled for preroll.
+                        t_trigger = float(warmup_s) + 1.0 + 0.1
                     ip_pct = int(round(float(impact_point) * 100.0))
                     for bp_id in walkers:
                         for weather in weathers:
@@ -521,7 +558,8 @@ def _build_fcw_plan_v2(protocol: dict) -> list[dict]:
                                 "lead_blueprint": bp_id,
                                 "ped_speed_kmh": ped_speed_kmh,
                                 "ped_start_lateral_m": float(start_lat),
-                                "ped_cross_at_m": ped_cross_at_m,
+                                "ped_cross_at_m": float(ped_cross_eff),
+                                "ego_preroll_m": float(ego_preroll_m),
                                 "impact_point": float(impact_point),
                                 "impact_offset_m": 0.0,
                                 "d_impact_m": float(d_impact),
@@ -870,6 +908,34 @@ def _ped_transform(map_, spawn, ped_cross_at_m: float, ped_start_lateral_m: floa
     left_yaw = math.degrees(math.atan2(-right.y, -right.x))
     tf.rotation.yaw = left_yaw
     return tf, cross_wp, right
+
+
+def _spawn_walker(world, carla, bp, ped_tf):
+    """Spawn walker with z retries; CARLA occasionally collides at the planned pose."""
+    base_z = float(ped_tf.location.z)
+    last_err: Exception | None = None
+    for dz in (0.0, 0.5, 1.0, 1.5, 2.0, 3.0):
+        tf = carla.Transform(
+            carla.Location(
+                x=float(ped_tf.location.x),
+                y=float(ped_tf.location.y),
+                z=base_z + float(dz),
+            ),
+            ped_tf.rotation,
+        )
+        try:
+            walker = world.try_spawn_actor(bp, tf)
+        except Exception as exc:  # noqa: BLE001 — surface last CARLA spawn error
+            last_err = exc
+            walker = None
+        if walker is not None:
+            return walker
+        try:
+            return world.spawn_actor(bp, tf)
+        except Exception as exc:  # noqa: BLE001
+            last_err = exc
+        world.tick()
+    raise RuntimeError(f"walker spawn failed after z-retries: {last_err}")
 
 
 def _signed_lateral_from_lane(map_, loc_xyz, lane_wp) -> float:
@@ -1540,14 +1606,22 @@ def run_fcw_capture(
             lead_kmh = float(ep["lead_kmh"])
             lead_bp_id = ep["lead_blueprint"]
             scenario = ep["scenario"]
-            if start_segments:
-                seg = select_start_segment(start_segments, episode_idx)
-                spawn = _spawn_from_start_segment(world.get_map(), carla, seg)
-            else:
-                spawn = selected_spawns[episode_idx % len(selected_spawns)]
             ep_name = ep["episode"]
             is_ped = scenario == "PED"
             is_cutin = scenario == "CUTIN_CLOSE"
+            ego_preroll_m = float(ep.get("ego_preroll_m") or 0.0) if is_ped else 0.0
+            # Proving-ground (start_segments): shift ego back so the ped stays at the
+            # planned world cross. Probe-spawn maps (PED smoke Town01/02/05): keep the
+            # probed spawn (walking back left the lane on Town05) and rely on the
+            # lengthened ped_cross_at_m already stored in the plan + fixed t_trigger.
+            if start_segments:
+                ego_start_offset_m = DEFAULT_EGO_START_OFFSET_M - ego_preroll_m
+                seg = select_start_segment(start_segments, episode_idx)
+                spawn = _spawn_from_start_segment(
+                    world.get_map(), carla, seg, offset_m=ego_start_offset_m,
+                )
+            else:
+                spawn = selected_spawns[episode_idx % len(selected_spawns)]
             # braking-lead variant (CCRb / MOTO with follow_gap_m + lead_brake or v2 lead_decel)
             is_ccrb = ep.get("follow_gap_m") is not None and (
                 ep.get("lead_brake") is not None or ep.get("lead_decel_mps2") is not None
@@ -1623,10 +1697,10 @@ def run_fcw_capture(
                     ego = world.spawn_actor(ego_bp, spawn)
                     actors.append(ego)
                     _stream_warmup_ego(world, ego, spawn, lm_warmup)
-                    walker = world.spawn_actor(lead_bp, ped_tf)
+                    walker = _spawn_walker(world, carla, lead_bp, ped_tf)
                     actors.append(walker)
                 else:
-                    walker = world.spawn_actor(lead_bp, ped_tf)
+                    walker = _spawn_walker(world, carla, lead_bp, ped_tf)
                     ego = world.spawn_actor(ego_bp, spawn)
                     actors.extend([walker, ego])
                 hazard = walker
@@ -1865,6 +1939,14 @@ def run_fcw_capture(
                     planned_ped_tf = pin
                     world.tick()
 
+            # Pose after settle / before first moving tick (for start_pose check).
+            _tf0 = ego.get_transform()
+            start_pose_actual = [
+                float(_tf0.location.x),
+                float(_tf0.location.y),
+                float(_tf0.location.z),
+            ]
+
             rgb = None
             if not no_images:
                 rgb = _attach_rgb(world, carla, ego, protocol)
@@ -1923,7 +2005,11 @@ def run_fcw_capture(
             ped_travelled_m = 0.0
             ped_start_lat_ep = float(ep["ped_start_lateral_m"]) if is_ped else None
             # Discrete-dt early start vs analytic instant-speed trigger (same as kinematic CPNA).
-            ped_trigger_early_s = 0.35 if (is_ped and is_v2) else 0.0
+            # Disabled when ego_preroll_m > 0: early start was shifting CPNA impact by ~0.3 m.
+            if is_ped and is_v2 and float(ep.get("ego_preroll_m") or 0.0) <= 1e-12:
+                ped_trigger_early_s = float(PED_TRIGGER_EARLY_S)
+            else:
+                ped_trigger_early_s = 0.0
 
             for tick in range(n_ticks):
                 t_s = tick * dt
@@ -2499,6 +2585,8 @@ def run_fcw_capture(
                 meta["ped_impact_lateral_at_cross_m"] = ped_impact_lateral_at_cross_m
                 meta["first_bbox_contact_s"] = first_bbox_contact_s
                 meta["first_sensor_contact_s"] = first_sensor_contact_s
+                meta["ego_preroll_m"] = float(ep.get("ego_preroll_m") or 0.0)
+                meta["ped_cross_at_m"] = float(ep["ped_cross_at_m"])
             if is_cutin:
                 meta["cutin_done_s"] = cutin_done_s
             if start_segments:
@@ -2506,6 +2594,7 @@ def run_fcw_capture(
                     "segment_id"
                 )
             meta["ego_spawn_xyz"] = ego_spawn_xyz
+            meta["start_pose_actual"] = start_pose_actual
             episode_meta.append(meta)
             _append_episode_meta_sidecar(meta_sidecar_path, meta)
 
@@ -2521,6 +2610,9 @@ def run_fcw_capture(
                 actors.remove(hazard)
             ego.destroy()
             actors.remove(ego)
+            # Clear physics contacts before the next spawn (avoids flaky walker collisions).
+            for _ in range(5):
+                world.tick()
 
         camera = build_camera_profile(protocol)
         with (out / "camera.json").open("w", encoding="utf-8") as f:
