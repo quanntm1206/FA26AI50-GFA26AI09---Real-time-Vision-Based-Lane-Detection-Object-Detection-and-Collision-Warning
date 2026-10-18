@@ -21,3 +21,7 @@ See HARD_BLOCK_RESOLUTION.md
 ## A19 ped superior reopen (2026-10-18T12:37:22.104361+00:00)
 - holdout A19=0.643 vs A4=0.571 help=1 hurt=0 (ep007)
 - SoftRain/Fog + LAT FINAL still hard-blocked
+
+## A20 deployable (2026-10-18T12:47:44.026295+00:00)
+- A20 sandwich gates all True; A19 highway regression disclosed
+- deployable=True

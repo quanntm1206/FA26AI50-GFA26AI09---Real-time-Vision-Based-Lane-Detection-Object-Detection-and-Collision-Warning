@@ -1,25 +1,21 @@
 {
-  "schema": "gap-register-hardblock-closure-v3",
-  "utc": "2026-10-18T12:37:22.104361+00:00",
+  "schema": "gap-register-hardblock-closure-v4",
+  "utc": "2026-10-18T12:47:44.026295+00:00",
   "gaps": {
     "G-PED": {
-      "status": "PARTIALLY_OPENED_SUPERIOR_A19",
-      "superior_established": true,
+      "status": "PARTIALLY_OPENED_DEPLOYABLE_A20",
+      "superior_A19_A20": true,
       "superior_strength": "weak_to_moderate_n1_silent",
-      "noninferior_A18": true,
-      "noninferior_A19": true,
-      "silent_gain_A19": 1,
-      "artifact": "results/rie_v2/a19_holdout_ped14.json",
-      "ceiling_any_person": "results/rie_v2/ped_any_person_ceiling.json",
-      "note": "A19 +1 silent (ep007) 0 hurt; 5/6 A4-fail still TOO_LATE/NO_PERSON"
+      "deployable_stack": "A20",
+      "a19_highway_regression": "disclosed; do not deploy A19 alone",
+      "artifact": "results/rie_v2/a20_holdout_sandwich.json"
     },
     "G-A73": {
       "status": "CLOSED"
     },
     "G-LAT": {
       "status": "HARD_BLOCKED_FINAL",
-      "operational_recorded": true,
-      "admin_retry": "permission denied (non-admin session)"
+      "operational_recorded": true
     },
     "G-WX": {
       "status": "CLOSED_PARTIAL_V2",

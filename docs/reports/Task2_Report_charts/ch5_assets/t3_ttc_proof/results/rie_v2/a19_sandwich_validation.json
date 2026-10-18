@@ -1,0 +1,148 @@
+{
+  "schema": "a19-sandwich-validation-v1",
+  "utc": "2026-10-18T12:43:14.740674+00:00",
+  "frozen": {
+    "thr": 3.5,
+    "debounce": 1,
+    "min_ttc": 2.2
+  },
+  "question": "Does A19 keep highway non-inferior to A4 and not explode FA, with McNemar disclosed on ped14?",
+  "ped14": {
+    "summary": {
+      "A0": {
+        "n": 14,
+        "avoided": 8,
+        "rate": 0.5714285714285714,
+        "ci95": [
+          0.28860940003830743,
+          0.8233889100178821
+        ]
+      },
+      "A4": {
+        "n": 14,
+        "avoided": 8,
+        "rate": 0.5714285714285714,
+        "ci95": [
+          0.28860940003830743,
+          0.8233889100178821
+        ]
+      },
+      "A18": {
+        "n": 14,
+        "avoided": 8,
+        "rate": 0.5714285714285714,
+        "ci95": [
+          0.28860940003830743,
+          0.8233889100178821
+        ]
+      },
+      "A19": {
+        "n": 14,
+        "avoided": 9,
+        "rate": 0.6428571428571429,
+        "ci95": [
+          0.3513801106159917,
+          0.8724015701408403
+        ]
+      }
+    },
+    "paired_A4_vs_A19": {
+      "n01": 1,
+      "n10": 0,
+      "n_discordant": 1,
+      "p_value": 1.0
+    },
+    "help_n": 1,
+    "hurt_n": 0,
+    "noninferior_to_A4": true
+  },
+  "highway_test": {
+    "summary": {
+      "A0": {
+        "n": 34,
+        "avoided": 14,
+        "rate": 0.4117647058823529,
+        "ci95": [
+          0.24647073529775063,
+          0.5930305670291519
+        ]
+      },
+      "A4": {
+        "n": 34,
+        "avoided": 25,
+        "rate": 0.7352941176470589,
+        "ci95": [
+          0.5563846316948933,
+          0.8711826084164918
+        ]
+      },
+      "A18": {
+        "n": 34,
+        "avoided": 26,
+        "rate": 0.7647058823529411,
+        "ci95": [
+          0.5882921580928333,
+          0.8925381842249919
+        ]
+      },
+      "A19": {
+        "n": 34,
+        "avoided": 24,
+        "rate": 0.7058823529411765,
+        "ci95": [
+          0.5252189396595142,
+          0.8490163355769715
+        ]
+      }
+    },
+    "paired_A4_vs_A19": {
+      "n01": 1,
+      "n10": 2,
+      "n_discordant": 3,
+      "p_value": 1.0
+    },
+    "help_n": 1,
+    "hurt_n": 2,
+    "noninferior_to_A4": false
+  },
+  "fa_test_v2_onsets": {
+    "A4": {
+      "n_onsets": 10,
+      "duration_min": 29.96666666666669,
+      "per_10min": 3.337041156840932
+    },
+    "A18": {
+      "n_onsets": 168,
+      "duration_min": 29.96666666666669,
+      "per_10min": 56.06229143492765
+    },
+    "A19": {
+      "n_onsets": 16,
+      "duration_min": 29.96666666666669,
+      "per_10min": 5.33926585094549
+    }
+  },
+  "ep004_no_person_probe": {
+    "episode": "ep004_PED_ClearNoon_30kmh_0010",
+    "risk_class_hist": {
+      "car": 1
+    },
+    "person_risk_rows": 0,
+    "person_has_range": {},
+    "person_cue_value_counts": {},
+    "first_person_risk": null,
+    "track_det_class_hist": {
+      "": 11,
+      "car": 9,
+      "person": 25
+    },
+    "n_det_person": 25
+  },
+  "gates": {
+    "ped_superior_directional": true,
+    "highway_noninferior_no_hurt": false,
+    "fa_not_much_worse_than_A4": false,
+    "mcnemar_p": 1.0
+  },
+  "strength_note": "McNemar with b=1 discordant pair cannot reach p<0.05; keep weak→moderate for superior claim"
+}

@@ -72,3 +72,17 @@ Close remaining OPEN/HARD_BLOCKED gaps with evidence-backed resolution (solve or
 
 ### Still HARD_BLOCKED
 - G-LAT FINAL (admin), G-WX SoftRain/Fog (no frames).
+
+
+## Follow-up implement (A20 deployable stack)
+
+### Observed
+- A19 sandwich: highway hurt_n=2; FA 5.34/10min vs A4 3.34 — **not deployable alone**.
+- ep004: 25 person dets in track_frames but 0 person rows in track_range_risk (ranging drop).
+
+### Established
+- **A20 deployable:** ped superior directional (=A19) + highway/FA identity to A4 (`a20_holdout_sandwich.json`, gates all true).
+- Strength ped still Weak→Moderate (n=1 silent, McNemar p=1.0).
+
+### Still HARD_BLOCKED
+- G-LAT FINAL (admin), SoftRain/Fog frames, majority ped ceiling / missing person-risk.

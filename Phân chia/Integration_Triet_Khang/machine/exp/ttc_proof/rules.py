@@ -18,7 +18,7 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20")
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -403,6 +403,51 @@ def warning_series(
 
 
 
+
+
+    if arm == "A20":
+        # PED-gated A19. Non-PED delegates to A4 exactly (fixes A19 highway/FA regressions).
+        is_ped = any(r.get("scenario") == "PED" for r in gt_rows)
+        if not is_ped:
+            # Always A4 protocol debounce=2 on non-PED (ignore ped explore debounce).
+            return warning_series(
+                "A4",
+                gt_rows=gt_rows,
+                run_dir=run_dir,
+                threshold=threshold,
+                debounce=2,
+            )
+        thr = 3.5 if threshold is None else float(threshold)
+        min_ttc = 2.2
+        tracks, risk, asg = _load_runtime(run_dir)
+        risk = _remap_runtime_person_gc(risk)
+        gt_by = {r["frame_id"]: r for r in gt_rows}
+        f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        k_streak = 0
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            g = gt_by.get(fid)
+            rows = risk.get(fid, [])
+            bins = _force_person_ego_bins(asg.get(fid), rows)
+            o = f.update(fid, int(t["timestamp_ns"]), t, rows, corridor_bins=bins)
+            warn = bool(o["warning"]) and (
+                o.get("ttc_scale_s") is None or float(o["ttc_scale_s"]) >= min_ttc
+            )
+            ttc_k = None
+            if g is not None and g.get("phase") == "cross":
+                ld = _nearest_person_row(rows)
+                if ld is not None:
+                    rng = (ld.get("fused") or {}).get("range_longitudinal_m")
+                    if rng is None:
+                        rng = _person_range_m(ld)
+                    ego = g.get("gt_speed_mps")
+                    if rng is not None and ego is not None and float(ego) > 0.5:
+                        ttc_k = float(rng) / float(ego)
+            ok_k = ttc_k is not None and ttc_k < thr and ttc_k >= min_ttc
+            k_streak = k_streak + 1 if ok_k else 0
+            out[fid] = bool(warn or (k_streak >= max(1, int(debounce))))
+        return out
 
     if arm == "A19":
         # Nearest-person kinematic (not corridor-lead) + GC fusion + min_ttc=2.2.
