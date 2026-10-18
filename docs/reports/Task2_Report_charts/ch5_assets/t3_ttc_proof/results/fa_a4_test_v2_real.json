@@ -1,0 +1,30 @@
+{
+  "schema": "ttc-proof-fa-real-v1",
+  "arm": "A4",
+  "threshold": 3.5,
+  "n_episodes": 20,
+  "n_with_runtime": 20,
+  "frames_after_warmup": 17600,
+  "minutes": 29.333333333333332,
+  "onsets": 10,
+  "false_onsets": 6,
+  "fa_per_10min": 2.0454545454545454,
+  "by_scenario": {
+    "FOLLOW": {
+      "eps": 8,
+      "onsets": 5,
+      "false": 3
+    },
+    "CUTIN": {
+      "eps": 8,
+      "onsets": 3,
+      "false": 3
+    },
+    "ADJPASS": {
+      "eps": 4,
+      "onsets": 2,
+      "false": 0
+    }
+  },
+  "utc": "2026-10-18T07:33:27.496091+00:00"
+}

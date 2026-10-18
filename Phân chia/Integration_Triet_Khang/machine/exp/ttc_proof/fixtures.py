@@ -183,16 +183,25 @@ def build_synthetic_dataset(root: str | Path) -> dict[str, Any]:
 
         shutil.rmtree(root)
     root.mkdir(parents=True)
-    manifest = {"episodes": {}}
-    # crash-like approaches (dev + test)
-    for i, gap0 in enumerate([120, 130, 140, 110, 150, 100, 160, 125]):
+    manifest = {"episodes": {}, "schema": "ttc-proof-synth-v2"}
+    # crash-like approaches (dev + test); expanded for power / sensitivity
+    gap0s = [120, 130, 140, 110, 150, 100, 160, 125, 105, 135, 145, 115, 155, 95, 165, 128]
+    for i, gap0 in enumerate(gap0s):
         ep = f"syn_ccr_{i:02d}"
-        split = "dev" if i < 4 else "test"
+        split = "dev" if i < 8 else "test"
         data = make_approach_episode(ep, gap0=gap0, ego_mps=16.0, lead_mps=0.0, n=120)
         write_episode_bundle(root, data, ep)
         manifest["episodes"][ep] = {"split": split, "family": "CCR", "kind": "approach"}
-    # follow (FA pool)
-    for i, gap in enumerate([10.0, 12.0, 15.0, 8.0]):
+    # slow-lead CCR (non-zero lead) — harder TTC
+    for i, (gap0, lead) in enumerate([(90, 4.0), (100, 6.0), (110, 8.0), (80, 2.0)]):
+        ep = f"syn_ccrm_{i:02d}"
+        data = make_approach_episode(
+            ep, gap0=gap0, ego_mps=16.0, lead_mps=lead, n=120, scenario="CCRm"
+        )
+        write_episode_bundle(root, data, ep)
+        manifest["episodes"][ep] = {"split": "dev", "family": "CCRm", "kind": "approach"}
+    # follow (FA pool) — denser gaps for matched-FA tuning
+    for i, gap in enumerate([10.0, 12.0, 15.0, 8.0, 18.0, 9.0, 14.0, 11.0, 20.0, 7.5]):
         ep = f"syn_follow_{i:02d}"
         data = make_follow_episode(ep, gap=gap, ego_mps=20.0)
         write_episode_bundle(root, data, ep)

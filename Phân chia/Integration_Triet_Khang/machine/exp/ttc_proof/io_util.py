@@ -24,6 +24,8 @@ def write_json(path: str | Path, obj: Any) -> None:
 def find_stem(run_dir: str | Path, stem: str) -> Path | None:
     d = Path(run_dir)
     for c in (
+        d / "parallel" / f"{stem}.jsonl",
+        d / "parallel" / f"{stem}.jsonl.gz",
         d / "runtime" / "parallel" / f"{stem}.jsonl",
         d / "runtime" / "parallel" / f"{stem}.jsonl.gz",
         d / f"{stem}.jsonl",

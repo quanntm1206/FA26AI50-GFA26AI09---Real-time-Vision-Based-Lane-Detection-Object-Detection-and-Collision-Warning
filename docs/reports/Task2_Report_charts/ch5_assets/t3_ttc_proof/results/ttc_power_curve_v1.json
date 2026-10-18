@@ -1,0 +1,47 @@
+{
+  "schema": "ttc-proof-power-curve-v1",
+  "effect_discordant_p10": 0.25,
+  "noise_discordant_p01": 0.05,
+  "alpha": 0.05,
+  "n_holm_comparisons": 5,
+  "n_sims": 1500,
+  "seed": 17,
+  "curve": [
+    {
+      "n": 12,
+      "power_alpha": 0.044,
+      "power_holm_bound": 0.0006666666666666666,
+      "holm_alpha": 0.01
+    },
+    {
+      "n": 24,
+      "power_alpha": 0.2826666666666667,
+      "power_holm_bound": 0.11066666666666666,
+      "holm_alpha": 0.01
+    },
+    {
+      "n": 34,
+      "power_alpha": 0.474,
+      "power_holm_bound": 0.222,
+      "holm_alpha": 0.01
+    },
+    {
+      "n": 48,
+      "power_alpha": 0.6666666666666666,
+      "power_holm_bound": 0.4053333333333333,
+      "holm_alpha": 0.01
+    },
+    {
+      "n": 64,
+      "power_alpha": 0.816,
+      "power_holm_bound": 0.6006666666666667,
+      "holm_alpha": 0.01
+    },
+    {
+      "n": 96,
+      "power_alpha": 0.944,
+      "power_holm_bound": 0.85,
+      "holm_alpha": 0.01
+    }
+  ]
+}

@@ -77,6 +77,27 @@ def _discover_real_layout(data_root: Path) -> dict[str, Any]:
     return found
 
 
+def _runtime_map(data_root: Path, splits: list[str]) -> dict[str, Path]:
+    dirs: list[Path] = []
+    for split in splits:
+        p = Path(data_root) / "runtime" / split
+        if p.is_dir():
+            dirs.extend(x for x in p.iterdir() if x.is_dir())
+    return map_runs_to_episodes(dirs)
+
+
+def _real_crash_ready(data_root: Path) -> bool:
+    layout = _discover_real_layout(Path(data_root))
+    return bool(
+        layout.get("pass1_highway_dev")
+        and layout.get("pass1_highway_test")
+        and layout.get("fa_test_v2")
+        and layout.get("runtime")
+        and (Path(data_root) / "pass1_highway_dev" / "frames.jsonl").is_file()
+        and (Path(data_root) / "pass1_highway_dev" / "frames.jsonl").stat().st_size > 0
+    )
+
+
 def phase_repro_gate(args: argparse.Namespace) -> None:
     """Reproduce locked A4 summary numbers from score2 JSONs; full replay if data present."""
     out = Path(args.out) / "repro"
@@ -117,54 +138,61 @@ def phase_repro_gate(args: argparse.Namespace) -> None:
 
 
 def phase_calib(args: argparse.Namespace) -> None:
-    """Matched-FA calibration on synthetic FA pool (real data when present)."""
+    """Matched-FA calibration: real crash_v2 when present, else synthetic FA pool."""
     out = Path(args.out) / "calib"
     out.mkdir(parents=True, exist_ok=True)
     proto = json.loads(PROTOCOL.read_text(encoding="utf-8"))
     data_root = Path(args.data_root)
-    syn = data_root / "synthetic_v1"
-    if not syn.exists():
-        build_synthetic_dataset(syn)
-    cap = syn / "capture"
-    gt = frames_by_episode(cap)
-    runs = map_runs_to_episodes(list((syn / "runtime").iterdir()))
-    follow_eps = [ep for ep, rows in gt.items() if rows[0].get("scenario") == "FOLLOW"]
-    approach_eps = [ep for ep, rows in gt.items() if rows[0].get("scenario") != "FOLLOW"]
+    use_real = _real_crash_ready(data_root)
+
+    if use_real:
+        fa_gt = frames_by_episode(data_root / "fa_test_v2")
+        fa_runs = _runtime_map(data_root, ["test_fa"])
+        follow_eps = [ep for ep, rows in fa_gt.items() if rows[0].get("scenario") == "FOLLOW"]
+        approach_gt = {}
+        approach_gt.update(frames_by_episode(data_root / "pass1_highway_dev"))
+        if (data_root / "pass1_ped_dev" / "frames.jsonl").is_file():
+            approach_gt.update(frames_by_episode(data_root / "pass1_ped_dev"))
+        approach_runs = _runtime_map(data_root, ["dev_highway", "dev_ped"])
+        approach_eps = list(approach_gt.keys())
+        pool_name = "fa_test_v2_FOLLOW + pass1_dev"
+    else:
+        syn = data_root / "synthetic_v1"
+        if not syn.exists():
+            build_synthetic_dataset(syn)
+        fa_gt = frames_by_episode(syn / "capture")
+        fa_runs = map_runs_to_episodes(list((syn / "runtime").iterdir()))
+        follow_eps = [ep for ep, rows in fa_gt.items() if rows[0].get("scenario") == "FOLLOW"]
+        approach_gt = fa_gt
+        approach_runs = fa_runs
+        approach_eps = [ep for ep, rows in fa_gt.items() if rows[0].get("scenario") != "FOLLOW"]
+        pool_name = "synthetic_follow_v1"
 
     def fa_rate(arm: str, thr: float | None) -> float:
+        from .fa import is_false_onset_carla
+
         false = 0
         frames = 0
         for ep in follow_eps:
-            rows = gt[ep]
+            rows = fa_gt[ep]
             frames += sum(1 for r in rows if r["t_s"] >= 2.0)
-            ons = onsets(arm, rows, runs.get(ep), threshold=thr)
-            gbf = {r["frame_id"]: r for r in rows}
-            false += score_carla_fa(ons, gbf, n_frames=1)["false_onsets"]  # count only
-        # recompute properly
-        false = 0
-        for ep in follow_eps:
-            rows = gt[ep]
-            ons = onsets(arm, rows, runs.get(ep), threshold=thr)
+            ons = onsets(arm, rows, fa_runs.get(ep), threshold=thr)
             for o in ons:
                 g = next(r for r in rows if r["frame_id"] == o["frame_id"])
-                from .fa import is_false_onset_carla
-
                 if is_false_onset_carla(g):
                     false += 1
         minutes = frames * 0.1 / 60.0
         return false / minutes * 10.0 if minutes > 0 else 0.0
 
     def recall(arm: str, thr: float | None) -> float:
-        # fraction of approach eps with a warning before gap<=2m
         hit = 0
         for ep in approach_eps:
-            rows = gt[ep]
-            tw = first_warning(arm, rows, runs.get(ep), threshold=thr)
+            rows = approach_gt[ep]
+            tw = first_warning(arm, rows, approach_runs.get(ep), threshold=thr)
             if tw is None:
                 continue
-            # timely if warn while gap still > 2
-            g = next(r["gt_gap_m"] for r in rows if r["t_s"] >= tw)
-            if g > 2.0:
+            g = next((r.get("gt_gap_m") for r in rows if r["t_s"] >= tw), None)
+            if g is not None and g > 2.0:
                 hit += 1
         return hit / max(1, len(approach_eps))
 
@@ -188,7 +216,6 @@ def phase_calib(args: argparse.Namespace) -> None:
             if fa <= a4_fa + 1e-9:
                 if best is None or rec > best["recall"]:
                     best = {"threshold": thr, "fa_per_10min": fa, "recall": rec}
-        # if none under FA, take lowest FA
         if best is None and pts:
             pts_sorted = sorted(pts, key=lambda p: (p["fa_per_10min"], -p["recall"]))
             p0 = pts_sorted[0]
@@ -198,30 +225,49 @@ def phase_calib(args: argparse.Namespace) -> None:
 
     calib = {
         "schema": "ttc-proof-calibration-v1",
-        "pool": "synthetic_follow_v1",
+        "pool": pool_name,
+        "real_data": use_real,
+        "n_follow": len(follow_eps),
+        "n_approach": len(approach_eps),
         "a4_reference_fa_per_10min": a4_fa,
         "chosen": chosen,
         "curves": curves,
-        "note": "Replace with real FA-dev pool when crash_v2_20261016 uploaded",
+        "note": (
+            "Matched-FA on real fa_test_v2 FOLLOW + recall on pass1_*_dev"
+            if use_real
+            else "Synthetic dry-run; replace with real FA-dev when crash_v2 uploaded"
+        ),
     }
     write_json(out / "calibration_v1.json", calib)
-    # also copy to protocol folder for visibility
     write_json(PROTOCOL.parent / "calibration_v1.json", calib)
-    _manifest("calib", out, {"synthetic": str(syn)})
-    print(json.dumps(chosen, indent=2))
+    _manifest("calib", out, {"data_root": str(data_root), "real": use_real})
+    print(json.dumps({"real_data": use_real, "chosen": chosen}, indent=2))
 
 
 def phase_test(args: argparse.Namespace) -> None:
     out = Path(args.out) / "test"
     out.mkdir(parents=True, exist_ok=True)
-    calib = json.loads((Path(args.out) / "calib" / "calibration_v1.json").read_text(encoding="utf-8"))
-    syn = Path(args.data_root) / "synthetic_v1"
-    gt = frames_by_episode(syn / "capture")
-    runs = map_runs_to_episodes(list((syn / "runtime").iterdir()))
-    test_eps = [ep for ep, rows in gt.items() if rows[0].get("scenario") != "FOLLOW"]
-    # use last half as test (fixtures mark in manifest)
-    man = json.loads((syn / "manifest.json").read_text(encoding="utf-8"))
-    test_eps = [ep for ep, m in man["episodes"].items() if m.get("split") == "test"]
+    calib_path = Path(args.out) / "calib" / "calibration_v1.json"
+    calib = json.loads(calib_path.read_text(encoding="utf-8"))
+    data_root = Path(args.data_root)
+    use_real = _real_crash_ready(data_root)
+
+    if use_real:
+        gt: dict[str, list] = {}
+        gt.update(frames_by_episode(data_root / "pass1_highway_test"))
+        if (data_root / "pass1_ped_test" / "frames.jsonl").is_file():
+            gt.update(frames_by_episode(data_root / "pass1_ped_test"))
+        runs = _runtime_map(data_root, ["test_highway", "test_ped"])
+        test_eps = list(gt.keys())
+        pool_note = "pass1_highway_test + pass1_ped_test (once)"
+    else:
+        syn = data_root / "synthetic_v1"
+        gt = frames_by_episode(syn / "capture")
+        runs = map_runs_to_episodes(list((syn / "runtime").iterdir()))
+        man = json.loads((syn / "manifest.json").read_text(encoding="utf-8"))
+        test_eps = [ep for ep, m in man["episodes"].items() if m.get("split") == "test"]
+        pool_note = "synthetic test split"
+
     thr = {
         "A0": None,
         "A1": calib["chosen"]["A1"]["threshold"],
@@ -239,7 +285,15 @@ def phase_test(args: argparse.Namespace) -> None:
             g = gt[ep]
             tw = first_warning(arm, g, runs.get(ep), threshold=thr[arm])
             oc = predict_outcome(g, tw, reaction_s=1.2, brake=1.0, a_curve=curve)
-            rows_out.append({"episode": ep, "t_warn_s": tw, **oc})
+            rows_out.append(
+                {
+                    "episode": ep,
+                    "scenario": g[0].get("scenario"),
+                    "has_run": runs.get(ep) is not None,
+                    "t_warn_s": tw,
+                    **oc,
+                }
+            )
         per_arm[arm] = rows_out
 
     def avoid_rate(arm: str) -> dict:
@@ -249,15 +303,14 @@ def phase_test(args: argparse.Namespace) -> None:
         return {"n": n, "avoided": k, "rate": k / n if n else None, "ci95": clopper_pearson(k, n)}
 
     summary = {arm: avoid_rate(arm) for arm in per_arm}
-    # paired tests A4 vs A1/A2/A0
     a4 = [bool(x["avoided"]) for x in per_arm["A4"]]
     paired = {}
-    for other in ("A0", "A1", "A2", "A3_E1", "A5"):
+    for other in ("A0", "A1", "A2", "A3_E1", "A3_E3", "A5"):
         b = [bool(x["avoided"]) for x in per_arm[other]]
         paired[f"A4_vs_{other}"] = paired_binary_mcnemar(a4, b)
     pvals = [paired["A4_vs_A1"]["p_value"], paired["A4_vs_A2"]["p_value"]]
     paired["holm_A4_vs_A1_A2"] = holm(pvals)
-    # impact wilcoxon A4 - A1
+
     def impacts(arm):
         return [
             0.0 if x.get("avoided") else float(x.get("pred_impact_speed_mps") or 0.0)
@@ -266,7 +319,6 @@ def phase_test(args: argparse.Namespace) -> None:
 
     diffs = [a - b for a, b in zip(impacts("A4"), impacts("A1"))]
     wil = wilcoxon_signed_rank(diffs)
-    # decision rule (on synthetic — illustrative)
     decision = {
         "C3_A4_gt_A0": summary["A4"]["rate"] is not None
         and summary["A0"]["rate"] is not None
@@ -274,25 +326,52 @@ def phase_test(args: argparse.Namespace) -> None:
         and paired["A4_vs_A0"]["p_value"] < 0.05,
         "C4_A4_ge_A1_A2": (summary["A4"]["rate"] or 0) >= (summary["A1"]["rate"] or 0)
         and (summary["A4"]["rate"] or 0) >= (summary["A2"]["rate"] or 0),
-        "note": "SYNTHETIC dry-run only; not real-data accept/reject",
+        "holm_A1_A2": paired["holm_A4_vs_A1_A2"],
+        "note": (
+            "REAL crash_v2 test-once; do not retune after seeing test"
+            if use_real
+            else "SYNTHETIC dry-run only; not real-data accept/reject"
+        ),
     }
-    result = {"summary": summary, "paired": paired, "wilcoxon_A4_minus_A1_impact": wil, "thresholds": thr, "decision_synth": decision}
+    result = {
+        "real_data": use_real,
+        "pool": pool_note,
+        "n_episodes": len(test_eps),
+        "n_with_runtime": sum(1 for ep in test_eps if ep in runs),
+        "summary": summary,
+        "paired": paired,
+        "wilcoxon_A4_minus_A1_impact": wil,
+        "thresholds": thr,
+        "decision": decision,
+    }
     write_json(out / "test_once_v1.json", result)
     for arm, bundle_eps in per_arm.items():
         write_json(out / f"per_episode_{arm}.json", bundle_eps)
-    _manifest("test", out, {"calib": str(Path(args.out) / "calib" / "calibration_v1.json")})
-    print(json.dumps({"summary": summary, "decision_synth": decision}, indent=2))
+    _manifest("test", out, {"calib": str(calib_path), "real": use_real})
+    print(json.dumps({"real_data": use_real, "summary": summary, "decision": decision}, indent=2))
 
 
 def phase_sensitivity(args: argparse.Namespace) -> None:
     out = Path(args.out) / "sensitivity"
     out.mkdir(parents=True, exist_ok=True)
     calib = json.loads((Path(args.out) / "calib" / "calibration_v1.json").read_text(encoding="utf-8"))
-    syn = Path(args.data_root) / "synthetic_v1"
-    gt = frames_by_episode(syn / "capture")
-    runs = map_runs_to_episodes(list((syn / "runtime").iterdir()))
-    man = json.loads((syn / "manifest.json").read_text(encoding="utf-8"))
-    test_eps = [ep for ep, m in man["episodes"].items() if m.get("split") == "test"]
+    data_root = Path(args.data_root)
+    use_real = _real_crash_ready(data_root)
+    if use_real:
+        gt: dict[str, list] = {}
+        gt.update(frames_by_episode(data_root / "pass1_highway_test"))
+        if (data_root / "pass1_ped_test" / "frames.jsonl").is_file():
+            gt.update(frames_by_episode(data_root / "pass1_ped_test"))
+        runs = _runtime_map(data_root, ["test_highway", "test_ped"])
+        test_eps = list(gt.keys())
+        pool = "pass1_highway_test+ped_test"
+    else:
+        syn = data_root / "synthetic_v1"
+        gt = frames_by_episode(syn / "capture")
+        runs = map_runs_to_episodes(list((syn / "runtime").iterdir()))
+        man = json.loads((syn / "manifest.json").read_text(encoding="utf-8"))
+        test_eps = [ep for ep, m in man["episodes"].items() if m.get("split") == "test"]
+        pool = "synthetic_test"
     thr = {k: calib["chosen"][k]["threshold"] for k in ("A1", "A2", "A3_E1", "A3_E3")}
     thr["A4"] = 3.5
     grid = []
@@ -310,19 +389,45 @@ def phase_sensitivity(args: argparse.Namespace) -> None:
             cell["A4_minus_A1"] = cell["arms"]["A4"]["rate"] - cell["arms"]["A1"]["rate"]
             cell["A4_minus_A2"] = cell["arms"]["A4"]["rate"] - cell["arms"]["A2"]["rate"]
             grid.append(cell)
-    write_json(out / "sensitivity_v1.json", {"grid": grid, "pool": "synthetic_test"})
-    _manifest("sensitivity", out, {})
-    print(json.dumps(grid, indent=2))
+    sign_ok = all(c["A4_minus_A1"] >= 0 and c["A4_minus_A2"] >= 0 for c in grid)
+    doc = {
+        "grid": grid,
+        "pool": pool,
+        "real_data": use_real,
+        "A4_advantage_sign_holds": sign_ok,
+    }
+    write_json(out / "sensitivity_v1.json", doc)
+    _manifest("sensitivity", out, {"real": use_real})
+    print(json.dumps({"real_data": use_real, "sign_holds": sign_ok, "n_cells": len(grid)}, indent=2))
 
 
 def phase_c1(args: argparse.Namespace) -> None:
     out = Path(args.out) / "c1"
     out.mkdir(parents=True, exist_ok=True)
-    syn = Path(args.data_root) / "synthetic_v1"
-    if not syn.exists():
-        build_synthetic_dataset(syn)
-    gt = frames_by_episode(syn / "capture")
-    runs = map_runs_to_episodes(list((syn / "runtime").iterdir()))
+    data_root = Path(args.data_root)
+    use_real = _real_crash_ready(data_root)
+    if use_real:
+        # Prefer optional capture_fcw_v2 (C1 claim pack) when present; else pass1 test.
+        opt = data_root / "optional" / "capture_fcw_v2"
+        opt_rt = data_root / "optional" / "runtime_fcw_v2_51"
+        if (opt / "frames.jsonl").is_file() and opt_rt.is_dir():
+            gt = frames_by_episode(opt)
+            runs = map_runs_to_episodes([p for p in opt_rt.iterdir() if p.is_dir()])
+            pool = "optional/capture_fcw_v2"
+        else:
+            gt = {}
+            gt.update(frames_by_episode(data_root / "pass1_highway_test"))
+            if (data_root / "pass1_ped_test" / "frames.jsonl").is_file():
+                gt.update(frames_by_episode(data_root / "pass1_ped_test"))
+            runs = _runtime_map(data_root, ["test_highway", "test_ped"])
+            pool = "pass1_*_test"
+    else:
+        syn = data_root / "synthetic_v1"
+        if not syn.exists():
+            build_synthetic_dataset(syn)
+        gt = frames_by_episode(syn / "capture")
+        runs = map_runs_to_episodes(list((syn / "runtime").iterdir()))
+        pool = "synthetic_v1"
     tables = []
     for ep, rows in gt.items():
         if rows[0].get("scenario") == "FOLLOW":
@@ -331,8 +436,11 @@ def phase_c1(args: argparse.Namespace) -> None:
             continue
         tables.append(episode_ttc_table(rows, runs[ep]))
     summary = summarize_c1(tables)
+    summary["pool"] = pool
+    summary["real_data"] = use_real
+    summary["n_tables"] = len(tables)
     write_json(out / "c1_accuracy_v1.json", summary)
-    _manifest("c1", out, {"synthetic": str(syn)})
+    _manifest("c1", out, {"pool": pool, "real": use_real})
     print(json.dumps(summary, indent=2))
 
 
