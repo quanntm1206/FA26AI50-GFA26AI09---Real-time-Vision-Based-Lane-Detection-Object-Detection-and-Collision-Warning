@@ -1,0 +1,31 @@
+{
+  "schema": "a12-explore",
+  "utc": "2026-10-18T11:28:36.688150+00:00",
+  "grid": [
+    {
+      "threshold": 3.5,
+      "avoided": 6,
+      "rate": 0.375,
+      "n_warned": 16,
+      "net_help": 6
+    },
+    {
+      "threshold": 4.5,
+      "avoided": 6,
+      "rate": 0.375,
+      "n_warned": 16,
+      "net_help": 6
+    },
+    {
+      "threshold": 5.0,
+      "avoided": 6,
+      "rate": 0.375,
+      "n_warned": 16,
+      "net_help": 6
+    }
+  ],
+  "frozen": {
+    "arm": "A12",
+    "threshold": 3.5
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema": "latency-rie-v2-v1",
+  "utc": "2026-10-18T11:26:29.294005+00:00",
+  "clocks_lock_ok": false,
+  "lgc_msg": "The current user does not have permission to change clocks for GPU 00000000:01:00.0.\nTerminating early due to previous errors.",
+  "stamp": "NOT_FINAL",
+  "hard_block": true,
+  "gap": "G-LAT",
+  "reason": "nvidia-smi clock lock requires elevation/admin"
+}

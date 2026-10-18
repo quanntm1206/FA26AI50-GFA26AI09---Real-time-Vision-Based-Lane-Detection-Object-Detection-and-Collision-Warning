@@ -20,6 +20,9 @@
 | A73 post-filter F1(D=4) reduces single-labeller FALSE/10min >=30% vs 7.33 baseline (achieved 1.000) | **Established** | `results/rie_v1/a73_filtered_score_rie.json` + `PROTOCOL_NOTE_A73_FILTER_v1.md` (post-hoc onset filter; not dual-annotator; A4 thr untouched) |
 | FINAL detector latency (RIE clocks retry) | **Hard-blocked** | `results/rie_v1/latency_blocked_rie.json` |
 
+| A11/A12/A13 ped decreasing-GC holdout vs A4 | **Hard-blocked / negative** | `results/rie_v2/g_ped_result.json` (3 arms failed) |
+| A73 F2/F3 FAR-precision filter (FALSE/10min<=5.13 & FAR_prec>=0.70) | **Established** | `results/rie_v2/a73_far_precision_score_rie_v2.json` (3.001/10min, FAR_prec=0.857) |
+
 ## Report draft
 - §4.11 narrative: [`SECTION_4_11_TTC_PROOF_DRAFT.md`](SECTION_4_11_TTC_PROOF_DRAFT.md) (Day0 roadmap, 2026-10-18T10:30:28.484161+00:00)
 

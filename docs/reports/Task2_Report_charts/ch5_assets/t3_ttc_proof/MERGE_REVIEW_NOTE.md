@@ -37,3 +37,8 @@ PR draft from `exp/ttc-proof` into `object/machines-light-medium-heavy-20261003`
 - Ped A10: negative holdout (same pattern as A8); no retune.
 - Latency Track C: hard-blocked (no clock lock permission).
 - Still **do not** merge machine-1/2/3 from this PR.
+
+
+## RIE v2 continuous (2026-10-18T11:30:02.357622+00:00)
+- Gaps: G-PED HARD_BLOCKED; G-A73 CLOSED (FAR-precision Established); G-LAT/G-WX HARD_BLOCKED.
+- Still do **not** merge machine-1/2/3 from this PR.

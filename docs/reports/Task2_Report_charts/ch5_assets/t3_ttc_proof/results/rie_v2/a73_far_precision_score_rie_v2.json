@@ -1,0 +1,26 @@
+{
+  "schema": "a73-far-precision-score-rie-v2",
+  "utc": "2026-10-18T11:29:27.391352+00:00",
+  "status": "CLOSED",
+  "frozen_filter": {
+    "family": "F2",
+    "D": 1,
+    "T": null
+  },
+  "score": {
+    "n_kept": 18,
+    "FALSE": 9,
+    "UNCLEAR": 9,
+    "TRUE_HAZARD": 0,
+    "false_per_10min": 3.0010003334444817
+  },
+  "FAR_precision_dropped": 0.8571428571428571,
+  "n_dropped": 14,
+  "established_criteria": {
+    "false_le_70pct_baseline": true,
+    "far_precision_ge_070": true,
+    "true_hazard_zero": true,
+    "established": true
+  },
+  "note": null
+}

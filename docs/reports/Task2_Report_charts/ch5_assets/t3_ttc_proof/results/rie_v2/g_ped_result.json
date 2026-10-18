@@ -1,0 +1,18 @@
+{
+  "schema": "g-ped-rie-v2-result",
+  "utc": "2026-10-18T11:28:36.688150+00:00",
+  "status": "HARD_BLOCKED",
+  "negatives": 3,
+  "last": {
+    "arm": "A13",
+    "rate": 0.14285714285714285,
+    "A4": 0.5714285714285714,
+    "established": false,
+    "criteria": {
+      "rate_ge_A4": false,
+      "mcnemar_help_p05": false,
+      "silent_gain_ge_2": false
+    }
+  },
+  "note": "needs runtime cue-fusion fix / more ped data"
+}

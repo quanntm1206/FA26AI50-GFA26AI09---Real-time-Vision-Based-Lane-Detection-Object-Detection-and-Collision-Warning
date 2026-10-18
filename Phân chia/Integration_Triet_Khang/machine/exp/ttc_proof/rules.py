@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 import sys
-from collections import defaultdict
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any, Callable
 
@@ -17,7 +17,7 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13")
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -225,6 +225,78 @@ def _person_gc_warning_series(
     return out
 
 
+
+def _person_gc_decreasing_series(
+    gt_rows: list[dict[str, Any]],
+    run_dir: str | Path,
+    *,
+    threshold: float,
+    debounce: int,
+    k_decrease: int = 3,
+    min_track_age: int = 0,
+    prefer_fused: bool = False,
+) -> dict[str, bool]:
+    """Person GC (or fused) + PED cross-only + decreasing range history + debounce."""
+    tracks, risk, _asg = _load_runtime(run_dir)
+    gt_by = {r["frame_id"]: r for r in gt_rows}
+    streak = 0
+    hist: deque[float] = deque(maxlen=max(k_decrease, 1))
+    age = 0
+    out: dict[str, bool] = {}
+    for t in tracks:
+        fid = t["frame_id"]
+        g = gt_by.get(fid)
+        if g is not None and g.get("scenario") == "PED" and g.get("phase") != "cross":
+            streak = 0
+            hist.clear()
+            age = 0
+            out[fid] = False
+            continue
+        rows = risk.get(fid, [])
+        ld = None
+        rng = None
+        # pick nearest person with usable range
+        cands = []
+        for r in rows or []:
+            bc = str(r.get("broad_class") or "").lower()
+            if bc not in _PED_BROAD:
+                continue
+            if prefer_fused:
+                rr = _person_range_m(r)
+            else:
+                rr = _person_ground_contact_m(r)
+            if rr is None and prefer_fused:
+                rr = _person_ground_contact_m(r)
+            if rr is not None:
+                cands.append((rr, r))
+        if cands:
+            cands.sort(key=lambda x: x[0])
+            rng, ld = cands[0]
+            age += 1
+            hist.append(float(rng))
+        else:
+            age = 0
+            hist.clear()
+        decreasing = False
+        if len(hist) >= k_decrease:
+            hs = list(hist)
+            decreasing = all(hs[i] > hs[i + 1] for i in range(len(hs) - 1))
+        ttc = None
+        if rng is not None and g is not None:
+            ego = g.get("gt_speed_mps")
+            if ego is not None and float(ego) > 0.5:
+                ttc = float(rng) / float(ego)
+        ok = (
+            ttc is not None
+            and ttc < threshold
+            and decreasing
+            and age >= min_track_age
+        )
+        streak = streak + 1 if ok else 0
+        out[fid] = streak >= debounce
+    return out
+
+
 def warning_series(
     arm: str,
     *,
@@ -273,6 +345,21 @@ def warning_series(
         return out
 
 
+
+
+    if arm in ("A11", "A12", "A13"):
+        thr = 3.5 if threshold is None else float(threshold)
+        if arm == "A11":
+            return _person_gc_decreasing_series(
+                gt_rows, run_dir, threshold=thr, debounce=3, k_decrease=3, min_track_age=0, prefer_fused=False
+            )
+        if arm == "A12":
+            return _person_gc_decreasing_series(
+                gt_rows, run_dir, threshold=thr, debounce=3, k_decrease=3, min_track_age=5, prefer_fused=False
+            )
+        return _person_gc_decreasing_series(
+            gt_rows, run_dir, threshold=thr, debounce=3, k_decrease=3, min_track_age=0, prefer_fused=True
+        )
 
     if arm == "A10":
         thr = 3.5 if threshold is None else float(threshold)

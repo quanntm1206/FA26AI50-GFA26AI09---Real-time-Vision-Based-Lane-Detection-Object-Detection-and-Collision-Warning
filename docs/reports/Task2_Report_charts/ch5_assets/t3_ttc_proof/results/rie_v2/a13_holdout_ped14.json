@@ -1,0 +1,164 @@
+{
+  "arm": "A13",
+  "threshold": 3.5,
+  "summary": {
+    "A0": {
+      "n": 14,
+      "avoided": 8,
+      "rate": 0.5714285714285714,
+      "ci95": [
+        0.28860940003830743,
+        0.8233889100178821
+      ]
+    },
+    "A4": {
+      "n": 14,
+      "avoided": 8,
+      "rate": 0.5714285714285714,
+      "ci95": [
+        0.28860940003830743,
+        0.8233889100178821
+      ]
+    },
+    "A13": {
+      "n": 14,
+      "avoided": 2,
+      "rate": 0.14285714285714285,
+      "ci95": [
+        0.01779451548319152,
+        0.428129160909699
+      ]
+    },
+    "A5": {
+      "n": 14,
+      "avoided": 14,
+      "rate": 1.0,
+      "ci95": [
+        0.7683642383498834,
+        1.0
+      ]
+    }
+  },
+  "paired": {
+    "A13_vs_A4": {
+      "n01": 6,
+      "n10": 0,
+      "n_discordant": 6,
+      "p_value": 0.03125
+    }
+  },
+  "net_help_vs_A4": -6,
+  "silent_gain": 0,
+  "established": false,
+  "criteria": {
+    "rate_ge_A4": false,
+    "mcnemar_help_p05": false,
+    "silent_gain_ge_2": false
+  },
+  "per_episode": [
+    {
+      "episode": "ep000_PED_ClearNoon_20kmh_0010",
+      "A0": true,
+      "A4": true,
+      "A13": true,
+      "A5": true
+    },
+    {
+      "episode": "ep001_PED_ClearNight_20kmh_0010",
+      "A0": true,
+      "A4": true,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep002_PED_ClearNoon_20kmh_0011",
+      "A0": true,
+      "A4": true,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep003_PED_ClearNight_20kmh_0011",
+      "A0": true,
+      "A4": true,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep004_PED_ClearNoon_30kmh_0010",
+      "A0": false,
+      "A4": false,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep005_PED_ClearNight_30kmh_0010",
+      "A0": false,
+      "A4": false,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "A0": false,
+      "A4": false,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep007_PED_ClearNight_30kmh_0011",
+      "A0": false,
+      "A4": false,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep008_PED_ClearNoon_40kmh_0010",
+      "A0": true,
+      "A4": true,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep009_PED_ClearNight_40kmh_0010",
+      "A0": true,
+      "A4": true,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep010_PED_ClearNoon_40kmh_0011",
+      "A0": true,
+      "A4": true,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep011_PED_ClearNight_40kmh_0011",
+      "A0": true,
+      "A4": true,
+      "A13": true,
+      "A5": true
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "A0": false,
+      "A4": false,
+      "A13": false,
+      "A5": true
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "A0": false,
+      "A4": false,
+      "A13": false,
+      "A5": true
+    }
+  ],
+  "utc": "2026-10-18T11:28:36.688150+00:00",
+  "frozen": {
+    "arm": "A13",
+    "threshold": 3.5
+  },
+  "schema": "a13-holdout"
+}
