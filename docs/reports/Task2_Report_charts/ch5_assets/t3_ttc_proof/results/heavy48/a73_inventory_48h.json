@@ -1,0 +1,71 @@
+{
+  "schema": "a73-inventory-48h-v1",
+  "utc": "2026-10-18T11:04:52.377414+00:00",
+  "paths": {
+    "local_pack": "D:\\adas_rtx4060\\ttc_proof\\data\\a73_fa",
+    "crash_a73": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\a73_fa",
+    "drive_pack": "G:\\My Drive\\ADAS\\results\\fcw_a73_fa_20261016",
+    "blind_pack": "D:\\adas_rtx4060\\ttc_proof\\afk_10h\\artifacts\\a73_blind_pack",
+    "tiles_staged": "D:\\adas_rtx4060\\ttc_proof\\data\\a73_fa\\tiles_test_a73"
+  },
+  "tiles_test_a73": {
+    "expected": 8,
+    "present": 8,
+    "complete": true,
+    "files": [
+      {
+        "name": "tile_00.jpg",
+        "bytes": 315243,
+        "sha256": "35ad5faec5cd5f296a4550129d65f556675011185e2a4c85acff61c4e6164327"
+      },
+      {
+        "name": "tile_01.jpg",
+        "bytes": 326434,
+        "sha256": "c5c3e33f84da24138e60f1dcb8599aad3b23e77162a8bd8725f3786ccbde0648"
+      },
+      {
+        "name": "tile_02.jpg",
+        "bytes": 291688,
+        "sha256": "22e9fc1ae2cf3ab534ce659f0fc881edada09c3a20d4cfd21368e333eae2be13"
+      },
+      {
+        "name": "tile_03.jpg",
+        "bytes": 233163,
+        "sha256": "16ff01dd15f9c30f03dd53615460b5c8407138a818e79094ac97c85c9d63d079"
+      },
+      {
+        "name": "tile_04.jpg",
+        "bytes": 251580,
+        "sha256": "c4c14035b83011fe29a41b56c7a1482f6766069240bc71e9257aef5b069ac413"
+      },
+      {
+        "name": "tile_05.jpg",
+        "bytes": 275835,
+        "sha256": "2323e5b3d291ca9014805a1422d8af7637f9bc2796731c7db9754b2543a0594b"
+      },
+      {
+        "name": "tile_06.jpg",
+        "bytes": 227503,
+        "sha256": "0785b4326f1963e01f2b3c5d51c4bea186018bc9d0a693f559f8ea1687bf5915"
+      },
+      {
+        "name": "tile_07.jpg",
+        "bytes": 201887,
+        "sha256": "913fd1a05265f7f56da4ffd8bbbb0246b3f51a33fc480bac28486e0c9c80642a"
+      }
+    ],
+    "note": "32 onsets @ 4/tile => 8 tiles is FULL coverage for test_a73"
+  },
+  "blind_cards_32": {
+    "present_jpg": 8,
+    "missing": 24,
+    "coverage": 0.25,
+    "note": "blind remapping incomplete; second annotator OUT OF 48h (B3)"
+  },
+  "labels_singlepass_available": true,
+  "onsets_available": true,
+  "n_onsets": 32,
+  "minutes": 29.994999999999997,
+  "disk_actions_n": 8,
+  "second_annotator": "OUT_OF_48H"
+}

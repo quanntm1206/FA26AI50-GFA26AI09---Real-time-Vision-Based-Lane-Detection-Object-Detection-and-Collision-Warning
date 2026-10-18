@@ -17,7 +17,7 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9")
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -96,6 +96,76 @@ def _lead_row(rows: list[dict], bins: dict[str, str] | None) -> dict | None:
     return lead(rows, bins)
 
 
+
+_PED_BROAD = frozenset({"person", "pedestrian", "rider", "walker"})
+
+
+def _person_range_m(row: dict[str, Any]) -> float | None:
+    fused = (row.get("fused") or {}).get("range_longitudinal_m")
+    if fused is not None:
+        try:
+            return float(fused)
+        except (TypeError, ValueError):
+            pass
+    cues = row.get("cues") or {}
+    for key in ("ground_contact", "size", "box_core_median", "box_full_median"):
+        v = (cues.get(key) or {}).get("value_m")
+        if v is not None:
+            try:
+                return float(v)
+            except (TypeError, ValueError):
+                continue
+    return None
+
+
+def _person_lead_row(rows: list[dict] | None) -> dict | None:
+    cands: list[tuple[float, dict]] = []
+    for r in rows or []:
+        bc = str(r.get("broad_class") or "").lower()
+        if bc not in _PED_BROAD:
+            continue
+        rng = _person_range_m(r)
+        if rng is None:
+            continue
+        cands.append((rng, r))
+    if not cands:
+        return None
+    cands.sort(key=lambda x: x[0])
+    return cands[0][1]
+
+
+def _person_cue_warning_series(
+    gt_rows: list[dict[str, Any]],
+    run_dir: str | Path,
+    *,
+    threshold: float,
+    debounce: int,
+    cross_only: bool,
+) -> dict[str, bool]:
+    tracks, risk, _asg = _load_runtime(run_dir)
+    gt_by = {r["frame_id"]: r for r in gt_rows}
+    streak = 0
+    out: dict[str, bool] = {}
+    for t in tracks:
+        fid = t["frame_id"]
+        g = gt_by.get(fid)
+        if cross_only and g is not None and g.get("scenario") == "PED" and g.get("phase") != "cross":
+            streak = 0
+            out[fid] = False
+            continue
+        ld = _person_lead_row(risk.get(fid, []))
+        ttc = None
+        if ld is not None and g is not None:
+            rng = _person_range_m(ld)
+            ego = g.get("gt_speed_mps")
+            if rng is not None and ego is not None and float(ego) > 0.5:
+                ttc = float(rng) / float(ego)
+        ok = ttc is not None and ttc < threshold
+        streak = streak + 1 if ok else 0
+        out[fid] = streak >= debounce
+    return out
+
+
 def warning_series(
     arm: str,
     *,
@@ -142,6 +212,19 @@ def warning_series(
                     warn = warn and (g.get("phase") == "cross")
             out[fid] = warn
         return out
+
+
+    if arm in ("A8", "A9"):
+        # A8: person-class cue TTC (fused or size/ground fallback). A9: same + phase==cross gate on PED.
+        if arm == "A9":
+            thr = 5.0 if threshold is None else float(threshold)
+            cross_only = True
+        else:
+            thr = 4.5 if threshold is None else float(threshold)
+            cross_only = False
+        return _person_cue_warning_series(
+            gt_rows, run_dir, threshold=thr, debounce=debounce, cross_only=cross_only
+        )
 
     if arm == "A1":
         thr = 20.0 if threshold is None else float(threshold)

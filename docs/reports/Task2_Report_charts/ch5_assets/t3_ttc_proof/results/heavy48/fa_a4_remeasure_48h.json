@@ -1,0 +1,35 @@
+{
+  "schema": "fa-a4-remeasure-48h-v1",
+  "utc": "2026-10-18T10:50:25.467602+00:00",
+  "arm": "A4",
+  "threshold": 3.5,
+  "n_episodes": 20,
+  "n_with_runtime": 20,
+  "frames_after_warmup": 17600,
+  "minutes": 29.333333333333332,
+  "onsets": 10,
+  "false_onsets": 6,
+  "fa_per_10min": 2.0454545454545454,
+  "poisson_ci95_per_10min": [
+    0.7506457682355174,
+    4.452093416767734
+  ],
+  "by_scenario": {
+    "FOLLOW": {
+      "eps": 8,
+      "onsets": 5,
+      "false": 3
+    },
+    "CUTIN": {
+      "eps": 8,
+      "onsets": 3,
+      "false": 3
+    },
+    "ADJPASS": {
+      "eps": 4,
+      "onsets": 2,
+      "false": 0
+    }
+  },
+  "baseline_fa_per_10min": 2.0454545454545454
+}

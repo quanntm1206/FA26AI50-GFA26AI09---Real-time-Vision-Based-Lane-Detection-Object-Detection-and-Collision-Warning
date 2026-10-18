@@ -1,0 +1,48 @@
+{
+  "schema": "latency-status-48h-v1",
+  "utc": "2026-10-18T10:58:21.743217+00:00",
+  "yolov10s_latency_stamp": "NOT_FINAL",
+  "clocks_lock_attempted": true,
+  "clocks_lock_ok": false,
+  "clocks_lock_msg": "The current user does not have permission to change clocks for GPU 00000000:01:00.0.\nTerminating early due to previous errors.",
+  "nvidia_smi_pre": "name, clocks.current.graphics [MHz], clocks.current.sm [MHz], clocks.current.memory [MHz], power.draw [W]\nNVIDIA GeForce RTX 4060 Laptop GPU, 210 MHz, 210 MHz, 405 MHz, 5.93 W",
+  "nvidia_smi_post_lgc": "clocks.current.graphics [MHz], clocks.current.memory [MHz]\n210 MHz, 405 MHz",
+  "deep_ocsort_note": "P2 DeepOcSort p50 ~95.9 ms vs baseline ~22 ms — latency DQO fail; see exp/tracking-p2",
+  "bench": {
+    "schema": "object-rv2-latency-v1",
+    "environment": {
+      "torch": "2.11.0+cu128",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "half": true
+    },
+    "images": 300,
+    "rounds": 3,
+    "models": {
+      "yolov10s": {
+        "preprocess": {
+          "p50": 0.962,
+          "p95": 1.284,
+          "mean": 1.001
+        },
+        "inference": {
+          "p50": 7.545,
+          "p95": 12.869,
+          "mean": 8.404
+        },
+        "postprocess": {
+          "p50": 1.467,
+          "p95": 2.582,
+          "mean": 1.634
+        },
+        "total": {
+          "p50": 10.137,
+          "p95": 16.004,
+          "mean": 11.038
+        }
+      }
+    }
+  },
+  "bench_path": "D:\\adas_rtx4060\\ttc_proof\\afk_10h\\artifacts\\latency_48h\\latency_yolov10s_48h.json",
+  "reason": "Clocks lock failed (no permission). Bench completed but stamp remains NOT_FINAL.",
+  "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}

@@ -1,0 +1,200 @@
+{
+  "schema": "a8-ped-dev-explore-v1",
+  "utc": "2026-10-18T11:02:01.592967+00:00",
+  "pool": "pass1_ped_dev + runtime/dev_ped",
+  "n_episodes": 16,
+  "baseline": {
+    "A0_rate": 0.5,
+    "A4_rate": 0.0,
+    "A0_avoided": 8,
+    "A4_avoided": 0
+  },
+  "grid": [
+    {
+      "arm": "A8",
+      "threshold": 3.5,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A8",
+      "threshold": 4.0,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A8",
+      "threshold": 4.5,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A8",
+      "threshold": 5.0,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A8",
+      "threshold": 6.0,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A9",
+      "threshold": 3.5,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A9",
+      "threshold": 4.5,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A9",
+      "threshold": 5.0,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A9",
+      "threshold": 6.0,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A9",
+      "threshold": 7.0,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    }
+  ],
+  "frozen": {
+    "arm": "A8",
+    "threshold": 3.5,
+    "selected_on": "pass1_ped_dev",
+    "rule": "max avoided, then net McNemar help vs A4, then lower thr",
+    "alt_A8": {
+      "threshold": 3.5,
+      "avoided": 12,
+      "rate": 0.75
+    },
+    "alt_A9": {
+      "threshold": 3.5,
+      "avoided": 12,
+      "rate": 0.75
+    }
+  }
+}

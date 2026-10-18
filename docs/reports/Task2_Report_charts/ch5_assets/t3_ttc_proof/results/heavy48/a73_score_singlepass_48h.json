@@ -1,0 +1,56 @@
+{
+  "schema": "a73-score-singlepass-48h-v1",
+  "utc": "2026-10-18T11:04:52.377414+00:00",
+  "labeller": "Claude (single labeller, visual)",
+  "rule": "thr 3.5, no R gate, lead lane+corridor-strict",
+  "n_onsets": 32,
+  "minutes": 29.994999999999997,
+  "label_counts": {
+    "UNCLEAR": 10,
+    "FALSE": 22
+  },
+  "false_by_category": {
+    "FAR": 18,
+    "ADJ": 3,
+    "PARKED": 1
+  },
+  "totals_from_labels_file": {
+    "minutes": 29.99,
+    "onsets": 32,
+    "per_clip": [
+      25,
+      2,
+      5
+    ],
+    "TRUE_HAZARD": 0,
+    "UNCLEAR": 10,
+    "FALSE": 22,
+    "false_by_category": {
+      "FAR": 18,
+      "ADJ": 3,
+      "PARKED": 1
+    },
+    "false_onsets_per_10min": 7.334555759293217,
+    "false_ci95_per_10min": [
+      4.596527045250745,
+      11.104605563302297
+    ],
+    "false_plus_unclear_per_10min": 10.668444740790132,
+    "fpu_ci95_per_10min": [
+      7.297208305145713,
+      15.060660803274038
+    ]
+  },
+  "derived": {
+    "false_onsets_per_10min": 7.334555759293217,
+    "false_plus_unclear_per_10min": 10.668444740790132,
+    "true_hazard": 0
+  },
+  "coverage_table": {
+    "tiles_test_a73_present": "8/8",
+    "onsets_labelled_singlepass": "32/32",
+    "blind_cards": "8/32",
+    "second_annotator": "not_run (out of 48h)"
+  },
+  "note": "Single-pass metrics only; do not treat as dual-annotator agreement."
+}

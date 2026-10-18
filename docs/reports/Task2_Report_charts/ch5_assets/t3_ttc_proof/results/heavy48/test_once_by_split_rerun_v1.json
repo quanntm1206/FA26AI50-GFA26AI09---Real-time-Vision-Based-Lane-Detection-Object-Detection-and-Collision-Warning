@@ -1,0 +1,89 @@
+{
+  "schema": "ttc-proof-test-once-by-split-rerun-v1",
+  "arms": {
+    "A0": {
+      "highway": {
+        "n": 34,
+        "avoided": 14,
+        "rate": 0.4117647058823529
+      },
+      "ped": {
+        "n": 16,
+        "avoided": 10,
+        "rate": 0.625
+      }
+    },
+    "A1": {
+      "highway": {
+        "n": 34,
+        "avoided": 4,
+        "rate": 0.11764705882352941
+      },
+      "ped": {
+        "n": 16,
+        "avoided": 10,
+        "rate": 0.625
+      }
+    },
+    "A2": {
+      "highway": {
+        "n": 34,
+        "avoided": 4,
+        "rate": 0.11764705882352941
+      },
+      "ped": {
+        "n": 16,
+        "avoided": 10,
+        "rate": 0.625
+      }
+    },
+    "A3_E1": {
+      "highway": {
+        "n": 34,
+        "avoided": 2,
+        "rate": 0.058823529411764705
+      },
+      "ped": {
+        "n": 16,
+        "avoided": 10,
+        "rate": 0.625
+      }
+    },
+    "A3_E3": {
+      "highway": {
+        "n": 34,
+        "avoided": 7,
+        "rate": 0.20588235294117646
+      },
+      "ped": {
+        "n": 16,
+        "avoided": 10,
+        "rate": 0.625
+      }
+    },
+    "A4": {
+      "highway": {
+        "n": 34,
+        "avoided": 25,
+        "rate": 0.7352941176470589
+      },
+      "ped": {
+        "n": 16,
+        "avoided": 10,
+        "rate": 0.625
+      }
+    },
+    "A5": {
+      "highway": {
+        "n": 34,
+        "avoided": 27,
+        "rate": 0.7941176470588235
+      },
+      "ped": {
+        "n": 16,
+        "avoided": 16,
+        "rate": 1.0
+      }
+    }
+  }
+}
