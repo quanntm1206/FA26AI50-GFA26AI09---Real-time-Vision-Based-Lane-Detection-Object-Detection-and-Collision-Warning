@@ -52,7 +52,13 @@
     "ok": true,
     "false_onsets": 6
   },
-  "runtime_replay": "READY_BUT_NOT_AUTO_RUN",
+  "runtime_replay": "A4_REPLAY_WRITTEN",
+  "runtime_replay_meta": {
+    "path": "D:\\adas_rtx4060\\ttc_proof\\afk_10h\\artifacts\\ttc_proof_afk6\\repro\\a4_replay_highway_test.json",
+    "n_episodes": 34,
+    "n_with_runtime": 34,
+    "n_avoided_analytic": 25
+  },
   "layout": {
     "pass1_highway_test": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\pass1_highway_test",
     "pass1_highway_dev": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\pass1_highway_dev",

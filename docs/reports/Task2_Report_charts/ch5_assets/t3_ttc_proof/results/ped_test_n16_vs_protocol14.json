@@ -1,0 +1,44 @@
+{
+  "schema": "ped-test-n-audit-v1",
+  "pack_n": 16,
+  "score2_n": 14,
+  "protocol_ped_test_n": 14,
+  "extra_vs_score2": [
+    "ep012_PED_ClearNoon_50kmh_0010",
+    "ep013_PED_ClearNight_50kmh_0010"
+  ],
+  "pack_episodes": [
+    "ep000_PED_ClearNoon_20kmh_0010",
+    "ep001_PED_ClearNight_20kmh_0010",
+    "ep002_PED_ClearNoon_20kmh_0011",
+    "ep003_PED_ClearNight_20kmh_0011",
+    "ep004_PED_ClearNoon_30kmh_0010",
+    "ep005_PED_ClearNight_30kmh_0010",
+    "ep006_PED_ClearNoon_30kmh_0011",
+    "ep007_PED_ClearNight_30kmh_0011",
+    "ep008_PED_ClearNoon_40kmh_0010",
+    "ep009_PED_ClearNight_40kmh_0010",
+    "ep010_PED_ClearNoon_40kmh_0011",
+    "ep011_PED_ClearNight_40kmh_0011",
+    "ep012_PED_ClearNoon_50kmh_0010",
+    "ep013_PED_ClearNight_50kmh_0010",
+    "ep014_PED_ClearNoon_50kmh_0011",
+    "ep015_PED_ClearNight_50kmh_0011"
+  ],
+  "score2_episodes": [
+    "ep000_PED_ClearNoon_20kmh_0010",
+    "ep001_PED_ClearNight_20kmh_0010",
+    "ep002_PED_ClearNoon_20kmh_0011",
+    "ep003_PED_ClearNight_20kmh_0011",
+    "ep004_PED_ClearNoon_30kmh_0010",
+    "ep005_PED_ClearNight_30kmh_0010",
+    "ep006_PED_ClearNoon_30kmh_0011",
+    "ep007_PED_ClearNight_30kmh_0011",
+    "ep008_PED_ClearNoon_40kmh_0010",
+    "ep009_PED_ClearNight_40kmh_0010",
+    "ep010_PED_ClearNoon_40kmh_0011",
+    "ep011_PED_ClearNight_40kmh_0011",
+    "ep014_PED_ClearNoon_50kmh_0011",
+    "ep015_PED_ClearNight_50kmh_0011"
+  ]
+}

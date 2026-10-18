@@ -1,0 +1,524 @@
+{
+  "schema": "ttc-proof-a4-replay-highway-test-v1",
+  "arm": "A4",
+  "threshold": 3.5,
+  "n_episodes": 34,
+  "n_with_runtime": 34,
+  "n_warned": 34,
+  "n_avoided_analytic": 25,
+  "avoid_rate_analytic": 0.7352941176470589,
+  "episodes": {
+    "ep000_CCRs_ClearNoon_30kmh_charger_2020": {
+      "has_run": true,
+      "t_warn_s": 13.3,
+      "gt_ttc_at_warn_s": 2.5620032075882486,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182139Z_par_ep000_CCRs_ClearNoon_30kmh_charger_2020_test_highway"
+    },
+    "ep001_CCRs_ClearNoon_30kmh_c3": {
+      "has_run": true,
+      "t_warn_s": 12.8,
+      "gt_ttc_at_warn_s": 2.8330516136501083,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182207Z_par_ep001_CCRs_ClearNoon_30kmh_c3_test_highway"
+    },
+    "ep002_CCRs_ClearNoon_40kmh_charger_2020": {
+      "has_run": true,
+      "t_warn_s": 9.1,
+      "gt_ttc_at_warn_s": 3.034027054526669,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182232Z_par_ep002_CCRs_ClearNoon_40kmh_charger_2020_test_highway"
+    },
+    "ep003_CCRs_ClearNoon_40kmh_c3": {
+      "has_run": true,
+      "t_warn_s": 9.3,
+      "gt_ttc_at_warn_s": 2.964739284943892,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182252Z_par_ep003_CCRs_ClearNoon_40kmh_c3_test_highway"
+    },
+    "ep004_CCRs_ClearNoon_50kmh_charger_2020": {
+      "has_run": true,
+      "t_warn_s": 8.200000000000001,
+      "gt_ttc_at_warn_s": 2.2863613511404237,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182314Z_par_ep004_CCRs_ClearNoon_50kmh_charger_2020_test_highway"
+    },
+    "ep005_CCRs_ClearNoon_50kmh_c3": {
+      "has_run": true,
+      "t_warn_s": 8.1,
+      "gt_ttc_at_warn_s": 2.250246796500544,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182333Z_par_ep005_CCRs_ClearNoon_50kmh_c3_test_highway"
+    },
+    "ep006_CCRs_ClearNoon_60kmh_charger_2020": {
+      "has_run": true,
+      "t_warn_s": 7.1000000000000005,
+      "gt_ttc_at_warn_s": 1.9771188964099122,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182351Z_par_ep006_CCRs_ClearNoon_60kmh_charger_2020_test_highway"
+    },
+    "ep007_CCRs_ClearNoon_60kmh_c3": {
+      "has_run": true,
+      "t_warn_s": 7.300000000000001,
+      "gt_ttc_at_warn_s": 1.8684698304513656,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182408Z_par_ep007_CCRs_ClearNoon_60kmh_c3_test_highway"
+    },
+    "ep008_CCRm_ClearNoon_50kmh_charger_2020": {
+      "has_run": true,
+      "t_warn_s": 3.3000000000000003,
+      "gt_ttc_at_warn_s": 5.903601430840028,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182426Z_par_ep008_CCRm_ClearNoon_50kmh_charger_2020_test_highway"
+    },
+    "ep009_CCRm_ClearNoon_50kmh_c3": {
+      "has_run": true,
+      "t_warn_s": 5.6000000000000005,
+      "gt_ttc_at_warn_s": 2.8394751790073376,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182443Z_par_ep009_CCRm_ClearNoon_50kmh_c3_test_highway"
+    },
+    "ep010_CCRm_ClearNoon_70kmh_charger_2020": {
+      "has_run": true,
+      "t_warn_s": 3.8000000000000003,
+      "gt_ttc_at_warn_s": 3.0253290155928414,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182459Z_par_ep010_CCRm_ClearNoon_70kmh_charger_2020_test_highway"
+    },
+    "ep011_CCRm_ClearNoon_70kmh_c3": {
+      "has_run": true,
+      "t_warn_s": 3.9000000000000004,
+      "gt_ttc_at_warn_s": 2.6375198600771235,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182515Z_par_ep011_CCRm_ClearNoon_70kmh_c3_test_highway"
+    },
+    "ep012_CCRb_ClearNoon_50kmh_charger_2020_g12_b0.8": {
+      "has_run": true,
+      "t_warn_s": 11.3,
+      "gt_ttc_at_warn_s": 1.004020895236777,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182531Z_par_ep012_CCRb_ClearNoon_50kmh_charger_2020_g12_b0_test_highway"
+    },
+    "ep013_CCRb_ClearNoon_50kmh_c3_g12_b0.8": {
+      "has_run": true,
+      "t_warn_s": 2.2,
+      "gt_ttc_at_warn_s": 3.01800789376359,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182552Z_par_ep013_CCRb_ClearNoon_50kmh_c3_g12_b0_test_highway"
+    },
+    "ep014_CCRb_ClearNoon_50kmh_charger_2020_g40_b0.8": {
+      "has_run": true,
+      "t_warn_s": 11.600000000000001,
+      "gt_ttc_at_warn_s": 2.338689726482806,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182614Z_par_ep014_CCRb_ClearNoon_50kmh_charger_2020_g40_b0_test_highway"
+    },
+    "ep015_CCRb_ClearNoon_50kmh_c3_g40_b0.8": {
+      "has_run": true,
+      "t_warn_s": 11.5,
+      "gt_ttc_at_warn_s": 1.8736104062049854,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182636Z_par_ep015_CCRb_ClearNoon_50kmh_c3_g40_b0_test_highway"
+    },
+    "ep016_MOTO_ClearNoon_30kmh_zx125": {
+      "has_run": true,
+      "t_warn_s": 11.200000000000001,
+      "gt_ttc_at_warn_s": 2.17671278528564,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182658Z_par_ep016_MOTO_ClearNoon_30kmh_zx125_test_highway"
+    },
+    "ep017_MOTO_ClearNoon_30kmh_ninja": {
+      "has_run": true,
+      "t_warn_s": 9.0,
+      "gt_ttc_at_warn_s": 4.117967513762066,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182719Z_par_ep017_MOTO_ClearNoon_30kmh_ninja_test_highway"
+    },
+    "ep018_MOTO_ClearNoon_40kmh_zx125": {
+      "has_run": true,
+      "t_warn_s": 7.5,
+      "gt_ttc_at_warn_s": 2.84917481058116,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182740Z_par_ep018_MOTO_ClearNoon_40kmh_zx125_test_highway"
+    },
+    "ep019_MOTO_ClearNoon_40kmh_ninja": {
+      "has_run": true,
+      "t_warn_s": 8.0,
+      "gt_ttc_at_warn_s": 2.4163709326044542,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182758Z_par_ep019_MOTO_ClearNoon_40kmh_ninja_test_highway"
+    },
+    "ep020_MOTO_ClearNoon_50kmh_zx125": {
+      "has_run": true,
+      "t_warn_s": 7.7,
+      "gt_ttc_at_warn_s": 1.2923618993768506,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182816Z_par_ep020_MOTO_ClearNoon_50kmh_zx125_test_highway"
+    },
+    "ep021_MOTO_ClearNoon_50kmh_ninja": {
+      "has_run": true,
+      "t_warn_s": 7.6000000000000005,
+      "gt_ttc_at_warn_s": 1.2388222129735982,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182833Z_par_ep021_MOTO_ClearNoon_50kmh_ninja_test_highway"
+    },
+    "ep022_MOTO_ClearNoon_60kmh_zx125": {
+      "has_run": true,
+      "t_warn_s": 6.0,
+      "gt_ttc_at_warn_s": 1.876747016389704,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182850Z_par_ep022_MOTO_ClearNoon_60kmh_zx125_test_highway"
+    },
+    "ep023_MOTO_ClearNoon_60kmh_ninja": {
+      "has_run": true,
+      "t_warn_s": 7.0,
+      "gt_ttc_at_warn_s": 0.9281953345382945,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182906Z_par_ep023_MOTO_ClearNoon_60kmh_ninja_test_highway"
+    },
+    "ep024_MOTOm_ClearNoon_50kmh_zx125": {
+      "has_run": true,
+      "t_warn_s": 5.5,
+      "gt_ttc_at_warn_s": 2.2903991838937228,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182922Z_par_ep024_MOTOm_ClearNoon_50kmh_zx125_test_highway"
+    },
+    "ep025_MOTOm_ClearNoon_50kmh_ninja": {
+      "has_run": true,
+      "t_warn_s": 5.300000000000001,
+      "gt_ttc_at_warn_s": 2.5153379570315146,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182937Z_par_ep025_MOTOm_ClearNoon_50kmh_ninja_test_highway"
+    },
+    "ep026_MOTOm_ClearNoon_60kmh_zx125": {
+      "has_run": true,
+      "t_warn_s": 4.800000000000001,
+      "gt_ttc_at_warn_s": 1.811786630884351,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T182953Z_par_ep026_MOTOm_ClearNoon_60kmh_zx125_test_highway"
+    },
+    "ep027_MOTOm_ClearNoon_60kmh_ninja": {
+      "has_run": true,
+      "t_warn_s": 4.1000000000000005,
+      "gt_ttc_at_warn_s": 2.5786584053036834,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T183008Z_par_ep027_MOTOm_ClearNoon_60kmh_ninja_test_highway"
+    },
+    "ep028_MOTOb_ClearNoon_50kmh_zx125_g15_b0.8": {
+      "has_run": true,
+      "t_warn_s": 2.2,
+      "gt_ttc_at_warn_s": 1.2916733039330957,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T183024Z_par_ep028_MOTOb_ClearNoon_50kmh_zx125_g15_b0_test_highway"
+    },
+    "ep029_MOTOb_ClearNoon_50kmh_ninja_g15_b0.8": {
+      "has_run": true,
+      "t_warn_s": 2.0,
+      "gt_ttc_at_warn_s": 1.5379027359140491,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T183044Z_par_ep029_MOTOb_ClearNoon_50kmh_ninja_g15_b0_test_highway"
+    },
+    "ep030_CUTIN_CLOSE_ClearNoon_50kmh_charger_2020_c12": {
+      "has_run": true,
+      "t_warn_s": 11.9,
+      "gt_ttc_at_warn_s": 1.214008194218059,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T183104Z_par_ep030_CUTIN_CLOSE_ClearNoon_50kmh_charger_2020_c12_test_highway"
+    },
+    "ep031_CUTIN_CLOSE_ClearNoon_50kmh_c3_c12": {
+      "has_run": true,
+      "t_warn_s": 11.600000000000001,
+      "gt_ttc_at_warn_s": Infinity,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T183126Z_par_ep031_CUTIN_CLOSE_ClearNoon_50kmh_c3_c12_test_highway"
+    },
+    "ep032_CUTIN_CLOSE_ClearNoon_70kmh_charger_2020_c12": {
+      "has_run": true,
+      "t_warn_s": 7.2,
+      "gt_ttc_at_warn_s": Infinity,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T183155Z_par_ep032_CUTIN_CLOSE_ClearNoon_70kmh_charger_2020_c12_test_highway"
+    },
+    "ep033_CUTIN_CLOSE_ClearNoon_70kmh_c3_c12": {
+      "has_run": true,
+      "t_warn_s": 28.200000000000003,
+      "gt_ttc_at_warn_s": 1.488265097881378,
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\runtime\\test_highway\\20261016T183219Z_par_ep033_CUTIN_CLOSE_ClearNoon_70kmh_c3_c12_test_highway"
+    }
+  },
+  "outcomes": {
+    "ep000_CCRs_ClearNoon_30kmh_charger_2020": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 6.177475373789329,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 14.5
+    },
+    "ep001_CCRs_ClearNoon_30kmh_c3": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 8.37715095220031,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 14.0
+    },
+    "ep002_CCRs_ClearNoon_40kmh_charger_2020": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 11.689525426795749,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 10.299999999999999
+    },
+    "ep003_CCRs_ClearNoon_40kmh_c3": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 10.970961040257807,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 10.5
+    },
+    "ep004_CCRs_ClearNoon_50kmh_charger_2020": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 2.8761714705769412,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 9.4
+    },
+    "ep005_CCRs_ClearNoon_50kmh_c3": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 2.3952976928885676,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 9.299999999999999
+    },
+    "ep006_CCRs_ClearNoon_60kmh_charger_2020": {
+      "predictable": true,
+      "pred_collision": true,
+      "pred_min_gap_m": -0.12080116599896784,
+      "pred_impact_speed_mps": 8.36781096767473,
+      "avoided": false,
+      "outcome": "collision",
+      "t_brake_s": 8.3
+    },
+    "ep007_CCRs_ClearNoon_60kmh_c3": {
+      "predictable": true,
+      "pred_collision": true,
+      "pred_min_gap_m": -0.6505099448647629,
+      "pred_impact_speed_mps": 9.075154123438413,
+      "avoided": false,
+      "outcome": "collision",
+      "t_brake_s": 8.5
+    },
+    "ep008_CCRm_ClearNoon_50kmh_charger_2020": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 29.014336046058066,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 4.5
+    },
+    "ep009_CCRm_ClearNoon_50kmh_c3": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 7.928140216819227,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 6.800000000000001
+    },
+    "ep010_CCRm_ClearNoon_70kmh_charger_2020": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 8.289099355852338,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 5.0
+    },
+    "ep011_CCRm_ClearNoon_70kmh_c3": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 5.274265902876225,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 5.1000000000000005
+    },
+    "ep012_CCRb_ClearNoon_50kmh_charger_2020_g12_b0.8": {
+      "predictable": true,
+      "pred_collision": true,
+      "pred_min_gap_m": -1.2620678529270433,
+      "pred_impact_speed_mps": 13.29359009356389,
+      "avoided": false,
+      "outcome": "collision",
+      "t_brake_s": 12.5
+    },
+    "ep013_CCRb_ClearNoon_50kmh_c3_g12_b0.8": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 14.962636991206058,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 3.4000000000000004
+    },
+    "ep014_CCRb_ClearNoon_50kmh_charger_2020_g40_b0.8": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 3.588703480763074,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 12.8
+    },
+    "ep015_CCRb_ClearNoon_50kmh_c3_g40_b0.8": {
+      "predictable": true,
+      "pred_collision": true,
+      "pred_min_gap_m": -0.2694637249491625,
+      "pred_impact_speed_mps": 11.59453443429662,
+      "avoided": false,
+      "outcome": "collision",
+      "t_brake_s": 12.7
+    },
+    "ep016_MOTO_ClearNoon_30kmh_zx125": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 3.024722300108406,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 12.4
+    },
+    "ep017_MOTO_ClearNoon_30kmh_ninja": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 18.66711221077045,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 10.2
+    },
+    "ep018_MOTO_ClearNoon_40kmh_zx125": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 9.55680879885384,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 8.7
+    },
+    "ep019_MOTO_ClearNoon_40kmh_ninja": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 5.004611717528848,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 9.2
+    },
+    "ep020_MOTO_ClearNoon_50kmh_zx125": {
+      "predictable": true,
+      "pred_collision": true,
+      "pred_min_gap_m": -0.040466187204740045,
+      "pred_impact_speed_mps": 13.29068968925378,
+      "avoided": false,
+      "outcome": "collision",
+      "t_brake_s": 8.9
+    },
+    "ep021_MOTO_ClearNoon_50kmh_ninja": {
+      "predictable": true,
+      "pred_collision": true,
+      "pred_min_gap_m": -0.7612656992356186,
+      "pred_impact_speed_mps": 13.293127401259596,
+      "avoided": false,
+      "outcome": "collision",
+      "t_brake_s": 8.8
+    },
+    "ep022_MOTO_ClearNoon_60kmh_zx125": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 0.9118764948455487,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 7.2
+    },
+    "ep023_MOTO_ClearNoon_60kmh_ninja": {
+      "predictable": true,
+      "pred_collision": true,
+      "pred_min_gap_m": -1.0924445602461337,
+      "pred_impact_speed_mps": 15.88779576259709,
+      "avoided": false,
+      "outcome": "collision",
+      "t_brake_s": 8.2
+    },
+    "ep024_MOTOm_ClearNoon_50kmh_zx125": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 3.8860266948250377,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 6.7
+    },
+    "ep025_MOTOm_ClearNoon_50kmh_ninja": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 5.305030679548537,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 6.500000000000001
+    },
+    "ep026_MOTOm_ClearNoon_60kmh_zx125": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 0.88416353910841,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 6.000000000000001
+    },
+    "ep027_MOTOm_ClearNoon_60kmh_ninja": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 6.269637790716912,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 5.300000000000001
+    },
+    "ep028_MOTOb_ClearNoon_50kmh_zx125_g15_b0.8": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 11.326876195752702,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 3.4000000000000004
+    },
+    "ep029_MOTOb_ClearNoon_50kmh_ninja_g15_b0.8": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 11.566968112179785,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 3.2
+    },
+    "ep030_CUTIN_CLOSE_ClearNoon_50kmh_charger_2020_c12": {
+      "predictable": true,
+      "pred_collision": true,
+      "pred_min_gap_m": -0.9053042435369023,
+      "pred_impact_speed_mps": 13.295270597632676,
+      "avoided": false,
+      "outcome": "collision",
+      "t_brake_s": 13.1
+    },
+    "ep031_CUTIN_CLOSE_ClearNoon_50kmh_c3_c12": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 15.439217153340586,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 12.8
+    },
+    "ep032_CUTIN_CLOSE_ClearNoon_70kmh_charger_2020_c12": {
+      "predictable": true,
+      "pred_collision": false,
+      "pred_min_gap_m": 15.824907498723142,
+      "pred_impact_speed_mps": null,
+      "avoided": true,
+      "outcome": "avoided",
+      "t_brake_s": 8.4
+    },
+    "ep033_CUTIN_CLOSE_ClearNoon_70kmh_c3_c12": {
+      "predictable": true,
+      "pred_collision": true,
+      "pred_min_gap_m": -1.611823441266444,
+      "pred_impact_speed_mps": 18.844926792703113,
+      "avoided": false,
+      "outcome": "collision",
+      "t_brake_s": 29.400000000000002
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "schema": "c1-e3-audit-v1",
+  "utc": "2026-10-18T08:00:52.143621+00:00",
+  "source_c1": "c1_accuracy_real_v1.json",
+  "pool": "optional/capture_fcw_v2",
+  "by_estimator": {
+    "E1": {
+      "n": 1706,
+      "coverage": 0.44694786481529997,
+      "absrel_mean": 1.4025823176668588,
+      "binary": {
+        "1.0": {
+          "precision": 1.0,
+          "recall": 0.5880829015544041,
+          "f1": 0.7406199021207178,
+          "tp": 227,
+          "fp": 0,
+          "fn": 159
+        },
+        "2.0": {
+          "precision": 0.9885057471264368,
+          "recall": 0.6466165413533834,
+          "f1": 0.7818181818181819,
+          "tp": 516,
+          "fp": 6,
+          "fn": 282
+        },
+        "3.5": {
+          "precision": 0.9733759318423855,
+          "recall": 0.7504105090311987,
+          "f1": 0.8474733426054705,
+          "tp": 914,
+          "fp": 25,
+          "fn": 304
+        }
+      }
+    },
+    "E3": {
+      "n": 1496,
+      "coverage": 0.3919308357348703,
+      "absrel_mean": 3.1094825405923565,
+      "binary": {
+        "1.0": {
+          "precision": 1.0,
+          "recall": 0.42618384401114207,
+          "f1": 0.59765625,
+          "tp": 153,
+          "fp": 0,
+          "fn": 206
+        },
+        "2.0": {
+          "precision": 1.0,
+          "recall": 0.4884353741496599,
+          "f1": 0.6563071297989032,
+          "tp": 359,
+          "fp": 0,
+          "fn": 376
+        },
+        "3.5": {
+          "precision": 0.9984101748807631,
+          "recall": 0.5740402193784278,
+          "f1": 0.7289611143354614,
+          "tp": 628,
+          "fp": 1,
+          "fn": 466
+        }
+      }
+    },
+    "E4": {
+      "n": 1547,
+      "coverage": 0.4052921142258318,
+      "absrel_mean": 0.6231824670599363,
+      "binary": {
+        "1.0": {
+          "precision": 1.0,
+          "recall": 0.33774834437086093,
+          "f1": 0.504950495049505,
+          "tp": 102,
+          "fp": 0,
+          "fn": 200
+        },
+        "2.0": {
+          "precision": 0.9893390191897654,
+          "recall": 0.6666666666666666,
+          "f1": 0.7965665236051501,
+          "tp": 464,
+          "fp": 5,
+          "fn": 232
+        },
+        "3.5": {
+          "precision": 0.9806451612903225,
+          "recall": 0.837465564738292,
+          "f1": 0.9034175334323923,
+          "tp": 912,
+          "fp": 18,
+          "fn": 177
+        }
+      }
+    }
+  },
+  "bands": {
+    "[0.0,2.0)": {
+      "n": 640,
+      "E1": 0.7916514015936629,
+      "E3": 3.080031653556298,
+      "E4": 0.7321001753669139
+    },
+    "[2.0,4.0)": {
+      "n": 442,
+      "E1": 0.9445987079732521,
+      "E3": 3.0702361262745455,
+      "E4": 0.3164670961256851
+    },
+    "[4.0,8.0)": {
+      "n": 172,
+      "E1": 0.9981560939975354,
+      "E3": 2.4534333746742454,
+      "E4": 0.4283277221893131
+    }
+  },
+  "code_path": {
+    "file": "machine/exp/ttc_proof/c1_accuracy.py",
+    "formula": "E3 = KF(size.value_m).range / -range_rate when range_rate < -0.3",
+    "unit_bug_found": false,
+    "action": "document_only"
+  },
+  "sample_episode": {
+    "ok": true,
+    "episode": "ep000_CCRs_ClearNoon_30kmh_mkz_2020",
+    "median_e3_over_gt": 1.4867022358938693,
+    "mean_e3_over_gt": 2.890874727457402,
+    "n_ratio": 43,
+    "median_size_value_m": 20.299581621866064,
+    "median_fused_range_m": 20.487318849756758,
+    "null_reasons": {
+      "no_lead": 118,
+      "no_size": 0,
+      "slow_close": 1,
+      "ok": 43
+    },
+    "interpretation": "size.value_m tracks longitudinal range (same order as fused_range_m), not object height — no m/cm unit swap. High AbsRel is estimator/KF quality."
+  },
+  "conclusion": "E3 AbsRel~3.1 on capture_fcw_v2 is NOT a simple unit bug. E3 is not reportable as a primary TTC accuracy claim; cite E4 AbsRel~0.62 and F1@3.5s."
+}

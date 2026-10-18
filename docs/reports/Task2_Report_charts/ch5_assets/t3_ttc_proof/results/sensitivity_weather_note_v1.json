@@ -1,0 +1,18 @@
+{
+  "schema": "sensitivity-weather-note-v1",
+  "utc": "2026-10-18T08:00:52.173664+00:00",
+  "frame_weather_counts": {
+    "ClearNoon": 4934,
+    "ClearNight": 1032
+  },
+  "frame_weather_adverse_counts": {
+    "False": 4934,
+    "True": 1032
+  },
+  "field_present": true,
+  "interpretation": "weather_adverse is True for ClearNight frames in this pack (not rain/fog). No separate rain/fog adverse cells. Sensitivity sign-hold remains the 6 tau×brake cells; weather stratification deferred as ClearNight≠meteorological adverse.",
+  "action": "document_absent_met_weather_cells",
+  "A4_advantage_sign_holds_tau_brake": true,
+  "source_sensitivity": "sensitivity_real_v1.json",
+  "decision_pool": "pass1_highway_test + pass1_ped_test (once)"
+}

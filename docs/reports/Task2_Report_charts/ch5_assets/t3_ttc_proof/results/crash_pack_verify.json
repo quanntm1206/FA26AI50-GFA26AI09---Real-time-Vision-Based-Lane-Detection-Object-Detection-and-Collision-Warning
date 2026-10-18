@@ -1,0 +1,59 @@
+{
+  "schema": "crash-pack-verify-v1",
+  "root": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016",
+  "utc": "2026-10-18T08:01:20.090510+00:00",
+  "ok": true,
+  "missing_required": [],
+  "splits": {
+    "pass1_highway_dev": {
+      "frames_file": true,
+      "n_episodes": 34,
+      "n_frame_rows": 4252,
+      "bytes": 2061746,
+      "sha256_1mb": "73d3af79e24085bd6d21291e3089ef8ed70a94380044e21133259814a8be448c"
+    },
+    "pass1_highway_test": {
+      "frames_file": true,
+      "n_episodes": 34,
+      "n_frame_rows": 3911,
+      "bytes": 1896552,
+      "sha256_1mb": "99fc490c71963934c075ff41087a24ff05fabe0299d326c29af5752467c41351"
+    },
+    "pass1_ped_dev": {
+      "frames_file": true,
+      "n_episodes": 16,
+      "n_frame_rows": 1285,
+      "bytes": 640611,
+      "sha256_1mb": "41b7a62033ca3dbfc022e4f8a76aeedafd88de3d590cad888f1b7d4252010ca3"
+    },
+    "pass1_ped_test": {
+      "frames_file": true,
+      "n_episodes": 16,
+      "n_frame_rows": 2055,
+      "bytes": 1027572,
+      "sha256_1mb": "cbb38eb6398bf9a227db5b398145e0f24dbf861546ebb56aa023e73e1a11d274"
+    },
+    "fa_test_v2": {
+      "frames_file": true,
+      "n_episodes": 20,
+      "n_frame_rows": 18000,
+      "bytes": 8562546,
+      "sha256_1mb": "441e9a5cd1515248bce1bb9f97f04c57d45ccd91a302ba61421d65ccbffaf333"
+    }
+  },
+  "runtime_episode_counts": {
+    "dev_highway": 34,
+    "dev_ped": 16,
+    "test_a73": 3,
+    "test_fa": 20,
+    "test_highway": 34,
+    "test_ped": 16
+  },
+  "zero_byte_files_sample": [
+    "runtime\\test_fa\\20261016T190454Z_par_ep008_CUTIN_ClearNoon_50kmh_leon_a12_test_fa\\parallel\\track_range_risk.jsonl"
+  ],
+  "n_zero_byte_files": 1,
+  "n_files": 1402,
+  "total_bytes": 632476934,
+  "total_mb": 603.18
+}

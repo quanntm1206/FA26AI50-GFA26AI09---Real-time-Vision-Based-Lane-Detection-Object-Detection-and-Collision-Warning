@@ -9,3 +9,9 @@
 | `exp/mono-ranging-papers` | prior | mono-ranging (unchanged) |
 
 Worktree checked out on: `exp/ttc-proof`.
+
+## Handoff (AFK6)
+- TTC entry: [`BRANCH_README.md`](BRANCH_README.md)
+- Tracking P2: branch `exp/tracking-p2` (separate worktree)
+- Lily: branch `exp/lily-research`
+

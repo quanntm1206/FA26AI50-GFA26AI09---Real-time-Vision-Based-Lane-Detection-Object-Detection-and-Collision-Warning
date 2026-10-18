@@ -1,0 +1,12 @@
+{
+  "schema": "latency-status-v1",
+  "utc": "2026-10-18T08:00:52.231128+00:00",
+  "yolov10s_latency": "NOT_FINAL",
+  "reason": "SM/graphics clocks not locked for FINAL bench on this session",
+  "nvidia_smi": {
+    "ok": true,
+    "raw": "NVIDIA GeForce RTX 4060 Laptop GPU, 210 MHz, 210 MHz, 405 MHz, 4.70 W"
+  },
+  "deep_ocsort_note": "P2 DeepOcSort p50 ~95.9 ms (+74 ms vs baseline ~22 ms) — latency DQO fail even if HOTA improved. Details on branch exp/tracking-p2; see BRANCH_MAP_4060.md.",
+  "action": "do_not_stamp_FINAL"
+}

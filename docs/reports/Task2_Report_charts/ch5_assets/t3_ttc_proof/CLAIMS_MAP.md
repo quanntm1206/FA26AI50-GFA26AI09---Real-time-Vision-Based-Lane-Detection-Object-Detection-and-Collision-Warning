@@ -1,0 +1,17 @@
+# Claims map — `exp/ttc-proof`
+
+| Claim | Strength | Evidence |
+|---|---|---|
+| C3: A4 avoid > A0 on matched-FA test-once | **Established** | `results/test_once_real_v1.json`, `decision_pack_v1.json` |
+| C4: A4 ≥ A1 and A2 (Holm) | **Established** | same |
+| FA A4 ≈ 2.05 / 10 min on fa_test_v2 | **Established** | `fa_a4_test_v2_real.json` + Poisson CI in decision pack |
+| Sensitivity: A4−A1/A2 sign holds on τ×brake grid | **Established** | `sensitivity_real_v1.json` |
+| A4 gains are highway-only (ped A4=A0) | **Established** | `test_once_by_split_v1.json` |
+| Score2 repro-gate PASS | **Established** | `repro_gate_real_layout.json` |
+| E4 AbsRel ~0.62 / F1@3.5s ~0.90 on capture_fcw_v2 | **Moderate** | `c1_accuracy_real_v1.json` (optional pack) |
+| A0 “avoid” = pass-1 no-warning kinematics | **Established (semantic)** | `counterfactual.py` + this disclose |
+| Ped n=16 vs protocol 14 | **Disclose** | `ped_test_n16_vs_protocol14.md` — protocol unchanged |
+| E3 AbsRel as accuracy claim | **Deferred / not reportable** | `c1_e3_audit_v1.json` |
+| FINAL detector latency | **Deferred** | `latency_status_v1.json` NOT_FINAL |
+| Rain/fog weather sensitivity | **Deferred** | `sensitivity_weather_note_v1.json` |
+| Tracker P2 promote / Lily identity | **Out of branch** | `BRANCH_MAP_4060.md` |
