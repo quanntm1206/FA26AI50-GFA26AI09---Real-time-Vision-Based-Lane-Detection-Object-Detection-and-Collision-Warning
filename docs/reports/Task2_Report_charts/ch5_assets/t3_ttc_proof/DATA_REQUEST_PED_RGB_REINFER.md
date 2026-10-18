@@ -26,3 +26,6 @@ Full re-infer/train SPEC: PROTOCOL_NOTE_PED_EARLIER_DET_SPEC_v1.md
 
 After drop: `python docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_next_all_tracks_gates.py`
 
+
+Search 2026-10-18: NOT downloadable - see results/rie_v2/t0_data_find_report_v1.json (JPEG never uploaded; original hosts gone).
+

@@ -25,3 +25,6 @@ Full capture SPEC: PROTOCOL_NOTE_SOFTAIN_FCW_CAPTURE_SPEC_v1.md
 
 After drop: `python docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_next_all_tracks_gates.py`
 
+
+Search 2026-10-18: NEVER_CAPTURED_AS_FCW - see results/rie_v2/t0_data_find_report_v1.json (capture_fcw_v2 has ClearNoon+WetCloudyNoon only).
+

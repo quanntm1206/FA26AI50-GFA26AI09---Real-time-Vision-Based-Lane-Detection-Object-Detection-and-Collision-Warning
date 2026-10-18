@@ -1,0 +1,35 @@
+{
+  "schema": "t0-data-find-report-v1",
+  "utc": "2026-10-18T14:32:12Z",
+  "question": "Can ped RGB (ep006/014/015) and SoftRain/Fog FCW frames be found/downloaded?",
+  "verdict": "NOT_AVAILABLE_FOR_DOWNLOAD",
+  "strength": "Observed (strong search)",
+  "ped_rgb": {
+    "status": "NOT_IN_CORPUS_UPLOAD",
+    "reason": "crash_v2 MANIFEST policy: copy-only JSON/JSONL \u2014 no camera JPEG/PNG uploaded",
+    "drive_pack": "G:\\My Drive\\ADAS\\results\\crash_v2_20261016\\pass2\\crash_test_ped_v1_p2_sys_b1.0",
+    "has_frames_jsonl": true,
+    "has_jpg": false,
+    "original_hosts_missing": [
+      "D:\\FA26AI71_crash\\crash_test_ped_v1_p2_sys_b1.0",
+      "\\\\wsl.localhost\\Ubuntu-E\\home\\admin_mugen\\crash_outputs\\test_ped",
+      "D:\\adas_scratch\\crash_v2_20261016"
+    ]
+  },
+  "softrain_fcw": {
+    "status": "NEVER_CAPTURED_AS_FCW",
+    "reason": "No SoftRain/HardRain/Foggy frames.jsonl on Drive/local; capture_fcw_v2 weather={ClearNoon, WetCloudyNoon} only",
+    "drive_search_hits": 0,
+    "not_evidence": "in_mirror roadline SoftRain reports"
+  },
+  "carla_on_machine": false,
+  "e_drive_present": false,
+  "downloadable_related": {
+    "bdd100k_det_yolo_v2.zip": "G:\\My Drive\\ADAS\\data\\packages\\bdd100k_det_yolo_v2.zip",
+    "note": "Useful for T2 train mix once ped RGB exists for eval; does not unblock T1 CF eval"
+  },
+  "required_human_actions": [
+    "Re-export / restore ped RGB for ep006/014/015 into pass2/.../frames/<ep>/*.jpg (from backup or re-run CARLA ped capture)",
+    "Capture SoftRain/HardRain/Foggy FCW episodes per PROTOCOL_NOTE_SOFTAIN_FCW_CAPTURE_SPEC_v1.md"
+  ]
+}
