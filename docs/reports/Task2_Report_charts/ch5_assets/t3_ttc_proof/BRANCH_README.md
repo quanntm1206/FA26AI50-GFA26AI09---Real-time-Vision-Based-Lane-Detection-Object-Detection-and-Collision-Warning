@@ -17,6 +17,10 @@ One-liner: **Matched-FA FCW rule ablation (A0–A5) proving scale-TTC (E4 / A4) 
 - E3 AbsRel not reportable; E4 OK
 - Latency: **NOT_FINAL**
 
+## Low disk
+
+Nếu máy **không giữ nổi mọi dataset cùng lúc**, dùng tải/xóa theo stage: [DISK_STAGED_WORKFLOW.md](DISK_STAGED_WORKFLOW.md) (A=TTC crash_v2 -> xóa → B=KITTI P2 -> ...). Giữ `results/` trong git; chỉ xóa raw data.
+
 ## Data
 - Drive / upload pack: `crash_v2_20261016`
 - Local: `D:\adas_rtx4060\ttc_proof\data\crash_v2_20261016`

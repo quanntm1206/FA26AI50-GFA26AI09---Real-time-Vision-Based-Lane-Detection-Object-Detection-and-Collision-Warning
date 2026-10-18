@@ -24,3 +24,7 @@ $out  = 'D:\adas_rtx4060\ttc_proof\afk_10h\artifacts\ttc_proof_rerun'
 ```
 
 Copy frozen decision numbers from `docs/.../t3_ttc_proof/results/` — do not retune after test.
+
+## Low disk
+
+See [DISK_STAGED_WORKFLOW.md](DISK_STAGED_WORKFLOW.md). Helper: `scripts/stage_data.ps1 -Action plan -MinFreeGB 15`.

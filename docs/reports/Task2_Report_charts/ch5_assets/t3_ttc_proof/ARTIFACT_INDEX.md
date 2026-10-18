@@ -29,3 +29,10 @@ Paths relative to `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/`.
 | `D:\adas_rtx4060\ttc_proof\afk_10h\` | Working artifacts / scripts from AFK sessions |
 
 If `D:\` is missing: decision claims remain readable from `results/*` in git; re-runs need the pack.
+
+## Ops (low disk)
+
+| Artifact | Kind | Produced by | Claims |
+|---|---|---|---|
+| `DISK_STAGED_WORKFLOW.md` | ops runbook | handoff | A->delete->B on low disk |
+| `scripts/stage_data.ps1` | script | handoff | list/plan/cleanup |

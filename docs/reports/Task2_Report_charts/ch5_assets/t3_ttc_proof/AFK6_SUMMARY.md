@@ -16,3 +16,6 @@ Branch: `exp/ttc-proof` @ worktree `D:\wt_ttc_proof`
 
 ## Gates
 - Run and paste: `pytest -q .../test_ttc_proof.py` → see closeout commit message / terminal
+
+## Low-disk follow-on
+- Staged data: [DISK_STAGED_WORKFLOW.md](DISK_STAGED_WORKFLOW.md) + `scripts/stage_data.ps1`

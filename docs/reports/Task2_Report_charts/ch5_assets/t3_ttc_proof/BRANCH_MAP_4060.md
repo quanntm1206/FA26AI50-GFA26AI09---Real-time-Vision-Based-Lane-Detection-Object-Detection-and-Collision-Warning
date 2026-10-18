@@ -15,3 +15,5 @@ Worktree checked out on: `exp/ttc-proof`.
 - Tracking P2: branch `exp/tracking-p2` (separate worktree)
 - Lily: branch `exp/lily-research`
 
+## Low disk across branches
+Do not keep crash_v2 + KITTI + BDD extracted at once if free space is tight. See [DISK_STAGED_WORKFLOW.md](DISK_STAGED_WORKFLOW.md).
