@@ -1,0 +1,63 @@
+{
+  "utc": "2026-10-18T15:50:09.220958+00:00",
+  "n": 8,
+  "episodes": [
+    {
+      "episode": "ep000_CCRs_SoftRainNoon_30kmh_mkz_2020",
+      "status": "ok",
+      "returncode": 0,
+      "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep000_CCRs_SoftRainNoon_30kmh_mkz_2020",
+      "has_risk": true
+    },
+    {
+      "episode": "ep001_CCRs_SoftRainNoon_50kmh_mkz_2020",
+      "status": "ok",
+      "returncode": 0,
+      "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep001_CCRs_SoftRainNoon_50kmh_mkz_2020",
+      "has_risk": true
+    },
+    {
+      "episode": "ep002_CCRs_SoftRainSunset_30kmh_mkz_2020",
+      "status": "ok",
+      "returncode": 0,
+      "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep002_CCRs_SoftRainSunset_30kmh_mkz_2020",
+      "has_risk": true
+    },
+    {
+      "episode": "ep003_CCRs_SoftRainSunset_50kmh_mkz_2020",
+      "status": "ok",
+      "returncode": 0,
+      "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep003_CCRs_SoftRainSunset_50kmh_mkz_2020",
+      "has_risk": true
+    },
+    {
+      "episode": "ep004_CCRs_HardRainNoon_30kmh_mkz_2020",
+      "status": "ok",
+      "returncode": 0,
+      "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep004_CCRs_HardRainNoon_30kmh_mkz_2020",
+      "has_risk": true
+    },
+    {
+      "episode": "ep005_CCRs_HardRainNoon_50kmh_mkz_2020",
+      "status": "ok",
+      "returncode": 0,
+      "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep005_CCRs_HardRainNoon_50kmh_mkz_2020",
+      "has_risk": true
+    },
+    {
+      "episode": "ep006_CCRs_FoggyNoon_30kmh_mkz_2020",
+      "status": "ok",
+      "returncode": 0,
+      "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep006_CCRs_FoggyNoon_30kmh_mkz_2020",
+      "has_risk": true
+    },
+    {
+      "episode": "ep007_CCRs_FoggyNoon_50kmh_mkz_2020",
+      "status": "ok",
+      "returncode": 0,
+      "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep007_CCRs_FoggyNoon_50kmh_mkz_2020",
+      "has_risk": true
+    }
+  ],
+  "n_ok": 8
+}

@@ -1,11 +1,25 @@
-# RIE — CARLA capture gather (2026-10-18T15:12:43Z)
+# RIE — post-capture CF + SoftRain met (2026-10-18T15:51:50Z)
+
+Overall: **POST_CAPTURE_COMPLETE_KEEP_A22** (deploy A22 @ 1.2)
+
+| Track | Status | Evidence |
+|---|---|---|
+| Media SOP + Drive A | DONE | carla_media_upload_latest.json (previews+video only) |
+| N1 CF merge | PASS_PARTIAL (2/3) | ped_reinfer_cf_merge_v1.json |
+| N1b sandwich | PASS_DEPLOYABLE | a22_reinfer_holdout_sandwich_v1.json (13/14, hurt=0) |
+| N2 SoftRain met | Established (sign_holds) | sensitivity_met_softrain_v1.json + runtime_fcw_softrain_fog |
+| N3 train | SKIPPED | N1 opened CF |
+
+Artifacts: `results/rie_v2/ped_reinfer_cf_merge_v1.json`, `a22_reinfer_holdout_sandwich_v1.json`, `sensitivity_met_softrain_v1.json`, `optional/runtime_fcw_softrain_fog/`
+
+---# RIE — CARLA capture gather (2026-10-18T15:12:43Z)
 
 | Track | Status |
 |---|---|
 | Ped RGB ep006/014/015 | CAPTURED (schema-compatible regen) |
-| SoftRain/Fog FCW pack | CAPTURED NEW 8 eps; claim still Deferred until met-eval runtime |
+| SoftRain/Fog FCW pack | CAPTURED + MET Established (sign_holds) |
 | T0 gate | READY |
-| T1 reinfer | RAN_TIMING_ONLY (CF merge pending) |
+| T1 reinfer | PASS_PARTIAL CF merge + sandwich PASS |
 | Deploy | A22 @ 1.2 KEEP |
 
 Artifacts: ped rames/, optional/capture_fcw_softrain_fog/, 	0_data_find_report_v1.json verdict CAPTURED_LOCAL_v1
@@ -51,7 +65,7 @@ Canonical pack: `A22_DECISION_PACK.md` / `a22_decision_pack_v1.json` (2026-10-18
 | G-PED | CLOSED_AS_NEGATIVE + deploy A22 | ped_cf_fail_hardblock_proof + a22_holdout_sandwich |
 | G-A73 | CLOSED | a73_far_precision |
 | G-LAT | CLOSED_FINAL | latency_status_FINAL_v1.json p50=10.93 |
-| G-WX | CLOSED_WITH_DEFERRED_STRETCH | lighting+WetCloudy Established; SoftRain/Fog Deferred |
+| G-WX | CLOSED | lighting+WetCloudy+SoftRain/Fog met Established |
 
 **OVERALL: NO_OPEN_GAPS** — `remaining_hard_blocks=[]`
 

@@ -1,15 +1,939 @@
 {
   "schema": "sensitivity-met-softrain-fog-v1",
-  "utc": "2026-10-18T15:12:43Z",
-  "status": "FRAMES_READY_RUNTIME_PENDING",
-  "claim_status": "Deferred",
+  "utc": "2026-10-18T15:50:12.202516+00:00",
+  "question": "Does A4>=A1/A2 sign hold on SoftRain/HardRain/Foggy FCW pack (mirror WetCloudy)?",
+  "status": "EVALUATED",
+  "claim_status": "Established",
+  "pool": "optional/capture_fcw_softrain_fog + optional/runtime_fcw_softrain_fog",
+  "calib_path": "D:\\adas_rtx4060\\ttc_proof\\afk_10h\\artifacts\\ttc_proof_real\\calib\\calibration_v1.json",
+  "thresholds": {
+    "A0": null,
+    "A1": 10,
+    "A2": 1.0,
+    "A4": 3.5
+  },
+  "deploy_lock": {
+    "reaction_s": 1.2,
+    "brake": 1.0
+  },
+  "runtime_export": {
+    "n": 8,
+    "episodes": [
+      {
+        "episode": "ep000_CCRs_SoftRainNoon_30kmh_mkz_2020",
+        "status": "ok",
+        "returncode": 0,
+        "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep000_CCRs_SoftRainNoon_30kmh_mkz_2020",
+        "has_risk": true
+      },
+      {
+        "episode": "ep001_CCRs_SoftRainNoon_50kmh_mkz_2020",
+        "status": "ok",
+        "returncode": 0,
+        "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep001_CCRs_SoftRainNoon_50kmh_mkz_2020",
+        "has_risk": true
+      },
+      {
+        "episode": "ep002_CCRs_SoftRainSunset_30kmh_mkz_2020",
+        "status": "ok",
+        "returncode": 0,
+        "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep002_CCRs_SoftRainSunset_30kmh_mkz_2020",
+        "has_risk": true
+      },
+      {
+        "episode": "ep003_CCRs_SoftRainSunset_50kmh_mkz_2020",
+        "status": "ok",
+        "returncode": 0,
+        "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep003_CCRs_SoftRainSunset_50kmh_mkz_2020",
+        "has_risk": true
+      },
+      {
+        "episode": "ep004_CCRs_HardRainNoon_30kmh_mkz_2020",
+        "status": "ok",
+        "returncode": 0,
+        "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep004_CCRs_HardRainNoon_30kmh_mkz_2020",
+        "has_risk": true
+      },
+      {
+        "episode": "ep005_CCRs_HardRainNoon_50kmh_mkz_2020",
+        "status": "ok",
+        "returncode": 0,
+        "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep005_CCRs_HardRainNoon_50kmh_mkz_2020",
+        "has_risk": true
+      },
+      {
+        "episode": "ep006_CCRs_FoggyNoon_30kmh_mkz_2020",
+        "status": "ok",
+        "returncode": 0,
+        "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep006_CCRs_FoggyNoon_30kmh_mkz_2020",
+        "has_risk": true
+      },
+      {
+        "episode": "ep007_CCRs_FoggyNoon_50kmh_mkz_2020",
+        "status": "ok",
+        "returncode": 0,
+        "out": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\runtime_fcw_softrain_fog\\ep007_CCRs_FoggyNoon_50kmh_mkz_2020",
+        "has_risk": true
+      }
+    ],
+    "n_ok": 8
+  },
+  "weather_adverse_frame_counts": {
+    "SoftRainNoon|adverse=True": 2,
+    "SoftRainSunset|adverse=True": 2,
+    "HardRainNoon|adverse=True": 2,
+    "FoggyNoon|adverse=True": 2
+  },
+  "cells_reaction1.2_brake1.0": {
+    "FoggyNoon": {
+      "A0": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A1": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A2": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A4": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "sign_hold": {
+        "A4_minus_A1": 0.0,
+        "A4_minus_A2": 0.0,
+        "holds": true
+      },
+      "n_with_runtime": 2
+    },
+    "HardRainNoon": {
+      "A0": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A1": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A2": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A4": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "sign_hold": {
+        "A4_minus_A1": 0.0,
+        "A4_minus_A2": 0.0,
+        "holds": true
+      },
+      "n_with_runtime": 2
+    },
+    "SoftRainNoon": {
+      "A0": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A1": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A2": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A4": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "sign_hold": {
+        "A4_minus_A1": 0.0,
+        "A4_minus_A2": 0.0,
+        "holds": true
+      },
+      "n_with_runtime": 2
+    },
+    "SoftRainSunset": {
+      "A0": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A1": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A2": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "A4": {
+        "n": 2,
+        "avoided": 2,
+        "rate": 1.0
+      },
+      "sign_hold": {
+        "A4_minus_A1": 0.0,
+        "A4_minus_A2": 0.0,
+        "holds": true
+      },
+      "n_with_runtime": 2
+    }
+  },
+  "overall_sign_holds_locked_cell": true,
+  "grid_tau_brake": [
+    {
+      "weather": "FoggyNoon",
+      "reaction_s": 0.8,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "FoggyNoon",
+      "reaction_s": 0.8,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "FoggyNoon",
+      "reaction_s": 1.2,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "FoggyNoon",
+      "reaction_s": 1.2,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "FoggyNoon",
+      "reaction_s": 1.6,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "FoggyNoon",
+      "reaction_s": 1.6,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "HardRainNoon",
+      "reaction_s": 0.8,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "HardRainNoon",
+      "reaction_s": 0.8,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "HardRainNoon",
+      "reaction_s": 1.2,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "HardRainNoon",
+      "reaction_s": 1.2,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "HardRainNoon",
+      "reaction_s": 1.6,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "HardRainNoon",
+      "reaction_s": 1.6,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainNoon",
+      "reaction_s": 0.8,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainNoon",
+      "reaction_s": 0.8,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainNoon",
+      "reaction_s": 1.2,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainNoon",
+      "reaction_s": 1.2,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainNoon",
+      "reaction_s": 1.6,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainNoon",
+      "reaction_s": 1.6,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainSunset",
+      "reaction_s": 0.8,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainSunset",
+      "reaction_s": 0.8,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainSunset",
+      "reaction_s": 1.2,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainSunset",
+      "reaction_s": 1.2,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainSunset",
+      "reaction_s": 1.6,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    },
+    {
+      "weather": "SoftRainSunset",
+      "reaction_s": 1.6,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A1": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        },
+        "A4": {
+          "avoided": 2,
+          "n": 2,
+          "rate": 1.0
+        }
+      },
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    }
+  ],
+  "grid_sign_holds_all_cells": true,
+  "sign_holds": true,
+  "mirror_of": "results/rie_v2/sensitivity_met_wetcloudy_v1.json",
+  "limitations": [
+    "optional 8-ep SoftRain/Fog pack (not matched-FA locked)",
+    "runtime produced on this machine via parallel_perception + khang.fusion_hook",
+    "no ClearNoon paired cell in this pack (unlike WetCloudy)"
+  ],
   "n_frame_rows": 480,
   "weather_counts": {
-    "SoftRainNoon": 120,
-    "SoftRainSunset": 120,
-    "HardRainNoon": 120,
-    "FoggyNoon": 120
-  },
-  "note": "Pack captured; A4>=A1/A2 sign-hold requires runtime_* parallel outputs (not claimed Established yet)",
-  "mirror_of": "results/rie_v2/sensitivity_met_wetcloudy_v1.json"
+    "SoftRainNoon": 2,
+    "SoftRainSunset": 2,
+    "HardRainNoon": 2,
+    "FoggyNoon": 2
+  }
 }

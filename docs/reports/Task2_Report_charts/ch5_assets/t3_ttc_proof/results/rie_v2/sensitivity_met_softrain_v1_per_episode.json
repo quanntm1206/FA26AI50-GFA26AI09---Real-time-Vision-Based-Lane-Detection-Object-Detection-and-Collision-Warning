@@ -1,0 +1,109 @@
+{
+  "utc": "2026-10-18T15:50:12.202516+00:00",
+  "per_episode": [
+    {
+      "episode": "ep000_CCRs_SoftRainNoon_30kmh_mkz_2020",
+      "weather": "SoftRainNoon",
+      "has_runtime": true,
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A1": true,
+      "A1_t_warn_s": null,
+      "A2": true,
+      "A2_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": 4.3
+    },
+    {
+      "episode": "ep001_CCRs_SoftRainNoon_50kmh_mkz_2020",
+      "weather": "SoftRainNoon",
+      "has_runtime": true,
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A1": true,
+      "A1_t_warn_s": null,
+      "A2": true,
+      "A2_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": 4.2
+    },
+    {
+      "episode": "ep002_CCRs_SoftRainSunset_30kmh_mkz_2020",
+      "weather": "SoftRainSunset",
+      "has_runtime": true,
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A1": true,
+      "A1_t_warn_s": null,
+      "A2": true,
+      "A2_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": 4.5
+    },
+    {
+      "episode": "ep003_CCRs_SoftRainSunset_50kmh_mkz_2020",
+      "weather": "SoftRainSunset",
+      "has_runtime": true,
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A1": true,
+      "A1_t_warn_s": null,
+      "A2": true,
+      "A2_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": 4.3
+    },
+    {
+      "episode": "ep004_CCRs_HardRainNoon_30kmh_mkz_2020",
+      "weather": "HardRainNoon",
+      "has_runtime": true,
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A1": true,
+      "A1_t_warn_s": null,
+      "A2": true,
+      "A2_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": 4.4
+    },
+    {
+      "episode": "ep005_CCRs_HardRainNoon_50kmh_mkz_2020",
+      "weather": "HardRainNoon",
+      "has_runtime": true,
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A1": true,
+      "A1_t_warn_s": null,
+      "A2": true,
+      "A2_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": 4.4
+    },
+    {
+      "episode": "ep006_CCRs_FoggyNoon_30kmh_mkz_2020",
+      "weather": "FoggyNoon",
+      "has_runtime": true,
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A1": true,
+      "A1_t_warn_s": null,
+      "A2": true,
+      "A2_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": 4.9
+    },
+    {
+      "episode": "ep007_CCRs_FoggyNoon_50kmh_mkz_2020",
+      "weather": "FoggyNoon",
+      "has_runtime": true,
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A1": true,
+      "A1_t_warn_s": null,
+      "A2": true,
+      "A2_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": 4.8
+    }
+  ]
+}

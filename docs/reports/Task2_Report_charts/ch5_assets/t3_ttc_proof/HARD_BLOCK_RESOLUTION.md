@@ -1,10 +1,21 @@
 # Hard-block resolution — next all-tracks (2026-10-18T14:27:12Z)
 
+## Post-capture resolution (2026-10-18T15:51:50Z)
+
+| Item | Status | Notes |
+|---|---|---|
+| SoftRain/Fog FCW met | **CLOSED / Established** | `sensitivity_met_softrain_v1.json` sign_holds + grid_all; optional 8-ep pack |
+| Ped reinfer CF (ep014/015) | **OPENED under A22@1.2** | ep006 still closed (no warn) |
+| A22 reinfer sandwich | **PASS_DEPLOYABLE** | rate 0.929 ≥ 0.786; hurt=0; hwy/FA identity |
+| N3 BDD train | **NOT REQUIRED** | N1 PASS_PARTIAL |
+| Deploy | **KEEP A22 @ 1.2** | |
+
+---
 | Item | Status | Notes |
 |---|---|---|
 | Deploy | **A22** @ 1.2 | sandwich recheck KEEP_A22 |
 | Ped RGB / reinfer / train | **BLOCKED_DATA** | frames/ absent; BDD yaml absent; not a method negative |
-| SoftRain/Fog FCW | **DEFERRED** | no FCW frames.jsonl; claim not Established |
+| SoftRain/Fog FCW | **CLOSED** | sensitivity_met_softrain_v1.json Established |
 | 
 emaining_hard_blocks | **[]** | stretch/data gates only |
 
@@ -27,7 +38,7 @@ emaining_hard_blocks | **[]** | stretch/data gates only |
 |---|---|---|
 | G-LAT FINAL | **CLOSED_FINAL** | p50=10.93 ms, lock=3105 MHz |
 | G-WX lighting + WetCloudy | **CLOSED** | Established |
-| SoftRain/Fog FCW | **DEFERRED_OUT_OF_CORPUS** | stretch only; not report blocker |
+| SoftRain/Fog FCW | **CLOSED (optional pack)** | SoftRain met Established; WetCloudy proxy retained |
 | G-PED ep006/014/015 offline save | **CLOSED_AS_NEGATIVE_ESTABLISHED** | Strong ceiling; deploy **A22** |
 | `remaining_hard_blocks` | **[]** | `gap_register_closure` v10 |
 

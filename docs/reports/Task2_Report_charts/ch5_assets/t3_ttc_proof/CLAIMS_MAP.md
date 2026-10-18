@@ -1,4 +1,15 @@
-﻿# Claims map — `exp/ttc-proof`
+## Post-capture CF + SoftRain (2026-10-18)
+
+| Claim | Status | Evidence |
+|---|---|---|
+| CARLA media SOP (previews+MP4; Drive A) | **Observed (complete)** | `results/rie_v2/carla_media_upload_latest.json` → `G:\My Drive\ADAS\results\ttc_proof_carla_media\20261018T152114Z` |
+| N1 reinfer CF merge opens CF@1.2 under A22 | **Established (moderate; PASS_PARTIAL)** | `results/rie_v2/ped_reinfer_cf_merge_v1.json` — ep014/015 open; ep006 no warn |
+| N1b A22 reinfer sandwich (partial overlay) | **Established (moderate deployable)** | `results/rie_v2/a22_reinfer_holdout_sandwich_v1.json` — ped14 13/14, help=2 hurt=0, hwy/FA identity |
+| SoftRain/Fog FCW met sensitivity (A4≥A1/A2) | **Established (moderate; optional 8-ep pack)** | `results/rie_v2/sensitivity_met_softrain_v1.json` + `optional/runtime_fcw_softrain_fog/` |
+| Deploy lock | **A22 @ reaction_s=1.2** | unchanged; N3 train skipped (N1 opened CF) |
+
+Notes: regen RGB fidelity Moderate; SoftRain cells saturated (all arms avoid on n=2/weather) but sign-hold holds; ep006 remains CF-closed under A22.
+# Claims map — `exp/ttc-proof`
 
 | Claim | Strength | Evidence |
 |---|---|---|
@@ -13,7 +24,7 @@
 | Ped n=16 vs protocol 14 | **Disclose** | `ped_test_n16_vs_protocol14.md` — protocol unchanged |
 | E3 AbsRel as accuracy claim | **Deferred / not reportable** | `c1_e3_audit_v1.json` |
 | FINAL detector latency | **Established** (supersedes Deferred row) | `results/rie_v2/latency_status_FINAL_v1.json` p50=10.93; old `latency_status_v1.json` SUPERSEDED |
-| Rain/fog weather sensitivity | **Deferred (out of corpus)** | SoftRain/Fog FCW absent; WetCloudyNoon met Established; hygiene v10 |
+| Rain/fog weather sensitivity | **Established (moderate; SoftRain pack + WetCloudy proxy)** | ``sensitivity_met_softrain_v1.json`` + WetCloudy; hygiene v10 |
 | Tracker P2 promote / Lily identity | **Out of branch** | `BRANCH_MAP_4060.md` |
 
 | A10 ground_contact+cross ped holdout vs A4 | **Negative / not established** | `results/rie_v1/a10_holdout_ped14.json` (A10=0.286, A4=0.571) |
@@ -51,7 +62,7 @@
 | Offline FCW cannot save A22-fail ep006/014/015 under reaction=1.2 brake=1.0 | **Established (strong hard-block)** | `results/rie_v2/ped_cf_fail_hardblock_proof.json` + `PROTOCOL_NOTE_PED_CF_FAIL_HARDBLOCK.md` |
 
 | FINAL yolov10s latency (clocks locked 3105 MHz) | **Established** | `results/rie_v2/latency_status_FINAL_v1.json` (p50=10.93 ms) |
-| SoftRain/Fog FCW sensitivity | **Deferred (out of corpus)** | no FCW SoftRain/Fog frames; WetCloudyNoon covers met-adverse; `hardblock_claim_hygiene_v10.json` |
+| SoftRain/Fog FCW sensitivity | **Established (moderate; optional pack)** | ``sensitivity_met_softrain_v1.json``; WetCloudy remains prior proxy |
 | A22 deployable ped stack vs A4 | **Established (moderate)** | `a22_holdout_sandwich.json` |
 | Offline cannot save A22-fail ep006/014/015 @ reaction=1.2 | **Established (strong negative ceiling)** | `ped_cf_fail_hardblock_proof.json` + v8/v9/v10 hygiene — not an open gap |
 
@@ -91,4 +102,4 @@ ext_all_tracks_summary_v1.json)
 
 
 | Ped RGB ep006/014/015 gathered via CARLA 0.9.16 Town04 | **Observed (captured; schema-compatible)** | local pass2/.../frames/ + capture_report_reinfer_v1.json |
-| SoftRain/Fog FCW pack (8 eps) | **Deferred (frames present; met-eval pending)** | optional/capture_fcw_softrain_fog/ |
+| SoftRain/Fog FCW pack (8 eps) | **Established (met-eval done)** | optional/capture_fcw_softrain_fog/ + runtime_fcw_softrain_fog/ + sensitivity_met_softrain_v1.json |

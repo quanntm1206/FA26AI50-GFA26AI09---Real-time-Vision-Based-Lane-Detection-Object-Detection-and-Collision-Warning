@@ -1,0 +1,87 @@
+{
+  "schema": "ped-reinfer-cf-merge-v1",
+  "utc": "2026-10-18T15:25:42Z",
+  "question": "Do reinfer overlays open CF@1.2 under A22 for ep006/014/015?",
+  "deploy_lock": {
+    "arm": "A22",
+    "reaction_s": 1.2,
+    "brake": 1.0
+  },
+  "grid": {
+    "conf": 0.01,
+    "imgsz": 960,
+    "weights": "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt"
+  },
+  "n_open_at_1.2": 2,
+  "decision": "PASS_PARTIAL",
+  "strength": "Moderate (regen_corpus)",
+  "episodes": [
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_cf_merge_v1\\20261016T183450Z_par_ep006_PED_ClearNoon_30kmh_0011_test_ped",
+      "overlay": {
+        "n_ped_frames": 75,
+        "n_tracks": 82
+      },
+      "first_reinfer_ped_t_s": 0.0,
+      "A22_t_warn_s": null,
+      "cf_at_1.2": {
+        "avoided": false,
+        "outcome": "no_warning",
+        "pred_collision": true,
+        "pred_min_gap_m": 0.4146604856716847
+      },
+      "cf_at_raw_reinfer_warn": {
+        "t_warn_s": 2.0,
+        "avoided": true,
+        "outcome": "avoided"
+      },
+      "corpus": "regen_rgb_overlay_on_sealed_runtime_gt"
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_cf_merge_v1\\20261016T183809Z_par_ep014_PED_ClearNoon_50kmh_0011_test_ped",
+      "overlay": {
+        "n_ped_frames": 53,
+        "n_tracks": 59
+      },
+      "first_reinfer_ped_t_s": 0.0,
+      "A22_t_warn_s": 3.3000000000000003,
+      "cf_at_1.2": {
+        "avoided": true,
+        "outcome": "avoided",
+        "pred_collision": false,
+        "pred_min_gap_m": 5.875744789276119
+      },
+      "cf_at_raw_reinfer_warn": {
+        "t_warn_s": 2.0,
+        "avoided": true,
+        "outcome": "avoided"
+      },
+      "corpus": "regen_rgb_overlay_on_sealed_runtime_gt"
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_cf_merge_v1\\20261016T183823Z_par_ep015_PED_ClearNight_50kmh_0011_test_ped",
+      "overlay": {
+        "n_ped_frames": 46,
+        "n_tracks": 59
+      },
+      "first_reinfer_ped_t_s": 0.1,
+      "A22_t_warn_s": 3.2,
+      "cf_at_1.2": {
+        "avoided": true,
+        "outcome": "avoided",
+        "pred_collision": false,
+        "pred_min_gap_m": 7.042270183415666
+      },
+      "cf_at_raw_reinfer_warn": {
+        "t_warn_s": 2.0,
+        "avoided": true,
+        "outcome": "avoided"
+      },
+      "corpus": "regen_rgb_overlay_on_sealed_runtime_gt"
+    }
+  ],
+  "fidelity_note": "schema-compatible regen RGB overlaid on sealed runtime GT; not pixel-identical originals"
+}
