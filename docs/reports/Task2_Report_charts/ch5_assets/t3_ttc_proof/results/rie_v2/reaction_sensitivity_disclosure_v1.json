@@ -1,0 +1,70 @@
+{
+  "schema": "reaction-sensitivity-disclosure-v1",
+  "utc": "2026-10-18T13:59:54.661503+00:00",
+  "question": "Which reaction budgets open A22-fail ped eps at first person det warn?",
+  "deploy_reaction_s": 1.2,
+  "deploy_brake": 1.0,
+  "locked_no_deploy_retune": true,
+  "source": "results/rie_v2/ped_cf_fail_hardblock_proof.json",
+  "episodes": [
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "cf_at_first_cross_det_by_reaction": {
+        "0.5": true,
+        "0.8": true,
+        "1.0": true,
+        "1.2": false
+      },
+      "cf_at_first_cross_det_by_brake_r1.2": {
+        "0.4": false,
+        "1.0": false
+      },
+      "opens_at_reaction_s_le": 1.0,
+      "opens_under_deploy_1.2": false,
+      "detection_lag_vs_gt_oracle_s": 0.7999999999999998,
+      "ceiling": "NEEDS_LOWER_REACTION_OR_EARLIER_DET",
+      "pre_cross_person_det": false
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "cf_at_first_cross_det_by_reaction": {
+        "0.5": false,
+        "0.8": false,
+        "1.0": false,
+        "1.2": false
+      },
+      "cf_at_first_cross_det_by_brake_r1.2": {
+        "0.4": false,
+        "1.0": false
+      },
+      "opens_at_reaction_s_le": null,
+      "opens_under_deploy_1.2": false,
+      "detection_lag_vs_gt_oracle_s": 2.1,
+      "ceiling": "NEEDS_EARLIER_DETECTION",
+      "pre_cross_person_det": false
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "cf_at_first_cross_det_by_reaction": {
+        "0.5": true,
+        "0.8": false,
+        "1.0": false,
+        "1.2": false
+      },
+      "cf_at_first_cross_det_by_brake_r1.2": {
+        "0.4": false,
+        "1.0": false
+      },
+      "opens_at_reaction_s_le": 0.5,
+      "opens_under_deploy_1.2": false,
+      "detection_lag_vs_gt_oracle_s": 1.1999999999999997,
+      "ceiling": "NEEDS_EARLIER_DETECTION",
+      "pre_cross_person_det": false
+    }
+  ],
+  "interpretation": [
+    "ep006 opens only if reaction_s<=1.0 at first det (protocol change) or earlier det",
+    "ep014/015 do not open at reaction<=1.0; need earlier detection",
+    "Deploy remains reaction_s=1.2; this artifact is disclosure-only"
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "schema": "a23-residual-sweep-v1",
+  "utc": "2026-10-18T14:04:39.632790+00:00",
+  "question": "Can risk-lag A23 / thr_size neighborhood beat A22 without hwy/FA hurt?",
+  "frozen": {
+    "thr": 3.5,
+    "debounce": 1,
+    "reaction_s": 1.2,
+    "brake": 1.0
+  },
+  "variants": {
+    "A23_risklag_thr5.0": {
+      "summary": {
+        "A22": {
+          "n": 14,
+          "avoided": 11,
+          "rate": 0.7857142857142857,
+          "ci95": [
+            0.4920243229515281,
+            0.9534207121101327
+          ]
+        },
+        "A23": {
+          "n": 14,
+          "avoided": 7,
+          "rate": 0.5,
+          "ci95": [
+            0.23036054144806234,
+            0.7696394585519376
+          ]
+        }
+      },
+      "metrics": {
+        "help_vs_A22": 0,
+        "hurt_vs_A22": 4
+      },
+      "paired": {
+        "n01": 0,
+        "n10": 4,
+        "n_discordant": 4,
+        "p_value": 0.125
+      }
+    },
+    "A23_risklag_thr4.5": {
+      "summary": {
+        "A22": {
+          "n": 14,
+          "avoided": 11,
+          "rate": 0.7857142857142857,
+          "ci95": [
+            0.4920243229515281,
+            0.9534207121101327
+          ]
+        },
+        "A23": {
+          "n": 14,
+          "avoided": 7,
+          "rate": 0.5,
+          "ci95": [
+            0.23036054144806234,
+            0.7696394585519376
+          ]
+        }
+      },
+      "metrics": {
+        "help_vs_A22": 0,
+        "hurt_vs_A22": 4
+      },
+      "paired": {
+        "n01": 0,
+        "n10": 4,
+        "n_discordant": 4,
+        "p_value": 0.125
+      }
+    },
+    "A23_risklag_thr5.5": {
+      "summary": {
+        "A22": {
+          "n": 14,
+          "avoided": 11,
+          "rate": 0.7857142857142857,
+          "ci95": [
+            0.4920243229515281,
+            0.9534207121101327
+          ]
+        },
+        "A23": {
+          "n": 14,
+          "avoided": 7,
+          "rate": 0.5,
+          "ci95": [
+            0.23036054144806234,
+            0.7696394585519376
+          ]
+        }
+      },
+      "metrics": {
+        "help_vs_A22": 0,
+        "hurt_vs_A22": 4
+      },
+      "paired": {
+        "n01": 0,
+        "n10": 4,
+        "n_discordant": 4,
+        "p_value": 0.125
+      }
+    }
+  },
+  "variants_full_per_episode": {
+    "A23_risklag_thr5.0": [
+      {
+        "episode": "ep000_PED_ClearNoon_20kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 8.9,
+        "A22": true,
+        "A22_t_warn_s": 9.0
+      },
+      {
+        "episode": "ep001_PED_ClearNight_20kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 8.8,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep002_PED_ClearNoon_20kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 9.4,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep003_PED_ClearNight_20kmh_0011",
+        "A23": true,
+        "A23_t_warn_s": 8.6,
+        "A22": true,
+        "A22_t_warn_s": 9.5
+      },
+      {
+        "episode": "ep004_PED_ClearNoon_30kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 5.2,
+        "A22": true,
+        "A22_t_warn_s": 5.2
+      },
+      {
+        "episode": "ep005_PED_ClearNight_30kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 5.300000000000001,
+        "A22": true,
+        "A22_t_warn_s": 5.300000000000001
+      },
+      {
+        "episode": "ep006_PED_ClearNoon_30kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 6.4,
+        "A22": false,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep007_PED_ClearNight_30kmh_0011",
+        "A23": true,
+        "A23_t_warn_s": 6.0,
+        "A22": true,
+        "A22_t_warn_s": 6.1000000000000005
+      },
+      {
+        "episode": "ep008_PED_ClearNoon_40kmh_0010",
+        "A23": false,
+        "A23_t_warn_s": 4.6000000000000005,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep009_PED_ClearNight_40kmh_0010",
+        "A23": false,
+        "A23_t_warn_s": 4.9,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep010_PED_ClearNoon_40kmh_0011",
+        "A23": true,
+        "A23_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep011_PED_ClearNight_40kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 5.1000000000000005,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep014_PED_ClearNoon_50kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": null,
+        "A22": false,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep015_PED_ClearNight_50kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 4.3,
+        "A22": false,
+        "A22_t_warn_s": null
+      }
+    ],
+    "A23_risklag_thr4.5": [
+      {
+        "episode": "ep000_PED_ClearNoon_20kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 8.9,
+        "A22": true,
+        "A22_t_warn_s": 9.0
+      },
+      {
+        "episode": "ep001_PED_ClearNight_20kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 8.8,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep002_PED_ClearNoon_20kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 9.4,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep003_PED_ClearNight_20kmh_0011",
+        "A23": true,
+        "A23_t_warn_s": 8.9,
+        "A22": true,
+        "A22_t_warn_s": 9.5
+      },
+      {
+        "episode": "ep004_PED_ClearNoon_30kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 5.7,
+        "A22": true,
+        "A22_t_warn_s": 5.2
+      },
+      {
+        "episode": "ep005_PED_ClearNight_30kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 5.300000000000001,
+        "A22": true,
+        "A22_t_warn_s": 5.300000000000001
+      },
+      {
+        "episode": "ep006_PED_ClearNoon_30kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 6.4,
+        "A22": false,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep007_PED_ClearNight_30kmh_0011",
+        "A23": true,
+        "A23_t_warn_s": 6.0,
+        "A22": true,
+        "A22_t_warn_s": 6.1000000000000005
+      },
+      {
+        "episode": "ep008_PED_ClearNoon_40kmh_0010",
+        "A23": false,
+        "A23_t_warn_s": 4.6000000000000005,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep009_PED_ClearNight_40kmh_0010",
+        "A23": false,
+        "A23_t_warn_s": 4.9,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep010_PED_ClearNoon_40kmh_0011",
+        "A23": true,
+        "A23_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep011_PED_ClearNight_40kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 5.1000000000000005,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep014_PED_ClearNoon_50kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": null,
+        "A22": false,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep015_PED_ClearNight_50kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 4.3,
+        "A22": false,
+        "A22_t_warn_s": null
+      }
+    ],
+    "A23_risklag_thr5.5": [
+      {
+        "episode": "ep000_PED_ClearNoon_20kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 8.9,
+        "A22": true,
+        "A22_t_warn_s": 9.0
+      },
+      {
+        "episode": "ep001_PED_ClearNight_20kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 8.8,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep002_PED_ClearNoon_20kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 9.4,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep003_PED_ClearNight_20kmh_0011",
+        "A23": true,
+        "A23_t_warn_s": 8.6,
+        "A22": true,
+        "A22_t_warn_s": 9.5
+      },
+      {
+        "episode": "ep004_PED_ClearNoon_30kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 4.7,
+        "A22": true,
+        "A22_t_warn_s": 5.2
+      },
+      {
+        "episode": "ep005_PED_ClearNight_30kmh_0010",
+        "A23": true,
+        "A23_t_warn_s": 5.300000000000001,
+        "A22": true,
+        "A22_t_warn_s": 5.300000000000001
+      },
+      {
+        "episode": "ep006_PED_ClearNoon_30kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 6.4,
+        "A22": false,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep007_PED_ClearNight_30kmh_0011",
+        "A23": true,
+        "A23_t_warn_s": 6.0,
+        "A22": true,
+        "A22_t_warn_s": 6.1000000000000005
+      },
+      {
+        "episode": "ep008_PED_ClearNoon_40kmh_0010",
+        "A23": false,
+        "A23_t_warn_s": 4.6000000000000005,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep009_PED_ClearNight_40kmh_0010",
+        "A23": false,
+        "A23_t_warn_s": 4.9,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep010_PED_ClearNoon_40kmh_0011",
+        "A23": true,
+        "A23_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep011_PED_ClearNight_40kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 5.1000000000000005,
+        "A22": true,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep014_PED_ClearNoon_50kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": null,
+        "A22": false,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep015_PED_ClearNight_50kmh_0011",
+        "A23": false,
+        "A23_t_warn_s": 4.3,
+        "A22": false,
+        "A22_t_warn_s": null
+      }
+    ]
+  },
+  "highway_eq_A4": true,
+  "fa_eq_A4": true,
+  "fa_detail": {
+    "by_construction_non_PED_delegates_to_A4": true
+  },
+  "best_candidate": null,
+  "deployable": false,
+  "fail_eps_opened_by_best": {},
+  "verdict": "ESTABLISHED_NEGATIVE_KEEP_A22",
+  "deploy_stack": "A22",
+  "strength": "Strong (negative residual)"
+}

@@ -19,3 +19,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File `
 
 Dry-run status: `scripts/try_unblock_when_ready.ps1` writes `results/rie_v2/stretch_dry_run_v1.json`.
 
+
+Full capture SPEC: PROTOCOL_NOTE_SOFTAIN_FCW_CAPTURE_SPEC_v1.md
+

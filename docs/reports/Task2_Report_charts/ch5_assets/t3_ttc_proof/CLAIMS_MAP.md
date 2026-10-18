@@ -57,3 +57,16 @@
 
 
 | A22 decision pack (deploy Moderate; ceiling Strong negative; LAT FINAL; SoftRain Deferred) | **Established (pack)** | `A22_DECISION_PACK.md` + `results/rie_v2/a22_decision_pack_v1.json` (verify `a22_pack_verify_v1.json`) |
+
+
+| A22 stats harden (bootstrap CI + LOO on A22-A4 rate; prose Moderate) | **Established (support)** | `results/rie_v2/a22_stats_harden_v1.json` |
+| Stretch dry-run SoftRain/RGB readiness | **Observed (ready=false PASS)** | `results/rie_v2/stretch_dry_run_v1.json` + `scripts/try_unblock_when_ready.ps1` |
+| Reaction sensitivity @ first-person-det (deploy lock 1.2) | **Disclose** | `results/rie_v2/reaction_sensitivity_disclosure_v1.json` + `PROTOCOL_NOTE_REACTION_DISCLOSURE_v1.md` |
+| A23 risk-lag + thr_size neighborhood vs A22 | **Established (negative; keep A22)** | `results/rie_v2/a23_residual_sweep_v1.json` + `PROTOCOL_NOTE_A23_DESIGN.md` |
+| SoftRain/Fog FCW capture | **Deferred (SPEC only)** | `PROTOCOL_NOTE_SOFTAIN_FCW_CAPTURE_SPEC_v1.md` + `DATA_REQUEST_SOFTAIN_FCW.md` |
+| Ped-earlier det / re-infer | **Deferred (SPEC only; no train)** | `PROTOCOL_NOTE_PED_EARLIER_DET_SPEC_v1.md` + `DATA_REQUEST_PED_RGB_REINFER.md` |
+
+## Phased P0-P4 program (2026-10-18T14:08:32Z)
+- Deploy remains **A22** @ reaction_s=1.2, brake=1.0
+- A23 sandwich not met -> ESTABLISHED_NEGATIVE_KEEP_A22
+- SoftRain tested claim still forbidden until FCW frames.jsonl

@@ -1,3 +1,14 @@
+# Hard-block resolution — phased P0-P4 (2026-10-18T14:08:32Z)
+
+| Item | Status | Notes |
+|---|---|---|
+| Deploy | **A22** | reaction_s=1.2 locked; A23 did not win sandwich |
+| A23 residual family | **ESTABLISHED_NEGATIVE** | risk-lag + thr_size in {4.5,5.0,5.5}; keep A22 |
+| SoftRain/Fog FCW | **DEFERRED** | SPEC shipped; no sim; no tested claim |
+| Ped ep006/014/015 | **CLOSED_AS_NEGATIVE** + SPEC for earlier det | reaction disclosure: ep006 opens <=1.0 only; 014/015 need earlier det |
+| `remaining_hard_blocks` | **[]** | unchanged from hygiene v10 |
+
+---
 ﻿# Hard-block resolution (ml-cpv-research)
 
 ## CURRENT STATUS (v10) — 2026-10-18T13:39:09.8129632Z

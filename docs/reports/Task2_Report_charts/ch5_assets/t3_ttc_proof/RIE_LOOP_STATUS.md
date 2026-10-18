@@ -1,4 +1,19 @@
-﻿Canonical pack: `A22_DECISION_PACK.md` / `a22_decision_pack_v1.json` (2026-10-18T13:43:14.0483459Z)
+# RIE loop status — phased P0-P4 complete (2026-10-18T14:08:32Z)
+
+Canonical deploy: **A22** @ reaction_s=1.2 / brake=1.0
+
+| Phase | Outcome | Evidence |
+|---|---|---|
+| P0 | Ship polish + stats harden + stretch dry-run (ready=false) | a22_stats_harden_v1, stretch_dry_run_v1, SECTION_4_11, push 8bea9eb |
+| P1 | Reaction disclosure; deploy lock asserted | reaction_sensitivity_disclosure_v1.json |
+| P2 | A23 residual sweep ESTABLISHED_NEGATIVE_KEEP_A22 | a23_residual_sweep_v1.json; pytest ARMS |
+| P3 | SoftRain FCW capture SPEC only (Deferred) | PROTOCOL_NOTE_SOFTAIN_FCW_CAPTURE_SPEC_v1.md |
+| P4 | Ped-earlier det SPEC only (no train) | PROTOCOL_NOTE_PED_EARLIER_DET_SPEC_v1.md |
+
+Gap register: still **NO_OPEN_GAPS** / `remaining_hard_blocks=[]` (v10). Stretch SoftRain Deferred; ped ceiling Strong-negative.
+
+---
+Canonical pack: `A22_DECISION_PACK.md` / `a22_decision_pack_v1.json` (2026-10-18T13:43:14.0483459Z)
 
 # RIE loop status
 

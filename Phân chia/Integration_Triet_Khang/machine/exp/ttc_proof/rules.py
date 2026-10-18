@@ -18,7 +18,12 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23")
+
+# Sweep overrides (P2 A23 residual); default None/False keeps A22 behavior.
+_THR_SIZE_OVERRIDE: float | None = None
+_A23_ALWAYS_INJECT: bool = False
+
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -555,13 +560,64 @@ def warning_series(
                 debounce=2,
             )
         thr = 3.5 if threshold is None else float(threshold)
-        thr_size = 5.0
+        thr_size = 5.0 if _THR_SIZE_OVERRIDE is None else float(_THR_SIZE_OVERRIDE)
         min_ttc = 2.2
         tracks, risk, asg = _load_runtime(run_dir)
         risk = _remap_runtime_person_gc(risk)
         gt_by = {r["frame_id"]: r for r in gt_rows}
         if (not _episode_has_person_risk(risk)) or _person_risk_late_only(risk, gt_by, min_ttc=min_ttc):
             risk = _inject_size_prior_person_risk(run_dir, risk)
+        f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        k_streak = 0
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            g = gt_by.get(fid)
+            rows = risk.get(fid, [])
+            bins = _force_person_ego_bins(asg.get(fid), rows)
+            o = f.update(fid, int(t["timestamp_ns"]), t, rows, corridor_bins=bins)
+            warn = bool(o["warning"]) and (
+                o.get("ttc_scale_s") is None or float(o["ttc_scale_s"]) >= min_ttc
+            )
+            ttc_k = None
+            thr_use = thr
+            if g is not None and g.get("phase") == "cross":
+                ld = _nearest_person_row(rows)
+                if ld is not None:
+                    fused = ld.get("fused") or {}
+                    rng = fused.get("range_longitudinal_m")
+                    if rng is None:
+                        rng = _person_range_m(ld)
+                    ego = g.get("gt_speed_mps")
+                    if rng is not None and ego is not None and float(ego) > 0.5:
+                        ttc_k = float(rng) / float(ego)
+                    if "SIZE_PRIOR_INJECT" in (fused.get("reason_codes") or []):
+                        thr_use = thr_size
+            ok_k = ttc_k is not None and ttc_k < thr_use and ttc_k >= min_ttc
+            k_streak = k_streak + 1 if ok_k else 0
+            out[fid] = bool(warn or (k_streak >= max(1, int(debounce))))
+        return out
+
+
+    if arm == "A23":
+        # A22 residual: risk-lag fill (always size-prior inject on PED) + thr_size override support.
+        is_ped = any(r.get("scenario") == "PED" for r in gt_rows)
+        if not is_ped:
+            return warning_series(
+                "A4",
+                gt_rows=gt_rows,
+                run_dir=run_dir,
+                threshold=threshold,
+                debounce=debounce,
+            )
+        thr = 3.5 if threshold is None else float(threshold)
+        thr_size = 5.0 if _THR_SIZE_OVERRIDE is None else float(_THR_SIZE_OVERRIDE)
+        min_ttc = 2.2
+        tracks, risk, asg = _load_runtime(run_dir)
+        risk = _remap_runtime_person_gc(risk)
+        gt_by = {r["frame_id"]: r for r in gt_rows}
+        # Always inject to fill frames where track person exists but risk lags (<=1 frame typical).
+        risk = _inject_size_prior_person_risk(run_dir, risk)
         f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
         k_streak = 0
         out = {}
