@@ -1,0 +1,7 @@
+{
+  "schema": "disk-stage-action-log-v1",
+  "utc": "2026-10-18T10:37:31.528499+00:00",
+  "action": "none_cleanup_skipped",
+  "reason": "space OK; retain crash_v2",
+  "crash_v2_present": true
+}
