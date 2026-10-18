@@ -1,0 +1,191 @@
+{
+  "schema": "a19-ped-dev-explore-v1",
+  "utc": "2026-10-18T12:36:27.695444+00:00",
+  "grid": [
+    {
+      "thr": 3.5,
+      "debounce": 1,
+      "summary": {
+        "A0": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A4": {
+          "n": 16,
+          "avoided": 0,
+          "rate": 0.0
+        },
+        "A18": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A19": {
+          "n": 16,
+          "avoided": 15,
+          "rate": 0.9375
+        }
+      },
+      "help_n": 15,
+      "hurt_n": 0,
+      "silent_gain": 15,
+      "noninferior": true
+    },
+    {
+      "thr": 3.5,
+      "debounce": 2,
+      "summary": {
+        "A0": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A4": {
+          "n": 16,
+          "avoided": 0,
+          "rate": 0.0
+        },
+        "A18": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A19": {
+          "n": 16,
+          "avoided": 14,
+          "rate": 0.875
+        }
+      },
+      "help_n": 14,
+      "hurt_n": 0,
+      "silent_gain": 14,
+      "noninferior": true
+    },
+    {
+      "thr": 4.5,
+      "debounce": 1,
+      "summary": {
+        "A0": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A4": {
+          "n": 16,
+          "avoided": 0,
+          "rate": 0.0
+        },
+        "A18": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A19": {
+          "n": 16,
+          "avoided": 15,
+          "rate": 0.9375
+        }
+      },
+      "help_n": 15,
+      "hurt_n": 0,
+      "silent_gain": 15,
+      "noninferior": true
+    },
+    {
+      "thr": 4.5,
+      "debounce": 2,
+      "summary": {
+        "A0": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A4": {
+          "n": 16,
+          "avoided": 0,
+          "rate": 0.0
+        },
+        "A18": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A19": {
+          "n": 16,
+          "avoided": 14,
+          "rate": 0.875
+        }
+      },
+      "help_n": 14,
+      "hurt_n": 0,
+      "silent_gain": 14,
+      "noninferior": true
+    },
+    {
+      "thr": 5.0,
+      "debounce": 1,
+      "summary": {
+        "A0": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A4": {
+          "n": 16,
+          "avoided": 0,
+          "rate": 0.0
+        },
+        "A18": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A19": {
+          "n": 16,
+          "avoided": 15,
+          "rate": 0.9375
+        }
+      },
+      "help_n": 15,
+      "hurt_n": 0,
+      "silent_gain": 15,
+      "noninferior": true
+    },
+    {
+      "thr": 5.0,
+      "debounce": 2,
+      "summary": {
+        "A0": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A4": {
+          "n": 16,
+          "avoided": 0,
+          "rate": 0.0
+        },
+        "A18": {
+          "n": 16,
+          "avoided": 8,
+          "rate": 0.5
+        },
+        "A19": {
+          "n": 16,
+          "avoided": 14,
+          "rate": 0.875
+        }
+      },
+      "help_n": 14,
+      "hurt_n": 0,
+      "silent_gain": 14,
+      "noninferior": true
+    }
+  ],
+  "chosen": {
+    "thr": 3.5,
+    "debounce": 1
+  },
+  "rule": "max (noninferior, help_n, -hurt_n, -thr, -deb)"
+}

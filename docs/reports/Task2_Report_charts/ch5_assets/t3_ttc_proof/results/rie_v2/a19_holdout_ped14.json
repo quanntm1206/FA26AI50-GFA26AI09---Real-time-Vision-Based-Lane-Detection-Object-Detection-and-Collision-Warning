@@ -1,0 +1,194 @@
+{
+  "schema": "a19-holdout-ped14",
+  "utc": "2026-10-18T12:36:27.695444+00:00",
+  "frozen": {
+    "thr": 3.5,
+    "debounce": 1,
+    "min_ttc": 2.2
+  },
+  "summary": {
+    "A0": {
+      "n": 14,
+      "avoided": 8,
+      "rate": 0.5714285714285714
+    },
+    "A4": {
+      "n": 14,
+      "avoided": 8,
+      "rate": 0.5714285714285714
+    },
+    "A18": {
+      "n": 14,
+      "avoided": 8,
+      "rate": 0.5714285714285714
+    },
+    "A19": {
+      "n": 14,
+      "avoided": 9,
+      "rate": 0.6428571428571429
+    }
+  },
+  "help_n": 1,
+  "hurt_n": 0,
+  "silent_gain": 1,
+  "noninferior_to_A4": true,
+  "established_superior": true,
+  "established_noninferior": true,
+  "per_episode": [
+    {
+      "episode": "ep000_PED_ClearNoon_20kmh_0010",
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A18": true,
+      "A18_t_warn_s": 9.1,
+      "A19": true,
+      "A19_t_warn_s": 9.0
+    },
+    {
+      "episode": "ep001_PED_ClearNight_20kmh_0010",
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A18": true,
+      "A18_t_warn_s": null,
+      "A19": true,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep002_PED_ClearNoon_20kmh_0011",
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A18": true,
+      "A18_t_warn_s": null,
+      "A19": true,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep003_PED_ClearNight_20kmh_0011",
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A18": true,
+      "A18_t_warn_s": null,
+      "A19": true,
+      "A19_t_warn_s": 9.5
+    },
+    {
+      "episode": "ep004_PED_ClearNoon_30kmh_0010",
+      "A0": false,
+      "A0_t_warn_s": null,
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A18": false,
+      "A18_t_warn_s": null,
+      "A19": false,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep005_PED_ClearNight_30kmh_0010",
+      "A0": false,
+      "A0_t_warn_s": null,
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A18": false,
+      "A18_t_warn_s": null,
+      "A19": false,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "A0": false,
+      "A0_t_warn_s": null,
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A18": false,
+      "A18_t_warn_s": null,
+      "A19": false,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep007_PED_ClearNight_30kmh_0011",
+      "A0": false,
+      "A0_t_warn_s": null,
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A18": false,
+      "A18_t_warn_s": null,
+      "A19": true,
+      "A19_t_warn_s": 6.1000000000000005
+    },
+    {
+      "episode": "ep008_PED_ClearNoon_40kmh_0010",
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A18": true,
+      "A18_t_warn_s": null,
+      "A19": true,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep009_PED_ClearNight_40kmh_0010",
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A18": true,
+      "A18_t_warn_s": null,
+      "A19": true,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep010_PED_ClearNoon_40kmh_0011",
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A18": true,
+      "A18_t_warn_s": null,
+      "A19": true,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep011_PED_ClearNight_40kmh_0011",
+      "A0": true,
+      "A0_t_warn_s": null,
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A18": true,
+      "A18_t_warn_s": null,
+      "A19": true,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "A0": false,
+      "A0_t_warn_s": null,
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A18": false,
+      "A18_t_warn_s": null,
+      "A19": false,
+      "A19_t_warn_s": null
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "A0": false,
+      "A0_t_warn_s": null,
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A18": false,
+      "A18_t_warn_s": null,
+      "A19": false,
+      "A19_t_warn_s": null
+    }
+  ],
+  "note": "Nearest-person kinematic vs corridor-lead; explore on ped_dev then one holdout"
+}

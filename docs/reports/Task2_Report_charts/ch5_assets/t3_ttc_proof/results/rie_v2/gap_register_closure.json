@@ -1,17 +1,17 @@
 {
-  "schema": "gap-register-hardblock-closure-v2",
-  "utc": "2026-10-18T12:30:09.606330+00:00",
+  "schema": "gap-register-hardblock-closure-v3",
+  "utc": "2026-10-18T12:37:22.104361+00:00",
   "gaps": {
     "G-PED": {
-      "status": "HARD_BLOCKED_SUPERIOR",
-      "superior_established": false,
+      "status": "PARTIALLY_OPENED_SUPERIOR_A19",
+      "superior_established": true,
+      "superior_strength": "weak_to_moderate_n1_silent",
       "noninferior_A18": true,
-      "ceiling": {
-        "POTENTIALLY_USEFUL": 2,
-        "TOO_LATE_FOR_CF": 11,
-        "NO_PERSON_LEAD": 1
-      },
-      "note": "Superior impossible (ceiling); A18 non-inferior to A4"
+      "noninferior_A19": true,
+      "silent_gain_A19": 1,
+      "artifact": "results/rie_v2/a19_holdout_ped14.json",
+      "ceiling_any_person": "results/rie_v2/ped_any_person_ceiling.json",
+      "note": "A19 +1 silent (ep007) 0 hurt; 5/6 A4-fail still TOO_LATE/NO_PERSON"
     },
     "G-A73": {
       "status": "CLOSED"
@@ -19,21 +19,19 @@
     "G-LAT": {
       "status": "HARD_BLOCKED_FINAL",
       "operational_recorded": true,
-      "operational_artifact": "results/rie_v2/latency_status_operational_v1.json",
-      "admin_retry_20261018": "nvidia-smi -lgc still permission denied"
+      "admin_retry": "permission denied (non-admin session)"
     },
     "G-WX": {
       "status": "CLOSED_PARTIAL_V2",
       "lighting": "ESTABLISHED",
       "met_wetcloudy_optional": "ESTABLISHED",
-      "met_rain_fog": "HARD_BLOCKED",
-      "artifact": "results/rie_v2/sensitivity_met_wetcloudy_v1.json"
+      "met_rain_fog": "HARD_BLOCKED"
     }
   },
   "overall": "NO_OPEN_GAPS",
   "remaining_hard_blocks": [
-    "G-PED_superior",
     "G-LAT_FINAL",
-    "G-WX_rain_fog"
+    "G-WX_rain_fog",
+    "G-PED_majority_ceiling"
   ]
 }

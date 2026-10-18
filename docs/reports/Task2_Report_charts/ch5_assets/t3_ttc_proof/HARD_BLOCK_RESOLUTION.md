@@ -58,3 +58,17 @@ Close remaining OPEN/HARD_BLOCKED gaps with evidence-backed resolution (solve or
 | G-WX lighting | ESTABLISHED (prior) |
 | G-WX WetCloudy met proxy | ESTABLISHED (optional pack) |
 | G-WX SoftRain/Fog | HARD_BLOCKED |
+
+
+## Follow-up implement (A19 nearest-person)
+
+### Observed
+- Any-person ceiling on A4-fail: 1 POTENTIALLY_USEFUL (ep007 @ t=6.1, ttc_k≈2.42), 4 TOO_LATE, 1 NO_PERSON.
+- A17 onset on ep007 was 6.6s (lead-gated) → CF miss; warn at 6.1 avoids.
+
+### Established
+- **Weak→Moderate:** A19 holdout ped14 rate 0.643 > A4 0.571; help=1 hurt=0 (`a19_holdout_ped14.json`).
+- Majority ped fail modes still timing/perception ceiling.
+
+### Still HARD_BLOCKED
+- G-LAT FINAL (admin), G-WX SoftRain/Fog (no frames).

@@ -17,3 +17,7 @@ See HARD_BLOCK_RESOLUTION.md
 ## WetCloudy met unblock (2026-10-18T12:30:09.606330+00:00)
 - sensitivity_met_wetcloudy_v1: WetCloudyNoon_sign_holds=True grid_all=True
 - SoftRain/Fog still HARD_BLOCKED; LAT FINAL still admin-blocked
+
+## A19 ped superior reopen (2026-10-18T12:37:22.104361+00:00)
+- holdout A19=0.643 vs A4=0.571 help=1 hurt=0 (ep007)
+- SoftRain/Fog + LAT FINAL still hard-blocked

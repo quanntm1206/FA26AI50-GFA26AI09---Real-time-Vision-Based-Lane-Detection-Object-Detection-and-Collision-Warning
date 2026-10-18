@@ -41,3 +41,4 @@
 
 | A6 ped phase-gate vs A4/A0 on score2 ped14 | **Speculative** | `a6_holdout_ped14_v1.json` (A6 rate=0.571, A4=0.571, A0=0.571; not protocol-locked) |
 | A4>=A1/A2 sign holds on WetCloudyNoon vs ClearNoon (optional fcw_v2_51) | **Established (moderate; optional pack)** | `results/rie_v2/sensitivity_met_wetcloudy_v1.json` |
+| A19 nearest-person kinematic > A4 on ped14 (help=1, hurt=0) | **Established (weak→moderate; n=1 silent)** | `results/rie_v2/a19_holdout_ped14.json` + `PROTOCOL_NOTE_A19_DESIGN.md` |

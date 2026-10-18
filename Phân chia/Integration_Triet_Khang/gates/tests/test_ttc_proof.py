@@ -116,6 +116,8 @@ def test_a6_and_a7_in_arms():
     assert "A16" in ARMS
     assert "A17" in ARMS
     assert "A18" in ARMS
+    assert "A19" in ARMS
+    assert "A19" in ARMS
     assert "A8" in ARMS and "A9" in ARMS
     assert "A10" in ARMS
     assert "A11" in ARMS and "A12" in ARMS and "A13" in ARMS
@@ -124,6 +126,7 @@ def test_a6_and_a7_in_arms():
     assert "A16" in ARMS
     assert "A17" in ARMS
     assert "A18" in ARMS
+    assert "A19" in ARMS
 
 
 def test_a6_phase_gate_on_synthetic_rows(tmp_path):
