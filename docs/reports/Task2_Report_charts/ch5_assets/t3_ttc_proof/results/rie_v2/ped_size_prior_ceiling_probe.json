@@ -1,0 +1,109 @@
+{
+  "schema": "ped-size-prior-ceiling-probe-v1",
+  "utc": "2026-10-18T12:59:46.656455+00:00",
+  "H_PERSON": 1.7,
+  "fails": [
+    {
+      "episode": "ep004_PED_ClearNoon_30kmh_0010",
+      "n_det_person": 25,
+      "n_risk_person": 0,
+      "drop_pattern": true,
+      "first_size_prior": {
+        "t_s": 3.1,
+        "ttc_k": 9.706089820133482,
+        "rng_size": 77.71428571428574,
+        "rng_gc": null,
+        "rng": 77.71428571428574,
+        "phase": "cross"
+      },
+      "useful_vs_min_ttc": false,
+      "cf_avoid_if_warn": true,
+      "ceiling": "TOO_LATE_OR_OUT_OF_BAND"
+    },
+    {
+      "episode": "ep005_PED_ClearNight_30kmh_0010",
+      "n_det_person": 9,
+      "n_risk_person": 1,
+      "drop_pattern": false,
+      "first_size_prior": {
+        "t_s": 5.300000000000001,
+        "ttc_k": 4.3376638333766016,
+        "rng_size": 34.723392982193005,
+        "rng_gc": 205.71338887508344,
+        "rng": 34.723392982193005,
+        "phase": "cross"
+      },
+      "useful_vs_min_ttc": false,
+      "cf_avoid_if_warn": true,
+      "ceiling": "TOO_LATE_OR_OUT_OF_BAND"
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "n_det_person": 13,
+      "n_risk_person": 12,
+      "drop_pattern": false,
+      "first_size_prior": {
+        "t_s": 6.4,
+        "ttc_k": 2.972641273405045,
+        "rng_size": 23.99999461454625,
+        "rng_gc": 35.99997253420065,
+        "rng": 23.99999461454625,
+        "phase": "cross"
+      },
+      "useful_vs_min_ttc": true,
+      "cf_avoid_if_warn": false,
+      "ceiling": "CF_FAIL"
+    },
+    {
+      "episode": "ep007_PED_ClearNight_30kmh_0011",
+      "n_det_person": 22,
+      "n_risk_person": 18,
+      "drop_pattern": false,
+      "first_size_prior": {
+        "t_s": 6.0,
+        "ttc_k": 3.4259805931531355,
+        "rng_size": 27.66100979536418,
+        "rng_gc": 54.33956006370682,
+        "rng": 27.66100979536418,
+        "phase": "cross"
+      },
+      "useful_vs_min_ttc": true,
+      "cf_avoid_if_warn": true,
+      "ceiling": "POTENTIALLY_USEFUL"
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "n_det_person": 6,
+      "n_risk_person": 5,
+      "drop_pattern": false,
+      "first_size_prior": {
+        "t_s": 5.2,
+        "ttc_k": 1.1555219733140645,
+        "rng_size": 15.39622863139439,
+        "rng_gc": 15.000000000000004,
+        "rng": 15.39622863139439,
+        "phase": "cross"
+      },
+      "useful_vs_min_ttc": false,
+      "cf_avoid_if_warn": false,
+      "ceiling": "CF_FAIL"
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "n_det_person": 14,
+      "n_risk_person": 10,
+      "drop_pattern": false,
+      "first_size_prior": {
+        "t_s": 4.3,
+        "ttc_k": 2.44934508020526,
+        "rng_size": 32.639990039065545,
+        "rng_gc": 89.99982833895048,
+        "rng": 32.639990039065545,
+        "phase": "cross"
+      },
+      "useful_vs_min_ttc": true,
+      "cf_avoid_if_warn": false,
+      "ceiling": "CF_FAIL"
+    }
+  ]
+}

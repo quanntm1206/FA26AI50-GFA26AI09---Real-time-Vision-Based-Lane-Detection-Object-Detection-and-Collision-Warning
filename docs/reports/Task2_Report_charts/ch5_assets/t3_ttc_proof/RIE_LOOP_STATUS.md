@@ -25,3 +25,6 @@ See HARD_BLOCK_RESOLUTION.md
 ## A20 deployable (2026-10-18T12:47:44.026295+00:00)
 - A20 sandwich gates all True; A19 highway regression disclosed
 - deployable=True
+
+## A21 size-prior (2026-10-18T13:05:21.784281+00:00)
+- v1 negative hurt=4; v2 deployable A21=0.714 (+ep004 vs A20) hwy/FA=A4

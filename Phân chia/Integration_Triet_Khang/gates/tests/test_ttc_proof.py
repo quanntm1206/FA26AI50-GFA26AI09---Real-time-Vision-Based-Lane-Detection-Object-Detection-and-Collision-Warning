@@ -118,6 +118,7 @@ def test_a6_and_a7_in_arms():
     assert "A18" in ARMS
     assert "A19" in ARMS
     assert "A20" in ARMS
+    assert "A21" in ARMS
     assert "A19" in ARMS
     assert "A8" in ARMS and "A9" in ARMS
     assert "A10" in ARMS

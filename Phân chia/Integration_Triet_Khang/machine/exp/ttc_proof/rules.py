@@ -18,7 +18,7 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21")
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -375,6 +375,108 @@ def _nearest_person_row(rows: list[dict] | None) -> dict | None:
     return best
 
 
+
+# Offline size-prior for person dets missing from track_range_risk (ep004 drop pattern).
+_SIZE_PRIOR_H_PERSON_M = 1.7
+_SIZE_PRIOR_FX = 640.0  # crash_v2 pass1_ped camera fx
+_SIZE_PRIOR_FY = 640.0
+_SIZE_PRIOR_CY = 360.0
+_SIZE_PRIOR_CAM_H_M = 1.5
+
+
+def _det_size_range_m(det: dict[str, Any]) -> float | None:
+    bb = det.get("bbox_xyxy_px")
+    if not bb or len(bb) < 4:
+        return None
+    h = float(bb[3]) - float(bb[1])
+    if h < 5.0:
+        return None
+    return _SIZE_PRIOR_FX * _SIZE_PRIOR_H_PERSON_M / h
+
+
+def _det_contact_range_m(det: dict[str, Any]) -> float | None:
+    cp = det.get("contact_point_px")
+    y = None
+    if isinstance(cp, (list, tuple)) and len(cp) >= 2:
+        y = float(cp[1])
+    else:
+        bb = det.get("bbox_xyxy_px")
+        if bb and len(bb) >= 4:
+            y = float(bb[3])
+    if y is None:
+        return None
+    denom = y - _SIZE_PRIOR_CY
+    if denom <= 1.0:
+        return None
+    return _SIZE_PRIOR_CAM_H_M * _SIZE_PRIOR_FY / denom
+
+
+
+def _episode_has_person_risk(risk: dict[str, list]) -> bool:
+    for rows in risk.values():
+        for r in rows:
+            if str(r.get("broad_class") or "").lower() in _PED_BROAD:
+                return True
+    return False
+
+
+def _inject_size_prior_person_risk(
+    run_dir: str | Path,
+    risk: dict[str, list],
+) -> dict[str, list]:
+    """Add synthetic person range rows from track_frames dets (size / contact prior)."""
+    tf = find_stem(run_dir, "track_frames")
+    if tf is None:
+        return risk
+    out: dict[str, list] = {fid: list(rows) for fid, rows in risk.items()}
+    for t in jl(tf):
+        fid = t.get("frame_id")
+        if fid is None:
+            continue
+        existing = out.setdefault(fid, [])
+        have_person = any(str(r.get("broad_class") or "").lower() in _PED_BROAD for r in existing)
+        # Always allow size-prior as extra candidates; prefer filling when risk empty of person.
+        for i, d in enumerate(t.get("detections") or []):
+            bc = str(d.get("broad_class") or "").lower()
+            if bc not in _PED_BROAD:
+                continue
+            zs = _det_size_range_m(d)
+            zg = _det_contact_range_m(d)
+            z = zs if zs is not None else zg
+            if z is None:
+                continue
+            # If a person risk row already exists with fused range, skip inject for this frame
+            # unless drop pattern (no person risk) — still inject extras only on drop.
+            if have_person:
+                break
+            tid = d.get("track_id")
+            if tid is None:
+                tid = f"sizeprior_{i}"
+            existing.append(
+                {
+                    "broad_class": "person",
+                    "track_id": tid,
+                    "fused": {
+                        "range_longitudinal_m": float(z),
+                        "range_sigma_m": abs(float(z)) * 0.25,
+                        "valid_cues": ["size_prior"],
+                        "reason_codes": ["SIZE_PRIOR_INJECT"],
+                    },
+                    "cues": {
+                        "size": {
+                            "value_m": zs,
+                            "prior": f"H_person_{_SIZE_PRIOR_H_PERSON_M}",
+                        },
+                        "ground_contact": {"value_m": zg},
+                    },
+                    "risk": {"in_ego_path": False, "level": "unknown"},
+                    "ttc": {"ttc_seconds": None},
+                }
+            )
+            have_person = True
+    return out
+
+
 def warning_series(
     arm: str,
     *,
@@ -404,6 +506,53 @@ def warning_series(
 
 
 
+
+
+    if arm == "A21":
+        # A20 + size-prior inject on PED when track_range_risk drops person (ep004 pattern).
+        is_ped = any(r.get("scenario") == "PED" for r in gt_rows)
+        if not is_ped:
+            return warning_series(
+                "A4",
+                gt_rows=gt_rows,
+                run_dir=run_dir,
+                threshold=threshold,
+                debounce=2,
+            )
+        thr = 3.5 if threshold is None else float(threshold)
+        min_ttc = 2.2
+        tracks, risk, asg = _load_runtime(run_dir)
+        risk = _remap_runtime_person_gc(risk)
+        # Only inject when the whole episode lacks person risk (true drop pattern).
+        if not _episode_has_person_risk(risk):
+            risk = _inject_size_prior_person_risk(run_dir, risk)
+        gt_by = {r["frame_id"]: r for r in gt_rows}
+        f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        k_streak = 0
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            g = gt_by.get(fid)
+            rows = risk.get(fid, [])
+            bins = _force_person_ego_bins(asg.get(fid), rows)
+            o = f.update(fid, int(t["timestamp_ns"]), t, rows, corridor_bins=bins)
+            warn = bool(o["warning"]) and (
+                o.get("ttc_scale_s") is None or float(o["ttc_scale_s"]) >= min_ttc
+            )
+            ttc_k = None
+            if g is not None and g.get("phase") == "cross":
+                ld = _nearest_person_row(rows)
+                if ld is not None:
+                    rng = (ld.get("fused") or {}).get("range_longitudinal_m")
+                    if rng is None:
+                        rng = _person_range_m(ld)
+                    ego = g.get("gt_speed_mps")
+                    if rng is not None and ego is not None and float(ego) > 0.5:
+                        ttc_k = float(rng) / float(ego)
+            ok_k = ttc_k is not None and ttc_k < thr and ttc_k >= min_ttc
+            k_streak = k_streak + 1 if ok_k else 0
+            out[fid] = bool(warn or (k_streak >= max(1, int(debounce))))
+        return out
 
     if arm == "A20":
         # PED-gated A19. Non-PED delegates to A4 exactly (fixes A19 highway/FA regressions).

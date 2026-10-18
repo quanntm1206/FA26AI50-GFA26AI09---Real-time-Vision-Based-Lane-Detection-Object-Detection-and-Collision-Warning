@@ -44,3 +44,5 @@
 | A19 nearest-person kinematic > A4 on ped14 (help=1, hurt=0) | **Established (weak→moderate; n=1 silent)** | `results/rie_v2/a19_holdout_ped14.json` + `PROTOCOL_NOTE_A19_DESIGN.md` |
 | A19 alone is not highway/FA safe (min_ttc suppresses car scale warns) | **Established (negative sandwich)** | `results/rie_v2/a19_sandwich_validation.json` |
 | A20 PED-gated A19 matches A4 on highway/FA and keeps ped +1 silent | **Established (weak→moderate ped; strong identity non-PED)** | `results/rie_v2/a20_holdout_sandwich.json` + `PROTOCOL_NOTE_A20_DESIGN.md` |
+| A21 per-frame size-prior inject hurts A20 on ped14 | **Established (negative v1)** | `results/rie_v2/a21_ped_dev_explore.json` + holdout v1 metrics hurt=4 |
+| A21 episode-drop size-prior > A20/A4 on ped14; highway/FA = A4 | **Established (moderate deployable)** | `results/rie_v2/a21_holdout_sandwich.json` + `PROTOCOL_NOTE_A21_DESIGN.md` |

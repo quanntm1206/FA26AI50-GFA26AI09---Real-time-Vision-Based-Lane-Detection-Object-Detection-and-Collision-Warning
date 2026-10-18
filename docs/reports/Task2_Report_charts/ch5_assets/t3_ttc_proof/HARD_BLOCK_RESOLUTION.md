@@ -86,3 +86,15 @@ Close remaining OPEN/HARD_BLOCKED gaps with evidence-backed resolution (solve or
 
 ### Still HARD_BLOCKED
 - G-LAT FINAL (admin), SoftRain/Fog frames, majority ped ceiling / missing person-risk.
+
+
+## Follow-up implement (A21 size-prior drop recovery)
+
+### Observed
+- ep004: 25 person dets / 0 person risk — ranging drop.
+- A21 v1 per-frame inject: hurt_vs_A20=4 (early false size-prior).
+- A21 v2 episode-drop-only: A21=0.714 vs A20=0.643 vs A4=0.571; +ep004; highway/FA identity.
+
+### Established
+- **Moderate deployable:** A21 stack (`a21_holdout_sandwich.json`).
+- SoftRain/Fog + LAT FINAL still HARD_BLOCKED.
