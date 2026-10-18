@@ -109,6 +109,8 @@ def run_sequence_boxmot(
     out_jsonl.parent.mkdir(parents=True, exist_ok=True)
     rows = []
     import cv2
+    # Match tracking_compare_p2_protocol_v1 detector settings.
+    det_imgsz, det_conf, det_half = 960, 0.25, True
     if tracker_name == "botsort_ul_reid":
         tmp_dir = out_jsonl.parent / "_botsort_tmp"
         botsort_yaml = _make_botsort_yaml(weights, tmp_dir, reid_weights)
@@ -121,7 +123,7 @@ def run_sequence_boxmot(
             t0 = time.perf_counter()
             result = model.track(
                 img, persist=True, tracker=str(botsort_yaml),
-                imgsz=960, conf=0.1, half=True, verbose=False,
+                imgsz=det_imgsz, conf=det_conf, half=det_half, verbose=False,
             )[0]
             elapsed = (time.perf_counter() - t0) * 1000
             dets_raw = []
@@ -144,10 +146,16 @@ def run_sequence_boxmot(
             rows.append(build_frame_row(fi, dets_raw, tracker_name, elapsed, w, h))
     else:
         import boxmot as bm
-        tracker_cls = {"ocsort": bm.OcSort, "deepocsort": bm.DeepOcSort}.get(tracker_name)
-        if tracker_cls is None:
+        if tracker_name == "ocsort":
+            tracker = bm.OcSort(min_conf=det_conf)
+        elif tracker_name == "deepocsort":
+            tracker = bm.DeepOcSort(
+                reid_weights=reid_weights,
+                device="0",
+                half=det_half,
+            )
+        else:
             raise SystemExit(f"Unknown tracker: {tracker_name}")
-        tracker = tracker_cls()
         for fi, img_p in enumerate(img_paths):
             raw = np.fromfile(str(img_p), dtype=np.uint8)
             img = cv2.imdecode(raw, cv2.IMREAD_COLOR)
@@ -155,7 +163,9 @@ def run_sequence_boxmot(
                 continue
             h, w = img.shape[:2]
             t0 = time.perf_counter()
-            result = model.predict(img, imgsz=960, conf=0.1, half=True, verbose=False)[0]
+            result = model.predict(
+                img, imgsz=det_imgsz, conf=det_conf, half=det_half, verbose=False,
+            )[0]
             dets_arr = dets_from_yolo_result(result)
             tracks = tracker.update(dets_arr, img)
             elapsed = (time.perf_counter() - t0) * 1000
