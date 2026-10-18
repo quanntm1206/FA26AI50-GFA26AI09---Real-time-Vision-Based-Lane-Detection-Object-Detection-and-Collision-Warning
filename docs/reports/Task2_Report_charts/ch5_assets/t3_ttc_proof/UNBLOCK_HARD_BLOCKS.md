@@ -44,3 +44,10 @@ How to reopen G-PED / G-LAT / G-WX without violating locked A4 thr, protocol con
 - A14: **Weak→Moderate** after one holdout (below).
 - Lighting sensitivity: **Moderate** if sign-hold documented.
 - Latency: remains **Hard-blocked** until admin.
+
+
+## Experiment results (2026-10-18T11:44:08.008549+00:00)
+
+- A14 rate=0.429 vs A4=0.571; established=False; hurt A11=6 -> A14=2; silent_gain=0
+- Lighting overall_sign_holds=True
+- Next: person fusion runtime for silent-6; admin latency SOP; rain/fog data for met-weather

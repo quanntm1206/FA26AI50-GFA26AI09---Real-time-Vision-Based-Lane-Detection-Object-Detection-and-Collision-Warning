@@ -23,6 +23,9 @@
 | A11/A12/A13 ped decreasing-GC holdout vs A4 | **Hard-blocked / negative** | `results/rie_v2/g_ped_result.json` (3 arms failed) |
 | A73 F2/F3 FAR-precision filter (FALSE/10min<=5.13 & FAR_prec>=0.70) | **Established** | `results/rie_v2/a73_far_precision_score_rie_v2.json` (3.001/10min, FAR_prec=0.857) |
 
+| A14 late-warn suppress vs A4 on ped14 | **Negative on rate; mechanism moderate** | `results/rie_v2/a14_holdout_ped14.json` (hurt 6->2, rate 0.429 vs 0.571) |
+| A4>=A1/A2 sign holds on ClearNoon & ClearNight lighting cells | **Established (lighting proxy)** | `results/rie_v2/sensitivity_lighting_clearnight_v1.json` (not rain/fog) |
+
 ## Report draft
 - §4.11 narrative: [`SECTION_4_11_TTC_PROOF_DRAFT.md`](SECTION_4_11_TTC_PROOF_DRAFT.md) (Day0 roadmap, 2026-10-18T10:30:28.484161+00:00)
 
