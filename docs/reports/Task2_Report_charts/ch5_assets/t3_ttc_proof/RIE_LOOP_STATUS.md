@@ -13,3 +13,7 @@ UTC: 2026-10-18T12:20:37.405419+00:00
 **NO_OPEN_GAPS** — remaining items are hard-blocked with evidence or closed.
 
 See HARD_BLOCK_RESOLUTION.md
+
+## WetCloudy met unblock (2026-10-18T12:30:09.606330+00:00)
+- sensitivity_met_wetcloudy_v1: WetCloudyNoon_sign_holds=True grid_all=True
+- SoftRain/Fog still HARD_BLOCKED; LAT FINAL still admin-blocked

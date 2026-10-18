@@ -40,3 +40,4 @@
 - §4.11 narrative: [`SECTION_4_11_TTC_PROOF_DRAFT.md`](SECTION_4_11_TTC_PROOF_DRAFT.md) (Day0 roadmap, 2026-10-18T10:30:28.484161+00:00)
 
 | A6 ped phase-gate vs A4/A0 on score2 ped14 | **Speculative** | `a6_holdout_ped14_v1.json` (A6 rate=0.571, A4=0.571, A0=0.571; not protocol-locked) |
+| A4>=A1/A2 sign holds on WetCloudyNoon vs ClearNoon (optional fcw_v2_51) | **Established (moderate; optional pack)** | `results/rie_v2/sensitivity_met_wetcloudy_v1.json` |

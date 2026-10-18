@@ -37,3 +37,24 @@ Close remaining OPEN/HARD_BLOCKED gaps with evidence-backed resolution (solve or
 1. Admin run LATENCY_ADMIN_SOP → FINAL.
 2. Rain/fog capture pack → met-weather sensitivity.
 3. Stronger ped detector/tracker or lower reaction budget (protocol change) for superior ped.
+
+
+## Follow-up implement (WetCloudy met proxy)
+
+### Observed
+- `optional/capture_fcw_v2` has WetCloudyNoon n=18 with `weather_adverse=True` and matching `runtime_fcw_v2_51`.
+- SoftRain in_mirror dirs are report-only (no frames) — cannot CF-eval.
+- `nvidia-smi -lgc` still permission denied (reconfirmed).
+
+### Established
+- **Moderate:** A4>=A1/A2 sign holds on WetCloudyNoon optional pack (`sensitivity_met_wetcloudy_v1.json`).
+- SoftRain/Fog met-weather remains **HARD_BLOCKED** (data).
+- G-LAT FINAL remains **HARD_BLOCKED** (admin).
+- G-PED superior remains **HARD_BLOCKED** (timing ceiling).
+
+### Verdict update
+| Gap | Resolution |
+|---|---|
+| G-WX lighting | ESTABLISHED (prior) |
+| G-WX WetCloudy met proxy | ESTABLISHED (optional pack) |
+| G-WX SoftRain/Fog | HARD_BLOCKED |

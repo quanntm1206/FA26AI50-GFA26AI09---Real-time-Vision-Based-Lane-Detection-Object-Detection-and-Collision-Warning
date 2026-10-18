@@ -1,6 +1,6 @@
 {
-  "schema": "gap-register-hardblock-closure-v1",
-  "utc": "2026-10-18T12:20:37.405419+00:00",
+  "schema": "gap-register-hardblock-closure-v2",
+  "utc": "2026-10-18T12:30:09.606330+00:00",
   "gaps": {
     "G-PED": {
       "status": "HARD_BLOCKED_SUPERIOR",
@@ -19,13 +19,21 @@
     "G-LAT": {
       "status": "HARD_BLOCKED_FINAL",
       "operational_recorded": true,
-      "operational_artifact": "results/rie_v2/latency_status_operational_v1.json"
+      "operational_artifact": "results/rie_v2/latency_status_operational_v1.json",
+      "admin_retry_20261018": "nvidia-smi -lgc still permission denied"
     },
     "G-WX": {
-      "status": "CLOSED_PARTIAL",
+      "status": "CLOSED_PARTIAL_V2",
       "lighting": "ESTABLISHED",
-      "met_weather": "HARD_BLOCKED"
+      "met_wetcloudy_optional": "ESTABLISHED",
+      "met_rain_fog": "HARD_BLOCKED",
+      "artifact": "results/rie_v2/sensitivity_met_wetcloudy_v1.json"
     }
   },
-  "overall": "NO_OPEN_GAPS"
+  "overall": "NO_OPEN_GAPS",
+  "remaining_hard_blocks": [
+    "G-PED_superior",
+    "G-LAT_FINAL",
+    "G-WX_rain_fog"
+  ]
 }

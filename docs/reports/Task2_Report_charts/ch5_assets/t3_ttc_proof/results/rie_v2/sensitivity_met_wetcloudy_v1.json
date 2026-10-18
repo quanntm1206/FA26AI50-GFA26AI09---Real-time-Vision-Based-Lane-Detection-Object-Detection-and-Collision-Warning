@@ -1,0 +1,445 @@
+{
+  "schema": "sensitivity-met-weather-wetcloudy-v1",
+  "utc": "2026-10-18T12:29:08.328114+00:00",
+  "question": "Does A4>=A1/A2 sign hold on WetCloudyNoon vs ClearNoon in optional fcw_v2_51?",
+  "pool": "optional/capture_fcw_v2 + optional/runtime_fcw_v2_51 (NOT locked matched-FA test-once)",
+  "calib_path": "D:\\adas_rtx4060\\ttc_proof\\afk_10h\\artifacts\\ttc_proof_real\\calib\\calibration_v1.json",
+  "thresholds": {
+    "A0": null,
+    "A1": 10,
+    "A2": 1.0,
+    "A4": 3.5
+  },
+  "weather_adverse_frame_counts": {
+    "ClearNoon|adverse=False": 33,
+    "WetCloudyNoon|adverse=True": 18
+  },
+  "cells_reaction1.2_brake1.0": {
+    "ClearNoon": {
+      "A0": {
+        "n": 33,
+        "avoided": 21,
+        "rate": 0.6363636363636364
+      },
+      "A1": {
+        "n": 33,
+        "avoided": 5,
+        "rate": 0.15151515151515152
+      },
+      "A2": {
+        "n": 33,
+        "avoided": 3,
+        "rate": 0.09090909090909091
+      },
+      "A4": {
+        "n": 33,
+        "avoided": 18,
+        "rate": 0.5454545454545454
+      },
+      "sign_hold": {
+        "A4_minus_A1": 0.3939393939393939,
+        "A4_minus_A2": 0.4545454545454545,
+        "holds": true
+      },
+      "n_with_runtime": 33
+    },
+    "WetCloudyNoon": {
+      "A0": {
+        "n": 18,
+        "avoided": 7,
+        "rate": 0.3888888888888889
+      },
+      "A1": {
+        "n": 18,
+        "avoided": 4,
+        "rate": 0.2222222222222222
+      },
+      "A2": {
+        "n": 18,
+        "avoided": 2,
+        "rate": 0.1111111111111111
+      },
+      "A4": {
+        "n": 18,
+        "avoided": 13,
+        "rate": 0.7222222222222222
+      },
+      "sign_hold": {
+        "A4_minus_A1": 0.5,
+        "A4_minus_A2": 0.6111111111111112,
+        "holds": true
+      },
+      "n_with_runtime": 18
+    }
+  },
+  "overall_sign_holds_locked_cell": true,
+  "grid_tau_brake": [
+    {
+      "weather": "ClearNoon",
+      "reaction_s": 0.8,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 21,
+          "n": 33,
+          "rate": 0.6363636363636364
+        },
+        "A1": {
+          "avoided": 5,
+          "n": 33,
+          "rate": 0.15151515151515152
+        },
+        "A2": {
+          "avoided": 3,
+          "n": 33,
+          "rate": 0.09090909090909091
+        },
+        "A4": {
+          "avoided": 19,
+          "n": 33,
+          "rate": 0.5757575757575758
+        }
+      },
+      "A4_minus_A1": 0.4242424242424243,
+      "A4_minus_A2": 0.48484848484848486,
+      "holds": true
+    },
+    {
+      "weather": "WetCloudyNoon",
+      "reaction_s": 0.8,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 7,
+          "n": 18,
+          "rate": 0.3888888888888889
+        },
+        "A1": {
+          "avoided": 4,
+          "n": 18,
+          "rate": 0.2222222222222222
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 18,
+          "rate": 0.1111111111111111
+        },
+        "A4": {
+          "avoided": 14,
+          "n": 18,
+          "rate": 0.7777777777777778
+        }
+      },
+      "A4_minus_A1": 0.5555555555555556,
+      "A4_minus_A2": 0.6666666666666667,
+      "holds": true
+    },
+    {
+      "weather": "ClearNoon",
+      "reaction_s": 0.8,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 21,
+          "n": 33,
+          "rate": 0.6363636363636364
+        },
+        "A1": {
+          "avoided": 5,
+          "n": 33,
+          "rate": 0.15151515151515152
+        },
+        "A2": {
+          "avoided": 3,
+          "n": 33,
+          "rate": 0.09090909090909091
+        },
+        "A4": {
+          "avoided": 23,
+          "n": 33,
+          "rate": 0.696969696969697
+        }
+      },
+      "A4_minus_A1": 0.5454545454545455,
+      "A4_minus_A2": 0.6060606060606061,
+      "holds": true
+    },
+    {
+      "weather": "WetCloudyNoon",
+      "reaction_s": 0.8,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 7,
+          "n": 18,
+          "rate": 0.3888888888888889
+        },
+        "A1": {
+          "avoided": 4,
+          "n": 18,
+          "rate": 0.2222222222222222
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 18,
+          "rate": 0.1111111111111111
+        },
+        "A4": {
+          "avoided": 17,
+          "n": 18,
+          "rate": 0.9444444444444444
+        }
+      },
+      "A4_minus_A1": 0.7222222222222222,
+      "A4_minus_A2": 0.8333333333333333,
+      "holds": true
+    },
+    {
+      "weather": "ClearNoon",
+      "reaction_s": 1.2,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 21,
+          "n": 33,
+          "rate": 0.6363636363636364
+        },
+        "A1": {
+          "avoided": 5,
+          "n": 33,
+          "rate": 0.15151515151515152
+        },
+        "A2": {
+          "avoided": 3,
+          "n": 33,
+          "rate": 0.09090909090909091
+        },
+        "A4": {
+          "avoided": 14,
+          "n": 33,
+          "rate": 0.42424242424242425
+        }
+      },
+      "A4_minus_A1": 0.2727272727272727,
+      "A4_minus_A2": 0.33333333333333337,
+      "holds": true
+    },
+    {
+      "weather": "WetCloudyNoon",
+      "reaction_s": 1.2,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 7,
+          "n": 18,
+          "rate": 0.3888888888888889
+        },
+        "A1": {
+          "avoided": 4,
+          "n": 18,
+          "rate": 0.2222222222222222
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 18,
+          "rate": 0.1111111111111111
+        },
+        "A4": {
+          "avoided": 10,
+          "n": 18,
+          "rate": 0.5555555555555556
+        }
+      },
+      "A4_minus_A1": 0.33333333333333337,
+      "A4_minus_A2": 0.4444444444444445,
+      "holds": true
+    },
+    {
+      "weather": "ClearNoon",
+      "reaction_s": 1.2,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 21,
+          "n": 33,
+          "rate": 0.6363636363636364
+        },
+        "A1": {
+          "avoided": 5,
+          "n": 33,
+          "rate": 0.15151515151515152
+        },
+        "A2": {
+          "avoided": 3,
+          "n": 33,
+          "rate": 0.09090909090909091
+        },
+        "A4": {
+          "avoided": 18,
+          "n": 33,
+          "rate": 0.5454545454545454
+        }
+      },
+      "A4_minus_A1": 0.3939393939393939,
+      "A4_minus_A2": 0.4545454545454545,
+      "holds": true
+    },
+    {
+      "weather": "WetCloudyNoon",
+      "reaction_s": 1.2,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 7,
+          "n": 18,
+          "rate": 0.3888888888888889
+        },
+        "A1": {
+          "avoided": 4,
+          "n": 18,
+          "rate": 0.2222222222222222
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 18,
+          "rate": 0.1111111111111111
+        },
+        "A4": {
+          "avoided": 13,
+          "n": 18,
+          "rate": 0.7222222222222222
+        }
+      },
+      "A4_minus_A1": 0.5,
+      "A4_minus_A2": 0.6111111111111112,
+      "holds": true
+    },
+    {
+      "weather": "ClearNoon",
+      "reaction_s": 1.6,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 21,
+          "n": 33,
+          "rate": 0.6363636363636364
+        },
+        "A1": {
+          "avoided": 5,
+          "n": 33,
+          "rate": 0.15151515151515152
+        },
+        "A2": {
+          "avoided": 3,
+          "n": 33,
+          "rate": 0.09090909090909091
+        },
+        "A4": {
+          "avoided": 12,
+          "n": 33,
+          "rate": 0.36363636363636365
+        }
+      },
+      "A4_minus_A1": 0.21212121212121213,
+      "A4_minus_A2": 0.2727272727272727,
+      "holds": true
+    },
+    {
+      "weather": "WetCloudyNoon",
+      "reaction_s": 1.6,
+      "brake": 0.4,
+      "arms": {
+        "A0": {
+          "avoided": 7,
+          "n": 18,
+          "rate": 0.3888888888888889
+        },
+        "A1": {
+          "avoided": 4,
+          "n": 18,
+          "rate": 0.2222222222222222
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 18,
+          "rate": 0.1111111111111111
+        },
+        "A4": {
+          "avoided": 7,
+          "n": 18,
+          "rate": 0.3888888888888889
+        }
+      },
+      "A4_minus_A1": 0.16666666666666669,
+      "A4_minus_A2": 0.2777777777777778,
+      "holds": true
+    },
+    {
+      "weather": "ClearNoon",
+      "reaction_s": 1.6,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 21,
+          "n": 33,
+          "rate": 0.6363636363636364
+        },
+        "A1": {
+          "avoided": 5,
+          "n": 33,
+          "rate": 0.15151515151515152
+        },
+        "A2": {
+          "avoided": 3,
+          "n": 33,
+          "rate": 0.09090909090909091
+        },
+        "A4": {
+          "avoided": 13,
+          "n": 33,
+          "rate": 0.3939393939393939
+        }
+      },
+      "A4_minus_A1": 0.2424242424242424,
+      "A4_minus_A2": 0.303030303030303,
+      "holds": true
+    },
+    {
+      "weather": "WetCloudyNoon",
+      "reaction_s": 1.6,
+      "brake": 1.0,
+      "arms": {
+        "A0": {
+          "avoided": 7,
+          "n": 18,
+          "rate": 0.3888888888888889
+        },
+        "A1": {
+          "avoided": 4,
+          "n": 18,
+          "rate": 0.2222222222222222
+        },
+        "A2": {
+          "avoided": 2,
+          "n": 18,
+          "rate": 0.1111111111111111
+        },
+        "A4": {
+          "avoided": 8,
+          "n": 18,
+          "rate": 0.4444444444444444
+        }
+      },
+      "A4_minus_A1": 0.2222222222222222,
+      "A4_minus_A2": 0.3333333333333333,
+      "holds": true
+    }
+  ],
+  "grid_sign_holds_all_cells": true,
+  "WetCloudyNoon_sign_holds": true,
+  "limitations": [
+    "Optional pack; not the sealed matched-FA highway/ped test-once set",
+    "WetCloudyNoon is meteorological wet/cloud, not SoftRain/HardRain/Fog",
+    "SoftRain captures on disk lack frames (report-only mirrors)"
+  ]
+}

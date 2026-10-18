@@ -1,0 +1,1073 @@
+[
+  {
+    "episode": "ep000_CCRs_ClearNoon_30kmh_mkz_2020",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 15.4
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 15.600000000000001
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 13.600000000000001
+    }
+  },
+  {
+    "episode": "ep001_CCRs_WetCloudyNoon_30kmh_mkz_2020",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 15.600000000000001
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 15.9
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 12.5
+    }
+  },
+  {
+    "episode": "ep002_CCRs_ClearNoon_30kmh_t2_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 12.9
+    }
+  },
+  {
+    "episode": "ep003_CCRs_WetCloudyNoon_30kmh_t2_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 13.100000000000001
+    }
+  },
+  {
+    "episode": "ep004_CCRs_ClearNoon_30kmh_cooper_s_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 15.3
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 15.600000000000001
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 13.0
+    }
+  },
+  {
+    "episode": "ep005_CCRs_WetCloudyNoon_30kmh_cooper_s_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 15.5
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 15.8
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 13.700000000000001
+    }
+  },
+  {
+    "episode": "ep006_CCRs_ClearNoon_40kmh_mkz_2020",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 11.9
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.8
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 9.4
+    }
+  },
+  {
+    "episode": "ep007_CCRs_WetCloudyNoon_40kmh_mkz_2020",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 12.0
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.9
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 10.100000000000001
+    }
+  },
+  {
+    "episode": "ep008_CCRs_ClearNoon_40kmh_t2_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 12.100000000000001
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 12.100000000000001
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 10.200000000000001
+    }
+  },
+  {
+    "episode": "ep009_CCRs_WetCloudyNoon_40kmh_t2_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 10.3
+    }
+  },
+  {
+    "episode": "ep010_CCRs_ClearNoon_40kmh_cooper_s_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 11.8
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.700000000000001
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 9.700000000000001
+    }
+  },
+  {
+    "episode": "ep011_CCRs_WetCloudyNoon_40kmh_cooper_s_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 11.9
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.9
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 9.600000000000001
+    }
+  },
+  {
+    "episode": "ep012_CCRs_ClearNoon_50kmh_mkz_2020",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 10.3
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 10.0
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 8.4
+    }
+  },
+  {
+    "episode": "ep013_CCRs_WetCloudyNoon_50kmh_mkz_2020",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 10.4
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 10.200000000000001
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 8.9
+    }
+  },
+  {
+    "episode": "ep014_CCRs_ClearNoon_50kmh_t2_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 9.9
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 8.1
+    }
+  },
+  {
+    "episode": "ep015_CCRs_WetCloudyNoon_50kmh_t2_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 9.9
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 8.4
+    }
+  },
+  {
+    "episode": "ep016_CCRs_ClearNoon_50kmh_cooper_s_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 10.200000000000001
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 10.0
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 8.3
+    }
+  },
+  {
+    "episode": "ep017_CCRs_WetCloudyNoon_50kmh_cooper_s_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 10.4
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 10.100000000000001
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 8.4
+    }
+  },
+  {
+    "episode": "ep018_CCRs_ClearNoon_60kmh_mkz_2020",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 9.0
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 8.5
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 7.300000000000001
+    }
+  },
+  {
+    "episode": "ep019_CCRs_WetCloudyNoon_60kmh_mkz_2020",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 9.1
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 8.9
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 7.300000000000001
+    }
+  },
+  {
+    "episode": "ep020_CCRs_ClearNoon_60kmh_t2_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 8.8
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 7.6000000000000005
+    }
+  },
+  {
+    "episode": "ep021_CCRs_WetCloudyNoon_60kmh_t2_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 8.9
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 7.7
+    }
+  },
+  {
+    "episode": "ep022_CCRs_ClearNoon_60kmh_cooper_s_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 8.9
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 8.5
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 7.300000000000001
+    }
+  },
+  {
+    "episode": "ep023_CCRs_WetCloudyNoon_60kmh_cooper_s_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 9.0
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 8.6
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 7.4
+    }
+  },
+  {
+    "episode": "ep024_CCRm_ClearNoon_50kmh_mkz_2020",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 8.1
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 7.6000000000000005
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 5.6000000000000005
+    }
+  },
+  {
+    "episode": "ep025_CCRm_WetCloudyNoon_50kmh_mkz_2020",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 8.4
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 7.9
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 6.4
+    }
+  },
+  {
+    "episode": "ep026_CCRm_ClearNoon_50kmh_t2_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 7.5
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 7.1000000000000005
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 5.300000000000001
+    }
+  },
+  {
+    "episode": "ep027_CCRm_WetCloudyNoon_50kmh_t2_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 7.6000000000000005
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 7.2
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 5.300000000000001
+    }
+  },
+  {
+    "episode": "ep028_CCRm_ClearNoon_50kmh_cooper_s_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 8.0
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 7.5
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 6.0
+    }
+  },
+  {
+    "episode": "ep029_CCRm_WetCloudyNoon_50kmh_cooper_s_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 8.200000000000001
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 7.7
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 6.0
+    }
+  },
+  {
+    "episode": "ep030_CCRm_ClearNoon_70kmh_mkz_2020",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 6.2
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 5.4
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 3.4000000000000004
+    }
+  },
+  {
+    "episode": "ep031_CCRm_WetCloudyNoon_70kmh_mkz_2020",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 6.2
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 5.5
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 4.1000000000000005
+    }
+  },
+  {
+    "episode": "ep032_CCRm_ClearNoon_70kmh_t2_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 6.0
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 5.4
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 4.6000000000000005
+    }
+  },
+  {
+    "episode": "ep033_CCRm_WetCloudyNoon_70kmh_t2_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 5.6000000000000005
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 4.4
+    }
+  },
+  {
+    "episode": "ep034_CCRm_ClearNoon_70kmh_cooper_s_2021",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 6.1000000000000005
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 5.4
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 4.0
+    }
+  },
+  {
+    "episode": "ep035_CCRm_WetCloudyNoon_70kmh_cooper_s_2021",
+    "weather": "WetCloudyNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 6.2
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 5.5
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 4.2
+    }
+  },
+  {
+    "episode": "ep036_CCRb_ClearNoon_50kmh_mkz_2020_g12_b0.4",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 12.100000000000001
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.8
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 11.5
+    }
+  },
+  {
+    "episode": "ep037_CCRb_ClearNoon_50kmh_t2_2021_g12_b0.4",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 2.0
+    }
+  },
+  {
+    "episode": "ep038_CCRb_ClearNoon_50kmh_cooper_s_2021_g12_b0.4",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 11.9
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.600000000000001
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 11.4
+    }
+  },
+  {
+    "episode": "ep039_CCRb_ClearNoon_50kmh_mkz_2020_g12_b0.8",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 11.9
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.700000000000001
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 11.3
+    }
+  },
+  {
+    "episode": "ep040_CCRb_ClearNoon_50kmh_t2_2021_g12_b0.8",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.4
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 2.1
+    }
+  },
+  {
+    "episode": "ep041_CCRb_ClearNoon_50kmh_cooper_s_2021_g12_b0.8",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 11.8
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.5
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 11.3
+    }
+  },
+  {
+    "episode": "ep042_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.4",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 13.600000000000001
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 13.4
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 11.9
+    }
+  },
+  {
+    "episode": "ep043_CCRb_ClearNoon_50kmh_t2_2021_g40_b0.4",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 12.100000000000001
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 11.4
+    }
+  },
+  {
+    "episode": "ep044_CCRb_ClearNoon_50kmh_cooper_s_2021_g40_b0.4",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 13.4
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 13.100000000000001
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 12.200000000000001
+    }
+  },
+  {
+    "episode": "ep045_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.8",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 13.600000000000001
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 13.4
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 11.8
+    }
+  },
+  {
+    "episode": "ep046_CCRb_ClearNoon_50kmh_t2_2021_g40_b0.8",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 11.4
+    }
+  },
+  {
+    "episode": "ep047_CCRb_ClearNoon_50kmh_cooper_s_2021_g40_b0.8",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 13.200000000000001
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 13.0
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 11.700000000000001
+    }
+  },
+  {
+    "episode": "ep048_CCRb70_ClearNoon_70kmh_mkz_2020_g40_b0.8",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": true,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 13.600000000000001
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 13.100000000000001
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 12.4
+    }
+  },
+  {
+    "episode": "ep049_CCRb70_ClearNoon_70kmh_t2_2021_g40_b0.8",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 11.5
+    },
+    "A4": {
+      "avoided": true,
+      "t_warn_s": 3.9000000000000004
+    }
+  },
+  {
+    "episode": "ep050_CCRb70_ClearNoon_70kmh_cooper_s_2021_g40_b0.8",
+    "weather": "ClearNoon",
+    "has_run": true,
+    "A0": {
+      "avoided": false,
+      "t_warn_s": null
+    },
+    "A1": {
+      "avoided": false,
+      "t_warn_s": 13.3
+    },
+    "A2": {
+      "avoided": false,
+      "t_warn_s": 12.8
+    },
+    "A4": {
+      "avoided": false,
+      "t_warn_s": 12.100000000000001
+    }
+  }
+]
