@@ -1,0 +1,14 @@
+{
+  "schema": "latency-status-v2",
+  "utc": "2026-10-18T10:35:52.370906+00:00",
+  "yolov10s_latency_stamp": "NOT_FINAL",
+  "clocks_lock_attempted": true,
+  "clocks_lock_ok": false,
+  "clocks_lock_msg": "The current user does not have permission to change clocks for GPU 00000000:01:00.0.\nTerminating early due to previous errors.",
+  "nvidia_smi_csv": "name, clocks.current.graphics [MHz], clocks.current.sm [MHz], clocks.current.memory [MHz], power.draw [W]\nNVIDIA GeForce RTX 4060 Laptop GPU, 210 MHz, 210 MHz, 405 MHz, 5.87 W",
+  "deep_ocsort_note": "P2 DeepOcSort p50 ~95.9 ms vs baseline ~22 ms \u2014 latency DQO fail; see exp/tracking-p2",
+  "bench": null,
+  "reason": "Could not lock SM/graphics clocks (likely needs elevation). Keep NOT_FINAL.",
+  "torch_cuda": true,
+  "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU"
+}
