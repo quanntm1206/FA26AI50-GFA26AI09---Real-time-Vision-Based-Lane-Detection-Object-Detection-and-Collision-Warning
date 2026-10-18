@@ -1,6 +1,6 @@
-# A22 Decision Pack (v1)
+﻿# A22 Decision Pack (v1)
 
-Updated: 2026-10-18T13:42:48.285563+00:00
+Updated: 2026-10-18T13:58:55.581004+00:00
 
 ## Question
 Is **A22** the deployable ped FCW stack under locked reaction_s=1.2 / brake=1.0?
@@ -42,3 +42,9 @@ Offline FCW cannot open under lock (`n_open_under_lock=0`). See `ped_cf_fail_har
 ## Reproduce
 Inputs: `a22_holdout_sandwich.json`, `a22_holdout_ped14.json`, `ped_cf_fail_hardblock_proof.json`, `gap_register_closure.json`, `latency_status_FINAL_v1.json`  
 Builder: `scripts/build_a22_decision_pack.py`
+
+## Stats harden (disclosure)
+- Diff A22-A4 rate: 0.2143
+- Bootstrap 95% CI (5000, seed 17): [0.0, 0.4286]
+- LOO: see `results/rie_v2/a22_stats_harden_v1.json`
+- Strength remains **Moderate** (do not upgrade to Strong).

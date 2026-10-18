@@ -16,3 +16,6 @@ WetCloudyNoon FCW optional pack already establishes met proxy. SoftRain/Fog need
 powershell -NoProfile -ExecutionPolicy Bypass -File `
   "D:\wt_ttc_proof\docs\reports\Task2_Report_charts\ch5_assets\t3_ttc_proof\scripts\try_unblock_when_ready.ps1"
 ```
+
+Dry-run status: `scripts/try_unblock_when_ready.ps1` writes `results/rie_v2/stretch_dry_run_v1.json`.
+

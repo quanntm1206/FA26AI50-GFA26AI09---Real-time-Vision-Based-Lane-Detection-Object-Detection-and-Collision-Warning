@@ -1,0 +1,21 @@
+﻿{
+    "schema":  "stretch-dry-run-v1",
+    "utc":  "2026-10-18T13:58:55.9465132Z",
+    "pass":  true,
+    "note":  "ready=false today is PASS for dry-run checklist",
+    "softrain_fcw":  {
+                         "next":  "DATA_REQUEST_SOFTAIN_FCW.md",
+                         "n_hits":  0,
+                         "ready":  false
+                     },
+    "ped_rgb":  {
+                    "next":  "DATA_REQUEST_PED_RGB_REINFER.md",
+                    "n_hits":  0,
+                    "ready":  false
+                },
+    "latency_final":  {
+                          "ready":  true,
+                          "stamp":  "D:\\wt_ttc_proof\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_ttc_proof\\results\\rie_v2\\latency_status_FINAL_v1.json"
+                      },
+    "exit_code":  0
+}

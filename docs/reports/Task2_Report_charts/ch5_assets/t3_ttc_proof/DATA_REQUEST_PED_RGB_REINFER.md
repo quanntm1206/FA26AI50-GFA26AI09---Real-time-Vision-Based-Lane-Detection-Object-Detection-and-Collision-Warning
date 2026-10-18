@@ -17,3 +17,6 @@ Layout example:
 
 ## After drop
 `try_unblock_when_ready.ps1` will re-infer with existing yolov10s weights at low conf and report whether first-person time moves enough for CF under locked reaction_s=1.2.
+
+Dry-run status: `scripts/try_unblock_when_ready.ps1` writes `results/rie_v2/stretch_dry_run_v1.json`.
+

@@ -1,0 +1,112 @@
+{
+  "schema": "a22-stats-harden-v1",
+  "utc": "2026-10-18T13:58:55.491111+00:00",
+  "n": 14,
+  "rate_A4": 0.5714285714285714,
+  "rate_A22": 0.7857142857142857,
+  "diff_A22_minus_A4": 0.2142857142857143,
+  "bootstrap": {
+    "n_boot": 5000,
+    "seed": 17,
+    "diff_ci95": [
+      0.0,
+      0.4285714285714286
+    ],
+    "note": "Episode-level resample; small-n disclosure only"
+  },
+  "loo": [
+    {
+      "left_out": "ep000_PED_ClearNoon_20kmh_0010",
+      "rate_A4": 0.5384615384615384,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.23076923076923084
+    },
+    {
+      "left_out": "ep001_PED_ClearNight_20kmh_0010",
+      "rate_A4": 0.5384615384615384,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.23076923076923084
+    },
+    {
+      "left_out": "ep002_PED_ClearNoon_20kmh_0011",
+      "rate_A4": 0.5384615384615384,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.23076923076923084
+    },
+    {
+      "left_out": "ep003_PED_ClearNight_20kmh_0011",
+      "rate_A4": 0.5384615384615384,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.23076923076923084
+    },
+    {
+      "left_out": "ep004_PED_ClearNoon_30kmh_0010",
+      "rate_A4": 0.6153846153846154,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.15384615384615385
+    },
+    {
+      "left_out": "ep005_PED_ClearNight_30kmh_0010",
+      "rate_A4": 0.6153846153846154,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.15384615384615385
+    },
+    {
+      "left_out": "ep006_PED_ClearNoon_30kmh_0011",
+      "rate_A4": 0.6153846153846154,
+      "rate_A22": 0.8461538461538461,
+      "diff": 0.23076923076923073
+    },
+    {
+      "left_out": "ep007_PED_ClearNight_30kmh_0011",
+      "rate_A4": 0.6153846153846154,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.15384615384615385
+    },
+    {
+      "left_out": "ep008_PED_ClearNoon_40kmh_0010",
+      "rate_A4": 0.5384615384615384,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.23076923076923084
+    },
+    {
+      "left_out": "ep009_PED_ClearNight_40kmh_0010",
+      "rate_A4": 0.5384615384615384,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.23076923076923084
+    },
+    {
+      "left_out": "ep010_PED_ClearNoon_40kmh_0011",
+      "rate_A4": 0.5384615384615384,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.23076923076923084
+    },
+    {
+      "left_out": "ep011_PED_ClearNight_40kmh_0011",
+      "rate_A4": 0.5384615384615384,
+      "rate_A22": 0.7692307692307693,
+      "diff": 0.23076923076923084
+    },
+    {
+      "left_out": "ep014_PED_ClearNoon_50kmh_0011",
+      "rate_A4": 0.6153846153846154,
+      "rate_A22": 0.8461538461538461,
+      "diff": 0.23076923076923073
+    },
+    {
+      "left_out": "ep015_PED_ClearNight_50kmh_0011",
+      "rate_A4": 0.6153846153846154,
+      "rate_A22": 0.8461538461538461,
+      "diff": 0.23076923076923073
+    }
+  ],
+  "paired": {
+    "n01": 3,
+    "n10": 0,
+    "n_discordant": 3,
+    "p_value": 0.25
+  },
+  "claim_strength": "Moderate",
+  "do_not_upgrade_to_strong": true,
+  "reason": "n=14; McNemar p=0.25; bootstrap CI for disclosure not confirmatory"
+}
