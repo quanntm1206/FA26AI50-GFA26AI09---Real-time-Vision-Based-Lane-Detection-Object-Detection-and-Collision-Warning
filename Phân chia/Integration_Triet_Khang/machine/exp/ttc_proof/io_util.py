@@ -1,4 +1,4 @@
-"""JSONL / gzip IO helpers shared by replay and FA."""
+﻿"""JSONL / gzip IO helpers shared by replay and FA."""
 from __future__ import annotations
 
 import gzip
@@ -22,18 +22,23 @@ def write_json(path: str | Path, obj: Any) -> None:
 
 
 def find_stem(run_dir: str | Path, stem: str) -> Path | None:
+    """Prefer nonzero files; if both .jsonl and .jsonl.gz exist, pick larger."""
     d = Path(run_dir)
-    for c in (
+    candidates = [
         d / "parallel" / f"{stem}.jsonl",
         d / "parallel" / f"{stem}.jsonl.gz",
         d / "runtime" / "parallel" / f"{stem}.jsonl",
         d / "runtime" / "parallel" / f"{stem}.jsonl.gz",
         d / f"{stem}.jsonl",
         d / f"{stem}.jsonl.gz",
-    ):
-        if c.exists():
-            return c
-    return None
+    ]
+    existing = [c for c in candidates if c.exists()]
+    nonzero = [c for c in existing if c.stat().st_size > 0]
+    pool = nonzero or existing
+    if not pool:
+        return None
+    # Prefer larger file among survivors (covers empty stub vs gz content).
+    return max(pool, key=lambda p: p.stat().st_size)
 
 
 def frames_by_episode(cap_dir: str | Path) -> dict[str, list[dict[str, Any]]]:

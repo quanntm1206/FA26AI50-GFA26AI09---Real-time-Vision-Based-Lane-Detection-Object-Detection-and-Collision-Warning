@@ -18,7 +18,7 @@ def _e4_ttc_stream(tracks, risk, asg):
     from fcw_scale import FcwScale
     import sys
     from pathlib import Path
-    rt = Path(__file__).resolve().parents[2] / "runtime"
+    rt = Path(__file__).resolve().parents[3] / "runtime"
     if str(rt) not in sys.path:
         sys.path.insert(0, str(rt))
     f = FcwScale(threshold_s=99.0, debounce=99, lead_source="lane+corridor-strict")

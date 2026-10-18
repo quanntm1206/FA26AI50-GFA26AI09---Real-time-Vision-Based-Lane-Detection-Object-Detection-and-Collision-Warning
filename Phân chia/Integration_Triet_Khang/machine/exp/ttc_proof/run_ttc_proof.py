@@ -120,13 +120,54 @@ def phase_repro_gate(args: argparse.Namespace) -> None:
     fa_ok = fa.get("false_onsets") == 6
     layout = _discover_real_layout(Path(args.data_root))
     replay_status = "SKIPPED_MISSING_RUNTIME"
+    replay_meta: dict[str, Any] = {}
     if layout.get("pass1_highway_test") and layout.get("runtime"):
-        replay_status = "READY_BUT_NOT_AUTO_RUN"  # full replay needs episode mapping
+        runs = _runtime_map(Path(args.data_root), ["test_highway"])
+        replay_path = out / "a4_replay_highway_test.json"
+        if not runs:
+            replay_status = "READY_BUT_EMPTY_RUNTIME_MAP"
+        elif replay_path.exists():
+            replay_status = "REPLAY_EXISTS_REFUSED_OVERWRITE"
+            replay_meta = {"path": str(replay_path), "n_runs": len(runs)}
+        else:
+            bundle = replay_arm(
+                "A4",
+                layout["pass1_highway_test"],
+                runs,
+                threshold=3.5,
+                reaction_s=1.2,
+                brake=1.0,
+            )
+            # Compact summary for gate artifact (full outcomes kept).
+            n_ep = len(bundle["episodes"])
+            n_warn = sum(1 for v in bundle["episodes"].values() if v.get("t_warn_s") is not None)
+            n_avoid = sum(1 for v in bundle["outcomes"].values() if v.get("avoided"))
+            payload = {
+                "schema": "ttc-proof-a4-replay-highway-test-v1",
+                "arm": "A4",
+                "threshold": 3.5,
+                "n_episodes": n_ep,
+                "n_with_runtime": sum(1 for v in bundle["episodes"].values() if v.get("has_run")),
+                "n_warned": n_warn,
+                "n_avoided_analytic": n_avoid,
+                "avoid_rate_analytic": (n_avoid / n_ep) if n_ep else None,
+                "episodes": bundle["episodes"],
+                "outcomes": bundle["outcomes"],
+            }
+            write_json(replay_path, payload)
+            replay_status = "A4_REPLAY_WRITTEN"
+            replay_meta = {
+                "path": str(replay_path),
+                "n_episodes": n_ep,
+                "n_with_runtime": payload["n_with_runtime"],
+                "n_avoided_analytic": n_avoid,
+            }
     result = {
         "score2_reaggregate_highway_ALL": {"ok": agg_ok, "n": n, "avoided": avoided, "locked": locked},
         "score2_reaggregate_REAR_le50": {"ok": rear_ok, "n": len(rear), "locked": rear_locked},
         "fa_carla_locked_onsets_6": {"ok": fa_ok, "false_onsets": fa.get("false_onsets")},
         "runtime_replay": replay_status,
+        "runtime_replay_meta": replay_meta,
         "layout": {k: (str(v) if v else None) for k, v in layout.items()},
         "overall": bool(agg_ok and rear_ok and fa_ok),
     }

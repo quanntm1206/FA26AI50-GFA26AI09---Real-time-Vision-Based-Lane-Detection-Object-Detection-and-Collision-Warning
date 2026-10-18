@@ -10,7 +10,7 @@ from typing import Any, Callable
 from .io_util import find_stem, gt_ttc, jl
 
 # Runtime FcwScale
-_RT = Path(__file__).resolve().parents[2] / "runtime"
+_RT = Path(__file__).resolve().parents[3] / "runtime"
 if str(_RT) not in sys.path:
     sys.path.insert(0, str(_RT))
 from fcw_scale import FcwScale  # noqa: E402
