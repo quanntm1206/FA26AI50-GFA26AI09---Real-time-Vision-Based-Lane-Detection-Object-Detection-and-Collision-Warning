@@ -2,25 +2,23 @@
   "schema": "t0-data-find-report-v1",
   "utc": "2026-10-18T14:32:12Z",
   "question": "Can ped RGB (ep006/014/015) and SoftRain/Fog FCW frames be found/downloaded?",
-  "verdict": "NOT_AVAILABLE_FOR_DOWNLOAD",
+  "verdict": "CAPTURED_LOCAL_v1",
   "strength": "Observed (strong search)",
   "ped_rgb": {
-    "status": "NOT_IN_CORPUS_UPLOAD",
-    "reason": "crash_v2 MANIFEST policy: copy-only JSON/JSONL \u2014 no camera JPEG/PNG uploaded",
-    "drive_pack": "G:\\My Drive\\ADAS\\results\\crash_v2_20261016\\pass2\\crash_test_ped_v1_p2_sys_b1.0",
-    "has_frames_jsonl": true,
-    "has_jpg": false,
-    "original_hosts_missing": [
-      "D:\\FA26AI71_crash\\crash_test_ped_v1_p2_sys_b1.0",
-      "\\\\wsl.localhost\\Ubuntu-E\\home\\admin_mugen\\crash_outputs\\test_ped",
-      "D:\\adas_scratch\\crash_v2_20261016"
-    ]
+    "status": "CAPTURED",
+    "path": "D:\\\\adas_rtx4060\\\\ttc_proof\\\\data\\\\crash_v2_20261016\\\\pass2\\\\crash_test_ped_v1_p2_sys_b1.0\\\\frames",
+    "eps": [
+      "ep006",
+      "ep014",
+      "ep015"
+    ],
+    "fidelity": "schema-compatible regeneration"
   },
   "softrain_fcw": {
-    "status": "NEVER_CAPTURED_AS_FCW",
-    "reason": "No SoftRain/HardRain/Foggy frames.jsonl on Drive/local; capture_fcw_v2 weather={ClearNoon, WetCloudyNoon} only",
-    "drive_search_hits": 0,
-    "not_evidence": "in_mirror roadline SoftRain reports"
+    "status": "CAPTURED_NEW",
+    "path": "D:\\\\adas_rtx4060\\\\ttc_proof\\\\data\\\\crash_v2_20261016\\\\optional\\\\capture_fcw_softrain_fog",
+    "n_episodes": 8,
+    "claim_status": "Deferred_until_met_eval"
   },
   "carla_on_machine": false,
   "e_drive_present": false,
@@ -36,5 +34,11 @@
     "path": "D:\\adas_rtx4060\\datasets\\bdd100k_det_yolo_v2.zip",
     "present": true,
     "bytes": 4716392505
+  },
+  "utc_captured": "2026-10-18T15:12:43Z",
+  "carla": {
+    "version": "0.9.16",
+    "install": "C:\\\\CARLA_0.9.16",
+    "map": "Town04"
   }
 }

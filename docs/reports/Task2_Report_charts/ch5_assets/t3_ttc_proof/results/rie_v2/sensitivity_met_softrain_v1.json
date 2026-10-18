@@ -1,0 +1,15 @@
+{
+  "schema": "sensitivity-met-softrain-fog-v1",
+  "utc": "2026-10-18T15:12:43Z",
+  "status": "FRAMES_READY_RUNTIME_PENDING",
+  "claim_status": "Deferred",
+  "n_frame_rows": 480,
+  "weather_counts": {
+    "SoftRainNoon": 120,
+    "SoftRainSunset": 120,
+    "HardRainNoon": 120,
+    "FoggyNoon": 120
+  },
+  "note": "Pack captured; A4>=A1/A2 sign-hold requires runtime_* parallel outputs (not claimed Established yet)",
+  "mirror_of": "results/rie_v2/sensitivity_met_wetcloudy_v1.json"
+}

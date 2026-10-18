@@ -1,0 +1,32 @@
+{
+  "ep006_PED_ClearNoon_30kmh_0011": {
+    "n": 82,
+    "t0": 0.0,
+    "t1": 8.1,
+    "weather": "ClearNoon",
+    "ego_kmh_target": 30.0,
+    "lead_blueprint": "walker.pedestrian.0011",
+    "ped_lateral_m": 2.591172972504097,
+    "dt_median": 0.10000000000000003
+  },
+  "ep014_PED_ClearNoon_50kmh_0011": {
+    "n": 59,
+    "t0": 0.0,
+    "t1": 5.800000000000001,
+    "weather": "ClearNoon",
+    "ego_kmh_target": 50.0,
+    "lead_blueprint": "walker.pedestrian.0011",
+    "ped_lateral_m": 2.591172972504097,
+    "dt_median": 0.10000000000000009
+  },
+  "ep015_PED_ClearNight_50kmh_0011": {
+    "n": 59,
+    "t0": 0.0,
+    "t1": 5.800000000000001,
+    "weather": "ClearNight",
+    "ego_kmh_target": 50.0,
+    "lead_blueprint": "walker.pedestrian.0011",
+    "ped_lateral_m": 2.593063127047923,
+    "dt_median": 0.10000000000000009
+  }
+}

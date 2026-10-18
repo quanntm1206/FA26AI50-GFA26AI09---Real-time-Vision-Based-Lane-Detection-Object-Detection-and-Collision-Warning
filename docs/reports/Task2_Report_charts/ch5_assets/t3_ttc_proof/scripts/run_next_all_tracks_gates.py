@@ -206,7 +206,7 @@ def t1(ped_hits, proof: dict):
                 for jp in jpgs:
                     pred = model.predict(str(jp), conf=conf, imgsz=imgsz, verbose=False)[0]
                     names = pred.names
-                    person_ids = [i for i, n in names.items() if str(n).lower() == "person"]
+                    person_ids = [i for i, n in names.items() if str(n).lower() in ("person", "pedestrian", "rider")]
                     if pred.boxes is None or len(pred.boxes) == 0:
                         continue
                     cls = pred.boxes.cls.cpu().tolist()

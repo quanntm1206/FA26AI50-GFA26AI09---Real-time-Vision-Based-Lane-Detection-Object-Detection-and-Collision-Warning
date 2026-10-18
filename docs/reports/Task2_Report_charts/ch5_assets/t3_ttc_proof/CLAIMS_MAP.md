@@ -88,3 +88,7 @@ esults/rie_v2/sensitivity_met_softrain_blocked_v1.json |
 ext_all_tracks_summary_v1.json)
 - Deploy remains **A22** @ reaction_s=1.2
 - SoftRain not Established; ped train not Established-negative (no run)
+
+
+| Ped RGB ep006/014/015 gathered via CARLA 0.9.16 Town04 | **Observed (captured; schema-compatible)** | local pass2/.../frames/ + capture_report_reinfer_v1.json |
+| SoftRain/Fog FCW pack (8 eps) | **Deferred (frames present; met-eval pending)** | optional/capture_fcw_softrain_fog/ |

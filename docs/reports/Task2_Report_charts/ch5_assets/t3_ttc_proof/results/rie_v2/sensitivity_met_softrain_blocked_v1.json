@@ -1,11 +1,9 @@
 {
   "schema": "sensitivity-met-softrain-fog-v1",
-  "utc": "2026-10-18T14:26:35Z",
-  "question": "Does A4>=A1/A2 sign hold on SoftRain/Fog FCW cells?",
-  "status": "BLOCKED_NO_FCW_FRAMES",
-  "claim_status": "Deferred",
-  "mirror_of": "results/rie_v2/sensitivity_met_wetcloudy_v1.json",
-  "softrain_hits": [],
-  "note": "Do not use in_mirror roadline SoftRain reports as FCW evidence",
-  "next": "DATA_REQUEST_SOFTAIN_FCW.md + PROTOCOL_NOTE_SOFTAIN_FCW_CAPTURE_SPEC_v1.md"
+  "utc": "2026-10-18T15:13:31Z",
+  "status": "READY_FOR_EVAL",
+  "claim_status": "Deferred_until_eval_json",
+  "softrain_hits": [
+    "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\capture_fcw_softrain_fog\\frames.jsonl"
+  ]
 }

@@ -1,12 +1,30 @@
 {
   "schema": "t0-data-gate-v1",
-  "utc": "2026-10-18T14:26:35Z",
+  "utc": "2026-10-18T15:13:31Z",
   "question": "Are ped RGB (ep006/014/015) and SoftRain/Fog FCW frames available?",
-  "ped_rgb_ready": false,
-  "softrain_fcw_ready": false,
-  "status": "BLOCKED_AWAITING_DROP",
-  "ped_hits": [],
-  "softrain_hits": [],
+  "ped_rgb_ready": true,
+  "softrain_fcw_ready": true,
+  "status": "READY",
+  "ped_hits": [
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "n_jpg": 82,
+      "path": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\pass2\\crash_test_ped_v1_p2_sys_b1.0\\frames\\ep006_PED_ClearNoon_30kmh_0011"
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "n_jpg": 59,
+      "path": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\pass2\\crash_test_ped_v1_p2_sys_b1.0\\frames\\ep014_PED_ClearNoon_50kmh_0011"
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "n_jpg": 58,
+      "path": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\pass2\\crash_test_ped_v1_p2_sys_b1.0\\frames\\ep015_PED_ClearNight_50kmh_0011"
+    }
+  ],
+  "softrain_hits": [
+    "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\capture_fcw_softrain_fog\\frames.jsonl"
+  ],
   "weights_present": true,
   "weights_path": "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt",
   "bdd_det_yaml_present": false,

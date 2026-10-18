@@ -1,3 +1,16 @@
+# RIE — CARLA capture gather (2026-10-18T15:12:43Z)
+
+| Track | Status |
+|---|---|
+| Ped RGB ep006/014/015 | CAPTURED (schema-compatible regen) |
+| SoftRain/Fog FCW pack | CAPTURED NEW 8 eps; claim still Deferred until met-eval runtime |
+| T0 gate | READY |
+| T1 reinfer | RAN_TIMING_ONLY (CF merge pending) |
+| Deploy | A22 @ 1.2 KEEP |
+
+Artifacts: ped rames/, optional/capture_fcw_softrain_fog/, 	0_data_find_report_v1.json verdict CAPTURED_LOCAL_v1
+
+---
 # RIE loop status — next all-tracks (2026-10-18T14:27:12Z)
 
 Overall: **DATA_GATED_KEEP_A22** (deploy A22 @ 1.2)

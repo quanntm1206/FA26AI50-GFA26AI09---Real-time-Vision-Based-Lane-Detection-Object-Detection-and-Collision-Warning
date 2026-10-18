@@ -1,6 +1,6 @@
 {
   "schema": "a22-sandwich-recheck-v1",
-  "utc": "2026-10-18T14:26:35Z",
+  "utc": "2026-10-18T15:13:31Z",
   "question": "Do new detections (reinfer/train) beat A22 sandwich?",
   "prior_a22_sandwich_gates": {
     "deployable": null,

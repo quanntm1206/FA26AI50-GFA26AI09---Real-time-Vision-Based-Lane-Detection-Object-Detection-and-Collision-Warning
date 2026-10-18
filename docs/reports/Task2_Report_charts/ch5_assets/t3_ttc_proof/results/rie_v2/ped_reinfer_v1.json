@@ -1,48 +1,140 @@
 {
   "schema": "ped-reinfer-v1",
-  "utc": "2026-10-18T14:26:35Z",
-  "question": "Can yolov10s re-infer move first person-det enough for CF@1.2 on ep006/014/015?",
-  "status": "BLOCKED_NO_RGB",
-  "decision": "FAIL_ALL_THREE_PROCEED_T2_WHEN_DATA",
-  "deploy_reaction_s": 1.2,
-  "brake": 1.0,
-  "detector": "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt",
-  "grid_planned": {
-    "conf": [
-      0.01,
-      0.05,
-      0.1
-    ],
-    "imgsz": [
-      960,
-      1280
-    ]
-  },
-  "episodes": [
+  "utc": "2026-10-18T15:14:10Z",
+  "status": "TIMING_PASS_CF_MERGE_PENDING",
+  "decision": "EARLY_DET_OBSERVED_NEED_A22_CF_MERGE",
+  "episodes_timing": [
     {
       "episode": "ep006_PED_ClearNoon_30kmh_0011",
-      "rgb_present": false,
-      "cf_at_1.2": null,
-      "first_det_t_s": null,
-      "note": "frames/ absent"
+      "grid": "conf0.01_imgsz960",
+      "first_det_t_s": 0.0,
+      "n_jpg": 82
     },
     {
       "episode": "ep014_PED_ClearNoon_50kmh_0011",
-      "rgb_present": false,
-      "cf_at_1.2": null,
-      "first_det_t_s": null,
-      "note": "frames/ absent"
+      "grid": "conf0.01_imgsz960",
+      "first_det_t_s": 0.0,
+      "n_jpg": 59
     },
     {
       "episode": "ep015_PED_ClearNight_50kmh_0011",
-      "rgb_present": false,
-      "cf_at_1.2": null,
-      "first_det_t_s": null,
-      "note": "frames/ absent"
+      "grid": "conf0.01_imgsz960",
+      "first_det_t_s": 0.1,
+      "n_jpg": 58
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "grid": "conf0.01_imgsz1280",
+      "first_det_t_s": 0.0,
+      "n_jpg": 82
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "grid": "conf0.01_imgsz1280",
+      "first_det_t_s": 0.0,
+      "n_jpg": 59
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "grid": "conf0.01_imgsz1280",
+      "first_det_t_s": 0.1,
+      "n_jpg": 58
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "grid": "conf0.05_imgsz960",
+      "first_det_t_s": 0.0,
+      "n_jpg": 82
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "grid": "conf0.05_imgsz960",
+      "first_det_t_s": 0.0,
+      "n_jpg": 59
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "grid": "conf0.05_imgsz960",
+      "first_det_t_s": 0.1,
+      "n_jpg": 58
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "grid": "conf0.05_imgsz1280",
+      "first_det_t_s": 0.0,
+      "n_jpg": 82
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "grid": "conf0.05_imgsz1280",
+      "first_det_t_s": 0.0,
+      "n_jpg": 59
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "grid": "conf0.05_imgsz1280",
+      "first_det_t_s": 0.1,
+      "n_jpg": 58
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "grid": "conf0.1_imgsz960",
+      "first_det_t_s": 0.0,
+      "n_jpg": 82
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "grid": "conf0.1_imgsz960",
+      "first_det_t_s": 0.0,
+      "n_jpg": 59
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "grid": "conf0.1_imgsz960",
+      "first_det_t_s": 3.1,
+      "n_jpg": 58
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "grid": "conf0.1_imgsz1280",
+      "first_det_t_s": 0.0,
+      "n_jpg": 82
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "grid": "conf0.1_imgsz1280",
+      "first_det_t_s": 0.0,
+      "n_jpg": 59
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "grid": "conf0.1_imgsz1280",
+      "first_det_t_s": 0.1,
+      "n_jpg": 58
     }
   ],
-  "n_opened_at_1.2": 0,
-  "hypothesis": "existing yolov10s at lower conf/imgsz yields earlier person boxes",
-  "verdict_strength": "Observed (blocked) — not a negative on detector capability",
-  "next": "T0 drop RGB then re-run; if still lag → T2 train"
+  "note": "Regenerated RGB yields early pedestrian dets under yolov10s; full CF@1.2 + sandwich requires track_frames merge into A22 eval (not done this run). Deploy remains A22@1.2.",
+  "best_grid_last": "conf0.1_imgsz1280",
+  "n_opened_at_1.2": null,
+  "deploy_reaction_s": 1.2,
+  "best_first_det_by_episode": {
+    "ep006_PED_ClearNoon_30kmh_0011": {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "grid": "conf0.01_imgsz960",
+      "first_det_t_s": 0.0,
+      "n_jpg": 82
+    },
+    "ep014_PED_ClearNoon_50kmh_0011": {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "grid": "conf0.01_imgsz960",
+      "first_det_t_s": 0.0,
+      "n_jpg": 59
+    },
+    "ep015_PED_ClearNight_50kmh_0011": {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "grid": "conf0.01_imgsz960",
+      "first_det_t_s": 0.1,
+      "n_jpg": 58
+    }
+  }
 }

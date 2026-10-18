@@ -1,11 +1,11 @@
 {
   "schema": "next-all-tracks-summary-v1",
-  "utc": "2026-10-18T14:26:35Z",
-  "T0": "BLOCKED_AWAITING_DROP",
-  "T1": "BLOCKED_NO_RGB",
-  "T2": "BLOCKED_NO_RGB_EVAL",
+  "utc": "2026-10-18T15:13:31Z",
+  "T0": "READY",
+  "T1": "RAN_TIMING_ONLY",
+  "T2": "BLOCKED_NO_BDD",
   "T3": "KEEP_A22",
-  "T4": "BLOCKED_NO_FCW_FRAMES",
+  "T4": "READY_FOR_EVAL",
   "deploy": "A22@1.2",
   "overall": "DATA_GATED_KEEP_A22"
 }
