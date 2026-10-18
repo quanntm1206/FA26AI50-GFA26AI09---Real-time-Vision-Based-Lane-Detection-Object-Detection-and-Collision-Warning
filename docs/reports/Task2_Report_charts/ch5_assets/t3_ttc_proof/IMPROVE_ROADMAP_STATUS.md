@@ -10,10 +10,19 @@ Continuous Day0→6 on `exp/ttc-proof` / RTX 4060.
 | 3 Holdout ped14 | DONE | 2026-10-18T10:35:29.745413+00:00 | a6_holdout_preregister_v1.json, a6_holdout_ped14_v1.json (A6=A4=A0=8/14; null result) |
 | 4 Latency | DONE | 2026-10-18T10:36:10.286993+00:00 | latency_status_v2.json NOT_FINAL (no clock lock perm) |
 | 5 Cross-branch | DONE | 2026-10-18T10:36:48.753763+00:00 | CROSS_BRANCH_STATUS/*, disk_stage_action_log_v1.json |
-| 6 PR draft | PENDING | | |
+| 6 PR draft | IN_PROGRESS | 2026-10-18T10:37:52.457564+00:00 | push + gh pr draft |
 
 ## Gates
 - (filled as days complete)
 
 ## Notes
 - Auto-advance on KPI PASS; no calendar wait.
+
+## Gates
+- pytest test_ttc_proof.py: **11 passed** (Day2)
+- A6 holdout: null result A6=A4=A0=8/14 (Day3)
+- Latency: NOT_FINAL (Day4)
+- Roadmap continuous auto-advance Day0→6
+
+## Closeout UTC
+2026-10-18T10:37:52.457564+00:00
