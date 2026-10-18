@@ -1,0 +1,46 @@
+{
+  "schema": "a22-ped-dev-gateonly-v1",
+  "utc": "2026-10-18T13:12:11.557352+00:00",
+  "frozen": {
+    "thr": 3.5,
+    "debounce": 1,
+    "min_ttc": 2.2,
+    "gate": "drop_or_late_only"
+  },
+  "summary": {
+    "A4": {
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.20590721420782268
+      ]
+    },
+    "A21": {
+      "n": 16,
+      "avoided": 15,
+      "rate": 0.9375,
+      "ci95": [
+        0.697679261565468,
+        0.9984188882772341
+      ]
+    },
+    "A22": {
+      "n": 16,
+      "avoided": 15,
+      "rate": 0.9375,
+      "ci95": [
+        0.697679261565468,
+        0.9984188882772341
+      ]
+    }
+  },
+  "metrics": {
+    "help_vs_A21": 0,
+    "hurt_vs_A21": 0,
+    "help_vs_A4": 15,
+    "hurt_vs_A4": 0
+  },
+  "note": "No thr retune; inherits A21 freeze; only late-only inject gate added"
+}

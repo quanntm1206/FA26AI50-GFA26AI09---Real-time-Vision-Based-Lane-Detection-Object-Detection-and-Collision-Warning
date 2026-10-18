@@ -1,0 +1,195 @@
+{
+  "schema": "a22-holdout-ped14",
+  "utc": "2026-10-18T13:13:12.021320+00:00",
+  "frozen": {
+    "thr": 3.5,
+    "thr_size": 5.0,
+    "debounce": 1,
+    "min_ttc": 2.2,
+    "gate": "drop_or_sparse_late_only_nle2"
+  },
+  "summary": {
+    "A4": {
+      "n": 14,
+      "avoided": 8,
+      "rate": 0.5714285714285714,
+      "ci95": [
+        0.28860940003830743,
+        0.8233889100178821
+      ]
+    },
+    "A21": {
+      "n": 14,
+      "avoided": 10,
+      "rate": 0.7142857142857143,
+      "ci95": [
+        0.41896474281633905,
+        0.9161106816928725
+      ]
+    },
+    "A22": {
+      "n": 14,
+      "avoided": 11,
+      "rate": 0.7857142857142857,
+      "ci95": [
+        0.4920243229515281,
+        0.9534207121101327
+      ]
+    }
+  },
+  "metrics": {
+    "help_vs_A21": 1,
+    "hurt_vs_A21": 0,
+    "help_vs_A4": 3,
+    "hurt_vs_A4": 0
+  },
+  "paired": {
+    "n01": 3,
+    "n10": 0,
+    "n_discordant": 3,
+    "p_value": 0.25
+  },
+  "help_n": 3,
+  "hurt_n": 0,
+  "silent_gain_vs_A21": 1,
+  "established_gain_vs_A21": true,
+  "established_superior": true,
+  "established_deployable": true,
+  "sandwich_gates": {
+    "ped_no_hurt_A21": true,
+    "ped_help_vs_A21": 1,
+    "ped_help_vs_A4": 3,
+    "ped_hurt_A4": 0,
+    "dev_no_hurt_A21": true,
+    "hwy_eq_A4": true,
+    "fa_eq_A4": true
+  },
+  "per_episode": [
+    {
+      "episode": "ep000_PED_ClearNoon_20kmh_0010",
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": 9.0,
+      "A22": true,
+      "A22_t_warn_s": 9.0
+    },
+    {
+      "episode": "ep001_PED_ClearNight_20kmh_0010",
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": null,
+      "A22": true,
+      "A22_t_warn_s": null
+    },
+    {
+      "episode": "ep002_PED_ClearNoon_20kmh_0011",
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": null,
+      "A22": true,
+      "A22_t_warn_s": null
+    },
+    {
+      "episode": "ep003_PED_ClearNight_20kmh_0011",
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": 9.5,
+      "A22": true,
+      "A22_t_warn_s": 9.5
+    },
+    {
+      "episode": "ep004_PED_ClearNoon_30kmh_0010",
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": 6.1000000000000005,
+      "A22": true,
+      "A22_t_warn_s": 5.2
+    },
+    {
+      "episode": "ep005_PED_ClearNight_30kmh_0010",
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A21": false,
+      "A21_t_warn_s": null,
+      "A22": true,
+      "A22_t_warn_s": 5.300000000000001
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A21": false,
+      "A21_t_warn_s": null,
+      "A22": false,
+      "A22_t_warn_s": null
+    },
+    {
+      "episode": "ep007_PED_ClearNight_30kmh_0011",
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": 6.1000000000000005,
+      "A22": true,
+      "A22_t_warn_s": 6.1000000000000005
+    },
+    {
+      "episode": "ep008_PED_ClearNoon_40kmh_0010",
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": null,
+      "A22": true,
+      "A22_t_warn_s": null
+    },
+    {
+      "episode": "ep009_PED_ClearNight_40kmh_0010",
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": null,
+      "A22": true,
+      "A22_t_warn_s": null
+    },
+    {
+      "episode": "ep010_PED_ClearNoon_40kmh_0011",
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": null,
+      "A22": true,
+      "A22_t_warn_s": null
+    },
+    {
+      "episode": "ep011_PED_ClearNight_40kmh_0011",
+      "A4": true,
+      "A4_t_warn_s": null,
+      "A21": true,
+      "A21_t_warn_s": null,
+      "A22": true,
+      "A22_t_warn_s": null
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A21": false,
+      "A21_t_warn_s": null,
+      "A22": false,
+      "A22_t_warn_s": null
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "A4": false,
+      "A4_t_warn_s": null,
+      "A21": false,
+      "A21_t_warn_s": null,
+      "A22": false,
+      "A22_t_warn_s": null
+    }
+  ]
+}

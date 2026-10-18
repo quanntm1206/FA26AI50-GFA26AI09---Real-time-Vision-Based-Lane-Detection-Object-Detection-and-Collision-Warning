@@ -28,3 +28,6 @@ See HARD_BLOCK_RESOLUTION.md
 
 ## A21 size-prior (2026-10-18T13:05:21.784281+00:00)
 - v1 negative hurt=4; v2 deployable A21=0.714 (+ep004 vs A20) hwy/FA=A4
+
+## A22 sparse late-only (2026-10-18T13:13:12.021320+00:00)
+- deployable A22=0.786 (+ep005 vs A21); v1 negative disclosed; 3 CF_FAIL remain

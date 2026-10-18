@@ -1,14 +1,19 @@
 {
-  "schema": "gap-register-hardblock-closure-v5",
-  "utc": "2026-10-18T13:05:21.784281+00:00",
+  "schema": "gap-register-hardblock-closure-v6",
+  "utc": "2026-10-18T13:13:12.021320+00:00",
   "gaps": {
     "G-PED": {
-      "status": "PARTIALLY_OPENED_DEPLOYABLE_A21",
-      "deployable_stack": "A21",
-      "superior_vs_A4_rate": 0.7142857142857143,
-      "gain_vs_A20": 1,
-      "artifact": "results/rie_v2/a21_holdout_sandwich.json",
-      "note": "A21 episode-drop size-prior; A20 still valid fallback; majority ceiling remains"
+      "status": "PARTIALLY_OPENED_DEPLOYABLE_A22",
+      "deployable_stack": "A22",
+      "rate_A22": 0.7857142857142857,
+      "rate_A21": 0.7142857142857143,
+      "rate_A4": 0.5714285714285714,
+      "artifact": "results/rie_v2/a22_holdout_sandwich.json",
+      "remaining_fail_ceiling": [
+        "ep006",
+        "ep014",
+        "ep015"
+      ]
     },
     "G-A73": {
       "status": "CLOSED"
@@ -28,6 +33,6 @@
   "remaining_hard_blocks": [
     "G-LAT_FINAL",
     "G-WX_rain_fog",
-    "G-PED_majority_ceiling"
+    "G-PED_cf_fail_ceiling"
   ]
 }

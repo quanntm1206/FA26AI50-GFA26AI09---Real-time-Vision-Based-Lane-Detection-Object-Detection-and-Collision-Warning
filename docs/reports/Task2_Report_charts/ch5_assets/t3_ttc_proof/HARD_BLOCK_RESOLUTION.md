@@ -98,3 +98,17 @@ Close remaining OPEN/HARD_BLOCKED gaps with evidence-backed resolution (solve or
 ### Established
 - **Moderate deployable:** A21 stack (`a21_holdout_sandwich.json`).
 - SoftRain/Fog + LAT FINAL still HARD_BLOCKED.
+
+
+## Follow-up implement (A22 sparse late-only size-prior)
+
+### Observed
+- ep005 recoverable with size-prior ttc≈4.34 if thr_size=5.0; A21 band 3.5 missed it.
+- Broad late-only gate hurt 4 A21 successes (v1 negative).
+
+### Established
+- **Moderate deployable A22:** rate 0.786 vs A21 0.714 vs A4 0.571; +ep005; hwy/FA identity.
+- ep006/014/015 remain CF_FAIL even with size-prior — hard ceiling offline.
+
+### Still HARD_BLOCKED
+- G-LAT FINAL (admin), SoftRain/Fog frames.

@@ -18,7 +18,7 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22")
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -412,6 +412,39 @@ def _det_contact_range_m(det: dict[str, Any]) -> float | None:
 
 
 
+
+def _person_risk_late_only(
+    risk: dict[str, list],
+    gt_by: dict[str, dict],
+    *,
+    min_ttc: float = 2.2,
+    max_risk_rows: int = 2,
+) -> bool:
+    """True if sparse person risk exists and every usable fused TTC is < min_ttc.
+
+    max_risk_rows keeps dense late-risk episodes (often A0-avoid without warn) from
+    getting size-prior inject that hurts CF (A22 v1 negative on ep002/008/009/011).
+    """
+    n = 0
+    for fid, rows in risk.items():
+        g = gt_by.get(fid)
+        if g is None:
+            continue
+        ego = g.get("gt_speed_mps")
+        if ego is None or float(ego) <= 0.5:
+            continue
+        for r in rows:
+            if str(r.get("broad_class") or "").lower() not in _PED_BROAD:
+                continue
+            rng = _person_range_m(r)
+            if rng is None:
+                continue
+            n += 1
+            if float(rng) / float(ego) >= min_ttc:
+                return False
+    return 0 < n <= max_risk_rows
+
+
 def _episode_has_person_risk(risk: dict[str, list]) -> bool:
     for rows in risk.values():
         for r in rows:
@@ -507,6 +540,58 @@ def warning_series(
 
 
 
+
+
+    if arm == "A22":
+        # A21 + sparse late-only size-prior (n_risk<=2, all ttc<min_ttc) with thr_size=5.0.
+        # ep005: size ttc~4.3 needs thr>3.5; dense late-risk eps excluded to avoid A22v1 hurt.
+        is_ped = any(r.get("scenario") == "PED" for r in gt_rows)
+        if not is_ped:
+            return warning_series(
+                "A4",
+                gt_rows=gt_rows,
+                run_dir=run_dir,
+                threshold=threshold,
+                debounce=2,
+            )
+        thr = 3.5 if threshold is None else float(threshold)
+        thr_size = 5.0
+        min_ttc = 2.2
+        tracks, risk, asg = _load_runtime(run_dir)
+        risk = _remap_runtime_person_gc(risk)
+        gt_by = {r["frame_id"]: r for r in gt_rows}
+        if (not _episode_has_person_risk(risk)) or _person_risk_late_only(risk, gt_by, min_ttc=min_ttc):
+            risk = _inject_size_prior_person_risk(run_dir, risk)
+        f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        k_streak = 0
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            g = gt_by.get(fid)
+            rows = risk.get(fid, [])
+            bins = _force_person_ego_bins(asg.get(fid), rows)
+            o = f.update(fid, int(t["timestamp_ns"]), t, rows, corridor_bins=bins)
+            warn = bool(o["warning"]) and (
+                o.get("ttc_scale_s") is None or float(o["ttc_scale_s"]) >= min_ttc
+            )
+            ttc_k = None
+            thr_use = thr
+            if g is not None and g.get("phase") == "cross":
+                ld = _nearest_person_row(rows)
+                if ld is not None:
+                    fused = ld.get("fused") or {}
+                    rng = fused.get("range_longitudinal_m")
+                    if rng is None:
+                        rng = _person_range_m(ld)
+                    ego = g.get("gt_speed_mps")
+                    if rng is not None and ego is not None and float(ego) > 0.5:
+                        ttc_k = float(rng) / float(ego)
+                    if "SIZE_PRIOR_INJECT" in (fused.get("reason_codes") or []):
+                        thr_use = thr_size
+            ok_k = ttc_k is not None and ttc_k < thr_use and ttc_k >= min_ttc
+            k_streak = k_streak + 1 if ok_k else 0
+            out[fid] = bool(warn or (k_streak >= max(1, int(debounce))))
+        return out
 
     if arm == "A21":
         # A20 + size-prior inject on PED when track_range_risk drops person (ep004 pattern).

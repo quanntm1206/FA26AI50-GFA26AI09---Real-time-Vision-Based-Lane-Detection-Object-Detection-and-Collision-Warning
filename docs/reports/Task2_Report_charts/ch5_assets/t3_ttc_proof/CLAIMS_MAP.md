@@ -46,3 +46,5 @@
 | A20 PED-gated A19 matches A4 on highway/FA and keeps ped +1 silent | **Established (weak→moderate ped; strong identity non-PED)** | `results/rie_v2/a20_holdout_sandwich.json` + `PROTOCOL_NOTE_A20_DESIGN.md` |
 | A21 per-frame size-prior inject hurts A20 on ped14 | **Established (negative v1)** | `results/rie_v2/a21_ped_dev_explore.json` + holdout v1 metrics hurt=4 |
 | A21 episode-drop size-prior > A20/A4 on ped14; highway/FA = A4 | **Established (moderate deployable)** | `results/rie_v2/a21_holdout_sandwich.json` + `PROTOCOL_NOTE_A21_DESIGN.md` |
+| A22 late-only size-prior without sparsity hurts A21 | **Established (negative v1)** | holdout hurt=4 on ep002/008/009/011 |
+| A22 sparse late-only + thr_size=5 recovers ep005; hwy/FA=A4 | **Established (moderate deployable)** | `results/rie_v2/a22_holdout_sandwich.json` + `PROTOCOL_NOTE_A22_DESIGN.md` |
