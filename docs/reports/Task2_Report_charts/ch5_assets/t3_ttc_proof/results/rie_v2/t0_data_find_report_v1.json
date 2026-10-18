@@ -35,7 +35,6 @@
   "bdd_staged_local": {
     "path": "D:\\adas_rtx4060\\datasets\\bdd100k_det_yolo_v2.zip",
     "present": true,
-    "bytes": 4716392960,
-    "note": "Staged for T2 train mix only; does not unblock ped RGB reinfer"
+    "bytes": 4716392505
   }
 }
