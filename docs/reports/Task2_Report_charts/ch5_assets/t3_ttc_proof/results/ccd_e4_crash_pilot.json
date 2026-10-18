@@ -62,7 +62,7 @@
     "n_warned": 13,
     "n_before_accident": 13,
     "rate_before": 0.65,
-    "median_lead_time_s": 358.09999999999997,
+    "median_lead_time_s": 2.5,
     "videos": [
       {
         "ok": true,
@@ -129,9 +129,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 83.1,
-        "lead_time_s": 80.1,
-        "warned_before_accident": true
+        "lead_time_s": 1.4000000000000004,
+        "warned_before_accident": true,
+        "accident_s_clip": 4.4,
+        "accident_frame_i": 44
       },
       {
         "ok": true,
@@ -462,9 +463,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 76.4,
-        "lead_time_s": 75.9,
-        "warned_before_accident": true
+        "lead_time_s": 3.4,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.9,
+        "accident_frame_i": 39
       },
       {
         "ok": true,
@@ -531,9 +533,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 144.8,
-        "lead_time_s": 144.60000000000002,
-        "warned_before_accident": true
+        "lead_time_s": 3.6999999999999997,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.9,
+        "accident_frame_i": 39
       },
       {
         "ok": true,
@@ -600,9 +603,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 7.3,
-        "lead_time_s": 5.699999999999999,
-        "warned_before_accident": true
+        "lead_time_s": 2.4,
+        "warned_before_accident": true,
+        "accident_s_clip": 4.0,
+        "accident_frame_i": 40
       },
       {
         "ok": true,
@@ -735,9 +739,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 362.9,
-        "lead_time_s": 362.4,
-        "warned_before_accident": true
+        "lead_time_s": 2.5,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.0,
+        "accident_frame_i": 30
       },
       {
         "ok": true,
@@ -804,9 +809,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 269.0,
-        "lead_time_s": 268.6,
-        "warned_before_accident": true
+        "lead_time_s": 3.8000000000000003,
+        "warned_before_accident": true,
+        "accident_s_clip": 4.2,
+        "accident_frame_i": 42
       },
       {
         "ok": true,
@@ -873,9 +879,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 428.3,
-        "lead_time_s": 427.90000000000003,
-        "warned_before_accident": true
+        "lead_time_s": 2.9,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.3,
+        "accident_frame_i": 33
       },
       {
         "ok": true,
@@ -942,9 +949,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 262.3,
-        "lead_time_s": 260.5,
-        "warned_before_accident": true
+        "lead_time_s": 1.4000000000000001,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.2,
+        "accident_frame_i": 32
       },
       {
         "ok": true,
@@ -1011,9 +1019,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 358.4,
-        "lead_time_s": 358.09999999999997,
-        "warned_before_accident": true
+        "lead_time_s": 3.1,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.4,
+        "accident_frame_i": 34
       },
       {
         "ok": true,
@@ -1080,9 +1089,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 417.2,
-        "lead_time_s": 417.0,
-        "warned_before_accident": true
+        "lead_time_s": 3.0,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.2,
+        "accident_frame_i": 32
       },
       {
         "ok": true,
@@ -1215,9 +1225,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 750.2,
-        "lead_time_s": 747.8000000000001,
-        "warned_before_accident": true
+        "lead_time_s": 0.6000000000000001,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.0,
+        "accident_frame_i": 30
       },
       {
         "ok": true,
@@ -1350,9 +1361,10 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 473.6,
-        "lead_time_s": 472.3,
-        "warned_before_accident": true
+        "lead_time_s": 1.7,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.0,
+        "accident_frame_i": 30
       },
       {
         "ok": true,
@@ -1419,10 +1431,12 @@
           ],
           "ego": true
         },
-        "accident_s_approx": 531.3,
-        "lead_time_s": 530.0,
-        "warned_before_accident": true
+        "lead_time_s": 2.4000000000000004,
+        "warned_before_accident": true,
+        "accident_s_clip": 3.7,
+        "accident_frame_i": 37
       }
-    ]
+    ],
+    "lead_time_fix": "clip_local_frame_labels_v2"
   }
 }

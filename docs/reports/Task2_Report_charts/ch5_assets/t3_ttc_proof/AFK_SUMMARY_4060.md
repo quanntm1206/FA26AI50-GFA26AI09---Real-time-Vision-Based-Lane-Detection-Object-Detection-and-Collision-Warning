@@ -44,3 +44,12 @@ Artifacts: `afk_10h/artifacts/ttc_proof_real/` and `docs/.../t3_ttc_proof/result
 - Report-split P2 0011–0020 (selection negative → stop)
 - DA2-small weights for full parallel latency
 - Push to remote (explicitly not done)
+
+## Per-split avoid (post-hoc)
+| Arm | Highway (n=34) | Ped (n=16) |
+|---|---:|---:|
+| A0 | 0.412 | 0.625 |
+| A4 | **0.735** | 0.625 |
+| A5 | 0.794 | 1.000 |
+
+A4 gains are **highway-only** in this pack; ped A4=A0. Disclose in §4.11.
