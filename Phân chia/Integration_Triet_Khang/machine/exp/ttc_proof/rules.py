@@ -1,5 +1,6 @@
 """Warning rules A0-A5 with a shared first_warning / onsets interface."""
 from __future__ import annotations
+import copy
 
 import math
 import sys
@@ -17,7 +18,7 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17")
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -299,6 +300,63 @@ def _person_gc_decreasing_series(
     return out
 
 
+
+def _person_gc_fusion_fix_row(row: dict[str, Any]) -> dict[str, Any]:
+    """Offline surrogate of prefer_ground_on_disagreement for person tracks.
+
+    When fused range is missing and cues include ground_contact with value, fill
+    fused.range from GC. Does not mutate A4 path unless caller opts in (A15).
+    """
+    bc = str(row.get("broad_class") or "").lower()
+    if bc not in _PED_BROAD:
+        return row
+    fused = row.get("fused") or {}
+    if fused.get("range_longitudinal_m") is not None:
+        return row
+    reasons = list(fused.get("reason_codes") or [])
+    gc = ((row.get("cues") or {}).get("ground_contact") or {})
+    gv = gc.get("value_m")
+    gs = gc.get("sigma_m")
+    if gv is None:
+        return row
+    out = copy.deepcopy(row)
+    nf = dict(out.get("fused") or {})
+    try:
+        nf["range_longitudinal_m"] = float(gv)
+        nf["range_sigma_m"] = float(gs) if gs is not None else 1.0
+    except (TypeError, ValueError):
+        return row
+    # lateral unknown; keep prior if any
+    vc = list(nf.get("valid_cues") or [])
+    if "ground_contact" not in vc:
+        vc.append("ground_contact")
+    nf["valid_cues"] = vc
+    nf["reason_codes"] = reasons + ["GROUND_PREFERRED_ON_DISAGREEMENT_OFFLINE"]
+    nf["stale"] = bool(nf.get("stale"))
+    out["fused"] = nf
+    return out
+
+
+def _remap_runtime_person_gc(risk: dict[str, list]) -> dict[str, list]:
+    return {fid: [_person_gc_fusion_fix_row(r) for r in rows] for fid, rows in risk.items()}
+
+
+
+def _force_person_ego_bins(asg_frame: dict | None, risk_rows: list[dict]) -> dict[str, str]:
+    """On PED packs, treat person tracks with fused range as ego-corridor candidates."""
+    bins = dict(_strict_bins(asg_frame) or {})
+    for r in risk_rows or []:
+        bc = str(r.get("broad_class") or "").lower()
+        if bc not in _PED_BROAD:
+            continue
+        if (r.get("fused") or {}).get("range_longitudinal_m") is None:
+            continue
+        tid = r.get("track_id")
+        if tid is not None:
+            bins[str(tid)] = "ego"
+    return bins
+
+
 def warning_series(
     arm: str,
     *,
@@ -322,6 +380,81 @@ def warning_series(
     if run_dir is None:
         raise ValueError(f"{arm} requires run_dir")
     tracks, risk, asg = _load_runtime(run_dir)
+
+
+
+
+    if arm == "A17":
+        # A16 lead selection + kinematic TTC = fused_range/ego when scale TTC missing/late.
+        thr = 3.5 if threshold is None else float(threshold)
+        tracks, risk, asg = _load_runtime(run_dir)
+        risk = _remap_runtime_person_gc(risk)
+        gt_by = {r["frame_id"]: r for r in gt_rows}
+        f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        # separate kinematic debounce
+        from fcw_scale import lead as _lead
+        k_streak = 0
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            g = gt_by.get(fid)
+            rows = risk.get(fid, [])
+            if g is not None and g.get("scenario") == "PED":
+                bins = _force_person_ego_bins(asg.get(fid), rows)
+            else:
+                bins = _strict_bins(asg.get(fid))
+            o = f.update(fid, int(t["timestamp_ns"]), t, rows, corridor_bins=bins)
+            warn = bool(o["warning"])
+            # kinematic fallback
+            ld = _lead(rows, bins)
+            ttc_k = None
+            if ld is not None and g is not None:
+                rng = (ld.get("fused") or {}).get("range_longitudinal_m")
+                ego = g.get("gt_speed_mps")
+                if rng is not None and ego is not None and float(ego) > 0.5:
+                    ttc_k = float(rng) / float(ego)
+            ok_k = ttc_k is not None and ttc_k < thr
+            # late-suppress like A14: require ttc_k >= 1.2 to count (avoid CF-hurt)
+            if ok_k and ttc_k is not None and ttc_k < 1.2:
+                ok_k = False
+            k_streak = k_streak + 1 if ok_k else 0
+            warn_k = k_streak >= debounce
+            out[fid] = bool(warn or warn_k)
+        return out
+
+    if arm == "A16":
+        # A15 fusion + force person-with-range into ego corridor bin (PED crossing prior).
+        thr = 3.5 if threshold is None else float(threshold)
+        tracks, risk, asg = _load_runtime(run_dir)
+        risk = _remap_runtime_person_gc(risk)
+        gt_by = {r["frame_id"]: r for r in gt_rows}
+        f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            g = gt_by.get(fid)
+            rows = risk.get(fid, [])
+            if g is not None and g.get("scenario") == "PED":
+                bins = _force_person_ego_bins(asg.get(fid), rows)
+            else:
+                bins = _strict_bins(asg.get(fid))
+            o = f.update(fid, int(t["timestamp_ns"]), t, rows, corridor_bins=bins)
+            out[fid] = bool(o["warning"])
+        return out
+
+    if arm == "A15":
+        # A4 E4 rule with person GC fusion fix on risk rows (offline surrogate of geometric prefer_ground).
+        thr = 3.5 if threshold is None else float(threshold)
+        tracks, risk, asg = _load_runtime(run_dir)
+        risk = _remap_runtime_person_gc(risk)
+        f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            bins = _strict_bins(asg.get(fid))
+            o = f.update(fid, int(t["timestamp_ns"]), t, risk.get(fid, []), corridor_bins=bins)
+            out[fid] = bool(o["warning"])
+        return out
 
     if arm in ("A4", "A6", "A7"):
         # A4: frozen E4. A6/A7: E4 + GT ped phase==cross gate (dev arms; not in locked protocol).

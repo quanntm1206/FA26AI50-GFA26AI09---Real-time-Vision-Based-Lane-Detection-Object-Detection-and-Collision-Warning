@@ -1,0 +1,18 @@
+{
+  "schema": "a15-ped-dev-explore",
+  "utc": "2026-10-18T11:53:35.104435+00:00",
+  "A4": {
+    "avoided": 0,
+    "rate": 0.0,
+    "n_warned": 16
+  },
+  "A15_thr3.5": {
+    "avoided": 0,
+    "rate": 0.0,
+    "n_warned": 16
+  },
+  "frozen": {
+    "arm": "A15",
+    "threshold": 3.5
+  }
+}

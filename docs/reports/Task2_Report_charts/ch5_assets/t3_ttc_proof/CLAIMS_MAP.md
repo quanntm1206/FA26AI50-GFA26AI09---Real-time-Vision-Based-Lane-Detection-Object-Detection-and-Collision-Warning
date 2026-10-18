@@ -26,6 +26,12 @@
 | A14 late-warn suppress vs A4 on ped14 | **Negative on rate; mechanism moderate** | `results/rie_v2/a14_holdout_ped14.json` (hurt 6->2, rate 0.429 vs 0.571) |
 | A4>=A1/A2 sign holds on ClearNoon & ClearNight lighting cells | **Established (lighting proxy)** | `results/rie_v2/sensitivity_lighting_clearnight_v1.json` (not rain/fog) |
 
+| A15 person-GC fusion (A4+remap) vs A4 on ped14 | **Not established** | `results/rie_v2/a15_holdout_ped14.json` (A15=0.571, A4=0.571, silent_gain=0) |
+
+| A16 person-GC fusion + ego-corridor prior vs A4 on ped14 | **Not established** | `results/rie_v2/a16_holdout_ped14.json` (A16=0.571, A4=0.571, silent_gain=0) |
+
+| A17 hybrid fusion+ego+kinematic vs A4 on ped14 | **Not established** | `results/rie_v2/a17_holdout_ped14.json` (A17=0.429, A4=0.571, silent_gain=0) |
+
 ## Report draft
 - §4.11 narrative: [`SECTION_4_11_TTC_PROOF_DRAFT.md`](SECTION_4_11_TTC_PROOF_DRAFT.md) (Day0 roadmap, 2026-10-18T10:30:28.484161+00:00)
 

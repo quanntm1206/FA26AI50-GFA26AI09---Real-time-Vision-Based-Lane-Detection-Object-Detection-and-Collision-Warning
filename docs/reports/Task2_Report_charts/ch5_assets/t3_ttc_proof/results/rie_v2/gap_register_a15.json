@@ -1,0 +1,19 @@
+{
+  "utc": "2026-10-18T11:53:35.104435+00:00",
+  "G-PED": {
+    "status": "OPEN",
+    "a15_established": false,
+    "a15_rate": 0.5714285714285714,
+    "a4_rate": 0.5714285714285714,
+    "silent_gain": 0
+  },
+  "G-LAT": {
+    "status": "HARD_BLOCKED"
+  },
+  "G-WX": {
+    "status": "PARTIAL"
+  },
+  "G-A73": {
+    "status": "CLOSED"
+  }
+}

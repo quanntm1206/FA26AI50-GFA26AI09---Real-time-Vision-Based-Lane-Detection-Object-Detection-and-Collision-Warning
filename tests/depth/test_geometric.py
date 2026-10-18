@@ -1,4 +1,4 @@
-import pytest
+﻿import pytest
 
 from adas_baselines.depth.geometric import (
     GeometricRangeFilter,
@@ -145,3 +145,19 @@ def test_temporal_filter_estimates_range_and_closing_rate() -> None:
     assert second.range_m < 10.0
     assert second.relative_range_rate_mps < 0.0
     assert second.sigma_m > 0.0
+
+
+def test_fuse_prefer_ground_on_disagreement():
+    estimate = fuse_range_cues(
+        track_id="t1",
+        cues=(
+            RangeCue(source="size", longitudinal_m=20.0, sigma_m=1.0, timestamp_ns=0),
+            RangeCue(source="ground_plane", longitudinal_m=8.0, sigma_m=0.5, timestamp_ns=0),
+        ),
+        timestamp_ns=0,
+        prefer_ground_on_disagreement=True,
+    )
+    assert estimate.range_longitudinal_m == 8.0
+    assert "CUE_DISAGREEMENT_3SIGMA" in estimate.reason_codes
+    assert "GROUND_PREFERRED_ON_DISAGREEMENT" in estimate.reason_codes
+

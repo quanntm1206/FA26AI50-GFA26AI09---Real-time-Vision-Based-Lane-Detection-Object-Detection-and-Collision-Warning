@@ -1,0 +1,36 @@
+{
+  "schema": "a15-fusion-coverage",
+  "utc": "2026-10-18T11:53:35.104435+00:00",
+  "silent": [
+    {
+      "episode": "ep004_PED_ClearNoon_30kmh_0010",
+      "person_missing_fused": 0,
+      "filled_via_gc": 0
+    },
+    {
+      "episode": "ep005_PED_ClearNight_30kmh_0010",
+      "person_missing_fused": 1,
+      "filled_via_gc": 1
+    },
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "person_missing_fused": 12,
+      "filled_via_gc": 12
+    },
+    {
+      "episode": "ep007_PED_ClearNight_30kmh_0011",
+      "person_missing_fused": 16,
+      "filled_via_gc": 18
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "person_missing_fused": 5,
+      "filled_via_gc": 5
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "person_missing_fused": 9,
+      "filled_via_gc": 10
+    }
+  ]
+}

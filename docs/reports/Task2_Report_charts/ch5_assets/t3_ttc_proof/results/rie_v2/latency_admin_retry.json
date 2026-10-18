@@ -1,0 +1,8 @@
+{
+  "schema": "latency-admin-retry-v1",
+  "utc": "2026-10-18T11:53:35.104435+00:00",
+  "clocks_lock_ok": false,
+  "lgc_msg": "The current user does not have permission to change clocks for GPU 00000000:01:00.0.\nTerminating early due to previous errors.",
+  "stamp": "NOT_FINAL",
+  "hard_block": true
+}

@@ -1,0 +1,36 @@
+{
+  "schema": "a16-ped-dev-explore",
+  "utc": "2026-10-18T11:55:35.770329+00:00",
+  "A4": {
+    "avoided": 0,
+    "rate": 0.0,
+    "n_warned": 16
+  },
+  "grid": [
+    {
+      "threshold": 3.5,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "net_help": 0
+    },
+    {
+      "threshold": 4.5,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "net_help": 0
+    },
+    {
+      "threshold": 5.0,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "net_help": 0
+    }
+  ],
+  "frozen": {
+    "arm": "A16",
+    "threshold": 3.5
+  }
+}

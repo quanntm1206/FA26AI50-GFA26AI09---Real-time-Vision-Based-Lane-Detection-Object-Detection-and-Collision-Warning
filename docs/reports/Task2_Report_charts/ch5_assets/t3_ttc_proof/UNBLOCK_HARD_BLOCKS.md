@@ -51,3 +51,19 @@ How to reopen G-PED / G-LAT / G-WX without violating locked A4 thr, protocol con
 - A14 rate=0.429 vs A4=0.571; established=False; hurt A11=6 -> A14=2; silent_gain=0
 - Lighting overall_sign_holds=True
 - Next: person fusion runtime for silent-6; admin latency SOP; rain/fog data for met-weather
+
+
+## A15 runtime fusion deploy (2026-10-18T11:53:35.104435+00:00)
+- geometric prefer_ground_on_disagreement shipped
+- A15 holdout established=False rate=0.571 vs A4=0.571 silent_gain=0
+- coverage silent: [{'episode': 'ep004_PED_ClearNoon_30kmh_0010', 'person_missing_fused': 0, 'filled_via_gc': 0}, {'episode': 'ep005_PED_ClearNight_30kmh_0010', 'person_missing_fused': 1, 'filled_via_gc': 1}, {'episode': 'ep006_PED_ClearNoon_30kmh_0011', 'person_missing_fused': 12, 'filled_via_gc': 12}, {'episode': 'ep007_PED_ClearNight_30kmh_0011', 'person_missing_fused': 16, 'filled_via_gc': 18}, {'episode': 'ep014_PED_ClearNoon_50kmh_0011', 'person_missing_fused': 5, 'filled_via_gc': 5}, {'episode': 'ep015_PED_ClearNight_50kmh_0011', 'person_missing_fused': 9, 'filled_via_gc': 10}]
+
+
+## Runtime deploy results (2026-10-18T11:58:32.000194+00:00)
+- geometric.prefer_ground_on_disagreement: shipped + tested
+- A15 (fusion only): rate=0.571 vs A4=0.571 silent_gain=0 EST=False
+- A16 (+ego corridor): rate=0.571 silent_gain=0 EST=False — lead unlocks but scale-TTC None
+- A17 (+kinematic TTC+late suppress): rate=0.429 silent_gain=0 EST=False — warns on ep006/007 but CF still misses
+- G-LAT: still HARD_BLOCKED (no admin)
+- G-WX met-weather: still needs rain/fog pack
+- Remaining ped blocker: ep004/005/014/015 lack usable person tracks; CF reaction 1.2s vs late warn

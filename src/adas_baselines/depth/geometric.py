@@ -184,6 +184,7 @@ def fuse_range_cues(
     timestamp_ns: int,
     max_age_ns: int = 300_000_000,
     disagreement_sigma: float = 3.0,
+    prefer_ground_on_disagreement: bool = False,
 ) -> GeometricRangeEstimate:
     """Fuse fresh compatible cues; abstain when measurements conflict."""
 
@@ -233,6 +234,27 @@ def fuse_range_cues(
             combined_sigma = math.sqrt(left.sigma_m**2 + right.sigma_m**2)
             if abs(left.longitudinal_m - right.longitudinal_m) > threshold * combined_sigma:
                 reasons.append("CUE_DISAGREEMENT_3SIGMA")
+                if prefer_ground_on_disagreement:
+                    ground_cues = [c for c in fresh if c.source == "ground_plane"]
+                    if ground_cues:
+                        g = ground_cues[0]
+                        reasons.append("GROUND_PREFERRED_ON_DISAGREEMENT")
+                        assert g.longitudinal_m is not None and g.sigma_m is not None
+                        conf = max(0.0, min(1.0, 1.0 / (1.0 + g.sigma_m)))
+                        return GeometricRangeEstimate(
+                            track_id,
+                            g.longitudinal_m,
+                            g.lateral_m,
+                            g.sigma_m,
+                            size_range,
+                            ground_range,
+                            temporal_range,
+                            ("ground_plane",),
+                            conf,
+                            False,
+                            _reasons(reasons),
+                            now,
+                        )
                 return GeometricRangeEstimate(
                     track_id, None, None, None, size_range, ground_range, temporal_range,
                     valid_sources, 0.0, False, _reasons(reasons), now,
