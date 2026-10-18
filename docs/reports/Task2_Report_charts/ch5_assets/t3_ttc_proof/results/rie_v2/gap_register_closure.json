@@ -1,19 +1,18 @@
 {
-  "schema": "gap-register-hardblock-closure-v6",
-  "utc": "2026-10-18T13:13:12.021320+00:00",
+  "schema": "gap-register-hardblock-closure-v7",
+  "utc": "2026-10-18T13:16:37.379913+00:00",
   "gaps": {
     "G-PED": {
-      "status": "PARTIALLY_OPENED_DEPLOYABLE_A22",
+      "status": "DEPLOYABLE_A22_PLUS_REMAINING_HARD_BLOCKED",
       "deployable_stack": "A22",
       "rate_A22": 0.7857142857142857,
-      "rate_A21": 0.7142857142857143,
-      "rate_A4": 0.5714285714285714,
-      "artifact": "results/rie_v2/a22_holdout_sandwich.json",
-      "remaining_fail_ceiling": [
+      "remaining_fail": [
         "ep006",
         "ep014",
         "ep015"
-      ]
+      ],
+      "remaining_proof": "results/rie_v2/ped_cf_fail_hardblock_proof.json",
+      "remaining_verdict": "HARD_BLOCKED_STRONG"
     },
     "G-A73": {
       "status": "CLOSED"
@@ -26,13 +25,14 @@
       "status": "CLOSED_PARTIAL_V2",
       "lighting": "ESTABLISHED",
       "met_wetcloudy_optional": "ESTABLISHED",
-      "met_rain_fog": "HARD_BLOCKED"
+      "met_rain_fog": "HARD_BLOCKED",
+      "softrain_frames_search_20261018": "no frames.jsonl under rain/fog paths on G:/ADAS or D:/adas_rtx4060"
     }
   },
   "overall": "NO_OPEN_GAPS",
   "remaining_hard_blocks": [
     "G-LAT_FINAL",
     "G-WX_rain_fog",
-    "G-PED_cf_fail_ceiling"
+    "G-PED_cf_fail_3eps"
   ]
 }

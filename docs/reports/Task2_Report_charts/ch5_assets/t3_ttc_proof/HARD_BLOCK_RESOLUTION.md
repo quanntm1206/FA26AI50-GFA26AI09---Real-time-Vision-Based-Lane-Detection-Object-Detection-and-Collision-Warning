@@ -112,3 +112,18 @@ Close remaining OPEN/HARD_BLOCKED gaps with evidence-backed resolution (solve or
 
 ### Still HARD_BLOCKED
 - G-LAT FINAL (admin), SoftRain/Fog frames.
+
+
+## Follow-up implement (remaining ped CF-fail proof)
+
+### Observed
+- Proof artifact: 0/3 open under locked reaction/brake; no pre-cross person dets.
+- SoftRain/Fog: still no local `frames.jsonl`.
+- LAT: still non-admin.
+
+### Established
+- **Strong:** remaining ped fails HARD_BLOCKED offline (`ped_cf_fail_hardblock_proof.json`).
+- Deploy stack remains **A22** for in-scope gains.
+
+### Still HARD_BLOCKED (human/data)
+- G-LAT FINAL, SoftRain/Fog pack, earlier ped detector / reaction protocol for ep006/014/015.

@@ -1,0 +1,121 @@
+{
+  "schema": "ped-cf-fail-hardblock-proof-v1",
+  "utc": "2026-10-18T13:16:03.030283+00:00",
+  "question": "Can offline FCW (rules/size-prior) save A22-fail ped episodes under locked reaction_s=1.2 brake=1.0?",
+  "locked": {
+    "reaction_s": 1.2,
+    "brake": 1.0,
+    "no_new_detector": true
+  },
+  "n_fail": 3,
+  "n_open_under_lock": 0,
+  "episodes": [
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "first_det_any_phase": {
+        "t_s": 6.4,
+        "phase": "cross",
+        "ttc_size": 2.972641273405045,
+        "gt_ttc": 1.7495781391043927
+      },
+      "first_det_cross": {
+        "t_s": 6.4,
+        "phase": "cross",
+        "ttc_size": 2.972641273405045,
+        "gt_ttc": 1.7495781391043927
+      },
+      "pre_cross_person_det": false,
+      "cf_at_first_cross_det_by_reaction": {
+        "0.5": true,
+        "0.8": true,
+        "1.0": true,
+        "1.2": false
+      },
+      "cf_at_first_cross_det_by_brake_r1.2": {
+        "0.4": false,
+        "1.0": false
+      },
+      "earliest_gt_ttc_warn_cf_ok": {
+        "t_s": 5.6000000000000005,
+        "gt_ttc": 2.5487812492009625
+      },
+      "detection_lag_vs_gt_oracle_s": 0.7999999999999998,
+      "A5_oracle_avoid": true,
+      "ceiling": "NEEDS_LOWER_REACTION_OR_EARLIER_DET"
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "first_det_any_phase": {
+        "t_s": 5.2,
+        "phase": "cross",
+        "ttc_size": 1.1555219733140645,
+        "gt_ttc": 0.6270192469482709
+      },
+      "first_det_cross": {
+        "t_s": 5.2,
+        "phase": "cross",
+        "ttc_size": 1.1555219733140645,
+        "gt_ttc": 0.6270192469482709
+      },
+      "pre_cross_person_det": false,
+      "cf_at_first_cross_det_by_reaction": {
+        "0.5": false,
+        "0.8": false,
+        "1.0": false,
+        "1.2": false
+      },
+      "cf_at_first_cross_det_by_brake_r1.2": {
+        "0.4": false,
+        "1.0": false
+      },
+      "earliest_gt_ttc_warn_cf_ok": {
+        "t_s": 3.1,
+        "gt_ttc": 2.706417144603878
+      },
+      "detection_lag_vs_gt_oracle_s": 2.1,
+      "A5_oracle_avoid": true,
+      "ceiling": "NEEDS_EARLIER_DETECTION"
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "first_det_any_phase": {
+        "t_s": 4.3,
+        "phase": "cross",
+        "ttc_size": 2.44934508020526,
+        "gt_ttc": 1.514498758918345
+      },
+      "first_det_cross": {
+        "t_s": 4.3,
+        "phase": "cross",
+        "ttc_size": 2.44934508020526,
+        "gt_ttc": 1.514498758918345
+      },
+      "pre_cross_person_det": false,
+      "cf_at_first_cross_det_by_reaction": {
+        "0.5": true,
+        "0.8": false,
+        "1.0": false,
+        "1.2": false
+      },
+      "cf_at_first_cross_det_by_brake_r1.2": {
+        "0.4": false,
+        "1.0": false
+      },
+      "earliest_gt_ttc_warn_cf_ok": {
+        "t_s": 3.1,
+        "gt_ttc": 2.694379443692269
+      },
+      "detection_lag_vs_gt_oracle_s": 1.1999999999999997,
+      "A5_oracle_avoid": true,
+      "ceiling": "NEEDS_EARLIER_DETECTION"
+    }
+  ],
+  "verdict": "HARD_BLOCKED",
+  "strength": "Strong (this pack)",
+  "interpretation": [
+    "No person dets before phase=cross on remaining fails",
+    "Warn at first person det does not CF-avoid at reaction=1.2 for all three",
+    "ep006 opens only if reaction<=1.0 at first det (protocol change) or ~0.8s earlier det",
+    "ep014/015 need substantially earlier detection (oracle GT warn ~2s earlier); brake>1.0 disclosure checked"
+  ]
+}

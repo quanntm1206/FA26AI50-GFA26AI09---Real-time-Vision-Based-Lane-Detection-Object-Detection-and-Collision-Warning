@@ -48,3 +48,4 @@
 | A21 episode-drop size-prior > A20/A4 on ped14; highway/FA = A4 | **Established (moderate deployable)** | `results/rie_v2/a21_holdout_sandwich.json` + `PROTOCOL_NOTE_A21_DESIGN.md` |
 | A22 late-only size-prior without sparsity hurts A21 | **Established (negative v1)** | holdout hurt=4 on ep002/008/009/011 |
 | A22 sparse late-only + thr_size=5 recovers ep005; hwy/FA=A4 | **Established (moderate deployable)** | `results/rie_v2/a22_holdout_sandwich.json` + `PROTOCOL_NOTE_A22_DESIGN.md` |
+| Offline FCW cannot save A22-fail ep006/014/015 under reaction=1.2 brake=1.0 | **Established (strong hard-block)** | `results/rie_v2/ped_cf_fail_hardblock_proof.json` + `PROTOCOL_NOTE_PED_CF_FAIL_HARDBLOCK.md` |

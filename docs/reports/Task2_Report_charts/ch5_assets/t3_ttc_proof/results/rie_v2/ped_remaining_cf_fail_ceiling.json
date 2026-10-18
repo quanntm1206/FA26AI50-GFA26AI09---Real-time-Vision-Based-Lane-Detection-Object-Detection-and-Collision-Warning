@@ -1,0 +1,82 @@
+{
+  "schema": "ped-remaining-cf-fail-ceiling-v1",
+  "utc": "2026-10-18T13:14:09.370451+00:00",
+  "reaction_locked": 1.2,
+  "episodes": [
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "first_cf_useful_cue": {
+        "t_s": 5.6000000000000005,
+        "cue": "gt_ttc",
+        "ttc": 2.5487812492009625,
+        "rng": null,
+        "cf": true
+      },
+      "first_any_person": {
+        "t_s": 6.4,
+        "ttc": 2.972641273405045,
+        "rng": 23.99999461454625
+      },
+      "cf_by_reaction_at_first_any": {
+        "0.5": true,
+        "0.8": true,
+        "1.0": true,
+        "1.2": false
+      },
+      "A5_t_warn": 5.800000000000001,
+      "A5_avoid": true,
+      "n_det": 13,
+      "n_risk": 12
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "first_cf_useful_cue": {
+        "t_s": 3.1,
+        "cue": "gt_ttc",
+        "ttc": 2.706417144603878,
+        "rng": null,
+        "cf": true
+      },
+      "first_any_person": {
+        "t_s": 5.2,
+        "ttc": 1.1555219733140645,
+        "rng": 15.39622863139439
+      },
+      "cf_by_reaction_at_first_any": {
+        "0.5": false,
+        "0.8": false,
+        "1.0": false,
+        "1.2": false
+      },
+      "A5_t_warn": 3.5,
+      "A5_avoid": true,
+      "n_det": 6,
+      "n_risk": 5
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "first_cf_useful_cue": {
+        "t_s": 3.1,
+        "cue": "gt_ttc",
+        "ttc": 2.694379443692269,
+        "rng": null,
+        "cf": true
+      },
+      "first_any_person": {
+        "t_s": 4.3,
+        "ttc": 2.44934508020526,
+        "rng": 32.639990039065545
+      },
+      "cf_by_reaction_at_first_any": {
+        "0.5": true,
+        "0.8": false,
+        "1.0": false,
+        "1.2": false
+      },
+      "A5_t_warn": 3.5,
+      "A5_avoid": true,
+      "n_det": 14,
+      "n_risk": 10
+    }
+  ]
+}

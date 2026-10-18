@@ -31,3 +31,6 @@ See HARD_BLOCK_RESOLUTION.md
 
 ## A22 sparse late-only (2026-10-18T13:13:12.021320+00:00)
 - deployable A22=0.786 (+ep005 vs A21); v1 negative disclosed; 3 CF_FAIL remain
+
+## Ped CF-fail hardblock proof (2026-10-18T13:16:37.379913+00:00)
+- verdict HARD_BLOCKED Strong; n_open_under_lock=0; SoftRain frames still absent
