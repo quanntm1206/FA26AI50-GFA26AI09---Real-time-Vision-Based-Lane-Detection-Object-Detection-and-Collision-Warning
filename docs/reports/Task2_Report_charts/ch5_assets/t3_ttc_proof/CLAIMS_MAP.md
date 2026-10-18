@@ -15,3 +15,6 @@
 | FINAL detector latency | **Deferred** | `latency_status_v1.json` NOT_FINAL |
 | Rain/fog weather sensitivity | **Deferred** | `sensitivity_weather_note_v1.json` |
 | Tracker P2 promote / Lily identity | **Out of branch** | `BRANCH_MAP_4060.md` |
+
+## Report draft
+- §4.11 narrative: [`SECTION_4_11_TTC_PROOF_DRAFT.md`](SECTION_4_11_TTC_PROOF_DRAFT.md) (Day0 roadmap, 2026-10-18T10:30:28.484161+00:00)

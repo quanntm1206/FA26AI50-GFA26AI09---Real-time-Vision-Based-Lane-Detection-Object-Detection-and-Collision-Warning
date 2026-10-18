@@ -39,3 +39,6 @@ A4 gains are **highway-only** in this pack; ped A4=A0.
 - FINAL latency (clocks unlocked) — `results/latency_status_v1.json`
 - Meteorological weather cells (ClearNight≠rain/fog) — `sensitivity_weather_note_v1.json`
 - Push remote; CARLA; A73 full tiles; Lily identity
+
+## Report
+- §4.11 draft: [`SECTION_4_11_TTC_PROOF_DRAFT.md`](SECTION_4_11_TTC_PROOF_DRAFT.md) (2026-10-18T10:30:28.484161+00:00)
