@@ -1,0 +1,46 @@
+{
+  "schema": "a22-sandwich-recheck-v1",
+  "utc": "2026-10-18T14:26:35Z",
+  "question": "Do new detections (reinfer/train) beat A22 sandwich?",
+  "prior_a22_sandwich_gates": {
+    "deployable": null,
+    "gates": {
+      "ped_no_hurt_A21": true,
+      "ped_help_vs_A21": 1,
+      "ped_help_vs_A4": 3,
+      "ped_hurt_A4": 0,
+      "dev_no_hurt_A21": true,
+      "hwy_eq_A4": true,
+      "fa_eq_A4": true
+    },
+    "ped_rate": null,
+    "hurt_n": null,
+    "highway_eq_A4": null,
+    "fa_eq_A4": null
+  },
+  "new_detections_available": false,
+  "train_deployable": false,
+  "decision": "KEEP_A22",
+  "reason": "No new evaluable detections this run (RGB/train blocked); A22 remains canonical deploy",
+  "deploy_lock": {
+    "arm": "A22",
+    "reaction_s": 1.2,
+    "brake": 1.0
+  },
+  "do_not": "Invent A24 rule soup without new dets",
+  "prior_a22_keys": [
+    "schema",
+    "utc",
+    "frozen",
+    "ped_dev",
+    "ped14",
+    "highway_test",
+    "fa_test_v2",
+    "gates",
+    "established_gain_vs_A21",
+    "established_superior_vs_A4",
+    "established_deployable",
+    "v1_negative"
+  ],
+  "prior_deployable": null
+}

@@ -23,3 +23,6 @@ Dry-run status: `scripts/try_unblock_when_ready.ps1` writes `results/rie_v2/stre
 
 Full re-infer/train SPEC: PROTOCOL_NOTE_PED_EARLIER_DET_SPEC_v1.md
 
+
+After drop: `python docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_next_all_tracks_gates.py`
+

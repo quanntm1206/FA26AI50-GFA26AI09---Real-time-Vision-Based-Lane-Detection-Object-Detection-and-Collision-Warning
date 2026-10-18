@@ -1,0 +1,48 @@
+{
+  "schema": "ped-reinfer-v1",
+  "utc": "2026-10-18T14:26:35Z",
+  "question": "Can yolov10s re-infer move first person-det enough for CF@1.2 on ep006/014/015?",
+  "status": "BLOCKED_NO_RGB",
+  "decision": "FAIL_ALL_THREE_PROCEED_T2_WHEN_DATA",
+  "deploy_reaction_s": 1.2,
+  "brake": 1.0,
+  "detector": "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt",
+  "grid_planned": {
+    "conf": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "imgsz": [
+      960,
+      1280
+    ]
+  },
+  "episodes": [
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "rgb_present": false,
+      "cf_at_1.2": null,
+      "first_det_t_s": null,
+      "note": "frames/ absent"
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "rgb_present": false,
+      "cf_at_1.2": null,
+      "first_det_t_s": null,
+      "note": "frames/ absent"
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "rgb_present": false,
+      "cf_at_1.2": null,
+      "first_det_t_s": null,
+      "note": "frames/ absent"
+    }
+  ],
+  "n_opened_at_1.2": 0,
+  "hypothesis": "existing yolov10s at lower conf/imgsz yields earlier person boxes",
+  "verdict_strength": "Observed (blocked) — not a negative on detector capability",
+  "next": "T0 drop RGB then re-run; if still lag → T2 train"
+}

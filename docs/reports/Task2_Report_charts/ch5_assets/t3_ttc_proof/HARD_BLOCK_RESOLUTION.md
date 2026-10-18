@@ -1,3 +1,14 @@
+# Hard-block resolution — next all-tracks (2026-10-18T14:27:12Z)
+
+| Item | Status | Notes |
+|---|---|---|
+| Deploy | **A22** @ 1.2 | sandwich recheck KEEP_A22 |
+| Ped RGB / reinfer / train | **BLOCKED_DATA** | frames/ absent; BDD yaml absent; not a method negative |
+| SoftRain/Fog FCW | **DEFERRED** | no FCW frames.jsonl; claim not Established |
+| 
+emaining_hard_blocks | **[]** | stretch/data gates only |
+
+---
 # Hard-block resolution — phased P0-P4 (2026-10-18T14:08:32Z)
 
 | Item | Status | Notes |

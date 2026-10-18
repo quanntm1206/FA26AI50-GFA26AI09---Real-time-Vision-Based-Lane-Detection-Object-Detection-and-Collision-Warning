@@ -70,3 +70,21 @@
 - Deploy remains **A22** @ reaction_s=1.2, brake=1.0
 - A23 sandwich not met -> ESTABLISHED_NEGATIVE_KEEP_A22
 - SoftRain tested claim still forbidden until FCW frames.jsonl
+
+
+| Next all-tracks T0 data gate (ped RGB + SoftRain FCW) | **Observed (blocked awaiting drop)** | 
+esults/rie_v2/t0_data_gate_v1.json + refreshed stretch_dry_run_v1.json |
+| Ped yolov10s re-infer on ep006/014/015 | **Observed (blocked; no RGB)** | 
+esults/rie_v2/ped_reinfer_v1.json |
+| Ped train seed=17 to open CF fails | **Deferred (blocked; no RGB eval / no BDD yaml)** | 
+esults/rie_v2/ped_train_run_v1.json + PROTOCOL_NOTE_PED_TRAIN_v1.md |
+| A22 sandwich recheck after reinfer/train | **Established (keep A22)** | 
+esults/rie_v2/a22_sandwich_recheck_v1.json — no new evaluable dets |
+| SoftRain/Fog FCW met sensitivity | **Deferred (blocked; no FCW frames)** | 
+esults/rie_v2/sensitivity_met_softrain_blocked_v1.json |
+
+## Next all-tracks (2026-10-18T14:27:12Z)
+- overall DATA_GATED_KEEP_A22 (
+ext_all_tracks_summary_v1.json)
+- Deploy remains **A22** @ reaction_s=1.2
+- SoftRain not Established; ped train not Established-negative (no run)

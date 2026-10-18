@@ -1,0 +1,24 @@
+{
+  "schema": "t0-data-gate-v1",
+  "utc": "2026-10-18T14:26:35Z",
+  "question": "Are ped RGB (ep006/014/015) and SoftRain/Fog FCW frames available?",
+  "ped_rgb_ready": false,
+  "softrain_fcw_ready": false,
+  "status": "BLOCKED_AWAITING_DROP",
+  "ped_hits": [],
+  "softrain_hits": [],
+  "weights_present": true,
+  "weights_path": "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt",
+  "bdd_det_yaml_present": false,
+  "bdd_note": "bdd100k_det_yolo data.yaml not found on known work dirs; train mix blocked until dataset unpack",
+  "next": [
+    "Drop ped frames under pass2/.../frames/<episode>/*.jpg",
+    "Drop SoftRain/Fog FCW under optional/capture_fcw_softrain_fog/",
+    "Re-run: python docs/.../scripts/run_next_all_tracks_gates.py"
+  ],
+  "deploy_lock": {
+    "arm": "A22",
+    "reaction_s": 1.2,
+    "brake": 1.0
+  }
+}

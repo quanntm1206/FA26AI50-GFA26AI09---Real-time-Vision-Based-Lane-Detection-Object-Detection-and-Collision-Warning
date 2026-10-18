@@ -1,3 +1,18 @@
+# RIE loop status — next all-tracks (2026-10-18T14:27:12Z)
+
+Overall: **DATA_GATED_KEEP_A22** (deploy A22 @ 1.2)
+
+| Track | Status | Evidence |
+|---|---|---|
+| T0 data drop | BLOCKED_AWAITING_DROP | t0_data_gate_v1 / stretch_dry_run_v1 |
+| T1 reinfer | BLOCKED_NO_RGB | ped_reinfer_v1 |
+| T2 train | BLOCKED_NO_RGB_EVAL | ped_train_run_v1 + PROTOCOL_NOTE_PED_TRAIN_v1 |
+| T3 sandwich | KEEP_A22 | a22_sandwich_recheck_v1 |
+| T4 SoftRain met | BLOCKED_NO_FCW_FRAMES (Deferred) | sensitivity_met_softrain_blocked_v1 |
+
+Orchestrator: scripts/run_next_all_tracks_gates.py
+
+---
 # RIE loop status — phased P0-P4 complete (2026-10-18T14:08:32Z)
 
 Canonical deploy: **A22** @ reaction_s=1.2 / brake=1.0

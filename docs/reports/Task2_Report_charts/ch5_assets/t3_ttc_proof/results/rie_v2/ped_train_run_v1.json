@@ -1,0 +1,26 @@
+{
+  "schema": "ped-train-run-v1",
+  "utc": "2026-10-18T14:26:35Z",
+  "status": "BLOCKED_NO_RGB_EVAL",
+  "decision": "DEFER_TRAIN_UNTIL_RGB",
+  "reason": "Cannot validate CF@1.2 on ep006/014/015 without RGB; refuse un-evaluable train",
+  "hypothesis": "fine-tune yolov10s seed=17 advances first-det for CF@1.2 without hwy/FA hurt",
+  "locked_defaults": {
+    "base": "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt",
+    "seed": 17,
+    "conf_grid_eval": [
+      0.01,
+      0.05,
+      0.1
+    ],
+    "imgsz": [
+      960,
+      1280
+    ],
+    "data_mix": "BDD100K det v2 person-rich + CARLA ped RGB excluding holdout ep006/014/015",
+    "budget": "1 primary run + 1 OOM batch retry; overnight 4060-class"
+  },
+  "bdd_ready": false,
+  "sandwich_rule": "ped14 rate>=A22, hurt_vs_A22=0, hwy/FA identity to A4/A22",
+  "verdict_strength": "Observed (blocked) — not Established-negative on train method"
+}
