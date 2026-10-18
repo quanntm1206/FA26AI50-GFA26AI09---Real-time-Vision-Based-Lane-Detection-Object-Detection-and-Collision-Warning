@@ -32,6 +32,10 @@
 
 | A17 hybrid fusion+ego+kinematic vs A4 on ped14 | **Not established** | `results/rie_v2/a17_holdout_ped14.json` (A17=0.429, A4=0.571, silent_gain=0) |
 
+| Offline ped FCW cannot beat A4 on ped14 given first person-lead TTC ceiling under reaction=1.2 | **Established (negative/hard-block)** | `results/rie_v2/ped_lead_timing_ceiling.json` |
+| A18 non-hurt ped stack non-inferior to A4 on ped14 | **Established** | `results/rie_v2/a18_holdout_ped14.json` (A18=0.571, A4=0.571) |
+| yolov10s operational latency (unbounded clocks) recorded; FINAL still blocked | **Established (operational disclosure)** | `results/rie_v2/latency_status_operational_v1.json` |
+
 ## Report draft
 - §4.11 narrative: [`SECTION_4_11_TTC_PROOF_DRAFT.md`](SECTION_4_11_TTC_PROOF_DRAFT.md) (Day0 roadmap, 2026-10-18T10:30:28.484161+00:00)
 

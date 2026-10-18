@@ -1,0 +1,9 @@
+{
+  "schema": "g-wx-closure-v1",
+  "utc": "2026-10-18T12:20:37.405419+00:00",
+  "lighting_clearnight": "CLOSED_ESTABLISHED",
+  "artifact_lighting": "results/rie_v2/sensitivity_lighting_clearnight_v1.json",
+  "met_rain_fog": "HARD_BLOCKED",
+  "reason_met": "crash pack only ClearNoon/ClearNight; weather_adverse==ClearNight not rain/fog",
+  "unblock_requires": "new CARLA/capture pack with rain/fog labels + sensitivity re-run"
+}

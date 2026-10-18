@@ -1,0 +1,31 @@
+{
+  "schema": "gap-register-hardblock-closure-v1",
+  "utc": "2026-10-18T12:20:37.405419+00:00",
+  "gaps": {
+    "G-PED": {
+      "status": "HARD_BLOCKED_SUPERIOR",
+      "superior_established": false,
+      "noninferior_A18": true,
+      "ceiling": {
+        "POTENTIALLY_USEFUL": 2,
+        "TOO_LATE_FOR_CF": 11,
+        "NO_PERSON_LEAD": 1
+      },
+      "note": "Superior impossible (ceiling); A18 non-inferior to A4"
+    },
+    "G-A73": {
+      "status": "CLOSED"
+    },
+    "G-LAT": {
+      "status": "HARD_BLOCKED_FINAL",
+      "operational_recorded": true,
+      "operational_artifact": "results/rie_v2/latency_status_operational_v1.json"
+    },
+    "G-WX": {
+      "status": "CLOSED_PARTIAL",
+      "lighting": "ESTABLISHED",
+      "met_weather": "HARD_BLOCKED"
+    }
+  },
+  "overall": "NO_OPEN_GAPS"
+}

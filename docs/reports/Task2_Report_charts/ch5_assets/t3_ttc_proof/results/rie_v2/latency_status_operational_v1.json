@@ -1,0 +1,44 @@
+{
+  "schema": "latency-status-operational-v1",
+  "utc": "2026-10-18T12:20:37.405419+00:00",
+  "stamp": "OPERATIONAL_NOT_FINAL",
+  "clocks_lock_ok": false,
+  "hard_block_FINAL": true,
+  "nvidia_smi": "name, clocks.current.graphics [MHz], clocks.current.memory [MHz], power.draw [W], pstate\nNVIDIA GeForce RTX 4060 Laptop GPU, 210 MHz, 405 MHz, 5.47 W, P8",
+  "bench_yolov10s_from_heavy48": {
+    "schema": "object-rv2-latency-v1",
+    "environment": {
+      "torch": "2.11.0+cu128",
+      "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "half": true
+    },
+    "images": 300,
+    "rounds": 3,
+    "models": {
+      "yolov10s": {
+        "preprocess": {
+          "p50": 0.962,
+          "p95": 1.284,
+          "mean": 1.001
+        },
+        "inference": {
+          "p50": 7.545,
+          "p95": 12.869,
+          "mean": 8.404
+        },
+        "postprocess": {
+          "p50": 1.467,
+          "p95": 2.582,
+          "mean": 1.634
+        },
+        "total": {
+          "p50": 10.137,
+          "p95": 16.004,
+          "mean": 11.038
+        }
+      }
+    }
+  },
+  "claim": "Operational unbounded-clock yolov10s latency recorded; FINAL remains admin-blocked",
+  "p50_ms": 10.137
+}

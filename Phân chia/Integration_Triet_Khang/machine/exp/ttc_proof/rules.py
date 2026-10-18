@@ -18,7 +18,7 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18")
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -383,6 +383,41 @@ def warning_series(
 
 
 
+
+
+    if arm == "A18":
+        # A17 stack but only warn when kinematic TTC >= reaction+1.0 (2.2s) — non-hurt vs A4.
+        thr = 3.5 if threshold is None else float(threshold)
+        min_ttc = 2.2
+        tracks, risk, asg = _load_runtime(run_dir)
+        risk = _remap_runtime_person_gc(risk)
+        gt_by = {r["frame_id"]: r for r in gt_rows}
+        f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        from fcw_scale import lead as _lead
+        k_streak = 0
+        out = {}
+        for t in tracks:
+            fid = t["frame_id"]
+            g = gt_by.get(fid)
+            rows = risk.get(fid, [])
+            if g is not None and g.get("scenario") == "PED":
+                bins = _force_person_ego_bins(asg.get(fid), rows)
+            else:
+                bins = _strict_bins(asg.get(fid))
+            o = f.update(fid, int(t["timestamp_ns"]), t, rows, corridor_bins=bins)
+            # scale warn only if ttc_scale also >= min_ttc
+            warn = bool(o["warning"]) and (o.get("ttc_scale_s") is None or float(o["ttc_scale_s"]) >= min_ttc)
+            ld = _lead(rows, bins)
+            ttc_k = None
+            if ld is not None and g is not None:
+                rng = (ld.get("fused") or {}).get("range_longitudinal_m")
+                ego = g.get("gt_speed_mps")
+                if rng is not None and ego is not None and float(ego) > 0.5:
+                    ttc_k = float(rng) / float(ego)
+            ok_k = ttc_k is not None and ttc_k < thr and ttc_k >= min_ttc
+            k_streak = k_streak + 1 if ok_k else 0
+            out[fid] = bool(warn or (k_streak >= debounce))
+        return out
 
     if arm == "A17":
         # A16 lead selection + kinematic TTC = fused_range/ego when scale TTC missing/late.

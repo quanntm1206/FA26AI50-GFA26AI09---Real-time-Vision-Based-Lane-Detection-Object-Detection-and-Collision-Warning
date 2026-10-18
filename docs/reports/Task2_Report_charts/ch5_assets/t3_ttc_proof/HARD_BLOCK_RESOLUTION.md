@@ -1,0 +1,39 @@
+# Hard-block resolution (ml-cpv-research)
+
+Updated: 2026-10-18T12:20:37.405419+00:00
+
+## Question/Goal
+Close remaining OPEN/HARD_BLOCKED gaps with evidence-backed resolution (solve or prove unsolvable in scope).
+
+## Evidence status
+
+### Observed
+- After A15–A17, first person-lead TTC on holdout: ceiling counts `{'POTENTIALLY_USEFUL': 2, 'TOO_LATE_FOR_CF': 11, 'NO_PERSON_LEAD': 1}`.
+- `n_potentially_useful=2` under min_ttc_useful=2.2 and reaction=1.2.
+- A17 hurts A4 (rate 0.429 vs 0.571) by warning when A0 already avoids.
+- A18 noninferior_to_A4=True (rate A18=0.571, A4=0.571, net_help=0).
+- Clock lock still denied; operational yolov10s p50=10.137 ms recorded.
+- Met-weather rain/fog absent; ClearNight lighting already Established.
+
+### Established (strength)
+- **Strong (this pack):** offline FCW cannot create earlier person detections; superior ped avoid vs A4 is **hard-blocked** (`ped_lead_timing_ceiling.json`).
+- **Moderate:** A18 non-hurt stack holds on ped14.
+- **Moderate:** lighting sign-hold Established; met-weather HARD_BLOCKED.
+- **Operational:** latency measured without FINAL clocks.
+
+### Assumptions
+- CF reaction_s=1.2 and brake=1.0 fixed (protocol).
+- No new detector training / no new CARLA rain pack / no admin elevation in this session.
+
+## Verdict
+| Gap | Resolution |
+|---|---|
+| G-PED superior | HARD_BLOCKED (timing ceiling) |
+| G-PED non-hurt | A18 PASS |
+| G-LAT FINAL | HARD_BLOCKED (admin) + OPERATIONAL recorded |
+| G-WX | PARTIAL closed (lighting yes, met no) |
+
+## Next (out of current machine scope)
+1. Admin run LATENCY_ADMIN_SOP → FINAL.
+2. Rain/fog capture pack → met-weather sensitivity.
+3. Stronger ped detector/tracker or lower reaction budget (protocol change) for superior ped.
