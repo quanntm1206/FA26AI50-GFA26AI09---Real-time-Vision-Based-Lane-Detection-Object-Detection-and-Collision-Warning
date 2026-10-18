@@ -5,7 +5,7 @@ Continuous Day0→6 on `exp/ttc-proof` / RTX 4060.
 | Day | Status | UTC | Artifacts |
 |---|---|---|---|
 | 0 Report lock | DONE | 2026-10-18T10:30:28.484161+00:00 | SECTION_4_11_TTC_PROOF_DRAFT.md |
-| 1 Ped gap | PENDING | | |
+| 1 Ped gap | DONE | 2026-10-18T10:31:51.511783+00:00 | ped_gap_failure_modes_v1.json/.md |
 | 2 A6 ped_dev | PENDING | | |
 | 3 Holdout ped14 | PENDING | | |
 | 4 Latency | PENDING | | |
