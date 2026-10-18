@@ -1,4 +1,4 @@
-# Branch README — `exp/ttc-proof`
+﻿# Branch README — `exp/ttc-proof`
 
 One-liner: **Matched-FA FCW rule ablation (A0–A5) proving scale-TTC (E4 / A4) on real crash_v2**, RTX 4060 laptop.
 
@@ -15,7 +15,7 @@ One-liner: **Matched-FA FCW rule ablation (A0–A5) proving scale-TTC (E4 / A4) 
 - Highway A4 0.735 vs Ped A4=A0 0.625
 - Ped pack n=16 vs protocol 14 — disclose only
 - E3 AbsRel not reportable; E4 OK
-- Latency: **NOT_FINAL**
+- Latency: **FINAL** (p50=10.93 ms, clocks locked; `results/rie_v2/latency_status_FINAL_v1.json`)
 
 ## Low disk
 
@@ -36,3 +36,4 @@ Nếu máy **không giữ nổi mọi dataset cùng lúc**, dùng tải/xóa the
 - Package README: [`../../../../../Phân chia/Integration_Triet_Khang/machine/exp/ttc_proof/README.md`](../../../../../Phân%20chia/Integration_Triet_Khang/machine/exp/ttc_proof/README.md)
 
 Generated: 2026-10-18T08:00:52.238517+00:00
+

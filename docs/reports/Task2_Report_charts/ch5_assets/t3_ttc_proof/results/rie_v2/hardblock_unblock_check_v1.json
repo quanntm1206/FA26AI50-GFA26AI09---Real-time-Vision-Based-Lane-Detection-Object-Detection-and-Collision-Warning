@@ -1,0 +1,28 @@
+﻿{
+    "schema":  "hardblock-unblock-check-v2",
+    "utc":  "2026-10-18T13:39:10.1283392Z",
+    "canonical":  "gap_register_closure v10 / hardblock_claim_hygiene_v10",
+    "remaining_hard_blocks":  [
+
+                              ],
+    "checks":  {
+                   "G_LAT_FINAL":  {
+                                       "status":  "CLOSED_FINAL",
+                                       "stamp":  "D:\\wt_ttc_proof\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_ttc_proof\\results\\rie_v2\\latency_status_FINAL_v1.json"
+                                   },
+                   "G_WX_SoftRain_Fog":  {
+                                             "frames_jsonl_hits":  [
+
+                                                                   ],
+                                             "status":  "DEFERRED_OUT_OF_CORPUS",
+                                             "stretch_ready":  false,
+                                             "action":  "See DATA_REQUEST_SOFTAIN_FCW.md (optional stretch)"
+                                         },
+                   "G_PED_cf_fail_3eps":  {
+                                              "status":  "CLOSED_AS_NEGATIVE_ESTABLISHED",
+                                              "stretch_rgb_ready":  false,
+                                              "action":  "Ceiling answered; RGB re-infer only if stretch wanted (DATA_REQUEST_PED_RGB_REINFER.md)",
+                                              "deploy":  "A22"
+                                          }
+               }
+}

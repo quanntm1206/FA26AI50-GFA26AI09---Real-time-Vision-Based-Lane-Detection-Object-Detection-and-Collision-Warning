@@ -1,0 +1,216 @@
+{
+  "schema": "a22-decision-pack-v1",
+  "utc": "2026-10-18T13:42:48.285563+00:00",
+  "question": "Is A22 the deployable ped FCW stack under locked protocol, and what remains unsolved?",
+  "locked": {
+    "reaction_s": 1.2,
+    "brake": 1.0,
+    "no_A4_thr_retune": true
+  },
+  "gap_status": {
+    "closure_schema": "gap-register-hardblock-closure-v10",
+    "remaining_hard_blocks": [],
+    "deferred_stretch": [
+      "G-WX_SoftRain_Fog_FCW"
+    ],
+    "negative_ceilings_established": [
+      "G-PED_cf_fail_3eps"
+    ],
+    "overall": "NO_OPEN_GAPS"
+  },
+  "latency_final": {
+    "stamp": "FINAL",
+    "p50_ms": 10.93,
+    "graphics_lock_mhz": 3105
+  },
+  "ped14": {
+    "summary": {
+      "A4": {
+        "n": 14,
+        "avoided": 8,
+        "rate": 0.5714285714285714,
+        "ci95": [
+          0.28860940003830743,
+          0.8233889100178821
+        ]
+      },
+      "A21": {
+        "n": 14,
+        "avoided": 10,
+        "rate": 0.7142857142857143,
+        "ci95": [
+          0.41896474281633905,
+          0.9161106816928725
+        ]
+      },
+      "A22": {
+        "n": 14,
+        "avoided": 11,
+        "rate": 0.7857142857142857,
+        "ci95": [
+          0.4920243229515281,
+          0.9534207121101327
+        ]
+      }
+    },
+    "metrics": {
+      "help_vs_A21": 1,
+      "hurt_vs_A21": 0,
+      "help_vs_A4": 3,
+      "hurt_vs_A4": 0
+    },
+    "paired_mcnemar_vs_A4": {
+      "n01": 3,
+      "n10": 0,
+      "n_discordant": 3,
+      "p_value": 0.25
+    },
+    "strength_deployable": "Moderate",
+    "strength_note": "n=14; McNemar p=0.25 (n_discordant=3 help-only); do not claim Strong",
+    "established_deployable": true
+  },
+  "sandwich": {
+    "gates": {
+      "ped_no_hurt_A21": true,
+      "ped_help_vs_A21": 1,
+      "ped_help_vs_A4": 3,
+      "ped_hurt_A4": 0,
+      "dev_no_hurt_A21": true,
+      "hwy_eq_A4": true,
+      "fa_eq_A4": true
+    },
+    "highway_test": {
+      "summary": {
+        "A4": {
+          "n": 34,
+          "avoided": 25,
+          "rate": 0.7352941176470589,
+          "ci95": [
+            0.5563846316948933,
+            0.8711826084164918
+          ]
+        },
+        "A21": {
+          "n": 34,
+          "avoided": 25,
+          "rate": 0.7352941176470589,
+          "ci95": [
+            0.5563846316948933,
+            0.8711826084164918
+          ]
+        },
+        "A22": {
+          "n": 34,
+          "avoided": 25,
+          "rate": 0.7352941176470589,
+          "ci95": [
+            0.5563846316948933,
+            0.8711826084164918
+          ]
+        }
+      }
+    },
+    "fa_test_v2": {
+      "A4": {
+        "n_onsets": 10,
+        "per_10min": 3.337041156840932
+      },
+      "A21": {
+        "n_onsets": 10,
+        "per_10min": 3.337041156840932
+      },
+      "A22": {
+        "n_onsets": 10,
+        "per_10min": 3.337041156840932
+      }
+    },
+    "established_deployable": true,
+    "v1_negative_disclosed": "late-only without max_risk_rows hurt A21 on 4 eps"
+  },
+  "fail_ceiling": {
+    "verdict": "HARD_BLOCKED",
+    "strength": "Strong (this pack)",
+    "n_fail": 3,
+    "n_open_under_lock": 0,
+    "episodes": [
+      {
+        "episode": "ep006_PED_ClearNoon_30kmh_0011",
+        "short": "ep006",
+        "pre_cross_person_det": false,
+        "cf_at_first_cross_det_by_reaction": {
+          "0.5": true,
+          "0.8": true,
+          "1.0": true,
+          "1.2": false
+        },
+        "detection_lag_vs_gt_oracle_s": 0.7999999999999998,
+        "ceiling": "NEEDS_LOWER_REACTION_OR_EARLIER_DET",
+        "A5_oracle_avoid": true
+      },
+      {
+        "episode": "ep014_PED_ClearNoon_50kmh_0011",
+        "short": "ep014",
+        "pre_cross_person_det": false,
+        "cf_at_first_cross_det_by_reaction": {
+          "0.5": false,
+          "0.8": false,
+          "1.0": false,
+          "1.2": false
+        },
+        "detection_lag_vs_gt_oracle_s": 2.1,
+        "ceiling": "NEEDS_EARLIER_DETECTION",
+        "A5_oracle_avoid": true
+      },
+      {
+        "episode": "ep015_PED_ClearNight_50kmh_0011",
+        "short": "ep015",
+        "pre_cross_person_det": false,
+        "cf_at_first_cross_det_by_reaction": {
+          "0.5": true,
+          "0.8": false,
+          "1.0": false,
+          "1.2": false
+        },
+        "detection_lag_vs_gt_oracle_s": 1.1999999999999997,
+        "ceiling": "NEEDS_EARLIER_DETECTION",
+        "A5_oracle_avoid": true
+      }
+    ],
+    "a22_false_episodes": [
+      {
+        "episode": "ep006_PED_ClearNoon_30kmh_0011",
+        "A4": false,
+        "A4_t_warn_s": null,
+        "A21": false,
+        "A21_t_warn_s": null,
+        "A22": false,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep014_PED_ClearNoon_50kmh_0011",
+        "A4": false,
+        "A4_t_warn_s": null,
+        "A21": false,
+        "A21_t_warn_s": null,
+        "A22": false,
+        "A22_t_warn_s": null
+      },
+      {
+        "episode": "ep015_PED_ClearNight_50kmh_0011",
+        "A4": false,
+        "A4_t_warn_s": null,
+        "A21": false,
+        "A21_t_warn_s": null,
+        "A22": false,
+        "A22_t_warn_s": null
+      }
+    ]
+  },
+  "recommendation": {
+    "deploy_stack": "A22",
+    "rate_A22": 0.7857142857142857,
+    "rate_A4": 0.5714285714285714,
+    "softrain_fog": "DEFERRED_OUT_OF_CORPUS",
+    "ped_14_of_14": "NOT_CLAIMED \u2014 Strong negative ceiling on 3 eps"
+  }
+}

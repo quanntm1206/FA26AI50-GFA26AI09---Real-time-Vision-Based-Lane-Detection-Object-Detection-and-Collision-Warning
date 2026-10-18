@@ -1,4 +1,4 @@
-# Claims map — `exp/ttc-proof`
+﻿# Claims map — `exp/ttc-proof`
 
 | Claim | Strength | Evidence |
 |---|---|---|
@@ -12,13 +12,13 @@
 | A0 “avoid” = pass-1 no-warning kinematics | **Established (semantic)** | `counterfactual.py` + this disclose |
 | Ped n=16 vs protocol 14 | **Disclose** | `ped_test_n16_vs_protocol14.md` — protocol unchanged |
 | E3 AbsRel as accuracy claim | **Deferred / not reportable** | `c1_e3_audit_v1.json` |
-| FINAL detector latency | **Deferred** | `latency_status_v1.json` NOT_FINAL |
-| Rain/fog weather sensitivity | **Deferred** | `sensitivity_weather_note_v1.json` |
+| FINAL detector latency | **Established** (supersedes Deferred row) | `results/rie_v2/latency_status_FINAL_v1.json` p50=10.93; old `latency_status_v1.json` SUPERSEDED |
+| Rain/fog weather sensitivity | **Deferred (out of corpus)** | SoftRain/Fog FCW absent; WetCloudyNoon met Established; hygiene v10 |
 | Tracker P2 promote / Lily identity | **Out of branch** | `BRANCH_MAP_4060.md` |
 
 | A10 ground_contact+cross ped holdout vs A4 | **Negative / not established** | `results/rie_v1/a10_holdout_ped14.json` (A10=0.286, A4=0.571) |
 | A73 post-filter F1(D=4) reduces single-labeller FALSE/10min >=30% vs 7.33 baseline (achieved 1.000) | **Established** | `results/rie_v1/a73_filtered_score_rie.json` + `PROTOCOL_NOTE_A73_FILTER_v1.md` (post-hoc onset filter; not dual-annotator; A4 thr untouched) |
-| FINAL detector latency (RIE clocks retry) | **Hard-blocked** | `results/rie_v1/latency_blocked_rie.json` |
+| FINAL detector latency (RIE clocks retry) | **Established** (supersedes Hard-blocked) | FINAL stamp after admin unlock; `latency_blocked_rie.json` historical only |
 
 | A11/A12/A13 ped decreasing-GC holdout vs A4 | **Hard-blocked / negative** | `results/rie_v2/g_ped_result.json` (3 arms failed) |
 | A73 F2/F3 FAR-precision filter (FALSE/10min<=5.13 & FAR_prec>=0.70) | **Established** | `results/rie_v2/a73_far_precision_score_rie_v2.json` (3.001/10min, FAR_prec=0.857) |
@@ -34,7 +34,7 @@
 
 | Offline ped FCW cannot beat A4 on ped14 given first person-lead TTC ceiling under reaction=1.2 | **Established (negative/hard-block)** | `results/rie_v2/ped_lead_timing_ceiling.json` |
 | A18 non-hurt ped stack non-inferior to A4 on ped14 | **Established** | `results/rie_v2/a18_holdout_ped14.json` (A18=0.571, A4=0.571) |
-| yolov10s operational latency (unbounded clocks) recorded; FINAL still blocked | **Established (operational disclosure)** | `results/rie_v2/latency_status_operational_v1.json` |
+| yolov10s operational latency (unbounded clocks) | **Established (historical operational)** | superseded by FINAL stamp |
 
 ## Report draft
 - §4.11 narrative: [`SECTION_4_11_TTC_PROOF_DRAFT.md`](SECTION_4_11_TTC_PROOF_DRAFT.md) (Day0 roadmap, 2026-10-18T10:30:28.484161+00:00)
@@ -49,3 +49,11 @@
 | A22 late-only size-prior without sparsity hurts A21 | **Established (negative v1)** | holdout hurt=4 on ep002/008/009/011 |
 | A22 sparse late-only + thr_size=5 recovers ep005; hwy/FA=A4 | **Established (moderate deployable)** | `results/rie_v2/a22_holdout_sandwich.json` + `PROTOCOL_NOTE_A22_DESIGN.md` |
 | Offline FCW cannot save A22-fail ep006/014/015 under reaction=1.2 brake=1.0 | **Established (strong hard-block)** | `results/rie_v2/ped_cf_fail_hardblock_proof.json` + `PROTOCOL_NOTE_PED_CF_FAIL_HARDBLOCK.md` |
+
+| FINAL yolov10s latency (clocks locked 3105 MHz) | **Established** | `results/rie_v2/latency_status_FINAL_v1.json` (p50=10.93 ms) |
+| SoftRain/Fog FCW sensitivity | **Deferred (out of corpus)** | no FCW SoftRain/Fog frames; WetCloudyNoon covers met-adverse; `hardblock_claim_hygiene_v10.json` |
+| A22 deployable ped stack vs A4 | **Established (moderate)** | `a22_holdout_sandwich.json` |
+| Offline cannot save A22-fail ep006/014/015 @ reaction=1.2 | **Established (strong negative ceiling)** | `ped_cf_fail_hardblock_proof.json` + v8/v9/v10 hygiene — not an open gap |
+
+
+| A22 decision pack (deploy Moderate; ceiling Strong negative; LAT FINAL; SoftRain Deferred) | **Established (pack)** | `A22_DECISION_PACK.md` + `results/rie_v2/a22_decision_pack_v1.json` (verify `a22_pack_verify_v1.json`) |

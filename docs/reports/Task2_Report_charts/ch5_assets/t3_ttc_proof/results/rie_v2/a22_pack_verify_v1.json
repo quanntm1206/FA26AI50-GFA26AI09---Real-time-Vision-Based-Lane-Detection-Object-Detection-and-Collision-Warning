@@ -1,0 +1,13 @@
+{
+  "schema": "a22-pack-verify-v1",
+  "utc": "2026-10-18T13:42:48.285563+00:00",
+  "ok": true,
+  "checks": {
+    "remaining_hard_blocks_empty": true,
+    "deployable": true,
+    "strength_is_moderate": true,
+    "mcnemar_p": 0.25,
+    "n_fail_cards": 3,
+    "latency_final_present": true
+  }
+}

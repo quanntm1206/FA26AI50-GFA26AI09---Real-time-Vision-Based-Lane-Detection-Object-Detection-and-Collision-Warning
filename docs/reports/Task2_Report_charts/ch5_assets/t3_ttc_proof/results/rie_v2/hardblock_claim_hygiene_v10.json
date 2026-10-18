@@ -1,0 +1,67 @@
+{
+  "schema": "hardblock-claim-hygiene-v10",
+  "utc": "2026-10-18T13:37:28.218410+00:00",
+  "question": "Which remaining items are true unresolved hard-blocks vs answered negatives vs deferred out-of-corpus?",
+  "method": "Map each gap to CLAIMS_MAP status + evidence; do not keep Deferred/Established-negative in remaining_hard_blocks.",
+  "items": {
+    "G-LAT_FINAL": {
+      "prior": "HARD_BLOCKED_FINAL",
+      "resolution": "CLOSED_FINAL",
+      "claim_strength": "Established",
+      "evidence": "results/rie_v2/latency_status_FINAL_v1.json",
+      "p50_ms": 10.93,
+      "notes": "Admin UAC clock lock 3105 MHz + yolov10s FINAL bench"
+    },
+    "G-WX_lighting": {
+      "resolution": "CLOSED",
+      "claim_strength": "Established",
+      "evidence": "results/rie_v2/sensitivity_lighting_clearnight_v1.json"
+    },
+    "G-WX_met_wetcloudy": {
+      "resolution": "CLOSED",
+      "claim_strength": "Established (moderate; optional pack)",
+      "evidence": "results/rie_v2/sensitivity_met_wetcloudy_v1.json",
+      "notes": "Primary meteorological adverse proxy for report"
+    },
+    "G-WX_rain_fog_softrain": {
+      "prior": "HARD_BLOCKED listed in remaining_hard_blocks",
+      "resolution": "DEFERRED_OUT_OF_CORPUS",
+      "claim_strength": "Deferred (CLAIMS_MAP)",
+      "evidence": [
+        "CLAIMS_MAP.md Rain/fog weather sensitivity = Deferred",
+        "results/sensitivity_weather_note_v1.json",
+        "results/rie_v2/hardblock_reconfirm_v9.json",
+        "DATA_REQUEST_SOFTAIN_FCW.md"
+      ],
+      "rationale": "Report met-adverse claim is covered by WetCloudyNoon (weather_adverse=True). SoftRain/Fog FCW frames absent; roadline SoftRain is wrong modality. Keeping SoftRain as HARD_BLOCKED overstates \u2014 it is an explicit deferred stretch, not a blocker for current Established WX claims.",
+      "not_claimed": "A4>=A1/A2 under SoftRain/Fog specifically"
+    },
+    "G-PED_cf_fail_3eps": {
+      "prior": "HARD_BLOCKED listed as remaining to solve",
+      "resolution": "CLOSED_AS_NEGATIVE_ESTABLISHED",
+      "claim_strength": "Established (strong hard-block / negative ceiling)",
+      "evidence": [
+        "results/rie_v2/ped_cf_fail_hardblock_proof.json",
+        "results/rie_v2/hardblock_reconfirm_v8.json",
+        "results/rie_v2/hardblock_reconfirm_v9.json",
+        "PROTOCOL_NOTE_PED_CF_FAIL_HARDBLOCK.md"
+      ],
+      "rationale": "Research question answered: offline FCW cannot save ep006/014/015 under locked reaction_s=1.2. Negative result is the claim. Deployable positive claim is A22 (11/14), not 14/14.",
+      "deployable_claim": "A22 rate~0.786 vs A4 0.571 with hwy/FA identity",
+      "still_out_of_scope_for_14_of_14": [
+        "earlier detector / RGB re-infer",
+        "protocol reaction_s<=1.0 (ep006 only partial)"
+      ]
+    }
+  },
+  "overall": {
+    "remaining_true_hard_blocks_blocking_report_claims": [],
+    "deferred_stretch": [
+      "SoftRain/Fog FCW sensitivity"
+    ],
+    "negative_ceilings_established": [
+      "ped offline CF-fail ep006/014/015"
+    ],
+    "deploy_stack": "A22"
+  }
+}

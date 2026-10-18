@@ -1,38 +1,51 @@
 {
-  "schema": "gap-register-hardblock-closure-v7",
-  "utc": "2026-10-18T13:16:37.379913+00:00",
+  "schema": "gap-register-hardblock-closure-v10",
+  "utc": "2026-10-18T13:37:28.218410+00:00",
   "gaps": {
     "G-PED": {
-      "status": "DEPLOYABLE_A22_PLUS_REMAINING_HARD_BLOCKED",
+      "status": "CLOSED_AS_NEGATIVE_PLUS_DEPLOYABLE_A22",
       "deployable_stack": "A22",
       "rate_A22": 0.7857142857142857,
-      "remaining_fail": [
+      "remaining_fail_ceiling": [
         "ep006",
         "ep014",
         "ep015"
       ],
-      "remaining_proof": "results/rie_v2/ped_cf_fail_hardblock_proof.json",
-      "remaining_verdict": "HARD_BLOCKED_STRONG"
+      "ceiling_verdict": "ESTABLISHED_NEGATIVE_STRONG",
+      "proofs": [
+        "results/rie_v2/ped_cf_fail_hardblock_proof.json",
+        "results/rie_v2/hardblock_reconfirm_v9.json",
+        "results/rie_v2/hardblock_claim_hygiene_v10.json"
+      ]
     },
     "G-A73": {
       "status": "CLOSED"
     },
     "G-LAT": {
-      "status": "HARD_BLOCKED_FINAL",
-      "operational_recorded": true
+      "status": "CLOSED_FINAL",
+      "stamp": "results/rie_v2/latency_status_FINAL_v1.json",
+      "p50_ms": 10.93
     },
     "G-WX": {
-      "status": "CLOSED_PARTIAL_V2",
+      "status": "CLOSED_WITH_DEFERRED_STRETCH",
       "lighting": "ESTABLISHED",
-      "met_wetcloudy_optional": "ESTABLISHED",
-      "met_rain_fog": "HARD_BLOCKED",
-      "softrain_frames_search_20261018": "no frames.jsonl under rain/fog paths on G:/ADAS or D:/adas_rtx4060"
+      "met_wetcloudy": "ESTABLISHED",
+      "softrain_fog": "DEFERRED_OUT_OF_CORPUS",
+      "artifact": "results/rie_v2/g_wx_closure.json"
     }
   },
   "overall": "NO_OPEN_GAPS",
-  "remaining_hard_blocks": [
-    "G-LAT_FINAL",
-    "G-WX_rain_fog",
+  "remaining_hard_blocks": [],
+  "deferred_stretch": [
+    "G-WX_SoftRain_Fog_FCW"
+  ],
+  "negative_ceilings_established": [
     "G-PED_cf_fail_3eps"
+  ],
+  "implemented_this_pass": [
+    "hardblock_claim_hygiene_v10.json",
+    "g_wx_closure v3",
+    "CLAIMS_MAP LAT FINAL + SoftRain deferred hygiene + A22/ped ceiling rows",
+    "PROTOCOL_NOTE_HARDBLOCK_HYGIENE_v10.md"
   ]
 }

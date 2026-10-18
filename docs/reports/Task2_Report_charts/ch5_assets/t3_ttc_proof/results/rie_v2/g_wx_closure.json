@@ -1,12 +1,12 @@
 {
-  "schema": "g-wx-closure-v2",
-  "utc": "2026-10-18T12:30:09.606330+00:00",
+  "schema": "g-wx-closure-v3",
+  "utc": "2026-10-18T13:37:28.218410+00:00",
   "lighting": "ESTABLISHED",
-  "artifact_lighting": "results/rie_v2/sensitivity_lighting_clearnight_v1.json",
   "met_weather_wetcloudy": "ESTABLISHED_OPTIONAL_PACK",
+  "met_weather_rain_fog": "DEFERRED_OUT_OF_CORPUS",
+  "reason_rain_fog": "CLAIMS_MAP Deferred; no SoftRain/Fog FCW frames; WetCloudyNoon covers primary met-adverse claim",
+  "artifact_lighting": "results/rie_v2/sensitivity_lighting_clearnight_v1.json",
   "artifact_met_wetcloudy": "results/rie_v2/sensitivity_met_wetcloudy_v1.json",
-  "WetCloudyNoon_sign_holds": true,
-  "met_weather_rain_fog": "HARD_BLOCKED",
-  "reason_rain_fog": "SoftRain mirrors report-only (no frames); no Fog/HardRain crash GT locally",
-  "note": "WetCloudyNoon has weather_adverse=True in optional fcw_v2_51; not SoftRain/Fog"
+  "artifact_hygiene": "results/rie_v2/hardblock_claim_hygiene_v10.json",
+  "data_request_if_stretch_wanted": "DATA_REQUEST_SOFTAIN_FCW.md"
 }

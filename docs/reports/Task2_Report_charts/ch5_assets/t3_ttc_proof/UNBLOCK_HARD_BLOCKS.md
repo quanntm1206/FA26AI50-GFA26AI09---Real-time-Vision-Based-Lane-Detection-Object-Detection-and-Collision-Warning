@@ -1,3 +1,15 @@
+﻿# Unblock hard blocks
+
+## CURRENT v10 (2026-10-18T13:39:09.8129632Z)
+All report-blocking hard blocks resolved or reclassified:
+- LAT → FINAL closed
+- SoftRain/Fog → Deferred stretch (`DATA_REQUEST_SOFTAIN_FCW.md`)
+- Ped 3eps → Established negative ceiling; deploy A22
+- `try_unblock_when_ready.ps1` only for stretch data drops
+
+Historical unblock recipes below.
+
+---
 # UNBLOCK_HARD_BLOCKS (ml-cpv-research)
 
 Updated: 2026-10-18T11:42:59.723666+00:00
@@ -67,3 +79,4 @@ How to reopen G-PED / G-LAT / G-WX without violating locked A4 thr, protocol con
 - G-LAT: still HARD_BLOCKED (no admin)
 - G-WX met-weather: still needs rain/fog pack
 - Remaining ped blocker: ep004/005/014/015 lack usable person tracks; CF reaction 1.2s vs late warn
+

@@ -1,0 +1,19 @@
+{
+  "schema": "ledger-sync-v10b",
+  "utc": "2026-10-18T13:39:17.538391+00:00",
+  "action": "Synced stale NOT_FINAL/HARD_BLOCKED narrative docs to claim-hygiene v10; scripts v2; gap_register pointer",
+  "remaining_hard_blocks": [],
+  "files_touched": [
+    "HARD_BLOCK_RESOLUTION.md",
+    "RIE_LOOP_STATUS.md",
+    "CLAIMS_MAP.md",
+    "BRANCH_README.md",
+    "MERGE_REVIEW_NOTE.md",
+    "LATENCY_OPERATIONAL_NOTE.md",
+    "SECTION_4_11_TTC_PROOF_DRAFT.md",
+    "UNBLOCK_HARD_BLOCKS.md",
+    "scripts/check_hardblock_unblock.ps1",
+    "scripts/try_unblock_when_ready.ps1",
+    "results/rie_v2/gap_register.json"
+  ]
+}

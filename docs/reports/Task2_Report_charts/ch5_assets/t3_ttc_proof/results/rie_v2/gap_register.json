@@ -1,35 +1,8 @@
-{
-  "schema": "rie-v2-gap-register-final",
-  "utc": "2026-10-18T11:30:02.357622+00:00",
-  "gaps": {
-    "G-PED": {
-      "status": "HARD_BLOCKED",
-      "note": "needs runtime cue-fusion fix / more ped data"
-    },
-    "G-A73": {
-      "status": "CLOSED",
-      "score": {
-        "n_kept": 18,
-        "FALSE": 9,
-        "UNCLEAR": 9,
-        "TRUE_HAZARD": 0,
-        "false_per_10min": 3.0010003334444817
-      },
-      "FAR_precision": 0.8571428571428571,
-      "filter": {
-        "family": "F2",
-        "D": 1,
-        "T": null
-      }
-    },
-    "G-LAT": {
-      "status": "HARD_BLOCKED",
-      "note": "nvidia-smi clock lock requires elevation/admin"
-    },
-    "G-WX": {
-      "status": "HARD_BLOCKED",
-      "note": "no met-weather labels"
-    }
-  },
-  "overall": "ALL_GAPS_RESOLVED_OR_BLOCKED"
+﻿{
+  "schema": "rie-v2-gap-register-pointer",
+  "utc": "2026-10-18T13:39:09.8129632Z",
+  "canonical": "results/rie_v2/gap_register_closure.json",
+  "canonical_schema": "gap-register-hardblock-closure-v10",
+  "remaining_hard_blocks": [],
+  "note": "Historical gap_register*.json retained; do not use mid-RIE HARD_BLOCKED rows as current."
 }

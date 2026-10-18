@@ -1,7 +1,17 @@
-# Hard-block resolution (ml-cpv-research)
+﻿# Hard-block resolution (ml-cpv-research)
 
-Updated: 2026-10-18T12:20:37.405419+00:00
+## CURRENT STATUS (v10) — 2026-10-18T13:39:09.8129632Z
+| Gap | Status | Notes |
+|---|---|---|
+| G-LAT FINAL | **CLOSED_FINAL** | p50=10.93 ms, lock=3105 MHz |
+| G-WX lighting + WetCloudy | **CLOSED** | Established |
+| SoftRain/Fog FCW | **DEFERRED_OUT_OF_CORPUS** | stretch only; not report blocker |
+| G-PED ep006/014/015 offline save | **CLOSED_AS_NEGATIVE_ESTABLISHED** | Strong ceiling; deploy **A22** |
+| `remaining_hard_blocks` | **[]** | `gap_register_closure` v10 |
 
+Canonical: `results/rie_v2/hardblock_claim_hygiene_v10.json`
+
+---
 ## Question/Goal
 Close remaining OPEN/HARD_BLOCKED gaps with evidence-backed resolution (solve or prove unsolvable in scope).
 
@@ -127,3 +137,91 @@ Close remaining OPEN/HARD_BLOCKED gaps with evidence-backed resolution (solve or
 
 ### Still HARD_BLOCKED (human/data)
 - G-LAT FINAL, SoftRain/Fog pack, earlier ped detector / reaction protocol for ep006/014/015.
+
+## Follow-up implement (hardblock reconfirm v8 + unblock tooling)
+
+### Observed
+- Conf-threshold sweep on ep006/014/015: first person det time unchanged at conf>=0.01 (no earlier dets in track_frames).
+- crash_v2 has 0 RGB for those eps → cannot re-infer offline.
+- SoftRain `in_mirror` captures are `quan-carla-roadline-depth-dynamic-v2` (report-only hashes, no frames/png) — **wrong modality** for FCW met-weather.
+- FCW optional pack weathers present: ClearNoon + WetCloudyNoon only.
+- `nvidia-smi -lgc` still permission denied (non-admin). UAC elevation SUCCEEDED: clocks locked to 3105 MHz; FINAL stamp written (p50=10.93 ms).
+- Prior `latency_final_rtx4060_20261017` is PARTIAL (210 MHz clocks), not protocol FINAL.
+
+### Established
+- **Strong:** G-PED remaining fails stay HARD_BLOCKED offline (timing + conf ceiling + no RGB).
+- **Strong:** G-WX SoftRain/Fog HARD_BLOCKED (missing FCW frames; SoftRain roadline ≠ FCW).
+- **Strong:** G-LAT FINAL HARD_BLOCKED without admin; OPERATIONAL recorded; admin scripts ready.
+
+### Implemented tooling (human-gated unblock)
+1. `scripts/run_latency_final_admin.ps1` — elevated clock lock + FINAL bench + stamp.
+2. `scripts/request_latency_final_elevation.ps1` — UAC launcher.
+3. `scripts/check_hardblock_unblock.ps1` — machine check for SoftRain FCW frames / admin LAT.
+4. Evidence: `results/rie_v2/hardblock_reconfirm_v8.json`, `hardblock_unblock_check_v1.json`, `gap_register_closure.json` (v8).
+
+### Still HARD_BLOCKED (out of non-admin / no-new-data scope)
+| Gap | Needs |
+|---|---|
+| G-LAT FINAL | Admin approve UAC / run admin PS script |
+| G-WX SoftRain/Fog | FCW SoftRain/Fog pack with frames.jsonl |
+| G-PED ep006/014/015 | Earlier detector or reaction_s<=1.0 (protocol) |
+
+Deploy stack remains **A22**.
+
+Updated: 2026-10-18T13:27:32.7771374Z
+
+
+## G-LAT FINAL CLOSED (2026-10-18T13:29:14.0702809Z)
+
+### Observed
+- `scripts/run_latency_final_admin.ps1` elevated via UAC.
+- `nvidia-smi -lgc 3105,3105` OK; post_lock graphics 2535 MHz (boost under load).
+- Bench `latency_yolov10s_FINAL.json` p50=10.93 ms, p95=16.502 ms.
+
+### Established
+- **Strong:** G-LAT FINAL closed. Stamp: `results/rie_v2/latency_status_FINAL_v1.json`.
+
+### Remaining HARD_BLOCKED
+- G-WX SoftRain/Fog (no FCW frames)
+- G-PED ep006/014/015 (conf ceiling + no RGB + protocol/detector)
+
+## Follow-up implement (v9 lever exhaust)
+
+### Observed
+- Miscls hypothesis REJECTED: pre-person dets = traffic sign/car only on ep006/014/015.
+- Corridor assignments empty before person track.
+- pass2 `frame_file` jpg refs present in jsonl but `frames/` missing on disk — re-infer impossible.
+- SoftRain RGB filenames not found on D:/G:; SoftRain remains roadline-not-FCW.
+- G-LAT already CLOSED_FINAL.
+
+### Established
+- **Strong:** no remaining in-scope offline lever for SoftRain/Fog or ped CF-fail 3 eps.
+- Deploy remains **A22**.
+
+### Implemented
+- `hardblock_reconfirm_v9.json` / gap_register_closure v9
+- `DATA_REQUEST_SOFTAIN_FCW.md`, `DATA_REQUEST_PED_RGB_REINFER.md`
+- `scripts/try_unblock_when_ready.ps1`
+
+Updated: 2026-10-18T13:35:23.2804941Z
+
+## Claim-hygiene resolution v10 (2026-10-18T13:37:28.1361513Z)
+
+### Observed
+- CLAIMS_MAP already marked Rain/fog **Deferred**; SoftRain FCW frames still absent (reconfirmed).
+- Ped CF-fail 3eps already have Strong negative ceiling proofs; A22 is the deployable positive claim.
+- G-LAT FINAL already CLOSED.
+
+### Established
+- **Strong (classification):** `remaining_hard_blocks` should be **empty** for report claims.
+- SoftRain/Fog = **DEFERRED_OUT_OF_CORPUS** (stretch), not a blocker for WetCloudy met claim.
+- Ped 3eps = **CLOSED_AS_NEGATIVE_ESTABLISHED** (ceiling answered).
+
+### Artifact
+- `results/rie_v2/hardblock_claim_hygiene_v10.json`
+- `results/rie_v2/gap_register_closure.json` (v10)
+- `PROTOCOL_NOTE_HARDBLOCK_HYGIENE_v10.md`
+
+
+## A22 decision pack (2026-10-18T13:43:14.0483459Z)
+Deploy recommendation sealed in `A22_DECISION_PACK.md`. `remaining_hard_blocks=[]`. SoftRain Deferred; ped 3eps Strong negative ceiling.

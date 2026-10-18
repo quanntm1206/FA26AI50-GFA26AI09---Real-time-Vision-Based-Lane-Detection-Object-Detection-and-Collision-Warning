@@ -1,0 +1,188 @@
+{
+  "schema": "hardblock-reconfirm-v9",
+  "utc": "2026-10-18T13:35:20.102115+00:00",
+  "question": "Any remaining in-scope offline lever for G-WX SoftRain/Fog or G-PED ep006/014/015?",
+  "gaps": {
+    "G-LAT_FINAL": {
+      "status": "CLOSED_FINAL",
+      "stamp": "results/rie_v2/latency_status_FINAL_v1.json",
+      "p50_ms": 10.93,
+      "graphics_lock_mhz": 3105
+    },
+    "G-WX_rain_fog": {
+      "status": "HARD_BLOCKED",
+      "softrain_local": [
+        {
+          "path": "D:\\adas_rtx4060\\in_mirror\\u2_town05_soft_rain_sunset_capture_20261001_1820",
+          "schema": "quan-carla-roadline-depth-dynamic-v2",
+          "weather": "SoftRainSunset",
+          "modality": "roadline_depth_NOT_fcw",
+          "frames_jsonl": false,
+          "n_png": 0,
+          "sample_filenames": [
+            "right__cross__000_rgb.png",
+            "right__cross__000_roadline_mask.png",
+            "right__cross__000_depth.npz",
+            "right__cross__000_semantic_tags.png"
+          ],
+          "filename_search_on_D_and_G": "empty"
+        },
+        {
+          "path": "D:\\adas_rtx4060\\in_mirror\\w3_town05_road37_soft_rain_capture_20261001_2320",
+          "schema": "quan-carla-roadline-depth-dynamic-v2",
+          "weather": "SoftRainSunset",
+          "modality": "roadline_depth_NOT_fcw",
+          "frames_jsonl": false,
+          "n_png": 0,
+          "sample_filenames": [
+            "right__cross__000_rgb.png",
+            "right__cross__000_roadline_mask.png",
+            "right__cross__000_depth.npz",
+            "right__cross__000_semantic_tags.png"
+          ],
+          "filename_search_on_D_and_G": "empty"
+        },
+        {
+          "path": "D:\\adas_rtx4060\\in_mirror\\x3_town05_road9_soft_rain_capture_20261001_0340",
+          "schema": "quan-carla-roadline-depth-dynamic-v2",
+          "weather": "SoftRainSunset",
+          "modality": "roadline_depth_NOT_fcw",
+          "frames_jsonl": false,
+          "n_png": 0,
+          "sample_filenames": [
+            "right__cross__000_rgb.png",
+            "right__cross__000_roadline_mask.png",
+            "right__cross__000_depth.npz",
+            "right__cross__000_semantic_tags.png"
+          ],
+          "filename_search_on_D_and_G": "empty"
+        }
+      ],
+      "fcw_optional_weathers": [
+        "ClearNoon",
+        "WetCloudyNoon"
+      ],
+      "wetcloudy_met_proxy": "ESTABLISHED (sensitivity_met_wetcloudy_v1.json)",
+      "near_wheel_WetCloudySunset_usable_for_FCW_TTC": false,
+      "reason": "No SoftRain/Fog FCW frames.jsonl; SoftRain in_mirror is roadline report-only; RGB filenames not recoverably on disk"
+    },
+    "G-PED_cf_fail_3eps": {
+      "status": "HARD_BLOCKED_STRONG",
+      "episodes": {
+        "ep006": {
+          "first_person_det_t_s": 6.4,
+          "label_counts": {
+            "traffic sign": 38,
+            "car": 2,
+            "pedestrian": 13
+          },
+          "n_dets_before_person": 40,
+          "pre_person_labels": {
+            "traffic sign": 38,
+            "car": 2
+          },
+          "gt_phase_transitions": [
+            {
+              "t_s": 0.0,
+              "phase": "approach",
+              "gt_gap_m": 57.88426863094462,
+              "ped_lateral_m": 2.591172972504097
+            },
+            {
+              "t_s": 5.6000000000000005,
+              "phase": "cross",
+              "gt_gap_m": 20.57706495187499,
+              "ped_lateral_m": 3.984642092531473
+            }
+          ],
+          "gt_cross_t_s": 5.6000000000000005,
+          "detection_lag_vs_gt_cross_s": 0.7999999999999998,
+          "misclassified_pedestrian_hypothesis": "REJECTED \u2014 pre-person dets are traffic sign/car only; no person-sized proxy",
+          "rgb_frames_dir_present": false,
+          "pass2_frame_file_refs_exist_on_disk": false
+        },
+        "ep014": {
+          "first_person_det_t_s": 5.2,
+          "label_counts": {
+            "traffic sign": 34,
+            "car": 2,
+            "pedestrian": 6
+          },
+          "n_dets_before_person": 36,
+          "pre_person_labels": {
+            "traffic sign": 34,
+            "car": 2
+          },
+          "gt_phase_transitions": [
+            {
+              "t_s": 0.0,
+              "phase": "approach",
+              "gt_gap_m": 57.88426863094462,
+              "ped_lateral_m": 2.591172972504097
+            },
+            {
+              "t_s": 3.1,
+              "phase": "cross",
+              "gt_gap_m": 36.30996904981208,
+              "ped_lateral_m": 4.038834016057736
+            }
+          ],
+          "gt_cross_t_s": 3.1,
+          "detection_lag_vs_gt_cross_s": 2.1,
+          "misclassified_pedestrian_hypothesis": "REJECTED \u2014 pre-person dets are traffic sign/car only; no person-sized proxy",
+          "rgb_frames_dir_present": false,
+          "pass2_frame_file_refs_exist_on_disk": false
+        },
+        "ep015": {
+          "first_person_det_t_s": 4.3,
+          "label_counts": {
+            "traffic sign": 27,
+            "car": 1,
+            "pedestrian": 14
+          },
+          "n_dets_before_person": 28,
+          "pre_person_labels": {
+            "traffic sign": 27,
+            "car": 1
+          },
+          "gt_phase_transitions": [
+            {
+              "t_s": 0.0,
+              "phase": "approach",
+              "gt_gap_m": 57.72133271619744,
+              "ped_lateral_m": 2.593063127047923
+            },
+            {
+              "t_s": 3.1,
+              "phase": "cross",
+              "gt_gap_m": 36.14773048072457,
+              "ped_lateral_m": 4.0114977941736925
+            }
+          ],
+          "gt_cross_t_s": 3.1,
+          "detection_lag_vs_gt_cross_s": 1.1999999999999997,
+          "misclassified_pedestrian_hypothesis": "REJECTED \u2014 pre-person dets are traffic sign/car only; no person-sized proxy",
+          "rgb_frames_dir_present": false,
+          "pass2_frame_file_refs_exist_on_disk": false
+        }
+      },
+      "tested_levers_negative": [
+        "conf_threshold_down_to_0.01 (v8)",
+        "size_prior / A22 stack still CF_FAIL",
+        "misclassified-as-person proxy from traffic-sign/car pre-dets (v9)",
+        "corridor assignments before person track (empty)",
+        "RGB re-infer (frames/ missing despite pass2 frame_file refs)"
+      ],
+      "requires": [
+        "earlier detector (new weights or RGB re-infer with stronger model)",
+        "OR protocol reaction_s<=1.0 for ep006 only (ep014/015 still need earlier det)"
+      ]
+    }
+  },
+  "overall": "NO_OPEN_IN_SCOPE_LEVERS",
+  "remaining_hard_blocks": [
+    "G-WX_rain_fog",
+    "G-PED_cf_fail_3eps"
+  ],
+  "deployable_stack": "A22"
+}

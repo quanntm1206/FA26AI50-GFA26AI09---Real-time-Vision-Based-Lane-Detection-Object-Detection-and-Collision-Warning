@@ -1,38 +1,28 @@
-# Section 4.11 draft — Matched-FA TTC proof (A0–A5)
+﻿# §4.11 TTC / FCW proof draft (exp/ttc-proof)
 
-Draft locked from real crash_v2 results on RTX 4060.  
-Source pack: `decision_pack_v1.json` / AFK6 artifacts.  
-Updated: 2026-10-18T10:30:28.484161+00:00
+Updated: 2026-10-18T13:43:14.0483459Z
 
-## Question
-Does scale-TTC (E4 / arm A4) improve crash avoidance vs no-system (A0) and simple baselines (A1 distance, A2 headway) at matched false-alarm operating point?
+## Deploy recommendation
+**A22** (sparse late-only size-prior + thr_size=5 on PED-gated stack).  
+Canonical: [A22_DECISION_PACK.md](A22_DECISION_PACK.md) + esults/rie_v2/a22_decision_pack_v1.json.
 
-## Established results
-- Test-once n=50 (highway 34 + ped pack 16); protocol lists ped_test_n=14 (disclose; see ped_test_n16_vs_protocol14).
-- Avoid rates (Clopper in decision pack): A0=0.48, A1=0.28, A2=0.28, A3_E1=0.24, A3_E3=0.34, **A4=0.70**, A5=0.86.
-- **C3** A4>A0: True (McNemar).
-- **C4** A4≥A1,A2 Holm: True (adj p≈3.89e-05).
-- Sensitivity τ×brake grid: A4 advantage sign holds (`sensitivity_real_v1.json`).
-- FA A4: 2.05/10min (Poisson CI95 0.75–4.45).
+| Metric | Value | Strength |
+|---|---|---|
+| Ped14 avoid A22 vs A4 | 0.786 vs 0.571 (11/14 vs 8/14) | **Moderate** (McNemar p=0.25) |
+| Help/hurt vs A4 | 3 / 0 | Moderate |
+| Highway/FA sandwich | identity to A4 (gates pass) | Moderate–Strong identity |
+| ep006/014/015 offline save | impossible under reaction=1.2 | **Strong negative** |
+| Latency yolov10s FINAL | p50=10.93 ms, lock=3105 MHz | Established |
+| SoftRain/Fog FCW | Deferred (no FCW frames) | Deferred |
+| Gap register | `remaining_hard_blocks=[]` | hygiene v10 |
 
-## Per-split (critical disclose)
-| Arm | Highway n=34 | Ped n=16 |
-|---|---:|---:|
-| A0 | 0.412 | 0.625 |
-| A4 | **0.735** | 0.625 |
-| A5 | 0.794 | 1.000 |
+## Do not claim
+- SoftRain/Fog sensitivity Established
+- Ped 14/14 under offline FCW
+- A22 Strong (n small; p=0.25)
 
-A4 gains are **highway-only** in this pack; on ped, A4=A0.
-
-## Semantics
-- **A0 “avoided”** = analytic `predict_outcome(t_warn=None)` using pass-1 gap≤0.5 m kinematics — not a braking oracle.
-- A4 = frozen E4 scale-TTC rule (threshold 3.5 s, lane+corridor-strict).
-- E3 AbsRel ~3.1 on capture_fcw_v2 is **not reportable** as accuracy (`c1_e3_audit_v1`); cite E4 AbsRel~0.62 / F1@3.5s instead.
-
-## Caveats
-- Ped pack n=16 vs locked score2 ped n=14 (ep012/ep013 50kmh_0010 absent from score2).
-- Do not retune thresholds after seeing test-once.
-- Latency detector stamp remains separate (NOT_FINAL until clocks locked).
-
-## Pointers
-- `results/decision_pack_v1.json`, `CLAIMS_MAP.md`, `BRANCH_README.md`
+## Evidence index
+- Hygiene: `PROTOCOL_NOTE_HARDBLOCK_HYGIENE_v10.md`, `results/rie_v2/hardblock_claim_hygiene_v10.json`
+- Ceiling: `ped_cf_fail_hardblock_proof.json`
+- FINAL: `results/rie_v2/latency_status_FINAL_v1.json`
+- Design/plan: `DESIGN_seal_a22_pack_2026-10-18.md`, `PLAN_seal_a22_pack_2026-10-18.md`

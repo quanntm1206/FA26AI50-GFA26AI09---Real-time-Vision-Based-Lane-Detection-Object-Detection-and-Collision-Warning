@@ -1,0 +1,35 @@
+﻿{
+    "schema":  "try-unblock-when-ready-v2",
+    "utc":  "2026-10-18T13:39:13.9393718Z",
+    "note":  "Report hard-blocks empty (v10). This script only activates DEFERRED STRETCH data drops.",
+    "remaining_hard_blocks":  [
+
+                              ],
+    "actions":  [
+                    {
+                        "hits":  [
+
+                                 ],
+                        "ready":  false,
+                        "gap":  "G-WX_SoftRain_Fog",
+                        "class":  "DEFERRED_STRETCH",
+                        "see":  "DATA_REQUEST_SOFTAIN_FCW.md"
+                    },
+                    {
+                        "gap":  "G-PED_cf_fail_3eps",
+                        "class":  "NEGATIVE_CEILING_ESTABLISHED",
+                        "hits":  [
+
+                                 ],
+                        "see":  "DATA_REQUEST_PED_RGB_REINFER.md",
+                        "stretch_rgb_ready":  false,
+                        "deploy":  "A22"
+                    },
+                    {
+                        "stamp":  "D:\\wt_ttc_proof\\docs\\reports\\Task2_Report_charts\\ch5_assets\\t3_ttc_proof\\results\\rie_v2\\latency_status_FINAL_v1.json",
+                        "ready":  true,
+                        "gap":  "G-LAT_FINAL",
+                        "class":  "CLOSED_FINAL"
+                    }
+                ]
+}

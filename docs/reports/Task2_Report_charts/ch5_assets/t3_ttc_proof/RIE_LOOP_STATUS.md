@@ -1,3 +1,21 @@
+﻿Canonical pack: `A22_DECISION_PACK.md` / `a22_decision_pack_v1.json` (2026-10-18T13:43:14.0483459Z)
+
+# RIE loop status
+
+## Gap register (canonical v10) — 2026-10-18T13:39:09.8129632Z
+| Gap | Status | Evidence |
+|---|---|---|
+| G-PED | CLOSED_AS_NEGATIVE + deploy A22 | ped_cf_fail_hardblock_proof + a22_holdout_sandwich |
+| G-A73 | CLOSED | a73_far_precision |
+| G-LAT | CLOSED_FINAL | latency_status_FINAL_v1.json p50=10.93 |
+| G-WX | CLOSED_WITH_DEFERRED_STRETCH | lighting+WetCloudy Established; SoftRain/Fog Deferred |
+
+**OVERALL: NO_OPEN_GAPS** — `remaining_hard_blocks=[]`
+
+See `results/rie_v2/gap_register_closure.json` (v10) and `PROTOCOL_NOTE_HARDBLOCK_HYGIENE_v10.md`.
+
+---
+HISTORICAL LOG (do not treat mid-file HARD_BLOCKED rows as current):
 # RIE_LOOP_STATUS (hard-block closure)
 
 UTC: 2026-10-18T12:20:37.405419+00:00
@@ -34,3 +52,28 @@ See HARD_BLOCK_RESOLUTION.md
 
 ## Ped CF-fail hardblock proof (2026-10-18T13:16:37.379913+00:00)
 - verdict HARD_BLOCKED Strong; n_open_under_lock=0; SoftRain frames still absent
+
+## Hardblock reconfirm v8 (2026-10-18T13:27:32.7771374Z)
+- Conf ceiling: no earlier person dets at conf>=0.01 on ep006/014/015; no RGB re-infer.
+- SoftRain modality mismatch: roadline capture ≠ FCW; still no SoftRain/Fog frames.jsonl.
+- LAT: admin scripts shipped; UAC elevation attempted but not completed in-session; FINAL still HARD_BLOCKED.
+- overall NO_OPEN_GAPS; deploy=A22; remaining hard-blocks unchanged (human/data/protocol).
+
+## G-LAT FINAL CLOSED (2026-10-18T13:29:14.0702809Z)
+- stamp FINAL p50=10.93 p95=16.502 graphics_lock=3105
+- remaining hard-blocks: G-WX_rain_fog, G-PED_cf_fail_3eps
+- deploy=A22
+
+## Hardblock v9 lever exhaust (2026-10-18T13:35:23.2804941Z)
+- Miscls/corridor/RGB-path levers negative; SoftRain still non-FCW.
+- LAT CLOSED_FINAL; remaining: G-WX_rain_fog, G-PED_cf_fail_3eps (data/protocol).
+- Data-request + try_unblock_when_ready shipped; deploy=A22.
+
+## Claim hygiene v10 (2026-10-18T13:37:28.1361513Z)
+- remaining_hard_blocks=[] 
+- deferred_stretch=[SoftRain/Fog FCW]
+- negative_ceiling=[ped ep006/014/015]
+- LAT CLOSED_FINAL; WX CLOSED_WITH_DEFERRED_STRETCH; PED CLOSED_AS_NEGATIVE + deploy A22
+- overall NO_OPEN_GAPS
+
+

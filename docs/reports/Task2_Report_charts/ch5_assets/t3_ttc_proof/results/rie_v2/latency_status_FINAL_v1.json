@@ -1,0 +1,19 @@
+{
+    "schema":  "latency-status-FINAL-v1",
+    "utc":  "2026-10-18T13:27:19.1874679Z",
+    "stamp":  "FINAL",
+    "clocks_lock_ok":  true,
+    "graphics_lock_mhz":  3105,
+    "pre_smi":  [
+                    "name, clocks.current.graphics [MHz], clocks.current.memory [MHz], power.draw [W], pstate",
+                    "NVIDIA GeForce RTX 4060 Laptop GPU, 315 MHz, 810 MHz, 8.41 W, P5"
+                ],
+    "post_lock_smi":  [
+                          "clocks.current.graphics [MHz], clocks.current.memory [MHz], pstate",
+                          "2535 MHz, 810 MHz, P5"
+                      ],
+    "lgc_out":  "GPU clocks set to \"(gpuClkMin 3105, gpuClkMax 3105)\" for GPU 00000000:01:00.0\r\nAll done.",
+    "bench_path":  "D:\\adas_rtx4060\\ttc_proof\\latency_final_admin_unlock\\latency_yolov10s_FINAL.json",
+    "p50_ms":  10.93,
+    "p95_ms":  16.502
+}

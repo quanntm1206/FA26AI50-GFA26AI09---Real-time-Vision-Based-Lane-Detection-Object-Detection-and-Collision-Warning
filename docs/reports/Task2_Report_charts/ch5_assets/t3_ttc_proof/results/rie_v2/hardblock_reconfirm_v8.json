@@ -1,0 +1,141 @@
+{
+  "schema": "hardblock-reconfirm-v8",
+  "utc": "2026-10-18T13:25:27.177038+00:00",
+  "gaps": {
+    "G-PED_cf_fail_3eps": {
+      "status": "HARD_BLOCKED_STRONG",
+      "new_evidence": "conf_threshold_ceiling",
+      "episodes": {
+        "ep006": {
+          "n_person_dets": 13,
+          "first_person_t_s": 6.4,
+          "min_conf": 0.2878,
+          "by_conf_thr": {
+            "0.01": {
+              "first_t_s": 6.4,
+              "n": 13
+            },
+            "0.1": {
+              "first_t_s": 6.4,
+              "n": 13
+            },
+            "0.25": {
+              "first_t_s": 6.4,
+              "n": 13
+            },
+            "0.35": {
+              "first_t_s": 6.5,
+              "n": 12
+            },
+            "0.5": {
+              "first_t_s": 6.5,
+              "n": 12
+            }
+          },
+          "earlier_det_if_lower_conf": false,
+          "rgb_on_disk": false
+        },
+        "ep014": {
+          "n_person_dets": 6,
+          "first_person_t_s": 5.2,
+          "min_conf": 0.457,
+          "by_conf_thr": {
+            "0.01": {
+              "first_t_s": 5.2,
+              "n": 6
+            },
+            "0.1": {
+              "first_t_s": 5.2,
+              "n": 6
+            },
+            "0.25": {
+              "first_t_s": 5.2,
+              "n": 6
+            },
+            "0.35": {
+              "first_t_s": 5.2,
+              "n": 6
+            },
+            "0.5": {
+              "first_t_s": 5.2,
+              "n": 5
+            }
+          },
+          "earlier_det_if_lower_conf": false,
+          "rgb_on_disk": false
+        },
+        "ep015": {
+          "n_person_dets": 14,
+          "first_person_t_s": 4.3,
+          "min_conf": 0.2659,
+          "by_conf_thr": {
+            "0.01": {
+              "first_t_s": 4.3,
+              "n": 14
+            },
+            "0.1": {
+              "first_t_s": 4.3,
+              "n": 14
+            },
+            "0.25": {
+              "first_t_s": 4.3,
+              "n": 14
+            },
+            "0.35": {
+              "first_t_s": 4.3,
+              "n": 13
+            },
+            "0.5": {
+              "first_t_s": 4.3,
+              "n": 12
+            }
+          },
+          "earlier_det_if_lower_conf": false,
+          "rgb_on_disk": false
+        }
+      },
+      "interpretation": "Lowering confidence threshold does not move first person detection earlier; no RGB on disk for re-infer; protocol reaction/detector still required."
+    },
+    "G-WX_rain_fog": {
+      "status": "HARD_BLOCKED",
+      "softrain_local": [
+        {
+          "path": "D:\\adas_rtx4060\\in_mirror\\u2_town05_soft_rain_sunset_capture_20261001_1820",
+          "schema": "quan-carla-roadline-depth-dynamic-v2",
+          "weather": "SoftRainSunset",
+          "modality": "roadline_depth_NOT_fcw",
+          "frames_jsonl": false
+        },
+        {
+          "path": "D:\\adas_rtx4060\\in_mirror\\w3_town05_road37_soft_rain_capture_20261001_2320",
+          "schema": "quan-carla-roadline-depth-dynamic-v2",
+          "weather": "SoftRainSunset",
+          "modality": "roadline_depth_NOT_fcw",
+          "frames_jsonl": false
+        },
+        {
+          "path": "D:\\adas_rtx4060\\in_mirror\\x3_town05_road9_soft_rain_capture_20261001_0340",
+          "schema": "quan-carla-roadline-depth-dynamic-v2",
+          "weather": "SoftRainSunset",
+          "modality": "roadline_depth_NOT_fcw",
+          "frames_jsonl": false
+        }
+      ],
+      "fcw_optional_weathers_present": [
+        "ClearNoon",
+        "WetCloudyNoon"
+      ],
+      "fcw_softrain_fog_present": false,
+      "drive_G_ADAS_softrain_dirs": 0,
+      "interpretation": "SoftRain in_mirror is quan-carla roadline capture (report-only hashes); wrong modality for FCW met-weather sensitivity. No SoftRain/Fog FCW frames on disk or Drive scan."
+    },
+    "G-LAT_FINAL": {
+      "status": "HARD_BLOCKED_FINAL",
+      "is_admin": false,
+      "lgc_attempt_rc": 4,
+      "lgc_stderr": "The current user does not have permission to change clocks for GPU 00000000:01:00.0.\nTerminating early due to previous errors.\n",
+      "prior_partial_final_note": "latency_final_rtx4060_20261017 clocks were 210MHz PARTIAL_FINAL_OBJECT_ONLY \u2014 not protocol FINAL",
+      "operational_p50_ms": 10.137
+    }
+  }
+}

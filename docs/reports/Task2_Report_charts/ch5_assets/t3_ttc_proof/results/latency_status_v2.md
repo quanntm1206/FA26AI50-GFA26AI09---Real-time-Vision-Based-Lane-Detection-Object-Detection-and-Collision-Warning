@@ -1,8 +1,8 @@
-# Latency status v2 (Day4)
+﻿# Latency status (FINAL)
 
-- Stamp: **NOT_FINAL**
-- clocks_lock_ok: False
-- Msg: The current user does not have permission to change clocks for GPU 00000000:01:00.0.
-Terminating early due to previous errors.
-- DeepOcSort DQO fail cross-link: exp/tracking-p2
-- UTC: 2026-10-18T10:35:52.370906+00:00
+- Stamp: **FINAL**
+- clocks_lock_ok: True
+- graphics_lock_mhz: 3105
+- yolov10s total p50: 10.93 ms (p95 16.502)
+- Evidence: `results/rie_v2/latency_status_FINAL_v1.json`
+- Bench: `D:\adas_rtx4060\ttc_proof\latency_final_admin_unlock\latency_yolov10s_FINAL.json`
