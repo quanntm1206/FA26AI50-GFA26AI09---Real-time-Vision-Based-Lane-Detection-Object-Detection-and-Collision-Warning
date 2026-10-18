@@ -96,3 +96,85 @@ def bootstrap_mean(values: Sequence[float], n_boot: int = 10000, seed: int = 17)
         means.append(float(np.mean(rng.choice(x, size=x.size, replace=True))))
     lo, hi = np.percentile(means, [2.5, 97.5])
     return {"mean": float(np.mean(x)), "ci95": [float(lo), float(hi)]}
+
+
+def mcnemar_power_sim(
+    n: int,
+    p01: float,
+    p10: float,
+    *,
+    alpha: float = 0.05,
+    n_sims: int = 2000,
+    seed: int = 17,
+) -> dict:
+    """Monte-Carlo power of exact two-sided McNemar at sample size n.
+
+    Each trial draws discordant counts from Multinomial with cell probs
+    (p01, p10, 1-p01-p10) then runs mcnemar_exact. Power = fraction with
+    p_value < alpha. Used for planning only (not decision rule).
+    """
+    if p01 < 0 or p10 < 0 or p01 + p10 > 1:
+        raise ValueError("need p01>=0, p10>=0, p01+p10<=1")
+    rng = np.random.default_rng(seed)
+    p_agree = 1.0 - p01 - p10
+    hits = 0
+    for _ in range(int(n_sims)):
+        n01, n10, _ = rng.multinomial(int(n), [p01, p10, p_agree])
+        p = mcnemar_exact(int(n01), int(n10))["p_value"]
+        if p < alpha:
+            hits += 1
+    return {
+        "n": int(n),
+        "p01": float(p01),
+        "p10": float(p10),
+        "alpha": float(alpha),
+        "n_sims": int(n_sims),
+        "power": hits / float(n_sims),
+    }
+
+
+def power_curve_matched_fa(
+    ns: Sequence[int] | None = None,
+    *,
+    effect_discordant: float = 0.25,
+    noise_discordant: float = 0.05,
+    alpha: float = 0.05,
+    n_sims: int = 1500,
+    seed: int = 17,
+    n_holm: int = 5,
+) -> dict:
+    """Power curve for A4 vs weaker arm under matched-FA planning assumptions.
+
+    Models discordant mass concentrated as A4-correct / other-fail (p10)
+    vs reverse (p01=noise). Also reports Holm-adjusted alpha = alpha/n_holm
+    as a conservative multi-arm planning bound.
+    """
+    if ns is None:
+        ns = [12, 24, 34, 48, 64, 96]
+    curves = []
+    for n in ns:
+        raw = mcnemar_power_sim(
+            int(n), noise_discordant, effect_discordant,
+            alpha=alpha, n_sims=n_sims, seed=seed,
+        )
+        holm_alpha = alpha / max(1, int(n_holm))
+        adj = mcnemar_power_sim(
+            int(n), noise_discordant, effect_discordant,
+            alpha=holm_alpha, n_sims=n_sims, seed=seed + 1,
+        )
+        curves.append({
+            "n": int(n),
+            "power_alpha": raw["power"],
+            "power_holm_bound": adj["power"],
+            "holm_alpha": holm_alpha,
+        })
+    return {
+        "schema": "ttc-proof-power-curve-v1",
+        "effect_discordant_p10": float(effect_discordant),
+        "noise_discordant_p01": float(noise_discordant),
+        "alpha": float(alpha),
+        "n_holm_comparisons": int(n_holm),
+        "n_sims": int(n_sims),
+        "seed": int(seed),
+        "curve": curves,
+    }

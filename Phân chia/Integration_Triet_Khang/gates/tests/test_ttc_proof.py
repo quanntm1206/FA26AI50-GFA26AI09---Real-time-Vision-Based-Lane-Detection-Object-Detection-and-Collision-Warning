@@ -16,7 +16,7 @@ for p in (str(EXP), str(RT), str(ROOT / "machine")):
 
 from ttc_proof.fixtures import make_approach_episode, make_follow_episode, build_synthetic_dataset
 from ttc_proof.rules import first_warning, onsets
-from ttc_proof.stats import clopper_pearson, holm, mcnemar_exact, paired_binary_mcnemar
+from ttc_proof.stats import clopper_pearson, holm, mcnemar_exact, paired_binary_mcnemar, mcnemar_power_sim, power_curve_matched_fa
 
 
 def test_mcnemar_six_of_six():
@@ -91,3 +91,16 @@ def test_paired_mcnemar_wrapper():
     b = [True, False, False, True, False, True]
     r = paired_binary_mcnemar(a, b)
     assert r["n_discordant"] == 3
+
+
+def test_mcnemar_power_increases_with_n():
+    small = mcnemar_power_sim(12, 0.05, 0.25, n_sims=400, seed=17)
+    large = mcnemar_power_sim(64, 0.05, 0.25, n_sims=400, seed=17)
+    assert large['power'] >= small['power']
+
+
+def test_power_curve_schema():
+    doc = power_curve_matched_fa(ns=[12, 34], n_sims=200, seed=3)
+    assert doc['schema'] == 'ttc-proof-power-curve-v1'
+    assert len(doc['curve']) == 2
+    assert doc['curve'][1]['n'] == 34

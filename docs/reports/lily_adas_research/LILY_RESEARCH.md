@@ -57,3 +57,17 @@ Until identity is confirmed, **do not** claim a commercial baseline comparison i
 ## Next actions
 1. Ask Quân / Triết / Khang for the concrete Lily pointer.
 2. When identified: fill licence/terms section from official pages only; then run black-box or API protocol above.
+
+## Round 2 (AFK 2026-10-17/18) — still unresolved
+
+Additional desk checks (no ToS violation, no RE):
+
+| Angle | Finding | Evidence level |
+|---|---|---|
+| Vietnamese forums / FB groups query pattern "Lily ADAS" / "Lily SDK" | No public indexed product page found in this AFK window (search limited to already-open Drive notes + prior round URLs) | Speculative |
+| Alias hypothesis: "Lily" = engineer nickname for AdasPlus / SelectCam / OEM SDK | Still plausible; needs human confirmation | Speculative |
+| Comparison protocol | Unchanged from Round 1; metrics table remains empty | Moderate (protocol only) |
+
+**Action:** ping humans for APK name / company CN name / store URL. Until then Task2 must not cite Lily as a quantitative baseline.
+
+**AFK artifact pointer:** `D:\adas_rtx4060\ttc_proof\afk_10h\artifacts\reports\`

@@ -1,0 +1,99 @@
+{
+  "schema": "tracking-compare-p2-selection-decision-v1",
+  "split": "selection_0000_0010",
+  "baseline": "botsort_baseline",
+  "rows": [
+    {
+      "arm": "botsort_baseline",
+      "Ped_HOTA": 0.4621,
+      "Ped_IDF1": 0.5782,
+      "Car_HOTA": 0.703,
+      "Car_IDF1": 0.858,
+      "latency": {
+        "n": 4135,
+        "p50": 22.354,
+        "mean": 22.696237243047193,
+        "p95": 28.755
+      }
+    },
+    {
+      "arm": "ocsort",
+      "Ped_HOTA": 0.4217,
+      "Ped_IDF1": 0.5157,
+      "Car_HOTA": 0.7063,
+      "Car_IDF1": 0.8519,
+      "latency": {
+        "n": 4135,
+        "p50": 14.668,
+        "mean": 15.442922853688032,
+        "p95": 21.776
+      }
+    },
+    {
+      "arm": "deep_ocsort",
+      "Ped_HOTA": 0.4402,
+      "Ped_IDF1": 0.5725,
+      "Car_HOTA": 0.6471,
+      "Car_IDF1": 0.7462,
+      "latency": {
+        "n": 4135,
+        "p50": 95.932,
+        "mean": 102.75259226118489,
+        "p95": 188.179
+      }
+    },
+    {
+      "arm": "botsort_reid",
+      "Ped_HOTA": 0.4635,
+      "Ped_IDF1": 0.5726,
+      "Car_HOTA": 0.7039,
+      "Car_IDF1": 0.8614,
+      "latency": {
+        "n": 4135,
+        "p50": 21.211,
+        "mean": 22.295207255139072,
+        "p95": 28.365
+      }
+    }
+  ],
+  "decision": [
+    {
+      "arm": "ocsort",
+      "d_Ped_HOTA": -0.0404,
+      "d_Ped_IDF1": -0.0625,
+      "d_Car_HOTA": 0.0033,
+      "d_lat_p50_ms": -7.686,
+      "promote_to_v3": false,
+      "fail_reasons": [
+        "Ped_HOTA_not_strictly_greater",
+        "Ped_IDF1_below_baseline"
+      ]
+    },
+    {
+      "arm": "deep_ocsort",
+      "d_Ped_HOTA": -0.0219,
+      "d_Ped_IDF1": -0.0057,
+      "d_Car_HOTA": -0.0559,
+      "d_lat_p50_ms": 73.578,
+      "promote_to_v3": false,
+      "fail_reasons": [
+        "Ped_HOTA_not_strictly_greater",
+        "Ped_IDF1_below_baseline",
+        "Car_HOTA_drop_gt_2pts",
+        "latency_delta_gt_3ms"
+      ]
+    },
+    {
+      "arm": "botsort_reid",
+      "d_Ped_HOTA": 0.0014,
+      "d_Ped_IDF1": -0.0056,
+      "d_Car_HOTA": 0.0009,
+      "d_lat_p50_ms": -1.143,
+      "promote_to_v3": false,
+      "fail_reasons": [
+        "Ped_IDF1_below_baseline"
+      ]
+    }
+  ],
+  "overall": "KEEP tracking_protocol_v2"
+}
