@@ -1,0 +1,32 @@
+{
+  "schema": "ep006-mechanism-decision-pack-v1",
+  "utc": "2026-10-18T16:04:51Z",
+  "question": "After ep006 mechanism trace, seal residual or ship A24?",
+  "verdict": "EP006_MECHANISM_RESOLVED_SEAL_RESIDUAL_KEEP_A22",
+  "deploy_stack": "A22",
+  "reaction_s": 1.2,
+  "brake": 1.0,
+  "A24": false,
+  "A24_reason": "No single-knob mechanism; H3 timing/band residual",
+  "ep006": {
+    "status": "Established_residual_miss",
+    "mechanism": "H3_ttc_band",
+    "evidence": "ep006_a22_suppress_trace_v1.json",
+    "protocol_note": "PROTOCOL_NOTE_EP006_MECHANISM.md"
+  },
+  "overlay": {
+    "name": "A22_reinfer",
+    "strength": "Moderate",
+    "sandwich_decision": "PASS_DEPLOYABLE",
+    "ped14_A22_reinfer_rate": 0.9285714285714286,
+    "note": "optional enrichment; ep014/015 help; ep006 residual"
+  },
+  "softrain": {
+    "claim": "Established",
+    "sign_holds": true,
+    "scope": "Established; out of this RIE"
+  },
+  "stop_rule_search_ped14_residual": true,
+  "cf_merge_decision": "PASS_PARTIAL",
+  "strength": "Moderate"
+}

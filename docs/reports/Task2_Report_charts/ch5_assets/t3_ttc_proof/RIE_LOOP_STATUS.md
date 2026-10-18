@@ -1,3 +1,31 @@
+﻿# RIE — ep006 mechanism resolved (2026-10-18T16:05:17Z)
+
+Overall: **EP006_MECHANISM_RESOLVED_SEAL_RESIDUAL_KEEP_A22** (deploy A22 @ 1.2)
+
+| Track | Status | Evidence |
+|---|---|---|
+| P0 ledger hygiene | DONE | CLAIMS / HARD_BLOCK (014/015 superseded; ep006 residual) |
+| P1 gate-trace | DONE | `ep006_a22_suppress_trace_v1.json` — H3 TTC band |
+| P2 fork | **P2b seal residual** (no A24) | thr_size≥8 late warn still CF-fail; A23≡A22 |
+| SoftRain | OUT_OF_SCOPE Established | prior cycle |
+| Deploy | KEEP A22 @ 1.2 | Moderate A22_reinfer optional; stop ped14 rule search |
+
+Artifacts: `results/rie_v2/ep006_a22_suppress_trace_v1.json`, `ep006_mechanism_decision_pack_v1.json`, `PROTOCOL_NOTE_EP006_MECHANISM.md`
+
+---
+# RIE — ep006 mechanism (start 2026-10-18T16:00:38Z)
+
+Overall: **EP006_MECHANISM_IN_PROGRESS_KEEP_A22** (deploy A22 @ 1.2)
+
+| Track | Status | Evidence |
+|---|---|---|
+| P0 ledger hygiene | DONE | CLAIMS_MAP / HARD_BLOCK_RESOLUTION (014/015 superseded; ep006 residual) |
+| P1 gate-trace | PENDING | ep006_a22_suppress_trace_v1 |
+| P2 fork | PENDING | A24 single-knob OR seal residual |
+| SoftRain | OUT_OF_SCOPE | Established prior cycle |
+| Deploy | KEEP A22 @ 1.2 | Moderate A22_reinfer overlay optional |
+
+---
 # RIE — post-capture CF + SoftRain met (2026-10-18T15:51:50Z)
 
 Overall: **POST_CAPTURE_COMPLETE_KEEP_A22** (deploy A22 @ 1.2)
@@ -132,5 +160,7 @@ See HARD_BLOCK_RESOLUTION.md
 - negative_ceiling=[ped ep006/014/015]
 - LAT CLOSED_FINAL; WX CLOSED_WITH_DEFERRED_STRETCH; PED CLOSED_AS_NEGATIVE + deploy A22
 - overall NO_OPEN_GAPS
+
+
 
 

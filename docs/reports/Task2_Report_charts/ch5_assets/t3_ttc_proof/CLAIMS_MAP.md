@@ -1,3 +1,28 @@
+﻿## ep006 mechanism resolved (2026-10-18T16:05:17Z)
+
+| Claim | Status | Evidence |
+|---|---|---|
+| ep006_PED A22 suppress mechanism | **Established (moderate; H3 TTC band residual)** | `ep006_a22_suppress_trace_v1.json` + `PROTOCOL_NOTE_EP006_MECHANISM.md` |
+| A24 single-knob for ep006 | **Rejected / not proposed** | thr_size raises late warn only; CF@1.2 still fails; inject gate not causal |
+| ep006 residual under A22@1.2 + reinfer | **Established residual miss** | decision pack `ep006_mechanism_decision_pack_v1.json` |
+| Stop ped14 offline rule search (this residual) | **Yes** | P2b |
+| Deploy | **A22 @ 1.2 KEEP** | A22_reinfer Moderate optional |
+
+---
+## ep006 mechanism RIE start (ledger hygiene) — 2026-10-18T16:00:38Z
+
+| Claim | Status | Evidence |
+|---|---|---|
+| Offline hardblock ep006/014/015 @1.2 (pre-reinfer tracks) | **Established (strong negative; scoped)** | `ped_cf_fail_hardblock_proof.json` — still true for sealed runtime tracks |
+| Offline hardblock ep014/015 @1.2 under reinfer overlay | **Superseded / reopened** | `ped_reinfer_cf_merge_v1.json` — CF opens @1.2 under A22 |
+| Offline hardblock ep006_PED @1.2 under reinfer overlay | **Still closed (Observed → mechanism pending)** | A22_t_warn_s=null; raw_warn@2.0 would avoid |
+| A22_reinfer overlay deploy pack | **Moderate (optional enrichment)** | `a22_reinfer_holdout_sandwich_v1.json` ped14 13/14 help=2 hurt=0 hwy/FA=A4 |
+| SoftRain/Fog met | **Established** | `sensitivity_met_softrain_v1.json` — no expansion this cycle |
+| Deploy lock | **A22 @ reaction_s=1.2** | unchanged |
+
+Notes: Do not claim Strong on overlay (regen corpus). SoftRain done this cycle. Next: ep006 A22 suppress gate-trace.
+
+---
 ## Post-capture CF + SoftRain (2026-10-18)
 
 | Claim | Status | Evidence |
@@ -103,3 +128,5 @@ ext_all_tracks_summary_v1.json)
 
 | Ped RGB ep006/014/015 gathered via CARLA 0.9.16 Town04 | **Observed (captured; schema-compatible)** | local pass2/.../frames/ + capture_report_reinfer_v1.json |
 | SoftRain/Fog FCW pack (8 eps) | **Established (met-eval done)** | optional/capture_fcw_softrain_fog/ + runtime_fcw_softrain_fog/ + sensitivity_met_softrain_v1.json |
+
+

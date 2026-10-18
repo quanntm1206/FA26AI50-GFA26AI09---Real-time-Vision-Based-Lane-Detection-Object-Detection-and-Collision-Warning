@@ -1,0 +1,327 @@
+{
+  "schema": "ep006-a22-suppress-trace-v1",
+  "utc": "2026-10-18T16:03:44Z",
+  "question": "Why does A22 emit no warn on ep006_PED under reinfer overlay while hypothetical warn@2.0s would avoid under reaction=1.2?",
+  "episode": "ep006_PED_ClearNoon_30kmh_0011",
+  "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_cf_merge_v1\\20261016T183450Z_par_ep006_PED_ClearNoon_30kmh_0011_test_ped",
+  "deploy_lock": {
+    "arm": "A22",
+    "reaction_s": 1.2,
+    "brake": 1.0
+  },
+  "frozen": {
+    "thr": 3.5,
+    "thr_size": 5.0,
+    "min_ttc": 2.2,
+    "debounce": 2,
+    "warm_s": 2.0
+  },
+  "det_stats": {
+    "n_track_frames": 82,
+    "n_ped_dets": 227,
+    "bbox_h_px": {
+      "n": 227,
+      "min": 12.447509765625,
+      "max": 297.55340576171875,
+      "mean": 26.038326582719577
+    }
+  },
+  "cf_merge_ref": {
+    "A22_t_warn_s": null,
+    "cf_at_1.2": {
+      "avoided": false,
+      "outcome": "no_warning",
+      "pred_collision": true,
+      "pred_min_gap_m": 0.4146604856716847
+    },
+    "cf_at_raw_reinfer_warn": {
+      "t_warn_s": 2.0,
+      "avoided": true,
+      "outcome": "avoided"
+    },
+    "note": "raw_reinfer_warn is hypothetical max(warm_s, first_det), not an arm onset"
+  },
+  "trace_A22": {
+    "arm": "A22",
+    "inject_mode": "arm_default_injected",
+    "inject_gate": {
+      "episode_has_person_risk": false,
+      "person_risk_late_only": null,
+      "a22_will_inject_size_prior": true,
+      "a23_always_inject": true
+    },
+    "first_warn_t_s": null,
+    "counts": {
+      "n_frames": 82,
+      "n_phase_cross": 26,
+      "n_size_prior_rows_used": 23,
+      "n_ok_k": 0,
+      "n_ttc_ge_thr_use": 16,
+      "n_ttc_lt_min_ttc": 7,
+      "n_no_ttc_on_cross_or_other": 59
+    }
+  },
+  "trace_A22_frames_sampled": [
+    {
+      "frame_id": "ep006_PED_ClearNoon_30kmh_0011_000000",
+      "t_s": 0.0,
+      "phase": "approach",
+      "ttc_k": null,
+      "thr_use": 3.5,
+      "size_prior": false,
+      "band": "no_ttc",
+      "ok_k": false,
+      "k_streak": 0,
+      "warn_fcw": false,
+      "ttc_scale_s": null,
+      "final_warn": false,
+      "rng_m": null,
+      "ego_mps": null
+    },
+    {
+      "frame_id": "ep006_PED_ClearNoon_30kmh_0011_000015",
+      "t_s": 1.5,
+      "phase": "approach",
+      "ttc_k": null,
+      "thr_use": 3.5,
+      "size_prior": false,
+      "band": "no_ttc",
+      "ok_k": false,
+      "k_streak": 0,
+      "warn_fcw": false,
+      "ttc_scale_s": null,
+      "final_warn": false,
+      "rng_m": null,
+      "ego_mps": null
+    },
+    {
+      "frame_id": "ep006_PED_ClearNoon_30kmh_0011_000020",
+      "t_s": 2.0,
+      "phase": "approach",
+      "ttc_k": null,
+      "thr_use": 3.5,
+      "size_prior": false,
+      "band": "no_ttc",
+      "ok_k": false,
+      "k_streak": 0,
+      "warn_fcw": false,
+      "ttc_scale_s": null,
+      "final_warn": false,
+      "rng_m": null,
+      "ego_mps": null
+    },
+    {
+      "frame_id": "ep006_PED_ClearNoon_30kmh_0011_000030",
+      "t_s": 3.0,
+      "phase": "approach",
+      "ttc_k": null,
+      "thr_use": 3.5,
+      "size_prior": false,
+      "band": "no_ttc",
+      "ok_k": false,
+      "k_streak": 0,
+      "warn_fcw": false,
+      "ttc_scale_s": null,
+      "final_warn": false,
+      "rng_m": null,
+      "ego_mps": null
+    },
+    {
+      "frame_id": "ep006_PED_ClearNoon_30kmh_0011_000045",
+      "t_s": 4.5,
+      "phase": "approach",
+      "ttc_k": null,
+      "thr_use": 3.5,
+      "size_prior": false,
+      "band": "no_ttc",
+      "ok_k": false,
+      "k_streak": 0,
+      "warn_fcw": false,
+      "ttc_scale_s": null,
+      "final_warn": false,
+      "rng_m": null,
+      "ego_mps": null
+    },
+    {
+      "frame_id": "ep006_PED_ClearNoon_30kmh_0011_000060",
+      "t_s": 6.0,
+      "phase": "cross",
+      "ttc_k": 0.8661075196498128,
+      "thr_use": 5.0,
+      "size_prior": true,
+      "band": "ttc_lt_min_ttc",
+      "ok_k": false,
+      "k_streak": 0,
+      "warn_fcw": false,
+      "ttc_scale_s": null,
+      "final_warn": false,
+      "rng_m": 6.9928609298463815,
+      "ego_mps": 8.07389471999245
+    },
+    {
+      "frame_id": "ep006_PED_ClearNoon_30kmh_0011_000075",
+      "t_s": 7.5,
+      "phase": "cross",
+      "ttc_k": 8.237183643112411,
+      "thr_use": 5.0,
+      "size_prior": true,
+      "band": "ttc_ge_thr_use",
+      "ok_k": false,
+      "k_streak": 0,
+      "warn_fcw": false,
+      "ttc_scale_s": null,
+      "final_warn": false,
+      "rng_m": 66.50459542192633,
+      "ego_mps": 8.073705565315967
+    },
+    {
+      "frame_id": "ep006_PED_ClearNoon_30kmh_0011_000081",
+      "t_s": 8.1,
+      "phase": "cross",
+      "ttc_k": 7.698079871730084,
+      "thr_use": 5.0,
+      "size_prior": true,
+      "band": "ttc_ge_thr_use",
+      "ok_k": false,
+      "k_streak": 0,
+      "warn_fcw": false,
+      "ttc_scale_s": null,
+      "final_warn": false,
+      "rng_m": 62.15202773966692,
+      "ego_mps": 8.073705232380076
+    }
+  ],
+  "trace_A23": {
+    "arm": "A23",
+    "inject_mode": "arm_default_injected",
+    "inject_gate": {
+      "episode_has_person_risk": false,
+      "person_risk_late_only": null,
+      "a22_will_inject_size_prior": true,
+      "a23_always_inject": true
+    },
+    "first_warn_t_s": null,
+    "counts": {
+      "n_frames": 82,
+      "n_phase_cross": 26,
+      "n_size_prior_rows_used": 23,
+      "n_ok_k": 0,
+      "n_ttc_ge_thr_use": 16,
+      "n_ttc_lt_min_ttc": 7,
+      "n_no_ttc_on_cross_or_other": 59
+    }
+  },
+  "a22_vs_a23": {
+    "A22_t_warn_s": null,
+    "A22_avoided": false,
+    "A22_outcome": "no_warning",
+    "A23_t_warn_s": null,
+    "A23_avoided": false,
+    "A23_outcome": "no_warning",
+    "opens_under_always_inject": false
+  },
+  "thr_size_counterfactual": [
+    {
+      "thr_size": 4.0,
+      "A22_t_warn_s": null,
+      "A22_avoided": false,
+      "A23_t_warn_s": null,
+      "A23_avoided": false
+    },
+    {
+      "thr_size": 4.5,
+      "A22_t_warn_s": null,
+      "A22_avoided": false,
+      "A23_t_warn_s": null,
+      "A23_avoided": false
+    },
+    {
+      "thr_size": 5.0,
+      "A22_t_warn_s": null,
+      "A22_avoided": false,
+      "A23_t_warn_s": null,
+      "A23_avoided": false
+    },
+    {
+      "thr_size": 5.5,
+      "A22_t_warn_s": null,
+      "A22_avoided": false,
+      "A23_t_warn_s": null,
+      "A23_avoided": false
+    },
+    {
+      "thr_size": 6.0,
+      "A22_t_warn_s": null,
+      "A22_avoided": false,
+      "A23_t_warn_s": null,
+      "A23_avoided": false
+    },
+    {
+      "thr_size": 7.0,
+      "A22_t_warn_s": null,
+      "A22_avoided": false,
+      "A23_t_warn_s": null,
+      "A23_avoided": false
+    },
+    {
+      "thr_size": 8.0,
+      "A22_t_warn_s": 7.0,
+      "A22_avoided": false,
+      "A23_t_warn_s": 7.0,
+      "A23_avoided": false
+    },
+    {
+      "thr_size": 10.0,
+      "A22_t_warn_s": 6.4,
+      "A22_avoided": false,
+      "A23_t_warn_s": 6.4,
+      "A23_avoided": false
+    },
+    {
+      "thr_size": 12.0,
+      "A22_t_warn_s": 6.4,
+      "A22_avoided": false,
+      "A23_t_warn_s": 6.4,
+      "A23_avoided": false
+    }
+  ],
+  "mechanism": {
+    "hypotheses": [
+      {
+        "id": "H1_thr_size",
+        "supported": "partial",
+        "note": "Many ttc_ge_thr_use but thr_size sweep did not open CF under A22"
+      },
+      {
+        "id": "H2_inject_gate",
+        "supported": false,
+        "note": "A22 injects=True; A23 does not uniquely open"
+      },
+      {
+        "id": "H3_ttc_band",
+        "supported": true,
+        "note": "No thr_size opens CF; geometry/timing residual under reaction=1.2"
+      },
+      {
+        "id": "H4_track_class",
+        "supported": false,
+        "note": "size_prior rows used on cross"
+      }
+    ],
+    "supported_true": [
+      "H3_ttc_band"
+    ],
+    "single_knob": null,
+    "decision_rule": "P2b_seal_residual_Established_miss",
+    "established_summary": "ep006_PED residual under reinfer+A22@1.2 is a geometry/timing band miss: no durable in-band size-TTC warn early enough for CF avoid at reaction=1.2."
+  },
+  "strength": "Moderate (single regen episode mechanism trace)",
+  "p2_fork": {
+    "path": "P2b_seal_residual_Established_miss",
+    "reason": "Size-prior inject fires; A22==A23 (always-inject does not uniquely open). Cross-phase size TTC is either >=thr_size=5 or <min_ttc=2.2 (n_ok_k=0). thr_size>=8 yields late warn (t~6.4-7.0) that still fails CF@1.2. Not a single-knob A24; stop ped14 offline rule search for this residual.",
+    "A24": false,
+    "deploy": "KEEP_A22@1.2",
+    "overlay": "A22_reinfer Moderate optional (ep014/015 help; ep006 residual)"
+  },
+  "utc_seal": "2026-10-18T16:04:51Z"
+}

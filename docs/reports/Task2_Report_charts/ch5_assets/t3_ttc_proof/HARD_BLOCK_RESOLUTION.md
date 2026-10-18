@@ -1,3 +1,23 @@
+﻿# Hard-block resolution — ep006 mechanism sealed (2026-10-18T16:05:17Z)
+
+| Item | Status | Notes |
+|---|---|---|
+| ep006_PED under reinfer + A22@1.2 | **CLOSED_AS_RESIDUAL_MISS (Established moderate)** | H3 geometry/timing band; no A24 |
+| Offline rule search ped14 residual | **STOPPED** | P2b |
+| Deploy | **KEEP A22 @ 1.2** | optional Moderate A22_reinfer overlay |
+
+---
+# Hard-block resolution — ep006 mechanism RIE (2026-10-18T16:00:38Z)
+
+| Item | Status | Notes |
+|---|---|---|
+| Offline ped CF hardblock (sealed tracks) | **RETAINED (scoped)** | Strong negative for pre-reinfer person tracks |
+| ep014/015 under reinfer + A22@1.2 | **SUPERSEDED / OPENED** | CF avoid; sandwich help |
+| ep006_PED under reinfer + A22@1.2 | **OPEN residual (mechanism TBD)** | no warn; not reaction retune |
+| SoftRain/Fog | **CLOSED Established** | out of scope this cycle |
+| Deploy | **KEEP A22 @ 1.2** + optional Moderate A22_reinfer overlay | |
+
+---
 # Hard-block resolution — next all-tracks (2026-10-18T14:27:12Z)
 
 ## Post-capture resolution (2026-10-18T15:51:50Z)
@@ -258,3 +278,5 @@ Updated: 2026-10-18T13:35:23.2804941Z
 
 ## A22 decision pack (2026-10-18T13:43:14.0483459Z)
 Deploy recommendation sealed in `A22_DECISION_PACK.md`. `remaining_hard_blocks=[]`. SoftRain Deferred; ped 3eps Strong negative ceiling.
+
+
