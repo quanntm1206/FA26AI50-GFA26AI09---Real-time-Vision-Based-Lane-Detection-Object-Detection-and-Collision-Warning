@@ -7,7 +7,7 @@ Continuous Day0→6 on `exp/ttc-proof` / RTX 4060.
 | 0 Report lock | DONE | 2026-10-18T10:30:28.484161+00:00 | SECTION_4_11_TTC_PROOF_DRAFT.md |
 | 1 Ped gap | DONE | 2026-10-18T10:31:51.511783+00:00 | ped_gap_failure_modes_v1.json/.md |
 | 2 A6 ped_dev | DONE | 2026-10-18T10:34:38.363361+00:00 | a6_ped_dev_explore_v1.json, PROTOCOL_NOTE_A6_DESIGN.md, rules A6/A7 |
-| 3 Holdout ped14 | PENDING | | |
+| 3 Holdout ped14 | DONE | 2026-10-18T10:35:29.745413+00:00 | a6_holdout_preregister_v1.json, a6_holdout_ped14_v1.json (A6=A4=A0=8/14; null result) |
 | 4 Latency | PENDING | | |
 | 5 Cross-branch | PENDING | | |
 | 6 PR draft | PENDING | | |

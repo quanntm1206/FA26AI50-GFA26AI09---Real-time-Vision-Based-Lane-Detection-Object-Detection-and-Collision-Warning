@@ -1,0 +1,17 @@
+{
+  "schema": "a6-holdout-preregister-v1",
+  "utc": "2026-10-18T10:35:10.728073+00:00",
+  "comparisons": [
+    "A6_vs_A0",
+    "A6_vs_A4"
+  ],
+  "arms": {
+    "A0": null,
+    "A4": 3.5,
+    "A6": 3.5,
+    "A5": null
+  },
+  "episodes": "score2_test_ped_b1.0.json per_episode list (n=14)",
+  "success_criteria_exploratory": "A6 avoid rate >= A4 and McNemar A6 vs A0 p<0.05 (two-sided) \u2014 NOT a locked protocol gate",
+  "no_retune": true
+}
