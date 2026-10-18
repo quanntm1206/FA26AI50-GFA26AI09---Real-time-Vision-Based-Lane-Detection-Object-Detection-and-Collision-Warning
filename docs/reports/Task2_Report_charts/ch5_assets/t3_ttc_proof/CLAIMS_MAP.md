@@ -16,6 +16,10 @@
 | Rain/fog weather sensitivity | **Deferred** | `sensitivity_weather_note_v1.json` |
 | Tracker P2 promote / Lily identity | **Out of branch** | `BRANCH_MAP_4060.md` |
 
+| A10 ground_contact+cross ped holdout vs A4 | **Negative / not established** | `results/rie_v1/a10_holdout_ped14.json` (A10=0.286, A4=0.571) |
+| A73 post-filter F1(D=4) reduces single-labeller FALSE/10min >=30% vs 7.33 baseline (achieved 1.000) | **Established** | `results/rie_v1/a73_filtered_score_rie.json` + `PROTOCOL_NOTE_A73_FILTER_v1.md` (post-hoc onset filter; not dual-annotator; A4 thr untouched) |
+| FINAL detector latency (RIE clocks retry) | **Hard-blocked** | `results/rie_v1/latency_blocked_rie.json` |
+
 ## Report draft
 - §4.11 narrative: [`SECTION_4_11_TTC_PROOF_DRAFT.md`](SECTION_4_11_TTC_PROOF_DRAFT.md) (Day0 roadmap, 2026-10-18T10:30:28.484161+00:00)
 

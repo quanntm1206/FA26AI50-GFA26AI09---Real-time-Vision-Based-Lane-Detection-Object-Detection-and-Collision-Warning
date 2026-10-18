@@ -1,0 +1,21 @@
+{
+  "schema": "a73-filter-research-rie-v1",
+  "utc": "2026-10-18T11:15:41.778443+00:00",
+  "n_onsets": 32,
+  "label_counts": {
+    "UNCLEAR": 10,
+    "FALSE": 22
+  },
+  "false_n": 22,
+  "far_n": 18,
+  "ttc_p50_all": 2.280500210595952,
+  "ttc_p50_far": 2.280500210595952,
+  "dur_p50_far": 1,
+  "per_clip_onsets": {
+    "20261004_082052": 25,
+    "20261004_092055": 2,
+    "20261004_124656": 5
+  },
+  "baseline_false_per_10min": 7.334555759293217,
+  "minutes_total": 29.99
+}

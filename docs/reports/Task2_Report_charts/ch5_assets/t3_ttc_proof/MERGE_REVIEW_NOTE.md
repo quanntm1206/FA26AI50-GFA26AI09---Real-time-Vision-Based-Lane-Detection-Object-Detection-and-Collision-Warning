@@ -30,3 +30,10 @@ PR draft from `exp/ttc-proof` into `object/machines-light-medium-heavy-20261003`
 - [ ] A4 thr still 3.5
 - [ ] Latency NOT_FINAL not promoted
 - [ ] Machine branches not targeted
+
+
+## RIE loop append (2026-10-18T11:16:21.193294+00:00)
+- **Established claim:** A73 post-filter F1(D<=4) FALSE/10min 7.335 → 1.000 (single-labeller post-hoc).
+- Ped A10: negative holdout (same pattern as A8); no retune.
+- Latency Track C: hard-blocked (no clock lock permission).
+- Still **do not** merge machine-1/2/3 from this PR.

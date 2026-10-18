@@ -1,0 +1,13 @@
+{
+  "schema": "latency-blocked-rie-v1",
+  "utc": "2026-10-18T11:13:20.747101+00:00",
+  "clocks_lock_attempted": true,
+  "clocks_lock_ok": false,
+  "lgc_msg": "The current user does not have permission to change clocks for GPU 00000000:01:00.0.\nTerminating early due to previous errors.",
+  "lmc_msg": "The current user does not have permission to change clocks for GPU 00000000:01:00.0.\nTerminating early due to previous errors.",
+  "nvidia_smi_pre": "name, clocks.current.graphics [MHz], clocks.current.sm [MHz], clocks.current.memory [MHz], power.draw [W]\nNVIDIA GeForce RTX 4060 Laptop GPU, 210 MHz, 210 MHz, 405 MHz, 5.76 W",
+  "nvidia_smi_post": "clocks.current.graphics [MHz], clocks.current.memory [MHz]\n210 MHz, 405 MHz",
+  "stamp": "NOT_FINAL",
+  "hard_block": true,
+  "reason": "nvidia-smi clock lock requires elevation/admin; Track C hard-blocked for RIE"
+}

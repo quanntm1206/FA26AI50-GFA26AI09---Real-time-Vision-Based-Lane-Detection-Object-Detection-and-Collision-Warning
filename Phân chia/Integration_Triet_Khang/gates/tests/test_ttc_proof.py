@@ -109,7 +109,9 @@ def test_a6_and_a7_in_arms():
     from ttc_proof.rules import ARMS
     assert "A6" in ARMS and "A7" in ARMS
     assert "A8" in ARMS and "A9" in ARMS
+    assert "A10" in ARMS
     assert "A8" in ARMS and "A9" in ARMS
+    assert "A10" in ARMS
 
 
 def test_a6_phase_gate_on_synthetic_rows(tmp_path):

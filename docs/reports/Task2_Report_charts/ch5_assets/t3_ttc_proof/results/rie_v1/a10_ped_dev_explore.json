@@ -1,0 +1,68 @@
+{
+  "schema": "a10-ped-dev-explore-v1",
+  "utc": "2026-10-18T11:14:36.507613+00:00",
+  "pool": "pass1_ped_dev",
+  "baseline_A4": {
+    "avoided": 0,
+    "rate": 0.0
+  },
+  "grid": [
+    {
+      "arm": "A10",
+      "threshold": 3.5,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A10",
+      "threshold": 4.5,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    },
+    {
+      "arm": "A10",
+      "threshold": 5.0,
+      "n": 16,
+      "avoided": 12,
+      "rate": 0.75,
+      "n_warned": 16,
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 12,
+        "n_discordant": 12,
+        "p_value": 0.00048828125
+      },
+      "help_vs_A4": 12,
+      "hurt_vs_A4": 0,
+      "net_help": 12
+    }
+  ],
+  "frozen": {
+    "arm": "A10",
+    "threshold": 3.5,
+    "selected_on": "pass1_ped_dev",
+    "rule": "max avoided, then net McNemar help vs A4, then lower thr"
+  }
+}
