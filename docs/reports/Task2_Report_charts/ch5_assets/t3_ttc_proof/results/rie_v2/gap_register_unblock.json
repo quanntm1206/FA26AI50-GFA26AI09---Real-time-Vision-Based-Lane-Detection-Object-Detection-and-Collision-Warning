@@ -1,0 +1,29 @@
+{
+  "schema": "rie-v2-gap-register-unblock",
+  "utc": "2026-10-18T11:42:59.723666+00:00",
+  "gaps": {
+    "G-PED": {
+      "status": "REOPENED_A14",
+      "a14_established": false,
+      "a14_rate": 0.42857142857142855,
+      "a4_rate": 0.5714285714285714,
+      "hurt_A11": 6,
+      "hurt_A14": 2,
+      "note": "A14 late-suppress tested; silent still needs runtime fusion if A14 fails silent_gain"
+    },
+    "G-LAT": {
+      "status": "HARD_BLOCKED",
+      "note": "see LATENCY_ADMIN_SOP.md"
+    },
+    "G-WX": {
+      "status": "PARTIAL_CLOSED_LIGHTING",
+      "met_weather": "HARD_BLOCKED",
+      "lighting_sign_holds": true,
+      "artifact": "results/rie_v2/sensitivity_lighting_clearnight_v1.json"
+    },
+    "G-A73": {
+      "status": "CLOSED",
+      "note": "unchanged FAR-precision"
+    }
+  }
+}

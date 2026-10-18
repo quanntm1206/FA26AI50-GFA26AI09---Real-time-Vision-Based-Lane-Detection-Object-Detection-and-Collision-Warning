@@ -1,0 +1,64 @@
+{
+  "schema": "sensitivity-lighting-clearnight-v1",
+  "utc": "2026-10-18T11:42:59.723666+00:00",
+  "note": "ClearNight is lighting proxy via weather_adverse; NOT meteorological rain/fog.",
+  "cells": {
+    "ClearNoon": {
+      "A0": {
+        "n": 42,
+        "avoided": 19,
+        "rate": 0.4523809523809524
+      },
+      "A1": {
+        "n": 42,
+        "avoided": 9,
+        "rate": 0.21428571428571427
+      },
+      "A2": {
+        "n": 42,
+        "avoided": 9,
+        "rate": 0.21428571428571427
+      },
+      "A4": {
+        "n": 42,
+        "avoided": 30,
+        "rate": 0.7142857142857143
+      }
+    },
+    "ClearNight": {
+      "A0": {
+        "n": 8,
+        "avoided": 5,
+        "rate": 0.625
+      },
+      "A1": {
+        "n": 8,
+        "avoided": 5,
+        "rate": 0.625
+      },
+      "A2": {
+        "n": 8,
+        "avoided": 5,
+        "rate": 0.625
+      },
+      "A4": {
+        "n": 8,
+        "avoided": 5,
+        "rate": 0.625
+      }
+    }
+  },
+  "sign_hold": {
+    "ClearNoon": {
+      "A4_minus_A1": 0.5,
+      "A4_minus_A2": 0.5,
+      "holds": true
+    },
+    "ClearNight": {
+      "A4_minus_A1": 0.0,
+      "A4_minus_A2": 0.0,
+      "holds": true
+    }
+  },
+  "overall_sign_holds": true
+}

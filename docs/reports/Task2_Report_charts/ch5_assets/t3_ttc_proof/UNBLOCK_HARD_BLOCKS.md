@@ -1,0 +1,46 @@
+# UNBLOCK_HARD_BLOCKS (ml-cpv-research)
+
+Updated: 2026-10-18T11:42:59.723666+00:00
+
+## Question/Goal
+How to reopen G-PED / G-LAT / G-WX without violating locked A4 thr, protocol contracts, or inventing rain/fog data?
+
+## Evidence status
+
+### Observed (from RIE artifacts)
+- Hurt eps (n=5): A4 avoids with `t_warn=None` (kinematics / no-system path); A8/A10 warn in `cross` at GT TTC ~0.57–1.37 s while CF uses reaction_s=1.2 → net McNemar hurt.
+- Silent eps (n=6): A4 and person-cue arms both silent; person fused range often missing (`CUE_DISAGREEMENT`).
+- A11–A13 (decreasing GC / track age / fused-or-GC): holdout worse than A4 (A11 0.14 vs 0.57).
+- G-LAT: `nvidia-smi -lgc` permission denied (admin).
+- G-WX prior note: pack has ClearNoon/ClearNight only; `weather_adverse=True` means ClearNight, **not** rain/fog (`sensitivity_weather_note_v1.json`).
+
+### Established
+- Late warning relative to reaction delay cannot improve CF avoid and can degrade trajectories under fixed brake model (kinematic fact + our CF definition).
+- FINAL latency claims need controlled clocks (project RT-01 discipline).
+
+### Assumption
+- Unlocking G-PED offline requires either (a) suppress too-late warns, or (b) change upstream fusion for person class, or (c) change ped metric to warn-quality not CF-avoid.
+
+### Speculation
+- Runtime fusion preferring `ground_contact` for `broad_class=person` when cues disagree would recover silent leads (needs code change in ranging pipeline, not only `rules.py`).
+
+## Unblock paths
+
+### G-PED (priority)
+1. **A14 (this run):** person GC + cross + decreasing, but **suppress warn if est TTC < reaction_s (1.2)** so CF never acts on hopeless late onsets. Hypothesis: remove hurt mode without needing early detection.
+2. **Upstream fusion (next scope):** person-class cue arbitration in track_range_risk producer — out of pure rules loop; track as G-PED-RUNTIME.
+3. **Metric disclose:** report ped as A4≡A0 avoid without warn vs warn-conditional avoid separately (claim hygiene, not a solver).
+
+### G-LAT
+1. One elevated admin PowerShell: `nvidia-smi -lgc <min>,<max>` then re-run `benchmark_latency.py` → FINAL.
+2. Interim claim: `OPERATIONAL_UNBOUNDED` stamp (not FINAL) — disclosure only.
+3. Windows High Performance + AC power without -lgc still NOT_FINAL per protocol.
+
+### G-WX
+1. **Reopen as lighting cells:** ClearNoon vs ClearNight stratification on existing sensitivity grid (done below) — closes lighting proxy, keeps met-weather HARD_BLOCKED until rain/fog capture.
+2. New CARLA rain/fog pack — human/data gated.
+
+## Verdict strength
+- A14: **Weak→Moderate** after one holdout (below).
+- Lighting sensitivity: **Moderate** if sign-hold documented.
+- Latency: remains **Hard-blocked** until admin.

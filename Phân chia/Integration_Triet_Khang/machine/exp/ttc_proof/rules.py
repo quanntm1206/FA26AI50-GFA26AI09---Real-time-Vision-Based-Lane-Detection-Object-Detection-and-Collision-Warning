@@ -17,7 +17,7 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14")
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -235,6 +235,7 @@ def _person_gc_decreasing_series(
     k_decrease: int = 3,
     min_track_age: int = 0,
     prefer_fused: bool = False,
+    min_ttc_for_warn: float | None = None,
 ) -> dict[str, bool]:
     """Person GC (or fused) + PED cross-only + decreasing range history + debounce."""
     tracks, risk, _asg = _load_runtime(run_dir)
@@ -291,6 +292,7 @@ def _person_gc_decreasing_series(
             and ttc < threshold
             and decreasing
             and age >= min_track_age
+            and (min_ttc_for_warn is None or ttc >= min_ttc_for_warn)
         )
         streak = streak + 1 if ok else 0
         out[fid] = streak >= debounce
@@ -346,6 +348,15 @@ def warning_series(
 
 
 
+
+
+    if arm == "A14":
+        # Late-warn suppression: same as A11 but require est TTC >= reaction (1.2s) so CF can act.
+        thr = 3.5 if threshold is None else float(threshold)
+        return _person_gc_decreasing_series(
+            gt_rows, run_dir, threshold=thr, debounce=3, k_decrease=3,
+            min_track_age=0, prefer_fused=False, min_ttc_for_warn=1.2,
+        )
 
     if arm in ("A11", "A12", "A13"):
         thr = 3.5 if threshold is None else float(threshold)
