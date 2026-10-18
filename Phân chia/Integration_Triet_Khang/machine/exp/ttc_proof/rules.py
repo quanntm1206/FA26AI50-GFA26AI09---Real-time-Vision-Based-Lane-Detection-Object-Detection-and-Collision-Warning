@@ -17,7 +17,7 @@ from fcw_scale import FcwScale  # noqa: E402
 
 WARM_S = 2.0
 ORACLE_TTC_S = 2.4
-ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5")
+ARMS = ("A0", "A1", "A2", "A3_E1", "A3_E3", "A4", "A5", "A6", "A7")
 
 
 def _strict_bins(assignments: dict[str, Any] | None) -> dict[str, str] | None:
@@ -120,15 +120,27 @@ def warning_series(
         raise ValueError(f"{arm} requires run_dir")
     tracks, risk, asg = _load_runtime(run_dir)
 
-    if arm == "A4":
-        thr = 3.5 if threshold is None else float(threshold)
+    if arm in ("A4", "A6", "A7"):
+        # A4: frozen E4. A6/A7: E4 + GT ped phase==cross gate (dev arms; not in locked protocol).
+        # A7 default thr is higher (more sensitive) for silent-ped cases; override via threshold=.
+        if arm == "A7":
+            thr = 5.0 if threshold is None else float(threshold)
+        else:
+            thr = 3.5 if threshold is None else float(threshold)
         f = FcwScale(threshold_s=thr, debounce=debounce, lead_source="lane+corridor-strict")
+        gt_by = {r["frame_id"]: r for r in gt_rows}
         out = {}
         for t in tracks:
             fid = t["frame_id"]
             bins = _strict_bins(asg.get(fid))
             o = f.update(fid, int(t["timestamp_ns"]), t, risk.get(fid, []), corridor_bins=bins)
-            out[fid] = bool(o["warning"])
+            warn = bool(o["warning"])
+            if arm in ("A6", "A7"):
+                g = gt_by.get(fid)
+                # Ped: only allow warn during phase==cross. Non-PED: behave like A4.
+                if g is not None and g.get("scenario") == "PED":
+                    warn = warn and (g.get("phase") == "cross")
+            out[fid] = warn
         return out
 
     if arm == "A1":

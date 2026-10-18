@@ -104,3 +104,47 @@ def test_power_curve_schema():
     assert doc['schema'] == 'ttc-proof-power-curve-v1'
     assert len(doc['curve']) == 2
     assert doc['curve'][1]['n'] == 34
+
+def test_a6_and_a7_in_arms():
+    from ttc_proof.rules import ARMS
+    assert "A6" in ARMS and "A7" in ARMS
+
+
+def test_a6_phase_gate_on_synthetic_rows(tmp_path):
+    import json
+    from pathlib import Path
+    from ttc_proof.rules import warning_series
+    from ttc_proof.fixtures import build_synthetic_dataset
+    from ttc_proof.io_util import frames_by_episode
+    from ttc_proof.replay import map_runs_to_episodes
+
+    root = Path(tmp_path) / "syn"
+    build_synthetic_dataset(root)
+    rt = root / "runtime"
+    if not rt.is_dir():
+        return
+    runs = map_runs_to_episodes([p for p in rt.iterdir() if p.is_dir()])
+    # find any capture frames
+    caps = list(root.rglob("frames.jsonl"))
+    if not caps or not runs:
+        return
+    gt = frames_by_episode(caps[0].parent)
+    ep = next((e for e in gt if e in runs), None)
+    if ep is None:
+        return
+    rows2 = []
+    for i, r in enumerate(gt[ep]):
+        rr = dict(r)
+        rr["scenario"] = "PED"
+        rr["phase"] = "approach" if i < max(1, len(gt[ep]) // 2) else "cross"
+        rows2.append(rr)
+    s4 = warning_series("A4", gt_rows=rows2, run_dir=runs[ep], threshold=3.5)
+    s6 = warning_series("A6", gt_rows=rows2, run_dir=runs[ep], threshold=3.5)
+    by_id = {r["frame_id"]: r for r in rows2}
+    for fid, w in s6.items():
+        if w:
+            assert by_id[fid]["phase"] == "cross"
+    for r in rows2:
+        if r["phase"] != "cross" and s4.get(r["frame_id"]):
+            assert not s6.get(r["frame_id"])
+

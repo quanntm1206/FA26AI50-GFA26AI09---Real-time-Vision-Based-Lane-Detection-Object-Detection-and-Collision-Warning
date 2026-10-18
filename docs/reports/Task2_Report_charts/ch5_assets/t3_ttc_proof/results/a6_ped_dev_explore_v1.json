@@ -1,0 +1,271 @@
+{
+  "schema": "a6-ped-dev-explore-v1",
+  "utc": "2026-10-18T10:33:06.842250+00:00",
+  "pool": "pass1_ped_dev + runtime/dev_ped",
+  "n_episodes": 16,
+  "baseline": {
+    "A0_rate": 0.5,
+    "A4_rate": 0.0
+  },
+  "grid": [
+    {
+      "arm": "A6",
+      "threshold": 3.5,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    },
+    {
+      "arm": "A7",
+      "threshold": 3.5,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    },
+    {
+      "arm": "A6",
+      "threshold": 4.5,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    },
+    {
+      "arm": "A7",
+      "threshold": 4.5,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    },
+    {
+      "arm": "A6",
+      "threshold": 5.0,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    },
+    {
+      "arm": "A7",
+      "threshold": 5.0,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    },
+    {
+      "arm": "A6",
+      "threshold": 5.5,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    },
+    {
+      "arm": "A7",
+      "threshold": 5.5,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    },
+    {
+      "arm": "A6",
+      "threshold": 6.0,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    },
+    {
+      "arm": "A7",
+      "threshold": 6.0,
+      "n": 16,
+      "avoided": 0,
+      "rate": 0.0,
+      "n_warned": 16,
+      "mcnemar_vs_A0": {
+        "n01": 0,
+        "n10": 8,
+        "n_discordant": 8,
+        "p_value": 0.0078125
+      },
+      "mcnemar_vs_A4": {
+        "n01": 0,
+        "n10": 0,
+        "n_discordant": 0,
+        "p_value": 1.0
+      },
+      "a4_only_to_both": 0
+    }
+  ],
+  "best_A6": {
+    "arm": "A6",
+    "threshold": 3.5,
+    "n": 16,
+    "avoided": 0,
+    "rate": 0.0,
+    "n_warned": 16,
+    "mcnemar_vs_A0": {
+      "n01": 0,
+      "n10": 8,
+      "n_discordant": 8,
+      "p_value": 0.0078125
+    },
+    "mcnemar_vs_A4": {
+      "n01": 0,
+      "n10": 0,
+      "n_discordant": 0,
+      "p_value": 1.0
+    },
+    "a4_only_to_both": 0
+  },
+  "best_A7": {
+    "arm": "A7",
+    "threshold": 3.5,
+    "n": 16,
+    "avoided": 0,
+    "rate": 0.0,
+    "n_warned": 16,
+    "mcnemar_vs_A0": {
+      "n01": 0,
+      "n10": 8,
+      "n_discordant": 8,
+      "p_value": 0.0078125
+    },
+    "mcnemar_vs_A4": {
+      "n01": 0,
+      "n10": 0,
+      "n_discordant": 0,
+      "p_value": 1.0
+    },
+    "a4_only_to_both": 0
+  },
+  "frozen_for_holdout": {
+    "arm": "A6",
+    "threshold": 3.5,
+    "selected_on": "pass1_ped_dev",
+    "rule": "max avoided, then net McNemar help vs A4, then lower thr"
+  },
+  "note": "DEV-ONLY selection. Do not retune after holdout ped14."
+}
