@@ -1,3 +1,34 @@
+﻿# RIE — AFK 10h hybrid RESUME complete (2026-10-19T03:28:19Z)
+
+Overall: **ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22** (deploy A22 @ 1.2)
+
+| Track | Status | Evidence |
+|---|---|---|
+| P1 ped finetune seed=17 | DONE (~22 ep, deadline-sealed best.pt) | ped_train_v1.json |
+| P2 CARLA held-out PED | DONE 12/12 | carla_heldout_ped_v1.json |
+| P3 train sandwich | DONE | a22_reinfer_train_sandwich_v1.json — ep006 still closed; no hurt |
+| SoftRain | OUT_OF_SCOPE Established | |
+| Rule search | STOPPED | no A24 |
+
+Artifacts: `afk10h_hybrid_decision_pack_v1.json`
+
+---
+# RIE — AFK 10h hybrid (2026-10-19T03:20:05Z)
+
+Overall: **ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22** (deploy A22 @ 1.2)
+
+| Track | Status | Evidence |
+|---|---|---|
+| P1 ped finetune seed=17 | see ped_train_v1.json | work/ped_train_v1 |
+| P2 CARLA held-out PED | see carla_heldout_ped_v1.json | optional/capture_ped_heldout_v1 |
+| P3 train sandwich | see a22_reinfer_train_sandwich_v1.json | |
+| SoftRain | OUT_OF_SCOPE Established | |
+| Rule search | STOPPED | no A24 |
+
+Artifacts: `afk10h_hybrid_decision_pack_v1.json`, `afk10h_heartbeat.jsonl`
+
+---
+
 ﻿# RIE — ep006 mechanism resolved (2026-10-18T16:05:17Z)
 
 Overall: **EP006_MECHANISM_RESOLVED_SEAL_RESIDUAL_KEEP_A22** (deploy A22 @ 1.2)
@@ -160,6 +191,7 @@ See HARD_BLOCK_RESOLUTION.md
 - negative_ceiling=[ped ep006/014/015]
 - LAT CLOSED_FINAL; WX CLOSED_WITH_DEFERRED_STRETCH; PED CLOSED_AS_NEGATIVE + deploy A22
 - overall NO_OPEN_GAPS
+
 
 
 

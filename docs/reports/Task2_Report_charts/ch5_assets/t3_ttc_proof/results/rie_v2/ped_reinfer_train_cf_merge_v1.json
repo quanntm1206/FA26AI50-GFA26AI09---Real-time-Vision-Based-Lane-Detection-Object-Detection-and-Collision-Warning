@@ -1,0 +1,62 @@
+{
+  "schema": "ped-reinfer-train-cf-merge-v1",
+  "utc": "2026-10-19T03:19:45Z",
+  "weights": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt",
+  "deploy_lock": {
+    "arm": "A22",
+    "reaction_s": 1.2,
+    "brake": 1.0
+  },
+  "episodes": [
+    {
+      "episode": "ep006_PED_ClearNoon_30kmh_0011",
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_train_cf_merge_v1\\20261016T183450Z_par_ep006_PED_ClearNoon_30kmh_0011_test_ped",
+      "overlay": {
+        "n_ped_frames": 82,
+        "n_tracks": 82
+      },
+      "A22_t_warn_s": null,
+      "cf_at_1.2": {
+        "avoided": false,
+        "outcome": "no_warning",
+        "pred_collision": true,
+        "pred_min_gap_m": 0.4146604856716847
+      },
+      "weights": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt"
+    },
+    {
+      "episode": "ep014_PED_ClearNoon_50kmh_0011",
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_train_cf_merge_v1\\20261016T183809Z_par_ep014_PED_ClearNoon_50kmh_0011_test_ped",
+      "overlay": {
+        "n_ped_frames": 59,
+        "n_tracks": 59
+      },
+      "A22_t_warn_s": 3.9000000000000004,
+      "cf_at_1.2": {
+        "avoided": false,
+        "outcome": "collision",
+        "pred_collision": true,
+        "pred_min_gap_m": -0.45886112458957373
+      },
+      "weights": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt"
+    },
+    {
+      "episode": "ep015_PED_ClearNight_50kmh_0011",
+      "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_train_cf_merge_v1\\20261016T183823Z_par_ep015_PED_ClearNight_50kmh_0011_test_ped",
+      "overlay": {
+        "n_ped_frames": 52,
+        "n_tracks": 59
+      },
+      "A22_t_warn_s": 3.2,
+      "cf_at_1.2": {
+        "avoided": true,
+        "outcome": "avoided",
+        "pred_collision": false,
+        "pred_min_gap_m": 7.042270183415666
+      },
+      "weights": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt"
+    }
+  ],
+  "n_open_at_1.2": 1,
+  "ep006_open": false
+}

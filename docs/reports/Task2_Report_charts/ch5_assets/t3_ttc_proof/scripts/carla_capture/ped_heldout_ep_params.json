@@ -1,0 +1,14 @@
+{
+  "epH01_PED_ClearNoon_30kmh_s17": {"n": 70, "weather": "ClearNoon", "ego_kmh_target": 30.0, "lead_blueprint": "walker.pedestrian.0001", "ped_lateral_m": 2.6, "spawn_idx": 80, "seed": 17},
+  "epH02_PED_ClearNoon_50kmh_s17": {"n": 60, "weather": "ClearNoon", "ego_kmh_target": 50.0, "lead_blueprint": "walker.pedestrian.0001", "ped_lateral_m": 2.6, "spawn_idx": 80, "seed": 17},
+  "epH03_PED_ClearNight_30kmh_s17": {"n": 70, "weather": "ClearNight", "ego_kmh_target": 30.0, "lead_blueprint": "walker.pedestrian.0002", "ped_lateral_m": 2.5, "spawn_idx": 90, "seed": 17},
+  "epH04_PED_ClearNight_50kmh_s17": {"n": 60, "weather": "ClearNight", "ego_kmh_target": 50.0, "lead_blueprint": "walker.pedestrian.0002", "ped_lateral_m": 2.5, "spawn_idx": 90, "seed": 17},
+  "epH05_PED_WetCloudyNoon_30kmh_s17": {"n": 70, "weather": "WetCloudyNoon", "ego_kmh_target": 30.0, "lead_blueprint": "walker.pedestrian.0003", "ped_lateral_m": 2.7, "spawn_idx": 100, "seed": 17},
+  "epH06_PED_WetCloudyNoon_50kmh_s17": {"n": 60, "weather": "WetCloudyNoon", "ego_kmh_target": 50.0, "lead_blueprint": "walker.pedestrian.0003", "ped_lateral_m": 2.7, "spawn_idx": 100, "seed": 17},
+  "epH07_PED_ClearNoon_30kmh_s42": {"n": 70, "weather": "ClearNoon", "ego_kmh_target": 30.0, "lead_blueprint": "walker.pedestrian.0004", "ped_lateral_m": 2.4, "spawn_idx": 110, "seed": 42},
+  "epH08_PED_ClearNoon_50kmh_s42": {"n": 60, "weather": "ClearNoon", "ego_kmh_target": 50.0, "lead_blueprint": "walker.pedestrian.0004", "ped_lateral_m": 2.4, "spawn_idx": 110, "seed": 42},
+  "epH09_PED_ClearNight_30kmh_s42": {"n": 70, "weather": "ClearNight", "ego_kmh_target": 30.0, "lead_blueprint": "walker.pedestrian.0005", "ped_lateral_m": 2.8, "spawn_idx": 120, "seed": 42},
+  "epH10_PED_ClearNight_50kmh_s42": {"n": 60, "weather": "ClearNight", "ego_kmh_target": 50.0, "lead_blueprint": "walker.pedestrian.0005", "ped_lateral_m": 2.8, "spawn_idx": 120, "seed": 42},
+  "epH11_PED_WetCloudyNoon_30kmh_s42": {"n": 70, "weather": "WetCloudyNoon", "ego_kmh_target": 30.0, "lead_blueprint": "walker.pedestrian.0006", "ped_lateral_m": 2.55, "spawn_idx": 130, "seed": 42},
+  "epH12_PED_WetCloudyNoon_50kmh_s42": {"n": 60, "weather": "WetCloudyNoon", "ego_kmh_target": 50.0, "lead_blueprint": "walker.pedestrian.0006", "ped_lateral_m": 2.55, "spawn_idx": 130, "seed": 42}
+}

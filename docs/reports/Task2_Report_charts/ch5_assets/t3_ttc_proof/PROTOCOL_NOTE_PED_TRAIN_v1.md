@@ -1,21 +1,18 @@
 # PROTOCOL_NOTE — ped train v1
 
-Updated: 2026-10-18T14:26:35Z
-Status: **DEFERRED / BLOCKED** until ped RGB exists for holdout eval (and BDD pack for mix).
+Updated: 2026-10-19T03:20:05Z
+Status: **EXECUTED in AFK10h hybrid** (see `results/rie_v2/ped_train_v1.json`).
 
-## Hypothesis
-Fine-tune yolov10s (seed=17) advances first person-det on ep006/014/015 enough for CF-avoid at reaction_s=1.2 without highway/FA regression vs A22.
+## Hypothesis (H3-aligned)
+Fine-tune yolov10s (seed=17) improves distant ped boxes so A22 size-prior TTC enters
+[min_ttc=2.2, thr_size=5.0) early enough for CF-avoid at reaction_s=1.2 without hwy/FA regression.
 
 ## Locked defaults
 - Base: `D:\adas_rtx4060\yolov10s_det\yolov10s_best.pt`
-- Seed: 17
+- Seed: 17 / imgsz: 960 / data: BDD det yolo v2 only
 - No holdout leak: ep006/014/015 never in train
 - Sandwich gates identical to A22 deploy rule
 
-## Why not run now
-- ped `frames/` absent → cannot measure CF@1.2 success metric
-- BDD det yaml not found on known work dirs → cannot build person-rich mix
-
 ## Do not claim
-- Train Established-negative without a completed run+sandwich
 - Deploy retune of reaction_s away from 1.2
+- Strong claim on regen/held-out CARLA alone

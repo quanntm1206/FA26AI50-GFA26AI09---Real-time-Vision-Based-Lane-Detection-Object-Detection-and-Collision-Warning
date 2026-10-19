@@ -1,0 +1,30 @@
+{
+  "schema": "ped-train-yolov10s-v1",
+  "utc_start": "2026-10-18T16:47:53Z",
+  "utc_end": "2026-10-19T03:17:34Z",
+  "utc_sealed_after_deadline": "2026-10-19T03:17:34Z",
+  "hypothesis": "Fine-tune yolov10s seed=17 improves distant ped boxes so A22 size-prior TTC enters [2.2,5.0) early enough for CF@1.2 on ep006_PED",
+  "base_ckpt": "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt",
+  "data_yaml": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\bdd_person_subset_v1\\data.yaml",
+  "n_train_images": 20000,
+  "subset_note": "person-rich BDD subset seed=17 (class0), not full 70k \u2014 RAM constrained",
+  "seed": 17,
+  "imgsz": 960,
+  "epochs_planned": 100,
+  "epochs_completed_approx": 22,
+  "batch_final": 4,
+  "workers": 0,
+  "success": true,
+  "deadline_killed": true,
+  "best_pt": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt",
+  "last_pt": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\last.pt",
+  "deploy_candidate_pt": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt",
+  "deploy_candidate_sha256": "10664ea2847e1f002d74caaa43e92bd6fbb52d6186da4e0f5131f59910a4407a",
+  "holdout_leak_ban": [
+    "ep006_PED_ClearNoon_30kmh_0011",
+    "ep014_PED_ClearNoon_50kmh_0011",
+    "ep015_PED_ClearNight_50kmh_0011"
+  ],
+  "train_source": "BDD person-rich subset v1 only",
+  "model": "yolov10s_pedfinetune"
+}

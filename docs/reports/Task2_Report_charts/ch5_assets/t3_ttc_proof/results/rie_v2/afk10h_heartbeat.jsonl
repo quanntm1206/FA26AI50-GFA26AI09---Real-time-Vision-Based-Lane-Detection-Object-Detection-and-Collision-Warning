@@ -1,0 +1,105 @@
+{"utc": "2026-10-18T16:16:30Z", "unix": 1792340190.9422705, "phase": "P0", "note": "orchestrator_start", "elapsed_h": 0.0, "phases_done": []}
+{"utc": "2026-10-18T16:16:30Z", "unix": 1792340190.9433825, "phase": "P0", "note": "preflight_pass", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:16:30Z", "unix": 1792340190.9443393, "phase": "P1", "note": "start", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:16:50Z", "unix": 1792340210.9521413, "phase": "P1", "note": "exit rc=0", "elapsed_h": 0.006, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-18T16:16:52Z", "unix": 1792340212.986133, "phase": "P2", "note": "launched_carla_waiting", "elapsed_h": 0.006, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-18T16:17:37Z", "unix": 1792340257.9889488, "phase": "P2", "note": "start", "elapsed_h": 0.019, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-18T16:17:48Z", "unix": 1792340268.0033598, "phase": "P2", "note": "exit rc=1", "elapsed_h": 0.021, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-18T16:17:48Z", "unix": 1792340268.0103796, "phase": "P3", "note": "start", "elapsed_h": 0.021, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-18T16:18:08Z", "unix": 1792340288.0238109, "phase": "P3", "note": "exit rc=1", "elapsed_h": 0.027, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-18T16:21:46Z", "unix": 1792340506.721563, "phase": "P0", "note": "orchestrator_start", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:21:46Z", "unix": 1792340506.7245657, "phase": "P1", "note": "start", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:21:56Z", "unix": 1792340516.7375991, "phase": "P1", "note": "exit rc=1", "elapsed_h": 0.003, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:28:45Z", "unix": 1792340925.520886, "phase": "P0", "note": "orchestrator_start", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:28:45Z", "unix": 1792340925.9789724, "phase": "P1", "note": "stopped_carla_for_vram", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:28:45Z", "unix": 1792340925.9802864, "phase": "P1", "note": "start", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:33:36Z", "unix": 1792341216.0133383, "phase": "P1", "note": "exit rc=1", "elapsed_h": 0.081, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:47:52Z", "unix": 1792342072.9640052, "phase": "P0", "note": "orchestrator_start", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:47:53Z", "unix": 1792342073.256433, "phase": "P1", "note": "stopped_carla_for_vram", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:47:53Z", "unix": 1792342073.2580736, "phase": "P1", "note": "start", "elapsed_h": 0.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:52:53Z", "unix": 1792342373.2846127, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.083, "phases_done": ["P0"]}
+{"utc": "2026-10-18T16:57:53Z", "unix": 1792342673.297115, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.167, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:02:53Z", "unix": 1792342973.3141472, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.25, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:07:53Z", "unix": 1792343273.3295937, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.333, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:12:53Z", "unix": 1792343573.3412766, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.417, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:17:53Z", "unix": 1792343873.354549, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.5, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:22:53Z", "unix": 1792344173.36925, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.583, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:27:53Z", "unix": 1792344473.3855734, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.667, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:32:53Z", "unix": 1792344773.400259, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.75, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:37:53Z", "unix": 1792345073.4164002, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.834, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:42:53Z", "unix": 1792345373.4292028, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 0.917, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:47:53Z", "unix": 1792345673.444853, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:52:53Z", "unix": 1792345973.4613476, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.084, "phases_done": ["P0"]}
+{"utc": "2026-10-18T17:57:53Z", "unix": 1792346273.4721029, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.167, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:02:53Z", "unix": 1792346573.4877813, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.25, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:07:53Z", "unix": 1792346873.4988635, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.334, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:12:53Z", "unix": 1792347173.5089824, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.417, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:17:53Z", "unix": 1792347473.525538, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.5, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:22:53Z", "unix": 1792347773.544799, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.584, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:27:53Z", "unix": 1792348073.5599322, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.667, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:32:53Z", "unix": 1792348373.5753684, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.75, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:37:53Z", "unix": 1792348673.592028, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.834, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:42:53Z", "unix": 1792348973.6087353, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 1.917, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:47:53Z", "unix": 1792349273.6264114, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:52:53Z", "unix": 1792349573.643648, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.084, "phases_done": ["P0"]}
+{"utc": "2026-10-18T18:57:53Z", "unix": 1792349873.661162, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.167, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:02:53Z", "unix": 1792350173.678134, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.25, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:07:53Z", "unix": 1792350473.6905468, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.334, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:12:53Z", "unix": 1792350773.7006915, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.417, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:17:53Z", "unix": 1792351073.715958, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.5, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:22:53Z", "unix": 1792351373.7317317, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.584, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:27:53Z", "unix": 1792351673.7468796, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.667, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:32:53Z", "unix": 1792351973.7613878, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.75, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:37:53Z", "unix": 1792352273.7779536, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.834, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:42:53Z", "unix": 1792352573.792593, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 2.917, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:47:53Z", "unix": 1792352873.8084843, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:52:53Z", "unix": 1792353173.820842, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.084, "phases_done": ["P0"]}
+{"utc": "2026-10-18T19:57:53Z", "unix": 1792353473.833192, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.167, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:02:53Z", "unix": 1792353773.843504, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.25, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:07:53Z", "unix": 1792354073.8534844, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.334, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:12:53Z", "unix": 1792354373.8697047, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.417, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:17:53Z", "unix": 1792354673.884825, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.5, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:22:53Z", "unix": 1792354973.9013937, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.584, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:27:53Z", "unix": 1792355273.9191432, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.667, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:32:53Z", "unix": 1792355573.9294868, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.75, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:37:53Z", "unix": 1792355873.9437711, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.834, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:42:53Z", "unix": 1792356173.962122, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 3.917, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:47:53Z", "unix": 1792356473.9793024, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:52:53Z", "unix": 1792356773.9977114, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.084, "phases_done": ["P0"]}
+{"utc": "2026-10-18T20:57:54Z", "unix": 1792357074.0083148, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.167, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:02:54Z", "unix": 1792357374.0181038, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.25, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:07:54Z", "unix": 1792357674.0296817, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.334, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:12:54Z", "unix": 1792357974.0449884, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.417, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:17:54Z", "unix": 1792358274.0607846, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.5, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:22:54Z", "unix": 1792358574.0770588, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.584, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:27:54Z", "unix": 1792358874.091827, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.667, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:32:54Z", "unix": 1792359174.1081839, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.75, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:37:54Z", "unix": 1792359474.1190958, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.834, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:42:54Z", "unix": 1792359774.1293194, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 4.917, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:47:54Z", "unix": 1792360074.1456347, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:52:54Z", "unix": 1792360374.1566901, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.084, "phases_done": ["P0"]}
+{"utc": "2026-10-18T21:57:54Z", "unix": 1792360674.168896, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.167, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:02:54Z", "unix": 1792360974.1855824, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.25, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:07:54Z", "unix": 1792361274.20105, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.334, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:12:54Z", "unix": 1792361574.2167053, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.417, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:17:54Z", "unix": 1792361874.23311, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.5, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:22:54Z", "unix": 1792362174.243535, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.584, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:27:54Z", "unix": 1792362474.2610786, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.667, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:32:54Z", "unix": 1792362774.2764661, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.75, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:37:54Z", "unix": 1792363074.291516, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.834, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:42:54Z", "unix": 1792363374.3072753, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 5.917, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:47:54Z", "unix": 1792363674.3188338, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 6.0, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:52:54Z", "unix": 1792363974.3300276, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 6.084, "phases_done": ["P0"]}
+{"utc": "2026-10-18T22:57:54Z", "unix": 1792364274.3402424, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 6.167, "phases_done": ["P0"]}
+{"utc": "2026-10-18T23:02:54Z", "unix": 1792364574.3506198, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 6.25, "phases_done": ["P0"]}
+{"utc": "2026-10-18T23:07:54Z", "unix": 1792364874.3647451, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 6.334, "phases_done": ["P0"]}
+{"utc": "2026-10-18T23:12:54Z", "unix": 1792365174.3800843, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 6.417, "phases_done": ["P0"]}
+{"utc": "2026-10-18T23:17:54Z", "unix": 1792365474.391611, "phase": "P1", "note": "running pid=21396 rc=None", "elapsed_h": 6.5, "phases_done": ["P0"]}
+{"utc": "2026-10-18T23:17:54Z", "unix": 1792365474.3963633, "phase": "P1", "note": "deadline -> terminate", "elapsed_h": 6.5, "phases_done": ["P0"]}
+{"utc": "2026-10-19T03:17:58Z", "unix": 1792379878.2461445, "phase": "P0", "note": "orchestrator_start", "elapsed_h": 5.506, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-19T03:18:00Z", "unix": 1792379880.3765578, "phase": "P2", "note": "launched_carla_waiting", "elapsed_h": 5.507, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-19T03:18:45Z", "unix": 1792379925.379328, "phase": "P2", "note": "start", "elapsed_h": 5.52, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-19T03:18:55Z", "unix": 1792379935.4012957, "phase": "P2", "note": "exit rc=1", "elapsed_h": 5.522, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-19T03:18:55Z", "unix": 1792379935.4083283, "phase": "P3", "note": "start", "elapsed_h": 5.522, "phases_done": ["P0", "P1"]}
+{"utc": "2026-10-19T03:20:05Z", "unix": 1792380005.4242682, "phase": "P3", "note": "exit rc=0", "elapsed_h": 5.542, "phases_done": ["P0", "P1", "P3"]}
+{"utc": "2026-10-19T03:20:05Z", "unix": 1792380005.5550966, "phase": "P4", "note": "complete ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22", "elapsed_h": 5.542, "phases_done": ["P0", "P1", "P3", "P3b", "P4"]}

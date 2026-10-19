@@ -1,0 +1,264 @@
+{
+  "schema": "a22-reinfer-train-sandwich-v1",
+  "utc": "2026-10-19T03:20:01Z",
+  "weights": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt",
+  "deploy_lock": {
+    "arm": "A22",
+    "reaction_s": 1.2,
+    "brake": 1.0
+  },
+  "cf_merge": {
+    "schema": "ped-reinfer-train-cf-merge-v1",
+    "utc": "2026-10-19T03:19:45Z",
+    "weights": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt",
+    "deploy_lock": {
+      "arm": "A22",
+      "reaction_s": 1.2,
+      "brake": 1.0
+    },
+    "episodes": [
+      {
+        "episode": "ep006_PED_ClearNoon_30kmh_0011",
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_train_cf_merge_v1\\20261016T183450Z_par_ep006_PED_ClearNoon_30kmh_0011_test_ped",
+        "overlay": {
+          "n_ped_frames": 82,
+          "n_tracks": 82
+        },
+        "A22_t_warn_s": null,
+        "cf_at_1.2": {
+          "avoided": false,
+          "outcome": "no_warning",
+          "pred_collision": true,
+          "pred_min_gap_m": 0.4146604856716847
+        },
+        "weights": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt"
+      },
+      {
+        "episode": "ep014_PED_ClearNoon_50kmh_0011",
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_train_cf_merge_v1\\20261016T183809Z_par_ep014_PED_ClearNoon_50kmh_0011_test_ped",
+        "overlay": {
+          "n_ped_frames": 59,
+          "n_tracks": 59
+        },
+        "A22_t_warn_s": 3.9000000000000004,
+        "cf_at_1.2": {
+          "avoided": false,
+          "outcome": "collision",
+          "pred_collision": true,
+          "pred_min_gap_m": -0.45886112458957373
+        },
+        "weights": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt"
+      },
+      {
+        "episode": "ep015_PED_ClearNight_50kmh_0011",
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\reinfer_train_cf_merge_v1\\20261016T183823Z_par_ep015_PED_ClearNight_50kmh_0011_test_ped",
+        "overlay": {
+          "n_ped_frames": 52,
+          "n_tracks": 59
+        },
+        "A22_t_warn_s": 3.2,
+        "cf_at_1.2": {
+          "avoided": true,
+          "outcome": "avoided",
+          "pred_collision": false,
+          "pred_min_gap_m": 7.042270183415666
+        },
+        "weights": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt"
+      }
+    ],
+    "n_open_at_1.2": 1,
+    "ep006_open": false
+  },
+  "ped14": {
+    "summary": {
+      "A22": {
+        "n": 14,
+        "avoided": 11,
+        "rate": 0.7857142857142857,
+        "ci95": [
+          0.4920243229515281,
+          0.9534207121101327
+        ]
+      },
+      "A22_reinfer_train": {
+        "n": 14,
+        "avoided": 12,
+        "rate": 0.8571428571428571,
+        "ci95": [
+          0.571870839090301,
+          0.9822054845168084
+        ]
+      }
+    },
+    "metrics": {
+      "help_vs_A22": 1,
+      "hurt_vs_A22": 0
+    },
+    "paired": {
+      "n01": 1,
+      "n10": 0,
+      "n_discordant": 1,
+      "p_value": 1.0
+    },
+    "per_episode": [
+      {
+        "episode": "ep000_PED_ClearNoon_20kmh_0010",
+        "overlay_applied": false,
+        "A4": true,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": 9.0,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": 9.0
+      },
+      {
+        "episode": "ep001_PED_ClearNight_20kmh_0010",
+        "overlay_applied": false,
+        "A4": true,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": null,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": null
+      },
+      {
+        "episode": "ep002_PED_ClearNoon_20kmh_0011",
+        "overlay_applied": false,
+        "A4": true,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": null,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": null
+      },
+      {
+        "episode": "ep003_PED_ClearNight_20kmh_0011",
+        "overlay_applied": false,
+        "A4": true,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": 9.5,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": 9.5
+      },
+      {
+        "episode": "ep004_PED_ClearNoon_30kmh_0010",
+        "overlay_applied": false,
+        "A4": false,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": 5.2,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": 5.2
+      },
+      {
+        "episode": "ep005_PED_ClearNight_30kmh_0010",
+        "overlay_applied": false,
+        "A4": false,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": 5.300000000000001,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": 5.300000000000001
+      },
+      {
+        "episode": "ep006_PED_ClearNoon_30kmh_0011",
+        "overlay_applied": true,
+        "A4": false,
+        "A4_t_warn_s": null,
+        "A22": false,
+        "A22_t_warn_s": null,
+        "A22_reinfer_train": false,
+        "A22_reinfer_train_t_warn_s": 7.5
+      },
+      {
+        "episode": "ep007_PED_ClearNight_30kmh_0011",
+        "overlay_applied": false,
+        "A4": false,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": 6.1000000000000005,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": 6.1000000000000005
+      },
+      {
+        "episode": "ep008_PED_ClearNoon_40kmh_0010",
+        "overlay_applied": false,
+        "A4": true,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": null,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": null
+      },
+      {
+        "episode": "ep009_PED_ClearNight_40kmh_0010",
+        "overlay_applied": false,
+        "A4": true,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": null,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": null
+      },
+      {
+        "episode": "ep010_PED_ClearNoon_40kmh_0011",
+        "overlay_applied": false,
+        "A4": true,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": null,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": null
+      },
+      {
+        "episode": "ep011_PED_ClearNight_40kmh_0011",
+        "overlay_applied": false,
+        "A4": true,
+        "A4_t_warn_s": null,
+        "A22": true,
+        "A22_t_warn_s": null,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": null
+      },
+      {
+        "episode": "ep014_PED_ClearNoon_50kmh_0011",
+        "overlay_applied": true,
+        "A4": false,
+        "A4_t_warn_s": null,
+        "A22": false,
+        "A22_t_warn_s": null,
+        "A22_reinfer_train": false,
+        "A22_reinfer_train_t_warn_s": 3.8000000000000003
+      },
+      {
+        "episode": "ep015_PED_ClearNight_50kmh_0011",
+        "overlay_applied": true,
+        "A4": false,
+        "A4_t_warn_s": null,
+        "A22": false,
+        "A22_t_warn_s": null,
+        "A22_reinfer_train": true,
+        "A22_reinfer_train_t_warn_s": 3.1
+      }
+    ]
+  },
+  "highway_test": {
+    "eq_A4": true,
+    "n": 34
+  },
+  "fa_test_v2": {
+    "eq_A4": true,
+    "by_construction": true
+  },
+  "gates": {
+    "ped_rate_ge_A22": true,
+    "ped_no_hurt_A22": true,
+    "hwy_eq_A4": true,
+    "fa_eq_A4": true,
+    "ep006_cf_open": false
+  },
+  "established_deployable": false,
+  "decision": "ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22",
+  "strength": "Moderate"
+}

@@ -1,0 +1,13 @@
+﻿{
+    "free_c_gb":  26.8,
+    "sleep_ac_standby_s":  0,
+    "sleep_dc_standby_s":  0,
+    "utc":  "2026-10-18T16:16:30Z",
+    "orchestrator":  "scripts/run_afk10h_hybrid_v1.py",
+    "bdd_yaml":  "D:\\adas_rtx4060\\int01w\\datasets\\bdd100k_det_yolo\\data.yaml",
+    "budget_h":  10,
+    "free_d_gb":  25.8,
+    "carla":  "C:\\CARLA_0.9.16\\CarlaUE4.exe",
+    "schema":  "afk10h-preflight-v1",
+    "base_pt":  "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt"
+}

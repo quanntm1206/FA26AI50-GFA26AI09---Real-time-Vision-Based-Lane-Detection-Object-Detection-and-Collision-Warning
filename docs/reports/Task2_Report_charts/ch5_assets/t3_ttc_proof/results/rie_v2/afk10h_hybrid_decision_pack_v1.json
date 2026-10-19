@@ -1,0 +1,43 @@
+{
+  "schema": "afk10h-hybrid-decision-pack-v1",
+  "utc": "2026-10-19T03:28:19Z",
+  "question": "Can seed=17 yolov10s finetune + held-out CARLA PED pack open ep006 CF@1.2 under A22 without hwy/FA hurt?",
+  "overall": "ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22",
+  "deploy_lock": {
+    "arm": "A22",
+    "reaction_s": 1.2,
+    "brake": 1.0
+  },
+  "A24": false,
+  "rule_search_ped14": "STOPPED",
+  "resume_note": "P1 sealed from best.pt after 6.5h deadline kill (~22 epochs); P2 rerun with py3.12+carla wheel; P3 sandwich kept",
+  "train": {
+    "success": true,
+    "pt": "D:\\adas_rtx4060\\ttc_proof\\work\\ped_train_v1\\runs\\yolov10s_pedfinetune_seed17\\weights\\best.pt",
+    "epochs_approx": 22,
+    "subset_n": 20000,
+    "deadline_killed": true,
+    "batch": 4
+  },
+  "carla_heldout": {
+    "n_captured": 12,
+    "out_root": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\capture_ped_heldout_v1",
+    "fidelity": "schema-compatible held-out regeneration; not bit-identical"
+  },
+  "sandwich": {
+    "decision": "ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22",
+    "gates": {
+      "ped_rate_ge_A22": true,
+      "ped_no_hurt_A22": true,
+      "hwy_eq_A4": true,
+      "fa_eq_A4": true,
+      "ep006_cf_open": false
+    },
+    "strength": "Moderate",
+    "cf_n_open": 1,
+    "ep006_open": false
+  },
+  "strength": "Moderate",
+  "softrain_scope": "Established prior; not expanded",
+  "verdict_plain": "Finetune did not open ep006 under A22@1.2; sandwich no-hurt holds; KEEP A22; A22_reinfer prior Moderate optional; held-out pack captured for future eval"
+}

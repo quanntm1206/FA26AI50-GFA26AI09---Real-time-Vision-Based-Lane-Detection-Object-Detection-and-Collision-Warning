@@ -1,0 +1,181 @@
+{
+  "schema": "carla-heldout-ped-v1",
+  "utc": "2026-10-19T03:25:28Z",
+  "carla": "0.9.16",
+  "map": "Town04",
+  "fidelity": "schema-compatible held-out regeneration; not bit-identical",
+  "out_root": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\capture_ped_heldout_v1",
+  "episodes": [
+    {
+      "episode": "epH01_PED_ClearNoon_30kmh_s17",
+      "n_rows": 70,
+      "n_jpg": 70,
+      "params": {
+        "n": 70,
+        "weather": "ClearNoon",
+        "ego_kmh_target": 30.0,
+        "lead_blueprint": "walker.pedestrian.0001",
+        "ped_lateral_m": 2.6,
+        "spawn_idx": 80,
+        "seed": 17
+      }
+    },
+    {
+      "episode": "epH02_PED_ClearNoon_50kmh_s17",
+      "n_rows": 60,
+      "n_jpg": 60,
+      "params": {
+        "n": 60,
+        "weather": "ClearNoon",
+        "ego_kmh_target": 50.0,
+        "lead_blueprint": "walker.pedestrian.0001",
+        "ped_lateral_m": 2.6,
+        "spawn_idx": 80,
+        "seed": 17
+      }
+    },
+    {
+      "episode": "epH03_PED_ClearNight_30kmh_s17",
+      "n_rows": 70,
+      "n_jpg": 70,
+      "params": {
+        "n": 70,
+        "weather": "ClearNight",
+        "ego_kmh_target": 30.0,
+        "lead_blueprint": "walker.pedestrian.0002",
+        "ped_lateral_m": 2.5,
+        "spawn_idx": 90,
+        "seed": 17
+      }
+    },
+    {
+      "episode": "epH04_PED_ClearNight_50kmh_s17",
+      "n_rows": 60,
+      "n_jpg": 60,
+      "params": {
+        "n": 60,
+        "weather": "ClearNight",
+        "ego_kmh_target": 50.0,
+        "lead_blueprint": "walker.pedestrian.0002",
+        "ped_lateral_m": 2.5,
+        "spawn_idx": 90,
+        "seed": 17
+      }
+    },
+    {
+      "episode": "epH05_PED_WetCloudyNoon_30kmh_s17",
+      "n_rows": 70,
+      "n_jpg": 70,
+      "params": {
+        "n": 70,
+        "weather": "WetCloudyNoon",
+        "ego_kmh_target": 30.0,
+        "lead_blueprint": "walker.pedestrian.0003",
+        "ped_lateral_m": 2.7,
+        "spawn_idx": 100,
+        "seed": 17
+      }
+    },
+    {
+      "episode": "epH06_PED_WetCloudyNoon_50kmh_s17",
+      "n_rows": 60,
+      "n_jpg": 60,
+      "params": {
+        "n": 60,
+        "weather": "WetCloudyNoon",
+        "ego_kmh_target": 50.0,
+        "lead_blueprint": "walker.pedestrian.0003",
+        "ped_lateral_m": 2.7,
+        "spawn_idx": 100,
+        "seed": 17
+      }
+    },
+    {
+      "episode": "epH07_PED_ClearNoon_30kmh_s42",
+      "n_rows": 70,
+      "n_jpg": 70,
+      "params": {
+        "n": 70,
+        "weather": "ClearNoon",
+        "ego_kmh_target": 30.0,
+        "lead_blueprint": "walker.pedestrian.0004",
+        "ped_lateral_m": 2.4,
+        "spawn_idx": 110,
+        "seed": 42
+      }
+    },
+    {
+      "episode": "epH08_PED_ClearNoon_50kmh_s42",
+      "n_rows": 60,
+      "n_jpg": 60,
+      "params": {
+        "n": 60,
+        "weather": "ClearNoon",
+        "ego_kmh_target": 50.0,
+        "lead_blueprint": "walker.pedestrian.0004",
+        "ped_lateral_m": 2.4,
+        "spawn_idx": 110,
+        "seed": 42
+      }
+    },
+    {
+      "episode": "epH09_PED_ClearNight_30kmh_s42",
+      "n_rows": 70,
+      "n_jpg": 70,
+      "params": {
+        "n": 70,
+        "weather": "ClearNight",
+        "ego_kmh_target": 30.0,
+        "lead_blueprint": "walker.pedestrian.0005",
+        "ped_lateral_m": 2.8,
+        "spawn_idx": 120,
+        "seed": 42
+      }
+    },
+    {
+      "episode": "epH10_PED_ClearNight_50kmh_s42",
+      "n_rows": 60,
+      "n_jpg": 60,
+      "params": {
+        "n": 60,
+        "weather": "ClearNight",
+        "ego_kmh_target": 50.0,
+        "lead_blueprint": "walker.pedestrian.0005",
+        "ped_lateral_m": 2.8,
+        "spawn_idx": 120,
+        "seed": 42
+      }
+    },
+    {
+      "episode": "epH11_PED_WetCloudyNoon_30kmh_s42",
+      "n_rows": 70,
+      "n_jpg": 70,
+      "params": {
+        "n": 70,
+        "weather": "WetCloudyNoon",
+        "ego_kmh_target": 30.0,
+        "lead_blueprint": "walker.pedestrian.0006",
+        "ped_lateral_m": 2.55,
+        "spawn_idx": 130,
+        "seed": 42
+      }
+    },
+    {
+      "episode": "epH12_PED_WetCloudyNoon_50kmh_s42",
+      "n_rows": 60,
+      "n_jpg": 60,
+      "params": {
+        "n": 60,
+        "weather": "WetCloudyNoon",
+        "ego_kmh_target": 50.0,
+        "lead_blueprint": "walker.pedestrian.0006",
+        "ped_lateral_m": 2.55,
+        "spawn_idx": 130,
+        "seed": 42
+      }
+    }
+  ],
+  "n_captured": 12,
+  "frames_jsonl": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\capture_ped_heldout_v1\\frames_heldout_v1.jsonl",
+  "note": "IDs epH* deliberately exclude ep006/014/015 fail trio"
+}

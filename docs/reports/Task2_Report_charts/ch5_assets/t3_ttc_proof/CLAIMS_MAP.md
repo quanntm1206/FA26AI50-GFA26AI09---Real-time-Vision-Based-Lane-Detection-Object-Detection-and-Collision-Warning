@@ -1,3 +1,23 @@
+﻿## AFK 10h hybrid RESUME (2026-10-19T03:28:19Z)
+
+| Claim | Status | Evidence |
+|---|---|---|
+| AFK10h overall | **ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22** | `afk10h_hybrid_decision_pack_v1.json` |
+| Ped finetune opens ep006 @1.2 | **Established-negative (moderate)** | sandwich gates ep006_cf_open=false |
+| Held-out CARLA PED pack | **Observed (12 eps captured)** | `carla_heldout_ped_v1.json` |
+| Deploy | **A22 @ 1.2 KEEP** | no reaction retune |
+
+---
+## AFK 10h hybrid (2026-10-19T03:20:05Z)
+
+| Claim | Status | Evidence |
+|---|---|---|
+| AFK10h hybrid overall | **ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22** | `afk10h_hybrid_decision_pack_v1.json` |
+| Ped finetune seed=17 H3 attack | see pack | `ped_train_v1.json` |
+| Deploy lock | **A22 @ 1.2** | unchanged; no reaction retune |
+
+---
+
 ﻿## ep006 mechanism resolved (2026-10-18T16:05:17Z)
 
 | Claim | Status | Evidence |
@@ -128,5 +148,6 @@ ext_all_tracks_summary_v1.json)
 
 | Ped RGB ep006/014/015 gathered via CARLA 0.9.16 Town04 | **Observed (captured; schema-compatible)** | local pass2/.../frames/ + capture_report_reinfer_v1.json |
 | SoftRain/Fog FCW pack (8 eps) | **Established (met-eval done)** | optional/capture_fcw_softrain_fog/ + runtime_fcw_softrain_fog/ + sensitivity_met_softrain_v1.json |
+
 
 

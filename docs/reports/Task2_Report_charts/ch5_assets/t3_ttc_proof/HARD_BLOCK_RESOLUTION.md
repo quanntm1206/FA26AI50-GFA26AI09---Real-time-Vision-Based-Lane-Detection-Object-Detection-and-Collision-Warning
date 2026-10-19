@@ -1,3 +1,21 @@
+﻿# Hard-block — AFK 10h hybrid RESUME (2026-10-19T03:28:19Z)
+
+| Item | Status | Notes |
+|---|---|---|
+| AFK10h verdict | **ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22** | train H3 attack failed to open ep006 |
+| Held-out capture | **DONE** | 12 eps; future eval corpus |
+| Deploy | **KEEP A22 @ 1.2** | no A24 |
+
+---
+# Hard-block — AFK 10h hybrid (2026-10-19T03:20:05Z)
+
+| Item | Status | Notes |
+|---|---|---|
+| AFK10h verdict | **ESTABLISHED_NEGATIVE_TRAIN_KEEP_A22** | train+heldout+sandwich |
+| Deploy | **KEEP A22 @ 1.2** | no A24 / no SoftRain expand |
+
+---
+
 ﻿# Hard-block resolution — ep006 mechanism sealed (2026-10-18T16:05:17Z)
 
 | Item | Status | Notes |
@@ -278,5 +296,6 @@ Updated: 2026-10-18T13:35:23.2804941Z
 
 ## A22 decision pack (2026-10-18T13:43:14.0483459Z)
 Deploy recommendation sealed in `A22_DECISION_PACK.md`. `remaining_hard_blocks=[]`. SoftRain Deferred; ped 3eps Strong negative ceiling.
+
 
 
