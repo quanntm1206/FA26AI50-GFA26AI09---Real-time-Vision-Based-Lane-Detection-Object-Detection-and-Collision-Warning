@@ -1,6 +1,6 @@
 {
   "schema": "a22-decision-pack-v1",
-  "utc": "2026-10-18T13:58:55.581004+00:00",
+  "utc": "2026-10-19T04:21:29.667340+00:00",
   "question": "Is A22 the deployable ped FCW stack under locked protocol, and what remains unsolved?",
   "locked": {
     "reaction_s": 1.2,
@@ -210,7 +210,7 @@
     "deploy_stack": "A22",
     "rate_A22": 0.7857142857142857,
     "rate_A4": 0.5714285714285714,
-    "softrain_fog": "DEFERRED_OUT_OF_CORPUS",
+    "softrain_fog": "ESTABLISHED_MET_SIGN_HOLDS",
     "ped_14_of_14": "NOT_CLAIMED \u2014 Strong negative ceiling on 3 eps"
   }
 }

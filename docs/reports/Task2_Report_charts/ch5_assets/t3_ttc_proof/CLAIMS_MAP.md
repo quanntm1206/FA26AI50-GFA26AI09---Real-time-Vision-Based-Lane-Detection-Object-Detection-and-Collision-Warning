@@ -1,4 +1,30 @@
-﻿## AFK 10h hybrid RESUME (2026-10-19T03:28:19Z)
+﻿## Section 4.11 freeze + next RQ charter (2026-10-19T04:27:58Z)
+
+| Claim | Status | Evidence |
+|---|---|---|
+| Section 4.11 draft freeze | **Done (report-ready draft)** | SECTION_4_11_TTC_PROOF_DRAFT.md |
+| Next RQ | **Charter only: tracker/ID stability (RQ-C1)** | PROTOCOL_NOTE_NEXT_RQ_CHARTER.md |
+| Deploy | **A22 @ 1.2 KEEP** | unchanged |
+
+---## Held-out epH FCW eval (2026-10-19T04:27:06Z)
+
+| Claim | Status | Evidence |
+|---|---|---|
+| Held-out A22@1.2 vs A4 (epH01-12) | **PASS_NO_HURT_NO_LIFT_DISCLOSE** | 22_heldout_ped_eval_v1.json, A22_HELDOUT_PED_EVAL.md |
+| Rates A4 / A22 | 12/12 / 12/12 (saturated; Disclose) | same |
+| Strength ceiling | Moderate / Disclose — **not Strong** | regen n=12 |
+| Deploy | **A22 @ 1.2 KEEP** (no flip) | deploy_flip=false |
+
+---## Next roadmap A+B+C sequenced (2026-10-19T04:20:23Z)
+
+| Claim | Status | Evidence |
+|---|---|---|
+| SoftRain in A22 pack | **Established** (ledger sync) | A22_DECISION_PACK.md, sensitivity_met_softrain_v1.json |
+| Next experiment | Held-out epH* FCW under A22@1.2 then §4.11 freeze | this roadmap |
+| New RQ | Charter-only after freeze (no ped14 rule search) | pending PROTOCOL_NOTE_NEXT_RQ_CHARTER.md |
+| Deploy | **A22 @ 1.2 KEEP** | unchanged |
+
+---## AFK 10h hybrid RESUME (2026-10-19T03:28:19Z)
 
 | Claim | Status | Evidence |
 |---|---|---|
@@ -148,6 +174,9 @@ ext_all_tracks_summary_v1.json)
 
 | Ped RGB ep006/014/015 gathered via CARLA 0.9.16 Town04 | **Observed (captured; schema-compatible)** | local pass2/.../frames/ + capture_report_reinfer_v1.json |
 | SoftRain/Fog FCW pack (8 eps) | **Established (met-eval done)** | optional/capture_fcw_softrain_fog/ + runtime_fcw_softrain_fog/ + sensitivity_met_softrain_v1.json |
+
+
+
 
 
 

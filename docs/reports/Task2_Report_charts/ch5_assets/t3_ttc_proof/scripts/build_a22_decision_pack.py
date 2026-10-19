@@ -82,13 +82,24 @@ pack = {
         "deploy_stack": "A22",
         "rate_A22": (ped14.get("summary") or {}).get("A22", {}).get("rate"),
         "rate_A4": (ped14.get("summary") or {}).get("A4", {}).get("rate"),
-        "softrain_fog": "DEFERRED_OUT_OF_CORPUS",
+        "softrain_fog": (
+            "ESTABLISHED_MET_SIGN_HOLDS"
+            if (RIE / "sensitivity_met_softrain_v1.json").exists()
+            else "DEFERRED_OUT_OF_CORPUS"
+        ),
         "ped_14_of_14": "NOT_CLAIMED — Strong negative ceiling on 3 eps",
     },
 }
 
 (RIE / "a22_decision_pack_v1.json").write_text(json.dumps(pack, indent=2), encoding="utf-8")
 
+softrain_status = pack["recommendation"]["softrain_fog"]
+softrain_md_status = (
+    "**Established** (met sign_holds; `sensitivity_met_softrain_v1.json`)"
+    if str(softrain_status).startswith("ESTABLISHED")
+    else "Deferred out of corpus"
+)
+softrain_md_strength = "Established" if str(softrain_status).startswith("ESTABLISHED") else "-"
 s = pack["ped14"]["summary"]
 paired = pack["ped14"]["paired_mcnemar_vs_A4"] or {}
 md = f"""# A22 Decision Pack (v1)
@@ -102,7 +113,7 @@ Is **A22** the deployable ped FCW stack under locked reaction_s=1.2 / brake=1.0?
 | Item | Status | Strength |
 |---|---|---|
 | Deploy A22 (ped superior directional + hwy/FA identity) | **Yes** | **Moderate** |
-| SoftRain/Fog FCW | Deferred out of corpus | — |
+| SoftRain/Fog FCW | {softrain_md_status} | {softrain_md_strength} |
 | Save ep006/014/015 offline | **No** | **Strong negative** |
 | Latency FINAL | Closed (p50={pack['latency_final']['p50_ms']} ms) | Established |
 | `remaining_hard_blocks` | `{pack['gap_status']['remaining_hard_blocks']}` | — |
@@ -148,3 +159,5 @@ assert verify["checks"]["deployable"]
 assert verify["checks"]["n_fail_cards"] == 3
 (RIE / "a22_pack_verify_v1.json").write_text(json.dumps(verify, indent=2), encoding="utf-8")
 print("PACK OK", verify)
+
+

@@ -1,0 +1,322 @@
+{
+  "schema": "a22-heldout-ped-eval-v1",
+  "utc": "2026-10-19T04:26:39.119283+00:00",
+  "question": "Under locked A22@1.2, does avoid on held-out PED regen (epH01-12) stay >= A4 without hurt?",
+  "deploy_lock": {
+    "arm": "A22",
+    "reaction_s": 1.2,
+    "brake": 1.0
+  },
+  "frozen": {
+    "thr": 3.5,
+    "debounce": 1,
+    "conf": 0.01,
+    "imgsz": 960
+  },
+  "weights": "D:\\adas_rtx4060\\yolov10s_det\\yolov10s_best.pt",
+  "corpus": {
+    "root": "D:\\adas_rtx4060\\ttc_proof\\data\\crash_v2_20261016\\optional\\capture_ped_heldout_v1",
+    "fidelity": "schema-compatible CARLA 0.9.16 Town04 regen; not bit-identical",
+    "n_episodes": 12,
+    "episodes": [
+      "epH01_PED_ClearNoon_30kmh_s17",
+      "epH02_PED_ClearNoon_50kmh_s17",
+      "epH03_PED_ClearNight_30kmh_s17",
+      "epH04_PED_ClearNight_50kmh_s17",
+      "epH05_PED_WetCloudyNoon_30kmh_s17",
+      "epH06_PED_WetCloudyNoon_50kmh_s17",
+      "epH07_PED_ClearNoon_30kmh_s42",
+      "epH08_PED_ClearNoon_50kmh_s42",
+      "epH09_PED_ClearNight_30kmh_s42",
+      "epH10_PED_ClearNight_50kmh_s42",
+      "epH11_PED_WetCloudyNoon_30kmh_s42",
+      "epH12_PED_WetCloudyNoon_50kmh_s42"
+    ]
+  },
+  "runtime_policy": {
+    "mode": "synthetic_track_from_yolo_size_prior_risk",
+    "note": "No sealed parallel runtime for epH*; built track_frames+risk from sealed yolov10s dets",
+    "work": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1"
+  },
+  "heldout": {
+    "summary": {
+      "A4": {
+        "n": 12,
+        "avoided": 12,
+        "rate": 1.0,
+        "ci95": [
+          0.7353515306029488,
+          1.0
+        ]
+      },
+      "A22": {
+        "n": 12,
+        "avoided": 12,
+        "rate": 1.0,
+        "ci95": [
+          0.7353515306029488,
+          1.0
+        ]
+      }
+    },
+    "metrics": {
+      "help_vs_A4": 0,
+      "hurt_vs_A4": 0
+    },
+    "paired_vs_A4": {
+      "n01": 0,
+      "n10": 0,
+      "n_discordant": 0,
+      "p_value": 1.0
+    },
+    "per_episode": [
+      {
+        "episode": "epH01_PED_ClearNoon_30kmh_s17",
+        "n_frames": 70,
+        "A4": true,
+        "A4_t_warn_s": 2.0,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 2.1,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 3.2
+      },
+      {
+        "episode": "epH02_PED_ClearNoon_50kmh_s17",
+        "n_frames": 60,
+        "A4": true,
+        "A4_t_warn_s": 2.4,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 3.7,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 2.7
+      },
+      {
+        "episode": "epH03_PED_ClearNight_30kmh_s17",
+        "n_frames": 70,
+        "A4": true,
+        "A4_t_warn_s": 3.1,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 3.2,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 3.3
+      },
+      {
+        "episode": "epH04_PED_ClearNight_50kmh_s17",
+        "n_frames": 60,
+        "A4": true,
+        "A4_t_warn_s": 3.7,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 3.7,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 2.5
+      },
+      {
+        "episode": "epH05_PED_WetCloudyNoon_30kmh_s17",
+        "n_frames": 70,
+        "A4": true,
+        "A4_t_warn_s": 2.7,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 2.7,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 3.6
+      },
+      {
+        "episode": "epH06_PED_WetCloudyNoon_50kmh_s17",
+        "n_frames": 60,
+        "A4": true,
+        "A4_t_warn_s": 2.1,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 2.1,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 2.1
+      },
+      {
+        "episode": "epH07_PED_ClearNoon_30kmh_s42",
+        "n_frames": 70,
+        "A4": true,
+        "A4_t_warn_s": 2.6,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 2.6,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 2.2
+      },
+      {
+        "episode": "epH08_PED_ClearNoon_50kmh_s42",
+        "n_frames": 60,
+        "A4": true,
+        "A4_t_warn_s": 2.9,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": null,
+        "A22_outcome": "no_crash_pass1",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 2.2
+      },
+      {
+        "episode": "epH09_PED_ClearNight_30kmh_s42",
+        "n_frames": 70,
+        "A4": true,
+        "A4_t_warn_s": 2.0,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 2.0,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 4.7
+      },
+      {
+        "episode": "epH10_PED_ClearNight_50kmh_s42",
+        "n_frames": 60,
+        "A4": true,
+        "A4_t_warn_s": 2.0,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 2.0,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 2.5
+      },
+      {
+        "episode": "epH11_PED_WetCloudyNoon_30kmh_s42",
+        "n_frames": 70,
+        "A4": true,
+        "A4_t_warn_s": 3.3,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 3.3,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 3.3
+      },
+      {
+        "episode": "epH12_PED_WetCloudyNoon_50kmh_s42",
+        "n_frames": 60,
+        "A4": true,
+        "A4_t_warn_s": 3.3,
+        "A4_outcome": "avoided",
+        "A22": true,
+        "A22_t_warn_s": 3.3,
+        "A22_outcome": "avoided",
+        "A22_ft": true,
+        "A22_ft_t_warn_s": 2.5
+      }
+    ],
+    "build_meta": {
+      "epH01_PED_ClearNoon_30kmh_s17": {
+        "n_ped_frames": 63,
+        "n_dets": 133,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH01_PED_ClearNoon_30kmh_s17"
+      },
+      "epH02_PED_ClearNoon_50kmh_s17": {
+        "n_ped_frames": 60,
+        "n_dets": 134,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH02_PED_ClearNoon_50kmh_s17"
+      },
+      "epH03_PED_ClearNight_30kmh_s17": {
+        "n_ped_frames": 63,
+        "n_dets": 110,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH03_PED_ClearNight_30kmh_s17"
+      },
+      "epH04_PED_ClearNight_50kmh_s17": {
+        "n_ped_frames": 60,
+        "n_dets": 106,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH04_PED_ClearNight_50kmh_s17"
+      },
+      "epH05_PED_WetCloudyNoon_30kmh_s17": {
+        "n_ped_frames": 61,
+        "n_dets": 137,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH05_PED_WetCloudyNoon_30kmh_s17"
+      },
+      "epH06_PED_WetCloudyNoon_50kmh_s17": {
+        "n_ped_frames": 60,
+        "n_dets": 129,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH06_PED_WetCloudyNoon_50kmh_s17"
+      },
+      "epH07_PED_ClearNoon_30kmh_s42": {
+        "n_ped_frames": 55,
+        "n_dets": 98,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH07_PED_ClearNoon_30kmh_s42"
+      },
+      "epH08_PED_ClearNoon_50kmh_s42": {
+        "n_ped_frames": 54,
+        "n_dets": 90,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH08_PED_ClearNoon_50kmh_s42"
+      },
+      "epH09_PED_ClearNight_30kmh_s42": {
+        "n_ped_frames": 52,
+        "n_dets": 101,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH09_PED_ClearNight_30kmh_s42"
+      },
+      "epH10_PED_ClearNight_50kmh_s42": {
+        "n_ped_frames": 50,
+        "n_dets": 100,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH10_PED_ClearNight_50kmh_s42"
+      },
+      "epH11_PED_WetCloudyNoon_30kmh_s42": {
+        "n_ped_frames": 61,
+        "n_dets": 138,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH11_PED_WetCloudyNoon_30kmh_s42"
+      },
+      "epH12_PED_WetCloudyNoon_50kmh_s42": {
+        "n_ped_frames": 60,
+        "n_dets": 139,
+        "run_dir": "D:\\adas_rtx4060\\ttc_proof\\work\\heldout_ped_eval_v1\\epH12_PED_WetCloudyNoon_50kmh_s42"
+      }
+    }
+  },
+  "secondary_finetune_A22": {
+    "summary": {
+      "A22": {
+        "n": 12,
+        "avoided": 12,
+        "rate": 1.0,
+        "ci95": [
+          0.7353515306029488,
+          1.0
+        ]
+      },
+      "A22_ft": {
+        "n": 12,
+        "avoided": 12,
+        "rate": 1.0,
+        "ci95": [
+          0.7353515306029488,
+          1.0
+        ]
+      }
+    },
+    "metrics": {
+      "help_vs_A22": 0,
+      "hurt_vs_A22": 0
+    },
+    "paired": {
+      "n01": 0,
+      "n10": 0,
+      "n_discordant": 0,
+      "p_value": 1.0
+    }
+  },
+  "gates": {
+    "ped_rate_ge_A4": true,
+    "ped_no_hurt_A4": true,
+    "n_eps_12": true
+  },
+  "decision": "PASS_NO_HURT_NO_LIFT_DISCLOSE",
+  "strength": "Moderate / Disclose (held-out regen; rate>=A4, no hurt, no lift)",
+  "claim_ceiling": "Moderate / Disclose only - forbid Strong",
+  "deploy_flip": false
+}
