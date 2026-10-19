@@ -152,6 +152,40 @@ def test_ped_v2_ego_preroll_shifts_short_triggers(mod):
     assert mod.ped_v2_ego_preroll_m(30.0, 5.0, warmup_s) == pytest.approx(0.0)
 
 
+def test_ped_plan_straight_need_m(mod):
+    assert mod._ped_plan_straight_need_m([]) == 0.0
+    assert mod._ped_plan_straight_need_m([{"scenario": "CCRs"}]) == 0.0
+    need = mod._ped_plan_straight_need_m([
+        {"scenario": "PED", "ped_cross_at_m": 90.0},
+        {"scenario": "PED", "ped_cross_at_m": 60.0},
+    ], margin_m=5.0)
+    assert need == pytest.approx(95.0)
+
+
+def test_ped_v2_plan_amendment4_no_preroll_at_90m(mod):
+    """amendment_4 ped_cross_at_m=90 -> trigger after NCAP open, no preroll."""
+    proto = {
+        "capture_version": 2,
+        "warmup_s": 2.0,
+        "ego_width_m": 2.1,
+        "weathers": [{"name": "ClearNoon", "adverse": False}],
+        "walker_blueprints": ["walker.pedestrian.0001"],
+        "scenarios": {
+            "PED": {
+                "ego_kmh": [50],
+                "ped_speed_kmh": 5,
+                "ped_cross_at_m": 90,
+                "impact_points": [0.75],
+                "weathers": "ClearNoon",
+            },
+        },
+    }
+    ep = mod.build_fcw_plan(proto)[0]
+    assert ep["ego_preroll_m"] == pytest.approx(0.0)
+    assert ep["ped_cross_at_m"] == pytest.approx(90.0)
+    assert ep["t_trigger_s"] >= 2.0 + 1.0
+
+
 def test_ped_v2_plan_applies_preroll_fields(mod):
     proto = {
         "capture_version": 2,
@@ -226,3 +260,34 @@ def test_pi_speed_control_signs(mod):
     assert thr > 0.0 and brk == 0.0
     thr2, brk2, _ = mod.pi_speed_control(10.0, 5.0, 0.0, 0.05, kp=1.0, ki=0.0)
     assert brk2 > 0.0 and thr2 == 0.0
+
+def test_pi_speed_control_integrates_measured_error(mod):
+    v_tgt = 20.0 / 3.6
+    v_meas = (20.0 - 1.04) / 3.6
+    i = 0.0
+    thr = 0.0
+    for _ in range(40):
+        thr, brk, i = mod.pi_speed_control(v_meas, v_tgt, i, 0.05, kp=1.0, ki=0.2)
+    assert brk == 0.0
+    assert thr > 0.2
+    assert i > 0.0
+
+
+def test_pi_zero_error_repreload_never_corrects(mod):
+    v_tgt = 20.0 / 3.6
+    i = mod._preload_pi_integral(v_tgt, 0.0, 0.2)
+    for _ in range(100):
+        i = mod._preload_pi_integral(v_tgt, 0.0, 0.2)
+        thr, brk, i = mod.pi_speed_control(v_tgt, v_tgt, i, 0.05, kp=1.0, ki=0.2)
+    assert abs(thr - mod._cruise_throttle_ff(v_tgt, 0.0)) < 1e-9
+
+
+def test_capture_report_is_complete_rejects_partial(mod, tmp_path):
+    import json
+    plan = [{'episode': f'ep{i:03d}_x'} for i in range(5)]
+    report = {'episodes': [{'name': 'ep000_x'}, {'name': 'ep001_x'}], 'n_episodes': 2}
+    (tmp_path / 'capture_report.json').write_text(json.dumps(report), encoding='utf-8')
+    assert mod.capture_report_is_complete(tmp_path, plan) is False
+    report['episodes'] = [{'name': f'ep{i:03d}_x'} for i in range(5)]
+    (tmp_path / 'capture_report.json').write_text(json.dumps(report), encoding='utf-8')
+    assert mod.capture_report_is_complete(tmp_path, plan) is True

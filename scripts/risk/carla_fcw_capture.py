@@ -49,6 +49,10 @@ _blueprint_short = _cap._blueprint_short
 
 select_start_segment = _pure.select_start_segment
 DEFAULT_EGO_START_OFFSET_M = _pure.DEFAULT_EGO_START_OFFSET_M
+yaw_diff_deg = _pure.yaw_diff_deg
+DEFAULT_MAX_YAW_DEV_DEG = _pure.DEFAULT_MAX_YAW_DEV_DEG
+WaypointSample = _pure.WaypointSample
+find_straight_segments = _pure.find_straight_segments
 
 NOTE = "offline research analysis in simulation; not a real-vehicle safety system"
 EPISODE_META_SIDECAR = "episode_meta.jsonl"
@@ -183,7 +187,10 @@ def ped_v2_trigger_time_s(
     return (float(ped_cross_at_m) - d_impact) / v_ego
 
 
-# Runtime starts the walker this many seconds before analytic t_trigger_s (discrete-dt).
+# Legacy discrete-dt early start (seconds before analytic t_trigger_s). Kept for
+# reference / short-cross experiments only. Amendment_4 long ped_cross leaves
+# ego_preroll_m=0, so applying this skews CPNA by ~ped_speed*early_s (~0.3 m) —
+# see smoke v21f Town02 ep004. v2 PED runtime therefore uses early_s=0 always.
 PED_TRIGGER_EARLY_S = 0.35
 
 
@@ -306,6 +313,25 @@ def pi_speed_control(
     if u >= 0.0:
         return u, 0.0, new_i
     return 0.0, -u, new_i
+
+
+def capture_report_is_complete(out: Path, plan: list[dict]) -> bool:
+    """True only when capture_report.json lists every planned episode name.
+
+    A rebuilt partial report (e.g. 2/184) must not count as done — resume must continue.
+    """
+    report_path = Path(out) / "capture_report.json"
+    if not report_path.is_file():
+        return False
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return False
+    planned = {str(ep["episode"]) for ep in plan}
+    if not planned:
+        return False
+    have = {str(e.get("name")) for e in report.get("episodes", []) if e.get("name")}
+    return planned <= have
 
 
 def parse_brake_schedule(
@@ -853,6 +879,129 @@ def _walk_waypoint(wp, distance_m: float):
     return cur
 
 
+def _max_yaw_dev_ahead_m(map_, location, length_m: float, step_m: float = 2.0):
+    """Max |yaw-yaw0| (deg) over the next ``length_m``, or None if chain breaks/junction.
+
+    Used to reject PED probe spawns whose approach curves enough to blow the
+    0.1 m ego_lateral gate over long ped_cross_at_m (smoke Town01/05 @ 90 m).
+    """
+    wp0 = map_.get_waypoint(location, project_to_road=True)
+    if wp0 is None:
+        return None
+    yaw0 = float(wp0.transform.rotation.yaw)
+    max_dev = 0.0
+    travelled = 0.0
+    cur = wp0
+    need = float(length_m)
+    step = float(step_m)
+    while travelled + 1e-9 < need:
+        d = min(step, need - travelled)
+        nxt = cur.next(d)
+        if not nxt:
+            return None
+        cur = nxt[0]
+        if cur.is_junction:
+            return None
+        max_dev = max(max_dev, yaw_diff_deg(float(cur.transform.rotation.yaw), yaw0))
+        travelled += d
+    return float(max_dev)
+
+
+# Hard reject for PED probe spawns (deg). Ranking still prefers lower yaw_dev.
+# Proving-ground DEFAULT_MAX_YAW_DEV_DEG (2°) is too tight for map spawn probes
+# (Town02 smoke has ~2–5° over 90 m yet tracks <0.01 m laterally).
+PED_PROBE_MAX_YAW_DEV_DEG = 8.0
+
+
+def _ped_plan_straight_need_m(plan: list[dict], margin_m: float = 5.0) -> float:
+    """Metres of straight approach required for PED episodes in ``plan`` (0 if none)."""
+    crosses = [
+        float(ep.get("ped_cross_at_m") or 0.0)
+        for ep in plan
+        if ep.get("scenario") == "PED"
+    ]
+    if not crosses:
+        return 0.0
+    return max(crosses) + float(margin_m)
+
+
+def _auto_ped_start_segments(map_, n_need: int, l_req_m: float) -> list[dict]:
+    """Discover straight Driving-lane segments (no config edit) for PED smoke/test maps.
+
+    Uses the same yaw-dev / length rules as the proving-ground probe so probe-spawn
+    towns (01/02/05) get highway-like start_segments when the protocol omits them.
+    """
+    from collections import defaultdict
+
+    wps = map_.generate_waypoints(2.0)
+    groups: dict[tuple[int, int], list] = defaultdict(list)
+    for wp in wps:
+        if not str(wp.lane_type).endswith("Driving"):
+            continue
+        groups[(int(wp.road_id), int(wp.lane_id))].append(wp)
+
+    found: list[dict] = []
+    for key in sorted(groups.keys()):
+        members = sorted(groups[key], key=lambda w: float(w.s))
+        if not members:
+            continue
+        cur = members[0]
+        chain: list = []
+        seen: set[tuple[int, int, int]] = set()
+        travelled = 0.0
+        while cur is not None and travelled < 5000.0:
+            sk = (int(cur.road_id), int(cur.lane_id), int(round(float(cur.s) * 100.0)))
+            if sk in seen:
+                break
+            seen.add(sk)
+            tf = cur.transform
+            chain.append(
+                WaypointSample(
+                    road_id=int(cur.road_id),
+                    lane_id=int(cur.lane_id),
+                    s=float(cur.s),
+                    x=float(tf.location.x),
+                    y=float(tf.location.y),
+                    z=float(tf.location.z),
+                    yaw_deg=float(tf.rotation.yaw),
+                    lane_width=float(cur.lane_width),
+                    is_junction=bool(cur.is_junction),
+                    lane_type=str(cur.lane_type).split(".")[-1],
+                )
+            )
+            nxt = cur.next(1.0)
+            if not nxt:
+                break
+            nxt0 = nxt[0]
+            if int(nxt0.road_id) != int(cur.road_id) or int(nxt0.lane_id) != int(cur.lane_id):
+                break
+            travelled += 1.0
+            cur = nxt0
+        if len(chain) < 2:
+            continue
+        for seg in find_straight_segments(
+            chain, l_req_m=float(l_req_m), max_yaw_dev_deg=DEFAULT_MAX_YAW_DEV_DEG,
+        ):
+            cleaned = {k: v for k, v in seg.items() if k != "_samples"}
+            cleaned["segment_id"] = (
+                f"r{cleaned['road_id']}_l{cleaned['lane_id']}_s{cleaned['s_start']:.1f}"
+            )
+            found.append(cleaned)
+    found.sort(key=lambda s: (-float(s["length_m"]), int(s["road_id"]), int(s["lane_id"])))
+    # Dedup by (road, lane, rounded s_start)
+    out: list[dict] = []
+    seen_seg: set[tuple[int, int, int]] = set()
+    for seg in found:
+        key = (int(seg["road_id"]), int(seg["lane_id"]), int(round(float(seg["s_start"]))))
+        if key in seen_seg:
+            continue
+        seen_seg.add(key)
+        out.append(seg)
+        if len(out) >= int(n_need):
+            break
+    return out
+
+
 def _adjacent_lane_wp(wp):
     """Prefer left lane if it exists, else right. Returns (adj_wp, other_on_left)."""
     def same_dir(adj):  # get_left_lane() can return the opposite carriageway
@@ -1307,25 +1456,46 @@ def _enable_cv_local(carla, actor, speed_mps: float, scale: float = 1.0) -> None
 
 
 def _cv_scale_for_target(meas_mps: float, target_mps: float, prev_scale: float) -> float:
-    """Adapt CV command scale so measured horizontal speed matches target.
-
-    Mostly a pure function of (meas, target, prev) with light smoothing so two
-    identical runs stay bit-stable after the first settle ticks.
-    """
+    """Adapt CV command scale so measured horizontal speed matches target."""
     if target_mps <= 1e-6:
         return 1.0
     if meas_mps <= 0.5:
         return float(prev_scale)
-    # Absolute correction toward target/meas, lightly blended with prev.
     desired = float(prev_scale) * float(target_mps) / float(meas_mps)
-    new = 0.5 * float(prev_scale) + 0.5 * desired
-    return max(0.90, min(1.30, new))
+    new = 0.80 * float(prev_scale) + 0.20 * desired
+    return max(0.80, min(1.50, new))
 
 
 def _set_forward_velocity(carla, actor, speed_mps: float) -> None:
     fwd = actor.get_transform().get_forward_vector()
     v = float(speed_mps)
     actor.set_target_velocity(carla.Vector3D(fwd.x * v, fwd.y * v, fwd.z * v))
+
+
+def _hold_speed_mps(
+    carla, actor, v_tgt: float, v_meas: float, scale: float, *, adapt: bool = True,
+) -> float:
+    """Hold horizontal speed with scaled CV + scaled set_target_velocity."""
+    if adapt:
+        s = _cv_scale_for_target(float(v_meas), float(v_tgt), float(scale))
+    else:
+        s = float(scale)
+    _enable_cv_local(carla, actor, float(v_tgt), float(s))
+    _set_forward_velocity(carla, actor, float(v_tgt) * float(s))
+    return s
+
+
+def _disable_cv(actor, carla_mod=None) -> None:
+    try:
+        actor.disable_constant_velocity()
+    except Exception:
+        pass
+    if carla_mod is not None:
+        try:
+            actor.enable_constant_velocity(carla_mod.Vector3D(0.0, 0.0, 0.0))
+            actor.disable_constant_velocity()
+        except Exception:
+            pass
 
 
 def _lane_pure_pursuit_steer(map_, actor, lateral_offset_m: float = 0.0) -> float:
@@ -1442,7 +1612,7 @@ def run_fcw_capture(
     carla = _import_carla()
     t0 = time.time()
     client = carla.Client(host, port)
-    client.set_timeout(30.0)
+    client.set_timeout(120.0)
     world = None
     original_settings = None
     actors: list = []
@@ -1450,6 +1620,11 @@ def run_fcw_capture(
     frames_dir = out / "frames"
     out.mkdir(parents=True, exist_ok=True)
     frames_dir.mkdir(parents=True, exist_ok=True)
+    # Runtime needs camera.json even if capture is interrupted mid-set.
+    camera_early = build_camera_profile(protocol)
+    with (out / "camera.json").open("w", encoding="utf-8") as f:
+        json.dump(camera_early, f, indent=1, ensure_ascii=False)
+        f.write(chr(10))
 
     episode_meta = []
     n_frames = 0
@@ -1487,7 +1662,7 @@ def run_fcw_capture(
                 a.destroy()
             except Exception:
                 pass
-        client.set_timeout(30.0)
+        client.set_timeout(120.0)
         original_settings = world.get_settings()
         settings = world.get_settings()
         settings.synchronous_mode = True
@@ -1518,6 +1693,22 @@ def run_fcw_capture(
         vehicle_bbox: dict[str, dict] = {}
         _extent_cache: dict[str, tuple] = {}
 
+        ped_straight_need_m = _ped_plan_straight_need_m(plan)
+        ped_max_yaw_dev = float(
+            protocol.get("ped_max_yaw_dev_deg", PED_PROBE_MAX_YAW_DEV_DEG)
+        )
+        # PED smoke maps omit start_segments; auto-discover straight lanes so long
+        # ped_cross (90 m) does not drift off probe-spawn curves (Town01/05).
+        if (not start_segments) and ped_straight_need_m > 1e-9:
+            n_seg = int(protocol.get("spawn_take", 2))
+            l_req = float(ped_straight_need_m) + float(DEFAULT_EGO_START_OFFSET_M)
+            auto_segs = _auto_ped_start_segments(world.get_map(), n_seg, l_req)
+            if auto_segs:
+                start_segments = auto_segs
+                probe_report["start_segments"] = True
+                probe_report["auto_start_segments"] = True
+                probe_report["auto_l_req_m"] = l_req
+
         if start_segments:
             # Protocol-provided proving-ground poses (capture_version 2); skip spawn-point probe.
             if not isinstance(start_segments, list) or not start_segments:
@@ -1541,8 +1732,15 @@ def run_fcw_capture(
             scored, _ = select_spawn_points(
                 world, carla, protocol, None, None, probe_chain_m=probe_chain_m,
             )
-            # road-fraction probe with temporary ego (no route_skip_first)
+            # road-fraction probe with temporary ego (no route_skip_first).
+            # For PED: rank probe-ok spawns by yaw_dev over ped_cross (prefer straight);
+            # hard-reject only when yaw_dev is None (broken/junction) or > ped_max_yaw_dev.
+            # Soft prefer: among survivors, take the spawn_take with lowest yaw_dev so Town02
+            # (small but >2° drift over 110 m) still runs while Town01/05 curved spawns drop.
             skipped = 0
+            map_probe = world.get_map()
+            ped_ok_ranked: list[tuple[float, object, dict]] = []
+            ped_fallback_ranked: list[tuple[float, object, dict]] = []
             for road_id, lane_id, s, sp, wp in scored:
                 ego = world.spawn_actor(ego_bp, sp)
                 actors.append(ego)
@@ -1559,13 +1757,22 @@ def run_fcw_capture(
                     except Exception:
                         break
                 probe = _probe_spawn(
-                    world, carla, ego, sem, world.get_map(), sp,
+                    world, carla, ego, sem, map_probe, sp,
                     protocol["camera"]["mount_xyz_m"],
                     probe_ahead_m=probe_ahead_m,
                 )
-                probe_report["candidates"].append({
-                    "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
-                })
+                yaw_dev = None
+                if ped_straight_need_m > 1e-9 and probe.get("ok"):
+                    yaw_dev = _max_yaw_dev_ahead_m(
+                        map_probe, sp.location, ped_straight_need_m,
+                    )
+                cand = {
+                    "road_id": road_id, "lane_id": lane_id, "s": s,
+                    "yaw_dev_deg": yaw_dev,
+                    "ped_straight_need_m": ped_straight_need_m if ped_straight_need_m > 1e-9 else None,
+                    **probe,
+                }
+                probe_report["candidates"].append(cand)
                 sem.stop()
                 sem.destroy()
                 actors.remove(sem)
@@ -1575,12 +1782,27 @@ def run_fcw_capture(
                     # v1/v2 protocols predate this flag: there route_skip_first was NOT applied (kept for reproducibility)
                     skipped += 1
                 elif probe["ok"]:
+                    if ped_straight_need_m > 1e-9:
+                        score = (
+                            float(yaw_dev)
+                            if yaw_dev is not None
+                            else 1.0e9
+                        )
+                        ped_fallback_ranked.append((score, sp, cand))
+                        if yaw_dev is not None and float(yaw_dev) <= ped_max_yaw_dev + 1e-12:
+                            ped_ok_ranked.append((float(yaw_dev), sp, cand))
+                    else:
+                        selected_spawns.append(sp)
+                        probe_report["selected"].append(cand)
+                        if len(selected_spawns) >= spawn_take:
+                            break
+            if ped_straight_need_m > 1e-9:
+                pool = ped_ok_ranked if ped_ok_ranked else ped_fallback_ranked
+                pool.sort(key=lambda t: t[0])
+                probe_report["ped_spawn_fallback"] = not bool(ped_ok_ranked)
+                for _yaw, sp, cand in pool[:spawn_take]:
                     selected_spawns.append(sp)
-                    probe_report["selected"].append({
-                        "road_id": road_id, "lane_id": lane_id, "s": s, **probe,
-                    })
-                if len(selected_spawns) >= spawn_take:
-                    break
+                    probe_report["selected"].append(cand)
             if not selected_spawns:
                 raise RuntimeError("no spawn points passed route_rule road-fraction probe")
 
@@ -1852,6 +2074,10 @@ def run_fcw_capture(
             lead_shadow_thr, lead_shadow_brk = 0.0, 0.0
             ego_cv_scale = 1.0
             lead_cv_scale = 1.0
+            ego_cv_frozen = False
+            lead_cv_frozen = False
+            ego_meas_ema = None
+            lead_meas_ema = None
             ego_route: list = []
             lead_route: list = []
             lead_width_ep = 2.0 * float(_actor_extent(lead)[1]) if lead is not None else ego_width_ep
@@ -2004,10 +2230,22 @@ def run_fcw_capture(
             lead_decel_cmd = float(ep["lead_decel_mps2"]) if ep.get("lead_decel_mps2") is not None else None
             ped_travelled_m = 0.0
             ped_start_lat_ep = float(ep["ped_start_lateral_m"]) if is_ped else None
-            # Discrete-dt early start vs analytic instant-speed trigger (same as kinematic CPNA).
-            # Disabled when ego_preroll_m > 0: early start was shifting CPNA impact by ~0.3 m.
+            # Discrete-dt early start. Evidence (smoke v21f/v21g, ped_cross=90):
+            #   30 km/h needs ~0.35 s (else CPNA ~+0.37 m); 50 km/h overshoots with 0.35 s
+            #   (CPNA ~-0.34 m) and is fine with 0. Short-cross preroll path already had
+            #   early_s=0; keep that when ego_preroll_m > 0.
             if is_ped and is_v2 and float(ep.get("ego_preroll_m") or 0.0) <= 1e-12:
-                ped_trigger_early_s = float(PED_TRIGGER_EARLY_S)
+                # After ego speed-bias fix, 20 km/h needs ~1.0 s early; 30 keeps 0.35;
+                # 40 needs ~0.20 (cv21b: early=0 -> CPNA err +0.30..0.38 > 0.3 tol, 10/12 fail);
+                # 50+ stays 0 (0.35 overshoots CPNA).
+                if float(ego_kmh) + 1e-9 < 25.0:
+                    ped_trigger_early_s = 1.00
+                elif float(ego_kmh) + 1e-9 < 35.0:
+                    ped_trigger_early_s = float(PED_TRIGGER_EARLY_S)
+                elif float(ego_kmh) + 1e-9 < 45.0:
+                    ped_trigger_early_s = 0.20
+                else:
+                    ped_trigger_early_s = 0.0
             else:
                 ped_trigger_early_s = 0.0
 
@@ -2110,12 +2348,13 @@ def run_fcw_capture(
                 elif is_stationary_lead:
                     lead.apply_control(carla.VehicleControl(hand_brake=True))
                 elif is_v2 and is_ccrb and braking and lead_decel_cmd is not None:
-                    if warmup_active:
-                        try:
-                            lead.disable_constant_velocity()
-                        except Exception:
-                            pass
-                        warmup_active = False
+                    # CV must be off or kinematic set_target cannot decelerate the lead.
+                    try:
+                        lead.disable_constant_velocity()
+                    except Exception:
+                        pass
+                    warmup_active = False
+                    lead_cv_frozen = True  # do not re-arm CV while braking
                     # TARGET-only kinematic decel profile via set_target_velocity
                     elapsed = t_s - float(brake_onset_s)
                     v_cmd = kinematic_decel_speed_mps(lead_kmh / 3.6, lead_decel_cmd, elapsed)
@@ -2127,14 +2366,12 @@ def run_fcw_capture(
                     )
                     lead.apply_control(carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer))
                 elif is_v2 and lead is not None and not is_cutin and in_warmup:
-                    # Warmup: adaptive CV scale so measured speed matches target before shadow.
+                    # Warmup: set_target only (no CV); post-tick EMA calibrates first CV arm.
                     v_tgt = lead_kmh / 3.6
-                    lead_cv_scale = _cv_scale_for_target(
-                        _horizontal_speed(lead), v_tgt, lead_cv_scale,
-                    )
-                    _enable_cv_local(carla, lead, v_tgt, lead_cv_scale)
-                    _set_forward_velocity(carla, lead, v_tgt)
-                    warmup_active = True
+                    if float(v_tgt) > 1e-6:
+                        _set_forward_velocity(carla, lead, float(v_tgt))
+                    lead_cv_scale = 1.0
+                    warmup_active = False
                     steer = _route_stanley_steer(
                         lead_route or ego_route, lead, lat_off,
                         wheelbase_m=lead_wb_m, max_steer_rad=lead_max_steer,
@@ -2142,19 +2379,17 @@ def run_fcw_capture(
                     )
                     lead.apply_control(carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer, hand_brake=False))
                 elif is_v2 and lead is not None and not is_cutin and t_s + 1e-9 < handover_t:
-                    # Shadow PI under CV: preload integral, compute commands, do not apply throttle.
+                    # Shadow: set_target only; first CV arm at cruise from post-tick EMA.
                     steer = _route_stanley_steer(
                         lead_route or ego_route, lead, lat_off,
                         wheelbase_m=lead_wb_m, max_steer_rad=lead_max_steer,
                         k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
                     )
                     v_tgt = lead_kmh / 3.6
-                    lead_cv_scale = _cv_scale_for_target(
-                        _horizontal_speed(lead), v_tgt, lead_cv_scale,
-                    )
-                    _enable_cv_local(carla, lead, v_tgt, lead_cv_scale)
-                    _set_forward_velocity(carla, lead, v_tgt)
-                    warmup_active = True
+                    if float(v_tgt) > 1e-6:
+                        _set_forward_velocity(carla, lead, float(v_tgt))
+                    lead_cv_scale = 1.0
+                    warmup_active = False
                     lead_shadow_started = True
                     lead_pi_i = _preload_pi_integral(
                         v_tgt, _route_kappa_near_actor(lead_route or ego_route, lead), pi_ki,
@@ -2166,20 +2401,31 @@ def run_fcw_capture(
                         carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer, hand_brake=False)
                     )
                 elif is_v2 and lead is not None and not is_cutin:
-                    # Post-shadow cruise: adaptive CV speed lock. Keep FF integral preloaded
-                    # but apply throttle=0 under CV (non-zero throttle + CV glitches at 80 km/h).
+                    # Post-shadow cruise: freeze CV scale (same as ego).
                     steer = _route_stanley_steer(
                         lead_route or ego_route, lead, lat_off,
                         wheelbase_m=lead_wb_m, max_steer_rad=lead_max_steer,
                         k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
                     )
                     v_tgt = lead_kmh / 3.6
-                    lead_cv_scale = _cv_scale_for_target(
-                        _horizontal_speed(lead), v_tgt, lead_cv_scale,
-                    )
-                    _enable_cv_local(carla, lead, v_tgt, lead_cv_scale)
-                    _set_forward_velocity(carla, lead, v_tgt)
-                    warmup_active = True
+                    v_meas = _horizontal_speed(lead)
+                    if float(v_tgt) <= 1e-6:
+                        lead.apply_control(carla.VehicleControl(hand_brake=True))
+                    elif not lead_cv_frozen:
+                        ref = float(lead_meas_ema) if lead_meas_ema is not None else float(v_meas)
+                        if ref > 0.5:
+                            lead_cv_scale = max(0.80, min(1.50, float(v_tgt) / ref))
+                        else:
+                            lead_cv_scale = 1.0
+                        _disable_cv(lead, carla)
+                        _enable_cv_local(carla, lead, float(v_tgt), float(lead_cv_scale))
+                        _set_forward_velocity(carla, lead, float(v_tgt) * float(lead_cv_scale))
+                        lead_cv_frozen = True
+                    else:
+                        lead_cv_scale = _hold_speed_mps(
+                            carla, lead, v_tgt, v_meas, lead_cv_scale, adapt=False,
+                        )
+                    warmup_active = False
                     lead_pi_live = True
                     lead_shadow_started = True
                     lead_pi_i = _preload_pi_integral(
@@ -2187,12 +2433,13 @@ def run_fcw_capture(
                         _route_kappa_near_actor(lead_route or ego_route, lead),
                         pi_ki,
                     )
-                    lead_shadow_thr, lead_shadow_brk, lead_pi_i = pi_speed_control(
-                        v_tgt, v_tgt, lead_pi_i, dt, pi_kp, pi_ki,
+                    _thr, _brk, lead_pi_i = pi_speed_control(
+                        v_meas, v_tgt, lead_pi_i, dt, pi_kp, pi_ki,
                     )
                     lead.apply_control(
                         carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer, hand_brake=False)
                     )
+
                 elif is_ccrb and braking:
                     lead.apply_control(carla.VehicleControl(throttle=0.0, brake=float(ep["lead_brake"])))
                 elif is_cutin and cutin_forced:
@@ -2229,17 +2476,12 @@ def run_fcw_capture(
 
                 # pass-2 ego brake schedule (optional ramp_s)
                 if sched is not None and t_s + 1e-9 >= float(sched["t_brake_s"]):
-                    if warmup_active:
-                        try:
-                            ego.disable_constant_velocity()
-                        except Exception:
-                            pass
-                        if lead is not None and not is_stationary_lead:
-                            try:
-                                lead.disable_constant_velocity()
-                            except Exception:
-                                pass
-                        warmup_active = False
+                    # CV / set_target must be off or VehicleControl(brake=) cannot decelerate
+                    # (same root cause as lead CCRb kinematic decel). Do NOT gate on warmup_active:
+                    # after cruise, ego_cv is typically armed and would hold speed (~0 decel).
+                    _disable_cv(ego, carla)
+                    warmup_active = False
+                    ego_cv_frozen = True
                     if not ego_braking:
                         ego.set_autopilot(False)
                         ego_braking = True
@@ -2267,81 +2509,187 @@ def run_fcw_capture(
                         )
                     )
                 elif is_v2 and not is_cutin and in_warmup:
-                    # Warmup: adaptive CV scale so measured speed matches target before shadow.
+                    # Warmup: set_target-only until post-tick EMA is ready, then first-arm CV
+                    # early (t>=1.0) so the warm-up->PI hand-over window sees no speed step.
                     v_tgt = ego_kmh / 3.6
-                    ego_cv_scale = _cv_scale_for_target(
-                        _horizontal_speed(ego), v_tgt, ego_cv_scale,
-                    )
-                    _enable_cv_local(carla, ego, v_tgt, ego_cv_scale)
-                    _set_forward_velocity(carla, ego, v_tgt)
-                    warmup_active = True
-                    steer_ego = _route_stanley_steer(
-                        ego_route, ego, 0.0,
-                        wheelbase_m=ego_wb_m, max_steer_rad=ego_max_steer,
-                        k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
-                    )
-                    ego.apply_control(
-                        carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego, hand_brake=False)
-                    )
+                    v_meas = _horizontal_speed(ego)
+                    if sched is not None:
+                        # Pass-2: no CV during warmup either.
+                        _disable_cv(ego, carla)
+                        _set_forward_velocity(carla, ego, float(v_tgt))
+                        ego_cv_frozen = True
+                        warmup_active = False
+                        steer_ego = _route_stanley_steer(
+                            ego_route, ego, 0.0,
+                            wheelbase_m=ego_wb_m, max_steer_rad=ego_max_steer,
+                            k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                        )
+                        ego.apply_control(
+                            carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego, hand_brake=False)
+                        )
+                    else:
+                        if (not ego_cv_frozen) and ego_meas_ema is not None and t_s + 1e-9 >= 1.5:
+                            ref = float(ego_meas_ema)
+                            if ref > 0.5:
+                                ego_cv_scale = max(0.80, min(1.50, float(v_tgt) / ref))
+                            else:
+                                ego_cv_scale = 1.0
+                            _disable_cv(ego, carla)
+                            _enable_cv_local(carla, ego, float(v_tgt), float(ego_cv_scale))
+                            _set_forward_velocity(carla, ego, float(v_tgt) * float(ego_cv_scale))
+                            ego_cv_frozen = True
+                        elif ego_cv_frozen:
+                            ego_cv_scale = _hold_speed_mps(
+                                carla, ego, v_tgt, v_meas, ego_cv_scale, adapt=False,
+                            )
+                        else:
+                            _set_forward_velocity(carla, ego, float(v_tgt))
+                            ego_cv_scale = 1.0
+                        warmup_active = False
+                        steer_ego = _route_stanley_steer(
+                            ego_route, ego, 0.0,
+                            wheelbase_m=ego_wb_m, max_steer_rad=ego_max_steer,
+                            k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                        )
+                        ego.apply_control(
+                            carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego, hand_brake=False)
+                        )
                 elif is_v2 and not is_cutin and t_s + 1e-9 < handover_t:
-                    # Shadow PI under CV for SHADOW_HANDOVER_S after warmup.
+                    # Shadow: CV already first-armed in warmup; keep frozen hold.
                     steer_ego = _route_stanley_steer(
                         ego_route, ego, 0.0,
                         wheelbase_m=ego_wb_m, max_steer_rad=ego_max_steer,
                         k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
                     )
                     v_tgt = ego_kmh / 3.6
-                    ego_cv_scale = _cv_scale_for_target(
-                        _horizontal_speed(ego), v_tgt, ego_cv_scale,
-                    )
-                    _enable_cv_local(carla, ego, v_tgt, ego_cv_scale)
-                    _set_forward_velocity(carla, ego, v_tgt)
-                    warmup_active = True
-                    ego_shadow_started = True
-                    ego_pi_i = _preload_pi_integral(
-                        v_tgt, _route_kappa_near_actor(ego_route, ego), pi_ki,
-                    )
-                    ego_shadow_thr, ego_shadow_brk, ego_pi_i = pi_speed_control(
-                        v_tgt, v_tgt, ego_pi_i, dt, pi_kp, pi_ki,
-                    )
-                    ego.apply_control(
-                        carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego, hand_brake=False)
-                    )
+                    v_meas = _horizontal_speed(ego)
+                    if sched is not None:
+                        _disable_cv(ego, carla)
+                        _set_forward_velocity(carla, ego, float(v_tgt))
+                        ego_cv_frozen = True
+                        warmup_active = False
+                        ego_shadow_started = True
+                        ego.apply_control(
+                            carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego, hand_brake=False)
+                        )
+                    elif not ego_cv_frozen:
+                        ref = float(ego_meas_ema) if ego_meas_ema is not None else float(v_meas)
+                        if ref > 0.5:
+                            ego_cv_scale = max(0.80, min(1.50, float(v_tgt) / ref))
+                        else:
+                            ego_cv_scale = 1.0
+                        _disable_cv(ego, carla)
+                        _enable_cv_local(carla, ego, float(v_tgt), float(ego_cv_scale))
+                        _set_forward_velocity(carla, ego, float(v_tgt) * float(ego_cv_scale))
+                        ego_cv_frozen = True
+                        warmup_active = False
+                        ego_shadow_started = True
+                        ego_pi_i = _preload_pi_integral(
+                            v_tgt, _route_kappa_near_actor(ego_route, ego), pi_ki,
+                        )
+                        ego_shadow_thr, ego_shadow_brk, ego_pi_i = pi_speed_control(
+                            v_tgt, v_tgt, ego_pi_i, dt, pi_kp, pi_ki,
+                        )
+                        ego.apply_control(
+                            carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego, hand_brake=False)
+                        )
+                    else:
+                        ego_cv_scale = _hold_speed_mps(
+                            carla, ego, v_tgt, v_meas, ego_cv_scale, adapt=False,
+                        )
+                        warmup_active = False
+                        ego_shadow_started = True
+                        ego_pi_i = _preload_pi_integral(
+                            v_tgt, _route_kappa_near_actor(ego_route, ego), pi_ki,
+                        )
+                        ego_shadow_thr, ego_shadow_brk, ego_pi_i = pi_speed_control(
+                            v_tgt, v_tgt, ego_pi_i, dt, pi_kp, pi_ki,
+                        )
+                        ego.apply_control(
+                            carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego, hand_brake=False)
+                        )
                 elif is_v2 and not is_cutin:
-                    # Hand-over tick: apply last shadow cmd once under CV, then cruise with
-                    # throttle=0 + adaptive CV (PI integral stays preloaded for brake onset).
+                    # Post-shadow cruise: freeze CV scale (open-loop hold).
+                    # Continuous adaptation + set_target caused period-2 oscillation
+                    # aliased by record_every_ticks=2 into a false ~-0.7 km/h bias.
+                    # Pass-2 (sched set): NEVER arm ego CV — it latches on some builds and
+                    # VehicleControl(brake=) then yields ~0 decel (ep050/ep100 class failures).
                     steer_ego = _route_stanley_steer(
                         ego_route, ego, 0.0,
                         wheelbase_m=ego_wb_m, max_steer_rad=ego_max_steer,
                         k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
                     )
                     v_tgt = ego_kmh / 3.6
-                    ego_cv_scale = _cv_scale_for_target(
-                        _horizontal_speed(ego), v_tgt, ego_cv_scale,
-                    )
-                    _enable_cv_local(carla, ego, v_tgt, ego_cv_scale)
-                    _set_forward_velocity(carla, ego, v_tgt)
-                    warmup_active = True
-                    ego_pi_i = _preload_pi_integral(
-                        v_tgt, _route_kappa_near_actor(ego_route, ego), pi_ki,
-                    )
-                    ego_shadow_thr, ego_shadow_brk, ego_pi_i = pi_speed_control(
-                        v_tgt, v_tgt, ego_pi_i, dt, pi_kp, pi_ki,
-                    )
-                    if not ego_pi_live:
-                        # Same tick leaving shadow: apply last shadow command under CV.
+                    v_meas = _horizontal_speed(ego)
+                    if sched is not None:
+                        _disable_cv(ego, carla)
+                        ego_cv_frozen = True
+                        if not ego_pi_live:
+                            ego_pi_i = _preload_pi_integral(
+                                v_tgt, _route_kappa_near_actor(ego_route, ego), pi_ki,
+                            )
+                        thr, brk, ego_pi_i = pi_speed_control(
+                            v_meas, v_tgt, ego_pi_i, dt, pi_kp, pi_ki,
+                        )
+                        warmup_active = False
                         ego_pi_live = True
                         ego_shadow_started = True
-                        thr, brk = ego_shadow_thr, ego_shadow_brk
+                        ego.apply_control(
+                            carla.VehicleControl(throttle=float(thr), brake=float(brk), steer=steer_ego)
+                        )
                     else:
-                        # Cruise: CV holds speed; non-zero throttle under CV causes glitches.
-                        thr, brk = 0.0, 0.0
-                    ego.apply_control(
-                        carla.VehicleControl(throttle=thr, brake=brk, steer=steer_ego)
-                    )
+                        if not ego_cv_frozen:
+                            ref = float(ego_meas_ema) if ego_meas_ema is not None else float(v_meas)
+                            if ref > 0.5:
+                                ego_cv_scale = max(0.80, min(1.50, float(v_tgt) / ref))
+                            else:
+                                ego_cv_scale = 1.0
+                            _disable_cv(ego, carla)
+                            _enable_cv_local(carla, ego, float(v_tgt), float(ego_cv_scale))
+                            _set_forward_velocity(carla, ego, float(v_tgt) * float(ego_cv_scale))
+                            ego_cv_frozen = True
+                        else:
+                            ego_cv_scale = _hold_speed_mps(
+                                carla, ego, v_tgt, v_meas, ego_cv_scale, adapt=False,
+                            )
+                        warmup_active = False
+                        ego_pi_live = True
+                        ego_shadow_started = True
+                        ego_pi_i = _preload_pi_integral(
+                            v_tgt, _route_kappa_near_actor(ego_route, ego), pi_ki,
+                        )
+                        _thr, _brk, ego_pi_i = pi_speed_control(
+                            v_meas, v_tgt, ego_pi_i, dt, pi_kp, pi_ki,
+                        )
+                        ego.apply_control(
+                            carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego)
+                        )
+
 
                 frame_id = world.tick()
                 ego_speed_end = _horizontal_speed(ego) if (is_v2 and not is_cutin) else _velocity_norm(ego)
+                # Post-tick EMA after ramp (t>=0.5); same timing as frames.jsonl.
+                if (
+                    is_v2 and not is_cutin and not ego_cv_frozen
+                    and t_s + 1e-9 >= 0.5
+                    and (tick % record_every) == 0
+                    and float(ego_speed_end) > 0.5
+                ):
+                    ego_meas_ema = (
+                        float(ego_speed_end) if ego_meas_ema is None
+                        else (0.85 * float(ego_meas_ema) + 0.15 * float(ego_speed_end))
+                    )
+                if (
+                    is_v2 and not is_cutin and lead is not None and not is_stationary_lead
+                    and not lead_cv_frozen
+                    and (tick % record_every) == 0
+                ):
+                    _ls = _horizontal_speed(lead)
+                    if float(_ls) > 0.5:
+                        lead_meas_ema = (
+                            float(_ls) if lead_meas_ema is None
+                            else (0.85 * float(lead_meas_ema) + 0.15 * float(_ls))
+                        )
 
                 lead_lateral_offset_m = None
                 ego_lateral_m = None
@@ -2708,8 +3056,17 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.out.exists() and not args.resume:
         raise SystemExit(f"refusing to overwrite {args.out}")
-    if args.resume and (args.out / "capture_report.json").exists():
-        raise SystemExit(f"{args.out} is complete (capture_report.json exists); nothing to resume")
+    plan_for_complete = build_fcw_plan(protocol)
+    if args.max_episodes is not None:
+        plan_for_complete = plan_for_complete[: args.max_episodes]
+    if args.episodes:
+        wanted = set(args.episodes)
+        plan_for_complete = [ep for ep in plan_for_complete if ep["episode"] in wanted]
+    if args.resume and capture_report_is_complete(args.out, plan_for_complete):
+        raise SystemExit(
+            f"{args.out} is complete "
+            f"({len(plan_for_complete)}/{len(plan_for_complete)} planned episodes); nothing to resume"
+        )
 
     run_fcw_capture._protocol_sha = sha256_file(args.protocol)
     report = run_fcw_capture(
