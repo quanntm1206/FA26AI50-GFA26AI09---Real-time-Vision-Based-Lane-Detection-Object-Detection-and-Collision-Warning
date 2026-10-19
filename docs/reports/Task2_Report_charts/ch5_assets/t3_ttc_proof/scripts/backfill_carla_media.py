@@ -19,6 +19,7 @@ RIE = Path(r"D:\wt_ttc_proof\docs\reports\Task2_Report_charts\ch5_assets\t3_ttc_
 PACKS = {
     "ped_fail": Path(r"D:\adas_rtx4060\ttc_proof\data\crash_v2_20261016\pass2\crash_test_ped_v1_p2_sys_b1.0\frames"),
     "softrain_fog": Path(r"D:\adas_rtx4060\ttc_proof\data\crash_v2_20261016\optional\capture_fcw_softrain_fog\frames"),
+    "ped_heldout": Path(r"D:\adas_rtx4060\ttc_proof\data\crash_v2_20261016\optional\capture_ped_heldout_v1\frames"),
 }
 PED_ONLY = {
     "ep006_PED_ClearNoon_30kmh_0011",
@@ -149,3 +150,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+

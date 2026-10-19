@@ -1,0 +1,377 @@
+{
+  "schema": "carla-media-upload-v1",
+  "utc": "20261019T033940Z",
+  "run_id": "20261019T033940Z",
+  "mode": "previews_plus_video_only",
+  "packs": {
+    "ped_fail": {
+      "episodes": [
+        {
+          "episode": "ep006_PED_ClearNoon_30kmh_0011",
+          "n_jpg_src": 82,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep006_PED_ClearNoon_30kmh_0011\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep006_PED_ClearNoon_30kmh_0011\\preview_1_000041.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep006_PED_ClearNoon_30kmh_0011\\preview_2_000081.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep006_PED_ClearNoon_30kmh_0011\\ep006_PED_ClearNoon_30kmh_0011.mp4",
+          "mp4_bytes": 5903925
+        },
+        {
+          "episode": "ep014_PED_ClearNoon_50kmh_0011",
+          "n_jpg_src": 59,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep014_PED_ClearNoon_50kmh_0011\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep014_PED_ClearNoon_50kmh_0011\\preview_1_000029.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep014_PED_ClearNoon_50kmh_0011\\preview_2_000058.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep014_PED_ClearNoon_50kmh_0011\\ep014_PED_ClearNoon_50kmh_0011.mp4",
+          "mp4_bytes": 4390737
+        },
+        {
+          "episode": "ep015_PED_ClearNight_50kmh_0011",
+          "n_jpg_src": 58,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep015_PED_ClearNight_50kmh_0011\\preview_0_000001.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep015_PED_ClearNight_50kmh_0011\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep015_PED_ClearNight_50kmh_0011\\preview_2_000058.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ep015_PED_ClearNight_50kmh_0011\\ep015_PED_ClearNight_50kmh_0011.mp4",
+          "mp4_bytes": 3068304
+        }
+      ],
+      "montage": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_fail\\ped_fail_montage.jpg"
+    },
+    "softrain_fog": {
+      "episodes": [
+        {
+          "episode": "ep000_CCRs_SoftRainNoon_30kmh_mkz_2020",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep000_CCRs_SoftRainNoon_30kmh_mkz_2020\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep000_CCRs_SoftRainNoon_30kmh_mkz_2020\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep000_CCRs_SoftRainNoon_30kmh_mkz_2020\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep000_CCRs_SoftRainNoon_30kmh_mkz_2020\\ep000_CCRs_SoftRainNoon_30kmh_mkz_2020.mp4",
+          "mp4_bytes": 3835864
+        },
+        {
+          "episode": "ep001_CCRs_SoftRainNoon_50kmh_mkz_2020",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep001_CCRs_SoftRainNoon_50kmh_mkz_2020\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep001_CCRs_SoftRainNoon_50kmh_mkz_2020\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep001_CCRs_SoftRainNoon_50kmh_mkz_2020\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep001_CCRs_SoftRainNoon_50kmh_mkz_2020\\ep001_CCRs_SoftRainNoon_50kmh_mkz_2020.mp4",
+          "mp4_bytes": 4104353
+        },
+        {
+          "episode": "ep002_CCRs_SoftRainSunset_30kmh_mkz_2020",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep002_CCRs_SoftRainSunset_30kmh_mkz_2020\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep002_CCRs_SoftRainSunset_30kmh_mkz_2020\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep002_CCRs_SoftRainSunset_30kmh_mkz_2020\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep002_CCRs_SoftRainSunset_30kmh_mkz_2020\\ep002_CCRs_SoftRainSunset_30kmh_mkz_2020.mp4",
+          "mp4_bytes": 4018235
+        },
+        {
+          "episode": "ep003_CCRs_SoftRainSunset_50kmh_mkz_2020",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep003_CCRs_SoftRainSunset_50kmh_mkz_2020\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep003_CCRs_SoftRainSunset_50kmh_mkz_2020\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep003_CCRs_SoftRainSunset_50kmh_mkz_2020\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep003_CCRs_SoftRainSunset_50kmh_mkz_2020\\ep003_CCRs_SoftRainSunset_50kmh_mkz_2020.mp4",
+          "mp4_bytes": 3939439
+        },
+        {
+          "episode": "ep004_CCRs_HardRainNoon_30kmh_mkz_2020",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep004_CCRs_HardRainNoon_30kmh_mkz_2020\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep004_CCRs_HardRainNoon_30kmh_mkz_2020\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep004_CCRs_HardRainNoon_30kmh_mkz_2020\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep004_CCRs_HardRainNoon_30kmh_mkz_2020\\ep004_CCRs_HardRainNoon_30kmh_mkz_2020.mp4",
+          "mp4_bytes": 9419905
+        },
+        {
+          "episode": "ep005_CCRs_HardRainNoon_50kmh_mkz_2020",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep005_CCRs_HardRainNoon_50kmh_mkz_2020\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep005_CCRs_HardRainNoon_50kmh_mkz_2020\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep005_CCRs_HardRainNoon_50kmh_mkz_2020\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep005_CCRs_HardRainNoon_50kmh_mkz_2020\\ep005_CCRs_HardRainNoon_50kmh_mkz_2020.mp4",
+          "mp4_bytes": 9804332
+        },
+        {
+          "episode": "ep006_CCRs_FoggyNoon_30kmh_mkz_2020",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep006_CCRs_FoggyNoon_30kmh_mkz_2020\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep006_CCRs_FoggyNoon_30kmh_mkz_2020\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep006_CCRs_FoggyNoon_30kmh_mkz_2020\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep006_CCRs_FoggyNoon_30kmh_mkz_2020\\ep006_CCRs_FoggyNoon_30kmh_mkz_2020.mp4",
+          "mp4_bytes": 4541527
+        },
+        {
+          "episode": "ep007_CCRs_FoggyNoon_50kmh_mkz_2020",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep007_CCRs_FoggyNoon_50kmh_mkz_2020\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep007_CCRs_FoggyNoon_50kmh_mkz_2020\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep007_CCRs_FoggyNoon_50kmh_mkz_2020\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\ep007_CCRs_FoggyNoon_50kmh_mkz_2020\\ep007_CCRs_FoggyNoon_50kmh_mkz_2020.mp4",
+          "mp4_bytes": 4511645
+        }
+      ],
+      "montage": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\softrain_fog\\softrain_fog_montage.jpg"
+    },
+    "ped_heldout": {
+      "episodes": [
+        {
+          "episode": "epH01_PED_ClearNoon_30kmh_s17",
+          "n_jpg_src": 70,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH01_PED_ClearNoon_30kmh_s17\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH01_PED_ClearNoon_30kmh_s17\\preview_1_000035.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH01_PED_ClearNoon_30kmh_s17\\preview_2_000069.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH01_PED_ClearNoon_30kmh_s17\\epH01_PED_ClearNoon_30kmh_s17.mp4",
+          "mp4_bytes": 1823816
+        },
+        {
+          "episode": "epH02_PED_ClearNoon_50kmh_s17",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH02_PED_ClearNoon_50kmh_s17\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH02_PED_ClearNoon_50kmh_s17\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH02_PED_ClearNoon_50kmh_s17\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH02_PED_ClearNoon_50kmh_s17\\epH02_PED_ClearNoon_50kmh_s17.mp4",
+          "mp4_bytes": 1590808
+        },
+        {
+          "episode": "epH03_PED_ClearNight_30kmh_s17",
+          "n_jpg_src": 70,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH03_PED_ClearNight_30kmh_s17\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH03_PED_ClearNight_30kmh_s17\\preview_1_000035.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH03_PED_ClearNight_30kmh_s17\\preview_2_000069.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH03_PED_ClearNight_30kmh_s17\\epH03_PED_ClearNight_30kmh_s17.mp4",
+          "mp4_bytes": 3974792
+        },
+        {
+          "episode": "epH04_PED_ClearNight_50kmh_s17",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH04_PED_ClearNight_50kmh_s17\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH04_PED_ClearNight_50kmh_s17\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH04_PED_ClearNight_50kmh_s17\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH04_PED_ClearNight_50kmh_s17\\epH04_PED_ClearNight_50kmh_s17.mp4",
+          "mp4_bytes": 3444345
+        },
+        {
+          "episode": "epH05_PED_WetCloudyNoon_30kmh_s17",
+          "n_jpg_src": 70,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH05_PED_WetCloudyNoon_30kmh_s17\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH05_PED_WetCloudyNoon_30kmh_s17\\preview_1_000035.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH05_PED_WetCloudyNoon_30kmh_s17\\preview_2_000069.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH05_PED_WetCloudyNoon_30kmh_s17\\epH05_PED_WetCloudyNoon_30kmh_s17.mp4",
+          "mp4_bytes": 1399349
+        },
+        {
+          "episode": "epH06_PED_WetCloudyNoon_50kmh_s17",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH06_PED_WetCloudyNoon_50kmh_s17\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH06_PED_WetCloudyNoon_50kmh_s17\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH06_PED_WetCloudyNoon_50kmh_s17\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH06_PED_WetCloudyNoon_50kmh_s17\\epH06_PED_WetCloudyNoon_50kmh_s17.mp4",
+          "mp4_bytes": 1173520
+        },
+        {
+          "episode": "epH07_PED_ClearNoon_30kmh_s42",
+          "n_jpg_src": 70,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH07_PED_ClearNoon_30kmh_s42\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH07_PED_ClearNoon_30kmh_s42\\preview_1_000035.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH07_PED_ClearNoon_30kmh_s42\\preview_2_000069.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH07_PED_ClearNoon_30kmh_s42\\epH07_PED_ClearNoon_30kmh_s42.mp4",
+          "mp4_bytes": 1756574
+        },
+        {
+          "episode": "epH08_PED_ClearNoon_50kmh_s42",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH08_PED_ClearNoon_50kmh_s42\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH08_PED_ClearNoon_50kmh_s42\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH08_PED_ClearNoon_50kmh_s42\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH08_PED_ClearNoon_50kmh_s42\\epH08_PED_ClearNoon_50kmh_s42.mp4",
+          "mp4_bytes": 1496051
+        },
+        {
+          "episode": "epH09_PED_ClearNight_30kmh_s42",
+          "n_jpg_src": 70,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH09_PED_ClearNight_30kmh_s42\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH09_PED_ClearNight_30kmh_s42\\preview_1_000035.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH09_PED_ClearNight_30kmh_s42\\preview_2_000069.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH09_PED_ClearNight_30kmh_s42\\epH09_PED_ClearNight_30kmh_s42.mp4",
+          "mp4_bytes": 4166331
+        },
+        {
+          "episode": "epH10_PED_ClearNight_50kmh_s42",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH10_PED_ClearNight_50kmh_s42\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH10_PED_ClearNight_50kmh_s42\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH10_PED_ClearNight_50kmh_s42\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH10_PED_ClearNight_50kmh_s42\\epH10_PED_ClearNight_50kmh_s42.mp4",
+          "mp4_bytes": 3596321
+        },
+        {
+          "episode": "epH11_PED_WetCloudyNoon_30kmh_s42",
+          "n_jpg_src": 70,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH11_PED_WetCloudyNoon_30kmh_s42\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH11_PED_WetCloudyNoon_30kmh_s42\\preview_1_000035.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH11_PED_WetCloudyNoon_30kmh_s42\\preview_2_000069.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH11_PED_WetCloudyNoon_30kmh_s42\\epH11_PED_WetCloudyNoon_30kmh_s42.mp4",
+          "mp4_bytes": 1458024
+        },
+        {
+          "episode": "epH12_PED_WetCloudyNoon_50kmh_s42",
+          "n_jpg_src": 60,
+          "previews": [
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH12_PED_WetCloudyNoon_50kmh_s42\\preview_0_000000.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH12_PED_WetCloudyNoon_50kmh_s42\\preview_1_000030.jpg",
+            "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH12_PED_WetCloudyNoon_50kmh_s42\\preview_2_000059.jpg"
+          ],
+          "mp4": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\epH12_PED_WetCloudyNoon_50kmh_s42\\epH12_PED_WetCloudyNoon_50kmh_s42.mp4",
+          "mp4_bytes": 1238018
+        }
+      ],
+      "montage": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z\\ped_heldout\\ped_heldout_montage.jpg"
+    }
+  },
+  "drive": "G:\\My Drive\\ADAS\\results\\ttc_proof_carla_media\\20261019T033940Z",
+  "n_uploaded_files": 95,
+  "uploaded_files": [
+    "ped_fail/ped_fail_montage.jpg",
+    "ped_fail/ep006_PED_ClearNoon_30kmh_0011/ep006_PED_ClearNoon_30kmh_0011.mp4",
+    "ped_fail/ep006_PED_ClearNoon_30kmh_0011/preview_0_000000.jpg",
+    "ped_fail/ep006_PED_ClearNoon_30kmh_0011/preview_1_000041.jpg",
+    "ped_fail/ep006_PED_ClearNoon_30kmh_0011/preview_2_000081.jpg",
+    "ped_fail/ep014_PED_ClearNoon_50kmh_0011/ep014_PED_ClearNoon_50kmh_0011.mp4",
+    "ped_fail/ep014_PED_ClearNoon_50kmh_0011/preview_0_000000.jpg",
+    "ped_fail/ep014_PED_ClearNoon_50kmh_0011/preview_1_000029.jpg",
+    "ped_fail/ep014_PED_ClearNoon_50kmh_0011/preview_2_000058.jpg",
+    "ped_fail/ep015_PED_ClearNight_50kmh_0011/ep015_PED_ClearNight_50kmh_0011.mp4",
+    "ped_fail/ep015_PED_ClearNight_50kmh_0011/preview_0_000001.jpg",
+    "ped_fail/ep015_PED_ClearNight_50kmh_0011/preview_1_000030.jpg",
+    "ped_fail/ep015_PED_ClearNight_50kmh_0011/preview_2_000058.jpg",
+    "ped_heldout/ped_heldout_montage.jpg",
+    "ped_heldout/epH01_PED_ClearNoon_30kmh_s17/epH01_PED_ClearNoon_30kmh_s17.mp4",
+    "ped_heldout/epH01_PED_ClearNoon_30kmh_s17/preview_0_000000.jpg",
+    "ped_heldout/epH01_PED_ClearNoon_30kmh_s17/preview_1_000035.jpg",
+    "ped_heldout/epH01_PED_ClearNoon_30kmh_s17/preview_2_000069.jpg",
+    "ped_heldout/epH02_PED_ClearNoon_50kmh_s17/epH02_PED_ClearNoon_50kmh_s17.mp4",
+    "ped_heldout/epH02_PED_ClearNoon_50kmh_s17/preview_0_000000.jpg",
+    "ped_heldout/epH02_PED_ClearNoon_50kmh_s17/preview_1_000030.jpg",
+    "ped_heldout/epH02_PED_ClearNoon_50kmh_s17/preview_2_000059.jpg",
+    "ped_heldout/epH03_PED_ClearNight_30kmh_s17/epH03_PED_ClearNight_30kmh_s17.mp4",
+    "ped_heldout/epH03_PED_ClearNight_30kmh_s17/preview_0_000000.jpg",
+    "ped_heldout/epH03_PED_ClearNight_30kmh_s17/preview_1_000035.jpg",
+    "ped_heldout/epH03_PED_ClearNight_30kmh_s17/preview_2_000069.jpg",
+    "ped_heldout/epH04_PED_ClearNight_50kmh_s17/epH04_PED_ClearNight_50kmh_s17.mp4",
+    "ped_heldout/epH04_PED_ClearNight_50kmh_s17/preview_0_000000.jpg",
+    "ped_heldout/epH04_PED_ClearNight_50kmh_s17/preview_1_000030.jpg",
+    "ped_heldout/epH04_PED_ClearNight_50kmh_s17/preview_2_000059.jpg",
+    "ped_heldout/epH05_PED_WetCloudyNoon_30kmh_s17/epH05_PED_WetCloudyNoon_30kmh_s17.mp4",
+    "ped_heldout/epH05_PED_WetCloudyNoon_30kmh_s17/preview_0_000000.jpg",
+    "ped_heldout/epH05_PED_WetCloudyNoon_30kmh_s17/preview_1_000035.jpg",
+    "ped_heldout/epH05_PED_WetCloudyNoon_30kmh_s17/preview_2_000069.jpg",
+    "ped_heldout/epH06_PED_WetCloudyNoon_50kmh_s17/epH06_PED_WetCloudyNoon_50kmh_s17.mp4",
+    "ped_heldout/epH06_PED_WetCloudyNoon_50kmh_s17/preview_0_000000.jpg",
+    "ped_heldout/epH06_PED_WetCloudyNoon_50kmh_s17/preview_1_000030.jpg",
+    "ped_heldout/epH06_PED_WetCloudyNoon_50kmh_s17/preview_2_000059.jpg",
+    "ped_heldout/epH07_PED_ClearNoon_30kmh_s42/epH07_PED_ClearNoon_30kmh_s42.mp4",
+    "ped_heldout/epH07_PED_ClearNoon_30kmh_s42/preview_0_000000.jpg",
+    "ped_heldout/epH07_PED_ClearNoon_30kmh_s42/preview_1_000035.jpg",
+    "ped_heldout/epH07_PED_ClearNoon_30kmh_s42/preview_2_000069.jpg",
+    "ped_heldout/epH08_PED_ClearNoon_50kmh_s42/epH08_PED_ClearNoon_50kmh_s42.mp4",
+    "ped_heldout/epH08_PED_ClearNoon_50kmh_s42/preview_0_000000.jpg",
+    "ped_heldout/epH08_PED_ClearNoon_50kmh_s42/preview_1_000030.jpg",
+    "ped_heldout/epH08_PED_ClearNoon_50kmh_s42/preview_2_000059.jpg",
+    "ped_heldout/epH09_PED_ClearNight_30kmh_s42/epH09_PED_ClearNight_30kmh_s42.mp4",
+    "ped_heldout/epH09_PED_ClearNight_30kmh_s42/preview_0_000000.jpg",
+    "ped_heldout/epH09_PED_ClearNight_30kmh_s42/preview_1_000035.jpg",
+    "ped_heldout/epH09_PED_ClearNight_30kmh_s42/preview_2_000069.jpg",
+    "ped_heldout/epH10_PED_ClearNight_50kmh_s42/epH10_PED_ClearNight_50kmh_s42.mp4",
+    "ped_heldout/epH10_PED_ClearNight_50kmh_s42/preview_0_000000.jpg",
+    "ped_heldout/epH10_PED_ClearNight_50kmh_s42/preview_1_000030.jpg",
+    "ped_heldout/epH10_PED_ClearNight_50kmh_s42/preview_2_000059.jpg",
+    "ped_heldout/epH11_PED_WetCloudyNoon_30kmh_s42/epH11_PED_WetCloudyNoon_30kmh_s42.mp4",
+    "ped_heldout/epH11_PED_WetCloudyNoon_30kmh_s42/preview_0_000000.jpg",
+    "ped_heldout/epH11_PED_WetCloudyNoon_30kmh_s42/preview_1_000035.jpg",
+    "ped_heldout/epH11_PED_WetCloudyNoon_30kmh_s42/preview_2_000069.jpg",
+    "ped_heldout/epH12_PED_WetCloudyNoon_50kmh_s42/epH12_PED_WetCloudyNoon_50kmh_s42.mp4",
+    "ped_heldout/epH12_PED_WetCloudyNoon_50kmh_s42/preview_0_000000.jpg",
+    "ped_heldout/epH12_PED_WetCloudyNoon_50kmh_s42/preview_1_000030.jpg",
+    "ped_heldout/epH12_PED_WetCloudyNoon_50kmh_s42/preview_2_000059.jpg",
+    "softrain_fog/softrain_fog_montage.jpg",
+    "softrain_fog/ep000_CCRs_SoftRainNoon_30kmh_mkz_2020/ep000_CCRs_SoftRainNoon_30kmh_mkz_2020.mp4",
+    "softrain_fog/ep000_CCRs_SoftRainNoon_30kmh_mkz_2020/preview_0_000000.jpg",
+    "softrain_fog/ep000_CCRs_SoftRainNoon_30kmh_mkz_2020/preview_1_000030.jpg",
+    "softrain_fog/ep000_CCRs_SoftRainNoon_30kmh_mkz_2020/preview_2_000059.jpg",
+    "softrain_fog/ep001_CCRs_SoftRainNoon_50kmh_mkz_2020/ep001_CCRs_SoftRainNoon_50kmh_mkz_2020.mp4",
+    "softrain_fog/ep001_CCRs_SoftRainNoon_50kmh_mkz_2020/preview_0_000000.jpg",
+    "softrain_fog/ep001_CCRs_SoftRainNoon_50kmh_mkz_2020/preview_1_000030.jpg",
+    "softrain_fog/ep001_CCRs_SoftRainNoon_50kmh_mkz_2020/preview_2_000059.jpg",
+    "softrain_fog/ep002_CCRs_SoftRainSunset_30kmh_mkz_2020/ep002_CCRs_SoftRainSunset_30kmh_mkz_2020.mp4",
+    "softrain_fog/ep002_CCRs_SoftRainSunset_30kmh_mkz_2020/preview_0_000000.jpg",
+    "softrain_fog/ep002_CCRs_SoftRainSunset_30kmh_mkz_2020/preview_1_000030.jpg",
+    "softrain_fog/ep002_CCRs_SoftRainSunset_30kmh_mkz_2020/preview_2_000059.jpg",
+    "softrain_fog/ep003_CCRs_SoftRainSunset_50kmh_mkz_2020/ep003_CCRs_SoftRainSunset_50kmh_mkz_2020.mp4",
+    "softrain_fog/ep003_CCRs_SoftRainSunset_50kmh_mkz_2020/preview_0_000000.jpg",
+    "softrain_fog/ep003_CCRs_SoftRainSunset_50kmh_mkz_2020/preview_1_000030.jpg",
+    "softrain_fog/ep003_CCRs_SoftRainSunset_50kmh_mkz_2020/preview_2_000059.jpg",
+    "softrain_fog/ep004_CCRs_HardRainNoon_30kmh_mkz_2020/ep004_CCRs_HardRainNoon_30kmh_mkz_2020.mp4",
+    "softrain_fog/ep004_CCRs_HardRainNoon_30kmh_mkz_2020/preview_0_000000.jpg",
+    "softrain_fog/ep004_CCRs_HardRainNoon_30kmh_mkz_2020/preview_1_000030.jpg",
+    "softrain_fog/ep004_CCRs_HardRainNoon_30kmh_mkz_2020/preview_2_000059.jpg",
+    "softrain_fog/ep005_CCRs_HardRainNoon_50kmh_mkz_2020/ep005_CCRs_HardRainNoon_50kmh_mkz_2020.mp4",
+    "softrain_fog/ep005_CCRs_HardRainNoon_50kmh_mkz_2020/preview_0_000000.jpg",
+    "softrain_fog/ep005_CCRs_HardRainNoon_50kmh_mkz_2020/preview_1_000030.jpg",
+    "softrain_fog/ep005_CCRs_HardRainNoon_50kmh_mkz_2020/preview_2_000059.jpg",
+    "softrain_fog/ep006_CCRs_FoggyNoon_30kmh_mkz_2020/ep006_CCRs_FoggyNoon_30kmh_mkz_2020.mp4",
+    "softrain_fog/ep006_CCRs_FoggyNoon_30kmh_mkz_2020/preview_0_000000.jpg",
+    "softrain_fog/ep006_CCRs_FoggyNoon_30kmh_mkz_2020/preview_1_000030.jpg",
+    "softrain_fog/ep006_CCRs_FoggyNoon_30kmh_mkz_2020/preview_2_000059.jpg",
+    "softrain_fog/ep007_CCRs_FoggyNoon_50kmh_mkz_2020/ep007_CCRs_FoggyNoon_50kmh_mkz_2020.mp4",
+    "softrain_fog/ep007_CCRs_FoggyNoon_50kmh_mkz_2020/preview_0_000000.jpg",
+    "softrain_fog/ep007_CCRs_FoggyNoon_50kmh_mkz_2020/preview_1_000030.jpg",
+    "softrain_fog/ep007_CCRs_FoggyNoon_50kmh_mkz_2020/preview_2_000059.jpg"
+  ],
+  "local_media": "D:\\adas_rtx4060\\ttc_proof\\media\\carla_20261019T033940Z",
+  "note": "Uploaded previews+video only per plan default; raw frames/ not uploaded"
+}
