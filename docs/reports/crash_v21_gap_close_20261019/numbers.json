@@ -1,0 +1,136 @@
+{
+  "schema": "crash-v21-gap-close-report-pack-v1",
+  "date": "2026-10-19",
+  "code_commit": "87ce7f4b93f89343877bafd68461c27f2bd58acb",
+  "branch": "cursor/fcw-capture",
+  "worktree": "E:/wt_cursor_safegap",
+  "gate": {
+    "REAR_le50_avoid_rate_conservative": 1.0,
+    "REAR_le50_cp_lower": 0.8456274871844254,
+    "rear_ok": true,
+    "fa_pooled_per_10min": 0.9378663540445487,
+    "fa_ok": true,
+    "overall": "PASS",
+    "rule_amendment_candidate": "E4 + range_gate_R=30m (thr=3.5, debounce=2 frozen)"
+  },
+  "REAR_le50": {
+    "conservative": {
+      "n": 22,
+      "avoided": 22,
+      "avoid_rate": 1.0,
+      "cp_lower": 0.8456274871844254
+    }
+  },
+  "FA_pooled": {
+    "minutes": 85.3,
+    "false_onsets": 8,
+    "per_10min": 0.9378663540445487,
+    "ci95_per_10min": [
+      0.4049041238861081,
+      1.8479706002571294
+    ],
+    "rule": "E4+R30",
+    "source": "offline_ablation_p3_fa_ablation"
+  },
+  "sys_pass2_R30": {
+    "variant": "sys_b1.0_R30",
+    "n": 34,
+    "n_avoided": 34,
+    "REAR_le50": {
+      "n": 22,
+      "avoided": 22,
+      "rate": 1.0
+    },
+    "decel_median": 6.520221765549402,
+    "n_decel_lt_0p5": 0
+  },
+  "before_cv21c": {
+    "REAR_le50_avoid_rate": 0.0,
+    "REAR_le50_avoided": "0/22",
+    "FA_per_10min": 1.4067995310668229,
+    "FA_false_onsets": 12,
+    "pass2_decel_median_approx": 0.58,
+    "overall": "FAIL"
+  },
+  "after_cv21d": {
+    "REAR_le50_avoid_rate": 1.0,
+    "REAR_le50_avoided": "22/22",
+    "REAR_le50_cp_lower": 0.8456274871844254,
+    "FA_per_10min": 0.9378663540445487,
+    "FA_false_onsets": 8,
+    "pass2_decel_median": 6.520221765549402,
+    "highway_avoided": "34/34",
+    "overall": "PASS"
+  },
+  "rule_under_gate": {
+    "name": "E4 + range_gate_R=30m",
+    "ttc_thr_s": 3.5,
+    "debounce_frames": 2,
+    "react_s": 1.2,
+    "brake": 1.0,
+    "R_m": 30,
+    "lead": "lane+corridor-strict",
+    "note": "thr/debounce frozen; R=30 is amendment candidate (not protocol JSON edit)"
+  },
+  "artifact_roots": {
+    "quan_artifacts": "E:\\FA26AI71_Quan\\artifacts\\crash_eval_20261016",
+    "captures": "D:\\FA26AI71_crash",
+    "summary_json": "E:\\FA26AI71_Quan\\artifacts\\crash_eval_20261016\\cv21d_summary.json",
+    "pass2_capture": "D:\\FA26AI71_crash\\cv21d_p3_highway_sys_b1.0_R30",
+    "pass1_images": "D:\\FA26AI71_crash\\cv21b_highway_p1\\frames",
+    "ped_smoke": "D:\\FA26AI71_crash\\cv21d_p4_ped01_40kmh_smoke"
+  },
+  "hero_episodes_for_figures": [
+    {
+      "episode": "ep050_CCRs_ClearNoon_50kmh_charger_2020_ov50",
+      "family": "CCRs",
+      "ego_kmh": 50,
+      "t_brake_s": 6.5,
+      "min_gap_m": 40.34,
+      "decel": 11.66,
+      "why": "mid-speed rear-end; strong decel"
+    },
+    {
+      "episode": "ep140_CCRb_ClearNoon_50kmh_charger_2020_g40_a6_ov50",
+      "family": "CCRb",
+      "ego_kmh": 50,
+      "t_brake_s": 13.3,
+      "min_gap_m": 40.02,
+      "decel": 16.69,
+      "why": "braking-lead family; highest decel among heroes"
+    },
+    {
+      "episode": "ep095_CCRm_ClearNoon_30kmh_c3_ov-50",
+      "family": "CCRm",
+      "ego_kmh": 30,
+      "t_brake_s": 20.3,
+      "min_gap_m": 53.34,
+      "decel": 11.53,
+      "why": "moving-lead"
+    },
+    {
+      "episode": "ep000_CCRs_ClearNoon_10kmh_charger_2020_ov100",
+      "family": "CCRs",
+      "ego_kmh": 10,
+      "t_brake_s": 35.0,
+      "min_gap_m": 20.48,
+      "decel": 3.67,
+      "why": "low-speed; long episode"
+    },
+    {
+      "episode": "ep144_MOTO_ClearNoon_10kmh_zx125_ov50",
+      "family": "MOTO",
+      "ego_kmh": 10,
+      "t_brake_s": 28.0,
+      "min_gap_m": 40.58,
+      "decel": 3.92,
+      "why": "motorcycle rear-end"
+    }
+  ],
+  "open_items": [
+    "PED full-set re-capture not done; cv21b PED maps still SET_TECH_FAIL on disk",
+    "PED lead/corridor warn still ~null on cv21b scores \u2014 do not claim PED avoidance",
+    "FA CI95 upper (1.85) still >1.0; point estimate 0.94 passes gate",
+    "training scheduled-task register AccessDenied (ops)"
+  ]
+}
