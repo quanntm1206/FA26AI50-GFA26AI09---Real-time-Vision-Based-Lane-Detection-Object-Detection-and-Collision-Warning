@@ -6,7 +6,19 @@
 **Code commit that fixed capture:** `87ce7f4` on branch `cursor/fcw-capture`  
 **Gate verdict:** **PASS** (`rear_ok` AND `fa_ok`) under rule **E4 + range gate R = 30 m**
 
+
 ---
+
+## 0. Claim scope (locked — read before writing a report)
+
+| Allowed | Forbidden |
+|---|---|
+| CARLA Town13 closed-loop **REAR_le50 PASS** (22/22, CP 0.846) | Claiming **A73 / real-video FA** fixed by R=30 |
+| FA Town13 **point** estimate ≤1.0 under **E4+R30** on the scored pool (and holdout once measured) | Treating R=30 as frozen protocol JSON |
+| PED validity smoke: 40 km/h early_s=0.20 → SET_OK | Claiming **PED avoidance / PED gate PASS** |
+| Cite vault negative [[gates on scale-TTC]] — R does not fix A73 FA | Loosening TTC/debounce to chase FA |
+
+Vault draft (pending user apply): `E:\FA26AI71_Quan\artifacts\crash_eval_20261016\vault_drafts\2026-10-19-cv21d-gap-close.md`
 
 ## 1. One-paragraph verdict (paste into report)
 
@@ -249,3 +261,21 @@ Full pass-2 re-run is hours on CARLA; prefer citing existing `cv21d_summary.json
 | 2026-10-19 | This report pack added under `docs/reports/crash_v21_gap_close_20261019/` |
 
 If numbers and this README disagree, **`cv21d_summary.json` wins**; then update `numbers.json` + this file in the same commit.
+
+---
+
+## 10. Next (post-cv21d mix) — agent pointer
+
+Executed 2026-10-19 after GATE PASS. Artifacts under `E:\FA26AI71_Quan\artifacts\crash_eval_20261016\`.
+
+| Phase | Result | Artifact |
+|---|---|---|
+| P0 claim lock | Vault draft pending user apply; claim scope CARLA-only | `vault_drafts/2026-10-19-cv21d-gap-close.md` |
+| P1 FA holdout | **Keep R=30** CARLA candidate; holdout FA **0.234**/10 min (1 onset / 42.65 min) | `p1_fa_holdout_E4R30.json` |
+| P2 PED recapture | **All SET_OK** (ped01 0.0, ped02 0.021, ped05 0.0) | `p2_ped_recapture_summary.json`, captures `D:\FA26AI71_crash\cv21e_ped0{1,2,5}_p1` |
+| P3 PED lead | Bottleneck = `lead()` requires fused range; **ped_norange** raises crash-warn ped01 2.6%→18%, ped05 0→92%; median GT TTC@warn **0.56 s** → **timing_limit** | `p3_ped_lead_ablation.json` |
+| P4 PED pass2 | ped_norange **5/7** avoid; GT-inpath top8 **6/8** avoid; still no full PED gate claim | `p4_ped_pass2_summary.json` |
+| P5 A73 | Design only — **no R-grid**; new signal list | `p5_a73_signal_design.md` |
+
+**Report language:** REAR + FA Town13 holdout OK under E4+R30 (CARLA). PED: validity fixed; lead needs no-range person path; many warns still too late for 1.2 s react.
+

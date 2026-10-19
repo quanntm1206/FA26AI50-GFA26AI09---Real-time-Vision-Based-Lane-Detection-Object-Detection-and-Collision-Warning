@@ -128,9 +128,19 @@
     }
   ],
   "open_items": [
-    "PED full-set re-capture not done; cv21b PED maps still SET_TECH_FAIL on disk",
-    "PED lead/corridor warn still ~null on cv21b scores \u2014 do not claim PED avoidance",
-    "FA CI95 upper (1.85) still >1.0; point estimate 0.94 passes gate",
-    "training scheduled-task register AccessDenied (ops)"
-  ]
+    "PED full gate not claimed \u2014 timing_limit (median GT TTC@warn < 1.2) despite lead fix",
+    "ped02 ped_norange still 0 warn \u2014 map-specific detection/corridor",
+    "A73 FA: do not use R=30; see p5_a73_signal_design",
+    "Vault note 2026-10-19 draft awaiting user apply"
+  ],
+  "post_cv21d_mix": {
+    "p1_holdout_fa_per_10min": 0.23447575129938644,
+    "p1_keep_R30": true,
+    "p2_all_set_ok": true,
+    "p3_ped_norange_crash_warn_ped01": 0.18421052631578946,
+    "p3_timing_limit": true,
+    "p4_ped_norange_avoid": "5/7",
+    "p4_gt_inpath_top8_avoid": "6/8",
+    "p5": "design_only"
+  }
 }
