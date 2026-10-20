@@ -13,3 +13,14 @@ docker build --build-arg GIT_COMMIT=<sha> -f "Phân chia/Integration_Triet_Khang
 File vào từ Drive `<DRIVE_LINK>`, thư mục `ADAS/jobs/d4_20261020/` (`d1_rfs_best.pt`, `inputs.sha256.json`, và Drop 2 `d4_pack_blurred.zip` kèm `.sha256.json`) và `ADAS/` gốc (`bdd100k_det_yolo_v2.zip` kèm `.sha256.json`), đặt trong `in\`.
 
 Kết quả Drop 1: `out\smoke\smoke_result.json` và log smoke, upload lên Drive `ADAS/jobs/d4_20261020/results/m2_friend/`. Không commit weight, data, hay log có ảnh. Drop 2 upload thêm `out\results\<job>\` (result json, `best.pt`, `results.csv`, log) vào cùng folder đó.
+
+## Chạy native trên máy Quân
+
+Máy Quân (`m1_quan`) chạy native bằng `run_native.sh` trong WSL Ubuntu-E (venv `~/adas_object_work/.venv`, torch `2.11.0+cu128`, ultralytics `8.4.171`). Máy bạn (`m2_friend`) chạy Docker bằng `run_jobs.ps1`. So sánh luôn trong cùng fold nên khác stack giữa 2 máy không vào kết luận.
+
+```bash
+bash run_native.sh --machine m1_quan --pack <d4 pack> --bdd <bdd100k_det_yolo> --parent <d1 best.pt> --out <results> --step all
+```
+
+`--step preflight` kiểm tra pin, đĩa `--out` và SHA-256 của parent (tiền tố `f5d7772f`, digest đầy đủ lấy từ `jobs.json` hoặc manifest inputs nếu có). `--step run` chạy các job fold của máy này (bỏ `smoke_*`), bỏ qua job đã có `result.json`, thêm `--resume` khi đã có `weights/last.pt`.
+
