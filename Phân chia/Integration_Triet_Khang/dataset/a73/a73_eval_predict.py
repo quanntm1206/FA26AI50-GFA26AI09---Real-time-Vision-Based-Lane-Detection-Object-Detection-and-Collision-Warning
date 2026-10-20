@@ -59,6 +59,26 @@ def _parse_model_arg(raw: str) -> tuple[str, Path]:
     return name, Path(path_s)
 
 
+def _frames_from_list(frames: list[dict], frames_list: Path, split: str) -> list[dict]:
+    """Keep ``frames`` (already split-filtered) named in ``frames_list``, in list order."""
+    by_ff: dict[str, dict] = {}
+    for rec in frames:
+        by_ff.setdefault(str(rec["frame_file"]), rec)
+    names: list[str] = []
+    for line in Path(frames_list).read_text(encoding="utf-8").splitlines():
+        name = line.strip()
+        if name:
+            names.append(name)
+    unknown = [name for name in names if name not in by_ff]
+    if unknown:
+        print(
+            "unknown frame_file for split %s: %s" % (split, ", ".join(unknown)),
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+    return [by_ff[name] for name in names]
+
+
 def run_predict(
     *,
     a_root: Path,
@@ -69,6 +89,8 @@ def run_predict(
     conf: float,
     half: bool,
     out: Path,
+    augment: bool = False,
+    frames_list: Path | None = None,
 ) -> dict:
     out = Path(out)
     refuse_overwrite(out)
@@ -76,6 +98,8 @@ def run_predict(
     refuse_overwrite(meta_path)
     a_root = Path(a_root)
     frames = [r for r in load_objects(objects_path) if r.get("split") == split]
+    if frames_list is not None:
+        frames = _frames_from_list(frames, frames_list, split)
     loaded: list[tuple[str, object, Path, str, Path]] = []
     for name, result_path in model_specs:
         result = json.loads(Path(result_path).read_text(encoding="utf-8"))
@@ -103,7 +127,10 @@ def run_predict(
             h, w = int(img.shape[0]), int(img.shape[1])
             models_out: dict[str, list[dict]] = {}
             for name, model, *_rest in loaded:
-                res = model.predict(img, imgsz=imgsz, conf=conf, half=half, verbose=False)
+                predict_kw = {"imgsz": imgsz, "conf": conf, "half": half, "verbose": False}
+                if augment:
+                    predict_kw["augment"] = True
+                res = model.predict(img, **predict_kw)
                 if isinstance(res, (list, tuple)):
                     res = res[0]
                 models_out[name] = _boxes_from_ultralytics(res)
@@ -123,8 +150,13 @@ def run_predict(
         "imgsz": imgsz,
         "conf": conf,
         "half": half,
+        "augment": bool(augment),
         "split": split,
         "n_frames": len(frames),
+        "frames_list": None if frames_list is None else {
+            "path": str(frames_list),
+            "sha256": sha256_file(Path(frames_list)),
+        },
     }
     meta_partial = Path(str(meta_path) + ".partial")
     meta_partial.write_text(
@@ -147,6 +179,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--conf", type=float, default=0.25)
     ap.add_argument("--half", action="store_true")
+    ap.add_argument("--augment", action="store_true",
+                    help="Ultralytics test-time augmentation (model.predict augment=True)")
+    ap.add_argument("--frames-list", type=Path, default=None,
+                    help="text file of frame_file names (one per line); predict only these, in this order")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(list(sys.argv[1:] if argv is None else argv))
     if not a.model:
@@ -161,6 +197,8 @@ def main(argv: list[str] | None = None) -> int:
         conf=a.conf,
         half=bool(a.half),
         out=a.out,
+        augment=bool(a.augment),
+        frames_list=a.frames_list,
     )
     print(json.dumps(info))
     return 0

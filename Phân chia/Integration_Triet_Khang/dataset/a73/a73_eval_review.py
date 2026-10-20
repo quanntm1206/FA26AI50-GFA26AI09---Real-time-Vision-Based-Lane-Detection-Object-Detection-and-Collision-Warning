@@ -6,6 +6,10 @@ Usage:
     --queue eval_split.csv --chunk 100 --seed 17 --out-dir D
   python a73_eval_review.py score --union union.jsonl --preds preds.jsonl --objects object_frames.jsonl \
     --queue eval_split.csv --review p01.json p02.json --out score.json
+  python a73_eval_review.py proposals --union eval_union.jsonl --preds low_conf_preds.jsonl \
+    --review R1.json R2.json --iou 0.5 --out proposals.jsonl
+  python a73_eval_review.py html-proposals --a-root A --proposals proposals.jsonl \
+    --objects object_frames.jsonl --queue eval_split.csv --label missed --out-dir D
 """
 from __future__ import annotations
 
@@ -186,10 +190,21 @@ def _eval_box_options(selected: str = "correct") -> str:
     )
 
 
-def _eval_instructions_panel() -> str:
+_PROPOSALS_TOP = (
+    "Trang này chỉ gồm box ĐỀ XUẤT cho vật bị sót; box xám nét đứt là vật đã "
+    "có nhãn. Box đúng vật bị sót → correct/wrong_class; còn lại false_positive/duplicate. "
+    "Sửa ô 'Số đối tượng bị sót' thành số vật VẪN chưa có box."
+)
+
+
+def _eval_instructions_panel(top_line: str | None = None) -> str:
     q = chr(34)
     lines = [
         "<div class=" + q + "instructions" + q + ">",
+    ]
+    if top_line:
+        lines.append("<div>" + html_mod.escape(top_line) + "</div>")
+    lines.extend([
         "<b>Hướng dẫn đánh giá (eval pooled)</b>",
         "<div>correct — box đúng lớp đã gắn.</div>",
         "<div>wrong_class:&lt;lớp&gt; — đúng vị trí nhưng sai lớp; chọn lớp đúng.</div>",
@@ -202,7 +217,7 @@ def _eval_instructions_panel() -> str:
         "<div>Đối tượng cao &lt; 25 px: không bắt buộc đếm vào bị sót.</div>",
         "<div>Chỉ đếm bị sót cho đối tượng thuộc 10 lớp BDD không có box nào.</div>",
         "</div>",
-    ]
+    ])
     return chr(10).join(lines)
 
 
@@ -289,6 +304,7 @@ def _render_page(
     out_path: Path,
     page_label: str | None = None,
     sibling_labels: list[str] | None = None,
+    instructions_top: str | None = None,
 ) -> None:
     refuse_overwrite(out_path)
     q = chr(34)
@@ -318,7 +334,7 @@ def _render_page(
         + "<style>" + _page_style() + "</style></head><body>\n"
         + bar + "\n"
         + link_row + "\n"
-        + _eval_instructions_panel() + "\n"
+        + _eval_instructions_panel(instructions_top) + "\n"
         + "<div class=" + q + "grid" + q + ">" + cards_html + "</div>\n"
         + "<div id=" + q + "fs" + q + "><div id=" + q + "fs-body" + q + "></div></div>\n"
         + "<script>\n" + script + "</script>\n"
@@ -328,8 +344,45 @@ def _render_page(
     out_path.write_text(html, encoding="utf-8", newline="\n")
 
 
-def _card_html(rec: dict, obj_by: dict, lighting_map: dict, a_root: Path, prefill: dict | None = None) -> str:
-    """One review card. ``prefill`` = an exported item (boxes/van/missed_n/note) to start from; done is not carried."""
+def _context_rects_svg(boxes: list[dict]) -> str:
+    """Thin grey dashed rects for already-labelled objects. No tag, no data-box, no select."""
+    q = chr(34)
+    parts: list[str] = []
+    for b in boxes:
+        xyxy = b.get("xyxy")
+        if not xyxy or len(xyxy) != 4:
+            continue
+        x1, y1, x2, y2 = (float(v) for v in xyxy)
+        bw = max(0.0, x2 - x1)
+        bh = max(0.0, y2 - y1)
+        parts.append(
+            "<rect class=" + q + "context" + q
+            + " x=" + q + str(x1) + q
+            + " y=" + q + str(y1) + q
+            + " width=" + q + str(bw) + q
+            + " height=" + q + str(bh) + q
+            + " fill=" + q + "none" + q
+            + " stroke=" + q + "grey" + q
+            + " stroke-width=" + q + "1" + q
+            + " stroke-dasharray=" + q + "4 3" + q
+            + "/>"
+        )
+    return "".join(parts)
+
+
+def _card_html(
+    rec: dict,
+    obj_by: dict,
+    lighting_map: dict,
+    a_root: Path,
+    prefill: dict | None = None,
+    context_boxes: list | None = None,
+) -> str:
+    """One review card. ``prefill`` = an exported item (boxes/van/missed_n/note) to start from; done is not carried.
+
+    ``context_boxes`` defaults to None (output unchanged). When given, each box is a thin grey dashed rectangle
+    with no tag and no select, and the meta line shows the earlier missed count in bold.
+    """
     q = chr(34)
     pre = prefill or {}
     pre_boxes = list(pre.get("boxes") or [])
@@ -340,6 +393,10 @@ def _card_html(rec: dict, obj_by: dict, lighting_map: dict, a_root: Path, prefil
     jpg, orig_w, orig_h = _encode_review_jpeg(Path(a_root) / ff)
     b64 = base64.b64encode(jpg).decode("ascii")
     svg = _svg_overlay(boxes_for_svg, orig_w, orig_h)
+    if context_boxes:
+        extra = _context_rects_svg(list(context_boxes))
+        if extra:
+            svg = svg.replace("</svg>", extra + "</svg>", 1)
     box_html = []
     for i, c in enumerate(clusters):
         lab = str(c.get("label") or "")
@@ -375,7 +432,10 @@ def _card_html(rec: dict, obj_by: dict, lighting_map: dict, a_root: Path, prefil
         + "<div class=" + q + "card-side" + q + ">"
         + "<div class=" + q + "meta" + q + "><b>" + html_mod.escape(ff) + "</b><br/>source="
         + html_mod.escape(source) + " lighting=" + html_mod.escape(str(light))
-        + " boxes=" + str(len(clusters)) + "</div>"
+        + " boxes=" + str(len(clusters))
+        + ("" if context_boxes is None else
+           "<br/><b>missed (counted earlier) = " + str(missed_n) + "</b>")
+        + "</div>"
         + "<div class=" + q + "boxes" + q + ">" + "".join(box_html) + "</div>"
         + "<label class=" + q + "field" + q + ">Số đối tượng bị sót"
         + "<input type=" + q + "number" + q + " class=" + q + "missed_n" + q
@@ -518,14 +578,10 @@ def _match_v1_vehicle_type(obj_row: dict, member_xyxy: list[float]) -> str | Non
     return best_vt
 
 
-def _dedup_objects(
+def _object_groups(
     clusters: list[dict], judgments: list, vans: list, dedup_iou: float
-) -> tuple[set[tuple[int, str]], int]:
-    """Group clusters judged as the SAME real object: both objects, same true class (vans: car/bus-equivalent), rep-box
-    IoU >= dedup_iou. Class-wise NMS lets one model emit two boxes of different classes on one object, which the pooling
-    keeps as two clusters; reviewers may then mark both as objects. Like COCO matching, each model gets at most one TP
-    per object: its highest-confidence TP member; its other TP members in the group are demoted to duplicates (FP).
-    Returns (demoted {(cluster_index, model)}, number of distinct objects). dedup_iou <= 0 disables grouping."""
+) -> tuple[list[str | None], dict[int, list[int]]]:
+    """Truth token per cluster (``van`` or true class, else None) and the dedup union-find groups of ``_dedup_objects``."""
     truth: list[str | None] = []
     for i, cl in enumerate(clusters):
         verdict = judgments[i] if i < len(judgments) else "correct"
@@ -550,6 +606,18 @@ def _dedup_objects(
     for i, t in enumerate(truth):
         if t is not None:
             groups[find(i)].append(i)
+    return truth, groups
+
+
+def _dedup_objects(
+    clusters: list[dict], judgments: list, vans: list, dedup_iou: float
+) -> tuple[set[tuple[int, str]], int]:
+    """Group clusters judged as the SAME real object: both objects, same true class (vans: car/bus-equivalent), rep-box
+    IoU >= dedup_iou. Class-wise NMS lets one model emit two boxes of different classes on one object, which the pooling
+    keeps as two clusters; reviewers may then mark both as objects. Like COCO matching, each model gets at most one TP
+    per object: its highest-confidence TP member; its other TP members in the group are demoted to duplicates (FP).
+    Returns (demoted {(cluster_index, model)}, number of distinct objects). dedup_iou <= 0 disables grouping."""
+    truth, groups = _object_groups(clusters, judgments, vans, dedup_iou)
     demoted: set[tuple[int, str]] = set()
     for idxs in groups.values():
         if len(idxs) < 2:
@@ -565,6 +633,43 @@ def _dedup_objects(
             for _, i in sorted(lst, reverse=True)[1:]:
                 demoted.add((i, m))
     return demoted, len(groups)
+
+
+def _context_objects(clusters: list[dict], entry: dict, dedup_iou: float) -> list[dict]:
+    """One ``{xyxy, label}`` per distinct reviewed object. Vans are labelled ``car``. Non-objects are omitted.
+
+    Groups are the same ones ``_dedup_objects`` collapses; the representative box is the earliest cluster in the group.
+    """
+    judgments = list(entry.get("boxes") or [])
+    vans = list(entry.get("van") or [])
+    truth, groups = _object_groups(clusters, judgments, vans, dedup_iou)
+    context: list[dict] = []
+    for idxs in groups.values():
+        i0 = idxs[0]
+        token = truth[i0]
+        label = "car" if token == "van" else token
+        context.append({"xyxy": list(clusters[i0]["rep_xyxy"]), "label": label})
+    return context
+
+
+def _merge_reviews(review_paths: list[Path]) -> dict[str, dict]:
+    """Same merge as ``cmd_score``: a done item is never overwritten by a not-done copy."""
+    reviews: dict[str, dict] = {}
+    for rp in review_paths:
+        doc = json.loads(Path(rp).read_text(encoding="utf-8"))
+        for ff, entry in (doc.get("items") or {}).items():
+            if ff in reviews and reviews[ff].get("done") and not entry.get("done"):
+                continue
+            reviews[ff] = entry
+    return reviews
+
+
+def _overlaps_reviewed(xyxy: list[float], reviewed: list[dict], iou: float) -> bool:
+    for cl in reviewed:
+        rep = cl.get("rep_xyxy")
+        if rep and iou_xyxy(xyxy, rep) >= iou:
+            return True
+    return False
 
 
 def cmd_score(
@@ -583,15 +688,9 @@ def cmd_score(
     obj_by = {r["frame_file"]: r for r in load_objects(objects_path)}
     lighting_map = load_queue_lighting(queue_path)
 
-    reviews: dict[str, dict] = {}
-    for rp in review_paths:
-        doc = json.loads(Path(rp).read_text(encoding="utf-8"))
-        for ff, entry in (doc.get("items") or {}).items():
-            # a page export holds every frame of the page (defaults for untouched ones): a done item from a split
-            # page must not be overwritten by the not-done copy in the original page export, whatever the order
-            if ff in reviews and reviews[ff].get("done") and not entry.get("done"):
-                continue
-            reviews[ff] = entry
+    # a page export holds every frame of the page (defaults for untouched ones): a done item from a split
+    # page must not be overwritten by the not-done copy in the original page export, whatever the order
+    reviews = _merge_reviews(review_paths)
 
     model_names: set[str] = set()
     for row in union_rows:
@@ -760,10 +859,93 @@ def cmd_score(
     return 0
 
 
+def cmd_proposals(
+    *,
+    union_path: Path,
+    preds_path: Path,
+    review_paths: list[Path],
+    iou: float,
+    out: Path,
+) -> int:
+    """New low-conf clusters that do not match any already-reviewed box, for frames with missed_n > 0."""
+    union_by = {r["frame_file"]: r for r in load_jsonl(union_path)}
+    reviews = _merge_reviews(review_paths)
+    out_rows: list[dict] = []
+    for row in load_jsonl(preds_path):
+        ff = row["frame_file"]
+        entry = reviews.get(ff)
+        if not entry:
+            continue
+        missed_n = int(entry.get("missed_n") or 0)
+        if missed_n <= 0:
+            continue
+        reviewed = list((union_by.get(ff) or {}).get("clusters") or [])
+        kept = [
+            cl for cl in cluster_frame(row.get("models") or {}, iou)
+            if not _overlaps_reviewed(cl["rep_xyxy"], reviewed, iou)
+        ]
+        out_rows.append({
+            "frame_file": ff,
+            "image_wh": row.get("image_wh"),
+            "missed_n": missed_n,
+            "clusters": order_clusters(kept),
+            "context": _context_objects(reviewed, entry, iou),
+        })
+    write_jsonl(out, out_rows)
+    per_frame = [{"frame_file": r["frame_file"], "proposals": len(r["clusters"])} for r in out_rows]
+    print(json.dumps({
+        "frames": len(out_rows),
+        "sum_missed_n": sum(int(r["missed_n"]) for r in out_rows),
+        "proposals_per_frame": per_frame,
+        "total_proposals": sum(item["proposals"] for item in per_frame),
+    }, ensure_ascii=False))
+    return 0
+
+
+def cmd_html_proposals(
+    *,
+    a_root: Path,
+    proposals_path: Path,
+    objects_path: Path,
+    queue_path: Path | None,
+    label: str,
+    out_dir: Path,
+) -> int:
+    a_root = Path(a_root)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = load_jsonl(proposals_path)
+    obj_by = {r["frame_file"]: r for r in load_objects(objects_path)}
+    lighting_map = load_queue_lighting(queue_path)
+    cards = []
+    for rec in rows:
+        prefill = {"missed_n": int(rec.get("missed_n") or 0)}
+        cards.append(_card_html(
+            rec, obj_by, lighting_map, a_root, prefill,
+            context_boxes=list(rec.get("context") or []),
+        ))
+    frame_files = [str(r["frame_file"]) for r in rows]
+    frame_hash = hashlib.sha256(chr(10).join(frame_files).encode("utf-8")).hexdigest()[:16]
+    out_path = out_dir / ("a73_eval_review_p" + label + ".html")
+    _render_page(
+        page=0,
+        n_pages=1,
+        cards_html="".join(cards),
+        n_sample=len(rows),
+        frame_hash=frame_hash,
+        out_path=out_path,
+        page_label=label,
+        sibling_labels=[label],
+        instructions_top=_PROPOSALS_TOP,
+    )
+    print(json.dumps({"wrote": str(out_path), "frames": len(rows), "label": label}))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
-        raise SystemExit("subcommand required: union | html | score")
+        raise SystemExit("subcommand required: union | html | score | split | proposals | html-proposals")
     cmd = argv[0]
     if cmd == "union":
         ap = argparse.ArgumentParser(description="Pool multi-model boxes into clusters")
@@ -830,6 +1012,32 @@ def main(argv: list[str] | None = None) -> int:
         a = ap.parse_args(argv)
         return cmd_split(a_root=a.a_root, union_path=a.union, objects_path=a.objects, queue_path=a.queue,
                          review_path=a.review, page=a.page, chunk=a.chunk, parts=a.parts, out_dir=a.out_dir)
+    if cmd == "proposals":
+        ap = argparse.ArgumentParser(description="Propose low-conf boxes for frames that still have missed objects")
+        ap.add_argument("cmd")
+        ap.add_argument("--union", type=Path, required=True)
+        ap.add_argument("--preds", type=Path, required=True)
+        ap.add_argument("--review", type=Path, nargs="+", required=True)
+        ap.add_argument("--iou", type=float, default=0.5)
+        ap.add_argument("--out", type=Path, required=True)
+        a = ap.parse_args(argv)
+        return cmd_proposals(
+            union_path=a.union, preds_path=a.preds, review_paths=a.review, iou=a.iou, out=a.out,
+        )
+    if cmd == "html-proposals":
+        ap = argparse.ArgumentParser(description="Review page for missed-object proposals")
+        ap.add_argument("cmd")
+        ap.add_argument("--a-root", type=Path, required=True)
+        ap.add_argument("--proposals", type=Path, required=True)
+        ap.add_argument("--objects", type=Path, required=True)
+        ap.add_argument("--queue", type=Path, default=None)
+        ap.add_argument("--label", required=True)
+        ap.add_argument("--out-dir", type=Path, required=True)
+        a = ap.parse_args(argv)
+        return cmd_html_proposals(
+            a_root=a.a_root, proposals_path=a.proposals, objects_path=a.objects,
+            queue_path=a.queue, label=a.label, out_dir=a.out_dir,
+        )
     raise SystemExit("unknown subcommand %r" % (cmd,))
 
 
