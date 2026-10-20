@@ -43,6 +43,10 @@ def _jobs() -> dict:
 def test_jobs_json_shape():
     doc = _jobs()
     assert doc["schema"] == "d4-jobs-v1" and doc["date"] == "20261020"
+    assert doc["pack"] == {
+        "name": "d4_pack_blurred.zip",
+        "sha256": "25006888e8982d159c492c743650a7399fc7055b3b614581b9bbddc544ba183b",
+    }
     assert set(doc["machines"]) == {"m1_quan", "m2_friend"}
     assert doc["machines"]["m1_quan"]["branch"] == "object/d4-20261020-m1-quan-foldA"
     assert doc["machines"]["m2_friend"]["branch"] == "object/d4-20261020-m2-friend-foldB"
@@ -64,7 +68,7 @@ def test_jobs_json_shape():
         fold = job["id"].split("_")[1][-1]
         assert job["fold"] == fold
         assert job["machine"] == ("m1_quan" if fold == "A" else "m2_friend")
-        assert job["parent"] == "d1_rfs" and job["status"] == "pending_data"
+        assert job["parent"] == "d1_rfs" and job["status"] == "ready"
         recipe = job["recipe"]
         assert set(recipe) == RECIPE_KEYS
         assert recipe["epochs"] == 12 and recipe["lr0"] == 0.002 and recipe["imgsz"] == 960
@@ -102,9 +106,10 @@ def test_make_d4_branch_files_m2(tmp_path: Path):
     assert machine["jobs"] == fold_b + ["smoke_m2_friend"]
 
 
-def _run_job(job_id: str, machine_file: Path) -> subprocess.CompletedProcess[str]:
+def _run_job(job_id: str, machine_file: Path, jobs_path: Path | None = None) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, str(D4 / "d4_job.py"), "run", "--job", job_id, "--jobs", str(D4 / "jobs.json"),
+        [sys.executable, str(D4 / "d4_job.py"), "run", "--job", job_id,
+         "--jobs", str(jobs_path or (D4 / "jobs.json")),
          "--machine-file", str(machine_file)],
         check=False, capture_output=True, text=True, encoding="utf-8",
     )
@@ -118,7 +123,13 @@ def test_run_pending_data_and_other_machine(tmp_path: Path):
         "branch": "object/d4-20261020-m2-friend-foldB",
         "jobs": fold_b,
     }), encoding="utf-8")
-    pending = _run_job("d4_foldB_s17_maskon", machine_file)
+    pending_doc = _jobs()
+    for job in pending_doc["jobs"]:
+        if str(job["id"]).startswith("d4_fold"):
+            job["status"] = "pending_data"
+    pending_jobs = tmp_path / "jobs_pending.json"
+    pending_jobs.write_text(json.dumps(pending_doc), encoding="utf-8")
+    pending = _run_job("d4_foldB_s17_maskon", machine_file, pending_jobs)
     assert pending.returncode == 3
     assert "pending_data" in pending.stdout
     other = _run_job("d4_foldA_s17_maskon", machine_file)
