@@ -2,7 +2,7 @@
 
 Usage:
   python a73_anonymize.py --a-root A --frames-list frames.txt --models-dir M --out-dir OUT
-      [--device cuda] [--jpeg-quality 95]
+      [--device cuda] [--jpeg-quality 95] [--protect protect.json] [--protect protect.json]
 
 Detection is the union of EgoBlur Gen1 (face and plate, score >= 0.3, NMS IoU 0.3)
 and Gen2 (face >= 0.674, plate >= 0.745, NMS IoU 0.5, resize 1200/1200). Each box is
@@ -62,6 +62,39 @@ def scale_box(box, max_width: int, max_height: int, scale: float) -> list[float]
     x2 = min(xc + w / 2, float(max_width))
     y2 = min(yc + h / 2, float(max_height))
     return [float(x1), float(y1), float(x2), float(y2)]
+
+
+def centre_inside(box, protect: list[float]) -> bool:
+    """True when the detection centre lies inside ``protect`` (edges included).
+
+    ``box`` and ``protect`` are ``[x1, y1, x2, y2]``. The caller decides which
+    regions to protect; this function does not look at class labels.
+    """
+    cx = (float(box[0]) + float(box[2])) / 2.0
+    cy = (float(box[1]) + float(box[3])) / 2.0
+    x1, y1, x2, y2 = (float(v) for v in protect[:4])
+    return x1 <= cx <= x2 and y1 <= cy <= y2
+
+
+def split_protected(boxes, regions: list) -> tuple[list, list]:
+    """Return ``(to_blur, protected)``. A centre inside any region is protected."""
+    to_blur: list = []
+    protected: list = []
+    for box in boxes:
+        if any(centre_inside(box, region) for region in regions):
+            protected.append(list(box))
+        else:
+            to_blur.append(box)
+    return to_blur, protected
+
+
+def _load_protect(path: Path | None) -> dict[str, list]:
+    if path is None:
+        return {}
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(doc, dict):
+        raise SystemExit("protect file must be an object: %s" % path)
+    return {str(frame_file): list(regions or []) for frame_file, regions in doc.items()}
 
 
 def blur_kernel_size(height: int, width: int) -> int:
@@ -326,7 +359,8 @@ def _read_manifest(path: Path) -> list[dict]:
     return rows
 
 
-def _summary(rows: list[dict], models_sha: dict[str, str], args: dict, elapsed: float) -> dict:
+def _summary(rows: list[dict], models_sha: dict[str, str], args: dict, elapsed: float,
+             include_protected: bool = False) -> dict:
     per_gen = {"1": {"face": 0, "lp": 0}, "2": {"face": 0, "lp": 0}}
     for row in rows:
         for box in row["boxes"]:
@@ -334,7 +368,7 @@ def _summary(rows: list[dict], models_sha: dict[str, str], args: dict, elapsed: 
             kind = "lp" if box[5] == "lp" else "face"
             bucket = per_gen.setdefault(gen, {"face": 0, "lp": 0})
             bucket[kind] += 1
-    return {
+    summary = {
         "frames": len(rows),
         "faces": sum(int(row["n_face"]) for row in rows),
         "plates": sum(int(row["n_lp"]) for row in rows),
@@ -343,10 +377,13 @@ def _summary(rows: list[dict], models_sha: dict[str, str], args: dict, elapsed: 
         "args": args,
         "elapsed": elapsed,
     }
+    if include_protected:
+        summary["protected"] = sum(len(row.get("protected") or []) for row in rows)
+    return summary
 
 
 def anonymize(a_root: Path, frames_list: Path, models_dir: Path, out_dir: Path,
-              device: str, jpeg_quality: int) -> int:
+              device: str, jpeg_quality: int, protect: Path | None = None) -> int:
     if out_dir.exists() and not (out_dir / "manifest.jsonl").is_file():
         print("OUT exists without manifest: %s" % out_dir, file=sys.stderr)
         return 2
@@ -360,6 +397,7 @@ def anonymize(a_root: Path, frames_list: Path, models_dir: Path, out_dir: Path,
     manifest_path = out_dir / "manifest.jsonl"
     rows = _read_manifest(manifest_path)
     done = {row["frame_file"] for row in rows}
+    protect_map = _load_protect(protect)
     args = {
         "a_root": str(a_root),
         "frames_list": str(frames_list),
@@ -368,6 +406,8 @@ def anonymize(a_root: Path, frames_list: Path, models_dir: Path, out_dir: Path,
         "device": device,
         "jpeg_quality": int(jpeg_quality),
     }
+    if protect is not None:
+        args["protect"] = str(protect)
     with manifest_path.open("a", encoding="utf-8", newline="\n") as handle:
         for rel in _read_frames(frames_list):
             out_image = out_dir / "images" / rel
@@ -375,20 +415,23 @@ def anonymize(a_root: Path, frames_list: Path, models_dir: Path, out_dir: Path,
                 continue
             bgr = read_bgr(a_root / rel)
             boxes = detectors.detect(bgr)
-            blurred = blur_boxes(bgr, boxes, scale=BLUR_SCALE)
+            to_blur, protected_boxes = split_protected(boxes, protect_map.get(rel) or [])
+            blurred = blur_boxes(bgr, to_blur, scale=BLUR_SCALE)
             out_sha = write_jpeg(out_image, blurred, jpeg_quality)
             record = {
                 "frame_file": rel,
-                "n_face": sum(1 for box in boxes if box[5] == "face"),
-                "n_lp": sum(1 for box in boxes if box[5] == "lp"),
-                "boxes": [list(box) for box in boxes],
+                "n_face": sum(1 for box in to_blur if box[5] == "face"),
+                "n_lp": sum(1 for box in to_blur if box[5] == "lp"),
+                "boxes": [list(box) for box in to_blur],
                 "out_sha256": out_sha,
             }
+            if protect is not None:
+                record["protected"] = protected_boxes
             handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             handle.flush()
             rows.append(record)
             done.add(rel)
-    summary = _summary(rows, models_sha, args, time.perf_counter() - started)
+    summary = _summary(rows, models_sha, args, time.perf_counter() - started, protect is not None)
     (out_dir / "summary.json").write_text(
         json.dumps(summary, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -405,6 +448,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--jpeg-quality", type=int, default=95)
+    parser.add_argument("--protect", type=Path, default=None)
     args = parser.parse_args(argv)
     return anonymize(
         a_root=args.a_root,
@@ -413,6 +457,7 @@ def main(argv: list[str] | None = None) -> int:
         out_dir=args.out_dir,
         device=args.device,
         jpeg_quality=args.jpeg_quality,
+        protect=args.protect,
     )
 
 

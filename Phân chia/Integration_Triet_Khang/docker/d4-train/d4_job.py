@@ -3,10 +3,12 @@
   python d4_job.py preflight --inputs /in/inputs.sha256.json --out /out
   python d4_job.py setup-bdd --zip /in/bdd100k_det_yolo_v2.zip --work /data
   python d4_job.py smoke --parent /in/d1_rfs_best.pt --data /data/bdd100k_det_yolo/data_container.yaml --out /out/smoke
-  python d4_job.py run --job <id> --jobs /repo/Phân chia/Integration_Triet_Khang/docker/d4-train/jobs.json
+  python d4_job.py setup-pack --zip /in/d4_pack_blurred.zip --work /data
+  python d4_job.py run --job <id> --jobs /repo/Phân chia/Integration_Triet_Khang/docker/d4-train/jobs.json --pack /data/d4_pack --bdd /data/bdd100k_det_yolo
 
 `inputs.sha256.json` shape: {"files": {"<name under the same directory>": "<sha256 hex>"}}.
-`train_job` is the Drop 2 hook and raises NotImplementedError until T4.
+`train_job` calls `machine/exp/train_d4.py` when ``paths`` include pack and bdd.
+Without those keys it still raises NotImplementedError so the Drop 1 hook test stays valid.
 """
 from __future__ import annotations
 
@@ -17,6 +19,7 @@ import shutil
 import subprocess
 import sys
 import time
+import zipfile
 from pathlib import Path
 
 PKG = Path(__file__).resolve().parents[2]
@@ -308,11 +311,88 @@ def cmd_smoke(parent: Path, data: Path, out: Path) -> int:
     return 0 if ok else 1
 
 
+def _load_train_d4():
+    exp = PKG / "machine" / "exp"
+    machine = PKG / "machine"
+    for entry in (str(exp), str(machine)):
+        if entry not in sys.path:
+            sys.path.insert(0, entry)
+    import train_d4
+
+    return train_d4
+
+
 def train_job(job: dict, paths: dict) -> None:
-    """Drop 2 training call (T4). Drop 1 only validates the job, then stops here."""
-    raise NotImplementedError(
-        f"train_job is not implemented in Drop 1 (job {job.get('id')}). T4 will train from paths {sorted(paths)}."
-    )
+    """Train one ready D4 job. Drop 1's direct call (no pack/bdd) still raises NotImplementedError."""
+    pack = paths.get("pack")
+    bdd = paths.get("bdd")
+    if not pack or not bdd:
+        raise NotImplementedError(
+            f"train_job needs paths pack and bdd (job {job.get('id')}). Got {sorted(paths)}."
+        )
+    argv = [
+        "--job", str(job["id"]),
+        "--jobs", str(paths["jobs"]),
+        "--pack", str(pack),
+        "--bdd", str(bdd),
+        "--parent", str(paths["parent"]),
+        "--out", str(paths["out"]),
+        "--workers", str(paths.get("workers", 4)),
+    ]
+    if paths.get("resume"):
+        argv.append("--resume")
+    if paths.get("batch"):
+        argv.extend(["--batch", str(paths["batch"])])
+    code = _load_train_d4().main(argv)
+    if code:
+        raise SystemExit(code)
+
+
+def _extract_pack_zip(zip_path: Path, dest: Path) -> None:
+    """Extract into ``dest``. A single wrapping folder is stripped so the pack root is ``dest``."""
+    with zipfile.ZipFile(zip_path) as archive:
+        infos = [info for info in archive.infolist() if not info.is_dir()]
+        names = [info.filename.replace("\\", "/") for info in infos]
+        if any(name.startswith("/") or ".." in Path(name).parts for name in names):
+            raise SystemExit(f"unsafe path in {zip_path.name}")
+        strip = ""
+        tops = {name.split("/", 1)[0] for name in names}
+        if len(tops) == 1 and names and all("/" in name for name in names):
+            strip = next(iter(tops)) + "/"
+        dest.mkdir(parents=True)
+        for info, name in zip(infos, names):
+            rel = name[len(strip):] if strip and name.startswith(strip) else name
+            if not rel or rel.endswith("/"):
+                continue
+            target = dest / rel
+            if ".." in target.resolve().relative_to(dest.resolve()).parts:
+                raise SystemExit(f"unsafe path in {zip_path.name}: {name}")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(archive.read(info))
+
+
+def cmd_setup_pack(zip_path: Path, work: Path) -> int:
+    if not zip_path.is_file():
+        raise SystemExit(f"missing {zip_path}")
+    side = Path(str(zip_path) + ".sha256.json")
+    if not side.is_file():
+        raise SystemExit(f"missing {side.name} next to {zip_path.name}")
+    want = str(json.loads(side.read_text(encoding="utf-8"))["sha256"]).lower()
+    got = sha256_file(zip_path).lower()
+    if got != want:
+        raise SystemExit(f"SHA-256 mismatch for {zip_path.name}: got {got}, expected {want}")
+    dest = Path(work) / "d4_pack"
+    marker = dest / ".pack_sha256"
+    if dest.exists():
+        if marker.is_file() and marker.read_text(encoding="utf-8").strip().lower() == want:
+            print(f"already set up: {dest.as_posix()}")
+            return 0
+        raise SystemExit(f"refusing to overwrite {dest}")
+    Path(work).mkdir(parents=True, exist_ok=True)
+    _extract_pack_zip(zip_path, dest)
+    marker.write_text(want + "\n", encoding="utf-8", newline="\n")
+    print(dest.as_posix())
+    return 0
 
 
 def cmd_run(job_id: str, jobs_path: Path, machine_file: Path, paths: dict) -> int:
@@ -360,6 +440,10 @@ def main(argv: list[str] | None = None) -> int:
     smoke.add_argument("--data", type=Path, required=True)
     smoke.add_argument("--out", type=Path, required=True)
 
+    setup_pack = sub.add_parser("setup-pack")
+    setup_pack.add_argument("--zip", type=Path, required=True, dest="zip_path")
+    setup_pack.add_argument("--work", type=Path, required=True)
+
     run = sub.add_parser("run")
     run.add_argument("--job", required=True)
     run.add_argument("--jobs", type=Path, required=True)
@@ -368,16 +452,30 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--resume", action="store_true")
     run.add_argument("--parent", type=Path, default=Path("/in/d1_rfs_best.pt"))
     run.add_argument("--data", type=Path, default=Path("/data/bdd100k_det_yolo/data_container.yaml"))
+    run.add_argument("--pack", type=Path, default=None)
+    run.add_argument("--bdd", type=Path, default=None)
 
     args = ap.parse_args(argv)
     if args.cmd == "preflight":
         return cmd_preflight(args.inputs, args.out)
     if args.cmd == "setup-bdd":
         return cmd_setup_bdd(args.zip_path, args.work)
+    if args.cmd == "setup-pack":
+        return cmd_setup_pack(args.zip_path, args.work)
     if args.cmd == "smoke":
         return cmd_smoke(args.parent, args.data, args.out)
     out = args.out if args.out is not None else Path("/out") / "results" / args.job
-    paths = {"out": str(out), "resume": bool(args.resume), "parent": str(args.parent), "data": str(args.data)}
+    paths = {
+        "out": str(out),
+        "resume": bool(args.resume),
+        "parent": str(args.parent),
+        "data": str(args.data),
+        "jobs": str(args.jobs),
+    }
+    if args.pack is not None:
+        paths["pack"] = str(args.pack)
+    if args.bdd is not None:
+        paths["bdd"] = str(args.bdd)
     return cmd_run(args.job, args.jobs, args.machine_file, paths)
 
 

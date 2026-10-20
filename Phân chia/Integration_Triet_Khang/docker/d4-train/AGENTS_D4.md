@@ -107,6 +107,13 @@ trường `sha256`. Preflight đối chiếu đúng file đó. Không sửa file
 
 Parent weight trên Drive tên `d1_rfs_best.pt`. Trong container đường dẫn là `/in/d1_rfs_best.pt`. Nếu file đã được đặt tên `d1_best.pt` thì script vẫn nhận.
 
+Drop 2 thêm hai file vào cùng `in\`, lấy từ folder job `ADAS/jobs/d4_20261020/` (README ghi placeholder `<DRIVE_LINK>`, link folder ở trên):
+
+- `d4_pack_blurred.zip`
+- `d4_pack_blurred.zip.sha256.json`
+
+`-Step setup` giải nén zip này khi file có trong `in\` (`setup-pack` vào `/data/d4_pack`). Chưa có hai file này thì setup chỉ giải BDD, như Drop 1.
+
 ## Bước 2 preflight
 
 Image phải có trước (Bước 3). Lần đầu hãy chạy Bước 3 rồi quay lại bước này, hoặc dùng `run_jobs.ps1 -Step all`.
@@ -182,14 +189,16 @@ Không commit gì. Không đính kèm ảnh, `best.pt`, hay zip dataset.
 
 ## Bước 7 Drop 2
 
-Chưa làm trong Drop 1. Khi Quân báo Drop 2 đã có trên nhánh này:
+Khi Drop 2 đã có trên nhánh này (`train_job` gọi `machine/exp/train_d4.py`), kéo code rồi chạy lại setup trước run. Setup lần này giải nén `d4_pack_blurred.zip` nếu file nằm trong `in\` kèm `.sha256.json`. `-Step run` truyền `--pack /data/d4_pack --bdd /data/bdd100k_det_yolo`.
 
 ```powershell
 git pull
+powershell -ExecutionPolicy Bypass -File "Phân chia\Integration_Triet_Khang\docker\d4-train\run_jobs.ps1" -Machine m2_friend -Work D:\d4_work -Step setup
 powershell -ExecutionPolicy Bypass -File "Phân chia\Integration_Triet_Khang\docker\d4-train\run_jobs.ps1" -Machine m2_friend -Work D:\d4_work -Step run
 ```
 
 ```
+run_jobs.ps1 -Step setup
 run_jobs.ps1 -Step run
 ```
 

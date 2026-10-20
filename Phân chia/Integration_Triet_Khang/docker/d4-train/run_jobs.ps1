@@ -107,6 +107,15 @@ function Step-Setup {
     }
     $script:D4Args = @('setup-bdd', '--zip', '/in/bdd100k_det_yolo_v2.zip', '--work', '/data')
     Invoke-Logged 'setup' { Invoke-D4 $script:D4Args }
+    $packZip = Join-Path $script:InDir 'd4_pack_blurred.zip'
+    $packSide = Join-Path $script:InDir 'd4_pack_blurred.zip.sha256.json'
+    if (Test-Path -LiteralPath $packZip) {
+        if (-not (Test-Path -LiteralPath $packSide)) {
+            Fail 'missing in\d4_pack_blurred.zip.sha256.json next to d4_pack_blurred.zip'
+        }
+        $script:D4Args = @('setup-pack', '--zip', '/in/d4_pack_blurred.zip', '--work', '/data')
+        Invoke-Logged 'setup-pack' { Invoke-D4 $script:D4Args }
+    }
 }
 
 function Step-Smoke {
@@ -132,7 +141,9 @@ function Step-Run {
             'run', '--job', [string]$j.id, '--jobs', $script:JobsInContainer,
             '--out', ("/out/results/{0}" -f $j.id),
             '--parent', (Get-ParentInContainer),
-            '--data', '/data/bdd100k_det_yolo/data_container.yaml'
+            '--data', '/data/bdd100k_det_yolo/data_container.yaml',
+            '--pack', '/data/d4_pack',
+            '--bdd', '/data/bdd100k_det_yolo'
         )
         $last = Join-Path $script:OutDir ("results\{0}\weights\last.pt" -f $j.id)
         if (Test-Path -LiteralPath $last) {

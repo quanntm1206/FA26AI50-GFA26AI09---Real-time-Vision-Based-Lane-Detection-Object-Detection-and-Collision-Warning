@@ -187,6 +187,77 @@ def test_union_manifest_summary_relative_path_and_resume(tmp_path: Path, monkeyp
     assert again == lines
 
 
+def test_protect_keeps_centre_inside_and_still_blurs_outside(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    inside = (10.0, 10.0, 30.0, 30.0, 0.9, "face", 2)
+    outside = (70.0, 60.0, 90.0, 80.0, 0.8, "face", 1)
+    frame = "cam/a.jpg"
+
+    class _Fake:
+        def detect(self, bgr: np.ndarray):
+            return [inside, outside]
+
+    monkeypatch.setattr(AZ, "load_detectors", lambda models_dir, device: _Fake())
+    held: dict[str, np.ndarray] = {}
+    real_write = AZ.write_jpeg
+
+    def _capture(path, bgr, quality):
+        held[str(path)] = np.ascontiguousarray(bgr).copy()
+        return real_write(path, bgr, quality)
+
+    monkeypatch.setattr(AZ, "write_jpeg", _capture)
+    rng = np.random.default_rng(3)
+    original = rng.integers(0, 256, size=(100, 120, 3), dtype=np.uint8)
+    _spike(original, 20, 20)
+    _spike(original, 70, 80)
+
+    def _read(path):
+        return original.copy()
+
+    monkeypatch.setattr(AZ, "read_bgr", _read)
+    frames = tmp_path / "frames.txt"
+    frames.write_text(frame + "\n", encoding="utf-8", newline="\n")
+    _write_models(tmp_path / "models")
+    root = tmp_path / "a_root"
+    root.mkdir()
+    base = [
+        "--a-root", str(root),
+        "--frames-list", str(frames),
+        "--models-dir", str(tmp_path / "models"),
+        "--device", "cpu",
+    ]
+    plain = tmp_path / "plain"
+    assert AZ.main(base + ["--out-dir", str(plain)]) == 0
+    plain_row = json.loads((plain / "manifest.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    plain_summary = json.loads((plain / "summary.json").read_text(encoding="utf-8"))
+    assert "protected" not in plain_row
+    assert "protected" not in plain_summary
+    assert plain_row["n_face"] == 2 and plain_row["n_lp"] == 0
+    assert plain_row["boxes"] == [list(inside), list(outside)]
+    assert set(plain_summary) == {"frames", "faces", "plates", "per_gen", "models_sha256", "args", "elapsed"}
+    plain_image = held[str(plain / "images" / frame)]
+    assert not np.array_equal(plain_image[20, 20], original[20, 20])
+    assert not np.array_equal(plain_image[70, 80], original[70, 80])
+
+    protect = tmp_path / "protect.json"
+    protect.write_text(
+        json.dumps({frame: [[0, 0, 40, 40]]}) + "\n",
+        encoding="utf-8",
+        newline="\n",
+    )
+    guarded = tmp_path / "guarded"
+    assert AZ.main(base + ["--out-dir", str(guarded), "--protect", str(protect)]) == 0
+    row = json.loads((guarded / "manifest.jsonl").read_text(encoding="utf-8").splitlines()[0])
+    summary = json.loads((guarded / "summary.json").read_text(encoding="utf-8"))
+    image = held[str(guarded / "images" / frame)]
+    assert np.array_equal(image[20, 20], original[20, 20])
+    assert not np.array_equal(image[70, 80], original[70, 80])
+    assert row["protected"] == [list(inside)]
+    assert row["boxes"] == [list(outside)]
+    assert row["n_face"] == 1 and row["n_lp"] == 0
+    assert summary["protected"] == 1
+    assert summary["faces"] == 1
+
+
 def test_sha256sums_mismatch_exits_2(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     def _boom(models_dir, device):
         raise AssertionError("load_detectors must not run after a checksum mismatch")
