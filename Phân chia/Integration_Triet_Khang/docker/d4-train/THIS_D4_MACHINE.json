@@ -1,0 +1,13 @@
+{
+  "machine": "m2_friend",
+  "branch": "object/d4-20261020-m2-friend-foldB",
+  "jobs": [
+    "d4_foldB_s17_maskon",
+    "d4_foldB_s17_maskoff",
+    "d4_foldB_s29_maskon",
+    "d4_foldB_s29_maskoff",
+    "d4_foldB_s43_maskon",
+    "d4_foldB_s43_maskoff",
+    "smoke_m2_friend"
+  ]
+}
