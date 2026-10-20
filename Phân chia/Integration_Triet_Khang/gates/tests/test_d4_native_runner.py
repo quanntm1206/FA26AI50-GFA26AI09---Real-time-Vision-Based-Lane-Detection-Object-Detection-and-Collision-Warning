@@ -192,6 +192,12 @@ def test_version_gate_exits_2(tmp_path: Path):
 
 def test_pending_data_exits_3_and_runs_nothing(tmp_path: Path):
     paths = _layout(tmp_path)
+    jobs = tmp_path / "jobs_pending.json"
+    doc = json.loads((D4 / "jobs.json").read_text(encoding="utf-8"))
+    for job in doc["jobs"]:
+        if str(job["id"]).startswith("d4_fold"):
+            job["status"] = "pending_data"
+    jobs.write_text(json.dumps(doc) + "\n", encoding="utf-8", newline="\n")
     proc, log, _stub = _invoke(
         tmp_path,
         [
@@ -200,7 +206,7 @@ def test_pending_data_exits_3_and_runs_nothing(tmp_path: Path):
             "--bdd", _posix(paths["bdd"]),
             "--parent", _posix(paths["parent"]),
             "--out", _posix(paths["out"]),
-            "--jobs", _posix(D4 / "jobs.json"),
+            "--jobs", _posix(jobs),
             "--step", "run",
         ],
     )

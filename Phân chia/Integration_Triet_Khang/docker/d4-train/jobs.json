@@ -1,6 +1,10 @@
 {
   "schema": "d4-jobs-v1",
   "date": "20261020",
+  "pack": {
+    "name": "d4_pack_blurred.zip",
+    "sha256": "25006888e8982d159c492c743650a7399fc7055b3b614581b9bbddc544ba183b"
+  },
   "machines": {
     "m1_quan": {
       "branch": "object/d4-20261020-m1-quan-foldA",
@@ -32,7 +36,7 @@
         "s_repeat": 2,
         "ignore_mask": true
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldA_s17_maskoff",
@@ -52,7 +56,7 @@
         "s_repeat": 2,
         "ignore_mask": false
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldA_s29_maskon",
@@ -72,7 +76,7 @@
         "s_repeat": 2,
         "ignore_mask": true
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldA_s29_maskoff",
@@ -92,7 +96,7 @@
         "s_repeat": 2,
         "ignore_mask": false
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldA_s43_maskon",
@@ -112,7 +116,7 @@
         "s_repeat": 2,
         "ignore_mask": true
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldA_s43_maskoff",
@@ -132,7 +136,7 @@
         "s_repeat": 2,
         "ignore_mask": false
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldB_s17_maskon",
@@ -152,7 +156,7 @@
         "s_repeat": 2,
         "ignore_mask": true
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldB_s17_maskoff",
@@ -172,7 +176,7 @@
         "s_repeat": 2,
         "ignore_mask": false
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldB_s29_maskon",
@@ -192,7 +196,7 @@
         "s_repeat": 2,
         "ignore_mask": true
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldB_s29_maskoff",
@@ -212,7 +216,7 @@
         "s_repeat": 2,
         "ignore_mask": false
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldB_s43_maskon",
@@ -232,7 +236,7 @@
         "s_repeat": 2,
         "ignore_mask": true
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "d4_foldB_s43_maskoff",
@@ -252,7 +256,7 @@
         "s_repeat": 2,
         "ignore_mask": false
       },
-      "status": "pending_data"
+      "status": "ready"
     },
     {
       "id": "smoke_m1_quan",
