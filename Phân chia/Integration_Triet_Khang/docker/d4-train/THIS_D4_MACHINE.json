@@ -1,0 +1,13 @@
+{
+  "machine": "m1_quan",
+  "branch": "object/d4-20261020-m1-quan-foldA",
+  "jobs": [
+    "d4_foldA_s17_maskon",
+    "d4_foldA_s17_maskoff",
+    "d4_foldA_s29_maskon",
+    "d4_foldA_s29_maskoff",
+    "d4_foldA_s43_maskon",
+    "d4_foldA_s43_maskoff",
+    "smoke_m1_quan"
+  ]
+}
