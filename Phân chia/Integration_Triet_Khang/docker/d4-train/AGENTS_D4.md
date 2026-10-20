@@ -230,6 +230,9 @@ Kèm đường dẫn log trong `logs\`. Chưa có `PREFLIGHT PASS` và `ok: true
 | CUDA OOM lúc smoke | Để script tự chạy lại batch 8 một lần. Không tự hạ thêm. Nếu lần đó cũng OOM, dừng và gửi log. |
 | Hết đĩa | Cần >= 120 GB trên ổ work và >= 40 GB tại `/out`. Xoá image Docker cũ không thuộc `fa26ai71-d4` chỉ khi người đồng ý. Không xoá `out\results`. |
 | Sai sha256 | Tải lại đúng file zip kèm `.sha256.json`. Không sửa nội dung zip. |
+| Build: `TLS handshake timeout` tới `auth.docker.io` | Mạng chập chờn. Chạy `docker pull python:3.11-slim-bookworm` rồi build lại. |
+| Build: `THESE PACKAGES DO NOT MATCH THE HASHES` (wheel CUDA lớn, vd. `nvidia-cusparselt-cu12`) | File tải về bị hỏng (đã gặp trên máy Quân; tải lại thì đúng hash). Chạy lại `-Step build`. KHÔNG tắt kiểm hash, KHÔNG đổi version. |
+| Ổ chứa Docker (`docker info` → `Docker Root Dir` / vhdx) còn < 25 GB | Image ~6 GB nén + ~6 GB giải nén, cộng build cache. Dọn hoặc chuyển disk image Docker trước khi build. Trên máy Quân ổ D: xuống 1.2 GB lúc giải nén image. |
 | Drive hết quota / không tải được | Đợi quota hoặc nhờ Quân chia sẻ lại folder job. Không tìm bản zip khác trên mạng. |
 | File vhdx của WSL nằm trên ổ đã đầy | Chuyển disk image của Docker sang ổ còn trống, rồi build lại. |
 
