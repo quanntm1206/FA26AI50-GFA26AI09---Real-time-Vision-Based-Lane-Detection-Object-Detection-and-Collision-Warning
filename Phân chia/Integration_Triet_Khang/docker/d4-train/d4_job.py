@@ -295,6 +295,7 @@ def cmd_smoke(parent: Path, data: Path, out: Path) -> int:
         "environment": env,
         "pip_freeze_sha256": pip_sha,
         "gpu": gpu,
+        "gpu_name": gpu,
         "git_commit": _git_commit(),
         "parent_sha256": sha256_file(parent) if parent.is_file() else None,
         "wall_s": wall,

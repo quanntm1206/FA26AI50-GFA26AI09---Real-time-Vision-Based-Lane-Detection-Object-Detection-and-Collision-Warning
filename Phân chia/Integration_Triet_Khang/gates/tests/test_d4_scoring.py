@@ -1,0 +1,485 @@
+"""T6 scoring: score-model, unjudged review page, fold AP bootstrap. Synthetic only."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+PKG = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(PKG / "dataset" / "a73"), str(PKG / "machine" / "exp")]
+
+import a73_eval_review as ER  # noqa: E402
+import a73_fold_ap as FA  # noqa: E402
+import a73_remap_baseline as RB  # noqa: E402
+
+
+def _jsonl(path: Path, rows: list[dict]) -> None:
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
+
+
+def _write_jpg(path: Path, h: int = 120, w: int = 160) -> None:
+    import cv2
+    import numpy as np
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img = np.zeros((h, w, 3), dtype=np.uint8)
+    img[:] = (30, 60, 90)
+    ok, buf = cv2.imencode(".jpg", img, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+    assert ok
+    path.write_bytes(buf.tobytes())
+
+
+def _cluster(xyxy, label, members=None):
+    return {
+        "rep_xyxy": list(xyxy),
+        "label": label,
+        "max_conf": 0.9,
+        "members": members or {},
+    }
+
+
+def _member(label, xyxy, conf=0.9):
+    return {"label": label, "confidence": conf, "xyxy": list(xyxy)}
+
+
+def _review(items):
+    return {"schema": "a73-eval-review-v1", "page": 1, "items": items}
+
+
+def _done(verdicts, missed=0):
+    return {
+        "boxes": list(verdicts),
+        "van": [False] * len(verdicts),
+        "missed_n": missed,
+        "note": "",
+        "done": True,
+    }
+
+
+def _pred(frame, boxes, model="new", source=None):
+    row = {"frame_file": frame, "image_wh": [200, 200], "models": {model: boxes}}
+    if source:
+        row["source"] = source
+    return row
+
+
+def _score(tmp: Path, union, reviews, preds, model="new", **extra):
+    tmp.mkdir(parents=True, exist_ok=True)
+    _jsonl(tmp / "union.jsonl", union)
+    (tmp / "review.json").write_text(json.dumps(_review(reviews)), encoding="utf-8", newline="\n")
+    _jsonl(tmp / "preds.jsonl", preds)
+    out = tmp / "score.json"
+    argv = [
+        "score-model", "--union", str(tmp / "union.jsonl"), "--reviews", str(tmp / "review.json"),
+        "--preds", str(tmp / "preds.jsonl"), "--model", model, "--out", str(out),
+    ]
+    unjudged = extra.pop("unjudged", None)
+    if unjudged:
+        argv.extend(["--unjudged-out", str(unjudged)])
+    for key, value in extra.items():
+        argv.extend(["--" + key.replace("_", "-"), str(value)])
+    assert ER.main(argv) == 0
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
+def test_score_model_tp_wrong_class_duplicate_unjudged_and_frames(tmp_path):
+    car = [0, 0, 10, 10]
+    car_b = [1, 1, 11, 11]
+    union = [
+        {"frame_file": "f0.jpg", "source": "A73", "clusters": [_cluster(car, "car")]},
+        {"frame_file": "f1.jpg", "source": "dashcam", "clusters": [_cluster(car, "car")]},
+        {"frame_file": "f2.jpg", "source": "A73", "clusters": [
+            _cluster(car, "car"), _cluster(car_b, "car"),
+        ]},
+        {"frame_file": "f3.jpg", "source": "A73", "clusters": [_cluster(car, "car")]},
+        {"frame_file": "skip.jpg", "source": "A73", "clusters": [_cluster(car, "car")]},
+    ]
+    reviews = {
+        "f0.jpg": _done(["correct"]),
+        "f1.jpg": _done(["correct"]),
+        "f2.jpg": _done(["correct", "correct"]),
+        "f3.jpg": _done(["correct"]),
+        "skip.jpg": {"boxes": ["correct"], "van": [False], "missed_n": 0, "note": "", "done": False},
+    }
+    preds = [
+        _pred("f0.jpg", [_member("car", car, 0.9), _member("bus", [80, 80, 100, 100], 0.2)]),
+        _pred("f1.jpg", [_member("truck", car, 0.8)]),
+        _pred("f2.jpg", [_member("car", car, 0.9), _member("car", car_b, 0.4)]),
+        _pred("f3.jpg", [_member("car", car, 0.7)]),
+        _pred("skip.jpg", [_member("car", car, 0.99)]),
+    ]
+    unjudged_path = tmp_path / "uj.jsonl"
+    doc = _score(tmp_path, union, reviews, preds, unjudged=unjudged_path)
+    # f0 TP + unjudged bus; f1 wrong class FP; f2 one object, second box FP; f3 TP; skip not done.
+    assert doc["tp"] == 3
+    assert doc["fp"] == 2
+    assert doc["unjudged"] == 1
+    assert doc["precision"] == 3 / 5
+    assert doc["precision_unjudged_all_fp"] == 3 / 6
+    assert doc["precision_unjudged_all_tp"] == 4 / 6
+    assert doc["pooled_object_count"] == 4  # f2 contributes one distinct object
+    assert doc["recall"] == 3 / 4
+    assert doc["per_source"]["A73"]["tp"] == 3
+    assert doc["per_source"]["dashcam"]["fp"] == 1
+    assert doc["ap"] > 0
+    assert doc["pr"] and doc["per_frame"]
+    frame = {fr["frame_file"]: fr for fr in doc["per_frame"]}
+    assert "skip.jpg" not in frame
+    assert frame["f0.jpg"]["tp"] == [1]
+    assert frame["f0.jpg"]["conf"] == [0.9]
+    assert frame["f2.jpg"]["tp"] == [1, 0]
+    assert frame["f2.jpg"]["fp"] == [0, 1]
+    lines = [json.loads(line) for line in unjudged_path.read_text(encoding="utf-8").splitlines()]
+    assert len(lines) == 1
+    assert lines[0]["frame_file"] == "f0.jpg"
+    assert lines[0]["label"] == "bus"
+    assert "xyxy" in lines[0] and "conf" in lines[0]
+    assert lines[0]["context"]
+
+    frames = tmp_path / "frames.txt"
+    frames.write_text("f0.jpg\n", encoding="utf-8", newline="\n")
+    only = _score(tmp_path / "fold", union, reviews, preds, frames=frames)
+    assert only["tp"] == 1 and only["fp"] == 0 and only["unjudged"] == 1
+    assert [fr["frame_file"] for fr in only["per_frame"]] == ["f0.jpg"]
+
+
+def test_score_model_remap_turns_pedestrian_on_motorcycle_into_rider_tp(tmp_path):
+    rider = [10, 10, 40, 80]
+    ped = [12, 12, 38, 70]
+    moto = [10, 40, 50, 100]
+    union = [{"frame_file": "f.jpg", "source": "A73", "clusters": [_cluster(rider, "rider")]}]
+    reviews = {"f.jpg": _done(["correct"])}
+    preds = [_pred("f.jpg", [_member("pedestrian", ped, 0.9), _member("motorcycle", moto, 0.2)])]
+    off = _score(tmp_path / "off", union, reviews, preds, remap="off")
+    on = _score(tmp_path / "on", union, reviews, preds, remap="on")
+    assert off["tp"] == 0 and off["fp"] == 1 and off["unjudged"] == 1
+    assert on["tp"] == 1 and on["fp"] == 0 and on["unjudged"] == 1
+    assert on["per_frame"][0]["label"] == ["rider"]
+    assert on["per_frame"][0]["tp"] == [1]
+
+
+def test_score_model_unjudged_review_becomes_judged(tmp_path):
+    union = [{"frame_file": "f.jpg", "source": "A73", "clusters": [_cluster([0, 0, 10, 10], "car")]}]
+    reviews = {"f.jpg": _done(["correct"])}
+    far_xy = [100, 100, 140, 160]
+    far = _member("car", far_xy, 0.4)
+    preds = [_pred("f.jpg", [_member("car", [0, 0, 10, 10], 0.9), far])]
+    _jsonl(tmp_path / "uj_union.jsonl", [{
+        "frame_file": "f.jpg",
+        "clusters": [{
+            "uj_id": "f.jpg#0",
+            "label": "car",
+            "xyxy": far_xy,
+            "members": {"new": {"xyxy": far_xy, "label": "car", "confidence": 0.4}},
+        }],
+    }])
+    item = _done(["correct"])
+    item["uj_ids"] = ["f.jpg#0"]
+    uj = {"schema": "a73-eval-review-v1", "page": 0, "items": {"f.jpg": item}}
+    (tmp_path / "uj.json").write_text(json.dumps(uj), encoding="utf-8", newline="\n")
+    doc = _score(
+        tmp_path, union, reviews, preds,
+        unjudged_reviews=tmp_path / "uj.json",
+        unjudged_union=tmp_path / "uj_union.jsonl",
+        run_name="new",
+    )
+    assert doc["tp"] == 2 and doc["fp"] == 0 and doc["unjudged"] == 0
+
+
+def test_html_unjudged_one_card_per_frame_and_export_schema(tmp_path):
+    a_root = tmp_path / "A"
+    _write_jpg(a_root / "s" / "f0.jpg")
+    _write_jpg(a_root / "s" / "f1.jpg")
+    box = [10, 10, 40, 40]
+    other = [60, 10, 90, 50]
+    context = [{"xyxy": [0, 0, 8, 8], "label": "truck"}]
+    _jsonl(tmp_path / "u1.jsonl", [
+        {"frame_file": "s/f0.jpg", "xyxy": box, "label": "car", "conf": 0.4, "context": context},
+        {"frame_file": "s/f1.jpg", "xyxy": other, "label": "pedestrian", "conf": 0.3},
+    ])
+    _jsonl(tmp_path / "u2.jsonl", [
+        {"frame_file": "s/f0.jpg", "xyxy": box, "label": "car", "conf": 0.35, "context": context},
+    ])
+    out = tmp_path / "page.html"
+    assert ER.main([
+        "html-unjudged", "--unjudged", str(tmp_path / "u1.jsonl"), str(tmp_path / "u2.jsonl"),
+        "--a-root", str(a_root), "--out", str(out), "--page-label", "uj_A",
+    ]) == 0
+    page = out.read_text(encoding="utf-8")
+    assert page.count('class="card"') == 2
+    assert page.count("<select") == 2  # overlapping f0 boxes from two runs are one cluster
+    assert page.count('class="context"') == 1
+    assert "a73-eval-review-v1" in page
+    assert "a73_eval_review_puj_A.json" in page
+    assert ">truck<" not in page
+    # same export schema string the existing review pages emit
+    sample = ER._page_script(0, 1, "abc", "uj_A")
+    assert "a73-eval-review-v1" in sample
+    assert "a73-eval-review-v1" in page
+
+
+def _frame(ff, tp, source="A73", label="car", conf=0.9, n_obj=1):
+    return {
+        "frame_file": ff,
+        "source": source,
+        "n_obj": n_obj,
+        "conf": [conf],
+        "tp": [1 if tp else 0],
+        "fp": [0 if tp else 1],
+        "label": [label],
+    }
+
+
+def _score_doc(fold, model, mask, seed, frames, remap="off"):
+    return {
+        "schema": "a73-score-model-v1",
+        "fold": fold,
+        "model": model,
+        "mask": mask,
+        "seed": seed,
+        "remap": remap,
+        "per_frame": frames,
+    }
+
+
+def _write_score(path: Path, doc: dict) -> None:
+    path.write_text(json.dumps(doc), encoding="utf-8", newline="\n")
+
+
+def _result(path: Path, model, map50, mask=None, fold=None, job=None):
+    doc = {"model": model, "metrics_val": {"mAP50_95": map50}}
+    if model == "d4":
+        doc["experiment"] = {"job": job, "fold_train": fold, "ignore_mask": mask}
+    path.mkdir(parents=True, exist_ok=True)
+    (path / "result.json").write_text(json.dumps(doc), encoding="utf-8", newline="\n")
+
+
+def test_fold_ap_identical_ci_contains_zero_and_better_is_positive(tmp_path):
+    frames = [_frame("f%d.jpg" % i, True) for i in range(6)]
+    scores = []
+    for fold in ("A", "B"):
+        for model, remap in (("d4", "off"), ("d1", "on"), ("d1", "off")):
+            path = tmp_path / ("%s_%s_%s.json" % (model, fold, remap))
+            _write_score(path, _score_doc(fold, model, "on", 17, frames, remap))
+            scores.append(path)
+    out = tmp_path / "fold.json"
+    assert FA.main([
+        "--scores", *[str(p) for p in scores],
+        "--group-by", "fold,model,mask", "--bootstrap", "200", "--seed", "17", "--out", str(out),
+    ]) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    assert doc["scoring_method"] == "score-model"
+    for fold in ("A", "B"):
+        paired = doc["decision"]["paired_d4_minus_d1remap"][fold]
+        assert paired["ci95"][0] <= 0 <= paired["ci95"][1]
+        assert abs(paired["mean"]) < 1e-9
+
+    better = tmp_path / "better"
+    better.mkdir()
+    b_scores = []
+    good = [_frame("f%d.jpg" % i, True) for i in range(6)]
+    bad = [_frame("f%d.jpg" % i, False) for i in range(6)]
+    for fold in ("A", "B"):
+        d4 = better / ("d4_%s.json" % fold)
+        d1 = better / ("d1_%s.json" % fold)
+        _write_score(d4, _score_doc(fold, "d4", "on", 17, good, "off"))
+        _write_score(d1, _score_doc(fold, "d1", "on", 17, bad, "on"))
+        b_scores.extend([d4, d1])
+    out_b = better / "fold.json"
+    assert FA.main([
+        "--scores", *[str(p) for p in b_scores],
+        "--bootstrap", "200", "--seed", "17", "--out", str(out_b),
+    ]) == 0
+    better_doc = json.loads(out_b.read_text(encoding="utf-8"))
+    for fold in ("A", "B"):
+        ci = better_doc["decision"]["paired_d4_minus_d1remap"][fold]["ci95"]
+        assert ci[0] > 0
+
+
+def test_fold_ap_decision_bdd_guard_and_seed_std(tmp_path):
+    good = [_frame("a.jpg", True, "A73", "pedestrian"), _frame("b.jpg", True, "dashcam", "rider")]
+    mid = [_frame("a.jpg", True, "A73", "pedestrian"), _frame("b.jpg", False, "dashcam", "rider")]
+    scores = []
+    for fold in ("A", "B"):
+        for seed, frames in ((17, good), (29, mid)):
+            path = tmp_path / ("d4_%s_s%s_on.json" % (fold, seed))
+            _write_score(path, _score_doc(fold, "d4", "on", seed, frames, "off"))
+            scores.append(path)
+        off = tmp_path / ("d4_%s_off.json" % fold)
+        _write_score(off, _score_doc(fold, "d4", "off", 17, [_frame("a.jpg", False), _frame("b.jpg", False)], "off"))
+        scores.append(off)
+        d1 = tmp_path / ("d1_%s.json" % fold)
+        _write_score(d1, _score_doc(fold, "d1", "on", 17, [_frame("a.jpg", False), _frame("b.jpg", False)], "on"))
+        scores.append(d1)
+        raw = tmp_path / ("d1raw_%s.json" % fold)
+        _write_score(raw, _score_doc(fold, "d1", "on", 17, [_frame("a.jpg", False), _frame("b.jpg", False)], "off"))
+        scores.append(raw)
+
+    results = tmp_path / "results"
+    _result(results / "d1", "d1_rfs", 0.40)
+    _result(results / "d4a", "d4", 0.40, True, "A", "d4_foldA_s17_maskon")
+    _result(results / "d4b", "d4", 0.396, True, "B", "d4_foldB_s17_maskon")
+    out = tmp_path / "fold.json"
+    assert FA.main([
+        "--scores", *[str(p) for p in scores],
+        "--bootstrap", "200", "--seed", "17",
+        "--results", str(results / "d1"), str(results / "d4a"), str(results / "d4b"),
+        "--out", str(out),
+    ]) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    decision = doc["decision"]
+    assert decision["bdd_guard"] is True
+    assert decision["accept"] is True
+    assert decision["mask_on_ci_above_zero"] == {"A": True, "B": True}
+    assert decision["mask_ablation_pass"] is True
+    assert decision["paired_d4_minus_d1raw"]["A"]["ci95"][0] > 0
+    group = next(g for g in doc["groups"] if g["model"] == "d4" and g["fold"] == "A" and g["mask"] == "on")
+    assert group["seeds"] == [17, 29]
+    assert group["ap_seed_std"] > 0
+    assert set(group["per_class_ap"]) == {"pedestrian", "rider", "motorcycle", "bicycle"}
+    assert group["ap_by_source"]["A73"] is not None
+    assert group["ap_by_source"]["dashcam"] is not None
+
+    low = tmp_path / "low"
+    _result(low, "d4", 0.39, True, "A", "d4_foldA_s17_maskon")
+    out2 = tmp_path / "fold_low.json"
+    assert FA.main([
+        "--scores", *[str(p) for p in scores],
+        "--bootstrap", "50", "--seed", "17",
+        "--results", str(results / "d1"), str(low), str(results / "d4b"),
+        "--out", str(out2),
+    ]) == 0
+    low_doc = json.loads(out2.read_text(encoding="utf-8"))
+    assert low_doc["decision"]["bdd_guard"] is False
+    assert low_doc["decision"]["accept"] is False
+    assert low_doc["decision"]["mask_on_ci_above_zero"]["A"] is True
+
+
+def test_remap_baseline_changes_pedestrian_inside_motorcycle(tmp_path):
+    ped = [12, 12, 38, 70]
+    moto = [10, 40, 50, 100]
+    rider_cl = _cluster([10, 10, 40, 80], "rider", {"m": _member("pedestrian", ped, 0.9)})
+    moto_cl = _cluster(moto, "motorcycle", {"m": _member("motorcycle", moto, 0.8)})
+    _jsonl(tmp_path / "union.jsonl", [{"frame_file": "f.jpg", "clusters": [rider_cl, moto_cl]}])
+    review = {"schema": "a73-eval-review-v1", "items": {"f.jpg": _done(["correct", "correct"])}}
+    (tmp_path / "review.json").write_text(json.dumps(review), encoding="utf-8", newline="\n")
+    out = tmp_path / "remap_baseline_v1.json"
+    assert RB.main([
+        "--union", str(tmp_path / "union.jsonl"), "--reviews", str(tmp_path / "review.json"), "--out", str(out),
+    ]) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    assert doc["schema"] == "remap-baseline-v1"
+    assert len(doc["input_sha256"]["union"]) == 64
+    assert doc["remapped_counts"]["m"]["pedestrian_to_rider"] == 1
+    model = doc["models"]["m"]
+    assert model["as_is"]["precision"] == 0.5
+    assert model["remap"]["precision"] == 1.0
+    assert model["as_is"]["class_agnostic_precision"] == 1.0
+    assert model["remap"]["vru_precision"] == 1.0
+    assert model["as_is"]["vru_recall_pool_only"] < model["remap"]["vru_recall_pool_only"]
+
+
+def test_unjudged_union_ids_apply_to_both_runs(tmp_path):
+    a_root = tmp_path / "A"
+    _write_jpg(a_root / "s" / "f0.jpg")
+    box_a = [50, 50, 90, 90]
+    box_b = [52, 52, 92, 92]
+    absent = [150, 150, 180, 180]
+    d4_path = tmp_path / "run_d4.jsonl"
+    d1_path = tmp_path / "run_d1.jsonl"
+    _jsonl(d4_path, [{"frame_file": "s/f0.jpg", "xyxy": box_a, "label": "car", "conf": 0.4}])
+    _jsonl(d1_path, [{"frame_file": "s/f0.jpg", "xyxy": box_b, "label": "car", "conf": 0.35}])
+    bare = tmp_path / "stemcheck.jsonl"
+    assert ER._parse_unjudged_spec("alpha=" + str(d4_path)) == ("alpha", d4_path)
+    assert ER._parse_unjudged_spec(str(bare)) == ("stemcheck", bare)
+
+    out = tmp_path / "page.html"
+    assert ER.main([
+        "html-unjudged",
+        "--unjudged", "d4=" + str(d4_path), "d1=" + str(d1_path),
+        "--a-root", str(a_root), "--out", str(out), "--page-label", "uj_A",
+    ]) == 0
+    page = out.read_text(encoding="utf-8")
+    assert page.count('class="card"') == 1
+    assert page.count("<select") == 1
+    assert 'data-uj-id="s/f0.jpg#0"' in page
+    assert "uj_ids" in page
+
+    union_path = Path(str(out) + ".union.jsonl")
+    rows = [json.loads(line) for line in union_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert len(rows) == 1 and rows[0]["frame_file"] == "s/f0.jpg"
+    assert len(rows[0]["clusters"]) == 1
+    cluster = rows[0]["clusters"][0]
+    assert cluster["uj_id"] == "s/f0.jpg#0"
+    assert set(cluster) == {"uj_id", "label", "xyxy", "members"}
+    assert set(cluster["members"]) == {"d4", "d1"}
+    assert cluster["members"]["d4"]["xyxy"] == box_a
+    assert cluster["members"]["d1"]["xyxy"] == box_b
+
+    car = [0, 0, 10, 10]
+    main_union = [{"frame_file": "s/f0.jpg", "source": "A73", "clusters": [_cluster(car, "car")]}]
+    reviews = {"s/f0.jpg": _done(["correct"])}
+    done_item = _done(["correct"])
+    done_item["uj_ids"] = ["s/f0.jpg#0"]
+    not_done = {
+        "boxes": ["false_positive"],
+        "van": [False],
+        "missed_n": 0,
+        "note": "",
+        "done": False,
+        "uj_ids": ["s/f0.jpg#0"],
+    }
+    (tmp_path / "uj_done.json").write_text(
+        json.dumps({"schema": "a73-eval-review-v1", "page": 0, "items": {"s/f0.jpg": done_item}}),
+        encoding="utf-8", newline="\n",
+    )
+    (tmp_path / "uj_late.json").write_text(
+        json.dumps({"schema": "a73-eval-review-v1", "page": 0, "items": {"s/f0.jpg": not_done}}),
+        encoding="utf-8", newline="\n",
+    )
+
+    def score(model, boxes, dest):
+        dest.mkdir(parents=True, exist_ok=True)
+        _jsonl(dest / "union.jsonl", main_union)
+        (dest / "review.json").write_text(json.dumps(_review(reviews)), encoding="utf-8", newline="\n")
+        _jsonl(dest / "preds.jsonl", [_pred("s/f0.jpg", boxes, model=model)])
+        scored = dest / "score.json"
+        assert ER.main([
+            "score-model",
+            "--union", str(dest / "union.jsonl"),
+            "--reviews", str(dest / "review.json"),
+            "--preds", str(dest / "preds.jsonl"),
+            "--model", model,
+            "--out", str(scored),
+            "--unjudged-union", str(union_path),
+            "--unjudged-reviews", str(tmp_path / "uj_done.json"), str(tmp_path / "uj_late.json"),
+            "--run-name", model,
+        ]) == 0
+        return json.loads(scored.read_text(encoding="utf-8"))
+
+    d4 = score("d4", [_member("car", car, 0.9), _member("car", box_a, 0.4), _member("bus", absent, 0.2)], tmp_path / "sd4")
+    d1 = score("d1", [_member("car", car, 0.9), _member("car", box_b, 0.35)], tmp_path / "sd1")
+    assert d4["tp"] == 2 and d4["fp"] == 0 and d4["unjudged"] == 1
+    assert d1["tp"] == 2 and d1["fp"] == 0 and d1["unjudged"] == 0
+
+
+def test_fold_ap_refuses_pooled_score_json(tmp_path):
+    pooled = tmp_path / "pooled.json"
+    _write_score(pooled, {
+        "schema": "a73-eval-score-v1",
+        "fold": "A",
+        "model": "d1",
+        "mask": "on",
+        "seed": 17,
+        "per_frame": [_frame("f.jpg", True)],
+    })
+    out = tmp_path / "fold.json"
+    try:
+        FA.main(["--scores", str(pooled), "--bootstrap", "10", "--out", str(out)])
+    except SystemExit as exc:
+        message = str(exc)
+    else:
+        raise AssertionError("pooled score was accepted")
+    assert "a73-eval-score-v1" in message
+    assert "score-model" in message
+    assert not out.exists()

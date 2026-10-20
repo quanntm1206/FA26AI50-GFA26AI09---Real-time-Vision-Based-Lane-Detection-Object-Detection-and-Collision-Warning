@@ -1,0 +1,348 @@
+"""Frame-bootstrap of fold APs from score-model JSON (per_frame TP/FP/conf lists).
+
+  python a73_fold_ap.py --scores a.json b.json --group-by fold,model,mask \
+      --bootstrap 2000 --seed 17 --results results/d4 results/d1 --out fold_ap.json
+
+Each score file needs schema ``a73-score-model-v1`` and ``per_frame`` (``frame_file``, ``n_obj``,
+``conf``, ``tp``, ``label``, ``source``) plus ``fold``, ``model``, ``mask``, ``seed``, and ``remap``
+(``on``/``off``). Pooled ``score`` output (``a73-eval-score-v1``) is refused. ``remap`` is kept as its own
+split so D1 raw and D1 with ``--remap on`` are not averaged together. The report records
+``scoring_method`` ``score-model``.
+
+Decision (fixed rule, not tuned): accept when, for mask-on, the 95% CI of mean(AP_D4 - AP_D1remap)
+is entirely above 0 in both folds, and every D4 mask-on BDD val mAP50-95 is >= D1 - 0.005.
+Mask-on versus mask-off is reported beside that rule.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+A73 = Path(__file__).resolve().parents[2] / "dataset" / "a73"
+if str(A73) not in sys.path:
+    sys.path.insert(0, str(A73))
+
+import a73_eval_review as ER  # noqa: E402
+
+CLASSES = ("pedestrian", "rider", "motorcycle", "bicycle")
+SOURCES = ("A73", "dashcam")
+_D1 = {"d1", "d1_rfs"}
+_D4 = {"d4"}
+_SCORE_MODEL_SCHEMA = "a73-score-model-v1"
+
+
+def _require_score_model(scores: list[tuple[dict, Path]]) -> None:
+    """Fold AP compares D4 and D1 only when both were scored by score-model."""
+    for doc, path in scores:
+        schema = doc.get("schema")
+        if schema == _SCORE_MODEL_SCHEMA:
+            continue
+        if schema == "a73-eval-score-v1":
+            raise SystemExit(
+                "refusing %s: pooled score output (schema a73-eval-score-v1) cannot be compared "
+                "with D4; every score json must be score-model (%s)"
+                % (path, _SCORE_MODEL_SCHEMA)
+            )
+        raise SystemExit(
+            "refusing %s: schema %r is not score-model (%s)"
+            % (path, schema, _SCORE_MODEL_SCHEMA)
+        )
+
+
+def _ap(frames: list[dict], cls: str | None = None) -> float:
+    pairs: list[tuple] = []
+    n_obj = 0
+    for fr in frames:
+        confs = list(fr.get("conf") or [])
+        tps = list(fr.get("tp") or [])
+        labels = list(fr.get("label") or [])
+        if cls is None:
+            n_obj += int(fr.get("n_obj") or 0)
+        for i, conf in enumerate(confs):
+            label = labels[i] if i < len(labels) else ""
+            if cls is not None and label != cls:
+                continue
+            is_tp = bool(tps[i]) if i < len(tps) else False
+            pairs.append((float(conf), is_tp))
+    ap, _points = ER._average_precision(pairs, None if cls is not None else n_obj)
+    return float(ap)
+
+
+def _align(series: list[list[dict]]) -> list[list[dict]]:
+    maps = [{str(fr["frame_file"]): fr for fr in frames} for frames in series]
+    if not maps:
+        return []
+    common = sorted(set.intersection(*[set(m) for m in maps]))
+    return [[m[ff] for ff in common] for m in maps]
+
+
+def _ci(samples: list[float]) -> list[float]:
+    arr = np.asarray(samples, dtype=float)
+    if arr.size == 0:
+        return [0.0, 0.0]
+    return [float(np.percentile(arr, 2.5)), float(np.percentile(arr, 97.5))]
+
+
+def _boot_mean(aligned_seeds: list[list[dict]], rng: np.random.Generator, draws: int, cls: str | None = None) -> list[float]:
+    if not aligned_seeds or not aligned_seeds[0]:
+        return []
+    n = len(aligned_seeds[0])
+    idx = np.arange(n)
+    out = []
+    for _ in range(draws):
+        sample = rng.choice(idx, size=n, replace=True)
+        aps = [_ap([frames[i] for i in sample], cls) for frames in aligned_seeds]
+        out.append(float(np.mean(aps)))
+    return out
+
+
+def _boot_diff(
+    left: list[list[dict]], right: list[list[dict]], rng: np.random.Generator, draws: int
+) -> dict:
+    aligned = _align(list(left) + list(right))
+    n_left = len(left)
+    left_a, right_a = aligned[:n_left], aligned[n_left:]
+    if not left_a or not left_a[0]:
+        return {"mean": None, "ci95": [None, None], "ci_above_zero": False}
+    n = len(left_a[0])
+    idx = np.arange(n)
+    diffs = []
+    for _ in range(draws):
+        sample = rng.choice(idx, size=n, replace=True)
+        l_ap = float(np.mean([_ap([frames[i] for i in sample]) for frames in left_a]))
+        r_ap = float(np.mean([_ap([frames[i] for i in sample]) for frames in right_a]))
+        diffs.append(l_ap - r_ap)
+    ci = _ci(diffs)
+    return {
+        "mean": float(np.mean(diffs)),
+        "ci95": ci,
+        "ci_above_zero": ci[0] > 0,
+    }
+
+
+def _meta(doc: dict) -> tuple[str, str, str, int, str] | None:
+    fold = doc.get("fold")
+    model = doc.get("model")
+    mask = doc.get("mask")
+    seed = doc.get("seed")
+    if fold is None or model is None or mask is None or seed is None:
+        return None
+    remap = str(doc.get("remap") or "off")
+    return str(fold), str(model), str(mask), int(seed), remap
+
+
+def _map50_95(doc: dict) -> float | None:
+    metrics = doc.get("metrics_val") or {}
+    if "mAP50_95" in metrics:
+        return float(metrics["mAP50_95"])
+    for key, value in metrics.items():
+        text = str(key)
+        if "mAP50-95" in text or "mAP50_95" in text:
+            return float(value)
+    return None
+
+
+def _load_results(dirs: list[Path]) -> list[dict]:
+    docs = []
+    for path in dirs:
+        path = Path(path)
+        files = [path] if path.is_file() else []
+        if path.is_dir():
+            direct = path / "result.json"
+            if direct.is_file():
+                files.append(direct)
+            files.extend(sorted(path.glob("*/result.json")))
+        for item in files:
+            docs.append(json.loads(Path(item).read_text(encoding="utf-8")))
+    return docs
+
+
+def _bdd(results: list[dict]) -> dict:
+    d1: list[float] = []
+    d4_on: list[dict] = []
+    for doc in results:
+        value = _map50_95(doc)
+        if value is None:
+            continue
+        model = str(doc.get("model") or "").lower()
+        exp = doc.get("experiment") or {}
+        job = str(exp.get("job") or "")
+        mask = exp.get("ignore_mask")
+        if mask is None and "mask" in doc:
+            mask = doc.get("mask") == "on"
+        if model in _D1 or job.startswith("d1"):
+            d1.append(value)
+        elif model in _D4 or job.startswith("d4"):
+            if mask is True or mask == "on":
+                d4_on.append({"map50_95": value, "job": job or model, "fold": exp.get("fold_train")})
+    d1_value = float(np.mean(d1)) if d1 else None
+    guard = False
+    if d1_value is not None and d4_on:
+        guard = all(item["map50_95"] >= d1_value - 0.005 for item in d4_on)
+    return {"d1_map50_95": d1_value, "d4_mask_on": d4_on, "guard": guard}
+
+
+def _pick(groups: list[dict], fold: str, mask: str, role: str, remap: str | None) -> dict | None:
+    found = []
+    for group in groups:
+        model = str(group["model"]).lower()
+        if group["fold"] != fold or group["mask"] != mask:
+            continue
+        if role == "d4" and model not in _D4:
+            continue
+        if role == "d1" and model not in _D1:
+            continue
+        if remap is not None and group["remap"] != remap:
+            continue
+        found.append(group)
+    if not found:
+        return None
+    if role == "d4":
+        off = [g for g in found if g["remap"] == "off"]
+        if off:
+            return off[0]
+    return found[0]
+
+
+def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootstrap: int, seed: int, results: list[dict]) -> dict:
+    _require_score_model(scores)
+    buckets: dict[tuple, list] = {}
+    skipped = []
+    for doc, path in scores:
+        meta = _meta(doc)
+        if meta is None:
+            skipped.append(str(path))
+            continue
+        fold, model, mask, seed_i, remap = meta
+        fields = {"fold": fold, "model": model, "mask": mask, "remap": remap}
+        key = tuple(fields[name] for name in group_by if name in fields)
+        key = key + (("remap", remap),)
+        buckets.setdefault(key, []).append((seed_i, list(doc.get("per_frame") or []), fields))
+
+    groups = []
+    rng_groups = np.random.default_rng(seed)
+    for key in sorted(buckets, key=lambda item: tuple(str(x) for x in item)):
+        items = sorted(buckets[key], key=lambda item: item[0])
+        fields = items[0][2]
+        seed_frames = [frames for _seed_i, frames, _fields in items]
+        aligned = _align(seed_frames)
+        aps = [_ap(frames) for frames in seed_frames]
+        mean_ap = float(np.mean(aps)) if aps else None
+        std_ap = float(np.std(np.asarray(aps, dtype=float))) if aps else None
+        boot = _boot_mean(aligned, rng_groups, bootstrap) if aligned and aligned[0] else []
+        per_class = {}
+        for cls in CLASSES:
+            per_class[cls] = float(np.mean([_ap(frames, cls) for frames in seed_frames])) if seed_frames else None
+        by_source = {}
+        for src in SOURCES:
+            vals = []
+            for frames in seed_frames:
+                subset = [fr for fr in frames if fr.get("source") == src]
+                vals.append(_ap(subset) if subset else None)
+            present = [v for v in vals if v is not None]
+            by_source[src] = float(np.mean(present)) if present else None
+        groups.append({
+            **fields,
+            "seeds": [s for s, _f, _fields in items],
+            "ap_mean": mean_ap,
+            "ap_seed_std": std_ap,
+            "ap_ci95": _ci(boot) if boot else [None, None],
+            "per_class_ap": per_class,
+            "ap_by_source": by_source,
+            "_seeds_frames": seed_frames,
+        })
+
+    folds = sorted({g["fold"] for g in groups})
+    paired_remap = {}
+    paired_raw = {}
+    for fold in folds:
+        rng = np.random.default_rng(seed)
+        d4 = _pick(groups, fold, "on", "d4", None)
+        d1_on = _pick(groups, fold, "on", "d1", "on")
+        d1_off = _pick(groups, fold, "on", "d1", "off")
+        if d4 and d1_on:
+            paired_remap[fold] = _boot_diff(d4["_seeds_frames"], d1_on["_seeds_frames"], rng, bootstrap)
+        else:
+            paired_remap[fold] = {"mean": None, "ci95": [None, None], "ci_above_zero": False}
+        rng_raw = np.random.default_rng(seed)
+        if d4 and d1_off:
+            paired_raw[fold] = _boot_diff(d4["_seeds_frames"], d1_off["_seeds_frames"], rng_raw, bootstrap)
+        else:
+            paired_raw[fold] = {"mean": None, "ci95": [None, None], "ci_above_zero": False}
+
+    ablation = {}
+    for fold in folds:
+        on = _pick(groups, fold, "on", "d4", None)
+        off = _pick(groups, fold, "off", "d4", None)
+        on_ap = None if on is None else on["ap_mean"]
+        off_ap = None if off is None else off["ap_mean"]
+        ablation[fold] = {
+            "mask_on_ap": on_ap,
+            "mask_off_ap": off_ap,
+            "mask_on_ge_mask_off": bool(on_ap is not None and off_ap is not None and on_ap >= off_ap),
+        }
+
+    bdd = _bdd(results)
+    both = all(paired_remap.get(fold, {}).get("ci_above_zero") for fold in ("A", "B"))
+    decision = {
+        "accept": bool(both and bdd["guard"]),
+        "mask_on_ci_above_zero": {fold: bool(paired_remap.get(fold, {}).get("ci_above_zero")) for fold in ("A", "B")},
+        "paired_d4_minus_d1remap": paired_remap,
+        "paired_d4_minus_d1raw": paired_raw,
+        "bdd_guard": bdd["guard"],
+        "bdd_map50_95": {"d1": bdd["d1_map50_95"], "d4_mask_on": bdd["d4_mask_on"]},
+        "mask_ablation": ablation,
+        "mask_ablation_pass": bool(ablation.get("A", {}).get("mask_on_ge_mask_off") and ablation.get("B", {}).get("mask_on_ge_mask_off")),
+    }
+    public = []
+    for group in groups:
+        item = dict(group)
+        item.pop("_seeds_frames", None)
+        public.append(item)
+    return {
+        "schema": "a73-fold-ap-v1",
+        "scoring_method": "score-model",
+        "group_by": group_by,
+        "bootstrap": bootstrap,
+        "seed": seed,
+        "groups": public,
+        "decision": decision,
+        "skipped": skipped,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--scores", type=Path, nargs="+", required=True)
+    ap.add_argument("--group-by", default="fold,model,mask")
+    ap.add_argument("--bootstrap", type=int, default=2000)
+    ap.add_argument("--seed", type=int, default=17)
+    ap.add_argument("--results", type=Path, nargs="*", default=[])
+    ap.add_argument("--out", type=Path, required=True)
+    args = ap.parse_args(argv)
+    ER.refuse_overwrite(args.out)
+    group_by = [part.strip() for part in str(args.group_by).split(",") if part.strip()]
+    loaded = []
+    for path in args.scores:
+        loaded.append((json.loads(Path(path).read_text(encoding="utf-8")), Path(path)))
+    doc = build_report(
+        loaded,
+        group_by=group_by,
+        bootstrap=int(args.bootstrap),
+        seed=int(args.seed),
+        results=_load_results(list(args.results)),
+    )
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    partial = Path(str(args.out) + ".partial")
+    partial.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    partial.replace(args.out)
+    print(json.dumps({"wrote": str(args.out), "accept": doc["decision"]["accept"]}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

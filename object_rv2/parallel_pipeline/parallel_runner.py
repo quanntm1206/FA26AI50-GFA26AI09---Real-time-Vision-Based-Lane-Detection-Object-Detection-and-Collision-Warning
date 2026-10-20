@@ -93,7 +93,68 @@ def lane_backend(onnx_path: str, providers: list[str], require_gpu: bool = True)
     return b
 
 
-def yolo_backend(weights: str, device: str) -> Backend:
+_VN_REMAP_FN = None
+
+
+def _vn_class_remap():
+    """Load ``vn_class_remap`` from the integration runtime (no package install)."""
+    global _VN_REMAP_FN
+    if _VN_REMAP_FN is None:
+        import importlib.util
+
+        path = (
+            Path(__file__).resolve().parents[2]
+            / "Phân chia"
+            / "Integration_Triet_Khang"
+            / "runtime"
+            / "vn_class_remap.py"
+        )
+        spec = importlib.util.spec_from_file_location("vn_class_remap", path)
+        if spec is None or spec.loader is None:
+            raise ImportError("cannot load %s" % path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _VN_REMAP_FN = mod.vn_class_remap
+    return _VN_REMAP_FN
+
+
+def apply_vn_remap(dets: list[dict], enabled: bool) -> tuple[list[dict], dict]:
+    """Remap one frame of detector boxes before they are treated as detections.
+
+    ``enabled`` False returns copied boxes with labels unchanged and zero stats.
+    This is the function the object backend calls (no GPU).
+    """
+    zeros = {"pedestrian_to_rider": 0, "bicycle_to_motorcycle": 0}
+    if not enabled:
+        return [dict(d) for d in dets], zeros
+    return _vn_class_remap()(dets)
+
+
+def yolo_result_dets(result) -> list[dict]:
+    """Ultralytics predict() boxes -> ``{label, confidence, xyxy}`` for one frame."""
+    boxes = getattr(result, "boxes", None)
+    if boxes is None or len(boxes) == 0:
+        return []
+    names = result.names
+    dets: list[dict] = []
+    for xyxy, conf, cls_i in zip(boxes.xyxy.tolist(), boxes.conf.tolist(), boxes.cls.tolist()):
+        idx = int(cls_i)
+        label = names[idx] if isinstance(names, dict) else names[idx]
+        dets.append({
+            "label": str(label),
+            "confidence": float(conf),
+            "xyxy": [float(v) for v in xyxy],
+        })
+    return dets
+
+
+def yolo_backend(
+    weights: str,
+    device: str,
+    *,
+    vn_remap: bool = True,
+    remap_stats: dict | None = None,
+) -> Backend:
     import numpy as np
     import torch
     from ultralytics import YOLO
@@ -110,7 +171,11 @@ def yolo_backend(weights: str, device: str) -> Backend:
             stream.synchronize()
         else:
             r = model.predict(bgr, imgsz=640, device=device, verbose=False)[0]
-        return {"boxes": int(len(r.boxes))}
+        dets, stats = apply_vn_remap(yolo_result_dets(r), vn_remap)
+        if remap_stats is not None:
+            remap_stats["pedestrian_to_rider"] = int(remap_stats.get("pedestrian_to_rider", 0)) + stats["pedestrian_to_rider"]
+            remap_stats["bicycle_to_motorcycle"] = int(remap_stats.get("bicycle_to_motorcycle", 0)) + stats["bicycle_to_motorcycle"]
+        return {"boxes": len(dets), "detections": dets}
 
     return Backend("object_" + Path(weights).stem, infer)
 
@@ -430,12 +495,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--depth-size", default="644x364", help="WxH for --depth-impl direct, multiples of 14")
     ap.add_argument("--allow-cpu-lane", action="store_true", help="permit ONNX CPU fallback (results then not GPU)")
     ap.add_argument("--dummy", action="store_true", help="fake models (lane 8 ms, object 10 ms, depth 25 ms)")
+    ap.add_argument("--vn-remap", choices=("on", "off"), default="on",
+                    help="VN class remap on detector boxes before they are emitted (default on)")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.out.exists():
         raise SystemExit(f"refusing to overwrite {a.out}")
     every = parse_every(a.every)
 
+    remap_stats = {"pedestrian_to_rider": 0, "bicycle_to_motorcycle": 0}
+    vn_on = a.vn_remap == "on"
     if a.dummy:
         backends = [dummy_backend("lane", 8), dummy_backend("object", 10), dummy_backend("depth", 25)]
     else:
@@ -443,7 +512,8 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("--lane-onnx and --yolo are required unless --dummy")
         dw, dh = (int(v) for v in a.depth_size.lower().split("x"))
         backends = [lane_backend(a.lane_onnx, ["CUDAExecutionProvider", "CPUExecutionProvider"], not a.allow_cpu_lane),
-                    yolo_backend(a.yolo, a.device), depth_backend(a.depth, a.device, a.depth_impl, (dw, dh))]
+                    yolo_backend(a.yolo, a.device, vn_remap=vn_on, remap_stats=remap_stats),
+                    depth_backend(a.depth, a.device, a.depth_impl, (dw, dh))]
     unknown = set(every) - {b.name for b in backends}
     if unknown:
         raise SystemExit(f"--every names unknown models: {sorted(unknown)}; known: {[b.name for b in backends]}")
@@ -456,7 +526,8 @@ def main(argv: list[str] | None = None) -> int:
     frames = frames[a.warmup:]
     report = {"schema": "object-rv2-parallel-v3", "dummy": a.dummy, "models": [b.name for b in backends],
               "backend_info": {b.name: b.info for b in backends}, "stale_ms": a.stale_ms,
-              "source_fps": a.source_fps, "every": every, "max_inflight": a.max_inflight, "runs": {}}
+              "source_fps": a.source_fps, "every": every, "max_inflight": a.max_inflight,
+              "vn_remap": a.vn_remap, "vn_remap_stats": remap_stats, "runs": {}}
     for mode in (["sequential", "parallel"] if a.mode == "both" else [a.mode]):
         dropped: list[int] = []
         t = time.perf_counter()
