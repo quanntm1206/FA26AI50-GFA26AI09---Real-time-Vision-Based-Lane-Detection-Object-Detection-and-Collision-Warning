@@ -1,0 +1,15 @@
+.git
+**/.git
+*.pt
+**/*.pt
+*.onnx
+**/*.onnx
+*.zip
+**/*.zip
+docs
+docs/**
+**/datasets
+**/datasets/**
+.venv
+**/.venv
+**/.venv/**

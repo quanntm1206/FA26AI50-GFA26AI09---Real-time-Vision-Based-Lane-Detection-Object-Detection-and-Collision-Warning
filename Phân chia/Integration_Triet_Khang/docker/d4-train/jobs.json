@@ -1,0 +1,294 @@
+{
+  "schema": "d4-jobs-v1",
+  "date": "20261020",
+  "machines": {
+    "m1_quan": {
+      "branch": "object/d4-20261020-m1-quan-foldA",
+      "fold": "A",
+      "who": "Quan"
+    },
+    "m2_friend": {
+      "branch": "object/d4-20261020-m2-friend-foldB",
+      "fold": "B",
+      "who": "friend"
+    }
+  },
+  "jobs": [
+    {
+      "id": "d4_foldA_s17_maskon",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 17,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": true
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldA_s17_maskoff",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 17,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": false
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldA_s29_maskon",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 29,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": true
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldA_s29_maskoff",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 29,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": false
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldA_s43_maskon",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 43,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": true
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldA_s43_maskoff",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 43,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": false
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldB_s17_maskon",
+      "fold": "B",
+      "machine": "m2_friend",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 17,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": true
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldB_s17_maskoff",
+      "fold": "B",
+      "machine": "m2_friend",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 17,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": false
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldB_s29_maskon",
+      "fold": "B",
+      "machine": "m2_friend",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 29,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": true
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldB_s29_maskoff",
+      "fold": "B",
+      "machine": "m2_friend",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 29,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": false
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldB_s43_maskon",
+      "fold": "B",
+      "machine": "m2_friend",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 43,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": true
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "d4_foldB_s43_maskoff",
+      "fold": "B",
+      "machine": "m2_friend",
+      "parent": "d1_rfs",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 43,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": false
+      },
+      "status": "pending_data"
+    },
+    {
+      "id": "smoke_m1_quan",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "kind": "smoke",
+      "recipe": {
+        "epochs": 1,
+        "fraction": 0.01,
+        "imgsz": 960,
+        "batch": 16,
+        "optimizer": "SGD",
+        "lr0": 0.002,
+        "seed": 17,
+        "deterministic": true,
+        "workers": 4
+      },
+      "status": "ready"
+    },
+    {
+      "id": "smoke_m2_friend",
+      "machine": "m2_friend",
+      "parent": "d1_rfs",
+      "kind": "smoke",
+      "recipe": {
+        "epochs": 1,
+        "fraction": 0.01,
+        "imgsz": 960,
+        "batch": 16,
+        "optimizer": "SGD",
+        "lr0": 0.002,
+        "seed": 17,
+        "deterministic": true,
+        "workers": 4
+      },
+      "status": "ready"
+    }
+  ]
+}
