@@ -10,6 +10,12 @@ Usage:
     --review R1.json R2.json --iou 0.5 --out proposals.jsonl
   python a73_eval_review.py html-proposals --a-root A --proposals proposals.jsonl \
     --objects object_frames.jsonl --queue eval_split.csv --label missed --out-dir D
+  python a73_eval_review.py score-model --union eval_union.jsonl --reviews R.json \
+    --preds new_preds.jsonl --model NAME [--frames frames.txt] [--iou 0.5] [--remap on|off] \
+    --out score.json [--unjudged-out unjudged.jsonl] \
+    [--unjudged-union page.html.union.jsonl --unjudged-reviews U.json --run-name NAME]
+  python a73_eval_review.py html-unjudged --unjudged NAME=unjudged.jsonl --a-root A --out page.html \
+    [--page-label uj_A]
 """
 from __future__ import annotations
 
@@ -38,7 +44,7 @@ ROAD_USERS = [
 SIGNAGE = ["traffic light", "traffic sign"]
 VAN_OK = {"car", "bus"}
 
-_JS_B64 = "Y29uc3QgUEFHRSA9IF9fUEFHRV9fOwpjb25zdCBOID0gX19OX187CmNvbnN0IEZSQU1FX0hBU0ggPSBfX0ZSQU1FX0hBU0hfXzsKY29uc3QgU1RPUkFHRV9LRVkgPSAnYTczLWV2YWwtcmV2aWV3LXBfX1BBR0VfUEFEX18tJyArIEZSQU1FX0hBU0g7CmNvbnN0IEVYUE9SVF9OQU1FID0gJ2E3M19ldmFsX3Jldmlld19wX19QQUdFX1BBRF9fLmpzb24nOwpmdW5jdGlvbiBjb2xsZWN0SXRlbXMoKSB7CiAgY29uc3QgaXRlbXMgPSB7fTsKICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcuY2FyZCcpLmZvckVhY2goZnVuY3Rpb24gKGNhcmQpIHsKICAgIGNvbnN0IGZmID0gY2FyZC5nZXRBdHRyaWJ1dGUoJ2RhdGEtZnJhbWUnKTsKICAgIGNvbnN0IGJveGVzID0gW107CiAgICBjb25zdCB2YW4gPSBbXTsKICAgIGNhcmQucXVlcnlTZWxlY3RvckFsbCgnc2VsZWN0W2RhdGEtYm94XScpLmZvckVhY2goZnVuY3Rpb24gKHNlbCkgewogICAgICBib3hlcy5wdXNoKHNlbC52YWx1ZSk7CiAgICB9KTsKICAgIGNhcmQucXVlcnlTZWxlY3RvckFsbCgnaW5wdXQudmFuW2RhdGEtYm94XScpLmZvckVhY2goZnVuY3Rpb24gKGNiKSB7CiAgICAgIHZhbi5wdXNoKCEhY2IuY2hlY2tlZCk7CiAgICB9KTsKICAgIGNvbnN0IG1pc3NlZEVsID0gY2FyZC5xdWVyeVNlbGVjdG9yKCcubWlzc2VkX24nKTsKICAgIGxldCBtaXNzZWRfbiA9IDA7CiAgICBpZiAobWlzc2VkRWwpIHsKICAgICAgbWlzc2VkX24gPSBwYXJzZUludChtaXNzZWRFbC52YWx1ZSwgMTApOwogICAgICBpZiAoaXNOYU4obWlzc2VkX24pIHx8IG1pc3NlZF9uIDwgMCkgbWlzc2VkX24gPSAwOwogICAgfQogICAgaXRlbXNbZmZdID0gewogICAgICBib3hlczogYm94ZXMsCiAgICAgIHZhbjogdmFuLAogICAgICBtaXNzZWRfbjogbWlzc2VkX24sCiAgICAgIG5vdGU6IChjYXJkLnF1ZXJ5U2VsZWN0b3IoJy5ub3RlJykgJiYgY2FyZC5xdWVyeVNlbGVjdG9yKCcubm90ZScpLnZhbHVlKSB8fCAnJywKICAgICAgZG9uZTogISEoY2FyZC5xdWVyeVNlbGVjdG9yKCcuZG9uZScpICYmIGNhcmQucXVlcnlTZWxlY3RvcignLmRvbmUnKS5jaGVja2VkKQogICAgfTsKICB9KTsKICByZXR1cm4gaXRlbXM7Cn0KZnVuY3Rpb24gdXBkYXRlRG9uZUNvdW50KCkgewogIGxldCBkID0gMDsKICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcuY2FyZCAuZG9uZScpLmZvckVhY2goZnVuY3Rpb24gKGNiKSB7CiAgICBpZiAoY2IuY2hlY2tlZCkgZCsrOwogIH0pOwogIGNvbnN0IGVsID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2RvbmUtY291bnQnKTsKICBpZiAoZWwpIGVsLnRleHRDb250ZW50ID0gJ2RvbmUgJyArIGQgKyAnIC8gJyArIE47Cn0KZnVuY3Rpb24gc2F2ZVN0YXRlKCkgewogIHRyeSB7CiAgICBsb2NhbFN0b3JhZ2Uuc2V0SXRlbShTVE9SQUdFX0tFWSwgSlNPTi5zdHJpbmdpZnkoe2l0ZW1zOiBjb2xsZWN0SXRlbXMoKX0pKTsKICB9IGNhdGNoIChlKSB7fQogIHVwZGF0ZURvbmVDb3VudCgpOwp9CmZ1bmN0aW9uIHJlc3RvcmVTdGF0ZSgpIHsKICB0cnkgewogICAgY29uc3QgcmF3ID0gbG9jYWxTdG9yYWdlLmdldEl0ZW0oU1RPUkFHRV9LRVkpOwogICAgaWYgKCFyYXcpIHJldHVybjsKICAgIGNvbnN0IGRhdGEgPSBKU09OLnBhcnNlKHJhdyk7CiAgICBjb25zdCBpdGVtcyA9IChkYXRhICYmIGRhdGEuaXRlbXMpIHx8IHt9OwogICAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLmNhcmQnKS5mb3JFYWNoKGZ1bmN0aW9uIChjYXJkKSB7CiAgICAgIGNvbnN0IGZmID0gY2FyZC5nZXRBdHRyaWJ1dGUoJ2RhdGEtZnJhbWUnKTsKICAgICAgY29uc3QgZW50cnkgPSBpdGVtc1tmZl07CiAgICAgIGlmICghZW50cnkpIHJldHVybjsKICAgICAgY29uc3Qgc2VscyA9IGNhcmQucXVlcnlTZWxlY3RvckFsbCgnc2VsZWN0W2RhdGEtYm94XScpOwogICAgICBjb25zdCBib3hlcyA9IGVudHJ5LmJveGVzIHx8IFtdOwogICAgICBzZWxzLmZvckVhY2goZnVuY3Rpb24gKHNlbCwgaSkgewogICAgICAgIGlmIChib3hlc1tpXSAhPSBudWxsKSBzZWwudmFsdWUgPSBib3hlc1tpXTsKICAgICAgfSk7CiAgICAgIGNvbnN0IHZhbnMgPSBlbnRyeS52YW4gfHwgW107CiAgICAgIGNhcmQucXVlcnlTZWxlY3RvckFsbCgnaW5wdXQudmFuW2RhdGEtYm94XScpLmZvckVhY2goZnVuY3Rpb24gKGNiLCBpKSB7CiAgICAgICAgY2IuY2hlY2tlZCA9ICEhdmFuc1tpXTsKICAgICAgfSk7CiAgICAgIGNvbnN0IG1pc3NlZEVsID0gY2FyZC5xdWVyeVNlbGVjdG9yKCcubWlzc2VkX24nKTsKICAgICAgaWYgKG1pc3NlZEVsKSBtaXNzZWRFbC52YWx1ZSA9IChlbnRyeS5taXNzZWRfbiAhPSBudWxsID8gZW50cnkubWlzc2VkX24gOiAwKTsKICAgICAgY29uc3Qgbm90ZUVsID0gY2FyZC5xdWVyeVNlbGVjdG9yKCcubm90ZScpOwogICAgICBpZiAobm90ZUVsKSBub3RlRWwudmFsdWUgPSBlbnRyeS5ub3RlIHx8ICcnOwogICAgICBjb25zdCBkb25lRWwgPSBjYXJkLnF1ZXJ5U2VsZWN0b3IoJy5kb25lJyk7CiAgICAgIGlmIChkb25lRWwpIGRvbmVFbC5jaGVja2VkID0gISFlbnRyeS5kb25lOwogICAgfSk7CiAgfSBjYXRjaCAoZSkge30KICB1cGRhdGVEb25lQ291bnQoKTsKfQpmdW5jdGlvbiBzZXRIaWdobGlnaHQoY2FyZCwgaWR4KSB7CiAgY29uc3Qgdmlld2VyID0gY2FyZC5xdWVyeVNlbGVjdG9yKCcudmlld2VyJyk7CiAgaWYgKCF2aWV3ZXIpIHJldHVybjsKICB2aWV3ZXIuY2xhc3NOYW1lID0gJ3ZpZXdlcic7CiAgY2FyZC5xdWVyeVNlbGVjdG9yQWxsKCcuYm94LXJvdycpLmZvckVhY2goZnVuY3Rpb24gKHJvdykgewogICAgcm93LmNsYXNzTGlzdC5yZW1vdmUoJ2hsJyk7CiAgfSk7CiAgaWYgKGlkeCA9PT0gbnVsbCB8fCBpZHggPT09IHVuZGVmaW5lZCB8fCBpZHggPT09ICcnKSByZXR1cm47CiAgdmlld2VyLmNsYXNzTGlzdC5hZGQoJ2hsLScgKyBpZHgpOwogIGNvbnN0IHJvdyA9IGNhcmQucXVlcnlTZWxlY3RvcignLmJveC1yb3dbZGF0YS1ib3g9IicgKyBpZHggKyAnIl0nKTsKICBpZiAocm93KSByb3cuY2xhc3NMaXN0LmFkZCgnaGwnKTsKfQpmdW5jdGlvbiBjbGVhckhpZ2hsaWdodChjYXJkKSB7IHNldEhpZ2hsaWdodChjYXJkLCBudWxsKTsgfQpkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcuY2FyZCcpLmZvckVhY2goZnVuY3Rpb24gKGNhcmQpIHsKICBjYXJkLnF1ZXJ5U2VsZWN0b3JBbGwoJy5ib3gtcm93JykuZm9yRWFjaChmdW5jdGlvbiAocm93KSB7CiAgICBjb25zdCBpZHggPSByb3cuZ2V0QXR0cmlidXRlKCdkYXRhLWJveCcpOwogICAgcm93LmFkZEV2ZW50TGlzdGVuZXIoJ21vdXNlZW50ZXInLCBmdW5jdGlvbiAoKSB7IHNldEhpZ2hsaWdodChjYXJkLCBpZHgpOyB9KTsKICAgIHJvdy5hZGRFdmVudExpc3RlbmVyKCdtb3VzZWxlYXZlJywgZnVuY3Rpb24gKCkgeyBjbGVhckhpZ2hsaWdodChjYXJkKTsgfSk7CiAgICByb3cuYWRkRXZlbnRMaXN0ZW5lcignZm9jdXNpbicsIGZ1bmN0aW9uICgpIHsgc2V0SGlnaGxpZ2h0KGNhcmQsIGlkeCk7IH0pOwogICAgcm93LmFkZEV2ZW50TGlzdGVuZXIoJ2ZvY3Vzb3V0JywgZnVuY3Rpb24gKCkgeyBjbGVhckhpZ2hsaWdodChjYXJkKTsgfSk7CiAgfSk7CiAgY2FyZC5xdWVyeVNlbGVjdG9yQWxsKCcub2JveCwgLm9sYWJlbCcpLmZvckVhY2goZnVuY3Rpb24gKGVsKSB7CiAgICBjb25zdCBpZHggPSBlbC5nZXRBdHRyaWJ1dGUoJ2RhdGEtYm94Jyk7CiAgICBlbC5hZGRFdmVudExpc3RlbmVyKCdtb3VzZWVudGVyJywgZnVuY3Rpb24gKCkgeyBzZXRIaWdobGlnaHQoY2FyZCwgaWR4KTsgfSk7CiAgICBlbC5hZGRFdmVudExpc3RlbmVyKCdtb3VzZWxlYXZlJywgZnVuY3Rpb24gKCkgeyBjbGVhckhpZ2hsaWdodChjYXJkKTsgfSk7CiAgfSk7CiAgY2FyZC5hZGRFdmVudExpc3RlbmVyKCdjaGFuZ2UnLCBzYXZlU3RhdGUpOwogIGNhcmQuYWRkRXZlbnRMaXN0ZW5lcignaW5wdXQnLCBzYXZlU3RhdGUpOwp9KTsKY29uc3QgZnMgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZnMnKTsKY29uc3QgZnNCb2R5ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2ZzLWJvZHknKTsKZnVuY3Rpb24gb3BlbkZzKHZpZXdlcikgewogIGZzQm9keS5pbm5lckhUTUwgPSAnJzsKICBjb25zdCBjbG9uZSA9IHZpZXdlci5jbG9uZU5vZGUodHJ1ZSk7CiAgY2xvbmUuY2xhc3NMaXN0LmFkZCgnZnMtdmlld2VyJyk7CiAgZnNCb2R5LmFwcGVuZENoaWxkKGNsb25lKTsKICBmcy5jbGFzc0xpc3QuYWRkKCdvcGVuJyk7Cn0KZnVuY3Rpb24gY2xvc2VGcygpIHsKICBmcy5jbGFzc0xpc3QucmVtb3ZlKCdvcGVuJyk7CiAgZnNCb2R5LmlubmVySFRNTCA9ICcnOwp9CmRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy52aWV3ZXInKS5mb3JFYWNoKGZ1bmN0aW9uICh2aWV3ZXIpIHsKICB2aWV3ZXIuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBmdW5jdGlvbiAoZXYpIHsKICAgIGlmIChldi50YXJnZXQgJiYgZXYudGFyZ2V0LmNsb3Nlc3QgJiYgZXYudGFyZ2V0LmNsb3Nlc3QoJ3NlbGVjdCcpKSByZXR1cm47CiAgICBvcGVuRnModmlld2VyKTsKICB9KTsKfSk7CmZzLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgZnVuY3Rpb24gKCkgeyBjbG9zZUZzKCk7IH0pOwpkb2N1bWVudC5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJywgZnVuY3Rpb24gKGV2KSB7CiAgaWYgKGV2LmtleSA9PT0gJ0VzY2FwZScpIGNsb3NlRnMoKTsKfSk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdleHBvcnQnKS5vbmNsaWNrID0gZnVuY3Rpb24gKCkgewogIGNvbnN0IGl0ZW1zID0gY29sbGVjdEl0ZW1zKCk7CiAgY29uc3QgcGF5bG9hZCA9IHtzY2hlbWE6ICdhNzMtZXZhbC1yZXZpZXctdjEnLCBwYWdlOiBQQUdFLCBpdGVtczogaXRlbXN9OwogIGNvbnN0IGJsb2IgPSBuZXcgQmxvYihbSlNPTi5zdHJpbmdpZnkocGF5bG9hZCwgbnVsbCwgMSldLCB7dHlwZTogJ2FwcGxpY2F0aW9uL2pzb24nfSk7CiAgY29uc3QgYSA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2EnKTsKICBhLmhyZWYgPSBVUkwuY3JlYXRlT2JqZWN0VVJMKGJsb2IpOwogIGEuZG93bmxvYWQgPSBFWFBPUlRfTkFNRTsKICBhLmNsaWNrKCk7CiAgVVJMLnJldm9rZU9iamVjdFVSTChhLmhyZWYpOwp9Owpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncmVzZXQnKS5vbmNsaWNrID0gZnVuY3Rpb24gKCkgewogIGlmICghY29uZmlybSgnUmVzZXQgYWxsIGNob2ljZXM/JykpIHJldHVybjsKICB0cnkgeyBsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbShTVE9SQUdFX0tFWSk7IH0gY2F0Y2ggKGUpIHt9CiAgZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLmNhcmQnKS5mb3JFYWNoKGZ1bmN0aW9uIChjYXJkKSB7CiAgICBjYXJkLnF1ZXJ5U2VsZWN0b3JBbGwoJ3NlbGVjdFtkYXRhLWJveF0nKS5mb3JFYWNoKGZ1bmN0aW9uIChzZWwpIHsKICAgICAgc2VsLnZhbHVlID0gJ2NvcnJlY3QnOwogICAgfSk7CiAgICBjYXJkLnF1ZXJ5U2VsZWN0b3JBbGwoJ2lucHV0LnZhbltkYXRhLWJveF0nKS5mb3JFYWNoKGZ1bmN0aW9uIChjYikgewogICAgICBjYi5jaGVja2VkID0gZmFsc2U7CiAgICB9KTsKICAgIGNvbnN0IG1pc3NlZEVsID0gY2FyZC5xdWVyeVNlbGVjdG9yKCcubWlzc2VkX24nKTsKICAgIGlmIChtaXNzZWRFbCkgbWlzc2VkRWwudmFsdWUgPSAwOwogICAgY29uc3Qgbm90ZUVsID0gY2FyZC5xdWVyeVNlbGVjdG9yKCcubm90ZScpOwogICAgaWYgKG5vdGVFbCkgbm90ZUVsLnZhbHVlID0gJyc7CiAgICBjb25zdCBkb25lRWwgPSBjYXJkLnF1ZXJ5U2VsZWN0b3IoJy5kb25lJyk7CiAgICBpZiAoZG9uZUVsKSBkb25lRWwuY2hlY2tlZCA9IGZhbHNlOwogIH0pOwogIHVwZGF0ZURvbmVDb3VudCgpOwp9OwpyZXN0b3JlU3RhdGUoKTsK"
+_JS_B64 = "Y29uc3QgUEFHRSA9IF9fUEFHRV9fOwpjb25zdCBOID0gX19OX187CmNvbnN0IEZSQU1FX0hBU0ggPSBfX0ZSQU1FX0hBU0hfXzsKY29uc3QgU1RPUkFHRV9LRVkgPSAnYTczLWV2YWwtcmV2aWV3LXBfX1BBR0VfUEFEX18tJyArIEZSQU1FX0hBU0g7CmNvbnN0IEVYUE9SVF9OQU1FID0gJ2E3M19ldmFsX3Jldmlld19wX19QQUdFX1BBRF9fLmpzb24nOwpmdW5jdGlvbiBjb2xsZWN0SXRlbXMoKSB7CiAgY29uc3QgaXRlbXMgPSB7fTsKICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcuY2FyZCcpLmZvckVhY2goZnVuY3Rpb24gKGNhcmQpIHsKICAgIGNvbnN0IGZmID0gY2FyZC5nZXRBdHRyaWJ1dGUoJ2RhdGEtZnJhbWUnKTsKICAgIGNvbnN0IGJveGVzID0gW107CiAgICBjb25zdCB2YW4gPSBbXTsKICAgIGNvbnN0IHVqSWRzID0gW107CiAgICBsZXQgaGFzVWogPSBmYWxzZTsKICAgIGNhcmQucXVlcnlTZWxlY3RvckFsbCgnc2VsZWN0W2RhdGEtYm94XScpLmZvckVhY2goZnVuY3Rpb24gKHNlbCkgewogICAgICBib3hlcy5wdXNoKHNlbC52YWx1ZSk7CiAgICAgIGNvbnN0IHVqID0gc2VsLmdldEF0dHJpYnV0ZSgnZGF0YS11ai1pZCcpOwogICAgICBpZiAodWopIGhhc1VqID0gdHJ1ZTsKICAgICAgdWpJZHMucHVzaCh1aiB8fCAnJyk7CiAgICB9KTsKICAgIGNhcmQucXVlcnlTZWxlY3RvckFsbCgnaW5wdXQudmFuW2RhdGEtYm94XScpLmZvckVhY2goZnVuY3Rpb24gKGNiKSB7CiAgICAgIHZhbi5wdXNoKCEhY2IuY2hlY2tlZCk7CiAgICB9KTsKICAgIGNvbnN0IG1pc3NlZEVsID0gY2FyZC5xdWVyeVNlbGVjdG9yKCcubWlzc2VkX24nKTsKICAgIGxldCBtaXNzZWRfbiA9IDA7CiAgICBpZiAobWlzc2VkRWwpIHsKICAgICAgbWlzc2VkX24gPSBwYXJzZUludChtaXNzZWRFbC52YWx1ZSwgMTApOwogICAgICBpZiAoaXNOYU4obWlzc2VkX24pIHx8IG1pc3NlZF9uIDwgMCkgbWlzc2VkX24gPSAwOwogICAgfQogICAgY29uc3QgaXRlbSA9IHsKICAgICAgYm94ZXM6IGJveGVzLAogICAgICB2YW46IHZhbiwKICAgICAgbWlzc2VkX246IG1pc3NlZF9uLAogICAgICBub3RlOiAoY2FyZC5xdWVyeVNlbGVjdG9yKCcubm90ZScpICYmIGNhcmQucXVlcnlTZWxlY3RvcignLm5vdGUnKS52YWx1ZSkgfHwgJycsCiAgICAgIGRvbmU6ICEhKGNhcmQucXVlcnlTZWxlY3RvcignLmRvbmUnKSAmJiBjYXJkLnF1ZXJ5U2VsZWN0b3IoJy5kb25lJykuY2hlY2tlZCkKICAgIH07CiAgICBpZiAoaGFzVWopIGl0ZW0udWpfaWRzID0gdWpJZHM7CiAgICBpdGVtc1tmZl0gPSBpdGVtOwogIH0pOwogIHJldHVybiBpdGVtczsKfQpmdW5jdGlvbiB1cGRhdGVEb25lQ291bnQoKSB7CiAgbGV0IGQgPSAwOwogIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy5jYXJkIC5kb25lJykuZm9yRWFjaChmdW5jdGlvbiAoY2IpIHsKICAgIGlmIChjYi5jaGVja2VkKSBkKys7CiAgfSk7CiAgY29uc3QgZWwgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZG9uZS1jb3VudCcpOwogIGlmIChlbCkgZWwudGV4dENvbnRlbnQgPSAnZG9uZSAnICsgZCArICcgLyAnICsgTjsKfQpmdW5jdGlvbiBzYXZlU3RhdGUoKSB7CiAgdHJ5IHsKICAgIGxvY2FsU3RvcmFnZS5zZXRJdGVtKFNUT1JBR0VfS0VZLCBKU09OLnN0cmluZ2lmeSh7aXRlbXM6IGNvbGxlY3RJdGVtcygpfSkpOwogIH0gY2F0Y2ggKGUpIHt9CiAgdXBkYXRlRG9uZUNvdW50KCk7Cn0KZnVuY3Rpb24gcmVzdG9yZVN0YXRlKCkgewogIHRyeSB7CiAgICBjb25zdCByYXcgPSBsb2NhbFN0b3JhZ2UuZ2V0SXRlbShTVE9SQUdFX0tFWSk7CiAgICBpZiAoIXJhdykgcmV0dXJuOwogICAgY29uc3QgZGF0YSA9IEpTT04ucGFyc2UocmF3KTsKICAgIGNvbnN0IGl0ZW1zID0gKGRhdGEgJiYgZGF0YS5pdGVtcykgfHwge307CiAgICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcuY2FyZCcpLmZvckVhY2goZnVuY3Rpb24gKGNhcmQpIHsKICAgICAgY29uc3QgZmYgPSBjYXJkLmdldEF0dHJpYnV0ZSgnZGF0YS1mcmFtZScpOwogICAgICBjb25zdCBlbnRyeSA9IGl0ZW1zW2ZmXTsKICAgICAgaWYgKCFlbnRyeSkgcmV0dXJuOwogICAgICBjb25zdCBzZWxzID0gY2FyZC5xdWVyeVNlbGVjdG9yQWxsKCdzZWxlY3RbZGF0YS1ib3hdJyk7CiAgICAgIGNvbnN0IGJveGVzID0gZW50cnkuYm94ZXMgfHwgW107CiAgICAgIHNlbHMuZm9yRWFjaChmdW5jdGlvbiAoc2VsLCBpKSB7CiAgICAgICAgaWYgKGJveGVzW2ldICE9IG51bGwpIHNlbC52YWx1ZSA9IGJveGVzW2ldOwogICAgICB9KTsKICAgICAgY29uc3QgdmFucyA9IGVudHJ5LnZhbiB8fCBbXTsKICAgICAgY2FyZC5xdWVyeVNlbGVjdG9yQWxsKCdpbnB1dC52YW5bZGF0YS1ib3hdJykuZm9yRWFjaChmdW5jdGlvbiAoY2IsIGkpIHsKICAgICAgICBjYi5jaGVja2VkID0gISF2YW5zW2ldOwogICAgICB9KTsKICAgICAgY29uc3QgbWlzc2VkRWwgPSBjYXJkLnF1ZXJ5U2VsZWN0b3IoJy5taXNzZWRfbicpOwogICAgICBpZiAobWlzc2VkRWwpIG1pc3NlZEVsLnZhbHVlID0gKGVudHJ5Lm1pc3NlZF9uICE9IG51bGwgPyBlbnRyeS5taXNzZWRfbiA6IDApOwogICAgICBjb25zdCBub3RlRWwgPSBjYXJkLnF1ZXJ5U2VsZWN0b3IoJy5ub3RlJyk7CiAgICAgIGlmIChub3RlRWwpIG5vdGVFbC52YWx1ZSA9IGVudHJ5Lm5vdGUgfHwgJyc7CiAgICAgIGNvbnN0IGRvbmVFbCA9IGNhcmQucXVlcnlTZWxlY3RvcignLmRvbmUnKTsKICAgICAgaWYgKGRvbmVFbCkgZG9uZUVsLmNoZWNrZWQgPSAhIWVudHJ5LmRvbmU7CiAgICB9KTsKICB9IGNhdGNoIChlKSB7fQogIHVwZGF0ZURvbmVDb3VudCgpOwp9CmZ1bmN0aW9uIHNldEhpZ2hsaWdodChjYXJkLCBpZHgpIHsKICBjb25zdCB2aWV3ZXIgPSBjYXJkLnF1ZXJ5U2VsZWN0b3IoJy52aWV3ZXInKTsKICBpZiAoIXZpZXdlcikgcmV0dXJuOwogIHZpZXdlci5jbGFzc05hbWUgPSAndmlld2VyJzsKICBjYXJkLnF1ZXJ5U2VsZWN0b3JBbGwoJy5ib3gtcm93JykuZm9yRWFjaChmdW5jdGlvbiAocm93KSB7CiAgICByb3cuY2xhc3NMaXN0LnJlbW92ZSgnaGwnKTsKICB9KTsKICBpZiAoaWR4ID09PSBudWxsIHx8IGlkeCA9PT0gdW5kZWZpbmVkIHx8IGlkeCA9PT0gJycpIHJldHVybjsKICB2aWV3ZXIuY2xhc3NMaXN0LmFkZCgnaGwtJyArIGlkeCk7CiAgY29uc3Qgcm93ID0gY2FyZC5xdWVyeVNlbGVjdG9yKCcuYm94LXJvd1tkYXRhLWJveD0iJyArIGlkeCArICciXScpOwogIGlmIChyb3cpIHJvdy5jbGFzc0xpc3QuYWRkKCdobCcpOwp9CmZ1bmN0aW9uIGNsZWFySGlnaGxpZ2h0KGNhcmQpIHsgc2V0SGlnaGxpZ2h0KGNhcmQsIG51bGwpOyB9CmRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy5jYXJkJykuZm9yRWFjaChmdW5jdGlvbiAoY2FyZCkgewogIGNhcmQucXVlcnlTZWxlY3RvckFsbCgnLmJveC1yb3cnKS5mb3JFYWNoKGZ1bmN0aW9uIChyb3cpIHsKICAgIGNvbnN0IGlkeCA9IHJvdy5nZXRBdHRyaWJ1dGUoJ2RhdGEtYm94Jyk7CiAgICByb3cuYWRkRXZlbnRMaXN0ZW5lcignbW91c2VlbnRlcicsIGZ1bmN0aW9uICgpIHsgc2V0SGlnaGxpZ2h0KGNhcmQsIGlkeCk7IH0pOwogICAgcm93LmFkZEV2ZW50TGlzdGVuZXIoJ21vdXNlbGVhdmUnLCBmdW5jdGlvbiAoKSB7IGNsZWFySGlnaGxpZ2h0KGNhcmQpOyB9KTsKICAgIHJvdy5hZGRFdmVudExpc3RlbmVyKCdmb2N1c2luJywgZnVuY3Rpb24gKCkgeyBzZXRIaWdobGlnaHQoY2FyZCwgaWR4KTsgfSk7CiAgICByb3cuYWRkRXZlbnRMaXN0ZW5lcignZm9jdXNvdXQnLCBmdW5jdGlvbiAoKSB7IGNsZWFySGlnaGxpZ2h0KGNhcmQpOyB9KTsKICB9KTsKICBjYXJkLnF1ZXJ5U2VsZWN0b3JBbGwoJy5vYm94LCAub2xhYmVsJykuZm9yRWFjaChmdW5jdGlvbiAoZWwpIHsKICAgIGNvbnN0IGlkeCA9IGVsLmdldEF0dHJpYnV0ZSgnZGF0YS1ib3gnKTsKICAgIGVsLmFkZEV2ZW50TGlzdGVuZXIoJ21vdXNlZW50ZXInLCBmdW5jdGlvbiAoKSB7IHNldEhpZ2hsaWdodChjYXJkLCBpZHgpOyB9KTsKICAgIGVsLmFkZEV2ZW50TGlzdGVuZXIoJ21vdXNlbGVhdmUnLCBmdW5jdGlvbiAoKSB7IGNsZWFySGlnaGxpZ2h0KGNhcmQpOyB9KTsKICB9KTsKICBjYXJkLmFkZEV2ZW50TGlzdGVuZXIoJ2NoYW5nZScsIHNhdmVTdGF0ZSk7CiAgY2FyZC5hZGRFdmVudExpc3RlbmVyKCdpbnB1dCcsIHNhdmVTdGF0ZSk7Cn0pOwpjb25zdCBmcyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdmcycpOwpjb25zdCBmc0JvZHkgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZnMtYm9keScpOwpmdW5jdGlvbiBvcGVuRnModmlld2VyKSB7CiAgZnNCb2R5LmlubmVySFRNTCA9ICcnOwogIGNvbnN0IGNsb25lID0gdmlld2VyLmNsb25lTm9kZSh0cnVlKTsKICBjbG9uZS5jbGFzc0xpc3QuYWRkKCdmcy12aWV3ZXInKTsKICBmc0JvZHkuYXBwZW5kQ2hpbGQoY2xvbmUpOwogIGZzLmNsYXNzTGlzdC5hZGQoJ29wZW4nKTsKfQpmdW5jdGlvbiBjbG9zZUZzKCkgewogIGZzLmNsYXNzTGlzdC5yZW1vdmUoJ29wZW4nKTsKICBmc0JvZHkuaW5uZXJIVE1MID0gJyc7Cn0KZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnLnZpZXdlcicpLmZvckVhY2goZnVuY3Rpb24gKHZpZXdlcikgewogIHZpZXdlci5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGZ1bmN0aW9uIChldikgewogICAgaWYgKGV2LnRhcmdldCAmJiBldi50YXJnZXQuY2xvc2VzdCAmJiBldi50YXJnZXQuY2xvc2VzdCgnc2VsZWN0JykpIHJldHVybjsKICAgIG9wZW5Gcyh2aWV3ZXIpOwogIH0pOwp9KTsKZnMuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCBmdW5jdGlvbiAoKSB7IGNsb3NlRnMoKTsgfSk7CmRvY3VtZW50LmFkZEV2ZW50TGlzdGVuZXIoJ2tleWRvd24nLCBmdW5jdGlvbiAoZXYpIHsKICBpZiAoZXYua2V5ID09PSAnRXNjYXBlJykgY2xvc2VGcygpOwp9KTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2V4cG9ydCcpLm9uY2xpY2sgPSBmdW5jdGlvbiAoKSB7CiAgY29uc3QgaXRlbXMgPSBjb2xsZWN0SXRlbXMoKTsKICBjb25zdCBwYXlsb2FkID0ge3NjaGVtYTogJ2E3My1ldmFsLXJldmlldy12MScsIHBhZ2U6IFBBR0UsIGl0ZW1zOiBpdGVtc307CiAgY29uc3QgYmxvYiA9IG5ldyBCbG9iKFtKU09OLnN0cmluZ2lmeShwYXlsb2FkLCBudWxsLCAxKV0sIHt0eXBlOiAnYXBwbGljYXRpb24vanNvbid9KTsKICBjb25zdCBhID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnYScpOwogIGEuaHJlZiA9IFVSTC5jcmVhdGVPYmplY3RVUkwoYmxvYik7CiAgYS5kb3dubG9hZCA9IEVYUE9SVF9OQU1FOwogIGEuY2xpY2soKTsKICBVUkwucmV2b2tlT2JqZWN0VVJMKGEuaHJlZik7Cn07CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdyZXNldCcpLm9uY2xpY2sgPSBmdW5jdGlvbiAoKSB7CiAgaWYgKCFjb25maXJtKCdSZXNldCBhbGwgY2hvaWNlcz8nKSkgcmV0dXJuOwogIHRyeSB7IGxvY2FsU3RvcmFnZS5yZW1vdmVJdGVtKFNUT1JBR0VfS0VZKTsgfSBjYXRjaCAoZSkge30KICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcuY2FyZCcpLmZvckVhY2goZnVuY3Rpb24gKGNhcmQpIHsKICAgIGNhcmQucXVlcnlTZWxlY3RvckFsbCgnc2VsZWN0W2RhdGEtYm94XScpLmZvckVhY2goZnVuY3Rpb24gKHNlbCkgewogICAgICBzZWwudmFsdWUgPSAnY29ycmVjdCc7CiAgICB9KTsKICAgIGNhcmQucXVlcnlTZWxlY3RvckFsbCgnaW5wdXQudmFuW2RhdGEtYm94XScpLmZvckVhY2goZnVuY3Rpb24gKGNiKSB7CiAgICAgIGNiLmNoZWNrZWQgPSBmYWxzZTsKICAgIH0pOwogICAgY29uc3QgbWlzc2VkRWwgPSBjYXJkLnF1ZXJ5U2VsZWN0b3IoJy5taXNzZWRfbicpOwogICAgaWYgKG1pc3NlZEVsKSBtaXNzZWRFbC52YWx1ZSA9IDA7CiAgICBjb25zdCBub3RlRWwgPSBjYXJkLnF1ZXJ5U2VsZWN0b3IoJy5ub3RlJyk7CiAgICBpZiAobm90ZUVsKSBub3RlRWwudmFsdWUgPSAnJzsKICAgIGNvbnN0IGRvbmVFbCA9IGNhcmQucXVlcnlTZWxlY3RvcignLmRvbmUnKTsKICAgIGlmIChkb25lRWwpIGRvbmVFbC5jaGVja2VkID0gZmFsc2U7CiAgfSk7CiAgdXBkYXRlRG9uZUNvdW50KCk7Cn07CnJlc3RvcmVTdGF0ZSgpOwo="
 
 
 def iou_xyxy(a: list[float], b: list[float]) -> float:
@@ -405,13 +411,17 @@ def _card_html(
         color = BOX_COLORS[i % len(BOX_COLORS)]
         verdict = str(pre_boxes[i]) if i < len(pre_boxes) else "correct"
         van_checked = " checked" if (i < len(pre_van) and pre_van[i]) else ""
+        uj = c.get("uj_id")
+        uj_attr = ""
+        if uj:
+            uj_attr = " data-uj-id=" + q + html_mod.escape(str(uj), quote=True) + q
         box_html.append(
             "<label class=" + q + "box-row" + q + " data-box=" + q + str(i) + q
             + " tabindex=" + q + "0" + q + ">"
             + "<span class=" + q + "swatch" + q + " style=" + q + "background:" + color + q + "></span>"
             + "#" + str(i) + " " + html_mod.escape(lab)
             + " (" + conf_s + ") "
-            + "<select data-box=" + q + str(i) + q + ">" + _eval_box_options(verdict) + "</select>"
+            + "<select data-box=" + q + str(i) + q + uj_attr + ">" + _eval_box_options(verdict) + "</select>"
             + "<label><input type=" + q + "checkbox" + q + " class=" + q + "van" + q
             + " data-box=" + q + str(i) + q + van_checked + "/> 9–16 chỗ</label>"
             + "</label>"
@@ -968,10 +978,552 @@ def cmd_html_proposals(
     return 0
 
 
+def _average_precision(pairs: list[tuple], n_objects: int | None) -> tuple[float, list[dict]]:
+    """All-point interpolated AP, same definition as the pooled-review PR bootstrap.
+
+    ``pairs`` are ``(confidence, is_tp)``. When ``n_objects`` is missing or zero, recall is
+    normalised by the model's own true-positive count (per-class curves).
+    """
+    ordered = sorted(pairs, key=lambda item: -float(item[0]))
+    if not ordered:
+        return 0.0, []
+    tp_cum = 0
+    precision: list[float] = []
+    tps: list[int] = []
+    for rank, item in enumerate(ordered, start=1):
+        tp_cum += 1 if item[1] else 0
+        tps.append(tp_cum)
+        precision.append(tp_cum / rank)
+    if n_objects:
+        recall = [t / float(n_objects) for t in tps]
+    else:
+        denom = max(1, tps[-1] if tps else 1)
+        recall = [t / float(denom) for t in tps]
+    envelope = [0.0] * len(precision)
+    running = 0.0
+    for i in range(len(precision) - 1, -1, -1):
+        running = precision[i] if precision[i] > running else running
+        envelope[i] = running
+    ap = 0.0
+    prev = 0.0
+    points: list[dict] = []
+    for rec, env in zip(recall, envelope):
+        ap += (rec - prev) * env
+        prev = rec
+        points.append({"recall": rec, "precision": env})
+    return float(ap), points
+
+
+def _vn_class_remap():
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[2] / "runtime" / "vn_class_remap.py"
+    spec = importlib.util.spec_from_file_location("vn_class_remap_runtime", path)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot load %s" % path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.vn_class_remap
+
+
+def _read_frame_list(path: Path | None) -> set[str] | None:
+    if path is None:
+        return None
+    names = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        name = line.strip()
+        if name:
+            names.append(name)
+    return set(names)
+
+
+def _boxes_for_model(pred_rows: list[dict], model: str) -> tuple[dict[str, list[dict]], dict[str, str]]:
+    by: dict[str, list[dict]] = defaultdict(list)
+    source: dict[str, str] = {}
+    for row in pred_rows:
+        ff = str(row.get("frame_file") or "")
+        if not ff:
+            continue
+        if row.get("source"):
+            source[ff] = str(row["source"])
+        models = row.get("models") if isinstance(row.get("models"), dict) else None
+        raw = None
+        if models is not None and model in models:
+            raw = models.get(model) or []
+        elif str(row.get("model") or "") == model:
+            raw = row.get("boxes") or []
+        if raw is None:
+            continue
+        for box in raw:
+            conf = box.get("confidence")
+            if conf is None:
+                conf = box.get("conf") or 0.0
+            by[ff].append({
+                "label": str(box.get("label") or ""),
+                "confidence": float(conf),
+                "xyxy": [float(v) for v in box["xyxy"]],
+            })
+    return by, source
+
+
+def _greedy_cluster_match(boxes: list[dict], clusters: list[dict], iou_thr: float) -> list[int | None]:
+    """Greedy class-agnostic match, highest confidence first. One cluster is used at most once."""
+    order = sorted(range(len(boxes)), key=lambda i: (-float(boxes[i]["confidence"]), i))
+    used: set[int] = set()
+    assigned: list[int | None] = [None] * len(boxes)
+    for bi in order:
+        best_i = None
+        best_ov = float(iou_thr)
+        xy = boxes[bi]["xyxy"]
+        for ci, cl in enumerate(clusters):
+            if ci in used:
+                continue
+            ov = iou_xyxy(xy, cl["rep_xyxy"])
+            if ov >= iou_thr and (best_i is None or ov > best_ov):
+                best_i = ci
+                best_ov = ov
+        if best_i is not None:
+            used.add(best_i)
+            assigned[bi] = best_i
+    return assigned
+
+
+def _judge_box(label: str, verdict: str, is_van: bool, cluster_label: str) -> tuple[str, bool]:
+    """Return ``('tp'|'fp', is_tp)`` for a box matched to a reviewed verdict."""
+    is_obj, true_class = _truth_from_verdict(verdict, cluster_label)
+    if not is_obj:
+        return "fp", False
+    if _member_is_tp(label, true_class, is_van):
+        return "tp", True
+    return "fp", False
+
+
+def _xyxy_close(a: list[float], b: list[float], tol: float = 0.01) -> bool:
+    if not a or not b or len(a) != 4 or len(b) != 4:
+        return False
+    return all(abs(float(x) - float(y)) <= tol for x, y in zip(a, b))
+
+
+def _unjudged_union_index(rows: list[dict] | None) -> dict[str, list[dict]]:
+    by_frame: dict[str, list[dict]] = {}
+    for row in rows or []:
+        ff = str(row.get("frame_file") or "")
+        if not ff:
+            continue
+        by_frame.setdefault(ff, []).extend(list(row.get("clusters") or []))
+    return by_frame
+
+
+def _verdict_for_uj(entry: dict, uj_id: str) -> tuple[str, bool] | None:
+    ids = [str(item) for item in (entry.get("uj_ids") or [])]
+    if not uj_id or uj_id not in ids:
+        return None
+    index = ids.index(uj_id)
+    boxes = list(entry.get("boxes") or [])
+    if index >= len(boxes):
+        return None
+    vans = list(entry.get("van") or [])
+    is_van = bool(vans[index]) if index < len(vans) else False
+    return str(boxes[index]), is_van
+
+
+def _apply_unjudged_reviews(
+    frame_file: str,
+    unmatched: list[dict],
+    reviews: dict[str, dict],
+    union_by_frame: dict[str, list[dict]] | None = None,
+    run_name: str | None = None,
+) -> tuple[list[tuple[dict, bool]], list[dict]]:
+    """Judge unmatched boxes by unjudged-union membership, not by list index.
+
+    A box matches a cluster when ``members[run_name].xyxy`` equals the box within 0.01 px.
+    The verdict is the export box whose ``uj_ids`` entry equals that cluster. Anything else
+    stays unjudged.
+    """
+    entry = reviews.get(frame_file)
+    if not entry or not entry.get("done") or not unmatched or not run_name:
+        return [], list(unmatched)
+    clusters = list((union_by_frame or {}).get(frame_file) or [])
+    judged: list[tuple[dict, bool]] = []
+    still: list[dict] = []
+    for box in unmatched:
+        found = None
+        for cl in clusters:
+            member = (cl.get("members") or {}).get(run_name)
+            if isinstance(member, dict) and _xyxy_close(box["xyxy"], member.get("xyxy") or []):
+                found = cl
+                break
+        if found is None:
+            still.append(box)
+            continue
+        verdict = _verdict_for_uj(entry, str(found.get("uj_id") or ""))
+        if verdict is None:
+            still.append(box)
+            continue
+        text, is_van = verdict
+        _kind, is_tp = _judge_box(box["label"], text, is_van, str(found.get("label") or ""))
+        judged.append((box, is_tp))
+    return judged, still
+
+
+def score_model_document(
+    *,
+    union_rows: list[dict],
+    reviews: dict[str, dict],
+    pred_rows: list[dict],
+    model: str,
+    iou: float = 0.5,
+    remap: str = "off",
+    frame_filter: set[str] | None = None,
+    unjudged_reviews: dict[str, dict] | None = None,
+    obj_by: dict | None = None,
+    unjudged_union_rows: list[dict] | None = None,
+    run_name: str | None = None,
+) -> tuple[dict, list[dict]]:
+    """Score ``model`` against the pooled review. Returns ``(score_doc, unjudged_rows)``."""
+    boxes_by, pred_source = _boxes_for_model(pred_rows, model)
+    if remap == "on":
+        remap_fn = _vn_class_remap()
+        for ff, boxes in list(boxes_by.items()):
+            boxes_by[ff], _stats = remap_fn(boxes)
+    obj_by = obj_by or {}
+    unjudged_reviews = unjudged_reviews or {}
+    uj_by_frame = _unjudged_union_index(unjudged_union_rows)
+    tp = fp = unjudged_n = 0
+    missed_sum = 0
+    object_n = 0
+    per_class: dict[str, dict] = defaultdict(lambda: {"tp": 0, "fp": 0})
+    per_source: dict[str, dict] = {
+        "A73": {"tp": 0, "fp": 0, "unjudged": 0, "n_obj": 0, "pairs": []},
+        "dashcam": {"tp": 0, "fp": 0, "unjudged": 0, "n_obj": 0, "pairs": []},
+    }
+    per_frame: list[dict] = []
+    unjudged_rows: list[dict] = []
+    all_pairs: list[tuple] = []
+
+    for row in union_rows:
+        ff = str(row["frame_file"])
+        if frame_filter is not None and ff not in frame_filter:
+            continue
+        entry = reviews.get(ff)
+        if not entry or not entry.get("done"):
+            continue
+        clusters = list(row.get("clusters") or [])
+        judgments = list(entry.get("boxes") or [])
+        vans = list(entry.get("van") or [])
+        _demoted, n_objects = _dedup_objects(clusters, judgments, vans, iou)
+        missed = int(entry.get("missed_n") or 0)
+        n_obj = n_objects + missed
+        object_n += n_objects
+        missed_sum += missed
+        _truth, groups = _object_groups(clusters, judgments, vans, iou)
+        group_of: dict[int, int] = {}
+        for gid, idxs in groups.items():
+            for ci in idxs:
+                group_of[ci] = gid
+        source = str(
+            row.get("source")
+            or pred_source.get(ff)
+            or (obj_by.get(ff) or {}).get("source")
+            or ""
+        )
+        boxes = list(boxes_by.get(ff) or [])
+        assigned = _greedy_cluster_match(boxes, clusters, iou) if boxes else []
+        claimed_tp: set[int] = set()
+        frame_recs: list[tuple] = []
+        unmatched: list[dict] = []
+        for box, ci in zip(boxes, assigned):
+            if ci is None:
+                unmatched.append(box)
+                continue
+            verdict = str(judgments[ci]) if ci < len(judgments) else "correct"
+            is_van = bool(vans[ci]) if ci < len(vans) else False
+            _kind, is_tp = _judge_box(box["label"], verdict, is_van, str(clusters[ci].get("label") or ""))
+            gid = group_of.get(ci)
+            if is_tp and gid is not None and gid in claimed_tp:
+                is_tp = False
+            if is_tp and gid is not None:
+                claimed_tp.add(gid)
+            frame_recs.append((float(box["confidence"]), is_tp, box["label"]))
+        extra, still = _apply_unjudged_reviews(
+            ff, unmatched, unjudged_reviews, uj_by_frame, run_name,
+        )
+        for box, is_tp in extra:
+            frame_recs.append((float(box["confidence"]), is_tp, box["label"]))
+        context = _context_objects(clusters, entry, iou)
+        for box in still:
+            unjudged_n += 1
+            if source in per_source:
+                per_source[source]["unjudged"] += 1
+            unjudged_rows.append({
+                "frame_file": ff,
+                "xyxy": [float(v) for v in box["xyxy"]],
+                "label": box["label"],
+                "conf": float(box["confidence"]),
+                "context": context,
+            })
+        frame_recs.sort(key=lambda item: -item[0])
+        for conf, is_tp, label in frame_recs:
+            if is_tp:
+                tp += 1
+                per_class[label]["tp"] += 1
+            else:
+                fp += 1
+                per_class[label]["fp"] += 1
+            if source in per_source:
+                per_source[source]["tp" if is_tp else "fp"] += 1
+                per_source[source]["pairs"].append((conf, is_tp))
+            all_pairs.append((conf, is_tp, label))
+        if source in per_source:
+            per_source[source]["n_obj"] += n_obj
+        per_frame.append({
+            "frame_file": ff,
+            "source": source,
+            "n_obj": n_obj,
+            "conf": [c for c, _t, _l in frame_recs],
+            "tp": [1 if t else 0 for _c, t, _l in frame_recs],
+            "fp": [0 if t else 1 for _c, t, _l in frame_recs],
+            "label": [lab for _c, _t, lab in frame_recs],
+        })
+
+    judged_n = tp + fp
+    pooled = object_n + missed_sum
+    ap, pr = _average_precision([(c, t) for c, t, _l in all_pairs], pooled)
+    per_class_out = {}
+    for label in sorted(per_class):
+        st = per_class[label]
+        n = st["tp"] + st["fp"]
+        class_pairs = [(c, t) for c, t, lab in all_pairs if lab == label]
+        class_ap, _pts = _average_precision(class_pairs, None)
+        per_class_out[label] = {
+            "tp": st["tp"],
+            "fp": st["fp"],
+            "n": n,
+            "precision": _prec_dict(st["tp"], n),
+            "ap": class_ap,
+        }
+    per_source_out = {}
+    for name, st in per_source.items():
+        n = st["tp"] + st["fp"]
+        src_ap, _pts = _average_precision(st["pairs"], st["n_obj"])
+        per_source_out[name] = {
+            "tp": st["tp"],
+            "fp": st["fp"],
+            "unjudged": st["unjudged"],
+            "n_obj": st["n_obj"],
+            "precision": _prec_dict(st["tp"], n),
+            "recall": (st["tp"] / st["n_obj"]) if st["n_obj"] else None,
+            "ap": src_ap,
+        }
+    doc = {
+        "schema": "a73-score-model-v1",
+        "model": model,
+        "remap": remap,
+        "iou": iou,
+        "tp": tp,
+        "fp": fp,
+        "unjudged": unjudged_n,
+        "precision": _prec_dict(tp, judged_n),
+        "precision_unjudged_all_fp": _prec_dict(tp, judged_n + unjudged_n),
+        "precision_unjudged_all_tp": _prec_dict(tp + unjudged_n, judged_n + unjudged_n),
+        "recall": (tp / pooled) if pooled else None,
+        "object_count": object_n,
+        "missed_n": missed_sum,
+        "pooled_object_count": pooled,
+        "per_class": per_class_out,
+        "per_source": per_source_out,
+        "ap": ap,
+        "pr": pr,
+        "per_frame": per_frame,
+    }
+    return doc, unjudged_rows
+
+
+def cmd_score_model(
+    *,
+    union_path: Path,
+    review_paths: list[Path],
+    preds_path: Path,
+    model: str,
+    out: Path,
+    frames_path: Path | None = None,
+    iou: float = 0.5,
+    remap: str = "off",
+    unjudged_out: Path | None = None,
+    unjudged_review_paths: list[Path] | None = None,
+    objects_path: Path | None = None,
+    unjudged_union_path: Path | None = None,
+    run_name: str | None = None,
+) -> int:
+    refuse_overwrite(out)
+    if unjudged_out is not None:
+        refuse_overwrite(unjudged_out)
+    if unjudged_union_path is not None and not run_name:
+        raise SystemExit("score-model --unjudged-union requires --run-name NAME")
+    obj_by = {r["frame_file"]: r for r in load_objects(objects_path)} if objects_path else {}
+    doc, unjudged_rows = score_model_document(
+        union_rows=load_jsonl(union_path),
+        reviews=_merge_reviews(review_paths),
+        pred_rows=load_jsonl(preds_path),
+        model=model,
+        iou=iou,
+        remap=remap,
+        frame_filter=_read_frame_list(frames_path),
+        unjudged_reviews=_merge_reviews(unjudged_review_paths or []),
+        obj_by=obj_by,
+        unjudged_union_rows=load_jsonl(unjudged_union_path) if unjudged_union_path else None,
+        run_name=run_name,
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    partial = Path(str(out) + ".partial")
+    partial.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    partial.replace(out)
+    if unjudged_out is not None:
+        write_jsonl(unjudged_out, unjudged_rows)
+    print(json.dumps({
+        "wrote": str(out),
+        "model": model,
+        "tp": doc["tp"],
+        "fp": doc["fp"],
+        "unjudged": doc["unjudged"],
+        "ap": doc["ap"],
+    }))
+    return 0
+
+
+def _dedupe_context(boxes: list[dict]) -> list[dict]:
+    seen: set[tuple] = set()
+    out: list[dict] = []
+    for box in boxes:
+        xy = box.get("xyxy")
+        if not xy or len(xy) != 4:
+            continue
+        key = (str(box.get("label") or ""), tuple(round(float(v), 4) for v in xy))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"xyxy": [float(v) for v in xy], "label": box.get("label")})
+    return out
+
+
+def _parse_unjudged_spec(text: str) -> tuple[str, Path]:
+    """``NAME=path.jsonl`` or a bare path whose run name is the file stem."""
+    raw = str(text)
+    if "=" in raw:
+        name, rest = raw.split("=", 1)
+        if name and rest and "/" not in name and "\\" not in name:
+            return name, Path(rest)
+    path = Path(raw)
+    return path.stem, path
+
+
+def _union_clusters(frame_file: str, clusters: list[dict]) -> list[dict]:
+    """Stable ids in card order. ``xyxy`` is the cluster representative."""
+    tagged = []
+    for k, cl in enumerate(clusters):
+        members = {}
+        for run_name, member in (cl.get("members") or {}).items():
+            members[str(run_name)] = {
+                "xyxy": [float(v) for v in member["xyxy"]],
+                "label": str(member.get("label") or ""),
+                "confidence": float(member.get("confidence") or 0.0),
+            }
+        tagged.append({
+            "uj_id": "%s#%d" % (frame_file, k),
+            "label": str(cl.get("label") or ""),
+            "xyxy": [float(v) for v in cl["rep_xyxy"]],
+            "members": members,
+            "rep_xyxy": [float(v) for v in cl["rep_xyxy"]],
+            "max_conf": cl.get("max_conf"),
+        })
+    return tagged
+
+
+def cmd_html_unjudged(
+    *,
+    unjudged_runs: list[tuple[str, Path]],
+    a_root: Path,
+    out: Path,
+    page_label: str = "uj_A",
+) -> int:
+    """One review card per frame for the class-agnostic union (IoU 0.5) of unjudged boxes.
+
+    Also writes ``<out>.union.jsonl`` with one row per frame and ``uj_id`` per cluster.
+    """
+    a_root = Path(a_root)
+    out = Path(out)
+    union_path = Path(str(out) + ".union.jsonl")
+    refuse_overwrite(out)
+    refuse_overwrite(union_path)
+    by_frame: dict[str, dict] = {}
+    frame_order: list[str] = []
+    for run_name, path in unjudged_runs:
+        for row in load_jsonl(path):
+            ff = str(row["frame_file"])
+            slot = by_frame.get(ff)
+            if slot is None:
+                slot = {"models": {}, "context": []}
+                by_frame[ff] = slot
+                frame_order.append(ff)
+            conf = row.get("conf")
+            if conf is None:
+                conf = row.get("confidence") or 0.0
+            slot["models"].setdefault(run_name, []).append({
+                "label": str(row.get("label") or ""),
+                "confidence": float(conf),
+                "xyxy": [float(v) for v in row["xyxy"]],
+            })
+            slot["context"].extend(list(row.get("context") or []))
+    cards: list[str] = []
+    union_rows: list[dict] = []
+    for ff in frame_order:
+        slot = by_frame[ff]
+        tagged = _union_clusters(ff, order_clusters(cluster_frame(slot["models"], 0.5)))
+        union_rows.append({
+            "frame_file": ff,
+            "clusters": [
+                {
+                    "uj_id": cl["uj_id"],
+                    "label": cl["label"],
+                    "xyxy": cl["xyxy"],
+                    "members": cl["members"],
+                }
+                for cl in tagged
+            ],
+        })
+        rec = {"frame_file": ff, "clusters": tagged}
+        context = _dedupe_context(slot["context"])
+        cards.append(_card_html(
+            rec, {}, {}, a_root,
+            context_boxes=context if context else None,
+        ))
+    frame_hash = hashlib.sha256(chr(10).join(frame_order).encode("utf-8")).hexdigest()[:16]
+    write_jsonl(union_path, union_rows)
+    _render_page(
+        page=0,
+        n_pages=1,
+        cards_html="".join(cards),
+        n_sample=len(frame_order),
+        frame_hash=frame_hash,
+        out_path=out,
+        page_label=page_label,
+        sibling_labels=[page_label],
+    )
+    print(json.dumps({
+        "wrote": str(out),
+        "union": str(union_path),
+        "frames": len(frame_order),
+        "page_label": page_label,
+    }))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
-        raise SystemExit("subcommand required: union | html | score | split | proposals | html-proposals")
+        raise SystemExit(
+            "subcommand required: union | html | score | split | proposals | html-proposals | score-model | html-unjudged"
+        )
     cmd = argv[0]
     if cmd == "union":
         ap = argparse.ArgumentParser(description="Pool multi-model boxes into clusters")
@@ -1068,6 +1620,43 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_html_proposals(
             a_root=a.a_root, proposals_path=a.proposals, objects_path=a.objects,
             queue_path=a.queue, label=a.label, out_dir=a.out_dir,
+        )
+    if cmd == "score-model":
+        ap = argparse.ArgumentParser(description="Score a model that was not part of the pooled review")
+        ap.add_argument("cmd")
+        ap.add_argument("--union", type=Path, required=True)
+        ap.add_argument("--reviews", type=Path, nargs="+", required=True)
+        ap.add_argument("--preds", type=Path, required=True)
+        ap.add_argument("--model", required=True)
+        ap.add_argument("--frames", type=Path, default=None)
+        ap.add_argument("--iou", type=float, default=0.5)
+        ap.add_argument("--remap", choices=("on", "off"), default="off")
+        ap.add_argument("--out", type=Path, required=True)
+        ap.add_argument("--unjudged-out", type=Path, default=None)
+        ap.add_argument("--unjudged-reviews", type=Path, nargs="*", default=None)
+        ap.add_argument("--unjudged-union", type=Path, default=None)
+        ap.add_argument("--run-name", default=None)
+        ap.add_argument("--objects", type=Path, default=None,
+                        help="object_frames.jsonl; supplies source (A73/dashcam) when the union row has none")
+        a = ap.parse_args(argv)
+        return cmd_score_model(
+            union_path=a.union, review_paths=a.reviews, preds_path=a.preds, model=a.model, out=a.out,
+            frames_path=a.frames, iou=a.iou, remap=a.remap, unjudged_out=a.unjudged_out,
+            unjudged_review_paths=a.unjudged_reviews, objects_path=a.objects,
+            unjudged_union_path=a.unjudged_union, run_name=a.run_name,
+        )
+    if cmd == "html-unjudged":
+        ap = argparse.ArgumentParser(description="Review page for unjudged boxes from one or more runs")
+        ap.add_argument("cmd")
+        ap.add_argument("--unjudged", nargs="+", required=True,
+                        help="NAME=path.jsonl, or a bare path whose run name is the file stem")
+        ap.add_argument("--a-root", type=Path, required=True)
+        ap.add_argument("--out", type=Path, required=True)
+        ap.add_argument("--page-label", default="uj_A")
+        a = ap.parse_args(argv)
+        return cmd_html_unjudged(
+            unjudged_runs=[_parse_unjudged_spec(item) for item in a.unjudged],
+            a_root=a.a_root, out=a.out, page_label=a.page_label,
         )
     raise SystemExit("unknown subcommand %r" % (cmd,))
 
