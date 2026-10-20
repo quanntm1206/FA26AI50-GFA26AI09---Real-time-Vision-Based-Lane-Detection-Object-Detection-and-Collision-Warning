@@ -866,8 +866,16 @@ def cmd_proposals(
     review_paths: list[Path],
     iou: float,
     out: Path,
+    min_conf: float = 0.0,
+    min_height_px: float = 0.0,
+    contain_same_class: float = 0.0,
 ) -> int:
-    """New low-conf clusters that do not match any already-reviewed box, for frames with missed_n > 0."""
+    """New low-conf clusters that do not match any already-reviewed box, for frames with missed_n > 0.
+
+    Filters (all off by default): ``min_conf`` on the cluster max confidence, ``min_height_px`` on the rep box height
+    (objects < 25 px were optional for 'missed' in the review rules), and ``contain_same_class`` > 0 drops a proposal
+    lying at least that fraction inside an already-labelled object of the SAME class (TTA-shifted copy of a known
+    object; different-class containment such as a rider inside a motorcycle box is kept)."""
     union_by = {r["frame_file"]: r for r in load_jsonl(union_path)}
     reviews = _merge_reviews(review_paths)
     out_rows: list[dict] = []
@@ -880,16 +888,34 @@ def cmd_proposals(
         if missed_n <= 0:
             continue
         reviewed = list((union_by.get(ff) or {}).get("clusters") or [])
+        context = _context_objects(reviewed, entry, iou)
+
+        def _inside_same_class(cl: dict) -> bool:
+            b = cl["rep_xyxy"]
+            for c in context:
+                x = c["xyxy"]
+                if c["label"] != cl.get("label"):
+                    continue
+                ix = max(0.0, min(b[2], x[2]) - max(b[0], x[0]))
+                iy = max(0.0, min(b[3], x[3]) - max(b[1], x[1]))
+                small = max(1e-9, min(box_area(b), box_area(x)))
+                if ix * iy / small >= contain_same_class:
+                    return True
+            return False
+
         kept = [
             cl for cl in cluster_frame(row.get("models") or {}, iou)
             if not _overlaps_reviewed(cl["rep_xyxy"], reviewed, iou)
+            and float(cl.get("max_conf") or 0.0) >= min_conf
+            and box_height(cl["rep_xyxy"]) >= min_height_px
+            and not (contain_same_class > 0 and _inside_same_class(cl))
         ]
         out_rows.append({
             "frame_file": ff,
             "image_wh": row.get("image_wh"),
             "missed_n": missed_n,
             "clusters": order_clusters(kept),
-            "context": _context_objects(reviewed, entry, iou),
+            "context": context,
         })
     write_jsonl(out, out_rows)
     per_frame = [{"frame_file": r["frame_file"], "proposals": len(r["clusters"])} for r in out_rows]
@@ -1020,9 +1046,14 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument("--review", type=Path, nargs="+", required=True)
         ap.add_argument("--iou", type=float, default=0.5)
         ap.add_argument("--out", type=Path, required=True)
+        ap.add_argument("--min-conf", type=float, default=0.0)
+        ap.add_argument("--min-height-px", type=float, default=0.0)
+        ap.add_argument("--contain-same-class", type=float, default=0.0,
+                        help="drop proposals >= this fraction inside a labelled object of the same class (0 = off)")
         a = ap.parse_args(argv)
         return cmd_proposals(
             union_path=a.union, preds_path=a.preds, review_paths=a.review, iou=a.iou, out=a.out,
+            min_conf=a.min_conf, min_height_px=a.min_height_px, contain_same_class=a.contain_same_class,
         )
     if cmd == "html-proposals":
         ap = argparse.ArgumentParser(description="Review page for missed-object proposals")

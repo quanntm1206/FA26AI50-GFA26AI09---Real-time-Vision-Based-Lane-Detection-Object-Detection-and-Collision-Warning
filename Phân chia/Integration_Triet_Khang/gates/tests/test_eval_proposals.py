@@ -320,3 +320,32 @@ def test_html_proposals_page_context_and_card_default(tmp_path):
     assert "stroke-dasharray" not in omitted
     assert "missed (counted earlier)" not in omitted
     assert 'class="context"' not in omitted
+
+
+def test_proposals_filters_conf_height_and_same_class_containment(tmp_path):
+    union = {"frame_file": "s/f0.jpg", "image_wh": [400, 300], "clusters": [
+        {"rep_xyxy": [100, 100, 200, 200], "label": "motorcycle", "max_conf": 0.9,
+         "members": {"v1": {"label": "motorcycle", "confidence": 0.9, "xyxy": [100, 100, 200, 200]}}}]}
+    (tmp_path / "u.jsonl").write_text(json.dumps(union) + chr(10), encoding="utf-8", newline=chr(10))
+    rev = {"items": {"s/f0.jpg": {"boxes": ["correct"], "van": [False], "missed_n": 3, "done": True}}}
+    (tmp_path / "r.json").write_text(json.dumps(rev), encoding="utf-8")
+    def box(xyxy, label, conf):
+        return {"label": label, "confidence": conf, "xyxy": xyxy}
+    preds = {"frame_file": "s/f0.jpg", "image_wh": [400, 300], "models": {"m1": [
+        box([130, 110, 190, 190], "motorcycle", 0.5),   # same class, fully inside known moto, IoU 0.48 -> shifted copy
+        box([120, 60, 170, 150], "rider", 0.5),         # rider over the moto: different class -> kept
+        box([300, 50, 340, 70], "car", 0.5),            # height 20 px -> dropped by min height
+        box([250, 150, 330, 260], "car", 0.10),         # low conf -> dropped
+        box([20, 150, 90, 260], "pedestrian", 0.30),    # genuine new object -> kept
+    ]}}
+    (tmp_path / "p.jsonl").write_text(json.dumps(preds) + chr(10), encoding="utf-8", newline=chr(10))
+    out = tmp_path / "o.jsonl"
+    assert ER.main(["proposals", "--union", str(tmp_path / "u.jsonl"), "--preds", str(tmp_path / "p.jsonl"),
+                    "--review", str(tmp_path / "r.json"), "--out", str(out), "--min-conf", "0.15",
+                    "--min-height-px", "25", "--contain-same-class", "0.7"]) == 0
+    row = json.loads(out.read_text(encoding="utf-8").splitlines()[0])
+    assert sorted(c["label"] for c in row["clusters"]) == ["pedestrian", "rider"]
+    out2 = tmp_path / "o2.jsonl"
+    assert ER.main(["proposals", "--union", str(tmp_path / "u.jsonl"), "--preds", str(tmp_path / "p.jsonl"),
+                    "--review", str(tmp_path / "r.json"), "--out", str(out2)]) == 0
+    assert len(json.loads(out2.read_text(encoding="utf-8").splitlines()[0])["clusters"]) == 5  # filters off by default
