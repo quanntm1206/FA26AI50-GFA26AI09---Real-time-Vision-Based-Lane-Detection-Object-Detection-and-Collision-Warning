@@ -26,6 +26,9 @@ _CSS = """
 .drawn-row select{font-size:13px}
 .drawn-row button{cursor:pointer}
 rect.drawn{fill:rgba(0,255,150,.12);stroke:#00ff96;stroke-width:3;stroke-dasharray:none}
+rect.context{vector-effect:non-scaling-stroke;stroke:#ffffff;stroke-width:3;stroke-dasharray:10 5;fill:rgba(255,255,255,.06);filter:drop-shadow(0 0 2px #000) drop-shadow(0 0 1px #000)}
+.viewer.hide-context rect.context{display:none}
+.ctx-btn{margin:.3rem 0 .3rem .4rem;padding:.25rem .6rem;cursor:pointer;background:#333;color:#eee;border:1px solid #777;border-radius:4px}
 rect.drawn-tmp{fill:none;stroke:#00ff96;stroke-width:2;stroke-dasharray:8 4}
 """
 
@@ -83,6 +86,16 @@ _JS = r"""
     const boxes = side.querySelector('.boxes');
     side.insertBefore(btn, boxes ? boxes.nextSibling : side.firstChild);
     side.insertBefore(list, btn.nextSibling);
+    if (svg.querySelector('rect.context')) {
+      // already-labelled objects (white dashed): show/hide toggle
+      const ctx = document.createElement('button'); ctx.type = 'button'; ctx.className = 'ctx-btn';
+      ctx.textContent = 'Ẩn box đã có nhãn';
+      ctx.addEventListener('click', function () {
+        const hidden = viewer.classList.toggle('hide-context');
+        ctx.textContent = hidden ? 'Hiện box đã có nhãn' : 'Ẩn box đã có nhãn';
+      });
+      side.insertBefore(ctx, btn.nextSibling);
+    }
     let on = false, start = null, tmp = null;
     btn.addEventListener('click', function () {
       on = !on; btn.classList.toggle('on', on); viewer.classList.toggle('drawing', on);
@@ -136,7 +149,8 @@ _JS = r"""
 
 _HELP = ("<div class=\"instructions\"><b>Vẽ box cho vật bị sót:</b> bấm <b>✏️ Vẽ box</b> ở ảnh đó (nút chuyển sang BẬT), "
          "kéo chuột trên ảnh để vẽ, chọn class ở danh sách bên phải, × để xoá. Tắt nút để bấm ảnh phóng to như cũ. "
-         "Vẽ xong nhớ sửa ô 'Số đối tượng bị sót' thành số vật VẪN chưa có box (thường là 0).</div>")
+         "Vẽ xong nhớ sửa ô 'Số đối tượng bị sót' thành số vật VẪN chưa có box (thường là 0). "
+         "Box trắng nét đứt = vật đã có nhãn (không cần chấm); nút 'Ẩn box đã có nhãn' để nhìn ảnh cho thoáng.</div>")
 
 
 def inject(html: str) -> str:
@@ -147,6 +161,8 @@ def inject(html: str) -> str:
     import json as _json
     js = _JS.replace("__CLASSES__", _json.dumps(BDD_10))
     html = html.replace("</head>", "<style>" + _CSS + "</style></head>", 1)
+    # context boxes are restyled white (see _CSS); keep the page's own instruction line consistent
+    html = html.replace("box xám nét đứt", "box trắng nét đứt")
     # help line right after the instructions panel opener (first occurrence)
     html = html.replace("<div class=\"instructions\">", _HELP + "<div class=\"instructions\">", 1)
     return html.replace("</body>", MARKER + "\n<script>\n" + js + "</script>\n</body>", 1)
