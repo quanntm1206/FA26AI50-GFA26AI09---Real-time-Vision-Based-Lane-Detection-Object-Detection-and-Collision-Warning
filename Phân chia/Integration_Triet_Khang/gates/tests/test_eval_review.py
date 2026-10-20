@@ -362,7 +362,7 @@ def test_split_not_done_frames_prefilled_and_score_prefers_done(tmp_path):
     for order, name in (([sp, rev], "s1.json"), ([rev, sp], "s2.json")):
         out = tmp_path / name
         assert ER.main(["score", "--union", str(union), "--preds", str(union), "--objects", str(objs),
-                        "--review", *map(str, order), "--out", str(out)]) == 0
+                        "--review", *map(str, order), "--out", str(out), "--dedup-iou", "0"]) == 0
         r = json.loads(out.read_text(encoding="utf-8"))
         assert r["models"]["v1"]["fp"] == 4  # the 4 boxes of f1 judged false_positive in the done split export
 
@@ -389,3 +389,38 @@ def test_split_without_review_takes_every_frame_of_the_page(tmp_path):
     got = [ff for ff in ("s/f3.jpg", "s/f4.jpg", "s/f5.jpg") if ff in pa or ff in pb]
     assert got == ["s/f3.jpg", "s/f4.jpg", "s/f5.jpg"] and "s/f0.jpg" not in pa + pb
     assert "a73_eval_review_p02a.json" in pa and "const PAGE = 2;" in pb
+
+
+def test_score_dedups_same_object_double_detection(tmp_path):
+    # one model (d1) emits car + truck boxes on the same object (class-wise NMS) -> two clusters; reviewer marks the
+    # truck cluster wrong_class:car. With dedup the object is counted once and d1 gets one TP, not two.
+    frames = [{"frame_file": "s/f0.jpg", "image_wh": [160, 120], "clusters": [
+        {"rep_xyxy": [10, 10, 60, 60], "label": "car", "max_conf": 0.9, "members": {
+            "v1": {"label": "car", "confidence": 0.9, "xyxy": [10, 10, 60, 60]},
+            "d1": {"label": "car", "confidence": 0.8, "xyxy": [10, 10, 60, 60]}}},
+        {"rep_xyxy": [11, 11, 61, 61], "label": "truck", "max_conf": 0.6, "members": {
+            "d1": {"label": "truck", "confidence": 0.6, "xyxy": [11, 11, 61, 61]}}},
+        {"rep_xyxy": [12, 10, 62, 60], "label": "car", "max_conf": 0.5, "members": {
+            "d1": {"label": "car", "confidence": 0.5, "xyxy": [12, 10, 62, 60]}}},
+    ]}]
+    union = tmp_path / "union.jsonl"
+    union.write_text(json.dumps(frames[0]) + chr(10), encoding="utf-8", newline=chr(10))
+    objs = tmp_path / "objects.jsonl"
+    objs.write_text(json.dumps({"frame_file": "s/f0.jpg", "split": "eval", "source": "A73", "boxes": []}) + chr(10),
+                    encoding="utf-8", newline=chr(10))
+    rev = tmp_path / "rev.json"
+    rev.write_text(json.dumps({"items": {"s/f0.jpg": {"boxes": ["correct", "wrong_class:car", "correct"],
+                                                      "van": [False] * 3, "missed_n": 0, "done": True}}}), encoding="utf-8")
+    res = {}
+    for iou in ("0.5", "0"):
+        out = tmp_path / ("s%s.json" % iou)
+        assert ER.main(["score", "--union", str(union), "--preds", str(union), "--objects", str(objs),
+                        "--review", str(rev), "--out", str(out), "--dedup-iou", iou]) == 0
+        res[iou] = json.loads(out.read_text(encoding="utf-8"))
+    on, off = res["0.5"], res["0"]
+    assert on["object_clusters"] == 1 and off["object_clusters"] == 3
+    assert on["models"]["d1"]["tp"] == 1 and on["models"]["d1"]["fp"] == 1  # 0.8 car TP, 0.5 car demoted, truck wrong
+    assert on["models"]["d1"]["wrong_class"] == 1 and on["models"]["d1"]["n_members"] == 3
+    assert off["models"]["d1"]["tp"] == 2
+    assert on["models"]["v1"]["tp"] == 1 and on["models"]["v1"]["recall_pool_only"] == 1.0
+    assert on["dedup"]["extra_tp_boxes_demoted"] == 1

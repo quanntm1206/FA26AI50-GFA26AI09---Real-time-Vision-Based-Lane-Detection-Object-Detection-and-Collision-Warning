@@ -518,6 +518,55 @@ def _match_v1_vehicle_type(obj_row: dict, member_xyxy: list[float]) -> str | Non
     return best_vt
 
 
+def _dedup_objects(
+    clusters: list[dict], judgments: list, vans: list, dedup_iou: float
+) -> tuple[set[tuple[int, str]], int]:
+    """Group clusters judged as the SAME real object: both objects, same true class (vans: car/bus-equivalent), rep-box
+    IoU >= dedup_iou. Class-wise NMS lets one model emit two boxes of different classes on one object, which the pooling
+    keeps as two clusters; reviewers may then mark both as objects. Like COCO matching, each model gets at most one TP
+    per object: its highest-confidence TP member; its other TP members in the group are demoted to duplicates (FP).
+    Returns (demoted {(cluster_index, model)}, number of distinct objects). dedup_iou <= 0 disables grouping."""
+    truth: list[str | None] = []
+    for i, cl in enumerate(clusters):
+        verdict = judgments[i] if i < len(judgments) else "correct"
+        is_obj, true_class = _truth_from_verdict(verdict, str(cl.get("label") or ""))
+        is_van = bool(vans[i]) if i < len(vans) else False
+        truth.append(("van" if is_van else true_class) if is_obj and true_class is not None else None)
+    parent = list(range(len(clusters)))
+
+    def find(k: int) -> int:
+        while parent[k] != k:
+            parent[k] = parent[parent[k]]
+            k = parent[k]
+        return k
+
+    if dedup_iou > 0:
+        for i in range(len(clusters)):
+            for j in range(i + 1, len(clusters)):
+                if truth[i] is not None and truth[i] == truth[j] and \
+                        iou_xyxy(clusters[i]["rep_xyxy"], clusters[j]["rep_xyxy"]) >= dedup_iou:
+                    parent[find(j)] = find(i)
+    groups: dict[int, list[int]] = defaultdict(list)
+    for i, t in enumerate(truth):
+        if t is not None:
+            groups[find(i)].append(i)
+    demoted: set[tuple[int, str]] = set()
+    for idxs in groups.values():
+        if len(idxs) < 2:
+            continue
+        per_model: dict[str, list[tuple[float, int]]] = defaultdict(list)
+        for i in idxs:
+            for m, memb in (clusters[i].get("members") or {}).items():
+                tc = truth[i]
+                ok = (str(memb.get("label") or "") in VAN_OK) if tc == "van" else str(memb.get("label") or "") == tc
+                if ok:
+                    per_model[m].append((float(memb.get("confidence") or 0.0), i))
+        for m, lst in per_model.items():
+            for _, i in sorted(lst, reverse=True)[1:]:
+                demoted.add((i, m))
+    return demoted, len(groups)
+
+
 def cmd_score(
     *,
     union_path: Path,
@@ -526,6 +575,7 @@ def cmd_score(
     queue_path: Path | None,
     review_paths: list[Path],
     out: Path,
+    dedup_iou: float = 0.5,
 ) -> int:
     refuse_overwrite(out)
     union_rows = load_jsonl(union_path)
@@ -573,6 +623,7 @@ def cmd_score(
     van_model_labels: dict[str, Counter[str]] = {m: Counter() for m in model_names_l}
     v1_vehicle_type: Counter[str] = Counter()
     tp_for_recall = {m: 0 for m in model_names_l}
+    dedup_extra_tp_demoted = 0
 
     for row in union_rows:
         ff = row["frame_file"]
@@ -592,6 +643,9 @@ def cmd_score(
         vans = list(entry.get("van") or [])
         missed_n = int(entry.get("missed_n") or 0)
         missed_n_sum += missed_n
+        demoted, n_objects = _dedup_objects(clusters, judgments, vans, dedup_iou)
+        object_clusters_correctable += n_objects
+        dedup_extra_tp_demoted += len(demoted)
 
         for i, cl in enumerate(clusters):
             verdict = judgments[i] if i < len(judgments) else "correct"
@@ -603,8 +657,6 @@ def cmd_score(
             is_obj, true_class = _truth_from_verdict(verdict, str(cl.get("label") or ""))
             if is_van:
                 van_clusters += 1
-            if is_obj and true_class is not None:
-                object_clusters_correctable += 1
 
             members = cl.get("members") or {}
             for m, memb in members.items():
@@ -619,7 +671,8 @@ def cmd_score(
                 st["per_height"][hb]["n"] += 1
                 if is_van:
                     van_model_labels[m][mlab] += 1
-                if not is_obj:
+                if not is_obj or (i, m) in demoted:
+                    # demoted = this model already has a better TP box on the same object (duplicate detection)
                     st["fp"] += 1
                     continue
                 if _member_is_tp(mlab, true_class, is_van):
@@ -686,6 +739,7 @@ def cmd_score(
             "model_labels": {m: dict(van_model_labels[m]) for m in model_names_l},
             "v1_vehicle_type": dict(v1_vehicle_type),
         },
+        "dedup": {"iou": dedup_iou, "extra_tp_boxes_demoted": dedup_extra_tp_demoted},
         "review_stats": {
             "verdict_counts": dict(verdict_counts),
             "missed_n_sum": missed_n_sum,
@@ -747,6 +801,8 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument("--objects", type=Path, required=True)
         ap.add_argument("--queue", type=Path, default=None)
         ap.add_argument("--review", type=Path, nargs="+", required=True)
+        ap.add_argument("--dedup-iou", type=float, default=0.5,
+                        help="merge clusters judged as the same object (same true class, IoU >= this); 0 = off")
         ap.add_argument("--out", type=Path, required=True)
         a = ap.parse_args(argv)
         return cmd_score(
@@ -755,6 +811,7 @@ def main(argv: list[str] | None = None) -> int:
             objects_path=a.objects,
             queue_path=a.queue,
             review_paths=a.review,
+            dedup_iou=a.dedup_iou,
             out=a.out,
         )
     if cmd == "split":
