@@ -5,7 +5,8 @@
 Each card gets a "Vẽ box" toggle. While it is on, drag on the image to draw a box (original-image pixel coordinates via
 the SVG viewBox), pick its BDD class, delete it with ×. Drawn boxes autosave under `<STORAGE_KEY>-drawn` (the page's own
 autosave key is untouched, so earlier progress in the same browser is kept) and are exported in the same JSON as
-`items[frame_file].drawn = [{"xyxy": [x1, y1, x2, y2], "label": "<class>"}]`. Reset also clears drawn boxes.
+`items[frame_file].drawn = [{"xyxy": [x1, y1, x2, y2], "label": "<class>", "van": bool}]` (van = 9-16 seat tick,
+same convention as the predicted boxes). Reset also clears drawn boxes.
 """
 from __future__ import annotations
 
@@ -60,9 +61,13 @@ _JS = r"""
       CLASSES.forEach(function (c) { const o = document.createElement('option'); o.value = c; o.textContent = c; sel.appendChild(o); });
       sel.value = b.label;
       sel.addEventListener('change', function (ev) { ev.stopPropagation(); b.label = sel.value; saveDrawn(); });
+      const vanLab = document.createElement('label');
+      const van = document.createElement('input'); van.type = 'checkbox'; van.className = 'drawn-van'; van.checked = !!b.van;
+      van.addEventListener('change', function (ev) { ev.stopPropagation(); b.van = van.checked; saveDrawn(); });
+      vanLab.appendChild(van); vanLab.appendChild(document.createTextNode(' 9–16 chỗ'));
       const del = document.createElement('button'); del.type = 'button'; del.textContent = '×'; del.title = 'Xoá box';
       del.addEventListener('click', function () { drawn[ff].splice(i, 1); saveDrawn(); render(card); });
-      row.appendChild(tag); row.appendChild(sel); row.appendChild(del); list.appendChild(row);
+      row.appendChild(tag); row.appendChild(sel); row.appendChild(vanLab); row.appendChild(del); list.appendChild(row);
     });
   }
   loadDrawn();
@@ -114,7 +119,7 @@ _JS = r"""
   // export: the page's own items + drawn boxes in the same file
   document.getElementById('export').onclick = function () {
     const items = collectItems();
-    Object.keys(items).forEach(function (ff) { items[ff].drawn = (drawn[ff] || []).map(function (b) { return {xyxy: b.xyxy, label: b.label}; }); });
+    Object.keys(items).forEach(function (ff) { items[ff].drawn = (drawn[ff] || []).map(function (b) { return {xyxy: b.xyxy, label: b.label, van: !!b.van}; }); });
     const payload = {schema: 'a73-eval-review-v1', page: PAGE, items: items};
     const blob = new Blob([JSON.stringify(payload, null, 1)], {type: 'application/json'});
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = EXPORT_NAME; a.click();

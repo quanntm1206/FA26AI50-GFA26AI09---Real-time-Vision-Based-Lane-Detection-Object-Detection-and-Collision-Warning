@@ -18,6 +18,7 @@ def test_inject_adds_tool_once_and_keeps_page():
     out = RD.inject(PAGE)
     assert RD.MARKER in out and out.count("<script>") == 2
     assert "STORAGE_KEY + '-drawn'" in out and "items[ff].drawn" in out
+    assert "drawn-van" in out and "van: !!b.van" in out
     assert '"traffic sign"' in out and "Vẽ box cho vật bị sót" in out
     assert out.index(RD.MARKER) > out.index("function collectItems")  # runs after the page script
     with pytest.raises(ValueError):
