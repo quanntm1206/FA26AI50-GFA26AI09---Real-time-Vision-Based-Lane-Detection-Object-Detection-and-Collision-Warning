@@ -20,6 +20,7 @@ sys.path[:0] = [
 ]
 
 import a73_d4_pack as PACK  # noqa: E402
+import a73_d4_pack_subset as SUB  # noqa: E402
 import a73_silver_v3 as SV  # noqa: E402
 import train_d4 as TD  # noqa: E402
 from a73_human_pack import label_filename  # noqa: E402
@@ -289,6 +290,19 @@ def _fake_pack(root: Path) -> Path:
     (pack / "pack_index.json").write_text(raw, encoding="utf-8", newline="\n")
     side = {"file": "pack_index.json", "sha256": hashlib.sha256(raw.encode("utf-8")).hexdigest()}
     (pack / "pack_index.json.sha256.json").write_text(json.dumps(side) + "\n", encoding="utf-8", newline="\n")
+    for row in index["human"]:
+        stem = row["stem"]
+        (pack / "images" / "h").mkdir(parents=True, exist_ok=True)
+        (pack / "labels" / "h").mkdir(parents=True, exist_ok=True)
+        (pack / "images" / "h" / ("%s.jpg" % stem)).write_bytes(b"img-h-" + stem.encode())
+        (pack / "labels" / "h" / ("%s.txt" % stem)).write_text("0 0.5 0.5 0.1 0.1\n", encoding="utf-8", newline="\n")
+    for row in index["silver"]:
+        stem = row["stem"]
+        for split in ("s", "s_maskon"):
+            (pack / "images" / split).mkdir(parents=True, exist_ok=True)
+            (pack / "labels" / split).mkdir(parents=True, exist_ok=True)
+            (pack / "images" / split / ("%s.jpg" % stem)).write_bytes(("img-%s-" % split).encode() + stem.encode())
+            (pack / "labels" / split / ("%s.txt" % stem)).write_text("1 0.5 0.5 0.1 0.1\n", encoding="utf-8", newline="\n")
     return pack
 
 
@@ -495,3 +509,82 @@ def test_smoke_sets_one_epoch_and_fraction(tmp_path: Path, monkeypatch: pytest.M
     assert seen["epochs"] == 1 and seen["fraction"] == 0.01
     result = json.loads((out / "result.json").read_text(encoding="utf-8"))
     assert result["smoke"] is True
+
+
+def _list_tails(lines: list[str], pack: Path) -> list[str]:
+    prefix = pack.as_posix().rstrip("/") + "/"
+    return [line[len(prefix):] if line.startswith(prefix) else line for line in lines]
+
+
+def _subset_jobs(path: Path) -> None:
+    doc = {
+        "machines": {"m1_quan": {"fold": "A"}, "m2_friend": {"fold": "B"}},
+        "jobs": [
+            {"id": "d4_foldB_s17_maskon", "fold": "B", "machine": "m2_friend", "recipe": {"ignore_mask": True}},
+            {"id": "d4_foldB_s17_maskoff", "fold": "B", "machine": "m2_friend", "recipe": {"ignore_mask": False}},
+            {"id": "d4_foldA_s17_maskon", "fold": "A", "machine": "m1_quan", "recipe": {"ignore_mask": True}},
+            {"id": "smoke_m2_friend", "machine": "m2_friend", "kind": "smoke"},
+        ],
+    }
+    path.write_text(json.dumps(doc) + "\n", encoding="utf-8", newline="\n")
+
+
+def test_subset_train_list_matches_full_fold_and_refuses_missing(tmp_path: Path):
+    jobs = tmp_path / "jobs.json"
+    _subset_jobs(jobs)
+    broken_root = tmp_path / "broken"
+    broken_root.mkdir()
+    broken = _fake_pack(broken_root)
+    (broken / "images" / "h" / "hB.jpg").unlink()
+    with pytest.raises(SystemExit, match="missing needed file: images/h/hB.jpg"):
+        SUB.build_subset(broken, jobs, "m2_friend", tmp_path / "broken_out", zip_pack=False)
+
+    full_root = tmp_path / "full"
+    full_root.mkdir()
+    full = _fake_pack(full_root)
+    out = tmp_path / "d4_pack_foldB"
+    summary = SUB.build_subset(full, jobs, "m2_friend", out, zip_pack=True)
+    assert summary["machine"] == "m2_friend"
+    assert summary["train_folds"] == ["B"]
+    assert summary["excluded_categories"] == ["human_fold_A", "silver_excluded_from_B"]
+    assert summary["file_counts"]["human_images"] == 1
+    assert summary["file_counts"]["silver_s_images"] == 2
+    assert summary["file_counts"]["silver_s_maskon_images"] == 2
+    copied = [path for path in out.rglob("*") if path.is_file() and path.name != "subset_manifest.json"]
+    assert summary["total_bytes"] == sum(path.stat().st_size for path in copied)
+    assert summary["source_pack_sha256"] == json.loads((full / "pack_index.json.sha256.json").read_text(encoding="utf-8"))["sha256"]
+    assert (out / "pack_index.json").read_bytes() == (full / "pack_index.json").read_bytes()
+    assert (out / "pack_index.json.sha256.json").read_bytes() == (full / "pack_index.json.sha256.json").read_bytes()
+    for rel in (
+        "images/h/hB.jpg",
+        "labels/h/hB.txt",
+        "images/s/sB.jpg",
+        "images/s/sX.jpg",
+        "images/s_maskon/sB.jpg",
+        "images/s_maskon/sX.jpg",
+        "labels/s_maskon/sX.txt",
+        "bdd_rfs_names.txt",
+    ):
+        assert (out / rel).is_file()
+        assert hashlib.sha256((out / rel).read_bytes()).hexdigest() == hashlib.sha256((full / rel).read_bytes()).hexdigest()
+    for rel in ("images/h/hA.jpg", "labels/h/hA.txt", "images/s/sA.jpg", "labels/s/sA.txt",
+                "images/s_maskon/sA.jpg", "labels/s_maskon/sA.txt"):
+        assert not (out / rel).exists()
+    bdd = tmp_path / "bdd"
+    for mask in (True, False):
+        full_lines, _, _ = TD.compose_train_lines(full, bdd, "B", mask, 10, 2)
+        sub_lines, _, _ = TD.compose_train_lines(out, bdd, "B", mask, 10, 2)
+        assert _list_tails(full_lines, full) == _list_tails(sub_lines, out)
+    assert TD.dataset_pack_sha256(out) == TD.dataset_pack_sha256(full)
+    (out / "images" / "h" / "hB.jpg").unlink()
+    with pytest.raises(SystemExit, match="missing needed file: images/h/hB.jpg"):
+        TD.compose_train_lines(out, bdd, "B", True, 10, 2)
+    zip_path = Path(str(out) + ".zip")
+    side = json.loads(Path(str(out) + ".zip.sha256.json").read_text(encoding="utf-8"))
+    assert side["zip"] == zip_path.name
+    assert side["bytes"] == zip_path.stat().st_size
+    assert side["sha256"] == hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    assert side["counts"] == summary["file_counts"]
+    with zipfile.ZipFile(zip_path) as archive:
+        assert archive.infolist()
+        assert all(info.compress_type == zipfile.ZIP_STORED for info in archive.infolist())

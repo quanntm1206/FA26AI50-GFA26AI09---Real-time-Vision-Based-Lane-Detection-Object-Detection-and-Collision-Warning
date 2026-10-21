@@ -125,6 +125,11 @@ def _find_job(doc: dict, job_id: str) -> dict:
     raise SystemExit("unknown job %s" % job_id)
 
 
+def _require_pack_file(pack: Path, rel: str) -> None:
+    if not (Path(pack) / rel).is_file():
+        raise SystemExit("missing needed file: %s" % rel)
+
+
 def compose_train_lines(
     pack: Path,
     bdd: Path,
@@ -138,8 +143,17 @@ def compose_train_lines(
     from a73_d4_pack import silver_subdir, train_items
 
     pack = Path(pack)
+    _require_pack_file(pack, "pack_index.json")
+    _require_pack_file(pack, "bdd_rfs_names.txt")
     index = json.loads((pack / "pack_index.json").read_text(encoding="utf-8"))
     h_stems, s_stems = train_items(index, train_fold, mask)
+    for stem in h_stems:
+        _require_pack_file(pack, "images/h/%s.jpg" % stem)
+        _require_pack_file(pack, "labels/h/%s.txt" % stem)
+    silver_split = silver_subdir(mask)
+    for stem in s_stems:
+        _require_pack_file(pack, "images/%s/%s.jpg" % (silver_split, stem))
+        _require_pack_file(pack, "labels/%s/%s.txt" % (silver_split, stem))
     names: list[str] = []
     for line in (pack / "bdd_rfs_names.txt").read_text(encoding="utf-8").splitlines():
         stripped = line.strip()
@@ -150,7 +164,7 @@ def compose_train_lines(
     human_root = "%s/images/h" % Path(pack).as_posix().rstrip("/")
     for stem in h_stems:
         lines.extend(["%s/%s.jpg" % (human_root, stem)] * int(h_repeat))
-    silver_root = "%s/images/%s" % (Path(pack).as_posix().rstrip("/"), silver_subdir(mask))
+    silver_root = "%s/images/%s" % (Path(pack).as_posix().rstrip("/"), silver_split)
     for stem in s_stems:
         lines.extend(["%s/%s.jpg" % (silver_root, stem)] * int(s_repeat))
     return lines, h_stems, s_stems
