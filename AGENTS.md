@@ -1,7 +1,7 @@
 # AGENTS.md — D4 máy `m1_quan` · nhánh `object/d4-20261020-m1-quan-foldA`
 
 Máy: `m1_quan`. Nhánh: `object/d4-20261020-m1-quan-foldA`.
-Jobs: `d4_foldA_s17_maskon`, `d4_foldA_s17_maskoff`, `d4_foldA_s29_maskon`, `d4_foldA_s29_maskoff`, `d4_foldA_s43_maskon`, `d4_foldA_s43_maskoff`, `smoke_m1_quan`.
+Jobs: `d4_foldA_s17_maskon`, `d4_foldA_s17_maskoff`, `d4_foldA_s29_maskon`, `d4_foldA_s29_maskoff`, `d4_foldA_s43_maskon`, `d4_foldA_s43_maskoff`, `d41_foldA_s17_maskon`, `d41_foldA_s29_maskon`, `d41_foldA_s43_maskon`, `smoke_m1_quan`.
 
 Read `Phân chia/Integration_Triet_Khang/docker/d4-train/AGENTS_D4.md` and follow it step by step.
 
