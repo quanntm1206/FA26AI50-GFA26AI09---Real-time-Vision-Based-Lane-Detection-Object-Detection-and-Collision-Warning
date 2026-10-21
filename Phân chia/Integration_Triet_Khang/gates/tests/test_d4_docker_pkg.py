@@ -1,9 +1,11 @@
 """D4 Docker package (Drop 1): jobs file, branch files, run gate, yaml rewrite. No docker, torch, or GPU."""
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -43,9 +45,14 @@ def _jobs() -> dict:
 def test_jobs_json_shape():
     doc = _jobs()
     assert doc["schema"] == "d4-jobs-v1" and doc["date"] == "20261020"
-    assert doc["pack"] == {
-        "name": "d4_pack_blurred.zip",
+    assert "pack" not in doc
+    assert doc["machines"]["m1_quan"]["pack"] == {
+        "name": "d4_pack_v1.zip",
         "sha256": "25006888e8982d159c492c743650a7399fc7055b3b614581b9bbddc544ba183b",
+    }
+    assert doc["machines"]["m2_friend"]["pack"] == {
+        "name": "d4_pack_foldB.zip",
+        "sha256": "5e6a8a63a8c311834a0a6bc4978a8fd6c5c9221227ab10848ea34e327307dbf6",
     }
     assert set(doc["machines"]) == {"m1_quan", "m2_friend"}
     assert doc["machines"]["m1_quan"]["branch"] == "object/d4-20261020-m1-quan-foldA"
@@ -154,6 +161,7 @@ def test_agents_d4_steps():
     for step in RUN_STEPS:
         assert f"run_jobs.ps1 -Step {step}" in text
     assert "<DRIVE_LINK>" in text and "PREFLIGHT PASS" in text and "SMOKE ok=true" in text
+    assert "d4_pack_foldB.zip" in text and "<LINK_PACK_FOLDB>" in text and "<LINK_PACK_FOLDB_SHA>" in text
 
 
 def test_train_job_is_drop2_hook():
@@ -175,3 +183,43 @@ def test_run_jobs_ps1_contract():
         assert piece in text
     for folder in ("in", "data", "out", "logs"):
         assert folder in text
+    assert "Get-MachinePackName" in text
+    assert "d4_pack_blurred.zip" in text
+    assert "'--machine', $Machine" in text and "'--in', '/in'" in text
+
+
+def test_machine_pack_name_fallback_and_setup_pack(tmp_path: Path):
+    assert d4_job.machine_pack_name({"machines": {"m2_friend": {}}}, "m2_friend") == "d4_pack_blurred.zip"
+    assert d4_job.machine_pack_name({}, "m1_quan") == "d4_pack_blurred.zip"
+    doc = {"machines": {"m2_friend": {"pack": {"name": " d4_pack_foldB.zip ", "sha256": "ab" * 32}}}}
+    assert d4_job.machine_pack_name(doc, "m2_friend") == "d4_pack_foldB.zip"
+    assert d4_job.resolve_setup_pack_zip(Path("explicit.zip"), None, None, None) == Path("explicit.zip")
+    with pytest.raises(SystemExit, match="setup-pack needs"):
+        d4_job.resolve_setup_pack_zip(None, None, None, None)
+    jobs = tmp_path / "jobs.json"
+    jobs.write_text(json.dumps(doc), encoding="utf-8")
+    in_dir = tmp_path / "in"
+    in_dir.mkdir()
+    zip_path = in_dir / "d4_pack_foldB.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_STORED) as archive:
+        archive.writestr("d4_pack_foldB/pack_index.json", b"{}")
+    sha = hashlib.sha256(zip_path.read_bytes()).hexdigest()
+    (in_dir / "d4_pack_foldB.zip.sha256.json").write_text(
+        json.dumps({"zip": "d4_pack_foldB.zip", "sha256": sha}) + "\n", encoding="utf-8", newline="\n",
+    )
+    work = tmp_path / "work"
+    assert d4_job.main([
+        "setup-pack", "--jobs", str(jobs), "--machine", "m2_friend", "--in", str(in_dir), "--work", str(work),
+    ]) == 0
+    assert (work / "d4_pack" / "pack_index.json").read_bytes() == b"{}"
+    assert d4_job.main([
+        "setup-pack", "--jobs", str(jobs), "--machine", "m2_friend", "--in", str(in_dir), "--work", str(work),
+    ]) == 0
+    (in_dir / "d4_pack_foldB.zip.sha256.json").write_text(
+        json.dumps({"sha256": "ff" * 32}) + "\n", encoding="utf-8", newline="\n",
+    )
+    fresh = tmp_path / "work2"
+    with pytest.raises(SystemExit, match="SHA-256 mismatch"):
+        d4_job.main([
+            "setup-pack", "--jobs", str(jobs), "--machine", "m2_friend", "--in", str(in_dir), "--work", str(fresh),
+        ])

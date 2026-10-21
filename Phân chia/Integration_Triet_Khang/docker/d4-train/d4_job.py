@@ -3,7 +3,7 @@
   python d4_job.py preflight --inputs /in/inputs.sha256.json --out /out
   python d4_job.py setup-bdd --zip /in/bdd100k_det_yolo_v2.zip --work /data
   python d4_job.py smoke --parent /in/d1_rfs_best.pt --data /data/bdd100k_det_yolo/data_container.yaml --out /out/smoke
-  python d4_job.py setup-pack --zip /in/d4_pack_blurred.zip --work /data
+  python d4_job.py setup-pack --jobs /repo/Phân chia/Integration_Triet_Khang/docker/d4-train/jobs.json --machine m2_friend --in /in --work /data
   python d4_job.py run --job <id> --jobs /repo/Phân chia/Integration_Triet_Khang/docker/d4-train/jobs.json --pack /data/d4_pack --bdd /data/bdd100k_det_yolo
 
 `inputs.sha256.json` shape: {"files": {"<name under the same directory>": "<sha256 hex>"}}.
@@ -62,8 +62,37 @@ def _machine_sys_path() -> None:
         sys.path.insert(0, entry)
 
 
+FALLBACK_PACK_ZIP = "d4_pack_blurred.zip"
+
+
 def load_jobs(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def machine_pack_name(doc: dict, machine: str) -> str:
+    """Zip name from ``machines.<machine>.pack.name``. Fallback only when that pack is unset."""
+    machines = doc.get("machines") if isinstance(doc, dict) else None
+    entry = machines.get(machine) if isinstance(machines, dict) else None
+    pack = entry.get("pack") if isinstance(entry, dict) else None
+    if isinstance(pack, dict):
+        name = pack.get("name")
+        if isinstance(name, str) and name.strip():
+            return name.strip()
+    return FALLBACK_PACK_ZIP
+
+
+def resolve_setup_pack_zip(
+    zip_path: Path | None,
+    jobs_path: Path | None,
+    machine: str | None,
+    in_dir: Path | None,
+) -> Path:
+    """Use an explicit zip, or the machine pack named in jobs.json under ``in_dir``."""
+    if zip_path is not None:
+        return zip_path
+    if jobs_path is None or not machine or in_dir is None:
+        raise SystemExit("setup-pack needs --zip, or --jobs --machine --in")
+    return Path(in_dir) / machine_pack_name(load_jobs(jobs_path), machine)
 
 
 def find_job(doc: dict, job_id: str) -> dict:
@@ -442,7 +471,10 @@ def main(argv: list[str] | None = None) -> int:
     smoke.add_argument("--out", type=Path, required=True)
 
     setup_pack = sub.add_parser("setup-pack")
-    setup_pack.add_argument("--zip", type=Path, required=True, dest="zip_path")
+    setup_pack.add_argument("--zip", type=Path, default=None, dest="zip_path")
+    setup_pack.add_argument("--jobs", type=Path, default=None)
+    setup_pack.add_argument("--machine", default=None)
+    setup_pack.add_argument("--in", type=Path, default=None, dest="in_dir")
     setup_pack.add_argument("--work", type=Path, required=True)
 
     run = sub.add_parser("run")
@@ -462,7 +494,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "setup-bdd":
         return cmd_setup_bdd(args.zip_path, args.work)
     if args.cmd == "setup-pack":
-        return cmd_setup_pack(args.zip_path, args.work)
+        return cmd_setup_pack(
+            resolve_setup_pack_zip(args.zip_path, args.jobs, args.machine, args.in_dir),
+            args.work,
+        )
     if args.cmd == "smoke":
         return cmd_smoke(args.parent, args.data, args.out)
     out = args.out if args.out is not None else Path("/out") / "results" / args.job
