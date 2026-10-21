@@ -263,6 +263,69 @@
       "status": "ready"
     },
     {
+      "id": "d41_foldA_s17_maskon",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "pack": "d4_pack_v2",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 17,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": true
+      },
+      "status": "ready"
+    },
+    {
+      "id": "d41_foldA_s29_maskon",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "pack": "d4_pack_v2",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 29,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": true
+      },
+      "status": "ready"
+    },
+    {
+      "id": "d41_foldA_s43_maskon",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "pack": "d4_pack_v2",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 43,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 2,
+        "ignore_mask": true
+      },
+      "status": "ready"
+    },
+    {
       "id": "smoke_m1_quan",
       "machine": "m1_quan",
       "parent": "d1_rfs",

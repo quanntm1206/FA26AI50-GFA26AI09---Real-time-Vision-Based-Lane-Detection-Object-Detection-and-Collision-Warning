@@ -418,3 +418,41 @@ def test_contained_fraction_boundary():
     assert SV.box_fate(0.099, "car") == "drop"
     assert SV.box_fate(0.49, "traffic sign") == "ignore"
     assert SV.box_fate(0.5, "traffic sign") == "label"
+
+
+def test_bicycle_policy_ignore_never_labels_or_drops_bicycle(tmp_path: Path):
+    frame = "pool/bike.jpg"
+    obj_path = tmp_path / "objects.jsonl"
+    teacher_path = tmp_path / "teacher.jsonl"
+    _jsonl(obj_path, [_obj(frame, "A73", "pool", "pool", 0)])
+    _jsonl(teacher_path, [_teacher(frame, [
+        _box("pedestrian", 0.9, [0, 0, 20, 20]),
+        _box("bicycle", 0.8, [0, 0, 40, 80]),
+        _box("bicycle", 0.01, [50, 0, 60, 5]),
+    ])])
+    folds_path = tmp_path / "folds.json"
+    hframes_path = tmp_path / "frames.json"
+    _write(folds_path, json.dumps({"A": [], "B": []}))
+    _write(hframes_path, json.dumps({"frames": {}}))
+    out = tmp_path / "silver"
+    assert SV.main([
+        "--a-root", str(tmp_path / "A"),
+        "--objects", str(obj_path),
+        "--teacher", str(teacher_path),
+        "--folds", str(folds_path),
+        "--human-frames", str(hframes_path),
+        "--bicycle-policy", "ignore",
+        "--out", str(out),
+    ]) == 0
+    stem = SV.frame_stem(frame)
+    labels = [line.split()[0] for line in (out / "labels" / (stem + ".txt")).read_text(encoding="utf-8").splitlines() if line.strip()]
+    assert labels == ["1"]
+    ignore = json.loads((out / "ignore" / (stem + ".json")).read_text(encoding="utf-8"))
+    assert [0.0, 0.0, 40.0, 80.0] in ignore
+    assert [50.0, 0.0, 60.0, 5.0] in ignore
+    summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
+    assert summary["rule_hits"] == {"pedestrian_to_rider": 1, "bicycle_to_motorcycle": 0}
+    assert "bicycle" not in summary["class_histogram"]
+    assert summary["counts"]["dropped_boxes"] == 0
+    assert summary["counts"]["ignore_boxes"] == 2
+    assert summary["args"]["bicycle_policy"] == "ignore"

@@ -11,7 +11,7 @@ Usage:
   python a73_eval_review.py html-proposals --a-root A --proposals proposals.jsonl \
     --objects object_frames.jsonl --queue eval_split.csv --label missed --out-dir D
   python a73_eval_review.py score-model --union eval_union.jsonl --reviews R.json \
-    --preds new_preds.jsonl --model NAME [--frames frames.txt] [--iou 0.5] [--remap on|off] \
+    --preds new_preds.jsonl --model NAME [--frames frames.txt] [--iou 0.5] [--remap on|off|rider-only] \
     --out score.json [--unjudged-out unjudged.jsonl] [--min-conf 0.25] \
     [--auto-mislocalized 0.1] \
     [--unjudged-union page.html.union.jsonl --unjudged-reviews U.json --run-name NAME]
@@ -1012,11 +1012,48 @@ def cmd_html_proposals(
     return 0
 
 
+def class_truth_count(counts: dict | None, label: str) -> int:
+    """Truth objects of ``label``. A ``van`` counts toward every ``VAN_OK`` class."""
+    if not counts:
+        return 0
+    total = int(counts.get(label) or 0)
+    if label in VAN_OK:
+        total += int(counts.get("van") or 0)
+    return total
+
+
+def frame_class_truth(clusters: list[dict], judgments: list, vans: list, added: list[dict], dedup_iou: float) -> dict[str, int]:
+    """Distinct truth objects on one frame, after unjudged-review additions.
+
+    Keys are true classes. ``van`` is its own key (see ``class_truth_count``).
+    Unlabeled ``missed_n`` is not a class and is not included.
+    """
+    truth, groups = _object_groups(clusters, judgments, vans, dedup_iou)
+    counts: dict[str, int] = {}
+
+    def add(label: str) -> None:
+        if not label:
+            return
+        counts[label] = counts.get(label, 0) + 1
+
+    for idxs in groups.values():
+        token = truth[idxs[0]] if idxs else None
+        if token:
+            add(str(token))
+    for obj in added:
+        if obj.get("is_van"):
+            add("van")
+        else:
+            add(str(obj.get("true_class") or ""))
+    return counts
+
+
 def _average_precision(pairs: list[tuple], n_objects: int | None) -> tuple[float, list[dict]]:
     """All-point interpolated AP, same definition as the pooled-review PR bootstrap.
 
-    ``pairs`` are ``(confidence, is_tp)``. When ``n_objects`` is missing or zero, recall is
-    normalised by the model's own true-positive count (per-class curves).
+    ``pairs`` are ``(confidence, is_tp)``. ``n_objects is None`` keeps the legacy
+    per-class curve that normalises recall by the model's own true-positive count.
+    An int, including 0, is the recall denominator (0 truths => AP 0).
     """
     ordered = sorted(pairs, key=lambda item: -float(item[0]))
     if not ordered:
@@ -1028,11 +1065,13 @@ def _average_precision(pairs: list[tuple], n_objects: int | None) -> tuple[float
         tp_cum += 1 if item[1] else 0
         tps.append(tp_cum)
         precision.append(tp_cum / rank)
-    if n_objects:
-        recall = [t / float(n_objects) for t in tps]
-    else:
+    if n_objects is None:
         denom = max(1, tps[-1] if tps else 1)
         recall = [t / float(denom) for t in tps]
+    elif n_objects <= 0:
+        recall = [0.0 for _t in tps]
+    else:
+        recall = [t / float(n_objects) for t in tps]
     envelope = [0.0] * len(precision)
     running = 0.0
     for i in range(len(precision) - 1, -1, -1):
@@ -1294,14 +1333,16 @@ def score_model_document(
     threshold = float(min_conf)
     for ff in list(boxes_by):
         boxes_by[ff] = [box for box in boxes_by[ff] if box["confidence"] >= threshold]
-    if remap == "on":
+    if remap in ("on", "rider-only"):
         remap_fn = _vn_class_remap()
+        bicycle = remap == "on"
         for ff, boxes in list(boxes_by.items()):
-            boxes_by[ff], _stats = remap_fn(boxes)
+            boxes_by[ff], _stats = remap_fn(boxes, bicycle_to_motorcycle=bicycle)
     obj_by = obj_by or {}
     unjudged_reviews = unjudged_reviews or {}
     added_by_frame, fp_by_frame = _unjudged_additions(unjudged_reviews, unjudged_union_rows)
     tp = fp = unjudged_n = auto_mislocalized_n = added_objects_n = 0
+    truth_totals: Counter[str] = Counter()
     auto_thr = None if auto_mislocalized is None else float(auto_mislocalized)
     missed_sum = 0
     object_n = 0
@@ -1417,10 +1458,13 @@ def score_model_document(
             all_pairs.append((conf, is_tp, label))
         if source in per_source:
             per_source[source]["n_obj"] += n_obj
+        frame_truth = frame_class_truth(clusters, judgments, vans, frame_added, iou)
+        truth_totals.update(frame_truth)
         per_frame.append({
             "frame_file": ff,
             "source": source,
             "n_obj": n_obj,
+            "n_obj_by_class": frame_truth,
             "conf": [c for c, _t, _l in frame_recs],
             "tp": [1 if t else 0 for _c, t, _l in frame_recs],
             "fp": [0 if t else 1 for _c, t, _l in frame_recs],
@@ -1431,17 +1475,30 @@ def score_model_document(
     pooled = object_n + missed_sum + added_objects_n
     ap, pr = _average_precision([(c, t) for c, t, _l in all_pairs], pooled)
     per_class_out = {}
-    for label in sorted(per_class):
+    labels = set(per_class)
+    for key, n_key in truth_totals.items():
+        if not n_key:
+            continue
+        if key == "van":
+            labels.update(VAN_OK)
+        else:
+            labels.add(key)
+    for label in sorted(labels):
         st = per_class[label]
         n = st["tp"] + st["fp"]
+        n_truth = class_truth_count(truth_totals, label)
         class_pairs = [(c, t) for c, t, lab in all_pairs if lab == label]
-        class_ap, _pts = _average_precision(class_pairs, None)
+        class_ap, _pts = _average_precision(class_pairs, n_truth)
+        own_ap, _own_pts = _average_precision(class_pairs, None)
         per_class_out[label] = {
             "tp": st["tp"],
             "fp": st["fp"],
+            "fn": max(0, n_truth - st["tp"]),
             "n": n,
+            "n_truth": n_truth,
             "precision": _prec_dict(st["tp"], n),
             "ap": class_ap,
+            "per_class_ap_own_tp_scaled": own_ap,
         }
     per_source_out = {}
     for name, st in per_source.items():
@@ -1789,7 +1846,7 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument("--model", required=True)
         ap.add_argument("--frames", type=Path, default=None)
         ap.add_argument("--iou", type=float, default=0.5)
-        ap.add_argument("--remap", choices=("on", "off"), default="off")
+        ap.add_argument("--remap", choices=("on", "off", "rider-only"), default="off")
         ap.add_argument("--out", type=Path, required=True)
         ap.add_argument("--unjudged-out", type=Path, default=None)
         ap.add_argument("--unjudged-reviews", type=Path, nargs="*", default=None)
