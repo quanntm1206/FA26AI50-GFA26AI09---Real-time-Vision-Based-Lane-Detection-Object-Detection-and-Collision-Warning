@@ -12,12 +12,14 @@ def _containment(inner: list, outer: list) -> float:
     return (ix * iy) / area
 
 
-def vn_class_remap(dets: list[dict]) -> tuple[list[dict], dict]:
+def vn_class_remap(dets: list[dict], *, bicycle_to_motorcycle: bool = True) -> tuple[list[dict], dict]:
     """Return remapped detections for one frame and the two counters.
 
     1. A ``pedestrian`` whose box area is >= 50% inside some original ``motorcycle`` or
        ``bicycle`` box of this same frame becomes ``rider``.
-    2. A ``bicycle`` whose height (y2 - y1) is >= 40 px becomes ``motorcycle``.
+    2. When ``bicycle_to_motorcycle`` is true (the default), a ``bicycle`` whose height
+       (y2 - y1) is >= 40 px becomes ``motorcycle``. False keeps the bicycle label
+       (rider-only: step 1 still sees the original bicycle boxes).
 
     Step 1 reads labels and boxes from the input, before step 2. Every other field is
     kept. Changed detections gain ``remapped_from``. The input list is not mutated.
@@ -35,7 +37,7 @@ def vn_class_remap(dets: list[dict]) -> tuple[list[dict], dict]:
             det["label"] = "rider"
             det["remapped_from"] = "pedestrian"
             n_rider += 1
-        elif label == "bicycle" and float(xyxy[3]) - float(xyxy[1]) >= 40.0:
+        elif bicycle_to_motorcycle and label == "bicycle" and float(xyxy[3]) - float(xyxy[1]) >= 40.0:
             det["label"] = "motorcycle"
             det["remapped_from"] = "bicycle"
             n_moto += 1

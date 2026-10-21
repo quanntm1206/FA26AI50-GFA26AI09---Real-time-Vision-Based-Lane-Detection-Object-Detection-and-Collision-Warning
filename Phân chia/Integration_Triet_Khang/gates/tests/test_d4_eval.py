@@ -382,6 +382,36 @@ def test_decide_calls_fold_ap_with_d4_and_d1_scores(tmp_path: Path, monkeypatch)
     assert calls[before:] == []
 
 
+def test_decide_prints_remap_off_per_class_from_existing_groups(tmp_path: Path, monkeypatch, capsys):
+    calls = _install_fake(monkeypatch)
+    work = tmp_path / "W"
+    work.mkdir()
+    classes = {"pedestrian": 0.1, "rider": 0.2, "motorcycle": 0.5, "bicycle": 0.0, "car": 0.9}
+    off_classes = dict(classes)
+    off_classes["bicycle"] = 0.8
+    (work / "d4_decision_v1.json").write_text(json.dumps({
+        "decision": {"accept": False},
+        "groups": [
+            {"fold": "B", "model": "d4", "mask": "on", "remap": "off", "seeds": [17], "per_class_ap": off_classes},
+            {"fold": "B", "model": "d4", "mask": "on", "remap": "on", "seeds": [17], "per_class_ap": classes},
+        ],
+    }), encoding="utf-8", newline="\n")
+    root = tmp_path / "results"
+    root.mkdir()
+    d1 = tmp_path / "d1_result.json"
+    d1.write_text("{}\n", encoding="utf-8", newline="\n")
+    argv = _common(tmp_path, work)
+    assert d4_eval.main(["decide", *argv, "--results", str(root), "--d1-result", str(d1)]) == 0
+    assert calls == []
+    report = None
+    for line in capsys.readouterr().out.splitlines():
+        if "per_class_ap_remap_off" in line:
+            report = json.loads(line)
+    assert report is not None
+    assert report["per_class_ap_remap_off"][0]["per_class_ap"]["bicycle"] == 0.8
+    assert report["per_class_ap_remap_on"][0]["per_class_ap"]["bicycle"] == 0.0
+
+
 def test_all_stops_before_decide(tmp_path: Path, monkeypatch):
     calls = _install_fake(monkeypatch)
     work = tmp_path / "W"

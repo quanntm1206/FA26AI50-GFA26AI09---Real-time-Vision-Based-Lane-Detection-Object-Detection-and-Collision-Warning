@@ -9,8 +9,8 @@
 # Usage:
 #   run_native.sh --machine m1_quan --pack <extracted d4 pack> --bdd <bdd100k_det_yolo>
 #       --parent <d1 best.pt> --out <results root>
-#       [--job <id>] [--python <venv python>] [--step preflight|run|all]
-#       [--jobs <jobs.json>]
+#       [--job <id>] [--jobs-prefix PREFIX] [--python <venv python>]
+#       [--step preflight|run|all] [--jobs <jobs.json>]
 #
 # --jobs defaults to jobs.json beside this script (optional; tests pass a copy).
 # --python defaults to ~/adas_object_work/.venv/bin/python.
@@ -54,7 +54,7 @@ PY
 )
 
 usage() {
-  echo "usage: run_native.sh --machine m1_quan|m2_friend --pack DIR --bdd DIR --parent WEIGHTS --out DIR [--job ID] [--python PYTHON] [--step preflight|run|all] [--jobs JOBS.json]" >&2
+  echo "usage: run_native.sh --machine m1_quan|m2_friend --pack DIR --bdd DIR --parent WEIGHTS --out DIR [--job ID] [--jobs-prefix PREFIX] [--python PYTHON] [--step preflight|run|all] [--jobs JOBS.json]" >&2
   exit 2
 }
 
@@ -72,6 +72,7 @@ BDD=""
 PARENT=""
 OUT=""
 JOB_FILTER=""
+JOBS_PREFIX=""
 PYTHON="${HOME}/adas_object_work/.venv/bin/python"
 STEP="all"
 JOBS="$HERE/jobs.json"
@@ -84,6 +85,7 @@ while [[ $# -gt 0 ]]; do
     --parent) [[ $# -ge 2 ]] || usage; PARENT=$2; shift 2 ;;
     --out) [[ $# -ge 2 ]] || usage; OUT=$2; shift 2 ;;
     --job) [[ $# -ge 2 ]] || usage; JOB_FILTER=$2; shift 2 ;;
+    --jobs-prefix) [[ $# -ge 2 ]] || usage; JOBS_PREFIX=$2; shift 2 ;;
     --python) [[ $# -ge 2 ]] || usage; PYTHON=$2; shift 2 ;;
     --step) [[ $# -ge 2 ]] || usage; STEP=$2; shift 2 ;;
     --jobs) [[ $# -ge 2 ]] || usage; JOBS=$2; shift 2 ;;
@@ -253,11 +255,11 @@ PY
 }
 
 list_jobs() {
-  "$PY_SYS" - "$JOBS" "$MACHINE" "$JOB_FILTER" <<'PY'
+  "$PY_SYS" - "$JOBS" "$MACHINE" "$JOB_FILTER" "$JOBS_PREFIX" <<'PY'
 import json
 import sys
 
-path, machine, only = sys.argv[1], sys.argv[2], sys.argv[3]
+path, machine, only, prefix = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 with open(path, encoding="utf-8") as handle:
     doc = json.load(handle)
 for job in doc.get("jobs", []):
@@ -267,6 +269,8 @@ for job in doc.get("jobs", []):
     if job_id.startswith("smoke_"):
         continue
     if only and job_id != only:
+        continue
+    if prefix and not job_id.startswith(prefix):
         continue
     status = "" if job.get("status") is None else str(job.get("status"))
     sys.stdout.write(job_id + "\t" + status + "\n")

@@ -10,6 +10,7 @@ Subcommands (each skips outputs that already exist and does not overwrite them):
       [--auto-mislocalized 0.1]
   python d4_eval.py unjudged-page --fold A|B [--min-conf 0.25] [--auto-mislocalized 0.1]
   python d4_eval.py decide  --results <roots...> --d1-result <d1 result.json>
+      (prints the decision, then per-class AP for remap off and remap on)
   python d4_eval.py all     --runs <results root>...   (stops before decide)
 
 A job trained on fold T is scored on the other fold. Predict and score call the
@@ -93,7 +94,7 @@ def _job_mask_seed(job_id: str) -> tuple[str, int]:
 
 
 def _is_d4_result(job_id: str, doc: dict) -> bool:
-    if job_id.startswith("d4_"):
+    if job_id.startswith("d4_") or job_id.startswith("d41_"):
         return True
     if str(doc.get("model") or "") == "d4":
         return True
@@ -314,7 +315,7 @@ def classify_stem(stem: str) -> dict:
         return {
             "kind": "blurred",
             "job": job,
-            "model": "d4",
+            "model": "d41" if job.startswith("d41_") else "d4",
             "fold": test_fold_from_job_id(job),
             "run_name": job + "_blurred",
             "mask": mask,
@@ -336,7 +337,7 @@ def classify_stem(stem: str) -> dict:
     return {
         "kind": "d4",
         "job": stem,
-        "model": "d4",
+        "model": "d41" if stem.startswith("d41_") else "d4",
         "fold": test_fold_from_job_id(stem),
         "run_name": stem,
         "mask": mask,
@@ -365,12 +366,13 @@ def cmd_score(args: argparse.Namespace) -> int:
         raise SystemExit("missing %s; run predict first" % preds_dir)
     union = args.unjudged_union
     extra_reviews = [str(path) for path in (args.unjudged_reviews or [])]
+    remaps = tuple(getattr(args, "remap_modes", None) or ("off", "on"))
     for pred in sorted(preds_dir.glob("*.jsonl")):
         info = classify_stem(pred.stem)
         logged = _logged_frames(args.work, pred)
         frames_list = logged if logged is not None else _frames_path(args.work, info["fold"])
         fold = _fold_of_frames_list(frames_list)
-        for remap in ("off", "on"):
+        for remap in remaps:
             out = args.work / "scores" / ("%s_remap%s.json" % (pred.stem, remap))
             unjudged = None
             if remap == "off":
@@ -535,6 +537,17 @@ def cmd_decide(args: argparse.Namespace) -> int:
     if "decision" not in doc:
         raise SystemExit("%s has no decision block" % out)
     print(json.dumps(doc["decision"], indent=2, ensure_ascii=False))
+    if "per_class_ap_remap_off" in doc:
+        report = {
+            "per_class_ap_remap_off": doc.get("per_class_ap_remap_off") or [],
+            "per_class_ap_remap_on": doc.get("per_class_ap_remap_on") or [],
+        }
+        if "per_class_ap_remap_rider_only" in doc:
+            report["per_class_ap_remap_rider_only"] = doc.get("per_class_ap_remap_rider_only") or []
+    else:
+        import a73_fold_ap as fold_ap
+        report = fold_ap.per_class_report(list(doc.get("groups") or []))
+    print(json.dumps(report, ensure_ascii=False))
     return 0
 
 
@@ -584,6 +597,9 @@ def _add_score_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--unjudged-reviews", type=Path, nargs="*", default=None)
     parser.add_argument("--min-conf", type=float, default=0.0,
                         help="drop model boxes below this confidence before matching")
+    parser.add_argument("--remap", dest="remap_modes", nargs="+",
+                        choices=("off", "on", "rider-only"), default=None,
+                        help="remap modes to score (default: off on)")
     _add_auto_mislocalized(parser)
 
 

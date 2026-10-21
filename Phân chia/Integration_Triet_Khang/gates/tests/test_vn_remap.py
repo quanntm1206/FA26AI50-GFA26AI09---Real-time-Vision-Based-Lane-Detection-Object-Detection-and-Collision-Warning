@@ -82,6 +82,21 @@ def test_runner_off_leaves_labels_unchanged():
     assert stats_on == {"pedestrian_to_rider": 1, "bicycle_to_motorcycle": 1}
 
 
+def test_rider_only_keeps_bicycle_and_still_makes_rider():
+    ped = _box("pedestrian", [0, 0, 20, 20])
+    bike = _box("bicycle", [0, 0, 30, 50])
+    out, stats = vr.vn_class_remap([ped, bike], bicycle_to_motorcycle=False)
+    assert out[0]["label"] == "rider" and out[0]["remapped_from"] == "pedestrian"
+    assert out[1]["label"] == "bicycle" and "remapped_from" not in out[1]
+    assert stats == {"pedestrian_to_rider": 1, "bicycle_to_motorcycle": 0}
+    assert bike["label"] == "bicycle"
+
+    changed, stats_runner = pr.apply_vn_remap([ped, bike], "rider-only")
+    assert changed[0]["label"] == "rider"
+    assert changed[1]["label"] == "bicycle"
+    assert stats_runner == {"pedestrian_to_rider": 1, "bicycle_to_motorcycle": 0}
+
+
 def test_cli_records_vn_remap_flag(tmp_path):
     off = tmp_path / "off.json"
     assert pr.main(["--dummy", "--frames", "5", "--warmup", "1", "--vn-remap", "off", "--out", str(off)]) == 0
@@ -93,3 +108,9 @@ def test_cli_records_vn_remap_flag(tmp_path):
     on = tmp_path / "on.json"
     assert pr.main(["--dummy", "--frames", "5", "--warmup", "1", "--out", str(on)]) == 0
     assert json.loads(on.read_text(encoding="utf-8"))["vn_remap"] == "on"
+
+    rider = tmp_path / "rider.json"
+    assert pr.main(["--dummy", "--frames", "5", "--warmup", "1", "--vn-remap", "rider-only", "--out", str(rider)]) == 0
+    rider_doc = json.loads(rider.read_text(encoding="utf-8"))
+    assert rider_doc["vn_remap"] == "rider-only"
+    assert rider_doc["vn_remap_stats"] == {"pedestrian_to_rider": 0, "bicycle_to_motorcycle": 0}

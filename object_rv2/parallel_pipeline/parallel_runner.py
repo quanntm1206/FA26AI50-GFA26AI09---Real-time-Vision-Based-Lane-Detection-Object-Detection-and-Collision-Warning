@@ -118,16 +118,25 @@ def _vn_class_remap():
     return _VN_REMAP_FN
 
 
-def apply_vn_remap(dets: list[dict], enabled: bool) -> tuple[list[dict], dict]:
+def apply_vn_remap(dets: list[dict], enabled: bool | str = True) -> tuple[list[dict], dict]:
     """Remap one frame of detector boxes before they are treated as detections.
 
-    ``enabled`` False returns copied boxes with labels unchanged and zero stats.
+    ``enabled`` is ``True``/``"on"`` (both steps), ``False``/``"off"`` (labels unchanged),
+    or ``"rider-only"`` (pedestrian->rider only). Off returns copied boxes and zero stats.
     This is the function the object backend calls (no GPU).
     """
     zeros = {"pedestrian_to_rider": 0, "bicycle_to_motorcycle": 0}
-    if not enabled:
+    if enabled is True or enabled == "on":
+        mode = "on"
+    elif enabled is False or enabled == "off":
+        mode = "off"
+    elif enabled == "rider-only":
+        mode = "rider-only"
+    else:
+        raise ValueError("vn remap mode must be on, off, or rider-only")
+    if mode == "off":
         return [dict(d) for d in dets], zeros
-    return _vn_class_remap()(dets)
+    return _vn_class_remap()(dets, bicycle_to_motorcycle=(mode == "on"))
 
 
 def yolo_result_dets(result) -> list[dict]:
@@ -152,7 +161,7 @@ def yolo_backend(
     weights: str,
     device: str,
     *,
-    vn_remap: bool = True,
+    vn_remap: bool | str = True,
     remap_stats: dict | None = None,
 ) -> Backend:
     import numpy as np
@@ -495,8 +504,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--depth-size", default="644x364", help="WxH for --depth-impl direct, multiples of 14")
     ap.add_argument("--allow-cpu-lane", action="store_true", help="permit ONNX CPU fallback (results then not GPU)")
     ap.add_argument("--dummy", action="store_true", help="fake models (lane 8 ms, object 10 ms, depth 25 ms)")
-    ap.add_argument("--vn-remap", choices=("on", "off"), default="on",
-                    help="VN class remap on detector boxes before they are emitted (default on)")
+    ap.add_argument("--vn-remap", choices=("on", "off", "rider-only"), default="on",
+                    help="VN class remap before boxes are emitted (default on). "
+                         "rider-only keeps pedestrian->rider and skips bicycle->motorcycle; use it with D4 weights")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.out.exists():
@@ -504,7 +514,7 @@ def main(argv: list[str] | None = None) -> int:
     every = parse_every(a.every)
 
     remap_stats = {"pedestrian_to_rider": 0, "bicycle_to_motorcycle": 0}
-    vn_on = a.vn_remap == "on"
+    vn_mode = a.vn_remap
     if a.dummy:
         backends = [dummy_backend("lane", 8), dummy_backend("object", 10), dummy_backend("depth", 25)]
     else:
@@ -512,7 +522,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit("--lane-onnx and --yolo are required unless --dummy")
         dw, dh = (int(v) for v in a.depth_size.lower().split("x"))
         backends = [lane_backend(a.lane_onnx, ["CUDAExecutionProvider", "CPUExecutionProvider"], not a.allow_cpu_lane),
-                    yolo_backend(a.yolo, a.device, vn_remap=vn_on, remap_stats=remap_stats),
+                    yolo_backend(a.yolo, a.device, vn_remap=vn_mode, remap_stats=remap_stats),
                     depth_backend(a.depth, a.device, a.depth_impl, (dw, dh))]
     unknown = set(every) - {b.name for b in backends}
     if unknown:

@@ -15,6 +15,10 @@ mAP50-95 is >= D1 - 0.005. A fold with no D4-versus-D1 pair is named in ``pendin
 and the rule does not accept. Mask-off versus D1 and mask-on versus mask-off are paired
 the same way. A same-settings file with a top-level ``mAP50_95`` and no model tag counts
 as the D1 BDD value.
+
+Per-class AP is stored on every remap group. The written report and stdout also print
+``per_class_ap_remap_off`` beside ``per_class_ap_remap_on``. The accept rule stays on
+remap on.
 """
 from __future__ import annotations
 
@@ -56,7 +60,14 @@ def _require_score_model(scores: list[tuple[dict, Path]]) -> None:
         )
 
 
-def _ap(frames: list[dict], cls: str | None = None) -> float:
+def _class_truth_denom(frames: list[dict], cls: str) -> int | None:
+    """Sum of per-frame truth counts. ``None`` when a frame still lacks ``n_obj_by_class``."""
+    if any(not isinstance(fr.get("n_obj_by_class"), dict) for fr in frames):
+        return None
+    return sum(ER.class_truth_count(fr.get("n_obj_by_class"), cls) for fr in frames)
+
+
+def _ap(frames: list[dict], cls: str | None = None, *, own_tp_scaled: bool = False) -> float:
     pairs: list[tuple] = []
     n_obj = 0
     for fr in frames:
@@ -71,7 +82,13 @@ def _ap(frames: list[dict], cls: str | None = None) -> float:
                 continue
             is_tp = bool(tps[i]) if i < len(tps) else False
             pairs.append((float(conf), is_tp))
-    ap, _points = ER._average_precision(pairs, None if cls is not None else n_obj)
+    if cls is None:
+        denom: int | None = n_obj
+    elif own_tp_scaled:
+        denom = None
+    else:
+        denom = _class_truth_denom(frames, cls)
+    ap, _points = ER._average_precision(pairs, denom)
     return float(ap)
 
 
@@ -104,7 +121,8 @@ def _boot_mean(aligned_seeds: list[list[dict]], rng: np.random.Generator, draws:
 
 
 def _boot_diff(
-    left: list[list[dict]], right: list[list[dict]], rng: np.random.Generator, draws: int
+    left: list[list[dict]], right: list[list[dict]], rng: np.random.Generator, draws: int,
+    cls: str | None = None,
 ) -> dict:
     aligned = _align(list(left) + list(right))
     n_left = len(left)
@@ -116,8 +134,8 @@ def _boot_diff(
     diffs = []
     for _ in range(draws):
         sample = rng.choice(idx, size=n, replace=True)
-        l_ap = float(np.mean([_ap([frames[i] for i in sample]) for frames in left_a]))
-        r_ap = float(np.mean([_ap([frames[i] for i in sample]) for frames in right_a]))
+        l_ap = float(np.mean([_ap([frames[i] for i in sample], cls) for frames in left_a]))
+        r_ap = float(np.mean([_ap([frames[i] for i in sample], cls) for frames in right_a]))
         diffs.append(l_ap - r_ap)
     ci = _ci(diffs)
     return {
@@ -216,6 +234,30 @@ def _pick(groups: list[dict], fold: str, mask: str, role: str, remap: str | None
     return found[0]
 
 
+def per_class_report(groups: list[dict]) -> dict:
+    """Per-class AP for remap off, on, and rider-only. Off and on are always present."""
+    rows: dict[str, list] = {"off": [], "on": [], "rider-only": []}
+    for group in groups:
+        remap = group.get("remap")
+        if remap not in rows:
+            continue
+        row = {
+            "fold": group.get("fold"),
+            "model": group.get("model"),
+            "mask": group.get("mask"),
+            "seeds": list(group.get("seeds") or []),
+            "per_class_ap": dict(group.get("per_class_ap") or {}),
+        }
+        if group.get("per_class_ap_own_tp_scaled"):
+            row["per_class_ap_own_tp_scaled"] = dict(group["per_class_ap_own_tp_scaled"])
+        rows[remap].append(row)
+    return {
+        "per_class_ap_remap_off": rows["off"],
+        "per_class_ap_remap_on": rows["on"],
+        "per_class_ap_remap_rider_only": rows["rider-only"],
+    }
+
+
 def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootstrap: int, seed: int, results: list[dict]) -> dict:
     _require_score_model(scores)
     buckets: dict[tuple, list] = {}
@@ -243,8 +285,13 @@ def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootst
         std_ap = float(np.std(np.asarray(aps, dtype=float))) if aps else None
         boot = _boot_mean(aligned, rng_groups, bootstrap) if aligned and aligned[0] else []
         per_class = {}
+        per_class_own = {}
         for cls in CLASSES:
             per_class[cls] = float(np.mean([_ap(frames, cls) for frames in seed_frames])) if seed_frames else None
+            per_class_own[cls] = (
+                float(np.mean([_ap(frames, cls, own_tp_scaled=True) for frames in seed_frames]))
+                if seed_frames else None
+            )
         by_source = {}
         for src in SOURCES:
             vals = []
@@ -260,6 +307,7 @@ def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootst
             "ap_seed_std": std_ap,
             "ap_ci95": _ci(boot) if boot else [None, None],
             "per_class_ap": per_class,
+            "per_class_ap_own_tp_scaled": per_class_own,
             "ap_by_source": by_source,
             "_seeds_frames": seed_frames,
         })
@@ -334,6 +382,7 @@ def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootst
         item = dict(group)
         item.pop("_seeds_frames", None)
         public.append(item)
+    classes = per_class_report(public)
     return {
         "schema": "a73-fold-ap-v1",
         "scoring_method": "score-model",
@@ -341,8 +390,136 @@ def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootst
         "bootstrap": bootstrap,
         "seed": seed,
         "groups": public,
+        "per_class_ap_remap_off": classes["per_class_ap_remap_off"],
+        "per_class_ap_remap_on": classes["per_class_ap_remap_on"],
+        "per_class_ap_remap_rider_only": classes["per_class_ap_remap_rider_only"],
         "decision": decision,
         "skipped": skipped,
+    }
+
+
+def _bicycle_tp(frames: list[dict]) -> int:
+    total = 0
+    for fr in frames:
+        for lab, flag in zip(fr.get("label") or [], fr.get("tp") or []):
+            if lab == "bicycle" and flag:
+                total += 1
+    return total
+
+
+def _mean_or_none(values: list) -> float | None:
+    if not values or any(value is None for value in values):
+        return None
+    return float(np.mean(values))
+
+
+def bicycle_summary(frames_list: list[list[dict]]) -> dict:
+    tps: list[int] = []
+    fns: list[int | None] = []
+    truths: list[int | None] = []
+    for frames in frames_list:
+        tp = _bicycle_tp(frames)
+        n_truth = _class_truth_denom(frames, "bicycle")
+        tps.append(tp)
+        truths.append(n_truth)
+        fns.append(None if n_truth is None else max(0, int(n_truth) - tp))
+    return {
+        "tp_mean": _mean_or_none(tps),
+        "fn_mean": _mean_or_none(fns),
+        "n_truth_mean": _mean_or_none(truths),
+    }
+
+
+def _boot_bicycle_diff(
+    left: list[list[dict]], right: list[list[dict]], rng: np.random.Generator, draws: int
+) -> dict:
+    aligned = _align(list(left) + list(right))
+    n_left = len(left)
+    left_a, right_a = aligned[:n_left], aligned[n_left:]
+    empty = {"mean": None, "ci95": [None, None]}
+    if not left_a or not left_a[0]:
+        return {"tp": empty, "fn": empty}
+    n = len(left_a[0])
+    idx = np.arange(n)
+    tp_diffs: list[float] = []
+    fn_diffs: list[float] = []
+
+    def side(groups: list[list[dict]], sample) -> tuple[float, float]:
+        tps = []
+        fns = []
+        for frames in groups:
+            sampled = [frames[i] for i in sample]
+            tp = _bicycle_tp(sampled)
+            denom = _class_truth_denom(sampled, "bicycle")
+            tps.append(tp)
+            fns.append(0 if denom is None else max(0, int(denom) - tp))
+        return float(np.mean(tps)), float(np.mean(fns))
+
+    for _ in range(draws):
+        sample = rng.choice(idx, size=n, replace=True)
+        left_tp, left_fn = side(left_a, sample)
+        right_tp, right_fn = side(right_a, sample)
+        tp_diffs.append(left_tp - right_tp)
+        fn_diffs.append(left_fn - right_fn)
+
+    def pack(diffs: list[float]) -> dict:
+        return {"mean": float(np.mean(diffs)), "ci95": _ci(diffs)}
+
+    return {"tp": pack(tp_diffs), "fn": pack(fn_diffs)}
+
+
+def paired_series_report(
+    tagged_docs: list[dict],
+    *,
+    left: str,
+    rights: list[str],
+    bootstrap: int,
+    seed: int,
+    classes: tuple[str, ...] = CLASSES,
+) -> dict:
+    """Corrected per-class AP and bicycle TP/FN, with paired bootstrap CIs of left minus each right."""
+    buckets: dict[str, list] = {}
+    for doc in tagged_docs:
+        key = str(doc["tag"])
+        buckets.setdefault(key, []).append((int(doc.get("seed") or 0), list(doc.get("per_frame") or [])))
+    series: dict[str, list[list[dict]]] = {}
+    for key, items in buckets.items():
+        items.sort(key=lambda item: item[0])
+        series[key] = [frames for _seed_i, frames in items]
+    left_frames = series.get(left) or []
+
+    def ap_mean(frames_list: list[list[dict]], cls: str | None = None) -> float | None:
+        if not frames_list:
+            return None
+        return float(np.mean([_ap(frames, cls) for frames in frames_list]))
+
+    overall = {left: {"ap": ap_mean(left_frames)}}
+    bicycle = {left: bicycle_summary(left_frames)}
+    per_class = {cls: {left: {"ap": ap_mean(left_frames, cls)}} for cls in classes}
+    for index, right in enumerate(rights):
+        right_frames = series.get(right) or []
+        rng = np.random.default_rng(seed + index * 1009)
+        overall[right] = {
+            "ap": ap_mean(right_frames),
+            "left_minus_right": _boot_diff(left_frames, right_frames, rng, bootstrap),
+        }
+        rng_bike = np.random.default_rng(seed + index * 1009 + 17)
+        bicycle[right] = {
+            **bicycle_summary(right_frames),
+            "left_minus_right": _boot_bicycle_diff(left_frames, right_frames, rng_bike, bootstrap),
+        }
+        for cls_i, cls in enumerate(classes):
+            rng_cls = np.random.default_rng(seed + 50 + index * 1009 + cls_i)
+            per_class[cls][right] = {
+                "ap": ap_mean(right_frames, cls),
+                "left_minus_right": _boot_diff(left_frames, right_frames, rng_cls, bootstrap, cls=cls),
+            }
+    return {
+        "left": left,
+        "note": "With D4 weights use rider-only (pedestrian->rider kept, bicycle->motorcycle off).",
+        "overall": overall,
+        "per_class": per_class,
+        "bicycle": bicycle,
     }
 
 
@@ -372,6 +549,7 @@ def main(argv: list[str] | None = None) -> int:
     partial.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     partial.replace(args.out)
     print(json.dumps({"wrote": str(args.out), "accept": doc["decision"]["accept"]}))
+    print(json.dumps(per_class_report(doc["groups"]), ensure_ascii=False))
     return 0
 
 

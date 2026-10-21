@@ -4,7 +4,7 @@ Usage:
   python a73_silver_v3.py --a-root A --objects objects_v2/object_frames.jsonl
       --teacher teacher.jsonl --guard-seconds 60
       --folds human_pack_v1/folds.json --human-frames human_pack_v1/frames.json
-      --out S3
+      --out S3 [--bicycle-policy remap|ignore]
 
 ``--folds`` and ``--human-frames`` supply the fold of every eval group and frame.
 Without them, cross-session eval neighbours cannot be tied to a fold. Embargo
@@ -97,13 +97,17 @@ def box_height(xyxy: list[float]) -> float:
     return float(xyxy[3]) - float(xyxy[1])
 
 
-def apply_vn_rules(boxes: list[dict]) -> tuple[list[dict], dict[str, int]]:
+def apply_vn_rules(boxes: list[dict], *, bicycle_policy: str = "remap") -> tuple[list[dict], dict[str, int]]:
     """Copy ``boxes`` and apply the pool-review rules before any confidence cut.
 
     A pedestrian whose area is >= 50% inside some motorcycle or bicycle box of the
-    same frame becomes ``rider``. A bicycle whose height is >= 40 px becomes
-    ``motorcycle``. Host boxes are matched on the original labels.
+    same frame becomes ``rider``. Host boxes are matched on the original labels.
+    ``bicycle_policy=remap`` (default) turns a bicycle of height >= 40 px into
+    ``motorcycle``. ``ignore`` turns every original bicycle into an ignore box
+    after the rider step, at any confidence, and does not remap it to motorcycle.
     """
+    if bicycle_policy not in ("remap", "ignore"):
+        raise ValueError("bicycle_policy must be remap or ignore")
     copied = []
     for box in boxes:
         xyxy = [float(v) for v in box["xyxy"][:4]]
@@ -121,10 +125,15 @@ def apply_vn_rules(boxes: list[dict]) -> tuple[list[dict], dict[str, int]]:
         if any(contained_fraction(box["xyxy"], host) >= RIDER_INSIDE for host in hosts):
             box["label"] = "rider"
             hits["pedestrian_to_rider"] += 1
-    for box in copied:
-        if box["original_label"] == "bicycle" and box_height(box["xyxy"]) >= BICYCLE_MIN_HEIGHT:
-            box["label"] = "motorcycle"
-            hits["bicycle_to_motorcycle"] += 1
+    if bicycle_policy == "ignore":
+        for box in copied:
+            if box["original_label"] == "bicycle":
+                box["bicycle_ignore"] = True
+    else:
+        for box in copied:
+            if box["original_label"] == "bicycle" and box_height(box["xyxy"]) >= BICYCLE_MIN_HEIGHT:
+                box["label"] = "motorcycle"
+                hits["bicycle_to_motorcycle"] += 1
     return copied, hits
 
 
@@ -338,7 +347,10 @@ def build_silver_v3(
     guard_seconds: float = 60.0,
     folds_path: Path | None = None,
     human_frames_path: Path | None = None,
+    bicycle_policy: str = "remap",
 ) -> dict:
+    if bicycle_policy not in ("remap", "ignore"):
+        raise ValueError("bicycle_policy must be remap or ignore")
     out = Path(out)
     refuse_overwrite(out)
     rows = _load_jsonl(objects_path)
@@ -390,13 +402,17 @@ def build_silver_v3(
         teacher = teacher_by.get(frame_file) or {}
         wh = _image_wh(row if row.get("image_wh") else teacher, frame_file)
         raw_boxes = list(((teacher.get("models") or {}).get("teacher")) or [])
-        ruled, hits = apply_vn_rules(raw_boxes)
+        ruled, hits = apply_vn_rules(raw_boxes, bicycle_policy=bicycle_policy)
         rule_hits["pedestrian_to_rider"] += hits["pedestrian_to_rider"]
         rule_hits["bicycle_to_motorcycle"] += hits["bicycle_to_motorcycle"]
         label_lines: list[str] = []
         ignore: list[list[float]] = []
         for box in ruled:
             label = box["label"]
+            if box.get("bicycle_ignore"):
+                ignore.append([float(v) for v in box["xyxy"]])
+                n_ignore += 1
+                continue
             fate = box_fate(box["confidence"], label)
             if fate == "drop" or label not in BDD_10:
                 n_drop += 1
@@ -462,6 +478,7 @@ def build_silver_v3(
             "folds": None if folds_path is None else str(folds_path),
             "human_frames": None if human_frames_path is None else str(human_frames_path),
             "out": str(out),
+            "bicycle_policy": bicycle_policy,
         },
         "inputs_sha256": {
             "objects": file_sha256(objects_path),
@@ -486,6 +503,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--folds", type=Path, required=True, help="human_pack folds.json (leakage exclusion; required)")
     parser.add_argument("--human-frames", type=Path, required=True, help="human_pack frames.json (required)")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--bicycle-policy", choices=("remap", "ignore"), default="remap")
     args = parser.parse_args(argv)
     build_silver_v3(
         args.a_root,
@@ -495,6 +513,7 @@ def main(argv: list[str] | None = None) -> int:
         args.guard_seconds,
         args.folds,
         args.human_frames,
+        args.bicycle_policy,
     )
     return 0
 
