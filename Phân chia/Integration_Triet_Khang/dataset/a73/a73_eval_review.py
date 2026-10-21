@@ -91,6 +91,7 @@ def load_jsonl(path: Path) -> list[dict]:
 
 def write_jsonl(path: Path, rows: list[dict]) -> None:
     refuse_overwrite(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
     partial = Path(str(path) + ".partial")
     with partial.open("w", encoding="utf-8", newline="\n") as fh:
         for row in rows:

@@ -32,7 +32,10 @@ def _sh_quote(text: str) -> str:
 
 def _posix(path: Path) -> str:
     # bash.exe on Windows drops arguments after -c, so the path is inlined.
+    # Inside WSL the path is already posix; wslpath -u would prefix /mnt again.
     raw = str(path.resolve())
+    if raw.startswith("/"):
+        return raw
     for tool in ("wslpath", "cygpath"):
         proc = subprocess.run(
             ["bash", "-c", tool + " -u " + _sh_quote(raw)],
@@ -156,6 +159,16 @@ def _train_calls(log: str) -> list[list[str]]:
         if parts and parts[0] == "CALL" and any(part.endswith("train_d4.py") for part in parts):
             calls.append(parts[1:])
     return calls
+
+
+def test_posix_leaves_linux_path_unchanged():
+    raw = Path("/mnt/e/example-not-created")
+    resolved = str(raw.resolve())
+    if not resolved.startswith("/"):
+        pytest.skip("not a posix host")
+    got = _posix(raw)
+    assert got == resolved
+    assert "/mnt/e/mnt/" not in got
 
 
 def test_run_native_sh_contract():
