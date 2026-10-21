@@ -1138,16 +1138,6 @@ def _xyxy_close(a: list[float], b: list[float], tol: float = 0.01) -> bool:
     return all(abs(float(x) - float(y)) <= tol for x, y in zip(a, b))
 
 
-def _unjudged_union_index(rows: list[dict] | None) -> dict[str, list[dict]]:
-    by_frame: dict[str, list[dict]] = {}
-    for row in rows or []:
-        ff = str(row.get("frame_file") or "")
-        if not ff:
-            continue
-        by_frame.setdefault(ff, []).extend(list(row.get("clusters") or []))
-    return by_frame
-
-
 def _verdict_for_uj(entry: dict, uj_id: str) -> tuple[str, bool] | None:
     ids = [str(item) for item in (entry.get("uj_ids") or [])]
     if not uj_id or uj_id not in ids:
@@ -1161,43 +1151,110 @@ def _verdict_for_uj(entry: dict, uj_id: str) -> tuple[str, bool] | None:
     return str(boxes[index]), is_van
 
 
-def _apply_unjudged_reviews(
-    frame_file: str,
-    unmatched: list[dict],
-    reviews: dict[str, dict],
-    union_by_frame: dict[str, list[dict]] | None = None,
-    run_name: str | None = None,
-) -> tuple[list[tuple[dict, bool]], list[dict]]:
-    """Judge unmatched boxes by unjudged-union membership, not by list index.
+def _run_member_xyxy(cluster: dict, run_name: str | None) -> list[float] | None:
+    if not run_name:
+        return None
+    member = (cluster.get("members") or {}).get(run_name)
+    if not isinstance(member, dict):
+        return None
+    xy = member.get("xyxy") or []
+    if len(xy) != 4:
+        return None
+    return [float(v) for v in xy]
 
-    A box matches a cluster when ``members[run_name].xyxy`` equals the box within 0.01 px.
-    The verdict is the export box whose ``uj_ids`` entry equals that cluster. Anything else
-    stays unjudged.
+
+def _unjudged_additions(
+    reviews: dict[str, dict],
+    union_rows: list[dict] | None,
+) -> tuple[dict[str, list[dict]], dict[str, dict[str, list[list[float]]]]]:
+    """Ground truth the pooled review missed, plus per-run false-positive boxes.
+
+    A ``correct`` or ``wrong_class`` cluster is one real object, even when several
+    runs contributed a box. Every ``drawn`` box is another object unless it overlaps
+    an added object at IoU 0.5. ``false_positive`` and ``duplicate`` are not objects;
+    those boxes are false positives only for the runs that produced them.
     """
-    entry = reviews.get(frame_file)
-    if not entry or not entry.get("done") or not unmatched or not run_name:
-        return [], list(unmatched)
-    clusters = list((union_by_frame or {}).get(frame_file) or [])
-    judged: list[tuple[dict, bool]] = []
-    still: list[dict] = []
-    for box in unmatched:
-        found = None
-        for cl in clusters:
-            member = (cl.get("members") or {}).get(run_name)
-            if isinstance(member, dict) and _xyxy_close(box["xyxy"], member.get("xyxy") or []):
-                found = cl
-                break
-        if found is None:
-            still.append(box)
+    added: dict[str, list[dict]] = {}
+    fp_boxes: dict[str, dict[str, list[list[float]]]] = {}
+    for row in union_rows or []:
+        ff = str(row.get("frame_file") or "")
+        entry = reviews.get(ff) or {}
+        if not ff or not entry.get("done"):
             continue
-        verdict = _verdict_for_uj(entry, str(found.get("uj_id") or ""))
-        if verdict is None:
-            still.append(box)
+        for cl in row.get("clusters") or []:
+            verdict = _verdict_for_uj(entry, str(cl.get("uj_id") or ""))
+            if verdict is None:
+                continue
+            text, is_van = verdict
+            is_obj, true_class = _truth_from_verdict(text, str(cl.get("label") or ""))
+            xy = _object_xyxy(cl)
+            if is_obj and true_class and xy is not None:
+                added.setdefault(ff, []).append({
+                    "xyxy": xy,
+                    "true_class": true_class,
+                    "is_van": is_van,
+                    "members": cl.get("members") or {},
+                })
+                continue
+            if text not in ("false_positive", "duplicate") or xy is None:
+                continue
+            for run_name, member in (cl.get("members") or {}).items():
+                member_xy = member.get("xyxy") if isinstance(member, dict) else None
+                if not member_xy or len(member_xy) != 4:
+                    continue
+                fp_boxes.setdefault(ff, {}).setdefault(str(run_name), []).append(
+                    [float(v) for v in member_xy]
+                )
+    for ff, entry in reviews.items():
+        if not isinstance(entry, dict):
             continue
-        text, is_van = verdict
-        _kind, is_tp = _judge_box(box["label"], text, is_van, str(found.get("label") or ""))
-        judged.append((box, is_tp))
-    return judged, still
+        existing = [obj["xyxy"] for obj in added.get(ff, [])]
+        for drawn in entry.get("drawn") or []:
+            if not isinstance(drawn, dict):
+                continue
+            xy = _object_xyxy(drawn)
+            if xy is None:
+                continue
+            if any(iou_xyxy(xy, prev) >= 0.5 for prev in existing):
+                continue
+            is_van = bool(drawn.get("van"))
+            label = str(drawn.get("label") or "")
+            if is_van and not label:
+                label = "car"
+            if not label:
+                continue
+            added.setdefault(ff, []).append({
+                "xyxy": xy,
+                "true_class": label,
+                "is_van": is_van,
+                "members": {},
+            })
+            existing.append(xy)
+    return added, fp_boxes
+
+
+def _match_added_objects(boxes: list[dict], objects: list[dict]) -> dict[int, int]:
+    """Greedy IoU match. A box is a TP only when IoU >= 0.5 and ``_member_is_tp`` accepts it."""
+    order = sorted(range(len(boxes)), key=lambda i: (-float(boxes[i]["confidence"]), i))
+    claimed: set[int] = set()
+    assigned: dict[int, int] = {}
+    for bi in order:
+        box = boxes[bi]
+        best_j = None
+        best_ov = 0.5
+        for j, obj in enumerate(objects):
+            if j in claimed:
+                continue
+            if not _member_is_tp(box["label"], obj["true_class"], bool(obj["is_van"])):
+                continue
+            ov = iou_xyxy(box["xyxy"], obj["xyxy"])
+            if ov >= 0.5 and (best_j is None or ov > best_ov):
+                best_j = j
+                best_ov = ov
+        if best_j is not None:
+            claimed.add(best_j)
+            assigned[bi] = best_j
+    return assigned
 
 
 def score_model_document(
@@ -1225,6 +1282,13 @@ def score_model_document(
     true-object box of the frame is >= that value, or whose centre lies inside such
     a box, is an FP with reason ``mislocalized`` and leaves the unjudged bucket.
     ``None`` leaves that rule off.
+
+    ``correct`` / ``wrong_class`` boxes in ``unjudged_reviews``, and every drawn box
+    in that export, are real objects added to this frame for every model. They raise
+    the recall denominator (``added_objects``). A box with IoU >= 0.5 that passes
+    ``_member_is_tp`` is a TP; a model with no such box takes a false negative.
+    ``false_positive`` / ``duplicate`` boxes are FP only for the run that produced them.
+    One union cluster is one object.
     """
     boxes_by, pred_source = _boxes_for_model(pred_rows, model)
     threshold = float(min_conf)
@@ -1236,8 +1300,8 @@ def score_model_document(
             boxes_by[ff], _stats = remap_fn(boxes)
     obj_by = obj_by or {}
     unjudged_reviews = unjudged_reviews or {}
-    uj_by_frame = _unjudged_union_index(unjudged_union_rows)
-    tp = fp = unjudged_n = auto_mislocalized_n = 0
+    added_by_frame, fp_by_frame = _unjudged_additions(unjudged_reviews, unjudged_union_rows)
+    tp = fp = unjudged_n = auto_mislocalized_n = added_objects_n = 0
     auto_thr = None if auto_mislocalized is None else float(auto_mislocalized)
     missed_sum = 0
     object_n = 0
@@ -1262,9 +1326,12 @@ def score_model_document(
         vans = list(entry.get("van") or [])
         _demoted, n_objects = _dedup_objects(clusters, judgments, vans, iou)
         missed = int(entry.get("missed_n") or 0)
-        n_obj = n_objects + missed
+        frame_added = list(added_by_frame.get(ff) or [])
+        n_added = len(frame_added)
+        n_obj = n_objects + missed + n_added
         object_n += n_objects
         missed_sum += missed
+        added_objects_n += n_added
         _truth, groups = _object_groups(clusters, judgments, vans, iou)
         group_of: dict[int, int] = {}
         for gid, idxs in groups.items():
@@ -1294,12 +1361,33 @@ def score_model_document(
             if is_tp and gid is not None:
                 claimed_tp.add(gid)
             frame_recs.append((float(box["confidence"]), is_tp, box["label"]))
-        extra, still = _apply_unjudged_reviews(
-            ff, unmatched, unjudged_reviews, uj_by_frame, run_name,
-        )
-        for box, is_tp in extra:
-            frame_recs.append((float(box["confidence"]), is_tp, box["label"]))
+        fp_xys = list((fp_by_frame.get(ff) or {}).get(run_name or "") or [])
+        pending: list[dict] = []
+        for box in unmatched:
+            if any(_xyxy_close(box["xyxy"], xy) for xy in fp_xys):
+                frame_recs.append((float(box["confidence"]), False, box["label"]))
+                continue
+            pending.append(box)
+        assigned_added = _match_added_objects(pending, frame_added)
+        still = []
+        for bi, box in enumerate(pending):
+            if bi in assigned_added:
+                frame_recs.append((float(box["confidence"]), True, box["label"]))
+                continue
+            member_xy = None
+            judged_member = False
+            for obj in frame_added:
+                member_xy = _run_member_xyxy(obj, run_name)
+                if member_xy is not None and _xyxy_close(box["xyxy"], member_xy):
+                    judged_member = True
+                    break
+            if judged_member:
+                frame_recs.append((float(box["confidence"]), False, box["label"]))
+                continue
+            still.append(box)
         context = _context_objects(clusters, entry, iou)
+        for obj in frame_added:
+            context.append({"xyxy": list(obj["xyxy"]), "label": obj["true_class"]})
         for box in still:
             if auto_thr is not None and _mislocalized_against(box["xyxy"], context, auto_thr):
                 frame_recs.append((float(box["confidence"]), False, box["label"]))
@@ -1340,7 +1428,7 @@ def score_model_document(
         })
 
     judged_n = tp + fp
-    pooled = object_n + missed_sum
+    pooled = object_n + missed_sum + added_objects_n
     ap, pr = _average_precision([(c, t) for c, t, _l in all_pairs], pooled)
     per_class_out = {}
     for label in sorted(per_class):
@@ -1384,6 +1472,7 @@ def score_model_document(
         "recall": (tp / pooled) if pooled else None,
         "object_count": object_n,
         "missed_n": missed_sum,
+        "added_objects": added_objects_n,
         "pooled_object_count": pooled,
         "per_class": per_class_out,
         "per_source": per_source_out,
@@ -1446,6 +1535,7 @@ def cmd_score_model(
         "fp": doc["fp"],
         "unjudged": doc["unjudged"],
         "auto_mislocalized": doc["auto_mislocalized"],
+        "added_objects": doc["added_objects"],
         "ap": doc["ap"],
     }))
     return 0
