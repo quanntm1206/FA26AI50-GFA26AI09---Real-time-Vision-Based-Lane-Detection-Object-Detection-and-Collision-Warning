@@ -780,3 +780,26 @@ def test_fold_b_only_pending_fold_a_uses_remap_on_and_same_settings_bdd(tmp_path
     gap = decision["paired_mask_on_minus_mask_off"]["B"]
     assert gap["ci95"][0] > 0
     assert decision["paired_d4_minus_d1remap"]["A"]["mean"] is None
+
+
+def test_fold_ap_prints_remap_off_per_class_ap(tmp_path, capsys):
+    bike = [_frame("a.jpg", True, label="bicycle")]
+    car = [_frame("a.jpg", True, label="car")]
+    off = tmp_path / "off.json"
+    on = tmp_path / "on.json"
+    _write_score(off, _score_doc("B", "d4", "on", 17, bike, "off"))
+    _write_score(on, _score_doc("B", "d4", "on", 17, car, "on"))
+    out = tmp_path / "fold.json"
+    assert FA.main([
+        "--scores", str(off), str(on),
+        "--bootstrap", "20", "--seed", "17", "--out", str(out),
+    ]) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    off_rows = doc["per_class_ap_remap_off"]
+    on_rows = doc["per_class_ap_remap_on"]
+    assert len(off_rows) == 1 and off_rows[0]["per_class_ap"]["bicycle"] == 1.0
+    assert len(on_rows) == 1 and on_rows[0]["per_class_ap"]["bicycle"] == 0.0
+    printed = [json.loads(line) for line in capsys.readouterr().out.splitlines() if line.startswith("{")]
+    report = next(item for item in printed if "per_class_ap_remap_off" in item)
+    assert report["per_class_ap_remap_off"][0]["per_class_ap"]["bicycle"] == 1.0
+    assert report["per_class_ap_remap_on"][0]["per_class_ap"]["bicycle"] == 0.0

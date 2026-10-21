@@ -15,6 +15,10 @@ mAP50-95 is >= D1 - 0.005. A fold with no D4-versus-D1 pair is named in ``pendin
 and the rule does not accept. Mask-off versus D1 and mask-on versus mask-off are paired
 the same way. A same-settings file with a top-level ``mAP50_95`` and no model tag counts
 as the D1 BDD value.
+
+Per-class AP is stored on every remap group. The written report and stdout also print
+``per_class_ap_remap_off`` beside ``per_class_ap_remap_on``. The accept rule stays on
+remap on.
 """
 from __future__ import annotations
 
@@ -216,6 +220,26 @@ def _pick(groups: list[dict], fold: str, mask: str, role: str, remap: str | None
     return found[0]
 
 
+def per_class_report(groups: list[dict]) -> dict:
+    """Per-class AP for remap off and remap on. Off is always present, including when empty."""
+    rows: dict[str, list] = {"off": [], "on": []}
+    for group in groups:
+        remap = group.get("remap")
+        if remap not in rows:
+            continue
+        rows[remap].append({
+            "fold": group.get("fold"),
+            "model": group.get("model"),
+            "mask": group.get("mask"),
+            "seeds": list(group.get("seeds") or []),
+            "per_class_ap": dict(group.get("per_class_ap") or {}),
+        })
+    return {
+        "per_class_ap_remap_off": rows["off"],
+        "per_class_ap_remap_on": rows["on"],
+    }
+
+
 def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootstrap: int, seed: int, results: list[dict]) -> dict:
     _require_score_model(scores)
     buckets: dict[tuple, list] = {}
@@ -334,6 +358,7 @@ def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootst
         item = dict(group)
         item.pop("_seeds_frames", None)
         public.append(item)
+    classes = per_class_report(public)
     return {
         "schema": "a73-fold-ap-v1",
         "scoring_method": "score-model",
@@ -341,6 +366,8 @@ def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootst
         "bootstrap": bootstrap,
         "seed": seed,
         "groups": public,
+        "per_class_ap_remap_off": classes["per_class_ap_remap_off"],
+        "per_class_ap_remap_on": classes["per_class_ap_remap_on"],
         "decision": decision,
         "skipped": skipped,
     }
@@ -372,6 +399,7 @@ def main(argv: list[str] | None = None) -> int:
     partial.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     partial.replace(args.out)
     print(json.dumps({"wrote": str(args.out), "accept": doc["decision"]["accept"]}))
+    print(json.dumps(per_class_report(doc["groups"]), ensure_ascii=False))
     return 0
 
 

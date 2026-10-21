@@ -10,6 +10,7 @@ Subcommands (each skips outputs that already exist and does not overwrite them):
       [--auto-mislocalized 0.1]
   python d4_eval.py unjudged-page --fold A|B [--min-conf 0.25] [--auto-mislocalized 0.1]
   python d4_eval.py decide  --results <roots...> --d1-result <d1 result.json>
+      (prints the decision, then per-class AP for remap off and remap on)
   python d4_eval.py all     --runs <results root>...   (stops before decide)
 
 A job trained on fold T is scored on the other fold. Predict and score call the
@@ -535,6 +536,15 @@ def cmd_decide(args: argparse.Namespace) -> int:
     if "decision" not in doc:
         raise SystemExit("%s has no decision block" % out)
     print(json.dumps(doc["decision"], indent=2, ensure_ascii=False))
+    if "per_class_ap_remap_off" in doc:
+        report = {
+            "per_class_ap_remap_off": doc.get("per_class_ap_remap_off") or [],
+            "per_class_ap_remap_on": doc.get("per_class_ap_remap_on") or [],
+        }
+    else:
+        import a73_fold_ap as fold_ap
+        report = fold_ap.per_class_report(list(doc.get("groups") or []))
+    print(json.dumps(report, ensure_ascii=False))
     return 0
 
 
