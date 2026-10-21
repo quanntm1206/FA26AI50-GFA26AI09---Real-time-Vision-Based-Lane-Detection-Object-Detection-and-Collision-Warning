@@ -9,9 +9,12 @@ Each score file needs schema ``a73-score-model-v1`` and ``per_frame`` (``frame_f
 split so D1 raw and D1 with ``--remap on`` are not averaged together. The report records
 ``scoring_method`` ``score-model``.
 
-Decision (fixed rule, not tuned): accept when, for mask-on, the 95% CI of mean(AP_D4 - AP_D1remap)
-is entirely above 0 in both folds, and every D4 mask-on BDD val mAP50-95 is >= D1 - 0.005.
-Mask-on versus mask-off is reported beside that rule.
+Decision (fixed rule, not tuned): accept when, for mask-on with remap on, the 95% CI of
+mean(AP_D4 - AP_D1remap) is entirely above 0 in both folds, and every D4 mask-on BDD val
+mAP50-95 is >= D1 - 0.005. A fold with no D4-versus-D1 pair is named in ``pending_fold``
+and the rule does not accept. Mask-off versus D1 and mask-on versus mask-off are paired
+the same way. A same-settings file with a top-level ``mAP50_95`` and no model tag counts
+as the D1 BDD value.
 """
 from __future__ import annotations
 
@@ -28,7 +31,7 @@ if str(A73) not in sys.path:
 
 import a73_eval_review as ER  # noqa: E402
 
-CLASSES = ("pedestrian", "rider", "motorcycle", "bicycle")
+CLASSES = ("pedestrian", "rider", "motorcycle", "bicycle", "car")
 SOURCES = ("A73", "dashcam")
 _D1 = {"d1", "d1_rfs"}
 _D4 = {"d4"}
@@ -143,6 +146,9 @@ def _map50_95(doc: dict) -> float | None:
         text = str(key)
         if "mAP50-95" in text or "mAP50_95" in text:
             return float(value)
+    raw = doc.get("mAP50_95")
+    if isinstance(raw, (int, float)) and not isinstance(raw, bool):
+        return float(raw)
     return None
 
 
@@ -176,6 +182,8 @@ def _bdd(results: list[dict]) -> dict:
             mask = doc.get("mask") == "on"
         if model in _D1 or job.startswith("d1"):
             d1.append(value)
+        elif not model and not job and isinstance(doc.get("mAP50_95"), (int, float)):
+            d1.append(value)
         elif model in _D4 or job.startswith("d4"):
             if mask is True or mask == "on":
                 d4_on.append({"map50_95": value, "job": job or model, "fold": exp.get("fold_train")})
@@ -201,10 +209,10 @@ def _pick(groups: list[dict], fold: str, mask: str, role: str, remap: str | None
         found.append(group)
     if not found:
         return None
-    if role == "d4":
-        off = [g for g in found if g["remap"] == "off"]
-        if off:
-            return off[0]
+    if role == "d4" and remap is None:
+        turned_on = [g for g in found if g["remap"] == "on"]
+        if turned_on:
+            return turned_on[0]
     return found[0]
 
 
@@ -259,20 +267,40 @@ def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootst
     folds = sorted({g["fold"] for g in groups})
     paired_remap = {}
     paired_raw = {}
-    for fold in folds:
+    paired_mask_off = {}
+    paired_mask_gap = {}
+
+    def empty_pair() -> dict:
+        return {"mean": None, "ci95": [None, None], "ci_above_zero": False}
+
+    for fold in ("A", "B"):
         rng = np.random.default_rng(seed)
         d4 = _pick(groups, fold, "on", "d4", None)
+        d4_off = _pick(groups, fold, "off", "d4", None)
         d1_on = _pick(groups, fold, "on", "d1", "on")
         d1_off = _pick(groups, fold, "on", "d1", "off")
         if d4 and d1_on:
             paired_remap[fold] = _boot_diff(d4["_seeds_frames"], d1_on["_seeds_frames"], rng, bootstrap)
         else:
-            paired_remap[fold] = {"mean": None, "ci95": [None, None], "ci_above_zero": False}
+            paired_remap[fold] = empty_pair()
         rng_raw = np.random.default_rng(seed)
         if d4 and d1_off:
             paired_raw[fold] = _boot_diff(d4["_seeds_frames"], d1_off["_seeds_frames"], rng_raw, bootstrap)
         else:
-            paired_raw[fold] = {"mean": None, "ci95": [None, None], "ci_above_zero": False}
+            paired_raw[fold] = empty_pair()
+        rng_off = np.random.default_rng(seed)
+        if d4_off and d1_on:
+            paired_mask_off[fold] = _boot_diff(d4_off["_seeds_frames"], d1_on["_seeds_frames"], rng_off, bootstrap)
+        else:
+            paired_mask_off[fold] = empty_pair()
+        rng_gap = np.random.default_rng(seed)
+        if d4 and d4_off:
+            paired_mask_gap[fold] = _boot_diff(d4["_seeds_frames"], d4_off["_seeds_frames"], rng_gap, bootstrap)
+        else:
+            paired_mask_gap[fold] = empty_pair()
+
+    pending = [fold for fold in ("A", "B") if paired_remap[fold]["mean"] is None]
+    pending_fold = pending[0] if len(pending) == 1 else None
 
     ablation = {}
     for fold in folds:
@@ -289,9 +317,12 @@ def build_report(scores: list[tuple[dict, Path]], *, group_by: list[str], bootst
     bdd = _bdd(results)
     both = all(paired_remap.get(fold, {}).get("ci_above_zero") for fold in ("A", "B"))
     decision = {
-        "accept": bool(both and bdd["guard"]),
+        "accept": bool(both and bdd["guard"] and pending_fold is None),
+        "pending_fold": pending_fold,
         "mask_on_ci_above_zero": {fold: bool(paired_remap.get(fold, {}).get("ci_above_zero")) for fold in ("A", "B")},
         "paired_d4_minus_d1remap": paired_remap,
+        "paired_mask_off_minus_d1": paired_mask_off,
+        "paired_mask_on_minus_mask_off": paired_mask_gap,
         "paired_d4_minus_d1raw": paired_raw,
         "bdd_guard": bdd["guard"],
         "bdd_map50_95": {"d1": bdd["d1_map50_95"], "d4_mask_on": bdd["d4_mask_on"]},
