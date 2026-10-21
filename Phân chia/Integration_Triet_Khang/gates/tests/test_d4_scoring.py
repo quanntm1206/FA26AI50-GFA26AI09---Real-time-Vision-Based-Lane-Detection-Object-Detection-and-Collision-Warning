@@ -82,6 +82,19 @@ def _score(tmp: Path, union, reviews, preds, model="new", **extra):
     return json.loads(out.read_text(encoding="utf-8"))
 
 
+def test_score_model_unjudged_out_creates_missing_parent(tmp_path):
+    car = [0, 0, 10, 10]
+    union = [{"frame_file": "f0.jpg", "source": "A73", "clusters": [_cluster(car, "car")]}]
+    reviews = {"f0.jpg": _done(["correct"])}
+    preds = [_pred("f0.jpg", [_member("bus", [80, 80, 100, 100], 0.2)])]
+    unjudged = tmp_path / "unjudged" / "run.jsonl"
+    assert not unjudged.parent.exists()
+    doc = _score(tmp_path, union, reviews, preds, unjudged=unjudged)
+    assert doc["unjudged"] == 1
+    assert unjudged.is_file()
+    assert not Path(str(unjudged) + ".partial").exists()
+
+
 def test_score_model_tp_wrong_class_duplicate_unjudged_and_frames(tmp_path):
     car = [0, 0, 10, 10]
     car_b = [1, 1, 11, 11]
