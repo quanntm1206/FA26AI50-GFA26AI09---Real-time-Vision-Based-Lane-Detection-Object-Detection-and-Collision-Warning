@@ -107,15 +107,36 @@ function Step-Setup {
     }
     $script:D4Args = @('setup-bdd', '--zip', '/in/bdd100k_det_yolo_v2.zip', '--work', '/data')
     Invoke-Logged 'setup' { Invoke-D4 $script:D4Args }
-    $packZip = Join-Path $script:InDir 'd4_pack_blurred.zip'
-    $packSide = Join-Path $script:InDir 'd4_pack_blurred.zip.sha256.json'
+    $packName = Get-MachinePackName
+    $packZip = Join-Path $script:InDir $packName
+    $packSide = Join-Path $script:InDir ($packName + '.sha256.json')
     if (Test-Path -LiteralPath $packZip) {
         if (-not (Test-Path -LiteralPath $packSide)) {
-            Fail 'missing in\d4_pack_blurred.zip.sha256.json next to d4_pack_blurred.zip'
+            Fail "missing in\$packName.sha256.json next to $packName"
         }
-        $script:D4Args = @('setup-pack', '--zip', '/in/d4_pack_blurred.zip', '--work', '/data')
+        $sideDoc = Get-Content -LiteralPath $packSide -Raw -Encoding UTF8 | ConvertFrom-Json
+        if (-not $sideDoc.sha256) {
+            Fail "in\$packName.sha256.json has no sha256"
+        }
+        $script:D4Args = @('setup-pack', '--jobs', $script:JobsInContainer, '--machine', $Machine, '--in', '/in', '--work', '/data')
         Invoke-Logged 'setup-pack' { Invoke-D4 $script:D4Args }
     }
+}
+
+function Get-MachinePackName {
+    $jobsPath = Join-Path $script:Here 'jobs.json'
+    $doc = Get-Content -LiteralPath $jobsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $name = ''
+    if ($null -ne $doc.machines) {
+        $node = $doc.machines.$Machine
+        if ($null -ne $node -and $null -ne $node.pack -and $node.pack.name) {
+            $name = [string]$node.pack.name
+        }
+    }
+    if ([string]::IsNullOrWhiteSpace($name)) {
+        return 'd4_pack_blurred.zip'
+    }
+    return $name.Trim()
 }
 
 function Step-Smoke {
