@@ -82,6 +82,49 @@ def _score(tmp: Path, union, reviews, preds, model="new", **extra):
     return json.loads(out.read_text(encoding="utf-8"))
 
 
+def test_score_model_min_conf_drops_boxes_before_match(tmp_path):
+    car = [0, 0, 10, 10]
+    far = [80, 80, 100, 100]
+    union = [
+        {"frame_file": "tp.jpg", "source": "A73", "clusters": [_cluster(car, "car")]},
+        {"frame_file": "fp.jpg", "source": "A73", "clusters": [_cluster(car, "car")]},
+        {"frame_file": "uj.jpg", "source": "A73", "clusters": [_cluster(car, "car")]},
+        {"frame_file": "keep.jpg", "source": "A73", "clusters": [_cluster(car, "car")]},
+    ]
+    reviews = {
+        "tp.jpg": _done(["correct"]),
+        "fp.jpg": _done(["correct"]),
+        "uj.jpg": _done(["correct"]),
+        "keep.jpg": _done(["correct"]),
+    }
+    preds = [
+        _pred("tp.jpg", [_member("car", car, 0.24)]),
+        _pred("fp.jpg", [_member("bus", car, 0.2)]),
+        _pred("uj.jpg", [_member("car", far, 0.1)]),
+        _pred("keep.jpg", [_member("car", car, 0.25)]),
+    ]
+    default = _score(tmp_path / "default", union, reviews, preds)
+    explicit = _score(tmp_path / "zero", union, reviews, preds, min_conf=0.0)
+    dropped = _score(tmp_path / "c025", union, reviews, preds, min_conf=0.25, unjudged=tmp_path / "c025" / "uj.jsonl")
+    assert default["min_conf"] == 0.0
+    assert default["tp"] == 2 and default["fp"] == 1 and default["unjudged"] == 1
+    assert explicit["tp"] == default["tp"] and explicit["fp"] == default["fp"] and explicit["unjudged"] == default["unjudged"]
+    assert dropped["min_conf"] == 0.25
+    assert dropped["tp"] == 1 and dropped["fp"] == 0 and dropped["unjudged"] == 0
+    by_frame = {fr["frame_file"]: fr for fr in dropped["per_frame"]}
+    assert by_frame["tp.jpg"]["conf"] == []
+    assert by_frame["fp.jpg"]["conf"] == []
+    assert by_frame["uj.jpg"]["conf"] == []
+    assert by_frame["keep.jpg"]["conf"] == [0.25]
+    assert by_frame["keep.jpg"]["tp"] == [1]
+    lines = [
+        json.loads(line)
+        for line in (tmp_path / "c025" / "uj.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert lines == []
+
+
 def test_score_model_unjudged_out_creates_missing_parent(tmp_path):
     car = [0, 0, 10, 10]
     union = [{"frame_file": "f0.jpg", "source": "A73", "clusters": [_cluster(car, "car")]}]

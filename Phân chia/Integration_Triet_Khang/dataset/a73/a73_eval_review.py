@@ -1180,9 +1180,17 @@ def score_model_document(
     obj_by: dict | None = None,
     unjudged_union_rows: list[dict] | None = None,
     run_name: str | None = None,
+    min_conf: float = 0.0,
 ) -> tuple[dict, list[dict]]:
-    """Score ``model`` against the pooled review. Returns ``(score_doc, unjudged_rows)``."""
+    """Score ``model`` against the pooled review. Returns ``(score_doc, unjudged_rows)``.
+
+    Boxes with confidence below ``min_conf`` are removed before remap and matching,
+    so they are not TP, FP, or unjudged. ``0.0`` keeps every box.
+    """
     boxes_by, pred_source = _boxes_for_model(pred_rows, model)
+    threshold = float(min_conf)
+    for ff in list(boxes_by):
+        boxes_by[ff] = [box for box in boxes_by[ff] if box["confidence"] >= threshold]
     if remap == "on":
         remap_fn = _vn_class_remap()
         for ff, boxes in list(boxes_by.items()):
@@ -1321,6 +1329,7 @@ def score_model_document(
         "model": model,
         "remap": remap,
         "iou": iou,
+        "min_conf": threshold,
         "tp": tp,
         "fp": fp,
         "unjudged": unjudged_n,
@@ -1355,6 +1364,7 @@ def cmd_score_model(
     objects_path: Path | None = None,
     unjudged_union_path: Path | None = None,
     run_name: str | None = None,
+    min_conf: float = 0.0,
 ) -> int:
     refuse_overwrite(out)
     if unjudged_out is not None:
@@ -1374,6 +1384,7 @@ def cmd_score_model(
         obj_by=obj_by,
         unjudged_union_rows=load_jsonl(unjudged_union_path) if unjudged_union_path else None,
         run_name=run_name,
+        min_conf=min_conf,
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     partial = Path(str(out) + ".partial")
@@ -1446,6 +1457,7 @@ def cmd_html_unjudged(
     a_root: Path,
     out: Path,
     page_label: str = "uj_A",
+    min_conf: float = 0.0,
 ) -> int:
     """One review card per frame for the class-agnostic union (IoU 0.5) of unjudged boxes.
 
@@ -1460,15 +1472,17 @@ def cmd_html_unjudged(
     frame_order: list[str] = []
     for run_name, path in unjudged_runs:
         for row in load_jsonl(path):
+            conf = row.get("conf")
+            if conf is None:
+                conf = row.get("confidence") or 0.0
+            if float(conf) < float(min_conf):
+                continue
             ff = str(row["frame_file"])
             slot = by_frame.get(ff)
             if slot is None:
                 slot = {"models": {}, "context": []}
                 by_frame[ff] = slot
                 frame_order.append(ff)
-            conf = row.get("conf")
-            if conf is None:
-                conf = row.get("confidence") or 0.0
             slot["models"].setdefault(run_name, []).append({
                 "label": str(row.get("label") or ""),
                 "confidence": float(conf),
@@ -1639,12 +1653,15 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument("--run-name", default=None)
         ap.add_argument("--objects", type=Path, default=None,
                         help="object_frames.jsonl; supplies source (A73/dashcam) when the union row has none")
+        ap.add_argument("--min-conf", type=float, default=0.0,
+                        help="drop model boxes below this confidence before matching")
         a = ap.parse_args(argv)
         return cmd_score_model(
             union_path=a.union, review_paths=a.reviews, preds_path=a.preds, model=a.model, out=a.out,
             frames_path=a.frames, iou=a.iou, remap=a.remap, unjudged_out=a.unjudged_out,
             unjudged_review_paths=a.unjudged_reviews, objects_path=a.objects,
             unjudged_union_path=a.unjudged_union, run_name=a.run_name,
+            min_conf=a.min_conf,
         )
     if cmd == "html-unjudged":
         ap = argparse.ArgumentParser(description="Review page for unjudged boxes from one or more runs")
@@ -1654,10 +1671,12 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument("--a-root", type=Path, required=True)
         ap.add_argument("--out", type=Path, required=True)
         ap.add_argument("--page-label", default="uj_A")
+        ap.add_argument("--min-conf", type=float, default=0.0,
+                        help="drop unjudged boxes below this confidence")
         a = ap.parse_args(argv)
         return cmd_html_unjudged(
             unjudged_runs=[_parse_unjudged_spec(item) for item in a.unjudged],
-            a_root=a.a_root, out=a.out, page_label=a.page_label,
+            a_root=a.a_root, out=a.out, page_label=a.page_label, min_conf=a.min_conf,
         )
     raise SystemExit("unknown subcommand %r" % (cmd,))
 
