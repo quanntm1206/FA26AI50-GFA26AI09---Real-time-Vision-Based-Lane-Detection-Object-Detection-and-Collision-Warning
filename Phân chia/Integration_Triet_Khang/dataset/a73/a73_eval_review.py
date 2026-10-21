@@ -12,10 +12,11 @@ Usage:
     --objects object_frames.jsonl --queue eval_split.csv --label missed --out-dir D
   python a73_eval_review.py score-model --union eval_union.jsonl --reviews R.json \
     --preds new_preds.jsonl --model NAME [--frames frames.txt] [--iou 0.5] [--remap on|off] \
-    --out score.json [--unjudged-out unjudged.jsonl] \
+    --out score.json [--unjudged-out unjudged.jsonl] [--min-conf 0.25] \
+    [--auto-mislocalized 0.1] \
     [--unjudged-union page.html.union.jsonl --unjudged-reviews U.json --run-name NAME]
   python a73_eval_review.py html-unjudged --unjudged NAME=unjudged.jsonl --a-root A --out page.html \
-    [--page-label uj_A]
+    [--page-label uj_A] [--min-conf 0.25] [--auto-mislocalized 0.1]
 """
 from __future__ import annotations
 
@@ -646,6 +647,38 @@ def _dedup_objects(
     return demoted, len(groups)
 
 
+def _centre_inside(xyxy: list[float], other: list[float]) -> bool:
+    cx = (float(xyxy[0]) + float(xyxy[2])) / 2.0
+    cy = (float(xyxy[1]) + float(xyxy[3])) / 2.0
+    x1, y1, x2, y2 = (float(v) for v in other)
+    return x1 <= cx <= x2 and y1 <= cy <= y2
+
+
+def _object_xyxy(obj) -> list[float] | None:
+    if isinstance(obj, dict):
+        rep = obj.get("xyxy") or obj.get("rep_xyxy")
+    else:
+        rep = obj
+    if not rep or len(rep) != 4:
+        return None
+    return [float(v) for v in rep]
+
+
+def _mislocalized_against(xyxy: list[float], objects: list, iou: float) -> bool:
+    """True when an unmatched box is a mislocalized duplicate of a reviewed object.
+
+    The reason is ``mislocalized``: IoU with any true-object box is >= ``iou``, or the
+    box centre lies inside such a box. Class is ignored.
+    """
+    for obj in objects:
+        rep = _object_xyxy(obj)
+        if rep is None:
+            continue
+        if iou_xyxy(xyxy, rep) >= float(iou) or _centre_inside(xyxy, rep):
+            return True
+    return False
+
+
 def _context_objects(clusters: list[dict], entry: dict, dedup_iou: float) -> list[dict]:
     """One ``{xyxy, label}`` per distinct reviewed object. Vans are labelled ``car``. Non-objects are omitted.
 
@@ -1181,11 +1214,17 @@ def score_model_document(
     unjudged_union_rows: list[dict] | None = None,
     run_name: str | None = None,
     min_conf: float = 0.0,
+    auto_mislocalized: float | None = None,
 ) -> tuple[dict, list[dict]]:
     """Score ``model`` against the pooled review. Returns ``(score_doc, unjudged_rows)``.
 
     Boxes with confidence below ``min_conf`` are removed before remap and matching,
     so they are not TP, FP, or unjudged. ``0.0`` keeps every box.
+
+    When ``auto_mislocalized`` is set, an unmatched box whose IoU with any reviewed
+    true-object box of the frame is >= that value, or whose centre lies inside such
+    a box, is an FP with reason ``mislocalized`` and leaves the unjudged bucket.
+    ``None`` leaves that rule off.
     """
     boxes_by, pred_source = _boxes_for_model(pred_rows, model)
     threshold = float(min_conf)
@@ -1198,7 +1237,8 @@ def score_model_document(
     obj_by = obj_by or {}
     unjudged_reviews = unjudged_reviews or {}
     uj_by_frame = _unjudged_union_index(unjudged_union_rows)
-    tp = fp = unjudged_n = 0
+    tp = fp = unjudged_n = auto_mislocalized_n = 0
+    auto_thr = None if auto_mislocalized is None else float(auto_mislocalized)
     missed_sum = 0
     object_n = 0
     per_class: dict[str, dict] = defaultdict(lambda: {"tp": 0, "fp": 0})
@@ -1261,6 +1301,10 @@ def score_model_document(
             frame_recs.append((float(box["confidence"]), is_tp, box["label"]))
         context = _context_objects(clusters, entry, iou)
         for box in still:
+            if auto_thr is not None and _mislocalized_against(box["xyxy"], context, auto_thr):
+                frame_recs.append((float(box["confidence"]), False, box["label"]))
+                auto_mislocalized_n += 1
+                continue
             unjudged_n += 1
             if source in per_source:
                 per_source[source]["unjudged"] += 1
@@ -1333,6 +1377,7 @@ def score_model_document(
         "tp": tp,
         "fp": fp,
         "unjudged": unjudged_n,
+        "auto_mislocalized": auto_mislocalized_n,
         "precision": _prec_dict(tp, judged_n),
         "precision_unjudged_all_fp": _prec_dict(tp, judged_n + unjudged_n),
         "precision_unjudged_all_tp": _prec_dict(tp + unjudged_n, judged_n + unjudged_n),
@@ -1365,6 +1410,7 @@ def cmd_score_model(
     unjudged_union_path: Path | None = None,
     run_name: str | None = None,
     min_conf: float = 0.0,
+    auto_mislocalized: float | None = None,
 ) -> int:
     refuse_overwrite(out)
     if unjudged_out is not None:
@@ -1385,6 +1431,7 @@ def cmd_score_model(
         unjudged_union_rows=load_jsonl(unjudged_union_path) if unjudged_union_path else None,
         run_name=run_name,
         min_conf=min_conf,
+        auto_mislocalized=auto_mislocalized,
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     partial = Path(str(out) + ".partial")
@@ -1398,6 +1445,7 @@ def cmd_score_model(
         "tp": doc["tp"],
         "fp": doc["fp"],
         "unjudged": doc["unjudged"],
+        "auto_mislocalized": doc["auto_mislocalized"],
         "ap": doc["ap"],
     }))
     return 0
@@ -1458,6 +1506,7 @@ def cmd_html_unjudged(
     out: Path,
     page_label: str = "uj_A",
     min_conf: float = 0.0,
+    auto_mislocalized: float | None = None,
 ) -> int:
     """One review card per frame for the class-agnostic union (IoU 0.5) of unjudged boxes.
 
@@ -1477,6 +1526,11 @@ def cmd_html_unjudged(
                 conf = row.get("confidence") or 0.0
             if float(conf) < float(min_conf):
                 continue
+            xyxy = [float(v) for v in row["xyxy"]]
+            if auto_mislocalized is not None and _mislocalized_against(
+                xyxy, list(row.get("context") or []), float(auto_mislocalized),
+            ):
+                continue
             ff = str(row["frame_file"])
             slot = by_frame.get(ff)
             if slot is None:
@@ -1486,7 +1540,7 @@ def cmd_html_unjudged(
             slot["models"].setdefault(run_name, []).append({
                 "label": str(row.get("label") or ""),
                 "confidence": float(conf),
-                "xyxy": [float(v) for v in row["xyxy"]],
+                "xyxy": xyxy,
             })
             slot["context"].extend(list(row.get("context") or []))
     cards: list[str] = []
@@ -1655,13 +1709,16 @@ def main(argv: list[str] | None = None) -> int:
                         help="object_frames.jsonl; supplies source (A73/dashcam) when the union row has none")
         ap.add_argument("--min-conf", type=float, default=0.0,
                         help="drop model boxes below this confidence before matching")
+        ap.add_argument("--auto-mislocalized", type=float, default=None,
+                        help="unmatched box with IoU >= this against any reviewed object, "
+                             "or whose centre lies inside one, is FP reason mislocalized")
         a = ap.parse_args(argv)
         return cmd_score_model(
             union_path=a.union, review_paths=a.reviews, preds_path=a.preds, model=a.model, out=a.out,
             frames_path=a.frames, iou=a.iou, remap=a.remap, unjudged_out=a.unjudged_out,
             unjudged_review_paths=a.unjudged_reviews, objects_path=a.objects,
             unjudged_union_path=a.unjudged_union, run_name=a.run_name,
-            min_conf=a.min_conf,
+            min_conf=a.min_conf, auto_mislocalized=a.auto_mislocalized,
         )
     if cmd == "html-unjudged":
         ap = argparse.ArgumentParser(description="Review page for unjudged boxes from one or more runs")
@@ -1673,10 +1730,14 @@ def main(argv: list[str] | None = None) -> int:
         ap.add_argument("--page-label", default="uj_A")
         ap.add_argument("--min-conf", type=float, default=0.0,
                         help="drop unjudged boxes below this confidence")
+        ap.add_argument("--auto-mislocalized", type=float, default=None,
+                        help="drop boxes that overlap a context object at >= this IoU, "
+                             "or whose centre lies inside one")
         a = ap.parse_args(argv)
         return cmd_html_unjudged(
             unjudged_runs=[_parse_unjudged_spec(item) for item in a.unjudged],
             a_root=a.a_root, out=a.out, page_label=a.page_label, min_conf=a.min_conf,
+            auto_mislocalized=a.auto_mislocalized,
         )
     raise SystemExit("unknown subcommand %r" % (cmd,))
 
