@@ -6,8 +6,8 @@ Subcommands (each skips outputs that already exist and does not overwrite them):
       --human-frames frames.json --work W
   python d4_eval.py predict --runs <results root>... [--baselines name=result.json]
       [--blurred-root DIR]  (plus the same common args)
-  python d4_eval.py score   [--unjudged-union U --unjudged-reviews R...]
-  python d4_eval.py unjudged-page --fold A|B
+  python d4_eval.py score   [--unjudged-union U --unjudged-reviews R...] [--min-conf 0.25]
+  python d4_eval.py unjudged-page --fold A|B [--min-conf 0.25]
   python d4_eval.py decide  --results <roots...> --d1-result <d1 result.json>
   python d4_eval.py all     --runs <results root>...   (stops before decide)
 
@@ -401,6 +401,7 @@ def cmd_score(args: argparse.Namespace) -> int:
             if extra_reviews:
                 argv.append("--unjudged-reviews")
                 argv.extend(extra_reviews)
+            argv.extend(["--min-conf", str(float(getattr(args, "min_conf", 0.0)))])
             _execute(argv)
             _stamp_score(
                 out,
@@ -476,6 +477,7 @@ def cmd_unjudged_page(args: argparse.Namespace) -> int:
             "--a-root", str(args.a_root),
             "--out", str(html),
             "--page-label", "uj_%s" % fold,
+            "--min-conf", str(float(getattr(args, "min_conf", 0.0))),
             "--unjudged",
         ]
         for name, path in runs:
@@ -565,6 +567,8 @@ def _add_predict_args(parser: argparse.ArgumentParser) -> None:
 def _add_score_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--unjudged-union", type=Path, default=None)
     parser.add_argument("--unjudged-reviews", type=Path, nargs="*", default=None)
+    parser.add_argument("--min-conf", type=float, default=0.0,
+                        help="drop model boxes below this confidence before matching")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -578,6 +582,8 @@ def build_parser() -> argparse.ArgumentParser:
     _add_score_args(score)
     page = sub.add_parser("unjudged-page", parents=[common], help="html-unjudged plus draw page")
     page.add_argument("--fold", choices=("A", "B"), required=True)
+    page.add_argument("--min-conf", type=float, default=0.0,
+                      help="drop unjudged boxes below this confidence")
     decide = sub.add_parser("decide", parents=[common], help="fold AP decision")
     decide.add_argument("--results", type=Path, nargs="+", required=True)
     decide.add_argument("--d1-result", type=Path, required=True)
