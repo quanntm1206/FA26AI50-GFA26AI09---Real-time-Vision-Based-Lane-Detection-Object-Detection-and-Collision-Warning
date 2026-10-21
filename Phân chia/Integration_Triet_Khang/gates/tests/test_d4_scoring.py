@@ -125,6 +125,58 @@ def test_score_model_min_conf_drops_boxes_before_match(tmp_path):
     assert lines == []
 
 
+def test_auto_mislocalized_overlap_is_fp_isolated_stays_unjudged(tmp_path):
+    """IoU 0.3 with a true object, or a centre inside one, is FP reason mislocalized.
+
+    An isolated box, and a box that only overlaps a cluster judged not an object, stay unjudged.
+    The flag defaults off, so the same boxes stay unjudged.
+    """
+    obj = [0.0, 0.0, 10.0, 10.0]
+    loose = [0.0, 0.0, 10.0, 100.0 / 3.0]  # IoU 0.3, centre outside the object
+    inner = [4.0, 4.0, 6.0, 6.0]  # centre inside, IoU well below 0.3
+    isolated = [200.0, 200.0, 210.0, 210.0]
+    not_obj = [300.0, 300.0, 310.0, 310.0]
+    not_obj_loose = [300.0, 300.0, 310.0, 300.0 + 100.0 / 3.0]
+    assert abs(ER.iou_xyxy(obj, loose) - 0.3) < 1e-9
+    assert ER.iou_xyxy(obj, loose) < 0.5
+    loose_cy = (loose[1] + loose[3]) / 2.0
+    assert not (obj[1] <= loose_cy <= obj[3])
+    assert ER.iou_xyxy(obj, inner) < 0.3
+    inner_c = ((inner[0] + inner[2]) / 2.0, (inner[1] + inner[3]) / 2.0)
+    assert obj[0] <= inner_c[0] <= obj[2] and obj[1] <= inner_c[1] <= obj[3]
+    union = [{"frame_file": "f.jpg", "source": "A73", "clusters": [
+        _cluster(obj, "car"),
+        _cluster(not_obj, "bus"),
+    ]}]
+    reviews = {"f.jpg": _done(["correct", "false_positive"])}
+    preds = [_pred("f.jpg", [
+        _member("bus", loose, 0.4),
+        _member("truck", inner, 0.35),
+        _member("car", isolated, 0.3),
+        _member("car", not_obj_loose, 0.2),
+    ])]
+    default = _score(tmp_path / "off", union, reviews, preds, unjudged=tmp_path / "off" / "uj.jsonl")
+    assert default["tp"] == 0 and default["fp"] == 0 and default["unjudged"] == 4
+    assert default["auto_mislocalized"] == 0
+    hit = _score(
+        tmp_path / "on", union, reviews, preds,
+        auto_mislocalized=0.3,
+        unjudged=tmp_path / "on" / "uj.jsonl",
+    )
+    assert hit["tp"] == 0
+    assert hit["fp"] == 2
+    assert hit["unjudged"] == 2
+    assert hit["auto_mislocalized"] == 2
+    assert hit["per_frame"][0]["conf"] == [0.4, 0.35]
+    assert hit["per_frame"][0]["fp"] == [1, 1]
+    lines = [
+        json.loads(line)
+        for line in (tmp_path / "on" / "uj.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    assert sorted(row["xyxy"][0] for row in lines) == [200.0, 300.0]
+
+
 def test_score_model_unjudged_out_creates_missing_parent(tmp_path):
     car = [0, 0, 10, 10]
     union = [{"frame_file": "f0.jpg", "source": "A73", "clusters": [_cluster(car, "car")]}]
