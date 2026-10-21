@@ -254,6 +254,31 @@ def test_min_conf_passed_to_score_and_unjudged_page(tmp_path: Path, monkeypatch)
     assert _flag(page_calls[0], "--min-conf") == "0.25"
 
 
+def test_auto_mislocalized_passed_to_score_and_unjudged_page(tmp_path: Path, monkeypatch):
+    calls = _install_fake(monkeypatch)
+    work = tmp_path / "W"
+    work.mkdir()
+    (work / "frames_test_B.txt").write_text("b.jpg\n", encoding="utf-8", newline="\n")
+    _jsonl(work / "preds" / "d4_foldA_s17_maskon.jsonl", [])
+    argv = _common(tmp_path, work)
+    assert d4_eval.main(["score", *argv]) == 0
+    assert all("--auto-mislocalized" not in argv_i for argv_i in calls if "score-model" in argv_i)
+    fresh = tmp_path / "Wauto"
+    fresh.mkdir()
+    (fresh / "frames_test_B.txt").write_text("b.jpg\n", encoding="utf-8", newline="\n")
+    _jsonl(fresh / "preds" / "d4_foldA_s17_maskon.jsonl", [])
+    argv_auto = _common(tmp_path, fresh)
+    before = len(calls)
+    assert d4_eval.main(["score", *argv_auto, "--auto-mislocalized", "0.1"]) == 0
+    scored = [argv_i for argv_i in calls[before:] if "score-model" in argv_i]
+    assert scored and all(_flag(argv_i, "--auto-mislocalized") == "0.1" for argv_i in scored)
+    before = len(calls)
+    assert d4_eval.main(["unjudged-page", *argv, "--fold", "B", "--auto-mislocalized", "0.1"]) == 0
+    page_calls = [argv_i for argv_i in calls[before:] if "html-unjudged" in argv_i]
+    assert len(page_calls) == 1
+    assert _flag(page_calls[0], "--auto-mislocalized") == "0.1"
+
+
 def test_unjudged_page_names_every_run_of_that_fold(tmp_path: Path, monkeypatch):
     calls = _install_fake(monkeypatch)
     work = tmp_path / "W"

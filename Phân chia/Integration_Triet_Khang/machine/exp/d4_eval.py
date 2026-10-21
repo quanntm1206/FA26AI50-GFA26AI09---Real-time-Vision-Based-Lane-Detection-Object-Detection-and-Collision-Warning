@@ -7,7 +7,8 @@ Subcommands (each skips outputs that already exist and does not overwrite them):
   python d4_eval.py predict --runs <results root>... [--baselines name=result.json]
       [--blurred-root DIR]  (plus the same common args)
   python d4_eval.py score   [--unjudged-union U --unjudged-reviews R...] [--min-conf 0.25]
-  python d4_eval.py unjudged-page --fold A|B [--min-conf 0.25]
+      [--auto-mislocalized 0.1]
+  python d4_eval.py unjudged-page --fold A|B [--min-conf 0.25] [--auto-mislocalized 0.1]
   python d4_eval.py decide  --results <roots...> --d1-result <d1 result.json>
   python d4_eval.py all     --runs <results root>...   (stops before decide)
 
@@ -402,6 +403,7 @@ def cmd_score(args: argparse.Namespace) -> int:
                 argv.append("--unjudged-reviews")
                 argv.extend(extra_reviews)
             argv.extend(["--min-conf", str(float(getattr(args, "min_conf", 0.0)))])
+            _extend_auto_mislocalized(argv, args)
             _execute(argv)
             _stamp_score(
                 out,
@@ -478,8 +480,9 @@ def cmd_unjudged_page(args: argparse.Namespace) -> int:
             "--out", str(html),
             "--page-label", "uj_%s" % fold,
             "--min-conf", str(float(getattr(args, "min_conf", 0.0))),
-            "--unjudged",
         ]
+        _extend_auto_mislocalized(argv, args)
+        argv.append("--unjudged")
         for name, path in runs:
             argv.append("%s=%s" % (name, path))
         _execute(argv)
@@ -564,11 +567,24 @@ def _add_predict_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--blurred-root", type=Path, default=None)
 
 
+def _extend_auto_mislocalized(argv: list[str], args: argparse.Namespace) -> None:
+    raw = getattr(args, "auto_mislocalized", None)
+    if raw is None:
+        return
+    argv.extend(["--auto-mislocalized", str(float(raw))])
+
+
+def _add_auto_mislocalized(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--auto-mislocalized", type=float, default=None,
+                        help="unmatched box overlapping a reviewed object (IoU or centre) becomes FP")
+
+
 def _add_score_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--unjudged-union", type=Path, default=None)
     parser.add_argument("--unjudged-reviews", type=Path, nargs="*", default=None)
     parser.add_argument("--min-conf", type=float, default=0.0,
                         help="drop model boxes below this confidence before matching")
+    _add_auto_mislocalized(parser)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -584,6 +600,7 @@ def build_parser() -> argparse.ArgumentParser:
     page.add_argument("--fold", choices=("A", "B"), required=True)
     page.add_argument("--min-conf", type=float, default=0.0,
                       help="drop unjudged boxes below this confidence")
+    _add_auto_mislocalized(page)
     decide = sub.add_parser("decide", parents=[common], help="fold AP decision")
     decide.add_argument("--results", type=Path, nargs="+", required=True)
     decide.add_argument("--d1-result", type=Path, required=True)
