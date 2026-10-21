@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 PKG = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(PKG / "dataset" / "a73"), str(PKG / "machine" / "exp")]
 
@@ -803,3 +805,84 @@ def test_fold_ap_prints_remap_off_per_class_ap(tmp_path, capsys):
     report = next(item for item in printed if "per_class_ap_remap_off" in item)
     assert report["per_class_ap_remap_off"][0]["per_class_ap"]["bicycle"] == 1.0
     assert report["per_class_ap_remap_on"][0]["per_class_ap"]["bicycle"] == 0.0
+
+
+def test_three_tp_of_37_truths_caps_per_class_ap(tmp_path):
+    """Recall denominator is the class truth count, not the model's own true positives."""
+    clusters = []
+    boxes = []
+    for i in range(37):
+        xy = [i * 20, 0, i * 20 + 10, 10]
+        clusters.append(_cluster(xy, "bicycle"))
+        if i < 3:
+            boxes.append(_member("bicycle", xy, 0.9 - i * 0.05))
+    doc = _score(
+        tmp_path,
+        [{"frame_file": "f.jpg", "source": "A73", "clusters": clusters}],
+        {"f.jpg": _done(["correct"] * 37)},
+        [_pred("f.jpg", boxes)],
+    )
+    bike = doc["per_class"]["bicycle"]
+    assert bike["tp"] == 3 and bike["n_truth"] == 37 and bike["fn"] == 34
+    assert bike["ap"] <= 3 / 37 + 1e-12
+    assert bike["per_class_ap_own_tp_scaled"] == pytest.approx(1.0)
+    assert doc["per_frame"][0]["n_obj_by_class"]["bicycle"] == 37
+    frames = doc["per_frame"]
+    assert FA._ap(frames, "bicycle") <= 3 / 37 + 1e-12
+    assert FA._ap(frames, "bicycle", own_tp_scaled=True) == pytest.approx(1.0)
+
+
+def test_added_bicycle_counts_in_the_class_truth_denominator(tmp_path):
+    kept = [0, 0, 10, 10]
+    added = [40, 0, 50, 10]
+    dest = tmp_path / "added"
+    dest.mkdir()
+    _jsonl(dest / "union.jsonl", [{"frame_file": "f.jpg", "source": "A73", "clusters": [_cluster(kept, "bicycle")]}])
+    (dest / "review.json").write_text(
+        json.dumps(_review({"f.jpg": _done(["correct"])})), encoding="utf-8", newline="\n",
+    )
+    _jsonl(dest / "preds.jsonl", [_pred("f.jpg", [_member("bicycle", kept, 0.9)], model="d4")])
+    _jsonl(dest / "uj_union.jsonl", [{
+        "frame_file": "f.jpg",
+        "clusters": [{
+            "uj_id": "f.jpg#0",
+            "label": "bicycle",
+            "xyxy": added,
+            "members": {},
+        }],
+    }])
+    item = _done(["correct"])
+    item["uj_ids"] = ["f.jpg#0"]
+    (dest / "uj.json").write_text(
+        json.dumps({"schema": "a73-eval-review-v1", "page": 0, "items": {"f.jpg": item}}),
+        encoding="utf-8", newline="\n",
+    )
+    out = dest / "score.json"
+    assert ER.main([
+        "score-model",
+        "--union", str(dest / "union.jsonl"),
+        "--reviews", str(dest / "review.json"),
+        "--preds", str(dest / "preds.jsonl"),
+        "--model", "d4",
+        "--out", str(out),
+        "--unjudged-union", str(dest / "uj_union.jsonl"),
+        "--unjudged-reviews", str(dest / "uj.json"),
+        "--run-name", "d4",
+    ]) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    bike = doc["per_class"]["bicycle"]
+    assert doc["added_objects"] == 1
+    assert bike["n_truth"] == 2 and bike["tp"] == 1 and bike["fn"] == 1
+    assert bike["ap"] <= 0.5 + 1e-12
+
+
+def test_score_model_rider_only_keeps_bicycle_label(tmp_path):
+    bike = [0, 0, 20, 60]
+    union = [{"frame_file": "f.jpg", "source": "A73", "clusters": [_cluster(bike, "bicycle")]}]
+    reviews = {"f.jpg": _done(["correct"])}
+    preds = [_pred("f.jpg", [_member("bicycle", bike, 0.8)])]
+    rider_only = _score(tmp_path / "rider", union, reviews, preds, remap="rider-only")
+    full = _score(tmp_path / "on", union, reviews, preds, remap="on")
+    assert rider_only["per_frame"][0]["label"] == ["bicycle"] and rider_only["tp"] == 1
+    assert full["per_frame"][0]["label"] == ["motorcycle"]
+    assert full["per_class"]["bicycle"]["tp"] == 0

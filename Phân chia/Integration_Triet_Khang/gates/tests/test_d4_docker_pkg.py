@@ -59,7 +59,7 @@ def test_jobs_json_shape():
     assert doc["machines"]["m2_friend"]["branch"] == "object/d4-20261020-m2-friend-foldB"
     jobs = doc["jobs"]
     ids = [j["id"] for j in jobs]
-    assert len(ids) == 14 and len(set(ids)) == 14
+    assert len(ids) == 17 and len(set(ids)) == 17
     train = [j for j in jobs if j["id"].startswith("d4_fold")]
     smoke = [j for j in jobs if j["id"].startswith("smoke_")]
     assert len(train) == 12 and {j["id"] for j in smoke} == {"smoke_m1_quan", "smoke_m2_friend"}
@@ -83,6 +83,15 @@ def test_jobs_json_shape():
         assert recipe["seed"] == int(job["id"].split("_s")[1].split("_")[0])
         assert recipe["deterministic"] is True and recipe["h_repeat"] == 10 and recipe["s_repeat"] == 2
         assert recipe["ignore_mask"] is job["id"].endswith("maskon")
+    d41 = [j for j in jobs if j["id"].startswith("d41_")]
+    assert {j["id"] for j in d41} == {f"d41_foldA_s{seed}_maskon" for seed in (17, 29, 43)}
+    mask_on = next(j for j in train if j["id"] == "d4_foldA_s17_maskon")
+    for job in d41:
+        assert job["fold"] == "A" and job["machine"] == "m1_quan" and job["status"] == "ready"
+        assert job["parent"] == "d1_rfs" and job["pack"] == "d4_pack_v2"
+        assert job["recipe"] == {**mask_on["recipe"], "seed": job["recipe"]["seed"]}
+        assert job["recipe"]["ignore_mask"] is True
+        assert job["recipe"]["seed"] == int(job["id"].split("_s")[1].split("_")[0])
     assert all(j["machine"] == "m1_quan" for j in jobs if "foldA" in j["id"])
     assert all(j["machine"] == "m2_friend" for j in jobs if "foldB" in j["id"])
     assert not any(j["machine"] == "m1_quan" and "foldB" in j["id"] for j in jobs)

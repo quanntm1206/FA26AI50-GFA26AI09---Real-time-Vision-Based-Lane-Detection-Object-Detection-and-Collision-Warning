@@ -208,7 +208,7 @@ def test_pending_data_exits_3_and_runs_nothing(tmp_path: Path):
     jobs = tmp_path / "jobs_pending.json"
     doc = json.loads((D4 / "jobs.json").read_text(encoding="utf-8"))
     for job in doc["jobs"]:
-        if str(job["id"]).startswith("d4_fold"):
+        if str(job["id"]).startswith("d4_fold") or str(job["id"]).startswith("d41_"):
             job["status"] = "pending_data"
     jobs.write_text(json.dumps(doc) + "\n", encoding="utf-8", newline="\n")
     proc, log, _stub = _invoke(
@@ -340,3 +340,35 @@ def test_existing_result_json_is_skipped(tmp_path: Path):
     assert "result json exists" in proc.stdout
     assert _train_calls(log) == []
     assert not (paths["out"] / "logs").exists()
+
+
+def test_jobs_prefix_trains_only_matching_ids(tmp_path: Path):
+    paths = _layout(tmp_path)
+    jobs = tmp_path / "jobs.json"
+    _write_jobs(jobs, [
+        {"id": "d4_foldA_s17_maskon", "machine": "m1_quan", "status": "ready"},
+        {"id": "d41_foldA_s17_maskon", "machine": "m1_quan", "status": "ready"},
+        {"id": "d41_foldA_s29_maskon", "machine": "m1_quan", "status": "ready"},
+    ])
+    proc, log, _stub = _invoke(
+        tmp_path,
+        [
+            "--machine", "m1_quan",
+            "--pack", _posix(paths["pack"]),
+            "--bdd", _posix(paths["bdd"]),
+            "--parent", _posix(paths["parent"]),
+            "--out", _posix(paths["out"]),
+            "--jobs", _posix(jobs),
+            "--jobs-prefix", "d41_",
+            "--step", "run",
+        ],
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "d4_foldA_s17_maskon" not in proc.stdout
+    assert re.search(r"^JOB d41_foldA_s17_maskon done [0-9]+$", proc.stdout, re.M)
+    assert re.search(r"^JOB d41_foldA_s29_maskon done [0-9]+$", proc.stdout, re.M)
+    calls = _train_calls(log)
+    assert len(calls) == 2
+    joined = "\n".join(" ".join(call) for call in calls)
+    assert "d41_foldA_s17_maskon" in joined and "d41_foldA_s29_maskon" in joined
+    assert "d4_foldA_s17_maskon" not in joined
