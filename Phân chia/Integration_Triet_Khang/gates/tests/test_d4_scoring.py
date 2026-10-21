@@ -444,7 +444,7 @@ def test_fold_ap_decision_bdd_guard_and_seed_std(tmp_path):
     group = next(g for g in doc["groups"] if g["model"] == "d4" and g["fold"] == "A" and g["mask"] == "on")
     assert group["seeds"] == [17, 29]
     assert group["ap_seed_std"] > 0
-    assert set(group["per_class_ap"]) == {"pedestrian", "rider", "motorcycle", "bicycle"}
+    assert set(group["per_class_ap"]) == {"pedestrian", "rider", "motorcycle", "bicycle", "car"}
     assert group["ap_by_source"]["A73"] is not None
     assert group["ap_by_source"]["dashcam"] is not None
 
@@ -591,3 +591,192 @@ def test_fold_ap_refuses_pooled_score_json(tmp_path):
     assert "a73-eval-score-v1" in message
     assert "score-model" in message
     assert not out.exists()
+
+
+def _uj_score(dest, model, boxes, union_rows, item, run_name):
+    dest.mkdir(parents=True, exist_ok=True)
+    car = [0, 0, 10, 10]
+    _jsonl(dest / "union.jsonl", [{"frame_file": "f.jpg", "source": "A73", "clusters": [_cluster(car, "car")]}])
+    (dest / "review.json").write_text(
+        json.dumps(_review({"f.jpg": _done(["correct"])})), encoding="utf-8", newline="\n",
+    )
+    _jsonl(dest / "preds.jsonl", [_pred("f.jpg", boxes, model=model)])
+    _jsonl(dest / "uj_union.jsonl", union_rows)
+    (dest / "uj.json").write_text(
+        json.dumps({"schema": "a73-eval-review-v1", "page": 0, "items": {"f.jpg": item}}),
+        encoding="utf-8", newline="\n",
+    )
+    out = dest / "score.json"
+    assert ER.main([
+        "score-model",
+        "--union", str(dest / "union.jsonl"),
+        "--reviews", str(dest / "review.json"),
+        "--preds", str(dest / "preds.jsonl"),
+        "--model", model,
+        "--out", str(out),
+        "--unjudged-union", str(dest / "uj_union.jsonl"),
+        "--unjudged-reviews", str(dest / "uj.json"),
+        "--run-name", run_name,
+    ]) == 0
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
+def test_added_object_drops_recall_for_a_miss_and_credits_the_finder(tmp_path):
+    """One union cluster is one object for every model, including one that never saw the box."""
+    car = [0, 0, 10, 10]
+    far = [100, 100, 140, 160]
+    near = [102, 102, 142, 162]
+    union_rows = [{
+        "frame_file": "f.jpg",
+        "clusters": [{
+            "uj_id": "f.jpg#0",
+            "label": "car",
+            "xyxy": far,
+            "members": {
+                "finder": {"xyxy": far, "label": "car", "confidence": 0.4},
+                "sibling": {"xyxy": near, "label": "car", "confidence": 0.35},
+            },
+        }],
+    }]
+    item = _done(["correct"])
+    item["uj_ids"] = ["f.jpg#0"]
+    item["drawn"] = []
+    base = _score(
+        tmp_path / "base",
+        [{"frame_file": "f.jpg", "source": "A73", "clusters": [_cluster(car, "car")]}],
+        {"f.jpg": _done(["correct"])},
+        [_pred("f.jpg", [_member("car", car, 0.9)], model="d1")],
+        model="d1",
+    )
+    assert base["recall"] == 1
+    assert base["added_objects"] == 0
+    finder = _uj_score(
+        tmp_path / "finder", "finder",
+        [_member("car", car, 0.9), _member("car", far, 0.4)],
+        union_rows, item, "finder",
+    )
+    sibling = _uj_score(
+        tmp_path / "sibling", "sibling",
+        [_member("car", car, 0.9), _member("car", near, 0.35)],
+        union_rows, item, "sibling",
+    )
+    missed = _uj_score(
+        tmp_path / "d1", "d1",
+        [_member("car", car, 0.9)],
+        union_rows, item, "d1",
+    )
+    assert finder["added_objects"] == sibling["added_objects"] == missed["added_objects"] == 1
+    assert finder["tp"] == 2 and finder["pooled_object_count"] == 2 and finder["recall"] == 1
+    assert sibling["tp"] == 2 and sibling["recall"] == 1
+    assert missed["tp"] == 1 and missed["pooled_object_count"] == 2
+    assert missed["recall"] == 0.5
+    assert missed["recall"] < base["recall"]
+
+
+def test_wrong_class_and_drawn_boxes_are_added_objects(tmp_path):
+    far = [100, 100, 140, 160]
+    drawn = [200, 200, 230, 250]
+    overlap = [100, 100, 140, 160]
+    union_rows = [{
+        "frame_file": "f.jpg",
+        "clusters": [{
+            "uj_id": "f.jpg#0",
+            "label": "car",
+            "xyxy": far,
+            "members": {"finder": {"xyxy": far, "label": "car", "confidence": 0.4}},
+        }],
+    }]
+    item = _done(["wrong_class:truck"])
+    item["uj_ids"] = ["f.jpg#0"]
+    item["drawn"] = [
+        {"xyxy": overlap, "label": "truck", "van": False},
+        {"xyxy": drawn, "label": "motorcycle", "van": False},
+    ]
+    hit = _uj_score(
+        tmp_path / "hit", "finder",
+        [_member("car", [0, 0, 10, 10], 0.9), _member("truck", far, 0.4), _member("motorcycle", drawn, 0.3)],
+        union_rows, item, "finder",
+    )
+    miss = _uj_score(
+        tmp_path / "miss", "d1",
+        [_member("car", [0, 0, 10, 10], 0.9)],
+        union_rows, item, "d1",
+    )
+    # overlapping drawn box is the same object as the wrong_class cluster; the other drawn box is new
+    assert hit["added_objects"] == 2
+    assert hit["tp"] == 3 and hit["recall"] == 1
+    assert miss["added_objects"] == 2 and miss["tp"] == 1 and miss["recall"] == 1 / 3
+
+
+def test_false_positive_verdict_is_fp_only_for_the_run_that_produced_it(tmp_path):
+    far = [100, 100, 140, 160]
+    union_rows = [{
+        "frame_file": "f.jpg",
+        "clusters": [{
+            "uj_id": "f.jpg#0",
+            "label": "car",
+            "xyxy": far,
+            "members": {
+                "finder": {"xyxy": far, "label": "car", "confidence": 0.4},
+                "sibling": {"xyxy": far, "label": "bus", "confidence": 0.3},
+            },
+        }],
+    }]
+    item = _done(["false_positive"])
+    item["uj_ids"] = ["f.jpg#0"]
+    item["drawn"] = []
+    finder = _uj_score(
+        tmp_path / "finder", "finder",
+        [_member("car", [0, 0, 10, 10], 0.9), _member("car", far, 0.4)],
+        union_rows, item, "finder",
+    )
+    other = _uj_score(
+        tmp_path / "d1", "d1",
+        [_member("car", [0, 0, 10, 10], 0.9), _member("car", far, 0.4)],
+        union_rows, item, "d1",
+    )
+    assert finder["added_objects"] == 0 and finder["fp"] == 1 and finder["tp"] == 1
+    assert finder["pooled_object_count"] == 1 and finder["recall"] == 1
+    assert other["added_objects"] == 0 and other["fp"] == 0 and other["unjudged"] == 1
+
+
+def test_fold_b_only_pending_fold_a_uses_remap_on_and_same_settings_bdd(tmp_path):
+    good = [_frame("a.jpg", True), _frame("b.jpg", True)]
+    bad = [_frame("a.jpg", False), _frame("b.jpg", False)]
+    scores = []
+    for seed in (17, 29, 43):
+        path = tmp_path / ("d4_on_%s.json" % seed)
+        _write_score(path, _score_doc("B", "d4", "on", seed, good, "on"))
+        scores.append(path)
+        raw = tmp_path / ("d4_raw_%s.json" % seed)
+        _write_score(raw, _score_doc("B", "d4", "on", seed, bad, "off"))
+        scores.append(raw)
+    off = tmp_path / "d4_maskoff.json"
+    _write_score(off, _score_doc("B", "d4", "off", 17, bad, "on"))
+    scores.append(off)
+    d1 = tmp_path / "d1.json"
+    _write_score(d1, _score_doc("B", "d1", "on", 0, bad, "on"))
+    scores.append(d1)
+    bdd = tmp_path / "d1_bdd.json"
+    bdd.write_text(json.dumps({"mAP50_95": 0.3332}), encoding="utf-8", newline="\n")
+    results = tmp_path / "d4"
+    _result(results, "d4", 0.40, True, "A", "d4_foldA_s17_maskon")
+    out = tmp_path / "fold.json"
+    assert FA.main([
+        "--scores", *[str(p) for p in scores],
+        "--bootstrap", "200", "--seed", "17",
+        "--results", str(results), str(bdd),
+        "--out", str(out),
+    ]) == 0
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    decision = doc["decision"]
+    assert decision["pending_fold"] == "A"
+    assert decision["accept"] is False
+    assert decision["bdd_guard"] is True
+    assert decision["bdd_map50_95"]["d1"] == 0.3332
+    paired = decision["paired_d4_minus_d1remap"]["B"]
+    assert paired["ci95"][0] > 0
+    assert decision["paired_mask_off_minus_d1"]["B"]["mean"] == 0
+    gap = decision["paired_mask_on_minus_mask_off"]["B"]
+    assert gap["ci95"][0] > 0
+    assert decision["paired_d4_minus_d1remap"]["A"]["mean"] is None
