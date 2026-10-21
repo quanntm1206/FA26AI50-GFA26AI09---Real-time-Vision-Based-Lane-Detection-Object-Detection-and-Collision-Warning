@@ -161,7 +161,7 @@ def test_agents_d4_steps():
     for step in RUN_STEPS:
         assert f"run_jobs.ps1 -Step {step}" in text
     assert "<DRIVE_LINK>" in text and "PREFLIGHT PASS" in text and "SMOKE ok=true" in text
-    assert "d4_pack_foldB.zip" in text and "<LINK_PACK_FOLDB>" in text and "<LINK_PACK_FOLDB_SHA>" in text
+    assert "d4_pack_foldB.zip" in text and "https://drive.google.com/file/d/1VxV72HCd6WpdzxbW7Qd6dIRmkVhecFv6/view" in text and "https://drive.google.com/file/d/1f6q65_eyEcQ2SdRRDJsv1y0UCx9dor03/view" in text
 
 
 def test_train_job_is_drop2_hook():
