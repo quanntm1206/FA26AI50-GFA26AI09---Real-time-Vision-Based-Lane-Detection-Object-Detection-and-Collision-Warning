@@ -109,8 +109,8 @@ Parent weight trên Drive tên `d1_rfs_best.pt`. Trong container đường dẫn
 
 Drop 2 thêm 2 file vào cùng `in\`, lấy từ folder job `ADAS/jobs/d4_20261020/` (README ghi placeholder `<DRIVE_LINK>`, link folder ở trên):
 
-- `d4_pack_foldB.zip` (~2.07 GB) <LINK_PACK_FOLDB>
-- `d4_pack_foldB.zip.sha256.json` <LINK_PACK_FOLDB_SHA>
+- `d4_pack_foldB.zip` (~2.07 GB) https://drive.google.com/file/d/1VxV72HCd6WpdzxbW7Qd6dIRmkVhecFv6/view
+- `d4_pack_foldB.zip.sha256.json` https://drive.google.com/file/d/1f6q65_eyEcQ2SdRRDJsv1y0UCx9dor03/view
 
 `-Step setup` giải nén zip của máy này (tên lấy từ `jobs.json`; máy bạn là `d4_pack_foldB.zip`) khi file có trong `in\` kèm `.sha256.json` (`setup-pack` vào `/data/d4_pack`). Chưa có hai file này thì setup chỉ giải BDD, như Drop 1.
 
