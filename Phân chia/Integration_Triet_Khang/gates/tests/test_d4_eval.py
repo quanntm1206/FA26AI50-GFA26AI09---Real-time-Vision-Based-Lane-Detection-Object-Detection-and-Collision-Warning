@@ -132,6 +132,7 @@ def test_predict_finished_jobs_test_fold_and_idempotent(tmp_path: Path, monkeypa
     _result(root / "d4_foldA_s17_maskon" / "result.json", fold_train="A", fold_test="B", mask=True)
     (root / "d4_foldA_s29_maskon").mkdir(parents=True)
     _result(root / "d4_foldB_s17_maskoff" / "result.json", fold_train="B", fold_test=None, mask=False)
+    _result(root / "d41_foldA_s17_maskon" / "result.json", fold_train="A", fold_test="B", mask=True)
     _result(root / "smoke_m2_friend" / "result.json", fold_train="B", fold_test="A", mask=False, model="smoke")
     (root / "smoke_m2_friend" / "result.json").write_text(
         json.dumps({"model": "smoke", "experiment": {"name": "smoke", "job": "smoke_m2_friend"}}) + "\n",
@@ -159,6 +160,10 @@ def test_predict_finished_jobs_test_fold_and_idempotent(tmp_path: Path, monkeypa
     assert "--half" in fold_a_job
     assert _flag(fold_a_job, "--model").startswith("d4=")
     assert _flag(fold_a_job, "--a-root") == str(tmp_path / "A")
+    d41_job = by_out["d41_foldA_s17_maskon.jsonl"]
+    assert _flag(d41_job, "--model").startswith("d41=")
+    assert _flag(d41_job, "--frames-list").endswith("frames_test_B.txt")
+    assert d4_eval.classify_stem("d41_foldA_s17_maskon")["model"] == "d41"
 
     fold_b_job = by_out["d4_foldB_s17_maskoff.jsonl"]
     assert _flag(fold_b_job, "--frames-list").endswith("frames_test_A.txt")

@@ -265,6 +265,11 @@ def _parse_baseline(raw: str) -> tuple[str, Path]:
     return name, Path(path_s)
 
 
+def predict_model_name(job_id: str) -> str:
+    """Pred jsonl model key must match classify_stem (d41_* -> d41, else d4)."""
+    return "d41" if str(job_id).startswith("d41_") else "d4"
+
+
 def cmd_predict(args: argparse.Namespace) -> int:
     preds = args.work / "preds"
     preds.mkdir(parents=True, exist_ok=True)
@@ -274,7 +279,7 @@ def cmd_predict(args: argparse.Namespace) -> int:
             work=args.work,
             a_root=args.a_root,
             objects=args.objects,
-            model_name="d4",
+            model_name=predict_model_name(job["id"]),
             result=job["result"],
             frames_list=_frames_path(args.work, job["fold"]),
             out=preds / ("%s.jsonl" % job["id"]),
@@ -298,7 +303,7 @@ def cmd_predict(args: argparse.Namespace) -> int:
                 work=args.work,
                 a_root=Path(blurred),
                 objects=args.objects,
-                model_name="d4",
+                model_name=predict_model_name(job["id"]),
                 result=job["result"],
                 frames_list=_frames_path(args.work, job["fold"]),
                 out=preds / ("%s_blurred.jsonl" % job["id"]),
