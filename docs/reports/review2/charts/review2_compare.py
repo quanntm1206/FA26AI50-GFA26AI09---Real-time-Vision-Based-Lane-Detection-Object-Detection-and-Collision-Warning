@@ -5,7 +5,7 @@ gets `accept = CI(left − first right) entirely > 0` (pre-registered single-fol
 import argparse, glob, json, sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "Phân chia" / "Integration_Triet_Khang" / "machine" / "exp"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "Phân chia" / "Integration_Triet_Khang" / "machine" / "exp"))
 import a73_fold_ap as F  # noqa: E402
 
 
