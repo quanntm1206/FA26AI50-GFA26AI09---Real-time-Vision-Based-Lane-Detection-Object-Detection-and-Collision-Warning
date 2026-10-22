@@ -1,0 +1,14 @@
+train: /out/results/d4_foldB_s43_maskon/train_list.txt
+val: /data/bdd100k_det_yolo/images/val
+nc: 10
+names:
+  0: pedestrian
+  1: rider
+  2: car
+  3: truck
+  4: bus
+  5: train
+  6: motorcycle
+  7: bicycle
+  8: traffic light
+  9: traffic sign

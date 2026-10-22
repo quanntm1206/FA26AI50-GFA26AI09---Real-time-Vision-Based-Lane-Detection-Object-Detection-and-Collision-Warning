@@ -1,0 +1,28 @@
+{
+  "schema": "d4-smoke-v1",
+  "environment": {
+    "python": "3.11.17",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.171",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "cuda": "12.8",
+    "gpu_mem_gb": 17.1
+  },
+  "pip_freeze_sha256": "707b2073927385f89b6e9a8d21f38677ebe3e3e0c2b79fda5c1099f4ea873463",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "gpu_name": "NVIDIA GeForce RTX 5060 Ti",
+  "git_commit": "3b67374e19b3801d1563af586985997117162e8d",
+  "parent_sha256": "f5d7772fcc0bdfa5478bab06559321322dd8b6ed3ffb192b44b8586499178f89",
+  "wall_s": 195.719,
+  "metrics": {
+    "metrics/precision(B)": 0.6352042919925784,
+    "metrics/recall(B)": 0.5220413368584521,
+    "metrics/mAP50(B)": 0.5728993241651018,
+    "metrics/mAP50-95(B)": 0.3236644670286004,
+    "fitness": 0.3236644670286004
+  },
+  "ok": true,
+  "batch_override": null
+}
