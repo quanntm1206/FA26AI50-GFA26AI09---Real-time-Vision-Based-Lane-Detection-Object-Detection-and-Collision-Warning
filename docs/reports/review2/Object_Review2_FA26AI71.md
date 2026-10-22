@@ -145,7 +145,7 @@ thiết lập = **0.3332** (khớp D4).
 | Remap | 6/7 lỗi pedestrian là rider | rider bị gọi pedestrian khi ngồi trên xe | luật hậu xử lý (không train) | D1 AP +0.013, VRU recall 0.635 → 0.659 |
 | V7 = **D4** | V5/V6: nhãn silver thiếu + sai lớp | cần nhãn người + vùng ignore cho box không chắc | nhãn người 597 frame + silver có ignore-mask, 2 fold theo session, 3 seed | **A73 fold B AP 0.694 ± 0.006**; − (D1+remap) = +0.035, CI [0.018, 0.051] |
 | V7.1 = D4.1 | bicycle recall tụt 15/37 → 4/37 | luật silver bicycle→motorcycle xoá bicycle | silver bỏ luật đó (bicycle → ignore) | 0.695 ± 0.004; − D4 = +0.001, CI [−0.007, 0.008] → **giả thuyết sai** (kết quả âm) |
-| Policy | sót ô tô nhỏ ở xa (< 25 px) | D4 vẫn thấy nhưng conf thấp hơn | ngưỡng car 0.15 (khác 0.25) | AP 0.714, recall 0.774 (+0.024), precision −0.029 |
+| D4.2 policy | sót ô tô nhỏ ở xa (< 25 px) | D4 vẫn thấy nhưng conf thấp hơn | ngưỡng car 0.15 (khác 0.25), áp cả D1 | fold B 0.715 vs D1.2 0.676 (tham khảo); **fold A (quyết định) −0.066, CI [−0.092, −0.039] → bác** |
 
 Đề xuất V8 (Task 3, không train lại): tracker 2 tầng (box conf 0.10–0.25 chỉ nối track đã có, theo ByteTrack) —
 hiện bị chặn vì protocol tracking truyền conf 0.25 vào `model.track`.
@@ -167,6 +167,13 @@ rider 0.487 → 0.683, motorcycle 0.566 → 0.636, pedestrian 0.224 → 0.318 (V
 **car 0.838 → 0.764**; fold A có tỉ lệ car cao hơn (42 % so với 36 % số vật) và chỉ 248 xe máy (fold B 498) nên phần
 lợi VRU không bù được phần mất ở car. Ignore-mask có lợi ở cả 2 fold (kết luận mạnh nhất). Hướng tiếp theo: sửa riêng lỗi
 car (ngưỡng car / tracker 2 tầng) rồi quyết định lại — không train lại toàn bộ.
+
+**D4.2 (ngưỡng car 0.15, lớp khác 0.25, áp cho cả D4 và D1; luật chốt trước: quyết theo fold A)**: duyệt thêm 299 box
+conf thấp (146 frame; người duyệt xác nhận gần như toàn bộ là vật thật, 1 box ở rất xa không xác định được → loại khỏi
+phép chấm) → fold A có thêm 421 vật trong ground truth. Kết quả: D1.2 0.683, D4.2 0.617 (3 seed),
+**D4.2 − D1.2 = −0.066, CI [−0.092, −0.039] → bác**. D1 tìm được nhiều xe nhỏ ở xa (conf 0.15–0.25) mà D4 bỏ sót.
+Quyết định: runtime giữ **D1 + remap**; kiến thức D4 (ignore-mask, cải thiện xe hai bánh/người) chuyển sang Task 3 với
+điều kiện giữ được recall car. Nguồn: `charts/d42_compare_A.json`, `D:\FA26AI71_d4\eval_d42_A_final\scores`.
 Nguồn: `D:\FA26AI71_d4\d4_decision_2fold_v1.json`, `eval_d4_final_A\scores`, `eval_d4_final_B\scores`.
 
 ### 3.2 Bảng so sánh Baseline 1 / Baseline 2 / Proposed
