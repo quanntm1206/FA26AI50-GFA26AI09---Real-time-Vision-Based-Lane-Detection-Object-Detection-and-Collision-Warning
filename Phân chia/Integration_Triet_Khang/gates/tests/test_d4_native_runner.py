@@ -208,7 +208,7 @@ def test_pending_data_exits_3_and_runs_nothing(tmp_path: Path):
     jobs = tmp_path / "jobs_pending.json"
     doc = json.loads((D4 / "jobs.json").read_text(encoding="utf-8"))
     for job in doc["jobs"]:
-        if str(job["id"]).startswith("d4_fold") or str(job["id"]).startswith("d41_"):
+        if str(job["id"]).startswith(("d4_fold", "d41_", "d4h_")):
             job["status"] = "pending_data"
     jobs.write_text(json.dumps(doc) + "\n", encoding="utf-8", newline="\n")
     proc, log, _stub = _invoke(

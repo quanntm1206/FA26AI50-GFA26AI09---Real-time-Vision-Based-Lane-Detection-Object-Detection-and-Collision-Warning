@@ -59,7 +59,7 @@ def test_jobs_json_shape():
     assert doc["machines"]["m2_friend"]["branch"] == "object/d4-20261020-m2-friend-foldB"
     jobs = doc["jobs"]
     ids = [j["id"] for j in jobs]
-    assert len(ids) == 17 and len(set(ids)) == 17
+    assert len(ids) == 20 and len(set(ids)) == 20  # 12 d4 + 2 smoke + 3 d41 + 3 d4h (R9 human-only ablation)
     train = [j for j in jobs if j["id"].startswith("d4_fold")]
     smoke = [j for j in jobs if j["id"].startswith("smoke_")]
     assert len(train) == 12 and {j["id"] for j in smoke} == {"smoke_m1_quan", "smoke_m2_friend"}
@@ -91,6 +91,11 @@ def test_jobs_json_shape():
         assert job["parent"] == "d1_rfs" and job["pack"] == "d4_pack_v2"
         assert job["recipe"] == {**mask_on["recipe"], "seed": job["recipe"]["seed"]}
         assert job["recipe"]["ignore_mask"] is True
+    d4h = [j for j in jobs if j["id"].startswith("d4h_")]
+    assert {j["id"] for j in d4h} == {f"d4h_foldA_s{seed}_honly" for seed in (17, 29, 43)}
+    for job in d4h:  # human labels only: silver repeat 0, otherwise the d41 recipe
+        assert job["pack"] == "d4_pack_v2" and job["machine"] == "m1_quan"
+        assert job["recipe"] == {**mask_on["recipe"], "seed": job["recipe"]["seed"], "s_repeat": 0, "ignore_mask": False}
         assert job["recipe"]["seed"] == int(job["id"].split("_s")[1].split("_")[0])
     assert all(j["machine"] == "m1_quan" for j in jobs if "foldA" in j["id"])
     assert all(j["machine"] == "m2_friend" for j in jobs if "foldB" in j["id"])

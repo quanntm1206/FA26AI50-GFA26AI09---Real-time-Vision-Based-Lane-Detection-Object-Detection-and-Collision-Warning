@@ -360,6 +360,72 @@
         "workers": 4
       },
       "status": "ready"
+    },
+    {
+      "id": "d4h_foldA_s17_honly",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "pack": "d4_pack_v2",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 17,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 0,
+        "ignore_mask": false
+      },
+      "status": "ready",
+      "note": "R9 ablation: human labels only (no silver), otherwise identical to d41 mask-on recipe"
+    },
+    {
+      "id": "d4h_foldA_s29_honly",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "pack": "d4_pack_v2",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 29,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 0,
+        "ignore_mask": false
+      },
+      "status": "ready",
+      "note": "R9 ablation: human labels only (no silver), otherwise identical to d41 mask-on recipe"
+    },
+    {
+      "id": "d4h_foldA_s43_honly",
+      "fold": "A",
+      "machine": "m1_quan",
+      "parent": "d1_rfs",
+      "pack": "d4_pack_v2",
+      "recipe": {
+        "epochs": 12,
+        "lr0": 0.002,
+        "imgsz": 960,
+        "batch": 16,
+        "patience": 5,
+        "optimizer": "SGD",
+        "seed": 43,
+        "deterministic": true,
+        "h_repeat": 10,
+        "s_repeat": 0,
+        "ignore_mask": false
+      },
+      "status": "ready",
+      "note": "R9 ablation: human labels only (no silver), otherwise identical to d41 mask-on recipe"
     }
   ]
 }
