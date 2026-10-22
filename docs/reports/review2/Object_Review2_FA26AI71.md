@@ -150,6 +150,25 @@ thiết lập = **0.3332** (khớp D4).
 Đề xuất V8 (Task 3, không train lại): tracker 2 tầng (box conf 0.10–0.25 chỉ nối track đã có, theo ByteTrack) —
 hiện bị chặn vì protocol tracking truyền conf 0.25 vào `model.track`.
 
+### 3.1b Kết luận 2 fold (luật quyết định chốt trước khi chạy)
+
+Luật: chấp nhận D4 nếu mask-on − (D1 + remap) có CI 95 % > 0 ở **cả hai** fold test và BDD val ≥ D1 − 0.005.
+
+| | Test fold A (6 run train fold B, máy thứ 2) | Test fold B (6 run train fold A, máy Quân) |
+|---|---|---|
+| D4 mask-on − (D1 + remap) | +0.001, CI [−0.023, 0.025] | +0.034, CI [0.016, 0.052] |
+| D4 mask-on − D1 raw | +0.012, CI [−0.013, 0.037] | +0.047, CI [0.025, 0.068] |
+| mask-on − mask-off | +0.061, CI [0.050, 0.072] | +0.072, CI [0.060, 0.084] |
+| BDD guard | PASS (0.331–0.333 vs 0.3332) | PASS |
+| Vật thêm từ duyệt unjudged | 123 | 167 |
+
+**Kết luận: giả thuyết H-D4 bị bác theo luật** (fold A không có ý nghĩa thống kê). Lý do theo lớp (fold A, remap on):
+rider 0.487 → 0.683, motorcycle 0.566 → 0.636, pedestrian 0.224 → 0.318 (VRU vẫn tăng ở cả 2 fold) nhưng
+**car 0.838 → 0.764**; fold A có tỉ lệ car cao hơn (42 % so với 36 % số vật) và chỉ 248 xe máy (fold B 498) nên phần
+lợi VRU không bù được phần mất ở car. Ignore-mask có lợi ở cả 2 fold (kết luận mạnh nhất). Hướng tiếp theo: sửa riêng lỗi
+car (ngưỡng car / tracker 2 tầng) rồi quyết định lại — không train lại toàn bộ.
+Nguồn: `D:\FA26AI71_d4\d4_decision_2fold_v1.json`, `eval_d4_final_A\scores`, `eval_d4_final_B\scores`.
+
 ### 3.2 Bảng so sánh Baseline 1 / Baseline 2 / Proposed
 
 | Model | BDD val mAP50-95 (960) | A73 fold B AP | Ghi chú |
@@ -255,15 +274,16 @@ lợi cho D1. Nguồn: `charts/object_failures.json`, `confusion_b.py`.
 - *Cao hơn paper?* Không. Trường hợp D4 BDD 0.333 > D1 0.300 đã được kiểm và hoá ra do số D1 cũ chép nhầm.
 
 **GĐ3**
-- *V1 có cải thiện?* D4 so với D1+remap: +0.035 AP, CI [0.018, 0.051] → có ý nghĩa thống kê (CI không chứa 0), lớn hơn
-  nhiều so với std giữa seed (0.004–0.007).
+- *V1 có cải thiện?* Có ở fold B (+0.034, CI [0.016, 0.052]) nhưng **không** ở fold A (+0.001, CI [−0.023, 0.025]) →
+  theo luật chốt trước, D4 **chưa được chấp nhận**. Cải thiện ổn định ở xe hai bánh/người (cả 2 fold) và ignore-mask
+  (+0.06/+0.07, cả 2 fold); car giảm 0.07 là nguyên nhân chính. Nhóm báo cáo trung thực đây là kết quả âm một phần.
 - *V2 sửa lỗi nào?* Mỗi bản trong bảng 3.1 có lỗi → giả thuyết → thay đổi → kết quả; D4.1 là giả thuyết **sai**
   (ghi nhận kết quả âm).
 - *Ablation?* Bảng 3.3: ignore-mask quan trọng nhất (+0.072); bicycle policy ~0; remap +0.013 cho D1, ~0 cho D4.
 - *Failure case ngẫu nhiên hay chọn?* Thống kê trên **toàn bộ** box fold B (bảng 3.5), không chọn tay.
 - *Khả thi dựa trên gì?* Latency đo thực tế trên RTX 4060 (TRT 6.3/7.7 ms), model 22.5 MB; phone int8 11.5 MB.
 
-**Hạng mục khó nhất**: số liệu 2 fold chưa đủ (fold A test chờ trọng số từ máy thứ hai); κ giữa 2 người cho object;
+**Hạng mục khó nhất**: cải thiện D4 không lặp lại ở fold A (car bị giảm); κ giữa 2 người cho object;
 toàn pipeline 1080p chưa đạt 30 fps trên 4060.
 
 ---
@@ -285,7 +305,7 @@ toàn pipeline 1080p chưa đạt 30 fps trên 4060.
 | V2 (và các bản tiếp theo) | Xong (D4.1, policy) | mục 3.1 |
 | Bảng ablation tổng hợp | Đang làm (H-only R9) | mục 3.3 |
 | Đánh giá latency/model size | Xong (đo lại D4.1 đang chờ) | mục 3.7 |
-| Kết luận 2 fold | Đang làm (chờ best.pt fold B) | `results/d4_20261022_m2_friend_foldB/` |
+| Kết luận 2 fold | Xong — H-D4 bị bác (fold A không ý nghĩa) | mục 3.1b, `d4_decision_2fold_v1.json` |
 
 ## Cần sửa trong báo cáo chung (Task2_Report_FA26AI71.docx)
 1. Imbalance BDD "5 244×" → **5 402×** (815 717 / 151).
