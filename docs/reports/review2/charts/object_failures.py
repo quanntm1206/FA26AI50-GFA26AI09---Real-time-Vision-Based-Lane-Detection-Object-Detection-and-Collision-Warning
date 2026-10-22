@@ -18,10 +18,17 @@ import a73_eval_review as ER  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 R = Path(r"E:\FA26AI71_Quan\artifacts\lane\a73_drive_20261004\eval_review_v1")
-P = Path(r"D:\FA26AI71_d4\eval_d41\preds")
-TEST_B = set(Path(r"D:\FA26AI71_d4\eval_d41\frames_test_B.txt").read_text().split())
-MODELS = {"D1": "d1_rfs_testB", "D4.1 s17": "d41_foldA_s17_maskon", "D4.1 s29": "d41_foldA_s29_maskon",
-          "D4.1 s43": "d41_foldA_s43_maskon"}
+FOLD = (sys.argv[sys.argv.index("--fold") + 1] if "--fold" in sys.argv else "B").upper()
+if FOLD == "B":   # runs trained on fold A (this PC), tested on fold B
+    P = Path(r"D:\FA26AI71_d4\eval_d41\preds"); TEST_FILE = Path(r"D:\FA26AI71_d4\eval_d41\frames_test_B.txt")
+    MODELS = {"D1": "d1_rfs_testB", "D4.1 s17": "d41_foldA_s17_maskon", "D4.1 s29": "d41_foldA_s29_maskon",
+              "D4.1 s43": "d41_foldA_s43_maskon"}
+else:             # runs trained on fold B (second machine), tested on fold A
+    P = Path(r"D:\FA26AI71_d4\eval_d4_foldA\preds"); TEST_FILE = Path(r"D:\FA26AI71_d4\eval_d4_foldA\frames_test_A.txt")
+    MODELS = {"D1": "d1_rfs_testA", "D4 s17": "d4_foldB_s17_maskon", "D4 s29": "d4_foldB_s29_maskon",
+              "D4 s43": "d4_foldB_s43_maskon"}
+TEST_B = set(TEST_FILE.read_text().split())
+SUFFIX = "" if FOLD == "B" else "_A"
 CLS = ["pedestrian", "rider", "car", "truck", "bus", "motorcycle", "bicycle", "traffic light", "traffic sign"]
 reviews = ER._merge_reviews([R / "exports" / "a73_eval_review_p01_partial51.json"]
                             + sorted((R / "exports" / "drive_20261020").glob("a73_eval_review_p*.json")))
@@ -96,11 +103,11 @@ for name, stem in MODELS.items():
                 ax.text(j, i, f"{int(M[i, j])}", ha="center", va="center", fontsize=8,
                         color="white" if Mn[i, j] > 0.5 else "black")
     ax.set_xlabel("Predicted label (conf ≥ 0.25)"); ax.set_ylabel("Human-reviewed truth class")
-    ax.set_title(f"A73 fold-B confusion matrix — {name} (counts; colour = row share)")
+    ax.set_title(f"A73 fold-{FOLD} confusion matrix — {name} (counts; colour = row share)")
     fig.colorbar(im, ax=ax, fraction=0.04); fig.tight_layout()
-    fig.savefig(HERE / f"cm_{name.replace(' ', '_').replace('.', '')}.png", dpi=150); plt.close(fig)
+    fig.savefig(HERE / f"cm_{name.replace(' ', '_').replace('.', '')}{SUFFIX}.png", dpi=150); plt.close(fig)
 
-(HERE / "object_failures.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+(HERE / f"object_failures{SUFFIX}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
 for name, m in out["models"].items():
     print(f"== {name}: preds {m['n_pred']}, FN {m['fn_total']}")
     print("   FP:", m["fp_categories"])
