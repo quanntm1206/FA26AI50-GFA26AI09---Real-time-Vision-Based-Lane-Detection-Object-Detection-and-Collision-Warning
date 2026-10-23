@@ -1,7 +1,12 @@
 {
  "yolov8s_640_bdd_val_mAP50_95": {
-  "17": 0.3,
+  "17": 0.299906982381243,
   "29": 0.29903960585678646,
   "43": 0.29762744884258213
+ },
+ "source": {
+  "17": "~/adas_object_work/results_machine_3_heavy/result_yolov8s_seed17.json (protocol run)",
+  "29": "D:/FA26AI71_d4/results_seeds/result_yolov8s_seed29.json",
+  "43": "D:/FA26AI71_d4/results_seeds/result_yolov8s_seed43.json"
  }
 }
