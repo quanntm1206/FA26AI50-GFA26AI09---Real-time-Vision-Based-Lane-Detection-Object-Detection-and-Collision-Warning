@@ -1,6 +1,6 @@
 # Phụ lục tự động — Object Review 2
 
-Sinh lúc 2026-10-23 20:26 bởi `review2_autoreport.py` từ các file kết quả; không có số gõ tay.
+Sinh lúc 2026-10-23 20:52 bởi `review2_autoreport.py` từ các file kết quả; không có số gõ tay.
 
 ## R2 — YOLOv8s baseline, 3 seed (BDD100K val, mAP50-95 @640, cùng recipe protocol)
 
@@ -38,7 +38,7 @@ Box chưa duyệt bị loại khỏi phép chấm (kết quả TẠM); trang duy
 
 ## R7 — latency D4.1 (TensorRT FP16 @960, RTX 5060 Ti)
 
-- `trt_report.json`: `{"delta_map": 0.00020610956426997395}`
+- `trt_report.json`: `{"pt": {"mAP50-95": 0.33281857403425685, "latency_p50_ms": 5.926981015363708, "latency_p95_ms": 6.502023355278652}, "engine": {"mAP50-95": 0.3330246835985268, "latency_p50_ms": 3.8273519894573838, "latency_p95_ms": 5.809539456095081}, "delta_map": 0.00020610956426997395}`
 
 ## Failure cases — test fold A (conf ≥ 0.25, toàn bộ box)
 

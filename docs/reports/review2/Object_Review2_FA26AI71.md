@@ -101,7 +101,7 @@ Nguồn: `charts/near_duplicates.json`, `silver_v3/summary.json`.
 | Optimizer / lr | SGD, lr0 0.01, lrf 0.01, momentum 0.937, weight decay 5e-4, warmup 3 |
 | Epochs / batch / imgsz | 50 (patience 10) / 16 / 640 |
 | Augmentation | mosaic 1.0 (tắt 10 epoch cuối), HSV, translate 0.1, scale 0.5, fliplr 0.5 |
-| Seed | 17, deterministic; **YOLOv8s seed 29 & 43 [đang chạy]** |
+| Seed | 17, deterministic; YOLOv8s thêm seed 29 & 43: **0.2989 ± 0.0012** (n = 3) |
 | Protocol | `object_rv2/common/protocol.json` (khoá, sha `79bcf993…`) |
 
 Công bằng khi tune: cả 3 baseline dùng **cùng một recipe mặc định, không tune riêng model nào**; proposed method (D4)
@@ -114,7 +114,7 @@ cũng chỉ dùng recipe fine-tune cố định (lr0 0.002, 12 epoch) chốt t�
 | YOLOv10-N (Baseline 1) | 38.5 (Wang et al. 2024) | 24.6 | −13.9 điểm |
 | YOLOv10s | 46.3 (paper) / 46.7 (Ultralytics docs) | 29.7 | −16.6 / −17.0 |
 | YOLO11s | 47.0 (Ultralytics docs) | 29.6 | −17.4 |
-| **YOLOv8s** (Baseline 2, được chọn) | 44.9 (Ultralytics docs) | **30.0** | −14.9 |
+| **YOLOv8s** (Baseline 2, được chọn) | 44.9 (Ultralytics docs) | **29.9 ± 0.1** (3 seed) | −15.0 |
 
 ### 2.3 Gap analysis (phân loại nguyên nhân)
 
@@ -195,7 +195,7 @@ Nguồn: `D:\FA26AI71_d4\d4_decision_2fold_v1.json`, `eval_d4_final_A\scores`, `
 | + ignore-mask (= D4) | 0.694 | **+0.072 so với không mask** | [0.060, 0.084] |
 | + bicycle policy (= D4.1) | 0.695 | +0.001 so với D4 | [−0.007, 0.008] |
 | + ngưỡng car 0.15 | 0.714 | +0.019 | (chưa bootstrap) |
-| Chỉ nhãn người (H-only, bỏ silver) | **[đang chạy — R9]** | | |
+| Chỉ nhãn người (H-only, bỏ silver, 3 seed) | 0.694 | +0.0005 so với D4 | [−0.010, 0.011] → silver **không** đóng góp thêm; lợi ích đến từ nhãn người |
 
 Hình: `charts/a73_versions_ci.png` (AP từng biến thể, thanh sai số = std giữa seed).
 
@@ -252,7 +252,7 @@ lợi cho D1. Nguồn: `charts/object_failures.json`, `confusion_b.py`.
 | Phone (int8 @320) | 11.5 MB, BDD mAP50-95 0.142 | Galaxy A73 |
 | Train D4 1 run | 3.9–4.4 h | RTX 5060 Ti |
 
-Đo lại latency với trọng số D4.1: **[đang chờ GPU — R7]** (kỳ vọng giống V2 vì cùng đồ thị).
+Đo lại với trọng số D4.1 trên RTX 5060 Ti @960: TensorRT FP16 **3.8 / 5.8 ms** (p50/p95), PyTorch 5.9 / 6.5 ms; mAP50-95 engine 0.3330 so với .pt 0.3328 (Δ +0.0002). Nguồn: `D:\FA26AI71_d4\latency_d41\trt_report.json`.
 
 ---
 
@@ -275,7 +275,7 @@ lợi cho D1. Nguồn: `charts/object_failures.json`, `confusion_b.py`.
 - *Thấp hơn paper bao nhiêu?* 14.9–17.4 điểm mAP50-95 (BDD so với COCO).
 - *Nguyên nhân?* (a) domain — đồng đều 3 họ model; (c) độ phân giải — có thí nghiệm +2.0 điểm; (b) epoch — suy đoán;
   (d) không phải nguyên nhân.
-- *Mấy seed?* Baseline: 1 seed (17) + YOLOv8s seed 29/43 đang chạy để báo mean ± std. D4: 3 seed (17/29/43),
+- *Mấy seed?* Baseline YOLOv8s 3 seed: 0.2989 ± 0.0012. D4: 3 seed (17/29/43),
   std AP A73 0.004–0.007, std BDD 0.0005.
 - *Tune công bằng?* Cùng 1 recipe cho mọi baseline, không tune trên test.
 - *Cao hơn paper?* Không. Trường hợp D4 BDD 0.333 > D1 0.300 đã được kiểm và hoá ra do số D1 cũ chép nhầm.
@@ -304,14 +304,14 @@ toàn pipeline 1080p chưa đạt 30 fps trên 4060.
 | Phân tích mất cân bằng (định lượng) | Xong | mục 1.3, `charts/a73_class_dist.png` |
 | Xử lý mất cân bằng, biểu đồ trước/sau | Xong | mục 1.4, Hình 7a báo cáo cũ (RFS) |
 | Baseline 1 chạy xong | Xong | YOLOv10-N 0.246 |
-| Baseline 2 chạy xong | Xong (1 seed; 2 seed đang chạy) | YOLOv8s 0.300; `results_seeds/` |
+| Baseline 2 chạy xong | Xong (3 seed) | YOLOv8s 0.2989 ± 0.0012; `results_seeds/` |
 | Bảng Paper vs Thực nghiệm | Xong | mục 2.2 |
 | Gap Analysis | Xong | mục 2.3 |
 | Proposed V1 chạy xong | Xong | D4, `eval_d4_final_B/d4_decision_v1.json` |
 | Failure case analysis | Xong | mục 3.5, `charts/object_failures.json` |
 | V2 (và các bản tiếp theo) | Xong (D4.1, policy) | mục 3.1 |
-| Bảng ablation tổng hợp | Đang làm (H-only R9) | mục 3.3 |
-| Đánh giá latency/model size | Xong (đo lại D4.1 đang chờ) | mục 3.7 |
+| Bảng ablation tổng hợp | Xong | mục 3.3, `charts/r9_compare_B.json` |
+| Đánh giá latency/model size | Xong | mục 3.7, `latency_d41/trt_report.json` |
 | Kết luận 2 fold | Xong — H-D4 bị bác (fold A không ý nghĩa) | mục 3.1b, `d4_decision_2fold_v1.json` |
 
 ## Cần sửa trong báo cáo chung (Task2_Report_FA26AI71.docx)

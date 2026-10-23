@@ -73,7 +73,7 @@ lat = sorted((D / "latency_d41").glob("*.json")) if (D / "latency_d41").exists()
 if lat:
     for p in lat:
         j = load(p)
-        keep = {k: v for k, v in (j.items() if isinstance(j, dict) else []) if any(t in k.lower() for t in ("p50", "p95", "ms", "map", "parity", "fps"))}
+        keep = {k: v for k, v in (j.items() if isinstance(j, dict) else []) if isinstance(v, dict) or any(t in k.lower() for t in ("p50", "p95", "ms", "map", "parity", "fps"))}
         out += [f"- `{p.name}`: `{json.dumps(keep)[:600]}`"]
 else:
     out += ["- chưa có"]
