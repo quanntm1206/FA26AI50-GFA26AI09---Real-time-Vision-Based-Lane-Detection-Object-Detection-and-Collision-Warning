@@ -1,0 +1,43 @@
+{
+ "schema": "quan-lane-rv3-h3v2-protocol-v1",
+ "status": "locked_before_geometry_run_labels_and_any_model_output",
+ "date": "2026-10-15",
+ "supersedes_draft": "ff_rv3_h3v2_20261014/h3v2_protocol_draft.json",
+ "question": "on Vietnamese real-road frames never used for training or selection, does the deployed C16 marking path classify the ego-boundary marking type with accuracy >= 0.95 at coverage >= 0.90?",
+ "test_set": {
+  "frames": "A73 drive 2026-10-04 frozen eval split: the 597 rows with split=eval in a73_drive_20261004/eval_split.csv (sha e942f307...ec42); 400 A73 day, 167 dashcam night, 30 dashcam dusk",
+  "never_used_for": "training, model selection, tau selection (C16 trained on BDD + CARLA; tau chosen on BDD dev1500)"
+ },
+ "unit": "one ego boundary (left or right) per frame, as found by the deployed lane path: CLRNet-R18 ONNX (sha a6f17c53...) via adas_baselines.app.phone_lane.run_clrnet (crop top 0.17) + adas_baselines.app.marking_ref.ego_geometry_indices (code at E:/wt_cursor_proto f4332e7). Frames without ego geometry yield no unit and are reported as lane-path coverage, not scored here.",
+ "label_set": {
+  "solid_single": "type solid", "solid_double": "type solid", "broken_single": "type broken", "broken_double": "type broken",
+  "mixed": "type mixed (one solid + one broken line side by side)",
+  "no_marking": "boundary is a curb, road edge, seam or shadow with no painted line - not scored",
+  "off_marking": "drawn boundary does not follow any painted line (detector error) - not scored",
+  "unsure": "cannot decide (blur, occlusion, glare) - not scored"
+ },
+ "labeling": {
+  "who": "pre-labels by Claude from the images with the ego boundaries drawn; every label reviewed by the user, the user's label is final",
+  "blindness": "no C16/CNN/C4/pseudo marking output may be opened before labels are frozen (pseudo_v1 marking fields and CVAT pseudo attributes stay unopened); the review page shows no model output",
+  "anchoring_check": "15% of units (random, seed 17) are shown to the user WITHOUT the pre-label; report user-vs-Claude agreement on that blind subset and on the rest",
+  "freeze": "user export -> labels_final_v1.json; SHA-256 written to labels_lock_sha256.txt before the model is run"
+ },
+ "model": {
+  "primary": "C16b: marking_c16_ensemble.onnx (sha eecaadc6...) through MarkingRef strip + C4 + frame_decision with tau 0.54 (gb_rv3_h3b_tau_20261015/h3b_selection_v1.json)",
+  "secondary": "C16 same path, tau 0.5 (h3 v1 / app default)",
+  "decision": "frame-level decision (no 5-frame voter: eval frames are >= 2 s apart and not consecutive)"
+ },
+ "metrics": {
+  "scored_units": "label type in {solid, broken, mixed}",
+  "coverage": "scored units where the model returns a type / scored units",
+  "type_accuracy": "model type == label type among covered scored units",
+  "ci": "95% bootstrap over frames (2000 resamples, seed 17)",
+  "strata": ["A73 day", "dashcam night", "dashcam dusk", "label type"]
+ },
+ "gates": {"type_accuracy": ">= 0.95", "coverage": ">= 0.90"},
+ "min_scored_units": 600,
+ "if_fewer_units": "no extra frames are added from embargo/pool; result is reported with its CI and flagged under-powered",
+ "one_shot": true,
+ "domain_note": "A73/Vietnam vs BDD domain shift; a NO-GO is a domain finding. Dashcam has unknown intrinsics; the ego geometry is image-based so it applies, strata reported separately.",
+ "note": "offline research; not a safety system"
+}
