@@ -1,0 +1,216 @@
+{
+ "schema": "d4-jobs-v1",
+ "date": "20261027",
+ "note": "D4-7c: D4 mask-on recipe + classes [0,1,2,3,4,6,7] (7 collision classes); pre-registered in docs/reports/review2/d4_7c_preregistration.md",
+ "machines": {
+  "m1_quan": {
+   "branch": "object/d4-20261020-m1-quan-foldA",
+   "fold": "A",
+   "who": "Quan",
+   "pack": {
+    "name": "d4_pack_v1.zip",
+    "sha256": "25006888e8982d159c492c743650a7399fc7055b3b614581b9bbddc544ba183b"
+   }
+  },
+  "m2_friend": {
+   "branch": "object/d4-20261020-m2-friend-foldB",
+   "fold": "B",
+   "who": "friend",
+   "pack": {
+    "name": "d4_pack_foldB.zip",
+    "sha256": "5e6a8a63a8c311834a0a6bc4978a8fd6c5c9221227ab10848ea34e327307dbf6"
+   }
+  },
+  "m3_laptop": {
+   "branch": null,
+   "fold": "AB",
+   "who": "laptop RTX 4060 8 GB",
+   "pack": {
+    "name": "d4_pack_v1.zip",
+    "sha256": "25006888e8982d159c492c743650a7399fc7055b3b614581b9bbddc544ba183b"
+   }
+  }
+ },
+ "jobs": [
+  {
+   "id": "d4_7c_foldA_s17_maskon",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "compare_to": "d4_foldA_s17_maskon"
+  },
+  {
+   "id": "d4_7c_foldA_s29_maskon",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 29,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "compare_to": "d4_foldA_s29_maskon"
+  },
+  {
+   "id": "d4_7c_foldA_s43_maskon",
+   "fold": "A",
+   "machine": "m3_laptop",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 43,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "compare_to": "d4_foldA_s43_maskon"
+  },
+  {
+   "id": "d4_7c_foldB_s17_maskon",
+   "fold": "B",
+   "machine": "m2_friend",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "compare_to": "d4_foldB_s17_maskon"
+  },
+  {
+   "id": "d4_7c_foldB_s29_maskon",
+   "fold": "B",
+   "machine": "m2_friend",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 29,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "compare_to": "d4_foldB_s29_maskon"
+  },
+  {
+   "id": "d4_7c_foldB_s43_maskon",
+   "fold": "B",
+   "machine": "m3_laptop",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 43,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "compare_to": "d4_foldB_s43_maskon"
+  }
+ ]
+}
