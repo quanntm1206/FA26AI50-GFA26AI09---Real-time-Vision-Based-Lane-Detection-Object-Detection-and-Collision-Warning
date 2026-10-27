@@ -310,6 +310,8 @@ def train_d4(
         raise SystemExit("training did not produce a batch")
     if used != plan[0]:
         overrides["batch"] = {"protocol": int(recipe["batch"]), "used": int(used), "reason": "CUDA OOM"}
+    elif int(used) != int(recipe["batch"]):   # --batch given up front (e.g. 8 GB GPU); nbs=64 keeps the effective batch
+        overrides["batch"] = {"protocol": int(recipe["batch"]), "used": int(used), "reason": "declared --batch"}
     best = out / "weights" / "best.pt"
     if not best.is_file():
         raise SystemExit("missing %s" % best)

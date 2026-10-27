@@ -496,6 +496,7 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--data", type=Path, default=Path("/data/bdd100k_det_yolo/data_container.yaml"))
     run.add_argument("--pack", type=Path, default=None)
     run.add_argument("--bdd", type=Path, default=None)
+    run.add_argument("--batch", type=int, default=None, help="start batch (recorded in result overrides); default = recipe")
 
     args = ap.parse_args(argv)
     if args.cmd == "preflight":
@@ -521,6 +522,8 @@ def main(argv: list[str] | None = None) -> int:
         paths["pack"] = str(args.pack)
     if args.bdd is not None:
         paths["bdd"] = str(args.bdd)
+    if args.batch is not None:
+        paths["batch"] = int(args.batch)
     return cmd_run(args.job, args.jobs, args.machine_file, paths)
 
 

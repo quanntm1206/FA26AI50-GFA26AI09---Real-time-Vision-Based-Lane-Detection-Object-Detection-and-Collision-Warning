@@ -27,3 +27,10 @@ experiment so its result is not post-hoc.
   AND BDD val mAP50-95 over the 7 classes of every D4-7c run ≥ D1 seed 17 BDD7 − 0.005 (0.3797 − 0.005 = 0.3747).
 - **Secondary (reported, not decisive)**: AP7(D4-7c) − AP7(D4 10-class mask-on, same fold and seeds); D4-7c − Control.
 - If the primary rule fails, runtime keeps D1 + remap with the 7-class runtime filter.
+
+## Addendum 2026-10-28 (before any m3 result exists)
+- m3_laptop (RTX 4060 Laptop, 8 GB) runs both of its jobs (`d4_7c_fold{A,B}_s43_maskon`) with batch 8 from the start,
+  approved by Quân after a batch-8 measurement on that machine. Ultralytics nbs = 64 keeps the optimizer step at 64
+  images (accumulate 8 instead of 4) and scales weight decay the same way; only BatchNorm statistics use 8 images.
+  Recorded via `args.yaml` (`batch: 8`) and the m3 report. The rule above is unchanged; seed 43 is reported with this
+  note, and a sensitivity check without seed 43 is reported next to the 3-seed result.
