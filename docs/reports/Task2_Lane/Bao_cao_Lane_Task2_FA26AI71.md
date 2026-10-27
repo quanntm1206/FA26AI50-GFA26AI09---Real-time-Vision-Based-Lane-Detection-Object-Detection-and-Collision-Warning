@@ -89,7 +89,7 @@ CULane chia split theo video (thư mục driver_xx/*.MP4).
 
 - **Theo video:** kiểm toàn bộ 133.235 ảnh, **0 thư mục video** dùng chung giữa train và val/test.
 - **Theo nội dung ảnh, bước 1 (dHash 64-bit trên toàn bộ ảnh val/test so với toàn bộ 88.880 ảnh train, Hamming ≤ 3):** 1.816 ảnh val (18.8%) và 726 ảnh test (2.1%) giống một ảnh train.
-- **Bước 2 (dHash 256-bit):** Kiểm lại toàn bộ cặp bị đánh dấu bằng dHash 256-bit (17×16). **Test: 0/726 cặp còn giống** (khoảng cách ≤ 20/256: 0), tức trùng ở bước 1 chỉ là giả, do cảnh đường cao tốc trông giống nhau. **Val: 2 ảnh gần như trùng** (khoảng cách 2 và 5) và 43 ảnh giống ở mức ≤ 20. Nguyên nhân: video val 05170838_0718 quay nối tiếp ngay sau video train 05170835_0717 của cùng tài xế (driver_23). Đây là 1/54 video val. Test không dùng chung tài xế nào với train (0/419 video). Ảnh hưởng: val chỉ dùng để chọn checkpoint, và 2/9.675 ảnh không thể đổi thứ hạng model; số báo cáo chính đo trên test. Hạn chế: bước 2 chỉ kiểm các cặp đã lọt bước 1 (ảnh trùng mà bước 1 bỏ sót thì không được kiểm); ngưỡng 20/256 chọn theo phân bố, không hiệu chỉnh trên tập có nhãn trùng; trong 43 ảnh val ≤ 20 mới xem tận mắt 6 cặp gần nhất. Vì vậy kết luận đúng là "không phát hiện trùng lặp ở test với phương pháp này", không phải "chứng minh không trùng".
+- **Bước 2 (dHash 256-bit):** Kiểm lại toàn bộ cặp bị đánh dấu bằng dHash 256-bit (17×16). **Test: 0/726 cặp còn giống** (khoảng cách ≤ 20/256: 0), tức trùng ở bước 1 chỉ là giả, do cảnh đường cao tốc trông giống nhau. **Val: 2 ảnh gần như trùng** (khoảng cách 2 và 5) và 43 ảnh giống ở mức ≤ 20. Nguyên nhân: video val 05170838_0718 quay nối tiếp ngay sau video train 05170835_0717 của cùng tài xế (driver_23). Đây là 1/54 video val. Test không dùng chung tài xế nào với train (0/419 video). Khoảng cách nhỏ nhất của 726 ảnh test là 27/256, lớn hơn 20, nên không ảnh test nào rơi vào vùng phải xem tận mắt. Quy tắc dùng chung cho CULane và BDD: ≤ 5/256 là trùng thật, 6–20 phải xem tận mắt, > 20 là khác (BDD có 1 cặp 19/256, đã xem: hai cảnh khác nhau). Ảnh hưởng: val chỉ dùng để chọn checkpoint, và 2/9.675 ảnh không thể đổi thứ hạng model; số báo cáo chính đo trên test. Hạn chế: bước 2 chỉ kiểm các cặp đã lọt bước 1 (ảnh trùng mà bước 1 bỏ sót thì không được kiểm); ngưỡng 20/256 chọn theo phân bố, không hiệu chỉnh trên tập có nhãn trùng; trong 43 ảnh val ≤ 20 mới xem tận mắt 6 cặp gần nhất. Vì vậy kết luận đúng là "không phát hiện trùng lặp ở test với phương pháp này", không phải "chứng minh không trùng".
 
 Nguồn: culane_near_dup.json, culane_near_dup_verify.json (script culane_near_dup.py, culane_near_dup_verify.py).
 
@@ -183,6 +183,16 @@ Bảng 4. F1@IoU0.5 (%) trên CULane, 3 seed (mean ± std). Test = 34.680 ảnh,
 std = độ lệch chuẩn mẫu (n − 1). Val = 9.675 ảnh, dùng để chọn checkpoint; test = 34.680 ảnh, evaluator chính thức, chỉ dùng để báo cáo. CLRNet dùng 3 run confirm (seed 17/29/43) cho cả val và test, nên val và test cùng checkpoint; run screen seed 17 trước đó cho test 79.06 (tham khảo). Nguồn: validation/checkpoint_selection.json và finalization/test_evaluation_report.json của từng run (lane_charts/lane_seed_results.json).
 <!--SEEDS:END-->
 
+Precision / Recall trên CULane test (cùng 9 run của Bảng 4, evaluator chính thức, mean ± std 3 seed; F1 xem Bảng 4):
+
+| Model | Precision | Recall |
+|---|---|---|
+| UFLD-R18 (B1) | 70.70 ± 0.33 | 68.23 ± 0.34 |
+| LaneATT-R18 (B2) | 82.32 ± 0.31 | 68.79 ± 0.62 |
+| CLRNet-R18 (V1) | 86.68 ± 1.04 | 72.81 ± 0.44 |
+
+Cả 3 model có precision cao hơn recall. CLRNet hơn LaneATT 4.4 điểm precision và 4.0 điểm recall. Nguồn: official_culane.aggregate trong test_evaluation_report.json từng run.
+
 Hình: lane_charts/t2_h_lane_paper.png (F1 so với paper), lane_charts/t2_j_lane_scen.png (F1 theo scenario), lane_charts/t2_i_lane_acclat.png (độ chính xác – tốc độ).
 
 Ngoài 3 model chính, nhóm chạy thêm 3 baseline 1 seed để có bức tranh rộng hơn:
@@ -203,7 +213,7 @@ Bảng 5. Chênh lệch với paper và nguyên nhân (phân loại theo checkli
 
 | Model | Chênh | Nguyên nhân | Bằng chứng hay suy đoán |
 |---|---|---|---|
-| UFLD-R18 | +1.04 ± 0.10 (3 seed) | **không phải dao động seed** (std 0.10 nhỏ hơn 10 lần mức chênh). Có thể do (b)/(c): khác phiên bản PyTorch/CUDA và cách lấy checkpoint (nhóm lấy epoch cuối, paper không ghi) | bằng chứng: 3 seed cùng cao hơn paper 0.95–1.14; nguyên nhân cụ thể chưa tách được |
+| UFLD-R18 | +1.04 ± 0.10 (3 seed) | **nhiều khả năng không phải dao động seed** (std 0.10 nhỏ hơn 10 lần mức chênh; nhưng độ không tất định cùng seed chưa đo cho UFLD, với CLRNet là 0.23 điểm). Có thể do (b)/(c): khác phiên bản PyTorch/CUDA và cách lấy checkpoint (nhóm lấy epoch cuối, paper không ghi) | bằng chứng: 3 seed cùng cao hơn paper 0.95–1.14; nguyên nhân cụ thể chưa tách được |
 | LaneATT-R18 | −0.18 ± 0.39 (3 seed) | dao động seed | bằng chứng: chênh nhỏ hơn std test 3 seed (0.39); paper nằm trong khoảng 3 seed (74.58–75.36) |
 | CLRNet-R18 | −0.44 ± 0.23 (3 seed) | **chưa đủ kết luận**; ứng viên (b) batch 16 thay vì 24 với cùng LR | suy đoán: cả 3 seed thấp hơn paper (78.87–79.29), nhưng t một mẫu ≈ 3.3 với df = 2 cho p ≈ 0.08, chưa đủ loại trừ dao động seed; paper cũng chỉ báo 1 số. Batch là khác biệt duy nhất trong config, chưa chạy batch 24 (thiếu RAM WSL) nên chưa kiểm. Thêm nữa: hai run cùng seed 17 (screen 79.06, confirm 79.29) lệch 0.23 điểm, bằng std giữa 3 seed, tức train không tất định; mức chênh −0.44 nằm trong khoảng dao động đó |
 | LSTR | −14.26 so với README | (b) checkpoint dừng ở 83k iteration, chưa hội tụ; đã loại khỏi danh sách chọn | bằng chứng: log train; số tham chiếu từ README, không phải paper |
@@ -272,7 +282,7 @@ Bảng 7. Tiến trình phiên bản. Mỗi dòng trả lời "V(k) sửa lỗi 
 | C14 | C13 sai nhiều trên ảnh thật (0.737) | domain gap mô phỏng → thật | thêm ảnh thật BDD vào train | BDD val 0.9201 (7.182 biên, +18.3 điểm); BDD test khoá: 0.9198 với coverage 0.915 (7.209 biên). Hai tập khác nhau, số gần trùng là ngẫu nhiên (val_f800_C14_metrics.json, test_C14_metrics.json) |
 | C15 | C14 dao động, recall vạch liền thấp | thiếu dữ liệu, 1 seed | train lớn hơn (BDD 1.501–60.000) + 3 seed ensemble + veto tỉ lệ sơn | calibration macro recall 0.865 |
 | C16 | veto tỉ lệ sơn loại nhầm vạch mờ (recall thấp) | veto quá chặt với sơn mòn | bỏ veto | calibration 0.953 / macro recall 0.930; **test khoá 0.946 NO-GO** |
-| C16b (post-hoc) | thiếu 0.004 so với gate | các strip không chắc kéo độ đúng xuống | ngưỡng tin cậy τ 0.5 → 0.54 (chọn trên calibration) | test 0.952, CI95 0.947–0.957 (chứa 0.95 → không tính là đạt). Cái giá: coverage 0.979 → 0.958, recall vạch liền (UNKNOWN tính là sai) 0.924 → 0.904, macro recall 0.927 → 0.913. Tính UNKNOWN là sai thì C16b **kém hơn** C16: 0.913 so với 0.927. Gate "độ đúng trên biên được phủ" thưởng cho việc từ chối trả lời, nên C16b không phải là cải thiện. |
+| C16b (post-hoc) | thiếu 0.004 so với gate | các strip không chắc kéo độ đúng xuống | ngưỡng tin cậy τ 0.5 → 0.54. Ý tưởng đổi τ là post-hoc, nhưng giá trị τ chọn theo quy tắc khoá trước trong h3b_protocol_v1.json (độ đúng calibration cao nhất trong các τ có coverage ≥ 0.94; chênh ≤ 0.002 thì lấy coverage cao hơn), khoá SHA lúc 13:09, trước khi chấm test lúc 13:10 ngày 15/10. τ này cố định trước khi có nhãn A73 H3 v2 | test 0.952, CI95 0.947–0.957 (chứa 0.95 → không tính là đạt). Cái giá: coverage 0.979 → 0.958, recall vạch liền (UNKNOWN tính là sai) 0.924 → 0.904, macro recall 0.927 → 0.913. Tính UNKNOWN là sai thì C16b **kém hơn** C16: 0.913 so với 0.927. Gate "độ đúng trên biên được phủ" thưởng cho việc từ chối trả lời, nên C16b không phải là cải thiện. |
 | C16b trên A73 (H3 v2) | cần tập test mới, sạch | — | 597 frame (1 tuyến quốc lộ), nhãn người, khoá trước | 0.991, CI95 0.983–0.997 GO trên 340/597 frame có làn ego; 100 biên ẩn gợi ý: 0.99 |
 | Đổi làn A73 v1 | — | áp toàn pipeline lên video thật | protocol lane_events_v1 | xem mục 3.4 |
 
@@ -572,6 +582,7 @@ Kết luận khả thi cho Task 3 (nói thẳng):
 12. CARLA: mỗi map one-shot chỉ có 12 episode cán vạch; CI95 của Town12 (0.834–0.993) chứa ngưỡng 0.90 (Bảng 8). Gate được đặt theo F1 frame; tính theo sự kiện (Bảng 9), Town13 (0.727) và Town13x (0.881) dưới 0.90 vì báo thừa khi xe áp sát vạch 4–14 cm.
 13. Đổi làn chưa có số theo nhóm con (trái/phải, ngày/đêm, theo phiên) kèm CI; chỉ có tổng 70 sự kiện (35 trái / 35 phải) và số đếm theo phiên (per_session_counts.png).
 14. Tái lập: code, seed, config, lệnh chạy, SHA checkpoint và phiên bản môi trường của mọi số chính đã được đưa vào repo (nhánh lane/task2-repro-20261025, thư mục docs/reports/Task2_Lane/: README.md, provenance/lane_run_provenance.md, provenance/configs/). Checkpoint và dữ liệu không đưa vào git (theo luật dự án), chỉ định danh bằng SHA-256. Dữ liệu A73 và checkpoint không công bố. CLRNet resume nhiều lần, chưa kiểm tính tất định. Kết quả đổi làn phụ thuộc nhãn silver và commit scorer/voter, người ngoài không tái lập độc lập được.
+15. Đóng góp của nhóm nằm ở pipeline loại vạch và cán/đổi làn, nhưng phần đổi làn chưa có baseline đơn giản để so (ví dụ luật ngưỡng độ lệch ngang, hoặc bản bỏ trạng thái UNKNOWN), nên chưa đo được pipeline hơn cách đơn giản bao nhiêu. Phát hiện làn (V1) là model có sẵn từ paper.
 
 ## 5b. Quyền riêng tư và pháp lý
 
