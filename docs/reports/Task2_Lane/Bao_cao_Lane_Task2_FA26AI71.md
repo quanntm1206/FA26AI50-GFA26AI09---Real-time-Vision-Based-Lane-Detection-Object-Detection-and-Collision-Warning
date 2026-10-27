@@ -163,7 +163,7 @@ Bảng 3. Cấu hình huấn luyện 3 model phát hiện làn.
 
 Nguồn: cfg.txt (UFLD), laneatt_culane_resnet18.yml, CLRNet config.py trong log, lane_confirmation_runs.csv.
 
-Về chọn checkpoint: cả 3 model lấy **epoch cuối** theo recipe, không chọn giữa các epoch. Val dùng để chấm và **khoá** checkpoint đó (freeze_quan_lane_checkpoint.py ghi SHA-256 vào validation/checkpoint_selection.json) trước khi mở test. Vì vậy "chốt trên val" ở Bảng 6b nghĩa là khoá trước khi xem test, không phải tối ưu trên val.
+Về chọn checkpoint: cả 3 model lấy **epoch cuối** theo recipe, không chọn giữa các epoch. Val dùng để chấm và **khoá** checkpoint đó (freeze_quan_lane_checkpoint.py ghi SHA-256 vào validation/checkpoint_selection.json) trước khi mở test. Vì vậy "chốt trên val" ở Bảng 6 nghĩa là khoá trước khi xem test, không phải tối ưu trên val.
 
 Về "cấu hình đồng nhất": ba model có kiến trúc và loss khác nhau, nên nhóm **giữ đúng recipe chính thức của từng paper**. Đây là recipe tác giả đã tune cho chính model đó. Phần đồng nhất là phần cứng, dữ liệu, seed, quy tắc chọn checkpoint (epoch cuối, khoá trên val trước khi mở test) và evaluator (official CULane).
 
@@ -243,21 +243,21 @@ Cấu hình huấn luyện CNN loại vạch C15/C16 (h3_protocol_v1.json):
 
 Checkpoint và SHA-256 nằm trong h3_selection_v1.json.
 
-Nguyên tắc chung: khoá protocol (SHA-256) trước khi chạy, chọn trên val/calibration, chấm test một lần. Nguyên tắc này **đã bị vi phạm ở một số chỗ**, liệt kê đủ trong Bảng 6b.
+Nguyên tắc chung: khoá protocol (SHA-256) trước khi chạy, chọn trên val/calibration, chấm test một lần. Nguyên tắc này **đã bị vi phạm ở một số chỗ**, liệt kê đủ trong Bảng 6.
 
-Bảng 6b. Nhật ký số lần mở tập test.
+Bảng 6. Nhật ký số lần mở tập test.
 
 | Tập test | Lần mở | Mục đích | Có đổi gì sau khi xem không |
 |---|---|---|---|
 | CULane test | 1 lần cho mỗi checkpoint đã chốt trên val (seed 17 tháng 9; seed 29, 43 của UFLD ngày 25/10, của LaneATT/CLRNet tháng 9–10) | báo cáo | không: checkpoint chốt trên val trước khi chấm |
 | BDD test khoá (7.209 biên) | 2: lần 1 chấm C16 (H3, theo protocol) cùng lúc với C14 đối chứng; lần 2 chấm C16b (H3b, 15/10) | H3 chấm theo protocol; H3b là lần 2 | có: τ 0.54 nghĩ ra sau khi biết lần 1 thiếu 0.004 → H3b chỉ là phân tích độ nhạy, gate giữ NO-GO |
 | A73 H3 v2 (597 frame) | 1 | báo cáo | không: nhãn khoá SHA trước khi chạy model |
-| A73 đổi làn (11 phiên) | 4 (Bảng 8) | lần 1 theo protocol | có: sửa 4 nhãn, sửa scorer, sửa voter → lần 2–4 là post-hoc |
+| A73 đổi làn (11 phiên) | 4 (Bảng 11) | lần 1 theo protocol | có: sửa 4 nhãn, sửa scorer, sửa voter → lần 2–4 là post-hoc |
 | CARLA map one-shot | 1 mỗi map | báo cáo | không; nhưng Town15 được dùng để thiết kế luật C2 sau khi chấm |
 
 ### 3.2 Chuỗi phiên bản (lỗi quan sát → giả thuyết → thay đổi → kết quả)
 
-Bảng 6. Tiến trình phiên bản. Mỗi dòng trả lời "V(k) sửa lỗi nào của V(k−1)".
+Bảng 7. Tiến trình phiên bản. Mỗi dòng trả lời "V(k) sửa lỗi nào của V(k−1)".
 
 | Phiên bản | Lỗi quan sát ở bản trước | Giả thuyết | Thay đổi | Kết quả |
 |---|---|---|---|---|
@@ -281,7 +281,7 @@ Nguồn: decision_v1.json (từng map), val_f800_C13/C14_metrics.json, decision_
 
 Hình: lane_charts/t2_l_carla.png (CARLA one-shot), lane_charts/t2_m_marking_real.png (tiến trình loại vạch, confusion matrix, theo điều kiện).
 
-Bảng 6c. Cán vạch theo map one-shot (model FT1r4; CI95 bootstrap theo episode, 2.000 lần, seed 17).
+Bảng 8. Cán vạch theo map one-shot (model FT1r4; CI95 bootstrap theo episode, 2.000 lần, seed 17).
 
 | Map | Episode | Frame có nhãn | TP / FP / FN (frame) | F1 | CI95 F1 | So với ngưỡng 0.90 |
 |---|---|---|---|---|---|---|
@@ -294,7 +294,7 @@ Nguồn: <map>_metrics_FT1r4_v1.json, <map>_ci_v1.json trong thư mục one-shot
 
 Đọc bảng: mỗi map chỉ có 12 episode cán vạch (Town13x: 26), nên CI rộng. **Town12 có cận dưới CI 0.834 < 0.90**: PASS chỉ theo điểm ước lượng, chưa được chứng minh; yếu ở biên trái (F1 0.890). Town11, Town13, Town13x có cả CI trên ngưỡng.
 
-Bảng 6d. Cán vạch theo **sự kiện** (cùng model FT1r4, cùng nhãn và dự đoán đã lưu; một sự kiện = một chuỗi frame "cán" liên tục, gộp khoảng hở ≤ 0.5 s; khớp khi chồng lên sự kiện thật nới ±0.5 s; CI95 bootstrap theo episode).
+Bảng 9. Cán vạch theo **sự kiện** (cùng model FT1r4, cùng nhãn và dự đoán đã lưu; một sự kiện = một chuỗi frame "cán" liên tục, gộp khoảng hở ≤ 0.5 s; khớp khi chồng lên sự kiện thật nới ±0.5 s; CI95 bootstrap theo episode).
 
 | Map | Sự kiện thật | TP / FP / FN | F1 sự kiện | CI95 | FP ở episode "áp sát vạch" |
 |---|---|---|---|---|---|
@@ -305,17 +305,17 @@ Bảng 6d. Cán vạch theo **sự kiện** (cùng model FT1r4, cùng nhãn và 
 
 Nguồn: lane_charts/carla_event_f1.py → carla_event_f1.json (không chạy lại model, chỉ đếm lại từ predictions đã lưu).
 
-Đọc bảng: theo sự kiện, model gần như không bỏ sót lần cán nào (1 FN trên 62), và báo sớm hoặc đúng lúc (trung vị độ trễ 0 đến −0.15 s). Nhưng **Town13 chỉ đạt 0.727 (CI95 0.52–0.89), FAIL ngưỡng 0.90; Town13x 0.881 cũng dưới ngưỡng**. Toàn bộ 16 báo sai ở Town13/13x nằm trong các episode xe áp sát vạch mà không cán: bánh xe cách vạch 4–14 cm theo nhãn, mỗi lần báo kéo dài 1–21 frame. F1 theo frame (Bảng 6c) che lỗi này vì các báo sai ngắn chỉ chiếm ít frame. Đây là kiểu lỗi người lái sẽ thấy như cảnh báo thừa khi đi sát vạch. Chưa sửa, vì đổi ngưỡng/thời gian giữ sau khi xem kết quả là post-hoc; ghi vào hướng sửa cho V tiếp theo.
+Đọc bảng: theo sự kiện, model gần như không bỏ sót lần cán nào (1 FN trên 62), và báo sớm hoặc đúng lúc (trung vị độ trễ 0 đến −0.15 s). Nhưng **Town13 chỉ đạt 0.727 (CI95 0.52–0.89), FAIL ngưỡng 0.90; Town13x 0.881 cũng dưới ngưỡng**. Toàn bộ 16 báo sai ở Town13/13x nằm trong các episode xe áp sát vạch mà không cán: bánh xe cách vạch 4–14 cm theo nhãn, mỗi lần báo kéo dài 1–21 frame. F1 theo frame (Bảng 8) che lỗi này vì các báo sai ngắn chỉ chiếm ít frame. Đây là kiểu lỗi người lái sẽ thấy như cảnh báo thừa khi đi sát vạch. Chưa sửa, vì đổi ngưỡng/thời gian giữ sau khi xem kết quả là post-hoc; ghi vào hướng sửa cho V tiếp theo.
 
 Lưu ý trung thực:
 - H3b (C16b) là lần chấm thứ 2 của tập test BDD đã mở. Ý tưởng đổi τ nảy ra sau khi biết lần 1 thiếu 0.004, nên **gate BDD giữ NO-GO**. H3b chỉ là phân tích độ nhạy.
 - Model cuối FT1r4 chấm lại các map cũ: Town03 0.975 (CI95 0.93–0.99), **Town07 0.817 (CI95 0.64–0.92) vẫn FAIL**. Phía trái chỉ 0.665, và 3.5% frame giữ làn bị báo cán vạch nhầm.
-- Map thực sự chưa thấy khi chấm chỉ có 3 (Town12, Town11, Town13). Town15 đã được dùng để thiết kế luật C2, Town13x dùng chung map với Town13. Các map đều PASS ngưỡng 0.90 theo điểm ước lượng; theo CI (Bảng 6c), Town12 chưa chứng minh được PASS.
-- Cán vạch: cả 4 map one-shot ở Bảng 6c đều chấm bằng cùng model FT1r4 (file <map>_metrics_FT1r4_v1.json). Phần loại vạch trên CARLA thì chấm bằng model loại vạch của vòng tương ứng (marking v5 cho Town12/Town11, v6 cho Town13/Town13x), không phải C16.
+- Map thực sự chưa thấy khi chấm chỉ có 3 (Town12, Town11, Town13). Town15 đã được dùng để thiết kế luật C2, Town13x dùng chung map với Town13. Các map đều PASS ngưỡng 0.90 theo điểm ước lượng; theo CI (Bảng 8), Town12 chưa chứng minh được PASS.
+- Cán vạch: cả 4 map one-shot ở Bảng 8 đều chấm bằng cùng model FT1r4 (file <map>_metrics_FT1r4_v1.json). Phần loại vạch trên CARLA thì chấm bằng model loại vạch của vòng tương ứng (marking v5 cho Town12/Town11, v6 cho Town13/Town13x), không phải C16.
 
 ### 3.3 So sánh Baseline 1 / Baseline 2 / V1 và ý nghĩa thống kê
 
-Bảng 7. Ba model phát hiện làn trên cùng dữ liệu, cùng evaluator, 3 seed.
+Bảng 10. Ba model phát hiện làn trên cùng dữ liệu, cùng evaluator, 3 seed.
 
 <!--CMP:BEGIN-->
 | Model | Val mean ± std (3 seed) | Test mean ± std (3 seed) | Latency p50 (5060 Ti) | Params |
@@ -340,7 +340,7 @@ Loại vạch, C16 so với C14 trên cùng 7.209 biên test BDD (cùng tập, k
 
 Protocol lane_events_v1 khoá ngày 14/10 (b208b0f, amendment_1 4cf22e3 trước khi có nhãn). Ground truth silver gồm 216 window ứng viên, lấy từ 3 nguồn: event của detector, IMU/GPS, và 40 window ngẫu nhiên. Claude duyệt từng window qua 5 khung hình; người kiểm mù 20 window.
 
-Bảng 8. Gate trên 11 phiên test (1 phiên không có sự kiện đổi làn nào, nên per_session trong metrics.json chỉ liệt kê 10). Theo protocol, **kết quả chính thức là lần chấm 1**.
+Bảng 11. Gate trên 11 phiên test (1 phiên không có sự kiện đổi làn nào, nên per_session trong metrics.json chỉ liệt kê 10). Theo protocol, **kết quả chính thức là lần chấm 1**.
 
 | Lần chấm | G1 recall | G2 precision | G3 đúng hướng | G4 đúng loại vạch bị cắt |
 |---|---|---|---|---|
@@ -375,7 +375,7 @@ Parity điện thoại ↔ PC (G5, 2 phiên × 3 phút, cùng ảnh JPEG, xử l
 
 ### 3.5 Ablation từng thành phần
 
-Bảng 9. Đóng góp từng thành phần. Lưu ý: không phải dòng nào cũng cô lập được một yếu tố. C13 → C14 và C14 → C15 đổi nhiều thứ cùng lúc (dữ liệu, số seed, veto). Các dòng đo trên các tập khác nhau (val, calibration, test), nên chỉ so trong cùng một dòng. Chỉ các dòng oversampling và detector có 3 seed.
+Bảng 12. Đóng góp từng thành phần. Lưu ý: không phải dòng nào cũng cô lập được một yếu tố. C13 → C14 và C14 → C15 đổi nhiều thứ cùng lúc (dữ liệu, số seed, veto). Các dòng đo trên các tập khác nhau (val, calibration, test), nên chỉ so trong cùng một dòng. Chỉ các dòng oversampling và detector có 3 seed.
 
 | Thành phần | Trước → sau | Metric | Dữ liệu |
 |---|---|---|---|
@@ -478,7 +478,7 @@ Hướng sửa cho V tiếp theo:
 1. Thêm điều kiện "hoàn tất": xe phải ở làn mới ≥ 1–2 s.
 2. Tắt cảnh báo trong giao lộ (dùng nhận diện vạch qua đường hoặc mất làn ego).
 3. Fail-closed khi vạch mờ.
-4. Cán vạch (CARLA): thêm vùng đệm quanh vạch hoặc yêu cầu giữ trạng thái "cán" tối thiểu, chọn trên map dev, để bỏ báo thừa khi áp sát vạch (Bảng 6d).
+4. Cán vạch (CARLA): thêm vùng đệm quanh vạch hoặc yêu cầu giữ trạng thái "cán" tối thiểu, chọn trên map dev, để bỏ báo thừa khi áp sát vạch (Bảng 9).
 
 **Mô phỏng** (lane_charts/t2_x_fail03.png):
 - Town07 thất bại vì detector không ra làn ở cua hẹp có vạch vàng đôi.
@@ -488,7 +488,7 @@ Hướng sửa cho V tiếp theo:
 
 ### 3.8 Đánh giá khả thi
 
-Bảng 10. Đo thực tế trên phần cứng cụ thể.
+Bảng 13. Đo thực tế trên phần cứng cụ thể.
 
 Phương pháp đo (CLRNet, LaneATT, UFLD trên 5060 Ti): batch 1, 200 ảnh CULane, tiến trình riêng, đo 2 lần, không gồm đọc đĩa. Tổng = tiền xử lý (crop + resize + chuyển lên GPU) + suy luận + hậu xử lý (decode + NMS chính thức). Ví dụ CLRNet seed 17 (confirm run): tiền xử lý p50 0.98 ms, suy luận p50 5.05 ms, hậu xử lý p50 2.43 ms, tổng p50 8.5 ms (runtime/clrnet_runtime.json).
 
@@ -506,7 +506,7 @@ Phương pháp đo (CLRNet, LaneATT, UFLD trên 5060 Ti): batch 1, 200 ảnh CUL
 | UFLD-R18 on-device (dự phòng) | Samsung A73 | p50 209.6 ms, p95 254.9 ms | 178.1 MB | validation_v1 summary.md |
 
 Ghi chú bảng:
-- **H2 không phải p95 của tổng thời gian.** Đó là tổng các p95 đo riêng từng stage (bảo thủ hơn p95 của tổng), trên ảnh CARLA, không gồm giải mã ảnh. Các stage của bản tối ưu: detector trên GPU 28.96 ms (p95, gồm tiền/hậu xử lý ở độ phân giải capture), cán vạch 0.87, cắt strip 2.56, luật C4 19.43 (Python, CPU), CNN 1.53. Bản tham chiếu FAIL (80.53 ms) vì luật C4 chạy lại trên cùng hàng ảnh. CLRNet đo riêng ở Bảng 7 là **p50** 8.5 ms trên ảnh CULane, nên không trừ trực tiếp được với p95 28.96 ms của H2.
+- **H2 không phải p95 của tổng thời gian.** Đó là tổng các p95 đo riêng từng stage (bảo thủ hơn p95 của tổng), trên ảnh CARLA, không gồm giải mã ảnh. Các stage của bản tối ưu: detector trên GPU 28.96 ms (p95, gồm tiền/hậu xử lý ở độ phân giải capture), cán vạch 0.87, cắt strip 2.56, luật C4 19.43 (Python, CPU), CNN 1.53. Bản tham chiếu FAIL (80.53 ms) vì luật C4 chạy lại trên cùng hàng ảnh. CLRNet đo riêng ở Bảng 10 là **p50** 8.5 ms trên ảnh CULane, nên không trừ trực tiếp được với p95 28.96 ms của H2.
 - **Tiền xử lý khác nhau giữa 3 model:** UFLD 5.3 ms, CLRNet 0.98 ms (p50), nên latency tổng của 3 model chỉ so được ở mức hệ thống.
 - **Mô hình chạy thật:** app PC và các kết quả đổi làn G1–G5 dùng CLRNet ONNX fp32 (bản crop của app). int8 mới là ứng viên cho điện thoại, chưa được dùng trong demo.
 - **Vì sao điện thoại chạy CLRNet thay vì UFLD dù UFLD nhanh gấp ~2 lần trên A73:** F1 CULane của UFLD thấp hơn ~10 điểm (69.44 so với 79.14), và parity UFLD trên máy chỉ 0.883 (FAIL, so với CLRNet 0.990). UFLD giữ làm dự phòng.
@@ -552,7 +552,7 @@ Kết luận khả thi cho Task 3 (nói thẳng):
 9. Tập test BDD chỉ gồm ảnh dựng được làn ego (3.637/9.863 ảnh), nên không đại diện cho mọi ảnh đường. Nhiễu nhãn BDD chưa đo.
 10. Tuyến A73 là quốc lộ / cao tốc, ít vạch đôi và vạch hỗn hợp; chưa có đường đô thị, đường nông thôn, mưa lớn.
 11. Bộ phát hiện làn (CLRNet) chỉ có F1 trên CULane (Trung Quốc); chưa có nhãn biên làn trên dữ liệu Việt Nam. Bằng chứng gián tiếp duy nhất: trên 597 frame A73, CLRNet dựng được làn ego ở 340 frame (57%).
-12. CARLA: mỗi map one-shot chỉ có 12 episode cán vạch; CI95 của Town12 (0.834–0.993) chứa ngưỡng 0.90 (Bảng 6c). Gate được đặt theo F1 frame; tính theo sự kiện (Bảng 6d), Town13 (0.727) và Town13x (0.881) dưới 0.90 vì báo thừa khi xe áp sát vạch 4–14 cm.
+12. CARLA: mỗi map one-shot chỉ có 12 episode cán vạch; CI95 của Town12 (0.834–0.993) chứa ngưỡng 0.90 (Bảng 8). Gate được đặt theo F1 frame; tính theo sự kiện (Bảng 9), Town13 (0.727) và Town13x (0.881) dưới 0.90 vì báo thừa khi xe áp sát vạch 4–14 cm.
 13. Đổi làn chưa có số theo nhóm con (trái/phải, ngày/đêm, theo phiên) kèm CI; chỉ có tổng 70 sự kiện (35 trái / 35 phải) và số đếm theo phiên (per_session_counts.png).
 14. Tái lập: code, seed, config, lệnh chạy, SHA checkpoint và phiên bản môi trường của mọi số chính đã được đưa vào repo (nhánh lane/task2-repro-20261025, thư mục docs/reports/Task2_Lane/: README.md, provenance/lane_run_provenance.md, provenance/configs/). Checkpoint và dữ liệu không đưa vào git (theo luật dự án), chỉ định danh bằng SHA-256. Dữ liệu A73 và checkpoint không công bố. CLRNet resume nhiều lần, chưa kiểm tính tất định. Kết quả đổi làn phụ thuộc nhãn silver và commit scorer/voter, người ngoài không tái lập độc lập được.
 
@@ -634,22 +634,22 @@ Kết luận khả thi cho Task 3 (nói thẳng):
 
 **Có ý nghĩa thống kê không?** CLRNet so với LaneATT trên test: +4.19 điểm, sai số chuẩn 0.26, Welch t ≈ 16 (df ≈ 3.2, p < 0.001); trên val: +3.11, t = 6.1. Mỗi bên chỉ 3 seed nên p-value chỉ mang tính tham khảo, nhưng thứ hạng giữ nguyên ở từng seed. Loại vạch C16 so với C14 (cùng tập, UNKNOWN tính là sai): +8.5 điểm, lớn hơn nhiều so với CI ±0.9–1.2 điểm, nên **nhiều khả năng** có ý nghĩa; nhưng đây là so sánh không ghép cặp, coi biên gần độc lập, chưa làm McNemar (artifact C14 chỉ lưu metric tổng) nên chưa phải kiểm định chính thức. C16b vượt 0.95 chỉ +0.002, không có ý nghĩa.
 
-**V2 sửa lỗi nào của V1?** Bảng 6: mỗi dòng ghi lỗi quan sát → giả thuyết → thay đổi → kết quả. Ví dụ:
+**V2 sửa lỗi nào của V1?** Bảng 7: mỗi dòng ghi lỗi quan sát → giả thuyết → thay đổi → kết quả. Ví dụ:
 - C13 sai trên ảnh thật (0.737) → giả thuyết domain gap → thêm BDD → 0.920.
 - Veto sơn loại nhầm vạch mờ → bỏ veto → macro recall 0.865 → 0.930.
 
-**Ablation đã tách đóng góp từng thành phần chưa?** Một phần (Bảng 9). Các dòng oversampling, veto sơn, τ, voter và detector cô lập được một yếu tố. Còn C13 → C14 → C15 đổi nhiều thứ cùng lúc (dữ liệu, số seed, veto) và đo trên các tập khác nhau, nên chưa tách được. Riêng oversampling đã được kiểm thêm ngoài calibration: trên 649 biên A73, C16U (không oversample) 0.989 bằng C16 0.989, McNemar ghép cặp p = 1.00. Oversampling không tạo khác biệt đo được trên dữ liệu Việt Nam.
+**Ablation đã tách đóng góp từng thành phần chưa?** Một phần (Bảng 12). Các dòng oversampling, veto sơn, τ, voter và detector cô lập được một yếu tố. Còn C13 → C14 → C15 đổi nhiều thứ cùng lúc (dữ liệu, số seed, veto) và đo trên các tập khác nhau, nên chưa tách được. Riêng oversampling đã được kiểm thêm ngoài calibration: trên 649 biên A73, C16U (không oversample) 0.989 bằng C16 0.989, McNemar ghép cặp p = 1.00. Oversampling không tạo khác biệt đo được trên dữ liệu Việt Nam.
 
 **Failure case ngẫu nhiên hay cherry-pick?** Phân nhóm trên **toàn bộ** lỗi (mục 3.7):
 - 39.621 lỗi CULane;
 - 676 lỗi loại vạch;
 - 13 event đổi làn.
 
-- 16 báo thừa cán vạch trên CARLA (Town13/13x) khi đếm theo sự kiện (Bảng 6d): 100% xảy ra khi xe áp sát vạch 4–14 cm mà không cán. F1 theo frame che lỗi này.
+- 16 báo thừa cán vạch trên CARLA (Town13/13x) khi đếm theo sự kiện (Bảng 9): 100% xảy ra khi xe áp sát vạch 4–14 cm mà không cán. F1 theo frame che lỗi này.
 
 Hình minh hoạ CARLA chỉ là ví dụ của nhóm lỗi đã đếm.
 
-**Kết luận khả thi dựa trên số nào?** Bảng 10: latency (có ghi phương pháp, p50/p95, có tiền/hậu xử lý) và kích thước đo thực tế trên RTX 5060 Ti, RTX 4060 laptop và Samsung A73. Kết luận: trên RTX 5060 Ti khối lane + loại vạch đạt gate 66 ms của nhóm ở bản tối ưu (bản tham chiếu FAIL 80.53 ms), chưa đạt 30 fps; trên RTX 4060 (máy đích) cả pipeline chỉ 14–18 fps, INT-01 FAIL; điện thoại chưa real-time (~2.4–3.7 fps).
+**Kết luận khả thi dựa trên số nào?** Bảng 13: latency (có ghi phương pháp, p50/p95, có tiền/hậu xử lý) và kích thước đo thực tế trên RTX 5060 Ti, RTX 4060 laptop và Samsung A73. Kết luận: trên RTX 5060 Ti khối lane + loại vạch đạt gate 66 ms của nhóm ở bản tối ưu (bản tham chiếu FAIL 80.53 ms), chưa đạt 30 fps; trên RTX 4060 (máy đích) cả pipeline chỉ 14–18 fps, INT-01 FAIL; điện thoại chưa real-time (~2.4–3.7 fps).
 
 ## Phụ lục B — Bảng tự đánh giá (theo mẫu của thầy)
 
@@ -664,10 +664,10 @@ Hình minh hoạ CARLA chỉ là ví dụ của nhóm lỗi đã đếm.
 | Bảng Paper vs Thực nghiệm | | | ✓ | Bảng 4, t2_h_lane_paper.png; provenance từng run: docs/reports/Task2_Lane/provenance/lane_run_provenance.md |
 | Gap Analysis | | | ✓ | Bảng 5 |
 | Proposed V1 chạy xong | | | ✓ | CLRNet-R18 + loại vạch C16 + cán vạch FT1r4 |
-| Failure case analysis | | | ✓ | mục 3.7, lane_failure_groups.json; Bảng 6d, carla_event_f1.json |
-| V2 (và các bản tiếp theo) | | | ✓ | Bảng 6 (C13 → C16b, FT1r2 → FT1r4) |
-| Bảng ablation tổng hợp | | | ✓ | Bảng 9; c16u_h3v2_posthoc_v1.json (oversampling kiểm ngoài trên A73) |
-| Đánh giá latency / model size | | | ✓ | Bảng 10 (5060 Ti, 4060, A73) |
+| Failure case analysis | | | ✓ | mục 3.7, lane_failure_groups.json; Bảng 9, carla_event_f1.json |
+| V2 (và các bản tiếp theo) | | | ✓ | Bảng 7 (C13 → C16b, FT1r2 → FT1r4) |
+| Bảng ablation tổng hợp | | | ✓ | Bảng 12; c16u_h3v2_posthoc_v1.json (oversampling kiểm ngoài trên A73) |
+| Đánh giá latency / model size | | | ✓ | Bảng 13 (5060 Ti, 4060, A73) |
 | Slide 18–25 trang | | ✓ | | slide chung của nhóm đang làm |
 | (RAG) Docker, microservices, CI/CD | — | — | — | không áp dụng (đề tài không phải RAG) |
 | (Nếu có) Paper Springer 6–8 trang | ✓ | | | chưa viết |
@@ -717,8 +717,8 @@ Thí nghiệm và phân tích bổ sung trong quá trình sửa (không train l�
 | Nội dung | Kết quả | Ảnh hưởng tới kết luận | Nguồn |
 |---|---|---|---|
 | Kiểm trùng lặp BDD test so với train + calibration (dHash 2 bước) | 294 ảnh bị đánh dấu ở bước 1; bước 2 không cặp nào ≤ 5/256 (gần nhất 19, xem tận mắt: hai cảnh đêm khác nhau) | không phát hiện rò rỉ ở BDD | bdd_near_dup.json |
-| CI95 theo map CARLA (bootstrap theo episode) | Town12 0.834–0.993 chứa ngưỡng 0.90 | Town12 chỉ PASS theo điểm ước lượng | carla_map_ci.json (Bảng 6c) |
-| F1 cán vạch theo sự kiện | Town12 0.917, Town11 1.000, **Town13 0.727**, **Town13x 0.881**; 1 bỏ sót / 62 sự kiện; 16 báo thừa đều khi áp sát vạch | Town13/13x dưới ngưỡng khi tính theo sự kiện; thêm hướng sửa | carla_event_f1.json (Bảng 6d) |
+| CI95 theo map CARLA (bootstrap theo episode) | Town12 0.834–0.993 chứa ngưỡng 0.90 | Town12 chỉ PASS theo điểm ước lượng | carla_map_ci.json (Bảng 8) |
+| F1 cán vạch theo sự kiện | Town12 0.917, Town11 1.000, **Town13 0.727**, **Town13x 0.881**; 1 bỏ sót / 62 sự kiện; 16 báo thừa đều khi áp sát vạch | Town13/13x dưới ngưỡng khi tính theo sự kiện; thêm hướng sửa | carla_event_f1.json (Bảng 9) |
 | C16U (không oversample) chấm trên A73 H3 v2, ghép cặp với C16/C16b | 0.989 = C16; McNemar p = 1.00 (với C16), 0.63 (với C16b) | oversampling không tạo khác biệt trên dữ liệu Việt Nam | c16u_h3v2_posthoc_v1.json |
 | Nguồn của recall đổi làn | 63/70 sự kiện chỉ nằm trong window do detector đề xuất; recall độc lập 7/7 (CI95 0.65–1.00) | recall 0.986 là ước lượng lạc quan | mục 3.4 |
 | Nhóm con loại vạch BDD | yếu nhất: mưa 0.930, tuyết 0.928 | thêm bảng nhóm con | test_C16_metrics.json |
