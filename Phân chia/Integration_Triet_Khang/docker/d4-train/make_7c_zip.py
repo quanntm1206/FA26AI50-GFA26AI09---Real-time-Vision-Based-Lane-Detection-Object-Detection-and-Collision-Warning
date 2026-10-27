@@ -48,7 +48,7 @@ def fetch_ps1(machine: str, pack: str) -> str:
     return f"""# D4-7c input fetch for {machine}. ASCII only (Windows PowerShell 5.1 safe).
 # For each input: keep <Work>\\in\\<name> if its sha256 matches; else copy a local file with the same name+size+sha256
 # from known folders; else download with gdown (Drive id); else print the browser link and FAIL.
-param([string]$Work = 'D:\\d4_work', [string[]]$Search = @())
+param([string]$Work = 'D:\\d4_work', [string]$Search = '')   # -Search 'E:\\x,F:\\y' (comma separated)
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
 $In = Join-Path $Work 'in'
@@ -57,7 +57,8 @@ Copy-Item -Path (Join-Path $Root 'in_seed\\*') -Destination $In -Force
 $need = @(
 {need}
 )
-$dirs = @($Search) + @($In, 'D:\\d4_work\\in', 'D:\\d4_7c_work\\in', 'C:\\d4_work\\in', 'E:\\d4_work\\in',
+$extra = @($Search.Split(',') | ForEach-Object {{ $_.Trim().Trim("'").Trim('"') }} | Where-Object {{ $_ }})
+$dirs = $extra + @($In, 'D:\\d4_work\\in', 'D:\\d4_7c_work\\in', 'C:\\d4_work\\in', 'E:\\d4_work\\in',
     (Join-Path $HOME 'Downloads'), 'G:\\My Drive\\ADAS\\jobs\\d4_20261020', 'G:\\My Drive\\ADAS\\jobs\\d4_7c_20261027',
     'G:\\My Drive\\ADAS\\data\\packages', 'D:\\d4_work', 'D:\\')
 function Get-Sha([string]$p) {{ (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() }}
@@ -75,7 +76,8 @@ foreach ($f in $need) {{
     $ok = (Test-Path -LiteralPath $dst) -and ((Get-Item -LiteralPath $dst).Length -eq $f.bytes) -and ((Get-Sha $dst) -eq $f.sha)
     if (-not $ok) {{
         foreach ($d in $dirs) {{
-            $cand = Join-Path $d $f.name
+            if (-not (Test-Path -LiteralPath $d -ErrorAction SilentlyContinue)) {{ continue }}   # e.g. no G: drive here
+            $cand = $d.TrimEnd('\\') + '\\' + $f.name
             if ((Test-Path -LiteralPath $cand) -and ((Get-Item -LiteralPath $cand).Length -eq $f.bytes)) {{
                 if ((Get-Sha $cand) -eq $f.sha) {{
                     if ($cand -ne $dst) {{ Write-Host "COPY $cand -> $dst"; Copy-Item -LiteralPath $cand -Destination $dst -Force }}
