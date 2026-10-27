@@ -33,6 +33,7 @@ Code của model nằm trên nhánh này: `scripts/train_official_lane.sh` (trai
 | Bảng 8 CI theo map CARLA | bootstrap theo episode, 2.000 lần, seed 17 | `python analysis/carla_map_ci.py` | `analysis/carla_map_ci.json` |
 | Bảng 9 F1 cán vạch theo sự kiện | gộp hở ≤ 5 frame, dung sai ±5 frame, bootstrap seed 17 | `python analysis/carla_event_f1.py` | `analysis/carla_event_f1.json` |
 | 3.7 Phân nhóm lỗi | toàn bộ lỗi | `python analysis/lane_failure_groups.py` | `analysis/lane_failure_groups.{json,png}` |
+| 3.7 Ca lỗi cụ thể CULane (Hình 17) | ảnh lỗi đầu tiên sau xáo ngẫu nhiên seed 17, mỗi scenario 1 ảnh | `python analysis/lane_failure_examples.py` (đọc ảnh CULane; ảnh dataset không vào repo, chỉ hình ghép đã thu nhỏ) | `analysis/lane_failure_examples.{json,png}` |
 | 3.6 Đường loss | — | trong WSL: `python analysis/lane_loss_curves.py /mnt/e/FA26AI71_Quan/artifacts/experiments /mnt/d/FA26AI71_lane_seeds` | `analysis/lane_loss_curves.{json,png}` |
 | Bảng 4 trong báo cáo (vá bảng) | — | `python analysis/fill_lane_seeds.py` | `analysis/lane_seed_results.json` |
 

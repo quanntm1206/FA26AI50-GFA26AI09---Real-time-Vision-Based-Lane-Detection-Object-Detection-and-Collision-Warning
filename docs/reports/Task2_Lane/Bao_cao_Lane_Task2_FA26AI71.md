@@ -431,6 +431,22 @@ Hình: lane_charts/lane_failure_groups.png. Nguồn: lane_failure_groups.json.
 - crossroad không có làn GT (evaluator chấm FP ở ngã tư), nên toàn bộ lỗi ở đó là FP.
 - Thang so sánh: % lỗi đặt cạnh % làn GT để biết nhóm nào lỗi nhiều hơn tỉ lệ dữ liệu của nó.
 
+Ca lỗi cụ thể (lane_charts/lane_failure_examples.png): mỗi scenario lấy 1 ảnh, là ảnh lỗi đầu tiên sau khi xáo ngẫu nhiên danh sách chính thức của scenario đó (seed 17), nên không chọn tay. Số TP/FP/FN từng ảnh tính bằng bộ chấm nhóm viết lại theo luật CULane (vạch rộng 30 px, IoU > 0.5); trên 400 ảnh normal ngẫu nhiên, bộ chấm này cho F1 0.942 so với 0.932 của evaluator chính thức, nên chỉ dùng để minh hoạ.
+
+| Scenario | TP / FP / FN | Quan sát trên ảnh | Nhóm nguyên nhân |
+|---|---|---|---|
+| normal | 3 / 1 / 1 | dự đoán một làn theo mép hàng rào bên trái, bỏ làn thật cạnh đó | nhầm cạnh thẳng (hàng rào, lề) thành vạch |
+| crowd | 2 / 0 / 1 | làn phải bị xe con che gần hết | che khuất |
+| night | 0 / 0 / 3 | không ra làn nào; mặt đường tối, chỉ có ánh đèn biển hiệu | thiếu sáng |
+| no line | 2 / 0 / 2 | bỏ hai làn mà người gán vẽ ở vùng không có sơn | GT là vạch ảo, không thấy trên ảnh |
+| shadow | 2 / 0 / 1 | làn trái nằm dưới bóng cây và sau xe phía trước | bóng đổ + che khuất |
+| arrow | 0 / 0 / 4 | không ra làn nào; vạch qua đường và người đi bộ chiếm khung | vạch kẻ khác loại lấn át vạch làn |
+| dazzle | 1 / 0 / 2 | ngược nắng trên đường dốc cong, chỉ ra 1 làn | loá sáng + đường cong |
+| curve | 2 / 1 / 1 | làn trái dự đoán gần thẳng, lệch khỏi làn cong thật | cong gắt (anchor dạng đường thẳng) |
+| crossroad | 0 / 3 / 0 | ra 3 làn trong giao lộ không có nhãn làn | báo thừa ở giao lộ (evaluator tính mọi dự đoán là FP) |
+
+Các nguyên nhân này khớp với phân nhóm định lượng ở bảng trên: no-line, night và crowd chiếm 78% số lỗi; ở ảnh night và arrow, lỗi là bỏ sót toàn bộ chứ không phải đặt sai vị trí.
+
 **Loại vạch C16 trên BDD test** (676 lỗi kể cả UNKNOWN, trên 7.209 biên):
 
 | Loại lỗi | Số biên | % lỗi |
@@ -665,7 +681,7 @@ Hình minh hoạ CARLA chỉ là ví dụ của nhóm lỗi đã đếm.
 | Bảng Paper vs Thực nghiệm | | | ✓ | Bảng 4, t2_h_lane_paper.png; provenance từng run: docs/reports/Task2_Lane/provenance/lane_run_provenance.md |
 | Gap Analysis | | | ✓ | Bảng 5 |
 | Proposed V1 chạy xong | | | ✓ | CLRNet-R18 + loại vạch C16 + cán vạch FT1r4 |
-| Failure case analysis | | | ✓ | mục 3.7, lane_failure_groups.json; Bảng 9, carla_event_f1.json |
+| Failure case analysis | | | ✓ | mục 3.7, lane_failure_groups.json, lane_failure_examples.png (ca lỗi cụ thể); Bảng 9, carla_event_f1.json |
 | V2 (và các bản tiếp theo) | | | ✓ | Bảng 7 (C13 → C16b, FT1r2 → FT1r4) |
 | Bảng ablation tổng hợp | | ✓ (C13 → C15 đổi nhiều thứ cùng lúc, chưa cô lập) | | Bảng 12; c16u_h3v2_posthoc_v1.json (oversampling kiểm ngoài trên A73) |
 | Đánh giá latency / model size | | | ✓ | Bảng 13 (5060 Ti, 4060, A73) |

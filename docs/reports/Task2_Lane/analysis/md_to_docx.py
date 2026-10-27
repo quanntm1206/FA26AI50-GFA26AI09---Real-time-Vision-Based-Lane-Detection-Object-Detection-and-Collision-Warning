@@ -42,7 +42,8 @@ FIGCAP = {  # caption (what to read) + source, keyed by file name; numbered in o
     "g5_parity_before_after.png": "Parity điện thoại ↔ PC trước/sau sửa lỗi 76a4993. Nguồn: g5/parity*.json",
     "lane_loss_curves.png": "Training loss (trung vị mỗi 1/4 epoch, thang log) của 3 model, các seed. Nguồn: lane_loss_curves.json",
     "t2_n_marking_curves.png": "Metric calibration theo epoch của CNN loại vạch (3 seed). Nguồn: fit.json",
-    "lane_failure_groups.png": "Phân nhóm toàn bộ lỗi: CULane theo scenario, loại vạch theo kiểu nhầm, đổi làn theo nguyên nhân. Nguồn: lane_failure_groups.json",
+    "lane_failure_examples.png": "Ca lỗi cụ thể của CLRNet-R18 (seed 17) trên CULane test, mỗi scenario 1 ảnh: ảnh lỗi đầu tiên sau khi xáo ngẫu nhiên danh sách scenario (seed 17), không chọn tay. Xanh = nhãn GT, đỏ = dự đoán. Nguồn: lane_failure_examples.json",
+    "lane_failure_groups.png":"Phân nhóm toàn bộ lỗi: CULane theo scenario, loại vạch theo kiểu nhầm, đổi làn theo nguyên nhân. Nguồn: lane_failure_groups.json",
     "t2_x_fail03.png": "Ví dụ lỗi cán vạch Town03 (minh hoạ cho nhóm lỗi đã đếm). Nguồn: f14_town03_failures.png",
     "t2_s_latency_size.png": "Latency và kích thước model (5060 Ti, A73). Nguồn: model_sizes_v1.json, runtime/*.json",
 }
