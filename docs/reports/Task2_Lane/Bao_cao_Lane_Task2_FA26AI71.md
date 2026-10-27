@@ -345,6 +345,7 @@ Loại vạch, C16 so với C14 trên cùng 7.209 biên test BDD (cùng tập, k
 - Độ đúng trên biên được phủ: C16 0.946 (coverage 0.979), C14 0.920 (coverage 0.915). Hai số này không so trực tiếp được vì coverage khác nhau.
 - So công bằng là **tính UNKNOWN là sai** (độ đúng trên toàn bộ biên): C16 6.680/7.209 = 0.927; C14 không lưu số đếm, ước bằng độ đúng × coverage = 0.920 × 0.915 = 0.842 (macro recall của C14 trong decision_h3_v1.json là 0.841, cùng mức). Chênh khoảng 8.5 điểm.
 - Khoảng tin cậy nhị thức 95% là ±0.6 điểm (C16) và ±0.8 điểm (C14). Nếu nhân √2 cho tương quan giữa 2 biên cùng ảnh thì là ±0.9 / ±1.2 điểm, vẫn nhỏ hơn nhiều so với 8.5 điểm. Chưa làm kiểm định ghép cặp (McNemar) vì artifact chỉ lưu metric tổng của C14, không lưu dự đoán từng biên; muốn làm phải chạy lại C14 trên test, tức mở test thêm một lần. Vì vậy so sánh này chỉ là ước lượng không ghép cặp, xem như bằng chứng mạnh nhưng chưa phải kiểm định chính thức.
+- **So sánh ghép cặp trên A73 H3 v2** (post-hoc, 649 biên có nhãn người, không mở lại test BDD; hd_h3v2_c14_posthoc_20261027/c14_h3v2_posthoc_v1.json): C14 đúng 0.986, C16 0.989, C16b 0.986 (UNKNOWN tính là sai; C14 và C16 đều phủ 100% biên). McNemar chính xác C16 so với C14: 4 : 2 biên, p = 0.69; CI95 bootstrap theo frame của hiệu −0.5 đến +1.1 điểm. Ban đêm (dashcam, 110 biên) C16 0.973 so với C14 0.945 (3 so với 6 lỗi), mẫu quá nhỏ để kết luận. Kết luận: mức hơn 8.5 điểm của C16 so với C14 chỉ thấy trên BDD (so không ghép cặp); trên đường cao tốc Việt Nam cả hai đã gần trần (98.6–98.9%) nên **không phân biệt được**. Kiểm tra pipeline trước khi chấm: hàm C14 dùng ở đây tái tạo đúng engine gốc trên toàn bộ 7.182 biên BDD val (0 biên lệch, độ đúng 0.9201, coverage 0.9151 bằng số đã lưu).
 - Mức vượt 0.95 của C16b (+0.002) nằm trong CI, nên **không** kết luận được.
 
 ### 3.4 Đổi làn trên đường thật A73
@@ -395,6 +396,7 @@ Bảng 12. Đóng góp từng thành phần. Lưu ý: không phải dòng nào c
 | + 3 seed ensemble, train lớn hơn, veto sơn (C14 → C15) | so trên calibration: macro recall 0.865 | macro recall | calibration |
 | − veto tỉ lệ sơn (C15 → C16) | 0.865 → 0.930 | macro recall | calibration |
 | ± oversampling (C16 ↔ C16U) | 0.929 ± 0.007 ↔ 0.945 ± 0.003 | macro recall (mean ± std từng seed) | calibration, 3 seed |
+| − veto tỉ lệ sơn (C14 ↔ C16), kiểm ngoài | 0.986 ↔ 0.989 (McNemar p = 0.69) | độ đúng loại vạch (UNKNOWN = sai) | A73 H3 v2, 649 biên (post-hoc) |
 | ± oversampling (C16 ↔ C16U), kiểm ngoài | 0.989 ↔ 0.989 (McNemar p = 1.00) | độ đúng loại vạch | A73 H3 v2, 649 biên (post-hoc) |
 | τ 0.5 → 0.54 (post-hoc) | 0.946 → 0.952; coverage 0.979 → 0.958; recall liền 0.924 → 0.904 | độ đúng / coverage / recall | BDD test (lần 2) |
 | Augment mưa / đêm (C17) | 0.865 → 0.853 | macro recall | calibration (bỏ) |
@@ -561,6 +563,7 @@ Kết luận khả thi cho Task 3 (nói thẳng):
   - trên BDD: NO-GO (0.946, thiếu 0.004).
   - Lỗi nguy hiểm (liền → đứt) chiếm 5.1% số biên liền của BDD test (2.6% tổng số biên).
   - Oversampling không tạo khác biệt đo được: C16U (không oversample) 0.989 bằng C16 trên A73 (McNemar p = 1.00).
+  - C16 hơn C14 8.5 điểm trên BDD, nhưng trên A73 (so ghép cặp) chỉ 0.989 so với 0.986, p = 0.69: chưa chứng minh được cải thiện trên dữ liệu Việt Nam.
 - Cán vạch: theo F1 frame đạt trên 3 map CARLA chưa thấy (Town12 chỉ theo điểm ước lượng); theo sự kiện, bỏ sót gần như không có (1/62) nhưng báo thừa khi áp sát vạch làm Town13 (0.727) và Town13x (0.881) dưới ngưỡng; thất bại Town07 (cua hẹp vạch vàng đôi).
 - Đổi làn trên đường thật: pipeline chạy được trên PC và điện thoại (parity PASS). Theo protocol, G3 FAIL. Các số post-hoc: G1 và G4 đạt cả ở cận dưới CI, G2 và G3 chưa được chứng minh. Báo động sai ≈ 4.1/giờ trên 11 phiên (cận dưới).
 - Khả thi: trên RTX 5060 Ti khối lane + loại vạch đạt gate 66 ms của nhóm ở bản tối ưu; trên máy đích RTX 4060 cả pipeline chỉ 14–18 fps (INT-01 FAIL cả 4 run, riêng lane ~35 ms/khung); điện thoại ~2.4–3.7 fps. Chưa real-time trên phần cứng đích.
@@ -660,7 +663,7 @@ Kết luận khả thi cho Task 3 (nói thẳng):
 
 **V1 có tín hiệu cải thiện không, ở chỉ số nào, bao nhiêu?** Có. F1 test (3 seed): V1 79.14 ± 0.23 so với B2 74.95 ± 0.39 (+4.19 điểm) và B1 69.44 ± 0.10 (+9.70 điểm). Trên val: 79.89 ± 0.43 so với 76.78 ± 0.77 và 74.28 ± 0.41. Nhanh tương đương (8.5 ms) và nhỏ hơn UFLD gần 4 lần (11.8 M so với 44.5 M params). Phần loại vạch: tính UNKNOWN là sai, C16 0.927 so với C14 0.842 trên cùng 7.209 biên test BDD (+8.5 điểm).
 
-**Có ý nghĩa thống kê không?** CLRNet so với LaneATT trên test: +4.19 điểm, sai số chuẩn 0.26, Welch t ≈ 16 (df ≈ 3.2, p < 0.001); trên val: +3.11, t = 6.1. Mỗi bên chỉ 3 seed nên p-value chỉ mang tính tham khảo, nhưng thứ hạng giữ nguyên ở từng seed. Loại vạch C16 so với C14 (cùng tập, UNKNOWN tính là sai): +8.5 điểm, lớn hơn nhiều so với CI ±0.9–1.2 điểm, nên **nhiều khả năng** có ý nghĩa; nhưng đây là so sánh không ghép cặp, coi biên gần độc lập, chưa làm McNemar (artifact C14 chỉ lưu metric tổng) nên chưa phải kiểm định chính thức. C16b vượt 0.95 chỉ +0.002, không có ý nghĩa.
+**Có ý nghĩa thống kê không?** CLRNet so với LaneATT trên test: +4.19 điểm, sai số chuẩn 0.26, Welch t ≈ 16 (df ≈ 3.2, p < 0.001); trên val: +3.11, t = 6.1. Mỗi bên chỉ 3 seed nên p-value chỉ mang tính tham khảo, nhưng thứ hạng giữ nguyên ở từng seed. Loại vạch C16 so với C14: trên BDD test +8.5 điểm (UNKNOWN tính là sai), lớn hơn nhiều so với CI ±0.9–1.2 điểm, nhưng là so sánh không ghép cặp. Kiểm định ghép cặp McNemar làm được trên A73 (649 biên): C16 0.989 so với C14 0.986, 4 : 2 biên, p = 0.69, tức **không có khác biệt có ý nghĩa** trên dữ liệu Việt Nam (cả hai gần trần). Như vậy cải thiện của C16 chỉ được chứng minh trên BDD. C16b vượt 0.95 chỉ +0.002, không có ý nghĩa.
 
 **V2 sửa lỗi nào của V1?** Bảng 7: mỗi dòng ghi lỗi quan sát → giả thuyết → thay đổi → kết quả. Ví dụ:
 - C13 sai trên ảnh thật (0.737) → giả thuyết domain gap → thêm BDD → 0.920.
@@ -722,6 +725,7 @@ Toàn bộ script, config, seed, lệnh chạy và bảng SHA của các run n�
 | h3b | …/gb_rv3_h3b_tau_20261015/decision_h3b_v1.json |
 | h3v2 | …/fg_rv3_h3v2_a73_20261015/decision_h3v2_v1.json |
 | carla_event | lane_charts/carla_event_f1.json (script carla_event_f1.py) |
+| c14_a73 | E:/FA26AI71_Quan/artifacts/lane/intrusion_next/hd_h3v2_c14_posthoc_20261027/c14_h3v2_posthoc_v1.json (script score_c14_h3v2.py) |
 | c16u_a73 | E:/FA26AI71_Quan/artifacts/lane/intrusion_next/hc_h3v2_c16u_posthoc_20261025/c16u_h3v2_posthoc_v1.json (script score_c16u_h3v2.py) |
 | carla_ci | lane_charts/carla_map_ci.json (từ <map>_metrics_FT1r4_v1.json + <map>_ci_v1.json) |
 | carla | decision_v1.json của từng map (dm_town12, dp_town11, ds_town13, du_town13x, …); ch5_assets/t3_ft1r4_dev |
@@ -747,6 +751,7 @@ Thí nghiệm và phân tích bổ sung trong quá trình sửa (không train l�
 | Kiểm trùng lặp BDD test so với train + calibration (dHash 2 bước) | 294 ảnh bị đánh dấu ở bước 1; bước 2 không cặp nào ≤ 5/256 (gần nhất 19, xem tận mắt: hai cảnh đêm khác nhau) | không phát hiện rò rỉ ở BDD | bdd_near_dup.json |
 | CI95 theo map CARLA (bootstrap theo episode) | Town12 0.834–0.993 chứa ngưỡng 0.90 | Town12 chỉ PASS theo điểm ước lượng | carla_map_ci.json (Bảng 8) |
 | F1 cán vạch theo sự kiện | Town12 0.917, Town11 1.000, **Town13 0.727**, **Town13x 0.881**; 1 bỏ sót / 62 sự kiện; 16 báo thừa đều khi áp sát vạch | Town13/13x dưới ngưỡng khi tính theo sự kiện; thêm hướng sửa | carla_event_f1.json (Bảng 9) |
+| C14 chấm trên A73 H3 v2, ghép cặp với C16/C16b (hàm C14 tái tạo 0/7.182 biên lệch trên BDD val) | C14 0.986, C16 0.989; McNemar p = 0.69 | cải thiện C16 so với C14 không lặp lại trên dữ liệu Việt Nam | c14_h3v2_posthoc_v1.json |
 | C16U (không oversample) chấm trên A73 H3 v2, ghép cặp với C16/C16b | 0.989 = C16; McNemar p = 1.00 (với C16), 0.63 (với C16b) | oversampling không tạo khác biệt trên dữ liệu Việt Nam | c16u_h3v2_posthoc_v1.json |
 | Nguồn của recall đổi làn | 63/70 sự kiện chỉ nằm trong window do detector đề xuất; recall độc lập 7/7 (CI95 0.65–1.00) | recall 0.986 là ước lượng lạc quan | mục 3.4 |
 | Nhóm con loại vạch BDD | yếu nhất: mưa 0.930, tuyết 0.928 | thêm bảng nhóm con | test_C16_metrics.json |
