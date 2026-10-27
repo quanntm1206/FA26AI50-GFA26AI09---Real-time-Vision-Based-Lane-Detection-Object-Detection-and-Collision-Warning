@@ -206,6 +206,17 @@ def _metrics_val(metrics, names) -> dict:
     }
 
 
+def recipe_classes(recipe: dict) -> list[int] | None:
+    """Optional class-id subset to train on (Ultralytics ``classes`` label filter); the 10-class head is unchanged."""
+    raw = recipe.get("classes")
+    if raw is None:
+        return None
+    ok = isinstance(raw, list) and raw and all(isinstance(c, int) and not isinstance(c, bool) and 0 <= c <= 9 for c in raw)
+    if not ok or len(set(raw)) != len(raw):
+        raise SystemExit("bad recipe classes %r; expected unique class ids 0..9" % (raw,))
+    return sorted(raw)
+
+
 def _fit(parent: Path, data_yaml: Path, out: Path, recipe: dict, batch: int, workers: int, smoke: bool, resume: bool):
     if resume:
         last = out / "weights" / "last.pt"
@@ -232,6 +243,9 @@ def _fit(parent: Path, data_yaml: Path, out: Path, recipe: dict, batch: int, wor
     }
     if smoke:
         kwargs["fraction"] = 0.01
+    classes = recipe_classes(recipe)
+    if classes is not None:
+        kwargs["classes"] = classes
     model.train(**kwargs)
     return model
 
@@ -271,6 +285,7 @@ def train_d4(
     mask = bool(recipe["ignore_mask"])
     h_repeat = int(recipe["h_repeat"])
     s_repeat = int(recipe["s_repeat"])
+    classes = recipe_classes(recipe)
     lines, h_stems, s_stems = compose_train_lines(pack, bdd, train_fold, mask, h_repeat, s_repeat)
     out.mkdir(parents=True, exist_ok=True)
     list_path = out / "train_list.txt"
@@ -299,6 +314,7 @@ def train_d4(
     if not best.is_file():
         raise SystemExit("missing %s" % best)
     best_model = load_yolo(best)
+    val_kwargs = {"classes": classes} if classes is not None else {}
     metrics = best_model.val(
         data=str(data_yaml),
         split="val",
@@ -306,6 +322,7 @@ def train_d4(
         batch=int(used),
         workers=int(workers),
         plots=False,
+        **val_kwargs,
     )
     train_s = time.time() - t0
     names = getattr(best_model, "names", {})
@@ -331,6 +348,7 @@ def train_d4(
             "n_train_lines": len(lines),
             "n_h": len(h_stems),
             "n_s": len(s_stems),
+            "classes": classes,
         },
         "parent_best_pt_sha256": file_sha256(parent),
         "dataset_pack_sha256": dataset_pack_sha256(pack),

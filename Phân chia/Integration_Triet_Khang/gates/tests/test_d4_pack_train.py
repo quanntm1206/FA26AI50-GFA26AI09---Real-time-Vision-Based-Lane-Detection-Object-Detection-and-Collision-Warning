@@ -404,7 +404,9 @@ def test_train_list_yaml_and_refuses_existing_result(tmp_path: Path, monkeypatch
         "n_train_lines": 17,
         "n_h": 1,
         "n_s": 2,
+        "classes": None,
     }
+    assert "classes" not in train_kw and "classes" not in val_kw
     assert result["dataset_pack_sha256"] == json.loads((pack / "pack_index.json.sha256.json").read_text(encoding="utf-8"))["sha256"]
     assert result["parent_best_pt_sha256"] == _sha(parent)
     assert result["best_pt"]["sha256"] == hashlib.sha256(b"best").hexdigest()
@@ -424,6 +426,52 @@ def test_train_list_yaml_and_refuses_existing_result(tmp_path: Path, monkeypatch
             "--parent", str(parent),
             "--out", str(out),
         ])
+
+
+def test_recipe_classes_subset_passed_to_train_and_val(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    pack = _fake_pack(tmp_path)
+    bdd = tmp_path / "bdd"
+    jobs = tmp_path / "jobs.json"
+    seven = [0, 1, 2, 3, 4, 6, 7]
+    recipe = dict(_recipe(True), classes=[7, 6, 4, 3, 2, 1, 0])
+    jobs.write_text(json.dumps({"jobs": [{"id": "d4_foldA_s17_maskon", "fold": "A", "recipe": recipe}]}), encoding="utf-8")
+    parent = tmp_path / "parent.pt"
+    parent.write_bytes(b"parent-weights")
+    calls = []
+
+    class Fake:
+        def __init__(self, weights):
+            self.names = _names()
+
+        def train(self, **kwargs):
+            calls.append(("train", kwargs))
+            weights = Path(kwargs["project"]) / kwargs["name"] / "weights"
+            weights.mkdir(parents=True, exist_ok=True)
+            (weights / "best.pt").write_bytes(b"best")
+            return self
+
+        def val(self, **kwargs):
+            calls.append(("val", kwargs))
+            box = SimpleNamespace(map50=0.5, map=0.25, mp=0.4, mr=0.3, maps=[0.1] * 10, ap_class_index=[2])
+            return SimpleNamespace(box=box)
+
+    monkeypatch.setattr(TD, "load_yolo", Fake)
+    _patch_side(monkeypatch)
+    out = tmp_path / "results" / "job"
+    assert TD.main(["--job", "d4_foldA_s17_maskon", "--jobs", str(jobs), "--pack", str(pack), "--bdd", str(bdd),
+                    "--parent", str(parent), "--out", str(out)]) == 0
+    train_kw = next(item[1] for item in calls if item[0] == "train")
+    val_kw = next(item[1] for item in calls if item[0] == "val")
+    assert train_kw["classes"] == seven and val_kw["classes"] == seven
+    assert "nc: 10\n" in (out / "data.yaml").read_text(encoding="utf-8")
+    assert json.loads((out / "result.json").read_text(encoding="utf-8"))["experiment"]["classes"] == seven
+
+
+@pytest.mark.parametrize("bad", [[], [1, 1], [10], [-1], ["car"], True, [True]])
+def test_recipe_classes_rejects_bad_values(bad):
+    with pytest.raises(SystemExit, match="bad recipe classes"):
+        TD.recipe_classes({"classes": bad})
+    assert TD.recipe_classes({}) is None and TD.recipe_classes({"classes": None}) is None
 
 
 def test_oom_batch_plan_and_retry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
