@@ -1,5 +1,5 @@
 {
- "note": "Review 2 (object): loss / metric curves from Ultralytics results.csv (charts as code; data copied to training_curves.json).\nBaseline 2 = YOLOv8s COCO -> BDD (seeds 29, 43); D1 = Baseline 2 + 12 epochs RFS @960 (seeds 29, 43);\nD4 = D1 s17 + 12 epochs VN mix, trained on fold A (seeds 17, 29, 43). Validation set of every run = BDD100K val.",
+ "note": "Review 2 (object): loss / metric curves from Ultralytics results.csv (charts as code; data copied to training_curves.json).\nBaseline 2 = YOLOv8s COCO -> BDD (seeds 29, 43; seed 17 is a protocol run without results.csv);\nD1 = Baseline 2 + 12 epochs RFS @960 (seeds 17, 29, 43);\nD4 = D1 s17 + 12 epochs VN mix, trained on fold A (seeds 17, 29, 43). Validation set of every run = BDD100K val.",
  "runs": {
   "Baseline 2 s29": {
    "run": "D:\\FA26AI71_d4\\results_seeds\\runs\\yolov8s_seed29",
@@ -629,6 +629,93 @@
     0.29674,
     0.29671,
     0.29696
+   ]
+  },
+  "D1 s17": {
+   "run": "E:\\wt_d4\\docs\\reports\\review2\\repro\\run_configs\\d1_rfs960\\d1_rfs_s17",
+   "epoch": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "train/box_loss": [
+    1.33693,
+    1.33407,
+    1.33125,
+    1.32735,
+    1.32461,
+    1.32413,
+    1.32011,
+    1.31761,
+    1.31548,
+    1.35046,
+    1.34665,
+    1.34297
+   ],
+   "train/cls_loss": [
+    0.75095,
+    0.74808,
+    0.74442,
+    0.74036,
+    0.73581,
+    0.73309,
+    0.728,
+    0.72477,
+    0.72225,
+    0.72631,
+    0.72053,
+    0.71562
+   ],
+   "val/box_loss": [
+    1.35341,
+    1.3553,
+    1.35089,
+    1.34984,
+    1.3442,
+    1.3459,
+    1.344,
+    1.34174,
+    1.3415,
+    1.34371,
+    1.34346,
+    1.3427
+   ],
+   "val/cls_loss": [
+    0.74479,
+    0.74357,
+    0.73982,
+    0.73344,
+    0.73078,
+    0.72683,
+    0.72451,
+    0.72164,
+    0.72021,
+    0.72162,
+    0.72081,
+    0.72055
+   ],
+   "metrics/mAP50-95(B)": [
+    0.31621,
+    0.31804,
+    0.32258,
+    0.32486,
+    0.32811,
+    0.32832,
+    0.32879,
+    0.33058,
+    0.33222,
+    0.33079,
+    0.33121,
+    0.33181
    ]
   },
   "D1 s29": {

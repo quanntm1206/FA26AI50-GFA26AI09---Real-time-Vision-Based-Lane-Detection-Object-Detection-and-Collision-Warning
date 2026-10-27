@@ -1,5 +1,6 @@
 """Review 2 (object): loss / metric curves from Ultralytics results.csv (charts as code; data copied to training_curves.json).
-Baseline 2 = YOLOv8s COCO -> BDD (seeds 29, 43); D1 = Baseline 2 + 12 epochs RFS @960 (seeds 29, 43);
+Baseline 2 = YOLOv8s COCO -> BDD (seeds 29, 43; seed 17 is a protocol run without results.csv);
+D1 = Baseline 2 + 12 epochs RFS @960 (seeds 17, 29, 43);
 D4 = D1 s17 + 12 epochs VN mix, trained on fold A (seeds 17, 29, 43). Validation set of every run = BDD100K val."""
 import csv
 import json
@@ -15,6 +16,8 @@ D = Path(r"D:\FA26AI71_d4")
 RUNS = {
     "Baseline 2 s29": D / "results_seeds/runs/yolov8s_seed29",
     "Baseline 2 s43": D / "results_seeds/runs/yolov8s_seed43",
+    # D1 s17 = the parent of every D4 run; its log was copied from WSL ~/adas_object_work/results_finetune into the repo
+    "D1 s17": Path(r"E:\wt_d4\docs\reports\review2\repro\run_configs\d1_rfs960\d1_rfs_s17"),
     "D1 s29": D / "runs_d1seeds/d1_rfs_s29",
     "D1 s43": D / "runs_d1seeds/d1_rfs_s43",
     "D4 s17": D / "runs_foldA/d4_foldA_s17_maskon",
