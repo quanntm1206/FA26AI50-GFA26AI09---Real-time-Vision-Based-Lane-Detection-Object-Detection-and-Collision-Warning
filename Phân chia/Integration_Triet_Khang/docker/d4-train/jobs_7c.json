@@ -2,6 +2,7 @@
  "schema": "d4-jobs-v1",
  "date": "20261027",
  "note": "D4-7c: D4 mask-on recipe + classes [0,1,2,3,4,6,7] (7 collision classes); pre-registered in docs/reports/review2/d4_7c_preregistration.md",
+ "pack_index_sha256": "bc909ee2996eec152c0a886f295b69dbe567a3f5941346555e1052f00d75c63f",
  "machines": {
   "m1_quan": {
    "branch": "object/d4-20261020-m1-quan-foldA",

@@ -149,12 +149,12 @@ def check_ultralytics() -> tuple[bool, str, str]:
     return version == ULTRALYTICS_PIN, version, ("none" if version == ULTRALYTICS_PIN else fix)
 
 
-def check_disk(out: Path) -> tuple[bool, str, str]:
-    fix = "Free space on the drive mounted at /out until >= 40 GB. If the WSL vhdx is on a full drive, move the Docker disk image to a drive with space."
+def check_disk(out: Path, min_gb: float = DISK_GB) -> tuple[bool, str, str]:
+    fix = f"Free space on the drive mounted at /out until >= {min_gb:g} GB. If the WSL vhdx is on a full drive, move the Docker disk image to a drive with space."
     if not out.exists():
         return False, f"{out} does not exist", "Mount the host out folder: -v <Work>/out:/out"
     free = shutil.disk_usage(out).free / (1024 ** 3)
-    return free >= DISK_GB, f"{free:.0f} GB free at {out} (need >= {DISK_GB} GB)", ("none" if free >= DISK_GB else fix)
+    return free >= min_gb, f"{free:.0f} GB free at {out} (need >= {min_gb:g} GB)", ("none" if free >= min_gb else fix)
 
 
 def check_inputs(manifest: Path) -> tuple[bool, str, str]:
@@ -178,12 +178,12 @@ def check_inputs(manifest: Path) -> tuple[bool, str, str]:
     return True, f"{len(items)} files match {manifest.name}", "none"
 
 
-def cmd_preflight(inputs: Path, out: Path) -> int:
+def cmd_preflight(inputs: Path, out: Path, min_disk_gb: float = DISK_GB) -> int:
     checks = [
         ("gpu", check_gpu()),
         ("torch", check_torch_cu128()),
         ("ultralytics", check_ultralytics()),
-        ("disk", check_disk(out)),
+        ("disk", check_disk(out, min_disk_gb)),
         ("inputs", check_inputs(inputs)),
     ]
     ok = all(item[1][0] for item in checks)
@@ -445,6 +445,14 @@ def cmd_run(job_id: str, jobs_path: Path, machine_file: Path, paths: dict) -> in
     if status != "ready":
         print(f"job {job_id} status {status!r} is not ready")
         return 1
+    want_pack = load_jobs(jobs_path).get("pack_index_sha256")
+    if want_pack and paths.get("pack"):
+        side = Path(paths["pack"]) / "pack_index.json.sha256.json"
+        got_pack = json.loads(side.read_text(encoding="utf-8")).get("sha256", "") if side.is_file() else "missing"
+        if str(got_pack).lower() != str(want_pack).lower():
+            print(f"refuse job {job_id}: pack index sha {got_pack} != {want_pack} required by {jobs_path.name}. "
+                  "Use a new -Work folder and the pack zip named in the jobs file.")
+            return 4
     try:
         train_job(job, paths)
     except NotImplementedError as exc:
@@ -460,6 +468,7 @@ def main(argv: list[str] | None = None) -> int:
     pre = sub.add_parser("preflight")
     pre.add_argument("--inputs", type=Path, required=True)
     pre.add_argument("--out", type=Path, default=Path("/out"))
+    pre.add_argument("--min-disk-gb", type=float, default=DISK_GB)
 
     setup = sub.add_parser("setup-bdd")
     setup.add_argument("--zip", type=Path, required=True, dest="zip_path")
@@ -490,7 +499,7 @@ def main(argv: list[str] | None = None) -> int:
 
     args = ap.parse_args(argv)
     if args.cmd == "preflight":
-        return cmd_preflight(args.inputs, args.out)
+        return cmd_preflight(args.inputs, args.out, args.min_disk_gb)
     if args.cmd == "setup-bdd":
         return cmd_setup_bdd(args.zip_path, args.work)
     if args.cmd == "setup-pack":

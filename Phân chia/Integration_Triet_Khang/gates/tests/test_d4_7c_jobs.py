@@ -26,6 +26,27 @@ def test_d4_7c_jobs_match_d4_maskon_plus_classes():
         assert job["machine"] in doc["machines"]
 
 
+def test_run_refuses_wrong_pack_and_trains_with_right_pack(tmp_path, monkeypatch):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("d4_job_7c", D4 / "d4_job.py")
+    DJ = importlib.util.module_from_spec(spec); spec.loader.exec_module(DJ)
+    doc = _load("jobs_7c.json")
+    jobs = tmp_path / "jobs_7c.json"; jobs.write_text(json.dumps(doc), encoding="utf-8")
+    machine = tmp_path / "THIS_D4_MACHINE.json"
+    machine.write_text(json.dumps({"machine": "m3_laptop", "branch": None, "jobs": []}), encoding="utf-8")
+    pack = tmp_path / "d4_pack"; pack.mkdir()
+    side = pack / "pack_index.json.sha256.json"
+    trained = []
+    monkeypatch.setattr(DJ, "train_job", lambda job, paths: trained.append(job["id"]))
+    paths = {"pack": pack, "bdd": tmp_path, "jobs": jobs, "parent": tmp_path / "p.pt", "out": tmp_path / "o"}
+    side.write_text(json.dumps({"sha256": "66c45564" + "0" * 56}), encoding="utf-8")     # pack v2: wrong
+    assert DJ.cmd_run("d4_7c_foldA_s43_maskon", jobs, machine, paths) == 4 and trained == []
+    side.write_text(json.dumps({"sha256": doc["pack_index_sha256"]}), encoding="utf-8")
+    assert DJ.cmd_run("d4_7c_foldA_s43_maskon", jobs, machine, paths) == 0
+    assert DJ.cmd_run("d4_7c_foldA_s17_maskon", jobs, machine, paths) == 2          # m1 job on the laptop
+    assert trained == ["d4_7c_foldA_s43_maskon"]
+
+
 def test_d4_7c_machine_assignment_and_packs():
     doc = _load("jobs_7c.json")
     where = {j["id"]: j["machine"] for j in doc["jobs"]}

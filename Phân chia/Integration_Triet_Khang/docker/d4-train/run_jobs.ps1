@@ -1,16 +1,19 @@
 # D4 host runner (Windows PowerShell 5.1 and 7). ASCII only so 5.1 does not misread UTF-8.
 #   .\run_jobs.ps1 -Machine m2_friend -Work D:\d4_work -Step all
 #   .\run_jobs.ps1 -Machine m2_friend -Work D:\d4_work -Step run [-Job <id>]
+#   .\run_jobs.ps1 -Machine m3_laptop -JobsFile jobs_7c.json -Step run      (D4-7c zip package)
 # Work layout: in\  data\  out\  logs\
-# Image: fa26ai71-d4:<12 hex chars of git rev-parse HEAD>
+# Image: fa26ai71-d4:<12 hex chars of git rev-parse HEAD, or of GIT_COMMIT.txt in a zip snapshot>
 # all = build, preflight, setup, smoke. run is Drop 2 and is not part of all.
 param(
-    [ValidateSet('m1_quan', 'm2_friend')]
+    [ValidateSet('m1_quan', 'm2_friend', 'm3_laptop')]
     [string]$Machine = 'm2_friend',
     [string]$Work = 'D:\d4_work',
     [ValidateSet('preflight', 'build', 'setup', 'smoke', 'run', 'all')]
     [string]$Step = 'all',
-    [string]$Job = ''
+    [string]$Job = '',
+    [string]$JobsFile = 'jobs.json',
+    [int]$MinDiskGB = 40
 )
 
 $ErrorActionPreference = 'Continue'
@@ -23,7 +26,12 @@ if (-not $script:Here.StartsWith($script:Repo, [System.StringComparison]::Ordina
 $relDir = $script:Here.Substring($script:Repo.Length).TrimStart('\', '/')
 $script:RelDir = ($relDir -replace '\\', '/')
 $script:RelPy = $script:RelDir + '/d4_job.py'
-$script:JobsInContainer = '/repo/' + $script:RelDir + '/jobs.json'
+if (-not (Test-Path -LiteralPath (Join-Path $script:Here $JobsFile))) {
+    Write-Host "FAIL missing $JobsFile next to run_jobs.ps1"
+    exit 1
+}
+$script:JobsHost = Join-Path $script:Here $JobsFile
+$script:JobsInContainer = '/repo/' + $script:RelDir + '/' + $JobsFile
 $script:InDir = Join-Path $Work 'in'
 $script:DataDir = Join-Path $Work 'data'
 $script:OutDir = Join-Path $Work 'out'
@@ -66,9 +74,14 @@ function Test-HostTools {
 }
 
 function Get-D4Image {
-    $commit = & git -C $script:Repo rev-parse HEAD
-    if ($LASTEXITCODE -ne 0 -or -not $commit) {
-        Fail 'git rev-parse HEAD failed. Clone the machine branch, then re-run this script from that clone.'
+    $stamp = Join-Path $script:Repo 'GIT_COMMIT.txt'
+    if (Test-Path -LiteralPath $stamp) {
+        $commit = (Get-Content -LiteralPath $stamp -Raw).Trim()   # zip snapshot (git archive) has no .git
+    } else {
+        $commit = & git -C $script:Repo rev-parse HEAD
+        if ($LASTEXITCODE -ne 0 -or -not $commit) {
+            Fail 'git rev-parse HEAD failed. Clone the machine branch, then re-run this script from that clone.'
+        }
     }
     $commit = $commit.Trim()
     $short = $commit.Substring(0, [Math]::Min(12, $commit.Length))
@@ -95,18 +108,23 @@ function Step-Build {
 }
 
 function Step-Preflight {
-    $script:D4Args = @('preflight', '--inputs', '/in/inputs.sha256.json', '--out', '/out')
+    $script:D4Args = @('preflight', '--inputs', '/in/inputs.sha256.json', '--out', '/out', '--min-disk-gb', [string]$MinDiskGB)
     Invoke-Logged 'preflight' { Invoke-D4 $script:D4Args }
 }
 
 function Step-Setup {
     $zip = Join-Path $script:InDir 'bdd100k_det_yolo_v2.zip'
     $side = Join-Path $script:InDir 'bdd100k_det_yolo_v2.zip.sha256.json'
-    if (-not (Test-Path -LiteralPath $zip) -or -not (Test-Path -LiteralPath $side)) {
-        Fail "missing $zip and its .sha256.json. Put both files in in\ ."
+    $ready = Join-Path $script:DataDir 'bdd100k_det_yolo\data_container.yaml'
+    if ((Test-Path -LiteralPath $ready) -and -not (Test-Path -LiteralPath $zip)) {
+        Write-Host "bdd already set up: $ready (zip not needed)"
+    } else {
+        if (-not (Test-Path -LiteralPath $zip) -or -not (Test-Path -LiteralPath $side)) {
+            Fail "missing $zip and its .sha256.json. Put both files in in\ ."
+        }
+        $script:D4Args = @('setup-bdd', '--zip', '/in/bdd100k_det_yolo_v2.zip', '--work', '/data')
+        Invoke-Logged 'setup' { Invoke-D4 $script:D4Args }
     }
-    $script:D4Args = @('setup-bdd', '--zip', '/in/bdd100k_det_yolo_v2.zip', '--work', '/data')
-    Invoke-Logged 'setup' { Invoke-D4 $script:D4Args }
     $packName = Get-MachinePackName
     $packZip = Join-Path $script:InDir $packName
     $packSide = Join-Path $script:InDir ($packName + '.sha256.json')
@@ -124,8 +142,7 @@ function Step-Setup {
 }
 
 function Get-MachinePackName {
-    $jobsPath = Join-Path $script:Here 'jobs.json'
-    $doc = Get-Content -LiteralPath $jobsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $doc = Get-Content -LiteralPath $script:JobsHost -Raw -Encoding UTF8 | ConvertFrom-Json
     $name = ''
     if ($null -ne $doc.machines) {
         $node = $doc.machines.$Machine
@@ -145,8 +162,7 @@ function Step-Smoke {
 }
 
 function Step-Run {
-    $jobsPath = Join-Path $script:Here 'jobs.json'
-    $doc = Get-Content -LiteralPath $jobsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $doc = Get-Content -LiteralPath $script:JobsHost -Raw -Encoding UTF8 | ConvertFrom-Json
     $ran = $false
     foreach ($j in @($doc.jobs)) {
         if ($j.machine -ne $Machine) { continue }
