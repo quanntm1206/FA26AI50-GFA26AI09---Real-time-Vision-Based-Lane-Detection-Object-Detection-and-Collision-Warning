@@ -533,8 +533,10 @@ Kết luận khả thi cho Task 3 (nói thẳng):
   - trên tập A73 (1 tuyến quốc lộ, 649 biên, gồm điện thoại ban ngày 531, dashcam ban đêm 110 và hoàng hôn 8 biên): GO (0.991; ban đêm riêng 0.973; 100 biên ẩn gợi ý 0.99). Chỉ tính trên frame có làn ego (coverage cả chuỗi 0.54 biên), chưa đại diện cho đường đô thị Việt Nam;
   - trên BDD: NO-GO (0.946, thiếu 0.004).
   - Lỗi nguy hiểm (liền → đứt) chiếm 5.1% số biên liền của BDD test (2.6% tổng số biên).
+  - Oversampling không tạo khác biệt đo được: C16U (không oversample) 0.989 bằng C16 trên A73 (McNemar p = 1.00).
 - Cán vạch: theo F1 frame đạt trên 3 map CARLA chưa thấy (Town12 chỉ theo điểm ước lượng); theo sự kiện, bỏ sót gần như không có (1/62) nhưng báo thừa khi áp sát vạch làm Town13 (0.727) và Town13x (0.881) dưới ngưỡng; thất bại Town07 (cua hẹp vạch vàng đôi).
 - Đổi làn trên đường thật: pipeline chạy được trên PC và điện thoại (parity PASS). Theo protocol, G3 FAIL. Các số post-hoc: G1 và G4 đạt cả ở cận dưới CI, G2 và G3 chưa được chứng minh. Báo động sai ≈ 4.1/giờ trên 11 phiên (cận dưới).
+- Khả thi: trên RTX 5060 Ti khối lane + loại vạch đạt gate 66 ms của nhóm ở bản tối ưu; trên máy đích RTX 4060 cả pipeline chỉ 14–18 fps (INT-01 FAIL cả 4 run, riêng lane ~35 ms/khung); điện thoại ~2.4–3.7 fps. Chưa real-time trên phần cứng đích.
 - Hạng mục khó nhất: **ground truth đổi làn trên đường thật** (chưa có nhãn mù của người) và **tốc độ trên điện thoại**.
 
 ## 5. Hạn chế
@@ -624,7 +626,7 @@ Kết luận khả thi cho Task 3 (nói thẳng):
 
 **Baseline đã tune công bằng chưa?** Cả 3 model dùng recipe chính thức của tác giả. Nhóm không tune thêm model nào, kể cả V1. Vì recipe khác nhau (epoch, input, optimizer), so sánh là giữa hệ thống hoàn chỉnh, không cô lập được riêng kiến trúc.
 
-**Nếu cao hơn paper?** UFLD cao hơn 1.04 ± 0.10 điểm ở cả 3 seed. Đã kiểm rò rỉ (mục 1.2.1, 2.3): test không dùng chung tài xế/video với train, 726 ảnh test bị đánh dấu ở bước 1 đều không giống train khi kiểm bằng hash 256-bit, test không dùng để chọn. Không có dấu hiệu rò rỉ; nguyên nhân còn lại là khác biệt cài đặt, chưa tách được.
+**Nếu cao hơn paper?** UFLD cao hơn 1.04 ± 0.10 điểm ở cả 3 seed. Đã kiểm rò rỉ (mục 1.2.1, 2.3): test không dùng chung tài xế/video với train, 726 ảnh test bị đánh dấu ở bước 1 đều không giống train khi kiểm bằng hash 256-bit, test không dùng để chọn. Các kiểm tra đã làm không phát hiện rò rỉ (giới hạn phương pháp ở mục 1.2.1); nguyên nhân còn lại nhiều khả năng là khác biệt cài đặt, chưa tách được.
 
 ### Giai đoạn 3: Proposed method
 
