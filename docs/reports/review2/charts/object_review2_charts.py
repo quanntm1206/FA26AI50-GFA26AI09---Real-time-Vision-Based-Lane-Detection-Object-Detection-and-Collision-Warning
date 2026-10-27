@@ -37,9 +37,9 @@ cols = ["#999999", "#777777", "#C44E52", "#4C72B0", "#55A868"]
 ax.bar([r[0] for r in rows], [r[1] for r in rows], yerr=[r[2] for r in rows], capsize=5, color=cols)
 for i, r in enumerate(rows):
     ax.text(i, r[1] + 0.005, f"{r[1]:.3f}", ha="center")
-pb = c["paired_bootstrap"]["d41_rider_only_minus_d1_remap_on"]
+pb = F["decision"]["paired_d4_minus_d1remap"]["B"]   # same decision file as the report table (section 3.2)
 ax.set_ylim(0.55, 0.74); ax.set_ylabel("AP (fold B test, conf ≥ 0.25)")
-ax.set_title(f"A73 fold B — D4.1 − (D1+remap) = +{pb['mean']:.3f}, 95 % CI [{pb['ci95'][0]:.3f}, {pb['ci95'][1]:.3f}]\n"
+ax.set_title(f"A73 fold B — D4 − (D1+remap) = +{pb['mean']:.3f}, 95 % CI [{pb['ci95'][0]:.3f}, {pb['ci95'][1]:.3f}]\n"
              "error bar = seed std (n = 3); D1 single checkpoint")
 fig.tight_layout(); fig.savefig(HERE / "a73_versions_ci.png", dpi=150); plt.close(fig)
 
@@ -69,10 +69,11 @@ ax.legend(); ax.grid(alpha=0.3); fig.tight_layout(); fig.savefig(HERE / "range_r
 
 # 5) BDD val mAP50-95 seeds (YOLOv8s baseline seeds 17/29/43 when available; D4.1 three seeds)
 S = Path(r"D:\FA26AI71_d4\results_seeds")
-seeds = {17: 0.300}
+seeds = {17: 0.299906982381243}   # protocol run, not on this PC (source below); same value as repo commit 0735582
+source = {17: "~/adas_object_work/results_machine_3_heavy/result_yolov8s_seed17.json (protocol run)"}
 for s in (29, 43):
     f = S / f"result_yolov8s_seed{s}.json"
     if f.exists():
-        seeds[s] = json.loads(f.read_text())["mAP50_95"]
-(HERE / "bdd_seeds.json").write_text(json.dumps({"yolov8s_640_bdd_val_mAP50_95": seeds}, indent=1))
+        seeds[s] = json.loads(f.read_text())["mAP50_95"]; source[s] = f.as_posix()
+(HERE / "bdd_seeds.json").write_text(json.dumps({"yolov8s_640_bdd_val_mAP50_95": seeds, "source": source}, indent=1))
 print("charts written;", "pts", pts, "seeds", seeds)

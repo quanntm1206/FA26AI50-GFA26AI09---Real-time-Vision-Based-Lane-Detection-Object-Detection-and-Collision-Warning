@@ -1,0 +1,50 @@
+{
+ "bdd_train": {
+  "lines": 69863,
+  "boxes": {
+   "pedestrian": 91349,
+   "rider": 4517,
+   "car": 713211,
+   "truck": 29971,
+   "bus": 11672,
+   "train": 136,
+   "motorcycle": 3002,
+   "bicycle": 7210,
+   "traffic light": 186117,
+   "traffic sign": 239686
+  },
+  "missing_label_files": 0
+ },
+ "bdd_rfs": {
+  "lines": 78904,
+  "boxes": {
+   "pedestrian": 120018,
+   "rider": 9718,
+   "car": 804134,
+   "truck": 34594,
+   "bus": 15875,
+   "train": 157,
+   "motorcycle": 7402,
+   "bicycle": 14058,
+   "traffic light": 218129,
+   "traffic sign": 275962
+  },
+  "missing_label_files": 0
+ },
+ "d4_run_d4_foldA_s17_maskon": {
+  "lines": 88768,
+  "boxes": {
+   "pedestrian": 121520,
+   "rider": 19688,
+   "car": 832418,
+   "truck": 39066,
+   "bus": 16577,
+   "train": 157,
+   "motorcycle": 15904,
+   "bicycle": 14180,
+   "traffic light": 218789,
+   "traffic sign": 288160
+  },
+  "missing_label_files": 0
+ }
+}
