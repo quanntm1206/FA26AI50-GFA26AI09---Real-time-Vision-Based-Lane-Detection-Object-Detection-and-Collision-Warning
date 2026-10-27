@@ -24,7 +24,7 @@ Kết quả chính:
 | Baseline 2 LaneATT-R18, CULane test | F1 74.95 ± 0.39 (3 seed; paper 75.13) | tái lập (−0.18) |
 | V1 CLRNet-R18, CULane test | F1 79.14 ± 0.23 (3 seed; paper 79.58) | chọn (tốt nhất, 8.5 ms) |
 | Loại vạch C16, BDD100K test khoá (7.209 biên trên 3.637 ảnh có hình học làn ego) | độ đúng liền/đứt trên biên được phủ 0.946, coverage 0.979; tính cả UNKNOWN là lỗi: 0.927 | NO-GO (gate 0.95, thiếu 0.004) |
-| Loại vạch C16b, tập mới A73 (1 tuyến quốc lộ, nhãn người duyệt) | 640/646 biên được phủ = 0.991 (CI95 theo frame 0.983–0.997, theo 10 phiên 0.983–1.000); 100 biên ẩn gợi ý: 99/100. Chỉ tính trên 340/597 frame có làn ego: coverage cả chuỗi 0.54 biên | GO có điều kiện (frame có làn ego). Theo nguồn: điện thoại ban ngày n = 531 biên, 0.994; dashcam ban đêm n = 110, 0.973; hoàng hôn n = 8 (quá ít) |
+| Loại vạch C16b, tập mới A73 (1 tuyến quốc lộ, nhãn người duyệt) | 640/646 biên được phủ = 0.991 (CI95 theo frame 0.983–0.997, theo 10 phiên 0.983–1.000); 100 biên ẩn gợi ý: 99/100. Chỉ tính trên 340/597 frame có làn ego: coverage cả chuỗi 0.54 biên | GO có điều kiện (frame có làn ego), theo gate khoá trước khi chấm trong h3v2_protocol_v1.json: độ đúng ≥ 0.95 trên ≥ 600 biên chấm được, coverage ≥ 0.90. Theo nguồn: điện thoại ban ngày n = 531 biên, 0.994; dashcam ban đêm n = 110, 0.973; hoàng hôn n = 8 (quá ít) |
 | Cán vạch CARLA: 3 map chưa thấy (Town12, Town11, Town13) + route mới trên Town13 (Town13x); Town15 đã dùng khi thiết kế nên không tính là unseen | F1 0.945–0.989 (ngưỡng 0.90) | F1 theo frame PASS theo điểm ước lượng (Town12 CI95 0.834–0.993 chứa ngưỡng). **Theo sự kiện: Town13 0.727 và Town13x 0.881 dưới ngưỡng** (báo thừa khi áp sát vạch). Town07 (map cũ) 0.817 FAIL |
 | Đổi làn A73, 11 phiên test (nhãn silver) | lần chấm theo protocol: G3 0.94 FAIL; sau 3 thay đổi post-hoc: recall 0.986 (63/70 sự kiện chỉ có trong window do detector đề xuất; recall độc lập 7/7, CI95 0.65–1.00), precision 0.852 (CI95 0.76–0.91, chứa ngưỡng 0.80) | Post-hoc, chưa chứng minh |
 | Parity điện thoại ↔ PC (G5) | loại vạch 0.991/0.992, event 1.00 | PASS sau sửa lỗi 76a4993 |
@@ -205,7 +205,7 @@ Bảng 5. Chênh lệch với paper và nguyên nhân (phân loại theo checkli
 |---|---|---|---|
 | UFLD-R18 | +1.04 ± 0.10 (3 seed) | **không phải dao động seed** (std 0.10 nhỏ hơn 10 lần mức chênh). Có thể do (b)/(c): khác phiên bản PyTorch/CUDA và cách lấy checkpoint (nhóm lấy epoch cuối, paper không ghi) | bằng chứng: 3 seed cùng cao hơn paper 0.95–1.14; nguyên nhân cụ thể chưa tách được |
 | LaneATT-R18 | −0.18 ± 0.39 (3 seed) | dao động seed | bằng chứng: chênh nhỏ hơn std test 3 seed (0.39); paper nằm trong khoảng 3 seed (74.58–75.36) |
-| CLRNet-R18 | −0.44 ± 0.23 (3 seed) | **chưa đủ kết luận**; ứng viên (b) batch 16 thay vì 24 với cùng LR | suy đoán: cả 3 seed thấp hơn paper (78.87–79.29), nhưng t một mẫu ≈ 3.3 với df = 2 cho p ≈ 0.08, chưa đủ loại trừ dao động seed; paper cũng chỉ báo 1 số. Batch là khác biệt duy nhất trong config, chưa chạy batch 24 (thiếu RAM WSL) nên chưa kiểm |
+| CLRNet-R18 | −0.44 ± 0.23 (3 seed) | **chưa đủ kết luận**; ứng viên (b) batch 16 thay vì 24 với cùng LR | suy đoán: cả 3 seed thấp hơn paper (78.87–79.29), nhưng t một mẫu ≈ 3.3 với df = 2 cho p ≈ 0.08, chưa đủ loại trừ dao động seed; paper cũng chỉ báo 1 số. Batch là khác biệt duy nhất trong config, chưa chạy batch 24 (thiếu RAM WSL) nên chưa kiểm. Thêm nữa: hai run cùng seed 17 (screen 79.06, confirm 79.29) lệch 0.23 điểm, bằng std giữa 3 seed, tức train không tất định; mức chênh −0.44 nằm trong khoảng dao động đó |
 | LSTR | −14.26 so với README | (b) checkpoint dừng ở 83k iteration, chưa hội tụ; đã loại khỏi danh sách chọn | bằng chứng: log train; số tham chiếu từ README, không phải paper |
 | Canny-Hough | — | phương pháp cổ điển không học, thất bại ở đông xe / đêm / không vạch | bằng chứng: F1 theo scenario |
 
@@ -250,6 +250,7 @@ Bảng 6. Nhật ký số lần mở tập test.
 | Tập test | Lần mở | Mục đích | Có đổi gì sau khi xem không |
 |---|---|---|---|
 | CULane test | 1 lần cho mỗi checkpoint đã chốt trên val (seed 17 tháng 9; seed 29, 43 của UFLD ngày 25/10, của LaneATT/CLRNet tháng 9–10) | báo cáo | không: checkpoint chốt trên val trước khi chấm |
+| CULane test, bản CLRNet int8 (ONNX, 15/10) | 1 | báo cáo độ chính xác sau lượng tử hoá (F1 0.7927 so với fp32 ONNX 0.7934) | không: ngưỡng chấp nhận (≥ 0.7806) khoá trước trong decision_int8_v1.json |
 | BDD test khoá (7.209 biên) | 2: lần 1 chấm C16 (H3, theo protocol) cùng lúc với C14 đối chứng; lần 2 chấm C16b (H3b, 15/10) | H3 chấm theo protocol; H3b là lần 2 | có: τ 0.54 nghĩ ra sau khi biết lần 1 thiếu 0.004 → H3b chỉ là phân tích độ nhạy, gate giữ NO-GO |
 | A73 H3 v2 (597 frame) | 1 | báo cáo | không: nhãn khoá SHA trước khi chạy model |
 | A73 đổi làn (11 phiên) | 4 (Bảng 11) | lần 1 theo protocol | có: sửa 4 nhãn, sửa scorer, sửa voter → lần 2–4 là post-hoc |
@@ -268,7 +269,7 @@ Bảng 7. Tiến trình phiên bản. Mỗi dòng trả lời "V(k) sửa lỗi 
 | V3 FT1r3a (Town07) | cua hẹp vạch vàng đôi | detector không ra làn ở miền nông thôn | thêm route khó | crossing F1 0.821 FAIL |
 | V4 FT1r4 (Town15) | Town15 đếm mép vỉa hè thành vạch thứ hai | cần lọc vỉa hè | luật C2 (thiết kế khi xem lỗi Town15) | Town15 0.982 (không còn là map chưa thấy); map chưa thấy: Town12 0.945, Town11 0.989, Town13 0.979; Town13x 0.962 (route mới trên cùng map Town13). Ngưỡng PASS: crossing F1 ≥ 0.90 |
 | Loại vạch C13 | — | CARLA đủ cho loại vạch | CNN train trên CARLA | BDD val 0.737 |
-| C14 | C13 sai nhiều trên ảnh thật (0.737) | domain gap mô phỏng → thật | thêm ảnh thật BDD vào train | BDD val 0.920 (+18.3 điểm); BDD test khoá: 0.920 với coverage 0.915 |
+| C14 | C13 sai nhiều trên ảnh thật (0.737) | domain gap mô phỏng → thật | thêm ảnh thật BDD vào train | BDD val 0.9201 (7.182 biên, +18.3 điểm); BDD test khoá: 0.9198 với coverage 0.915 (7.209 biên). Hai tập khác nhau, số gần trùng là ngẫu nhiên (val_f800_C14_metrics.json, test_C14_metrics.json) |
 | C15 | C14 dao động, recall vạch liền thấp | thiếu dữ liệu, 1 seed | train lớn hơn (BDD 1.501–60.000) + 3 seed ensemble + veto tỉ lệ sơn | calibration macro recall 0.865 |
 | C16 | veto tỉ lệ sơn loại nhầm vạch mờ (recall thấp) | veto quá chặt với sơn mòn | bỏ veto | calibration 0.953 / macro recall 0.930; **test khoá 0.946 NO-GO** |
 | C16b (post-hoc) | thiếu 0.004 so với gate | các strip không chắc kéo độ đúng xuống | ngưỡng tin cậy τ 0.5 → 0.54 (chọn trên calibration) | test 0.952, CI95 0.947–0.957 (chứa 0.95 → không tính là đạt). Cái giá: coverage 0.979 → 0.958, recall vạch liền (UNKNOWN tính là sai) 0.924 → 0.904, macro recall 0.927 → 0.913. Tính UNKNOWN là sai thì C16b **kém hơn** C16: 0.913 so với 0.927. Gate "độ đúng trên biên được phủ" thưởng cho việc từ chối trả lời, nên C16b không phải là cải thiện. |
@@ -666,7 +667,7 @@ Hình minh hoạ CARLA chỉ là ví dụ của nhóm lỗi đã đếm.
 | Proposed V1 chạy xong | | | ✓ | CLRNet-R18 + loại vạch C16 + cán vạch FT1r4 |
 | Failure case analysis | | | ✓ | mục 3.7, lane_failure_groups.json; Bảng 9, carla_event_f1.json |
 | V2 (và các bản tiếp theo) | | | ✓ | Bảng 7 (C13 → C16b, FT1r2 → FT1r4) |
-| Bảng ablation tổng hợp | | | ✓ | Bảng 12; c16u_h3v2_posthoc_v1.json (oversampling kiểm ngoài trên A73) |
+| Bảng ablation tổng hợp | | ✓ (C13 → C15 đổi nhiều thứ cùng lúc, chưa cô lập) | | Bảng 12; c16u_h3v2_posthoc_v1.json (oversampling kiểm ngoài trên A73) |
 | Đánh giá latency / model size | | | ✓ | Bảng 13 (5060 Ti, 4060, A73) |
 | Slide 18–25 trang | | ✓ | | slide chung của nhóm đang làm |
 | (RAG) Docker, microservices, CI/CD | — | — | — | không áp dụng (đề tài không phải RAG) |
