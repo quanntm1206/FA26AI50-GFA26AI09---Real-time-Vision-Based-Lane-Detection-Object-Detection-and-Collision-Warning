@@ -1,0 +1,60 @@
+{
+  "schema": "object-rv2-result-v1",
+  "model": "d4",
+  "smoke": false,
+  "created_utc": "2026-10-22T08:28:12.101968+07:00",
+  "environment": {
+    "python": "3.11.17",
+    "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.171",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "cuda": "12.8",
+    "gpu_mem_gb": 17.1
+  },
+  "overrides": {},
+  "data_yaml": "/out/results/d4_foldB_s29_maskoff/data.yaml",
+  "best_pt": {
+    "path": "/mnt/d/FA26AI71_d4/runs_foldB_friend/d4_foldB_s29_maskoff/weights/best.pt",
+    "bytes": 22535466,
+    "sha256": "b4bbc6344dd9cfe3c2ac618fd53cf5d1fe3331a33467651fa2eea4e5df473360",
+    "path_in_container": "/out/results/d4_foldB_s29_maskoff/weights/best.pt"
+  },
+  "train_wall_s": 14921.0,
+  "metrics_val": {
+    "mAP50": 0.5826856014724393,
+    "mAP50_95": 0.3326218672104197,
+    "precision": 0.6304868751822361,
+    "recall": 0.535630917602264,
+    "per_class_mAP50_95": {
+      "pedestrian": 0.35733142045147137,
+      "rider": 0.2605938633729946,
+      "car": 0.5162887275484179,
+      "truck": 0.4908950643755567,
+      "bus": 0.5126414678279675,
+      "train": 0.0,
+      "motorcycle": 0.24984683325753848,
+      "bicycle": 0.2659788387537617,
+      "traffic light": 0.27486342615088416,
+      "traffic sign": 0.3977790303656051
+    }
+  },
+  "experiment": {
+    "name": "d4",
+    "job": "d4_foldB_s29_maskoff",
+    "fold_train": "B",
+    "fold_test": "A",
+    "ignore_mask": false,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "n_train_lines": 90706,
+    "n_h": 299,
+    "n_s": 4406
+  },
+  "parent_best_pt_sha256": "f5d7772fcc0bdfa5478bab06559321322dd8b6ed3ffb192b44b8586499178f89",
+  "dataset_pack_sha256": "bc909ee2996eec152c0a886f295b69dbe567a3f5941346555e1052f00d75c63f",
+  "git_commit": "4f6098a84487c65cef08dbc832f95f9692adf205",
+  "pip_freeze_sha256": "707b2073927385f89b6e9a8d21f38677ebe3e3e0c2b79fda5c1099f4ea873463",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti"
+}

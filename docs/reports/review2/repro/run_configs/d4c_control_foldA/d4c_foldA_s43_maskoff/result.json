@@ -1,0 +1,59 @@
+{
+  "schema": "object-rv2-result-v1",
+  "model": "d4",
+  "smoke": false,
+  "created_utc": "2026-10-24T00:09:36.398393+00:00",
+  "environment": {
+    "python": "3.11.16",
+    "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.171",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "cuda": "12.8",
+    "gpu_mem_gb": 17.1
+  },
+  "overrides": {},
+  "data_yaml": "/mnt/d/FA26AI71_d4/runs_d4c/d4c_foldA_s43_maskoff/data.yaml",
+  "best_pt": {
+    "path": "/mnt/d/FA26AI71_d4/runs_d4c/d4c_foldA_s43_maskoff/weights/best.pt",
+    "bytes": 22534762,
+    "sha256": "4461f2413c293c878f4262fb67f5e0fb093558774ec1cfe3f068d4dd9c570716"
+  },
+  "train_wall_s": 6283.7,
+  "metrics_val": {
+    "mAP50": 0.5811352084785815,
+    "mAP50_95": 0.3304258032861373,
+    "precision": 0.639257134247708,
+    "recall": 0.5288050665109615,
+    "per_class_mAP50_95": {
+      "pedestrian": 0.35499874433804635,
+      "rider": 0.2601833320985472,
+      "car": 0.514177015913146,
+      "truck": 0.4877969890276418,
+      "bus": 0.5107835665169406,
+      "train": 0.0006247910198232626,
+      "motorcycle": 0.24710670537739446,
+      "bicycle": 0.2602868189556773,
+      "traffic light": 0.2724832737948652,
+      "traffic sign": 0.39581679581929125
+    }
+  },
+  "experiment": {
+    "name": "d4",
+    "job": "d4c_foldA_s43_maskoff",
+    "fold_train": "A",
+    "fold_test": "B",
+    "ignore_mask": false,
+    "h_repeat": 0,
+    "s_repeat": 0,
+    "n_train_lines": 78904,
+    "n_h": 298,
+    "n_s": 3442
+  },
+  "parent_best_pt_sha256": "f5d7772fcc0bdfa5478bab06559321322dd8b6ed3ffb192b44b8586499178f89",
+  "dataset_pack_sha256": "66c45564826185ac2f9e885057f144e65467c5bc9da6897099d32c05f8f9270c",
+  "git_commit": "unknown",
+  "pip_freeze_sha256": "5f4906510d4252bfc077e2196ac3fb65772f777e2d0b02a3165bb17d7ea36b2b",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti"
+}
