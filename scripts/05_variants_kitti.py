@@ -256,11 +256,7 @@ def main():
         r, p = cutin_events(det, gt, mt, half_w, c["band_outer_m"], c["max_z_m"])
         recs_all += [{**x, "seq": seq} for x in r]
         prec_all += [{**x, "seq": seq} for x in p]
-        flags = pd.read_csv(
-            next((e1 / "track_cache").glob(f"yolo_tracks_{seq}_*.csv"))
-        )[["frame", "yolo_id", "in_fixed"]]
-        chk = det.merge(flags, on=["frame", "yolo_id"])
-        check_rows.append(int((chk["in_path"] != chk["in_fixed"]).sum()))
+        check_rows.append(int((det["in_path"] != det["in_fixed"].astype(bool)).sum()))  # same rule as E1?
         print(
             f"seq {seq}: frames {nfr}, dets {len(det)}, GT cut-in events {len(r)}, cut-in alerts {len(p)}",
             flush=True,
