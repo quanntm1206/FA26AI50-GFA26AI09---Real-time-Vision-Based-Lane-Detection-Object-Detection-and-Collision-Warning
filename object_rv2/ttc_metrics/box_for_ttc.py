@@ -157,8 +157,9 @@ def per_sequence(gt, P):
 def summary(rs, seqs):
     jit = [e for s in seqs for e in rs[s]["jit"]]; tt = [e for s in seqs for e in rs[s]["ttc_err"]]
     first = [x for s in seqs for x in rs[s]["first"]]
-    mad = st.median([abs(e - st.median(jit)) for e in jit]) * 1.4826 if jit else None
-    return {"jitter_rms": math.sqrt(sum(e * e for e in jit) / len(jit)) if jit else None, "jitter_robust_std": mad,
+    j = np.asarray(jit, dtype=float)
+    mad = float(np.median(np.abs(j - np.median(j)))) * 1.4826 if jit else None   # median once, not per element
+    return {"jitter_rms": float(np.sqrt(np.mean(j * j))) if jit else None, "jitter_robust_std": mad,
             "n_pairs": len(jit), "ttc_mae_s": st.mean(tt) if tt else None, "ttc_median_s": st.median(tt) if tt else None,
             "n_ttc": len(tt), "first_seen_median_m": st.median(first) if first else None,
             "first_seen_beyond_40m": sum(1 for x in first if x >= 40) / len(first) if first else None, "n_tracks": len(first),
