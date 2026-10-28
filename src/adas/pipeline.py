@@ -3,13 +3,15 @@
     frame -+-> LaneModule  (CLRNet -> C16 -> lane events)          -+
            +-> Detector    (D1 + ByteTrack, 7 classes)  -> RangeTTC -+-> EgoCorridor -> FCW level
 
-FCW level of a frame = max warning level over objects inside the ego corridor.
+FCW level of a frame = max warning level over objects inside the ego corridor (fcw.policy all_in_path), or the level
+of the closest in-corridor object (lead_only). Optional cut-in channel: adas.policies.CutInTracker.
 """
 
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 from .corridor import EgoCorridor
+from .policies import CutInTracker, lead_only
 from .range_ttc import RangeTTC
 
 LEVEL_NAMES = ["Safe", "Warning", "Critical"]
@@ -23,6 +25,8 @@ class Pipeline:
         self.use_lane_corridor = (
             cfg["corridor"].get("mode", "fixed") == "lane_then_fixed"
         )
+        self.lead_only = cfg.get("fcw", {}).get("policy", "all_in_path") == "lead_only"
+        self.cutin = CutInTracker(cfg) if cfg.get("cutin", {}).get("enabled") else None
         self.pool = (
             ThreadPoolExecutor(max_workers=2) if parallel and lane is not None else None
         )
@@ -52,7 +56,14 @@ class Pipeline:
             else None
         )
         rule = self.corr.tag(objs, bounds)
-        fcw = max((o["level"] for o in objs if o["in_path"]), default=0)
+        if self.lead_only:
+            lead = lead_only(objs)
+            fcw = lead["level"] if lead else 0
+        else:
+            fcw = max((o["level"] for o in objs if o["in_path"]), default=0)
+        if self.cutin is not None:
+            self.cutin.update(self.frame, objs)
+        cutin_alert = any(o.get("cutin") for o in objs)
         t2 = time.perf_counter()
         self.frame += 1
         return {
@@ -62,6 +73,7 @@ class Pipeline:
             "lane": lane,
             "corridor_rule": rule,
             "fcw_level": fcw,
+            "cutin_alert": cutin_alert,
             "ms": {
                 "detect_track": ms_det,
                 "lane": ms_lane,
