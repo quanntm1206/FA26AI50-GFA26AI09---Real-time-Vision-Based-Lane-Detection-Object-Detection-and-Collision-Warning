@@ -270,7 +270,10 @@ def train_d4(
     smoke: bool = False,
     batch: int | None = None,
     workers: int = 4,
+    finalize: bool = False,
 ) -> dict:
+    """``finalize``: training already finished (weights/best.pt + results.csv) but the process died before result.json
+    (e.g. host RAM kill during the final val). No training: re-run only the final val + result.json."""
     out = Path(out)
     result_path = out / "result.json"
     if result_path.exists():
@@ -289,15 +292,21 @@ def train_d4(
     lines, h_stems, s_stems = compose_train_lines(pack, bdd, train_fold, mask, h_repeat, s_repeat)
     out.mkdir(parents=True, exist_ok=True)
     list_path = out / "train_list.txt"
-    list_path.write_text("".join(line + "\n" for line in lines), encoding="utf-8", newline="\n")
     data_yaml = out / "data.yaml"
-    write_data_yaml(data_yaml, list_path, bdd)
+    if finalize:
+        if not ((out / "weights" / "best.pt").is_file() and (out / "results.csv").is_file() and list_path.is_file()):
+            raise SystemExit("finalize needs weights/best.pt, results.csv and train_list.txt in %s" % out)
+        if list_path.read_text(encoding="utf-8").splitlines() != lines:
+            raise SystemExit("finalize: %s differs from the job's train list" % list_path)
+    else:
+        list_path.write_text("".join(line + "\n" for line in lines), encoding="utf-8", newline="\n")
+        write_data_yaml(data_yaml, list_path, bdd)
     start = int(recipe["batch"] if batch is None else batch)
-    plan = oom_batch_plan(start)
+    plan = [start] if finalize else oom_batch_plan(start)
     overrides: dict = {}
-    used = None
+    used = start if finalize else None
     t0 = time.time()
-    for index, trial in enumerate(plan):
+    for index, trial in enumerate([] if finalize else plan):
         try:
             _fit(Path(parent), data_yaml, out, recipe, trial, workers, smoke, resume)
             used = trial
@@ -337,7 +346,7 @@ def train_d4(
         "overrides": overrides,
         "data_yaml": str(data_yaml),
         "best_pt": {"path": str(best), "bytes": best.stat().st_size, "sha256": file_sha256(best)},
-        "train_wall_s": round(train_s, 1),
+        "train_wall_s": None if finalize else round(train_s, 1),
         "metrics_val": _metrics_val(metrics, names),
         "experiment": {
             "name": "d4",
@@ -358,6 +367,10 @@ def train_d4(
         "pip_freeze_sha256": pip_freeze_sha256(),
         "gpu": gpu_name(),
     }
+    if finalize:
+        result["finalized"] = {"reason": "process killed after training, before result.json; final val re-run on the "
+                                         "existing best.pt", "val_workers": int(workers),
+                               "epochs_in_results_csv": len((out / "results.csv").read_text(encoding="utf-8").splitlines()) - 1}
     result_path.write_text(
         json.dumps(result, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
@@ -379,6 +392,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--batch", type=int, default=None)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--finalize", action="store_true",
+                        help="no training: final val + result.json from an existing best.pt (after a kill)")
     args = parser.parse_args(argv)
     train_d4(
         job_id=args.job,
@@ -391,6 +406,7 @@ def main(argv: list[str] | None = None) -> int:
         smoke=bool(args.smoke),
         batch=args.batch,
         workers=int(args.workers),
+        finalize=bool(args.finalize),
     )
     return 0
 

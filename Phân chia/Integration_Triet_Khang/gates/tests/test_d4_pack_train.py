@@ -467,6 +467,48 @@ def test_recipe_classes_subset_passed_to_train_and_val(tmp_path: Path, monkeypat
     assert json.loads((out / "result.json").read_text(encoding="utf-8"))["experiment"]["classes"] == seven
 
 
+def test_finalize_writes_result_from_existing_best_without_training(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    pack = _fake_pack(tmp_path)
+    bdd = tmp_path / "bdd"
+    jobs = tmp_path / "jobs.json"
+    _jobs(jobs, True)
+    parent = tmp_path / "parent.pt"
+    parent.write_bytes(b"parent-weights")
+    calls = []
+
+    class Fake:
+        def __init__(self, weights):
+            self.names = _names()
+
+        def train(self, **kwargs):
+            calls.append(("train", kwargs))
+            raise AssertionError("finalize must not train")
+
+        def val(self, **kwargs):
+            calls.append(("val", kwargs))
+            box = SimpleNamespace(map50=0.5, map=0.25, mp=0.4, mr=0.3, maps=[0.1] * 10, ap_class_index=[2])
+            return SimpleNamespace(box=box)
+
+    monkeypatch.setattr(TD, "load_yolo", Fake)
+    _patch_side(monkeypatch)
+    out = tmp_path / "results" / "job"
+    argv = ["--job", "d4_foldA_s17_maskon", "--jobs", str(jobs), "--pack", str(pack), "--bdd", str(bdd),
+            "--parent", str(parent), "--out", str(out), "--finalize", "--workers", "2"]
+    with pytest.raises(SystemExit, match="finalize needs"):
+        TD.main(argv)
+    lines, _, _ = TD.compose_train_lines(pack, bdd, "A", True, 10, 2)
+    (out / "weights").mkdir(parents=True)
+    (out / "weights" / "best.pt").write_bytes(b"best")
+    (out / "results.csv").write_text("epoch,x\n1,0\n2,0\n", encoding="utf-8")
+    (out / "train_list.txt").write_text("".join(line + "\n" for line in lines), encoding="utf-8")
+    TD.write_data_yaml(out / "data.yaml", out / "train_list.txt", bdd)
+    assert TD.main(argv) == 0
+    assert [c[0] for c in calls] == ["val"] and calls[0][1]["workers"] == 2
+    result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    assert result["train_wall_s"] is None and result["finalized"]["epochs_in_results_csv"] == 2
+    assert result["best_pt"]["sha256"] == hashlib.sha256(b"best").hexdigest()
+
+
 @pytest.mark.parametrize("bad", [[], [1, 1], [10], [-1], ["car"], True, [True]])
 def test_recipe_classes_rejects_bad_values(bad):
     with pytest.raises(SystemExit, match="bad recipe classes"):
