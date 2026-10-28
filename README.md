@@ -35,6 +35,8 @@ $PY scripts/01_run.py --video LaneTeach_20261004_113904.mp4 \
 $PY scripts/02_eval_kitti.py                               # E1: 18 chuỗi KITTI Tracking (protocols/protocol_e1.json)
 $PY scripts/03_latency_pc.py                               # E3: latency từng stage, tuần tự vs song song
 $PY scripts/04_latency_a73.py                              # E3: latency ORT CPU trên Galaxy A73 qua adb
+$PY scripts/05_variants_kitti.py --e1 outputs/<..._e1>   # E1b: P0 / P1 xe dẫn đầu / P2 cắt ngang (khám phá)
+$PY scripts/01_run.py --kitti-seq 0007 --fcw-policy lead_only --cutin   # chạy pipeline với biến thể
 ```
 
 `04_latency_a73.py` cần APK `android_bench` (ORT Android 1.20.0):
@@ -45,6 +47,7 @@ $PY scripts/04_latency_a73.py                              # E3: latency ORT CPU
 - `corridor.mode`: `fixed` (mặc định, `|X̂| ≤ 1.75 m`) hoặc `lane_then_fixed` (biên làn ego, không có làn thì cố định).
   Mặc định đổi sang `fixed` **sau** E1 (post-hoc, xem báo cáo §6.4); E1 luôn chạy `lane_then_fixed` để chấm cả hai.
 - `ttc`: 10 fps, cửa sổ 5, Warning ≤ 2.7 s, Critical ≤ 1.5 s (giống phần Khoảng cách/TTC).
+- `fcw.policy`: `all_in_path` (mặc định) hoặc `lead_only` (chỉ xe dẫn đầu); `cutin.enabled` (mặc định tắt). Xem E1b, báo cáo §6.8.
 - `detector.vn_remap`: bật bằng `--vn-remap` khi chạy video Việt Nam.
 
 ## Đầu ra
