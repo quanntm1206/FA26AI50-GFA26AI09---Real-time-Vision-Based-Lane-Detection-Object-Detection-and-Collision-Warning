@@ -22,6 +22,7 @@ VEH = {"Car", "Van", "Truck"}
 SEVEN = {"pedestrian", "rider", "car", "truck", "bus", "motorcycle", "bicycle"}
 BINS = ((0, 20), (20, 40), (40, 60), (60, 200))
 HZ = 10.0
+TTC_CAP = 20.0   # s, predicted TTC above this is set to it (truth TTC is <= 10 s by selection)
 
 
 def iou(a, b):
@@ -140,7 +141,7 @@ def per_sequence(gt, P):
                 sp = theil_sen([f / HZ for f in pw], [math.log(d[f][1]) for f in pw])
                 if sp is None or sp <= 0:
                     continue
-                ttc_err.append(abs(1.0 / sp - ttc_gt))
+                ttc_err.append(abs(min(1.0 / sp, TTC_CAP) - ttc_gt))   # near-zero slope -> huge TTC: cap like a warning horizon
             zs = [d[f][2] for f in frs]
             if len(frs) >= 10 and zs[0] - min(zs) >= 5:      # approaching track
                 hit = None
