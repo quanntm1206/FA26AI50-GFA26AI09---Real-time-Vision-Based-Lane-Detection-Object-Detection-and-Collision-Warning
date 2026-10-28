@@ -34,3 +34,9 @@ experiment so its result is not post-hoc.
   images (accumulate 8 instead of 4) and scales weight decay the same way; only BatchNorm statistics use 8 images.
   Recorded via `args.yaml` (`batch: 8`) and the m3 report. The rule above is unchanged; seed 43 is reported with this
   note, and a sensitivity check without seed 43 is reported next to the 3-seed result.
+
+## Addendum 2 2026-10-28 (before any seed-43 result exists)
+- Superseding addendum 1: the two seed-43 jobs (`d4_7c_fold{A,B}_s43_maskon`) run on this PC (RTX 5060 Ti 16 GB, same
+  machine as fold A s17/s29) instead of the laptop, with the recipe batch 16 (no batch change). The only change is the
+  data-loader `workers` (allowed by AGENTS.md), chosen by a short speed/RAM measurement and recorded in `args.yaml`.
+  Pack: `/mnt/f/d4/d4_pack_v1` (index sha bc909ee2, both folds). The laptop does not run D4-7c.
