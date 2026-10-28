@@ -28,7 +28,7 @@ ONNX Runtime ≥ 1.21 bản GPU cần `ort.preload_dlls()` thì CUDA EP mới ch
 
 ```bash
 PY=/d/adas_work/.venv/Scripts/python.exe
-$PY -m pytest -q tests                                     # 6 test, không cần model
+$PY -m pytest -q tests                                     # 9 test, không cần model
 $PY scripts/01_run.py --kitti-seq 0000 --max-frames 100    # smoke: frames.jsonl + overlay.mp4 + run.json
 $PY scripts/01_run.py --video LaneTeach_20261004_113904.mp4 \
     --camera <material>/camera_profiles/a73/20261004_113904.json --vn-remap   # video A73 (10 fps, 1280x720)
