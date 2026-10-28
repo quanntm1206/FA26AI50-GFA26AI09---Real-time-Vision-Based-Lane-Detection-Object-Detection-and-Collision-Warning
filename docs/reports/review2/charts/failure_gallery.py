@@ -24,6 +24,9 @@ P = Path(r"D:\FA26AI71_d4\eval_d4_foldA\preds")
 TEST = set(Path(r"D:\FA26AI71_d4\eval_d4_foldA\frames_test_A.txt").read_text().split())
 IMG = Path(r"F:\d4\anon_h_v2\images")
 MODELS = {"D1": "d1_rfs_testA", "D4 s17": "d4_foldB_s17_maskon"}
+SEVEN = "--seven" in sys.argv   # post-hoc 7 collision classes: truth + predictions of traffic light/sign dropped
+KEEP = {"pedestrian", "rider", "car", "truck", "bus", "motorcycle", "bicycle"}
+TAG = "_7c" if SEVEN else ""
 reviews = ER._merge_reviews([R / "exports" / "a73_eval_review_p01_partial51.json"]
                             + sorted((R / "exports" / "drive_20261020").glob("a73_eval_review_p*.json")))
 
@@ -43,7 +46,7 @@ for line in open(R / "eval_union.jsonl", encoding="utf-8"):
     demoted = {i for i, _ in ER._dedup_objects(cl, b, van, 0.5)[0]}
     for i, c in enumerate(cl):
         ok, tc = ER._truth_from_verdict(b[i], c["label"])
-        if ok and i not in demoted:
+        if ok and i not in demoted and (not SEVEN or tc in KEEP):
             truth[ff].append((tc, c["rep_xyxy"]))
 
 inst = defaultdict(list)      # category -> list of instances
@@ -53,7 +56,8 @@ for name, stem in MODELS.items():
     for line in open(P / f"{stem}.jsonl", encoding="utf-8"):
         r = json.loads(line)
         if r["frame_file"] in TEST:
-            allpreds[name][r["frame_file"]] = [p for ms in r["models"].values() for p in ms]
+            allpreds[name][r["frame_file"]] = [p for ms in r["models"].values() for p in ms
+                                               if not SEVEN or p["label"] in KEEP]
     for ff, objs in truth.items():
         ps = sorted([p for p in allpreds[name].get(ff, []) if p["confidence"] >= 0.25], key=lambda p: -p["confidence"])
         objs = sorted(objs, key=lambda o: -(o[1][2] - o[1][0]) * (o[1][3] - o[1][1]))
@@ -85,6 +89,10 @@ for name, stem in MODELS.items():
 PANELS = [("D1", "wrong class rider->pedestrian"), ("D1", "wrong class motorcycle->bicycle"),
           ("D4 s17", "FN car <25px"), ("D4 s17", "FN traffic sign <25px"),
           ("D4 s17", "FP background"), ("D4 s17", "FP mislocalized")]
+if SEVEN:   # the traffic-sign panel is replaced by D4's largest remaining FN category (by count, not hand-picked)
+    fn_other = sorted(((len(v), k[1]) for k, v in inst.items()
+                       if k[0] == "D4 s17" and k[1].startswith("FN ") and k[1] != "FN car <25px"), reverse=True)
+    PANELS[3] = ("D4 s17", fn_other[0][1])
 rng = random.Random(17)
 chosen = []
 for key in PANELS:
@@ -115,10 +123,10 @@ fig.legend(handles=[mpatches.Patch(ec="lime", fill=False, label="human-reviewed 
                     mpatches.Patch(ec="deepskyblue", fill=False, label="model box conf ≥ 0.25 (dotted 0.10–0.25)"),
                     mpatches.Patch(ec="red", fill=False, lw=2, label="the error drawn (random, seed 17)")],
            loc="lower center", ncol=3)
-fig.suptitle("A73 fold A failure cases, 1 random instance per error type (faces/plates blurred)")
-fig.tight_layout(rect=(0, 0.03, 1, 0.97)); fig.savefig(HERE / "failure_gallery.png", dpi=130); plt.close(fig)
+fig.suptitle("A73 fold A failure cases, 1 random instance per error type (faces/plates blurred)" + (" - 7 collision classes" if SEVEN else ""))
+fig.tight_layout(rect=(0, 0.03, 1, 0.97)); fig.savefig(HERE / f"failure_gallery{TAG}.png", dpi=130); plt.close(fig)
 counts = {f"{m} | {k}": len(v) for (m, k), v in sorted(inst.items())}
-(HERE / "failure_gallery.json").write_text(json.dumps({"note": __doc__, "counts": counts, "chosen": chosen},
+(HERE / f"failure_gallery{TAG}.json").write_text(json.dumps({"note": __doc__, "counts": counts, "chosen": chosen},
                                                       indent=1, ensure_ascii=False), encoding="utf-8")
 for c in chosen:
     print(c["model"], "|", c["category"], "| n =", c["n_in_category"], "|", c["frame"], c.get("pred", ""), c.get("conf", ""),

@@ -1,0 +1,146 @@
+{
+ "note": "Review 2 (object): concrete failure cases on A73/dashcam fold A (test set of the fold-B-trained runs), D1 vs D4 s17.\nSame truth + matching as object_failures.py (pooled human review, dedup, class-agnostic greedy IoU >= 0.5, conf >= 0.25).\nSelection is NOT hand-picked: every error instance of a category is listed, one is drawn with random.Random(17).\nImages are the EgoBlur-anonymised copies (F:/d4/anon_h_v2, faces + plates blurred); crops 640x360 around the error.\nOutputs failure_gallery.png + failure_gallery.json (all instance counts + the drawn instances).",
+ "counts": {
+  "D1 | FN bicycle": 1,
+  "D1 | FN car": 25,
+  "D1 | FN car <25px": 52,
+  "D1 | FN motorcycle": 36,
+  "D1 | FN pedestrian": 2,
+  "D1 | FN rider": 42,
+  "D1 | FN truck": 16,
+  "D1 | FP background": 121,
+  "D1 | FP mislocalized": 26,
+  "D1 | wrong class bus->car": 1,
+  "D1 | wrong class bus->truck": 2,
+  "D1 | wrong class car->bus": 5,
+  "D1 | wrong class car->truck": 10,
+  "D1 | wrong class motorcycle->bicycle": 46,
+  "D1 | wrong class motorcycle->car": 9,
+  "D1 | wrong class motorcycle->pedestrian": 2,
+  "D1 | wrong class motorcycle->rider": 4,
+  "D1 | wrong class rider->car": 2,
+  "D1 | wrong class rider->motorcycle": 8,
+  "D1 | wrong class rider->pedestrian": 86,
+  "D1 | wrong class truck->bus": 5,
+  "D1 | wrong class truck->car": 6,
+  "D4 s17 | FN bicycle": 2,
+  "D4 s17 | FN bus": 2,
+  "D4 s17 | FN car": 50,
+  "D4 s17 | FN car <25px": 103,
+  "D4 s17 | FN motorcycle": 39,
+  "D4 s17 | FN motorcycle <25px": 1,
+  "D4 s17 | FN pedestrian": 6,
+  "D4 s17 | FN rider": 45,
+  "D4 s17 | FN rider <25px": 5,
+  "D4 s17 | FN truck": 7,
+  "D4 s17 | FP background": 111,
+  "D4 s17 | FP mislocalized": 50,
+  "D4 s17 | wrong class bicycle->motorcycle": 5,
+  "D4 s17 | wrong class bus->car": 2,
+  "D4 s17 | wrong class bus->truck": 4,
+  "D4 s17 | wrong class car->bus": 2,
+  "D4 s17 | wrong class car->motorcycle": 1,
+  "D4 s17 | wrong class car->truck": 12,
+  "D4 s17 | wrong class motorcycle->bicycle": 2,
+  "D4 s17 | wrong class motorcycle->car": 3,
+  "D4 s17 | wrong class motorcycle->pedestrian": 1,
+  "D4 s17 | wrong class motorcycle->rider": 5,
+  "D4 s17 | wrong class pedestrian->motorcycle": 1,
+  "D4 s17 | wrong class pedestrian->rider": 4,
+  "D4 s17 | wrong class rider->car": 3,
+  "D4 s17 | wrong class rider->motorcycle": 9,
+  "D4 s17 | wrong class rider->pedestrian": 15,
+  "D4 s17 | wrong class truck->bus": 5,
+  "D4 s17 | wrong class truck->car": 10
+ },
+ "chosen": [
+  {
+   "frame": "dashcam_frames/VID_083_0040.jpg",
+   "box": [
+    1490.0,
+    258.5,
+    1678.0,
+    740.5
+   ],
+   "truth": "rider",
+   "pred": "pedestrian",
+   "conf": 0.375,
+   "model": "D1",
+   "category": "wrong class rider->pedestrian",
+   "n_in_category": 86
+  },
+  {
+   "frame": "20261004_094055/frames/00917000_priority.jpg",
+   "box": [
+    542.0,
+    519.0,
+    610.0,
+    565.0
+   ],
+   "truth": "motorcycle",
+   "pred": "bicycle",
+   "conf": 0.363,
+   "model": "D1",
+   "category": "wrong class motorcycle->bicycle",
+   "n_in_category": 46
+  },
+  {
+   "frame": "20261004_092055/frames/00996000_grid.jpg",
+   "box": [
+    1087.0,
+    498.0,
+    1105.0,
+    510.0
+   ],
+   "truth": "car",
+   "h_px": 12.0,
+   "model": "D4 s17",
+   "category": "FN car <25px",
+   "n_in_category": 103
+  },
+  {
+   "frame": "dashcam_frames/VID_079_0035.jpg",
+   "box": [
+    21.9,
+    570.0,
+    112.2,
+    616.0
+   ],
+   "truth": "car",
+   "h_px": 46.0,
+   "model": "D4 s17",
+   "category": "FN car",
+   "n_in_category": 50
+  },
+  {
+   "frame": "20261004_094055/frames/00919000_priority.jpg",
+   "box": [
+    405.8,
+    546.0,
+    434.8,
+    565.0
+   ],
+   "pred": "car",
+   "conf": 0.43,
+   "max_iou": 0.0,
+   "model": "D4 s17",
+   "category": "FP background",
+   "n_in_category": 111
+  },
+  {
+   "frame": "20261004_092055/frames/00698000_grid.jpg",
+   "box": [
+    165.1,
+    488.0,
+    209.4,
+    557.0
+   ],
+   "pred": "rider",
+   "conf": 0.285,
+   "max_iou": 0.46,
+   "model": "D4 s17",
+   "category": "FP mislocalized",
+   "n_in_category": 50
+  }
+ ]
+}

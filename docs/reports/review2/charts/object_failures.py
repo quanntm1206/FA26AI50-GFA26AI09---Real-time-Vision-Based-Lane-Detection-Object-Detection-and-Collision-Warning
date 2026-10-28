@@ -30,6 +30,14 @@ else:             # runs trained on fold B (second machine), tested on fold A
 TEST_B = set(TEST_FILE.read_text().split())
 SUFFIX = "" if FOLD == "B" else "_A"
 CLS = ["pedestrian", "rider", "car", "truck", "bus", "motorcycle", "bicycle", "traffic light", "traffic sign"]
+SEVEN = "--seven" in sys.argv   # post-hoc 7 collision classes: truth + predictions of traffic light/sign dropped
+PATHS = {name: P / f"{stem}.jsonl" for name, stem in MODELS.items()}
+if SEVEN:
+    CLS = CLS[:7]
+    SUFFIX += "_7c"
+    tr = "B" if FOLD == "A" else "A"   # D4-7c run trained on the other fold
+    PATHS[f"D4-7c s17"] = Path(rf"D:\FA26AI71_d4\eval_7c\preds\d47c_{tr}s17_test{FOLD}.jsonl")
+    MODELS = {k: None for k in PATHS}
 reviews = ER._merge_reviews([R / "exports" / "a73_eval_review_p01_partial51.json"]
                             + sorted((R / "exports" / "drive_20261020").glob("a73_eval_review_p*.json")))
 
@@ -50,18 +58,19 @@ for line in open(R / "eval_union.jsonl", encoding="utf-8"):
     demoted = {i for i, _ in ER._dedup_objects(cl, b, van, 0.5)[0]}
     for i, c in enumerate(cl):
         ok, tc = ER._truth_from_verdict(b[i], c["label"])
-        if ok and i not in demoted:
+        if ok and i not in demoted and tc in CLS:
             truth[ff].append((tc, c["rep_xyxy"]))
 
 src_of = lambda ff: "dashcam" if ff.startswith("dashcam") else "A73"
 hbin = lambda bx: "<25" if bx[3] - bx[1] < 25 else "25-64" if bx[3] - bx[1] < 64 else ">=64"
 out = {"note": __doc__, "n_frames": len(truth), "n_truth": sum(len(v) for v in truth.values()), "models": {}}
-for name, stem in MODELS.items():
+for name in MODELS:
     preds = {}
-    for line in open(P / f"{stem}.jsonl", encoding="utf-8"):
+    for line in open(PATHS[name], encoding="utf-8"):
         r = json.loads(line)
         if r["frame_file"] in TEST_B:
-            preds[r["frame_file"]] = [p for ms in r["models"].values() for p in ms if p["confidence"] >= 0.25]
+            preds[r["frame_file"]] = [p for ms in r["models"].values() for p in ms
+                                      if p["confidence"] >= 0.25 and (not SEVEN or p["label"] in CLS)]
     cm = Counter(); fp = Counter(); fn = defaultdict(Counter); n_pred = 0
     for ff, objs in truth.items():
         ps = sorted(preds.get(ff, []), key=lambda p: -p["confidence"]); n_pred += len(ps)

@@ -1,0 +1,552 @@
+{
+ "note": "Review 2 (object): A73 fold-B confusion matrices + failure-case categories, D1 vs D4.1 (conf >= 0.25).\nTruth = pooled human review objects (dedup groups collapsed; the 167 objects added by the unjudged review are NOT\nincluded here, so D1 has a small advantage). Predictions class-agnostic greedy match IoU >= 0.5 (largest truth first).\nFP categories (prediction with no IoU>=0.5 truth): duplicate (IoU>=0.5 with an already-matched truth), mislocalized\n(0.1 <= IoU < 0.5 with some truth), background (IoU < 0.1 with every truth). Wrong-class = matched with another label.\nFN by box height bin, class, source. Outputs json + PNG next to this script (charts as code; data in the json).",
+ "n_frames": 266,
+ "n_truth": 1632,
+ "models": {
+  "D1": {
+   "n_pred": 1708,
+   "confusion": {
+    "bicycle->MISSED": 1,
+    "bicycle->bicycle": 7,
+    "bus->bus": 11,
+    "bus->car": 1,
+    "bus->truck": 2,
+    "car->MISSED": 77,
+    "car->bus": 5,
+    "car->car": 806,
+    "car->truck": 10,
+    "motorcycle->MISSED": 36,
+    "motorcycle->bicycle": 46,
+    "motorcycle->car": 9,
+    "motorcycle->motorcycle": 141,
+    "motorcycle->pedestrian": 2,
+    "motorcycle->rider": 4,
+    "pedestrian->MISSED": 2,
+    "pedestrian->pedestrian": 22,
+    "rider->MISSED": 42,
+    "rider->car": 2,
+    "rider->motorcycle": 8,
+    "rider->pedestrian": 86,
+    "rider->rider": 204,
+    "truck->MISSED": 16,
+    "truck->bus": 5,
+    "truck->car": 6,
+    "truck->truck": 81
+   },
+   "fp_categories": {
+    "wrong_class": [
+     186,
+     0.427
+    ],
+    "background": [
+     121,
+     0.278
+    ],
+    "duplicate": [
+     103,
+     0.236
+    ],
+    "mislocalized": [
+     26,
+     0.06
+    ]
+   },
+   "fn_total": 174,
+   "fn_by": {
+    "size": {
+     "25-64": [
+      72,
+      0.414
+     ],
+     "<25": [
+      52,
+      0.299
+     ],
+     ">=64": [
+      50,
+      0.287
+     ]
+    },
+    "class": {
+     "car": [
+      77,
+      0.443
+     ],
+     "rider": [
+      42,
+      0.241
+     ],
+     "motorcycle": [
+      36,
+      0.207
+     ],
+     "truck": [
+      16,
+      0.092
+     ],
+     "pedestrian": [
+      2,
+      0.011
+     ],
+     "bicycle": [
+      1,
+      0.006
+     ]
+    },
+    "source": {
+     "A73": [
+      98,
+      0.563
+     ],
+     "dashcam": [
+      76,
+      0.437
+     ]
+    }
+   }
+  },
+  "D4 s17": {
+   "n_pred": 1641,
+   "confusion": {
+    "bicycle->MISSED": 2,
+    "bicycle->bicycle": 1,
+    "bicycle->motorcycle": 5,
+    "bus->MISSED": 2,
+    "bus->bus": 6,
+    "bus->car": 2,
+    "bus->truck": 4,
+    "car->MISSED": 153,
+    "car->bus": 2,
+    "car->car": 730,
+    "car->motorcycle": 1,
+    "car->truck": 12,
+    "motorcycle->MISSED": 40,
+    "motorcycle->bicycle": 2,
+    "motorcycle->car": 3,
+    "motorcycle->motorcycle": 187,
+    "motorcycle->pedestrian": 1,
+    "motorcycle->rider": 5,
+    "pedestrian->MISSED": 6,
+    "pedestrian->motorcycle": 1,
+    "pedestrian->pedestrian": 13,
+    "pedestrian->rider": 4,
+    "rider->MISSED": 50,
+    "rider->car": 3,
+    "rider->motorcycle": 9,
+    "rider->pedestrian": 15,
+    "rider->rider": 265,
+    "truck->MISSED": 7,
+    "truck->bus": 5,
+    "truck->car": 10,
+    "truck->truck": 86
+   },
+   "fp_categories": {
+    "background": [
+     111,
+     0.314
+    ],
+    "duplicate": [
+     108,
+     0.306
+    ],
+    "wrong_class": [
+     84,
+     0.238
+    ],
+    "mislocalized": [
+     50,
+     0.142
+    ]
+   },
+   "fn_total": 260,
+   "fn_by": {
+    "size": {
+     "<25": [
+      109,
+      0.419
+     ],
+     "25-64": [
+      91,
+      0.35
+     ],
+     ">=64": [
+      60,
+      0.231
+     ]
+    },
+    "class": {
+     "car": [
+      153,
+      0.588
+     ],
+     "rider": [
+      50,
+      0.192
+     ],
+     "motorcycle": [
+      40,
+      0.154
+     ],
+     "truck": [
+      7,
+      0.027
+     ],
+     "pedestrian": [
+      6,
+      0.023
+     ],
+     "bicycle": [
+      2,
+      0.008
+     ],
+     "bus": [
+      2,
+      0.008
+     ]
+    },
+    "source": {
+     "A73": [
+      137,
+      0.527
+     ],
+     "dashcam": [
+      123,
+      0.473
+     ]
+    }
+   }
+  },
+  "D4 s29": {
+   "n_pred": 1597,
+   "confusion": {
+    "bicycle->MISSED": 2,
+    "bicycle->bicycle": 1,
+    "bicycle->motorcycle": 5,
+    "bus->MISSED": 2,
+    "bus->bus": 6,
+    "bus->car": 4,
+    "bus->truck": 2,
+    "car->MISSED": 149,
+    "car->bus": 3,
+    "car->car": 733,
+    "car->truck": 13,
+    "motorcycle->MISSED": 40,
+    "motorcycle->bicycle": 1,
+    "motorcycle->car": 5,
+    "motorcycle->motorcycle": 185,
+    "motorcycle->pedestrian": 1,
+    "motorcycle->rider": 6,
+    "pedestrian->MISSED": 6,
+    "pedestrian->motorcycle": 1,
+    "pedestrian->pedestrian": 14,
+    "pedestrian->rider": 3,
+    "rider->MISSED": 60,
+    "rider->car": 2,
+    "rider->motorcycle": 10,
+    "rider->pedestrian": 14,
+    "rider->rider": 256,
+    "truck->MISSED": 12,
+    "truck->bus": 4,
+    "truck->car": 8,
+    "truck->truck": 84
+   },
+   "fp_categories": {
+    "background": [
+     104,
+     0.327
+    ],
+    "duplicate": [
+     86,
+     0.27
+    ],
+    "wrong_class": [
+     82,
+     0.258
+    ],
+    "mislocalized": [
+     46,
+     0.145
+    ]
+   },
+   "fn_total": 271,
+   "fn_by": {
+    "size": {
+     "<25": [
+      112,
+      0.413
+     ],
+     "25-64": [
+      96,
+      0.354
+     ],
+     ">=64": [
+      63,
+      0.232
+     ]
+    },
+    "class": {
+     "car": [
+      149,
+      0.55
+     ],
+     "rider": [
+      60,
+      0.221
+     ],
+     "motorcycle": [
+      40,
+      0.148
+     ],
+     "truck": [
+      12,
+      0.044
+     ],
+     "pedestrian": [
+      6,
+      0.022
+     ],
+     "bicycle": [
+      2,
+      0.007
+     ],
+     "bus": [
+      2,
+      0.007
+     ]
+    },
+    "source": {
+     "A73": [
+      143,
+      0.528
+     ],
+     "dashcam": [
+      128,
+      0.472
+     ]
+    }
+   }
+  },
+  "D4 s43": {
+   "n_pred": 1622,
+   "confusion": {
+    "bicycle->MISSED": 2,
+    "bicycle->bicycle": 1,
+    "bicycle->motorcycle": 5,
+    "bus->MISSED": 3,
+    "bus->bus": 7,
+    "bus->car": 1,
+    "bus->truck": 3,
+    "car->MISSED": 159,
+    "car->bus": 2,
+    "car->car": 723,
+    "car->motorcycle": 1,
+    "car->truck": 13,
+    "motorcycle->MISSED": 39,
+    "motorcycle->bicycle": 1,
+    "motorcycle->car": 5,
+    "motorcycle->motorcycle": 184,
+    "motorcycle->pedestrian": 2,
+    "motorcycle->rider": 7,
+    "pedestrian->MISSED": 8,
+    "pedestrian->motorcycle": 1,
+    "pedestrian->pedestrian": 11,
+    "pedestrian->rider": 4,
+    "rider->MISSED": 46,
+    "rider->car": 2,
+    "rider->motorcycle": 9,
+    "rider->pedestrian": 11,
+    "rider->rider": 274,
+    "truck->MISSED": 11,
+    "truck->bus": 3,
+    "truck->car": 8,
+    "truck->truck": 86
+   },
+   "fp_categories": {
+    "background": [
+     118,
+     0.351
+    ],
+    "duplicate": [
+     95,
+     0.283
+    ],
+    "wrong_class": [
+     78,
+     0.232
+    ],
+    "mislocalized": [
+     45,
+     0.134
+    ]
+   },
+   "fn_total": 268,
+   "fn_by": {
+    "size": {
+     "<25": [
+      112,
+      0.418
+     ],
+     "25-64": [
+      99,
+      0.369
+     ],
+     ">=64": [
+      57,
+      0.213
+     ]
+    },
+    "class": {
+     "car": [
+      159,
+      0.593
+     ],
+     "rider": [
+      46,
+      0.172
+     ],
+     "motorcycle": [
+      39,
+      0.146
+     ],
+     "truck": [
+      11,
+      0.041
+     ],
+     "pedestrian": [
+      8,
+      0.03
+     ],
+     "bus": [
+      3,
+      0.011
+     ],
+     "bicycle": [
+      2,
+      0.007
+     ]
+    },
+    "source": {
+     "A73": [
+      139,
+      0.519
+     ],
+     "dashcam": [
+      129,
+      0.481
+     ]
+    }
+   }
+  },
+  "D4-7c s17": {
+   "n_pred": 1622,
+   "confusion": {
+    "bicycle->MISSED": 2,
+    "bicycle->bicycle": 1,
+    "bicycle->motorcycle": 5,
+    "bus->MISSED": 3,
+    "bus->bus": 7,
+    "bus->car": 1,
+    "bus->truck": 3,
+    "car->MISSED": 156,
+    "car->bus": 3,
+    "car->car": 728,
+    "car->motorcycle": 2,
+    "car->truck": 9,
+    "motorcycle->MISSED": 40,
+    "motorcycle->bicycle": 1,
+    "motorcycle->car": 3,
+    "motorcycle->motorcycle": 190,
+    "motorcycle->pedestrian": 1,
+    "motorcycle->rider": 3,
+    "pedestrian->MISSED": 7,
+    "pedestrian->motorcycle": 1,
+    "pedestrian->pedestrian": 12,
+    "pedestrian->rider": 4,
+    "rider->MISSED": 49,
+    "rider->car": 2,
+    "rider->motorcycle": 10,
+    "rider->pedestrian": 11,
+    "rider->rider": 270,
+    "truck->MISSED": 8,
+    "truck->bus": 4,
+    "truck->car": 8,
+    "truck->truck": 88
+   },
+   "fp_categories": {
+    "background": [
+     115,
+     0.353
+    ],
+    "duplicate": [
+     85,
+     0.261
+    ],
+    "wrong_class": [
+     71,
+     0.218
+    ],
+    "mislocalized": [
+     55,
+     0.169
+    ]
+   },
+   "fn_total": 265,
+   "fn_by": {
+    "size": {
+     "<25": [
+      109,
+      0.411
+     ],
+     "25-64": [
+      98,
+      0.37
+     ],
+     ">=64": [
+      58,
+      0.219
+     ]
+    },
+    "class": {
+     "car": [
+      156,
+      0.589
+     ],
+     "rider": [
+      49,
+      0.185
+     ],
+     "motorcycle": [
+      40,
+      0.151
+     ],
+     "truck": [
+      8,
+      0.03
+     ],
+     "pedestrian": [
+      7,
+      0.026
+     ],
+     "bus": [
+      3,
+      0.011
+     ],
+     "bicycle": [
+      2,
+      0.008
+     ]
+    },
+    "source": {
+     "A73": [
+      135,
+      0.509
+     ],
+     "dashcam": [
+      130,
+      0.491
+     ]
+    }
+   }
+  }
+ }
+}
