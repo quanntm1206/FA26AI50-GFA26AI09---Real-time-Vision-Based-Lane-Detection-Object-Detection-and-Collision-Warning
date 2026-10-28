@@ -51,6 +51,14 @@ s_repeat 2, ignore_mask true, classes [0,1,2,3,4,6,7]), D4 pack index sha bc909e
 - **Accepted** when, on both held-out folds, FP count decreases with paired session-bootstrap CI95 < 0 AND recall drop
   ≤ 1 point; then delivered as a proposal file for Khang's runtime (no runtime code change by the object side).
 
+## Addendum 2026-10-29, written AFTER the W3 result (so W3b is exploratory, not confirmatory)
+- W3 passed its rule for D1 (thresholds pedestrian 0.60, bus 0.35, bicycle 0.60 in both cross-fits; held-out FP −25 % /
+  −23 %, pooled recall −0.9 / −0.6 point) but cut pedestrian true positives by 76 % / 69 % and bicycle to 0. The rule
+  lacked a per-class guard; for collision warning this is unsafe, so **W3 thresholds are not proposed for the runtime**.
+- W3b (exploratory): same search plus a per-class guard (each class keeps ≥ 95 % of its all-0.25 true positives on the
+  search fold, `--class-guard 0.05`); reported with the same held-out numbers and per-class table. A runtime proposal from
+  W3b needs a new confirmatory check on data not used here (e.g. the future independent CVAT labels, D5 plan).
+
 ## Data hygiene
 No BDD test, no sealed integration test, no embargo frames. KITTI Tracking is only an evaluation set (no KITTI training
 in W2). All numbers come from result/score JSON written by the scripts above, with commit and seed.
