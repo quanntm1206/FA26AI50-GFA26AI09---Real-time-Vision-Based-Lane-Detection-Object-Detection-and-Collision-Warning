@@ -55,6 +55,18 @@ corridor:
   half_width_m: 1.75    # fixed corridor: |X| <= half lane width (3.5 m lane)
   lane_margin_px: 0     # lane corridor: box bottom-centre between ego boundaries (+ margin)
 
+fcw:
+  # all_in_path = P0 (any in-corridor object can raise FCW); lead_only = P1 CIPV (closest in-corridor object only).
+  # E1b (protocols/protocol_e1b.json) compares them on KITTI (exploratory).
+  policy: all_in_path
+
+cutin:                  # P2: adjacent-band object drifting into the ego corridor (protocol_e1b.json)
+  enabled: false
+  band_outer_m: 5.25    # adjacent band 1.75 < |X| <= 5.25 m (one and a half 3.5 m lanes)
+  max_z_m: 40.0
+  t_enter_s: 1.0        # warn if predicted time to reach the corridor edge <= this
+  min_lateral_mps: 0.3
+
 kitti_camera:           # camera-profile-v1 fields not in KITTI calib
   camera_height_m: 1.65 # Geiger et al., IJRR 2013
   camera_pitch_deg: 0.0

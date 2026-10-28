@@ -74,6 +74,8 @@ def main():
     ap.add_argument("--max-frames", type=int)
     ap.add_argument("--minutes", type=float)
     ap.add_argument("--vn-remap", action="store_true")
+    ap.add_argument("--fcw-policy", choices=["all_in_path", "lead_only"], help="override config fcw.policy")
+    ap.add_argument("--cutin", action="store_true", help="enable the cut-in channel")
     ap.add_argument(
         "--sequential",
         action="store_true",
@@ -86,6 +88,10 @@ def main():
 
     cfg = load_config(args.config) if args.config else load_config()
     cfg["detector"]["vn_remap"] = bool(args.vn_remap)
+    if args.fcw_policy:
+        cfg["fcw"]["policy"] = args.fcw_policy
+    if args.cutin:
+        cfg["cutin"]["enabled"] = True
     add_import_paths(cfg)
     if args.kitti_seq:
         src = kitti_source(cfg, args.kitti_seq, args.max_frames)
@@ -144,6 +150,8 @@ def main():
             k: sum(r["corridor_rule"] == k for r in rows) for k in ("lane", "fixed")
         },
         "lane_events": len(lane_events),
+        "cutin_frames": sum(bool(r.get("cutin_alert")) for r in rows),
+        "fcw_policy": cfg["fcw"]["policy"],
         "latency_ms": latency_summary(
             rows, min(cfg["latency"]["warmup"], len(rows) // 5)
         ),
