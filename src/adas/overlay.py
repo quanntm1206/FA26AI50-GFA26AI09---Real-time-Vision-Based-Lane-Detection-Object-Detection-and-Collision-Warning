@@ -28,7 +28,9 @@ def draw(bgr, r: dict):
     for o in r["objects"]:
         x1, y1, x2, y2 = map(int, o["box"])
         c = COL[o["level"]] if o["in_path"] else (160, 160, 160)
-        cv2.rectangle(img, (x1, y1), (x2, y2), c, 2)
+        if o.get("cutin"):  # cut-in channel (adas.policies.CutInTracker)
+            c = (255, 0, 255)
+        cv2.rectangle(img, (x1, y1), (x2, y2), c, 3 if o.get("cutin") else 2)
         ttc = "-" if o["ttc_s"] is None else f"{o['ttc_s']:.1f}s"
         cv2.putText(
             img,
@@ -42,6 +44,8 @@ def draw(bgr, r: dict):
         )
     lvl = r["fcw_level"]
     banner = f"FCW {NAMES[lvl]} | corridor={r['corridor_rule']}"
+    if r.get("cutin_alert"):
+        banner += " | CUT-IN"
     if lane:
         banner += f" | lane L={lane['marking']['left']} R={lane['marking']['right']}"
         ev = [e.get("type") for e in lane["events"]]
