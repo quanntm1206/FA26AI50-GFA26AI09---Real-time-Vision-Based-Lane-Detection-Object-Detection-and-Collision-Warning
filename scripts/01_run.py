@@ -1,0 +1,171 @@
+"""Run the full pipeline on a KITTI Tracking sequence or on a video (A73 / dashcam).
+
+  python scripts/01_run.py --kitti-seq 0000 [--max-frames 100]
+  python scripts/01_run.py --video X.mp4 --camera <camera-profile-v1.json> [--vn-remap] [--minutes 1]
+
+Writes outputs/<utc>_run_<name>/: frames.jsonl (one result per frame), overlay.mp4, run.json (_meta + latency).
+"""
+
+import argparse
+import datetime
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from adas.config import add_import_paths, config_sha256, load_config  # noqa: E402
+from adas.sources import kitti_source, video_source  # noqa: E402
+
+
+def build(cfg, src, parallel=True, with_lane=True):
+    from adas.detect import Detector
+    from adas.lane import LaneModule, load_profile
+    from adas.pipeline import Pipeline
+
+    prof = load_profile(src["profile"], src["width"])
+    lane = LaneModule(cfg, prof) if with_lane else None
+    det = Detector(cfg)
+    return Pipeline(cfg, det, lane, prof.fx, prof.fy, prof.cx, parallel=parallel)
+
+
+def to_json(r):
+    from adas.lane import lanes_to_json
+
+    out = {k: v for k, v in r.items() if k != "lane"}
+    if r["lane"]:
+        ln = r["lane"]
+        out["lane"] = {
+            "lanes": lanes_to_json(ln["lanes"]),
+            "ego_idx": list(map(int, ln["ego_idx"])),
+            "marking": ln["marking"],
+            "state": ln["state"],
+            "events": ln["events"],
+        }
+    return out
+
+
+def latency_summary(rows, warmup):
+    ms = (
+        {k: np.array([r["ms"][k] for r in rows[warmup:]]) for k in rows[0]["ms"]}
+        if len(rows) > warmup
+        else {}
+    )
+    return {
+        k: {
+            "p50": float(np.percentile(v, 50)),
+            "p95": float(np.percentile(v, 95)),
+            "mean": float(v.mean()),
+            "n": int(len(v)),
+        }
+        for k, v in ms.items()
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+    )
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--kitti-seq")
+    g.add_argument("--video")
+    ap.add_argument("--camera", help="camera-profile-v1 JSON (required with --video)")
+    ap.add_argument("--max-frames", type=int)
+    ap.add_argument("--minutes", type=float)
+    ap.add_argument("--vn-remap", action="store_true")
+    ap.add_argument(
+        "--sequential",
+        action="store_true",
+        help="run lane and object one after another",
+    )
+    ap.add_argument("--no-lane", action="store_true")
+    ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--config", default=None)
+    args = ap.parse_args()
+
+    cfg = load_config(args.config) if args.config else load_config()
+    cfg["detector"]["vn_remap"] = bool(args.vn_remap)
+    add_import_paths(cfg)
+    if args.kitti_seq:
+        src = kitti_source(cfg, args.kitti_seq, args.max_frames)
+        name = f"kitti_{args.kitti_seq}"
+    else:
+        if not args.camera:
+            ap.error("--camera is required with --video")
+        src = video_source(
+            args.video,
+            args.camera,
+            cfg["ttc"]["fps"],
+            cfg["lane"]["frame_size"],
+            args.minutes,
+            args.max_frames,
+        )
+        name = Path(args.video).stem
+    pipe = build(cfg, src, parallel=not args.sequential, with_lane=not args.no_lane)
+
+    utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    out = Path(cfg["paths"]["outputs"]) / f"{utc}_run_{name}"
+    out.mkdir(parents=True, exist_ok=False)
+    writer = None
+    rows = []
+    with open(out / "frames.jsonl", "w", encoding="utf-8") as fj:
+        for bgr, t_ns in src["frames"]:
+            r = pipe.process(bgr, t_ns)
+            rows.append(r)
+            fj.write(json.dumps(to_json(r), ensure_ascii=False) + "\n")
+            if not args.no_video:
+                import cv2
+
+                from adas.overlay import draw
+
+                if writer is None:
+                    writer = cv2.VideoWriter(
+                        str(out / "overlay.mp4"),
+                        cv2.VideoWriter_fourcc(*"mp4v"),
+                        cfg["ttc"]["fps"],
+                        (bgr.shape[1], bgr.shape[0]),
+                    )
+                writer.write(draw(bgr, r))
+    if writer is not None:
+        writer.release()
+    pipe.close()
+
+    import torch
+
+    lane_events = [e for r in rows if r["lane"] for e in r["lane"]["events"]]
+    summary = {
+        "n_frames": len(rows),
+        "fcw_frames": {
+            n: sum(r["fcw_level"] == k for r in rows)
+            for k, n in enumerate(["Safe", "Warning", "Critical"])
+        },
+        "corridor_rule_frames": {
+            k: sum(r["corridor_rule"] == k for r in rows) for k in ("lane", "fixed")
+        },
+        "lane_events": len(lane_events),
+        "latency_ms": latency_summary(
+            rows, min(cfg["latency"]["warmup"], len(rows) // 5)
+        ),
+        "_meta": {
+            "argv": sys.argv,
+            "utc": utc,
+            "config_sha256": config_sha256(args.config) if args.config else config_sha256(),
+            "source": name,
+            "parallel": not args.sequential,
+            "detector_sha256": pipe.det.sha256,
+            "lane_sha256": pipe.lane.sha256 if pipe.lane else None,
+            "lane_providers": pipe.lane.providers if pipe.lane else None,
+            "gpu": torch.cuda.get_device_name(0)
+            if torch.cuda.is_available()
+            else "cpu",
+            "fy": pipe.range.fy,
+            "priors_h_eff": pipe.range.priors,
+        },
+    }
+    (out / "run.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"wrote {len(rows)} frames -> {out}")
+
+
+if __name__ == "__main__":
+    main()

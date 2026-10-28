@@ -1,0 +1,72 @@
+"""Orchestrator: lane branch and object branch on the same frame (2 threads or sequential), then fusion.
+
+    frame -+-> LaneModule  (CLRNet -> C16 -> lane events)          -+
+           +-> Detector    (D1 + ByteTrack, 7 classes)  -> RangeTTC -+-> EgoCorridor -> FCW level
+
+FCW level of a frame = max warning level over objects inside the ego corridor.
+"""
+
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+from .corridor import EgoCorridor
+from .range_ttc import RangeTTC
+
+LEVEL_NAMES = ["Safe", "Warning", "Critical"]
+
+
+class Pipeline:
+    def __init__(self, cfg, detector, lane, fx, fy, cx, parallel=True):
+        self.det, self.lane = detector, lane
+        self.range = RangeTTC(cfg, fy)
+        self.corr = EgoCorridor(cfg, fx, cx)
+        self.pool = (
+            ThreadPoolExecutor(max_workers=2) if parallel and lane is not None else None
+        )
+        self.frame = 0
+
+    def _timed(self, fn, *a):
+        t = time.perf_counter()
+        r = fn(*a)
+        return r, (time.perf_counter() - t) * 1000.0
+
+    def process(self, bgr, t_ns: int) -> dict:
+        t0 = time.perf_counter()
+        if self.pool is not None:
+            fl = self.pool.submit(self._timed, self.lane.step, bgr, t_ns)
+            objs, ms_det = self._timed(self.det.step, bgr)
+            lane, ms_lane = fl.result()
+        else:
+            objs, ms_det = self._timed(self.det.step, bgr)
+            lane, ms_lane = (
+                self._timed(self.lane.step, bgr, t_ns) if self.lane else (None, 0.0)
+            )
+        t1 = time.perf_counter()
+        self.range.update(self.frame, objs)
+        bounds = (
+            self.corr.lane_bounds(lane["lanes"], lane["ego_idx"], bgr.shape[0])
+            if lane
+            else None
+        )
+        rule = self.corr.tag(objs, bounds)
+        fcw = max((o["level"] for o in objs if o["in_path"]), default=0)
+        t2 = time.perf_counter()
+        self.frame += 1
+        return {
+            "frame": self.frame - 1,
+            "t_ns": t_ns,
+            "objects": objs,
+            "lane": lane,
+            "corridor_rule": rule,
+            "fcw_level": fcw,
+            "ms": {
+                "detect_track": ms_det,
+                "lane": ms_lane,
+                "fusion": (t2 - t1) * 1000.0,
+                "e2e": (t2 - t0) * 1000.0,
+            },
+        }
+
+    def close(self):
+        if self.pool is not None:
+            self.pool.shutdown()
