@@ -170,6 +170,27 @@ def compose_train_lines(
     return lines, h_stems, s_stems
 
 
+def small_car_lines(bdd: Path, names: list[str], repeat: int, max_h: float, min_n: int) -> list[str]:
+    """Extra BDD train lines: every distinct name whose YOLO label has >= ``min_n`` cars (class 2) with normalised height
+    < ``max_h`` is added ``repeat`` more times (W2 R3: keep far-car recall while fine-tuning on Vietnamese data)."""
+    if repeat <= 0:
+        return []
+    bdd_root = Path(bdd).as_posix().rstrip("/")
+    out: list[str] = []
+    for name in sorted(set(names)):
+        lab = Path(bdd) / "labels" / "train" / (Path(name).stem + ".txt")
+        if not lab.is_file():
+            continue
+        n = 0
+        for row in lab.read_text(encoding="utf-8").splitlines():
+            parts = row.split()
+            if len(parts) >= 5 and parts[0] == "2" and float(parts[4]) < max_h:
+                n += 1
+        if n >= min_n:
+            out.extend(["%s/images/train/%s" % (bdd_root, name)] * int(repeat))
+    return out
+
+
 def write_data_yaml(path: Path, train_list: Path, bdd: Path) -> None:
     _bootstrap()
     from a73_silver_pack import BDD_10
@@ -225,7 +246,10 @@ def _fit(parent: Path, data_yaml: Path, out: Path, recipe: dict, batch: int, wor
         model = load_yolo(last)
         model.train(resume=True, batch=int(batch), workers=int(workers))
         return model
-    model = load_yolo(parent)
+    if recipe.get("model_yaml"):   # other architecture (e.g. yolov8s-p2.yaml): parent weights transferred where shapes match
+        model = load_yolo(Path(recipe["model_yaml"])).load(str(parent))
+    else:
+        model = load_yolo(parent)
     kwargs = {
         "data": str(data_yaml),
         "epochs": 1 if smoke else int(recipe["epochs"]),
@@ -290,6 +314,10 @@ def train_d4(
     s_repeat = int(recipe["s_repeat"])
     classes = recipe_classes(recipe)
     lines, h_stems, s_stems = compose_train_lines(pack, bdd, train_fold, mask, h_repeat, s_repeat)
+    small = small_car_lines(bdd, [Path(x).name for x in lines if "/images/train/" in x],
+                            int(recipe.get("bdd_small_car_repeat", 0)), float(recipe.get("small_car_max_h", 0.046)),
+                            int(recipe.get("small_car_min_n", 2)))
+    lines = lines + small
     out.mkdir(parents=True, exist_ok=True)
     list_path = out / "train_list.txt"
     data_yaml = out / "data.yaml"
@@ -360,6 +388,8 @@ def train_d4(
             "n_h": len(h_stems),
             "n_s": len(s_stems),
             "classes": classes,
+            **({"model_yaml": recipe["model_yaml"]} if recipe.get("model_yaml") else {}),
+            **({"n_small_car_lines": len(small)} if recipe.get("bdd_small_car_repeat") else {}),
         },
         "parent_best_pt_sha256": file_sha256(parent),
         "dataset_pack_sha256": dataset_pack_sha256(pack),

@@ -467,6 +467,60 @@ def test_recipe_classes_subset_passed_to_train_and_val(tmp_path: Path, monkeypat
     assert json.loads((out / "result.json").read_text(encoding="utf-8"))["experiment"]["classes"] == seven
 
 
+def test_recipe_model_yaml_builds_architecture_then_loads_parent(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    pack = _fake_pack(tmp_path)
+    bdd = tmp_path / "bdd"
+    jobs = tmp_path / "jobs.json"
+    recipe = dict(_recipe(True), model_yaml="yolov8s-p2.yaml", imgsz=1280)
+    jobs.write_text(json.dumps({"jobs": [{"id": "w2_r2_foldA_s17", "fold": "A", "recipe": recipe}]}), encoding="utf-8")
+    parent = tmp_path / "parent.pt"
+    parent.write_bytes(b"parent-weights")
+    calls = []
+
+    class Fake:
+        def __init__(self, weights):
+            calls.append(("init", str(weights)))
+            self.names = _names()
+
+        def load(self, weights):
+            calls.append(("load", weights))
+            return self
+
+        def train(self, **kwargs):
+            calls.append(("train", kwargs))
+            weights = Path(kwargs["project"]) / kwargs["name"] / "weights"
+            weights.mkdir(parents=True, exist_ok=True)
+            (weights / "best.pt").write_bytes(b"best")
+            return self
+
+        def val(self, **kwargs):
+            calls.append(("val", kwargs))
+            box = SimpleNamespace(map50=0.5, map=0.25, mp=0.4, mr=0.3, maps=[0.1] * 10, ap_class_index=[2])
+            return SimpleNamespace(box=box)
+
+    monkeypatch.setattr(TD, "load_yolo", Fake)
+    _patch_side(monkeypatch)
+    out = tmp_path / "results" / "job"
+    assert TD.main(["--job", "w2_r2_foldA_s17", "--jobs", str(jobs), "--pack", str(pack), "--bdd", str(bdd),
+                    "--parent", str(parent), "--out", str(out)]) == 0
+    assert calls[0] == ("init", "yolov8s-p2.yaml") and calls[1] == ("load", str(parent))
+    assert next(c[1] for c in calls if c[0] == "train")["imgsz"] == 1280
+    exp = json.loads((out / "result.json").read_text(encoding="utf-8"))["experiment"]
+    assert exp["model_yaml"] == "yolov8s-p2.yaml"
+
+
+def test_small_car_lines_selects_images_with_many_small_cars(tmp_path: Path):
+    lab = tmp_path / "bdd" / "labels" / "train"
+    lab.mkdir(parents=True)
+    (lab / "many.txt").write_text("2 0.5 0.5 0.01 0.02\n2 0.4 0.5 0.01 0.03\n2 0.3 0.5 0.1 0.2\n", encoding="utf-8")
+    (lab / "big.txt").write_text("2 0.5 0.5 0.1 0.2\n2 0.4 0.5 0.1 0.3\n", encoding="utf-8")
+    (lab / "ped.txt").write_text("0 0.5 0.5 0.01 0.02\n0 0.4 0.5 0.01 0.02\n", encoding="utf-8")
+    names = ["many.jpg", "many.jpg", "big.jpg", "ped.jpg", "nolabel.jpg"]
+    out = TD.small_car_lines(tmp_path / "bdd", names, 2, 0.035, 2)
+    assert out == ["%s/images/train/many.jpg" % (tmp_path / "bdd").as_posix()] * 2
+    assert TD.small_car_lines(tmp_path / "bdd", names, 0, 0.035, 2) == []
+
+
 def test_finalize_writes_result_from_existing_best_without_training(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     pack = _fake_pack(tmp_path)
     bdd = tmp_path / "bdd"

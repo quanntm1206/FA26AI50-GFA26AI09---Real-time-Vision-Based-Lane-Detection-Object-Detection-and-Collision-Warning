@@ -1,0 +1,56 @@
+# W2 / W3 pre-registration (written 2026-10-29, BEFORE any W2 training run or W3 threshold search)
+
+Plan: object-improve-ttc-fp-speed-d5 (object side only; Khang's runtime/fusion untouched, models plugged in via
+`--det-result` / `--det-engine`).
+
+## Already known (post-hoc, not part of the tests below)
+- D4-7c was NOT accepted (`taskC/d4_7c_decision.json`: fold A CI includes 0). Runtime model = D1 (`d1_rfs_best.pt`,
+  sha256 f5d7772f…, packaged as yolov8s variant d1_rfs).
+- GT4 (`object_rv2/d5_labels`, 2026-10-29) = GT3c + agent (Claude) verdicts on 2619 never-reviewed candidate clusters.
+  On GT4, D4-7c − D1 AP7 = +0.041 (fold A, CI [−0.002, +0.090]) / +0.053 (fold B, CI [+0.029, +0.074]); GT3c reproduced
+  exactly (`d5/gt4_table_v1.json`). Agent–human agreement on a 100-tile blind sample is pending (user review).
+- D4 misses cars < 25 px about twice as often as D1 (report v2, failure analysis) -> motivates R3.
+
+## W2 candidates (`Phân chia/Integration_Triet_Khang/docker/d4-train/jobs_w2.json`)
+All: D4-7c recipe (parent D1 seed 17, epochs 12, lr0 0.002, batch 16, patience 5, SGD, deterministic, h_repeat 10,
+s_repeat 2, ignore_mask true, classes [0,1,2,3,4,6,7]), D4 pack index sha bc909ee2…, folds A/B × seeds 17/29/43, this PC
+(RTX 5060 Ti 16 GB). Batch drops only on CUDA OOM (recorded in `overrides`).
+- **R1** imgsz 1280 (train, val, A73 eval and latency at 1280).
+- **R3** + BDD train images with ≥ 8 cars of normalised height < 0.035 repeated once more (`bdd_small_car_repeat` 1,
+  ~10 k extra lines, +11 %).
+- **R2 (exploratory, not decision-eligible)** YOLOv8s-P2, backbone transferred from D1 (219/437 tensors), epochs 30,
+  lr0 0.01, patience 10, seed 17 only. Reported as a single-seed observation.
+- Dropped from the plan, recorded here: distillation from D1 (needs a custom trainer) and hard-negative training (risk of
+  unlabelled true objects in pool frames). Re-planning them needs a new pre-registration.
+
+## Evaluation (fixed now)
+1. **A73 AP7 on GT4** (primary): predictions FP16 at the run's imgsz, conf ≥ 0.25, IoU 0.5, remap on, same scorer and
+   GT4 files (`d5/gt4/<fold>`). Candidate boxes not yet judged in GT4 are reviewed (agent sheets, same verdict vocabulary,
+   then included in the blind human sample size rule below) before the decision; unreviewed boxes are excluded and counted.
+   Paired session-cluster bootstrap, 2000 draws, seed 17, mean of 3 seeds per side (`seven_class_lib`).
+   Sensitivity: GT4s (sure-only verdicts) and GT3c.
+2. **BDD7** guard: BDD val mAP50-95 over the 7 classes of every run ≥ 0.3747 (D1 s17 − 0.005, as for D4-7c).
+3. **KITTI Tracking no-harm** (`object_rv2/ttc_metrics/box_for_ttc.py`, all 21 sequences, imgsz = run's imgsz, seed-17
+   run of each fold, 2000 sequence-bootstrap draws): candidate − D1 upper CI of E2 TTC MAE ≤ +10 % of D1's value, and
+   lower CI of first-seen median ≥ −5 m.
+4. **Latency guard**: detector-only TensorRT FP16 engine (`object_rv2/export/build_trt_engine.py`), batch 1, p95 over 500
+   frames after 50 warm-up on the RTX 5060 Ti with the GPU otherwise idle: ≤ 1.5 × D1@960 p95 (same setup).
+   Also measured (reported, not decisive) on the RTX 4060 laptop and in `parallel_perception.py --det-engine`.
+5. CARLA TTC/FCW (W0 scorers `score_ttc.py`, `ttc_v2.py`, 3 captures): reported, not decisive (runtime-dependent).
+
+## W2 decision rule
+- A candidate is **accepted** when AP7(candidate) − AP7(D1) on GT4 has CI95 > 0 in BOTH test folds AND guards 2–4 pass.
+- If several are accepted: the one with the highest fold-mean AP7 on GT4. If none: runtime keeps D1.
+- Secondary (reported): candidate − D4-7c on GT4 (same folds/seeds); GT4s / GT3c sensitivity; per-class AP; recall of
+  cars < 25 px.
+
+## W3 (false alarms, no training)
+- Per-class confidence thresholds τ_c for the runtime model (D1, and the W2 winner if any), searched on one fold's
+  test frames (GT4) on the grid 0.20…0.60 step 0.05, maximising F1 subject to recall drop ≤ 1 point vs τ = 0.25, then
+  applied unchanged to the other fold (cross-fit both ways) and to KITTI (front FP/min, `box_for_ttc.py`).
+- **Accepted** when, on both held-out folds, FP count decreases with paired session-bootstrap CI95 < 0 AND recall drop
+  ≤ 1 point; then delivered as a proposal file for Khang's runtime (no runtime code change by the object side).
+
+## Data hygiene
+No BDD test, no sealed integration test, no embargo frames. KITTI Tracking is only an evaluation set (no KITTI training
+in W2). All numbers come from result/score JSON written by the scripts above, with commit and seed.
