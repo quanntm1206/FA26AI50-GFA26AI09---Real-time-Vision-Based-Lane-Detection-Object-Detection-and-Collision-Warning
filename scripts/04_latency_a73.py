@@ -114,6 +114,7 @@ def main():
     for rnd in range(args.rounds):
         for tag, p in ms:
             run_tag = f"{tag}_r{rnd + 1}"
+            adb("shell", "rm", "-f", f"{REMOTE}/bench_{run_tag}.json")   # no stale result from an earlier run
             b0 = battery_c()
             adb(
                 "shell",
@@ -171,7 +172,8 @@ def main():
             "p50_ms_pooled": float(np.percentile(allms, 50)) if len(allms) else None,
             "p95_ms_pooled": float(np.percentile(allms, 95)) if len(allms) else None,
             "max_thermal": max(x["thermal_status_end"] for x in r) if r else None,
-            "sha_match": all(x["sha_match"] for x in r),
+            "sha_match": bool(r) and all(x["sha_match"] for x in r),
+                        "n_ok_runs": len(r), "errors": [x.get("error") for x in runs if x["model_key"] == tag and "error" in x],
         }
     utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = Path(cfg["paths"]["outputs"]) / f"{utc}_latency_a73"
