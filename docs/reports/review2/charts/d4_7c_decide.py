@@ -1,5 +1,5 @@
 """D4-7c decision, exactly as pre-registered (docs/reports/review2/d4_7c_preregistration.md + addenda).
-Primary: AP7(D4-7c, 3 seeds) - AP7(D1, seeds 17/29/43) on GT3, paired session-cluster bootstrap 2000 draws seed 17,
+Primary: AP7(D4-7c, 3 seeds) - AP7(D1, seeds 17/29/43) on GT3c (GT3 + blind review of the D4-7c boxes, taskC/rescore_gt3c.sh), paired session-cluster bootstrap 2000 draws seed 17,
 CI95 > 0 in BOTH test folds, AND every D4-7c run BDD7 >= 0.3747. Secondary: D4-7c - D4 10-class (same seeds), D4-7c -
 Control. Sensitivity: without seed 43 (addenda). Unreviewed D4-7c boxes are excluded and counted (final only when 0).
 Writes /mnt/d/FA26AI71_d4/taskC/d4_7c_decision.json (copy next to this script). Run in the WSL venv."""
@@ -20,8 +20,8 @@ for r in sorted(glob.glob(str(D / "runs_7c/d4_7c_fold*_s*_maskon/result.json")) 
 out["bdd7_guard_pass"] = all(v >= 0.3747 for v in out["bdd7"].values()) and len(out["bdd7"]) == 6
 ok = []
 for f in ("A", "B"):
-    s7 = sorted(glob.glob(str(D / f"eval_7c_{f}/scores/d47c_{TR[f]}s*_test{f}_remapon.json")))
-    g3 = D / f"eval_all_{f}/scores"
+    g3 = D / f"eval_gt3c_{f}/scores"          # GT3c: GT3 + blind review of the D4-7c boxes; every model re-scored here
+    s7 = sorted(glob.glob(str(g3 / f"d47c_{TR[f]}s*_test{f}_remapon.json")))
     d1 = [str(g3 / f"d1_rfs_test{f}_remapon.json")] + sorted(glob.glob(str(g3 / f"d1s*_test{f}_remapon.json")))
     d4 = sorted(glob.glob(str(g3 / f"d4_fold{TR[f]}_s*_maskon_remapon.json")))
     ctl = sorted(glob.glob(str(g3 / f"ctl*_test{f}_remapon.json")))
