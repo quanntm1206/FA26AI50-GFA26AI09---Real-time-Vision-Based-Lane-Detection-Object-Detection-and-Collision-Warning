@@ -20,6 +20,9 @@ class Pipeline:
         self.det, self.lane = detector, lane
         self.range = RangeTTC(cfg, fy)
         self.corr = EgoCorridor(cfg, fx, cx)
+        self.use_lane_corridor = (
+            cfg["corridor"].get("mode", "fixed") == "lane_then_fixed"
+        )
         self.pool = (
             ThreadPoolExecutor(max_workers=2) if parallel and lane is not None else None
         )
@@ -45,7 +48,7 @@ class Pipeline:
         self.range.update(self.frame, objs)
         bounds = (
             self.corr.lane_bounds(lane["lanes"], lane["ego_idx"], bgr.shape[0])
-            if lane
+            if lane and self.use_lane_corridor
             else None
         )
         rule = self.corr.tag(objs, bounds)

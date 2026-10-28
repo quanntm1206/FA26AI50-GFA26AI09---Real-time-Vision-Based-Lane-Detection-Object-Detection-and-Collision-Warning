@@ -48,6 +48,10 @@ ttc:
   min_closing_mps: 0.5
 
 corridor:
+  # mode: fixed | lane_then_fixed. E1 (KITTI, protocol 990927d) ran lane_then_fixed; it lost to fixed
+  # (alert precision 0.23 vs 0.62, recall 0.75 vs 0.86) -> default switched to fixed AFTER E1 (post-hoc,
+  # to be confirmed on new data). lane_then_fixed stays available for A73 (E2).
+  mode: fixed
   half_width_m: 1.75    # fixed corridor: |X| <= half lane width (3.5 m lane)
   lane_margin_px: 0     # lane corridor: box bottom-centre between ego boundaries (+ margin)
 

@@ -256,6 +256,7 @@ def main():
     )
     args = ap.parse_args()
     cfg = load_config()
+    cfg["corridor"]["mode"] = "lane_then_fixed"   # E1 protocol scores both gates from this mode
     add_import_paths(cfg)
     from dtt import tracking_io as tio
 
