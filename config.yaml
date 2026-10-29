@@ -16,6 +16,8 @@ models:
   marking_onnx: "{material}/models/marking_c16_ensemble.onnx"
   detector_pt: "{material}/models/object/yolov8s_best.pt"          # D1 = YOLOv8s ft 960 + RFS
   detector_sha256_prefix: f5d7772f
+  detector_onnx: "{material}/models/object/d1_rfs_960.onnx"       # same weights, static 960x960 export (phone app)
+  detector_onnx_sha256_prefix: c8572071
   lane_artifacts: "{material}/lane_artifacts"
 
 lane:
@@ -24,6 +26,7 @@ lane:
   providers: [CUDAExecutionProvider, CPUExecutionProvider]
 
 detector:
+  backend: pt              # pt (default, ultralytics .pt) | onnx (d1_rfs_960.onnx, as on the phone; 01_run --detector onnx)
   imgsz: 960
   conf: 0.25
   half: true
