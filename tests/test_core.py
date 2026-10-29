@@ -112,3 +112,27 @@ def test_vn_remap_rule():
         "motorcycle",
         "bicycle",
     ]
+
+
+def test_class_confusion_matching():
+    from adas.cls_eval import frame_confusion, summarize, top_confusions
+
+    names = ["pedestrian", "rider", "car"]
+    # right class
+    cm = frame_confusion([2], [[0, 0, 10, 10]], [2], [[0, 0, 10, 10]], 3)
+    assert cm[2, 2] == 1 and cm.sum() == 1
+    # rider called pedestrian: matched despite the wrong class
+    cm = frame_confusion([1], [[0, 0, 10, 10]], [0], [[1, 0, 10, 10]], 3)
+    assert cm[1, 0] == 1 and cm.sum() == 1
+    # IoU 0.4 -> one miss + one background
+    cm = frame_confusion([2], [[0, 0, 10, 10]], [2], [[0, 0, 4, 10]], 3)
+    assert cm[2, 3] == 1 and cm[3, 2] == 1 and cm.sum() == 2
+    # one-to-one: two predictions on one GT -> 1 match + 1 background
+    cm = frame_confusion([2], [[0, 0, 10, 10]], [2, 2], [[0, 0, 10, 10], [0, 0, 9, 10]], 3)
+    assert cm[2, 2] == 1 and cm[3, 2] == 1
+    tot = frame_confusion([1, 2], [[0, 0, 10, 10], [20, 0, 30, 10]], [0, 2], [[0, 0, 10, 10], [20, 0, 30, 10]], 3)
+    s = summarize(tot, names)
+    assert s["class_acc_micro"] == 0.5 and s["per_class"]["rider"]["class_acc"] == 0.0
+    assert s["per_class"]["car"]["match_rate"] == 1.0 and s["per_class"]["pedestrian"]["n_gt"] == 0
+    assert top_confusions(tot, names)[0] == {"gt": "rider", "pred": "pedestrian", "n": 1, "share_of_gt_matched": 1.0}
+    assert s["per_class"]["pedestrian"]["pred_purity"] == 0.0 and s["per_class"]["car"]["pred_purity"] == 1.0
