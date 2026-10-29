@@ -200,6 +200,8 @@ def main():
     ap.add_argument(
         "--limit", type=int, default=0, help="first N BDD images only (smoke test)"
     )
+    ap.add_argument("--weights", help="E4: score this ONNX variant instead of the .pt (static input HxW read from it)")
+    ap.add_argument("--a73-only", action="store_true", help="skip BDD val (E4 gate is on A73)")
     a = ap.parse_args()
     drive = HERE.anchor.rstrip("\\/")
     bdd, pack = (
@@ -210,10 +212,19 @@ def main():
     cfg_path = HERE / "config.yaml"
     cfg = load_config(cfg_path)
     det = cfg["detector"]
-    wpt = Path(cfg["models"]["detector_pt"])
+    wpt = Path(a.weights or cfg["models"]["detector_pt"])
     sha = file_sha256(wpt)
-    assert sha.startswith(cfg["models"]["detector_sha256_prefix"]), sha
     device = 0 if torch.cuda.is_available() else "cpu"
+    if a.weights:  # ONNX variant: its own static HxW; int8 on CPU (real int8 kernels, as on the phone)
+        import onnx
+
+        dims = onnx.load(str(wpt), load_external_data=False).graph.input[0].type.tensor_type.shape.dim
+        det = {**det, "imgsz": [dims[2].dim_value, dims[3].dim_value], "half": False}
+        device = "cpu" if "int8" in wpt.name else device
+        global PRED_BATCH
+        PRED_BATCH = 1  # static batch-1 export
+    else:
+        assert sha.startswith(cfg["models"]["detector_sha256_prefix"]), sha
     model = YOLO(str(wpt), task="detect")
     out = (
         HERE
@@ -254,6 +265,8 @@ def main():
             a73_groups,
         ),
     }
+    if a.a73_only:
+        sets.pop("bdd_val")
     for name, (imgs, labels, groups) in sets.items():
         cms = run_set(model, det, imgs, labels, device)
         res[name] = {"n_frames": len(imgs)}
