@@ -23,4 +23,8 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     // same ONNX Runtime version as the team's LaneTeach app and android_bench
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    // E4 GPU trial for the detector: LiteRT classic Interpreter + GPU delegate (Google Maven group-index, 2026-10-29)
+    implementation("com.google.ai.edge.litert:litert:1.4.2")
+    implementation("com.google.ai.edge.litert:litert-gpu:1.4.2")
+    implementation("com.google.ai.edge.litert:litert-gpu-api:1.4.2")
 }

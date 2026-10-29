@@ -9,6 +9,8 @@ interface InferenceSession : AutoCloseable {
     val modelId: String
     val inputNames: Set<String>
     val outputNames: Set<String>
+    /** Static shape of the first input (e.g. 1,3,544,960), null when unknown. */
+    val inputShape: LongArray? get() = null
 
     fun run(inputs: Map<String, OnnxTensorLike>): OrtSession.Result
 }
@@ -26,6 +28,8 @@ class OrtFileSession(override val modelId: String, path: String, ep: String, thr
     }
     override val inputNames: Set<String> get() = session.inputNames
     override val outputNames: Set<String> get() = session.outputNames
+    override val inputShape: LongArray?
+        get() = (session.inputInfo.values.first().info as? ai.onnxruntime.TensorInfo)?.shape
     override fun run(inputs: Map<String, OnnxTensorLike>): OrtSession.Result = session.run(inputs)
     override fun close() = session.close()
 }

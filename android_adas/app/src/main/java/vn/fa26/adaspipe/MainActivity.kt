@@ -105,17 +105,28 @@ class MainActivity : Activity() {
 
     private fun buildPipe(x: Intent, cfg: PipeConfig, files: File, meta: JSONObject, live: Boolean): Pipeline {
         val ep = x.getStringExtra("ep") ?: "cpu"
+        val epLane = x.getStringExtra("ep_lane") ?: ep
         val threads = x.getIntExtra("threads", 0)
+        val threadsDet = x.getIntExtra("threads_det", threads)    // E4: separate pools so the two branches do not
+        val threadsLane = x.getIntExtra("threads_lane", threads)  // each grab every core (0 = ORT default)
         val parallel = x.getBooleanExtra("parallel", true)
         val detModel = x.getStringExtra("det_model") ?: "d1_rfs_960.onnx"
         val laneModel = x.getStringExtra("lane_model") ?: "clrnet-r18.onnx"
         val laneEvery = x.getIntExtra("lane_every", 1)
         val m = File(files, "models")
-        val det = YoloD1(OrtFileSession("d1", File(m, detModel).path, ep, threads), cfg)
-        val clr = ClrnetLaneRuntime(OrtFileSession("clrnet", File(m, laneModel).path, ep, threads))
+        val detBackend = x.getStringExtra("det_backend") ?: "onnx"   // onnx | litert (GPU delegate) | litert_cpu
+        val det = if (detBackend.startsWith("litert")) {
+            val be = LiteRtDetBackend(File(m, detModel).path, detBackend == "litert", threadsDet, 4 + cfg.names.size)
+            meta.put("litert", be.shapes)
+            YoloD1(be, cfg)
+        } else YoloD1(OrtFileSession("d1", File(m, detModel).path, ep, threadsDet), cfg)
+        meta.put("det_backend", detBackend)
+        val clr = ClrnetLaneRuntime(OrtFileSession("clrnet", File(m, laneModel).path, epLane, threadsLane))
         val mk = MarkingRuntime(OrtFileSession("c16", File(m, "marking_c16_ensemble.onnx").path, "cpu", 1))
-        meta.put("ep", ep).put("threads", threads).put("parallel", parallel).put("det_model", detModel).put("lane_model", laneModel)
-            .put("lane_every", laneEvery).put("imgsz", cfg.imgsz).put("thermal_start", thermal())
+        meta.put("ep", ep).put("ep_lane", epLane).put("threads", threads).put("threads_det", threadsDet)
+            .put("threads_lane", threadsLane).put("parallel", parallel).put("det_model", detModel).put("lane_model", laneModel)
+            .put("lane_every", laneEvery).put("imgsz", cfg.imgsz).put("det_input_hw", JSONArray(det.inputHW.toList()))
+            .put("thermal_start", thermal())
         return Pipeline(cfg, det, ByteTrack(cfg.tracker), clr, mk, parallel, laneEvery, useVideoTime = live)
     }
 
