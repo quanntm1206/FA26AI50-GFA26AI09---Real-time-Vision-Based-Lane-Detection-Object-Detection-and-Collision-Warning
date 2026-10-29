@@ -168,6 +168,7 @@ def main():
     ap.add_argument("--jpeg-q", type=int, default=85)
     ap.add_argument("--queue", action="store_true", help="M2: never drop frames (parity reference run)")
     ap.add_argument("--pc-detector", choices=["pt", "onnx"], default="pt", help="M2: detector backend on the PC")
+    ap.add_argument("--pc-detector-onnx", help="M2 (E4 parity): ONNX the PC runs, e.g. d1_960x544.onnx for the phone's TFLite")
     ap.add_argument(
         "--record",
         type=int,
@@ -323,7 +324,11 @@ def main():
             a.pc_detector,
             "--gps-from-stream",
             "--blur",
-        ] + (["--vn-remap"] if a.vn_remap else [])
+        ] + (["--vn-remap"] if a.vn_remap else []) + (
+            ["--detector-onnx", a.pc_detector_onnx] if a.pc_detector_onnx else []
+        ) + (["--clrnet-onnx", a.lane_model] if a.lane_model else []) + (
+            ["--lane-every", str(a.lane_every)] if a.lane_every > 1 else []
+        )
         pc_proc = subprocess.Popen(
             cmd,
             cwd=str(HERE),

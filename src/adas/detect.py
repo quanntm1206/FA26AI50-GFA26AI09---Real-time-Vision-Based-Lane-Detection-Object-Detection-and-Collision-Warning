@@ -36,7 +36,7 @@ class Detector:
         path = Path(cfg["models"]["detector_onnx" if onnx else "detector_pt"])
         self.sha256 = file_sha256(path)
         want = cfg["models"]["detector_onnx_sha256_prefix" if onnx else "detector_sha256_prefix"]
-        if not self.sha256.startswith(want):
+        if not self.sha256.startswith(want) and not (onnx and cfg["models"].get("detector_onnx_override")):
             raise ValueError(
                 f"detector sha {self.sha256[:8]} != expected {want} ({path})"
             )

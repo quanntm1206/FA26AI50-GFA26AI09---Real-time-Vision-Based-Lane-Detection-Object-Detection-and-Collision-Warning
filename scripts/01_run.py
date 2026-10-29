@@ -88,6 +88,9 @@ def main():
         action="store_true",
         help="run lane and object one after another",
     )
+    ap.add_argument("--detector-onnx", help="E4: another static ONNX export of D1 (e.g. d1_960x544.onnx); implies --detector onnx")
+    ap.add_argument("--clrnet-onnx", help="E4: another CLRNet ONNX (e.g. the int8 one)")
+    ap.add_argument("--lane-every", type=int, help="E4: run the lane branch every k-th frame (phone lane_every)")
     ap.add_argument("--no-lane", action="store_true")
     ap.add_argument("--no-video", action="store_true")
     ap.add_argument("--blur", action="store_true", help="overlay: pixelate plates / faces (heuristic, VN video)")
@@ -98,6 +101,16 @@ def main():
     cfg["detector"]["vn_remap"] = bool(args.vn_remap)
     if args.detector:
         cfg["detector"]["backend"] = args.detector
+    if args.detector_onnx:  # sha recorded in the run meta; the config's prefix check is for the default model only
+        import onnx
+
+        dims = onnx.load(args.detector_onnx, load_external_data=False).graph.input[0].type.tensor_type.shape.dim
+        cfg["models"].update(detector_onnx=args.detector_onnx, detector_onnx_override=True)
+        cfg["detector"].update(backend="onnx", imgsz=[dims[2].dim_value, dims[3].dim_value])
+    if args.clrnet_onnx:
+        cfg["models"].update(clrnet_onnx=args.clrnet_onnx, clrnet_override=True)
+    if args.lane_every:
+        cfg["lane"]["every"] = args.lane_every
     if args.fcw_policy:
         cfg["fcw"]["policy"] = args.fcw_policy
     if args.cutin:
