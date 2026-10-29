@@ -10,32 +10,53 @@ import kotlin.math.roundToInt
 
 class Det(val box: DoubleArray, val score: Double, val cls: Int)
 
-/**
- * D1 (YOLOv8s ft 960 + RFS) from `d1_rfs_960.onnx` (static 1x3x960x960, no NMS in graph, output 1 x (4+10) x 18900).
- * Pre/post-processing follows ultralytics predict for a static-shape ONNX model: LetterBox(auto=False) to 960x960 with
- * grey 114 padding, RGB / 255; non_max_suppression(conf, iou, multi_label=False, agnostic=False, max_det=300);
- * boxes scaled back to frame pixels and clipped.
- */
-class YoloD1(private val session: InferenceSession, private val cfg: PipeConfig) {
-    private val S = cfg.imgsz
-    private val input = FloatArray(3 * S * S)
-    var lastInferMs = 0.0
-        private set
+/** Runs the detector graph: NCHW (ONNX) or NHWC (LiteRT/onnx2tf) float input -> (4+nc) x N output, channel-major. */
+interface DetBackend : AutoCloseable {
+    val inputHW: IntArray?
+    val nhwc: Boolean
+    fun infer(input: FloatArray, h: Int, w: Int): FloatArray
+}
 
-    fun run(argb: IntArray, W: Int, H: Int): List<Det> {
-        val r = min(S.toDouble() / H, S.toDouble() / W)
-        val nw = (W * r).roundToInt(); val nh = (H * r).roundToInt()
-        val dw = (S - nw) / 2.0; val dh = (S - nh) / 2.0
-        val left = (dw - 0.1).roundToInt(); val top = (dh - 0.1).roundToInt()
-        letterbox(argb, W, H, nw, nh, left, top)
+class OrtDetBackend(private val session: InferenceSession) : DetBackend {
+    override val inputHW = session.inputShape?.let { s -> intArrayOf(s[2].toInt(), s[3].toInt()).takeIf { it.all { v -> v > 0 } } }
+    override val nhwc = false
+    override fun infer(input: FloatArray, h: Int, w: Int): FloatArray {
         val env = OrtEnvironment.getEnvironment()
-        val t0 = System.nanoTime()
-        val out = OnnxTensor.createTensor(env, FloatBuffer.wrap(input), longArrayOf(1, 3, S.toLong(), S.toLong())).use { t ->
+        return OnnxTensor.createTensor(env, FloatBuffer.wrap(input), longArrayOf(1, 3, h.toLong(), w.toLong())).use { t ->
             session.run(mapOf(session.inputNames.first() to t)).use { res ->
                 val b = (res.get(0) as OnnxTensor).floatBuffer
                 FloatArray(b.remaining()).also { b.get(it) }
             }
         }
+    }
+    override fun close() = session.close()
+}
+
+/**
+ * D1 (YOLOv8s ft 960 + RFS) from a static-shape ONNX export without NMS: `d1_rfs_960.onnx` (1x3x960x960) or a
+ * rectangular one such as `d1_960x544.onnx` (1x3x544x960, E4); the input HxW is read from the model.
+ * Pre/post-processing follows ultralytics predict for a static-shape ONNX model: LetterBox(auto=False) to HxW with
+ * grey 114 padding, RGB / 255; non_max_suppression(conf, iou, multi_label=False, agnostic=False, max_det=300);
+ * boxes scaled back to frame pixels and clipped.
+ */
+class YoloD1(private val backend: DetBackend, private val cfg: PipeConfig) {
+    constructor(session: InferenceSession, cfg: PipeConfig) : this(OrtDetBackend(session), cfg)
+    private val SH = backend.inputHW?.get(0) ?: cfg.imgsz
+    private val SW = backend.inputHW?.get(1) ?: cfg.imgsz
+    private val input = FloatArray(3 * SH * SW)
+    private val nhwc = backend.nhwc
+    val inputHW get() = intArrayOf(SH, SW)
+    var lastInferMs = 0.0
+        private set
+
+    fun run(argb: IntArray, W: Int, H: Int): List<Det> {
+        val r = min(SH.toDouble() / H, SW.toDouble() / W)
+        val nw = (W * r).roundToInt(); val nh = (H * r).roundToInt()
+        val dw = (SW - nw) / 2.0; val dh = (SH - nh) / 2.0
+        val left = (dw - 0.1).roundToInt(); val top = (dh - 0.1).roundToInt()
+        letterbox(argb, W, H, nw, nh, left, top)
+        val t0 = System.nanoTime()
+        val out = backend.infer(input, SH, SW)
         lastInferMs = (System.nanoTime() - t0) / 1e6
         val nc = cfg.names.size
         val n = out.size / (4 + nc)
@@ -52,9 +73,9 @@ class YoloD1(private val session: InferenceSession, private val cfg: PipeConfig)
         return nms(cands, W, H)
     }
 
-    /** Bilinear resize (cv2.INTER_LINEAR, half-pixel centres) into the padded 960x960 RGB plane. */
+    /** Bilinear resize (cv2.INTER_LINEAR, half-pixel centres) into the padded HxW RGB plane. */
     private fun letterbox(argb: IntArray, W: Int, H: Int, nw: Int, nh: Int, left: Int, top: Int) {
-        val plane = S * S
+        val plane = SH * SW
         java.util.Arrays.fill(input, 114f / 255f)
         val sx = W.toDouble() / nw; val sy = H.toDouble() / nh
         for (y in 0 until nh) {
@@ -62,12 +83,12 @@ class YoloD1(private val session: InferenceSession, private val cfg: PipeConfig)
             for (x in 0 until nw) {
                 val fx = max(0.0, (x + 0.5) * sx - 0.5); val x0 = min(fx.toInt(), W - 1); val x1 = min(x0 + 1, W - 1); val wx = fx - x0
                 val p00 = argb[y0 * W + x0]; val p01 = argb[y0 * W + x1]; val p10 = argb[y1 * W + x0]; val p11 = argb[y1 * W + x1]
-                val o = (y + top) * S + (x + left)
+                val o = (y + top) * SW + (x + left)
                 for (ch in 0 until 3) {
                     val sh = 16 - 8 * ch   // R, G, B
                     val v = ((p00 shr sh) and 0xff) * (1 - wx) * (1 - wy) + ((p01 shr sh) and 0xff) * wx * (1 - wy) +
                         ((p10 shr sh) and 0xff) * (1 - wx) * wy + ((p11 shr sh) and 0xff) * wx * wy
-                    input[ch * plane + o] = (v.roundToInt() / 255.0).toFloat()
+                    input[if (nhwc) o * 3 + ch else ch * plane + o] = (v.roundToInt() / 255.0).toFloat()
                 }
             }
         }

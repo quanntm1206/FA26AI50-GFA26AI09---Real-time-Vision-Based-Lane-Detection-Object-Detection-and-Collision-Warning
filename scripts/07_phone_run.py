@@ -150,6 +150,11 @@ def main():
     ap.add_argument("--start-s", type=float, default=0.0)
     ap.add_argument("--dur-s", type=float, default=60.0)
     ap.add_argument("--ep", choices=["cpu", "xnnpack"], default="cpu")
+    ap.add_argument("--det-backend", choices=["onnx", "litert", "litert_cpu"], default="onnx",
+                    help="detector runtime; litert expects a .tflite --det-model (onnx2tf, NHWC)")
+    ap.add_argument("--ep-lane", choices=["cpu", "xnnpack"], help="EP of CLRNet (default: --ep)")
+    ap.add_argument("--threads-det", type=int, help="ORT intra-op threads of the detector (default: --threads)")
+    ap.add_argument("--threads-lane", type=int, help="ORT intra-op threads of CLRNet (default: --threads)")
     ap.add_argument(
         "--threads", type=int, default=0, help="ORT intra-op threads (0 = ORT default)"
     )
@@ -264,6 +269,18 @@ def main():
         "--ei",
         "threads",
         str(a.threads),
+        "--ei",
+        "threads_det",
+        str(a.threads if a.threads_det is None else a.threads_det),
+        "--ei",
+        "threads_lane",
+        str(a.threads if a.threads_lane is None else a.threads_lane),
+        "--es",
+        "ep_lane",
+        a.ep_lane or a.ep,
+        "--es",
+        "det_backend",
+        a.det_backend,
         "--ez",
         "parallel",
         str(not a.sequential).lower(),
