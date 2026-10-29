@@ -209,7 +209,15 @@ def main():
     adb("install", "-r", "-g", str(APK), timeout=300)
     adb("shell", "pm", "grant", PKG, "android.permission.READ_MEDIA_VIDEO", check=False)
     rf = remote_files()
-    adb("shell", f"mkdir -p {rf}/models {rf}/runs")
+    # the app creates its own models/ and runs/ (dirs made by adb are unreadable for the app on the Tab S9 FE)
+    adb("shell", f"rm -f {rf}/READY", check=False)
+    adb("shell", "am", "start", "-S", "-n", f"{PKG}/.MainActivity", "--es", "mode", "prepare")
+    for _ in range(30):
+        if adb("shell", f"test -f {rf}/READY && echo y", check=False).strip() == "y":
+            break
+        time.sleep(1)
+    else:
+        sys.exit("app did not create its folders (prepare)")
     hashes = {}
     det_name, lane_name = "d1_rfs_960.onnx", "clrnet-r18.onnx"
     if a.mode in ("pipeline", "live"):
