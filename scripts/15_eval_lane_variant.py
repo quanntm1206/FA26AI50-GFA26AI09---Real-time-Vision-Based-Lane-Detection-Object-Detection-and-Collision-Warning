@@ -49,7 +49,7 @@ def frames(video: Path, start_s: float, dur_s: float, step: int, size):
     cap.release()
 
 
-def run(model_path: str, imgs: list, cfg: dict):
+def run(model_path: str, imgs: list, cfg: dict, hold: int = 1):
     import onnxruntime as ort
     from adas_baselines.app.marking_ref import MarkingRef, ego_geometry_indices
     from adas_baselines.app.phone_lane import run_clrnet
@@ -65,7 +65,10 @@ def run(model_path: str, imgs: list, cfg: dict):
     )
     ref = MarkingRef()
     out = []
-    for _, bgr in imgs:
+    for i, (_, bgr) in enumerate(imgs):
+        if hold > 1 and i % hold and out:  # app laneEvery=k: the lane branch result is reused on the k-1 frames between
+            out.append(out[-1])
+            continue
         H, W = bgr.shape[:2]
         lanes = run_clrnet(sess, bgr)
         geo = ego_geometry_indices(lanes, W, H) if lanes else None
@@ -98,6 +101,7 @@ def main():
     ap.add_argument("--start-s", type=float, default=228.0)
     ap.add_argument("--dur-s", type=float, default=60.0)
     ap.add_argument("--step", type=int, default=6)
+    ap.add_argument("--hold", type=int, default=1, help="variant runs on every k-th frame only (app lane_every)")
     a = ap.parse_args()
     drive = HERE.anchor.rstrip("\\/")
     cfg = load_config(HERE / "config.yaml")
@@ -108,7 +112,7 @@ def main():
     video = Path(a.video.replace("{drive}", drive))
     imgs = list(frames(video, a.start_s, a.dur_s, a.step, cfg["lane"]["frame_size"]))
     ref = run(cfg["models"]["clrnet_onnx"], imgs, cfg)
-    var = run(a.variant, imgs, cfg)
+    var = run(a.variant, imgs, cfg, a.hold)
     scale = SRC_W / ref[0]["W"]
     px, same, both, ego_ref, ego_var = [], 0, 0, 0, 0
     for r, v in zip(ref, var):
@@ -133,6 +137,7 @@ def main():
         "start_s": a.start_s,
         "dur_s": a.dur_s,
         "step": a.step,
+        "hold": a.hold,
         "frames": len(imgs),
         "frame_size": cfg["lane"]["frame_size"],
         "ref": cfg["models"]["clrnet_onnx"],
