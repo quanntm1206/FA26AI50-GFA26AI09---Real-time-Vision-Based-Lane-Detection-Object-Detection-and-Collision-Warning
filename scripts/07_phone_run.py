@@ -143,6 +143,8 @@ def main():
     ap.add_argument("--lane-model", help="M1/live: CLRNet ONNX instead of clrnet_onnx (e.g. the int8 one)")
     ap.add_argument("--imgsz", type=int, help="detector input size matching --det-model (default config 960)")
     ap.add_argument("--lane-every", type=int, default=1, help="run CLRNet every k-th processed frame")
+    ap.add_argument("--record-size", help="screenrecord --size WxH (smaller eases GPU load when the GPU runs the detector)")
+    ap.add_argument("--skip-install", action="store_true", help="do not reinstall the APK")
     ap.add_argument("--display-interp", action="store_true", help="live: boxes extrapolated to the frame on screen (E4b-B)")
     ap.add_argument("--tag", default="", help="extra name tag for the output folder")
     ap.add_argument(
@@ -213,7 +215,8 @@ def main():
     # install + inputs (models only for M1)
     if not APK.exists():
         sys.exit(f"build the app first: {APK}")
-    adb("install", "-r", "-g", str(APK), timeout=300)
+    if not a.skip_install:  # skip when the installed app is already this build (e.g. a Play Protect dialog blocks adb install)
+        adb("install", "-r", "-g", str(APK), timeout=300)
     adb("shell", "pm", "grant", PKG, "android.permission.READ_MEDIA_VIDEO", check=False)
     rf = remote_files()
     # the app creates its own models/ and runs/ (dirs made by adb are unreadable for the app on the Tab S9 FE)
@@ -355,6 +358,7 @@ def main():
                 str(min(180, a.record)),
                 "--bit-rate",
                 "8000000",
+                *(["--size", a.record_size] if a.record_size else []),
                 f"/sdcard/{run_name}.mp4",
             ],
             env=ENV,
