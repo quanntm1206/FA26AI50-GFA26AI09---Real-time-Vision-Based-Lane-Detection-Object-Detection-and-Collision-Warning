@@ -87,19 +87,17 @@ def m2(d: Path):
     stream = jl(d / "stream.jsonl")
     acks = jl(d / "acks.jsonl")
     run = json.loads((d / "run.json").read_text()) if (d / "run.json").exists() else {}
-    tag = d.name.split("_phone_m2_", 1)[1]
-    pc_dirs = sorted((HERE / "outputs").glob(f"*_run_phone_m2_{tag}"))
-    pc_rows = jl(pc_dirs[-1] / "frames.jsonl") if pc_dirs else []
-    pc_run = (
-        json.loads((pc_dirs[-1] / "run.json").read_text())
-        if pc_dirs and (pc_dirs[-1] / "run.json").exists()
-        else {}
-    )
+    # the PC runner prints "wrote N frames -> <folder>" into the phone folder's pc_runner.log
+    log = (d / "pc_runner.log").read_text(encoding="utf-8", errors="replace") if (d / "pc_runner.log").exists() else ""
+    hits = [ln.split("-> ", 1)[1].strip() for ln in log.splitlines() if ln.startswith("wrote ") and "-> " in ln]
+    pc_dir = Path(hits[-1]) if hits else None
+    pc_rows = jl(pc_dir / "frames.jsonl") if pc_dir else []
+    pc_run = json.loads((pc_dir / "run.json").read_text()) if pc_dir and (pc_dir / "run.json").exists() else {}
     n, sent = len(stream), sum(bool(r["sent"]) for r in stream)
     body = acks[WARMUP:] if len(acks) > WARMUP else acks
     return {
         "folder": d.name,
-        "pc_folder": pc_dirs[-1].name if pc_dirs else None,
+        "pc_folder": pc_dir.name if pc_dir else None,
         "frames_due": n,
         "sent": sent,
         "dropped": run.get("dropped"),

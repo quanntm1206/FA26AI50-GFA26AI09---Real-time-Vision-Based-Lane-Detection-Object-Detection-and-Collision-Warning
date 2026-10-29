@@ -33,14 +33,33 @@ import java.util.Locale
 class MainActivity : Activity() {
     private lateinit var view: ImageView
     private lateinit var status: TextView
+    private var liveSurface: android.view.SurfaceView? = null
+    private var overlay: OverlayView? = null
+    private val surfaceReady = java.util.concurrent.CountDownLatch(1)
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         view = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setBackgroundColor(Color.BLACK) }
         status = TextView(this).apply { setTextColor(Color.WHITE); textSize = 12f; setBackgroundColor(0x88000000.toInt()) }
-        setContentView(FrameLayout(this).apply { addView(view); addView(status) })
         val x = intent
+        if (x.getStringExtra("mode") == "live") {
+            // 16:9 video area centred on the landscape screen, overlay on top
+            val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+            val sv = android.view.SurfaceView(this); val ov = OverlayView(this, 1280, 720)
+            liveSurface = sv; overlay = ov
+            root.addView(sv); root.addView(ov); root.addView(status)
+            setContentView(root)
+            root.post {
+                val h = root.height; val w = minOf(root.width, h * 16 / 9)
+                for (v in listOf(sv, ov)) v.layoutParams = FrameLayout.LayoutParams(w, w * 9 / 16, android.view.Gravity.CENTER)
+            }
+            sv.holder.addCallback(object : android.view.SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: android.view.SurfaceHolder) = surfaceReady.countDown()
+                override fun surfaceChanged(holder: android.view.SurfaceHolder, f: Int, w: Int, h: Int) {}
+                override fun surfaceDestroyed(holder: android.view.SurfaceHolder) {}
+            })
+        } else setContentView(FrameLayout(this).apply { addView(view); addView(status) })
         Thread({ run(x) }, "adaspipe").start()
     }
 
@@ -62,7 +81,11 @@ class MainActivity : Activity() {
                 .put("device", Build.MODEL).put("sdk", Build.VERSION.SDK_INT).put("soc", if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else "")
             val src = VideoFrames(video, cfg.frameW, cfg.frameH, cfg.fpsOut, startMs, maxMs)
             meta.put("src_format", src.format.toString())
-            if (mode == "stream") stream(x, cfg, src, gps, outDir, meta) else pipeline(x, cfg, src, gps, outDir, meta, files)
+            when (mode) {
+                "stream" -> stream(x, cfg, src, gps, outDir, meta)
+                "live" -> live(x, cfg, src, gps, outDir, meta, files, video, startMs, maxMs)
+                else -> pipeline(x, cfg, src, gps, outDir, meta, files)
+            }
             src.close()
         } catch (e: Throwable) {
             meta.put("error", e.toString()).put("trace", e.stackTraceToString().take(4000))
@@ -70,6 +93,58 @@ class MainActivity : Activity() {
         }
         File(outDir, "run.json").writeText(meta.toString(1))
         File(outDir, "DONE").writeText("ok")
+    }
+
+    private fun buildPipe(x: Intent, cfg: PipeConfig, files: File, meta: JSONObject, live: Boolean): Pipeline {
+        val ep = x.getStringExtra("ep") ?: "cpu"
+        val threads = x.getIntExtra("threads", 0)
+        val parallel = x.getBooleanExtra("parallel", true)
+        val detModel = x.getStringExtra("det_model") ?: "d1_rfs_960.onnx"
+        val laneModel = x.getStringExtra("lane_model") ?: "clrnet-r18.onnx"
+        val laneEvery = x.getIntExtra("lane_every", 1)
+        val m = File(files, "models")
+        val det = YoloD1(OrtFileSession("d1", File(m, detModel).path, ep, threads), cfg)
+        val clr = ClrnetLaneRuntime(OrtFileSession("clrnet", File(m, laneModel).path, ep, threads))
+        val mk = MarkingRuntime(OrtFileSession("c16", File(m, "marking_c16_ensemble.onnx").path, "cpu", 1))
+        meta.put("ep", ep).put("threads", threads).put("parallel", parallel).put("det_model", detModel).put("lane_model", laneModel)
+            .put("lane_every", laneEvery).put("imgsz", cfg.imgsz).put("thermal_start", thermal())
+        return Pipeline(cfg, det, ByteTrack(cfg.tracker), clr, mk, parallel, laneEvery, useVideoTime = live)
+    }
+
+    /**
+     * Live (real-time simulation): the video plays to the screen at 30 fps like a camera; the inference thread always
+     * takes the frame on screen now, so frames are dropped whenever processing is slower than the video. Logs per
+     * processed frame the latency from "frame shown" to "result ready", and the processed rate.
+     */
+    private fun live(x: Intent, cfg: PipeConfig, src: VideoFrames, gps: Gps?, outDir: File, meta: JSONObject, files: File,
+                     video: String, startMs: Long, maxMs: Long?) {
+        val pipe = buildPipe(x, cfg, files, meta, live = true)
+        surfaceReady.await()
+        val player = SurfacePlayer(video, liveSurface!!.holder.surface, startMs, maxMs)
+        player.start()
+        val wall0 = System.nanoTime()
+        var n = 0
+        File(outDir, "frames.jsonl").bufferedWriter().use { w ->
+            while (player.running) {
+                val want = player.videoMsNow()
+                val tw = System.nanoTime()
+                val vms = src.frameAt(want) ?: break
+                val msGrab = (System.nanoTime() - tw) / 1e6
+                val r = pipe.process(src.argb, src.bitmap, vms, gps?.at(vms.toDouble()))
+                val lat = (System.nanoTime() - player.wallNsFor(vms)) / 1e6
+                val j = toJson(r).put("ms_grab", msGrab).put("ms_convert", src.lastConvertMs).put("latency_ms", lat)
+                if (n % 20 == 0) j.put("thermal", thermal())
+                w.write(j.toString()); w.newLine()
+                n++
+                val fps = n / ((System.nanoTime() - wall0) / 1e9)
+                overlay?.status = String.format(Locale.US, "%.1f fps proc | latency %.0f ms", fps, lat)
+                overlay?.result = r
+                runOnUiThread { overlay?.invalidate() }
+            }
+        }
+        pipe.close()
+        meta.put("n_frames", n).put("wall_s", (System.nanoTime() - wall0) / 1e9).put("frames_shown", player.shown)
+            .put("thermal_end", thermal())
     }
 
     private fun thermal(): JSONObject {
@@ -85,11 +160,7 @@ class MainActivity : Activity() {
         val parallel = x.getBooleanExtra("parallel", true)
         val show = x.getBooleanExtra("show", true)
         val m = File(files, "models")
-        val det = YoloD1(OrtFileSession("d1", File(m, "d1_rfs_960.onnx").path, ep, threads), cfg)
-        val clr = ClrnetLaneRuntime(OrtFileSession("clrnet", File(m, "clrnet-r18.onnx").path, ep, threads))
-        val mk = MarkingRuntime(OrtFileSession("c16", File(m, "marking_c16_ensemble.onnx").path, "cpu", 1))
-        val pipe = Pipeline(cfg, det, ByteTrack(cfg.tracker), clr, mk, parallel)
-        meta.put("ep", ep).put("threads", threads).put("parallel", parallel).put("thermal_start", thermal())
+        val pipe = buildPipe(x, cfg, files, meta, live = false)
         val wall0 = System.nanoTime()
         var n = 0
         val canvasBmp = Bitmap.createBitmap(cfg.frameW, cfg.frameH, Bitmap.Config.ARGB_8888)
