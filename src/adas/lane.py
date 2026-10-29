@@ -83,10 +83,12 @@ class LaneModule:
 
         m = cfg["models"]
         sha = file_sha256(m["clrnet_onnx"])
-        if not sha.startswith(m["clrnet_sha256_prefix"]):
+        if not sha.startswith(m["clrnet_sha256_prefix"]) and not m.get("clrnet_override"):
             raise ValueError(f"CLRNet sha {sha[:8]} != {m['clrnet_sha256_prefix']}")
         prov = ort_providers(cfg["lane"]["providers"])
-        self.clrnet = ort.InferenceSession(m["clrnet_onnx"], providers=prov)
+        # int8 QDQ CLRNet (E4) runs on the CPU EP: real int8 kernels, as on the phone
+        prov_clr = ["CPUExecutionProvider"] if "int8" in Path(m["clrnet_onnx"]).name else prov
+        self.clrnet = ort.InferenceSession(m["clrnet_onnx"], providers=prov_clr)
         self.marking = ort.InferenceSession(m["marking_onnx"], providers=prov)
         self.providers = self.clrnet.get_providers()
         self.sha256 = {"clrnet": sha, "marking": file_sha256(m["marking_onnx"])}

@@ -35,6 +35,9 @@ class Pipeline:
             ThreadPoolExecutor(max_workers=2) if parallel and lane is not None else None
         )
         self.frame = 0
+        # E4: lane branch every k-th frame, result reused in between (as the phone app's lane_every)
+        self.lane_every = max(1, int(cfg["lane"].get("every", 1)))
+        self._last_lane = None
 
     def _timed(self, fn, *a):
         t = time.perf_counter()
@@ -43,15 +46,18 @@ class Pipeline:
 
     def process(self, bgr, t_ns: int) -> dict:
         t0 = time.perf_counter()
-        if self.pool is not None:
+        run_lane = self.lane is not None and (self.frame % self.lane_every == 0 or self._last_lane is None)
+        if self.pool is not None and run_lane:
             fl = self.pool.submit(self._timed, self.lane.step, bgr, t_ns)
             objs, ms_det = self._timed(self.det.step, bgr)
             lane, ms_lane = fl.result()
         else:
             objs, ms_det = self._timed(self.det.step, bgr)
             lane, ms_lane = (
-                self._timed(self.lane.step, bgr, t_ns) if self.lane else (None, 0.0)
+                self._timed(self.lane.step, bgr, t_ns) if run_lane else (self._last_lane, 0.0)
             )
+        if run_lane:
+            self._last_lane = lane
         t1 = time.perf_counter()
         self.range.update(self.frame, objs)
         bounds = (
