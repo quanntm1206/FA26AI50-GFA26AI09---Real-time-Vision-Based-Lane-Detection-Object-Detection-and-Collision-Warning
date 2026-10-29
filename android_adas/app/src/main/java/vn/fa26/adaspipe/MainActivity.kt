@@ -43,6 +43,14 @@ class MainActivity : Activity() {
         view = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setBackgroundColor(Color.BLACK) }
         status = TextView(this).apply { setTextColor(Color.WHITE); textSize = 12f; setBackgroundColor(0x88000000.toInt()) }
         val x = intent
+        if (x.getStringExtra("mode") == "prepare") {
+            // dirs must be created by the app itself: on some One UI builds (Tab S9 FE) the app cannot read or write
+            // folders that adb created under its external files dir (EACCES)
+            val files = getExternalFilesDir(null)!!
+            File(files, "models").mkdirs(); File(files, "runs").mkdirs()
+            File(files, "READY").writeText("ok")
+            finish(); return
+        }
         if (x.getStringExtra("mode") == "live") {
             // 16:9 video area centred on the landscape screen, overlay on top
             val root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
