@@ -274,6 +274,7 @@ def main():
             "--detector",
             a.pc_detector,
             "--gps-from-stream",
+            "--blur",
         ] + (["--vn-remap"] if a.vn_remap else [])
         pc_proc = subprocess.Popen(
             cmd,

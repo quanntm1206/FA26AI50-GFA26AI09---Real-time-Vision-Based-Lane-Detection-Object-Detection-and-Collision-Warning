@@ -90,6 +90,7 @@ def main():
     )
     ap.add_argument("--no-lane", action="store_true")
     ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--blur", action="store_true", help="overlay: pixelate plates / faces (heuristic, VN video)")
     ap.add_argument("--config", default=None)
     args = ap.parse_args()
 
@@ -157,7 +158,7 @@ def main():
                         cfg["ttc"]["fps"],
                         (bgr.shape[1], bgr.shape[0]),
                     )
-                writer.write(draw(bgr, r))
+                writer.write(draw(bgr, r, blur=args.blur))
     if writer is not None:
         writer.release()
     pipe.close()
