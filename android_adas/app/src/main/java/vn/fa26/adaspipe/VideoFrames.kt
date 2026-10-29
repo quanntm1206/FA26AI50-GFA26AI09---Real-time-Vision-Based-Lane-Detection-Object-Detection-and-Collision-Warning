@@ -24,6 +24,8 @@ class VideoFrames(path: String, private val outW: Int, private val outH: Int, fp
     private var inputDone = false
     private var outputDone = false
     private var counted = 0
+    private val bt709 = format.containsKey(MediaFormat.KEY_COLOR_STANDARD) &&
+        format.getInteger(MediaFormat.KEY_COLOR_STANDARD) == MediaFormat.COLOR_STANDARD_BT709
     val argb = IntArray(outW * outH)
     val bitmap: Bitmap = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
     var lastConvertMs = 0.0
@@ -87,11 +89,11 @@ class VideoFrames(path: String, private val outW: Int, private val outH: Int, fp
                 val cx = (xs0 + xs1) / 4; val cy = (ys0 + ys1) / 4
                 val U = (ub.get(cy * uvRow + cx * uvPix).toInt() and 0xff) - 128.0
                 val V = (vb.get(cy * uvRow + cx * uvPix).toInt() and 0xff) - 128.0
-                // BT.601 limited range (Android camera recordings)
+                // limited range; BT.709 when the track says so (A73 LaneTeach: color-standard 1), else BT.601
                 val c = 1.164 * (Y - 16)
-                val r = (c + 1.596 * V).roundToInt().coerceIn(0, 255)
-                val g = (c - 0.392 * U - 0.813 * V).roundToInt().coerceIn(0, 255)
-                val b = (c + 2.017 * U).roundToInt().coerceIn(0, 255)
+                val r = (c + (if (bt709) 1.793 else 1.596) * V).roundToInt().coerceIn(0, 255)
+                val g = (c - (if (bt709) 0.213 else 0.392) * U - (if (bt709) 0.533 else 0.813) * V).roundToInt().coerceIn(0, 255)
+                val b = (c + (if (bt709) 2.112 else 2.017) * U).roundToInt().coerceIn(0, 255)
                 argb[y * outW + x] = (0xff shl 24) or (r shl 16) or (g shl 8) or b
             }
         }

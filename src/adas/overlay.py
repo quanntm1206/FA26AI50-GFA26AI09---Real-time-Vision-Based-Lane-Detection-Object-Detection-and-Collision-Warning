@@ -11,8 +11,35 @@ COL = {
 NAMES = ["Safe", "Warning", "Critical"]
 
 
-def draw(bgr, r: dict):
+VEHICLES = {"car", "truck", "bus", "motorcycle", "bicycle"}
+PEOPLE = {"pedestrian", "rider"}
+
+
+def anonymize(img, objects, k: int = 12):
+    """Heuristic privacy blur (protocol_e2_phone.json): pixelate the lower half of vehicle boxes (plates) and the
+    top quarter of person boxes (faces). Detector-driven, so missed objects stay visible -> check clips by eye."""
+    H, W = img.shape[:2]
+    for o in objects:
+        x1, y1, x2, y2 = map(int, o["box"])
+        if o["cls"] in VEHICLES:
+            y1 = (y1 + y2) // 2
+        elif o["cls"] in PEOPLE:
+            y2 = y1 + max(4, (y2 - y1) // 4)
+        else:
+            continue
+        x1, y1, x2, y2 = max(0, x1), max(0, y1), min(W, x2), min(H, y2)
+        if x2 - x1 < 2 or y2 - y1 < 2:
+            continue
+        roi = img[y1:y2, x1:x2]
+        small = cv2.resize(roi, (max(1, (x2 - x1) // k), max(1, (y2 - y1) // k)), interpolation=cv2.INTER_AREA)
+        img[y1:y2, x1:x2] = cv2.resize(small, (x2 - x1, y2 - y1), interpolation=cv2.INTER_NEAREST)
+    return img
+
+
+def draw(bgr, r: dict, blur: bool = False):
     img = bgr.copy()
+    if blur:
+        anonymize(img, r["objects"])
     lane = r.get("lane")
     if lane:
         for i, ln in enumerate(lane["lanes"]):

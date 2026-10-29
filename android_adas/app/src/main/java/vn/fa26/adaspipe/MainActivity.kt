@@ -155,10 +155,30 @@ class MainActivity : Activity() {
             .put("thw_s", r.thwS ?: JSONObject.NULL).put("fcw_muted_low_speed", r.muted).put("ms", JSONObject(r.ms))
     }
 
+    /** adas.overlay.anonymize: pixelate lower half of vehicle boxes (plates), top quarter of person boxes (faces). */
+    private fun pixelate(c: Canvas, frame: Bitmap, r: FrameResult, k: Int = 12) {
+        val p = Paint().apply { isFilterBitmap = false }
+        for (o in r.objects) {
+            var x1 = o.box[0].toInt(); var y1 = o.box[1].toInt(); var x2 = o.box[2].toInt(); var y2 = o.box[3].toInt()
+            when (o.cls) {
+                "car", "truck", "bus", "motorcycle", "bicycle" -> y1 = (y1 + y2) / 2
+                "pedestrian", "rider" -> y2 = y1 + maxOf(4, (y2 - y1) / 4)
+                else -> continue
+            }
+            x1 = x1.coerceIn(0, frame.width); x2 = x2.coerceIn(0, frame.width); y1 = y1.coerceIn(0, frame.height); y2 = y2.coerceIn(0, frame.height)
+            if (x2 - x1 < 2 || y2 - y1 < 2) continue
+            val roi = Bitmap.createBitmap(frame, x1, y1, x2 - x1, y2 - y1)
+            val small = Bitmap.createScaledBitmap(roi, maxOf(1, (x2 - x1) / k), maxOf(1, (y2 - y1) / k), true)
+            c.drawBitmap(small, null, android.graphics.Rect(x1, y1, x2, y2), p)
+            roi.recycle(); small.recycle()
+        }
+    }
+
     /** Same colours as adas/overlay.py (BGR there, ARGB here). */
     private fun drawOverlay(dst: Bitmap, frame: Bitmap, r: FrameResult) {
         val c = Canvas(dst)
         c.drawBitmap(frame, 0f, 0f, null)
+        pixelate(c, frame, r)
         val p = Paint().apply { style = Paint.Style.STROKE; isAntiAlias = true }
         r.lanes.forEachIndexed { i, l ->
             val ego = i == r.egoIdx.first || i == r.egoIdx.second

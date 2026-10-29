@@ -81,13 +81,13 @@ class ByteTrack(p: JSONObject) {
         fun apply(t: STrack, d: STrack) {
             if (t.state == State.Tracked) { t.update(d, frame); activatedL.add(t) } else { t.reActivate(d, frame); refind.add(t) }
         }
-        var (m1, uTrack, uDet) = assign(dists(pool, detections, fuse), matchThr)
+        val (m1, uTrack, uDet) = assign(dists(pool, detections, fuse), detections.size, matchThr)
         for ((i, j) in m1) apply(pool[i], detections[j])
 
         val rTracked = uTrack.map { pool[it] }.filter { it.state == State.Tracked }
         var uT2: List<Int> = rTracked.indices.toList()
         if (rTracked.isNotEmpty() && second.isNotEmpty()) {
-            val (m2, u2, _) = assign(dists(rTracked, second, false), 0.5)
+            val (m2, u2, _) = assign(dists(rTracked, second, false), second.size, 0.5)
             for ((i, j) in m2) apply(rTracked[i], second[j])
             uT2 = u2
         }
@@ -96,7 +96,7 @@ class ByteTrack(p: JSONObject) {
         val dets2 = uDet.map { detections[it] }
         var uDet2: List<Int> = dets2.indices.toList()
         if (unconfirmed.isNotEmpty()) {
-            val (m3, uUnc, ud) = assign(dists(unconfirmed, dets2, fuse), 0.7)
+            val (m3, uUnc, ud) = assign(dists(unconfirmed, dets2, fuse), dets2.size, 0.7)
             for ((i, j) in m3) { unconfirmed[i].update(dets2[j], frame); activatedL.add(unconfirmed[i]) }
             for (i in uUnc) { unconfirmed[i].state = State.Removed; removedL.add(unconfirmed[i]) }
             uDet2 = ud
@@ -139,8 +139,8 @@ class ByteTrack(p: JSONObject) {
     }
 
     /** lap.lapjv(cost, extend_cost=True, cost_limit=thr): extended (n+m)^2 matrix, off-blocks thr/2, bottom-right 0. */
-    private fun assign(c: Array<DoubleArray>, thr: Double): Triple<List<Pair<Int, Int>>, List<Int>, List<Int>> {
-        val n = c.size; val m = if (n > 0) c[0].size else 0
+    private fun assign(c: Array<DoubleArray>, m: Int, thr: Double): Triple<List<Pair<Int, Int>>, List<Int>, List<Int>> {
+        val n = c.size   // m passed in: with 0 tracks the matrix has no row to read the detection count from
         if (n == 0 || m == 0) return Triple(emptyList(), (0 until n).toList(), (0 until m).toList())
         val N = n + m
         val e = Array(N) { i -> DoubleArray(N) { j ->
