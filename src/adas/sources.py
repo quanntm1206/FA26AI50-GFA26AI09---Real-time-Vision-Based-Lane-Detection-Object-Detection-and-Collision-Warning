@@ -37,7 +37,7 @@ def kitti_source(cfg, seq: str, max_frames=None) -> dict:
 
 
 def video_source(
-    path, camera_json, fps_out: float, frame_size, minutes=None, max_frames=None
+    path, camera_json, fps_out: float, frame_size, minutes=None, max_frames=None, start_s: float = 0.0
 ) -> dict:
     """Every k-th frame so that the rate is ~fps_out (A73 30 fps -> every 3rd, as the lane runner)."""
     import cv2
@@ -46,8 +46,10 @@ def video_source(
 
     def frames():
         cap = cv2.VideoCapture(str(path))
+        if start_s:
+            cap.set(cv2.CAP_PROP_POS_MSEC, start_s * 1000.0)
         step = max(1, int(round((cap.get(cv2.CAP_PROP_FPS) or 30.0) / fps_out)))
-        t_max = minutes * 60.0 if minutes else float("inf")
+        t_max = start_s + minutes * 60.0 if minutes else float("inf")
         i = n = 0
         while True:
             ok, bgr = cap.read()

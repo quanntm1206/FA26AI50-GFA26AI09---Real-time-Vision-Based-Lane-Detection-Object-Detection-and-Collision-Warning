@@ -67,6 +67,12 @@ cutin:                  # P2: adjacent-band object drifting into the ego corrido
   t_enter_s: 1.0        # warn if predicted time to reach the corridor edge <= this
   min_lateral_mps: 0.3
 
+ego:                    # GPS ego speed (LaneTeach gps.csv, 01_run.py --gps); unused on KITTI
+  speed_gate_kmh: 5.0   # FCW muted below this own speed (design choice: stop-and-go / red light, not tuned)
+  thw_min_speed_mps: 1.0
+  thw_monitor_s: 2.5    # Mobileye HMW starts monitoring at <= 2.5 s headway (ims.mobileye.com HMW page)
+  thw_red_s: 0.6        # Mobileye Series 5 manual: car icon turns red below 0.6 s
+
 kitti_camera:           # camera-profile-v1 fields not in KITTI calib
   camera_height_m: 1.65 # Geiger et al., IJRR 2013
   camera_pitch_deg: 0.0
