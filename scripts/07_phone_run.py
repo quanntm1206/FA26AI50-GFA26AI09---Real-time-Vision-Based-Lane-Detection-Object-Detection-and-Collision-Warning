@@ -143,6 +143,7 @@ def main():
     ap.add_argument("--lane-model", help="M1/live: CLRNet ONNX instead of clrnet_onnx (e.g. the int8 one)")
     ap.add_argument("--imgsz", type=int, help="detector input size matching --det-model (default config 960)")
     ap.add_argument("--lane-every", type=int, default=1, help="run CLRNet every k-th processed frame")
+    ap.add_argument("--display-interp", action="store_true", help="live: boxes extrapolated to the frame on screen (E4b-B)")
     ap.add_argument("--tag", default="", help="extra name tag for the output folder")
     ap.add_argument(
         "--session", required=True, help="LaneTeach session id, e.g. 20261004_082052"
@@ -152,7 +153,7 @@ def main():
     ap.add_argument("--ep", choices=["cpu", "xnnpack"], default="cpu")
     ap.add_argument("--det-backend", choices=["onnx", "litert", "litert_cpu"], default="onnx",
                     help="detector runtime; litert expects a .tflite --det-model (onnx2tf, NHWC)")
-    ap.add_argument("--ep-lane", choices=["cpu", "xnnpack"], help="EP of CLRNet (default: --ep)")
+    ap.add_argument("--ep-lane", choices=["cpu", "xnnpack", "litert_cpu"], help="EP of CLRNet (default: --ep)")
     ap.add_argument("--threads-det", type=int, help="ORT intra-op threads of the detector (default: --threads)")
     ap.add_argument("--threads-lane", type=int, help="ORT intra-op threads of CLRNet (default: --threads)")
     ap.add_argument(
@@ -239,8 +240,10 @@ def main():
             det_name = Path(a.det_model).name
             hashes[det_name] = push_if_changed(Path(a.det_model), f"{rf}/models/{det_name}")
         if a.lane_model:
-            lane_name = Path(a.lane_model).name
-            hashes[lane_name] = push_if_changed(Path(a.lane_model), f"{rf}/models/{lane_name}")
+            parts = a.lane_model.split("+")  # "bn.tflite+head.onnx" = E4 GPU split, both files pushed
+            lane_name = "+".join(Path(q).name for q in parts)
+            for q in parts:
+                hashes[Path(q).name] = push_if_changed(Path(q), f"{rf}/models/{Path(q).name}")
     adb("push", str(out / "pipe_config.json"), f"{rf}/pipe_config.json")
     adb("push", str(gps), f"{rf}/gps_{a.session}.csv")
     video = f"{SD_VIDEO}/LaneTeach_{a.session}.mp4"
@@ -306,6 +309,9 @@ def main():
         "--ei",
         "lane_every",
         str(a.lane_every),
+        "--ez",
+        "display_interp",
+        str(a.display_interp).lower(),
     ]
     pc_proc = None
     if a.mode == "stream":

@@ -24,7 +24,7 @@ import torch  # noqa: F401  load torch's CUDA DLLs before onnxruntime.preload_dl
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "src"))
 from adas.config import add_import_paths, file_sha256, load_config  # noqa: E402
-from adas.lane import ort_providers  # noqa: E402
+from adas.lane import clrnet_session, model_sha256, ort_providers  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location(
     "parity", HERE / "scripts" / "09_parity.py"
@@ -54,12 +54,7 @@ def run(model_path: str, imgs: list, cfg: dict, hold: int = 1):
     from adas_baselines.app.marking_ref import MarkingRef, ego_geometry_indices
     from adas_baselines.app.phone_lane import run_clrnet
 
-    prov = ort_providers(
-        cfg["lane"]["providers"]
-        if "int8" not in Path(model_path).name
-        else ["CPUExecutionProvider"]
-    )
-    sess = ort.InferenceSession(model_path, providers=prov)
+    sess = clrnet_session(model_path, ort_providers(cfg["lane"]["providers"]))
     mark = ort.InferenceSession(
         cfg["models"]["marking_onnx"], providers=ort_providers(cfg["lane"]["providers"])
     )
@@ -91,7 +86,7 @@ def run(model_path: str, imgs: list, cfg: dict, hold: int = 1):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variant", required=True)
+    ap.add_argument("--variant", required=True, help="clrnet .onnx, or bn.tflite+head.onnx (GPU split)")
     ap.add_argument(
         "--video",
         default=os.environ.get(
@@ -143,7 +138,7 @@ def main():
         "ref": cfg["models"]["clrnet_onnx"],
         "ref_sha256": file_sha256(cfg["models"]["clrnet_onnx"]),
         "variant": a.variant,
-        "variant_sha256": file_sha256(a.variant),
+        "variant_sha256": model_sha256(a.variant),
         "frames_with_ego_ref": ego_ref,
         "frames_with_ego_variant": ego_var,
         "ego_px_median_1920": float(np.median(px)) if px else None,

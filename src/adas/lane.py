@@ -25,6 +25,53 @@ def ort_providers(wanted):
     return [p for p in wanted if p in avail]
 
 
+class SplitClrnet:
+    """E4 phone-GPU split of CLRNet: backbone+neck as TFLite (NHWC in/out, run by LiteRT), head as ONNX (ORT CPU).
+    Same `run(None, {"images": x})` call as an ORT session; head inputs are matched to TFLite outputs by shape."""
+
+    def __init__(self, bn_tflite: str, head_onnx: str):
+        import onnxruntime as ort
+        from ai_edge_litert.interpreter import Interpreter
+
+        self.it = Interpreter(model_path=bn_tflite)
+        self.it.allocate_tensors()
+        self.head = ort.InferenceSession(head_onnx, providers=["CPUExecutionProvider"])
+        self.inp = self.it.get_input_details()[0]["index"]
+        outs = self.it.get_output_details()
+        self.map = {}
+        for hi in (
+            self.head.get_inputs()
+        ):  # head NCHW (1, C, h, w) <- TFLite NHWC (1, h, w, C)
+            _, c, h, w = hi.shape  # batch may be symbolic
+            self.map[hi.name] = next(
+                o["index"] for o in outs if list(o["shape"])[1:] == [h, w, c]
+            )
+
+    def run(self, _names, feed):
+        self.it.set_tensor(
+            self.inp, np.ascontiguousarray(feed["images"].transpose(0, 2, 3, 1))
+        )
+        self.it.invoke()
+        fs = {
+            k: self.it.get_tensor(i).transpose(0, 3, 1, 2) for k, i in self.map.items()
+        }
+        return self.head.run(None, fs)
+
+
+def clrnet_session(path: str, providers):
+    """`bn.tflite+head.onnx` -> SplitClrnet; int8 QDQ on the CPU EP (real int8 kernels, as on the phone); else ORT."""
+    import onnxruntime as ort
+
+    if "+" in path:
+        return SplitClrnet(*path.split("+"))
+    prov = ["CPUExecutionProvider"] if "int8" in Path(path).name else providers
+    return ort.InferenceSession(path, providers=prov)
+
+
+def model_sha256(path: str) -> str:
+    return "+".join(file_sha256(p) for p in path.split("+"))
+
+
 def kitti_profile(cfg: dict, calib_p2: np.ndarray, width: int, height: int) -> dict:
     """camera-profile-v1 mapping for a KITTI Tracking sequence (intrinsics from P2)."""
     k = cfg["kitti_camera"]
@@ -82,15 +129,19 @@ class LaneModule:
         from adas_baselines.app.marking_ref import MarkingRef
 
         m = cfg["models"]
-        sha = file_sha256(m["clrnet_onnx"])
-        if not sha.startswith(m["clrnet_sha256_prefix"]) and not m.get("clrnet_override"):
+        sha = model_sha256(m["clrnet_onnx"])
+        if not sha.startswith(m["clrnet_sha256_prefix"]) and not m.get(
+            "clrnet_override"
+        ):
             raise ValueError(f"CLRNet sha {sha[:8]} != {m['clrnet_sha256_prefix']}")
         prov = ort_providers(cfg["lane"]["providers"])
-        # int8 QDQ CLRNet (E4) runs on the CPU EP: real int8 kernels, as on the phone
-        prov_clr = ["CPUExecutionProvider"] if "int8" in Path(m["clrnet_onnx"]).name else prov
-        self.clrnet = ort.InferenceSession(m["clrnet_onnx"], providers=prov_clr)
+        self.clrnet = clrnet_session(m["clrnet_onnx"], prov)
         self.marking = ort.InferenceSession(m["marking_onnx"], providers=prov)
-        self.providers = self.clrnet.get_providers()
+        self.providers = (
+            ["LiteRT", "CPUExecutionProvider"]
+            if isinstance(self.clrnet, SplitClrnet)
+            else self.clrnet.get_providers()
+        )
         self.sha256 = {"clrnet": sha, "marking": file_sha256(m["marking_onnx"])}
         self.engine = LaneEventEngine(profile)
         self.marking_ref = MarkingRef()
