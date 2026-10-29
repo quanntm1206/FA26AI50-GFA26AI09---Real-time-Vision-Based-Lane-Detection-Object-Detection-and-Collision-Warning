@@ -39,6 +39,35 @@ class VideoFrames(path: String, private val outW: Int, private val outH: Int, fp
         codec.start()
     }
 
+    /** Live mode: decode (without colour conversion) up to the first frame with PTS >= [tMs], convert only that one. */
+    fun frameAt(tMs: Long): Long? {
+        val info = MediaCodec.BufferInfo()
+        while (!outputDone) {
+            if (!inputDone) {
+                val ii = codec.dequeueInputBuffer(10_000)
+                if (ii >= 0) {
+                    val n = ex.readSampleData(codec.getInputBuffer(ii)!!, 0)
+                    if (n < 0) { codec.queueInputBuffer(ii, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM); inputDone = true }
+                    else { codec.queueInputBuffer(ii, 0, n, ex.sampleTime, 0); ex.advance() }
+                }
+            }
+            val oi = codec.dequeueOutputBuffer(info, 10_000)
+            if (oi < 0) continue
+            if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
+            val pts = info.presentationTimeUs / 1000
+            if (maxMs != null && pts > startMs + maxMs) { outputDone = true; codec.releaseOutputBuffer(oi, false); break }
+            if (info.size > 0 && pts >= tMs) {
+                val t0 = System.nanoTime()
+                convert(codec.getOutputImage(oi)!!)
+                lastConvertMs = (System.nanoTime() - t0) / 1e6
+                codec.releaseOutputBuffer(oi, false)
+                return pts
+            }
+            codec.releaseOutputBuffer(oi, false)
+        }
+        return null
+    }
+
     /** Next kept frame -> video time (ms), with [argb] / [bitmap] filled; null at the end. */
     fun next(): Long? {
         val info = MediaCodec.BufferInfo()

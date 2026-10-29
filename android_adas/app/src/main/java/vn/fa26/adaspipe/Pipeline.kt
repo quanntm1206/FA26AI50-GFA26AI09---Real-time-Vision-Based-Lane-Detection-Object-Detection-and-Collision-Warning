@@ -36,9 +36,12 @@ class FrameResult(
 class Pipeline(
     private val cfg: PipeConfig, private val det: YoloD1, private val tracker: ByteTrack,
     private val clrnet: ClrnetLaneRuntime?, private val marking: MarkingRuntime?, parallel: Boolean,
+    private val laneEvery: Int = 1,           // live / phone-fast: CLRNet only every k-th processed frame, lanes reused between
+    private val useVideoTime: Boolean = false, // live: frames arrive at a variable rate -> TTC slope over real video time
 ) {
     private val pool = if (parallel && clrnet != null) Executors.newFixedThreadPool(1) else null
-    private val hist = HashMap<Int, ArrayDeque<Pair<Int, Double>>>()
+    private val hist = HashMap<Int, ArrayDeque<Triple<Int, Double, Double>>>()   // track -> (frame, t_s, h_px)
+    private var lastLane: LaneOut? = null
     private var frame = 0
     private var nLane = 0
     private var lastMark: MarkingFrame? = null
@@ -46,16 +49,19 @@ class Pipeline(
     fun process(argb: IntArray, bmp: android.graphics.Bitmap, videoMs: Long, egoV: Double?): FrameResult {
         val W = cfg.frameW; val H = cfg.frameH
         val t0 = System.nanoTime()
-        val laneTask = if (clrnet != null) Callable { laneStep(argb, bmp, W, H) } else null
+        val runLane = clrnet != null && (lastLane == null || frame % laneEvery == 0)
+        val laneTask = if (runLane) Callable { laneStep(argb, bmp, W, H) } else null
         val fut = if (pool != null && laneTask != null) pool.submit(laneTask) else null
         val td = System.nanoTime()
         val objs = detectTrack(argb, W, H)
         val msDet = (System.nanoTime() - td) / 1e6
         val tl = System.nanoTime()
-        val lane = fut?.get() ?: laneTask?.call() ?: LaneOut(emptyList(), -1 to -1, null to null, 0.0, 0.0)
+        val lane = fut?.get() ?: laneTask?.call() ?: lastLane?.let { LaneOut(it.lanes, it.ego, it.marking, 0.0, 0.0) }
+            ?: LaneOut(emptyList(), -1 to -1, null to null, 0.0, 0.0)
+        if (runLane) lastLane = lane
         val msLaneWait = (System.nanoTime() - tl) / 1e6
         val t1 = System.nanoTime()
-        rangeTtc(objs)
+        rangeTtc(objs, videoMs / 1000.0)
         for (o in objs) {
             val u = 0.5 * (o.box[0] + o.box[2])
             o.lateralM = (u - cfg.cx) * o.zM / cfg.fx
@@ -119,19 +125,20 @@ class Pipeline(
     }
 
     /** adas.range_ttc.RangeTTC.update with dtt.ttc z_from_box / ttc_from_scale / warning_level. */
-    private fun rangeTtc(objs: List<Obj>) {
+    private fun rangeTtc(objs: List<Obj>, tS: Double) {
         val w = cfg.window; val dt = 1.0 / cfg.fpsOut
         for (o in objs) {
             val h = max(o.box[3] - o.box[1], 1.0)
             val dq = hist.getOrPut(o.trackId) { ArrayDeque() }
-            dq.addLast(frame to h); while (dq.size > w) dq.removeFirst()
+            dq.addLast(Triple(frame, tS, h)); while (dq.size > w) dq.removeFirst()
             o.zM = cfg.fy * cfg.hEff.getValue(o.cls) / h
             var ttc: Double? = null
             if (dq.size == w && dq.last.first - dq.first.first == w - 1) {
-                val ys = dq.map { ln(it.second) }
-                val tm = (w - 1) * dt / 2; val ym = ys.average()
+                val ys = dq.map { ln(it.third) }
+                val ts = if (useVideoTime) dq.map { it.second - dq.first.second } else List(w) { it * dt }
+                val tm = (ts.last() - ts.first()) / 2; val ym = ys.average(); val tmean = ts.average()
                 var num = 0.0; var den = 0.0
-                for (k in 0 until w) { val tc = k * dt - tm; num += tc * (ys[k] - ym); den += tc * tc }
+                for (k in 0 until w) { val tc = ts[k] - tmean; num += tc * (ys[k] - ym); den += tc * tc }
                 val s = num / den
                 if (s * o.zM > cfg.minClosing) ttc = max(1.0 / s - tm, 0.0)
             }

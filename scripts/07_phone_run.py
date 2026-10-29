@@ -138,7 +138,12 @@ def main():
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
-    ap.add_argument("--mode", choices=["pipeline", "stream"], required=True)
+    ap.add_argument("--mode", choices=["pipeline", "stream", "live"], required=True)
+    ap.add_argument("--det-model", help="M1/live: detector ONNX to run instead of detector_onnx (e.g. d1_640_int8.onnx)")
+    ap.add_argument("--lane-model", help="M1/live: CLRNet ONNX instead of clrnet_onnx (e.g. the int8 one)")
+    ap.add_argument("--imgsz", type=int, help="detector input size matching --det-model (default config 960)")
+    ap.add_argument("--lane-every", type=int, default=1, help="run CLRNet every k-th processed frame")
+    ap.add_argument("--tag", default="", help="extra name tag for the output folder")
     ap.add_argument(
         "--session", required=True, help="LaneTeach session id, e.g. 20261004_082052"
     )
@@ -190,10 +195,12 @@ def main():
     tag = f"{a.session}_t{int(a.start_s)}"
     out = (
         Path(cfg["paths"]["outputs"])
-        / f"{utc}_phone_{'m1' if a.mode == 'pipeline' else 'm2'}_{tag}"
+        / f"{utc}_phone_{dict(pipeline='m1', stream='m2', live='live')[a.mode]}{a.tag}_{tag}"
     )
     out.mkdir(parents=True)
     pc = pipe_config(cfg, cam)
+    if a.imgsz:
+        pc["detector"]["imgsz"] = a.imgsz
     (out / "pipe_config.json").write_text(json.dumps(pc, indent=1))
 
     # install + inputs (models only for M1)
@@ -204,7 +211,8 @@ def main():
     rf = remote_files()
     adb("shell", f"mkdir -p {rf}/models {rf}/runs")
     hashes = {}
-    if a.mode == "pipeline":
+    det_name, lane_name = "d1_rfs_960.onnx", "clrnet-r18.onnx"
+    if a.mode in ("pipeline", "live"):
         m = cfg["models"]
         for local in (
             Path(m["detector_onnx"]),
@@ -213,6 +221,12 @@ def main():
         ):
             name = "clrnet-r18.onnx" if local == Path(m["clrnet_onnx"]) else local.name
             hashes[name] = push_if_changed(local, f"{rf}/models/{name}")
+        if a.det_model:
+            det_name = Path(a.det_model).name
+            hashes[det_name] = push_if_changed(Path(a.det_model), f"{rf}/models/{det_name}")
+        if a.lane_model:
+            lane_name = Path(a.lane_model).name
+            hashes[lane_name] = push_if_changed(Path(a.lane_model), f"{rf}/models/{lane_name}")
     adb("push", str(out / "pipe_config.json"), f"{rf}/pipe_config.json")
     adb("push", str(gps), f"{rf}/gps_{a.session}.csv")
     video = f"{SD_VIDEO}/LaneTeach_{a.session}.mp4"
@@ -257,6 +271,15 @@ def main():
         "--ez",
         "queue",
         str(a.queue).lower(),
+        "--es",
+        "det_model",
+        det_name,
+        "--es",
+        "lane_model",
+        lane_name,
+        "--ei",
+        "lane_every",
+        str(a.lane_every),
     ]
     pc_proc = None
     if a.mode == "stream":
@@ -283,8 +306,10 @@ def main():
             stderr=subprocess.STDOUT,
         )
         time.sleep(15)  # models load before the phone connects (accept timeout 120 s)
+    adb("shell", "am", "start", "-S", "-n", f"{PKG}/.MainActivity", *extras)
     rec = None
     if a.record:
+        time.sleep(10)  # let the app open its video decoder first; both at once fails MediaCodec.start on the A73
         rec = subprocess.Popen(
             [
                 ADB,
@@ -298,7 +323,6 @@ def main():
             ],
             env=ENV,
         )
-    adb("shell", "am", "start", "-S", "-n", f"{PKG}/.MainActivity", *extras)
     t0 = time.time()
     ok = wait_done(f"{rf}/runs/{run_name}", a.timeout_min * 60)
     wall = time.time() - t0
