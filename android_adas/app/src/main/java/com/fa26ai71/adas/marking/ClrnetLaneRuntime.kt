@@ -13,7 +13,11 @@ import java.nio.FloatBuffer
  * the 1640x590 CULane image; the network sees its lower 320/590 (cut 270) resized to 800x320, BGR / 255 (no mean/std),
  * exactly as scripts/export_quan_lane_onnx.py preprocessing. Lanes come back in frame pixels.
  */
-class ClrnetLaneRuntime(private val session: InferenceSession) {
+class ClrnetLaneRuntime(
+    private val session: InferenceSession?,
+    /** E4: replaces the ORT call (NCHW BGR/255 input -> flat predictions), e.g. the LiteRT GPU backbone + ORT head split. */
+    private val infer: ((FloatArray) -> FloatArray)? = null,
+) {
     var lastInferMs = 0.0
         private set
 
@@ -35,10 +39,10 @@ class ClrnetLaneRuntime(private val session: InferenceSession) {
             x[plane + i] = ((p shr 8) and 0xff) / 255f       // G
             x[2 * plane + i] = ((p shr 16) and 0xff) / 255f  // R
         }
-        val env = OrtEnvironment.getEnvironment()
         val t0 = System.nanoTime()
-        val pred = OnnxTensor.createTensor(env, FloatBuffer.wrap(x), longArrayOf(1, 3, H.toLong(), W.toLong())).use { t ->
-            session.run(mapOf("images" to t)).use { r ->
+        val pred = infer?.invoke(x) ?: OnnxTensor.createTensor(OrtEnvironment.getEnvironment(), FloatBuffer.wrap(x),
+            longArrayOf(1, 3, H.toLong(), W.toLong())).use { t ->
+            session!!.run(mapOf("images" to t)).use { r ->
                 val buf = (r.get(0) as OnnxTensor).floatBuffer
                 FloatArray(buf.remaining()).also { buf.get(it) }
             }

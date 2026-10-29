@@ -121,7 +121,13 @@ class MainActivity : Activity() {
             YoloD1(be, cfg)
         } else YoloD1(OrtFileSession("d1", File(m, detModel).path, ep, threadsDet), cfg)
         meta.put("det_backend", detBackend)
-        val clr = ClrnetLaneRuntime(OrtFileSession("clrnet", File(m, laneModel).path, epLane, threadsLane))
+        // lane_model "bn.tflite+head.onnx": E4 split, backbone on the LiteRT GPU delegate (ep_lane litert_cpu = CPU)
+        val clr = if ("+" in laneModel) {
+            val (bn, hd) = laneModel.split("+")
+            val sp = LiteRtLaneSplit(File(m, bn).path, File(m, hd).path, epLane != "litert_cpu", threadsLane)
+            meta.put("lane_litert", sp.shapes)
+            ClrnetLaneRuntime(null, sp::infer)
+        } else ClrnetLaneRuntime(OrtFileSession("clrnet", File(m, laneModel).path, epLane, threadsLane))
         val mk = MarkingRuntime(OrtFileSession("c16", File(m, "marking_c16_ensemble.onnx").path, "cpu", 1))
         meta.put("ep", ep).put("ep_lane", epLane).put("threads", threads).put("threads_det", threadsDet)
             .put("threads_lane", threadsLane).put("parallel", parallel).put("det_model", detModel).put("lane_model", laneModel)
@@ -141,6 +147,9 @@ class MainActivity : Activity() {
         surfaceReady.await()
         val player = SurfacePlayer(video, liveSurface!!.holder.surface, startMs, maxMs)
         player.start()
+        val interp = x.getBooleanExtra("display_interp", false)   // E4b-B: boxes extrapolated to the frame on screen
+        if (interp) overlay?.clock = { player.videoMsNow() }
+        meta.put("display_interp", interp)
         val wall0 = System.nanoTime()
         var n = 0
         File(outDir, "frames.jsonl").bufferedWriter().use { w ->
@@ -156,7 +165,7 @@ class MainActivity : Activity() {
                 w.write(j.toString()); w.newLine()
                 n++
                 val fps = n / ((System.nanoTime() - wall0) / 1e9)
-                overlay?.status = String.format(Locale.US, "%.1f fps proc | latency %.0f ms", fps, lat)
+                overlay?.status = String.format(Locale.US, "%.1f fps proc | latency %.0f ms%s", fps, lat, if (interp) " | interp" else "")
                 overlay?.result = r
                 runOnUiThread { overlay?.invalidate() }
             }

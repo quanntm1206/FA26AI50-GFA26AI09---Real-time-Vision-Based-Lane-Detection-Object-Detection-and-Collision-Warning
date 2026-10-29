@@ -68,10 +68,30 @@ class SurfacePlayer(path: String, private val surface: Surface, private val star
     }
 }
 
-/** Transparent overlay: latest result drawn over the playing video (frame coordinates fW x fH scaled to the view). */
+/**
+ * Transparent overlay: latest result drawn over the playing video (frame coordinates fW x fH scaled to the view).
+ * E4b-B display interpolation ([clock] set): redrawn every vsync, each box moved by its track's velocity (two latest
+ * results of the same id, per ms of video time) to the video time on screen, at most [HORIZON_MS] ahead
+ * (scripts/17_display_interp.py). Display only: FCW / TTC / lanes stay those of the latest model result.
+ */
 class OverlayView(ctx: Context, private val fW: Int, private val fH: Int) : View(ctx) {
+    private var prev: FrameResult? = null
     @Volatile var result: FrameResult? = null
+        set(v) { if (v != null && field != null && v.videoMs != field!!.videoMs) prev = field; field = v }
     @Volatile var status: String = ""
+    /** video ms on screen now; null = draw the latest result as is (hold) */
+    @Volatile var clock: (() -> Long)? = null
+
+    private fun shown(r: FrameResult): List<DoubleArray> {
+        val now = clock?.invoke() ?: return r.objects.map { it.box }
+        val p = prev
+        val dt = minOf((now - r.videoMs).toDouble(), HORIZON_MS).coerceAtLeast(0.0)
+        return r.objects.map { o ->
+            val q = if (p != null && r.videoMs > p.videoMs) p.objects.firstOrNull { it.trackId == o.trackId } else null
+            if (q == null) o.box
+            else DoubleArray(4) { i -> o.box[i] + (o.box[i] - q.box[i]) / (r.videoMs - p!!.videoMs) * dt }
+        }
+    }
     private val p = Paint().apply { style = Paint.Style.STROKE; isAntiAlias = true }
     private val t = Paint().apply { isAntiAlias = true; textSize = 26f }
     private val block = Paint().apply { color = Color.rgb(60, 60, 60); style = Paint.Style.FILL }
@@ -80,9 +100,10 @@ class OverlayView(ctx: Context, private val fW: Int, private val fH: Int) : View
     override fun onDraw(c: Canvas) {
         val r = result ?: return
         val s = width.toFloat() / fW
+        val boxes = shown(r)
         // privacy (protocol_e2_phone.json heuristic): grey block on plates (lower half of vehicles) and faces (top quarter of people)
-        for (o in r.objects) {
-            val b = o.box.map { (it * s).toFloat() }
+        r.objects.forEachIndexed { i, o ->
+            val b = boxes[i].map { (it * s).toFloat() }
             when (o.cls) {
                 "car", "truck", "bus", "motorcycle", "bicycle" -> c.drawRect(b[0], (b[1] + b[3]) / 2, b[2], b[3], block)
                 "pedestrian", "rider" -> c.drawRect(b[0], b[1], b[2], b[1] + maxOf(4f, (b[3] - b[1]) / 4), block)
@@ -93,12 +114,13 @@ class OverlayView(ctx: Context, private val fW: Int, private val fH: Int) : View
             p.color = if (ego) Color.rgb(0, 255, 255) else Color.rgb(180, 180, 180); p.strokeWidth = if (ego) 5f else 2f
             for (k in 1 until l.size) c.drawLine((l[k - 1].x * s).toFloat(), (l[k - 1].y * s).toFloat(), (l[k].x * s).toFloat(), (l[k].y * s).toFloat(), p)
         }
-        for (o in r.objects) {
+        r.objects.forEachIndexed { i, o ->
+            val b = boxes[i]
             p.color = if (o.inPath) lvl[o.level] else Color.rgb(160, 160, 160); p.strokeWidth = 3f
-            c.drawRect((o.box[0] * s).toFloat(), (o.box[1] * s).toFloat(), (o.box[2] * s).toFloat(), (o.box[3] * s).toFloat(), p)
+            c.drawRect((b[0] * s).toFloat(), (b[1] * s).toFloat(), (b[2] * s).toFloat(), (b[3] * s).toFloat(), p)
             t.color = p.color; t.textSize = 22f
             c.drawText("${o.cls} ${"%.0f".format(o.zM)}m ${o.ttcS?.let { "%.1fs".format(it) } ?: "-"}",
-                (o.box[0] * s).toFloat(), maxOf(20f, (o.box[1] * s).toFloat() - 6), t)
+                (b[0] * s).toFloat(), maxOf(20f, (b[1] * s).toFloat() - 6), t)
         }
         c.drawRect(0f, 0f, width.toFloat(), 40f, Paint().apply { color = Color.argb(200, 0, 0, 0) })
         var banner = "LIVE A73 | FCW ${arrayOf("Safe", "Warning", "Critical")[r.fcwLevel]} | L=${r.marking.first} R=${r.marking.second}"
@@ -107,5 +129,8 @@ class OverlayView(ctx: Context, private val fW: Int, private val fH: Int) : View
         if (r.muted) banner += " (FCW muted)"
         t.color = lvl[r.fcwLevel]; t.textSize = 26f
         c.drawText("$banner | $status", 10f, 30f, t)
+        if (clock != null) postInvalidateOnAnimation()
     }
+
+    companion object { const val HORIZON_MS = 500.0 }
 }
