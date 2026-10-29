@@ -2,6 +2,7 @@
 
   python scripts/01_run.py --kitti-seq 0000 [--max-frames 100]
   python scripts/01_run.py --video X.mp4 --camera <camera-profile-v1.json> [--vn-remap] [--minutes 1]
+      [--gps gps.csv] [--start-s 120]
 
 Writes outputs/<utc>_run_<name>/: frames.jsonl (one result per frame), overlay.mp4, run.json (_meta + latency).
 """
@@ -19,7 +20,7 @@ from adas.config import add_import_paths, config_sha256, load_config  # noqa: E4
 from adas.sources import kitti_source, video_source  # noqa: E402
 
 
-def build(cfg, src, parallel=True, with_lane=True):
+def build(cfg, src, parallel=True, with_lane=True, ego=None):
     from adas.detect import Detector
     from adas.lane import LaneModule, load_profile
     from adas.pipeline import Pipeline
@@ -27,7 +28,7 @@ def build(cfg, src, parallel=True, with_lane=True):
     prof = load_profile(src["profile"], src["width"])
     lane = LaneModule(cfg, prof) if with_lane else None
     det = Detector(cfg)
-    return Pipeline(cfg, det, lane, prof.fx, prof.fy, prof.cx, parallel=parallel)
+    return Pipeline(cfg, det, lane, prof.fx, prof.fy, prof.cx, parallel=parallel, ego=ego)
 
 
 def to_json(r):
@@ -71,6 +72,8 @@ def main():
     g.add_argument("--kitti-seq")
     g.add_argument("--video")
     ap.add_argument("--camera", help="camera-profile-v1 JSON (required with --video)")
+    ap.add_argument("--gps", help="LaneTeach gps.csv of the video: low-speed FCW gate + time headway")
+    ap.add_argument("--start-s", type=float, default=0.0, help="video: start offset (s)")
     ap.add_argument("--max-frames", type=int)
     ap.add_argument("--minutes", type=float)
     ap.add_argument("--vn-remap", action="store_true")
@@ -106,9 +109,15 @@ def main():
             cfg["lane"]["frame_size"],
             args.minutes,
             args.max_frames,
+            start_s=args.start_s,
         )
-        name = Path(args.video).stem
-    pipe = build(cfg, src, parallel=not args.sequential, with_lane=not args.no_lane)
+        name = Path(args.video).stem + (f"_t{int(args.start_s)}" if args.start_s else "")
+    ego = None
+    if args.gps:
+        from adas.ego_speed import EgoSpeed
+
+        ego = EgoSpeed(args.gps)
+    pipe = build(cfg, src, parallel=not args.sequential, with_lane=not args.no_lane, ego=ego)
 
     utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = Path(cfg["paths"]["outputs"]) / f"{utc}_run_{name}"
@@ -151,6 +160,8 @@ def main():
         },
         "lane_events": len(lane_events),
         "cutin_frames": sum(bool(r.get("cutin_alert")) for r in rows),
+        "fcw_muted_frames": sum(bool(r.get("fcw_muted_low_speed")) for r in rows),
+        "gps": args.gps,
         "fcw_policy": cfg["fcw"]["policy"],
         "latency_ms": latency_summary(
             rows, min(cfg["latency"]["warmup"], len(rows) // 5)

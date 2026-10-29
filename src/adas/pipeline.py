@@ -5,12 +5,15 @@
 
 FCW level of a frame = max warning level over objects inside the ego corridor (fcw.policy all_in_path), or the level
 of the closest in-corridor object (lead_only). Optional cut-in channel: adas.policies.CutInTracker.
+Optional ego speed (adas.ego_speed.EgoSpeed, GPS of a LaneTeach recording): FCW is muted below
+ego.speed_gate_kmh and the time headway THW = Z / v of the closest in-corridor object is reported.
 """
 
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 from .corridor import EgoCorridor
+from .ego_speed import thw_s
 from .policies import CutInTracker, lead_only
 from .range_ttc import RangeTTC
 
@@ -18,8 +21,9 @@ LEVEL_NAMES = ["Safe", "Warning", "Critical"]
 
 
 class Pipeline:
-    def __init__(self, cfg, detector, lane, fx, fy, cx, parallel=True):
+    def __init__(self, cfg, detector, lane, fx, fy, cx, parallel=True, ego=None):
         self.det, self.lane = detector, lane
+        self.ego, self.ego_cfg = ego, cfg.get("ego", {})
         self.range = RangeTTC(cfg, fy)
         self.corr = EgoCorridor(cfg, fx, cx)
         self.use_lane_corridor = (
@@ -64,6 +68,14 @@ class Pipeline:
         if self.cutin is not None:
             self.cutin.update(self.frame, objs)
         cutin_alert = any(o.get("cutin") for o in objs)
+        v = thw = None
+        muted = False
+        if self.ego is not None:
+            v = self.ego.at(t_ns / 1e6)
+            lead = lead_only(objs)
+            thw = thw_s(lead["z_m"] if lead else None, v, float(self.ego_cfg.get("thw_min_speed_mps", 1.0)))
+            if v is not None and v * 3.6 < float(self.ego_cfg.get("speed_gate_kmh", 0.0)) and fcw > 0:
+                muted, fcw = True, 0
         t2 = time.perf_counter()
         self.frame += 1
         return {
@@ -74,6 +86,9 @@ class Pipeline:
             "corridor_rule": rule,
             "fcw_level": fcw,
             "cutin_alert": cutin_alert,
+            "ego_speed_mps": v,
+            "thw_s": thw,
+            "fcw_muted_low_speed": muted,
             "ms": {
                 "detect_track": ms_det,
                 "lane": ms_lane,

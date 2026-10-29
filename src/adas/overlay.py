@@ -46,6 +46,12 @@ def draw(bgr, r: dict):
     banner = f"FCW {NAMES[lvl]} | corridor={r['corridor_rule']}"
     if r.get("cutin_alert"):
         banner += " | CUT-IN"
+    if r.get("ego_speed_mps") is not None:
+        banner += f" | v={r['ego_speed_mps'] * 3.6:.0f}km/h"
+        if r.get("thw_s") is not None:
+            banner += f" THW={r['thw_s']:.1f}s"
+        if r.get("fcw_muted_low_speed"):
+            banner += " (FCW muted: low speed)"
     if lane:
         banner += f" | lane L={lane['marking']['left']} R={lane['marking']['right']}"
         ev = [e.get("type") for e in lane["events"]]
