@@ -32,20 +32,21 @@ class Detector:
         from ultralytics import YOLO
 
         d = cfg["detector"]
-        path = Path(cfg["models"]["detector_pt"])
+        onnx = d.get("backend", "pt") == "onnx"  # onnx = the static 960x960 export the phone app runs (parity)
+        path = Path(cfg["models"]["detector_onnx" if onnx else "detector_pt"])
         self.sha256 = file_sha256(path)
-        want = cfg["models"]["detector_sha256_prefix"]
+        want = cfg["models"]["detector_onnx_sha256_prefix" if onnx else "detector_sha256_prefix"]
         if not self.sha256.startswith(want):
             raise ValueError(
                 f"detector sha {self.sha256[:8]} != expected {want} ({path})"
             )
-        self.model = YOLO(str(path))
+        self.model = YOLO(str(path), task="detect")
         self.device = (
             device
             if device is not None
             else (0 if torch.cuda.is_available() else "cpu")
         )
-        self.half = bool(d["half"]) and self.device != "cpu"
+        self.half = bool(d["half"]) and self.device != "cpu" and not onnx
         self.imgsz, self.conf, self.tracker = d["imgsz"], d["conf"], d["tracker"]
         self.keep = set(d["keep_classes"])
         self.vn_remap = bool(d.get("vn_remap"))

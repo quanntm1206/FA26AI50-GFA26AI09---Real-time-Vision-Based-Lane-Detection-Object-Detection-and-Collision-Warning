@@ -71,12 +71,16 @@ def main():
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--kitti-seq")
     g.add_argument("--video")
+    g.add_argument("--phone-stream", type=int, metavar="PORT", help="M2: frames streamed by the android_adas app")
     ap.add_argument("--camera", help="camera-profile-v1 JSON (required with --video)")
     ap.add_argument("--gps", help="LaneTeach gps.csv of the video: low-speed FCW gate + time headway")
+    ap.add_argument("--gps-from-stream", action="store_true", help="M2: ego speed from the phone frame headers")
     ap.add_argument("--start-s", type=float, default=0.0, help="video: start offset (s)")
     ap.add_argument("--max-frames", type=int)
     ap.add_argument("--minutes", type=float)
     ap.add_argument("--vn-remap", action="store_true")
+    ap.add_argument("--detector", choices=["pt", "onnx"], help="override config detector.backend")
+    ap.add_argument("--name", help="run name suffix (default: source name)")
     ap.add_argument("--fcw-policy", choices=["all_in_path", "lead_only"], help="override config fcw.policy")
     ap.add_argument("--cutin", action="store_true", help="enable the cut-in channel")
     ap.add_argument(
@@ -91,6 +95,8 @@ def main():
 
     cfg = load_config(args.config) if args.config else load_config()
     cfg["detector"]["vn_remap"] = bool(args.vn_remap)
+    if args.detector:
+        cfg["detector"]["backend"] = args.detector
     if args.fcw_policy:
         cfg["fcw"]["policy"] = args.fcw_policy
     if args.cutin:
@@ -99,6 +105,14 @@ def main():
     if args.kitti_seq:
         src = kitti_source(cfg, args.kitti_seq, args.max_frames)
         name = f"kitti_{args.kitti_seq}"
+    elif args.phone_stream:
+        if not args.camera:
+            ap.error("--camera is required with --phone-stream")
+        from adas.sources import phone_stream_source
+
+        src = phone_stream_source(args.phone_stream, cfg["lane"]["frame_size"])
+        src["profile"] = args.camera
+        name = "phone_stream"
     else:
         if not args.camera:
             ap.error("--camera is required with --video")
@@ -112,7 +126,9 @@ def main():
             start_s=args.start_s,
         )
         name = Path(args.video).stem + (f"_t{int(args.start_s)}" if args.start_s else "")
-    ego = None
+    if args.name:
+        name = args.name
+    ego = src.get("speed") if args.gps_from_stream else None
     if args.gps:
         from adas.ego_speed import EgoSpeed
 
@@ -162,6 +178,8 @@ def main():
         "cutin_frames": sum(bool(r.get("cutin_alert")) for r in rows),
         "fcw_muted_frames": sum(bool(r.get("fcw_muted_low_speed")) for r in rows),
         "gps": args.gps,
+        "detector_backend": cfg["detector"].get("backend", "pt"),
+        "stream_headers": src.get("headers"),
         "fcw_policy": cfg["fcw"]["policy"],
         "latency_ms": latency_summary(
             rows, min(cfg["latency"]["warmup"], len(rows) // 5)
