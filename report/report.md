@@ -715,7 +715,7 @@ D1, 16 chuỗi, bỏ 0018 và 0019, so với GT TTC tới mặt gần:
 - **Kiểm tra:** L1 khớp đúng prior cũ (TP 77, cảnh báo sai 32). Qua `RangeTTC` + `EgoCorridor` thật: 0/14.313 dòng lệch `in_path`.
 - **Chưa phân giải được:** chỉ có 108 object-frame GT cảnh báo. L1 − L0 (hậu kiểm, ngoài protocol): recall [−0,054; 0,000], cảnh báo sai/phút [−3,02; 0,00], precision [−0,001; +0,088]. Không kết luận L1 tốt hơn L0 về thống kê.
 - **Giả thuyết ban đầu chỉ đúng một phần:** Z gần làm nhiều xe lọt hành lang hơn (alert 109 → 123), nhưng X̂ của L0 không kém chính xác hơn; MAE ngang của L0 còn thấp nhất. Vì vậy L1 giữ FCW cũ, không phải làm X̂ chính xác hơn.
-- **Hạn chế:** không có tập sạch riêng, mức bằng chứng Weak cho riêng so sánh này. Hành lang theo làn không phụ thuộc Z. Lead-only, cut-in, THW và app Android chưa chạy lại. App nhận một bảng `h_eff` duy nhất nên đang không có đường cho L1; nếu đưa prior mới lên app sẽ thành L0.
+- **Hạn chế:** không có tập sạch riêng, mức bằng chứng Weak cho riêng so sánh này. Hành lang theo làn không phụ thuộc Z. Lead-only, cut-in, THW xem §5.11; app Android chưa chạy lại. App nhận một bảng `h_eff` duy nhất nên đang không có đường cho L1; nếu đưa prior mới lên app sẽ thành L0.
 
 **Logic khác đang dùng Z tuyệt đối:** chọn xe dẫn đầu, luật cut-in, THW (`z_m/v`, sẽ ngắn hơn) và overlay.
 
@@ -723,7 +723,45 @@ D1, 16 chuỗi, bỏ 0018 và 0019, so với GT TTC tới mặt gần:
 
 **Đề xuất:** dùng V2-M cho khoảng cách. **Chưa nên merge** vào pipeline trước khi chỉnh lại hành lang và chạy lại các phần trên.
 
-## 5.10 Trả lời câu hỏi phản biện
+## 5.11 Lead-only, cut-in và THW sau khi đổi prior (E1d)
+
+**Lead-only và THW qua; cut-in không qua cổng số alert (117 → 124, ngưỡng tối đa 5%).** Cut-in mặc định đang tắt và không được chỉnh trên kết quả này. Protocol `ADAS_Pipeline_v1/protocols/protocol_e1d_policies.json` commit `f4977dc` trước khi chạy; kết quả ở `ADAS_Pipeline_v1/outputs/20261030T131526Z_e1b` và `20261030T131528Z_e1d`.
+
+D1, 16 chuỗi, bỏ 0018 và 0019, định nghĩa giữ nguyên theo `protocol_e1b.json`:
+
+| Chỉ số | Prior cũ | Prior mới + L1 |
+|---|---:|---:|
+| P0 precision / recall | 0,311 / 0,868 | 0,311 / 0,868 |
+| P1 lead-only precision / recall | 0,504 / 0,868 | 0,492 / 0,868 |
+| P1 cảnh báo sai/phút | 6,75 | 7,10 |
+| Cut-in recall sự kiện | 0,677 (44/65) | 0,692 (45/65) |
+| Cut-in số alert / precision | 117 / 0,350 | 124 / 0,339 |
+| Cut-in lead time trung vị | 0,65 s | 0,60 s |
+
+- **Kiểm tra:** P0 khớp đúng số cũ; `in_path` lệch 0 dòng so với E1.
+- **P1 so với P0 (hậu kiểm 16 chuỗi):** precision P1 − P0 vẫn có CI dương, [+0,054; +0,294]; kết luận theo quy tắc E1b là P1 tốt hơn P0 trên tập này. Trên cả 18 chuỗi của E1b kết luận vẫn là "not shown". Đây là exploratory.
+- **Cut-in:** 7 alert tăng thêm đều là Car (60 → 67, thêm 1 alert đúng). Điều kiện `Z_hat ≤ 40 m` vốn đặt theo Z cũ, nên Z gần hơn cho thêm xe xa lọt vào. Cổng fail nên giữ nguyên kết quả này, không đổi `max_z_m` sau khi đã thấy số.
+
+**THW.** Bản KITTI ở đây không có `oxts` nên không có tốc độ xe; không chấm được THW tuyệt đối hay ngưỡng 2,5 s và 0,6 s. Với cùng v, sai số tương đối của THW bằng sai số tương đối của Z xe dẫn đầu:
+
+| KITTI, 2.483 frame có xe dẫn đầu ghép được GT | Prior cũ | Prior mới |
+|---|---:|---:|
+| Sai số tuyệt đối tương đối | 0,1011 | **0,0550** |
+| Bias | +0,0897 | −0,0077 |
+
+Chênh mới − cũ = **−0,0461 [−0,0658; −0,0319]**, đạt cổng. Xe dẫn đầu giữ nguyên ở 99,9% frame. Con số giả định v đúng và chỉ tính detection ghép được GT.
+
+**Phát lại A73** (752 frame có GPS, không có GT, chỉ mô tả; prior KITTI chưa hiệu chỉnh cho A73):
+
+| | Prior cũ | Prior mới |
+|---|---:|---:|
+| THW trung vị | 3,79 s | 3,35 s |
+| Frame THW < 2,5 s | 141 | 213 |
+| Frame THW < 0,6 s | 1 | 3 |
+
+Số này cho thấy THW trên điện thoại sẽ báo sớm hơn nếu đổi prior, chưa cho biết mức nào đúng.
+
+## 5.12 Trả lời câu hỏi phản biện
 
 | Câu hỏi của hội đồng | Trả lời |
 |---|---|
@@ -734,7 +772,7 @@ D1, 16 chuỗi, bỏ 0018 và 0019, so với GT TTC tới mặt gần:
 | Khả thi không? | V2-M chỉ là 6 số, không thêm chi phí. CAND 0,96 ms/vật p95, 419 KB, 13.057 SV (i5-14400F) |
 | Có rò rỉ Test không? | Không đọc nhãn hay ảnh D3. Phát hiện 0018, 0019 trùng ảnh D3 và loại trước khi chấm phương pháp học (§5.6) |
 
-## 5.11 Hạn chế
+## 5.13 Hạn chế
 
 1. **Không còn tập test sạch.** LODO và 3 chuỗi phụ đều dính ảnh đã dùng để chọn CAND. Mức bằng chứng tối đa là Moderate.
 2. **Fold D1 fit trên ít dữ liệu** (1.053 frame) và chiếm phần lớn số gộp (15.970 / 18.972 vật), nên kết quả gộp phản ánh chủ yếu fold này.
@@ -745,7 +783,7 @@ D1, 16 chuỗi, bỏ 0018 và 0019, so với GT TTC tới mặt gần:
 7. Số Test 0,0781 (§3.5) đo **theo mốc tâm** và không tính lại theo mặt gần, vì tính lại là mở Test lần 3.
 8. **FCW trên D1 chưa chỉnh lại hành lang** cho Z mới (§5.9).
 
-## 5.12 Tái lập
+## 5.14 Tái lập
 
 ```bash
 cd Distance_TTC_v2
