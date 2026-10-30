@@ -33,7 +33,7 @@ FOLD_AP = PKG / "machine" / "exp" / "a73_fold_ap.py"
 JOBS = PKG / "docker" / "d4-train" / "jobs.json"
 
 CONF = "0.05"
-IMGSZ = "960"
+IMGSZ = __import__("os").environ.get("D4_EVAL_IMGSZ", "960")   # W2 R1 runs are evaluated at their own imgsz (1280)
 
 
 def run_cmd(argv: list[str]) -> subprocess.CompletedProcess[str]:
