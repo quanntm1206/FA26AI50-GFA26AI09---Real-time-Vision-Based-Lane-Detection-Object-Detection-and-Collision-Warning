@@ -9,7 +9,19 @@
 - `f`: tiêu cự từ calib KITTI. `h_box`: chiều cao box YOLO (px). `H_eff`: "chiều cao hiệu dụng" mỗi lớp, đo từ tập Train (6 con số, xem `report/report.md` §3.3).
 - Ngưỡng: Critical ≤ 1,5 s, Warning ≤ 2,7 s (lựa chọn thiết kế, sửa trong `config.yaml`).
 
-## Kết quả (Test lần 2, box YOLO, n = 1.247)
+## Cập nhật 2026-10-30: đọc trước
+
+Kiểm định ở `report/report.md` Chương V cho thấy `H_eff` (V2) đo khoảng cách **tới tâm xe**. So với **mặt gần nhất** (mốc va chạm), V2 báo xa hơn thực tế.
+
+| Val, box YOLO, mốc mặt gần (n = 3.002) | AbsRel | Bias |
+|---|---|---|
+| V2 đang dùng trong pipeline | 0,1210 | +0,089 |
+| **V2-M (đề xuất): `Z = f·H/h`, H fit theo mặt gần** | **0,0831** | +0,013 |
+| SVR theo paper Tomas 2023 (S1) | 0,0821 | +0,014 |
+
+SVR bị loại theo cổng chốt trước: LODO gộp xấu hơn V2-M +0,0026 [+0,0017; +0,0034]. Prior V2-M: `protocols/priors_near_v2m.json`. Nhánh `exp/range-v4` trong `ADAS_Pipeline_v1` áp prior này, **chưa merge** vì FCW đổi (§5.9). Đính chính cho báo cáo tổng và slide: `report/DINH_CHINH_bao_cao_tong_va_slide.md`.
+
+## Kết quả cũ, theo mốc tâm xe (Test lần 2, box YOLO, n = 1.247)
 
 | | AbsRel | MAE (m) |
 |---|---|---|
@@ -32,6 +44,7 @@ TTC (KITTI Tracking): MAE 0,365 s (box GT) / 1,17 s (YOLO+ByteTrack); recall c�
 | `scripts/` | `00` thống kê · `01` split · `03` khoảng cách + ablation · `04` TTC · `05` latency · `06` failure cases · `07_*` detector / video demo |
 | `tests/` | `pytest -q tests` |
 | `outputs/` | Kết quả JSON (có `_meta`) + hình; `TEST_OPENED_1st_prefix.json` + `TEST_OPENED.json` = 2 lần mở Test |
+| `protocols/` | `protocol_v4.json` (khoá trước khi chấm), `priors_near_v2m.json` |
 | `report/` | `report.md` → `report.pdf` (`sh build_pdf.sh`) |
 
 ## Chạy

@@ -30,3 +30,10 @@ Trạng thái: **V** = đã mở trang paper kiểm tra; **S** = chỉ thấy qu
 ## 3. Hạn chế nguồn
 - Số DisNet 10,6% là số trích lại, chưa đọc từ paper gốc → trong bảng Paper vs Thực nghiệm ghi rõ "trích lại từ DistFormer".
 - Tomas et al. 2023 (tam giác + SVR) không tìm được bản xác minh lần này → không dùng.
+
+## 4. Đánh giá Tomas et al. 2023 (2026-10-30)
+
+- **Paper:** M. C. A. Tomas, J. D. E. Oropilla, E. N. P. Senga, D. A. Tandoc. *Distance Estimation of Vehicles using Triangle Similarity and Feature Extraction*. CIIS 2023, ACM. doi:10.1145/3638209.3638216. Đã đọc toàn văn bản PDF do user cung cấp. Rank venue: `unverified`.
+- **Phương pháp:** YOLOv5, tam giác đồng dạng với F hiệu chỉnh từ vật mẫu, SVR trên ước lượng tam giác + chiều cao, chiều rộng, tỉ lệ, vị trí box.
+- **Mức bằng chứng: Weak.** "Accuracy 97,3%" theo `(TH/A)·100` không định nghĩa cách gộp; 450/150 ảnh; không seed, không CI; so với số của nghiên cứu khác trên dữ liệu khác.
+- **Kiểm chứng của nhóm:** ý tưởng SVR không cải thiện so với tam giác đồng dạng fit đúng mốc; hiệu chỉnh từ 1 vật mẫu cho AbsRel tới 0,194. Xem `report/report.md` Chương V.

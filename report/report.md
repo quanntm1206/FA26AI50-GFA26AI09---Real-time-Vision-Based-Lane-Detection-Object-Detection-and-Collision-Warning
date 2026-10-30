@@ -29,6 +29,13 @@ date: "2026-10-28"
 - Phát hiện quan trọng (có chứng minh + số): **sai prior chiều cao làm khoảng cách sai, nhưng không làm TTC sai** — đổi prior từ B1 sang V2 giảm sai số khoảng cách trên Tracking 2,32 → 1,65 m nhưng TTC MAE giữ nguyên 0,365 s.
 - Tốc độ: YOLO 9,1 ms/ảnh trên RTX 5060 Ti (110 FPS); khoảng cách + TTC < 0,3 ms/frame trên CPU.
 
+**Cập nhật 2026-10-30 (Chương V, đọc trước khi dùng các số trên):**
+
+- Các AbsRel ở bảng trên đo **tới tâm xe** (`location.Z`). Với cảnh báo va chạm, đại lượng đúng là khoảng cách **tới mặt gần nhất**. So với mốc này, V2 báo xa hơn thực tế: AbsRel Val tăng 0,0822 → 0,1210, bias Car +13,6% (box YOLO).
+- **Phương án đề xuất mới là V2-M:** vẫn `Z = f·H/h` nhưng `H` fit đúng mốc mặt gần. AbsRel Val 0,0831, bias +1,3%.
+- Cải tiến theo paper Tomas 2023 (SVR) **bị loại** theo cổng chốt trước: LODO gộp xấu hơn V2-M +0,0026 [+0,0017; +0,0034].
+- Giải thích "phối cảnh" ở bản trước đã được đính chính (§3.3).
+
 **Mọi số trong báo cáo được đọc từ file JSON trong `outputs/` (đường dẫn ghi ở từng bảng).**
 
 ---
@@ -190,7 +197,7 @@ Nguyên tắc: **mỗi phiên bản chỉ đổi 1 thứ**, và chỉ đổi khi
 
 ## 3.1 V1 — Prior chiều cao học từ Train + lớp từ YOLO
 
-- Thay `H` "sách giáo khoa" bằng **median `dimensions.h` của từng lớp trên Train** (Car 1,50, Van 2,13, Truck 3,29, Tram 3,59, Pedestrian 1,74, Cyclist 1,75 m).
+- Thay `H` "sách giáo khoa" bằng **median `dimensions.h` của từng lớp trên Train** (Car 1,51, Van 2,045, Truck 2,85, Tram 3,61, Pedestrian 1,72, Cyclist 1,76 m; đính chính 2026-10-30, số cũ trong bản trước lấy từ lần fit trước khi sửa tập fit).
 - Lớp lấy từ **YOLO** thay vì nhãn GT (pipeline thật). Detector (huấn luyện kiểu BDD) không có lớp Van ⇒ Van bị gọi là car/truck.
 - **Kết quả Val (YOLO box):** AbsRel 0,1019 so với B1 0,1035 — prior học từ dims.h: +0,0000 [−0,0006; +0,0007]; lớp YOLO: −0,0015 [−0,0036; +0,0005] ⇒ cả 2 CI chứa 0, **không có tín hiệu cải thiện**. Nói thẳng: V1 thất bại, và lý do được phân tích dưới đây.
 
@@ -214,29 +221,30 @@ Nguyên tắc: **mỗi phiên bản chỉ đổi 1 thứ**, và chỉ đổi khi
 
 ## 3.3 V2 — sửa lỗi của V1: "chiều cao hiệu dụng"
 
+> **Đính chính 2026-10-30.** Bản trước giải thích `H_eff > H` là do "hiệu ứng phối cảnh nhìn từ trên cao", và kết luận đây là lỗi của mô hình. **Giải thích đó sai.** Kiểm định ở Chương V cho thấy nguyên nhân chính là **lệch mốc đo**: nhãn `location.Z` là **tâm** khối xe, còn box nhìn thấy mặt gần nhất. So với mặt gần nhất, `H` đo được gần như bằng chiều cao thật ở mọi lớp. Bảng dưới cũng đã sửa cột "H thật": bản trước dùng số từ lần fit cũ (Truck 3,29 m thay vì 2,85 m). Các số AbsRel của V2 không đổi vì chúng vẫn đo đúng so với tâm xe.
+
 **Lỗi X → giả thuyết → thay đổi Y → kết quả:**
 
-- **Lỗi X:** V1 đoán gần hơn thực tế ~10% với Car, có hệ thống.
-- **Giả thuyết nguyên nhân:** box 2D bao **cả khối hộp 3D** của xe nhìn từ trên cao (camera cao 1,65 m) — cạnh đáy phía gần chiếu thấp hơn, nóc phía xa chiếu lên ⇒ chiều cao box `h` **lớn hơn** `f·H/Z`. Dùng `H` = chiều cao thật của xe ⇒ `Z = f·H/h` bị nhỏ đi. Đây là lỗi của **mô hình**, không phải của nhãn.
-- **Thay đổi Y:** không dùng chiều cao thật mà dùng **chiều cao hiệu dụng** đo thẳng từ dữ liệu Train: `H_eff = median( Z_gt · h_box / f )` theo từng lớp. Vẫn là công thức tam giác đồng dạng, chỉ đổi 6 con số:
+- **Lỗi X:** so với `location.Z`, V1 đoán gần hơn ~10% với Car, có hệ thống.
+- **Nguyên nhân (đã đính chính):** công thức `Z = f·H/h` đo tới mặt xe nhìn thấy, còn `location.Z` là tâm xe, xa hơn khoảng nửa chiều dài xe. Median `d` ước lượng được: Car 2,27 m so với nửa chiều dài 1,95 m; Van 2,57 so với 2,36 m (Chương V).
+- **Thay đổi Y:** không dùng chiều cao thật mà dùng **chiều cao hiệu dụng** đo thẳng từ dữ liệu Train: `H_eff = median( Z_gt · h_box / f )` theo từng lớp. Vẫn là công thức tam giác đồng dạng, chỉ đổi 6 con số. Thực chất, `H_eff` "nới" chiều cao để bù cho mốc tâm xe.
 
-| Lớp | H thật (median dims.h) | **H_eff** (V2) | Tăng |
-|---|---|---|---|
-| Car | 1,500 | **1,712** | +14,1% |
-| Van | 2,130 | **2,313** | +8,6% |
-| Truck | 3,290 | **3,385** | +2,9% |
-| Tram | 3,590 | **4,196** | +16,9% |
-| Pedestrian | 1,740 | **1,762** | +1,3% |
-| Cyclist | 1,750 | **1,824** | +4,2% |
+| Lớp | H thật (median dims.h) | **H_eff** (V2, so với tâm) | Tăng | H so với mặt gần | Tăng |
+|---|---|---|---|---|---|
+| Car | 1,510 | **1,712** | +13,4% | 1,544 | +2,2% |
+| Van | 2,045 | **2,313** | +13,1% | 2,053 | +0,4% |
+| Truck | 2,850 | **3,385** | +18,8% | 2,881 | +1,1% |
+| Tram | 3,610 | **4,196** | +16,2% | 3,629 | +0,5% |
+| Pedestrian | 1,720 | **1,762** | +2,5% | 1,717 | −0,1% |
+| Cyclist | 1,760 | **1,824** | +3,6% | 1,761 | +0,1% |
 
-(H thật lấy từ lần fit trước; H_eff từ `outputs/20261028T060235Z_distance_val_yolo/priors_eff.json`.)
+(`outputs/20261030T094659Z_audit_accuracy/audit_accuracy.json`, mục `a1`.)
 
-  Kiểm chứng giả thuyết: người (gần như "phẳng", không có chiều sâu) chỉ cần +1,3%; xe (hộp dài) cần +7…+18% — đúng như hiệu ứng phối cảnh dự đoán.
 - **Kết quả (Val, YOLO box):** AbsRel 0,1019 → **0,0822**, Δ = **−0,0197 [−0,0225; −0,0169]**; bias −0,071 → +0,007. Nhóm lỗi "xa" giảm 22 → 0, "khác" 90 → 27.
 
 ## 3.4 V3 — thử thêm cue mặt đường (ground-plane)
 
-- **Lỗi còn lại của V2:** 50% lỗi lớn là vật **bị che** ⇒ box thiếu phần trên/dưới ⇒ `h` sai.
+- **Lỗi còn lại của V2:** 55% lỗi lớn là vật **bị che** ⇒ box thiếu phần trên/dưới ⇒ `h` sai.
 - **Giả thuyết:** đáy box chạm đường; với camera cao 1,65 m [KITTI setup], `Z_gp = f · 1,65 / (y_đáy − c_y)` là thước đo thứ 2, không phụ thuộc chiều cao vật [Stein 2003].
 - **Thay đổi:** `Z = exp(w·ln Z_V2 + (1−w)·ln Z_gp)`, `w` fit trên Train bằng grid search ⇒ **w = 0,90**.
 - **Kết quả:** GT box Val giảm nhẹ −0,0023 [−0,0038; −0,0009]; **YOLO box Val không đổi (+0,0004 [−0,0009; +0,0018])**; Test YOLO box **xấu hơn +0,0053 [+0,0039; +0,0067]**. Lý do: cạnh đáy box YOLO dao động mạnh hơn cạnh đáy box GT; camera dao động pitch khi xe phanh/qua gờ. ⇒ **Không giữ V3. Phương pháp cuối = V2.**
@@ -400,6 +408,345 @@ Ma trận nhầm lẫn (hàng = GT, cột = dự đoán; dist-diff prior V2):
 
 ---
 
+# Chương V — Kiểm định V2 và cải tiến theo Tomas 2023 (2026-10-30)
+
+**Câu hỏi:** (1) V2 có vấn đề về độ lặp lại và độ chính xác không? (2) Phương pháp của paper Tomas et al. 2023 có cải thiện được V2 không?
+
+**Trả lời ngắn:**
+
+| Câu hỏi | Kết luận | Mức bằng chứng |
+|---|---|---|
+| V2 có lặp lại được không? | Code: có, chênh 0,0. Hệ số H: tốt với Car, Cyclist; Pedestrian lệch 5,2%; Van, Truck lệch lớn giữa các ngày (ít mẫu). Cùng 1 xe qua nhiều frame: dao động σ ≈ 5% với box YOLO | Moderate |
+| V2 có chính xác không? | Đúng với mốc tâm xe, **sai với mốc va chạm**: báo xa hơn, bias log +0,111 trên Tracking (box YOLO) | Moderate |
+| Giải thích cũ của V2 có đúng không? | **Không**, lỗi là lệch mốc đo, không phải phối cảnh | Moderate |
+| SVR theo paper có tốt hơn không? | **Không**: 4/6 cổng FAIL | Moderate |
+| Nên dùng gì? | **V2-M**: `Z = f·H/h`, H fit theo mặt gần nhất; có đánh đổi ở FCW (§5.9) | Moderate |
+
+**Phạm vi:** Test (ngày D3) **không được đọc nhãn hay ảnh** trong toàn bộ chương này. Mỗi script loại 2.749 nhãn của 358 frame D3 ngay sau khi nạp và có assert. Kết luận chỉ áp dụng cho camera kiểu KITTI.
+
+## 5.1 Đánh giá paper (source gate)
+
+Tomas et al., CIIS 2023, ACM, doi:10.1145/3638209.3638216. Venue chưa xác minh được rank (`unverified`).
+
+| Tiêu chí | Quan sát trong paper | Đánh giá |
+|---|---|---|
+| Metric | "Accuracy 97,3%" theo `(TH/A)·100`, không định nghĩa cách gộp | Không so được; sai +20% và −20% có thể bù nhau |
+| Dữ liệu | 450 train, 150 test, tự thu, chia 3:1 | Không nêu chống rò rỉ |
+| Baseline | So với số 80,4% của một nghiên cứu khác, dữ liệu khác | Không so sánh trực tiếp |
+| Lặp lại | Không có seed, không có CI | Không đánh giá được |
+| Mô tả phương pháp | Phần phương pháp nói hiệu chỉnh F từ chiều rộng và 1 vật mẫu; phần kết quả nói SVR trên chiều cao, chiều rộng, tỉ lệ, vị trí | Thiếu nhất quán, phải diễn giải |
+
+⇒ Mức bằng chứng **Weak**. Chỉ dùng paper làm nguồn ý tưởng, **không** dùng 97,3% làm mục tiêu.
+
+**Hai ý tưởng được kiểm:** hiệu chỉnh từ 1 vật mẫu (R2, §5.3) và SVR trên feature của box (§5.5).
+
+**Liên hệ với V2:** V2 **không hiệu chỉnh camera**. Tiêu cự `f` lấy từ calib KITTI. Paper hiệu chỉnh tích `F·H` từ 1 vật mẫu, V2 ước lượng cùng đại lượng đó từ trung vị của hàng nghìn vật.
+
+## 5.2 Accuracy: V2 đang đo tới đâu?
+
+Nhãn KITTI `location.Z` là **tâm** khối xe, trong khi camera nhìn thấy và va chạm xảy ra ở **mặt gần nhất**:
+
+`Z_near = Z − (l/2·|sin ry| + w/2·|cos ry|)`
+
+Công thức đã kiểm bằng cách so với 4 góc của khối 3D trên 200 nhãn thật (`tests/test_reference.py`).
+
+**Bằng chứng 1, chiều cao đo ngược theo 2 mốc** (`outputs/20261030T094659Z_audit_accuracy`):
+
+| Lớp | n | H thật | H so với tâm | H so với mặt gần | `d` theo mốc tâm (m) | l/2 (m) |
+|---|---:|---:|---:|---:|---:|---:|
+| Car | 11.730 | 1,510 | 1,712 | **1,544** | 2,27 | 1,95 |
+| Van | 884 | 2,045 | 2,313 | **2,053** | 2,57 | 2,36 |
+| Truck | 517 | 2,850 | 3,385 | **2,881** | 6,92 | 5,41 |
+| Tram | 238 | 3,610 | 4,196 | **3,629** | 6,69 | 7,61 |
+| Pedestrian | 986 | 1,720 | 1,762 | **1,717** | 0,40 | 0,37 |
+| Cyclist | 662 | 1,760 | 1,824 | **1,761** | 0,85 | 0,90 |
+
+`d` là phần bù khi viết `Z = f·H/h + d`, và nó xấp xỉ nửa chiều dài xe.
+
+**Bằng chứng 2, trung vị `Z·h/(f·H)` của Car theo khoảng cách:**
+
+| Khoảng cách (m) | 0–10 | 10–20 | 20–30 | 30–40 | 40–60 |
+|---|---:|---:|---:|---:|---:|
+| So với tâm | 1,297 | 1,171 | 1,101 | 1,075 | 1,058 |
+| So với mặt gần | **1,012** | **1,017** | **1,014** | **1,013** | **1,011** |
+
+Nếu nguyên nhân chính là phối cảnh thì tỉ số so với mặt gần vẫn phải lệch rõ; số đo cho thấy nó gần như phẳng. Phần lệch ~1–2% còn lại chưa được giải thích riêng.
+
+![Tỉ số theo khoảng cách cho 2 mốc](../outputs/20261030T094659Z_audit_accuracy/fig_a1_ratio_vs_distance.png){width=95%}
+
+**Hậu quả:** khi chấm theo mặt gần trên Val (n = 3.002, box YOLO):
+
+| Phương pháp | AbsRel [CI 95%] | Bias |
+|---|---|---|
+| V2-asis (H_eff đang chạy trong pipeline) | 0,1210 [0,1169; 0,1249] | +0,089 |
+| **V2-M** (H fit theo mặt gần) | **0,0831** [0,0800; 0,0866] | +0,013 |
+
+Theo lớp, bias tương đối của V2-asis (GT box / YOLO box): Car +0,114 / +0,136; Van −0,009 / +0,062; Truck −0,163 / −0,149; Pedestrian −0,012 / +0,039; Cyclist +0,034 / +0,177. Với Car, V2-asis báo **xa hơn** thực tế, tức phía **không an toàn** cho FCW.
+
+**Ngân sách sai số** (Val, mốc mặt gần; `outputs/20261030T094659Z_audit_accuracy`, mục `a2`):
+
+| Bước | AbsRel [CI 95%] | Đóng góp |
+|---|---|---|
+| 1. Box GT + chiều cao thật của chính xe đó (oracle) | **0,0139** [0,0127; 0,0153] | Sàn sai số |
+| 2. + chiều cao trung vị theo lớp GT | 0,0666 [0,0648; 0,0685] | **+0,0527** |
+| 3. + lớp từ detector | 0,0683 [0,0662; 0,0705] | +0,0017 |
+| 4. + box YOLO (trên 3.002 vật ghép được) | 0,0831 [0,0800; 0,0866] | +0,0142 (ghép cặp) |
+
+![Ngân sách sai số](../outputs/20261030T104634Z_v4_figures/fig_error_budget.png){width=80%}
+
+⇒ **Nguồn sai lớn nhất là chiều cao khác nhau giữa các xe trong cùng lớp**, không phải sai lớp. Nếu biết đúng chiều cao từng xe, công thức tam giác đồng dạng chỉ sai ~1,4%.
+
+**Sai lệch chọn mẫu:** AbsRel chỉ tính trên vật YOLO bắt được. Recall trên Val là 0,82 (Car 0,94, Cyclist 0,33), nên 18% vật không có trong các số trên.
+
+## 5.3 Repeatability: đo lại có ra cùng kết quả không?
+
+**R1, chạy lại code** (`outputs/20261030T094814Z_audit_repeatability`, `20261030T094846Z_ablation_val`): fit V2 2 lần cho byte giống hệt nhau. Các phương pháp hình học và cả DisNet đều chênh **0,0** so với kết quả cũ.
+
+**R2, cần bao nhiêu vật để hiệu chỉnh?** N = 1 chính là cách hiệu chỉnh của paper. Lặp 500 lần, chấm trên Val:
+
+| Mốc | AbsRel, N = 1 [2,5%; 97,5%] | AbsRel, toàn bộ | N nhỏ nhất đạt CV < 2%: Car / Van / Truck / Ped / Cyc / Tram |
+|---|---|---|---|
+| Mặt gần | 0,110 [0,083; 0,194] | **0,0831** | 30 / 300 / 300 / 30 / 30 / 30 |
+| Tâm | 0,115 [0,081; 0,208] | 0,0822 | 100 / 300 / không đạt / 30 / 30 / 100 |
+
+⇒ Hiệu chỉnh từ 1 vật có thể làm AbsRel xấu tới 0,194. **Lấy trung vị trên vài chục tới vài trăm vật là đủ**, và mốc mặt gần cần ít vật hơn hoặc bằng mốc tâm ở mọi lớp.
+
+![AbsRel theo N](../outputs/20261030T094814Z_audit_repeatability/fig_r2_absrel_vs_N.png){width=75%}
+
+**R3, đổi ngày ghi hình** (H theo mặt gần, % lệch so với D1):
+
+| Lớp | D1 (n) | D2 (n) | D4 (n) |
+|---|---|---|---|
+| Car | 1,541 (13.656) | 1,523, −1,2% (426) | 1,519, −1,4% (1.114) |
+| Pedestrian | 1,716 (1.178) | 1,806, +5,2% (1.574) | — |
+| Cyclist | 1,761 (741) | 1,743, −1,0% (288) | — |
+| Van | 2,072 (1.023) | 1,883, −9,1% (**23**) | 2,534, +22,3% (188) |
+| Truck | 2,917 (673) | — | 4,068, +39,5% (**49**) |
+
+⇒ Car ổn định. Van và Truck lệch lớn nhưng có ít mẫu ngoài D1 và hình dạng đa dạng, nên chưa xác định được nguyên nhân. Hạn chế: mỗi ngày gắn với một calib, nên không tách được yếu tố camera và cảnh.
+
+![H theo ngày](../outputs/20261030T094814Z_audit_repeatability/fig_r3_H_per_day.png){width=85%}
+
+**R4, cùng 1 xe qua nhiều frame** (KITTI Tracking, `e = log(Ẑ/Z)` theo track, mốc mặt gần):
+
+| Phương pháp | Box | Track | Bias | σ giữa các xe | σ trong 1 xe | ICC | RC |
+|---|---|---:|---:|---:|---:|---:|---:|
+| V2-asis | GT | 561 | +0,069 | 0,093 | 0,038 | 0,86 | 0,104 |
+| V2-asis | YOLO | 469 | +0,111 | 0,107 | 0,054 | 0,79 | 0,151 |
+| **V2-M** | GT | 561 | −0,007 | 0,086 | 0,038 | 0,84 | 0,104 |
+| **V2-M** | YOLO | 469 | +0,029 | 0,106 | 0,052 | 0,81 | **0,144** |
+
+RC = 2,77·σ_trong: 2 lần đo cùng 1 xe có thể lệch tới khoảng 14% với box YOLO.
+
+⇒ **Tách rõ accuracy và repeatability:** đổi V2-asis sang V2-M sửa bias (+0,111 → +0,029) mà gần như không đổi độ lặp lại (đúng kỳ vọng, vì chỉ đổi 1 hệ số nhân). ICC ≈ 0,8 nghĩa là phần lớn phương sai sai số là **lệch ổn định theo từng xe**, nên làm mượt theo thời gian sẽ giảm giật nhưng không sửa được phần này.
+
+Hạn chế: R4 có cả 0018 và 0019, là các chuỗi trùng ảnh với ngày Test (§5.6). Chỉ có phương pháp hình học được chấm trên chúng và không có lựa chọn nào dựa vào đó.
+
+**R5, box lệch vài pixel:** ±1 px làm Z đổi 1,60%, ±2 px đổi 3,21% (V2-M, Val). Theo khoảng cách ở ±1 px: 0,99% (0–20 m), 2,46% (20–40 m), 2,99% (40–60 m), 3,10% (> 60 m).
+
+## 5.4 TTC khi đổi mốc
+
+Tính lại GT TTC cho cả 2 mốc (`outputs/20261030T094659Z_audit_accuracy`, mục `a5`). Sai số có dấu trung bình = dự đoán − GT:
+
+| Box | Dự đoán | So với TTC tới tâm | So với TTC tới mặt gần |
+|---|---|---:|---:|
+| GT | scale-change | −0,236 s | **+0,061 s** |
+| GT | dist-diff, V2-asis | −0,229 s | +0,070 s |
+| YOLO | scale-change | +0,081 s | **+0,404 s** |
+
+Lệch thời gian tương ứng với khoảng cách tâm–mặt gần: 0,304 s (GT), 0,329 s (YOLO).
+
+![Sai số có dấu của TTC theo mốc](../outputs/20261030T104634Z_v4_figures/fig_ttc_reference.png){width=70%}
+
+- **Với box GT:** giả thuyết đúng. Scale-change đo tới mặt nhìn thấy, sai lệch −0,236 s so với tâm thu về +0,061 s so với mặt gần. Số TTC 0,365 s ở §4.2 đã chứa lệch hệ thống này do chấm theo tâm.
+- **Với box YOLO:** so với mốc va chạm, trung bình dự đoán **muộn hơn +0,40 s**. Sai số này có đuôi dài: trên 3 chuỗi phụ, trung bình là +0,289 s nhưng trung vị chỉ +0,084 s.
+- **Luận điểm "H triệt tiêu" (§4.2) vẫn đúng:** trên 3 chuỗi phụ, scale-change có MAE 1,424 s (V2-M) và 1,438 s (V2-asis), khác nhau rất ít vì H chỉ tham gia ở điều kiện lọc tốc độ. Nhưng cách viết ở §4.2 và tóm tắt là chưa đủ: H không ảnh hưởng TTC, **nhưng chọn mốc GT thì có**.
+
+## 5.5 Mô hình theo paper: chọn trên Val
+
+**Tất cả các dòng** dùng cùng 3.002 vật. Hyperparameter chọn trên holdout. Fit trên Train-trừ-holdout (`outputs/20261030T100556Z_select_on_val`).
+
+| Tên | Thay đổi | AbsRel YOLO [CI 95%] | Δ so với V2-M [CI] | AbsRel GT box |
+|---|---|---|---|---|
+| V2-asis | Đang chạy, mốc tâm | 0,1210 [0,1169; 0,1249] | +0,0378 | 0,0918 |
+| **V2-M** | H fit theo mặt gần | **0,0831** [0,0800; 0,0866] | — | 0,0669 |
+| G | `f·H/h + d` | 0,0842 [0,0810; 0,0877] | +0,0010 | 0,0674 |
+| P0 | Đúng cấu hình paper: SVR, target Z, có vị trí | 0,0888 [0,0845; 0,0934] | +0,0056 | **0,0557** |
+| P1 | P0 bỏ vị trí | 0,0818 [0,0788; 0,0853] | −0,0013 [−0,0024; −0,0002] | 0,0610 |
+| **S1 (CAND)** | SVR học `log(Z/Z_G)`, 3 feature chuẩn hoá theo tiêu cự | 0,0821 [0,0790; 0,0854] | −0,0010 [−0,0020; −0,0001] | 0,0609 |
+| S2 | S1 + lớp detector | 0,0836 [0,0803; 0,0871] | +0,0005 | 0,0597 |
+| S3 | S2 + vị trí | 0,1453 [0,1387; 0,1522] | +0,0622 | 0,1100 |
+| S1 fit box YOLO | Fit trên box YOLO | 0,0888 [0,0857; 0,0920] | +0,0057 | — |
+| C | V2-M + siết box bằng contour của paper | 0,1239 [0,1177; 0,1303] | +0,0408 | — |
+| B2 / B2e | DisNet 3 seed / ensemble, fit theo mặt gần | 0,0889 / 0,0861 | +0,0058 / +0,0030 | 0,0805 / 0,0789 |
+
+![Ablation trên Val](../outputs/20261030T104634Z_v4_figures/fig_val_ablation.png){width=90%}
+
+**Đọc bảng:**
+
+- **CAND = S1** theo quy tắc chọn đã viết sẵn: P1 thấp nhất (0,08185), S1 (0,08211) nằm trong biên 0,0005 và ít feature hơn. Cả hai chỉ hơn V2-M ~0,001, thấp xa ngưỡng G2 là 0,005.
+- **Feature vị trí kém bền:** S3 đạt 0,0450 trên holdout (cùng ngày với fit) nhưng 0,1453 trên Val (ngày khác). P0 có AbsRel GT box tốt nhất (0,0557) nhưng tụt còn 0,0888 với box YOLO.
+- **Contour của paper làm xấu:** đổi 98,8% số box, thu chiều cao trung bình 4,3%, làm hỏng hiệu chỉnh.
+- **Giả thuyết cơ chế bị bác:** kỳ vọng `w/h` giúp nhóm bị che và sai lớp, nhưng số đo ngược lại: bị che 0,110 (S1) so với 0,108 (V2-M); Van 0,197 so với 0,167; sai lớp 0,158 so với 0,136.
+- **DisNet không còn đứng đầu** khi chấm theo mặt gần: ensemble 0,0861 so với V2-M 0,0831. Theo mốc tâm, ensemble vẫn tốt nhất (0,0780 so với V2 0,0822).
+
+**Hạn chế về lưới hyperparameter:** với mốc mặt gần, mọi model đều chọn C = 100 (biên lưới), S1–S3 chọn ε = 0,01 (biên lưới), nên lưới có thể hẹp. Lưới không được nới vì plan đã chốt. S1 có 13.057 support vector, cho thấy model giữ lại phần lớn dữ liệu fit.
+
+**Lặp lại của CAND:** ±1 px đổi Z 1,62% (V2-M 1,60%). Fit lại 5 lần trên 80% cụm: AbsRel 0,0822 ± 0,0003.
+
+## 5.6 So sánh cuối: thay đổi kế hoạch trước khi chấm
+
+**Plan ban đầu:** chấm chính trên các chuỗi KITTI Tracking độc lập với Object Train/Val.
+
+**Phát hiện khi chạy `13_independence_tracking.py`:** chỉ 0018 và 0019 không trùng ảnh với Train/Val. Nhưng chúng dùng cùng calib với ngày Test D3, và **66% / 60% số frame gần trùng ảnh Test** (kiểm bằng hash đã lưu, không đọc ảnh hay nhãn Test). Chấm phương pháp học trên chúng tương đương mở Test lần 3, trái quyết định đã chốt.
+
+**Amendment, ghi trong `protocols/protocol_v4.json` trước khi chấm phương pháp học** (commit `61a6402`):
+
+| Cổng | Nguồn |
+|---|---|
+| G1, G2, G3 | **LODO** (chứng cứ chính): fit trên 2 ngày, chấm ngày còn lại, D1/D2/D4. G1, G2 dùng gộp 3 fold, bootstrap theo cụm ảnh gần trùng, n = 10.000 |
+| G4, G5 | Chuỗi Tracking 0016, 0017, 0020 (7.311 vật đủ điều kiện, 5.185 vật sau ghép box YOLO): không trùng Train (0,000), không trùng D3 (0,000) |
+| G6 | Đo latency trực tiếp |
+
+0018 và 0019 **không được chấm** với phương pháp học; code có assert.
+
+**Hạn chế:** cả 3 chuỗi phụ trùng ảnh với Val 73–91%, và Val từng dùng để chọn CAND. Fold D2, D4 của LODO cũng vậy. Do đó đây là bằng chứng về độ bền, **không phải một tập test sạch**. KITTI hiện không còn dữ liệu sạch hoàn toàn cho module này.
+
+Kiểm tra dHash có năng lực phát hiện: ảnh làm mờ vẫn nằm trong ngưỡng 100%, cặp ngẫu nhiên chỉ 0,1%.
+
+## 5.7 Kết quả theo cổng đã khoá
+
+**LODO** (mốc mặt gần, box YOLO; `outputs/20261030T104002Z_lodo`):
+
+| Fold | Fit trên | n | V2-asis* | **V2-M** | G | CAND | Δ CAND − V2-M [CI] |
+|---|---|---:|---:|---:|---:|---:|---|
+| D1 | D2 + D4 (1.053 frame) | 15.970 | 0,1478 | **0,0993** | 0,1012 | 0,1025 | +0,0033 [+0,0026; +0,0039] |
+| D2 | D1 + D4 (6.039 frame) | 1.761 | 0,0987 | **0,0788** | 0,0792 | 0,0797 | +0,0009 [−0,0001; +0,0019] |
+| D4 | D1 + D2 (6.500 frame) | 1.241 | 0,1525 | 0,0892 | 0,0904 | **0,0849** | −0,0043 [−0,0060; −0,0026] |
+| **Gộp** | — | 18.972 | — | — | — | — | **+0,0026 [+0,0017; +0,0034]** |
+
+\*V2-asis không fit lại; H_eff của nó fit từ D1 nên fold D1 của nó không phải đánh giá ngoài mẫu. Fold D1 bỏ 137 vật vì lớp không có trong D2 + D4.
+
+![LODO](../outputs/20261030T104634Z_v4_figures/fig_lodo.png){width=90%}
+
+**Cổng quyết định** (`outputs/20261030T104037Z_confirm`):
+
+| Cổng | Điều kiện | Số đo | Kết quả |
+|---|---|---|---|
+| G1 Cải thiện | CI của Δ < 0 | [+0,0017; +0,0034] | **FAIL** |
+| G2 Đủ lớn | Δ ≤ −0,005 | +0,0026 | **FAIL** |
+| G3 Bền | Thắng ≥ 2/3 fold | 1/3 (chỉ D4) | **FAIL** |
+| G4 Lặp lại | RC CAND ≤ 1,1 × RC V2-M | 0,1479 so với 1,1 × 0,1383 | PASS |
+| G5 TTC | MAE dist-diff ≤ V2-M + 0,05 s, trên 2.277 frame chung | 1,493 so với 1,382 + 0,05 | **FAIL** |
+| G6 Chi phí | p95 ≤ 1 ms/vật | 0,96 ms, 13.057 SV, 419 KB | PASS |
+
+**Quyết định theo quy tắc: V2-M.** G cũng không thay được V2-M: G − V2-M gộp LODO = +0,0017 [+0,0015; +0,0020].
+
+**Số phụ trên 3 chuỗi Tracking** (chỉ mô tả, bootstrap theo track, n = 5.185, 115 track):
+
+| Phương pháp | Mặt gần: AbsRel [CI] | Bias | MAE (m) | Tâm: AbsRel [CI] |
+|---|---|---|---|---|
+| B1 | 0,0856 [0,0719; 0,1011] | +0,024 | 1,63 | 0,0979 [0,0808; 0,1149] |
+| V2-asis | 0,1445 [0,1148; 0,1790] | +0,122 | 2,73 | 0,0866 [0,0657; 0,1123] |
+| **V2-M** | 0,0886 [0,0718; 0,1092] | +0,035 | 1,66 | 0,0866 [0,0657; 0,1123] |
+| G | 0,0897 [0,0741; 0,1086] | +0,034 | 1,66 | 0,0851 [0,0700; 0,1030] |
+| CAND | 0,0899 [0,0715; 0,1119] | +0,038 | 1,69 | 0,0855 [0,0681; 0,1066] |
+
+Δ V2-M − V2-asis (mặt gần) = **−0,0559 [−0,0742; −0,0387]**. Lưu ý B1 ngang V2-M (0,0856 so với 0,0886) vì chiều cao "sách giáo khoa" gần chiều cao thật; đây là thêm một dấu hiệu rằng lỗi cũ do mốc đo.
+
+**Theo mốc tâm:** CAND tốt hơn V2 trên LODO (thắng 2/3 fold với box YOLO, 3/3 với box GT), G cũng tốt hơn nhờ mô tả đúng phần bù `d`. Mốc tâm không phải kết luận chính, và các so sánh này chỉ mang tính mô tả.
+
+**Vì sao SVR không thắng (Speculation, chưa kiểm):** nguồn sai chính là chiều cao từng xe (§5.2), trong khi hình dạng box 2D có thể ít mang thông tin về chiều cao thật, nhất là khi box YOLO nhiễu, và `w/h` cũng đổi theo hướng xe. Hướng đáng thử: phân loại kiểu xe chi tiết hơn để chọn H.
+
+## 5.8 Đổi camera (CARLA, chỉ mô tả)
+
+Fit trên KITTI, chấm theo từng camera, GT `gt_nearest_m` (`outputs/20261030T104117Z_carla_exploratory`). Dữ liệu này đã dùng nhiều lần trong dự án cũ và là ảnh giả lập, nên **không phải bằng chứng xác nhận**.
+
+![CARLA theo camera](../outputs/20261030T104634Z_v4_figures/fig_carla_cameras.png){width=95%}
+
+- Không phương pháp nào thắng ở mọi camera.
+- Tập `carla_rows_test`, box GT: V2-M thắng cả 4 camera (0,0614–0,0813), tốt hơn CAND (0,0895–0,1010).
+- Tập `carla_rows_dev`, box YOLO: CAND thắng cả 4 camera (0,0864–0,0937 so với V2-M 0,1025–0,1129). Hai mẫu ngược chiều này nghĩa là chưa kết luận được SVR kém hay tốt khi đổi camera.
+- Camera góc rộng `wide_b`, box YOLO: mọi phương pháp đều kém (V2-asis 0,1821, V2-M 0,1842, G 0,2076, CAND 0,2164).
+
+**Không kết luận gì cho A73**: khoảng cách tuyệt đối trên A73 vẫn chưa được kiểm trên dữ liệu thật có GT.
+
+## 5.9 Áp vào pipeline: đánh đổi cần bạn quyết định
+
+Nhánh `exp/range-v4` trong `ADAS_Pipeline_v1` (commit `00f1f83`) chỉ đổi `range.priors_json`. **Chưa merge, chưa push; `master` vẫn ở `7ea810c`.** Detector D1 dùng lại cache track của E1; chấm lại với prior cũ khớp đúng E1 (TTC MAE 1,0746). Test của pipeline: `13 passed`. Kết quả ở `ADAS_Pipeline_v1/outputs/20261030T104806Z_e1near`.
+
+**Khoảng cách và TTC** (D1, 16 chuỗi, bỏ 0018 và 0019; 14.313 dòng ghép được):
+
+| Chỉ số | Prior cũ (H_eff) | Prior mới (V2-M) |
+|---|---:|---:|
+| AbsRel so với mặt gần | 0,153 | **0,089** |
+| AbsRel so với tâm | **0,085** | 0,091 |
+| Bias so với mặt gần | +0,133 (+2,51 m) | **+0,033 (+0,22 m)** |
+| MAE so với mặt gần | 3,08 m | **1,81 m** |
+| TTC MAE so với mặt gần | 0,932 s | 0,920 s |
+| TTC trung vị sai số tuyệt đối | 0,265 s | 0,264 s |
+| TTC sai số có dấu trung bình | +0,350 s | +0,337 s |
+
+**FCW** (hành lang cố định mặc định, so với GT TTC tới mặt gần):
+
+| Tập | Chỉ số | Prior cũ | Prior mới |
+|---|---|---:|---:|
+| 16 chuỗi | Precision / Recall | **0,706** / 0,713 | 0,659 / **0,750** |
+| 16 chuỗi | Cảnh báo sai / phút | **3,73** | 4,89 |
+| 18 chuỗi | Precision / Recall | **0,676** / 0,713 | 0,624 / **0,754** |
+| 18 chuỗi | Cảnh báo sai / phút | **5,22** | 6,96 |
+
+⇒ **Khoảng cách tốt hơn rõ, TTC gần như không đổi, nhưng FCW đổi theo hướng tăng recall và tăng cảnh báo sai.** TTC không đổi nên phần lớn khác biệt FCW được giả định đến từ `lateral_m = (u−cx)·Z/fx`: Z nhỏ hơn làm vị trí ngang thu lại, nên nhiều xe hơn lọt vào hành lang. Giả định này chưa được tách riêng để kiểm. Bề rộng hành lang vốn chọn theo Z cũ, nên muốn so công bằng phải chỉnh lại trên tập riêng; việc đó **chưa làm**.
+
+**Logic khác đang dùng Z tuyệt đối:** chọn xe dẫn đầu, luật cut-in, THW (`z_m/v`, sẽ ngắn hơn) và overlay.
+
+**Chưa chạy:** lane gate (cờ làn trong cache đã cũ với Z mới), chính sách lead-only và cut-in, THW, app Android (E2).
+
+**Đề xuất:** dùng V2-M cho khoảng cách. **Chưa nên merge** vào pipeline trước khi chỉnh lại hành lang và chạy lại các phần trên.
+
+## 5.10 Trả lời câu hỏi phản biện
+
+| Câu hỏi của hội đồng | Trả lời |
+|---|---|
+| V2 sửa lỗi nào? | Lỗi lệch mốc giữa công thức và nhãn tâm xe. Bản trước giải thích sai là phối cảnh, nay đã đính chính (§3.3, §5.2) |
+| Có ý nghĩa thống kê không? | V2-M − V2-asis (mặt gần): −0,0559 [−0,0742; −0,0387] trên 3 chuỗi phụ. CAND − V2-M: LODO +0,0026 [+0,0017; +0,0034], tức SVR xấu hơn |
+| Failure phân nhóm thế nào? | Ngân sách lỗi: chiều cao theo xe +0,0527, box YOLO +0,0142, lớp +0,0017 (§5.2) |
+| Có kết quả âm không? | Có: SVR, contour, feature vị trí, G đều không qua; giữ nguyên trong báo cáo |
+| Khả thi không? | V2-M chỉ là 6 số, không thêm chi phí. CAND 0,96 ms/vật p95, 419 KB, 13.057 SV (i5-14400F) |
+| Có rò rỉ Test không? | Không đọc nhãn hay ảnh D3. Phát hiện 0018, 0019 trùng ảnh D3 và loại trước khi chấm phương pháp học (§5.6) |
+
+## 5.11 Hạn chế
+
+1. **Không còn tập test sạch.** LODO và 3 chuỗi phụ đều dính ảnh đã dùng để chọn CAND. Mức bằng chứng tối đa là Moderate.
+2. **Fold D1 fit trên ít dữ liệu** (1.053 frame) và chiếm phần lớn số gộp (15.970 / 18.972 vật), nên kết quả gộp phản ánh chủ yếu fold này.
+3. **Lưới SVR chạm biên** (§5.5); chưa loại trừ được SVR tốt hơn ở lưới rộng hơn.
+4. **Một ngày gắn với một calib**, nên R3 không tách được nguyên nhân. Van, Truck có rất ít mẫu ngoài D1.
+5. **Z_near phụ thuộc nhãn `l, w, ry`**; sai số nhãn truyền sang, dù AbsRel oracle 0,0139 cho thấy mức này nhỏ.
+6. **Vẫn chưa kiểm trên A73.** Đổi sang mốc mặt gần không giải quyết phụ thuộc camera.
+7. Số Test 0,0781 (§3.5) đo **theo mốc tâm** và không tính lại theo mặt gần, vì tính lại là mở Test lần 3.
+8. **FCW trên D1 chưa chỉnh lại hành lang** cho Z mới (§5.9).
+
+## 5.12 Tái lập
+
+```bash
+cd Distance_TTC_v2
+PV=/d/adas_work/.venv_paper/Scripts/python.exe    # sklearn, không ultralytics
+PT=/d/adas_work/.venv/Scripts/python.exe          # torch CUDA, không sklearn
+$PT scripts/10_audit_repeatability.py
+$PT scripts/11_audit_accuracy.py
+$PT scripts/12b_disnet_reference.py
+$PV scripts/12_select_on_val.py --lock-protocol
+$PV scripts/13_independence_tracking.py
+$PV scripts/15_lodo.py
+$PV scripts/14_confirm.py     # cần protocol đã commit; chạy lại cần --rerun-reason
+$PV scripts/16_carla_exploratory.py
+$PT scripts/17_v4_figures.py
+```
+
+Protocol khoá ở commit `61a6402`, trước khi chấm phương pháp học trên Tracking và LODO. Bảng đầy đủ: `outputs/20261030T104634Z_v4_figures/tables_v4.md`.
+
+---
+
 # Bảng tự đánh giá Task 2
 
 | Hạng mục | Trạng thái | Bằng chứng |
@@ -414,7 +761,7 @@ Ma trận nhầm lẫn (hàng = GT, cột = dự đoán; dist-diff prior V2):
 | Gap Analysis | Xong | §2.3 |
 | Proposed V1 chạy xong | Xong (không cải thiện — đã phân tích) | §3.1–3.2 |
 | Failure case analysis | Xong (phân nhóm định lượng, ví dụ ngẫu nhiên) | §3.2, §3.6; `outputs/20261028T060237Z_failure_cases/` |
-| V2 (và các bản tiếp theo) | Xong: V2 giữ, V3 thử và loại | §3.3–3.4 |
+| V2 (và các bản tiếp theo) | Xong: V3 thử và loại; V2 đính chính thành V2-M; SVR thử và loại | §3.3–3.4, Chương V |
 | Bảng ablation tổng hợp | Xong (Val + Test lần 2, CI; Test lần 1 để đối chiếu) | §3.5 |
 | Đánh giá latency/model size | Xong (RTX 5060 Ti + CPU) | §4.5; `latency.json` |
 | Slide 18–25 trang | Chưa làm | — |
