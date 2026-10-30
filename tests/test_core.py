@@ -71,21 +71,18 @@ def test_levels_and_receding():
     assert o["level"] == 2
 
 
-def test_corridor_lateral_offset_by_class():
+def test_lateral_uses_its_own_prior_and_range_keeps_near():
     from adas.corridor import EgoCorridor
+    from adas.range_ttc import RangeTTC, load_priors
 
-    cfg = json.loads(json.dumps(CFG))
-    cfg["range"]["class_to_prior"] = {"car": "Car", "bicycle": "Cyclist"}
-    cfg["corridor"]["lateral_offset_m"] = {"Car": 2.0}
-    ec = EgoCorridor(cfg, fx=700.0, cx=640.0)
-    objs = [
-        {"box": [690, 500, 730, 600], "z_m": 18.0, "cls": "car"},
-        {"box": [690, 500, 730, 600], "z_m": 18.0, "cls": "bicycle"},
-    ]
-    ec.tag(objs, None)
-    assert objs[0]["lateral_m"] == pytest.approx(70 * 20.0 / 700)  # 2.0 m, outside 1.75
-    assert objs[1]["lateral_m"] == pytest.approx(70 * 18.0 / 700)  # no offset: 1.8 m
-    assert objs[0]["in_path"] is False
+    near, lat = load_priors(CFG), load_priors(CFG, "lateral_priors_json")
+    assert lat["car"] > near["car"]
+    o = {"track_id": 1, "cls": "car", "box": [690, 500, 730, 600]}
+    RangeTTC(CFG, 700.0).update(0, [o])
+    assert o["z_m"] == pytest.approx(700.0 * near["car"] / 100)
+    assert o["z_lat_m"] == pytest.approx(700.0 * lat["car"] / 100)
+    EgoCorridor(CFG, fx=700.0, cx=640.0).tag([o], None)
+    assert o["lateral_m"] == pytest.approx(70 * o["z_lat_m"] / 700)
 
 
 def test_corridor_fixed_and_lane():

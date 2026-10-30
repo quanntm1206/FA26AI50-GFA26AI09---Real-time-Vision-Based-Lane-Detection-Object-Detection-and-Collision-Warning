@@ -51,7 +51,9 @@ def detections(cfg, m, dcfg, priors, seq, cache_csv, p2):
         ignore_index=True,
     )
     d["level"] = T.warning_level(d["ttc_sc"], dcfg["ttc"])
-    d["lateral_m"] = (0.5 * (d["x1"] + d["x2"]) - cx) * d["z_hat"] / fx
+    lat_path = cfg["range"].get("lateral_priors_json") or cfg["range"]["priors_json"]
+    z_lat = fy * d["cls"].map(m.load_priors(dcfg, lat_path)) / d["h_px"]
+    d["lateral_m"] = (0.5 * (d["x1"] + d["x2"]) - cx) * z_lat / fx
     d["in_path"] = d["lateral_m"].abs() <= cfg["corridor"]["half_width_m"]
     tr = CutInTracker(cfg)  # online, frame by frame, exactly as in the pipeline
     flags = {}
