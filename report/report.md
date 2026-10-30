@@ -420,7 +420,7 @@ Ma trận nhầm lẫn (hàng = GT, cột = dự đoán; dist-diff prior V2):
 | V2 có chính xác không? | Đúng với mốc tâm xe, **sai với mốc va chạm**: báo xa hơn, bias log +0,111 trên Tracking (box YOLO) | Moderate |
 | Giải thích cũ của V2 có đúng không? | **Không**, lỗi là lệch mốc đo, không phải phối cảnh | Moderate |
 | SVR theo paper có tốt hơn không? | **Không**: 4/6 cổng FAIL | Moderate |
-| Nên dùng gì? | **V2-M**: `Z = f·H/h`, H fit theo mặt gần nhất; có đánh đổi ở FCW (§5.9) | Moderate |
+| Nên dùng gì? | **V2-M**: `Z = f·H/h`, H fit theo mặt gần nhất; pipeline dùng prior cũ cho vị trí ngang để giữ FCW (§5.10) | Moderate |
 
 **Phạm vi:** Test (ngày D3) **không được đọc nhãn hay ảnh** trong toàn bộ chương này. Mỗi script loại 2.749 nhãn của 358 frame D3 ngay sau khi nạp và có assert. Kết luận chỉ áp dụng cho camera kiểu KITTI.
 
@@ -696,7 +696,7 @@ Nhánh `exp/range-v4` trong `ADAS_Pipeline_v1` (commit `00f1f83`) chỉ đổi `
 | 18 chuỗi | Precision / Recall | **0,676** / 0,713 | 0,624 / **0,754** |
 | 18 chuỗi | Cảnh báo sai / phút | **5,22** | 6,96 |
 
-⇒ **Khoảng cách tốt hơn rõ, TTC gần như không đổi, nhưng FCW đổi theo hướng tăng recall và tăng cảnh báo sai.** TTC không đổi nên phần lớn khác biệt FCW được giả định đến từ `lateral_m = (u−cx)·Z/fx`: Z nhỏ hơn làm vị trí ngang thu lại, nên nhiều xe hơn lọt vào hành lang. Giả định này chưa được tách riêng để kiểm. Phần này đã được kiểm ở §5.10.
+⇒ **Khoảng cách tốt hơn rõ, TTC gần như không đổi, nhưng FCW đổi theo hướng tăng recall và tăng cảnh báo sai.** TTC không đổi nên phần lớn khác biệt FCW được giả định đến từ `lateral_m = (u−cx)·Z/fx`: Z nhỏ hơn làm vị trí ngang thu lại, nên nhiều xe hơn lọt vào hành lang. Giả định này được kiểm ở §5.10.
 
 ## 5.10 Chỉnh hành lang với prior mới (E1c)
 
