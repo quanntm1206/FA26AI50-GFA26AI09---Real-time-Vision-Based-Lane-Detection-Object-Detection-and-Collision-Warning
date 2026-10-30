@@ -14,6 +14,7 @@ log "W2 chain not running -> E5 starts"
 [ -x $PX ] || bash $E5/make_export_venv.sh 2>&1 | tail -n 5 | tee -a $L
 $P e5.py preflight > /dev/null 2>&1; log "preflight written"
 [ -f /mnt/d/FA26AI71_d4/out/E5_CURRENT ] || $P e5.py lock 2>&1 | tail -n 1 | tee -a $L
+[ -f /mnt/d/FA26AI71_d4/out/E5_CURRENT ] || { log "STOP: lock failed (needs w2_decision.json with r5_verdict)"; exit 1; }
 OUT=$(cat /mnt/d/FA26AI71_d4/out/E5_CURRENT)
 cp -n /mnt/d/FA26AI71_d4/out/e5_preflight_latest.json $OUT/preflight.json
 mkdir -p $OUT/scripts && cp -u $E5/*.py $E5/*.sh $OUT/scripts/
@@ -43,7 +44,7 @@ for R in D-a D-b D-c D-d; do
   $P e5.py info $R 2>&1 | tail -n 1 | tee -a $L
   $P e5.py onnx $R 2>&1 | grep -E "DEVIATION|Error" | tee -a $L
   $PX e5.py tflite $R 2>&1 | tee -a $OUT/${R}_tflite_export.log | grep -E "DEVIATION|Error" | tee -a $L
-  $PX e5.py val_tflite $R 2>&1 | grep -E "tflite 7c|DEVIATION" | tee -a $L
+  $PX e5.py val_tflite $R 2>&1 | grep -E "tflite mAP50|DEVIATION" | tee -a $L
 done
 bash $E5/run_lane.sh 2>&1 | tee -a $L
 $P e5.py package 2>&1 | tail -n 1 | tee -a $L

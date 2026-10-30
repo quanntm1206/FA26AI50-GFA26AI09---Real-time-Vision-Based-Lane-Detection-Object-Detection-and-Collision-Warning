@@ -2,7 +2,8 @@
 Train/ONNX in the main venv (ultralytics 8.4.171); TFLite fp16 export + TFLite val in a separate export venv
 (ultralytics 8.4.82, the last release whose format='tflite' is the onnx2tf path that writes *_float16.tflite; 8.4.83+
 redirects tflite to LiteRT, which has no FP16). Every step is skip-if-done, so `run_e5.sh` can simply be re-run.
-  python e5.py preflight|lock|sanity|overlap|train RUN|val RUN|onnx RUN|tflite RUN|val_tflite RUN|info RUN|package"""
+The class set follows the R5 verdict in w2_decision.json and is frozen in plan_locked.json by `lock`.
+  python e5.py preflight|lock [--dry [decision.json]]|sanity|overlap|train RUN|val RUN|onnx RUN|tflite RUN|val_tflite RUN|info RUN|package"""
 import hashlib, json, os, platform, shutil, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -17,7 +18,9 @@ D1 = D / "d1_rfs_best.pt"
 WEIGHTS = HOME / "e5_weights"
 X = Path("/mnt/e/wt_e5/Phân chia/Integration_Triet_Khang")
 POINTER = D / "out/E5_CURRENT"
+DECISION = D / "w2_decision.json"
 SEVEN = [0, 1, 2, 3, 4, 6, 7]
+FIVE = [1, 2, 3, 4, 6]
 NAMES = ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign"]
 G1 = 0.5673
 D1_SANITY = (0.6293, 0.005)
@@ -27,7 +30,7 @@ RECIPE = dict(imgsz=960, epochs=30, batch=16, optimizer="SGD", lr0=0.002, lrf=0.
               warmup_epochs=0.0, warmup_momentum=0.8, warmup_bias_lr=0.1, patience=0, close_mosaic=3, mosaic=1.0, mixup=0.0,
               copy_paste=0.0, fliplr=0.5, flipud=0.0, scale=0.5, translate=0.1, degrees=0.0, shear=0.0, perspective=0.0,
               hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, erasing=0.4, auto_augment="randaugment", amp=True, deterministic=True,
-              cos_lr=False, nbs=64, val=True, plots=False, workers=2, classes=SEVEN)
+              cos_lr=False, nbs=64, val=True, plots=False, workers=2)
 RUNS = {"D-a": {"model": "yolo26n.pt", "seed": 17, "data": "bdd"},
         "D-b": {"model": "yolo11n.pt", "seed": 17, "data": "bdd"},
         "D-c": {"model": "WINNER", "seed": 29, "data": "bdd"},
@@ -38,6 +41,18 @@ def out_root() -> Path:
     if not POINTER.exists():
         raise SystemExit("no E5 output dir yet: run `lock` first")
     return Path(POINTER.read_text().strip())
+
+
+def locked() -> dict:
+    return json.loads((out_root() / "plan_locked.json").read_text(encoding="utf-8"))
+
+
+def classes() -> list:
+    return locked()["data"]["train_classes"]
+
+
+def g1() -> float:
+    return locked()["class_set"]["G1_threshold"]
 
 
 def sha256(p: Path) -> str:
@@ -88,33 +103,52 @@ def preflight() -> None:
     jdump(D / "out/e5_preflight_latest.json", pf)
 
 
-def lock() -> None:
+def class_set(decision: Path, measure: bool) -> dict:
+    """R5 verdict (w2_w3_preregistration.md, addendum 2026-10-31) -> class set and G1 threshold. WIN scales G1 by the
+    original ratio 0.5673/0.6293 applied to D1 on the same 5 classes."""
+    if not decision.exists():
+        raise SystemExit(f"no {decision}: finish Part W first")
+    verdict = json.loads(decision.read_text(encoding="utf-8"))["r5_verdict"]["verdict"]
+    if verdict not in ("WIN", "NO-WIN"):
+        raise SystemExit(f"unknown R5 verdict {verdict!r}")
+    out = {"r5_verdict": verdict, "class_set_reason": f"{decision.name} sha256 {sha256(decision)}"}
+    if verdict == "NO-WIN":
+        return {**out, "classes": SEVEN, "G1_threshold": G1, "D1_mAP50_same_classes": D1_SANITY[0], "G3": "report only"}
+    d1_5 = val_pt(D1, FIVE)["mAP50"] if measure else None
+    return {**out, "classes": FIVE, "G1_threshold": d1_5 * G1 / D1_SANITY[0] if measure else None,
+            "D1_mAP50_same_classes": d1_5, "G1_formula": f"D1 5-class mAP50 x {G1}/{D1_SANITY[0]}",
+            "G3": "n/a: pedestrian and bicycle are not in the class set"}
+
+
+def lock(dry: str = "", decision: str = str(DECISION)) -> None:
     date = datetime.now().strftime("%Y%m%d")
     root = D / f"out/E5_m1quan-5060ti_{date}"
-    if POINTER.exists():
+    if POINTER.exists() and not dry:
         raise SystemExit(f"already locked: {POINTER.read_text().strip()}")
-    root.mkdir(parents=True, exist_ok=False)
+    cs = class_set(Path(decision), not dry)
+    cl, thr = cs["classes"], cs["G1_threshold"]
+    n = len(cl)
     plan = {
         "schema": "e5-plan-locked-v1", "locked_utc": datetime.now(timezone.utc).isoformat(),
         "git_commit": sh("git -C /mnt/e/wt_e5 rev-parse HEAD"), "machine": "m1_quan RTX 5060 Ti 16 GB",
         "question": "Can nano detector students trained with the D1 recipe, plus a lower-resolution CLRNet-R18, keep the "
                     "deployment gates?",
-        "gates": {"G1": f"BDD val 10k, 7-class mAP50 of the exported TFLite fp16 at 960x544 >= {G1} (D1 0.6273 - 0.06); "
-                        "winner: both seeds pass",
+        "class_set": cs,
+        "gates": {"G1": f"BDD val 10k, {n}-class mAP50 of the exported TFLite fp16 at 960x544 >= {thr}; winner: both seeds pass",
                   "G2": "measured elsewhere: A73 299-frame held-out (fold B) class accuracy >= 0.805",
-                  "G3": "report only: pedestrian and bicycle AP50 vs D1",
+                  "G3": cs["G3"],
                   "G4": "CULane VAL F1@IoU0.5 >= 0.779 (reference 0.799 - 0.02); CULane test not touched"},
-        "detector_recipe": RECIPE,
+        "detector_recipe": dict(RECIPE, classes=cl),
         "recipe_source": "D1 args.yaml (d1_rfs_s17): lrf 0.1, warmup_epochs 0, close_mosaic 3 instead of the values listed "
                          "in the E5 brief (lrf 0.01, warmup 3, close_mosaic 10); user decision 2026-10-30 before training. "
                          "epochs 30 / patience 0 from the brief. workers 2 because host RAM (WSL 9.9 GB) OOM-killed runs.",
         "data": {"train_list": "bdd100k_det_rfs/train_rfs.txt (78,904 lines, 69,863 unique)", "val": "bdd100k_det_yolo val 10k",
-                 "names": NAMES, "train_classes": SEVEN,
+                 "names": NAMES, "train_classes": cl,
                  "D-d": "BDD RFS + 298 human-labelled A73 frames of fold A x10 (pack d4_pack_v1 images/h), no silver; "
                         "held-out fold B (299 frames, eval_taskC/frames_test_B.txt) = G2 set"},
-        "runs": RUNS, "winner_rule": "D-a vs D-b by BDD val 7-class mAP50 of best.pt at imgsz 960 (val call below)",
-        "val_call": {"split": "val", "imgsz": 960, "rect": True, "conf": 0.001, "iou": 0.7, "classes": SEVEN,
-                     "metric": "mean AP50 over the 7 classes (from per-class AP50)"},
+        "runs": RUNS, "winner_rule": f"D-a vs D-b by BDD val {n}-class mAP50 of best.pt at imgsz 960 (val call below)",
+        "val_call": {"split": "val", "imgsz": 960, "rect": True, "conf": 0.001, "iou": 0.7, "classes": cl,
+                     "metric": f"mean AP50 over the {n} classes (from per-class AP50)"},
         "d1_sanity": {"expected_7c_mAP50": D1_SANITY[0], "tol": D1_SANITY[1]},
         "exports": {"onnx": {"imgsz": EXPORT_HW, "opset": 17, "simplify": True},
                     "tflite_fp16": {"imgsz": EXPORT_HW, "half": True, "tool": "ultralytics 8.4.82 export venv (onnx2tf)"},
@@ -127,6 +161,9 @@ def lock() -> None:
         "policies": {"oom_gpu": "batch 8 + nbs 64, lr unchanged, logged", "oom_ram": "workers 2 -> 1 then resume/finalize",
                      "resume": "from last.pt", "no_test_sets": "no BDD test, no CULane test, no embargo"},
     }
+    if dry:
+        print(json.dumps({k: plan[k] for k in ("class_set", "gates", "winner_rule", "val_call")}, indent=1)); return
+    root.mkdir(parents=True, exist_ok=False)
     p = root / "plan_locked.json"
     jdump(p, plan)
     (root / "plan_locked.json.sha256").write_text(f"{sha256(p)}  plan_locked.json\n", newline="\n")
@@ -135,32 +172,32 @@ def lock() -> None:
 
 
 # ---------------------------------------------------------------- val helpers
-def seven_class(metrics) -> dict:
+def class_map50(metrics, cl: list) -> dict:
     box = metrics.box
     ap50 = {NAMES[int(c)]: float(box.ap50[i]) for i, c in enumerate(box.ap_class_index)}
     ap = {NAMES[int(c)]: float(box.ap[i]) for i, c in enumerate(box.ap_class_index)}
-    s = [NAMES[c] for c in SEVEN]
-    return {"mAP50_7c": sum(ap50.get(n, 0.0) for n in s) / 7, "mAP50_95_7c": sum(ap.get(n, 0.0) for n in s) / 7,
+    s = [NAMES[c] for c in cl]
+    return {"n_classes": len(s), "mAP50": sum(ap50.get(n, 0.0) for n in s) / len(s), "mAP50_95": sum(ap.get(n, 0.0) for n in s) / len(s),
             "AP50_per_class": {n: ap50.get(n) for n in s}, "AP50_95_per_class": {n: ap.get(n) for n in s},
             "ultralytics_map50_all_present": float(box.map50)}
 
 
-def val_pt(weights: Path) -> dict:
+def val_pt(weights: Path, cl: list) -> dict:
     from ultralytics import YOLO
-    m = YOLO(str(weights)).val(data=str(BDD_YAML), split="val", imgsz=960, rect=True, conf=0.001, iou=0.7, classes=SEVEN,
+    m = YOLO(str(weights)).val(data=str(BDD_YAML), split="val", imgsz=960, rect=True, conf=0.001, iou=0.7, classes=cl,
                                batch=16, workers=2, plots=False, verbose=False)
-    return seven_class(m)
+    return class_map50(m, cl)
 
 
 def sanity() -> None:
     p = out_root() / "d1_sanity.json"
     if p.exists():
         print(p.read_text()); return
-    r = val_pt(D1)
+    r = val_pt(D1, SEVEN)   # always the 7 classes of the reference number, whatever the E5 class set is
     r["d1_sha256"] = sha256(D1)
-    r["pass"] = abs(r["mAP50_7c"] - D1_SANITY[0]) <= D1_SANITY[1]
+    r["pass"] = abs(r["mAP50"] - D1_SANITY[0]) <= D1_SANITY[1]
     jdump(p, r)
-    print("D1 sanity 7c mAP50 %.4f expected %.4f +/- %.3f -> %s" % (r["mAP50_7c"], *D1_SANITY, r["pass"]))
+    print("D1 sanity 7c mAP50 %.4f expected %.4f +/- %.3f -> %s" % (r["mAP50"], *D1_SANITY, r["pass"]))
     if not r["pass"]:
         raise SystemExit("D1 sanity check failed: stop E5")
 
@@ -175,9 +212,9 @@ def run_model(run: str) -> str:
 
 
 def winner() -> str:
-    r = {k: json.loads((out_root() / k / "result.json").read_text())["pt"]["mAP50_7c"] for k in ("D-a", "D-b")}
+    r = {k: json.loads((out_root() / k / "result.json").read_text())["pt"]["mAP50"] for k in ("D-a", "D-b")}
     w = max(r, key=r.get)
-    jdump(out_root() / "winner.json", {"by": "BDD val 7-class mAP50 of best.pt @960", "values": r, "winner": w,
+    jdump(out_root() / "winner.json", {"by": f"BDD val {len(classes())}-class mAP50 of best.pt @960", "values": r, "winner": w,
                                        "model": RUNS[w]["model"]})
     return w
 
@@ -218,7 +255,7 @@ def train(run: str) -> None:
     if last.exists():
         YOLO(str(last)).train(resume=True)
     else:
-        args = dict(RECIPE, data=str(data_yaml(run)), seed=RUNS[run]["seed"], project=str(rd), name="train", exist_ok=True)
+        args = dict(RECIPE, classes=classes(), data=str(data_yaml(run)), seed=RUNS[run]["seed"], project=str(rd), name="train", exist_ok=True)
         try:
             YOLO(run_model(run)).train(**args)
         except Exception as e:  # noqa: BLE001
@@ -242,7 +279,7 @@ def smoke() -> None:
         d = out_root() / "smoke" / w.split(".")[0]
         if (d / "ok").exists():
             continue
-        YOLO(str(WEIGHTS / w)).train(**{**RECIPE, "epochs": 1, "fraction": 0.01, "data": str(RFS_YAML), "seed": 17,
+        YOLO(str(WEIGHTS / w)).train(**{**RECIPE, "classes": classes(), "epochs": 1, "fraction": 0.01, "data": str(RFS_YAML), "seed": 17,
                                         "project": str(d), "name": "train", "exist_ok": True})
         assert (d / "train/weights/last.pt").exists()
         (d / "ok").write_text("ok")
@@ -254,12 +291,12 @@ def val(run: str) -> None:
     p = rd / "result.json"
     res = json.loads(p.read_text()) if p.exists() else {}
     if "pt" in res:
-        print(run, "pt", res["pt"]["mAP50_7c"]); return
+        print(run, "pt", res["pt"]["mAP50"]); return
     best = rd / "train/weights/best.pt"
     res.update({"run": run, **json.loads((rd / "train_meta.json").read_text()), "best_pt_sha256": sha256(best),
-                "pt": val_pt(best)})
+                "pt": val_pt(best, classes())})
     jdump(p, res)
-    print(run, "pt 7c mAP50 %.4f" % res["pt"]["mAP50_7c"])
+    print(run, "pt mAP50 %.4f" % res["pt"]["mAP50"])
 
 
 def is_yolo26(run: str) -> bool:
@@ -337,20 +374,21 @@ def val_tflite(run: str) -> None:   # export venv
     rd = out_root() / run
     res = json.loads((rd / "result.json").read_text())
     res.setdefault("tflite", {})
+    cl, thr = classes(), g1()
     for f in sorted(rd.glob("*_float16.tflite")):
         if f.name in res["tflite"]:
             continue
         try:
             m = YOLO(str(f), task="detect").val(data=str(BDD_YAML), split="val", imgsz=EXPORT_HW[1], rect=True, conf=0.001,
-                                                 iou=0.7, classes=SEVEN, batch=1, workers=2, plots=False, verbose=False)
+                                                 iou=0.7, classes=cl, batch=1, workers=2, plots=False, verbose=False)
         except Exception as e:  # noqa: BLE001
             deviation(run, "tflite_val", f"{f.name}: {e!r}"[:500]); continue
-        r = seven_class(m)
+        r = class_map50(m, cl)
         r["note"] = "Ultralytics val of a fixed-shape TFLite model (input 544x960 letterbox); rect requested"
-        r["G1_pass"] = r["mAP50_7c"] >= G1
+        r["G1_pass"] = r["mAP50"] >= thr
         res["tflite"][f.name] = r
         jdump(rd / "result.json", res)
-        print(run, f.name, "tflite 7c mAP50 %.4f G1 %s" % (r["mAP50_7c"], r["G1_pass"]))
+        print(run, f.name, "tflite mAP50 %.4f G1 %s" % (r["mAP50"], r["G1_pass"]))
 
 
 def info(run: str) -> None:
