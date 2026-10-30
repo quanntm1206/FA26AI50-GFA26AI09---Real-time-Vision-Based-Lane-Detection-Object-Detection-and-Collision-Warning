@@ -1,0 +1,143 @@
+[
+ {
+  "claim": "D1 BDD val mAP50, 10 lớp, imgsz 960",
+  "value": 0.5849154459662146,
+  "where": "local_d4",
+  "file": "eval_d4/d1_bdd_val_same_settings.json",
+  "key": [
+   "mAP50"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "D4-7c − D1, AP7 GT4 test fold A",
+  "value": 0.04080733383388696,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_7c_minus_D1",
+   "mean"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "D4-7c − D1, AP7 GT4 test fold B",
+  "value": 0.05295996712517059,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_7c_minus_D1",
+   "mean"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "AP7 D4-7c GT4 fold A",
+  "value": 0.48977140232376265,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_7c",
+   "mean"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "AP7 D4-7c GT4 fold B",
+  "value": 0.4891857469488109,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_7c",
+   "mean"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "AP5 D4-7c GT4 fold A, chỉ bỏ 2 class ở phép chấm",
+  "value": 0.49886718311495365,
+  "where": "local_d4",
+  "file": "d5/ap5_table_v1.json",
+  "key": [
+   "b0_gt4",
+   "A",
+   "D4_7c",
+   "ap5",
+   "mean"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "AP5 D4-7c GT4 fold B, chỉ bỏ 2 class ở phép chấm",
+  "value": 0.5034779340671532,
+  "where": "local_d4",
+  "file": "d5/ap5_table_v1.json",
+  "key": [
+   "b0_gt4",
+   "B",
+   "D4_7c",
+   "ap5",
+   "mean"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "TTC MAE giây, model base, KITTI",
+  "value": 0.9374428490040049,
+  "where": "local_d4",
+  "file": "w0/box_for_ttc_v2.json",
+  "key": [
+   "models",
+   "base",
+   "ttc_mae_s"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "TTC MAE d1 − base, KITTI",
+  "value": 0.07002239396001897,
+  "where": "local_d4",
+  "file": "w0/box_for_ttc_v2.json",
+  "key": [
+   "diff_vs_first",
+   "d1-base",
+   "ttc_mae_s",
+   "mean"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "Latency detector p95 ms, FP16 960, tiền xử lý + model + hậu xử lý",
+  "value": 5.6548310094513,
+  "where": "local_d4",
+  "file": "w4/bench_d1_960_fp16.json",
+  "key": [
+   "total",
+   "p95"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ },
+ {
+  "claim": "Latency detector p95 ms, FP16 1280, tiền xử lý + model + hậu xử lý",
+  "value": 7.560972968349233,
+  "where": "local_d4",
+  "file": "w4/bench_d1_1280_fp16.json",
+  "key": [
+   "total",
+   "p95"
+  ],
+  "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
+ }
+]
