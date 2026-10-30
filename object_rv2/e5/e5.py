@@ -1,0 +1,451 @@
+"""E5: nano detector students for the phone pipeline (Galaxy Tab S9 FE). Pre-registered in plan_locked.json (cmd `lock`).
+Train/ONNX in the main venv (ultralytics 8.4.171); TFLite fp16 export + TFLite val in a separate export venv
+(ultralytics 8.4.82, the last release whose format='tflite' is the onnx2tf path that writes *_float16.tflite; 8.4.83+
+redirects tflite to LiteRT, which has no FP16). Every step is skip-if-done, so `run_e5.sh` can simply be re-run.
+  python e5.py preflight|lock|sanity|overlap|train RUN|val RUN|onnx RUN|tflite RUN|val_tflite RUN|info RUN|package"""
+import hashlib, json, os, platform, shutil, subprocess, sys, time
+from datetime import datetime, timezone
+from pathlib import Path
+
+HOME = Path.home()
+BDD = HOME / "adas_object_work/datasets/bdd100k_det_yolo"
+BDD_YAML = BDD / "data.yaml"
+RFS_YAML = HOME / "adas_object_work/datasets/bdd100k_det_rfs/data.yaml"
+D = Path("/mnt/d/FA26AI71_d4")
+PACK = D / "d4_pack_v1"
+D1 = D / "d1_rfs_best.pt"
+WEIGHTS = HOME / "e5_weights"
+X = Path("/mnt/e/wt_e5/Phân chia/Integration_Triet_Khang")
+POINTER = D / "out/E5_CURRENT"
+SEVEN = [0, 1, 2, 3, 4, 6, 7]
+NAMES = ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle", "traffic light", "traffic sign"]
+G1 = 0.5673
+D1_SANITY = (0.6293, 0.005)
+EXPORT_HW = [544, 960]
+# D1 recipe (args.yaml of d1_rfs_s17, user decision 2026-10-30) with epochs 30 / patience 0 from the E5 brief
+RECIPE = dict(imgsz=960, epochs=30, batch=16, optimizer="SGD", lr0=0.002, lrf=0.1, momentum=0.937, weight_decay=0.0005,
+              warmup_epochs=0.0, warmup_momentum=0.8, warmup_bias_lr=0.1, patience=0, close_mosaic=3, mosaic=1.0, mixup=0.0,
+              copy_paste=0.0, fliplr=0.5, flipud=0.0, scale=0.5, translate=0.1, degrees=0.0, shear=0.0, perspective=0.0,
+              hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, erasing=0.4, auto_augment="randaugment", amp=True, deterministic=True,
+              cos_lr=False, nbs=64, val=True, plots=False, workers=2, classes=SEVEN)
+RUNS = {"D-a": {"model": "yolo26n.pt", "seed": 17, "data": "bdd"},
+        "D-b": {"model": "yolo11n.pt", "seed": 17, "data": "bdd"},
+        "D-c": {"model": "WINNER", "seed": 29, "data": "bdd"},
+        "D-d": {"model": "WINNER", "seed": 17, "data": "bdd+a73_foldA_x10"}}
+
+
+def out_root() -> Path:
+    if not POINTER.exists():
+        raise SystemExit("no E5 output dir yet: run `lock` first")
+    return Path(POINTER.read_text().strip())
+
+
+def sha256(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def jdump(p: Path, obj) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(obj, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def deviation(step: str, kind: str, reason: str, **extra) -> None:
+    p = out_root() / "deviations.json"
+    devs = json.loads(p.read_text()) if p.exists() else []
+    devs.append({"utc": datetime.now(timezone.utc).isoformat(), "step": step, "kind": kind, "reason": reason, **extra})
+    jdump(p, devs)
+    print("DEVIATION", step, kind, reason)
+
+
+def sh(cmd: str) -> str:
+    return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout.strip()
+
+
+# ---------------------------------------------------------------- preflight / lock
+def preflight() -> None:
+    import shutil as su
+    rfs = (HOME / "adas_object_work/datasets/bdd100k_det_rfs/train_rfs.txt").read_text().split()
+    pf = {"utc": datetime.now(timezone.utc).isoformat(), "os": platform.platform(),
+          "gpu": sh("nvidia-smi --query-gpu=name,driver_version,memory.total,memory.used --format=csv,noheader"),
+          "free_gb": {k: round(su.disk_usage(v).free / 1e9, 1) for k, v in
+                      {"D": "/mnt/d", "E": "/mnt/e", "wsl_root": "/"}.items()},
+          "ram": sh("free -g | head -2"),
+          "bdd": {"train_images": len(list((BDD / "images/train").glob("*.jpg"))),
+                  "val_images": len(list((BDD / "images/val").glob("*.jpg"))),
+                  "names": NAMES, "manifest": (BDD / "PACK_MANIFEST.json").exists()},
+          "rfs": {"lines": len(rfs), "unique": len(set(rfs))},
+          "d1_sha256": sha256(D1), "pack_index_sha256": json.loads((PACK / "pack_index.json.sha256.json").read_text())["sha256"],
+          "culane": {k: sum(1 for _ in open(f"/mnt/e/Đồ án/data/canonical/CULane/list/{k}"))
+                     for k in ("train_gt.txt", "val.txt", "test.txt")}}
+    import yaml
+    names = yaml.safe_load(BDD_YAML.read_text())["names"]
+    pf["bdd"]["names_match"] = [names[i] for i in range(10)] == NAMES if isinstance(names, dict) else names == NAMES
+    print(json.dumps(pf, indent=1))
+    jdump(D / "out/e5_preflight_latest.json", pf)
+
+
+def lock() -> None:
+    date = datetime.now().strftime("%Y%m%d")
+    root = D / f"out/E5_m1quan-5060ti_{date}"
+    if POINTER.exists():
+        raise SystemExit(f"already locked: {POINTER.read_text().strip()}")
+    root.mkdir(parents=True, exist_ok=False)
+    plan = {
+        "schema": "e5-plan-locked-v1", "locked_utc": datetime.now(timezone.utc).isoformat(),
+        "git_commit": sh("git -C /mnt/e/wt_e5 rev-parse HEAD"), "machine": "m1_quan RTX 5060 Ti 16 GB",
+        "question": "Can nano detector students trained with the D1 recipe, plus a lower-resolution CLRNet-R18, keep the "
+                    "deployment gates?",
+        "gates": {"G1": f"BDD val 10k, 7-class mAP50 of the exported TFLite fp16 at 960x544 >= {G1} (D1 0.6273 - 0.06); "
+                        "winner: both seeds pass",
+                  "G2": "measured elsewhere: A73 299-frame held-out (fold B) class accuracy >= 0.805",
+                  "G3": "report only: pedestrian and bicycle AP50 vs D1",
+                  "G4": "CULane VAL F1@IoU0.5 >= 0.779 (reference 0.799 - 0.02); CULane test not touched"},
+        "detector_recipe": RECIPE,
+        "recipe_source": "D1 args.yaml (d1_rfs_s17): lrf 0.1, warmup_epochs 0, close_mosaic 3 instead of the values listed "
+                         "in the E5 brief (lrf 0.01, warmup 3, close_mosaic 10); user decision 2026-10-30 before training. "
+                         "epochs 30 / patience 0 from the brief. workers 2 because host RAM (WSL 9.9 GB) OOM-killed runs.",
+        "data": {"train_list": "bdd100k_det_rfs/train_rfs.txt (78,904 lines, 69,863 unique)", "val": "bdd100k_det_yolo val 10k",
+                 "names": NAMES, "train_classes": SEVEN,
+                 "D-d": "BDD RFS + 298 human-labelled A73 frames of fold A x10 (pack d4_pack_v1 images/h), no silver; "
+                        "held-out fold B (299 frames, eval_taskC/frames_test_B.txt) = G2 set"},
+        "runs": RUNS, "winner_rule": "D-a vs D-b by BDD val 7-class mAP50 of best.pt at imgsz 960 (val call below)",
+        "val_call": {"split": "val", "imgsz": 960, "rect": True, "conf": 0.001, "iou": 0.7, "classes": SEVEN,
+                     "metric": "mean AP50 over the 7 classes (from per-class AP50)"},
+        "d1_sanity": {"expected_7c_mAP50": D1_SANITY[0], "tol": D1_SANITY[1]},
+        "exports": {"onnx": {"imgsz": EXPORT_HW, "opset": 17, "simplify": True},
+                    "tflite_fp16": {"imgsz": EXPORT_HW, "half": True, "tool": "ultralytics 8.4.82 export venv (onnx2tf)"},
+                    "yolo26": "both end2end (default) and end2end=False"},
+        "lane": {"L-a": "CLRNet-R18 img_w 640 img_h 256, cut_height 270 unchanged (CLRNet cuts in original 590-px "
+                        "coordinates before the resize, so the cut fraction is already identical), seed 17, 15 epochs, "
+                        "else identical to clr_resnet18_culane.py; primary checkpoint = last epoch (no val selection)",
+                 "anchor": "reference CLRNet-R18 800x320 ckpt 14.pth (sha256 db2824a8...) on CULane VAL, expect 0.799 +/- 0.01",
+                 "onnx": "same input/output names and order as clrnet-r18.onnx (sha256 a6f17c53...), only H/W change"},
+        "policies": {"oom_gpu": "batch 8 + nbs 64, lr unchanged, logged", "oom_ram": "workers 2 -> 1 then resume/finalize",
+                     "resume": "from last.pt", "no_test_sets": "no BDD test, no CULane test, no embargo"},
+    }
+    p = root / "plan_locked.json"
+    jdump(p, plan)
+    (root / "plan_locked.json.sha256").write_text(f"{sha256(p)}  plan_locked.json\n", newline="\n")
+    POINTER.write_text(str(root))
+    print("LOCKED", p, sha256(p))
+
+
+# ---------------------------------------------------------------- val helpers
+def seven_class(metrics) -> dict:
+    box = metrics.box
+    ap50 = {NAMES[int(c)]: float(box.ap50[i]) for i, c in enumerate(box.ap_class_index)}
+    ap = {NAMES[int(c)]: float(box.ap[i]) for i, c in enumerate(box.ap_class_index)}
+    s = [NAMES[c] for c in SEVEN]
+    return {"mAP50_7c": sum(ap50.get(n, 0.0) for n in s) / 7, "mAP50_95_7c": sum(ap.get(n, 0.0) for n in s) / 7,
+            "AP50_per_class": {n: ap50.get(n) for n in s}, "AP50_95_per_class": {n: ap.get(n) for n in s},
+            "ultralytics_map50_all_present": float(box.map50)}
+
+
+def val_pt(weights: Path) -> dict:
+    from ultralytics import YOLO
+    m = YOLO(str(weights)).val(data=str(BDD_YAML), split="val", imgsz=960, rect=True, conf=0.001, iou=0.7, classes=SEVEN,
+                               batch=16, workers=2, plots=False, verbose=False)
+    return seven_class(m)
+
+
+def sanity() -> None:
+    p = out_root() / "d1_sanity.json"
+    if p.exists():
+        print(p.read_text()); return
+    r = val_pt(D1)
+    r["d1_sha256"] = sha256(D1)
+    r["pass"] = abs(r["mAP50_7c"] - D1_SANITY[0]) <= D1_SANITY[1]
+    jdump(p, r)
+    print("D1 sanity 7c mAP50 %.4f expected %.4f +/- %.3f -> %s" % (r["mAP50_7c"], *D1_SANITY, r["pass"]))
+    if not r["pass"]:
+        raise SystemExit("D1 sanity check failed: stop E5")
+
+
+# ---------------------------------------------------------------- runs
+def run_model(run: str) -> str:
+    m = RUNS[run]["model"]
+    if m != "WINNER":
+        return str(WEIGHTS / m)
+    w = winner()
+    return str(WEIGHTS / RUNS[w]["model"])
+
+
+def winner() -> str:
+    r = {k: json.loads((out_root() / k / "result.json").read_text())["pt"]["mAP50_7c"] for k in ("D-a", "D-b")}
+    w = max(r, key=r.get)
+    jdump(out_root() / "winner.json", {"by": "BDD val 7-class mAP50 of best.pt @960", "values": r, "winner": w,
+                                       "model": RUNS[w]["model"]})
+    return w
+
+
+def data_yaml(run: str) -> Path:
+    rd = out_root() / run
+    if RUNS[run]["data"] == "bdd":
+        return RFS_YAML
+    p = rd / "data.yaml"
+    if p.exists():
+        return p
+    ov = json.loads((out_root() / "D-d/overlap_check.json").read_text())
+    if ov["verdict"] != "no_overlap":
+        raise SystemExit("D-d skipped: overlap not ruled out")
+    sys.path.insert(0, str(X / "machine/exp"))
+    import train_d4 as TD
+    lines, h, _ = TD.compose_train_lines(PACK, BDD, "A", True, 10, 0)   # s_repeat 0 -> no silver line is written
+    assert len(h) == 298 and not any("/images/s" in x for x in lines), len(h)
+    assert sum("/images/h/" in x for x in lines) == 2980, "fold A human frames x10"
+    (rd / "train_list.txt").write_text("".join(x + "\n" for x in lines), newline="\n")
+    TD.write_data_yaml(p, rd / "train_list.txt", BDD)
+    return p
+
+
+def is_cuda_oom(e) -> bool:
+    return "CUDA out of memory" in str(e) or "OutOfMemoryError" in type(e).__name__
+
+
+def train(run: str) -> None:
+    from ultralytics import YOLO
+    rd = out_root() / run
+    best = rd / "train/weights/best.pt"
+    if (rd / "train.done").exists():
+        print("done already", run); return
+    rd.mkdir(parents=True, exist_ok=True)
+    last = rd / "train/weights/last.pt"
+    t0 = time.time()
+    if last.exists():
+        YOLO(str(last)).train(resume=True)
+    else:
+        args = dict(RECIPE, data=str(data_yaml(run)), seed=RUNS[run]["seed"], project=str(rd), name="train", exist_ok=True)
+        try:
+            YOLO(run_model(run)).train(**args)
+        except Exception as e:  # noqa: BLE001
+            if not is_cuda_oom(e):
+                raise
+            deviation(run, "batch", "CUDA OOM at batch 16 -> batch 8, nbs 64 kept, lr unchanged")
+            import torch; torch.cuda.empty_cache()
+            shutil.rmtree(rd / "train", ignore_errors=True)
+            YOLO(run_model(run)).train(**{**args, "batch": 8})
+    assert best.exists(), best
+    meta = {"model": run_model(run), "seed": RUNS[run]["seed"], "data": RUNS[run]["data"],
+            "train_wall_s_this_session": round(time.time() - t0, 1)}
+    jdump(rd / "train_meta.json", meta)
+    (rd / "train.done").write_text("ok")
+
+
+def smoke() -> None:
+    """1 epoch, fraction 0.01 per detector model (not counted), so a broken env fails in minutes, not after hours."""
+    from ultralytics import YOLO
+    for w in ("yolo26n.pt", "yolo11n.pt"):
+        d = out_root() / "smoke" / w.split(".")[0]
+        if (d / "ok").exists():
+            continue
+        YOLO(str(WEIGHTS / w)).train(**{**RECIPE, "epochs": 1, "fraction": 0.01, "data": str(RFS_YAML), "seed": 17,
+                                        "project": str(d), "name": "train", "exist_ok": True})
+        assert (d / "train/weights/last.pt").exists()
+        (d / "ok").write_text("ok")
+        print("SMOKE OK", w)
+
+
+def val(run: str) -> None:
+    rd = out_root() / run
+    p = rd / "result.json"
+    res = json.loads(p.read_text()) if p.exists() else {}
+    if "pt" in res:
+        print(run, "pt", res["pt"]["mAP50_7c"]); return
+    best = rd / "train/weights/best.pt"
+    res.update({"run": run, **json.loads((rd / "train_meta.json").read_text()), "best_pt_sha256": sha256(best),
+                "pt": val_pt(best)})
+    jdump(p, res)
+    print(run, "pt 7c mAP50 %.4f" % res["pt"]["mAP50_7c"])
+
+
+def is_yolo26(run: str) -> bool:
+    return "yolo26" in run_model(run)
+
+
+def onnx(run: str) -> None:
+    from ultralytics import YOLO
+    rd = out_root() / run
+    variants = [("e2e", {})] + ([("noe2e", {"end2end": False})] if is_yolo26(run) else [])
+    for tag, kw in variants:
+        dst = rd / f"{run}_{tag}_544x960.onnx" if is_yolo26(run) else rd / f"{run}_544x960.onnx"
+        if dst.exists():
+            continue
+        try:
+            f = YOLO(str(rd / "train/weights/best.pt")).export(format="onnx", imgsz=EXPORT_HW, opset=17, simplify=True, **kw)
+        except Exception as e:  # noqa: BLE001
+            deviation(run, "onnx_export", f"{tag} export failed: {e!r}"[:500]); continue
+        shutil.move(f, dst)
+    io_shapes(run)
+
+
+def tflite(run: str) -> None:   # export venv (ultralytics 8.4.82)
+    from ultralytics import YOLO
+    import ultralytics
+    rd = out_root() / run
+    variants = [("e2e", {})] + ([("noe2e", {"end2end": False})] if is_yolo26(run) else [])
+    for tag, kw in variants:
+        name = f"{run}_{tag}_544x960_float16.tflite" if is_yolo26(run) else f"{run}_544x960_float16.tflite"
+        if (rd / name).exists():
+            continue
+        tmp = rd / f"export_{tag}"; tmp.mkdir(exist_ok=True)
+        shutil.copy2(rd / "train/weights/best.pt", tmp / "best.pt")
+        try:
+            YOLO(str(tmp / "best.pt")).export(format="tflite", half=True, imgsz=EXPORT_HW, **kw)
+        except Exception as e:  # noqa: BLE001
+            deviation(run, "tflite_export", f"{tag} export failed (ultralytics {ultralytics.__version__}): {e!r}"[:500])
+            continue
+        found = list(tmp.rglob("*float16.tflite"))
+        if not found:
+            deviation(run, "tflite_export", f"{tag}: no *float16.tflite produced"); continue
+        shutil.copy2(found[0], rd / name)
+        jdump(rd / f"export_{tag}_env.json", {"ultralytics": ultralytics.__version__, "files": [str(x) for x in tmp.rglob('*')]})
+    io_shapes(run)
+
+
+def io_shapes(run: str) -> None:
+    rd = out_root() / run
+    p = rd / "io_shapes.json"
+    io = json.loads(p.read_text()) if p.exists() else {}
+    for f in rd.glob("*.onnx"):
+        if f.name in io:
+            continue
+        import onnx as ox
+        g = ox.load(str(f)).graph
+        dims = lambda v: [d.dim_value or d.dim_param for d in v.type.tensor_type.shape.dim]
+        io[f.name] = {"inputs": [(i.name, dims(i)) for i in g.input], "outputs": [(o.name, dims(o)) for o in g.output],
+                      "sha256": sha256(f)}
+    for f in rd.glob("*.tflite"):
+        if f.name in io:
+            continue
+        try:
+            import tensorflow as tf
+            it = tf.lite.Interpreter(model_path=str(f))
+        except ImportError:
+            continue
+        io[f.name] = {"inputs": [(d["name"], d["shape"].tolist(), str(d["dtype"])) for d in it.get_input_details()],
+                      "outputs": [(d["name"], d["shape"].tolist(), str(d["dtype"])) for d in it.get_output_details()],
+                      "sha256": sha256(f)}
+    jdump(p, io)
+
+
+def val_tflite(run: str) -> None:   # export venv
+    from ultralytics import YOLO
+    rd = out_root() / run
+    res = json.loads((rd / "result.json").read_text())
+    res.setdefault("tflite", {})
+    for f in sorted(rd.glob("*_float16.tflite")):
+        if f.name in res["tflite"]:
+            continue
+        try:
+            m = YOLO(str(f), task="detect").val(data=str(BDD_YAML), split="val", imgsz=EXPORT_HW[1], rect=True, conf=0.001,
+                                                 iou=0.7, classes=SEVEN, batch=1, workers=2, plots=False, verbose=False)
+        except Exception as e:  # noqa: BLE001
+            deviation(run, "tflite_val", f"{f.name}: {e!r}"[:500]); continue
+        r = seven_class(m)
+        r["note"] = "Ultralytics val of a fixed-shape TFLite model (input 544x960 letterbox); rect requested"
+        r["G1_pass"] = r["mAP50_7c"] >= G1
+        res["tflite"][f.name] = r
+        jdump(rd / "result.json", res)
+        print(run, f.name, "tflite 7c mAP50 %.4f G1 %s" % (r["mAP50_7c"], r["G1_pass"]))
+
+
+def info(run: str) -> None:
+    from ultralytics import YOLO
+    from ultralytics.utils.torch_utils import get_flops
+    import csv
+    rd = out_root() / run
+    res = json.loads((rd / "result.json").read_text())
+    m = YOLO(str(rd / "train/weights/best.pt"))
+    rows = list(csv.DictReader(open(rd / "train/results.csv")))
+    key = next(k for k in rows[0] if "mAP50(B)" in k)
+    best_ep = max(rows, key=lambda r: float(r[key]))
+    res["model_info"] = {"params": sum(p.numel() for p in m.model.parameters()),
+                         "gflops_960x544": get_flops(m.model, imgsz=EXPORT_HW),
+                         "epochs_done": len(rows), "best_epoch_by_ultralytics_fitness_proxy_mAP50": int(float(best_ep["epoch"])),
+                         "last_epoch": int(float(rows[-1]["epoch"])),
+                         "train_wall_s_results_csv": float(rows[-1].get("time", 0) or 0)}
+    jdump(rd / "result.json", res)
+    print(run, res["model_info"])
+
+
+# ---------------------------------------------------------------- D-d overlap
+def overlap() -> None:
+    p = out_root() / "D-d/overlap_check.json"
+    if p.exists():
+        print(p.read_text()); return
+    idx = json.loads((PACK / "pack_index.json").read_text())
+    hA = [h for h in idx["human"] if h["fold"] == "A"]
+    hB = [h for h in idx["human"] if h["fold"] == "B"]
+    heldout = Path("/mnt/d/FA26AI71_d4/eval_taskC/frames_test_B.txt").read_text().split()
+    stemB = {h["stem"] for h in hB}
+    held_stems = {x.replace("/", "__").rsplit(".", 1)[0] for x in heldout}
+    names_overlap = sorted({h["stem"] for h in hA} & (stemB | held_stems))
+    shaA = {sha256(PACK / f"images/h/{h['stem']}.jpg"): h["stem"] for h in hA}
+    shaB = {sha256(PACK / f"images/h/{h['stem']}.jpg"): h["stem"] for h in hB}
+    anon = Path("/mnt/d/FA26AI71_d4/anon_h/images")
+    sha_held_raw = {}
+    for x in heldout:
+        q = anon / x
+        if q.exists():
+            sha_held_raw[sha256(q)] = x
+    sha_overlap = sorted(set(shaA) & (set(shaB) | set(sha_held_raw)))
+    gA, gB = sorted({h["group"] for h in hA}), sorted({h["group"] for h in hB})
+    sess_overlap = sorted(set(gA) & set(gB))
+    folds_ok = set(idx["folds"]["A"]) >= set(gA) and set(idx["folds"]["B"]) >= set(gB)
+    verdict = "no_overlap" if not names_overlap and not sha_overlap and not sess_overlap and folds_ok \
+        and held_stems == stemB and len(hB) == 299 else "overlap_or_unverified"
+    sys.path.insert(0, str(X / "dataset/a73")); sys.path.insert(0, str(X / "machine/exp"))
+    from a73_silver_pack import BDD_10
+    out = {"train_fold": "A", "heldout_fold": "B", "n_train_frames": len(hA), "n_heldout_frames": len(hB),
+           "heldout_list": "eval_taskC/frames_test_B.txt", "heldout_list_equals_pack_fold_B": held_stems == stemB,
+           "filename_overlap": names_overlap, "sha256_overlap": sha_overlap,
+           "sha256_checked": {"train_pack_images": len(shaA), "heldout_pack_images": len(shaB),
+                              "heldout_anon_raw_images": len(sha_held_raw)},
+           "sessions_train": gA, "sessions_heldout": gB, "session_overlap": sess_overlap,
+           "groups_match_pack_folds": folds_ok,
+           "label_mapping": {"pack_label_ids": "BDD_10 order (a73_silver_pack.BDD_10)", "BDD_10": list(BDD_10),
+                             "same_as_E5_names": list(BDD_10) == NAMES},
+           "verdict": verdict}
+    jdump(p, out)
+    print(json.dumps({k: out[k] for k in ("n_train_frames", "n_heldout_frames", "filename_overlap", "sha256_overlap",
+                                          "session_overlap", "verdict")}))
+    print("label mapping (pack id -> name):", {i: n for i, n in enumerate(BDD_10)})
+
+
+# ---------------------------------------------------------------- package
+def package() -> None:
+    root = out_root()
+    env = {"utc": datetime.now(timezone.utc).isoformat(), "gpu": sh("nvidia-smi --query-gpu=name,driver_version --format=csv,noheader"),
+           "train_venv": {"python": sh(f"{HOME}/adas_object_work/.venv/bin/python -V"),
+                          "freeze": sh(f"{HOME}/adas_object_work/.venv/bin/pip freeze").splitlines()},
+           "export_venv": {"python": sh(f"{HOME}/e5_export_venv/bin/python -V"),
+                           "freeze": sh(f"{HOME}/e5_export_venv/bin/pip freeze").splitlines()},
+           "lane_env": sh(f"{HOME}/miniforge3/envs/adas-lane-baselines/bin/python -c 'import torch,mmcv;print(torch.__version__,mmcv.__version__)'"),
+           "docker_image": "fa26ai71-d4 (682fdfcf9c81) present on Windows but NOT used: no docker daemon inside WSL Ubuntu-E"}
+    jdump(root / "env.json", env)
+    if not (root / "deviations.json").exists():
+        jdump(root / "deviations.json", [])
+    def wanted(f: Path) -> bool:   # skip export scratch dirs, smoke runs and Ultralytics' per-batch images
+        parts = f.relative_to(root).parts
+        return f.is_file() and f.name != "SHA256SUMS" and not f.name.endswith(".jpg") \
+            and not any(p.startswith("export_") or p == "smoke" for p in parts[:-1])
+    keep = [f for f in sorted(root.rglob("*")) if wanted(f)]
+    lines = [f"{sha256(f)}  {f.relative_to(root).as_posix()}" for f in keep]
+    (root / "SHA256SUMS").write_bytes(("\n".join(lines) + "\n").encode())
+    z = root.with_suffix(".zip")
+    import zipfile
+    with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
+        for f in keep + [root / "SHA256SUMS"]:
+            zf.write(f, f"{root.name}/{f.relative_to(root).as_posix()}")
+    print("ZIP", z, sha256(z), round(z.stat().st_size / 1e9, 2), "GB")
+
+
+if __name__ == "__main__":
+    cmd, *rest = sys.argv[1:]
+    fn = {"preflight": preflight, "lock": lock, "sanity": sanity, "smoke": smoke, "overlap": overlap, "package": package,
+          "train": train, "val": val, "onnx": onnx, "tflite": tflite, "val_tflite": val_tflite, "info": info}[cmd]
+    fn(*rest)
