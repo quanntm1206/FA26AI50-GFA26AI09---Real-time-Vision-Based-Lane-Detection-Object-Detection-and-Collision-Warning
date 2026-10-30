@@ -106,6 +106,7 @@ def boot(tabs, widths, frames, fcw, fps):
     out = {n: ci(a) for n, a in arr.items()}
     out["L2_minus_L0"] = ci(arr["L2"] - arr["L0"])
     out["L2_minus_L1"] = ci(arr["L2"] - arr["L1"])
+    out["L1_minus_L0_posthoc"] = ci(arr["L1"] - arr["L0"])
     return out
 
 
@@ -138,6 +139,27 @@ def fcw_with_flag(df, half_w, minutes):
         "pred_alert_object_frames": npred,
         "tp": tp,
     }
+
+
+def code_path_flags(cfg, near, fx_cx):
+    """in_path through the pipeline classes (RangeTTC + EgoCorridor), to compare with the L1 flags computed above."""
+    from adas.corridor import EgoCorridor
+    from adas.range_ttc import RangeTTC
+
+    to_det = {"Car": "car", "Truck": "truck", "Pedestrian": "pedestrian", "Cyclist": "rider"}
+    flags = {}
+    for seq, g in near.groupby("seq", sort=False):
+        fx, cx = fx_cx[seq]
+        rt, ec = RangeTTC(cfg, fx), EgoCorridor(cfg, fx, cx)
+        for f, fr in g.groupby("frame", sort=False):
+            objs = [
+                {"idx": i, "track_id": r.track_id, "cls": to_det[r.cls], "box": [r.x1, r.y1, r.x2, r.y2]}
+                for i, r in zip(fr.index, fr.itertuples())
+            ]
+            rt.update(int(f), objs)
+            ec.tag(objs, None)
+            flags.update({o["idx"]: o["in_path"] for o in objs})
+    return pd.Series(flags).sort_index()
 
 
 def decide(res, proto):
@@ -225,6 +247,8 @@ def main():
     }
     res["bootstrap_ci95"] = boot(tabs, {n: half for n in tabs}, frames, fcw, fps)
     res["decision"] = decide(res, proto)
+    mismatch = code_path_flags(cfg, near, fx_cx) != (tabs["L1"]["lateral_hat"].abs() <= half)
+    res["code_path_check"] = {"rows": int(len(mismatch)), "in_path_mismatches": int(mismatch.sum())}
 
     utc = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     out = Path(cfg["paths"]["outputs"]) / f"{utc}_e1c_corridor"
@@ -239,7 +263,7 @@ def main():
     (out / "e1c_corridor.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(
         json.dumps(
-            {k: res[k] for k in ("sanity_L1_equals_old_prior", "decision")}, indent=1
+            {k: res[k] for k in ("sanity_L1_equals_old_prior", "decision", "code_path_check")}, indent=1
         )
     )
     for n in ("L0", "L1", "L2"):

@@ -16,9 +16,9 @@ from dtt import (
 )  # Distance_TTC_v2/src (put on sys.path by adas.config.add_import_paths)
 
 
-def load_priors(cfg: dict) -> dict:
-    """Detector class -> H_eff (m), via the KITTI prior class named in config."""
-    d = json.loads(Path(cfg["range"]["priors_json"]).read_text(encoding="utf-8"))
+def load_priors(cfg: dict, key: str = "priors_json") -> dict:
+    """Detector class -> H (m), via the KITTI prior class named in config."""
+    d = json.loads(Path(cfg["range"][key]).read_text(encoding="utf-8"))
     kitti = d.get("priors", d)
     return {det: float(kitti[k]) for det, k in cfg["range"]["class_to_prior"].items()}
 
@@ -28,6 +28,11 @@ class RangeTTC:
         self.tcfg = cfg["ttc"]
         self.fy = float(fy)
         self.priors = load_priors(cfg)
+        self.lat_priors = (
+            load_priors(cfg, "lateral_priors_json")
+            if cfg["range"].get("lateral_priors_json")
+            else None
+        )
         self.hist = {}  # track_id -> deque[(frame, h_px)]
 
     def update(self, frame: int, objects: list) -> list:
@@ -45,6 +50,8 @@ class RangeTTC:
                 _, t = T.ttc_from_scale(fr, hs, np.full(w, z), self.tcfg)
                 ttc = float(t[-1])
             o["z_m"] = z
+            if self.lat_priors is not None:
+                o["z_lat_m"] = float(T.z_from_box(self.fy, self.lat_priors[o["cls"]], h_px))
             o["ttc_s"] = None if np.isnan(ttc) else ttc
             o["level"] = int(T.warning_level(np.array([ttc]), self.tcfg)[0])
         alive = {o["track_id"] for o in objects}
