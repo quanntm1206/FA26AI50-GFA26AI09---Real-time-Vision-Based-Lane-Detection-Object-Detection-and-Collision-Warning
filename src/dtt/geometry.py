@@ -56,3 +56,23 @@ def fit_fusion_weight(z_v2, z_gp, gt, step=0.05):
     grid = np.round(np.arange(0.0, 1.0 + 1e-9, step), 10)
     curve = {float(w): float(np.mean(np.abs(fuse(z_v2, z_gp, w) - gt) / gt)) for w in grid}
     return min(curve, key=lambda w: (curve[w], w)), curve
+
+
+# ---------- G: class height + class offset ----------
+def fit_height_offset(train_objects: pd.DataFrame, z_ref_col: str, classes) -> dict:
+    """Method G, per class: H = median label height dim_h, d = median(Z_ref - f_y*H/box_h).
+    d is the constant offset that moves 'distance to the height-plane' to the chosen reference (centre or nearest corner).
+    Returns {class: (H, d)}."""
+    sub = train_objects[train_objects.type.isin(classes)]
+    out = {}
+    for c, g in sub.groupby("type"):
+        H = float(g.dim_h.median())
+        out[c] = (H, float((g[z_ref_col] - g.fy * H / g.box_h).median()))
+    return out
+
+
+def apply_height_offset(fy, params: dict, classes, h_px):
+    """G: Z = f_y * H[class] / h_px + d[class]. Vectorised; `classes` has one entry per box."""
+    H = lookup({c: v[0] for c, v in params.items()}, classes)
+    d = lookup({c: v[1] for c, v in params.items()}, classes)
+    return z_from_height(fy, H, h_px) + d
