@@ -1,0 +1,112 @@
+# Distance + TTC + Warning on KITTI — single source of truth for paths, seeds, priors, thresholds.
+# Paths are relative to the Do_an root (env DTT_ROOT overrides; default = parent of this folder).
+paths:
+  kitti_object: 03_KHANG_DEPTH_TTC/canonical/KITTI/Object/training
+  kitti_tracking: 00_SHARED_INTEGRATION/canonical/KITTI/Tracking/training
+  yolo_weights: 07_KHANG_PIPELINE_HANDOFF/models/yolov10s_best.pt
+  outputs: Distance_TTC_v2/outputs
+
+seed: 17
+seeds_disnet: [17, 29, 41]
+
+# Cleaning filter (KITTI "moderate"-like, applied to GT objects used for evaluation)
+filter:
+  classes: [Car, Van, Truck, Pedestrian, Cyclist, Tram]
+  min_box_h_px: 25
+  max_occluded: 1
+  max_truncated: 0.3
+  min_z_m: 1.0
+
+# Split: leak-free by recording day (frames sharing one calibration = one day)
+split:
+  train_frac: 0.70   # used only if a day must be cut; see src/dtt/split.py
+  holdout_frac: 0.15 # frames of the train day(s) kept aside for model selection
+
+# B1 — fixed "textbook" heights (m), NOT fitted on data
+prior_fixed_h:
+  Car: 1.50
+  Van: 2.00
+  Truck: 3.00
+  Tram: 3.50
+  Pedestrian: 1.75
+  Cyclist: 1.75
+
+yolo:
+  imgsz: 640
+  conf: 0.25
+  match_iou: 0.5
+
+disnet:
+  hidden: [100, 100, 100]
+  lr: 0.001
+  epochs: 200
+  batch: 256
+  optimizer: adam
+  patience: 20
+
+ttc:
+  fps: 10.0
+  window: 5            # frames for linear fit of z(t) / scale change
+  max_ttc_s: 10.0      # evaluate only GT TTC in (0, max_ttc_s]
+  warn_s: 2.7          # Warning if TTC <= warn_s   (configurable; see 01_research/papers.md)
+  critical_s: 1.5      # Critical if TTC <= critical_s
+  min_closing_mps: 0.5 # below this relative closing speed -> Safe (no TTC)
+
+bootstrap:
+  n: 2000
+
+# ---- added by distance part (00-03) ----
+paths_extra:
+  detections_cache: paper-tomas2023-trisim/outputs/20261020T091659Z_detections  # raw_dets.jsonl + summary.json (yolov10s, imgsz 640, conf 0.25)
+
+distance_bins_m: [0, 20, 40, 60]   # bins 0-20, 20-40, 40-60, >60
+
+# detector (BDD "broad") class -> KITTI class used to look up the prior height. Van has no detector class.
+yolo_to_kitti:
+  car: Car
+  truck: Truck
+  bus: Truck
+  person: Pedestrian
+  bicycle: Cyclist
+  motorcycle: Cyclist
+
+dup_check:
+  hamming_max: 4     # 8x8 dHash pairs with distance <= this count as near-duplicates
+
+edge_px: 3           # box within this many pixels of the image border -> at_image_edge
+
+# ---- ground-plane cue (V3) ----
+# KITTI camera height above road 1.65 m: Geiger et al., "Vision meets robotics: The KITTI dataset", IJRR 2013 (setup section).
+camera_height_m: 1.65
+horizon_offset_px: 0   # horizon row = c_y + this (camera assumed level)
+gp_min_px: 5           # ground-plane distance valid only if y_bottom - c_y - offset > this
+
+# ---- v4: audit of V2 and SVR improvement (protocols/protocol_v4.json locks the decisions) ----
+v4:
+  # Distance reference. near = nearest corner of the 3D box along the camera axis (collision distance); center = label Z.
+  primary_reference: near
+  fit_splits_exclude_day: D3     # the Test day is never read by v4 scripts (Test already opened twice)
+  svr:
+    C: [1, 10, 100]
+    epsilon_log: [0.01, 0.05, 0.1]   # target log(Z/Z_anchor)
+    epsilon_z: [0.5, 1.0]            # target Z in metres (paper P0/P1)
+    gamma: scale
+    stability_fits: 5                # R6: refits on 80% of the dHash clusters
+    stability_frac: 0.8
+  repeatability:
+    r2_sizes: [1, 5, 10, 30, 100, 300, 1000]  # objects per class used to calibrate; 1 = the paper's single-reference calibration
+    r2_repeats: 500
+    r2_cv_target_pct: 2.0
+    rc_factor: 2.77              # repeatability coefficient = factor * sigma_within
+    jitter_px: [1, 2]            # R5
+  independence:
+    max_dup_frame_share: 0.01    # a Tracking sequence is excluded above this share of near-duplicate frames
+    min_sequences: 3             # below this (or min_objects) LODO becomes the primary evidence
+    min_objects: 2000
+  decision:
+    bootstrap_n: 10000
+    g2_min_improvement: 0.005
+    g3_min_folds: 2
+    g4_rc_ratio_max: 1.1
+    g5_ttc_mae_margin_s: 0.05
+    g6_p95_ms_per_object: 1.0

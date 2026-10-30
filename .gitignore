@@ -1,0 +1,7 @@
+outputs/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.mp4
+report/report.html
+report/report.pdf
