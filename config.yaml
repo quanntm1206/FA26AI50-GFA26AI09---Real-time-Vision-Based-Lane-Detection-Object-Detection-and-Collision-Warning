@@ -37,7 +37,9 @@ detector:
 
 range:
   # V2 effective-height priors (m), fitted on KITTI train minus holdout (Distance_TTC_v2 report §3.3)
-  priors_json: "{dtt_repo}/outputs/20261028T060235Z_distance_val_yolo/priors_eff.json"
+  # exp/range-v4: V2-M priors = H fitted against the NEAREST face (Z = distance to the near face, not the centre).
+  # Previous (V2 H_eff, centre): {dtt_repo}/outputs/20261028T060235Z_distance_val_yolo/priors_eff.json
+  priors_json: "{dtt_repo}/protocols/priors_near_v2m.json"
   # detector class -> KITTI prior class. bus/motorcycle/bicycle have no own KITTI prior (assumption, see README)
   class_to_prior: {car: Car, truck: Truck, bus: Truck, pedestrian: Pedestrian, rider: Cyclist,
                    motorcycle: Cyclist, bicycle: Cyclist}
