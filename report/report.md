@@ -781,7 +781,7 @@ Số này cho thấy THW trên điện thoại sẽ báo sớm hơn nếu đổi
 5. **Z_near phụ thuộc nhãn `l, w, ry`**; sai số nhãn truyền sang, dù AbsRel oracle 0,0139 cho thấy mức này nhỏ.
 6. **Vẫn chưa kiểm trên A73.** Đổi sang mốc mặt gần không giải quyết phụ thuộc camera.
 7. Số Test 0,0781 (§3.5) đo **theo mốc tâm** và không tính lại theo mặt gần, vì tính lại là mở Test lần 3.
-8. **FCW trên D1 chưa chỉnh lại hành lang** cho Z mới (§5.9).
+8. **Hành lang giữ FCW cũ, chưa làm FCW tốt hơn** (§5.10). THW tuyệt đối chưa chấm được vì không có tốc độ xe; app Android chưa có đường L1 (§5.11).
 
 ## 5.14 Tái lập
 
