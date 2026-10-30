@@ -70,6 +70,33 @@ s_repeat 2, ignore_mask true, classes [0,1,2,3,4,6,7]), D4 pack index sha bc909e
   host-RAM OOM kill in the final val of w2_r1_foldA_s43 (all 12 epochs done) -> `--finalize` with workers 2; the
   remaining jobs use WORKERS=2 (data-loader workers, allowed by AGENTS.md; recorded in each args.yaml).
 
+## Addendum 2026-10-31: R5, 5-class fine-tune (written BEFORE any R5 run started)
+- Question (user request): on the Vietnam A73 set, does a model fine-tuned without pedestrian and bicycle detect
+  motorcycle, rider and vehicles better on the same 5 classes, or does the gain only come from dropping hard classes from
+  the score?
+- Prior measurement, seen before this rule was written, so it is a post-hoc baseline (B0), not a confirmatory result.
+  Dropping the 2 classes from the score only (GT4, 3 seeds, pooled AP as in `seven_class_lib.ap7`):
+  D1 fold A 0.449 -> 0.463, fold B 0.436 -> 0.454; D4-7c fold A 0.490 -> 0.499, fold B 0.489 -> 0.504.
+  Truth counts on A73: pedestrian 51 + 100, bicycle 9 + 42. Per-class AP of D4-7c: pedestrian 0.14 / 0.18, bicycle 0.00.
+- Runs: `w2_r5_fold{A,B}_s{17,29,43}` = D4-7c recipe, only `classes` = [1,2,3,4,6] (rider, car, truck, bus, motorcycle).
+  The 10-class head stays. Filtered pedestrian and bicycle boxes become background.
+- Schedule: R5 takes the slot of R2 (user decision). R2 is deferred, not cancelled; it stays exploratory and no R2 result
+  enters any decision here. The chain stops after the last R3 run, then runs R5.
+- Score: AP5 on {rider, car, truck, bus, motorcycle}, predictions and truth of the other classes left out, same pooled AP
+  and truth (GT4 + agent verdicts of the new W2 boxes, GT4w2), against D4-7c on the same test fold, paired session
+  bootstrap 2000 draws, seed 17.
+- **WIN** needs all of:
+  1. AP5(R5) − AP5(D4-7c) > 0 on both folds, and CI95 above 0 on at least one fold.
+  2. Per-class AP of motorcycle and of rider each drops by at most 1 point on every fold.
+  3. BDD val mAP50 on the 5 classes drops by at most 1 point against D4-7c.
+  4. KITTI no-harm with the W2 rule (`box_for_ttc.py`, seed 17 of each fold).
+  Anything else is **NO-WIN**: the 7-class set stays and the result is recorded as negative.
+- Safety cost, always reported, not part of the rule: share of the 151 A73 pedestrian truths that R5 boxes at IoU ≥ 0.5,
+  conf ≥ 0.25 under any class. An R5 model gives no separate pedestrian warning; a WIN does not settle that product
+  decision by itself, and the report must say so.
+- E5 follows the verdict (user decision): NO-WIN keeps 7 classes and G1 0.5673; WIN uses the 5 classes and
+  G1' = D1 5-class BDD val mAP50 × 0.5673 / 0.6293, fixed in `plan_locked.json` before training.
+
 ## Data hygiene
 No BDD test, no sealed integration test, no embargo frames. KITTI Tracking is only an evaluation set (no KITTI training
 in W2). All numbers come from result/score JSON written by the scripts above, with commit and seed.

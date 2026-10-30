@@ -1,6 +1,6 @@
 #!/bin/bash
 # W2 A73 evaluation (pre-registered: docs/reports/review2/w2_w3_preregistration.md). Same protocol as eval_7c.sh:
-# a73_eval_predict FP16 conf 0.05 at the run's imgsz (R1 1280, R3/R2 960); score conf >= 0.25, IoU 0.5,
+# a73_eval_predict FP16 conf 0.05 at the run's imgsz (R1 1280, R3/R2/R5 960); score conf >= 0.25, IoU 0.5,
 # auto-mislocalized 0.1, remap off/on, truth GT4 (d5/gt4/<fold>) + agent verdicts of the new W2 boxes (d5/gt4w2/<fold>).
 # Runs trained on fold A are tested on fold B and vice versa.
 # Usage: eval_w2.sh predict | score <gt>      (re-run when more runs arrive; finished preds are skipped)
@@ -14,7 +14,7 @@ W=$D/eval_w2
 case "$1" in
   predict)
     mkdir -p $W/no_runs; cp -f $D/eval_taskC/frames_test_*.txt $W/
-    for c in r1 r3 r2; do
+    for c in r1 r3 r2 r5; do
       BL=()
       for r in $D/runs_w2/w2_${c}_fold*_s*; do
         [ -f $r/result.json ] || continue
