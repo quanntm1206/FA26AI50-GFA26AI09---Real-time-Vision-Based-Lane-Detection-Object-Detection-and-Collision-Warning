@@ -1,5 +1,6 @@
 """Unit tests that need no model files: config expansion, online TTC == offline dtt, corridor, VN remap."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -70,6 +71,23 @@ def test_levels_and_receding():
     assert o["level"] == 2
 
 
+def test_corridor_lateral_offset_by_class():
+    from adas.corridor import EgoCorridor
+
+    cfg = json.loads(json.dumps(CFG))
+    cfg["range"]["class_to_prior"] = {"car": "Car", "bicycle": "Cyclist"}
+    cfg["corridor"]["lateral_offset_m"] = {"Car": 2.0}
+    ec = EgoCorridor(cfg, fx=700.0, cx=640.0)
+    objs = [
+        {"box": [690, 500, 730, 600], "z_m": 18.0, "cls": "car"},
+        {"box": [690, 500, 730, 600], "z_m": 18.0, "cls": "bicycle"},
+    ]
+    ec.tag(objs, None)
+    assert objs[0]["lateral_m"] == pytest.approx(70 * 20.0 / 700)  # 2.0 m, outside 1.75
+    assert objs[1]["lateral_m"] == pytest.approx(70 * 18.0 / 700)  # no offset: 1.8 m
+    assert objs[0]["in_path"] is False
+
+
 def test_corridor_fixed_and_lane():
     from adas.corridor import EgoCorridor
 
@@ -128,11 +146,30 @@ def test_class_confusion_matching():
     cm = frame_confusion([2], [[0, 0, 10, 10]], [2], [[0, 0, 4, 10]], 3)
     assert cm[2, 3] == 1 and cm[3, 2] == 1 and cm.sum() == 2
     # one-to-one: two predictions on one GT -> 1 match + 1 background
-    cm = frame_confusion([2], [[0, 0, 10, 10]], [2, 2], [[0, 0, 10, 10], [0, 0, 9, 10]], 3)
+    cm = frame_confusion(
+        [2], [[0, 0, 10, 10]], [2, 2], [[0, 0, 10, 10], [0, 0, 9, 10]], 3
+    )
     assert cm[2, 2] == 1 and cm[3, 2] == 1
-    tot = frame_confusion([1, 2], [[0, 0, 10, 10], [20, 0, 30, 10]], [0, 2], [[0, 0, 10, 10], [20, 0, 30, 10]], 3)
+    tot = frame_confusion(
+        [1, 2],
+        [[0, 0, 10, 10], [20, 0, 30, 10]],
+        [0, 2],
+        [[0, 0, 10, 10], [20, 0, 30, 10]],
+        3,
+    )
     s = summarize(tot, names)
     assert s["class_acc_micro"] == 0.5 and s["per_class"]["rider"]["class_acc"] == 0.0
-    assert s["per_class"]["car"]["match_rate"] == 1.0 and s["per_class"]["pedestrian"]["n_gt"] == 0
-    assert top_confusions(tot, names)[0] == {"gt": "rider", "pred": "pedestrian", "n": 1, "share_of_gt_matched": 1.0}
-    assert s["per_class"]["pedestrian"]["pred_purity"] == 0.0 and s["per_class"]["car"]["pred_purity"] == 1.0
+    assert (
+        s["per_class"]["car"]["match_rate"] == 1.0
+        and s["per_class"]["pedestrian"]["n_gt"] == 0
+    )
+    assert top_confusions(tot, names)[0] == {
+        "gt": "rider",
+        "pred": "pedestrian",
+        "n": 1,
+        "share_of_gt_matched": 1.0,
+    }
+    assert (
+        s["per_class"]["pedestrian"]["pred_purity"] == 0.0
+        and s["per_class"]["car"]["pred_purity"] == 1.0
+    )

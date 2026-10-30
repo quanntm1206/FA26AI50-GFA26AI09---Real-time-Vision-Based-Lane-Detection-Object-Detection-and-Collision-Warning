@@ -3,7 +3,8 @@
 Two rules, chosen per frame:
 - lane: the object's box bottom-centre lies between the ego-lane boundaries found by CLRNet
   (boundaries are line fits on the lower part of each lane, extrapolated to the box bottom row);
-- fixed (fallback when no ego lane): lateral offset X = (u - c_x) * Z / f_x, in path if |X| <= half_width_m.
+- fixed (fallback when no ego lane): lateral offset X = (u - c_x) * (Z + d) / f_x, in path if |X| <= half_width_m.
+  Z is the distance to the nearest face; d (corridor.lateral_offset_m, by prior class) moves it to the vehicle centre.
 """
 
 import numpy as np
@@ -20,11 +21,22 @@ def _line_fit(pts: np.ndarray, H: int):
     return float(a), float(b)
 
 
+def lateral_offsets(cfg: dict) -> dict:
+    """Detector class -> near-to-centre offset d (m), via the KITTI prior class named in config. Empty = no offset."""
+    by_prior = cfg["corridor"].get("lateral_offset_m") or {}
+    return {
+        det: float(by_prior[k])
+        for det, k in cfg["range"]["class_to_prior"].items()
+        if k in by_prior
+    }
+
+
 class EgoCorridor:
     def __init__(self, cfg: dict, fx: float, cx: float):
         self.half_w = float(cfg["corridor"]["half_width_m"])
         self.margin = float(cfg["corridor"]["lane_margin_px"])
         self.fx, self.cx = float(fx), float(cx)
+        self.offsets = lateral_offsets(cfg)
 
     def lane_bounds(self, lanes: list, ego_idx, H: int):
         """(left_fit, right_fit) or None if the ego lane is not available this frame."""
@@ -39,7 +51,8 @@ class EgoCorridor:
         for o in objects:
             x1, _, x2, y2 = o["box"]
             u = 0.5 * (x1 + x2)
-            o["lateral_m"] = float((u - self.cx) * o["z_m"] / self.fx)
+            d = self.offsets.get(o.get("cls"), 0.0)
+            o["lateral_m"] = float((u - self.cx) * (o["z_m"] + d) / self.fx)
             if bounds is not None:
                 (al, bl), (ar, br) = bounds
                 o["in_path"] = bool(
