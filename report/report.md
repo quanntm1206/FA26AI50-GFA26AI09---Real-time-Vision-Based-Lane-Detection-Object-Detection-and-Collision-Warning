@@ -696,7 +696,26 @@ Nhánh `exp/range-v4` trong `ADAS_Pipeline_v1` (commit `00f1f83`) chỉ đổi `
 | 18 chuỗi | Precision / Recall | **0,676** / 0,713 | 0,624 / **0,754** |
 | 18 chuỗi | Cảnh báo sai / phút | **5,22** | 6,96 |
 
-⇒ **Khoảng cách tốt hơn rõ, TTC gần như không đổi, nhưng FCW đổi theo hướng tăng recall và tăng cảnh báo sai.** TTC không đổi nên phần lớn khác biệt FCW được giả định đến từ `lateral_m = (u−cx)·Z/fx`: Z nhỏ hơn làm vị trí ngang thu lại, nên nhiều xe hơn lọt vào hành lang. Giả định này chưa được tách riêng để kiểm. Bề rộng hành lang vốn chọn theo Z cũ, nên muốn so công bằng phải chỉnh lại trên tập riêng; việc đó **chưa làm**.
+⇒ **Khoảng cách tốt hơn rõ, TTC gần như không đổi, nhưng FCW đổi theo hướng tăng recall và tăng cảnh báo sai.** TTC không đổi nên phần lớn khác biệt FCW được giả định đến từ `lateral_m = (u−cx)·Z/fx`: Z nhỏ hơn làm vị trí ngang thu lại, nên nhiều xe hơn lọt vào hành lang. Giả định này chưa được tách riêng để kiểm. Phần này đã được kiểm ở §5.10.
+
+## 5.10 Chỉnh hành lang với prior mới (E1c)
+
+**Quyết định theo cổng khoá trước: L1, tức Z theo mặt gần cho khoảng cách và THW, còn vị trí ngang vẫn tính từ prior cũ theo tâm.** FCW trên hành lang cố định trở về đúng số của prior cũ, nên đánh đổi ở §5.9 biến mất. Protocol `protocols/protocol_e1c_corridor.json` commit `fbf1c46` trước khi chấm; kết quả ở `ADAS_Pipeline_v1/outputs/20261030T130504Z_e1c_corridor`.
+
+D1, 16 chuỗi, bỏ 0018 và 0019, so với GT TTC tới mặt gần:
+
+| Ứng viên | Vị trí ngang lấy Z từ | Bề rộng nửa (m) | Precision | Recall | Cảnh báo sai/phút | MAE ngang (m) |
+|---|---|---:|---:|---:|---:|---:|
+| L0 | Z mặt gần | 1,75 | 0,659 | 0,750 | 4,89 | **0,220** |
+| **L1 (chọn)** | Prior cũ theo tâm | 1,75 | 0,706 | 0,713 | 3,73 | 0,232 |
+| L2 | Z mặt gần + d theo lớp | 1,75 | 0,718 | 0,685 | 3,38 | 0,260 |
+| W | Z mặt gần, chọn bề rộng leave-one-sequence-out | 1,25–1,55 | 0,722 | 0,602 | 2,91 | không đo |
+
+- **Vì sao L1:** L2 không đạt 2/3 điều kiện (recall 0,685 thấp hơn L1 − 0,02; MAE ngang cao hơn L1). W giảm cảnh báo sai nhưng mất recall 0,111, nên không đạt.
+- **Kiểm tra:** L1 khớp đúng prior cũ (TP 77, cảnh báo sai 32). Qua `RangeTTC` + `EgoCorridor` thật: 0/14.313 dòng lệch `in_path`.
+- **Chưa phân giải được:** chỉ có 108 object-frame GT cảnh báo. L1 − L0 (hậu kiểm, ngoài protocol): recall [−0,054; 0,000], cảnh báo sai/phút [−3,02; 0,00], precision [−0,001; +0,088]. Không kết luận L1 tốt hơn L0 về thống kê.
+- **Giả thuyết ban đầu chỉ đúng một phần:** Z gần làm nhiều xe lọt hành lang hơn (alert 109 → 123), nhưng X̂ của L0 không kém chính xác hơn; MAE ngang của L0 còn thấp nhất. Vì vậy L1 giữ FCW cũ, không phải làm X̂ chính xác hơn.
+- **Hạn chế:** không có tập sạch riêng, mức bằng chứng Weak cho riêng so sánh này. Hành lang theo làn không phụ thuộc Z. Lead-only, cut-in, THW và app Android chưa chạy lại. App nhận một bảng `h_eff` duy nhất nên đang không có đường cho L1; nếu đưa prior mới lên app sẽ thành L0.
 
 **Logic khác đang dùng Z tuyệt đối:** chọn xe dẫn đầu, luật cut-in, THW (`z_m/v`, sẽ ngắn hơn) và overlay.
 
