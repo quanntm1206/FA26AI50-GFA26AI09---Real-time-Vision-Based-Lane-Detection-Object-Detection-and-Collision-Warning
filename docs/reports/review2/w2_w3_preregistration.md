@@ -59,6 +59,17 @@ s_repeat 2, ignore_mask true, classes [0,1,2,3,4,6,7]), D4 pack index sha bc909e
   search fold, `--class-guard 0.05`); reported with the same held-out numbers and per-class table. A runtime proposal from
   W3b needs a new confirmatory check on data not used here (e.g. the future independent CVAT labels, D5 plan).
 
+## Addendum 2026-10-30 (latency guard wording; written AFTER the D1 engine latencies were measured, BEFORE any W2 A73 score)
+- Guard 4 said "detector-only TensorRT FP16 engine p95" without fixing which Ultralytics stage time counts. Fixed now,
+  by the user's decision: the **total** detector step (preprocess + inference + postprocess, `bench_engine.py` `total.p95`),
+  because the collision-warning risk is the object step latency in the pipeline, not the bare forward pass.
+- Both readings are reported. D1@960 FP16 (RTX 5060 Ti, idle): inference p95 1.79 ms, total p95 5.65 ms.
+  R1 architecture @1280 FP16: inference p95 3.23 ms (> 1.5 × 1.79 = 2.69, would fail), total p95 7.56 ms
+  (≤ 1.5 × 5.65 = 8.48, passes). R3 has the D1 architecture at 960, so its latency equals D1's.
+- Incidents so far: power loss 2026-10-29 07:19 (+07) in w2_r1_foldA_s17 epoch 5, resumed from last.pt (epoch 4);
+  host-RAM OOM kill in the final val of w2_r1_foldA_s43 (all 12 epochs done) -> `--finalize` with workers 2; the
+  remaining jobs use WORKERS=2 (data-loader workers, allowed by AGENTS.md; recorded in each args.yaml).
+
 ## Data hygiene
 No BDD test, no sealed integration test, no embargo frames. KITTI Tracking is only an evaluation set (no KITTI training
 in W2). All numbers come from result/score JSON written by the scripts above, with commit and seed.
