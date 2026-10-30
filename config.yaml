@@ -57,6 +57,7 @@ bootstrap:
 
 # ---- added by distance part (00-03) ----
 paths_extra:
+  carla_project: paper-tomas2023-trisim          # old project; its configs/runs.yaml names the CARLA row folders (read-only)
   detections_cache: paper-tomas2023-trisim/outputs/20261020T091659Z_detections  # raw_dets.jsonl + summary.json (yolov10s, imgsz 640, conf 0.25)
 
 distance_bins_m: [0, 20, 40, 60]   # bins 0-20, 20-40, 40-60, >60
@@ -105,6 +106,22 @@ v4:
     gamma: scale
     stability_fits: 5                # R6: refits on 80% of the dHash clusters
     stability_frac: 0.8
+    n_jobs: 4                        # parallel grid fits (joblib)
+    candidates: [P0, P1, S1, S2, S3] # CAND is chosen among these + the YOLO-fit variant of the best one
+    tie_margin: 0.0005               # a method with fewer features within this AbsRel of the best wins
+    latency_objects: 500             # single-object predictions timed for p50/p95
+  contour:                           # C method: box tightened around the Canny contour (constants of paper-tomas2023-trisim contour.py)
+    blur_ksize: 5
+    canny_low: 35
+    canny_high: 125
+    approx_eps_frac: 0.02
+    min_area_frac: 0.25
+  protocol_path: protocols/protocol_v4.json
+  carla:                             # 16: exploratory CARLA rows of the old project (read-only)
+    rows_keys: [carla_rows_dev, carla_rows_test, carla_rows_test_legacy]   # names in <carla_project>/configs/runs.yaml
+    required_columns: [bbox_xyxy, fx, fy, cx, cy, img_w, img_h, gt_nearest_m, broad_class, camera_id]
+    class_column: broad_class
+    reference_column: gt_nearest_m
   repeatability:
     r2_sizes: [1, 5, 10, 30, 100, 300, 1000]  # objects per class used to calibrate; 1 = the paper's single-reference calibration
     r2_repeats: 500

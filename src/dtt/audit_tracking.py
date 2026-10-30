@@ -128,3 +128,58 @@ def tracking_methods(cfg, fit, prior_file):
         "center": {"V2-asis": "V2-asis", "V2-M": "V2-M-center", "G": "G-center"},
     }
     return fns, scored, dict(H_asis=H_asis, H_M=H, G=G)
+def seq_calib(cfg: dict, seq: str) -> dict:
+    """fx, fy, cx, cy from P2 of a Tracking sequence and the image size (PNG header of its first frame)."""
+    from .kitti_io import image_size
+
+    line = next(
+        l
+        for l in (tio.tracking_dir(cfg) / "calib" / f"{seq}.txt")
+        .read_text()
+        .splitlines()
+        if l.startswith("P2:")
+    )
+    p = [float(x) for x in line.split()[1:]]
+    first = sorted((tio.tracking_dir(cfg) / "image_02" / seq).glob("*.png"))[0]
+    w, h = image_size(first)
+    return dict(fx=p[0], cx=p[2], fy=p[5], cy=p[6], img_w=float(w), img_h=float(h))
+
+
+def method_tables_calib(cfg: dict, mod04, z_fn, cache_dir, seqs) -> dict:
+    """Like method_tables, but z_fn(calib, g) -> Z_hat sees the sequence calibration and the whole box table g
+    (x1,y1,x2,y2, cls, h_px, frame), so methods that use box width / position (CAND) can be scored."""
+    holder = {}
+
+    def predict_series(g, fy, priors, tcfg):
+        g["z_hat"] = z_fn(holder["calib"], g)
+        g["v_hat"], g["ttc_dd"] = T.ttc_from_depth(
+            g["frame"].to_numpy(), g["z_hat"].to_numpy(), tcfg
+        )
+        _, g["ttc_sc"] = T.ttc_from_scale(
+            g["frame"].to_numpy(), g["h_px"].to_numpy(), g["z_hat"].to_numpy(), tcfg
+        )
+        return g
+
+    original, out = mod04.predict_series, {"gt": [], "yolo": []}
+    mod04.predict_series = predict_series
+    try:
+        for seq in seqs:
+            holder["calib"] = seq_calib(cfg, seq)
+            refs = label_refs(cfg, seq)
+            gt = mod04.gt_table(cfg, seq, None)
+            yo = mod04.yolo_table(cfg, seq, None, gt, cache_dir)
+            for mode, df in (("gt", gt), ("yolo", yo)):
+                df = df.copy()
+                df["seq"] = seq
+                out[mode].append(
+                    df.merge(refs, on=["track_id", "frame"], how="left", validate="m:1")
+                )
+    finally:
+        mod04.predict_series = original
+    result = {m: pd.concat(p, ignore_index=True) for m, p in out.items()}
+    for df in result.values():
+        df["near_ok"] = df.z_near >= cfg["filter"]["min_z_m"]
+        assert np.allclose(df.ttc_center.fillna(-1), df.ttc_gt.fillna(-1)), (
+            "centre GT TTC differs from 04's ttc_gt"
+        )
+    return result

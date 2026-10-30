@@ -124,3 +124,51 @@ def metric_cis(pred, gt, frames, cfg: dict) -> dict:
 def subgroups(pred, gt, groups) -> dict:
     """n, AbsRel and signed bias per distinct value of `groups`."""
     return {g: {k: m[k] for k in ("n", "abs_rel", "bias")} for g, m in by_group(pred, gt, groups).items()}
+
+
+# ---------- helpers for the model-selection step (12_select_on_val.py, 12b_disnet_reference.py) ----------
+def assert_no_test_day(df, cfg: dict) -> None:
+    """Raise if any row belongs to the Test split or to the banned day (config v4.fit_splits_exclude_day)."""
+    banned = cfg["v4"]["fit_splits_exclude_day"]
+    if (df["split"] == "test").any() or (df["day"] == banned).any():
+        raise AssertionError(f"Test-day rows present (split == 'test' or day == {banned})")
+
+
+def add_cx(df, cfg: dict):
+    """Add the principal point column cx (kitti_io keeps only fx, fy, cy). Own loader: kitti_io is not changed."""
+    from .config import path_of
+    from .kitti_io import read_calib
+    base = path_of(cfg, "kitti_object") / "calib"
+    cx = {f: read_calib(base / f"{f}.txt")["cx"] for f in df.frame.unique()}
+    df["cx"] = df.frame.map(cx)
+    return df
+
+
+def assert_no_dup_leak(cfg: dict, kept) -> int:
+    """Number of dHash near-duplicate pairs with one frame in the train-fit set and the other in the holdout (must be 0).
+    Uses dhash.npy of the current split run, restricted to non-test train frames."""
+    from .split import hamming_pairs
+    split = load_split(latest_run(cfg, "split") / "split.json")
+    all_frames = sorted(split)
+    hashes = np.load(latest_run(cfg, "split") / "dhash.npy")
+    train = [f for f in all_frames if split[f]["split"] == "train"]
+    sel = hashes[np.isin(all_frames, train)]                    # same (sorted) order as `train`
+    pairs = hamming_pairs(sel, cfg["dup_check"]["hamming_max"])
+    hold = {f: split[f]["holdout"] for f in train}
+    n = sum(hold[train[i]] != hold[train[j]] for i, j, _ in pairs)
+    assert n == 0, f"{n} near-duplicate pairs between train-fit and holdout"
+    return int(n)
+
+
+def match_yolo(cfg: dict, mod03, objs, frames):
+    """Same as val_with_yolo but for any set of filtered objects (all objects of each of its frames must be present)."""
+    ev = objs.reset_index(drop=True).copy()
+    keep = set(frames)
+    dets = {f: v for f, v in mod03.load_detections(cfg).items() if f in keep}
+    matched, iou, box, cls = mod03.match_objects(ev, dets, cfg["yolo"]["match_iou"])
+    ev["matched"], ev["yiou"] = matched, iou
+    for i, c in enumerate(["yx1", "yy1", "yx2", "yy2"]):
+        ev[c] = box[:, i]
+    ev["ybox_h"], ev["ybox_w"] = ev.yy2 - ev.yy1, ev.yx2 - ev.yx1
+    ev["ycls"] = np.where(matched, cls, ev.type.to_numpy())
+    return ev
