@@ -24,6 +24,8 @@ class PipeConfig(j: JSONObject) {
 
     val tracker = j.getJSONObject("tracker")
     val hEff: Map<String, Double> = j.getJSONObject("h_eff").let { o -> o.keys().asSequence().associateWith { o.getDouble(it) } }
+    // Lateral X keeps its own priors (protocol_e1c_corridor.json); configs without the key use h_eff, as before.
+    val hLateral: Map<String, Double> = j.optJSONObject("h_lateral")?.let { o -> o.keys().asSequence().associateWith { o.getDouble(it) } } ?: hEff
 
     private val t = j.getJSONObject("ttc")
     val window = t.getInt("window")
