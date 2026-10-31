@@ -715,7 +715,7 @@ D1, 16 chuỗi, bỏ 0018 và 0019, so với GT TTC tới mặt gần:
 - **Kiểm tra:** L1 khớp đúng prior cũ (TP 77, cảnh báo sai 32). Qua `RangeTTC` + `EgoCorridor` thật: 0/14.313 dòng lệch `in_path`.
 - **Chưa phân giải được:** chỉ có 108 object-frame GT cảnh báo. L1 − L0 (hậu kiểm, ngoài protocol): recall [−0,054; 0,000], cảnh báo sai/phút [−3,02; 0,00], precision [−0,001; +0,088]. Không kết luận L1 tốt hơn L0 về thống kê.
 - **Giả thuyết ban đầu chỉ đúng một phần:** Z gần làm nhiều xe lọt hành lang hơn (alert 109 → 123), nhưng X̂ của L0 không kém chính xác hơn; MAE ngang của L0 còn thấp nhất. Vì vậy L1 giữ FCW cũ, không phải làm X̂ chính xác hơn.
-- **Hạn chế:** không có tập sạch riêng, mức bằng chứng Weak cho riêng so sánh này. Hành lang theo làn không phụ thuộc Z. Lead-only, cut-in, THW xem §5.11; app Android chưa chạy lại. App nhận một bảng `h_eff` duy nhất nên đang không có đường cho L1; nếu đưa prior mới lên app sẽ thành L0.
+- **Hạn chế:** không có tập sạch riêng, mức bằng chứng Weak cho riêng so sánh này. Hành lang theo làn không phụ thuộc Z. Lead-only, cut-in, THW xem §5.11; app xem cuối §5.11.
 
 **Logic khác đang dùng Z tuyệt đối:** chọn xe dẫn đầu, luật cut-in, THW (`z_m/v`, sẽ ngắn hơn) và overlay.
 
@@ -761,6 +761,8 @@ Chênh mới − cũ = **−0,0461 [−0,0658; −0,0319]**, đạt cổng. Xe d
 
 Số này cho thấy THW trên điện thoại sẽ báo sớm hơn nếu đổi prior, chưa cho biết mức nào đúng.
 
+**App Android.** `pipe_config.json` có thêm bảng `h_lateral`; app tính vị trí ngang từ bảng này, config không có khoá thì dùng `h_eff` như cũ. APK build thành công. **Chưa chạy trên A73** vì lúc làm không có điện thoại kết nối, nên code Kotlin mới chỉ được biên dịch. `scripts/23_check_l1_frames.py` kiểm log của lần chạy thật; trên log cũ nó báo 0 lỗi với 1.673 vật, và đối chứng âm (đổi sang bảng near) báo 1.665 lỗi.
+
 ## 5.12 Trả lời câu hỏi phản biện
 
 | Câu hỏi của hội đồng | Trả lời |
@@ -781,7 +783,7 @@ Số này cho thấy THW trên điện thoại sẽ báo sớm hơn nếu đổi
 5. **Z_near phụ thuộc nhãn `l, w, ry`**; sai số nhãn truyền sang, dù AbsRel oracle 0,0139 cho thấy mức này nhỏ.
 6. **Vẫn chưa kiểm trên A73.** Đổi sang mốc mặt gần không giải quyết phụ thuộc camera.
 7. Số Test 0,0781 (§3.5) đo **theo mốc tâm** và không tính lại theo mặt gần, vì tính lại là mở Test lần 3.
-8. **Hành lang giữ FCW cũ, chưa làm FCW tốt hơn** (§5.10). THW tuyệt đối chưa chấm được vì không có tốc độ xe; app Android chưa có đường L1 (§5.11).
+8. **Hành lang giữ FCW cũ, chưa làm FCW tốt hơn** (§5.10). THW tuyệt đối chưa chấm được vì không có tốc độ xe; L1 trên app đã build nhưng chưa chạy trên điện thoại (§5.11).
 
 ## 5.14 Tái lập
 

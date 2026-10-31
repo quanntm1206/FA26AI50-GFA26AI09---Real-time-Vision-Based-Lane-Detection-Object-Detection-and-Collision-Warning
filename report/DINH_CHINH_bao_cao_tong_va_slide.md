@@ -69,6 +69,6 @@ Bản tiếng Việt `slides/build_slides.js`: các dòng tương ứng 334, 360
 
 ## 7. Việc nhóm cần quyết định
 
-1. Có merge `exp/range-v4` không. Đề xuất: chưa. Hành lang đã chỉnh (L1, report §5.10); lead-only và THW đã qua, cut-in không qua cổng số alert nhưng mặc định đang tắt (§5.11); còn thiếu đường L1 cho app Android.
+1. Có merge `exp/range-v4` không. Đề xuất: chưa. Hành lang đã chỉnh (L1, report §5.10); lead-only và THW đã qua, cut-in không qua cổng số alert nhưng mặc định đang tắt (§5.11); L1 trên app đã build, còn phải chạy trên A73.
 2. Có sửa báo cáo tổng và slide theo danh sách trên trước buổi trình bày không.
 3. Có đổi thông điệp "V2 sửa phối cảnh" trong phần trả lời phản biện không. Đề xuất: có, vì câu đó sai và hội đồng có thể hỏi trúng.

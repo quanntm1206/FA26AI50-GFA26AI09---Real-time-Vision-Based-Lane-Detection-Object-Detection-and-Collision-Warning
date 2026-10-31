@@ -19,7 +19,7 @@ Kiểm định ở `report/report.md` Chương V cho thấy `H_eff` (V2) đo kho
 | **V2-M (đề xuất): `Z = f·H/h`, H fit theo mặt gần** | **0,0831** | +0,013 |
 | SVR theo paper Tomas 2023 (S1) | 0,0821 | +0,014 |
 
-SVR bị loại theo cổng chốt trước: LODO gộp xấu hơn V2-M +0,0026 [+0,0017; +0,0034]. Prior V2-M: `protocols/priors_near_v2m.json`. Nhánh `exp/range-v4` trong `ADAS_Pipeline_v1` áp prior này, **chưa merge**: hành lang đã chỉnh để giữ FCW cũ (§5.10); lead-only và THW đã qua, cut-in không qua cổng số alert, app chưa có đường L1 (§5.11). Đính chính cho báo cáo tổng và slide: `report/DINH_CHINH_bao_cao_tong_va_slide.md`.
+SVR bị loại theo cổng chốt trước: LODO gộp xấu hơn V2-M +0,0026 [+0,0017; +0,0034]. Prior V2-M: `protocols/priors_near_v2m.json`. Nhánh `exp/range-v4` trong `ADAS_Pipeline_v1` áp prior này, **chưa merge**: hành lang đã chỉnh để giữ FCW cũ (§5.10); lead-only và THW đã qua, cut-in không qua cổng số alert, L1 trên app đã build nhưng chưa chạy trên A73 (§5.11). Đính chính cho báo cáo tổng và slide: `report/DINH_CHINH_bao_cao_tong_va_slide.md`.
 
 ## Kết quả cũ, theo mốc tâm xe (Test lần 2, box YOLO, n = 1.247)
 
