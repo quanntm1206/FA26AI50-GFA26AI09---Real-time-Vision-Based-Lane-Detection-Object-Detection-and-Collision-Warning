@@ -29,7 +29,8 @@ class FrameResult(
 /**
  * Same frame logic as the Python `adas.pipeline.Pipeline` (corridor.mode fixed, fcw.policy all_in_path):
  * lane branch || object branch, then Z = f_y * H_eff / h, scale-change TTC over `window` frames, fixed corridor
- * |X| <= half_width_m, FCW = max level in corridor, optional GPS low-speed gate and THW of the closest in-corridor object.
+ * |X| <= half_width_m (X from h_lateral), FCW = max level in corridor, optional GPS low-speed gate and THW of the closest
+ * in-corridor object.
  * Lane branch = the team app's CLRNet runtime + C16 marking runtime (every `marking_every` frames, voter carries over).
  * The Python LaneEventEngine (lane change / solid-line violation events) is NOT ported.
  */
@@ -64,7 +65,8 @@ class Pipeline(
         rangeTtc(objs, videoMs / 1000.0)
         for (o in objs) {
             val u = 0.5 * (o.box[0] + o.box[2])
-            o.lateralM = (u - cfg.cx) * o.zM / cfg.fx
+            val zLat = cfg.fy * cfg.hLateral.getValue(o.cls) / max(o.box[3] - o.box[1], 1.0)
+            o.lateralM = (u - cfg.cx) * zLat / cfg.fx
             o.inPath = abs(o.lateralM) <= cfg.halfWidthM
         }
         var fcw = objs.filter { it.inPath }.maxOfOrNull { it.level } ?: 0
