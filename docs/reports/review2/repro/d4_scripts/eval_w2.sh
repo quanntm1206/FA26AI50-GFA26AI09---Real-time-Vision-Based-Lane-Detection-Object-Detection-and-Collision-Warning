@@ -3,7 +3,8 @@
 # a73_eval_predict FP16 conf 0.05 at the run's imgsz (R1 1280, R3/R2/R5 960); score conf >= 0.25, IoU 0.5,
 # auto-mislocalized 0.1, remap off/on, truth GT4 (d5/gt4/<fold>) + agent verdicts of the new W2 boxes (d5/gt4w2/<fold>).
 # Runs trained on fold A are tested on fold B and vice versa.
-# Usage: eval_w2.sh predict | score <gt>      (re-run when more runs arrive; finished preds are skipped)
+# Usage: eval_w2.sh predict | score <gt> [min_conf]      (re-run when more runs arrive; finished preds are skipped)
+# <gt>: gt4w2, gt4w2s (d5/<gt>/<fold>) or gt3c (eval_7c_<fold>/merged_gt3c). min_conf other than 0.25 is sensitivity only.
 set -eu
 PY=~/adas_object_work/.venv/bin/python
 PKG="/mnt/e/wt_d4/Phân chia/Integration_Triet_Khang"; cd "$PKG/machine/exp"
@@ -28,14 +29,16 @@ case "$1" in
     done
     ls $W/preds ;;
   score)
-    GT=${2:?gt4w2|gt4}
+    GT=${2:?gt4w2|gt4w2s|gt3c}; MC=${3:-0.25}
     for f in A B; do
       [ $f = A ] && TR=B || TR=A
-      S=${W}_${GT}_$f; mkdir -p $S/preds; cp -f $W/frames_test_*.txt $S/
+      S=${W}_${GT}_$f; [ $MC = 0.25 ] || S=${W}_${GT}_c${MC#0.}_$f
+      U=$D/d5/$GT/$f; [ $GT = gt3c ] && U=$D/eval_7c_$f/merged_gt3c
+      mkdir -p $S/preds; cp -f $W/frames_test_*.txt $S/
       cp -f $W/preds/w2r?_${TR}s*_test$f.jsonl $S/preds/ 2>/dev/null || { echo "no runs for test fold $f"; continue; }
       cp -f $D/eval_gt3c_$f/preds/*.jsonl $S/preds/      # D1 x3, D4 x3, D4-7c x3, Control x3 on the same truth
-      $PY d4_eval.py score "${COMMON[@]}" --work $S --unjudged-union $D/d5/$GT/$f/union.jsonl \
-        --unjudged-reviews $D/d5/$GT/$f/review.json --min-conf 0.25 --remap off on --auto-mislocalized 0.1 | tail -n 1
+      $PY d4_eval.py score "${COMMON[@]}" --work $S --unjudged-union $U/union.jsonl \
+        --unjudged-reviews $U/review.json --min-conf $MC --remap off on --auto-mislocalized 0.1 | tail -n 1
     done ;;
   *) echo "unknown step $1"; exit 2 ;;
 esac

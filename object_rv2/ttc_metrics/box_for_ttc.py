@@ -169,7 +169,7 @@ def summary(rs, seqs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--model", action="append", required=True, help="name=<result.json|weights.pt>")
+    ap.add_argument("--model", action="append", required=True, help="name=<result.json|weights.pt>[@imgsz]; @imgsz overrides --imgsz for that model")
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--cache", type=Path, default=Path("/mnt/d/FA26AI71_d4/w0/kitti_preds"))
     ap.add_argument("--out", type=Path, required=True)
@@ -179,11 +179,13 @@ def main():
     per = {}
     for spec in a.model:
         name, path = spec.split("=", 1)
+        path, _, sz = path.partition("@")
+        sz = int(sz or a.imgsz)
         w = resolve(path)
         sha = hashlib.sha256(w.read_bytes()).hexdigest()
-        P = predict(w, a.cache / f"{name}_{sha[:8]}_{a.imgsz}.json", a.imgsz, 0.05)
+        P = predict(w, a.cache / f"{name}_{sha[:8]}_{sz}.json", sz, 0.05)
         per[name] = per_sequence(gt, P)
-        out["models"][name] = {"weights_sha256": sha, **summary(per[name], seqs),
+        out["models"][name] = {"weights_sha256": sha, "imgsz": sz, **summary(per[name], seqs),
                                "jitter_by_gt_distance": {k: math.sqrt(sum(e * e for e in v) / len(v))
                                                          for k, v in sorted(((b, [e for s in seqs for e in per[name][s]["jit_bin"].get(b, [])])
                                                                              for b in [f"{lo}-{hi}" for lo, hi in BINS])) if v}}
