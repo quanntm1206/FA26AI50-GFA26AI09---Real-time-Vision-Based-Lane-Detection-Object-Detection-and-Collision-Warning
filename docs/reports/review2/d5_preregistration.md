@@ -15,7 +15,7 @@ positives than D1 under 25 px on both folds (fold A under 16 px: 290 against 342
 |---|---|---|---|
 | 1 | Blind review of 100 agent verdicts, `d5/blind_v1/d5_blind_v1.html` | user | waiting |
 | 2 | Agent-human agreement by `object_rv2/d5_labels/agreement.py` | Claude | after 1 |
-| 3 | Scoring ground truth, see below | Claude + user | GT5 pilot running |
+| 3 | Scoring ground truth, see below | user + a second annotator | GT5 pilot failed, human labels needed |
 | 4 | `human_pack_v2` merge and leak test | Claude | not started |
 | 5 | W2 and R5 verdicts | Claude | R5 finishing |
 | 6 | E5 finished, GPU free, about 24 h | Claude | E5 waits on 5 |
@@ -24,14 +24,13 @@ positives than D1 under 25 px on both folds (fold A under 16 px: 290 against 342
 Decided before any D5 model exists, and frozen by sha256 before training:
 
 - **Preferred:** independent human labels of the 597 eval frames (CVAT, about 5-6k boxes), with kappa on about 100 frames between 2 people.
-- **Fallback:** GT5 agent labels, only if all three hold:
-  - the GT5 pilot gate passes;
-  - binary is-object kappa between agent and user is >= 0.70, with the CI lower bound >= 0.50, on the blind sample;
-  - the report states `human_verified=false` beside every number.
-- **Otherwise:** D5 is reported as exploratory on GT4w2 and no decision is taken.
+- **GT5 agent labels are not available.** The 30-frame pilot failed its gate on 2026-11-01: recall 0.61 (gate 0.85), median IoU 0.77, class
+  agreement 0.93, on `d5/gt5_agent/pilot/pilot_score_v1.json`. 46 of the 57 missed truths lay inside the labellers' ignore regions.
+  A new pilot needs a new rule, fresh frames, and the user's go.
+- **Without human labels:** D5 is reported as exploratory on GT4w2 and no decision is taken.
 
-Both ground truths use the same rule: objects of height >= 25 px are truths, smaller objects are ignore regions (a prediction matching
-one counts as neither TP nor FP). 25 px comes from the KITTI filter because the small-box study selected no cut.
+Rule: objects of height >= 25 px are truths, smaller objects are ignore regions (a prediction matching
+one counts as neither TP nor FP). 25 px comes from the KITTI filter, because the pixel gate of the small-box study selected no cut.
 
 Metric note: GT4 mined candidates at conf >= 0.15 but scores at conf >= 0.25, so 1445 of its 1687 additions cannot be matched by any
 scored box (`small_box/gt4_additions_v1.json`). An exhaustive GT avoids this. AP values across ground truths are not comparable.

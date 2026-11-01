@@ -73,3 +73,8 @@ test stays closed.
 ## Addendum result on dev, D committed before test (2026-11-01)
 Selected D = 56 m (class-normalised cut 34.2): FAR 27/49 = 55%, false onsets 23.0 to 14.0 per 10 min, UNCLEAR suppressed 0, CARLA lost 0,
 worst family median delay 0.0 s. D = 77 m cuts only 39%. Test runs once with `--class-norm --locked-c 34.2`, reported unchanged.
+
+## Test result, single run (2026-11-01), D = 56 m unchanged
+A73: FAR 10/18 = 56%, false onsets 7.33 to 4.00 per 10 min, UNCLEAR suppressed 0/10, delayed 0. CARLA test_highway, test_fa: lost 0, delay 0.0 s.
+`test_ped` had no warning before the gate, so it says nothing. Still above the 1 per 10 min target. The gate needs no retraining.
+Exploratory: the rule came after seeing FAR counts on both splits, and A73 labels have one labeller. Proposal only, runtime unchanged.
