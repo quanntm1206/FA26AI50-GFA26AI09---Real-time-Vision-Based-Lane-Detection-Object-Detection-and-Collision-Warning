@@ -1,0 +1,55 @@
+# Small-box study: pre-registration (2026-11-01)
+
+Status: **exploratory**. The FAR counts below were seen before this rule was written, so nothing here is confirmatory.
+Results never change the W2/R5 decisions in `w2_w3_preregistration.md`; they are reported as sensitivity only.
+
+## Question
+Should a box that is too small be ignored, and at which layer: scoring, the warning rule, or training?
+Prompted by `runtime/horizon.py:23,63`, which skips cars under 20 px when estimating pitch but keeps them in the pipeline.
+
+## Known before measuring
+- A73 (fy 1278 px, 1920x1080): a 1.5 m car is 1278*1.5/d px, so 25 px = 77 m, 20 px = 96 m.
+- Required detection range (E2, VN TT 38/2024): 50 km/h 44 m, 60 km/h 56 m, 80 km/h 86 m.
+  A fixed cut must stay <= 34 px for 60 km/h and <= 22 px for 80 km/h.
+- A73 FCW false onsets, FAR category: 49/86 (clips 105903, 111903, 130656), 18/32 (clips 082052, 092055, 124656).
+- D4 loses far cars: car recall under 25 px is 0.90 for D1 and 0.70 for D4.1 on fold B (E2).
+
+## Hypothesis (speculative)
+Dropping small boxes from the detector is the wrong layer. Keep them for tracking and block only the warning onset:
+1 px of jitter on a 20 px box is a 5% scale error, while TTC 3 s over 0.3 s is only a 10% scale change.
+
+## Measurements
+Cut values C in {16, 20, 25, 32, 48} px on box height, in original image pixels.
+
+1. Size table on GT4 (descriptive): precision and recall by height bin and class for D1 and D4-7c, 3 seeds, conf >= 0.25.
+2. Scoring (sensitivity only, never replaces AP7): truths under C become ignore regions; a prediction under C with no
+   match is dropped; AP7 recomputed. Any gain is arithmetic, like baseline B0 of R5.
+3. Warning gate replay on saved logs, no new inference. The lead height comes from `track_frames.jsonl` by frame and
+   `lead_track_id`. A frame warns only when the lead box height is >= C. An original onset is **suppressed** when no
+   frame of its warning run reaches C, and **delayed** by the frames lost otherwise. It keeps its original label.
+4. TTC noise by box height on KITTI, using existing `box_for_ttc.py` output.
+
+A73 has no ego-speed input in these logs, so `h_min(v) = fy*1.5/d_req(v)` is evaluated only where speed exists (CARLA).
+On A73 only fixed cuts are replayed.
+
+## Selection rule
+Dev: A73 clips 105903, 111903, 130656 (86 labelled onsets) and CARLA `crash_dev_*`.
+Test, once, after C is committed: A73 clips 082052, 092055, 124656 (32 labelled onsets) and `crash_fa_test_v2`.
+
+Propose a gate at the smallest C that meets all of these on dev:
+- FAR onsets fall by >= 50%.
+- CARLA: no episode warned before becomes unwarned.
+- CARLA: median warning lead time falls by <= 0.2 s.
+- C <= 34 px.
+
+Then report the same numbers on test without changing C. Always report UNCLEAR onsets suppressed: some may be real.
+If no C qualifies, record a negative result. The runtime is not changed in this study; a passing C is a proposal only.
+
+## Consequence for labelling
+The selected C (or 25 px, the KITTI filter, if none) sets the GT5 labelling rule: objects at or above C get a box, smaller
+ones get an ignore region. Training with small boxes as ignore is left to D5 as an ablation.
+
+## Limitations stated in advance
+- A73 onset labels come from one labeller (Claude, LLM), and A73 clips contain no TRUE_HAZARD onset.
+- A gate that cuts false warnings on A73 cannot show safety on real data; only CARLA tests missed warnings.
+- Logs were produced by the Oct 2026 pipeline with `yolov8s`, not by W2 or R5 models.
