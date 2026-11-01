@@ -2,7 +2,7 @@
 Each tile: crop of the EgoBlur-anonymised frame around the candidate (box + 1.5x context, min 160 px), candidate box in red,
 already-judged boxes of the same frame in thin green (context), tile id "S###-T##" + proposed label + max conf + support.
 Writes sheets/S###.png and sheets/index.json (tile id -> frame, cluster index, box, proposed label) for the verdict file.
-  python w1_sheets.py --cand D:/FA26AI71_d4/d5/candidates_v1.jsonl --out D:/FA26AI71_d4/d5/sheets_v1 [--min-conf 0.15]"""
+  python w1_sheets.py --cand D:/FA26AI71_d4/d5/candidates_v1.jsonl --out D:/FA26AI71_d4/d5/sheets_v1 [--min-conf 0.15] [--judged-root D:/FA26AI71_d4/d5/gt4]"""
 import argparse, json
 from pathlib import Path
 
@@ -17,6 +17,7 @@ def main():
     ap.add_argument("--cand", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--min-conf", type=float, default=0.15)
+    ap.add_argument("--judged-root", type=Path, help="dir with <fold>/union.jsonl, drawn as judged boxes too")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     try:
@@ -25,7 +26,8 @@ def main():
         font = ImageFont.load_default()
     judged = {}   # frame -> boxes already reviewed (any verdict), drawn thin green for context
     for p in [Path(r"E:\FA26AI71_Quan\artifacts\lane\a73_drive_20261004\eval_review_v1\eval_union.jsonl")] + \
-             [Path(rf"D:\FA26AI71_d4\eval_7c_{f}\merged_gt3c\union.jsonl") for f in "AB"]:
+             [Path(rf"D:\FA26AI71_d4\eval_7c_{f}\merged_gt3c\union.jsonl") for f in "AB"] + \
+             ([a.judged_root / f / "union.jsonl" for f in "AB"] if a.judged_root else []):
         for line in open(p, encoding="utf-8"):
             r = json.loads(line)
             judged.setdefault(r["frame_file"], []).extend(c.get("rep_xyxy") or c["xyxy"] for c in r["clusters"])

@@ -4,7 +4,8 @@ Judged boxes (any verdict, any earlier page) = eval_union.jsonl clusters + merge
 scored model on the frame's test fold (D1 x3, Control x3, D4 mask-on/off x3, D4-7c x3, V1, YOLOv10-N, + optional extra jsonl),
 minus those with IoU >= 0.5 to any judged box, clustered class-agnostically (IoU >= 0.5). Output: candidates jsonl
 (frame -> clusters with members, support = number of distinct models, max_conf) + stats json.
-  python w1_candidates.py --out D:/FA26AI71_d4/d5/candidates_v1.jsonl [--extra name=preds.jsonl ...]"""
+  python w1_candidates.py --out D:/FA26AI71_d4/d5/candidates_v1.jsonl [--extra name=preds.jsonl ...]
+W2 round: --judged-root D:/FA26AI71_d4/d5/gt4 also counts every GT4 cluster as judged, --only-extra mines the --extra models alone."""
 import argparse, glob, json
 from collections import defaultdict
 from pathlib import Path
@@ -29,6 +30,8 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--min-conf", type=float, default=0.15)
     ap.add_argument("--extra", action="append", default=[], help="name=preds.jsonl (same schema as eval preds)")
+    ap.add_argument("--judged-root", type=Path, help="dir with <fold>/union.jsonl of an earlier ground truth")
+    ap.add_argument("--only-extra", action="store_true")
     a = ap.parse_args()
     fold = {}
     for f in "AB":
@@ -40,8 +43,11 @@ def main():
     for f in "AB":
         for r in jl(D / f"eval_7c_{f}/merged_gt3c/union.jsonl"):
             judged[r["frame_file"]] += [c["xyxy"] for c in r["clusters"]]
+        if a.judged_root:
+            for r in jl(a.judged_root / f / "union.jsonl"):
+                judged[r["frame_file"]] += [c["xyxy"] for c in r["clusters"]]
     srcs = []
-    for f in "AB":
+    for f in "AB" if not a.only_extra else "":
         srcs += [(Path(p).stem.replace(f"_test{f}", ""), p, f) for p in glob.glob(str(D / f"eval_gt3c_{f}/preds/*.jsonl"))]
         srcs += [(Path(p).stem.replace(f"_test{f}", ""), p, f) for p in glob.glob(str(D / f"eval_base/preds/*_test{f}.jsonl"))]
     for e in a.extra:

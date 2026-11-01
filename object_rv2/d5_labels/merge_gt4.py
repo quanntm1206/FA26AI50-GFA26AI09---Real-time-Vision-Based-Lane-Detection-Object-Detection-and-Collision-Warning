@@ -4,7 +4,9 @@ appended per frame after the old ones (uj_id renumbered), verdicts copied as giv
 wrong_class:<c> = object of class c, false_positive / duplicate = not a new object), van = False.
   --sure-only  keeps only verdicts with unsure = false (sensitivity variant GT4s; unsure clusters stay unjudged)
 Output: <out>/<fold>/{union.jsonl, review.json} + <out>/merge_stats.json
-  python merge_gt4.py --out D:/FA26AI71_d4/d5/gt4 [--sure-only]"""
+  python merge_gt4.py --out D:/FA26AI71_d4/d5/gt4 [--sure-only]
+W2 round: --base D:/FA26AI71_d4/d5/gt4 appends to that ground truth instead of GT3c, with --cand, --index, --verdicts of the round and
+--source d5_agent_w2. --sure-only with --base d5/gt4s gives GT4w2s."""
 import argparse, json, os
 from collections import Counter
 from pathlib import Path
@@ -18,6 +20,8 @@ def main():
     ap.add_argument("--index", type=Path, default=D / "d5/sheets_v1/index.json")
     ap.add_argument("--verdicts", type=Path, default=D / "d5/agent_verdicts_v1.jsonl")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--base", type=Path, help="dir with <fold>/{union.jsonl,review.json}; default eval_7c_<fold>/merged_gt3c")
+    ap.add_argument("--source", default="d5_agent_v1")
     ap.add_argument("--sure-only", action="store_true")
     a = ap.parse_args()
     cand = {}
@@ -40,10 +44,11 @@ def main():
     stats = {"sure_only": a.sure_only, "folds": {}}
     for f in "AB":
         rows = {}
-        for line in open(D / f"eval_7c_{f}/merged_gt3c/union.jsonl", encoding="utf-8"):
+        base_dir = a.base / f if a.base else D / f"eval_7c_{f}/merged_gt3c"
+        for line in open(base_dir / "union.jsonl", encoding="utf-8"):
             if line.strip():
                 r = json.loads(line); rows[r["frame_file"]] = r
-        exp = json.loads((D / f"eval_7c_{f}/merged_gt3c/review.json").read_text(encoding="utf-8"))
+        exp = json.loads((base_dir / "review.json").read_text(encoding="utf-8"))
         items = exp["items"]
         c = Counter()
         for ff, lst in sorted(by_frame.items()):
@@ -58,14 +63,14 @@ def main():
                 cl = cand[ff]["clusters"][k]
                 uj = f"{ff}#{len(base['clusters'])}"
                 base["clusters"].append({"uj_id": uj, "label": cl["label"], "xyxy": cl["xyxy"], "members": cl["members"],
-                                         "source": "d5_agent_v1", "tile": tid})
+                                         "source": a.source, "tile": tid})
                 it["boxes"].append(v["verdict"]); it["van"].append(False); it.setdefault("uj_ids", []).append(uj)
                 c[v["verdict"].split(":")[0]] += 1
         out = a.out / f; out.mkdir(parents=True, exist_ok=True)
         with open(out / "union.jsonl", "w", encoding="utf-8") as fh:
             for r in rows.values():
                 fh.write(json.dumps(r) + "\n")
-        exp["note"] = f"GT4{'s' if a.sure_only else ''} fold {f}: GT3c + D5 agent verdicts v1 (candidates_v1, {a.verdicts.name})"
+        exp["note"] = f"{a.base.name if a.base else 'GT3c'} fold {f} + agent verdicts{' sure-only' if a.sure_only else ''} ({a.cand.name}, {a.verdicts.name})"
         (out / "review.json").write_text(json.dumps(exp, indent=1), encoding="utf-8")
         stats["folds"][f] = {"frames": len(rows), **dict(c)}
     (a.out / "merge_stats.json").write_text(json.dumps(stats, indent=1), encoding="utf-8")
