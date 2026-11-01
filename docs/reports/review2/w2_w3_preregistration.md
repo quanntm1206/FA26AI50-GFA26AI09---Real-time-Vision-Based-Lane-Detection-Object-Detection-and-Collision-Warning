@@ -97,6 +97,27 @@ s_repeat 2, ignore_mask true, classes [0,1,2,3,4,6,7]), D4 pack index sha bc909e
 - E5 follows the verdict (user decision): NO-WIN keeps 7 classes and G1 0.5673; WIN uses the 5 classes and
   G1' = D1 5-class BDD val mAP50 × 0.5673 / 0.6293, fixed in `plan_locked.json` before training.
 
+## Addendum 2026-11-02: reading of the verdicts (written BEFORE any R1, R3 or R5 A73 score)
+Seen so far for these runs: `result.json` on BDD val only. `eval_w2/preds` is empty. No acceptance rule, guard or primary metric changes here.
+
+- **R5 and the runtime.** The R5 verdict sets the E5 class set and nothing else. R5 cannot be accepted by the W2 rule, because that rule needs
+  AP7 and R5 has no pedestrian or bicycle output by design. R5 becomes a runtime candidate only with AP5(R5) − AP5(D1) CI95 > 0 in both test
+  folds (same bootstrap) and the user's acceptance of the safety cost. `w2_decision.json` records this as `r5_runtime_eligible`.
+  `make_pipeline_object.py` packages only a model accepted by the W2 rule.
+- **Human check of the W2 verdicts.** Evaluation item 1 points to a blind-sample rule that was never written. Fixed now: 40 tiles of the new W2
+  verdicts, `blind_page.py --index <sheets_w2>/index.json --out D:/FA26AI71_d4/d5/blind_w2 --n 40 --seed 17`, scored by `agreement.py`, next to the
+  100 tiles of `blind_v1`.
+- **Provisional.** Until the agreement exists, every W2 and R5 verdict is written with `provisional: true`. The decision still follows the rule, and
+  E5 proceeds on it. If agreement later fails, the report must say which verdicts rest on agent labels.
+- **Sensitivity, reported, never decisive:**
+  - GT4s and GT3c also for R5.
+  - AP at `--min-conf 0.15`, because 1445 of the 1687 GT4 additions cannot be matched at conf >= 0.25 (`small_box/gt4_additions_v1.json`).
+  - Leave one session out, on each fold's 11-12 clusters: does the sign of the difference change?
+  - R5: bicycle truths too (51), the class of the boxes that match pedestrian and bicycle truths, and how many boxes the pedestrian and bicycle
+    head channels still emit at conf >= 0.25.
+- CARLA TTC/FCW (evaluation item 5) runs for an accepted model only, and stays reported. With an accepted model, FCW onsets on the 6 A73 clips of the
+  small-box study are also re-run, with and without the 34.2 px gate. R2 is not scheduled; it is reconsidered from R1's recall of cars under 25 px.
+
 ## Data hygiene
 No BDD test, no sealed integration test, no embargo frames. KITTI Tracking is only an evaluation set (no KITTI training
 in W2). All numbers come from result/score JSON written by the scripts above, with commit and seed.
