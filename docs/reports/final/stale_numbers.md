@@ -1,0 +1,27 @@
+# Numbers that changed since the Task 2 reports
+
+Baseline: `Bao_cao_Object_Task2_FA26AI71_v2_7lop.md` (numbers frozen 2026-10-28). Current values: `D:\FA26AI71_d4\d5\gt4_table_v1.json`.
+Both are correct for their ground truth: the report used GT3c, and GT4 (2026-10-29) adds agent verdicts on 2619 candidate clusters. The final report must name the GT next to each number.
+
+| Item | Report (GT3c) | Now (GT4) | Action |
+|---|---|---|---|
+| AP7 D1, fold A | 0.609 | 0.449 | Quote GT4, explain the drop |
+| AP7 D1, fold B | 0.598 | 0.436 | Same |
+| AP7 D4-7c, fold A | 0.649 | 0.490 | Same |
+| AP7 D4-7c, fold B | 0.660 | 0.489 | Same |
+| D4-7c − D1, fold A | +0.040 [−0.009, +0.109] | +0.041 [−0.002, +0.090] | Conclusion unchanged: CI still contains 0 |
+| D4-7c − D1, fold B | +0.063 [+0.033, +0.091] | +0.053 [+0.028, +0.074] | Conclusion unchanged: CI above 0 |
+
+Sensitivity GT4s (sure-only verdicts): +0.048 [−0.003, +0.111], +0.065 [+0.034, +0.092].
+
+## Not stale, but do not compare directly
+- Detector latency: the report gives 6.3 / 7.7 ms on RTX 4060; `w4/bench_d1_*_fp16.json` gives 5.65 / 7.56 ms p95 on RTX 5060 Ti.
+- `docs/reports/review2/Object_Review2_FA26AI71.md` froze its numbers on 2026-10-23, so use the Desktop v2 report as the starting text instead.
+
+## Open items from the Task 2 reports
+- YOLOv10-N on A73 still has 64 unreviewed boxes.
+- Cohen's κ is still missing: the blind sample `d5_blind_v1.json` waits for the user.
+- Full-system FPS is still 17.9 against the 29.5 target.
+- Image duplicate check still uses dHash only (44/597 frames have a near match in the pool).
+
+To be filled after Part W: R1, R3, R5 rows and any D1 re-score on GT4w2.

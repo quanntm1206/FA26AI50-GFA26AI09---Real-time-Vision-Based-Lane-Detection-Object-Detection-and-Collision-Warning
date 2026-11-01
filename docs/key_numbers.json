@@ -1,5 +1,6 @@
 [
  {
+  "id": "d1_bdd_map50",
   "claim": "D1 BDD val mAP50, 10 lớp, imgsz 960",
   "value": 0.5849154459662146,
   "where": "local_d4",
@@ -10,6 +11,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "d47c_minus_d1_gt4_A",
   "claim": "D4-7c − D1, AP7 GT4 test fold A",
   "value": 0.04080733383388696,
   "where": "local_d4",
@@ -24,6 +26,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "d47c_minus_d1_gt4_B",
   "claim": "D4-7c − D1, AP7 GT4 test fold B",
   "value": 0.05295996712517059,
   "where": "local_d4",
@@ -38,6 +41,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "ap7_d47c_gt4_A",
   "claim": "AP7 D4-7c GT4 fold A",
   "value": 0.48977140232376265,
   "where": "local_d4",
@@ -52,6 +56,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "ap7_d47c_gt4_B",
   "claim": "AP7 D4-7c GT4 fold B",
   "value": 0.4891857469488109,
   "where": "local_d4",
@@ -66,6 +71,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "ap5_b0_A",
   "claim": "AP5 D4-7c GT4 fold A, chỉ bỏ 2 class ở phép chấm",
   "value": 0.49886718311495365,
   "where": "local_d4",
@@ -80,6 +86,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "ap5_b0_B",
   "claim": "AP5 D4-7c GT4 fold B, chỉ bỏ 2 class ở phép chấm",
   "value": 0.5034779340671532,
   "where": "local_d4",
@@ -94,6 +101,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "ttc_mae_base",
   "claim": "TTC MAE giây, model base, KITTI",
   "value": 0.9374428490040049,
   "where": "local_d4",
@@ -106,6 +114,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "ttc_mae_d1_minus_base",
   "claim": "TTC MAE d1 − base, KITTI",
   "value": 0.07002239396001897,
   "where": "local_d4",
@@ -119,6 +128,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "latency_960_fp16",
   "claim": "Latency detector p95 ms, FP16 960, tiền xử lý + model + hậu xử lý",
   "value": 5.6548310094513,
   "where": "local_d4",
@@ -130,6 +140,7 @@
   "provenance": "seed 17/29/43 nếu là trung bình; xem note trong file"
  },
  {
+  "id": "latency_1280_fp16",
   "claim": "Latency detector p95 ms, FP16 1280, tiền xử lý + model + hậu xử lý",
   "value": 7.560972968349233,
   "where": "local_d4",
