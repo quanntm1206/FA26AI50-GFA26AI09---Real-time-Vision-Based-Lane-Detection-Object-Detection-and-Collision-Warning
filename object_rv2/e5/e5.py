@@ -3,7 +3,8 @@ Train/ONNX in the main venv (ultralytics 8.4.171); TFLite fp16 export + TFLite v
 (ultralytics 8.4.82, the last release whose format='tflite' is the onnx2tf path that writes *_float16.tflite; 8.4.83+
 redirects tflite to LiteRT, which has no FP16). Every step is skip-if-done, so `run_e5.sh` can simply be re-run.
 The class set follows the R5 verdict in w2_decision.json and is frozen in plan_locked.json by `lock`.
-  python e5.py preflight|lock [--dry [decision.json]]|sanity|overlap|train RUN|val RUN|onnx RUN|tflite RUN|val_tflite RUN|info RUN|package"""
+Part L does not depend on the class set, so `lock_lane` freezes it first and it runs during the W2 review (plan Part U3).
+  python e5.py preflight|lock_lane|lock [--dry [decision.json]]|sanity|overlap|train RUN|val RUN|onnx RUN|tflite RUN|val_tflite RUN|info RUN|package"""
 import hashlib, json, os, platform, shutil, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,6 +32,14 @@ RECIPE = dict(imgsz=960, epochs=30, batch=16, optimizer="SGD", lr0=0.002, lrf=0.
               copy_paste=0.0, fliplr=0.5, flipud=0.0, scale=0.5, translate=0.1, degrees=0.0, shear=0.0, perspective=0.0,
               hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, erasing=0.4, auto_augment="randaugment", amp=True, deterministic=True,
               cos_lr=False, nbs=64, val=True, plots=False, workers=2)
+G4 = "CULane VAL F1@IoU0.5 >= 0.779 (reference 0.799 - 0.02); CULane test not touched"
+LANE = {"L-a": "CLRNet-R18 img_w 640 img_h 256, cut_height 270 unchanged (CLRNet cuts in original 590-px "
+               "coordinates before the resize, so the cut fraction is already identical), seed 17, 15 epochs, "
+               "else identical to clr_resnet18_culane.py; primary checkpoint = last epoch (no val selection)",
+        "anchor": "reference CLRNet-R18 800x320 ckpt 14.pth (sha256 db2824a8...) on CULane VAL, expect 0.799 +/- 0.01",
+        "onnx": "same input/output names and order as clrnet-r18.onnx (sha256 a6f17c53...), only H/W change"}
+POLICIES = {"oom_gpu": "batch 8 + nbs 64, lr unchanged, logged", "oom_ram": "workers 2 -> 1 then resume/finalize",
+            "resume": "from last.pt", "no_test_sets": "no BDD test, no CULane test, no embargo"}
 RUNS = {"D-a": {"model": "yolo26n.pt", "seed": 17, "data": "bdd"},
         "D-b": {"model": "yolo11n.pt", "seed": 17, "data": "bdd"},
         "D-c": {"model": "WINNER", "seed": 29, "data": "bdd"},
@@ -120,24 +129,55 @@ def class_set(decision: Path, measure: bool) -> dict:
             "G3": "n/a: pedestrian and bicycle are not in the class set"}
 
 
-def lock(dry: str = "", decision: str = str(DECISION)) -> None:
-    date = datetime.now().strftime("%Y%m%d")
-    root = D / f"out/E5_m1quan-5060ti_{date}"
-    if POINTER.exists() and not dry:
+def git_head() -> str:
+    """The worktree's .git file holds a Windows path, which git in WSL cannot follow."""
+    gd = Path("/mnt/e/wt_e5/.git").read_text().split(":", 1)[1].strip()
+    head = sh(f'git --git-dir="/mnt/{gd[0].lower()}{gd[2:]}" rev-parse HEAD')
+    if not head:
+        raise SystemExit("cannot read the E5 git commit")
+    return head
+
+
+def new_root() -> Path:
+    return D / f"out/E5_m1quan-5060ti_{datetime.now().strftime('%Y%m%d')}"
+
+
+def lock_lane() -> None:
+    """Freeze Part L before the class set is known. Gate, anchor and recipe are the same as in `lock`."""
+    if POINTER.exists():
         raise SystemExit(f"already locked: {POINTER.read_text().strip()}")
+    root = new_root()
+    root.mkdir(parents=True, exist_ok=False)
+    p = root / "plan_locked_lane.json"
+    jdump(p, {"schema": "e5-lane-locked-v1", "locked_utc": datetime.now(timezone.utc).isoformat(),
+              "git_commit": git_head(), "machine": "m1_quan RTX 5060 Ti 16 GB",
+              "gate": {"G4": G4}, "lane": LANE, "policies": POLICIES})
+    (root / "plan_locked_lane.json.sha256").write_text(f"{sha256(p)}  plan_locked_lane.json\n", newline="\n")
+    POINTER.write_text(str(root))
+    deviation("L-a", "lane_before_detector", "Part L runs before Part D: it does not depend on the class set and the GPU is "
+              "idle during the W2 review; only the order changes, not the gate, anchor or recipe")
+    print("LOCKED", p, sha256(p))
+
+
+def lock(dry: str = "", decision: str = str(DECISION)) -> None:
+    root = new_root()
+    if POINTER.exists() and not dry:    # an existing pointer without plan_locked.json comes from `lock_lane`
+        root = Path(POINTER.read_text().strip())
+        if (root / "plan_locked.json").exists():
+            raise SystemExit(f"already locked: {root}")
     cs = class_set(Path(decision), not dry)
     cl, thr = cs["classes"], cs["G1_threshold"]
     n = len(cl)
     plan = {
         "schema": "e5-plan-locked-v1", "locked_utc": datetime.now(timezone.utc).isoformat(),
-        "git_commit": sh("git -C /mnt/e/wt_e5 rev-parse HEAD"), "machine": "m1_quan RTX 5060 Ti 16 GB",
+        "git_commit": git_head(), "machine": "m1_quan RTX 5060 Ti 16 GB",
         "question": "Can nano detector students trained with the D1 recipe, plus a lower-resolution CLRNet-R18, keep the "
                     "deployment gates?",
         "class_set": cs,
         "gates": {"G1": f"BDD val 10k, {n}-class mAP50 of the exported TFLite fp16 at 960x544 >= {thr}; winner: both seeds pass",
                   "G2": "measured elsewhere: A73 299-frame held-out (fold B) class accuracy >= 0.805",
                   "G3": cs["G3"],
-                  "G4": "CULane VAL F1@IoU0.5 >= 0.779 (reference 0.799 - 0.02); CULane test not touched"},
+                  "G4": G4},
         "detector_recipe": dict(RECIPE, classes=cl),
         "recipe_source": "D1 args.yaml (d1_rfs_s17): lrf 0.1, warmup_epochs 0, close_mosaic 3 instead of the values listed "
                          "in the E5 brief (lrf 0.01, warmup 3, close_mosaic 10); user decision 2026-10-30 before training. "
@@ -153,17 +193,12 @@ def lock(dry: str = "", decision: str = str(DECISION)) -> None:
         "exports": {"onnx": {"imgsz": EXPORT_HW, "opset": 17, "simplify": True},
                     "tflite_fp16": {"imgsz": EXPORT_HW, "half": True, "tool": "ultralytics 8.4.82 export venv (onnx2tf)"},
                     "yolo26": "both end2end (default) and end2end=False"},
-        "lane": {"L-a": "CLRNet-R18 img_w 640 img_h 256, cut_height 270 unchanged (CLRNet cuts in original 590-px "
-                        "coordinates before the resize, so the cut fraction is already identical), seed 17, 15 epochs, "
-                        "else identical to clr_resnet18_culane.py; primary checkpoint = last epoch (no val selection)",
-                 "anchor": "reference CLRNet-R18 800x320 ckpt 14.pth (sha256 db2824a8...) on CULane VAL, expect 0.799 +/- 0.01",
-                 "onnx": "same input/output names and order as clrnet-r18.onnx (sha256 a6f17c53...), only H/W change"},
-        "policies": {"oom_gpu": "batch 8 + nbs 64, lr unchanged, logged", "oom_ram": "workers 2 -> 1 then resume/finalize",
-                     "resume": "from last.pt", "no_test_sets": "no BDD test, no CULane test, no embargo"},
+        "lane": LANE,
+        "policies": POLICIES,
     }
     if dry:
         print(json.dumps({k: plan[k] for k in ("class_set", "gates", "winner_rule", "val_call")}, indent=1)); return
-    root.mkdir(parents=True, exist_ok=False)
+    root.mkdir(parents=True, exist_ok=POINTER.exists())
     p = root / "plan_locked.json"
     jdump(p, plan)
     (root / "plan_locked.json.sha256").write_text(f"{sha256(p)}  plan_locked.json\n", newline="\n")
@@ -484,6 +519,6 @@ def package() -> None:
 
 if __name__ == "__main__":
     cmd, *rest = sys.argv[1:]
-    fn = {"preflight": preflight, "lock": lock, "sanity": sanity, "smoke": smoke, "overlap": overlap, "package": package,
+    fn = {"preflight": preflight, "lock_lane": lock_lane, "lock": lock, "sanity": sanity, "smoke": smoke, "overlap": overlap, "package": package,
           "train": train, "val": val, "onnx": onnx, "tflite": tflite, "val_tflite": val_tflite, "info": info}[cmd]
     fn(*rest)
