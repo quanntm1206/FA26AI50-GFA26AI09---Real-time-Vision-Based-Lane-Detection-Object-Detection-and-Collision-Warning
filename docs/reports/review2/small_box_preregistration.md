@@ -69,3 +69,7 @@ Equivalent to the same replay on class-normalised height (`--class-norm`). Candi
 Selection: the largest D that meets on dev: FAR onsets fall by >= 50%; CARLA loses no warned episode; CARLA median delay <= 0.2 s;
 D >= 56 m (the 60 km/h requirement). If one exists, run test once with that D and report it unchanged. If none, negative again and
 test stays closed.
+
+## Addendum result on dev, D committed before test (2026-11-01)
+Selected D = 56 m (class-normalised cut 34.2): FAR 27/49 = 55%, false onsets 23.0 to 14.0 per 10 min, UNCLEAR suppressed 0, CARLA lost 0,
+worst family median delay 0.0 s. D = 77 m cuts only 39%. Test runs once with `--class-norm --locked-c 34.2`, reported unchanged.
