@@ -15,7 +15,7 @@ positives than D1 under 25 px on both folds (fold A under 16 px: 290 against 342
 |---|---|---|---|
 | 1 | Blind review of 100 agent verdicts, `d5/blind_v1/d5_blind_v1.html` | user | waiting |
 | 2 | Agent-human agreement by `object_rv2/d5_labels/agreement.py` | Claude | after 1 |
-| 3 | Scoring ground truth, see below | user + a second annotator | GT5 pilot failed, human labels needed |
+| 3 | Scoring ground truth, see below | user + a second annotator | pilot 1 failed; pilot 2 running; human labels needed either way |
 | 4 | `human_pack_v2` merge and leak test | Claude | not started |
 | 5 | W2 and R5 verdicts | Claude | R5 finishing |
 | 6 | E5 finished, GPU free, about 24 h | Claude | E5 waits on 5 |
@@ -27,6 +27,13 @@ Decided before any D5 model exists, and frozen by sha256 before training:
 - **GT5 agent labels are not available.** The 30-frame pilot failed its gate on 2026-11-01: recall 0.61 (gate 0.85), median IoU 0.77, class
   agreement 0.93, on `d5/gt5_agent/pilot/pilot_score_v1.json`. 46 of the 57 missed truths lay inside the labellers' ignore regions.
   A new pilot needs a new rule, fresh frames, and the user's go.
+- **GT5 pilot 2 (user's go by plan approval, 2026-11-02), rule fixed before labelling.** The pilot 1 misses point at the ignore rule: 136/147 truths were
+  boxed or inside an ignore region. New rule (`d5/gt5_agent/LABELLING_RULES_v2.md`): box every object >= 25 px, dense traffic included; unsure objects are still
+  boxed with `sure: false`; ignore regions hold objects under 25 px only. 30 fresh frames from the 567 unlabelled, stratified as in pilot 1, same gate: recall
+  >= 0.85, precision >= 0.85, median IoU >= 0.70, class agreement >= 0.85, against the same reference with adjudication of unmatched boxes.
+  Pass: label the other 537 frames and redo the 30 of pilot 1. The result is a CVAT pre-label for the user to correct (`human_verified=false`), not a scoring
+  truth by itself. The user also labels 100 frames from scratch with no pre-label, to measure agreement and anchoring. Fail: stop for good, record the negative
+  result, and label by hand.
 - **Without human labels:** D5 is reported as exploratory on GT4w2 and no decision is taken.
 
 Rule: objects of height >= 25 px are truths, smaller objects are ignore regions (a prediction matching

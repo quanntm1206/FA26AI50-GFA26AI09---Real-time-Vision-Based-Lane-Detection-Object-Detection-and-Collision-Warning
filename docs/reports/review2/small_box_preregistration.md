@@ -78,3 +78,19 @@ worst family median delay 0.0 s. D = 77 m cuts only 39%. Test runs once with `--
 A73: FAR 10/18 = 56%, false onsets 7.33 to 4.00 per 10 min, UNCLEAR suppressed 0/10, delayed 0. CARLA test_highway, test_fa: lost 0, delay 0.0 s.
 `test_ped` had no warning before the gate, so it says nothing. Still above the 1 per 10 min target. The gate needs no retraining.
 Exploratory: the rule came after seeing FAR counts on both splits, and A73 labels have one labeller. Proposal only, runtime unchanged.
+
+## Addendum 2026-11-02: limits of the CARLA check
+Written after the test run. It changes no number above.
+
+- **The CARLA check does not stress the gate.** First warnings have class-normalised height >= 38.6 px on dev and >= 48.2 px on test, all above the
+  34.2 px cut (`fcw_gate_*_v2_range.json`, `h_first_warning`). So "lost 0, delay 0" only says that these episodes warned inside 56 m. It says nothing
+  about a closing speed where TTC 3.5 s falls beyond 56 m. A fixed 56 m gate is unproven above about 57 km/h closing speed; a runtime version must use
+  `h_min(v)` with a real speed input, and new data.
+- **Dev and test ran different lead rules.** `dev_highway` and `dev_ped` logs carry `lead_source: lane`, while `test_highway`, `test_fa` and `test_ped` carry
+  `lane+corridor-strict` (amendment before the test capture). The gate was selected on dev under a rule the test logs do not use.
+- **`test_ped` 0/16 is explained.** Pedestrians are detected in those clips, 9 to 24 boxes in the 6 clips read, but `lead_track_id` is null on every frame, so
+  no warning can fire. Strict lead needs the ego lane bin, overlap >= 0.5 and centre offset <= 1 m, which a crossing pedestrian does not meet. `dev_ped`
+  under `lane` warned 16/16. So under the selected rule the FCW gives no pedestrian warning in this scenario, with or without any gate.
+- This bears on R5: a 5-class model loses nothing in `test_ped` warnings, only because there were none. That is not evidence that pedestrians are safe to drop.
+- The earlier gate study (vault `2026-10-16-fcw-gates-negative`, other clips) floored at 2.7 per 10 min. Together: a range gate helps and is not enough.
+  All 9 A73 clips are used, so no further gate is selected in this project without new driving data.
