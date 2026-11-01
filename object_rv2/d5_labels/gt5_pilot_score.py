@@ -3,7 +3,7 @@ Reference: the pooled true-positive boxes of all 15 models on GT3c (human-review
 The reference is incomplete, so an agent box matching neither is written to `to_adjudicate` for viewing instead of being called wrong.
 Pool labels are post-remap (bicycle reported as motorcycle), so class agreement treats motorcycle and bicycle as one.
 Agent rider + motorcycle boxes of one person are matched to pool boxes one to one per IoU, whatever the class.
-  python gt5_pilot_score.py --out /mnt/d/FA26AI71_d4/d5/gt5_agent/pilot/pilot_score_v1.json [--adjudicated <json>]
+  python gt5_pilot_score.py --out /mnt/d/FA26AI71_d4/d5/gt5_agent/pilot/pilot_score_v1.json [--pilot-dir <dir>] [--adjudicated <json>]
 --adjudicated: {"<tag>#<i>": true|false}, true = real object with a good box."""
 import argparse, glob, json, statistics as st, sys
 from collections import Counter
@@ -45,12 +45,13 @@ def match(agent, ref):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--pilot-dir", type=Path, default=P)
     ap.add_argument("--adjudicated", type=Path)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    index = {r["tag"]: r["frame_file"] for r in json.loads((P / "index.json").read_text())}
+    index = {r["tag"]: r["frame_file"] for r in json.loads((a.pilot_dir / "index.json").read_text())}
     labels = {}
-    for p in glob.glob(str(P / "labels_batch*.json")):
+    for p in glob.glob(str(a.pilot_dir / "labels_batch*.json")):
         labels.update(json.loads(Path(p).read_text(encoding="utf-8")))
     missing = sorted(set(index) - set(labels))
     if missing:
