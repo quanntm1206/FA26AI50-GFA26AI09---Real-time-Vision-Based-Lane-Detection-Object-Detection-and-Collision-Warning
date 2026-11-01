@@ -15,7 +15,7 @@ P=~/adas_object_work/.venv/bin/python
 dev() { $P -c "import sys; sys.path.insert(0,'$E5'); import e5; e5.deviation('$1','$2','$3')"; }
 REF_DIR=/mnt/e/FA26AI71_Quan/artifacts/experiments/clrnet_confirm_seed17/output/20260925_071141_lr_6e-04_b_16
 REF_ONNX=/mnt/e/FA26AI71_Quan/artifacts/lane/export/validation_review1/clrnet_bestval_20260928/clrnet-r18.onnx
-grep -q root_train_script $OUT/deviations.json 2>/dev/null || dev L-a root_train_script "used repository-root scripts/train_official_lane.sh (produced the reference ckpt: val split 'val', skip_train_validation) instead of the older copy in Phân chia/Quân/scripts, which evaluates CULane test every epoch"
+grep -q root_train_script $OUT/deviations.json 2>/dev/null || dev L-a root_train_script "used repository-root scripts/train_official_lane.sh (produced the reference ckpt: val split only, skip_train_validation) instead of the older copy in Phân chia/Quân/scripts, which evaluates CULane test every epoch"
 
 # 0. smoke: a short L-a iteration (3 min, separate run id, not counted)
 if [ "${1:-}" = smoke ]; then

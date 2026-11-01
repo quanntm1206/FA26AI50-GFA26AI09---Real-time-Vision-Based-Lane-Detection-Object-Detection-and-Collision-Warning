@@ -55,7 +55,7 @@ def _find(d, key):
 
 def metrics(sel, out, anchor=False):
     s = json.loads(Path(sel).read_text(encoding="utf-8"))
-    f1, p, r = (_find(s, k) for k in ("f1", "precision", "recall"))
+    f1, p, r = (_find(s, k) for k in ("f_measure", "precision", "recall"))
     res = {"split": "CULane VAL (list/val.txt, 9,675 images), official C++ evaluator, IoU 0.5, width 30",
            "f1": f1, "precision": p, "recall": r, "checkpoint_sha256": s.get("checkpoint_sha256"),
            "selection_record": str(sel), "test_used": False}
@@ -71,7 +71,7 @@ def metrics(sel, out, anchor=False):
 def candidate(sel, run_id, out):
     s = json.loads(Path(sel).read_text(encoding="utf-8"))
     row = {"model_id": "clrnet-r18", "split": "validation", "selection_split": "validation", "test_used_for_selection": False,
-           "evidence_pass": True, "run_id": run_id, "seed": 17, "f1": _find(s, "f1"),
+           "evidence_pass": True, "run_id": run_id, "seed": 17, "f1": _find(s, "f_measure"),
            "checkpoint": s["checkpoint"], "checkpoint_sha256": s["checkpoint_sha256"],
            "config": s["config"], "config_sha256": s["config_sha256"],
            "raw_evaluator_output": s["validation"]["raw_evaluator_output"],
