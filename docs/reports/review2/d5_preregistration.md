@@ -30,7 +30,7 @@ Decided before any D5 model exists, and frozen by sha256 before training:
 - **Without human labels:** D5 is reported as exploratory on GT4w2 and no decision is taken.
 
 Rule: objects of height >= 25 px are truths, smaller objects are ignore regions (a prediction matching
-one counts as neither TP nor FP). 25 px comes from the KITTI filter, because the pixel gate of the small-box study selected no cut.
+one counts as neither TP nor FP). 25 px comes from the KITTI Moderate level on the benchmark website (Geiger 2012 itself states only 40 px), because the pixel gate of the small-box study selected no cut.
 
 Metric note: GT4 mined candidates at conf >= 0.15 but scores at conf >= 0.25, so 1445 of its 1687 additions cannot be matched by any
 scored box (`small_box/gt4_additions_v1.json`). An exhaustive GT avoids this. AP values across ground truths are not comparable.

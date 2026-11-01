@@ -46,7 +46,7 @@ Then report the same numbers on test without changing C. Always report UNCLEAR o
 If no C qualifies, record a negative result. The runtime is not changed in this study; a passing C is a proposal only.
 
 ## Consequence for labelling
-The selected C (or 25 px, the KITTI filter, if none) sets the GT5 labelling rule: objects at or above C get a box, smaller
+The selected C (or 25 px, the KITTI Moderate level on the benchmark website, if none) sets the GT5 labelling rule: objects at or above C get a box, smaller
 ones get an ignore region. Training with small boxes as ignore is left to D5 as an ablation.
 
 ## Limitations stated in advance
