@@ -21,5 +21,5 @@ One message per slide, stated as the title. `hình:` is a file that already exis
 | 15 | Bộ phát hiện đã real-time, toàn hệ thống chưa | 17.9 so với 29.5 FPS | `Task2_Report_charts/figures/s_latency_size.png` |
 | 16 | Đưa xuống máy tính bảng | Nano detector, CLRNet 640×256 | `{{E5_CHART}}` |
 | 17 | Những gì đã thử và không hiệu quả | D4.1, D4.2, train 7 lớp | — |
-| 18 | Hạn chế: chưa chứng minh an toàn ngoài thực địa | 1 thành phố, 1 ngày, nhãn agent | — |
+| 18 | Hạn chế: chưa chứng minh an toàn ngoài thực địa | 1 thành phố, ít session, nhãn agent | — |
 | 19 | Kết luận và hướng tiếp | D5, mở embargo một lần | — |
