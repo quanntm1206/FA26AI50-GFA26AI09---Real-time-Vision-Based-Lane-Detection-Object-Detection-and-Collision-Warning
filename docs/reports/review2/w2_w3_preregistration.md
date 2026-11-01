@@ -118,6 +118,20 @@ Seen so far for these runs: `result.json` on BDD val only. `eval_w2/preds` is em
 - CARLA TTC/FCW (evaluation item 5) runs for an accepted model only, and stays reported. With an accepted model, FCW onsets on the 6 A73 clips of the
   small-box study are also re-run, with and without the 34.2 px gate. R2 is not scheduled; it is reconsidered from R1's recall of cars under 25 px.
 
+## Result 2026-11-02 (provisional, `w2_decision.json`, truth GT4w2 = GT4 + 409 agent verdicts on new boxes)
+| Test fold | D1 AP7 | R1 AP7 | R3 AP7 | R1 − D1 (CI95) | R3 − D1 (CI95) | R5 − D4-7c AP5 (CI95) |
+|---|---|---|---|---|---|---|
+| A | 0.4360 | 0.4928 | 0.4801 | +0.0568 [+0.0227, +0.1036] | +0.0441 [−0.0013, +0.0947] | +0.0051 [−0.0038, +0.0227] |
+| B | 0.4213 | 0.4799 | 0.4745 | +0.0586 [+0.0410, +0.0935] | +0.0532 [+0.0288, +0.0719] | −0.0042 [−0.0092, +0.0093] |
+
+- **W2: R1 accepted.** BDD7 lowest run 0.3917, KITTI no-harm passes, latency passes on the total reading only (see the 2026-10-30 addendum). R3 fails on fold A.
+- **R5: NO-WIN.** AP5 is not above D4-7c on both folds, and motorcycle drops 1.12 points on fold A, rider 1.88 points on fold B. E5 keeps 7 classes, G1 0.5673.
+- `r5_runtime_eligible` shows R5 − D1 CI95 > 0 on both folds, which only repeats the D4-7c gain over D1. It has no effect: R5 lost to D4-7c.
+- Safety cost: R5 boxes 15-27% of the A73 pedestrian truths under any class, mostly as rider (`r5_cost_v1.json`). Its pedestrian and bicycle channels emit no box at conf >= 0.25.
+- Sensitivity: GT3c and GT4w2s keep R1's CI95 above 0 on both folds. Leave-one-session-out flips no sign for R1. **At min-conf 0.15 the R1 gain falls to +0.013 / +0.016 with CI95 spanning 0**, so
+  much of it comes from confidence at the 0.25 cut, not from boxes D1 cannot produce. R1's gain over D4-7c is +0.017 [+0.008, +0.038] on fold A and +0.007 [−0.003, +0.030] on fold B.
+- CARLA and A73 FCW for R1 run after E5 Part D and are reported separately.
+
 ## Data hygiene
 No BDD test, no sealed integration test, no embargo frames. KITTI Tracking is only an evaluation set (no KITTI training
 in W2). All numbers come from result/score JSON written by the scripts above, with commit and seed.

@@ -23,10 +23,11 @@ def pool(gt, f):
             r = json.loads(line)
             for model, items in r["models"].items():
                 boxes[model].setdefault(r["frame_file"], []).extend(items)
+    by_conf = T.pred_boxes(f"w2_{gt}", f)
     for p in sorted(glob.glob(str(root / "scores/*_remapoff.json"))):
         doc = json.loads(Path(p).read_text())
         if doc["model"] in boxes:
-            T.attach(doc, boxes)
+            T.attach(doc, by_conf)
             docs.append(doc)
     return T.truth_pool(docs), boxes, docs
 
