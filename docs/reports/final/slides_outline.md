@@ -17,7 +17,7 @@ One message per slide, stated as the title. `hình:` is a file that already exis
 | 11 | Từ làn đường tới sự kiện cán và đổi làn | Crossing, ego corridor | `Task2_Report_charts/figures/k_lane_method.png` |
 | 12 | TTC từ tỉ lệ box: dùng được ở gần, nhiễu ở xa | MAE, nhiễu theo cỡ box | `Task2_Report_charts/figures/t_depth.png` |
 | 13 | Cảnh báo được thử trong vòng kín trên CARLA | Có hệ thống so với không | `Task2_Report_charts/figures/t_crash_closed_loop.png` |
-| 14 | Cảnh báo sai trên đường thật chủ yếu do box xa | A73 FAR 49/86, 18/32; cổng `{{SMALL_BOX_GATE}}` | `{{FCW_CHART}}` |
+| 14 | Cảnh báo sai trên đường thật chủ yếu do box xa | A73 FAR 49/86, 18/32; cổng 56 m giảm 55–56%, chưa đạt 1 / 10 phút | `{{FCW_CHART}}` |
 | 15 | Bộ phát hiện đã real-time, toàn hệ thống chưa | 17.9 so với 29.5 FPS | `Task2_Report_charts/figures/s_latency_size.png` |
 | 16 | Đưa xuống máy tính bảng | Nano detector, CLRNet 640×256 | `{{E5_CHART}}` |
 | 17 | Những gì đã thử và không hiệu quả | D4.1, D4.2, train 7 lớp | — |

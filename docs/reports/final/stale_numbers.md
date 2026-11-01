@@ -14,6 +14,11 @@ Both are correct for their ground truth: the report used GT3c, and GT4 (2026-10-
 
 Sensitivity GT4s (sure-only verdicts): +0.048 [−0.003, +0.111], +0.065 [+0.034, +0.092].
 
+Why AP7 fell: GT4 mined candidates at conf >= 0.15 but scores at conf >= 0.25. Of 1687 added objects, 1378 have best member conf < 0.25 and 1445 have no same-label member at conf >= 0.25 (`small_box/gt4_additions_v1.json`). The cause is the operating threshold, not small boxes. The gap between models holds.
+
+## Wrong statement to fix
+Section 5 of the Object report says the data is all daytime, from 1 day. Not so: 129 of the 597 eval frames (61 fold A, 68 fold B) are dark dashcam frames (mean brightness of the top half < 60), and a sampled one is stamped 2022-10-02 18:35 by a Polaroid B305. The dashcam source is a different device and date from the A73 drive of 2026-10-04.
+
 ## Not stale, but do not compare directly
 - Detector latency: the report gives 6.3 / 7.7 ms on RTX 4060; `w4/bench_d1_*_fp16.json` gives 5.65 / 7.56 ms p95 on RTX 5060 Ti.
 - `docs/reports/review2/Object_Review2_FA26AI71.md` froze its numbers on 2026-10-23, so use the Desktop v2 report as the starting text instead.

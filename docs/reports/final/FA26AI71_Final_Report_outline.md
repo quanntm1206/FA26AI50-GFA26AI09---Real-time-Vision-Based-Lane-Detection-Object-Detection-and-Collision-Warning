@@ -22,7 +22,8 @@ Claim: bối cảnh giao thông VN khác BDD, và điện thoại rẻ là phầ
 Claim: nhãn đánh giá quyết định kết luận, nên chúng được dựng và kiểm như một phần của phương pháp.
 - Nguồn, license, session split, embargo 850 frame.
 - Chuỗi GT1 → GT3c → GT4 → `{{GT4W2}}` → `{{GT5}}`, kèm thiên lệch đề xuất.
-- GT4 làm AP7 tụt từ 0.60 xuống 0.44–0.45 mà chênh lệch model giữ nguyên. Phải giải thích bằng cỡ box: `{{SMALL_BOX_GT4}}`.
+- GT4 làm AP7 tụt từ 0.60 xuống 0.44–0.45 mà chênh lệch model giữ nguyên: 1378/1687 vật thêm chỉ được thấy ở conf < 0.25, không phải do box nhỏ.
+- Pilot tự gán nhãn GT5 trượt gate (recall 0.61), nên vẫn cần nhãn người độc lập.
 - κ người-agent: `{{KAPPA}}` (chờ duyệt mù).
 
 ## 3. Object detection
@@ -31,7 +32,7 @@ Claim: fine-tune VN có lợi thật, và mọi lựa chọn đều qua luật c
 - 3.2 D1 → D4 → D4-7c: `{K:d47c_minus_d1_gt4_A}`, `{K:d47c_minus_d1_gt4_B}`, `{K:ap7_d47c_gt4_A}`, `{K:ap7_d47c_gt4_B}`.
 - 3.3 W2: R1 imgsz 1280 `{{W2_R1}}`, R3 oversample xe nhỏ `{{W2_R3}}`, quyết định `{{W2_DECISION}}`.
 - 3.4 Bỏ pedestrian + bicycle: B0 `{K:ap5_b0_A}`, `{K:ap5_b0_B}`; R5 `{{R5_VERDICT}}`; chi phí an toàn `{{R5_PED_COST}}`.
-- 3.5 Box nhỏ theo từng tầng: `{{SMALL_BOX}}`.
+- 3.5 Box nhỏ theo từng tầng: precision box < 16 px là 0.72–0.87, không thua box lớn; giữ ở detector, xử lý ở luật cảnh báo.
 - 3.6 Ablation, phân tích lỗi, kết quả âm (D4.1, D4.2, 7-class training, ...).
 - chart: `Task2_Report_charts/figures/q_det_versions.png`, `review2/charts/`.
 
@@ -46,7 +47,7 @@ Claim: CLRNet giữ chất lượng trên dữ liệu thật, và có đường 
 Claim: TTC từ tỉ lệ box dùng được ở gần, ở xa bị nhiễu; luật cảnh báo là nơi đúng để xử lý.
 - Box-for-TTC: `{K:ttc_mae_base}`, `{K:ttc_mae_d1_minus_base}`.
 - False onset A73: dev 23.0 / 10 phút (FAR 49/86), test 7.3 / 10 phút (FAR 18/32).
-- Cổng chiều cao: `{{SMALL_BOX_GATE}}`, đối chiếu CARLA closed-loop.
+- Cổng theo px âm; cổng khoảng cách ước lượng 56 m: FAR giảm 55% dev, 56% test, false onset test 7.3 → 4.0 / 10 phút, CARLA không mất cảnh báo. Exploratory.
 - chart: `Task2_Report_charts/figures/t_crash_closed_loop.png`, `t_depth.png`.
 
 ## 6. Tích hợp và triển khai
@@ -57,7 +58,7 @@ Claim: nêu đúng khoảng cách tới real-time và nguyên nhân.
 - chart: `Task2_Report_charts/figures/s_latency_size.png`, `v_e2e.png`.
 
 ## 7. Đánh giá rủi ro và hạn chế
-- Nhãn: 1 ngày, 1 thành phố, ban ngày; agent gán nhãn (`human_verified=false`).
+- Nhãn: A73 1 ngày, ban ngày; dashcam nguồn khác, 129/597 frame eval là ban đêm; 1 thành phố; agent gán nhãn (`human_verified=false`).
 - Thống kê: 2 fold, 11–12 cụm session; các lựa chọn post-hoc được ghi rõ.
 - An toàn: A73 không có onset TRUE_HAZARD, nên false alarm đo được nhưng miss chỉ đo trên CARLA.
 - Quyền riêng tư: A73 chưa làm mờ.
