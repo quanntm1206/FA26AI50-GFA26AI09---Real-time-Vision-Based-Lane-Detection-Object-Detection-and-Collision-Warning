@@ -53,3 +53,19 @@ ones get an ignore region. Training with small boxes as ignore is left to D5 as 
 - A73 onset labels come from one labeller (Claude, LLM), and A73 clips contain no TRUE_HAZARD onset.
 - A gate that cuts false warnings on A73 cannot show safety on real data; only CARLA tests missed warnings.
 - Logs were produced by the Oct 2026 pipeline with `yolov8s`, not by W2 or R5 models.
+
+## Result of the rule above (dev, 2026-11-01)
+No C qualifies: C = 32 cuts FAR 24/49 = 49% (rule: >= 50%), C = 48 cuts 71% but exceeds 34 px. Negative, test data not opened.
+Not relaxed to 34 px afterwards. GT5 uses 25 px.
+
+## Addendum 2026-11-01, written after the dev result above and before measuring it
+Why: FAR onsets reach 120 px, and the 2 largest inspected are a truck and a motorcycle at distance. Pixel height mixes object
+size and distance, and the FAR label means "distant, no hazard", not "tiny box".
+
+Hypothesis (speculative): gating on estimated range separates FAR better than raw pixels.
+Range = fy * H / h with H: car 1.5 m, truck/bus/train 3.2 m, motorcycle/rider/bicycle/pedestrian 1.6 m.
+Equivalent to the same replay on class-normalised height (`--class-norm`). Candidates D: 96, 77, 56, 40 m.
+
+Selection: the largest D that meets on dev: FAR onsets fall by >= 50%; CARLA loses no warned episode; CARLA median delay <= 0.2 s;
+D >= 56 m (the 60 km/h requirement). If one exists, run test once with that D and report it unchanged. If none, negative again and
+test stays closed.
