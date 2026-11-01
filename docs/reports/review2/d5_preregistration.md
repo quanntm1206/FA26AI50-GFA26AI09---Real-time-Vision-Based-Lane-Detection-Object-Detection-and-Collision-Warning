@@ -15,7 +15,7 @@ positives than D1 under 25 px on both folds (fold A under 16 px: 290 against 342
 |---|---|---|---|
 | 1 | Blind review of 100 agent verdicts, `d5/blind_v1/d5_blind_v1.html` | user | waiting |
 | 2 | Agent-human agreement by `object_rv2/d5_labels/agreement.py` | Claude | after 1 |
-| 3 | Scoring ground truth, see below | user + a second annotator | pilot 1 failed; pilot 2 running; human labels needed either way |
+| 3 | Scoring ground truth, see below | user + a second annotator | pilots 1 and 2 failed; hand labels needed |
 | 4 | `human_pack_v2` merge and leak test | Claude | not started |
 | 5 | W2 and R5 verdicts | Claude | R5 finishing |
 | 6 | E5 finished, GPU free, about 24 h | Claude | E5 waits on 5 |
@@ -34,6 +34,10 @@ Decided before any D5 model exists, and frozen by sha256 before training:
   Pass: label the other 537 frames and redo the 30 of pilot 1. The result is a CVAT pre-label for the user to correct (`human_verified=false`), not a scoring
   truth by itself. The user also labels 100 frames from scratch with no pre-label, to measure agreement and anchoring. Fail: stop for good, record the negative
   result, and label by hand.
+- **GT5 pilot 2 failed its gate on 2026-11-02, so agent labelling is closed.** Recall 0.69 (gate 0.85), median IoU 0.79, class agreement 0.89 on
+  `d5/gt5_agent/pilot2/pilot_score_v1.json`. Precision was not adjudicated: recall already fails, and 194 of 321 boxes are unjudged. Recall by truth height: 25-48 px 31/55,
+  48-96 px 36/51, 96 px and up 56/71, so large objects fail too. Of the 54 misses, 13 lie in ignore regions and 26 have an agent box at IoU 0.3-0.5. The rule is not tuned
+  further. No more frames are labelled and agent boxes are not used as CVAT pre-labels. Scoring truth needs hand labels.
 - **Without human labels:** D5 is reported as exploratory on GT4w2 and no decision is taken.
 
 Rule: objects of height >= 25 px are truths, smaller objects are ignore regions (a prediction matching
