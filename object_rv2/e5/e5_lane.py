@@ -120,9 +120,19 @@ def compare(ref, new, ckpt, cfg_path, out):
     print("same names/order:", same_names, "params:", params, "GMACs:", sess_flops)
 
 
+def last_epoch(cfg_path):
+    """Index of the last trained epoch. CLRNet stops at cfg.total_iter, which the config computes with batch_size 24 before it sets
+    batch_size 16, so 15 nominal epochs end after epoch 9 (the reference run too: its 10-14.pth come from resumes that train nothing)."""
+    import math
+    ns = {}
+    exec(Path(cfg_path).read_text(encoding="utf-8"), ns)
+    per_epoch = 88880 // ns["batch_size"]
+    print(min(ns["epochs"], math.ceil(ns["total_iter"] / per_epoch)) - 1)
+
+
 if __name__ == "__main__":
     c, *a = sys.argv[1:]
     if c == "metrics":
         metrics(a[0], a[1], anchor="--anchor" in a)
     else:
-        {"config": config, "candidate": candidate, "compare": compare}[c](*a)
+        {"config": config, "candidate": candidate, "compare": compare, "last_epoch": last_epoch}[c](*a)

@@ -39,6 +39,8 @@ grep -q '"anchor_pass": true' $LA/anchor/val_metrics.json || { echo "STOP Part L
 
 # 2. L-a train (prepare -> patch config -> run the printed command; resume from the newest ckpt)
 RUN=e5_la_640x256_s17; RR=$ADAS_QUAN_ARTIFACT_ROOT/experiments/$RUN
+# last trained epoch from total_iter (9 for this config, as in the reference run), not the nominal 14
+LASTEP=$([ -f $RR/config/clrnet_r18_culane.py ] && python $E5/e5_lane.py last_epoch $RR/config/clrnet_r18_culane.py || echo 14)
 if [ ! -f $RR/train.done ]; then
   if [ ! -f $RR/config/clrnet_r18_culane.py ]; then
     bash "$R/scripts/train_official_lane.sh" --model clrnet --run-id $RUN --seed 17 > $LA/prepare.log 2>&1
@@ -51,10 +53,10 @@ if [ ! -f $RR/train.done ]; then
      --script "$R/external/lane/clrnet/main.py" -- $RR/config/clrnet_r18_culane.py --gpus 0 --seed 17 \
      --work_dirs $RR/output "${RES[@]}") 2>&1 | tee -a $LA/train.log | grep -E "epoch: 1[45]|Error" | tail -n 2
   echo $(( $(date +%s) - T0 )) >> $LA/train_wall_s_sessions.txt
-  N=$(ls $RR/output/*/ckpt/14.pth 2>/dev/null | wc -l)
-  [ "$N" -ge 1 ] && touch $RR/train.done || { echo "STOP: L-a not finished (no ckpt/14.pth); re-run"; exit 1; }
+  N=$(ls $RR/output/*/ckpt/$LASTEP.pth 2>/dev/null | wc -l)
+  [ "$N" -ge 1 ] && touch $RR/train.done || { echo "STOP: L-a not finished (no ckpt/$LASTEP.pth); re-run"; exit 1; }
 fi
-CK=$(ls $RR/output/*/ckpt/14.pth | head -1); CFG=$(dirname $(dirname $CK))/config.py
+CK=$(ls $RR/output/*/ckpt/$LASTEP.pth | head -1); CFG=$(dirname $(dirname $CK))/config.py
 
 # 3. VAL of the last epoch (pre-registered primary; no val-based selection)
 if [ ! -f $LA/val_metrics.json ]; then
