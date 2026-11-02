@@ -464,26 +464,75 @@ def io_shapes(run: str) -> None:
     jdump(p, io)
 
 
-def val_tflite(run: str) -> None:   # export venv
+def val_544(weights: Path, cl: list, limit: int = 0) -> dict:
+    """BDD val mAP at the phone input 544x960 with the Ultralytics validator itself (same NMS multi_label, matching and AP).
+    Ultralytics val only takes a square imgsz and sets rect=False for TFLite (validator.py check_imgsz(max_dim=1), rect=False when not
+    pt), so the val letterbox is patched from 960x960 to 544x960: images are resized long side 960 (960x540) and padded to 544x960, which
+    is what a fixed 544x960 TFLite model takes. Run on the CPU with rect=False for .pt and TFLite alike."""
+    import tempfile, yaml
+    import ultralytics.data.dataset as DS
     from ultralytics import YOLO
+    from ultralytics.data.augment import LetterBox
+    data = BDD_YAML
+    if limit:
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "val.txt").write_text("".join(f"{x}\n" for x in sorted((BDD / "images/val").glob("*.jpg"))[:limit]))
+        names = yaml.safe_load(BDD_YAML.read_text())["names"]
+        (tmp / "d.yaml").write_text(yaml.safe_dump({"path": str(BDD), "train": str(tmp / "val.txt"), "val": str(tmp / "val.txt"), "names": names}))
+        data = tmp / "d.yaml"
+    orig = DS.LetterBox
+    DS.LetterBox = lambda new_shape=(640, 640), **k: LetterBox(new_shape=tuple(EXPORT_HW) if tuple(new_shape) == (960, 960) else new_shape, **k)
+    try:
+        m = YOLO(str(weights), task="detect").val(data=str(data), split="val", imgsz=960, rect=False, conf=0.001, iou=0.7, classes=cl,
+                                                  batch=1, workers=0, device="cpu", plots=False, verbose=False)
+    finally:
+        DS.LetterBox = orig
+    r = class_map50(m, cl)
+    r.update({"images": limit or 10000, "input_hw": EXPORT_HW, "method": "Ultralytics val, letterbox patched to 544x960, rect False, CPU (e5.val_544)"})
+    return r
+
+
+def val_tflite(run: str) -> None:   # export venv
     rd = out_root() / run
     res = json.loads((rd / "result.json").read_text())
     res.setdefault("tflite", {})
     cl, thr = classes(), g1()
+    if "pt_544x960_same_method" not in res:
+        res["pt_544x960_same_method"] = val_544(rd / "train/weights/best.pt", cl)
+        jdump(rd / "result.json", res)
     for f in sorted(rd.glob("*_float16.tflite")):
         if f.name in res["tflite"]:
             continue
         try:
-            m = YOLO(str(f), task="detect").val(data=str(BDD_YAML), split="val", imgsz=EXPORT_HW[1], rect=True, conf=0.001,
-                                                 iou=0.7, classes=cl, batch=1, workers=2, plots=False, verbose=False)
+            r = val_544(f, cl)
         except Exception as e:  # noqa: BLE001
             deviation(run, "tflite_val", f"{f.name}: {e!r}"[:500]); continue
-        r = class_map50(m, cl)
-        r["note"] = "Ultralytics val of a fixed-shape TFLite model (input 544x960 letterbox); rect requested"
         r["G1_pass"] = r["mAP50"] >= thr
+        r["minus_pt_same_method"] = r["mAP50"] - res["pt_544x960_same_method"]["mAP50"]
         res["tflite"][f.name] = r
         jdump(rd / "result.json", res)
         print(run, f.name, "tflite mAP50 %.4f G1 %s" % (r["mAP50"], r["G1_pass"]))
+
+
+def check_val_544(run: str, limit: str = "300") -> None:
+    """.pt on the first N val images: official val (rect, GPU-free CPU run) against val_544, to show the input-size effect alone."""
+    import tempfile, yaml
+    from ultralytics import YOLO
+    rd = out_root() / run
+    best, n, cl = rd / "train/weights/best.pt", int(limit), classes()
+    tmp = Path(tempfile.mkdtemp())
+    (tmp / "val.txt").write_text("".join(f"{x}\n" for x in sorted((BDD / "images/val").glob("*.jpg"))[:n]))
+    names = yaml.safe_load(BDD_YAML.read_text())["names"]
+    (tmp / "d.yaml").write_text(yaml.safe_dump({"path": str(BDD), "train": str(tmp / "val.txt"), "val": str(tmp / "val.txt"), "names": names}))
+    u = class_map50(YOLO(str(best)).val(data=str(tmp / "d.yaml"), split="val", imgsz=960, rect=True, conf=0.001, iou=0.7, classes=cl, batch=16,
+                                       workers=0, device="cpu", plots=False, verbose=False), cl)
+    c = val_544(best, cl, n)
+    tfl = sorted(rd.glob("*_float16.tflite"))
+    t = val_544(tfl[0], cl, n) if tfl else None
+    out = {"images": n, "pt_official_rect": u["mAP50"], "pt_val_544": c["mAP50"], "tflite_val_544": t and t["mAP50"],
+           "tflite_file": tfl[0].name if tfl else None}
+    jdump(rd / "val_544_check.json", out)
+    print(json.dumps(out))
 
 
 def info(run: str) -> None:
@@ -580,5 +629,5 @@ def package() -> None:
 if __name__ == "__main__":
     cmd, *rest = sys.argv[1:]
     fn = {"preflight": preflight, "bench_workers": bench_workers, "bench_one": bench_one, "lock_lane": lock_lane, "lock": lock, "sanity": sanity, "smoke": smoke, "overlap": overlap, "package": package,
-          "train": train, "val": val, "onnx": onnx, "tflite": tflite, "val_tflite": val_tflite, "info": info}[cmd]
+          "train": train, "val": val, "onnx": onnx, "tflite": tflite, "val_tflite": val_tflite, "check_val_544": check_val_544, "info": info}[cmd]
     fn(*rest)
