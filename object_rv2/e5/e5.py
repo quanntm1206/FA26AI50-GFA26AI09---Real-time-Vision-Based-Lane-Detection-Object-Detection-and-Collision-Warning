@@ -4,7 +4,8 @@ Train/ONNX in the main venv (ultralytics 8.4.171); TFLite fp16 export + TFLite v
 redirects tflite to LiteRT, which has no FP16). Every step is skip-if-done, so `run_e5.sh` can simply be re-run.
 The class set follows the R5 verdict in w2_decision.json and is frozen in plan_locked.json by `lock`.
 Part L does not depend on the class set, so `lock_lane` freezes it first and it runs during the W2 review (plan Part U3).
-  python e5.py preflight|lock_lane|lock [--dry [decision.json]]|sanity|overlap|train RUN|val RUN|onnx RUN|tflite RUN|val_tflite RUN|info RUN|package"""
+Data-loader workers are measured once before `lock` (`bench_workers`, rule WORKER_RULE) and the same value is locked for every run.
+  python e5.py preflight|bench_workers|lock_lane|lock [--dry [decision.json]]|sanity|overlap|train RUN|val RUN|onnx RUN|tflite RUN|val_tflite RUN|info RUN|package"""
 import hashlib, json, os, platform, shutil, subprocess, sys, time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,6 +41,11 @@ LANE = {"L-a": "CLRNet-R18 img_w 640 img_h 256, cut_height 270 unchanged (CLRNet
         "onnx": "same input/output names and order as clrnet-r18.onnx (sha256 a6f17c53...), only H/W change"}
 POLICIES = {"oom_gpu": "batch 8 + nbs 64, lr unchanged, logged", "oom_ram": "workers 2 -> 1 then resume/finalize",
             "resume": "from last.pt", "no_test_sets": "no BDD test, no CULane test, no embargo"}
+WORKER_CHOICES = (2, 3, 4)
+WORKER_RULE = ("each value runs 1 epoch of yolo11n, fraction 0.03 of the RFS list, full BDD val, in its own process; choose the largest "
+               "value whose run finished with min MemAvailable >= 2500 MB and swap growth <= 200 MB, and whose train it/s is >= 1.10 x "
+               "the previous choice; Ultralytics also starts 2 x workers persistent val workers")
+BENCH = D / "out/e5_workers_bench.json"
 RUNS = {"D-a": {"model": "yolo26n.pt", "seed": 17, "data": "bdd"},
         "D-b": {"model": "yolo11n.pt", "seed": 17, "data": "bdd"},
         "D-c": {"model": "WINNER", "seed": 29, "data": "bdd"},
@@ -54,6 +60,10 @@ def out_root() -> Path:
 
 def locked() -> dict:
     return json.loads((out_root() / "plan_locked.json").read_text(encoding="utf-8"))
+
+
+def workers() -> int:
+    return locked()["detector_recipe"]["workers"]
 
 
 def classes() -> list:
@@ -178,7 +188,8 @@ def lock(dry: str = "", decision: str = str(DECISION)) -> None:
                   "G2": "measured elsewhere: A73 299-frame held-out (fold B) class accuracy >= 0.805",
                   "G3": cs["G3"],
                   "G4": G4},
-        "detector_recipe": dict(RECIPE, classes=cl),
+        "detector_recipe": dict(RECIPE, classes=cl, workers=chosen_workers()),
+        "workers_bench": json.loads(BENCH.read_text()) if BENCH.exists() else "not run: workers 2 kept",
         "recipe_source": "D1 args.yaml (d1_rfs_s17): lrf 0.1, warmup_epochs 0, close_mosaic 3 instead of the values listed "
                          "in the E5 brief (lrf 0.01, warmup 3, close_mosaic 10); user decision 2026-10-30 before training. "
                          "epochs 30 / patience 0 from the brief. workers 2 because host RAM (WSL 9.9 GB) OOM-killed runs.",
@@ -204,6 +215,55 @@ def lock(dry: str = "", decision: str = str(DECISION)) -> None:
     (root / "plan_locked.json.sha256").write_text(f"{sha256(p)}  plan_locked.json\n", newline="\n")
     POINTER.write_text(str(root))
     print("LOCKED", p, sha256(p))
+
+
+# ---------------------------------------------------------------- data-loader workers
+def _mem() -> dict:
+    m = {l.split(":")[0]: int(l.split()[1]) // 1024 for l in open("/proc/meminfo")}
+    return {"avail_mb": m["MemAvailable"], "swap_used_mb": m["SwapTotal"] - m["SwapFree"]}
+
+
+def bench_one(w: str) -> None:
+    """Child process of bench_workers: train it/s after 20 warm-up batches, written to stdout as JSON."""
+    from ultralytics import YOLO
+    stamps = []
+    m = YOLO(str(WEIGHTS / "yolo11n.pt"))
+    m.add_callback("on_train_batch_end", lambda tr: stamps.append(time.time()))
+    m.train(**{**RECIPE, "workers": int(w), "classes": SEVEN, "epochs": 1, "fraction": 0.03, "data": str(RFS_YAML), "seed": 17,
+               "project": str(D / "out/e5_bench"), "name": f"w{w}", "exist_ok": True})
+    s = stamps[20:]
+    print("BENCH_JSON", json.dumps({"batches": len(stamps), "train_it_s": (len(s) - 1) / (s[-1] - s[0])}))
+
+
+def chosen_workers() -> int:
+    return json.loads(BENCH.read_text())["chosen"] if BENCH.exists() else 2
+
+
+def bench_workers() -> None:
+    if BENCH.exists():
+        print(BENCH.read_text()); return
+    import threading
+    res, chosen = {}, None
+    for w in WORKER_CHOICES:
+        base, low, stop = _mem(), [], threading.Event()
+        def sample():
+            while not stop.is_set():
+                low.append(_mem()); time.sleep(1)
+        t = threading.Thread(target=sample, daemon=True); t.start()
+        r = subprocess.run([sys.executable, __file__, "bench_one", str(w)], capture_output=True, text=True)
+        stop.set(); t.join()
+        line = next((x for x in r.stdout.splitlines() if x.startswith("BENCH_JSON")), None)
+        row = {"exit": r.returncode, "min_avail_mb": min(x["avail_mb"] for x in low),
+               "swap_growth_mb": max(x["swap_used_mb"] for x in low) - base["swap_used_mb"], **(json.loads(line.split(" ", 1)[1]) if line else {})}
+        row["ok"] = r.returncode == 0 and line is not None and row["min_avail_mb"] >= 2500 and row["swap_growth_mb"] <= 200
+        res[w] = row
+        print(w, row, flush=True)
+        if not row["ok"]:
+            break
+        if chosen is None or row["train_it_s"] >= 1.10 * res[chosen]["train_it_s"]:
+            chosen = w
+    jdump(BENCH, {"utc": datetime.now(timezone.utc).isoformat(), "rule": WORKER_RULE, "results": res, "chosen": chosen or 2})
+    print("CHOSEN workers", chosen or 2)
 
 
 # ---------------------------------------------------------------- val helpers
@@ -290,7 +350,7 @@ def train(run: str) -> None:
     if last.exists():
         YOLO(str(last)).train(resume=True)
     else:
-        args = dict(RECIPE, classes=classes(), data=str(data_yaml(run)), seed=RUNS[run]["seed"], project=str(rd), name="train", exist_ok=True)
+        args = dict(RECIPE, workers=workers(), classes=classes(), data=str(data_yaml(run)), seed=RUNS[run]["seed"], project=str(rd), name="train", exist_ok=True)
         try:
             YOLO(run_model(run)).train(**args)
         except Exception as e:  # noqa: BLE001
@@ -314,7 +374,7 @@ def smoke() -> None:
         d = out_root() / "smoke" / w.split(".")[0]
         if (d / "ok").exists():
             continue
-        YOLO(str(WEIGHTS / w)).train(**{**RECIPE, "classes": classes(), "epochs": 1, "fraction": 0.01, "data": str(RFS_YAML), "seed": 17,
+        YOLO(str(WEIGHTS / w)).train(**{**RECIPE, "workers": workers(), "classes": classes(), "epochs": 1, "fraction": 0.01, "data": str(RFS_YAML), "seed": 17,
                                         "project": str(d), "name": "train", "exist_ok": True})
         assert (d / "train/weights/last.pt").exists()
         (d / "ok").write_text("ok")
@@ -519,6 +579,6 @@ def package() -> None:
 
 if __name__ == "__main__":
     cmd, *rest = sys.argv[1:]
-    fn = {"preflight": preflight, "lock_lane": lock_lane, "lock": lock, "sanity": sanity, "smoke": smoke, "overlap": overlap, "package": package,
+    fn = {"preflight": preflight, "bench_workers": bench_workers, "bench_one": bench_one, "lock_lane": lock_lane, "lock": lock, "sanity": sanity, "smoke": smoke, "overlap": overlap, "package": package,
           "train": train, "val": val, "onnx": onnx, "tflite": tflite, "val_tflite": val_tflite, "info": info}[cmd]
     fn(*rest)

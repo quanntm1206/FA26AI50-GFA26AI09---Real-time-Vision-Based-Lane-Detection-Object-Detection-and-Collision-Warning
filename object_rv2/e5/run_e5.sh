@@ -14,7 +14,7 @@ log "W2 chain not running -> E5 starts"
 [ -x $PX ] || bash $E5/make_export_venv.sh 2>&1 | tail -n 5 | tee -a $L
 $P e5.py preflight > /dev/null 2>&1; log "preflight written"
 locked() { [ -f "$(cat /mnt/d/FA26AI71_d4/out/E5_CURRENT 2>/dev/null)/plan_locked.json" ]; }
-locked || $P e5.py lock 2>&1 | tail -n 1 | tee -a $L
+locked || { $P e5.py bench_workers 2>&1 | grep -E "^[234] |CHOSEN|Error" | tee -a $L; $P e5.py lock 2>&1 | tail -n 1 | tee -a $L; }
 locked || { log "STOP: lock failed (needs w2_decision.json with r5_verdict)"; exit 1; }
 OUT=$(cat /mnt/d/FA26AI71_d4/out/E5_CURRENT)
 cp -n /mnt/d/FA26AI71_d4/out/e5_preflight_latest.json $OUT/preflight.json
