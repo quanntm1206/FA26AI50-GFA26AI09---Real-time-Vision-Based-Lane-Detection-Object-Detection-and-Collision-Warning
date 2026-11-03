@@ -23,6 +23,9 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
                 .put("mode", mode)
                 .put("model_sha", modelSha)
                 .put("settings", settings)
+                // both clocks at the same instant, to join metrics t_ns with host thermal_host.csv (elapsed realtime)
+                .put("clock_nano_time_ns", System.nanoTime())
+                .put("clock_elapsed_realtime_ns", android.os.SystemClock.elapsedRealtimeNanos())
                 .toString(2),
         )
         metrics = File(dir, "metrics.csv").printWriter()

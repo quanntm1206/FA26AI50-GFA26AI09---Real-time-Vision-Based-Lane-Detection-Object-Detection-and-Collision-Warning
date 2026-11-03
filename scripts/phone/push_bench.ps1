@@ -18,6 +18,12 @@ param(
     [int]$CoolMaxMin = 20,
     [string]$ParityVariant = "544x960_int8",
     [ValidateSet("on", "off")] [string]$Lane = "on",
+    # phone_lane_fps_protocol_v1 (stream stage)
+    [ValidateSet("sync", "async")] [string]$LaneMode = "sync",
+    [string]$LaneModel = "clrnet800",
+    [string]$LaneThreads = "default",
+    [ValidateSet("on", "off")] [string]$LaneSpin = "on",
+    [string]$Tag = "",
     [string]$Sets = "D:/FA26AI71_d4/phone_e5/sets",
     [string]$Out = "D:/FA26AI71_d4/phone_e5/runs",
     [string]$Apk = "$PSScriptRoot/../../apps/android/app/build/outputs/apk/proto/debug/app-proto-debug.apk",
@@ -179,7 +185,8 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
             if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { Write-Output "  cool-down timeout (thermal $ts, battery $bt C), running anyway"; break }
             Start-Sleep -Seconds 30
         }
-        $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS", "--es", "thermal_policy", $ThermalPolicy, "--es", "lane", $Lane)
+        $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS", "--es", "thermal_policy", $ThermalPolicy, "--es", "lane", $Lane,
+            "--es", "lane_mode", $LaneMode, "--es", "lane_model", $LaneModel, "--es", "lane_threads", $LaneThreads, "--es", "lane_spin", $LaneSpin)
         if ($cfg -ne "deployed") {
             $v, $b = $cfg.Split(":")
             $extra += @("--es", "det_model", "yolo11n_tflite_544x960", "--es", "det_variant", $v, "--es", "det_backend", $b, "--es", "gpu_opts", "tuned")
@@ -188,15 +195,28 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
         $chg = (@(& $adb shell "dumpsys battery | grep -m1 '  status:'")[0] -replace '\D', '').Trim()
         Write-Output "STREAM $cfg attempt $attempt thermal=$ts battery=$bt C battery_status=$chg (2 charging, 4 not charging) $(Get-Date -Format HH:mm:ss)"
         Adb (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null
-        Start-Sleep -Seconds ($StreamS + 30)
+        # host-side thermal log: Android thermal status + chip/skin temperatures every 10 s (the app cannot read them)
+        $hostRows = @("host_utc,elapsed_realtime_ns,thermal_status,AP_c,SKIN_c,BAT_c,PA_c")
+        $tEnd = (Get-Date).AddSeconds($StreamS + 30)
+        while ((Get-Date) -lt $tEnd) {
+            $th = @(& $adb shell "dumpsys thermalservice" 2>$null)
+            $st = (($th | Select-String -Pattern "Thermal Status:" | Select-Object -First 1).Line -replace "\D", "")
+            $cache = $th | Select-String -Pattern "Temperature\{mValue=([0-9.]+), mType=\d+, mName=(\w+)"
+            $tv = @{}
+            foreach ($m in $cache) { $n = $m.Matches[0].Groups[2].Value; if (-not $tv.ContainsKey($n)) { $tv[$n] = $m.Matches[0].Groups[1].Value } }
+            $er = (@(& $adb shell "cat /proc/uptime" 2>$null)[0] -split " ")[0]
+            $hostRows += "{0},{1},{2},{3},{4},{5},{6}" -f (Get-Date).ToUniversalTime().ToString("o"), [int64]([double]$er * 1e9), $st, $tv["AP"], $tv["SKIN"], $tv["BAT"], $tv["PA"]
+            Start-Sleep -Seconds 10
+        }
         $dirs = (& $adb shell "ls $logRoot" 2>$null) | Where-Object { $_ -and ($before -notmatch [regex]::Escape($_.Trim())) }
         $new = ($dirs | Sort-Object | Select-Object -Last 1).Trim()
         if (-not $new) { throw "stream $cfg wrote no run log" }
         for ($i = 0; $i -lt 18 -and -not ((& $adb shell "ls $logRoot/$new/DONE" 2>$null) -match "DONE"); $i++) { Start-Sleep -Seconds 10 }
-        $label = "stream_" + ($cfg -replace '[:]', '_') + "_$ThermalPolicy" + $(if ($Lane -eq "off") { "_laneoff" } else { "" })
+        $label = "stream_" + ($cfg -replace '[:]', '_') + "_$ThermalPolicy" + $(if ($Lane -eq "off") { "_laneoff" } else { "" }) + $(if ($Tag) { "_$Tag" } else { "" })
         $local = Join-Path $Out "${label}_attempt$attempt"
         New-Item -ItemType Directory -Force $local | Out-Null
         Adb @("pull", "$logRoot/$new/.", $local) | Out-Null
+        $hostRows | Set-Content (Join-Path $local "thermal_host.csv") -Encoding utf8NoBOM
         Adb @("shell", "am", "force-stop", $pkg) | Out-Null
         # complete = DONE written and the frames cover >= 90 % of the requested duration (SEVERE pauses stop frame output)
         $rows = @(Import-Csv (Join-Path $local "metrics.csv"))

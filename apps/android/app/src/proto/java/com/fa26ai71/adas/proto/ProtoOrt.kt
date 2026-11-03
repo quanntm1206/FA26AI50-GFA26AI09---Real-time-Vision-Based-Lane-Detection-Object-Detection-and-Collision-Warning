@@ -116,4 +116,43 @@ object ProtoOrt {
             ModelSessionOpenResult.Unavailable("MODEL_SESSION_CREATE_FAILED", error.message.orEmpty())
         }
     }
+
+    /**
+     * Lane (CLRNet) session for phone_lane_fps_protocol_v1 thread configs:
+     * `default` = ORT defaults (ALL_OPT only, like OnnxSessionFactory), `<n>` = CPU EP with n intra-op threads,
+     * `xnnpack<n>` = XNNPACK EP with n threads (ORT intra-op 1, as the ORT XNNPACK docs advise).
+     * [spin] = false sets session.intra_op.allow_spinning=0.
+     */
+    fun openLane(
+        assetManager: AssetManager,
+        asset: ModelAsset,
+        modelDir: File,
+        threads: String,
+        spin: Boolean,
+    ): ModelSessionOpenResult {
+        val target = when (val m = materialize(assetManager, asset, modelDir, "onnx")) {
+            is Materialized.Ok -> m.file
+            is Materialized.Failed -> return m.unavailable
+        }
+        return try {
+            val session = OrtSession.SessionOptions().use { options ->
+                options.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
+                when {
+                    threads == "default" -> Unit
+                    threads.startsWith("xnnpack") -> {
+                        val n = threads.removePrefix("xnnpack").toInt()
+                        options.setIntraOpNumThreads(1)
+                        options.addXnnpack(mapOf("intra_op_num_threads" to n.toString()))
+                    }
+                    else -> options.setIntraOpNumThreads(threads.toInt())
+                }
+                if (!spin) options.addConfigEntry("session.intra_op.allow_spinning", "0")
+                OrtEnvironment.getEnvironment().createSession(target.absolutePath, options)
+            }
+            Log.i(TAG, "ORT lane session threads=$threads spin=$spin sha=${asset.expectedSha256.orEmpty().take(12)}…")
+            ModelSessionOpenResult.Ready(OrtInferenceSession(asset.id, session))
+        } catch (error: Exception) {
+            ModelSessionOpenResult.Unavailable("MODEL_SESSION_CREATE_FAILED", error.message.orEmpty())
+        }
+    }
 }
