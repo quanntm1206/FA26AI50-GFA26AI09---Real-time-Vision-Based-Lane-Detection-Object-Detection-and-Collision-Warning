@@ -132,7 +132,18 @@ def main() -> None:
     e = sub.add_parser("events")
     e.add_argument("ref", type=Path)
     e.add_argument("run", type=Path)
+    p = sub.add_parser("parity")   # gate G1 (e5_phone_bench.score_lane: all lanes matched per image)
+    p.add_argument("--set", type=Path, required=True)
+    p.add_argument("--phone", type=Path, required=True)
+    p.add_argument("--replica", type=Path, required=True)
     args = ap.parse_args()
+    if args.cmd == "parity":
+        import e5_phone_bench as EB
+        load = lambda q: json.loads(q.read_text(encoding="utf-8"))
+        r = EB.score_lane(load(args.phone), load(args.replica), args.set)
+        r["G1_pass"] = r["all_lanes_match_rate"] >= 0.95
+        print(json.dumps(r))
+        return
     if args.cmd == "stats":
         res = [stats(r) for r in args.runs]
         txt = json.dumps(res, indent=2)

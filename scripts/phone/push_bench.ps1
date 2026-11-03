@@ -9,7 +9,7 @@ Needs: the proto debug APK built (gradlew :app:assembleProtoDebug), USB debuggin
 e5_phone_bench.py prepare. Results land in <Out>/<label>/results.json. Images are deleted from the phone by -Stage cleanup.
 #>
 param(
-    [ValidateSet("smoke", "main", "grid", "parity", "stream", "cleanup")] [string]$Stage = "smoke",
+    [ValidateSet("smoke", "main", "grid", "parity", "stream", "lane", "cleanup")] [string]$Stage = "smoke",
     [string]$Variants = "D:/FA26AI71_d4/phone_e5/variants/variants.json",
     [string]$Clip = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_10min.mp4",
     [string[]]$StreamConfigs = @(),     # "<variant>:<gpu|cpu>" or "deployed"
@@ -24,6 +24,7 @@ param(
     [string]$LaneThreads = "default",
     [ValidateSet("on", "off")] [string]$LaneSpin = "on",
     [string]$Tag = "",
+    [string[]]$LaneModels = @(),       # -Stage lane: lane_model values (LaneVariants)
     [string]$Sets = "D:/FA26AI71_d4/phone_e5/sets",
     [string]$Out = "D:/FA26AI71_d4/phone_e5/runs",
     [string]$Apk = "$PSScriptRoot/../../apps/android/app/build/outputs/apk/proto/debug/app-proto-debug.apk",
@@ -161,6 +162,21 @@ if ($Stage -eq "parity") {   # accuracy run (conf 0.001, resize cv2) of one vari
         Run-One "bdd_acc_${ParityVariant}_$b" "bdd_val330" $x
     }
     Write-Output "PARITY DONE"
+    exit 0
+}
+
+if ($Stage -eq "lane") {   # phone_lane_fps_protocol_v1: per lane variant one accuracy run (resize cv2, gate G1) + 1 latency run
+    $Out = Join-Path $Out "lane"
+    Push-Set "culane_val330" (Join-Path $Sets "culane_val330")
+    $LaneModels = @(($LaneModels -join ",").Split(",") | ForEach-Object { $_.Trim().Trim('"') } | Where-Object { $_ })
+    foreach ($lm in $LaneModels) {
+        $x = if ($lm -eq "clrnet800_int8") { @{ lane_precision = "int8" } } elseif ($lm -eq "clrnet800") { @{} } else { @{ lane_model = $lm } }
+        Run-One "culane_acc_$lm" "culane_val330" ($x + @{ resize = "cv2" })
+        Start-Sleep -Seconds $CooldownS
+        Run-One "culane_lat_$lm" "culane_val330" $x
+        Start-Sleep -Seconds $CooldownS
+    }
+    Write-Output "LANE DONE"
     exit 0
 }
 
