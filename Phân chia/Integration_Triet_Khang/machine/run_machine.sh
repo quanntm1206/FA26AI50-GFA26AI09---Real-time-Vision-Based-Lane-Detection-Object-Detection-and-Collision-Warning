@@ -16,7 +16,7 @@ while [ $# -gt 0 ]; do case "$1" in
 [ -n "$AUTHOR" ] || { echo "usage: --det-zip ZIP --author NAME [--seg-zip ZIP] [--kitti DIR] | --setup-only --author NAME"; exit 2; }
 MACHINE="$(python3 -c "import json;print(json.load(open('$HERE/THIS_MACHINE.json'))['machine'] or '')")"
 if [ -z "$MACHINE" ] && [ "$SETUP_ONLY" = 0 ]; then
-  echo "This branch has no machine: checkout object/machine-1-light-yolov10s | object/machine-2-medium-yolo11s | object/machine-3-heavy-yolov8s (or --setup-only)"; exit 2; fi
+  echo "This branch has no machine: checkout object/train-m1-yolov10s | object/train-m2-yolo11s | object/train-m3-yolov8s (or --setup-only)"; exit 2; fi
 [ "$SETUP_ONLY" = 1 ] || [ -n "$DET_ZIP" ] || { echo "--det-zip is required (copy it with its .zip.sha256.json)"; exit 2; }
 RESULTS="$WORK/results_${MACHINE:-setup}"; mkdir -p "$RESULTS"; STAMP="$(date +%Y%m%d_%H%M%S)"
 LOG="$RESULTS/run_$STAMP.log"

@@ -27,7 +27,7 @@ $ErrorActionPreference = 'Continue'
 $Here = $PSScriptRoot
 $Pkg = Split-Path -Parent $Here
 $Machine = (Get-Content (Join-Path $Here 'THIS_MACHINE.json') -Raw -Encoding UTF8 | ConvertFrom-Json).machine
-if (-not $Machine -and -not $SetupOnly) { throw 'This branch has no machine. Checkout object/machine-1-light-yolov10s, object/machine-2-medium-yolo11s or object/machine-3-heavy-yolov8s (or use -SetupOnly).' }
+if (-not $Machine -and -not $SetupOnly) { throw 'This branch has no machine. Checkout object/train-m1-yolov10s, object/train-m2-yolo11s or object/train-m3-yolov8s (or use -SetupOnly).' }
 if (-not $SetupOnly -and -not $DetZip) { throw '-DetZip <bdd100k_det_yolo_v2.zip> is required (copy it together with its .zip.sha256.json).' }
 New-Item -ItemType Directory -Force -Path $WorkDir | Out-Null
 $Stamp = Get-Date -Format yyyyMMdd_HHmmss

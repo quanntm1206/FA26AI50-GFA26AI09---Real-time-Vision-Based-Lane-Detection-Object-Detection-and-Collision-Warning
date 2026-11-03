@@ -14,7 +14,7 @@ Không phải `lane_software_complete_simulator_demo_ready`. Warning vẫn OFF. 
 | F Tests/bàn giao | `pytest tests/lane`: 533 passed, 4 skipped, exit 0; QA tổng hợp của auditor pass | `cd_goal_decision_20261002/decision_v1.json` (`8bfe3455…9f0d`) |
 | Báo cáo Task 2 | `.docx` + PDF v2, mọi số đọc từ artifact. V1/V2/ablation ghi `pending` (chưa có run) | `E:\FA26AI71_Quan\artifacts\lane\task2_report\cb_task2_report_20261002\` |
 
-Bản copy báo cáo trong repo: `docs/reports/Quan_Task2_Lane_Report_v2.docx` và `.pdf`.
+Bản copy báo cáo trong repo: `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx` và `.pdf`.
 
 **Blocker** (cập nhật ở mục 1b):
 - ~~RAM không đủ cho CARLA~~: đã giải quyết bằng run `cg`/`cj`.

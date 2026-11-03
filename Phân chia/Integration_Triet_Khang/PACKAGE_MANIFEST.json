@@ -3,7 +3,7 @@
  "created_utc": "2026-10-06T17:38:59.418761+00:00",
  "git_base_revision": "d9c34793bc48ea9612d2fc741086f82e0992b60b",
  "tests": "python -m pytest -q gates/tests -> 69 passed (2026-10-07)",
- "machine_split": "protocol/machine_assignment_v1.json; branches object/machine-1-light-yolov10s | object/machine-2-medium-yolo11s | object/machine-3-heavy-yolov8s",
+ "machine_split": "protocol/machine_assignment_v1.json; branches object/train-m1-yolov10s | object/train-m2-yolo11s | object/train-m3-yolov8s",
  "per_branch_files": [
   "machine/THIS_MACHINE.json (machine id differs per branch)",
   "<repo>/AGENTS.md",

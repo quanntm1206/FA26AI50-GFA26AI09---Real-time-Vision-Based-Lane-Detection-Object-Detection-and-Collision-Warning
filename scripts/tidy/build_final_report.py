@@ -27,7 +27,7 @@ def check():
         seen |= set(KEY.findall(text))
         holes |= set(OPEN.findall(text))
         for png in PNG.findall(text):
-            hits = [p for base in ("docs/reports", "docs/reports/Task2_Report_charts/figures") for p in [REPO / base / png] if p.exists()]
+            hits = [p for base in ("docs/reports", "docs/reports/task2/Task2_Report_charts/figures") for p in [REPO / base / png] if p.exists()]
             if not hits:
                 bad.append(f"{md.name}: missing chart {png}")
     for k in sorted(seen):

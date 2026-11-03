@@ -32,7 +32,7 @@ Get-Content SHA256SUMS.txt | ForEach-Object { $h,$f = $_ -split '  ',2; if ((Get
 
 **Không có trên Drive/GitHub** (theo luật dự án hoặc vì không cần để chạy): ảnh/video dataset (CULane, BDD100K, video A73
 gốc), checkpoint PyTorch `.pth/.pt` (chỉ cần nếu muốn train hoặc chấm lại; định danh bằng SHA trong
-`docs/reports/Task2_Lane/provenance/lane_run_provenance.json` trên nhánh `lane/task2-repro-20261025`).
+`docs/reports/task2/Task2_Lane/provenance/lane_run_provenance.json` trên nhánh `lane/task2-repro-20261025`).
 
 ## 2. Môi trường
 

@@ -27,9 +27,9 @@ Cả 3 máy dùng cùng env, protocol, seed 17. Tốc độ train giữa các m�
 ### Mỗi máy một nhánh — pull về là chạy
 | Nhánh | Máy |
 |---|---|
-| `object/machine-1-light-yolov10s` | YẾU |
-| `object/machine-2-medium-yolo11s` | VỪA |
-| `object/machine-3-heavy-yolov8s` | MẠNH |
+| `object/train-m1-yolov10s` | YẾU |
+| `object/train-m2-yolo11s` | VỪA |
+| `object/train-m3-yolov8s` | MẠNH |
 
 Mỗi nhánh có `AGENTS.md` (+ `CLAUDE.md`) ở gốc repo để agent biết phải làm gì, và `machine/THIS_MACHINE.json` để runner tự chọn model. Một lệnh làm hết: venv Python 3.11 → torch 2.11.0 cu128 + `ultralytics==8.4.171` → kiểm env → kiểm sha dataset → smoke → train → đóng gói `handoff_<máy>_*` → chạy gate:
 ```powershell

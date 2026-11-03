@@ -1,6 +1,6 @@
 # D4 — gói train Docker (Drop 1)
 
-D4 là đợt fine-tune detector, chia hai máy để chạy song song. Máy Quân (`m1_quan`, nhánh `object/d4-20261020-m1-quan-foldA`) train fold A. Máy bạn (`m2_friend`, nhánh `object/d4-20261020-m2-friend-foldB`) train fold B. Nhánh base `object/d4-20261020-base` không train. Mỗi máy có 6 job (`seed` 17 / 29 / 43, mask on / off) cộng một job smoke. Recipe khóa trong `jobs.json`: 12 epoch, lr0 0.002, imgsz 960, batch 16, patience 5, SGD, deterministic, `h_repeat` 10, `s_repeat` 2.
+D4 là đợt fine-tune detector, chia hai máy để chạy song song. Máy Quân (`m1_quan`, nhánh `object/d4-20261020-m1-quan-foldA`) train fold A. Máy bạn (`m2_friend`, nhánh `object/d4-20261020-m2-friend-foldB`) train fold B. Nhánh base `object/dev-d4-base` không train. Mỗi máy có 6 job (`seed` 17 / 29 / 43, mask on / off) cộng một job smoke. Recipe khóa trong `jobs.json`: 12 epoch, lr0 0.002, imgsz 960, batch 16, patience 5, SGD, deterministic, `h_repeat` 10, `s_repeat` 2.
 
 Drop 1 chỉ dựng máy và chứng minh train được bằng BDD (`bdd100k_det_yolo_v2`). Smoke: 1 epoch, 1% dữ liệu, parent `d1_rfs_best.pt`. Drop 2: `train_job` gọi `machine/exp/train_d4.py`, và `-Step setup` giải `d4_pack_blurred.zip` (kèm `.sha256.json`) vào `/data/d4_pack`. Phải chạy lại `-Step setup` trước `-Step run`. Mọi job fold vẫn `pending_data` cho đến khi pack được upload và status đổi thành `ready`.
 

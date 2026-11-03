@@ -364,7 +364,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/2026-10-02-lane-rv2-object-rv2-status.md",
+"path": "docs/reports/status/2026-10-02-lane-rv2-object-rv2-status.md",
 "bytes": 5214,
 "mtime": "2026-10-30",
 "sha256": "afa5e7442147f4de538c0e496b6a113f77c6908d5f63df6958e44b7cf2297a66"
@@ -372,7 +372,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Quan_Task2_Lane_Report_v2.docx",
+"path": "docs/reports/task2/Quan_Task2_Lane_Report_v2.docx",
 "bytes": 811065,
 "mtime": "2026-10-30",
 "sha256": "3933ad6cde57f71cd60657f4055db0d4739a386aab1524e29c0a2e3a534b3704"
@@ -380,7 +380,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Quan_Task2_Lane_Report_v2.pdf",
+"path": "docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf",
 "bytes": 695678,
 "mtime": "2026-10-30",
 "sha256": "09fd39c3d119d4f5eadf24641bb89c6db7ee2420917b851970bce56c370577cc"
@@ -388,7 +388,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Report_FA26AI71.docx",
+"path": "docs/reports/task2/Task2_Report_FA26AI71.docx",
 "bytes": 5733902,
 "mtime": "2026-10-30",
 "sha256": "ca86436d101eabc8278a753c1d35d2f87e237a1303bcdd0d7530f02ac1ea7db3"
@@ -396,7 +396,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Report_FA26AI71.pdf",
+"path": "docs/reports/task2/Task2_Report_FA26AI71.pdf",
 "bytes": 3544322,
 "mtime": "2026-10-30",
 "sha256": "97b2828e3e9b650a3c1bf8535c3a9a005086a39b0c7485dbcd4f7b0303e0e7a6"
@@ -404,7 +404,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/README.md",
+"path": "docs/reports/task2/Task2_Report_charts/README.md",
 "bytes": 1179,
 "mtime": "2026-10-30",
 "sha256": "cb732fc0c60e6eb574e7548530a8714d55f24590130790e7698ba3b539eb70eb"
@@ -412,7 +412,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json",
 "bytes": 3115,
 "mtime": "2026-10-30",
 "sha256": "eddebd4346422451011cd3c873b8be13d1f2c9ea312f92620d2d7fc8310efb8a"
@@ -420,7 +420,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md",
 "bytes": 2187,
 "mtime": "2026-10-30",
 "sha256": "28e793c94868015512557d88592adbf017924ea1415b964b2064b0f1719c4099"
@@ -428,7 +428,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/demo/README.md",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md",
 "bytes": 2921,
 "mtime": "2026-10-30",
 "sha256": "d671c7daee92f9954cbedaaf404891e9964bde2794c556e19a92016fe5529a71"
@@ -436,7 +436,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl",
 "bytes": 2994454,
 "mtime": "2026-10-30",
 "sha256": "96b9efbb2cb3858ae6741664a9395785062bdede7167993f14fac8e90a3b43a4"
@@ -444,7 +444,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json",
 "bytes": 473,
 "mtime": "2026-10-30",
 "sha256": "e429ac99ee514024ebdd80d6a233913bdfcd35e8a1128d5580d9ab28cc62836b"
@@ -452,7 +452,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json",
 "bytes": 635,
 "mtime": "2026-10-30",
 "sha256": "a4aad69da9d67fecacd6d6334f7a21024fd22a4cd070bbc25c6dd8fce0220188"
@@ -460,7 +460,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl",
 "bytes": 969375,
 "mtime": "2026-10-30",
 "sha256": "8494a7c81b46542f657f7051c13c837b7394be149bbbc201853efcab88906125"
@@ -468,7 +468,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json",
 "bytes": 330,
 "mtime": "2026-10-30",
 "sha256": "2e53c5fdda6e00a49d3213e1712c2e66dd3fe5c754250dc5cf4da2e19de13f7d"
@@ -476,7 +476,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl",
 "bytes": 4638496,
 "mtime": "2026-10-30",
 "sha256": "7f730577ef9feaf5bdbf24f661defa2c55222bdb53465b21e633516024338604"
@@ -484,7 +484,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md",
 "bytes": 2648,
 "mtime": "2026-10-30",
 "sha256": "be439db2ab94c30343b0d4cbd3c41a638f5e87cbac648e6e211f431ba58e4717"
@@ -492,7 +492,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg",
 "bytes": 46223,
 "mtime": "2026-10-30",
 "sha256": "ba4b80ff6697d7361505a24fc0164bc2305668865d0f7181597901324881ac8e"
@@ -500,7 +500,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/img/d2_phone_t60s.png",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/img/d2_phone_t60s.png",
 "bytes": 771348,
 "mtime": "2026-10-30",
 "sha256": "18e3f2215ee9a1b074521cb20fa73e277e59342285efaaf32fa4aec25f98f207"
@@ -508,7 +508,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/img/d3_carla_dashboard.jpg",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/img/d3_carla_dashboard.jpg",
 "bytes": 47168,
 "mtime": "2026-10-30",
 "sha256": "d0e73bb66de8deb328300fc9df7cd7b71941983e5de92aa74616bbb6ed1da393"
@@ -516,7 +516,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/img/d4_pc_lane_change_right.jpg",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/img/d4_pc_lane_change_right.jpg",
 "bytes": 125425,
 "mtime": "2026-10-30",
 "sha256": "115dd25622cc8df23a863a3d7fef61dbde3a07229ba5f1c2b3416c0e08d62fde"
@@ -524,7 +524,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/img/d4_pc_violation_solid_left.jpg",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/img/d4_pc_violation_solid_left.jpg",
 "bytes": 111949,
 "mtime": "2026-10-30",
 "sha256": "94573f8620c2055b7502b265b3e1105e71f2801ef2ebcf85bdc7b5c0739d5a57"
@@ -532,7 +532,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/img/d4_phone_crossing_left.png",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/img/d4_phone_crossing_left.png",
 "bytes": 1031668,
 "mtime": "2026-10-30",
 "sha256": "f6b6fc575b45637d5162ff74b8d9061cb608ed073da4e0b128863d6dd44b6fdc"
@@ -540,7 +540,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/b5_a73_latency_v1.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/b5_a73_latency_v1.json",
 "bytes": 1575,
 "mtime": "2026-10-30",
 "sha256": "36cbe13f2eccc5b60f5877e48b41eb757c0bbe2407969dcdde11f4d17732bcd8"
@@ -548,7 +548,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency.json",
 "bytes": 328,
 "mtime": "2026-10-30",
 "sha256": "010432f03b0bdbf45893d547cb50471cfd6f6a2a0a9bf8a8d25d5876930ca0a4"
@@ -556,7 +556,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency_interleaved_v1.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency_interleaved_v1.json",
 "bytes": 988,
 "mtime": "2026-10-30",
 "sha256": "f56740f96d8b65f9859652a5cbf1a8715abbbd8488d3797f74d1575b4658e753"
@@ -564,7 +564,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency_v3.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency_v3.json",
 "bytes": 454,
 "mtime": "2026-10-30",
 "sha256": "3f123aafe3b3158917e2b5d496af62ab69f183f8016f0cdb6ebd84652f0da5c8"
@@ -572,7 +572,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/decision_int8_v1.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/decision_int8_v1.json",
 "bytes": 2987,
 "mtime": "2026-10-30",
 "sha256": "93c3817e59b31e2184aebb7dabd05f2cb3518139184e70528887f14b504bc311"
@@ -580,7 +580,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/lane_events/g5_parity_before_after.png",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/g5_parity_before_after.png",
 "bytes": 49494,
 "mtime": "2026-10-30",
 "sha256": "c3458154c487ecf1cbcd1c26d882f7460254d641f6335a323e279baf77afc2e4"
@@ -588,7 +588,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/lane_events/gates_g1_g4.png",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/gates_g1_g4.png",
 "bytes": 28971,
 "mtime": "2026-10-30",
 "sha256": "fd2760aa78896027ea6e2df376a4e988dc4e39466131561b8073b25b304a76d5"
@@ -596,7 +596,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/lane_events/metrics_test_v2.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/metrics_test_v2.json",
 "bytes": 3999,
 "mtime": "2026-10-30",
 "sha256": "ec32d0e43d12ff74facccd71178b2fbeb5d558c5a989a029f19b6833163dec95"
@@ -604,7 +604,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/lane_events/per_session_counts.png",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/per_session_counts.png",
 "bytes": 28880,
 "mtime": "2026-10-30",
 "sha256": "0b20c43bb1f27af5343978dec3480e6273c03fd8604ae8bb2859d1e9202bf75c"
@@ -612,7 +612,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/lane_events/summary.md",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/summary.md",
 "bytes": 6873,
 "mtime": "2026-10-30",
 "sha256": "3a3e7087699a9002760904d98e393ef5a06ae04da55a4847eb721e83723e4702"
@@ -620,7 +620,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/gpu_clocks_summary.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/gpu_clocks_summary.json",
 "bytes": 464,
 "mtime": "2026-10-30",
 "sha256": "364a20525c495ea7b31742e6e072e6b37c3e88a15e7b5945c84030023e788eb3"
@@ -628,7 +628,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_pytorch_balanced.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_pytorch_balanced.json",
 "bytes": 2261,
 "mtime": "2026-10-30",
 "sha256": "f0e3acf0333b947a4ee5fd1bb75d05e27a028d799256885d12d38bd3b7c024fd"
@@ -636,7 +636,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_pytorch_bestperf.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_pytorch_bestperf.json",
 "bytes": 2260,
 "mtime": "2026-10-30",
 "sha256": "9300d4ed7b1a5351c8b761bfe27dd0b9ff04386678af5713cab1079f421a3ce4"
@@ -644,7 +644,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_tensorrt_fp16.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_tensorrt_fp16.json",
 "bytes": 2307,
 "mtime": "2026-10-30",
 "sha256": "1d47338ac4a29d5bc6d249603dd4720bce5457910f092da059c6ad2a22cc155b"
@@ -652,7 +652,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v1.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v1.json",
 "bytes": 19122,
 "mtime": "2026-10-30",
 "sha256": "c6810a3863af77c2fa6b6cb2fd43fb35c1aacdb3cec64f80322c76e1edae44d1"
@@ -660,7 +660,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json",
 "bytes": 41839,
 "mtime": "2026-10-30",
 "sha256": "be20e6b840ea3a876f3061292e84977e11a382b07d8e969ff9f7a65b62b91f2f"
@@ -668,7 +668,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_gate/gate_grid_dev_v1.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_gate/gate_grid_dev_v1.json",
 "bytes": 6543,
 "mtime": "2026-10-30",
 "sha256": "c9f7c74bb2755b163b47ee60e65633a271b00fa6f27234cf20a216a7bbf851ce"
@@ -676,7 +676,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town03_metrics_FT1r4_v1.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town03_metrics_FT1r4_v1.json",
 "bytes": 145235,
 "mtime": "2026-10-30",
 "sha256": "9f3f1497891a992d6ada6c0ce5cb7837f01122ceb868e65ee3f5a845a659f6a7"
@@ -684,7 +684,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town07_metrics_FT1r4_v1.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town07_metrics_FT1r4_v1.json",
 "bytes": 459925,
 "mtime": "2026-10-30",
 "sha256": "b15e7d24b93e481ef8a2a2637257b47a7f2a94624225969e5890408c3bcd77fd"
@@ -692,7 +692,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_int01/d1_ladder_results.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/d1_ladder_results.json",
 "bytes": 652,
 "mtime": "2026-10-30",
 "sha256": "489e621c8ec965e8bcf1a55b6668cda18c8b3d99330b4ca7f464b239a999a18a"
@@ -700,7 +700,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W240.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W240.json",
 "bytes": 134,
 "mtime": "2026-10-30",
 "sha256": "d04d1e9951a4e9ea3ad98d0d2b80a5ac9ebe6d417ce6ee330a6406029ab9275f"
@@ -708,7 +708,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W320.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W320.json",
 "bytes": 133,
 "mtime": "2026-10-30",
 "sha256": "56896af9ae63ee1d9095b4bec6c56c4fbf3823e38b3ae37c424deafdca89fd89"
@@ -716,7 +716,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W480.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W480.json",
 "bytes": 134,
 "mtime": "2026-10-30",
 "sha256": "5354a2d65524ee68b23714f6c858487265d7174cce87689f772ee11a40855a1e"
@@ -724,7 +724,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_heldout_W240.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_heldout_W240.json",
 "bytes": 138,
 "mtime": "2026-10-30",
 "sha256": "30c0f8d5c82307dea2629129274fe94fbe30ae42a8540674cb65351b0ee9fe6b"
@@ -732,7 +732,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_int01/laptop_abab_gate_v1.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/laptop_abab_gate_v1.json",
 "bytes": 2518,
 "mtime": "2026-10-30",
 "sha256": "cdb80a9ca02c4e1941e89f53e0c453720f857eecddf37bfc4617018f11f84337"
@@ -740,7 +740,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab_gate_v2.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab_gate_v2.json",
 "bytes": 1354,
 "mtime": "2026-10-30",
 "sha256": "7e29f4be9b6b02bc5c4173e8d51ab82b561d7f1f1877b68426e0623226dd04b4"
@@ -748,7 +748,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pyspy_summary_bytetrack.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pyspy_summary_bytetrack.json",
 "bytes": 8671,
 "mtime": "2026-10-30",
 "sha256": "9b78414d29fdfb288ed6dafb28efc69e6efd7358a3b5381889ff459bc54664e9"
@@ -756,7 +756,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/spawn_compare_v1_v2.jpg",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/spawn_compare_v1_v2.jpg",
 "bytes": 44293,
 "mtime": "2026-10-30",
 "sha256": "6a5b3b4a79596201afe48f519fbc2f3a517a6794b83e3b5f4507679e25e4c43d"
@@ -764,7 +764,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_test_result_v1.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_test_result_v1.json",
 "bytes": 883,
 "mtime": "2026-10-30",
 "sha256": "741ec516b05a9b7942ba1b1e60384fedc19d7fc7e1845377f2611a378eb6d17a"
@@ -772,7 +772,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/validation_v1/depth_range_absrel.png",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/depth_range_absrel.png",
 "bytes": 44007,
 "mtime": "2026-10-30",
 "sha256": "7de613fb917575311c1adf892ee4823317155cdd03d8a3ecd83c01699433c06e"
@@ -780,7 +780,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/validation_v1/lane_culane_f1.png",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/lane_culane_f1.png",
 "bytes": 35466,
 "mtime": "2026-10-30",
 "sha256": "ee83e7cf8be38984f2f65f05bceefff0b2a597f2d304dc9f768eec7c32bd12d5"
@@ -788,7 +788,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/validation_v1/object_bdd_map.png",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/object_bdd_map.png",
 "bytes": 50606,
 "mtime": "2026-10-30",
 "sha256": "c6f6f0ea503836cfecc558d22fc0fabd8f7cafbdcfa8ef013880a2df2596e3c5"
@@ -796,7 +796,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/validation_v1/phone_parity.png",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/phone_parity.png",
 "bytes": 27450,
 "mtime": "2026-10-30",
 "sha256": "f863e49973f77a9ac731278a02aa6a8d5d9dda19459ca8b8fc9561b388ee45a8"
@@ -804,7 +804,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/validation_v1/summary.md",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/summary.md",
 "bytes": 5469,
 "mtime": "2026-10-30",
 "sha256": "0708c88b6384080ff4a1a44fab1bfaf3b328f6f670439cf2c09a68cc70eab6c6"
@@ -812,7 +812,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/validation_v1/validation_summary.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/validation_summary.json",
 "bytes": 15838,
 "mtime": "2026-10-30",
 "sha256": "a89d8eaee6e3631d3e7ab111641ee887e73631302f396091bc63ec173ea74d36"
@@ -820,7 +820,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/validation_v2/summary.md",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/summary.md",
 "bytes": 3398,
 "mtime": "2026-10-30",
 "sha256": "ae81a9981f091103d2d72f59059be6819811a126a75dfce84793ea3bbe94d76e"
@@ -828,7 +828,7 @@
 {
 "kind": "metric",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/ch5_assets/validation_v2/vtype_decision.json",
+"path": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/vtype_decision.json",
 "bytes": 1417,
 "mtime": "2026-10-30",
 "sha256": "040c3cb042b891d048bd8168e3a28a243d0025e75417ddbcc718134d040a6945"
@@ -836,7 +836,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/a_architecture.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/a_architecture.png",
 "bytes": 97791,
 "mtime": "2026-10-30",
 "sha256": "913cc1ea5b30ac66ef42297cf47a28a8096aca1c127c6c1a48f99fb6a87df810"
@@ -844,7 +844,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/b_flow.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/b_flow.png",
 "bytes": 131295,
 "mtime": "2026-10-30",
 "sha256": "7ee9de233dac6859942927cfefda403391957da2fc4b2db4c0356aa6253615e4"
@@ -852,7 +852,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/c5_a_proto_arch.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/c5_a_proto_arch.png",
 "bytes": 210599,
 "mtime": "2026-10-30",
 "sha256": "07f5a5ed58c32d98d376e695c27a61d5053ac411cf5fffebf8343b2359e1efc3"
@@ -860,7 +860,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/c5_b_demo.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/c5_b_demo.png",
 "bytes": 370689,
 "mtime": "2026-10-30",
 "sha256": "6e93e96cf0f9f70581f54f08d298207d19811c0563954c8832fe3b16edad22db"
@@ -868,7 +868,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/c5_c_val1.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/c5_c_val1.png",
 "bytes": 84796,
 "mtime": "2026-10-30",
 "sha256": "b5ca64e16d7ab6c99e9ab7acc1c663cb9c3c82dbf2885899bffc03b74d36242d"
@@ -876,7 +876,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/c5_g_d4.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/c5_g_d4.png",
 "bytes": 428177,
 "mtime": "2026-10-30",
 "sha256": "e3411f9cef97d948a313708f8a62a04b590eb3c47c1f2f84f9407c870e8c6fc2"
@@ -884,7 +884,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/c5_h_phone_vs_pc.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/c5_h_phone_vs_pc.png",
 "bytes": 98402,
 "mtime": "2026-10-30",
 "sha256": "cc7f3901060088ab41a625314439c4ada22d87df8cdf522b2ab6721798fb736e"
@@ -892,7 +892,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/c_culane.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/c_culane.png",
 "bytes": 72570,
 "mtime": "2026-10-30",
 "sha256": "512de7da8a9ecdeed68fb0227fe40696c72d31feca72d72a6917b1d94646b32e"
@@ -900,7 +900,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/d_bdd.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/d_bdd.png",
 "bytes": 63617,
 "mtime": "2026-10-30",
 "sha256": "2e608f67c00624f7d033f225cc489753b4e378d433f6d5fddcb5c91f87321714"
@@ -908,7 +908,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/e_kitti.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/e_kitti.png",
 "bytes": 46001,
 "mtime": "2026-10-30",
 "sha256": "fbe17df7b9747f83775c9fddbcc8dcedc01e7f58305194707776b9667f986bbe"
@@ -916,7 +916,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/f_a73.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/f_a73.png",
 "bytes": 49751,
 "mtime": "2026-10-30",
 "sha256": "35ca8afdd0af520bd03764c09ff27c3d1c10e31f6a414e850a9f784869d5fe31"
@@ -924,7 +924,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/g_imbalance.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/g_imbalance.png",
 "bytes": 134809,
 "mtime": "2026-10-30",
 "sha256": "0dacaf54e6edb8d17a6b5e2a6586703817162da0279550fadec8d12f37a166ea"
@@ -932,7 +932,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/h_lane_paper.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/h_lane_paper.png",
 "bytes": 100444,
 "mtime": "2026-10-30",
 "sha256": "da60b9a78462a3faad68c853561925fcc34a12c3f4d05be67b5111abf96c8841"
@@ -940,7 +940,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/i_lane_acclat.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/i_lane_acclat.png",
 "bytes": 56951,
 "mtime": "2026-10-30",
 "sha256": "a8a324795b6a3428e926f111d1a7353ee2f3709df1e773989659b11ccfc194f7"
@@ -948,7 +948,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/j_lane_scen.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/j_lane_scen.png",
 "bytes": 80193,
 "mtime": "2026-10-30",
 "sha256": "0dbfedcdfc110eb48ec5664613a61c90bcea34f6d9213db3e0a40d46327e5136"
@@ -956,7 +956,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/k_lane_method.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/k_lane_method.png",
 "bytes": 83509,
 "mtime": "2026-10-30",
 "sha256": "0774022dbeac20d7b751b4e2234905687d985dc1a34e71b3f30e05e78f822a95"
@@ -964,7 +964,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/l_carla.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/l_carla.png",
 "bytes": 76818,
 "mtime": "2026-10-30",
 "sha256": "a44143316f702c1d02066cb5ff039c3a7557a91592cc418ab3a50928d84344ee"
@@ -972,7 +972,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/m_marking_real.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/m_marking_real.png",
 "bytes": 125570,
 "mtime": "2026-10-30",
 "sha256": "aa988bda6f1a374e30783d3d670ec071b235a0a962303a81fccc6f9df984a6aa"
@@ -980,7 +980,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/n_marking_curves.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/n_marking_curves.png",
 "bytes": 104875,
 "mtime": "2026-10-30",
 "sha256": "b94f793fca13cde5377a0fe71756ee2865c40251cdb642a78f053defeb804c23"
@@ -988,7 +988,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/o_det_map.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/o_det_map.png",
 "bytes": 78785,
 "mtime": "2026-10-30",
 "sha256": "8e99d46dfc0d67a5196bb700afba6d7bce6d34dbc80f04ec19609f140eb10aef"
@@ -996,7 +996,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/p_det_curves.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/p_det_curves.png",
 "bytes": 80054,
 "mtime": "2026-10-30",
 "sha256": "16337ababb6e2f30dfa16c15e5ebee3be9555fb52d1b52b485f48f944e066b4c"
@@ -1004,7 +1004,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/q_det_versions.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/q_det_versions.png",
 "bytes": 86460,
 "mtime": "2026-10-30",
 "sha256": "25f30a96826c3fc3597862ec8f791254d9acdeba739f624c77e88f36f5f7aace"
@@ -1012,7 +1012,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/r_trackers.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/r_trackers.png",
 "bytes": 67281,
 "mtime": "2026-10-30",
 "sha256": "e67a71bb101d4ace6ffc657822c82e792dffc25082eaf3d131d126b73299763b"
@@ -1020,7 +1020,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/s_latency_size.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/s_latency_size.png",
 "bytes": 81269,
 "mtime": "2026-10-30",
 "sha256": "5f5c0d03268e5ffbc4007d0e2d79ae346755f48c7276bc59024bc2b88102efe3"
@@ -1028,7 +1028,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/t_crash_closed_loop.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/t_crash_closed_loop.png",
 "bytes": 63743,
 "mtime": "2026-10-30",
 "sha256": "20fce969332cb07b7f064452fdd66ee9b94ee23b57a1ff349d1734628a2d8503"
@@ -1036,7 +1036,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/t_depth.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/t_depth.png",
 "bytes": 100421,
 "mtime": "2026-10-30",
 "sha256": "f57ea50ab3b114a42aeb0e82a6afe9e7ad58ab7938bf5ef7b02f368fd4a01e61"
@@ -1044,7 +1044,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/v_e2e.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/v_e2e.png",
 "bytes": 76064,
 "mtime": "2026-10-30",
 "sha256": "8c8f702ae9be7b15cf38f9e469120aa5884bd4e3f73acd6f7da1a907aa2c2c9a"
@@ -1052,7 +1052,7 @@
 {
 "kind": "figure",
 "where": "git",
-"path": "docs/reports/Task2_Report_charts/figures/x_fail03.png",
+"path": "docs/reports/task2/Task2_Report_charts/figures/x_fail03.png",
 "bytes": 421183,
 "mtime": "2026-10-30",
 "sha256": "d6771beedfcf35759983b623aa5b20f4c7245eaddd871b9405133bf8c33df573"
@@ -1060,7 +1060,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Review_Professor_20261016.md",
+"path": "docs/reports/task2/Task2_Review_Professor_20261016.md",
 "bytes": 11152,
 "mtime": "2026-10-30",
 "sha256": "3686e08e96f6918b97e643970638e8f248af74daed24381cc02dc52554b9440b"
@@ -1068,7 +1068,7 @@
 {
 "kind": "report",
 "where": "git",
-"path": "docs/reports/Task2_Review_Professor_round2_20261016.md",
+"path": "docs/reports/task2/Task2_Review_Professor_round2_20261016.md",
 "bytes": 11411,
 "mtime": "2026-10-30",
 "sha256": "a8a08798cc4c49fdafdbc8bb228745369872ec011a941e86644a780aef549fe7"
@@ -2116,7 +2116,7 @@
 {
 "kind": "report",
 "where": "local_d4",
-"path": "pipeline_material/_pkg10/repo/docs/reports/2026-10-02-lane-rv2-object-rv2-status.md",
+"path": "pipeline_material/_pkg10/repo/docs/reports/status/2026-10-02-lane-rv2-object-rv2-status.md",
 "bytes": 5214,
 "mtime": "2026-10-28",
 "sha256": "afa5e7442147f4de538c0e496b6a113f77c6908d5f63df6958e44b7cf2297a66"
@@ -2124,7 +2124,7 @@
 {
 "kind": "report",
 "where": "local_d4",
-"path": "pipeline_material/_pkg10/repo/docs/reports/Quan_Task2_Lane_Report_v2.docx",
+"path": "pipeline_material/_pkg10/repo/docs/reports/task2/Quan_Task2_Lane_Report_v2.docx",
 "bytes": 811065,
 "mtime": "2026-10-28",
 "sha256": "3933ad6cde57f71cd60657f4055db0d4739a386aab1524e29c0a2e3a534b3704"
@@ -2132,7 +2132,7 @@
 {
 "kind": "report",
 "where": "local_d4",
-"path": "pipeline_material/_pkg10/repo/docs/reports/Quan_Task2_Lane_Report_v2.pdf",
+"path": "pipeline_material/_pkg10/repo/docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf",
 "bytes": 695678,
 "mtime": "2026-10-28",
 "sha256": "09fd39c3d119d4f5eadf24641bb89c6db7ee2420917b851970bce56c370577cc"

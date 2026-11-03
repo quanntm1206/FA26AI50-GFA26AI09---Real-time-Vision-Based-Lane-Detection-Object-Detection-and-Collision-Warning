@@ -16,7 +16,7 @@ MAX_BYTES = 3_000_000_000
 NEVER = re.compile(r"cdp_profile|browser_profile|user.?data|cookies|/\.env|credential|token", re.I)
 BINARY_DOC = {".docx", ".pdf", ".pptx"}
 VIDEO = {".mp4", ".avi", ".mkv", ".webm", ".mov"}
-SIDECARS = ["docs/reports/review2/charts", "docs/reports/Task2_Report_charts", "docs/reports/review2/repro/run_configs",
+SIDECARS = ["docs/reports/review2/charts", "docs/reports/task2/Task2_Report_charts", "docs/reports/review2/repro/run_configs",
             "docs/reports/review2/repro/d4_scripts", "docs/key_numbers.json", "docs/ARTIFACTS.md"]
 SIDECAR_EXT = {".py", ".sh", ".ps1", ".json", ".csv", ".yaml", ".yml", ".txt", ".md"}
 SECRET = re.compile(rb"(api[_-]?key|secret|password|passwd|authorization|bearer\s)[\"'\s:=]+[A-Za-z0-9_\-./+]{12,}", re.I)

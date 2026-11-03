@@ -23,7 +23,7 @@ BRANCHES = {
     "m1_quan": "object/d4-20261020-m1-quan-foldA",
     "m2_friend": "object/d4-20261020-m2-friend-foldB",
 }
-BASE_BRANCH = "object/d4-20261020-base"
+BASE_BRANCH = "object/dev-d4-base"
 
 FORBIDDEN = f"""## Luật cấm
 - Không đổi hyperparameter. Ngoại lệ duy nhất: `batch` khi CUDA OOM, và lần giảm đó được ghi tự động (`batch_override`). Không tự sửa recipe trong `jobs.json`.

@@ -1,5 +1,23 @@
 # FA26AI71 ADAS Baseline Package
 
+## Đọc trước (cập nhật 2026-11-04)
+
+Đồ án FA26AI71: hệ hỗ trợ lái xe bằng camera chạy thời gian thực, gồm phát hiện làn (CLRNet-R18 / UFLD), phát hiện + bám vật thể
+(YOLOv8s ft960 + BoT-SORT, bản điện thoại yolo11n TFLite) và cảnh báo va chạm (khoảng cách đơn mắt + TTC theo tỉ lệ box).
+
+| Cần gì | Ở đâu |
+|---|---|
+| Nhánh mới nhất (tổng hợp) | `release/fa26ai71-20261104`; bảng mọi nhánh, tên cũ → mới, tag lưu trữ: [`docs/BRANCHES.md`](docs/BRANCHES.md) |
+| Số liệu, hình, model, log → file nguồn | [`docs/ARTIFACTS.md`](docs/ARTIFACTS.md), [`docs/key_numbers.json`](docs/key_numbers.json) |
+| Báo cáo Task 2 (lane, object, TTC) | `docs/reports/task2/` |
+| Review 2: D4/W2/R5, pre-registration, kết quả | `docs/reports/review2/` |
+| E5: model cho điện thoại | [`docs/reports/e5/E5_report.md`](docs/reports/e5/E5_report.md), code `object_rv2/e5/` |
+| Khung báo cáo cuối | `docs/reports/final/` |
+| Runtime chung, contract, gate | `Phân chia/Integration_Triet_Khang/` (README, REQUIREMENTS) |
+
+Kiểm tra nhanh: `python -m pytest -q "Phân chia/Integration_Triet_Khang/gates/tests"`. Dataset và weight không nằm trong git
+(xem `DATA_LOCATIONS.md` ở thư mục data). Phần dưới là mô tả khung ban đầu (tháng 9/2026), giữ để tra cứu.
+
 Khung thực nghiệm paper-based cho lane detection, object detection/tracking, metric depth và collision warning. Ba thành viên nhận cùng một **full pipeline**, dùng chung output contract và chỉ nghiên cứu sâu một component.
 
 ## Reference stack

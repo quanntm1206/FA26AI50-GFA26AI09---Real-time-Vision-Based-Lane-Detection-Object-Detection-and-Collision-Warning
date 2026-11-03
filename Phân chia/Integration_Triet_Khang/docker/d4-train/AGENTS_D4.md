@@ -50,7 +50,7 @@ Thư mục làm việc mặc định `D:\d4_work` (đổi bằng `-Work` nếu �
 - Không đổi hyperparameter. Recipe trong `jobs.json` và lệnh smoke đã khóa: epochs, lr0, imgsz, batch, patience, optimizer, seed, deterministic, `h_repeat`, `s_repeat`, `ignore_mask`. Ngoại lệ duy nhất là `batch` khi CUDA OOM: smoke tự thử lại batch 8 một lần và ghi `batch_override`. Không sửa tay recipe.
 - Không commit và không push data, weight (`*.pt`, `best.pt`, `last.pt`), hoặc log có ảnh.
 - Không sửa `Phân chia/Integration_Triet_Khang/protocol/*.json` và không sửa `Phân chia/Integration_Triet_Khang/contracts/*`.
-- Chỉ push đúng nhánh của máy này: `object/d4-20261020-m2-friend-foldB`. Không force-push. Không push nhánh máy kia và không push nhánh base `object/d4-20261020-base`.
+- Chỉ push đúng nhánh của máy này: `object/d4-20261020-m2-friend-foldB`. Không force-push. Không push nhánh máy kia và không push nhánh base `object/dev-d4-base`.
 - Hỏi người trước khi cài phần mềm hệ thống (driver NVIDIA, Docker Desktop, WSL). Agent không tự cài.
 - Không mở ảnh trong `in\`, `data\`, `out\` và không upload ảnh đó đi đâu trừ thư mục kết quả Drive `ADAS/jobs/d4_20261020/results/m2_friend/`.
 

@@ -7,7 +7,7 @@ Luồng: detector (`car` / `truck` / `bus`) → cắt từng xe → `yolo11s-cls
 | Mục | Giá trị |
 |---|---|
 | Model | `yolo11s-cls.pt` (Ultralytics chính thức), imgsz 224, 30 epoch, patience 10, batch 64, SGD lr0 0.01, seed 17 — block `vehicle_type` của `protocol/train_protocol_v1.json` |
-| Máy train | máy YẾU (`object/machine-1-light-yolov10s`), sau yolov10s |
+| Máy train | máy YẾU (`object/train-m1-yolov10s`), sau yolov10s |
 | Pack | `vehicle_type_cls_v1.zip` (registry `vehicle_type_cls_v1`), builder `dataset/build_vehicle_type_cls_v1.py` |
 | Nguồn | **CompCars** web-nature (loại xe chính thức của từng mẫu xe: MPV, SUV, hatchback, sedan, minibus, fastback, estate, pickup, sports, crossover, convertible, hardtop convertible — tên lấy từ `misc/car_type.mat`), cắt theo bbox chính thức; **MIO-TCD** chỉ cho `work_van`, `single_unit_truck`, `articulated_truck` (KHÔNG lấy `pickup_truck` của MIO-TCD: class pickup sẽ thành ~96 % ảnh camera giám sát góc cao → model học theo miền ảnh thay vì hình dáng xe) |
 | Chia val | CompCars theo **mẫu xe** (15 % model_id, hash cố định) → val đo khả năng nhận loại trên mẫu xe chưa thấy; MIO-TCD theo id ảnh % 10 |

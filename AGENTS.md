@@ -1,4 +1,4 @@
-# AGENTS.md — nhánh gốc D4 (`object/d4-20261020-base`)
+# AGENTS.md — nhánh gốc D4 (`object/dev-d4-base`)
 
 Nhánh này là base. `Phân chia/Integration_Triet_Khang/docker/d4-train/THIS_D4_MACHINE.json` có `machine: null`. Không train job nào trên nhánh này.
 Mỗi máy checkout đúng nhánh của máy đó:

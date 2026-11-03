@@ -584,7 +584,7 @@ Kết luận khả thi cho Task 3 (nói thẳng):
 11. Bộ phát hiện làn (CLRNet) chỉ có F1 trên CULane (Trung Quốc); chưa có nhãn biên làn trên dữ liệu Việt Nam. Bằng chứng gián tiếp duy nhất: trên 597 frame A73, CLRNet dựng được làn ego ở 340 frame (57%).
 12. CARLA: mỗi map one-shot chỉ có 12 episode cán vạch; CI95 của Town12 (0.834–0.993) chứa ngưỡng 0.90 (Bảng 8). Gate được đặt theo F1 frame; tính theo sự kiện (Bảng 9), Town13 (0.727) và Town13x (0.881) dưới 0.90 vì báo thừa khi xe áp sát vạch 4–14 cm.
 13. Đổi làn chưa có số theo nhóm con (trái/phải, ngày/đêm, theo phiên) kèm CI; chỉ có tổng 70 sự kiện (35 trái / 35 phải) và số đếm theo phiên (per_session_counts.png).
-14. Tái lập: code, seed, config, lệnh chạy, SHA checkpoint và phiên bản môi trường của mọi số chính đã được đưa vào repo (nhánh lane/task2-repro-20261025, thư mục docs/reports/Task2_Lane/: README.md, provenance/lane_run_provenance.md, provenance/configs/). Checkpoint và dữ liệu không đưa vào git (theo luật dự án), chỉ định danh bằng SHA-256. Dữ liệu A73 và checkpoint không công bố. CLRNet resume nhiều lần, chưa kiểm tính tất định. Kết quả đổi làn phụ thuộc nhãn silver và commit scorer/voter, người ngoài không tái lập độc lập được.
+14. Tái lập: code, seed, config, lệnh chạy, SHA checkpoint và phiên bản môi trường của mọi số chính đã được đưa vào repo (nhánh lane/task2-repro-20261025, thư mục docs/reports/task2/Task2_Lane/: README.md, provenance/lane_run_provenance.md, provenance/configs/). Checkpoint và dữ liệu không đưa vào git (theo luật dự án), chỉ định danh bằng SHA-256. Dữ liệu A73 và checkpoint không công bố. CLRNet resume nhiều lần, chưa kiểm tính tất định. Kết quả đổi làn phụ thuộc nhãn silver và commit scorer/voter, người ngoài không tái lập độc lập được.
 15. Đóng góp của nhóm nằm ở pipeline loại vạch và cán/đổi làn, nhưng phần đổi làn chưa có baseline đơn giản để so (ví dụ luật ngưỡng độ lệch ngang, hoặc bản bỏ trạng thái UNKNOWN), nên chưa đo được pipeline hơn cách đơn giản bao nhiêu. Phát hiện làn (V1) là model có sẵn từ paper.
 
 ## 5b. Quyền riêng tư và pháp lý
@@ -692,7 +692,7 @@ Hình minh hoạ CARLA chỉ là ví dụ của nhóm lỗi đã đếm.
 | Xử lý mất cân bằng, biểu đồ trước/sau | | | ✓ | mục 1.4, lane_imbalance_before_after.png (chỉ cho loại vạch; CULane giữ nguyên recipe, có lý do) |
 | Baseline 1 chạy xong | | | ✓ | UFLD-R18 3 seed: test 69.44 ± 0.10 (lane_seed_results.json) |
 | Baseline 2 chạy xong | | | ✓ | LaneATT-R18 3 seed: test 74.95 ± 0.39 |
-| Bảng Paper vs Thực nghiệm | | | ✓ | Bảng 4, t2_h_lane_paper.png; provenance từng run: docs/reports/Task2_Lane/provenance/lane_run_provenance.md |
+| Bảng Paper vs Thực nghiệm | | | ✓ | Bảng 4, t2_h_lane_paper.png; provenance từng run: docs/reports/task2/Task2_Lane/provenance/lane_run_provenance.md |
 | Gap Analysis | | | ✓ | Bảng 5 |
 | Proposed V1 chạy xong | | | ✓ | CLRNet-R18 + loại vạch C16 + cán vạch FT1r4 |
 | Failure case analysis | | | ✓ | mục 3.7, lane_failure_groups.json, lane_failure_examples.png (ca lỗi cụ thể); Bảng 9, carla_event_f1.json |
@@ -707,20 +707,20 @@ Hạng mục khó nhất: ground truth đổi làn trên đường thật (cần
 
 ## Phụ lục C — Nguồn số liệu
 
-Toàn bộ script, config, seed, lệnh chạy và bảng SHA của các run nằm trong repo: nhánh lane/task2-repro-20261025, thư mục docs/reports/Task2_Lane/ (hướng dẫn tái lập trong README.md; đường dẫn lane_charts/ trong bài tương ứng thư mục analysis/).
+Toàn bộ script, config, seed, lệnh chạy và bảng SHA của các run nằm trong repo: nhánh lane/task2-repro-20261025, thư mục docs/reports/task2/Task2_Lane/ (hướng dẫn tái lập trong README.md; đường dẫn lane_charts/ trong bài tương ứng thư mục analysis/).
 
 | Mã | File |
 |---|---|
-| integrity | docs/reports/Task2_Report_charts/data/integrity_v1.json |
-| a73 | docs/reports/Task2_Report_charts/data/a73_clips_v1.json |
+| integrity | docs/reports/task2/Task2_Report_charts/data/integrity_v1.json |
+| a73 | docs/reports/task2/Task2_Report_charts/data/a73_clips_v1.json |
 | culane_manifest | report_manifest_v7.json (ed_task2_report_20261003) |
 | dedup | lane_charts/culane_near_dup.json, lane_charts/culane_near_dup_verify.json, lane_charts/bdd_near_dup.json |
-| kappa | docs/reports/Task2_Report_charts/ch5_assets/kappa_v1.json |
+| kappa | docs/reports/task2/Task2_Report_charts/ch5_assets/kappa_v1.json |
 | imbalance | E:/FA26AI71_Quan/artifacts/lane/intrusion_next/dz_rv3_h3_bdd_20261003/imbalance_ablation_v1/imbalance_ablation_v1.json |
 | seeds_val | E:/FA26AI71_Quan/artifacts/lane/comparison/validation_review1/lane_confirmation_runs.csv |
 | seeds_test | E:/FA26AI71_Quan/artifacts/experiments/{ufld_screen_seed17, ufld_confirm_seed29, ufld_confirm_seed43, laneatt_screen_seed17, laneatt_confirm_seed29, laneatt_confirm_seed43, clrnet_screen_seed17, clrnet_confirm_seed17, clrnet_confirm_seed29, clrnet_confirm_seed43}/finalization/test_evaluation_report.json (checkpoint chọn trên val: validation/checkpoint_selection.json) |
 | ufld_new_seeds | train: D:/FA26AI71_lane_seeds/ufld_seed29, ufld_seed43 (train.log, checkpoint); test: E:/FA26AI71_Quan/artifacts/experiments/{ufld_confirm_seed29, ufld_confirm_seed43}/finalization/test_evaluation_report.json |
-| paper | docs/reports/Task2_Report_charts/data/paper_values_v1.json |
+| paper | docs/reports/task2/Task2_Report_charts/data/paper_values_v1.json |
 | marking_test | …/dz_rv3_h3_bdd_20261003/test_C16_metrics.json, decision_h3_v1.json |
 | h3b | …/gb_rv3_h3b_tau_20261015/decision_h3b_v1.json |
 | h3v2 | …/fg_rv3_h3v2_a73_20261015/decision_h3v2_v1.json |
@@ -732,7 +732,7 @@ Toàn bộ script, config, seed, lệnh chạy và bảng SHA của các run n�
 | lane_events | E:/FA26AI71_Quan/artifacts/validation_v3/lane_events/ (summary.md, score_test_v2, g5, review_test) |
 | failures | lane_charts/lane_failure_groups.json |
 | loss | lane_charts/lane_loss_curves.json |
-| sizes | docs/reports/Task2_Report_charts/ch5_assets/model_sizes_v1.json |
+| sizes | docs/reports/task2/Task2_Report_charts/ch5_assets/model_sizes_v1.json |
 | latency | experiments/{run}/finalization/runtime/*_runtime.json; lane_confirmation_runs.csv; vault rv3-h2-end-to-end-latency; validation_v1/report/summary.md; ch5_assets/int8_clrnet |
 | imbalance_chart | lane_charts/lane_imbalance_before_after.json (+ .py) |
 | commit từng kết quả test | trường git_revision trong mỗi test_evaluation_report.json (vd LaneATT seed 17: fcd3b5d), cùng checkpoint_sha256 và config_sha256 |

@@ -3,7 +3,7 @@
 Machine m1quan-5060ti (RTX 5060 Ti 16 GB, WSL 10 GB RAM). Output `D:\FA26AI71_d4\out\E5_m1quan-5060ti_20261101\`,
 zip `E5_m1quan-5060ti_20261101.zip` (0.29 GB) sha256 `a2c7eb94a8c520653bc8bcbf752d3189815b5289787f19cc9a7c5e2e3b6e2312`
 (re-hashed with `sha256sum` after packaging, same value). Plan locked before training: `plan_locked.json` + `.sha256`
-(detector), `plan_locked_lane.json` + `.sha256` (lane). Code: branch `object/e5-phone-students` (`object_rv2/e5/`), last code commit `ab8b6e0`.
+(detector), `plan_locked_lane.json` + `.sha256` (lane). Code: branch `object/exp-e5-phone-students` (`object_rv2/e5/`), last code commit `ab8b6e0`.
 No phone evaluation (out of scope). BDD test, CULane test and the sealed sets were not used.
 
 ## Class set and gates

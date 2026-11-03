@@ -17,9 +17,9 @@ PKG = Path(__file__).resolve().parents[1]
 REPO = PKG.parents[1]
 PKG_REL = "Phân chia/Integration_Triet_Khang"
 ASSIGN = json.loads((PKG / "protocol" / "machine_assignment_v1.json").read_text(encoding="utf-8"))["machines"]
-BRANCHES = {"machine_1_light": "object/machine-1-light-yolov10s", "machine_2_medium": "object/machine-2-medium-yolo11s",
-            "machine_3_heavy": "object/machine-3-heavy-yolov8s"}
-BASE_BRANCH = "object/machines-light-medium-heavy-20261003"
+BRANCHES = {"machine_1_light": "object/train-m1-yolov10s", "machine_2_medium": "object/train-m2-yolo11s",
+            "machine_3_heavy": "object/train-m3-yolov8s"}
+BASE_BRANCH = "object/dev-machines-root"
 
 COMMON_RULES = f"""## Luật bắt buộc (không được vi phạm)
 - Không sửa `src/adas_baselines/contracts.py`, `pipeline.py`, class order, evaluator, `{PKG_REL}/protocol/*.json`, `{PKG_REL}/contracts/*`. Cần đổi thì báo Quân.

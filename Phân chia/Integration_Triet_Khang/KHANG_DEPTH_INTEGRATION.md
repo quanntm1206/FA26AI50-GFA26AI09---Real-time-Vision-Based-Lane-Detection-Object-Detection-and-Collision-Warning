@@ -142,7 +142,7 @@ Data ở máy Quân / Google Drive folder `ADAS`: đọc `ADAS/DATA_LOCATIONS.md
 ## 8. Gói `05_KHANG_DEPTH_INTEGRATION.zip` (Drive `ADAS/upload_packages/`)
 ```
 KHANG_DEPTH_INTEGRATION.md            # file này
-Integration_Triet_Khang/              # code + contract + gate (nhánh object/machines-light-medium-heavy-20261003)
+Integration_Triet_Khang/              # code + contract + gate (nhánh object/dev-machines-root)
 models/                               # mỗi model: <model>_best.pt + result JSON (sha256 trong JSON được kiểm khi load)
   yolov10s_best.pt, result_yolov10s_seed17.json
   yolo11s-cls-car_best.pt, result_yolo11s-cls-car_seed17.json
