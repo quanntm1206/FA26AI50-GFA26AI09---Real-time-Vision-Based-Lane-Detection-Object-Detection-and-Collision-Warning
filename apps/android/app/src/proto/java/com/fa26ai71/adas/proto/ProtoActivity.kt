@@ -107,9 +107,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     /** Headless video stream from intent extras (E5 phone FPS, phone_fps_protocol_v1); null = the normal interactive app. */
     private data class HeadlessStream(
         val video: File, val durationS: Int, val detModel: String, val detVariant: String, val detBackend: String, val gpuOpts: String,
+        val thermalPolicy: String = "app",
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
+            .put("thermal_policy", thermalPolicy)
     }
     private var headless: HeadlessStream? = null
     private var headlessDetector: TfliteYoloDetector? = null
@@ -1279,6 +1281,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }
         val prev = lastDecision
         lastDecision = ThermalPolicy.decide(thermalStatus, batteryTempC, batteryPct, charging)
+        // Headless FPS measurement: lift only the FPS caps of NONE / LIGHT / MODERATE; SEVERE (pause) and the hard STOP stay.
+        if (headless?.thermalPolicy == "uncapped" && lastDecision.action == ThermalAction.RUN) {
+            lastDecision = ThermalDecision(ThermalAction.RUN, 0.0, lastDecision.laneEveryNth.coerceAtMost(3), "uncapped_${lastDecision.reason}")
+        }
         val nowMs = SystemClock.elapsedRealtime()
         if (mode != Mode.HOME && nowMs - lastThermalLogMs >= 2000L) {
             lastThermalLogMs = nowMs
@@ -1472,6 +1478,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         return HeadlessStream(
             f, i.getIntExtra("duration_s", 600), det, i.getStringExtra("det_variant")?.trim().orEmpty(),
             i.getStringExtra("det_backend")?.trim()?.ifEmpty { null } ?: "gpu", i.getStringExtra("gpu_opts")?.trim()?.ifEmpty { null } ?: "tuned",
+            i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
         )
     }
 

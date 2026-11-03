@@ -14,6 +14,8 @@ param(
     [string]$Clip = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_10min.mp4",
     [string[]]$StreamConfigs = @(),     # "<variant>:<gpu|cpu>" or "deployed"
     [int]$StreamS = 600,
+    [ValidateSet("app", "uncapped")] [string]$ThermalPolicy = "uncapped",   # uncapped = lift the app FPS caps (capability); app = the app's own policy
+    [int]$CoolMaxMin = 20,
     [string]$Sets = "D:/FA26AI71_d4/phone_e5/sets",
     [string]$Out = "D:/FA26AI71_d4/phone_e5/runs",
     [string]$Apk = "$PSScriptRoot/../../apps/android/app/build/outputs/apk/proto/debug/app-proto-debug.apk",
@@ -154,26 +156,42 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
     Adb @("shell", "rm -f /data/local/tmp/$clipName") | Out-Null
     $logRoot = "/sdcard/Android/data/$pkg/files/AdasProto"
     foreach ($cfg in $StreamConfigs) {
-        $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS")
+      for ($attempt = 1; $attempt -le 3; $attempt++) {
+        # wait for the phone to cool: Android thermal status <= 1 (NONE/LIGHT) and battery <= 39.0 C, up to $CoolMaxMin min
+        $tc = Get-Date
+        while ($true) {
+            $ts = [int](((& $adb shell "dumpsys thermalservice | grep -m1 'Thermal Status'") -replace '\D', '').Trim())
+            $bt = [int](((& $adb shell "dumpsys battery | grep temperature") -replace '\D', '').Trim()) / 10.0
+            if ($ts -le 1 -and $bt -le 39.0) { break }
+            if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { Write-Output "  cool-down timeout (thermal $ts, battery $bt C), running anyway"; break }
+            Start-Sleep -Seconds 30
+        }
+        $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS", "--es", "thermal_policy", $ThermalPolicy)
         if ($cfg -ne "deployed") {
             $v, $b = $cfg.Split(":")
             $extra += @("--es", "det_model", "yolo11n_tflite_544x960", "--es", "det_variant", $v, "--es", "det_backend", $b, "--es", "gpu_opts", "tuned")
         }
         $before = (& $adb shell "ls $logRoot" 2>$null) -join " "
-        Write-Output "STREAM $cfg $(Get-Date -Format HH:mm:ss)"
+        Write-Output "STREAM $cfg attempt $attempt thermal=$ts battery=$bt C $(Get-Date -Format HH:mm:ss)"
         Adb (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null
         Start-Sleep -Seconds ($StreamS + 30)
         $dirs = (& $adb shell "ls $logRoot" 2>$null) | Where-Object { $_ -and ($before -notmatch [regex]::Escape($_.Trim())) }
         $new = ($dirs | Sort-Object | Select-Object -Last 1).Trim()
         if (-not $new) { throw "stream $cfg wrote no run log" }
         for ($i = 0; $i -lt 18 -and -not ((& $adb shell "ls $logRoot/$new/DONE" 2>$null) -match "DONE"); $i++) { Start-Sleep -Seconds 10 }
-        $label = "stream_" + ($cfg -replace '[:]', '_')
-        $local = Join-Path $Out $label
+        $label = "stream_" + ($cfg -replace '[:]', '_') + "_$ThermalPolicy"
+        $local = Join-Path $Out "${label}_attempt$attempt"
         New-Item -ItemType Directory -Force $local | Out-Null
         Adb @("pull", "$logRoot/$new/.", $local) | Out-Null
-        Write-Output "  pulled $new -> $local (DONE=$(Test-Path (Join-Path $local 'DONE')))"
         Adb @("shell", "am", "force-stop", $pkg) | Out-Null
-        Start-Sleep -Seconds 300
+        # complete = DONE written and the frames cover >= 90 % of the requested duration (SEVERE pauses stop frame output)
+        $rows = @(Import-Csv (Join-Path $local "metrics.csv"))
+        $span = if ($rows.Count -gt 1) { ([double]$rows[-1].t_ns - [double]$rows[0].t_ns) / 1e9 } else { 0 }
+        $ok = (Test-Path (Join-Path $local "DONE")) -and ($span -ge 0.9 * $StreamS)
+        Write-Output ("  pulled {0} -> {1} frames={2} span={3:N0}s complete={4}" -f $new, $local, $rows.Count, $span, $ok)
+        if ($ok) { Copy-Item -Recurse -Force $local (Join-Path $Out $label); break }
+        Write-Output "  incomplete (phone too hot or paused): waiting for it to cool, then running this config again"
+      }
     }
     Write-Output "STREAM DONE"
     exit 0
