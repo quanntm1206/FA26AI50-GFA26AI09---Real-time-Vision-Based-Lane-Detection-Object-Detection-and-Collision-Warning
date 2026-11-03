@@ -108,10 +108,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private data class HeadlessStream(
         val video: File, val durationS: Int, val detModel: String, val detVariant: String, val detBackend: String, val gpuOpts: String,
         val thermalPolicy: String = "app",
+        val laneOff: Boolean = false,
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
-            .put("thermal_policy", thermalPolicy)
+            .put("thermal_policy", thermalPolicy).put("lane", if (laneOff) "off" else "on")
     }
     private var headless: HeadlessStream? = null
     private var headlessDetector: TfliteYoloDetector? = null
@@ -1142,7 +1143,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             }
             lastInferAtMs = SystemClock.elapsedRealtime()
             laneFrameCounter++
-            val runLane = laneFrameCounter % lastDecision.laneEveryNth == 0
+            // headless lane=off: object-only FPS measurement (lane is measured separately)
+            val runLane = headless?.laneOff != true && laneFrameCounter % lastDecision.laneEveryNth == 0
             cameraProfileBase?.scaledToFrame(bitmap.width, bitmap.height)?.let { scaled ->
                 pipe.updateLaneCameraProfile(scaled)
             }
@@ -1479,6 +1481,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             f, i.getIntExtra("duration_s", 600), det, i.getStringExtra("det_variant")?.trim().orEmpty(),
             i.getStringExtra("det_backend")?.trim()?.ifEmpty { null } ?: "gpu", i.getStringExtra("gpu_opts")?.trim()?.ifEmpty { null } ?: "tuned",
             i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
+            i.getStringExtra("lane")?.trim() == "off",
         )
     }
 

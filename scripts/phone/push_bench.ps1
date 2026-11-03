@@ -16,6 +16,7 @@ param(
     [int]$StreamS = 600,
     [ValidateSet("app", "uncapped")] [string]$ThermalPolicy = "uncapped",   # uncapped = lift the app FPS caps (capability); app = the app's own policy
     [int]$CoolMaxMin = 20,
+    [ValidateSet("on", "off")] [string]$Lane = "on",
     [string]$Sets = "D:/FA26AI71_d4/phone_e5/sets",
     [string]$Out = "D:/FA26AI71_d4/phone_e5/runs",
     [string]$Apk = "$PSScriptRoot/../../apps/android/app/build/outputs/apk/proto/debug/app-proto-debug.apk",
@@ -166,20 +167,21 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
             if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { Write-Output "  cool-down timeout (thermal $ts, battery $bt C), running anyway"; break }
             Start-Sleep -Seconds 30
         }
-        $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS", "--es", "thermal_policy", $ThermalPolicy)
+        $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS", "--es", "thermal_policy", $ThermalPolicy, "--es", "lane", $Lane)
         if ($cfg -ne "deployed") {
             $v, $b = $cfg.Split(":")
             $extra += @("--es", "det_model", "yolo11n_tflite_544x960", "--es", "det_variant", $v, "--es", "det_backend", $b, "--es", "gpu_opts", "tuned")
         }
         $before = (& $adb shell "ls $logRoot" 2>$null) -join " "
-        Write-Output "STREAM $cfg attempt $attempt thermal=$ts battery=$bt C $(Get-Date -Format HH:mm:ss)"
+        $chg = (@(& $adb shell "dumpsys battery | grep -m1 '  status:'")[0] -replace '\D', '').Trim()
+        Write-Output "STREAM $cfg attempt $attempt thermal=$ts battery=$bt C battery_status=$chg (2 charging, 4 not charging) $(Get-Date -Format HH:mm:ss)"
         Adb (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null
         Start-Sleep -Seconds ($StreamS + 30)
         $dirs = (& $adb shell "ls $logRoot" 2>$null) | Where-Object { $_ -and ($before -notmatch [regex]::Escape($_.Trim())) }
         $new = ($dirs | Sort-Object | Select-Object -Last 1).Trim()
         if (-not $new) { throw "stream $cfg wrote no run log" }
         for ($i = 0; $i -lt 18 -and -not ((& $adb shell "ls $logRoot/$new/DONE" 2>$null) -match "DONE"); $i++) { Start-Sleep -Seconds 10 }
-        $label = "stream_" + ($cfg -replace '[:]', '_') + "_$ThermalPolicy"
+        $label = "stream_" + ($cfg -replace '[:]', '_') + "_$ThermalPolicy" + $(if ($Lane -eq "off") { "_laneoff" } else { "" })
         $local = Join-Path $Out "${label}_attempt$attempt"
         New-Item -ItemType Directory -Force $local | Out-Null
         Adb @("pull", "$logRoot/$new/.", $local) | Out-Null
