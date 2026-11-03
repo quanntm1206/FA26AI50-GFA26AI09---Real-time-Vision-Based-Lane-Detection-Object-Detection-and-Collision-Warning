@@ -896,7 +896,7 @@ Nguồn: `outputs/20261103T141454Z_focal_eval`.
 | G1 điểm tụ gộp theo ngày ≤ 1% | **FAIL** | D2: 647,0 (thật 707,05), sai −8,5%, CI [633,8; 660,5] (không chứa giá trị thật). D4: không ra nghiệm |
 | G2 hai khung theo chuỗi, trung vị ≤ 2%, tệ nhất ≤ 5% | **FAIL** | Chỉ **1/15** chuỗi trả số: 0007 ra 696,8 (thật 721,54), sai −3,4%, CI [689,1; 704,4] (không chứa giá trị thật) |
 | G3 ảnh đơn, phủ ≥ 30%, trung vị ≤ 5% | **FAIL** | Phủ 2,3%; trung vị sai 31,7% |
-| G4 đồng biến | **FAIL (sát ngưỡng)** | Chỉ 0007 có ước lượng gốc. Phóng 0,6 / 0,8 / 1,25: `f̂(s)/(s·f̂(1))` lệch −0,75% / −0,75% / +0,05% (ngưỡng 0,5%). Cắt 60 px: f lệch −0,24%, cx dịch đúng ±0,99 px (đạt). `outputs/20261103T141455Z_focal_equivariance` |
+| G4 đồng biến | **FAIL (sát ngưỡng)** | Chỉ 0007 có ước lượng gốc. Phóng 0,6 / 0,8 / 1,25: `f̂(s)/(s·f̂(1))` lệch −0,75% / −0,75% / +0,05% (ngưỡng 0,5%). Cắt 60 px: f lệch −0,24%, cx dịch đúng lượng cắt, lệch 0,99 px (đạt, ngưỡng 2 px). `outputs/20261103T141455Z_focal_equivariance` |
 | G5 test tổng hợp | **PASS** | `56 passed` |
 | G6 phân biệt camera 707 và 721 | **Không chấm được** | Mỗi nhóm cần ≥ 2 chuỗi có số |
 
