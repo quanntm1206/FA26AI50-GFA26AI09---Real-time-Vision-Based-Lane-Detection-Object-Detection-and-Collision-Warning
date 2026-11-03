@@ -139,3 +139,51 @@ v4:
     g4_rc_ratio_max: 1.1
     g5_ttc_mae_margin_s: 0.05
     g6_p95_ms_per_object: 1.0
+
+# v5_focal: focal length + principal point from images only (src/dtt/focal, protocols/protocol_v5_focal.json).
+# Generic values chosen before looking at any KITTI result; no value below is derived from a KITTI calibration.
+v5_focal:
+  fov_min_deg: 20          # f search range = any camera with a 20-120 deg horizontal field of view
+  fov_max_deg: 120
+  n_starts: 7              # multi-start points (log-spaced over the f range)
+  lines:
+    min_len_frac: 0.03     # segment length >= this share of the image diagonal
+  vp:
+    n_vp: 3
+    n_iter: 300
+    inlier_deg: 2.0        # segment supports a VP within this angle; sigma of the angular fit = sin(inlier_deg)
+    min_support_frac: 0.05
+    min_segments: 6
+    vertical_deg: 20.0     # camera roughly upright
+  single:
+    min_sv_ratio: 0.001    # single image: refuse when the 3-equation system is near rank-deficient
+  twoview:
+    step_frames: 5         # pair = (t, t + step)
+    n_features: 3000
+    ratio: 0.8
+    ransac_px: 1.0
+    min_inliers: 60
+    min_rot_deg: 2.0       # pairs with less rotation carry (almost) no information on K (pure-translation degeneracy)
+    min_turning: 20
+    n_boot: 100
+    block: 10              # block bootstrap (consecutive pairs correlated)
+    max_ci_rel: 0.05       # refuse when the 95 % CI half-width exceeds 5 % of f
+  dev:
+    object_day: D1         # tuning / sanity only
+    tracking_seqs: ["0000", "0001", "0002"]
+  test:
+    object_days: [D2, D4]  # D3 (Test) is never read
+    tracking_exclude: ["0000", "0001", "0002"]
+  seed: 17
+  bootstrap_n: 2000
+  equivariance:
+    scales: [0.6, 0.8, 1.25]
+    crop_px: 60            # crop this many columns from the left -> true cx moves by -60 px
+    max_scale_dev: 0.005
+    max_cx_dev_px: 2.0
+  gates:
+    g1_day_median_rel: 0.01
+    g2_seq_median_rel: 0.02
+    g2_seq_worst_rel: 0.05
+    g3_min_coverage: 0.30
+    g3_median_rel: 0.05
