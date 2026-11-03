@@ -88,6 +88,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private val guardExecutor: ExecutorService = Executors.newSingleThreadExecutor()
     private val inferBusy = AtomicBoolean(false)
     private val frameId = AtomicLong(0)
+    // lane timing log (phone_lane_fps_protocol_v1): which frame the lane result in use was computed on
+    private var laneSeq = 0L
+    private var laneSrcTNs = -1L
+    private val droppedFrames = AtomicLong(0)
     private var mode = Mode.HOME
     @Volatile private var pipeline: AdasPipeline? = null
     @Volatile private var modelsReady = false
@@ -1104,6 +1108,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             return
         }
         if (!inferBusy.compareAndSet(false, true)) {
+            droppedFrames.incrementAndGet()
             val speedKmh = if (videoMs != null) {
                 pipeline?.fusedSpeedMps()?.times(3.6) ?: simSpeedKmh.toDouble()
             } else null
@@ -1149,6 +1154,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 pipe.updateLaneCameraProfile(scaled)
             }
             val out = pipe.process(bitmap, tNs, runLane)
+            if (!stream) frameId.incrementAndGet()
+            if (runLane) {
+                laneSeq++
+                laneSrcTNs = tNs
+            }
             lastDetMs = out.detMs
             lastLaneMs = out.laneMs
             totalMsHist.addLast(out.totalMs)
@@ -1194,6 +1204,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     le?.marginLeftM ?: "", le?.marginRightM ?: "",
                     le?.heldState ?: "", laneEventKinds,
                     out.markMs, out.laneEventsMs,
+                    videoMs ?: "", laneSeq, if (laneSrcTNs >= 0) laneSrcTNs else "",
+                    if (laneSrcTNs >= 0) "%.1f".format(java.util.Locale.US,(tNs - laneSrcTNs) / 1e6) else "",
+                    lastDecision.laneEveryNth, activeLaneLabel, droppedFrames.get(),
                 ).joinToString(","),
             )
             val sorted = totalMsHist.sorted()

@@ -28,7 +28,8 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         metrics = File(dir, "metrics.csv").printWriter()
         metrics.println(
             "t_ns,frame_id,det_ms,lane_ms,total_ms,speed_mps,range_m,state,ttc_s,vt_label,vt_conf,vt_ms," +
-                "mark_left,mark_right,margin_left_m,margin_right_m,lane_state,lane_event,mark_ms,lane_events_ms",
+                "mark_left,mark_right,margin_left_m,margin_right_m,lane_state,lane_event,mark_ms,lane_events_ms," +
+                "video_ms,lane_seq,lane_src_t_ns,lane_age_ms,lane_every_nth,lane_model,dropped_frames",
         )
         events = File(dir, "events.csv").printWriter()
         events.println("t_ns,kind,detail")
