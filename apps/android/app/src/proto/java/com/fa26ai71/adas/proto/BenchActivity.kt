@@ -67,6 +67,8 @@ class BenchActivity : Activity() {
                 detModelRaw = intent?.getStringExtra("det_model"),
                 detBackendRaw = intent?.getStringExtra("det_backend"),
                 laneModelRaw = intent?.getStringExtra("lane_model"),
+                detVariantRaw = intent?.getStringExtra("det_variant"),
+                gpuOptsRaw = intent?.getStringExtra("gpu_opts"),
             )
         } catch (t: Throwable) {
             statusView.text = "ERROR: ${t.message}"

@@ -103,6 +103,16 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var videoReplay: VideoReplay? = null
     private var streamSender: StreamSender? = null
     private var runLogger: RunLogger? = null
+
+    /** Headless video stream from intent extras (E5 phone FPS, phone_fps_protocol_v1); null = the normal interactive app. */
+    private data class HeadlessStream(
+        val video: File, val durationS: Int, val detModel: String, val detVariant: String, val detBackend: String, val gpuOpts: String,
+    ) {
+        fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
+            .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
+    }
+    private var headless: HeadlessStream? = null
+    private var headlessDetector: TfliteYoloDetector? = null
     private var thermalMonitor: ThermalMonitor? = null
     private var powerManager: PowerManager? = null
     private var sensorManager: SensorManager? = null
@@ -285,7 +295,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             @Suppress("DEPRECATION")
             perms += Manifest.permission.READ_EXTERNAL_STORAGE
         }
-        permissions.launch(perms.toTypedArray())
+        headless = parseHeadless(intent)
+        if (headless == null) permissions.launch(perms.toTypedArray())   // headless runs read an app-private clip only
 
         applyBatteryIntent(
             registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED)),
@@ -457,7 +468,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         }.getOrNull()
                         val laneEngine = cameraProfileBase?.let { LaneEventEngine(it) }
                         pipeline = AdasPipeline(
-                            YoloDetector(r.session, classNames, 320),
+                            openHeadlessDetector() ?: YoloDetector(r.session, classNames, 320),
                             laneRuntime,
                             clrnetRuntime,
                             sizePrior,
@@ -479,6 +490,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         modelsReady = true
                         modelsLoading = false
                         Log.i("AdasProto", "loadModels: pipeline ready total=${SystemClock.elapsedRealtime() - loadStartedAt} ms")
+                        headless?.let { h -> runOnUiThread { startHeadless(h) } }
                         runOnUiThread {
                             overlay.state = overlay.state.copy(
                                 notice = null,
@@ -679,6 +691,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enterImmersive()
         val settings = JSONObject().put("host", host).put("port", port).put("bumper", bumperOffset)
+            .put("headless", headless?.toJson() ?: JSONObject.NULL)
+            .put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
             .put("adverse", adverse).put("y_horizon", yHorizon)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings)
         // Video stream-to-PC uses CSV GPS only — never phone LocationManager / IMU.
@@ -1447,6 +1461,54 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         videoReplay?.stop(); videoReplay = null
         cameraProvider?.unbindAll()
         pcReceiver?.stop(); pcReceiver = null
+    }
+
+    private fun parseHeadless(i: Intent?): HeadlessStream? {
+        val video = i?.getStringExtra("video")?.trim()?.ifEmpty { null } ?: return null
+        val f = File(filesDir, video)
+        require(f.isFile) { "headless video missing: ${f.absolutePath}" }
+        val det = i.getStringExtra("det_model")?.trim()?.ifEmpty { null } ?: BenchExtras.DET_DEFAULT
+        require(det == BenchExtras.DET_DEFAULT || det == BenchExtras.DET_E5) { "unknown det_model $det" }
+        return HeadlessStream(
+            f, i.getIntExtra("duration_s", 600), det, i.getStringExtra("det_variant")?.trim().orEmpty(),
+            i.getStringExtra("det_backend")?.trim()?.ifEmpty { null } ?: "gpu", i.getStringExtra("gpu_opts")?.trim()?.ifEmpty { null } ?: "tuned",
+        )
+    }
+
+    /** E5 TFLite detector for a headless run; null keeps the deployed yolov8s ONNX. */
+    private fun openHeadlessDetector(): ObjectDetector? {
+        val h = headless ?: return null
+        if (h.detModel != BenchExtras.DET_E5) return null
+        val asset = TfliteYoloDetector.variantAsset(TfliteYoloDetector.readVariants(this), h.detVariant.ifEmpty { "544x960_fp16" })
+        val file = when (val m = ProtoOrt.materialize(assets, asset, File(filesDir, "models"), "tflite")) {
+            is ProtoOrt.Materialized.Ok -> m.file
+            is ProtoOrt.Materialized.Failed -> error("E5 detector: ${m.unavailable.reasonCode} ${m.unavailable.detail}")
+        }
+        return TfliteYoloDetector(
+            file, classNames, useGpu = h.detBackend == "gpu", gpuTuned = h.gpuOpts == "tuned",
+            gpuCacheDir = File(filesDir, "gpu_cache"),
+        ).also { headlessDetector = it }
+    }
+
+    /** Plays the clip through the full pipeline for durationS, then writes headless.json + DONE in the run log dir and exits. */
+    private fun startHeadless(h: HeadlessStream) {
+        startMode(Mode.VIDEO)
+        startVideo(Uri.fromFile(h.video))
+        val t0 = SystemClock.elapsedRealtime()
+        android.os.Handler(mainLooper).postDelayed({
+            val dir = runLogger?.dir
+            videoReplay?.stop()
+            if (dir != null) {
+                File(dir, "headless.json").writeText(
+                    h.toJson().put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
+                        .put("wall_s", (SystemClock.elapsedRealtime() - t0) / 1000.0).toString(2),
+                )
+            }
+            stopMode()
+            dir?.let { File(it, "DONE").writeText("ok") }
+            runCatching { headlessDetector?.close() }
+            finish()
+        }, h.durationS * 1000L)
     }
 
     private fun stopMode(keepHome: Boolean = true) {

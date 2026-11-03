@@ -19,6 +19,10 @@ data class BenchExtras(
     val detBackend: String = "cpu",
     /** `clrnet800` (deployed 800x320) | `clrnet640` (E5 L-a 640x256). */
     val laneModel: String = LANE_DEFAULT,
+    /** E5 phone FPS variant `<H>x<W>_<fp16|int8>` (phone_fps_protocol_v1); empty = the part-P 544x960 fp16 file. */
+    val detVariant: String = "",
+    /** GpuDelegate options: `default` (part P) | `tuned` (precision loss allowed, sustained speed, serialization cache). */
+    val gpuOpts: String = "default",
 ) {
     val maxBoxes: Int? get() = if (conf < 0.30f) 300 else null
 
@@ -36,6 +40,8 @@ data class BenchExtras(
             .put("det_model", detModel)
             .put("det_backend", detBackend)
             .put("lane_model", laneModel)
+            .put("det_variant", detVariant)
+            .put("gpu_opts", gpuOpts)
             .put("max_boxes", maxBoxes ?: org.json.JSONObject.NULL)
 
     companion object {
@@ -43,6 +49,7 @@ data class BenchExtras(
         const val DET_E5 = "yolo11n_tflite_544x960"
         const val LANE_DEFAULT = "clrnet800"
         const val LANE_E5 = "clrnet640"
+        private val VARIANT_RE = Regex("[0-9]{3}x[0-9]{3}_(fp16|int8)")
 
         fun parse(
             confRaw: String?,
@@ -54,6 +61,8 @@ data class BenchExtras(
             detModelRaw: String? = null,
             detBackendRaw: String? = null,
             laneModelRaw: String? = null,
+            detVariantRaw: String? = null,
+            gpuOptsRaw: String? = null,
         ): BenchExtras {
             val conf = confRaw?.trim()?.takeIf { it.isNotEmpty() }?.toFloatOrNull()
                 ?: 0.30f
@@ -71,6 +80,10 @@ data class BenchExtras(
             val detBackend = pick(detBackendRaw, "cpu", setOf("cpu", "gpu"), "det_backend")
             val laneModel = pick(laneModelRaw, LANE_DEFAULT, setOf(LANE_DEFAULT, LANE_E5), "lane_model")
             require(!(laneModel == LANE_E5 && lanePrecision == "int8")) { "clrnet640 has no int8 build" }
+            val detVariant = detVariantRaw?.trim().orEmpty()
+            require(detVariant.isEmpty() || VARIANT_RE.matches(detVariant)) { "bad det_variant: $detVariant" }
+            require(detVariant.isEmpty() || detModel == DET_E5) { "det_variant needs det_model=$DET_E5" }
+            val gpuOpts = pick(gpuOptsRaw, "default", setOf("default", "tuned"), "gpu_opts")
             return BenchExtras(
                 conf = conf,
                 resize = BenchResizeMode.fromWire(resizeRaw),
@@ -81,6 +94,8 @@ data class BenchExtras(
                 detModel = detModel,
                 detBackend = detBackend,
                 laneModel = laneModel,
+                detVariant = detVariant,
+                gpuOpts = gpuOpts,
             )
         }
 

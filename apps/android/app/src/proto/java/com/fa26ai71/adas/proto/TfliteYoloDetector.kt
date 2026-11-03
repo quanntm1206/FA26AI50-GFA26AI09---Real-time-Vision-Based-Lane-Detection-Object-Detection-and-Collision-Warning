@@ -1,41 +1,87 @@
 package com.fa26ai71.adas.proto
 
+import android.content.Context
 import android.graphics.Bitmap
 import com.fa26ai71.adas.inference.BenchResizeMode
 import com.fa26ai71.adas.inference.Cv2BilinearResize
+import com.fa26ai71.adas.inference.ModelAsset
+import org.json.JSONObject
+import org.tensorflow.lite.DataType
 import org.tensorflow.lite.Interpreter
 import org.tensorflow.lite.gpu.GpuDelegate
+import org.tensorflow.lite.gpu.GpuDelegateFactory
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.FloatBuffer
 
 /**
- * E5 phone student (yolo11n, Ultralytics TFLite fp16 export at 544x960) on the LiteRT Interpreter (XNNPACK CPU or GpuDelegate). Input NHWC float32 RGB / 255,
- * letterbox pad 114 with the same rules as [YoloDetector]; output [1, 4+nc, N] with cx, cy, w, h normalised by the input
- * width / height (Ultralytics TFLite head), scaled back to input pixels before [YoloDecode.decodeAndNms].
+ * E5 phone student (yolo11n, Ultralytics TFLite export, fp16 or int8 with float32 IO) on the LiteRT Interpreter (XNNPACK CPU
+ * or GpuDelegate). Input NHWC float32 RGB / 255, size read from the model, letterbox pad 114 with the same rules as
+ * [YoloDetector]; output [1, 4+nc, N] with cx, cy, w, h normalised by the input width / height (Ultralytics TFLite head),
+ * scaled back to input pixels before [YoloDecode.decodeAndNms]. Input and output buffers are allocated once and reused.
  */
 class TfliteYoloDetector(
     modelFile: File,
     private val classNames: List<String>,
-    private val inputW: Int = 960,
-    private val inputH: Int = 544,
     useGpu: Boolean = false,
     cpuThreads: Int = 4,
+    /** GPU: allow fp16 compute, prefer sustained speed, cache the compiled program under [gpuCacheDir]. */
+    gpuTuned: Boolean = false,
+    gpuCacheDir: File? = null,
 ) : ObjectDetector, AutoCloseable {
     private val padColor = 114
-    private val gpu: GpuDelegate? = if (useGpu) GpuDelegate() else null
+    private val gpu: GpuDelegate?
     private val interpreter: Interpreter
+    private val inputW: Int
+    private val inputH: Int
     private val inBuf: ByteBuffer
+    private val inFloats: FloatBuffer
     private val outBuf: ByteBuffer
+    private val output: FloatArray
+    private val padRow: FloatArray
+    private var pixels = IntArray(0)
     val backend: String
 
     init {
+        gpu = if (useGpu) {
+            if (gpuTuned) {
+                val o = GpuDelegateFactory.Options()
+                    .setPrecisionLossAllowed(true)
+                    .setInferencePreference(GpuDelegateFactory.Options.INFERENCE_PREFERENCE_SUSTAINED_SPEED)
+                if (gpuCacheDir != null) {
+                    gpuCacheDir.mkdirs()
+                    o.setSerializationParams(gpuCacheDir.absolutePath, modelFile.name.substringBefore('.'))
+                }
+                GpuDelegate(o)
+            } else {
+                GpuDelegate()
+            }
+        } else {
+            null
+        }
         val options = Interpreter.Options()
         if (gpu != null) options.addDelegate(gpu) else options.setNumThreads(cpuThreads).setUseXNNPACK(true)
         interpreter = Interpreter(modelFile, options)
+        val inT = interpreter.getInputTensor(0)
+        val outT = interpreter.getOutputTensor(0)
+        require(inT.dataType() == DataType.FLOAT32 && outT.dataType() == DataType.FLOAT32) {
+            "E5 TFLite must have float32 IO, got ${inT.dataType()} / ${outT.dataType()}"
+        }
+        val shape = inT.shape()                                    // [1, H, W, 3]
+        require(shape.size == 4 && shape[3] == 3) { "unexpected input shape ${shape.joinToString()}" }
+        inputH = shape[1]
+        inputW = shape[2]
         inBuf = ByteBuffer.allocateDirect(4 * 3 * inputW * inputH).order(ByteOrder.nativeOrder())
-        outBuf = ByteBuffer.allocateDirect(interpreter.getOutputTensor(0).numBytes()).order(ByteOrder.nativeOrder())
-        backend = if (useGpu) "litert_gpu_delegate" else "litert_cpu_xnnpack_t$cpuThreads"
+        inFloats = inBuf.asFloatBuffer()
+        outBuf = ByteBuffer.allocateDirect(outT.numBytes()).order(ByteOrder.nativeOrder())
+        output = FloatArray(outT.numBytes() / 4)
+        padRow = FloatArray(3 * inputW) { padColor / 255f }
+        backend = when {
+            useGpu && gpuTuned -> "litert_gpu_delegate_tuned"
+            useGpu -> "litert_gpu_delegate"
+            else -> "litert_cpu_xnnpack_t$cpuThreads"
+        } + "_${inputH}x$inputW"
     }
 
     override fun detect(
@@ -46,30 +92,29 @@ class TfliteYoloDetector(
         resizeMode: BenchResizeMode,
     ): YoloResult {
         val meta = YoloDecode.letterboxMeta(bitmap.width, bitmap.height, inputW, inputH)
-        val nhwc = letterboxNhwc(bitmap, meta, resizeMode)
+        letterboxInto(bitmap, meta, resizeMode)
         val t0 = System.nanoTime()
-        inBuf.rewind(); inBuf.asFloatBuffer().put(nhwc)
         outBuf.rewind()
         interpreter.run(inBuf, outBuf)
         outBuf.rewind()
-        val output = FloatArray(outBuf.capacity() / 4).also { outBuf.asFloatBuffer().get(it) }
+        outBuf.asFloatBuffer().get(output)
         val inferMs = (System.nanoTime() - t0) / 1e6
         val channels = 4 + classNames.size
         require(output.size % channels == 0) { "bad yolo output ${output.size}" }
         val numAnchors = output.size / channels
-        scaleBoxChannels(output, numAnchors, inputW, inputH)
+        val work = output.copyOf()
+        scaleBoxChannels(work, numAnchors, inputW, inputH)
         val boxes = YoloDecode.decodeAndNms(
-            output, classNames.size, numAnchors, classNames, meta, confThresh, iouThresh, maxBoxes,
+            work, classNames.size, numAnchors, classNames, meta, confThresh, iouThresh, maxBoxes,
         )
         return YoloResult(boxes, inferMs, meta)
     }
 
-    private fun letterboxNhwc(bitmap: Bitmap, meta: LetterboxMeta, resizeMode: BenchResizeMode): FloatArray {
-        val out = FloatArray(3 * inputW * inputH)
-        out.fill(padColor / 255f)
+    /** Same pixels as the NCHW path of [YoloDetector], written NHWC straight into the reused direct input buffer. */
+    private fun letterboxInto(bitmap: Bitmap, meta: LetterboxMeta, resizeMode: BenchResizeMode) {
         val newW = (bitmap.width * meta.scale).toInt().coerceAtLeast(1)
         val newH = (bitmap.height * meta.scale).toInt().coerceAtLeast(1)
-        val pixels = IntArray(newW * newH)
+        if (pixels.size != newW * newH) pixels = IntArray(newW * newH)
         when (resizeMode) {
             BenchResizeMode.ANDROID -> {
                 val scaled = Bitmap.createScaledBitmap(bitmap, newW, newH, true)
@@ -85,20 +130,25 @@ class TfliteYoloDetector(
         }
         val padX = meta.padX.toInt()
         val padY = meta.padY.toInt()
-        for (y in 0 until newH) {
-            val dy = y + padY
-            if (dy !in 0 until inputH) continue
+        val row = FloatArray(3 * inputW)
+        inFloats.rewind()
+        for (dy in 0 until inputH) {
+            val y = dy - padY
+            if (y !in 0 until newH) { inFloats.put(padRow); continue }
+            System.arraycopy(padRow, 0, row, 0, row.size)
+            val base = y * newW
             for (x in 0 until newW) {
                 val dx = x + padX
                 if (dx !in 0 until inputW) continue
-                val px = pixels[y * newW + x]
-                val o = (dy * inputW + dx) * 3
-                out[o] = ((px shr 16) and 0xff) / 255f
-                out[o + 1] = ((px shr 8) and 0xff) / 255f
-                out[o + 2] = (px and 0xff) / 255f
+                val px = pixels[base + x]
+                val o = dx * 3
+                row[o] = ((px shr 16) and 0xff) / 255f
+                row[o + 1] = ((px shr 8) and 0xff) / 255f
+                row[o + 2] = (px and 0xff) / 255f
             }
+            inFloats.put(row)
         }
-        return out
+        inBuf.rewind()
     }
 
     override fun close() {
@@ -107,6 +157,8 @@ class TfliteYoloDetector(
     }
 
     companion object {
+        const val VARIANTS_ASSET = "models/e5_phone_variants.json"
+
         /** Ultralytics TFLite boxes are normalised: x and w by the input width, y and h by the input height. */
         fun scaleBoxChannels(output: FloatArray, numAnchors: Int, inputW: Int, inputH: Int) {
             for (i in 0 until numAnchors) {
@@ -116,5 +168,16 @@ class TfliteYoloDetector(
                 output[3 * numAnchors + i] *= inputH
             }
         }
+
+        /** Asset path and pinned sha256 of an E5 variant `<H>x<W>_<fp16|int8>` from [VARIANTS_ASSET] (written by e5_phone_variants.py). */
+        fun variantAsset(variantsJson: String, variant: String): ModelAsset {
+            val file = "yolo11n_e5_$variant.tflite"
+            val entry = JSONObject(variantsJson).getJSONObject("variants").optJSONObject(file)
+                ?: throw IllegalArgumentException("unknown det_variant $variant (no $file in $VARIANTS_ASSET)")
+            return ModelAsset("yolo", "models/$file", entry.getString("sha256"), "yolo11n-e5-$variant")
+        }
+
+        fun readVariants(context: Context): String =
+            context.assets.open(VARIANTS_ASSET).bufferedReader().use { it.readText() }
     }
 }

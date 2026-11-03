@@ -35,7 +35,7 @@ data class PipelineOutput(
 )
 
 class AdasPipeline(
-    private val yolo: YoloDetector?,
+    private val yolo: ObjectDetector?,
     private var ufldRuntime: UfldLaneRuntime?,
     private var clrnetRuntime: ClrnetLaneRuntime?,
     private val sizePrior: RangeSizePrior,

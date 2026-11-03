@@ -62,4 +62,24 @@ class BenchExtrasTest {
     fun unknownDetBackendRejected() {
         BenchExtras.parse(null, null, null, null, null, null, null, "npu", null)
     }
+
+    @Test
+    fun detVariantAndGpuOptsParse() {
+        val e = BenchExtras.parse(null, null, null, null, null, null, "yolo11n_tflite_544x960", "gpu", null, "384x672_int8", "tuned")
+        assertEquals("384x672_int8", e.detVariant)
+        assertEquals("tuned", e.gpuOpts)
+        val d = BenchExtras.parse(null, null, null, null, null)
+        assertEquals("", d.detVariant)
+        assertEquals("default", d.gpuOpts)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun detVariantNeedsE5Model() {
+        BenchExtras.parse(null, null, null, null, null, null, null, null, null, "384x672_int8", null)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun badDetVariantRejected() {
+        BenchExtras.parse(null, null, null, null, null, null, "yolo11n_tflite_544x960", null, null, "384x672_fp32", null)
+    }
 }

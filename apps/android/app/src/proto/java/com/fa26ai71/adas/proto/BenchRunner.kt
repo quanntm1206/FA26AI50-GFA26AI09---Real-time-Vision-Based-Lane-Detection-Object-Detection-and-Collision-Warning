@@ -77,7 +77,10 @@ class BenchRunner(
         val laneOut = if (extras.lanePrecision == "int8") "${baseOut}_laneint8" else baseOut
         // E5 models get their own output dir; the deployed defaults keep the old names
         val e5Tag = listOfNotNull(
-            if (extras.detModel != BenchExtras.DET_DEFAULT) "${extras.detModel}_${extras.detBackend}" else null,
+            if (extras.detModel != BenchExtras.DET_DEFAULT) {
+                listOf(extras.detModel, extras.detVariant.ifEmpty { null }, extras.detBackend,
+                    if (extras.gpuOpts != "default") extras.gpuOpts else null).filterNotNull().joinToString("_")
+            } else null,
             if (extras.laneModel != BenchExtras.LANE_DEFAULT) extras.laneModel else null,
         ).joinToString("_")
         val outDirName = if (e5Tag.isEmpty()) laneOut else "${laneOut}_$e5Tag"
@@ -495,15 +498,22 @@ class BenchRunner(
     }
 
     private fun openE5Detector(classNames: List<String>) {
-        val asset = ModelAsset("yolo", E5_DET_ASSET, E5_DET_SHA256, "yolo11n-e5")
+        val asset = if (extras.detVariant.isEmpty()) {
+            ModelAsset("yolo", E5_DET_ASSET, E5_DET_SHA256, "yolo11n-e5")
+        } else {
+            TfliteYoloDetector.variantAsset(TfliteYoloDetector.readVariants(context), extras.detVariant)
+        }
         val file = when (val m = ProtoOrt.materialize(context.assets, asset, modelDir, "tflite")) {
             is ProtoOrt.Materialized.Ok -> m.file
             is ProtoOrt.Materialized.Failed -> error("YOLO E5: ${m.unavailable.reasonCode} ${m.unavailable.detail}")
         }
-        val det = TfliteYoloDetector(file, classNames, useGpu = extras.detBackend == "gpu")
+        val det = TfliteYoloDetector(
+            file, classNames, useGpu = extras.detBackend == "gpu",
+            gpuTuned = extras.gpuOpts == "tuned", gpuCacheDir = File(context.filesDir, "gpu_cache"),
+        )
         yolo = det
         detBackendUsed = det.backend
-        loadedModels.put(BenchResultWriter.modelEntry("yolo", E5_DET_ASSET, E5_DET_SHA256))
+        loadedModels.put(BenchResultWriter.modelEntry("yolo", asset.assetPath, asset.expectedSha256 ?: ""))
     }
 
     private fun openDeployedDetector(manifestText: String, classNames: List<String>) {

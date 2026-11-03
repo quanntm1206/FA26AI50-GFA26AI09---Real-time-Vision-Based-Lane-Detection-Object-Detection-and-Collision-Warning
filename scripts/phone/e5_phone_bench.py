@@ -64,24 +64,24 @@ def prepare(a):
 
 
 # ------------------------------------------------------------------ replicas
-def letterbox_nhwc(rgb, meta):
+def letterbox_nhwc(rgb, meta, in_h=DET_IN_H, in_w=DET_IN_W):
     """Kotlin TfliteYoloDetector.letterboxNhwc with the cv2 resize path."""
     import cv2
     h, w = rgb.shape[:2]
     nw, nh = max(1, int(w * meta.scale)), max(1, int(h * meta.scale))
-    x = np.full((DET_IN_H, DET_IN_W, 3), 114 / 255.0, np.float32)
+    x = np.full((in_h, in_w, 3), 114 / 255.0, np.float32)
     px, py = int(meta.pad_x), int(meta.pad_y)
     r = cv2.resize(rgb, (nw, nh), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
-    x[py:py + nh, px:px + nw] = r[:DET_IN_H - py, :DET_IN_W - px]
+    x[py:py + nh, px:px + nw] = r[:in_h - py, :in_w - px]
     return x[None]
 
 
-def letterbox_meta_rect(w, h):
+def letterbox_meta_rect(w, h, in_h=DET_IN_H, in_w=DET_IN_W):
     """Kotlin YoloDecode.letterboxMeta(srcW, srcH, dstW, dstH)."""
     from adas_baselines.app.phone_yolo import LetterboxMeta
-    s = min(DET_IN_W / w, DET_IN_H / h)
+    s = min(in_w / w, in_h / h)
     nw, nh = int(w * s), int(h * s)
-    return LetterboxMeta(max(DET_IN_W, DET_IN_H), float(s), (DET_IN_W - nw) / 2.0, (DET_IN_H - nh) / 2.0, int(w), int(h))
+    return LetterboxMeta(max(in_w, in_h), float(s), (in_w - nw) / 2.0, (in_h - nh) / 2.0, int(w), int(h))
 
 
 def replica_det(a):
@@ -95,21 +95,22 @@ def replica_det(a):
     it = Interpreter(model_path=a.tflite, num_threads=4)
     it.allocate_tensors()
     i_in, i_out = it.get_input_details()[0]["index"], it.get_output_details()[0]["index"]
+    in_h, in_w = (int(v) for v in it.get_input_details()[0]["shape"][1:3])
     d = Path(a.set)
     items = []
     for x in json.loads((d / "manifest.json").read_text())["items"]:
         rgb = cv2.imread(str(d / x["file"]))[:, :, ::-1]
-        meta = letterbox_meta_rect(rgb.shape[1], rgb.shape[0])
-        it.set_tensor(i_in, letterbox_nhwc(rgb, meta))
+        meta = letterbox_meta_rect(rgb.shape[1], rgb.shape[0], in_h, in_w)
+        it.set_tensor(i_in, letterbox_nhwc(rgb, meta, in_h, in_w))
         it.invoke()
         o = it.get_tensor(i_out)[0].copy()          # [14, N], boxes normalised by input W/H
-        o[[0, 2]] *= DET_IN_W
-        o[[1, 3]] *= DET_IN_H
+        o[[0, 2]] *= in_w
+        o[[1, 3]] *= in_h
         dets = decode_and_nms(o, len(BDD_NAMES), BDD_NAMES, meta, conf_thresh=CONF_CURVE, iou_thresh=IOU_NMS)
         dets = sorted(dets, key=lambda b: b.score, reverse=True)[:MAX_BOXES]
         items.append({"id": x["id"], "object": {"boxes": [{"cls": b.class_name, "score": b.score, "x1": b.x1, "y1": b.y1, "x2": b.x2, "y2": b.y2}
                                                            for b in dets]}})
-    jdump(a.out, {"set": d.name, "source": "pc_replica_tflite", "tflite": a.tflite, "items": items})
+    jdump(a.out, {"set": d.name, "source": "pc_replica_tflite", "tflite": a.tflite, "input_hw": [in_h, in_w], "items": items})
     print("replica-det", len(items))
 
 
