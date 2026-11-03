@@ -1,0 +1,64 @@
+{
+ "schema": "quan-carla-adverse-weather-protocol-v1",
+ "status": "locked",
+ "purpose": "P4: test candidate adverse-weather following-gap policies in CARLA by scripted emergency-braking scenarios on dry vs wet tyre friction; complements the literature review (p4_adverse_weather_research.md). Simulation evidence only; not a real-vehicle safety system; the result is a PROJECT policy, not law",
+ "carla": {
+  "version": "0.9.16",
+  "map": "Town04",
+  "fixed_delta_seconds": 0.02,
+  "seed": 2041,
+  "sync": true
+ },
+ "route": "first Town04 spawn point whose lane has >= 600 m of waypoints ahead without junction (same route rule as safe-gap v2/v3, skip 0); both vehicles on the same lane",
+ "vehicles": {
+  "ego": "vehicle.tesla.model3",
+  "lead": "vehicle.audi.tt",
+  "stalled_obstacle": "vehicle.tesla.model3 (static, parked in lane)"
+ },
+ "friction": {
+  "method": "scale every wheel tire_friction of the vehicle physics control (apply_physics_control) relative to the blueprint default",
+  "conditions": {
+   "dry": 1.0,
+   "wet": 0.6,
+   "wet_worn": 0.45
+  },
+  "calibration_step": "before any policy run: measure straight-line full-brake stopping distance of each vehicle from 50/70/90 km/h on each friction scale (3 repeats) and report the effective mu = v^2 / (2 g d_brake); report only, no tuning"
+ },
+ "weather_visuals": {
+  "dry": "ClearNoon",
+  "wet": "HardRainNoon",
+  "wet_worn": "HardRainNoon",
+  "note": "visual presets only; CARLA weather does not change tyre friction, friction is set separately"
+ },
+ "speeds_kmh": [
+  50,
+  70,
+  90
+ ],
+ "reaction_time_s": [
+  1.0,
+  1.5
+ ],
+ "policies": {
+  "law_dry": "required_gap_m(v) from configs/risk/safe_gap_rule_v1.json (TT 38/2024 table >= 60 km/h, 2 s below)",
+  "double": "2 x law_dry (UK Highway Code Rule 126: gap at least doubled on wet roads; NY DMV 3-4 s; RACQ 4 s)",
+  "stop_wet": "max(law_dry, v*1.5 + v^2/(2*0.5*9.81)) (stopping distance with mu 0.5, t_r 1.5 s)"
+ },
+ "scenarios": {
+  "S1_lead_brake_equal": "both vehicles on the same friction condition; at t0 the lead applies full brake; the ego applies full brake after reaction_time_s",
+  "S2_lead_brake_better": "lead on dry friction, ego on the condition's friction (lead stops shorter than ego); same timing as S1",
+  "S3_stalled_obstacle": "a static vehicle stands in the lane 150 m ahead of the lead; the lead changes lane (teleported out of lane) when its gap to the obstacle equals the policy gap; the ego sees a stopped obstacle at the policy gap and brakes after reaction_time_s"
+ },
+ "control": "scripted: both vehicles held at exactly v by set_target_velocity until t0 with the exact policy gap (bumper to bumper, actor bounding boxes); then throttle 0, brake 1.0, steer 0 (no TrafficManager)",
+ "measurements": [
+  "collision (collision sensor on ego) yes/no",
+  "minimum bumper gap (m)",
+  "impact speed if collision (km/h)",
+  "effective mu from calibration"
+ ],
+ "grid": "3 friction x 3 speeds x 2 reaction times x 3 policies x 3 scenarios = 162 runs; 1 run each (deterministic sync physics), plus the 3 x 3 x 2 calibration brakes",
+ "decision_rule": "a policy is ACCEPTABLE for a condition if it has 0 collisions across S1-S3, all speeds and both reaction times on that condition; among acceptable policies prefer the smallest gap (traffic efficiency). If no candidate is acceptable on a condition, report it and the minimum gap that would have been needed (from S1-S3 kinematics)",
+ "one_shot": "run once after this file is locked; no policy parameter is tuned on the results (results may motivate a NEW protocol)",
+ "locked_utc": "2026-10-13T13:36:17.585232+00:00",
+ "evidence_review": "C:/Users/Admin/AppData/Local/Temp/claude/p4_adverse_weather_research.md (copied to artifacts/risk/safe_gap_20261013/p4/)"
+}

@@ -1,0 +1,108 @@
+{
+ "threshold_hamming": 3,
+ "hash": "dHash 64-bit (9x8, IMREAD_REDUCED_GRAYSCALE_8)",
+ "splits": {
+  "val": {
+   "n_images": 9675,
+   "near_dup_of_train": 1816,
+   "near_dup_rate": 0.1877002583979328,
+   "examples": [
+    {
+     "file": "driver_23_30frame/05171111_0769.MP4/05300.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_23_30frame/05171114_0770.MP4/00080.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_23_30frame/05171114_0770.MP4/00170.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_23_30frame/05171114_0770.MP4/00350.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_23_30frame/05171114_0770.MP4/00770.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_23_30frame/05171114_0770.MP4/00950.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_23_30frame/05171114_0770.MP4/00980.jpg",
+     "hamming": 2
+    },
+    {
+     "file": "driver_23_30frame/05171114_0770.MP4/01040.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_23_30frame/05171114_0770.MP4/01100.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_23_30frame/05171105_0767.MP4/02420.jpg",
+     "hamming": 3
+    }
+   ],
+   "video_folders": 54,
+   "video_folders_shared_with_train": 0,
+   "shared_examples": []
+  },
+  "test": {
+   "n_images": 34680,
+   "near_dup_of_train": 726,
+   "near_dup_rate": 0.020934256055363323,
+   "examples": [
+    {
+     "file": "driver_100_30frame/05251551_0440.MP4/02580.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_100_30frame/05251609_0446.MP4/03840.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_100_30frame/05251548_0439.MP4/00900.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_100_30frame/05251645_0458.MP4/02160.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_100_30frame/05251736_0475.MP4/04200.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_100_30frame/05251736_0475.MP4/04230.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_100_30frame/05251736_0475.MP4/04290.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_100_30frame/05251736_0475.MP4/04380.jpg",
+     "hamming": 3
+    },
+    {
+     "file": "driver_100_30frame/05251736_0475.MP4/04470.jpg",
+     "hamming": 2
+    },
+    {
+     "file": "driver_100_30frame/05251736_0475.MP4/04500.jpg",
+     "hamming": 1
+    }
+   ],
+   "video_folders": 419,
+   "video_folders_shared_with_train": 0,
+   "shared_examples": []
+  }
+ },
+ "train_images": 88880,
+ "train_video_folders": 705
+}

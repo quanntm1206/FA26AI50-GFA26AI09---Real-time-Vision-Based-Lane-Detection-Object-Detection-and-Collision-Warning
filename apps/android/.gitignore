@@ -1,0 +1,7 @@
+**/*.onnx
+app_src_backup_v010/
+*.log
+build/
+app/build/
+.gradle/
+local.properties

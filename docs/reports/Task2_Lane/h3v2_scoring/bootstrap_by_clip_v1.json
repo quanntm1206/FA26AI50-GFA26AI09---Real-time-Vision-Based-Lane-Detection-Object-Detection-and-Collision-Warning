@@ -1,0 +1,43 @@
+{
+ "schema": "h3v2-bootstrap-by-cluster-v1",
+ "metric": "C16b type_accuracy on human-labelled ego boundaries",
+ "point": 0.9907120743034056,
+ "bootstrap_10000_seed17": {
+  "frame (stage-2 original)": {
+   "n_clusters": 334,
+   "ci95": [
+    0.9829192546583851,
+    0.9969183359013868
+   ],
+   "p_acc_ge_0.95": 1.0
+  },
+  "temporal block": {
+   "n_clusters": 23,
+   "ci95": [
+    0.9821422430732953,
+    0.9972936400541272
+   ],
+   "p_acc_ge_0.95": 1.0
+  },
+  "session/clip": {
+   "n_clusters": 10,
+   "ci95": [
+    0.9828815977175464,
+    1.0
+   ],
+   "p_acc_ge_0.95": 1.0
+  }
+ },
+ "coverage": {
+  "frames_sampled": 597,
+  "frames_with_ego_geometry": 340,
+  "frame_coverage": 0.5695142378559463,
+  "boundaries_with_typed_prediction_over_all_sampled": 0.541038525963149,
+  "note": "2 ego boundaries per sampled frame as denominator; frames without CLRNet ego geometry count as not covered"
+ },
+ "inputs_sha256": {
+  "predictions_v1.jsonl": "3d7c618d912fc9e313da5b4583ce345d9f6c63598f5704c87a1c521955aab16f",
+  "geometry_v1.jsonl": "7d0dc757239a5518dffe422753deace601cdd0377ad02a7e34c28a1c42ab00d5",
+  "decision_h3v2_v1.json": "926f71f5da79f77ddfc2cf07168707704edbe1e222d82dcd306079894503b82c"
+ }
+}

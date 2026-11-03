@@ -1,0 +1,77 @@
+{
+ "rule": "first image with FP+FN>0 after seeded shuffle (seed 17) per official scenario list; IoU>0.5, width 30 px",
+ "cases": [
+  {
+   "scenario": "normal",
+   "image": "driver_193_90frame/06060952_0831.MP4/00360.jpg",
+   "tp": 3,
+   "fp": 1,
+   "fn": 1,
+   "scanned": 2
+  },
+  {
+   "scenario": "crowd",
+   "image": "driver_193_90frame/06060742_0788.MP4/00900.jpg",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "scanned": 1
+  },
+  {
+   "scenario": "night",
+   "image": "driver_100_30frame/05252044_0518.MP4/03840.jpg",
+   "tp": 0,
+   "fp": 0,
+   "fn": 3,
+   "scanned": 2
+  },
+  {
+   "scenario": "no line",
+   "image": "driver_193_90frame/06051026_0616.MP4/05310.jpg",
+   "tp": 2,
+   "fp": 0,
+   "fn": 2,
+   "scanned": 1
+  },
+  {
+   "scenario": "shadow",
+   "image": "driver_100_30frame/05251520_0434.MP4/02160.jpg",
+   "tp": 2,
+   "fp": 0,
+   "fn": 1,
+   "scanned": 1
+  },
+  {
+   "scenario": "arrow",
+   "image": "driver_193_90frame/06051029_0617.MP4/01980.jpg",
+   "tp": 0,
+   "fp": 0,
+   "fn": 4,
+   "scanned": 2
+  },
+  {
+   "scenario": "dazzle",
+   "image": "driver_100_30frame/05250541_0314.MP4/03540.jpg",
+   "tp": 1,
+   "fp": 0,
+   "fn": 2,
+   "scanned": 1
+  },
+  {
+   "scenario": "curve",
+   "image": "driver_100_30frame/05250541_0314.MP4/03180.jpg",
+   "tp": 2,
+   "fp": 1,
+   "fn": 1,
+   "scanned": 1
+  },
+  {
+   "scenario": "crossroad",
+   "image": "driver_193_90frame/06051041_0621.MP4/04050.jpg",
+   "tp": 0,
+   "fp": 3,
+   "fn": 0,
+   "scanned": 2
+  }
+ ]
+}

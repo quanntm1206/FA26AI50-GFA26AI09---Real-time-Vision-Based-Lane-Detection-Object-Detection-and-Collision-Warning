@@ -1,0 +1,43 @@
+validation {'n_records': 7182, 'type_mismatches_vs_engine': 0, 'engine_type_accuracy': 0.9201156421180767, 'engine_coverage': 0.9150654413812308, 'this_type_accuracy': 0.9201156421180767, 'this_coverage': 0.9150654413812308, 'stored_type_accuracy': 0.9201156421180767, 'stored_coverage': 0.9150654413812308}
+{
+ "C14": {
+  "n": 649,
+  "covered": 649,
+  "coverage": 1.0,
+  "type_accuracy": 0.9861325115562404,
+  "acc_unknown_wrong": 0.9861325115562404,
+  "solid_recall_unknown_wrong": 0.9773584905660377
+ },
+ "C16": {
+  "n": 649,
+  "covered": 649,
+  "coverage": 1.0,
+  "type_accuracy": 0.9892141756548536,
+  "acc_unknown_wrong": 0.9892141756548536,
+  "solid_recall_unknown_wrong": 0.9811320754716981
+ },
+ "C16b": {
+  "n": 649,
+  "covered": 646,
+  "coverage": 0.9953775038520801,
+  "type_accuracy": 0.9907120743034056,
+  "acc_unknown_wrong": 0.9861325115562404,
+  "solid_recall_unknown_wrong": 0.9773584905660377
+ }
+}
+{
+ "C16_vs_C14": {
+  "only_C16_correct": 4,
+  "only_C14_correct": 2,
+  "p_exact": 0.6875
+ },
+ "C16b_vs_C14": {
+  "only_C16b_correct": 3,
+  "only_C14_correct": 3,
+  "p_exact": 1.0
+ },
+ "ci95_diff_acc_unknown_wrong_C16_minus_C14": [
+  -0.004573345280208479,
+  0.01078582434514641
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "schema": "quan-carla-range-coverage-protocol-v1",
+ "status": "locked",
+ "purpose": "P1 v2: raise far-range (40-80 m) lead coverage via image-space ego-lane lead selection (hybrid_img). Choose selection on DEV grid; evaluate once on a NEW capture_v5. Offline research, not a real-vehicle safety system",
+ "dev": {
+  "capture": "C:/safegap_carla/capture_v2 (dev only; same as v1) plus perception runs with lane_frames + track_frames",
+  "candidates": {
+   "lead_mode": [
+    "hybrid",
+    "hybrid_img"
+   ],
+   "margin_frac": [
+    0.0,
+    0.1,
+    0.2
+   ],
+   "corridor_max_m": [
+    30.0,
+    40.0
+   ],
+   "source_fps": [
+    0
+   ],
+   "pred_k": [
+    0.0
+   ],
+   "lead_hold_s": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "selection": {
+   "lead_mode": "hybrid_img",
+   "margin_frac": 0.2,
+   "corridor_max_m": 40.0,
+   "lead_hold_s": 2.0,
+   "source_fps": 0,
+   "pred_k": 0.0
+  },
+  "selection_metric": "TOO_CLOSE F1 with camera (predicted) range and fused speed at 0.5 s latency; tie-break: lead coverage 40-80 m then 0-40 m",
+  "selection_output": "artifacts/risk/safe_gap_20261013/p1_selection_v2.json (dev F1 0.8908, cov 0-40 0.9843, cov 40-80 0.7039)",
+  "candidates_note": "hybrid_img adds image-lane fallback beyond corridor_max_m; margin_frac expands ego image corridor; lead_hold_s sticky-lead seconds (grid: hold>0 only on hybrid_img m0.2 c40)"
+ },
+ "test": {
+  "capture": "C:/safegap_carla/capture_v5 (new, never seen)",
+  "test_capture": "C:/safegap_carla/capture_v5 (new, never seen)",
+  "speed_source": "fused (protocol v3 locked params)",
+  "range_offset_m": 1.625,
+  "capture_protocol": "configs/risk/carla_safe_gap_protocol_v5.json"
+ },
+ "gates": {
+  "lead_coverage_0_40m": 0.8,
+  "lead_range_absrel_p50_0_40m": 0.1,
+  "f1_too_close_pred_range": 0.8
+ },
+ "gate_definitions": {
+  "lead_coverage_0_40m": "fraction of frames with GT gap < 40 m that have a predicted lead range",
+  "lead_range_absrel_p50_0_40m": "median |pred_gap - gt_gap| / gt_gap over frames with GT gap < 40 m and a predicted range",
+  "f1_too_close_pred_range": "TOO_CLOSE F1 using predicted range + fused speed (all frames)"
+ },
+ "reported_not_gated": [
+  "coverage/AbsRel for 40-80 m",
+  "KITTI tracking 0013-0020 object/lead range (real images; kitti_range_eval.py)"
+ ],
+ "one_shot": "evaluate capture_v5 once after p1_dev_grid_v2.json selection and this file are locked"
+}

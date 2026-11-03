@@ -1,0 +1,148 @@
+{
+ "schema": "quan-lane-rv3-decision-v1",
+ "item": "H3 v2: C16 marking type on fresh A73/VN frames, human-reviewed labels",
+ "status": "GO",
+ "primary": "C16b",
+ "results": {
+  "C16b": {
+   "tau": 0.54,
+   "all": {
+    "n": 649,
+    "coverage": 0.9953775038520801,
+    "type_accuracy": 0.9907120743034056
+   },
+   "ci95_type_accuracy": [
+    0.9828926905132193,
+    0.9969183359013868
+   ],
+   "p_acc_ge_0.95": 1.0,
+   "strata": {
+    "A73 day": {
+     "n": 531,
+     "coverage": 0.9943502824858758,
+     "type_accuracy": 0.9943181818181818
+    },
+    "dashcam dusk": {
+     "n": 8,
+     "coverage": 1.0,
+     "type_accuracy": 1.0
+    },
+    "dashcam night": {
+     "n": 110,
+     "coverage": 1.0,
+     "type_accuracy": 0.9727272727272728
+    }
+   },
+   "by_label": {
+    "solid": {
+     "n": 265,
+     "coverage": 0.9924528301886792,
+     "type_accuracy": 0.9847908745247148
+    },
+    "broken": {
+     "n": 383,
+     "coverage": 0.9973890339425587,
+     "type_accuracy": 0.9973821989528796
+    },
+    "mixed": {
+     "n": 1,
+     "coverage": 1.0,
+     "type_accuracy": 0.0
+    }
+   },
+   "confusion": {
+    "broken -> broken": 381,
+    "solid -> solid": 259,
+    "broken -> None": 1,
+    "solid -> broken": 4,
+    "solid -> None": 2,
+    "mixed -> solid": 1,
+    "broken -> solid": 1
+   }
+  },
+  "C16": {
+   "tau": 0.5,
+   "all": {
+    "n": 649,
+    "coverage": 1.0,
+    "type_accuracy": 0.9892141756548536
+   },
+   "ci95_type_accuracy": [
+    0.9802108206610531,
+    0.9954200218767455
+   ],
+   "p_acc_ge_0.95": 1.0,
+   "strata": {
+    "A73 day": {
+     "n": 531,
+     "coverage": 1.0,
+     "type_accuracy": 0.992467043314501
+    },
+    "dashcam dusk": {
+     "n": 8,
+     "coverage": 1.0,
+     "type_accuracy": 1.0
+    },
+    "dashcam night": {
+     "n": 110,
+     "coverage": 1.0,
+     "type_accuracy": 0.9727272727272728
+    }
+   },
+   "by_label": {
+    "solid": {
+     "n": 265,
+     "coverage": 1.0,
+     "type_accuracy": 0.9811320754716981
+    },
+    "broken": {
+     "n": 383,
+     "coverage": 1.0,
+     "type_accuracy": 0.9973890339425587
+    },
+    "mixed": {
+     "n": 1,
+     "coverage": 1.0,
+     "type_accuracy": 0.0
+    }
+   },
+   "confusion": {
+    "broken -> broken": 382,
+    "solid -> solid": 260,
+    "solid -> broken": 5,
+    "mixed -> solid": 1,
+    "broken -> solid": 1
+   }
+  }
+ },
+ "label_counts": {
+  "no_marking": 19,
+  "broken_single": 383,
+  "unsure": 4,
+  "solid_single": 265,
+  "off_marking": 8,
+  "mixed": 1
+ },
+ "anchoring_check": {
+  "blind": {
+   "agree": 88,
+   "n": 102,
+   "rate": 0.8627450980392157
+  },
+  "shown": {
+   "agree": 530,
+   "n": 578,
+   "rate": 0.916955017301038
+  }
+ },
+ "lane_path_coverage": {
+  "frames": 597,
+  "with_ego_geometry": 340
+ },
+ "files": {
+  "labels_final_v1.json": "a79fcc748562ebe3e1109530dd53ae81aee2f5c7ab088a2e44a0392bfc4493a6",
+  "geometry_v1.jsonl": "7d0dc757239a5518dffe422753deace601cdd0377ad02a7e34c28a1c42ab00d5",
+  "h3v2_protocol_v1.json": "79e4c5b0e01715245d1ca1558192d6bd8805117ff4f98ac87ab53990ec968015",
+  "stage2_score.py": "c9d23b47cca4837ee4941ed7006e32d97e1e793611ed6625f51d2f80a9ab79bd"
+ }
+}
