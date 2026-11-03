@@ -146,6 +146,9 @@ if ($Stage -eq "grid") {   # phone_fps_protocol_v1: every variant x backend once
 if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, one run per config, 5 min cool-down
     $Out = Join-Path $Out "stream"
     $clipName = Split-Path $Clip -Leaf
+    # pwsh -File passes "a","b" as one string: split on commas and strip quotes
+    $StreamConfigs = @(($StreamConfigs -join ",").Split(",") | ForEach-Object { $_.Trim().Trim('"') } | Where-Object { $_ })
+    if (-not $StreamConfigs) { throw "no -StreamConfigs" }
     Adb @("push", $Clip, "/data/local/tmp/$clipName") | Out-Null
     RunAs "mkdir -p files/clips && cp /data/local/tmp/$clipName files/clips/$clipName" | Out-Null
     Adb @("shell", "rm -f /data/local/tmp/$clipName") | Out-Null
