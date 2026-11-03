@@ -1,6 +1,6 @@
 """Phone FPS variants of the E5 winner D-b (protocol docs/reports/e5/phone_fps_protocol_v1.json): the same best.pt exported at
 4 input sizes as fp16 and int8 TFLite, and their BDD val mAP50 on the 7 E5 classes. No retraining.
-  export venv (ultralytics 8.4.82, CPU):  python e5_phone_variants.py export
+  export venv (ultralytics 8.4.82, CPU):  python e5_phone_variants.py export [fp16|int8]
   train venv (ultralytics 8.4.171, GPU):  python e5_phone_variants.py val_pt
   export venv (CPU):                      python e5_phone_variants.py val_int8
 Output: /mnt/d/FA26AI71_d4/phone_e5/variants/{yolo11n_e5_<H>x<W>_<fp16|int8>.tflite, variants.json, accuracy.json}"""
@@ -18,7 +18,7 @@ import e5  # noqa: E402
 RUN = "D-b"
 HWS = [(544, 960), (448, 800), (384, 672), (320, 576)]
 OUT = e5.D / "phone_e5/variants"
-CALIB_N, CALIB_SEED = 500, 17
+CALIB_N, CALIB_SEED = 300, 17   # 500 in the protocol; 300 after an OOM kill at 6.4 GB RSS (phone_fps_deviations.json)
 INT8_IMAGES = 2000
 G1 = 0.5673
 
@@ -55,16 +55,19 @@ def tflite_io(f: Path) -> dict:
             "outputs": [(d["name"], d["shape"].tolist(), str(d["dtype"])) for d in it.get_output_details()]}
 
 
-def export() -> None:
+def export(only: str = "") -> None:
+    """only = fp16 | int8 | '' (both); int8 needs a few GB of free WSL RAM (calibration tensors in memory)."""
     import ultralytics
     from ultralytics import YOLO
     OUT.mkdir(parents=True, exist_ok=True)
     doc_p = OUT / "variants.json"
     doc = json.loads(doc_p.read_text()) if doc_p.exists() else {"weights": str(best()), "weights_sha256": e5.sha256(best()), "variants": {}}
     cy = calib_yaml()
-    for hw in HWS:
-        for prec, kw, pattern in (("fp16", {"half": True}, "*_float16.tflite"),
-                                  ("int8", {"int8": True, "data": str(cy)}, "*_int8.tflite")):
+    for prec, kw, pattern in (("fp16", {"half": True}, "*_float16.tflite"),      # every fp16 first, int8 (memory heavy) after
+                              ("int8", {"int8": True, "data": str(cy)}, "*_int8.tflite")):
+        if only and prec != only:
+            continue
+        for hw in HWS:
             n = name(hw, prec)
             if n in doc["variants"]:
                 continue
@@ -125,4 +128,4 @@ def val_int8() -> None:
 
 
 if __name__ == "__main__":
-    {"export": export, "val_pt": val_pt, "val_int8": val_int8}[sys.argv[1]]()
+    {"export": export, "val_pt": val_pt, "val_int8": val_int8}[sys.argv[1]](*sys.argv[2:])

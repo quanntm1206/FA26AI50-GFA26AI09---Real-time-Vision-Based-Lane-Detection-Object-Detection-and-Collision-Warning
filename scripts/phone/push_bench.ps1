@@ -74,6 +74,7 @@ function Make-SmokeSet([string]$set) {
 }
 
 function Run-One([string]$label, [string]$set, [hashtable]$x) {
+    if (Test-Path (Join-Path (Join-Path $Out $label) "results.json")) { Write-Output "SKIP $label (results exist)"; return }
     $dir = OutDirName $set $x
     $extra = @()
     foreach ($k in $x.Keys) { $extra += @("--es", $k, $x[$k]) }
