@@ -2,12 +2,18 @@
 E5 phone bench on the Samsung A73 (protocol docs/reports/e5/phone_bench_protocol_v1.json).
   pwsh scripts/phone/push_bench.ps1 -Stage smoke      # 10 images per config, checks the outputs are valid
   pwsh scripts/phone/push_bench.ps1 -Stage main       # accuracy runs (resize cv2, conf 0.001) + 3 latency rounds
-  pwsh scripts/phone/push_bench.ps1 -Stage cleanup    # deletes the bench images and outputs from the phone
+  pwsh scripts/phone/push_bench.ps1 -Stage grid       # phone_fps_protocol_v1: every E5 variant x backend (needs variants in the APK)
+  pwsh scripts/phone/push_bench.ps1 -Stage stream -StreamConfigs 384x672_int8:gpu,deployed   # 10-min clip through AdasProto
+  pwsh scripts/phone/push_bench.ps1 -Stage cleanup    # deletes the bench images, outputs and clips from the phone
 Needs: the proto debug APK built (gradlew :app:assembleProtoDebug), USB debugging allowed on the phone, sets made by
 e5_phone_bench.py prepare. Results land in <Out>/<label>/results.json. Images are deleted from the phone by -Stage cleanup.
 #>
 param(
-    [ValidateSet("smoke", "main", "cleanup")] [string]$Stage = "smoke",
+    [ValidateSet("smoke", "main", "grid", "stream", "cleanup")] [string]$Stage = "smoke",
+    [string]$Variants = "D:/FA26AI71_d4/phone_e5/variants/variants.json",
+    [string]$Clip = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_10min.mp4",
+    [string[]]$StreamConfigs = @(),     # "<variant>:<gpu|cpu>" or "deployed"
+    [int]$StreamS = 600,
     [string]$Sets = "D:/FA26AI71_d4/phone_e5/sets",
     [string]$Out = "D:/FA26AI71_d4/phone_e5/runs",
     [string]$Apk = "$PSScriptRoot/../../apps/android/app/build/outputs/apk/proto/debug/app-proto-debug.apk",
@@ -36,7 +42,13 @@ function OutDirName([string]$set, [hashtable]$x) {
     $base = if ($prec -eq "int8") { "files/bench_out/$set" } else { "files/bench_out/${set}_$prec" }
     if ($x.lane_precision -eq "int8") { $base = "${base}_laneint8" }
     $tag = @()
-    if ($x.det_model -and $x.det_model -ne "yolov8s_int8_320") { $tag += "$($x.det_model)_$(if ($x.det_backend) { $x.det_backend } else { 'cpu' })" }
+    if ($x.det_model -and $x.det_model -ne "yolov8s_int8_320") {
+        $parts = @($x.det_model)
+        if ($x.det_variant) { $parts += $x.det_variant }
+        $parts += $(if ($x.det_backend) { $x.det_backend } else { "cpu" })
+        if ($x.gpu_opts -and $x.gpu_opts -ne "default") { $parts += $x.gpu_opts }
+        $tag += ($parts -join "_")
+    }
     if ($x.lane_model -and $x.lane_model -ne "clrnet800") { $tag += $x.lane_model }
     if ($tag) { $base = "${base}_$($tag -join '_')" }
     return $base
@@ -93,7 +105,7 @@ $latLane = [ordered]@{ "clrnet640" = @{ lane_model = "clrnet640" }; "clrnet800_f
 
 if ($Stage -eq "cleanup") {
     Check-Device
-    RunAs "rm -rf files/bench/bdd_val330* files/bench/culane_val330* files/bench_out/bdd_val330* files/bench_out/culane_val330*" | Out-Null
+    RunAs "rm -rf files/bench/bdd_val330* files/bench/culane_val330* files/bench_out/bdd_val330* files/bench_out/culane_val330* files/clips" | Out-Null
     Write-Output "E5 bench images and outputs deleted from the phone"
     exit 0
 }
@@ -108,6 +120,58 @@ if ($Stage -eq "smoke") {
     $c = Make-SmokeSet "culane_val330"; Push-Set "culane_val330_smoke10" $c
     foreach ($k in $latDet.Keys) { Run-One "bdd_smoke_$k" "bdd_val330_smoke10" $latDet[$k] }
     foreach ($k in $latLane.Keys) { Run-One "culane_smoke_$k" "culane_val330_smoke10" $latLane[$k] }
+    exit 0
+}
+
+if ($Stage -eq "grid") {   # phone_fps_protocol_v1: every variant x backend once, conf 0.30, resize android
+    $Out = Join-Path $Out "grid"
+    Push-Set "bdd_val330" (Join-Path $Sets "bdd_val330")
+    $vs = (Get-Content $Variants -Raw | ConvertFrom-Json).variants.PSObject.Properties | ForEach-Object { $_.Name -replace '^yolo11n_e5_|\.tflite$', '' }
+    Run-One "bdd_grid_deployed_yolov8s_int8_320" "bdd_val330" @{}
+    Start-Sleep -Seconds $CooldownS
+    Run-One "bdd_grid_544x960_partP_gpu_default" "bdd_val330" @{ det_model = "yolo11n_tflite_544x960"; det_backend = "gpu" }
+    foreach ($v in $vs) {
+        foreach ($b in @("gpu", "cpu")) {
+            Start-Sleep -Seconds $CooldownS
+            $x = @{ det_model = "yolo11n_tflite_544x960"; det_variant = $v; det_backend = $b }
+            if ($b -eq "gpu") { $x.gpu_opts = "tuned" }
+            Run-One "bdd_grid_${v}_$b" "bdd_val330" $x
+        }
+    }
+    Write-Output "GRID DONE"
+    exit 0
+}
+
+if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, one run per config, 5 min cool-down
+    $Out = Join-Path $Out "stream"
+    $clipName = Split-Path $Clip -Leaf
+    Adb @("push", $Clip, "/data/local/tmp/$clipName") | Out-Null
+    RunAs "mkdir -p files/clips && cp /data/local/tmp/$clipName files/clips/$clipName" | Out-Null
+    Adb @("shell", "rm -f /data/local/tmp/$clipName") | Out-Null
+    $logRoot = "/sdcard/Android/data/$pkg/files/AdasProto"
+    foreach ($cfg in $StreamConfigs) {
+        $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS")
+        if ($cfg -ne "deployed") {
+            $v, $b = $cfg.Split(":")
+            $extra += @("--es", "det_model", "yolo11n_tflite_544x960", "--es", "det_variant", $v, "--es", "det_backend", $b, "--es", "gpu_opts", "tuned")
+        }
+        $before = (& $adb shell "ls $logRoot" 2>$null) -join " "
+        Write-Output "STREAM $cfg $(Get-Date -Format HH:mm:ss)"
+        Adb (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null
+        Start-Sleep -Seconds ($StreamS + 30)
+        $dirs = (& $adb shell "ls $logRoot" 2>$null) | Where-Object { $_ -and ($before -notmatch [regex]::Escape($_.Trim())) }
+        $new = ($dirs | Sort-Object | Select-Object -Last 1).Trim()
+        if (-not $new) { throw "stream $cfg wrote no run log" }
+        for ($i = 0; $i -lt 18 -and -not ((& $adb shell "ls $logRoot/$new/DONE" 2>$null) -match "DONE"); $i++) { Start-Sleep -Seconds 10 }
+        $label = "stream_" + ($cfg -replace '[:]', '_')
+        $local = Join-Path $Out $label
+        New-Item -ItemType Directory -Force $local | Out-Null
+        Adb @("pull", "$logRoot/$new/.", $local) | Out-Null
+        Write-Output "  pulled $new -> $local (DONE=$(Test-Path (Join-Path $local 'DONE')))"
+        Adb @("shell", "am", "force-stop", $pkg) | Out-Null
+        Start-Sleep -Seconds 300
+    }
+    Write-Output "STREAM DONE"
     exit 0
 }
 

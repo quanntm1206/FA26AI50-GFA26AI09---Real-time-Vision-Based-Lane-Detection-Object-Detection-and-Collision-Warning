@@ -4,6 +4,7 @@
   replica-det  --set SETS/bdd_val330 --tflite FILE --out FILE   (LiteRT/TFLite interpreter + numpy port of the Kotlin path)
   replica-lane --set SETS/culane_val330 --onnx FILE --input-wh 640x256 --out FILE
   score        --sets SETS --runs DIR --replica-det FILE --replica-lane FILE --out FILE
+  score-fps    --grid DIR --stream DIR --accuracy accuracy.json --parity score.json --out FILE   (phone_fps_protocol_v1)
 
 The replicas use cv2 INTER_LINEAR resizes, so they are compared with phone runs made with `--es resize cv2`.
 Offline research measurement, not a safety validation."""
@@ -232,6 +233,60 @@ def score(a):
     print(json.dumps({"detector_parity": {k: v["gates"] for k, v in out["detector_parity"].items()}, "lane_parity": out["lane_parity"]}, indent=1))
 
 
+def stream_stats(d):
+    """AdasProto metrics.csv (one row per processed frame) -> fps_out per minute, det/total ms, thermal max, battery temp."""
+    import csv
+    rows = list(csv.DictReader(open(d / "metrics.csv", encoding="utf-8")))
+    if len(rows) < 2:
+        return {"frames": len(rows)}
+    t = np.array([int(r["t_ns"]) for r in rows], float) / 1e9
+    t -= t[0]
+    per_min = [int(((t >= m * 60) & (t < (m + 1) * 60)).sum()) / 60.0 for m in range(int(t[-1] // 60))]
+    det = np.array([float(r["det_ms"]) for r in rows if r["det_ms"]], float)
+    tot = np.array([float(r["total_ms"]) for r in rows if r["total_ms"]], float)
+    th = list(csv.DictReader(open(d / "thermal.csv", encoding="utf-8"))) if (d / "thermal.csv").exists() else []
+    temps = [float(r["battery_temp_c"]) for r in th if r.get("battery_temp_c")]
+    hl = json.loads((d / "headless.json").read_text()) if (d / "headless.json").exists() else {}
+    return {"frames": len(rows), "seconds": float(t[-1]), "fps_out_mean": len(rows) / float(t[-1]),
+            "fps_out_per_min": per_min, "fps_out_p50_min": float(np.median(per_min)) if per_min else None,
+            "fps_out_p10_min": float(np.percentile(per_min, 10)) if per_min else None,
+            "det_ms_p50": float(np.median(det)) if len(det) else None, "det_ms_p95": float(np.percentile(det, 95)) if len(det) else None,
+            "total_ms_p50": float(np.median(tot)) if len(tot) else None,
+            "thermal_status_max": max((r["thermal_status"] for r in th), default=None),
+            "battery_temp_first_last": [temps[0], temps[-1]] if temps else None, "headless": hl, "done": (d / "DONE").exists()}
+
+
+def score_fps(a):
+    out = {"protocol": "docs/reports/e5/phone_fps_protocol_v1.json", "grid": {}, "stream": {}}
+    for p in sorted(Path(a.grid).glob("*/results.json")):
+        out["grid"][p.parent.name] = latency(json.loads(p.read_text()), "object")
+    acc = json.loads(Path(a.accuracy).read_text())["rows"] if a.accuracy and Path(a.accuracy).exists() else {}
+    out["accuracy"] = acc
+    rows = []
+    for name, lat in out["grid"].items():
+        m = name.replace("bdd_grid_", "")
+        hw_prec = "_".join(m.split("_")[:2])                      # e.g. 384x672_int8
+        hw, prec = (hw_prec.split("_") + [None])[:2]
+        if prec == "fp16":
+            a10 = (acc.get(f"pt_{hw}_10000") or {}).get("mAP50")
+        elif prec == "int8":
+            a10 = (acc.get(f"int8_{hw}_2000") or {}).get("G1_estimate_10k")
+        else:
+            a10 = None
+        p50 = lat["total_ms"]["p50"]
+        rows.append({"config": m, "total_ms_p50": p50, "fps_bench": 1000.0 / p50 if p50 else None, "mAP50_7_10k": a10,
+                     "G1_pass": None if a10 is None else a10 >= 0.5673})
+    out["pareto"] = sorted(rows, key=lambda r: r["total_ms_p50"] or 1e9)
+    if a.stream and Path(a.stream).exists():
+        for d in sorted(p for p in Path(a.stream).iterdir() if p.is_dir()):
+            out["stream"][d.name] = stream_stats(d)
+    jdump(a.out, out)
+    for r in out["pareto"]:
+        print(f"{r['config']:34s} {r['total_ms_p50'] or 0:7.1f} ms  {r['fps_bench'] or 0:5.1f} fps  mAP50 {r['mAP50_7_10k']}  G1 {r['G1_pass']}")
+    for k, v in out["stream"].items():
+        print(k, {x: v.get(x) for x in ("fps_out_p50_min", "fps_out_p10_min", "det_ms_p50", "thermal_status_max", "done")})
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -242,8 +297,10 @@ def main():
     p.add_argument("--input-wh", default="640x256"); p.add_argument("--out", required=True)
     p = sp.add_parser("score"); p.add_argument("--sets", required=True); p.add_argument("--runs", required=True)
     p.add_argument("--replica-det", required=True); p.add_argument("--replica-lane", required=True); p.add_argument("--out", required=True)
+    p = sp.add_parser("score-fps"); p.add_argument("--grid", required=True); p.add_argument("--stream"); p.add_argument("--accuracy")
+    p.add_argument("--out", required=True)
     a = ap.parse_args()
-    {"prepare": prepare, "replica-det": replica_det, "replica-lane": replica_lane, "score": score}[a.cmd](a)
+    {"prepare": prepare, "replica-det": replica_det, "replica-lane": replica_lane, "score": score, "score-fps": score_fps}[a.cmd](a)
 
 
 if __name__ == "__main__":
