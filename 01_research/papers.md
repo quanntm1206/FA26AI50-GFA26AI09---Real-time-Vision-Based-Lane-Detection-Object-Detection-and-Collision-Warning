@@ -37,3 +37,13 @@ Trạng thái: **V** = đã mở trang paper kiểm tra; **S** = chỉ thấy qu
 - **Phương pháp:** YOLOv5, tam giác đồng dạng với F hiệu chỉnh từ vật mẫu, SVR trên ước lượng tam giác + chiều cao, chiều rộng, tỉ lệ, vị trí box.
 - **Mức bằng chứng: Weak.** "Accuracy 97,3%" theo `(TH/A)·100` không định nghĩa cách gộp; 450/150 ảnh; không seed, không CI; so với số của nghiên cứu khác trên dữ liệu khác.
 - **Kiểm chứng của nhóm:** ý tưởng SVR không cải thiện so với tam giác đồng dạng fit đúng mốc; hiệu chỉnh từ 1 vật mẫu cho AbsRel tới 0,194. Xem `report/report.md` Chương V.
+
+## 5. Ước lượng tiêu cự từ ảnh (2026-11-03)
+
+Xem `report/report.md` Chương VI (định lý, chứng minh, kết quả) và `01_research/papers/SOURCES.md` (PDF truy cập mở đã tải). Nguồn chính:
+- **Điểm tụ / IAC:** Caprile & Torre (IJCV 1990), Cipolla et al. (BMVC 1999), Hartley & Zisserman (MVG §8.6–8.8).
+- **Hai khung:** Huang & Faugeras (TPAMI 1989), Mendonça & Cipolla (CVPR 1999), Sturm (CVPR 2001, suy biến).
+- **Mốc ngoài:** Chawla et al. (VISAPP 2021), sai f_x trung vị 1,67% trên KITTI raw.
+
+Kết luận: công thức đúng (test tổng hợp), nhưng trên KITTI thật không đạt cổng G1–G3. Phần lớn chuỗi đi thẳng nên suy biến; điểm tụ lệch −15,8% vì giả định vuông góc bị vi phạm.
+

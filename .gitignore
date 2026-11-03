@@ -5,3 +5,4 @@ __pycache__/
 *.mp4
 report/report.html
 report/report.pdf
+01_research/papers/*.pdf

@@ -806,6 +806,151 @@ Protocol khoá ở commit `61a6402`, trước khi chấm phương pháp học tr
 
 ---
 
+# Chương VI — Ước lượng tiêu cự từ ảnh (2026-11-03)
+
+**Vì sao cần.** Khoảng cách `Z = f·H/h` dùng tiêu cự `f` của đúng camera đang chạy. Sai số của `f` truyền 1:1 sang `Z`: `f` sai 3% thì `Z` sai 3%. KITTI có `f` từ calib, còn camera khác (điện thoại, dashcam) thường không có, hoặc có nhưng chưa kiểm. Chương này xây một module **tính `f` chỉ từ ảnh**, kiểm trên KITTI so với `P2[0,0]`.
+
+**Luật chống "chiêu trò"** (khoá trong `protocols/protocol_v5_focal.json`):
+- module `dtt.focal` không đọc file và không đọc calib (có test kiểm);
+- không hằng số hiệu chỉnh, không thành phần học từ dữ liệu;
+- khoảng tìm `f` là khoảng chung cho mọi camera có góc nhìn ngang 20–120°;
+- calib chỉ được đọc ở script chấm.
+
+## 6.1 Mô hình và các định lý
+
+Pinhole, skew = 0, pixel vuông: `K = [[f, 0, cx], [0, f, cy], [0, 0, 1]]`. KITTI thoả các giả định này: ảnh đã rectify, `P2[0,1] = 0` và `P2[0,0] = P2[1,1]` ở cả 4 ngày [Geiger 2013].
+
+**Định lý 1 (điểm tụ và IAC) [Caprile & Torre 1990; Cipolla et al. 1999; Hartley & Zisserman §8.6–8.8].**
+- Hướng 3D `d` có điểm tụ `v ~ K R d`. Đặt `ω = K⁻ᵀK⁻¹` (ảnh của conic tuyệt đối).
+- Hai hướng vuông góc `d_i ⟂ d_j` cho `v_iᵀ ω v_j = 0`.
+- *Chứng minh:* `v_iᵀ ω v_j = (K R d_i)ᵀ K⁻ᵀ K⁻¹ (K R d_j) = d_iᵀ Rᵀ R d_j = d_iᵀ d_j = 0`.
+- Với skew 0 và pixel vuông, `ω ∝ [[1, 0, −cx], [0, 1, −cy], [−cx, −cy, cx² + cy² + f²]]`. Viết `ω = [[w1, 0, w2], [0, w1, w3], [w2, w3, w4]]` thì mỗi cặp vuông góc cho một phương trình **tuyến tính** theo `w`.
+- Gộp nhiều ảnh cùng camera được hệ `A w = 0`. Từ nghiệm suy ra `cx = −w2/w1`, `cy = −w3/w1`, `f² = w4/w1 − cx² − cy²`.
+- Điểm tụ ở vô cực là vector đồng nhất có thành phần thứ ba bằng 0, vẫn dùng được, không cần trường hợp riêng.
+- Công thức không có tham số nào chọn theo đáp án, nên đúng cho mọi K thoả mô hình. Test `test_exact_recovery_random_cameras` kiểm 200 camera ngẫu nhiên (góc nhìn 20–120°, tâm lệch tới ±15% ảnh): sai lệch < 10⁻⁶.
+
+**Định lý 2 (khi nào xác định được).**
+- Ẩn `w` có 4 thành phần, sai khác tỉ lệ, nên cần `rank A = 3`.
+- *Trường hợp suy biến:* một ảnh nhìn dọc theo trục của lưới vuông góc có điểm tụ `(c, ∞ₓ, ∞ᵧ)`. Mọi phương trình khi đó không chứa `w4`, nên `f` không xuất hiện và không xác định được. Module phải từ chối (test `test_single_frame_axis_aligned_is_degenerate`).
+- Camera nằm ngang và chỉ xoay yaw: vẫn tách được `cy` nhờ điểm tụ dọc ở vô cực (test `test_only_yaw_on_level_camera_cannot_separate_cy`).
+
+**Định lý 3 (độ nhạy).** Xét hai điểm tụ ngang trên đường chân trời, `u1 = cx + a` và `u2 = cx − f²/a`.
+- Khi `cx` sai một lượng `δ`, `f` sai khoảng `df/f ≈ (δ/2)(a/f² − 1/a)`.
+- Ví dụ: điểm tụ của đường đi gần tâm ảnh (`a = 20 px`), `δ = 11 px` (đúng bằng độ lệch tâm quang học so với tâm ảnh của KITTI) cho sai số khoảng 27%.
+- Vì vậy phải ước lượng tâm quang học cùng lúc, không được giả định nó ở giữa ảnh.
+
+**Định lý 4 (hai khung hình) [Huang & Faugeras 1989; Mendonça & Cipolla 1999].**
+- Với ma trận cơ bản `F` giữa hai khung, `E = KᵀFK` là ma trận thiết yếu khi và chỉ khi có hai giá trị kỳ dị khác 0 bằng nhau.
+- Hàm mất mát `C(K) = trung bình (σ1 − σ2)/(σ1 + σ2)` nhỏ nhất (bằng 0 khi không nhiễu) tại K đúng.
+
+**Hệ quả (suy biến khi chỉ tịnh tiến) [Sturm 2001].**
+- Nếu chỉ tịnh tiến thì `F = [e]×`, và với mọi K, `Kᵀ[e]×K = det(K)·[K⁻¹e]×` là ma trận phản xứng, luôn có hai giá trị kỳ dị bằng nhau.
+- Khi đó mọi K đều cho `C = 0`, nên không xác định được `f`. Xe đi thẳng gần đúng là trường hợp này.
+- Do đó chỉ dùng cặp khung có quay (góc quay ≥ 2°), không đủ cặp thì từ chối (test `test_pure_translation_is_refused`).
+
+## 6.2 Module `dtt.focal`
+
+| Thành phần | Việc | Nguồn |
+|---|---|---|
+| `lines.py` | Đoạn thẳng bằng LSD (OpenCV 5.0) | [Grompone von Gioi 2010] |
+| `vp.py` | Tối đa 3 điểm tụ mỗi ảnh: RANSAC tuần tự theo góc, tinh chỉnh bình phương tối thiểu. Điểm tụ "dọc" là điểm có đoạn hỗ trợ gần phương thẳng đứng của ảnh (giả định camera đứng thẳng). Cặp vuông góc: (dọc, ngang) và (ngang 1, ngang 2) | [Košecká & Zhang 2002; Toldo & Fusiello 2008] |
+| `iac.py` | `solve`: giải đại số bằng SVD, IRLS Huber, từ chối khi rank thấp. `solve_angular`: khớp theo góc với hàm Cauchy, nhiều điểm khởi tạo trên khoảng góc nhìn chung | Định lý 1–3 |
+| `twoview.py` | SIFT, `F` bằng USAC-MAGSAC, chọn cặp có quay ≥ 2°, tìm chung `(f, cx, cy)` cực tiểu `C(K)`, bootstrap theo khối. Từ chối khi < 20 cặp có quay hoặc nửa độ rộng CI > 5% | Định lý 4 |
+| `api.py` | `estimate_single`, `collect_pairs`/`estimate_pooled_from_pairs`, `video_pairs`/`estimate_video_from_pairs` | |
+
+Mọi tham số nằm trong `config.yaml` mục `v5_focal` và được đặt trước khi xem kết quả KITTI nào. Test tổng hợp (`tests/test_focal_iac.py`, `tests/test_focal_twoview.py`) kiểm:
+- khôi phục đúng K ngẫu nhiên, cả khi có điểm tụ ở vô cực;
+- sai số giảm khi tăng số khung;
+- chịu được 20–33% cặp không vuông góc;
+- từ chối khi suy biến;
+- đồng biến khi phóng ảnh;
+- package không đọc file.
+
+Kết quả: `56 passed` (`.venv_paper`).
+
+## 6.3 Dev: điều gì khiến protocol đổi trước khi chấm
+
+Chạy trên dev (`outputs/20261103T134508Z_focal_dev`: Object D1 có 6.057 ảnh, Tracking 0000–0002):
+
+| | f ước lượng | Sai số | Ghi chú |
+|---|---:|---:|---|
+| Điểm tụ gộp, D1 | 607,4 (thật 721,54) | −15,8% | 1.000 / 3.000 / 6.057 ảnh: −14,7 / −17,7 / −15,8% ⇒ **lệch hệ thống, không phải nhiễu** |
+| Điểm tụ ảnh đơn, D1 | — | trung vị 39,5% | Chỉ 4,2% ảnh có đủ 3 điểm tụ |
+| Hai khung, 0000 | 693,8 | −3,85% | 137 cặp có quay |
+| Hai khung, 0001 | 722,1 | **+0,08%** | 60 cặp có quay |
+| Hai khung, 0002 | — | từ chối | 0 cặp có quay (đi thẳng) |
+
+**Vì sao điểm tụ lệch.**
+- Công thức không sai: chỉ giữ các cặp mà góc thật lệch 90° dưới 0,5° (chọn bằng K thật, chỉ để chẩn đoán) thì cùng bộ giải cho 718,4 (−0,4%).
+- Lỗi nằm ở **giả định vuông góc trên ảnh KITTI**. Chỉ 6,8% cặp ngang–ngang vuông góc trong phạm vi 1°.
+- Cặp dọc–ngang **khớp tại K sai nhiều hơn tại K thật**: trong phạm vi 0,5° có 1.985 cặp khớp tại K sai, so với 1.684 cặp tại K thật. Vạch đường trên dốc không phải đường nằm ngang 3D, và mặt nhà không luôn vuông góc với đường.
+- Vì vậy không cách chọn cặp nào chỉ dựa vào ảnh sửa được lệch này. Thử thêm bộ ước lượng đồng thuận cực đại (giả thuyết K từ từng ảnh, đếm cặp khớp) vẫn ra −13%.
+- **Quyết định ghi trong protocol trước khi chấm:** không gộp điểm tụ với hai khung (bootstrap của điểm tụ hẹp nhưng lệch, nên gộp theo nghịch đảo phương sai sẽ bị kéo theo độ lệch). G1 và G3 vẫn chấm như kế hoạch.
+
+## 6.4 Kết quả test (chấm một lần, protocol commit `0614f72` trước khi chạy)
+
+Nguồn: `outputs/20261103T141454Z_focal_eval`.
+
+| Cổng | Kết quả | Số đo |
+|---|---|---|
+| G1 điểm tụ gộp theo ngày ≤ 1% | **FAIL** | D2: 647,0 (thật 707,05), sai −8,5%, CI [633,8; 660,5] (không chứa giá trị thật). D4: không ra nghiệm |
+| G2 hai khung theo chuỗi, trung vị ≤ 2%, tệ nhất ≤ 5% | **FAIL** | Chỉ **1/15** chuỗi trả số: 0007 ra 696,8 (thật 721,54), sai −3,4%, CI [689,1; 704,4] (không chứa giá trị thật) |
+| G3 ảnh đơn, phủ ≥ 30%, trung vị ≤ 5% | **FAIL** | Phủ 2,3%; trung vị sai 31,7% |
+| G4 đồng biến | G4_RESULT | G4_DETAIL |
+| G5 test tổng hợp | **PASS** | `56 passed` |
+| G6 phân biệt camera 707 và 721 | **Không chấm được** | Mỗi nhóm cần ≥ 2 chuỗi có số |
+
+**Chuỗi bị từ chối:**
+- 9 chuỗi gần như không quay (0–11 cặp có quay so với mức tối thiểu 20). Đây là suy biến tịnh tiến, đúng như Hệ quả của Định lý 4.
+- 5 chuỗi có quay nhưng kết quả không ổn định. Trong đó 0006 cho 543,0 (−24,7%) và 0014 cho 661,1 (−6,5%) trước khi bị từ chối. **Cơ chế từ chối đã chặn đúng hai ước lượng xấu.**
+
+**Phân tích sau khi chấm (không dùng để đổi cổng).** Chuỗi 0020 có 132 cặp có quay nhưng không ra số: mọi điểm khởi tạo hội tụ về f = 265,9, nằm ngoài khoảng tìm. Hàm `C(K)` tại f = 266 (0,0168) **nhỏ hơn** tại K thật (0,0194). Tức hàm mất mát đại số Mendonça–Cipolla thiên về f nhỏ khi `F` nhiễu và cặp gần suy biến. Đây là giới hạn của hàm mất mát, không phải lỗi code; cách sửa có nền tảng là ước lượng hợp lý cực đại (bundle adjustment tự hiệu chỉnh, mục 6.6).
+
+**Ảnh hưởng lên khoảng cách** (`outputs/20261103T143416Z_focal_distance`, V2-M, Val, box YOLO, mốc mặt gần):
+
+| Ngày | f dùng | AbsRel | Bias | Chênh so với f thật [CI 95%] |
+|---|---|---:|---:|---|
+| D2 (n = 1.761) | f thật 707,05 | 0,0790 | +0,020 | — |
+| D2 | điểm tụ 647,0 (−8,5%) | 0,1044 | −0,067 | **+0,0254 [+0,0219; +0,0288]** |
+| D4 (n = 1.241) | f thật 718,86 | 0,0890 | +0,004 | không có ước lượng |
+
+Không có chuỗi video nào của cùng camera D2/D4 trả số, nên không đo được trường hợp "hiệu chỉnh bằng video rồi đo khoảng cách".
+
+## 6.5 Kết luận
+
+- **Toán đúng và kiểm được** (G5: khôi phục chính xác trên dữ liệu tổng hợp, từ chối đúng khi suy biến). Khi dữ liệu đủ thông tin, module ra gần đúng: dev 0001 +0,08%, dev 0000 −3,85%, test 0007 −3,4%.
+- **Trên KITTI thật, module chưa đạt yêu cầu "gần bằng tiêu cự KITTI"**: G1, G2, G3 FAIL.
+- **Nguyên nhân 1: dữ liệu thiếu thông tin.** Xe chủ yếu đi thẳng (9/15 chuỗi suy biến), và cảnh không đủ vuông góc.
+- **Nguyên nhân 2: hàm mất mát đại số lệch.** Hàm này thiên về f nhỏ, nên kể cả khi trả số thì sai khoảng −3%, và CI không chứa giá trị thật.
+- **Mức bằng chứng: Moderate** cho kết luận âm (protocol khoá trước, 15 chuỗi + 2 ngày, có đối chứng tổng hợp). So với mốc ngoài: Chawla et al. 2021 đạt sai f_x trung vị 1,67% trên KITTI raw bằng SfM tự hiệu chỉnh; dữ liệu khác nhau nên chỉ so định tính.
+- **Hệ quả cho camera khác:** chưa nên dùng module này thay cho hiệu chỉnh bằng bàn cờ. Dùng được làm **kiểm tra chéo** khi có đoạn xe rẽ: nếu module trả số (không từ chối), sai khoảng ±4% trên các chuỗi đã thấy.
+
+## 6.6 Việc tiếp theo có cơ sở
+
+1. **Bundle adjustment tự hiệu chỉnh** trên cửa sổ dài chứa khúc rẽ (ước lượng hợp lý cực đại theo sai số chiếu lại). Hướng này loại được lệch của hàm mất mát đại số và là cách của Chawla 2021 và COLMAP. Bản thử nhanh trên cửa sổ 1 s không di chuyển được f vì cửa sổ quá ngắn, gần suy biến.
+2. **Thêm cảm biến khi có:** GPS/IMU cho góc quay thật giữa khung, khi đó `f` xác định từ `Δu = f·tan Δψ`. Điện thoại có sẵn gyroscope.
+3. **Trong app:** bàn cờ quay đúng chế độ ghi hình vẫn là nguồn chính (σ_f < 1%); module này làm nguồn dự phòng có từ chối (Plan giai đoạn sau).
+
+## 6.7 Tài liệu tham khảo của chương
+
+PDF truy cập mở ở `01_research/papers/` (danh sách và SHA-256 trong `SOURCES.md`).
+
+- [Caprile & Torre 1990] B. Caprile, V. Torre. Using vanishing points for camera calibration. IJCV 4:127–139, 1990. doi:10.1007/BF00127813
+- [Cipolla et al. 1999] R. Cipolla, T. Drummond, D. Robertson. Camera calibration from vanishing points in images of architectural scenes. BMVC 1999. doi:10.5244/C.13.38 (PDF đính kèm)
+- [Hartley & Zisserman] R. Hartley, A. Zisserman. Multiple View Geometry in Computer Vision, 2nd ed. Cambridge University Press, 2004. §8.6, §8.8, §9.6, ch. 19
+- [Huang & Faugeras 1989] T. S. Huang, O. D. Faugeras. Some properties of the E matrix in two-view motion estimation. IEEE TPAMI 11(12):1310–1312, 1989
+- [Mendonça & Cipolla 1999] P. R. S. Mendonça, R. Cipolla. A simple technique for self-calibration. CVPR 1999. doi:10.1109/CVPR.1999.786984
+- [Bougnoux 1998] S. Bougnoux. From projective to Euclidean space under any practical situation, a criticism of self-calibration. ICCV 1998. doi:10.1109/ICCV.1998.710808
+- [Sturm 2001] P. Sturm. On focal length calibration from two views. CVPR 2001. doi:10.1109/CVPR.2001.990940 (bản mở: hal.inria.fr/inria-00525660; tải tự động bị chặn)
+- [Stewénius et al. 2005] H. Stewénius, D. Nistér, F. Kahl, F. Schaffalitzky. A minimal solution for relative pose with unknown focal length. CVPR 2005 (PDF đính kèm)
+- [Grompone von Gioi 2010] R. Grompone von Gioi, J. Jakubowicz, J.-M. Morel, G. Randall. LSD: a fast line segment detector with a false detection control. IEEE TPAMI 32(4):722–732, 2010. doi:10.1109/TPAMI.2008.300 (bản IPOL đính kèm)
+- [Košecká & Zhang 2002] J. Košecká, W. Zhang. Video compass. ECCV 2002
+- [Toldo & Fusiello 2008] R. Toldo, A. Fusiello. Robust multiple structures estimation with J-Linkage. ECCV 2008. doi:10.1007/978-3-540-88682-2_41
+- [Geiger 2013] A. Geiger, P. Lenz, C. Stiller, R. Urtasun. Vision meets robotics: the KITTI dataset. IJRR 32(11), 2013. doi:10.1177/0278364913491297 (PDF đính kèm)
+- [Chawla 2021] H. Chawla, M. Jukola, S. Marzban, E. Arani, B. Zonooz. Practical auto-calibration for spatial scene-understanding from crowdsourced dashcamera videos. VISAPP 2021. arXiv:2012.08375 (PDF đính kèm)
+
+Tôi không tìm được paper bình duyệt nào đo sai số tiêu cự trên KITTI bằng điểm tụ (tìm 2026-11-03).
+
 # Bảng tự đánh giá Task 2
 
 | Hạng mục | Trạng thái | Bằng chứng |
