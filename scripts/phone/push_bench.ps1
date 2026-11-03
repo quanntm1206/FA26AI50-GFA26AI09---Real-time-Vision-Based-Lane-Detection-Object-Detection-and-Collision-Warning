@@ -15,7 +15,7 @@ param(
     [string[]]$StreamConfigs = @(),     # "<variant>:<gpu|cpu>" or "deployed"
     [int]$StreamS = 600,
     [ValidateSet("app", "uncapped")] [string]$ThermalPolicy = "uncapped",   # uncapped = lift the app FPS caps (capability); app = the app's own policy
-    [int]$CoolMaxMin = 20,
+    [int]$CoolMaxMin = 30,
     [string]$ParityVariant = "544x960_int8",
     [ValidateSet("on", "off")] [string]$Lane = "on",
     # phone_lane_fps_protocol_v1 (stream stage)
@@ -193,12 +193,15 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
     foreach ($cfg in $StreamConfigs) {
       for ($attempt = 1; $attempt -le 3; $attempt++) {
         # wait for the phone to cool: Android thermal status <= 1 (NONE/LIGHT) and battery <= 39.0 C, up to $CoolMaxMin min
-        $tc = Get-Date
+        # phone_lane_fps_protocol_v1 amendment 2: thermal NONE and SKIN <= 36.0 C on two checks 30 s apart
+        $tc = Get-Date; $okCount = 0
         while ($true) {
             $ts = [int]((@(& $adb shell "dumpsys thermalservice | grep -m1 'Thermal Status:'")[0] -replace '\D', '').Trim())
             $bt = [int]((@(& $adb shell "dumpsys battery | grep -m1 '^  temperature:'")[0] -replace '\D', '').Trim()) / 10.0
-            if ($ts -le 1 -and $bt -le 39.0) { break }
-            if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { Write-Output "  cool-down timeout (thermal $ts, battery $bt C), running anyway"; break }
+            $sk = [double]((@(& $adb shell "dumpsys thermalservice | grep -m1 'mName=SKIN'")[0] -replace '.*mValue=([0-9.]+).*', '$1'))
+            $okCount = if ($ts -eq 0 -and $sk -le 36.0) { $okCount + 1 } else { 0 }
+            if ($okCount -ge 2) { break }
+            if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { Write-Output "  cool-down timeout (thermal $ts, skin $sk C, battery $bt C), running anyway"; break }
             Start-Sleep -Seconds 30
         }
         $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS", "--es", "thermal_policy", $ThermalPolicy, "--es", "lane", $Lane,
@@ -209,7 +212,7 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
         }
         $before = (& $adb shell "ls $logRoot" 2>$null) -join " "
         $chg = (@(& $adb shell "dumpsys battery | grep -m1 '  status:'")[0] -replace '\D', '').Trim()
-        Write-Output "STREAM $cfg attempt $attempt thermal=$ts battery=$bt C battery_status=$chg (2 charging, 4 not charging) $(Get-Date -Format HH:mm:ss)"
+        Write-Output "STREAM $cfg attempt $attempt thermal=$ts skin=$sk C battery=$bt C battery_status=$chg (2 charging, 4 not charging) $(Get-Date -Format HH:mm:ss)"
         Adb (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null
         # host-side thermal log: Android thermal status + chip/skin temperatures every 10 s (the app cannot read them)
         $hostRows = @("host_utc,elapsed_realtime_ns,thermal_status,AP_c,SKIN_c,BAT_c,PA_c")

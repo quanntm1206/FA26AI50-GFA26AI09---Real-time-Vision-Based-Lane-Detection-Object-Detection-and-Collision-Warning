@@ -59,6 +59,16 @@
         "Lane events in async mode are logged with the t_ns of the frame the lane result was computed on (events.csv), and G3 maps t_ns to video_ms through metrics.csv.",
         "Smoke runs (60 s, D:/FA26AI71_lane_phone/smoke) only checked the logging and are not results."
       ]
+    },
+    {
+      "date": "2026-11-04",
+      "reason": "First pair of 10-min streams (sync vs async clrnet800, D:/FA26AI71_lane_phone/runs/stream/*_clrnet800_default) is not comparable: the async run started at thermal LIGHT / AP 39.5 C while the sync run started at NONE; Android SEVERE (reached at SKIN ~42 C) pauses inference, so the start state dominates fps_pipeline. Both runs are kept and reported as a pilot (sync 3.68 / async 1.98 fps_min_p50, SEVERE 80 / 280 s), not used for selection.",
+      "items": [
+        "Cool-down before every stream (push_bench.ps1): Android thermal status == 0 (NONE) AND SKIN <= 36.0 C (dumpsys thermalservice), checked twice 30 s apart, max 30 min; the start AP/SKIN/thermal are written to thermal_host.csv row 1.",
+        "All stream numbers used for G4 and selection are re-run under this rule, including the sync clrnet800 baseline.",
+        "Stream queue (in this order): sync clrnet800 default; async clrnet800 default; async clrnet800_int8 default; async clrnet640_int8 default; async clrnet640_split_gpu default; async clrnet800_int8 lane_threads=2; async clrnet800_int8 xnnpack4. G2 status known before streaming: clrnet640 fp32 app-path VAL F1 0.795347 < threshold 0.795368 (FAIL by 2e-5, kept as a reported variant only); clrnet640_split_gpu derives from clrnet640 fp32 and is reported, its G2 is taken as the clrnet640 fp32 value (no fp16 GPU replica of the full VAL on the PC).",
+        "Additional reported metric: fps_pipeline over the first 2 minutes (before thermal throttling) next to the 10-min p50."
+      ]
     }
   ]
 }
