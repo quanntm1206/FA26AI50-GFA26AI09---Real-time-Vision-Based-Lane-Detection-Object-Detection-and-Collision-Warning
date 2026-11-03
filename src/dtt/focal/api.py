@@ -3,12 +3,13 @@
 estimate_single(gray, fc)            one image: 3 vanishing points -> exact IAC solve (or refusal)
 estimate_pooled(gray_iter, fc)       many images of ONE camera: robust angular fit over all orthogonal VP pairs
 estimate_video(gray_iter, fc)        frames of ONE camera in time order: two-view self-calibration
+ba_window_obs / ba_window / ba_combine   self-calibrating bundle adjustment over windows of a video
 fc = cfg["v5_focal"]
 """
 
 import numpy as np
 
-from . import iac, lines, twoview, vp
+from . import ba, iac, lines, twoview, vp
 
 
 def image_pairs(gray, fc, rng):
@@ -125,3 +126,20 @@ def estimate_video_from_pairs(pairs, size, fc) -> twoview.TwoViewResult:
         max_ci_rel=tv["max_ci_rel"],
         seed=fc["seed"],
     )
+
+
+def ba_window_obs(gray_iter, fc):
+    """KLT tracks of a frame sequence cut into windows: list of (first_frame, end_frame, obs) for ba.calibrate_window."""
+    frames = list(gray_iter)
+    kc = fc["ba"]
+    h, w = frames[0].shape[:2]
+    return ba.windows_of(ba.track_klt(frames, kc), len(frames), w, h, kc), (w, h)
+
+
+def ba_window(obs_w, size, fc) -> ba.WindowResult:
+    w, h = size
+    return ba.calibrate_window(obs_w, w, h, fc["ba"], fc["fov_min_deg"], fc["fov_max_deg"])
+
+
+def ba_combine(wins, fc) -> ba.BAResult:
+    return ba.combine(wins, fc["ba"]["max_ci_rel"])

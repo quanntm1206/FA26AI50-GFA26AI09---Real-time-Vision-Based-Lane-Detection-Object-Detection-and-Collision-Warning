@@ -1,0 +1,33 @@
+{
+  "experiment": "v5b_focal_ba",
+  "status": "locked before scoring the 15 Tracking test sequences with bundle adjustment",
+  "question": "Does self-calibrating bundle adjustment over windows of a video recover f of the KITTI Tracking cameras (close to P2[0,0]) where the two-view method of v5 refused or failed?",
+  "rules_against_tricks": [
+    "same as protocol_v5_focal.json: dtt/focal reads no file and no calibration (test_package_never_reads_files_or_calibration also scans ba.py)",
+    "generic f range 20-120 deg field of view; generic starts 40/70/100 deg; start chosen by the lowest mean robust reprojection cost",
+    "no correction constant, no learned component; config v5_focal.ba fixed on synthetic data and the 3 dev sequences",
+    "calibration read only by scripts/44_focal_ba.py to score"
+  ],
+  "method": "dtt.focal.ba: KLT tracks (forward-backward check, F-RANSAC), observations every 2nd frame; non-overlapping 120-frame windows placed greedily on the largest turns (rotation chained with a generic 90 deg K, used only for placement); per window incremental reconstruction (essential matrix, PnP-RANSAC, multi-view triangulation, 3 refinement passes), then Levenberg-Marquardt with Schur complement and analytic Jacobian: fixed K -> free (f, cx, cy) -> drop residuals > 3 px -> free (f, cx, cy). Huber 1 px. Window accepted if rotation >= 5 deg, converged, f inside the generic range, sigma(log f) <= 5 %. Sequence = inverse-variance mean in log f over accepted windows, Birge-ratio inflation; refused if no accepted window or 95 % half-width > 5 %.",
+  "disclosure": [
+    "The 15 test sequences were already scored once with the two-view method (v5); which sequences contain turns was therefore known when this method was designed. No BA result on any test sequence was looked at before this lock.",
+    "Uncertainty: on dev the Hessian sigma is optimistic (0000: error -2.9 % with sigma 0.17 %), so the 5 % CI refusal rule is weak; the gates below are on the error to the calibrated f, not on the CI."
+  ],
+  "dev_findings": {
+    "synthetic": "tests/test_focal_ba.py: random K with a 25 deg yaw turn recovered within 1 % (3 seeds), 10 % gross outlier observations tolerated, straight driving refused",
+    "fixed_windows_first_try": "outputs/20261103T165458Z_focal_ba_dev: fixed windows split turns; 0000 +0.45 % (1 window), 0001 and 0002 refused (window rotation 0.7-5.0 deg); a sigma of 1.5e-7 exposed a pseudo-inverse bug (fixed: scale gauge removed explicitly, ill-conditioned -> infinite variance)",
+    "turn_placed_windows": "outputs/20261103T165855Z_focal_ba_dev: 0000 700.3 (-2.94 %), 0001 712.0 (-1.32 %), 0002 744.2 (+3.14 %); median |err| 2.94 % > G2b threshold, so G2b is expected to FAIL",
+    "diagnostic_0000_oracle": "at the calibrated K (others refit) the robust cost is higher by 66.6 (about delta chi2 490); with the true principal point f still goes to 699.0: the error is a data/model mismatch (not the principal point); its source is not identified",
+    "track_length_test": "cutting tracks to 12 or 6 keyframes (KLT drift hypothesis): 0000 -2.61/-2.00 %, 0001 -2.49/-4.63 %, 0002 +7.44/-2.13 %: no consistent gain, not adopted",
+    "reconstruction_coverage": "the incremental initialisation often stops early (dev windows 18-60 of 60 keyframes reconstructed); reported per window as n_cams"
+  },
+  "test_set": "the same 15 Tracking sequences as v5 (all except 0000-0002); 0018/0019 share frames with Object Test day D3 (no learning, allowed, flagged)",
+  "gates": {
+    "G2b": "per sequence with an estimate: median |f_hat/f - 1| <= 2 % and worst <= 5 %; coverage reported",
+    "G4b": "equivariance on the first 3 test sequences (list order) with an ok base estimate: f_hat(s)/(s f_hat(1)) within 0.5 % for s in 0.6, 0.8, 1.25; crop 60 px: f within 0.5 %, cx shift within 2 px of -60",
+    "G5b": "tests/test_focal_*.py pass",
+    "G6b": "mean f_hat of the 707.05 group minus the 721.54 group: 95 % bootstrap CI (over sequences) below 0"
+  },
+  "g6_groups": {"low_f": 707.0, "high_f": 721.5},
+  "comparison": "paired with v5 two-view on the same sequences (coverage, |error| on sequences both return); reference Chawla et al. 2021 1.67 % on KITTI raw (different data, qualitative)"
+}

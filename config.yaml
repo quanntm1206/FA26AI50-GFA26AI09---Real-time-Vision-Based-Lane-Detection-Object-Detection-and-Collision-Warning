@@ -168,6 +168,25 @@ v5_focal:
     n_boot: 100
     block: 10              # block bootstrap (consecutive pairs correlated)
     max_ci_rel: 0.05       # refuse when the 95 % CI half-width exceeds 5 % of f
+  ba:                      # self-calibrating bundle adjustment over windows of a video (dtt.focal.ba)
+    kf_step: 2             # observations kept every 2nd frame (tracking runs on every frame)
+    max_corners: 1500
+    quality: 0.01
+    min_dist_frac: 0.008   # min corner distance as a share of the image diagonal
+    fb_px: 1.0             # KLT forward-backward check
+    ransac_px: 1.0
+    win_frames: 120        # non-overlapping windows (12 s at 10 Hz), placed greedily on the largest turns
+    min_win_frames: 40
+    min_track_len: 3       # keyframes
+    max_points: 2000
+    init_parallax_frac: 0.02
+    starts_fov_deg: [40, 70, 100]   # generic starts, best mean robust cost wins
+    huber_px: 1.0
+    outlier_px: 3.0
+    max_iter: 150          # Levenberg-Marquardt iterations per stage; a window that hits it is not used
+    min_rot_deg: 5.0       # window rotation (max over its frames vs the first)
+    max_win_sigma_rel: 0.05
+    max_ci_rel: 0.05       # combined 95 % half-width
   dev:
     object_day: D1         # tuning / sanity only
     tracking_seqs: ["0000", "0001", "0002"]
