@@ -21,6 +21,14 @@ Kiểm định ở `report/report.md` Chương V cho thấy `H_eff` (V2) đo kho
 
 SVR bị loại theo cổng chốt trước: LODO gộp xấu hơn V2-M +0,0026 [+0,0017; +0,0034]. Prior V2-M: `protocols/priors_near_v2m.json`. Nhánh `exp/range-v4` trong `ADAS_Pipeline_v1` áp prior này, **chưa merge**: hành lang đã chỉnh để giữ FCW cũ (§5.10); lead-only và THW đã qua, cut-in không qua cổng số alert, L1 trên app đã build nhưng chưa chạy trên A73 (§5.11). Đính chính cho báo cáo tổng và slide: `report/DINH_CHINH_bao_cao_tong_va_slide.md`.
 
+## Cập nhật 2026-11-03: ước lượng tiêu cự từ ảnh (`src/dtt/focal`, report Chương VI)
+
+Module chỉ dùng ảnh: điểm tụ (IAC) và tự hiệu chỉnh từ hai khung hình. Toán kiểm bằng test tổng hợp (`56 passed`). Trên KITTI, protocol khoá trước, **G1–G4 FAIL**:
+- chỉ 1/15 chuỗi test trả số (0007, sai −3,4%); số còn lại bị từ chối vì xe gần như đi thẳng hoặc kết quả không ổn định;
+- điểm tụ ảnh tĩnh lệch −8,5% (D2) và −15,8% (dev D1).
+
+Chưa thay được bàn cờ; chỉ dùng làm kiểm tra chéo khi có đoạn xe rẽ.
+
 ## Kết quả cũ, theo mốc tâm xe (Test lần 2, box YOLO, n = 1.247)
 
 | | AbsRel | MAE (m) |
