@@ -77,7 +77,11 @@ object UfldLaneDecoder {
 
     fun index(grid: Int, row: Int, lane: Int): Int = (grid * ROWS + row) * LANES + lane
 
-    fun decode(logits: FloatArray, geometry: CameraFrameGeometry): List<List<LanePoint>> {
+    fun decode(
+        logits: FloatArray,
+        geometry: CameraFrameGeometry,
+        mode: UfldDecodeMode = UfldDecodeMode.Full,
+    ): List<List<LanePoint>> {
         require(logits.size == OUTPUT_SIZE) { "unexpected UFLD output size: ${logits.size}" }
         val locations = Array(ROWS) { DoubleArray(LANES) }
         for (outputRow in 0 until ROWS) {
@@ -93,18 +97,62 @@ object UfldLaneDecoder {
                     }
                 }
                 if (winner == GRIDING_NUM) continue
+
                 var maximum = Float.NEGATIVE_INFINITY
                 for (grid in 0 until GRIDING_NUM) {
                     maximum = maxOf(maximum, logits[index(grid, sourceRow, lane)])
                 }
-                var denominator = 0.0
-                var numerator = 0.0
+                val probs = DoubleArray(GRIDING_NUM)
+                var denomAll = 0.0
                 for (grid in 0 until GRIDING_NUM) {
-                    val probability = exp((logits[index(grid, sourceRow, lane)] - maximum).toDouble())
-                    denominator += probability
-                    numerator += probability * (grid + 1)
+                    val p = exp((logits[index(grid, sourceRow, lane)] - maximum).toDouble())
+                    probs[grid] = p
+                    denomAll += p
                 }
-                locations[outputRow][lane] = numerator / denominator
+                for (grid in 0 until GRIDING_NUM) probs[grid] /= denomAll
+
+                var argmax = 0
+                for (grid in 1 until GRIDING_NUM) {
+                    if (probs[grid] > probs[argmax]) argmax = grid
+                }
+
+                when (mode) {
+                    is UfldDecodeMode.Gate -> {
+                        var peakOutside = 0.0
+                        for (grid in 0 until GRIDING_NUM) {
+                            if (grid < argmax - 3 || grid > argmax + 3) {
+                                peakOutside = maxOf(peakOutside, probs[grid])
+                            }
+                        }
+                        val ratio = if (probs[argmax] > 0.0) peakOutside / probs[argmax] else 0.0
+                        if (ratio > mode.tau) continue
+                        var numerator = 0.0
+                        for (grid in 0 until GRIDING_NUM) {
+                            numerator += probs[grid] * (grid + 1)
+                        }
+                        locations[outputRow][lane] = numerator
+                    }
+                    UfldDecodeMode.Local1 -> {
+                        val lo = maxOf(0, argmax - 1)
+                        val hi = minOf(GRIDING_NUM - 1, argmax + 1)
+                        var denom = 0.0
+                        var numerator = 0.0
+                        for (grid in lo..hi) {
+                            denom += probs[grid]
+                            numerator += probs[grid] * (grid + 1)
+                        }
+                        if (denom > 0.0) {
+                            locations[outputRow][lane] = numerator / denom
+                        }
+                    }
+                    UfldDecodeMode.Full -> {
+                        var numerator = 0.0
+                        for (grid in 0 until GRIDING_NUM) {
+                            numerator += probs[grid] * (grid + 1)
+                        }
+                        locations[outputRow][lane] = numerator
+                    }
+                }
             }
         }
 
@@ -135,6 +183,8 @@ data class UfldLaneInferenceResult(
     val preprocessMs: Double,
     val inferenceMs: Double,
     val postprocessMs: Double,
+    val logits: FloatArray? = null,
+    val inputTensor: FloatArray? = null,
 )
 
 class UfldLaneRuntime(private val session: InferenceSession) {
@@ -143,7 +193,14 @@ class UfldLaneRuntime(private val session: InferenceSession) {
         require("logits" in session.outputNames) { "UFLD session must expose logits output" }
     }
 
-    fun run(bitmap: Bitmap, crop: Rect, rotationDegrees: Int): UfldLaneInferenceResult {
+    fun run(
+        bitmap: Bitmap,
+        crop: Rect,
+        rotationDegrees: Int,
+        resizeMode: BenchResizeMode = BenchResizeMode.ANDROID,
+        decodeMode: UfldDecodeMode = UfldDecodeMode.Full,
+        dumpLogits: Boolean = false,
+    ): UfldLaneInferenceResult {
         val preprocessStarted = System.nanoTime()
         val cropped = Bitmap.createBitmap(bitmap, crop.left, crop.top, crop.width(), crop.height())
         val rotated = if (rotationDegrees == 0) {
@@ -159,17 +216,29 @@ class UfldLaneRuntime(private val session: InferenceSession) {
                 true,
             )
         }
-        val resized = Bitmap.createScaledBitmap(rotated, MODEL_WIDTH, MODEL_HEIGHT, true)
-        val pixels = IntArray(MODEL_WIDTH * MODEL_HEIGHT)
-        resized.getPixels(pixels, 0, MODEL_WIDTH, 0, 0, MODEL_WIDTH, MODEL_HEIGHT)
         val floats = FloatArray(3 * MODEL_WIDTH * MODEL_HEIGHT)
-        for (index in pixels.indices) {
-            val pixel = pixels[index]
-            floats[index] = (((pixel shr 16) and 0xff) / 255.0f - MEAN[0]) / STD[0]
-            floats[MODEL_WIDTH * MODEL_HEIGHT + index] = (((pixel shr 8) and 0xff) / 255.0f - MEAN[1]) / STD[1]
-            floats[2 * MODEL_WIDTH * MODEL_HEIGHT + index] = ((pixel and 0xff) / 255.0f - MEAN[2]) / STD[2]
+        when (resizeMode) {
+            BenchResizeMode.ANDROID -> {
+                val resized = Bitmap.createScaledBitmap(rotated, MODEL_WIDTH, MODEL_HEIGHT, true)
+                val pixels = IntArray(MODEL_WIDTH * MODEL_HEIGHT)
+                resized.getPixels(pixels, 0, MODEL_WIDTH, 0, 0, MODEL_WIDTH, MODEL_HEIGHT)
+                fillNormalized(floats, pixels)
+                if (resized !== rotated) resized.recycle()
+            }
+            BenchResizeMode.CV2 -> {
+                val src = IntArray(rotated.width * rotated.height)
+                rotated.getPixels(src, 0, rotated.width, 0, 0, rotated.width, rotated.height)
+                val rgb = Cv2BilinearResize.resizeArgbToRgbFloat(
+                    src, rotated.width, rotated.height, MODEL_WIDTH, MODEL_HEIGHT,
+                )
+                val plane = MODEL_WIDTH * MODEL_HEIGHT
+                for (i in 0 until plane) {
+                    floats[i] = (rgb[i * 3] / 255.0f - MEAN[0]) / STD[0]
+                    floats[plane + i] = (rgb[i * 3 + 1] / 255.0f - MEAN[1]) / STD[1]
+                    floats[2 * plane + i] = (rgb[i * 3 + 2] / 255.0f - MEAN[2]) / STD[2]
+                }
+            }
         }
-        if (resized !== rotated) resized.recycle()
         if (rotated !== cropped) rotated.recycle()
         if (cropped !== bitmap) cropped.recycle()
         val preprocessMs = (System.nanoTime() - preprocessStarted) / 1_000_000.0
@@ -201,13 +270,24 @@ class UfldLaneRuntime(private val session: InferenceSession) {
             modelWidth = MODEL_WIDTH,
             modelHeight = MODEL_HEIGHT,
         )
-        val lanes = UfldLaneDecoder.decode(logits, geometry)
+        val lanes = UfldLaneDecoder.decode(logits, geometry, decodeMode)
         return UfldLaneInferenceResult(
             lanes,
             preprocessMs,
             inferenceMs,
             (System.nanoTime() - postprocessStarted) / 1_000_000.0,
+            logits = if (dumpLogits) logits else null,
+            inputTensor = if (dumpLogits) floats else null,
         )
+    }
+
+    private fun fillNormalized(floats: FloatArray, pixels: IntArray) {
+        for (index in pixels.indices) {
+            val pixel = pixels[index]
+            floats[index] = (((pixel shr 16) and 0xff) / 255.0f - MEAN[0]) / STD[0]
+            floats[MODEL_WIDTH * MODEL_HEIGHT + index] = (((pixel shr 8) and 0xff) / 255.0f - MEAN[1]) / STD[1]
+            floats[2 * MODEL_WIDTH * MODEL_HEIGHT + index] = ((pixel and 0xff) / 255.0f - MEAN[2]) / STD[2]
+        }
     }
 
     private companion object {
