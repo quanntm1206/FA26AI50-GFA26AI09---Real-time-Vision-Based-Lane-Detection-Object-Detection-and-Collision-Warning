@@ -1,6 +1,6 @@
 # Bản đồ nhánh GitHub FA26AI71
 
-Repo: `quanntm1206/FA26AI71-vision-adas`. So với: `origin/object/d4-20261020-base`. Sinh bằng `scripts/tidy/build_branch_map.py`.
+Repo: `quanntm1206/FA26AI71-vision-adas`. So với: `origin/release/fa26ai71-20261104`. Sinh bằng `scripts/tidy/build_branch_map.py`.
 
 Agent: đọc file này trước khi tìm nhánh hoặc file cũ. Không commit trực tiếp vào tag `archive/*`.
 
@@ -41,52 +41,594 @@ git log --all --full-history -- <đường dẫn file>             # tìm file �
 | `exp/ttc-proof-afk-bundle` | `đã xoá, còn tag` | `archive/exp/ttc-proof-afk-bundle` | `b544cfad` | 2026-10-18 | chore(afk): bundle RTX4060 AFK results — real TTC A0-A5, P2 selection, Lily r2 |
 | `feature/adas-proto-android` | `đã xoá, còn tag` | `archive/feature/adas-proto-android` | `101a6022` | 2026-10-16 | proto bench: lane_precision extra (fp32/int8 CLRNet) for on-device int8 latency; unit tests |
 | `feature/adas-prototype-v1` | `đã xoá, còn tag` | `archive/feature/adas-prototype-v1` | `f4332e73` | 2026-10-15 | live_server: lane-event ego indices from the current frame's lanes |
-| `khang/pipeline-handoff-20261007` | `khang/pipeline-handoff-20261007` | `archive/khang/pipeline-handoff-20261007` | `d8754c16` | 2026-10-11 | Merge branch 'object/machines-light-medium-heavy-20261003' into khang/pipeline-handoff-20261007 |
-| `khang/prototype-pipeline-v1` | `khang/prototype-pipeline-v1` | `archive/khang/prototype-pipeline-v1` | `d2a04378` | 2026-10-11 | docs(khang): prototype pipeline v1 handoff + full pipeline report; khang/ fusion hook adapter |
+| `khang/pipeline-handoff-20261007` | `pipeline/feat-khang-handoff` | `archive/khang/pipeline-handoff-20261007` | `d8754c16` | 2026-10-11 | Merge branch 'object/machines-light-medium-heavy-20261003' into khang/pipeline-handoff-20261007 |
+| `khang/prototype-pipeline-v1` | `pipeline/feat-khang-prototype-v1` | `archive/khang/prototype-pipeline-v1` | `d2a04378` | 2026-10-11 | docs(khang): prototype pipeline v1 handoff + full pipeline report; khang/ fusion hook adapter |
 | `lane/rv3-h4v2` | `đã xoá, còn tag` | `archive/lane/rv3-h4v2` | `6f82fa6c` | 2026-10-14 | fix(lane): H4 v2 probe - carla Transform composition, --min-yaw-deg; lightweight async probe + snapshot; Town06 curves have no road mesh (11/11) |
-| `lane/task2-repro-20261025` | `lane/task2-repro-20261025` | `archive/lane/task2-repro-20261025` | `5d9c0ad8` | 2026-10-28 | docs(lane): reference list for the Task 2 lane report (22 entries, sources verified 2026-10-28) |
+| `lane/task2-repro-20261025` | `lane/exp-task2-repro` | `archive/lane/task2-repro-20261025` | `5d9c0ad8` | 2026-10-28 | docs(lane): reference list for the Task 2 lane report (22 entries, sources verified 2026-10-28) |
 | `lane/validation-v1` | `đã xoá, còn tag` | `archive/lane/validation-v1` | `964df352` | 2026-10-14 | ufld_decode_select: own copy of the validation v1 lane matcher (package clash), path fallback |
 | `main` | `main` | `archive/main` | `fcd3b5df` | 2026-09-21 | chore: initialize ADAS research workspace |
-| `object/d4-20261020-base` | `object/d4-20261020-base` | `archive/object/d4-20261020-base` | `80436919` | 2026-10-31 | W2: pre-register R5 (5-class fine-tune) in the R2 slot |
+| `object/d4-20261020-base` | `object/dev-d4-base` | `archive/object/d4-20261020-base` | `80436919` | 2026-10-31 | W2: pre-register R5 (5-class fine-tune) in the R2 slot |
 | `object/d4-20261020-m1-quan-foldA` | `đã xoá, còn tag` | `archive/object/d4-20261020-m1-quan-foldA` | `37b7f285` | 2026-10-22 | Merge branch 'object/d4-20261020-base' into object/d4-20261020-m1-quan-foldA |
 | `object/d4-20261020-m2-friend-foldB` | `đã xoá, còn tag` | `archive/object/d4-20261020-m2-friend-foldB` | `81ccfde2` | 2026-10-22 | Merge branch 'object/d4-20261020-base' into object/d4-20261020-m2-friend-foldB |
 | `object/d420261022-m2-friend-foldB` | `đã xoá, còn tag` | `archive/object/d420261022-m2-friend-foldB` | `8783fbe0` | 2026-10-22 | D4 fold B results (m2_friend, 2026-10-22): result.json, results.csv, smoke, gzipped logs |
 | `object/e1-truck-prior-20261022` | `đã xoá, còn tag` | `archive/object/e1-truck-prior-20261022` | `6667ae82` | 2026-10-22 | Add the E1 truck-prior study so merged vs split size priors can be scored offline. |
-| `object/e5-phone-students` | `object/e5-phone-students` | `archive/object/e5-phone-students` | `174645fe` | 2026-10-30 | object: E5 phone students pipeline (nano detectors + CLRNet 640x256): preflight/lock/smoke/train/val/ONNX/TFLite fp16/overlap/package + lane anchor/train/val/export |
-| `object/machine-1-light-yolov10s` | `object/machine-1-light-yolov10s` | `archive/object/machine-1-light-yolov10s` | `e0d16f08` | 2026-10-17 | Merge branch 'object/machines-light-medium-heavy-20261003' into object/machine-1-light-yolov10s |
-| `object/machine-2-medium-yolo11s` | `object/machine-2-medium-yolo11s` | `archive/object/machine-2-medium-yolo11s` | `c1fc9620` | 2026-10-17 | Merge branch 'object/machines-light-medium-heavy-20261003' into object/machine-2-medium-yolo11s |
-| `object/machine-3-heavy-yolov8s` | `object/machine-3-heavy-yolov8s` | `archive/object/machine-3-heavy-yolov8s` | `7d0be9cc` | 2026-10-17 | Merge branch 'object/machines-light-medium-heavy-20261003' into object/machine-3-heavy-yolov8s |
-| `object/machines-light-medium-heavy-20261003` | `object/machines-light-medium-heavy-20261003` | `archive/object/machines-light-medium-heavy-20261003` | `5e5601fc` | 2026-10-20 | fix(a73-eval): score merges clusters judged as the same object (same true class, IoU>=0.5; --dedup-iou) so a model's double detection from class-wise NMS earns one TP, not two |
+| `object/e5-phone-students` | `object/exp-e5-phone-students` | `archive/object/e5-phone-students` | `174645fe` | 2026-10-30 | object: E5 phone students pipeline (nano detectors + CLRNet 640x256): preflight/lock/smoke/train/val/ONNX/TFLite fp16/overlap/package + lane anchor/train/val/export |
+| `object/machine-1-light-yolov10s` | `object/train-m1-yolov10s` | `archive/object/machine-1-light-yolov10s` | `e0d16f08` | 2026-10-17 | Merge branch 'object/machines-light-medium-heavy-20261003' into object/machine-1-light-yolov10s |
+| `object/machine-2-medium-yolo11s` | `object/train-m2-yolo11s` | `archive/object/machine-2-medium-yolo11s` | `c1fc9620` | 2026-10-17 | Merge branch 'object/machines-light-medium-heavy-20261003' into object/machine-2-medium-yolo11s |
+| `object/machine-3-heavy-yolov8s` | `object/train-m3-yolov8s` | `archive/object/machine-3-heavy-yolov8s` | `7d0be9cc` | 2026-10-17 | Merge branch 'object/machines-light-medium-heavy-20261003' into object/machine-3-heavy-yolov8s |
+| `object/machines-light-medium-heavy-20261003` | `object/dev-machines-root` | `archive/object/machines-light-medium-heavy-20261003` | `5e5601fc` | 2026-10-20 | fix(a73-eval): score merges clusters judged as the same object (same true class, IoU>=0.5; --dedup-iou) so a model's double detection from class-wise NMS earns one TP, not two |
 | `quan/metric3d-baseline` | `đã xoá, còn tag` | `archive/quan/metric3d-baseline` | `bcf79489` | 2026-10-12 | feat(geodepth): Depth baseline 2 - Metric3D v2 ViT-S scored like the DAv2 box-median baseline |
 | `quan/rv2-lane-object-20261002` | `quan/rv2-lane-object-20261002` | `archive/quan/rv2-lane-object-20261002` | `2d40bb6d` | 2026-10-02 | feat(lane): pre-registered predictor v2 (tracked far-field) -> fresh Town05 road9/20 one-shot NO-GO; decision co_goal_decision_20261002 |
 
 ## File đã chuyển bằng git mv
 
-Chưa có.
+- `docs/reports/2026-10-02-lane-rv2-object-rv2-status.md` → `docs/reports/status/2026-10-02-lane-rv2-object-rv2-status.md`
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Lane/.gitattributes` → `docs/reports/task2/Task2_Lane/.gitattributes`
+- `docs/reports/Task2_Lane/Bao_cao_Lane_Task2_FA26AI71.md` → `docs/reports/task2/Task2_Lane/Bao_cao_Lane_Task2_FA26AI71.md`
+- `docs/reports/Task2_Lane/README.md` → `docs/reports/task2/Task2_Lane/README.md`
+- `docs/reports/Task2_Lane/REFERENCES_LANE.md` → `docs/reports/task2/Task2_Lane/REFERENCES_LANE.md`
+- `docs/reports/Task2_Lane/analysis/bdd_near_dup.json` → `docs/reports/task2/Task2_Lane/analysis/bdd_near_dup.json`
+- `docs/reports/Task2_Lane/analysis/bdd_near_dup.py` → `docs/reports/task2/Task2_Lane/analysis/bdd_near_dup.py`
+- `docs/reports/Task2_Lane/analysis/carla_event_f1.json` → `docs/reports/task2/Task2_Lane/analysis/carla_event_f1.json`
+- `docs/reports/Task2_Lane/analysis/carla_event_f1.py` → `docs/reports/task2/Task2_Lane/analysis/carla_event_f1.py`
+- `docs/reports/Task2_Lane/analysis/carla_map_ci.json` → `docs/reports/task2/Task2_Lane/analysis/carla_map_ci.json`
+- `docs/reports/Task2_Lane/analysis/carla_map_ci.py` → `docs/reports/task2/Task2_Lane/analysis/carla_map_ci.py`
+- `docs/reports/Task2_Lane/analysis/culane_near_dup.json` → `docs/reports/task2/Task2_Lane/analysis/culane_near_dup.json`
+- `docs/reports/Task2_Lane/analysis/culane_near_dup.py` → `docs/reports/task2/Task2_Lane/analysis/culane_near_dup.py`
+- `docs/reports/Task2_Lane/analysis/culane_near_dup_verify.json` → `docs/reports/task2/Task2_Lane/analysis/culane_near_dup_verify.json`
+- `docs/reports/Task2_Lane/analysis/culane_near_dup_verify.py` → `docs/reports/task2/Task2_Lane/analysis/culane_near_dup_verify.py`
+- `docs/reports/Task2_Lane/analysis/fill_lane_seeds.py` → `docs/reports/task2/Task2_Lane/analysis/fill_lane_seeds.py`
+- `docs/reports/Task2_Lane/analysis/lane_failure_examples.json` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_examples.json`
+- `docs/reports/Task2_Lane/analysis/lane_failure_examples.png` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_examples.png`
+- `docs/reports/Task2_Lane/analysis/lane_failure_examples.py` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_examples.py`
+- `docs/reports/Task2_Lane/analysis/lane_failure_groups.json` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_groups.json`
+- `docs/reports/Task2_Lane/analysis/lane_failure_groups.png` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_groups.png`
+- `docs/reports/Task2_Lane/analysis/lane_failure_groups.py` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_groups.py`
+- `docs/reports/Task2_Lane/analysis/lane_imbalance_before_after.json` → `docs/reports/task2/Task2_Lane/analysis/lane_imbalance_before_after.json`
+- `docs/reports/Task2_Lane/analysis/lane_imbalance_before_after.png` → `docs/reports/task2/Task2_Lane/analysis/lane_imbalance_before_after.png`
+- `docs/reports/Task2_Lane/analysis/lane_imbalance_before_after.py` → `docs/reports/task2/Task2_Lane/analysis/lane_imbalance_before_after.py`
+- `docs/reports/Task2_Lane/analysis/lane_loss_curves.json` → `docs/reports/task2/Task2_Lane/analysis/lane_loss_curves.json`
+- `docs/reports/Task2_Lane/analysis/lane_loss_curves.png` → `docs/reports/task2/Task2_Lane/analysis/lane_loss_curves.png`
+- `docs/reports/Task2_Lane/analysis/lane_loss_curves.py` → `docs/reports/task2/Task2_Lane/analysis/lane_loss_curves.py`
+- `docs/reports/Task2_Lane/analysis/lane_seed_results.json` → `docs/reports/task2/Task2_Lane/analysis/lane_seed_results.json`
+- `docs/reports/Task2_Lane/analysis/md_to_docx.py` → `docs/reports/task2/Task2_Lane/analysis/md_to_docx.py`
+- `docs/reports/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Lane/h3v2_scoring/decision_h3v2_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/decision_h3v2_v1.json`
+- `docs/reports/Task2_Lane/h3v2_scoring/h3v2_protocol_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/h3v2_protocol_v1.json`
+- `docs/reports/Task2_Lane/h3v2_scoring/stage1_geometry.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/stage1_geometry.py`
+- `docs/reports/Task2_Lane/h3v2_scoring/stage2_score.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/stage2_score.py`
+- `docs/reports/Task2_Lane/posthoc_c14_a73/c14_h3v2_posthoc_v1.json` → `docs/reports/task2/Task2_Lane/posthoc_c14_a73/c14_h3v2_posthoc_v1.json`
+- `docs/reports/Task2_Lane/posthoc_c14_a73/run.log` → `docs/reports/task2/Task2_Lane/posthoc_c14_a73/run.log`
+- `docs/reports/Task2_Lane/posthoc_c14_a73/score_c14_h3v2.py` → `docs/reports/task2/Task2_Lane/posthoc_c14_a73/score_c14_h3v2.py`
+- `docs/reports/Task2_Lane/posthoc_c16u_a73/c16u_h3v2_posthoc_v1.json` → `docs/reports/task2/Task2_Lane/posthoc_c16u_a73/c16u_h3v2_posthoc_v1.json`
+- `docs/reports/Task2_Lane/posthoc_c16u_a73/run.log` → `docs/reports/task2/Task2_Lane/posthoc_c16u_a73/run.log`
+- `docs/reports/Task2_Lane/posthoc_c16u_a73/score_c16u_h3v2.py` → `docs/reports/task2/Task2_Lane/posthoc_c16u_a73/score_c16u_h3v2.py`
+- `docs/reports/Task2_Lane/provenance/collect_lane_provenance.py` → `docs/reports/task2/Task2_Lane/provenance/collect_lane_provenance.py`
+- `docs/reports/Task2_Lane/provenance/configs/clrnet_confirm_seed17/config.py` → `docs/reports/task2/Task2_Lane/provenance/configs/clrnet_confirm_seed17/config.py`
+- `docs/reports/Task2_Lane/provenance/configs/clrnet_confirm_seed29/config.py` → `docs/reports/task2/Task2_Lane/provenance/configs/clrnet_confirm_seed29/config.py`
+- `docs/reports/Task2_Lane/provenance/configs/clrnet_confirm_seed43/config.py` → `docs/reports/task2/Task2_Lane/provenance/configs/clrnet_confirm_seed43/config.py`
+- `docs/reports/Task2_Lane/provenance/configs/laneatt_confirm_seed29/laneatt_culane_resnet18.yml` → `docs/reports/task2/Task2_Lane/provenance/configs/laneatt_confirm_seed29/laneatt_culane_resnet18.yml`
+- `docs/reports/Task2_Lane/provenance/configs/laneatt_confirm_seed43/laneatt_culane_resnet18.yml` → `docs/reports/task2/Task2_Lane/provenance/configs/laneatt_confirm_seed43/laneatt_culane_resnet18.yml`
+- `docs/reports/Task2_Lane/provenance/configs/laneatt_screen_seed17/config.yaml` → `docs/reports/task2/Task2_Lane/provenance/configs/laneatt_screen_seed17/config.yaml`
+- `docs/reports/Task2_Lane/provenance/configs/ufld_confirm_seed29/culane.py` → `docs/reports/task2/Task2_Lane/provenance/configs/ufld_confirm_seed29/culane.py`
+- `docs/reports/Task2_Lane/provenance/configs/ufld_confirm_seed43/culane.py` → `docs/reports/task2/Task2_Lane/provenance/configs/ufld_confirm_seed43/culane.py`
+- `docs/reports/Task2_Lane/provenance/configs/ufld_screen_seed17/culane.py` → `docs/reports/task2/Task2_Lane/provenance/configs/ufld_screen_seed17/culane.py`
+- `docs/reports/Task2_Lane/provenance/lane_run_provenance.json` → `docs/reports/task2/Task2_Lane/provenance/lane_run_provenance.json`
+- `docs/reports/Task2_Lane/provenance/lane_run_provenance.md` → `docs/reports/task2/Task2_Lane/provenance/lane_run_provenance.md`
+- `docs/reports/Task2_Lane/train_scripts/lane_pipeline.sh` → `docs/reports/task2/Task2_Lane/train_scripts/lane_pipeline.sh`
+- `docs/reports/Task2_Lane/train_scripts/lane_test_seeds.sh` → `docs/reports/task2/Task2_Lane/train_scripts/lane_test_seeds.sh`
+- `docs/reports/Task2_Lane/train_scripts/ufld_prune.py` → `docs/reports/task2/Task2_Lane/train_scripts/ufld_prune.py`
+- `docs/reports/Task2_Lane/train_scripts/ufld_seed.sh` → `docs/reports/task2/Task2_Lane/train_scripts/ufld_seed.sh`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d2_phone_t60s.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d2_phone_t60s.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d3_carla_dashboard.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d3_carla_dashboard.jpg`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d4_pc_lane_change_right.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d4_pc_lane_change_right.jpg`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d4_pc_violation_solid_left.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d4_pc_violation_solid_left.jpg`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d4_phone_crossing_left.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d4_phone_crossing_left.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/int01_4060_gpu_diag.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int01_4060_gpu_diag.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int01_4060_gpu_diag_smi.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int01_4060_gpu_diag_smi.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/int01_a73_30fps_4060.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int01_a73_30fps_4060.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int01_a73_30fps_pc.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int01_a73_30fps_pc.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/analyse_b5.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/analyse_b5.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/b5_a73_latency_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/b5_a73_latency_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/b5_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/b5_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency_interleaved_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency_interleaved_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency_v3.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/cpu_latency_v3.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/decision_int8_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/decision_int8_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/diag_out.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/diag_out.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/int8_clrnet_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/int8_clrnet_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/int8_clrnet_protocol_v1_amendment_1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/int8_clrnet_protocol_v1_amendment_1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/int8_clrnet_protocol_v1_amendment_2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/int8_clrnet_protocol_v1_amendment_2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/int8_clrnet_protocol_v1_amendment_3.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/int8_clrnet_protocol_v1_amendment_3.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/int8_selection_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/int8_selection_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/int8_selection_v3.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/int8_selection_v3.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/int8_clrnet/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/int8_clrnet/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/kappa_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/kappa_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/labels/h3v2_claude_prelabels.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/labels/h3v2_claude_prelabels.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/labels/h3v2_labels_final.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/labels/h3v2_labels_final.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/labels/le_silver_labels.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/labels/le_silver_labels.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/labels/le_user_spotcheck.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/labels/le_user_spotcheck.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/g5_parity_before_after.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/g5_parity_before_after.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/gates_g1_g4.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/gates_g1_g4.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/lane_events_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/lane_events_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/make_charts.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/make_charts.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/metrics_test_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/metrics_test_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/parity_20261004_094055.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/parity_20261004_094055.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/parity_20261004_132657.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/parity_20261004_132657.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/parity_v2_20261004_094055.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/parity_v2_20261004_094055.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/parity_v2_20261004_132657.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/parity_v2_20261004_132657.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/per_session_counts.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/per_session_counts.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/silver_relabel_log.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/silver_relabel_log.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/summary.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/summary.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/lane_events/user_spotcheck.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/lane_events/user_spotcheck.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/gpu_clocks_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/gpu_clocks_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_pytorch_balanced.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_pytorch_balanced.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_pytorch_bestperf.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_pytorch_bestperf.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_tensorrt_fp16.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_tensorrt_fp16.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rt01_deploy_960.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rt01_deploy_960.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rt01_power_modes.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rt01_power_modes.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/trt_parity.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/trt_parity.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/model_sizes_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/model_sizes_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/p1_detector/bootstrap_detectors.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/p1_detector/bootstrap_detectors.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/p1_detector/bootstrap_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/p1_detector/bootstrap_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/phone_vs_pc.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/phone_vs_pc.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/pipeline/kitti_tracking.yaml` → `docs/reports/task2/Task2_Report_charts/ch5_assets/pipeline/kitti_tracking.yaml`
+- `docs/reports/Task2_Report_charts/ch5_assets/pipeline_modules.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/pipeline_modules.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/protocol_timeline_20261016.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/protocol_timeline_20261016.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/protocol_timeline_extra_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/protocol_timeline_extra_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/protocol_timeline_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/protocol_timeline_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/a73_test_extract.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/a73_test_extract.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/brake_calib_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/brake_calib_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/brake_check.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/brake_check.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_brake_calib_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_brake_calib_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_closed_loop_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_closed_loop_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_dev_highway_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_dev_highway_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_dev_ped_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_dev_ped_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_fa_test_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_fa_test_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_predict.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_predict.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_runtime.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_runtime.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_runtime_test.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_runtime_test.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_score.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_score.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_score_v2.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_score_v2.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_smoke_highway_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_smoke_highway_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_smoke_ped_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_smoke_ped_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_summary.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_test_highway_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_test_highway_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/crash_test_ped_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_test_ped_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/determinism_check.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/determinism_check.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/determinism_hw_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/determinism_hw_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/dev_select.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/dev_select.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/dev_select_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/dev_select_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/dev_select_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/dev_select_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/diag_ped.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/diag_ped.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/diag_ped_v1.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/diag_ped_v1.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/fa_test_score.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/fa_test_score.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/fa_test_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/fa_test_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/labels_test_a73.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/labels_test_a73.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/labels_test_make.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/labels_test_make.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/make_protocols.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/make_protocols.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/make_sched.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/make_sched.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/make_sched2.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/make_sched2.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/onsets_test_a73.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/onsets_test_a73.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/pass2_chain.ps1` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/pass2_chain.ps1`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/probe_urban.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/probe_urban.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/probe_urban_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/probe_urban_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score2_dev_highway_b0.4.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score2_dev_highway_b0.4.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score2_dev_highway_b1.0.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score2_dev_highway_b1.0.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score2_dev_ped_b0.4.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score2_dev_ped_b0.4.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score2_dev_ped_b1.0.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score2_dev_ped_b1.0.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score2_test_highway_b0.4.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score2_test_highway_b0.4.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score2_test_highway_b1.0.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score2_test_highway_b1.0.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score2_test_ped_b0.4.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score2_test_ped_b0.4.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score2_test_ped_b1.0.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score2_test_ped_b1.0.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score_dev_highway_b0.4.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score_dev_highway_b0.4.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score_dev_highway_b1.0.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score_dev_highway_b1.0.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score_dev_ped_b0.4.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score_dev_ped_b0.4.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score_dev_ped_b1.0.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score_dev_ped_b1.0.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score_test_highway_b0.4.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score_test_highway_b0.4.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score_test_highway_b1.0.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score_test_highway_b1.0.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score_test_ped_b0.4.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score_test_ped_b0.4.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/score_test_ped_b1.0.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/score_test_ped_b1.0.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/test_chain.ps1` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/test_chain.ps1`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_crash/warn_times.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/warn_times.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/dev_lead_coverage.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/dev_lead_coverage.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/dev_lead_coverage_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/dev_lead_coverage_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/labels_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/labels_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/labels_v2_make.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/labels_v2_make.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/onsets.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/onsets.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/onsets_fcwa73v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/onsets_fcwa73v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/onsets_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/onsets_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/protocol_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/protocol_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/run.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/run.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/run_v2.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/run_v2.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/sanity.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/sanity.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/sanity_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/sanity_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_a73/tiles.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_a73/tiles.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_gate/fa_two_defs.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_gate/fa_two_defs.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_gate/fa_two_defs_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_gate/fa_two_defs_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_gate/gate_grid.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_gate/gate_grid.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_gate/gate_grid_dev_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_gate/gate_grid_dev_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_gate/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_gate/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_gate/protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_gate/protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_klt/klt_dev_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_klt/klt_dev_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_klt/klt_ttc_dev.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_klt/klt_ttc_dev.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_klt/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_klt/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_lead/lead_grid.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_lead/lead_grid.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_lead/lead_grid_dev_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_lead/lead_grid_dev_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_lead/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_lead/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fcw_lead/protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fcw_lead/protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town03_ci_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town03_ci_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town03_metrics_FT1r4_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town03_metrics_FT1r4_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town07_ci_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town07_ci_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town07_metrics_FT1r4_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ft1r4_dev/town07_metrics_FT1r4_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fusion/fusion_ablation.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/fusion_ablation.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fusion/fusion_ablation_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/fusion_ablation_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fusion/fusion_intersection.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/fusion_intersection.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fusion/fusion_intersection_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/fusion_intersection_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fusion/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fusion/protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fusion/run.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/run.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_fusion/run_intersection.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/run_intersection.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/d1_ladder_results.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/d1_ladder_results.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/d1_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/d1_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_ablation.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_ablation.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_ablation_dev.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_ablation_dev.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_cost_4060.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_cost_4060.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_filtered.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_filtered.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W240.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W240.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W320.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W320.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W480.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_W480.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_protocol.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_dev_protocol.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_filtered_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_filtered_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_heldout_W240.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_heldout_W240.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_heldout_protocol.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_heldout_protocol.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_int01_runs.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_int01_runs.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_kitti.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_kitti.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_selection_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_selection_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmcpatch/gmc_scale_patch.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmcpatch/gmc_scale_patch.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/gmcpatch/sitecustomize.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmcpatch/sitecustomize.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/int01_abab.log` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/int01_abab.log`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/int01_laptop_abab.ps1` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/int01_laptop_abab.ps1`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/laptop_abab_gate.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/laptop_abab_gate.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/laptop_abab_gate_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/laptop_abab_gate_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/laptop_procs_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/laptop_procs_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab.log` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab.log`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab_attempt1_engine_load_fail.log` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab_attempt1_engine_load_fail.log`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab_gate_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab_gate_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_abab_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pc_procs_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/procs_eq_check.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/procs_eq_check.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/procs_eq_check_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/procs_eq_check_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pyspy_summary.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pyspy_summary.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/pyspy_summary_bytetrack.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/pyspy_summary_bytetrack.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/rgbfix_int01_runs.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/rgbfix_int01_runs.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/speedup_eq_check.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/speedup_eq_check.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/speedup_eq_check_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/speedup_eq_check_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/speedup_int01_machine_state.log` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/speedup_int01_machine_state.log`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/speedup_int01_runs.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/speedup_int01_runs.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/speedup_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/speedup_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_int01/tracker_cost_4060.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/tracker_cost_4060.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_phone_vs_pc/pc_deploy_on_phone_set.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_phone_vs_pc/pc_deploy_on_phone_set.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_phone_vs_pc/pc_deploy_on_phone_set_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_phone_vs_pc/pc_deploy_on_phone_set_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_phone_vs_pc/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_phone_vs_pc/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/capture_fa_v1_report.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/capture_fa_v1_report.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/capture_fcw_v1_report.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/capture_fcw_v1_report.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/capture_fcw_v2_report.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/capture_fcw_v2_report.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/carla_fa_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/carla_fa_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/carla_fcw_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/carla_fcw_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/carla_fcw_protocol_v2.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/carla_fcw_protocol_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/carla_unknown_share.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/carla_unknown_share.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/carla_unknown_share_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/carla_unknown_share_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fa_capture_chain.ps1` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fa_capture_chain.ps1`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fa_events.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fa_events.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fa_events.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fa_events.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fa_events_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fa_events_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fa_heldout_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fa_heldout_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fa_pipeline.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fa_pipeline.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fcw2_pipeline.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fcw2_pipeline.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fcw_drop_locate.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fcw_drop_locate.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fcw_pipeline.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fcw_pipeline.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fcw_runtime51.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fcw_runtime51.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fcw_runtime51_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fcw_runtime51_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fcw_runtime_check.sh` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fcw_runtime_check.sh`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fcw_runtime_check_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fcw_runtime_check_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fcw_warn_timing.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fcw_warn_timing.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/fcw_warn_timing_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/fcw_warn_timing_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/kitti_ttc_eval_v22_pkg10.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/kitti_ttc_eval_v22_pkg10.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/pre_run_lock_sha256.txt` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/pre_run_lock_sha256.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/probe_count.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/probe_count.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/probe_count_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/probe_count_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/scale_ttc.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/scale_ttc.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/scale_ttc_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/scale_ttc_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/scale_ttc_safegap_test.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/scale_ttc_safegap_test.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/scale_ttc_v6_dev.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/scale_ttc_v6_dev.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/score_ttc.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/score_ttc.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/spawn_compare_v1_v2.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/spawn_compare_v1_v2.jpg`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_extra.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_extra.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_extra_safegap.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_extra_safegap.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_extra_v6.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_extra_v6.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_fcw_fcw1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_fcw_fcw1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_fcw_safegap.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_fcw_safegap.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_fcw_v6.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_fcw_v6.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_fcw1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_fcw1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_safegap_test.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_safegap_test.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_selection_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_selection_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_v6_dev.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/ttc_v2_v6_dev.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_grid.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_grid.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_grid_dev_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_grid_dev_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_grid_test_fcw2_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_grid_test_fcw2_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_selection_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_selection_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_test_result_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_test_result_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v1/build_validation_report.py` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/build_validation_report.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v1/depth_range_absrel.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/depth_range_absrel.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v1/lane_culane_f1.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/lane_culane_f1.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v1/object_bdd_map.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/object_bdd_map.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v1/phone_parity.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/phone_parity.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v1/summary.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/summary.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v1/validation_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/validation_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v1/validation_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/validation_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/int8_accuracy_parity.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/int8_accuracy_parity.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/int8_accuracy_parity_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/int8_accuracy_parity_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/phone_vehicle_type_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/phone_vehicle_type_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/summary.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/summary.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/ufld_culane_test_local1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/ufld_culane_test_local1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/ufld_decode_protocol_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/ufld_decode_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/ufld_selection.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/ufld_selection.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/ufld_test_parity.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/ufld_test_parity.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/vtype_decision.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/vtype_decision.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/validation_v2/vtype_g4_parity.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/vtype_g4_parity.json`
+- `docs/reports/Task2_Report_charts/figures/.gitignore` → `docs/reports/task2/Task2_Report_charts/figures/.gitignore`
+- `docs/reports/Task2_Report_charts/figures/a_architecture.png` → `docs/reports/task2/Task2_Report_charts/figures/a_architecture.png`
+- `docs/reports/Task2_Report_charts/figures/b_flow.png` → `docs/reports/task2/Task2_Report_charts/figures/b_flow.png`
+- `docs/reports/Task2_Report_charts/figures/c5_a_proto_arch.png` → `docs/reports/task2/Task2_Report_charts/figures/c5_a_proto_arch.png`
+- `docs/reports/Task2_Report_charts/figures/c5_b_demo.png` → `docs/reports/task2/Task2_Report_charts/figures/c5_b_demo.png`
+- `docs/reports/Task2_Report_charts/figures/c5_c_val1.png` → `docs/reports/task2/Task2_Report_charts/figures/c5_c_val1.png`
+- `docs/reports/Task2_Report_charts/figures/c5_g_d4.png` → `docs/reports/task2/Task2_Report_charts/figures/c5_g_d4.png`
+- `docs/reports/Task2_Report_charts/figures/c5_h_phone_vs_pc.png` → `docs/reports/task2/Task2_Report_charts/figures/c5_h_phone_vs_pc.png`
+- `docs/reports/Task2_Report_charts/figures/c_culane.png` → `docs/reports/task2/Task2_Report_charts/figures/c_culane.png`
+- `docs/reports/Task2_Report_charts/figures/d_bdd.png` → `docs/reports/task2/Task2_Report_charts/figures/d_bdd.png`
+- `docs/reports/Task2_Report_charts/figures/e_kitti.png` → `docs/reports/task2/Task2_Report_charts/figures/e_kitti.png`
+- `docs/reports/Task2_Report_charts/figures/f_a73.png` → `docs/reports/task2/Task2_Report_charts/figures/f_a73.png`
+- `docs/reports/Task2_Report_charts/figures/g_imbalance.png` → `docs/reports/task2/Task2_Report_charts/figures/g_imbalance.png`
+- `docs/reports/Task2_Report_charts/figures/h_lane_paper.png` → `docs/reports/task2/Task2_Report_charts/figures/h_lane_paper.png`
+- `docs/reports/Task2_Report_charts/figures/i_lane_acclat.png` → `docs/reports/task2/Task2_Report_charts/figures/i_lane_acclat.png`
+- `docs/reports/Task2_Report_charts/figures/j_lane_scen.png` → `docs/reports/task2/Task2_Report_charts/figures/j_lane_scen.png`
+- `docs/reports/Task2_Report_charts/figures/k_lane_method.png` → `docs/reports/task2/Task2_Report_charts/figures/k_lane_method.png`
+- `docs/reports/Task2_Report_charts/figures/l_carla.png` → `docs/reports/task2/Task2_Report_charts/figures/l_carla.png`
+- `docs/reports/Task2_Report_charts/figures/m_marking_real.png` → `docs/reports/task2/Task2_Report_charts/figures/m_marking_real.png`
+- `docs/reports/Task2_Report_charts/figures/n_marking_curves.png` → `docs/reports/task2/Task2_Report_charts/figures/n_marking_curves.png`
+- `docs/reports/Task2_Report_charts/figures/o_det_map.png` → `docs/reports/task2/Task2_Report_charts/figures/o_det_map.png`
+- `docs/reports/Task2_Report_charts/figures/p_det_curves.png` → `docs/reports/task2/Task2_Report_charts/figures/p_det_curves.png`
+- `docs/reports/Task2_Report_charts/figures/q_det_versions.png` → `docs/reports/task2/Task2_Report_charts/figures/q_det_versions.png`
+- `docs/reports/Task2_Report_charts/figures/r_trackers.png` → `docs/reports/task2/Task2_Report_charts/figures/r_trackers.png`
+- `docs/reports/Task2_Report_charts/figures/s_latency_size.png` → `docs/reports/task2/Task2_Report_charts/figures/s_latency_size.png`
+- `docs/reports/Task2_Report_charts/figures/t_crash_closed_loop.png` → `docs/reports/task2/Task2_Report_charts/figures/t_crash_closed_loop.png`
+- `docs/reports/Task2_Report_charts/figures/t_depth.png` → `docs/reports/task2/Task2_Report_charts/figures/t_depth.png`
+- `docs/reports/Task2_Report_charts/figures/v_e2e.png` → `docs/reports/task2/Task2_Report_charts/figures/v_e2e.png`
+- `docs/reports/Task2_Report_charts/figures/x_fail03.png` → `docs/reports/task2/Task2_Report_charts/figures/x_fail03.png`
+- `docs/reports/Task2_Report_charts/make_report.py` → `docs/reports/task2/Task2_Report_charts/make_report.py`
+- `docs/reports/Task2_Report_charts/pytest_gates.txt` → `docs/reports/task2/Task2_Report_charts/pytest_gates.txt`
+- `docs/reports/Task2_Report_charts/t2_ch5.py` → `docs/reports/task2/Task2_Report_charts/t2_ch5.py`
+- `docs/reports/Task2_Report_charts/t2_data.py` → `docs/reports/task2/Task2_Report_charts/t2_data.py`
+- `docs/reports/Task2_Report_charts/t2_figs.py` → `docs/reports/task2/Task2_Report_charts/t2_figs.py`
+- `docs/reports/Task2_Report_charts/t2_kappa.py` → `docs/reports/task2/Task2_Report_charts/t2_kappa.py`
+- `docs/reports/Task2_Report_charts/t2_model_sizes.py` → `docs/reports/task2/Task2_Report_charts/t2_model_sizes.py`
+- `docs/reports/Task2_Report_charts/tools/a73_stats.py` → `docs/reports/task2/Task2_Report_charts/tools/a73_stats.py`
+- `docs/reports/Task2_Report_charts/tools/bdd_stats.py` → `docs/reports/task2/Task2_Report_charts/tools/bdd_stats.py`
+- `docs/reports/Task2_Report_charts/tools/integrity.py` → `docs/reports/task2/Task2_Report_charts/tools/integrity.py`
+- `docs/reports/Task2_Report_charts/tools/model_sizes.py` → `docs/reports/task2/Task2_Report_charts/tools/model_sizes.py`
+- `docs/reports/Task2_Review_Professor_20261016.md` → `docs/reports/task2/Task2_Review_Professor_20261016.md`
+- `docs/reports/Task2_Review_Professor_round2_20261016.md` → `docs/reports/task2/Task2_Review_Professor_round2_20261016.md`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/INVALID.txt` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/INVALID.txt`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/gpu.csv` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/gpu.csv`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/pip_freeze.txt` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/pip_freeze.txt`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/pretrained_weights.sha256` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/pretrained_weights.sha256`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/SUPERSEDED.txt` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/SUPERSEDED.txt`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v2_SUPERSEDED_partial/gpu.csv` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/gpu.csv`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/C_yolo11s_depth_pipeline.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/C_yolo11s_depth_pipeline.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/C_yolo11s_depth_pipeline.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/C_yolo11s_depth_pipeline.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/SUPERSEDED.txt` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/SUPERSEDED.txt`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/gpu.csv` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/gpu.csv`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/pip_freeze.txt` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/pip_freeze.txt`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/pretrained_weights.sha256` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/pretrained_weights.sha256`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/runner.sha256` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/runner.sha256`
 
 ## Chi tiết từng nhánh
 
 ### `cursor/d4-native-runner`
 
-1729 file giữ nguyên, 0 chuyển chỗ, 13 khác nội dung, 0 chỉ còn trong tag.
+1295 file giữ nguyên, 419 chuyển chỗ, 28 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 12, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 23, `(gốc)` 2, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `cursor/d4-vn-finetune`
 
-1725 file giữ nguyên, 0 chuyển chỗ, 14 khác nội dung, 0 chỉ còn trong tag.
+1294 file giữ nguyên, 419 chuyển chỗ, 26 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 11, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 20, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `cursor/drop-degenerate-boxes`
 
-1358 file giữ nguyên, 0 chuyển chỗ, 13 khác nội dung, 0 chỉ còn trong tag.
+1264 file giữ nguyên, 86 chuyển chỗ, 21 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 10, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 15, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `cursor/fcw-capture`
 
-1154 file giữ nguyên, 15 chuyển chỗ, 34 khác nội dung, 201 chỉ còn trong tag.
+1196 file giữ nguyên, 99 chuyển chỗ, 39 khác nội dung, 70 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
 - `configs/risk/carla_fa_probe_count_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/probe_count_v1.json`
@@ -102,22 +644,19 @@ Chuyển chỗ (tối đa 20):
 - `configs/risk/crash_smoke_ped_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_smoke_ped_v1.json`
 - `configs/risk/crash_test_highway_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_test_highway_v1.json`
 - `configs/risk/crash_test_ped_v1.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_test_ped_v1.json`
-- `tests/lane/rv2/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
-- `tests/lane/rv3/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 3, `scripts/risk` 2, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
-Chỉ còn trong tag, theo thư mục: `tests/risk` 45, `configs/risk` 34, `src/adas_baselines` 32, `scripts/risk` 23, `scripts/lane` 21, `tests/lane` 20
+Chỉ còn trong tag, theo thư mục: `configs/risk` 22, `tests/risk` 22, `docs/reports` 9, `docs/superpowers` 8, `scripts/risk` 7, `docs/plans` 2
 
-Danh sách (201 file chưa liệt kê ở nhánh trước):
-- `configs/risk/carla_adverse_weather_protocol_p4_v1.json`
-- `configs/risk/carla_range_coverage_protocol_p1_v1.json`
-- `configs/risk/carla_range_coverage_protocol_p1_v2.json`
-- `configs/risk/carla_safe_gap_protocol_v1.json`
-- `configs/risk/carla_safe_gap_protocol_v2.json`
-- `configs/risk/carla_safe_gap_protocol_v3.json`
-- `configs/risk/carla_safe_gap_protocol_v4.json`
-- `configs/risk/carla_safe_gap_protocol_v5.json`
+Danh sách (70 file chưa liệt kê ở nhánh trước):
 - `configs/risk/carla_safe_gap_protocol_v6.json`
 - `configs/risk/crash_v21_fa_town03.json`
 - `configs/risk/crash_v21_fa_town10hd.json`
@@ -140,17 +679,6 @@ Danh sách (201 file chưa liệt kê ở nhánh trước):
 - `configs/risk/crash_v2_test_ped_town02.json`
 - `configs/risk/crash_v2_test_ped_town05.json`
 - `configs/risk/dav2_input_size_protocol_v1.json`
-- `configs/risk/kitti_full_protocol_v1.json`
-- `configs/risk/kitti_safe_gap_protocol_v1.json`
-- `configs/risk/safe_gap_rule_v1.json`
-- `configs/risk/safe_gap_rule_v2.json`
-- `docs/lane/a73_drive_20261004.md`
-- `docs/lane/a73_drive_20261004_manual_review.csv`
-- `docs/lane/a73_phase2_exclusions.csv`
-- `docs/lane/a73_phase2_labeling_guide.md`
-- `docs/lane/a73_shoot_plan.md`
-- `docs/lane/rv2_results.md`
-- `docs/lane/rv3_status.md`
 - `docs/plans/2026-09-26-adas-week3-week10-execution.md`
 - `docs/plans/2026-10-02-lane-quan-simulator-demo-goal.md`
 - `docs/reports/README_CRASH_REPORT_PACKS.md`
@@ -170,102 +698,13 @@ Danh sách (201 file chưa liệt kê ở nhánh trước):
 - `docs/superpowers/specs/2026-09-15-assignment-bundles-design.md`
 - `docs/superpowers/specs/2026-09-20-lane-legal-machine-provisional-design.md`
 - `docs/superpowers/specs/2026-09-21-lane-dataset-drive-report-design.md`
-- `scripts/lane/a73_drive_report.py`
-- `scripts/lane/a73_eval.py`
-- `scripts/lane/a73_ingest.py`
-- `scripts/lane/a73_phase2_cvat.py`
-- `scripts/lane/a73_phase2_depth.py`
-- `scripts/lane/a73_phase2_objects.py`
-- `scripts/lane/a73_phase2_osm.py`
-- `scripts/lane/a73_phase2_pseudo.py`
-- `scripts/lane/a73_phase2_qc.py`
-- `scripts/lane/a73_phase2_split.py`
-- `scripts/lane/a73_phase2_stats.py`
-- `scripts/lane/a73_phase3_beep.py`
-- `scripts/lane/a73_phase3_consistency.py`
-- `scripts/lane/a73_phase3_cvat_import.py`
-- `scripts/lane/a73_phase3_review_pack.py`
-- `scripts/lane/a73_phase3_review_preflight.py`
-- `scripts/lane/phone_marking_export.py`
-- `scripts/lane/phone_pipeline_pc.py`
-- `scripts/lane/rv2_reproduce.py`
-- `scripts/lane/rv3_latency.py`
-- `scripts/lane/vendor_rv2.py`
-- `scripts/risk/a73_safe_gap.py`
-- `scripts/risk/a73_safe_gap_batch.py`
-- `scripts/risk/a73_speed_audit.py`
-- `scripts/risk/a73_speed_fusion_eval.py`
-- `scripts/risk/carla_adverse_braking.py`
-- `scripts/risk/carla_build_eval_input.py`
 - `scripts/risk/carla_determinism.py`
 - `scripts/risk/carla_fa_capture.py`
 - `scripts/risk/carla_fcw_capture.py`
-- `scripts/risk/carla_safe_gap_capture.py`
-- `scripts/risk/carla_safe_gap_eval.py`
-- `scripts/risk/carla_safe_gap_geometry.py`
 - `scripts/risk/carla_segment_probe.py`
 - `scripts/risk/carla_segment_pure.py`
-- `scripts/risk/carla_speed_fusion.py`
 - `scripts/risk/carla_validity_gate.py`
 - `scripts/risk/dav2_input_size_eval.py`
-- `scripts/risk/kitti_depth_lidar_eval.py`
-- `scripts/risk/kitti_full_eval.py`
-- `scripts/risk/kitti_range_eval.py`
-- `scripts/risk/kitti_safe_gap_eval.py`
-- `scripts/risk/p1_dev_grid_v2.py`
-- `scripts/risk/p1_metrics.py`
-- `src/adas_baselines/lane/rv2/MANIFEST.json`
-- `src/adas_baselines/lane/rv2/__init__.py`
-- `src/adas_baselines/lane/rv2/arms_score.py`
-- `src/adas_baselines/lane/rv2/arms_score_r2.py`
-- `src/adas_baselines/lane/rv2/arms_score_r4.py`
-- `src/adas_baselines/lane/rv2/bdd_marking.py`
-- `src/adas_baselines/lane/rv2/bdd_stream.py`
-- `src/adas_baselines/lane/rv2/boundary_geometry_v2.py`
-- `src/adas_baselines/lane/rv2/c10.py`
-- `src/adas_baselines/lane/rv2/c11.py`
-- `src/adas_baselines/lane/rv2/c12.py`
-- `src/adas_baselines/lane/rv2/c13.py`
-- `src/adas_baselines/lane/rv2/c14.py`
-- `src/adas_baselines/lane/rv2/capture_ch_r6.py`
-- `src/adas_baselines/lane/rv2/gt_marking_v5.py`
-- `src/adas_baselines/lane/rv2/label_ch_v6.py`
-- `src/adas_baselines/lane/rv2/marking_a_r4.py`
-- `src/adas_baselines/lane/rv2/marking_cnn_v5.py`
-- `src/adas_baselines/lane/rv2/marking_v5.py`
-- `src/adas_baselines/lane/rv2/oracle_audit_ch.py`
-- `src/adas_baselines/lane/rv2/paths.py`
-- `src/adas_baselines/lane/rv2/predictor_ch.py`
-- `src/adas_baselines/lane/rv2/screen_score_v1.py`
-- `src/adas_baselines/lane/rv3/__init__.py`
-- `src/adas_baselines/lane/rv3/bdd_range.py`
-- `src/adas_baselines/lane/rv3/c15.py`
-- `src/adas_baselines/lane/rv3/clrnet_decode.py`
-- `src/adas_baselines/lane/rv3/fast_marking.py`
-- `src/adas_baselines/lane/rv3/imbalance_ablation.py`
-- `src/adas_baselines/risk/__init__.py`
-- `src/adas_baselines/risk/safe_gap.py`
-- `src/adas_baselines/risk/speed_fusion.py`
-- `tests/lane/a73/test_a73_drive_report.py`
-- `tests/lane/a73/test_a73_eval.py`
-- `tests/lane/a73/test_a73_ingest.py`
-- `tests/lane/a73/test_a73_phase2_exports.py`
-- `tests/lane/a73/test_a73_phase2_qc.py`
-- `tests/lane/a73/test_a73_phase2_split.py`
-- `tests/lane/a73/test_a73_phase3_beep.py`
-- `tests/lane/a73/test_a73_phase3_consistency.py`
-- `tests/lane/a73/test_a73_phase3_cvat_import.py`
-- `tests/lane/a73/test_a73_phase3_osm.py`
-- `tests/lane/a73/test_a73_phase3_review_pack.py`
-- `tests/lane/a73/test_a73_phase3_review_preflight.py`
-- `tests/lane/rv2/conftest.py`
-- `tests/lane/rv2/test_bdd_marking.py`
-- `tests/lane/rv2/test_marking_v5.py`
-- `tests/lane/rv2/test_marking_v6.py`
-- `tests/lane/rv2/test_vendor_rv2.py`
-- `tests/lane/rv3/test_clrnet_decode.py`
-- `tests/lane/rv3/test_fast_marking.py`
-- `tests/lane/rv3/test_h3_modules.py`
 - `tests/risk/fixtures/crash_plan_fixture.json`
 - `tests/risk/fixtures/fcw_plan_golden/carla_fcw_protocol_v1.json`
 - `tests/risk/fixtures/fcw_plan_golden/carla_fcw_protocol_v2.json`
@@ -276,17 +715,6 @@ Danh sách (201 file chưa liệt kê ở nhánh trước):
 - `tests/risk/fixtures/fcw_plan_golden/crash_smoke_ped_v1.json`
 - `tests/risk/fixtures/fcw_plan_golden/crash_test_highway_v1.json`
 - `tests/risk/fixtures/fcw_plan_golden/crash_test_ped_v1.json`
-- `tests/risk/fixtures/sample_corridor_frames.jsonl`
-- `tests/risk/fixtures/sample_lane_frames.jsonl`
-- `tests/risk/fixtures/sample_lane_ground.jsonl`
-- `tests/risk/fixtures/sample_track_frames.jsonl`
-- `tests/risk/fixtures/sample_track_range_risk.jsonl`
-- `tests/risk/test_a73_safe_gap.py`
-- `tests/risk/test_a73_safe_gap_batch.py`
-- `tests/risk/test_a73_speed_audit.py`
-- `tests/risk/test_a73_speed_fusion_eval.py`
-- `tests/risk/test_carla_adverse_braking.py`
-- `tests/risk/test_carla_build_eval_input.py`
 - `tests/risk/test_carla_capture_v6_plan.py`
 - `tests/risk/test_carla_determinism.py`
 - `tests/risk/test_carla_fa_plan.py`
@@ -294,66 +722,155 @@ Danh sách (201 file chưa liệt kê ở nhánh trước):
 - `tests/risk/test_carla_fcw_plan.py`
 - `tests/risk/test_carla_fcw_pure_pursuit.py`
 - `tests/risk/test_carla_fcw_stanley.py`
-- `tests/risk/test_carla_safe_gap_capture_import.py`
-- `tests/risk/test_carla_safe_gap_eval.py`
-- `tests/risk/test_carla_safe_gap_geometry.py`
 - `tests/risk/test_carla_segment_probe.py`
-- `tests/risk/test_carla_speed_fusion.py`
 - `tests/risk/test_carla_validity_gate.py`
 - `tests/risk/test_cv_scale_hold.py`
 - `tests/risk/test_dav2_input_size_eval.py`
 - `tests/risk/test_ego_brake_disables_cv.py`
-- `tests/risk/test_kitti_depth_lidar_eval.py`
-- `tests/risk/test_kitti_full_eval.py`
-- `tests/risk/test_kitti_range_eval.py`
-- `tests/risk/test_kitti_safe_gap_eval.py`
-- `tests/risk/test_lead_hold.py`
-- `tests/risk/test_safe_gap.py`
-- `tests/risk/test_safe_gap_image_lane.py`
-- `tests/risk/test_speed_fusion.py`
 
 ### `cursor/fcw-corridor-lead`
 
-1590 file giữ nguyên, 0 chuyển chỗ, 13 khác nội dung, 0 chỉ còn trong tag.
+1281 file giữ nguyên, 299 chuyển chỗ, 23 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `docs/reports` 6, `Phân chia/Integration_Triet_Khang` 4, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d2_phone_t60s.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d2_phone_t60s.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d3_carla_dashboard.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d3_carla_dashboard.jpg`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d4_pc_lane_change_right.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d4_pc_lane_change_right.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 11, `docs/reports` 7, `(gốc)` 3, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `cursor/fcw-runtime`
 
-1587 file giữ nguyên, 0 chuyển chỗ, 16 khác nội dung, 0 chỉ còn trong tag.
+1278 file giữ nguyên, 299 chuyển chỗ, 26 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 7, `docs/reports` 6, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d2_phone_t60s.png` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d2_phone_t60s.png`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d3_carla_dashboard.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d3_carla_dashboard.jpg`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d4_pc_lane_change_right.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d4_pc_lane_change_right.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 14, `docs/reports` 7, `(gốc)` 3, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `cursor/lane-runtime`
 
-1353 file giữ nguyên, 0 chuyển chỗ, 18 khác nội dung, 0 chỉ còn trong tag.
+1259 file giữ nguyên, 86 chuyển chỗ, 26 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 15, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 20, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `cursor/safe-gap`
 
-1154 file giữ nguyên, 2 chuyển chỗ, 34 khác nội dung, 146 chỉ còn trong tag.
+1196 file giữ nguyên, 86 chuyển chỗ, 39 khác nội dung, 15 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
-- `tests/lane/rv2/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
-- `tests/lane/rv3/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 3, `scripts/risk` 2, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
-Chỉ còn trong tag, theo thư mục: `src/adas_baselines` 32, `tests/risk` 25, `scripts/lane` 21, `tests/lane` 20, `scripts/risk` 17, `configs/risk` 14
+Chỉ còn trong tag, theo thư mục: `docs/superpowers` 8, `configs/risk` 2, `docs/plans` 2, `tests/risk` 2, `scripts/risk` 1
 
 ### `cursor/self-calib`
 
-1154 file giữ nguyên, 3 chuyển chỗ, 34 khác nội dung, 138 chỉ còn trong tag.
+1182 file giữ nguyên, 87 chuyển chỗ, 42 khác nội dung, 18 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
-- `tests/calib/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
-- `tests/lane/rv2/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
-- `tests/lane/rv3/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `scripts/risk` 4, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
-Chỉ còn trong tag, theo thư mục: `src/adas_baselines` 35, `scripts/lane` 21, `tests/lane` 20, `tests/risk` 19, `scripts/risk` 12, `configs/risk` 9
+Chỉ còn trong tag, theo thư mục: `docs/superpowers` 8, `src/adas_baselines` 3, `docs/plans` 2, `scripts/calib` 2, `configs/calib` 1, `docs/self_calib_app.md` 1
 
 Danh sách (8 file chưa liệt kê ở nhánh trước):
 - `configs/calib/self_calib_validation_v1.json`
@@ -367,9 +884,31 @@ Danh sách (8 file chưa liệt kê ở nhánh trước):
 
 ### `exp/lily-research`
 
-1711 file giữ nguyên, 0 chuyển chỗ, 6 khác nội dung, 41 chỉ còn trong tag.
+1281 file giữ nguyên, 419 chuyển chỗ, 17 khác nội dung, 41 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 3, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 11, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 Chỉ còn trong tag, theo thư mục: `docs/reports` 21, `Phân chia/Integration_Triet_Khang` 20
 
@@ -394,278 +933,344 @@ Danh sách (41 file chưa liệt kê ở nhánh trước):
 - `Phân chia/Integration_Triet_Khang/machine/exp/ttc_proof/rules.py`
 - `Phân chia/Integration_Triet_Khang/machine/exp/ttc_proof/run_ttc_proof.py`
 - `Phân chia/Integration_Triet_Khang/machine/exp/ttc_proof/stats.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/WAITING_FINAL_RERUN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rerun_20261017/DONE.txt`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rerun_20261017/latency_yolov10s_final.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rerun_20261017/post_state.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rerun_20261017/pre_state.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_lily/LILY_STATUS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A0A5_MAPPING.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/README.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/TTC_PROOF_STATUS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/TTC_ablation_section.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/calibration_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/DEFERRED.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/c1_accuracy_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/calibration_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ccd_pilot_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/repro_gate.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/sensitivity_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/test_once_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/ttc_internal_ablation_stub_v0.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/ttc_proof_protocol_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/WAITING_FINAL_RERUN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rerun_20261017/DONE.txt`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rerun_20261017/latency_yolov10s_final.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rerun_20261017/post_state.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rerun_20261017/pre_state.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_lily/LILY_STATUS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A0A5_MAPPING.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/TTC_PROOF_STATUS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/TTC_ablation_section.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/calibration_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/DEFERRED.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/c1_accuracy_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/calibration_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ccd_pilot_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/repro_gate.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/sensitivity_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/test_once_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/ttc_internal_ablation_stub_v0.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/ttc_proof_protocol_v1.json`
 - `docs/reports/lily_adas_research/LILY_RESEARCH.md`
 
 ### `exp/mono-ranging-papers`
 
-1711 file giữ nguyên, 0 chuyển chỗ, 6 khác nội dung, 0 chỉ còn trong tag.
+1281 file giữ nguyên, 419 chuyển chỗ, 17 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 3, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 11, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `exp/tracking-p2`
 
-1710 file giữ nguyên, 0 chuyển chỗ, 7 khác nội dung, 43 chỉ còn trong tag.
+1280 file giữ nguyên, 419 chuyển chỗ, 18 khác nội dung, 43 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 4, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 12, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 Chỉ còn trong tag, theo thư mục: `docs/reports` 22, `Phân chia/Integration_Triet_Khang` 21
 
 Danh sách (3 file chưa liệt kê ở nhánh trước):
 - `Phân chia/Integration_Triet_Khang/machine/exp/tracking_compare_p2_SELECTION_RESULT.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_tracking_p2/P2_STATUS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/tracking_p2_selection_decision_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_tracking_p2/P2_STATUS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/tracking_p2_selection_decision_v1.json`
 
 ### `exp/ttc-proof`
 
-1709 file giữ nguyên, 0 chuyển chỗ, 8 khác nội dung, 268 chỉ còn trong tag.
+1279 file giữ nguyên, 419 chuyển chỗ, 19 khác nội dung, 268 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 3, `(gốc)` 2, `object_rv2/parallel_pipeline` 1, `src/adas_baselines` 1, `tests/depth` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 11, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1, `src/adas_baselines` 1
 
 Chỉ còn trong tag, theo thư mục: `docs/reports` 240, `Phân chia/Integration_Triet_Khang` 22, `docs/superpowers` 6
 
 Danh sách (228 file chưa liệt kê ở nhánh trước):
 - `Phân chia/Integration_Triet_Khang/machine/exp/ttc_proof/scripts/stage_data.ps1`
 - `Phân chia/Integration_Triet_Khang/machine/exp/ttc_proof/scripts/verify_crash_pack.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/A22_DECISION_PACK.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/A22_HELDOUT_PED_EVAL.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/A22_REINFER_DEPLOY_SNAPSHOT.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/AFK6_SUMMARY.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/AFK_SUMMARY_4060.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/ARTIFACT_INDEX.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/BRANCH_MAP_4060.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/BRANCH_README.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/CLAIMS_MAP.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/CROSS_BRANCH_STATUS/A73_STATUS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/CROSS_BRANCH_STATUS/LILY_STATUS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/CROSS_BRANCH_STATUS/P2_STATUS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/DATA_REQUEST_PED_RGB_REINFER.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/DATA_REQUEST_SOFTAIN_FCW.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/DESIGN_seal_a22_pack_2026-10-18.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/DISK_STAGED_WORKFLOW.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/DISK_STAGE_LOG.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/HARD_BLOCK_RESOLUTION.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/HEAVY48_STATUS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/HOW_TO_RUN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/IMPROVEMENTS_4060.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/IMPROVE_ROADMAP_STATUS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/LATENCY_ADMIN_SOP.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/LATENCY_OPERATIONAL_NOTE.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/MEDIA_PROOF_README.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/MERGE_REVIEW_NOTE.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PLAN_seal_a22_pack_2026-10-18.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A10_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A11_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A12_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A13_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A14_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A15_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A16_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A17_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A18_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A19_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A20_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A21_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A22_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A23_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A6_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A73_FILTER_v1.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A73_FILTER_v2.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A8_DESIGN.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_EP006_MECHANISM.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_HARDBLOCK_HYGIENE_v10.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_MET_WETCLOUDY.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_NEXT_RQ_CHARTER.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_PED_CF_FAIL_HARDBLOCK.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_PED_EARLIER_DET_SPEC_v1.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_PED_TRAIN_v1.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_REACTION_DISCLOSURE_v1.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_SOFTAIN_FCW_CAPTURE_SPEC_v1.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/RIE_LOOP_STATUS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/SECTION_4_11_TTC_PROOF_DRAFT.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/UNBLOCK_HARD_BLOCKS.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/a4_replay_highway_test.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/a6_holdout_ped14_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/a6_holdout_preregister_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/a6_ped_dev_explore_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/c1_accuracy_real_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/c1_e3_audit_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/c1_e3_audit_v1.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/calibration_real_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ccd_e4_crash_pilot.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ccd_e4_normal_pilot.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/crash_pack_verify.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/decision_pack_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/disk_stage_action_log_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/fa_a4_test_v2_real.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/RERUN_DELTA.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/a73_inventory_48h.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/a73_score_singlepass_48h.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/a8_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/a8_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/c1_rerun_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/crash_pack_verify_48h.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/decision_pack_rerun_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/fa_a4_remeasure_48h.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/latency_status_48h.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/latency_status_48h.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/ped_deep_diag_48h.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/sensitivity_rerun_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/test_once_by_split_rerun_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/test_once_rerun_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/latency_status_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/latency_status_v1.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/latency_status_v2.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/latency_status_v2.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ped_gap_failure_modes_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ped_gap_failure_modes_v1.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ped_test_n16_vs_protocol14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ped_test_n16_vs_protocol14.md`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/repro_gate_real_layout.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a10_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a10_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a73_filter_grid_rie.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a73_filter_research.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a73_filtered_score_rie.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a8_fail_postmortem.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/latency_blocked_rie.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a11_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a11_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a12_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a12_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a13_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a13_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a14_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a14_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a15_fusion_coverage_silent.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a15_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a15_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a16_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a16_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a17_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a17_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a18_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a18_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_sandwich_highway_per_episode.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_sandwich_ped14_per_episode.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_sandwich_validation.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a20_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a20_holdout_sandwich.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a21_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a21_holdout_sandwich.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a21_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_decision_pack_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_heldout_ped_eval_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_holdout_ped14.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_holdout_sandwich.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_pack_verify_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_ped_dev_explore.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_reinfer_holdout_sandwich_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_reinfer_train_sandwich_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_sandwich_recheck_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_stats_harden_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a23_residual_sweep_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a73_far_precision_score_rie_v2.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a73_filter_grid_rie_v2.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a8_hurt_timing.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/afk10h_heartbeat.jsonl`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/afk10h_hybrid_decision_pack_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/afk10h_preflight_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/carla_heldout_ped_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/carla_media_upload_20261018T152114Z.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/carla_media_upload_20261019T033940Z.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/carla_media_upload_latest.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ep006_a22_suppress_trace_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ep006_mechanism_decision_pack_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/g_ped_result.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/g_wx_closure.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/gap_register.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/gap_register_a15.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/gap_register_closure.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/gap_register_unblock.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/hardblock_claim_hygiene_v10.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/hardblock_reconfirm_v8.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/hardblock_reconfirm_v9.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/hardblock_unblock_check_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_admin_retry.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_blocked_or_final.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_status_FINAL_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_status_operational_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_yolov10s_FINAL.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ledger_sync_v10b.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/next_all_tracks_summary_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_any_person_ceiling.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_cf_fail_hardblock_proof.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_lead_timing_ceiling.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_reinfer_cf_merge_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_reinfer_train_cf_merge_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_reinfer_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_remaining_cf_fail_ceiling.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_size_prior_ceiling_probe.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_train_run_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_train_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/reaction_sensitivity_disclosure_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/runtime_fcw_softrain_fog_export_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_lighting_clearnight_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_softrain_blocked_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_softrain_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_softrain_v1_per_episode.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_wetcloudy_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_wetcloudy_v1_per_episode.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/stretch_dry_run_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/t0_data_find_report_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/t0_data_gate_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/try_unblock_when_ready_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/sensitivity_real_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/sensitivity_weather_note_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/test_once_by_split_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/test_once_real_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ttc_power_curve_v1.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/backfill_carla_media.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/build_a22_decision_pack.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/build_a22_stats_harden.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/build_reaction_sensitivity_disclosure.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/capture_fcw_softrain_fog.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/capture_lib.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/capture_ped_fail_eps.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/capture_ped_heldout_v1.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/ped_fail_ep_params.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/ped_heldout_ep_params.json`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/check_hardblock_unblock.ps1`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/request_latency_final_elevation.ps1`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_a22_heldout_ped_eval_v1.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_a22_reinfer_sandwich_v1.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_a23_residual_sweep.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_afk10h_eval_sandwich_v1.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_afk10h_hybrid_v1.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_ep006_a22_suppress_trace_v1.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_latency_final_admin.ps1`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_next_all_tracks_gates.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_ped_reinfer_cf_merge_v1.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_ped_train_yolov10s_v1.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_softrain_runtime_met_v1.py`
-- `docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/try_unblock_when_ready.ps1`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/A22_DECISION_PACK.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/A22_HELDOUT_PED_EVAL.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/A22_REINFER_DEPLOY_SNAPSHOT.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/AFK6_SUMMARY.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/AFK_SUMMARY_4060.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/ARTIFACT_INDEX.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/BRANCH_MAP_4060.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/BRANCH_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/CLAIMS_MAP.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/CROSS_BRANCH_STATUS/A73_STATUS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/CROSS_BRANCH_STATUS/LILY_STATUS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/CROSS_BRANCH_STATUS/P2_STATUS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/DATA_REQUEST_PED_RGB_REINFER.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/DATA_REQUEST_SOFTAIN_FCW.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/DESIGN_seal_a22_pack_2026-10-18.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/DISK_STAGED_WORKFLOW.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/DISK_STAGE_LOG.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/HARD_BLOCK_RESOLUTION.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/HEAVY48_STATUS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/HOW_TO_RUN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/IMPROVEMENTS_4060.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/IMPROVE_ROADMAP_STATUS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/LATENCY_ADMIN_SOP.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/LATENCY_OPERATIONAL_NOTE.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/MEDIA_PROOF_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/MERGE_REVIEW_NOTE.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PLAN_seal_a22_pack_2026-10-18.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A10_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A11_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A12_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A13_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A14_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A15_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A16_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A17_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A18_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A19_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A20_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A21_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A22_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A23_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A6_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A73_FILTER_v1.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A73_FILTER_v2.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_A8_DESIGN.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_EP006_MECHANISM.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_HARDBLOCK_HYGIENE_v10.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_MET_WETCLOUDY.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_NEXT_RQ_CHARTER.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_PED_CF_FAIL_HARDBLOCK.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_PED_EARLIER_DET_SPEC_v1.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_PED_TRAIN_v1.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_REACTION_DISCLOSURE_v1.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/PROTOCOL_NOTE_SOFTAIN_FCW_CAPTURE_SPEC_v1.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/RIE_LOOP_STATUS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/SECTION_4_11_TTC_PROOF_DRAFT.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/UNBLOCK_HARD_BLOCKS.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/a4_replay_highway_test.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/a6_holdout_ped14_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/a6_holdout_preregister_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/a6_ped_dev_explore_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/c1_accuracy_real_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/c1_e3_audit_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/c1_e3_audit_v1.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/calibration_real_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ccd_e4_crash_pilot.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ccd_e4_normal_pilot.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/crash_pack_verify.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/decision_pack_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/disk_stage_action_log_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/fa_a4_test_v2_real.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/RERUN_DELTA.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/a73_inventory_48h.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/a73_score_singlepass_48h.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/a8_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/a8_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/c1_rerun_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/crash_pack_verify_48h.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/decision_pack_rerun_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/fa_a4_remeasure_48h.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/latency_status_48h.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/latency_status_48h.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/ped_deep_diag_48h.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/sensitivity_rerun_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/test_once_by_split_rerun_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/heavy48/test_once_rerun_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/latency_status_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/latency_status_v1.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/latency_status_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/latency_status_v2.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ped_gap_failure_modes_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ped_gap_failure_modes_v1.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ped_test_n16_vs_protocol14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ped_test_n16_vs_protocol14.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/repro_gate_real_layout.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a10_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a10_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a73_filter_grid_rie.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a73_filter_research.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a73_filtered_score_rie.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/a8_fail_postmortem.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v1/latency_blocked_rie.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a11_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a11_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a12_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a12_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a13_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a13_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a14_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a14_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a15_fusion_coverage_silent.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a15_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a15_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a16_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a16_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a17_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a17_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a18_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a18_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_sandwich_highway_per_episode.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_sandwich_ped14_per_episode.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a19_sandwich_validation.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a20_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a20_holdout_sandwich.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a21_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a21_holdout_sandwich.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a21_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_decision_pack_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_heldout_ped_eval_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_holdout_ped14.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_holdout_sandwich.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_pack_verify_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_ped_dev_explore.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_reinfer_holdout_sandwich_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_reinfer_train_sandwich_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_sandwich_recheck_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a22_stats_harden_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a23_residual_sweep_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a73_far_precision_score_rie_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a73_filter_grid_rie_v2.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/a8_hurt_timing.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/afk10h_heartbeat.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/afk10h_hybrid_decision_pack_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/afk10h_preflight_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/carla_heldout_ped_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/carla_media_upload_20261018T152114Z.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/carla_media_upload_20261019T033940Z.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/carla_media_upload_latest.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ep006_a22_suppress_trace_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ep006_mechanism_decision_pack_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/g_ped_result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/g_wx_closure.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/gap_register.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/gap_register_a15.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/gap_register_closure.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/gap_register_unblock.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/hardblock_claim_hygiene_v10.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/hardblock_reconfirm_v8.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/hardblock_reconfirm_v9.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/hardblock_unblock_check_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_admin_retry.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_blocked_or_final.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_status_FINAL_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_status_operational_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/latency_yolov10s_FINAL.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ledger_sync_v10b.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/next_all_tracks_summary_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_any_person_ceiling.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_cf_fail_hardblock_proof.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_lead_timing_ceiling.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_reinfer_cf_merge_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_reinfer_train_cf_merge_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_reinfer_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_remaining_cf_fail_ceiling.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_size_prior_ceiling_probe.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_train_run_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/ped_train_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/reaction_sensitivity_disclosure_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/runtime_fcw_softrain_fog_export_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_lighting_clearnight_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_softrain_blocked_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_softrain_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_softrain_v1_per_episode.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_wetcloudy_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/sensitivity_met_wetcloudy_v1_per_episode.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/stretch_dry_run_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/t0_data_find_report_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/t0_data_gate_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/rie_v2/try_unblock_when_ready_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/sensitivity_real_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/sensitivity_weather_note_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/test_once_by_split_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/test_once_real_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/results/ttc_power_curve_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/backfill_carla_media.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/build_a22_decision_pack.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/build_a22_stats_harden.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/build_reaction_sensitivity_disclosure.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/capture_fcw_softrain_fog.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/capture_lib.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/capture_ped_fail_eps.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/capture_ped_heldout_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/ped_fail_ep_params.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/carla_capture/ped_heldout_ep_params.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/check_hardblock_unblock.ps1`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/request_latency_final_elevation.ps1`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_a22_heldout_ped_eval_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_a22_reinfer_sandwich_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_a23_residual_sweep.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_afk10h_eval_sandwich_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_afk10h_hybrid_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_ep006_a22_suppress_trace_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_latency_final_admin.ps1`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_next_all_tracks_gates.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_ped_reinfer_cf_merge_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_ped_train_yolov10s_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/run_softrain_runtime_met_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/t3_ttc_proof/scripts/try_unblock_when_ready.ps1`
 - `docs/superpowers/plans/2026-10-18-ttc-proof-seal-a22-pack.md`
 - `docs/superpowers/specs/2026-10-18-ttc-proof-carla-capture-gather-design.md`
 - `docs/superpowers/specs/2026-10-18-ttc-proof-next-all-tracks-design.md`
@@ -675,76 +1280,68 @@ Danh sách (228 file chưa liệt kê ở nhánh trước):
 
 ### `exp/ttc-proof-afk-bundle`
 
-1710 file giữ nguyên, 0 chuyển chỗ, 7 khác nội dung, 53 chỉ còn trong tag.
+1280 file giữ nguyên, 419 chuyển chỗ, 18 khác nội dung, 53 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 4, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 12, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 Chỉ còn trong tag, theo thư mục: `docs/reports` 32, `Phân chia/Integration_Triet_Khang` 21
 
 ### `feature/adas-proto-android`
 
-1154 file giữ nguyên, 54 chuyển chỗ, 34 khác nội dung, 244 chỉ còn trong tag.
+1305 file giữ nguyên, 88 chuyển chỗ, 54 khác nội dung, 39 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
-- `apps/android/README.md` → `android/README.md`
-- `apps/android/app/proguard-rules.pro` → `android/app/proguard-rules.pro`
-- `apps/android/app/src/main/assets/models/README.md` → `android/app/src/main/assets/models/README.md`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/calibration/CalibrationProfile.kt` → `android/app/src/main/java/com/fa26ai71/adas/calibration/CalibrationProfile.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/contracts/ContractsV2.kt` → `android/app/src/main/java/com/fa26ai71/adas/contracts/ContractsV2.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/LaneWarning.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/LaneWarning.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/LatestFrameMailbox.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/LatestFrameMailbox.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/QualitativeLaneMode.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/QualitativeLaneMode.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/RangeFusion.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/RangeFusion.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/WarningPresentationGate.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/WarningPresentationGate.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/DeploymentModelManifest.kt` → `android/app/src/main/java/com/fa26ai71/adas/inference/DeploymentModelManifest.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/ModelAssetRegistry.kt` → `android/app/src/main/java/com/fa26ai71/adas/inference/ModelAssetRegistry.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/LaneRuntimeTelemetry.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/LaneRuntimeTelemetry.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/PipelineFreshnessGate.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/PipelineFreshnessGate.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/RuntimeReadiness.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/RuntimeReadiness.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/ThermalMonitor.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/ThermalMonitor.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/sensors/AttitudeSource.kt` → `android/app/src/main/java/com/fa26ai71/adas/sensors/AttitudeSource.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/sensors/ImuMonitor.kt` → `android/app/src/main/java/com/fa26ai71/adas/sensors/ImuMonitor.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/sensors/MountStabilityTracker.kt` → `android/app/src/main/java/com/fa26ai71/adas/sensors/MountStabilityTracker.kt`
-- `apps/android/app/src/main/res/drawable/badge_dark.xml` → `android/app/src/main/res/drawable/badge_dark.xml`
+- `apps/android/app/src/proto/assets/camera/a73_20261004_084053.json` → `Phân chia/Integration_Triet_Khang/quan_provides/camera_profiles/a73/20261004_084053.json`
+- `apps/android/app/src/testProto/resources/lane_events_sequences_v1.json` → `tests/validation/fixtures/lane_events_sequences_v1.json`
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `apps/android` 13, `(gốc)` 3, `scripts/risk` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1
 
-Chỉ còn trong tag, theo thư mục: `apps/android` 121, `src/adas_baselines` 32, `scripts/lane` 21, `tests/lane` 20, `tests/risk` 13, `scripts/risk` 11
+Chỉ còn trong tag, theo thư mục: `apps/android` 29, `docs/superpowers` 8, `docs/plans` 2
 
-Danh sách (122 file chưa liệt kê ở nhánh trước):
-- `apps/android/.gitattributes`
-- `apps/android/.gitignore`
-- `apps/android/app/build.gradle.kts`
-- `apps/android/app/src/main/AndroidManifest.xml`
-- `apps/android/app/src/main/assets/models/models_manifest.json`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/MainActivity.kt`
+Danh sách (29 file chưa liệt kê ở nhánh trước):
 - `apps/android/app/src/main/java/com/fa26ai71/adas/inference/Cv2BilinearResize.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/OnnxModelSession.kt`
 - `apps/android/app/src/main/java/com/fa26ai71/adas/inference/UfldDecodeMode.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/UfldLaneRuntime.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/marking/ClrnetDecoder.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/marking/ClrnetLaneRuntime.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/marking/ColorConv.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/marking/MarkingCore.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/marking/MarkingRuntime.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/teach/CameraInfoDump.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/teach/ImuLogger.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/teach/LaneOverlayView.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/teach/LaneTeach.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/teach/SessionRecorder.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/teach/StorageTarget.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/teach/TiltReader.kt`
-- `apps/android/app/src/main/res/layout/activity_main.xml`
-- `apps/android/app/src/main/res/values/strings.xml`
-- `apps/android/app/src/main/res/values/themes.xml`
-- `apps/android/app/src/marking2/assets/models/README_CLRNET.txt`
-- `apps/android/app/src/proto/AndroidManifest.xml`
-- `apps/android/app/src/proto/assets/models/int8_parity.json`
-- `apps/android/app/src/proto/assets/models/phone_models_manifest.json`
 - `apps/android/app/src/proto/assets/models/vehicle_type_manifest.json`
-- `apps/android/app/src/proto/assets/safe_gap_rule_v2.json`
-- `apps/android/app/src/proto/assets/size_prior_v1.json`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AdasPipeline.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/BenchActivity.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/BenchExtras.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/BenchManifest.kt`
@@ -752,197 +1349,83 @@ Danh sách (122 file chưa liệt kê ở nhánh trước):
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/BenchRunner.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/BenchThermalGuard.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/CameraProfileIo.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/ForwardAccel.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/GpsCsvSpeed.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/LaneCoords.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/LaneEvents.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/LeadHold.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/LeadSelector.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/OverlayLabels.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/PcStreamDrain.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/PcStreamReceiver.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/PhoneModelsManifest.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/ProtoActivity.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/ProtoOrt.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/ProtoOverlayView.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/ProtocolDecoder.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/ProtocolEncoder.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/RangeLeadFilter.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/RangeSizePrior.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/RunLogger.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/SafeGapRule.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/SimpleTracker.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/SpeedKalman.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/StreamSender.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/StreamVideoGps.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/ThermalPolicy.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/TtcEstimator.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/VehicleTypeClassifier.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/VehicleTypeCropV1.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/VehicleTypeDecide.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/VehicleTypeManifest.kt`
 - `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/VehicleTypeTrackVoter.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/VideoReplay.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/VideoReplayPace.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/YoloDecode.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/YoloDetector.kt`
-- `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/Yuv420ToNv21.kt`
-- `apps/android/app/src/proto/res/layout/activity_proto.xml`
-- `apps/android/app/src/proto/res/values/strings.xml`
-- `apps/android/app/src/test/java/com/fa26ai71/adas/marking/ClrnetDecoderTest.kt`
-- `apps/android/app/src/test/java/com/fa26ai71/adas/marking/MarkingCoreTest.kt`
-- `apps/android/app/src/test/java/com/fa26ai71/adas/teach/LaneTeachTest.kt`
-- `apps/android/app/src/test/resources/marking/golden_clrnet.json`
-- `apps/android/app/src/test/resources/marking/golden_colour.json`
-- `apps/android/app/src/test/resources/marking/golden_geometry.json`
-- `apps/android/app/src/test/resources/marking/golden_geometry_gray.u8`
-- `apps/android/app/src/test/resources/marking/golden_geometry_yellow.u8`
-- `apps/android/app/src/test/resources/marking/golden_marking.json`
-- `apps/android/app/src/test/resources/proto/safe_gap_golden.json`
-- `apps/android/app/src/test/resources/proto/speed_kalman_golden.json`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/BenchExtrasTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/BenchManifestTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/BenchResultWriterTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/BenchThermalGuardTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/Cv2BilinearResizeTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/LaneCoordsTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/LaneEventsTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/LeadHoldTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/LeadSelectorTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/OverlayLabelsTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/PcStreamDrainTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/PcStreamGpsPipelineTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/PhoneModelsManifestTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/ProtocolDecoderTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/ProtocolEncoderTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/RangeLeadFilterTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/RangeSizePriorTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/RangeSizePriorTypeTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/RealAssetParseTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/SafeGapRuleTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/SimSpeedPipelineTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/SimpleTrackerTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/SpeedKalmanTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/StreamVideoGpsTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/ThermalPolicyTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/UfldDecodeModesTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/VehicleTypeCropV1Test.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/VehicleTypeDecideTest.kt`
 - `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/VehicleTypeTrackVoterTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/VideoReplayPaceTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/YoloDecodeTest.kt`
-- `apps/android/app/src/testProto/java/com/fa26ai71/adas/proto/Yuv420ToNv21Test.kt`
-- `apps/android/app/src/testProto/resources/lane_events_sequences_v1.json`
-- `scripts/export_phone_models.py`
 
 ### `feature/adas-prototype-v1`
 
-1154 file giữ nguyên, 64 chuyển chỗ, 34 khác nội dung, 303 chỉ còn trong tag.
+1422 file giữ nguyên, 86 chuyển chỗ, 37 khác nội dung, 10 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
-- `apps/android/README.md` → `android/README.md`
-- `apps/android/app/proguard-rules.pro` → `android/app/proguard-rules.pro`
-- `apps/android/app/src/main/assets/models/README.md` → `android/app/src/main/assets/models/README.md`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/calibration/CalibrationProfile.kt` → `android/app/src/main/java/com/fa26ai71/adas/calibration/CalibrationProfile.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/contracts/ContractsV2.kt` → `android/app/src/main/java/com/fa26ai71/adas/contracts/ContractsV2.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/LaneWarning.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/LaneWarning.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/LatestFrameMailbox.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/LatestFrameMailbox.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/QualitativeLaneMode.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/QualitativeLaneMode.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/RangeFusion.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/RangeFusion.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/WarningPresentationGate.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/WarningPresentationGate.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/DeploymentModelManifest.kt` → `android/app/src/main/java/com/fa26ai71/adas/inference/DeploymentModelManifest.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/ModelAssetRegistry.kt` → `android/app/src/main/java/com/fa26ai71/adas/inference/ModelAssetRegistry.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/UfldLaneRuntime.kt` → `android/app/src/main/java/com/fa26ai71/adas/inference/UfldLaneRuntime.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/LaneRuntimeTelemetry.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/LaneRuntimeTelemetry.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/PipelineFreshnessGate.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/PipelineFreshnessGate.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/RuntimeReadiness.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/RuntimeReadiness.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/ThermalMonitor.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/ThermalMonitor.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/sensors/AttitudeSource.kt` → `android/app/src/main/java/com/fa26ai71/adas/sensors/AttitudeSource.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/sensors/ImuMonitor.kt` → `android/app/src/main/java/com/fa26ai71/adas/sensors/ImuMonitor.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/sensors/MountStabilityTracker.kt` → `android/app/src/main/java/com/fa26ai71/adas/sensors/MountStabilityTracker.kt`
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
-Chỉ còn trong tag, theo thư mục: `apps/android` 90, `src/adas_baselines` 47, `tests/risk` 23, `scripts/lane` 21, `tests/lane` 20, `scripts/risk` 17
-
-Danh sách (71 file chưa liệt kê ở nhánh trước):
-- `apps/pc_launcher/README.md`
-- `apps/pc_launcher/build_exe.ps1`
-- `apps/pc_launcher/launcher.py`
-- `apps/pc_launcher/launcher_config.json`
-- `configs/risk/fusion_params_live.json`
-- `docs/prototype_v1.md`
-- `scripts/app/khang_live_args.py`
-- `scripts/app/run_live_khang.sh`
-- `scripts/demo/carla_demo_render.py`
-- `scripts/quantize_phone_yolo.py`
-- `scripts/risk/carla_scenario.py`
-- `scripts/validation/__init__.py`
-- `scripts/validation/eval_kitti_cross_domain.py`
-- `scripts/validation/eval_pc_detectors_bdd.py`
-- `scripts/validation/eval_phone_range_carla_v5.py`
-- `scripts/validation/eval_phone_range_kitti_object.py`
-- `scripts/validation/eval_phone_type_range.py`
-- `scripts/validation/eval_yolo_onnx_bdd.py`
-- `scripts/validation/export_vehicle_type_onnx.py`
-- `scripts/validation/int8_accuracy_parity.py`
-- `scripts/validation/lane_events_a73.py`
-- `scripts/validation/lane_events_bench.py`
-- `scripts/validation/lane_events_candidates.py`
-- `scripts/validation/lane_events_score.py`
-- `scripts/validation/object_common.py`
-- `scripts/validation/object_report.py`
-- `scripts/validation/phone_parity.py`
-- `src/adas_baselines/app/backends.py`
-- `src/adas_baselines/app/dashboard/app.js`
-- `src/adas_baselines/app/dashboard/index.html`
-- `src/adas_baselines/app/dashboard/style.css`
-- `src/adas_baselines/app/gap_engine.py`
-- `src/adas_baselines/app/lane_events.py`
-- `src/adas_baselines/app/live_server.py`
-- `src/adas_baselines/app/marking_ref.py`
-- `src/adas_baselines/app/overlay.py`
-- `src/adas_baselines/app/phone_lane.py`
-- `src/adas_baselines/app/phone_yolo.py`
-- `src/adas_baselines/app/protocol.py`
-- `src/adas_baselines/app/range_size_prior.py`
-- `src/adas_baselines/app/speed_source.py`
-- `src/adas_baselines/app/vehicle_type.py`
-- `tests/app/fixtures/sample_corridor_frames.jsonl`
-- `tests/app/fixtures/sample_lane_frames.jsonl`
-- `tests/app/fixtures/sample_lane_ground.jsonl`
-- `tests/app/fixtures/sample_track_frames.jsonl`
-- `tests/app/fixtures/sample_track_range_risk.jsonl`
-- `tests/app/test_carla_demo_render.py`
-- `tests/app/test_carla_live_client_args.py`
-- `tests/app/test_gap_engine.py`
-- `tests/app/test_launcher_config.py`
-- `tests/app/test_live_loopback.py`
-- `tests/app/test_protocol.py`
-- `tests/validation/fixtures/_gen_lane_events_sequences_v1.py`
-- `tests/validation/fixtures/lane_events_sequences_v1.json`
-- `tests/validation/test_cli_help.py`
-- `tests/validation/test_eval_phone_range_carla_v5.py`
-- `tests/validation/test_eval_phone_range_kitti_object.py`
-- `tests/validation/test_eval_phone_type_range.py`
-- `tests/validation/test_int8_accuracy_parity.py`
-- `tests/validation/test_lane_events.py`
-- `tests/validation/test_lane_events_bench.py`
-- `tests/validation/test_lane_events_score.py`
-- `tests/validation/test_marking_ref.py`
-- `tests/validation/test_object_metrics.py`
-- `tests/validation/test_phone_lane.py`
-- `tests/validation/test_phone_parity.py`
-- `tests/validation/test_phone_yolo_decode.py`
-- `tests/validation/test_vehicle_type.py`
-- `tools/carla_live_client.py`
-- `tools/phone_sim.py`
+Chỉ còn trong tag, theo thư mục: `docs/superpowers` 8, `docs/plans` 2
 
 ### `khang/pipeline-handoff-20261007`
 
-1355 file giữ nguyên, 0 chuyển chỗ, 16 khác nội dung, 1 chỉ còn trong tag.
+1262 file giữ nguyên, 86 chuyển chỗ, 23 khác nội dung, 1 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 12, `(gốc)` 3, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 17, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 Chỉ còn trong tag, theo thư mục: `HANDOFF_KHANG/README.md` 1
 
@@ -951,7 +1434,7 @@ Danh sách (1 file chưa liệt kê ở nhánh trước):
 
 ### `khang/prototype-pipeline-v1`
 
-1352 file giữ nguyên, 28 chuyển chỗ, 19 khác nội dung, 158 chỉ còn trong tag.
+1259 file giữ nguyên, 115 chuyển chỗ, 26 khác nội dung, 157 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
 - `Phân chia/Integration_Triet_Khang/khang/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
@@ -975,11 +1458,11 @@ Chuyển chỗ (tối đa 20):
 - `Phân chia/Khang/adas-geodepth/configs/camera/kitti_tracking/0017.json` → `Phân chia/Integration_Triet_Khang/quan_provides/camera_profiles/kitti_tracking/0017.json`
 - `Phân chia/Khang/adas-geodepth/configs/camera/kitti_tracking/0018.json` → `Phân chia/Integration_Triet_Khang/quan_provides/camera_profiles/kitti_tracking/0018.json`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 15, `(gốc)` 3, `object_rv2/parallel_pipeline` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 20, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
-Chỉ còn trong tag, theo thư mục: `Phân chia/Khang` 153, `(gốc)` 2, `Phân chia/Integration_Triet_Khang` 2, `HANDOFF_KHANG/README.md` 1
+Chỉ còn trong tag, theo thư mục: `Phân chia/Khang` 152, `(gốc)` 2, `Phân chia/Integration_Triet_Khang` 2, `HANDOFF_KHANG/README.md` 1
 
-Danh sách (157 file chưa liệt kê ở nhánh trước):
+Danh sách (156 file chưa liệt kê ở nhánh trước):
 - `HANDOFF_KHANG_PROTOTYPE_V1.md`
 - `Phân chia/Integration_Triet_Khang/khang/fusion_hook.py`
 - `Phân chia/Integration_Triet_Khang/khang/tests/test_fusion_hook.py`
@@ -1063,7 +1546,6 @@ Danh sách (157 file chưa liệt kê ở nhánh trước):
 - `Phân chia/Khang/adas-geodepth/results/submission_meta/distance_eval.json`
 - `Phân chia/Khang/adas-geodepth/results/submission_meta/gate_report.json`
 - `Phân chia/Khang/adas-geodepth/results/submission_meta/manifest.json`
-- `Phân chia/Khang/adas-geodepth/results/submission_meta/size_prior_v1.json`
 - `Phân chia/Khang/adas-geodepth/results/tracking/ttc_eval_final2_0000_0003.json`
 - `Phân chia/Khang/adas-geodepth/results/tracking/ttc_eval_ttc2_test_0018_0020.json`
 - `Phân chia/Khang/adas-geodepth/results/video_stats.json`
@@ -1140,16 +1622,33 @@ Danh sách (157 file chưa liệt kê ở nhánh trước):
 
 ### `lane/rv3-h4v2`
 
-1154 file giữ nguyên, 3 chuyển chỗ, 34 khác nội dung, 101 chỉ còn trong tag.
+1144 file giữ nguyên, 87 chuyển chỗ, 37 khác nội dung, 24 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
-- `scripts/lane/rv3_h4v2/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
-- `tests/lane/rv2/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
-- `tests/lane/rv3/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
-Chỉ còn trong tag, theo thư mục: `scripts/lane` 31, `src/adas_baselines` 29, `tests/lane` 24, `docs/superpowers` 8, `docs/lane` 7, `docs/plans` 2
+Chỉ còn trong tag, theo thư mục: `scripts/lane` 10, `docs/superpowers` 8, `tests/lane` 4, `docs/plans` 2
 
 Danh sách (14 file chưa liệt kê ở nhánh trước):
 - `scripts/lane/rv3_h4v2/eval_h4v2.py`
@@ -1169,103 +1668,63 @@ Danh sách (14 file chưa liệt kê ở nhánh trước):
 
 ### `lane/task2-repro-20261025`
 
-1154 file giữ nguyên, 66 chuyển chỗ, 34 khác nội dung, 358 chỉ còn trong tag.
+1422 file giữ nguyên, 142 chuyển chỗ, 38 khác nội dung, 10 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
-- `apps/android/README.md` → `android/README.md`
-- `apps/android/app/proguard-rules.pro` → `android/app/proguard-rules.pro`
-- `apps/android/app/src/main/assets/models/README.md` → `android/app/src/main/assets/models/README.md`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/calibration/CalibrationProfile.kt` → `android/app/src/main/java/com/fa26ai71/adas/calibration/CalibrationProfile.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/contracts/ContractsV2.kt` → `android/app/src/main/java/com/fa26ai71/adas/contracts/ContractsV2.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/LaneWarning.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/LaneWarning.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/LatestFrameMailbox.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/LatestFrameMailbox.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/QualitativeLaneMode.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/QualitativeLaneMode.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/RangeFusion.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/RangeFusion.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/core/WarningPresentationGate.kt` → `android/app/src/main/java/com/fa26ai71/adas/core/WarningPresentationGate.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/DeploymentModelManifest.kt` → `android/app/src/main/java/com/fa26ai71/adas/inference/DeploymentModelManifest.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/ModelAssetRegistry.kt` → `android/app/src/main/java/com/fa26ai71/adas/inference/ModelAssetRegistry.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/inference/UfldLaneRuntime.kt` → `android/app/src/main/java/com/fa26ai71/adas/inference/UfldLaneRuntime.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/LaneRuntimeTelemetry.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/LaneRuntimeTelemetry.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/PipelineFreshnessGate.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/PipelineFreshnessGate.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/RuntimeReadiness.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/RuntimeReadiness.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/runtime/ThermalMonitor.kt` → `android/app/src/main/java/com/fa26ai71/adas/runtime/ThermalMonitor.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/sensors/AttitudeSource.kt` → `android/app/src/main/java/com/fa26ai71/adas/sensors/AttitudeSource.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/sensors/ImuMonitor.kt` → `android/app/src/main/java/com/fa26ai71/adas/sensors/ImuMonitor.kt`
-- `apps/android/app/src/main/java/com/fa26ai71/adas/sensors/MountStabilityTracker.kt` → `android/app/src/main/java/com/fa26ai71/adas/sensors/MountStabilityTracker.kt`
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Lane/.gitattributes` → `docs/reports/task2/Task2_Lane/.gitattributes`
+- `docs/reports/Task2_Lane/README.md` → `docs/reports/task2/Task2_Lane/README.md`
+- `docs/reports/Task2_Lane/REFERENCES_LANE.md` → `docs/reports/task2/Task2_Lane/REFERENCES_LANE.md`
+- `docs/reports/Task2_Lane/analysis/bdd_near_dup.json` → `docs/reports/task2/Task2_Lane/analysis/bdd_near_dup.json`
+- `docs/reports/Task2_Lane/analysis/bdd_near_dup.py` → `docs/reports/task2/Task2_Lane/analysis/bdd_near_dup.py`
+- `docs/reports/Task2_Lane/analysis/carla_event_f1.json` → `docs/reports/task2/Task2_Lane/analysis/carla_event_f1.json`
+- `docs/reports/Task2_Lane/analysis/carla_event_f1.py` → `docs/reports/task2/Task2_Lane/analysis/carla_event_f1.py`
+- `docs/reports/Task2_Lane/analysis/carla_map_ci.json` → `docs/reports/task2/Task2_Lane/analysis/carla_map_ci.json`
+- `docs/reports/Task2_Lane/analysis/carla_map_ci.py` → `docs/reports/task2/Task2_Lane/analysis/carla_map_ci.py`
+- `docs/reports/Task2_Lane/analysis/culane_near_dup.json` → `docs/reports/task2/Task2_Lane/analysis/culane_near_dup.json`
+- `docs/reports/Task2_Lane/analysis/culane_near_dup.py` → `docs/reports/task2/Task2_Lane/analysis/culane_near_dup.py`
+- `docs/reports/Task2_Lane/analysis/culane_near_dup_verify.json` → `docs/reports/task2/Task2_Lane/analysis/culane_near_dup_verify.json`
+- `docs/reports/Task2_Lane/analysis/culane_near_dup_verify.py` → `docs/reports/task2/Task2_Lane/analysis/culane_near_dup_verify.py`
+- `docs/reports/Task2_Lane/analysis/fill_lane_seeds.py` → `docs/reports/task2/Task2_Lane/analysis/fill_lane_seeds.py`
+- `docs/reports/Task2_Lane/analysis/lane_failure_examples.json` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_examples.json`
+- `docs/reports/Task2_Lane/analysis/lane_failure_examples.png` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_examples.png`
+- `docs/reports/Task2_Lane/analysis/lane_failure_examples.py` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_examples.py`
+- `docs/reports/Task2_Lane/analysis/lane_failure_groups.json` → `docs/reports/task2/Task2_Lane/analysis/lane_failure_groups.json`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 3, `docs/reports` 2, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
-Chỉ còn trong tag, theo thư mục: `apps/android` 90, `docs/reports` 55, `src/adas_baselines` 47, `tests/risk` 23, `scripts/lane` 21, `tests/lane` 20
-
-Danh sách (55 file chưa liệt kê ở nhánh trước):
-- `docs/reports/task2/Task2_Lane/.gitattributes`
-- `docs/reports/task2/Task2_Lane/Bao_cao_Lane_Task2_FA26AI71.md`
-- `docs/reports/task2/Task2_Lane/README.md`
-- `docs/reports/task2/Task2_Lane/REFERENCES_LANE.md`
-- `docs/reports/task2/Task2_Lane/analysis/bdd_near_dup.json`
-- `docs/reports/task2/Task2_Lane/analysis/bdd_near_dup.py`
-- `docs/reports/task2/Task2_Lane/analysis/carla_event_f1.json`
-- `docs/reports/task2/Task2_Lane/analysis/carla_event_f1.py`
-- `docs/reports/task2/Task2_Lane/analysis/carla_map_ci.json`
-- `docs/reports/task2/Task2_Lane/analysis/carla_map_ci.py`
-- `docs/reports/task2/Task2_Lane/analysis/culane_near_dup.json`
-- `docs/reports/task2/Task2_Lane/analysis/culane_near_dup.py`
-- `docs/reports/task2/Task2_Lane/analysis/culane_near_dup_verify.json`
-- `docs/reports/task2/Task2_Lane/analysis/culane_near_dup_verify.py`
-- `docs/reports/task2/Task2_Lane/analysis/fill_lane_seeds.py`
-- `docs/reports/task2/Task2_Lane/analysis/lane_failure_examples.json`
-- `docs/reports/task2/Task2_Lane/analysis/lane_failure_examples.png`
-- `docs/reports/task2/Task2_Lane/analysis/lane_failure_examples.py`
-- `docs/reports/task2/Task2_Lane/analysis/lane_failure_groups.json`
-- `docs/reports/task2/Task2_Lane/analysis/lane_failure_groups.png`
-- `docs/reports/task2/Task2_Lane/analysis/lane_failure_groups.py`
-- `docs/reports/task2/Task2_Lane/analysis/lane_imbalance_before_after.json`
-- `docs/reports/task2/Task2_Lane/analysis/lane_imbalance_before_after.png`
-- `docs/reports/task2/Task2_Lane/analysis/lane_imbalance_before_after.py`
-- `docs/reports/task2/Task2_Lane/analysis/lane_loss_curves.json`
-- `docs/reports/task2/Task2_Lane/analysis/lane_loss_curves.png`
-- `docs/reports/task2/Task2_Lane/analysis/lane_loss_curves.py`
-- `docs/reports/task2/Task2_Lane/analysis/lane_seed_results.json`
-- `docs/reports/task2/Task2_Lane/analysis/md_to_docx.py`
-- `docs/reports/task2/Task2_Lane/h3v2_scoring/decision_h3v2_v1.json`
-- `docs/reports/task2/Task2_Lane/h3v2_scoring/h3v2_protocol_v1.json`
-- `docs/reports/task2/Task2_Lane/h3v2_scoring/stage1_geometry.py`
-- `docs/reports/task2/Task2_Lane/h3v2_scoring/stage2_score.py`
-- `docs/reports/task2/Task2_Lane/posthoc_c14_a73/c14_h3v2_posthoc_v1.json`
-- `docs/reports/task2/Task2_Lane/posthoc_c14_a73/run.log`
-- `docs/reports/task2/Task2_Lane/posthoc_c14_a73/score_c14_h3v2.py`
-- `docs/reports/task2/Task2_Lane/posthoc_c16u_a73/c16u_h3v2_posthoc_v1.json`
-- `docs/reports/task2/Task2_Lane/posthoc_c16u_a73/run.log`
-- `docs/reports/task2/Task2_Lane/posthoc_c16u_a73/score_c16u_h3v2.py`
-- `docs/reports/task2/Task2_Lane/provenance/collect_lane_provenance.py`
-- `docs/reports/task2/Task2_Lane/provenance/configs/clrnet_confirm_seed17/config.py`
-- `docs/reports/task2/Task2_Lane/provenance/configs/clrnet_confirm_seed29/config.py`
-- `docs/reports/task2/Task2_Lane/provenance/configs/clrnet_confirm_seed43/config.py`
-- `docs/reports/task2/Task2_Lane/provenance/configs/laneatt_confirm_seed29/laneatt_culane_resnet18.yml`
-- `docs/reports/task2/Task2_Lane/provenance/configs/laneatt_confirm_seed43/laneatt_culane_resnet18.yml`
-- `docs/reports/task2/Task2_Lane/provenance/configs/laneatt_screen_seed17/config.yaml`
-- `docs/reports/task2/Task2_Lane/provenance/configs/ufld_confirm_seed29/culane.py`
-- `docs/reports/task2/Task2_Lane/provenance/configs/ufld_confirm_seed43/culane.py`
-- `docs/reports/task2/Task2_Lane/provenance/configs/ufld_screen_seed17/culane.py`
-- `docs/reports/task2/Task2_Lane/provenance/lane_run_provenance.json`
-- `docs/reports/task2/Task2_Lane/provenance/lane_run_provenance.md`
-- `docs/reports/task2/Task2_Lane/train_scripts/lane_pipeline.sh`
-- `docs/reports/task2/Task2_Lane/train_scripts/lane_test_seeds.sh`
-- `docs/reports/task2/Task2_Lane/train_scripts/ufld_prune.py`
-- `docs/reports/task2/Task2_Lane/train_scripts/ufld_seed.sh`
+Chỉ còn trong tag, theo thư mục: `docs/superpowers` 8, `docs/plans` 2
 
 ### `lane/validation-v1`
 
-1153 file giữ nguyên, 3 chuyển chỗ, 35 khác nội dung, 108 chỉ còn trong tag.
+1142 file giữ nguyên, 87 chuyển chỗ, 39 khác nội dung, 31 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
-- `scripts/lane/rv3_h4v2/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
-- `tests/lane/rv2/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
-- `tests/lane/rv3/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 2, `object_rv2/parallel_pipeline` 1, `src/adas_baselines` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 31, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1, `scripts/lane` 1
 
-Chỉ còn trong tag, theo thư mục: `scripts/lane` 34, `src/adas_baselines` 30, `tests/lane` 27, `docs/superpowers` 8, `docs/lane` 7, `docs/plans` 2
+Chỉ còn trong tag, theo thư mục: `scripts/lane` 13, `docs/superpowers` 8, `tests/lane` 7, `docs/plans` 2, `src/adas_baselines` 1
 
 Danh sách (7 file chưa liệt kê ở nhánh trước):
 - `scripts/lane/phone_lane_bdd_eval.py`
@@ -1278,38 +1737,128 @@ Danh sách (7 file chưa liệt kê ở nhánh trước):
 
 ### `main`
 
-322 file giữ nguyên, 3 chuyển chỗ, 9 khác nội dung, 7 chỉ còn trong tag.
+321 file giữ nguyên, 3 chuyển chỗ, 10 khác nội dung, 7 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
 - `src/adas_baselines/depth/__init__.py` → `Phân chia/Khang/src/adas_baselines/depth/__init__.py`
 - `src/adas_baselines/manifests.py` → `Phân chia/Khang/src/adas_baselines/manifests.py`
 - `tests/test_manifests_cli.py` → `Phân chia/Khang/tests/test_manifests_cli.py`
 
-Khác nội dung theo thư mục: `(gốc)` 3, `Phân chia/Quân` 2, `configs/lane` 1, `scripts/train_lstr_culane.py` 1, `src/adas_baselines` 1, `tests/lane` 1
+Khác nội dung theo thư mục: `(gốc)` 4, `Phân chia/Quân` 2, `configs/lane` 1, `scripts/train_lstr_culane.py` 1, `src/adas_baselines` 1, `tests/lane` 1
 
 Chỉ còn trong tag, theo thư mục: `docs/superpowers` 7
 
 ### `object/d4-20261020-base`
 
-1993 file giữ nguyên, 0 chuyển chỗ, 0 khác nội dung, 0 chỉ còn trong tag.
+1551 file giữ nguyên, 419 chuyển chỗ, 23 khác nội dung, 0 chỉ còn trong tag.
+
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 12, `docs/reports` 3, `object_rv2/d5_labels` 3, `(gốc)` 2, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/export` 1
 
 ### `object/d4-20261020-m1-quan-foldA`
 
-1740 file giữ nguyên, 0 chuyển chỗ, 10 khác nội dung, 0 chỉ còn trong tag.
+1307 file giữ nguyên, 419 chuyển chỗ, 24 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 9, `(gốc)` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 20, `(gốc)` 2, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1
 
 ### `object/d4-20261020-m2-friend-foldB`
 
-1740 file giữ nguyên, 0 chuyển chỗ, 10 khác nội dung, 0 chỉ còn trong tag.
+1307 file giữ nguyên, 419 chuyển chỗ, 24 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 9, `(gốc)` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 20, `(gốc)` 2, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1
 
 ### `object/d420261022-m2-friend-foldB`
 
-1730 file giữ nguyên, 0 chuyển chỗ, 20 khác nội dung, 54 chỉ còn trong tag.
+1297 file giữ nguyên, 419 chuyển chỗ, 34 khác nội dung, 54 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 18, `(gốc)` 1, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 29, `(gốc)` 2, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 Chỉ còn trong tag, theo thư mục: `results/d4_20261022_m2_friend_foldB` 54
 
@@ -1371,9 +1920,31 @@ Danh sách (54 file chưa liệt kê ở nhánh trước):
 
 ### `object/e1-truck-prior-20261022`
 
-1732 file giữ nguyên, 0 chuyển chỗ, 18 khác nội dung, 5 chỉ còn trong tag.
+1297 file giữ nguyên, 419 chuyển chỗ, 34 khác nội dung, 5 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 17, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 29, `(gốc)` 2, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 Chỉ còn trong tag, theo thư mục: `Phân chia/Integration_Triet_Khang` 5
 
@@ -1386,46 +1957,147 @@ Danh sách (5 file chưa liệt kê ở nhánh trước):
 
 ### `object/e5-phone-students`
 
-1987 file giữ nguyên, 0 chuyển chỗ, 3 khác nội dung, 5 chỉ còn trong tag.
+1548 file giữ nguyên, 419 chuyển chỗ, 28 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 2, `docs/reports` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
 
-Chỉ còn trong tag, theo thư mục: `object_rv2/e5` 5
-
-Danh sách (5 file chưa liệt kê ở nhánh trước):
-- `object_rv2/e5/e5.py`
-- `object_rv2/e5/e5_lane.py`
-- `object_rv2/e5/make_export_venv.sh`
-- `object_rv2/e5/run_e5.sh`
-- `object_rv2/e5/run_lane.sh`
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 14, `object_rv2/e5` 4, `object_rv2/d5_labels` 3, `(gốc)` 2, `docs/reports` 2, `object_rv2/PACKAGE_MANIFEST.json` 1
 
 ### `object/machine-1-light-yolov10s`
 
-1710 file giữ nguyên, 0 chuyển chỗ, 7 khác nội dung, 0 chỉ còn trong tag.
+1280 file giữ nguyên, 419 chuyển chỗ, 18 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 4, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 12, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `object/machine-2-medium-yolo11s`
 
-1710 file giữ nguyên, 0 chuyển chỗ, 7 khác nội dung, 0 chỉ còn trong tag.
+1280 file giữ nguyên, 419 chuyển chỗ, 18 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 4, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 12, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `object/machine-3-heavy-yolov8s`
 
-1710 file giữ nguyên, 0 chuyển chỗ, 7 khác nội dung, 0 chỉ còn trong tag.
+1280 file giữ nguyên, 419 chuyển chỗ, 18 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 4, `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 12, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `object/machines-light-medium-heavy-20261003`
 
-1712 file giữ nguyên, 0 chuyển chỗ, 5 khác nội dung, 0 chỉ còn trong tag.
+1282 file giữ nguyên, 419 chuyển chỗ, 16 khác nội dung, 0 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `(gốc)` 2, `Phân chia/Integration_Triet_Khang` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `docs/reports/Task2_Report_FA26AI71.docx` → `docs/reports/task2/Task2_Report_FA26AI71.docx`
+- `docs/reports/Task2_Report_FA26AI71.manifest.json` → `docs/reports/task2/Task2_Report_FA26AI71.manifest.json`
+- `docs/reports/Task2_Report_FA26AI71.pdf` → `docs/reports/task2/Task2_Report_FA26AI71.pdf`
+- `docs/reports/Task2_Report_charts/README.md` → `docs/reports/task2/Task2_Report_charts/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json` → `docs/reports/review2/repro/run_configs/baseline1_yolov10n/yolov10n_seed17/result.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/D4_README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/D4_README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/README.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/README.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d1_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d1_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d2_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d2_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d3_live_ep5_summary.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_pc_094055_metrics.jsonl`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/d4_phone_082052_events.csv`
+- `docs/reports/Task2_Report_charts/ch5_assets/demo/evidence_index.md` → `docs/reports/task2/Task2_Report_charts/ch5_assets/demo/evidence_index.md`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.json` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.json`
+- `docs/reports/Task2_Report_charts/ch5_assets/h3v2_bootstrap_by_clip_v1.py` → `docs/reports/task2/Task2_Lane/h3v2_scoring/bootstrap_by_clip_v1.py`
+- `docs/reports/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg` → `docs/reports/task2/Task2_Report_charts/ch5_assets/img/d1_dashboard_too_close.jpg`
+
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 10, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 ### `quan/metric3d-baseline`
 
-1355 file giữ nguyên, 28 chuyển chỗ, 16 khác nội dung, 175 chỉ còn trong tag.
+1262 file giữ nguyên, 115 chuyển chỗ, 23 khác nội dung, 174 chỉ còn trong tag.
 
 Chuyển chỗ (tối đa 20):
 - `Phân chia/Integration_Triet_Khang/khang/__init__.py` → `Phân chia/Integration_Triet_Khang/dataset/a73/__init__.py`
@@ -1449,9 +2121,9 @@ Chuyển chỗ (tối đa 20):
 - `Phân chia/Khang/adas-geodepth/configs/camera/kitti_tracking/0017.json` → `Phân chia/Integration_Triet_Khang/quan_provides/camera_profiles/kitti_tracking/0017.json`
 - `Phân chia/Khang/adas-geodepth/configs/camera/kitti_tracking/0018.json` → `Phân chia/Integration_Triet_Khang/quan_provides/camera_profiles/kitti_tracking/0018.json`
 
-Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 12, `(gốc)` 3, `object_rv2/parallel_pipeline` 1
+Khác nội dung theo thư mục: `Phân chia/Integration_Triet_Khang` 17, `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
-Chỉ còn trong tag, theo thư mục: `Phân chia/Khang` 170, `(gốc)` 2, `Phân chia/Integration_Triet_Khang` 2, `HANDOFF_KHANG/README.md` 1
+Chỉ còn trong tag, theo thư mục: `Phân chia/Khang` 169, `(gốc)` 2, `Phân chia/Integration_Triet_Khang` 2, `HANDOFF_KHANG/README.md` 1
 
 Danh sách (17 file chưa liệt kê ở nhánh trước):
 - `Phân chia/Khang/adas-geodepth/configs/eval/p_day_dense.yaml`
@@ -1474,8 +2146,30 @@ Danh sách (17 file chưa liệt kê ở nhánh trước):
 
 ### `quan/rv2-lane-object-20261002`
 
-1127 file giữ nguyên, 0 chuyển chỗ, 3 khác nội dung, 10 chỉ còn trong tag.
+1038 file giữ nguyên, 86 chuyển chỗ, 6 khác nội dung, 10 chỉ còn trong tag.
 
-Khác nội dung theo thư mục: `(gốc)` 2, `object_rv2/parallel_pipeline` 1
+Chuyển chỗ (tối đa 20):
+- `docs/reports/Quan_Task2_Lane_Report_v2.docx` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.docx`
+- `docs/reports/Quan_Task2_Lane_Report_v2.pdf` → `docs/reports/task2/Quan_Task2_Lane_Report_v2.pdf`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json`
+- `object_rv2/parallel_pipeline/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log` → `object_rv2/parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log`
+
+Khác nội dung theo thư mục: `(gốc)` 3, `docs/reports` 1, `object_rv2/PACKAGE_MANIFEST.json` 1, `object_rv2/parallel_pipeline` 1
 
 Chỉ còn trong tag, theo thư mục: `docs/superpowers` 8, `docs/plans` 2
