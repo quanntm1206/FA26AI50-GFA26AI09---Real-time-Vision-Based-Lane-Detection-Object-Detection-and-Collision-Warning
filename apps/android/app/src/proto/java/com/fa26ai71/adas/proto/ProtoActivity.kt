@@ -125,30 +125,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("thermal_policy", thermalPolicy).put("lane", if (laneOff) "off" else "on")
             .put("lane_mode", laneMode).put("lane_model", laneModel).put("lane_threads", laneThreads)
             .put("lane_spin", if (laneSpin) "on" else "off")
-            .put("lane_asset", LANE_VARIANTS[laneModel]?.asset?.assetPath ?: "")
-            .put("lane_sha256", LANE_VARIANTS[laneModel]?.asset?.expectedSha256 ?: "")
+            .put("lane_asset", LaneVariants.ALL[laneModel]?.asset?.assetPath ?: "")
+            .put("lane_sha256", LaneVariants.ALL[laneModel]?.asset?.expectedSha256 ?: "")
     }
 
-    /** Lane model variants of phone_lane_fps_protocol_v1 (asset + network input size). */
-    private class LaneVariant(val asset: ModelAsset, val inputW: Int, val inputH: Int)
-
-    private companion object {
-        val LANE_VARIANTS = mapOf(
-            "clrnet800" to LaneVariant(
-                ModelAsset("clrnet", "models/clrnet-r18.onnx", "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4", "clrnet-r18"),
-                800, 320,
-            ),
-            "clrnet800_int8" to LaneVariant(
-                ModelAsset("clrnet", "models/clrnet-r18.int8.backbone_neck.onnx", "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203", "clrnet-r18-int8"),
-                800, 320,
-            ),
-            "clrnet640" to LaneVariant(
-                ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.onnx", "3822a9bb6e6cabac428284ac58366ce3bebd55946b91bf3c0c08798b74f6f198", "clrnet-r18-e5-640x256"),
-                640, 256,
-            ),
-        )
-        val LANE_THREADS = setOf("default", "1", "2", "3", "4", "xnnpack1", "xnnpack2", "xnnpack3", "xnnpack4")
-    }
     private var headless: HeadlessStream? = null
     private var headlessDetector: TfliteYoloDetector? = null
     private var thermalMonitor: ThermalMonitor? = null
@@ -433,23 +413,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                                 Log.e("AdasProto", "loadModels: lane unavailable ${lr.reasonCode} ${lr.detail}")
                             }
                         }
-                        val laneVar = LANE_VARIANTS.getValue(headless?.laneModel ?: "clrnet800")
-                        val clrAsset = laneVar.asset
                         val tClr = SystemClock.elapsedRealtime()
                         val h = headless
-                        val clrOpen = if (h == null || (h.laneThreads == "default" && h.laneSpin)) {
-                            OnnxSessionFactory.open(assets, clrAsset, File(filesDir, "models"))
-                        } else {
-                            ProtoOrt.openLane(assets, clrAsset, File(filesDir, "models"), h.laneThreads, h.laneSpin)
-                        }
-                        when (val cr = clrOpen) {
-                            is ModelSessionOpenResult.Ready -> {
-                                clrnetRuntime = ClrnetLaneRuntime(cr.session, inputW = laneVar.inputW, inputH = laneVar.inputH)
-                                Log.i("AdasProto", "loadModels: CLRNet ready in ${SystemClock.elapsedRealtime() - tClr} ms")
-                            }
-                            is ModelSessionOpenResult.Unavailable -> {
-                                Log.w("AdasProto", "loadModels: CLRNet unavailable ${cr.reasonCode} ${cr.detail}")
-                            }
+                        clrnetRuntime = LaneVariants.open(
+                            assets, filesDir, h?.laneModel ?: "clrnet800", h?.laneThreads ?: "default", h?.laneSpin ?: true,
+                        ) { Log.w("AdasProto", "loadModels: CLRNet unavailable $it") }
+                        if (clrnetRuntime != null) {
+                            Log.i("AdasProto", "loadModels: CLRNet ready in ${SystemClock.elapsedRealtime() - tClr} ms")
                         }
                         if (preferClrnet && clrnetRuntime != null) {
                             activeLaneLabel = "CLRNet"
@@ -1550,9 +1520,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             laneMode = i.getStringExtra("lane_mode")?.trim()?.ifEmpty { null }
                 ?.also { require(it == "sync" || it == "async") { "lane_mode $it" } } ?: "sync",
             laneModel = i.getStringExtra("lane_model")?.trim()?.ifEmpty { null }
-                ?.also { require(it in LANE_VARIANTS) { "lane_model $it" } } ?: "clrnet800",
+                ?.also { require(it in LaneVariants.ALL) { "lane_model $it" } } ?: "clrnet800",
             laneThreads = i.getStringExtra("lane_threads")?.trim()?.ifEmpty { null }
-                ?.also { require(it in LANE_THREADS) { "lane_threads $it" } } ?: "default",
+                ?.also { require(it in LaneVariants.THREADS) { "lane_threads $it" } } ?: "default",
             laneSpin = i.getStringExtra("lane_spin")?.trim() != "off",
         )
     }

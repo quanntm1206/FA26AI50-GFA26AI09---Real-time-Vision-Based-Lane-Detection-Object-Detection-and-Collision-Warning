@@ -564,7 +564,15 @@ class BenchRunner(
                 Log.w(tag, "UFLD unavailable ${lr.reasonCode} ${lr.detail}")
         }
 
-        val clrAsset = if (extras.laneModel == BenchExtras.LANE_E5) {
+        if (extras.laneModel in BenchExtras.LANE_EXTRA) {   // phone_lane_fps_protocol_v1
+            val v = LaneVariants.ALL.getValue(extras.laneModel)
+            clrnet = LaneVariants.open(assets, modelDir.parentFile!!, extras.laneModel) { Log.w(tag, "CLRNet unavailable $it") }
+            loadedModels.put(BenchResultWriter.modelEntry("lane_clrnet", v.asset.assetPath, v.asset.expectedSha256 ?: ""))
+            v.bnTflite?.let { loadedModels.put(BenchResultWriter.modelEntry("lane_clrnet_bn", it.assetPath, it.expectedSha256 ?: "")) }
+        }
+        val clrAsset = if (extras.laneModel in BenchExtras.LANE_EXTRA) {
+            null
+        } else if (extras.laneModel == BenchExtras.LANE_E5) {
             ModelAsset("clrnet", E5_LANE_ASSET, E5_LANE_SHA256, "clrnet-r18-e5-640x256")
         } else if (extras.lanePrecision == "int8") {
             ModelAsset(
@@ -581,7 +589,7 @@ class BenchRunner(
                 "clrnet-r18",
             )
         }
-        when (val cr = OnnxSessionFactory.open(assets, clrAsset, modelDir)) {
+        if (clrAsset != null) when (val cr = OnnxSessionFactory.open(assets, clrAsset, modelDir)) {
             is ModelSessionOpenResult.Ready -> {
                 openSessions.add(cr.session)
                 clrnet = if (extras.laneModel == BenchExtras.LANE_E5) {

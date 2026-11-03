@@ -15,11 +15,21 @@ import java.nio.FloatBuffer
  * the 1640x590 CULane image; the network sees its lower 320/590 (cut 270) resized to 800x320 (or the [inputW]x[inputH] of another export, e.g. E5 640x256), BGR / 255 (no mean/std),
  * exactly as scripts/export_quan_lane_onnx.py preprocessing. Lanes come back in frame pixels.
  */
-class ClrnetLaneRuntime(
-    private val session: InferenceSession,
-    private val inputW: Int = ClrnetDecoder.IMG_W,
-    private val inputH: Int = ClrnetDecoder.IMG_H,
+class ClrnetLaneRuntime private constructor(
+    private val session: InferenceSession?,
+    private val backend: ClrnetBackend?,
+    private val inputW: Int,
+    private val inputH: Int,
 ) {
+    constructor(
+        session: InferenceSession,
+        inputW: Int = ClrnetDecoder.IMG_W,
+        inputH: Int = ClrnetDecoder.IMG_H,
+    ) : this(session, null, inputW, inputH)
+
+    /** Same pre/post-processing, network run by [backend] (e.g. split TFLite GPU + ORT head in the proto flavour). */
+    constructor(backend: ClrnetBackend, inputW: Int, inputH: Int) : this(null, backend, inputW, inputH)
+
     var lastInferMs = 0.0
         private set
 
@@ -59,17 +69,26 @@ class ClrnetLaneRuntime(
             }
         }
         part.recycle()
-        val env = OrtEnvironment.getEnvironment()
         val t0 = System.nanoTime()
-        val pred = OnnxTensor.createTensor(env, FloatBuffer.wrap(x), longArrayOf(1, 3, H.toLong(), W.toLong())).use { t ->
-            session.run(mapOf("images" to t)).use { r ->
-                val buf = (r.get(0) as OnnxTensor).floatBuffer
-                FloatArray(buf.remaining()).also { buf.get(it) }
-            }
-        }
+        val pred = backend?.predict(x, W, H) ?: runOrt(x, W, H)
         lastInferMs = (System.nanoTime() - t0) / 1e6
         return ClrnetDecoder.decode(pred, W).map { lane ->
             lane.map { (u, v) -> Pt(crop.left + u * crop.width() / ClrnetDecoder.ORI_W, crop.top + v * ch / ClrnetDecoder.ORI_H) }
         }
     }
+
+    private fun runOrt(x: FloatArray, W: Int, H: Int): FloatArray {
+        val env = OrtEnvironment.getEnvironment()
+        return OnnxTensor.createTensor(env, FloatBuffer.wrap(x), longArrayOf(1, 3, H.toLong(), W.toLong())).use { t ->
+            session!!.run(mapOf("images" to t)).use { r ->
+                val buf = (r.get(0) as OnnxTensor).floatBuffer
+                FloatArray(buf.remaining()).also { buf.get(it) }
+            }
+        }
+    }
+}
+
+/** CLRNet network run on a preprocessed NCHW BGR/255 input [x] (1x3x[h]x[w]); returns the flat predictions [1,192,78]. */
+fun interface ClrnetBackend {
+    fun predict(x: FloatArray, w: Int, h: Int): FloatArray
 }

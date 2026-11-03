@@ -17,7 +17,7 @@ data class BenchExtras(
     val detModel: String = DET_DEFAULT,
     /** LiteRT accelerator for the TFLite detector: `cpu` | `gpu`. */
     val detBackend: String = "cpu",
-    /** `clrnet800` (deployed 800x320) | `clrnet640` (E5 L-a 640x256). */
+    /** `clrnet800` (deployed 800x320) | `clrnet640` (E5 L-a 640x256) | `clrnet640_int8` | `clrnet640_split_gpu`. */
     val laneModel: String = LANE_DEFAULT,
     /** E5 phone FPS variant `<H>x<W>_<fp16|int8>` (phone_fps_protocol_v1); empty = the part-P 544x960 fp16 file. */
     val detVariant: String = "",
@@ -49,6 +49,7 @@ data class BenchExtras(
         const val DET_E5 = "yolo11n_tflite_544x960"
         const val LANE_DEFAULT = "clrnet800"
         const val LANE_E5 = "clrnet640"
+        val LANE_EXTRA = setOf("clrnet640_int8", "clrnet640_split_gpu")
         private val VARIANT_RE = Regex("[0-9]{3}x[0-9]{3}_(fp16|int8)")
 
         fun parse(
@@ -78,8 +79,9 @@ data class BenchExtras(
             }
             val detModel = pick(detModelRaw, DET_DEFAULT, setOf(DET_DEFAULT, DET_E5), "det_model")
             val detBackend = pick(detBackendRaw, "cpu", setOf("cpu", "gpu"), "det_backend")
-            val laneModel = pick(laneModelRaw, LANE_DEFAULT, setOf(LANE_DEFAULT, LANE_E5), "lane_model")
-            require(!(laneModel == LANE_E5 && lanePrecision == "int8")) { "clrnet640 has no int8 build" }
+            // phone_lane_fps_protocol_v1 variants (LaneVariants.ALL) besides the two E5 bench names
+            val laneModel = pick(laneModelRaw, LANE_DEFAULT, setOf(LANE_DEFAULT, LANE_E5) + LANE_EXTRA, "lane_model")
+            require(!(laneModel != LANE_DEFAULT && lanePrecision == "int8")) { "lane_precision=int8 is clrnet800 only; use lane_model=clrnet640_int8" }
             val detVariant = detVariantRaw?.trim().orEmpty()
             require(detVariant.isEmpty() || VARIANT_RE.matches(detVariant)) { "bad det_variant: $detVariant" }
             require(detVariant.isEmpty() || detModel == DET_E5) { "det_variant needs det_model=$DET_E5" }

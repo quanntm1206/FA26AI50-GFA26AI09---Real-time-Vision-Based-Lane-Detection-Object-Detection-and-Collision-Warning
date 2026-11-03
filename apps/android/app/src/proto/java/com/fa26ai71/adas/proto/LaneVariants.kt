@@ -1,0 +1,71 @@
+package com.fa26ai71.adas.proto
+
+import android.content.res.AssetManager
+import com.fa26ai71.adas.inference.ModelAsset
+import com.fa26ai71.adas.inference.ModelSessionOpenResult
+import com.fa26ai71.adas.inference.OnnxSessionFactory
+import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import java.io.File
+
+/** Lane model variants of phone_lane_fps_protocol_v1 (asset + network input size), shared by ProtoActivity and BenchRunner. */
+object LaneVariants {
+    class Variant(val asset: ModelAsset, val inputW: Int, val inputH: Int, val bnTflite: ModelAsset? = null)
+
+    val ALL = mapOf(
+        "clrnet800" to Variant(
+            ModelAsset("clrnet", "models/clrnet-r18.onnx", "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4", "clrnet-r18"),
+            800, 320,
+        ),
+        "clrnet800_int8" to Variant(
+            ModelAsset("clrnet", "models/clrnet-r18.int8.backbone_neck.onnx", "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203", "clrnet-r18-int8"),
+            800, 320,
+        ),
+        "clrnet640" to Variant(
+            ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.onnx", "3822a9bb6e6cabac428284ac58366ce3bebd55946b91bf3c0c08798b74f6f198", "clrnet-r18-e5-640x256"),
+            640, 256,
+        ),
+        "clrnet640_int8" to Variant(
+            ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.int8.backbone_neck.onnx", "ad5c1e5d0dfda958878ac739604e77f16100c24a82d9f1cb1557f866bf7cd2bf", "clrnet-r18-e5-640x256-int8"),
+            640, 256,
+        ),
+        // asset = ORT head (fp32), bnTflite = backbone+neck fp16 on the GPU delegate (scripts/phone/clrnet_split.py)
+        "clrnet640_split_gpu" to Variant(
+            ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.head.onnx", "3c0891ec0b520a495e3146f91ff0951bd6f66c5026873b7a221a04354eb83016", "clrnet-r18-e5-640x256-head"),
+            640, 256,
+            ModelAsset("clrnet_bn", "models/clrnet-r18-e5-640x256.bn_fp16.tflite", "5547cd7e12d170e35f02272a6945c49f2215952bfc053fc623787e581d54ecd1", "clrnet-r18-e5-640x256-bn-fp16"),
+        ),
+    )
+    val THREADS = setOf("default", "1", "2", "3", "4", "xnnpack1", "xnnpack2", "xnnpack3", "xnnpack4")
+    val CLRNET_CUTS = (0..2).map { "/neck/fpn_convs.$it/conv/Conv_output_0" }
+
+    /**
+     * Opens [name]; `default` threads with spinning on = OnnxSessionFactory (the app's existing opener).
+     * Returns null (with [onFail] called) when the session cannot be opened.
+     */
+    fun open(
+        assets: AssetManager,
+        filesDir: File,
+        name: String,
+        threads: String = "default",
+        spin: Boolean = true,
+        onFail: (String) -> Unit = {},
+    ): ClrnetLaneRuntime? {
+        val v = ALL.getValue(name)
+        val modelDir = File(filesDir, "models")
+        val r = if (v.bnTflite != null || threads != "default" || !spin) {
+            ProtoOrt.openLane(assets, v.asset, modelDir, threads, spin)
+        } else {
+            OnnxSessionFactory.open(assets, v.asset, modelDir)
+        }
+        val session = when (r) {
+            is ModelSessionOpenResult.Ready -> r.session
+            is ModelSessionOpenResult.Unavailable -> { onFail("${r.reasonCode} ${r.detail}"); return null }
+        }
+        val bn = v.bnTflite ?: return ClrnetLaneRuntime(session, inputW = v.inputW, inputH = v.inputH)
+        val bnFile = when (val m = ProtoOrt.materialize(assets, bn, modelDir, "tflite")) {
+            is ProtoOrt.Materialized.Ok -> m.file
+            is ProtoOrt.Materialized.Failed -> { onFail("bn ${m.unavailable.reasonCode} ${m.unavailable.detail}"); session.close(); return null }
+        }
+        return ClrnetLaneRuntime(SplitClrnetBackend(bnFile, session, CLRNET_CUTS, File(filesDir, "gpu_cache")), v.inputW, v.inputH)
+    }
+}

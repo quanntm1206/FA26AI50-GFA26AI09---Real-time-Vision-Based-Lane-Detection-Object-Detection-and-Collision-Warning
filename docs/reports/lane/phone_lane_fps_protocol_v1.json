@@ -49,5 +49,16 @@
     "Dataset images pushed to the phone are deleted after the parity/bench stages",
     "Demo recordings are separate from timing runs (screenrecord --size 1600x720) and kept with a README"
   ],
-  "amendments": []
+  "amendments": [
+    {
+      "date": "2026-11-04",
+      "before_numbers_of": "clrnet640_int8, all G1/G2 numbers",
+      "items": [
+        "clrnet640_int8 calibration list: the original 500-image list (int8_calib_files.txt) is lost (not on this PC nor on the RTX 4060 laptop). A NEW list is drawn: random.Random(17).sample(CULane list/train_gt.txt image paths, 500); its sha256 is recorded in the int8 meta. It is a new calibration set, not the one of clrnet800_int8.",
+        "G2 app-path VAL F1 is computed for every variant with the same new script scripts/phone/lane_app_path_val.py (adas_baselines.app.phone_lane.clrnet_lanes with the variant input_wh, CPU EP, official CULane evaluator in WSL), so 800 fp32/int8 are re-scored with it instead of reusing int8_selection_v3.json (0.805368 / 0.804093 are reported next to it as a cross-check).",
+        "Lane events in async mode are logged with the t_ns of the frame the lane result was computed on (events.csv), and G3 maps t_ns to video_ms through metrics.csv.",
+        "Smoke runs (60 s, D:/FA26AI71_lane_phone/smoke) only checked the logging and are not results."
+      ]
+    }
+  ]
 }
