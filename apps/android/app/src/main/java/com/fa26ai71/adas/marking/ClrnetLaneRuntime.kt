@@ -12,10 +12,14 @@ import java.nio.FloatBuffer
 
 /**
  * CLRNet-R18 (CULane, clrnet_bestval_20260928_r4 ONNX) on the phone. The CULane-aspect [crop] of the upright frame plays
- * the 1640x590 CULane image; the network sees its lower 320/590 (cut 270) resized to 800x320, BGR / 255 (no mean/std),
+ * the 1640x590 CULane image; the network sees its lower 320/590 (cut 270) resized to 800x320 (or the [inputW]x[inputH] of another export, e.g. E5 640x256), BGR / 255 (no mean/std),
  * exactly as scripts/export_quan_lane_onnx.py preprocessing. Lanes come back in frame pixels.
  */
-class ClrnetLaneRuntime(private val session: InferenceSession) {
+class ClrnetLaneRuntime(
+    private val session: InferenceSession,
+    private val inputW: Int = ClrnetDecoder.IMG_W,
+    private val inputH: Int = ClrnetDecoder.IMG_H,
+) {
     var lastInferMs = 0.0
         private set
 
@@ -27,7 +31,7 @@ class ClrnetLaneRuntime(private val session: InferenceSession) {
         val ch = crop.height()
         val c0 = crop.top + Math.round(ClrnetDecoder.CUT * ch / ClrnetDecoder.ORI_H).toInt()
         val part = Bitmap.createBitmap(bitmap, crop.left, c0, crop.width(), crop.bottom - c0)
-        val W = ClrnetDecoder.IMG_W; val H = ClrnetDecoder.IMG_H
+        val W = inputW; val H = inputH
         val plane = W * H
         val x = FloatArray(3 * plane)
         when (resizeMode) {
@@ -64,7 +68,7 @@ class ClrnetLaneRuntime(private val session: InferenceSession) {
             }
         }
         lastInferMs = (System.nanoTime() - t0) / 1e6
-        return ClrnetDecoder.decode(pred).map { lane ->
+        return ClrnetDecoder.decode(pred, W).map { lane ->
             lane.map { (u, v) -> Pt(crop.left + u * crop.width() / ClrnetDecoder.ORI_W, crop.top + v * ch / ClrnetDecoder.ORI_H) }
         }
     }

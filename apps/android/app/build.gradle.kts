@@ -113,6 +113,11 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    // E5 phone bench: LiteRT classic Interpreter (CPU/XNNPACK + GpuDelegate). 1.4.2 is the last 1.x (2026-03-16); 2.x ships
+    // Kotlin 2.4 metadata that this project's Kotlin 2.0.21 cannot read
+    "protoImplementation"("com.google.ai.edge.litert:litert:1.4.2")
+    "protoImplementation"("com.google.ai.edge.litert:litert-gpu:1.4.2")
+    "protoImplementation"("com.google.ai.edge.litert:litert-gpu-api:1.4.2")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

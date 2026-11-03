@@ -29,6 +29,12 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.MessageDigest
 
+// E5 phone students (bench only; files copied into assets by scripts/phone/push_bench.ps1, never committed)
+private const val E5_DET_ASSET = "models/yolo11n_e5_544x960_float16.tflite"
+private const val E5_DET_SHA256 = "a476d2fb7f3d2dfd4122b42ab7cc14390bcc876facdff3660857e2d07928eae1"
+private const val E5_LANE_ASSET = "models/clrnet-r18-e5-640x256.onnx"
+private const val E5_LANE_SHA256 = "3822a9bb6e6cabac428284ac58366ce3bebd55946b91bf3c0c08798b74f6f198"
+
 /**
  * Headless batch runner: same models/sessions/thresholds as the live proto pipeline
  * unless optional [BenchExtras] select conf / resize / ufld_decode / dump_logits / vtype.
@@ -43,7 +49,8 @@ class BenchRunner(
     private val modelDir = File(context.filesDir, "models")
     private val precision: String get() = extras.precision
 
-    private var yolo: YoloDetector? = null
+    private var yolo: ObjectDetector? = null
+    private var detBackendUsed: String? = null
     private var ufld: UfldLaneRuntime? = null
     private var clrnet: ClrnetLaneRuntime? = null
     private var sizePrior: RangeSizePrior? = null
@@ -67,7 +74,13 @@ class BenchRunner(
             "manifest set=${manifest.set} does not match --es set=$setName"
         }
         val baseOut = if (precision == "int8") "bench_out/$setName" else "bench_out/${setName}_$precision"
-        val outDirName = if (extras.lanePrecision == "int8") "${baseOut}_laneint8" else baseOut
+        val laneOut = if (extras.lanePrecision == "int8") "${baseOut}_laneint8" else baseOut
+        // E5 models get their own output dir; the deployed defaults keep the old names
+        val e5Tag = listOfNotNull(
+            if (extras.detModel != BenchExtras.DET_DEFAULT) "${extras.detModel}_${extras.detBackend}" else null,
+            if (extras.laneModel != BenchExtras.LANE_DEFAULT) extras.laneModel else null,
+        ).joinToString("_")
+        val outDirName = if (e5Tag.isEmpty()) laneOut else "${laneOut}_$e5Tag"
         val outDir = File(context.filesDir, outDirName)
         outDir.mkdirs()
         File(outDir, "DONE").delete()
@@ -113,6 +126,7 @@ class BenchRunner(
             .put("intra_op_threads", intraOpThreads)
             .put("detector_precision", precision)
             .put("lane_precision", extras.lanePrecision)
+            .put("det_backend_used", detBackendUsed ?: "ort_cpu")
             .put("extras", extras.toHeaderJson())
             .put("start_time_ms", startMs)
             .put("end_time_ms", endMs)
@@ -472,6 +486,28 @@ class BenchRunner(
         val root = JSONObject(manifestText)
         val namesArr = root.getJSONArray("class_names")
         val classNames = (0 until namesArr.length()).map { namesArr.getString(it) }
+        if (extras.detModel == BenchExtras.DET_E5) {
+            openE5Detector(classNames)
+        } else {
+            openDeployedDetector(manifestText, classNames)
+        }
+        openLaneAndRest()
+    }
+
+    private fun openE5Detector(classNames: List<String>) {
+        val asset = ModelAsset("yolo", E5_DET_ASSET, E5_DET_SHA256, "yolo11n-e5")
+        val file = when (val m = ProtoOrt.materialize(context.assets, asset, modelDir, "tflite")) {
+            is ProtoOrt.Materialized.Ok -> m.file
+            is ProtoOrt.Materialized.Failed -> error("YOLO E5: ${m.unavailable.reasonCode} ${m.unavailable.detail}")
+        }
+        val det = TfliteYoloDetector(file, classNames, useGpu = extras.detBackend == "gpu")
+        yolo = det
+        detBackendUsed = det.backend
+        loadedModels.put(BenchResultWriter.modelEntry("yolo", E5_DET_ASSET, E5_DET_SHA256))
+    }
+
+    private fun openDeployedDetector(manifestText: String, classNames: List<String>) {
+        val assets = context.assets
         val selected = PhoneModelsManifest.selectDetector(manifestText, imgsz = 320, precision = precision)
         val yoloAsset = ModelAsset("yolo", selected.assetPath, selected.sha256, "yolov8s")
         var openMeta: ProtoOrt.OpenMeta? = null
@@ -493,6 +529,10 @@ class BenchRunner(
             is ModelSessionOpenResult.Unavailable ->
                 error("YOLO: ${r.reasonCode} ${r.detail}")
         }
+    }
+
+    private fun openLaneAndRest() {
+        val assets = context.assets
 
         val laneManifest = assets.open("models/models_manifest.json").bufferedReader().use { it.readText() }
         val laneAsset = DeploymentModelManifest.decodeStrict(
@@ -514,7 +554,9 @@ class BenchRunner(
                 Log.w(tag, "UFLD unavailable ${lr.reasonCode} ${lr.detail}")
         }
 
-        val clrAsset = if (extras.lanePrecision == "int8") {
+        val clrAsset = if (extras.laneModel == BenchExtras.LANE_E5) {
+            ModelAsset("clrnet", E5_LANE_ASSET, E5_LANE_SHA256, "clrnet-r18-e5-640x256")
+        } else if (extras.lanePrecision == "int8") {
             ModelAsset(
                 "clrnet",
                 "models/clrnet-r18.int8.backbone_neck.onnx",
@@ -532,7 +574,11 @@ class BenchRunner(
         when (val cr = OnnxSessionFactory.open(assets, clrAsset, modelDir)) {
             is ModelSessionOpenResult.Ready -> {
                 openSessions.add(cr.session)
-                clrnet = ClrnetLaneRuntime(cr.session)
+                clrnet = if (extras.laneModel == BenchExtras.LANE_E5) {
+                    ClrnetLaneRuntime(cr.session, inputW = 640, inputH = 256)
+                } else {
+                    ClrnetLaneRuntime(cr.session)
+                }
                 loadedModels.put(
                     BenchResultWriter.modelEntry(
                         "lane_clrnet",
@@ -587,6 +633,7 @@ class BenchRunner(
     }
 
     private fun closeModels() {
+        (yolo as? AutoCloseable)?.let { runCatching { it.close() } }
         yolo = null
         ufld = null
         clrnet = null

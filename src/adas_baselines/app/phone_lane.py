@@ -77,7 +77,7 @@ class CropSpec:
 # CLRNet inference helpers
 # ---------------------------------------------------------------------------
 
-def clrnet_lanes(sess, img_bgr: np.ndarray, top: int, ch: int) -> list[dict]:
+def clrnet_lanes(sess, img_bgr: np.ndarray, top: int, ch: int, input_wh: tuple[int, int] = (800, 320)) -> list[dict]:
     """Run CLRNet on a CULane-aspect crop and return lanes in original pixel coords.
 
     Exact replica of ``clrnet_lanes`` in phone_pipeline_pc.py.
@@ -92,6 +92,7 @@ def clrnet_lanes(sess, img_bgr: np.ndarray, top: int, ch: int) -> list[dict]:
         img_bgr: BGR image, any height/width (must match the session's expected input scale).
         top:     y-coordinate of the top of the CULane-aspect crop.
         ch:      height of the CULane-aspect crop.
+        input_wh: network input (width, height) of the export: (800, 320) deployed, (640, 256) for E5 L-a.
 
     Returns:
         List of ``{"pts": np.ndarray}`` dicts where each ``pts`` is (N, 2) float64
@@ -101,9 +102,9 @@ def clrnet_lanes(sess, img_bgr: np.ndarray, top: int, ch: int) -> list[dict]:
     # Skip the top CUT rows of the crop (CLRNet only sees the bottom 320/590)
     c0 = top + int(round(CD.CUT * ch / CD.ORI_H))
     crop = img_bgr[c0:top + ch]
-    x = cv2.resize(crop, (800, 320), interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
+    x = cv2.resize(crop, input_wh, interpolation=cv2.INTER_LINEAR).astype(np.float32) / 255.0
     pred = sess.run(None, {"images": x.transpose(2, 0, 1)[None]})[0][0]
-    lanes = CD.decode(pred)
+    lanes = CD.decode(pred, img_w=input_wh[0])
     return [
         {
             "pts": np.stack(

@@ -10,6 +10,8 @@ data class LetterboxMeta(
     val padY: Float,
     val srcW: Int,
     val srcH: Int,
+    val inputW: Int = inputSize,
+    val inputH: Int = inputSize,
 )
 
 data class DetBox(
@@ -37,6 +39,16 @@ object YoloDecode {
         val padX = (inputSize - newW) / 2f
         val padY = (inputSize - newH) / 2f
         return LetterboxMeta(inputSize, scale, padX, padY, srcW, srcH)
+    }
+
+    /** Non-square letterbox (E5 TFLite 544x960): same rules as the square one, per axis. */
+    fun letterboxMeta(srcW: Int, srcH: Int, dstW: Int, dstH: Int): LetterboxMeta {
+        val scale = min(dstW.toFloat() / srcW, dstH.toFloat() / srcH)
+        val newW = (srcW * scale).toInt()
+        val newH = (srcH * scale).toInt()
+        val padX = (dstW - newW) / 2f
+        val padY = (dstH - newH) / 2f
+        return LetterboxMeta(max(dstW, dstH), scale, padX, padY, srcW, srcH, dstW, dstH)
     }
 
     fun decodeAndNms(

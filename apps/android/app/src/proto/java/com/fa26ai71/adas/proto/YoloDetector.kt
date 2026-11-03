@@ -14,19 +14,30 @@ data class YoloResult(
     val meta: LetterboxMeta,
 )
 
-class YoloDetector(
-    private val session: InferenceSession,
-    private val classNames: List<String>,
-    private val inputSize: Int = 320,
-) {
-    private val padColor = 114
-
+/** Bench detector: ONNX square YOLO ([YoloDetector]) or LiteRT E5 TFLite ([TfliteYoloDetector]). */
+interface ObjectDetector {
     fun detect(
         bitmap: Bitmap,
         confThresh: Float = 0.30f,
         iouThresh: Float = 0.50f,
         maxBoxes: Int? = null,
         resizeMode: BenchResizeMode = BenchResizeMode.ANDROID,
+    ): YoloResult
+}
+
+class YoloDetector(
+    private val session: InferenceSession,
+    private val classNames: List<String>,
+    private val inputSize: Int = 320,
+) : ObjectDetector {
+    private val padColor = 114
+
+    override fun detect(
+        bitmap: Bitmap,
+        confThresh: Float,
+        iouThresh: Float,
+        maxBoxes: Int?,
+        resizeMode: BenchResizeMode,
     ): YoloResult {
         val meta = YoloDecode.letterboxMeta(bitmap.width, bitmap.height, inputSize)
         val floats = letterboxNchw(bitmap, meta, resizeMode)

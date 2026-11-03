@@ -49,7 +49,8 @@ def nms(rows: np.ndarray, scores: np.ndarray, thr: float = NMS_THRES, top_k: int
     return keep
 
 
-def decode(pred: np.ndarray) -> list[np.ndarray]:
+def decode(pred: np.ndarray, img_w: int = IMG_W) -> list[np.ndarray]:
+    """img_w = network input width of the export (800 deployed, 640 for E5 L-a); lane NMS works in its pixels."""
     pred = np.asarray(pred, np.float32)
     logits = pred[:, :2].astype(np.float64)
     e = np.exp(logits - logits.max(1, keepdims=True))
@@ -60,7 +61,7 @@ def decode(pred: np.ndarray) -> list[np.ndarray]:
         return []
     rows = np.concatenate([p[:, :4], p[:, 5:]], 1).copy()
     rows[:, 4] = rows[:, 4] * N_STRIPS
-    rows[:, 5:] = rows[:, 5:] * (IMG_W - 1)
+    rows[:, 5:] = rows[:, 5:] * (img_w - 1)
     kept = p[nms(rows, s)].copy()
     kept[:, 5] = np.round(kept[:, 5] * N_STRIPS)
     lanes = []

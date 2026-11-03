@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Headless on-device bench entry: `adb shell am start -n <pkg>/…BenchActivity --es set <name>`.
  *
- * Optional extras: `conf`, `resize`, `ufld_decode`, `dump_logits`, `precision`, `lane_precision`.
+ * Optional extras: `conf`, `resize`, `ufld_decode`, `dump_logits`, `precision`, `lane_precision`, `det_model`, `det_backend`, `lane_model`.
  */
 class BenchActivity : Activity() {
     private val tag = "AdasBench"
@@ -64,6 +64,9 @@ class BenchActivity : Activity() {
                     ?: intent?.extras?.get("dump_logits")?.toString(),
                 precisionRaw = intent?.getStringExtra("precision")?.trim()?.ifEmpty { null },
                 lanePrecisionRaw = intent?.getStringExtra("lane_precision")?.trim()?.ifEmpty { null },
+                detModelRaw = intent?.getStringExtra("det_model"),
+                detBackendRaw = intent?.getStringExtra("det_backend"),
+                laneModelRaw = intent?.getStringExtra("lane_model"),
             )
         } catch (t: Throwable) {
             statusView.text = "ERROR: ${t.message}"

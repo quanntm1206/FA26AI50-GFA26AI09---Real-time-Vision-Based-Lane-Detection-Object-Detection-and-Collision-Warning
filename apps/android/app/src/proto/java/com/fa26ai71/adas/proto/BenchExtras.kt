@@ -13,6 +13,12 @@ data class BenchExtras(
     val dumpLogits: Boolean = false,
     val precision: String = "int8",
     val lanePrecision: String = "fp32",
+    /** E5 phone bench: `yolov8s_int8_320` (deployed) | `yolo11n_tflite_544x960`. */
+    val detModel: String = DET_DEFAULT,
+    /** LiteRT accelerator for the TFLite detector: `cpu` | `gpu`. */
+    val detBackend: String = "cpu",
+    /** `clrnet800` (deployed 800x320) | `clrnet640` (E5 L-a 640x256). */
+    val laneModel: String = LANE_DEFAULT,
 ) {
     val maxBoxes: Int? get() = if (conf < 0.30f) 300 else null
 
@@ -27,9 +33,17 @@ data class BenchExtras(
             .put("dump_logits", if (dumpLogits) 1 else 0)
             .put("precision", precision)
             .put("lane_precision", lanePrecision)
+            .put("det_model", detModel)
+            .put("det_backend", detBackend)
+            .put("lane_model", laneModel)
             .put("max_boxes", maxBoxes ?: org.json.JSONObject.NULL)
 
     companion object {
+        const val DET_DEFAULT = "yolov8s_int8_320"
+        const val DET_E5 = "yolo11n_tflite_544x960"
+        const val LANE_DEFAULT = "clrnet800"
+        const val LANE_E5 = "clrnet640"
+
         fun parse(
             confRaw: String?,
             resizeRaw: String?,
@@ -37,6 +51,9 @@ data class BenchExtras(
             dumpLogitsRaw: String?,
             precisionRaw: String?,
             lanePrecisionRaw: String? = null,
+            detModelRaw: String? = null,
+            detBackendRaw: String? = null,
+            laneModelRaw: String? = null,
         ): BenchExtras {
             val conf = confRaw?.trim()?.takeIf { it.isNotEmpty() }?.toFloatOrNull()
                 ?: 0.30f
@@ -50,6 +67,10 @@ data class BenchExtras(
                 "fp32", "int8" -> raw
                 else -> throw IllegalArgumentException("unknown lane_precision: $raw")
             }
+            val detModel = pick(detModelRaw, DET_DEFAULT, setOf(DET_DEFAULT, DET_E5), "det_model")
+            val detBackend = pick(detBackendRaw, "cpu", setOf("cpu", "gpu"), "det_backend")
+            val laneModel = pick(laneModelRaw, LANE_DEFAULT, setOf(LANE_DEFAULT, LANE_E5), "lane_model")
+            require(!(laneModel == LANE_E5 && lanePrecision == "int8")) { "clrnet640 has no int8 build" }
             return BenchExtras(
                 conf = conf,
                 resize = BenchResizeMode.fromWire(resizeRaw),
@@ -57,7 +78,16 @@ data class BenchExtras(
                 dumpLogits = dump,
                 precision = precision,
                 lanePrecision = lanePrecision,
+                detModel = detModel,
+                detBackend = detBackend,
+                laneModel = laneModel,
             )
+        }
+
+        private fun pick(raw: String?, default: String, allowed: Set<String>, name: String): String {
+            val v = raw?.trim()?.ifEmpty { null } ?: default
+            require(v in allowed) { "unknown $name: $v" }
+            return v
         }
     }
 }

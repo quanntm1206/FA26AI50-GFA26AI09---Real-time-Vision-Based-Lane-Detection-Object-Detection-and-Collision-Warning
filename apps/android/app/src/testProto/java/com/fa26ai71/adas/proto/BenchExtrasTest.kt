@@ -35,4 +35,31 @@ class BenchExtrasTest {
             assertTrue(e.message!!.contains("lane_precision"))
         }
     }
+
+    @Test
+    fun e5ModelsDefaultToDeployed() {
+        val e = BenchExtras.parse(null, null, null, null, null)
+        assertEquals(BenchExtras.DET_DEFAULT, e.detModel)
+        assertEquals("cpu", e.detBackend)
+        assertEquals(BenchExtras.LANE_DEFAULT, e.laneModel)
+    }
+
+    @Test
+    fun e5ModelsParse() {
+        val e = BenchExtras.parse(null, "cv2", null, null, "fp32", "fp32", "yolo11n_tflite_544x960", "gpu", "clrnet640")
+        assertEquals(BenchExtras.DET_E5, e.detModel)
+        assertEquals("gpu", e.detBackend)
+        assertEquals(BenchExtras.LANE_E5, e.laneModel)
+        assertEquals("yolo11n_tflite_544x960", e.toHeaderJson().getString("det_model"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun e5LaneHasNoInt8() {
+        BenchExtras.parse(null, null, null, null, null, "int8", null, null, "clrnet640")
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun unknownDetBackendRejected() {
+        BenchExtras.parse(null, null, null, null, null, null, null, "npu", null)
+    }
 }
