@@ -534,27 +534,42 @@ def calibrate_window(obs_w, width, height, kc, fov_min_deg, fov_max_deg):
         x0 = np.concatenate(
             [[np.log(f0), 0.5 * width, 0.5 * height], poses[1:].ravel(), X0.ravel()]
         )
-        k, it = kc["huber_px"], kc["max_iter"]
-        xA, _, _, _ = prob.lm(x0, [False, False, False], k, it)  # fixed generic K: clean the start
-        xB, _, _, _ = prob.lm(xA, [True, True, True], k, it)  # free K
-        # remove gross outliers (after K is free, so the removal is not decided by the start K), refit
-        intr, cams, X = prob.split(xB)
-        p, z = project(intr, cams, X, ci, pi)
-        e = np.linalg.norm(p - uvw, axis=1)
-        good = (e < kc["outlier_px"]) & (z > 0)
-        cnt2 = np.bincount(pi[good], minlength=len(live))
-        good &= cnt2[pi] >= 2
-        live2 = np.unique(pi[good])
-        remap2 = -np.ones(len(live), int)
-        remap2[live2] = np.arange(len(live2))
-        prob2 = _Problem(ci[good], remap2[pi[good]], uvw[good], nc, len(live2), j)
-        x1 = np.concatenate([xB[: 3 + 6 * (nc - 1)], X[live2].ravel()])
-        xC, cC, cov, conv = prob2.lm(x1, [True, True, True], k, it)
+        try:
+            res = _refine(prob, x0, uvw, ci, pi, live, nc, j, kc)
+        except (np.linalg.LinAlgError, ValueError):
+            continue  # numerical failure of this start (e.g. a point behind a camera): treated like a failed init
+        if res is None:
+            continue
+        prob2, xC, cC, cov, conv = res
         score = cC / len(prob2.ci)  # mean robust cost per kept observation
         if best is None or score < best[0]:
             best = (score, fov, prob2, xC, cov, conv)
     if best is None:
         return WindowResult("init_failed")
+    return _window_result(best, width, height, f_lo, f_hi, kc)
+
+
+def _refine(prob, x0, uvw, ci, pi, live, nc, j, kc):
+    k, it = kc["huber_px"], kc["max_iter"]
+    xA, _, _, _ = prob.lm(x0, [False, False, False], k, it)  # fixed generic K: clean the start
+    xB, _, _, _ = prob.lm(xA, [True, True, True], k, it)  # free K
+    # remove gross outliers (after K is free, so the removal is not decided by the start K), refit
+    intr, cams, X = prob.split(xB)
+    p, z = project(intr, cams, X, ci, pi)
+    e = np.linalg.norm(p - uvw, axis=1)
+    good = (e < kc["outlier_px"]) & (z > 0)
+    cnt2 = np.bincount(pi[good], minlength=len(live))
+    good &= cnt2[pi] >= 2
+    live2 = np.unique(pi[good])
+    remap2 = -np.ones(len(live), int)
+    remap2[live2] = np.arange(len(live2))
+    prob2 = _Problem(ci[good], remap2[pi[good]], uvw[good], nc, len(live2), j)
+    x1 = np.concatenate([xB[: 3 + 6 * (nc - 1)], X[live2].ravel()])
+    xC, cC, cov, conv = prob2.lm(x1, [True, True, True], k, it)
+    return prob2, xC, cC, cov, conv
+
+
+def _window_result(best, width, height, f_lo, f_hi, kc):
     score, fov, prob, x, C, conv = best
     intr, cams, X = prob.split(x)
     f, cx, cy = float(np.exp(intr[0])), float(intr[1]), float(intr[2])

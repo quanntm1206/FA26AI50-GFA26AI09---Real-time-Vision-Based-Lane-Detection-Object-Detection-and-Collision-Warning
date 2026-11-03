@@ -28,6 +28,10 @@
     "G5b": "tests/test_focal_*.py pass",
     "G6b": "mean f_hat of the 707.05 group minus the 721.54 group: 95 % bootstrap CI (over sequences) below 0"
   },
-  "g6_groups": {"low_f": 707.0, "high_f": 721.5},
-  "comparison": "paired with v5 two-view on the same sequences (coverage, |error| on sequences both return); reference Chawla et al. 2021 1.67 % on KITTI raw (different data, qualitative)"
+  "g6_groups": {
+    "low_f": 707.0,
+    "high_f": 721.5
+  },
+  "comparison": "paired with v5 two-view on the same sequences (coverage, |error| on sequences both return); reference Chawla et al. 2021 1.67 % on KITTI raw (different data, qualitative)",
+  "amendment_1": "2026-11-04: the first test run crashed on sequence 0011 (numpy LinAlgError: singular matrix in the Schur complement of one start). Fix (no change of method or parameter): a start that raises a numerical error is skipped like a failed initialisation (ba._refine wrapped in try/except). Results of the 6 sequences printed before the crash (0003-0010) were seen; the full test set is re-run from scratch with the fixed code."
 }
