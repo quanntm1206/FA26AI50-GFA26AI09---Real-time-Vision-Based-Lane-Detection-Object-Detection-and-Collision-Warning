@@ -62,6 +62,7 @@ def stats(run: Path) -> dict:
         "fps_min_p50": statistics.median(fps_min) if fps_min else None,
         "fps_min_p10": _pct(fps_min, 0.10),
         "fps_per_minute": fps_min,
+        "fps_first_2min": sum(per_min.get(k, 0) for k in (0, 1)) / 120.0,  # amendment 2: before thermal throttling
         "det_ms_p50": _pct(det, 0.5), "det_ms_p95": _pct(det, 0.95),
         "lane_results": len(lane),
         "lane_ms_p50": _pct(lane, 0.5), "lane_ms_p95": _pct(lane, 0.95),
