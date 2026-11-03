@@ -48,3 +48,27 @@ No phone evaluation (out of scope). BDD test, CULane test and the sealed sets we
 ## Limits
 - One machine, 2 seeds for the winner only; no CI between D-a and D-b (0.006 apart).
 - No on-device latency or accuracy (out of scope).
+
+## Samsung A73 bench (part P, protocol `phone_bench_protocol_v1.json`, locked before the first run)
+App `AdasProto` BenchActivity (branch `app/exp-e5-phone-bench`), LiteRT 1.4.2 Interpreter for the TFLite detector, onnxruntime-android
+1.20.0 for CLRNet. Sets: first 330 BDD val images and first 330 CULane val images (30 warm-up + 300 scored); no test split; images deleted
+from the phone after the runs. A73 numbers do not transfer to the Galaxy Tab S9 FE (E5 target).
+
+| Parity (phone vs PC replica of the app code, same file) | Value | Gate |
+|---|---|---|
+| A: \|mAP50 phone - PC\| (7 classes, 300 images) | GPU 0.0034 (0.5863 vs 0.5829), CPU 0.0049 | <= 0.01 PASS |
+| C: precision / recall at conf 0.30 | <= 0.003 / <= 0.002 | <= 0.02 PASS |
+| D: PC boxes matched at IoU >= 0.5 | 0.9945 of 2,741 | >= 0.95 PASS |
+| L: images with every CLRNet 640 lane matched (mean \|dx\| <= 2 px) | 0.997 | >= 0.95 PASS |
+
+| Latency (total = pre + infer + post, p50, 3 rounds, thermal status max 2) | ms |
+|---|---|
+| yolo11n 544x960 fp16, LiteRT GPU | 88-89 |
+| yolo11n 544x960 fp16, LiteRT CPU 4 threads | 430-431 |
+| yolov8s int8 320 ONNX (deployed) | 71 |
+| CLRNet 640x256 fp32 (E5) | 351-352 |
+| CLRNet 800x320 fp32 / int8 (deployed) | 430-431 / 279-280 |
+
+Chart `phone_bench_v1_latency.png` (`scripts/phone/plot_phone_bench.py`), data `phone_bench_v1.json`.
+Reading: the E5 detector runs and matches the PC on the A73; on the GPU it is 18 ms slower than the deployed 320 model but sees a
+544x960 input. CLRNet 640x256 is 18 % faster than the deployed 800x320 fp32 but slower than its int8 build (no int8 build of the 640 model yet).
