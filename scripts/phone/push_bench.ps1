@@ -27,13 +27,13 @@ function Check-Device {
     if (-not $dev) { throw "no device: plug the phone in, allow USB debugging" }
     $model = (Adb @("shell", "getprop ro.product.model")).Trim()
     if ($model -notmatch "A73|A736") { throw "device model '$model' is not the A73" }
-    Write-Host "device $model"
+    Write-Output "device $model"
 }
 
 # Output dir name, same rule as BenchRunner.run
 function OutDirName([string]$set, [hashtable]$x) {
     $prec = if ($x.precision) { $x.precision } else { "int8" }
-    $base = if ($prec -eq "int8") { "bench_out/$set" } else { "bench_out/${set}_$prec" }
+    $base = if ($prec -eq "int8") { "files/bench_out/$set" } else { "files/bench_out/${set}_$prec" }
     if ($x.lane_precision -eq "int8") { $base = "${base}_laneint8" }
     $tag = @()
     if ($x.det_model -and $x.det_model -ne "yolov8s_int8_320") { $tag += "$($x.det_model)_$(if ($x.det_backend) { $x.det_backend } else { 'cpu' })" }
@@ -66,7 +66,7 @@ function Run-One([string]$label, [string]$set, [hashtable]$x) {
     $extra = @()
     foreach ($k in $x.Keys) { $extra += @("--es", $k, $x[$k]) }
     RunAs "rm -rf $dir" | Out-Null
-    Write-Host "RUN $label set=$set $($extra -join ' ') $(Get-Date -Format HH:mm:ss)"
+    Write-Output "RUN $label set=$set $($extra -join ' ') $(Get-Date -Format HH:mm:ss)"
     Adb (@("shell", "am", "start", "-W", "-n", $act, "--es", "set", $set) + $extra) | Out-Null
     $t0 = Get-Date
     while ($true) {
@@ -80,7 +80,7 @@ function Run-One([string]$label, [string]$set, [hashtable]$x) {
     & $adb exec-out "run-as $pkg cat $dir/results.json" > (Join-Path $local "results.json")
     $doc = Get-Content (Join-Path $local "results.json") -Raw | ConvertFrom-Json
     $h = if ($doc.header) { $doc.header } else { $doc }
-    Write-Host "  ok=$($h.ok_count) err=$($h.error_count) backend=$($h.det_backend_used) $([int]((Get-Date) - $t0).TotalSeconds) s"
+    Write-Output "  ok=$($h.ok_count) err=$($h.error_count) backend=$($h.det_backend_used) $([int]((Get-Date) - $t0).TotalSeconds) s"
     if ($h.error_count -gt 0) { throw "$label has $($h.error_count) item errors" }
 }
 
@@ -93,8 +93,8 @@ $latLane = [ordered]@{ "clrnet640" = @{ lane_model = "clrnet640" }; "clrnet800_f
 
 if ($Stage -eq "cleanup") {
     Check-Device
-    RunAs "rm -rf files/bench files/bench_out" | Out-Null
-    Write-Host "phone bench images and outputs deleted"
+    RunAs "rm -rf files/bench/bdd_val330* files/bench/culane_val330* files/bench_out/bdd_val330* files/bench_out/culane_val330*" | Out-Null
+    Write-Output "E5 bench images and outputs deleted from the phone"
     exit 0
 }
 
@@ -120,4 +120,4 @@ for ($r = 1; $r -le $Rounds; $r++) {
     foreach ($k in $latLane.Keys) { Start-Sleep -Seconds $CooldownS; Run-One "culane_lat_r${r}_$k" "culane_val330" $latLane[$k] }
 }
 Adb @("shell", "svc power stayon false") | Out-Null
-Write-Host "MAIN DONE; run -Stage cleanup after pulling, then e5_phone_bench.py score"
+Write-Output "MAIN DONE; run -Stage cleanup after pulling, then e5_phone_bench.py score"
