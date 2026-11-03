@@ -160,8 +160,8 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
         # wait for the phone to cool: Android thermal status <= 1 (NONE/LIGHT) and battery <= 39.0 C, up to $CoolMaxMin min
         $tc = Get-Date
         while ($true) {
-            $ts = [int](((& $adb shell "dumpsys thermalservice | grep -m1 'Thermal Status'") -replace '\D', '').Trim())
-            $bt = [int](((& $adb shell "dumpsys battery | grep temperature") -replace '\D', '').Trim()) / 10.0
+            $ts = [int]((@(& $adb shell "dumpsys thermalservice | grep -m1 'Thermal Status:'")[0] -replace '\D', '').Trim())
+            $bt = [int]((@(& $adb shell "dumpsys battery | grep -m1 '^  temperature:'")[0] -replace '\D', '').Trim()) / 10.0
             if ($ts -le 1 -and $bt -le 39.0) { break }
             if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { Write-Output "  cool-down timeout (thermal $ts, battery $bt C), running anyway"; break }
             Start-Sleep -Seconds 30
