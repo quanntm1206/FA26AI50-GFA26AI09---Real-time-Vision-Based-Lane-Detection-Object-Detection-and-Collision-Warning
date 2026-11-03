@@ -9,13 +9,14 @@ Needs: the proto debug APK built (gradlew :app:assembleProtoDebug), USB debuggin
 e5_phone_bench.py prepare. Results land in <Out>/<label>/results.json. Images are deleted from the phone by -Stage cleanup.
 #>
 param(
-    [ValidateSet("smoke", "main", "grid", "stream", "cleanup")] [string]$Stage = "smoke",
+    [ValidateSet("smoke", "main", "grid", "parity", "stream", "cleanup")] [string]$Stage = "smoke",
     [string]$Variants = "D:/FA26AI71_d4/phone_e5/variants/variants.json",
     [string]$Clip = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_10min.mp4",
     [string[]]$StreamConfigs = @(),     # "<variant>:<gpu|cpu>" or "deployed"
     [int]$StreamS = 600,
     [ValidateSet("app", "uncapped")] [string]$ThermalPolicy = "uncapped",   # uncapped = lift the app FPS caps (capability); app = the app's own policy
     [int]$CoolMaxMin = 20,
+    [string]$ParityVariant = "544x960_int8",
     [ValidateSet("on", "off")] [string]$Lane = "on",
     [string]$Sets = "D:/FA26AI71_d4/phone_e5/sets",
     [string]$Out = "D:/FA26AI71_d4/phone_e5/runs",
@@ -143,6 +144,17 @@ if ($Stage -eq "grid") {   # phone_fps_protocol_v1: every variant x backend once
         }
     }
     Write-Output "GRID DONE"
+    exit 0
+}
+
+if ($Stage -eq "parity") {   # accuracy run (conf 0.001, resize cv2) of one variant on both backends, for phone_bench gates A/C/D
+    Push-Set "bdd_val330" (Join-Path $Sets "bdd_val330")
+    foreach ($b in @("gpu", "cpu")) {
+        $x = @{ det_model = "yolo11n_tflite_544x960"; det_variant = $ParityVariant; det_backend = $b; conf = "0.001"; resize = "cv2" }
+        if ($b -eq "gpu") { $x.gpu_opts = "tuned" }
+        Run-One "bdd_acc_${ParityVariant}_$b" "bdd_val330" $x
+    }
+    Write-Output "PARITY DONE"
     exit 0
 }
 
