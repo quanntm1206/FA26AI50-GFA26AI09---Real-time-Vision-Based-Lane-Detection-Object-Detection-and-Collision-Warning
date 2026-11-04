@@ -1,5 +1,7 @@
 # FA26AI71 — Báo cáo phần Object (tới 2026-11-04)
 
+> **Superseded** by the full English report [`FA26AI71_Object_Report.md`](FA26AI71_Object_Report.md) (2026-11-04), which covers the whole project and fixes caveats found in review. Kept for history.
+
 Phạm vi: detector + tracking cho cảnh báo va chạm trên camera hành trình (dashcam/điện thoại A73), gồm fine-tune trên dữ liệu Việt
 Nam (D4/W2/R5), model nano cho điện thoại (E5), đo trên điện thoại thật (Samsung Galaxy A73) và ảnh hưởng tới FCW/TTC.
 Mọi số dưới đây lấy từ file kết quả (đường dẫn ở cuối mỗi mục). Không dùng BDD100K test, CULane test hay tập niêm phong.

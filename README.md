@@ -9,6 +9,7 @@
 |---|---|
 | Nhánh mới nhất (tổng hợp) | `release/fa26ai71-20261104`; bảng mọi nhánh, tên cũ → mới, tag lưu trữ: [`docs/BRANCHES.md`](docs/BRANCHES.md) |
 | Số liệu, hình, model, log → file nguồn | [`docs/ARTIFACTS.md`](docs/ARTIFACTS.md), [`docs/key_numbers.json`](docs/key_numbers.json) |
+| **Báo cáo Object đầy đủ (EN)** | [`docs/reports/object/FA26AI71_Object_Report.md`](docs/reports/object/FA26AI71_Object_Report.md) |
 | Báo cáo Task 2 (lane, object, TTC) | `docs/reports/task2/` |
 | Review 2: D4/W2/R5, pre-registration, kết quả | `docs/reports/review2/` |
 | E5: model cho điện thoại | [`docs/reports/e5/E5_report.md`](docs/reports/e5/E5_report.md), code `object_rv2/e5/` |
