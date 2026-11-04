@@ -190,7 +190,13 @@ if ($Stage -eq "lane") {   # phone_lane_fps_protocol_v1: per lane variant one ac
 
 if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, one run per config, 5 min cool-down
     $Out = Join-Path $Out "stream"
-    if ($ApkPath) { Adb @("install", "-r", $ApkPath) | Out-Null; Write-Output "installed $ApkPath" }
+    if ($ApkPath) {
+        # reinstall only when a different APK is on the phone (each install triggers a Play Protect scan)
+        $want = (Get-FileHash $ApkPath -Algorithm SHA256).Hash.ToLower()
+        $remote = (@(& $adb shell "pm path $pkg" 2>$null) | Select-Object -First 1) -replace "^package:", ""
+        $have = if ($remote) { ((& $adb shell "sha256sum $($remote.Trim())" 2>$null) -split "\s+")[0] } else { "" }
+        if ($have -ne $want) { Adb @("install", "-r", $ApkPath) | Out-Null; Write-Output "installed $ApkPath" } else { Write-Output "apk already installed ($($want.Substring(0, 12)))" }
+    }
     $clipName = Split-Path $Clip -Leaf
     # pwsh -File passes "a","b" as one string: split on commas and strip quotes
     $StreamConfigs = @(($StreamConfigs -join ",").Split(",") | ForEach-Object { $_.Trim().Trim('"') } | Where-Object { $_ })
