@@ -6,7 +6,7 @@ param(
     [switch]$SkipA7,
     [int[]]$Rounds = @(1, 2, 3),
     [string]$Root = "D:\FA26AI71_lane_phone",
-    [string]$Clip = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4",   # 10-min clip concatenated twice (ffmpeg -c copy); old APKs cannot loop
+    [string]$Clip = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4"   # 10-min clip concatenated twice (ffmpeg -c copy); old APKs cannot loop
 )
 $ErrorActionPreference = "Stop"
 $pb = Join-Path $PSScriptRoot "push_bench.ps1"
