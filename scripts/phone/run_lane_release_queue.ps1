@@ -35,6 +35,10 @@ function Wait-Battery {
 }
 function Run-Stream($cfg, $tag, $seconds, $extra) {
     if (Stopped) { exit }
+    # resume: push_bench copies a complete run to stream_<cfg>_<policy>_<tag> (no _attempt suffix)
+    if (Get-ChildItem "$out/stream" -Directory -Filter "*_$tag" -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch "_attempt\d+$" }) {
+        Log "skip $tag (complete run exists)"; return
+    }
     Wait-Battery
     Log "=== $tag ($cfg) ${seconds}s"
     $pa = @("-NoProfile", "-File", $pb, "-Stage", "stream", "-ApkPath", $apk[$cfg], "-StreamConfigs", "deployed", "-StreamS", "$seconds",
