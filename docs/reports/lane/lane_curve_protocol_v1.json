@@ -16,7 +16,11 @@
     "C2_rfs": "same config, CULane train images repeated by repeat-factor sampling on the C0 curve score: r(img) = max(1, sqrt(t / f)) with f = fraction of train images at or above the image's curve decile, t = 0.10 (LVIS repeat factor sampling, Gupta et al. CVPR 2019 - citation to be verified before the report)",
     "C1_C2": "both, only trained if C1 or C2 alone passes the gate"
   },
-  "seeds": [17, 29, 43],
+  "seeds": [
+    17,
+    29,
+    43
+  ],
   "selection": "checkpoint per run = the run's own rule used for the base (best VAL epoch); compared with the official CULane evaluator (IoU 0.5, width 30) through the app pre/post path on VAL only",
   "gates": {
     "V1_curve": "mean F1 over 3 seeds on val_curve >= base mean + 1.0 point",
@@ -25,5 +29,18 @@
     "deploy": "exported ONNX same input/output as clrnet-r18.onnx; phone G1 all_lanes_match_rate >= 0.95 on culane_val330; G2 app-path VAL F1 >= 0.795368; ClrnetDecoderTest golden PASS"
   },
   "test_once": "after selection only: CULane test, selected variant vs base, 3 seeds mean +- std, per scenario incl. curve; reported, never used to choose",
-  "not_used": "CurveLanes (license not checked, disk); BezierLaneNet / CondLaneNet heads (app decoder change, GPU delegate fit)"
+  "not_used": "CurveLanes (license not checked, disk); BezierLaneNet / CondLaneNet heads (app decoder change, GPU delegate fit)",
+  "amendments": [
+    {
+      "date": "2026-11-04",
+      "before_any_training": true,
+      "change": "C2_rfs formula as registered is a no-op (t = f = 0.10 gives r = 1 for the top decile). Corrected: rare class = train images with C0 score >= C0 threshold (top 10 %), f = 0.10, t = 0.40, r = max(1, sqrt(t/f)) = 2, integer and deterministic; other images r = 1.",
+      "also": "C0 split computed: threshold 5.920 px, val_curve 816 / 9675 images. Base F1 (frozen checkpoints, official evaluator): seed17 full 0.8038 curve 0.6403, seed29 0.7955 / 0.6628, seed43 0.7975 / 0.6590; V1 gate => val_curve mean >= 0.6540 + 0.0100."
+    },
+    {
+      "date": "2026-11-04",
+      "before_any_training": true,
+      "change": "selection: the base checkpoints are the final epoch (14.pth, checkpoint_selection.json of each base run), not a best-VAL epoch; variants use the same rule (final epoch 14.pth) so base and variants are compared alike."
+    }
+  ]
 }

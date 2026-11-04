@@ -3,20 +3,24 @@ set -eo pipefail
 
 usage() {
   cat >&2 <<'EOF'
-Usage: train_official_lane.sh --model ufld|laneatt|resa|clrnet --run-id ID --seed N [--resume FILE] [--execute]
+Usage: train_official_lane.sh --model ufld|laneatt|resa|clrnet --run-id ID --seed N [--resume FILE] [--variant laneiou|rfs|laneiou_rfs] [--execute]
+
+--variant (clrnet only): lane_curve_protocol_v1 training variant via scripts/lane/clrnet_variant_main.py;
+rfs needs CLRNET_CURVE_SCORES and CLRNET_CURVE_THR in the environment.
 
 Without --execute the script prepares a run directory and prints the exact command.
 EOF
   exit 2
 }
 
-MODEL="" RUN_ID="" SEED="" RESUME="" EXECUTE=0
+MODEL="" RUN_ID="" SEED="" RESUME="" VARIANT="" EXECUTE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --model) MODEL="$2"; shift 2 ;;
     --run-id) RUN_ID="$2"; shift 2 ;;
     --seed) SEED="$2"; shift 2 ;;
     --resume) RESUME="$2"; shift 2 ;;
+    --variant) VARIANT="$2"; shift 2 ;;
     --execute) EXECUTE=1; shift ;;
     *) usage ;;
   esac
@@ -128,6 +132,13 @@ workers = 0
 EOF
     COMMAND=(python "$SCRIPT_DIR/run_seeded_python.py" --seed "$SEED" --script "$REPO/main.py" --
       "$CONFIG" --gpus 0 --seed "$SEED" --work_dirs "$RUN_ROOT/output")
+    if [[ -n "$VARIANT" ]]; then
+      [[ "$VARIANT" =~ ^(laneiou|rfs|laneiou_rfs)$ ]] || usage
+      export CLRNET_VARIANT="$VARIANT"
+      printf '\n# lane_curve_protocol_v1 variant (patched at runtime, config unchanged): %s\n' "$VARIANT" >> "$CONFIG"
+      COMMAND=(python "$SCRIPT_DIR/run_seeded_python.py" --seed "$SEED" --script "$SCRIPT_DIR/lane/clrnet_variant_main.py" --
+        "$REPO/main.py" "$CONFIG" --gpus 0 --seed "$SEED" --work_dirs "$RUN_ROOT/output")
+    fi
     if [[ -n "$RESUME" ]]; then
       [[ -f "$RESUME" ]] || { echo "ERROR: resume checkpoint not found: $RESUME" >&2; exit 1; }
       COMMAND+=(--resume_from "$RESUME")
