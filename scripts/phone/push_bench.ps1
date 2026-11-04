@@ -14,7 +14,7 @@ param(
     [string]$Clip = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_10min.mp4",
     [string[]]$StreamConfigs = @(),     # "<variant>:<gpu|cpu>" or "deployed"
     [int]$StreamS = 600,
-    [ValidateSet("app", "uncapped")] [string]$ThermalPolicy = "uncapped",   # uncapped = lift the app FPS caps (capability); app = the app's own policy
+    [ValidateSet("app", "app_v1", "uncapped")] [string]$ThermalPolicy = "uncapped",   # uncapped = lift the app FPS caps (capability); app = the app's own policy
     [int]$CoolMaxMin = 30,
     [string]$ParityVariant = "544x960_int8",
     [ValidateSet("on", "off")] [string]$Lane = "on",
