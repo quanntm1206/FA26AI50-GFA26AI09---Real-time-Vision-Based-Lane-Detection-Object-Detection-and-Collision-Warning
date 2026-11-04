@@ -16,6 +16,10 @@ data class ThermalDecision(
 )
 
 object ThermalPolicy {
+    /** PowerManager.getThermalHeadroom: 1.0 = SEVERE threshold; v4 backs off lane above HI, speeds it up below LO. */
+    const val HEADROOM_HI = 1.10f
+    const val HEADROOM_LO = 1.05f
+
     /** v2 (default, phone_thermal_policy_protocol_v2): degrade instead of pausing at SEVERE, 5 FPS at MODERATE. v1 = previous caps. */
     fun decide(
         thermalStatus: Int,
@@ -23,6 +27,8 @@ object ThermalPolicy {
         batteryPct: Int,
         charging: Boolean,
         version: Int = 2,
+        headroom: Float = Float.NaN,
+        prevLaneEveryNth: Int = 5,
     ): ThermalDecision {
         if (batteryPct <= 15 && !charging) {
             return ThermalDecision(ThermalAction.STOP, 0.0, Int.MAX_VALUE, "battery_low")
@@ -32,8 +38,23 @@ object ThermalPolicy {
         }
         if (thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) {
             return if (version >= 2) {
-                // v3 (opt-in, phone_thermal_policy_protocol_v3): lane every 2nd frame at SEVERE
-                ThermalDecision(ThermalAction.RUN, 2.5, if (version >= 3) 2 else 5, "severe_degraded")
+                // opt-in variants (phone_lane_thermal_protocol_v4): v3 lane/2, v4 lane/2 or /5 by thermal headroom
+                // (hysteresis HEADROOM_HI/LO, NaN -> /5 like v2), v5 lane/3, v6 2.0 FPS lane/2
+                when (version) {
+                    3 -> ThermalDecision(ThermalAction.RUN, 2.5, 2, "severe_degraded")
+                    4 -> {
+                        val nth = when {
+                            headroom.isNaN() -> 5
+                            headroom >= HEADROOM_HI -> 5
+                            headroom < HEADROOM_LO -> 2
+                            else -> prevLaneEveryNth
+                        }
+                        ThermalDecision(ThermalAction.RUN, 2.5, nth, "severe_headroom")
+                    }
+                    5 -> ThermalDecision(ThermalAction.RUN, 2.5, 3, "severe_degraded")
+                    6 -> ThermalDecision(ThermalAction.RUN, 2.0, 2, "severe_degraded")
+                    else -> ThermalDecision(ThermalAction.RUN, 2.5, 5, "severe_degraded")
+                }
             } else {
                 ThermalDecision(ThermalAction.PAUSE_INFERENCE, 0.0, Int.MAX_VALUE, "severe")
             }

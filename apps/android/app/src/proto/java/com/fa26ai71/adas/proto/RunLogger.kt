@@ -37,7 +37,7 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         events = File(dir, "events.csv").printWriter()
         events.println("t_ns,kind,detail")
         thermal = File(dir, "thermal.csv").printWriter()
-        thermal.println("t_ns,thermal_status,battery_temp_c,battery_level,fps_cap")
+        thermal.println("t_ns,thermal_status,battery_temp_c,battery_level,fps_cap,headroom,lane_every_nth")
     }
 
     @Synchronized fun metric(row: String) { metrics.println(row); metrics.flush() }
@@ -45,8 +45,9 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         events.println(listOf(tNs.toString(), kind, detail.replace(",", ";")).joinToString(","))
         events.flush()
     }
-    @Synchronized fun thermalRow(tNs: Long, status: String, tempC: Float, level: Int, fpsCap: Double) {
-        thermal.println(listOf(tNs, status, "%.1f".format(tempC), level, "%.1f".format(fpsCap)).joinToString(","))
+    @Synchronized fun thermalRow(tNs: Long, status: String, tempC: Float, level: Int, fpsCap: Double, headroom: Float, laneNth: Int) {
+        thermal.println(listOf(tNs, status, "%.1f".format(tempC), level, "%.1f".format(fpsCap), "%.3f".format(headroom), laneNth)
+            .joinToString(","))
         thermal.flush()
     }
 

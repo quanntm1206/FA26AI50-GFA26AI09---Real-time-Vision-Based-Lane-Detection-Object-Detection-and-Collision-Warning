@@ -179,6 +179,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var charging = false
     private var lastDecision = ThermalPolicy.decide(0, 25f, 100, true)
     private var lastStateLogged: String? = null
+    private var thermalHeadroom = Float.NaN
+    private var lastHeadroomMs = 0L
     private val totalMsHist = ArrayDeque<Double>()
     private var fpsIn = 0.0
     private var fpsOut = 0.0
@@ -1319,8 +1321,19 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }
         val prev = lastDecision
         // app_v1 = previous policy; uncapped keeps the v1 SEVERE pause (phone_lane_fps_protocol_v1 semantics)
-        val policyVersion = when (headless?.thermalPolicy) { "app_v1", "uncapped" -> 1; "app_v3" -> 3; else -> 2 }
-        lastDecision = ThermalPolicy.decide(thermalStatus, batteryTempC, batteryPct, charging, policyVersion)
+        val policyVersion = when (val p = headless?.thermalPolicy) {
+            "app_v1", "uncapped" -> 1
+            "app_v3", "app_v4", "app_v5", "app_v6" -> p.removePrefix("app_v").toInt()
+            else -> 2
+        }
+        // getThermalHeadroom is rate limited by the platform (NaN if polled faster than ~1/s): cache 1 s
+        val tMs = SystemClock.elapsedRealtime()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && tMs - lastHeadroomMs >= 1000L) {
+            lastHeadroomMs = tMs
+            pm.getThermalHeadroom(10).let { if (!it.isNaN()) thermalHeadroom = it }
+        }
+        lastDecision = ThermalPolicy.decide(thermalStatus, batteryTempC, batteryPct, charging, policyVersion,
+            thermalHeadroom, prev.laneEveryNth)
         // Headless FPS measurement: lift only the FPS caps of NONE / LIGHT / MODERATE; SEVERE (pause) and the hard STOP stay.
         if (headless?.thermalPolicy == "uncapped" && lastDecision.action == ThermalAction.RUN) {
             lastDecision = ThermalDecision(ThermalAction.RUN, 0.0, lastDecision.laneEveryNth.coerceAtMost(3), "uncapped_${lastDecision.reason}")
@@ -1334,6 +1347,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 batteryTempC,
                 batteryPct,
                 lastDecision.targetFps,
+                thermalHeadroom,
+                lastDecision.laneEveryNth,
             )
         }
         if (lastDecision.action == ThermalAction.STOP && mode != Mode.HOME) {
@@ -1518,7 +1533,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         return HeadlessStream(
             f, i.getIntExtra("duration_s", 600), det, i.getStringExtra("det_variant")?.trim().orEmpty(),
             i.getStringExtra("det_backend")?.trim()?.ifEmpty { null } ?: "gpu", i.getStringExtra("gpu_opts")?.trim()?.ifEmpty { null } ?: "tuned",
-            i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "app_v1" || it == "app_v3" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
+            i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "app_v1" || it == "app_v3" || it == "app_v4" || it == "app_v5" || it == "app_v6" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
             i.getStringExtra("lane")?.trim() == "off",
             laneMode = i.getStringExtra("lane_mode")?.trim()?.ifEmpty { null }
                 ?.also { require(it == "sync" || it == "async") { "lane_mode $it" } } ?: "async",

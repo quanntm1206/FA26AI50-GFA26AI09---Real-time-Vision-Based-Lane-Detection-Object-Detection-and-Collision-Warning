@@ -53,7 +53,7 @@ object LaneVariants {
             ModelAsset("clrnet_bn", "models/clrnet-r18-e5-640x256.bn_fp16.tflite", "5547cd7e12d170e35f02272a6945c49f2215952bfc053fc623787e581d54ecd1", "clrnet-r18-e5-640x256-bn-fp16"),
         ),
     )
-    val THREADS = setOf("default", "1", "2", "3", "4", "xnnpack1", "xnnpack2", "xnnpack3", "xnnpack4")
+    val THREADS = setOf("default", "1", "2", "3", "4", "xnnpack1", "xnnpack2", "xnnpack3", "xnnpack4", "nnapi", "nnapi_fp16")
     val CLRNET_CUTS = (0..2).map { "/neck/fpn_convs.$it/conv/Conv_output_0" }
 
     /**

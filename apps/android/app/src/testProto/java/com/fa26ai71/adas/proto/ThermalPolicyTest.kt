@@ -53,6 +53,24 @@ class ThermalPolicyTest {
     }
 
     @Test
+    fun v4HeadroomHysteresisV5V6() {
+        val sev = PowerManager.THERMAL_STATUS_SEVERE
+        fun v4(h: Float, prev: Int) = ThermalPolicy.decide(sev, 30f, 50, false, version = 4, headroom = h, prevLaneEveryNth = prev).laneEveryNth
+        assertEquals(5, v4(Float.NaN, 2))
+        assertEquals(2, v4(1.00f, 5))
+        assertEquals(5, v4(1.12f, 2))
+        assertEquals(2, v4(1.07f, 2))   // inside the band: keep previous
+        assertEquals(5, v4(1.07f, 5))
+        assertEquals(3, ThermalPolicy.decide(sev, 30f, 50, false, version = 5).laneEveryNth)
+        val v6 = ThermalPolicy.decide(sev, 30f, 50, false, version = 6)
+        assertEquals(2.0, v6.targetFps, 0.0)
+        assertEquals(2, v6.laneEveryNth)
+        // below SEVERE, v4-v6 equal v2
+        for (v in 4..6) assertEquals(ThermalPolicy.decide(PowerManager.THERMAL_STATUS_MODERATE, 30f, 50, false),
+            ThermalPolicy.decide(PowerManager.THERMAL_STATUS_MODERATE, 30f, 50, false, version = v))
+    }
+
+    @Test
     fun v2DegradesInsteadOfPausing() {
         val mod = ThermalPolicy.decide(PowerManager.THERMAL_STATUS_MODERATE, 30f, 50, false)
         assertEquals(ThermalAction.RUN, mod.action)

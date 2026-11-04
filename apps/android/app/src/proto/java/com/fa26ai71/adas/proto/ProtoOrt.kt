@@ -121,6 +121,7 @@ object ProtoOrt {
      * Lane (CLRNet) session for phone_lane_fps_protocol_v1 thread configs:
      * `default` = ORT defaults (ALL_OPT only, like OnnxSessionFactory), `<n>` = CPU EP with n intra-op threads,
      * `xnnpack<n>` = XNNPACK EP with n threads (ORT intra-op 1, as the ORT XNNPACK docs advise).
+     * `nnapi` / `nnapi_fp16` = NNAPI EP (fp16 relaxed for the latter).
      * [spin] = false sets session.intra_op.allow_spinning=0.
      */
     fun openLane(
@@ -144,6 +145,9 @@ object ProtoOrt {
                         options.setIntraOpNumThreads(1)
                         options.addXnnpack(mapOf("intra_op_num_threads" to n.toString()))
                     }
+                    // NNAPI EP (phone_lane_thermal_protocol_v4 M3): unsupported ops fall back to the CPU EP
+                    threads == "nnapi" -> options.addNnapi()
+                    threads == "nnapi_fp16" -> options.addNnapi(java.util.EnumSet.of(ai.onnxruntime.providers.NNAPIFlags.USE_FP16))
                     else -> options.setIntraOpNumThreads(threads.toInt())
                 }
                 if (!spin) options.addConfigEntry("session.intra_op.allow_spinning", "0")
