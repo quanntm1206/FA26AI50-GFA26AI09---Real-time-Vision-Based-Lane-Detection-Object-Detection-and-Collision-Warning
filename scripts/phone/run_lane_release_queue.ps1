@@ -42,7 +42,7 @@ function Run-Stream($cfg, $tag, $seconds, $extra) {
     Wait-Battery
     Log "=== $tag ($cfg) ${seconds}s"
     $pa = @("-NoProfile", "-File", $pb, "-Stage", "stream", "-ApkPath", $apk[$cfg], "-StreamConfigs", "deployed", "-StreamS", "$seconds",
-        "-CoolSkinC", "33", "-CoolHeadroomStableS", "300", "-CoolMaxMin", "45", "-MaxAttempts", "1", "-Clip", $Clip, "-Out", $out, "-Tag", $tag) + $extra
+        "-CoolSkinC", "34", "-CoolHeadroomStableS", "120", "-CoolMaxMin", "45", "-MaxAttempts", "1", "-Clip", $Clip, "-Out", $out, "-Tag", $tag) + $extra
     & pwsh @pa 2>&1 | ForEach-Object { Log "  $_" }
 }
 

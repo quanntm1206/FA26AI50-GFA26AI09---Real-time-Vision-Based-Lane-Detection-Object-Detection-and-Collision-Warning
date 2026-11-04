@@ -6,10 +6,22 @@
   "question": "Does the merged release with the yolo11n GPU detector, the cost cuts A3-A5 and ThermalPolicy v7 keep or raise sustained pipeline FPS and lane results/s on the A73, safely?",
   "device": "Samsung Galaxy A73 SM-A736B, Snapdragon 778G",
   "configs": {
-    "baseline": {"apk": "release/fa26ai71-20261104 @ 63a9a60 (sync lane, ThermalPolicy v1, yolov8s_int8_320 ONNX)", "extras": "deployed detector, thermal_policy=app"},
-    "A": {"apk": "app/feat-lane-release-merge @ d932a6a (merge of app/exp-lane-phone-fps + yolo11n_tflite_544x960 GPU default)", "extras": "thermal_policy=app (v4), lane async, xnnpack4"},
-    "Aplus": {"apk": "app/feat-lane-release-merge @ build used for the runs (A3 instrumentation, A4 direct YUV, A5 buffer reuse)", "extras": "thermal_policy=app (v4), lane async, lane threads/spin from step A7, yuv_path=direct"},
-    "Aplus_v7": {"apk": "same as Aplus", "extras": "thermal_policy=app_v7, otherwise as Aplus"}
+    "baseline": {
+      "apk": "release/fa26ai71-20261104 @ 63a9a60 (sync lane, ThermalPolicy v1, yolov8s_int8_320 ONNX)",
+      "extras": "deployed detector, thermal_policy=app"
+    },
+    "A": {
+      "apk": "app/feat-lane-release-merge @ d932a6a (merge of app/exp-lane-phone-fps + yolo11n_tflite_544x960 GPU default)",
+      "extras": "thermal_policy=app (v4), lane async, xnnpack4"
+    },
+    "Aplus": {
+      "apk": "app/feat-lane-release-merge @ build used for the runs (A3 instrumentation, A4 direct YUV, A5 buffer reuse)",
+      "extras": "thermal_policy=app (v4), lane async, lane threads/spin from step A7, yuv_path=direct"
+    },
+    "Aplus_v7": {
+      "apk": "same as Aplus",
+      "extras": "thermal_policy=app_v7, otherwise as Aplus"
+    }
   },
   "step_A7": {
     "what": "4 stream runs of 600 s with the Aplus APK, thermal_policy=app: lane_threads in {xnnpack3, xnnpack4} x lane_spin in {on, off}",
@@ -26,8 +38,20 @@
     "official": "attempt 1 of each run"
   },
   "metrics": {
-    "primary": ["mean pipeline FPS over minutes 5-20", "mean lane results/s over minutes 5-20 (distinct lane_seq by source frame minute)"],
-    "secondary": ["lane age p50/p95", "det and lane stage p50/p95 (A3 columns, absent for baseline/A)", "time to first MODERATE/SEVERE", "seconds in SEVERE", "SKIN max", "mJ/frame", "mJ/lane", "cost outside the pipeline: video_convert_ms + lane_copy_ms"]
+    "primary": [
+      "mean pipeline FPS over minutes 5-20",
+      "mean lane results/s over minutes 5-20 (distinct lane_seq by source frame minute)"
+    ],
+    "secondary": [
+      "lane age p50/p95",
+      "det and lane stage p50/p95 (A3 columns, absent for baseline/A)",
+      "time to first MODERATE/SEVERE",
+      "seconds in SEVERE",
+      "SKIN max",
+      "mJ/frame",
+      "mJ/lane",
+      "cost outside the pipeline: video_convert_ms + lane_copy_ms"
+    ]
   },
   "statistics": "mean +- 95 % CI across the 3 runs (t distribution, df 2); an improvement over baseline is claimed only when the CI of the primary metric lies fully above the baseline CI",
   "gates": {
@@ -39,6 +63,15 @@
   "decision_rule": "No default changes in the release without asking the user. Recommend v7 as APP_DEFAULT_VERSION only if Aplus_v7 passes L3 in all 3 runs and its lane results/s CI lies above the Aplus CI with FPS mean not lower than Aplus by > 5 %.",
   "not_measured": "detector pre/infer/decode split (object code is not instrumented; det_ms is the detector total)",
   "amendments": [
-    {"date": "2026-11-04", "by": "user", "change": "battery window 60-90 % dropped: runs continue down to 20 %, then pause for charging (battery level per run is logged in thermal_host.csv and reported as a covariate)"}
+    {
+      "date": "2026-11-04",
+      "by": "user",
+      "change": "battery window 60-90 % dropped: runs continue down to 20 %, then pause for charging (battery level per run is logged in thermal_host.csv and reported as a covariate)"
+    },
+    {
+      "date": "2026-11-04",
+      "by": "user",
+      "change": "cool-down: thermal NONE and SKIN <= 34.0 C held 120 s (was 33.0 C / 300 s: idle phone sat at 33.0-33.x C in this room and never qualified)"
+    }
   ]
 }
