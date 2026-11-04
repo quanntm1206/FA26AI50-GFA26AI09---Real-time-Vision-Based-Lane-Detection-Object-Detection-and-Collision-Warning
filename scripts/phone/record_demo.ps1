@@ -6,7 +6,8 @@ A73 clip, a 180 s screen recording and screenshots at 30 / 90 / 150 s, pulled to
 param(
     [string]$Configs = "544x960_fp16:gpu:on,deployed::on",
     [string]$Out = "D:/FA26AI71_d4/phone_e5/media",
-    [string]$ClipName = "a73_130656_10min.mp4"
+    [string]$ClipName = "a73_130656_10min.mp4",
+    [ValidateSet("sync", "async")] [string]$LaneMode = "sync"   # phone_lane_fps_protocol_v1
 )
 $ErrorActionPreference = "Stop"
 $adb = "E:/Android/Sdk/platform-tools/adb.exe"
@@ -14,10 +15,10 @@ $pkg = "com.fa26ai71.adasproto"
 New-Item -ItemType Directory -Force $Out | Out-Null
 foreach ($cfg in ($Configs.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
     $v, $b, $lane = $cfg.Split(":")
-    $label = "demo_" + $(if ($v -eq "deployed") { "deployed_yolov8s_int8_320" } else { "e5_${v}_$b" }) + "_lane$lane"
+    $label = "demo_" + $(if ($v -eq "deployed") { "deployed_yolov8s_int8_320" } else { "e5_${v}_$b" }) + "_lane$lane" + $(if ($LaneMode -eq "async") { "_async" } else { "" })
     $dst = Join-Path $Out $label
     New-Item -ItemType Directory -Force $dst | Out-Null
-    $extra = @("--es", "video", "clips/$ClipName", "--ei", "duration_s", "200", "--es", "thermal_policy", "app", "--es", "lane", $lane)
+    $extra = @("--es", "video", "clips/$ClipName", "--ei", "duration_s", "200", "--es", "thermal_policy", "app", "--es", "lane", $lane, "--es", "lane_mode", $LaneMode)
     if ($v -ne "deployed") { $extra += @("--es", "det_model", "yolo11n_tflite_544x960", "--es", "det_variant", $v, "--es", "det_backend", $b, "--es", "gpu_opts", "tuned") }
     & $adb shell "rm -f /sdcard/Movies/fa_demo.mp4 /sdcard/Pictures/fa_demo_*.png" | Out-Null
     Write-Output "DEMO $label $(Get-Date -Format HH:mm:ss)"

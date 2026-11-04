@@ -1,0 +1,39 @@
+{
+  "schema": "fa26ai71-phone-thermal-policy-protocol-v2",
+  "registered_utc": "2026-11-04",
+  "status": "pre-registered before any measurement with ThermalPolicy v2; amendments appended, earlier fields never edited",
+  "follows": "docs/reports/lane/phone_lane_fps_protocol_v1.json + phone_lane_fps_v1.md section 5 (user approved applying the proposal 2026-11-04)",
+  "question": "Does ThermalPolicy v2 (degrade instead of pause at SEVERE, cap 5 FPS + lane every 5th at MODERATE) raise the sustained 10-min pipeline FPS of AdasProto on the A73 under the app's own policy, with sync and async lane?",
+  "policies": {
+    "v1": "current: NONE 8 FPS lane/3, LIGHT 6 lane/3, MODERATE 3 lane/5, SEVERE pause inference, CRITICAL or battery >= 45 C or battery <= 15 % stop",
+    "v2": "NONE 8 FPS lane/3, LIGHT 6 lane/3, MODERATE 5 lane/5, SEVERE RUN at 2.5 FPS lane/5 (no pause), CRITICAL / battery >= 45 C / battery <= 15 % stop (unchanged)"
+  },
+  "fixed_conditions": {
+    "detector": "yolo11n_e5_544x960_fp16.tflite, gpu, gpu_opts tuned",
+    "lane_model": "clrnet800 fp32 (only variant passing G1+G2 in v1), lane_threads default",
+    "clip": "a73_130656_10min.mp4, 600 s",
+    "thermal_policy_extra": "app (v2) or app_v1 — the app's own caps, NOT uncapped",
+    "cool_down": "thermal NONE and SKIN <= 36.0 C twice 30 s apart (v1 amendment 2); official run = attempt1 (v1 amendment 3)",
+    "phone": "USB, not charging"
+  },
+  "runs": ["sync app_v1", "async app_v1", "sync app_v2", "async app_v2"],
+  "metrics": {
+    "fps_10min": "inferred frames / 600 s (primary)",
+    "fps_per_minute": "10 values; min over minutes reported",
+    "paused_s": "sum of gaps > 2 s between inferred frames",
+    "severe_s": "seconds in SEVERE from thermal_host.csv",
+    "lane_results_per_s, lane_age_ms p50/p95, det_ms p50, AP/SKIN max": "reported"
+  },
+  "gates": {
+    "T1_improve": "fps_10min of (async, v2) >= 1.25 x fps_10min of (sync, v1) (the current app)",
+    "T2_never_blind": "(async, v2) has >= 1 inferred frame in every minute (min fps_per_minute > 0) and paused_s <= 30",
+    "T3_safety": "no CRITICAL status and battery < 45 C during the run; det_ms p50 <= 1.10 x the sync v1 run"
+  },
+  "decision_rule": "If T1-T3 pass, v2 + async lane becomes the app default. If not, continue research on lane FPS (next candidates listed in the report) under a new pre-registered protocol.",
+  "amendments": [
+    {
+      "date": "2026-11-04",
+      "item": "During the queue the APK was rebuilt (new lane variants clrnet800_gs / *_split_gs + bench timing, protocol v3). push_bench reinstalls the APK before each run, so later runs use the newer build. The code path of these runs (clrnet800 fp32 via OnnxSessionFactory, ThermalPolicy, AdasPipeline) is unchanged between the builds; recorded for transparency. No numbers of this protocol had been looked at."
+    }
+  ]
+}

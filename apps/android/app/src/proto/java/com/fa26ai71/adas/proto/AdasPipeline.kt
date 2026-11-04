@@ -32,6 +32,22 @@ data class PipelineOutput(
     val laneEvents: FrameLaneEvents? = null,
     val markMs: Double = 0.0,
     val laneEventsMs: Double = 0.0,
+    /** Count of lane results so far and t_ns of the frame the lanes in use were computed on (-1 = none yet). */
+    val laneSeq: Long = 0L,
+    val laneSrcTNs: Long = -1L,
+)
+
+/** One lane result: everything lane-derived comes from the same source frame [srcTNs]. */
+data class LaneSnapshot(
+    val seq: Long,
+    val srcTNs: Long,
+    val generation: Long,
+    val lanes: List<List<Pair<Float, Float>>>,
+    val laneMs: Double,
+    val marking: MarkingFrame?,
+    val markMs: Double,
+    val events: FrameLaneEvents?,
+    val eventsMs: Double,
 )
 
 class AdasPipeline(
@@ -75,6 +91,11 @@ class AdasPipeline(
     private var cachedArgb: IntArray? = null
     private var cachedArgbW = 0
     private var cachedArgbH = 0
+    private var lastLaneTNs = -1L
+    @Volatile private var asyncLane = false
+    @Volatile private var generation = 0L
+    @Volatile private var latestSnapshot: LaneSnapshot? = null
+    private var lastConsumedSeq = -1L
 
     fun setAdverse(v: Boolean) { adverse = v }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
@@ -193,53 +214,43 @@ class AdasPipeline(
         var laneEventsMs = 0.0
         var lanes: List<List<Pair<Float, Float>>> = emptyList()
         var laneEvents: FrameLaneEvents? = null
-        if (runLane) {
-            val crop = CropSpec(bitmap.width, bitmap.height, cropTopFraction)
-            val rect = Rect(0, crop.top, bitmap.width, crop.bottom)
-            val useClr = preferClrnet && clrnetRuntime != null
-            val lt0 = System.nanoTime()
-            if (useClr) {
-                activeLaneModel = "CLRNet"
-                lanes = clrnetRuntime!!.run(bitmap, rect).map { ln ->
-                    ln.map { p -> p.x.toFloat() to p.y.toFloat() }
-                }
-            } else if (ufldRuntime != null) {
-                activeLaneModel = "UFLD"
-                val res = ufldRuntime!!.run(bitmap, rect, 0)
-                lanes = res.lanes.map { ln -> ln.map { p -> p.x.toFloat() to p.y.toFloat() } }
-            } else if (clrnetRuntime != null) {
-                activeLaneModel = "CLRNet"
-                lanes = clrnetRuntime!!.run(bitmap, rect).map { ln ->
-                    ln.map { p -> p.x.toFloat() to p.y.toFloat() }
-                }
+        var marking = lastMarking
+        var laneSeq = laneProduceCount
+        var laneSrcTNs = lastLaneTNs
+        if (asyncLane) {
+            // async: lanes, marking and lane events all come from the same snapshot, computed on the lane thread
+            val snap = latestSnapshot
+            if (snap != null && snap.generation == generation) {
+                lanes = snap.lanes
+                marking = snap.marking
+                markMs = snap.markMs
+                laneSeq = snap.seq
+                laneSrcTNs = snap.srcTNs
+                val fresh = snap.seq != lastConsumedSeq
+                lastConsumedSeq = snap.seq
+                if (fresh) laneMs = snap.laneMs
+                // events fire once per lane result; later frames keep the held state only
+                laneEvents = snap.events?.let { if (fresh) it else it.copy(events = emptyList()) }
+                laneEventsMs = if (fresh) snap.eventsMs else 0.0
             } else {
-                activeLaneModel = "none"
+                laneSeq = 0L
+                laneSrcTNs = -1L
+                marking = null
             }
-            laneMs = (System.nanoTime() - lt0) / 1e6
-            lastLanes = lanes
-            laneProduceCount++
-            if (frameIndex < 3L) {
-                Log.i(
-                    "AdasProto",
-                    "lane model=$activeLaneModel cropTop=${crop.top} cropH=${crop.cropHeight} nLanes=${lanes.size}",
-                )
-            }
-            val mkRt = markingRuntime
-            if (mkRt != null && laneEventsOn && (laneProduceCount - 1L) % 3L == 0L) {
-                val argb = pixelsOf(bitmap)
-                val pts = lanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } }
-                val mk = mkRt.process(argb, bitmap.width, bitmap.height, pts)
-                lastMarking = mk
-                lastMarkMs = mk.ms
-                markMs = mk.ms
-            } else {
-                markMs = lastMarkMs
-            }
+        } else if (runLane) {
+            val r = runLaneModel(bitmap)
+            lanes = r.first
+            laneMs = r.second
+            markMs = r.third
+            lastLaneTNs = tNs
+            laneSeq = laneProduceCount
+            laneSrcTNs = tNs
+            marking = lastMarking
         } else {
             lanes = lastLanes
             markMs = lastMarkMs
         }
-        if (laneEventsOn) {
+        if (!asyncLane && laneEventsOn) {
             val eng = laneEventEngine
             if (eng != null) {
                 val pts = lanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } }
@@ -328,14 +339,100 @@ class AdasPipeline(
             tracks, lead, hold.isHeld, lanes, ego, assess, speed, src, ttc,
             det.inferMs, laneMs, totalMs, activeLaneModel,
             vtLabel, vtConf, vtMs,
-            marking = lastMarking,
+            marking = marking,
             laneEvents = laneEvents,
             markMs = markMs,
             laneEventsMs = laneEventsMs,
+            laneSeq = laneSeq,
+            laneSrcTNs = laneSrcTNs,
         )
     }
 
+    /** Lane model + marking (every 3rd lane result) on [bitmap]; returns lanes, lane ms, marking ms. */
+    private fun runLaneModel(bitmap: Bitmap): Triple<List<List<Pair<Float, Float>>>, Double, Double> {
+        val crop = CropSpec(bitmap.width, bitmap.height, cropTopFraction)
+        val rect = Rect(0, crop.top, bitmap.width, crop.bottom)
+        val useClr = preferClrnet && clrnetRuntime != null
+        var lanes: List<List<Pair<Float, Float>>> = emptyList()
+        val lt0 = System.nanoTime()
+        if (useClr) {
+            activeLaneModel = "CLRNet"
+            lanes = clrnetRuntime!!.run(bitmap, rect).map { ln ->
+                ln.map { p -> p.x.toFloat() to p.y.toFloat() }
+            }
+        } else if (ufldRuntime != null) {
+            activeLaneModel = "UFLD"
+            val res = ufldRuntime!!.run(bitmap, rect, 0)
+            lanes = res.lanes.map { ln -> ln.map { p -> p.x.toFloat() to p.y.toFloat() } }
+        } else if (clrnetRuntime != null) {
+            activeLaneModel = "CLRNet"
+            lanes = clrnetRuntime!!.run(bitmap, rect).map { ln ->
+                ln.map { p -> p.x.toFloat() to p.y.toFloat() }
+            }
+        } else {
+            activeLaneModel = "none"
+        }
+        val laneMs = (System.nanoTime() - lt0) / 1e6
+        lastLanes = lanes
+        laneProduceCount++
+        if (laneProduceCount <= 3L) {
+            Log.i(
+                "AdasProto",
+                "lane model=$activeLaneModel cropTop=${crop.top} cropH=${crop.cropHeight} nLanes=${lanes.size}",
+            )
+        }
+        val markMs: Double
+        val mkRt = markingRuntime
+        if (mkRt != null && laneEventsOn && (laneProduceCount - 1L) % 3L == 0L) {
+            val argb = pixelsOf(bitmap)
+            val pts = lanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } }
+            val mk = mkRt.process(argb, bitmap.width, bitmap.height, pts)
+            lastMarking = mk
+            lastMarkMs = mk.ms
+            markMs = mk.ms
+        } else {
+            markMs = lastMarkMs
+        }
+        return Triple(lanes, laneMs, markMs)
+    }
+
+    /**
+     * Async lane (phone_lane_fps_protocol_v1): runs on the lane thread only. Lane model, marking (pixels of this same
+     * bitmap) and one LaneEventEngine update with this frame's [tNs]; publishes one consistent snapshot.
+     * A snapshot started before [clear] is dropped (generation).
+     */
+    fun produceLane(bitmap: Bitmap, tNs: Long) {
+        val gen = generation
+        val (lanes, laneMs, markMs) = runLaneModel(bitmap)
+        var events: FrameLaneEvents? = null
+        var eventsMs = 0.0
+        val eng = laneEventEngine
+        if (laneEventsOn && eng != null) {
+            val mk = lastMarking
+            events = eng.update(
+                tNs = tNs,
+                lanes = lanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } },
+                imageW = bitmap.width,
+                imageH = bitmap.height,
+                markingLeft = mk?.left?.voted,
+                markingRight = mk?.right?.voted,
+            )
+            eventsMs = events.ms
+        }
+        if (gen != generation) return
+        latestSnapshot = LaneSnapshot(
+            seq = laneProduceCount, srcTNs = tNs, generation = gen, lanes = lanes, laneMs = laneMs,
+            marking = lastMarking, markMs = markMs, events = events, eventsMs = eventsMs,
+        )
+    }
+
+    fun setAsyncLane(v: Boolean) { asyncLane = v }
+
     fun clear() {
+        generation++
+        latestSnapshot = null
+        lastConsumedSeq = -1L
+        lastLaneTNs = -1L
         tracker.clear()
         leadHold.reset()
         rangeHist.clear()

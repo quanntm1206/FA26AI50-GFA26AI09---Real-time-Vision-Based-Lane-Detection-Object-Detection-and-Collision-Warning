@@ -88,6 +88,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private val guardExecutor: ExecutorService = Executors.newSingleThreadExecutor()
     private val inferBusy = AtomicBoolean(false)
     private val frameId = AtomicLong(0)
+    // lane timing log (phone_lane_fps_protocol_v1): which frame the lane result in use was computed on
+    private val droppedFrames = AtomicLong(0)
+    private val laneExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val laneInFlight = AtomicBoolean(false)
+    private var laneSubmittedAt = Int.MIN_VALUE / 2
     private var mode = Mode.HOME
     @Volatile private var pipeline: AdasPipeline? = null
     @Volatile private var modelsReady = false
@@ -109,11 +114,21 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val video: File, val durationS: Int, val detModel: String, val detVariant: String, val detBackend: String, val gpuOpts: String,
         val thermalPolicy: String = "app",
         val laneOff: Boolean = false,
+        // phone_lane_fps_protocol_v1
+        val laneMode: String = "sync",
+        val laneModel: String = "clrnet800",
+        val laneThreads: String = LANE_THREADS_DEFAULT,
+        val laneSpin: Boolean = true,
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
             .put("thermal_policy", thermalPolicy).put("lane", if (laneOff) "off" else "on")
+            .put("lane_mode", laneMode).put("lane_model", laneModel).put("lane_threads", laneThreads)
+            .put("lane_spin", if (laneSpin) "on" else "off")
+            .put("lane_asset", LaneVariants.ALL[laneModel]?.asset?.assetPath ?: "")
+            .put("lane_sha256", LaneVariants.ALL[laneModel]?.asset?.expectedSha256 ?: "")
     }
+
     private var headless: HeadlessStream? = null
     private var headlessDetector: TfliteYoloDetector? = null
     private var thermalMonitor: ThermalMonitor? = null
@@ -164,6 +179,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var charging = false
     private var lastDecision = ThermalPolicy.decide(0, 25f, 100, true)
     private var lastStateLogged: String? = null
+    private var thermalHeadroom = Float.NaN
+    private var lastHeadroomMs = 0L
     private val totalMsHist = ArrayDeque<Double>()
     private var fpsIn = 0.0
     private var fpsOut = 0.0
@@ -398,21 +415,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                                 Log.e("AdasProto", "loadModels: lane unavailable ${lr.reasonCode} ${lr.detail}")
                             }
                         }
-                        val clrAsset = ModelAsset(
-                            "clrnet",
-                            "models/clrnet-r18.onnx",
-                            "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
-                            "clrnet-r18",
-                        )
                         val tClr = SystemClock.elapsedRealtime()
-                        when (val cr = OnnxSessionFactory.open(assets, clrAsset, File(filesDir, "models"))) {
-                            is ModelSessionOpenResult.Ready -> {
-                                clrnetRuntime = ClrnetLaneRuntime(cr.session)
-                                Log.i("AdasProto", "loadModels: CLRNet ready in ${SystemClock.elapsedRealtime() - tClr} ms")
-                            }
-                            is ModelSessionOpenResult.Unavailable -> {
-                                Log.w("AdasProto", "loadModels: CLRNet unavailable ${cr.reasonCode} ${cr.detail}")
-                            }
+                        val h = headless
+                        clrnetRuntime = LaneVariants.open(
+                            assets, filesDir, h?.laneModel ?: "clrnet800", h?.laneThreads ?: LANE_THREADS_DEFAULT, h?.laneSpin ?: true,
+                        ) { Log.w("AdasProto", "loadModels: CLRNet unavailable $it") }
+                        if (clrnetRuntime != null) {
+                            Log.i("AdasProto", "loadModels: CLRNet ready in ${SystemClock.elapsedRealtime() - tClr} ms")
                         }
                         if (preferClrnet && clrnetRuntime != null) {
                             activeLaneLabel = "CLRNet"
@@ -489,7 +498,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                             markingRuntime = markingRuntime,
                             laneEventEngine = laneEngine,
                             laneEventsOn = laneEventsOn,
-                        )
+                        ).also { it.setAsyncLane(headless?.laneMode == "async") }
                         modelsReady = true
                         modelsLoading = false
                         Log.i("AdasProto", "loadModels: pipeline ready total=${SystemClock.elapsedRealtime() - loadStartedAt} ms")
@@ -1104,6 +1113,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             return
         }
         if (!inferBusy.compareAndSet(false, true)) {
+            droppedFrames.incrementAndGet()
             val speedKmh = if (videoMs != null) {
                 pipeline?.fusedSpeedMps()?.times(3.6) ?: simSpeedKmh.toDouble()
             } else null
@@ -1144,11 +1154,34 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             lastInferAtMs = SystemClock.elapsedRealtime()
             laneFrameCounter++
             // headless lane=off: object-only FPS measurement (lane is measured separately)
-            val runLane = headless?.laneOff != true && laneFrameCounter % lastDecision.laneEveryNth == 0
-            cameraProfileBase?.scaledToFrame(bitmap.width, bitmap.height)?.let { scaled ->
-                pipe.updateLaneCameraProfile(scaled)
+            // async lane = default (phone_thermal_policy_v2.md: T1-T3 PASS); headless lane_mode=sync keeps the old path
+            val asyncLane = (headless?.laneMode ?: "async") == "async"
+            val runLane = !asyncLane && headless?.laneOff != true && laneFrameCounter % lastDecision.laneEveryNth == 0
+            val profile = cameraProfileBase?.scaledToFrame(bitmap.width, bitmap.height)
+            if (asyncLane) {
+                // lane thread owns the lane state; laneEveryNth stays the minimum spacing between lane submits
+                if (headless?.laneOff != true && laneFrameCounter - laneSubmittedAt >= lastDecision.laneEveryNth &&
+                    laneInFlight.compareAndSet(false, true)
+                ) {
+                    laneSubmittedAt = laneFrameCounter
+                    val copy = bitmap.copy(bitmap.config ?: Bitmap.Config.ARGB_8888, false)
+                    laneExecutor.execute {
+                        try {
+                            profile?.let { pipe.updateLaneCameraProfile(it) }
+                            pipe.produceLane(copy, tNs)
+                        } catch (t: Throwable) {
+                            Log.e("AdasProto", "produceLane", t)
+                        } finally {
+                            copy.recycle()
+                            laneInFlight.set(false)
+                        }
+                    }
+                }
+            } else {
+                profile?.let { pipe.updateLaneCameraProfile(it) }
             }
             val out = pipe.process(bitmap, tNs, runLane)
+            if (!stream) frameId.incrementAndGet()
             lastDetMs = out.detMs
             lastLaneMs = out.laneMs
             totalMsHist.addLast(out.totalMs)
@@ -1170,8 +1203,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             val markLeft = LaneEventsGeom.markingLabel(mk?.left?.voted)
             val markRight = LaneEventsGeom.markingLabel(mk?.right?.voted)
             val laneEventKinds = le?.events?.joinToString("|") { it.kind }.orEmpty()
+            // async: lane events belong to the frame the lane result was computed on
+            val evTNs = if (headless?.laneMode == "async" && out.laneSrcTNs >= 0) out.laneSrcTNs else tNs
             if (le != null && le.heldState != lastLaneStateLogged) {
-                runLogger?.event(tNs, "lane_state", le.heldState ?: "")
+                runLogger?.event(evTNs, "lane_state", le.heldState ?: "")
                 lastLaneStateLogged = le.heldState
                 val hs = le.heldState
                 if (hs != null && (hs.startsWith("NEAR_") || hs.startsWith("CROSSING_"))) {
@@ -1180,7 +1215,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 }
             }
             le?.events?.forEach { ev ->
-                runLogger?.event(tNs, "lane_event", "${ev.kind};${ev.side};${ev.severity}")
+                runLogger?.event(evTNs, "lane_event", "${ev.kind};${ev.side};${ev.severity}")
                 laneBannerText = ev.kind
                 laneBannerUntilMs = SystemClock.elapsedRealtime() + (LaneEventsGeom.BANNER_S * 1000).toLong()
             }
@@ -1194,6 +1229,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     le?.marginLeftM ?: "", le?.marginRightM ?: "",
                     le?.heldState ?: "", laneEventKinds,
                     out.markMs, out.laneEventsMs,
+                    videoMs ?: "", out.laneSeq, if (out.laneSrcTNs >= 0) out.laneSrcTNs else "",
+                    if (out.laneSrcTNs >= 0) "%.1f".format(java.util.Locale.US, (tNs - out.laneSrcTNs) / 1e6) else "",
+                    lastDecision.laneEveryNth, headless?.laneModel ?: activeLaneLabel, droppedFrames.get(),
                 ).joinToString(","),
             )
             val sorted = totalMsHist.sorted()
@@ -1282,7 +1320,20 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             thermalStatus = pm.currentThermalStatus
         }
         val prev = lastDecision
-        lastDecision = ThermalPolicy.decide(thermalStatus, batteryTempC, batteryPct, charging)
+        // app = ThermalPolicy.APP_DEFAULT_VERSION; app_v1 = previous policy; uncapped keeps the v1 SEVERE pause (phone_lane_fps_protocol_v1 semantics)
+        val policyVersion = when (val p = headless?.thermalPolicy) {
+            "app_v1", "uncapped" -> 1
+            "app_v2", "app_v3", "app_v4", "app_v5", "app_v6" -> p.removePrefix("app_v").toInt()
+            else -> ThermalPolicy.APP_DEFAULT_VERSION
+        }
+        // getThermalHeadroom is rate limited by the platform (NaN if polled faster than ~1/s): cache 1 s
+        val tMs = SystemClock.elapsedRealtime()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && tMs - lastHeadroomMs >= 1000L) {
+            lastHeadroomMs = tMs
+            pm.getThermalHeadroom(10).let { if (!it.isNaN()) thermalHeadroom = it }
+        }
+        lastDecision = ThermalPolicy.decide(thermalStatus, batteryTempC, batteryPct, charging, policyVersion,
+            thermalHeadroom, prev.laneEveryNth)
         // Headless FPS measurement: lift only the FPS caps of NONE / LIGHT / MODERATE; SEVERE (pause) and the hard STOP stay.
         if (headless?.thermalPolicy == "uncapped" && lastDecision.action == ThermalAction.RUN) {
             lastDecision = ThermalDecision(ThermalAction.RUN, 0.0, lastDecision.laneEveryNth.coerceAtMost(3), "uncapped_${lastDecision.reason}")
@@ -1296,6 +1347,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 batteryTempC,
                 batteryPct,
                 lastDecision.targetFps,
+                thermalHeadroom,
+                lastDecision.laneEveryNth,
             )
         }
         if (lastDecision.action == ThermalAction.STOP && mode != Mode.HOME) {
@@ -1480,8 +1533,15 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         return HeadlessStream(
             f, i.getIntExtra("duration_s", 600), det, i.getStringExtra("det_variant")?.trim().orEmpty(),
             i.getStringExtra("det_backend")?.trim()?.ifEmpty { null } ?: "gpu", i.getStringExtra("gpu_opts")?.trim()?.ifEmpty { null } ?: "tuned",
-            i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
+            i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "app_v1" || it == "app_v2" || it == "app_v3" || it == "app_v4" || it == "app_v5" || it == "app_v6" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
             i.getStringExtra("lane")?.trim() == "off",
+            laneMode = i.getStringExtra("lane_mode")?.trim()?.ifEmpty { null }
+                ?.also { require(it == "sync" || it == "async") { "lane_mode $it" } } ?: "async",
+            laneModel = i.getStringExtra("lane_model")?.trim()?.ifEmpty { null }
+                ?.also { require(it in LaneVariants.ALL) { "lane_model $it" } } ?: "clrnet800",
+            laneThreads = i.getStringExtra("lane_threads")?.trim()?.ifEmpty { null }
+                ?.also { require(it in LaneVariants.THREADS) { "lane_threads $it" } } ?: LANE_THREADS_DEFAULT,
+            laneSpin = i.getStringExtra("lane_spin")?.trim() != "off",
         )
     }
 
@@ -1565,6 +1625,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         laneRuntime = null
         clrnetRuntime = null
         analysisExecutor.shutdownNow()
+        laneExecutor.shutdownNow()
         loadExecutor.shutdownNow()
         guardExecutor.shutdownNow()
         super.onDestroy()

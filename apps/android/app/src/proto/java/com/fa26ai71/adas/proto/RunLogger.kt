@@ -23,17 +23,21 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
                 .put("mode", mode)
                 .put("model_sha", modelSha)
                 .put("settings", settings)
+                // both clocks at the same instant, to join metrics t_ns with host thermal_host.csv (elapsed realtime)
+                .put("clock_nano_time_ns", System.nanoTime())
+                .put("clock_elapsed_realtime_ns", android.os.SystemClock.elapsedRealtimeNanos())
                 .toString(2),
         )
         metrics = File(dir, "metrics.csv").printWriter()
         metrics.println(
             "t_ns,frame_id,det_ms,lane_ms,total_ms,speed_mps,range_m,state,ttc_s,vt_label,vt_conf,vt_ms," +
-                "mark_left,mark_right,margin_left_m,margin_right_m,lane_state,lane_event,mark_ms,lane_events_ms",
+                "mark_left,mark_right,margin_left_m,margin_right_m,lane_state,lane_event,mark_ms,lane_events_ms," +
+                "video_ms,lane_seq,lane_src_t_ns,lane_age_ms,lane_every_nth,lane_model,dropped_frames",
         )
         events = File(dir, "events.csv").printWriter()
         events.println("t_ns,kind,detail")
         thermal = File(dir, "thermal.csv").printWriter()
-        thermal.println("t_ns,thermal_status,battery_temp_c,battery_level,fps_cap")
+        thermal.println("t_ns,thermal_status,battery_temp_c,battery_level,fps_cap,headroom,lane_every_nth")
     }
 
     @Synchronized fun metric(row: String) { metrics.println(row); metrics.flush() }
@@ -41,8 +45,9 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         events.println(listOf(tNs.toString(), kind, detail.replace(",", ";")).joinToString(","))
         events.flush()
     }
-    @Synchronized fun thermalRow(tNs: Long, status: String, tempC: Float, level: Int, fpsCap: Double) {
-        thermal.println(listOf(tNs, status, "%.1f".format(tempC), level, "%.1f".format(fpsCap)).joinToString(","))
+    @Synchronized fun thermalRow(tNs: Long, status: String, tempC: Float, level: Int, fpsCap: Double, headroom: Float, laneNth: Int) {
+        thermal.println(listOf(tNs, status, "%.1f".format(tempC), level, "%.1f".format(fpsCap), "%.3f".format(headroom), laneNth)
+            .joinToString(","))
         thermal.flush()
     }
 
