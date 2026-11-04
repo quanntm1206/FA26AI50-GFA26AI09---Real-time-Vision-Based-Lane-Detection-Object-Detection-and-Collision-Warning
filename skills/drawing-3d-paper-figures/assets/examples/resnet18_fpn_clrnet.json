@@ -1,0 +1,201 @@
+{
+ "type": "arch",
+ "venue": "cvpr-full",
+ "family": "sans",
+ "gap": 0.75,
+ "row_gap": 2.0,
+ "nodes": [
+  {
+   "id": "input",
+   "label": "Input",
+   "C": 3,
+   "H": 320,
+   "W": 800,
+   "kind": "input"
+  },
+  {
+   "id": "stem",
+   "label": "Stem",
+   "C": 64,
+   "H": 80,
+   "W": 200,
+   "kind": "stem"
+  },
+  {
+   "id": "C2",
+   "C": 64,
+   "H": 80,
+   "W": 200,
+   "kind": "backbone"
+  },
+  {
+   "id": "C3",
+   "C": 128,
+   "H": 40,
+   "W": 100,
+   "kind": "backbone"
+  },
+  {
+   "id": "C4",
+   "C": 256,
+   "H": 20,
+   "W": 50,
+   "kind": "backbone"
+  },
+  {
+   "id": "C5",
+   "C": 512,
+   "H": 10,
+   "W": 25,
+   "kind": "backbone"
+  },
+  {
+   "id": "P3",
+   "row": 1,
+   "align": "C3",
+   "C": 64,
+   "H": 40,
+   "W": 100,
+   "kind": "neck"
+  },
+  {
+   "id": "P4",
+   "row": 1,
+   "align": "C4",
+   "C": 64,
+   "H": 20,
+   "W": 50,
+   "kind": "neck"
+  },
+  {
+   "id": "P5",
+   "row": 1,
+   "align": "C5",
+   "C": 64,
+   "H": 10,
+   "W": 25,
+   "kind": "neck"
+  },
+  {
+   "id": "head",
+   "row": 1,
+   "label": "CLRNet head",
+   "sublabel": "ROIGather ×3\n192 lane priors",
+   "size": [
+    0.45,
+    1.6,
+    2.2
+   ],
+   "kind": "head",
+   "dx": 0.6,
+   "label_pos": "below"
+  },
+  {
+   "id": "out",
+   "row": 1,
+   "label": "Lanes",
+   "sublabel": "≤4 × 72 pts",
+   "size": [
+    0.18,
+    1.0,
+    1.4
+   ],
+   "kind": "output",
+   "dx": 0.2,
+   "label_pos": "below"
+  }
+ ],
+ "edges": [
+  {
+   "from": "input",
+   "to": "stem"
+  },
+  {
+   "from": "stem",
+   "to": "C2"
+  },
+  {
+   "from": "C2",
+   "to": "C3"
+  },
+  {
+   "from": "C3",
+   "to": "C4"
+  },
+  {
+   "from": "C4",
+   "to": "C5"
+  },
+  {
+   "from": "C3",
+   "to": "P3",
+   "style": "lateral",
+   "label": "1×1"
+  },
+  {
+   "from": "C4",
+   "to": "P4",
+   "style": "lateral",
+   "label": "1×1"
+  },
+  {
+   "from": "C5",
+   "to": "P5",
+   "style": "lateral",
+   "label": "1×1"
+  },
+  {
+   "from": "P5",
+   "to": "P4",
+   "style": "lateral",
+   "op": "+",
+   "label": "up×2"
+  },
+  {
+   "from": "P4",
+   "to": "P3",
+   "style": "lateral",
+   "op": "+",
+   "label": "up×2"
+  },
+  {
+   "from": "P5",
+   "to": "head"
+  },
+  {
+   "from": "P4",
+   "to": "head",
+   "route": "over",
+   "rad": -0.22
+  },
+  {
+   "from": "P3",
+   "to": "head",
+   "route": "over",
+   "rad": -0.3
+  },
+  {
+   "from": "head",
+   "to": "out"
+  }
+ ],
+ "groups": [
+  {
+   "members": [
+    "P3",
+    "P4",
+    "P5"
+   ],
+   "label": "FPN neck",
+   "label_pos": "above"
+  }
+ ],
+ "legend": {
+  "input": "Input",
+  "stem": "Stem",
+  "backbone": "ResNet-18 stage",
+  "neck": "FPN level",
+  "head": "Lane head",
+  "output": "Output"
+ }
+}
