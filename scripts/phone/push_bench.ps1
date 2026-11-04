@@ -24,6 +24,7 @@ param(
     [string]$LaneThreads = "default",
     [ValidateSet("on", "off")] [string]$LaneSpin = "on",
     [string]$Tag = "",
+    [int]$MaxAttempts = 3,             # 1 = official attempt1 only (phone_lane_fps_protocol_v1 amendment 3)
     [string[]]$LaneModels = @(),       # -Stage lane: lane_model values (LaneVariants)
     [string]$Sets = "D:/FA26AI71_d4/phone_e5/sets",
     [string]$Out = "D:/FA26AI71_d4/phone_e5/runs",
@@ -191,7 +192,7 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
     Adb @("shell", "rm -f /data/local/tmp/$clipName") | Out-Null
     $logRoot = "/sdcard/Android/data/$pkg/files/AdasProto"
     foreach ($cfg in $StreamConfigs) {
-      for ($attempt = 1; $attempt -le 3; $attempt++) {
+      for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
         # wait for the phone to cool: Android thermal status <= 1 (NONE/LIGHT) and battery <= 39.0 C, up to $CoolMaxMin min
         # phone_lane_fps_protocol_v1 amendment 2: thermal NONE and SKIN <= 36.0 C on two checks 30 s apart
         $tc = Get-Date; $okCount = 0
