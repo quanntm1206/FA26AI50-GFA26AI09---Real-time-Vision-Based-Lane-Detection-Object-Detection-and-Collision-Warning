@@ -172,9 +172,11 @@ if ($Stage -eq "lane") {   # phone_lane_fps_protocol_v1: per lane variant one ac
     $LaneModels = @(($LaneModels -join ",").Split(",") | ForEach-Object { $_.Trim().Trim('"') } | Where-Object { $_ })
     foreach ($lm in $LaneModels) {
         $x = if ($lm -eq "clrnet800_int8") { @{ lane_precision = "int8" } } elseif ($lm -eq "clrnet800") { @{} } else { @{ lane_model = $lm } }
-        Run-One "culane_acc_$lm" "culane_val330" ($x + @{ resize = "cv2" })
+        $sfx = ""
+        if ($LaneThreads -ne "default") { $x.lane_threads = $LaneThreads; $sfx = "_t$LaneThreads" }
+        Run-One "culane_acc_$lm$sfx" "culane_val330" ($x + @{ resize = "cv2" })
         Start-Sleep -Seconds $CooldownS
-        Run-One "culane_lat_$lm" "culane_val330" $x
+        Run-One "culane_lat_$lm$sfx" "culane_val330" $x
         Start-Sleep -Seconds $CooldownS
     }
     Write-Output "LANE DONE"

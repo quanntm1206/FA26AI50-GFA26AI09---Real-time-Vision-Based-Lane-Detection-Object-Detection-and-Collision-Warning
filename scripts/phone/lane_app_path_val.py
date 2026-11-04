@@ -56,6 +56,30 @@ def lines_txt(lanes: list[dict]) -> str:
     return ("\n".join(out) + "\n") if out else ""
 
 
+CUTS = [f"/neck/fpn_convs.{i}/conv/Conv_output_0" for i in range(3)]
+
+
+class SplitSession:
+    """sess.run(None, {"images": x}) for bn TFLite (NHWC, outputs = FPN cuts 0..2) + head ONNX session."""
+
+    def __init__(self, tflite: Path, head):
+        try:
+            from ai_edge_litert.interpreter import Interpreter
+        except ImportError:
+            from tensorflow.lite.python.interpreter import Interpreter
+        self.it = Interpreter(model_path=str(tflite), num_threads=1)
+        self.it.allocate_tensors()
+        self.ind, self.outd = self.it.get_input_details(), self.it.get_output_details()
+        self.head = head
+
+    def run(self, _names, feeds):
+        x = feeds["images"]
+        self.it.set_tensor(self.ind[0]["index"], x.transpose(0, 2, 3, 1).copy())
+        self.it.invoke()
+        feats = [self.it.get_tensor(d["index"]).transpose(0, 3, 1, 2) for d in self.outd]
+        return self.head.run(None, dict(zip(CUTS, feats)))
+
+
 def predict(a) -> None:
     import onnxruntime as ort
 
@@ -71,7 +95,10 @@ def predict(a) -> None:
         if s is None:
             so = ort.SessionOptions()
             so.intra_op_num_threads = 1
-            s = local.s = ort.InferenceSession(str(a.model), so, providers=["CPUExecutionProvider"])
+            s = ort.InferenceSession(str(a.model), so, providers=["CPUExecutionProvider"])
+            if a.split_bn:  # protocol v3: bn = fp16 TFLite (CPU interpreter), --model = head ONNX
+                s = SplitSession(a.split_bn, s)
+            local.s = s
         return s
 
     def one(f: str) -> None:
@@ -164,6 +191,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--max-images", type=int)
+    ap.add_argument("--split-bn", type=Path, help="bn fp16 TFLite; --model is then the head ONNX")
     a = ap.parse_args()
     {"predict": predict, "evaluate": evaluate, "quantize": quantize}[a.cmd](a)
 
