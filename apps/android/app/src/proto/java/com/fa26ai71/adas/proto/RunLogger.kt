@@ -38,7 +38,7 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         events = File(dir, "events.csv").printWriter()
         events.println("t_ns,kind,detail")
         thermal = File(dir, "thermal.csv").printWriter()
-        thermal.println("t_ns,thermal_status,battery_temp_c,battery_level,fps_cap,headroom,lane_every_nth,current_ua,voltage_mv,power_mw")
+        thermal.println("t_ns,thermal_status,battery_temp_c,battery_level,fps_cap,headroom,lane_every_nth,current_now,voltage_mv,power_mw")
     }
 
     @Synchronized fun metric(row: String) { metrics.println(row); metrics.flush() }
@@ -46,13 +46,16 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         events.println(listOf(tNs.toString(), kind, detail.replace(",", ";")).joinToString(","))
         events.flush()
     }
-    /** [currentUa] BatteryManager CURRENT_NOW as reported (sign/unit device-specific); power_mw = |µA| × mV / 1e6. */
+    /**
+     * [currentUa] BatteryManager CURRENT_NOW as reported. The API says µA, but the A73 (SM-A736B) reports mA (matches
+     * dumpsys battery current_avg), so power_mw = |mA| x mV / 1000 here; only meaningful when not USB powered.
+     */
     @Synchronized fun thermalRow(
         tNs: Long, status: String, tempC: Float, level: Int, fpsCap: Double, headroom: Float, laneNth: Int,
         currentUa: Int? = null, voltageMv: Int? = null,
     ) {
         val powerMw = if (currentUa != null && voltageMv != null && voltageMv > 0) {
-            "%.1f".format(java.util.Locale.US, kotlin.math.abs(currentUa.toLong()) * voltageMv / 1e6)
+            "%.1f".format(java.util.Locale.US, kotlin.math.abs(currentUa.toLong()) * voltageMv / 1e3)
         } else {
             ""
         }

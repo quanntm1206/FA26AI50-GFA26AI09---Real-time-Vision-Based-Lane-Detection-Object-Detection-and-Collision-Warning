@@ -114,8 +114,10 @@ def _release_extras(run: Path, m: list[dict], host: list[dict], t0: int, n_lane:
                     last = r["lane_seq"]
         if xs:
             stages[c] = {"p50": _pct(xs, 0.5), "p95": _pct(xs, 0.95)}
-    th = _rows(run / "thermal.csv") if (run / "thermal.csv").exists() else []
-    pw = [float(r["power_mw"]) for r in th if r.get("power_mw")]
+    # energy from the host log (10 s dumpsys battery, mA x mV; same for every APK); invalid while USB powered
+    pw = [abs(float(h["current_now_ma"])) * float(h["voltage_mv"]) / 1e3 for h in host
+          if h.get("current_now_ma") and h.get("voltage_mv") and h.get("usb_powered", "false") == "false"]
+    usb = any(h.get("usb_powered") == "true" for h in host)
     span_s = (int(m[-1]["t_ns"]) - t0) / 1e9
     energy_mj = statistics.mean(pw) * span_s if pw else None
     first = {}
@@ -129,7 +131,7 @@ def _release_extras(run: Path, m: list[dict], host: list[dict], t0: int, n_lane:
                 first[name] = (int(h["elapsed_realtime_ns"]) - er0) / 1e9
     return {
         "stages_ms": stages,
-        "power_mw_mean": statistics.mean(pw) if pw else None,
+        "power_mw_mean": statistics.mean(pw) if pw else None, "usb_powered_any": usb,
         "mj_per_frame": energy_mj / len(m) if energy_mj else None,
         "mj_per_lane": energy_mj / n_lane if energy_mj and n_lane else None,
         "first_status_s": first,

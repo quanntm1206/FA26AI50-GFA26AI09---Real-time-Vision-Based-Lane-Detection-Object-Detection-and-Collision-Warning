@@ -224,7 +224,7 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
         Write-Output "STREAM $cfg attempt $attempt thermal=$ts skin=$sk C battery=$bt C battery_status=$chg (2 charging, 4 not charging) $(Get-Date -Format HH:mm:ss)"
         Adb (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null
         # host-side thermal log: Android thermal status + chip/skin temperatures every 10 s (the app cannot read them)
-        $hostRows = @("host_utc,elapsed_realtime_ns,thermal_status,AP_c,SKIN_c,BAT_c,PA_c")
+        $hostRows = @("host_utc,elapsed_realtime_ns,thermal_status,AP_c,SKIN_c,BAT_c,PA_c,current_now_ma,voltage_mv,level,usb_powered")
         $tEnd = (Get-Date).AddSeconds($StreamS + 30)
         while ((Get-Date) -lt $tEnd) {
             $th = @(& $adb shell "dumpsys thermalservice" 2>$null)
@@ -233,7 +233,11 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
             $tv = @{}
             foreach ($m in $cache) { $n = $m.Matches[0].Groups[2].Value; if (-not $tv.ContainsKey($n)) { $tv[$n] = $m.Matches[0].Groups[1].Value } }
             $er = (@(& $adb shell "cat /proc/uptime" 2>$null)[0] -split " ")[0]
-            $hostRows += "{0},{1},{2},{3},{4},{5},{6}" -f (Get-Date).ToUniversalTime().ToString("o"), [int64]([double]$er * 1e9), $st, $tv["AP"], $tv["SKIN"], $tv["BAT"], $tv["PA"]
+            # battery current from dumpsys (A73: mA, discharge negative); works for every APK, incl. the old baseline
+            $bs = @(& $adb shell "dumpsys battery" 2>$null)
+            $bv = { param($k) (($bs | Select-String -Pattern "^\s+$k" | Select-Object -First 1).Line -split ":")[-1].Trim() }
+            $hostRows += "{0},{1},{2},{3},{4},{5},{6},{7},{8},{9},{10}" -f (Get-Date).ToUniversalTime().ToString("o"), [int64]([double]$er * 1e9), $st, $tv["AP"], $tv["SKIN"], $tv["BAT"], $tv["PA"],
+                (& $bv "current now"), (& $bv "voltage"), (& $bv "level"), (& $bv "USB powered")
             Start-Sleep -Seconds 10
         }
         $dirs = (& $adb shell "ls $logRoot" 2>$null) | Where-Object { $_ -and ($before -notmatch [regex]::Escape($_.Trim())) }
