@@ -195,7 +195,13 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
         $want = (Get-FileHash $ApkPath -Algorithm SHA256).Hash.ToLower()
         $remote = (@(& $adb shell "pm path $pkg" 2>$null) | Select-Object -First 1) -replace "^package:", ""
         $have = if ($remote) { ((& $adb shell "sha256sum $($remote.Trim())" 2>$null) -split "\s+")[0] } else { "" }
-        if ($have -ne $want) { Adb @("install", "-r", $ApkPath) | Out-Null; Write-Output "installed $ApkPath" } else { Write-Output "apk already installed ($($want.Substring(0, 12)))" }
+        if ($have -ne $want) {
+            Adb @("install", "-r", $ApkPath) | Out-Null
+            $remote = (@(& $adb shell "pm path $pkg" 2>$null) | Select-Object -First 1) -replace "^package:", ""
+            $now = ((& $adb shell "sha256sum $($remote.Trim())" 2>$null) -split "\s+")[0]
+            if ($now -ne $want) { throw "install of $ApkPath did not take effect (Play Protect block?): phone has $now" }
+            Write-Output "installed $ApkPath"
+        } else { Write-Output "apk already installed ($($want.Substring(0, 12)))" }
     }
     $clipName = Split-Path $Clip -Leaf
     # pwsh -File passes "a","b" as one string: split on commas and strip quotes
