@@ -1,0 +1,18 @@
+{
+ "type": "scene",
+ "venue": "cvpr-col",
+ "lanes": 3,
+ "lane_width": 3.5,
+ "length": 42,
+ "y_scale": 0.45,
+ "ego": {"lane": 1, "offset": -0.4, "label": "Ego vehicle\n(phone camera)"},
+ "vehicles": [
+  {"id": "lead", "lane": 1, "dist": 16, "color": "#2E86AB", "label": "Lead car", "distance": "d = 16 m", "ttc": "TTC 1.9 s"},
+  {"id": "moto", "lane": 2, "dist": 9, "type": "moto", "color": "#7B3F99", "box_color": "#00C2FF"},
+  {"id": "truck", "lane": 0, "dist": 30, "type": "truck", "color": "#E9E4D8", "box_color": "#00C2FF"}
+ ],
+ "fcw": {"range": [2, 13], "label": "FCW: brake!"},
+ "ldw": {"side": "left", "range": [-2, 9], "label": "LDW: drifting left"},
+ "corridor": true,
+ "frustum": true
+}

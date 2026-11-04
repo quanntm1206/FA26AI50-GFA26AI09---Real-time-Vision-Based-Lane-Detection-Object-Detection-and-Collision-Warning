@@ -19,7 +19,7 @@ from figkit.icons import ICONS  # noqa: E402
 
 
 def build(spec):
-    style.set_palette(spec.get("palette", "light"))
+    style.set_theme(spec.get("theme"), spec.get("palette"))
     cv = Canvas()
     ph = spec.get("platform_height", 0.25)
     plats = {}
@@ -32,6 +32,11 @@ def build(spec):
         plats[p["id"]] = p
         I.shadow(cv, p["x"], p["y"], 0, p["w"], p["l"])
         I.box(cv, p["x"], p["y"], 0, p["w"], p["l"], ph, p["color"], z_order=0.1 + 0.001 * i)
+        if p.get("texture"):       # e.g. a road tile on the platform top
+            from figkit import textures as T
+            o = I.iso(p["x"], p["y"] + p["l"], ph + 0.001)
+            pu, pv = I.iso(p["x"] + p["w"], p["y"] + p["l"], ph + 0.001), I.iso(p["x"], p["y"], ph + 0.001)
+            cv.image(T.make(p["texture"]), o, (pu[0] - o[0], pu[1] - o[1]), (pv[0] - o[0], pv[1] - o[1]), z=0.12 + 0.001 * i)
     top = ph
     # nodes
     info = {}
@@ -42,9 +47,9 @@ def build(spec):
         x, y = p["x"] + n["at"][0], p["y"] + n["at"][1]
         fn = ICONS[n["type"]]
         kw = {k: v for k, v in n.get("params", {}).items()}
-        if n.get("screen"):        # texture shown on a phone / monitor screen
+        if n.get("screen"):        # texture shown on a phone / monitor screen (or on frame cards)
             from figkit import textures as T
-            kw["screen_img"] = T.make(n["screen"])
+            kw["img" if n["type"] == "frames" else "screen_img"] = T.make(n["screen"])
         if "color" in n:
             kw["color"] = n["color"]
             if n["color"] in style.KIND_COLORS:
@@ -52,6 +57,10 @@ def build(spec):
         i0 = len(cv.items)
         info[n["id"]] = fn(cv, x, y, top, **kw)
         pts = [q for it in cv.items[i0:] if it["t"] == "poly" for q in it["pts"]]
+        for it in cv.items[i0:]:
+            if it["t"] == "image":
+                (ox, oy), (ux, uy), (vx, vy) = it["o"], it["u"], it["v"]
+                pts += [(ox, oy), (ox + ux, oy + uy), (ox + vx, oy + vy), (ox + ux + vx, oy + uy + vy)]
         bb = (min(q[0] for q in pts), min(q[1] for q in pts), max(q[0] for q in pts), max(q[1] for q in pts))
         info[n["id"]]["bbox"] = bb
         # invisible footprint of the whole icon, recorded in layout.json for the overlap check
