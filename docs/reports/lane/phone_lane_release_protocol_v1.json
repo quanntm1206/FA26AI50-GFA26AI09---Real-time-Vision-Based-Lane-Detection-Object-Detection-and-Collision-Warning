@@ -72,6 +72,11 @@
       "date": "2026-11-04",
       "by": "user",
       "change": "cool-down: thermal NONE and SKIN <= 34.0 C held 120 s (was 33.0 C / 300 s: idle phone sat at 33.0-33.x C in this room and never qualified)"
+    },
+    {
+      "date": "2026-11-05",
+      "by": "assistant",
+      "change": "clip: the baseline (63a9a60) and A (d932a6a) APKs have no replay loop, so 1200-s runs on the 10-min clip stopped at ~800 s (baseline_r1, A_r1: complete=False, kept in runs_rel/superseded_clip10). All main-round runs now use a73_130656_20min.mp4 = the 10-min clip concatenated twice with ffmpeg -c copy (1230 s, no re-encode); A7 (600 s) stays on the 10-min clip. No GPS sidecar for the 20-min clip: speed-dependent outputs (safe gap) are not compared."
     }
   ]
 }
