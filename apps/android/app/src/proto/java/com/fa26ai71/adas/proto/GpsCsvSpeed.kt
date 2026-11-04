@@ -31,6 +31,10 @@ class GpsCsvSpeed(private val samples: List<GpsSpeedSample>) {
         }
     }
 
+    val size: Int get() = samples.size
+
+    fun samples(): List<GpsSpeedSample> = samples
+
     fun at(videoMs: Double, maxGapMs: Double = 1500.0): GpsSpeedSample? {
         if (samples.isEmpty()) return null
         // nearest within gap

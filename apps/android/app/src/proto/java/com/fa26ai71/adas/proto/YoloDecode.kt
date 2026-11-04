@@ -10,6 +10,8 @@ data class LetterboxMeta(
     val padY: Float,
     val srcW: Int,
     val srcH: Int,
+    val inputW: Int = inputSize,
+    val inputH: Int = inputSize,
 )
 
 data class DetBox(
@@ -39,6 +41,16 @@ object YoloDecode {
         return LetterboxMeta(inputSize, scale, padX, padY, srcW, srcH)
     }
 
+    /** Non-square letterbox (E5 TFLite 544x960): same rules as the square one, per axis. */
+    fun letterboxMeta(srcW: Int, srcH: Int, dstW: Int, dstH: Int): LetterboxMeta {
+        val scale = min(dstW.toFloat() / srcW, dstH.toFloat() / srcH)
+        val newW = (srcW * scale).toInt()
+        val newH = (srcH * scale).toInt()
+        val padX = (dstW - newW) / 2f
+        val padY = (dstH - newH) / 2f
+        return LetterboxMeta(max(dstW, dstH), scale, padX, padY, srcW, srcH, dstW, dstH)
+    }
+
     fun decodeAndNms(
         output: FloatArray,
         numClasses: Int,
@@ -47,6 +59,7 @@ object YoloDecode {
         meta: LetterboxMeta,
         confThresh: Float = 0.30f,
         iouThresh: Float = 0.50f,
+        maxBoxes: Int? = null,
     ): List<DetBox> {
         val channels = 4 + numClasses
         require(output.size == channels * numAnchors) {
@@ -80,7 +93,12 @@ object YoloDecode {
             val name = classNames.getOrElse(bestCls) { "cls$bestCls" }
             candidates += DetBox(x1, y1, x2, y2, bestScore, bestCls, name)
         }
-        return nmsPerClass(candidates, iouThresh)
+        val nmsed = nmsPerClass(candidates, iouThresh)
+        return if (maxBoxes != null && nmsed.size > maxBoxes) {
+            nmsed.sortedByDescending { it.score }.take(maxBoxes)
+        } else {
+            nmsed
+        }
     }
 
     fun nmsPerClass(boxes: List<DetBox>, iouThresh: Float): List<DetBox> {

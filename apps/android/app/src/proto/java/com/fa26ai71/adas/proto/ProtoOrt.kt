@@ -31,6 +31,43 @@ object ProtoOrt {
         override fun close() { session.close() }
     }
 
+    sealed interface Materialized {
+        data class Ok(val file: File) : Materialized
+        data class Failed(val unavailable: ModelSessionOpenResult.Unavailable) : Materialized
+    }
+
+    /** Copies the asset to `<modelDir>/<sha>.<ext>` once, refusing it when its sha256 differs from the pinned one. */
+    fun materialize(assetManager: AssetManager, asset: ModelAsset, modelDir: File, ext: String): Materialized {
+        val expected = asset.expectedSha256
+            ?: return Materialized.Failed(ModelSessionOpenResult.Unavailable("MODEL_HASH_UNPINNED", asset.assetPath))
+        val target = File(modelDir, "$expected.$ext")
+        if (target.isFile) return Materialized.Ok(target)
+        val tmp = File(modelDir, "$expected.$ext.part")
+        val actual = try {
+            modelDir.mkdirs()
+            val digest = MessageDigest.getInstance("SHA-256")
+            assetManager.open(asset.assetPath).use { input ->
+                DigestInputStream(input, digest).use { din ->
+                    tmp.outputStream().use { out -> din.copyTo(out, 1 shl 20) }
+                }
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        } catch (error: FileNotFoundException) {
+            return Materialized.Failed(ModelSessionOpenResult.Unavailable("MODEL_ASSET_MISSING", asset.assetPath))
+        } catch (error: Exception) {
+            tmp.delete()
+            return Materialized.Failed(ModelSessionOpenResult.Unavailable("MODEL_ASSET_READ_FAILED", error.message.orEmpty()))
+        }
+        if (actual != expected) {
+            tmp.delete()
+            return Materialized.Failed(ModelSessionOpenResult.Unavailable("MODEL_HASH_MISMATCH", asset.assetPath))
+        }
+        if (!tmp.renameTo(target)) {
+            return Materialized.Failed(ModelSessionOpenResult.Unavailable("MODEL_ASSET_READ_FAILED", "rename failed"))
+        }
+        return Materialized.Ok(target)
+    }
+
     /**
      * Opens a CPU/XNNPACK session. Default [intraOpThreads] is 2; SEQUENTIAL mode;
      * XNNPACK EP is attempted when available (try/catch).
@@ -42,33 +79,9 @@ object ProtoOrt {
         intraOpThreads: Int = 2,
         metaOut: ((OpenMeta) -> Unit)? = null,
     ): ModelSessionOpenResult {
-        val expected = asset.expectedSha256
-            ?: return ModelSessionOpenResult.Unavailable("MODEL_HASH_UNPINNED", asset.assetPath)
-        val target = File(modelDir, "$expected.onnx")
-        if (!target.isFile) {
-            val tmp = File(modelDir, "$expected.onnx.part")
-            val actual = try {
-                modelDir.mkdirs()
-                val digest = MessageDigest.getInstance("SHA-256")
-                assetManager.open(asset.assetPath).use { input ->
-                    DigestInputStream(input, digest).use { din ->
-                        tmp.outputStream().use { out -> din.copyTo(out, 1 shl 20) }
-                    }
-                }
-                digest.digest().joinToString("") { "%02x".format(it) }
-            } catch (error: FileNotFoundException) {
-                return ModelSessionOpenResult.Unavailable("MODEL_ASSET_MISSING", asset.assetPath)
-            } catch (error: Exception) {
-                tmp.delete()
-                return ModelSessionOpenResult.Unavailable("MODEL_ASSET_READ_FAILED", error.message.orEmpty())
-            }
-            if (actual != expected) {
-                tmp.delete()
-                return ModelSessionOpenResult.Unavailable("MODEL_HASH_MISMATCH", asset.assetPath)
-            }
-            if (!tmp.renameTo(target)) {
-                return ModelSessionOpenResult.Unavailable("MODEL_ASSET_READ_FAILED", "rename failed")
-            }
+        val target = when (val m = materialize(assetManager, asset, modelDir, "onnx")) {
+            is Materialized.Ok -> m.file
+            is Materialized.Failed -> return m.unavailable
         }
         return try {
             val environment = OrtEnvironment.getEnvironment()
@@ -97,7 +110,7 @@ object ProtoOrt {
                 environment.createSession(target.absolutePath, options)
             }
             metaOut?.invoke(OpenMeta(executionProvider = ep, intraOpThreads = intraOpThreads))
-            Log.i(TAG, "ORT session active EP=$ep threads=$intraOpThreads sha=${expected.take(12)}…")
+            Log.i(TAG, "ORT session active EP=$ep threads=$intraOpThreads sha=${asset.expectedSha256.orEmpty().take(12)}…")
             ModelSessionOpenResult.Ready(OrtInferenceSession(asset.id, session))
         } catch (error: Exception) {
             ModelSessionOpenResult.Unavailable("MODEL_SESSION_CREATE_FAILED", error.message.orEmpty())

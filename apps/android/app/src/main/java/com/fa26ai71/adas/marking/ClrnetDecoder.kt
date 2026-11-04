@@ -36,7 +36,8 @@ object ClrnetDecoder {
         return dist < thr * (end - start + 1)
     }
 
-    fun decode(pred: FloatArray): List<List<Pair<Double, Double>>> {
+    /** [imgW] = network input width of the exported model (800 deployed, 640 for E5 L-a): NMS works in its pixels. */
+    fun decode(pred: FloatArray, imgW: Int = IMG_W): List<List<Pair<Double, Double>>> {
         val n = pred.size / ROW
         data class P(val idx: Int, val score: Float)
         val cands = mutableListOf<P>()
@@ -53,7 +54,7 @@ object ClrnetDecoder {
             val r = FloatArray(5 + N_OFFSETS)
             for (k in 0 until 4) r[k] = pred[o + k]
             r[4] = pred[o + 5] * N_STRIPS
-            for (k in 0 until N_OFFSETS) r[5 + k] = pred[o + 6 + k] * (IMG_W - 1)
+            for (k in 0 until N_OFFSETS) r[5 + k] = pred[o + 6 + k] * (imgW - 1)
             c.idx to r
         }
         val order = cands.sortedByDescending { it.score }                    // stable for equal scores

@@ -464,15 +464,17 @@ def io_shapes(run: str) -> None:
     jdump(p, io)
 
 
-def val_544(weights: Path, cl: list, limit: int = 0) -> dict:
-    """BDD val mAP at the phone input 544x960 with the Ultralytics validator itself (same NMS multi_label, matching and AP).
+def val_hw(weights: Path, cl: list, hw=EXPORT_HW, limit: int = 0, device: str = "cpu") -> dict:
+    """BDD val mAP at a fixed HxW input with the Ultralytics validator itself (same NMS multi_label, matching and AP).
     Ultralytics val only takes a square imgsz and sets rect=False for TFLite (validator.py check_imgsz(max_dim=1), rect=False when not
-    pt), so the val letterbox is patched from 960x960 to 544x960: images are resized long side 960 (960x540) and padded to 544x960, which
-    is what a fixed 544x960 TFLite model takes. Run on the CPU with rect=False for .pt and TFLite alike."""
+    pt), so the val letterbox is patched from SxS (S = max(H, W)) to HxW: images are resized to fit HxW and padded to it, which is what
+    a fixed HxW TFLite model takes. rect=False for .pt and TFLite alike; batch 1."""
     import tempfile, yaml
     import ultralytics.data.dataset as DS
     from ultralytics import YOLO
     from ultralytics.data.augment import LetterBox
+    hw = [int(hw[0]), int(hw[1])]
+    side = max(hw)
     data = BDD_YAML
     if limit:
         tmp = Path(tempfile.mkdtemp())
@@ -481,14 +483,22 @@ def val_544(weights: Path, cl: list, limit: int = 0) -> dict:
         (tmp / "d.yaml").write_text(yaml.safe_dump({"path": str(BDD), "train": str(tmp / "val.txt"), "val": str(tmp / "val.txt"), "names": names}))
         data = tmp / "d.yaml"
     orig = DS.LetterBox
-    DS.LetterBox = lambda new_shape=(640, 640), **k: LetterBox(new_shape=tuple(EXPORT_HW) if tuple(new_shape) == (960, 960) else new_shape, **k)
+    DS.LetterBox = lambda new_shape=(640, 640), **k: LetterBox(new_shape=tuple(hw) if tuple(new_shape) == (side, side) else new_shape, **k)
     try:
-        m = YOLO(str(weights), task="detect").val(data=str(data), split="val", imgsz=960, rect=False, conf=0.001, iou=0.7, classes=cl,
-                                                  batch=1, workers=0, device="cpu", plots=False, verbose=False)
+        m = YOLO(str(weights), task="detect").val(data=str(data), split="val", imgsz=side, rect=False, conf=0.001, iou=0.7, classes=cl,
+                                                  batch=1, workers=0, device=device, plots=False, verbose=False)
     finally:
         DS.LetterBox = orig
     r = class_map50(m, cl)
-    r.update({"images": limit or 10000, "input_hw": EXPORT_HW, "method": "Ultralytics val, letterbox patched to 544x960, rect False, CPU (e5.val_544)"})
+    r.update({"images": limit or 10000, "input_hw": hw,
+              "method": f"Ultralytics val, letterbox patched to {hw[0]}x{hw[1]}, rect False, {device} (e5.val_hw)"})
+    return r
+
+
+def val_544(weights: Path, cl: list, limit: int = 0) -> dict:
+    """val_hw at the E5 phone input 544x960 on the CPU (the G1 TFLite method)."""
+    r = val_hw(weights, cl, EXPORT_HW, limit, "cpu")
+    r["method"] = "Ultralytics val, letterbox patched to 544x960, rect False, CPU (e5.val_544)"
     return r
 
 
