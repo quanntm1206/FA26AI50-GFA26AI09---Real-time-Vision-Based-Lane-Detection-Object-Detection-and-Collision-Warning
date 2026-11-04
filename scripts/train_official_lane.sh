@@ -3,7 +3,7 @@ set -eo pipefail
 
 usage() {
   cat >&2 <<'EOF'
-Usage: train_official_lane.sh --model ufld|laneatt|resa|clrnet --run-id ID --seed N [--resume FILE] [--variant laneiou|rfs|laneiou_rfs] [--execute]
+Usage: train_official_lane.sh --model ufld|laneatt|resa|clrnet --run-id ID --seed N [--resume FILE] [--variant laneiou|rfs|laneiou_rfs] [--workers N] [--execute]
 
 --variant (clrnet only): lane_curve_protocol_v1 training variant via scripts/lane/clrnet_variant_main.py;
 rfs needs CLRNET_CURVE_SCORES and CLRNET_CURVE_THR in the environment.
@@ -13,7 +13,7 @@ EOF
   exit 2
 }
 
-MODEL="" RUN_ID="" SEED="" RESUME="" VARIANT="" EXECUTE=0
+MODEL="" RUN_ID="" SEED="" RESUME="" VARIANT="" WORKERS=0 EXECUTE=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --model) MODEL="$2"; shift 2 ;;
@@ -21,6 +21,7 @@ while [[ $# -gt 0 ]]; do
     --seed) SEED="$2"; shift 2 ;;
     --resume) RESUME="$2"; shift 2 ;;
     --variant) VARIANT="$2"; shift 2 ;;
+    --workers) WORKERS="$2"; shift 2 ;;
     --execute) EXECUTE=1; shift ;;
     *) usage ;;
   esac
@@ -128,7 +129,7 @@ log_interval = 100
 batch_size = 16
 # Keep CULane decoding in the main process. Two forked workers duplicated enough
 # resident memory to trigger WSL OOM (exit 137) during final validation.
-workers = 0
+workers = $WORKERS
 EOF
     COMMAND=(python "$SCRIPT_DIR/run_seeded_python.py" --seed "$SEED" --script "$REPO/main.py" --
       "$CONFIG" --gpus 0 --seed "$SEED" --work_dirs "$RUN_ROOT/output")
