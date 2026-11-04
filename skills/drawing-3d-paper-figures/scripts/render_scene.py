@@ -51,15 +51,15 @@ def build(spec, width_in=3.25):
     if fcw:
         a, b = fcw.get("range", [2.0, 14.0])
         S._floor(cv, [(ex - 1.5, -a * ys), (ex + 1.5, -a * ys), (ex + 1.5, -b * ys), (ex - 1.5, -b * ys)], "#E53935", 0.28, z=0.18)
-        labels.append(dict(at=(ex + 1.6, -(a + b) / 2 * ys, 0), text=fcw.get("label", "FCW zone"), color="#C62828",
-                           off=fcw.get("label_offset", [0.4, 0.0])))
+        labels.append(dict(at=(ex - 1.5, -(a + b) / 2 * ys, 0), text=fcw.get("label", "FCW zone"), color="#C62828",
+                           pref="label_offset" in fcw, off=fcw.get("label_offset", [-0.6, 0.3])))
     ldw = spec.get("ldw")
     if ldw:
         side = ldw.get("side", "left")
         xl = (ego.get("lane", 1) + (0 if side == "left" else 1)) * lw
         a, b = ldw.get("range", [-3.0, 10.0])
         S._floor(cv, [(xl - 0.35, -a * ys), (xl + 0.35, -a * ys), (xl + 0.35, -b * ys), (xl - 0.35, -b * ys)], "#FDD835", 0.75, z=0.19)
-        labels.append(dict(at=(xl, -b * ys, 0), text=ldw.get("label", "LDW"), color="#8D6E00", off=ldw.get("label_offset", [-0.8, 0.3])))
+        labels.append(dict(at=(xl, -b * ys, 0), text=ldw.get("label", "LDW"), color="#8D6E00", pref="label_offset" in ldw, off=ldw.get("label_offset", [-0.8, 0.3])))
 
     # vehicles (far first), with optional 3D boxes and distance / TTC annotations
     vs = sorted(spec.get("vehicles", []), key=lambda v: -v["dist"])
@@ -74,6 +74,11 @@ def build(spec, width_in=3.25):
         fp = S.vehicle(cv, xc, yr, v.get("type", "car"), v.get("color", "#2E86AB"), ys)
         if v.get("box3d", True):
             S.box3d(cv, fp, v.get("box_color", "#FFC400"))
+        if v.get("motion"):         # lateral manoeuvre (cut-in / lane change): floor arrow toward the target lane
+            tgt = lane_c(v["motion"]["to_lane"]) if isinstance(v["motion"], dict) else xc + (-lw if v["motion"] == "left" else lw)
+            ahead = (v["motion"].get("ahead", 5.0) if isinstance(v["motion"], dict) else 5.0) * ys
+            S.floor_arrow(cv, xc, fp["y0"] - 0.1, tgt, fp["y0"] - 0.1 - ahead, color=v.get("motion_color", "#E53935"),
+                          width=0.07, head=0.45, both=False, z=0.44)
         fps[v.get("id", str(len(fps)))] = (fp, v)
         obst.append(_screen_box(fp))
     # ego car last (nearest)
@@ -86,18 +91,22 @@ def build(spec, width_in=3.25):
         if v.get("distance"):
             S.floor_arrow(cv, fp["xc"] + 1.25, 0.0, fp["xc"] + 1.25, fp["y1"] + 0.05, color="#222222", z=0.45)
             labels.append(dict(at=(fp["xc"] + 1.3, fp["y1"] / 2, 0), text=v["distance"], color="#222222",
-                               off=v.get("distance_offset", [0.6, 0.0])))
+                               pref="distance_offset" in v, off=v.get("distance_offset", [0.6, 0.0])))
         if v.get("label"):
             labels.append(dict(at=((fp["x0"] + fp["x1"]) / 2, fp["y0"], fp["h"] + 0.4), text=v["label"],
-                               color=v.get("label_color", "#222222"), off=v.get("label_offset", [0, 0.25])))
+                               color=v.get("label_color", "#222222"), pref="label_offset" in v, off=v.get("label_offset", [0, 0.25])))
         if v.get("ttc"):
             labels.append(dict(at=((fp["x0"] + fp["x1"]) / 2, (fp["y0"] + fp["y1"]) / 2, fp["h"] + 0.5), text=v["ttc"],
-                               color="#FFFFFF", box="#E53935", off=v.get("ttc_offset", [1.2, 0.7])))
+                               color="#FFFFFF", box="#E53935", pref="ttc_offset" in v, off=v.get("ttc_offset", [1.2, 0.7])))
     labels.append(dict(at=(ex, ego_len, 0.0), text=ego.get("label", "Ego vehicle\n(phone camera)"), color="#222222",
-                       off=ego.get("label_offset", [-1.2, -0.6])))
+                       pref="label_offset" in ego, off=ego.get("label_offset", [-1.2, -0.6])))
     for c in spec.get("callouts", []):
-        labels.append(dict(at=tuple(c["at"]) + ((0,) if len(c["at"]) == 2 else ()), text=c["text"], color=c.get("color", "#222222"),
+        if "at" not in c:           # {"lane": i, "dist": m, "z": h} is easier than raw coordinates
+            c = dict(c, at=[lane_c(c.get("lane", 1)) + c.get("lane_offset", 0.0), -c.get("dist", 0.0) * ys, c.get("z", 0.0)])
+        labels.append(dict(at=tuple(c["at"]) + ((0,) if len(c["at"]) == 2 else ()), pref=bool(c.get("offset")), text=c["text"], color=c.get("color", "#222222"),
                        off=c.get("offset", [0, 0.5])))
+    for L in labels:                    # an explicit *_offset is a strong preference, not just the first candidate
+        L.setdefault("pref", False)
 
     # labels: measured text, placed at the first candidate offset that hits no other label or vehicle.
     # The scale (data units per pt) depends on the label boxes themselves, so iterate until it is stable.
@@ -113,8 +122,8 @@ def build(spec, width_in=3.25):
     for L, (ox, oy, tx, ty, ha, bb) in zip(labels, plan):
         X, Y = iso(*L["at"])
         if abs(ox) + abs(oy) > 0.3:
-            ex_ = bb[0] if ha == "left" else (bb[2] if ha == "right" else tx)
-            cv.line([(X, Y), (ex_, ty)], "#555555", 0.5, z=40)
+            ex_, ey_ = _leader_end(bb, ha, tx, ty, Y)
+            cv.line([(X, Y), (ex_, ey_)], "#555555", 0.5, z=40)
             cv.circle((X, Y), 0.05, "#555555", None, z=40)
         if L.get("box"):
             cv.rbox(bb[0], bb[1], bb[2] - bb[0], bb[3] - bb[1], L["box"], None, 0, 41, r=0.08)
@@ -151,8 +160,7 @@ def _place_labels(labels, obst, upp, fs):
                     cost += 1000
             # the label must read as belonging to its anchor: stay close, and neither the leader line nor the
             # label may sit on / next to a different vehicle (owner = the obstacle that contains the anchor)
-            ex_ = bb[0] if ha == "left" else (bb[2] if ha == "right" else tx)
-            lead = ((X, Y), (ex_, ty))
+            lead = ((X, Y), _leader_end(bb, ha, tx, ty, Y))
             for p in obst:
                 if p[0] <= X <= p[2] and p[1] <= Y <= p[3]:
                     continue
@@ -162,11 +170,22 @@ def _place_labels(labels, obst, upp, fs):
                 if min(bb[2], p[2] + g) > max(bb[0], p[0] - g) and min(bb[3], p[3] + g) > max(bb[1], p[1] - g):
                     cost += 15
             cost += 0.6 * (ox * ox + oy * oy) ** 0.5
+            if L.get("pref") and k > 0:
+                cost += 25
             if best_cost is None or cost < best_cost:
                 best, best_cost = (ox, oy, tx, ty, ha, bb), cost
         placed.append(best[5])
         plan.append(best)
     return plan
+
+
+def _leader_end(bb, ha, tx, ty, Y):
+    """Leader lines stop at the text box edge (left/right edge, or top/bottom edge for centred text)."""
+    if ha == "left":
+        return bb[0], ty
+    if ha == "right":
+        return bb[2], ty
+    return tx, (bb[1] if Y < ty else bb[3])
 
 
 def _seg_hits_box(seg, b, n=12):

@@ -19,7 +19,8 @@ never the drawing code. Scripts render it with matplotlib to exact print width a
 | **Teaser scene / Figure 1** (road, ego car, 3D boxes, d / TTC, FCW / LDW zones, camera frustum) | `scripts/render_scene.py` | 30 deg isometric | `assets/examples/adas_teaser_fcw_ldw.json` |
 
 Starting points without coordinates: `assets/templates/transformer_bev_encoder.json` (BEVFormer-like encoder,
-auto-sized boxes in a `column` layout) and `assets/templates/unet_encoder_decoder.json`.
+auto-sized boxes in a `column` layout), `assets/templates/unet_encoder_decoder.json` and
+`assets/templates/lane_row_anchor_column.json` (one IEEE column, lane detector, chained layouts, zero `pos`).
 
 Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjacent faces) or Graphviz/Mermaid
 (2D only). Never set `text.usetex`.
@@ -43,7 +44,7 @@ Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjace
    For hand-placed detailed figures add `--grid` to also get `out/X_grid.png` with data coordinates.
 4. **Automatic check** - `python scripts/check_figure.py out/arch`. It FAILs on wrong width, Type 3 fonts,
    text < 5 pt, label/label or label/block collisions, arrows crossing labels, clipped text, bad PNG dpi;
-   it WARNs on colour-blind confusion, > 6 colours, low face contrast, greyscale collisions and embedded raster
+   it WARNs on arrows running through unrelated blocks, blocks sitting on each other, colour-blind confusion, > 6 colours, low face contrast, greyscale collisions and embedded raster
    images (expected when textures are used). Fix every FAIL by editing the spec:
    `label_pos` / `label_side`, `label_offset`, `gap`, `row_gap`, `dx`, group `label_pos`, `route: "over"`.
    It then prints a soft **AESTHETIC SCORE 0-100** with the top penalties and a fix for each (arrow crossings,
