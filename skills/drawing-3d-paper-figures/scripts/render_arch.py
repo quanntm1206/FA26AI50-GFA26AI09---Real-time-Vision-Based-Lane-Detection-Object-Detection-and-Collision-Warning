@@ -64,7 +64,8 @@ def draw_node(cv, n, x, y, tex_cache):
         tex = tex_cache.setdefault(key, T.make(n["texture"]))
     a, b, c = n["_size"]
     if shape == "cuboid":
-        an = B.cuboid(cv, x, y, a, b, c, kind, tag=tag, ls="--" if n.get("dashed") else "-", texture=tex)
+        an = B.cuboid(cv, x, y, a, b, c, kind, tag=tag, ls="--" if n.get("dashed") else "-", texture=tex,
+                      texture_face=n.get("texture_face"))
         if n.get("grid"):
             B.grid_lines(cv, an, tuple(n["grid"]))
         return an
@@ -158,8 +159,10 @@ def build(spec, width_in=6.875):
             a["label_top"] = a["above"][1] - 0.1
         elif pos == "left":
             cv.text(x - 0.12, a["center"][1], full, size=fs, ha="right", role="block_label")
+            a["side_label"] = ("left", full, fs)
         elif pos == "right":
             cv.text(a["xmax"] + 0.12, a["center"][1], full, size=fs, ha="left", role="block_label")
+            a["side_label"] = ("right", full, fs)
         elif pos == "on":
             cv.text(a["on"][0], a["on"][1], full, size=n.get("font_size", fs), role="inside",
                     bold=n.get("bold", False), z=12, halo=n.get("shape") in ("slab", "cuboid", "image"))
@@ -216,8 +219,9 @@ def build(spec, width_in=6.875):
             if e.get("label"):
                 i = len(pts) // 2
                 (ax_, ay_), (bx_, by_) = pts[i - 1], pts[i]
-                cv.text((ax_ + bx_) / 2, (ay_ + by_) / 2 + 0.1, e["label"], size=style.FONT_SMALL, color=color,
-                        va="bottom", role="edge_label")
+                lo = e.get("label_offset", [0, 0])
+                cv.text((ax_ + bx_) / 2 + lo[0], (ay_ + by_) / 2 + 0.1 + lo[1], e["label"], size=style.FONT_SMALL,
+                        color=color, va="bottom", role="edge_label")
         elif e.get("op"):
             m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
             o = B.op_node(cv, m, e["op"], color=color)
@@ -229,11 +233,13 @@ def build(spec, width_in=6.875):
             cv.arrow(p, a_in, color, lw, head=False, ls=ls)
             cv.arrow(a_out, q, color, lw, ls=ls)
             if e.get("label"):
-                cv.text(m[0], m[1] - 0.32, e["label"], size=style.FONT_SMALL, color=color, va="top", role="edge_label")
+                lo = e.get("label_offset", [0, 0])
+                cv.text(m[0] + lo[0], m[1] - 0.32 + lo[1], e["label"], size=style.FONT_SMALL, color=color, va="top",
+                        role="edge_label")
         else:
             cv.arrow(p, q, color, lw, rad=rad, ls=ls)
             if e.get("label"):
-                mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+                mx, my = (p[0] + q[0]) / 2 + e.get("label_offset", [0, 0])[0], (p[1] + q[1]) / 2 + e.get("label_offset", [0, 0])[1]
                 vertical = abs(q[1] - p[1]) > abs(q[0] - p[0])
                 cv.text(mx + (0.12 if vertical else 0), my + (0 if vertical else 0.12), e["label"],
                         size=style.FONT_SMALL, color=color, ha="left" if vertical else "center",
@@ -253,11 +259,19 @@ def build(spec, width_in=6.875):
                 ha=t_.get("ha", "center"), va=t_.get("va", "center"), bold=t_.get("bold", False),
                 italic=t_.get("italic", False), role=t_.get("role", "annotation"), halo=t_.get("halo", False))
 
+    from matplotlib.textpath import TextPath
+    X0_, _, X1_, _ = cv.extent()
+    unit_per_pt = (X1_ - X0_) / (width_in * 72.0)      # provisional scale, good enough for padding
+
     def members_box(members, pad):
         xs, ys = [], []
         for m in members:
             a = anchors[m]
             xs += [a["x"], a["xmax"]]
+            if a.get("side_label"):     # include left/right labels in the frame
+                side_, txt, size_ = a["side_label"]
+                wdt = max(TextPath((0, 0), ln or " ", size=size_).get_extents().width for ln in txt.split("\n")) * unit_per_pt * 1.1
+                xs.append(a["x"] - 0.12 - wdt if side_ == "left" else a["xmax"] + 0.12 + wdt)
             ys += [a.get("label_bottom", a["y"]), a.get("label_top", a["ymax"])]
         return min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad
 
@@ -332,6 +346,7 @@ def main():
     ap.add_argument("--venue", default=None)
     ap.add_argument("--family", default=None, choices=["sans", "serif"])
     ap.add_argument("--tikz", action="store_true", help="also write a standalone .tex")
+    ap.add_argument("--grid", action="store_true", help="also write <out>_grid.png with data-coordinate grid (for placing pos/texts/arrows)")
     a = ap.parse_args()
     spec = json.load(open(a.spec, encoding="utf-8"))
     venue = a.venue or spec.get("venue", "cvpr-full")
@@ -360,6 +375,8 @@ def main():
     if a.tikz:
         tikz.emit(cv, a.out + ".tex", lay["width_in"], lay["extent"], family)
         print("saved", a.out + ".tex")
+    if a.grid:
+        export.grid_preview(cv, a.out + "_grid", venue=venue, family=family, width_in=width)
 
 
 if __name__ == "__main__":

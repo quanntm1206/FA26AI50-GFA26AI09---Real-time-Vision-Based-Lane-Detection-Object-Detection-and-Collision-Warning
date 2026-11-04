@@ -167,3 +167,26 @@ def render(cv, stem, venue="cvpr-full", family="sans", width_in=None, margin_pt=
     plt.close(fig)
     print(f"saved {stem}.pdf/.svg/.png  ({W:.2f} x {H:.2f} in, font {font})")
     return layout
+
+
+def grid_preview(cv, stem, **kw):
+    """Debug render with a labelled 1-unit grid in data coordinates (PNG only, not for publication)."""
+    import copy
+    import math
+    g = copy.copy(cv)
+    g.items = list(cv.items)
+    x0, y0, x1, y1 = cv.extent()
+    for gx in range(math.floor(x0), math.ceil(x1) + 1):
+        g.line([(gx, y0), (gx, y1)], "#FF000055", 0.25, z=50)
+        g.text(gx, y1, str(gx), size=5, color="#CC0000", va="bottom", role="grid", z=51)
+    for gy in range(math.floor(y0), math.ceil(y1) + 1):
+        g.line([(x0, gy), (x1, gy)], "#0000FF55", 0.25, z=50)
+        g.text(x0, gy, str(gy), size=5, color="#0000CC", ha="right", role="grid", z=51)
+    lay = render(g, stem, **kw)
+    for ext in (".pdf", ".svg", ".layout.json"):
+        try:
+            os.remove(stem + ext)
+        except OSError:
+            pass
+    print("grid preview:", stem + ".png")
+    return lay

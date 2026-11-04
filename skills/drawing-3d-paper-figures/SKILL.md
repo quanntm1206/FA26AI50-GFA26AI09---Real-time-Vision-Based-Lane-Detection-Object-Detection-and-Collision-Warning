@@ -13,7 +13,7 @@ never the drawing code. Scripts render it with matplotlib to exact print width a
 | Figure | Script | Projection | Example spec |
 |---|---|---|---|
 | Network architecture (3D tensor blocks) | `scripts/render_arch.py` | oblique cabinet, 35 deg, depth x0.5 | `assets/examples/resnet18_fpn_clrnet.json`, `resnet18_fpn_yolo.json` (full width), `resnet18_fpn_yolo_column.json` (one column), `yolop_multitask.json` (multi-head, IEEE) |
-| **Detailed paper figure** (slabs with images/feature maps, panels, zoom-in, losses) | `scripts/render_arch.py` | oblique slabs + blocks | `assets/examples/clrnet_detailed.json`, `yolop_detailed.json` |
+| **Detailed paper figure** (slabs with images/feature maps, panels, zoom-in, losses) | `scripts/render_arch.py` | oblique slabs + blocks | `assets/examples/clrnet_detailed.json`, `yolop_detailed.json`, `ufldv2_student_detailed.json` |
 | System / deployment pipeline (isometric) | `scripts/render_pipeline.py` | 30 deg isometric | `assets/examples/adas_phone_pipeline_detailed.json` (screens show images), `adas_phone_pipeline.json` (plain) |
 
 Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjacent faces) or Graphviz/Mermaid
@@ -34,6 +34,7 @@ Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjace
    python scripts/render_pipeline.py --spec my_pipe.json --out out/pipe
    ```
    Outputs: `out/X.pdf` (vector, TrueType fonts), `out/X.svg`, `out/X.png` (300 dpi), `out/X.layout.json`.
+   For hand-placed detailed figures add `--grid` to also get `out/X_grid.png` with data coordinates.
 4. **Automatic check** - `python scripts/check_figure.py out/arch`. It FAILs on wrong width, Type 3 fonts,
    text < 5 pt, label/label or label/block collisions, arrows crossing labels, clipped text, bad PNG dpi;
    it WARNs on colour-blind confusion, > 6 colours, low face contrast, greyscale collisions and embedded raster
