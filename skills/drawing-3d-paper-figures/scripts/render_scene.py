@@ -1,0 +1,183 @@
+#!/usr/bin/env python3
+"""Render an isometric ADAS teaser scene (Figure 1 style) from a JSON spec.
+
+Usage: python scripts/render_scene.py --spec assets/examples/adas_teaser_fcw_ldw.json --out out/teaser [--venue ...]
+See references/spec_schema.md ("Scene spec") for every field.
+"""
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figkit import Canvas, style, export, tikz  # noqa: E402
+from figkit import scene as S  # noqa: E402
+from figkit.iso import iso  # noqa: E402
+
+
+def _text_wh(txt, size):
+    from matplotlib.textpath import TextPath
+    lines = (txt or ' ').split('\n')
+    return max(TextPath((0, 0), ln or ' ', size=size).get_extents().width for ln in lines), size * 1.25 * len(lines)
+
+
+def build(spec, width_in=3.25):
+    style.set_theme(spec.get("theme"), spec.get("palette"))
+    cv = Canvas()
+    lanes, lw, ys = spec.get("lanes", 3), spec.get("lane_width", 3.5), spec.get("y_scale", 0.45)
+    length = spec.get("length", 45.0)
+    ego = spec.get("ego", {"lane": 1})
+    ego_len = 4.5 * ys
+    y_front = 0.0                        # ego front bumper at y = 0, scene ahead is y < 0
+    y0, y1 = ego_len + 2.0, -length * ys
+    S.road(cv, lanes, lw, y0, y1)
+    lane_c = lambda i: (i + 0.5) * lw   # noqa: E731
+    ex = lane_c(ego.get("lane", 1)) + ego.get("offset", 0.0)
+    fs = spec.get("font_size", style.FONT_SIZE)
+    labels = []
+
+    # floor overlays: frustum, corridor, warning zones
+    if spec.get("frustum", True):
+        far = spec.get("frustum_range", 26.0) * ys
+        half = far * spec.get("frustum_half_angle_tan", 0.32)
+        S._floor(cv, [(ex, y_front), (ex - half, -far), (ex + half, -far)], spec.get("frustum_color", "#7FB3E6"), 0.10, z=0.15)
+        for sx in (-half, half):
+            cv.line([iso(ex, y_front, 0.002), iso(ex + sx, -far, 0.002)], "#4E79A7", 0.5, z=0.16, ls="--")
+    if spec.get("corridor", True):
+        cl, cr = ex - 1.25, ex + 1.25
+        d = spec.get("corridor_range", 28.0) * ys
+        S._floor(cv, [(cl, y_front), (cr, y_front), (cr, -d), (cl, -d)], "#3CB44B", 0.22, z=0.17)
+    fcw = spec.get("fcw")
+    if fcw:
+        a, b = fcw.get("range", [2.0, 14.0])
+        S._floor(cv, [(ex - 1.5, -a * ys), (ex + 1.5, -a * ys), (ex + 1.5, -b * ys), (ex - 1.5, -b * ys)], "#E53935", 0.28, z=0.18)
+        labels.append(dict(at=(ex + 1.6, -(a + b) / 2 * ys, 0), text=fcw.get("label", "FCW zone"), color="#C62828",
+                           off=fcw.get("label_offset", [0.4, 0.0])))
+    ldw = spec.get("ldw")
+    if ldw:
+        side = ldw.get("side", "left")
+        xl = (ego.get("lane", 1) + (0 if side == "left" else 1)) * lw
+        a, b = ldw.get("range", [-3.0, 10.0])
+        S._floor(cv, [(xl - 0.35, -a * ys), (xl + 0.35, -a * ys), (xl + 0.35, -b * ys), (xl - 0.35, -b * ys)], "#FDD835", 0.75, z=0.19)
+        labels.append(dict(at=(xl, -b * ys, 0), text=ldw.get("label", "LDW"), color="#8D6E00", off=ldw.get("label_offset", [-0.8, 0.3])))
+
+    # vehicles (far first), with optional 3D boxes and distance / TTC annotations
+    vs = sorted(spec.get("vehicles", []), key=lambda v: -v["dist"])
+    obst = []
+    fps = {}
+    for v in vs:
+        xc = lane_c(v.get("lane", 1)) + v.get("offset", 0.0)
+        yr = -v["dist"] * ys
+        fake = dict(x0=xc - 1.0, y0=yr - 4.5 * ys, x1=xc + 1.0, y1=yr, h=1.5)
+        if v.get("box3d", True):
+            S.box3d(cv, fake, v.get("box_color", "#FFC400"), before=True)
+        fp = S.vehicle(cv, xc, yr, v.get("type", "car"), v.get("color", "#2E86AB"), ys)
+        if v.get("box3d", True):
+            S.box3d(cv, fp, v.get("box_color", "#FFC400"))
+        fps[v.get("id", str(len(fps)))] = (fp, v)
+        obst.append(_screen_box(fp))
+    # ego car last (nearest)
+    efp = S.vehicle(cv, ex, ego_len, "car", ego.get("color", "#F94FA0"), ys)
+    obst.append(_screen_box(efp))
+    cam = iso(ex, 0.3 * ego_len, 1.5)
+    cv.circle(cam, 0.12, "#1B1D21", "white", 0.6, z=50)
+
+    for vid, (fp, v) in fps.items():
+        if v.get("distance"):
+            S.floor_arrow(cv, fp["xc"] + 1.25, 0.0, fp["xc"] + 1.25, fp["y1"] + 0.05, color="#222222", z=0.45)
+            labels.append(dict(at=(fp["xc"] + 1.3, fp["y1"] / 2, 0), text=v["distance"], color="#222222",
+                               off=v.get("distance_offset", [0.6, 0.0])))
+        if v.get("label"):
+            labels.append(dict(at=((fp["x0"] + fp["x1"]) / 2, fp["y0"], fp["h"] + 0.4), text=v["label"],
+                               color=v.get("label_color", "#222222"), off=v.get("label_offset", [0, 0.25])))
+        if v.get("ttc"):
+            labels.append(dict(at=((fp["x0"] + fp["x1"]) / 2, (fp["y0"] + fp["y1"]) / 2, fp["h"] + 0.5), text=v["ttc"],
+                               color="#FFFFFF", box="#E53935", off=v.get("ttc_offset", [1.2, 0.7])))
+    labels.append(dict(at=(ex, ego_len, 0.0), text=ego.get("label", "Ego vehicle\n(phone camera)"), color="#222222",
+                       off=ego.get("label_offset", [-1.2, -0.6])))
+    for c in spec.get("callouts", []):
+        labels.append(dict(at=tuple(c["at"]) + ((0,) if len(c["at"]) == 2 else ()), text=c["text"], color=c.get("color", "#222222"),
+                       off=c.get("offset", [0, 0.5])))
+
+    # labels: measured text, placed at the first candidate offset that hits no other label or vehicle.
+    # The scale (data units per pt) depends on the label boxes themselves, so iterate until it is stable.
+    X0, Y0, X1, Y1 = cv.extent()
+    upp = (X1 - X0) / (width_in * 72.0)
+    for _ in range(4):
+        plan = _place_labels(labels, obst, upp, fs)
+        xs = [X0, X1] + [b[0] for *_, b in plan] + [b[2] for *_, b in plan]
+        new_upp = (max(xs) - min(xs)) / (width_in * 72.0)
+        if abs(new_upp - upp) < 0.02 * upp:
+            break
+        upp = new_upp
+    for L, (ox, oy, tx, ty, ha, bb) in zip(labels, plan):
+        X, Y = iso(*L["at"])
+        if abs(ox) + abs(oy) > 0.3:
+            ex_ = bb[0] if ha == "left" else (bb[2] if ha == "right" else tx)
+            cv.line([(X, Y), (ex_, ty)], "#555555", 0.5, z=40)
+            cv.circle((X, Y), 0.05, "#555555", None, z=40)
+        if L.get("box"):
+            cv.rbox(bb[0], bb[1], bb[2] - bb[0], bb[3] - bb[1], L["box"], None, 0, 41, r=0.08)
+            cv.text((bb[0] + bb[2]) / 2, ty, L["text"], size=fs, color=L["color"], bold=True, z=42, role="inside")
+            cv.poly([(bb[0], bb[1]), (bb[2], bb[1]), (bb[2], bb[3]), (bb[0], bb[3])], None, None, 0, 40, tag="face:tag")
+        else:
+            cv.text(tx, ty, L["text"], size=fs, color=style.color(L["color"]), ha=ha, halo=True, z=42, role="label")
+    if spec.get("title"):
+        x0, y0_, x1, y1_ = cv.extent()
+        cv.text((x0 + x1) / 2, y1_ + 0.3, spec["title"], size=fs + 1, bold=True, va="bottom", role="title")
+    return cv
+
+
+CANDS = ((1.4, 0.7), (1.4, -0.7), (-1.4, 0.7), (-1.4, -0.7), (0, 1.0), (0, -1.0), (2.2, 0), (-2.2, 0),
+         (2.0, 1.4), (-2.0, 1.4), (2.0, -1.4), (-2.0, -1.4), (3.0, 0.6), (-3.0, 0.6), (3.0, -0.6), (-3.0, -0.6))
+
+
+def _place_labels(labels, obst, upp, fs):
+    placed, plan = list(obst), []
+    for L in labels:
+        X, Y = iso(*L["at"])
+        tw, th = _text_wh(L["text"], fs)
+        w, h = tw * upp * 1.08 + (0.2 if L.get("box") else 0.05), th * upp + (0.12 if L.get("box") else 0.04)
+        best, best_cost = None, None
+        for k, (ox, oy) in enumerate([tuple(L["off"])] + list(CANDS)):
+            tx, ty = X + ox, Y + oy
+            ha = "left" if ox > 0.2 else ("right" if ox < -0.2 else "center")
+            bx0 = tx if ha == "left" else (tx - w if ha == "right" else tx - w / 2)
+            bb = (bx0, ty - h / 2, bx0 + w, ty + h / 2)
+            cost = sum(max(0, min(bb[2], p[2]) - max(bb[0], p[0])) * max(0, min(bb[3], p[3]) - max(bb[1], p[1]))
+                       for p in placed) * 10 + 0.01 * k          # overlap area first, then preference order
+            for p in placed[len(obst):]:                          # overlapping another LABEL is much worse
+                if min(bb[2], p[2]) > max(bb[0], p[0]) and min(bb[3], p[3]) > max(bb[1], p[1]):
+                    cost += 1000
+            if best_cost is None or cost < best_cost:
+                best, best_cost = (ox, oy, tx, ty, ha, bb), cost
+        placed.append(best[5])
+        plan.append(best)
+    return plan
+
+
+def _screen_box(fp):
+    pts = [iso(x, y, z) for x in (fp["x0"], fp["x1"]) for y in (fp["y0"], fp["y1"]) for z in (0, fp["h"])]
+    return (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--spec", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--venue", default=None)
+    ap.add_argument("--family", default=None, choices=["sans", "serif"])
+    ap.add_argument("--tikz", action="store_true")
+    a = ap.parse_args()
+    spec = json.load(open(a.spec, encoding="utf-8"))
+    venue = a.venue or spec.get("venue", "cvpr-col")
+    family = a.family or spec.get("family") or style.default_family(venue)
+    width = spec.get("width_in") or style.VENUE_WIDTHS[venue]
+    cv = build(spec, width)
+    lay = export.render(cv, a.out, venue=venue, family=family, width_in=width)
+    if a.tikz:
+        tikz.emit(cv, a.out + ".tex", lay["width_in"], lay["extent"], family)
+
+
+if __name__ == "__main__":
+    main()

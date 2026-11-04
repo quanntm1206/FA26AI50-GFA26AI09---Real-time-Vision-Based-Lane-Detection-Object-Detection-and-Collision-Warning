@@ -18,7 +18,8 @@
    ],
    "texture": {
     "type": "road",
-    "seed": 5
+    "seed": 5,
+    "traffic": "vn"
    },
    "kind": "input",
    "label": "Input $3{\\times}384{\\times}640$",
@@ -38,8 +39,11 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 30
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 2,
+    "mode": "edges"
    },
    "label": "$C_1$",
    "label_pos": "left"
@@ -58,8 +62,11 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 31
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 4,
+    "mode": "edges"
    },
    "label": "$C_2$",
    "label_pos": "left"
@@ -78,8 +85,11 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 32
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 8,
+    "mode": "edges"
    },
    "label": "$C_3$",
    "label_pos": "left"
@@ -98,8 +108,11 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 33
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 16,
+    "mode": "activation"
    },
    "label": "$C_4$",
    "label_pos": "left"
@@ -118,8 +131,11 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 34
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 32,
+    "mode": "activation"
    },
    "label": "$C_5$",
    "label_pos": "left"
@@ -155,9 +171,12 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 40,
-    "cmap": "cividis"
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 32,
+    "cmap": "cividis",
+    "mode": "activation"
    },
    "label": "$N_5$",
    "label_pos": "on"
@@ -176,9 +195,12 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 41,
-    "cmap": "cividis"
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 16,
+    "cmap": "cividis",
+    "mode": "activation"
    },
    "label": "$N_4$",
    "label_pos": "on"
@@ -197,9 +219,12 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 42,
-    "cmap": "cividis"
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 8,
+    "cmap": "cividis",
+    "mode": "activation"
    },
    "label": "$N_3$",
    "label_pos": "on"
@@ -318,8 +343,12 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "boxes",
-    "seed": 3
+    "type": "road",
+    "seed": 5,
+    "traffic": "vn",
+    "overlays": [
+     "boxes"
+    ]
    },
    "label": "",
    "label_pos": "none"
@@ -338,8 +367,11 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 50
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 16,
+    "mode": "activation"
    },
    "label": "",
    "label_pos": "none"
@@ -358,8 +390,11 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 51
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 8,
+    "mode": "activation"
    },
    "label": "",
    "label_pos": "none"
@@ -380,6 +415,7 @@
    "texture": {
     "type": "road",
     "seed": 5,
+    "traffic": "vn",
     "overlays": [
      "drivable"
     ]
@@ -401,8 +437,12 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 60
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 16,
+    "mode": "edges",
+    "cmap": "viridis"
    },
    "label": "",
    "label_pos": "none"
@@ -421,8 +461,12 @@
    ],
    "kind": "neck",
    "texture": {
-    "type": "heatmap",
-    "seed": 61
+    "type": "features",
+    "seed": 5,
+    "traffic": "vn",
+    "stride": 8,
+    "mode": "edges",
+    "cmap": "viridis"
    },
    "label": "",
    "label_pos": "none"
@@ -443,8 +487,9 @@
    "texture": {
     "type": "road",
     "seed": 5,
+    "traffic": "vn",
     "overlays": [
-     "lanes"
+     "all_lanes"
     ]
    },
    "label": "",

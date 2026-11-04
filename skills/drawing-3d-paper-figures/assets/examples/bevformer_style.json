@@ -1,0 +1,400 @@
+{
+ "type": "arch",
+ "venue": "cvpr-full",
+ "family": "serif",
+ "theme": "blueprint",
+ "nodes": [
+  {
+   "id": "cams",
+   "shape": "camera_ring",
+   "pos": [
+    0,
+    0.6
+   ],
+   "size": [
+    3.6,
+    2.6
+   ],
+   "seed": 3,
+   "label": "Multi-view images at $t$",
+   "label_pos": "below"
+  },
+  {
+   "id": "bb",
+   "shape": "trapezoid",
+   "pos": [
+    4.2,
+    1.15
+   ],
+   "size": [
+    1.2,
+    1.5
+   ],
+   "kind": "backbone",
+   "label": "Backbone\n+ FPN"
+  },
+  {
+   "id": "F",
+   "shape": "slab",
+   "pos": [
+    5.9,
+    1.45
+   ],
+   "size": [
+    1.5,
+    1.0,
+    0.09
+   ],
+   "slices": 4,
+   "texture": {
+    "type": "features",
+    "seed": 3,
+    "stride": 16,
+    "mode": "activation"
+   },
+   "kind": "neck",
+   "label": "Multi-camera features $F_t$",
+   "label_pos": "below"
+  },
+  {
+   "id": "hist",
+   "shape": "cuboid",
+   "pos": [
+    8.6,
+    -1.4
+   ],
+   "size": [
+    0.9,
+    0.5,
+    1.3
+   ],
+   "grid": [
+    4,
+    2,
+    4
+   ],
+   "kind": "#F6C9A8",
+   "label": "History BEV $B_{t-1}$",
+   "label_pos": "below",
+   "dims": false
+  },
+  {
+   "id": "Q",
+   "shape": "cuboid",
+   "pos": [
+    11.0,
+    -1.4
+   ],
+   "size": [
+    0.9,
+    0.5,
+    1.3
+   ],
+   "grid": [
+    4,
+    2,
+    4
+   ],
+   "kind": "#AFC6EA",
+   "label": "BEV queries $Q$",
+   "label_pos": "below",
+   "dims": false
+  },
+  {
+   "id": "ln2",
+   "shape": "box",
+   "size": "auto",
+   "kind": "#BFE3E0",
+   "label": "Add & Norm"
+  },
+  {
+   "id": "sca",
+   "shape": "box",
+   "size": "auto",
+   "kind": "#FBE3CF",
+   "label": "Spatial Cross-Attn"
+  },
+  {
+   "id": "ln1",
+   "shape": "box",
+   "size": "auto",
+   "kind": "#BFE3E0",
+   "label": "Add & Norm"
+  },
+  {
+   "id": "tsa",
+   "shape": "box",
+   "size": "auto",
+   "kind": "#F2C94C",
+   "label": "Temporal Self-Attn"
+  },
+  {
+   "id": "Bt",
+   "shape": "slab",
+   "pos": [
+    9.0,
+    4.2
+   ],
+   "size": [
+    2.0,
+    1.7,
+    0.1
+   ],
+   "texture": {
+    "type": "bev_scene",
+    "seed": 3
+   },
+   "kind": "#AFC6EA",
+   "label": "Current BEV $B_t$",
+   "label_pos": "left"
+  },
+  {
+   "id": "att",
+   "shape": "matrix",
+   "pos": [
+    14.15,
+    1.95
+   ],
+   "size": [
+    1.4,
+    1.4
+   ],
+   "n": 12,
+   "seed": 2,
+   "label": "Attention weights",
+   "label_pos": "below"
+  },
+  {
+   "id": "heads",
+   "shape": "box",
+   "pos": [
+    12.3,
+    6.6
+   ],
+   "size": "auto",
+   "kind": "#FFFFFF",
+   "edge_color": "#333333",
+   "label": "Det & Map heads"
+  },
+  {
+   "id": "qs",
+   "shape": "tokens",
+   "pos": [
+    14.3,
+    4.1
+   ],
+   "size": [
+    0.26
+   ],
+   "colors": [
+    "#2E7D32",
+    "#1565C0",
+    "#EF6C00",
+    "#90CAF9"
+   ],
+   "label": "Instance queries\n+ 3D anchors",
+   "label_pos": "below"
+  },
+  {
+   "id": "a0",
+   "shape": "anchor",
+   "pos": [
+    14.9,
+    5.074999999999999
+   ],
+   "size": [
+    0.24
+   ],
+   "kind": "#2E7D32"
+  },
+  {
+   "id": "a1",
+   "shape": "anchor",
+   "pos": [
+    14.9,
+    4.75
+   ],
+   "size": [
+    0.24
+   ],
+   "kind": "#1565C0"
+  },
+  {
+   "id": "a2",
+   "shape": "anchor",
+   "pos": [
+    14.9,
+    4.425
+   ],
+   "size": [
+    0.24
+   ],
+   "kind": "#EF6C00"
+  },
+  {
+   "id": "a3",
+   "shape": "anchor",
+   "pos": [
+    14.9,
+    4.1
+   ],
+   "size": [
+    0.24
+   ],
+   "kind": "#90CAF9"
+  }
+ ],
+ "edges": [
+  {
+   "from": "cams",
+   "to": "bb",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "bb",
+   "to": "F",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "F",
+   "to": "sca",
+   "connector": "elbow",
+   "elbow": "vh",
+   "from_anchor": "top",
+   "to_anchor": "left"
+  },
+  {
+   "from": "hist",
+   "to": "tsa",
+   "connector": "elbow",
+   "elbow": "vh",
+   "from_anchor": "top",
+   "to_anchor": "bottom",
+   "to_offset": [
+    -0.5,
+    0
+   ]
+  },
+  {
+   "from": "Q",
+   "to": "tsa",
+   "connector": "elbow",
+   "elbow": "vh",
+   "from_anchor": "top",
+   "to_anchor": "bottom",
+   "to_offset": [
+    0.5,
+    0
+   ]
+  },
+  {
+   "from": "tsa",
+   "to": "ln1",
+   "from_anchor": "top",
+   "to_anchor": "bottom"
+  },
+  {
+   "from": "ln1",
+   "to": "sca",
+   "from_anchor": "top",
+   "to_anchor": "bottom"
+  },
+  {
+   "from": "sca",
+   "to": "ln2",
+   "from_anchor": "top",
+   "to_anchor": "bottom"
+  },
+  {
+   "from": "ln2",
+   "to": "Bt",
+   "from_anchor": "top",
+   "to_anchor": "bottom"
+  },
+  {
+   "from": "Bt",
+   "to": "heads",
+   "connector": "elbow",
+   "elbow": "vh",
+   "from_anchor": "top",
+   "to_anchor": "left"
+  },
+  {
+   "from": "sca",
+   "to": "att",
+   "style": "skip",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  }
+ ],
+ "layouts": [
+  {
+   "type": "column",
+   "members": [
+    "ln2",
+    "sca",
+    "ln1",
+    "tsa"
+   ],
+   "origin": [
+    9.35,
+    3.4
+   ],
+   "gap": 0.3
+  }
+ ],
+ "panels": [
+  {
+   "id": "enc",
+   "members": [
+    "ln2",
+    "sca",
+    "ln1",
+    "tsa"
+   ],
+   "fill": "#EEF1F5",
+   "style": "solid",
+   "color": "#C9CFD8",
+   "pad": 0.3,
+   "repeat": "× 6"
+  },
+  {
+   "id": "z",
+   "rect": [
+    13.6,
+    1.3,
+    16.4,
+    6.3
+   ],
+   "title": "Query & attention",
+   "color": "#9AA9BF"
+  }
+ ],
+ "zooms": [
+  {
+   "from": "sca",
+   "to": "z",
+   "color": "#9AA9BF"
+  }
+ ],
+ "brackets": [
+  {
+   "members": [
+    "cams",
+    "bb",
+    "F"
+   ],
+   "label": "Image backbone"
+  },
+  {
+   "members": [
+    "hist",
+    "Q",
+    "Bt"
+   ],
+   "label": "BEV encoder"
+  }
+ ]
+}

@@ -1,0 +1,245 @@
+{
+ "type": "arch",
+ "venue": "cvpr-full",
+ "theme": "cvpr-pastel",
+ "nodes": [
+  {
+   "id": "in",
+   "shape": "image",
+   "size": [
+    1.9,
+    1.9
+   ],
+   "texture": {
+    "type": "road",
+    "seed": 9
+   },
+   "label": "Input",
+   "label_pos": "below"
+  },
+  {
+   "id": "e1",
+   "C": 64,
+   "H": 160,
+   "W": 160,
+   "kind": "backbone",
+   "label": "E1",
+   "label_pos": "auto",
+   "texture": {
+    "type": "features",
+    "seed": 9,
+    "stride": 2,
+    "mode": "edges"
+   }
+  },
+  {
+   "id": "e2",
+   "C": 128,
+   "H": 80,
+   "W": 80,
+   "kind": "backbone",
+   "label": "E2",
+   "label_pos": "auto",
+   "texture": {
+    "type": "features",
+    "seed": 9,
+    "stride": 4,
+    "mode": "edges"
+   }
+  },
+  {
+   "id": "e3",
+   "C": 256,
+   "H": 40,
+   "W": 40,
+   "kind": "backbone",
+   "label": "E3",
+   "label_pos": "auto",
+   "texture": {
+    "type": "features",
+    "seed": 9,
+    "stride": 8,
+    "mode": "edges"
+   }
+  },
+  {
+   "id": "e4",
+   "C": 512,
+   "H": 20,
+   "W": 20,
+   "kind": "backbone",
+   "label": "E4",
+   "label_pos": "auto",
+   "texture": {
+    "type": "features",
+    "seed": 9,
+    "stride": 16,
+    "mode": "edges"
+   }
+  },
+  {
+   "id": "bott",
+   "C": 1024,
+   "H": 10,
+   "W": 10,
+   "kind": "ours",
+   "label": "Bottleneck",
+   "label_pos": "auto"
+  },
+  {
+   "id": "d3",
+   "C": 256,
+   "H": 40,
+   "W": 40,
+   "kind": "neck",
+   "label": "D3",
+   "label_pos": "auto",
+   "texture": {
+    "type": "features",
+    "seed": 9,
+    "stride": 8,
+    "mode": "activation",
+    "cmap": "magma"
+   }
+  },
+  {
+   "id": "d2",
+   "C": 128,
+   "H": 80,
+   "W": 80,
+   "kind": "neck",
+   "label": "D2",
+   "label_pos": "auto",
+   "texture": {
+    "type": "features",
+    "seed": 9,
+    "stride": 4,
+    "mode": "activation",
+    "cmap": "magma"
+   }
+  },
+  {
+   "id": "d1",
+   "C": 64,
+   "H": 160,
+   "W": 160,
+   "kind": "neck",
+   "label": "D1",
+   "label_pos": "auto",
+   "texture": {
+    "type": "features",
+    "seed": 9,
+    "stride": 2,
+    "mode": "activation",
+    "cmap": "magma"
+   }
+  },
+  {
+   "id": "out",
+   "shape": "image",
+   "size": [
+    1.9,
+    1.9
+   ],
+   "texture": {
+    "type": "road",
+    "seed": 9,
+    "overlays": [
+     "drivable",
+     "lanes"
+    ]
+   },
+   "label": "Segmentation",
+   "label_pos": "below"
+  }
+ ],
+ "edges": [
+  {
+   "from": "in",
+   "to": "e1"
+  },
+  {
+   "from": "e1",
+   "to": "e2"
+  },
+  {
+   "from": "e2",
+   "to": "e3"
+  },
+  {
+   "from": "e3",
+   "to": "e4"
+  },
+  {
+   "from": "e4",
+   "to": "bott"
+  },
+  {
+   "from": "bott",
+   "to": "d3"
+  },
+  {
+   "from": "d3",
+   "to": "d2"
+  },
+  {
+   "from": "d2",
+   "to": "d1"
+  },
+  {
+   "from": "d1",
+   "to": "out"
+  },
+  {
+   "from": "e3",
+   "to": "d3",
+   "style": "skip",
+   "route": "over",
+   "rad": -0.18,
+   "label": "copy & concat"
+  },
+  {
+   "from": "e2",
+   "to": "d2",
+   "style": "skip",
+   "route": "over",
+   "rad": -0.18,
+   "label": "copy & concat"
+  },
+  {
+   "from": "e1",
+   "to": "d1",
+   "style": "skip",
+   "route": "over",
+   "rad": -0.18,
+   "label": "copy & concat"
+  }
+ ],
+ "layouts": [
+  {
+   "type": "row",
+   "members": [
+    "in",
+    "e1",
+    "e2",
+    "e3",
+    "e4",
+    "bott",
+    "d3",
+    "d2",
+    "d1",
+    "out"
+   ],
+   "origin": [
+    0,
+    0
+   ],
+   "gap": 0.55
+  }
+ ],
+ "legend": {
+  "backbone": "Encoder",
+  "ours": "Bottleneck",
+  "neck": "Decoder"
+ }
+}

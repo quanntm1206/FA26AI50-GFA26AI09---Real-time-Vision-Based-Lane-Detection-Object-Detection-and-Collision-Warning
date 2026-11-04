@@ -34,6 +34,7 @@ def cuboid(cv, x, y, t, h, d, kind, tag=None, z=1.0, ls="-", alpha=1.0, texture=
     top = [(x, y + h), (x + t, y + h), (x + t + dx, y + h + dy), (x + dx, y + h + dy)]
     right = [(x + t, y), (x + t + dx, y + dy), (x + t + dx, y + h + dy), (x + t, y + h)]
     ec = style.shade(c, style.EDGE_DARKEN)
+    style.soft_shadow(cv, [(x, y), (x + t, y), (x + t + dx, y + dy), (x + dx, y + dy)], z=z - 0.5)
     cv.poly(front, style.shade(c, style.LIGHT_FRONT), ec, style.LINE_W, z, alpha, ls, tag=tag)
     cv.poly(top, style.shade(c, style.LIGHT_TOP), ec, style.LINE_W, z, alpha, ls)
     cv.poly(right, style.shade(c, style.LIGHT_SIDE), ec, style.LINE_W, z, alpha, ls)
@@ -56,7 +57,7 @@ def cuboid(cv, x, y, t, h, d, kind, tag=None, z=1.0, ls="-", alpha=1.0, texture=
     )
 
 
-def grid_lines(cv, a, n=(4, 4, 4), color="#00000033", lw=0.3, z=1.05):
+def grid_lines(cv, a, n=(4, 4, 4), color="#00000040", lw=0.3, z=1.05):
     """Voxel grid lines on the three visible faces of a cuboid (BEV queries / tensors as cells)."""
     x, y, t, h, dx, dy = a["x"], a["y"], a["t"], a["h"], a["dx"], a["dy"]
     nt, nh, nd = n
@@ -85,6 +86,7 @@ def slab(cv, x, y, w, d, th, kind, texture=None, tag=None, z=1.0, ls="-", alpha=
     ec = style.shade(c, style.EDGE_DARKEN)
     front = [(x, y), (x + w, y), (x + w, y + th), (x, y + th)]
     right = [(x + w, y), (x + w + dx, y + dy), (x + w + dx, y + th + dy), (x + w, y + th)]
+    style.soft_shadow(cv, [(x, y), (x + w, y), (x + w + dx, y + dy), (x + dx, y + dy)], z=z - 0.5)
     top = [(x, y + th), (x + w, y + th), (x + w + dx, y + th + dy), (x + dx, y + th + dy)]
     cv.poly(front, style.shade(c, 0.92), ec, style.LINE_W, z, alpha, ls, tag=tag)
     cv.poly(right, style.shade(c, style.LIGHT_SIDE), ec, style.LINE_W, z, alpha, ls)
@@ -115,7 +117,25 @@ def module_box(cv, x, y, w, h, kind, tag=None, z=1.0, dashed=False, ec=None, dep
                 on=(x + w / 2, y + h / 2), xmax=x + w, ymax=y + h)
 
 
+def trapezoid(cv, x, y, w, h, kind, tag=None, z=1.0, taper=0.3, narrow="right", dashed=False):
+    """Encoder (narrowing) / decoder (widening) block, PETR / MapTR / SAM style."""
+    c = style.color(kind)
+    if kind in style.KIND_COLORS:
+        cv.use_kind(kind)
+    d = taper * h / 2
+    if narrow == "right":
+        pts = [(x, y), (x + w, y + d), (x + w, y + h - d), (x, y + h)]
+    else:
+        pts = [(x, y + d), (x + w, y), (x + w, y + h), (x, y + h - d)]
+    style.soft_shadow(cv, [(x, y), (x + w, y), (x + w, y + 0.05), (x, y + 0.05)], z=z - 0.5, spread=0.02)
+    cv.poly(pts, style.shade(c, 1.12), style.shade(c, 0.55), 0.7, z, 1.0, "--" if dashed else "-", tag=tag)
+    return dict(x=x, y=y, t=w, h=h, d=0, dx=0, dy=0, left=(x, y + h / 2), right=(x + w, y + h / 2),
+                out=(x + w, y + h / 2), top=(x + w / 2, y + h - d), bottom=(x + w / 2, y + d), center=(x + w / 2, y + h / 2),
+                on=(x + w / 2, y + h / 2), xmax=x + w, ymax=y + h)
+
+
 def thumbnail(cv, x, y, w, h, img, tag=None, z=1.0, border="#222222"):
+    style.soft_shadow(cv, [(x, y), (x + w, y), (x + w, y + 0.06), (x, y + 0.06)], z=z - 0.5, spread=0.03)
     """Flat image (input frame / prediction) with a thin border, SAM / LaneATT style."""
     cv.image(img, (x, y), (w, 0), (0, h), z=z, outline=border, lw=0.6)
     cv.poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], None, None, 0, z - 0.01, tag=tag)
