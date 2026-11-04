@@ -1,6 +1,6 @@
 # phone_lane_release_protocol_v1: step A7 (4 x 600 s) then 3 rounds x 4 configs x 1200 s, battery powered (adb over Wi-Fi).
 #   pwsh -File scripts/phone/run_lane_release_queue.ps1 [-SkipA7] [-Rounds 1,2,3]
-# Before each run: battery >= 60 % and not USB powered, otherwise it logs WAIT_CHARGE / WAIT_UNPLUG and polls every 60 s.
+# Before each run: battery >= 20 % (amendment 1; was 60 %) and not USB powered, otherwise it logs WAIT_CHARGE / WAIT_UNPLUG and polls every 60 s.
 # STOP flag file stops before the next run. Log: D:\FA26AI71_lane_phone\release_queue.log
 param(
     [switch]$SkipA7,
@@ -27,7 +27,7 @@ function Wait-Battery {
     $needCharge = $false
     while ($true) {
         $b = Battery
-        if ($b.level -lt 60) { $needCharge = $true }
+        if ($b.level -lt 20) { $needCharge = $true }
         if ($needCharge -and $b.level -lt 85) { Log "WAIT_CHARGE level=$($b.level) (plug in until >= 85 %)"; Start-Sleep 60; continue }
         if ($b.usb -or $b.ac) { Log "WAIT_UNPLUG level=$($b.level) (unplug USB; adb stays on Wi-Fi)"; Start-Sleep 60; continue }
         Log "battery ok level=$($b.level)"; return

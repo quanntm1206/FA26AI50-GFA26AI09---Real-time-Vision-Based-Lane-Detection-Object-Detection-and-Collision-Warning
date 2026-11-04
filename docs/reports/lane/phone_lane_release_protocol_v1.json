@@ -37,5 +37,8 @@
     "G1_A4": "direct YUV vs JPEG path: per-channel mean |diff| reported on 50 frames (yuv_compare.csv); lane G1 static parity is unaffected by A4 (bench path does not use replay)"
   },
   "decision_rule": "No default changes in the release without asking the user. Recommend v7 as APP_DEFAULT_VERSION only if Aplus_v7 passes L3 in all 3 runs and its lane results/s CI lies above the Aplus CI with FPS mean not lower than Aplus by > 5 %.",
-  "not_measured": "detector pre/infer/decode split (object code is not instrumented; det_ms is the detector total)"
+  "not_measured": "detector pre/infer/decode split (object code is not instrumented; det_ms is the detector total)",
+  "amendments": [
+    {"date": "2026-11-04", "by": "user", "change": "battery window 60-90 % dropped: runs continue down to 20 %, then pause for charging (battery level per run is logged in thermal_host.csv and reported as a covariate)"}
+  ]
 }
