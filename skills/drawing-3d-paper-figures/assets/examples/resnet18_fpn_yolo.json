@@ -1,0 +1,204 @@
+{
+ "type": "arch",
+ "venue": "cvpr-full",
+ "family": "sans",
+ "gap": 0.75,
+ "row_gap": 1.4,
+ "nodes": [
+  {
+   "id": "input",
+   "label": "Input",
+   "C": 3,
+   "H": 640,
+   "W": 640,
+   "kind": "input"
+  },
+  {
+   "id": "stem",
+   "label": "Stem",
+   "C": 64,
+   "H": 160,
+   "W": 160,
+   "kind": "stem"
+  },
+  {
+   "id": "C2",
+   "C": 64,
+   "H": 160,
+   "W": 160,
+   "kind": "backbone"
+  },
+  {
+   "id": "C3",
+   "C": 128,
+   "H": 80,
+   "W": 80,
+   "kind": "backbone"
+  },
+  {
+   "id": "C4",
+   "C": 256,
+   "H": 40,
+   "W": 40,
+   "kind": "backbone"
+  },
+  {
+   "id": "C5",
+   "C": 512,
+   "H": 20,
+   "W": 20,
+   "kind": "backbone"
+  },
+  {
+   "id": "P3",
+   "row": 1,
+   "align": "C3",
+   "C": 64,
+   "H": 80,
+   "W": 80,
+   "kind": "neck"
+  },
+  {
+   "id": "P4",
+   "row": 1,
+   "align": "C4",
+   "C": 64,
+   "H": 40,
+   "W": 40,
+   "kind": "neck"
+  },
+  {
+   "id": "P5",
+   "row": 1,
+   "align": "C5",
+   "C": 64,
+   "H": 20,
+   "W": 20,
+   "kind": "neck"
+  },
+  {
+   "id": "D3",
+   "row": 2,
+   "align": "P3",
+   "label": "Detect P3",
+   "sublabel": "(4+1+nc)·A × 80×80",
+   "C": 255,
+   "H": 80,
+   "W": 80,
+   "kind": "head",
+   "label_pos": "above"
+  },
+  {
+   "id": "D4",
+   "row": 2,
+   "align": "P4",
+   "label": "Detect P4",
+   "sublabel": "(4+1+nc)·A × 40×40",
+   "C": 255,
+   "H": 40,
+   "W": 40,
+   "kind": "head",
+   "label_pos": "above"
+  },
+  {
+   "id": "D5",
+   "row": 2,
+   "align": "P5",
+   "label": "Detect P5",
+   "sublabel": "(4+1+nc)·A × 20×20",
+   "C": 255,
+   "H": 20,
+   "W": 20,
+   "kind": "head",
+   "label_pos": "above"
+  }
+ ],
+ "edges": [
+  {
+   "from": "input",
+   "to": "stem"
+  },
+  {
+   "from": "stem",
+   "to": "C2"
+  },
+  {
+   "from": "C2",
+   "to": "C3"
+  },
+  {
+   "from": "C3",
+   "to": "C4"
+  },
+  {
+   "from": "C4",
+   "to": "C5"
+  },
+  {
+   "from": "C3",
+   "to": "P3",
+   "style": "lateral",
+   "label": "1×1"
+  },
+  {
+   "from": "C4",
+   "to": "P4",
+   "style": "lateral",
+   "label": "1×1"
+  },
+  {
+   "from": "C5",
+   "to": "P5",
+   "style": "lateral",
+   "label": "1×1"
+  },
+  {
+   "from": "P5",
+   "to": "P4",
+   "style": "lateral",
+   "op": "+",
+   "label": "up×2"
+  },
+  {
+   "from": "P4",
+   "to": "P3",
+   "style": "lateral",
+   "op": "+",
+   "label": "up×2"
+  },
+  {
+   "from": "P3",
+   "to": "D3"
+  },
+  {
+   "from": "P4",
+   "to": "D4"
+  },
+  {
+   "from": "P5",
+   "to": "D5"
+  }
+ ],
+ "groups": [
+  {
+   "members": [
+    "P3",
+    "P4",
+    "P5"
+   ],
+   "label": "FPN neck",
+   "label_pos": "bottom-left"
+  }
+ ],
+ "legend": {
+  "input": "Input",
+  "stem": "Stem",
+  "backbone": "ResNet-18 stage",
+  "neck": "FPN level",
+  "head": "YOLO detect head"
+ },
+ "scale": {
+  "channel": 0.18,
+  "spatial": 0.17
+ }
+}

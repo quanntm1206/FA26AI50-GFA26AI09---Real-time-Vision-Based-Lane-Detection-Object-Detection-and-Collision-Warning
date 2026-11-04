@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Automatic quality gate for a rendered figure (stem.pdf / stem.png / stem.layout.json).
+
+Usage: python scripts/check_figure.py out/arch [--venue cvpr-full] [--json]
+Exit code 0 = no FAIL (WARNs allowed), 1 = at least one FAIL.
+Dependency-free apart from numpy and Pillow (both preinstalled in Claude sandboxes).
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import zlib
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from figkit import style  # noqa: E402
+
+import numpy as np  # noqa: E402
+
+RESULTS = []
+
+
+def rec(name, status, detail):
+    RESULTS.append(dict(check=name, status=status, detail=detail))
+
+
+def pdf_info(path):
+    raw = open(path, "rb").read()
+    # inflate compressed streams too, so object dictionaries inside object streams are visible
+    blobs = [raw]
+    for m in re.finditer(rb"stream\r?\n", raw):
+        start = m.end()
+        end = raw.find(b"endstream", start)
+        try:
+            blobs.append(zlib.decompress(raw[start:end]))
+        except Exception:
+            pass
+    text = b"\n".join(blobs)
+    mb = re.search(rb"/MediaBox\s*\[\s*([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s+([-\d.]+)\s*\]", raw)
+    width = float(mb.group(3)) - float(mb.group(1)) if mb else None
+    height = float(mb.group(4)) - float(mb.group(2)) if mb else None
+    return dict(width=width, height=height, size=len(raw),
+                type3=len(re.findall(rb"/Subtype\s*/Type3", text)),
+                fonts=sorted(set(m.decode("latin1") for m in re.findall(rb"/BaseFont\s*/([^\s/>\]]+)", text))),
+                embedded=len(re.findall(rb"/FontFile[23]?", text)),
+                images=len(re.findall(rb"/Subtype\s*/Image", text)))
+
+
+def srgb_to_lab(rgb):
+    rgb = np.asarray(rgb, float)
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    M = np.array([[0.4124, 0.3576, 0.1805], [0.2126, 0.7152, 0.0722], [0.0193, 0.1192, 0.9505]])
+    xyz = lin @ M.T / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
+
+
+CVD = {  # Machado et al. 2009, severity 1.0, applied in linear RGB
+    "deuteranopia": np.array([[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413],
+                              [-0.011820, 0.042940, 0.968881]]),
+    "protanopia": np.array([[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216],
+                            [-0.003882, -0.048116, 1.051998]]),
+}
+
+
+def simulate(rgb, m):
+    rgb = np.asarray(rgb, float)
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    out = np.clip(lin @ m.T, 0, 1)
+    return np.where(out <= 0.0031308, out * 12.92, 1.055 * out ** (1 / 2.4) - 0.055)
+
+
+def hex_rgb(h):
+    h = h.lstrip("#")
+    return [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+
+
+def overlap(a, b, tol=0.5):
+    return (min(a[2], b[2]) - max(a[0], b[0]) > tol) and (min(a[3], b[3]) - max(a[1], b[1]) > tol)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("stem")
+    ap.add_argument("--venue", default=None)
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+    lay = json.load(open(a.stem + ".layout.json", encoding="utf-8"))
+    venue = a.venue or lay["venue"]
+    target = style.VENUE_WIDTHS.get(venue, lay["width_in"]) * 72
+
+    # 1. PDF: width, fonts, raster images, size
+    if os.path.exists(a.stem + ".pdf"):
+        info = pdf_info(a.stem + ".pdf")
+        if info["width"]:
+            dev = abs(info["width"] - target) / target
+            rec("width", "PASS" if dev <= 0.02 else "FAIL",
+                f"{info['width']:.1f} pt vs {target:.1f} pt for {venue} ({dev:.1%})")
+        rec("no_type3_fonts", "PASS" if info["type3"] == 0 else "FAIL", f"Type3 fonts: {info['type3']}; fonts: {info['fonts']}")
+        rec("fonts_embedded", "PASS" if info["embedded"] >= 1 or not info["fonts"] else "FAIL",
+            f"{info['embedded']} embedded font files")
+        rec("vector_only", "PASS" if info["images"] == 0 else "WARN", f"{info['images']} raster images in PDF")
+        rec("pdf_size", "PASS" if info["size"] < 1_000_000 else "WARN", f"{info['size'] / 1024:.0f} KB")
+    else:
+        rec("pdf_exists", "FAIL", "missing " + a.stem + ".pdf")
+
+    # 2. PNG: dpi and pixel width
+    try:
+        from PIL import Image
+        im = Image.open(a.stem + ".png")
+        dpi = im.info.get("dpi", (0, 0))[0]
+        exp_px = round(lay["width_in"] * 300)
+        ok = abs(dpi - 300) < 1 and abs(im.size[0] - exp_px) <= 3
+        rec("png_300dpi", "PASS" if ok else "FAIL", f"dpi={dpi:.0f}, width={im.size[0]} px (expected {exp_px})")
+        g = np.asarray(im.convert("L"), float) / 255
+        rec("not_blank", "PASS" if g.std() > 0.02 else "FAIL", f"pixel std {g.std():.3f}")
+    except Exception as e:  # pragma: no cover
+        rec("png", "FAIL", str(e))
+
+    # 3. typography
+    sizes = [t["size"] for t in lay["texts"] if t["role"] != "symbol"]
+    if sizes:
+        mn = min(sizes)
+        rec("min_font_size", "PASS" if mn >= 6 else ("WARN" if mn >= 5 else "FAIL"),
+            f"smallest text {mn:.1f} pt (>= 6 pt recommended at print size)")
+        mx = max(sizes)
+        rec("max_font_size", "PASS" if mx <= 10 else "WARN", f"largest text {mx:.1f} pt (body text is ~9-10 pt)")
+
+    # 4. overlaps: text vs text, text vs block faces
+    texts = lay["texts"]
+    bad = []
+    for i in range(len(texts)):
+        for j in range(i + 1, len(texts)):
+            if overlap(texts[i]["bbox"], texts[j]["bbox"]):
+                bad.append(f"'{texts[i]['s'][:18]}' x '{texts[j]['s'][:18]}'")
+    for t in texts:
+        if t["role"] in ("symbol",):
+            continue
+        for b in lay["blocks"]:
+            if overlap(t["bbox"], b["bbox"], tol=1.0):
+                bad.append(f"'{t['s'][:18]}' on {b['tag']}")
+    for t in texts:
+        if t["role"] in ("symbol", "edge_label"):
+            continue
+        x0, y0, x1, y1 = t["bbox"]
+        for arr in lay.get("arrows", []):
+            if any(x0 + 1 < px < x1 - 1 and y0 + 1 < py < y1 - 1 for px, py in arr):
+                bad.append(f"arrow crosses '{t['s'][:18]}'")
+                break
+    rec("no_overlaps", "PASS" if not bad else "FAIL", "; ".join(bad[:8]) or "no text collisions")
+
+    # 5. outside canvas
+    W, H = lay["width_in"] * 72, lay["height_in"] * 72
+    clipped = [t["s"][:18] for t in texts if t["bbox"][0] < -0.5 or t["bbox"][1] < -0.5 or t["bbox"][2] > W + 0.5 or t["bbox"][3] > H + 0.5]
+    rec("no_clipping", "PASS" if not clipped else "FAIL", ", ".join(clipped) or "all text inside the page")
+
+    # 6. colours: count, face contrast, colour-blind separability
+    kinds = lay.get("kinds", {})
+    cols = [c for k, c in kinds.items() if k not in ("device", "neutral", "input")]
+    rec("color_count", "PASS" if len(cols) <= 6 else "WARN", f"{len(cols)} module colours (<= 6 recommended)")
+    low = []
+    for k, c in kinds.items():
+        L_front = srgb_to_lab(hex_rgb(style.shade(c, 1.0)))[0]
+        L_side = srgb_to_lab(hex_rgb(style.shade(c, style.LIGHT_SIDE)))[0]
+        if abs(L_front - L_side) < 10:
+            low.append(f"{k} dL*={abs(L_front - L_side):.1f}")
+    rec("face_contrast", "PASS" if not low else "WARN", ", ".join(low) or "front/side faces differ by >= 10 L*")
+    worst = []
+    names = list(kinds)
+    for cvd, m in CVD.items():
+        labs = {k: srgb_to_lab(simulate(hex_rgb(kinds[k]), m)) for k in names}
+        for i in range(len(names)):
+            for j in range(i + 1, len(names)):
+                d = float(np.linalg.norm(labs[names[i]] - labs[names[j]]))
+                if d < 10:
+                    worst.append(f"{cvd}: {names[i]}~{names[j]} dE={d:.1f}")
+    rec("colorblind_safe", "PASS" if not worst else "WARN",
+        "; ".join(worst[:6]) or "all module colours separable under deuteranopia/protanopia (dE >= 10)")
+
+    fails = [r for r in RESULTS if r["status"] == "FAIL"]
+    if a.json:
+        print(json.dumps(RESULTS, indent=1, ensure_ascii=False))
+    else:
+        for r in RESULTS:
+            print(f"[{r['status']:4}] {r['check']:<16} {r['detail']}")
+        print("RESULT:", "FAIL" if fails else "PASS")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

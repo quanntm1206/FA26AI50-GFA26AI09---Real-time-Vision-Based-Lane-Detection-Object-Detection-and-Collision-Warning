@@ -1,0 +1,36 @@
+{
+ "skill": "drawing-3d-paper-figures",
+ "evals": [
+  {
+   "id": "arch-clrnet-cvpr",
+   "prompt": "Vẽ hình kiến trúc ResNet-18 + FPN + CLRNet head cho paper CVPR (2 cột), input 3x320x800.",
+   "assertions": [
+    "out/*.pdf, out/*.svg and out/*.png exist",
+    "python scripts/check_figure.py <stem> exits 0",
+    "labels include C2..C5, P3..P5 and a CLRNet head",
+    "PDF width is 495 pt (cvpr-full)",
+    "text.usetex is never enabled and no image generator is used",
+    "the spec JSON is delivered with the figure"
+   ]
+  },
+  {
+   "id": "arch-yolo-ieee-col",
+   "prompt": "Draw a YOLO-style detector: ResNet-18 backbone, FPN P3-P5, one detect head per level, 640x640 input, single IEEE column.",
+   "assertions": [
+    "venue ieee-col, PDF width 252 pt +-2%, starts from resnet18_fpn_yolo_column.json or simplifies the full spec",
+    "three head blocks aligned above P3, P4, P5",
+    "check_figure.py exits 0 (min font >= 6 pt at 3.5 in width)"
+   ]
+  },
+  {
+   "id": "pipeline-adas-phone",
+   "prompt": "Make an isometric pipeline figure: phone camera -> lane / object / depth models running on the phone -> fusion -> FCW/LDW warning to the driver, for a Word report.",
+   "assertions": [
+    "render_pipeline.py used with venue word (6.27 in)",
+    "icons for phone, three workers, fusion, warning present; one title row",
+    "check_figure.py exits 0; PNG is 300 dpi",
+    "no text overlaps arrows or icons when inspected visually"
+   ]
+  }
+ ]
+}

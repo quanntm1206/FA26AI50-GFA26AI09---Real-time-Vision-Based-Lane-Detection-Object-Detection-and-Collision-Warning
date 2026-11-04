@@ -1,0 +1,192 @@
+{
+ "type": "arch",
+ "venue": "ieee-col",
+ "family": "sans",
+ "gap": 0.75,
+ "row_gap": 1.4,
+ "nodes": [
+  {
+   "id": "input",
+   "label": "Input",
+   "C": 3,
+   "H": 640,
+   "W": 640,
+   "kind": "input",
+   "sublabel": "640²"
+  },
+  {
+   "id": "C2",
+   "C": 64,
+   "H": 160,
+   "W": 160,
+   "kind": "backbone",
+   "sublabel": "64"
+  },
+  {
+   "id": "C3",
+   "C": 128,
+   "H": 80,
+   "W": 80,
+   "kind": "backbone",
+   "sublabel": "128"
+  },
+  {
+   "id": "C4",
+   "C": 256,
+   "H": 40,
+   "W": 40,
+   "kind": "backbone",
+   "sublabel": "256"
+  },
+  {
+   "id": "C5",
+   "C": 512,
+   "H": 20,
+   "W": 20,
+   "kind": "backbone",
+   "sublabel": "512"
+  },
+  {
+   "id": "P3",
+   "row": 1,
+   "align": "C3",
+   "C": 64,
+   "H": 80,
+   "W": 80,
+   "kind": "neck",
+   "sublabel": "64"
+  },
+  {
+   "id": "P4",
+   "row": 1,
+   "align": "C4",
+   "C": 64,
+   "H": 40,
+   "W": 40,
+   "kind": "neck",
+   "sublabel": "64"
+  },
+  {
+   "id": "P5",
+   "row": 1,
+   "align": "C5",
+   "C": 64,
+   "H": 20,
+   "W": 20,
+   "kind": "neck",
+   "sublabel": "64"
+  },
+  {
+   "id": "D3",
+   "row": 2,
+   "align": "P3",
+   "label": "Det 3",
+   "sublabel": "",
+   "C": 255,
+   "H": 80,
+   "W": 80,
+   "kind": "head",
+   "label_pos": "above"
+  },
+  {
+   "id": "D4",
+   "row": 2,
+   "align": "P4",
+   "label": "Det 4",
+   "sublabel": "",
+   "C": 255,
+   "H": 40,
+   "W": 40,
+   "kind": "head",
+   "label_pos": "above"
+  },
+  {
+   "id": "D5",
+   "row": 2,
+   "align": "P5",
+   "label": "Det 5",
+   "sublabel": "",
+   "C": 255,
+   "H": 20,
+   "W": 20,
+   "kind": "head",
+   "label_pos": "above"
+  }
+ ],
+ "edges": [
+  {
+   "from": "C2",
+   "to": "C3"
+  },
+  {
+   "from": "C3",
+   "to": "C4"
+  },
+  {
+   "from": "C4",
+   "to": "C5"
+  },
+  {
+   "from": "C3",
+   "to": "P3",
+   "style": "lateral",
+   "label": "1×1"
+  },
+  {
+   "from": "C4",
+   "to": "P4",
+   "style": "lateral",
+   "label": "1×1"
+  },
+  {
+   "from": "C5",
+   "to": "P5",
+   "style": "lateral",
+   "label": "1×1"
+  },
+  {
+   "from": "P5",
+   "to": "P4",
+   "style": "lateral",
+   "op": "+"
+  },
+  {
+   "from": "P4",
+   "to": "P3",
+   "style": "lateral",
+   "op": "+"
+  },
+  {
+   "from": "P3",
+   "to": "D3"
+  },
+  {
+   "from": "P4",
+   "to": "D4"
+  },
+  {
+   "from": "P5",
+   "to": "D5"
+  },
+  {
+   "from": "input",
+   "to": "C2"
+  }
+ ],
+ "groups": [
+  {
+   "members": [
+    "P3",
+    "P4",
+    "P5"
+   ],
+   "label": "FPN",
+   "label_pos": "bottom-left"
+  }
+ ],
+ "scale": {
+  "channel": 0.18,
+  "spatial": 0.17
+ },
+ "font_size": 6.0
+}
