@@ -36,6 +36,29 @@ def _draw(ax, cv, font):
         elif t == "circle":
             a = Circle(it["c"], it["r"], fc=it["fc"], ec=it["ec"] or "none", lw=it["lw"], zorder=it["z"])
             ax.add_patch(a)
+        elif t == "image":
+            (ox, oy), (ux, uy), (vx, vy) = it["o"], it["u"], it["v"]
+            tr = Affine2D.from_values(ux, uy, vx, vy, ox, oy) + ax.transData
+            a = ax.imshow(it["arr"], extent=(0, 1, 0, 1), origin="upper", transform=tr, zorder=it["z"],
+                          alpha=it["alpha"], interpolation="bilinear", aspect="auto")
+            quad = [(ox, oy), (ox + ux, oy + uy), (ox + ux + vx, oy + uy + vy), (ox + vx, oy + vy)]
+            clip = Polygon(quad, closed=True, transform=ax.transData, fc="none", ec="none")
+            a.set_clip_path(clip)
+            if it["outline"]:
+                ax.add_patch(Polygon(quad, closed=True, fc="none", ec=it["outline"], lw=it["lw"],
+                                     zorder=it["z"] + 0.01, joinstyle="round"))
+        elif t == "rbox":
+            from matplotlib.patches import FancyBboxPatch
+            a = FancyBboxPatch((it["x"], it["y"]), it["w"], it["h"],
+                               boxstyle=f"round,pad=0,rounding_size={it['r']}", fc=it["fc"] or "none",
+                               ec=it["ec"] or "none", lw=it["lw"], ls=it["ls"], zorder=it["z"], alpha=it["alpha"])
+            ax.add_patch(a)
+        elif t == "parrow":
+            from matplotlib.path import Path
+            a = FancyArrowPatch(path=Path(it["pts"]), arrowstyle="-|>" if it["head"] else "-", mutation_scale=6.5,
+                                lw=it["lw"], color=it["color"], ls=it["ls"], zorder=it["z"], joinstyle="miter",
+                                capstyle="butt")
+            ax.add_patch(a)
         elif t == "text":
             a = ax.text(it["x"], it["y"], it["s"], fontsize=it["size"], color=it["color"], ha=it["ha"],
                         va=it["va"], zorder=it["z"], fontweight="bold" if it["bold"] else "normal",
@@ -112,6 +135,16 @@ def render(cv, stem, venue="cvpr-full", family="sans", width_in=None, margin_pt=
             path = a.get_path()          # FancyArrowPatch.get_path() is in data coordinates
             pts = ax.transData.transform(path.interpolated(40).vertices)
             arrows.append([[float(px) * k, float(py) * k] for px, py in pts])
+        elif it["t"] == "parrow":
+            pts_d = []
+            P = it["pts"]
+            for (x0_, y0_), (x1_, y1_) in zip(P, P[1:]):
+                pts_d += [(x0_ + (x1_ - x0_) * u / 20, y0_ + (y1_ - y0_) * u / 20) for u in range(21)]
+            pts = ax.transData.transform(pts_d)
+            arrows.append([[float(px) * k, float(py) * k] for px, py in pts])
+        elif it["t"] == "rbox" and it.get("tag"):
+            e = a.get_window_extent()
+            blocks.append(dict(tag=it["tag"], fc=it["fc"], bbox=[e.x0 * k, e.y0 * k, e.x1 * k, e.y1 * k]))
         elif it["t"] == "poly" and it.get("tag") == "flow":
             # flat isometric arrow: sample its centre line (first vertex -> tip) for the overlap check
             P = it["pts"]

@@ -42,6 +42,9 @@ def build(spec):
         x, y = p["x"] + n["at"][0], p["y"] + n["at"][1]
         fn = ICONS[n["type"]]
         kw = {k: v for k, v in n.get("params", {}).items()}
+        if n.get("screen"):        # texture shown on a phone / monitor screen
+            from figkit import textures as T
+            kw["screen_img"] = T.make(n["screen"])
         if "color" in n:
             kw["color"] = n["color"]
             if n["color"] in style.KIND_COLORS:

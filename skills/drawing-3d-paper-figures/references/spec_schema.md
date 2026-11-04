@@ -49,6 +49,23 @@ the renderer scales everything to the venue width, so only proportions matter.
 | `label_pos` | `"below"` (default in row 0) or `"above"` (default in other rows) |
 | `dashed` | dashed outline (optional / training-only module) |
 
+### Shapes and textures (detailed figures)
+| `shape` | size | notes |
+|---|---|---|
+| `cuboid` (default) | `[thickness, height, depth]` or C/H/W | `"texture"` goes on the side (W x H) face; `"grid": [nx, ny, nz]` draws voxel cells (BEV grids) |
+| `slab` | `[width, depth, thickness]` or from H/W | flat plate lying on the ground (YOLOP / HybridNets / CLRNet feature map); texture on the top face |
+| `box` | `[w, h]` | rounded module box with the label inside; `"edge_color"`, `"dashed"` (loss boxes), `"depth"` (thin 3D edge), `"bold"` |
+| `image` | `[w, h]` | flat thumbnail with border (SAM / LaneATT style input or output) |
+| `tokens` | `[s]` + `"n"` | column of n squares (embeddings / queries) |
+| `op` | `"r"` | stand-alone operator circle, `"symbol"`: ⊗ ⊕ × σ ... (drawn with mathtext) |
+
+`texture`: `"road"`, `{"type": "road", "seed": 2, "night": false}`, `{"type": "heatmap", "seed": 3, "cmap": "magma"}`,
+`{"type": "boxes", "n": 3}`, `{"type": "bev", "cells": 8}`, `{"type": "flat", "color": "#EEF3F9"}`,
+`{"type": "image", "path": "frame.jpg"}`; any of them + `"overlays": ["lanes", "drivable", "boxes"]`.
+`label_pos` also accepts `"left"`, `"right"`, `"on"` (on the top face / inside a box) and `"none"`.
+`"pos": [x, y]` places a node absolutely (lower-left of its front face) and ignores rows - use it for hand-laid
+detailed figures; rows and `align` still work for the rest.
+
 ### edges
 | Key | Meaning |
 |---|---|
@@ -60,6 +77,19 @@ the renderer scales everything to the venue width, so only proportions matter.
 | `route` | `"over"`: leave from above the source label and curve into the target's top (long skips); `"under"` |
 | `rad` | curvature (arc3), negative = bend upwards for left-to-right edges |
 | `from_anchor`, `to_anchor` | override the automatic anchors: `left right out top bottom above center` (`out` = outer edge of the side face). Use when several edges leave one node and should not share a start point |
+
+| `connector` | `"elbow"` with `"elbow": "hvh" / "vhv" / "hv" / "vh"` and `"frac"` (where the middle segment sits) |
+| `from_offset`, `to_offset` | `[dx, dy]` nudges of the end points |
+
+### free arrows / texts / panels / zooms (detailed figures)
+- `arrows`: `[{"pts": [[x, y], [x, y], ...], "color": "#D62728", "ls": "--", "rad": -0.3}]` - 2 points = (curved) arrow,
+  more points = poly-line.
+- `texts`: `[{"x", "y", "text": "refined $P_0$", "size", "color", "ha", "va", "halo"}]`.
+- `panels`: `[{"id", "members": [...] or "rect": [x0, y0, x1, y1], "title", "title_pos": "top"/"bottom",
+  "style": "dashed"/"dotted"/"solid", "color", "fill", "radius", "caption": "(a) ...", "pad"}]`. Panels with
+  `caption` get a caption band under the whole figure (`"band": false` for plain captions, `"band_color"`).
+- `zooms`: `[{"from": "node id", "to": "panel id", "color"}]` - dashed lines from the node to the inset panel.
+- `op_legend`: `{"⊕": "addition", "⊗": "multiplication"}` drawn top-left.
 
 ### groups / legend
 `groups`: dashed frame around members (labels included; members may be on different rows). `label_pos`: `top-left`, `top-right`, `bottom-left`,
@@ -84,7 +114,7 @@ Lay platforms out along +x (`x` = 0, 4, 8 ... with `w` about 3); stack parallel 
 | Section | Keys |
 |---|---|
 | `platforms[]` | `id`, `title` (bold, one row above the scene), `x`, `y`, `w` (along x), `l` (along y), `color` |
-| `nodes[]` | `id`, `type` (`phone camera gpu/worker chip/npu server car monitor/hmi warning module stack`), `platform`, `at` = [x, y] relative to the platform corner, `color` (kind or hex; for gpu = fin colour), `params` (extra icon args, e.g. `{"w": 1.6, "fins": 6}` or `{"units": 2}`), `label`, `label_side` (`top below left right plane`), `label_offset` [dx, dy] in screen units, `label_color` |
+| `nodes[]` | `screen` (texture spec shown on a phone/monitor screen), `params.landscape` (phone), `params.w` (monitor width); `id`, `type` (`phone camera gpu/worker chip/npu server car monitor/hmi warning module stack`), `platform`, `at` = [x, y] relative to the platform corner, `color` (kind or hex; for gpu = fin colour), `params` (extra icon args, e.g. `{"w": 1.6, "fins": 6}` or `{"units": 2}`), `label`, `label_side` (`top below left right plane`), `label_offset` [dx, dy] in screen units, `label_color` |
 | `flows[]` | `from`, `to`, `color` (`main data accent lateral` or hex), `width`, `start_pad`, `end_pad`, `label` (decal on the floor) |
 | `notes[]` | `text`, `platform`, `at`, `on_plane` (true = decal on the floor reading along +x; false = flat text, `z` height) |
 

@@ -18,11 +18,28 @@ def _seq(x, y, z):
     return nxt
 
 
-def phone(cv, x, y, z, color="device", screen="#7FC8F8"):
+def _screen_image(cv, img, xf, y0, y1, z0, z1, zo):
+    """Map an image onto the visible +x face (screen left edge at y1, right edge at y0)."""
+    from .iso import iso
+    o = iso(xf, y1, z0)
+    pu, pv = iso(xf, y0, z0), iso(xf, y1, z1)
+    cv.image(img, o, (pu[0] - o[0], pu[1] - o[1]), (pv[0] - o[0], pv[1] - o[1]), z=zo, outline="#1E2229", lw=0.4)
+
+
+def phone(cv, x, y, z, color="device", screen="#7FC8F8", screen_img=None, landscape=False):
     n = _seq(x + 0.1, y + 0.4, z)
-    box(cv, x, y, z, 0.15, 0.8, 1.5, color, n(), tag="icon")
-    face_poly(cv, [(x + 0.151, y + 0.08, z + 0.12), (x + 0.151, y + 0.72, z + 0.12),
-                   (x + 0.151, y + 0.72, z + 1.38), (x + 0.151, y + 0.08, z + 1.38)], screen, n())
+    if landscape:      # phone mounted horizontally on the windscreen
+        box(cv, x, y, z, 0.15, 1.5, 0.8, color, n(), tag="icon")
+        y0, y1, z0, z1 = y + 0.08, y + 1.42, z + 0.08, z + 0.72
+    else:
+        box(cv, x, y, z, 0.15, 0.8, 1.5, color, n(), tag="icon")
+        y0, y1, z0, z1 = y + 0.08, y + 0.72, z + 0.12, z + 1.38
+    if screen_img is not None:
+        _screen_image(cv, screen_img, x + 0.151, y0, y1, z0, z1, n())
+    else:
+        face_poly(cv, [(x + 0.151, y0, z0), (x + 0.151, y1, z0), (x + 0.151, y1, z1), (x + 0.151, y0, z1)], screen, n())
+    if landscape:
+        return dict(cx=x + 0.08, cy=y + 0.75, r=0.8, top=z + 0.8)
     return dict(cx=x + 0.08, cy=y + 0.4, r=0.45, top=z + 1.5)
 
 
@@ -76,15 +93,19 @@ def car(cv, x, y, z, color="#2E86AB"):
     return dict(cx=x + 0.8, cy=y + 0.42, r=0.9, top=z + 0.8)
 
 
-def monitor(cv, x, y, z, color="device", screen="#DDEEFF"):
-    """Dashboard / HMI display standing on a small foot."""
-    n = _seq(x + 0.2, y + 0.5, z)
-    box(cv, x, y + 0.35, z, 0.3, 0.3, 0.08, color, n())
-    box(cv, x + 0.1, y + 0.45, z + 0.08, 0.1, 0.1, 0.3, color, n())
-    box(cv, x + 0.05, y, z + 0.38, 0.1, 1.0, 0.7, color, n(), tag="icon")
-    face_poly(cv, [(x + 0.151, y + 0.06, z + 0.44), (x + 0.151, y + 0.94, z + 0.44),
-                   (x + 0.151, y + 0.94, z + 1.02), (x + 0.151, y + 0.06, z + 1.02)], screen, n())
-    return dict(cx=x + 0.15, cy=y + 0.5, r=0.55, top=z + 1.08)
+def monitor(cv, x, y, z, color="device", screen="#DDEEFF", screen_img=None, w=1.0):
+    """Dashboard / HMI display standing on a small foot (w = screen width along y)."""
+    n = _seq(x + 0.2, y + w / 2, z)
+    box(cv, x, y + w / 2 - 0.15, z, 0.3, 0.3, 0.08, color, n())
+    box(cv, x + 0.1, y + w / 2 - 0.05, z + 0.08, 0.1, 0.1, 0.3, color, n())
+    h = 0.7 * w
+    box(cv, x + 0.05, y, z + 0.38, 0.1, w, h, color, n(), tag="icon")
+    y0, y1, z0, z1 = y + 0.06, y + w - 0.06, z + 0.44, z + 0.38 + h - 0.06
+    if screen_img is not None:
+        _screen_image(cv, screen_img, x + 0.151, y0, y1, z0, z1, n())
+    else:
+        face_poly(cv, [(x + 0.151, y0, z0), (x + 0.151, y1, z0), (x + 0.151, y1, z1), (x + 0.151, y0, z1)], screen, n())
+    return dict(cx=x + 0.15, cy=y + w / 2, r=w / 2 + 0.05, top=z + 0.38 + h)
 
 
 def warning(cv, x, y, z, color="accent", size=0.8):
