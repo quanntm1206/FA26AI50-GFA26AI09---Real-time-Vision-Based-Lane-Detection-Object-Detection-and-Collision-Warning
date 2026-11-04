@@ -36,16 +36,16 @@ object LaneVariants {
         ),
         // GridSample rewritten as exact 4-tap Gather bilinear (scripts/phone/clrnet_gridsample_rewrite.py, max err ~5e-6)
         "clrnet800_gs" to Variant(
-            ModelAsset("clrnet", "models/clrnet-r18.gs.onnx", "4e399bf33658f26a468af61e2340cac07701603a0070655f7dbf6487ebe920df", "clrnet-r18-gs"),
+            ModelAsset("clrnet", "models/clrnet-r18.gs.onnx", "b5561ae77408ffddd7cc00406c167045590440e705375613bb139e7ffe490e04", "clrnet-r18-gs"),
             800, 320,
         ),
         "clrnet800_split_gs" to Variant(
-            ModelAsset("clrnet", "models/clrnet-r18.head.gs.onnx", "1085885b1b6b0dc72b626f1bfc5a90f2d546f7b175ac401f53f4240e95b5fc96", "clrnet-r18-head-gs"),
+            ModelAsset("clrnet", "models/clrnet-r18.head.gs.onnx", "acb93d2dae228c955a7d151bf714da2749bffe9f203ef85dab28e2f921bd9d42", "clrnet-r18-head-gs"),
             800, 320,
             ModelAsset("clrnet_bn", "models/clrnet-r18.bn_fp16.tflite", "a8bec858e4d54ab53d8fbf56785665dda8030d4fb80f07ec62360b881aea1be6", "clrnet-r18-bn-fp16"),
         ),
         "clrnet640_split_gs" to Variant(
-            ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.head.gs.onnx", "0162c2f04cb29f0129b2613b04fced74b2dfc992e22f9798121008286cce7157", "clrnet-r18-e5-640x256-head-gs"),
+            ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.head.gs.onnx", "cb2efd4a3186acd40901d0bc60326c8cc97c6d50024fff5e1c5caba9b6a15c5f", "clrnet-r18-e5-640x256-head-gs"),
             640, 256,
             ModelAsset("clrnet_bn", "models/clrnet-r18-e5-640x256.bn_fp16.tflite", "5547cd7e12d170e35f02272a6945c49f2215952bfc053fc623787e581d54ecd1", "clrnet-r18-e5-640x256-bn-fp16"),
         ),

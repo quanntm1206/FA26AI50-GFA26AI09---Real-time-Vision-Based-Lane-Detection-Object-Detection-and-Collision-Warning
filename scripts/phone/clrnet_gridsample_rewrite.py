@@ -80,7 +80,16 @@ def rewrite(model: onnx.ModelProto) -> tuple[onnx.ModelProto, int]:
     del g.node[:]
     g.node.extend(new_nodes)
     g.initializer.extend(inits)
+    name_nodes(model)
     return model, n_done
+
+
+def name_nodes(model: onnx.ModelProto) -> None:
+    """ORT 1.20 (Android) GatherSliceToSplitFusion builds fused names from node names; unnamed nodes collide
+    ("two nodes with same node name"). Give every unnamed node a unique name (numerics unchanged)."""
+    for i, n in enumerate(model.graph.node):
+        if not n.name:
+            n.name = f"/gs_rewrite/{n.op_type}_{i}"
 
 
 def main() -> None:

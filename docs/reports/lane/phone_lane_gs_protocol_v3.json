@@ -21,5 +21,10 @@
     "G3_G4": "as phone_lane_fps_protocol_v1, stream 10 min under ThermalPolicy v2 (thermal_policy=app), async lane, compared with the async clrnet800 app v2 run of phone_thermal_policy_protocol_v2"
   },
   "selection": "among variants passing G1-G4: highest fps_10min under ThermalPolicy v2; keep clrnet800_* if within 5 % (v1 rule).",
-  "amendments": []
+  "amendments": [
+    {
+      "date": "2026-11-04",
+      "item": "First phone run: clrnet800_gs failed to load on ORT Android 1.20 ('two nodes with same node name (/GatherSliceToSplitFusion/)') because 267 rewrite nodes were unnamed. Fix: name_nodes() gives each unnamed node a unique name; outputs identical to the previous files (max diff 0.0 on PC). New sha256: clrnet-r18.gs.onnx b5561ae7, clrnet-r18.head.gs.onnx acb93d2d, clrnet-r18-e5-640x256.head.gs.onnx cb2efd4a. PC VAL F1 (G2) of the old files still applies. Variants that did not load are run again; no quality numbers had been looked at."
+    }
+  ]
 }
