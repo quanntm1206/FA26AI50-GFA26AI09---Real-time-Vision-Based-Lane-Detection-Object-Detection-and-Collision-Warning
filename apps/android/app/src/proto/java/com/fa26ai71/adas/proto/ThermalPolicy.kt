@@ -20,6 +20,9 @@ object ThermalPolicy {
     const val HEADROOM_HI = 1.10f
     const val HEADROOM_LO = 1.05f
 
+    /** Version the app runs by default: v4 passed L1-L3 of phone_lane_thermal_protocol_v4 (2026-11-04) with the highest sustained lane/s. */
+    const val APP_DEFAULT_VERSION = 4
+
     /** v2 (default, phone_thermal_policy_protocol_v2): degrade instead of pausing at SEVERE, 5 FPS at MODERATE. v1 = previous caps. */
     fun decide(
         thermalStatus: Int,

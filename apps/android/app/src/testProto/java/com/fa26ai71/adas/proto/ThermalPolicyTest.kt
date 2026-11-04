@@ -65,6 +65,7 @@ class ThermalPolicyTest {
         val v6 = ThermalPolicy.decide(sev, 30f, 50, false, version = 6)
         assertEquals(2.0, v6.targetFps, 0.0)
         assertEquals(2, v6.laneEveryNth)
+        assertEquals(4, ThermalPolicy.APP_DEFAULT_VERSION)
         // below SEVERE, v4-v6 equal v2
         for (v in 4..6) assertEquals(ThermalPolicy.decide(PowerManager.THERMAL_STATUS_MODERATE, 30f, 50, false),
             ThermalPolicy.decide(PowerManager.THERMAL_STATUS_MODERATE, 30f, 50, false, version = v))

@@ -25,5 +25,16 @@
     "L2_pipeline": "fps_10min >= 0.90 x 2.99 and det_ms p50 <= 1.10 x 69.12",
     "L3_safety": "no CRITICAL, battery < 45 C, full 600 s, >= 1 inferred frame every minute"
   },
-  "decision_rule": "Among policies passing L1-L3 the highest lane_rps_sustained becomes the app default (user pre-approved). None passing -> v2 stays. Static config with lower latency and G1 pass becomes the lane default."
+  "decision_rule": "Among policies passing L1-L3 the highest lane_rps_sustained becomes the app default (user pre-approved). None passing -> v2 stays. Static config with lower latency and G1 pass becomes the lane default.",
+  "result_2026-11-04": {
+    "static_p50_ms": {"xnnpack2": 440.5, "xnnpack3": 340.9, "xnnpack4_ref": 282.2, "nnapi": 1265.7, "nnapi_fp16": 1268.9},
+    "static_G1": "all 1.000 -> none faster than xnnpack4, streams used xnnpack4",
+    "streams": {
+      "v4": {"lane_rps_sustained": 1.162, "fps_10min": 3.308, "det_ms_p50": 69.75, "critical_s": 0, "span_s": 599.4, "verdict": "PASS"},
+      "v5": {"lane_rps_sustained": 0.800, "fps_10min": 3.233, "det_ms_p50": 69.21, "critical_s": 0, "span_s": 599.6, "verdict": "PASS"},
+      "v6": {"lane_rps_sustained": 0.955, "fps_10min": 2.970, "det_ms_p50": 69.50, "critical_s": 0, "span_s": 599.5, "verdict": "PASS"}
+    },
+    "decision": "v4 -> app default (ThermalPolicy.APP_DEFAULT_VERSION = 4). Caveat: headroom max 1.09 < HEADROOM_HI, loop never released; 1 run per policy.",
+    "data": "docs/reports/lane/lane_full_report/streams.json, static.json"
+  }
 }
