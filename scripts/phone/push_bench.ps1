@@ -222,6 +222,10 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
         $before = (& $adb shell "ls $logRoot" 2>$null) -join " "
         $chg = (@(& $adb shell "dumpsys battery | grep -m1 '  status:'")[0] -replace '\D', '').Trim()
         Write-Output "STREAM $cfg attempt $attempt thermal=$ts skin=$sk C battery=$bt C battery_status=$chg (2 charging, 4 not charging) $(Get-Date -Format HH:mm:ss)"
+        # unplugged runs: the screen times out during cool-down (no stay-awake-while-plugged); wake + unlock (swipe lock only)
+        # before launching, the app then holds FLAG_KEEP_SCREEN_ON for the run
+        Adb @("shell", "input", "keyevent", "KEYCODE_WAKEUP") | Out-Null
+        Adb @("shell", "wm", "dismiss-keyguard") | Out-Null
         Adb (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null
         # host-side thermal log: Android thermal status + chip/skin temperatures every 10 s (the app cannot read them)
         $hostRows = @("host_utc,elapsed_realtime_ns,thermal_status,AP_c,SKIN_c,BAT_c,PA_c,current_now_ma,voltage_mv,level,usb_powered")
