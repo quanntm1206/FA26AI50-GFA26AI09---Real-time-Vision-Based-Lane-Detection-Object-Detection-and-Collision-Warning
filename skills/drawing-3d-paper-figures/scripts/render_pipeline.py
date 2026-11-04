@@ -19,6 +19,7 @@ from figkit.icons import ICONS  # noqa: E402
 
 
 def build(spec):
+    style.set_palette(spec.get("palette", "light"))
     cv = Canvas()
     ph = spec.get("platform_height", 0.25)
     plats = {}
@@ -116,7 +117,7 @@ def main():
     a = ap.parse_args()
     spec = json.load(open(a.spec, encoding="utf-8"))
     venue = a.venue or spec.get("venue", "cvpr-full")
-    family = a.family or spec.get("family", "sans")
+    family = a.family or spec.get("family") or style.default_family(venue)
     cv = build(spec)
     lay = export.render(cv, a.out, venue=venue, family=family, width_in=spec.get("width_in"))
     if a.tikz:

@@ -177,6 +177,17 @@ def main():
     rec("colorblind_safe", "PASS" if not worst else "WARN",
         "; ".join(worst[:6]) or "all module colours separable under deuteranopia/protanopia (dE >= 10)")
 
+    # greyscale print: module colours should differ in lightness, not only in hue
+    grey = []
+    Ls = {k: float(srgb_to_lab(hex_rgb(c))[0]) for k, c in kinds.items() if k not in ("device",)}
+    ks = list(Ls)
+    for i in range(len(ks)):
+        for j in range(i + 1, len(ks)):
+            if abs(Ls[ks[i]] - Ls[ks[j]]) < 7.5:
+                grey.append(f"{ks[i]}~{ks[j]} dL*={abs(Ls[ks[i]] - Ls[ks[j]]):.1f}")
+    rec("greyscale", "PASS" if not grey else "WARN",
+        ("; ".join(grey[:6]) + " (fine if labels distinguish them; set \"palette\": \"print\" for greyscale printing)") if grey else "module colours differ in lightness (dL* >= 7.5)")
+
     fails = [r for r in RESULTS if r["status"] == "FAIL"]
     if a.json:
         print(json.dumps(RESULTS, indent=1, ensure_ascii=False))

@@ -26,6 +26,19 @@ KIND_COLORS = {
     "device": "#5A606B",
     "neutral": "#BBBBBB",
 }
+# "print": still colour-blind safe, and the main kinds also differ by >= 8 L* so they survive greyscale printing.
+PALETTES = {
+    "light": dict(KIND_COLORS),
+    "print": dict(KIND_COLORS, input="#BBBBBB", stem="#EEDD88", backbone="#CC6677", neck="#77AADD",
+                  head="#117733", output="#332288", fusion="#DDCC77", lane="#117733", object="#CC6677",
+                  depth="#77AADD"),
+}
+
+
+def set_palette(name="light"):
+    """Switch the module colours for this render ('light' pastel default, 'print' greyscale-safe)."""
+    KIND_COLORS.clear()
+    KIND_COLORS.update(PALETTES[name])
 # Dark scheme for edges, arrows and text accents (Tol "dark"/high-contrast).
 INK = "#222222"
 EDGE_COLORS = {
@@ -91,3 +104,8 @@ def apply_rc(family="sans"):
         "savefig.dpi": 300,
     })
     return font
+
+
+def default_family(venue):
+    """IEEE venues typeset in Times, so default to serif there; sans elsewhere (CVPR/NeurIPS figures, Word, slides)."""
+    return "serif" if str(venue).startswith("ieee") else "sans"

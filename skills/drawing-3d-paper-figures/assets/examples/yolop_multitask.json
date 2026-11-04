@@ -1,0 +1,271 @@
+{
+ "type": "arch",
+ "venue": "ieee-full",
+ "family": "serif",
+ "gap": 0.75,
+ "row_gap": 1.1,
+ "scale": {
+  "channel": 0.18,
+  "spatial": 0.13
+ },
+ "nodes": [
+  {
+   "id": "input",
+   "label": "Input",
+   "C": 3,
+   "H": 384,
+   "W": 640,
+   "kind": "input"
+  },
+  {
+   "id": "C2",
+   "C": 64,
+   "H": 96,
+   "W": 160,
+   "kind": "backbone"
+  },
+  {
+   "id": "C3",
+   "C": 128,
+   "H": 48,
+   "W": 80,
+   "kind": "backbone"
+  },
+  {
+   "id": "C4",
+   "C": 256,
+   "H": 24,
+   "W": 40,
+   "kind": "backbone"
+  },
+  {
+   "id": "C5",
+   "C": 512,
+   "H": 12,
+   "W": 20,
+   "kind": "backbone"
+  },
+  {
+   "id": "SPP",
+   "label": "SPP",
+   "C": 512,
+   "H": 12,
+   "W": 20,
+   "kind": "neck"
+  },
+  {
+   "id": "N3",
+   "row": 1,
+   "align": "C3",
+   "C": 128,
+   "H": 48,
+   "W": 80,
+   "kind": "neck",
+   "dy": -0.8
+  },
+  {
+   "id": "N4",
+   "row": 1,
+   "align": "C4",
+   "C": 128,
+   "H": 24,
+   "W": 40,
+   "kind": "neck",
+   "dy": -0.8
+  },
+  {
+   "id": "N5",
+   "row": 1,
+   "align": "SPP",
+   "C": 128,
+   "H": 12,
+   "W": 20,
+   "kind": "neck",
+   "dy": -0.8
+  },
+  {
+   "id": "det",
+   "row": 1,
+   "label": "Detection head",
+   "sublabel": "3 scales, anchors",
+   "size": [
+    0.45,
+    1.5,
+    2.0
+   ],
+   "kind": "head",
+   "dx": 0.8,
+   "label_pos": "below",
+   "dy": -0.8
+  },
+  {
+   "id": "detout",
+   "row": 1,
+   "label": "Boxes",
+   "sublabel": "cls + box + obj",
+   "size": [
+    0.18,
+    1.0,
+    1.4
+   ],
+   "kind": "output",
+   "dx": 0.2,
+   "label_pos": "below",
+   "dy": -0.8
+  },
+  {
+   "id": "da",
+   "row": 2,
+   "align": "N3",
+   "label": "Drivable-area head",
+   "sublabel": "up ×8",
+   "size": [
+    0.4,
+    1.3,
+    1.8
+   ],
+   "kind": "head",
+   "dx": -1.6,
+   "dy": -0.8
+  },
+  {
+   "id": "daout",
+   "row": 2,
+   "label": "Drivable mask",
+   "C": 2,
+   "H": 384,
+   "W": 640,
+   "kind": "output",
+   "dy": -0.8
+  },
+  {
+   "id": "ll",
+   "row": 2,
+   "label": "Lane-line head",
+   "sublabel": "up ×8",
+   "size": [
+    0.4,
+    1.3,
+    1.8
+   ],
+   "kind": "head",
+   "dx": 0.4,
+   "dy": -0.8
+  },
+  {
+   "id": "llout",
+   "row": 2,
+   "label": "Lane mask",
+   "C": 2,
+   "H": 384,
+   "W": 640,
+   "kind": "output",
+   "dy": -0.8
+  }
+ ],
+ "edges": [
+  {
+   "from": "input",
+   "to": "C2"
+  },
+  {
+   "from": "C2",
+   "to": "C3"
+  },
+  {
+   "from": "C3",
+   "to": "C4"
+  },
+  {
+   "from": "C4",
+   "to": "C5"
+  },
+  {
+   "from": "C5",
+   "to": "SPP"
+  },
+  {
+   "from": "SPP",
+   "to": "N5",
+   "style": "lateral"
+  },
+  {
+   "from": "C4",
+   "to": "N4",
+   "style": "lateral"
+  },
+  {
+   "from": "C3",
+   "to": "N3",
+   "style": "lateral"
+  },
+  {
+   "from": "N5",
+   "to": "N4",
+   "style": "lateral",
+   "op": "C",
+   "label": "up×2"
+  },
+  {
+   "from": "N4",
+   "to": "N3",
+   "style": "lateral",
+   "op": "C",
+   "label": "up×2"
+  },
+  {
+   "from": "N5",
+   "to": "det"
+  },
+  {
+   "from": "N4",
+   "to": "det",
+   "route": "over",
+   "rad": -0.1
+  },
+  {
+   "from": "N3",
+   "to": "det",
+   "route": "over",
+   "rad": -0.12
+  },
+  {
+   "from": "det",
+   "to": "detout"
+  },
+  {
+   "from": "N3",
+   "to": "da"
+  },
+  {
+   "from": "da",
+   "to": "daout"
+  },
+  {
+   "from": "N3",
+   "to": "ll"
+  },
+  {
+   "from": "ll",
+   "to": "llout"
+  }
+ ],
+ "groups": [
+  {
+   "members": [
+    "N3",
+    "N4",
+    "N5"
+   ],
+   "label": "FPN neck",
+   "label_pos": "bottom-left"
+  }
+ ],
+ "legend": {
+  "input": "Input",
+  "backbone": "CSPDarknet stage",
+  "neck": "SPP / FPN",
+  "head": "Task head",
+  "output": "Output"
+ }
+}

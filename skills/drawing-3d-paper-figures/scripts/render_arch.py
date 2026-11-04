@@ -28,6 +28,7 @@ def dims_label(n):
 
 
 def build(spec, width_in=6.875):
+    style.set_palette(spec.get("palette", "light"))
     cv = Canvas()
     sc = spec.get("scale", {})
     ch_s, sp_s = sc.get("channel", 0.18), sc.get("spatial", 0.225)
@@ -83,9 +84,11 @@ def build(spec, width_in=6.875):
             a["label_top"] = a["above"][1] - 0.1
         anchors[n["id"]] = a
 
-    def pick(src, dst, route):
+    def pick(src, dst, route, fa=None, ta=None):
         A, Bq = anchors[src], anchors[dst]
         ra, rb = by_id[src].get("row", 0), by_id[dst].get("row", 0)
+        if fa or ta:   # explicit anchors: left right top bottom above center out (outer side edge)
+            return A[fa or "right"], Bq[ta or "left"]
         if route == "over":
             return A["above"], Bq["top"]
         if route == "under":
@@ -93,15 +96,21 @@ def build(spec, width_in=6.875):
         if ra == rb:
             return (A["right"], Bq["left"]) if Bq["x"] > A["x"] else (A["left"], Bq["right"])
         if rb > ra:   # going up: leave from above the source label if the label sits on top
-            start = A["above"] if A.get("label_top") else A["top"]
-            end = Bq["bottom"] if not Bq.get("label_below") else (Bq["bottom"][0], Bq["bottom"][1])
-            return start, end
-        return (A["bottom"], Bq["top"])
+            p = A["above"] if A.get("label_top") else A["top"]
+            q = Bq["bottom"]
+            x0, x1 = Bq["x"], Bq["x"] + Bq["t"]
+            if x0 <= p[0] <= x1:                      # land on the front face's bottom edge, vertically
+                q = (p[0], Bq["y"])
+            elif x1 < p[0] <= x1 + Bq["dx"]:          # land on the side face's (slanted) bottom edge
+                q = (p[0], Bq["y"] + (p[0] - x1) * Bq["dy"] / Bq["dx"])
+            return p, q
+        p, q = A["bottom"], Bq["top"]
+        return p, q
 
     for e in spec.get("edges", []):
         col, ls = EDGE_STYLE.get(e.get("style", "main"), ("main", "-"))
         color = style.color(e.get("color", col))
-        p, q = pick(e["from"], e["to"], e.get("route"))
+        p, q = pick(e["from"], e["to"], e.get("route"), e.get("from_anchor"), e.get("to_anchor"))
         rad = e.get("rad", -0.25 if e.get("route") == "over" else 0.0)
         if e.get("op"):
             m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
@@ -153,7 +162,7 @@ def main():
     a = ap.parse_args()
     spec = json.load(open(a.spec, encoding="utf-8"))
     venue = a.venue or spec.get("venue", "cvpr-full")
-    family = a.family or spec.get("family", "sans")
+    family = a.family or spec.get("family") or style.default_family(venue)
     width = spec.get("width_in") or style.VENUE_WIDTHS[venue]
     # Text keeps its pt size while blocks scale with the width, so narrow venues can make neighbouring
     # labels collide. Widen the gaps automatically (up to 5 tries) instead of shrinking the fonts.

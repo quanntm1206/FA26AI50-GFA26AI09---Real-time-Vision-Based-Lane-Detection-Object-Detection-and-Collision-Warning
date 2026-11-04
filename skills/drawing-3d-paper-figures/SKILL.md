@@ -12,7 +12,7 @@ never the drawing code. Scripts render it with matplotlib to exact print width a
 
 | Figure | Script | Projection | Example spec |
 |---|---|---|---|
-| Network architecture (3D tensor blocks) | `scripts/render_arch.py` | oblique cabinet, 35 deg, depth x0.5 | `assets/examples/resnet18_fpn_clrnet.json`, `resnet18_fpn_yolo.json` (full width), `resnet18_fpn_yolo_column.json` (one column) |
+| Network architecture (3D tensor blocks) | `scripts/render_arch.py` | oblique cabinet, 35 deg, depth x0.5 | `assets/examples/resnet18_fpn_clrnet.json`, `resnet18_fpn_yolo.json` (full width), `resnet18_fpn_yolo_column.json` (one column), `yolop_multitask.json` (multi-head, IEEE) |
 | System / deployment pipeline (isometric) | `scripts/render_pipeline.py` | 30 deg isometric | `assets/examples/adas_phone_pipeline.json` |
 
 Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjacent faces) or Graphviz/Mermaid
@@ -39,7 +39,9 @@ Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjace
    `label_pos` / `label_side`, `label_offset`, `gap`, `row_gap`, `dx`, group `label_pos`, `route: "over"`.
 5. **Look at it** - open the PNG with the image viewer/Read tool. Check what the checker cannot: does the flow
    read left-to-right, do arrows land on the right block, is the 3D depth convincing, is anything cramped,
-   is it still readable in greyscale. Also crop and view the densest region at full resolution.
+   is it still readable in greyscale. Also crop the densest region with Pillow
+   (`Image.open(png).crop(box).save(...)`) and view it at full resolution. Keep full-width figures at
+   height <= 0.5 x width.
 6. **Iterate** at most 3 times (steps 2-5), then deliver: PDF (for LaTeX), PNG (for Word/slides), SVG
    (editable) **and the spec JSON**, so later edits are data-only. State the venue width used.
 
@@ -52,7 +54,7 @@ and compiles it if `pdflatex` exists. See `references/tikz_fallback.md`.
 - One projection and one light direction per figure (light from top-left: top face lighter, side darker).
   Do not mix oblique blocks and isometric scenes in one figure; make two panels instead.
 - Colour encodes **module type**, 3-5 kinds + neutral grey; colours come from `figkit/style.py`
-  (Paul Tol light, colour-blind safe). Reserve the accent (vermillion `accent`) for "ours"/warnings only.
+  (Paul Tol light, colour-blind safe; `"palette": "print"` if the paper may be printed in greyscale). Reserve the accent (vermillion `accent`) for "ours"/warnings only.
   Colour is never the only cue: every block also has a text label.
 - Block size encodes tensor size: thickness ~ log2(C), height/depth ~ sqrt(H), sqrt(W). Label `C x H x W`.
 - Text 6-8 pt at final print size, same family as the paper (`family: "serif"` for Times-like papers,

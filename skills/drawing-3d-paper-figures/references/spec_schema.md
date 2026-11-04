@@ -10,7 +10,8 @@ the renderer scales everything to the venue width, so only proportions matter.
 | `type` | - | `"arch"` or `"pipeline"` (used by `to_tikz.py`) |
 | `venue` | `"cvpr-full"` | print width: `cvpr-col` 3.25 in, `cvpr-full` 6.875, `ieee-col` 3.5, `ieee-full` 7.16, `neurips`/`iclr` 5.5, `icml-col` 3.25, `icml-full` 6.75, `word` 6.27, `slide` 10 |
 | `width_in` | - | explicit width in inches (overrides `venue`) |
-| `family` | `"sans"` | `"sans"` (Helvetica/Arial/Liberation Sans) or `"serif"` (Times/Liberation Serif) |
+| `family` | serif for `ieee-*`, else sans | `"sans"` (Helvetica/Arial/Liberation Sans) or `"serif"` (Times/Liberation Serif) |
+| `palette` | `"light"` | `"light"` pastel (colour-blind safe) or `"print"` (also distinct in greyscale) |
 
 ## Architecture spec (`render_arch.py`)
 
@@ -41,9 +42,9 @@ the renderer scales everything to the venue width, so only proportions matter.
 | `C`, `H`, `W` | tensor shape; block thickness = `channel`*log2(C), height = `spatial`*sqrt(H), depth = `spatial`*sqrt(W) |
 | `size` | `[thickness, height, depth]` in data units, overrides C/H/W sizing (heads, outputs, ops) |
 | `kind` | colour key: `input stem backbone neck head fusion output ours lane object depth neutral` or a hex colour |
-| `row` | 0 = main row (bottom); 1, 2, ... rows above |
+| `row` | 0 = main row; 1, 2, ... rows above; -1, -2 ... rows below (e.g. detection on top, segmentation below). Rows are stacked from the tallest block of each row + `row_gap` |
 | `align` | id of an earlier node: same left x (stack a neck level above its backbone stage) |
-| `x`, `dx`, `dy` | absolute x, or extra horizontal/vertical shift |
+| `x`, `dx`, `dy` | absolute x, or extra shift in data units after placement (`dy` > 0 moves the block up; other rows are not recomputed) |
 | `label`, `sublabel` | first line / second line; sublabel defaults to `C×H×W`; `"dims": false` hides it |
 | `label_pos` | `"below"` (default in row 0) or `"above"` (default in other rows) |
 | `dashed` | dashed outline (optional / training-only module) |
@@ -54,13 +55,14 @@ the renderer scales everything to the venue width, so only proportions matter.
 | `from`, `to` | node ids; anchors are chosen automatically (right->left in a row, top->bottom between rows) |
 | `style` | `main` (grey), `lateral` (dark blue), `skip`/`optional` (dashed grey), `highlight`, `accent` |
 | `color` | explicit colour (overrides style colour) |
-| `op` | draw an op node in the middle: `"+"`, `"×"`, `"C"` (concat) ... |
+| `op` | op node in the middle of the edge; any short text: `"+"`, `"×"`, `"C"` (concat), `"σ"` |
 | `label` | small text next to the arrow / under the op |
 | `route` | `"over"`: leave from above the source label and curve into the target's top (long skips); `"under"` |
 | `rad` | curvature (arc3), negative = bend upwards for left-to-right edges |
+| `from_anchor`, `to_anchor` | override the automatic anchors: `left right out top bottom above center` (`out` = outer edge of the side face). Use when several edges leave one node and should not share a start point |
 
 ### groups / legend
-`groups`: dashed frame around members (labels included). `label_pos`: `top-left`, `top-right`, `bottom-left`,
+`groups`: dashed frame around members (labels included; members may be on different rows). `label_pos`: `top-left`, `top-right`, `bottom-left`,
 `bottom-right`, `above`. `legend`: ordered map kind -> text, drawn as a row of mini blocks under the figure.
 
 ## Pipeline spec (`render_pipeline.py`)
@@ -89,3 +91,12 @@ Lay platforms out along +x (`x` = 0, 4, 8 ... with `w` about 3); stack parallel 
 Placement tips: icons need about 1.5-1.8 units of spacing along y so upright labels fit; if the checker
 reports `label on icon:X`, try another `label_side`, then a small `label_offset` such as `[0, -0.3]`.
 Decals (`label_side: "plane"`) are hidden by any taller icon standing in front (+y) of them.
+
+### Layout recipes
+- **Multi-head (YOLOP-style)**: put the shared backbone in row 0, the neck in row 1, and each task head + its output
+  as a pair in another row (2 above or -1 below); see `assets/examples/yolop_multitask.json`. Fan the heads out
+  with `dx` so their input edges diverge instead of crossing.
+- **Encoder-decoder (U-Net)**: encoder in row 0 going right, decoder in row 1 going left (place decoder nodes in
+  reverse order with `align` to the matching encoder stage), skip edges `style: "skip"`, `route: "over"` if needed.
+- **Figure height**: aim for height <= 0.5 x width for a full-width `figure*` (about 3.5 in); reduce `row_gap`,
+  `scale.spatial` or drop the legend when taller.

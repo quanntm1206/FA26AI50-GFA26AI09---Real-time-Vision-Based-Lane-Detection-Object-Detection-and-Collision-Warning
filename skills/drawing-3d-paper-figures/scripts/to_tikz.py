@@ -27,7 +27,7 @@ def main():
     a = ap.parse_args()
     spec = json.load(open(a.spec, encoding="utf-8"))
     venue = a.venue or spec.get("venue", "cvpr-full")
-    family = a.family or spec.get("family", "serif")
+    family = a.family or spec.get("family") or style.default_family(venue)
     width = spec.get("width_in") or style.VENUE_WIDTHS[venue]
     kind = spec.get("type") or ("pipeline" if "platforms" in spec else "arch")
     cv = render_pipeline.build(spec) if kind == "pipeline" else render_arch.build(spec, width)
