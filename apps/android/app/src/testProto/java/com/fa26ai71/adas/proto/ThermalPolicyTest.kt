@@ -72,6 +72,33 @@ class ThermalPolicyTest {
     }
 
     @Test
+    fun v7HeadroomBandsDeadbandAndFallbacks() {
+        val sev = PowerManager.THERMAL_STATUS_SEVERE
+        val mod = PowerManager.THERMAL_STATUS_MODERATE
+        fun v7(s: Int, h: Float, prev: Int = 5) = ThermalPolicy.decide(s, 30f, 50, false, version = 7, headroom = h, prevLaneEveryNth = prev)
+        assertEquals(2, v7(sev, 0.80f).laneEveryNth)
+        assertEquals(2.5, v7(sev, 0.80f).targetFps, 0.0)
+        assertEquals(3, v7(sev, 0.905f).laneEveryNth)
+        assertEquals(4, v7(sev, 0.925f).laneEveryNth)
+        assertEquals(5, v7(sev, 0.94f).laneEveryNth)
+        assertEquals(5, v7(sev, 0.97f).laneEveryNth)
+        val back = v7(sev, 1.02f)
+        assertEquals(2.0, back.targetFps, 0.0)
+        assertEquals(5, back.laneEveryNth)
+        // deadband: just above LO keeps a previous lane/2, far above moves on
+        assertEquals(2, v7(sev, 0.901f, prev = 2).laneEveryNth)
+        assertEquals(3, v7(sev, 0.910f, prev = 2).laneEveryNth)
+        // MODERATE: same spacing, 5 FPS cap
+        assertEquals(5.0, v7(mod, 0.85f).targetFps, 0.0)
+        assertEquals(2, v7(mod, 0.85f).laneEveryNth)
+        // NaN headroom -> v2; STOP rules unchanged; below MODERATE unchanged
+        assertEquals(ThermalPolicy.decide(sev, 30f, 50, false), v7(sev, Float.NaN))
+        assertEquals(ThermalAction.STOP, v7(PowerManager.THERMAL_STATUS_CRITICAL, 0.5f).action)
+        assertEquals(ThermalAction.STOP, ThermalPolicy.decide(sev, 46f, 50, false, version = 7, headroom = 0.5f).action)
+        assertEquals(ThermalPolicy.decide(PowerManager.THERMAL_STATUS_LIGHT, 30f, 50, false), v7(PowerManager.THERMAL_STATUS_LIGHT, 0.5f))
+    }
+
+    @Test
     fun v2DegradesInsteadOfPausing() {
         val mod = ThermalPolicy.decide(PowerManager.THERMAL_STATUS_MODERATE, 30f, 50, false)
         assertEquals(ThermalAction.RUN, mod.action)

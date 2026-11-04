@@ -197,7 +197,7 @@ class AdasPipeline(
             }
             Triple(box, est, !usable)
         }
-        var tracks = tracker.update(ranged.map { it.first }).map { tr ->
+        var tracks = PerfStages.time("tracker") { tracker.update(ranged.map { it.first }) }.map { tr ->
             val match = ranged.firstOrNull { it.first === tr.box ||
                 (it.first.classId == tr.box.classId &&
                     kotlin.math.abs(it.first.cx - tr.box.cx) < 1f) }
@@ -373,6 +373,11 @@ class AdasPipeline(
             activeLaneModel = "none"
         }
         val laneMs = (System.nanoTime() - lt0) / 1e6
+        clrnetRuntime?.takeIf { activeLaneModel == "CLRNet" }?.let {
+            PerfStages.record("lane_pre", it.lastPreMs)
+            PerfStages.record("lane_infer", it.lastInferMs)
+            PerfStages.record("lane_decode", it.lastDecodeMs)
+        }
         lastLanes = lanes
         laneProduceCount++
         if (laneProduceCount <= 3L) {

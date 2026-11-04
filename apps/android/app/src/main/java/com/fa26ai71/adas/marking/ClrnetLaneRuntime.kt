@@ -32,22 +32,33 @@ class ClrnetLaneRuntime private constructor(
 
     var lastInferMs = 0.0
         private set
+    var lastPreMs = 0.0
+        private set
+    var lastDecodeMs = 0.0
+        private set
+
+    // reused per call (one lane thread); values are fully rewritten each run
+    private var xBuf = FloatArray(0)
+    private var pxBuf = IntArray(0)
 
     fun run(
         bitmap: Bitmap,
         crop: Rect,
         resizeMode: BenchResizeMode = BenchResizeMode.ANDROID,
     ): List<List<Pt>> {
+        val tPre = System.nanoTime()
         val ch = crop.height()
         val c0 = crop.top + Math.round(ClrnetDecoder.CUT * ch / ClrnetDecoder.ORI_H).toInt()
         val part = Bitmap.createBitmap(bitmap, crop.left, c0, crop.width(), crop.bottom - c0)
         val W = inputW; val H = inputH
         val plane = W * H
-        val x = FloatArray(3 * plane)
+        if (xBuf.size != 3 * plane) xBuf = FloatArray(3 * plane)
+        val x = xBuf
         when (resizeMode) {
             BenchResizeMode.ANDROID -> {
                 val scaled = Bitmap.createScaledBitmap(part, W, H, true)
-                val px = IntArray(W * H)
+                if (pxBuf.size != plane) pxBuf = IntArray(plane)
+                val px = pxBuf
                 scaled.getPixels(px, 0, W, 0, 0, W, H)
                 if (scaled !== part) scaled.recycle()
                 for (i in 0 until plane) {
@@ -70,11 +81,13 @@ class ClrnetLaneRuntime private constructor(
         }
         part.recycle()
         val t0 = System.nanoTime()
+        lastPreMs = (t0 - tPre) / 1e6
         val pred = backend?.predict(x, W, H) ?: runOrt(x, W, H)
-        lastInferMs = (System.nanoTime() - t0) / 1e6
+        val t1 = System.nanoTime()
+        lastInferMs = (t1 - t0) / 1e6
         return ClrnetDecoder.decode(pred, W).map { lane ->
             lane.map { (u, v) -> Pt(crop.left + u * crop.width() / ClrnetDecoder.ORI_W, crop.top + v * ch / ClrnetDecoder.ORI_H) }
-        }
+        }.also { lastDecodeMs = (System.nanoTime() - t1) / 1e6 }
     }
 
     private fun runOrt(x: FloatArray, W: Int, H: Int): FloatArray {

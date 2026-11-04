@@ -39,6 +39,9 @@ object ThermalPolicy {
         if (batteryTempC >= 45f || thermalStatus >= PowerManager.THERMAL_STATUS_CRITICAL) {
             return ThermalDecision(ThermalAction.STOP, 0.0, Int.MAX_VALUE, "critical_or_hot")
         }
+        if (version == 7 && thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE && !headroom.isNaN()) {
+            return v7(thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE, headroom, prevLaneEveryNth)
+        }
         if (thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) {
             return if (version >= 2) {
                 // opt-in variants (phone_lane_thermal_protocol_v4): v3 lane/2, v4 lane/2 or /5 by thermal headroom
@@ -69,5 +72,33 @@ object ThermalPolicy {
             return ThermalDecision(ThermalAction.RUN, 6.0, 3, "light")
         }
         return ThermalDecision(ThermalAction.RUN, 8.0, 3, "none")
+    }
+
+    /** v7 band (phone_lane_release_protocol_v1, from the A73 headroom logged under SEVERE: 0.78-1.09). */
+    const val V7_LO = 0.90f
+    const val V7_HI = 0.95f
+    /** headroom at or above this: back the detector off as well (2.0 FPS, lane/5). */
+    const val V7_BACKOFF = 1.0f
+    private const val V7_DEADBAND = 0.003f
+
+    /**
+     * v7: at MODERATE / SEVERE with a valid headroom, lane spacing follows headroom continuously:
+     * < LO lane/2, LO..HI split in thirds -> lane/3, /4, /5, >= HI lane/5, >= BACKOFF 2.0 FPS lane/5.
+     * FPS cap 5.0 at MODERATE, 2.5 at SEVERE. Within DEADBAND of a level boundary the previous spacing is kept.
+     * NaN headroom falls back to v2 (handled by the caller); STOP rules are checked before this.
+     */
+    private fun v7(severe: Boolean, h: Float, prevNth: Int): ThermalDecision {
+        if (h >= V7_BACKOFF) return ThermalDecision(ThermalAction.RUN, 2.0, 5, "v7_backoff")
+        fun level(x: Float): Int {
+            if (x < V7_LO) return 2
+            if (x >= V7_HI) return 5
+            val step = (V7_HI - V7_LO) / 3f
+            return (3 + ((x - V7_LO) / step).toInt()).coerceAtMost(5)
+        }
+        val target = level(h)
+        val nth = if (prevNth in 2..5 && target != prevNth &&
+            (level(h - V7_DEADBAND) == prevNth || level(h + V7_DEADBAND) == prevNth)
+        ) prevNth else target
+        return ThermalDecision(ThermalAction.RUN, if (severe) 2.5 else 5.0, nth, if (severe) "v7_severe" else "v7_moderate")
     }
 }

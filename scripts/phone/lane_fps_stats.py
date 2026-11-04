@@ -78,6 +78,61 @@ def stats(run: Path) -> dict:
         "pause_gaps_s": sum(gaps),
         "ap_c_max": max(ap) if ap else None, "skin_c_max": max(skin) if skin else None,
         "lane_events": len(lane_events(run)),
+        **_release_extras(run, m, host, t0, len(lane)),
+    }
+
+
+# phone_lane_release_protocol_v1 (A3): per-stage columns + energy; absent columns (older runs) give empty dicts / None
+STAGE_COLS = ("video_convert_ms", "frame_ms", "tracker_ms", "lane_copy_ms", "lane_queue_ms", "lane_pre_ms", "lane_infer_ms",
+              "lane_decode_ms", "mark_ms", "lane_events_ms", "det_ms", "total_ms")
+
+
+def lane_results_per_minute(m: list[dict], t0: int, n_min: int) -> list[float]:
+    """Distinct lane results per minute of their source frame (lane_seq / lane_src_t_ns)."""
+    seen: dict[str, int] = {}
+    for r in m:
+        if r.get("lane_seq") and r["lane_seq"] not in seen:
+            seen[r["lane_seq"]] = int(r.get("lane_src_t_ns") or r["t_ns"])
+    pm = [0] * n_min
+    for t in seen.values():
+        k = (t - t0) // 60_000_000_000
+        if 0 <= k < n_min:
+            pm[k] += 1
+    return [c / 60.0 for c in pm]
+
+
+def _release_extras(run: Path, m: list[dict], host: list[dict], t0: int, n_lane: int) -> dict:
+    stages = {}
+    for c in STAGE_COLS:
+        xs = [float(r[c]) for r in m if r.get(c) not in (None, "")]
+        # lane-thread stages repeat the latest value on every frame: count each lane result once
+        if c.startswith("lane_") and c != "lane_events_ms" and "lane_seq" in m[0]:
+            last, xs = None, []
+            for r in m:
+                if r.get(c) not in (None, "") and r["lane_seq"] != last:
+                    xs.append(float(r[c]))
+                    last = r["lane_seq"]
+        if xs:
+            stages[c] = {"p50": _pct(xs, 0.5), "p95": _pct(xs, 0.95)}
+    th = _rows(run / "thermal.csv") if (run / "thermal.csv").exists() else []
+    pw = [float(r["power_mw"]) for r in th if r.get("power_mw")]
+    span_s = (int(m[-1]["t_ns"]) - t0) / 1e9
+    energy_mj = statistics.mean(pw) * span_s if pw else None
+    first = {}
+    er0 = None
+    for h in host:
+        if h.get("thermal_status") in (None, "") or not h.get("elapsed_realtime_ns"):
+            continue
+        er0 = er0 or int(h["elapsed_realtime_ns"])
+        for name in ("MODERATE", "SEVERE", "CRITICAL"):
+            if name not in first and int(h["thermal_status"]) >= {"MODERATE": 2, "SEVERE": 3, "CRITICAL": 4}[name]:
+                first[name] = (int(h["elapsed_realtime_ns"]) - er0) / 1e9
+    return {
+        "stages_ms": stages,
+        "power_mw_mean": statistics.mean(pw) if pw else None,
+        "mj_per_frame": energy_mj / len(m) if energy_mj else None,
+        "mj_per_lane": energy_mj / n_lane if energy_mj and n_lane else None,
+        "first_status_s": first,
     }
 
 

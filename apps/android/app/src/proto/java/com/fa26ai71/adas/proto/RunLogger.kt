@@ -32,12 +32,13 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         metrics.println(
             "t_ns,frame_id,det_ms,lane_ms,total_ms,speed_mps,range_m,state,ttc_s,vt_label,vt_conf,vt_ms," +
                 "mark_left,mark_right,margin_left_m,margin_right_m,lane_state,lane_event,mark_ms,lane_events_ms," +
-                "video_ms,lane_seq,lane_src_t_ns,lane_age_ms,lane_every_nth,lane_model,dropped_frames",
+                "video_ms,lane_seq,lane_src_t_ns,lane_age_ms,lane_every_nth,lane_model,dropped_frames," +
+                PerfStages.csvHeader(),
         )
         events = File(dir, "events.csv").printWriter()
         events.println("t_ns,kind,detail")
         thermal = File(dir, "thermal.csv").printWriter()
-        thermal.println("t_ns,thermal_status,battery_temp_c,battery_level,fps_cap,headroom,lane_every_nth")
+        thermal.println("t_ns,thermal_status,battery_temp_c,battery_level,fps_cap,headroom,lane_every_nth,current_ua,voltage_mv,power_mw")
     }
 
     @Synchronized fun metric(row: String) { metrics.println(row); metrics.flush() }
@@ -45,9 +46,18 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         events.println(listOf(tNs.toString(), kind, detail.replace(",", ";")).joinToString(","))
         events.flush()
     }
-    @Synchronized fun thermalRow(tNs: Long, status: String, tempC: Float, level: Int, fpsCap: Double, headroom: Float, laneNth: Int) {
-        thermal.println(listOf(tNs, status, "%.1f".format(tempC), level, "%.1f".format(fpsCap), "%.3f".format(headroom), laneNth)
-            .joinToString(","))
+    /** [currentUa] BatteryManager CURRENT_NOW as reported (sign/unit device-specific); power_mw = |µA| × mV / 1e6. */
+    @Synchronized fun thermalRow(
+        tNs: Long, status: String, tempC: Float, level: Int, fpsCap: Double, headroom: Float, laneNth: Int,
+        currentUa: Int? = null, voltageMv: Int? = null,
+    ) {
+        val powerMw = if (currentUa != null && voltageMv != null && voltageMv > 0) {
+            "%.1f".format(java.util.Locale.US, kotlin.math.abs(currentUa.toLong()) * voltageMv / 1e6)
+        } else {
+            ""
+        }
+        thermal.println(listOf(tNs, status, "%.1f".format(tempC), level, "%.1f".format(fpsCap), "%.3f".format(headroom), laneNth,
+            currentUa ?: "", voltageMv ?: "", powerMw).joinToString(","))
         thermal.flush()
     }
 

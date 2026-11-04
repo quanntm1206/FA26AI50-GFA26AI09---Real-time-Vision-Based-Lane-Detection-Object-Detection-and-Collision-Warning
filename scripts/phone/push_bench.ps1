@@ -14,7 +14,7 @@ param(
     [string]$Clip = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_10min.mp4",
     [string[]]$StreamConfigs = @(),     # "<variant>:<gpu|cpu>" or "deployed"
     [int]$StreamS = 600,
-    [ValidateSet("app", "app_v1", "app_v2", "app_v3", "app_v4", "app_v5", "app_v6", "uncapped")] [string]$ThermalPolicy = "uncapped",   # uncapped = lift the app FPS caps (capability); app = the app's own policy
+    [ValidateSet("app", "app_v1", "app_v2", "app_v3", "app_v4", "app_v5", "app_v6", "app_v7", "uncapped")] [string]$ThermalPolicy = "uncapped",   # uncapped = lift the app FPS caps (capability); app = the app's own policy
     [int]$CoolMaxMin = 30,
     [string]$ParityVariant = "544x960_int8",
     [ValidateSet("on", "off")] [string]$Lane = "on",
@@ -23,6 +23,11 @@ param(
     [string]$LaneModel = "clrnet800",
     [string]$LaneThreads = "default",
     [ValidateSet("on", "off")] [string]$LaneSpin = "on",
+    [ValidateSet("direct", "jpeg")] [string]$YuvPath = "direct",
+    [int]$YuvCompare = 0,   # first N frames: log direct vs JPEG conversion diff (yuv_compare.csv)   # replay frame conversion (phone_lane_release_protocol_v1 A4)
+    [double]$CoolSkinC = 36.0,   # release protocol v1: 33
+    [int]$CoolHeadroomStableS = 0,   # release protocol v1: 300 (thermal NONE + SKIN held this long)
+    [string]$ApkPath = "",   # install this APK before the stream stage (baseline = old release build)
     [string]$Tag = "",
     [int]$MaxAttempts = 3,             # 1 = official attempt1 only (phone_lane_fps_protocol_v1 amendment 3)
     [string[]]$LaneModels = @(),       # -Stage lane: lane_model values (LaneVariants)
@@ -185,6 +190,7 @@ if ($Stage -eq "lane") {   # phone_lane_fps_protocol_v1: per lane variant one ac
 
 if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, one run per config, 5 min cool-down
     $Out = Join-Path $Out "stream"
+    if ($ApkPath) { Adb @("install", "-r", $ApkPath) | Out-Null; Write-Output "installed $ApkPath" }
     $clipName = Split-Path $Clip -Leaf
     # pwsh -File passes "a","b" as one string: split on commas and strip quotes
     $StreamConfigs = @(($StreamConfigs -join ",").Split(",") | ForEach-Object { $_.Trim().Trim('"') } | Where-Object { $_ })
@@ -202,13 +208,13 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
             $ts = [int]((@(& $adb shell "dumpsys thermalservice | grep -m1 'Thermal Status:'")[0] -replace '\D', '').Trim())
             $bt = [int]((@(& $adb shell "dumpsys battery | grep -m1 '^  temperature:'")[0] -replace '\D', '').Trim()) / 10.0
             $sk = [double]((@(& $adb shell "dumpsys thermalservice | grep -m1 'mName=SKIN'")[0] -replace '.*mValue=([0-9.]+).*', '$1'))
-            $okCount = if ($ts -eq 0 -and $sk -le 36.0) { $okCount + 1 } else { 0 }
-            if ($okCount -ge 2) { break }
+            $okCount = if ($ts -eq 0 -and $sk -le $CoolSkinC) { $okCount + 1 } else { 0 }
+            if ($okCount -ge [math]::Max(2, [math]::Ceiling($CoolHeadroomStableS / 30) + 1)) { break }
             if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { Write-Output "  cool-down timeout (thermal $ts, skin $sk C, battery $bt C), running anyway"; break }
             Start-Sleep -Seconds 30
         }
         $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS", "--es", "thermal_policy", $ThermalPolicy, "--es", "lane", $Lane,
-            "--es", "lane_mode", $LaneMode, "--es", "lane_model", $LaneModel, "--es", "lane_threads", $LaneThreads, "--es", "lane_spin", $LaneSpin)
+            "--es", "lane_mode", $LaneMode, "--es", "lane_model", $LaneModel, "--es", "lane_threads", $LaneThreads, "--es", "lane_spin", $LaneSpin, "--es", "yuv_path", $YuvPath, "--ei", "yuv_compare", "$YuvCompare")
         if ($cfg -ne "deployed") {
             $v, $b = $cfg.Split(":")
             $extra += @("--es", "det_model", "yolo11n_tflite_544x960", "--es", "det_variant", $v, "--es", "det_backend", $b, "--es", "gpu_opts", "tuned")

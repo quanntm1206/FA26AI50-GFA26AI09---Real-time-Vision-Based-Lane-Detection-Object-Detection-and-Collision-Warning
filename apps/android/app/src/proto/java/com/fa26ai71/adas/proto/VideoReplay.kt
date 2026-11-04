@@ -26,6 +26,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 class VideoReplay(
     private val context: Context,
     private val uri: Uri,
+    /** true = YuvToArgb direct (default); false = old NV21 -> JPEG q90 -> decode path (headless yuv_path=jpeg). */
+    private val directYuv: Boolean = true,
+    /** Restart from the first frame at end of clip (headless runs longer than the clip); pts keep increasing. */
+    private val loop: Boolean = false,
+    /** First N delivered frames: also run the JPEG path and append per-channel mean |diff| to [compareOut] (no pixels saved). */
+    private val compareFrames: Int = 0,
+    private val compareOut: java.io.File? = null,
     private val onFrame: (Bitmap, Long, Long) -> Unit, // bitmap, tNs wall, videoMs
 ) {
     private val running = AtomicBoolean(false)
@@ -85,6 +92,10 @@ class VideoReplay(
             val startWall = System.nanoTime()
             var startPtsUs = -1L
             var decodedFrames = 0
+            var ptsOffsetUs = 0L
+            var lastInPtsUs = 0L
+            var inFrameUs = 33_333L
+            var loopLenUs = 0L
 
             while (running.get()) {
                 if (!inDone) {
@@ -92,13 +103,22 @@ class VideoReplay(
                     if (inIndex >= 0) {
                         val buf = dec.getInputBuffer(inIndex)!!
                         val sample = extractor.readSampleData(buf, 0)
-                        if (sample < 0) {
+                        if (sample < 0 && loop && lastInPtsUs > 0) {
+                            // wrap: next input continues one frame after the last pts
+                            if (loopLenUs == 0L) loopLenUs = lastInPtsUs - ptsOffsetUs + inFrameUs
+                            ptsOffsetUs = lastInPtsUs + inFrameUs
+                            extractor.seekTo(0, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+                            dec.queueInputBuffer(inIndex, 0, 0, lastInPtsUs, 0)
+                            Log.i("AdasProto", "replay: loop, pts offset ${ptsOffsetUs / 1000} ms")
+                        } else if (sample < 0) {
                             dec.queueInputBuffer(
                                 inIndex, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM,
                             )
                             inDone = true
                         } else {
-                            val pts = extractor.sampleTime
+                            val pts = extractor.sampleTime + ptsOffsetUs
+                            if (pts > lastInPtsUs) inFrameUs = (pts - lastInPtsUs).coerceIn(1_000L, 200_000L).takeIf { lastInPtsUs > 0 } ?: inFrameUs
+                            lastInPtsUs = pts
                             dec.queueInputBuffer(inIndex, 0, sample, pts, 0)
                             extractor.advance()
                         }
@@ -126,14 +146,15 @@ class VideoReplay(
                                     } catch (_: InterruptedException) {
                                     }
                                 }
-                                val videoMs = (ptsUs - startPtsUs) / 1000L
+                                // looped clip: video time (GPS lookup) wraps, pacing keeps the continuous pts
+                                val videoMs = (if (loopLenUs > 0) (ptsUs - startPtsUs) % loopLenUs else ptsUs - startPtsUs) / 1000L
                                 val deliver = VideoReplayPace.shouldDeliverFrame(busy.get())
                                 if (deliver) {
                                     var image: Image? = null
                                     try {
                                         image = dec.getOutputImage(outIndex)
                                         if (image != null) {
-                                            val bmp = yuvToBitmap(image)
+                                            val bmp = PerfStages.time("video_convert") { yuvToBitmap(image) }
                                             if (bmp != null) {
                                                 if (VideoReplayPace.shouldLogDecodedFrame(decodedFrames)) {
                                                     Log.i(
@@ -216,7 +237,69 @@ class VideoReplay(
         }
     }
 
+    private var yBuf = ByteArray(0)
+    private var uBuf = ByteArray(0)
+    private var vBuf = ByteArray(0)
+    private var argbBuf = IntArray(0)
+
+    private fun planeBytes(buf: java.nio.ByteBuffer, old: ByteArray): ByteArray {
+        val n = buf.remaining()
+        val dst = if (old.size == n) old else ByteArray(n)
+        buf.get(dst)
+        return dst
+    }
+
+    private var compared = 0
+
     private fun yuvToBitmap(image: Image): Bitmap? {
+        val out = if (directYuv) yuvToBitmapDirect(image) else yuvToBitmapJpeg(image)
+        if (out != null && compared < compareFrames && compareOut != null) {
+            compared++
+            // the plane buffers were consumed: rewind them for the second conversion
+            image.planes.forEach { it.buffer.rewind() }
+            val other = if (directYuv) yuvToBitmapJpeg(image) else yuvToBitmapDirect(image)
+            if (other != null && other.width == out.width && other.height == out.height) {
+                val n = out.width * out.height
+                val a = IntArray(n).also { out.getPixels(it, 0, out.width, 0, 0, out.width, out.height) }
+                val b = IntArray(n).also { other.getPixels(it, 0, other.width, 0, 0, other.width, other.height) }
+                var r = 0L; var g = 0L; var bl = 0L; var mx = 0
+                for (i in 0 until n) {
+                    val dr = kotlin.math.abs(((a[i] shr 16) and 0xff) - ((b[i] shr 16) and 0xff))
+                    val dg = kotlin.math.abs(((a[i] shr 8) and 0xff) - ((b[i] shr 8) and 0xff))
+                    val db = kotlin.math.abs((a[i] and 0xff) - (b[i] and 0xff))
+                    r += dr; g += dg; bl += db; mx = maxOf(mx, dr, dg, db)
+                }
+                if (!compareOut.exists()) compareOut.writeText("frame,mad_r,mad_g,mad_b,max_abs\n")
+                compareOut.appendText("%d,%.3f,%.3f,%.3f,%d\n".format(java.util.Locale.US, compared, r.toDouble() / n, g.toDouble() / n, bl.toDouble() / n, mx))
+                other.recycle()
+            }
+        }
+        return out
+    }
+
+    private fun yuvToBitmapDirect(image: Image): Bitmap? {
+        return try {
+            val crop = image.cropRect
+            val p = image.planes
+            yBuf = planeBytes(p[0].buffer, yBuf)
+            uBuf = planeBytes(p[1].buffer, uBuf)
+            vBuf = planeBytes(p[2].buffer, vBuf)
+            val w = crop.width()
+            val h = crop.height()
+            if (argbBuf.size != w * h) argbBuf = IntArray(w * h)
+            YuvToArgb.convert(
+                yBuf, p[0].rowStride, p[0].pixelStride, uBuf, p[1].rowStride, p[1].pixelStride,
+                vBuf, p[2].rowStride, p[2].pixelStride, crop.left, crop.top, w, h, argbBuf,
+            )
+            // new Bitmap per frame: the frame may still be referenced downstream after onFrame returns
+            Bitmap.createBitmap(argbBuf, w, h, Bitmap.Config.ARGB_8888)
+        } catch (t: Throwable) {
+            Log.e("AdasProto", "replay: yuvToBitmapDirect", t)
+            null
+        }
+    }
+
+    private fun yuvToBitmapJpeg(image: Image): Bitmap? {
         return try {
             val crop = image.cropRect
             val yPlane = image.planes[0]
