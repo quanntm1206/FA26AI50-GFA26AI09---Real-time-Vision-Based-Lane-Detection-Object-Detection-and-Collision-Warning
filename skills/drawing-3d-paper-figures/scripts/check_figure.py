@@ -137,6 +137,8 @@ def main():
         if t["role"] in ("symbol", "inside", "title", "caption"):
             continue
         for b in lay["blocks"]:
+            if str(b["tag"]).startswith("face:"):
+                continue
             if overlap(t["bbox"], b["bbox"], tol=1.0):
                 bad.append(f"'{t['s'][:18]}' on {b['tag']}")
     for t in texts:
@@ -167,6 +169,14 @@ def main():
         rec("no_occlusion", "PASS" if not occl and not hidden else "FAIL",
             ("icons overlap: " + ", ".join(occl[:5]) if occl else "") +
             (f"; {hidden} arrow heads under more than one icon" if hidden else "") or "icons do not hide each other")
+    # labels written inside boxes must fit inside a box
+    blocks_bb = [b["bbox"] for b in lay["blocks"]]
+    for t in texts:
+        if t["role"] != "inside":
+            continue
+        x0, y0, x1, y1 = t["bbox"]
+        if not any(b[0] - 1 <= x0 and x1 <= b[2] + 1 and b[1] - 1 <= y0 and y1 <= b[3] + 1 for b in blocks_bb):
+            bad.append(f"'{t['s'][:18]}' overflows its box (widen the box or add a line break)")
     rec("no_overlaps", "PASS" if not bad else "FAIL", "; ".join(bad[:8]) or "no text collisions")
 
     # 5. outside canvas

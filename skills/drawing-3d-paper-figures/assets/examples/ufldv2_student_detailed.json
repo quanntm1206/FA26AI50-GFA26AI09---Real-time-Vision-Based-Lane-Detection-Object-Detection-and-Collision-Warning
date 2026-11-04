@@ -1,0 +1,492 @@
+{
+ "type": "arch",
+ "venue": "cvpr-full",
+ "family": "sans",
+ "font_size": 7,
+ "nodes": [
+  {
+   "id": "img",
+   "shape": "slab",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    3.0,
+    2.3,
+    0.08
+   ],
+   "texture": {
+    "type": "road",
+    "seed": 2
+   },
+   "kind": "input",
+   "label": "Input $I$",
+   "sublabel": "3×320×800",
+   "label_pos": "below"
+  },
+  {
+   "id": "C3",
+   "shape": "slab",
+   "pos": [
+    0.25,
+    1.9
+   ],
+   "size": [
+    2.6,
+    1.9,
+    0.14
+   ],
+   "texture": {
+    "type": "heatmap",
+    "seed": 3
+   },
+   "kind": "backbone",
+   "label": "$C_3$",
+   "sublabel": "128×40×100",
+   "label_pos": "left"
+  },
+  {
+   "id": "C4",
+   "shape": "slab",
+   "pos": [
+    0.5,
+    3.35
+   ],
+   "size": [
+    2.1,
+    1.5,
+    0.14
+   ],
+   "texture": {
+    "type": "heatmap",
+    "seed": 4
+   },
+   "kind": "backbone",
+   "label": "$C_4$",
+   "sublabel": "256×20×50",
+   "label_pos": "left"
+  },
+  {
+   "id": "C5",
+   "shape": "slab",
+   "pos": [
+    0.75,
+    4.6
+   ],
+   "size": [
+    1.6,
+    1.1,
+    0.14
+   ],
+   "texture": {
+    "type": "heatmap",
+    "seed": 5
+   },
+   "kind": "backbone",
+   "label": "$C_5$",
+   "sublabel": "512×10×25",
+   "label_pos": "left"
+  },
+  {
+   "id": "head",
+   "shape": "box",
+   "pos": [
+    4.78,
+    4.45
+   ],
+   "size": [
+    2.0,
+    0.8
+   ],
+   "kind": "head",
+   "label": "Row-anchor\nhead"
+  },
+  {
+   "id": "lanes",
+   "shape": "slab",
+   "pos": [
+    3.9,
+    0.0
+   ],
+   "size": [
+    2.6,
+    2.0,
+    0.08
+   ],
+   "texture": {
+    "type": "road",
+    "seed": 2,
+    "overlays": [
+     "lanes"
+    ]
+   },
+   "kind": "output",
+   "label": "Lane predictions",
+   "label_pos": "below"
+  },
+  {
+   "id": "F5",
+   "shape": "cuboid",
+   "pos": [
+    9.0,
+    2.5
+   ],
+   "size": [
+    0.45,
+    1.3,
+    0.9
+   ],
+   "kind": "backbone",
+   "texture": {
+    "type": "heatmap",
+    "seed": 21
+   },
+   "label": "$\\mathbf{F}_5$",
+   "sublabel": "512×10×25",
+   "label_pos": "above",
+   "texture_face": "front"
+  },
+  {
+   "id": "conv",
+   "shape": "cuboid",
+   "pos": [
+    10.5,
+    2.65
+   ],
+   "size": [
+    0.12,
+    1.0,
+    0.7
+   ],
+   "kind": "head",
+   "label": "Conv 1×1",
+   "sublabel": "8×10×25",
+   "label_pos": "below"
+  },
+  {
+   "id": "flat",
+   "shape": "cuboid",
+   "pos": [
+    11.75,
+    2.2
+   ],
+   "size": [
+    0.1,
+    1.9,
+    0.1
+   ],
+   "kind": "neutral",
+   "label": "$\\mathbf{f}$",
+   "sublabel": "2000",
+   "label_pos": "below"
+  },
+  {
+   "id": "fc",
+   "shape": "cuboid",
+   "pos": [
+    12.65,
+    2.2
+   ],
+   "size": [
+    0.1,
+    1.9,
+    0.1
+   ],
+   "kind": "neutral",
+   "label": "$\\mathbf{h}$",
+   "sublabel": "2048",
+   "label_pos": "below"
+  },
+  {
+   "id": "loc",
+   "shape": "cuboid",
+   "pos": [
+    14.6,
+    2.85
+   ],
+   "size": [
+    0.55,
+    1.2,
+    0.9
+   ],
+   "kind": "ours",
+   "grid": [
+    4,
+    9,
+    10
+   ],
+   "label": "$P^{loc}$",
+   "sublabel": "100×72×4",
+   "label_pos": "right"
+  },
+  {
+   "id": "ext",
+   "shape": "cuboid",
+   "pos": [
+    14.6,
+    0.95
+   ],
+   "size": [
+    0.25,
+    1.0,
+    0.3
+   ],
+   "kind": "ours",
+   "grid": [
+    2,
+    6,
+    1
+   ],
+   "label": "$P^{ext}$",
+   "sublabel": "2×72×4",
+   "label_pos": "right"
+  },
+  {
+   "id": "teacher",
+   "shape": "box",
+   "pos": [
+    17.45,
+    3.75
+   ],
+   "size": [
+    3.1,
+    0.8
+   ],
+   "kind": "neutral",
+   "label": "Teacher CLRNet\n(frozen)"
+  },
+  {
+   "id": "kl",
+   "shape": "box",
+   "pos": [
+    17.45,
+    1.7
+   ],
+   "size": [
+    3.1,
+    0.6
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#D62728",
+   "dashed": true,
+   "label": "KL loss $\\mathcal{L}_{KD}$"
+  }
+ ],
+ "edges": [
+  {
+   "from": "img",
+   "to": "C3"
+  },
+  {
+   "from": "C3",
+   "to": "C4"
+  },
+  {
+   "from": "C4",
+   "to": "C5"
+  },
+  {
+   "from": "C5",
+   "to": "head",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "label": "$\\mathbf{F}_5$"
+  },
+  {
+   "from": "head",
+   "to": "lanes",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "F5",
+   "to": "conv",
+   "color": "#D9915B",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "conv",
+   "to": "flat",
+   "color": "#D9915B",
+   "label": "Flatten",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "flat",
+   "to": "fc",
+   "color": "#D9915B",
+   "label": "FC",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "fc",
+   "to": "loc",
+   "color": "#D9915B",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "frac": 0.3,
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "fc",
+   "to": "ext",
+   "color": "#D9915B",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "frac": 0.3,
+   "from_anchor": "right",
+   "to_anchor": "left"
+  }
+ ],
+ "arrows": [
+  {
+   "pts": [
+    [
+     19.0,
+     5.95
+    ],
+    [
+     19.0,
+     4.62
+    ]
+   ],
+   "color": "#444444"
+  },
+  {
+   "pts": [
+    [
+     19.0,
+     3.75
+    ],
+    [
+     19.0,
+     2.35
+    ]
+   ],
+   "color": "#D62728",
+   "ls": "--"
+  },
+  {
+   "pts": [
+    [
+     15.3,
+     2.75
+    ],
+    [
+     17.4,
+     2.0
+    ]
+   ],
+   "color": "#D62728",
+   "ls": "--",
+   "rad": 0.25
+  }
+ ],
+ "texts": [
+  {
+   "x": 13.8,
+   "y": 3.9,
+   "text": "FC, reshape",
+   "size": 6,
+   "ha": "center",
+   "color": "#D9915B"
+  },
+  {
+   "x": 13.8,
+   "y": 1.75,
+   "text": "FC",
+   "size": 6,
+   "ha": "center",
+   "color": "#D9915B"
+  },
+  {
+   "x": 5.6,
+   "y": 2.6,
+   "text": "soft-argmax\ndecode",
+   "size": 6,
+   "ha": "right"
+  },
+  {
+   "x": 19.15,
+   "y": 5.85,
+   "text": "$I$",
+   "ha": "left"
+  },
+  {
+   "x": 19.15,
+   "y": 3.0,
+   "text": "$\\tilde{P}^{loc}_{T}$ (soft, $\\tau$)",
+   "size": 6,
+   "ha": "left",
+   "color": "#D62728",
+   "halo": true
+  },
+  {
+   "x": 19.0,
+   "y": -0.45,
+   "text": "$\\mathcal{L}=\\mathcal{L}_{cls}+\\alpha\\mathcal{L}_{ext}+\\lambda\\mathcal{L}_{KD}$",
+   "size": 6.5,
+   "ha": "center"
+  },
+  {
+   "x": 12.55,
+   "y": -0.55,
+   "text": "72 row anchors $\\times$ 100 cells $\\times$ 4 lanes",
+   "size": 6,
+   "ha": "center",
+   "color": "#555555"
+  }
+ ],
+ "panels": [
+  {
+   "id": "a",
+   "caption": "(a) Student: ResNet-18 + row-anchor head",
+   "style": "dotted",
+   "color": "#7AA7D8",
+   "pad": 0.3,
+   "rect": [
+    -1.85,
+    -1.12,
+    8.3,
+    5.6
+   ]
+  },
+  {
+   "id": "b",
+   "rect": [
+    8.6,
+    -1.12,
+    16.75,
+    5.6
+   ],
+   "title": "Row-anchor head",
+   "caption": "(b) Row-anchor head (zoom)",
+   "color": "#E5A800",
+   "radius": 0.45
+  },
+  {
+   "id": "c",
+   "rect": [
+    17.1,
+    -1.12,
+    20.9,
+    5.6
+   ],
+   "caption": "(c) Distillation",
+   "style": "dotted",
+   "color": "#D62728"
+  }
+ ],
+ "zooms": [
+  {
+   "from": "head",
+   "to": "b"
+  }
+ ],
+ "op_legend": {}
+}

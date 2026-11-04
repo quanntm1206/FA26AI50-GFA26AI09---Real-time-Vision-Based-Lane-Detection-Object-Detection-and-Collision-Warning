@@ -24,7 +24,7 @@ def side(S, scale=0.225):
     return scale * math.sqrt(max(S, 1))
 
 
-def cuboid(cv, x, y, t, h, d, kind, tag=None, z=1.0, ls="-", alpha=1.0, texture=None):
+def cuboid(cv, x, y, t, h, d, kind, tag=None, z=1.0, ls="-", alpha=1.0, texture=None, texture_face=None):
     """Front face lower-left at (x, y). Returns anchor points for arrows and labels.
     texture: optional RGBA array mapped onto the side face (the large W x H face), e.g. a feature map."""
     c = style.color(kind)
@@ -38,7 +38,11 @@ def cuboid(cv, x, y, t, h, d, kind, tag=None, z=1.0, ls="-", alpha=1.0, texture=
     cv.poly(top, style.shade(c, style.LIGHT_TOP), ec, style.LINE_W, z, alpha, ls)
     cv.poly(right, style.shade(c, style.LIGHT_SIDE), ec, style.LINE_W, z, alpha, ls)
     if texture is not None:
-        cv.image(texture, (x + t, y), (dx, dy), (0, h), z=z + 0.001, alpha=0.9, outline=ec, lw=style.LINE_W)
+        face = texture_face or ("side" if dx >= t else "front")
+        if face == "front":
+            cv.image(texture, (x, y), (t, 0), (0, h), z=z + 0.001, alpha=0.9, outline=ec, lw=style.LINE_W)
+        else:
+            cv.image(texture, (x + t, y), (dx, dy), (0, h), z=z + 0.001, alpha=0.9, outline=ec, lw=style.LINE_W)
     return dict(
         on=(x + t / 2, y + h / 2),
         x=x, y=y, t=t, h=h, d=d, dx=dx, dy=dy,
@@ -88,6 +92,8 @@ def slab(cv, x, y, w, d, th, kind, texture=None, tag=None, z=1.0, ls="-", alpha=
         cv.image(texture, (x, y + th), (w, 0), (dx, dy), z=z + 0.001, outline=ec, lw=style.LINE_W)
     else:
         cv.poly(top, style.shade(c, 1.25), ec, style.LINE_W, z, alpha, ls)
+    if tag:   # invisible top face: lets check_figure.py verify that "on" labels stay on the slab
+        cv.poly(top, None, None, 0, z - 0.02, tag="face:" + tag)
     return dict(x=x, y=y, t=w, h=th, d=d, dx=dx, dy=dy,
                 left=(x + dx / 2, y + th + dy / 2), right=(x + w + dx / 2, y + th / 2 + dy / 2),
                 out=(x + w + dx, y + th + dy / 2), top=(x + w / 2 + dx / 2, y + th + dy / 2),

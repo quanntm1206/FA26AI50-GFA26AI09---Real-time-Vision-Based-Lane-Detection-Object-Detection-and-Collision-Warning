@@ -52,9 +52,9 @@ the renderer scales everything to the venue width, so only proportions matter.
 ### Shapes and textures (detailed figures)
 | `shape` | size | notes |
 |---|---|---|
-| `cuboid` (default) | `[thickness, height, depth]` or C/H/W | `"texture"` goes on the side (W x H) face; `"grid": [nx, ny, nz]` draws voxel cells (BEV grids) |
+| `cuboid` (default) | `[thickness, height, depth]` or C/H/W | `"texture"` on the larger visible face by default; force with `"texture_face": "front"` (C x H) or `"side"` (W x H); `"grid": [nx, ny, nz]` draws voxel cells (BEV grids) |
 | `slab` | `[width, depth, thickness]` or from H/W | flat plate lying on the ground (YOLOP / HybridNets / CLRNet feature map); texture on the top face |
-| `box` | `[w, h]` | rounded module box with the label inside; `"edge_color"`, `"dashed"` (loss boxes), `"depth"` (thin 3D edge), `"bold"` |
+| `box` | `[w, h]` | rounded module box with the label inside (use `\n` for two lines; `check_figure.py` FAILs if the text overflows the box); `"edge_color"`, `"dashed"` (loss boxes), `"depth"` (offset darker copy = extruded look; leave 0 for flat boxes), `"bold"` |
 | `image` | `[w, h]` | flat thumbnail with border (SAM / LaneATT style input or output) |
 | `tokens` | `[s]` + `"n"` | column of n squares (embeddings / queries) |
 | `op` | `"r"` | stand-alone operator circle, `"symbol"`: ⊗ ⊕ × σ ... (drawn with mathtext) |
@@ -80,6 +80,7 @@ detailed figures; rows and `align` still work for the rest.
 
 | `connector` | `"elbow"` with `"elbow": "hvh" / "vhv" / "hv" / "vh"` and `"frac"` (where the middle segment sits) |
 | `from_offset`, `to_offset` | `[dx, dy]` nudges of the end points |
+| `label_offset` | `[dx, dy]` shift of the edge label (useful where elbow branches fork) |
 
 ### free arrows / texts / panels / zooms (detailed figures)
 - `arrows`: `[{"pts": [[x, y], [x, y], ...], "color": "#D62728", "ls": "--", "rad": -0.3}]` - 2 points = (curved) arrow,
@@ -90,6 +91,16 @@ detailed figures; rows and `align` still work for the rest.
   `caption` get a caption band under the whole figure (`"band": false` for plain captions, `"band_color"`).
 - `zooms`: `[{"from": "node id", "to": "panel id", "color"}]` - dashed lines from the node to the inset panel.
 - `op_legend`: `{"⊕": "addition", "⊗": "multiplication"}` drawn top-left.
+- Panels built from `members` include the members' left/right/above/below labels; captions should fit the
+  panel width (keep them short: "(c) Distillation").
+
+### Placing things by hand
+Run `render_arch.py ... --grid` to get `<out>_grid.png` with a labelled 1-unit data-coordinate grid, then read
+positions for `pos`, `texts`, `arrows` and panel `rect` directly from it.
+
+### Math
+Labels use matplotlib mathtext: subscripts/superscripts, Greek, `\mathbf`, `\mathcal`, `\tilde`, `\hat`, `\times`,
+`\otimes`, `\oplus` work. `\mathbb` and LaTeX packages do not (no LaTeX is used); write "E" or words instead.
 
 ### groups / legend
 `groups`: dashed frame around members (labels included; members may be on different rows). `label_pos`: `top-left`, `top-right`, `bottom-left`,
