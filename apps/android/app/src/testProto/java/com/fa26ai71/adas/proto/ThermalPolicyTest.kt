@@ -43,6 +43,16 @@ class ThermalPolicyTest {
     }
 
     @Test
+    fun v3LaneEverySecondFrameAtSevereOnly() {
+        val sev = ThermalPolicy.decide(PowerManager.THERMAL_STATUS_SEVERE, 30f, 50, false, version = 3)
+        assertEquals(ThermalAction.RUN, sev.action)
+        assertEquals(2.5, sev.targetFps, 0.0)
+        assertEquals(2, sev.laneEveryNth)
+        assertEquals(5, ThermalPolicy.decide(PowerManager.THERMAL_STATUS_MODERATE, 30f, 50, false, version = 3).laneEveryNth)
+        assertEquals(ThermalAction.STOP, ThermalPolicy.decide(PowerManager.THERMAL_STATUS_CRITICAL, 30f, 50, false, version = 3).action)
+    }
+
+    @Test
     fun v2DegradesInsteadOfPausing() {
         val mod = ThermalPolicy.decide(PowerManager.THERMAL_STATUS_MODERATE, 30f, 50, false)
         assertEquals(ThermalAction.RUN, mod.action)

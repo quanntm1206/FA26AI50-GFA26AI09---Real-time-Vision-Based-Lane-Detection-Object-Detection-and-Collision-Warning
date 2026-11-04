@@ -32,7 +32,8 @@ object ThermalPolicy {
         }
         if (thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE) {
             return if (version >= 2) {
-                ThermalDecision(ThermalAction.RUN, 2.5, 5, "severe_degraded")
+                // v3 (opt-in, phone_thermal_policy_protocol_v3): lane every 2nd frame at SEVERE
+                ThermalDecision(ThermalAction.RUN, 2.5, if (version >= 3) 2 else 5, "severe_degraded")
             } else {
                 ThermalDecision(ThermalAction.PAUSE_INFERENCE, 0.0, Int.MAX_VALUE, "severe")
             }
