@@ -4,7 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Rect
 import android.util.Log
 import com.fa26ai71.adas.inference.UfldLaneRuntime
-import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import com.fa26ai71.adas.marking.LaneRuntime
 import com.fa26ai71.adas.marking.MarkingFrame
 import com.fa26ai71.adas.marking.MarkingRuntime
 import com.fa26ai71.adas.teach.CropSpec
@@ -53,7 +53,7 @@ data class LaneSnapshot(
 class AdasPipeline(
     private val yolo: ObjectDetector?,
     private var ufldRuntime: UfldLaneRuntime?,
-    private var clrnetRuntime: ClrnetLaneRuntime?,
+    private var clrnetRuntime: LaneRuntime?,
     private val sizePrior: RangeSizePrior,
     private val safeGap: SafeGapRule,
     private val bumperOffsetM: Double,
@@ -109,7 +109,7 @@ class AdasPipeline(
         vtVoter = voter
         voter?.reset()
     }
-    fun setLaneRuntimes(ufld: UfldLaneRuntime?, clrnet: ClrnetLaneRuntime?) {
+    fun setLaneRuntimes(ufld: UfldLaneRuntime?, clrnet: LaneRuntime?) {
         ufldRuntime = ufld
         clrnetRuntime = clrnet
     }
@@ -356,7 +356,7 @@ class AdasPipeline(
         var lanes: List<List<Pair<Float, Float>>> = emptyList()
         val lt0 = System.nanoTime()
         if (useClr) {
-            activeLaneModel = "CLRNet"
+            activeLaneModel = if (clrnetRuntime is com.fa26ai71.adas.marking.ClrnetLaneRuntime) "CLRNet" else "UFLDv2s"
             lanes = clrnetRuntime!!.run(bitmap, rect).map { ln ->
                 ln.map { p -> p.x.toFloat() to p.y.toFloat() }
             }
@@ -365,7 +365,7 @@ class AdasPipeline(
             val res = ufldRuntime!!.run(bitmap, rect, 0)
             lanes = res.lanes.map { ln -> ln.map { p -> p.x.toFloat() to p.y.toFloat() } }
         } else if (clrnetRuntime != null) {
-            activeLaneModel = "CLRNet"
+            activeLaneModel = if (clrnetRuntime is com.fa26ai71.adas.marking.ClrnetLaneRuntime) "CLRNet" else "UFLDv2s"
             lanes = clrnetRuntime!!.run(bitmap, rect).map { ln ->
                 ln.map { p -> p.x.toFloat() to p.y.toFloat() }
             }
@@ -373,7 +373,7 @@ class AdasPipeline(
             activeLaneModel = "none"
         }
         val laneMs = (System.nanoTime() - lt0) / 1e6
-        clrnetRuntime?.takeIf { activeLaneModel == "CLRNet" }?.let {
+        clrnetRuntime?.takeIf { activeLaneModel == "CLRNet" || activeLaneModel == "UFLDv2s" }?.let {
             PerfStages.record("lane_pre", it.lastPreMs)
             PerfStages.record("lane_infer", it.lastInferMs)
             PerfStages.record("lane_decode", it.lastDecodeMs)

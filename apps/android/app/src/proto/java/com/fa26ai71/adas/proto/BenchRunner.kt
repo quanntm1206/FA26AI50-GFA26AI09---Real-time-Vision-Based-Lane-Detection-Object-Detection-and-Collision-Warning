@@ -20,6 +20,7 @@ import com.fa26ai71.adas.inference.OnnxSessionFactory
 import com.fa26ai71.adas.inference.UfldDecodeMode
 import com.fa26ai71.adas.inference.UfldLaneRuntime
 import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import com.fa26ai71.adas.marking.LaneRuntime
 import com.fa26ai71.adas.marking.MarkingRuntime
 import com.fa26ai71.adas.teach.CropSpec
 import org.json.JSONArray
@@ -52,7 +53,7 @@ class BenchRunner(
     private var yolo: ObjectDetector? = null
     private var detBackendUsed: String? = null
     private var ufld: UfldLaneRuntime? = null
-    private var clrnet: ClrnetLaneRuntime? = null
+    private var clrnet: LaneRuntime? = null
     private var sizePrior: RangeSizePrior? = null
     private var vtClassifier: VehicleTypeClassifier? = null
     private var vtManifestText: String? = null
