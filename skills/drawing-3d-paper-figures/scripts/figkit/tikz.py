@@ -138,7 +138,8 @@ def emit(cv, path, width_in, extent, family="sans"):
                 body.append(rf"\fill[{col(it['color'])},even odd rule] {d};")
     family_cmd = r"\renewcommand{\familydefault}{\sfdefault}" if family == "sans" else ""
     head = [r"\documentclass[tikz,border=1pt]{standalone}", r"\usepackage[T1]{fontenc}",
-            r"\usepackage{lmodern}" if family == "serif" else r"\usepackage{helvet}", family_cmd,
+            (r"\IfFileExists{mathptmx.sty}{\usepackage{mathptmx}}{\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}}"
+             if family == "serif" else r"\IfFileExists{helvet.sty}{\usepackage{helvet}}{}"), family_cmd,
             r"\usepackage{graphicx}\usetikzlibrary{arrows.meta}", r"\begin{document}", r"\begin{tikzpicture}"]
     defs = [rf"\definecolor{{{v}}}{{HTML}}{{{k}}}" for k, v in colors.items()]
     with open(path, "w", encoding="utf-8") as f:

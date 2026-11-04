@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from figkit import export, style, tikz  # noqa: E402
 import render_arch  # noqa: E402
 import render_pipeline  # noqa: E402
+import render_scene  # noqa: E402
 
 
 def main():
@@ -30,7 +31,8 @@ def main():
     family = a.family or spec.get("family") or style.default_family(venue)
     width = spec.get("width_in") or style.VENUE_WIDTHS[venue]
     kind = spec.get("type") or ("pipeline" if "platforms" in spec else "arch")
-    cv = render_pipeline.build(spec) if kind == "pipeline" else render_arch.build(spec, width)
+    builders = {"pipeline": lambda: render_pipeline.build(spec), "scene": lambda: render_scene.build(spec, width)}
+    cv = builders.get(kind, lambda: render_arch.build(spec, width))()
     lay = export.render(cv, a.out, venue=venue, family=family, width_in=width)  # also gives the matplotlib version
     tex = tikz.emit(cv, a.out + ".tex", lay["width_in"], lay["extent"], family)
     print("saved", tex)
