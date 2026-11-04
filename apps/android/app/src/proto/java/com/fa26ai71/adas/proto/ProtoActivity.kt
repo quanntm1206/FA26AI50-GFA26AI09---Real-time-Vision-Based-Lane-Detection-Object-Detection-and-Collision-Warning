@@ -1152,7 +1152,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             lastInferAtMs = SystemClock.elapsedRealtime()
             laneFrameCounter++
             // headless lane=off: object-only FPS measurement (lane is measured separately)
-            val asyncLane = headless?.laneMode == "async"
+            // async lane = default (phone_thermal_policy_v2.md: T1-T3 PASS); headless lane_mode=sync keeps the old path
+            val asyncLane = (headless?.laneMode ?: "async") == "async"
             val runLane = !asyncLane && headless?.laneOff != true && laneFrameCounter % lastDecision.laneEveryNth == 0
             val profile = cameraProfileBase?.scaledToFrame(bitmap.width, bitmap.height)
             if (asyncLane) {
@@ -1520,7 +1521,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "app_v1" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
             i.getStringExtra("lane")?.trim() == "off",
             laneMode = i.getStringExtra("lane_mode")?.trim()?.ifEmpty { null }
-                ?.also { require(it == "sync" || it == "async") { "lane_mode $it" } } ?: "sync",
+                ?.also { require(it == "sync" || it == "async") { "lane_mode $it" } } ?: "async",
             laneModel = i.getStringExtra("lane_model")?.trim()?.ifEmpty { null }
                 ?.also { require(it in LaneVariants.ALL) { "lane_model $it" } } ?: "clrnet800",
             laneThreads = i.getStringExtra("lane_threads")?.trim()?.ifEmpty { null }
