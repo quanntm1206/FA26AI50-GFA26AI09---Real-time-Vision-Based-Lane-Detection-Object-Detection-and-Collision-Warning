@@ -69,6 +69,16 @@
         "Stream queue (in this order): sync clrnet800 default; async clrnet800 default; async clrnet800_int8 default; async clrnet640_int8 default; async clrnet640_split_gpu default; async clrnet800_int8 lane_threads=2; async clrnet800_int8 xnnpack4. G2 status known before streaming: clrnet640 fp32 app-path VAL F1 0.795347 < threshold 0.795368 (FAIL by 2e-5, kept as a reported variant only); clrnet640_split_gpu derives from clrnet640 fp32 and is reported, its G2 is taken as the clrnet640 fp32 value (no fp16 GPU replica of the full VAL on the PC).",
         "Additional reported metric: fps_pipeline over the first 2 minutes (before thermal throttling) next to the 10-min p50."
       ]
+    },
+    {
+      "date": "2026-11-04",
+      "before_numbers_of": "every stream statistic and the selection (only file listings, DONE markers and thermal_host.csv start rows were looked at)",
+      "reason": "push_bench.ps1 marks a stream complete only if inferred frames span >= 90 % of 600 s and otherwise re-runs it. Under amendment 2 every config reaches Android SEVERE (inference paused) and several never finish inferring, so the re-runs start warmer and are not comparable. All attempt1 runs have DONE (app ran the full 600 s) and started in the same state (thermal NONE, SKIN 35.5-35.7 C, AP 36.7-37.1 C).",
+      "items": [
+        "The official run of every config is its attempt1 (first run after the amendment-2 cool-down); later attempts are kept but not used.",
+        "fps_pipeline minutes are counted over the requested 600 s from the first inferred frame (a minute with no frames because of SEVERE counts as 0), not over the span of inferred frames; fps_10min = frames / 600 s is reported next to it.",
+        "No stream is re-run; the phone is not used again for timing in this study."
+      ]
     }
   ]
 }

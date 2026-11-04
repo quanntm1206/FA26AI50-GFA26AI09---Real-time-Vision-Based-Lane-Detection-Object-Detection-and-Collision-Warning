@@ -46,7 +46,7 @@ def main() -> None:
         same_sync = next((x for x in stats if f"_sync_{model}_default" in x), None)
         g3 = S.compare_events(a.runs / (same_sync or base), a.runs / k) if k != base else None
         g4 = s["det_ms_p50"] <= 1.10 * b["det_ms_p50"] and s["severe_s"] <= b["severe_s"]
-        streams[k] = {**{x: s[x] for x in ("headless", "frames", "fps_min_p50", "fps_min_p10", "fps_first_2min", "fps_per_minute",
+        streams[k] = {**{x: s[x] for x in ("headless", "frames", "fps_10min", "fps_min_p50", "fps_min_p10", "fps_first_2min", "fps_per_minute",
                                             "det_ms_p50", "det_ms_p95", "lane_ms_p50", "lane_ms_p95", "lane_age_ms_p50",
                                             "lane_age_ms_p95", "lane_results_per_s", "thermal_status_s", "severe_s",
                                             "pause_gaps_s", "ap_c_max", "skin_c_max", "lane_events")},

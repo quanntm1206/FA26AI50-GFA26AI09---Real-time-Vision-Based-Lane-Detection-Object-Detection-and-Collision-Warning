@@ -36,7 +36,10 @@ def stats(run: Path) -> dict:
     per_min: dict[int, int] = {}
     for x in t:
         per_min[(x - t0) // 60_000_000_000] = per_min.get((x - t0) // 60_000_000_000, 0) + 1
-    last = (t[-1] - t0) // 60_000_000_000
+    meta0 = json.loads((run / "run.json").read_text(encoding="utf-8"))
+    dur_s = int((meta0.get("settings", {}).get("headless") or {}).get("duration_s") or 0)
+    # amendment 3: minutes over the requested duration (SEVERE minutes without frames count as 0)
+    last = dur_s // 60 if dur_s else (t[-1] - t0) // 60_000_000_000
     fps_min = [per_min.get(k, 0) / 60.0 for k in range(last)]  # last partial minute dropped
     det = [float(r["det_ms"]) for r in m]
     lane = [float(r["lane_ms"]) for r in m if float(r["lane_ms"] or 0) > 0]
@@ -59,6 +62,7 @@ def stats(run: Path) -> dict:
         "frames": len(m),
         "span_s": (t[-1] - t0) / 1e9,
         "fps_overall": (len(m) - 1) / ((t[-1] - t0) / 1e9),
+        "fps_10min": len(m) / dur_s if dur_s else None,
         "fps_min_p50": statistics.median(fps_min) if fps_min else None,
         "fps_min_p10": _pct(fps_min, 0.10),
         "fps_per_minute": fps_min,
