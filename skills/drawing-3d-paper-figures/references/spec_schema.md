@@ -66,6 +66,10 @@ the renderer scales everything to the venue width, so only proportions matter.
 | `timeline` | `[s]` | `"n"` frame boxes, `"current"` index (drawn as the ego car), history blue / future grey |
 | `matrix` | `[w, h]` | attention / correlation heatmap (`texture` defaults to `{"type": "attention", "n": 12}`) |
 
+**Size order differs by shape**: cuboid `[thickness, height, depth]` (thickness = channels, drawn left-right),
+slab `[width, depth, thickness]` (a plate lying on the ground; `pos` is the lower-left of its front edge and the
+top face recedes up-right by about 0.75 x depth), box/image/matrix `[w, h]`. Use `--grid` to see footprints.
+
 Any cuboid or slab also takes `"slices": n` (n offset sheets behind it = multi-channel tensor, `"slice_step"`).
 Boxes take `"size": "auto"`: sized to the measured label (two-pass render).
 `"label_pos": "auto"` tries below/above/right/left and keeps the position with the fewest collisions.
@@ -78,7 +82,7 @@ Boxes take `"size": "auto"`: sized to the measured label (two-pass render).
 | `heatmap` | `seed`, `cmap` | random smooth blobs |
 | `boxes` | `n`, `color` | detection map |
 | `bev` / `bev_scene` | `cells`; `objects`, `lanes` | BEV grid / top-view scene with ego car, cars and lane lines |
-| `lidar` | `seed` | point cloud seen from above |
+| `lidar` | `seed`, `color`, `density` (1.0), `size` (point radius px, 2), `objects`, `object_color` | point cloud seen from above (raise `size` / `density` on small slabs) |
 | `attention` | `n`, `cmap` | attention matrix |
 | `image` | `path` | a real frame (preferred for input/output) |
 | `flat` | `color` | plain colour |
@@ -120,13 +124,20 @@ detailed figures; rows and `align` still work for the rest.
 
 ### layouts / brackets / frustums / repeat
 - `layouts`: `[{"type": "pyramid"|"row"|"column"|"grid", "members": [ids], "origin": [x, y], "gap": 0.3}]` sets
-  `pos` of members. `pyramid` stacks upwards, centred on the first member (`"center": 0` = left-aligned);
-  `row` (`"valign": "center"|"bottom"`), `column` goes downward from `origin` (`"halign"`), `grid` (`"cols"`).
+  `pos` of members (layouts run in list order). `origin` is the lower-left `pos` of the first member for `row`,
+  `pyramid` and `grid`; for `column` it is the top-left and members go downward. `pyramid` stacks upwards and
+  centres each member over the first (largest) one (`"center": 0` = left-aligned); `row` (`"valign":
+  "center"|"bottom"`), `column` (`"halign"`), `grid` (`"cols"`).
+  **Chaining**: `"right_of": "node id"` (any node placed earlier, e.g. the last member of a previous layout)
+  starts the layout `dx` (default 0.6) right of that node's visible right edge, so only the first layout needs
+  coordinates; `origin[1]` (or `dy` relative to the reference) still sets y.
   Combine with `"size": "auto"` boxes to build transformer blocks without coordinates.
 - `brackets`: `[{"members": [...] or "x0", "x1", "label", "color", "pad", "y"}]` - section brackets on one
-  common baseline under the figure (UniAD style). Brackets must not overlap in x.
+  common baseline under the figure (UniAD style). A bracket is widened to fit its label, and neighbouring
+  brackets that would overlap are split at their midpoint.
 - `frustums`: `[{"to": "slab id", "camera": [x, y] or "from": "node id", "color", "alpha"}]` - camera rays onto
-  a slab's top face (PETR / LSS).
+  a slab's top face (PETR / LSS). `"from": "cams"` puts the apex on top of that node (e.g. the camera ring),
+  which ties the frustum to the cameras; `camera` is a free point in data units.
 - panel `"repeat": "× 6"` writes the repetition count beside a filled panel (BEVFormer encoder).
 
 ### Placing things by hand
@@ -190,17 +201,21 @@ Decals (`label_side: "plane"`) are hidden by any taller icon standing in front (
 ```
 
 Isometric world: lanes across +x, driving direction -y (up-right on the page), metres along y are multiplied by
-`y_scale` so a 40 m scene stays compact (labels keep real metres).
+`y_scale` so a 40 m scene stays compact (labels keep real metres). **Lane 0 is the leftmost lane** (drawn at the
+far-left / upper side); lane i spans x = [i, i+1] x `lane_width`. The ego front bumper is at y = 0, so an object
+`dist` metres ahead is at y = -dist x `y_scale`. All `*_offset` values are **screen data units** (about 1 unit =
+1 m across the road; useful range 0.3-3); an explicit offset is strongly preferred and is abandoned only when it
+would collide.
 
 | Key | Meaning |
 |---|---|
 | `lanes`, `lane_width`, `length`, `y_scale` | road geometry (outer lines solid, inner lines dashed) |
 | `ego` | `lane`, `offset` (m), `color`, `label`, `label_offset` |
-| `vehicles[]` | `id`, `lane`, `offset`, `dist` (m ahead, rear bumper), `type` `car`/`truck`/`moto`, `color`, `box3d` (default true), `box_color`, `label`, `distance` (floor arrow + text), `ttc` (red tag), `*_offset` |
+| `vehicles[]` | `id`, `lane`, `offset`, `dist` (m ahead, rear bumper), `type` `car`/`truck`/`bus`/`moto`, `motion` (`"left"`/`"right"` or `{"to_lane": i, "ahead": m}`: red floor arrow for a cut-in / lane change, `motion_color`), `color`, `box3d` (default true), `box_color`, `label`, `distance` (floor arrow + text), `ttc` (red tag), `*_offset` |
 | `fcw` | `range` [m, m] red zone in the ego lane, `label`, `label_offset` |
 | `ldw` | `side` `left`/`right`, `range`, `label` - yellow band on the lane line |
 | `corridor`, `frustum` | green ego corridor (`corridor_range`), camera frustum (`frustum_range`, `frustum_half_angle_tan`, `frustum_color`) |
-| `callouts[]` | `{"at": [x, y(, z)], "text", "color", "offset"}` extra labels with leader lines |
+| `callouts[]` | `{"lane": i, "dist": m, "z": h, "text", "color", "offset"}` (or raw `"at": [x, y(, z)]` world coords) - extra labels with leader lines, e.g. `{"lane": 1, "dist": -2, "z": 1.5, "text": "YOLO + lane seg on GPU"}` points at the ego car |
 | `title`, `font_size`, `theme` | optional |
 
 All labels are measured and placed automatically (preferred offset first, then 16 candidates) so they avoid

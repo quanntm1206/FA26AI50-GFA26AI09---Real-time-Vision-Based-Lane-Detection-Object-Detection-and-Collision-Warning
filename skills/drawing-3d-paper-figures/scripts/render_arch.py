@@ -219,6 +219,10 @@ def build(spec, width_in=6.875):
     for L in spec.get("layouts", []):
         mem = [by_id[m] for m in L["members"]]
         x0, y0 = L.get("origin", [0.0, 0.0])
+        if L.get("right_of"):             # chain: start right of an already placed node (or layout member)
+            ref = by_id[L["right_of"]]
+            x0 = ref["pos"][0] + vis_w(ref) + L.get("dx", 0.6)
+            y0 = L["origin"][1] if "origin" in L else ref["pos"][1] + L.get("dy", 0.0)
         g = L.get("gap", 0.3)
         kind_ = L.get("type", "row")
         if kind_ == "pyramid":            # stacked upwards, centred on the first (largest) member
@@ -457,18 +461,30 @@ def build(spec, width_in=6.875):
         if pnl.get("repeat"):          # "× 6" next to a repeated block (BEVFormer / Sparse4D style)
             cv.text(x1 + 0.12, y0 + 0.15, pnl["repeat"], size=fs + 0.5, ha="left", va="bottom", role="annotation")
     BX0, BY0, BX1, BY1 = cv.extent()
+    # brackets: at least as wide as their label, and never overlapping each other (split at the midpoint)
+    brs = []
     for br in spec.get("brackets", []):   # |---- label ----| section markers (UniAD style), one common baseline
         if "members" in br:
             xs = [anchors[m]["x"] for m in br["members"]] + [anchors[m]["xmax"] for m in br["members"]]
             bx0, bx1 = min(xs) - br.get("pad", 0.2), max(xs) + br.get("pad", 0.2)
         else:
             bx0, bx1 = br["x0"], br["x1"]
-        X0_, Y0_, X1_, Y1_ = BX0, BY0, BX1, BY1
-        by = br.get("y", Y0_ - 0.55)
-        col = style.color(br.get("color", "#444444"))
         tw, _ = _text_wh(br["label"], fs + 0.5)
-        half = tw * (upp or (X1_ - X0_) / (width_in * 72.0)) / 2 + 0.15
+        half = tw * (upp or (BX1 - BX0) / (width_in * 72.0)) / 2 + 0.15
+        if bx1 - bx0 < 2 * half + 0.6:
+            mx = (bx0 + bx1) / 2
+            bx0, bx1 = mx - half - 0.3, mx + half + 0.3
+        brs.append([bx0, bx1, half, br])
+    brs.sort(key=lambda t: t[0])
+    for i in range(1, len(brs)):
+        if brs[i][0] < brs[i - 1][1] + 0.15:
+            cut = (brs[i][0] + brs[i - 1][1]) / 2
+            brs[i - 1][1], brs[i][0] = cut - 0.08, cut + 0.08
+    for bx0, bx1, half, br in brs:
+        by = br.get("y", BY0 - 0.55)
+        col = style.color(br.get("color", "#444444"))
         mx = (bx0 + bx1) / 2
+        half = min(half, (bx1 - bx0) / 2 - 0.1)
         cv.line([(bx0, by + 0.15), (bx0, by), (mx - half, by)], col, 0.7, z=3)
         cv.line([(mx + half, by), (bx1, by), (bx1, by + 0.15)], col, 0.7, z=3)
         cv.text(mx, by, br["label"], size=fs + 0.5, role="caption")

@@ -38,6 +38,8 @@ def vehicle(cv, xc, yr, kind="car", color="#2E86AB", ys=0.45):
         w, L, h = 0.7, 2.0 * ys, 1.4
     elif kind == "truck":
         w, L, h = 2.4, 9.0 * ys, 3.0
+    elif kind == "bus":
+        w, L, h = 2.5, 11.0 * ys, 3.1
     else:
         w, L, h = 1.8, 4.5 * ys, 1.45
     x0, y0 = xc - w / 2, yr - L
@@ -54,6 +56,14 @@ def vehicle(cv, xc, yr, kind="car", color="#2E86AB", ys=0.45):
         box(cv, xc - 0.16, y0 + L * 0.45, 1.0, 0.32, L * 0.2, 0.3, "#F2C94C", n())     # rider helmet
         return dict(x0=x0, y0=y0, x1=x0 + w, y1=yr, h=h, xc=xc)
     box(cv, x0, y0, 0.25, w, L, 0.55 if kind == "car" else h - 0.25, col, n())
+    if kind == "bus":       # window band on the visible +x side and the rear (+y) face, white roof stripe
+        nw = max(3, int(L / 0.9))
+        for k in range(nw):
+            wy0 = y0 + 0.15 + k * (L - 0.3) / nw
+            face_poly(cv, [(x0 + w + 0.001, wy0, 1.7), (x0 + w + 0.001, wy0 + (L - 0.3) / nw * 0.8, 1.7),
+                           (x0 + w + 0.001, wy0 + (L - 0.3) / nw * 0.8, 2.6), (x0 + w + 0.001, wy0, 2.6)], "#26323D", n())
+        face_poly(cv, [(x0 + 0.25, yr + 0.001, 1.7), (x0 + w - 0.25, yr + 0.001, 1.7), (x0 + w - 0.25, yr + 0.001, 2.6),
+                       (x0 + 0.25, yr + 0.001, 2.6)], "#26323D", n())
     if kind == "car":
         box(cv, x0 + 0.15, y0 + L * 0.25, 0.8, w - 0.3, L * 0.5, 0.55, style.shade(col, 1.25), n())
         # rear window on the visible +y face of the cabin, tail lights on the body's +y face

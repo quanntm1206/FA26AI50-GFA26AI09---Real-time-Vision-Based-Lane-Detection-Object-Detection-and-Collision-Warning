@@ -1,0 +1,268 @@
+{
+ "type": "arch",
+ "venue": "ieee-col",
+ "theme": "cvpr-pastel",
+ "font_size": 6,
+ "nodes": [
+  {
+   "id": "in",
+   "shape": "slab",
+   "size": [
+    2.0,
+    1.5,
+    0.06
+   ],
+   "kind": "input",
+   "texture": {
+    "type": "road",
+    "seed": 4
+   },
+   "label": "Input $I$",
+   "sublabel": "3×288×800",
+   "label_pos": "below"
+  },
+  {
+   "id": "c2",
+   "shape": "slab",
+   "size": [
+    1.8,
+    1.3,
+    0.12
+   ],
+   "kind": "backbone",
+   "texture": {
+    "type": "features",
+    "seed": 4,
+    "stride": 4,
+    "mode": "edges"
+   },
+   "label": "$C_2$",
+   "sublabel": "64",
+   "label_pos": "auto"
+  },
+  {
+   "id": "c3",
+   "shape": "slab",
+   "size": [
+    1.5,
+    1.1,
+    0.12
+   ],
+   "kind": "backbone",
+   "texture": {
+    "type": "features",
+    "seed": 4,
+    "stride": 8,
+    "mode": "activation"
+   },
+   "label": "$C_3$",
+   "sublabel": "128",
+   "label_pos": "left"
+  },
+  {
+   "id": "c4",
+   "shape": "slab",
+   "size": [
+    1.2,
+    0.9,
+    0.12
+   ],
+   "kind": "backbone",
+   "texture": {
+    "type": "features",
+    "seed": 4,
+    "stride": 16,
+    "mode": "activation"
+   },
+   "label": "$C_4$",
+   "sublabel": "256",
+   "label_pos": "left"
+  },
+  {
+   "id": "c5",
+   "shape": "slab",
+   "size": [
+    0.9,
+    0.7,
+    0.12
+   ],
+   "kind": "backbone",
+   "slices": 3,
+   "texture": {
+    "type": "features",
+    "seed": 4,
+    "stride": 32,
+    "mode": "activation"
+   },
+   "label": "$C_5$",
+   "sublabel": "512",
+   "label_pos": "left"
+  },
+  {
+   "id": "rca",
+   "shape": "box",
+   "size": "auto",
+   "kind": "head",
+   "label": "Row-anchor\nclassifier"
+  },
+  {
+   "id": "ext",
+   "shape": "box",
+   "size": "auto",
+   "kind": "head",
+   "label": "Existence\nbranch"
+  },
+  {
+   "id": "out",
+   "shape": "slab",
+   "size": [
+    2.0,
+    1.5,
+    0.06
+   ],
+   "kind": "output",
+   "texture": {
+    "type": "road",
+    "seed": 4,
+    "overlays": [
+     "row_anchors",
+     "all_lanes"
+    ]
+   },
+   "label": "Lane prediction",
+   "label_pos": "below"
+  }
+ ],
+ "edges": [
+  {
+   "from": "in",
+   "to": "c2",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "frac": 0.3
+  },
+  {
+   "from": "c2",
+   "to": "c3"
+  },
+  {
+   "from": "c3",
+   "to": "c4"
+  },
+  {
+   "from": "c4",
+   "to": "c5"
+  },
+  {
+   "from": "c5",
+   "to": "rca",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "c5",
+   "to": "ext",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "rca",
+   "to": "out",
+   "connector": "elbow",
+   "elbow": "hv",
+   "from_anchor": "right",
+   "to_anchor": "top",
+   "to_offset": [
+    0.75,
+    0
+   ]
+  },
+  {
+   "from": "ext",
+   "to": "out",
+   "from_anchor": "bottom",
+   "to_anchor": "top",
+   "style": "skip"
+  }
+ ],
+ "layouts": [
+  {
+   "type": "row",
+   "members": [
+    "in"
+   ],
+   "origin": [
+    0,
+    1.6
+   ]
+  },
+  {
+   "type": "pyramid",
+   "members": [
+    "c2",
+    "c3",
+    "c4",
+    "c5"
+   ],
+   "right_of": "in",
+   "dx": 1.4,
+   "origin": [
+    0,
+    0
+   ],
+   "gap": 0.35
+  },
+  {
+   "type": "column",
+   "members": [
+    "rca",
+    "ext"
+   ],
+   "right_of": "c2",
+   "dx": 0.9,
+   "origin": [
+    0,
+    3.5
+   ],
+   "gap": 0.35
+  },
+  {
+   "type": "row",
+   "members": [
+    "out"
+   ],
+   "right_of": "c2",
+   "dx": 0.6,
+   "origin": [
+    0,
+    0
+   ]
+  }
+ ],
+ "panels": [
+  {
+   "id": "enc",
+   "members": [
+    "c2",
+    "c3",
+    "c4",
+    "c5"
+   ],
+   "title": "ResNet-18 encoder",
+   "style": "dotted"
+  },
+  {
+   "id": "head",
+   "members": [
+    "rca",
+    "ext"
+   ],
+   "title": "Row-anchor head",
+   "style": "dotted"
+  }
+ ]
+}

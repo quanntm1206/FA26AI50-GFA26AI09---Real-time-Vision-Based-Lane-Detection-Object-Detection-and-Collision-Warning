@@ -70,7 +70,7 @@ THEMES = {
     # single-hue blue technical look (BEV / transformer papers)
     "blueprint": dict(kinds=dict(input="#E7EEF7", stem="#CFE0F3", backbone="#A9C6E8", neck="#7FA7D9", head="#5B8BCB",
                                  fusion="#B9CCE4", output="#DDE8F5", ours="#F2A93B", lane="#5B8BCB", object="#A9C6E8",
-                                 depth="#7FA7D9", neutral="#C9D3DF"),
+                                 depth="#B9A7DA", neutral="#C9D3DF"),
                       edges=dict(main="#2F4F7F", lateral="#1F5FAF", skip="#7D8FA9", highlight="#F28E2B",
                                  accent="#E15759", data="#4E79A7"),
                       platforms=["#EAF1FA", "#E1EAF6", "#D8E4F3", "#EEF3F9", "#E5ECF5"],

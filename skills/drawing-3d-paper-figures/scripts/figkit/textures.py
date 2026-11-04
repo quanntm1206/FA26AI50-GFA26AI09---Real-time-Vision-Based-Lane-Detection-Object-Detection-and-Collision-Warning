@@ -421,7 +421,8 @@ def make(spec, default_aspect=(180, 320)):
     elif t == "bev_scene":
         img = bev_scene(160, 160, seed, spec.get("cells", 10), spec.get("objects", 6), spec.get("lanes", True))
     elif t == "lidar":
-        img = lidar(200, 200, seed)
+        img = lidar(200, 200, seed, spec.get("base", "#F4F6FA"), spec.get("color", "#3A6FB0"), spec.get("density", 1.0),
+                    spec.get("size", 2), spec.get("objects", 5), spec.get("object_color", "#D1495B"))
     elif t == "attention":
         img = attention(spec.get("n", 12), seed, spec.get("cmap", "Blues"))
     else:
@@ -453,23 +454,28 @@ def bev_scene(h=160, w=160, seed=0, cells=10, objects=6, lanes=True, base="#EAF1
     return img
 
 
-def lidar(h=160, w=160, seed=0, base="#F4F6FA", color="#3A6FB0"):
-    """Top-view LiDAR-like point rings (procedural)."""
+def lidar(h=160, w=160, seed=0, base="#F4F6FA", color="#3A6FB0", density=1.0, size=2, objects=5,
+          object_color="#D1495B"):
+    """Top-view LiDAR-like point rings (procedural). `size` = point radius in texture pixels, `density` scales the
+    number of points per ring."""
     rng = np.random.default_rng(seed)
     img = _canvas(h, w, _hex(base))
     cx, cy = 0.5, 0.55
+    s_ = max(1, int(size))
+
+    def dot(x, y, c):
+        if 0 < x < 1 and 0 < y < 1:
+            r, q = int(y * h), int(x * w)
+            img[max(0, r - s_ // 2):r + (s_ + 1) // 2, max(0, q - s_ // 2):q + (s_ + 1) // 2, :3] = c
+    pc, oc = _hex(color), _hex(object_color)
     for r in np.linspace(0.08, 0.7, 11):
-        for a in np.linspace(0, 2 * np.pi, int(120 * r) + 20, endpoint=False):
+        for a in np.linspace(0, 2 * np.pi, int((120 * r + 20) * density), endpoint=False):
             rr = r * (1 + rng.normal(0, 0.01))
-            x, y = cx + rr * np.cos(a), cy + rr * np.sin(a) * 0.9
-            if 0 < x < 1 and 0 < y < 1:
-                img[int(y * h), int(x * w), :3] = _hex(color)
-    for _ in range(5):     # object clusters
+            dot(cx + rr * np.cos(a), cy + rr * np.sin(a) * 0.9, pc)
+    for _ in range(objects):     # object clusters
         ox, oy = rng.uniform(0.15, 0.85), rng.uniform(0.15, 0.85)
-        pts = rng.normal(0, 0.015, (60, 2)) + (ox, oy)
-        for x, y in pts:
-            if 0 < x < 1 and 0 < y < 1:
-                img[int(y * h), int(x * w), :3] = _hex("#D1495B")
+        for x, y in rng.normal(0, 0.015, (int(60 * density), 2)) + (ox, oy):
+            dot(x, y, oc)
     return img
 
 

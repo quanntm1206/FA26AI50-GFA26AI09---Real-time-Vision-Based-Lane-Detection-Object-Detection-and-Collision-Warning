@@ -179,6 +179,38 @@ def main():
         if not any(b[0] - 1 <= x0 and x1 <= b[2] + 1 and b[1] - 1 <= y0 and y1 <= b[3] + 1 for b in blocks_bb):
             bad.append(f"'{t['s'][:18]}' overflows its box (widen the box or add a line break)")
     rec("no_overlaps", "PASS" if not bad else "FAIL", "; ".join(bad[:8]) or "no text collisions")
+    # arrows running through a block that is neither their source nor their target
+    through = []
+    solid = [b for b in lay["blocks"] if not str(b["tag"]).startswith(("face:", "icon:"))
+             and (b["bbox"][2] - b["bbox"][0]) > 6 and (b["bbox"][3] - b["bbox"][1]) > 6]
+    for arr in lay.get("arrows", []):
+        if len(arr) < 2:
+            continue
+        s0, s1 = arr[0], arr[-1]
+        for b in solid:
+            x0, y0, x1, y1 = b["bbox"]
+            ins = lambda p, m=0: x0 - m <= p[0] <= x1 + m and y0 - m <= p[1] <= y1 + m  # noqa: E731
+            if ins(s0, 2) or ins(s1, 2) or any(ins(p, 2) for p in arr[-60:]):   # own source/target (or its head)
+                continue
+            if sum(1 for p in arr if x0 + 2 < p[0] < x1 - 2 and y0 + 2 < p[1] < y1 - 2) >= 3:
+                through.append(str(b["tag"])[6:] if str(b["tag"]).startswith("block:") else str(b["tag"]))
+    # solid blocks sitting on each other (wrong pos); oblique depth makes neighbours touch, so need > 25 % overlap
+    stack = []
+    for i in range(len(solid)):
+        for j in range(i + 1, len(solid)):
+            if solid[i]["tag"] == solid[j]["tag"]:        # parts of one composite shape (camera ring, slices)
+                continue
+            p, q = solid[i]["bbox"], solid[j]["bbox"]
+            ix, iy = min(p[2], q[2]) - max(p[0], q[0]), min(p[3], q[3]) - max(p[1], q[1])
+            if ix > 0 and iy > 0:
+                small = min((p[2] - p[0]) * (p[3] - p[1]), (q[2] - q[0]) * (q[3] - q[1]))
+                if ix * iy > 0.25 * small:
+                    stack.append(f"{solid[i]['tag'][6:]} / {solid[j]['tag'][6:]}")
+    rec("blocks_apart", "PASS" if not stack else "WARN",
+        ("blocks overlap: " + ", ".join(stack[:6]) + " (fix pos / layout gap)") if stack else "no block sits on another")
+    rec("arrows_clear", "PASS" if not through else "WARN",
+        ("arrows pass through: " + ", ".join(sorted(set(through))[:6]) + " (change elbow / anchors / route)") if through
+        else "no arrow runs through an unrelated block")
 
     # 5. outside canvas
     W, H = lay["width_in"] * 72, lay["height_in"] * 72
