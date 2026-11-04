@@ -78,7 +78,7 @@ def charts(doc: dict, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(11, 4.5))
     x = range(len(names))
     ax.bar([i - 0.2 for i in x], [st[k]["fps_first_2min"] for k in names], 0.4, label="first 2 min", color="#9ecae1")
-    ax.bar([i + 0.2 for i in x], [st[k]["fps_min_p50"] for k in names], 0.4, label="10 min, p50 per minute", color="#3182bd")
+    ax.bar([i + 0.2 for i in x], [st[k]["fps_10min"] for k in names], 0.4, label="10 min (frames / 600 s)", color="#3182bd")
     ax.set_xticks(list(x), [label(k) for k in names], fontsize=8)
     ax.set_ylabel("pipeline FPS (inferred frames / s)")
     ax.set_title("AdasProto on A73, detector 544x960 fp16 GPU, 10-min clip, uncapped")
