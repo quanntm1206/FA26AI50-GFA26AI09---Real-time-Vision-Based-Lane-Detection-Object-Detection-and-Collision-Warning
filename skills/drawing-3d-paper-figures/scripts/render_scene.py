@@ -149,11 +149,34 @@ def _place_labels(labels, obst, upp, fs):
             for p in placed[len(obst):]:                          # overlapping another LABEL is much worse
                 if min(bb[2], p[2]) > max(bb[0], p[0]) and min(bb[3], p[3]) > max(bb[1], p[1]):
                     cost += 1000
+            # the label must read as belonging to its anchor: stay close, and neither the leader line nor the
+            # label may sit on / next to a different vehicle (owner = the obstacle that contains the anchor)
+            ex_ = bb[0] if ha == "left" else (bb[2] if ha == "right" else tx)
+            lead = ((X, Y), (ex_, ty))
+            for p in obst:
+                if p[0] <= X <= p[2] and p[1] <= Y <= p[3]:
+                    continue
+                if _seg_hits_box(lead, p):
+                    cost += 40
+                g = 0.25                                               # "next to another vehicle" margin
+                if min(bb[2], p[2] + g) > max(bb[0], p[0] - g) and min(bb[3], p[3] + g) > max(bb[1], p[1] - g):
+                    cost += 15
+            cost += 0.6 * (ox * ox + oy * oy) ** 0.5
             if best_cost is None or cost < best_cost:
                 best, best_cost = (ox, oy, tx, ty, ha, bb), cost
         placed.append(best[5])
         plan.append(best)
     return plan
+
+
+def _seg_hits_box(seg, b, n=12):
+    (x0, y0), (x1, y1) = seg
+    for k in range(1, n):
+        t = k / n
+        x, y = x0 + t * (x1 - x0), y0 + t * (y1 - y0)
+        if b[0] < x < b[2] and b[1] < y < b[3]:
+            return True
+    return False
 
 
 def _screen_box(fp):
