@@ -8,6 +8,9 @@ import com.fa26ai71.adas.marking.ClrnetLaneRuntime
 import java.io.File
 
 /** Lane model variants of phone_lane_fps_protocol_v1 (asset + network input size), shared by ProtoActivity and BenchRunner. */
+/** App default lane threads: clrnet800 fp32 xnnpack4 = 282 vs 423 ms on A73, parity 1.0 (phone_lane_gs_v3.md). */
+const val LANE_THREADS_DEFAULT = "xnnpack4"
+
 object LaneVariants {
     class Variant(val asset: ModelAsset, val inputW: Int, val inputH: Int, val bnTflite: ModelAsset? = null)
 

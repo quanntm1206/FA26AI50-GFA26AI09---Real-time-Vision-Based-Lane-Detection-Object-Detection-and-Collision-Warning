@@ -117,7 +117,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         // phone_lane_fps_protocol_v1
         val laneMode: String = "sync",
         val laneModel: String = "clrnet800",
-        val laneThreads: String = "default",
+        val laneThreads: String = LANE_THREADS_DEFAULT,
         val laneSpin: Boolean = true,
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
@@ -416,7 +416,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         val tClr = SystemClock.elapsedRealtime()
                         val h = headless
                         clrnetRuntime = LaneVariants.open(
-                            assets, filesDir, h?.laneModel ?: "clrnet800", h?.laneThreads ?: "default", h?.laneSpin ?: true,
+                            assets, filesDir, h?.laneModel ?: "clrnet800", h?.laneThreads ?: LANE_THREADS_DEFAULT, h?.laneSpin ?: true,
                         ) { Log.w("AdasProto", "loadModels: CLRNet unavailable $it") }
                         if (clrnetRuntime != null) {
                             Log.i("AdasProto", "loadModels: CLRNet ready in ${SystemClock.elapsedRealtime() - tClr} ms")
@@ -1525,7 +1525,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             laneModel = i.getStringExtra("lane_model")?.trim()?.ifEmpty { null }
                 ?.also { require(it in LaneVariants.ALL) { "lane_model $it" } } ?: "clrnet800",
             laneThreads = i.getStringExtra("lane_threads")?.trim()?.ifEmpty { null }
-                ?.also { require(it in LaneVariants.THREADS) { "lane_threads $it" } } ?: "default",
+                ?.also { require(it in LaneVariants.THREADS) { "lane_threads $it" } } ?: LANE_THREADS_DEFAULT,
             laneSpin = i.getStringExtra("lane_spin")?.trim() != "off",
         )
     }
