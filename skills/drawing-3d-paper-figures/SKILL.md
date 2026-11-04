@@ -1,6 +1,6 @@
 ---
 name: drawing-3d-paper-figures
-description: "Draws publication-quality pseudo-3D paper figures purely in code: tensor-block CNN architecture diagrams (ResNet, FPN, YOLO, CLRNet, U-Net style) and isometric system pipelines with device icons, exported as vector PDF/SVG plus 300 dpi PNG at exact CVPR/IEEE/NeurIPS column widths. Use whenever the user asks for an architecture diagram, model figure, network figure, pipeline or system overview, teaser figure, isometric diagram, PlotNeuralNet-style figure, or says vẽ sơ đồ kiến trúc, vẽ pipeline, hình 3D cho paper/báo cáo, even if they do not mention 3D or matplotlib. No AI image generation, no LaTeX required."
+description: "Draws publication-quality pseudo-3D paper figures purely in code: tensor-block CNN architecture diagrams (ResNet, FPN, YOLO, CLRNet, U-Net, BEVFormer/transformer style), isometric system pipelines with device icons and isometric ADAS teaser scenes (road, ego car, 3D boxes, distance/TTC, FCW/LDW zones), exported as vector PDF/SVG plus 300 dpi PNG at exact CVPR/IEEE/NeurIPS column widths. Use whenever the user asks for an architecture diagram, model figure, network figure, pipeline or system overview, teaser figure, isometric diagram, PlotNeuralNet-style figure, or says vẽ sơ đồ kiến trúc, vẽ pipeline, hình 3D cho paper/báo cáo, even if they do not mention 3D or matplotlib. No AI image generation, no LaTeX required."
 license: MIT, see LICENSE.txt
 compatibility: Python 3.9+ with matplotlib and numpy (Pillow for PNG checks). Optional pdflatex for the TikZ fallback. Works offline.
 ---
@@ -14,7 +14,12 @@ never the drawing code. Scripts render it with matplotlib to exact print width a
 |---|---|---|---|
 | Network architecture (3D tensor blocks) | `scripts/render_arch.py` | oblique cabinet, 35 deg, depth x0.5 | `assets/examples/resnet18_fpn_clrnet.json`, `resnet18_fpn_yolo.json` (full width), `resnet18_fpn_yolo_column.json` (one column), `yolop_multitask.json` (multi-head, IEEE) |
 | **Detailed paper figure** (slabs with images/feature maps, panels, zoom-in, losses) | `scripts/render_arch.py` | oblique slabs + blocks | `assets/examples/clrnet_detailed.json`, `yolop_detailed.json`, `ufldv2_student_detailed.json` |
-| System / deployment pipeline (isometric) | `scripts/render_pipeline.py` | 30 deg isometric | `assets/examples/adas_phone_pipeline_detailed.json` (screens show images), `adas_phone_pipeline.json` (plain) |
+| **BEV / transformer figure** (camera ring, trapezoid encoder, × N blocks, tokens, anchors, attention matrix) | `scripts/render_arch.py` | oblique | `assets/examples/bevformer_style.json` |
+| System / deployment pipeline (isometric) | `scripts/render_pipeline.py` | 30 deg isometric | `assets/examples/adas_phone_pipeline_detailed.json` (screens show images, GPU cards, FPS gauge, frame cards), `adas_phone_pipeline.json` (plain) |
+| **Teaser scene / Figure 1** (road, ego car, 3D boxes, d / TTC, FCW / LDW zones, camera frustum) | `scripts/render_scene.py` | 30 deg isometric | `assets/examples/adas_teaser_fcw_ldw.json` |
+
+Starting points without coordinates: `assets/templates/transformer_bev_encoder.json` (BEVFormer-like encoder,
+auto-sized boxes in a `column` layout) and `assets/templates/unet_encoder_decoder.json`.
 
 Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjacent faces) or Graphviz/Mermaid
 (2D only). Never set `text.usetex`.
@@ -32,6 +37,7 @@ Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjace
    ```
    python scripts/render_arch.py     --spec my_arch.json --out out/arch
    python scripts/render_pipeline.py --spec my_pipe.json --out out/pipe
+   python scripts/render_scene.py    --spec my_scene.json --out out/teaser
    ```
    Outputs: `out/X.pdf` (vector, TrueType fonts), `out/X.svg`, `out/X.png` (300 dpi), `out/X.layout.json`.
    For hand-placed detailed figures add `--grid` to also get `out/X_grid.png` with data coordinates.
@@ -40,6 +46,10 @@ Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjace
    it WARNs on colour-blind confusion, > 6 colours, low face contrast, greyscale collisions and embedded raster
    images (expected when textures are used). Fix every FAIL by editing the spec:
    `label_pos` / `label_side`, `label_offset`, `gap`, `row_gap`, `dx`, group `label_pos`, `route: "over"`.
+   It then prints a soft **AESTHETIC SCORE 0-100** with the top penalties and a fix for each (arrow crossings,
+   near-miss alignment, ink balance, empty regions, margins, aspect ratio, floating labels, text contrast, font
+   sizes, density). Aim for >= 85; below 70 change the layout, not just offsets. Rubric and the 10-point visual
+   review: `references/aesthetic_rubric.md`.
 5. **Look at it** - open the PNG with the image viewer/Read tool. Check what the checker cannot: does the flow
    read left-to-right, do arrows land on the right block, is the 3D depth convincing, is anything cramped,
    is it still readable in greyscale. Also crop the densest region with Pillow
@@ -70,13 +80,21 @@ Default to the **detailed** style for any paper/report figure; the plain block s
    (dashed red border for the proposed loss), priors/refinement as red dashed curved arrows (`arrows`).
 6. **Orthogonal (elbow) connectors** for long multi-branch links (`"connector": "elbow"`), straight arrows inside a
    stage. Keep one arrow colour per path type.
-7. Isometric systems: put **images on device screens** (`"screen": {"type": "road", "overlays": [...]}`) so the
+7. **Use the specialised primitives** instead of plain boxes when the method has them (full table in
+   `references/visual_patterns.md`): `slices` for multi-channel tensors, `features` textures computed from the
+   input image (C3/C4/C5 visibly match the frame), lane overlays (`row_anchors`, `anchor_lines`, `lane_priors`,
+   `lane_points`, `boxes3d`), `trapezoid`, `tokens` grids, `anchor` cubes, `camera_ring`, `timeline`, `matrix`,
+   `op` `topk`, `frustums`, `bev_scene`/`lidar` textures, panel `repeat: "× 6"`, `brackets` for sections.
+8. **Let the renderer lay out**: `layouts` (row / column / grid / pyramid), `"size": "auto"` boxes and
+   `"label_pos": "auto"` remove most hand-placed coordinates.
+9. Isometric systems: put **images on device screens** (`"screen": {"type": "road", "overlays": [...]}`) so the
    reader sees what each device shows; avoid icons hiding arrows (`check_figure.py` FAILs on occlusion).
 
 ## Design rules (short version - full list in `references/design_rules.md`)
 
 - One projection and one light direction per figure (light from top-left: top face lighter, side darker).
   Do not mix oblique blocks and isometric scenes in one figure; make two panels instead.
+- Pick one `theme` per paper (`cvpr-pastel` default, `warm`, `blueprint`, `print`) and keep it for every figure.
 - Colour encodes **module type**, 3-5 kinds + neutral grey; colours come from `figkit/style.py`
   (Paul Tol light, colour-blind safe; `"palette": "print"` if the paper may be printed in greyscale). Reserve the accent (vermillion `accent`) for "ours"/warnings only.
   Colour is never the only cue: every block also has a text label.
@@ -107,3 +125,5 @@ Default to the **detailed** style for any paper/report figure; the plain block s
 - `references/isometric_math.md` - projection formulas, painter's order, decals, common bugs.
 - `references/export_venues.md` - venue widths, inserting PDF/SVG/PNG into LaTeX and Word.
 - `references/tikz_fallback.md` - TikZ/PlotNeuralNet notes and pitfalls.
+- `references/visual_patterns.md` - patterns from CLRNet, YOLOP, BEVFormer, PETR, Sparse4D, UniAD ... -> which feature draws each.
+- `references/aesthetic_rubric.md` - what the aesthetic score measures, thresholds, and the visual review checklist.

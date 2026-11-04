@@ -7,11 +7,12 @@ the renderer scales everything to the venue width, so only proportions matter.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `type` | - | `"arch"` or `"pipeline"` (used by `to_tikz.py`) |
+| `type` | - | `"arch"`, `"pipeline"` or `"scene"` (used by `to_tikz.py`) |
 | `venue` | `"cvpr-full"` | print width: `cvpr-col` 3.25 in, `cvpr-full` 6.875, `ieee-col` 3.5, `ieee-full` 7.16, `neurips`/`iclr` 5.5, `icml-col` 3.25, `icml-full` 6.75, `word` 6.27, `slide` 10 |
 | `width_in` | - | explicit width in inches (overrides `venue`) |
 | `family` | serif for `ieee-*`, else sans | `"sans"` (Helvetica/Arial/Liberation Sans) or `"serif"` (Times/Liberation Serif) |
 | `palette` | `"light"` | `"light"` pastel (colour-blind safe) or `"print"` (also distinct in greyscale) |
+| `theme` | `"cvpr-pastel"` | whole look (kind colours, edge colours, panel frame/fill/band): `cvpr-pastel`, `warm` (CLRNet-like orange/cream), `blueprint` (blues/greys, good with `family: serif` for transformer papers), `print` |
 
 ## Architecture spec (`render_arch.py`)
 
@@ -57,11 +58,34 @@ the renderer scales everything to the venue width, so only proportions matter.
 | `box` | `[w, h]` | rounded module box with the label inside (use `\n` for two lines; `check_figure.py` FAILs if the text overflows the box); `"edge_color"`, `"dashed"` (loss boxes), `"depth"` (offset darker copy = extruded look; leave 0 for flat boxes), `"bold"` |
 | `image` | `[w, h]` | flat thumbnail with border (SAM / LaneATT style input or output) |
 | `tokens` | `[s]` + `"n"` | column of n squares (embeddings / queries) |
-| `op` | `"r"` | stand-alone operator circle, `"symbol"`: ⊗ ⊕ × σ ... (drawn with mathtext) |
+| `op` | `"r"` | stand-alone operator circle, `"symbol"`: ⊗ ⊕ × σ ... (drawn with mathtext); `"symbol": "topk"` = hourglass top-k filter |
+| `trapezoid` | `[w, h]` | encoder/decoder funnel; `"narrow": "right"/"left"`, `"taper"` (0-1), `"dashed"` |
+| `tokens` + `grid` | `[s]` | `"grid": [rows, cols]` grid of query/memory tokens, `"colors": [...]` one per row, `"outline_only"`, `"dots"` (··· column) |
+| `anchor` | `[s]` | wire-frame 3D anchor cube with dashed hidden edges (Sparse4D / StreamPETR) |
+| `camera_ring` | `[w, h]` | 6 camera thumbnails around a top-view ego car (`"n"`, `"seed"`) |
+| `timeline` | `[s]` | `"n"` frame boxes, `"current"` index (drawn as the ego car), history blue / future grey |
+| `matrix` | `[w, h]` | attention / correlation heatmap (`texture` defaults to `{"type": "attention", "n": 12}`) |
 
-`texture`: `"road"`, `{"type": "road", "seed": 2, "night": false}`, `{"type": "heatmap", "seed": 3, "cmap": "magma"}`,
-`{"type": "boxes", "n": 3}`, `{"type": "bev", "cells": 8}`, `{"type": "flat", "color": "#EEF3F9"}`,
-`{"type": "image", "path": "frame.jpg"}`; any of them + `"overlays": ["lanes", "drivable", "boxes"]`.
+Any cuboid or slab also takes `"slices": n` (n offset sheets behind it = multi-channel tensor, `"slice_step"`).
+Boxes take `"size": "auto"`: sized to the measured label (two-pass render).
+`"label_pos": "auto"` tries below/above/right/left and keeps the position with the fewest collisions.
+
+`texture` (all procedural, seeded, drawn with numpy - no AI):
+| type | keys | look |
+|---|---|---|
+| `road` | `seed`, `night`, `rain`, `bend` (-0.4..0.4 curve), `traffic`: `cars` / `vn` (many motorbikes) / `none` | perspective road with kerbs, trees, poles, sky gradient, vehicles with tail lights and shadows |
+| `features` | `of` (source texture, default the same road), `stride` 4-32, `mode`: `edges` / `activation`, `cmap` | feature map computed from the input image (Sobel + pooling), so C3/C4/C5 visibly match the input |
+| `heatmap` | `seed`, `cmap` | random smooth blobs |
+| `boxes` | `n`, `color` | detection map |
+| `bev` / `bev_scene` | `cells`; `objects`, `lanes` | BEV grid / top-view scene with ego car, cars and lane lines |
+| `lidar` | `seed` | point cloud seen from above |
+| `attention` | `n`, `cmap` | attention matrix |
+| `image` | `path` | a real frame (preferred for input/output) |
+| `flat` | `color` | plain colour |
+
+`"overlays"` (on road / image textures; string or `{"kind", "color"}`): `lanes` (ego boundaries), `all_lanes`,
+`drivable`, `boxes`, `boxes3d` (projected 3D boxes), `lane_points`, `row_anchors` (UFLD), `anchor_lines` (LaneATT),
+`lane_priors` (CLRNet). Overlays share the road geometry of the same `seed`/`bend`, so they land on the drawn lanes.
 `label_pos` also accepts `"left"`, `"right"`, `"on"` (on the top face / inside a box) and `"none"`.
 `"pos": [x, y]` places a node absolutely (lower-left of its front face) and ignores rows - use it for hand-laid
 detailed figures; rows and `align` still work for the rest.
@@ -94,6 +118,17 @@ detailed figures; rows and `align` still work for the rest.
 - Panels built from `members` include the members' left/right/above/below labels; captions should fit the
   panel width (keep them short: "(c) Distillation").
 
+### layouts / brackets / frustums / repeat
+- `layouts`: `[{"type": "pyramid"|"row"|"column"|"grid", "members": [ids], "origin": [x, y], "gap": 0.3}]` sets
+  `pos` of members. `pyramid` stacks upwards, centred on the first member (`"center": 0` = left-aligned);
+  `row` (`"valign": "center"|"bottom"`), `column` goes downward from `origin` (`"halign"`), `grid` (`"cols"`).
+  Combine with `"size": "auto"` boxes to build transformer blocks without coordinates.
+- `brackets`: `[{"members": [...] or "x0", "x1", "label", "color", "pad", "y"}]` - section brackets on one
+  common baseline under the figure (UniAD style). Brackets must not overlap in x.
+- `frustums`: `[{"to": "slab id", "camera": [x, y] or "from": "node id", "color", "alpha"}]` - camera rays onto
+  a slab's top face (PETR / LSS).
+- panel `"repeat": "× 6"` writes the repetition count beside a filled panel (BEVFormer encoder).
+
 ### Placing things by hand
 Run `render_arch.py ... --grid` to get `<out>_grid.png` with a labelled 1-unit data-coordinate grid, then read
 positions for `pos`, `texts`, `arrows` and panel `rect` directly from it.
@@ -124,8 +159,8 @@ Lay platforms out along +x (`x` = 0, 4, 8 ... with `w` about 3); stack parallel 
 
 | Section | Keys |
 |---|---|
-| `platforms[]` | `id`, `title` (bold, one row above the scene), `x`, `y`, `w` (along x), `l` (along y), `color` |
-| `nodes[]` | `screen` (texture spec shown on a phone/monitor screen), `params.landscape` (phone), `params.w` (monitor width); `id`, `type` (`phone camera gpu/worker chip/npu server car monitor/hmi warning module stack`), `platform`, `at` = [x, y] relative to the platform corner, `color` (kind or hex; for gpu = fin colour), `params` (extra icon args, e.g. `{"w": 1.6, "fins": 6}` or `{"units": 2}`), `label`, `label_side` (`top below left right plane`), `label_offset` [dx, dy] in screen units, `label_color` |
+| `platforms[]` | `id`, `title` (bold, one row above the scene), `x`, `y`, `w` (along x), `l` (along y), `color`, `texture` (e.g. `{"type": "road"}` on the top face) |
+| `nodes[]` | `screen` (texture spec shown on a phone/monitor screen or on `frames` cards), `params.landscape` (phone), `params.w` (monitor width), `params.value` 0-1 (gauge); `id`, `type` (`phone camera gpu/worker gpu_card chip npu_chip/soc server car monitor/hmi warning module stack cloud gauge frames`), `platform`, `at` = [x, y] relative to the platform corner, `color` (kind or hex; for gpu = fin colour), `params` (extra icon args, e.g. `{"w": 1.6, "fins": 6}` or `{"units": 2}`), `label`, `label_side` (`top below left right plane`), `label_offset` [dx, dy] in screen units, `label_color` |
 | `flows[]` | `from`, `to`, `color` (`main data accent lateral` or hex), `width`, `start_pad`, `end_pad`, `label` (decal on the floor) |
 | `notes[]` | `text`, `platform`, `at`, `on_plane` (true = decal on the floor reading along +x; false = flat text, `z` height) |
 
@@ -141,3 +176,32 @@ Decals (`label_side: "plane"`) are hidden by any taller icon standing in front (
   reverse order with `align` to the matching encoder stage), skip edges `style: "skip"`, `route: "over"` if needed.
 - **Figure height**: aim for height <= 0.5 x width for a full-width `figure*` (about 3.5 in); reduce `row_gap`,
   `scale.spatial` or drop the legend when taller.
+
+## Scene spec (`render_scene.py`, ADAS teaser / Figure 1)
+
+```json
+{"type": "scene", "venue": "cvpr-col", "lanes": 3, "lane_width": 3.5, "length": 42, "y_scale": 0.45,
+ "ego": {"lane": 1, "offset": -0.4, "label": "Ego vehicle\n(phone camera)"},
+ "vehicles": [{"id": "lead", "lane": 1, "dist": 16, "label": "Lead car", "distance": "d = 16 m", "ttc": "TTC 1.9 s"},
+              {"id": "moto", "lane": 2, "dist": 9, "type": "moto", "box_color": "#00C2FF"}],
+ "fcw": {"range": [2, 13], "label": "FCW: brake!"},
+ "ldw": {"side": "left", "range": [-2, 9], "label": "LDW: drifting left"},
+ "corridor": true, "frustum": true}
+```
+
+Isometric world: lanes across +x, driving direction -y (up-right on the page), metres along y are multiplied by
+`y_scale` so a 40 m scene stays compact (labels keep real metres).
+
+| Key | Meaning |
+|---|---|
+| `lanes`, `lane_width`, `length`, `y_scale` | road geometry (outer lines solid, inner lines dashed) |
+| `ego` | `lane`, `offset` (m), `color`, `label`, `label_offset` |
+| `vehicles[]` | `id`, `lane`, `offset`, `dist` (m ahead, rear bumper), `type` `car`/`truck`/`moto`, `color`, `box3d` (default true), `box_color`, `label`, `distance` (floor arrow + text), `ttc` (red tag), `*_offset` |
+| `fcw` | `range` [m, m] red zone in the ego lane, `label`, `label_offset` |
+| `ldw` | `side` `left`/`right`, `range`, `label` - yellow band on the lane line |
+| `corridor`, `frustum` | green ego corridor (`corridor_range`), camera frustum (`frustum_range`, `frustum_half_angle_tan`, `frustum_color`) |
+| `callouts[]` | `{"at": [x, y(, z)], "text", "color", "offset"}` extra labels with leader lines |
+| `title`, `font_size`, `theme` | optional |
+
+All labels are measured and placed automatically (preferred offset first, then 16 candidates) so they avoid
+each other and the vehicles; only pass `*_offset` to change the preferred side.
