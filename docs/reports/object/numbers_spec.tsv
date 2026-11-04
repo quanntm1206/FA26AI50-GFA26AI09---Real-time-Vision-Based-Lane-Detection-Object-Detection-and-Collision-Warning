@@ -1,0 +1,118 @@
+id	claim (metric definition)	hint: where/file/key or doc
+t2_v10s_map5095	Task2 YOLOv10s BDD val mAP50-95, 10 classes, 640, seed 17	wsl results_machine_1_light/result_yolov10s_seed17.json metrics_val.mAP50_95
+t2_y11s_map5095	Task2 YOLO11s BDD val mAP50-95, 10 classes, 640, seed 17	wsl results_machine_2_medium/result_yolo11s_seed17.json
+t2_v8s_map5095	Task2 YOLOv8s BDD val mAP50-95, 10 classes, 640, seed 17	wsl results_machine_3_heavy/result_yolov8s_seed17.json
+t2_v8s_map5095_3seed_mean	YOLOv8s mAP50-95 mean of 3 seeds	docs/reports/review2/Object_Review2_results_auto.md (0.2989)
+t2_v8s_map5095_3seed_std	YOLOv8s mAP50-95 std of 3 seeds	same (0.0012)
+t2_v8s_minus_v10s	YOLOv8s - YOLOv10s mAP50-95 (bootstrap)	vault 2026-10-16-task2-post-review-checks / ch5_assets json (+0.0026, CI +0.0001..+0.0051)
+t2_v8s_minus_y11s	YOLOv8s - YOLO11s mAP50-95	same (+0.0041)
+t2_v10n_map5095	YOLOv10n baseline-1 mAP50-95	git docs/reports/task2/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json
+t2_v8s_map5095_960	YOLOv8s @960 BDD mAP50-95	git Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json experiments.yolov8s_ft960.bdd_val_map50_95.v1@960
+t2_v8s_ft960_map5095	YOLOv8s fine-tuned 960 mAP50-95	same .ft@960
+seg_ft960_box	yolov8s-seg ft@960 box mAP (insseg val)	tracking_protocol_v2 masks.evidence.bdd_insseg_val.ft@960.box
+seg_ft960_mask	yolov8s-seg ft@960 mask mAP	same .mask
+trk_sel_botsort_idf1	KITTI selection split IDF1 BoT-SORT 960	tracking_protocol_v2 results.selection_split["yolov8s botsort 960 conf0.25"].IDF1
+trk_sel_bytetrack_idf1	KITTI selection IDF1 ByteTrack 640	results.selection_split["yolov8s bytetrack 640 conf0.25"].IDF1
+trk_sel_seg_idf1	KITTI selection IDF1 seg ByteTrack 640	results.selection_split["yolov8s-seg bytetrack 640 conf0.25"].IDF1
+trk_rep_botsort_idf1	KITTI report split IDF1 BoT-SORT 960 (chosen)	results.report_split["yolov8s botsort 960 conf0.25 (chosen)"].IDF1
+trk_rep_botsort_mota	same MOTA	.MOTA
+trk_rep_bytetrack_idf1	report IDF1 ByteTrack 640 baseline	results.report_split["yolov8s bytetrack 640 conf0.25 (baseline)"].IDF1
+trk_rep_fp16_idf1	report IDF1 BoT-SORT 960 FP16	results.report_split[... half ...].IDF1
+trk_rep_fp16_mota	same MOTA	.MOTA
+trk_gmc_heldout_idf1	BoT-SORT GMC protocol held-out IDF1	vault 2026-10-16-botsort-gmc-downscale (0.717) + its json if any
+trk_gmc_w240_idf1	GMC downscale W240 held-out IDF1	same (0.705)
+trk_cost_botsort_ms	tracker cost BoT-SORT p50 ms RTX4060	git ch5_assets/t3_int01/tracker_cost_4060.json
+trk_cost_bytetrack_ms	tracker cost ByteTrack p50 ms	same
+rt01_pt_p95_640	RT-01 PyTorch yolov8s p95 ms @640 RTX4060	vault 2026-10-15-rt01-final-latency-rtx4060 (14.30)
+rt01_trt_p95_640	RT-01 TRT FP16 p95 @640	same (6.25)
+rt01_trt_p50_960	RT-01 TRT FP16 p50 ms @960 RTX4060	git ch5_assets/latency_final_rtx4060/rt01_deploy_960.json
+rt01_trt_p95_960	RT-01 TRT FP16 p95 @960	same
+rt01_pt_p95_960	RT-01 PyTorch p95 @960	same
+lat_d41_trt_p95	D4.1 TRT 960 p95 ms RTX5060Ti	local_d4 latency_d41/trt_report.json
+lat_r1_total_p95	R1 TRT 1280 total p95 ms (W2 guard)	local_d4 w2_decision.json w2.candidates.R1.latency.total_p95_ms
+int01_pc_fps	INT-01 full pipeline fps PC (5060Ti) TRT	vault 2026-10-15-int01-pipeline-trt-pc (28.9) / Object_Review2 §3.7 (29.2)
+int01_laptop_fps	INT-01 fps RTX4060 laptop	same (17.9)
+int01_gate_fps	INT-01 gate fps	(29.5)
+vt_car_top1	vehicle type car head top-1 (unseen-model val)	wsl results_machine_1_light/result_yolo11s-cls-car_seed17.json
+vt_truck_top1	vehicle type truck head top-1	result_yolo11s-cls-truck_seed17.json
+vt_v1_car_as_truck	v1 classifier: share of BDD car boxes predicted truck	git Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md (66 %)
+vt_v2_car_silver	v2 car head BDD silver accuracy	VEHICLE_TYPE.md (0.810)
+vt_v2_truck_silver_merged	v2 truck heavy_truck merged silver accuracy	VEHICLE_TYPE.md (0.785)
+vt_phone_g1_absrel	phone vtype G1 CARLA v6 AbsRel with type	git ch5_assets/validation_v2/vtype_decision.json
+vt_phone_g1_class_prior	same, class prior	same
+rng_kitti_absrel_p50	KITTI range AbsRel p50 (system)	vault 2026-10-14-kitti-full-lidar-check (0.069)
+rng_size_only_absrel	range fusion ablation size-only AbsRel	vault 2026-10-16-range-fusion-ablation-kitti
+p1_v5_too_close_f1	CARLA P1 v5 TOO_CLOSE F1 test	vault 2026-10-14-p1-v2-carla-v5-one-shot-go (0.881)
+e1_trailer_bias_merged	E1 container range bias merged prior	vault 2026-10-22-e1 (+0.33)
+e1_trailer_bias_split	E1 bias split prior	(+0.04)
+e2_car_recall_lt25_d1	E2 car recall <25 px D1 A73	local_d4 e2_range/e2_range_recall_v1.json
+e2_car_recall_lt25_d41	E2 car recall <25 px D4.1	same
+d1_bdd_map50_10c	D1 BDD val mAP50 10 classes 960	git docs/key_numbers.json d1_bdd_map50
+d1_bdd_map50_7c	D1 BDD val mAP50 7 classes 960 rect (E5 sanity)	local_d4 out/E5_m1quan-5060ti_20261101/d1_sanity.json mAP50
+d1_bdd_map5095_7c	D1 7-class mAP50-95	same mAP50_95
+d4_minus_d1_foldA	D4 - D1 AP fold A (2-fold rule)	local_d4 d4_decision_2fold_v1.json
+d4_minus_d1_foldB	D4 - D1 AP fold B	same
+d42_minus_d12_foldA	D4.2 car conf 0.15 effect fold A	git docs/reports/review2/charts/d42_compare_A.json
+d47c_minus_d1_gt4_A	D4-7c - D1 AP7 GT4 fold A	key_numbers d47c_minus_d1_gt4_A
+d47c_minus_d1_gt4_B	same fold B	key_numbers
+ap7_d1_gt4_A	AP7 D1 GT4 fold A	local_d4 d5/gt4_table_v1.json
+ap7_d47c_gt4_A	AP7 D4-7c GT4 fold A	key_numbers
+gt4_added_objects	GT4 objects added by agent verdicts	local_d4 small_box/gt4_additions_v1.json
+gt4_added_lowconf	of which conf < 0.25	same
+w2_ap7_d1_A	W2 AP7 D1 fold A GT4w2	local_d4 w2_decision.json
+w2_ap7_r1_A	W2 AP7 R1 fold A	same
+w2_r1_minus_d1_A	R1 - D1 fold A mean	w2_decision.json
+w2_r1_minus_d1_A_lo	CI low
+w2_r1_minus_d1_A_hi	CI high
+w2_ap7_d1_B	AP7 D1 fold B
+w2_ap7_r1_B	AP7 R1 fold B
+w2_r1_minus_d1_B	R1 - D1 fold B mean
+w2_r1_minus_d1_B_lo	CI low
+w2_r1_minus_d1_B_hi	CI high
+w2_r1_bdd7_min	min BDD7 mAP50-95 over 6 R1 runs	w2_decision.json candidates.R1.bdd7.runs (min)
+w2_r1_kitti_ttc_mae_A	R1 KITTI TTC MAE diff fold A	candidates.R1.kitti.folds.A.ttc_mae.mean
+r5_ap5_diff_A	R5 - D4-7c AP5 fold A	r5_verdict.ap5_diff.A.mean
+r5_ap5_diff_B	same fold B
+r5_moto_drop_A	R5 motorcycle AP drop fold A	r5_verdict.class_drops.A.motorcycle
+r5_rider_drop_B	R5 rider AP drop fold B	r5_verdict.class_drops.B.rider
+w2_r1_minconf015_A	R1 gain at min-conf 0.15 fold A	w2_decision.json sensitivity
+w2_r1_minconf015_B	same fold B
+gt5_pilot1_recall	GT5 agent pilot 1 recall	local_d4 d5/gt5_agent/pilot/pilot_score_v1.json
+gt5_pilot2_recall	GT5 pilot 2 recall	local_d4 d5/gt5_agent/pilot2/...
+sb_range_dev_far	small-box range gate dev FAR reduction	local_d4 small_box/fcw_gate_dev_v2_range.json
+sb_range_test_false_before	test false onsets /10 min before	fcw_gate_test_v2_range.json
+sb_range_test_false_after	after gate
+e5_g1	E5 gate G1	local_d4 out/E5.../plan_locked.json
+e5_da_tflite	D-a TFLite mAP50 7c	local_d4 out/E5.../D-a/result.json tflite[...].mAP50
+e5_db_pt	D-b .pt mAP50	D-b/result.json pt.mAP50
+e5_db_tflite	D-b TFLite
+e5_dc_tflite	D-c TFLite
+e5_dd_tflite	D-d TFLite
+e5_lane_f1	L-a CULane VAL F1	L-a/val_metrics.json f1
+e5_dd_foldB_ap7	D-d AP7 A73 fold B	local_d4 phone_e5/e5dd_foldB_v1.json
+e5_db_foldB_ap7	D-b AP7 fold B	same
+e5_dd_minus_db	D-d - D-b mean	same
+nano10_db	D-b 10-class mAP50	local_d4 phone_e5/nano10_val.json
+ph_p_parity_gpu_mapdiff	part P parity |mAP| GPU	git docs/reports/e5/phone_bench_v1.json detector_parity
+ph_p_box_match	part P box match	same
+ph_p_lane_match	part P lane match rate	same lane_parity
+ph_lat_y11n_gpu	A73 yolo11n 544 GPU total p50 (round 1)	phone_bench_v1.json latency
+ph_lat_v8s_int8	A73 deployed yolov8s int8 320 total p50	same
+ph_lat_clr640	A73 CLRNet 640 total p50	same
+ph_q_cand_ms	part Q candidate total ms p50	git docs/reports/e5/phone_fps_v1.json phone_candidate.bench_total_ms_p50
+ph_q_cand_stream_fps	candidate object-only stream fps	phone_fps_v1.json phone_candidate.object_only_stream_fps
+ph_q_int8gpu_phone_map	int8 GPU phone mAP50 (fails parity)	phone_fps_v1.json parity...
+ph_q_res_320_map	320x576 mAP50	phone_fps_v1.json accuracy pt_320x576_10000
+ph_q_res_448_map	448x800 mAP50
+v1_phone_int8_map50	validation v1 phone YOLO int8 320 mAP50	vault 2026-10-14-module-validation-v1 (0.2855)
+v1_phone_int8_parity	validation v1 on-device int8 parity IoU>=0.9	(0.648)
+fcw_a73_pkg10_per10	A73 onsets per 10 min pkg10	local_d4 w4/fcw_r1_gate_v1.json fcwr1base.per_10min
+fcw_a73_r1_per10	same R1	fcwr1r1.per_10min
+fcw_a73_pkg10_gated	pkg10 after 34.2 px gate	per_10min_after_gate
+fcw_a73_r1_gated	R1 after gate
+carla_fcw2_recall_base	CARLA fcw2 event recall pkg10	local_d4 carla_r1/ttc_fcw_fcw2_base.json results.warn_ttc_lt_3.0s.event_recall
+carla_fcw2_recall_r1	same R1	ttc_fcw_fcw2_r1.json
+carla_v6_fa_base	CARLA v6 false alarm frames/min pkg10	ttc_fcw_v6_base.json results.false_alarm_frames_per_min
+carla_v6_fa_r1	same R1
+fcw_closed_loop_avoided	closed-loop rear-end avoided (<=50 km/h)	vault 2026-10-17-fcw-closed-loop-carla-crash (18/22)
+fcw_rule_warns	FCW rule warns on 51/51 collision episodes	vault 2026-10-16-fcw-collision-course-warning-rule
