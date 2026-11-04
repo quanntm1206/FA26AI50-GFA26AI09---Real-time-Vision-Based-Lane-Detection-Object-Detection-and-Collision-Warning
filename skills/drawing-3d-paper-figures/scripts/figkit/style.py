@@ -137,6 +137,18 @@ def shade(c, f):
     return to_hex(tuple(min(1, max(0, v)) for v in out))
 
 
+def legible(c, min_ratio=4.5):
+    """Darken a colour until text in it reaches `min_ratio` WCAG contrast on white (arrow-coloured labels)."""
+    def lum(rgb):
+        lin = [v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in rgb]
+        return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+    col = color(c)
+    f = 1.0
+    while f > 0.2 and 1.05 / (lum(to_rgb(shade(col, f))) + 0.05) < min_ratio:
+        f -= 0.05
+    return shade(col, f) if f < 1.0 else col
+
+
 def pick_font(family="sans"):
     from matplotlib import font_manager as fm
     have = {f.name for f in fm.fontManager.ttflist}

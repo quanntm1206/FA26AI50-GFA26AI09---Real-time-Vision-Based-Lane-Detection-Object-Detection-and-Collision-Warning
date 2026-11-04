@@ -84,6 +84,7 @@ def main():
     ap.add_argument("stem")
     ap.add_argument("--venue", default=None)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--no-score", action="store_true", help="skip the aesthetic score")
     a = ap.parse_args()
     lay = json.load(open(a.stem + ".layout.json", encoding="utf-8"))
     venue = a.venue or lay["venue"]
@@ -219,11 +220,23 @@ def main():
         ("; ".join(grey[:6]) + " (fine if labels distinguish them; set \"palette\": \"print\" for greyscale printing)") if grey else "module colours differ in lightness (dL* >= 7.5)")
 
     fails = [r for r in RESULTS if r["status"] == "FAIL"]
+    sc = None
+    if not a.no_score and os.path.exists(a.stem + ".png"):
+        from figkit import aesthetics
+        sc = aesthetics.score(lay, a.stem + ".png", warn_count=sum(r["status"] == "WARN" for r in RESULTS))
     if a.json:
-        print(json.dumps(RESULTS, indent=1, ensure_ascii=False))
+        out = dict(checks=RESULTS)
+        if sc:
+            out["aesthetic"] = dict(score=sc["score"], items=[dict(criterion=n, penalty=p, detail=m, fix=f)
+                                                              for n, p, m, f in sc["items"]])
+        print(json.dumps(out, indent=1, ensure_ascii=False))
     else:
         for r in RESULTS:
             print(f"[{r['status']:4}] {r['check']:<16} {r['detail']}")
+        if sc:
+            print(f"AESTHETIC SCORE: {sc['score']}/100  (soft; >= 85 good, 70-84 polish, < 70 rework - see references/aesthetic_rubric.md)")
+            for n, p, m, f in sorted(sc["items"], key=lambda t: -t[1]):
+                print(f"  {'-' + str(p) if p else ' ok':>4} {n:<16} {m}" + (f"\n{'':22}fix: {f}" if f else ""))
         print("RESULT:", "FAIL" if fails else "PASS")
     sys.exit(1 if fails else 0)
 

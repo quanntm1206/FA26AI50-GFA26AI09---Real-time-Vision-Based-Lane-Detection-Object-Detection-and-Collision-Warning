@@ -364,7 +364,7 @@ def build(spec, width_in=6.875):
                 (ax_, ay_), (bx_, by_) = pts[i - 1], pts[i]
                 lo = e.get("label_offset", [0, 0])
                 cv.text((ax_ + bx_) / 2 + lo[0], (ay_ + by_) / 2 + 0.1 + lo[1], e["label"], size=style.FONT_SMALL,
-                        color=color, va="bottom", role="edge_label")
+                        color=style.legible(color), va="bottom", role="edge_label")
         elif e.get("op"):
             m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
             o = B.op_node(cv, m, e["op"], color=color)
@@ -377,7 +377,7 @@ def build(spec, width_in=6.875):
             cv.arrow(a_out, q, color, lw, ls=ls)
             if e.get("label"):
                 lo = e.get("label_offset", [0, 0])
-                cv.text(m[0] + lo[0], m[1] - 0.32 + lo[1], e["label"], size=style.FONT_SMALL, color=color, va="top",
+                cv.text(m[0] + lo[0], m[1] - 0.32 + lo[1], e["label"], size=style.FONT_SMALL, color=style.legible(color), va="top",
                         role="edge_label")
         else:
             cv.arrow(p, q, color, lw, rad=rad, ls=ls)
@@ -387,7 +387,7 @@ def build(spec, width_in=6.875):
                     mx += 0.5 * rad * (q[1] - p[1]); my -= 0.5 * rad * (q[0] - p[0])
                 vertical = abs(q[1] - p[1]) > abs(q[0] - p[0])
                 cv.text(mx + (0.12 if vertical else 0), my + (0 if vertical else 0.12), e["label"],
-                        size=style.FONT_SMALL, color=color, ha="left" if vertical else "center",
+                        size=style.FONT_SMALL, color=style.legible(color), ha="left" if vertical else "center",
                         va="center" if vertical else "bottom", role="edge_label")
     for fr in spec.get("frustums", []):   # camera frustum from a point (or a node) onto a slab's top face
         tgt = anchors[fr["to"]]
