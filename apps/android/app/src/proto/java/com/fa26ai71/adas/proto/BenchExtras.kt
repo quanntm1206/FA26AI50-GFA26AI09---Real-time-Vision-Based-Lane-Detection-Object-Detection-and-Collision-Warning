@@ -23,6 +23,8 @@ data class BenchExtras(
     val detVariant: String = "",
     /** GpuDelegate options: `default` (part P) | `tuned` (precision loss allowed, sustained speed, serialization cache). */
     val gpuOpts: String = "default",
+    /** CLRNet ORT session threads (LaneVariants.THREADS), phone_lane_fps_protocol_v1. */
+    val laneThreads: String = "default",
 ) {
     val maxBoxes: Int? get() = if (conf < 0.30f) 300 else null
 
@@ -42,6 +44,7 @@ data class BenchExtras(
             .put("lane_model", laneModel)
             .put("det_variant", detVariant)
             .put("gpu_opts", gpuOpts)
+            .put("lane_threads", laneThreads)
             .put("max_boxes", maxBoxes ?: org.json.JSONObject.NULL)
 
     companion object {
@@ -49,7 +52,7 @@ data class BenchExtras(
         const val DET_E5 = "yolo11n_tflite_544x960"
         const val LANE_DEFAULT = "clrnet800"
         const val LANE_E5 = "clrnet640"
-        val LANE_EXTRA = setOf("clrnet640_int8", "clrnet640_split_gpu")
+        val LANE_EXTRA = setOf("clrnet640_int8", "clrnet640_split_gpu", "clrnet800_gs", "clrnet800_split_gs", "clrnet640_split_gs")
         private val VARIANT_RE = Regex("[0-9]{3}x[0-9]{3}_(fp16|int8)")
 
         fun parse(
@@ -64,6 +67,7 @@ data class BenchExtras(
             laneModelRaw: String? = null,
             detVariantRaw: String? = null,
             gpuOptsRaw: String? = null,
+            laneThreadsRaw: String? = null,
         ): BenchExtras {
             val conf = confRaw?.trim()?.takeIf { it.isNotEmpty() }?.toFloatOrNull()
                 ?: 0.30f
@@ -98,6 +102,7 @@ data class BenchExtras(
                 laneModel = laneModel,
                 detVariant = detVariant,
                 gpuOpts = gpuOpts,
+                laneThreads = pick(laneThreadsRaw, "default", LaneVariants.THREADS, "lane_threads"),
             )
         }
 

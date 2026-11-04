@@ -47,6 +47,7 @@ class SplitClrnetBackend(
     }
 
     override fun predict(x: FloatArray, w: Int, h: Int): FloatArray {
+        val t0 = System.nanoTime()
         val plane = w * h
         inBuf.rewind()
         val fin = inBuf.asFloatBuffer()
@@ -55,7 +56,9 @@ class SplitClrnetBackend(
         }
         inBuf.rewind()
         outBufs.forEach { it.rewind() }
+        val t1 = System.nanoTime()
         interpreter.runForMultipleInputsOutputs(arrayOf<Any>(inBuf), outBufs.indices.associateWith { outBufs[it] as Any })
+        val t2 = System.nanoTime()
         val env = OrtEnvironment.getEnvironment()
         val tensors = outShapes.mapIndexed { k, s ->
             val (hh, ww, cc) = Triple(s[1], s[2], s[3])
@@ -66,14 +69,25 @@ class SplitClrnetBackend(
             }
             cutNames[k] to OnnxTensor.createTensor(env, FloatBuffer.wrap(nchw), longArrayOf(1, cc.toLong(), hh.toLong(), ww.toLong()))
         }
+        val t3 = System.nanoTime()
         try {
             head.run(tensors.toMap()).use { r ->
                 val buf = (r.get(0) as OnnxTensor).floatBuffer
-                return FloatArray(buf.remaining()).also { buf.get(it) }
+                val out = FloatArray(buf.remaining()).also { buf.get(it) }
+                val t4 = System.nanoTime()
+                last = Timing((t2 - t1) / 1e6, (t4 - t3) / 1e6, ((t1 - t0) + (t3 - t2)) / 1e6)
+                return out
             }
         } finally {
             tensors.forEach { it.second.close() }
         }
+    }
+
+    /** Per-call split of the last [predict]: GPU backbone+neck, ORT head, NHWC/NCHW copies (ms). */
+    data class Timing(val bnMs: Double, val headMs: Double, val copyMs: Double)
+
+    companion object {
+        @Volatile var last: Timing? = null
     }
 
     override fun close() {

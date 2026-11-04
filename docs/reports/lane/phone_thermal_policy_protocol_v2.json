@@ -30,5 +30,10 @@
     "T3_safety": "no CRITICAL status and battery < 45 C during the run; det_ms p50 <= 1.10 x the sync v1 run"
   },
   "decision_rule": "If T1-T3 pass, v2 + async lane becomes the app default. If not, continue research on lane FPS (next candidates listed in the report) under a new pre-registered protocol.",
-  "amendments": []
+  "amendments": [
+    {
+      "date": "2026-11-04",
+      "item": "During the queue the APK was rebuilt (new lane variants clrnet800_gs / *_split_gs + bench timing, protocol v3). push_bench reinstalls the APK before each run, so later runs use the newer build. The code path of these runs (clrnet800 fp32 via OnnxSessionFactory, ThermalPolicy, AdasPipeline) is unchanged between the builds; recorded for transparency. No numbers of this protocol had been looked at."
+    }
+  ]
 }
