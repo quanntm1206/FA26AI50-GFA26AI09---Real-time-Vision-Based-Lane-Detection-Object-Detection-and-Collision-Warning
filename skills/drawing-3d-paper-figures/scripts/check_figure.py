@@ -134,19 +134,39 @@ def main():
             if overlap(texts[i]["bbox"], texts[j]["bbox"]):
                 bad.append(f"'{texts[i]['s'][:18]}' x '{texts[j]['s'][:18]}'")
     for t in texts:
-        if t["role"] in ("symbol",):
+        if t["role"] in ("symbol", "inside", "title", "caption"):
             continue
         for b in lay["blocks"]:
             if overlap(t["bbox"], b["bbox"], tol=1.0):
                 bad.append(f"'{t['s'][:18]}' on {b['tag']}")
     for t in texts:
-        if t["role"] in ("symbol", "edge_label"):
+        if t["role"] in ("symbol", "edge_label", "inside"):
             continue
         x0, y0, x1, y1 = t["bbox"]
         for arr in lay.get("arrows", []):
             if any(x0 + 1 < px < x1 - 1 and y0 + 1 < py < y1 - 1 for px, py in arr):
                 bad.append(f"arrow crosses '{t['s'][:18]}'")
                 break
+    # isometric icons hiding each other (or hiding the arrow heads that point at them)
+    icons = [b for b in lay["blocks"] if str(b["tag"]).startswith("icon:")]
+    occl = []
+    for i in range(len(icons)):
+        for j in range(i + 1, len(icons)):
+            p, q = icons[i]["bbox"], icons[j]["bbox"]
+            ix = min(p[2], q[2]) - max(p[0], q[0]); iy = min(p[3], q[3]) - max(p[1], q[1])
+            if ix > 0 and iy > 0:
+                small = min((p[2] - p[0]) * (p[3] - p[1]), (q[2] - q[0]) * (q[3] - q[1]))
+                if ix * iy > 0.15 * small:
+                    occl.append(f"{icons[i]['tag'][5:]} / {icons[j]['tag'][5:]}")
+    hidden = 0
+    for arr in lay.get("arrows", []):
+        tip = arr[-1]
+        if sum(1 for b in icons if b["bbox"][0] < tip[0] < b["bbox"][2] and b["bbox"][1] < tip[1] < b["bbox"][3]) > 1:
+            hidden += 1
+    if icons:
+        rec("no_occlusion", "PASS" if not occl and not hidden else "FAIL",
+            ("icons overlap: " + ", ".join(occl[:5]) if occl else "") +
+            (f"; {hidden} arrow heads under more than one icon" if hidden else "") or "icons do not hide each other")
     rec("no_overlaps", "PASS" if not bad else "FAIL", "; ".join(bad[:8]) or "no text collisions")
 
     # 5. outside canvas

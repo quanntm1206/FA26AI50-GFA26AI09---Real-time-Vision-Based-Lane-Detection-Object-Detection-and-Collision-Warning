@@ -1,0 +1,713 @@
+{
+ "type": "arch",
+ "venue": "cvpr-full",
+ "family": "sans",
+ "font_size": 7,
+ "nodes": [
+  {
+   "id": "img",
+   "shape": "slab",
+   "pos": [
+    0.0,
+    0.0
+   ],
+   "size": [
+    3.0,
+    2.3,
+    0.08
+   ],
+   "texture": {
+    "type": "road",
+    "seed": 2
+   },
+   "kind": "input",
+   "label": "Input image",
+   "label_pos": "below"
+  },
+  {
+   "id": "C3",
+   "shape": "slab",
+   "pos": [
+    0.25,
+    1.9
+   ],
+   "size": [
+    2.6,
+    1.9,
+    0.14
+   ],
+   "texture": {
+    "type": "heatmap",
+    "seed": 3
+   },
+   "kind": "neck",
+   "label": "$C_3$",
+   "label_pos": "left"
+  },
+  {
+   "id": "C4",
+   "shape": "slab",
+   "pos": [
+    0.5,
+    3.35
+   ],
+   "size": [
+    2.1,
+    1.5,
+    0.14
+   ],
+   "texture": {
+    "type": "heatmap",
+    "seed": 4
+   },
+   "kind": "neck",
+   "label": "$C_4$",
+   "label_pos": "left"
+  },
+  {
+   "id": "C5",
+   "shape": "slab",
+   "pos": [
+    0.75,
+    4.6
+   ],
+   "size": [
+    1.6,
+    1.1,
+    0.14
+   ],
+   "texture": {
+    "type": "heatmap",
+    "seed": 5
+   },
+   "kind": "neck",
+   "label": "$C_5$",
+   "label_pos": "left"
+  },
+  {
+   "id": "L2",
+   "shape": "slab",
+   "pos": [
+    4.3,
+    1.9
+   ],
+   "size": [
+    2.6,
+    1.9,
+    0.14
+   ],
+   "texture": {
+    "type": "heatmap",
+    "seed": 13,
+    "cmap": "magma"
+   },
+   "kind": "backbone",
+   "label": "$L_2$",
+   "label_pos": "on"
+  },
+  {
+   "id": "L1",
+   "shape": "slab",
+   "pos": [
+    4.55,
+    3.35
+   ],
+   "size": [
+    2.1,
+    1.5,
+    0.14
+   ],
+   "texture": {
+    "type": "heatmap",
+    "seed": 14,
+    "cmap": "magma"
+   },
+   "kind": "backbone",
+   "label": "$L_1$",
+   "label_pos": "on"
+  },
+  {
+   "id": "L0",
+   "shape": "slab",
+   "pos": [
+    4.8,
+    4.6
+   ],
+   "size": [
+    1.6,
+    1.1,
+    0.14
+   ],
+   "texture": {
+    "type": "heatmap",
+    "seed": 15,
+    "cmap": "magma"
+   },
+   "kind": "backbone",
+   "label": "$L_0$",
+   "label_pos": "on"
+  },
+  {
+   "id": "H0",
+   "shape": "box",
+   "pos": [
+    8.45,
+    4.85
+   ],
+   "size": [
+    1.15,
+    0.48
+   ],
+   "kind": "stem",
+   "label": "Head"
+  },
+  {
+   "id": "H1",
+   "shape": "box",
+   "pos": [
+    8.45,
+    3.55
+   ],
+   "size": [
+    1.15,
+    0.48
+   ],
+   "kind": "stem",
+   "label": "Head"
+  },
+  {
+   "id": "H2",
+   "shape": "box",
+   "pos": [
+    8.45,
+    2.15
+   ],
+   "size": [
+    1.15,
+    0.48
+   ],
+   "kind": "stem",
+   "label": "Head"
+  },
+  {
+   "id": "lanes",
+   "shape": "slab",
+   "pos": [
+    6.7,
+    0.0
+   ],
+   "size": [
+    2.0,
+    1.3,
+    0.08
+   ],
+   "texture": {
+    "type": "road",
+    "seed": 2,
+    "overlays": [
+     "lanes"
+    ]
+   },
+   "kind": "output",
+   "label": "Lane predictions",
+   "label_pos": "below"
+  },
+  {
+   "id": "F",
+   "shape": "cuboid",
+   "pos": [
+    10.9,
+    3.0
+   ],
+   "size": [
+    0.3,
+    1.5,
+    0.75
+   ],
+   "kind": "neutral",
+   "texture": {
+    "type": "heatmap",
+    "seed": 21
+   },
+   "label": "$L_i$",
+   "label_pos": "above",
+   "dims": false
+  },
+  {
+   "id": "rs",
+   "shape": "cuboid",
+   "pos": [
+    12.45,
+    3.35
+   ],
+   "size": [
+    0.22,
+    1.0,
+    0.5
+   ],
+   "kind": "neutral",
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "fl",
+   "shape": "cuboid",
+   "pos": [
+    13.85,
+    3.35
+   ],
+   "size": [
+    0.14,
+    1.0,
+    0.22
+   ],
+   "kind": "neutral",
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "roi",
+   "shape": "cuboid",
+   "pos": [
+    11.6,
+    1.2
+   ],
+   "size": [
+    0.3,
+    1.15,
+    0.3
+   ],
+   "kind": "#F0A06A",
+   "label": "ROI",
+   "label_pos": "below",
+   "dims": false
+  },
+  {
+   "id": "conv",
+   "shape": "cuboid",
+   "pos": [
+    12.45,
+    1.2
+   ],
+   "size": [
+    0.3,
+    1.15,
+    0.3
+   ],
+   "kind": "#F0A06A",
+   "label": "Conv",
+   "label_pos": "below",
+   "dims": false
+  },
+  {
+   "id": "fc",
+   "shape": "cuboid",
+   "pos": [
+    13.3,
+    1.45
+   ],
+   "size": [
+    0.26,
+    0.65,
+    0.3
+   ],
+   "kind": "#F0A06A",
+   "label": "FC",
+   "label_pos": "below",
+   "dims": false
+  },
+  {
+   "id": "m1",
+   "shape": "op",
+   "symbol": "⊗",
+   "pos": [
+    14.35,
+    1.6
+   ],
+   "r": 0.2
+  },
+  {
+   "id": "m2",
+   "shape": "op",
+   "symbol": "⊗",
+   "pos": [
+    14.9,
+    2.75
+   ],
+   "r": 0.2
+  },
+  {
+   "id": "g",
+   "shape": "cuboid",
+   "pos": [
+    15.55,
+    2.6
+   ],
+   "size": [
+    0.24,
+    0.7,
+    0.3
+   ],
+   "kind": "#7BC47F",
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "focal",
+   "shape": "box",
+   "pos": [
+    17.5,
+    3.6
+   ],
+   "size": [
+    2.1,
+    0.55
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#222222",
+   "label": "Focal loss"
+  },
+  {
+   "id": "liou",
+   "shape": "box",
+   "pos": [
+    17.5,
+    2.3
+   ],
+   "size": [
+    2.1,
+    0.55
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#D62728",
+   "dashed": true,
+   "label": "Line IoU loss"
+  },
+  {
+   "id": "reg",
+   "shape": "box",
+   "pos": [
+    17.5,
+    1.0
+   ],
+   "size": [
+    2.1,
+    0.55
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#222222",
+   "label": "Smooth-$L_1$ loss"
+  }
+ ],
+ "edges": [
+  {
+   "from": "img",
+   "to": "C3"
+  },
+  {
+   "from": "C3",
+   "to": "C4"
+  },
+  {
+   "from": "C4",
+   "to": "C5"
+  },
+  {
+   "from": "C3",
+   "to": "L2",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "C4",
+   "to": "L1",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "C5",
+   "to": "L0",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "L0",
+   "to": "L1",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "L1",
+   "to": "L2",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "L0",
+   "to": "H0",
+   "style": "lateral",
+   "from_anchor": "out",
+   "to_anchor": "left"
+  },
+  {
+   "from": "L1",
+   "to": "H1",
+   "style": "lateral",
+   "from_anchor": "out",
+   "to_anchor": "left"
+  },
+  {
+   "from": "L2",
+   "to": "H2",
+   "style": "lateral",
+   "from_anchor": "out",
+   "to_anchor": "left"
+  },
+  {
+   "from": "H2",
+   "to": "lanes",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "F",
+   "to": "rs",
+   "color": "#D9915B",
+   "label": "Resize",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "rs",
+   "to": "fl",
+   "color": "#D9915B",
+   "label": "Flatten",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "F",
+   "to": "roi",
+   "color": "#D9915B",
+   "connector": "elbow",
+   "elbow": "vh",
+   "from_anchor": "bottom",
+   "to_anchor": "left"
+  },
+  {
+   "from": "roi",
+   "to": "conv",
+   "color": "#D9915B",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "conv",
+   "to": "fc",
+   "color": "#D9915B",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "fc",
+   "to": "m1",
+   "color": "#D9915B",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "fl",
+   "to": "m1",
+   "color": "#D9915B",
+   "connector": "elbow",
+   "elbow": "vh",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "fl",
+   "to": "m2",
+   "color": "#D9915B",
+   "connector": "elbow",
+   "elbow": "hv",
+   "from_anchor": "right",
+   "to_anchor": "top"
+  },
+  {
+   "from": "m1",
+   "to": "m2",
+   "color": "#D9915B",
+   "connector": "elbow",
+   "elbow": "hv",
+   "from_anchor": "right",
+   "to_anchor": "bottom"
+  },
+  {
+   "from": "m2",
+   "to": "g",
+   "color": "#D9915B",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "g",
+   "to": "focal",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "frac": 0.45,
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "g",
+   "to": "liou",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "frac": 0.45,
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "g",
+   "to": "reg",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "frac": 0.45,
+   "from_anchor": "right",
+   "to_anchor": "left"
+  }
+ ],
+ "arrows": [
+  {
+   "pts": [
+    [
+     8.9,
+     4.85
+    ],
+    [
+     6.4,
+     3.95
+    ]
+   ],
+   "color": "#D62728",
+   "ls": "--",
+   "rad": -0.35
+  },
+  {
+   "pts": [
+    [
+     8.9,
+     3.55
+    ],
+    [
+     6.65,
+     2.55
+    ]
+   ],
+   "color": "#D62728",
+   "ls": "--",
+   "rad": -0.35
+  },
+  {
+   "pts": [
+    [
+     9.03,
+     5.95
+    ],
+    [
+     9.03,
+     5.38
+    ]
+   ],
+   "color": "#D62728"
+  }
+ ],
+ "texts": [
+  {
+   "x": 9.2,
+   "y": 5.85,
+   "text": "$P_0$",
+   "ha": "left",
+   "color": "#D62728"
+  },
+  {
+   "x": 9.05,
+   "y": 4.3,
+   "text": "refined $P_0$",
+   "size": 6,
+   "ha": "left",
+   "color": "#D62728",
+   "halo": true
+  },
+  {
+   "x": 9.05,
+   "y": 3.0,
+   "text": "refined $P_1$",
+   "size": 6,
+   "ha": "left",
+   "color": "#D62728",
+   "halo": true
+  },
+  {
+   "x": 16.75,
+   "y": 2.75,
+   "text": "$P_i$",
+   "size": 7,
+   "ha": "left"
+  }
+ ],
+ "panels": [
+  {
+   "id": "a",
+   "members": [
+    "img",
+    "C3",
+    "C4",
+    "C5",
+    "L0",
+    "L1",
+    "L2",
+    "H0",
+    "H1",
+    "H2",
+    "lanes"
+   ],
+   "caption": "(a) Cross-layer refinement",
+   "style": "dotted",
+   "color": "#7AA7D8",
+   "pad": 0.3
+  },
+  {
+   "id": "b",
+   "rect": [
+    10.25,
+    0.35,
+    16.4,
+    5.4
+   ],
+   "title": "ROIGather",
+   "caption": "(b) ROIGather",
+   "color": "#E5A800",
+   "radius": 0.45
+  },
+  {
+   "id": "c",
+   "rect": [
+    17.2,
+    0.35,
+    19.9,
+    5.4
+   ],
+   "caption": "(c) Training losses",
+   "style": "dotted",
+   "color": "#E5A800"
+  }
+ ],
+ "zooms": [
+  {
+   "from": "H1",
+   "to": "b"
+  }
+ ],
+ "op_legend": {}
+}

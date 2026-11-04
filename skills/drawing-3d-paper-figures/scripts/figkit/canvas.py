@@ -42,6 +42,22 @@ class Canvas:
         return self._add(t="plane_text", x=float(x), y=float(y), s=str(s), a=tuple(a), b=tuple(b),
                          size=float(size), color=color, z=z)
 
+    def image(self, arr, origin, u, v, z=1.5, alpha=1.0, outline=None, lw=0.5):
+        """Raster texture mapped onto the parallelogram origin + s*u + t*v (s, t in [0, 1]);
+        the image's top row lies along origin + v."""
+        return self._add(t="image", arr=arr, o=tuple(map(float, origin)), u=tuple(map(float, u)),
+                         v=tuple(map(float, v)), z=z, alpha=alpha, outline=outline, lw=lw)
+
+    def rbox(self, x, y, w, h, fc, ec=None, lw=0.6, z=1.0, ls="-", r=0.12, tag=None, alpha=1.0):
+        """Rounded rectangle (module box / panel)."""
+        return self._add(t="rbox", x=float(x), y=float(y), w=float(w), h=float(h), fc=fc, ec=ec, lw=lw,
+                         z=z, ls=ls, r=float(r), tag=tag, alpha=alpha)
+
+    def path_arrow(self, pts, color, lw=0.8, z=5.0, ls="-", head=True):
+        """Poly-line arrow through waypoints (orthogonal / elbow connectors)."""
+        return self._add(t="parrow", pts=[tuple(map(float, p)) for p in pts], color=color, lw=lw, z=z,
+                         ls=ls, head=head)
+
     def use_kind(self, kind):
         if kind not in self.kinds_used:
             self.kinds_used.append(kind)
@@ -58,6 +74,15 @@ class Canvas:
                 if it["rad"]:   # apex of the arc3 curve (quadratic Bezier, half the control offset)
                     mx, my = (px + qx) / 2, (py + qy) / 2
                     xs.append(mx + 0.5 * it["rad"] * (qy - py)); ys.append(my - 0.5 * it["rad"] * (qx - px))
+            elif it["t"] == "parrow":
+                for x, y in it["pts"]:
+                    xs.append(x); ys.append(y)
+            elif it["t"] == "image":
+                (ox, oy), (ux, uy), (vx, vy) = it["o"], it["u"], it["v"]
+                for px, py in ((ox, oy), (ox + ux, oy + uy), (ox + vx, oy + vy), (ox + ux + vx, oy + uy + vy)):
+                    xs.append(px); ys.append(py)
+            elif it["t"] == "rbox":
+                xs += [it["x"], it["x"] + it["w"]]; ys += [it["y"], it["y"] + it["h"]]
             elif it["t"] == "circle":
                 xs += [it["c"][0] - it["r"], it["c"][0] + it["r"]]
                 ys += [it["c"][1] - it["r"], it["c"][1] + it["r"]]

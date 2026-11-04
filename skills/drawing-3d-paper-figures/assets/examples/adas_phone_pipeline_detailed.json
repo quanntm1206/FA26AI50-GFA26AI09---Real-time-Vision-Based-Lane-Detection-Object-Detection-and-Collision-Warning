@@ -1,0 +1,183 @@
+{
+ "type": "pipeline",
+ "venue": "cvpr-full",
+ "family": "sans",
+ "platforms": [
+  {
+   "id": "sense",
+   "title": "Sensing",
+   "x": 0.0,
+   "w": 2.6,
+   "l": 4.2
+  },
+  {
+   "id": "infer",
+   "title": "On-device inference",
+   "x": 3.6,
+   "w": 3.2,
+   "l": 4.4
+  },
+  {
+   "id": "fuse",
+   "title": "Fusion & warning",
+   "x": 7.8,
+   "w": 3.2,
+   "l": 4.2
+  }
+ ],
+ "nodes": [
+  {
+   "id": "cam",
+   "type": "phone",
+   "platform": "sense",
+   "at": [
+    1.1,
+    1.3
+   ],
+   "label": "Phone camera (A73)\n30 fps",
+   "label_side": "top",
+   "screen": {
+    "type": "road",
+    "seed": 5
+   },
+   "params": {
+    "landscape": true
+   }
+  },
+  {
+   "id": "lane",
+   "type": "gpu",
+   "platform": "infer",
+   "at": [
+    1.3,
+    0.05
+   ],
+   "color": "lane",
+   "label": "Lane\nCLRNet-R18",
+   "label_side": "right"
+  },
+  {
+   "id": "obj",
+   "type": "gpu",
+   "platform": "infer",
+   "at": [
+    1.3,
+    1.75
+   ],
+   "color": "object",
+   "label": "Object\nYOLO11n",
+   "label_side": "left",
+   "label_offset": [
+    0,
+    0.2
+   ]
+  },
+  {
+   "id": "depth",
+   "type": "gpu",
+   "platform": "infer",
+   "at": [
+    1.3,
+    3.45
+   ],
+   "color": "depth",
+   "label": "Range\nTTC",
+   "label_side": "left"
+  },
+  {
+   "id": "fusion",
+   "type": "server",
+   "platform": "fuse",
+   "at": [
+    0.4,
+    0.2
+   ],
+   "label": "Fusion",
+   "label_side": "right"
+  },
+  {
+   "id": "warn",
+   "type": "warning",
+   "platform": "fuse",
+   "at": [
+    2.5,
+    0.9
+   ],
+   "label": "FCW / LDW",
+   "label_side": "right",
+   "label_color": "accent"
+  },
+  {
+   "id": "hmi",
+   "type": "monitor",
+   "platform": "fuse",
+   "at": [
+    1.5,
+    2.75
+   ],
+   "params": {
+    "w": 1.5
+   },
+   "screen": {
+    "type": "road",
+    "seed": 5,
+    "overlays": [
+     "drivable",
+     "lanes",
+     "boxes"
+    ]
+   },
+   "label": "Driver display",
+   "label_side": "below"
+  }
+ ],
+ "flows": [
+  {
+   "from": "cam",
+   "to": "lane",
+   "color": "data"
+  },
+  {
+   "from": "cam",
+   "to": "obj",
+   "color": "data"
+  },
+  {
+   "from": "cam",
+   "to": "depth",
+   "color": "data"
+  },
+  {
+   "from": "lane",
+   "to": "fusion"
+  },
+  {
+   "from": "obj",
+   "to": "fusion"
+  },
+  {
+   "from": "depth",
+   "to": "fusion"
+  },
+  {
+   "from": "fusion",
+   "to": "warn",
+   "color": "accent"
+  },
+  {
+   "from": "fusion",
+   "to": "hmi",
+   "color": "main"
+  }
+ ],
+ "notes": [
+  {
+   "text": "frames + timestamps",
+   "platform": "sense",
+   "at": [
+    1.6,
+    3.6
+   ]
+  }
+ ]
+}

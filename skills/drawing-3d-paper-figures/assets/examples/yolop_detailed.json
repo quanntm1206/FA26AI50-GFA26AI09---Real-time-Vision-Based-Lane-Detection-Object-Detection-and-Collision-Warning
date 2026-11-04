@@ -1,0 +1,664 @@
+{
+ "type": "arch",
+ "venue": "cvpr-full",
+ "family": "sans",
+ "font_size": 7,
+ "nodes": [
+  {
+   "id": "img",
+   "shape": "slab",
+   "pos": [
+    0,
+    0
+   ],
+   "size": [
+    3.2,
+    2.2,
+    0.08
+   ],
+   "texture": {
+    "type": "road",
+    "seed": 5
+   },
+   "kind": "input",
+   "label": "Input $3{\\times}384{\\times}640$",
+   "label_pos": "below"
+  },
+  {
+   "id": "B1",
+   "shape": "slab",
+   "pos": [
+    0.2,
+    1.45
+   ],
+   "size": [
+    2.8,
+    1.7,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 30
+   },
+   "label": "$C_1$",
+   "label_pos": "left"
+  },
+  {
+   "id": "B2",
+   "shape": "slab",
+   "pos": [
+    0.35,
+    2.35
+   ],
+   "size": [
+    2.5,
+    1.5,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 31
+   },
+   "label": "$C_2$",
+   "label_pos": "left"
+  },
+  {
+   "id": "B3",
+   "shape": "slab",
+   "pos": [
+    0.5,
+    3.2
+   ],
+   "size": [
+    2.2,
+    1.35,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 32
+   },
+   "label": "$C_3$",
+   "label_pos": "left"
+  },
+  {
+   "id": "B4",
+   "shape": "slab",
+   "pos": [
+    0.65,
+    4.0
+   ],
+   "size": [
+    1.9,
+    1.2,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 33
+   },
+   "label": "$C_4$",
+   "label_pos": "left"
+  },
+  {
+   "id": "B5",
+   "shape": "slab",
+   "pos": [
+    0.8,
+    4.75
+   ],
+   "size": [
+    1.6,
+    1.05,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 34
+   },
+   "label": "$C_5$",
+   "label_pos": "left"
+  },
+  {
+   "id": "spp",
+   "shape": "box",
+   "pos": [
+    5.15,
+    5.05
+   ],
+   "size": [
+    0.9,
+    0.42
+   ],
+   "kind": "#33AADD",
+   "edge_color": "#1D6FA3",
+   "label": "SPP",
+   "bold": true,
+   "depth": 0.08
+  },
+  {
+   "id": "N5",
+   "shape": "slab",
+   "pos": [
+    6.75,
+    4.75
+   ],
+   "size": [
+    1.6,
+    1.05,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 40,
+    "cmap": "cividis"
+   },
+   "label": "$N_5$",
+   "label_pos": "on"
+  },
+  {
+   "id": "N4",
+   "shape": "slab",
+   "pos": [
+    6.6,
+    4.0
+   ],
+   "size": [
+    1.9,
+    1.2,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 41,
+    "cmap": "cividis"
+   },
+   "label": "$N_4$",
+   "label_pos": "on"
+  },
+  {
+   "id": "N3",
+   "shape": "slab",
+   "pos": [
+    6.449999999999999,
+    3.2
+   ],
+   "size": [
+    2.2,
+    1.35,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 42,
+    "cmap": "cividis"
+   },
+   "label": "$N_3$",
+   "label_pos": "on"
+  },
+  {
+   "id": "D5",
+   "shape": "slab",
+   "pos": [
+    10.35,
+    4.75
+   ],
+   "size": [
+    1.5,
+    1.0,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "flat",
+    "color": "#EEF3F9"
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "D4",
+   "shape": "slab",
+   "pos": [
+    10.2,
+    4.0
+   ],
+   "size": [
+    1.8,
+    1.15,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "flat",
+    "color": "#EEF3F9"
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "D3",
+   "shape": "slab",
+   "pos": [
+    10.049999999999999,
+    3.2
+   ],
+   "size": [
+    2.1,
+    1.3,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "flat",
+    "color": "#EEF3F9"
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "O5",
+   "shape": "slab",
+   "pos": [
+    13.35,
+    4.75
+   ],
+   "size": [
+    1.5,
+    1.0,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "boxes",
+    "seed": 1
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "O4",
+   "shape": "slab",
+   "pos": [
+    13.2,
+    4.0
+   ],
+   "size": [
+    1.8,
+    1.15,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "boxes",
+    "seed": 2
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "O3",
+   "shape": "slab",
+   "pos": [
+    13.049999999999999,
+    3.2
+   ],
+   "size": [
+    2.1,
+    1.3,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "boxes",
+    "seed": 3
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "S1",
+   "shape": "slab",
+   "pos": [
+    5.949999999999999,
+    0.55
+   ],
+   "size": [
+    2.2,
+    1.3,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 50
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "S2",
+   "shape": "slab",
+   "pos": [
+    5.75,
+    -0.45
+   ],
+   "size": [
+    2.6,
+    1.5,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 51
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "SO",
+   "shape": "slab",
+   "pos": [
+    5.5,
+    -2.25
+   ],
+   "size": [
+    3.1,
+    2.1,
+    0.08
+   ],
+   "kind": "output",
+   "texture": {
+    "type": "road",
+    "seed": 5,
+    "overlays": [
+     "drivable"
+    ]
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "G1",
+   "shape": "slab",
+   "pos": [
+    11.1,
+    0.55
+   ],
+   "size": [
+    2.2,
+    1.3,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 60
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "G2",
+   "shape": "slab",
+   "pos": [
+    10.9,
+    -0.45
+   ],
+   "size": [
+    2.6,
+    1.5,
+    0.12
+   ],
+   "kind": "neck",
+   "texture": {
+    "type": "heatmap",
+    "seed": 61
+   },
+   "label": "",
+   "label_pos": "none"
+  },
+  {
+   "id": "GO",
+   "shape": "slab",
+   "pos": [
+    10.65,
+    -2.25
+   ],
+   "size": [
+    3.1,
+    2.1,
+    0.08
+   ],
+   "kind": "output",
+   "texture": {
+    "type": "road",
+    "seed": 5,
+    "overlays": [
+     "lanes"
+    ]
+   },
+   "label": "",
+   "label_pos": "none"
+  }
+ ],
+ "edges": [
+  {
+   "from": "img",
+   "to": "B1"
+  },
+  {
+   "from": "B1",
+   "to": "B2"
+  },
+  {
+   "from": "B2",
+   "to": "B3"
+  },
+  {
+   "from": "B3",
+   "to": "B4"
+  },
+  {
+   "from": "B4",
+   "to": "B5"
+  },
+  {
+   "from": "B5",
+   "to": "spp",
+   "connector": "elbow",
+   "elbow": "vh",
+   "from_anchor": "top",
+   "to_anchor": "left"
+  },
+  {
+   "from": "spp",
+   "to": "N5",
+   "connector": "elbow",
+   "elbow": "hv",
+   "from_anchor": "right",
+   "to_anchor": "top"
+  },
+  {
+   "from": "B4",
+   "to": "N4",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "frac": 0.5
+  },
+  {
+   "from": "B3",
+   "to": "N3",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "frac": 0.5
+  },
+  {
+   "from": "N5",
+   "to": "N4",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "N4",
+   "to": "N3",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "N3",
+   "to": "D3",
+   "from_anchor": "out",
+   "to_anchor": "left"
+  },
+  {
+   "from": "D3",
+   "to": "O3",
+   "from_anchor": "out",
+   "to_anchor": "left"
+  },
+  {
+   "from": "N4",
+   "to": "D4",
+   "from_anchor": "out",
+   "to_anchor": "left"
+  },
+  {
+   "from": "D4",
+   "to": "O4",
+   "from_anchor": "out",
+   "to_anchor": "left"
+  },
+  {
+   "from": "N5",
+   "to": "D5",
+   "from_anchor": "out",
+   "to_anchor": "left"
+  },
+  {
+   "from": "D5",
+   "to": "O5",
+   "from_anchor": "out",
+   "to_anchor": "left"
+  },
+  {
+   "from": "N3",
+   "to": "S1",
+   "connector": "elbow",
+   "elbow": "vh",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "N3",
+   "to": "G1",
+   "connector": "elbow",
+   "elbow": "vhv",
+   "frac": 0.55,
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "S1",
+   "to": "S2",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "S2",
+   "to": "SO",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "G1",
+   "to": "G2",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "G2",
+   "to": "GO",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  }
+ ],
+ "panels": [
+  {
+   "id": "bb",
+   "title": "Backbone",
+   "style": "dotted",
+   "pad": 0.35,
+   "pad_left": 0.35,
+   "rect": [
+    -0.65,
+    -0.75,
+    4.9,
+    6.25
+   ]
+  },
+  {
+   "id": "neck",
+   "title": "Neck",
+   "style": "dotted",
+   "pad": 0.3,
+   "rect": [
+    5.0,
+    2.95,
+    9.75,
+    6.25
+   ]
+  },
+  {
+   "id": "det",
+   "title": "Detect head",
+   "style": "dotted",
+   "pad": 0.3,
+   "rect": [
+    9.9,
+    2.95,
+    16.35,
+    6.25
+   ]
+  },
+  {
+   "id": "da",
+   "title": "Drivable-area segment head",
+   "style": "dotted",
+   "pad": 0.3,
+   "rect": [
+    5.0,
+    -3.25,
+    10.15,
+    2.35
+   ],
+   "title_pos": "bottom"
+  },
+  {
+   "id": "ll",
+   "title": "Lane-line segment head",
+   "style": "dotted",
+   "pad": 0.3,
+   "rect": [
+    10.3,
+    -3.25,
+    15.45,
+    2.35
+   ],
+   "title_pos": "bottom"
+  }
+ ]
+}

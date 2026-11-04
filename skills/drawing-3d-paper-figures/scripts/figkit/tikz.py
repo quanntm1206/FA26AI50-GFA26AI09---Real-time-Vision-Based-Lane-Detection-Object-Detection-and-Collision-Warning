@@ -4,6 +4,7 @@ The geometry is identical to the matplotlib output; only text is typeset by LaTe
 Compile with:  pdflatex fig.tex   (never use PlotNeuralNet's tikzmake.sh: it deletes *.tex)
 """
 import math
+import os
 
 from matplotlib.colors import to_hex
 
@@ -13,9 +14,16 @@ ESC = {"&": r"\&", "%": r"\%", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}"}
 
 
 def _tex(s):
-    out = []
+    """Escape text for LaTeX; $...$ math segments (mathtext) are passed through untouched."""
+    out, in_math = [], False
     for ch in s:
-        out.append(REPL.get(ch) or ESC.get(ch) or ch)
+        if ch == "$":
+            in_math = not in_math
+            out.append(ch)
+        elif in_math:
+            out.append(ch)
+        else:
+            out.append(REPL.get(ch) or ESC.get(ch) or ch)
     return "".join(out).replace("\n", r"\\")
 
 
@@ -35,8 +43,38 @@ def emit(cv, path, width_in, extent, family="sans"):
         return f"({(p[0] - x0) * s:.3f},{(p[1] - y0) * s:.3f})"
 
     body = []
+    n_img = 0
+    stem = os.path.splitext(path)[0]
     for it in sorted(cv.items, key=lambda i: i["z"]):
         t = it["t"]
+        if t == "image":   # texture: PNG next to the .tex, mapped onto the parallelogram with a cm transform
+            from PIL import Image
+            import numpy as np
+            fn = f"{os.path.basename(stem)}_tex{n_img}.png"
+            n_img += 1
+            Image.fromarray((np.clip(it["arr"], 0, 1) * 255).astype("uint8")).save(os.path.join(os.path.dirname(path) or ".", fn))
+            (ox, oy), (ux, uy), (vx, vy) = it["o"], it["u"], it["v"]
+            body.append(rf"\begin{{scope}}[cm={{{ux * s:.4f},{uy * s:.4f},{vx * s:.4f},{vy * s:.4f},{pt((ox, oy))}}}]"
+                        rf"\node[anchor=south west,inner sep=0,transform shape] at (0,0) "
+                        rf"{{\includegraphics[width=1cm,height=1cm]{{{fn}}}}};\end{{scope}}")
+            if it.get("outline"):
+                quad = [(ox, oy), (ox + ux, oy + uy), (ox + ux + vx, oy + uy + vy), (ox + vx, oy + vy)]
+                body.append(rf"\draw[{col(it['outline'])},line width={it['lw']:.2f}pt] " + " -- ".join(pt(p) for p in quad) + " -- cycle;")
+            continue
+        if t == "rbox":
+            opts = [f"rounded corners={it['r'] * s:.3f}cm"]
+            if it["fc"]:
+                opts.append(f"fill={col(it['fc'])}")
+            if it["ec"]:
+                opts += [f"draw={col(it['ec'])}", f"line width={it['lw']:.2f}pt"]
+                opts += {"--": ["dashed"], ":": ["dotted"]}.get(it["ls"], [])
+            body.append(rf"\path[{','.join(opts)}] {pt((it['x'], it['y']))} rectangle {pt((it['x'] + it['w'], it['y'] + it['h']))};")
+            continue
+        if t == "parrow":
+            head = "-{Stealth[length=3.2pt,width=2.6pt]}" if it["head"] else "-"
+            dash = {"--": ",dashed", ":": ",dotted"}.get(it["ls"], "")
+            body.append(rf"\draw[{head},{col(it['color'])},line width={it['lw']:.2f}pt{dash}] " + " -- ".join(pt(p) for p in it["pts"]) + ";")
+            continue
         if t == "poly":
             opts = []
             if it["fc"]:
@@ -101,7 +139,7 @@ def emit(cv, path, width_in, extent, family="sans"):
     family_cmd = r"\renewcommand{\familydefault}{\sfdefault}" if family == "sans" else ""
     head = [r"\documentclass[tikz,border=1pt]{standalone}", r"\usepackage[T1]{fontenc}",
             r"\usepackage{lmodern}" if family == "serif" else r"\usepackage{helvet}", family_cmd,
-            r"\usetikzlibrary{arrows.meta}", r"\begin{document}", r"\begin{tikzpicture}"]
+            r"\usepackage{graphicx}\usetikzlibrary{arrows.meta}", r"\begin{document}", r"\begin{tikzpicture}"]
     defs = [rf"\definecolor{{{v}}}{{HTML}}{{{k}}}" for k, v in colors.items()]
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(head[:4] + head[4:5] + defs + head[5:] + body + [r"\end{tikzpicture}", r"\end{document}", ""]))

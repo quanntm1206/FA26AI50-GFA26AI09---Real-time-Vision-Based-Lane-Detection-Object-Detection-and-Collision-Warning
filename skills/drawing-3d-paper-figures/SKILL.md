@@ -13,7 +13,8 @@ never the drawing code. Scripts render it with matplotlib to exact print width a
 | Figure | Script | Projection | Example spec |
 |---|---|---|---|
 | Network architecture (3D tensor blocks) | `scripts/render_arch.py` | oblique cabinet, 35 deg, depth x0.5 | `assets/examples/resnet18_fpn_clrnet.json`, `resnet18_fpn_yolo.json` (full width), `resnet18_fpn_yolo_column.json` (one column), `yolop_multitask.json` (multi-head, IEEE) |
-| System / deployment pipeline (isometric) | `scripts/render_pipeline.py` | 30 deg isometric | `assets/examples/adas_phone_pipeline.json` |
+| **Detailed paper figure** (slabs with images/feature maps, panels, zoom-in, losses) | `scripts/render_arch.py` | oblique slabs + blocks | `assets/examples/clrnet_detailed.json`, `yolop_detailed.json` |
+| System / deployment pipeline (isometric) | `scripts/render_pipeline.py` | 30 deg isometric | `assets/examples/adas_phone_pipeline_detailed.json` (screens show images), `adas_phone_pipeline.json` (plain) |
 
 Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjacent faces) or Graphviz/Mermaid
 (2D only). Never set `text.usetex`.
@@ -35,7 +36,8 @@ Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjace
    Outputs: `out/X.pdf` (vector, TrueType fonts), `out/X.svg`, `out/X.png` (300 dpi), `out/X.layout.json`.
 4. **Automatic check** - `python scripts/check_figure.py out/arch`. It FAILs on wrong width, Type 3 fonts,
    text < 5 pt, label/label or label/block collisions, arrows crossing labels, clipped text, bad PNG dpi;
-   it WARNs on colour-blind confusion, > 6 colours, low face contrast. Fix every FAIL by editing the spec:
+   it WARNs on colour-blind confusion, > 6 colours, low face contrast, greyscale collisions and embedded raster
+   images (expected when textures are used). Fix every FAIL by editing the spec:
    `label_pos` / `label_side`, `label_offset`, `gap`, `row_gap`, `dx`, group `label_pos`, `route: "over"`.
 5. **Look at it** - open the PNG with the image viewer/Read tool. Check what the checker cannot: does the flow
    read left-to-right, do arrows land on the right block, is the 3D depth convincing, is anything cramped,
@@ -48,6 +50,27 @@ Never draw these with an image generator, `mplot3d` (its z-sorting breaks adjace
 Optional fallback when the user's paper is LaTeX and fonts must match the body text exactly:
 `python scripts/to_tikz.py --spec my_arch.json --out out/arch --family serif` writes `arch.tex` (same geometry)
 and compiles it if `pdflatex` exists. See `references/tikz_fallback.md`.
+
+## Make it detailed - what strong CV papers do (CLRNet, YOLOP, HybridNets, BEVFormer, LaneATT, SAM)
+
+Default to the **detailed** style for any paper/report figure; the plain block style is for quick sketches.
+
+1. **Show real data at both ends**: the input frame on a tilted slab (`"shape": "slab"`,
+   `"texture": {"type": "image", "path": "frame.jpg"}`) and the prediction drawn on the output
+   (`"overlays": ["lanes"]`, `"drivable"`, `"boxes"`). Prefer a real frame from the user's dataset; the built-in
+   `"road"` texture is a code-drawn placeholder (say so in the caption if it is used).
+2. **Feature maps as stacked slabs** (pyramids bottom-to-top) with `"heatmap"` textures; one colormap per stage
+   family (e.g. viridis backbone, magma refined levels). Detection maps as slabs with `"boxes"`.
+3. **Group into titled panels** (`panels` with `title`, dotted/dashed frame) following the data flow:
+   Backbone | Neck | Heads; or (a)(b)(c) sub-figures with a caption band (`"caption": "(a) ..."`).
+4. **Zoom into the key module** with an inset panel and dashed connector lines (`zooms`), as CLRNet's ROIGather
+   or BEVFormer's attention insets. Inside: small cuboids, `op` nodes (⊗ ⊕), step labels on arrows (Resize, FC).
+5. **Math notation** for tensors and outputs (`"$L_0$"`, `"$P_i$"`, `"$\\mathbf{F}$"`), losses as boxes
+   (dashed red border for the proposed loss), priors/refinement as red dashed curved arrows (`arrows`).
+6. **Orthogonal (elbow) connectors** for long multi-branch links (`"connector": "elbow"`), straight arrows inside a
+   stage. Keep one arrow colour per path type.
+7. Isometric systems: put **images on device screens** (`"screen": {"type": "road", "overlays": [...]}`) so the
+   reader sees what each device shows; avoid icons hiding arrows (`check_figure.py` FAILs on occlusion).
 
 ## Design rules (short version - full list in `references/design_rules.md`)
 
