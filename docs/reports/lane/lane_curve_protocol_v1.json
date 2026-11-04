@@ -1,0 +1,29 @@
+{
+  "schema": "fa26ai71-lane-curve-protocol-v1",
+  "registered_utc": "2026-11-04",
+  "status": "pre-registered before any curve-subset F1 and before any LaneIoU / resampling training; amendments appended, earlier fields never edited",
+  "motivation": "CLRNet-R18 CULane test F1 by scenario: curve 0.682 vs overall 79.14 (docs/reports/task2/Task2_Lane/Bao_cao_Lane_Task2_FA26AI71.md l.121, l.438); failure mode: left lane predicted near straight on sharp curves (l.457). That test number is context only; nothing below is selected on test.",
+  "subset_C0": {
+    "script": "scripts/lane/culane_curve_subset.py",
+    "score": "per image: max over GT lanes of the max perpendicular deviation (px, 1640x590) of the lane points with y >= 270 from the chord between their lowest and highest point; lanes with < 3 such points ignored",
+    "threshold": "0.90 quantile of the TRAIN (list/train_gt.txt) image scores",
+    "val_curve": "VAL (list/val.txt) images with score >= threshold; val_straight = the rest; VAL full = all 9675",
+    "decided_by": "assistant on user delegation 2026-11-04"
+  },
+  "variants": {
+    "base": "CLRNet-R18 as trained (seeds 17/29/43, existing checkpoints)",
+    "C1_laneiou": "same config, LineIoU replaced by LaneIoU (Honda & Uchida, CLRerNet, WACV 2024) in the IoU loss and in the dynamic-assignment cost; nothing else changed",
+    "C2_rfs": "same config, CULane train images repeated by repeat-factor sampling on the C0 curve score: r(img) = max(1, sqrt(t / f)) with f = fraction of train images at or above the image's curve decile, t = 0.10 (LVIS repeat factor sampling, Gupta et al. CVPR 2019 - citation to be verified before the report)",
+    "C1_C2": "both, only trained if C1 or C2 alone passes the gate"
+  },
+  "seeds": [17, 29, 43],
+  "selection": "checkpoint per run = the run's own rule used for the base (best VAL epoch); compared with the official CULane evaluator (IoU 0.5, width 30) through the app pre/post path on VAL only",
+  "gates": {
+    "V1_curve": "mean F1 over 3 seeds on val_curve >= base mean + 1.0 point",
+    "V2_full": "mean F1 on VAL full >= base mean - 0.2 point",
+    "claim_rule": "'improved' only if the 95 % CI (t, df 2) of the val_curve F1 lies above the base CI; otherwise reported as not shown",
+    "deploy": "exported ONNX same input/output as clrnet-r18.onnx; phone G1 all_lanes_match_rate >= 0.95 on culane_val330; G2 app-path VAL F1 >= 0.795368; ClrnetDecoderTest golden PASS"
+  },
+  "test_once": "after selection only: CULane test, selected variant vs base, 3 seeds mean +- std, per scenario incl. curve; reported, never used to choose",
+  "not_used": "CurveLanes (license not checked, disk); BezierLaneNet / CondLaneNet heads (app decoder change, GPU delegate fit)"
+}
