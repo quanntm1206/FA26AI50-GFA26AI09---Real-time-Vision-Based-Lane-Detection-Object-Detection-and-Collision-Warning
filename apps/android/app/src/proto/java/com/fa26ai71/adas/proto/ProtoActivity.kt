@@ -480,7 +480,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         }.getOrNull()
                         val laneEngine = cameraProfileBase?.let { LaneEventEngine(it) }
                         pipeline = AdasPipeline(
-                            openHeadlessDetector() ?: YoloDetector(r.session, classNames, 320),
+                            openE5Detector() ?: YoloDetector(r.session, classNames, 320),
                             laneRuntime,
                             clrnetRuntime,
                             sizePrior,
@@ -1528,7 +1528,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val video = i?.getStringExtra("video")?.trim()?.ifEmpty { null } ?: return null
         val f = File(filesDir, video)
         require(f.isFile) { "headless video missing: ${f.absolutePath}" }
-        val det = i.getStringExtra("det_model")?.trim()?.ifEmpty { null } ?: BenchExtras.DET_DEFAULT
+        val det = i.getStringExtra("det_model")?.trim()?.ifEmpty { null } ?: BenchExtras.DET_APP_DEFAULT
         require(det == BenchExtras.DET_DEFAULT || det == BenchExtras.DET_E5) { "unknown det_model $det" }
         return HeadlessStream(
             f, i.getIntExtra("duration_s", 600), det, i.getStringExtra("det_variant")?.trim().orEmpty(),
@@ -1545,17 +1545,17 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         )
     }
 
-    /** E5 TFLite detector for a headless run; null keeps the deployed yolov8s ONNX. */
-    private fun openHeadlessDetector(): ObjectDetector? {
-        val h = headless ?: return null
-        if (h.detModel != BenchExtras.DET_E5) return null
-        val asset = TfliteYoloDetector.variantAsset(TfliteYoloDetector.readVariants(this), h.detVariant.ifEmpty { "544x960_fp16" })
+    /** E5 TFLite detector (app default BenchExtras.DET_APP_DEFAULT, GPU fp16 544x960); null keeps the yolov8s ONNX (headless det_model=yolov8s_int8_320). */
+    private fun openE5Detector(): ObjectDetector? {
+        val h = headless
+        if ((h?.detModel ?: BenchExtras.DET_APP_DEFAULT) != BenchExtras.DET_E5) return null
+        val asset = TfliteYoloDetector.variantAsset(TfliteYoloDetector.readVariants(this), h?.detVariant?.ifEmpty { null } ?: "544x960_fp16")
         val file = when (val m = ProtoOrt.materialize(assets, asset, File(filesDir, "models"), "tflite")) {
             is ProtoOrt.Materialized.Ok -> m.file
             is ProtoOrt.Materialized.Failed -> error("E5 detector: ${m.unavailable.reasonCode} ${m.unavailable.detail}")
         }
         return TfliteYoloDetector(
-            file, classNames, useGpu = h.detBackend == "gpu", gpuTuned = h.gpuOpts == "tuned",
+            file, classNames, useGpu = (h?.detBackend ?: "gpu") == "gpu", gpuTuned = (h?.gpuOpts ?: "tuned") == "tuned",
             gpuCacheDir = File(filesDir, "gpu_cache"),
         ).also { headlessDetector = it }
     }

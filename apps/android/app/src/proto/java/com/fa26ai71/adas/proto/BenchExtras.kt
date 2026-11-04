@@ -50,6 +50,8 @@ data class BenchExtras(
     companion object {
         const val DET_DEFAULT = "yolov8s_int8_320"
         const val DET_E5 = "yolo11n_tflite_544x960"
+        /** AdasProto app (interactive + headless stream) detector; the E5 bench keeps DET_DEFAULT for its frozen protocol. */
+        const val DET_APP_DEFAULT = DET_E5
         const val LANE_DEFAULT = "clrnet800"
         const val LANE_E5 = "clrnet640"
         val LANE_EXTRA = setOf("clrnet640_int8", "clrnet640_split_gpu", "clrnet800_gs", "clrnet800_split_gs", "clrnet640_split_gs")

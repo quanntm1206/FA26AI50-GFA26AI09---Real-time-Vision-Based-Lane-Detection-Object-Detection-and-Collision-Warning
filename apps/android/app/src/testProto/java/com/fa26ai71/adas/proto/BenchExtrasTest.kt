@@ -40,6 +40,7 @@ class BenchExtrasTest {
     fun e5ModelsDefaultToDeployed() {
         val e = BenchExtras.parse(null, null, null, null, null)
         assertEquals(BenchExtras.DET_DEFAULT, e.detModel)
+        assertEquals(BenchExtras.DET_E5, BenchExtras.DET_APP_DEFAULT)
         assertEquals("cpu", e.detBackend)
         assertEquals(BenchExtras.LANE_DEFAULT, e.laneModel)
     }
