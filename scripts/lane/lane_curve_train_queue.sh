@@ -11,7 +11,7 @@ export CLRNET_CURVE_SCORES=/mnt/d/FA26AI71_lane_curve/c0/train_curve_scores.json
 export CLRNET_CURVE_THR=$(python -c "import json;print(json.load(open('/mnt/d/FA26AI71_lane_curve/c0/c0_split.json'))['threshold_px'])")
 C="$ADAS_DATA_ROOT/canonical/CULane"
 LOG=/mnt/d/FA26AI71_lane_curve/train_queue.log
-mkdir -p /experiments
+mkdir -p "$ADAS_QUAN_ARTIFACT_ROOT/experiments"
 for job in laneiou:17 laneiou:29 laneiou:43 rfs:17 rfs:29 rfs:43; do
   v=${job%%:*}; s=${job##*:}; id=clrnet_${v}_seed$s; R=$ADAS_QUAN_ARTIFACT_ROOT/experiments/$id
   [[ -f /mnt/d/FA26AI71_lane_curve/results/$id.json ]] && { echo "$(date -Is) skip $id" | tee -a $LOG; continue; }
