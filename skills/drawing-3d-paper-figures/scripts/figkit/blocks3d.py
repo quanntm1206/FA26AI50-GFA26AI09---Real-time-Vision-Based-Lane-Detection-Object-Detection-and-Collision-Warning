@@ -39,7 +39,8 @@ def cuboid(cv, x, y, t, h, d, kind, tag=None, z=1.0, ls="-", alpha=1.0):
     return dict(
         x=x, y=y, t=t, h=h, d=d, dx=dx, dy=dy,
         left=(x, y + h / 2),
-        right=(x + t + dx / 2, y + h / 2 + dy / 2),
+        right=(x + t + dx / 2, y + h / 2 + dy / 2),        # centre of the side face
+        out=(x + t + dx, y + h / 2 + dy),                   # outer (far) edge of the side face: arrows exit here
         top=(x + t / 2 + dx / 2, y + h + dy / 2),
         bottom=(x + t / 2, y),
         center=(x + t / 2 + dx / 2, y + h / 2 + dy / 2),
