@@ -77,9 +77,17 @@ def stats(run: Path) -> dict:
         "severe_s": sum(v for k, v in status_s.items() if k in ("SEVERE", "CRITICAL", "EMERGENCY", "SHUTDOWN")),
         "pause_gaps_s": sum(gaps),
         "ap_c_max": max(ap) if ap else None, "skin_c_max": max(skin) if skin else None,
-        "lane_events": len(lane_events(run)),
+        "lane_events": _safe_event_count(run),
         **_release_extras(run, m, host, t0, len(lane)),
     }
+
+
+def _safe_event_count(run: Path) -> int | None:
+    """Event count, or None when events.csv cannot be joined to metrics (e.g. old-release baseline logs)."""
+    try:
+        return len(lane_events(run))
+    except SystemExit:
+        return None
 
 
 # phone_lane_release_protocol_v1 (A3): per-stage columns + energy; absent columns (older runs) give empty dicts / None
@@ -88,7 +96,15 @@ STAGE_COLS = ("video_convert_ms", "frame_ms", "tracker_ms", "lane_copy_ms", "lan
 
 
 def lane_results_per_minute(m: list[dict], t0: int, n_min: int) -> list[float]:
-    """Distinct lane results per minute of their source frame (lane_seq / lane_src_t_ns)."""
+    """Distinct lane results per minute of their source frame (lane_seq / lane_src_t_ns).
+    Logs without lane_seq (old release, sync lane): every row with lane_ms > 0 is one lane result at its own t_ns."""
+    if m and "lane_seq" not in m[0]:
+        pm = [0] * n_min
+        for r in m:
+            k = (int(r["t_ns"]) - t0) // 60_000_000_000
+            if float(r.get("lane_ms") or 0) > 0 and 0 <= k < n_min:
+                pm[k] += 1
+        return [c / 60.0 for c in pm]
     seen: dict[str, int] = {}
     for r in m:
         if r.get("lane_seq") and r["lane_seq"] not in seen:
