@@ -1,0 +1,212 @@
+"""v6 shared code: object / detection tables, the cues and the candidate methods.
+
+Scripts 50-56 all go through these functions, so the locked Test run uses exactly the code that was selected on Val.
+Cues of one object (reference = nearest face):
+  V2-M  f_y * H[class] / h                                  (baseline, unchanged)
+  GP    f_y * cam_h / (y2 - c_y)                            (ground contact; NaN if the box bottom touches the image bottom)
+  FM    percentile of the depth model inside a ROI of the box
+  SS    s * FM, s = median(V2-M / FM) over the OTHER detections of the frame (scale of the depth model set by many objects)
+Candidates: GP, FM, SS alone (bias-corrected, V2-M where the cue is missing) and inverse-variance fusions with V2-M."""
+
+import numpy as np
+import pandas as pd
+
+from .audit import add_cx, load_script
+from .config import latest_run, path_of
+from .fusion import corrected, fit_cue, frame_scale_loo, fuse_log
+from .geometry import ground_plane_z
+from .kitti_io import apply_filter, image_size, load_all_objects, read_calib
+from .matching import greedy_match
+from .reference import z_nearest
+from .split import load_split
+
+CANDIDATES = ["GP", "FU", "FM", "SS", "FF", "F3", "GS"]
+FUSIONS = {
+    "FU": ["v2m", "gp"],
+    "FF": ["v2m", "fm"],
+    "F3": ["v2m", "gp", "fm"],
+    "GS": ["v2m", "gp", "ss"],
+}
+SINGLE = {"GP": "gp", "FM": "fm", "SS": "ss"}
+
+
+# ------------------------------------------------------------------ tables
+def test_objects(cfg: dict):
+    """Filtered objects of the TEST split only (day D3) + all test frame names. Only the locked Test script calls this."""
+    split = load_split(latest_run(cfg, "split") / "split.json")
+    df = load_all_objects(cfg)
+    for k in ("split", "holdout", "day"):
+        df[k] = df.frame.map(lambda f: split[f][k])
+    frames = sorted(f for f, v in split.items() if v["split"] == "test")
+    kept = apply_filter(df[df.split == "test"], cfg)
+    kept["z_near"] = z_nearest(kept.Z, kept.dim_l, kept.dim_w, kept.ry)
+    kept["near_ok"] = kept.z_near >= cfg["filter"]["min_z_m"]
+    add_cx(kept, cfg)
+    return kept.reset_index(drop=True), frames
+
+
+def detections(cfg: dict, frames) -> pd.DataFrame:
+    """All cached YOLO detections (KITTI-mapped classes) of `frames`, with the frame's intrinsics and image height."""
+    mod03 = load_script("03_run_distance.py")
+    dets = mod03.load_detections(cfg)
+    base = path_of(cfg, "kitti_object")
+    rows = []
+    for f in frames:
+        boxes, cls, conf = dets.get(f, (np.zeros((0, 4)), [], np.zeros(0)))
+        if not len(boxes):
+            continue
+        cal = read_calib(base / "calib" / f"{f}.txt")
+        _, img_h = image_size(base / "image_2" / f"{f}.png")
+        for i, (b, c, s) in enumerate(zip(boxes, cls, conf)):
+            rows.append(
+                dict(
+                    frame=f,
+                    det_idx=i,
+                    x1=b[0],
+                    y1=b[1],
+                    x2=b[2],
+                    y2=b[3],
+                    cls=c,
+                    conf=float(s),
+                    fy=cal["fy"],
+                    cy=cal["cy"],
+                    cx=cal["cx"],
+                    img_h=img_h,
+                )
+            )
+    return pd.DataFrame(rows)
+
+
+def match_dets(objs: pd.DataFrame, det: pd.DataFrame, iou_min: float) -> pd.DataFrame:
+    """Same one-to-one greedy matching as scripts/03_run_distance.py match_objects, but keeps the detection index."""
+    ev = objs.reset_index(drop=True).copy()
+    ev["det_idx"], ev["yiou"] = -1, 0.0
+    by = {f: g for f, g in det.groupby("frame")}
+    for f, rows in ev.groupby("frame").groups.items():
+        g = by.get(f)
+        if g is None:
+            continue
+        d_of, iou = greedy_match(
+            ev.loc[rows, ["x1", "y1", "x2", "y2"]].to_numpy(),
+            g[["x1", "y1", "x2", "y2"]].to_numpy(),
+            iou_min,
+        )
+        ev.loc[rows, "det_idx"] = [
+            int(g.det_idx.iloc[j]) if j >= 0 else -1 for j in d_of
+        ]
+        ev.loc[rows, "yiou"] = iou
+    ev["matched"] = ev.det_idx >= 0
+    d = det.set_index(["frame", "det_idx"])
+    m = ev.matched.to_numpy()
+    keys = list(zip(ev.frame[m], ev.det_idx[m]))
+    for c in ["x1", "y1", "x2", "y2"]:
+        ev["y" + c] = np.nan
+        ev.loc[m, "y" + c] = d.loc[keys, c].to_numpy()
+    ev["ycls"] = ev.type
+    ev.loc[m, "ycls"] = d.loc[keys, "cls"].to_numpy()
+    return ev
+
+
+def box_rows(
+    objs: pd.DataFrame, boxes: str, fm_gt: pd.DataFrame, fm_det: pd.DataFrame, fm_cols
+) -> pd.DataFrame:
+    """One row per object with the box used for prediction ('yolo' = matched detection + detector class, 'gt' = label box +
+    GT class) and the depth-model statistics of that same box. Objects need det_idx (match_dets)."""
+    if boxes == "yolo":
+        b = pd.DataFrame(
+            {c: objs["y" + c].to_numpy(float) for c in ["x1", "y1", "x2", "y2"]}
+        )
+        b["cls"] = objs.ycls.to_numpy()
+        fm = (
+            fm_det.set_index(["frame", "det_idx"])
+            .loc[list(zip(objs.frame, objs.det_idx)), fm_cols]
+            .to_numpy()
+        )
+    else:
+        b = pd.DataFrame({c: objs[c].to_numpy(float) for c in ["x1", "y1", "x2", "y2"]})
+        b["cls"] = objs.type.to_numpy()
+        fm = (
+            fm_gt.set_index(["frame", "idx"])
+            .loc[list(zip(objs.frame, objs.idx)), fm_cols]
+            .to_numpy()
+        )
+    for c in ["frame", "det_idx", "fy", "cy", "img_h"]:
+        b[c] = objs[c].to_numpy()
+    b[list(fm_cols)] = fm
+    return b
+
+
+# ------------------------------------------------------------------ cues and methods
+def v2m_z(b, H):
+    return (
+        b.fy.to_numpy(float)
+        * np.array([H[c] for c in b.cls])
+        / (b.y2 - b.y1).to_numpy(float)
+    )
+
+
+def gp_z(b, cfg):
+    z = ground_plane_z(
+        b.fy,
+        b.cy,
+        b.y2,
+        cfg["camera_height_m"],
+        cfg["horizon_offset_px"],
+        cfg["gp_min_px"],
+    )
+    return np.where(
+        b.y2.to_numpy(float)
+        >= b.img_h.to_numpy(float) - cfg["v6"]["gp_bottom_edge_px"],
+        np.nan,
+        z,
+    )
+
+
+def det_ratio(det_b, H, fm_col, cfg):
+    """Z_V2M / Z_FM of each detection usable for the frame scale (box tall enough, finite FM); NaN otherwise."""
+    h = (det_b.y2 - det_b.y1).to_numpy(float)
+    fm = det_b[fm_col].to_numpy(float)
+    ok = (h >= cfg["v6"]["min_det_box_h_px"]) & np.isfinite(fm) & (fm > 0)
+    return np.where(ok, v2m_z(det_b, H) / np.where(ok, fm, 1.0), np.nan)
+
+
+def cues(b, det_b, Q, cfg) -> dict:
+    """Raw cue distances of the rows of b. det_b = detection rows (with fm columns) of the same frames."""
+    fm = b[Q["fm_col"]].to_numpy(float)
+    s = frame_scale_loo(
+        b.frame,
+        b.det_idx,
+        det_b.frame,
+        det_b.det_idx,
+        det_ratio(det_b, Q["H"], Q["fm_col"], cfg),
+        Q["ss_min"],
+    )
+    return dict(
+        v2m=v2m_z(b, Q["H"]),
+        gp=gp_z(b, cfg),
+        fm=np.where(fm > 0, fm, np.nan),
+        ss=s * fm,
+    )
+
+
+def methods(c: dict, P: dict) -> dict:
+    """All methods from the cues and the fitted cue parameters P[cue] (fit_cue dicts)."""
+    out = {"V2-M": c["v2m"]}
+    for name, cue in SINGLE.items():
+        z = corrected(c[cue], P[cue])
+        out[name] = np.where(np.isfinite(z), z, c["v2m"])
+    for name, parts in FUSIONS.items():
+        out[name] = fuse_log([c[k] for k in parts], [P[k] for k in parts])
+    return out
+
+
+def fit_cues(c: dict, z_ref, cfg) -> dict:
+    v6 = cfg["v6"]
+    P = {
+        k: fit_cue(c[k], z_ref, v6["sigma_z_bins_m"], v6["sigma_min"])
+        for k in ("gp", "fm", "ss")
+    }
+    P["v2m"] = fit_cue(
+        c["v2m"], z_ref, v6["sigma_z_bins_m"], v6["sigma_min"], fix_bias=0.0
+    )
+    return P

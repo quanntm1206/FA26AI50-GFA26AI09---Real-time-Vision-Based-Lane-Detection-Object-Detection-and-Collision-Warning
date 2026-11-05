@@ -206,3 +206,31 @@ v5_focal:
     g2_seq_worst_rel: 0.05
     g3_min_coverage: 0.30
     g3_median_rel: 0.05
+
+# ---- v6: ground-plane + depth-model cues for V2-M, confirmed by ONE locked 3rd opening of Test D3 (protocols/protocol_v6.json) ----
+# Values chosen before any v6 result. The camera height / horizon / gp_min_px of V3 above are re-used.
+v6:
+  hf_home: D:/adas_work/hf   # Hugging Face cache on drive D (user request 2026-11-05); env DTT_HF_HOME overrides
+  fm_model: depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf   # metric, fine-tuned on Virtual KITTI 2 only (model card)
+  fm_batch: 8
+  fm_percentiles: [10, 25, 50]                   # percentile of depth inside the ROI
+  fm_rois:                                       # ROI as fractions of the box (x from centre, y from top)
+    inner: {x_half: 0.25, y0: 0.2, y1: 0.8}
+    lower: {x_half: 0.25, y0: 0.6, y1: 1.0}
+  min_det_box_h_px: 25                           # detections used for the frame scale (same as filter.min_box_h_px)
+  ss_min_objects: [1, 2, 3]                      # grid: other detections needed for the frame scale, else V2-M
+  gp_bottom_edge_px: 3                           # GP invalid when the box bottom is within this of the image bottom
+  sigma_z_bins_m: [0, 10, 20, 30, 40, 60, 100]   # bins for sigma(Z) = a + b*Z of each cue (robust std of log error)
+  sigma_min: 0.01
+  fm_nogo_absrel: 0.15                           # FM family NO-GO if FM > this on holdout AND SS is not below V2-M
+  tie_margin: 0.0005                             # within this AbsRel of the best, the simpler candidate wins
+  complexity_order: [GP, FU, FM, SS, FF, F3, GS] # simpler first (geometry before depth model)
+  decision:
+    bootstrap_n: 10000
+    g2_min_improvement: 0.005
+    g3_min_folds: 2
+    g4_near_bin_m: [0, 20]
+    g4_max_worse: 0.005
+    g5_p95_ms_per_object: 1.0
+  protocol_path: protocols/protocol_v6.json
+  test_lock: TEST_OPENED_3rd.json
