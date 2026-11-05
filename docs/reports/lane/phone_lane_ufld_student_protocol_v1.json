@@ -9,7 +9,11 @@
     "script": "scripts/lane/train_ufldv2_student.py",
     "stage1": "CULane train_gt labels only, 30 epochs, AdamW lr 1e-3 one-cycle, batch 32, augment flip(slot swap)+x-shift+brightness/contrast",
     "stage2": "distillation: + KL to a Gaussian (sigma 1 cell) around the CLRNet seed-17 teacher x (teacher predictions on CULane train through the app pre/post path), weight chosen on VAL from {0.25, 0.5, 1.0} with seed 17 only, then 3 seeds",
-    "seeds": [17, 29, 43],
+    "seeds": [
+      17,
+      29,
+      43
+    ],
     "selection": "per run, the saved epoch (every 5) with the best VAL F1 (official evaluator, eval_subset.py); test never used"
   },
   "gates": {
@@ -20,5 +24,12 @@
     "phone_targets_estimates": "static lane p50 <= 110 ms on the GPU; stream minutes 5-20 >= 6 FPS and >= 2 lane results/s; mJ/lane >= 50 % lower than CLRNet xnnpack4 (targets, reported as met / not met)"
   },
   "stop_rules": "if the clean B0 latency of the chosen size is > 130 ms: try 640x256 input or hidden 512 / width 0.75 backbone before training; if G2prime fails after distillation: report honestly, keep CLRNet + best policy as default; never loosen a gate",
-  "test_once": "CULane test once at the end for the selected student and CLRNet, 3 seeds mean +- std, per scenario"
+  "test_once": "CULane test once at the end for the selected student and CLRNet, 3 seeds mean +- std, per scenario",
+  "amendments": [
+    {
+      "date": "2026-11-05",
+      "by": "user",
+      "change": "G5 added: the deployed student must run fully on the A73 GPU delegate: benchmark_model --use_gpu reports N == M nodes delegated for the exact exported file, and every phone run records lane_backend == gpu (results.json / headless.json); a run with lane_backend != gpu is invalid. Goal: less heat and higher FPS than CLRNet on the CPU."
+    }
+  ]
 }
