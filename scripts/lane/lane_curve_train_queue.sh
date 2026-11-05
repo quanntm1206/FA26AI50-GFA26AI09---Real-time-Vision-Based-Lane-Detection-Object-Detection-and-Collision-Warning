@@ -18,12 +18,13 @@ for job in laneiou:17 laneiou:29 laneiou:43 rfs:17 rfs:29 rfs:43; do
   [[ -f /mnt/d/FA26AI71_lane_curve/STOP ]] && { echo "$(date -Is) STOP" | tee -a $LOG; exit 0; }
   echo "$(date -Is) TRAIN $id" | tee -a $LOG
   ck=$(ls -d $R/output/*/ckpt/14.pth 2>/dev/null | head -1 || true)
-  if [[ -z "$ck" ]]; then
+  for attempt in 1 2 3 4 5; do
+    ck=$(ls -d $R/output/*/ckpt/14.pth 2>/dev/null | head -1 || true); [[ -n "$ck" ]] && break
     last=$(ls -t $R/output/*/ckpt/*.pth 2>/dev/null | grep -v aborted | head -1 || true)
     res=(); [[ -n "$last" ]] && res=(--resume "$last") && echo "$(date -Is) RESUME $id from $last" | tee -a $LOG
-    bash $WT/scripts/train_official_lane.sh --model clrnet --run-id $id --seed $s --variant $v --workers ${CLRNET_WORKERS:-2} "${res[@]}" --execute 2>&1 | tee -a $R.train.log
-    ck=$(ls -d $R/output/*/ckpt/14.pth | head -1)
-  fi
+    bash $WT/scripts/train_official_lane.sh --model clrnet --run-id $id --seed $s --variant $v --workers ${CLRNET_WORKERS:-2} "${res[@]}" --execute >> $R.train.log 2>&1 || echo "$(date -Is) train exit $? (attempt $attempt)" | tee -a $LOG
+  done
+  ck=$(ls -d $R/output/*/ckpt/14.pth | head -1)
   cfg=$(dirname $(dirname $ck))/config.py
   echo "$(date -Is) FREEZE $id $ck" | tee -a $LOG
   python "$ADAS_PROJECT_ROOT/scripts/freeze_quan_lane_checkpoint.py" --model clrnet --project-root "$ADAS_PROJECT_ROOT" --data-root "$ADAS_DATA_ROOT" \
