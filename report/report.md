@@ -36,6 +36,8 @@ date: "2026-10-28"
 - Cải tiến theo paper Tomas 2023 (SVR) **bị loại** theo cổng chốt trước: LODO gộp xấu hơn V2-M +0,0026 [+0,0017; +0,0034].
 - Giải thích "phối cảnh" ở bản trước đã được đính chính (§3.3).
 
+**Cập nhật 2026-11-05 (Chương VII):** phương án **FUc** = V2-M gộp với cue mặt đường tự hiệu chỉnh theo camera (không train, không dùng nhãn), chấm một lần trên Test D3 lần mở thứ 3 với danh sách khoá trước. AbsRel mặt gần, box YOLO: **V2-M 0,0878 → FUc 0,0707, Δ −0,0172 [−0,0207; −0,0141]**, qua 5/5 cổng. Với box GT không có lợi trên D3. Model depth tải sẵn (Depth Anything V2) không giúp. Mức bằng chứng Moderate.
+
 **Mọi số trong báo cáo được đọc từ file JSON trong `outputs/` (đường dẫn ghi ở từng bảng).**
 
 ---
@@ -149,12 +151,13 @@ KITTI Object lấy frame từ các video; frame liền kề gần như giống h
 
 Đánh giá ở 2 chế độ: **GT box** (cô lập lỗi của công thức khoảng cách) và **YOLO box** (pipeline thật; ghép 1-1 tham lam theo IoU ≥ 0,5: 82,0% vật Val, 84,2% vật Test được ghép).
 
-**Lịch sử mở Test (minh bạch):** Test đã mở **2 lần**.
+**Lịch sử mở Test (minh bạch):** Test đã mở **3 lần** (lần 3 ngày 2026-11-05, Chương VII).
 
 | Lần | Thời điểm (UTC) | Code | Lý do | Kết quả lưu ở |
 |---|---|---|---|---|
 | 1 | 2026-10-28 05:48:59 | trước khi sửa lỗi review | đánh giá cuối sau khi chọn V2 trên Val | `outputs/TEST_OPENED_1st_prefix.json`, `outputs/20261028T054925Z_ablation_test` |
 | 2 | 2026-10-28 06:07:54 | sau khi sửa 3 lỗi review (§4.6) | lỗi ở **cách đánh giá** (ghép box, holdout DisNet), không phải chọn phương pháp | `outputs/TEST_OPENED.json`, `outputs/20261028T060818Z_ablation_test` |
+| 3 | 2026-11-05 07:39:41 | protocol v6 commit `7bd82ec` | chấm một lần danh sách mô hình khoá trước (V2-M, FUc và các ứng viên phụ), theo yêu cầu của user | `outputs/TEST_OPENED_3rd.json`, `outputs/20261105T074034Z_test3_confirm` |
 
 Giữa 2 lần **không có quyết định nào dựa trên số Test**: V2 được chọn từ Val trước lần 1; lần 2 chỉ chạy lại cùng các phương pháp bằng code đã sửa. Báo cáo dùng số lần 2; số lần 1 giữ trong bảng §3.5 để đối chiếu. Số **Val** là bản sau khi sửa (`outputs/20261028T060235Z_ablation_val`).
 
@@ -394,7 +397,7 @@ Ma trận nhầm lẫn (hàng = GT, cột = dự đoán; dist-diff prior V2):
    (b) prior V1/V1a (median dims.h) và kích thước trung bình lớp của DisNet fit trên toàn bộ Train chưa lọc (gồm cả holdout), trong khi V2/V3 fit trên Train đã lọc trừ holdout — không rò rỉ sang Val/Test nhưng hai bước ablation dùng tập fit khác nhau;
    (c) holdout của DisNet là 15% frame ngẫu nhiên của ngày Train ⇒ gần trùng frame train ⇒ early-stopping lạc quan, có thể làm DisNet hơi thiệt.
    Đã sửa: ghép 1-1 (`src/dtt/matching.py`, có unit test), mọi prior fit trên cùng tập Train đã lọc trừ holdout, holdout chọn theo cụm ảnh gần trùng (cặp vắt train↔holdout 3.425 → 0). Ảnh hưởng lớn nhất: DisNet Val GT box 0,0620 → 0,0708 (số cũ lạc quan); V2 gần như không đổi (Val 0,0835 → 0,0822; Test 0,0790 → 0,0781, YOLO box).
-9. **Test đã mở 2 lần** (§2.1). Không có quyết định chọn phương pháp nào dựa trên Test, nhưng từ nay mọi thay đổi phương pháp (Task 3) cần một tập test mới.
+9. **Test đã mở 2 lần** khi viết chương này, sau đó mở lần 3 ở Chương VII (§2.1). Không có quyết định chọn phương pháp nào dựa trên Test, nhưng từ nay mọi thay đổi phương pháp (Task 3) cần một tập test mới.
 
 ## 4.7 Kế hoạch Task 3
 
@@ -953,6 +956,155 @@ PDF truy cập mở ở `01_research/papers/` (danh sách và SHA-256 trong `SOU
 
 Tôi không tìm được paper bình duyệt nào đo sai số tiêu cự trên KITTI bằng điểm tụ (tìm 2026-11-03).
 
+# Chương VII — Cue mặt đường tự hiệu chỉnh và model depth tải sẵn; xác nhận bằng lần mở Test thứ 3 (2026-11-05)
+
+## 7.1 Kết luận
+
+**Phương án mới FUc** gộp V2-M với khoảng cách từ mặt đường theo độ bất định. Cue mặt đường được **tự hiệu chỉnh theo từng camera mà không dùng nhãn**. Kết quả:
+- **Qua cả 5 cổng khoá trước** trên Test D3 (lần mở thứ 3).
+- **AbsRel mốc mặt gần, box YOLO: V2-M 0,0878 → FUc 0,0707**, chênh **−0,0172 [−0,0207; −0,0141]**, n = 1.247.
+
+FUc chỉ dùng hình học: không train mạng, khoảng 0,002 ms/vật trên CPU.
+
+| Điểm | Số đo | Nguồn |
+|---|---|---|
+| Val (chọn), box YOLO | V2-M 0,0831 → FUc 0,0733; Δ −0,0098 [−0,0127; −0,0069] | `outputs/20261105T073909Z_select_v6` |
+| LODO (G3) | thắng 3/3 ngày: D1 −0,0116 [−0,0129; −0,0103]; D2 −0,0003 [−0,0045; +0,0041]; D4 −0,0234 [−0,0259; −0,0211] | `outputs/20261105T073927Z_lodo_v6` |
+| **Test D3 lần 3**, box YOLO | **−0,0172 [−0,0207; −0,0141]**; bin 0–20 m: −0,0250 | `outputs/20261105T074034Z_test3_confirm` |
+| Test D3, **box GT** | V2-M 0,0573, FUc 0,0579: Δ +0,0006 [−0,0020; +0,0034], **không có lợi** | như trên |
+| Pipeline, detector D1, 16 chuỗi Tracking | 0,0894 → 0,0772; Δ −0,0122 [−0,0208; −0,0013] (bootstrap theo chuỗi) | `ADAS_Pipeline_v1/outputs/20261105T074328Z_e1e_fuc` |
+
+**Đọc đúng mức:**
+- Lợi ích trên D3 chủ yếu đến từ việc **bù lỗi box của detector**. Cue mặt đường chỉ dùng cạnh đáy box, còn V2-M dùng cả chiều cao box. Với box GT, D3 không có lợi, dù trên Val box GT có lợi (−0,0093).
+- Vì vậy chưa thể nói FUc đã giải quyết lỗi lớn nhất (chiều cao từng xe, +0,053).
+- **Model depth tải sẵn không giúp.**
+  - Depth Anything V2 Metric Outdoor Small, lấy theo từng vật: Val 0,1438.
+  - Đặt scale theo khung từ các vật khác: Val 0,1616.
+  - Gộp ba cue F3c: Val 0,0788, Test 0,0710, ngang FUc nhưng tốn khoảng 100 ms/ảnh trên GPU.
+- **Mức bằng chứng: Moderate.** Test đã mở 3 lần, và FUc được thêm vào danh sách **sau khi** thấy kết quả Val lần đầu (§7.4). Mạnh hơn kết quả Chương V vì có tập Test chấm một lần với danh sách mô hình khoá trước.
+
+## 7.2 Câu hỏi và cơ sở
+
+Ngân sách lỗi (§5.4) cho thấy lỗi lớn nhất của V2-M là **chiều cao từng xe lệch khỏi trung vị lớp** (+0,0527). Lỗi này gần như hằng số theo từng xe (ICC 0,81). Muốn giảm nó thì cần một nguồn thông tin **không phụ thuộc chiều cao xe**.
+
+Research (2026-11-04, 3 hướng, đọc paper gốc khi được):
+- **Cue mặt đường:** khoảng cách lấy từ điểm chạm đất `Z = f_y·H_cam/(y2 − c_y)`, không phụ thuộc chiều cao xe.
+  - MonoGround (Qin & Li, CVPR 2022) bỏ được sự phụ thuộc vào chiều cao.
+  - GPENet (arXiv 2211.01556, chưa xác minh venue): lỗi depth L1 1,362 → 0,991 m so với GUPNet.
+  - Yếu điểm đã biết: pitch, dốc, đáy box bị cắt.
+  - V3 cũ của nhóm (§3.4, trọng số cố định, mốc tâm) không giúp.
+- **Gộp theo độ bất định thắng mọi cue đơn:** MonoFlex (Zhang et al., CVPR 2021); GUPNet (Lu et al., ICCV 2021) lan truyền σ của chiều cao qua phép chiếu.
+- **Model depth nền tảng lấy theo từng vật kém hình học:** bảng của DistFormer (Panariello et al., CVIU 2025, arXiv 2401.03191) cho DAv2-B/L khoảng 0,27 AbsRel theo vật trên KITTI.
+- **Rò rỉ:** split Eigen trùng 1.258 ảnh với KITTI-3D val (arXiv 2208.07137), nên chỉ dùng checkpoint chưa train trên KITTI thật. DAv2 Metric Outdoor fine-tune trên Virtual KITTI 2, theo model card.
+- **Đặt scale model depth theo khung từ nhiều vật:** không tìm thấy paper. Đây là giả thuyết riêng của nhóm.
+
+## 7.3 Phương pháp (mốc mặt gần, box YOLOv10s)
+
+| Mã | Công thức |
+|---|---|
+| V2-M | `f_y·H_lớp/h` (đối chứng, không đổi) |
+| GP | `f_y·1,65/(y2 − c_y)`; bỏ khi đáy box cách mép dưới ảnh ≤ 3 px |
+| GPc | GP chia cho **độ lệch của camera** = trung vị `GP/V2-M` trên **mọi detection** của camera đó (không dùng nhãn) |
+| FM / FMc | depth model: trung vị depth ở 40% dưới, 50% giữa của box (chọn trên holdout); bản `c` tự hiệu chỉnh như GPc |
+| SS | `s·FM`, `s` = trung vị `V2-M/FM` của các vật **khác** cùng ảnh, cần ≥ 3 vật (chọn trên holdout) |
+| FU, FUc, FF, FFc, F3, F3c, GS | gộp log theo nghịch đảo phương sai: `w = 1/σ²`, `σ(Z) = a + b·Z` |
+
+Bias và σ(Z) của mỗi cue fit trên Train D1 trừ holdout (13.784 vật), box YOLO. Lỗi ngẫu nhiên log theo vật trên tập fit: V2-M khoảng 0,088; GP khoảng 0,062 + 0,0032·Z; FM khoảng 0,073 (`select_v6.json :: params.cue_params`).
+
+**Vì sao cần tự hiệu chỉnh:** độ lệch `GP/V2-M` (log) theo camera là D1 −0,037, D2 +0,122, D4 +0,161. Đường chân trời hoặc độ cao camera thực tế khác nhau giữa các ngày, dù `c_y` theo calib. Độ lệch này ước lượng được từ vài nghìn detection mà không cần nhãn.
+
+## 7.4 Diễn biến chọn mô hình (minh bạch)
+
+1. **Holdout:** ROI `lower_p50` thắng (0,0957), SS cần ≥ 3 vật. Go/no-go cho model depth là GO (FM thô 0,1033 < 0,15).
+2. **Val lần đầu:** GP 0,3625, FU 0,1041. Ứng viên tốt nhất FF 0,0908 vẫn kém V2-M 0,0831. Phân tích theo ngày cho thấy GP lệch +19% ở D2/D4, không phải lỗi code.
+3. **Sửa đổi trước khi khoá:**
+   - thêm các bản `c` tự hiệu chỉnh theo camera. **FUc** được chọn trên Val (0,0733);
+   - đo thời gian cho G5: bản đầu đo cả overhead pandas khi gọi một dòng (1,38 ms). Sửa thành hàm numpy cho một vật, có kiểm khớp code chính (lệch tối đa 4,8·10⁻¹⁶): **0,0024 ms p95**.
+4. **Review độc lập** (subagent) không tìm thấy lỗi tính toán hay rò rỉ Test. Hai chỗ hở được vá trước khi khoá: `56` phải kiểm đúng run chọn và run LODO ghi trong protocol, và toàn bộ config `v6:` được đóng băng.
+5. **Khoá:** protocol commit `7bd82ec` (2026-11-05 07:39:30 UTC), rồi mở Test lúc 07:39:41 UTC (`outputs/TEST_OPENED_3rd.json`). SHA của `TEST_OPENED.json` và `TEST_OPENED_1st_prefix.json` không đổi.
+
+Vì FUc được thêm sau khi thấy Val, số Val của FUc lạc quan. Bằng chứng chính là LODO và D3.
+
+## 7.5 Kết quả Test D3 lần 3
+
+**Kiểm tái lập:** V2 (H_eff), mốc tâm, box YOLO ra **0,0781**, n = 1.247, khớp Test lần 2.
+
+| Mốc mặt gần, box YOLO (n = 1.247) | AbsRel [CI 95%] | Bias | Δ so với V2-M [CI 95%] |
+|---|---|---|---|
+| V2 (H_eff, giữ nguyên) | 0,1266 [0,1158; 0,1372] | +0,107 | +0,0387 [+0,0322; +0,0457] |
+| B1 (H sách giáo khoa) | 0,0992 [0,0931; 0,1060] | +0,039 | +0,0113 [+0,0101; +0,0125] |
+| V2-M | 0,0878 [0,0819; 0,0944] | +0,040 | — |
+| **FUc (CAND)** | **0,0707 [0,0659; 0,0762]** | +0,028 | **−0,0172 [−0,0207; −0,0141]** |
+| F3c (phụ) | 0,0710 [0,0656; 0,0771] | +0,025 | −0,0168 [−0,0213; −0,0123] |
+| FFc (phụ) | 0,0872 | | −0,0007 [−0,0049; +0,0038] |
+| FMc / SS / GPc (phụ) | 0,1103 / 0,1324 / 0,1434 | | đều xấu hơn |
+
+CI bootstrap ghép cặp theo cụm dHash của ảnh Test, 10.000 lần.
+
+| Cổng | Điều kiện | Kết quả |
+|---|---|---|
+| G1 | CI của Δ < 0 | PASS |
+| G2 | Δ ≤ −0,005 | PASS (−0,0172) |
+| G3 | LODO ≥ 2/3 ngày | PASS (3/3) |
+| G4 | bin 0–20 m không xấu hơn +0,005 | PASS (−0,0250) |
+| G5 | < 1 ms/vật CPU | PASS (0,0024 ms) |
+
+**Theo khoảng cách (box YOLO):**
+
+| Bin | n | V2-M | FUc |
+|---|---:|---:|---:|
+| 0–20 m | 764 | 0,0948 | 0,0698 |
+| 20–40 m | 439 | 0,0761 | 0,0725 |
+| 40–60 m | 44 | 0,0838 | 0,0668 |
+
+**Theo lớp:**
+
+| Lớp | n | V2-M | FUc |
+|---|---:|---:|---:|
+| Car | 552 | 0,0834 | 0,0620 |
+| Pedestrian | 669 | 0,0885 | 0,0737 |
+| Truck | 24 | 0,1497 | 0,1774 (xấu hơn, ít mẫu) |
+
+## 7.6 Trong pipeline (`ADAS_Pipeline_v1`, nhánh `exp/range-v6`, chưa merge, chưa push)
+
+- **Cách tích hợp:** `adas.range_fusion.GroundFusion`, bật bằng `range.fusion_gp.enabled` (mặc định **tắt**). Độ lệch camera là trung vị chạy trên 2.000 detection gần nhất; trước 50 detection đầu thì dùng V2-M.
+- **TTC và FCW không đổi:** mức cảnh báo tính trước khi gộp, và vị trí ngang vẫn theo L1.
+- **Kết quả E1e** (protocol `cc9319f` commit trước khi chấm), detector D1, 16 chuỗi Tracking, bỏ 0018 và 0019:
+  - AbsRel mặt gần 0,0894 → 0,0772, Δ −0,0122 [−0,0208; −0,0013];
+  - bin 0–20 m: 0,0994 → 0,0854;
+  - sai số tương đối THW của xe dẫn đầu 0,0550 → 0,0523, chênh [−0,0144; +0,0114], **chưa phân giải được**.
+- **Test pipeline:** `15 passed`.
+
+## 7.7 Hạn chế
+
+1. **Test D3 đã mở 3 lần,** và FUc được thêm sau khi thấy Val. Khoảng tin cậy chưa tính tới việc chọn trong 12 ứng viên.
+2. **Cue mặt đường giả định đường phẳng,** camera ít đổi pitch, và biết chiều cao camera (KITTI 1,65 m). Độ lệch tự hiệu chỉnh bù được sai lệch cố định của camera, nhưng không bù được dốc hay phanh gấp trong từng khung.
+3. **Trên A73 chưa đo chiều cao camera và chưa có GT**, nên không suy ra được cho điện thoại. App chưa có FUc.
+4. Truck và Cyclist ít mẫu; Truck xấu hơn trên D3.
+5. Tự hiệu chỉnh cần một số detection trước khi dùng được (50 trong pipeline). Ở đầu chuyến đi hệ thống chạy V2-M.
+
+## 7.8 Việc tiếp theo có cơ sở
+
+1. Đo chiều cao camera trên xe có A73, và thu một ít GT khoảng cách (thước laser) để kiểm FUc trên điện thoại.
+2. Ước lượng pitch theo khung (IMU của điện thoại, hoặc điểm tụ làn đường) để giảm lỗi của cue mặt đường khi phanh hay qua gờ.
+3. Lỗi chiều cao từng xe vẫn chưa được giải quyết với box GT. Hướng có bằng chứng là đầu dự đoán kích thước/σ (GUPNet, MonoRCNN), nhưng cần train; lần này đã loại theo lựa chọn.
+
+## 7.9 Tài liệu tham khảo của chương
+
+| # | Tài liệu | Nơi đăng | URL |
+|---|---|---|---|
+| 1 | Qin & Li, MonoGround: Detecting Monocular 3D Objects From the Ground | CVPR 2022 | openaccess.thecvf.com/content/CVPR2022/html/Qin_MonoGround_Detecting_Monocular_3D_Objects_From_the_Ground_CVPR_2022_paper.html |
+| 2 | Ground Plane Matters (GPENet) | arXiv 2211.01556 (venue chưa xác minh) | arxiv.org/abs/2211.01556 |
+| 3 | Zhang, Lu, Zhou, MonoFlex: Objects are Different | CVPR 2021 (venue theo trí nhớ, chưa xác minh) | arxiv.org/abs/2104.02323 |
+| 4 | Lu et al., GUPNet: Geometry Uncertainty Projection Network | ICCV 2021 (venue theo trí nhớ) | arxiv.org/abs/2107.13774 |
+| 5 | Shi et al., MonoRCNN | ICCV 2021 (venue theo trí nhớ) | arxiv.org/abs/2104.03775 |
+| 6 | Panariello et al., DistFormer | CVIU 2025, DOI 10.1016/j.cviu.2025.104303 | arxiv.org/abs/2401.03191 |
+| 7 | Yang et al., Depth Anything V2 | arXiv 2406.09414 | huggingface.co/depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf |
+| 8 | Rò rỉ Eigen ↔ KITTI-3D val | arXiv 2208.07137 | arxiv.org/abs/2208.07137 |
+| 9 | Geiger, Lenz, Stiller, Urtasun, Vision meets robotics: KITTI | IJRR 2013 | cvlibs.net/publications/Geiger2013IJRR.pdf (chiều cao camera 1,65 m) |
+| 10 | Mobileye, US 9,223,013 B2 (ước lượng kích thước vật qua cue mặt đường, chân trời gộp nhiều nguồn) | Patent | patents.google.com/patent/US9223013B2/en |
+
+
 # Bảng tự đánh giá Task 2
 
 | Hạng mục | Trạng thái | Bằng chứng |
@@ -993,8 +1145,9 @@ $PY scripts/04_run_ttc.py --boxes gt   --priors <priors_eff.json>
 $PY scripts/04_run_ttc.py --boxes yolo --priors <priors_eff.json>
 $PY scripts/05_latency.py                                  # latency
 $PY scripts/07_demo_video.py                               # video demo
-# Test đã mở 2 lần (outputs/TEST_OPENED_1st_prefix.json, outputs/TEST_OPENED.json); lệnh đã dùng:
+# Test đã mở 3 lần (outputs/TEST_OPENED_1st_prefix.json, outputs/TEST_OPENED.json, outputs/TEST_OPENED_3rd.json); lệnh đã dùng:
 # $PY scripts/03_run_distance.py --eval-split test --boxes both --open-test
+# v6 (Chương VII): 50_fm_cache.py -> 52_select_v6.py --lock-protocol -> 53_lodo_v6.py -> commit -> 56_test3_confirm.py --open-test-3rd
 ```
 
 Mọi đường dẫn, seed, ngưỡng nằm trong `config.yaml`; mỗi file kết quả có `_meta` (lệnh, seed, SHA-256 của config, thời điểm UTC).

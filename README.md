@@ -29,6 +29,17 @@ Module chỉ dùng ảnh: điểm tụ (IAC) và tự hiệu chỉnh từ hai kh
 
 Chưa thay được bàn cờ; chỉ dùng làm kiểm tra chéo khi có đoạn xe rẽ.
 
+## Cập nhật 2026-11-05: FUc (Chương VII)
+
+`FUc` = V2-M gộp theo độ bất định với cue mặt đường `f_y·H_cam/(y2 − c_y)`. Cue này tự hiệu chỉnh theo từng camera bằng trung vị `GP/V2-M` trên các detection, không dùng nhãn. Không train; khoảng 0,002 ms/vật.
+
+| Test D3 lần mở thứ 3 (khoá trước, `protocols/protocol_v6.json`), mốc mặt gần, n = 1.247 | AbsRel |
+|---|---|
+| V2-M | 0,0878 |
+| **FUc** | **0,0707**, Δ −0,0172 [−0,0207; −0,0141], 5/5 cổng |
+
+Lợi ích chủ yếu đến từ box YOLO; với box GT thì không có lợi trên D3. Model depth tải sẵn (Depth Anything V2) không giúp. Trong pipeline: nhánh `exp/range-v6`, `range.fusion_gp.enabled` mặc định tắt, chưa merge.
+
 ## Kết quả cũ, theo mốc tâm xe (Test lần 2, box YOLO, n = 1.247)
 
 | | AbsRel | MAE (m) |

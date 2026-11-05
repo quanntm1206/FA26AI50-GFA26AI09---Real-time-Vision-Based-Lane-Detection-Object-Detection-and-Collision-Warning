@@ -47,3 +47,14 @@ Xem `report/report.md` Chương VI (định lý, chứng minh, kết quả) và 
 
 Kết luận: công thức đúng (test tổng hợp), nhưng trên KITTI thật không đạt cổng G1–G3. Phần lớn chuỗi đi thẳng nên suy biến; điểm tụ lệch −15,8% vì giả định vuông góc bị vi phạm.
 
+
+## 5. Nguồn cho Chương VII (2026-11-04)
+
+- **Cue mặt đường không phụ thuộc chiều cao vật:**
+  - MonoGround (Qin & Li, CVPR 2022): openaccess.thecvf.com.
+  - GPENet "Ground Plane Matters" (arXiv 2211.01556, venue chưa xác minh): lỗi depth L1 1,362 → 0,991 m so với GUPNet.
+- **Gộp nhiều cue theo độ bất định:** MonoFlex (arXiv 2104.02323), GUPNet (arXiv 2107.13774), MonoRCNN (arXiv 2104.03775). Venue CVPR/ICCV 2021 theo trí nhớ, chưa xác minh.
+- **Khoảng cách theo vật bằng model depth nền tảng:** bảng của DistFormer (CVIU 2025, arXiv 2401.03191) cho DAv2-B/L khoảng 0,27 AbsRel. Nhóm tự đo DAv2 Metric Outdoor Small: Val 0,1438, kém V2-M.
+- **Rò rỉ:** Eigen train trùng 1.258 ảnh với KITTI-3D val (arXiv 2208.07137).
+- **Mobileye US 9,223,013 B2:** cue mặt đường để ước lượng kích thước vật; đường chân trời gộp từ calib, điểm tụ làn, chuyển động, pitch.
+- Không tìm thấy paper đặt scale model depth theo khung từ nhiều vật, nên phương án SS là giả thuyết riêng (kết quả âm).
