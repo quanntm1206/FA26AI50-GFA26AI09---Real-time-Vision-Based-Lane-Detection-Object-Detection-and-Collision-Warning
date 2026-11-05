@@ -24,8 +24,15 @@ def load_priors(cfg: dict, key: str = "priors_json") -> dict:
 
 
 class RangeTTC:
-    def __init__(self, cfg: dict, fy: float):
+    def __init__(self, cfg: dict, fy: float, cy: float = None):
         self.tcfg = cfg["ttc"]
+        fg = cfg["range"].get("fusion_gp") or {}
+        self.fusion = None
+        if fg.get("enabled"):
+            assert cy is not None, "range.fusion_gp needs the principal point c_y"
+            from .range_fusion import GroundFusion
+
+            self.fusion = GroundFusion(cfg, fy, cy)
         self.fy = float(fy)
         self.priors = load_priors(cfg)
         self.lat_priors = (
@@ -35,8 +42,9 @@ class RangeTTC:
         )
         self.hist = {}  # track_id -> deque[(frame, h_px)]
 
-    def update(self, frame: int, objects: list) -> list:
-        """objects: dicts with track_id, cls, box (x1,y1,x2,y2). Adds z_m, ttc_s, level (0/1/2) in place."""
+    def update(self, frame: int, objects: list, img_h: int = None) -> list:
+        """objects: dicts with track_id, cls, box (x1,y1,x2,y2). Adds z_m, ttc_s, level (0/1/2) in place.
+        With range.fusion_gp on, z_m becomes FUc after the TTC level is set (the level does not use the fused Z)."""
         w = self.tcfg["window"]
         for o in objects:
             h_px = max(o["box"][3] - o["box"][1], 1.0)
@@ -54,6 +62,9 @@ class RangeTTC:
                 o["z_lat_m"] = float(T.z_from_box(self.fy, self.lat_priors[o["cls"]], h_px))
             o["ttc_s"] = None if np.isnan(ttc) else ttc
             o["level"] = int(T.warning_level(np.array([ttc]), self.tcfg)[0])
+        if self.fusion is not None:
+            assert img_h is not None, "range.fusion_gp needs the image height"
+            self.fusion.update(objects, img_h)
         alive = {o["track_id"] for o in objects}
         for tid in [
             t for t in self.hist if t not in alive and self.hist[t][-1][0] < frame - w
