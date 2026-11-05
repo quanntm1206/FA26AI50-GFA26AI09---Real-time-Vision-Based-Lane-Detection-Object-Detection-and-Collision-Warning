@@ -63,7 +63,7 @@ def run_pipeline(cfg, seqs, out):
         prof = load_profile(src["profile"], src["width"])
         det.model.predictor = None  # fresh ByteTrack state per sequence
         pipe = Pipeline(
-            cfg, det, LaneModule(cfg, prof), prof.fx, prof.fy, prof.cx, parallel=True
+            cfg, det, LaneModule(cfg, prof), prof.fx, prof.fy, prof.cx, parallel=True, cy=prof.cy
         )
         rows, n_lane = [], 0
         for fid, (bgr, t_ns) in zip(src["frame_ids"], src["frames"]):

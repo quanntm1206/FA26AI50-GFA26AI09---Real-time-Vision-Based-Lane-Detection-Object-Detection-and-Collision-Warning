@@ -28,7 +28,7 @@ def build(cfg, src, parallel=True, with_lane=True, ego=None):
     prof = load_profile(src["profile"], src["width"])
     lane = LaneModule(cfg, prof) if with_lane else None
     det = Detector(cfg)
-    return Pipeline(cfg, det, lane, prof.fx, prof.fy, prof.cx, parallel=parallel, ego=ego)
+    return Pipeline(cfg, det, lane, prof.fx, prof.fy, prof.cx, parallel=parallel, ego=ego, cy=prof.cy)
 
 
 def to_json(r):

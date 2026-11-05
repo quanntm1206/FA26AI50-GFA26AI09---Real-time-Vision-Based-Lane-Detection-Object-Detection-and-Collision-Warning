@@ -170,3 +170,23 @@ def test_class_confusion_matching():
         s["per_class"]["pedestrian"]["pred_purity"] == 0.0
         and s["per_class"]["car"]["pred_purity"] == 1.0
     )
+
+
+def test_ground_fusion_off_by_default_and_on_with_offset():
+    from adas.range_fusion import GroundFusion
+    from adas.range_ttc import RangeTTC
+
+    assert RangeTTC(CFG, 720.0).fusion is None  # default config: plain V2-M
+    cfg = json.loads(json.dumps(CFG))
+    cfg["range"]["fusion_gp"].update(enabled=True, offset_min_n=3)
+    gf = GroundFusion(cfg, 720.0, 180.0)
+    # objects on a flat road whose ground-plane distance reads 10 % far, V2-M exact
+    objs = [{"box": [0.0, 0.0, 10.0, 180.0 + 720.0 * gf.cam_h / (z * 1.1)], "z_m": z} for z in (10.0, 15.0, 20.0)]
+    for o in objs:
+        o["box"][1] = o["box"][3] - 100.0  # tall enough to count for the offset
+    gf.update([dict(o) for o in objs[:2]], img_h=10_000)  # 2 < min_n: no fusion yet
+    assert gf.offset() is None
+    out = gf.update([dict(o) for o in objs], img_h=10_000)
+    assert gf.offset() == pytest.approx(np.log(1.1))
+    for o, z in zip(out, (10.0, 15.0, 20.0)):
+        assert o["z_v2m_m"] == z and o["z_m"] == pytest.approx(z, rel=0.03)  # both cues agree after the offset
