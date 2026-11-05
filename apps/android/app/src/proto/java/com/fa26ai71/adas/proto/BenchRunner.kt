@@ -242,6 +242,8 @@ class BenchRunner(
         if (LaneVariants.ALL[extras.laneModel]?.bnTflite != null) {
             SplitClrnetBackend.last?.let { o.put("bn_gpu_ms", it.bnMs).put("head_ms", it.headMs).put("copy_ms", it.copyMs) }
         }
+        // student: the backend actually used (gpu, or xnnpack4 when the GPU delegate could not be created)
+        (runtime as? UfldV2GpuLaneRuntime)?.let { o.put("lane_backend", it.backend) }
         return o
     }
 

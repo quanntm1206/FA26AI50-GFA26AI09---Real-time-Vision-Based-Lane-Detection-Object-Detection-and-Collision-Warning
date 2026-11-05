@@ -1588,6 +1588,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             if (dir != null) {
                 File(dir, "headless.json").writeText(
                     h.toJson().put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
+                        .put("lane_backend", (clrnetRuntime as? UfldV2GpuLaneRuntime)?.backend ?: "ort_cpu")
                         .put("wall_s", (SystemClock.elapsedRealtime() - t0) / 1000.0).toString(2),
                 )
             }
