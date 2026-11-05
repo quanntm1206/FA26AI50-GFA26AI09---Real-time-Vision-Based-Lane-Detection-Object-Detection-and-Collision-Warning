@@ -42,6 +42,13 @@ class UfldV2GpuLaneRuntime(
     private lateinit var outBuf: ByteBuffer
     private lateinit var logits: FloatArray
     private var px = IntArray(0)
+    private var nhwc = FloatArray(0)
+    private var scaledBuf: Bitmap? = null
+    private val filterPaint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+
+    private companion object {
+        const val INV255 = 1f / 255f
+    }
 
     private fun open(): Interpreter {
         interpreter?.let { return it }
@@ -72,19 +79,24 @@ class UfldV2GpuLaneRuntime(
         val tPre = System.nanoTime()
         val ch = crop.height()
         val c0 = crop.top + Math.round(UfldV2Decoder.CUT * ch / UfldV2Decoder.ORI_H).toInt()
-        val part = Bitmap.createBitmap(bitmap, crop.left, c0, crop.width(), crop.bottom - c0)
-        val scaled = Bitmap.createScaledBitmap(part, inputW, inputH, true)
+        // crop + bilinear resize in one filtered draw into a reused bitmap (no per-call crop / scaled allocations)
+        val dst = scaledBuf?.takeIf { it.width == inputW && it.height == inputH }
+            ?: Bitmap.createBitmap(inputW, inputH, Bitmap.Config.ARGB_8888).also { scaledBuf = it }
+        android.graphics.Canvas(dst).drawBitmap(bitmap, Rect(crop.left, c0, crop.right, crop.bottom),
+            Rect(0, 0, inputW, inputH), filterPaint)
         val n = inputW * inputH
         if (px.size != n) px = IntArray(n)
-        scaled.getPixels(px, 0, inputW, 0, 0, inputW, inputH)
-        if (scaled !== part) scaled.recycle()
-        part.recycle()
-        inBuf.rewind()
-        val f = inBuf.asFloatBuffer()
+        if (nhwc.size != 3 * n) nhwc = FloatArray(3 * n)
+        dst.getPixels(px, 0, inputW, 0, 0, inputW, inputH)
+        val x = nhwc
+        var j = 0
         for (i in 0 until n) { // NHWC, BGR / 255
             val p = px[i]
-            f.put((p and 0xff) / 255f); f.put(((p shr 8) and 0xff) / 255f); f.put(((p shr 16) and 0xff) / 255f)
+            x[j] = (p and 0xff) * INV255; x[j + 1] = ((p shr 8) and 0xff) * INV255; x[j + 2] = ((p shr 16) and 0xff) * INV255
+            j += 3
         }
+        inBuf.rewind()
+        inBuf.asFloatBuffer().put(x) // one bulk copy into the direct buffer
         inBuf.rewind(); outBuf.rewind()
         val t0 = System.nanoTime()
         lastPreMs = (t0 - tPre) / 1e6
