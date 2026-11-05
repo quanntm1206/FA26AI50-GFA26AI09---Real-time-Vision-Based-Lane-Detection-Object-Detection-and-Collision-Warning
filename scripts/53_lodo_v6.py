@@ -63,6 +63,7 @@ def main():
     run = out_dir(cfg, "lodo_v6")
     write_json(
         run / "lodo_v6.json",
+        dict(fm_cache_run=fm_run, protocol_select_run=proto["select_run"]) |
         dict(
             test_drop=info,
             cand=cand,

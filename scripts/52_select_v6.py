@@ -41,9 +41,9 @@ from dtt.metrics import (
     bootstrap_mean,
     per_object_value,
 )
-from dtt.v6 import CANDIDATES, box_rows, cues, detections, fit_cues, match_dets, methods
+from dtt.v6 import CANDIDATES, box_rows, camera_key, camera_offsets, cues, detections, fit_cues, match_dets, methods
 
-FM_FAMILY = ["FM", "SS", "FF", "F3", "GS"]
+FM_FAMILY = ["FM", "FMc", "SS", "FF", "FFc", "F3", "F3c", "GS"]
 
 
 def load_tables(cfg):
@@ -81,20 +81,41 @@ def pick(ar: dict, allowed, order, margin):
     return next(k for k in order if k in allowed and ar[k] <= best + margin)
 
 
+def fuc_one(fy, cy, y2, box_h, H, gp_offset, cam_h, horizon, gp_min, P):
+    """FUc for ONE object with plain floats (what an app runs per object; the camera GP offset is a running value)."""
+    z_v = fy * H / box_h
+    dy = y2 - (cy + horizon)
+    num, den = 0.0, 0.0
+    for z, p in ((z_v, P["v2m"]), ((fy * cam_h / dy) * np.exp(-gp_offset) if dy > gp_min else None, P["gpc"])):
+        if z is None:
+            continue
+        zc = z * np.exp(-p["bias"])
+        w = 1.0 / max(p["a"] + p["b"] * zc, p["sigma_min"]) ** 2
+        num += w * np.log(zc)
+        den += w
+    return float(np.exp(num / den))
+
+
 def latency_ms(b, det, Q, P, cfg, n=500):
-    """p50 / p95 of one-object geometry prediction (V2-M + GP + fusion) in numpy, CPU."""
-    one = b.iloc[[0]]
+    """p50 / p95 of the per-object FUc computation (fuc_one, CPU). Checked equal to v6.methods on the same objects first."""
+    off = camera_offsets(det, Q["H"], Q["fm_col"], cfg)
+    keys = camera_key(b.fy, b.cy)
+    ref = methods(cues(b, det, Q, cfg), P)["FUc"]
+    edge_ok = (b.y2 < b.img_h - cfg["v6"]["gp_bottom_edge_px"]).to_numpy()
+    args = [(r.fy, r.cy, r.y2, r.y2 - r.y1, Q["H"][r.cls], off[str(k)]["gp"]["offset"] if e else 0.0)
+            for r, k, e in zip(b.itertuples(), keys, edge_ok)]
+    const = (cfg["camera_height_m"], cfg["horizon_offset_px"], cfg["gp_min_px"], P)
+    one = np.array([fuc_one(*a, *const) if e else ref[i] for i, (a, e) in enumerate(zip(args, edge_ok))])
+    max_rel = float(np.max(np.abs(one - ref) / ref))
+    assert max_rel < 1e-9, f"fuc_one differs from v6.methods FUc ({max_rel})"
     t = []
-    for _ in range(n):
+    for i in range(n):
+        a = args[i % len(args)]
         s = time.perf_counter()
-        methods(cues(one, det.iloc[:0], dict(Q, ss_min=10**9), cfg), P)
+        fuc_one(*a, *const)
         t.append((time.perf_counter() - s) * 1000)
-    return dict(
-        p50=float(np.percentile(t, 50)),
-        p95=float(np.percentile(t, 95)),
-        n=n,
-        note="includes the (empty) frame-scale step",
-    )
+    return dict(p50=float(np.percentile(t, 50)), p95=float(np.percentile(t, 95)), n=n, max_rel_diff_vs_methods=max_rel,
+                note="FUc per object in plain Python/numpy floats; the camera offset is computed once per camera, not per object")
 
 
 def main():
@@ -252,6 +273,8 @@ def main():
         ),
         params=params,
         gates=v6["decision"],
+        config_v6={k: v for k, v in v6.items() if k != "decision"},  # every v6 setting, frozen with the protocol
+        config_ground=dict(camera_height_m=cfg["camera_height_m"], horizon_offset_px=cfg["horizon_offset_px"], gp_min_px=cfg["gp_min_px"]),
         reproduction_check="V2-asis, centre reference, YOLO boxes must give 0.0781 on n = 1247 (Test #2)",
         rules="No method, parameter or gate changes after the Test run. A code bug found afterwards is fixed, re-run and reported.",
     )

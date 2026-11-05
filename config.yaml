@@ -224,7 +224,7 @@ v6:
   sigma_min: 0.01
   fm_nogo_absrel: 0.15                           # FM family NO-GO if FM > this on holdout AND SS is not below V2-M
   tie_margin: 0.0005                             # within this AbsRel of the best, the simpler candidate wins
-  complexity_order: [GP, FU, FM, SS, FF, F3, GS] # simpler first (geometry before depth model)
+  complexity_order: [GP, FU, GPc, FUc, FM, FMc, SS, FF, FFc, F3, F3c, GS] # simpler first (geometry before depth model)
   decision:
     bootstrap_n: 10000
     g2_min_improvement: 0.005

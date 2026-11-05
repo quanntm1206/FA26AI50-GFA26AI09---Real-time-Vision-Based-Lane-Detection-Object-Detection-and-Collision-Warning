@@ -6,7 +6,10 @@ Cues of one object (reference = nearest face):
   GP    f_y * cam_h / (y2 - c_y)                            (ground contact; NaN if the box bottom touches the image bottom)
   FM    percentile of the depth model inside a ROI of the box
   SS    s * FM, s = median(V2-M / FM) over the OTHER detections of the frame (scale of the depth model set by many objects)
-Candidates: GP, FM, SS alone (bias-corrected, V2-M where the cue is missing) and inverse-variance fusions with V2-M."""
+  GPc / FMc  GP / FM divided by the camera's own median ratio to V2-M over ALL its detections (self-calibration without
+        labels: removes a horizon / camera-height / depth-scale offset of a camera; added after the first Val run showed
+        +19 % (GP) and +17 % (FM) day offsets on D2/D4)
+Candidates: single cues (bias-corrected, V2-M where the cue is missing) and inverse-variance fusions with V2-M."""
 
 import numpy as np
 import pandas as pd
@@ -20,14 +23,18 @@ from .matching import greedy_match
 from .reference import z_nearest
 from .split import load_split
 
-CANDIDATES = ["GP", "FU", "FM", "SS", "FF", "F3", "GS"]
+CANDIDATES = ["GP", "FU", "GPc", "FUc", "FM", "FMc", "SS", "FF", "FFc", "F3", "F3c", "GS"]
 FUSIONS = {
     "FU": ["v2m", "gp"],
+    "FUc": ["v2m", "gpc"],
     "FF": ["v2m", "fm"],
+    "FFc": ["v2m", "fmc"],
     "F3": ["v2m", "gp", "fm"],
+    "F3c": ["v2m", "gpc", "fmc"],
     "GS": ["v2m", "gp", "ss"],
 }
-SINGLE = {"GP": "gp", "FM": "fm", "SS": "ss"}
+SINGLE = {"GP": "gp", "GPc": "gpc", "FM": "fm", "FMc": "fmc", "SS": "ss"}
+FITTED_CUES = ("gp", "gpc", "fm", "fmc", "ss")
 
 
 # ------------------------------------------------------------------ tables
@@ -170,6 +177,25 @@ def det_ratio(det_b, H, fm_col, cfg):
     return np.where(ok, v2m_z(det_b, H) / np.where(ok, fm, 1.0), np.nan)
 
 
+def camera_key(fy, cy):
+    """One camera = one calibration (KITTI: one recording day)."""
+    return np.char.add(np.char.add(np.round(np.asarray(fy, float), 3).astype(str), "_"), np.round(np.asarray(cy, float), 3).astype(str))
+
+
+def camera_offsets(det_b, H, fm_col, cfg) -> dict:
+    """camera -> median log(cue / V2-M) of GP and FM over all its usable detections (no ground truth used)."""
+    h = (det_b.y2 - det_b.y1).to_numpy(float)
+    v2 = v2m_z(det_b, H)
+    use = h >= cfg["v6"]["min_det_box_h_px"]
+    e = dict(gp=np.log(gp_z(det_b, cfg) / v2), fm=np.log(det_b[fm_col].to_numpy(float) / v2))
+    key = camera_key(det_b.fy, det_b.cy)
+    out = {}
+    for k in np.unique(key):
+        m = (key == k) & use
+        out[str(k)] = {c: dict(offset=float(np.nanmedian(v[m])), n=int(np.isfinite(v[m]).sum())) for c, v in e.items()}
+    return out
+
+
 def cues(b, det_b, Q, cfg) -> dict:
     """Raw cue distances of the rows of b. det_b = detection rows (with fm columns) of the same frames."""
     fm = b[Q["fm_col"]].to_numpy(float)
@@ -181,12 +207,13 @@ def cues(b, det_b, Q, cfg) -> dict:
         det_ratio(det_b, Q["H"], Q["fm_col"], cfg),
         Q["ss_min"],
     )
-    return dict(
-        v2m=v2m_z(b, Q["H"]),
-        gp=gp_z(b, cfg),
-        fm=np.where(fm > 0, fm, np.nan),
-        ss=s * fm,
-    )
+    off = camera_offsets(det_b, Q["H"], Q["fm_col"], cfg)
+    key = camera_key(b.fy, b.cy)
+    gp = gp_z(b, cfg)
+    fm = np.where(fm > 0, fm, np.nan)
+    none = {"gp": {"offset": 0.0}, "fm": {"offset": 0.0}}  # camera without detections: no correction
+    corr = {c: np.exp(-np.array([off.get(str(k), none)[c]["offset"] for k in key])) for c in ("gp", "fm")}
+    return dict(v2m=v2m_z(b, Q["H"]), gp=gp, fm=fm, ss=s * fm, gpc=gp * corr["gp"], fmc=fm * corr["fm"])
 
 
 def methods(c: dict, P: dict) -> dict:
@@ -204,7 +231,7 @@ def fit_cues(c: dict, z_ref, cfg) -> dict:
     v6 = cfg["v6"]
     P = {
         k: fit_cue(c[k], z_ref, v6["sigma_z_bins_m"], v6["sigma_min"])
-        for k in ("gp", "fm", "ss")
+        for k in FITTED_CUES
     }
     P["v2m"] = fit_cue(
         c["v2m"], z_ref, v6["sigma_z_bins_m"], v6["sigma_min"], fix_bias=0.0

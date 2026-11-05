@@ -80,6 +80,12 @@ def main():
     assert lodo["cand"] == proto["frozen_methods"]["cand"], (
         "LODO run is for another CAND"
     )
+    # every run and setting used below must be the one frozen in the protocol
+    assert latest_run(cfg, "select_v6").name == proto["select_run"], "latest select_v6 run is not the protocol's"
+    assert lodo["protocol_select_run"] == proto["select_run"] and lodo["fm_cache_run"] == proto["fm_cache_run"], "LODO run not tied to the protocol"
+    assert dec == proto["gates"], "decision gates differ from the protocol"
+    assert {k: v for k, v in v6.items() if k != "decision"} == proto["config_v6"], "config v6 differs from the protocol"
+    assert dict(camera_height_m=cfg["camera_height_m"], horizon_offset_px=cfg["horizon_offset_px"], gp_min_px=cfg["gp_min_px"]) == proto["config_ground"]
     old_locks = {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
         for p in path_of(cfg, "outputs").glob("TEST_OPENED*.json")
@@ -129,6 +135,9 @@ def main():
     n_b, seed = dec["bootstrap_n"], cfg["seed"]
     prm = proto["params"]
     Q = dict(H=prm["H"], fm_col=prm["fm_col"], ss_min=prm["ss_min"])
+    from dtt.v6 import camera_key, camera_offsets
+    cams = set(camera_key(objs.fy, objs.cy).tolist())
+    assert cams <= set(camera_offsets(det, Q["H"], Q["fm_col"], cfg)), "a Test camera has no detections for its offset"
     P = prm["cue_params"]
     cand = proto["frozen_methods"]["cand"]
     asis = json.loads((PROJECT_DIR / V2_ASIS).read_text())["priors"]
@@ -198,7 +207,7 @@ def main():
             g4_diff = float(ab[cand][near_bin].mean() - ab["V2-M"][near_bin].mean())
     prim = res["yolo"][cand]["minus_V2M"]
     sel = json.loads((latest_run(cfg, "select_v6") / "select_v6.json").read_text())
-    geometric = cand in ("GP", "FU")
+    geometric = cand in ("GP", "FU", "GPc", "FUc")
     gates = dict(
         G1=bool(prim["hi"] < 0),
         G2=bool(prim["est"] <= -dec["g2_min_improvement"]),
