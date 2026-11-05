@@ -82,6 +82,11 @@
       "date": "2026-11-05",
       "by": "assistant",
       "change": "baseline (old release, ThermalPolicy v1) pauses inference at SEVERE (fps cap 0), so its 1200-s runs end at 290-810 s of frames by design; the attempt-1-of-the-20-min-clip pass is accepted as that run (L3 fail recorded) instead of retrying. A_r2 attempts with the phone charging during the run (battery rose 73->86 %, CRITICAL 110 s) are invalid and re-run unplugged."
+    },
+    {
+      "date": "2026-11-05",
+      "by": "user",
+      "change": "amendment 4 withdrawn for the baseline: incomplete runs are re-run (up to 4 resume passes, phone unplugged, cooled) before any fail is recorded; charging-invalid rule kept."
     }
   ]
 }
