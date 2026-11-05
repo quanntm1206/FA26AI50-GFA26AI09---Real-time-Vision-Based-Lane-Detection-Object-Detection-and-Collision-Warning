@@ -5,7 +5,8 @@ set -eo pipefail
 source ~/miniforge3/etc/profile.d/conda.sh && conda activate adas-lane-baselines
 WT=/mnt/e/wt_lane_student; C="/mnt/e/Đồ án/data/canonical/CULane"; B=/mnt/d/FA26AI71_lane_student; LOG=$B/student_queue.log
 mkdir -p $B/results $B/pred
-until grep -q "QUEUE DONE" /mnt/d/FA26AI71_lane_curve/train_queue.log 2>/dev/null; do sleep 300; done
+# priority (user 2026-11-05): run now; the curve queue is paused with its STOP flag and waits for this
+until ! pgrep -f "lane_curve/train_queue.sh" >/dev/null || grep -q "QUEUE DONE" /mnt/d/FA26AI71_lane_curve/train_queue.log; do sleep 120; done
 for s in 17 29 43; do
   R=$B/stage1_seed$s
   [[ -f $B/STOP ]] && { echo "$(date -Is) STOP" | tee -a $LOG; exit 0; }
@@ -22,3 +23,4 @@ for s in 17 29 43; do
   done
 done
 echo "$(date -Is) STUDENT STAGE1 DONE" | tee -a $LOG
+rm -f /mnt/d/FA26AI71_lane_curve/STOP && bash /mnt/d/FA26AI71_lane_curve/start_gpu_queues.sh
