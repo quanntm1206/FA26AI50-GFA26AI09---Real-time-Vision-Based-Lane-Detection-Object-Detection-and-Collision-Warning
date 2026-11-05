@@ -19,7 +19,9 @@ for job in laneiou:17 laneiou:29 laneiou:43 rfs:17 rfs:29 rfs:43; do
   echo "$(date -Is) TRAIN $id" | tee -a $LOG
   ck=$(ls -d $R/output/*/ckpt/14.pth 2>/dev/null | head -1 || true)
   if [[ -z "$ck" ]]; then
-    bash $WT/scripts/train_official_lane.sh --model clrnet --run-id $id --seed $s --variant $v --workers ${CLRNET_WORKERS:-2} --execute 2>&1 | tee -a $R.train.log
+    last=$(ls -t $R/output/*/ckpt/*.pth 2>/dev/null | grep -v aborted | head -1 || true)
+    res=(); [[ -n "$last" ]] && res=(--resume "$last") && echo "$(date -Is) RESUME $id from $last" | tee -a $LOG
+    bash $WT/scripts/train_official_lane.sh --model clrnet --run-id $id --seed $s --variant $v --workers ${CLRNET_WORKERS:-2} "${res[@]}" --execute 2>&1 | tee -a $R.train.log
     ck=$(ls -d $R/output/*/ckpt/14.pth | head -1)
   fi
   cfg=$(dirname $(dirname $ck))/config.py
