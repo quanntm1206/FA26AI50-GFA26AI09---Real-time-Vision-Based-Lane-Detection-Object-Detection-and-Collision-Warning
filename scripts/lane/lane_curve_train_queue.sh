@@ -19,7 +19,7 @@ for job in laneiou:17 laneiou:29 laneiou:43 rfs:17 rfs:29 rfs:43; do
   [[ -f /mnt/d/FA26AI71_lane_curve/STOP ]] && { echo "$(date -Is) STOP" | tee -a $LOG; exit 0; }
   echo "$(date -Is) TRAIN $id" | tee -a $LOG
   ck=$(ls -d $R/output/*/ckpt/14.pth 2>/dev/null | head -1 || true)
-  for attempt in 1 2 3 4 5; do
+  for attempt in $(seq 1 20); do
     ck=$(ls -d $R/output/*/ckpt/14.pth 2>/dev/null | head -1 || true); [[ -n "$ck" ]] && break
     last=$(ls -t $R/output/*/ckpt/*.pth 2>/dev/null | grep -v aborted | head -1 || true)
     res=(); [[ -n "$last" ]] && res=(--resume "$last") && echo "$(date -Is) RESUME $id from $last" | tee -a $LOG
