@@ -1019,7 +1019,7 @@ Bias và σ(Z) của mỗi cue fit trên Train D1 trừ holdout (13.784 vật), 
 2. **Val lần đầu:** GP 0,3625, FU 0,1041. Ứng viên tốt nhất FF 0,0908 vẫn kém V2-M 0,0831. Phân tích theo ngày cho thấy GP lệch +19% ở D2/D4, không phải lỗi code.
 3. **Sửa đổi trước khi khoá:**
    - thêm các bản `c` tự hiệu chỉnh theo camera. **FUc** được chọn trên Val (0,0733);
-   - đo thời gian cho G5: bản đầu đo cả overhead pandas khi gọi một dòng (1,38 ms). Sửa thành hàm numpy cho một vật, có kiểm khớp code chính (lệch tối đa 4,8·10⁻¹⁶): **0,0024 ms p95**.
+   - đo thời gian cho G5: bản đầu đo cả overhead pandas khi gọi một dòng (1,38 ms). Sửa thành hàm numpy cho một vật, có kiểm khớp code chính (lệch tối đa 4,8·10⁻¹⁶): **0,0027 ms p95**.
 4. **Review độc lập** (subagent) không tìm thấy lỗi tính toán hay rò rỉ Test. Hai chỗ hở được vá trước khi khoá: `56` phải kiểm đúng run chọn và run LODO ghi trong protocol, và toàn bộ config `v6:` được đóng băng.
 5. **Khoá:** protocol commit `7bd82ec` (2026-11-05 07:39:30 UTC), rồi mở Test lúc 07:39:41 UTC (`outputs/TEST_OPENED_3rd.json`). SHA của `TEST_OPENED.json` và `TEST_OPENED_1st_prefix.json` không đổi.
 
@@ -1031,7 +1031,7 @@ Vì FUc được thêm sau khi thấy Val, số Val của FUc lạc quan. Bằng
 
 | Mốc mặt gần, box YOLO (n = 1.247) | AbsRel [CI 95%] | Bias | Δ so với V2-M [CI 95%] |
 |---|---|---|---|
-| V2 (H_eff, giữ nguyên) | 0,1266 [0,1158; 0,1372] | +0,107 | +0,0387 [+0,0322; +0,0457] |
+| V2 (H_eff, giữ nguyên) | 0,1266 [0,1158; 0,1372] | +0,106 | +0,0387 [+0,0322; +0,0457] |
 | B1 (H sách giáo khoa) | 0,0992 [0,0931; 0,1060] | +0,039 | +0,0113 [+0,0101; +0,0125] |
 | V2-M | 0,0878 [0,0819; 0,0944] | +0,040 | — |
 | **FUc (CAND)** | **0,0707 [0,0659; 0,0762]** | +0,028 | **−0,0172 [−0,0207; −0,0141]** |
@@ -1047,7 +1047,7 @@ CI bootstrap ghép cặp theo cụm dHash của ảnh Test, 10.000 lần.
 | G2 | Δ ≤ −0,005 | PASS (−0,0172) |
 | G3 | LODO ≥ 2/3 ngày | PASS (3/3) |
 | G4 | bin 0–20 m không xấu hơn +0,005 | PASS (−0,0250) |
-| G5 | < 1 ms/vật CPU | PASS (0,0024 ms) |
+| G5 | < 1 ms/vật CPU | PASS (0,0027 ms p95) |
 
 **Theo khoảng cách (box YOLO):**
 
