@@ -77,6 +77,11 @@
       "date": "2026-11-05",
       "by": "assistant",
       "change": "clip: the baseline (63a9a60) and A (d932a6a) APKs have no replay loop, so 1200-s runs on the 10-min clip stopped at ~800 s (baseline_r1, A_r1: complete=False, kept in runs_rel/superseded_clip10). All main-round runs now use a73_130656_20min.mp4 = the 10-min clip concatenated twice with ffmpeg -c copy (1230 s, no re-encode); A7 (600 s) stays on the 10-min clip. No GPS sidecar for the 20-min clip: speed-dependent outputs (safe gap) are not compared."
+    },
+    {
+      "date": "2026-11-05",
+      "by": "assistant",
+      "change": "baseline (old release, ThermalPolicy v1) pauses inference at SEVERE (fps cap 0), so its 1200-s runs end at 290-810 s of frames by design; the attempt-1-of-the-20-min-clip pass is accepted as that run (L3 fail recorded) instead of retrying. A_r2 attempts with the phone charging during the run (battery rose 73->86 %, CRITICAL 110 s) are invalid and re-run unplugged."
     }
   ]
 }
