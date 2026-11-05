@@ -5,6 +5,7 @@ set -eo pipefail
 source ~/miniforge3/etc/profile.d/conda.sh && conda activate adas-lane-baselines
 WT=/mnt/e/wt_lane_student
 export ADAS_PROJECT_ROOT="/mnt/e/Đồ án/FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"
+export PYTHONPATH="$ADAS_PROJECT_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 export ADAS_DATA_ROOT="/mnt/e/Đồ án/data"
 export ADAS_QUAN_ARTIFACT_ROOT=/mnt/d/FA26AI71_lane_curve/artifacts
 export CLRNET_CURVE_SCORES=/mnt/d/FA26AI71_lane_curve/c0/train_curve_scores.json
