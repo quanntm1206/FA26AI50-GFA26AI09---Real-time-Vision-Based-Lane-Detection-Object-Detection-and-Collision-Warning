@@ -93,11 +93,14 @@ def main():
     ap.add_argument("--lane-every", type=int, help="E4: run the lane branch every k-th frame (phone lane_every)")
     ap.add_argument("--no-lane", action="store_true")
     ap.add_argument("--no-video", action="store_true")
+    ap.add_argument("--fusion", action="store_true", help="range.fusion_gp on (FUc, Distance_TTC_v2 protocol_v6)")
     ap.add_argument("--blur", action="store_true", help="overlay: pixelate plates / faces (heuristic, VN video)")
     ap.add_argument("--config", default=None)
     args = ap.parse_args()
 
     cfg = load_config(args.config) if args.config else load_config()
+    if args.fusion:
+        cfg["range"]["fusion_gp"]["enabled"] = True
     cfg["detector"]["vn_remap"] = bool(args.vn_remap)
     if args.detector:
         cfg["detector"]["backend"] = args.detector
@@ -202,6 +205,7 @@ def main():
             "argv": sys.argv,
             "utc": utc,
             "config_sha256": config_sha256(args.config) if args.config else config_sha256(),
+            "fusion_fuc": bool(args.fusion),
             "source": name,
             "parallel": not args.sequential,
             "detector_sha256": pipe.det.sha256,
