@@ -41,7 +41,7 @@ range:
   # Previous (V2 H_eff, centre): {dtt_repo}/outputs/20261028T060235Z_distance_val_yolo/priors_eff.json
   priors_json: "{dtt_repo}/protocols/priors_near_v2m.json"
   # E1c (protocols/protocol_e1c_corridor.json): lateral X keeps the previous centre priors, Z for range/THW uses near.
-  lateral_priors_json: "{dtt_repo}/outputs/20261028T060235Z_distance_val_yolo/priors_eff.json"
+  lateral_priors_json: "{dtt_repo}/protocols/priors_eff.json"   # committed copy of outputs/20261028T060235Z_distance_val_yolo/priors_eff.json (same SHA)
   # FUc (Distance_TTC_v2 protocol_v6, Test D3 #3): V2-M fused with the self-calibrated ground plane. Off by default:
   # needs c_y and a known camera height (KITTI 1.65 m from the protocol; set camera_height_m for another camera).
   fusion_gp:
