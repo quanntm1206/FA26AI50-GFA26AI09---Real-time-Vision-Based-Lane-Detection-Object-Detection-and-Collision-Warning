@@ -2,7 +2,10 @@
 
 Per object: Z_gp = f_y * cam_h / (y2 - c_y); the camera offset = running median of log(Z_gp / Z_V2M) over the usable
 detections seen so far (no ground truth); Z = inverse-variance log fusion of Z_V2M and Z_gp * exp(-offset), with the
-bias / sigma(Z) of each cue frozen in the protocol. Until `offset_min_n` detections have been seen, Z stays V2-M.
+bias / sigma(Z) of each cue frozen in the protocol. Until `offset_min_n` detections have been seen, Z stays V2-M, and
+it also stays V2-M while exp(offset) is outside `offset_ratio_range` (camera badly mounted / tilted, or not a road scene).
+The camera height only scales Z_gp, so the offset absorbs an error in it; the pitch / horizon is what the offset cannot fix
+beyond a constant (Distance_TTC_v2 v7 analysis). o['fuc_status'] = warmup | fused | offset_rejected.
 All maths comes from dtt (geometry.ground_plane_z, fusion.fuse_log); this class only keeps the running offset."""
 
 import json
@@ -30,6 +33,8 @@ class GroundFusion:
         self.edge, self.min_h = v6["gp_bottom_edge_px"], v6["min_det_box_h_px"]
         self.fy, self.cy = float(fy), float(cy)
         self.min_n = int(f["offset_min_n"])
+        lo, hi = f.get("offset_ratio_range", [0.0, float("inf")])
+        self.log_lo, self.log_hi = np.log(max(lo, 1e-12)), np.log(hi)
         self.logs = deque(maxlen=int(f["offset_window"]))
 
     def offset(self):
@@ -50,7 +55,10 @@ class GroundFusion:
         off = self.offset()
         for o, zv in zip(objects, z_v):
             o["z_v2m_m"] = float(zv)
-        if off is None:
+        status = "warmup" if off is None else ("fused" if self.log_lo <= off <= self.log_hi else "offset_rejected")
+        for o in objects:
+            o["fuc_status"] = status
+        if status != "fused":
             return objects
         z = fuse_log([z_v, z_g * np.exp(-off)], [self.p_v2m, self.p_gp])
         for o, zf in zip(objects, z):

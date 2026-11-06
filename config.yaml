@@ -49,7 +49,8 @@ range:
     protocol_json: "{dtt_repo}/protocols/protocol_v6.json"
     camera_height_m: null     # null = the protocol's (KITTI) value
     offset_window: 2000       # detections kept for the running camera offset
-    offset_min_n: 50          # V2-M only until this many usable detections were seen
+    offset_min_n: 200         # V2-M only until this many usable detections were seen (v7: p95 offset error ~3 % at 200, ~9 % at 50)
+    offset_ratio_range: [0.7, 1.4]   # exp(offset) outside this -> keep V2-M (KITTI days: 0.96-1.17)
   # detector class -> KITTI prior class. bus/motorcycle/bicycle have no own KITTI prior (assumption, see README)
   class_to_prior: {car: Car, truck: Truck, bus: Truck, pedestrian: Pedestrian, rider: Cyclist,
                    motorcycle: Cyclist, bicycle: Cyclist}
