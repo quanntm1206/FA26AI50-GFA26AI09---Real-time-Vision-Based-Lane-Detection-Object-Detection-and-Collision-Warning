@@ -4,6 +4,8 @@ subtitle: "Báo cáo Task 2 — Review lần 2 (module Khoảng cách + TTC)"
 date: "2026-10-28"
 ---
 
+> **Đây là nhật ký thí nghiệm (2026-10-28 → 11-05), giữ nguyên để truy vết.** Bản khoá luận chính là `report/khoa_luan.md` (PDF: `report/khoa_luan.pdf`). Một số số và giải thích ở đây đã được thay thế; khi khác nhau, dùng bản khoá luận.
+
 # Tóm tắt (đọc 1 phút)
 
 **Bài toán.** Từ 1 camera trước xe: (1) phát hiện xe/người xung quanh bằng YOLO, (2) tính **khoảng cách** tới từng vật bằng **tam giác đồng dạng**, (3) theo dõi khoảng cách theo thời gian để tính **TTC** (time-to-collision), (4) **cảnh báo** người lái 3 mức Safe / Warning / Critical.

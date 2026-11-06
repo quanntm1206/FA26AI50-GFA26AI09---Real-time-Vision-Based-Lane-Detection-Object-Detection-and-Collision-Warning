@@ -1,13 +1,37 @@
 # Distance_TTC_v2 — Khoảng cách + TTC + Cảnh báo (KITTI, camera đơn)
 
-**Một pipeline duy nhất:**
+**Đọc trước:** bản khoá luận `report/khoa_luan.md` (PDF `report/khoa_luan.pdf`); tái lập: `REPRODUCE.md`; danh mục script: `scripts/README.md`.
+
+## Phương pháp cuối: FUc (dự phòng V2-M)
 
 ```
-Ảnh → YOLOv10s (box + lớp) → Z = f · H_eff[lớp] / h_box → Z(t) qua 5 frame → TTC = Z / v_tiến_lại → Safe / Warning / Critical
+Ảnh → detector (box + lớp) → Z_h = f·H_lớp/h (V2-M, mốc mặt gần)
+                            → Z_g = f·H_cam/(y_đáy − c_y), tự hiệu chỉnh theo camera (không nhãn)
+                            → FUc: gộp log theo 1/σ²(Z) → TTC scale-change (5 frame) → Warning ≤ 2,7 s / Critical ≤ 1,5 s
 ```
 
-- `f`: tiêu cự từ calib KITTI. `h_box`: chiều cao box YOLO (px). `H_eff`: "chiều cao hiệu dụng" mỗi lớp, đo từ tập Train (6 con số, xem `report/report.md` §3.3).
-- Ngưỡng: Critical ≤ 1,5 s, Warning ≤ 2,7 s (lựa chọn thiết kế, sửa trong `config.yaml`).
+| Test D3 (mở lần 3, khoá trước), mốc mặt gần, box YOLO, n = 1.247 | AbsRel | Train mạng? |
+|---|---|---|
+| V2 (H hiệu dụng theo tâm xe, bản đầu) | 0,1266 | không |
+| V2-M | 0,0878 | không |
+| DisNet ensemble (B2e) | 0,0711 | có |
+| **FUc** | **0,0707** (−0,0172 so với V2-M, CI đồng thời [−0,0216; −0,0127]) | không |
+
+- **Với box GT, FUc không hơn V2-M trên D3:** lợi ích chủ yếu đến từ việc bù nhiễu box của detector.
+- **Mức bằng chứng: Moderate,** vì D3 đã mở 3 lần cộng một lần truy cập chỉ để phân tích (sổ trong khoá luận §2.4).
+- **Chưa có ground truth trên A73.**
+
+## Thuật ngữ
+
+| Tên | Công thức | Mốc |
+|---|---|---|
+| B1 | f·H cố định / h | — |
+| V2 (= V2-asis, H_eff) | f·H_eff / h, H_eff fit theo tâm xe | tâm |
+| V2-M | f·H / h, H fit theo mặt gần (`protocols/priors_near_v2m.json`) | mặt gần |
+| FUc | V2-M gộp với mặt đường tự hiệu chỉnh (`protocols/protocol_v6.json`) | mặt gần |
+| B2 / B2e | DisNet 1 seed / ensemble 3 seed | theo bảng |
+
+## Lịch sử (đã thay thế bởi khoá luận)
 
 ## Cập nhật 2026-10-30: đọc trước
 

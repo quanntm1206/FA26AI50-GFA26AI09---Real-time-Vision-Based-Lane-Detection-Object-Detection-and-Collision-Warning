@@ -3,7 +3,7 @@
 # Needs pandoc and a Chromium-based browser; set BROWSER to its path if it is not msedge/chrome on PATH.
 set -eu
 cd "$(dirname "$0")"
-SRC=report
+SRC="${1:-report}"   # sh build_pdf.sh [report|khoa_luan]
 pandoc "$SRC.md" -f markdown -t html5 --standalone --embed-resources --css style.css \
   --metadata lang=vi -o "$SRC.html"
 B="${BROWSER:-}"
