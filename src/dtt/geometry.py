@@ -35,6 +35,8 @@ def fit_effective_height(train_objects: pd.DataFrame, classes) -> dict:
 
 
 # ---------- V3: ground-plane cue and fusion ----------
+# LEGACY: fuse / fit_fusion_weight are the rejected V3 (one fixed weight, centre reference, report §3.4).
+# The final method FUc uses ground_plane_z + dtt.v6.gp_z (adds the image-bottom rule) + dtt.fusion.fuse_log.
 def ground_plane_z(f_y, c_y, y_bottom, cam_h, offset_px=0.0, min_px=5.0):
     """Object standing on a flat road: Z = f_y * cam_h / (y_bottom - horizon_row). NaN where y_bottom - horizon <= min_px."""
     dy = np.asarray(y_bottom, float) - (np.asarray(c_y, float) + offset_px)

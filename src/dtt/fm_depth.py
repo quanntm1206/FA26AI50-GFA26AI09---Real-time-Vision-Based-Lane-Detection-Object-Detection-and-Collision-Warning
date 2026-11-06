@@ -48,9 +48,9 @@ class DepthModel:
         self.cache = Path(os.environ.get("DTT_HF_HOME", v6["hf_home"])) / "hub"
         self.name = v6["fm_model"]
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
-        self.proc = AutoImageProcessor.from_pretrained(self.name, cache_dir=self.cache)
+        self.proc = AutoImageProcessor.from_pretrained(self.name, cache_dir=self.cache, revision=v6.get("fm_revision"))
         self.model = (
-            AutoModelForDepthEstimation.from_pretrained(self.name, cache_dir=self.cache)
+            AutoModelForDepthEstimation.from_pretrained(self.name, cache_dir=self.cache, revision=v6.get("fm_revision"))
             .to(self.device)
             .eval()
         )

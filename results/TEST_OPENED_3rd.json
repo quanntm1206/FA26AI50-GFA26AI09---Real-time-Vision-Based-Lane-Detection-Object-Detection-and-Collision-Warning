@@ -1,0 +1,32 @@
+{
+  "opened_utc": "2026-11-05T07:39:41Z",
+  "opening": "third (v6)",
+  "protocol_commit": "7bd82ec3c0441de9ac41507b397fee9c56f7c9ee 2026-11-05T14:39:30+07:00",
+  "head": "7bd82ec3c0441de9ac41507b397fee9c56f7c9ee",
+  "test_frames": 358,
+  "test_frames_sha256": "f62b6b5fa81e67e4724895dfa3d26a92cccc1d28fb965260ebe3c6105b9aa710",
+  "methods": {
+    "cand": "FUc",
+    "baseline": "V2-M",
+    "secondary": [
+      "GP",
+      "FU",
+      "GPc",
+      "FM",
+      "FMc",
+      "SS",
+      "FF",
+      "FFc",
+      "F3",
+      "F3c",
+      "GS",
+      "V2-asis",
+      "B1"
+    ],
+    "not_scored": "B2e (DisNet): models were not saved; its centre-reference Test #2 number 0.0737 is quoted only"
+  },
+  "previous_locks_sha256": {
+    "TEST_OPENED.json": "357114b7f02dd4b9cf9aaeb8e4c3a095595eb00dbc535f116b6595fe2bcfcd9c",
+    "TEST_OPENED_1st_prefix.json": "ccfeff04d95a699971d7a80a83aa001375283de1808e4f0131024c77c40d811f"
+  }
+}

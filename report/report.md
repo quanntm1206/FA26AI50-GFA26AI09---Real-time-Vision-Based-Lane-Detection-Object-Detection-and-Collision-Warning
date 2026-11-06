@@ -1140,7 +1140,7 @@ $PY scripts/01_make_split.py                               # chia theo ngày + d
 $PY scripts/00_data_stats.py                               # Chương I
 $PY scripts/03_run_distance.py --eval-split val --boxes both   # B1, B2, V1, V2, V3 + ablation (Val)
 $PY scripts/06_failure_cases.py                            # failure groups + ảnh
-$PY scripts/07_detector_quality.py                         # P/R/AP detector
+$PY scripts/07b_detector_quality.py                         # P/R/AP detector
 $PY scripts/04_run_ttc.py --boxes gt   --priors <priors_eff.json>
 $PY scripts/04_run_ttc.py --boxes yolo --priors <priors_eff.json>
 $PY scripts/05_latency.py                                  # latency

@@ -237,3 +237,19 @@ def fit_cues(c: dict, z_ref, cfg) -> dict:
         c["v2m"], z_ref, v6["sigma_z_bins_m"], v6["sigma_min"], fix_bias=0.0
     )
     return P
+
+
+# ------------------------------------------------------------------ one object, plain floats (latency / app port)
+def fuc_one(fy, cy, y2, box_h, H, gp_offset, cam_h, horizon, gp_min, P):
+    """FUc for ONE object with plain floats (what an app runs per object; the camera GP offset is a running value)."""
+    z_v = fy * H / box_h
+    dy = y2 - (cy + horizon)
+    num, den = 0.0, 0.0
+    for z, p in ((z_v, P["v2m"]), ((fy * cam_h / dy) * np.exp(-gp_offset) if dy > gp_min else None, P["gpc"])):
+        if z is None:
+            continue
+        zc = z * np.exp(-p["bias"])
+        w = 1.0 / max(p["a"] + p["b"] * zc, p["sigma_min"]) ** 2
+        num += w * np.log(zc)
+        den += w
+    return float(np.exp(num / den))

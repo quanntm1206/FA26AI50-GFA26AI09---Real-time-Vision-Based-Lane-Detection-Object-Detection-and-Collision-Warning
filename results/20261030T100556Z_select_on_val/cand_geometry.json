@@ -1,0 +1,57 @@
+{
+  "method": "S1",
+  "base_features": "S1",
+  "kind": "log",
+  "classes": [
+    "Car",
+    "Van",
+    "Truck",
+    "Pedestrian",
+    "Cyclist",
+    "Tram"
+  ],
+  "G": {
+    "Car": [
+      1.51,
+      0.35849245780782635
+    ],
+    "Cyclist": [
+      1.76,
+      0.01126859042599948
+    ],
+    "Pedestrian": [
+      1.72,
+      -0.02551371634337407
+    ],
+    "Tram": [
+      3.61,
+      0.07981793019522865
+    ],
+    "Truck": [
+      2.85,
+      0.7407635664826699
+    ],
+    "Van": [
+      2.045,
+      0.09867742738025065
+    ]
+  },
+  "hyper": {
+    "C": 100,
+    "epsilon": 0.01,
+    "gamma": "scale",
+    "gamma_value": 0.3333333333333337
+  },
+  "z_floor": 1.0,
+  "reference": "near",
+  "_meta": {
+    "argv": [
+      "scripts/12_select_on_val.py",
+      "--lock-protocol"
+    ],
+    "seed": 17,
+    "config_sha256": "0c8dcf56db2db9dd4a9bc5bd864bf3b45246c4c3635741ad5a3fcab3ca958323",
+    "utc_time": "2026-10-30T10:12:59.766544+00:00",
+    "n_samples": null
+  }
+}

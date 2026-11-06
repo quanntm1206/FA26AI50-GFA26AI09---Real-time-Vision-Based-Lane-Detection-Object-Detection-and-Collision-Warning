@@ -6,3 +6,4 @@ __pycache__/
 report/report.html
 report/report.pdf
 01_research/papers/*.pdf
+.claude/

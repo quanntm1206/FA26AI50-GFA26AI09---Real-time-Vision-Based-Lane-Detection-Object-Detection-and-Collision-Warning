@@ -41,12 +41,42 @@ def out_dir(cfg: dict, name: str) -> Path:
     return d
 
 
+PINS_PATH = PROJECT_DIR / "protocols" / "inputs.json"   # run name -> pinned run folder (the inputs of the reported numbers)
+RESULTS_DIR = PROJECT_DIR / "results"                    # committed snapshot of the pinned runs (scripts/90_snapshot_results.py)
+USED_RUNS = {}                                           # name -> folder actually used in this process (written to _meta)
+
+
+def pinned_runs() -> dict:
+    return json.loads(PINS_PATH.read_text(encoding="utf-8"))["pins"] if PINS_PATH.exists() else {}
+
+
 def latest_run(cfg: dict, name: str) -> Path:
-    """Newest outputs/*_<name>/ folder (timestamps sort alphabetically)."""
+    """Input run folder for `name`.
+    Pinned in protocols/inputs.json -> that folder: outputs/<pin>, else the committed copy results/<pin>.
+    Not pinned (or env DTT_UNPINNED=1) -> the newest outputs/*_<name>/ folder (timestamps sort alphabetically)."""
+    pin = None if os.environ.get("DTT_UNPINNED") == "1" else pinned_runs().get(name)
+    if pin:
+        for base in (path_of(cfg, "outputs"), RESULTS_DIR):
+            if (base / pin).is_dir():
+                USED_RUNS[name] = str((base / pin).relative_to(base.parent))
+                return base / pin
+        raise FileNotFoundError(f"pinned run {pin} not found in outputs/ or results/")
     runs = sorted(path_of(cfg, "outputs").glob(f"*_{name}"))
     if not runs:
         raise FileNotFoundError(f"no outputs/*_{name} folder yet - run the script that makes it first")
+    USED_RUNS[name] = runs[-1].name + " (newest, not pinned)"
     return runs[-1]
+
+
+def git_state() -> dict:
+    """Commit and dirty flag of the project repo (None outside git)."""
+    import subprocess
+    try:
+        run = lambda *a: subprocess.run(["git", *a], cwd=PROJECT_DIR, capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
+        dirty = [l for l in run("status", "--porcelain").splitlines() if not l.startswith("?? .claude")]
+        return {"commit": run("rev-parse", "HEAD"), "dirty": bool(dirty)}
+    except (OSError, subprocess.CalledProcessError):
+        return {"commit": None, "dirty": None}
 
 
 def write_json(path, obj: dict, cfg: dict = None, n_samples: int = None, seed: int = None) -> None:
@@ -58,5 +88,7 @@ def write_json(path, obj: dict, cfg: dict = None, n_samples: int = None, seed: i
         "config_sha256": (cfg or {}).get("_sha256"),
         "utc_time": datetime.now(timezone.utc).isoformat(),
         "n_samples": n_samples,
+        "inputs_used": dict(USED_RUNS),
+        "git": git_state(),
     }
     Path(path).write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")

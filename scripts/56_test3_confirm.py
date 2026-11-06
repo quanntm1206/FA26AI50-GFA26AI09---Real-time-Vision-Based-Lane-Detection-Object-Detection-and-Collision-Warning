@@ -36,7 +36,7 @@ from dtt.metrics import (
 )
 from dtt.v6 import box_rows, cues, detections, match_dets, methods, test_objects
 
-V2_ASIS = "outputs/20261028T060235Z_distance_val_yolo/priors_eff.json"
+V2_ASIS_RUN = "distance_val_yolo"  # pinned in protocols/inputs.json (20261028T060235Z), file priors_eff.json
 TEST2 = dict(
     abs_rel=0.0781, n=1247
 )  # Test #2, V2 (H_eff), centre reference, YOLO boxes (report §2.1)
@@ -49,19 +49,12 @@ def git(*a):
 
 
 def preflight(cfg, lock):
-    if lock.exists():
-        sys.exit(f"REFUSED: {lock.name} exists, the third opening has been used")
-    dirty = [
-        l
-        for l in git("status", "--porcelain").splitlines()
-        if not l.startswith("?? .claude/")
-    ]
-    if dirty:
-        sys.exit("REFUSED: working tree not clean:\n" + "\n".join(dirty))
-    proto_path = cfg["v6"]["protocol_path"]
-    commit = git("log", "-1", "--format=%H %cI", "--", proto_path).strip()
-    if not commit:
-        sys.exit("REFUSED: protocol not committed")
+    from dtt.testlock import refusal
+
+    commit = git("log", "-1", "--format=%H %cI", "--", cfg["v6"]["protocol_path"]).strip()
+    why = refusal(lock.exists(), git("status", "--porcelain"), commit)
+    if why:
+        sys.exit("REFUSED: " + why)
     return commit
 
 
@@ -140,7 +133,7 @@ def main():
     assert cams <= set(camera_offsets(det, Q["H"], Q["fm_col"], cfg)), "a Test camera has no detections for its offset"
     P = prm["cue_params"]
     cand = proto["frozen_methods"]["cand"]
-    asis = json.loads((PROJECT_DIR / V2_ASIS).read_text())["priors"]
+    asis = json.loads((latest_run(cfg, V2_ASIS_RUN) / "priors_eff.json").read_text())["priors"]
     b1 = cfg["prior_fixed_h"]
     edges = cfg["distance_bins_m"]
 

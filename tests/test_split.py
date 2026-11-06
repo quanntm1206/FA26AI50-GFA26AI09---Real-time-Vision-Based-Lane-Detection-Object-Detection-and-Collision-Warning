@@ -1,5 +1,7 @@
 """Run: python -m tests.test_split   (or pytest)"""
 import json
+
+import pytest
 import sys
 from pathlib import Path
 
@@ -39,7 +41,7 @@ def test_saved_split_file():
     try:
         run = latest_run(cfg, "split")
     except FileNotFoundError:
-        return
+        pytest.skip("no split run in outputs/ or results/")
     fr = json.loads((run / "split.json").read_text())["frames"]
     assert len(fr) == 7481
     days = {}

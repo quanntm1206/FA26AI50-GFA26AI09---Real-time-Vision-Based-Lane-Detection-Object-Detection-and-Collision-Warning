@@ -212,6 +212,7 @@ v5_focal:
 v6:
   hf_home: D:/adas_work/hf   # Hugging Face cache on drive D (user request 2026-11-05); env DTT_HF_HOME overrides
   fm_model: depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf   # metric, fine-tuned on Virtual KITTI 2 only (model card)
+  fm_revision: fd2c22027eaf20374204f14099b8341e1925ad39   # HF commit used for the v6 runs (added 2026-11-06, after Test #3)
   fm_batch: 8
   fm_percentiles: [10, 25, 50]                   # percentile of depth inside the ROI
   fm_rois:                                       # ROI as fractions of the box (x from centre, y from top)

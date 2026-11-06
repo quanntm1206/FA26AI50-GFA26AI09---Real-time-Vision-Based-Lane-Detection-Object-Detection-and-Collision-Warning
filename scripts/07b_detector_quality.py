@@ -8,7 +8,7 @@ Rules
 - Otherwise it is a FP. A detection on a filtered GT object of ANOTHER class (e.g. Car on a Pedestrian) is a FP.
 - AP50 = all-point interpolated area under the precision-recall curve (VOC2010+ style). The cache only holds detections with conf >= 0.25,
   so AP is a lower bound on the AP of the full curve.
-Usage: python scripts/07_detector_quality.py"""
+Usage: python scripts/07b_detector_quality.py"""
 
 import sys
 from pathlib import Path

@@ -10,7 +10,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from dtt.fm_depth import roi_stats
 from dtt.fusion import fit_cue, frame_scale_loo, fuse_log
-from dtt.v6 import camera_offsets, gp_z, methods
+from dtt.testlock import refusal
+from dtt.v6 import camera_offsets, cues, fuc_one, gp_z, methods
 
 CFG = dict(
     camera_height_m=1.65, horizon_offset_px=0, gp_min_px=5, v6=dict(gp_bottom_edge_px=3)
@@ -115,3 +116,49 @@ def test_camera_offsets_use_only_that_cameras_detections():
     a, b = (off[k] for k in sorted(off))
     assert a["gp"]["offset"] == pytest.approx(np.log(1.2)) and b["gp"]["offset"] == pytest.approx(0.0, abs=1e-12)
     assert a["fm"]["offset"] == pytest.approx(np.log(2.0))
+
+
+def _two_camera_frames():
+    """Cars on a flat road seen by camera A (GP reads 20 % far) and camera B (exact). V2-M is exact (H = 1.5 m)."""
+    fy, cam_h, rows = 721.5, 1.65, []
+    for cam, cy, scale in (("A", 172.9, 1.2), ("B", 180.5, 1.0)):
+        for i, z in enumerate((8.0, 12.0, 16.0, 20.0, 25.0, 30.0)):
+            y2 = cy + fy * cam_h / (z * scale)
+            h = fy * 1.5 / z
+            rows.append(dict(frame=f"{cam}{i}", det_idx=0, fy=fy, cy=cy, x1=0.0, x2=10.0, y1=y2 - h, y2=y2,
+                             img_h=1000.0, cls="Car", fm=z, z=z))
+    return pd.DataFrame(rows)
+
+
+def test_fuc_end_to_end_removes_camera_offset():
+    d = _two_camera_frames()
+    cfg = dict(CFG, v6=dict(CFG["v6"], min_det_box_h_px=0))
+    Q = dict(H=dict(Car=1.5), fm_col="fm", ss_min=1)
+    c = cues(d, d, Q, cfg)
+    np.testing.assert_allclose(c["gpc"], d.z, rtol=1e-9)  # self-calibration removes camera A's +20 %
+    P = {k: P0 for k in ("v2m", "gp", "gpc", "fm", "fmc", "ss")}
+    np.testing.assert_allclose(methods(c, P)["FUc"], d.z, rtol=1e-9)
+    assert not np.allclose(methods(c, P)["FU"], d.z)  # without the offset camera A stays biased
+
+
+def test_fuc_one_equals_vectorised_methods():
+    rng = np.random.default_rng(1)
+    d = _two_camera_frames()
+    d["y1"] -= rng.uniform(0, 8, len(d))  # box height noise: V2-M and GP now disagree
+    cfg = dict(CFG, v6=dict(CFG["v6"], min_det_box_h_px=0))
+    Q = dict(H=dict(Car=1.5), fm_col="fm", ss_min=1)
+    P = {k: dict(bias=rng.normal(0, 0.02), a=rng.uniform(0.03, 0.1), b=rng.uniform(0, 0.004), sigma_min=0.01)
+         for k in ("v2m", "gp", "gpc", "fm", "fmc", "ss")}
+    ref = methods(cues(d, d, Q, cfg), P)["FUc"]
+    off = camera_offsets(d, Q["H"], "fm", cfg)
+    from dtt.v6 import camera_key
+    one = [fuc_one(r.fy, r.cy, r.y2, r.y2 - r.y1, 1.5, off[str(k)]["gp"]["offset"], 1.65, 0, 5, P)
+           for r, k in zip(d.itertuples(), camera_key(d.fy, d.cy))]
+    np.testing.assert_allclose(one, ref, rtol=1e-12)
+
+
+def test_test_lock_rules():
+    assert refusal(True, "", "abc") == "lock file exists: this opening has been used"
+    assert refusal(False, " M config.yaml", "abc").startswith("working tree not clean")
+    assert refusal(False, "?? .claude/", "") == "protocol not committed"
+    assert refusal(False, "?? .claude/", "abc 2026") is None
