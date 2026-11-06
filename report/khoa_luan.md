@@ -26,10 +26,10 @@ Không train mạng nào. Khi chưa đủ 200 detection, hoặc độ lệch cam
 | B2e: DisNet, ensemble 3 seed | 0,0711 [0,0672; 0,0757] | 2,12 | 0,958 | có |
 | **FUc (đề xuất)** | **0,0707 [0,0659; 0,0762]** | 2,07 | 0,962 | không |
 
-- **So với V2-M:** FUc tốt hơn **−0,0172**. CI đồng thời cho 12 ứng viên là [−0,0216; −0,0127], CI Bonferroni [−0,0225; −0,0129]. FUc qua cả 5 cổng khoá trước. Lợi ích có ở cả ba ngày LODO (D1 −0,0116, D2 −0,0003, D4 −0,0234).
+- **So với V2-M:** FUc tốt hơn **−0,0172**. CI đồng thời cho 12 ứng viên là [−0,0216; −0,0127], CI Bonferroni [−0,0225; −0,0129]. FUc qua cả 5 cổng khoá trước. Ước lượng điểm thắng ở cả ba ngày LODO (D1 −0,0116, D2 −0,0003, D4 −0,0234), nhưng ở D2 CI chứa 0.
 - **So với baseline học máy:** FUc **ngang** DisNet ensemble, không train và giải thích được bằng hai công thức.
 - **Giới hạn của kết quả:**
-  - Với box ground truth, FUc không hơn V2-M trên D3 (+0,0006 [−0,0020; +0,0034]). Lợi ích chủ yếu đến từ việc bù nhiễu box của detector.
+  - Với box ground truth, FUc không hơn V2-M trên D3: +0,0006, CI biên [−0,0020; +0,0034], CI đồng thời [−0,0030; +0,0042]. Lợi ích chủ yếu đến từ việc bù nhiễu box của detector.
   - D3 đã được mở **3 lần**, cộng một lần truy cập chỉ để phân tích (Phụ lục B).
   - **Mức bằng chứng: Moderate.**
 - **TTC và cảnh báo** (detector D1, KITTI Tracking 16 chuỗi):
@@ -145,7 +145,7 @@ Frame liền kề trong video gần như giống hệt nhau, nên chia ngẫu nh
 - **Vì sao V2 (H fit theo tâm xe, Car 1,712) sai:** nhãn đo tới tâm hộp 3D, còn ảnh cho thấy mặt gần.
   - Tỉ số `Z·h/(f·H)` của Car theo tâm giảm từ 1,30 (0–10 m) xuống 1,06 (40–60 m). Theo mặt gần, tỉ số này phẳng quanh 1,01.
   - Lời giải thích "phối cảnh" ở bản trước là sai và đã được đính chính.
-- **Ngân sách lỗi của V2-M** (Val, mốc mặt gần), cộng dồn từng bước:
+- **Ngân sách lỗi của V2-M** (Val, mốc mặt gần; `results/20261030T094659Z_audit_accuracy` → `a2`; ba bước đầu trên mọi vật đã lọc, bước cuối ghép cặp trên vật được YOLO ghép, nên tổng không bằng đúng AbsRel 0,0831), cộng dồn từng bước:
   - dùng chiều cao thật của từng xe: 0,0139;
   - thay bằng chiều cao trung vị lớp: **+0,0527**;
   - sai lớp: +0,0017;
@@ -317,7 +317,7 @@ Lợi ích không đều giữa các ngày: D2 gần 0. Với chỉ 4 ngày, ph�
 - FUc tốt nhất với Car; DisNet tốt nhất với người đi bộ.
 - FUc xấu hơn với "Truck", nhưng chỉ 24 mẫu. Các nhóm dưới khoảng 100 mẫu chỉ có giá trị mô tả.
 
-## 5.5 Split chuẩn 3.712/3.768 (danh sách ảnh của repo frustum-pointnets, theo cách chia nửa-nửa của [Chen 2015])
+## 5.5 Split chuẩn 3.712/3.769 (danh sách ảnh của repo frustum-pointnets, theo cách chia nửa-nửa của [Chen 2015])
 
 - **Mục đích:** để so với Zhu & Fang (2019) và DistFormer (2025), dựng thêm bảng trên split 3DOP [Chen 2015].
 - **Khác biệt với hai paper:**
@@ -367,7 +367,7 @@ Mặt đường đứng riêng rất kém (0,186) và nhạy với pitch, nhưng
 **Lệch cộng phụ thuộc khoảng cách:** hồi quy `Z_g' − Z_near` theo `Z_near` cho hệ số chặn −3,9 m và độ dốc +0,32 (Car). Như vậy chỉ một offset nhân không mô tả hết lỗi của cue mặt đường; mô hình `a + b·Z` cho offset là hướng cải tiến.
 
 **Độ hội tụ của offset và lớp dùng để neo** (Hình 4):
-- Offset cần khoảng **200 detection** để sai số p95 xuống khoảng 3%; với 50 detection còn khoảng 9%. Pipeline vì vậy dùng ngưỡng khởi động 200.
+- Offset cần khoảng **200 detection** để sai số p95 xuống khoảng 3–4%; với 50 detection còn khoảng 8–9% (D4 / D2). Pipeline vì vậy dùng ngưỡng khởi động 200.
 - Neo offset chỉ bằng Car cho D2 lệch +28%, so với +13% khi dùng mọi lớp. Kết quả nhạy với cách chọn neo.
 
 ![Hình 4. Offset theo camera và độ hội tụ](figs_v7/fig_camera_offsets.png){width=100%}
@@ -441,29 +441,29 @@ Nguồn: `results/20261106T152526Z_ttc_standard`. Độ phủ 96,4% số frame c
 ## 6.5 THW
 
 - **Sai số tương đối của THW** = sai số tương đối của Z xe dẫn đầu, nếu tốc độ xe đúng.
-- **Trên KITTI** (2.483 frame có xe dẫn đầu): V2 0,1011, V2-M 0,0550, FUc 0,0501. Chênh FUc − V2-M có CI [−0,0158; +0,0066], chưa phân giải được.
+- **Trên KITTI** (2.483 frame có xe dẫn đầu; V2 từ `ADAS_Pipeline_v1` E1d, V2-M và FUc từ E1e): V2 0,1011, V2-M 0,0550, FUc 0,0501. Chênh FUc − V2-M có CI [−0,0158; +0,0066], chưa phân giải được.
 - **THW tuyệt đối** cần tốc độ xe (OXTS), hiện **chưa có** trong bản dữ liệu dùng ở đây.
 
 ---
 
 # Chương 7 — Tích hợp và hiệu năng
 
-- **Tích hợp vào `ADAS_Pipeline_v1`:** nhánh `exp/range-v6`, gồm prior V2-M, quy trình hành lang L1 và FUc. FUc nằm trong `adas.range_fusion.GroundFusion`, bật bằng `range.fusion_gp.enabled`. Mỗi vật mang trạng thái `fuc_status`:
+- **Tích hợp vào `ADAS_Pipeline_v1`** (kết quả JSON ở `results/` của nhánh này): nhánh `exp/range-v6`, gồm prior V2-M, quy trình hành lang L1 và FUc. FUc nằm trong `adas.range_fusion.GroundFusion`, bật bằng `range.fusion_gp.enabled`. Mỗi vật mang trạng thái `fuc_status`:
   - `warmup`: dưới 200 detection, dùng V2-M;
   - `fused`;
   - `offset_rejected`: exp(offset) ngoài [0,7; 1,4], dùng V2-M.
 - **Pipeline trên D1, 16 chuỗi:** V2-M 0,0894 → FUc 0,0772, Δ −0,0122 [−0,0201; −0,0024] (bootstrap theo chuỗi); FUc được dùng ở 84% vật.
-- **Độ trễ đầu-cuối** (`ADAS_Pipeline_v1/results/20261106T151956Z_latency_pc`, 300 frame KITTI sau 50 frame warm-up, RTX 5060 Ti):
+- **Độ trễ đầu-cuối** (`ADAS_Pipeline_v1/results/20261106T151956Z_latency_pc` trên nhánh `exp/range-v6`, 300 frame KITTI sau 50 frame warm-up, RTX 5060 Ti):
 
   | Bước | p50 (ms) | p95 (ms) |
   |---|---|---|
-  | Đọc ảnh PNG | 12,8 | 13,8 |
+  | Đọc ảnh PNG | 12,8 | 13,7 |
   | D1 + ByteTrack | 20,3 | 23,0 |
   | Khoảng cách FUc + TTC + hành lang | 1,1 | 1,8 |
-  | **Tổng** | **33,9** | **37,5** |
+  | **Tổng (đo trực tiếp đầu-cuối, không phải cộng các dòng trên)** | **33,9** | **37,5** |
 
   - Tốc độ khoảng 29 FPS, đủ cho camera 10 Hz.
-  - Pipeline đầy đủ có cả nhánh làn: e2e p50 116 ms ở chế độ song song. Nhánh làn chậm hơn lần đo trước (khoảng 18 ms cả pipeline); nguyên nhân khả dĩ là ONNX Runtime chạy trên CPU, nằm ngoài module này và cần kiểm riêng.
+  - Pipeline đầy đủ có cả nhánh làn: e2e p50 116 ms ở chế độ song song (run `20261106T151843Z_latency_pc`). Nhánh làn chậm hơn lần đo ngày 2026-10-28 (cả pipeline p50 18,5 ms); nguyên nhân khả dĩ là ONNX Runtime chạy trên CPU, nằm ngoài module này và cần kiểm riêng.
 - **Trên điện thoại:**
   - app Android chưa có FUc;
   - quy tắc L1 đã có trong app nhưng mới chỉ được biên dịch, **chưa chạy trên A73**.
@@ -583,7 +583,7 @@ Thông tin xuất bản kiểm ngày 2026-11-06 qua Crossref (siêu dữ liệu 
 
 1. Badki A., Gallo O., Kautz J., Sen P. *Binary TTC: A Temporal Geofence for Autonomous Navigation.* CVPR 2021, pp. 12941–12950. doi:10.1109/CVPR46437.2021.01275
 2. Cameron A. C., Miller D. L. *A Practitioner's Guide to Cluster-Robust Inference.* Journal of Human Resources 50(2), 2015, pp. 317–372. (Chưa đối chiếu Crossref.)
-3. Chen X., Kundu K., Zhu Y., Berneshawi A., Ma H., Fidler S., Urtasun R. *3D Object Proposals for Accurate Object Class Detection.* NeurIPS 28, 2015. Nguồn của split train/val nửa-nửa; số 3.712/3.768 trong khoá luận là của file danh sách ảnh (repo frustum-pointnets), không phải con số ghi trong paper.
+3. Chen X., Kundu K., Zhu Y., Berneshawi A., Ma H., Fidler S., Urtasun R. *3D Object Proposals for Accurate Object Class Detection.* NeurIPS 28, 2015. Nguồn của split train/val nửa-nửa; số 3.712/3.769 trong khoá luận là của file danh sách ảnh (repo frustum-pointnets), không phải con số ghi trong paper.
 4. Dagan E., Mano O., Stein G. P., Shashua A. *Forward collision warning with a single camera.* IEEE Intelligent Vehicles Symposium 2004, pp. 37–42. doi:10.1109/IVS.2004.1336352
 5. Dubská M., Herout A., Sochor J. *Automatic Camera Calibration for Traffic Understanding.* BMVC 2014, pp. 42.1–42.12. doi:10.5244/C.28.42
 6. Dwork C., Feldman V., Hardt M., Pitassi T., Reingold O., Roth A. *The reusable holdout: Preserving validity in adaptive data analysis.* Science 349(6248), 2015, pp. 636–638. doi:10.1126/science.aaa9375
