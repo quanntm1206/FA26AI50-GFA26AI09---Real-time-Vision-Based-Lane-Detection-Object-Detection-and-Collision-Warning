@@ -12,24 +12,77 @@
     "focal_eval": "20261103T141454Z_focal_eval"
   },
   "snapshot": {
-    "20261028T060159Z_split": ["split.json", "summary.json", "dhash.npy"],
-    "20261028T060235Z_distance_val_yolo": ["distance.json", "priors_eff.json"],
-    "20261028T060235Z_ablation_val": ["ablation.json", "ablation.md"],
-    "20261028T060818Z_ablation_test": ["ablation.json", "ablation.md"],
-    "20261028T060818Z_distance_test_yolo": ["distance.json"],
-    "20261028T060247Z_ttc_gt": ["ttc_metrics.json"],
-    "20261028T060251Z_ttc_yolo": ["ttc_metrics.json"],
-    "20261030T094659Z_audit_accuracy": ["audit_accuracy.json"],
-    "20261030T094814Z_audit_repeatability": ["audit_repeatability.json"],
-    "20261030T095348Z_disnet_reference": ["disnet_reference.json", "disnet_val_predictions.csv"],
-    "20261030T100556Z_select_on_val": ["select_on_val.json", "cand_geometry.json"],
-    "20261030T104002Z_lodo": ["lodo.json"],
-    "20261030T104037Z_confirm": ["confirm.json"],
-    "20261103T141454Z_focal_eval": ["focal_eval.json"],
-    "20261105T072804Z_fm_cache": ["fm_cache.json", "det_fm.csv", "gt_fm.csv"],
-    "20261105T073909Z_select_v6": ["select_v6.json", "protocol_v6_draft.json"],
-    "20261105T073927Z_lodo_v6": ["lodo_v6.json"],
-    "20261105T074034Z_test3_confirm": ["test3_confirm.json"],
-    ".": ["TEST_OPENED_1st_prefix.json", "TEST_OPENED.json", "TEST_OPENED_3rd.json"]
+    "20261028T060159Z_split": [
+      "split.json",
+      "summary.json",
+      "dhash.npy"
+    ],
+    "20261028T060235Z_distance_val_yolo": [
+      "distance.json",
+      "priors_eff.json"
+    ],
+    "20261028T060235Z_ablation_val": [
+      "ablation.json",
+      "ablation.md"
+    ],
+    "20261028T060818Z_ablation_test": [
+      "ablation.json",
+      "ablation.md"
+    ],
+    "20261028T060818Z_distance_test_yolo": [
+      "distance.json"
+    ],
+    "20261028T060247Z_ttc_gt": [
+      "ttc_metrics.json"
+    ],
+    "20261028T060251Z_ttc_yolo": [
+      "ttc_metrics.json"
+    ],
+    "20261030T094659Z_audit_accuracy": [
+      "audit_accuracy.json"
+    ],
+    "20261030T094814Z_audit_repeatability": [
+      "audit_repeatability.json"
+    ],
+    "20261030T095348Z_disnet_reference": [
+      "disnet_reference.json",
+      "disnet_val_predictions.csv"
+    ],
+    "20261030T100556Z_select_on_val": [
+      "select_on_val.json",
+      "cand_geometry.json"
+    ],
+    "20261030T104002Z_lodo": [
+      "lodo.json"
+    ],
+    "20261030T104037Z_confirm": [
+      "confirm.json"
+    ],
+    "20261103T141454Z_focal_eval": [
+      "focal_eval.json"
+    ],
+    "20261105T072804Z_fm_cache": [
+      "fm_cache.json",
+      "det_fm.csv",
+      "gt_fm.csv"
+    ],
+    "20261105T073909Z_select_v6": [
+      "select_v6.json",
+      "protocol_v6_draft.json"
+    ],
+    "20261105T073927Z_lodo_v6": [
+      "lodo_v6.json"
+    ],
+    "20261105T074034Z_test3_confirm": [
+      "test3_confirm.json"
+    ],
+    ".": [
+      "TEST_OPENED_1st_prefix.json",
+      "TEST_OPENED.json",
+      "TEST_OPENED_3rd.json"
+    ],
+    "20261106T150959Z_v7_analysis": [
+      "v7_analysis.json"
+    ]
   }
 }
