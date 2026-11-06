@@ -190,3 +190,17 @@ def test_ground_fusion_off_by_default_and_on_with_offset():
     assert gf.offset() == pytest.approx(np.log(1.1))
     for o, z in zip(out, (10.0, 15.0, 20.0)):
         assert o["z_v2m_m"] == z and o["z_m"] == pytest.approx(z, rel=0.03)  # both cues agree after the offset
+
+
+def test_ground_fusion_rejects_implausible_offset():
+    from adas.range_fusion import GroundFusion
+
+    cfg = json.loads(json.dumps(CFG))
+    cfg["range"]["fusion_gp"].update(enabled=True, offset_min_n=3)
+    gf = GroundFusion(cfg, 720.0, 180.0)
+    # ground plane reads 2x far (e.g. camera tilted): offset log(2) is outside [0.7, 1.4] -> V2-M kept
+    objs = [{"box": [0.0, 0.0, 10.0, 180.0 + 720.0 * gf.cam_h / (z * 2.0)], "z_m": z} for z in (10.0, 15.0, 20.0)]
+    for o in objs:
+        o["box"][1] = o["box"][3] - 100.0
+    out = gf.update([dict(o) for o in objs], img_h=10_000)
+    assert all(o["fuc_status"] == "offset_rejected" and o["z_m"] == o["z_v2m_m"] for o in out)
