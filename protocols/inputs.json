@@ -91,6 +91,10 @@
     ],
     "20261106T151542Z_standard_split": [
       "standard_split.json"
+    ],
+    "20261106T152526Z_ttc_standard": [
+      "ttc_standard.json",
+      "fcw_events.csv"
     ]
   }
 }

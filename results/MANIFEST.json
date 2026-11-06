@@ -178,5 +178,15 @@
   "path": "20261106T151542Z_standard_split/standard_split.json",
   "bytes": 14952,
   "sha256": "572f756197039880339db66468a8524e59ca0eadcd1ddcfed151932768f1e0b2"
+ },
+ {
+  "path": "20261106T152526Z_ttc_standard/ttc_standard.json",
+  "bytes": 4284,
+  "sha256": "4e9ee7447ea472dc484ae17fa50be9b50b7f3243931d1d4609111433f7f0d8b5"
+ },
+ {
+  "path": "20261106T152526Z_ttc_standard/fcw_events.csv",
+  "bytes": 15759,
+  "sha256": "17437c5df83268ce15385c777a1dab0f44ff623b275a5978af2ec628e4e9043f"
  }
 ]

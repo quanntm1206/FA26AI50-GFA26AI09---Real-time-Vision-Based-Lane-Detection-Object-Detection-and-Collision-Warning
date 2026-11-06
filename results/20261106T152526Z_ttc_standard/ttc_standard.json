@@ -1,0 +1,159 @@
+{
+  "rows": "D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\outputs\\20261030T104806Z_e1near",
+  "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008",
+    "0010",
+    "0011",
+    "0012",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0020"
+  ],
+  "video_hours": 0.14313888888888887,
+  "n_rows": 14313,
+  "mid": {
+    "n": 8086,
+    "mean": 109.08120389943363,
+    "median": 50.121117011904595
+  },
+  "coverage": 0.964456106870229,
+  "ttc_error_by_gt_bin": {
+    "0-1.5": {
+      "n": 2153,
+      "mae": 0.17001946121690664,
+      "median_abs": 0.0988,
+      "p90_abs": 0.29038,
+      "signed_mean": 0.13703506734788667,
+      "mid_mean": 201.45848850539844
+    },
+    "1.5-2.7": {
+      "n": 2074,
+      "mae": 0.33573052073288334,
+      "median_abs": 0.18394999999999984,
+      "p90_abs": 0.6943100000000003,
+      "signed_mean": 0.15501673095467697,
+      "mid_mean": 75.91505264706859
+    },
+    "2.7-5": {
+      "n": 2202,
+      "mae": 1.0053698910081745,
+      "median_abs": 0.5279499999999999,
+      "p90_abs": 2.01836,
+      "signed_mean": 0.3976503633060854,
+      "mid_mean": 75.28297072710811
+    },
+    "5-10": {
+      "n": 1657,
+      "mae": 2.510589378394689,
+      "median_abs": 1.4798999999999998,
+      "p90_abs": 5.247220000000001,
+      "signed_mean": 0.7449637899818949,
+      "mid_mean": 75.47952217717875
+    }
+  },
+  "fcw_events": {
+    "gt_events": 11,
+    "detected": 10,
+    "recall": 0.9090909090909091,
+    "false_events": 7,
+    "false_events_per_hour": 48.90355132932273,
+    "precision": 0.5882352941176471,
+    "lead_time_s": {
+      "median": 0.0,
+      "p10": -0.13,
+      "p90": 1.6299999999999968,
+      "share_warned_before_gt": 0.5
+    }
+  },
+  "threshold_sweep_vs_gt_warn": {
+    "gt_threshold_s": 2.7,
+    "by_pred_threshold": {
+      "1.0": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "false_alert_frames_per_min": 0.5821851348728896
+      },
+      "1.5": {
+        "precision": 0.3684210526315789,
+        "recall": 0.06481481481481481,
+        "false_alert_frames_per_min": 1.397244323694935
+      },
+      "1.7": {
+        "precision": 0.5,
+        "recall": 0.12037037037037036,
+        "false_alert_frames_per_min": 1.513681350669513
+      },
+      "2.0": {
+        "precision": 0.6792452830188679,
+        "recall": 0.3333333333333333,
+        "false_alert_frames_per_min": 1.9794294585678247
+      },
+      "2.1": {
+        "precision": 0.6935483870967742,
+        "recall": 0.39814814814814814,
+        "false_alert_frames_per_min": 2.2123035125169803
+      },
+      "2.4": {
+        "precision": 0.725,
+        "recall": 0.5370370370370371,
+        "false_alert_frames_per_min": 2.5616145934407144
+      },
+      "2.7": {
+        "precision": 0.7064220183486238,
+        "recall": 0.7129629629629629,
+        "false_alert_frames_per_min": 3.7259848631864934
+      },
+      "3.0": {
+        "precision": 0.6766917293233082,
+        "recall": 0.8333333333333334,
+        "false_alert_frames_per_min": 5.00679215990685
+      },
+      "3.5": {
+        "precision": 0.550561797752809,
+        "recall": 0.9074074074074074,
+        "false_alert_frames_per_min": 9.314962157966233
+      },
+      "4.0": {
+        "precision": 0.43171806167400884,
+        "recall": 0.9074074074074074,
+        "false_alert_frames_per_min": 15.020376479720552
+      }
+    }
+  },
+  "design_vs_standards": {
+    "design": {
+      "warning": 2.7,
+      "critical": 1.5
+    },
+    "standards": {
+      "NHTSA FCW NCAP, lead stopped": 2.1,
+      "NHTSA, lead decelerating": 2.4,
+      "NHTSA, lead slower": 2.0,
+      "Euro NCAP 2026 FCW TTC (green)": 1.7
+    },
+    "note": "KITTI replay is not a track test (no POV kinematics, no 7-trial protocol)"
+  },
+  "_meta": {
+    "argv": [
+      "scripts/63_ttc_standard.py"
+    ],
+    "seed": 17,
+    "config_sha256": "c06d46a404b9e2f433370e93abb4766402211e756da440f826e04de9340529cb",
+    "utc_time": "2026-11-06T15:25:26.375573+00:00",
+    "n_samples": 8086,
+    "inputs_used": {},
+    "git": {
+      "commit": "66757802a2d4796922ce0f5c3ab5c27aa031409f",
+      "dirty": true
+    }
+  }
+}
