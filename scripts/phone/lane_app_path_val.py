@@ -84,7 +84,11 @@ def predict(a) -> None:
     import onnxruntime as ort
 
     out: Path = a.out
-    fields = val_fields(a.culane_root)
+    if a.list == "list/val.txt":
+        fields = val_fields(a.culane_root)
+    else:  # student distill teacher (phone_lane_ufld_student_protocol_v1 stage2): train_gt only, never test
+        assert "test" not in a.list, a.list
+        fields = [l.split()[0] for l in (a.culane_root / a.list).read_text().splitlines() if l.strip()]
     if a.max_images:
         fields = fields[: a.max_images]
     wh = (a.input_wh[0], a.input_wh[1])
@@ -115,7 +119,7 @@ def predict(a) -> None:
                 print(f"{i}/{len(fields)} {time.time() - t0:.0f}s", flush=True)
     (out / "val_images.txt").write_text("\n".join(fields) + "\n", encoding="utf-8")
     (out / "meta.json").write_text(json.dumps({"model": a.model.name, "sha256": sha(a.model), "input_wh": wh,
-                                               "n_images": len(fields), "split": "val", "provider": "CPU"}, indent=1))
+                                               "n_images": len(fields), "split": a.list, "provider": "CPU"}, indent=1))
     (out / "DONE").write_text(time.strftime("%Y-%m-%dT%H:%M:%S"))
     print("PREDICT DONE", len(fields), f"{time.time() - t0:.0f}s")
 
@@ -191,6 +195,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--workers", type=int, default=12)
     ap.add_argument("--max-images", type=int)
+    ap.add_argument("--list", default="list/val.txt", help="list relative to the CULane root (train_gt for the teacher)")
     ap.add_argument("--split-bn", type=Path, help="bn fp16 TFLite; --model is then the head ONNX")
     a = ap.parse_args()
     {"predict": predict, "evaluate": evaluate, "quantize": quantize}[a.cmd](a)
