@@ -155,8 +155,28 @@
   "sha256": "69f48c6c75ff241b0ad77a034ffef0327f89ec256b317aa795c98c23c467168f"
  },
  {
+  "path": "TEST_ANALYSIS_3b.json",
+  "bytes": 472,
+  "sha256": "4b6efdd81e512479f808d5cfe9de06558a9fad9fd72236a5566190a42f7af732"
+ },
+ {
   "path": "20261106T150959Z_v7_analysis/v7_analysis.json",
   "bytes": 87325,
   "sha256": "bd598010201fff16ce48dd5942718051f59f75d32daec1fa00059d7c3bf511bc"
+ },
+ {
+  "path": "20261106T151433Z_test3_analysis/test3_analysis.json",
+  "bytes": 81288,
+  "sha256": "87aa4dab768db1aac4a0db5ebe4e731706a401f13649aa8190cd4c6e58d0d3e0"
+ },
+ {
+  "path": "20261106T151433Z_test3_analysis/test3_per_object.csv",
+  "bytes": 415387,
+  "sha256": "6291439087693c65242a4d13247cc27c9f5bbd67db5cddea93e5cefe96f509e3"
+ },
+ {
+  "path": "20261106T151542Z_standard_split/standard_split.json",
+  "bytes": 14952,
+  "sha256": "572f756197039880339db66468a8524e59ca0eadcd1ddcfed151932768f1e0b2"
  }
 ]

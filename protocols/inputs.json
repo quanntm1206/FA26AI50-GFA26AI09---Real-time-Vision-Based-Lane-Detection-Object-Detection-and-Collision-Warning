@@ -79,10 +79,18 @@
     ".": [
       "TEST_OPENED_1st_prefix.json",
       "TEST_OPENED.json",
-      "TEST_OPENED_3rd.json"
+      "TEST_OPENED_3rd.json",
+      "TEST_ANALYSIS_3b.json"
     ],
     "20261106T150959Z_v7_analysis": [
       "v7_analysis.json"
+    ],
+    "20261106T151433Z_test3_analysis": [
+      "test3_analysis.json",
+      "test3_per_object.csv"
+    ],
+    "20261106T151542Z_standard_split": [
+      "standard_split.json"
     ]
   }
 }
