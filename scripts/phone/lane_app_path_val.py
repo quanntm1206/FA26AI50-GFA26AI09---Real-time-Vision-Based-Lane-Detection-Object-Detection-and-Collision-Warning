@@ -125,15 +125,17 @@ def predict(a) -> None:
 
 
 def evaluate(a) -> None:
-    lw = Path("/mnt/e/FA26AI71_Quan/lane_worktree")
-    sys.path[:0] = [str(lw / "src"), str(lw / "scripts" / "lane")]
-    from phone_lane_culane_eval import DEFAULT_EVALUATOR, run_official_evaluator
+    # official evaluator through this repo's scripts/lane/eval_subset.py (no import from another worktree)
+    import os
+    os.environ.setdefault("CULANE_ROOT", str(a.culane_root))
+    sys.path.insert(0, str(ROOT / "scripts" / "lane"))
+    import eval_subset
 
     out: Path = a.out
     assert (out / "DONE").exists()
-    r = run_official_evaluator(evaluator=DEFAULT_EVALUATOR, culane_root=a.culane_root, pred_root=out / "predictions",
-                               list_path=out / "val_images.txt", output_file=out / "val_eval.txt")
-    r = {k: v for k, v in r.items() if k != "raw_output"}
+    e = eval_subset.run_eval(out / "predictions", out / "val_images.txt")
+    r = {"precision": e["precision"], "recall": e["recall"], "f_measure": e["f1"], "true_positives": e["tp"],
+         "false_positives": e["fp"], "false_negatives": e["fn"]}
     (out / "val_f1.json").write_text(json.dumps(r, indent=1))
     print(out.name, r)
 
