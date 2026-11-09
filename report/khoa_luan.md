@@ -577,6 +577,127 @@ Trong quá trình làm module, nhóm dùng trợ lý AI (Claude Code) để:
 
 Mọi số trong báo cáo được đọc từ file kết quả có SHA-256; mọi quyết định phương pháp do người thực hiện duyệt. Các lần rà soát tự động (review code, đối chiếu số) là công cụ hỗ trợ, không thay cho kiểm chứng của người.
 
+# Phụ lục G — v8: phân loại loại xe cho chiều cao, và Kalman cho TTC
+
+Làm sau khi khoá luận chính đã chốt (2026-11-09). **Không mở Test D3**; mọi số ở đây là Val, LODO và các chuỗi Tracking, nên không thay số nào ở Chương 5–7. Protocol khoá trước khi chấm: `protocols/protocol_v8_vtype.json`, `protocols/protocol_v8_ttc_kf.json`. Kết quả: `results/` (ghim trong `protocols/inputs.json`).
+
+## G.1 Câu hỏi
+
+1. Một bộ phân loại kiểu dáng xe nhỏ, chạy được trên điện thoại, có giúp chọn chiều cao xe tốt hơn prior chung của V2-M, và vì thế giảm sai số khoảng cách không?
+2. Bộ lọc Kalman trên tỉ lệ box có làm TTC bớt giật khi box rung mà không làm cảnh báo trễ không?
+
+## G.2 Dữ liệu và bộ phân loại
+
+- **VTID2** [24]: 4.793 ảnh, 5 lớp (Hatchback, Other, Pickup, Sedan, SUV), ảnh CCTV cổng trường ở Thái Lan. Có rất nhiều ảnh gần trùng của cùng một xe (dHash, Hamming ≤ 6: 7.895 cặp, 1.661 cụm). Chia theo cụm và phân tầng theo lớp, tỉ lệ 70/15/15. Không ảnh val/test nào cách ảnh train ≤ 6.
+- **Chiều cao theo loại** (`protocols/vehicle_type_heights.json`, khoảng 30 mẫu xe bán ở VN/TH, mỗi số có URL nguồn): Sedan 1,47 m; Hatchback 1,50 m; SUV 1,69 m; Pickup 1,81 m. Lớp "Other" là lớp từ chối.
+- **Mô hình:** MobileNetV4-Conv-S [25] và EfficientNet-Lite0, pretrained ImageNet (timm 1.0.31).
+  - Train 30 epoch; augmentation kiểu dashcam (thu nhỏ rồi phóng lại, JPEG, blur, ánh sáng, che một phần); sampler cân bằng lớp; 3 seed.
+  - Hiệu chỉnh độ tin cậy bằng temperature scaling [26] trên val.
+
+| Backbone | Val macro-F1 (TB 3 seed) | Test macro-F1 | Test accuracy |
+|---|---|---|---|
+| MobileNetV4-Conv-S (2,50 M tham số) | 0,956 | 0,925 ± 0,006 | 0,936 |
+| EfficientNet-Lite0 | 0,957 | 0,932 ± 0,007 | 0,942 |
+
+- **Chọn model:** hai backbone chênh nhau ≤ 0,01 trên val, nên theo protocol chọn MobileNetV4. Seed triển khai là s41.
+  - F1 test theo lớp: Hatchback 0,82; Sedan 0,91; SUV 0,93; Pickup 0,99; Other 0,99.
+  - ECE: 0,060 trước hiệu chỉnh, 0,028 sau (T = 0,62).
+- **Export ONNX:**
+
+  | Bản | Kích thước | Độ trễ, CPU PC 1 thread | Test accuracy |
+  |---|---:|---:|---:|
+  | fp32 | 9,5 MB | 3,2 ms/crop | 0,939 |
+  | int8 static QDQ | 2,7 MB | **1,9 ms/crop** | 0,929 (−0,97 điểm) |
+
+  - Phương pháp calib int8 chọn trên val.
+  - Top-1 int8 trùng fp32 ở 97,9% ảnh, thấp hơn ngưỡng 98% đặt trước một chút.
+
+## G.3 Trên ảnh dashcam: bộ phân loại không chuyển miền được
+
+Crop box GT các xe Car/Van/Truck của KITTI (holdout D1 và Val). Kiểm theo chiều cao thật `dim_h`, không cần nhãn loại xe.
+
+| | Holdout D1 | Val |
+|---|---|---|
+| Tỉ lệ bị gán "Pickup" | 85% | 72% |
+| η² (tỉ lệ phương sai `dim_h` do loại dự đoán giải thích, chỉ Car) | 0,012 | 0,077 |
+| Sai số chiều cao, prior chung | 0,068 | 0,080 |
+| Sai số chiều cao, theo loại (τ = 0 → 0,9; xe bị từ chối dùng prior chung) | 0,197 → 0,147 | 0,190 → 0,150 |
+| … chỉ trên xe được dùng chiều cao theo loại, τ = 0,9 | 0,207 | 0,232 |
+| Bộ phân loại CompCars cũ (yolo11s-cls-car) | 0,107 (η² 0,084) | 0,109 (η² 0,086) |
+
+**Nguyên nhân** (xem lưới ảnh `results/20261109T054033Z_vtype_kitti/grid_val_by_pred.jpg`):
+- VTID2 chụp từ trên cao, nhìn chéo 3/4, ảnh rõ.
+- KITTI là camera ngang tầm, phần lớn nhìn thẳng đuôi xe, crop nhỏ và tối.
+- Sai số giảm khi tăng τ chỉ vì nhiều xe hơn bị từ chối và quay về prior chung. Trên chính các xe được dùng chiều cao theo loại, sai số vẫn gấp khoảng 3 lần prior chung (0,207 và 0,232).
+- Ảnh đuôi xe nhìn ngang tầm gần như không có trong VTID2. Mô hình gán phần lớn chúng vào Pickup.
+- Đội xe Đức trên KITTI (hatchback, wagon) cũng không khớp phân bố lớp của VTID2.
+
+## G.4 Khoảng cách: không qua cổng
+
+- **Thiết lập:** V2-M với chiều cao theo loại (VT-web, VT-fit, VT-mix). Bị từ chối thì dùng prior lớp. Biến thể và τ chọn trên holdout D1. Đã tái lập V2-M: Val YOLO 0,0831.
+- **Biến thể được chọn:** VT-mix, τ = 0,9. Ngay trên holdout, biến thể này cũng tệ hơn V2-M: 0,0920 so với 0,0673.
+
+| Val, box YOLO | AbsRel | Δ so với V2-M [CI 95%] |
+|---|---|---|
+| V2-M | 0,0831 | — |
+| VT-web | 0,1168 | +0,034 [+0,024; +0,045] |
+| VT-fit | 0,0952 | +0,012 [+0,008; +0,017] |
+| VT-mix (đã chọn) | 0,0949 | +0,012 [+0,008; +0,017] |
+
+- **Cổng:** G1 không đạt; G2 không đạt (thắng 0/3 ngày LODO: D1 0,103 so với 0,100; D2 0,079 so với 0,079; D4 0,117 so với 0,089); G3 đạt (+0,003); G4 đạt (1,9 ms).
+- **Kết luận: kết quả âm.** Pipeline giữ V2-M/FUc. Bộ phân loại vẫn được tích hợp sau flag `range.vehicle_type.enabled`, mặc định tắt. Trên PC tốn khoảng 10 ms/frame cho cả phân loại lẫn EKF.
+- **Hướng sửa có khả năng thành công:** cần dữ liệu cùng miền, ví dụ fine-tune bằng crop KITTI hoặc dashcam có nhãn chiều cao hay nhãn loại xe. Phải khoá protocol mới trước khi chấm.
+
+## G.5 Kalman TTC
+
+- **Bộ lọc:** EKF trên `[ln scale, r = 1/TTC]`.
+  - Chuyển trạng thái đúng cho vận tốc tương đối hằng: `r' = r/(1−rT)`.
+  - Q tỉ lệ với `σ_a/Z`; cổng NIS; khởi tạo lại khi box nhảy.
+  - Cảnh báo theo r có trễ: bật/tắt Warning ở 2,7/3,2 s, Critical ở 1,5/1,8 s; giữ tối thiểu 0,5 s.
+- **Dữ liệu:** track D1 của E1 trên KITTI Tracking; mốc là TTC GT tới mặt gần. Chỉnh `σ_e`, `σ_a` trên 8 chuỗi dev, chấm trên 8 chuỗi eval; 0018/0019 bị loại.
+
+**Ba lỗi metric** tìm ra khi chấm lần đầu, đều đã sửa và áp như nhau cho mọi phương pháp. Ghi trong `amendments_after_eval_opened`; output gốc được giữ lại.
+1. MiD chỉ tính trên frame có `r > 0`. Mỗi bộ lọc vì thế tự bỏ frame khó của chính nó. Đã đổi sang tính trên `r` thô.
+2. Sự kiện được tính là phát hiện nếu track cảnh báo bất kỳ lúc nào. Một gai nhiễu sớm 10 s vẫn được tính. Đã thêm cửa sổ thời gian quanh sự kiện GT.
+3. Luật chọn tham số trên dev dùng MiD không ghép cặp, nên bị lệch do coverage.
+
+| Eval, 8 chuỗi | Δ MiD ghép cặp so với LS-5 [CI] | Jitter SD(Δr) | Đổi mức/track (thường / có trễ) | Báo sai/giờ | Sự kiện (cửa sổ) | Trễ bật Warning |
+|---|---|---|---|---|---|---|
+| LS-5 (hiện tại) | — | 0,107 | 1,09 / 0,62 | 89 | 2/3 | −0,45 s |
+| EKF (w + h, đã khoá) | **+13,2 [+6,1; +20,6]** | 0,061 | 0,80 / 0,49 | 74 | 2/3 | −0,40 s |
+| **EKF-h (chỉ h)** | −2,9 [−6,8; +1,1] | **0,056** | **0,54 / 0,38** | **45** | 2/3 | −0,35 s |
+| KF tuyến tính | +32,7 [+22,4; +44,4] | 0,046 | 0,58 / 0,40 | 60 | 2/3 | −0,30 s |
+| Alpha-beta | +33,4 [+16,3; +50,6] | 0,031 | 0,42 / 0,33 | 74 | 1/3 | +0,60 s |
+
+- **EKF đã khoá (w + h) bị loại.** Bề rộng box còn đổi theo góc yaw, nên đưa vào phép đo làm TTC lệch: sai số có dấu +20…+28 (×10⁻⁴).
+- **EKF-h:**
+  - độ chính xác TTC không khác LS-5 (CI chứa 0; trên dev EKF-h tốt hơn: −8,2 [−13,0; −3,3]);
+  - độ giật giảm 48%, đổi mức cảnh báo giảm 39–50%, báo sai giảm một nửa;
+  - trễ bật cảnh báo chỉ thêm 0,1 s.
+- **Bộ lọc kiểu tuyến tính** (KF r hằng, alpha-beta) mượt hơn nhưng có bias trễ lớn; alpha-beta trễ cảnh báo +0,6 s và bỏ sót 1 sự kiện.
+- **Mức bằng chứng: vừa.** EKF-h có sẵn trong danh sách ablation, nhưng được chọn sau khi mở eval. Eval chỉ có 3 sự kiện FCW. Không còn chuỗi sạch nào để xác nhận lại.
+
+**Pipeline** (`ADAS_Pipeline_v1`, nhánh `exp/range-v7`, `scripts/25_e1f_ttc_filter.py`):
+- `ttc.filter: ls5 | ekf_h | ekf`, mặc định `ls5`. Sanity: `ls5` cho cùng mức cảnh báo với E1 ở 100% dòng.
+- So `ekf_h` với `ls5` trên 16 chuỗi (gồm cả chuỗi dev, nên chỉ mô tả):
+
+  | | ls5 | ekf_h |
+  |---|---:|---:|
+  | MAE TTC (mặt gần) | 0,92 s | 0,55 s |
+  | Precision FCW | 0,71 | 0,79 |
+  | Recall FCW | 0,71 | 0,76 |
+  | Báo sai/phút | 3,7 | 2,6 |
+  | Đổi mức/track | 1,74 | 1,04 |
+  | Coverage | 0,96 | 0,92 |
+
+## G.6 Tái lập
+
+```bash
+python scripts/70_vtid2_audit_split.py; python scripts/71_train_vtype.py
+python scripts/72_vtype_kitti.py; python scripts/73_distance_vtype.py; python scripts/74_export_vtype.py
+python scripts/75_ttc_kf.py --phase dev; python scripts/75_ttc_kf.py --phase dev_all; python scripts/75_ttc_kf.py --phase eval
+```
+
 # Tài liệu tham khảo
 
 Thông tin xuất bản kiểm ngày 2026-11-06 qua Crossref (siêu dữ liệu do nhà xuất bản đăng ký) hoặc trang chính thức. Mục nào chưa kiểm được thì ghi rõ.
@@ -606,3 +727,6 @@ Thông tin xuất bản kiểm ngày 2026-11-06 qua Crossref (siêu dữ liệu 
 21. Yang L., Kang B., Huang Z., Zhao Z., Xu X., Feng J., Zhao H. *Depth Anything V2.* NeurIPS 37, 2024, pp. 21875–21911. doi:10.52202/079017-0688. Checkpoint dùng: depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf, revision fd2c220.
 22. Zhang Y., Lu J., Zhou J. *Objects are Different: Flexible Monocular 3D Object Detection* (MonoFlex). CVPR 2021, pp. 3288–3297. doi:10.1109/CVPR46437.2021.00330
 23. Zhu J., Fang Y. *Learning Object-Specific Distance From a Monocular Image.* ICCV 2019, pp. 3838–3847. doi:10.1109/ICCV.2019.00394
+24. *Vehicle Type Image Dataset (Version 2) VTID2.* Mendeley Data, doi:10.17632/htsngg9tpc, giấy phép CC BY 4.0. (Tác giả và năm chưa đối chiếu Crossref; số ảnh trong bản tải về là 4.793.)
+25. Qin D. et al. *MobileNetV4: Universal Models for the Mobile Ecosystem.* ECCV 2024. (Chưa đối chiếu Crossref.) Trọng số: timm `mobilenetv4_conv_small.e2400_r224_in1k`.
+26. Guo C., Pleiss G., Sun Y., Weinberger K. Q. *On Calibration of Modern Neural Networks.* ICML 2017, PMLR 70, pp. 1321–1330. (Chưa đối chiếu Crossref.)
