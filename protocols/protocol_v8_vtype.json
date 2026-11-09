@@ -1,0 +1,29 @@
+{
+  "experiment": "v8 vehicle body type -> class height -> distance",
+  "status": "locked before training (written 2026-11-09)",
+  "question": "Does a small on-phone body-type classifier (VTID2) that picks a per-type height lower the nearest-face distance error of V2-M on KITTI?",
+  "classifier": {
+    "data": "VTID2, split protocols/vtid2_split.json (dHash 8x8 clusters, Hamming <= 6, seed 17)",
+    "backbones": ["mobilenetv4_conv_small.e2400_r224_in1k", "efficientnet_lite0.ra_in1k"],
+    "seeds": [17, 29, 41],
+    "selection": "backbone with the higher mean macro-F1 on VTID2 val over 3 seeds; within 0.01 the faster one (MobileNetV4); deployed model = best seed of that backbone on val",
+    "report": "VTID2 test: accuracy, macro-F1, confusion, ECE before/after temperature scaling (temperature fitted on val)"
+  },
+  "dashcam_check": "KITTI Car/Van/Truck crops (GT boxes) of Train D1 holdout and Val: relative height error |H_type - dim_h| / dim_h vs the generic prior; predicted-type mean dim_h; old CompCars classifier (yolo11s-cls-car) as baseline. Descriptive.",
+  "variants": {
+    "VT-web": "H = H_web[type] * kappa, kappa = median(Z_near*h/(f*dim_h)) over Car of Train D1 minus holdout",
+    "VT-fit": "H[type] = median(Z_near*h/f) over Train-D1-minus-holdout objects predicted as that type (GT boxes)",
+    "VT-mix": "log H = p*log H_type + (1-p)*log H_generic, p = calibrated confidence (type from the better of VT-web / VT-fit on holdout)",
+    "reject": "prediction Other, confidence < tau, or box height < v8.min_box_px -> generic V2-M prior of the detector class",
+    "applies_to": "objects whose class (GT class for GT boxes, detector class for YOLO boxes) is Car or Truck (KITTI Van included via the detector's car/truck)"
+  },
+  "selection_on_holdout": "variant (VT-web / VT-fit / VT-mix) and tau from v8.tau_grid chosen by AbsRel on Train D1 holdout, GT boxes, near reference; ties -> fewer fitted numbers (VT-web)",
+  "gates_vs_V2M": {
+    "G1": "Val, YOLO boxes, near reference: 95% CI (dHash-cluster bootstrap, 10000) of AbsRel(VT) - AbsRel(V2-M) < 0",
+    "G2": "LODO D1/D2/D4: VT better than V2-M on >= 2 of 3 days",
+    "G3": "Val bin 0-20 m not worse than V2-M by more than +0.005",
+    "G4": "int8 ONNX classifier <= 5 ms per crop, PC CPU, 1 thread"
+  },
+  "also_reported": "GT boxes; per class; per confidence bin; FUc-VT (FUc with the VT height cue, sigma refitted on Train) descriptive",
+  "not_used": "Test D3 is not read"
+}

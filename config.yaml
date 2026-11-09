@@ -235,3 +235,27 @@ v6:
     g5_p95_ms_per_object: 1.0
   protocol_path: protocols/protocol_v6.json
   test_lock: TEST_OPENED_3rd.json
+
+# ---- v8: vehicle body type (VTID2 classifier) -> class height; Kalman TTC (protocols/protocol_v8_*.json) ----
+v8:
+  vtid2_dir: data/Vehicle Type Image Dataset (Version 2) VTID2   # relative to the Do_an root
+  classes: [Hatchback, Other, Pickup, Seden, SUV]                # folder names (Seden = sedan, authors' spelling)
+  reject_classes: [Other]
+  dup_hamming_max: 6        # d=5-6 pairs were still the same vehicle (visual check), d>=7 mostly other vehicles
+  split_frac: {train: 0.70, val: 0.15, test: 0.15}
+  backbones: [mobilenetv4_conv_small.e2400_r224_in1k, efficientnet_lite0.ra_in1k]
+  img_size: 224
+  epochs: 30
+  batch: 64
+  lr: 0.001
+  weight_decay: 0.05
+  label_smoothing: 0.05
+  seeds: [17, 29, 41]
+  workers: 4
+  heights_path: protocols/vehicle_type_heights.json
+  apply_to_kitti_types: [Car, Van, Truck]   # KITTI label / detector classes the classifier is applied to (detector car + truck)
+  min_box_px: 25                            # below this the generic prior is used
+  tau_grid: [0.0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+  crop_pad: 0.05                            # crop margin around the box (fraction of box size)
+  protocol_vtype: protocols/protocol_v8_vtype.json
+  protocol_ttc_kf: protocols/protocol_v8_ttc_kf.json
