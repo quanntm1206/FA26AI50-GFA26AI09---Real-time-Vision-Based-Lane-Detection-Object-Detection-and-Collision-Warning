@@ -4,8 +4,8 @@ All maths comes from Khang's Distance_TTC_v2 (`dtt.ttc`, `dtt.ttc_kf`): Z = f_y 
 TTC by scale change, levels Safe / Warning / Critical. This module only keeps the per-track state.
 
 ttc.filter (exp/range-v7, Distance_TTC_v2 protocol_v8_ttc_kf.json):
-  ls5    least-squares slope of ln h over the last `window` frames (E1 default)
-  ekf_h  EKF on [ln h, 1/TTC], height-only measurement, NIS gate, warning hysteresis (v8 result: TTC jitter -48 %,
+  ls5    least-squares slope of ln h over the last `window` frames (E1)
+  ekf_h  (default) EKF on [ln h, 1/TTC], height-only measurement, NIS gate, warning hysteresis (v8 result: TTC jitter -48 %,
          MiD not different from ls5 on the eval sequences)
   ekf    same with (ln w + ln h)/2 (rejected in v8: box width also changes with yaw -> biased TTC)
 range.vehicle_type.enabled: per-track body type (adas.vehicle_type) -> per-type height instead of the class prior.
@@ -48,7 +48,7 @@ class RangeTTC:
             if cfg["range"].get("lateral_priors_json")
             else None
         )
-        self.filter = self.tcfg.get("filter", "ls5")
+        self.filter = self.tcfg.get("filter", "ekf_h")
         assert self.filter in FILTERS, f"ttc.filter must be one of {FILTERS}"
         self.kf = None
         if self.filter != "ls5":

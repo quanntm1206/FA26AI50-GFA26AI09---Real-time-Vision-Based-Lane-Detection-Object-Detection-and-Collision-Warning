@@ -40,8 +40,8 @@ def _run(cfg, z, h, w, tid=1):
     ]
 
 
-def test_defaults_unchanged():
-    assert CFG["ttc"].get("filter", "ls5") == "ls5"
+def test_defaults():
+    assert CFG["ttc"]["filter"] == "ekf_h"  # default since 2026-11-09 (user decision after v8)
     assert not CFG["range"]["vehicle_type"]["enabled"]
 
 
