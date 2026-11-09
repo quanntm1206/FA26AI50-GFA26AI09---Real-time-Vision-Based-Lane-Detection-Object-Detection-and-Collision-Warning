@@ -40,7 +40,9 @@ def test_online_ttc_matches_offline_dtt():
     from adas.range_ttc import RangeTTC
 
     fy = 720.0
-    rt = RangeTTC(CFG, fy)
+    cfg = json.loads(json.dumps(CFG))
+    cfg["ttc"]["filter"] = "ls5"  # this test checks the window-LS path against offline dtt
+    rt = RangeTTC(cfg, fy)
     z, h = _approach(fy=fy)
     got = []
     for f, hp in enumerate(h):
