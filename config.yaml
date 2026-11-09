@@ -258,6 +258,7 @@ v8:
   tau_grid: [0.0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
   crop_pad: 0.05                            # crop margin around the box (fraction of box size)
   protocol_vtype: protocols/protocol_v8_vtype.json
+  export: {calib_n: 200, calib_methods: [MinMax, Percentile, Entropy], warmup: 20, runs: 300, g4_ms: 5.0}   # 74_export_vtype.py: int8 calibration images, latency loop, gate G4
   protocol_ttc_kf: protocols/protocol_v8_ttc_kf.json
   kf:                                     # Kalman TTC (src/dtt/ttc_kf.py); sigma_e / sigma_a chosen on dev sequences
     sigma_e_grid: [0.75, 1.0, 1.5, 2.5]         # box edge noise (px)

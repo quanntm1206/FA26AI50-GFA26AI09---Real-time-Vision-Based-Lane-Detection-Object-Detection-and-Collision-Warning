@@ -139,28 +139,38 @@ def ema(prev, x, gamma):
     return x if prev is None else gamma * x + (1 - gamma) * prev
 
 
-def levels_hysteresis(r, t, cfg: dict):
-    """Warning level per frame of ONE track from the rate r (NaN = no estimate): on/off thresholds + minimum hold.
+class Hysteresis:
+    """Online warning level of ONE track from the rate r (NaN = no estimate): on/off thresholds + minimum hold.
     Up: Warning when r >= 1/warn_s, Critical when r >= 1/critical_s. Down only below the off thresholds
     (1/warn_off_s, 1/critical_off_s) and not within min_hold_s of the last change."""
-    on1, off1 = 1 / cfg["warn_s"], 1 / cfg["warn_off_s"]
-    on2, off2 = 1 / cfg["critical_s"], 1 / cfg["critical_off_s"]
-    lvl, cur, since = np.zeros(len(r), int), 0, -1e9
-    for i, (x, ti) in enumerate(zip(r, t)):
-        if np.isnan(x):
+
+    def __init__(self, cfg: dict):
+        self.on1, self.off1 = 1 / cfg["warn_s"], 1 / cfg["warn_off_s"]
+        self.on2, self.off2 = 1 / cfg["critical_s"], 1 / cfg["critical_off_s"]
+        self.hold = cfg["min_hold_s"]
+        self.cur, self.since = 0, -1e9
+
+    def step(self, x: float, t: float) -> int:
+        cur = self.cur
+        if x is None or np.isnan(x):
             target = 0
         elif cur == 2:
-            target = 2 if x > off2 else (1 if x > off1 else 0)
+            target = 2 if x > self.off2 else (1 if x > self.off1 else 0)
         elif cur == 1:
-            target = 2 if x >= on2 else (1 if x > off1 else 0)
+            target = 2 if x >= self.on2 else (1 if x > self.off1 else 0)
         else:
-            target = 2 if x >= on2 else (1 if x >= on1 else 0)
-        if target < cur and ti - since < cfg["min_hold_s"]:
+            target = 2 if x >= self.on2 else (1 if x >= self.on1 else 0)
+        if target < cur and t - self.since < self.hold:
             target = cur
         if target != cur:
-            cur, since = target, ti
-        lvl[i] = cur
-    return lvl
+            self.cur, self.since = target, t
+        return self.cur
+
+
+def levels_hysteresis(r, t, cfg: dict):
+    """Hysteresis levels of one whole track (batch form of Hysteresis)."""
+    h = Hysteresis(cfg)
+    return np.array([h.step(x, ti) for x, ti in zip(r, t)], int)
 
 
 def levels_plain(r, cfg: dict):
