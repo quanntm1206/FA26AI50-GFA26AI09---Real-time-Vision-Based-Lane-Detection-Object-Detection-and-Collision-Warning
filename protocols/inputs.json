@@ -9,7 +9,14 @@
     "fm_cache": "20261105T072804Z_fm_cache",
     "select_v6": "20261105T073909Z_select_v6",
     "lodo_v6": "20261105T073927Z_lodo_v6",
-    "focal_eval": "20261103T141454Z_focal_eval"
+    "focal_eval": "20261103T141454Z_focal_eval",
+    "vtype_summary": "20261109T053625Z_vtype_summary",
+    "vtype_kitti": "20261109T054033Z_vtype_kitti",
+    "distance_vtype": "20261109T054326Z_distance_vtype",
+    "vtype_export": "20261109T054330Z_vtype_export",
+    "ttc_kf_dev": "20261109T050530Z_ttc_kf_dev",
+    "ttc_kf_dev_all": "20261109T051139Z_ttc_kf_dev_all",
+    "ttc_kf_eval": "20261109T051147Z_ttc_kf_eval"
   },
   "snapshot": {
     "20261028T060159Z_split": [
@@ -95,6 +102,35 @@
     "20261106T152526Z_ttc_standard": [
       "ttc_standard.json",
       "fcw_events.csv"
+    ],
+    "20261109T053625Z_vtype_summary": [
+      "vtype_summary.json"
+    ],
+    "20261109T054033Z_vtype_kitti": [
+      "grid_val_by_pred.jpg",
+      "vtype_kitti.json"
+    ],
+    "20261109T054326Z_distance_vtype": [
+      "distance_vtype.json",
+      "vt_heights_near.json"
+    ],
+    "20261109T054330Z_vtype_export": [
+      "export.json",
+      "vtype_fp32.onnx",
+      "vtype_int8.onnx",
+      "vtype_meta.json"
+    ],
+    "20261109T050530Z_ttc_kf_dev": [
+      "ttc_kf_dev.json"
+    ],
+    "20261109T051139Z_ttc_kf_dev_all": [
+      "ttc_kf_dev_all.json"
+    ],
+    "20261109T051147Z_ttc_kf_eval": [
+      "ttc_kf_eval.json"
+    ],
+    "20261109T051226Z_vtype_mobilenetv4_conv_small_s41": [
+      "run.json"
     ]
   }
 }

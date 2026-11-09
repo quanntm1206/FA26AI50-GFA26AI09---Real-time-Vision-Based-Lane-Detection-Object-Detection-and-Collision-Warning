@@ -1,0 +1,313 @@
+{
+  "classifier_run": "20261109T051226Z_vtype_mobilenetv4_conv_small_s41",
+  "backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+  "temperature": 0.6244935989379883,
+  "heights_m": {
+    "Seden": 1.47,
+    "Hatchback": 1.5,
+    "SUV": 1.69,
+    "Pickup": 1.81,
+    "Other": null
+  },
+  "generic_dim_h_median_fit": {
+    "Car": 1.51,
+    "Truck": 2.85,
+    "Van": 2.045
+  },
+  "n_objects": 17152,
+  "n_matched_yolo": 16514,
+  "holdout_D1": {
+    "new": {
+      "n": 2221,
+      "generic_rel_err": 0.06794713214597073,
+      "by_pred_type": {
+        "Hatchback": {
+          "n": 156,
+          "dim_h_mean": 1.5584615384615381,
+          "dim_h_sd": 0.13646294000583903
+        },
+        "Other": {
+          "n": 17,
+          "dim_h_mean": 2.183529411764706,
+          "dim_h_sd": 0.9450988121386473
+        },
+        "Pickup": {
+          "n": 1877,
+          "dim_h_mean": 1.7093553542887587,
+          "dim_h_sd": 0.5159661481984272
+        },
+        "Seden": {
+          "n": 16,
+          "dim_h_mean": 1.5843749999999999,
+          "dim_h_sd": 0.5175708486123743
+        },
+        "SUV": {
+          "n": 155,
+          "dim_h_mean": 1.504258064516129,
+          "dim_h_sd": 0.15019445571890166
+        }
+      },
+      "car_eta2_pred_type": 0.011972548369855032,
+      "tau": {
+        "0.0": {
+          "coverage": 0.9923457901846016,
+          "rel_err": 0.1966408136869774,
+          "rel_err_used": 0.1973212530158051,
+          "generic_err_used": 0.06763492511082517
+        },
+        "0.4": {
+          "coverage": 0.9702836560108059,
+          "rel_err": 0.19506228835893027,
+          "rel_err_used": 0.19868699157489797,
+          "generic_err_used": 0.06767874937119348
+        },
+        "0.5": {
+          "coverage": 0.9252588923908149,
+          "rel_err": 0.1905204482401264,
+          "rel_err_used": 0.20031968194498534,
+          "generic_err_used": 0.0678450663512531
+        },
+        "0.6": {
+          "coverage": 0.8581719945970284,
+          "rel_err": 0.18327548481150438,
+          "rel_err_used": 0.20238266652582523,
+          "generic_err_used": 0.06799427656247259
+        },
+        "0.7": {
+          "coverage": 0.7987393066186402,
+          "rel_err": 0.17698320806557596,
+          "rel_err_used": 0.20489674605048933,
+          "generic_err_used": 0.06838652924246047
+        },
+        "0.8": {
+          "coverage": 0.7212967131922557,
+          "rel_err": 0.16752723008645484,
+          "rel_err_used": 0.20677843382914374,
+          "generic_err_used": 0.06872138169068231
+        },
+        "0.9": {
+          "coverage": 0.5745159837910851,
+          "rel_err": 0.14697387381922622,
+          "rel_err_used": 0.20653736343103474,
+          "generic_err_used": 0.06898376370039182
+        }
+      }
+    },
+    "pred_dist_by_kitti_type": {
+      "Car": {
+        "Pickup": 1593,
+        "Hatchback": 155,
+        "SUV": 152,
+        "Seden": 15,
+        "Other": 11
+      },
+      "Van": {
+        "Pickup": 134,
+        "SUV": 3,
+        "Other": 1,
+        "Hatchback": 1
+      },
+      "Truck": {
+        "Pickup": 150,
+        "Other": 5,
+        "Seden": 1
+      }
+    },
+    "old_compcars": {
+      "n": 2221,
+      "generic_rel_err": 0.06794713214597073,
+      "by_pred_type": {
+        "Hatchback": {
+          "n": 0,
+          "dim_h_mean": null,
+          "dim_h_sd": null
+        },
+        "Other": {
+          "n": 90,
+          "dim_h_mean": 2.1660000000000004,
+          "dim_h_sd": 0.4827840608783623
+        },
+        "Pickup": {
+          "n": 56,
+          "dim_h_mean": 1.7742857142857145,
+          "dim_h_sd": 0.47843630579346574
+        },
+        "Seden": {
+          "n": 1247,
+          "dim_h_mean": 1.5631194867682439,
+          "dim_h_sd": 0.34960257784658216
+        },
+        "SUV": {
+          "n": 828,
+          "dim_h_mean": 1.816062801932367,
+          "dim_h_sd": 0.5998028341245317
+        }
+      },
+      "car_eta2_pred_type": 0.08428141128802528,
+      "tau": {
+        "0.0": {
+          "coverage": 0.9594777127420081,
+          "rel_err": 0.10681891557506445,
+          "rel_err_used": 0.10711078398111548,
+          "generic_err_used": 0.06659730158035662
+        }
+      }
+    },
+    "gt_vs_yolo_crop_agreement": 0.9054934823091247
+  },
+  "val": {
+    "new": {
+      "n": 1800,
+      "generic_rel_err": 0.08033356773568955,
+      "by_pred_type": {
+        "Hatchback": {
+          "n": 162,
+          "dim_h_mean": 1.559074074074074,
+          "dim_h_sd": 0.13881846385665858
+        },
+        "Other": {
+          "n": 25,
+          "dim_h_mean": 1.6399999999999997,
+          "dim_h_sd": 0.27439327008268016
+        },
+        "Pickup": {
+          "n": 1299,
+          "dim_h_mean": 1.7288067744418785,
+          "dim_h_sd": 0.584823634076208
+        },
+        "Seden": {
+          "n": 4,
+          "dim_h_mean": 1.8375000000000001,
+          "dim_h_sd": 0.4938538920234067
+        },
+        "SUV": {
+          "n": 310,
+          "dim_h_mean": 1.5764193548387095,
+          "dim_h_sd": 0.11443579740508546
+        }
+      },
+      "car_eta2_pred_type": 0.07681200829106886,
+      "tau": {
+        "0.0": {
+          "coverage": 0.9861111111111112,
+          "rel_err": 0.1903257573047032,
+          "rel_err_used": 0.19163813604641602,
+          "generic_err_used": 0.08009676070882471
+        },
+        "0.4": {
+          "coverage": 0.9661111111111111,
+          "rel_err": 0.18927781256994816,
+          "rel_err_used": 0.19311144743762385,
+          "generic_err_used": 0.08034569660285357
+        },
+        "0.5": {
+          "coverage": 0.8938888888888888,
+          "rel_err": 0.18655137035385574,
+          "rel_err_used": 0.20031067459659443,
+          "generic_err_used": 0.08148404643456886
+        },
+        "0.6": {
+          "coverage": 0.8011111111111111,
+          "rel_err": 0.18045176264922236,
+          "rel_err_used": 0.20724316469706877,
+          "generic_err_used": 0.08226899628905279
+        },
+        "0.7": {
+          "coverage": 0.7177777777777777,
+          "rel_err": 0.173478486623857,
+          "rel_err_used": 0.21320024545354163,
+          "generic_err_used": 0.08343178260624942
+        },
+        "0.8": {
+          "coverage": 0.6216666666666667,
+          "rel_err": 0.16544117335935685,
+          "rel_err_used": 0.22158152111054139,
+          "generic_err_used": 0.08467920643440097
+        },
+        "0.9": {
+          "coverage": 0.4772222222222222,
+          "rel_err": 0.14952173374741132,
+          "rel_err_used": 0.2318407935283374,
+          "generic_err_used": 0.08685977045371666
+        }
+      }
+    },
+    "pred_dist_by_kitti_type": {
+      "Car": {
+        "Pickup": 1050,
+        "SUV": 308,
+        "Hatchback": 156,
+        "Other": 24,
+        "Seden": 2
+      },
+      "Van": {
+        "Pickup": 200,
+        "Hatchback": 6,
+        "SUV": 2,
+        "Seden": 2,
+        "Other": 1
+      },
+      "Truck": {
+        "Pickup": 49
+      }
+    },
+    "old_compcars": {
+      "n": 1800,
+      "generic_rel_err": 0.08033356773568955,
+      "by_pred_type": {
+        "Hatchback": {
+          "n": 0,
+          "dim_h_mean": null,
+          "dim_h_sd": null
+        },
+        "Other": {
+          "n": 153,
+          "dim_h_mean": 2.700653594771242,
+          "dim_h_sd": 0.8547280832634607
+        },
+        "Pickup": {
+          "n": 11,
+          "dim_h_mean": 1.7127272727272727,
+          "dim_h_sd": 0.4120701617222705
+        },
+        "Seden": {
+          "n": 929,
+          "dim_h_mean": 1.5343379978471476,
+          "dim_h_sd": 0.26169420219396405
+        },
+        "SUV": {
+          "n": 707,
+          "dim_h_mean": 1.666039603960396,
+          "dim_h_sd": 0.38933099969625956
+        }
+      },
+      "car_eta2_pred_type": 0.08595717608962188,
+      "tau": {
+        "0.0": {
+          "coverage": 0.915,
+          "rel_err": 0.10910377718651768,
+          "rel_err_used": 0.10025829375629364,
+          "generic_err_used": 0.06881544189746504
+        }
+      }
+    },
+    "gt_vs_yolo_crop_agreement": 0.8699578567128236
+  },
+  "_meta": {
+    "argv": [
+      "scripts/72_vtype_kitti.py"
+    ],
+    "seed": 17,
+    "config_sha256": "fbeaa2aa2f1630ad992ac852b9f9366452ccf583e47f9e5bc28367be7b399477",
+    "utc_time": "2026-11-09T05:40:34.458243+00:00",
+    "n_samples": null,
+    "inputs_used": {
+      "vtype_summary": "20261109T053625Z_vtype_summary (newest, not pinned)",
+      "split": "outputs\\20261028T060159Z_split"
+    },
+    "git": {
+      "commit": "c9e6155277bd585cf51c34bd3eca55d7d5ae7c9f",
+      "dirty": false
+    }
+  }
+}

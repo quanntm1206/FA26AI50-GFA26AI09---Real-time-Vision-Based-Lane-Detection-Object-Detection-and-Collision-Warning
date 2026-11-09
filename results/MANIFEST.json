@@ -188,5 +188,70 @@
   "path": "20261106T152526Z_ttc_standard/fcw_events.csv",
   "bytes": 15759,
   "sha256": "17437c5df83268ce15385c777a1dab0f44ff623b275a5978af2ec628e4e9043f"
+ },
+ {
+  "path": "20261109T053625Z_vtype_summary/vtype_summary.json",
+  "bytes": 2566,
+  "sha256": "b8c89566fdd2692cd8aac1f5fff020e3f6f2a48b9e61f7ca73f11a17f0e9ebb4"
+ },
+ {
+  "path": "20261109T054033Z_vtype_kitti/grid_val_by_pred.jpg",
+  "bytes": 271847,
+  "sha256": "6eec9354c301f60ab8b89743859aced14ec3f095227c59095e382da01cea9ca0"
+ },
+ {
+  "path": "20261109T054033Z_vtype_kitti/vtype_kitti.json",
+  "bytes": 8841,
+  "sha256": "2ddc1ab927606eb1b465c80058d9bc58a013b3be5d79dc8db837555dbd39b9d4"
+ },
+ {
+  "path": "20261109T054326Z_distance_vtype/distance_vtype.json",
+  "bytes": 12266,
+  "sha256": "2852255269d9a091a94605bda0c3b7b3deb17bb1733b313c5f7fc5fee81cc674"
+ },
+ {
+  "path": "20261109T054326Z_distance_vtype/vt_heights_near.json",
+  "bytes": 610,
+  "sha256": "47c894cccd337e3cedb5151df8da192bb5a33e0747457960c50ea80658c3e635"
+ },
+ {
+  "path": "20261109T054330Z_vtype_export/export.json",
+  "bytes": 1797,
+  "sha256": "e2d029dc91ca9ef158a0ecd09bebfd479d54eedc3db01255637599996b3107af"
+ },
+ {
+  "path": "20261109T054330Z_vtype_export/vtype_fp32.onnx",
+  "bytes": 9970635,
+  "sha256": "b87875aa8e79a2dd081fa9aa6ecd3f1e75ff8e85eaabd6d0281f4b6d73ddb317"
+ },
+ {
+  "path": "20261109T054330Z_vtype_export/vtype_int8.onnx",
+  "bytes": 2790271,
+  "sha256": "741f164416c44fe3883850d6ea0c09cb1c51bfa6788863a2fca770597fa94f1a"
+ },
+ {
+  "path": "20261109T054330Z_vtype_export/vtype_meta.json",
+  "bytes": 856,
+  "sha256": "31ba0a257a20a696ab36d668aca74c77e6eaf1e19477b17067af229941e673dc"
+ },
+ {
+  "path": "20261109T050530Z_ttc_kf_dev/ttc_kf_dev.json",
+  "bytes": 37964,
+  "sha256": "37cb3d34c775e1017e5a6316cf162972af4470ae5403dcf5016dab8306f14ed6"
+ },
+ {
+  "path": "20261109T051139Z_ttc_kf_dev_all/ttc_kf_dev_all.json",
+  "bytes": 18277,
+  "sha256": "67d9519c27307ad6f3db77832c8976d6170a0bc823cbf37581fe4d21f1f54699"
+ },
+ {
+  "path": "20261109T051147Z_ttc_kf_eval/ttc_kf_eval.json",
+  "bytes": 18197,
+  "sha256": "c5d221e57f0e712e5e19de10d632dd4cfffc77aebaa25916426367999fb6cb71"
+ },
+ {
+  "path": "20261109T051226Z_vtype_mobilenetv4_conv_small_s41/run.json",
+  "bytes": 7037,
+  "sha256": "84d5877976e6261d6f646e7d221cae01fa70ed120fae1755a35cc32feb61562d"
  }
 ]

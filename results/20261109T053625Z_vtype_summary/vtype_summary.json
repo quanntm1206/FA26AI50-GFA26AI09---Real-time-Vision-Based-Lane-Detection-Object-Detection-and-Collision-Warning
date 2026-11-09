@@ -1,0 +1,82 @@
+{
+  "runs": {
+    "mobilenetv4_conv_small.e2400_r224_in1k": [
+      {
+        "run": "20261109T050122Z_vtype_mobilenetv4_conv_small_s17",
+        "seed": 17,
+        "val_macro_f1": 0.9444448628095307,
+        "test_macro_f1": 0.9155122643674789,
+        "test_acc": 0.9263888888888889
+      },
+      {
+        "run": "20261109T050708Z_vtype_mobilenetv4_conv_small_s29",
+        "seed": 29,
+        "val_macro_f1": 0.9490615605986882,
+        "test_macro_f1": 0.9297877238383652,
+        "test_acc": 0.9416666666666667
+      },
+      {
+        "run": "20261109T051226Z_vtype_mobilenetv4_conv_small_s41",
+        "seed": 41,
+        "val_macro_f1": 0.9731826377648376,
+        "test_macro_f1": 0.9284084051370731,
+        "test_acc": 0.9388888888888889
+      }
+    ],
+    "efficientnet_lite0.ra_in1k": [
+      {
+        "run": "20261109T051804Z_vtype_efficientnet_lite0_s17",
+        "seed": 17,
+        "val_macro_f1": 0.9560261133375285,
+        "test_macro_f1": 0.9222776423502076,
+        "test_acc": 0.9333333333333333
+      },
+      {
+        "run": "20261109T052415Z_vtype_efficientnet_lite0_s29",
+        "seed": 29,
+        "val_macro_f1": 0.9501593901593901,
+        "test_macro_f1": 0.9381285362479737,
+        "test_acc": 0.9458333333333333
+      },
+      {
+        "run": "20261109T053027Z_vtype_efficientnet_lite0_s41",
+        "seed": 41,
+        "val_macro_f1": 0.9652254983570989,
+        "test_macro_f1": 0.9355964083674635,
+        "test_acc": 0.9458333333333333
+      }
+    ]
+  },
+  "mean_val_macro_f1": {
+    "mobilenetv4_conv_small.e2400_r224_in1k": 0.9555630203910188,
+    "efficientnet_lite0.ra_in1k": 0.9571370006180059
+  },
+  "chosen_backbone": "mobilenetv4_conv_small.e2400_r224_in1k",
+  "deployed_run": "20261109T051226Z_vtype_mobilenetv4_conv_small_s41",
+  "mean_test": {
+    "mobilenetv4_conv_small.e2400_r224_in1k": {
+      "macro_f1": 0.9245694644476391,
+      "sd": 0.006429115283301606,
+      "acc": 0.9356481481481481
+    },
+    "efficientnet_lite0.ra_in1k": {
+      "macro_f1": 0.9320008623218815,
+      "sd": 0.006952633691102682,
+      "acc": 0.9416666666666668
+    }
+  },
+  "_meta": {
+    "argv": [
+      "scripts/71_train_vtype.py"
+    ],
+    "seed": 17,
+    "config_sha256": "198bf1e45c6daec6acf2805e93360721d74bb6cbf201837de3913158763b5241",
+    "utc_time": "2026-11-09T05:36:25.740785+00:00",
+    "n_samples": null,
+    "inputs_used": {},
+    "git": {
+      "commit": "5f8ff30ca31ce8b7104d3d86b636c3095cf952c1",
+      "dirty": true
+    }
+  }
+}
