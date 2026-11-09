@@ -107,12 +107,14 @@ def run_filters(seq, methods, kfp, tcfg, priors):
                     rr = st[m][1] if x is not None else None
                 else:
                     rr = st[m].step(t, h)
-                rr = np.nan if rr is None else rr
+                raw = np.nan if rr is None else rr
+                rr = raw
                 if not np.isnan(rr) and rr * z <= tcfg["min_closing_mps"]:
                     rr = 0.0  # not closing fast enough: no TTC (Safe), same gate as dtt.ttc.ttc_from_scale
-                out[m].append((r.frame, yid, rr))
+                out[m].append((r.frame, yid, raw, rr))
     return {
-        m: pd.DataFrame(v, columns=["frame", "yolo_id", "r"]) for m, v in out.items()
+        m: pd.DataFrame(v, columns=["frame", "yolo_id", "r_raw", "r"])
+        for m, v in out.items()
     }
 
 
@@ -129,12 +131,17 @@ def metrics(tab, tcfg, kfp, hours):
     a = tab[
         (tab.ttc_gt_near > dt)
         & (tab.ttc_gt_near <= tcfg["max_ttc_s"])
-        & tab.r.notna()
-        & (tab.r > 0)
-        & (tab.r * dt < 0.95)
+        & tab.r_raw.notna()
+        & (tab.r_raw * dt < 0.95)
     ]
-    mid = np.abs(np.log(1 - dt * a.r) - np.log(1 - dt / a.ttc_gt_near)) * 1e4
-    err = 1 / a.r - a.ttc_gt_near
+    # MiD on the RAW rate (any sign): per-frame log scale change -ln(1 - r dt) vs GT. Conditioning on r > 0 (metric v1)
+    # let every filter drop its own hard frames (selection bias); the clamped r is used for warnings only.
+    mid = np.abs(np.log(1 - dt * a.r_raw) - np.log(1 - dt / a.ttc_gt_near)) * 1e4
+    err = (
+        (1 / a.r_raw.where(a.r_raw > 1e-6) - a.ttc_gt_near)
+        .fillna(np.inf)
+        .clip(upper=1e3)
+    )  # TTC error, no estimate of closing -> large
     res = dict(
         n_approach=int(len(a)),
         mid_mean=float(mid.mean()),
@@ -159,11 +166,14 @@ def metrics(tab, tcfg, kfp, hours):
         for m in [(a.ttc_gt_near > lo) & (a.ttc_gt_near <= hi)]
         if m.sum()
     }
-    jit, flick, delays, delays_c, ev = [], [], [], [], []
+    jit, flick, delays, delays_c, delays_w, ev = [], [], [], [], [], []
     for (s, tid), g in tab.groupby(["seq", "track_id"]):
+        rw = g.r_raw.to_numpy()
         r = g.r.to_numpy()
-        ok = ~np.isnan(r[1:]) & ~np.isnan(r[:-1]) & (np.diff(g.frame.to_numpy()) == 1)
-        jit += list(np.diff(r)[ok])
+        ok = ~np.isnan(rw[1:]) & ~np.isnan(rw[:-1]) & (np.diff(g.frame.to_numpy()) == 1)
+        jit += list(
+            np.diff(rw)[ok]
+        )  # stability of the raw estimate (clamping to 0 would hide jitter)
         t = g.frame.to_numpy() * dt
         for name, lv in (
             ("plain", levels_plain(r, lv_cfg)),
@@ -191,7 +201,12 @@ def metrics(tab, tcfg, kfp, hours):
         for name in ("plain", "hyst"):
             lv = g[f"lvl_{name}"].to_numpy()
             pr_on = np.where((lv >= 1) & inpred)[0]
-            ev.append((name, len(gt_on) > 0, len(pr_on) > 0))
+            # windowed event (amendment M2): the predicted warning must start within [GT onset - W, last GT warning frame];
+            # a track-level "any warning" counted a spike 10 s before the event as a detection (0017 track 6)
+            win = pr_on[(t[pr_on] >= t[gt_on[0]] - kfp["event_window_before_s"]) & (t[pr_on] <= t[gt_on[-1]])] if len(gt_on) else []
+            ev.append((name, len(gt_on) > 0, len(pr_on) > 0, len(win) > 0))
+            if len(win):
+                delays_w.append((name, t[win[0]] - t[gt_on[0]]))
             if len(gt_on) and len(pr_on):
                 delays.append((name, (t[pr_on[0]] - t[gt_on[0]])))
             gc, pc = np.where((gt_lv >= 2) & inp)[0], np.where((lv >= 2) & inpred)[0]
@@ -199,7 +214,9 @@ def metrics(tab, tcfg, kfp, hours):
                 delays_c.append((name, t[pc[0]] - t[gc[0]]))
     res["jitter_sd_dr"] = float(np.std(jit))
     for name in ("plain", "hyst"):
-        e = [(gt, pr) for n, gt, pr in ev if n == name]
+        e = [(gt, pr) for n, gt, pr, _ in ev if n == name]
+        ew = [(gt, w) for n, gt, _, w in ev if n == name]
+        dw = [x for n, x in delays_w if n == name]
         dl = [x for n, x in delays if n == name]
         dc = [x for n, x in delays_c if n == name]
         res[name] = dict(
@@ -210,6 +227,8 @@ def metrics(tab, tcfg, kfp, hours):
             onset_delay_critical_median_s=float(np.median(dc)) if dc else None,
             gt_events=int(sum(g for g, _ in e)),
             detected=int(sum(g and p for g, p in e)),
+            detected_windowed=int(sum(g and w for g, w in ew)),
+            onset_delay_warning_windowed_median_s=float(np.median(dw)) if dw else None,
             false_events_per_hour=float(sum(p and not g for g, p in e) / hours),
         )
     return res
@@ -241,6 +260,25 @@ def build(cfg, seqs, methods):
     }, hours
 
 
+def paired_mid(a, b, cfg):
+    """Paired MiD (a - b) on frames where both methods have an estimate; bootstrap over tracks."""
+    dt = 1.0 / cfg["ttc"]["fps"]
+    key = ["seq", "track_id", "frame"]
+    j = a.merge(b[key + ["r_raw"]], on=key, suffixes=("_k", "_l"))
+    j = j[(j.ttc_gt_near > dt) & (j.ttc_gt_near <= cfg["ttc"]["max_ttc_s"]) & j.r_raw_k.notna() & j.r_raw_l.notna()
+          & (j.r_raw_k * dt < 0.95) & (j.r_raw_l * dt < 0.95)]
+    g = np.log(1 - dt / j.ttc_gt_near)
+    mk, ml = np.abs(np.log(1 - dt * j.r_raw_k) - g) * 1e4, np.abs(np.log(1 - dt * j.r_raw_l) - g) * 1e4
+    d = (mk - ml).to_numpy()
+    grp = j.groupby(["seq", "track_id"]).indices
+    idx = list(grp.values())
+    rng = np.random.default_rng(SEED)
+    boot = [np.concatenate([idx[i] for i in rng.integers(0, len(idx), len(idx))]) for _ in range(N_BOOT)]
+    boot = [d[b_].mean() for b_ in boot]
+    return dict(est=float(d.mean()), ci95=[float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))],
+                mid_a=float(mk.mean()), mid_b=float(ml.mean()), n=int(len(j)), n_tracks=len(idx))
+
+
 def methods_all(kfp, ekf_p):
     return {
         "LS5": dict(kind="ls", n=5),
@@ -256,7 +294,7 @@ def methods_all(kfp, ekf_p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--phase", choices=["dev", "eval"], required=True)
+    ap.add_argument("--phase", choices=["dev", "dev_all", "eval"], required=True)
     args = ap.parse_args()
     cfg = load_config()
     kfp = cfg["v8"]["kf"]
@@ -307,46 +345,19 @@ def main():
     ).stdout.strip():
         sys.exit("REFUSED: protocol_v8_ttc_kf.json not committed")
     methods = methods_all(kfp, proto["ekf_params"])
-    tabs, hours = build(cfg, kfp["eval_sequences"], methods)
+    split = "eval" if args.phase == "eval" else "dev"
+    tabs, hours = build(cfg, kfp[f"{split}_sequences"], methods)
     res = {m: metrics(t, cfg["ttc"], kfp, hours) for m, t in tabs.items()}
-    # paired bootstrap over tracks: MiD and jitter, EKF - LS5
-    dt = 1.0 / cfg["ttc"]["fps"]
-    a, b = tabs["EKF"], tabs["LS5"]
-    key = ["seq", "track_id", "frame"]
-    j = a.merge(b, on=key, suffixes=("_k", "_l"))
-    j = j[
-        (j.ttc_gt_near_k > dt)
-        & (j.ttc_gt_near_k <= cfg["ttc"]["max_ttc_s"])
-        & (j.r_k > 0)
-        & (j.r_l > 0)
-        & (j.r_k * dt < 0.95)
-        & (j.r_l * dt < 0.95)
-    ]
-    g = np.log(1 - dt / j.ttc_gt_near_k)
-    j["d"] = (
-        np.abs(np.log(1 - dt * j.r_k) - g) - np.abs(np.log(1 - dt * j.r_l) - g)
-    ) * 1e4
-    tr = {k: v.d.to_numpy() for k, v in j.groupby(["seq", "track_id"])}
-    keys = list(tr)
-    rng = np.random.default_rng(SEED)
-    boot = [
-        np.concatenate(
-            [tr[keys[i]] for i in rng.integers(0, len(keys), len(keys))]
-        ).mean()
-        for _ in range(N_BOOT)
-    ]
-    res["paired_mid_EKF_minus_LS5"] = dict(
-        est=float(j.d.mean()),
-        ci95=[float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5))],
-        n=int(len(j)),
-        n_tracks=len(keys),
-    )
-    run = out_dir(cfg, "ttc_kf_eval")
+    for m in methods:
+        if m != "LS5":
+            res[f"paired_mid_{m}_minus_LS5"] = paired_mid(tabs[m], tabs["LS5"], cfg)
+    run = out_dir(cfg, f"ttc_kf_{args.phase}")
     write_json(
-        run / "ttc_kf_eval.json",
+        run / f"ttc_kf_{args.phase}.json",
         dict(
             results=res,
             protocol=cfg["v8"]["protocol_ttc_kf"],
+            sequences=kfp[f"{split}_sequences"],
             ekf_params=proto["ekf_params"],
             hours=hours,
         ),

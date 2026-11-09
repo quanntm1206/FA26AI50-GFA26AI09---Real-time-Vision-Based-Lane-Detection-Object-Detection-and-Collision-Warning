@@ -281,3 +281,4 @@ v8:
     dev_sequences: ["0000", "0001", "0002", "0003", "0005", "0006", "0007", "0008"]
     eval_sequences: ["0010", "0011", "0012", "0014", "0015", "0016", "0017", "0020"]
     max_onset_delay_increase_s: 0.2
+    event_window_before_s: 1.0             # amendment M2: predicted warning onset must fall in [GT onset - 1 s, last GT warning frame]

@@ -26,5 +26,23 @@
     "A4": "event recall (hysteresis) >= LS5",
     "decision": "all of A1-A4 -> EKF + hysteresis recommended as ttc.filter in the pipeline (flag, default off until the user decides); otherwise LS5 stays and the result is reported as negative"
   },
+  "amendments_after_eval_opened": {
+    "note": "written 2026-11-09 AFTER the first eval run (outputs/20261109T050635Z_ttc_kf_eval, kept). EKF parameters were NOT changed; only metric bugs that apply to every method were fixed, so every number is reported under both definitions.",
+    "M1_mid_raw_rate": "metric v1 scored MiD only on frames with clamped r > 0; clamping (r*Z <= min_closing -> 0) let each filter drop its own hard frames (selection bias: unpaired EKF 97.3 < LS5 110.8 but paired EKF - LS5 = +14.8). v2 scores MiD on the raw rate (any sign, r*dt < 0.95); clamped r is used for warnings only; jitter on the raw rate.",
+    "M2_windowed_event": "metric v1 counted a track as detected if it warned at ANY time; LS5 'detected' 0017 track 6 with a 3-frame spike 10 s before the GT onset. v2 adds detected_windowed: predicted onset within [GT onset - 1.0 s, last GT warning frame] (config v8.kf.event_window_before_s).",
+    "M3_paired_all": "paired MiD bootstrap reported for every method vs LS5 (was EKF only); phase dev_all scores all methods on dev with the locked parameters.",
+    "finding_dev_selection": "the dev rule compared UNPAIRED MiD (coverage-confounded). Paired on dev, the locked EKF (w+h) was already not better than LS5 (+3.3 [-4.3, 11.7]); the height-only EKF-h (pre-listed ablation, same parameters) was (-8.2 [-13.0, -3.3]). Width adds positive bias (+20 to +28 x1e-4 signed MiD): box width also changes with yaw / lateral motion.",
+    "result_primary_EKF": "eval paired MiD EKF - LS5 = +13.2 [+6.1, +20.6] -> A1 FAILS; locked primary method rejected (negative result).",
+    "result_EKF_h": {
+      "status": "post-hoc choice among pre-listed ablations (supported by dev under the corrected paired metric); evidence level moderate, no untouched confirmation set remains (0018/0019 overlap Test D3)",
+      "A1": "eval paired MiD EKF-h - LS5 = -2.9 [-6.8, +1.1]: not significantly better, not worse (CI upper +1.1 = +1.2% of LS5 MiD) -> strict A1 not met, non-inferior",
+      "A2": "jitter 0.056 vs 0.107 (-48%) -> pass",
+      "A3": "windowed median Warning onset delay -0.35 s vs -0.45 s (+0.10 s) -> pass",
+      "A4": "windowed events 2/3 vs 2/3 (dev 7/8 vs 7/8) -> pass",
+      "also": "extra level changes per track 0.54 vs 1.09 (plain), 0.38 vs 0.62 (hysteresis); false events/hour 44.7 vs 89.3 (3 eval events only: descriptive)"
+    },
+    "decision": "pipeline gets ttc.filter in {ls5, ekf_h} (EKF-h = height-only measurement, sigma_e 1.5, sigma_a 10, NIS gate, hysteresis); default stays ls5 until the user decides, recommendation ekf_h (steadier TTC and warnings, accuracy not measurably different)",
+    "runs": {"dev_all": "outputs/20261109T051139Z_ttc_kf_dev_all", "eval": "outputs/20261109T051147Z_ttc_kf_eval"}
+  },
   "caveats": ["few FCW events per split (8 on dev): event recall and false events/hour are descriptive, not tested", "onset delay is quantised to the 0.1 s frame period"]
 }
