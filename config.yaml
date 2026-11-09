@@ -57,9 +57,9 @@ range:
   # exp/range-v7: body type (VTID2 classifier, ONNX) -> per-type height. Did NOT pass the v8 gates on KITTI -> off.
   vehicle_type:
     enabled: false
-    onnx: "{dtt_repo}/results/v8_vtype_export/vtype_int8.onnx"
-    meta_json: "{dtt_repo}/results/v8_vtype_export/vtype_meta.json"
-    heights_json: "{dtt_repo}/results/v8_distance_vtype/vt_heights_near.json"
+    onnx: "{dtt_repo}/results/20261109T054330Z_vtype_export/vtype_int8.onnx"
+    meta_json: "{dtt_repo}/results/20261109T054330Z_vtype_export/vtype_meta.json"
+    heights_json: "{dtt_repo}/results/20261109T054326Z_distance_vtype/vt_heights_near.json"
     apply_to: [car, truck]
     every_k: 5
     threads: 1
