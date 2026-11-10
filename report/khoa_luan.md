@@ -808,7 +808,7 @@ Nguồn: `results/20261110T134641Z_sf15_object_k40/sf15_object.json`.
 
 ## H.5 Điện thoại
 
-Nguồn: `results/20261110T123018Z_ttcnet_export/oxm_meta.json`.
+Nguồn: `results/20261110T123018Z_ttcnet_export/oxm_meta.json` (fp32, int8 chỉ backbone) và `results/20261110T122539Z_ttcnet_export/oxm_meta.json` (int8 tất cả op).
 
 | | fp32 | int8 (chỉ backbone) | int8 (tất cả op) |
 |---|---|---|---|
@@ -829,7 +829,7 @@ Nguồn: `results/20261110T123018Z_ttcnet_export/oxm_meta.json`.
 | Box-ratio trên cùng box nhiễu | 408,5 |
 
 **Kết quả âm:**
-- Cue dense chỉ train trên dữ liệu tổng hợp (`exp-driving`) làm EKF xấu đi: MiD thô 133,6 trên eval, khoảng 140 trên dev khi gộp vào EKF. Không cấu hình nào qua luật chọn trên dev.
+- Cue dense chỉ train trên dữ liệu tổng hợp (`exp-driving`) làm EKF xấu đi: MiD thô 133,6 trên eval; trên dev, gộp vào EKF cho 140–141 so với 93,5 của EKF-h (lần chạy dev đầu, `results/20261110T110947Z_ttc_v10_dev`). Không cấu hình nào qua luật chọn trên dev.
 - OX-M bản đầu bị tràn fp16 ở phép nhân feature, làm BatchNorm ra NaN. Đã sửa bằng cách chuẩn hoá feature và chạy fusion ở fp32 (commit `0531cee`).
 
 **Sai lệch so với plan** (đã ghi trong protocol):
