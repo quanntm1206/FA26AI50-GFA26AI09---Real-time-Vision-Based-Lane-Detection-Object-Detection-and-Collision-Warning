@@ -57,6 +57,16 @@ android {
             buildConfigField("String", "DETECTOR", "\"ufld\"")
             manifestPlaceholders["appLabel"] = "ADAS Proto v1"
         }
+        // app_test_protocol_v1: same sources as proto (see sourceSets), own package + log dir so it installs next to AdasProto
+        create("adastest") {
+            dimension = "app"
+            applicationId = "com.fa26ai71.adastest"
+            versionNameSuffix = "-adastest"
+            buildConfigField("boolean", "MARKING", "false")
+            buildConfigField("String", "APP_DIR", "\"AdasTest\"")
+            buildConfigField("String", "DETECTOR", "\"ufld\"")
+            manifestPlaceholders["appLabel"] = "AdasTest"
+        }
     }
 
     buildTypes {
@@ -97,6 +107,20 @@ android {
             resources.srcDir("src/main/assets")
             resources.srcDir("src/test/resources")
         }
+        getByName("adastest") {
+            java.srcDir("src/proto/java")
+            res.srcDir("src/proto/res")
+            assets.srcDir("src/proto/assets")
+            assets.srcDir("src/marking2/assets")
+            manifest.srcFile("src/proto/AndroidManifest.xml")
+        }
+        getByName("testAdastest") {
+            java.srcDir("src/testProto/java")
+            resources.srcDir("src/testProto/resources")
+            resources.srcDir("src/proto/assets")
+            resources.srcDir("src/main/assets")
+            resources.srcDir("src/test/resources")
+        }
     }
 }
 
@@ -118,6 +142,9 @@ dependencies {
     "protoImplementation"("com.google.ai.edge.litert:litert:1.4.2")
     "protoImplementation"("com.google.ai.edge.litert:litert-gpu:1.4.2")
     "protoImplementation"("com.google.ai.edge.litert:litert-gpu-api:1.4.2")
+    "adastestImplementation"("com.google.ai.edge.litert:litert:1.4.2")
+    "adastestImplementation"("com.google.ai.edge.litert:litert-gpu:1.4.2")
+    "adastestImplementation"("com.google.ai.edge.litert:litert-gpu-api:1.4.2")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

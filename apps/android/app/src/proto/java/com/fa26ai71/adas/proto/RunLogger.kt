@@ -14,7 +14,7 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
     private val thermal: java.io.PrintWriter
 
     init {
-        val root = context.getExternalFilesDir("AdasProto") ?: File(context.filesDir, "AdasProto")
+        val root = context.getExternalFilesDir(com.fa26ai71.adas.BuildConfig.APP_DIR) ?: File(context.filesDir, com.fa26ai71.adas.BuildConfig.APP_DIR)
         root.mkdirs()
         val stamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         dir = File(root, stamp).also { it.mkdirs() }

@@ -121,6 +121,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val laneSpin: Boolean = true,
         val yuvPath: String = "direct",
         val yuvCompare: Int = 0,
+        val runConfig: RunConfig = RunConfig(),
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
@@ -129,6 +130,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("lane_spin", if (laneSpin) "on" else "off").put("yuv_path", yuvPath)
             .put("lane_asset", LaneVariants.ALL[laneModel]?.asset?.assetPath ?: "")
             .put("lane_sha256", LaneVariants.ALL[laneModel]?.asset?.expectedSha256 ?: "")
+            .put("run_config", runConfig.toJson())
     }
 
     private var headless: HeadlessStream? = null
@@ -137,7 +139,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         /** Prototype default detector (branch app/feat-phone-proto-20261110): E5 yolo11n D-b 544x960 fp16, LiteRT GPU tuned —
          *  the configuration chosen by phone_fps_protocol_v1 (passes G1 and phone/PC parity). "544x960_fp16_dd" = run D-d. */
         const val PROTO_DET_VARIANT = "544x960_fp16"
+        /** Intent extras read into [RunConfig] (string extras: `--es range fuc --es fy 721.5377`). */
+        val RUN_CONFIG_KEYS = listOf("range", "ttc", "fy", "cx", "cy", "cam_h", "bumper_m")
     }
+    /** Interactive runs: range / TTC choice from the settings dialog; headless runs use HeadlessStream.runConfig. */
+    private var interactiveRunConfig = RunConfig()
+    private val runConfig: RunConfig get() = headless?.runConfig ?: interactiveRunConfig
     private var headlessDetector: TfliteYoloDetector? = null
     private var thermalMonitor: ThermalMonitor? = null
     private var powerManager: PowerManager? = null
@@ -261,6 +268,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         port = prefs().getInt("port", 5600)
         bumperOffset = prefs().getFloat("bumper", 1.6f).toDouble()
         fyOverride = prefs().getFloat("fy", -1f).toDouble().takeIf { it > 0 }
+        interactiveRunConfig = runCatching {
+            RunConfig.fromExtras(mapOf("range" to prefs().getString("range_estimator", null), "ttc" to prefs().getString("ttc_filter", null)))
+        }.getOrDefault(RunConfig())
         yHorizon = prefs().getFloat("y_horizon", 0.45f)
         adverse = prefs().getBoolean("adverse", false)
         simSpeedKmh = prefs().getInt("sim_speed", 0)
@@ -633,6 +643,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val precFp32 = android.widget.CheckBox(this).apply {
             text = "Use fp32 detector (default: int8)"; isChecked = detectorPrecision == "fp32"; box.addView(this)
         }
+        val rangeEt = field("Range estimator: app | v2m | fuc", interactiveRunConfig.range)
+        val ttcEt = field("TTC filter: app | ls5 | ekf_h", interactiveRunConfig.ttc)
         android.app.AlertDialog.Builder(this).setTitle("Settings").setView(box)
             .setPositiveButton("Save") { _, _ ->
                 val hp = hostPortEt.text.toString().ifBlank { "127.0.0.1:5600" }
@@ -651,6 +663,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 preferClrnet = clr.isChecked
                 vehicleTypeOn = vtToggle.isChecked && vehicleTypeAvailable
                 laneEventsOn = laneEvToggle.isChecked
+                interactiveRunConfig = runCatching {
+                    RunConfig.fromExtras(mapOf("range" to rangeEt.text.toString(), "ttc" to ttcEt.text.toString()))
+                }.getOrElse { Toast.makeText(this, "range/ttc: ${it.message}", Toast.LENGTH_LONG).show(); interactiveRunConfig }
                 val prevPrec = detectorPrecision
                 detectorPrecision = if (precFp32.isChecked) "fp32" else "int8"
                 simBar.progress = simSpeedKmh
@@ -670,6 +685,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     .putBoolean("lane_events_on", laneEventsOn)
                     .putString("detector_precision", detectorPrecision)
                     .putInt("sim_speed", simSpeedKmh)
+                    .putString("range_estimator", interactiveRunConfig.range)
+                    .putString("ttc_filter", interactiveRunConfig.ttc)
                     .apply()
                 pipeline?.setAdverse(adverse)
                 pipeline?.setCropTopFraction(laneCropTop)
@@ -716,6 +733,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("headless", headless?.toJson() ?: JSONObject.NULL)
             .put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
             .put("adverse", adverse).put("y_horizon", yHorizon)
+            .put("run_config", runConfig.toJson())
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings)
         // Video stream-to-PC uses CSV GPS only — never phone LocationManager / IMU.
         val skipPhoneSensors = m == Mode.PC_STREAM || (m == Mode.STREAM && streamSourceIsVideo)
@@ -1565,6 +1583,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             yuvPath = i.getStringExtra("yuv_path")?.trim()?.ifEmpty { null }
                 ?.also { require(it == "direct" || it == "jpeg") { "yuv_path $it" } } ?: "direct",
             yuvCompare = i.getIntExtra("yuv_compare", 0).coerceIn(0, 500),
+            runConfig = RunConfig.fromExtras(RUN_CONFIG_KEYS.associateWith { i.getStringExtra(it) }),
         )
     }
 
