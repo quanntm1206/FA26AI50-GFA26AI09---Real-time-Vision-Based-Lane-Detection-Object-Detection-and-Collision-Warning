@@ -200,6 +200,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private val laneFramePool = BitmapPool(2)
     private var batteryPct = 100
     private var charging = false
+    /** Any power source plugged (USB / AC / wireless): runs with this true are protocol deviations for thermal/battery gates. */
+    private var usbPowered = false
     private var lastDecision = ThermalPolicy.decide(0, 25f, 100, true)
     private var lastStateLogged: String? = null
     private var thermalHeadroom = Float.NaN
@@ -742,6 +744,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
             .put("adverse", adverse).put("y_horizon", yHorizon)
             .put("run_config", runConfig.toJson())
+            .put("charging", charging).put("usb_powered", usbPowered)
+            .put("battery_temp_start_c", batteryTempC.toDouble()).put("battery_pct_start", batteryPct)
+            .put("model_sha256", JSONObject()
+                .put("detector", modelSha)
+                .put("lane", LaneVariants.ALL[headless?.laneModel ?: PROTO_LANE_DEFAULT]?.asset?.expectedSha256 ?: "")
+                .put("depth_ttc_sources", depthParams?.sources ?: JSONObject.NULL))
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings)
         // Video stream-to-PC uses CSV GPS only — never phone LocationManager / IMU.
         val skipPhoneSensors = m == Mode.PC_STREAM || (m == Mode.STREAM && streamSourceIsVideo)
@@ -1289,6 +1297,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     PerfStages.csvRow(),
                 ).joinToString(","),
             )
+            runLogger?.let { lg ->
+                val stageTtc = runConfig.ttc != "app"
+                lg.trackRows(out.tracks.mapIndexed { i, tr ->
+                    TracksCsv.row(tNs, frameId.get(), videoMs, tr, out.depth.getOrNull(i), out.ttcS, tr.id == out.lead?.id, stageTtc)
+                })
+            }
             val sorted = totalMsHist.sorted()
             lastSpeedSource = out.speedSource
             if (out.laneModel.isNotBlank() && out.laneModel != "none") {
@@ -1432,6 +1446,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         batteryTempC = temp
         batteryVoltageMv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0)
         batteryPct = (level * 100) / scale
+        usbPowered = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
         charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
             status == BatteryManager.BATTERY_STATUS_FULL
     }
