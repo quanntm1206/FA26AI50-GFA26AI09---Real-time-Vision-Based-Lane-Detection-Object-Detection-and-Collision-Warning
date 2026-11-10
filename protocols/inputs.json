@@ -33,7 +33,8 @@
     "ttc_v10_dev": "20261110T124102Z_ttc_v10_dev",
     "ttc_v10_eval": "20261110T134550Z_ttc_v10_eval",
     "sf15_object_k160": "20261110T121529Z_sf15_object_k160",
-    "sf15_object_k40": "20261110T134641Z_sf15_object_k40"
+    "sf15_object_k40": "20261110T134641Z_sf15_object_k40",
+    "ttcnet_export_allops": "20261110T122539Z_ttcnet_export"
   },
   "snapshot": {
     "20261028T060159Z_split": [
@@ -199,6 +200,9 @@
     ],
     "20261110T134641Z_sf15_object_k40": [
       "sf15_object.json"
+    ],
+    "20261110T122539Z_ttcnet_export": [
+      "oxm_meta.json"
     ]
   }
 }
