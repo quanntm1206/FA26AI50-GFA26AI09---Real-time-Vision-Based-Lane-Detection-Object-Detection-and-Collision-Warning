@@ -149,6 +149,154 @@
    "source_file": "best_float16.tflite",
    "ultralytics": "8.4.82",
    "calibration": null
+  },
+  "yolo11n_e5_544x960_int8.tflite": {
+   "input_hw": [
+    544,
+    960
+   ],
+   "precision": "int8",
+   "sha256": "cf3236f583b41d44eb7821d40a09492a8a391c3829957ed11cdabde980902da4",
+   "bytes": 3048269,
+   "io": {
+    "inputs": [
+     [
+      "images",
+      [
+       1,
+       544,
+       960,
+       3
+      ],
+      "<class 'numpy.float32'>"
+     ]
+    ],
+    "outputs": [
+     [
+      "Identity",
+      [
+       1,
+       14,
+       10710
+      ],
+      "<class 'numpy.float32'>"
+     ]
+    ]
+   },
+   "source_file": "best_int8.tflite",
+   "ultralytics": "8.4.82",
+   "calibration": "300 BDD train images, seed 17"
+  },
+  "yolo11n_e5_448x800_int8.tflite": {
+   "input_hw": [
+    448,
+    800
+   ],
+   "precision": "int8",
+   "sha256": "5a536106a7c404ea382ab5fbb88a45c9efd052762239f820cd2dbefeeb5ba11a",
+   "bytes": 2968045,
+   "io": {
+    "inputs": [
+     [
+      "images",
+      [
+       1,
+       448,
+       800,
+       3
+      ],
+      "<class 'numpy.float32'>"
+     ]
+    ],
+    "outputs": [
+     [
+      "Identity",
+      [
+       1,
+       14,
+       7350
+      ],
+      "<class 'numpy.float32'>"
+     ]
+    ]
+   },
+   "source_file": "best_int8.tflite",
+   "ultralytics": "8.4.82",
+   "calibration": "300 BDD train images, seed 17"
+  },
+  "yolo11n_e5_384x672_int8.tflite": {
+   "input_hw": [
+    384,
+    672
+   ],
+   "precision": "int8",
+   "sha256": "507cbefa1c540ed37e68f5d15761b6cf9d522295964985bead767ea610ef01db",
+   "bytes": 2919125,
+   "io": {
+    "inputs": [
+     [
+      "images",
+      [
+       1,
+       384,
+       672,
+       3
+      ],
+      "<class 'numpy.float32'>"
+     ]
+    ],
+    "outputs": [
+     [
+      "Identity",
+      [
+       1,
+       14,
+       5292
+      ],
+      "<class 'numpy.float32'>"
+     ]
+    ]
+   },
+   "source_file": "best_int8.tflite",
+   "ultralytics": "8.4.82",
+   "calibration": "300 BDD train images, seed 17"
+  },
+  "yolo11n_e5_320x576_int8.tflite": {
+   "input_hw": [
+    320,
+    576
+   ],
+   "precision": "int8",
+   "sha256": "01befb7a977a2683ae4d9b3eaeaa621d8f8a09e2aba0a2c2b5134d248ec71a53",
+   "bytes": 2882884,
+   "io": {
+    "inputs": [
+     [
+      "images",
+      [
+       1,
+       320,
+       576,
+       3
+      ],
+      "<class 'numpy.float32'>"
+     ]
+    ],
+    "outputs": [
+     [
+      "Identity",
+      [
+       1,
+       14,
+       3780
+      ],
+      "<class 'numpy.float32'>"
+     ]
+    ]
+   },
+   "source_file": "best_int8.tflite",
+   "ultralytics": "8.4.82",
+   "calibration": "300 BDD train images, seed 17"
   }
  }
 }
