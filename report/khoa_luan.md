@@ -698,6 +698,162 @@ python scripts/72_vtype_kitti.py; python scripts/73_distance_vtype.py; python sc
 python scripts/75_ttc_kf.py --phase dev; python scripts/75_ttc_kf.py --phase dev_all; python scripts/75_ttc_kf.py --phase eval
 ```
 
+# Phụ lục H — v10: TTC theo vật với cue ảnh (OX-M điện thoại, OX-P máy tính)
+
+## H.1 Câu hỏi và cách so
+
+- **Câu hỏi:** đưa thông tin ảnh bên trong box vào EKF-h (v8) có làm TTC tốt hơn không, và có vượt được các phương pháp optical expansion đã công bố không?
+- **Ứng viên** (đều fine-tune hoặc dùng lại model có sẵn):
+  - **OX-M (điện thoại):**
+    - Mạng Siamese MobileNetV4-Conv-S [25] nhận 2 crop cùng cửa sổ, ở frame t−k và t. Đầu ra là `log τ_k = log(Z_t/Z_{t−k})` và σ, học bằng loss Laplace NLL.
+    - Giai đoạn 1 train trên cặp zoom tổng hợp từ KITTI Object ngày D1. 980 ảnh Object trùng dHash với chuỗi eval đã bị bỏ (`scripts/76_sf15_overlap.py`).
+    - Giai đoạn 2 train trên cặp thật của 6 chuỗi dev. GT lấy từ khoảng cách mặt gần, làm mượt bậc 2 trong ±3 frame.
+    - Holdout gồm 2 chuỗi 0005 và 0008, dùng để chọn checkpoint và hiệu chỉnh σ.
+  - **OX-P (máy tính):**
+    - TPCV [27] chạy trên cả khung hình, dùng checkpoint KITTI trong repo ScaleFlow++ [28].
+    - Lấy trung vị log τ trong lõi box; σ tính từ MAD.
+  - **OX-MP:** gộp cả hai cue.
+- **Gộp vào EKF-h:**
+  - Mỗi cue là một phép đo vô hướng `−ln(1 + k·Δt·r)`, có cổng NIS riêng (`src/dtt/ttc_multi.py`).
+  - σ của cue cộng thêm một sàn sai số hệ thống, cộng kiểu tổng bình phương.
+- **Benchmark:**
+  - **B1:** track D1 trên KITTI Tracking; dòng dữ liệu, GT và metric giống v8.
+  - **B2:** KITTI Scene Flow 2015 [29], split K-40 như các paper, chấm ở cấp vật (`obj_map`).
+- **Quy trình:**
+  1. Chọn trên dev và K-160.
+  2. Khoá `protocols/protocol_v10_ttc.json` (commit `a2dfda8`).
+  3. Chấm B1-eval và K-40, mỗi tập một lần.
+
+## H.2 Tái lập số của paper (pixel, K-40, trước khi khoá)
+
+| Model | MiD của nhóm | Số công bố |
+|---|---|---|
+| Yang & Ramanan [20], `exp-kitti-train` | **73,6** | 73,6 (README), 75 (paper) |
+| Yang & Ramanan, `exp-driving` (chỉ dữ liệu tổng hợp) | 168,8 | 172,4 (README) |
+| TPCV-KITTI (`cscv_kitti_42.08.pth`) | **39,3** | 42,84 (TPCV, số trích từ bảng của ScaleFlow++) |
+| ScaleFlow++ Demo (model tổng quát) | 171,2 | — (số 38,44 là của bản fine-tune KITTI; không có checkpoint) |
+
+MiD tính đúng như code eval của repo gốc:
+- giữ pixel có `|log τ| < log 2`;
+- cắt dự đoán ở ±log 2;
+- lấy trung bình theo ảnh.
+
+## H.3 B1-eval (8 chuỗi, protocol đã khoá)
+
+Nguồn: `results/20261110T134550Z_ttc_v10_eval/ttc_v10_eval.json`.
+
+| Phương pháp | MiD | Δ so với EKF-h [CI theo track] | MiD bin 0–3 s | Jitter | Báo sai/giờ | Sự kiện |
+|---|---:|---|---:|---:|---:|---|
+| P0 box-ratio (1 cặp) | 156,8 | +46,3 [+38,2; +54,6] | — | 0,248 | 253 | 3/3 |
+| LS-5 | 119,4 | (EKF-h − LS-5 = −2,9) | 157,7 | 0,107 | 89 | 2/3 |
+| **EKF-h (v8)** | 94,7 | — | 139,8 | 0,056 | 45 | 2/3 |
+| OX-M (s17, triển khai) | 89,6 | −1,8 [−9,2; +5,6] | 118,8 | 0,074 | 104 | 2/3 |
+| OX-M s29 / s41 | 87,2 / 88,6 | −3,4 / −0,5 (CI đều chứa 0) | 111,5 / 118,2 | 0,077 / 0,075 | 119 / 89 | 2/3 |
+| OX-P | 80,6 | −6,9 [−16,2; +1,9] | 100,0 | 0,057 | 15 | 2/3 |
+| OX-MP | 75,3 | **−12,7 [−20,8; −4,7]** | 96,7 | 0,065 | 104 | 2/3 |
+| *TPCV thô (1 cặp, không lọc)* | *70,3* | ***−27,0 [−39,1; −15,6]*** | *77,1* | *0,076* | *15* | *2/3* |
+
+| Cổng (protocol v10) | G1: CI < 0 | G2: bin 0–3 s | G3: báo sai/giờ | G4: độ trễ | G5: int8 | Kết luận |
+|---|---|---|---|---|---|---|
+| OX-M | ✗ | ✓ | ✗ (104 so với 45) | ✓ (int8 2,6 ms/cặp, 1 thread) | ✓ (+1,4) | **không nhận** |
+| OX-P | ✗ (CI tới +1,9) | ✓ | ✓ | ✗ (khoảng 190 ms/khung trên GPU khi chạy chung GPU với việc khác; cần ≤ 30) | — | **không nhận** |
+| OX-MP | ✓ | ✓ | ✗ | ✗ | — | **không nhận** |
+
+**Đọc kết quả:**
+- **OX-M không chuyển được từ dev sang eval:**
+  - Trên dev, MiD của OX-M là 58,7, EKF-h là 93,5. Nhưng 6/8 chuỗi dev nằm trong dữ liệu train giai đoạn 2, nên số dev lạc quan.
+  - Cue thô 1 cặp: 142,5 trên eval so với 94,4 trên dev.
+  - Ba seed cho số như nhau (87–90). Vậy khoảng cách đến từ việc có ít dữ liệu thật (6 chuỗi), không phải do seed.
+- **Báo sai tăng khi thêm cue ảnh** (104/giờ so với 45/giờ). Tập eval chỉ dài 0,067 giờ: 104/giờ nghĩa là khoảng 7 sự kiện báo sai so với 3, nên con số này dao động rất mạnh.
+- **Phát hiện post-hoc, chỉ để mô tả, không phải ứng viên đã khoá:**
+  - Dùng TPCV thô (1 cặp, không qua EKF) lại cho kết quả tốt nhất: MiD 70,3, Δ −27,0, báo sai 15/giờ.
+  - Gộp qua EKF làm TPCV kém đi, vì σ chọn trên dev đặt quá nhiều trọng số cho box.
+  - Hướng tiếp theo: cue dense làm phép đo chính, box chỉ dùng để khởi tạo. Cần protocol và dữ liệu mới để kiểm.
+- **Độ nhạy với rò rỉ:**
+  - Checkpoint TPCV-KITTI đã thấy 18 cảnh SF15 trùng với chuỗi eval.
+  - Bỏ 2.416 frame nằm trong ±10 frame quanh các frame trùng:
+    - TPCV thô: −30,4 [−45,5; −17,1];
+    - OX-MP: −13,4 [−23,8; −3,0];
+    - OX-P: −9,7 [−20,8; +0,9].
+  - Kết luận không đổi chiều.
+
+## H.4 B2: K-40 cấp vật (86 vật, 40 cảnh)
+
+Nguồn: `results/20261110T134641Z_sf15_object_k40/sf15_object.json`.
+- GT của mỗi vật là trung vị log(d0/d1) trên vật đó.
+- Các model dense được dùng mask oracle, hoặc lõi box.
+- OX-M được dùng box ở frame 11, tạo bằng cách warp mask theo GT flow (tức là một tracker oracle).
+
+| Phương pháp | Dữ liệu train | MiD (mask / box) | Trung vị | RTE |
+|---|---|---|---|---|
+| TPCV-KITTI | Things + KITTI K-160 | **59,4** / 71,5 | 46,0 | 9,8% |
+| Yang & Ramanan `exp-kitti-train` | Driving + K-160 | 82,0 / 98,4 | 56,8 | 16,5% |
+| **OX-M** (3 seed) | KITTI Object D1 + Tracking dev | 124,9 / 122,4 / 123,6 | 63,7–74,0 | 14–17% |
+| ScaleFlow++ Demo | tổng quát | 224,6 / 230,2 | 151,2 | 44% |
+| Yang & Ramanan `exp-driving` | chỉ dữ liệu tổng hợp | 334,0 / 319,4 | 245,1 | 67% |
+
+Δ ghép cặp của OX-M (s17), bootstrap theo cảnh:
+
+| So với | Δ MiD [CI] |
+|---|---|
+| TPCV (box) | +53,4 [+29,1; +78,4] |
+| `exp-kitti-train` (box) | +26,6 [+4,3; +49,2] |
+| ScaleFlow++ Demo | −105,3 [−177,3; −44,3] |
+| `exp-driving` | −194,5 [−263,5; −139,5] |
+
+**Đọc kết quả:**
+- **OX-M tốt hơn rõ các model không train trên KITTI**, dù chỉ dùng crop 128 px, chạy 2,6 ms/cặp trên CPU và nặng 1,4 MB.
+- **OX-M kém các model đã fine-tune trên K-160.** Các model này học trên chính miền SF15, còn OX-M chưa từng thấy SF15.
+- **Kết luận "hơn paper": không đạt** trên benchmark của paper.
+
+## H.5 Điện thoại
+
+Nguồn: `results/20261110T123018Z_ttcnet_export/oxm_meta.json`.
+
+| | fp32 | int8 (chỉ backbone) | int8 (tất cả op) |
+|---|---|---|---|
+| Kích thước | 2,18 MB | 1,37 MB | 0,67 MB |
+| ms/cặp (CPU PC, 1 thread) | 3,1 | 2,6 | 2,2 |
+| MiD holdout | 126,1 | 127,5 | 149,1 (trượt G5) |
+
+- Lượng tử cả phần fusion (nhân feature đã chuẩn hoá) làm mất độ chính xác. Giữ fusion và head ở fp32 thì đạt cổng G5.
+- Chưa đo độ trễ trên A73 và Tab S9 FE.
+
+## H.6 Ablation, kết quả âm, sai lệch so với plan
+
+| Thay đổi | MiD holdout (dev) |
+|---|---:|
+| MobileNetV4-S, 2 giai đoạn (chọn) | 126,1 |
+| EfficientNet-Lite0, 2 giai đoạn | 140,7 |
+| MobileNetV4-S, chỉ giai đoạn 2 (không có cặp tổng hợp) | 185,9 |
+| Box-ratio trên cùng box nhiễu | 408,5 |
+
+**Kết quả âm:**
+- Cue dense chỉ train trên dữ liệu tổng hợp (`exp-driving`) làm EKF xấu đi: MiD thô 133,6 trên eval, khoảng 140 trên dev khi gộp vào EKF. Không cấu hình nào qua luật chọn trên dev.
+- OX-M bản đầu bị tràn fp16 ở phép nhân feature, làm BatchNorm ra NaN. Đã sửa bằng cách chuẩn hoá feature và chạy fusion ở fp32 (commit `0531cee`).
+
+**Sai lệch so với plan** (đã ghi trong protocol):
+- OX-P không fine-tune lại. Checkpoint ScaleFlow++ Demo là model tổng quát (MiD 171), còn bản đã fine-tune thì đã thấy K-160. Rủi ro rò rỉ được xử lý bằng phân tích độ nhạy ở H.3.
+- Không dùng VTID2 trong giai đoạn 1.
+- Lưới sàn σ được thêm sau lần chạy dev đầu tiên.
+
+**Mức bằng chứng:**
+- B1: Moderate, vì tập eval đã dùng ở v8 và chỉ có 3 sự kiện.
+- K-40: Moderate–Strong, vì tập sạch, 86 vật, CI tính theo cảnh.
+
+## H.7 Tái lập
+
+```bash
+python scripts/76_sf15_overlap.py
+python scripts/77_train_ttcnet.py --backbone mobilenetv4_conv_small.e2400_r224_in1k --seed 17   # + 29, 41, --no-stage1
+python scripts/83_ttcnet_predict.py --run outputs/<run>; python scripts/82_export_ttcnet.py --run outputs/<run>
+# .venv_ttc (repo gốc trong D:/adas_work/third_party):
+python scripts/79_cache_expansion.py --model p3_kitti|p3_driving|p4_demo|p5_tpcv_kitti --target sf15|tracking
+python scripts/80_ttc_v10.py --phase dev --cue oxm=... --cue tpcv=...; python scripts/81_sf15_object.py --split k160 ...
+python scripts/80_ttc_v10.py --phase eval; python scripts/81_sf15_object.py --split k40
+```
+
+
 # Tài liệu tham khảo
 
 Thông tin xuất bản kiểm ngày 2026-11-06 qua Crossref (siêu dữ liệu do nhà xuất bản đăng ký) hoặc trang chính thức. Mục nào chưa kiểm được thì ghi rõ.
@@ -730,3 +886,6 @@ Thông tin xuất bản kiểm ngày 2026-11-06 qua Crossref (siêu dữ liệu 
 24. *Vehicle Type Image Dataset (Version 2) VTID2.* Mendeley Data, doi:10.17632/htsngg9tpc, giấy phép CC BY 4.0. (Tác giả và năm chưa đối chiếu Crossref; số ảnh trong bản tải về là 4.793.)
 25. Qin D. et al. *MobileNetV4: Universal Models for the Mobile Ecosystem.* ECCV 2024. (Chưa đối chiếu Crossref.) Trọng số: timm `mobilenetv4_conv_small.e2400_r224_in1k`.
 26. Guo C., Pleiss G., Sun Y., Weinberger K. Q. *On Calibration of Modern Neural Networks.* ICML 2017, PMLR 70, pp. 1321–1330. (Chưa đối chiếu Crossref.)
+27. Ling H. et al. *Learning Optical Expansion from Scale Matching* (TPCV). CVPR 2023, pp. 5445–5454. (Chưa đối chiếu Crossref.) Checkpoint: `cscv_kitti_42.08.pth`, repo github.com/HanLingsgjk/CSCV (BSD-3, commit 8406de1).
+28. Ling H., Sun Q. *ScaleFlow++: Robust and Accurate Estimation of 3D Motion from Monocular Camera.* arXiv:2407.09797, 2024 (preprint; không tìm thấy venue).
+29. Menze M., Geiger A. *Object Scene Flow for Autonomous Vehicles.* CVPR 2015 (KITTI Scene Flow 2015). (Chưa đối chiếu Crossref.)

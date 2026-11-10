@@ -253,5 +253,90 @@
   "path": "20261109T051226Z_vtype_mobilenetv4_conv_small_s41/run.json",
   "bytes": 7037,
   "sha256": "84d5877976e6261d6f646e7d221cae01fa70ed120fae1755a35cc32feb61562d"
+ },
+ {
+  "path": "20261110T100447Z_sf15_overlap/overlap.json",
+  "bytes": 20299,
+  "sha256": "342b590614f4cae944354fc9295104d2d53dff23fa97aa3d092ed3a54beb316c"
+ },
+ {
+  "path": "20261110T101722Z_exp_p3_kitti_sf15/summary.json",
+  "bytes": 6879,
+  "sha256": "8acd9ed43c883e367109251b22f59c3796b5d4d6c48de8e265840de5ed450fca"
+ },
+ {
+  "path": "20261110T101915Z_exp_p3_driving_sf15/summary.json",
+  "bytes": 6873,
+  "sha256": "38d4d93ef4e360a2ee6f8baec48a5afc1851070afba9c0acb4e01844abaf975b"
+ },
+ {
+  "path": "20261110T102050Z_exp_p4_demo_sf15/summary.json",
+  "bytes": 6938,
+  "sha256": "aded94eb6eaaf8d9ddee4f60e64777065573083c73a5539bf0d162dba0a17deb"
+ },
+ {
+  "path": "20261110T102427Z_exp_p5_tpcv_kitti_sf15/summary.json",
+  "bytes": 6955,
+  "sha256": "da29f89daaa771d3181bdc6c7cc085d24d4e7a643b9350e77ad41789c3f64ecf"
+ },
+ {
+  "path": "20261110T102035Z_exp_p3_driving_tracking/summary.json",
+  "bytes": 830,
+  "sha256": "ccbc8a97bae26bc7a1f6a2a391e74268f92a75b31f232bd4c751c221ed859d6f"
+ },
+ {
+  "path": "20261110T110653Z_exp_p5_tpcv_kitti_tracking/summary.json",
+  "bytes": 888,
+  "sha256": "8388ed686b07dcccc049762985c52b8d69e5a194bdfdc7c8940e3dbb7c997140"
+ },
+ {
+  "path": "20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17/run.json",
+  "bytes": 4903,
+  "sha256": "ec6dc74baf5448ece604a4e6a7aef7e019a6fa0454f02f638f0b2cb4d8a8777d"
+ },
+ {
+  "path": "20261110T125312Z_ttcnet_mobilenetv4_conv_small_s29/run.json",
+  "bytes": 4893,
+  "sha256": "49b028e0c0ed3222d3283e39f6147636b63a2f518c3473193a7cc5ce059b6c10"
+ },
+ {
+  "path": "20261110T133049Z_ttcnet_mobilenetv4_conv_small_s41/run.json",
+  "bytes": 4895,
+  "sha256": "3281f1ec6491005bffb281a14b63f0fc7212d2d5e63e191cd3700d7f12b0b2d4"
+ },
+ {
+  "path": "20261110T122515Z_ttcnet_efficientnet_lite0_s17/run.json",
+  "bytes": 4872,
+  "sha256": "b65b3af0581d135879fb37191ae8c3bd304b5cce8ad2f5bf15ee548f1615d82e"
+ },
+ {
+  "path": "20261110T135321Z_ttcnet_mobilenetv4_conv_small_nos1_s17/run.json",
+  "bytes": 3235,
+  "sha256": "9f0bc4f8e119aa5dda72a9a89e523b40b15c252a5c1ffe410d7f50cf290fc494"
+ },
+ {
+  "path": "20261110T123018Z_ttcnet_export/oxm_meta.json",
+  "bytes": 1913,
+  "sha256": "ec52970786bfdc706952e92a0ec646fd909e05dc89a434856f9bbe930f0f455b"
+ },
+ {
+  "path": "20261110T124102Z_ttc_v10_dev/ttc_v10_dev.json",
+  "bytes": 211128,
+  "sha256": "166924a0d2a5637214ff2662100a80caba74182a12eda5fa4a35cbd0308cdb9d"
+ },
+ {
+  "path": "20261110T134550Z_ttc_v10_eval/ttc_v10_eval.json",
+  "bytes": 42893,
+  "sha256": "267623091ca5b40c10eabd6098db78032a7266434571063a79eb125c688507fb"
+ },
+ {
+  "path": "20261110T121529Z_sf15_object_k160/sf15_object.json",
+  "bytes": 3140,
+  "sha256": "6f4b50363dbb249732932c62b7d77a184d37a06915094d1ca82d7f4210abd114"
+ },
+ {
+  "path": "20261110T134641Z_sf15_object_k40/sf15_object.json",
+  "bytes": 16964,
+  "sha256": "7a710b76816079460a98a78b0553fb222824d880768ea6a20228738f2c4fe974"
  }
 ]
