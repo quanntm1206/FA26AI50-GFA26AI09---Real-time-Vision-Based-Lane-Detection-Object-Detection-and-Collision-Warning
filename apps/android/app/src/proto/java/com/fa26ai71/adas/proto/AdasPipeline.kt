@@ -7,6 +7,9 @@ import com.fa26ai71.adas.inference.UfldLaneRuntime
 import com.fa26ai71.adas.marking.LaneRuntime
 import com.fa26ai71.adas.marking.MarkingFrame
 import com.fa26ai71.adas.marking.MarkingRuntime
+import com.fa26ai71.adas.proto.depth.DepthTrack
+import com.fa26ai71.adas.proto.depth.DepthTtcStage
+import com.fa26ai71.adas.proto.depth.RangeInput
 import com.fa26ai71.adas.teach.CropSpec
 import com.fa26ai71.adas.teach.Pt
 import java.util.ArrayDeque
@@ -35,6 +38,8 @@ data class PipelineOutput(
     /** Count of lane results so far and t_ns of the frame the lanes in use were computed on (-1 = none yet). */
     val laneSeq: Long = 0L,
     val laneSrcTNs: Long = -1L,
+    /** Per-track range / TTC of the RunConfig depth stage (same order as [tracks]); empty when range and ttc are both app. */
+    val depth: List<DepthTrack> = emptyList(),
 )
 
 /** One lane result: everything lane-derived comes from the same source frame [srcTNs]. */
@@ -96,6 +101,10 @@ class AdasPipeline(
     @Volatile private var generation = 0L
     @Volatile private var latestSnapshot: LaneSnapshot? = null
     private var lastConsumedSeq = -1L
+    private var depthStage: DepthTtcStage? = null
+
+    /** RunConfig range v2m/fuc and/or ttc ls5/ekf_h; null = app estimators only (RangeSizePrior, TtcEstimator). */
+    fun setDepthTtc(stage: DepthTtcStage?) { depthStage = stage; stage?.reset() }
 
     fun setAdverse(v: Boolean) { adverse = v }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
@@ -180,6 +189,7 @@ class AdasPipeline(
         bitmap: Bitmap,
         tNs: Long,
         runLane: Boolean,
+        videoMs: Long? = null,
     ): PipelineOutput {
         if (demoSpeedEnabled) {
             setSimSpeed(demoSpeedKmh, tNs)
@@ -209,6 +219,15 @@ class AdasPipeline(
                 tr.copy(rangeM = null, rangeSigmaM = null, decorative = decorative)
             }
         }
+        val stage = depthStage
+        val depth = if (stage == null) emptyList() else PerfStages.time("depth_ttc") {
+            stage.apply(
+                tracks.map { RangeInput(it.id, it.box.className, it.box.x1.toDouble(), it.box.y1.toDouble(), it.box.x2.toDouble(), it.box.y2.toDouble()) },
+                bitmap.width, bitmap.height, fy, videoMs?.let { it / 1000.0 } ?: (tNs / 1e9),
+            )
+        }
+        val stageRange = stage != null && stage.rangeMode != "app"
+        if (stageRange) tracks = tracks.mapIndexed { i, tr -> tr.copy(rangeM = depth[i].rangeM, rangeSigmaM = null) }
         var laneMs = 0.0
         var markMs = 0.0
         var laneEventsMs = 0.0
@@ -306,8 +325,8 @@ class AdasPipeline(
                 imageH = bitmap.height,
             )
             lead = lead.copy(
-                rangeM = est?.rangeM,
-                rangeSigmaM = est?.sigmaM,
+                rangeM = if (stageRange) lead.rangeM else est?.rangeM,
+                rangeSigmaM = if (stageRange) lead.rangeSigmaM else est?.sigmaM,
                 vehicleTypeLabel = vtLabel,
                 vehicleTypeConf = vtConf,
             )
@@ -327,7 +346,11 @@ class AdasPipeline(
             adverse = adverse,
             k = 0.0,
         )
-        val ttc = TtcEstimator.ttc(rangeHist.toList(), tNs)
+        val ttc = if (stage != null && stage.ttcMode != "app") {
+            lead?.let { l -> depth.firstOrNull { it.trackId == l.id }?.ttcS }
+        } else {
+            TtcEstimator.ttc(rangeHist.toList(), tNs)
+        }
         frameIndex++
         val totalMs = (System.nanoTime() - t0) / 1e6
         val src = when {
@@ -345,6 +368,7 @@ class AdasPipeline(
             laneEventsMs = laneEventsMs,
             laneSeq = laneSeq,
             laneSrcTNs = laneSrcTNs,
+            depth = depth,
         )
     }
 
@@ -440,6 +464,7 @@ class AdasPipeline(
         lastLaneTNs = -1L
         tracker.clear()
         leadHold.reset()
+        depthStage?.reset()
         rangeHist.clear()
         lastLanes = emptyList()
         simActive = false

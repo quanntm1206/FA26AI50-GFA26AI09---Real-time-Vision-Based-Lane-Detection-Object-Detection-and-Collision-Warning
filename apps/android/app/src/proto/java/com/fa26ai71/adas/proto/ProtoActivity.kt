@@ -1,5 +1,8 @@
 package com.fa26ai71.adas.proto
 
+import com.fa26ai71.adas.proto.depth.DepthTtcParams
+import com.fa26ai71.adas.proto.depth.DepthTtcStage
+
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
@@ -122,6 +125,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val yuvPath: String = "direct",
         val yuvCompare: Int = 0,
         val runConfig: RunConfig = RunConfig(),
+        /** realtime = paced, drops frames while busy (FPS runs); every_frame = every decoded frame processed (KITTI accuracy). */
+        val replayPace: String = "realtime",
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
@@ -131,6 +136,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("lane_asset", LaneVariants.ALL[laneModel]?.asset?.assetPath ?: "")
             .put("lane_sha256", LaneVariants.ALL[laneModel]?.asset?.expectedSha256 ?: "")
             .put("run_config", runConfig.toJson())
+            .put("replay_pace", replayPace)
     }
 
     private var headless: HeadlessStream? = null
@@ -505,8 +511,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                             clrnetRuntime,
                             sizePrior,
                             safeGap,
-                            bumperOffset,
-                            fyOverride,
+                            runConfig.bumperM ?: bumperOffset,
+                            runConfig.fy ?: fyOverride,
                             yHorizon,
                             adverse,
                             cropTopFraction = laneCropTop,
@@ -519,6 +525,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                             laneEventEngine = laneEngine,
                             laneEventsOn = laneEventsOn,
                         ).also { it.setAsyncLane(headless?.laneMode == "async") }
+                        applyDepthTtc()
                         modelsReady = true
                         modelsLoading = false
                         Log.i("AdasProto", "loadModels: pipeline ready total=${SystemClock.elapsedRealtime() - loadStartedAt} ms")
@@ -666,6 +673,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 interactiveRunConfig = runCatching {
                     RunConfig.fromExtras(mapOf("range" to rangeEt.text.toString(), "ttc" to ttcEt.text.toString()))
                 }.getOrElse { Toast.makeText(this, "range/ttc: ${it.message}", Toast.LENGTH_LONG).show(); interactiveRunConfig }
+                applyDepthTtc()
                 val prevPrec = detectorPrecision
                 detectorPrecision = if (precFp32.isChecked) "fp32" else "int8"
                 simBar.progress = simSpeedKmh
@@ -910,8 +918,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         videoView.visibility = View.GONE
         if (stream && streamSender == null) startStreamSender()
         videoReplay?.stop()
-        videoReplay = VideoReplay(this, uri, directYuv = headless?.yuvPath != "jpeg", loop = headless != null,
-            compareFrames = headless?.yuvCompare ?: 0, compareOut = runLogger?.dir?.let { File(it, "yuv_compare.csv") }) { bmp, tNs, videoMs ->
+        val everyFrame = headless?.replayPace == "every_frame"
+        videoReplay = VideoReplay(this, uri, directYuv = headless?.yuvPath != "jpeg", loop = headless != null && !everyFrame,
+            compareFrames = headless?.yuvCompare ?: 0, compareOut = runLogger?.dir?.let { File(it, "yuv_compare.csv") },
+            realtime = !everyFrame,
+            // every_frame: the run ends with the clip (duration_s is only an upper bound)
+            onEos = if (everyFrame) ({ runOnUiThread { finishHeadless() } }) else null) { bmp, tNs, videoMs ->
             // Apply SIM/GPS speed even when this frame skips inference.
             val gpsSample = gpsCsv?.at(videoMs.toDouble())
             if (gpsSample != null) {
@@ -934,6 +946,16 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     speedKmh = hudSpeed,
                     speedSource = hudSrc,
                 )
+            }
+            if (headless?.replayPace == "every_frame") {
+                // KITTI accuracy runs: block the decoder until this frame is processed, so no frame is dropped
+                while (inferBusy.get()) Thread.sleep(1)
+                try {
+                    analysisExecutor.submit { PerfStages.time("frame") { processFrame(bmp, tNs, videoMs, stream) } }.get()
+                } catch (t: Throwable) {
+                    Log.e("AdasProto", "video processFrame (every_frame)", t)
+                }
+                return@VideoReplay
             }
             // Do not block the decoder thread on inference — drop if busy.
             if (inferBusy.get()) return@VideoReplay
@@ -1212,7 +1234,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             } else {
                 profile?.let { pipe.updateLaneCameraProfile(it) }
             }
-            val out = pipe.process(bitmap, tNs, runLane)
+            val out = pipe.process(bitmap, tNs, runLane, videoMs)
             if (!stream) frameId.incrementAndGet()
             lastDetMs = out.detMs
             lastLaneMs = out.laneMs
@@ -1562,6 +1584,19 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         pcReceiver?.stop(); pcReceiver = null
     }
 
+    private var depthParams: DepthTtcParams? = null
+
+    /** Installs the RunConfig depth/TTC stage on the pipeline (null stage = app RangeSizePrior + TtcEstimator only). */
+    private fun applyDepthTtc() {
+        val pipe = pipeline ?: return
+        val rc = runConfig
+        if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
+        val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })
+            .also { depthParams = it }
+        pipe.setDepthTtc(DepthTtcStage(params, rc.range, rc.ttc, rc.fy, rc.cy, rc.camH, rc.bumperM ?: bumperOffset))
+        Log.i("AdasProto", "depth/ttc stage range=${rc.range} ttc=${rc.ttc} fy=${rc.fy} cy=${rc.cy} camH=${rc.camH}")
+    }
+
     private fun parseHeadless(i: Intent?): HeadlessStream? {
         val video = i?.getStringExtra("video")?.trim()?.ifEmpty { null } ?: return null
         val f = File(filesDir, video)
@@ -1584,6 +1619,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 ?.also { require(it == "direct" || it == "jpeg") { "yuv_path $it" } } ?: "direct",
             yuvCompare = i.getIntExtra("yuv_compare", 0).coerceIn(0, 500),
             runConfig = RunConfig.fromExtras(RUN_CONFIG_KEYS.associateWith { i.getStringExtra(it) }),
+            replayPace = i.getStringExtra("replay_pace")?.trim()?.ifEmpty { null }
+                ?.also { require(it == "realtime" || it == "every_frame") { "replay_pace $it" } } ?: "realtime",
         )
     }
 
@@ -1617,8 +1654,20 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun startHeadless(h: HeadlessStream) {
         startMode(Mode.VIDEO)
         startVideo(Uri.fromFile(h.video))
-        val t0 = SystemClock.elapsedRealtime()
-        android.os.Handler(mainLooper).postDelayed({
+        headlessT0 = SystemClock.elapsedRealtime()
+        android.os.Handler(mainLooper).postDelayed({ finishHeadless() }, h.durationS * 1000L)
+    }
+
+    private var headlessT0 = 0L
+    private var headlessFinished = false
+
+    /** Writes headless.json + DONE once (duration timer or, with replay_pace every_frame, end of clip) and exits. */
+    private fun finishHeadless() {
+        val h = headless ?: return
+        if (headlessFinished) return
+        headlessFinished = true
+        run {
+            val t0 = headlessT0
             val dir = runLogger?.dir
             videoReplay?.stop()
             if (dir != null) {
@@ -1632,7 +1681,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             dir?.let { File(it, "DONE").writeText("ok") }
             runCatching { headlessDetector?.close() }
             finish()
-        }, h.durationS * 1000L)
+        }
     }
 
     private fun stopMode(keepHome: Boolean = true) {

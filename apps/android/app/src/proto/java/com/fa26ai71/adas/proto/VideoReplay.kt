@@ -33,6 +33,10 @@ class VideoReplay(
     /** First N delivered frames: also run the JPEG path and append per-channel mean |diff| to [compareOut] (no pixels saved). */
     private val compareFrames: Int = 0,
     private val compareOut: java.io.File? = null,
+    /** false = no real-time pacing (headless replay_pace=every_frame: the consumer blocks, so no frame is dropped). */
+    private val realtime: Boolean = true,
+    /** Called once on the decoder thread when the clip ends without looping (end of stream). */
+    private val onEos: (() -> Unit)? = null,
     private val onFrame: (Bitmap, Long, Long) -> Unit, // bitmap, tNs wall, videoMs
 ) {
     private val running = AtomicBoolean(false)
@@ -140,7 +144,7 @@ class VideoReplay(
                                 val sleepNs = VideoReplayPace.sleepNs(
                                     startWall, startPtsUs, ptsUs, System.nanoTime(),
                                 )
-                                if (sleepNs > 1_000_000L) {
+                                if (realtime && sleepNs > 1_000_000L) {
                                     try {
                                         Thread.sleep(sleepNs / 1_000_000L)
                                     } catch (_: InterruptedException) {
@@ -194,6 +198,7 @@ class VideoReplay(
                             dec.releaseOutputBuffer(outIndex, false)
                             if (eos) {
                                 Log.i("AdasProto", "replay: EOS frames=$decodedFrames")
+                                runCatching { onEos?.invoke() }
                                 break
                             }
                         } catch (t: Throwable) {
