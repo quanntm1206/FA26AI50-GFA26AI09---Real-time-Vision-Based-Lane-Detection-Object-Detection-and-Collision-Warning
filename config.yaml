@@ -283,3 +283,34 @@ v8:
     eval_sequences: ["0010", "0011", "0012", "0014", "0015", "0016", "0017", "0020"]
     max_onset_delay_increase_s: 0.2
     event_window_before_s: 1.0             # amendment M2: predicted warning onset must fall in [GT onset - 1 s, last GT warning frame]
+
+# v10: object-level TTC with image cues (plan: .claude/plans/ -> Phụ lục H). Sequences/ KF params reuse v8.kf.
+v10:
+  sf15_dir: 00_SHARED_INTEGRATION/canonical/KITTI/SceneFlow2015     # KITTI Scene Flow 2015 (training 200 scenes)
+  third_party: D:/adas_work/third_party                               # env DTT_THIRD_PARTY overrides
+  venv_ttc_python: D:/adas_work/.venv_ttc/Scripts/python.exe          # env DTT_VENV_TTC overrides (ScaleFlow++ / expansion)
+  protocol: protocols/protocol_v10_ttc.json
+  dt: 0.1
+  gaps: [1, 2]                         # k of the image-cue pairs (t-k, t)
+  dhash_max_dist: 6                    # near-duplicate threshold (same as v8 VTID2 audit)
+  holdout_sequences: ["0005", "0008"]   # dev sequences kept aside for early stopping / temperature (by sequence)
+  net:                                 # OX-M Siamese crop scale net (src/dtt/ttcnet)
+    backbones: [mobilenetv4_conv_small.e2400_r224_in1k, efficientnet_lite0.ra_in1k]
+    crop: 128                          # crop side (px) after resize
+    crop_pad: 0.25                     # window = box scaled by (1 + pad), same size in both frames
+    min_box_px: 20
+    logtau_range: [-0.35, 0.12]        # synthetic stage: log tau sampled in this range
+    center_jitter: 0.06                # fraction of window size
+    size_jitter: 0.05                  # log-size jitter of the window (box height noise)
+    stage1_epochs: 8
+    stage2_epochs: 12
+    batch: 128
+    lr: 0.0006
+    seeds: [17, 29, 41]
+    gt_fit_half: 3                     # stage-2 GT: local quadratic fit of z_near over +-3 frames
+  cue:
+    sigma_floor: 0.004                 # min std of a log-tau measurement (net / dense)
+    sigma_scale_grid: [0.5, 1.0, 2.0, 4.0]   # multiplies the cue std, chosen on dev
+    gate_nis: 9.0
+    core_shrink: 0.15                  # dense cues: box core = box shrunk by this fraction per side
+  export: {calib_n: 300, calib_methods: [MinMax, Percentile, Entropy], warmup: 20, runs: 300, g4_ms: 5.0, g5_dmid: 2.0}
