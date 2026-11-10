@@ -58,6 +58,12 @@ object LaneVariants {
             ModelAsset("lane_student", "models/ufldv2s800_spike_h512_float16.tflite", "1cb25164ef6c9380681bbeab99f673b6f9f360a318d62a8cdad3546b32648588", "ufldv2s800-spike-h512"),
             800, 320, studentGrid = 100,
         ),
+        // trained student (phone_lane_ufld_student_protocol_v1): stage2 distill w 0.25, seed 43 ep20 (best VAL full 0.7686 of 3 seeds),
+        // scripts/export_lane_student_tflite.py, fp16 onnx2tf; fp16 vs torch loc argmax agreement 0.9993 on 5 VAL images
+        "ufldv2s800_gpu" to Variant(
+            ModelAsset("lane_student", "models/ufldv2s800_student_float16.tflite", "3cfe458aa2770e537d9043c2617fb402e82254397a7a40008fad829e3666d2b4", "ufldv2s800-student-s43"),
+            800, 320, studentGrid = 100,
+        ),
         "clrnet640_split_gs" to Variant(
             ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.head.gs.onnx", "cb2efd4a3186acd40901d0bc60326c8cc97c6d50024fff5e1c5caba9b6a15c5f", "clrnet-r18-e5-640x256-head-gs"),
             640, 256,
