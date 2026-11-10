@@ -116,7 +116,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val laneOff: Boolean = false,
         // phone_lane_fps_protocol_v1
         val laneMode: String = "sync",
-        val laneModel: String = "clrnet800",
+        val laneModel: String = PROTO_LANE_DEFAULT,
         val laneThreads: String = LANE_THREADS_DEFAULT,
         val laneSpin: Boolean = true,
         val yuvPath: String = "direct",
@@ -422,7 +422,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         val tClr = SystemClock.elapsedRealtime()
                         val h = headless
                         clrnetRuntime = LaneVariants.open(
-                            assets, filesDir, h?.laneModel ?: "clrnet800", h?.laneThreads ?: LANE_THREADS_DEFAULT, h?.laneSpin ?: true,
+                            assets, filesDir, h?.laneModel ?: PROTO_LANE_DEFAULT, h?.laneThreads ?: LANE_THREADS_DEFAULT, h?.laneSpin ?: true,
                         ) { Log.w("AdasProto", "loadModels: CLRNet unavailable $it") }
                         if (clrnetRuntime != null) {
                             Log.i("AdasProto", "loadModels: CLRNet ready in ${SystemClock.elapsedRealtime() - tClr} ms")
@@ -1552,7 +1552,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             laneMode = i.getStringExtra("lane_mode")?.trim()?.ifEmpty { null }
                 ?.also { require(it == "sync" || it == "async") { "lane_mode $it" } } ?: "async",
             laneModel = i.getStringExtra("lane_model")?.trim()?.ifEmpty { null }
-                ?.also { require(it in LaneVariants.ALL) { "lane_model $it" } } ?: "clrnet800",
+                ?.also { require(it in LaneVariants.ALL) { "lane_model $it" } } ?: PROTO_LANE_DEFAULT,
             laneThreads = i.getStringExtra("lane_threads")?.trim()?.ifEmpty { null }
                 ?.also { require(it in LaneVariants.THREADS) { "lane_threads $it" } } ?: LANE_THREADS_DEFAULT,
             laneSpin = i.getStringExtra("lane_spin")?.trim() != "off",

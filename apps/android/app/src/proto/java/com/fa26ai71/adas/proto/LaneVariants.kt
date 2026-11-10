@@ -11,12 +11,25 @@ import java.io.File
 /** App default lane threads: clrnet800 fp32 xnnpack4 = 282 vs 423 ms on A73, parity 1.0 (phone_lane_gs_v3.md). */
 const val LANE_THREADS_DEFAULT = "xnnpack4"
 
+/**
+ * Prototype branch proto/depth-lane-rfs-20261110 only: lane model used by ProtoActivity when no lane_model extra is given.
+ * clrnet800_rfs = lane_curve_protocol_v1 C2 (curve repeat-factor sampling), passed V1/V2 on VAL; app-path VAL F1 0.8106 vs
+ * 0.8054 base, curve 0.6829 vs 0.6420 (docs/reports/lane/lane_curve_v1.md on lane/exp-ufld-student-gpu). Phone G1 not yet run.
+ * BenchExtras.LANE_DEFAULT (bench runs) stays clrnet800.
+ */
+const val PROTO_LANE_DEFAULT = "clrnet800_rfs"
+
 object LaneVariants {
     class Variant(val asset: ModelAsset, val inputW: Int, val inputH: Int, val bnTflite: ModelAsset? = null)
 
     val ALL = mapOf(
         "clrnet800" to Variant(
             ModelAsset("clrnet", "models/clrnet-r18.onnx", "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4", "clrnet-r18"),
+            800, 320,
+        ),
+        // same architecture / IO as clrnet800; weights = clrnet_rfs_seed29 14.pth (sha f13c87b8...), export_quan_lane_onnx.py
+        "clrnet800_rfs" to Variant(
+            ModelAsset("clrnet", "models/clrnet-r18-rfs-s29.onnx", "0885f6e3384ff6d9b48675baee8b462085edfdf17e7d4984f022ee88ad343ab4", "clrnet-r18-rfs-s29"),
             800, 320,
         ),
         "clrnet800_int8" to Variant(
