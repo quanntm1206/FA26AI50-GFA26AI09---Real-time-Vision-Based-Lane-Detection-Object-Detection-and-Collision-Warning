@@ -131,20 +131,18 @@ def main():
         )
     o_fp32 = ort_run(fp32, Ah, Bh)
     cands = {}
+    import onnx
+
+    head_nodes = [nd.name for nd in onnx.load(str(pre)).graph.node if not nd.name.startswith("/enc/")]
     for meth in ex["calib_methods"]:
-        q = run / f"oxm_int8_{meth}.onnx"
-        quantize_static(
-            str(pre),
-            str(q),
-            Reader(),
-            quant_format=QuantFormat.QDQ,
-            per_channel=True,
-            activation_type=QuantType.QUInt8,
-            weight_type=QuantType.QInt8,
-            calibrate_method=getattr(CalibrationMethod, meth),
-        )
-        cands[meth] = dict(holdout_mid=mid(ort_run(q, Ah, Bh)))
-        print(meth, cands[meth], flush=True)
+        for scope, excl in (("all", []), ("backbone", head_nodes)):  # backbone: fusion + head stay fp32
+            key = f"{meth}-{scope}"
+            q = run / f"oxm_int8_{key}.onnx"
+            quantize_static(str(pre), str(q), Reader(), quant_format=QuantFormat.QDQ, per_channel=True,
+                            activation_type=QuantType.QUInt8, weight_type=QuantType.QInt8,
+                            calibrate_method=getattr(CalibrationMethod, meth), nodes_to_exclude=excl)
+            cands[key] = dict(holdout_mid=mid(ort_run(q, Ah, Bh)), n_excluded=len(excl))
+            print(key, cands[key], flush=True)
     best = min(cands, key=lambda m: cands[m]["holdout_mid"])
     (run / f"oxm_int8_{best}.onnx").replace(int8)
     for m in cands:
