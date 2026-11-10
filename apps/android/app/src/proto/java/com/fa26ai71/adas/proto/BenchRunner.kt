@@ -20,6 +20,7 @@ import com.fa26ai71.adas.inference.OnnxSessionFactory
 import com.fa26ai71.adas.inference.UfldDecodeMode
 import com.fa26ai71.adas.inference.UfldLaneRuntime
 import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import com.fa26ai71.adas.marking.LaneRuntime
 import com.fa26ai71.adas.marking.MarkingRuntime
 import com.fa26ai71.adas.teach.CropSpec
 import org.json.JSONArray
@@ -52,7 +53,7 @@ class BenchRunner(
     private var yolo: ObjectDetector? = null
     private var detBackendUsed: String? = null
     private var ufld: UfldLaneRuntime? = null
-    private var clrnet: ClrnetLaneRuntime? = null
+    private var clrnet: LaneRuntime? = null
     private var sizePrior: RangeSizePrior? = null
     private var vtClassifier: VehicleTypeClassifier? = null
     private var vtManifestText: String? = null
@@ -241,6 +242,8 @@ class BenchRunner(
         if (LaneVariants.ALL[extras.laneModel]?.bnTflite != null) {
             SplitClrnetBackend.last?.let { o.put("bn_gpu_ms", it.bnMs).put("head_ms", it.headMs).put("copy_ms", it.copyMs) }
         }
+        // student: the backend actually used (gpu, or xnnpack4 when the GPU delegate could not be created)
+        (runtime as? UfldV2GpuLaneRuntime)?.let { o.put("lane_backend", it.backend) }
         return o
     }
 

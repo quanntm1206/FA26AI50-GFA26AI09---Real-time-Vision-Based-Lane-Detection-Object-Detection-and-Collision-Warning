@@ -54,7 +54,7 @@ import com.fa26ai71.adas.inference.ModelAsset
 import com.fa26ai71.adas.inference.ModelSessionOpenResult
 import com.fa26ai71.adas.inference.OnnxSessionFactory
 import com.fa26ai71.adas.inference.UfldLaneRuntime
-import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import com.fa26ai71.adas.marking.LaneRuntime
 import com.fa26ai71.adas.marking.MarkingRuntime
 import com.fa26ai71.adas.runtime.ThermalMonitor
 import org.json.JSONArray
@@ -102,7 +102,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var loggedFrames = 0
     private var yoloSession: AutoCloseable? = null
     private var laneRuntime: UfldLaneRuntime? = null
-    private var clrnetRuntime: ClrnetLaneRuntime? = null
+    private var clrnetRuntime: LaneRuntime? = null
     private var pcReceiver: PcStreamReceiver? = null
     private var cameraProvider: ProcessCameraProvider? = null
     private var videoReplay: VideoReplay? = null
@@ -1588,6 +1588,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             if (dir != null) {
                 File(dir, "headless.json").writeText(
                     h.toJson().put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
+                        .put("lane_backend", (clrnetRuntime as? UfldV2GpuLaneRuntime)?.backend ?: "ort_cpu")
                         .put("wall_s", (SystemClock.elapsedRealtime() - t0) / 1000.0).toString(2),
                 )
             }

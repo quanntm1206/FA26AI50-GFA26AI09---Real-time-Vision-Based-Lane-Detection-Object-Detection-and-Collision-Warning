@@ -20,7 +20,7 @@ class ClrnetLaneRuntime private constructor(
     private val backend: ClrnetBackend?,
     private val inputW: Int,
     private val inputH: Int,
-) {
+) : LaneRuntime {
     constructor(
         session: InferenceSession,
         inputW: Int = ClrnetDecoder.IMG_W,
@@ -30,21 +30,21 @@ class ClrnetLaneRuntime private constructor(
     /** Same pre/post-processing, network run by [backend] (e.g. split TFLite GPU + ORT head in the proto flavour). */
     constructor(backend: ClrnetBackend, inputW: Int, inputH: Int) : this(null, backend, inputW, inputH)
 
-    var lastInferMs = 0.0
+    override var lastInferMs = 0.0
         private set
-    var lastPreMs = 0.0
+    override var lastPreMs = 0.0
         private set
-    var lastDecodeMs = 0.0
+    override var lastDecodeMs = 0.0
         private set
 
     // reused per call (one lane thread); values are fully rewritten each run
     private var xBuf = FloatArray(0)
     private var pxBuf = IntArray(0)
 
-    fun run(
+    override fun run(
         bitmap: Bitmap,
         crop: Rect,
-        resizeMode: BenchResizeMode = BenchResizeMode.ANDROID,
+        resizeMode: BenchResizeMode,
     ): List<List<Pt>> {
         val tPre = System.nanoTime()
         val ch = crop.height()

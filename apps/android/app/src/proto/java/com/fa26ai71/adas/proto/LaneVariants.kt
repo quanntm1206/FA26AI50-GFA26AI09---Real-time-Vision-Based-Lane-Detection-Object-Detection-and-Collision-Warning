@@ -5,6 +5,7 @@ import com.fa26ai71.adas.inference.ModelAsset
 import com.fa26ai71.adas.inference.ModelSessionOpenResult
 import com.fa26ai71.adas.inference.OnnxSessionFactory
 import com.fa26ai71.adas.marking.ClrnetLaneRuntime
+import com.fa26ai71.adas.marking.LaneRuntime
 import java.io.File
 
 /** Lane model variants of phone_lane_fps_protocol_v1 (asset + network input size), shared by ProtoActivity and BenchRunner. */
@@ -20,7 +21,8 @@ const val LANE_THREADS_DEFAULT = "xnnpack4"
 const val PROTO_LANE_DEFAULT = "clrnet800_rfs"
 
 object LaneVariants {
-    class Variant(val asset: ModelAsset, val inputW: Int, val inputH: Int, val bnTflite: ModelAsset? = null)
+    /** [studentGrid] > 0: asset is a row-anchor student TFLite (UfldV2GpuLaneRuntime) with that many grid cells. */
+    class Variant(val asset: ModelAsset, val inputW: Int, val inputH: Int, val bnTflite: ModelAsset? = null, val studentGrid: Int = 0)
 
     val ALL = mapOf(
         "clrnet800" to Variant(
@@ -60,6 +62,21 @@ object LaneVariants {
             800, 320,
             ModelAsset("clrnet_bn", "models/clrnet-r18.bn_fp16.tflite", "a8bec858e4d54ab53d8fbf56785665dda8030d4fb80f07ec62360b881aea1be6", "clrnet-r18-bn-fp16"),
         ),
+        // B0 spike (random init, scripts/lane/b0_spike_export.py): GPU delegate coverage + latency only, lanes meaningless
+        "ufldv2s800_spike_gpu" to Variant(
+            ModelAsset("lane_student", "models/ufldv2s800_spike_float16.tflite", "86e92096312b7e6c9c3d94b0a51065dced61cbe4fc7503a1adb80920c1842730", "ufldv2s800-spike-h2048"),
+            800, 320, studentGrid = 100,
+        ),
+        "ufldv2s800_spike_h512_gpu" to Variant(
+            ModelAsset("lane_student", "models/ufldv2s800_spike_h512_float16.tflite", "1cb25164ef6c9380681bbeab99f673b6f9f360a318d62a8cdad3546b32648588", "ufldv2s800-spike-h512"),
+            800, 320, studentGrid = 100,
+        ),
+        // trained student (phone_lane_ufld_student_protocol_v1): stage2 distill w 0.25, seed 43 ep20 (best VAL full 0.7686 of 3 seeds),
+        // scripts/export_lane_student_tflite.py, fp16 onnx2tf; fp16 vs torch loc argmax agreement 0.9993 on 5 VAL images
+        "ufldv2s800_gpu" to Variant(
+            ModelAsset("lane_student", "models/ufldv2s800_student_float16.tflite", "3cfe458aa2770e537d9043c2617fb402e82254397a7a40008fad829e3666d2b4", "ufldv2s800-student-s43"),
+            800, 320, studentGrid = 100,
+        ),
         "clrnet640_split_gs" to Variant(
             ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.head.gs.onnx", "cb2efd4a3186acd40901d0bc60326c8cc97c6d50024fff5e1c5caba9b6a15c5f", "clrnet-r18-e5-640x256-head-gs"),
             640, 256,
@@ -80,9 +97,16 @@ object LaneVariants {
         threads: String = "default",
         spin: Boolean = true,
         onFail: (String) -> Unit = {},
-    ): ClrnetLaneRuntime? {
+    ): LaneRuntime? {
         val v = ALL.getValue(name)
         val modelDir = File(filesDir, "models")
+        if (v.studentGrid > 0) {
+            val f = when (val m = ProtoOrt.materialize(assets, v.asset, modelDir, "tflite")) {
+                is ProtoOrt.Materialized.Ok -> m.file
+                is ProtoOrt.Materialized.Failed -> { onFail("${m.unavailable.reasonCode} ${m.unavailable.detail}"); return null }
+            }
+            return UfldV2GpuLaneRuntime(f, v.inputW, v.inputH, v.studentGrid, File(filesDir, "gpu_cache"))
+        }
         val r = if (v.bnTflite != null || threads != "default" || !spin) {
             ProtoOrt.openLane(assets, v.asset, modelDir, threads, spin)
         } else {
