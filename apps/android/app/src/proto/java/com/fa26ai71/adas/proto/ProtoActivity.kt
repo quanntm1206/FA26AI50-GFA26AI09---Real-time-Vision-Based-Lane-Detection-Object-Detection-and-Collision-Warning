@@ -1601,6 +1601,28 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
 
     private var depthParams: DepthTtcParams? = null
 
+    /** summary.json next to metrics.csv (RunSummary); interactive runs also show it in the METRICS dialog. */
+    private fun writeRunSummary(dir: File) {
+        runCatching {
+            val lane = (clrnetRuntime as? UfldV2GpuLaneRuntime)?.backend ?: if (headless?.laneOff == true) "off" else "ort_cpu"
+            val sum = RunSummary.summarize(
+                File(dir, "metrics.csv").takeIf { it.isFile }?.readText().orEmpty(),
+                File(dir, "thermal.csv").takeIf { it.isFile }?.readText().orEmpty(),
+                lane, headlessDetector?.backend ?: "ort_cpu",
+            ).put("run_config", runConfig.toJson())
+            File(dir, "summary.json").writeText(sum.toString(2))
+            if (headless == null && !isFinishing) {
+                val txt = "frames ${sum.optInt("frames")}  fps(5-20min) ${sum.opt("fps_5_20min")}  fps ${"%.2f".format(sum.optDouble("fps_all"))}\n" +
+                    "det p50/p95 ${sum.getJSONObject("det_ms").opt("p50")} / ${sum.getJSONObject("det_ms").opt("p95")} ms\n" +
+                    "lane p50 ${sum.getJSONObject("lane_ms").opt("p50")} ms (${sum.opt("lane_backend")})  ego lane ${sum.opt("ego_lane_frac")}\n" +
+                    "MODERATE at ${sum.opt("t_moderate_s")} s  SEVERE at ${sum.opt("t_severe_s")} s\n" +
+                    "battery ${sum.opt("battery_pct_per_min")} %/min  temp max ${sum.opt("battery_temp_max_c")} C\n" +
+                    "range=${runConfig.range} ttc=${runConfig.ttc}\n${dir.name}"
+                runOnUiThread { android.app.AlertDialog.Builder(this).setTitle("Run METRICS").setMessage(txt).setPositiveButton("OK", null).show() }
+            }
+        }.onFailure { Log.w("AdasProto", "summary.json: ${it.message}") }
+    }
+
     /** Installs the RunConfig depth/TTC stage on the pipeline (null stage = app RangeSizePrior + TtcEstimator only). */
     private fun applyDepthTtc() {
         val pipe = pipeline ?: return
@@ -1704,6 +1726,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         cameraProvider?.unbindAll()
         pcReceiver?.stop(); pcReceiver = null
         streamSender?.stop(); streamSender = null
+        runLogger?.let { writeRunSummary(it.dir) }
         runLogger?.close(); runLogger = null
         stopSensors()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
