@@ -83,7 +83,12 @@ def run_seq(seq, methods, kfp, tcfg, priors, cues, v10):
                                     (
                                         k,
                                         float(c[0]),
-                                        max(float(c[1]) * sp["sigma_scale"], floor),
+                                        float(
+                                            np.hypot(
+                                                float(c[1]) * sp["sigma_scale"],
+                                                sp.get("sigma_floor", floor),
+                                            )
+                                        ),
                                         dt,
                                     )
                                 )
@@ -166,6 +171,37 @@ def ttc_bins(tab, tcfg, edges=(0, 3, 6, 20)):
     return out
 
 
+def sf15_seen_frames(cfg, margin=10):
+    """(seq, frame) of tracking frames within +-margin of a frame that is a near-duplicate of a KITTI SF2015 TRAINING
+    scene (K-160 or K-40) - frames a KITTI-fine-tuned dense model may have seen (sensitivity analysis)."""
+    import importlib.util as iu
+
+    from dtt.config import latest_run
+    from dtt.split import dhash
+
+    ov = latest_run(cfg, "sf15_overlap")
+    z = np.load(ov / "tracking_dhash.npz")
+    sf = root() / cfg["v10"]["sf15_dir"] / "training" / "image_2"
+    sh = np.stack(
+        [dhash(sf / f"{i:06d}_{t}.png") for i in range(200) for t in (10, 11)]
+    )
+    sp = iu.spec_from_file_location(
+        "o76", PROJECT_DIR / "scripts" / "76_sf15_overlap.py"
+    )
+    o76 = iu.module_from_spec(sp)
+    sp.loader.exec_module(o76)
+    hits = {
+        (str(z["seq"][j]), int(z["frame"][j]))
+        for _, j, _ in o76.cross_pairs(sh, z["hash"], cfg["v10"]["dhash_max_dist"])
+    }
+    return {(s, f + d) for s, f in hits for d in range(-margin, margin + 1)}
+
+
+def drop_frames(tabs, frames):
+    key = lambda t: list(zip(t.seq.astype(str), t.frame.astype(int)))  # noqa: E731
+    return {m: t[[k not in frames for k in key(t)]] for m, t in tabs.items()}
+
+
 def evaluate(tabs, cfg, hours, ref="EKF-h"):
     tcfg, kfp = cfg["ttc"], cfg["v8"]["kf"]
     res = {
@@ -201,10 +237,20 @@ def main():
         for c in cues:
             methods[f"{c}-raw"] = dict(kind="cue_raw", cue=c)
             for sc in v10["cue"]["sigma_scale_grid"]:
-                for gaps in ([1], [1, 2]):
-                    methods[f"OX-{c}_s{sc}_k{''.join(map(str, gaps))}"] = dict(
-                        kind="multi", p=ekf_p, cue=c, sigma_scale=sc, gaps=gaps
-                    )
+                for fl in v10["cue"][
+                    "sigma_floor_grid"
+                ]:  # per-object systematic error, added in quadrature
+                    for gaps in ([1], [1, 2]):
+                        methods[f"OX-{c}_s{sc}_f{fl}_k{''.join(map(str, gaps))}"] = (
+                            dict(
+                                kind="multi",
+                                p=ekf_p,
+                                cue=c,
+                                sigma_scale=sc,
+                                sigma_floor=fl,
+                                gaps=gaps,
+                            )
+                        )
         tabs, hours = build(cfg, kfp["dev_sequences"], methods, cues)
         res = evaluate(tabs, cfg, hours)
         ref = res["EKF-h"]["hyst"]
@@ -268,11 +314,25 @@ def main():
         methods[name] = dict(sp, kind="multi", p=ekf_p)
     tabs, hours = build(cfg, kfp["eval_sequences"], methods, cues)
     res = evaluate(tabs, cfg, hours)
+    seen = sf15_seen_frames(cfg, proto.get("sensitivity_margin_frames", 10))
+    sub = drop_frames(tabs, seen)
+    sens = {
+        m: dict(
+            mid_mean=v8.metrics(t, cfg["ttc"], kfp, hours)["mid_mean"],
+            paired_mid_minus_EKF=v8.paired_mid(t, sub["EKF-h"], cfg)
+            if m not in ("EKF-h", "LS5")
+            else None,
+        )
+        for m, t in sub.items()
+    }
     run = out_dir(cfg, "ttc_v10_eval")
     write_json(
         run / "ttc_v10_eval.json",
         dict(
             results=res,
+            sensitivity_without_sf15_seen_frames=dict(
+                n_frames_dropped=len(seen), results=sens
+            ),
             protocol=v10["protocol"],
             sequences=kfp["eval_sequences"],
             hours=hours,

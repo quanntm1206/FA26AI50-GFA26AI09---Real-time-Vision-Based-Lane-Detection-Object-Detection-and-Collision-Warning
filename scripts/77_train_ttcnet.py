@@ -109,7 +109,7 @@ def run_epochs(model, loader, epochs, lr, dev, val_fn, log):
     best = (math.inf, None, -1)
     for ep in range(epochs):
         model.train()
-        t0, tot = time.time(), 0.0
+        t0, tot, skipped = time.time(), 0.0, 0
         for a, b, y in loader:
             a, b, y = (
                 a.to(dev, non_blocking=True),
@@ -119,6 +119,9 @@ def run_epochs(model, loader, epochs, lr, dev, val_fn, log):
             with torch.autocast("cuda", dtype=torch.float16, enabled=dev == "cuda"):
                 out = model(a, b)
             loss = laplace_nll(out.float(), y)
+            if not torch.isfinite(loss):
+                skipped += 1
+                continue
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.step(opt)
@@ -127,7 +130,7 @@ def run_epochs(model, loader, epochs, lr, dev, val_fn, log):
             tot += float(loss.detach())
         v = val_fn()
         log.append(
-            dict(epoch=ep, train_nll=tot / len(loader), val_mid=v, sec=time.time() - t0)
+            dict(epoch=ep, train_nll=tot / max(len(loader) - skipped, 1), skipped_batches=skipped, val_mid=v, sec=time.time() - t0)
         )
         print(log[-1], flush=True)
         if v < best[0]:

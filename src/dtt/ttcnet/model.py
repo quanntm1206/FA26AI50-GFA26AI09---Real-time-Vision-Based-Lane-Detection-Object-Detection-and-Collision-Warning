@@ -4,6 +4,7 @@ level the two feature maps are fused as [a, b, a*b, b-a] -> 2x conv -> global av
 
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
 
 MEAN = (0.485, 0.456, 0.406)
 STD = (0.229, 0.224, 0.225)
@@ -42,13 +43,18 @@ class ScaleNet(nn.Module):
         n = a.shape[0]
         f = self.enc((torch.cat([a, b]) - self.mean) / self.std)
         pooled = []
-        for fl, fuse in zip(f, self.fuse):
-            fa, fb = fl[:n], fl[n:]
-            pooled.append(fuse(torch.cat([fa, fb, fa * fb, fb - fa], 1)).mean((2, 3)))
-        out = self.head(torch.cat(pooled, 1))
-        return torch.stack(
-            [out[:, 0] * 0.1, out[:, 1].clamp(-9.0, 2.0)], 1
-        )  # mu scaled: log tau is ~0.1
+        # fusion in fp32 on channel-normalised features: the raw product a*b overflowed fp16 (NaN BatchNorm stats)
+        with torch.autocast(device_type=a.device.type, enabled=False):
+            for fl, fuse in zip(f, self.fuse):
+                fl = F.normalize(fl.float(), dim=1)
+                fa, fb = fl[:n], fl[n:]
+                pooled.append(
+                    fuse(torch.cat([fa, fb, fa * fb, fb - fa], 1)).mean((2, 3))
+                )
+            out = self.head(torch.cat(pooled, 1))
+            return torch.stack(
+                [out[:, 0] * 0.1, out[:, 1].clamp(-7.0, 2.0)], 1
+            )  # mu scaled: log tau is ~0.1
 
 
 def laplace_nll(out, y):

@@ -311,6 +311,7 @@ v10:
   cue:
     sigma_floor: 0.004                 # min std of a log-tau measurement (net / dense)
     sigma_scale_grid: [0.5, 1.0, 2.0, 4.0]   # multiplies the cue std, chosen on dev
+    sigma_floor_grid: [0.004, 0.01, 0.02, 0.04]   # per-object systematic error added in quadrature, chosen on dev
     gate_nis: 9.0
     core_shrink: 0.15                  # dense cues: box core = box shrunk by this fraction per side
   export: {calib_n: 300, calib_methods: [MinMax, Percentile, Entropy], warmup: 20, runs: 300, g4_ms: 5.0, g5_dmid: 2.0}
