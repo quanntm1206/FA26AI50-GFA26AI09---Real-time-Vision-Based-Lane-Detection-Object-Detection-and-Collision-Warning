@@ -277,6 +277,7 @@ def main():
             len(picked) >= 2
         ):  # OX-MP: every chosen cue together, each with its own dev-chosen settings (analysis)
             mp = {
+                "LS5": methods["LS5"],
                 "EKF-h": methods["EKF-h"],
                 "OX-MP": dict(kind="multi", p=ekf_p, cues=picked),
             }
