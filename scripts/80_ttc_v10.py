@@ -76,22 +76,20 @@ def run_seq(seq, methods, kfp, tcfg, priors, cues, v10):
                         )
                     cl = []
                     if kind == "multi":
-                        for k in sp["gaps"]:
-                            c = cues[sp["cue"]].get((seq, int(r.frame), int(yid), k))
-                            if c and np.isfinite(c[0]) and np.isfinite(c[1]):
-                                cl.append(
-                                    (
-                                        k,
-                                        float(c[0]),
-                                        float(
-                                            np.hypot(
-                                                float(c[1]) * sp["sigma_scale"],
-                                                sp.get("sigma_floor", floor),
-                                            )
-                                        ),
-                                        dt,
-                                    )
+                        # one cue (cue, sigma_scale, sigma_floor, gaps) or several (OX-MP: list under "cues")
+                        for cs in sp.get("cues", [sp]):
+                            for k in cs["gaps"]:
+                                c = cues[cs["cue"]].get(
+                                    (seq, int(r.frame), int(yid), k)
                                 )
+                                if c and np.isfinite(c[0]) and np.isfinite(c[1]):
+                                    sd = float(
+                                        np.hypot(
+                                            float(c[1]) * cs["sigma_scale"],
+                                            cs.get("sigma_floor", floor),
+                                        )
+                                    )
+                                    cl.append((k, float(c[0]), sd, dt))
                         o = st[m].step(
                             t,
                             w,
@@ -274,6 +272,18 @@ def main():
                 else None,
                 run_dir=cue_dirs[c],
             )
+        picked = [dict(chosen[c]["spec"]) for c in cues if chosen[c]["method"]]
+        if (
+            len(picked) >= 2
+        ):  # OX-MP: every chosen cue together, each with its own dev-chosen settings (analysis)
+            mp = {
+                "EKF-h": methods["EKF-h"],
+                "OX-MP": dict(kind="multi", p=ekf_p, cues=picked),
+            }
+            tmp, _ = build(cfg, kfp["dev_sequences"], mp, cues)
+            r_mp = evaluate(tmp, cfg, hours)["OX-MP"]
+            res["OX-MP"] = r_mp
+            chosen["MP"] = dict(method="OX-MP", spec=dict(cues=picked))
         run = out_dir(cfg, "ttc_v10_dev")
         write_json(
             run / "ttc_v10_dev.json",
