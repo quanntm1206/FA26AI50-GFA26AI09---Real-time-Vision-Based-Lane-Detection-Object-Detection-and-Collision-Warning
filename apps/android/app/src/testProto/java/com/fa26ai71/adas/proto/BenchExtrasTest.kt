@@ -82,4 +82,10 @@ class BenchExtrasTest {
     fun badDetVariantRejected() {
         BenchExtras.parse(null, null, null, null, null, null, "yolo11n_tflite_544x960", null, null, "384x672_fp32", null)
     }
+
+    @Test
+    fun ddVariantAccepted() {
+        val e = BenchExtras.parse(null, null, null, null, null, null, "yolo11n_tflite_544x960", "gpu", null, "544x960_fp16_dd", "tuned")
+        assertEquals("544x960_fp16_dd", e.detVariant)
+    }
 }

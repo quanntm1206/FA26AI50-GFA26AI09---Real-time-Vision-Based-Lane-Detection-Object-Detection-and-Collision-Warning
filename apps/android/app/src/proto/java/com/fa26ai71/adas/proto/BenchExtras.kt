@@ -49,7 +49,7 @@ data class BenchExtras(
         const val DET_E5 = "yolo11n_tflite_544x960"
         const val LANE_DEFAULT = "clrnet800"
         const val LANE_E5 = "clrnet640"
-        private val VARIANT_RE = Regex("[0-9]{3}x[0-9]{3}_(fp16|int8)")
+        private val VARIANT_RE = Regex("[0-9]{3}x[0-9]{3}_(fp16|int8)(_dd)?")   // _dd = E5 run D-d (BDD + A73 fold A)
 
         fun parse(
             confRaw: String?,

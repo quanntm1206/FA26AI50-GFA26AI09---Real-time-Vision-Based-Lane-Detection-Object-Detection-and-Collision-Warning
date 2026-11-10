@@ -1,0 +1,65 @@
+{
+ "note": "model files for branch app/feat-phone-proto-20261110; download from Google Drive ADAS/data/packages/phone_proto_20261110/models/ and run scripts/phone/install_proto_models.py",
+ "files": {
+  "clrnet-r18-e5-640x256.onnx": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 47391836,
+   "sha256": "3822a9bb6e6cabac428284ac58366ce3bebd55946b91bf3c0c08798b74f6f198"
+  },
+  "clrnet-r18.int8.backbone_neck.onnx": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 13596685,
+   "sha256": "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203"
+  },
+  "marking_c16_ensemble.onnx": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 1479109,
+   "sha256": "eecaadc6d4343e3b84df5c5561fce765ed1e12a2de4886235c1b3a994c2999cf"
+  },
+  "vt_car_224.onnx": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 21803877,
+   "sha256": "4f2e7478d3d783605f3f475572016c708767a4e222793c468dc01ced44a9cfe4"
+  },
+  "vt_truck_224.onnx": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 21803903,
+   "sha256": "9d53ba6225beffd6c92ab1b9606ce9a5b20e2b63a3e3b91ca04bb3769f11df99"
+  },
+  "yolo11n_e5_544x960_float16.tflite": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 5397928,
+   "sha256": "a476d2fb7f3d2dfd4122b42ab7cc14390bcc876facdff3660857e2d07928eae1"
+  },
+  "yolo11n_e5_544x960_fp16.tflite": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 5397929,
+   "sha256": "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006"
+  },
+  "yolo11n_e5_544x960_fp16_dd.tflite": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 5397928,
+   "sha256": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f"
+  },
+  "yolov8s_a73_320.onnx": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 44634487,
+   "sha256": "f8841714700b8a98174186ee069e6fa14d58bf4607318f650af39dfeb82fd5e8"
+  },
+  "yolov8s_a73_320_int8conv.onnx": {
+   "asset_dir": "proto/assets/models",
+   "bytes": 11521405,
+   "sha256": "40ba462c8ec1027835368a7b0678b3f781f0c3e3d24a1ee34406a591c5e4d0d4"
+  },
+  "clrnet-r18.onnx": {
+   "asset_dir": "marking2/assets/models",
+   "bytes": 47391836,
+   "sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4"
+  },
+  "lane_detector.onnx": {
+   "asset_dir": "main/assets/models",
+   "bytes": 178080893,
+   "sha256": "d55f247525f3bb5b5aa184cb9861b36bbee04a2b64fbbe4bffe65ed5b9e1aab0"
+  }
+ }
+}

@@ -115,6 +115,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("thermal_policy", thermalPolicy).put("lane", if (laneOff) "off" else "on")
     }
     private var headless: HeadlessStream? = null
+
+    companion object {
+        /** Prototype default detector (branch app/feat-phone-proto-20261110): E5 yolo11n D-b 544x960 fp16, LiteRT GPU tuned —
+         *  the configuration chosen by phone_fps_protocol_v1 (passes G1 and phone/PC parity). "544x960_fp16_dd" = run D-d. */
+        const val PROTO_DET_VARIANT = "544x960_fp16"
+    }
     private var headlessDetector: TfliteYoloDetector? = null
     private var thermalMonitor: ThermalMonitor? = null
     private var powerManager: PowerManager? = null
@@ -1485,19 +1491,30 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         )
     }
 
-    /** E5 TFLite detector for a headless run; null keeps the deployed yolov8s ONNX. */
+    /**
+     * E5 TFLite detector. Headless runs follow their intent extras (`det_model` deployed keeps the yolov8s ONNX). The normal app on this
+     * prototype branch uses [PROTO_DET_VARIANT] on the GPU (phone_fps_protocol_v1 choice); if that model cannot be opened it logs the
+     * reason and falls back to the deployed yolov8s int8 320 ONNX (null).
+     */
     private fun openHeadlessDetector(): ObjectDetector? {
-        val h = headless ?: return null
-        if (h.detModel != BenchExtras.DET_E5) return null
-        val asset = TfliteYoloDetector.variantAsset(TfliteYoloDetector.readVariants(this), h.detVariant.ifEmpty { "544x960_fp16" })
-        val file = when (val m = ProtoOrt.materialize(assets, asset, File(filesDir, "models"), "tflite")) {
-            is ProtoOrt.Materialized.Ok -> m.file
-            is ProtoOrt.Materialized.Failed -> error("E5 detector: ${m.unavailable.reasonCode} ${m.unavailable.detail}")
+        val h = headless
+        if (h != null && h.detModel != BenchExtras.DET_E5) return null
+        val variant = h?.detVariant?.ifEmpty { null } ?: PROTO_DET_VARIANT
+        return try {
+            val asset = TfliteYoloDetector.variantAsset(TfliteYoloDetector.readVariants(this), variant)
+            val file = when (val m = ProtoOrt.materialize(assets, asset, File(filesDir, "models"), "tflite")) {
+                is ProtoOrt.Materialized.Ok -> m.file
+                is ProtoOrt.Materialized.Failed -> error("E5 detector: ${m.unavailable.reasonCode} ${m.unavailable.detail}")
+            }
+            TfliteYoloDetector(
+                file, classNames, useGpu = (h?.detBackend ?: "gpu") == "gpu", gpuTuned = (h?.gpuOpts ?: "tuned") == "tuned",
+                gpuCacheDir = File(filesDir, "gpu_cache"),
+            ).also { headlessDetector = it; modelSha = asset.expectedSha256 ?: modelSha }
+        } catch (t: Throwable) {
+            if (h != null) throw t
+            Log.w("AdasProto", "E5 detector $variant unavailable, using deployed yolov8s: ${t.message}")
+            null
         }
-        return TfliteYoloDetector(
-            file, classNames, useGpu = h.detBackend == "gpu", gpuTuned = h.gpuOpts == "tuned",
-            gpuCacheDir = File(filesDir, "gpu_cache"),
-        ).also { headlessDetector = it }
     }
 
     /** Plays the clip through the full pipeline for durationS, then writes headless.json + DONE in the run log dir and exits. */
