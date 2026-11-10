@@ -7,11 +7,14 @@ param(
     [string]$Configs = "544x960_fp16:gpu:on,deployed::on",
     [string]$Out = "D:/FA26AI71_d4/phone_e5/media",
     [string]$ClipName = "a73_130656_10min.mp4",
-    [ValidateSet("sync", "async")] [string]$LaneMode = "sync"   # phone_lane_fps_protocol_v1
+    [ValidateSet("sync", "async")] [string]$LaneMode = "sync",   # phone_lane_fps_protocol_v1
+    # app_test_protocol_v1: adb path and app package are parameters (defaults = the old hard-coded values)
+    [string]$Adb = $(if ($env:ADB) { $env:ADB } else { "E:/Android/Sdk/platform-tools/adb.exe" }),
+    [string]$Package = "com.fa26ai71.adasproto"
 )
 $ErrorActionPreference = "Stop"
-$adb = "E:/Android/Sdk/platform-tools/adb.exe"
-$pkg = "com.fa26ai71.adasproto"
+$adb = $Adb
+$pkg = $Package
 New-Item -ItemType Directory -Force $Out | Out-Null
 foreach ($cfg in ($Configs.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
     $v, $b, $lane = $cfg.Split(":")

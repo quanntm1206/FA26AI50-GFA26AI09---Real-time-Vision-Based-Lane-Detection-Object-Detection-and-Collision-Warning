@@ -35,11 +35,14 @@ param(
     [string]$Out = "D:/FA26AI71_d4/phone_e5/runs",
     [string]$Apk = "$PSScriptRoot/../../apps/android/app/build/outputs/apk/proto/debug/app-proto-debug.apk",
     [int]$Rounds = 3,
-    [int]$CooldownS = 60
+    [int]$CooldownS = 60,
+    # app_test_protocol_v1: adb path and app package are parameters (defaults = the old hard-coded values)
+    [string]$Adb = $(if ($env:ADB) { $env:ADB } else { "E:/Android/Sdk/platform-tools/adb.exe" }),
+    [string]$Package = "com.fa26ai71.adasproto"
 )
 $ErrorActionPreference = "Stop"
-$adb = "E:/Android/Sdk/platform-tools/adb.exe"
-$pkg = "com.fa26ai71.adasproto"
+$adb = $Adb
+$pkg = $Package
 $act = "$pkg/com.fa26ai71.adas.proto.BenchActivity"
 
 function Adb([string[]]$a) { $o = & $adb @a 2>&1; if ($LASTEXITCODE -ne 0) { throw "adb $($a -join ' '): $o" }; return $o }
