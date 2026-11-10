@@ -13,10 +13,17 @@ import torch
 
 class ScaleFlowPP:
     def __init__(
-        self, repo: Path, weights: Path, iters: int = 12, mixed_precision: bool = True
+        self,
+        repo: Path,
+        weights: Path,
+        iters: int = 12,
+        mixed_precision: bool = True,
+        arch: str = "scaleflowpp",
     ):
+        """arch: 'scaleflowpp' (ResScale_AB) or 'tpcv' (RAFT343used = TPCV / CSCV, CVPR 2023)."""
         repo = Path(repo)
         sys.path[:0] = [str(repo), str(repo / "core")]
+        from core.raft_cscv import RAFT343used  # noqa: E402
         from core.scale_flowpp import ResScale_AB  # noqa: E402
         from core.utils.utils import InputPadder  # noqa: E402
 
@@ -32,7 +39,9 @@ class ScaleFlowPP:
             dataset=None,
             model=str(weights),
         )
-        self.model = torch.nn.DataParallel(ResScale_AB(args))
+        self.model = torch.nn.DataParallel(
+            ResScale_AB(args) if arch == "scaleflowpp" else RAFT343used(args)
+        )
         sd = torch.load(str(weights), map_location="cuda", weights_only=False)
         self.missing = self.model.load_state_dict(sd, strict=False)
         self.model.cuda().eval()

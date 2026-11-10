@@ -42,10 +42,10 @@ def load_model(name, cfg):
         return VCNExpansion(
             tp / "expansion", tp / "expansion" / "weights" / w / f"{w}.pth"
         )
-    if name.startswith("p4") or name.startswith("oxp"):
+    if name.startswith(("p4", "p5", "oxp")):
         from dtt.expansion.scaleflow import ScaleFlowPP
 
-        return ScaleFlowPP(tp / "CSCV", Path(os.environ["DTT_SCALEFLOW_CKPT"]))
+        return ScaleFlowPP(tp / "CSCV", Path(os.environ["DTT_SCALEFLOW_CKPT"]), arch="tpcv" if "tpcv" in name else "scaleflowpp")
     raise ValueError(name)
 
 
