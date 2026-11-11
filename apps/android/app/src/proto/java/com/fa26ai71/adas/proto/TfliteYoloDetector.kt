@@ -29,6 +29,8 @@ class TfliteYoloDetector(
     /** GPU: allow fp16 compute, prefer sustained speed, cache the compiled program under [gpuCacheDir]. */
     gpuTuned: Boolean = false,
     gpuCacheDir: File? = null,
+    /** auto | opencl | gl (FpsConfig.gpuBackend). */
+    private val gpuBackend: String = "auto",
 ) : ObjectDetector, AutoCloseable {
     private val padColor = 114
     private val gpu: GpuDelegate?
@@ -43,26 +45,46 @@ class TfliteYoloDetector(
     private var pixels = IntArray(0)
     val backend: String
 
+    /** app_fps_protocol_v1 amendment 1: true when a forced [gpuBackend] could not be created and LiteRT's own choice was used. */
+    val gpuBackendFallback: Boolean
+
     init {
-        gpu = if (useGpu) {
+        fun gpuOptions(force: String): GpuDelegateFactory.Options {
+            val o = GpuDelegateFactory.Options()
             if (gpuTuned) {
-                val o = GpuDelegateFactory.Options()
-                    .setPrecisionLossAllowed(true)
+                o.setPrecisionLossAllowed(true)
                     .setInferencePreference(GpuDelegateFactory.Options.INFERENCE_PREFERENCE_SUSTAINED_SPEED)
                 if (gpuCacheDir != null) {
                     gpuCacheDir.mkdirs()
-                    o.setSerializationParams(gpuCacheDir.absolutePath, modelFile.name.substringBefore('.'))
+                    o.setSerializationParams(gpuCacheDir.absolutePath, modelFile.name.substringBefore('.') + if (force == "auto") "" else "-$force")
                 }
-                GpuDelegate(o)
-            } else {
-                GpuDelegate()
+            }
+            when (force) {
+                "opencl" -> o.setForceBackend(GpuDelegateFactory.Options.GpuBackend.OPENCL)
+                "gl" -> o.setForceBackend(GpuDelegateFactory.Options.GpuBackend.OPENGL)
+            }
+            return o
+        }
+        var g: GpuDelegate? = null
+        var fallback = false
+        val itp = if (useGpu) {
+            try {
+                g = GpuDelegate(gpuOptions(gpuBackend))
+                Interpreter(modelFile, Interpreter.Options().addDelegate(g))
+            } catch (t: Throwable) {
+                if (gpuBackend == "auto") throw t
+                android.util.Log.w("AdasProto", "GPU backend $gpuBackend unavailable, LiteRT auto: ${t.message}")
+                g?.close()
+                fallback = true
+                g = GpuDelegate(gpuOptions("auto"))
+                Interpreter(modelFile, Interpreter.Options().addDelegate(g))
             }
         } else {
-            null
+            Interpreter(modelFile, Interpreter.Options().setNumThreads(cpuThreads).setUseXNNPACK(true))
         }
-        val options = Interpreter.Options()
-        if (gpu != null) options.addDelegate(gpu) else options.setNumThreads(cpuThreads).setUseXNNPACK(true)
-        interpreter = Interpreter(modelFile, options)
+        gpu = g
+        gpuBackendFallback = fallback
+        interpreter = itp
         val inT = interpreter.getInputTensor(0)
         val outT = interpreter.getOutputTensor(0)
         require(inT.dataType() == DataType.FLOAT32 && outT.dataType() == DataType.FLOAT32) {

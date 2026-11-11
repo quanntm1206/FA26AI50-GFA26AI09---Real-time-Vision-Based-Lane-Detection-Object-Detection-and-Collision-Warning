@@ -129,6 +129,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val replayPace: String = "realtime",
         /** app_fps_protocol_v1 L2: on = convert a decoded frame only when inference will take it (ReplayGate), one-frame slot. */
         val replayPipeline: Boolean = false,
+        /** app_fps_protocol_v1 amendment 1: detector schedule, GPU backend, lane spacing override. */
+        val fps: FpsConfig = FpsConfig(),
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
@@ -140,6 +142,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("run_config", runConfig.toJson())
             .put("replay_pace", replayPace)
             .put("replay_pipeline", if (replayPipeline) "on" else "off")
+            .put("fps_config", fps.toJson())
     }
 
     private var headless: HeadlessStream? = null
@@ -1448,6 +1451,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         if (headless?.thermalPolicy == "uncapped" && lastDecision.action == ThermalAction.RUN) {
             lastDecision = ThermalDecision(ThermalAction.RUN, 0.0, lastDecision.laneEveryNth.coerceAtMost(3), "uncapped_${lastDecision.reason}")
         }
+        // app_fps_protocol_v1 amendment 1: fixed lane spacing (lane_every) replaces the policy's spacing; STOP / pause unchanged
+        val laneEvery = headless?.fps?.laneEvery ?: 0
+        if (laneEvery > 0 && lastDecision.action == ThermalAction.RUN) lastDecision = lastDecision.copy(laneEveryNth = laneEvery)
         val nowMs = SystemClock.elapsedRealtime()
         // 1 Hz (phone_lane_release_protocol_v1 energy log; was 2 s)
         if (mode != Mode.HOME && nowMs - lastThermalLogMs >= 1000L) {
@@ -1668,6 +1674,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun applyDepthTtc() {
         val pipe = pipeline ?: return
         val rc = runConfig
+        headless?.fps?.let { pipe.detMode = it.detSchedule; pipe.detEvery = it.detEvery }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })
@@ -1705,6 +1712,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 "off" -> false
                 else -> throw IllegalArgumentException("replay_pipeline $p")
             },
+            fps = FpsConfig.fromExtras(FpsConfig.KEYS.associateWith { i.getStringExtra(it) }),
         )
     }
 
@@ -1726,6 +1734,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             TfliteYoloDetector(
                 file, classNames, useGpu = (h?.detBackend ?: "gpu") == "gpu", gpuTuned = (h?.gpuOpts ?: "tuned") == "tuned",
                 gpuCacheDir = File(filesDir, "gpu_cache"),
+                gpuBackend = h?.fps?.gpuBackend ?: "auto",
             ).also { headlessDetector = it; modelSha = asset.expectedSha256 ?: modelSha }
         } catch (t: Throwable) {
             if (h != null) throw t
@@ -1760,6 +1769,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         .put("lane_backend", (clrnetRuntime as? UfldV2GpuLaneRuntime)?.backend ?: "ort_cpu")
                         .put("wall_s", (SystemClock.elapsedRealtime() - t0) / 1000.0)
                         .put("skipped_conversions", videoReplay?.skippedConversions ?: 0L)
+                        .put("gpu_backend_fallback", headlessDetector?.gpuBackendFallback ?: false)
                         .put("pipeline_replaced", pipelineReplaced.get())
                         .put("convert_ema_ms", videoReplay?.convertEmaMs?.takeIf { !it.isNaN() } ?: JSONObject.NULL).toString(2),
                 )

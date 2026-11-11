@@ -40,6 +40,8 @@ data class PipelineOutput(
     val laneSrcTNs: Long = -1L,
     /** Per-track range / TTC of the RunConfig depth stage (same order as [tracks]); empty when range and ttc are both app. */
     val depth: List<DepthTrack> = emptyList(),
+    /** False: detector skipped on this frame (app_fps_protocol_v1 amendment 1); tracks are SimpleTracker predictions. */
+    val detRan: Boolean = true,
 )
 
 /** One lane result: everything lane-derived comes from the same source frame [srcTNs]. */
@@ -76,6 +78,14 @@ class AdasPipeline(
     private var laneEventsOn: Boolean = true,
 ) {
     private val tracker = SimpleTracker()
+    /** app_fps_protocol_v1 amendment 1: detector schedule (DetSchedule.MODES) and the fixed interval of mode "fixed". */
+    @Volatile var detMode = "off"
+    @Volatile var detEvery = 1
+    private val carry = KeyframeCarry()
+    private var lastDetFrame = Long.MIN_VALUE / 2
+    private var prevLeadSeen = false
+    private var prevLeadTtcS: Double? = null
+    private var prevLeadRangeM: Double? = null
     private val leadHold = LeadHold()
     private val kf = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
     private val forward = ForwardAccel()
@@ -202,7 +212,9 @@ class AdasPipeline(
             setSimSpeed(demoSpeedKmh, tNs)
         }
         val t0 = System.nanoTime()
-        val det = yolo?.detect(bitmap)
+        val runDet = DetSchedule.run(frameIndex, lastDetFrame,
+            DetSchedule.interval(detMode, detEvery, prevLeadSeen, prevLeadTtcS, prevLeadRangeM))
+        val det = (if (runDet) yolo?.detect(bitmap) else null)
             ?: YoloResult(emptyList(), 0.0, LetterboxMeta(320, 1f, 0f, 0f, bitmap.width, bitmap.height))
         val fy = RangeSizePrior.fyForFrameWidth(bitmap.width, fyOverride)
         val ranged = det.boxes.map { box ->
@@ -214,7 +226,9 @@ class AdasPipeline(
             }
             Triple(box, est, !usable)
         }
-        var tracks = PerfStages.time("tracker") { tracker.update(ranged.map { it.first }) }.map { tr ->
+        // skipped detector: predicted boxes, range / TTC carried from the last real detection (never fed to the filters)
+        val carried = if (runDet) null else carry.apply(tracker.predict())
+        var tracks = carried?.first ?: PerfStages.time("tracker") { tracker.update(ranged.map { it.first }) }.map { tr ->
             val match = ranged.firstOrNull { it.first === tr.box ||
                 (it.first.classId == tr.box.classId &&
                     kotlin.math.abs(it.first.cx - tr.box.cx) < 1f) }
@@ -227,14 +241,14 @@ class AdasPipeline(
             }
         }
         val stage = depthStage
-        val depth = if (stage == null) emptyList() else PerfStages.time("depth_ttc") {
+        val depth = if (stage == null) emptyList() else carried?.second ?: PerfStages.time("depth_ttc") {
             stage.apply(
                 tracks.map { RangeInput(it.id, it.box.className, it.box.x1.toDouble(), it.box.y1.toDouble(), it.box.x2.toDouble(), it.box.y2.toDouble()) },
                 bitmap.width, bitmap.height, fy, videoMs?.let { it / 1000.0 } ?: (tNs / 1e9),
             )
         }
         val stageRange = stage != null && stage.rangeMode != "app"
-        if (stageRange) tracks = tracks.mapIndexed { i, tr -> tr.copy(rangeM = depth[i].rangeM, rangeSigmaM = null) }
+        if (stageRange && carried == null) tracks = tracks.mapIndexed { i, tr -> tr.copy(rangeM = depth[i].rangeM, rangeSigmaM = null) }
         var laneMs = 0.0
         var markMs = 0.0
         var laneEventsMs = 0.0
@@ -311,7 +325,7 @@ class AdasPipeline(
         var vtConf: Double? = null
         var vtMs = 0.0
         val voter = vtVoter
-        if (vehicleTypeOn && voter != null && lead != null && !lead.decorative) {
+        if (runDet && vehicleTypeOn && voter != null && lead != null && !lead.decorative) {
             val vt0 = System.nanoTime()
             val decision = voter.updateLead(
                 bitmap,
@@ -349,7 +363,7 @@ class AdasPipeline(
             )
             tracks = tracks.map { if (it.id == lead!!.id) lead!! else it }
         }
-        if (lead?.rangeM != null) {
+        if (runDet && lead?.rangeM != null) {
             rangeHist.addLast(RangeSample(tNs, lead.rangeM))
             while (rangeHist.size > 120) rangeHist.removeFirst()
         }
@@ -368,6 +382,13 @@ class AdasPipeline(
         } else {
             TtcEstimator.ttc(rangeHist.toList(), tNs)
         }
+        if (runDet) {
+            carry.remember(tracks, depth)
+            lastDetFrame = frameIndex
+        }
+        prevLeadSeen = lead != null
+        prevLeadTtcS = ttc
+        prevLeadRangeM = lead?.rangeM
         frameIndex++
         val totalMs = (System.nanoTime() - t0) / 1e6
         val src = when {
@@ -386,6 +407,7 @@ class AdasPipeline(
             laneSeq = laneSeq,
             laneSrcTNs = laneSrcTNs,
             depth = depth,
+            detRan = runDet,
         )
     }
 
@@ -480,6 +502,9 @@ class AdasPipeline(
         lastConsumedSeq = -1L
         lastLaneTNs = -1L
         tracker.clear()
+        carry.clear()
+        lastDetFrame = Long.MIN_VALUE / 2
+        prevLeadSeen = false; prevLeadTtcS = null; prevLeadRangeM = null
         leadHold.reset()
         depthStage?.reset()
         rangeHist.clear()

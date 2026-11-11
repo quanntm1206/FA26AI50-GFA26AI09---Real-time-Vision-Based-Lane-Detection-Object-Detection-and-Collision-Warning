@@ -1,0 +1,39 @@
+package com.fa26ai71.adas.proto
+
+import org.json.JSONObject
+
+/**
+ * app_fps_protocol_v1 amendment 1 headless extras. detSchedule: off | adaptive | fixed (DetSchedule); detEvery: interval of
+ * "fixed" (1..3); gpuBackend: auto | opencl | gl (GpuDelegateFactory.Options.setForceBackend; auto = LiteRT's choice);
+ * laneEvery: 0 = the thermal policy's lane spacing, else run the lane every N inferred frames (3, 5, 8).
+ */
+data class FpsConfig(
+    val detSchedule: String = "off",
+    val detEvery: Int = 1,
+    val gpuBackend: String = "auto",
+    val laneEvery: Int = 0,
+) {
+    fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
+        .put("gpu_backend", gpuBackend).put("lane_every", laneEvery)
+
+    companion object {
+        val BACKENDS = setOf("auto", "opencl", "gl")
+        val LANE_EVERY = setOf(0, 3, 5, 8)
+
+        fun fromExtras(extras: Map<String, String?>): FpsConfig {
+            fun str(k: String) = extras[k]?.trim()?.ifEmpty { null }
+            fun int(k: String) = str(k)?.let { requireNotNull(it.toIntOrNull()) { "$k not an integer: $it" } }
+            val sched = str("det_schedule") ?: "off"
+            require(sched in DetSchedule.MODES) { "det_schedule $sched" }
+            val every = int("det_every") ?: 1
+            require(every in 1..3) { "det_every $every" }
+            val backend = str("gpu_backend") ?: "auto"
+            require(backend in BACKENDS) { "gpu_backend $backend" }
+            val lane = int("lane_every") ?: 0
+            require(lane in LANE_EVERY) { "lane_every $lane" }
+            return FpsConfig(sched, every, backend, lane)
+        }
+
+        val KEYS = listOf("det_schedule", "det_every", "gpu_backend", "lane_every")
+    }
+}

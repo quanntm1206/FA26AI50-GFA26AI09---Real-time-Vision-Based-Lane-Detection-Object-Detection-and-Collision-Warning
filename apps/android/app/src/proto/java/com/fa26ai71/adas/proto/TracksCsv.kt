@@ -9,7 +9,7 @@ import com.fa26ai71.adas.proto.depth.warningLevel
  * exact values the phone used.
  */
 object TracksCsv {
-    const val HEADER = "t_ns,frame_id,video_ms,track_id,cls,conf,x1,y1,x2,y2,range_m,v2m_m,ttc_s,level,is_lead,fuc_status"
+    const val HEADER = "t_ns,frame_id,video_ms,track_id,cls,conf,x1,y1,x2,y2,range_m,v2m_m,ttc_s,level,is_lead,fuc_status,predicted"
     /** App TTC (TtcEstimator) levels: dtt.ttc.warning_level thresholds of the protocol. */
     const val WARN_S = 2.7
     const val CRITICAL_S = 1.5
@@ -27,7 +27,7 @@ object TracksCsv {
         val b = tr.box
         return listOf(
             tNs, frameId, videoMs ?: "", tr.id, b.className, b.score, b.x1, b.y1, b.x2, b.y2,
-            tr.rangeM ?: "", d?.v2mM ?: "", ttc ?: "", level, if (isLead) 1 else 0, d?.fucStatus ?: "",
+            tr.rangeM ?: "", d?.v2mM ?: "", ttc ?: "", level, if (isLead) 1 else 0, d?.fucStatus ?: "", if (tr.predicted) 1 else 0,
         ).joinToString(",")
     }
 }
