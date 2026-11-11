@@ -23,6 +23,16 @@ object DetSchedule {
     }
 
     fun run(frameIdx: Long, lastDetIdx: Long, interval: Int): Boolean = frameIdx - lastDetIdx >= interval
+
+    /**
+     * Amendment 1b (KITTI frame-rate sweep 2026-11-12: 5 Hz keeps FCW, 3.3 Hz gives no TTC because EKF-h drops a track after
+     * max_gap_s 0.25 s): with a lead, run the detector now when waiting one more frame would leave more than [MAX_LEAD_GAP_S]
+     * between real detections. tS / lastDetS / frameDtS in seconds (video time when replaying).
+     */
+    const val MAX_LEAD_GAP_S = 0.2
+
+    fun leadGapForces(leadSeen: Boolean, tS: Double, lastDetS: Double, frameDtS: Double): Boolean =
+        leadSeen && tS + frameDtS - lastDetS > MAX_LEAD_GAP_S
 }
 
 /**

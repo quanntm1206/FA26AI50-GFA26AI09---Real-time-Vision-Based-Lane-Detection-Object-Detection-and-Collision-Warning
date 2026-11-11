@@ -37,6 +37,16 @@ class DetScheduleTest {
     }
 
     @Test
+    fun leadGapForcesADetectionBeforeTheEkfGapIsReached() {
+        // EKF-h drops a track after max_gap_s 0.25 s (KITTI sweep: 3.3 Hz -> no TTC at all); with a lead the next frame must not
+        // land more than MAX_LEAD_GAP_S = 0.2 s after the last detection
+        assertEquals(0.2, DetSchedule.MAX_LEAD_GAP_S, 0.0)
+        assertFalse(DetSchedule.leadGapForces(leadSeen = true, tS = 10.10, lastDetS = 10.0, frameDtS = 0.08))   // 0.18 s at the next frame
+        assertTrue(DetSchedule.leadGapForces(leadSeen = true, tS = 10.13, lastDetS = 10.0, frameDtS = 0.08))    // 0.21 s
+        assertFalse(DetSchedule.leadGapForces(leadSeen = false, tS = 11.0, lastDetS = 10.0, frameDtS = 0.08))  // no lead: no TTC to keep
+    }
+
+    @Test
     fun predictedFramesCarryRangeAndTtcOfTheLastDetection() {
         val carry = KeyframeCarry()
         val real = Track(4, DetBox(10f, 10f, 50f, 50f, 0.9f, 2, "car"), 0, 3, rangeM = 21.5, rangeSigmaM = 1.0)

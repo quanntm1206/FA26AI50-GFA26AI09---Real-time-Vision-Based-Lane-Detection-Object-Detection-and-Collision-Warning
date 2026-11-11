@@ -172,5 +172,43 @@
   "default_change": "a winner passing every gate becomes the app default in a separate commit citing this amendment (user 2026-11-12)",
   "extra_round": "if T10 or T15 fail after all variants: one more round (user 2026-11-12) choosing from YOLO11n raw-head export, student lane 640x256 retrain, detector 448x800 distill / 30 epochs, lane every 5-8 with speed propagation; each as amendment 2 before its runs",
   "spikes": "LiteRT 2.x CompiledModel (go: >= 15 % faster on one model and detector parity D >= 0.95) and HTP lane via onnxruntime QNN EP (go: HTP init without fallback, p50 <= 40 ms, app-path VAL F1 int8 >= 0.755368); time box ~2-3 h each; no-go recorded with the exact error"
+ },
+ "amendment_1b": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any F7 / F8 / F9 / F10 run (campaign stopped during the spikes, no main run existed)",
+  "kitti_frame_rate_sweep_result": {
+   "file": "docs/reports/app/kitti_fps_sweep_v1.json",
+   "10_hz": {
+    "fcw_f1": 0.521,
+    "fa_per_min": 2.92,
+    "ttc_mae_s": 0.6,
+    "first_warning_delay_median_s": 0.0,
+    "p90_s": 0.13,
+    "missed": "2/10"
+   },
+   "5_hz": {
+    "fcw_f1": 0.581,
+    "dF1_ci95_vs_10hz": [
+     -0.045,
+     0.152
+    ],
+    "fa_per_min": 1.17,
+    "ttc_mae_s": 0.63,
+    "first_warning_delay_median_s": 0.0,
+    "p90_s": 0.2,
+    "missed": "0/9"
+   },
+   "3.3_hz": {
+    "fcw_f1": 0.0,
+    "dF1_ci95_vs_10hz": [
+     -0.658,
+     -0.297
+    ],
+    "ttc": "none: EKF-h drops a track after max_gap_s 0.25 s"
+   },
+   "minimum_rate": "5 Hz (stride 2) passes the min_rate_rule; 3.3 Hz fails"
+  },
+  "scheduler_rule_added": "det_schedule adaptive also runs the detector when a lead is seen and the next frame would land more than 0.2 s after the last real detection (DetSchedule.leadGapForces, MAX_LEAD_GAP_S 0.2 < EKF-h max_gap_s 0.25); F8 (fixed every 3rd frame) keeps no such guard and is expected to lose TTC when the frame rate is below ~15 Hz - it stays as the control",
+  "det_rate_gate": "with a lead in the corridor, real detections every <= 0.2 s; reported per run as the share of lead frames whose last real detection is <= 0.25 s old"
  }
 }

@@ -83,6 +83,8 @@ class AdasPipeline(
     @Volatile var detEvery = 1
     private val carry = KeyframeCarry()
     private var lastDetFrame = Long.MIN_VALUE / 2
+    private var lastDetS = Double.NEGATIVE_INFINITY
+    private var prevFrameS = Double.NaN
     private var prevLeadSeen = false
     private var prevLeadTtcS: Double? = null
     private var prevLeadRangeM: Double? = null
@@ -212,8 +214,12 @@ class AdasPipeline(
             setSimSpeed(demoSpeedKmh, tNs)
         }
         val t0 = System.nanoTime()
+        val tS = videoMs?.let { it / 1000.0 } ?: (tNs / 1e9)
+        val frameDtS = if (prevFrameS.isNaN()) 0.0 else (tS - prevFrameS).coerceIn(0.0, 1.0)
+        prevFrameS = tS
         val runDet = DetSchedule.run(frameIndex, lastDetFrame,
-            DetSchedule.interval(detMode, detEvery, prevLeadSeen, prevLeadTtcS, prevLeadRangeM))
+            DetSchedule.interval(detMode, detEvery, prevLeadSeen, prevLeadTtcS, prevLeadRangeM)) ||
+            (detMode == "adaptive" && DetSchedule.leadGapForces(prevLeadSeen, tS, lastDetS, frameDtS))
         val det = (if (runDet) yolo?.detect(bitmap) else null)
             ?: YoloResult(emptyList(), 0.0, LetterboxMeta(320, 1f, 0f, 0f, bitmap.width, bitmap.height))
         val fy = RangeSizePrior.fyForFrameWidth(bitmap.width, fyOverride)
@@ -385,6 +391,7 @@ class AdasPipeline(
         if (runDet) {
             carry.remember(tracks, depth)
             lastDetFrame = frameIndex
+            lastDetS = tS
         }
         prevLeadSeen = lead != null
         prevLeadTtcS = ttc
@@ -504,6 +511,7 @@ class AdasPipeline(
         tracker.clear()
         carry.clear()
         lastDetFrame = Long.MIN_VALUE / 2
+        lastDetS = Double.NEGATIVE_INFINITY; prevFrameS = Double.NaN
         prevLeadSeen = false; prevLeadTtcS = null; prevLeadRangeM = null
         leadHold.reset()
         depthStage?.reset()
