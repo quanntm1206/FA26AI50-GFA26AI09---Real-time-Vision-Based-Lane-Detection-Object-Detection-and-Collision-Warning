@@ -24,6 +24,8 @@ param(
     [int]$CoolMaxMin = 45,
     [int]$MaxAttempts = 4,
     [int]$Rounds = 3,                           # P: rounds per variant
+    [string]$FpsLane = "",                      # P: lane model replacing the student in F2-F10 (amendment 1 lane_rule), e.g. clrnet800_rfs
+    [hashtable]$FpsOverride = @{},              # P: extra keys for F2-F10 (e.g. @{ gpu_backend = "opencl" } once F9 decides)
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
 )
 $ErrorActionPreference = "Stop"
@@ -97,7 +99,7 @@ function Run-One([string]$label, [string]$clip, [hashtable]$es, [int]$durationS,
         $before = (Sh "ls $logRoot") -join " "
         $extra = @("--es", "video", "clips/$clip", "--ei", "duration_s", "$durationS")
         foreach ($k in $es.Keys) { $extra += @("--es", $k, $es[$k]) }
-        Sh "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard" | Out-Null
+        Sh "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; logcat -c" | Out-Null
         Write-Output "RUN $label attempt $att $cs battery=$($b0.level)% usb=$($b0.usb) $(Get-Date -Format HH:mm:ss)"
         A (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null
         $t0 = Get-Date; $new = $null
@@ -108,7 +110,11 @@ function Run-One([string]$label, [string]$clip, [hashtable]$es, [int]$durationS,
         }
         $b1 = Batt
         $tmp = "$dst.attempt$att"
-        if ($new) { New-Item -ItemType Directory -Force $tmp | Out-Null; A @("pull", "$logRoot/$($new.Trim())/.", $tmp) | Out-Null }
+        if ($new) {
+            New-Item -ItemType Directory -Force $tmp | Out-Null; A @("pull", "$logRoot/$($new.Trim())/.", $tmp) | Out-Null
+            # amendment 1: GPU delegate init lines (backend, delegated node count) of this run
+            Sh "logcat -d -s tflite" | Set-Content (Join-Path $tmp "logcat_tflite.txt") -Encoding utf8NoBOM
+        }
         A @("shell", "am", "force-stop", $pkg) | Out-Null
         if ($new) {
             @("when,level,status,usb_powered,ac_powered,temp_c", "start,$($b0.level),$($b0.status),$($b0.usb),$($b0.ac),$($b0.temp)",
@@ -184,7 +190,14 @@ switch ($Group) {
                   F2 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app" }; F2U = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "uncapped" }
                   F3 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app"; replay_pipeline = "on" }
                   F4 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on" }
-                  F4F = @{ lane_model = "ufldv2s800_gpu_fp32"; thermal_policy = "app_v8"; replay_pipeline = "on" } }
+                  F4F = @{ lane_model = "ufldv2s800_gpu_fp32"; thermal_policy = "app_v8"; replay_pipeline = "on" }
+                  # amendment 1 (lane model of F2-F10 per its lane_rule: -FpsLane replaces ufldv2s800_gpu when the student fails G1)
+                  F7 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "adaptive" }
+                  F8 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "fixed"; det_every = "3" }
+                  F9 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "adaptive"; gpu_backend = "opencl" }
+                  F10 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "5" } }
+        if ($FpsLane) { foreach ($k in @($fps.Keys)) { if ($k -ne "F0" -and $k -ne "F1" -and $fps[$k].lane_model -like "ufldv2s800_gpu*") { $fps[$k].lane_model = $FpsLane } } }
+        foreach ($k in @($fps.Keys)) { foreach ($kv in $FpsOverride.Keys) { if ($k -ne "F0" -and $k -ne "F1") { $fps[$k][$kv] = $FpsOverride[$kv] } } }
         $vs = @(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
         foreach ($v in $vs) { if (-not $fps.ContainsKey($v)) { throw "unknown P variant $v" } }
         for ($r = 1; $r -le $Rounds; $r++) {

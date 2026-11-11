@@ -31,30 +31,84 @@
   "L8_native_preprocess": "libyuv / CameraX RGBA_8888 conversion into a direct buffer; only if L2 leaves conversion on the critical path"
  },
  "variants": {
-  "F0": {"desc": "baseline = app_test v1 Q1 config", "lane_model": "clrnet800_rfs", "det_variant": "544x960_fp16", "thermal_policy": "app", "replay_pipeline": "off"},
-  "F1": {"desc": "F0 uncapped (ceiling, report only)", "thermal_policy": "uncapped"},
-  "F2": {"desc": "student lane", "lane_model": "ufldv2s800_gpu", "det_variant": "544x960_fp16", "thermal_policy": "app", "replay_pipeline": "off"},
-  "F3": {"desc": "F2 + replay pipeline", "replay_pipeline": "on"},
-  "F4": {"desc": "F3 + thermal v8", "thermal_policy": "app_v8"},
-  "F5": {"desc": "F4 + detector 448x800 fine-tuned (only if it passes fps_G1 and parity A/C/D)", "det_variant": "448x800_ft_fp16"},
-  "F6": {"desc": "best of F4/F5 + lane_every_nth 5 (only if lane gates hold)", "lane_every_nth": "5"},
+  "F0": {
+   "desc": "baseline = app_test v1 Q1 config",
+   "lane_model": "clrnet800_rfs",
+   "det_variant": "544x960_fp16",
+   "thermal_policy": "app",
+   "replay_pipeline": "off"
+  },
+  "F1": {
+   "desc": "F0 uncapped (ceiling, report only)",
+   "thermal_policy": "uncapped"
+  },
+  "F2": {
+   "desc": "student lane",
+   "lane_model": "ufldv2s800_gpu",
+   "det_variant": "544x960_fp16",
+   "thermal_policy": "app",
+   "replay_pipeline": "off"
+  },
+  "F3": {
+   "desc": "F2 + replay pipeline",
+   "replay_pipeline": "on"
+  },
+  "F4": {
+   "desc": "F3 + thermal v8",
+   "thermal_policy": "app_v8"
+  },
+  "F5": {
+   "desc": "F4 + detector 448x800 fine-tuned (only if it passes fps_G1 and parity A/C/D)",
+   "det_variant": "448x800_ft_fp16"
+  },
+  "F6": {
+   "desc": "best of F4/F5 + lane_every_nth 5 (only if lane gates hold)",
+   "lane_every_nth": "5"
+  },
   "uncapped_ceiling_runs": "F1 plus F2 uncapped, 1 run each, report only"
  },
  "gates": {
-  "detector_fps_G1": {"source": "docs/reports/e5/phone_fps_protocol_v1.json accuracy.G1", "text": "BDD val mAP50 (7 classes) >= 0.5673", "applies_to": "every detector variant; the fine-tuned 448x800 is scored with e5.val_hw at 448x800 on all 10,000 val images"},
-  "detector_parity_A_C_D": {"source": "docs/reports/e5/phone_bench_protocol_v1.json gates A_map, C_operating_point, D_box_match", "text": "|mAP50 phone - PC replica| <= 0.01; P and R at conf 0.30 differ <= 0.02; >= 0.95 of replica boxes matched (IoU >= 0.5, same class)", "applies_to": "any new detector file or backend"},
-  "lane_G2prime": {"source": "phone_lane_ufld_student_protocol_v1.json (branch lane/exp-ufld-student-gpu) G2prime", "text": "CULane VAL F1 (app path) >= 0.755368", "applies_to": "every lane model / precision; ufldv2s800_student_float16 already 0.7687 (app_val_fp16.json)"},
+  "detector_fps_G1": {
+   "source": "docs/reports/e5/phone_fps_protocol_v1.json accuracy.G1",
+   "text": "BDD val mAP50 (7 classes) >= 0.5673",
+   "applies_to": "every detector variant; the fine-tuned 448x800 is scored with e5.val_hw at 448x800 on all 10,000 val images"
+  },
+  "detector_parity_A_C_D": {
+   "source": "docs/reports/e5/phone_bench_protocol_v1.json gates A_map, C_operating_point, D_box_match",
+   "text": "|mAP50 phone - PC replica| <= 0.01; P and R at conf 0.30 differ <= 0.02; >= 0.95 of replica boxes matched (IoU >= 0.5, same class)",
+   "applies_to": "any new detector file or backend"
+  },
+  "lane_G2prime": {
+   "source": "phone_lane_ufld_student_protocol_v1.json (branch lane/exp-ufld-student-gpu) G2prime",
+   "text": "CULane VAL F1 (app path) >= 0.755368",
+   "applies_to": "every lane model / precision; ufldv2s800_student_float16 already 0.7687 (app_val_fp16.json)"
+  },
   "lane_G1_tolerant": {
    "source": "phone_lane_ufld_student_protocol_v1.json G1, amended here (user 2026-11-11)",
    "text": ">= 0.95 of the 300 culane_val330 images match the PC replica, where an image matches when (a) the number of lanes is equal, (b) every phone lane is paired with a replica lane (Hungarian on mean |dx| over shared rows) with mean |dx| <= 5 px at the 1640x590 output scale, and (c) the paired lanes' valid-row counts differ by <= 2 row anchors",
    "why": "app_test_protocol_v1 group D: the student fails the strict G1 (0.9033) only by lane length (end rows switch on/off with fp16 on the GPU delegate); same lane count and mean |dx| < 2 px. The tolerant rule still fails a lost, added or shifted lane",
    "also_reported": "the strict G1 (all_lanes_match_rate) for every lane run, and the strict G1 with lane_precision=fp32"
   },
-  "lane_G3": {"source": "phone_lane_ufld_student_protocol_v1.json G3 (threshold set 2026-11-05)", "text": "lane events vs the CLRNet reference on the A73 clip: event match rate (+-500 ms) >= 0.90 and 0 VIOLATION events lost"},
-  "lane_G5": {"source": "phone_lane_ufld_student_protocol_v1.json amendment 2026-11-05", "text": "a run counts only when lane_backend == gpu"},
-  "release_R1": {"source": "docs/reports/lane/phone_lane_release_protocol_v1.json gates.R1_not_worse_than_exp_v4", "text": "mean FPS minutes 5-20 >= 3.31 and mean lane results/s minutes 5-20 >= 1.16"},
-  "safety_L3": {"source": "docs/reports/lane/phone_lane_release_protocol_v1.json gates.L3_safety", "text": "every run: no CRITICAL, battery < 45 C, full 1200 s, >= 1 inferred frame every minute"},
-  "fcw_kitti": {"source": "app_test_protocol_v2 eval split + scripts/phone/kitti_replay_score.py", "text": "winner config replayed on the 8 v2 eval sequences: CI95 (paired bootstrap by sequence, 2000, seed 17) of dF1 FCW vs V0 not entirely < 0 and of dTTC MAE not entirely > 0"}
+  "lane_G3": {
+   "source": "phone_lane_ufld_student_protocol_v1.json G3 (threshold set 2026-11-05)",
+   "text": "lane events vs the CLRNet reference on the A73 clip: event match rate (+-500 ms) >= 0.90 and 0 VIOLATION events lost"
+  },
+  "lane_G5": {
+   "source": "phone_lane_ufld_student_protocol_v1.json amendment 2026-11-05",
+   "text": "a run counts only when lane_backend == gpu"
+  },
+  "release_R1": {
+   "source": "docs/reports/lane/phone_lane_release_protocol_v1.json gates.R1_not_worse_than_exp_v4",
+   "text": "mean FPS minutes 5-20 >= 3.31 and mean lane results/s minutes 5-20 >= 1.16"
+  },
+  "safety_L3": {
+   "source": "docs/reports/lane/phone_lane_release_protocol_v1.json gates.L3_safety",
+   "text": "every run: no CRITICAL, battery < 45 C, full 1200 s, >= 1 inferred frame every minute"
+  },
+  "fcw_kitti": {
+   "source": "app_test_protocol_v2 eval split + scripts/phone/kitti_replay_score.py",
+   "text": "winner config replayed on the 8 v2 eval sequences: CI95 (paired bootstrap by sequence, 2000, seed 17) of dF1 FCW vs V0 not entirely < 0 and of dTTC MAE not entirely > 0"
+  }
  },
  "targets": {
   "T10": "fps_5_20min mean of 3 valid runs >= 10",
@@ -88,5 +142,35 @@
   "no BDD100K test, CULane test or sealed / embargo set",
   "no change of src/adas_baselines/contracts.py, pipeline.py, protocol/*.json, contracts/*",
   "push only app/exp-test-20261110, no force, never main"
- ]
+ ],
+ "amendment_1": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any amendment-1 run (this commit precedes them)",
+  "why": "user decisions 2026-11-12 (plan .claude/plans/abundant-giggling-puffin.md, local) after 3 research reports (local reports/): FCW needs >= 10 Hz TTC updates (NHTSA NCAP alert TTC >= 2.0-2.4 s, app warns at 2.7 s); detector keyframes + tracker keep per-frame accuracy",
+  "results_before_amendment": {
+   "F5_detector_448x800": "dropped: pilot fine-tune 10 epochs at imgsz 800 -> BDD val mAP50 (7 cls, 448x800) 0.5427 < 0.560 pilot threshold and < 0.5673 gate (export without fine-tune 0.5441); D:/FA26AI71_d4/out/E5_ft800/D-b_ft800_e10/result.json",
+   "student_G1_tolerant": "group D outputs: strict 0.9033, tolerant 0.9433 < 0.95 (13 images mean |dx| > 5 px on one lane, 4 row-count); the deviation is lateral, not lane length (scripts/phone/lane_g1_tolerant.py)"
+  },
+  "kitti_frame_rate_sweep": {
+   "clips": "kitti_replay_prepare.py --stride 2 / 3 (5 / 3.33 Hz, pts k*N/10 s), E:/adastest_data/kitti_replay_s2, _s3",
+   "variant": "V0 (range v2m, ttc ekf_h, lead app), det_schedule off, 16 sequences, replay_pace every_frame, as v1 group B",
+   "metrics": "kitti_replay_score.py: FCW F1 / P / R / false per min, TTC MAE, fcw.first_warning_delay (median, p90, missed)",
+   "min_rate_rule": "the lowest rate (largest stride) whose paired-bootstrap CI95 of dF1 FCW vs 10 Hz is not entirely < 0 and whose median first_warning_delay rises <= 0.2 s; that rate is the minimum det_rate a variant must keep (minutes 5-20 mean)"
+  },
+  "new_variants": {
+   "F7": "F4 + det_schedule adaptive (every 3rd frame without lead, every 2nd with a lead in the corridor, every frame when lead TTC <= 4.0 s or range <= 15 m)",
+   "F8": "F4 + det_schedule fixed, det_every 3 (control of F7)",
+   "F9": "best of F4 / F7 + gpu_backend opencl",
+   "F10": "best so far + lane_every 5"
+  },
+  "lane_rule": "student (GPU) is the lane of F2-F10 only if ufldv2s800_gpu_fp32 (or the LiteRT 2.x fp16/fp32-accumulate spike) passes lane G1 tolerant; otherwise F2-F10 run with clrnet800_rfs and the student variants are reported as not passing the gate (user 2026-11-12)",
+  "rates": {
+   "warn_rate": "processed frames per s (metrics.csv rows, minutes 5-20) = FPS of warning / HUD updates; T10 / T15 use it",
+   "det_rate": "frames with det_ms > 0 per s; must stay >= the KITTI minimum rate"
+  },
+  "variant_gate_added": "det_rate (minutes 5-20 mean) >= KITTI minimum rate; fcw_kitti for the winner replayed with its det_schedule",
+  "default_change": "a winner passing every gate becomes the app default in a separate commit citing this amendment (user 2026-11-12)",
+  "extra_round": "if T10 or T15 fail after all variants: one more round (user 2026-11-12) choosing from YOLO11n raw-head export, student lane 640x256 retrain, detector 448x800 distill / 30 epochs, lane every 5-8 with speed propagation; each as amendment 2 before its runs",
+  "spikes": "LiteRT 2.x CompiledModel (go: >= 15 % faster on one model and detector parity D >= 0.95) and HTP lane via onnxruntime QNN EP (go: HTP init without fallback, p50 <= 40 ms, app-path VAL F1 int8 >= 0.755368); time box ~2-3 h each; no-go recorded with the exact error"
+ }
 }

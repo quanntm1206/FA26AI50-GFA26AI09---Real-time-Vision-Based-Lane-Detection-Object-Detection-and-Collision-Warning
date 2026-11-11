@@ -48,6 +48,29 @@ def thermal_times(d: Path, rj: dict):
     return mod, sev
 
 
+def pc_metrics(d: Path) -> dict:
+    """From metrics.csv (app_fps_protocol_v1 amendment 1): processed frames / s in minutes 0-5 and 5-20 (warn_rate), frames with a
+    real detection / s in 5-20 (det_rate), detector p50 over real detections only, and the L3 checks frame span + minutes with frames."""
+    import csv
+    p = d / "metrics.csv"
+    if not p.is_file():
+        return {}
+    with p.open(newline="") as fh:
+        rows = [(int(r["t_ns"]), float(r["det_ms"] or 0)) for r in csv.DictReader(fh)]
+    if not rows:
+        return {}
+    t0 = rows[0][0]
+    ts = [(t - t0) / 1e9 for t, _ in rows]
+    win = lambda a, b: [i for i, x in enumerate(ts) if a <= x < b]  # noqa: E731
+    w05, w520 = win(0, 300), win(300, 1200)
+    dets = sorted(rows[i][1] for i in range(len(rows)) if rows[i][1] > 0)
+    return {"fps_0_5min": len(w05) / 300.0 if ts[-1] >= 300 else None,
+            "warn_rate_5_20min": len(w520) / 900.0 if ts[-1] >= 1200 * 0.99 else None,
+            "det_rate_5_20min": sum(1 for i in w520 if rows[i][1] > 0) / 900.0 if ts[-1] >= 1200 * 0.99 else None,
+            "det_real_p50": dets[len(dets) // 2] if dets else None,
+            "span_s": ts[-1], "minutes_with_frames": len({int(x // 60) for x in ts})}
+
+
 def run_record(d: Path) -> dict:
     rj, head, summ = load(d / "run.json") or {}, load(d / "headless.json") or {}, load(d / "summary.json")
     if summ is not None:
@@ -62,13 +85,17 @@ def run_record(d: Path) -> dict:
         flags.append("incomplete")
     if st.get("usb_powered") or st.get("charging"):
         flags.append("powered")
+    if head.get("gpu_backend_fallback"):
+        flags.append("gpu_backend_fallback")
     lane_backend = (summ or {}).get("lane_backend") or head.get("lane_backend")
     if lane.startswith("ufldv2s800_gpu") and lane_backend != "gpu":
         flags.append("lane_not_gpu")
     return {"dir": d.name, "group": d.parent.name, "video": head.get("video"), "lane": lane, "det": det,
             "range": rc.get("range", "app"), "ttc": rc.get("ttc", "app"), "thermal_policy": head.get("thermal_policy"),
             "lane_backend": lane_backend, "detector_backend": head.get("detector_backend"), "flags": flags,
-            "valid": not flags, "summary": summ}
+            "valid": not flags, "summary": summ, "pc": pc_metrics(d),
+            "variant": {"thermal_policy": head.get("thermal_policy"), "replay_pipeline": head.get("replay_pipeline", "off"),
+                        **(head.get("fps_config") or {})}}
 
 
 def mean(xs):
@@ -79,7 +106,10 @@ def mean(xs):
 def aggregate(runs: list) -> dict:
     out = {}
     for r in runs:
-        key = f"lane={r['lane']},det={r['det']},range={r['range']},ttc={r['ttc']}"
+        v = r.get("variant") or {}
+        key = f"lane={r['lane']},det={r['det']},range={r['range']},ttc={r['ttc']}" + "".join(
+            f",{k}={v[k]}" for k in ("thermal_policy", "replay_pipeline", "det_schedule", "det_every", "gpu_backend", "lane_every")
+            if v.get(k) not in (None, "off", "auto", 0, 1, "app"))
         c = out.setdefault(key, {"lane": r["lane"], "det": r["det"], "range": r["range"], "ttc": r["ttc"], "runs": [], "n_valid": 0})
         s = r["summary"] or {}
         g = lambda k, sub=None: (s.get(k) or {}).get(sub) if sub else s.get(k)  # noqa: E731
@@ -88,13 +118,14 @@ def aggregate(runs: list) -> dict:
                           "lane_p50": g("lane_ms", "p50"), "lane_p95": g("lane_ms", "p95"), "total_p50": g("total_ms", "p50"),
                           "total_p95": g("total_ms", "p95"), "t_moderate_s": g("t_moderate_s"), "t_severe_s": g("t_severe_s"),
                           "battery_pct_per_min": g("battery_pct_per_min"), "battery_temp_max_c": g("battery_temp_max_c"),
-                          "ego_lane_frac": g("ego_lane_frac"), "lane_events": g("lane_events")})
+                          "ego_lane_frac": g("ego_lane_frac"), "lane_events": g("lane_events"), **(r.get("pc") or {})})
         c["n_valid"] += r["valid"]
     for c in out.values():
         valid = [x for x in c["runs"] if x["valid"]]
-        c["mean_valid"] = {k: mean([x[k] for x in valid]) for k in
+        c["mean_valid"] = {k: mean([x.get(k) for x in valid]) for k in
                            ("fps_5_20min", "fps_all", "det_p50", "det_p95", "lane_p50", "total_p50", "total_p95",
-                            "t_moderate_s", "t_severe_s", "battery_pct_per_min", "battery_temp_max_c", "ego_lane_frac")}
+                            "t_moderate_s", "t_severe_s", "battery_pct_per_min", "battery_temp_max_c", "ego_lane_frac",
+                            "fps_0_5min", "warn_rate_5_20min", "det_rate_5_20min", "det_real_p50")}
     return out
 
 
