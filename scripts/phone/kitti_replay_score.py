@@ -47,14 +47,21 @@ def gt_sequence(tio, label_refs, cfg, seq: str) -> pd.DataFrame:
     return lab.merge(refs[["track_id", "frame", "z_near", "ttc_near"]], on=["track_id", "frame"], how="left")
 
 
+def seq_and_stride(video: str) -> tuple:
+    """kitti_<seq>.mp4 -> (seq, 1); kitti_<seq>_s<N>.mp4 (app_fps_protocol_v1 amendment 1, every N-th KITTI frame) -> (seq, N)."""
+    stem = Path(video).stem.replace("kitti_", "")
+    seq, _, s = stem.partition("_s")
+    return seq, int(s) if s else 1
+
+
 def read_run(run: Path) -> dict:
     head = json.loads((run / "headless.json").read_text(encoding="utf-8")) if (run / "headless.json").is_file() else {}
     rj = json.loads((run / "run.json").read_text(encoding="utf-8"))
     rc = rj.get("settings", {}).get("run_config") or head.get("run_config") or {}
-    seq = Path(head.get("video", "")).stem.replace("kitti_", "")
+    seq, stride = seq_and_stride(head.get("video", ""))
     tr = pd.read_csv(run / "tracks.csv")
-    return {"seq": seq, "range": rc.get("range", "app"), "ttc": rc.get("ttc", "app"), "lead": rc.get("lead", "app"), "tracks": tr,
-            "usb_powered": rj.get("settings", {}).get("usb_powered"), "dir": run.name}
+    return {"seq": seq, "stride": stride, "range": rc.get("range", "app"), "ttc": rc.get("ttc", "app"), "lead": rc.get("lead", "app"),
+            "tracks": tr, "usb_powered": rj.get("settings", {}).get("usb_powered"), "dir": run.name}
 
 
 def match_run(gt: pd.DataFrame, tr: pd.DataFrame, greedy_match, iou_min: float, fps: float) -> pd.DataFrame:
@@ -82,7 +89,26 @@ def gt_ttc_frames(gt: pd.DataFrame, max_ttc: float) -> int:
     return int(((gt.ok) & (gt.ttc_near > 0) & (gt.ttc_near <= max_ttc)).sum())
 
 
-def metrics(rows: pd.DataFrame, n_gt_ttc: int, minutes: float, warn: float, max_ttc: float) -> dict:
+def warning_delays(rows: pd.DataFrame, warn: float, fps: float) -> dict:
+    """Per GT object that reaches a warning in the corridor (ttc_near <= warn, |X| <= HALF_W): delay from its first GT warning frame
+    to the first lead warning (level >= 1) of a phone track matched to it, in s (negative = early). An object never warned = missed."""
+    gt_pos = (rows.ttc_near > 0) & (rows.ttc_near <= warn) & (rows.X.abs() <= HALF_W)
+    delays, missed = [], 0
+    for gid, g in rows[rows.gt_track.notna()].groupby("gt_track"):
+        pos = g[gt_pos.loc[g.index]]
+        if pos.empty:
+            continue
+        f0 = int(pos.frame.min())
+        w = g[(g.is_lead == 1) & (g.level >= 1)]
+        if w.empty:
+            missed += 1
+        else:
+            delays.append((int(w.frame.min()) - f0) / fps)
+    return {"n_events": len(delays) + missed, "missed": missed, "median_s": float(np.median(delays)) if delays else None,
+            "p90_s": float(np.percentile(delays, 90)) if delays else None}
+
+
+def metrics(rows: pd.DataFrame, n_gt_ttc: int, minutes: float, warn: float, max_ttc: float, fps: float = 10.0) -> dict:
     m = rows[rows.z_near.notna() & rows.range_m.notna() & (rows.z_near > 0)]
     rel = (m.range_m - m.z_near) / m.z_near
     dist = {"n": int(len(m)), "abs_rel": float(rel.abs().mean()) if len(m) else None,
@@ -112,6 +138,8 @@ def metrics(rows: pd.DataFrame, n_gt_ttc: int, minutes: float, warn: float, max_
            "f1": 2 * tp / (int(pr_lead.sum()) + n_gt) if (int(pr_lead.sum()) + n_gt) else None,
            "false_warnings_per_min": false_edges / minutes if minutes else None,
            "level_changes_per_track": float(np.mean(changes)) if changes else None}
+    if "gt_track" in rows:
+        fcw["first_warning_delay"] = warning_delays(rows, warn, fps)
     return {"distance": dist, "ttc": ttc, "fcw": fcw}
 
 
@@ -184,16 +212,16 @@ def main() -> int:
             gt_n[s] = gt_ttc_frames(gt_cache[s], t["max_ttc_s"])
             minutes[s] = (gt_cache[s].frame.max() + 1) / t["fps"] / 60.0
         rows = match_run(gt_cache[s], r["tracks"], greedy_match, cfg["yolo"]["match_iou"], t["fps"])
-        by_var.setdefault((r["range"], r["ttc"], r["lead"]), {})[s] = rows
+        by_var.setdefault((r["range"], r["ttc"], r["lead"], r["stride"]), {})[s] = rows
     variants = {}
     base_key = a.base
     bk = dict(kv.split("=") for kv in base_key.split(","))
-    base_rows = by_var.get((bk["range"], bk["ttc"], bk.get("lead", "app")), {})
-    for (rg, tt, ld), per_seq in sorted(by_var.items()):
-        key = f"range={rg},ttc={tt},lead={ld}"
+    base_rows = by_var.get((bk["range"], bk["ttc"], bk.get("lead", "app"), int(bk.get("stride", 1))), {})
+    for (rg, tt, ld, st), per_seq in sorted(by_var.items()):
+        key = f"range={rg},ttc={tt},lead={ld}" + (f",stride={st}" if st > 1 else "")
         rows = pd.concat([d.assign(track_id=d.track_id.astype(str) + "_" + s) for s, d in per_seq.items()], ignore_index=True)
         kind = "range" if rg != "app" and tt == "app" else ("ttc" if tt != "app" and rg == "app" else "combo")
-        m = metrics(rows, sum(gt_n[s] for s in per_seq), sum(minutes[s] for s in per_seq), t["warn_s"], t["max_ttc_s"])
+        m = metrics(rows, sum(gt_n[s] for s in per_seq), sum(minutes[s] for s in per_seq), t["warn_s"], t["max_ttc_s"], fps=t["fps"])
         boot = {k: bootstrap(per_seq, base_rows, t["max_ttc_s"], k) for k in ("range", "ttc", "fcw")} \
             if base_rows and key != base_key else None
         variants[key] = {"kind": kind if key != base_key else "base", "sequences": sorted(per_seq), "metrics": m, "boot": boot}

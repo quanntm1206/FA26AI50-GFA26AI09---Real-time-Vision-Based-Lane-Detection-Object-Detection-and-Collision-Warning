@@ -112,6 +112,28 @@ def test_thermal_times_use_the_clock_offset(tmp_path):
     assert ats.thermal_times(tmp_path, rj) == (pytest.approx(100.0), pytest.approx(500.0))
 
 
+def test_stride_maps_to_source_frames():
+    # app_fps_protocol_v1 amendment 1: clip kitti_<seq>_s<N>.mp4 keeps pts = k * N / 10 s, so video_ms -> KITTI frame is unchanged
+    assert krs.seq_and_stride("kitti_0007.mp4") == ("0007", 1)
+    assert krs.seq_and_stride("kitti_0007_s3.mp4") == ("0007", 3)
+    tr = pd.DataFrame({"video_ms": [0, 200, 400], "track_id": ["1"] * 3, "x1": [0.0] * 3, "y1": [0.0] * 3, "x2": [1.0] * 3, "y2": [1.0] * 3})
+    gt = pd.DataFrame({"frame": [0], "ok": [True], "x1": [0.0], "y1": [0.0], "x2": [1.0], "y2": [1.0], "track_id": [9], "type": ["Car"],
+                       "X": [0.0], "z_near": [10.0], "ttc_near": [2.0]})
+    rows = krs.match_run(gt, tr, lambda g, d, iou: ([0], None), 0.5, fps=10.0)
+    assert sorted(rows.frame.tolist()) == [0, 2, 4]          # stride-2 clip frames 0, 1, 2 = KITTI frames 0, 2, 4
+
+
+def test_first_warning_delay_by_hand():
+    # GT lead warning starts at frame 10 (1.0 s); the phone's first lead warning on that GT object is frame 14 -> 0.4 s;
+    # a second GT event (object 8) is never warned -> missed
+    n = 20
+    r = rows(frame=list(range(n)), gt_track=[7.0] * n, ttc_near=[3.0] * 10 + [2.0] * 10, level=[0] * 14 + [1] * 6)
+    r2 = rows(frame=[10, 11], gt_track=[8.0, 8.0], track_id=["2", "2"], ttc_near=[2.0, 2.0], level=[0, 0])
+    d = krs.warning_delays(pd.concat([r, r2], ignore_index=True), warn=2.7, fps=10.0)
+    assert d["n_events"] == 2 and d["missed"] == 1
+    assert d["median_s"] == pytest.approx(0.4)
+
+
 def test_lane_g1_tolerant_by_hand():
     import lane_g1_tolerant as lgt
     lane = [[float(800 + 0.1 * y), float(y)] for y in range(300, 590, 10)]           # 29 points

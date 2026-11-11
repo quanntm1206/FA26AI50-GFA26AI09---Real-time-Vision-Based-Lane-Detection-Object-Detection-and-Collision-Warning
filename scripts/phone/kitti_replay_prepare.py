@@ -61,6 +61,8 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--seqs", nargs="+", default=SEQUENCES)
     ap.add_argument("--crf", type=int, default=12)
+    ap.add_argument("--stride", type=int, default=1, help="app_fps_protocol_v1 amendment 1: keep every N-th KITTI frame (clip 10/N fps); "
+                    "pts stay k*N/10 s so tracks.csv video_ms maps to the KITTI frame unchanged")
     a = ap.parse_args()
     ffmpeg = shutil.which("ffmpeg")
     assert ffmpeg, "ffmpeg not on PATH"
@@ -70,13 +72,17 @@ def main() -> int:
         frames = sorted((a.kitti / "image_02" / seq).glob("*.png"))
         w, h = png_size(frames[0])
         cal = read_p2(a.kitti / "calib" / f"{seq}.txt")
-        out = a.out / f"kitti_{seq}.mp4"
+        st = a.stride
+        out = a.out / (f"kitti_{seq}.mp4" if st == 1 else f"kitti_{seq}_s{st}.mp4")
+        src = list(range(0, len(frames), st))
+        vf = f"pad={padded(w)}:{padded(h)}:0:0" if st == 1 else \
+            f"select='not(mod(n\\,{st}))',setpts=N*{st}/{FPS}/TB,pad={padded(w)}:{padded(h)}:0:0"
         if not out.exists():
             subprocess.run([ffmpeg, "-v", "error", "-y", "-framerate", str(FPS), "-i", str(a.kitti / "image_02" / seq / "%06d.png"),
-                            "-vf", f"pad={padded(w)}:{padded(h)}:0:0", "-c:v", "libx264", "-crf", str(a.crf), "-preset", "slow",
-                            "-pix_fmt", "yuv420p", "-g", str(FPS), "-r", str(FPS), str(out)], check=True)
-        clips.append({"seq": seq, "file": out.name, "n_frames": len(frames), "img_w": w, "img_h": h,
-                      "pad_w": padded(w), "pad_h": padded(h), **cal, "cam_h": CAM_H_M, "fps": FPS,
+                            "-vf", vf, "-c:v", "libx264", "-crf", str(a.crf), "-preset", "slow", "-pix_fmt", "yuv420p",
+                            "-g", str(FPS), "-r", f"{FPS}/{st}", str(out)], check=True)
+        clips.append({"seq": seq, "file": out.name, "n_frames": len(src), "img_w": w, "img_h": h, "stride": st, "source_frames": src,
+                      "pad_w": padded(w), "pad_h": padded(h), **cal, "cam_h": CAM_H_M, "fps": FPS / st,
                       "bytes": out.stat().st_size, "sha256": sha256(out), "extras": extras(cal["fy"], cal["cx"], cal["cy"])})
         print(seq, w, h, len(frames), out.stat().st_size)
     man = {"version": "kitti_replay_v1", "source": str(a.kitti), "crf": a.crf, "sequences": a.seqs, "clips": clips}
