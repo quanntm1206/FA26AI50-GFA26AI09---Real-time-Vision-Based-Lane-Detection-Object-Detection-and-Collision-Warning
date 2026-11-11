@@ -5,20 +5,71 @@
  "follows": "app_test_protocol_v1 (Q2 chose V2-M range + EKF-h TTC = v1 BEST); goal (user 2026-11-11): keep improving the phone integration",
  "why_a_split": "v1 group B used all 16 KITTI sequences to choose BEST; tuning further on them would overfit. v2 chooses on dev and confirms once on eval.",
  "split": {
-  "dev": ["0000", "0001", "0002", "0003", "0005", "0006", "0007", "0008"],
-  "eval": ["0010", "0011", "0012", "0014", "0015", "0016", "0017", "0020"],
+  "dev": [
+   "0000",
+   "0001",
+   "0002",
+   "0003",
+   "0005",
+   "0006",
+   "0007",
+   "0008"
+  ],
+  "eval": [
+   "0010",
+   "0011",
+   "0012",
+   "0014",
+   "0015",
+   "0016",
+   "0017",
+   "0020"
+  ],
   "source": "the dev / eval sequences of Distance_TTC_v2 protocol_v8_ttc_kf (results ttc_kf_dev_all / ttc_kf_eval)",
   "note": "eval sequences were also part of v1 group B (16 sequences); v2 eval is therefore a held-out check for the v2 choices only, not an untouched test set"
  },
- "inputs": {"kitti_replay_manifest_sha256": "90852d85f438516063aa302d92c26a87d3f54c66e01dd51e9765e25099c52796",
-  "run_settings": "as v1 group B: replay_pace every_frame, lane off, thermal_policy uncapped, det D-b, fy/cx/cy from P2, cam_h 1.65, bumper 0, fixed-tracker APK (v1 amendment 2)"},
- "baseline": {"V0": {"range": "v2m", "ttc": "ekf_h", "lead": "app"}},
+ "inputs": {
+  "kitti_replay_manifest_sha256": "90852d85f438516063aa302d92c26a87d3f54c66e01dd51e9765e25099c52796",
+  "run_settings": "as v1 group B: replay_pace every_frame, lane off, thermal_policy uncapped, det D-b, fy/cx/cy from P2, cam_h 1.65, bumper 0, fixed-tracker APK (v1 amendment 2)"
+ },
+ "baseline": {
+  "V0": {
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "lead": "app"
+  }
+ },
  "candidates": {
-  "lead_axis": {"V1": {"range": "v2m", "ttc": "ekf_h", "lead": "geo"}, "V2": {"range": "v2m", "ttc": "ekf_h", "lead": "geo_hold"}},
-  "range_axis": {"F0": {"range": "fuc", "ttc": "ekf_h", "lead": "app"}},
-  "combined": {"F1": {"range": "fuc", "ttc": "ekf_h", "lead": "<lead winner>"}},
-  "why": {"lead": "v1 FCW precision ~0.40 with EKF-h: the no-lane corridor is a frame fraction around W/2 (KITTI +-146 px at the bottom vs +-214 px for |X| <= 1.75 m) and LeadHold keeps a lead 2 s without a lateral check",
-          "range": "FUc had the best v1 AbsRel (CI of the difference entirely better) but failed the recall guard only when paired with the app TTC (13 vs 16 of 110 frames); with EKF-h the guard is meaningful"}
+  "lead_axis": {
+   "V1": {
+    "range": "v2m",
+    "ttc": "ekf_h",
+    "lead": "geo"
+   },
+   "V2": {
+    "range": "v2m",
+    "ttc": "ekf_h",
+    "lead": "geo_hold"
+   }
+  },
+  "range_axis": {
+   "F0": {
+    "range": "fuc",
+    "ttc": "ekf_h",
+    "lead": "app"
+   }
+  },
+  "combined": {
+   "F1": {
+    "range": "fuc",
+    "ttc": "ekf_h",
+    "lead": "<lead winner>"
+   }
+  },
+  "why": {
+   "lead": "v1 FCW precision ~0.40 with EKF-h: the no-lane corridor is a frame fraction around W/2 (KITTI +-146 px at the bottom vs +-214 px for |X| <= 1.75 m) and LeadHold keeps a lead 2 s without a lateral check",
+   "range": "FUc had the best v1 AbsRel (CI of the difference entirely better) but failed the recall guard only when paired with the app TTC (13 vs 16 of 110 frames); with EKF-h the guard is meaningful"
+  }
  },
  "metrics": "scripts/phone/kitti_replay_score.py (lead-only FCW, v1 scoring); FCW F1 = 2 TP / (pred + GT) over lead object-frames",
  "decision_rules": {
@@ -27,6 +78,44 @@
   "range_on_eval": "F0 vs V0 on eval (no dev tuning, the method is frozen): FUc replaces V2-M when the CI95 of dAbsRel is entirely < 0 and FCW recall does not drop by more than 10 % relative (v1 rule). F1 = FUc + lead winner is run on eval only for the report.",
   "default_change": "the app default (RunConfig defaults / AdasProto) changes only after both eval decisions; the change, if any, is a separate commit citing this protocol"
  },
- "order": ["dev: V0, V1, V2 (24 runs)", "choose lead winner (commit the choice)", "eval: V0, winner, F0, F1 (32 runs)", "decide", "report"],
- "rules": ["no change of the scoring script between dev and eval except bug fixes, each disclosed", "push only app/exp-test-20261110, no force, never main"]
+ "order": [
+  "dev: V0, V1, V2 (24 runs)",
+  "choose lead winner (commit the choice)",
+  "eval: V0, winner, F0, F1 (32 runs)",
+  "decide",
+  "report"
+ ],
+ "rules": [
+  "no change of the scoring script between dev and eval except bug fixes, each disclosed",
+  "push only app/exp-test-20261110, no force, never main"
+ ],
+ "dev_choice": {
+  "date_utc": "2026-11-11T06:40Z",
+  "winner": "V2 (lead=geo_hold)",
+  "V0": {
+   "f1": 0.5853658536585366,
+   "precision": 0.4918032786885246,
+   "recall": 0.7228915662650602,
+   "false_warnings_per_min": 2.8739867354458357
+  },
+  "V1": {
+   "f1": 0.6431718061674009,
+   "precision": 0.5069444444444444,
+   "recall": 0.8795180722891566,
+   "false_warnings_per_min": 2.2107590272660276
+  },
+  "V2": {
+   "f1": 0.6822429906542056,
+   "precision": 0.5572519083969466,
+   "recall": 0.8795180722891566,
+   "false_warnings_per_min": 1.9896831245394249
+  },
+  "rule": "highest dev FCW F1, false warnings/min not up > 10 %",
+  "eval_runs_next": [
+   "V0",
+   "V2",
+   "F0 (fuc, ekf_h, app)",
+   "F2 (fuc, ekf_h, geo_hold) = F1 of the plan"
+  ]
+ }
 }
