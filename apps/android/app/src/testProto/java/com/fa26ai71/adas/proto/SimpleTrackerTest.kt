@@ -20,4 +20,19 @@ class SimpleTrackerTest {
         val t3 = tr.update(emptyList())
         assertTrue(t3.none { it.id == id })
     }
+
+    @Test
+    fun missedTrackIsNotOutputButKeepsItsIdWhenSeenAgain() {
+        // a car that is not detected in a frame must not be drawn / ranged with its old (frozen) box,
+        // but a detection gap of 1-2 frames keeps the same id
+        val tr = SimpleTracker(iouThresh = 0.3f, maxAge = 5)
+        val id = tr.update(listOf(DetBox(10f, 10f, 50f, 50f, 0.9f, 0, "car"))).single().id
+        assertTrue(tr.update(emptyList()).isEmpty())
+        val other = DetBox(300f, 10f, 340f, 50f, 0.9f, 0, "car")
+        assertEquals(listOf(other), tr.update(listOf(other)).map { it.box })
+        val back = tr.update(listOf(DetBox(13f, 12f, 53f, 52f, 0.9f, 0, "car"), other))
+        assertEquals(2, back.size)
+        assertTrue(back.all { it.age == 0 })
+        assertEquals(id, back.first { it.box.x1 == 13f }.id)
+    }
 }

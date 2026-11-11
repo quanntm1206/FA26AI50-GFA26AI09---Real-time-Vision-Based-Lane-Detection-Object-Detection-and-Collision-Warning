@@ -247,6 +247,14 @@
    "by": "user",
    "change": "Group order: stop group A after A1_r1 and run group B (KITTI replay accuracy) next, before the remaining group A runs. Reason (user): on the A73 clip the boxes jitter and a box stays on after the car has passed; check accuracy on KITTI first.",
    "effect": "A1_r1 (complete, valid) kept. A2_r1 stopped by the user at ~19 min (11:55:33 local): kept as A2_r1.stopped_partial, not counted; it is re-run from the start when group A resumes. Gates and decision rules unchanged."
+  },
+  {
+   "n": 2,
+   "date_utc": "2026-11-11T05:10Z",
+   "by": "user",
+   "change": "SimpleTracker returns only tracks matched in the current frame (age == 0); missed tracks stay in memory up to maxAge only to keep their id. Before: missed tracks were returned for up to 5 frames with their frozen last box (no motion model): ghost boxes on the A73 clip (46.4 % of A1_r1 track rows) and a constant box height fed to range / TTC.",
+   "effect": "All runs from here use the fixed APK (sha256 e23f679c97f52b6fadcc772fb0197e978ceadf31cfa93c1b6d897462bdb674f0). Group B restarts from the beginning (4 R0 sequences made with the old tracker kept in runs/B_old_tracker_superseded, not counted). A1_r1 is a pre-fix run: reported as such, group A is re-run in full with the fixed APK.",
+   "test": "SimpleTrackerTest.missedTrackIsNotOutputButKeepsItsIdWhenSeenAgain (RED -> GREEN); testProto 198/0, testAdastest 198/0, testMarking 66/0"
   }
  ]
 }

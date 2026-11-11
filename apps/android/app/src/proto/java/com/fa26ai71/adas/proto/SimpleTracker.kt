@@ -58,7 +58,10 @@ class SimpleTracker(
         }
         tracks.clear()
         tracks.putAll(next)
-        return tracks.values.toList()
+        // Missed tracks stay in memory up to maxAge frames only to keep their id across short detection gaps; they are not
+        // returned: their box is the frozen box of the last detection (no motion model), which drew a "ghost" box where the
+        // car had been and fed a constant height to range / TTC (app_test_protocol_v1 amendment 2; 46 % of A1_r1 track rows).
+        return tracks.values.filter { it.age == 0 }
     }
 
     fun clear() {
