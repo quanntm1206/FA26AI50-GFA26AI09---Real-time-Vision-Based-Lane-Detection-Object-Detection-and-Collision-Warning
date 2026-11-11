@@ -1,0 +1,159 @@
+<#
+AdasTest queue for app_test_protocol_v1 (docs/reports/app/app_test_protocol_v1.json): groups A, B, C, E on the A73.
+  pwsh scripts/phone/run_app_test_queue.ps1 -Group A -Device 192.168.101.13:5555
+  pwsh scripts/phone/run_app_test_queue.ps1 -Group B -Device 192.168.101.13:5555 -Variants R0,R1,R2,T1,T2
+Every run: wait for the battery (>= 20 % or charged back to >= 90 %, asks the user), cool down (thermal NONE + SKIN <= 34 C held
+120 s; skipped for group B accuracy runs), launch AdasTest headless, poll DONE, pull the run folder to <Out>/<group>/<label>,
+write host_power.csv (dumpsys battery at start / end). Existing labels are skipped, so the queue can be restarted.
+#>
+param(
+    [ValidateSet("A", "A4", "B", "C", "E")] [string]$Group = "A",
+    [string]$Device = "",                       # adb serial or ip:port (Wi-Fi); "" = the only device
+    [string]$Out = "E:/adastest_data/runs",
+    [string]$Clip20 = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4",
+    [string]$Clip10 = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_10min.mp4",
+    [string]$KittiDir = "E:/adastest_data/kitti_replay",
+    [string[]]$Variants = @("R0", "R1", "R2", "T1", "T2"),
+    [string]$LaneWinner = "",                   # A4 / C: lane model chosen by Q1
+    [string]$DetWinner = "544x960_fp16",        # C: detector variant chosen by Q1
+    [string]$Best = "",                         # B / C: "range=<x>,ttc=<y>" chosen by Q2
+    [double]$CoolSkinC = 34.0,
+    [int]$CoolStableS = 120,
+    [int]$CoolMaxMin = 45,
+    [int]$MaxAttempts = 4,
+    [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
+)
+$ErrorActionPreference = "Stop"
+$pkg = "com.fa26ai71.adastest"
+$logRoot = "/sdcard/Android/data/$pkg/files/AdasTest"
+$dev = if ($Device) { @("-s", $Device) } else { @() }
+function A([string[]]$a) { $o = & $Adb @dev @a 2>&1; if ($LASTEXITCODE -ne 0) { throw "adb $($a -join ' '): $o" }; return $o }
+function Sh([string]$c) { return @(& $Adb @dev shell $c 2>$null) }
+function Batt { $b = Sh "dumpsys battery"; $g = { param($k) (($b | Select-String -Pattern "^\s+$k" | Select-Object -First 1).Line -split ":")[-1].Trim() }
+    return @{ level = [int](& $g "level"); status = [int](& $g "status"); usb = (& $g "USB powered"); ac = (& $g "AC powered"); temp = [int](& $g "temperature") / 10.0 } }
+$Variant = @{ R0 = @("app", "app"); R1 = @("v2m", "app"); R2 = @("fuc", "app"); T1 = @("app", "ls5"); T2 = @("app", "ekf_h") }
+
+function Wait-Battery {
+    $b = Batt
+    if ($b.level -ge 20) { return }
+    Write-Output "BATTERY $($b.level) % < 20 %: plug the charger in (checking every 5 min, resume at >= 90 %) $(Get-Date -Format HH:mm:ss)"
+    $t0 = Get-Date
+    while ($true) {
+        Start-Sleep -Seconds 300
+        $b = Batt
+        if ($b.level -ge 90) { Write-Output "battery $($b.level) %: unplug the charger now; resuming after cool-down"; Start-Sleep -Seconds 60; return }
+        if (((Get-Date) - $t0).TotalHours -gt 12) { throw "no charging for 12 h: stopping (report the finished part)" }
+        Write-Output "  battery $($b.level) % status $($b.status) (2 = charging)"
+    }
+}
+
+function Wait-Cool {
+    $tc = Get-Date; $ok = 0
+    while ($true) {
+        $ts = [int](((Sh "dumpsys thermalservice | grep -m1 'Thermal Status:'")[0]) -replace '\D', '')
+        $sk = [double](((Sh "dumpsys thermalservice | grep -m1 'mName=SKIN'")[0]) -replace '.*mValue=([0-9.]+).*', '$1')
+        $ok = if ($ts -eq 0 -and $sk -le $CoolSkinC) { $ok + 1 } else { 0 }
+        if ($ok -ge [math]::Ceiling($CoolStableS / 30) + 1) { return "thermal=$ts skin=$sk" }
+        if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { return "cool-down timeout thermal=$ts skin=$sk" }
+        Start-Sleep -Seconds 30
+    }
+}
+
+function Push-Clip([string]$local) {
+    $name = Split-Path $local -Leaf
+    $have = (Sh "run-as $pkg ls -l files/clips/$name") -join " "
+    if ($have -match [regex]::Escape($name) -and $have -match "\s$((Get-Item $local).Length)\s") { return $name }
+    A @("push", $local, "/data/local/tmp/$name") | Out-Null
+    A @("shell", "run-as $pkg sh -c 'mkdir -p files/clips && cp /data/local/tmp/$name files/clips/$name'") | Out-Null
+    A @("shell", "rm -f /data/local/tmp/$name") | Out-Null
+    return $name
+}
+
+function Run-One([string]$label, [string]$clip, [hashtable]$es, [int]$durationS, [bool]$cool, [int]$minFrames) {
+    $dst = Join-Path (Join-Path $Out $Group) $label
+    if (Test-Path (Join-Path $dst "DONE")) { Write-Output "SKIP $label"; return }
+    for ($att = 1; $att -le $MaxAttempts; $att++) {
+        Wait-Battery
+        $cs = if ($cool) { Wait-Cool } else { "no cool-down (accuracy run)" }
+        $b0 = Batt
+        $before = (Sh "ls $logRoot") -join " "
+        $extra = @("--es", "video", "clips/$clip", "--ei", "duration_s", "$durationS")
+        foreach ($k in $es.Keys) { $extra += @("--es", $k, $es[$k]) }
+        Sh "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard" | Out-Null
+        Write-Output "RUN $label attempt $att $cs battery=$($b0.level)% usb=$($b0.usb) $(Get-Date -Format HH:mm:ss)"
+        A (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null
+        $t0 = Get-Date; $new = $null
+        while (((Get-Date) - $t0).TotalSeconds -lt $durationS + 240) {
+            Start-Sleep -Seconds 10
+            $new = (Sh "ls $logRoot") | Where-Object { $_ -and ($before -notmatch [regex]::Escape($_.Trim())) } | Sort-Object | Select-Object -Last 1
+            if ($new -and ((Sh "ls $logRoot/$($new.Trim())/DONE") -match "DONE")) { break }
+        }
+        $b1 = Batt
+        $tmp = "$dst.attempt$att"
+        if ($new) { New-Item -ItemType Directory -Force $tmp | Out-Null; A @("pull", "$logRoot/$($new.Trim())/.", $tmp) | Out-Null }
+        A @("shell", "am", "force-stop", $pkg) | Out-Null
+        if ($new) {
+            @("when,level,status,usb_powered,ac_powered,temp_c", "start,$($b0.level),$($b0.status),$($b0.usb),$($b0.ac),$($b0.temp)",
+              "end,$($b1.level),$($b1.status),$($b1.usb),$($b1.ac),$($b1.temp)") | Set-Content (Join-Path $tmp "host_power.csv") -Encoding utf8NoBOM
+        }
+        $frames = if ($new -and (Test-Path (Join-Path $tmp "metrics.csv"))) { @(Get-Content (Join-Path $tmp "metrics.csv")).Count - 1 } else { 0 }
+        $ok = $new -and (Test-Path (Join-Path $tmp "DONE")) -and $frames -ge $minFrames
+        Write-Output ("  pulled {0} frames={1} (need {2}) battery {3}->{4}% complete={5}" -f $new, $frames, $minFrames, $b0.level, $b1.level, $ok)
+        if ($ok) { Move-Item $tmp $dst; return }
+    }
+    Write-Output "  FAILED $label after $MaxAttempts attempts (attempt folders kept)"
+}
+
+$m = (A @("shell", "getprop ro.product.model")) -join ""
+if ($m -notmatch "A73|A736") { throw "device '$m' is not the A73" }
+A @("shell", "svc power stayon false") | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $Out $Group) | Out-Null
+
+switch ($Group) {
+    "A" {
+        $c = Push-Clip $Clip20
+        $cfg = [ordered]@{ A1 = @{ lane = "off" }; A2 = @{ lane_model = "clrnet800_rfs" }; A3 = @{ lane_model = "ufldv2s800_gpu" } }
+        $orders = @(@("A1", "A2", "A3"), @("A3", "A2", "A1"), @("A1", "A2", "A3"))
+        for ($r = 1; $r -le 3; $r++) {
+            foreach ($k in $orders[$r - 1]) {
+                $es = @{ thermal_policy = "app"; lane_mode = "async"; det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16"; det_backend = "gpu"; gpu_opts = "tuned" } + $cfg[$k]
+                Run-One "${k}_r$r" $c $es 1200 $true 2000
+            }
+        }
+    }
+    "A4" {
+        if (-not $LaneWinner) { throw "-LaneWinner needed" }
+        $c = Push-Clip $Clip20
+        for ($r = 1; $r -le 3; $r++) {
+            Run-One "A4_r$r" $c @{ thermal_policy = "app"; lane_mode = "async"; lane_model = $LaneWinner; det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16_dd"; det_backend = "gpu"; gpu_opts = "tuned" } 1200 $true 2000
+        }
+    }
+    "B" {
+        $man = Get-Content (Join-Path $KittiDir "kitti_replay_manifest.json") -Raw | ConvertFrom-Json
+        foreach ($clip in $man.clips) { Push-Clip (Join-Path $KittiDir $clip.file) | Out-Null }
+        $vs = @($Variants)
+        if ($Best) { $vs += "BEST" }
+        foreach ($v in $vs) {
+            $rt = if ($v -eq "BEST") { $p = @{}; $Best.Split(",") | ForEach-Object { $kv = $_.Split("="); $p[$kv[0]] = $kv[1] }; @($p["range"], $p["ttc"]) } else { $Variant[$v] }
+            foreach ($clip in $man.clips) {
+                $es = @{ det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16"; det_backend = "gpu"; gpu_opts = "tuned"; range = $rt[0]; ttc = $rt[1] }
+                foreach ($p in $clip.extras.PSObject.Properties) { $es[$p.Name] = $p.Value }
+                Run-One "${v}_$($clip.seq)" $clip.file $es ([int]($clip.n_frames / 2) + 120) $false ([int]($clip.n_frames * 0.99))
+            }
+        }
+    }
+    "C" {
+        if (-not $LaneWinner -or -not $Best) { throw "-LaneWinner and -Best needed" }
+        $c = Push-Clip $Clip10
+        foreach ($v in @($Variants) + "BEST") {
+            $rt = if ($v -eq "BEST") { $p = @{}; $Best.Split(",") | ForEach-Object { $kv = $_.Split("="); $p[$kv[0]] = $kv[1] }; @($p["range"], $p["ttc"]) } else { $Variant[$v] }
+            $es = @{ thermal_policy = "app"; lane_mode = "async"; lane_model = $LaneWinner; det_model = "yolo11n_tflite_544x960"; det_variant = $DetWinner; det_backend = "gpu"; gpu_opts = "tuned"; range = $rt[0]; ttc = $rt[1]; cam_h = "1.5" }
+            Run-One "C_$v" $c $es 600 $true 1000
+        }
+    }
+    "E" {
+        $c = Push-Clip $Clip20
+        Run-One "E_ref_clrnet800" $c @{ thermal_policy = "app"; lane_mode = "async"; lane_model = "clrnet800"; det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16"; det_backend = "gpu"; gpu_opts = "tuned" } 1200 $true 2000
+    }
+}
+Write-Output "GROUP $Group DONE $(Get-Date -Format HH:mm:ss)"

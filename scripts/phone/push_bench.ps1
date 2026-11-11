@@ -38,7 +38,10 @@ param(
     [int]$CooldownS = 60,
     # app_test_protocol_v1: adb path and app package are parameters (defaults = the old hard-coded values)
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { "E:/Android/Sdk/platform-tools/adb.exe" }),
-    [string]$Package = "com.fa26ai71.adasproto"
+    [string]$Package = "com.fa26ai71.adasproto",
+    [string]$AppDir = "AdasProto",          # log folder of the flavor (BuildConfig.APP_DIR): AdasTest for com.fa26ai71.adastest
+    [string[]]$ExtraEs = @(),               # extra string extras for the stream stage, "key=value" (range=fuc, ttc=ekf_h, ...)
+    [switch]$NoInstall                      # the APK is already installed (skip adb install)
 )
 $ErrorActionPreference = "Stop"
 $adb = $Adb
@@ -132,7 +135,7 @@ if ($Stage -eq "cleanup") {
 }
 
 Check-Device
-Adb @("install", "-r", (Resolve-Path $Apk)) | Out-Null
+if (-not $NoInstall) { Adb @("install", "-r", (Resolve-Path $Apk)) | Out-Null }
 Adb @("shell", "svc power stayon true") | Out-Null
 
 if ($Stage -eq "smoke") {
@@ -213,7 +216,7 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
     Adb @("push", $Clip, "/data/local/tmp/$clipName") | Out-Null
     RunAs "mkdir -p files/clips && cp /data/local/tmp/$clipName files/clips/$clipName" | Out-Null
     Adb @("shell", "rm -f /data/local/tmp/$clipName") | Out-Null
-    $logRoot = "/sdcard/Android/data/$pkg/files/AdasProto"
+    $logRoot = "/sdcard/Android/data/$pkg/files/$AppDir"
     foreach ($cfg in $StreamConfigs) {
       for ($attempt = 1; $attempt -le $MaxAttempts; $attempt++) {
         # wait for the phone to cool: Android thermal status <= 1 (NONE/LIGHT) and battery <= 39.0 C, up to $CoolMaxMin min
@@ -230,6 +233,9 @@ if ($Stage -eq "stream") {   # headless AdasProto video replay, full pipeline, o
         }
         $extra = @("--es", "video", "clips/$clipName", "--ei", "duration_s", "$StreamS", "--es", "thermal_policy", $ThermalPolicy, "--es", "lane", $Lane,
             "--es", "lane_mode", $LaneMode, "--es", "lane_model", $LaneModel, "--es", "lane_threads", $LaneThreads, "--es", "lane_spin", $LaneSpin, "--es", "yuv_path", $YuvPath, "--ei", "yuv_compare", "$YuvCompare")
+        foreach ($kv in @(($ExtraEs -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
+            $k, $val = $kv.Split("=", 2); $extra += @("--es", $k, $val)
+        }
         if ($cfg -ne "deployed") {
             $v, $b = $cfg.Split(":")
             $extra += @("--es", "det_model", "yolo11n_tflite_544x960", "--es", "det_variant", $v, "--es", "det_backend", $b, "--es", "gpu_opts", "tuned")
