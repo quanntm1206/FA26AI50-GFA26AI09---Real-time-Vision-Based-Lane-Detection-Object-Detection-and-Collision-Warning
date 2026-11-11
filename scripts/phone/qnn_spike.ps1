@@ -18,7 +18,7 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 foreach ($m in $Models) {
     $n = Split-Path $m -Leaf
     & $Adb -s $Device push $m "/data/local/tmp/$n" | Out-Null
-    Sh "run-as $pkg cp /data/local/tmp/$n files/$n" | Out-Null
+    Sh "run-as $pkg sh -c 'mkdir -p files && cp /data/local/tmp/$n files/$n'" | Out-Null   # files/ does not exist before the first launch
     Sh "rm -f /data/local/tmp/$n" | Out-Null
 }
 $runs = foreach ($m in $Models) { $n = Split-Path $m -Leaf; @(, @($n, "htp", "off")); @(, @($n, "gpu", "off")) }
