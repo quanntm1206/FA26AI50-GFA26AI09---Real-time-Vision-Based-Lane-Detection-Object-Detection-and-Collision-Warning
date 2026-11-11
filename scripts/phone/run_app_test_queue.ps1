@@ -50,8 +50,8 @@ function Wait-Battery {
 function Wait-Cool {
     $tc = Get-Date; $ok = 0
     while ($true) {
-        $ts = [int](((Sh "dumpsys thermalservice | grep -m1 'Thermal Status:'")[0]) -replace '\D', '')
-        $sk = [double](((Sh "dumpsys thermalservice | grep -m1 'mName=SKIN'")[0]) -replace '.*mValue=([0-9.]+).*', '$1')
+        $ts = [int]((@(Sh "dumpsys thermalservice | grep -m1 'Thermal Status:'")[0]) -replace '\D', '')
+        $sk = [double]((@(Sh "dumpsys thermalservice | grep -m1 'mName=SKIN'")[0]) -replace '.*mValue=([0-9.]+).*', '$1')
         $ok = if ($ts -eq 0 -and $sk -le $CoolSkinC) { $ok + 1 } else { 0 }
         if ($ok -ge [math]::Ceiling($CoolStableS / 30) + 1) { return "thermal=$ts skin=$sk" }
         if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { return "cool-down timeout thermal=$ts skin=$sk" }
@@ -86,7 +86,7 @@ function Run-One([string]$label, [string]$clip, [hashtable]$es, [int]$durationS,
         while (((Get-Date) - $t0).TotalSeconds -lt $durationS + 240) {
             Start-Sleep -Seconds 10
             $new = (Sh "ls $logRoot") | Where-Object { $_ -and ($before -notmatch [regex]::Escape($_.Trim())) } | Sort-Object | Select-Object -Last 1
-            if ($new -and ((Sh "ls $logRoot/$($new.Trim())/DONE") -match "DONE")) { break }
+            if ($new -and (@(Sh "ls $logRoot/$($new.Trim())/DONE") -match "DONE")) { break }
         }
         $b1 = Batt
         $tmp = "$dst.attempt$att"
