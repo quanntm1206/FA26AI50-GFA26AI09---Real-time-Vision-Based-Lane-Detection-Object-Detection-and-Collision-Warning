@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "FA26AI71ADAS"
 include(":app")
 include(":litert2spike")
+include(":qnnspike")
