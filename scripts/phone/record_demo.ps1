@@ -10,18 +10,22 @@ param(
     [ValidateSet("sync", "async")] [string]$LaneMode = "sync",   # phone_lane_fps_protocol_v1
     # app_test_protocol_v1: adb path and app package are parameters (defaults = the old hard-coded values)
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { "E:/Android/Sdk/platform-tools/adb.exe" }),
-    [string]$Package = "com.fa26ai71.adasproto"
+    [string]$Package = "com.fa26ai71.adasproto",
+    [string]$AppDir = "AdasProto",                  # AdasTest for com.fa26ai71.adastest
+    [string]$RunExtras = ""                         # e.g. "range=v2m,ttc=ekf_h" (app_test_protocol_v1 BEST)
 )
 $ErrorActionPreference = "Stop"
 $adb = $Adb
 $pkg = $Package
 New-Item -ItemType Directory -Force $Out | Out-Null
 foreach ($cfg in ($Configs.Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
-    $v, $b, $lane = $cfg.Split(":")
-    $label = "demo_" + $(if ($v -eq "deployed") { "deployed_yolov8s_int8_320" } else { "e5_${v}_$b" }) + "_lane$lane" + $(if ($LaneMode -eq "async") { "_async" } else { "" })
+    $v, $b, $lane, $laneModel = $cfg.Split(":")      # 4th field (optional) = lane_model
+    $label = "demo_" + $(if ($v -eq "deployed") { "deployed_yolov8s_int8_320" } else { "e5_${v}_$b" }) + "_lane$lane" + $(if ($laneModel) { "_$laneModel" } else { "" }) + $(if ($LaneMode -eq "async") { "_async" } else { "" })
     $dst = Join-Path $Out $label
     New-Item -ItemType Directory -Force $dst | Out-Null
     $extra = @("--es", "video", "clips/$ClipName", "--ei", "duration_s", "200", "--es", "thermal_policy", "app", "--es", "lane", $lane, "--es", "lane_mode", $LaneMode)
+    if ($laneModel) { $extra += @("--es", "lane_model", $laneModel) }
+    foreach ($kv in ($RunExtras.Split(",") | Where-Object { $_ })) { $k, $val = $kv.Split("="); $extra += @("--es", $k.Trim(), $val.Trim()) }
     if ($v -ne "deployed") { $extra += @("--es", "det_model", "yolo11n_tflite_544x960", "--es", "det_variant", $v, "--es", "det_backend", $b, "--es", "gpu_opts", "tuned") }
     & $adb shell "rm -f /sdcard/Movies/fa_demo.mp4 /sdcard/Pictures/fa_demo_*.png" | Out-Null
     Write-Output "DEMO $label $(Get-Date -Format HH:mm:ss)"
@@ -34,7 +38,7 @@ foreach ($cfg in ($Configs.Split(",") | ForEach-Object { $_.Trim() } | Where-Obj
     & $adb pull /sdcard/Movies/fa_demo.mp4 (Join-Path $dst "screenrecord_180s.mp4") | Out-Null
     & $adb shell am force-stop $pkg | Out-Null
     & $adb shell "rm -f /sdcard/Movies/fa_demo.mp4 /sdcard/Pictures/fa_demo_*.png" | Out-Null
-    $logRoot = "/sdcard/Android/data/$pkg/files/AdasProto"
+    $logRoot = "/sdcard/Android/data/$pkg/files/$AppDir"
     $last = ((& $adb shell "ls $logRoot") | Sort-Object | Select-Object -Last 1).Trim()
     & $adb pull "$logRoot/$last/." (Join-Path $dst "run_log") | Out-Null
     Write-Output "  -> $dst ($((Get-ChildItem $dst -Recurse -File).Count) files, run $last)"
