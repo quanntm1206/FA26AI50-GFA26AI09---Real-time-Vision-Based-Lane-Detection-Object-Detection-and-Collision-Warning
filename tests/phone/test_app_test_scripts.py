@@ -68,7 +68,7 @@ def test_bootstrap_identical_variant_has_zero_difference():
 
 def test_decide_replaces_only_when_ci_better_and_recall_kept():
     def var(kind, ci, recall, absrel):
-        return {"kind": kind, "boot": {"diff_vs_base_ci95": ci},
+        return {"kind": kind, "boot": {"range": {"diff_vs_base_ci95": ci}},
                 "metrics": {"distance": {"abs_rel": absrel}, "ttc": {"mae_s": None}, "fcw": {"recall": recall}}}
     vs = {"base": var("base", None, 0.8, 0.10), "good": var("range", [-0.03, -0.01], 0.75, 0.08),
           "lowrecall": var("range", [-0.05, -0.02], 0.6, 0.06), "overlap": var("range", [-0.02, 0.01], 0.9, 0.09)}

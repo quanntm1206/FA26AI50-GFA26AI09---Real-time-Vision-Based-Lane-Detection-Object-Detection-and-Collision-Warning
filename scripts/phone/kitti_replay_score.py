@@ -53,7 +53,7 @@ def read_run(run: Path) -> dict:
     rc = rj.get("settings", {}).get("run_config") or head.get("run_config") or {}
     seq = Path(head.get("video", "")).stem.replace("kitti_", "")
     tr = pd.read_csv(run / "tracks.csv")
-    return {"seq": seq, "range": rc.get("range", "app"), "ttc": rc.get("ttc", "app"), "tracks": tr,
+    return {"seq": seq, "range": rc.get("range", "app"), "ttc": rc.get("ttc", "app"), "lead": rc.get("lead", "app"), "tracks": tr,
             "usb_powered": rj.get("settings", {}).get("usb_powered"), "dir": run.name}
 
 
@@ -109,25 +109,29 @@ def metrics(rows: pd.DataFrame, n_gt_ttc: int, minutes: float, warn: float, max_
         changes.append(int((lv[1:] != lv[:-1]).sum()) if len(lv) > 1 else 0)
     fcw = {"tp": tp, "pred_pos": int(pr_lead.sum()), "gt_pos": n_gt,
            "precision": tp / int(pr_lead.sum()) if pr_lead.sum() else None, "recall": tp / n_gt if n_gt else None,
+           "f1": 2 * tp / (int(pr_lead.sum()) + n_gt) if (int(pr_lead.sum()) + n_gt) else None,
            "false_warnings_per_min": false_edges / minutes if minutes else None,
            "level_changes_per_track": float(np.mean(changes)) if changes else None}
     return {"distance": dist, "ttc": ttc, "fcw": fcw}
 
 
 def main_metric(res: dict, kind: str):
-    return res["distance"]["abs_rel"] if kind == "range" else res["ttc"]["mae_s"]
+    return res["distance"]["abs_rel"] if kind == "range" else res["ttc"]["mae_s"] if kind == "ttc" else res["fcw"]["f1"]
 
 
 def seq_sums(rows: pd.DataFrame, max_ttc: float) -> dict:
     """Per-sequence sums of the two main metrics (AbsRel = sum|rel| / n, TTC MAE = sum|err| / n), pooled exactly like metrics()."""
     m = rows[rows.z_near.notna() & rows.range_m.notna() & (rows.z_near > 0)]
     t = rows[(rows.ttc_near > 0) & (rows.ttc_near <= max_ttc) & rows.ttc_s.notna()]
+    f = metrics(rows, 0, 0.0, warn=2.7, max_ttc=max_ttc)["fcw"]
     return {"range": (float(((m.range_m - m.z_near) / m.z_near).abs().sum()), len(m)),
-            "ttc": (float((t.ttc_s - t.ttc_near).abs().sum()), len(t))}
+            "ttc": (float((t.ttc_s - t.ttc_near).abs().sum()), len(t)),
+            "fcw": (2.0 * f["tp"], f["pred_pos"] + f["gt_pos"])}   # F1 = 2 TP / (pred + GT), pooled
 
 
 def bootstrap(per_seq: dict, base_seq: dict, max_ttc: float, kind: str) -> dict:
-    """Paired bootstrap over the sequences shared with the baseline (2000 resamples, seed 17) of the pooled main metric."""
+    """Paired bootstrap over the sequences shared with the baseline (2000 resamples, seed 17) of the pooled main metric
+    (kind range: AbsRel, ttc: TTC MAE, fcw: FCW F1 of the lead; lower is better except fcw)."""
     seqs = sorted(set(per_seq) & set(base_seq))
     if not seqs:
         return {"n_seq": 0, "ci95": None, "diff_vs_base_ci95": None}
@@ -150,7 +154,7 @@ def decide(variants: dict, base_key: str, kind: str) -> dict:
     for k, v in variants.items():
         if k == base_key or v["kind"] != kind:
             continue
-        ci = v["boot"]["diff_vs_base_ci95"]
+        ci = v["boot"][kind]["diff_vs_base_ci95"]
         better = ci is not None and ci[1] < 0
         r, rb = v["metrics"]["fcw"]["recall"], base["metrics"]["fcw"]["recall"]
         recall_ok = rb is None or (r is not None and r >= 0.9 * rb)
@@ -165,6 +169,7 @@ def main() -> int:
     ap.add_argument("--runs", type=Path, required=True, help="folder with one sub-folder per pulled run")
     ap.add_argument("--dtt", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--base", default="range=app,ttc=app,lead=app", help="baseline variant key (v2: range=v2m,ttc=ekf_h,lead=app)")
     a = ap.parse_args()
     tio, label_refs, greedy_match = load_dtt(a.dtt)
     cfg = tio.load_config()
@@ -179,16 +184,17 @@ def main() -> int:
             gt_n[s] = gt_ttc_frames(gt_cache[s], t["max_ttc_s"])
             minutes[s] = (gt_cache[s].frame.max() + 1) / t["fps"] / 60.0
         rows = match_run(gt_cache[s], r["tracks"], greedy_match, cfg["yolo"]["match_iou"], t["fps"])
-        by_var.setdefault((r["range"], r["ttc"]), {})[s] = rows
+        by_var.setdefault((r["range"], r["ttc"], r["lead"]), {})[s] = rows
     variants = {}
-    base_key = "range=app,ttc=app"
-    base_rows = by_var.get(("app", "app"), {})
-    for (rg, tt), per_seq in sorted(by_var.items()):
-        key = f"range={rg},ttc={tt}"
+    base_key = a.base
+    bk = dict(kv.split("=") for kv in base_key.split(","))
+    base_rows = by_var.get((bk["range"], bk["ttc"], bk.get("lead", "app")), {})
+    for (rg, tt, ld), per_seq in sorted(by_var.items()):
+        key = f"range={rg},ttc={tt},lead={ld}"
         rows = pd.concat([d.assign(track_id=d.track_id.astype(str) + "_" + s) for s, d in per_seq.items()], ignore_index=True)
         kind = "range" if rg != "app" and tt == "app" else ("ttc" if tt != "app" and rg == "app" else "combo")
         m = metrics(rows, sum(gt_n[s] for s in per_seq), sum(minutes[s] for s in per_seq), t["warn_s"], t["max_ttc_s"])
-        boot = bootstrap(per_seq, base_rows, t["max_ttc_s"], "range" if kind == "combo" else kind) \
+        boot = {k: bootstrap(per_seq, base_rows, t["max_ttc_s"], k) for k in ("range", "ttc", "fcw")} \
             if base_rows and key != base_key else None
         variants[key] = {"kind": kind if key != base_key else "base", "sequences": sorted(per_seq), "metrics": m, "boot": boot}
     out = {"version": "kitti_replay_score_v1", "dtt_config": {"match_iou": cfg["yolo"]["match_iou"], **{k: t[k] for k in ("fps", "warn_s", "max_ttc_s")}},

@@ -17,6 +17,8 @@ param(
     [string]$LaneWinner = "",                   # A4 / C: lane model chosen by Q1
     [string]$DetWinner = "544x960_fp16",        # C: detector variant chosen by Q1
     [string]$Best = "",                         # B / C: "range=<x>,ttc=<y>" chosen by Q2
+    [string[]]$Seqs = @(),                      # B: only these KITTI sequences (protocol v2 dev / eval split)
+    [string]$Tag = "",                          # B: label prefix / output sub-folder (e.g. v2dev)
     [double]$CoolSkinC = 34.0,
     [int]$CoolStableS = 120,
     [int]$CoolMaxMin = 45,
@@ -31,7 +33,10 @@ function A([string[]]$a) { $o = & $Adb @dev @a 2>&1; if ($LASTEXITCODE -ne 0) { 
 function Sh([string]$c) { return @(& $Adb @dev shell $c 2>$null) }
 function Batt { $b = Sh "dumpsys battery"; $g = { param($k) (($b | Select-String -Pattern "^\s+$k" | Select-Object -First 1).Line -split ":")[-1].Trim() }
     return @{ level = [int](& $g "level"); status = [int](& $g "status"); usb = (& $g "USB powered"); ac = (& $g "AC powered"); temp = [int](& $g "temperature") / 10.0 } }
-$Variant = @{ R0 = @("app", "app"); R1 = @("v2m", "app"); R2 = @("fuc", "app"); T1 = @("app", "ls5"); T2 = @("app", "ekf_h") }
+$Variant = @{ R0 = @("app", "app"); R1 = @("v2m", "app"); R2 = @("fuc", "app"); T1 = @("app", "ls5"); T2 = @("app", "ekf_h")
+              # app_test_protocol_v2 candidates (range, ttc, lead)
+              V0 = @("v2m", "ekf_h", "app"); V1 = @("v2m", "ekf_h", "geo"); V2 = @("v2m", "ekf_h", "geo_hold")
+              F0 = @("fuc", "ekf_h", "app"); F1 = @("fuc", "ekf_h", "geo"); F2 = @("fuc", "ekf_h", "geo_hold") }
 
 function Wait-Battery {
     $b = Batt
@@ -107,6 +112,7 @@ function Run-One([string]$label, [string]$clip, [hashtable]$es, [int]$durationS,
 $m = (A @("shell", "getprop ro.product.model")) -join ""
 if ($m -notmatch "A73|A736") { throw "device '$m' is not the A73" }
 A @("shell", "svc power stayon false") | Out-Null
+if ($Tag) { $Out = Join-Path $Out $Tag }
 New-Item -ItemType Directory -Force (Join-Path $Out $Group) | Out-Null
 
 switch ($Group) {
@@ -130,15 +136,17 @@ switch ($Group) {
     }
     "B" {
         $man = Get-Content (Join-Path $KittiDir "kitti_replay_manifest.json") -Raw | ConvertFrom-Json
-        foreach ($clip in $man.clips) { Push-Clip (Join-Path $KittiDir $clip.file) | Out-Null }
+        $clips = @($man.clips | Where-Object { -not $Seqs -or ($Seqs -join ",").Split(",") -contains $_.seq })
+        foreach ($clip in $clips) { Push-Clip (Join-Path $KittiDir $clip.file) | Out-Null }
         $vs = @($Variants)
         if ($Best) { $vs += "BEST" }
         foreach ($v in $vs) {
             $rt = if ($v -eq "BEST") { $p = @{}; $Best.Split(",") | ForEach-Object { $kv = $_.Split("="); $p[$kv[0]] = $kv[1] }; @($p["range"], $p["ttc"]) } else { $Variant[$v] }
-            foreach ($clip in $man.clips) {
+            foreach ($clip in $clips) {
                 $es = @{ det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16"; det_backend = "gpu"; gpu_opts = "tuned"; range = $rt[0]; ttc = $rt[1] }
+                if ($rt.Count -gt 2) { $es["lead"] = $rt[2] }
                 foreach ($p in $clip.extras.PSObject.Properties) { $es[$p.Name] = $p.Value }
-                Run-One "${v}_$($clip.seq)" $clip.file $es ([int]($clip.n_frames / 2) + 120) $false ([int]($clip.n_frames * 0.99))
+                Run-One "$Tag${v}_$($clip.seq)" $clip.file $es ([int]($clip.n_frames / 2) + 120) $false ([int]($clip.n_frames * 0.99))
             }
         }
     }
