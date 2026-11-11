@@ -136,9 +136,13 @@ switch ($Group) {
     }
     "B" {
         $man = Get-Content (Join-Path $KittiDir "kitti_replay_manifest.json") -Raw | ConvertFrom-Json
-        $clips = @($man.clips | Where-Object { -not $Seqs -or ($Seqs -join ",").Split(",") -contains $_.seq })
+        # -Seqs 0000,0001 arrives as integers from the command line: compare as 4-digit sequence ids
+        $want = @(($Seqs -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ } | ForEach-Object { "{0:D4}" -f [int]$_ })
+        $clips = @($man.clips | Where-Object { -not $want -or $want -contains $_.seq })
+        if (-not $clips) { throw "no KITTI clip matches -Seqs $($Seqs -join ",")" }
         foreach ($clip in $clips) { Push-Clip (Join-Path $KittiDir $clip.file) | Out-Null }
-        $vs = @($Variants)
+        $vs = @(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        foreach ($v in $vs) { if (-not $Variant.ContainsKey($v)) { throw "unknown variant $v" } }
         if ($Best) { $vs += "BEST" }
         foreach ($v in $vs) {
             $rt = if ($v -eq "BEST") { $p = @{}; $Best.Split(",") | ForEach-Object { $kv = $_.Split("="); $p[$kv[0]] = $kv[1] }; @($p["range"], $p["ttc"]) } else { $Variant[$v] }
