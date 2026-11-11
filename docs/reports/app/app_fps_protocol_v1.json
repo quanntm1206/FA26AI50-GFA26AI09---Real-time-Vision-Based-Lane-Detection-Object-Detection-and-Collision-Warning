@@ -1,0 +1,92 @@
+{
+ "schema": "app_fps_protocol_v1",
+ "registered_utc": "2026-11-11",
+ "status": "registered before any app_fps run (this commit precedes every runs/fps run.json)",
+ "goal": "AdasTest on the A73 (SM-A736B, Snapdragon 778G SM7325: Adreno 642L, Hexagon 770 HTP v68): lane-on pipeline fps_5_20min >= 10 (mean of 3 x 1200 s runs) and FPS minutes 0-5 >= 15, accuracy and thermal gates below kept",
+ "follows": [
+  "app_test_protocol_v1 (Q1 lane winner clrnet800_rfs x D-b; group A means: lane off 5.16, RFS 3.51, student 4.33 FPS)",
+  "research report reports/Tăng FPS ADAS trên A73.md (2026-11-11, local, not in git)",
+  "lane inventory E:/FA26AI71_Quan/handoff/lane_models_inventory_20261111.md (local)"
+ ],
+ "user_decisions_2026-11-11": {
+  "thermal_caps": "raising the FPS caps is allowed when L3 passes on every run (3/3)",
+  "detector_finetune": "fine-tune D-b at a smaller input: yes",
+  "lane": "use and fix the UFLDv2 student (GPU) instead of CLRNet on the CPU",
+  "order": "phone runs after app_test_protocol_v1 group C",
+  "gates": "keep the proposed gates (below), including the G1 tolerance amendment"
+ },
+ "bottleneck_evidence": {
+  "thermal_caps": "ThermalPolicy.decide caps 8 / 6 / 5 / 2.5 FPS at NONE / LIGHT / MODERATE / SEVERE (ThermalPolicy.kt:68-74); A1_r2 det p50 68 ms flat from minute 5 to 20 while FPS 7.4 -> 5.6",
+  "serial_replay": "VideoReplay converts (video_convert p50 32 ms) before processFrame (det p50 68 ms); busy is set after the conversion, so both run in series",
+  "lane": "E5 phone_fps_v1 stream: lane off uncapped 9.58 FPS, lane on 3.6-4.8 FPS; RFS CPU 386 ms / call, student GPU 97 ms / call with the detector on the same GPU (80.6 ms bench)"
+ },
+ "levers": {
+  "L1_uncapped_ceiling": "thermal_policy=uncapped (exists), measurement only",
+  "L2_replay_pipeline": "replay_pipeline=on: the decoder converts frame N+1 while processFrame(N) runs; one latest-frame slot, older converted frames dropped and counted",
+  "L3_lane_student": "lane_model=ufldv2s800_gpu; lane_precision=fp32 option (GpuDelegate setPrecisionLossAllowed(false)) for the G1 check",
+  "L4_thermal_v8": "thermal_policy=app_v8: FPS cap from PowerManager.getThermalHeadroom (polled <= every 10 s), NONE 15 / LIGHT 12 / MODERATE 10 / SEVERE 5, one step down when headroom >= 0.95; STOP rules unchanged",
+  "L5_detector_448": "yolo11n D-b fine-tuned at imgsz 800 (square, as E5 trained at 960), exported 448x800 fp16; pilot 10 epochs first",
+  "L6_lane_every_nth": "lane every N inferred frames, N in {3 (current), 5}",
+  "L7_qnn_htp_spike": "lane student int8 on the HTP via onnxruntime-android-qnn (QDQ ONNX, htp_arch 68) or the Qualcomm TFLite QNN delegate; go/no-go only, never on the critical path",
+  "L8_native_preprocess": "libyuv / CameraX RGBA_8888 conversion into a direct buffer; only if L2 leaves conversion on the critical path"
+ },
+ "variants": {
+  "F0": {"desc": "baseline = app_test v1 Q1 config", "lane_model": "clrnet800_rfs", "det_variant": "544x960_fp16", "thermal_policy": "app", "replay_pipeline": "off"},
+  "F1": {"desc": "F0 uncapped (ceiling, report only)", "thermal_policy": "uncapped"},
+  "F2": {"desc": "student lane", "lane_model": "ufldv2s800_gpu", "det_variant": "544x960_fp16", "thermal_policy": "app", "replay_pipeline": "off"},
+  "F3": {"desc": "F2 + replay pipeline", "replay_pipeline": "on"},
+  "F4": {"desc": "F3 + thermal v8", "thermal_policy": "app_v8"},
+  "F5": {"desc": "F4 + detector 448x800 fine-tuned (only if it passes fps_G1 and parity A/C/D)", "det_variant": "448x800_ft_fp16"},
+  "F6": {"desc": "best of F4/F5 + lane_every_nth 5 (only if lane gates hold)", "lane_every_nth": "5"},
+  "uncapped_ceiling_runs": "F1 plus F2 uncapped, 1 run each, report only"
+ },
+ "gates": {
+  "detector_fps_G1": {"source": "docs/reports/e5/phone_fps_protocol_v1.json accuracy.G1", "text": "BDD val mAP50 (7 classes) >= 0.5673", "applies_to": "every detector variant; the fine-tuned 448x800 is scored with e5.val_hw at 448x800 on all 10,000 val images"},
+  "detector_parity_A_C_D": {"source": "docs/reports/e5/phone_bench_protocol_v1.json gates A_map, C_operating_point, D_box_match", "text": "|mAP50 phone - PC replica| <= 0.01; P and R at conf 0.30 differ <= 0.02; >= 0.95 of replica boxes matched (IoU >= 0.5, same class)", "applies_to": "any new detector file or backend"},
+  "lane_G2prime": {"source": "phone_lane_ufld_student_protocol_v1.json (branch lane/exp-ufld-student-gpu) G2prime", "text": "CULane VAL F1 (app path) >= 0.755368", "applies_to": "every lane model / precision; ufldv2s800_student_float16 already 0.7687 (app_val_fp16.json)"},
+  "lane_G1_tolerant": {
+   "source": "phone_lane_ufld_student_protocol_v1.json G1, amended here (user 2026-11-11)",
+   "text": ">= 0.95 of the 300 culane_val330 images match the PC replica, where an image matches when (a) the number of lanes is equal, (b) every phone lane is paired with a replica lane (Hungarian on mean |dx| over shared rows) with mean |dx| <= 5 px at the 1640x590 output scale, and (c) the paired lanes' valid-row counts differ by <= 2 row anchors",
+   "why": "app_test_protocol_v1 group D: the student fails the strict G1 (0.9033) only by lane length (end rows switch on/off with fp16 on the GPU delegate); same lane count and mean |dx| < 2 px. The tolerant rule still fails a lost, added or shifted lane",
+   "also_reported": "the strict G1 (all_lanes_match_rate) for every lane run, and the strict G1 with lane_precision=fp32"
+  },
+  "lane_G3": {"source": "phone_lane_ufld_student_protocol_v1.json G3 (threshold set 2026-11-05)", "text": "lane events vs the CLRNet reference on the A73 clip: event match rate (+-500 ms) >= 0.90 and 0 VIOLATION events lost"},
+  "lane_G5": {"source": "phone_lane_ufld_student_protocol_v1.json amendment 2026-11-05", "text": "a run counts only when lane_backend == gpu"},
+  "release_R1": {"source": "docs/reports/lane/phone_lane_release_protocol_v1.json gates.R1_not_worse_than_exp_v4", "text": "mean FPS minutes 5-20 >= 3.31 and mean lane results/s minutes 5-20 >= 1.16"},
+  "safety_L3": {"source": "docs/reports/lane/phone_lane_release_protocol_v1.json gates.L3_safety", "text": "every run: no CRITICAL, battery < 45 C, full 1200 s, >= 1 inferred frame every minute"},
+  "fcw_kitti": {"source": "app_test_protocol_v2 eval split + scripts/phone/kitti_replay_score.py", "text": "winner config replayed on the 8 v2 eval sequences: CI95 (paired bootstrap by sequence, 2000, seed 17) of dF1 FCW vs V0 not entirely < 0 and of dTTC MAE not entirely > 0"}
+ },
+ "targets": {
+  "T10": "fps_5_20min mean of 3 valid runs >= 10",
+  "T15": "fps_0_5min mean of 3 valid runs >= 15",
+  "rule": "targets are reported PASS / FAIL; gates are never relaxed to reach a target"
+ },
+ "decision_rule": "winner = the variant with the highest mean fps_5_20min among those passing every applicable gate on all its runs; ties (< 0.2 FPS) -> the one with fewer levers; the app default changes only after the winner also passes fcw_kitti, as a separate commit citing this protocol",
+ "run_conditions": {
+  "source": "app_test_protocol_v1 conditions (copied)",
+  "clip": "a73_130656_20min.mp4 (sha in app_test_protocol_v1), headless realtime replay, 1200 s, 3 runs per variant, round 2 reversed order",
+  "power": "battery only, usb_powered false, charger off (queue Wait-Unpowered, commit dff1b20)",
+  "cool_down": "thermal NONE + SKIN <= 34.0 C held 120 s",
+  "battery_low": "< 20 %: pause, user charges to >= 90 %, cool down",
+  "failed_runs": "<= 4 attempts, every attempt kept"
+ },
+ "detector_finetune_recipe": {
+  "weights": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/train/weights/best.pt",
+  "changes_vs_E5_RECIPE": "imgsz 800 instead of 960 (object_rv2/e5/e5.py RECIPE); epochs 10 pilot (then 30 like E5 if the pilot reaches >= 0.560 at 448x800); every other hyperparameter of RECIPE unchanged; seed 17; BDD100K train only, val for scoring",
+  "export": "448x800 fp16 TFLite with e5_phone_variants.py conventions (float IO)"
+ },
+ "order": [
+  "PC now: code for L2, L3 fp32 option, L4, tolerant G1 scorer, unit tests; detector pilot fine-tune",
+  "phone after app_test group C: lane G1 strict / tolerant / fp32 on culane_val330 (bench), detector parity for 448x800 if fps_G1 passes",
+  "F1 + F2 uncapped ceiling",
+  "F0, F2, F3, F4, (F5), (F6) x 3 runs x 1200 s",
+  "fcw_kitti for the winner",
+  "report docs/reports/app/app_fps_v1.md + json"
+ ],
+ "rules": [
+  "no model, APK, dataset image or clip in git",
+  "no BDD100K test, CULane test or sealed / embargo set",
+  "no change of src/adas_baselines/contracts.py, pipeline.py, protocol/*.json, contracts/*",
+  "push only app/exp-test-20261110, no force, never main"
+ ]
+}
