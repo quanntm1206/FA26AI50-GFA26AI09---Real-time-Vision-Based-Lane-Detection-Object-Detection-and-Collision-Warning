@@ -7,7 +7,7 @@ Every run: wait for the battery (>= 20 % or charged back to >= 90 %, asks the us
 write host_power.csv (dumpsys battery at start / end). Existing labels are skipped, so the queue can be restarted.
 #>
 param(
-    [ValidateSet("A", "A4", "B", "C", "E")] [string]$Group = "A",
+    [ValidateSet("A", "A4", "B", "C", "E", "P")] [string]$Group = "A",
     [string]$Device = "",                       # adb serial or ip:port (Wi-Fi); "" = the only device
     [string]$Out = "E:/adastest_data/runs",
     [string]$Clip20 = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4",
@@ -23,6 +23,7 @@ param(
     [int]$CoolStableS = 120,
     [int]$CoolMaxMin = 45,
     [int]$MaxAttempts = 4,
+    [int]$Rounds = 3,                           # P: rounds per variant
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
 )
 $ErrorActionPreference = "Stop"
@@ -173,6 +174,23 @@ switch ($Group) {
             $rt = if ($v -eq "BEST") { $p = @{}; $Best.Split(",") | ForEach-Object { $kv = $_.Split("="); $p[$kv[0]] = $kv[1] }; @($p["range"], $p["ttc"]) } else { $Variant[$v] }
             $es = @{ thermal_policy = "app"; lane_mode = "async"; lane_model = $LaneWinner; det_model = "yolo11n_tflite_544x960"; det_variant = $DetWinner; det_backend = "gpu"; gpu_opts = "tuned"; range = $rt[0]; ttc = $rt[1]; cam_h = "1.5" }
             Run-One "C_$v" $c $es 600 $true 1000
+        }
+    }
+    "P" {
+        # app_fps_protocol_v1 variants on clip_20min, 1200 s; -Variants F0,F2,F3,F4 [-Rounds 3]; round 2 reversed
+        $c = Push-Clip $Clip20
+        $base = @{ lane_mode = "async"; det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16"; det_backend = "gpu"; gpu_opts = "tuned" }
+        $fps = @{ F0 = @{ lane_model = "clrnet800_rfs"; thermal_policy = "app" }; F1 = @{ lane_model = "clrnet800_rfs"; thermal_policy = "uncapped" }
+                  F2 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app" }; F2U = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "uncapped" }
+                  F3 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app"; replay_pipeline = "on" }
+                  F4 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on" }
+                  F4F = @{ lane_model = "ufldv2s800_gpu_fp32"; thermal_policy = "app_v8"; replay_pipeline = "on" } }
+        $vs = @(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+        foreach ($v in $vs) { if (-not $fps.ContainsKey($v)) { throw "unknown P variant $v" } }
+        for ($r = 1; $r -le $Rounds; $r++) {
+            $order = if ($r % 2 -eq 0) { [array]::Reverse($vs); $vs } else { $vs }
+            foreach ($v in $order) { Run-One "$Tag${v}_r$r" $c ($base + $fps[$v]) 1200 $true 2000 }
+            if ($r % 2 -eq 0) { [array]::Reverse($vs) }
         }
     }
     "E" {
