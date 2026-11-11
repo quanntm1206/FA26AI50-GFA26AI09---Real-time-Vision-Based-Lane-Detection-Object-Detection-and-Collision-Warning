@@ -4,7 +4,7 @@ A run folder = files/AdasTest/<stamp>/ pulled from the phone (run.json, headless
 tracks.csv). Each run is counted as valid or as a protocol deviation, never dropped silently:
   incomplete   no DONE marker or no summary.json
   powered      run.json settings.usb_powered or settings.charging true (thermal / battery numbers not comparable)
-  lane_not_gpu lane_model ufldv2s800_gpu but lane_backend != gpu (does not count for student gate G5)
+  lane_not_gpu lane_model ufldv2s800_gpu[_fp32] but lane_backend != gpu (does not count for student gate G5)
 Config key = lane_model (or off) x det_variant x range x ttc. Per config: per-run values and mean of fps_5_20min, det / lane /
 total p50 + p95, t_moderate / t_severe, battery %/min, battery temp max.
 
@@ -63,7 +63,7 @@ def run_record(d: Path) -> dict:
     if st.get("usb_powered") or st.get("charging"):
         flags.append("powered")
     lane_backend = (summ or {}).get("lane_backend") or head.get("lane_backend")
-    if lane == "ufldv2s800_gpu" and lane_backend != "gpu":
+    if lane.startswith("ufldv2s800_gpu") and lane_backend != "gpu":
         flags.append("lane_not_gpu")
     return {"dir": d.name, "group": d.parent.name, "video": head.get("video"), "lane": lane, "det": det,
             "range": rc.get("range", "app"), "ttc": rc.get("ttc", "app"), "thermal_policy": head.get("thermal_policy"),

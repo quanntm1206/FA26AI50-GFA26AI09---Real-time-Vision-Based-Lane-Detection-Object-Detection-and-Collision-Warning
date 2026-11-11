@@ -22,7 +22,7 @@ const val PROTO_LANE_DEFAULT = "clrnet800_rfs"
 
 object LaneVariants {
     /** [studentGrid] > 0: asset is a row-anchor student TFLite (UfldV2GpuLaneRuntime) with that many grid cells. */
-    class Variant(val asset: ModelAsset, val inputW: Int, val inputH: Int, val bnTflite: ModelAsset? = null, val studentGrid: Int = 0)
+    class Variant(val asset: ModelAsset, val inputW: Int, val inputH: Int, val bnTflite: ModelAsset? = null, val studentGrid: Int = 0, val fp32: Boolean = false)
 
     val ALL = mapOf(
         "clrnet800" to Variant(
@@ -77,6 +77,11 @@ object LaneVariants {
             ModelAsset("lane_student", "models/ufldv2s800_student_float16.tflite", "3cfe458aa2770e537d9043c2617fb402e82254397a7a40008fad829e3666d2b4", "ufldv2s800-student-s43"),
             800, 320, studentGrid = 100,
         ),
+        // same file, GPU delegate with precision loss off (fp32 compute): app_fps_protocol_v1 lane G1 check of the fp16 deviation
+        "ufldv2s800_gpu_fp32" to Variant(
+            ModelAsset("lane_student", "models/ufldv2s800_student_float16.tflite", "3cfe458aa2770e537d9043c2617fb402e82254397a7a40008fad829e3666d2b4", "ufldv2s800-student-s43"),
+            800, 320, studentGrid = 100, fp32 = true,
+        ),
         "clrnet640_split_gs" to Variant(
             ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.head.gs.onnx", "cb2efd4a3186acd40901d0bc60326c8cc97c6d50024fff5e1c5caba9b6a15c5f", "clrnet-r18-e5-640x256-head-gs"),
             640, 256,
@@ -105,7 +110,7 @@ object LaneVariants {
                 is ProtoOrt.Materialized.Ok -> m.file
                 is ProtoOrt.Materialized.Failed -> { onFail("${m.unavailable.reasonCode} ${m.unavailable.detail}"); return null }
             }
-            return UfldV2GpuLaneRuntime(f, v.inputW, v.inputH, v.studentGrid, File(filesDir, "gpu_cache"))
+            return UfldV2GpuLaneRuntime(f, v.inputW, v.inputH, v.studentGrid, File(filesDir, "gpu_cache"), precisionLossAllowed = !v.fp32)
         }
         val r = if (v.bnTflite != null || threads != "default" || !spin) {
             ProtoOrt.openLane(assets, v.asset, modelDir, threads, spin)

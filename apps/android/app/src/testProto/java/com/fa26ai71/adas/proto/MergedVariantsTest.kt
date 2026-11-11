@@ -19,6 +19,12 @@ class MergedVariantsTest {
         }
         assertEquals("clrnet800_rfs", PROTO_LANE_DEFAULT)
         assertTrue("ufldv2s800_gpu" in BenchExtras.LANE_EXTRA)
+        // app_fps_protocol_v1: same student file with fp32 GPU compute
+        assertTrue("ufldv2s800_gpu_fp32" in BenchExtras.LANE_EXTRA)
+        val fp32 = LaneVariants.ALL.getValue("ufldv2s800_gpu_fp32")
+        assertTrue(fp32.fp32 && fp32.studentGrid == 100)
+        assertEquals(LaneVariants.ALL.getValue("ufldv2s800_gpu").asset.expectedSha256, fp32.asset.expectedSha256)
+        assertTrue(!LaneVariants.ALL.getValue("ufldv2s800_gpu").fp32)
     }
 
     @Test

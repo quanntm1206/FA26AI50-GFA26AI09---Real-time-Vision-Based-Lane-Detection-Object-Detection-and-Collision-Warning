@@ -55,7 +55,7 @@ data class BenchExtras(
         const val LANE_DEFAULT = "clrnet800"
         const val LANE_E5 = "clrnet640"
         val LANE_EXTRA = setOf("clrnet640_int8", "clrnet640_split_gpu", "clrnet800_gs", "clrnet800_split_gs", "clrnet640_split_gs",
-            "ufldv2s800_spike_gpu", "ufldv2s800_spike_h512_gpu", "ufldv2s800_gpu", "clrnet800_rfs")
+            "ufldv2s800_spike_gpu", "ufldv2s800_spike_h512_gpu", "ufldv2s800_gpu", "clrnet800_rfs", "ufldv2s800_gpu_fp32")
         private val VARIANT_RE = Regex("[0-9]{3}x[0-9]{3}_(fp16|int8)(_dd)?")   // _dd = E5 run D-d (BDD + A73 fold A)
 
         fun parse(

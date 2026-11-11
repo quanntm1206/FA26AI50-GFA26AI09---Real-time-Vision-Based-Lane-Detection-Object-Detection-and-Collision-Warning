@@ -26,6 +26,8 @@ class UfldV2GpuLaneRuntime(
     private val inputH: Int,
     private val grid: Int,
     private val gpuCacheDir: File?,
+    /** false = GPU computes in fp32 (GpuDelegateFactory.Options.setPrecisionLossAllowed(false)); app_fps_protocol_v1 lane G1. */
+    private val precisionLossAllowed: Boolean = true,
 ) : LaneRuntime, AutoCloseable {
     override var lastInferMs = 0.0
         private set
@@ -54,11 +56,11 @@ class UfldV2GpuLaneRuntime(
         interpreter?.let { return it }
         val it = try {
             val o = GpuDelegateFactory.Options()
-                .setPrecisionLossAllowed(true)
+                .setPrecisionLossAllowed(precisionLossAllowed)
                 .setInferencePreference(GpuDelegateFactory.Options.INFERENCE_PREFERENCE_SUSTAINED_SPEED)
             if (gpuCacheDir != null) {
                 gpuCacheDir.mkdirs()
-                o.setSerializationParams(gpuCacheDir.absolutePath, model.name.substringBefore('.'))
+                o.setSerializationParams(gpuCacheDir.absolutePath, model.name.substringBefore('.') + if (precisionLossAllowed) "" else "-fp32")
             }
             val g = GpuDelegate(o).also { gpu = it }
             Interpreter(model, Interpreter.Options().addDelegate(g)).also { backend = "gpu" }
