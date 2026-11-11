@@ -37,8 +37,16 @@ class VideoReplay(
     private val realtime: Boolean = true,
     /** Called once on the decoder thread when the clip ends without looping (end of stream). */
     private val onEos: (() -> Unit)? = null,
+    /** app_fps_protocol_v1 L2: null = convert every deliverable frame (old); else convert only when this returns true. */
+    private val wantFrame: (() -> Boolean)? = null,
     private val onFrame: (Bitmap, Long, Long) -> Unit, // bitmap, tNs wall, videoMs
 ) {
+    /** EMA of the YUV -> Bitmap conversion time (ms), NaN before the first frame; read by [wantFrame] callers. */
+    @Volatile var convertEmaMs = Double.NaN
+        private set
+    /** Decoded frames not converted because [wantFrame] said no. */
+    @Volatile var skippedConversions = 0L
+        private set
     private val running = AtomicBoolean(false)
     private var thread: HandlerThread? = null
     private val busy = AtomicBoolean(false)
@@ -152,13 +160,19 @@ class VideoReplay(
                                 }
                                 // looped clip: video time (GPS lookup) wraps, pacing keeps the continuous pts
                                 val videoMs = (if (loopLenUs > 0) (ptsUs - startPtsUs) % loopLenUs else ptsUs - startPtsUs) / 1000L
-                                val deliver = VideoReplayPace.shouldDeliverFrame(busy.get())
+                                var deliver = VideoReplayPace.shouldDeliverFrame(busy.get())
+                                if (deliver && wantFrame != null && !wantFrame.invoke()) {
+                                    deliver = false
+                                    skippedConversions++
+                                }
                                 if (deliver) {
                                     var image: Image? = null
                                     try {
                                         image = dec.getOutputImage(outIndex)
                                         if (image != null) {
+                                            val c0 = System.nanoTime()
                                             val bmp = PerfStages.time("video_convert") { yuvToBitmap(image) }
+                                            convertEmaMs = ReplayGate.ema(convertEmaMs, (System.nanoTime() - c0) / 1e6)
                                             if (bmp != null) {
                                                 if (VideoReplayPace.shouldLogDecodedFrame(decodedFrames)) {
                                                     Log.i(

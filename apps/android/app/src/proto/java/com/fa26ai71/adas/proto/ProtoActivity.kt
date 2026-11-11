@@ -127,6 +127,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val runConfig: RunConfig = RunConfig(),
         /** realtime = paced, drops frames while busy (FPS runs); every_frame = every decoded frame processed (KITTI accuracy). */
         val replayPace: String = "realtime",
+        /** app_fps_protocol_v1 L2: on = convert a decoded frame only when inference will take it (ReplayGate), one-frame slot. */
+        val replayPipeline: Boolean = false,
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
@@ -137,6 +139,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("lane_sha256", LaneVariants.ALL[laneModel]?.asset?.expectedSha256 ?: "")
             .put("run_config", runConfig.toJson())
             .put("replay_pace", replayPace)
+            .put("replay_pipeline", if (replayPipeline) "on" else "off")
     }
 
     private var headless: HeadlessStream? = null
@@ -927,11 +930,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         if (stream && streamSender == null) startStreamSender()
         videoReplay?.stop()
         val everyFrame = headless?.replayPace == "every_frame"
+        val pipelineOn = headless?.replayPipeline == true && !everyFrame
         videoReplay = VideoReplay(this, uri, directYuv = headless?.yuvPath != "jpeg", loop = headless != null && !everyFrame,
             compareFrames = headless?.yuvCompare ?: 0, compareOut = runLogger?.dir?.let { File(it, "yuv_compare.csv") },
             realtime = !everyFrame,
             // every_frame: the run ends with the clip (duration_s is only an upper bound)
-            onEos = if (everyFrame) ({ runOnUiThread { finishHeadless() } }) else null) { bmp, tNs, videoMs ->
+            onEos = if (everyFrame) ({ runOnUiThread { finishHeadless() } }) else null,
+            wantFrame = if (pipelineOn) ({ replayWant() }) else null) { bmp, tNs, videoMs ->
             // Apply SIM/GPS speed even when this frame skips inference.
             val gpsSample = gpsCsv?.at(videoMs.toDouble())
             if (gpsSample != null) {
@@ -963,6 +968,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 } catch (t: Throwable) {
                     Log.e("AdasProto", "video processFrame (every_frame)", t)
                 }
+                return@VideoReplay
+            }
+            if (pipelineOn) {
+                // app_fps_protocol_v1 L2: keep the newest converted frame; one pump runs processFrame back to back (cap gated in replayWant)
+                if (replaySlot.offer(Triple(bmp, tNs, videoMs)) != null) pipelineReplaced.incrementAndGet()
+                pumpReplay(stream)
                 return@VideoReplay
             }
             // Do not block the decoder thread on inference — drop if busy.
@@ -1063,7 +1074,37 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         return if (sample != null) sample.speedMps * 3.6 else simSpeedKmh.toDouble()
     }
 
-    private fun processFrame(bitmap: Bitmap, tNs: Long, videoMs: Long?, stream: Boolean) {
+    private val replaySlot = ReplaySlot<Triple<Bitmap, Long, Long>>()
+    private val pumpBusy = java.util.concurrent.atomic.AtomicBoolean(false)
+    private val pipelineReplaced = java.util.concurrent.atomic.AtomicLong(0)
+
+    /** Decoder-thread gate of replay_pipeline=on: convert only when the slot is empty and the FPS cap window opens in time. */
+    private fun replayWant(): Boolean {
+        if (lastDecision.action != ThermalAction.RUN) return replaySlot.isEmpty()
+        val est = videoReplay?.convertEmaMs?.takeIf { !it.isNaN() } ?: 35.0
+        return ReplayGate.want(SystemClock.elapsedRealtime(), lastInferAtMs, lastDecision.targetFps, est, replaySlot.isEmpty())
+    }
+
+    /** Runs slot frames on [analysisExecutor] one after another; re-checks the slot after releasing the pump (no lost frame). */
+    private fun pumpReplay(stream: Boolean) {
+        if (!pumpBusy.compareAndSet(false, true)) return
+        analysisExecutor.execute {
+            while (true) {
+                while (true) {
+                    val f = replaySlot.take() ?: break
+                    try {
+                        PerfStages.time("frame") { processFrame(f.first, f.second, f.third, stream, skipCap = true) }
+                    } catch (t: Throwable) {
+                        Log.e("AdasProto", "video processFrame (pipeline)", t)
+                    }
+                }
+                pumpBusy.set(false)
+                if (replaySlot.isEmpty() || !pumpBusy.compareAndSet(false, true)) break
+            }
+        }
+    }
+
+    private fun processFrame(bitmap: Bitmap, tNs: Long, videoMs: Long?, stream: Boolean, skipCap: Boolean = false) {
         fpsInCount++
         updateFps()
         // Video replay without gps.csv: SIM slider drives speed (also when inference is skipped).
@@ -1116,7 +1157,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             return
         }
         val fpsCap = lastDecision.targetFps
-        if (fpsCap > 0.0) {
+        if (fpsCap > 0.0 && !skipCap) {
             val minGapMs = (1000.0 / fpsCap)
             val nowMs = SystemClock.elapsedRealtime()
             if (nowMs - lastInferAtMs < minGapMs) {
@@ -1392,7 +1433,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         // app = ThermalPolicy.APP_DEFAULT_VERSION; app_v1 = previous policy; uncapped keeps the v1 SEVERE pause (phone_lane_fps_protocol_v1 semantics)
         val policyVersion = when (val p = headless?.thermalPolicy) {
             "app_v1", "uncapped" -> 1
-            "app_v2", "app_v3", "app_v4", "app_v5", "app_v6", "app_v7" -> p.removePrefix("app_v").toInt()
+            "app_v2", "app_v3", "app_v4", "app_v5", "app_v6", "app_v7", "app_v8" -> p.removePrefix("app_v").toInt()
             else -> ThermalPolicy.APP_DEFAULT_VERSION
         }
         // getThermalHeadroom is rate limited by the platform (NaN if polled faster than ~1/s): cache 1 s
@@ -1644,7 +1685,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         return HeadlessStream(
             f, i.getIntExtra("duration_s", 600), det, i.getStringExtra("det_variant")?.trim().orEmpty(),
             i.getStringExtra("det_backend")?.trim()?.ifEmpty { null } ?: "gpu", i.getStringExtra("gpu_opts")?.trim()?.ifEmpty { null } ?: "tuned",
-            i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "app_v1" || it == "app_v2" || it == "app_v3" || it == "app_v4" || it == "app_v5" || it == "app_v6" || it == "app_v7" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
+            i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "app_v1" || it == "app_v2" || it == "app_v3" || it == "app_v4" || it == "app_v5" || it == "app_v6" || it == "app_v7" || it == "app_v8" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
             i.getStringExtra("lane")?.trim() == "off",
             laneMode = i.getStringExtra("lane_mode")?.trim()?.ifEmpty { null }
                 ?.also { require(it == "sync" || it == "async") { "lane_mode $it" } } ?: "async",
@@ -1659,6 +1700,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             runConfig = RunConfig.fromExtras(RUN_CONFIG_KEYS.associateWith { i.getStringExtra(it) }),
             replayPace = i.getStringExtra("replay_pace")?.trim()?.ifEmpty { null }
                 ?.also { require(it == "realtime" || it == "every_frame") { "replay_pace $it" } } ?: "realtime",
+            replayPipeline = when (val p = i.getStringExtra("replay_pipeline")?.trim()?.ifEmpty { null } ?: "off") {
+                "on" -> true
+                "off" -> false
+                else -> throw IllegalArgumentException("replay_pipeline $p")
+            },
         )
     }
 
@@ -1712,7 +1758,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 File(dir, "headless.json").writeText(
                     h.toJson().put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
                         .put("lane_backend", (clrnetRuntime as? UfldV2GpuLaneRuntime)?.backend ?: "ort_cpu")
-                        .put("wall_s", (SystemClock.elapsedRealtime() - t0) / 1000.0).toString(2),
+                        .put("wall_s", (SystemClock.elapsedRealtime() - t0) / 1000.0)
+                        .put("skipped_conversions", videoReplay?.skippedConversions ?: 0L)
+                        .put("pipeline_replaced", pipelineReplaced.get())
+                        .put("convert_ema_ms", videoReplay?.convertEmaMs?.takeIf { !it.isNaN() } ?: JSONObject.NULL).toString(2),
                 )
             }
             stopMode()
