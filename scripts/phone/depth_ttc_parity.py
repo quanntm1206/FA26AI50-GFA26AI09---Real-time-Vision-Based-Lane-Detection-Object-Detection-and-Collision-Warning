@@ -15,6 +15,7 @@ import math
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -39,7 +40,9 @@ def run_parity(RangeTTC, dtt_root: Path, tracks: pd.DataFrame, rc: dict, clip: d
     worst = {"range": 0.0, "ttc": 0.0}
     for fid, g in tracks[tracks.cls.isin(CLASS_TO_PRIOR)].groupby("frame_id", sort=True):
         frame = int(round(g.video_ms.iloc[0] * 10 / 1000.0))
-        objs = [{"track_id": int(r.track_id), "cls": r.cls, "box": [r.x1, r.y1, r.x2, r.y2]} for r in g.itertuples()]
+        # the phone ranges the Float box (DetBox); tracks.csv holds its shortest decimal repr -> back to the same float32 value
+        objs = [{"track_id": int(r.track_id), "cls": r.cls, "box": [float(np.float32(v)) for v in (r.x1, r.y1, r.x2, r.y2)]}
+                for r in g.itertuples()]
         res = rt.update(frame, objs, img_h=int(clip["pad_h"]))
         for r, o in zip(g.itertuples(), res):
             n += 1

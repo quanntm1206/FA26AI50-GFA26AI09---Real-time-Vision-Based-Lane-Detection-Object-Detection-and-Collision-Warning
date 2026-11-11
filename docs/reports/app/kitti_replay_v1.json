@@ -1,0 +1,941 @@
+{
+ "version": "kitti_replay_score_v1",
+ "dtt_config": {
+  "match_iou": 0.5,
+  "fps": 10.0,
+  "warn_s": 2.7,
+  "max_ttc_s": 10.0
+ },
+ "corridor_half_width_m": 1.75,
+ "bootstrap": {
+  "n": 2000,
+  "seed": 17,
+  "unit": "sequence"
+ },
+ "runs": [
+  {
+   "dir": "R0_0000",
+   "seq": "0000",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0001",
+   "seq": "0001",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0002",
+   "seq": "0002",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0003",
+   "seq": "0003",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0005",
+   "seq": "0005",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0006",
+   "seq": "0006",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0007",
+   "seq": "0007",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0008",
+   "seq": "0008",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0010",
+   "seq": "0010",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0011",
+   "seq": "0011",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0012",
+   "seq": "0012",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0014",
+   "seq": "0014",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0015",
+   "seq": "0015",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0016",
+   "seq": "0016",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0017",
+   "seq": "0017",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R0_0020",
+   "seq": "0020",
+   "range": "app",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0000",
+   "seq": "0000",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0001",
+   "seq": "0001",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0002",
+   "seq": "0002",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0003",
+   "seq": "0003",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0005",
+   "seq": "0005",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0006",
+   "seq": "0006",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0007",
+   "seq": "0007",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0008",
+   "seq": "0008",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0010",
+   "seq": "0010",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0011",
+   "seq": "0011",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0012",
+   "seq": "0012",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0014",
+   "seq": "0014",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0015",
+   "seq": "0015",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0016",
+   "seq": "0016",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0017",
+   "seq": "0017",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R1_0020",
+   "seq": "0020",
+   "range": "v2m",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0000",
+   "seq": "0000",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0001",
+   "seq": "0001",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0002",
+   "seq": "0002",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0003",
+   "seq": "0003",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0005",
+   "seq": "0005",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0006",
+   "seq": "0006",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0007",
+   "seq": "0007",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0008",
+   "seq": "0008",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0010",
+   "seq": "0010",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0011",
+   "seq": "0011",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0012",
+   "seq": "0012",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0014",
+   "seq": "0014",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0015",
+   "seq": "0015",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0016",
+   "seq": "0016",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0017",
+   "seq": "0017",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "R2_0020",
+   "seq": "0020",
+   "range": "fuc",
+   "ttc": "app",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0000",
+   "seq": "0000",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0001",
+   "seq": "0001",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0002",
+   "seq": "0002",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0003",
+   "seq": "0003",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0005",
+   "seq": "0005",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0006",
+   "seq": "0006",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0007",
+   "seq": "0007",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0008",
+   "seq": "0008",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0010",
+   "seq": "0010",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0011",
+   "seq": "0011",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0012",
+   "seq": "0012",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0014",
+   "seq": "0014",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0015",
+   "seq": "0015",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0016",
+   "seq": "0016",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0017",
+   "seq": "0017",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T1_0020",
+   "seq": "0020",
+   "range": "app",
+   "ttc": "ls5",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0000",
+   "seq": "0000",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0001",
+   "seq": "0001",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0002",
+   "seq": "0002",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0003",
+   "seq": "0003",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0005",
+   "seq": "0005",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0006",
+   "seq": "0006",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0007",
+   "seq": "0007",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0008",
+   "seq": "0008",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0010",
+   "seq": "0010",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0011",
+   "seq": "0011",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0012",
+   "seq": "0012",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0014",
+   "seq": "0014",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0015",
+   "seq": "0015",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0016",
+   "seq": "0016",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0017",
+   "seq": "0017",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "T2_0020",
+   "seq": "0020",
+   "range": "app",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  }
+ ],
+ "variants": {
+  "range=app,ttc=app": {
+   "kind": "base",
+   "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008",
+    "0010",
+    "0011",
+    "0012",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0020"
+   ],
+   "metrics": {
+    "distance": {
+     "n": 16064,
+     "abs_rel": 0.09974527933654768,
+     "delta10": 0.6390064741035857,
+     "bias": 0.05277774405319114,
+     "by_class": {
+      "Car": 0.09160518226623401,
+      "Cyclist": 0.23454959958939225,
+      "Pedestrian": 0.06347522391658768,
+      "Tram": 0.04752551273221787,
+      "Truck": 0.17675746680997234,
+      "Van": 0.2141261497396657
+     },
+     "by_bin": {
+      "0-20": 0.10536630362815157,
+      "20-40": 0.09063560923588519,
+      "40-inf": 0.12163026348999315
+     }
+    },
+    "ttc": {
+     "n": 525,
+     "mae_s": 37.22557251792171,
+     "median_abs_s": 7.141621439779842,
+     "coverage": 0.051425213047311194
+    },
+    "fcw": {
+     "tp": 16,
+     "pred_pos": 224,
+     "gt_pos": 110,
+     "precision": 0.07142857142857142,
+     "recall": 0.14545454545454545,
+     "false_warnings_per_min": 3.2735775526110675,
+     "level_changes_per_track": 0.1073170731707317
+    }
+   },
+   "boot": null
+  },
+  "range=app,ttc=ekf_h": {
+   "kind": "ttc",
+   "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008",
+    "0010",
+    "0011",
+    "0012",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0020"
+   ],
+   "metrics": {
+    "distance": {
+     "n": 16064,
+     "abs_rel": 0.09975084364531685,
+     "delta10": 0.6390064741035857,
+     "bias": 0.05278456889453665,
+     "by_class": {
+      "Car": 0.0916129219022257,
+      "Cyclist": 0.23454959958939225,
+      "Pedestrian": 0.06347522391658768,
+      "Tram": 0.04752551273221787,
+      "Truck": 0.17675746680997234,
+      "Van": 0.2141261497396657
+     },
+     "by_bin": {
+      "0-20": 0.10536540585331647,
+      "20-40": 0.09064876051975866,
+      "40-inf": 0.12163026348999315
+     }
+    },
+    "ttc": {
+     "n": 7515,
+     "mae_s": 0.6033658871569471,
+     "median_abs_s": 0.21157372410050845,
+     "coverage": 0.736115192477226
+    },
+    "fcw": {
+     "tp": 73,
+     "pred_pos": 183,
+     "gt_pos": 110,
+     "precision": 0.3989071038251366,
+     "recall": 0.6636363636363637,
+     "false_warnings_per_min": 2.9228371005455958,
+     "level_changes_per_track": 0.2146341463414634
+    }
+   },
+   "boot": {
+    "n_seq": 16,
+    "ci95": [
+     0.4500264317651578,
+     0.8707851522036708
+    ],
+    "diff_vs_base_ci95": [
+     -54.881590017343505,
+     -10.774112866407567
+    ]
+   }
+  },
+  "range=app,ttc=ls5": {
+   "kind": "ttc",
+   "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008",
+    "0010",
+    "0011",
+    "0012",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0020"
+   ],
+   "metrics": {
+    "distance": {
+     "n": 16062,
+     "abs_rel": 0.09974532271837036,
+     "delta10": 0.6389615240941352,
+     "bias": 0.052796630540962466,
+     "by_class": {
+      "Car": 0.09160383270398366,
+      "Cyclist": 0.23454959958939225,
+      "Pedestrian": 0.06347522391658768,
+      "Tram": 0.04752551273221787,
+      "Truck": 0.17675746680997234,
+      "Van": 0.2141261497396657
+     },
+     "by_bin": {
+      "0-20": 0.10537507159593885,
+      "20-40": 0.09062604531730847,
+      "40-inf": 0.12163026348999315
+     }
+    },
+    "ttc": {
+     "n": 7813,
+     "mae_s": 1.136837173286098,
+     "median_abs_s": 0.30630468243437425,
+     "coverage": 0.7653051229307474
+    },
+    "fcw": {
+     "tp": 66,
+     "pred_pos": 156,
+     "gt_pos": 110,
+     "precision": 0.4230769230769231,
+     "recall": 0.6,
+     "false_warnings_per_min": 5.144193296960249,
+     "level_changes_per_track": 0.4585365853658537
+    }
+   },
+   "boot": {
+    "n_seq": 16,
+    "ci95": [
+     0.8637183373528207,
+     1.5569618858588514
+    ],
+    "diff_vs_base_ci95": [
+     -54.431782353761655,
+     -10.142260145742052
+    ]
+   }
+  },
+  "range=fuc,ttc=app": {
+   "kind": "range",
+   "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008",
+    "0010",
+    "0011",
+    "0012",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0020"
+   ],
+   "metrics": {
+    "distance": {
+     "n": 16220,
+     "abs_rel": 0.07917982646380478,
+     "delta10": 0.7451294697903822,
+     "bias": 0.01983280751573363,
+     "by_class": {
+      "Car": 0.06872103109153277,
+      "Cyclist": 0.20805292127786346,
+      "Pedestrian": 0.06814355673741179,
+      "Tram": 0.11713151457503715,
+      "Truck": 0.12488480977271343,
+      "Van": 0.15868415675676778
+     },
+     "by_bin": {
+      "0-20": 0.08310897259725152,
+      "20-40": 0.07038578063236348,
+      "40-inf": 0.11038449662181031
+     }
+    },
+    "ttc": {
+     "n": 529,
+     "mae_s": 28.892668869894127,
+     "median_abs_s": 7.542218581167051,
+     "coverage": 0.051817024194338326
+    },
+    "fcw": {
+     "tp": 13,
+     "pred_pos": 216,
+     "gt_pos": 110,
+     "precision": 0.06018518518518518,
+     "recall": 0.11818181818181818,
+     "false_warnings_per_min": 3.1566640685892433,
+     "level_changes_per_track": 0.07766990291262135
+    }
+   },
+   "boot": {
+    "n_seq": 16,
+    "ci95": [
+     0.06905872492171408,
+     0.09411374752727894
+    ],
+    "diff_vs_base_ci95": [
+     -0.031027147909685807,
+     -0.0059871630655805065
+    ]
+   }
+  },
+  "range=v2m,ttc=app": {
+   "kind": "range",
+   "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008",
+    "0010",
+    "0011",
+    "0012",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0020"
+   ],
+   "metrics": {
+    "distance": {
+     "n": 16220,
+     "abs_rel": 0.08957324603393865,
+     "delta10": 0.7030826140567201,
+     "bias": 0.027229472014108816,
+     "by_class": {
+      "Car": 0.07733226977627161,
+      "Cyclist": 0.2543183188478512,
+      "Pedestrian": 0.07010657646535517,
+      "Tram": 0.14473434080634284,
+      "Truck": 0.15632685425517123,
+      "Van": 0.19079358641301822
+     },
+     "by_bin": {
+      "0-20": 0.09540743634499836,
+      "20-40": 0.07979260183326463,
+      "40-inf": 0.11365420979629935
+     }
+    },
+    "ttc": {
+     "n": 532,
+     "mae_s": 47.44023828498818,
+     "median_abs_s": 7.673889222450587,
+     "coverage": 0.052110882554608676
+    },
+    "fcw": {
+     "tp": 15,
+     "pred_pos": 215,
+     "gt_pos": 110,
+     "precision": 0.06976744186046512,
+     "recall": 0.13636363636363635,
+     "false_warnings_per_min": 3.2735775526110675,
+     "level_changes_per_track": 0.09178743961352658
+    }
+   },
+   "boot": {
+    "n_seq": 16,
+    "ci95": [
+     0.080592017518111,
+     0.10106192069253714
+    ],
+    "diff_vs_base_ci95": [
+     -0.014758076116174435,
+     -0.0034245625014722642
+    ]
+   }
+  }
+ },
+ "decision_range": {
+  "verdict": {
+   "range=fuc,ttc=app": {
+    "ci_entirely_better": true,
+    "fcw_recall_ok": false,
+    "replaces_base": false
+   },
+   "range=v2m,ttc=app": {
+    "ci_entirely_better": true,
+    "fcw_recall_ok": true,
+    "replaces_base": true
+   }
+  },
+  "chosen": "range=v2m,ttc=app",
+  "note": null
+ },
+ "decision_ttc": {
+  "verdict": {
+   "range=app,ttc=ekf_h": {
+    "ci_entirely_better": true,
+    "fcw_recall_ok": true,
+    "replaces_base": true
+   },
+   "range=app,ttc=ls5": {
+    "ci_entirely_better": true,
+    "fcw_recall_ok": true,
+    "replaces_base": true
+   }
+  },
+  "chosen": "range=app,ttc=ekf_h",
+  "note": null
+ }
+}

@@ -7,8 +7,9 @@ Ground truth from Distance_TTC_v2 `dtt` (imported, not copied): tracking_io.read
 Metrics per variant (run_config range x ttc):
   distance: AbsRel, delta<10 %, signed bias (relative), by class and by GT range bin 0-20 / 20-40 / 40+ m;
   TTC: MAE, median |error| on matched object-frames with GT TTC in (0, 10] s, coverage;
-  FCW (GT object in the corridor |X| <= 1.75 m, GT positive = GT TTC <= 2.7 s): precision / recall over object-frames,
-  false warnings per minute (rising edges of level >= 1 on a phone track whose matched GT is not positive), level changes per track.
+  FCW of the phone's lead (is_lead) only, GT positive = matched GT object in the corridor |X| <= 1.75 m with GT TTC <= 2.7 s:
+  precision / recall over object-frames, false warnings per minute (rising edges of the lead's level >= 1 when its matched GT
+  is not positive), level changes per lead track.
 CI95 by bootstrap over sequences (2000, seed 17), paired differences vs the app baseline R0 (range app, ttc app).
 Decision (spec Q2): a variant replaces the baseline only if the CI95 of the difference of its main metric (AbsRel for range
 variants, TTC MAE for TTC variants) is entirely better and FCW recall does not drop by more than 10 % relative.
@@ -93,19 +94,21 @@ def metrics(rows: pd.DataFrame, n_gt_ttc: int, minutes: float, warn: float, max_
     err = (t.ttc_s - t.ttc_near).abs()
     ttc = {"n": int(len(t)), "mae_s": float(err.mean()) if len(t) else None, "median_abs_s": float(err.median()) if len(t) else None,
            "coverage": float(len(t) / n_gt_ttc) if n_gt_ttc else None}
-    c = rows[rows.X.abs() <= HALF_W]
-    gt_pos = (c.ttc_near > 0) & (c.ttc_near <= warn)
-    pr_pos = c.level >= 1
-    tp = int((gt_pos & pr_pos).sum())
-    gt_any = (rows.ttc_near > 0) & (rows.ttc_near <= warn) & (rows.X.abs() <= HALF_W)
+    # FCW of the lead only (spec: "FCW xe dẫn đầu trong hành lang"): a warning on a non-lead track is not an FCW
+    lead = rows[rows.is_lead == 1]
+    gt_pos_all = (rows.ttc_near > 0) & (rows.ttc_near <= warn) & (rows.X.abs() <= HALF_W)
+    gt_pos = gt_pos_all[rows.X.abs() <= HALF_W]
+    pr_lead = lead.level >= 1
+    tp = int((pr_lead & gt_pos_all.loc[lead.index]).sum())
+    n_gt = int(gt_pos.sum())
     false_edges, changes = 0, []
-    for _, g in rows.sort_values("frame").groupby("track_id"):
+    for _, g in lead.sort_values("frame").groupby("track_id"):
         lv = g.level.to_numpy()
         on = np.r_[lv[0] >= 1, (lv[1:] >= 1) & (lv[:-1] < 1)] if len(lv) else np.array([], bool)
-        false_edges += int((on & ~gt_any.loc[g.index].to_numpy()).sum())
+        false_edges += int((on & ~gt_pos_all.loc[g.index].to_numpy()).sum())
         changes.append(int((lv[1:] != lv[:-1]).sum()) if len(lv) > 1 else 0)
-    fcw = {"tp": tp, "pred_pos": int(pr_pos.sum()), "gt_pos": int(gt_pos.sum()),
-           "precision": tp / int(pr_pos.sum()) if pr_pos.sum() else None, "recall": tp / int(gt_pos.sum()) if gt_pos.sum() else None,
+    fcw = {"tp": tp, "pred_pos": int(pr_lead.sum()), "gt_pos": n_gt,
+           "precision": tp / int(pr_lead.sum()) if pr_lead.sum() else None, "recall": tp / n_gt if n_gt else None,
            "false_warnings_per_min": false_edges / minutes if minutes else None,
            "level_changes_per_track": float(np.mean(changes)) if changes else None}
     return {"distance": dist, "ttc": ttc, "fcw": fcw}

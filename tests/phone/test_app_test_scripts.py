@@ -21,7 +21,7 @@ GOLDEN = ROOT / "apps/android/app/src/testProto/resources/depth_ttc_golden.json"
 def rows(**cols):
     n = len(next(iter(cols.values())))
     base = {"track_id": ["1"] * n, "frame": list(range(n)), "gt_type": ["Car"] * n, "X": [0.0] * n,
-            "z_near": [np.nan] * n, "ttc_near": [np.nan] * n, "range_m": [np.nan] * n, "ttc_s": [np.nan] * n, "level": [0] * n}
+            "z_near": [np.nan] * n, "ttc_near": [np.nan] * n, "range_m": [np.nan] * n, "ttc_s": [np.nan] * n, "level": [0] * n, "is_lead": [1] * n}
     base.update(cols)
     return pd.DataFrame(base)
 
@@ -48,6 +48,16 @@ def test_ttc_and_fcw_by_hand():
     assert f["precision"] == pytest.approx(2 / 3) and f["recall"] == pytest.approx(0.5)
     assert f["false_warnings_per_min"] == pytest.approx(1 / 0.5)   # one rising edge (frame 5) not on a GT warning
     assert f["level_changes_per_track"] == pytest.approx(4)        # 0->1->2->0->1
+
+
+def test_fcw_counts_only_the_lead():
+    # spec: "FCW xe dẫn đầu trong hành lang" - a warning on a non-lead track is neither a TP nor a false warning
+    r = rows(track_id=["1", "1", "2", "2"], frame=[0, 1, 0, 1], ttc_near=[2.0, 2.0, 8.0, 8.0], ttc_s=[2.0, 2.0, 2.0, 2.0],
+             level=[1, 1, 1, 1], is_lead=[1, 1, 0, 0])
+    f = krs.metrics(r, n_gt_ttc=4, minutes=1.0, warn=2.7, max_ttc=10.0)["fcw"]
+    assert (f["tp"], f["pred_pos"], f["gt_pos"]) == (2, 2, 2)
+    assert f["precision"] == pytest.approx(1.0) and f["recall"] == pytest.approx(1.0)
+    assert f["false_warnings_per_min"] == pytest.approx(0.0)
 
 
 def test_bootstrap_identical_variant_has_zero_difference():

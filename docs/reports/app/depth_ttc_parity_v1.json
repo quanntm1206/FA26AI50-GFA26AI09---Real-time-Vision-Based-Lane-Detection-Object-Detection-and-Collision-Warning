@@ -1,0 +1,907 @@
+{
+ "version": "depth_ttc_parity_v1",
+ "tolerance": {
+  "range_rel": 0.001,
+  "ttc_s": 0.001,
+  "pass_frac": 0.99
+ },
+ "runs": [
+  {
+   "run": "R1_0000",
+   "seq": "0000",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 1752,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0001",
+   "seq": "0001",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 4938,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0002",
+   "seq": "0002",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 1913,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0003",
+   "seq": "0003",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 612,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0005",
+   "seq": "0005",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 2145,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0006",
+   "seq": "0006",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 1299,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0007",
+   "seq": "0007",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 3997,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0008",
+   "seq": "0008",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 2077,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0010",
+   "seq": "0010",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 1004,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0011",
+   "seq": "0011",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 4166,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0012",
+   "seq": "0012",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 506,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0014",
+   "seq": "0014",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 792,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0015",
+   "seq": "0015",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 2472,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0016",
+   "seq": "0016",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 3449,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0017",
+   "seq": "0017",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 1984,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R1_0020",
+   "seq": "0020",
+   "range": "v2m",
+   "ttc": "app",
+   "n": 8298,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0000",
+   "seq": "0000",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 1752,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0001",
+   "seq": "0001",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 4938,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0002",
+   "seq": "0002",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 1913,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0003",
+   "seq": "0003",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 612,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0005",
+   "seq": "0005",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 2145,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0006",
+   "seq": "0006",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 1299,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0007",
+   "seq": "0007",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 3997,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0008",
+   "seq": "0008",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 2077,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0010",
+   "seq": "0010",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 1004,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0011",
+   "seq": "0011",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 4166,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0012",
+   "seq": "0012",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 506,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0014",
+   "seq": "0014",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 792,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0015",
+   "seq": "0015",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 2472,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0016",
+   "seq": "0016",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 3449,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0017",
+   "seq": "0017",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 1984,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "R2_0020",
+   "seq": "0020",
+   "range": "fuc",
+   "ttc": "app",
+   "n": 8298,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0000",
+   "seq": "0000",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 1752,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0001",
+   "seq": "0001",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 4925,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0002",
+   "seq": "0002",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 1913,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0003",
+   "seq": "0003",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 612,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0005",
+   "seq": "0005",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 2145,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0006",
+   "seq": "0006",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 1299,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0007",
+   "seq": "0007",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 3997,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0008",
+   "seq": "0008",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 2077,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0010",
+   "seq": "0010",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 1004,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0011",
+   "seq": "0011",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 4166,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0012",
+   "seq": "0012",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 506,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0014",
+   "seq": "0014",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 792,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0015",
+   "seq": "0015",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 2472,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0016",
+   "seq": "0016",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 3449,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0017",
+   "seq": "0017",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 1984,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T1_0020",
+   "seq": "0020",
+   "range": "app",
+   "ttc": "ls5",
+   "n": 8298,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0000",
+   "seq": "0000",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 1752,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0001",
+   "seq": "0001",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 4938,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0002",
+   "seq": "0002",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 1913,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0003",
+   "seq": "0003",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 612,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0005",
+   "seq": "0005",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 2145,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0006",
+   "seq": "0006",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 1299,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0007",
+   "seq": "0007",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 3997,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0008",
+   "seq": "0008",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 2077,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0010",
+   "seq": "0010",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 1004,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0011",
+   "seq": "0011",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 4166,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0012",
+   "seq": "0012",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 506,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0014",
+   "seq": "0014",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 792,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0015",
+   "seq": "0015",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 2472,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0016",
+   "seq": "0016",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 3449,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0017",
+   "seq": "0017",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 1984,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  },
+  {
+   "run": "T2_0020",
+   "seq": "0020",
+   "range": "app",
+   "ttc": "ekf_h",
+   "n": 8298,
+   "range_frac": 1.0,
+   "ttc_frac": 1.0,
+   "worst": {
+    "range": 0.0,
+    "ttc": 0.0
+   },
+   "pass": true
+  }
+ ],
+ "all_pass": true
+}
