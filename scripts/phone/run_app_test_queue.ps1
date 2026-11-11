@@ -52,6 +52,17 @@ function Wait-Battery {
     }
 }
 
+# measured runs are battery only (protocol conditions.power): never start while USB or a charger powers the phone
+function Wait-Unpowered {
+    $said = $false
+    while ($true) {
+        $b = Batt
+        if ($b.usb -ne "true" -and $b.ac -ne "true") { return }
+        if (-not $said) { Write-Output "POWERED usb=$($b.usb) ac=$($b.ac): unplug the USB cable / charger (checking every 30 s) $(Get-Date -Format HH:mm:ss)"; $said = $true }
+        Start-Sleep -Seconds 30
+    }
+}
+
 function Wait-Cool {
     $tc = Get-Date; $ok = 0
     while ($true) {
@@ -79,7 +90,8 @@ function Run-One([string]$label, [string]$clip, [hashtable]$es, [int]$durationS,
     if (Test-Path (Join-Path $dst "DONE")) { Write-Output "SKIP $label"; return }
     for ($att = 1; $att -le $MaxAttempts; $att++) {
         Wait-Battery
-        $cs = if ($cool) { Wait-Cool } else { "no cool-down (accuracy run)" }
+        Wait-Unpowered
+        $cs =if ($cool) { Wait-Cool } else { "no cool-down (accuracy run)" }
         $b0 = Batt
         $before = (Sh "ls $logRoot") -join " "
         $extra = @("--es", "video", "clips/$clip", "--ei", "duration_s", "$durationS")
