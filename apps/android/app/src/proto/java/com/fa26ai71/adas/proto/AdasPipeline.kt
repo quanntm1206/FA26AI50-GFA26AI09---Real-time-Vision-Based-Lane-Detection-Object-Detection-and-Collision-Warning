@@ -102,6 +102,13 @@ class AdasPipeline(
     @Volatile private var latestSnapshot: LaneSnapshot? = null
     private var lastConsumedSeq = -1L
     private var depthStage: DepthTtcStage? = null
+    private var leadMode = "app"
+    private var leadCx: Double? = null
+    private var leadCy: Double? = null
+    private var leadCamH = 1.5
+
+    /** RunConfig lead: geo / geo_hold use GeoCorridor (cx, cy default to frame centre / y_horizon) when there is no ego lane. */
+    fun setLeadGeo(mode: String, cx: Double?, cy: Double?, camH: Double) { leadMode = mode; leadCx = cx; leadCy = cy; leadCamH = camH }
 
     /** RunConfig range v2m/fuc and/or ttc ls5/ekf_h; null = app estimators only (RangeSizePrior, TtcEstimator). */
     fun setDepthTtc(stage: DepthTtcStage?) { depthStage = stage; stage?.reset() }
@@ -287,8 +294,18 @@ class AdasPipeline(
             }
         }
         val ego = LeadSelector.egoLaneFromUfld(lanes, bitmap.width, bitmap.height)
-        val selected = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac)
-        val hold = leadHold.update(selected, tracks, tNs, ego)
+        val geo = if (leadMode == "app") null else GeoCorridor(
+            (leadCx ?: bitmap.width / 2.0).toFloat(), (leadCy ?: (yHorizonFrac * bitmap.height).toDouble()).toFloat(), leadCamH.toFloat(),
+        )
+        val selected = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac, geo = geo)
+        val hold = if (leadMode == "geo_hold" && geo != null && ego == null) {
+            // release a held lead once it is clearly out of the ego corridor (1.5 x half lane width)
+            leadHold.update(selected, tracks, tNs, ego, relationOf = { t ->
+                geo.lateralM(t)?.let { if (kotlin.math.abs(it) > 1.5f * geo.halfWidthM) "ADJACENT" else null }
+            })
+        } else {
+            leadHold.update(selected, tracks, tNs, ego)
+        }
         var lead = hold.lead
         var vtLabel: String? = null
         var vtConf: Double? = null

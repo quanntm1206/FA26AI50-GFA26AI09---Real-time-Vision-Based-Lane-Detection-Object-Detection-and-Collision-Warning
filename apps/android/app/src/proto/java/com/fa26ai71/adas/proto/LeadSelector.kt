@@ -5,6 +5,21 @@ data class LaneBoundary(
     val right: List<Pair<Float, Float>>,
 )
 
+/**
+ * Ego corridor on a flat road from the camera intrinsics (RunConfig lead=geo): lateral offset of the box bottom centre
+ * X = (u - cx) * camH / (y - horizonY) (f_x ~ f_y), in the corridor when |X| <= halfWidthM (1.75 m = half a 3.5 m lane,
+ * the corridor of ADAS_Pipeline_v1 / app_test_protocol_v1). Null lateral above the horizon (no ground contact point).
+ */
+data class GeoCorridor(val cx: Float, val horizonY: Float, val camH: Float, val halfWidthM: Float = 1.75f) {
+    fun lateralM(t: Track): Float? {
+        val dy = t.box.bottomY - horizonY
+        if (dy <= 1f) return null
+        return (t.box.bottomCenterX - cx) * camH / dy
+    }
+
+    fun contains(t: Track): Boolean = lateralM(t)?.let { kotlin.math.abs(it) <= halfWidthM } ?: false
+}
+
 object LeadSelector {
     private val VEHICLE = setOf(
         "car", "truck", "bus", "motorcycle", "bicycle", "rider", "pedestrian",
@@ -17,6 +32,8 @@ object LeadSelector {
         frameH: Int,
         yHorizonFrac: Float = 0.45f,
         corridorHalfFrac: Float = 0.12f,
+        /** When set, replaces the frame-fraction corridor used without an ego lane (lead=geo). */
+        geo: GeoCorridor? = null,
     ): Track? {
         val yHorizon = yHorizonFrac * frameH
         val candidates = tracks.filter { it.box.className in VEHICLE && it.rangeM != null }
@@ -42,7 +59,7 @@ object LeadSelector {
         }
 
         val inLane = candidates.filter { inEgoPolygon(it) }
-        val pool = if (inLane.isNotEmpty()) inLane else candidates.filter { inCorridor(it) }
+        val pool = if (inLane.isNotEmpty()) inLane else candidates.filter { if (geo != null) geo.contains(it) else inCorridor(it) }
         return pool.minByOrNull { it.rangeM!! }
     }
 

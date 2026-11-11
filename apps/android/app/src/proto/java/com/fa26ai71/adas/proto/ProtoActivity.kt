@@ -146,7 +146,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
          *  the configuration chosen by phone_fps_protocol_v1 (passes G1 and phone/PC parity). "544x960_fp16_dd" = run D-d. */
         const val PROTO_DET_VARIANT = "544x960_fp16"
         /** Intent extras read into [RunConfig] (string extras: `--es range fuc --es fy 721.5377`). */
-        val RUN_CONFIG_KEYS = listOf("range", "ttc", "fy", "cx", "cy", "cam_h", "bumper_m")
+        val RUN_CONFIG_KEYS = listOf("range", "ttc", "fy", "cx", "cy", "cam_h", "bumper_m", "lead")
     }
     /** Interactive runs: range / TTC choice from the settings dialog; headless runs use HeadlessStream.runConfig. */
     private var interactiveRunConfig = RunConfig()
@@ -1627,6 +1627,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun applyDepthTtc() {
         val pipe = pipeline ?: return
         val rc = runConfig
+        pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })
             .also { depthParams = it }
