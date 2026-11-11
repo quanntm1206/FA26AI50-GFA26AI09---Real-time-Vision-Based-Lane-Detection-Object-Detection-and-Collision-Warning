@@ -112,6 +112,20 @@ def test_thermal_times_use_the_clock_offset(tmp_path):
     assert ats.thermal_times(tmp_path, rj) == (pytest.approx(100.0), pytest.approx(500.0))
 
 
+def test_lane_g1_tolerant_by_hand():
+    import lane_g1_tolerant as lgt
+    lane = [[float(800 + 0.1 * y), float(y)] for y in range(300, 590, 10)]           # 29 points
+    shifted4 = [[x + 4.0, y] for x, y in lane]
+    shifted6 = [[x + 6.0, y] for x, y in lane]
+    shorter = lane[2:]                                                                 # 2 rows fewer
+    assert lgt.image_match([lane], [lane]) == {"strict": True, "tolerant": True, "why": ""}
+    assert lgt.image_match([shifted4], [lane]) == {"strict": False, "tolerant": True, "why": ""}   # 4 px: strict 2 px fails
+    assert lgt.image_match([shifted6], [lane])["why"] == "dx"
+    assert lgt.image_match([shorter], [lane])["tolerant"] is True
+    assert lgt.image_match([lane[3:]], [lane])["why"] == "rows"
+    assert lgt.image_match([lane, shifted6], [lane])["why"] == "count"
+
+
 def test_parity_same():
     assert dtp.same(None, float("nan"), 1e-3, rel=True)
     assert not dtp.same(1.0, None, 1e-3, rel=True)
