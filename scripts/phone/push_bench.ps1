@@ -109,6 +109,10 @@ function Run-One([string]$label, [string]$set, [hashtable]$x) {
         Start-Sleep -Seconds 10
         $done = & $adb shell "run-as $pkg ls $dir/DONE" 2>$null
         if ($done -match "DONE") { break }
+        if (-not (& $adb shell "pidof $pkg" 2>$null) -and ((Get-Date) - $t0).TotalSeconds -gt 20) {
+            $err = (& $adb logcat -d -t 400 2>$null | Select-String -Pattern "AdasBench|AndroidRuntime" | Select-Object -Last 4) -join " | "
+            throw "${label}: app exited without DONE ($err)"
+        }
         if (((Get-Date) - $t0).TotalMinutes -gt 30) { throw "$label timed out" }
     }
     $local = Join-Path $Out $label

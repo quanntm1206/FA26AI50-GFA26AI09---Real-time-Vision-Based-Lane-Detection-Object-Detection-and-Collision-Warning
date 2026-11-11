@@ -22,6 +22,15 @@ class MergedVariantsTest {
     }
 
     @Test
+    fun benchAcceptsEveryTestLaneVariant() {
+        // group D lane parity runs BenchActivity with lane_model clrnet800_rfs / ufldv2s800_gpu
+        for (lm in listOf("clrnet800_rfs", "ufldv2s800_gpu")) {
+            val x = BenchExtras.parse(null, null, null, null, null, laneModelRaw = lm)
+            assertEquals(lm, x.laneModel)
+        }
+    }
+
+    @Test
     fun bothE5DetectorVariantsResolve() {
         val json = File("src/proto/assets/models/e5_phone_variants.json").readText()
         assertEquals("24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006",
