@@ -28,6 +28,7 @@ foreach ($cfg in ($Configs.Split(",") | ForEach-Object { $_.Trim() } | Where-Obj
     foreach ($kv in ($RunExtras.Split(",") | Where-Object { $_ })) { $k, $val = $kv.Split("="); $extra += @("--es", $k.Trim(), $val.Trim()) }
     if ($v -ne "deployed") { $extra += @("--es", "det_model", "yolo11n_tflite_544x960", "--es", "det_variant", $v, "--es", "det_backend", $b, "--es", "gpu_opts", "tuned") }
     & $adb shell "rm -f /sdcard/Movies/fa_demo.mp4 /sdcard/Pictures/fa_demo_*.png" | Out-Null
+    & $adb shell "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard" | Out-Null   # a locked screen records only the AOD clock
     Write-Output "DEMO $label $(Get-Date -Format HH:mm:ss)"
     & $adb shell am start -S -W -n "$pkg/com.fa26ai71.adas.proto.ProtoActivity" @extra | Out-Null
     Start-Sleep -Seconds 12                              # model load
