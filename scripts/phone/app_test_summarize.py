@@ -107,10 +107,10 @@ def aggregate(runs: list) -> dict:
     out = {}
     for r in runs:
         v = r.get("variant") or {}
-        key = f"lane={r['lane']},det={r['det']},range={r['range']},ttc={r['ttc']}" + "".join(
+        key = f"group={r['group']},lane={r['lane']},det={r['det']},range={r['range']},ttc={r['ttc']}" + "".join(
             f",{k}={v[k]}" for k in ("thermal_policy", "replay_pipeline", "det_schedule", "det_every", "gpu_backend", "lane_every")
             if v.get(k) not in (None, "off", "auto", 0, 1, "app"))
-        c = out.setdefault(key, {"lane": r["lane"], "det": r["det"], "range": r["range"], "ttc": r["ttc"], "runs": [], "n_valid": 0})
+        c = out.setdefault(key, {"group": r["group"], "lane": r["lane"], "det": r["det"], "range": r["range"], "ttc": r["ttc"], "runs": [], "n_valid": 0})
         s = r["summary"] or {}
         g = lambda k, sub=None: (s.get(k) or {}).get(sub) if sub else s.get(k)  # noqa: E731
         c["runs"].append({"dir": r["dir"], "valid": r["valid"], "flags": r["flags"], "fps_5_20min": g("fps_5_20min"),

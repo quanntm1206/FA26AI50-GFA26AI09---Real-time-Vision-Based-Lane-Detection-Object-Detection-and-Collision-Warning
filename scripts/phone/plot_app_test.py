@@ -16,7 +16,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 
 def fps_chart(summary: dict, out: Path) -> Path:
-    cfgs = [c for c in summary["configs"].values() if c["range"] == "app" and c["ttc"] == "app"]
+    # 1200 s runs only (group C is 600 s: protocol Q3, fps_5_20min undefined)
+    cfgs = [c for c in summary["configs"].values() if c["range"] == "app" and c["ttc"] == "app" and c.get("group") != "C"]
     cfgs.sort(key=lambda c: (c["lane"], c["det"]))
     fig, ax = plt.subplots(figsize=(max(4, 1.6 * len(cfgs)), 3.2))
     for i, c in enumerate(cfgs):
