@@ -92,6 +92,16 @@ def test_summary_flags(tmp_path):
     assert c["n_valid"] == 1 and c["mean_valid"]["fps_5_20min"] == pytest.approx(4.0)
 
 
+def test_thermal_times_use_the_clock_offset(tmp_path):
+    # metrics on nanoTime starting at 1_000 s; thermal on elapsedRealtime = nanoTime + 300_000 s
+    (tmp_path / "metrics.csv").write_text("t_ns,frame_id\n1000000000000,1\n")
+    off = 300_000 * 10**9
+    rows = ["t_ns,thermal_status", f"{1000 * 10**9 + off},NONE", f"{1100 * 10**9 + off},MODERATE", f"{1500 * 10**9 + off},SEVERE"]
+    (tmp_path / "thermal.csv").write_text("\n".join(rows) + "\n")
+    rj = {"clock_nano_time_ns": 5 * 10**9, "clock_elapsed_realtime_ns": 5 * 10**9 + off}
+    assert ats.thermal_times(tmp_path, rj) == (pytest.approx(100.0), pytest.approx(500.0))
+
+
 def test_parity_same():
     assert dtp.same(None, float("nan"), 1e-3, rel=True)
     assert not dtp.same(1.0, None, 1e-3, rel=True)

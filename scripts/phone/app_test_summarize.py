@@ -20,8 +20,39 @@ def load(p: Path):
     return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None
 
 
+SEVERE_OR_WORSE = {"SEVERE", "CRITICAL", "EMERGENCY", "SHUTDOWN"}
+
+
+def thermal_times(d: Path, rj: dict):
+    """First MODERATE-or-worse / SEVERE-or-worse time in s since the first metrics row. metrics.csv t_ns = System.nanoTime,
+    thermal.csv t_ns = elapsedRealtimeNanos; run.json clock_* (read at the same instant) gives the offset between them.
+    (The on-phone summary.json of app 0.5.1-adastest mixed the two clocks.)"""
+    import csv
+    if not (d / "metrics.csv").is_file() or not (d / "thermal.csv").is_file() or "clock_nano_time_ns" not in rj:
+        return None, None
+    with open(d / "metrics.csv", encoding="utf-8") as f:
+        first = next(csv.DictReader(f), None)
+    if not first:
+        return None, None
+    off = int(rj["clock_elapsed_realtime_ns"]) - int(rj["clock_nano_time_ns"])
+    t0 = int(first["t_ns"]) + off
+    mod = sev = None
+    with open(d / "thermal.csv", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            t = (int(r["t_ns"]) - t0) / 1e9
+            s = r["thermal_status"]
+            if mod is None and (s == "MODERATE" or s in SEVERE_OR_WORSE):
+                mod = t
+            if sev is None and s in SEVERE_OR_WORSE:
+                sev = t
+    return mod, sev
+
+
 def run_record(d: Path) -> dict:
     rj, head, summ = load(d / "run.json") or {}, load(d / "headless.json") or {}, load(d / "summary.json")
+    if summ is not None:
+        summ = dict(summ)
+        summ["t_moderate_s"], summ["t_severe_s"] = thermal_times(d, rj)
     st = rj.get("settings", {})
     rc = head.get("run_config") or st.get("run_config") or {}
     lane = "off" if head.get("lane") == "off" else head.get("lane_model", "?")
