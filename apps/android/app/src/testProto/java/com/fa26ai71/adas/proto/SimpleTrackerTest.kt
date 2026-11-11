@@ -35,4 +35,43 @@ class SimpleTrackerTest {
         assertTrue(back.all { it.age == 0 })
         assertEquals(id, back.first { it.box.x1 == 13f }.id)
     }
+
+    // app_fps_protocol_v1 amendment 1: boxes on frames where the detector is skipped (display / association only)
+    private fun car(x: Float) = DetBox(x, 10f, x + 40f, 50f, 0.9f, 0, "car")
+
+    @Test
+    fun predictMovesBoxByVelocity() {
+        val tr = SimpleTracker(iouThresh = 0.3f, maxAge = 5, maxPredictFrames = 2)
+        tr.update(listOf(car(10f)))
+        val id = tr.update(listOf(car(20f))).single().id        // +10 px / frame (first velocity sample, EMA seeds with it)
+        val p = tr.predict().single()
+        assertEquals(id, p.id)
+        assertTrue(p.predicted)
+        assertEquals(30f, p.box.x1, 1e-4f)
+        assertEquals(40f, p.box.w, 1e-4f)
+        assertEquals(2, p.hits)                                    // a prediction is not a hit
+    }
+
+    @Test
+    fun predictionStopsAfterMaxFrames() {
+        val tr = SimpleTracker(iouThresh = 0.3f, maxAge = 5, maxPredictFrames = 2)
+        tr.update(listOf(car(10f)))
+        tr.update(listOf(car(20f)))
+        assertEquals(1, tr.predict().size)
+        assertEquals(1, tr.predict().size)
+        assertTrue(tr.predict().isEmpty())
+    }
+
+    @Test
+    fun updateAfterPredictKeepsId() {
+        val tr = SimpleTracker(iouThresh = 0.3f, maxAge = 5, maxPredictFrames = 2)
+        tr.update(listOf(car(10f)))
+        val id = tr.update(listOf(car(20f))).single().id
+        tr.predict()
+        tr.predict()
+        val back = tr.update(listOf(car(42f))).single()           // overlaps the predicted box (50), not the last real one (20) alone
+        assertEquals(id, back.id)
+        assertTrue(!back.predicted)
+        assertEquals(0, back.age)
+    }
 }

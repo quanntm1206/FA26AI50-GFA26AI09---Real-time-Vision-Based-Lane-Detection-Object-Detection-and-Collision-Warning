@@ -11,14 +11,22 @@ data class Track(
     val decorative: Boolean = false,
     val vehicleTypeLabel: String? = null,
     val vehicleTypeConf: Double? = null,
+    /** True: box extrapolated by [SimpleTracker.predict] on a frame without detection (display / association only, never range / TTC). */
+    val predicted: Boolean = false,
 )
 
 class SimpleTracker(
     private val iouThresh: Float = 0.3f,
     private val maxAge: Int = 5,
+    /** app_fps_protocol_v1 amendment 1: consecutive [predict] calls a track may be extrapolated before it is no longer returned. */
+    private val maxPredictFrames: Int = 2,
 ) {
     private var nextId = 1
     private val tracks = LinkedHashMap<Int, Track>()
+    /** Last detected box, per-frame velocity EMA [dcx, dcy, dw, dh] and consecutive predictions of each track. */
+    private val lastReal = HashMap<Int, DetBox>()
+    private val vel = HashMap<Int, FloatArray>()
+    private val predCount = HashMap<Int, Int>()
 
     fun update(detections: List<DetBox>): List<Track> {
         val detList = detections
@@ -46,6 +54,13 @@ class SimpleTracker(
         for ((tid, det) in assignments) {
             val prev = tracks[tid]!!
             next[tid] = Track(tid, det, age = 0, hits = prev.hits + 1, prev.rangeM, prev.rangeSigmaM)
+            lastReal[tid]?.let { r ->
+                val n = (predCount[tid] ?: 0) + 1           // frames since the last detection of this track
+                val d = floatArrayOf((det.cx - r.cx) / n, (det.cy - r.cy) / n, (det.w - r.w) / n, (det.h - r.h) / n)
+                vel[tid] = vel[tid]?.let { v -> FloatArray(4) { 0.5f * v[it] + 0.5f * d[it] } } ?: d
+            }
+            lastReal[tid] = det
+            predCount[tid] = 0
         }
         for (tid in unmatchedTrk) {
             val prev = tracks[tid]!!
@@ -55,17 +70,44 @@ class SimpleTracker(
         for (det in remaining) {
             val id = nextId++
             next[id] = Track(id, det, age = 0, hits = 1)
+            lastReal[id] = det
+            predCount[id] = 0
         }
         tracks.clear()
         tracks.putAll(next)
+        for (gone in lastReal.keys - tracks.keys) { lastReal.remove(gone); vel.remove(gone); predCount.remove(gone) }
         // Missed tracks stay in memory up to maxAge frames only to keep their id across short detection gaps; they are not
         // returned: their box is the frozen box of the last detection (no motion model), which drew a "ghost" box where the
         // car had been and fed a constant height to range / TTC (app_test_protocol_v1 amendment 2; 46 % of A1_r1 track rows).
         return tracks.values.filter { it.age == 0 }
     }
 
+    /**
+     * Frame without detection (app_fps_protocol_v1 amendment 1, detector keyframes): moves each track that was detected on its last
+     * update by its velocity EMA (constant velocity), for at most [maxPredictFrames] consecutive calls; returns those tracks with
+     * predicted = true. The moved box is stored, so the next [update] associates against it. No hits, no age change.
+     */
+    fun predict(): List<Track> {
+        val out = ArrayList<Track>()
+        for ((tid, trk) in tracks) {
+            if (trk.age != 0) continue
+            val n = (predCount[tid] ?: 0) + 1
+            predCount[tid] = n
+            if (n > maxPredictFrames) continue
+            val v = vel[tid] ?: floatArrayOf(0f, 0f, 0f, 0f)
+            val b = trk.box
+            val cx = b.cx + v[0]; val cy = b.cy + v[1]
+            val w = (b.w + v[2]).coerceAtLeast(1f); val h = (b.h + v[3]).coerceAtLeast(1f)
+            val moved = trk.copy(box = b.copy(x1 = cx - w / 2f, y1 = cy - h / 2f, x2 = cx + w / 2f, y2 = cy + h / 2f), predicted = true)
+            tracks[tid] = moved
+            out += moved
+        }
+        return out
+    }
+
     fun clear() {
         tracks.clear()
+        lastReal.clear(); vel.clear(); predCount.clear()
         nextId = 1
     }
 }
