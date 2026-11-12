@@ -1,0 +1,3 @@
+Method,Name,Error,Occurrences
+POST,/api/frame,HTTP 503,25
+POST,/api/frame,HTTP 500,5

@@ -85,6 +85,13 @@ cd frontend && npm ci && npm run build && npm test         # UI: typecheck + bui
 python scripts/vendor_sync.py --check --against-git        # vendored code equals the pinned commits
 ```
 
+## Load test
+
+`loadtest/` (Locust, `pip install -r requirements-load.txt`): `locustfile.py` (one tracking session per simulated user,
+`POST /api/frame` : `GET /healthz` = 10 : 1 through the frontend proxy :8080), `run_loadtest.sh` / `.ps1` (steps 1, 5, 10, 20, 50, 100
+users x 120 s, warm-up, `docker stats` + `nvidia-smi` every 10 s), `summarize.py` (summary.json / summary.md, thresholds p95 > 1000 ms or
+failures > 1 %). Needs `DATA_DIR` (KITTI). Results: `results/loadtest_<utc>/`; screenshots: `loadtest/screenshots.py` -> `results/screenshots/`.
+
 ## CI (GitHub Actions)
 
 `.github/workflows/khang-product.yml` at the repo root; runs only when this folder or the workflow file changes

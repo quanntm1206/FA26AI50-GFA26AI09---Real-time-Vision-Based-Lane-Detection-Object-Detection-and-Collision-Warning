@@ -1,0 +1,4 @@
+{"step":"u1","nvidia_smi":"30, 4000","docker":[{"Name":"adas-product-inference-1","MemUsage":"2.2GiB / 15GiB","CPUPerc":"50.0%"},{"Name":"adas-product-gateway-1","MemUsage":"70MiB / 15GiB","CPUPerc":"5%"}]}
+{"step":"u1","nvidia_smi":"45, 4100","docker":[{"Name":"adas-product-inference-1","MemUsage":"2.0GiB / 15GiB","CPUPerc":"80.0%"}]}
+{"step":"idle","nvidia_smi":"99, 9999","docker":[]}
+{"step":"u10","nvidia_smi":"95, 5000","docker":[{"Name":"adas-product-inference-1","MemUsage":"3.0GiB / 15GiB","CPUPerc":"150%"}]}

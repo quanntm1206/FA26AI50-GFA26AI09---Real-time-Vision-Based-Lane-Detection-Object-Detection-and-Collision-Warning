@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/frame,CatchResponseError('HTTP 503'),76,2026-11-12T08:01:47Z,2026-11-12T08:03:41Z

@@ -1,0 +1,293 @@
+{
+ "folder": "loadtest_20261112T075322Z",
+ "host": "http://localhost:8080",
+ "duration_s": 120,
+ "label": null,
+ "thresholds": {
+  "p95_ms": 1000.0,
+  "failure_pct": 1.0,
+  "scope": "/api/frame"
+ },
+ "first_threshold_breach": {
+  "users": 50,
+  "reasons": [
+   "failures 1.69% > 1.0%"
+  ]
+ },
+ "steps": [
+  {
+   "users": 1,
+   "frame": {
+    "requests": 103,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 0.8693594557282036,
+    "avg": 63.579292233255735,
+    "p50": 59.0,
+    "p95": 100.0,
+    "p99": 130.0
+   },
+   "aggregated": {
+    "requests": 113,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 0.9537632863814273,
+    "avg": 58.439122124027,
+    "p50": 56.0,
+    "p95": 100.0,
+    "p99": 130.0
+   },
+   "healthz": {
+    "requests": 10,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 0.08440383065322365,
+    "avg": 5.495369998971,
+    "p50": 5.0,
+    "p95": 6.0,
+    "p99": 6.0
+   },
+   "status_codes": {},
+   "peaks": {
+    "samples": 10,
+    "gpu_util_pct": 3.0,
+    "gpu_mem_mib": 1744.0,
+    "containers_mem_mib": 2696.1059999999998,
+    "inference_mem_mib": 2379.776,
+    "inference_cpu_pct": 11.92,
+    "gateway_cpu_pct": 7.83
+   }
+  },
+  {
+   "users": 5,
+   "frame": {
+    "requests": 514,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 4.34451978649531,
+    "avg": 59.98483988339107,
+    "p50": 52.0,
+    "p95": 100.0,
+    "p99": 120.0
+   },
+   "aggregated": {
+    "requests": 569,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 4.809400308396559,
+    "avg": 54.874113356913085,
+    "p50": 50.0,
+    "p95": 100.0,
+    "p99": 120.0
+   },
+   "healthz": {
+    "requests": 55,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 0.4648805219012491,
+    "avg": 7.112050909464332,
+    "p50": 6.0,
+    "p95": 24.0,
+    "p99": 30.0
+   },
+   "status_codes": {},
+   "peaks": {
+    "samples": 10,
+    "gpu_util_pct": 17.0,
+    "gpu_mem_mib": 1912.0,
+    "containers_mem_mib": 2749.666,
+    "inference_mem_mib": 2425.856,
+    "inference_cpu_pct": 30.37,
+    "gateway_cpu_pct": 4.77
+   }
+  },
+  {
+   "users": 10,
+   "frame": {
+    "requests": 1037,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 8.74358823909468,
+    "avg": 61.60967309567215,
+    "p50": 54.0,
+    "p95": 100.0,
+    "p99": 130.0
+   },
+   "aggregated": {
+    "requests": 1123,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 9.468707418035995,
+    "avg": 57.557820480977014,
+    "p50": 52.0,
+    "p95": 100.0,
+    "p99": 130.0
+   },
+   "healthz": {
+    "requests": 86,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 0.725119178941314,
+    "avg": 8.700016278199591,
+    "p50": 6.0,
+    "p95": 21.0,
+    "p99": 82.0
+   },
+   "status_codes": {},
+   "peaks": {
+    "samples": 10,
+    "gpu_util_pct": 10.0,
+    "gpu_mem_mib": 2065.0,
+    "containers_mem_mib": 2840.146,
+    "inference_mem_mib": 2492.416,
+    "inference_cpu_pct": 41.64,
+    "gateway_cpu_pct": 13.52
+   }
+  },
+  {
+   "users": 20,
+   "frame": {
+    "requests": 2004,
+    "failures": 1,
+    "fail_pct": 0.0499001996007984,
+    "rps": 16.87805557694806,
+    "avg": 79.39366022951063,
+    "p50": 64.0,
+    "p95": 130.0,
+    "p99": 340.0
+   },
+   "aggregated": {
+    "requests": 2221,
+    "failures": 1,
+    "fail_pct": 0.045024763619991,
+    "rps": 18.705669379441936,
+    "avg": 72.59007366056758,
+    "p50": 61.0,
+    "p95": 130.0,
+    "p99": 260.0
+   },
+   "healthz": {
+    "requests": 217,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 1.8276138024938768,
+    "avg": 9.758794931710959,
+    "p50": 7.0,
+    "p95": 21.0,
+    "p99": 26.0
+   },
+   "status_codes": {
+    "503": 1
+   },
+   "peaks": {
+    "samples": 10,
+    "gpu_util_pct": 28.0,
+    "gpu_mem_mib": 2134.0,
+    "containers_mem_mib": 3015.35,
+    "inference_mem_mib": 2647.04,
+    "inference_cpu_pct": 96.61,
+    "gateway_cpu_pct": 23.95
+   }
+  },
+  {
+   "users": 50,
+   "frame": {
+    "requests": 4505,
+    "failures": 76,
+    "fail_pct": 1.6870144284128745,
+    "rps": 37.66022364867874,
+    "avg": 215.90358563808007,
+    "p50": 190.0,
+    "p95": 430.0,
+    "p99": 630.0
+   },
+   "aggregated": {
+    "requests": 4990,
+    "failures": 76,
+    "fail_pct": 1.5230460921843687,
+    "rps": 41.71465394159976,
+    "avg": 196.76827677353057,
+    "p50": 180.0,
+    "p95": 420.0,
+    "p99": 630.0
+   },
+   "healthz": {
+    "requests": 485,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 4.054430292921019,
+    "avg": 19.02690268116859,
+    "p50": 13.0,
+    "p95": 40.0,
+    "p99": 140.0
+   },
+   "status_codes": {
+    "503": 76
+   },
+   "peaks": {
+    "samples": 10,
+    "gpu_util_pct": 29.0,
+    "gpu_mem_mib": 2138.0,
+    "containers_mem_mib": 3624.322,
+    "inference_mem_mib": 3172.352,
+    "inference_cpu_pct": 181.05,
+    "gateway_cpu_pct": 38.85
+   }
+  },
+  {
+   "users": 100,
+   "frame": {
+    "requests": 7925,
+    "failures": 6838,
+    "fail_pct": 86.28391167192429,
+    "rps": 66.26850979125965,
+    "avg": 394.12575374158655,
+    "p50": 370.0,
+    "p95": 560.0,
+    "p99": 840.0
+   },
+   "aggregated": {
+    "requests": 8772,
+    "failures": 6838,
+    "fail_pct": 77.95257637938896,
+    "rps": 73.35108743077977,
+    "avg": 361.90340710239815,
+    "p50": 360.0,
+    "p95": 550.0,
+    "p99": 810.0
+   },
+   "healthz": {
+    "requests": 847,
+    "failures": 0,
+    "fail_pct": 0.0,
+    "rps": 7.0825776395201165,
+    "avg": 60.41332786324007,
+    "p50": 48.0,
+    "p95": 160.0,
+    "p99": 310.0
+   },
+   "status_codes": {
+    "503": 6838
+   },
+   "peaks": {
+    "samples": 10,
+    "gpu_util_pct": 28.0,
+    "gpu_mem_mib": 1686.0,
+    "containers_mem_mib": 4922.068,
+    "inference_mem_mib": 4384.768,
+    "inference_cpu_pct": 211.45,
+    "gateway_cpu_pct": 71.53
+   }
+  }
+ ],
+ "locust_version": "2.47.0",
+ "hardware": {
+  "cpu": "Intel(R) Core(TM) i5-14400F",
+  "cores_physical": 10,
+  "cores_logical": 16,
+  "ram_gib": 31.8,
+  "gpu": "NVIDIA GeForce RTX 5060 Ti, 16311 MiB, 621.01",
+  "git_commit": "a70e951",
+  "os": "Windows-10-10.0.26200-SP0"
+ }
+}

@@ -15,9 +15,14 @@ ignore = ["S101", "B008", "E501"]  # assert in tests; FastAPI File()/Query() def
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S", "E501"]
 "scripts/*" = ["S603", "S607"]
+"loadtest/*" = ["S603", "S607"]
 "services/*" = ["S603"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
 markers = ["models: needs the real model weights (MODELS_DIR) and KITTI (DATA_DIR); skipped when absent"]
+
+[tool.ruff.lint.isort]
+# ./models (the weights folder, git-ignored) exists locally but not in CI: pin gateway's sibling module "models" so import order is the same in both
+known-third-party = ["models"]
