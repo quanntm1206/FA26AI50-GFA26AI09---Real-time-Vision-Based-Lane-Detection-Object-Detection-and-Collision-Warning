@@ -1,49 +1,87 @@
-"""Python mirror of LaneCleaner.kt (app_fps_protocol_v1 amendment 1d): split a decoded student lane (points bottom -> top, CULane
-1640x590 pixels) into runs where two consecutive points step sideways more than BASE_STEP_PX + SLOPE * |dy|; start from the longest
-run and walk outwards (bottom side, then top side), keeping a run when its first point continues from the last kept point within the
-same limit; lanes with < MIN_POINTS points are dropped. Same constants as the Kotlin object; used by the PC replica / VAL F1 /
-offline clip checks."""
+"""Python mirror of LaneCleaner.kt (app_fps_protocol_v1 amendment 1d, v2): each decoded student lane (points (x, y), CULane 1640x590
+pixels) is replaced by a robust smooth fit: RANSAC line over every point pair >= MIN_PAIR_DY apart (first best kept) with inliers
+within LINE_TOL_PX; least-squares quadratic x(y) on them (a line below 5 points or QUAD_MIN_SPAN px of y); points within FIT_TOL_PX
+of that curve, refit once, output (curve(y), y). Lanes with < MIN_POINTS points are dropped. Same constants and order as Kotlin."""
 
-BASE_STEP_PX = 30.0
-SLOPE = 6.0
+LINE_TOL_PX = 12.0
+FIT_TOL_PX = 12.0
+MIN_PAIR_DY = 10.0
+QUAD_MIN_SPAN = 40.0
 MIN_POINTS = 2
+YC, YS = 430.0, 100.0
 
 
-def _ok(a, b, base, slope):
-    return abs(b[0] - a[0]) <= base + slope * abs(b[1] - a[1])
+def _curve_x(c, y):
+    t = (y - YC) / YS
+    return c[0] + c[1] * t + c[2] * t * t
 
 
-def keep_consistent(pts, base=BASE_STEP_PX, slope=SLOPE):
-    pts = list(pts)
-    if len(pts) < 2:
+def _solve(m, k):
+    for col in range(k):
+        piv = col
+        for r in range(col + 1, k):
+            if abs(m[r][col]) > abs(m[piv][col]):
+                piv = r
+        if abs(m[piv][col]) < 1e-12:
+            return None
+        m[col], m[piv] = m[piv], m[col]
+        for r in range(k):
+            if r != col:
+                f = m[r][col] / m[col][col]
+                for s in range(col, k + 1):
+                    m[r][s] -= f * m[col][s]
+    return [m[i][k] / m[i][i] for i in range(k)]
+
+
+def _fit(p):
+    ys = [q[1] for q in p]
+    quad = len(p) >= 5 and (max(ys) - min(ys)) >= QUAD_MIN_SPAN
+    k = 3 if quad else 2
+    m = [[0.0] * (k + 1) for _ in range(k)]
+    for x, y in p:
+        t = (y - YC) / YS
+        f = (1.0, t, t * t)
+        for r in range(k):
+            for s in range(k):
+                m[r][s] += f[r] * f[s]
+            m[r][k] += f[r] * x
+    sol = _solve(m, k)
+    if sol is None:
+        return [sum(q[0] for q in p) / len(p), 0.0, 0.0]
+    return [sol[0], sol[1], sol[2] if quad else 0.0]
+
+
+def fit_lane(pts, scale_x=1.0):
+    pts = [(float(x), float(y)) for x, y in pts]
+    if len(pts) < 3:
         return pts
-    runs, start = [], 0
-    for i in range(1, len(pts) + 1):
-        if i == len(pts) or not _ok(pts[i - 1], pts[i], base, slope):
-            runs.append(range(start, i))
-            start = i
-    if len(runs) == 1:
+    best_a = best_b = 0.0
+    best_n = -1
+    for i in range(len(pts)):
+        for j in range(i + 1, len(pts)):
+            dy = pts[j][1] - pts[i][1]
+            if abs(dy) < MIN_PAIR_DY:
+                continue
+            b = (pts[j][0] - pts[i][0]) / dy
+            a = pts[i][0] - b * pts[i][1]
+            n = sum(1 for x, y in pts if abs(x - (a + b * y)) <= LINE_TOL_PX * scale_x)
+            if n > best_n:
+                best_n, best_a, best_b = n, a, b
+    if best_n < 0:
         return pts
-    core = max(range(len(runs)), key=lambda r: (len(runs[r]), -r))   # first longest, as Kotlin maxBy
-    keep = [False] * len(runs)
-    keep[core] = True
-    edge = pts[runs[core][0]]
-    for r in range(core - 1, -1, -1):
-        if _ok(edge, pts[runs[r][-1]], base, slope):
-            keep[r] = True
-            edge = pts[runs[r][0]]
-    edge = pts[runs[core][-1]]
-    for r in range(core + 1, len(runs)):
-        if _ok(edge, pts[runs[r][0]], base, slope):
-            keep[r] = True
-            edge = pts[runs[r][-1]]
-    return [pts[i] for r in range(len(runs)) if keep[r] for i in runs[r]]
+    inl = [p for p in pts if abs(p[0] - (best_a + best_b * p[1])) <= LINE_TOL_PX * scale_x]
+    c = _fit(inl)
+    inl = [p for p in pts if abs(p[0] - _curve_x(c, p[1])) <= FIT_TOL_PX * scale_x]
+    if len(inl) < MIN_POINTS:
+        return []
+    c = _fit(inl)
+    return [(_curve_x(c, y), y) for _, y in inl]
 
 
-def clean(lanes, base=BASE_STEP_PX, slope=SLOPE, min_points=MIN_POINTS):
+def clean(lanes, scale_x=1.0):
     out = []
     for ln in lanes:
-        r = keep_consistent(ln, base, slope)
-        if len(r) >= min_points:
+        r = fit_lane(ln, scale_x)
+        if len(r) >= MIN_POINTS:
             out.append(r)
     return out

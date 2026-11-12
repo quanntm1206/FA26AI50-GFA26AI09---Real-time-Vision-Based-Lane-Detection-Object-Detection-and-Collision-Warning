@@ -445,8 +445,10 @@ class AdasPipeline(
             activeLaneModel = "none"
         }
         if (activeLaneModel == "UFLDv2s") {
-            // amendment 1d: drop sideways excursions (horizontal bars), then smooth frame to frame; CULane 1640x590 -> crop scale
-            lanes = com.fa26ai71.adas.marking.LaneCleaner.cleanImage(lanes, rect.width() / 1640.0, rect.height() / 590.0)
+            // amendment 1d: robust smooth fit per lane (drops the bars onto the next line), then smooth frame to frame;
+            // lanes are image pixels = crop origin + CULane 1640x590 scaled to the crop
+            lanes = com.fa26ai71.adas.marking.LaneCleaner.cleanImage(lanes, rect.width() / 1640.0, rect.height() / 590.0,
+                rect.left.toDouble(), rect.top.toDouble())
             lanes = studentLaneSmoother.smooth(lanes)
         }
         val laneMs = (System.nanoTime() - lt0) / 1e6

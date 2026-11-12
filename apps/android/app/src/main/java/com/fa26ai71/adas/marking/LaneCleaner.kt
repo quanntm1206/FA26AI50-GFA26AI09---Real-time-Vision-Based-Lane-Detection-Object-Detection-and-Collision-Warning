@@ -3,55 +3,89 @@ package com.fa26ai71.adas.marking
 import kotlin.math.abs
 
 /**
- * Post-decode cleaner of the row-anchor lane student (app_fps_protocol_v1 amendment 1d). On the A73 clip the per-row argmax of one
- * lane slot sometimes lands on the neighbouring marking / barrier for a few rows, which draws horizontal bars across two lanes (about
- * half of the frames, fp32 and QDQ alike: not a quantization effect). A lane (points bottom -> top, CULane 1640x590 pixels) is split
- * wherever two consecutive points step sideways more than [baseStepPx] + [slope] * |dy| (a real lane in perspective moves at most
- * ~5.3 px of x per px of y; adjacent row anchors are 4.5 px apart), and only the longest run with >= [minPoints] points is kept.
- * Mirrored in scripts/phone/lane_clean.py (same constants) for the PC replica, VAL F1 and the offline clip checks.
+ * Post-decode cleaner of the row-anchor lane student (app_fps_protocol_v1 amendment 1d, v2). The student picks x per row anchor, so on
+ * the A73 clip its lanes are jagged and the top of one lane often bends onto the neighbouring marking / barrier (a "bar" across two
+ * lanes; fp32 and QDQ alike), while CLRNet draws smooth lines. Lanes in the image are straight lines or gentle curves, so each lane
+ * (points (x, y), CULane 1640x590 pixels) is replaced by a robust smooth fit:
+ *  1. RANSAC line x = a + b*y over every point pair at least [MIN_PAIR_DY] apart (deterministic: all pairs, first best kept):
+ *     most points within [LINE_TOL_PX];
+ *  2. least-squares quadratic x(y) on those inliers (a line when they span < [QUAD_MIN_SPAN] px of y or are < 5);
+ *  3. points within [FIT_TOL_PX] of that curve, refit once, and output (curve(y), y) at those points' rows.
+ * Lanes with < [MIN_POINTS] points are dropped. Mirrored in scripts/phone/lane_clean.py (same constants and order).
  */
 object LaneCleaner {
-    const val BASE_STEP_PX = 30.0
-    const val SLOPE = 6.0
+    const val LINE_TOL_PX = 12.0
+    const val FIT_TOL_PX = 12.0
+    const val MIN_PAIR_DY = 10.0
+    const val QUAD_MIN_SPAN = 40.0
     const val MIN_POINTS = 2
 
-    fun clean(
-        lanes: List<List<Pair<Double, Double>>>,
-        baseStepPx: Double = BASE_STEP_PX,
-        slope: Double = SLOPE,
-        minPoints: Int = MIN_POINTS,
-    ): List<List<Pair<Double, Double>>> = lanes.mapNotNull { keepConsistent(it, baseStepPx, slope).takeIf { r -> r.size >= minPoints } }
+    fun clean(lanes: List<List<Pair<Double, Double>>>, scaleX: Double = 1.0): List<List<Pair<Double, Double>>> =
+        lanes.mapNotNull { fitLane(it, scaleX).takeIf { r -> r.size >= MIN_POINTS } }
 
     /**
-     * Same rule on lanes in image pixels, where CULane x / y were scaled by [sx] / [sy] (crop width / 1640, crop height / 590):
-     * |dx_img| <= BASE_STEP_PX * sx + SLOPE * (sx / sy) * |dy_img| is the CULane-scale limit.
+     * Same on lanes in image pixels, where CULane x / y were scaled by [sx] / [sy] (crop width / 1640, crop height / 590): converted
+     * back to the CULane scale, cleaned, converted again.
      */
-    fun cleanImage(lanes: List<List<Pair<Float, Float>>>, sx: Double, sy: Double): List<List<Pair<Float, Float>>> =
-        clean(lanes.map { ln -> ln.map { (x, y) -> x.toDouble() to y.toDouble() } }, BASE_STEP_PX * sx, SLOPE * sx / sy)
-            .map { ln -> ln.map { (x, y) -> x.toFloat() to y.toFloat() } }
+    fun cleanImage(lanes: List<List<Pair<Float, Float>>>, sx: Double, sy: Double, x0: Double = 0.0, y0: Double = 0.0): List<List<Pair<Float, Float>>> =
+        clean(lanes.map { ln -> ln.map { (x, y) -> (x - x0) / sx to (y - y0) / sy } })
+            .map { ln -> ln.map { (x, y) -> (x * sx + x0).toFloat() to (y * sy + y0).toFloat() } }
 
-    private fun ok(a: Pair<Double, Double>, b: Pair<Double, Double>, base: Double, slope: Double) =
-        abs(b.first - a.first) <= base + slope * abs(b.second - a.second)
-
-    /**
-     * Splits [pts] into runs at sideways jumps, starts from the longest run and walks outwards (towards the bottom, then the top): a
-     * later run is kept when its first point continues from the last kept point within the same limit, so a short excursion onto the
-     * neighbouring line (the bar) is dropped while the lane beyond it is kept.
-     */
-    private fun keepConsistent(pts: List<Pair<Double, Double>>, base: Double, slope: Double): List<Pair<Double, Double>> {
-        if (pts.size < 2) return pts
-        val runs = ArrayList<IntRange>()
-        var from = 0
-        for (i in 1..pts.size) {
-            if (i == pts.size || !ok(pts[i - 1], pts[i], base, slope)) { runs.add(from until i); from = i }
+    private fun fitLane(pts: List<Pair<Double, Double>>, scaleX: Double): List<Pair<Double, Double>> {
+        if (pts.size < 3) return pts
+        // 1. RANSAC line over all pairs
+        var bestA = 0.0; var bestB = 0.0; var bestN = -1
+        for (i in pts.indices) for (j in i + 1 until pts.size) {
+            val dy = pts[j].second - pts[i].second
+            if (abs(dy) < MIN_PAIR_DY) continue
+            val b = (pts[j].first - pts[i].first) / dy
+            val a = pts[i].first - b * pts[i].second
+            var n = 0
+            for (p in pts) if (abs(p.first - (a + b * p.second)) <= LINE_TOL_PX * scaleX) n++
+            if (n > bestN) { bestN = n; bestA = a; bestB = b }
         }
-        if (runs.size == 1) return pts
-        val core = runs.indices.maxBy { runs[it].count() }
-        val keep = BooleanArray(runs.size).also { it[core] = true }
-        var edge = pts[runs[core].first]
-        for (r in core - 1 downTo 0) if (ok(edge, pts[runs[r].last], base, slope)) { keep[r] = true; edge = pts[runs[r].first] }
-        edge = pts[runs[core].last]
-        for (r in core + 1 until runs.size) if (ok(edge, pts[runs[r].first], base, slope)) { keep[r] = true; edge = pts[runs[r].last] }
-        return runs.indices.filter { keep[it] }.flatMap { r -> runs[r].map { pts[it] } }
+        if (bestN < 0) return pts
+        var inl = pts.filter { abs(it.first - (bestA + bestB * it.second)) <= LINE_TOL_PX * scaleX }
+        // 2.-3. quadratic (or line) on the inliers, re-select within FIT_TOL_PX, refit once
+        var c = fit(inl)
+        inl = pts.filter { abs(it.first - curveX(c, it.second)) <= FIT_TOL_PX * scaleX }
+        if (inl.size < MIN_POINTS) return emptyList()
+        c = fit(inl)
+        return inl.map { curveX(c, it.second) to it.second }
+    }
+
+    private const val YC = 430.0      // centre / scale of y for a well-conditioned quadratic
+    private const val YS = 100.0
+
+    private fun curveX(c: DoubleArray, y: Double): Double { val t = (y - YC) / YS; return c[0] + c[1] * t + c[2] * t * t }
+
+    /** Least squares x = c0 + c1 t + c2 t^2, t = (y - YC) / YS; c2 = 0 when the y span is short or there are < 5 points. */
+    private fun fit(p: List<Pair<Double, Double>>): DoubleArray {
+        val ys = p.map { it.second }
+        val quad = p.size >= 5 && (ys.max() - ys.min()) >= QUAD_MIN_SPAN
+        val k = if (quad) 3 else 2
+        val m = Array(k) { DoubleArray(k + 1) }
+        for ((x, y) in p) {
+            val t = (y - YC) / YS
+            val f = doubleArrayOf(1.0, t, t * t)
+            for (r in 0 until k) { for (s in 0 until k) m[r][s] += f[r] * f[s]; m[r][k] += f[r] * x }
+        }
+        val sol = solve(m, k) ?: return doubleArrayOf(p.map { it.first }.average(), 0.0, 0.0)
+        return doubleArrayOf(sol[0], sol[1], if (quad) sol[2] else 0.0)
+    }
+
+    /** Gaussian elimination with partial pivoting on the augmented k x (k+1) matrix; null when singular. */
+    private fun solve(m: Array<DoubleArray>, k: Int): DoubleArray? {
+        for (col in 0 until k) {
+            var piv = col
+            for (r in col + 1 until k) if (abs(m[r][col]) > abs(m[piv][col])) piv = r
+            if (abs(m[piv][col]) < 1e-12) return null
+            val tmp = m[col]; m[col] = m[piv]; m[piv] = tmp
+            for (r in 0 until k) if (r != col) {
+                val f = m[r][col] / m[col][col]
+                for (s in col..k) m[r][s] -= f * m[col][s]
+            }
+        }
+        return DoubleArray(k) { m[it][k] / m[it][it] }
     }
 }
