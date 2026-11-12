@@ -11,6 +11,8 @@ RUN npm run build
 FROM nginx:1.27-alpine
 # Rendered by the official entrypoint (envsubst) into /etc/nginx/conf.d/default.conf
 ENV GATEWAY_URL=http://gateway:8000
+# makes the official entrypoint export NGINX_LOCAL_RESOLVERS (the DNS servers of /etc/resolv.conf) for the template
+ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 80

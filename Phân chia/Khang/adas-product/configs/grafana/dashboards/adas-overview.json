@@ -1,0 +1,405 @@
+{
+ "uid": "adas-overview",
+ "title": "ADAS product overview",
+ "schemaVersion": 39,
+ "version": 1,
+ "editable": false,
+ "refresh": "10s",
+ "time": {
+  "from": "now-30m",
+  "to": "now"
+ },
+ "tags": [
+  "adas"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "timeseries",
+   "title": "Request rate by route (req/s)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "sum by (route) (rate(gateway_requests_total[1m]))",
+     "legendFormat": "{{route}}"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "timeseries",
+   "title": "Error rate (5xx share, inference errors/s)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "(sum(rate(gateway_requests_total{status=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(gateway_requests_total[1m])), 1e-9)",
+     "legendFormat": "gateway 5xx share"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "rate(gateway_inference_errors_total[1m])",
+     "legendFormat": "gateway -> inference errors/s"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "rate(adas_inference_errors_total[1m])",
+     "legendFormat": "inference errors/s"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "timeseries",
+   "title": "Latency p50 per route (s)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "histogram_quantile(0.5, sum by (le,route) (rate(gateway_request_seconds_bucket[1m])))",
+     "legendFormat": "{{route}}"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "timeseries",
+   "title": "Latency p95 per route (s)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le,route) (rate(gateway_request_seconds_bucket[1m])))",
+     "legendFormat": "{{route}}"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "timeseries",
+   "title": "Inference stage latency p50 (ms)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "histogram_quantile(0.5, sum by (le,stage) (rate(adas_stage_ms_bucket[1m])))",
+     "legendFormat": "{{stage}}"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "timeseries",
+   "title": "Inference stage latency p95 (ms)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 16,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "ms"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "histogram_quantile(0.95, sum by (le,stage) (rate(adas_stage_ms_bucket[1m])))",
+     "legendFormat": "{{stage}}"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "timeseries",
+   "title": "Frames per second",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 24,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "rate(adas_frames_total[1m])",
+     "legendFormat": "frames/s"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Job queue length",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 24,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "gateway_queue_length",
+     "legendFormat": "queued jobs"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "timeseries",
+   "title": "Process RSS",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 24,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "adas_process_rss_bytes",
+     "legendFormat": "inference"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "process_resident_memory_bytes{job=\"gateway\"}",
+     "legendFormat": "gateway"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "timeseries",
+   "title": "GPU memory",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 32,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "bytes"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "adas_gpu_memory_used_bytes",
+     "legendFormat": "used"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "adas_gpu_memory_total_bytes",
+     "legendFormat": "total"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "GPU utilization (%)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "adas-prom"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 32,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "adas-prom"
+     },
+     "expr": "adas_gpu_utilization_percent",
+     "legendFormat": "gpu"
+    }
+   ]
+  }
+ ]
+}

@@ -7,3 +7,5 @@ data/
 outputs/
 shared/
 *.db
+.env
+deploy_logs/tmp/

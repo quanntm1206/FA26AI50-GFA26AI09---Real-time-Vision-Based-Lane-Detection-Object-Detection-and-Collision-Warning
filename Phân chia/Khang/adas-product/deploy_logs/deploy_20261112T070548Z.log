@@ -1,0 +1,662 @@
+[07:05:48Z] profile=gpu root=/d/adas/t3/Phân chia/Khang/adas-product
+Docker Compose version v5.5.1
+[07:05:49Z] pull (registry images) then build (local images)
+ Image adas-product/inference:gpu Skipped Image can be built
+ Image adas-product/gateway:latest Skipped Image can be built
+ Image adas-product/frontend:latest Skipped Image can be built
+ Image grafana/grafana:12.2.0 Pulling 
+ Image postgres:17-alpine Pulling 
+ Image prom/prometheus:v3.5.0 Pulling 
+ Image grafana/grafana:12.2.0 Pulled 
+ Image prom/prometheus:v3.5.0 Pulled 
+ Image postgres:17-alpine Pulled 
+ Image adas-product/gateway:latest Building 
+ Image adas-product/frontend:latest Building 
+ Image adas-product/inference:gpu Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.59kB done
+#1 DONE 0.0s
+
+#2 [gateway internal] load build definition from Dockerfile
+#2 transferring dockerfile: 883B done
+#2 DONE 0.2s
+
+#3 [frontend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 883B done
+#3 DONE 0.2s
+
+#4 [inference internal] load build definition from Dockerfile
+#4 transferring dockerfile: 2.87kB done
+#4 DONE 0.2s
+
+#5 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#6 [auth] library/python:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#7 [auth] nvidia/cuda:pull token for registry-1.docker.io
+#7 DONE 0.0s
+
+#8 [inference internal] load metadata for docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
+#8 DONE 1.3s
+
+#9 [frontend] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#9 DONE 1.3s
+
+#10 [inference internal] load .dockerignore
+#10 transferring context: 191B done
+#10 DONE 0.0s
+
+#11 [inference internal] load build context
+#11 DONE 0.0s
+
+#12 [frontend] docker-image://docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+#12 resolve docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e 0.1s done
+#12 CACHED
+
+#13 [inference  1/13] FROM docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d8dfd9a702d5447a5f29d08d56da6f64f0a1eb34bc
+#13 resolve docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d8dfd9a702d5447a5f29d08d56da6f64f0a1eb34bc 0.1s done
+#13 DONE 0.1s
+
+#14 [auth] library/node:pull token for registry-1.docker.io
+#14 DONE 0.0s
+
+#15 [auth] library/nginx:pull token for registry-1.docker.io
+#15 DONE 0.0s
+
+#11 [inference internal] load build context
+#11 transferring context: 435.49kB 0.0s done
+#11 DONE 0.1s
+
+#16 [frontend internal] load metadata for docker.io/library/node:22-alpine
+#16 ...
+
+#17 [inference  4/13] COPY services/inference/requirements.txt /tmp/requirements.txt
+#17 CACHED
+
+#18 [inference  2/13] RUN if ! command -v python3 >/dev/null; then       apt-get update && apt-get install -y --no-install-recommends python3 python3-venv python3-pip libglib2.0-0       && rm -rf /var/lib/apt/lists/*;     else apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 && rm -rf /var/lib/apt/lists/*; fi  && python3 -m venv /opt/venv
+#18 CACHED
+
+#19 [inference  3/13] WORKDIR /app
+#19 CACHED
+
+#20 [inference  5/13] RUN if [ "gpu" = "cpu" ]; then       pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu       && sed -i 's/^onnxruntime-gpu==/onnxruntime==/' /tmp/requirements.txt;     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi  && pip install -r /tmp/requirements.txt
+#20 CACHED
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 ...
+
+#22 [gateway internal] load metadata for docker.io/library/python:3.12-slim
+#22 DONE 2.3s
+
+#10 [gateway internal] load .dockerignore
+#10 transferring context: 191B done
+#10 DONE 0.0s
+
+#23 [gateway 1/7] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+#23 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.0s done
+#23 DONE 0.3s
+
+#24 [gateway internal] load build context
+#24 transferring context: 33.09kB done
+#24 DONE 0.2s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 0.809 Collecting nvidia-cublas==13.8.0.4
+#21 0.946   Downloading nvidia_cublas-13.8.0.4-py3-none-manylinux_2_27_x86_64.whl.metadata (1.8 kB)
+#21 ...
+
+#25 [gateway 2/7] WORKDIR /app
+#25 DONE 0.1s
+
+#16 [frontend internal] load metadata for docker.io/library/node:22-alpine
+#16 DONE 1.2s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 1.051 Collecting nvidia-cuda-nvrtc==13.4.92
+#21 1.085   Downloading nvidia_cuda_nvrtc-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.8 kB)
+#21 ...
+
+#26 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine
+#26 DONE 1.3s
+
+#27 [gateway 3/7] COPY services/gateway/requirements.txt /tmp/requirements.txt
+#27 DONE 0.2s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 1.205 Collecting nvidia-cuda-runtime==13.4.92
+#21 1.239   Downloading nvidia_cuda_runtime-13.4.92-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+#21 ...
+
+#28 [frontend internal] load .dockerignore
+#28 transferring context: 81B done
+#28 DONE 0.1s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 1.361 Collecting nvidia-cudnn-cu13==9.27.0.42
+#21 1.397   Downloading nvidia_cudnn_cu13-9.27.0.42-py3-none-manylinux_2_27_x86_64.whl.metadata (1.9 kB)
+#21 ...
+
+#29 [frontend stage-1 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+#29 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.1s done
+#29 DONE 0.1s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 1.504 Collecting nvidia-cufft==12.4.0.43
+#21 ...
+
+#30 [frontend build 1/6] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+#30 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.1s done
+#30 DONE 0.1s
+
+#31 [frontend internal] load build context
+#31 transferring context: 180.41kB 0.0s done
+#31 DONE 0.1s
+
+#32 [frontend stage-1 2/3] COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+#32 CACHED
+
+#33 [frontend build 3/6] COPY package.json package-lock.json ./
+#33 CACHED
+
+#34 [frontend build 4/6] RUN npm ci
+#34 CACHED
+
+#35 [frontend build 5/6] COPY . .
+#35 CACHED
+
+#36 [frontend build 2/6] WORKDIR /app
+#36 CACHED
+
+#37 [frontend build 6/6] RUN npm run build
+#37 CACHED
+
+#38 [frontend stage-1 3/3] COPY --from=build /app/dist /usr/share/nginx/html
+#38 CACHED
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 1.538   Downloading nvidia_cufft-12.4.0.43-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+#21 1.642 Collecting nvidia-curand==10.4.4.72
+#21 1.675   Downloading nvidia_curand-10.4.4.72-py3-none-manylinux_2_27_x86_64.whl.metadata (1.8 kB)
+#21 ...
+
+#39 [frontend] exporting to image
+#39 exporting layers done
+#39 exporting manifest sha256:6ae8bbd923e0bd8b674b6f7618d3246a581628d7b3b4d6722271133922d8fbe2 done
+#39 exporting config sha256:a58748114d223e554e1b6df75b0723f6acccffe271394817543d8c702a10103a done
+#39 exporting attestation manifest sha256:57c1df6dc63741e1770b5d6eb0fd39c345b005a4c93febca601664acc63c7650 0.0s done
+#39 exporting manifest list sha256:d7b35b51c976a2a5af74112e2bb7435eb9ad0f33deeb13dd810761be2e68f796 0.0s done
+#39 naming to docker.io/adas-product/frontend:latest done
+#39 unpacking to docker.io/adas-product/frontend:latest 0.0s done
+#39 DONE 0.2s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 1.780 Collecting nvidia-nvjitlink==13.4.92
+#21 1.815   Downloading nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.8 kB)
+#21 1.855 Downloading nvidia_cublas-13.8.0.4-py3-none-manylinux_2_27_x86_64.whl (439.3 MB)
+#21 ...
+
+#40 [frontend] resolving provenance for metadata file
+#40 DONE 0.0s
+
+#41 [gateway 4/7] RUN pip install -r /tmp/requirements.txt
+#41 2.941 Collecting fastapi==0.162.5 (from -r /tmp/requirements.txt (line 1))
+#41 3.076   Downloading fastapi-0.162.5-py3-none-any.whl.metadata (27 kB)
+#41 3.178 Collecting uvicorn==0.54.0 (from -r /tmp/requirements.txt (line 2))
+#41 3.223   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+#41 3.293 Collecting python-multipart==0.0.33 (from -r /tmp/requirements.txt (line 3))
+#41 3.340   Downloading python_multipart-0.0.33-py3-none-any.whl.metadata (6.3 kB)
+#41 3.412 Collecting httpx==0.28.1 (from -r /tmp/requirements.txt (line 4))
+#41 3.449   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+#41 3.999 Collecting SQLAlchemy==2.1.8 (from -r /tmp/requirements.txt (line 5))
+#41 4.037   Downloading sqlalchemy-2.1.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+#41 4.117 Collecting psycopg==3.3.8 (from psycopg[binary]==3.3.8->-r /tmp/requirements.txt (line 6))
+#41 4.164   Downloading psycopg-3.3.8-py3-none-any.whl.metadata (4.4 kB)
+#41 4.361 Collecting pydantic==2.14.3 (from -r /tmp/requirements.txt (line 7))
+#41 4.405   Downloading pydantic-2.14.3-py3-none-any.whl.metadata (141 kB)
+#41 4.566 Collecting pydantic-settings==2.16.2 (from -r /tmp/requirements.txt (line 8))
+#41 4.610   Downloading pydantic_settings-2.16.2-py3-none-any.whl.metadata (4.0 kB)
+#41 4.683 Collecting prometheus-client==0.26.0 (from -r /tmp/requirements.txt (line 9))
+#41 4.730   Downloading prometheus_client-0.26.0-py3-none-any.whl.metadata (2.1 kB)
+#41 4.816 Collecting starlette>=0.46.0 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 1))
+#41 4.865   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#41 4.943 Collecting anyio>=4.1.0 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 1))
+#41 4.997   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#41 5.077 Collecting typing-extensions>=4.8.0 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 1))
+#41 5.126   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#41 5.188 Collecting typing-inspection>=0.4.2 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 1))
+#41 5.236   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#41 5.298 Collecting annotated-doc>=0.0.2 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 1))
+#41 5.342   Downloading annotated_doc-0.0.6-py3-none-any.whl.metadata (6.5 kB)
+#41 5.423 Collecting opentelemetry-api>=1.44.0 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 1))
+#41 5.472   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+#41 5.546 Collecting click>=7.0 (from uvicorn==0.54.0->-r /tmp/requirements.txt (line 2))
+#41 5.591   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#41 5.658 Collecting h11>=0.8 (from uvicorn==0.54.0->-r /tmp/requirements.txt (line 2))
+#41 5.706   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#41 5.787 Collecting certifi (from httpx==0.28.1->-r /tmp/requirements.txt (line 4))
+#41 5.831   Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)
+#41 5.927 Collecting httpcore==1.* (from httpx==0.28.1->-r /tmp/requirements.txt (line 4))
+#41 5.977   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#41 6.057 Collecting idna (from httpx==0.28.1->-r /tmp/requirements.txt (line 4))
+#41 6.106   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+#41 6.178 Collecting annotated-types>=0.6.0 (from pydantic==2.14.3->-r /tmp/requirements.txt (line 7))
+#41 6.220   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#41 7.225 Collecting pydantic-core==2.50.4 (from pydantic==2.14.3->-r /tmp/requirements.txt (line 7))
+#41 7.260   Downloading pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#41 7.337 Collecting python-dotenv>=1.2.2 (from pydantic-settings==2.16.2->-r /tmp/requirements.txt (line 8))
+#41 7.371   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#41 7.681 Collecting psycopg-binary==3.3.8 (from psycopg[binary]==3.3.8->-r /tmp/requirements.txt (line 6))
+#41 7.719   Downloading psycopg_binary-3.3.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#41 7.788 Downloading fastapi-0.162.5-py3-none-any.whl (151 kB)
+#41 7.909 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+#41 8.000 Downloading python_multipart-0.0.33-py3-none-any.whl (32 kB)
+#41 8.057 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+#41 8.117 Downloading sqlalchemy-2.1.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.7 MB)
+#41 9.662    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.7/4.7 MB 3.2 MB/s eta 0:00:00
+#41 9.724 Downloading psycopg-3.3.8-py3-none-any.whl (216 kB)
+#41 9.795 Downloading pydantic-2.14.3-py3-none-any.whl (494 kB)
+#41 9.960 Downloading pydantic_settings-2.16.2-py3-none-any.whl (81 kB)
+#41 10.02 Downloading prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+#41 10.06 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#41 10.12 Downloading psycopg_binary-3.3.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.2 MB)
+#41 11.42    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 4.0 MB/s eta 0:00:00
+#41 11.46 Downloading pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#41 11.98    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 4.4 MB/s eta 0:00:00
+#41 12.01 Downloading annotated_doc-0.0.6-py3-none-any.whl (5.3 kB)
+#41 12.05 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#41 12.09 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#41 12.17 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#41 12.23 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#41 12.27 Downloading idna-3.20-py3-none-any.whl (69 kB)
+#41 12.32 Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+#41 12.38 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#41 12.42 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#41 12.48 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#41 12.52 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#41 12.56 Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)
+#41 12.65 Installing collected packages: typing-extensions, python-multipart, python-dotenv, psycopg-binary, prometheus-client, idna, h11, click, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, SQLAlchemy, pydantic-core, psycopg, opentelemetry-api, httpcore, anyio, starlette, pydantic, httpx, pydantic-settings, fastapi
+#41 15.13 Successfully installed SQLAlchemy-2.1.8 annotated-doc-0.0.6 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.10.23 click-8.5.1 fastapi-0.162.5 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.20 opentelemetry-api-1.45.2 prometheus-client-0.26.0 psycopg-3.3.8 psycopg-binary-3.3.8 pydantic-2.14.3 pydantic-core-2.50.4 pydantic-settings-2.16.2 python-dotenv-1.2.4 python-multipart-0.0.33 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.54.0
+#41 15.13 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#41 15.31 
+#41 15.31 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#41 15.31 [notice] To update, run: pip install --upgrade pip
+#41 DONE 15.6s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 ...
+
+#42 [gateway 5/7] COPY services/gateway/*.py /app/services/gateway/
+#42 DONE 0.1s
+
+#43 [gateway 6/7] RUN useradd --create-home --uid 10001 adas && mkdir -p /shared /app/data && chown -R adas /shared /app
+#43 DONE 0.4s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 ...
+
+#44 [gateway 7/7] WORKDIR /app/services/gateway
+#44 DONE 0.1s
+
+#45 [gateway] exporting to image
+#45 exporting layers
+#45 exporting layers 2.6s done
+#45 exporting manifest sha256:126e5adbdd8acb68b284dedb41ee1198a9330f236e282e7c151c6f2b6bbd5dda 0.0s done
+#45 exporting config sha256:64dc14f22271221f6a553e0cfb7e743927bd19ea197ea85ed9fe2a4fdcae40fe 0.0s done
+#45 exporting attestation manifest sha256:ac15f9d5e9ebbaee8ad2ef83dd9785cbfa113260da8bd9c0001fbb313b4154d5
+#45 exporting attestation manifest sha256:ac15f9d5e9ebbaee8ad2ef83dd9785cbfa113260da8bd9c0001fbb313b4154d5 0.0s done
+#45 exporting manifest list sha256:0d9206a361584d8047f6aa565076130c1e4ed49138f29ae679740afcb1ab4885 0.0s done
+#45 naming to docker.io/adas-product/gateway:latest done
+#45 unpacking to docker.io/adas-product/gateway:latest
+#45 unpacking to docker.io/adas-product/gateway:latest 0.7s done
+#45 DONE 3.6s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 ...
+
+#46 [gateway] resolving provenance for metadata file
+#46 DONE 0.0s
+
+#21 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+#21 41.81    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 439.3/439.3 MB 12.0 MB/s eta 0:00:00
+#21 41.85 Downloading nvidia_cuda_nvrtc-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (53.3 MB)
+#21 46.39    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 53.3/53.3 MB 11.7 MB/s eta 0:00:00
+#21 46.42 Downloading nvidia_cuda_runtime-13.4.92-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.5 MB)
+#21 46.65    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 11.3 MB/s eta 0:00:00
+#21 46.68 Downloading nvidia_cudnn_cu13-9.27.0.42-py3-none-manylinux_2_27_x86_64.whl (536.8 MB)
+#21 93.29    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.8/536.8 MB 11.7 MB/s eta 0:00:00
+#21 93.32 Downloading nvidia_cufft-12.4.0.43-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (161.8 MB)
+#21 114.2    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 161.8/161.8 MB 12.0 MB/s eta 0:00:00
+#21 114.2 Downloading nvidia_curand-10.4.4.72-py3-none-manylinux_2_27_x86_64.whl (61.5 MB)
+#21 119.5    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 61.5/61.5 MB 11.9 MB/s eta 0:00:00
+#21 119.5 Downloading nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (42.5 MB)
+#21 123.1    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.5/42.5 MB 11.6 MB/s eta 0:00:00
+#21 124.4 Installing collected packages: nvidia-nvjitlink, nvidia-curand, nvidia-cuda-runtime, nvidia-cuda-nvrtc, nvidia-cufft, nvidia-cublas, nvidia-cudnn-cu13
+#21 132.0 Successfully installed nvidia-cublas-13.8.0.4 nvidia-cuda-nvrtc-13.4.92 nvidia-cuda-runtime-13.4.92 nvidia-cudnn-cu13-9.27.0.42 nvidia-cufft-12.4.0.43 nvidia-curand-10.4.4.72 nvidia-nvjitlink-13.4.92
+#21 DONE 132.6s
+
+#47 [inference  7/13] RUN apt-get update && apt-get install -y --no-install-recommends libxcb1 libgl1 && rm -rf /var/lib/apt/lists/*
+#47 1.347 Get:1 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+#47 2.006 Get:2 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  InRelease [1578 B]
+#47 2.136 Get:3 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  Packages [2064 kB]
+#47 2.870 Get:4 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+#47 2.887 Get:5 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+#47 3.228 Get:6 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+#47 3.569 Get:7 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+#47 3.837 Get:8 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1557 kB]
+#47 3.869 Get:9 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+#47 3.960 Get:10 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+#47 5.791 Get:11 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2211 kB]
+#47 6.949 Get:12 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1469 kB]
+#47 7.594 Get:13 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+#47 7.659 Get:14 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [55.6 kB]
+#47 7.682 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [61.7 kB]
+#47 7.683 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1792 kB]
+#47 7.810 Get:17 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2324 kB]
+#47 8.005 Get:18 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2177 kB]
+#47 8.197 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [36.0 kB]
+#47 8.200 Get:20 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [49.0 kB]
+#47 8.203 Get:21 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [669 B]
+#47 8.408 Fetched 36.0 MB in 8s (4411 kB/s)
+#47 8.408 Reading package lists...
+#47 9.148 W: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+#47 9.153 Reading package lists...
+#47 9.860 Building dependency tree...
+#47 10.04 Reading state information...
+#47 10.21 The following additional packages will be installed:
+#47 10.21   libbsd0 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libedit2
+#47 10.21   libelf1t64 libgbm1 libgl1-mesa-dri libglvnd0 libglx-mesa0 libglx0 libicu74
+#47 10.21   libllvm20 libpciaccess0 libsensors-config libsensors5 libvulkan1 libx11-6
+#47 10.21   libx11-data libx11-xcb1 libxau6 libxcb-dri3-0 libxcb-glx0 libxcb-present0
+#47 10.21   libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxdmcp6 libxext6
+#47 10.21   libxml2 libxshmfence1 libxxf86vm1 mesa-libgallium
+#47 10.22 Suggested packages:
+#47 10.22   pciutils lm-sensors
+#47 10.22 Recommended packages:
+#47 10.22   mesa-vulkan-drivers | vulkan-icd
+#47 10.26 The following NEW packages will be installed:
+#47 10.26   libbsd0 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libedit2
+#47 10.26   libelf1t64 libgbm1 libgl1 libgl1-mesa-dri libglvnd0 libglx-mesa0 libglx0
+#47 10.26   libicu74 libllvm20 libpciaccess0 libsensors-config libsensors5 libvulkan1
+#47 10.26   libx11-6 libx11-data libx11-xcb1 libxau6 libxcb-dri3-0 libxcb-glx0
+#47 10.26   libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0
+#47 10.26   libxcb1 libxdmcp6 libxext6 libxml2 libxshmfence1 libxxf86vm1 mesa-libgallium
+#47 11.59 0 upgraded, 37 newly installed, 0 to remove and 74 not upgraded.
+#47 11.59 Need to get 54.9 MB of archives.
+#47 11.59 After this operation, 234 MB of additional disk space will be used.
+#47 11.59 Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libbsd0 amd64 0.12.1-1build1.1 [41.2 kB]
+#47 11.95 Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libelf1t64 amd64 0.190-1.1ubuntu0.1 [57.8 kB]
+#47 12.29 Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libicu74 amd64 74.2-1ubuntu3.1 [10.9 MB]
+#47 15.93 Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libxml2 amd64 2.9.14+dfsg-1.3ubuntu3.10 [764 kB]
+#47 15.98 Get:5 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libdrm-common all 2.4.125-1ubuntu0.1~24.04.2 [9250 B]
+#47 15.98 Get:6 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libdrm2 amd64 2.4.125-1ubuntu0.1~24.04.2 [41.4 kB]
+#47 15.98 Get:7 http://archive.ubuntu.com/ubuntu noble/main amd64 libedit2 amd64 3.1-20230828-1build1 [97.6 kB]
+#47 15.99 Get:8 http://archive.ubuntu.com/ubuntu noble/main amd64 libsensors-config all 1:3.6.0-9build1 [5546 B]
+#47 15.99 Get:9 http://archive.ubuntu.com/ubuntu noble/main amd64 libsensors5 amd64 1:3.6.0-9build1 [26.6 kB]
+#47 15.99 Get:10 http://archive.ubuntu.com/ubuntu noble/main amd64 libxau6 amd64 1:1.0.9-1build6 [7160 B]
+#47 15.99 Get:11 http://archive.ubuntu.com/ubuntu noble/main amd64 libxdmcp6 amd64 1:1.1.3-0ubuntu6 [10.3 kB]
+#47 15.99 Get:12 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb1 amd64 1.15-1ubuntu2 [47.7 kB]
+#47 16.23 Get:13 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-data all 2:1.8.7-1ubuntu0.1 [116 kB]
+#47 16.27 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-6 amd64 2:1.8.7-1ubuntu0.1 [653 kB]
+#47 16.33 Get:15 http://archive.ubuntu.com/ubuntu noble/main amd64 libxext6 amd64 2:1.3.4-1build2 [30.4 kB]
+#47 16.33 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libdrm-amdgpu1 amd64 2.4.125-1ubuntu0.1~24.04.2 [21.4 kB]
+#47 16.33 Get:17 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpciaccess0 amd64 0.17-3ubuntu0.24.04.3 [19.2 kB]
+#47 16.34 Get:18 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libdrm-intel1 amd64 2.4.125-1ubuntu0.1~24.04.2 [63.9 kB]
+#47 16.34 Get:19 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libllvm20 amd64 1:20.1.2-0ubuntu1~24.04.3 [30.6 MB]
+#47 19.77 Get:20 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-xcb1 amd64 2:1.8.7-1ubuntu0.1 [7796 B]
+#47 19.77 Get:21 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-dri3-0 amd64 1.15-1ubuntu2 [7142 B]
+#47 19.77 Get:22 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-present0 amd64 1.15-1ubuntu2 [5676 B]
+#47 19.77 Get:23 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-randr0 amd64 1.15-1ubuntu2 [17.9 kB]
+#47 19.77 Get:24 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-sync1 amd64 1.15-1ubuntu2 [9312 B]
+#47 19.77 Get:25 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-xfixes0 amd64 1.15-1ubuntu2 [10.2 kB]
+#47 19.77 Get:26 http://archive.ubuntu.com/ubuntu noble/main amd64 libxshmfence1 amd64 1.3-1build5 [4764 B]
+#47 19.77 Get:27 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 mesa-libgallium amd64 25.2.8-0ubuntu0.24.04.4 [10.8 MB]
+#47 21.11 Get:28 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libgbm1 amd64 25.2.8-0ubuntu0.24.04.4 [34.2 kB]
+#47 21.11 Get:29 http://archive.ubuntu.com/ubuntu noble/main amd64 libvulkan1 amd64 1.3.275.0-1build1 [142 kB]
+#47 21.12 Get:30 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libgl1-mesa-dri amd64 25.2.8-0ubuntu0.24.04.4 [38.0 kB]
+#47 21.13 Get:31 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-glx0 amd64 1.15-1ubuntu2 [24.8 kB]
+#47 21.13 Get:32 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-shm0 amd64 1.15-1ubuntu2 [5756 B]
+#47 21.13 Get:33 http://archive.ubuntu.com/ubuntu noble/main amd64 libxxf86vm1 amd64 1:1.1.4-1build4 [9282 B]
+#47 21.13 Get:34 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libglx-mesa0 amd64 25.2.8-0ubuntu0.24.04.4 [110 kB]
+#47 21.14 Get:35 http://archive.ubuntu.com/ubuntu noble/main amd64 libglvnd0 amd64 1.7.0-1build1 [69.6 kB]
+#47 21.14 Get:36 http://archive.ubuntu.com/ubuntu noble/main amd64 libglx0 amd64 1.7.0-1build1 [38.6 kB]
+#47 21.40 Get:37 http://archive.ubuntu.com/ubuntu noble/main amd64 libgl1 amd64 1.7.0-1build1 [102 kB]
+#47 21.52 debconf: delaying package configuration, since apt-utils is not installed
+#47 21.56 Fetched 54.9 MB in 11s (4924 kB/s)
+#47 21.60 Selecting previously unselected package libbsd0:amd64.
+#47 21.60 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 7661 files and directories currently installed.)
+#47 21.61 Preparing to unpack .../00-libbsd0_0.12.1-1build1.1_amd64.deb ...
+#47 21.63 Unpacking libbsd0:amd64 (0.12.1-1build1.1) ...
+#47 21.69 Selecting previously unselected package libelf1t64:amd64.
+#47 21.69 Preparing to unpack .../01-libelf1t64_0.190-1.1ubuntu0.1_amd64.deb ...
+#47 21.70 Unpacking libelf1t64:amd64 (0.190-1.1ubuntu0.1) ...
+#47 21.76 Selecting previously unselected package libicu74:amd64.
+#47 21.76 Preparing to unpack .../02-libicu74_74.2-1ubuntu3.1_amd64.deb ...
+#47 21.77 Unpacking libicu74:amd64 (74.2-1ubuntu3.1) ...
+#47 21.95 Selecting previously unselected package libxml2:amd64.
+#47 21.95 Preparing to unpack .../03-libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb ...
+#47 21.96 Unpacking libxml2:amd64 (2.9.14+dfsg-1.3ubuntu3.10) ...
+#47 22.02 Selecting previously unselected package libdrm-common.
+#47 22.02 Preparing to unpack .../04-libdrm-common_2.4.125-1ubuntu0.1~24.04.2_all.deb ...
+#47 22.03 Unpacking libdrm-common (2.4.125-1ubuntu0.1~24.04.2) ...
+#47 22.10 Selecting previously unselected package libdrm2:amd64.
+#47 22.10 Preparing to unpack .../05-libdrm2_2.4.125-1ubuntu0.1~24.04.2_amd64.deb ...
+#47 22.11 Unpacking libdrm2:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+#47 22.17 Selecting previously unselected package libedit2:amd64.
+#47 22.17 Preparing to unpack .../06-libedit2_3.1-20230828-1build1_amd64.deb ...
+#47 22.18 Unpacking libedit2:amd64 (3.1-20230828-1build1) ...
+#47 22.24 Selecting previously unselected package libsensors-config.
+#47 22.24 Preparing to unpack .../07-libsensors-config_1%3a3.6.0-9build1_all.deb ...
+#47 22.25 Unpacking libsensors-config (1:3.6.0-9build1) ...
+#47 22.32 Selecting previously unselected package libsensors5:amd64.
+#47 22.32 Preparing to unpack .../08-libsensors5_1%3a3.6.0-9build1_amd64.deb ...
+#47 22.34 Unpacking libsensors5:amd64 (1:3.6.0-9build1) ...
+#47 22.40 Selecting previously unselected package libxau6:amd64.
+#47 22.40 Preparing to unpack .../09-libxau6_1%3a1.0.9-1build6_amd64.deb ...
+#47 22.41 Unpacking libxau6:amd64 (1:1.0.9-1build6) ...
+#47 22.47 Selecting previously unselected package libxdmcp6:amd64.
+#47 22.47 Preparing to unpack .../10-libxdmcp6_1%3a1.1.3-0ubuntu6_amd64.deb ...
+#47 22.48 Unpacking libxdmcp6:amd64 (1:1.1.3-0ubuntu6) ...
+#47 22.54 Selecting previously unselected package libxcb1:amd64.
+#47 22.54 Preparing to unpack .../11-libxcb1_1.15-1ubuntu2_amd64.deb ...
+#47 22.55 Unpacking libxcb1:amd64 (1.15-1ubuntu2) ...
+#47 22.60 Selecting previously unselected package libx11-data.
+#47 22.60 Preparing to unpack .../12-libx11-data_2%3a1.8.7-1ubuntu0.1_all.deb ...
+#47 22.61 Unpacking libx11-data (2:1.8.7-1ubuntu0.1) ...
+#47 22.69 Selecting previously unselected package libx11-6:amd64.
+#47 22.69 Preparing to unpack .../13-libx11-6_2%3a1.8.7-1ubuntu0.1_amd64.deb ...
+#47 22.70 Unpacking libx11-6:amd64 (2:1.8.7-1ubuntu0.1) ...
+#47 22.78 Selecting previously unselected package libxext6:amd64.
+#47 22.78 Preparing to unpack .../14-libxext6_2%3a1.3.4-1build2_amd64.deb ...
+#47 22.79 Unpacking libxext6:amd64 (2:1.3.4-1build2) ...
+#47 22.85 Selecting previously unselected package libdrm-amdgpu1:amd64.
+#47 22.85 Preparing to unpack .../15-libdrm-amdgpu1_2.4.125-1ubuntu0.1~24.04.2_amd64.deb ...
+#47 22.86 Unpacking libdrm-amdgpu1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+#47 22.93 Selecting previously unselected package libpciaccess0:amd64.
+#47 22.93 Preparing to unpack .../16-libpciaccess0_0.17-3ubuntu0.24.04.3_amd64.deb ...
+#47 22.94 Unpacking libpciaccess0:amd64 (0.17-3ubuntu0.24.04.3) ...
+#47 23.00 Selecting previously unselected package libdrm-intel1:amd64.
+#47 23.01 Preparing to unpack .../17-libdrm-intel1_2.4.125-1ubuntu0.1~24.04.2_amd64.deb ...
+#47 23.01 Unpacking libdrm-intel1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+#47 23.07 Selecting previously unselected package libllvm20:amd64.
+#47 23.07 Preparing to unpack .../18-libllvm20_1%3a20.1.2-0ubuntu1~24.04.3_amd64.deb ...
+#47 23.09 Unpacking libllvm20:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+#47 23.58 Selecting previously unselected package libx11-xcb1:amd64.
+#47 23.58 Preparing to unpack .../19-libx11-xcb1_2%3a1.8.7-1ubuntu0.1_amd64.deb ...
+#47 23.59 Unpacking libx11-xcb1:amd64 (2:1.8.7-1ubuntu0.1) ...
+#47 23.66 Selecting previously unselected package libxcb-dri3-0:amd64.
+#47 23.66 Preparing to unpack .../20-libxcb-dri3-0_1.15-1ubuntu2_amd64.deb ...
+#47 23.67 Unpacking libxcb-dri3-0:amd64 (1.15-1ubuntu2) ...
+#47 23.74 Selecting previously unselected package libxcb-present0:amd64.
+#47 23.74 Preparing to unpack .../21-libxcb-present0_1.15-1ubuntu2_amd64.deb ...
+#47 23.75 Unpacking libxcb-present0:amd64 (1.15-1ubuntu2) ...
+#47 23.81 Selecting previously unselected package libxcb-randr0:amd64.
+#47 23.81 Preparing to unpack .../22-libxcb-randr0_1.15-1ubuntu2_amd64.deb ...
+#47 23.82 Unpacking libxcb-randr0:amd64 (1.15-1ubuntu2) ...
+#47 23.89 Selecting previously unselected package libxcb-sync1:amd64.
+#47 23.90 Preparing to unpack .../23-libxcb-sync1_1.15-1ubuntu2_amd64.deb ...
+#47 23.91 Unpacking libxcb-sync1:amd64 (1.15-1ubuntu2) ...
+#47 23.97 Selecting previously unselected package libxcb-xfixes0:amd64.
+#47 23.97 Preparing to unpack .../24-libxcb-xfixes0_1.15-1ubuntu2_amd64.deb ...
+#47 23.98 Unpacking libxcb-xfixes0:amd64 (1.15-1ubuntu2) ...
+#47 24.04 Selecting previously unselected package libxshmfence1:amd64.
+#47 24.04 Preparing to unpack .../25-libxshmfence1_1.3-1build5_amd64.deb ...
+#47 24.05 Unpacking libxshmfence1:amd64 (1.3-1build5) ...
+#47 24.12 Selecting previously unselected package mesa-libgallium:amd64.
+#47 24.12 Preparing to unpack .../26-mesa-libgallium_25.2.8-0ubuntu0.24.04.4_amd64.deb ...
+#47 24.13 Unpacking mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+#47 24.57 Selecting previously unselected package libgbm1:amd64.
+#47 24.57 Preparing to unpack .../27-libgbm1_25.2.8-0ubuntu0.24.04.4_amd64.deb ...
+#47 24.58 Unpacking libgbm1:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+#47 24.63 Selecting previously unselected package libvulkan1:amd64.
+#47 24.63 Preparing to unpack .../28-libvulkan1_1.3.275.0-1build1_amd64.deb ...
+#47 24.64 Unpacking libvulkan1:amd64 (1.3.275.0-1build1) ...
+#47 24.71 Selecting previously unselected package libgl1-mesa-dri:amd64.
+#47 24.71 Preparing to unpack .../29-libgl1-mesa-dri_25.2.8-0ubuntu0.24.04.4_amd64.deb ...
+#47 24.72 Unpacking libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+#47 24.79 Selecting previously unselected package libxcb-glx0:amd64.
+#47 24.79 Preparing to unpack .../30-libxcb-glx0_1.15-1ubuntu2_amd64.deb ...
+#47 24.80 Unpacking libxcb-glx0:amd64 (1.15-1ubuntu2) ...
+#47 24.86 Selecting previously unselected package libxcb-shm0:amd64.
+#47 24.86 Preparing to unpack .../31-libxcb-shm0_1.15-1ubuntu2_amd64.deb ...
+#47 24.87 Unpacking libxcb-shm0:amd64 (1.15-1ubuntu2) ...
+#47 24.92 Selecting previously unselected package libxxf86vm1:amd64.
+#47 24.92 Preparing to unpack .../32-libxxf86vm1_1%3a1.1.4-1build4_amd64.deb ...
+#47 24.93 Unpacking libxxf86vm1:amd64 (1:1.1.4-1build4) ...
+#47 24.98 Selecting previously unselected package libglx-mesa0:amd64.
+#47 24.98 Preparing to unpack .../33-libglx-mesa0_25.2.8-0ubuntu0.24.04.4_amd64.deb ...
+#47 24.99 Unpacking libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+#47 25.05 Selecting previously unselected package libglvnd0:amd64.
+#47 25.05 Preparing to unpack .../34-libglvnd0_1.7.0-1build1_amd64.deb ...
+#47 25.06 Unpacking libglvnd0:amd64 (1.7.0-1build1) ...
+#47 25.11 Selecting previously unselected package libglx0:amd64.
+#47 25.11 Preparing to unpack .../35-libglx0_1.7.0-1build1_amd64.deb ...
+#47 25.12 Unpacking libglx0:amd64 (1.7.0-1build1) ...
+#47 25.17 Selecting previously unselected package libgl1:amd64.
+#47 25.17 Preparing to unpack .../36-libgl1_1.7.0-1build1_amd64.deb ...
+#47 25.18 Unpacking libgl1:amd64 (1.7.0-1build1) ...
+#47 25.24 Setting up libpciaccess0:amd64 (0.17-3ubuntu0.24.04.3) ...
+#47 25.27 Setting up libxau6:amd64 (1:1.0.9-1build6) ...
+#47 25.29 Setting up libglvnd0:amd64 (1.7.0-1build1) ...
+#47 25.32 Setting up libsensors-config (1:3.6.0-9build1) ...
+#47 25.36 Setting up libelf1t64:amd64 (0.190-1.1ubuntu0.1) ...
+#47 25.38 Setting up libx11-data (2:1.8.7-1ubuntu0.1) ...
+#47 25.41 Setting up libsensors5:amd64 (1:3.6.0-9build1) ...
+#47 25.44 Setting up libvulkan1:amd64 (1.3.275.0-1build1) ...
+#47 25.47 Setting up libicu74:amd64 (74.2-1ubuntu3.1) ...
+#47 25.50 Setting up libxshmfence1:amd64 (1.3-1build5) ...
+#47 25.53 Setting up libbsd0:amd64 (0.12.1-1build1.1) ...
+#47 25.55 Setting up libdrm-common (2.4.125-1ubuntu0.1~24.04.2) ...
+#47 25.57 Setting up libxml2:amd64 (2.9.14+dfsg-1.3ubuntu3.10) ...
+#47 25.59 Setting up libxdmcp6:amd64 (1:1.1.3-0ubuntu6) ...
+#47 25.61 Setting up libxcb1:amd64 (1.15-1ubuntu2) ...
+#47 25.64 Setting up libxcb-xfixes0:amd64 (1.15-1ubuntu2) ...
+#47 25.66 Setting up libxcb-glx0:amd64 (1.15-1ubuntu2) ...
+#47 25.68 Setting up libedit2:amd64 (3.1-20230828-1build1) ...
+#47 25.70 Setting up libxcb-shm0:amd64 (1.15-1ubuntu2) ...
+#47 25.73 Setting up libxcb-present0:amd64 (1.15-1ubuntu2) ...
+#47 25.75 Setting up libxcb-sync1:amd64 (1.15-1ubuntu2) ...
+#47 25.78 Setting up libllvm20:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+#47 25.81 Setting up libdrm2:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+#47 25.84 Setting up libxcb-randr0:amd64 (1.15-1ubuntu2) ...
+#47 25.87 Setting up libx11-6:amd64 (2:1.8.7-1ubuntu0.1) ...
+#47 25.90 Setting up libdrm-amdgpu1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+#47 25.93 Setting up libxcb-dri3-0:amd64 (1.15-1ubuntu2) ...
+#47 25.96 Setting up libx11-xcb1:amd64 (2:1.8.7-1ubuntu0.1) ...
+#47 25.99 Setting up libdrm-intel1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+#47 26.02 Setting up libxext6:amd64 (2:1.3.4-1build2) ...
+#47 26.05 Setting up libxxf86vm1:amd64 (1:1.1.4-1build4) ...
+#47 26.08 Setting up mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+#47 26.11 Setting up libgbm1:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+#47 26.14 Setting up libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+#47 26.17 Setting up libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+#47 26.20 Setting up libglx0:amd64 (1.7.0-1build1) ...
+#47 26.23 Setting up libgl1:amd64 (1.7.0-1build1) ...
+#47 26.26 Processing triggers for libc-bin (2.39-0ubuntu8.3) ...
+#47 DONE 26.7s
+
+#48 [inference  8/13] COPY vendor /app/vendor
+#48 DONE 0.1s
+
+#49 [inference  9/13] COPY configs /app/configs
+#49 DONE 0.1s
+
+#50 [inference 10/13] COPY scripts/vendor_sync.py /app/scripts/vendor_sync.py
+#50 DONE 0.1s
+
+#51 [inference 11/13] COPY services/inference/app.py services/inference/engine.py /app/services/inference/
+#51 DONE 0.1s
+
+#52 [inference 12/13] RUN useradd --create-home --uid 10001 adas && mkdir -p /shared /models && chown -R adas /shared /app
+#52 DONE 0.7s
+
+#53 [inference 13/13] WORKDIR /app/services/inference
+#53 DONE 0.1s
+
+#54 [inference] exporting to image
+#54 exporting layers
+#54 exporting layers 51.9s done
+#54 exporting manifest sha256:7d4e99451d28b47cb0627bbe9dfe7bb720c8df812b893e8db2d23bf7d7ce5ac4 0.0s done
+#54 exporting config sha256:0b8c002d63f8b8087d43325cf0aed3094903164e23b12d76e3862be1ab7f1309 0.0s done
+#54 exporting attestation manifest sha256:24203a45bb38b6a94e15d19d05678952367082126fb37cd0ba919fda8de5406a
+#54 exporting attestation manifest sha256:24203a45bb38b6a94e15d19d05678952367082126fb37cd0ba919fda8de5406a 0.0s done
+#54 exporting manifest list sha256:9eb5e9eeda9b6f711f13ee6bff8ab42f9b60234d1a7f9c0a48d7c9072462e89a 0.0s done
+#54 naming to docker.io/adas-product/inference:gpu done
+#54 unpacking to docker.io/adas-product/inference:gpu
+#54 unpacking to docker.io/adas-product/inference:gpu 8.5s done
+#54 DONE 60.7s
+
+#55 [inference] resolving provenance for metadata file
+#55 DONE 0.0s
+ Image adas-product/frontend:latest Built 
+ Image adas-product/gateway:latest Built 
+ Image adas-product/inference:gpu Built 
+[07:09:39Z] up -d --wait (timeout 600s)
+ Container adas-product-frontend-1 Running 
+ Container adas-product-prometheus-1 Running 
+ Container adas-product-grafana-1 Running 
+ Container adas-product-postgres-1 Running 
+ Container adas-product-inference-1 Recreate 
+ Container adas-product-inference-1 Recreated 
+ Container adas-product-gateway-1 Recreate 
+ Container adas-product-gateway-1 Recreated 
+ Container adas-product-inference-1 Starting 
+ Container adas-product-inference-1 Started 
+ Container adas-product-inference-1 Waiting 
+ Container adas-product-postgres-1 Waiting 
+ Container adas-product-postgres-1 Healthy 
+ Container adas-product-inference-1 Healthy 
+ Container adas-product-gateway-1 Starting 
+ Container adas-product-gateway-1 Started 
+ Container adas-product-gateway-1 Waiting 
+ Container adas-product-gateway-1 Waiting 
+ Container adas-product-gateway-1 Healthy 
+ Container adas-product-gateway-1 Healthy 
+ Container adas-product-prometheus-1 Waiting 
+ Container adas-product-prometheus-1 Healthy 
+ Container adas-product-prometheus-1 Waiting 
+ Container adas-product-grafana-1 Waiting 
+ Container adas-product-inference-1 Waiting 
+ Container adas-product-postgres-1 Waiting 
+ Container adas-product-gateway-1 Waiting 
+ Container adas-product-frontend-1 Waiting 
+ Container adas-product-grafana-1 Healthy 
+ Container adas-product-gateway-1 Healthy 
+ Container adas-product-inference-1 Healthy 
+ Container adas-product-frontend-1 Healthy 
+ Container adas-product-postgres-1 Healthy 
+ Container adas-product-prometheus-1 Healthy 
+NAME                        IMAGE                                                                     COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+adas-product-frontend-1     sha256:97d99480da90604faf8a4b005eb36c6e57d399a389a3ec0171d5d566828a729b   "/docker-entrypoint.…"   frontend     9 minutes ago    Up 9 minutes (healthy)    0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+adas-product-gateway-1      adas-product/gateway:latest                                               "python -m uvicorn a…"   gateway      14 seconds ago   Up 7 seconds (healthy)    0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+adas-product-grafana-1      grafana/grafana:12.2.0                                                    "/run.sh"                grafana      9 minutes ago    Up 9 minutes (healthy)    0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+adas-product-inference-1    adas-product/inference:gpu                                                "/opt/nvidia/nvidia_…"   inference    16 seconds ago   Up 12 seconds (healthy)   0.0.0.0:9000->9000/tcp, [::]:9000->9000/tcp
+adas-product-postgres-1     postgres:17-alpine                                                        "docker-entrypoint.s…"   postgres     9 minutes ago    Up 9 minutes (healthy)    0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+adas-product-prometheus-1   prom/prometheus:v3.5.0                                                    "/bin/prometheus --c…"   prometheus   9 minutes ago    Up 9 minutes (healthy)    0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+[07:09:56Z] smoke: GET /healthz
+{"status":"ok","gateway":{"ok":true},"inference":{"ok":true,"status":"ok","models_loaded":true,"device":"cuda","detector_backend":"pt","detector_sha256":"f5d7772f","lane_providers":["CUDAExecutionProvider","CPUExecutionProvider"],"fusion_gp_enabled":true,"vendor":{"ok":true,"problems":[]},"sessions":0},"db":{"ok":true},"queue":{"length":0,"max":8}}
+[07:09:57Z] smoke: POST /api/frame via frontend proxy :8080 with D:/FPTUNIVERSITY/Do_an/data/canonical/KITTI/Tracking/training/image_02/0000/000000.png
+[07:10:12Z] objects returned: 5
+{"objects":[{"track_id":1,"cls":"car","conf":0.93359375,"box":[299.98828125,167.21719360351562,452.8125,286.8890686035156],"z_m":9.306582938121304,"ttc_s":null,"level":0,"in_path":false},{"track_id":2,"cls":"pedestrian","conf":0.875,"box":[1104.862548828125,174.33282470703125,1203.1875,318.26251220703125],"z_m":8.60990459867309,"ttc_s":null,"level":0,"in_path":false},{"track_id":3,"cls":"rider","conf":0.8310546875,"box":[770.4281616210938,166.2468719482422,882.9844360351562,370.65936279296875],"z_m":6.215786819796614,"ttc_s":null,"level":0,"in_path":false},{"track_id":4,"cls":"bicycle","conf":
+[07:10:12Z] OK

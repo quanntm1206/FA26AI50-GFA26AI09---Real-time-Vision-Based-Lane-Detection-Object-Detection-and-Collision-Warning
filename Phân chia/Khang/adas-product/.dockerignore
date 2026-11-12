@@ -1,0 +1,16 @@
+.git
+**/__pycache__
+.pytest_cache
+.ruff_cache
+models
+data
+outputs
+shared
+results
+uat
+tests
+deploy_logs
+frontend/node_modules
+frontend/dist
+*.db
+.env

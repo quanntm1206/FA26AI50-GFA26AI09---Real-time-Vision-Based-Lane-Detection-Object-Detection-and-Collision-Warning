@@ -1,0 +1,175 @@
+# adas-product stack.  GPU:  docker compose --profile gpu up -d     CPU:  docker compose --profile cpu up -d
+# Build context of gateway/inference is this folder; the frontend builds from ./frontend. Config: .env (see .env.example).
+name: adas-product
+
+x-inference-common: &inference-common
+  environment:
+    DETECTOR_BACKEND: ${DETECTOR_BACKEND:-pt}
+    MAX_SESSIONS: ${MAX_SESSIONS:-16}
+    SESSION_TTL_S: ${SESSION_TTL_S:-300}
+  volumes:
+    - ${MODELS_DIR:-./models}:/models:ro
+    - shared:/shared
+  ports:
+    - "${INFERENCE_PORT:-9000}:9000"
+  networks:
+    default:
+      aliases: [inference]
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:9000/healthz', timeout=4).status==200 else 1)"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 120s
+
+services:
+  inference:
+    <<: *inference-common
+    profiles: ["gpu"]
+    image: adas-product/inference:gpu
+    build:
+      context: .
+      dockerfile: services/inference/Dockerfile
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  inference-cpu:
+    <<: *inference-common
+    profiles: ["cpu"]
+    image: adas-product/inference:cpu
+    build:
+      context: .
+      dockerfile: services/inference/Dockerfile
+      args:
+        VARIANT: cpu
+        BASE: python:3.12-slim
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-adas}
+      POSTGRES_USER: ${POSTGRES_USER:-adas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env (copy .env.example)}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  gateway:
+    image: adas-product/gateway:latest
+    build:
+      context: .
+      dockerfile: services/gateway/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-adas}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:-adas}
+      INFERENCE_URL: http://inference:9000
+      SHARED_DIR: /shared
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      MAX_IMAGE_MB: ${MAX_IMAGE_MB:-10}
+      MAX_VIDEO_MB: ${MAX_VIDEO_MB:-500}
+      MAX_QUEUE: ${MAX_QUEUE:-8}
+      JOB_WORKERS: ${JOB_WORKERS:-1}
+      INFERENCE_TIMEOUT_S: ${INFERENCE_TIMEOUT_S:-30}
+      JOB_TIMEOUT_S: ${JOB_TIMEOUT_S:-3600}
+    volumes:
+      - shared:/shared
+    ports:
+      - "${GATEWAY_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      inference:
+        condition: service_healthy
+        required: false  # only exists in profile gpu
+      inference-cpu:
+        condition: service_healthy
+        required: false  # only exists in profile cpu
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    image: adas-product/frontend:latest
+    build:
+      context: ./frontend
+    environment:
+      GATEWAY_URL: http://gateway:8000
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/nginx-health"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=7d"]
+    volumes:
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/healthy"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  grafana:
+    image: grafana/grafana:12.2.0
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env (copy .env.example)}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./configs/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./configs/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  shared:      # uploads + job results, shared by gateway and inference
+  pgdata:
+  promdata:
+  grafanadata:

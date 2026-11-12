@@ -23,6 +23,13 @@ RUN if [ "$VARIANT" = "cpu" ]; then \
     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi \
  && pip install -r /tmp/requirements.txt
 
+# onnxruntime-gpu 1.30 links CUDA 13 + cuDNN 9 (torch above brings its own CUDA 12.8 libs); versions = the ones the lane
+# CUDA EP was validated with on the dev machine
+RUN if [ "$VARIANT" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+
+# OpenCV (cv2) shared-library deps that neither the CUDA base nor python:slim ships
+RUN apt-get update && apt-get install -y --no-install-recommends libxcb1 libgl1 && rm -rf /var/lib/apt/lists/*
+
 COPY vendor /app/vendor
 COPY configs /app/configs
 COPY scripts/vendor_sync.py /app/scripts/vendor_sync.py

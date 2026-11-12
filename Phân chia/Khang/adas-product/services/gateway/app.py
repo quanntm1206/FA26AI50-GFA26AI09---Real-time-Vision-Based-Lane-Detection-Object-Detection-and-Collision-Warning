@@ -27,7 +27,15 @@ from ingest import read_limited, save_video_limited, validate_image
 from jobs import JobManager, job_paths
 from mapping import map_record
 from models import Feedback, Item, JobFrame
-from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, Counter, Gauge, Histogram, generate_latest
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    CollectorRegistry,
+    Counter,
+    Gauge,
+    Histogram,
+    ProcessCollector,
+    generate_latest,
+)
 from schemas import (
     FeedbackIn,
     FrameResponse,
@@ -59,6 +67,7 @@ def create_app(settings: Settings | None = None, db: Database | None = None,
     manager = JobManager(cfg, database, client)
 
     reg = CollectorRegistry()
+    ProcessCollector(registry=reg)  # process_resident_memory_bytes, cpu (Linux /proc)
     m_lat = Histogram("gateway_request_seconds", "Request latency", ["route", "method"], buckets=LATENCY_BUCKETS,
                       registry=reg)
     m_req = Counter("gateway_requests_total", "Requests by route and status code", ["route", "method", "status"],
