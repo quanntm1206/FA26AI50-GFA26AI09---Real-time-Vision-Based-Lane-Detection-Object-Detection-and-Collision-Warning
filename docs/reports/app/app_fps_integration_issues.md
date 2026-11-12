@@ -64,7 +64,7 @@ Fix (amendment 1d, live pipeline only; the bench / G1 keeps the raw model output
 | F11U | student QDQ u16 HTP, uncapped | **17.50** | 14.75 | 7.61 | ceiling: the app_v8 caps, not the models, now limit F11 |
 | F0 | CLRNet RFS CPU (app default) | 5.46 | 4.58 | 4.58 | baseline |
 
-## Update 16:55: lane cleaner v2 (user: lanes still "rối" on F12_r1 screenshots, 16:39)
+## Update 16:42: lane cleaner v2 (user: lanes still "rối" on F12_r1 screenshots, 16:39)
 - F12_r1 screenshots (media/F12_screens) still showed the top of the dashed lane bending onto the right line: a gradual sweep (~5 px of x per px
   of y over several rows), below the v1 step limit (real side lanes have that slope too). Old app (CLRNet RFS) draws straight, clean lines.
 - v2 replaces the run-splitting by a robust smooth fit per lane: RANSAC line (all point pairs >= 10 px apart in y, inliers within 12 px CULane),
