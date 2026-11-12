@@ -35,6 +35,7 @@ def main() -> int:
     ap.add_argument("--hidden", type=int, default=512)
     ap.add_argument("--curve-list", type=Path, default=Path("/mnt/d/FA26AI71_lane_curve/c0/val_curve.txt"))
     ap.add_argument("--limit", type=int, default=0, help="smoke: first N VAL images only (F1 not comparable)")
+    ap.add_argument("--clean", action="store_true", help="apply lane_clean.clean (LaneCleaner.kt mirror, amendment 1d) after decode")
     a = ap.parse_args()
     sys.path.insert(0, str(a.ref_dir))
     import cv2
@@ -42,6 +43,8 @@ def main() -> int:
     import torch
     from train_ufldv2_student import decode_lanes, preprocess
     from ufldv2_student import UfldV2Student
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import lane_clean
 
     model = UfldV2Student(grid=a.grid, hidden=a.hidden).eval()  # only .split() (reshape of the logits) is used, no weights
     names = [ln.split()[0] for ln in (a.culane / "list/val.txt").read_text().splitlines() if ln.strip()]
@@ -66,7 +69,10 @@ def main() -> int:
                 o = torch.from_numpy(sess.run(None, {inp: x})[0][0])
                 p = pred / (n.lstrip("/")[:-4] + ".lines.txt")
                 p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text("".join(" ".join(f"{u:.2f} {v:.0f}" for u, v in ln) + "\n" for ln in decode_lanes(o, model, a.grid)))
+                lanes = decode_lanes(o, model, a.grid)
+                if a.clean:
+                    lanes = lane_clean.clean(lanes)
+                p.write_text("".join(" ".join(f"{u:.2f} {v:.0f}" for u, v in ln) + "\n" for ln in lanes))
                 if k % 1000 == 0:
                     print(f"{k}/{len(names)} {time.time() - t0:.0f}s", flush=True)
     lists = [f"full={a.culane / 'list/val.txt'}"] + ([f"curve={a.curve_list}"] if a.curve_list.exists() and not a.limit else [])
@@ -76,7 +82,7 @@ def main() -> int:
         lists = [f"full={sub}"]
     res = a.out / "eval.json"
     subprocess.run([sys.executable, str(a.ref_dir / "eval_subset.py"), "--pred", str(pred), "--lists", *lists, "--out", str(res)], check=True)
-    rep = {"onnx": str(a.onnx), "onnx_sha256": sha256(a.onnx), "images": len(names), "limit": a.limit, "runtime": f"onnxruntime {ort.__version__} CPU",
+    rep = {"onnx": str(a.onnx), "onnx_sha256": sha256(a.onnx), "images": len(names), "limit": a.limit, "lane_clean": a.clean, "runtime": f"onnxruntime {ort.__version__} CPU",
            "note": "QDQ on ORT CPU: same quant params as the HTP, not bit-exact HTP kernels", "seconds": round(time.time() - t0),
            "eval": json.loads(res.read_text())}
     (a.out / "val_f1.json").write_text(json.dumps(rep, indent=1, ensure_ascii=False))

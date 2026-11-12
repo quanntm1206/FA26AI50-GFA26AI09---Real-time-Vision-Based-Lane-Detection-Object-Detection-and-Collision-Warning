@@ -102,6 +102,8 @@ class AdasPipeline(
     private var simSpeedMps: Double? = null
     private var activeLaneModel: String = "none"
     private var lastLanes: List<List<Pair<Float, Float>>> = emptyList()
+    /** amendment 1d: frame-to-frame smoothing of the row-anchor student lanes (live only; the bench calls the runtimes directly) */
+    private val studentLaneSmoother = com.fa26ai71.adas.marking.LaneSmoother()
     private var laneProduceCount = 0L
     private var lastMarking: MarkingFrame? = null
     private var lastMarkMs = 0.0
@@ -442,6 +444,11 @@ class AdasPipeline(
         } else {
             activeLaneModel = "none"
         }
+        if (activeLaneModel == "UFLDv2s") {
+            // amendment 1d: drop sideways excursions (horizontal bars), then smooth frame to frame; CULane 1640x590 -> crop scale
+            lanes = com.fa26ai71.adas.marking.LaneCleaner.cleanImage(lanes, rect.width() / 1640.0, rect.height() / 590.0)
+            lanes = studentLaneSmoother.smooth(lanes)
+        }
         val laneMs = (System.nanoTime() - lt0) / 1e6
         clrnetRuntime?.takeIf { activeLaneModel == "CLRNet" || activeLaneModel == "UFLDv2s" }?.let {
             PerfStages.record("lane_pre", it.lastPreMs)
@@ -517,6 +524,7 @@ class AdasPipeline(
         depthStage?.reset()
         rangeHist.clear()
         lastLanes = emptyList()
+        studentLaneSmoother.reset()
         simActive = false
         simSpeedMps = null
         vtVoter?.reset()
