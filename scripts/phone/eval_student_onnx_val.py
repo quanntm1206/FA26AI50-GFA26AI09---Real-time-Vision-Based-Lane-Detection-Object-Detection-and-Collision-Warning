@@ -57,14 +57,18 @@ def main() -> int:
         return preprocess(img)[None].astype(np.float32)
 
     t0 = time.time()
+    chunk = 64  # Executor.map submits every task at once: 9675 x 3 MB tensors would be ~29 GB (OOM kill), so load in bounded chunks
     with ThreadPoolExecutor(4) as ex:
-        for k, (n, x) in enumerate(zip(names, ex.map(load, names))):
-            o = torch.from_numpy(sess.run(None, {inp: x})[0][0])
-            p = pred / (n.lstrip("/")[:-4] + ".lines.txt")
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text("".join(" ".join(f"{u:.2f} {v:.0f}" for u, v in ln) + "\n" for ln in decode_lanes(o, model, a.grid)))
-            if k % 1000 == 0:
-                print(f"{k}/{len(names)} {time.time() - t0:.0f}s", flush=True)
+        for c in range(0, len(names), chunk):
+            part = names[c: c + chunk]
+            for j, (n, x) in enumerate(zip(part, ex.map(load, part))):
+                k = c + j
+                o = torch.from_numpy(sess.run(None, {inp: x})[0][0])
+                p = pred / (n.lstrip("/")[:-4] + ".lines.txt")
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text("".join(" ".join(f"{u:.2f} {v:.0f}" for u, v in ln) + "\n" for ln in decode_lanes(o, model, a.grid)))
+                if k % 1000 == 0:
+                    print(f"{k}/{len(names)} {time.time() - t0:.0f}s", flush=True)
     lists = [f"full={a.culane / 'list/val.txt'}"] + ([f"curve={a.curve_list}"] if a.curve_list.exists() and not a.limit else [])
     if a.limit:
         sub = a.out / "val_limit.txt"
