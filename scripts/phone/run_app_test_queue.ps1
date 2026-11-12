@@ -26,6 +26,7 @@ param(
     [int]$Rounds = 3,                           # P: rounds per variant
     [string]$FpsLane = "",                      # P: lane model replacing the student in F2-F10 (amendment 1 lane_rule), e.g. clrnet800_rfs
     [hashtable]$FpsOverride = @{},              # P: extra keys for F2-F10 (e.g. @{ gpu_backend = "opencl" } once F9 decides)
+    [datetime]$StopAt = [datetime]::MaxValue,   # do not start a run that would end after this time (phone needed back); exits the queue
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
 )
 $ErrorActionPreference = "Stop"
@@ -95,6 +96,7 @@ function Run-One([string]$label, [string]$clip, [hashtable]$es, [int]$durationS,
         Wait-Battery
         Wait-Unpowered
         $cs =if ($cool) { Wait-Cool } else { "no cool-down (accuracy run)" }
+        if ((Get-Date).AddSeconds($durationS + 240) -gt $StopAt) { Write-Output "STOPAT $StopAt reached before $label $(Get-Date -Format HH:mm:ss)"; exit 0 }
         $b0 = Batt
         $before = (Sh "ls $logRoot") -join " "
         $extra = @("--es", "video", "clips/$clip", "--ei", "duration_s", "$durationS")
