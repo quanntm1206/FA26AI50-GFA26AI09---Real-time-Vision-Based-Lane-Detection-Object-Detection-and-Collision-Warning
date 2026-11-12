@@ -1,0 +1,13 @@
+{
+  "priors": {
+    "Car": 1.5435593040363456,
+    "Cyclist": 1.7609398183829443,
+    "Pedestrian": 1.717472113088243,
+    "Tram": 3.628842288848415,
+    "Truck": 2.881004688163136,
+    "Van": 2.0533643567325988
+  },
+  "fitted_on": "V2-M: class effective height H fitted against the NEAREST face of the 3D box (reference near), KITTI Object train frames (day D1) minus holdout, filtered objects, GT boxes + GT class; Z = f_y*H/h",
+  "reference": "near",
+  "source": "outputs/20261030T104037Z_confirm/confirm.json"
+}

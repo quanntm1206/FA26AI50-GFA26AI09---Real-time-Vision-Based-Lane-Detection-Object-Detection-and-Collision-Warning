@@ -2,10 +2,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
-models/
-data/
-outputs/
-shared/
+/models/
+/data/
+/outputs/
+/shared/
 *.db
 .env
 deploy_logs/tmp/
+# the parent Khang/.gitignore ignores "Data/": keep the vendored protocol JSONs
+!/vendor/data/
