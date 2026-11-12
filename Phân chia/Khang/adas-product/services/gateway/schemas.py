@@ -25,7 +25,8 @@ class FrameOut(BaseModel):
     lanes: list[list[list[float]]]
     fcw_level: Level
     fuc_status: str
-    ms: dict[str, float]
+    ms: float | None  # end-to-end ms
+    ms_detail: dict[str, float]  # per-stage ms (detect_track, lane, fusion, e2e)
 
 
 class FrameResponse(FrameOut):

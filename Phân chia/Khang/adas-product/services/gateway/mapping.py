@@ -5,7 +5,8 @@ Inference record (services/inference/engine.py, = ADAS `to_json` + extras):
   lane: {lanes: [[[x, y], ...], ...], ego_idx, marking, state, events} | null
   fcw_level, fuc_status ("off|warmup|fused|offset_rejected", from the range fusion state),
   ms {detect_track, lane, fusion, e2e}, width, height, frame_index, t_s
-Gateway frame: {objects (8 fields each), lanes (= lane.lanes or []), fcw_level, fuc_status, ms (dict of stages, ms)}.
+Gateway frame: {objects (8 fields each), lanes (= lane.lanes or []), fcw_level, fuc_status,
+                ms (number = end-to-end ms = ms.e2e, null if absent), ms_detail (per-stage dict, ms)}.
 """
 
 from __future__ import annotations
@@ -23,11 +24,13 @@ def map_object(o: dict) -> dict:
 
 
 def map_record(rec: dict) -> dict:
+    detail = {k: float(v) for k, v in (rec.get("ms") or {}).items()}
     lane = rec.get("lane") or {}
     return {
         "objects": [map_object(o) for o in rec.get("objects", [])],
         "lanes": lane.get("lanes", []),
         "fcw_level": int(rec.get("fcw_level", 0)),
         "fuc_status": rec.get("fuc_status") or "off",
-        "ms": {k: float(v) for k, v in (rec.get("ms") or {}).items()},
+        "ms": detail.get("e2e"),
+        "ms_detail": detail,
     }

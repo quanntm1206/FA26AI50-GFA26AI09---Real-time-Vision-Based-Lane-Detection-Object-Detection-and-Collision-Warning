@@ -137,11 +137,11 @@ class JobManager:
                 events += lvl >= 1 and not in_event
                 in_event = lvl >= 1
                 max_level = max(max_level, lvl)
-                if "e2e" in m["ms"]:
-                    e2e.append(m["ms"]["e2e"])
+                if m["ms"] is not None:
+                    e2e.append(m["ms"])
                 batch.append(JobFrame(item_id=job_id, frame_index=idx, t_s=t_s, fcw_level=lvl,
                                       max_obj_level=max((o["level"] for o in m["objects"]), default=0),
-                                      ms_e2e=m["ms"].get("e2e"), record={**m, "frame_index": idx, "t_s": t_s}))
+                                      ms_e2e=m["ms"], record={**m, "frame_index": idx, "t_s": t_s}))
                 n += 1
                 if len(batch) >= BATCH:
                     flush()

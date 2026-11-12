@@ -1,6 +1,6 @@
 """Gateway (FastAPI, port 8000). Swagger at /docs.
 
-  POST /api/frame            multipart file (jpg/png) -> objects, lanes, fcw_level, fuc_status, ms   (?session_id= keeps tracking)
+  POST /api/frame            multipart file (jpg/png) -> objects, lanes, fcw_level, fuc_status, ms (e2e number), ms_detail   (?session_id= keeps tracking)
   POST /api/jobs             multipart file (mp4) -> {job_id}; 503 + Retry-After when the queue is full
   GET  /api/jobs/{id}        status / progress / video_url / summary
   GET  /api/jobs/{id}/frames per-frame records (offset, limit);  GET /api/jobs/{id}/video overlay.mp4

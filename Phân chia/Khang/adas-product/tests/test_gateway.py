@@ -23,14 +23,15 @@ def test_frame_contract_and_mapping(make_gateway):
     r = post_frame(c)
     assert r.status_code == 200, r.text
     j = r.json()
-    assert set(j) == {"frame_id", "width", "height", "objects", "lanes", "fcw_level", "fuc_status", "ms", "history_saved"}
+    assert set(j) == {"frame_id", "width", "height", "objects", "lanes", "fcw_level", "fuc_status", "ms", "ms_detail", "history_saved"}
     assert (j["width"], j["height"]) == (1242, 375)
     assert j["history_saved"] is True
     o = j["objects"][0]
     assert set(o) == {"track_id", "cls", "conf", "box", "z_m", "ttc_s", "level", "in_path"}  # extras dropped
     assert o["ttc_s"] is None and o["in_path"] is True and o["box"] == [100.0, 120.0, 220.5, 200.0]
     assert len(j["lanes"]) == 2 and j["lanes"][0][0] == [10.0, 370.0]
-    assert j["fuc_status"] == "warmup" and j["ms"]["e2e"] == 21.0
+    assert j["fuc_status"] == "warmup" and j["ms"] == 21.0
+    assert j["ms_detail"] == {"detect_track": 12.0, "lane": 20.0, "fusion": 0.5, "e2e": 21.0}
 
 
 def test_frame_session_id_is_forwarded(make_gateway, fake):
@@ -87,6 +88,7 @@ def test_job_lifecycle(make_gateway, fake):
     assert [f["frame_index"] for f in fr] == [2, 3, 4]
     assert fr[0]["t_s"] == pytest.approx(0.2) and fr[0]["fcw_level"] == 1
     assert set(fr[0]["objects"][0]) == {"track_id", "cls", "conf", "box", "z_m", "ttc_s", "level", "in_path"}
+    assert fr[0]["ms"] == 23.0 and fr[0]["ms_detail"]["e2e"] == 23.0
     assert len(c.get(f"/api/jobs/{job_id}/frames").json()) == 6
 
     v = c.get(f"/api/jobs/{job_id}/video")
