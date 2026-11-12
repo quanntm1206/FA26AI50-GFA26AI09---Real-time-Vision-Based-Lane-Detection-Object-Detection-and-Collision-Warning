@@ -4,6 +4,10 @@
 
   MODELS_DIR         target (default env MODELS_DIR, else ./models)
   MODELS_BASE_URL    release download base (default: the `default_base_url` of the lock); url = <base>/<asset>
+  --repo OWNER/REPO  build the base from a public GitHub Release instead:
+  --tag TAG            https://github.com/<owner>/<repo>/releases/download/<tag>/<asset>
+                     (env MODELS_REPO / MODELS_TAG; --tag alone keeps the repo of the lock's default_base_url;
+                     an explicit --repo/--tag wins over MODELS_BASE_URL)
   --local-src DIR    copy from a local MODELS_DIR-shaped tree instead of downloading (the directory entry is packed
                      with the same deterministic tar as pack_models.py, so its sha256 is verified too)
   --check            only verify what is already in MODELS_DIR (exit 1 if anything is missing or differs)
@@ -20,6 +24,7 @@ import shutil
 import sys
 import tarfile
 import tempfile
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -41,6 +46,22 @@ def present_ok(entry: dict, models: Path) -> bool:
         return target.is_file() and target.stat().st_size == entry["size"] and sha256_file(target) == entry["sha256"]
     marker = models / f".{Path(entry['path']).name}.sha256"
     return target.is_dir() and marker.is_file() and marker.read_text().strip() == entry["sha256"]
+
+
+def release_base(repo: str, tag: str) -> str:
+    if repo.count("/") != 1 or not all(repo.split("/")) or not tag or "/" in tag:
+        sys.exit(f"bad --repo/--tag: repo must be OWNER/REPO, tag a plain name (got {repo!r}, {tag!r})")
+    return f"https://github.com/{repo}/releases/download/{tag}"
+
+
+def resolve_base(lock: dict, repo: str | None, tag: str | None) -> str:
+    default = lock["default_base_url"].rstrip("/")
+    if repo or tag:
+        # default form: https://github.com/<owner>/<repo>/releases/download/<tag>
+        head, _, dtag = default.rpartition("/")
+        downer_repo = "/".join(head.split("/")[3:5])
+        return release_base(repo or downer_repo, tag or dtag)
+    return os.environ.get("MODELS_BASE_URL") or default
 
 
 def download(url: str, dest: Path) -> None:
@@ -69,7 +90,10 @@ def install(entry: dict, models: Path, base: str, local: Path | None) -> None:
         else:
             url = f"{base.rstrip('/')}/{entry['asset']}"
             print(f"  GET {url}")
-            download(url, staged)
+            try:
+                download(url, staged)
+            except urllib.error.HTTPError as ex:
+                sys.exit(f"FAIL {name}: HTTP {ex.code} for {url} (is the release published?)")
         got = sha256_file(staged)
         if got != entry["sha256"]:
             sys.exit(f"FAIL {name}: sha256 {got} != expected {entry['sha256']}")
@@ -87,12 +111,14 @@ def install(entry: dict, models: Path, base: str, local: Path | None) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--models-dir", default=os.environ.get("MODELS_DIR", str(ROOT / "models")))
+    ap.add_argument("--repo", default=os.environ.get("MODELS_REPO"), help="GitHub OWNER/REPO of the models release")
+    ap.add_argument("--tag", default=os.environ.get("MODELS_TAG"), help="release tag, e.g. task3-models-v1")
     ap.add_argument("--local-src", help="copy from this local tree instead of downloading")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     lock = load_lock()
-    base = os.environ.get("MODELS_BASE_URL") or lock["default_base_url"]
+    base = resolve_base(lock, a.repo, a.tag)
     models = Path(a.models_dir)
     models.mkdir(parents=True, exist_ok=True)
     local = Path(a.local_src) if a.local_src else None

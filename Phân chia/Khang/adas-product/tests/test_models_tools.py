@@ -57,3 +57,82 @@ def test_fetch_rejects_sha_mismatch(tree, monkeypatch):
     with pytest.raises(SystemExit, match="sha256"):
         fetch_models.main()
     assert not (tmp / "dst/object/yolov8s_best.pt").exists()
+
+
+class _FakeResp:
+    def __init__(self, data: bytes):
+        self._d, self._i = data, 0
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self, n):
+        out, self._i = self._d[self._i:self._i + n], self._i + n
+        return out
+
+
+def _published(tree):
+    """lock for the fake tree + the release assets by name (what GitHub would serve)."""
+    src, tmp = tree
+    rel = tmp / "rel"
+    rows = pack_models.build_assets(src, rel)
+    pack_models.LOCK.write_text(json.dumps({
+        "version": 1, "default_base_url": "https://github.com/own/repo/releases/download/t1", "files": rows}))
+    return src, tmp, {r["asset"]: (rel / r["asset"]).read_bytes() for r in rows}
+
+
+def test_fetch_from_release_by_repo_and_tag(tree, monkeypatch):
+    _src, tmp, assets = _published(tree)
+    seen = []
+
+    def fake_urlopen(url, timeout):
+        seen.append(url)
+        return _FakeResp(assets[url.rsplit("/", 1)[1]])
+
+    monkeypatch.setattr(fetch_models.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.delenv("MODELS_BASE_URL", raising=False)
+    dst = tmp / "dst"
+    monkeypatch.setattr(sys, "argv", ["fetch", "--models-dir", str(dst), "--repo", "me/proj", "--tag", "v9"])
+    assert fetch_models.main() == 0
+    assert seen and all(u.startswith("https://github.com/me/proj/releases/download/v9/") for u in seen)
+    assert (dst / "lane_artifacts/a/x.json").read_bytes() == b"{}"
+    monkeypatch.setattr(sys, "argv", ["fetch", "--models-dir", str(dst), "--check"])
+    assert fetch_models.main() == 0
+
+
+def test_fetch_release_rejects_tampered_asset(tree, monkeypatch):
+    _src, tmp, assets = _published(tree)
+    monkeypatch.setattr(fetch_models.urllib.request, "urlopen", lambda url, timeout: _FakeResp(b"tampered"))
+    dst = tmp / "dst"
+    monkeypatch.setattr(sys, "argv", ["fetch", "--models-dir", str(dst), "--tag", "t1"])
+    with pytest.raises(SystemExit, match="sha256"):
+        fetch_models.main()
+    assert not (dst / "object/yolov8s_best.pt").exists()
+
+
+def test_fetch_release_404_is_a_clear_error(tree, monkeypatch):
+    _published(tree)
+    import urllib.error
+
+    def boom(url, timeout):
+        raise urllib.error.HTTPError(url, 404, "Not Found", None, None)
+
+    monkeypatch.setattr(fetch_models.urllib.request, "urlopen", boom)
+    monkeypatch.setattr(sys, "argv", ["fetch", "--models-dir", str(tree[1] / "dst")])
+    with pytest.raises(SystemExit, match="HTTP 404"):
+        fetch_models.main()
+
+
+def test_resolve_base_defaults_env_and_validation(monkeypatch):
+    lock = {"default_base_url": "https://github.com/own/repo/releases/download/t1"}
+    monkeypatch.delenv("MODELS_BASE_URL", raising=False)
+    assert fetch_models.resolve_base(lock, None, None) == lock["default_base_url"]
+    assert fetch_models.resolve_base(lock, None, "t2") == "https://github.com/own/repo/releases/download/t2"
+    assert fetch_models.resolve_base(lock, "a/b", None) == "https://github.com/a/b/releases/download/t1"
+    monkeypatch.setenv("MODELS_BASE_URL", "http://mirror/x")
+    assert fetch_models.resolve_base(lock, None, None) == "http://mirror/x"
+    with pytest.raises(SystemExit):
+        fetch_models.resolve_base(lock, "noslash", "t")
