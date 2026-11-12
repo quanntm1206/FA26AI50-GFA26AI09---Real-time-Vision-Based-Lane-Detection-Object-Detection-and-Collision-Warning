@@ -158,7 +158,7 @@ def make_model(
                 )
                 self.g_emb = nn.Sequential(nn.Linear(GEOM_DIM, 64), nn.GELU())
                 self.mlp = nn.Sequential(
-                    nn.Linear(self.backbone.num_features + 64, hidden),
+                    nn.Linear(getattr(self.backbone, 'head_hidden_size', self.backbone.num_features) + 64, hidden),
                     nn.GELU(),
                     nn.Dropout(0.1),
                     nn.Linear(hidden, 2),

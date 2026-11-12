@@ -173,21 +173,22 @@ def fmt(c, nd=4):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--eval-split", choices=["val"], required=True)
-    ap.parse_args()
+    ap.add_argument("--eval-split", choices=["val", "train"], required=True, help="train = in-sample code-path debug (50 resamples), never reads val labels")
+    a = ap.parse_args()
+    split = a.eval_split
     global None_S
     p2 = json.loads(STEP2.read_text(encoding="utf-8"))
-    commit = preflight(p2)
+    commit = preflight(p2) if split == "val" else "debug-train-insample"
     t0 = time.time()
     S = T.setup()
     None_S = S
     cfg, old, a1 = S["cfg"], S["old"], S["a1"]
     fit, dev = S["fit"], "cuda"
-    nb, seed = old["bootstrap"]["n_resamples"], old["bootstrap"]["seed"]
-    base = S["df"][(S["df"].split == "val") & (S["df"].df_exact > 0)]
+    nb, seed = (old["bootstrap"]["n_resamples"] if split == "val" else 50), old["bootstrap"]["seed"]
+    base = S["df"][(S["df"].split == split) & (S["df"].df_exact > 0)]
     ev = base[base.type.isin(HD.CLASSES)].reset_index(drop=True)
-    clusters_all = ev.frame.map(S["cl"]["val"]).to_numpy()
-    det_ev = S["det"][S["det"].frame.isin(set(S["ids"]["val"]))].reset_index(drop=True)
+    clusters_all = ev.frame.map(S["cl"][split]).to_numpy()
+    det_ev = S["det"][S["det"].frame.isin(set(S["ids"][split]))].reset_index(drop=True)
     # FUc sigma(Z) for the fusion ablation: fitted on TRAIN GT boxes (log(Z_FUc/GT)), never on val
     pop = T.head_pop(S["tr"])
     zt = T.zfuc(
@@ -329,6 +330,7 @@ def main():
         ),
     )
     meta = dict(
+        split=split,
         utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         protocol_commit=commit,
         head=M.git("rev-parse", "HEAD").strip(),
@@ -342,7 +344,7 @@ def main():
         ),
     )
     out = dict(meta=meta, gates=gates, results=r, extra=res["extra"], coverage=cov)
-    run = out_dir(cfg, "v11_step2")
+    run = out_dir(cfg, "v11_step2" if split == "val" else "v11_step2_DEBUG_train")
     (run / "results.json").write_text(
         json.dumps(
             out, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o)
@@ -358,7 +360,7 @@ def render(out, ep, p2) -> str:
     md = M.render_md(
         dict(
             meta=dict(
-                eval_split="val",
+                eval_split=out["meta"]["split"],
                 utc=out["meta"]["utc"],
                 protocol_commit=out["meta"]["protocol_commit"],
                 head=out["meta"]["head"],

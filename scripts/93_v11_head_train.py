@@ -179,12 +179,23 @@ def build_train_arrays(S, pop, det, fit, cfg, seed=17):
     target = np.stack(
         [HD.build_target(gt, z[:, v]) for v in range(N_VARIANTS)], 1
     ).astype(np.float32)
-    crops = np.zeros((N, N_VARIANTS, HD.CROP_STORE, HD.CROP_STORE, 3), np.uint8)
-    for f, g in pop.groupby("frame").indices.items():
-        img = read_rgb(S["obj_dir"], f)
-        for i in g:
-            for v in range(N_VARIANTS):
-                crops[i, v] = HD.crop_box(img, boxes[i, v])
+    cache = (
+        PROJECT_DIR
+        / "outputs"
+        / "_cache_v11_head"
+        / f"train_crops_{N}_{seed}_{hashlib.sha256(boxes.tobytes()).hexdigest()[:12]}.npy"
+    )
+    if cache.exists():
+        crops = np.load(cache)
+    else:
+        crops = np.zeros((N, N_VARIANTS, HD.CROP_STORE, HD.CROP_STORE, 3), np.uint8)
+        for f, g in pop.groupby("frame").indices.items():
+            img = read_rgb(S["obj_dir"], f)
+            for i in g:
+                for v in range(N_VARIANTS):
+                    crops[i, v] = HD.crop_box(img, boxes[i, v])
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        np.save(cache, crops)
     return dict(
         crops=torch.from_numpy(crops), geom=geom, target=target, z=z, gt=gt, ymask=ymask
     )
@@ -412,6 +423,10 @@ class CalReader:
 
 
 def quantize_int8(fp32, int8, cal_img, cal_geom):
+    """Static QDQ int8 of the backbone (per-channel S8 weights, U8 MinMax activations, calibration on train crops). The geometry embedding
+    and the MLP (every node not under /backbone) stay fp32: with them quantized too the dev int8-fp32 gap was 0.0039 (> G3 0.003), with
+    them in fp32 it was 0.0020 (settings compared on the dev fold only, before val)."""
+    import onnx
     from onnxruntime.quantization import (
         CalibrationMethod,
         QuantFormat,
@@ -419,10 +434,16 @@ def quantize_int8(fp32, int8, cal_img, cal_geom):
         quantize_static,
     )
 
+    keep_fp32 = [
+        n.name
+        for n in onnx.load(str(fp32)).graph.node
+        if not n.name.startswith("/backbone")
+    ]
     quantize_static(
-        str(fp32),
-        str(int8),
-        CalReader(cal_img, cal_geom),
+        nodes_to_exclude=keep_fp32,
+        model_input=str(fp32),
+        model_output=str(int8),
+        calibration_data_reader=CalReader(cal_img, cal_geom),
         quant_format=QuantFormat.QDQ,
         activation_type=QuantType.QUInt8,
         weight_type=QuantType.QInt8,
@@ -504,8 +525,32 @@ def stage_final(S, a):
     )
     gpu = 0.0
     models = {}
+    prev = (
+        json.loads((Path(a.reuse_final) / "final.json").read_text())
+        if a.reuse_final
+        else None
+    )
     for kind, ch in (("main", sel), ("geom", sel_geom)):
         for seed in SEEDS:
+            if prev:  # re-export only: load the checkpoints of an earlier final run, no retraining
+                ck = prev["ckpt"][f"{kind}_s{seed}"]
+                c = torch.load(PROJECT_DIR / ck["path"], map_location="cpu")
+                m = HD.make_model(
+                    ch["use_image"],
+                    c["g_mean"].numpy(),
+                    c["g_std"].numpy(),
+                    pretrained=False,
+                )
+                m.load_state_dict(c["state"])
+                m.to(dev)
+                assert sha256(PROJECT_DIR / ck["path"]) == ck["sha256"]
+                out["ckpt"][f"{kind}_s{seed}"] = dict(ck)
+                out["train_nll"][f"{kind}_s{seed}"] = prev["train_nll"][
+                    f"{kind}_s{seed}"
+                ]
+                out["gpu_s"][f"{kind}_s{seed}"] = prev["gpu_s"][f"{kind}_s{seed}"]
+                models[(kind, seed)] = m
+                continue
             log = []
             m = train_head(D, allidx, ch, seed, dev, log)
             gpu += m.gpu_s
@@ -531,6 +576,7 @@ def stage_final(S, a):
             models[(kind, seed)] = m
             print(kind, seed, "nll", log[-1], "gpu_s", round(m.gpu_s, 1), flush=True)
     out["gpu_seconds_final"] = round(gpu, 1)
+    out["reused_checkpoints_from"] = a.reuse_final or None
 
     # ---- ONNX of the deployable single network (main config): (a) final seed-17 model, (b) CV fold-0 model for the dev int8 check
     size = sel["crop"]
@@ -608,6 +654,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", choices=["cv", "final"], required=True)
     ap.add_argument("--cv-run", default="")
+    ap.add_argument(
+        "--reuse-final",
+        default="",
+        help="re-export ONNX/int8 from the checkpoints of this earlier final run (no retraining)",
+    )
     a = ap.parse_args()
     S = setup()
     assert (S["tr"].split == "train").all()
