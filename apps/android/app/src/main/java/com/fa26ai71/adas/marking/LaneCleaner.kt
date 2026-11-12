@@ -15,7 +15,9 @@ import kotlin.math.abs
  */
 object LaneCleaner {
     const val LINE_TOL_PX = 12.0
-    const val FIT_TOL_PX = 12.0
+    const val FIT_TOL_PX = 14.0
+    /** v3: tolerance grows linearly with distance, x(1 + FAR_GAIN) at the crop top (y 270) vs the bottom (y 590): far points are noisier. */
+    const val FAR_GAIN = 0.5
     const val MIN_PAIR_DY = 10.0
     const val QUAD_MIN_SPAN = 40.0
     const val MIN_POINTS = 2
@@ -41,18 +43,21 @@ object LaneCleaner {
             val b = (pts[j].first - pts[i].first) / dy
             val a = pts[i].first - b * pts[i].second
             var n = 0
-            for (p in pts) if (abs(p.first - (a + b * p.second)) <= LINE_TOL_PX * scaleX) n++
+            for (p in pts) if (abs(p.first - (a + b * p.second)) <= tol(p.second, LINE_TOL_PX) * scaleX) n++
             if (n > bestN) { bestN = n; bestA = a; bestB = b }
         }
         if (bestN < 0) return pts
-        var inl = pts.filter { abs(it.first - (bestA + bestB * it.second)) <= LINE_TOL_PX * scaleX }
+        var inl = pts.filter { abs(it.first - (bestA + bestB * it.second)) <= tol(it.second, LINE_TOL_PX) * scaleX }
         // 2.-3. quadratic (or line) on the inliers, re-select within FIT_TOL_PX, refit once
         var c = fit(inl)
-        inl = pts.filter { abs(it.first - curveX(c, it.second)) <= FIT_TOL_PX * scaleX }
+        inl = pts.filter { abs(it.first - curveX(c, it.second)) <= tol(it.second, FIT_TOL_PX) * scaleX }
         if (inl.size < MIN_POINTS) return emptyList()
         c = fit(inl)
         return inl.map { curveX(c, it.second) to it.second }
     }
+
+    /** Tolerance at CULane row y: [base] at the bottom (590), base * (1 + FAR_GAIN) at the crop top (270). */
+    fun tol(y: Double, base: Double): Double = base * (1.0 + FAR_GAIN * ((590.0 - y) / 320.0).coerceIn(0.0, 1.0))
 
     private const val YC = 430.0      // centre / scale of y for a well-conditioned quadratic
     private const val YS = 100.0

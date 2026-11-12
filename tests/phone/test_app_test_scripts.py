@@ -175,3 +175,31 @@ def test_parity_passes_on_reference_outputs():
     rc = {"range": "fuc", "ttc": "ekf_h", "fy": seq["calib"]["fy"], "cy": seq["calib"]["cy"], "cam_h": seq["cam_h"], "bumper_m": 0}
     r = dtp.run_parity(RangeTTC, Path(DTT), tr, rc, {"cam_h": seq["cam_h"], "pad_h": seq["img_h"]})
     assert r["pass"] and r["range_frac"] == 1.0 and r["ttc_frac"] == 1.0
+
+
+# --- lane_clean.py: Python mirror of LaneCleaner.kt (amendment 1d v3); same scenarios as LaneCleanerTest.kt ---
+import lane_clean as lc  # noqa: E402
+
+
+def _lane(f, n, jag=0.0):
+    return [(f(590.0 - 4.5 * i) + (jag if i % 2 == 0 else -jag), 590.0 - 4.5 * i) for i in range(n)]
+
+
+def test_lane_clean_tolerance_and_jag():
+    assert lc.tol(590.0, 12.0) == 12.0 and lc.tol(270.0, 12.0) == 18.0 and lc.tol(100.0, 12.0) == 18.0
+    line = lambda y: 800.0 + 1.5 * (590.0 - y)
+    out = lc.clean([_lane(line, 40, jag=6.0)])
+    assert len(out) == 1 and len(out[0]) == 40 and all(abs(x - line(y)) < 1.5 for x, y in out[0])
+
+
+def test_lane_clean_bar_dropped_far_points_kept():
+    base = _lane(lambda y: 900.0 + 1.7 * (590.0 - y), 30)
+    top_x, top_y = base[-1]
+    bar = [(top_x + 5.0 * 4.5 * k, top_y - 4.5 * k) for k in range(1, 9)]
+    out = lc.clean([base + bar])
+    assert 30 <= len(out[0]) <= 31 and all(abs(x - (900.0 + 1.7 * (590.0 - y))) < 16.0 for x, y in out[0])
+    line = lambda y: 800.0 + 1.5 * (590.0 - y)
+    noisy = [(line(590.0 - 4.5 * i) + ((10.0 if i % 2 == 0 else -10.0) if i >= 40 else 0.0), 590.0 - 4.5 * i) for i in range(60)]
+    assert len(lc.clean([noisy])[0]) == 60
+    assert len(lc.clean([_lane(lambda y: 300.0 - 5.1 * (590.0 - y), 30)])[0]) == 30
+    assert lc.clean([[(100.0, 590.0), (120.0, 585.5)]]) == [[(100.0, 590.0), (120.0, 585.5)]]

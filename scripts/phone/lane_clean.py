@@ -1,14 +1,19 @@
-"""Python mirror of LaneCleaner.kt (app_fps_protocol_v1 amendment 1d, v2): each decoded student lane (points (x, y), CULane 1640x590
+"""Python mirror of LaneCleaner.kt (app_fps_protocol_v1 amendment 1d, v3: tolerances grow with distance, see tol()): each decoded student lane (points (x, y), CULane 1640x590
 pixels) is replaced by a robust smooth fit: RANSAC line over every point pair >= MIN_PAIR_DY apart (first best kept) with inliers
 within LINE_TOL_PX; least-squares quadratic x(y) on them (a line below 5 points or QUAD_MIN_SPAN px of y); points within FIT_TOL_PX
 of that curve, refit once, output (curve(y), y). Lanes with < MIN_POINTS points are dropped. Same constants and order as Kotlin."""
 
 LINE_TOL_PX = 12.0
-FIT_TOL_PX = 12.0
+FIT_TOL_PX = 14.0
+FAR_GAIN = 0.5   # v3: tolerance x(1 + FAR_GAIN) at the crop top (y 270) vs the bottom (y 590)
 MIN_PAIR_DY = 10.0
 QUAD_MIN_SPAN = 40.0
 MIN_POINTS = 2
 YC, YS = 430.0, 100.0
+
+
+def tol(y, base):
+    return base * (1.0 + FAR_GAIN * min(1.0, max(0.0, (590.0 - y) / 320.0)))
 
 
 def _curve_x(c, y):
@@ -64,14 +69,14 @@ def fit_lane(pts, scale_x=1.0):
                 continue
             b = (pts[j][0] - pts[i][0]) / dy
             a = pts[i][0] - b * pts[i][1]
-            n = sum(1 for x, y in pts if abs(x - (a + b * y)) <= LINE_TOL_PX * scale_x)
+            n = sum(1 for x, y in pts if abs(x - (a + b * y)) <= tol(y, LINE_TOL_PX) * scale_x)
             if n > best_n:
                 best_n, best_a, best_b = n, a, b
     if best_n < 0:
         return pts
-    inl = [p for p in pts if abs(p[0] - (best_a + best_b * p[1])) <= LINE_TOL_PX * scale_x]
+    inl = [p for p in pts if abs(p[0] - (best_a + best_b * p[1])) <= tol(p[1], LINE_TOL_PX) * scale_x]
     c = _fit(inl)
-    inl = [p for p in pts if abs(p[0] - _curve_x(c, p[1])) <= FIT_TOL_PX * scale_x]
+    inl = [p for p in pts if abs(p[0] - _curve_x(c, p[1])) <= tol(p[1], FIT_TOL_PX) * scale_x]
     if len(inl) < MIN_POINTS:
         return []
     c = _fit(inl)
