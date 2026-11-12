@@ -52,6 +52,7 @@ class Metrics:
         self.errors = Counter("adas_inference_errors_total", "Inference errors", registry=self.registry)
         self.gpu_used = Gauge("adas_gpu_memory_used_bytes", "GPU memory used", registry=self.registry)
         self.gpu_total = Gauge("adas_gpu_memory_total_bytes", "GPU memory total", registry=self.registry)
+        self.gpu_util = Gauge("adas_gpu_utilization_percent", "GPU utilization (NVML)", registry=self.registry)
         self.rss = Gauge("adas_process_rss_bytes", "Process resident set size", registry=self.registry)
 
     def observe(self, rec: dict) -> None:
@@ -72,7 +73,9 @@ class Metrics:
             import pynvml
 
             pynvml.nvmlInit()
-            mem = pynvml.nvmlDeviceGetMemoryInfo(pynvml.nvmlDeviceGetHandleByIndex(0))
+            handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+            mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
+            self.gpu_util.set(pynvml.nvmlDeviceGetUtilizationRates(handle).gpu)
             self.gpu_used.set(mem.used)
             self.gpu_total.set(mem.total)
         except Exception:  # noqa: BLE001, S110 - no NVIDIA driver / pynvml: gauges stay at 0
