@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from dtt.config import PROJECT_DIR, load_config, out_dir, path_of, write_json
 from dtt.confirm import dhash_gray  # noqa: F401  (same arithmetic as split.dhash)
 from dtt.split import _POPCOUNT, dhash
-from dtt.v11.gt_lidar import DISTFORMER_CLASSES, N_MIN, distformer_mask, frame_objects, rel_gap
+from dtt.v11.gt_lidar import DISTFORMER_CLASSES, N_MIN, df_filter_masks, distformer_mask, frame_objects, rel_gap
 
 SPLIT_DIR = PROJECT_DIR / "protocols" / "split_3dop"
 Q = (0.5, 0.95)
@@ -61,6 +61,7 @@ def leakage(cfg, val_ids, train_ids, obj_dir, trk_dir, run) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-leakage", action="store_true")
+    ap.add_argument("--name", default="v11_gt", help="output folder suffix (A1 re-run: v11_gt_A1)")
     ap.add_argument("--limit", type=int, default=0, help="debug: first N frames only")
     a = ap.parse_args()
     cfg = load_config()
@@ -70,7 +71,7 @@ def main():
     frames = sorted(p.stem for p in (obj_dir / "label_2").glob("*.txt"))
     if a.limit:
         frames = frames[: a.limit]
-    run = out_dir(cfg, "v11_gt")
+    run = out_dir(cfg, a.name)
     rows = []
     for k, fr in enumerate(frames):
         rows += frame_objects(fr, obj_dir)
@@ -81,6 +82,8 @@ def main():
     df["gap_rel"] = rel_gap(df)
     df["flag_few_points"] = df.n_points < N_MIN
     df["distformer"] = distformer_mask(df)
+    for k, v in df_filter_masks(df).items():          # amendment A1 filters on df_exact
+        df[k] = v
     df.to_csv(run / "objects.csv", index=False)
 
     summ = dict(
@@ -95,6 +98,13 @@ def main():
                                inferred="n_points>=1 (cannot have a LiDAR GT without points); p10 via np.percentile (paper: n=0.1*N-th sorted depth; lidar_nth column has that variant)",
                                counts_per_class_per_split={s: df[(df.split == s) & df.distformer].type.value_counts().to_dict() for s in ("train", "val")}),
     )
+    both = df[(df.df_exact > 0) & (df.lidar_p10 > 0)]
+    summ["df_exact"] = dict(
+        n_positive=int((df.df_exact > 0).sum()), n_empty=int((df.df_exact == -1).sum()), n_nonpositive_nonempty=int(((df.df_exact <= 0) & (df.df_exact != -1)).sum()),
+        counts_per_class_per_split={k: {s: df[(df.split == s) & df[k]].type.value_counts().to_dict() for s in ("train", "val")} for k in ("df_code", "df_paper3", "car_only")},
+        rel_diff_vs_lidar_p10=stats((both.df_exact - both.lidar_p10).abs() / both.lidar_p10),
+        signed_median_df_minus_p10_m=float((both.df_exact - both.lidar_p10).median()),
+        n_points_df_equals_n_points=float((df.n_points_df == df.n_points).mean()))
     good = df[(df.n_points >= N_MIN) & (df.z_near > 0)]
     summ["lidar_p10_vs_near_face_rel_gap"] = dict(
         definition=f"|lidar_p10 - z_near| / z_near over objects with n_points>={N_MIN}",

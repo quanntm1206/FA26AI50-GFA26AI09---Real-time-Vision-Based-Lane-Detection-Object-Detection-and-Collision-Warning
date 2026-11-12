@@ -45,3 +45,62 @@ def test_end_to_end_box_depth():
     m = points_in_box(pts, 0, 0, 10, 1.5, 2.0, 4.0, 0.0)
     assert m.all()
     assert np.isclose(lidar_distance(pts[m, 2]), 9.2)
+
+
+# ------------------------------------------------------------------ amendment A1: DistFormer-exact GT
+from dtt.v11.gt_lidar import DF_EMPTY, df_filter_masks, df_points_in_hull, df_box_corners_velo, gt_distformer_exact
+
+_TR = np.array([[0, -1, 0, 0], [0, 0, -1, 0], [1, 0, 0, 0]], float)     # velodyne (x fwd, y left, z up) -> camera
+_R0 = np.eye(3)
+
+
+def _cam_to_velo(p):
+    p = np.asarray(p, float)
+    return np.c_[p[:, 2], -p[:, 0], -p[:, 1]]
+
+
+def test_df_exact_sorts_by_velodyne_z_not_depth():
+    # 20 points in a box (cam bottom centre (0,1,10), h=2, w=2, l=4): height rises while depth FALLS
+    i = np.arange(20)
+    depth, zup = 10.9 - 0.08 * i, -0.9 + 0.09 * i
+    pts = np.c_[depth, np.zeros(20), zup]                      # velodyne x=depth, y=0, z=height
+    rng = np.random.RandomState(0)
+    pts = pts[rng.permutation(20)]
+    d, n = gt_distformer_exact(pts, _TR, _R0, 0.0, 1.0, 10.0, 2.0, 2.0, 4.0, 0.0)
+    assert n == 20
+    assert np.isclose(d, 10.9 - 0.08 * 2, atol=1e-5)           # int(0.1*20)=2 -> third lowest point (depth 10.74), not the nearest by depth
+    assert not np.isclose(d, np.percentile(depth, 10), atol=1e-2)   # percentile of depth would be ~9.5
+
+
+def test_df_exact_index_is_floor_of_tenth():
+    i = np.arange(9)                                            # N=9 -> int(0.9)=0 -> lowest point
+    pts = np.c_[10.5 - 0.1 * i, np.zeros(9), -0.9 + 0.2 * i]
+    d, n = gt_distformer_exact(pts, _TR, _R0, 0.0, 1.0, 10.0, 2.0, 2.0, 4.0, 0.0)
+    assert n == 9 and np.isclose(d, 10.5, atol=1e-5)
+
+
+def test_df_exact_empty_and_outside():
+    pts = np.array([[30.0, 0, 0], [10, 5, 0]])
+    d, n = gt_distformer_exact(pts, _TR, _R0, 0.0, 1.0, 10.0, 2.0, 2.0, 4.0, 0.0)
+    assert d == DF_EMPTY and n == 0
+    assert d == -1.0
+
+
+def test_df_hull_matches_oriented_box_test():
+    rng = np.random.RandomState(1)
+    cam = rng.uniform([-6, -3, 4], [6, 2, 16], size=(4000, 3))
+    for ry in (0.0, 0.7, -1.9, np.pi / 2, 3.0):
+        X, Y, Z, h, w, l = 0.5, 1.0, 10.0, 1.6, 1.8, 4.2
+        ref = points_in_box(cam, X, Y, Z, h, w, l, ry)
+        got = df_points_in_hull(_cam_to_velo(cam), df_box_corners_velo(X, Y, Z, h, w, l, ry, _TR, _R0))
+        assert (ref != got).sum() <= 2, (ry, (ref != got).sum())   # only points within float noise of a face may differ
+        assert ref.sum() > 50
+
+
+def test_df_filter_masks():
+    import pandas as pd
+    df = pd.DataFrame(dict(type=["Car", "Van", "Pedestrian", "Cyclist", "Car"], df_exact=[10.0, 12.0, -1.0, 5.0, 0.0]))
+    m = df_filter_masks(df)
+    assert m["df_code"].tolist() == [True, True, False, True, False]
+    assert m["df_paper3"].tolist() == [True, False, False, True, False]
+    assert m["car_only"].tolist() == [True, False, False, False, False]
