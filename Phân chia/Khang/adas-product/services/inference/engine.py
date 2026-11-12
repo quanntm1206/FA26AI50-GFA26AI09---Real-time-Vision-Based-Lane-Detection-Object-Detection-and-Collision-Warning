@@ -134,6 +134,8 @@ class Session:
         self.size = None
         self.frame_no = 0
         self.last_used = time.monotonic()
+        self.refs = 0  # requests using this session; guarded by Engine._sess_lock. Only refs == 0 may be evicted.
+        self.lock = threading.Lock()  # one frame of this session at a time (trackers / frame_no are not re-entrant)
         self._last_raw = None  # raw result of the last frame (numpy lane points) for the overlay
 
     def _build(self, width: int, height: int) -> None:
@@ -156,26 +158,29 @@ class Session:
     def process(self, bgr: np.ndarray, t_ns: int | None = None) -> dict:
         """One frame -> JSON-safe record (pipeline result + width/height/frame_index/t_s/fuc_status)."""
         h, w = bgr.shape[:2]
-        if self.pipe is None:
-            self._build(w, h)
-        elif self.size != (w, h):
-            raise ValueError(f"frame size changed inside a session: {self.size} -> {(w, h)}")
-        if t_ns is None:
-            t_ns = int(self.frame_no * 1e9 / self.engine.fps)
-        with self.engine.lock:
-            r = self.pipe.process(bgr, t_ns)
-        self.frame_no += 1
-        self.last_used = time.monotonic()
-        rec = to_json(r)
-        rec.update(width=w, height=h, frame_index=r["frame"], t_s=t_ns / 1e9, fuc_status=fuc_status(self.pipe))
-        self.engine.observe(rec)
-        self._last_raw = r
-        return rec
+        with self.lock:
+            if self.pipe is None:
+                self._build(w, h)
+            elif self.size != (w, h):
+                raise ValueError(f"frame size changed inside a session: {self.size} -> {(w, h)}")
+            if t_ns is None:
+                t_ns = int(self.frame_no * 1e9 / self.engine.fps)
+            with self.engine.lock:
+                r = self.pipe.process(bgr, t_ns)
+            self.frame_no += 1
+            self.last_used = time.monotonic()
+            rec = to_json(r)
+            rec.update(width=w, height=h, frame_index=r["frame"], t_s=t_ns / 1e9, fuc_status=fuc_status(self.pipe))
+            self.engine.observe(rec)
+            self._last_raw = r
+            return rec
 
     def close(self) -> None:
-        if self.pipe is not None:
-            self.pipe.close()
-            self.pipe = None
+        """Release the pipeline. Call only when no request uses the session (Engine guarantees refs == 0)."""
+        with self.lock:
+            pipe, self.pipe = self.pipe, None
+        if pipe is not None:
+            pipe.close()
 
 
 class Engine:
@@ -211,23 +216,42 @@ class Engine:
     def new_session(self, camera=None) -> Session:
         return Session(self, camera)
 
-    def get_session(self, session_id: str) -> Session:
-        """Existing session of this id, or a new one. Expired / surplus sessions are closed."""
+    def acquire_session(self, session_id: str) -> Session:
+        """Existing session of this id (or a new one), marked in use. Pair with `release_session`.
+
+        Idle sessions beyond SESSION_TTL_S / MAX_SESSIONS are dropped from the table (least recently used first);
+        a session that is in use is never evicted, so the table may temporarily exceed MAX_SESSIONS. Dropped
+        sessions are closed here after the table lock is released (they are unreachable and idle by then)."""
+        doomed: list[Session] = []
         with self._sess_lock:
             now = time.monotonic()
-            for sid in [k for k, s in self.sessions.items() if now - s.last_used > SESSION_TTL_S]:
-                self.sessions.pop(sid).close()
+            for sid in [k for k, s in self.sessions.items() if s.refs == 0 and now - s.last_used > SESSION_TTL_S]:
+                doomed.append(self.sessions.pop(sid))
             s = self.sessions.get(session_id)
             if s is None:
                 s = self.sessions[session_id] = self.new_session()
             self.sessions.move_to_end(session_id)
-            while len(self.sessions) > MAX_SESSIONS:
-                self.sessions.popitem(last=False)[1].close()
-            return s
+            s.refs += 1
+            if len(self.sessions) > MAX_SESSIONS:
+                for sid in [k for k, v in self.sessions.items() if v.refs == 0]:  # LRU order, idle only
+                    if len(self.sessions) <= MAX_SESSIONS:
+                        break
+                    doomed.append(self.sessions.pop(sid))
+        for d in doomed:
+            d.close()
+        return s
+
+    def release_session(self, s: Session) -> None:
+        with self._sess_lock:
+            s.refs -= 1
 
     def process_frame(self, bgr: np.ndarray, session_id: str | None = None) -> dict:
         if session_id:
-            return self.get_session(session_id).process(bgr)
+            s = self.acquire_session(session_id)
+            try:
+                return s.process(bgr)
+            finally:
+                self.release_session(s)
         s = self.new_session()  # stateless call: fresh state, nothing kept
         try:
             return s.process(bgr)
@@ -285,9 +309,10 @@ class Engine:
 
     def close(self) -> None:
         with self._sess_lock:
-            for s in self.sessions.values():
-                s.close()
+            doomed = list(self.sessions.values())
             self.sessions.clear()
+        for s in doomed:
+            s.close()
 
 
 def estimate_video_frames(path: str, fps_out: float) -> int:
