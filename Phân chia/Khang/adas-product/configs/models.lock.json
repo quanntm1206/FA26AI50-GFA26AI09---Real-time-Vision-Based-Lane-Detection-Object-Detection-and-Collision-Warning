@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "base_url_env": "MODELS_BASE_URL",
+ "default_base_url": "https://github.com/quanntm1206/FA26AI71-vision-adas/releases/download/task3-models-v1",
+ "files": [
+  {
+   "name": "yolov8s_best.pt",
+   "path": "object/yolov8s_best.pt",
+   "kind": "file",
+   "asset": "yolov8s_best.pt",
+   "size": 22535722,
+   "sha256": "f5d7772fcc0bdfa5478bab06559321322dd8b6ed3ffb192b44b8586499178f89"
+  },
+  {
+   "name": "d1_rfs_960.onnx",
+   "path": "object/d1_rfs_960.onnx",
+   "kind": "file",
+   "asset": "d1_rfs_960.onnx",
+   "size": 44970597,
+   "sha256": "c8572071ccf1db29f4fac9289880b935651f9b3232686660de626a5490170833"
+  },
+  {
+   "name": "marking_c16_ensemble.onnx",
+   "path": "marking_c16_ensemble.onnx",
+   "kind": "file",
+   "asset": "marking_c16_ensemble.onnx",
+   "size": 1479109,
+   "sha256": "eecaadc6d4343e3b84df5c5561fce765ed1e12a2de4886235c1b3a994c2999cf"
+  },
+  {
+   "name": "clrnet-r18.onnx",
+   "path": "lane_onnx/clrnet-r18.onnx",
+   "kind": "file",
+   "asset": "clrnet-r18.onnx",
+   "size": 47391836,
+   "sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4"
+  },
+  {
+   "name": "lane_artifacts.tar.gz",
+   "path": "lane_artifacts",
+   "kind": "tar.gz",
+   "asset": "lane_artifacts.tar.gz",
+   "size": 11443,
+   "sha256": "5d40ef7a0713635012aaa620a86e9afee72c31696b0b7612ac5762132865550c"
+  }
+ ]
+}
