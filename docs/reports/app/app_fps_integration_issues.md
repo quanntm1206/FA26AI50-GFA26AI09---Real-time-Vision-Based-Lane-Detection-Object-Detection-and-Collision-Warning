@@ -72,3 +72,6 @@ Fix (amendment 1d, live pipeline only; the bench / G1 keeps the raw model output
   app crop, QDQ ORT CPU at t = 205 / 300 / 520 / 800 s): bars and zig-zags gone, lanes straight on the markings; limits: a sharp curve whose raw
   output is broken gives a short straight piece (t = 300 s), a lane occluded by a car shifts a little (t = 520 s).
 - F12_r1 ran with the v1 APK (cb35444); F12_r2 onward uses the v2 APK (lane post-processing only, FPS-neutral).
+- VAL F1 with cleaner v2 (CULane 9675): QDQ u16_pc **0.774127** (curve 0.643975), fp32 0.774245 (curve 0.642963); raw 0.7685, v1 0.7718.
+- F12_r1 (HTP lane, app_v9, cleaner v1 APK): FPS 0-5 min 13.94, warn_rate 5-20 min 11.90, det_rate 6.61; thermal NONE 465 / LIGHT 606 / MODERATE 125
+  samples (caps 20 / 17 / 12), battery max 37.0 C, 1200 s: L3 holds on this run. T10 met, T15 not yet (13.9).
