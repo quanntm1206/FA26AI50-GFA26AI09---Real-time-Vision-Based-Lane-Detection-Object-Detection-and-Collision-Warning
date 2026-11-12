@@ -4,6 +4,7 @@ modules have unique names and are importable once the service folders are on sys
 from __future__ import annotations
 
 import importlib.util
+import itertools
 import json
 import sys
 import time
@@ -107,14 +108,17 @@ def fake():
 
 @pytest.fixture
 def make_gateway(tmp_path, fake):
-    """Factory: (settings overrides) -> TestClient on a gateway with sqlite and the fake inference."""
+    """Factory: (settings overrides) -> TestClient on a gateway with a file sqlite DB and the fake inference."""
     gw = load_app_module("gateway")
     from settings import Settings
     from starlette.testclient import TestClient
 
     opened = []
+    counter = itertools.count()
 
-    def factory(start_workers=True, db_url="sqlite://", **kw):
+    def factory(start_workers=True, db_url=None, **kw):
+        if db_url is None:  # per-call file DB: request + worker threads get separate pooled connections (as with Postgres)
+            db_url = f"sqlite:///{(tmp_path / f'gw_{next(counter)}.db').as_posix()}"
         s = Settings(database_url=db_url, shared_dir=tmp_path / "shared", progress_poll_s=0.05, retry_after_s=7, **kw)
         app = gw.create_app(s, transport=httpx.MockTransport(fake), start_workers=start_workers)
         c = TestClient(app)
@@ -130,7 +134,9 @@ def make_gateway(tmp_path, fake):
 def wait_job(client, job_id: str, timeout: float = 10.0) -> dict:
     end = time.time() + timeout
     while time.time() < end:
-        j = client.get(f"/api/jobs/{job_id}").json()
+        r = client.get(f"/api/jobs/{job_id}")
+        assert r.status_code == 200, f"GET /api/jobs/{job_id} -> {r.status_code}: {r.text}"
+        j = r.json()
         if j["status"] in ("done", "error"):
             return j
         time.sleep(0.05)

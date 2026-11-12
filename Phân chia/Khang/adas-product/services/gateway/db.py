@@ -11,12 +11,16 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+SQLITE_BUSY_TIMEOUT_S = 15.0  # B5: file sqlite waits this long for another writer's lock instead of failing at once
+
 
 def make_engine(url: str) -> Engine:
     if url.startswith("sqlite"):
-        kw: dict = {"connect_args": {"check_same_thread": False}}  # request threads + job workers share it
+        kw: dict = {"connect_args": {"check_same_thread": False, "timeout": SQLITE_BUSY_TIMEOUT_S}}
         if ":memory:" in url or url in ("sqlite://", "sqlite:///"):
-            kw["poolclass"] = StaticPool  # one in-memory DB for all threads
+            # One in-memory DB = ONE shared DBAPI connection: threads' transactions interleave. Only for callers that
+            # ask for "sqlite://" explicitly; tests default to a file DB (conftest.make_gateway).
+            kw["poolclass"] = StaticPool
         return create_engine(url, **kw)
     return create_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5, connect_args={"connect_timeout": 3})
 
