@@ -85,6 +85,30 @@ cd frontend && npm ci && npm run build && npm test         # UI: typecheck + bui
 python scripts/vendor_sync.py --check --against-git        # vendored code equals the pinned commits
 ```
 
+## CI (GitHub Actions)
+
+`.github/workflows/khang-product.yml` at the repo root; runs only when this folder or the workflow file changes
+(push, pull request, or manual `workflow_dispatch`). Jobs:
+
+1. `lint-test`: `ruff check .`, `pytest -q`, `pytest -q uat`, `python scripts/vendor_sync.py --check` (CPU torch wheels, pip cache).
+2. `frontend`: `npm ci`, `npm run build` (typecheck + bundle), `npm test`.
+3. `docker` (after 1 and 2): builds the gateway, frontend and the inference **CPU** variant. Pushes to GHCR on push and
+   manual runs, never on pull requests (those only build).
+4. `smoke` (after 3, not on pull requests): pulls the images of that run, fetches the models from the GitHub Release
+   `task3-models-v1` (`python scripts/fetch_models.py --repo <owner/repo> --tag task3-models-v1`, sha256-verified),
+   `docker compose --profile cpu up -d --wait`, then checks `/healthz` (device `cpu`, models loaded, DB ok). If the release
+   does not exist yet it prints `::warning::models release task3-models-v1 not found; smoke skipped` and the job
+   succeeds without having tested anything: read the warning, a green tick here is not a passed smoke test. No test
+   image is committed, so `POST /api/frame` is not part of the CI smoke (`scripts/deploy_local.sh` does that with KITTI).
+
+**Why the GPU image is built locally:** it is about 24 GB (CUDA base, CUDA 12.8 torch, CUDA 13 libraries for onnxruntime)
+and does not fit the disk of a GitHub-hosted runner, and the runners have no GPU. Build it on a machine with an NVIDIA
+GPU: `docker compose --profile gpu up -d --build`.
+
+**Images** (lowercase owner, tags `<7-char sha>` and `<branch slug>`):
+`ghcr.io/<owner>/adas-product-gateway`, `ghcr.io/<owner>/adas-product-frontend`, `ghcr.io/<owner>/adas-product-inference-cpu`.
+Models can also be fetched from another release: `--repo OWNER/REPO --tag TAG` (env `MODELS_REPO`, `MODELS_TAG`).
+
 ## How parity with ADAS_Pipeline_v1 was checked
 
 `scripts/parity_check.py` runs the original `scripts/01_run.py --fusion` (reference, built from a clean
