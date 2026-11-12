@@ -11,6 +11,8 @@ import android.system.Os
 import android.util.Log
 import org.json.JSONObject
 import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import kotlin.concurrent.thread
 
@@ -37,6 +39,8 @@ class QnnSpikeActivity : Activity() {
         val fallback = intent.getStringExtra("fallback") ?: "off"
         val warmup = intent.getIntExtra("warmup", 20)
         val iters = intent.getIntExtra("iters", 200)
+        val mode = intent.getStringExtra("mode") ?: "latency"      // latency | dump
+        val inputs = intent.getStringExtra("inputs") ?: "inputs"   // dump: folder under files/ with <name>.bin inputs
         val tag = intent.getStringExtra("tag") ?: "${model.substringBefore('.')}_$backend"
         val outDir = File(filesDir, "spike").apply { mkdirs() }
         thread(name = "qnnspike") {
@@ -59,6 +63,29 @@ class QnnSpikeActivity : Activity() {
                 val inName = sess.inputNames.first()
                 val shape = (sess.inputInfo[inName]!!.info as ai.onnxruntime.TensorInfo).shape
                 val n = shape.fold(1L) { a, b -> a * b }.toInt()
+                if (mode == "dump") {
+                    // every <name>.bin (float32 little-endian, the model input shape) in files/<inputs> -> files/spike/<tag>/<name>.bin (output 0)
+                    val dst = File(outDir, tag).apply { mkdirs() }
+                    val bins = File(filesDir, inputs).listFiles { f -> f.name.endsWith(".bin") }!!.sortedBy { it.name }
+                    for (f in bins) {
+                        val bb = ByteBuffer.wrap(f.readBytes()).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
+                        require(bb.remaining() == n) { "${f.name}: ${bb.remaining()} floats, model wants $n" }
+                        OnnxTensor.createTensor(env, bb, shape).use { x ->
+                            sess.run(mapOf(inName to x)).use { r ->
+                                val out = (r[0] as OnnxTensor).floatBuffer
+                                val ob = ByteBuffer.allocate(out.remaining() * 4).order(ByteOrder.LITTLE_ENDIAN)
+                                ob.asFloatBuffer().put(out)
+                                File(dst, f.name).writeBytes(ob.array())
+                            }
+                        }
+                    }
+                    res.put("ok", true).put("mode", "dump").put("dumped", bins.size).put("input_shape", shape.joinToString("x"))
+                    sess.close()
+                    File(outDir, "$tag.json").writeText(res.toString(2))
+                    File(outDir, "DONE_$tag").writeText("ok")
+                    runOnUiThread { finish() }
+                    return@thread
+                }
                 val data = FloatArray(n) { (it % 255) / 255f }
                 val ms = ArrayList<Double>()
                 OnnxTensor.createTensor(env, FloatBuffer.wrap(data), shape).use { x ->

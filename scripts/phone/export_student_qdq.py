@@ -33,6 +33,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--n-calib", type=int, default=300)
     ap.add_argument("--act", choices=["u8", "u16"], default="u8")
+    ap.add_argument("--per-channel", action="store_true", help="per-channel weight scales (Conv / Gemm), file suffix _pc")
     a = ap.parse_args()
     sys.path.insert(0, str(a.ref_dir))
     import cv2
@@ -65,8 +66,9 @@ def main() -> int:
     changed = qnn_preprocess_model(str(a.onnx), str(pre))
     src = pre if changed else a.onnx
     act = QuantType.QUInt16 if a.act == "u16" else QuantType.QUInt8
-    cfg = get_qnn_qdq_config(str(src), Reader(), activation_type=act, weight_type=QuantType.QUInt8)
-    out = a.out / f"ufldv2s800_student_qdq_{a.act}.onnx"
+    cfg = get_qnn_qdq_config(str(src), Reader(), activation_type=act, weight_type=QuantType.QUInt8, per_channel=a.per_channel)
+    sfx = f"{a.act}_pc" if a.per_channel else a.act
+    out = a.out / f"ufldv2s800_student_qdq_{sfx}.onnx"
     quantize(str(src), str(out), cfg)
 
     ref = ort.InferenceSession(str(a.onnx), providers=["CPUExecutionProvider"])
@@ -78,10 +80,10 @@ def main() -> int:
         maxd = max(maxd, float(np.abs(r - y).max()))
         agree.append(float((r.reshape(r.shape[0], -1).argmax(-1) == y.reshape(y.shape[0], -1).argmax(-1)).mean()))
     rep = {"onnx_fp32": str(a.onnx), "onnx_fp32_sha256": sha256(a.onnx), "qdq": out.name, "qdq_sha256": sha256(out),
-           "bytes": out.stat().st_size, "activation": a.act, "weights": "u8", "calibration": f"{a.n_calib} CULane train_gt images, seed 17",
+           "bytes": out.stat().st_size, "activation": a.act, "weights": "u8 per-channel" if a.per_channel else "u8","calibration": f"{a.n_calib} CULane train_gt images, seed 17",
            "check_images": len(check), "max_abs_diff_vs_fp32": maxd, "output_argmax_agreement": float(np.mean(agree)),
            "onnxruntime": ort.__version__}
-    (a.out / f"export_qdq_{a.act}.json").write_text(json.dumps(rep, indent=1))
+    (a.out / f"export_qdq_{sfx}.json").write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep, indent=1))
     return 0
 
