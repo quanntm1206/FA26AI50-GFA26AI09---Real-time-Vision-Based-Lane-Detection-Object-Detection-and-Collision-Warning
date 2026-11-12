@@ -156,6 +156,7 @@ def decode_lanes(out: torch.Tensor, model, grid: int) -> list[list[tuple[float, 
 
 def predict(a) -> None:
     ck = torch.load(a.predict, map_location="cpu", weights_only=True)
+    assert tuple(ck.get("input_wh", (800, 320))) == (IMG_W, IMG_H), ("set UFLD_INPUT_WH to the checkpoint size", ck.get("input_wh"))
     model = UfldV2Student(grid=ck["grid"], hidden=ck["hidden"]).cuda().eval()
     model.load_state_dict(ck["model"])
     ds = CULaneRows(a.culane, a.list, ck["grid"], train=False)
@@ -198,10 +199,10 @@ def train(a) -> None:
                 print(f"ep {ep} it {it}/{total} loss {loss.item():.4f} loc {parts[0]:.3f} ex {parts[1]:.3f} kd {parts[2]:.3f} "
                       f"{(time.time() - t0) / it:.3f}s/it", flush=True)
             if a.max_iters and it >= a.max_iters:
-                torch.save({"model": model.state_dict(), "grid": a.grid, "hidden": a.hidden, "epoch": ep}, a.out / "smoke.pth")
+                torch.save({"model": model.state_dict(), "grid": a.grid, "hidden": a.hidden, "epoch": ep, "input_wh": [IMG_W, IMG_H]}, a.out / "smoke.pth")
                 return
         if (ep + 1) % a.save_every == 0 or ep + 1 == a.epochs:
-            torch.save({"model": model.state_dict(), "grid": a.grid, "hidden": a.hidden, "epoch": ep}, a.out / f"ep{ep + 1:02d}.pth")
+            torch.save({"model": model.state_dict(), "grid": a.grid, "hidden": a.hidden, "epoch": ep, "input_wh": [IMG_W, IMG_H]}, a.out / f"ep{ep + 1:02d}.pth")
 
 
 def main() -> None:

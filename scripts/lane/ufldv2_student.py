@@ -9,13 +9,18 @@ Only GPU-delegate-friendly ops: Conv, BN, ReLU, Add, MaxPool, Reshape/Flatten, G
 """
 from __future__ import annotations
 
+import os
+
 import torch
 from torch import nn
 import torchvision
 
 N_LANES = 4
 N_ROWS = 72
-IMG_W, IMG_H = 800, 320
+# Network input size. Default 800x320 (deployed student). UFLD_INPUT_WH=640x256 selects the smaller input (week plan L1); every
+# script that imports this module (train / predict / export / QDQ / VAL eval) then uses the same size. Must be multiples of 32.
+IMG_W, IMG_H = (int(v) for v in os.environ.get("UFLD_INPUT_WH", "800x320").lower().split("x"))
+assert IMG_W % 32 == 0 and IMG_H % 32 == 0, (IMG_W, IMG_H)
 
 
 def row_anchor_y(n_rows: int = N_ROWS) -> list[float]:

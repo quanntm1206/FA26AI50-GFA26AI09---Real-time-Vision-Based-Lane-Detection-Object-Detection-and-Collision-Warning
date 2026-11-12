@@ -30,6 +30,13 @@
       "date": "2026-11-05",
       "by": "user",
       "change": "G5 added: the deployed student must run fully on the A73 GPU delegate: benchmark_model --use_gpu reports N == M nodes delegated for the exact exported file, and every phone run records lane_backend == gpu (results.json / headless.json); a run with lane_backend != gpu is invalid. Goal: less heat and higher FPS than CLRNet on the CPU."
+    },
+    {
+      "date": "2026-11-12",
+      "by": "assistant (week plan 13-20/11, user-approved plan relayed by the App session)",
+      "before_any_result": true,
+      "change": "L1: same student and recipe (stage-2 distillation weight 0.25 to clrnet-r18.onnx a6f17c53, 30 epochs, AdamW 1e-3 one-cycle, batch 32, save every 5) with network input 640x256 instead of 800x320 (UFLD_INPUT_WH=640x256; FC input 8x8x20). One variable changed. Selection: the saved epoch with the best VAL full F1. Gate unchanged: VAL full F1 >= 0.755368 (official evaluator, eval_subset.py). Seed 17 first; seeds 29 / 43 only if seed 17 passes. Reported without a gate: QNN QDQ u16 per-channel export (scripts/phone/export_student_qdq.py, 300 train calibration images) and its VAL F1 through ORT CPU with LaneCleaner v3 (scripts/phone/eval_student_onnx_val.py --clean). CULane test not used.",
+      "script": "scripts/lane/week_l1_student640.sh"
     }
   ]
 }
