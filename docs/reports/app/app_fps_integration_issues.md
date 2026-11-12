@@ -47,7 +47,11 @@ Fix (amendment 1d, live pipeline only; the bench / G1 keeps the raw model output
 - `LaneSmoother`: match each lane to the previous frame's (mean |dx| ≤ 70 px), EMA 0.5 on shared rows.
 - Not in the runtimes: with the cleaner applied to both phone and replica, G1 moved 0.953 → 0.940 (HTP) / 0.950 → 0.970 (GPU fp32) because a
   cut near the threshold amplifies tiny phone-vs-PC differences; G1 stays a raw-model parity gate.
-- Pending: VAL F1 with the cleaner (u16_pc, fp32), phone run with the cleaner APK, object / TTC behaviour of F11 (not yet inspected).
+- VAL F1 (CULane 9675, `eval_student_onnx_val.py --clean`): QDQ u16_pc 0.7685 → **0.7718** (curve 0.6326 → 0.6416), fp32 0.7685 → 0.7716
+  (curve 0.6298 → 0.6396): the cleaner removes false points, accuracy goes up, gate 0.755368 kept.
+- Object / TTC of F11_r1 vs F7_r1 (same clip): lead range on 0.53 vs 0.51 of frames, frame-to-frame |Δrange| p90 1.36 vs 1.47 m, TTC on 0.47 vs
+  0.52 of frames, lane_state flips 0.3 vs 0.4 per min → no regression except slightly fewer TTC frames (to recheck over 3 rounds).
+- Pending: phone run with the cleaner APK (after the measured runs).
 
 ## Results so far (round 1, battery, 1200 s, clip a73_130656_20min)
 
@@ -57,3 +61,5 @@ Fix (amendment 1d, live pipeline only; the bench / G1 keeps the raw model output
 | F7 | student fp32 GPU | 9.75 | 9.11 | 5.52 | + adaptive detector schedule |
 | F8 | student fp32 GPU | 10.99 | 10.87 | 3.62 | fixed every 3rd: det_rate < 5 Hz minimum |
 | F11 | student QDQ u16 HTP | 10.97 | **10.80** | 6.48 | T10 met on round 1; T15 (15) not met |
+| F11U | student QDQ u16 HTP, uncapped | **17.50** | 14.75 | 7.61 | ceiling: the app_v8 caps, not the models, now limit F11 |
+| F0 | CLRNet RFS CPU (app default) | 5.46 | 4.58 | 4.58 | baseline |
