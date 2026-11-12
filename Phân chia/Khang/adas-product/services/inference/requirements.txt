@@ -1,0 +1,17 @@
+# torch / torchvision are installed by the Dockerfile (cu128 index, or the CPU index with --build-arg VARIANT=cpu).
+# Locally: pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+# The GPU wheel is installed by the Dockerfile; the CPU build replaces it with onnxruntime (same pin).
+onnxruntime-gpu==1.30.0
+ultralytics==8.4.171
+lap==0.5.13
+opencv-python-headless==5.0.0.93
+numpy==2.4.6
+pandas==3.0.6
+PyYAML==6.0.3
+fastapi==0.162.5
+uvicorn==0.54.0
+python-multipart==0.0.33
+prometheus-client==0.26.0
+nvidia-ml-py==13.615.71
+psutil==7.2.2
+imageio-ffmpeg==0.7.0
