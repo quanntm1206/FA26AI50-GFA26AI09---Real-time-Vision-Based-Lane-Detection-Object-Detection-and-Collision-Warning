@@ -75,3 +75,5 @@ Fix (amendment 1d, live pipeline only; the bench / G1 keeps the raw model output
 - VAL F1 with cleaner v2 (CULane 9675): QDQ u16_pc **0.774127** (curve 0.643975), fp32 0.774245 (curve 0.642963); raw 0.7685, v1 0.7718.
 - F12_r1 (HTP lane, app_v9, cleaner v1 APK): FPS 0-5 min 13.94, warn_rate 5-20 min 11.90, det_rate 6.61; thermal NONE 465 / LIGHT 606 / MODERATE 125
   samples (caps 20 / 17 / 12), battery max 37.0 C, 1200 s: L3 holds on this run. T10 met, T15 not yet (13.9).
+- Cleaner v3 (180bc8d, amendment 1f): VAL F1 QDQ u16-pc **0.774805** (curve 0.64482), fp32 0.774769 — ≥ v2 (0.774127 / 0.774245); bars 0 %, kinks 0.3 %,
+  mean lane y-span 212 → 215 px (raw 225). Kept. Phone look check pending (A73 travels with the user).
