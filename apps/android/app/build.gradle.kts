@@ -92,6 +92,8 @@ android {
     androidResources {
         noCompress += "onnx"
     }
+    // QNN HTP skel / stub libraries must be real files in nativeLibraryDir for FastRPC (adastest QnnLaneRuntime)
+    packaging { jniLibs { useLegacyPackaging = true } }
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
@@ -136,7 +138,10 @@ dependencies {
     implementation("androidx.camera:camera-video:1.4.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    // adastest: onnxruntime-android-qnn (same Java API + the QNN EP, Hexagon HTP lane; app_fps_protocol_v1 amendment 1c; Maven Central
+    // maven-metadata.xml checked 2026-11-12: latest 1.29.0). The other flavors keep onnxruntime-android 1.20.0.
+    for (f in listOf("teach", "marking", "marking2", "proto")) add("${f}Implementation", "com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    "adastestImplementation"("com.microsoft.onnxruntime:onnxruntime-android-qnn:1.29.0")
     // E5 phone bench: LiteRT classic Interpreter (CPU/XNNPACK + GpuDelegate). 1.4.2 is the last 1.x (2026-03-16); 2.x ships
     // Kotlin 2.4 metadata that this project's Kotlin 2.0.21 cannot read
     "protoImplementation"("com.google.ai.edge.litert:litert:1.4.2")

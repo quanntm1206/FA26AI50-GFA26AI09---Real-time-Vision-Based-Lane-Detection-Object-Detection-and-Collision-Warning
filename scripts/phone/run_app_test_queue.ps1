@@ -197,7 +197,10 @@ switch ($Group) {
                   F7 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "adaptive" }
                   F8 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "fixed"; det_every = "3" }
                   F9 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "adaptive"; gpu_backend = "opencl" }
-                  F10 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "5" } }
+                  F10 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "5" }
+                  # amendment 1c: F7 with the student QDQ on the Hexagon HTP (needs the HTP APK, onnxruntime-android-qnn); F11U = same, uncapped
+                  F11 = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v8"; replay_pipeline = "on"; det_schedule = "adaptive" }
+                  F11U = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "uncapped"; replay_pipeline = "on"; det_schedule = "adaptive" } }
         if ($FpsLane) { foreach ($k in @($fps.Keys)) { if ($k -ne "F0" -and $k -ne "F1" -and $fps[$k].lane_model -like "ufldv2s800_gpu*") { $fps[$k].lane_model = $FpsLane } } }
         foreach ($k in @($fps.Keys)) { foreach ($kv in $FpsOverride.Keys) { if ($k -ne "F0" -and $k -ne "F1") { $fps[$k][$kv] = $FpsOverride[$kv] } } }
         $vs = @(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })

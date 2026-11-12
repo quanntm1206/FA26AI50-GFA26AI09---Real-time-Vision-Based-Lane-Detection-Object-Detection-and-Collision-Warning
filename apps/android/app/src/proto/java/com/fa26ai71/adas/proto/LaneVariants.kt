@@ -22,7 +22,9 @@ const val PROTO_LANE_DEFAULT = "clrnet800_rfs"
 
 object LaneVariants {
     /** [studentGrid] > 0: asset is a row-anchor student TFLite (UfldV2GpuLaneRuntime) with that many grid cells. */
-    class Variant(val asset: ModelAsset, val inputW: Int, val inputH: Int, val bnTflite: ModelAsset? = null, val studentGrid: Int = 0, val fp32: Boolean = false)
+    /** [qnn]: asset is a QNN QDQ ONNX of the student (studentGrid > 0) run on the Hexagon HTP (QnnLaneRuntime, adastest flavor). */
+    class Variant(val asset: ModelAsset, val inputW: Int, val inputH: Int, val bnTflite: ModelAsset? = null, val studentGrid: Int = 0, val fp32: Boolean = false,
+                  val qnn: Boolean = false)
 
     val ALL = mapOf(
         "clrnet800" to Variant(
@@ -82,12 +84,22 @@ object LaneVariants {
             ModelAsset("lane_student", "models/ufldv2s800_student_float16.tflite", "3cfe458aa2770e537d9043c2617fb402e82254397a7a40008fad829e3666d2b4", "ufldv2s800-student-s43"),
             800, 320, studentGrid = 100, fp32 = true,
         ),
+        // same student (ONNX of seed 43 ep20) as QNN QDQ u16 activations / u8 per-channel weights, calibration 300 CULane train
+        // images seed 17 (scripts/phone/export_student_qdq.py --act u16 --per-channel); HTP G1 tolerant 0.950 on PC-made inputs,
+        // HTP p50 18.8 ms (app_fps_protocol_v1 amendment 1c)
+        "ufldv2s800_htp" to Variant(
+            ModelAsset("lane_student", "models/ufldv2s800_student_qdq_u16_pc.onnx", "9028e7c522316cbd58f6c064d02c88a198a736ce3201028c1cccb0244a7a5c5b", "ufldv2s800-student-s43-qdq-u16pc"),
+            800, 320, studentGrid = 100, qnn = true,
+        ),
         "clrnet640_split_gs" to Variant(
             ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.head.gs.onnx", "cb2efd4a3186acd40901d0bc60326c8cc97c6d50024fff5e1c5caba9b6a15c5f", "clrnet-r18-e5-640x256-head-gs"),
             640, 256,
             ModelAsset("clrnet_bn", "models/clrnet-r18-e5-640x256.bn_fp16.tflite", "5547cd7e12d170e35f02272a6945c49f2215952bfc053fc623787e581d54ecd1", "clrnet-r18-e5-640x256-bn-fp16"),
         ),
     )
+    /** Execution backend of a lane runtime for the logs (gpu / xnnpack4 / htp / ort_cpu_fallback), null for the ORT CLRNet runtimes. */
+    fun backendOf(rt: LaneRuntime?): String? = (rt as? UfldV2GpuLaneRuntime)?.backend ?: (rt as? QnnLaneRuntime)?.backend
+
     val THREADS = setOf("default", "1", "2", "3", "4", "xnnpack1", "xnnpack2", "xnnpack3", "xnnpack4", "nnapi", "nnapi_fp16")
     val CLRNET_CUTS = (0..2).map { "/neck/fpn_convs.$it/conv/Conv_output_0" }
 
@@ -102,9 +114,17 @@ object LaneVariants {
         threads: String = "default",
         spin: Boolean = true,
         onFail: (String) -> Unit = {},
+        nativeLibDir: String = "",
     ): LaneRuntime? {
         val v = ALL.getValue(name)
         val modelDir = File(filesDir, "models")
+        if (v.qnn) {
+            val f = when (val m = ProtoOrt.materialize(assets, v.asset, modelDir, "onnx")) {
+                is ProtoOrt.Materialized.Ok -> m.file
+                is ProtoOrt.Materialized.Failed -> { onFail("${m.unavailable.reasonCode} ${m.unavailable.detail}"); return null }
+            }
+            return QnnLaneRuntime(f, v.inputW, v.inputH, v.studentGrid, nativeLibDir)
+        }
         if (v.studentGrid > 0) {
             val f = when (val m = ProtoOrt.materialize(assets, v.asset, modelDir, "tflite")) {
                 is ProtoOrt.Materialized.Ok -> m.file

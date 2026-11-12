@@ -5,6 +5,7 @@ tracks.csv). Each run is counted as valid or as a protocol deviation, never drop
   incomplete   no DONE marker or no summary.json
   powered      run.json settings.usb_powered or settings.charging true (thermal / battery numbers not comparable)
   lane_not_gpu lane_model ufldv2s800_gpu[_fp32] but lane_backend != gpu (does not count for student gate G5)
+  lane_not_htp lane_model ufldv2s800_htp but lane_backend != htp (QNN fallback to ORT CPU; amendment 1c)
 Config key = lane_model (or off) x det_variant x range x ttc. Per config: per-run values and mean of fps_5_20min, det / lane /
 total p50 + p95, t_moderate / t_severe, battery %/min, battery temp max.
 
@@ -90,6 +91,8 @@ def run_record(d: Path) -> dict:
     lane_backend = (summ or {}).get("lane_backend") or head.get("lane_backend")
     if lane.startswith("ufldv2s800_gpu") and lane_backend != "gpu":
         flags.append("lane_not_gpu")
+    if lane == "ufldv2s800_htp" and lane_backend != "htp":
+        flags.append("lane_not_htp")   # amendment 1c: QNN session failed, ORT CPU fallback
     return {"dir": d.name, "group": d.parent.name, "video": head.get("video"), "lane": lane, "det": det,
             "range": rc.get("range", "app"), "ttc": rc.get("ttc", "app"), "thermal_policy": head.get("thermal_policy"),
             "lane_backend": lane_backend, "detector_backend": head.get("detector_backend"), "flags": flags,

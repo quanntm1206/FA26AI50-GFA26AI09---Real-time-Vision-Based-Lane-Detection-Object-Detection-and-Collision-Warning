@@ -243,7 +243,7 @@ class BenchRunner(
             SplitClrnetBackend.last?.let { o.put("bn_gpu_ms", it.bnMs).put("head_ms", it.headMs).put("copy_ms", it.copyMs) }
         }
         // student: the backend actually used (gpu, or xnnpack4 when the GPU delegate could not be created)
-        (runtime as? UfldV2GpuLaneRuntime)?.let { o.put("lane_backend", it.backend) }
+        LaneVariants.backendOf(runtime)?.let { o.put("lane_backend", it) }
         return o
     }
 
@@ -579,7 +579,8 @@ class BenchRunner(
         val viaVariants = extras.laneModel in BenchExtras.LANE_EXTRA || extras.laneThreads != "default"
         if (viaVariants) {
             val v = LaneVariants.ALL.getValue(laneVariantName)
-            clrnet = LaneVariants.open(assets, modelDir.parentFile!!, laneVariantName, extras.laneThreads) { Log.w(tag, "CLRNet unavailable $it") }
+            clrnet = LaneVariants.open(assets, modelDir.parentFile!!, laneVariantName, extras.laneThreads,
+                onFail = { Log.w(tag, "CLRNet unavailable $it") }, nativeLibDir = context.applicationInfo.nativeLibraryDir)
             loadedModels.put(BenchResultWriter.modelEntry("lane_clrnet", v.asset.assetPath, v.asset.expectedSha256 ?: ""))
             v.bnTflite?.let { loadedModels.put(BenchResultWriter.modelEntry("lane_clrnet_bn", it.assetPath, it.expectedSha256 ?: "")) }
         }

@@ -210,5 +210,77 @@
   },
   "scheduler_rule_added": "det_schedule adaptive also runs the detector when a lead is seen and the next frame would land more than 0.2 s after the last real detection (DetSchedule.leadGapForces, MAX_LEAD_GAP_S 0.2 < EKF-h max_gap_s 0.25); F8 (fixed every 3rd frame) keeps no such guard and is expected to lose TTC when the frame rate is below ~15 Hz - it stays as the control",
   "det_rate_gate": "with a lead in the corridor, real detections every <= 0.2 s; reported per run as the share of lead frames whose last real detection is <= 0.25 s old"
+ },
+ "amendment_1c": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any F11 / F11U run",
+  "spike_6_litert2": {
+   "file": "E:/adastest_data/runs/spike_litert2 (not in git)",
+   "litert": "2.3.2 CompiledModel",
+   "detector_yolo11n_544x960_p50_ms": {
+    "gpu_fp16": 28.5,
+    "gpu_default": 28.7,
+    "gpu_opengl": 66.3,
+    "gpu_fp16_fp32acc": 42.5,
+    "gpu_fp32": 60.5,
+    "npu": 309.0
+   },
+   "student_p50_ms": {
+    "gpu_fp16": 33.0,
+    "gpu_fp16_fp32acc": 66.1,
+    "gpu_fp32": 43.4,
+    "npu": 533.2
+   },
+   "baseline_litert_1_4_2_bench_infer_p50_ms": {
+    "detector_gpu_tuned": 54.3,
+    "student_gpu_fp16": 80.7,
+    "student_gpu_fp32": 134.5
+   },
+   "verdict": "not decided: the spike times run() only (input written once, output not read back) while the baseline includes the copies; needs an I/O-inclusive rerun + parity D before any go. fp16_fp32acc is 2x slower than fp16, so it is not the G1 fix"
+  },
+  "spike_7_qnn_htp": {
+   "runtime": "onnxruntime-android-qnn 1.29.0 (qnn-runtime 2.42.0, libQnnHtpV68Skel), session.disable_cpu_ep_fallback=1, htp_performance_mode burst",
+   "model": "ufldv2s800_student_qdq_u16_pc.onnx sha256 9028e7c5...5c5b: scripts/phone/export_student_qdq.py --act u16 --per-channel (u8 per-channel weights), 300 CULane train images seed 17, from the seed-43 ep20 student ONNX",
+   "val_f1_ort_cpu": {
+    "u16_pc": 0.768517,
+    "u16": 0.767895,
+    "u8": 0.761928,
+    "fp32_onnx": 0.768541,
+    "gate": 0.755368,
+    "script": "scripts/phone/eval_student_onnx_val.py"
+   },
+   "lane_G1_tolerant_vs_group_D_replica_lane_ufldv2s800_gpu": {
+    "pc_ort_u8": 0.617,
+    "pc_ort_u16": 0.93,
+    "pc_ort_u16_pc": 0.957,
+    "htp_dump_u16": 0.913,
+    "htp_dump_u16_pc": 0.95,
+    "app_htp_u16_pc_android_canvas_resize": 0.93,
+    "app_htp_u16_pc_cv2_resize": 0.953,
+    "fp32_onnx_control": 0.993,
+    "gate": 0.95
+   },
+   "lane_G1_tolerant_vs_qdq_ort_cpu_replica": {
+    "app_htp_android_canvas": 0.937,
+    "app_htp_cv2": 0.94,
+    "note": "reported, not the gate: the gate keeps the group D replica used for every student variant"
+   },
+   "latency_ms": {
+    "htp_u16_latency_spike_p50_battery": 18.96,
+    "htp_u16_pc_p50_on_ac": 18.85,
+    "htp_u8_p50_battery": 9.64,
+    "app_bench_infer_p50_on_ac": 19.6,
+    "app_bench_total_p50_on_ac": 23.1
+   },
+   "verdict": "GO for ufldv2s800_htp (u16 per-channel, cv2 resize always): VAL 0.7685 >= 0.755368, G1 tolerant 0.953 >= 0.95, HTP p50 ~19 ms <= 40 ms, 330/330 lane_backend htp. u8 = NO-GO (G1 0.617)."
+  },
+  "app_change": "QnnLaneRuntime (always cv2-style resize: Android Canvas resize cost 0.023 G1), LaneVariants ufldv2s800_htp; adastest flavor uses onnxruntime-android-qnn 1.29.0 instead of onnxruntime-android 1.20.0 (other flavors unchanged), jniLibs legacy packaging, uses-native-library libcdsprpc.so",
+  "comparability": "F0-F10 rounds keep the campaign APK built at df216d5 (ORT 1.20.0, saved as E:/adastest_data/apk/app-adastest-debug_df216d5.apk); F11 / F11U use the HTP APK. The ORT version changes only the ORT CPU models of the adastest pipeline (vehicle-type classifiers); detector (LiteRT) and the F11 lane (HTP) do not use it",
+  "variants": {
+   "F11": "F7 with lane_model ufldv2s800_htp (lane on the Hexagon HTP, GPU left to the detector)",
+   "F11U": "F11 with thermal_policy uncapped (ceiling)"
+  },
+  "gates": "F11 as any variant: L3, R1, G3, G5 (lane_backend htp on every run, flag lane_not_htp otherwise), det_rate, KITTI FCW non-inferiority if it wins",
+  "deviation": "2026-11-12 14:41: the first app HTP bench folders (Android Canvas resize) were deleted by mistake before the cv2 rerun; their G1 scores and results.json sha256 are kept in E:/adastest_data/replica/g1_tolerant_ufldv2s800_htp*.json"
  }
 }

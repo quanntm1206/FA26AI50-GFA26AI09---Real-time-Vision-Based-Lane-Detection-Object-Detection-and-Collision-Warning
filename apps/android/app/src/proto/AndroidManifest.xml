@@ -11,6 +11,8 @@
     <application
         android:usesCleartextTraffic="true"
         tools:replace="android:usesCleartextTraffic">
+        <!-- FastRPC client of the vendor partition for the QNN HTP lane (QnnLaneRuntime); optional, apps targeting 31+ must declare it -->
+        <uses-native-library android:name="libcdsprpc.so" android:required="false" />
         <activity
             android:name=".MainActivity"
             tools:node="remove" />

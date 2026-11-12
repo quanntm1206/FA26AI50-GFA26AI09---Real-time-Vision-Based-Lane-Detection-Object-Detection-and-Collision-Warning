@@ -1,0 +1,43 @@
+package com.fa26ai71.adas.proto
+
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** app_fps_protocol_v1 amendment 1c: student lane on the Hexagon HTP (QnnLaneRuntime). */
+class QnnLaneRuntimeTest {
+    @Test
+    fun htpVariantPinsTheQdqU16PerChannelFile() {
+        val v = LaneVariants.ALL.getValue("ufldv2s800_htp")
+        assertTrue(v.qnn)
+        assertEquals(100, v.studentGrid)
+        assertEquals(800, v.inputW); assertEquals(320, v.inputH)
+        assertEquals("models/ufldv2s800_student_qdq_u16_pc.onnx", v.asset.assetPath)
+        assertEquals("9028e7c522316cbd58f6c064d02c88a198a736ce3201028c1cccb0244a7a5c5b", v.asset.expectedSha256)
+        assertTrue("ufldv2s800_htp" in BenchExtras.LANE_EXTRA)
+        // only this variant uses QNN
+        assertEquals(listOf("ufldv2s800_htp"), LaneVariants.ALL.filterValues { it.qnn }.keys.toList())
+    }
+
+    @Test
+    fun cv2RgbToNchwBgr() {
+        val rgb = floatArrayOf(255f, 0f, 51f, 0f, 102f, 255f) // HWC RGB, 2 pixels
+        val out = FloatArray(6)
+        rgbHwcToNchwBgr(rgb, out, 2)
+        assertArrayEquals(floatArrayOf(51 / 255f, 1f, 0f, 102 / 255f, 1f, 0f), out, 1e-6f)
+    }
+
+    @Test
+    fun qnnOptionsAreTheSpikeSettings() {
+        assertEquals("htp", QnnLaneRuntime.QNN_OPTIONS["backend_type"])
+        assertEquals("burst", QnnLaneRuntime.QNN_OPTIONS["htp_performance_mode"])
+        assertTrue(QnnLaneRuntime.adspLibraryPath("/data/app/x/lib/arm64").startsWith("/data/app/x/lib/arm64;"))
+    }
+
+    @Test
+    fun backendOfUnknownRuntimeIsNull() {
+        assertNull(LaneVariants.backendOf(null))
+    }
+}

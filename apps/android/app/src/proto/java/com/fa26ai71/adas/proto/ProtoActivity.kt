@@ -453,7 +453,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         val h = headless
                         clrnetRuntime = LaneVariants.open(
                             assets, filesDir, h?.laneModel ?: PROTO_LANE_DEFAULT, h?.laneThreads ?: LANE_THREADS_DEFAULT, h?.laneSpin ?: true,
-                        ) { Log.w("AdasProto", "loadModels: CLRNet unavailable $it") }
+                            onFail = { Log.w("AdasProto", "loadModels: CLRNet unavailable $it") }, nativeLibDir = applicationInfo.nativeLibraryDir,
+                        )
                         if (clrnetRuntime != null) {
                             Log.i("AdasProto", "loadModels: CLRNet ready in ${SystemClock.elapsedRealtime() - tClr} ms")
                         }
@@ -1651,7 +1652,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     /** summary.json next to metrics.csv (RunSummary); interactive runs also show it in the METRICS dialog. */
     private fun writeRunSummary(dir: File) {
         runCatching {
-            val lane = (clrnetRuntime as? UfldV2GpuLaneRuntime)?.backend ?: if (headless?.laneOff == true) "off" else "ort_cpu"
+            val lane = LaneVariants.backendOf(clrnetRuntime) ?: if (headless?.laneOff == true) "off" else "ort_cpu"
             val sum = RunSummary.summarize(
                 File(dir, "metrics.csv").takeIf { it.isFile }?.readText().orEmpty(),
                 File(dir, "thermal.csv").takeIf { it.isFile }?.readText().orEmpty(),
@@ -1766,7 +1767,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             if (dir != null) {
                 File(dir, "headless.json").writeText(
                     h.toJson().put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
-                        .put("lane_backend", (clrnetRuntime as? UfldV2GpuLaneRuntime)?.backend ?: "ort_cpu")
+                        .put("lane_backend", LaneVariants.backendOf(clrnetRuntime) ?: "ort_cpu")
                         .put("wall_s", (SystemClock.elapsedRealtime() - t0) / 1000.0)
                         .put("skipped_conversions", videoReplay?.skippedConversions ?: 0L)
                         .put("gpu_backend_fallback", headlessDetector?.gpuBackendFallback ?: false)
