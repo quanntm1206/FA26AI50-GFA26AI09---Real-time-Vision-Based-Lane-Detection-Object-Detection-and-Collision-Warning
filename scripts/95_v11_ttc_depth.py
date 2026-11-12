@@ -1090,7 +1090,7 @@ def md_table(rows, head):
 def phase_eval(cfg, debug=False):
     if debug:
         dv = json.loads((latest("v11_ttc_depth_dev") / "dev.json").read_text())
-        proto = dict(tuning=dict(selected=dv["selected"]), inputs=dict(offsets_provenance=dv["offsets_provenance"]), code_sha256={}, leakage=dict(manifest_sha256=sha256(LEAK_MANIFEST)))
+        proto = dict(tuning=dict(selected=dv["selected"]), inputs=dict(offsets_provenance=dv["offsets_provenance"]), code_sha256={}, leakage=dict(manifest_sha256=sha256(LEAK_MANIFEST)), latency_dev=json.loads((latest("v11_ttc_depth_latency") / "latency.json").read_text()))
     else:
         proto = json.loads(PROTO.read_text())
     why = None
@@ -1184,6 +1184,9 @@ def phase_eval(cfg, debug=False):
     )
     out["K40"] = k40
     out["decision"] = decide(out)
+    out["selected_config"] = sel
+    out["latency_dev"] = proto.get("latency_dev")
+    out["leakage_counts"] = dict(b1=leak["b1"], k40={k: v for k, v in leak["k40"].items() if k != "pairs"})
     run = out_dir(cfg, "v11_ttc_depth_DEBUG_dev" if debug else "v11_ttc_depth")
     pd.DataFrame(
         dict(
@@ -1328,6 +1331,9 @@ def render_md(o):
             if n.startswith(sub + ":")
         ]
         L += [md_table(rows, ["paired (a - b)", "dMiD [CI95]", "n"]), ""]
+    lat = o.get("latency_dev")
+    if lat:
+        L += ["## Latency (1 CPU thread, DEV images, per detection)", "", md_table([[k, f"{lat[k]['mean_ms']:.3f}", f"{lat[k]['median_ms']:.3f}", f"{lat[k]['p95_ms']:.3f}"] for k in ("crop_geom_fuc", "head_int8_s17", "ekf_depth", "ekf_hybrid", "ekf_h", "total")], ["stage", "mean ms", "median ms", "p95 ms"]), "", f"3-seed ensemble head estimate (total + 2 x head_int8_s17): {lat['total_ensemble3_est_mean_ms']:.3f} ms", ""]
     L += [
         "## Decision flags",
         "",
