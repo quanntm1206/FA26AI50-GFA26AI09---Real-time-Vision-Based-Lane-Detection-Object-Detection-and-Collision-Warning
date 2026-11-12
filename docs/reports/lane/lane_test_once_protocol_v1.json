@@ -1,0 +1,21 @@
+{
+ "schema": "fa26ai71-lane-test-once-protocol-v1",
+ "registered_utc": "2026-11-13",
+ "status": "pre-registered; NOT run. The user decided on 2026-11-12 (relayed by the App session) that both test-once jobs are prepared only: script + protocol, no CULane test number until the user starts it. Amendments appended, earlier fields never edited.",
+ "parents": ["docs/reports/lane/lane_curve_protocol_v1.json (test_once)", "docs/reports/lane/phone_lane_ufld_student_protocol_v1.json (test_once)"],
+ "split": "CULane test, official list/test.txt (34,680 images) and the 9 official scenario lists list/test_split/test0_normal.txt ... test8_night.txt; official evaluator (IoU 0.5, width 30, 1640x590). Used once; never used to choose anything.",
+ "frozen_before_test": {
+  "rfs": "C2 RFS checkpoints (final epoch 14.pth, checkpoint_selection.json FROZEN) seeds 17 / 29 / 43 under D:/FA26AI71_lane_curve/artifacts/experiments/clrnet_rfs_seed*/; selection was done on VAL (lane_curve_v1.md)",
+  "base": "CLRNet-R18 clrnet_confirm_seed{17,29,43} 14.pth: test already run once in Task 2 (finalization/test_evaluation_report.json under E:/FA26AI71_Quan/artifacts/experiments/); reused, not re-run",
+  "student_deployed": "ufldv2s800_student_float16.tflite sha 3cfe458aa2770e537d9043c2617fb402e82254397a7a40008fad829e3666d2b4 (stage-2 w 0.25, seed 43, epoch 20 = best VAL), the file the app ships",
+  "student_seeds": "stage-2 w 0.25 seeds 17 / 29 / 43 at epoch 30 (ep30.pth)"
+ },
+ "deviation": "The VAL-selected student checkpoints (seed 17 ep15, seed 29 ep15, seed 43 ep20) were deleted on 2026-11-13 00:27 by the week autopilot disk cleanup (E:/week_runs/retired.json). The 3-seed student test therefore uses epoch 30 of every seed (one uniform rule, VAL full F1 of ep30: 0.7612 / 0.7566 / 0.7647, D:/FA26AI71_lane_student/results/stage2_l0.25_seed*_ep30.json). The deployed seed-43 file is tested as shipped (fp16 TFLite). Seed variance is reported from ep30; the deployed number is reported separately. No retraining.",
+ "outputs": {
+  "rfs": "finalize_quan_lane_culane.py per seed -> <artifacts>/experiments/clrnet_rfs_seed<s>/finalization/test_evaluation_report.json",
+  "student": "D:/FA26AI71_lane_student/test_once/<run>/ (predictions + test_eval.json: full + 9 scenarios via scripts/lane/eval_subset.py)",
+  "summary": "scripts/lane/test_once_summary.py -> docs/reports/lane/lane_test_once_v1.json: mean +- std over seeds per scenario (base, RFS, student ep30) + deployed student"
+ },
+ "reporting": "Report all numbers with the VAL numbers next to them; RFS vs base: difference of means per scenario (curve = test6_curve) and whether the 95 % t-intervals (df 2) overlap; no new selection, no gate.",
+ "run_guard": "scripts/lane/test_once_lane.sh refuses to run unless called with --run and LANE_TEST_ONCE_APPROVED set to the sha256 of this file; a DONE marker prevents a second run."
+}

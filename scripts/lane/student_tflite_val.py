@@ -32,8 +32,10 @@ def main() -> None:
     ap.add_argument("--grid", type=int, default=100)
     ap.add_argument("--threads", type=int, default=8)
     ap.add_argument("--max-images", type=int)
+    ap.add_argument("--allow-test-once", type=Path, help="lane_test_once_protocol_v1.json; only scripts/lane/test_once_lane.sh passes it")
     a = ap.parse_args()
-    assert "test" not in a.list, a.list
+    if "test" in a.list:  # CULane test only through the pre-registered one-shot run
+        assert a.allow_test_once and a.allow_test_once.name == "lane_test_once_protocol_v1.json" and a.allow_test_once.exists(), a.list
     import tensorflow as tf
     it = tf.lite.Interpreter(model_path=str(a.tflite), num_threads=a.threads)
     it.allocate_tensors()

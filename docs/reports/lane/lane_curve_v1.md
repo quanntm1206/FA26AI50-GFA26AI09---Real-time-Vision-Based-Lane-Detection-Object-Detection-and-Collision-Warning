@@ -1,6 +1,7 @@
-# Lane cong — lane_curve_protocol_v1 (CLRNet-R18, CULane) — BẢN NHÁP
+# Lane cong — lane_curve_protocol_v1 (CLRNet-R18, CULane)
 
-Trạng thái: **nháp**. Đã có toàn bộ số VAL và số app-path. Còn thiếu: test CULane chạy 1 lần (theo `test_once`) và số trên điện thoại (G1).
+Trạng thái: **hoàn tất phần VAL + điện thoại** (2026-11-13). Mức bằng chứng: **Moderate** (gate đã đăng ký đều PASS, 3/3 seed nhất quán, nhưng CI 95 % của curve chồng với base, n = 3).
+Test CULane chạy 1 lần: đã pre-register (`lane_test_once_protocol_v1.json`, script `scripts/lane/test_once_lane.sh`), **chưa chạy** theo quyết định của người dùng (2026-11-12).
 Protocol: `lane_curve_protocol_v1.json`, đăng ký 2026-11-04 trước mọi số F1 trên tập con cong; amendment 1–2 thêm trước khi train.
 Kết quả: `D:\FA26AI71_lane_curve\results\clrnet_{laneiou,rfs}_seed{17,29,43}.json`; chấm bằng evaluator CULane chính thức (IoU 0,5, width 30).
 Tập test không được dùng để chọn model.
@@ -29,7 +30,7 @@ Theo seed: RFS full 0.7995 / 0.8078 / 0.8004, curve 0.6831 / 0.6817 / 0.6798. La
 | V2 full ≥ base − 0,2 điểm | FAIL (−0,36) | **PASS (+0,37)** |
 | claim_rule: CI curve nằm hoàn toàn trên CI base | — | **không chứng minh được**: cận dưới RFS 0.678 < cận trên base 0.684, vì std của base lớn (0.012) |
 | Deploy G2: app-path VAL ≥ 0.795368 | — | **PASS: 0.81064** (seed 29) |
-| Deploy G1: parity điện thoại ≥ 0,95 | — | chưa đo |
+| Deploy G1: parity điện thoại ≥ 0,95 (300 ảnh VAL, A73) | — | **PASS: 0.9933** (`docs/reports/app/group_d_v1.json`, nhánh `app/exp-test-20261110`, commit `9e9e362`) |
 
 **Cách viết kết luận**
 - RFS qua cả hai gate đã đăng ký, nên được chọn để deploy.
@@ -49,12 +50,23 @@ Theo seed: RFS full 0.7995 / 0.8078 / 0.8004, curve 0.6831 / 0.6817 / 0.6798. La
 - Số của model deploy chỉ nói về file được dùng trên điện thoại. Kết luận về phương pháp lấy theo mean 3 seed ở bảng trên.
 - Model giữ nguyên kiến trúc và output contract, nên app và `ClrnetDecoder` không phải đổi.
 
+## Trên điện thoại (A73, group D 2026-11-11)
+- G1 0.9933 PASS, variant `clrnet800_rfs` (sha `0885f6e3…`). Infer p50 424,1 ms với ORT thread mặc định (`E:\adastest_data\runs\groupD\lane\culane_lat_clrnet800_rfs\results.json`).
+  Chưa đo với `xnnpack4`; cùng graph với `clrnet800` (282,2 ms với xnnpack4, `phone_lane_gs_v3.md`), nên kỳ vọng tương đương nhưng chưa đo.
+- Lane mặc định chỉ đổi trên nhánh prototype `proto/depth-lane-rfs-20261110`. Bản release vẫn dùng `clrnet800`; đổi default cần người dùng duyệt.
+
+## Kết luận (Moderate)
+1. RFS tăng curve **+2,75 điểm** (mean 3 seed), 3/3 seed đều cao hơn mean của base (std 0,0016). Full không giảm (+0,37, trong mức dao động seed).
+2. Theo luật claim đăng ký trước, **chưa chứng minh** được là cải thiện có ý nghĩa thống kê: CI curve [0,678; 0,686] chồng với base [0,624; 0,684], vì std của base lớn.
+3. LaneIoU (C1) là kết quả âm: curve −0,55, full −0,36.
+4. Model deploy (seed 29) trên app-path: curve 0,6829 so với 0,6420 của base; parity điện thoại đạt.
+
 ## Còn lại
-1. Test CULane 1 lần: base và RFS, 3 seed, mean ± std, theo từng scenario (kể cả curve). Chỉ báo cáo, không dùng để chọn.
-2. G1 parity trên điện thoại (culane_val330).
-3. Đổi model lane mặc định của app sang RFS: cần người dùng duyệt (điểm dừng 4).
+1. Test CULane một lần (chờ người dùng): RFS 3 seed qua `finalize_quan_lane_culane.py`; base dùng lại kết quả Task 2 (test 0,7914 ± 0,0023, curve 0,6827; tái lập bằng `test_once_summary.py`).
+2. Đổi model lane mặc định của release sang RFS: cần người dùng duyệt.
 
 ## Tài liệu tham khảo
 - Gupta, Dollár, Girshick. *LVIS: A Dataset for Large Vocabulary Instance Segmentation.* CVPR 2019, pp. 5356–5364 (repeat factor sampling, mục 4).
   https://openaccess.thecvf.com/content_CVPR_2019/html/Gupta_LVIS_A_Dataset_for_Large_Vocabulary_Instance_Segmentation_CVPR_2019_paper.html
-- Honda, Uchida. *CLRerNet: Improving Confidence of Lane Detection with LaneIoU.* WACV 2024.
+- Honda, Uchida. *CLRerNet: Improving Confidence of Lane Detection with LaneIoU.* WACV 2024, pp. 1176–1185 (arXiv 2305.08366).
+  https://openaccess.thecvf.com/content/WACV2024/html/Honda_CLRerNet_Improving_Confidence_of_Lane_Detection_With_LaneIoU_WACV_2024_paper.html
