@@ -125,14 +125,20 @@ def free_gb(path: str) -> float:
         return 0.0
 
 
-def foreign_gpu_processes(our_pids: set[int]) -> list[int]:
-    try:
-        out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid", "--format=csv,noheader"], capture_output=True, text=True,
-                             timeout=30).stdout
-    except (OSError, subprocess.TimeoutExpired):
+FOREIGN_GPU_MIB = 3000   # idle desktop on the RTX 5060 Ti uses ~1 GB; above this with no job of ours = someone else trains
+
+
+def foreign_gpu_processes(our_pids: set[int]) -> list[str]:
+    """Windows (WDDM) lists every desktop app as a GPU process, so use memory: busy when > FOREIGN_GPU_MIB and no job of ours runs."""
+    if our_pids:
         return []
-    pids = [int(x) for x in out.split() if x.strip().isdigit()]
-    return [p for p in pids if p not in our_pids]
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"], capture_output=True, text=True,
+                             timeout=30).stdout
+        used = max(int(x) for x in out.split() if x.strip().isdigit())
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return []
+    return [f"{used} MiB used"] if used > FOREIGN_GPU_MIB else []
 
 
 def eligible(job: dict, states: dict[str, dict], free=free_gb) -> tuple[bool, str]:
@@ -215,7 +221,8 @@ def tick(root: Path, queue: Path, dry_run: bool = False, launcher=launch, gate=r
     jobs = load_jobs(queue)
     states = {j["id"]: refresh(j, root, gate) for j in jobs}
     notes = []
-    our_pids = {s.get("pid") for s in states.values() if s["status"] == "running" and s.get("pid")}
+    by_id = {j["id"]: j for j in jobs}
+    our_pids = {s.get("pid") for k, s in states.items() if s["status"] == "running" and s.get("pid") and by_id[k]["needs"].get("gpu")}
     started = []
     if (root / "STOP").exists():
         notes.append("STOP file present: no new job started")
