@@ -1,0 +1,125 @@
+{
+ "utc": "20261112T072916Z",
+ "profile": "cpu",
+ "compose_project": "adas-cpu (ports 18080/18000/19000/15432/19090/13000 to avoid other stacks)",
+ "models": "fetch_models --local-src D:/adas_work/product_models -> D:/adas_work/models_cpu_check (5 entries sha256-verified)",
+ "images": {
+  "inference:cpu": {
+   "content_bytes": 664067375,
+   "docker_images_disk_usage": "2.87GB"
+  },
+  "gateway:latest": {
+   "content_bytes": 67389067,
+   "disk": "285MB"
+  },
+  "frontend:latest": {
+   "content_bytes": 21053929,
+   "disk": "73.9MB"
+  },
+  "reference_gpu_image_disk_usage": "24GB"
+ },
+ "build_seconds_all_three_images": 206,
+ "build_note": "docker compose --profile cpu build; base images and some layers were already cached locally",
+ "up_wait_healthy_seconds": 30,
+ "containers_health": {
+  "frontend": "healthy",
+  "gateway": "healthy",
+  "grafana": "healthy",
+  "inference-cpu": "healthy",
+  "postgres": "healthy",
+  "prometheus": "healthy"
+ },
+ "healthz": {
+  "status": "ok",
+  "gateway": {
+   "ok": true
+  },
+  "inference": {
+   "ok": true,
+   "status": "ok",
+   "models_loaded": true,
+   "device": "cpu",
+   "detector_backend": "pt",
+   "detector_sha256": "f5d7772f",
+   "lane_providers": [
+    "CPUExecutionProvider"
+   ],
+   "fusion_gp_enabled": true,
+   "vendor": {
+    "ok": true,
+    "problems": []
+   },
+   "sessions": 0
+  },
+  "db": {
+   "ok": true
+  },
+  "queue": {
+   "length": 0,
+   "max": 8
+  }
+ },
+ "frame": {
+  "image": "KITTI Tracking training/image_02/0000/000000.png (890336 B) via frontend proxy",
+  "http": [
+   200,
+   200,
+   200,
+   200
+  ],
+  "curl_total_seconds": [
+   1.486434,
+   0.425094,
+   0.291419,
+   0.278754
+  ],
+  "objects_last": 5,
+  "ms_detail_last": {
+   "detect_track": 226.76077899996017,
+   "lane": 133.55728599981376,
+   "fusion": 0.29435899978125235,
+   "e2e": 227.43037700001878
+  },
+  "history_saved": true,
+  "note": "request 1 includes model warm-up; the same image is sent 4 times"
+ },
+ "memory_docker_stats_no_stream": {
+  "adas-cpu-grafana-1": {
+   "mem": "113.1MiB / 15.49GiB",
+   "mem_pct": "0.71%",
+   "cpu": "0.31%"
+  },
+  "adas-cpu-frontend-1": {
+   "mem": "18.96MiB / 15.49GiB",
+   "mem_pct": "0.12%",
+   "cpu": "0.00%"
+  },
+  "adas-cpu-prometheus-1": {
+   "mem": "31.72MiB / 15.49GiB",
+   "mem_pct": "0.20%",
+   "cpu": "0.00%"
+  },
+  "adas-cpu-gateway-1": {
+   "mem": "77.12MiB / 15.49GiB",
+   "mem_pct": "0.49%",
+   "cpu": "0.14%"
+  },
+  "adas-cpu-postgres-1": {
+   "mem": "64.02MiB / 15.49GiB",
+   "mem_pct": "0.40%",
+   "cpu": "0.01%"
+  },
+  "adas-cpu-inference-cpu-1": {
+   "mem": "585.5MiB / 15.49GiB",
+   "mem_pct": "3.69%",
+   "cpu": "0.11%"
+  }
+ },
+ "grafana_5xx_panel_check": {
+  "panel_expr": "(sum(rate(gateway_requests_total{status=~\"5..\"}[1m])) or vector(0)) / clamp_min(sum(rate(gateway_requests_total[1m])), 1e-9)",
+  "prometheus_api_v1_query_result": "{\"status\":\"success\",\"data\":{\"resultType\":\"vector\",\"result\":[{\"metric\":{},\"value\":[1794468533.130,\"0\"]}]}}",
+  "verdict": "OK: returns one series, value 0 (no 5xx yet)",
+  "old_expr_without_or_vector0": "returns result [] (empty) when no 5xx exist, which is why the panel showed No data"
+ },
+ "stack_after": "docker compose down (containers removed; images and volumes kept)"
+}
