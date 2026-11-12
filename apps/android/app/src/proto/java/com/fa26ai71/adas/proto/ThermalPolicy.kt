@@ -40,6 +40,7 @@ object ThermalPolicy {
             return ThermalDecision(ThermalAction.STOP, 0.0, Int.MAX_VALUE, "critical_or_hot")
         }
         if (version == 8) return v8(thermalStatus, headroom)
+        if (version == 9) return capped(thermalStatus, headroom, V9_CAPS, "v9")
         if (version == 7 && thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE && !headroom.isNaN()) {
             return v7(thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE, headroom, prevLaneEveryNth)
         }
@@ -84,7 +85,16 @@ object ThermalPolicy {
      * down (SEVERE -> 2.5). Lane every 3 frames at NONE / LIGHT, every 5 at MODERATE / SEVERE. STOP rules are checked by the caller
      * first; NaN headroom = status only. Opt-in until L3 passes 3/3 (user 2026-11-11).
      */
-    private fun v8(thermalStatus: Int, headroom: Float): ThermalDecision {
+    private fun v8(thermalStatus: Int, headroom: Float): ThermalDecision = capped(thermalStatus, headroom, V8_CAPS, "v8")
+
+    /**
+     * v9 (app_fps_protocol_v1 amendment 1e, user 2026-11-12 "tăng cap cho F11"): v8 rules with caps NONE 20 / LIGHT 17 / MODERATE 12 /
+     * SEVERE 5 (headroom step -> 2.5). Evidence: F11U_r1 (HTP lane, uncapped) 15.4 FPS for 1200 s on battery, LIGHT at most, battery
+     * <= 34.2 C, while F11_r1 under the v8 cap 15 reached only 10.8.
+     */
+    private val V9_CAPS = doubleArrayOf(20.0, 17.0, 12.0, 5.0, 2.5)
+
+    private fun capped(thermalStatus: Int, headroom: Float, caps: DoubleArray, tag: String): ThermalDecision {
         val (level, name) = when {
             thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE -> 3 to "severe"
             thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE -> 2 to "moderate"
@@ -92,8 +102,8 @@ object ThermalPolicy {
             else -> 0 to "none"
         }
         val step = !headroom.isNaN() && headroom >= V8_HEADROOM_STEP
-        val fps = V8_CAPS[level + if (step) 1 else 0]
-        return ThermalDecision(ThermalAction.RUN, fps, if (level >= 2) 5 else 3, "v8_$name" + if (step) "_headroom" else "")
+        val fps = caps[level + if (step) 1 else 0]
+        return ThermalDecision(ThermalAction.RUN, fps, if (level >= 2) 5 else 3, "${tag}_$name" + if (step) "_headroom" else "")
     }
 
     /** v7 band (phone_lane_release_protocol_v1, from the A73 headroom logged under SEVERE: 0.78-1.09). */

@@ -1437,7 +1437,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         // app = ThermalPolicy.APP_DEFAULT_VERSION; app_v1 = previous policy; uncapped keeps the v1 SEVERE pause (phone_lane_fps_protocol_v1 semantics)
         val policyVersion = when (val p = headless?.thermalPolicy) {
             "app_v1", "uncapped" -> 1
-            "app_v2", "app_v3", "app_v4", "app_v5", "app_v6", "app_v7", "app_v8" -> p.removePrefix("app_v").toInt()
+            "app_v2", "app_v3", "app_v4", "app_v5", "app_v6", "app_v7", "app_v8", "app_v9" -> p.removePrefix("app_v").toInt()
             else -> ThermalPolicy.APP_DEFAULT_VERSION
         }
         // getThermalHeadroom is rate limited by the platform (NaN if polled faster than ~1/s): cache 1 s
@@ -1693,7 +1693,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         return HeadlessStream(
             f, i.getIntExtra("duration_s", 600), det, i.getStringExtra("det_variant")?.trim().orEmpty(),
             i.getStringExtra("det_backend")?.trim()?.ifEmpty { null } ?: "gpu", i.getStringExtra("gpu_opts")?.trim()?.ifEmpty { null } ?: "tuned",
-            i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "app_v1" || it == "app_v2" || it == "app_v3" || it == "app_v4" || it == "app_v5" || it == "app_v6" || it == "app_v7" || it == "app_v8" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
+            i.getStringExtra("thermal_policy")?.trim()?.ifEmpty { null }?.also { require(it == "app" || it == "app_v1" || it == "app_v2" || it == "app_v3" || it == "app_v4" || it == "app_v5" || it == "app_v6" || it == "app_v7" || it == "app_v8" || it == "app_v9" || it == "uncapped") { "thermal_policy $it" } } ?: "app",
             i.getStringExtra("lane")?.trim() == "off",
             laneMode = i.getStringExtra("lane_mode")?.trim()?.ifEmpty { null }
                 ?.also { require(it == "sync" || it == "async") { "lane_mode $it" } } ?: "async",

@@ -282,5 +282,47 @@
   },
   "gates": "F11 as any variant: L3, R1, G3, G5 (lane_backend htp on every run, flag lane_not_htp otherwise), det_rate, KITTI FCW non-inferiority if it wins",
   "deviation": "2026-11-12 14:41: the first app HTP bench folders (Android Canvas resize) were deleted by mistake before the cv2 rerun; their G1 scores and results.json sha256 are kept in E:/adastest_data/replica/g1_tolerant_ufldv2s800_htp*.json"
+ },
+ "amendment_1d": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any F12 run",
+  "lane_postprocess": "LaneCleaner (drop sideways excursions: step > 30 + 6|dy| px at CULane scale; keep the longest run and runs continuing it) + LaneSmoother (match by mean |dx| <= 70 px, EMA 0.5) on row-anchor student lanes in the live pipeline only; bench / G1 keep the raw model output",
+  "evidence": {
+   "bars_frames_a73_clip": {
+    "fp32_raw": 0.51,
+    "qdq_raw": 0.49,
+    "after_cleaner": 0.0
+   },
+   "val_f1_clean": {
+    "qdq_u16_pc": 0.77177,
+    "fp32": 0.771629,
+    "raw_both": 0.7685
+   },
+   "htp_dump_clip_frames": "decodes clean (not an HTP bug)",
+   "notes": "docs/reports/app/app_fps_integration_issues.md"
+  }
+ },
+ "amendment_1e": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any F12 run",
+  "decision": "user 2026-11-12: raise the caps for F11",
+  "thermal_policy_app_v9": "v8 rules with caps NONE 20 / LIGHT 17 / MODERATE 12 / SEVERE 5 (headroom >= 0.95 one step down, SEVERE -> 2.5), lane every 3 (NONE/LIGHT) / 5",
+  "evidence": {
+   "F11U_r1": {
+    "fps_all": 15.44,
+    "fps_5_20": 14.76,
+    "thermal": "NONE 490 / LIGHT 706 samples, no MODERATE",
+    "battery_temp_max_c": 34.2,
+    "duration_s": 1199.6
+   },
+   "F11_r1_v8_cap15": {
+    "fps_5_20": 10.81,
+    "note": "cap 15 all run, yet 10.8: the replay gate opens on the 33 ms decode grid and adds the processing time, so a v8 cap acts lower than its value"
+   }
+  },
+  "variant": {
+   "F12": "F11 with thermal_policy app_v9, APK with amendment 1d (lane cleaner + smoother)"
+  },
+  "gates": "L3 3/3 for F12 before app_v9 can become a default; T10 / T15 as before"
  }
 }
