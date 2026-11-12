@@ -16,6 +16,8 @@ import pack_models  # noqa: E402
 
 @pytest.fixture
 def tree(tmp_path, monkeypatch):
+    for var in ("MODELS_REPO", "MODELS_TAG", "MODELS_BASE_URL"):  # CI sets MODELS_TAG globally
+        monkeypatch.delenv(var, raising=False)
     src = tmp_path / "src"
     for rel, data in {"object/yolov8s_best.pt": b"pt", "object/d1_rfs_960.onnx": b"o1", "marking_c16_ensemble.onnx": b"m",
                       "lane_onnx/clrnet-r18.onnx": b"c", "lane_artifacts/a/x.json": b"{}", "lane_artifacts/y.txt": b"y"}.items():

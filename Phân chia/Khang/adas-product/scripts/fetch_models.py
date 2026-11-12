@@ -118,10 +118,11 @@ def main() -> int:
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     lock = load_lock()
-    base = resolve_base(lock, a.repo, a.tag)
     models = Path(a.models_dir)
     models.mkdir(parents=True, exist_ok=True)
     local = Path(a.local_src) if a.local_src else None
+    # only a download needs a URL; --local-src / --check must not depend on MODELS_REPO/MODELS_TAG
+    base = resolve_base(lock, a.repo, a.tag) if local is None and not a.check else ""
     bad = 0
     for e in lock["files"]:
         ok = present_ok(e, models)
