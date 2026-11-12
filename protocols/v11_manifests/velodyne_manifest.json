@@ -1,0 +1,12 @@
+{
+  "url": "https://s3.eu-central-1.amazonaws.com/avg-kitti/data_object_velodyne.zip",
+  "zip": "data_object_velodyne.zip",
+  "zip_path": "D:/adas_work/downloads/kitti_v11/data_object_velodyne.zip",
+  "zip_bytes": 28750710812,
+  "zip_sha256": "2a005138e7a7c01eda7abe0ba48139b27d864984f1c1cab38f3df1c54e87eb28",
+  "s3_etag": "792097aacc2052bb0344ab15617818f0-3428 (multipart, not an md5)",
+  "extracted": "training/velodyne/*.bin",
+  "n_bin": 7481,
+  "expected": 7481,
+  "extracted_bytes": 14270717376
+}

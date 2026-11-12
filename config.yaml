@@ -57,6 +57,9 @@ bootstrap:
 
 # ---- added by distance part (00-03) ----
 paths_extra:
+  # v11 (DistFormer-comparable evaluation data)
+  kitti_object_v11: data/canonical/KITTI/Object/training      # calib, image_2, label_2, velodyne
+  kitti_tracking_v11: data/canonical/KITTI/Tracking/training  # image_02, label_02, calib, oxts
   carla_project: paper-tomas2023-trisim          # old project; its configs/runs.yaml names the CARLA row folders (read-only)
   detections_cache: paper-tomas2023-trisim/outputs/20261020T091659Z_detections  # raw_dets.jsonl + summary.json (yolov10s, imgsz 640, conf 0.25)
 
