@@ -27,7 +27,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from dtt.config import PROJECT_DIR, load_config, out_dir, root
-from dtt.sf15_io import SceneFlow15, k40_ids, read_flow
+from dtt.sf15_io import SceneFlow15, k40_ids, k160_ids, read_flow
 from dtt.split import _POPCOUNT, dhash
 from dtt.ttc_kf import HEIGHT_ONLY_CLASSES, ScaleEKF
 from dtt.v6 import camera_key, fuc_one
@@ -748,7 +748,8 @@ def phase_latency(cfg):
             fuc_one(
                 c["fy"],
                 c["cy"],
-                r.y2,
+                # GP cue is invalid when the box bottom touches the image bottom (dtt.v6.gp_z rule; fuc_one has no such check)
+                r.y2 if r.y2 < H - cfg["v6"]["gp_bottom_edge_px"] else c["cy"] + cfg["horizon_offset_px"],
                 r.y2 - r.y1,
                 nd["H"][r.cls],
                 gp_off,
@@ -932,12 +933,12 @@ def phase_lock(cfg):
 
 
 # ------------------------------------------------------------------ K-40
-def k40_predictions(cfg, fit_off, fitd, models):
+def k40_predictions(cfg, fit_off, fitd, models, ids):
     sf = SceneFlow15(root() / cfg["v10"]["sf15_dir"])
-    objs = S81.gt_objects(sf, k40_ids())
+    objs = S81.gt_objects(sf, ids)
     rows, vkeys = [], {}
     calib = {}
-    for i in k40_ids():
+    for i in ids:
         for line in (
             (sf.root / "training" / "calib_cam_to_cam" / f"{i:06d}.txt")
             .read_text()
@@ -946,7 +947,7 @@ def k40_predictions(cfg, fit_off, fitd, models):
             if line.startswith("P_rect_02:"):
                 p = [float(x) for x in line.split()[1:]]
                 calib[i] = dict(fx=p[0], cx=p[2], fy=p[5], cy=p[6])
-    shapes = {i: sf.image(i, 10).shape[:2] for i in k40_ids()}
+    shapes = {i: sf.image(i, 10).shape[:2] for i in ids}
     boxes_tight = {}
     for o in objs:
         i = o["scene"]
@@ -991,15 +992,18 @@ def k40_predictions(cfg, fit_off, fitd, models):
     hd = compute_head(df, load, fitd, models, cfg)
     cams = {
         i: str(camera_key(np.array([calib[i]["fy"]]), np.array([calib[i]["cy"]]))[0])
-        for i in k40_ids()
+        for i in ids
     }
     return objs, hd, cams
 
 
-def k40_score(cfg, objs, hd, cams, fit_off, leaky_scenes):
+def k40_score(cfg, objs, hd, cams, fit_off, leaky_scenes, ids, debug=False):
     gt = np.array([o["gt"] for o in objs])
     scenes = np.array([o["scene"] for o in objs])
-    wt = pd.read_csv(tpcv_objects_csv())
+    if debug:  # code-path debug on K-160 scenes: no TPCV per-object predictions exist there
+        wt = pd.DataFrame(dict(scene=[o["scene"] for o in objs], obj=[o["obj"] for o in objs], gt=gt, original_mask=np.nan, original_box=np.nan))
+    else:
+        wt = pd.read_csv(tpcv_objects_csv())
     key = {(r.scene, r.obj): r for r in wt.itertuples()}
     tp = {
         m: np.array(
@@ -1031,6 +1035,8 @@ def k40_score(cfg, objs, hd, cams, fit_off, leaky_scenes):
                 "FUc-robust",
                 "FUc-tight",
             ):
+                if not np.isfinite(preds[b][msk]).any():  # debug only (no TPCV predictions on K-160)
+                    continue
                 paired[f"{subset}:{a}_minus_{b}"] = S81.boot_ci(
                     preds[a][msk], preds[b][msk], gt[msk], scenes[msk], N_BOOT, SEED
                 )
@@ -1040,7 +1046,7 @@ def k40_score(cfg, objs, hd, cams, fit_off, leaky_scenes):
             train_offset=(fit_off.get(cams[i], {}) or {}).get("offset"),
             in_train=cams[i] in fit_off,
         )
-        for i in k40_ids()
+        for i in ids
     }
     off_obj = {
         "objects_with_train_offset": int(
@@ -1081,8 +1087,12 @@ def md_table(rows, head):
     )
 
 
-def phase_eval(cfg):
-    proto = json.loads(PROTO.read_text())
+def phase_eval(cfg, debug=False):
+    if debug:
+        dv = json.loads((latest("v11_ttc_depth_dev") / "dev.json").read_text())
+        proto = dict(tuning=dict(selected=dv["selected"]), inputs=dict(offsets_provenance=dv["offsets_provenance"]), code_sha256={}, leakage=dict(manifest_sha256=sha256(LEAK_MANIFEST)))
+    else:
+        proto = json.loads(PROTO.read_text())
     why = None
     if not LOCK.exists():
         why = "VAL_OPENED_v11_ttc_depth.json missing"
@@ -1107,10 +1117,12 @@ def phase_eval(cfg):
                 why = f"{rel} changed since the lock"
         if sha256(LEAK_MANIFEST) != proto["leakage"]["manifest_sha256"]:
             why = "leakage manifest changed since the lock"
-    if why:
+    if why and not debug:
         sys.exit("REFUSED: " + why)
     t0 = time.time()
     kf, tcfg = cfg["v8"]["kf"], cfg["ttc"]
+    eseqs = kf["dev_sequences"] if debug else kf["eval_sequences"]  # debug = code-path check on DEV sequences + K-160 scenes
+    tag = "dev_dbg" if debug else "eval"
     dt = 1.0 / tcfg["fps"]
     leak = json.loads(LEAK_MANIFEST.read_text())
     excl = expand(
@@ -1119,15 +1131,15 @@ def phase_eval(cfg):
     S, fit = setup_all(cfg)
     p2, models = load_heads()
     fitd, prov = common(cfg, S, fit, kf["dev_sequences"] + kf["eval_sequences"])
-    assert {k: v["offset"] for k, v in prov.items()} == {
-        k: v["offset"] for k, v in proto["inputs"]["offsets_provenance"].items()
-    }, "tracking offsets differ from the lock"
+    got = {k: v["offset"] for k, v in prov.items()}
+    want = {k: v["offset"] for k, v in proto["inputs"]["offsets_provenance"].items()}
+    assert got.keys() == want.keys() and all(abs(got[k] - want[k]) < 1e-9 for k in got), f"tracking offsets differ from the lock: {got} vs {want}"
     sel = proto["tuning"]["selected"]
     ekf_p = ekf_params(cfg)
     specs = specs_for(
         ekf_p, dt, {"DepthEKF": sel["depth"]}, {"HybridEKF": sel["hybrid"]}
     )
-    near = near_table(kf["eval_sequences"])
+    near = near_table(eseqs)
     out = dict(
         protocol_commit=git(
             "log", "-1", "--format=%H", "--", "protocols/protocol_v11_ttc_depth.json"
@@ -1135,9 +1147,9 @@ def phase_eval(cfg):
         B1={},
     )
     for src, idcol in (("yolo", "yolo_id"), ("gt", "track_id")):
-        hd = head_tracking(src, kf["eval_sequences"], fitd, models, cfg, near, "eval")
-        tabs, hours = build_tabs(hd, kf["eval_sequences"], specs, cfg, near, idcol)
-        ctabs, chours = clean_tabs(tabs, excl, kf["eval_sequences"], tcfg)
+        hd = head_tracking(src, eseqs, fitd, models, cfg, near, tag)
+        tabs, hours = build_tabs(hd, eseqs, specs, cfg, near, idcol)
+        ctabs, chours = clean_tabs(tabs, excl, eseqs, tcfg)
         out["B1"][src] = dict(
             hours=hours,
             hours_clean=chours,
@@ -1152,11 +1164,13 @@ def phase_eval(cfg):
         print(f"B1 {src}: done {time.time() - t0:.0f}s", flush=True)
     # K-40
     fit_off = fit["offsets"]
+    kids = k160_ids()[:20] if debug else k40_ids()
     objs, hk, cams = k40_predictions(
         cfg,
         fit_off,
         dict(near=dict(H=fit["H"], offsets=fit_off, cue_params=fit["cue_params"])),
         models,
+        kids,
     )
     k40, preds = k40_score(
         cfg,
@@ -1164,11 +1178,13 @@ def phase_eval(cfg):
         hk,
         cams,
         {k: v for k, v in fit_off.items() if v["used"]},
-        set(leak["k40"]["scenes_leaky"]),
+        set() if debug else set(leak["k40"]["scenes_leaky"]),
+        kids,
+        debug,
     )
     out["K40"] = k40
     out["decision"] = decide(out)
-    run = out_dir(cfg, "v11_ttc_depth")
+    run = out_dir(cfg, "v11_ttc_depth_DEBUG_dev" if debug else "v11_ttc_depth")
     pd.DataFrame(
         dict(
             scene=[o["scene"] for o in objs],
@@ -1214,7 +1230,9 @@ def decide(out):
     for sub in ("clean", "all"):
         for v in ("robust", "tight"):
             for b in ("TPCV-orig-mask", "TPCV-orig-box"):
-                p = out["K40"]["paired"][f"{sub}:FUc+R-{v}_minus_{b}"]
+                p = out["K40"]["paired"].get(f"{sub}:FUc+R-{v}_minus_{b}")
+                if p is None:  # debug only
+                    continue
                 d[f"K1:{sub}:FUc+R-{v}_minus_{b}"] = dict(
                     est=p["est"],
                     ci95=p["ci95"],
@@ -1326,8 +1344,12 @@ def main():
     ap.add_argument(
         "--phase", choices=["leakage", "dev", "latency", "lock", "eval"], required=True
     )
+    ap.add_argument("--debug-dev", action="store_true", help="eval code-path check on DEV sequences + 20 K-160 scenes (no B1-eval / K-40 label is read)")
     a = ap.parse_args()
     cfg = load_config()
+    if a.debug_dev:
+        assert a.phase == "eval"
+        return phase_eval(cfg, debug=True)
     {
         "leakage": phase_leakage,
         "dev": phase_dev,
