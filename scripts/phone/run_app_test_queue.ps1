@@ -39,6 +39,7 @@ $KnownClipSha = @{
     "a73_130656_20min.mp4" = "1d3620103a93b37e310db5c10556d52c5ac2dd7edd080a33562041234b066203"
     "a73_130656_10min.mp4" = "49adab0d6b616232d88534743083dfa11d22f41dce597cdd67538f8d3833b67d"
 }
+$script:failedRuns = 0
 $pkg = "com.fa26ai71.adastest"
 $logRoot = "/sdcard/Android/data/$pkg/files/AdasTest"
 $dev = if ($Device) { @("-s", $Device) } else { @() }
@@ -79,9 +80,13 @@ function Wait-Unpowered {
 function Wait-Cool {
     $tc = Get-Date; $ok = 0
     while ($true) {
-        $ts = [int]((@(Sh "dumpsys thermalservice | grep -m1 'Thermal Status:'")[0]) -replace '\D', '')
-        $sk = [double]((@(Sh "dumpsys thermalservice | grep -m1 'mName=SKIN'")[0]) -replace '.*mValue=([0-9.]+).*', '$1')
-        $ok = if ($ts -eq 0 -and $sk -le $CoolSkinC) { $ok + 1 } else { 0 }
+        $tsRaw = "$(@(Sh "dumpsys thermalservice | grep -m1 'Thermal Status:'")[0])"
+        $skRaw = "$(@(Sh "dumpsys thermalservice | grep -m1 'mName=SKIN'")[0])"
+        # an empty reading (adb hiccup) must not count as cool (review 2026-11-12)
+        $valid = ($tsRaw -match '\d') -and ($skRaw -match 'mValue=[0-9.]+')
+        $ts = if ($valid) { [int]($tsRaw -replace '\D', '') } else { -1 }
+        $sk = if ($valid) { [double]($skRaw -replace '.*mValue=([0-9.]+).*', '$1') } else { [double]::NaN }
+        $ok = if ($valid -and $ts -eq 0 -and $sk -le $CoolSkinC) { $ok + 1 } else { 0 }
         if ($ok -ge [math]::Ceiling($CoolStableS / 30) + 1) { return "thermal=$ts skin=$sk" }
         if (((Get-Date) - $tc).TotalMinutes -gt $CoolMaxMin) { return "cool-down timeout thermal=$ts skin=$sk" }
         Start-Sleep -Seconds 30
@@ -147,6 +152,7 @@ function Run-One([string]$label, [string]$clip, [hashtable]$es, [int]$durationS,
         if ($ok) { Move-Item $tmp $dst; return }
     }
     Write-Output "  FAILED $label after $MaxAttempts attempts (attempt folders kept)"
+    $script:failedRuns++
 }
 
 $m = (A @("shell", "getprop ro.product.model")) -join ""
@@ -237,4 +243,5 @@ switch ($Group) {
         Run-One "E_ref_clrnet800" $c @{ thermal_policy = "app"; lane_mode = "async"; lane_model = "clrnet800"; det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16"; det_backend = "gpu"; gpu_opts = "tuned" } 1200 $true 2000
     }
 }
-Write-Output "GROUP $Group DONE $(Get-Date -Format HH:mm:ss)"
+Write-Output "GROUP $Group DONE $(Get-Date -Format HH:mm:ss) failed runs: $script:failedRuns"
+if ($script:failedRuns -gt 0) { exit 1 }

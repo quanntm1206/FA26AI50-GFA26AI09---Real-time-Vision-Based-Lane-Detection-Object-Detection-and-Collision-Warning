@@ -4,7 +4,7 @@ Handoff 2026-11-12 (docs/handoff/HANDOFF_20261112.md): prepare a new Windows mac
 1. checks tools: git, JDK 17 (java), Android SDK (ANDROID_HOME / ANDROID_SDK_ROOT or local.properties), adb, Python 3.11;
 2. checks the three bundle parts against tar_sha256.json, extracts them into -DataRoot, checks every file against sha256_manifest.json;
 3. copies the model assets into apps/android/app/src (gitignored), sets the user env var ADAS_DATA_ROOT = -DataRoot;
-4. unless -SkipBuild: gradle unit tests + assembleAdastestDebug, pytest of tests/phone.
+4. unless -SkipBuild: gradle unit tests + assembleAdastestDebug (pytest of tests/phone: printed command, run it in a venv).
 -CheckOnly: steps 1-2 on an already extracted -DataRoot (no extract, no copy, no env, no build).
 #>
 param(
@@ -14,6 +14,7 @@ param(
     [switch]$CheckOnly
 )
 $ErrorActionPreference = "Stop"
+$DataRoot = [IO.Path]::GetFullPath($DataRoot)   # stored in a user env var: never relative
 $Repo = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 $fail = 0
 function Check([string]$what, [scriptblock]$test, [string]$fix) {
@@ -26,8 +27,8 @@ Check "JDK 17" { $v = (& java -version 2>&1 | Select-Object -First 1); if ("$v" 
 Check "Android SDK" { $s = $env:ANDROID_HOME, $env:ANDROID_SDK_ROOT | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
     if (-not $s -and (Test-Path "$Repo/apps/android/local.properties")) { $s = (Select-String "$Repo/apps/android/local.properties" -Pattern '^sdk.dir=(.*)').Matches.Groups[1].Value }
     $s } "install Android Studio / cmdline-tools, set ANDROID_HOME or apps/android/local.properties sdk.dir"
-Check "adb" { (Get-Command adb -ErrorAction Stop).Source } "add <sdk>/platform-tools to PATH or set env ADB"
-Check "Python 3.11" { $v = (& py -3.11 --version 2>&1); if ("$v" -notmatch '3\.11') { $v = (& python --version 2>&1) }; if ("$v" -match '3\.11') { $v } else { throw $v } } "winget install -e --id Python.Python.3.11"
+Check "adb" { if ($env:ADB -and (Test-Path $env:ADB)) { $env:ADB } else { (Get-Command adb -ErrorAction Stop).Source } } "add <sdk>/platform-tools to PATH or set env ADB"
+Check "Python 3.11" { $v = ""; try { $v = (& py -3.11 --version 2>&1) } catch { }; if ("$v" -notmatch '3\.11') { try { $v = (& python --version 2>&1) } catch { } }; if ("$v" -match '3\.11') { $v } else { throw "$v" } } "winget install -e --id Python.Python.3.11"
 
 if (-not $CheckOnly) {
     if (-not $Bundle) { throw "-Bundle is required unless -CheckOnly" }

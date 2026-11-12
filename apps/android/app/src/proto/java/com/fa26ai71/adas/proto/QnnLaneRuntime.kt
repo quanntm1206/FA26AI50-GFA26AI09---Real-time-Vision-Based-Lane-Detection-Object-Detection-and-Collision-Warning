@@ -55,19 +55,24 @@ class QnnLaneRuntime(
         val QNN_OPTIONS = mapOf("backend_type" to "htp", "htp_performance_mode" to "burst", "htp_graph_finalization_optimization_mode" to "3")
     }
 
+    @Synchronized
     private fun open(): OrtSession {
         session?.let { return it }
+        // SessionOptions hold native memory: closed once the session is created (review 2026-11-12)
         val s = try {
             Os.setenv("ADSP_LIBRARY_PATH", adspLibraryPath(nativeLibDir), true)
-            val so = OrtSession.SessionOptions()
-            so.addConfigEntry("session.disable_cpu_ep_fallback", "1")
-            so.addQnn(QNN_OPTIONS)
-            env.createSession(model.absolutePath, so).also { backend = "htp" }
+            OrtSession.SessionOptions().use { so ->
+                so.addConfigEntry("session.disable_cpu_ep_fallback", "1")
+                so.addQnn(QNN_OPTIONS)
+                env.createSession(model.absolutePath, so).also { backend = "htp" }
+            }
         } catch (t: Throwable) {
             openError = "${t.javaClass.simpleName}: ${t.message}"
             Log.w("AdasProto", "QNN HTP lane unavailable, ORT CPU fallback: $openError")
-            env.createSession(model.absolutePath, OrtSession.SessionOptions().apply { setIntraOpNumThreads(4) })
-                .also { backend = "ort_cpu_fallback" }
+            OrtSession.SessionOptions().use { so ->
+                so.setIntraOpNumThreads(4)
+                env.createSession(model.absolutePath, so).also { backend = "ort_cpu_fallback" }
+            }
         }
         inName = s.inputNames.first()
         session = s
@@ -104,6 +109,7 @@ class QnnLaneRuntime(
         return lanes
     }
 
+    @Synchronized
     override fun close() {
         session?.close(); session = null
     }

@@ -11,8 +11,10 @@ import kotlin.math.roundToInt
  * pass through. Unmatched lanes pass through unchanged; a lane that disappears is not held. Coordinates are image pixels.
  */
 class LaneSmoother(private val alpha: Float = 0.5f, private val matchPx: Float = 70f) {
-    private var prev: List<List<Pair<Float, Float>>> = emptyList()
+    // smooth() runs on the lane thread, reset() from AdasPipeline.clear() on another thread (review 2026-11-12): both synchronized
+    @Volatile private var prev: List<List<Pair<Float, Float>>> = emptyList()
 
+    @Synchronized
     fun smooth(lanes: List<List<Pair<Float, Float>>>): List<List<Pair<Float, Float>>> {
         val used = BooleanArray(prev.size)
         val out = lanes.map { ln ->
@@ -32,6 +34,7 @@ class LaneSmoother(private val alpha: Float = 0.5f, private val matchPx: Float =
         return out
     }
 
+    @Synchronized
     fun reset() { prev = emptyList() }
 
     companion object {

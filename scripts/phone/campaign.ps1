@@ -16,8 +16,10 @@ param(
 )
 $ErrorActionPreference = "Stop"
 if (-not $env:ADB) { $env:ADB = (Get-Command adb -ErrorAction SilentlyContinue).Source }
+if (-not $DryRun -and -not $env:ADB) { throw "adb not found: put <android sdk>/platform-tools on PATH or set env ADB" }
 $q = Join-Path $PSScriptRoot "run_app_test_queue.ps1"
 $log = Join-Path $DataRoot "runs/fps_campaign.log"
+if (-not $DryRun) { New-Item -ItemType Directory -Force (Split-Path $log) | Out-Null }
 $steps = (Get-Content $Plan -Raw | ConvertFrom-Json).steps
 
 function Get-Apk([string]$commit) {
@@ -25,7 +27,13 @@ function Get-Apk([string]$commit) {
     if (Test-Path $apk) { return $apk }
     if ($DryRun) { return "$apk (to build)" }
     $wt = Join-Path ([IO.Path]::GetTempPath()) "adastest_build_$commit"
-    if (-not (Test-Path $wt)) { git -C $Repo worktree add --detach $wt $commit | Out-Null }
+    if (-not (Test-Path $wt)) {
+        git -C $Repo worktree add --detach $wt $commit | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw "git worktree add $commit failed (git -C $Repo fetch origin first?)" }
+    }
+    # the SDK location may only be in the gitignored local.properties of the main checkout
+    $lp = Join-Path $Repo "apps/android/local.properties"
+    if (Test-Path $lp) { Copy-Item $lp (Join-Path $wt "apps/android/local.properties") -Force }
     $assets = Join-Path $DataRoot "assets"
     if (-not (Test-Path $assets)) { throw "missing $assets (model assets from the handoff bundle)" }
     Copy-Item -Recurse -Force (Join-Path $assets "*") (Join-Path $wt "apps/android/app/src/")
@@ -45,7 +53,9 @@ foreach ($s in $steps) {
         $s.name, $s.commit, $apk, ($s.variants -join ","), $s.rounds, $s.fps_lane, $n, $s.note)
     if ($DryRun) { continue }
     Write-Output "CAMPAIGN step $($s.name) start $(Get-Date -Format HH:mm:ss) apk $($s.commit)" | Tee-Object -FilePath $log -Append
-    & $env:ADB -s $Device install -r $apk *>&1 | Tee-Object -FilePath $log -Append
+    $inst = (& $env:ADB -s $Device install -r -d $apk 2>&1 | Out-String)
+    $inst | Tee-Object -FilePath $log -Append
+    if ($LASTEXITCODE -ne 0 -or $inst -notmatch "Success") { throw "adb install $apk failed: $inst" }
     $qa = @{ Group = "P"; Device = $Device; Variants = [string[]]$s.variants; Rounds = [int]$s.rounds; Tag = "main"; StopAt = $StopAt; DataRoot = $DataRoot }
     if ($s.fps_lane) { $qa.FpsLane = $s.fps_lane }
     & $q @qa *>&1 | Tee-Object -FilePath $log -Append

@@ -1825,9 +1825,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         markingSession = null
         markingRuntime = null
         laneRuntime = null
-        clrnetRuntime = null
         analysisExecutor.shutdownNow()
         laneExecutor.shutdownNow()
+        // review 2026-11-12: release the lane runtime's native session (HTP / GPU delegate) once the lane thread is stopped
+        val lane = clrnetRuntime
+        clrnetRuntime = null
+        runCatching { laneExecutor.awaitTermination(500, java.util.concurrent.TimeUnit.MILLISECONDS) }
+        (lane as? AutoCloseable)?.let { runCatching { it.close() } }
         loadExecutor.shutdownNow()
         guardExecutor.shutdownNow()
         super.onDestroy()
