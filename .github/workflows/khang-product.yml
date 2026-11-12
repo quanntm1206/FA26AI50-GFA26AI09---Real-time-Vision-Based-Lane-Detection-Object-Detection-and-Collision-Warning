@@ -1,0 +1,228 @@
+# CI for the Task 3 product (Phân chia/Khang/adas-product): lint+test, frontend, docker images (CPU), compose smoke.
+# Only runs when the product folder or this file changes. Other members' workflows are not touched.
+name: khang-product
+
+on:
+  push:
+    paths:
+      - "Phân chia/Khang/adas-product/**"
+      - ".github/workflows/khang-product.yml"
+  pull_request:
+    paths:
+      - "Phân chia/Khang/adas-product/**"
+      - ".github/workflows/khang-product.yml"
+  workflow_dispatch:
+
+# least privilege: read-only by default; jobs that need more say so explicitly
+permissions:
+  contents: read
+
+concurrency:
+  group: khang-product-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # the folder name is non-ASCII; steps that do not use defaults.run.working-directory go through this var
+  PRODUCT_DIR: "Phân chia/Khang/adas-product"
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"  # same major as frontend/Dockerfile
+  MODELS_TAG: task3-models-v1
+
+defaults:
+  run:
+    shell: bash
+    working-directory: "Phân chia/Khang/adas-product"
+
+jobs:
+  lint-test:
+    name: lint + test (python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: |
+            Phân chia/Khang/adas-product/services/*/requirements.txt
+            Phân chia/Khang/adas-product/requirements-dev.txt
+      - name: Install test dependencies (CPU-only torch, onnxruntime without CUDA)
+        run: |
+          python -m pip install --upgrade pip
+          # same pins as services/inference/Dockerfile (VARIANT=cpu); CPU wheels are ~200 MB instead of ~2.5 GB
+          pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu
+          sed 's/^onnxruntime-gpu==/onnxruntime==/' services/inference/requirements.txt > "$RUNNER_TEMP/inference-cpu.txt"
+          pip install -r "$RUNNER_TEMP/inference-cpu.txt" -r services/gateway/requirements.txt -r requirements-dev.txt
+      - name: ruff
+        run: ruff check .
+      - name: pytest (backend, no models)
+        run: pytest -q
+      - name: pytest (UAT scoring)
+        run: pytest -q uat
+      - name: vendored code matches its manifest
+        run: python scripts/vendor_sync.py --check
+
+  frontend:
+    name: frontend (build + vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+        working-directory: "Phân chia/Khang/adas-product/frontend"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: "Phân chia/Khang/adas-product/frontend/package-lock.json"
+      - run: npm ci
+      - run: npm run build  # tsc --noEmit + vite build
+      - run: npm test
+
+  docker:
+    name: docker images (gateway, frontend, inference-cpu)
+    needs: [lint-test, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Build always (catches Dockerfile breakage in PRs); push to GHCR only on push/dispatch, never on pull_request.
+    # The GPU inference image (nvidia/cuda base + CUDA 12.8 torch + CUDA 13 ORT libs) is ~24 GB and does not fit the
+    # disk of a GitHub-hosted runner, so it is built locally (`docker compose --profile gpu up --build`) and not here.
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PUSH: ${{ github.event_name != 'pull_request' }}
+    outputs:
+      owner: ${{ steps.meta.outputs.owner }}
+      tag: ${{ steps.meta.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: meta
+        name: Image names and tags (lowercase owner, short sha + branch slug)
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          sha="$(git rev-parse --short=7 HEAD)"
+          ref="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          slug="$(printf '%s' "$ref" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9._-]+/-/g; s/^[-.]+//; s/-+$//' | cut -c1-100)"
+          { echo "owner=$owner"; echo "sha=$sha"; echo "slug=$slug"; } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - if: env.PUSH == 'true'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: gateway
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ env.PRODUCT_DIR }}
+          file: ${{ env.PRODUCT_DIR }}/services/gateway/Dockerfile
+          push: ${{ env.PUSH == 'true' }}
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/adas-product-gateway:${{ steps.meta.outputs.sha }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/adas-product-gateway:${{ steps.meta.outputs.slug }}
+          cache-from: type=gha,scope=gateway
+          cache-to: type=gha,scope=gateway,mode=max
+      - name: frontend
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ env.PRODUCT_DIR }}/frontend
+          push: ${{ env.PUSH == 'true' }}
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/adas-product-frontend:${{ steps.meta.outputs.sha }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/adas-product-frontend:${{ steps.meta.outputs.slug }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
+      - name: inference (CPU variant)
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ env.PRODUCT_DIR }}
+          file: ${{ env.PRODUCT_DIR }}/services/inference/Dockerfile
+          build-args: |
+            VARIANT=cpu
+            BASE=python:3.12-slim
+          push: ${{ env.PUSH == 'true' }}
+          tags: |
+            ghcr.io/${{ steps.meta.outputs.owner }}/adas-product-inference-cpu:${{ steps.meta.outputs.sha }}
+            ghcr.io/${{ steps.meta.outputs.owner }}/adas-product-inference-cpu:${{ steps.meta.outputs.slug }}
+          cache-from: type=gha,scope=inference-cpu
+          cache-to: type=gha,scope=inference-cpu,mode=max
+
+  smoke:
+    name: compose smoke (cpu profile)
+    needs: docker
+    # Needs the images the docker job pushed; pull requests build but do not push, so there is nothing to run.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OWNER: ${{ needs.docker.outputs.owner }}
+      TAG: ${{ needs.docker.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - name: Is the models release published?
+        id: models
+        run: |
+          if gh release view "$MODELS_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::models release $MODELS_TAG not found; smoke skipped"
+          fi
+      - name: Fetch models (sha256-verified against configs/models.lock.json)
+        if: steps.models.outputs.found == 'true'
+        run: python scripts/fetch_models.py --models-dir "$RUNNER_TEMP/models" --repo "$GITHUB_REPOSITORY" --tag "$MODELS_TAG"
+      - name: Use the images built by this run
+        if: steps.models.outputs.found == 'true'
+        run: |
+          for pair in gateway:gateway:latest frontend:frontend:latest inference-cpu:inference:cpu; do
+            IFS=: read -r src name tag <<< "$pair"
+            docker pull "ghcr.io/$OWNER/adas-product-$src:$TAG"
+            docker tag "ghcr.io/$OWNER/adas-product-$src:$TAG" "adas-product/$name:$tag"
+          done
+          # throw-away passwords, generated per run, never stored
+          {
+            echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)"
+            echo "GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)"
+            echo "MODELS_DIR=$RUNNER_TEMP/models"
+          } >> "$GITHUB_ENV"
+      - name: compose up --wait (cpu profile)
+        if: steps.models.outputs.found == 'true'
+        run: docker compose --profile cpu up -d --wait --wait-timeout 600 --no-build
+      - name: Smoke
+        if: steps.models.outputs.found == 'true'
+        run: |
+          set -euo pipefail
+          curl -fsS http://localhost:8000/healthz | tee "$RUNNER_TEMP/healthz.json"; echo
+          python - "$RUNNER_TEMP/healthz.json" <<'PY'
+          import json, sys
+          h = json.load(open(sys.argv[1]))
+          assert h["inference"]["device"] == "cpu", h["inference"]
+          assert h["inference"]["models_loaded"] is True, h["inference"]
+          assert h["db"]["ok"] is True, h["db"]
+          print("healthz ok: device=cpu, models_loaded, db ok")
+          PY
+          # The repo holds no test image fixture, so POST /api/frame is not exercised here; it is covered by
+          # scripts/deploy_local.sh on a machine with KITTI.
+          echo "::warning::no test image committed in the repo; smoke checked /healthz only (device=cpu, models_loaded, db), not POST /api/frame"
+      - name: Container logs on failure
+        if: failure() && steps.models.outputs.found == 'true'
+        run: docker compose --profile cpu logs --no-color --tail 200
+      - name: Down
+        if: always() && steps.models.outputs.found == 'true'
+        run: docker compose --profile cpu down -v
