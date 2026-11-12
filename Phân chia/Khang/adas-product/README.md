@@ -90,7 +90,21 @@ python scripts/vendor_sync.py --check --against-git        # vendored code equal
 `loadtest/` (Locust, `pip install -r requirements-load.txt`): `locustfile.py` (one tracking session per simulated user,
 `POST /api/frame` : `GET /healthz` = 10 : 1 through the frontend proxy :8080), `run_loadtest.sh` / `.ps1` (steps 1, 5, 10, 20, 50, 100
 users x 120 s, warm-up, `docker stats` + `nvidia-smi` every 10 s), `summarize.py` (summary.json / summary.md, thresholds p95 > 1000 ms or
-failures > 1 %). Needs `DATA_DIR` (KITTI). Results: `results/loadtest_<utc>/`; screenshots: `loadtest/screenshots.py` -> `results/screenshots/`.
+failures > 1 %). Needs `DATA_DIR` (KITTI). Results: `results/loadtest_<utc>/`; screenshots: `loadtest/screenshots.py` -> `results/screenshots/`.
+
+Runs on the RTX 5060 Ti host (`failures %` / p95 of `/api/frame` at 100 users, from each `summary.md`):
+
+| run | folder | setup | 100 users |
+|---|---|---|---|
+| A | `results/loadtest_20261112T075322Z` | default `MAX_SESSIONS=16`, before the fix | failures 86.28 % (503: 6838), p95 560 ms |
+| B | `results/loadtest_20261112T080750Z` | workaround `MAX_SESSIONS=128`, before the fix | failures 0.00 %, p95 1800 ms |
+| C | `results/loadtest_20261112T083515Z` | default `MAX_SESSIONS=16`, after the fix | failures 0.00 %, p95 1500 ms |
+
+Bug (run A): `Engine.get_session()` evicted the oldest session beyond `MAX_SESSIONS` and called `Session.close()` (`pipe = None`) while another request on
+that session was queued on the inference lock, giving 503 `AttributeError: 'NoneType' object has no attribute 'process'`. Fix (commit `addfce1`): sessions are
+reference-counted, only idle sessions are evicted (a busy table may exceed `MAX_SESSIONS` temporarily), close happens outside the table lock, and an evicted
+session gets fresh state on its next frame; `tests/test_engine_sessions.py` reproduces it without models. In run C the 100-user step is limited by latency
+(threshold reached by p95 > 1000 ms), no longer by errors.
 
 ## CI (GitHub Actions)
 
