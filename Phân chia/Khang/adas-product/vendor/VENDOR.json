@@ -1,0 +1,436 @@
+{
+ "files": [
+  {
+   "vendored": "adas/__init__.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "header": true
+  },
+  {
+   "vendored": "adas/cls_eval.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/cls_eval.py",
+   "sha256": "72db0ed89d5eafaaf1ad35ef0c85adb73289e8770e82b5e6677488da2f4c3665",
+   "header": true
+  },
+  {
+   "vendored": "adas/config.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/config.py",
+   "sha256": "b4d770bc43acfb4489b3a067c4f7f8419c2cbd9c6137a450df3952dbf0589ee6",
+   "header": true
+  },
+  {
+   "vendored": "adas/corridor.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/corridor.py",
+   "sha256": "30b1f6dd8c78891fe6d3444fcbf3d3794929ac0dc7441aa1c9183d49d127d816",
+   "header": true
+  },
+  {
+   "vendored": "adas/detect.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/detect.py",
+   "sha256": "5e0047eb6908c92118c8fc2e385e354aed6478852ae4b0f7cfcfdb1d8a860b68",
+   "header": true
+  },
+  {
+   "vendored": "adas/ego_speed.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/ego_speed.py",
+   "sha256": "5870a648caf5c9011ccc0804484fbf1153bcd032bc113b81c4dc930bc403e8d7",
+   "header": true
+  },
+  {
+   "vendored": "adas/lane.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/lane.py",
+   "sha256": "376ea83bee954ef7cbaf78eaa7051bed09ac0f40495d48c33929d50b94122c33",
+   "header": true
+  },
+  {
+   "vendored": "adas/overlay.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/overlay.py",
+   "sha256": "5632782641237afab43ee914f96ab228b4b5aa6f0e487dbb42b5a105ebbafbf4",
+   "header": true
+  },
+  {
+   "vendored": "adas/pipeline.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/pipeline.py",
+   "sha256": "5a2ccbc58aa9cdf229ebb9d21fc94a52f741d2a6af26de07aa0e28cb4a23dd81",
+   "header": true
+  },
+  {
+   "vendored": "adas/policies.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/policies.py",
+   "sha256": "1c492c9de710a2595cfe93b8d797f5290d59578c90189725dd69fad6dd080bf2",
+   "header": true
+  },
+  {
+   "vendored": "adas/range_fusion.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/range_fusion.py",
+   "sha256": "962bff63fb046d9b5daf8a13c32ad4f1b82a923dfce185f9a5d0fb653130ea01",
+   "header": true
+  },
+  {
+   "vendored": "adas/range_ttc.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/range_ttc.py",
+   "sha256": "0f0a4550ab856dd82a7068b0206a63f5c26b57c25b718237ae77290552cc6a0b",
+   "header": true
+  },
+  {
+   "vendored": "adas/sources.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/sources.py",
+   "sha256": "cfe60fce8fa073b958c0dbba371d56c25c7c6416e844bf866d1fd1f6e2ff78cc",
+   "header": true
+  },
+  {
+   "vendored": "adas/vehicle_type.py",
+   "repo": "ADAS_Pipeline_v1",
+   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "path": "src/adas/vehicle_type.py",
+   "sha256": "265825c36216a3ca035791dcc78a7e08694af81ac1d1b341baf45833150e9dc2",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/__init__.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/__init__.py",
+   "sha256": "3944628ae24deed481607f3fa496a57bdaf5e5a4ed2e644674cf61c55e4a0b2a",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/adapters.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/adapters.py",
+   "sha256": "a74184cd724cbe3844b85de1adab648b3b0ab326495637bf1ea17d877c7f04e6",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/app/__init__.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/app/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/app/lane_events.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/app/lane_events.py",
+   "sha256": "9d0def1066cdd3bd8dfb4c229c00e68bf70774e5dd2076be2b1524145cddbfcc",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/app/marking_ref.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/app/marking_ref.py",
+   "sha256": "f54381c6d5a221f8b489f3b91877b9928902b94401e4108343f32472b83a83b2",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/app/phone_lane.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/app/phone_lane.py",
+   "sha256": "a2e4311ba96c66108f3dd94383410a875f6c02e2efdda6209cbb3a8c80e974e6",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/contracts.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/contracts.py",
+   "sha256": "30670355fdc2a5cdbf016069fe62802d04cbb895aa6b9a0759426d2a40d9d762",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/contracts_v2.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/contracts_v2.py",
+   "sha256": "78c2e8f724a442b992117423b00dd068366f25c733a904e5f115f2178cc8474e",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/__init__.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/__init__.py",
+   "sha256": "3e583fa5dbaf58b71260291776740158a50f7a7ddcf339f660d5725b36ae6700",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/canny_hough.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/canny_hough.py",
+   "sha256": "0336f81aca7d70a48d820c87a2bbe1290c05000002cb8e5ef15ce31bee8c752d",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/carla_intrusion.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/carla_intrusion.py",
+   "sha256": "20bdb794f376edea9a94f2dc062b1bfa643398e16a6322d82ac75dc7ca868bc8",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/culane.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/culane.py",
+   "sha256": "85a3db60e926097b0d36e3085ed26d6fe48810a820cb083ecfe3465ba5adcd05",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/external.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/external.py",
+   "sha256": "2e107370194044bfc7face5f4e906e9707fbb01e0da4a43306144c9d59a5b469",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/intrusion.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/intrusion.py",
+   "sha256": "0888194c02259bd623fc019108fc691ded652a1cda277a95472153d975d1d220",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/legal.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/legal.py",
+   "sha256": "1751b1fa0e7fd9da0a75be5c03cd52a9aaeff787e0e31b562a816f79c769f363",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/lstr.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/lstr.py",
+   "sha256": "bc72d084b2bfaaa5423ff713302d6e97289feb0ee055e6e93852d7cf0916eb9c",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/position.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/position.py",
+   "sha256": "57e3084b2465cc5d245632d06538a7bdaccc7ae361e0c29907338be48243a40b",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/relation.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/relation.py",
+   "sha256": "e939148b26e9637c1bda85ff552bc3bdabfb490d5a2c54029021b32e3dbcd212",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/__init__.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/__init__.py",
+   "sha256": "b7a8a443367df8f11799086f32a8c0d05e2202d17fec565dc613b8978b1e90a7",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/bdd_marking.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/bdd_marking.py",
+   "sha256": "3af39166f3b0ec76e522a662c1839bb4e8ecdcd9b20c05acdc50fecb4a7c520c",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/bdd_stream.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/bdd_stream.py",
+   "sha256": "2fd412e18a9a6a2f7236737e0904dc9afb280406620e636436b99b2eae278385",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/boundary_geometry_v2.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/boundary_geometry_v2.py",
+   "sha256": "17f3dd1c9f68c15fd7584d1e853cf468291b6c79fbdb7e9903024fe6dd1d956b",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/marking_a_r4.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/marking_a_r4.py",
+   "sha256": "5a7af8390c451427ba9b994f902154a475b5ffc4fc364b7e2cffd0d041b38dc9",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/marking_cnn_v5.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/marking_cnn_v5.py",
+   "sha256": "e908f81c8bbf5680de4f24502312ff8f7441e03fe6870273918c9275efa74739",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/marking_v5.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/marking_v5.py",
+   "sha256": "1ff74ccd8cd0e9e4bbc512e3679a46bdbe4d42d68832fe9a500aacb1b4c09d97",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/paths.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/paths.py",
+   "sha256": "02c5840657b3b5ada3f72181bb4593460a90900025f5bcc0323f4e3c71c6f710",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/predictor_ch.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/predictor_ch.py",
+   "sha256": "0cd47d78718a40bf4ea1d4c5175c34bf7934d2faf28d51288e6f14e298d8ebbf",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv2/screen_score_v1.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv2/screen_score_v1.py",
+   "sha256": "422ec4f81bbbedd2ced23c960543dddf1dc73f781f696d1e5d85fae6a7e16244",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv3/__init__.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv3/__init__.py",
+   "sha256": "116e206ae6741cd9d391cbed48a5ce7b4f5f7f1620ca1dfa9b4a0d5395f4b088",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv3/clrnet_decode.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv3/clrnet_decode.py",
+   "sha256": "59dad4b9e9ca88563a79bfcd7444ee440355bc3b7624d0efc32d8853c69c6e42",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/lane/rv3/fast_marking.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/lane/rv3/fast_marking.py",
+   "sha256": "806add303e9192a026a0ec97f4482c4318f1459c71d3484f3d7d011f92dd642d",
+   "header": true
+  },
+  {
+   "vendored": "adas_baselines/pipeline.py",
+   "repo": "FA26AI71-vision-adas",
+   "commit": "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "path": "src/adas_baselines/pipeline.py",
+   "sha256": "4875bc32649079f1eb7c12464a0e0070aab9d64a57be1f8fb20408278a307195",
+   "header": true
+  },
+  {
+   "vendored": "data/dtt/protocols/priors_eff.json",
+   "repo": "Distance_TTC_v2",
+   "commit": "f4c7ada202b795c315e9c1bd2e8d56620e28fb28",
+   "path": "protocols/priors_eff.json",
+   "sha256": "77c29e5e6a9bb163fd8878784f0860cc1289bee902b471af9b1b40d2ec1fc66e",
+   "header": false
+  },
+  {
+   "vendored": "data/dtt/protocols/priors_near_v2m.json",
+   "repo": "Distance_TTC_v2",
+   "commit": "f4c7ada202b795c315e9c1bd2e8d56620e28fb28",
+   "path": "protocols/priors_near_v2m.json",
+   "sha256": "810094d5b2f9594719704cda5b5262cded1138a463f20e6fab87bfdc768aa453",
+   "header": false
+  },
+  {
+   "vendored": "data/dtt/protocols/protocol_v6.json",
+   "repo": "Distance_TTC_v2",
+   "commit": "f4c7ada202b795c315e9c1bd2e8d56620e28fb28",
+   "path": "protocols/protocol_v6.json",
+   "sha256": "e10a97bb7d7ba1eb0761caaedab5e962eb9f9c65ed644c33f91844fb567b5507",
+   "header": false
+  },
+  {
+   "vendored": "dtt/__init__.py",
+   "repo": "Distance_TTC_v2",
+   "commit": "f4c7ada202b795c315e9c1bd2e8d56620e28fb28",
+   "path": "src/dtt/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "header": true
+  },
+  {
+   "vendored": "dtt/fusion.py",
+   "repo": "Distance_TTC_v2",
+   "commit": "f4c7ada202b795c315e9c1bd2e8d56620e28fb28",
+   "path": "src/dtt/fusion.py",
+   "sha256": "349d72fef06b4ed33bf456dcbca20ad74d5ea0d153fe582f0d86192381b04eb0",
+   "header": true
+  },
+  {
+   "vendored": "dtt/geometry.py",
+   "repo": "Distance_TTC_v2",
+   "commit": "f4c7ada202b795c315e9c1bd2e8d56620e28fb28",
+   "path": "src/dtt/geometry.py",
+   "sha256": "2f25a100ad5f12f0aa038eb00194aaa9af82147783b12e514ffa6aaa94e8a987",
+   "header": true
+  },
+  {
+   "vendored": "dtt/ttc.py",
+   "repo": "Distance_TTC_v2",
+   "commit": "f4c7ada202b795c315e9c1bd2e8d56620e28fb28",
+   "path": "src/dtt/ttc.py",
+   "sha256": "2e5e1f290f85b9adcfa2168e1c2c612ef7e91915aa0e9539af83a372c512864e",
+   "header": true
+  },
+  {
+   "vendored": "dtt/ttc_kf.py",
+   "repo": "Distance_TTC_v2",
+   "commit": "f4c7ada202b795c315e9c1bd2e8d56620e28fb28",
+   "path": "src/dtt/ttc_kf.py",
+   "sha256": "75ce7d79c4c06a3aaed1eefa48bc34163ab1fc2a94eedad68340abb6f7f064e9",
+   "header": true
+  }
+ ]
+}
