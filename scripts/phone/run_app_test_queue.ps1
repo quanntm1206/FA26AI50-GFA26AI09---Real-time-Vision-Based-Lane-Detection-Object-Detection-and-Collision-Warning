@@ -9,10 +9,12 @@ write host_power.csv (dumpsys battery at start / end). Existing labels are skipp
 param(
     [ValidateSet("A", "A4", "B", "C", "E", "P")] [string]$Group = "A",
     [string]$Device = "",                       # adb serial or ip:port (Wi-Fi); "" = the only device
-    [string]$Out = "E:/adastest_data/runs",
-    [string]$Clip20 = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4",
+    # data root (handoff 2026-11-12): $env:ADAS_DATA_ROOT on a new machine, E:/adastest_data on the original PC
+    [string]$DataRoot = $(if ($env:ADAS_DATA_ROOT) { $env:ADAS_DATA_ROOT } else { "E:/adastest_data" }),
+    [string]$Out = "",
+    [string]$Clip20 = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4",   # may be absent: the phone copy is used when its sha256 matches
     [string]$Clip10 = "D:/FA26AI71_d4/phone_e5/clips/a73_130656_10min.mp4",
-    [string]$KittiDir = "E:/adastest_data/kitti_replay",
+    [string]$KittiDir = "",
     [string[]]$Variants = @("R0", "R1", "R2", "T1", "T2"),
     [string]$LaneWinner = "",                   # A4 / C: lane model chosen by Q1
     [string]$DetWinner = "544x960_fp16",        # C: detector variant chosen by Q1
@@ -30,6 +32,13 @@ param(
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
 )
 $ErrorActionPreference = "Stop"
+if (-not $Out) { $Out = Join-Path $DataRoot "runs" }
+if (-not $KittiDir) { $KittiDir = Join-Path $DataRoot "kitti_replay" }
+# sha256 of the clips that travel on the phone (docs/handoff/data_manifest.json)
+$KnownClipSha = @{
+    "a73_130656_20min.mp4" = "1d3620103a93b37e310db5c10556d52c5ac2dd7edd080a33562041234b066203"
+    "a73_130656_10min.mp4" = "49adab0d6b616232d88534743083dfa11d22f41dce597cdd67538f8d3833b67d"
+}
 $pkg = "com.fa26ai71.adastest"
 $logRoot = "/sdcard/Android/data/$pkg/files/AdasTest"
 $dev = if ($Device) { @("-s", $Device) } else { @() }
@@ -81,6 +90,16 @@ function Wait-Cool {
 
 function Push-Clip([string]$local) {
     $name = Split-Path $local -Leaf
+    if (-not (Test-Path $local)) {
+        # new machine without the clip: use the copy inside the app (files/clips) when it is there and, if known, its sha256 matches
+        $have = (Sh "run-as $pkg ls files/clips/$name") -join " "
+        if ($have -notmatch [regex]::Escape($name)) { throw "clip $name is neither at $local nor on the phone (files/clips)" }
+        if ($KnownClipSha.ContainsKey($name)) {
+            $sha = ((Sh "run-as $pkg sha256sum files/clips/$name") -join " ").Split(" ")[0]
+            if ($sha -ne $KnownClipSha[$name]) { throw "phone clip $name sha256 $sha != $($KnownClipSha[$name])" }
+        } else { Write-Output "  WARN phone clip $name used without a known sha256" }
+        return $name
+    }
     $have = (Sh "run-as $pkg ls -l files/clips/$name") -join " "
     if ($have -match [regex]::Escape($name) -and $have -match "\s$((Get-Item $local).Length)\s") { return $name }
     A @("push", $local, "/data/local/tmp/$name") | Out-Null
