@@ -1,0 +1,187 @@
+{
+ "utc": "20261112T072156Z",
+ "profile": "gpu",
+ "docker": "Docker Desktop 4.90.0, engine 29.7.2, nvidia runtime present",
+ "gpu": "NVIDIA GeForce RTX 5060 Ti (16 GB)",
+ "main_stack": {
+  "containers_health": {
+   "frontend": "healthy",
+   "gateway": "healthy",
+   "grafana": "healthy",
+   "inference": "healthy",
+   "postgres": "healthy",
+   "prometheus": "healthy"
+  },
+  "containers_memory_after_one_frame_and_idle": {
+   "adas-product-gateway-1": {
+    "mem": "71.21MiB / 15.49GiB",
+    "mem_pct": "0.45%",
+    "cpu": "0.16%"
+   },
+   "adas-product-inference-1": {
+    "mem": "2.212GiB / 15.49GiB",
+    "mem_pct": "14.27%",
+    "cpu": "0.20%"
+   },
+   "adas-product-grafana-1": {
+    "mem": "132.9MiB / 15.49GiB",
+    "mem_pct": "0.84%",
+    "cpu": "0.30%"
+   },
+   "adas-product-prometheus-1": {
+    "mem": "23.78MiB / 15.49GiB",
+    "mem_pct": "0.15%",
+    "cpu": "0.07%"
+   },
+   "adas-product-frontend-1": {
+    "mem": "18.12MiB / 15.49GiB",
+    "mem_pct": "0.11%",
+    "cpu": "0.00%"
+   },
+   "adas-product-postgres-1": {
+    "mem": "28.38MiB / 15.49GiB",
+    "mem_pct": "0.18%",
+    "cpu": "0.33%"
+   }
+  },
+  "smoke_log": "deploy_logs/deploy_20261112T070548Z.log",
+  "frame_via_8080": "5 objects (car, pedestrian, rider, bicycle, ...), first frame after start 15 s (model warm-up)"
+ },
+ "clean_clone": {
+  "path": "D:/adas_work/clean_clone_test/clone_20261112T071136Z",
+  "branch": "pipeline/feat-task3-product",
+  "commit": "639ea14",
+  "inputs": "only .env copied from .env.example + models via fetch_models --local-src",
+  "containers_health": {
+   "frontend": "healthy",
+   "gateway": "healthy",
+   "grafana": "healthy",
+   "inference": "healthy",
+   "postgres": "healthy",
+   "prometheus": "healthy"
+  },
+  "build_seconds": 223,
+  "up_wait_healthy_seconds": 10,
+  "build_note": "image layers were cached from the main-stack build; time is dominated by exporting the 24 GB inference image",
+  "healthz": {
+   "status": "ok",
+   "gateway": {
+    "ok": true
+   },
+   "inference": {
+    "ok": true,
+    "status": "ok",
+    "models_loaded": true,
+    "device": "cuda",
+    "detector_backend": "pt",
+    "detector_sha256": "f5d7772f",
+    "lane_providers": [
+     "CUDAExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "fusion_gp_enabled": true,
+    "vendor": {
+     "ok": true,
+     "problems": []
+    },
+    "sessions": 0
+   },
+   "db": {
+    "ok": true
+   },
+   "queue": {
+    "length": 0,
+    "max": 8
+   }
+  },
+  "frame_http": 200,
+  "frame_objects": 5,
+  "frame_ms": 14670.837741000014,
+  "frame_ms_detail": {
+   "detect_track": 14670.307231000152,
+   "lane": 6420.893924000211,
+   "fusion": 0.2281940001012117,
+   "e2e": 14670.837741000014
+  },
+  "frame_history_saved": true,
+  "first_frame_seconds": 14.9,
+  "prometheus_targets": {
+   "gateway": "up",
+   "inference": "up"
+  },
+  "grafana_dashboard_uid_adas-overview_http": 200,
+  "memory": {
+   "adas-cleanclone-inference-1": {
+    "mem": "2.077GiB / 15.49GiB",
+    "mem_pct": "13.41%",
+    "cpu": "0.43%"
+   },
+   "adas-cleanclone-grafana-1": {
+    "mem": "103.1MiB / 15.49GiB",
+    "mem_pct": "0.65%",
+    "cpu": "0.33%"
+   },
+   "adas-cleanclone-prometheus-1": {
+    "mem": "34.5MiB / 15.49GiB",
+    "mem_pct": "0.22%",
+    "cpu": "0.09%"
+   },
+   "adas-cleanclone-frontend-1": {
+    "mem": "15.29MiB / 15.49GiB",
+    "mem_pct": "0.10%",
+    "cpu": "0.00%"
+   },
+   "adas-cleanclone-gateway-1": {
+    "mem": "88.76MiB / 15.49GiB",
+    "mem_pct": "0.56%",
+    "cpu": "0.16%"
+   },
+   "adas-cleanclone-postgres-1": {
+    "mem": "40.83MiB / 15.49GiB",
+    "mem_pct": "0.26%",
+    "cpu": "3.07%"
+   }
+  },
+  "pytest": "37 passed, 1 skipped",
+  "vendor_check": "ok (54 files)"
+ },
+ "image_sizes": {
+  "adas-product/inference:gpu": {
+   "size": "24GB",
+   "id": "47a68898c615"
+  },
+  "adas-product/gateway:latest": {
+   "size": "285MB",
+   "id": "ff9483a842e8"
+  },
+  "adas-product/frontend:latest": {
+   "size": "73.9MB",
+   "id": "37767d5d068e"
+  },
+  "postgres:17-alpine": {
+   "size": "424MB",
+   "id": "e5d2edd28b1f"
+  },
+  "grafana/grafana:12.2.0": {
+   "size": "974MB",
+   "id": "74144189b384"
+  },
+  "prom/prometheus:v3.5.0": {
+   "size": "440MB",
+   "id": "63805ebb8d2b"
+  }
+ },
+ "build_times_seconds": {
+  "cold_gpu_build_all_images_first_time": 1029,
+  "rebuild_after_dockerfile_fix_gateway_frontend_inference": 40,
+  "cuda13_wheels_layer_plus_up_wait": 248,
+  "clean_clone_build_cached": 223
+ },
+ "failures_found_and_fixed": [
+  "inference container restart loop: ImportError libxcb.so.1 (cv2) -> apt libxcb1 libgl1 added to services/inference/Dockerfile",
+  "frontend restart loop: nginx [emerg] host not found in resolver \"${NGINX_LOCAL_RESOLVERS}\" -> ENV NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1 in frontend/Dockerfile",
+  "lane ran on CPU in the GPU container: onnxruntime-gpu 1.30 needs libcublasLt.so.13 / CUDA 13 -> nvidia cu13 wheels added; lane_providers now CUDAExecutionProvider",
+  "clean clone: POST /api/frame -> 503 'FileNotFoundError /app/vendor/data/dtt/protocols/protocol_v6.json': vendor/data was never committed (parent Khang/.gitignore ignores Data/) -> force-added, .gitignore anchored",
+  "Docker Desktop would not start: 'initializing Ingest server ... sailor-ingest.sock ... The file cannot be accessed by the system' (stale AF_UNIX reparse points); worked around by renaming %LOCALAPPDATA%/Docker/run and %LOCALAPPDATA%/docker-secrets-engine aside"
+ ]
+}
