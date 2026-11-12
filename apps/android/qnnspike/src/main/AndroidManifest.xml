@@ -3,6 +3,6 @@
     <application android:name=".QnnSpikeApp" android:label="QNN spike" android:extractNativeLibs="true">
         <!-- FastRPC client library of the vendor partition (Android 12+ needs it declared to be loadable by apps) -->
         <uses-native-library android:name="libcdsprpc.so" android:required="false" />
-        <activity android:name=".QnnSpikeActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" />
+        <activity android:name=".QnnSpikeActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>

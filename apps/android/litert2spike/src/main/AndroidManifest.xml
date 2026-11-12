@@ -5,6 +5,6 @@
         <uses-native-library android:name="libOpenCL.so" android:required="false" />
         <uses-native-library android:name="libOpenCL-pixel.so" android:required="false" />
         <uses-native-library android:name="libcdsprpc.so" android:required="false" />
-        <activity android:name=".SpikeActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" />
+        <activity android:name=".SpikeActivity" android:exported="true" android:theme="@android:style/Theme.Translucent.NoTitleBar" />
     </application>
 </manifest>
