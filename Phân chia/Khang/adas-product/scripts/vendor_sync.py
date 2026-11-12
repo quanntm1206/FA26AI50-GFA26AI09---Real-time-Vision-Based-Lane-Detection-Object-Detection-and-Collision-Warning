@@ -31,7 +31,7 @@ SOURCES = [
     {
         "name": "ADAS_Pipeline_v1",
         "env": "ADAS_PIPELINE_REPO",
-        "commit": "009d7c4",
+        "commit": "c0e7743",
         "strip": "src/adas/",
         "dest": "adas/",
         "glob": "src/adas",

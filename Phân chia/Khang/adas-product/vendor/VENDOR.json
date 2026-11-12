@@ -3,7 +3,7 @@
   {
    "vendored": "adas/__init__.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/__init__.py",
    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "header": true
@@ -11,7 +11,7 @@
   {
    "vendored": "adas/cls_eval.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/cls_eval.py",
    "sha256": "72db0ed89d5eafaaf1ad35ef0c85adb73289e8770e82b5e6677488da2f4c3665",
    "header": true
@@ -19,7 +19,7 @@
   {
    "vendored": "adas/config.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/config.py",
    "sha256": "b4d770bc43acfb4489b3a067c4f7f8419c2cbd9c6137a450df3952dbf0589ee6",
    "header": true
@@ -27,7 +27,7 @@
   {
    "vendored": "adas/corridor.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/corridor.py",
    "sha256": "30b1f6dd8c78891fe6d3444fcbf3d3794929ac0dc7441aa1c9183d49d127d816",
    "header": true
@@ -35,7 +35,7 @@
   {
    "vendored": "adas/detect.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/detect.py",
    "sha256": "5e0047eb6908c92118c8fc2e385e354aed6478852ae4b0f7cfcfdb1d8a860b68",
    "header": true
@@ -43,7 +43,7 @@
   {
    "vendored": "adas/ego_speed.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/ego_speed.py",
    "sha256": "5870a648caf5c9011ccc0804484fbf1153bcd032bc113b81c4dc930bc403e8d7",
    "header": true
@@ -51,15 +51,15 @@
   {
    "vendored": "adas/lane.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/lane.py",
-   "sha256": "376ea83bee954ef7cbaf78eaa7051bed09ac0f40495d48c33929d50b94122c33",
+   "sha256": "a0f3b016880e6b055c24d83f4f027bd3958d8fe5891eb337591021d298377f02",
    "header": true
   },
   {
    "vendored": "adas/overlay.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/overlay.py",
    "sha256": "5632782641237afab43ee914f96ab228b4b5aa6f0e487dbb42b5a105ebbafbf4",
    "header": true
@@ -67,7 +67,7 @@
   {
    "vendored": "adas/pipeline.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/pipeline.py",
    "sha256": "5a2ccbc58aa9cdf229ebb9d21fc94a52f741d2a6af26de07aa0e28cb4a23dd81",
    "header": true
@@ -75,7 +75,7 @@
   {
    "vendored": "adas/policies.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/policies.py",
    "sha256": "1c492c9de710a2595cfe93b8d797f5290d59578c90189725dd69fad6dd080bf2",
    "header": true
@@ -83,7 +83,7 @@
   {
    "vendored": "adas/range_fusion.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/range_fusion.py",
    "sha256": "962bff63fb046d9b5daf8a13c32ad4f1b82a923dfce185f9a5d0fb653130ea01",
    "header": true
@@ -91,7 +91,7 @@
   {
    "vendored": "adas/range_ttc.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/range_ttc.py",
    "sha256": "0f0a4550ab856dd82a7068b0206a63f5c26b57c25b718237ae77290552cc6a0b",
    "header": true
@@ -99,7 +99,7 @@
   {
    "vendored": "adas/sources.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/sources.py",
    "sha256": "cfe60fce8fa073b958c0dbba371d56c25c7c6416e844bf866d1fd1f6e2ff78cc",
    "header": true
@@ -107,7 +107,7 @@
   {
    "vendored": "adas/vehicle_type.py",
    "repo": "ADAS_Pipeline_v1",
-   "commit": "009d7c45e78a71d84607eaeb05f4502c4584643a",
+   "commit": "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
    "path": "src/adas/vehicle_type.py",
    "sha256": "265825c36216a3ca035791dcc78a7e08694af81ac1d1b341baf45833150e9dc2",
    "header": true

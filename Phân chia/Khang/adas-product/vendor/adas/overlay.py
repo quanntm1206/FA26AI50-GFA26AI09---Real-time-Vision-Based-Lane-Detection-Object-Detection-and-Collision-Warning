@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/overlay.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/overlay.py
 """Draw one pipeline result on the frame (lanes, ego boundaries, boxes with Z/TTC, FCW + lane banner)."""
 
 import cv2

@@ -4,7 +4,7 @@
 
 Environment (no absolute paths in the repo):
   MODELS_DIR, LANE_ARTIFACTS, DATA_DIR   as for the service (DATA_DIR/KITTI/Tracking/training/{image_02,calib})
-  ADAS_REF_REPO     a checkout of ADAS_Pipeline_v1 @ 009d7c4 (a clean `git archive` is best: a dirty working tree changes the reference)
+  ADAS_REF_REPO     a checkout of ADAS_Pipeline_v1 @ c0e7743 (a clean `git archive` is best: a dirty working tree changes the reference)
   ADAS_REF_PYTHON   python of the reference environment (its own venv)
   ADAS_REF_ENV      extra env for the reference run as KEY=VALUE;KEY=VALUE (ADAS_MATERIAL, QUAN_REPO, DTT_REPO, CLRNET_ONNX,
                     KITTI_TRACKING, ADAS_OUT ...)
@@ -123,6 +123,7 @@ def main() -> int:
         "reference": {"run_dir_name": ref_dir.name, "argv": run_meta.get("_meta", {}).get("argv"),
                       "fusion_fuc": run_meta.get("_meta", {}).get("fusion_fuc"),
                       "detector_backend": run_meta.get("detector_backend"),
+                      "lane_providers": run_meta.get("_meta", {}).get("lane_providers"),
                       "config_sha256": run_meta.get("_meta", {}).get("config_sha256"),
                       "gpu": run_meta.get("_meta", {}).get("gpu")},
     }

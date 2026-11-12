@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/range_ttc.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/range_ttc.py
 """Distance + TTC + warning per tracked object, online (one frame at a time).
 
 All maths comes from Khang's Distance_TTC_v2 (`dtt.ttc`, `dtt.ttc_kf`): Z = f_y * H / h (V2-M prior),

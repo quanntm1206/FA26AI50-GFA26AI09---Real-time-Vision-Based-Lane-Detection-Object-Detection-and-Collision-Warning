@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/vehicle_type.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/vehicle_type.py
 """Body-type classifier (Distance_TTC_v2 v8, VTID2 MobileNetV4/EfficientNet-Lite, ONNX) -> per-type height for the range.
 
 Per track: classify the box crop when the track is new and then every `every_k` frames, sum the calibrated

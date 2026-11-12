@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/policies.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/policies.py
 """Alert policies applied after detection + range/TTC + corridor (protocols/protocol_e1b.json).
 
 - lead_only: FCW looks only at the closest in-path object (CIPV), not at every in-path object.

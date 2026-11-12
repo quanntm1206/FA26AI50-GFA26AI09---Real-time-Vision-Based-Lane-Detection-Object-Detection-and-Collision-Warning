@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/config.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/config.py
 """Load config.yaml and resolve ${ENV:-default}, {root}, {drive} and {paths.*} placeholders."""
 
 import hashlib

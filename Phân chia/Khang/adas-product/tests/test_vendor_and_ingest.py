@@ -26,7 +26,7 @@ def test_vendor_check_passes():
 
 def test_vendor_manifest_pins_commits_and_headers():
     files = json.loads((ROOT / "vendor" / "VENDOR.json").read_text(encoding="utf-8"))["files"]
-    assert {f["commit"][:7] for f in files} == {"009d7c4", "f4c7ada", "f4332e7"}
+    assert {f["commit"][:7] for f in files} == {"c0e7743", "f4c7ada", "f4332e7"}
     for f in files:
         if f["header"]:
             first = (ROOT / "vendor" / f["vendored"]).read_text(encoding="utf-8").splitlines()[0]

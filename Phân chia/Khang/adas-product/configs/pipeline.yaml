@@ -1,4 +1,4 @@
-# adas-product pipeline config. Copy of ADAS_Pipeline_v1 config.yaml @009d7c4 with every path taken from the environment
+# adas-product pipeline config. Copy of ADAS_Pipeline_v1 config.yaml @c0e7743 with every path taken from the environment
 # (set in services/inference/settings.py with defaults relative to the product folder; PRODUCT_ROOT = product folder):
 #   MODELS_DIR     model weights   (object/yolov8s_best.pt, object/d1_rfs_960.onnx, marking_c16_ensemble.onnx, lane_onnx/clrnet-r18.onnx)
 #   LANE_ARTIFACTS Quan's lane JSON parameters (read by adas_baselines at import via QUAN_LANE_ARTIFACTS)

@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/sources.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/sources.py
 """Frame sources: KITTI Tracking sequence (native size, 10 Hz) or video subsampled to the processing rate."""
 
 from pathlib import Path

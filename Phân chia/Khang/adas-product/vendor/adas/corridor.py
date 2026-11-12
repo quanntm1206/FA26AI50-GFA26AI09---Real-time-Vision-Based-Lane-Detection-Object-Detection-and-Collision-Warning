@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/corridor.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/corridor.py
 """Ego corridor: which objects are in the path of the ego vehicle.
 
 Two rules, chosen per frame:

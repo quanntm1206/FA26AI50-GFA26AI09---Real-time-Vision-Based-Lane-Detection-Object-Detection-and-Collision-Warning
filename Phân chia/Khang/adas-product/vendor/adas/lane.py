@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/lane.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/lane.py
 """Lane branch: CLRNet-R18 (ONNX) -> ego boundaries -> C16 marking (ONNX) -> LANE_CHANGE / VIOLATION_SOLID.
 
 Thin wrapper around Quân's code at FA26AI71-vision-adas @ f4332e7 (`adas_baselines.app.*`), called exactly
@@ -13,10 +13,27 @@ import numpy as np
 from .config import file_sha256
 
 
+def _add_nvidia_dll_dirs():
+    """Windows: the pip `nvidia-*-cu13` wheels put DLLs in nvidia/<pkg>/bin/x86_64, which ort.preload_dlls() does not
+    scan -> CUDA EP fails to load (cublasLt64_13.dll missing) and ORT silently falls back to CPU (lane 8 -> ~120 ms)."""
+    import os
+    import site
+
+    if not hasattr(os, "add_dll_directory") or os.environ.get("ADAS_NO_NVIDIA_DLL_FIX") == "1":  # =1: repro of the pre-fix env
+        return
+    for sp in site.getsitepackages():
+        for d in Path(sp, "nvidia").glob("*/bin*"):
+            for b in (d, *d.glob("x86_64")):
+                if b.is_dir() and any(b.glob("*.dll")):
+                    os.add_dll_directory(str(b))
+                    os.environ["PATH"] = str(b) + os.pathsep + os.environ.get("PATH", "")
+
+
 def ort_providers(wanted):
     """ORT >= 1.21 GPU wheels need the pip CUDA/cuDNN DLLs preloaded, else CUDA EP falls back to CPU."""
     import onnxruntime as ort
 
+    _add_nvidia_dll_dirs()
     if hasattr(ort, "preload_dlls"):
         try:
             ort.preload_dlls()

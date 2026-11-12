@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/detect.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/detect.py
 """Object branch: D1 detector (YOLOv8s fine-tuned at 960, Object report) + ByteTrack, 7 collision classes."""
 
 from pathlib import Path

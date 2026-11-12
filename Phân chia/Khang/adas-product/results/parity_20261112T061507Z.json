@@ -1,0 +1,69 @@
+{
+ "utc": "20261112T061507Z",
+ "seq": "0000",
+ "frames_requested": 60,
+ "result": {
+  "frames_compared": 60,
+  "frames_prod": 60,
+  "frames_ref": 60,
+  "frames_same_object_count": 60,
+  "frames_same_fcw_level": 60,
+  "frames_same_lanes": 59,
+  "objects_paired": 368,
+  "ttc_pairs_both_non_null": 129,
+  "ttc_null_mismatch": 0,
+  "max_abs_dz_m": 0.0,
+  "max_abs_dttc_s": 0.0,
+  "worst": {
+   "dz": null,
+   "dttc": null
+  },
+  "all_equal_count_and_level": true
+ },
+ "product": {
+  "engine_info": {
+   "models_loaded": true,
+   "device": "cuda",
+   "detector_backend": "pt",
+   "detector_sha256": "f5d7772f",
+   "lane_providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "fusion_gp_enabled": true,
+   "vendor": {
+    "ok": true,
+    "problems": []
+   },
+   "sessions": 0
+  },
+  "vendor_commits": [
+   "c0e77437fd40d49e05d53c32d4b0e022d69a522e",
+   "f4332e731a0b3fdb96193d30022ab2d9c5a698f7",
+   "f4c7ada202b795c315e9c1bd2e8d56620e28fb28"
+  ],
+  "config_sha256": "52e6b4dbb7196fdaceba470846af2ad30db36c0e3cd10371ed5cd48e071f3e95"
+ },
+ "reference": {
+  "run_dir_name": "20261112T061417Z_run_parity_0000",
+  "argv": [
+   "scripts/01_run.py",
+   "--kitti-seq",
+   "0000",
+   "--max-frames",
+   "60",
+   "--fusion",
+   "--no-video",
+   "--name",
+   "parity_0000"
+  ],
+  "fusion_fuc": true,
+  "detector_backend": "pt",
+  "lane_providers": [
+   "CUDAExecutionProvider",
+   "CPUExecutionProvider"
+  ],
+  "config_sha256": "64e0579b5c9c7dcfb016d7169a9e93c173b13e53bd0163c01939bc46320d77b7",
+  "gpu": "NVIDIA GeForce RTX 5060 Ti"
+ }
+}

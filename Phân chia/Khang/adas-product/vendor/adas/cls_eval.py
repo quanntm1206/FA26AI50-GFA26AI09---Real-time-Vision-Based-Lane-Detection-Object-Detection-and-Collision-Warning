@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/cls_eval.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/cls_eval.py
 """Class-recognition scoring: match boxes class-agnostically, then ask whether the matched box got the right class."""
 
 import numpy as np

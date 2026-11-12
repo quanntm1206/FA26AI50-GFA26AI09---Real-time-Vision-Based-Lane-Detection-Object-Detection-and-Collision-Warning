@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/pipeline.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/pipeline.py
 """Orchestrator: lane branch and object branch on the same frame (2 threads or sequential), then fusion.
 
     frame -+-> LaneModule  (CLRNet -> C16 -> lane events)          -+

@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/ego_speed.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/ego_speed.py
 """Ego speed from a LaneTeach `gps.csv` (1 Hz Android Location fixes, column `video_ms` = position in the video).
 
     elapsed_ns,utc_ms,lat,lon,alt_m,h_acc_m,speed_mps,speed_acc_mps,bearing_deg,bearing_acc_deg,video_ms

@@ -1,4 +1,4 @@
-# vendored from ADAS_Pipeline_v1@009d7c4:src/adas/range_fusion.py
+# vendored from ADAS_Pipeline_v1@c0e7743:src/adas/range_fusion.py
 """FUc range (Distance_TTC_v2 Chapter VII, protocols/protocol_v6.json): V2-M fused with a self-calibrated ground-plane cue.
 
 Per object: Z_gp = f_y * cam_h / (y2 - c_y); the camera offset = running median of log(Z_gp / Z_V2M) over the usable
