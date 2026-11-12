@@ -1,0 +1,285 @@
+[07:51:20Z] profile=gpu root=D:\adas\t3\Phân chia\Khang\adas-product
+[07:51:20Z] pull (registry images) then build (local images)
+[07:51:20Z] > docker compose --profile gpu pull --ignore-buildable
+[07:51:25Z]  Image adas-product/inference:gpu Skipped Image can be built
+[07:51:26Z]  Image adas-product/gateway:latest Skipped Image can be built
+[07:51:26Z]  Image adas-product/frontend:latest Skipped Image can be built
+[07:51:26Z]  Image postgres:17-alpine Pulling
+[07:51:26Z]  Image prom/prometheus:v3.5.0 Pulling
+[07:51:26Z]  Image grafana/grafana:12.2.0 Pulling
+[07:51:26Z]  Image grafana/grafana:12.2.0 Pulled
+[07:51:26Z]  Image prom/prometheus:v3.5.0 Pulled
+[07:51:26Z]  Image postgres:17-alpine Pulled
+[07:51:26Z] > docker compose --profile gpu build
+[07:51:30Z]  Image adas-product/gateway:latest Building
+[07:51:30Z]  Image adas-product/frontend:latest Building
+[07:51:30Z]  Image adas-product/inference:gpu Building
+[07:51:30Z] #1 [internal] load local bake definitions
+[07:51:30Z] #1 reading from stdin 1.59kB done
+[07:51:30Z] #1 DONE 0.0s
+[07:51:30Z] 
+[07:51:30Z] #2 [frontend internal] load build definition from Dockerfile
+[07:51:30Z] #2 transferring dockerfile: 883B done
+[07:51:30Z] #2 DONE 0.0s
+[07:51:30Z] 
+[07:51:30Z] #3 [inference internal] load build definition from Dockerfile
+[07:51:30Z] #3 transferring dockerfile: 2.87kB done
+[07:51:30Z] #3 DONE 0.0s
+[07:51:30Z] 
+[07:51:30Z] #4 [gateway internal] load build definition from Dockerfile
+[07:51:30Z] #4 transferring dockerfile: 883B done
+[07:51:30Z] #4 DONE 0.1s
+[07:51:30Z] 
+[07:51:30Z] #5 [auth] nvidia/cuda:pull token for registry-1.docker.io
+[07:51:30Z] #5 DONE 0.0s
+[07:51:30Z] 
+[07:51:30Z] #6 [gateway internal] load metadata for docker.io/library/python:3.12-slim
+[07:51:30Z] #6 ...
+[07:51:30Z] 
+[07:51:30Z] #7 [auth] docker/dockerfile:pull token for registry-1.docker.io
+[07:51:30Z] #7 DONE 0.0s
+[07:51:30Z] 
+[07:51:30Z] #8 [auth] library/python:pull token for registry-1.docker.io
+[07:51:30Z] #8 DONE 0.0s
+[07:51:30Z] 
+[07:51:30Z] #9 [inference internal] load metadata for docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
+[07:51:30Z] #9 DONE 1.3s
+[07:51:30Z] 
+[07:51:30Z] #10 [frontend] resolve image config for docker-image://docker.io/docker/dockerfile:1
+[07:51:30Z] #10 ...
+[07:51:30Z] 
+[07:51:30Z] #11 [inference internal] load .dockerignore
+[07:51:30Z] #11 transferring context: 191B done
+[07:51:30Z] #11 DONE 0.0s
+[07:51:30Z] 
+[07:51:30Z] #12 [inference internal] load build context
+[07:51:30Z] #12 DONE 0.0s
+[07:51:30Z] 
+[07:51:30Z] #6 [gateway internal] load metadata for docker.io/library/python:3.12-slim
+[07:51:30Z] #6 DONE 1.4s
+[07:51:30Z] 
+[07:51:30Z] #11 [gateway internal] load .dockerignore
+[07:51:30Z] #11 transferring context: 191B done
+[07:51:30Z] #11 DONE 0.0s
+[07:51:30Z] 
+[07:51:30Z] #13 [inference  1/13] FROM docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d8dfd9a702d5447a5f29d08d56da6f64f0a1eb34bc
+[07:51:30Z] #13 resolve docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d8dfd9a702d5447a5f29d08d56da6f64f0a1eb34bc 0.1s done
+[07:51:30Z] #13 DONE 0.1s
+[07:51:30Z] 
+[07:51:30Z] #10 [frontend] resolve image config for docker-image://docker.io/docker/dockerfile:1
+[07:51:30Z] #10 DONE 1.5s
+[07:51:30Z] 
+[07:51:30Z] #12 [inference internal] load build context
+[07:51:30Z] #12 transferring context: 435.50kB 0.0s done
+[07:51:30Z] #12 DONE 0.1s
+[07:51:30Z] 
+[07:51:30Z] #14 [gateway 1/7] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+[07:51:30Z] #14 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.1s done
+[07:51:31Z] #14 DONE 0.1s
+[07:51:31Z] 
+[07:51:31Z] #15 [frontend] docker-image://docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+[07:51:31Z] #15 resolve docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+[07:51:31Z] #15 resolve docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e 0.1s done
+[07:51:31Z] #15 CACHED
+[07:51:31Z] 
+[07:51:31Z] #16 [inference  3/13] WORKDIR /app
+[07:51:31Z] #16 CACHED
+[07:51:31Z] 
+[07:51:31Z] #17 [inference 12/13] RUN useradd --create-home --uid 10001 adas && mkdir -p /shared /models && chown -R adas /shared /app
+[07:51:31Z] #17 CACHED
+[07:51:31Z] 
+[07:51:31Z] #18 [inference 11/13] COPY services/inference/app.py services/inference/engine.py /app/services/inference/
+[07:51:31Z] #18 CACHED
+[07:51:31Z] 
+[07:51:31Z] #19 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+[07:51:31Z] #19 CACHED
+[07:51:31Z] 
+[07:51:31Z] #20 [inference  9/13] COPY configs /app/configs
+[07:51:31Z] #20 CACHED
+[07:51:31Z] 
+[07:51:31Z] #21 [inference  8/13] COPY vendor /app/vendor
+[07:51:31Z] #21 CACHED
+[07:51:31Z] 
+[07:51:31Z] #22 [inference 10/13] COPY scripts/vendor_sync.py /app/scripts/vendor_sync.py
+[07:51:31Z] #22 CACHED
+[07:51:31Z] 
+[07:51:31Z] #23 [inference  4/13] COPY services/inference/requirements.txt /tmp/requirements.txt
+[07:51:31Z] #23 CACHED
+[07:51:31Z] 
+[07:51:31Z] #24 [inference  7/13] RUN apt-get update && apt-get install -y --no-install-recommends libxcb1 libgl1 && rm -rf /var/lib/apt/lists/*
+[07:51:31Z] #24 CACHED
+[07:51:31Z] 
+[07:51:31Z] #25 [inference  2/13] RUN if ! command -v python3 >/dev/null; then       apt-get update && apt-get install -y --no-install-recommends python3 python3-venv python3-pip libglib2.0-0       && rm -rf /var/lib/apt/lists/*;     else apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 && rm -rf /var/lib/apt/lists/*; fi  && python3 -m venv /opt/venv
+[07:51:31Z] #25 CACHED
+[07:51:31Z] 
+[07:51:31Z] #26 [inference  5/13] RUN if [ "gpu" = "cpu" ]; then       pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu       && sed -i 's/^onnxruntime-gpu==/onnxruntime==/' /tmp/requirements.txt;     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi  && pip install -r /tmp/requirements.txt
+[07:51:31Z] #26 CACHED
+[07:51:31Z] 
+[07:51:31Z] #27 [inference 13/13] WORKDIR /app/services/inference
+[07:51:31Z] #27 CACHED
+[07:51:31Z] 
+[07:51:31Z] #28 [gateway internal] load build context
+[07:51:31Z] #28 transferring context: 33.09kB done
+[07:51:31Z] #28 DONE 0.0s
+[07:51:31Z] 
+[07:51:31Z] #29 [gateway 3/7] COPY services/gateway/requirements.txt /tmp/requirements.txt
+[07:51:31Z] #29 CACHED
+[07:51:31Z] 
+[07:51:31Z] #30 [gateway 5/7] COPY services/gateway/*.py /app/services/gateway/
+[07:51:31Z] #30 CACHED
+[07:51:31Z] 
+[07:51:31Z] #31 [gateway 4/7] RUN pip install -r /tmp/requirements.txt
+[07:51:31Z] #31 CACHED
+[07:51:31Z] 
+[07:51:31Z] #32 [gateway 2/7] WORKDIR /app
+[07:51:31Z] #32 CACHED
+[07:51:31Z] 
+[07:51:31Z] #33 [gateway 6/7] RUN useradd --create-home --uid 10001 adas && mkdir -p /shared /app/data && chown -R adas /shared /app
+[07:51:31Z] #33 CACHED
+[07:51:31Z] 
+[07:51:31Z] #34 [gateway 7/7] WORKDIR /app/services/gateway
+[07:51:31Z] #34 CACHED
+[07:51:31Z] 
+[07:51:31Z] #35 [inference] exporting to image
+[07:51:31Z] #35 exporting layers done
+[07:51:31Z] #35 exporting manifest sha256:7f5a9e216e7fbd8528d88ecebdeddbf6d8ed43128c2dfe79df0c1c5fe9974d0b 0.0s done
+[07:51:31Z] #35 exporting config sha256:6aa8abb2d2274a96960d11858ad01c2256683c5424d13d21ea962d538afd80f2 0.0s done
+[07:51:31Z] #35 exporting attestation manifest sha256:2041e077ade06f329cb297511f46aa5e7f63aade831487ed07be572213f895dc
+[07:51:31Z] #35 exporting attestation manifest sha256:2041e077ade06f329cb297511f46aa5e7f63aade831487ed07be572213f895dc 0.1s done
+[07:51:31Z] #35 exporting manifest list sha256:482e4e5abb72d456daef0c6247e6ec79635357852a81946998d9ab153a162898
+[07:51:31Z] #35 exporting manifest list sha256:482e4e5abb72d456daef0c6247e6ec79635357852a81946998d9ab153a162898 0.1s done
+[07:51:31Z] #35 naming to docker.io/adas-product/inference:gpu 0.0s done
+[07:51:31Z] #35 unpacking to docker.io/adas-product/inference:gpu 0.0s done
+[07:51:31Z] #35 DONE 0.3s
+[07:51:31Z] 
+[07:51:31Z] #36 [gateway] exporting to image
+[07:51:31Z] #36 exporting layers done
+[07:51:31Z] #36 exporting manifest sha256:126e5adbdd8acb68b284dedb41ee1198a9330f236e282e7c151c6f2b6bbd5dda 0.0s done
+[07:51:31Z] #36 exporting config sha256:64dc14f22271221f6a553e0cfb7e743927bd19ea197ea85ed9fe2a4fdcae40fe done
+[07:51:31Z] #36 exporting attestation manifest sha256:bfc4cd826ab91442d7fa0ff001219d0917b6a8536fa0d870939a5f003f3c7b52 0.1s done
+[07:51:31Z] #36 exporting manifest list sha256:1e09c3942f58a6a2891b37f572732d81a1bd4e6a73fbfe203460d6217d4802f2 0.0s done
+[07:51:31Z] #36 naming to docker.io/adas-product/gateway:latest done
+[07:51:31Z] #36 unpacking to docker.io/adas-product/gateway:latest 0.0s done
+[07:51:31Z] #36 DONE 0.3s
+[07:51:31Z] 
+[07:51:31Z] #37 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine
+[07:51:31Z] #37 ...
+[07:51:31Z] 
+[07:51:31Z] #38 [inference] resolving provenance for metadata file
+[07:51:31Z] #38 DONE 0.0s
+[07:51:31Z] 
+[07:51:31Z] #39 [gateway] resolving provenance for metadata file
+[07:51:31Z] #39 DONE 0.0s
+[07:51:31Z] 
+[07:51:31Z] #40 [auth] library/node:pull token for registry-1.docker.io
+[07:51:31Z] #40 DONE 0.0s
+[07:51:31Z] 
+[07:51:31Z] #41 [auth] library/nginx:pull token for registry-1.docker.io
+[07:51:31Z] #41 DONE 0.0s
+[07:51:31Z] 
+[07:51:31Z] #42 [frontend internal] load metadata for docker.io/library/node:22-alpine
+[07:51:31Z] #42 DONE 1.4s
+[07:51:31Z] 
+[07:51:31Z] #37 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine
+[07:51:31Z] #37 DONE 1.4s
+[07:51:31Z] 
+[07:51:31Z] #43 [frontend internal] load .dockerignore
+[07:51:31Z] #43 transferring context: 81B done
+[07:51:31Z] #43 DONE 0.0s
+[07:51:31Z] 
+[07:51:31Z] #44 [frontend internal] load build context
+[07:51:31Z] #44 DONE 0.0s
+[07:51:31Z] 
+[07:51:31Z] #45 [frontend stage-1 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+[07:51:31Z] #45 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.1s done
+[07:51:31Z] #45 DONE 0.1s
+[07:51:31Z] 
+[07:51:31Z] #46 [frontend build 1/6] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+[07:51:31Z] #46 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+[07:51:31Z] #46 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.1s done
+[07:51:31Z] #46 DONE 0.1s
+[07:51:31Z] 
+[07:51:31Z] #44 [frontend internal] load build context
+[07:51:31Z] #44 transferring context: 1.72kB done
+[07:51:31Z] #44 DONE 0.0s
+[07:51:31Z] 
+[07:51:31Z] #47 [frontend stage-1 2/3] COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+[07:51:31Z] #47 CACHED
+[07:51:31Z] 
+[07:51:31Z] #48 [frontend build 5/6] COPY . .
+[07:51:31Z] #48 CACHED
+[07:51:31Z] 
+[07:51:31Z] #49 [frontend build 6/6] RUN npm run build
+[07:51:31Z] #49 CACHED
+[07:51:31Z] 
+[07:51:31Z] #50 [frontend build 2/6] WORKDIR /app
+[07:51:31Z] #50 CACHED
+[07:51:31Z] 
+[07:51:31Z] #51 [frontend build 4/6] RUN npm ci
+[07:51:31Z] #51 CACHED
+[07:51:31Z] 
+[07:51:31Z] #52 [frontend build 3/6] COPY package.json package-lock.json ./
+[07:51:31Z] #52 CACHED
+[07:51:31Z] 
+[07:51:31Z] #53 [frontend stage-1 3/3] COPY --from=build /app/dist /usr/share/nginx/html
+[07:51:31Z] #53 CACHED
+[07:51:31Z] 
+[07:51:31Z] #54 [frontend] exporting to image
+[07:51:31Z] #54 exporting layers done
+[07:51:31Z] #54 exporting manifest sha256:6ae8bbd923e0bd8b674b6f7618d3246a581628d7b3b4d6722271133922d8fbe2 done
+[07:51:31Z] #54 exporting config sha256:a58748114d223e554e1b6df75b0723f6acccffe271394817543d8c702a10103a done
+[07:51:31Z] #54 exporting attestation manifest sha256:dffb8221fec8ccfdaec4baf47e5172a178e714eae59fdfc9910fa00bda41d94b 0.0s done
+[07:51:31Z] #54 exporting manifest list sha256:ad7f22fa33e546419322d05e49cc0e23177c71168af32f704ef5a14e98a1716e
+[07:51:31Z] #54 exporting manifest list sha256:ad7f22fa33e546419322d05e49cc0e23177c71168af32f704ef5a14e98a1716e 0.0s done
+[07:51:31Z] #54 naming to docker.io/adas-product/frontend:latest done
+[07:51:31Z] #54 unpacking to docker.io/adas-product/frontend:latest 0.0s done
+[07:51:31Z] #54 DONE 0.2s
+[07:51:31Z] 
+[07:51:31Z] #55 [frontend] resolving provenance for metadata file
+[07:51:31Z] #55 DONE 0.0s
+[07:51:31Z]  Image adas-product/frontend:latest Built
+[07:51:31Z]  Image adas-product/gateway:latest Built
+[07:51:31Z]  Image adas-product/inference:gpu Built
+[07:51:31Z] > docker compose --profile gpu up -d --wait --wait-timeout 600
+[07:51:34Z]  Container adas-product-postgres-1 Running
+[07:51:34Z]  Container adas-product-gateway-1 Running
+[07:51:34Z]  Container adas-product-frontend-1 Running
+[07:51:34Z]  Container adas-product-prometheus-1 Running
+[07:51:34Z]  Container adas-product-grafana-1 Running
+[07:51:34Z]  Container adas-product-inference-1 Running
+[07:51:34Z]  Container adas-product-postgres-1 Waiting
+[07:51:34Z]  Container adas-product-inference-1 Waiting
+[07:51:34Z]  Container adas-product-postgres-1 Healthy
+[07:51:34Z]  Container adas-product-inference-1 Healthy
+[07:51:34Z]  Container adas-product-gateway-1 Waiting
+[07:51:34Z]  Container adas-product-gateway-1 Waiting
+[07:51:34Z]  Container adas-product-gateway-1 Healthy
+[07:51:34Z]  Container adas-product-prometheus-1 Waiting
+[07:51:34Z]  Container adas-product-gateway-1 Healthy
+[07:51:34Z]  Container adas-product-prometheus-1 Healthy
+[07:51:34Z]  Container adas-product-prometheus-1 Waiting
+[07:51:34Z]  Container adas-product-grafana-1 Waiting
+[07:51:34Z]  Container adas-product-inference-1 Waiting
+[07:51:34Z]  Container adas-product-postgres-1 Waiting
+[07:51:34Z]  Container adas-product-gateway-1 Waiting
+[07:51:34Z]  Container adas-product-frontend-1 Waiting
+[07:51:34Z]  Container adas-product-frontend-1 Healthy
+[07:51:34Z]  Container adas-product-grafana-1 Healthy
+[07:51:34Z]  Container adas-product-prometheus-1 Healthy
+[07:51:34Z]  Container adas-product-postgres-1 Healthy
+[07:51:34Z]  Container adas-product-inference-1 Healthy
+[07:51:34Z]  Container adas-product-gateway-1 Healthy
+[07:51:34Z] > docker compose --profile gpu ps
+[07:51:34Z] NAME                        IMAGE                                                                     COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+[07:51:34Z] adas-product-frontend-1     sha256:3d66b19be75bde887228297eca551d2500982913df5f1e58c9d35e27fda201b6   "/docker-entrypoint.ΓÇª"   frontend     53 seconds ago   Up 40 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+[07:51:34Z] adas-product-gateway-1      sha256:14bb559f877d4c3993c75cd04865bec1ca30ae5e916ec767921b12316be550be   "python -m uvicorn aΓÇª"   gateway      53 seconds ago   Up 46 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[07:51:34Z] adas-product-grafana-1      grafana/grafana:12.2.0                                                    "/run.sh"                grafana      53 seconds ago   Up 34 seconds (healthy)   0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+[07:51:34Z] adas-product-inference-1    sha256:8c892ed4224362551f921e27319051015a4072e5ed3374e637a0edbcba9110f7   "/opt/nvidia/nvidia_ΓÇª"   inference    53 seconds ago   Up 52 seconds (healthy)   0.0.0.0:9000->9000/tcp, [::]:9000->9000/tcp
+[07:51:34Z] adas-product-postgres-1     postgres:17-alpine                                                        "docker-entrypoint.sΓÇª"   postgres     53 seconds ago   Up 51 seconds (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+[07:51:34Z] adas-product-prometheus-1   prom/prometheus:v3.5.0                                                    "/bin/prometheus --cΓÇª"   prometheus   53 seconds ago   Up 40 seconds (healthy)   0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+[07:51:34Z] smoke: GET /healthz
+[07:51:35Z] {"status":"ok","gateway":{"ok":true},"inference":{"ok":true,"status":"ok","models_loaded":true,"device":"cuda","detector_backend":"pt","detector_sha256":"f5d7772f","lane_providers":["CUDAExecutionProvider","CPUExecutionProvider"],"fusion_gp_enabled":true,"vendor":{"ok":true,"problems":[]},"sessions":0},"db":{"ok":true},"queue":{"length":0,"max":8}}
+[07:51:36Z] smoke: POST /api/frame via frontend proxy :8080 with D:\FPTUNIVERSITY\Do_an\data\canonical\KITTI\Tracking\training\image_02\0000\000000.png
+[07:51:50Z] objects returned: 5
+[07:51:50Z] {"objects":[{"track_id":1,"cls":"car","conf":0.93359375,"box":[299.98828125,167.21719360351562,452.8125,286.8890686035156],"z_m":9.306582938121304,"ttc_s":null,"level":0,"in_path":false},{"track_id":2,"cls":"pedestrian","conf":0.875,"box":[1104.862548828125,174.33282470703125,1203.1875,318.26251220703125],"z_m":8.60990459867309,"ttc_s":null,"level":0,"in_path":false},{"track_id":3,"cls":"rider","conf":0.8310546875,"box":[770.4281616210938,166.2468719482422,882.9844360351562,370.65936279296875],"z_m":6.215786819796614,"ttc_s":null,"level":0,"in_path":false},{"track_id":4,"cls":"bicycle","conf":
+[07:51:50Z] OK

@@ -1,0 +1,942 @@
+[07:35:26Z] profile=gpu root=D:\adas\t3\Phân chia\Khang\adas-product
+[07:35:26Z] pull (registry images) then build (local images)
+[07:35:26Z] > docker compose --profile gpu pull --ignore-buildable
+[07:35:48Z]  Image adas-product/frontend:latest Skipped Image can be built
+[07:35:48Z]  Image adas-product/inference:gpu Skipped Image can be built
+[07:35:48Z]  Image adas-product/gateway:latest Skipped Image can be built
+[07:35:48Z]  Image postgres:17-alpine Pulling
+[07:35:48Z]  Image prom/prometheus:v3.5.0 Pulling
+[07:35:48Z]  Image grafana/grafana:12.2.0 Pulling
+[07:35:48Z]  Image grafana/grafana:12.2.0 Pulled
+[07:35:48Z]  Image prom/prometheus:v3.5.0 Pulled
+[07:35:48Z]  Image postgres:17-alpine Pulled
+[07:35:48Z] > docker compose --profile gpu build
+[07:50:35Z]  Image adas-product/inference:gpu Building
+[07:50:35Z]  Image adas-product/gateway:latest Building
+[07:50:35Z]  Image adas-product/frontend:latest Building
+[07:50:35Z] #1 [internal] load local bake definitions
+[07:50:35Z] #1 reading from stdin 1.59kB done
+[07:50:35Z] #1 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #2 [gateway internal] load build definition from Dockerfile
+[07:50:35Z] #2 transferring dockerfile: 883B done
+[07:50:35Z] #2 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #3 [frontend internal] load build definition from Dockerfile
+[07:50:35Z] #3 transferring dockerfile: 883B done
+[07:50:35Z] #3 DONE 0.1s
+[07:50:35Z] 
+[07:50:35Z] #4 [inference internal] load build definition from Dockerfile
+[07:50:35Z] #4 transferring dockerfile: 2.87kB done
+[07:50:35Z] #4 DONE 0.1s
+[07:50:35Z] 
+[07:50:35Z] #5 [inference internal] load metadata for docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
+[07:50:35Z] #5 ...
+[07:50:35Z] 
+[07:50:35Z] #6 [auth] library/python:pull token for registry-1.docker.io
+[07:50:35Z] #6 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #7 [auth] nvidia/cuda:pull token for registry-1.docker.io
+[07:50:35Z] #7 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #8 [auth] docker/dockerfile:pull token for registry-1.docker.io
+[07:50:35Z] #8 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #9 [frontend] resolve image config for docker-image://docker.io/docker/dockerfile:1
+[07:50:35Z] #9 DONE 1.9s
+[07:50:35Z] 
+[07:50:35Z] #10 [gateway internal] load metadata for docker.io/library/python:3.12-slim
+[07:50:35Z] #10 DONE 2.0s
+[07:50:35Z] 
+[07:50:35Z] #5 [inference internal] load metadata for docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
+[07:50:35Z] #5 DONE 1.9s
+[07:50:35Z] 
+[07:50:35Z] #11 [inference internal] load .dockerignore
+[07:50:35Z] #11 transferring context: 191B done
+[07:50:35Z] #11 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #12 [gateway internal] load build context
+[07:50:35Z] #12 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #13 [inference internal] load build context
+[07:50:35Z] #13 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #14 [frontend] docker-image://docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+[07:50:35Z] #14 resolve docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e 0.1s done
+[07:50:35Z] #14 CACHED
+[07:50:35Z] 
+[07:50:35Z] #15 [gateway 1/7] FROM docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+[07:50:35Z] #15 resolve docker.io/library/python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b 0.1s done
+[07:50:35Z] #15 DONE 0.1s
+[07:50:35Z] 
+[07:50:35Z] #16 [inference  1/13] FROM docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d8dfd9a702d5447a5f29d08d56da6f64f0a1eb34bc
+[07:50:35Z] #16 resolve docker.io/nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04@sha256:ac55d124da4882b497f732d8dfd9a702d5447a5f29d08d56da6f64f0a1eb34bc 0.1s done
+[07:50:35Z] #16 DONE 0.1s
+[07:50:35Z] 
+[07:50:35Z] #12 [gateway internal] load build context
+[07:50:35Z] #12 transferring context: 33.09kB done
+[07:50:35Z] #12 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #17 [gateway 3/7] COPY services/gateway/requirements.txt /tmp/requirements.txt
+[07:50:35Z] #17 CACHED
+[07:50:35Z] 
+[07:50:35Z] #18 [gateway 5/7] COPY services/gateway/*.py /app/services/gateway/
+[07:50:35Z] #18 CACHED
+[07:50:35Z] 
+[07:50:35Z] #19 [gateway 6/7] RUN useradd --create-home --uid 10001 adas && mkdir -p /shared /app/data && chown -R adas /shared /app
+[07:50:35Z] #19 CACHED
+[07:50:35Z] 
+[07:50:35Z] #20 [gateway 2/7] WORKDIR /app
+[07:50:35Z] #20 CACHED
+[07:50:35Z] 
+[07:50:35Z] #21 [gateway 4/7] RUN pip install -r /tmp/requirements.txt
+[07:50:35Z] #21 CACHED
+[07:50:35Z] 
+[07:50:35Z] #22 [gateway 7/7] WORKDIR /app/services/gateway
+[07:50:35Z] #22 CACHED
+[07:50:35Z] 
+[07:50:35Z] #23 [gateway] exporting to image
+[07:50:35Z] #23 exporting layers done
+[07:50:35Z] #23 exporting manifest sha256:126e5adbdd8acb68b284dedb41ee1198a9330f236e282e7c151c6f2b6bbd5dda
+[07:50:35Z] #23 ...
+[07:50:35Z] 
+[07:50:35Z] #13 [inference internal] load build context
+[07:50:35Z] #13 transferring context: 435.50kB 0.0s done
+[07:50:35Z] #13 DONE 0.1s
+[07:50:35Z] 
+[07:50:35Z] #24 [inference  2/13] RUN if ! command -v python3 >/dev/null; then       apt-get update && apt-get install -y --no-install-recommends python3 python3-venv python3-pip libglib2.0-0       && rm -rf /var/lib/apt/lists/*;     else apt-get update && apt-get install -y --no-install-recommends libglib2.0-0 && rm -rf /var/lib/apt/lists/*; fi  && python3 -m venv /opt/venv
+[07:50:35Z] #24 CACHED
+[07:50:35Z] 
+[07:50:35Z] #25 [inference  3/13] WORKDIR /app
+[07:50:35Z] #25 CACHED
+[07:50:35Z] 
+[07:50:35Z] #26 [inference  4/13] COPY services/inference/requirements.txt /tmp/requirements.txt
+[07:50:35Z] #26 CACHED
+[07:50:35Z] 
+[07:50:35Z] #23 [gateway] exporting to image
+[07:50:35Z] #23 exporting manifest sha256:126e5adbdd8acb68b284dedb41ee1198a9330f236e282e7c151c6f2b6bbd5dda 0.0s done
+[07:50:35Z] #23 exporting config sha256:64dc14f22271221f6a553e0cfb7e743927bd19ea197ea85ed9fe2a4fdcae40fe 0.0s done
+[07:50:35Z] #23 exporting attestation manifest sha256:14500ea591b16cf7ca7c79f6e811641ff2a58bbfc68cb8a008f843b6e7526122 0.1s done
+[07:50:35Z] #23 exporting manifest list sha256:14bb559f877d4c3993c75cd04865bec1ca30ae5e916ec767921b12316be550be
+[07:50:35Z] #23 exporting manifest list sha256:14bb559f877d4c3993c75cd04865bec1ca30ae5e916ec767921b12316be550be 0.1s done
+[07:50:35Z] #23 naming to docker.io/adas-product/gateway:latest done
+[07:50:35Z] #23 unpacking to docker.io/adas-product/gateway:latest 0.0s done
+[07:50:35Z] #23 DONE 0.3s
+[07:50:35Z] 
+[07:50:35Z] #27 [inference  5/13] RUN if [ "gpu" = "cpu" ]; then       pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu       && sed -i 's/^onnxruntime-gpu==/onnxruntime==/' /tmp/requirements.txt;     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi  && pip install -r /tmp/requirements.txt
+[07:50:35Z] #27 ...
+[07:50:35Z] 
+[07:50:35Z] #28 [gateway] resolving provenance for metadata file
+[07:50:35Z] #28 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #29 [auth] library/nginx:pull token for registry-1.docker.io
+[07:50:35Z] #29 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #30 [auth] library/node:pull token for registry-1.docker.io
+[07:50:35Z] #30 DONE 0.0s
+[07:50:35Z] 
+[07:50:35Z] #27 [inference  5/13] RUN if [ "gpu" = "cpu" ]; then       pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu       && sed -i 's/^onnxruntime-gpu==/onnxruntime==/' /tmp/requirements.txt;     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi  && pip install -r /tmp/requirements.txt
+[07:50:35Z] #27 0.815 Looking in indexes: https://download.pytorch.org/whl/cu128
+[07:50:35Z] #27 1.032 Collecting torch==2.11.0
+[07:50:36Z] #27 ...
+[07:50:36Z] 
+[07:50:36Z] #31 [frontend internal] load metadata for docker.io/library/nginx:1.27-alpine
+[07:50:36Z] #31 DONE 1.4s
+[07:50:36Z] 
+[07:50:36Z] #32 [frontend internal] load metadata for docker.io/library/node:22-alpine
+[07:50:36Z] #32 DONE 1.4s
+[07:50:36Z] 
+[07:50:36Z] #33 [frontend internal] load .dockerignore
+[07:50:36Z] #33 transferring context: 81B done
+[07:50:36Z] #33 DONE 0.1s
+[07:50:36Z] 
+[07:50:36Z] #27 [inference  5/13] RUN if [ "gpu" = "cpu" ]; then       pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu       && sed -i 's/^onnxruntime-gpu==/onnxruntime==/' /tmp/requirements.txt;     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi  && pip install -r /tmp/requirements.txt
+[07:50:36Z] #27 ...
+[07:50:36Z] 
+[07:50:36Z] #34 [frontend stage-1 1/3] FROM docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+[07:50:36Z] #34 resolve docker.io/library/nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10 0.1s done
+[07:50:36Z] #34 DONE 0.1s
+[07:50:36Z] 
+[07:50:36Z] #35 [frontend build 1/6] FROM docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a
+[07:50:36Z] #35 resolve docker.io/library/node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a 0.1s done
+[07:50:36Z] #35 DONE 0.1s
+[07:50:36Z] 
+[07:50:36Z] #27 [inference  5/13] RUN if [ "gpu" = "cpu" ]; then       pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu       && sed -i 's/^onnxruntime-gpu==/onnxruntime==/' /tmp/requirements.txt;     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi  && pip install -r /tmp/requirements.txt
+[07:50:36Z] #27 1.476   Downloading https://download-r2.pytorch.org/whl/cu128/torch-2.11.0%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (29 kB)
+[07:50:36Z] #27 1.531 Collecting torchvision==0.26.0
+[07:50:36Z] #27 ...
+[07:50:36Z] 
+[07:50:36Z] #36 [frontend internal] load build context
+[07:50:36Z] #36 transferring context: 180.41kB 0.0s done
+[07:50:36Z] #36 DONE 0.1s
+[07:50:36Z] 
+[07:50:36Z] #37 [frontend build 2/6] WORKDIR /app
+[07:50:36Z] #37 CACHED
+[07:50:36Z] 
+[07:50:36Z] #38 [frontend build 4/6] RUN npm ci
+[07:50:36Z] #38 CACHED
+[07:50:36Z] 
+[07:50:36Z] #39 [frontend build 5/6] COPY . .
+[07:50:36Z] #39 CACHED
+[07:50:36Z] 
+[07:50:36Z] #40 [frontend build 6/6] RUN npm run build
+[07:50:36Z] #40 CACHED
+[07:50:36Z] 
+[07:50:36Z] #41 [frontend stage-1 2/3] COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+[07:50:36Z] #41 CACHED
+[07:50:36Z] 
+[07:50:36Z] #42 [frontend build 3/6] COPY package.json package-lock.json ./
+[07:50:36Z] #42 CACHED
+[07:50:36Z] 
+[07:50:36Z] #43 [frontend stage-1 3/3] COPY --from=build /app/dist /usr/share/nginx/html
+[07:50:36Z] #43 CACHED
+[07:50:36Z] 
+[07:50:36Z] #27 [inference  5/13] RUN if [ "gpu" = "cpu" ]; then       pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu       && sed -i 's/^onnxruntime-gpu==/onnxruntime==/' /tmp/requirements.txt;     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi  && pip install -r /tmp/requirements.txt
+[07:50:36Z] #27 1.593   Downloading https://download-r2.pytorch.org/whl/cu128/torchvision-0.26.0%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.5 kB)
+[07:50:36Z] #27 1.650 Collecting filelock (from torch==2.11.0)
+[07:50:36Z] #27 1.773   Downloading filelock-4.2.4-py3-none-any.whl.metadata (2.0 kB)
+[07:50:36Z] #27 1.803 Collecting typing-extensions>=4.10.0 (from torch==2.11.0)
+[07:50:36Z] #27 ...
+[07:50:36Z] 
+[07:50:36Z] #44 [frontend] exporting to image
+[07:50:36Z] #44 exporting layers done
+[07:50:36Z] #44 exporting manifest sha256:6ae8bbd923e0bd8b674b6f7618d3246a581628d7b3b4d6722271133922d8fbe2 done
+[07:50:36Z] #44 exporting config sha256:a58748114d223e554e1b6df75b0723f6acccffe271394817543d8c702a10103a 0.0s done
+[07:50:36Z] #44 exporting attestation manifest sha256:224f10d9679802104e3ba1eae17765c028a010bbb6e2c5e18b73923de86b7163 0.0s done
+[07:50:36Z] #44 exporting manifest list sha256:3d66b19be75bde887228297eca551d2500982913df5f1e58c9d35e27fda201b6 0.0s done
+[07:50:36Z] #44 naming to docker.io/adas-product/frontend:latest done
+[07:50:36Z] #44 unpacking to docker.io/adas-product/frontend:latest 0.0s done
+[07:50:36Z] #44 DONE 0.2s
+[07:50:36Z] 
+[07:50:36Z] #27 [inference  5/13] RUN if [ "gpu" = "cpu" ]; then       pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu       && sed -i 's/^onnxruntime-gpu==/onnxruntime==/' /tmp/requirements.txt;     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi  && pip install -r /tmp/requirements.txt
+[07:50:36Z] #27 1.838   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+[07:50:36Z] #27 1.851 Collecting setuptools<82 (from torch==2.11.0)
+[07:50:36Z] #27 1.861   Downloading https://download.pytorch.org/whl/setuptools-78.1.0-py3-none-any.whl.metadata (6.6 kB)
+[07:50:36Z] #27 1.889 Collecting sympy>=1.13.3 (from torch==2.11.0)
+[07:50:36Z] #27 1.922   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+[07:50:36Z] #27 ...
+[07:50:36Z] 
+[07:50:36Z] #45 [frontend] resolving provenance for metadata file
+[07:50:36Z] #45 DONE 0.0s
+[07:50:36Z] 
+[07:50:36Z] #27 [inference  5/13] RUN if [ "gpu" = "cpu" ]; then       pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu       && sed -i 's/^onnxruntime-gpu==/onnxruntime==/' /tmp/requirements.txt;     else pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128; fi  && pip install -r /tmp/requirements.txt
+[07:50:36Z] #27 1.966 Collecting networkx>=2.5.1 (from torch==2.11.0)
+[07:50:36Z] #27 2.000   Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+[07:50:36Z] #27 2.012 Collecting jinja2 (from torch==2.11.0)
+[07:50:36Z] #27 2.019   Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+[07:50:36Z] #27 2.057 Collecting fsspec>=0.8.5 (from torch==2.11.0)
+[07:50:36Z] #27 2.090   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+[07:50:36Z] #27 2.856 Collecting cuda-toolkit==12.8.1 (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 3.505   Downloading https://pypi.nvidia.com/cuda-toolkit/cuda_toolkit-12.8.1-py2.py3-none-any.whl (2.3 kB)
+[07:50:36Z] #27 4.984 Collecting cuda-bindings<13,>=12.9.4 (from torch==2.11.0)
+[07:50:36Z] #27 5.026   Downloading cuda_bindings-12.9.7-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (2.6 kB)
+[07:50:36Z] #27 5.050 Collecting nvidia-cudnn-cu12==9.19.0.56 (from torch==2.11.0)
+[07:50:36Z] #27 5.096   Downloading https://pypi.nvidia.com/nvidia-cudnn-cu12/nvidia_cudnn_cu12-9.19.0.56-py3-none-manylinux_2_27_x86_64.whl (657.9 MB)
+[07:50:36Z] #27 63.28      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 657.9/657.9 MB 12.1 MB/s eta 0:00:00
+[07:50:36Z] #27 63.75 Collecting nvidia-cusparselt-cu12==0.7.1 (from torch==2.11.0)
+[07:50:36Z] #27 63.79   Downloading https://pypi.nvidia.com/nvidia-cusparselt-cu12/nvidia_cusparselt_cu12-0.7.1-py3-none-manylinux2014_x86_64.whl (287.2 MB)
+[07:50:36Z] #27 88.76      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 287.2/287.2 MB 12.0 MB/s eta 0:00:00
+[07:50:36Z] #27 88.98 Collecting nvidia-nccl-cu12==2.28.9 (from torch==2.11.0)
+[07:50:36Z] #27 89.43   Downloading https://pypi.nvidia.com/nvidia-nccl-cu12/nvidia_nccl_cu12-2.28.9-py3-none-manylinux_2_18_x86_64.whl (296.8 MB)
+[07:50:36Z] #27 115.8      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 296.8/296.8 MB 12.4 MB/s eta 0:00:00
+[07:50:36Z] #27 116.0 Collecting nvidia-nvshmem-cu12==3.4.5 (from torch==2.11.0)
+[07:50:36Z] #27 116.1   Downloading https://pypi.nvidia.com/nvidia-nvshmem-cu12/nvidia_nvshmem_cu12-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (139.1 MB)
+[07:50:36Z] #27 128.2      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 139.1/139.1 MB 11.5 MB/s eta 0:00:00
+[07:50:36Z] #27 128.4 Collecting triton==3.6.0 (from torch==2.11.0)
+[07:50:36Z] #27 129.0   Downloading https://download-r2.pytorch.org/whl/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (1.7 kB)
+[07:50:36Z] #27 129.4 Collecting numpy (from torchvision==0.26.0)
+[07:50:36Z] #27 129.5   Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+[07:50:36Z] #27 129.8 Collecting pillow!=8.3.*,>=5.3.0 (from torchvision==0.26.0)
+[07:50:36Z] #27 129.8   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+[07:50:36Z] #27 130.0 Collecting nvidia-cublas-cu12==12.8.4.1.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 130.0   Downloading https://pypi.nvidia.com/nvidia-cublas-cu12/nvidia_cublas_cu12-12.8.4.1-py3-none-manylinux_2_27_x86_64.whl (594.3 MB)
+[07:50:36Z] #27 182.4      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 594.3/594.3 MB 11.3 MB/s eta 0:00:00
+[07:50:36Z] #27 182.8 Collecting nvidia-cuda-runtime-cu12==12.8.90.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 182.9   Downloading https://pypi.nvidia.com/nvidia-cuda-runtime-cu12/nvidia_cuda_runtime_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (954 kB)
+[07:50:36Z] #27 183.0      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 954.8/954.8 kB 12.1 MB/s eta 0:00:00
+[07:50:36Z] #27 183.0 Collecting nvidia-cufft-cu12==11.3.3.83.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 183.1   Downloading https://pypi.nvidia.com/nvidia-cufft-cu12/nvidia_cufft_cu12-11.3.3.83-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (193.1 MB)
+[07:50:36Z] #27 202.3      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 193.1/193.1 MB 9.9 MB/s eta 0:00:00
+[07:50:36Z] #27 202.5 Collecting nvidia-cufile-cu12==1.13.1.3.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 202.5   Downloading https://pypi.nvidia.com/nvidia-cufile-cu12/nvidia_cufile_cu12-1.13.1.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.2 MB)
+[07:50:36Z] #27 202.6      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 1.2/1.2 MB 9.8 MB/s eta 0:00:00
+[07:50:36Z] #27 202.7 Collecting nvidia-cuda-cupti-cu12==12.8.90.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 202.7   Downloading https://pypi.nvidia.com/nvidia-cuda-cupti-cu12/nvidia_cuda_cupti_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (10.2 MB)
+[07:50:36Z] #27 203.7      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10.2/10.2 MB 11.0 MB/s eta 0:00:00
+[07:50:36Z] #27 203.7 Collecting nvidia-curand-cu12==10.3.9.90.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 203.7   Downloading https://pypi.nvidia.com/nvidia-curand-cu12/nvidia_curand_cu12-10.3.9.90-py3-none-manylinux_2_27_x86_64.whl (63.6 MB)
+[07:50:36Z] #27 209.3      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 63.6/63.6 MB 11.8 MB/s eta 0:00:00
+[07:50:36Z] #27 209.4 Collecting nvidia-cusolver-cu12==11.7.3.90.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 209.4   Downloading https://pypi.nvidia.com/nvidia-cusolver-cu12/nvidia_cusolver_cu12-11.7.3.90-py3-none-manylinux_2_27_x86_64.whl (267.5 MB)
+[07:50:36Z] #27 233.2      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 267.5/267.5 MB 11.2 MB/s eta 0:00:00
+[07:50:36Z] #27 233.5 Collecting nvidia-cusparse-cu12==12.5.8.93.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 233.7   Downloading https://pypi.nvidia.com/nvidia-cusparse-cu12/nvidia_cusparse_cu12-12.5.8.93-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (288.2 MB)
+[07:50:36Z] #27 259.0      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 288.2/288.2 MB 12.1 MB/s eta 0:00:00
+[07:50:36Z] #27 259.2 Collecting nvidia-nvjitlink-cu12==12.8.93.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 259.3   Downloading https://pypi.nvidia.com/nvidia-nvjitlink-cu12/nvidia_nvjitlink_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (39.3 MB)
+[07:50:36Z] #27 263.0      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 39.3/39.3 MB 11.6 MB/s eta 0:00:00
+[07:50:36Z] #27 263.1 Collecting nvidia-cuda-nvrtc-cu12==12.8.93.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 263.1   Downloading https://pypi.nvidia.com/nvidia-cuda-nvrtc-cu12/nvidia_cuda_nvrtc_cu12-12.8.93-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (88.0 MB)
+[07:50:36Z] #27 271.0      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 88.0/88.0 MB 11.2 MB/s eta 0:00:00
+[07:50:36Z] #27 271.1 Collecting nvidia-nvtx-cu12==12.8.90.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch==2.11.0)
+[07:50:36Z] #27 271.1   Downloading https://pypi.nvidia.com/nvidia-nvtx-cu12/nvidia_nvtx_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (89 kB)
+[07:50:36Z] #27 271.1      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 90.0/90.0 kB 13.3 MB/s eta 0:00:00
+[07:50:36Z] #27 272.1 Collecting cuda-pathfinder~=1.1 (from cuda-bindings<13,>=12.9.4->torch==2.11.0)
+[07:50:36Z] #27 272.2   Downloading cuda_pathfinder-1.6.0-py3-none-any.whl.metadata (1.9 kB)
+[07:50:36Z] #27 272.3 Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.11.0)
+[07:50:36Z] #27 272.3   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+[07:50:37Z] #27 272.4 Collecting MarkupSafe>=2.0 (from jinja2->torch==2.11.0)
+[07:50:37Z] #27 272.4   Downloading https://download.pytorch.org/whl/markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+[07:50:37Z] #27 272.5 Downloading https://download-r2.pytorch.org/whl/cu128/torch-2.11.0%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl (820.3 MB)
+[07:50:37Z] #27 353.3    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 820.3/820.3 MB 10.8 MB/s eta 0:00:00
+[07:50:37Z] #27 353.3 Downloading https://download-r2.pytorch.org/whl/cu128/torchvision-0.26.0%2Bcu128-cp312-cp312-manylinux_2_28_x86_64.whl (8.1 MB)
+[07:50:37Z] #27 354.7    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 8.1/8.1 MB 5.7 MB/s eta 0:00:00
+[07:50:37Z] #27 355.1 Downloading https://download-r2.pytorch.org/whl/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (188.3 MB)
+[07:50:37Z] #27 372.9    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 188.3/188.3 MB 10.6 MB/s eta 0:00:00
+[07:50:37Z] #27 373.0 Downloading cuda_bindings-12.9.7-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (7.6 MB)
+[07:50:37Z] #27 373.8    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 7.6/7.6 MB 9.9 MB/s eta 0:00:00
+[07:50:37Z] #27 373.8 Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+[07:50:37Z] #27 373.8    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 221.7/221.7 kB 11.2 MB/s eta 0:00:00
+[07:50:37Z] #27 373.8 Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
+[07:50:37Z] #27 374.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 2.1/2.1 MB 11.8 MB/s eta 0:00:00
+[07:50:37Z] #27 374.1 Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+[07:50:37Z] #27 374.7    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 7.1/7.1 MB 11.7 MB/s eta 0:00:00
+[07:50:37Z] #27 374.7 Downloading https://download.pytorch.org/whl/setuptools-78.1.0-py3-none-any.whl (1.3 MB)
+[07:50:37Z] #27 374.8    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 1.3/1.3 MB 11.4 MB/s eta 0:00:00
+[07:50:37Z] #27 374.8 Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+[07:50:37Z] #27 375.4    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 6.3/6.3 MB 11.0 MB/s eta 0:00:00
+[07:50:37Z] #27 375.4 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+[07:50:37Z] #27 375.4    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 45.6/45.6 kB 18.3 MB/s eta 0:00:00
+[07:50:37Z] #27 375.5 Downloading filelock-4.2.4-py3-none-any.whl (162 kB)
+[07:50:37Z] #27 375.5    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 162.5/162.5 kB 8.5 MB/s eta 0:00:00
+[07:50:37Z] #27 375.5 Downloading https://download.pytorch.org/whl/jinja2-3.1.6-py3-none-any.whl (134 kB)
+[07:50:37Z] #27 375.5    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 134.9/134.9 kB 16.7 MB/s eta 0:00:00
+[07:50:37Z] #27 375.6 Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.7 MB)
+[07:50:37Z] #27 377.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 16.7/16.7 MB 11.8 MB/s eta 0:00:00
+[07:50:37Z] #27 377.0 Downloading cuda_pathfinder-1.6.0-py3-none-any.whl (54 kB)
+[07:50:37Z] #27 377.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 54.6/54.6 kB 9.0 MB/s eta 0:00:00
+[07:50:37Z] #27 377.0 Downloading https://download.pytorch.org/whl/markupsafe-3.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+[07:50:37Z] #27 377.1 Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+[07:50:37Z] #27 377.1    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 536.2/536.2 kB 13.8 MB/s eta 0:00:00
+[07:50:37Z] #27 378.1 Installing collected packages: nvidia-cusparselt-cu12, mpmath, cuda-toolkit, typing-extensions, triton, sympy, setuptools, pillow, nvidia-nvtx-cu12, nvidia-nvshmem-cu12, nvidia-nvjitlink-cu12, nvidia-nccl-cu12, nvidia-curand-cu12, nvidia-cufile-cu12, nvidia-cuda-runtime-cu12, nvidia-cuda-nvrtc-cu12, nvidia-cuda-cupti-cu12, nvidia-cublas-cu12, numpy, networkx, MarkupSafe, fsspec, filelock, cuda-pathfinder, nvidia-cusparse-cu12, nvidia-cufft-cu12, nvidia-cudnn-cu12, jinja2, cuda-bindings, nvidia-cusolver-cu12, torch, torchvision
+[07:50:37Z] #27 425.1 Successfully installed MarkupSafe-3.0.3 cuda-bindings-12.9.7 cuda-pathfinder-1.6.0 cuda-toolkit-12.8.1 filelock-4.2.4 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 numpy-2.5.4 nvidia-cublas-cu12-12.8.4.1 nvidia-cuda-cupti-cu12-12.8.90 nvidia-cuda-nvrtc-cu12-12.8.93 nvidia-cuda-runtime-cu12-12.8.90 nvidia-cudnn-cu12-9.19.0.56 nvidia-cufft-cu12-11.3.3.83 nvidia-cufile-cu12-1.13.1.3 nvidia-curand-cu12-10.3.9.90 nvidia-cusolver-cu12-11.7.3.90 nvidia-cusparse-cu12-12.5.8.93 nvidia-cusparselt-cu12-0.7.1 nvidia-nccl-cu12-2.28.9 nvidia-nvjitlink-cu12-12.8.93 nvidia-nvshmem-cu12-3.4.5 nvidia-nvtx-cu12-12.8.90 pillow-13.0.0 setuptools-78.1.0 sympy-1.14.0 torch-2.11.0+cu128 torchvision-0.26.0+cu128 triton-3.6.0 typing-extensions-4.16.0
+[07:50:37Z] #27 425.9 Collecting onnxruntime-gpu==1.30.0 (from -r /tmp/requirements.txt (line 4))
+[07:50:37Z] #27 426.0   Downloading onnxruntime_gpu-1.30.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (6.0 kB)
+[07:50:37Z] #27 426.3 Collecting ultralytics==8.4.171 (from -r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 426.3   Downloading ultralytics-8.4.171-py3-none-any.whl.metadata (46 kB)
+[07:50:37Z] #27 426.3      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 46.7/46.7 kB 1.4 MB/s eta 0:00:00
+[07:50:37Z] #27 426.4 Collecting lap==0.5.13 (from -r /tmp/requirements.txt (line 6))
+[07:50:37Z] #27 426.4   Downloading lap-0.5.13-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.6 kB)
+[07:50:37Z] #27 426.5 Collecting opencv-python-headless==5.0.0.93 (from -r /tmp/requirements.txt (line 7))
+[07:50:37Z] #27 426.5   Downloading opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl.metadata (19 kB)
+[07:50:37Z] #27 426.8 Collecting numpy==2.4.6 (from -r /tmp/requirements.txt (line 8))
+[07:50:37Z] #27 426.8   Downloading numpy-2.4.6-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+[07:50:37Z] #27 426.9 Collecting pandas==3.0.6 (from -r /tmp/requirements.txt (line 9))
+[07:50:37Z] #27 427.0   Downloading pandas-3.0.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (79 kB)
+[07:50:37Z] #27 427.0      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 79.5/79.5 kB 2.3 MB/s eta 0:00:00
+[07:50:37Z] #27 427.1 Collecting PyYAML==6.0.3 (from -r /tmp/requirements.txt (line 10))
+[07:50:37Z] #27 427.1   Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+[07:50:37Z] #27 427.2 Collecting fastapi==0.162.5 (from -r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 427.3   Downloading fastapi-0.162.5-py3-none-any.whl.metadata (27 kB)
+[07:50:37Z] #27 427.3 Collecting uvicorn==0.54.0 (from -r /tmp/requirements.txt (line 12))
+[07:50:37Z] #27 427.4   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+[07:50:37Z] #27 427.4 Collecting python-multipart==0.0.33 (from -r /tmp/requirements.txt (line 13))
+[07:50:37Z] #27 427.4   Downloading python_multipart-0.0.33-py3-none-any.whl.metadata (6.3 kB)
+[07:50:37Z] #27 427.5 Collecting prometheus-client==0.26.0 (from -r /tmp/requirements.txt (line 14))
+[07:50:37Z] #27 427.5   Downloading prometheus_client-0.26.0-py3-none-any.whl.metadata (2.1 kB)
+[07:50:37Z] #27 427.6 Collecting nvidia-ml-py==13.615.71 (from -r /tmp/requirements.txt (line 15))
+[07:50:37Z] #27 427.6   Downloading nvidia_ml_py-13.615.71-py3-none-any.whl.metadata (9.7 kB)
+[07:50:37Z] #27 427.7 Collecting psutil==7.2.2 (from -r /tmp/requirements.txt (line 16))
+[07:50:37Z] #27 427.7   Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+[07:50:37Z] #27 427.8 Collecting imageio-ffmpeg==0.7.0 (from -r /tmp/requirements.txt (line 17))
+[07:50:37Z] #27 427.8   Downloading imageio_ffmpeg-0.7.0-py3-none-manylinux2014_x86_64.whl.metadata (1.5 kB)
+[07:50:37Z] #27 427.9 Collecting flatbuffers (from onnxruntime-gpu==1.30.0->-r /tmp/requirements.txt (line 4))
+[07:50:37Z] #27 427.9   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl.metadata (1.0 kB)
+[07:50:37Z] #27 428.0 Collecting packaging (from onnxruntime-gpu==1.30.0->-r /tmp/requirements.txt (line 4))
+[07:50:37Z] #27 428.0   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+[07:50:37Z] #27 428.2 Collecting protobuf>=4.25.8 (from onnxruntime-gpu==1.30.0->-r /tmp/requirements.txt (line 4))
+[07:50:37Z] #27 428.2   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+[07:50:37Z] #27 428.3 Collecting cloudpickle>=3.1.1 (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 428.3   Downloading cloudpickle-3.1.2-py3-none-any.whl.metadata (7.1 kB)
+[07:50:37Z] #27 428.4 Requirement already satisfied: filelock>=3.16.1 in /opt/venv/lib/python3.12/site-packages (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (4.2.4)
+[07:50:37Z] #27 428.5 Collecting matplotlib>=3.3.0 (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 428.5   Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (80 kB)
+[07:50:37Z] #27 428.6      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 80.3/80.3 kB 10.5 MB/s eta 0:00:00
+[07:50:37Z] #27 428.6 Collecting opencv-python!=4.13.0.90,>=4.7.0 (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 428.7   Downloading opencv_python-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl.metadata (19 kB)
+[07:50:37Z] #27 428.7 Requirement already satisfied: pillow>=7.1.2 in /opt/venv/lib/python3.12/site-packages (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (13.0.0)
+[07:50:37Z] #27 428.7 Collecting requests>=2.23.0 (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 428.8   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+[07:50:37Z] #27 428.8 Requirement already satisfied: torch>=1.8.0 in /opt/venv/lib/python3.12/site-packages (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (2.11.0+cu128)
+[07:50:37Z] #27 428.8 Requirement already satisfied: torchvision>=0.9.0 in /opt/venv/lib/python3.12/site-packages (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (0.26.0+cu128)
+[07:50:37Z] #27 428.9 Collecting polars>=0.20.0 (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 429.0   Downloading polars-2.1.0-py3-none-any.whl.metadata (11 kB)
+[07:50:37Z] #27 429.0 Collecting ultralytics-thop>=2.2.2 (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 429.1   Downloading ultralytics_thop-2.2.5-py3-none-any.whl.metadata (14 kB)
+[07:50:37Z] #27 429.1 Collecting ultralytics-platform>=0.1.45 (from ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 429.2   Downloading ultralytics_platform-0.1.109-py3-none-any.whl.metadata (18 kB)
+[07:50:37Z] #27 429.3 Collecting python-dateutil>=2.8.2 (from pandas==3.0.6->-r /tmp/requirements.txt (line 9))
+[07:50:37Z] #27 429.3   Downloading python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+[07:50:37Z] #27 429.4 Collecting starlette>=0.46.0 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 429.4   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+[07:50:37Z] #27 429.5 Collecting anyio>=4.1.0 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 429.5   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+[07:50:37Z] #27 429.7 Collecting pydantic>=2.9.0 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 429.7   Downloading pydantic-2.14.3-py3-none-any.whl.metadata (141 kB)
+[07:50:37Z] #27 429.7      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 141.5/141.5 kB 3.8 MB/s eta 0:00:00
+[07:50:37Z] #27 429.7 Requirement already satisfied: typing-extensions>=4.8.0 in /opt/venv/lib/python3.12/site-packages (from fastapi==0.162.5->-r /tmp/requirements.txt (line 11)) (4.16.0)
+[07:50:37Z] #27 429.8 Collecting typing-inspection>=0.4.2 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 429.8   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+[07:50:37Z] #27 429.9 Collecting annotated-doc>=0.0.2 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 429.9   Downloading annotated_doc-0.0.6-py3-none-any.whl.metadata (6.5 kB)
+[07:50:37Z] #27 429.9 Collecting opentelemetry-api>=1.44.0 (from fastapi==0.162.5->-r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 430.0   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+[07:50:37Z] #27 430.0 Collecting click>=7.0 (from uvicorn==0.54.0->-r /tmp/requirements.txt (line 12))
+[07:50:37Z] #27 430.1   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+[07:50:37Z] #27 430.1 Collecting h11>=0.8 (from uvicorn==0.54.0->-r /tmp/requirements.txt (line 12))
+[07:50:37Z] #27 430.1   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+[07:50:37Z] #27 430.2 Collecting idna>=2.8 (from anyio>=4.1.0->fastapi==0.162.5->-r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 430.2   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+[07:50:37Z] #27 430.3 Collecting contourpy>=1.0.1 (from matplotlib>=3.3.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 430.4   Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+[07:50:37Z] #27 430.4 Collecting cycler>=0.10 (from matplotlib>=3.3.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 430.4   Downloading cycler-0.12.1-py3-none-any.whl.metadata (3.8 kB)
+[07:50:37Z] #27 430.7 Collecting fonttools>=4.28.2 (from matplotlib>=3.3.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 430.7   Downloading fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (139 kB)
+[07:50:37Z] #27 430.7      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 139.9/139.9 kB 11.3 MB/s eta 0:00:00
+[07:50:37Z] #27 430.8 Collecting kiwisolver>=1.3.1 (from matplotlib>=3.3.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 430.9   Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.2 kB)
+[07:50:37Z] #27 430.9 Collecting pyparsing>=3 (from matplotlib>=3.3.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 431.0   Downloading pyparsing-3.3.3-py3-none-any.whl.metadata (5.9 kB)
+[07:50:37Z] #27 431.0 Collecting polars-runtime-32==2.1.0 (from polars>=0.20.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 431.1   Downloading polars_runtime_32-2.1.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (1.5 kB)
+[07:50:37Z] #27 431.1 Collecting annotated-types>=0.6.0 (from pydantic>=2.9.0->fastapi==0.162.5->-r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 431.2   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+[07:50:37Z] #27 431.9 Collecting pydantic-core==2.50.4 (from pydantic>=2.9.0->fastapi==0.162.5->-r /tmp/requirements.txt (line 11))
+[07:50:37Z] #27 432.0   Downloading pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+[07:50:37Z] #27 432.0 Collecting tzdata (from python-dateutil>=2.8.2->pandas==3.0.6->-r /tmp/requirements.txt (line 9))
+[07:50:37Z] #27 432.0   Downloading tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+[07:50:37Z] #27 432.2 Collecting charset_normalizer<4,>=2 (from requests>=2.23.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 432.2   Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)
+[07:50:37Z] #27 432.2      ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 46.4/46.4 kB 18.3 MB/s eta 0:00:00
+[07:50:37Z] #27 432.3 Collecting urllib3<3,>=1.26 (from requests>=2.23.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 432.3   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+[07:50:37Z] #27 432.4 Collecting certifi>=2023.5.7 (from requests>=2.23.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 432.4   Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)
+[07:50:37Z] #27 432.4 Requirement already satisfied: setuptools<82 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (78.1.0)
+[07:50:37Z] #27 432.4 Requirement already satisfied: sympy>=1.13.3 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (1.14.0)
+[07:50:37Z] #27 432.4 Requirement already satisfied: networkx>=2.5.1 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (3.7)
+[07:50:37Z] #27 432.4 Requirement already satisfied: jinja2 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (3.1.6)
+[07:50:37Z] #27 432.4 Requirement already satisfied: fsspec>=0.8.5 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (2026.9.0)
+[07:50:37Z] #27 432.4 Requirement already satisfied: cuda-toolkit==12.8.1 in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (12.8.1)
+[07:50:37Z] #27 432.4 Requirement already satisfied: cuda-bindings<13,>=12.9.4 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (12.9.7)
+[07:50:37Z] #27 432.4 Requirement already satisfied: nvidia-cudnn-cu12==9.19.0.56 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (9.19.0.56)
+[07:50:37Z] #27 432.4 Requirement already satisfied: nvidia-cusparselt-cu12==0.7.1 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (0.7.1)
+[07:50:37Z] #27 432.4 Requirement already satisfied: nvidia-nccl-cu12==2.28.9 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (2.28.9)
+[07:50:37Z] #27 432.4 Requirement already satisfied: nvidia-nvshmem-cu12==3.4.5 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (3.4.5)
+[07:50:37Z] #27 432.4 Requirement already satisfied: triton==3.6.0 in /opt/venv/lib/python3.12/site-packages (from torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (3.6.0)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-cublas-cu12==12.8.4.1.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (12.8.4.1)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-cuda-runtime-cu12==12.8.90.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (12.8.90)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-cufft-cu12==11.3.3.83.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (11.3.3.83)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-cufile-cu12==1.13.1.3.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (1.13.1.3)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-cuda-cupti-cu12==12.8.90.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (12.8.90)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-curand-cu12==10.3.9.90.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (10.3.9.90)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-cusolver-cu12==11.7.3.90.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (11.7.3.90)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-cusparse-cu12==12.5.8.93.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (12.5.8.93)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-nvjitlink-cu12==12.8.93.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (12.8.93)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.8.93.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (12.8.93)
+[07:50:37Z] #27 432.6 Requirement already satisfied: nvidia-nvtx-cu12==12.8.90.* in /opt/venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==12.8.1; platform_system == "Linux"->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (12.8.90)
+[07:50:37Z] #27 432.7 Collecting httpx<1,>=0.28 (from ultralytics-platform>=0.1.45->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 432.7   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+[07:50:37Z] #27 432.8 Requirement already satisfied: cuda-pathfinder~=1.1 in /opt/venv/lib/python3.12/site-packages (from cuda-bindings<13,>=12.9.4->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (1.6.0)
+[07:50:37Z] #27 433.0 Collecting httpcore==1.* (from httpx<1,>=0.28->ultralytics-platform>=0.1.45->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5))
+[07:50:37Z] #27 433.0   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+[07:50:37Z] #27 433.1 Requirement already satisfied: mpmath<1.4,>=1.1.0 in /opt/venv/lib/python3.12/site-packages (from sympy>=1.13.3->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (1.3.0)
+[07:50:37Z] #27 433.1 Requirement already satisfied: MarkupSafe>=2.0 in /opt/venv/lib/python3.12/site-packages (from jinja2->torch>=1.8.0->ultralytics==8.4.171->-r /tmp/requirements.txt (line 5)) (3.0.3)
+[07:50:37Z] #27 433.1 Downloading onnxruntime_gpu-1.30.0-cp312-cp312-manylinux_2_28_x86_64.whl (246.7 MB)
+[07:50:37Z] #27 454.4    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 246.7/246.7 MB 12.2 MB/s eta 0:00:00
+[07:50:37Z] #27 454.5 Downloading ultralytics-8.4.171-py3-none-any.whl (1.4 MB)
+[07:50:37Z] #27 454.6    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 1.4/1.4 MB 11.8 MB/s eta 0:00:00
+[07:50:37Z] #27 454.6 Downloading lap-0.5.13-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (1.7 MB)
+[07:50:37Z] #27 454.8    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 1.7/1.7 MB 11.8 MB/s eta 0:00:00
+[07:50:37Z] #27 454.8 Downloading opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl (61.2 MB)
+[07:50:37Z] #27 460.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 61.2/61.2 MB 11.9 MB/s eta 0:00:00
+[07:50:37Z] #27 460.1 Downloading numpy-2.4.6-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.6 MB)
+[07:50:38Z] #27 461.5    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 16.6/16.6 MB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #27 461.5 Downloading pandas-3.0.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (10.8 MB)
+[07:50:38Z] #27 462.4    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 10.8/10.8 MB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #27 462.5 Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
+[07:50:38Z] #27 462.5    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 807.9/807.9 kB 12.0 MB/s eta 0:00:00
+[07:50:38Z] #27 462.6 Downloading fastapi-0.162.5-py3-none-any.whl (151 kB)
+[07:50:38Z] #27 462.6    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 151.8/151.8 kB 13.2 MB/s eta 0:00:00
+[07:50:38Z] #27 462.6 Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+[07:50:38Z] #27 462.6    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 87.4/87.4 kB 11.1 MB/s eta 0:00:00
+[07:50:38Z] #27 462.7 Downloading python_multipart-0.0.33-py3-none-any.whl (32 kB)
+[07:50:38Z] #27 462.7 Downloading prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+[07:50:38Z] #27 462.7    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 64.5/64.5 kB 9.1 MB/s eta 0:00:00
+[07:50:38Z] #27 462.7 Downloading nvidia_ml_py-13.615.71-py3-none-any.whl (58 kB)
+[07:50:38Z] #27 462.8    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 58.1/58.1 kB 10.5 MB/s eta 0:00:00
+[07:50:38Z] #27 462.8 Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+[07:50:38Z] #27 462.8    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 155.6/155.6 kB 11.9 MB/s eta 0:00:00
+[07:50:38Z] #27 462.8 Downloading imageio_ffmpeg-0.7.0-py3-none-manylinux2014_x86_64.whl (29.5 MB)
+[07:50:38Z] #27 465.4    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 29.5/29.5 MB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #27 465.4 Downloading annotated_doc-0.0.6-py3-none-any.whl (5.3 kB)
+[07:50:38Z] #27 465.4 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+[07:50:38Z] #27 465.4    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 134.5/134.5 kB 13.2 MB/s eta 0:00:00
+[07:50:38Z] #27 465.5 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+[07:50:38Z] #27 465.5    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 126.2/126.2 kB 12.4 MB/s eta 0:00:00
+[07:50:38Z] #27 465.5 Downloading cloudpickle-3.1.2-py3-none-any.whl (22 kB)
+[07:50:38Z] #27 465.5 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+[07:50:38Z] #27 465.6 Downloading matplotlib-3.11.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (9.9 MB)
+[07:50:38Z] #27 466.5    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 9.9/9.9 MB 10.8 MB/s eta 0:00:00
+[07:50:38Z] #27 466.5 Downloading opencv_python-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl (73.8 MB)
+[07:50:38Z] #27 472.8    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 73.8/73.8 MB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #27 472.8 Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+[07:50:38Z] #27 472.8    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 60.3/60.3 kB 6.9 MB/s eta 0:00:00
+[07:50:38Z] #27 472.9 Downloading packaging-26.3-py3-none-any.whl (129 kB)
+[07:50:38Z] #27 472.9    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 130.0/130.0 kB 12.4 MB/s eta 0:00:00
+[07:50:38Z] #27 472.9 Downloading polars-2.1.0-py3-none-any.whl (911 kB)
+[07:50:38Z] #27 473.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 911.5/911.5 kB 12.2 MB/s eta 0:00:00
+[07:50:38Z] #27 473.0 Downloading polars_runtime_32-2.1.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (53.9 MB)
+[07:50:38Z] #27 477.6    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 53.9/53.9 MB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #27 477.7 Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+[07:50:38Z] #27 477.7    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 343.2/343.2 kB 12.0 MB/s eta 0:00:00
+[07:50:38Z] #27 477.7 Downloading pydantic-2.14.3-py3-none-any.whl (494 kB)
+[07:50:38Z] #27 477.8    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 494.1/494.1 kB 12.3 MB/s eta 0:00:00
+[07:50:38Z] #27 477.8 Downloading pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+[07:50:38Z] #27 478.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 2.3/2.3 MB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #27 478.0 Downloading python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+[07:50:38Z] #27 478.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 92.9/92.9 kB 18.3 MB/s eta 0:00:00
+[07:50:38Z] #27 478.1 Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+[07:50:38Z] #27 478.1    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 73.1/73.1 kB 14.9 MB/s eta 0:00:00
+[07:50:38Z] #27 478.1 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+[07:50:38Z] #27 478.1    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 80.6/80.6 kB 10.3 MB/s eta 0:00:00
+[07:50:38Z] #27 478.1 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+[07:50:38Z] #27 478.2 Downloading ultralytics_platform-0.1.109-py3-none-any.whl (102 kB)
+[07:50:38Z] #27 478.2    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 102.9/102.9 kB 15.6 MB/s eta 0:00:00
+[07:50:38Z] #27 478.2 Downloading ultralytics_thop-2.2.5-py3-none-any.whl (32 kB)
+[07:50:38Z] #27 478.3 Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+[07:50:38Z] #27 478.3 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+[07:50:38Z] #27 478.3 Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)
+[07:50:38Z] #27 478.3    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 135.1/135.1 kB 8.8 MB/s eta 0:00:00
+[07:50:38Z] #27 478.4 Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (257 kB)
+[07:50:38Z] #27 478.4    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 257.6/257.6 kB 10.5 MB/s eta 0:00:00
+[07:50:38Z] #27 478.4 Downloading contourpy-1.4.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (383 kB)
+[07:50:38Z] #27 478.5    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 383.2/383.2 kB 11.5 MB/s eta 0:00:00
+[07:50:38Z] #27 478.5 Downloading cycler-0.12.1-py3-none-any.whl (8.3 kB)
+[07:50:38Z] #27 478.5 Downloading fonttools-4.68.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.4 MB)
+[07:50:38Z] #27 479.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 5.4/5.4 MB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #27 479.0 Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+[07:50:38Z] #27 479.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 73.5/73.5 kB 9.3 MB/s eta 0:00:00
+[07:50:38Z] #27 479.1 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+[07:50:38Z] #27 479.1    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 78.8/78.8 kB 7.2 MB/s eta 0:00:00
+[07:50:38Z] #27 479.1 Downloading idna-3.20-py3-none-any.whl (69 kB)
+[07:50:38Z] #27 479.1    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 69.6/69.6 kB 24.3 MB/s eta 0:00:00
+[07:50:38Z] #27 479.2 Downloading kiwisolver-1.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.5 MB)
+[07:50:38Z] #27 479.3    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 1.5/1.5 MB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #27 479.3 Downloading pyparsing-3.3.3-py3-none-any.whl (126 kB)
+[07:50:38Z] #27 479.3    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 126.4/126.4 kB 12.7 MB/s eta 0:00:00
+[07:50:38Z] #27 479.4 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+[07:50:38Z] #27 479.4    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 135.7/135.7 kB 11.7 MB/s eta 0:00:00
+[07:50:38Z] #27 479.4 Downloading tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+[07:50:38Z] #27 479.5    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 348.2/348.2 kB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #27 480.2 Installing collected packages: nvidia-ml-py, flatbuffers, urllib3, tzdata, typing-inspection, PyYAML, python-multipart, pyparsing, pydantic-core, psutil, protobuf, prometheus-client, polars-runtime-32, packaging, opentelemetry-api, numpy, kiwisolver, imageio-ffmpeg, idna, h11, fonttools, cycler, cloudpickle, click, charset_normalizer, certifi, annotated-types, annotated-doc, uvicorn, requests, python-dateutil, pydantic, polars, opencv-python-headless, opencv-python, onnxruntime-gpu, lap, httpcore, contourpy, anyio, starlette, pandas, matplotlib, httpx, ultralytics-platform, fastapi, ultralytics-thop, ultralytics
+[07:50:38Z] #27 481.5   Attempting uninstall: numpy
+[07:50:38Z] #27 481.5     Found existing installation: numpy 2.5.4
+[07:50:38Z] #27 481.6     Uninstalling numpy-2.5.4:
+[07:50:38Z] #27 481.6       Successfully uninstalled numpy-2.5.4
+[07:50:38Z] #27 493.7 Successfully installed PyYAML-6.0.3 annotated-doc-0.0.6 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.10.23 charset_normalizer-3.5.2 click-8.5.1 cloudpickle-3.1.2 contourpy-1.4.0 cycler-0.12.1 fastapi-0.162.5 flatbuffers-25.12.19 fonttools-4.68.0 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.20 imageio-ffmpeg-0.7.0 kiwisolver-1.5.1 lap-0.5.13 matplotlib-3.11.2 numpy-2.4.6 nvidia-ml-py-13.615.71 onnxruntime-gpu-1.30.0 opencv-python-5.0.0.93 opencv-python-headless-5.0.0.93 opentelemetry-api-1.45.2 packaging-26.3 pandas-3.0.6 polars-2.1.0 polars-runtime-32-2.1.0 prometheus-client-0.26.0 protobuf-7.36.2 psutil-7.2.2 pydantic-2.14.3 pydantic-core-2.50.4 pyparsing-3.3.3 python-dateutil-4.0.0 python-multipart-0.0.33 requests-2.34.2 starlette-1.10.0 typing-inspection-0.4.5 tzdata-2026.6 ultralytics-8.4.171 ultralytics-platform-0.1.109 ultralytics-thop-2.2.5 urllib3-2.8.0 uvicorn-0.54.0
+[07:50:38Z] #27 DONE 494.8s
+[07:50:38Z] 
+[07:50:38Z] #46 [inference  6/13] RUN if [ "gpu" != "cpu" ]; then pip install nvidia-cublas==13.8.0.4 nvidia-cuda-nvrtc==13.4.92       nvidia-cuda-runtime==13.4.92 nvidia-cudnn-cu13==9.27.0.42 nvidia-cufft==12.4.0.43 nvidia-curand==10.4.4.72       nvidia-nvjitlink==13.4.92; fi
+[07:50:38Z] #46 0.723 Collecting nvidia-cublas==13.8.0.4
+[07:50:38Z] #46 0.873   Downloading nvidia_cublas-13.8.0.4-py3-none-manylinux_2_27_x86_64.whl.metadata (1.8 kB)
+[07:50:38Z] #46 0.915 Collecting nvidia-cuda-nvrtc==13.4.92
+[07:50:38Z] #46 0.952   Downloading nvidia_cuda_nvrtc-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.8 kB)
+[07:50:38Z] #46 1.009 Collecting nvidia-cuda-runtime==13.4.92
+[07:50:38Z] #46 1.044   Downloading nvidia_cuda_runtime-13.4.92-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+[07:50:38Z] #46 1.093 Collecting nvidia-cudnn-cu13==9.27.0.42
+[07:50:38Z] #46 1.128   Downloading nvidia_cudnn_cu13-9.27.0.42-py3-none-manylinux_2_27_x86_64.whl.metadata (1.9 kB)
+[07:50:38Z] #46 1.170 Collecting nvidia-cufft==12.4.0.43
+[07:50:38Z] #46 1.205   Downloading nvidia_cufft-12.4.0.43-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.8 kB)
+[07:50:38Z] #46 1.246 Collecting nvidia-curand==10.4.4.72
+[07:50:38Z] #46 1.280   Downloading nvidia_curand-10.4.4.72-py3-none-manylinux_2_27_x86_64.whl.metadata (1.8 kB)
+[07:50:38Z] #46 1.323 Collecting nvidia-nvjitlink==13.4.92
+[07:50:38Z] #46 1.358   Downloading nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.8 kB)
+[07:50:38Z] #46 1.398 Downloading nvidia_cublas-13.8.0.4-py3-none-manylinux_2_27_x86_64.whl (439.3 MB)
+[07:50:38Z] #46 39.18    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 439.3/439.3 MB 11.1 MB/s eta 0:00:00
+[07:50:38Z] #46 39.22 Downloading nvidia_cuda_nvrtc-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (53.3 MB)
+[07:50:38Z] #46 43.76    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 53.3/53.3 MB 11.9 MB/s eta 0:00:00
+[07:50:38Z] #46 43.80 Downloading nvidia_cuda_runtime-13.4.92-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.5 MB)
+[07:50:38Z] #46 44.01    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 2.5/2.5 MB 12.4 MB/s eta 0:00:00
+[07:50:38Z] #46 44.04 Downloading nvidia_cudnn_cu13-9.27.0.42-py3-none-manylinux_2_27_x86_64.whl (536.8 MB)
+[07:50:38Z] #46 90.05    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 536.8/536.8 MB 11.8 MB/s eta 0:00:00
+[07:50:38Z] #46 90.09 Downloading nvidia_cufft-12.4.0.43-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (161.8 MB)
+[07:50:38Z] #46 104.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 161.8/161.8 MB 11.5 MB/s eta 0:00:00
+[07:50:38Z] #46 104.0 Downloading nvidia_curand-10.4.4.72-py3-none-manylinux_2_27_x86_64.whl (61.5 MB)
+[07:50:38Z] #46 109.3    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 61.5/61.5 MB 11.9 MB/s eta 0:00:00
+[07:50:38Z] #46 109.3 Downloading nvidia_nvjitlink-13.4.92-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (42.5 MB)
+[07:50:38Z] #46 113.0    ΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöüΓöü 42.5/42.5 MB 11.9 MB/s eta 0:00:00
+[07:50:38Z] #46 114.3 Installing collected packages: nvidia-nvjitlink, nvidia-curand, nvidia-cuda-runtime, nvidia-cuda-nvrtc, nvidia-cufft, nvidia-cublas, nvidia-cudnn-cu13
+[07:50:38Z] #46 121.7 Successfully installed nvidia-cublas-13.8.0.4 nvidia-cuda-nvrtc-13.4.92 nvidia-cuda-runtime-13.4.92 nvidia-cudnn-cu13-9.27.0.42 nvidia-cufft-12.4.0.43 nvidia-curand-10.4.4.72 nvidia-nvjitlink-13.4.92
+[07:50:38Z] #46 DONE 122.3s
+[07:50:38Z] 
+[07:50:38Z] #47 [inference  7/13] RUN apt-get update && apt-get install -y --no-install-recommends libxcb1 libgl1 && rm -rf /var/lib/apt/lists/*
+[07:50:38Z] #47 2.301 Get:1 http://archive.ubuntu.com/ubuntu noble InRelease [256 kB]
+[07:50:38Z] #47 2.502 Get:2 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  InRelease [1578 B]
+[07:50:38Z] #47 3.045 Get:3 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+[07:50:38Z] #47 3.625 Get:4 http://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+[07:50:38Z] #47 3.644 Get:5 https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64  Packages [2064 kB]
+[07:50:38Z] #47 3.945 Get:6 http://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+[07:50:38Z] #47 4.285 Get:7 http://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [331 kB]
+[07:50:38Z] #47 4.441 Get:8 http://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [2211 kB]
+[07:50:38Z] #47 4.571 Get:9 http://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1808 kB]
+[07:50:38Z] #47 5.127 Get:10 http://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [117 kB]
+[07:50:38Z] #47 5.144 Get:11 http://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [19.3 MB]
+[07:50:38Z] #47 6.277 Get:12 http://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1557 kB]
+[07:50:38Z] #47 6.576 Get:13 http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1469 kB]
+[07:50:38Z] #47 7.044 Get:14 http://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [55.6 kB]
+[07:50:38Z] #47 8.265 Get:15 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1792 kB]
+[07:50:38Z] #47 8.445 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [61.7 kB]
+[07:50:38Z] #47 8.451 Get:17 http://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [2177 kB]
+[07:50:38Z] #47 8.635 Get:18 http://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2324 kB]
+[07:50:38Z] #47 8.870 Get:19 http://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [669 B]
+[07:50:38Z] #47 8.870 Get:20 http://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [49.0 kB]
+[07:50:38Z] #47 8.874 Get:21 http://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [36.0 kB]
+[07:50:38Z] #47 9.006 Fetched 36.0 MB in 9s (4163 kB/s)
+[07:50:38Z] #47 9.006 Reading package lists...
+[07:50:38Z] #47 9.732 W: https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+[07:50:38Z] #47 9.739 Reading package lists...
+[07:50:38Z] #47 10.49 Building dependency tree...
+[07:50:38Z] #47 10.64 Reading state information...
+[07:50:38Z] #47 10.84 The following additional packages will be installed:
+[07:50:38Z] #47 10.84   libbsd0 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libedit2
+[07:50:38Z] #47 10.84   libelf1t64 libgbm1 libgl1-mesa-dri libglvnd0 libglx-mesa0 libglx0 libicu74
+[07:50:38Z] #47 10.84   libllvm20 libpciaccess0 libsensors-config libsensors5 libvulkan1 libx11-6
+[07:50:38Z] #47 10.84   libx11-data libx11-xcb1 libxau6 libxcb-dri3-0 libxcb-glx0 libxcb-present0
+[07:50:38Z] #47 10.84   libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxdmcp6 libxext6
+[07:50:38Z] #47 10.84   libxml2 libxshmfence1 libxxf86vm1 mesa-libgallium
+[07:50:38Z] #47 10.84 Suggested packages:
+[07:50:38Z] #47 10.84   pciutils lm-sensors
+[07:50:38Z] #47 10.84 Recommended packages:
+[07:50:38Z] #47 10.84   mesa-vulkan-drivers | vulkan-icd
+[07:50:38Z] #47 10.88 The following NEW packages will be installed:
+[07:50:38Z] #47 10.88   libbsd0 libdrm-amdgpu1 libdrm-common libdrm-intel1 libdrm2 libedit2
+[07:50:38Z] #47 10.88   libelf1t64 libgbm1 libgl1 libgl1-mesa-dri libglvnd0 libglx-mesa0 libglx0
+[07:50:38Z] #47 10.88   libicu74 libllvm20 libpciaccess0 libsensors-config libsensors5 libvulkan1
+[07:50:38Z] #47 10.88   libx11-6 libx11-data libx11-xcb1 libxau6 libxcb-dri3-0 libxcb-glx0
+[07:50:38Z] #47 10.88   libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0
+[07:50:38Z] #47 10.88   libxcb1 libxdmcp6 libxext6 libxml2 libxshmfence1 libxxf86vm1 mesa-libgallium
+[07:50:38Z] #47 11.77 0 upgraded, 37 newly installed, 0 to remove and 74 not upgraded.
+[07:50:39Z] #47 11.77 Need to get 54.9 MB of archives.
+[07:50:39Z] #47 11.77 After this operation, 234 MB of additional disk space will be used.
+[07:50:39Z] #47 11.77 Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libbsd0 amd64 0.12.1-1build1.1 [41.2 kB]
+[07:50:39Z] #47 12.38 Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libelf1t64 amd64 0.190-1.1ubuntu0.1 [57.8 kB]
+[07:50:39Z] #47 12.65 Get:3 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libicu74 amd64 74.2-1ubuntu3.1 [10.9 MB]
+[07:50:39Z] #47 16.09 Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libxml2 amd64 2.9.14+dfsg-1.3ubuntu3.10 [764 kB]
+[07:50:39Z] #47 16.14 Get:5 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libdrm-common all 2.4.125-1ubuntu0.1~24.04.2 [9250 B]
+[07:50:39Z] #47 16.14 Get:6 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libdrm2 amd64 2.4.125-1ubuntu0.1~24.04.2 [41.4 kB]
+[07:50:39Z] #47 16.14 Get:7 http://archive.ubuntu.com/ubuntu noble/main amd64 libedit2 amd64 3.1-20230828-1build1 [97.6 kB]
+[07:50:39Z] #47 16.15 Get:8 http://archive.ubuntu.com/ubuntu noble/main amd64 libsensors-config all 1:3.6.0-9build1 [5546 B]
+[07:50:39Z] #47 16.15 Get:9 http://archive.ubuntu.com/ubuntu noble/main amd64 libsensors5 amd64 1:3.6.0-9build1 [26.6 kB]
+[07:50:39Z] #47 16.15 Get:10 http://archive.ubuntu.com/ubuntu noble/main amd64 libxau6 amd64 1:1.0.9-1build6 [7160 B]
+[07:50:39Z] #47 16.15 Get:11 http://archive.ubuntu.com/ubuntu noble/main amd64 libxdmcp6 amd64 1:1.1.3-0ubuntu6 [10.3 kB]
+[07:50:39Z] #47 16.16 Get:12 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb1 amd64 1.15-1ubuntu2 [47.7 kB]
+[07:50:39Z] #47 16.33 Get:13 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-data all 2:1.8.7-1ubuntu0.1 [116 kB]
+[07:50:39Z] #47 16.38 Get:14 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-6 amd64 2:1.8.7-1ubuntu0.1 [653 kB]
+[07:50:39Z] #47 16.44 Get:15 http://archive.ubuntu.com/ubuntu noble/main amd64 libxext6 amd64 2:1.3.4-1build2 [30.4 kB]
+[07:50:39Z] #47 16.44 Get:16 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libdrm-amdgpu1 amd64 2.4.125-1ubuntu0.1~24.04.2 [21.4 kB]
+[07:50:39Z] #47 16.44 Get:17 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libpciaccess0 amd64 0.17-3ubuntu0.24.04.3 [19.2 kB]
+[07:50:39Z] #47 16.45 Get:18 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libdrm-intel1 amd64 2.4.125-1ubuntu0.1~24.04.2 [63.9 kB]
+[07:50:39Z] #47 16.45 Get:19 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libllvm20 amd64 1:20.1.2-0ubuntu1~24.04.3 [30.6 MB]
+[07:50:39Z] #47 20.36 Get:20 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libx11-xcb1 amd64 2:1.8.7-1ubuntu0.1 [7796 B]
+[07:50:39Z] #47 20.36 Get:21 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-dri3-0 amd64 1.15-1ubuntu2 [7142 B]
+[07:50:39Z] #47 20.37 Get:22 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-present0 amd64 1.15-1ubuntu2 [5676 B]
+[07:50:39Z] #47 20.37 Get:23 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-randr0 amd64 1.15-1ubuntu2 [17.9 kB]
+[07:50:39Z] #47 20.37 Get:24 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-sync1 amd64 1.15-1ubuntu2 [9312 B]
+[07:50:39Z] #47 20.37 Get:25 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-xfixes0 amd64 1.15-1ubuntu2 [10.2 kB]
+[07:50:39Z] #47 20.37 Get:26 http://archive.ubuntu.com/ubuntu noble/main amd64 libxshmfence1 amd64 1.3-1build5 [4764 B]
+[07:50:39Z] #47 20.37 Get:27 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 mesa-libgallium amd64 25.2.8-0ubuntu0.24.04.4 [10.8 MB]
+[07:50:39Z] #47 21.88 Get:28 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libgbm1 amd64 25.2.8-0ubuntu0.24.04.4 [34.2 kB]
+[07:50:39Z] #47 21.88 Get:29 http://archive.ubuntu.com/ubuntu noble/main amd64 libvulkan1 amd64 1.3.275.0-1build1 [142 kB]
+[07:50:39Z] #47 21.90 Get:30 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libgl1-mesa-dri amd64 25.2.8-0ubuntu0.24.04.4 [38.0 kB]
+[07:50:39Z] #47 21.90 Get:31 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-glx0 amd64 1.15-1ubuntu2 [24.8 kB]
+[07:50:39Z] #47 21.90 Get:32 http://archive.ubuntu.com/ubuntu noble/main amd64 libxcb-shm0 amd64 1.15-1ubuntu2 [5756 B]
+[07:50:39Z] #47 21.90 Get:33 http://archive.ubuntu.com/ubuntu noble/main amd64 libxxf86vm1 amd64 1:1.1.4-1build4 [9282 B]
+[07:50:39Z] #47 21.90 Get:34 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libglx-mesa0 amd64 25.2.8-0ubuntu0.24.04.4 [110 kB]
+[07:50:39Z] #47 21.91 Get:35 http://archive.ubuntu.com/ubuntu noble/main amd64 libglvnd0 amd64 1.7.0-1build1 [69.6 kB]
+[07:50:39Z] #47 21.92 Get:36 http://archive.ubuntu.com/ubuntu noble/main amd64 libglx0 amd64 1.7.0-1build1 [38.6 kB]
+[07:50:39Z] #47 22.12 Get:37 http://archive.ubuntu.com/ubuntu noble/main amd64 libgl1 amd64 1.7.0-1build1 [102 kB]
+[07:50:39Z] #47 22.30 debconf: delaying package configuration, since apt-utils is not installed
+[07:50:39Z] #47 22.35 Fetched 54.9 MB in 11s (4883 kB/s)
+[07:50:39Z] #47 22.39 Selecting previously unselected package libbsd0:amd64.
+[07:50:39Z] #47 22.39 (Reading database ...
+[07:50:39Z] (Reading database ... 5%
+[07:50:39Z] (Reading database ... 10%
+[07:50:39Z] (Reading database ... 15%
+[07:50:39Z] (Reading database ... 20%
+[07:50:39Z] (Reading database ... 25%
+[07:50:39Z] (Reading database ... 30%
+[07:50:39Z] (Reading database ... 35%
+[07:50:39Z] (Reading database ... 40%
+[07:50:39Z] (Reading database ... 45%
+[07:50:39Z] (Reading database ... 50%
+[07:50:39Z] (Reading database ... 55%
+[07:50:39Z] (Reading database ... 60%
+[07:50:39Z] (Reading database ... 65%
+[07:50:39Z] (Reading database ... 70%
+[07:50:39Z] (Reading database ... 75%
+[07:50:39Z] (Reading database ... 80%
+[07:50:39Z] (Reading database ... 85%
+[07:50:39Z] (Reading database ... 90%
+[07:50:39Z] (Reading database ... 95%
+[07:50:39Z] (Reading database ... 100%
+[07:50:39Z] (Reading database ... 7661 files and directories currently installed.)
+[07:50:39Z] #47 22.43 Preparing to unpack .../00-libbsd0_0.12.1-1build1.1_amd64.deb ...
+[07:50:39Z] #47 22.45 Unpacking libbsd0:amd64 (0.12.1-1build1.1) ...
+[07:50:39Z] #47 22.52 Selecting previously unselected package libelf1t64:amd64.
+[07:50:39Z] #47 22.52 Preparing to unpack .../01-libelf1t64_0.190-1.1ubuntu0.1_amd64.deb ...
+[07:50:39Z] #47 22.53 Unpacking libelf1t64:amd64 (0.190-1.1ubuntu0.1) ...
+[07:50:39Z] #47 22.60 Selecting previously unselected package libicu74:amd64.
+[07:50:39Z] #47 22.60 Preparing to unpack .../02-libicu74_74.2-1ubuntu3.1_amd64.deb ...
+[07:50:39Z] #47 22.61 Unpacking libicu74:amd64 (74.2-1ubuntu3.1) ...
+[07:50:39Z] #47 22.79 Selecting previously unselected package libxml2:amd64.
+[07:50:39Z] #47 22.79 Preparing to unpack .../03-libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb ...
+[07:50:39Z] #47 22.80 Unpacking libxml2:amd64 (2.9.14+dfsg-1.3ubuntu3.10) ...
+[07:50:39Z] #47 22.86 Selecting previously unselected package libdrm-common.
+[07:50:39Z] #47 22.86 Preparing to unpack .../04-libdrm-common_2.4.125-1ubuntu0.1~24.04.2_all.deb ...
+[07:50:39Z] #47 22.87 Unpacking libdrm-common (2.4.125-1ubuntu0.1~24.04.2) ...
+[07:50:39Z] #47 22.94 Selecting previously unselected package libdrm2:amd64.
+[07:50:39Z] #47 22.94 Preparing to unpack .../05-libdrm2_2.4.125-1ubuntu0.1~24.04.2_amd64.deb ...
+[07:50:39Z] #47 22.95 Unpacking libdrm2:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+[07:50:39Z] #47 23.02 Selecting previously unselected package libedit2:amd64.
+[07:50:39Z] #47 23.02 Preparing to unpack .../06-libedit2_3.1-20230828-1build1_amd64.deb ...
+[07:50:39Z] #47 23.03 Unpacking libedit2:amd64 (3.1-20230828-1build1) ...
+[07:50:39Z] #47 23.09 Selecting previously unselected package libsensors-config.
+[07:50:39Z] #47 23.09 Preparing to unpack .../07-libsensors-config_1%3a3.6.0-9build1_all.deb ...
+[07:50:39Z] #47 23.11 Unpacking libsensors-config (1:3.6.0-9build1) ...
+[07:50:39Z] #47 23.21 Selecting previously unselected package libsensors5:amd64.
+[07:50:39Z] #47 23.21 Preparing to unpack .../08-libsensors5_1%3a3.6.0-9build1_amd64.deb ...
+[07:50:39Z] #47 23.22 Unpacking libsensors5:amd64 (1:3.6.0-9build1) ...
+[07:50:39Z] #47 23.29 Selecting previously unselected package libxau6:amd64.
+[07:50:39Z] #47 23.29 Preparing to unpack .../09-libxau6_1%3a1.0.9-1build6_amd64.deb ...
+[07:50:39Z] #47 23.30 Unpacking libxau6:amd64 (1:1.0.9-1build6) ...
+[07:50:39Z] #47 23.36 Selecting previously unselected package libxdmcp6:amd64.
+[07:50:39Z] #47 23.36 Preparing to unpack .../10-libxdmcp6_1%3a1.1.3-0ubuntu6_amd64.deb ...
+[07:50:39Z] #47 23.37 Unpacking libxdmcp6:amd64 (1:1.1.3-0ubuntu6) ...
+[07:50:39Z] #47 23.43 Selecting previously unselected package libxcb1:amd64.
+[07:50:39Z] #47 23.43 Preparing to unpack .../11-libxcb1_1.15-1ubuntu2_amd64.deb ...
+[07:50:39Z] #47 23.44 Unpacking libxcb1:amd64 (1.15-1ubuntu2) ...
+[07:50:39Z] #47 23.49 Selecting previously unselected package libx11-data.
+[07:50:39Z] #47 23.49 Preparing to unpack .../12-libx11-data_2%3a1.8.7-1ubuntu0.1_all.deb ...
+[07:50:39Z] #47 23.50 Unpacking libx11-data (2:1.8.7-1ubuntu0.1) ...
+[07:50:40Z] #47 23.59 Selecting previously unselected package libx11-6:amd64.
+[07:50:40Z] #47 23.59 Preparing to unpack .../13-libx11-6_2%3a1.8.7-1ubuntu0.1_amd64.deb ...
+[07:50:40Z] #47 23.60 Unpacking libx11-6:amd64 (2:1.8.7-1ubuntu0.1) ...
+[07:50:40Z] #47 23.67 Selecting previously unselected package libxext6:amd64.
+[07:50:40Z] #47 23.67 Preparing to unpack .../14-libxext6_2%3a1.3.4-1build2_amd64.deb ...
+[07:50:40Z] #47 23.68 Unpacking libxext6:amd64 (2:1.3.4-1build2) ...
+[07:50:40Z] #47 23.74 Selecting previously unselected package libdrm-amdgpu1:amd64.
+[07:50:40Z] #47 23.75 Preparing to unpack .../15-libdrm-amdgpu1_2.4.125-1ubuntu0.1~24.04.2_amd64.deb ...
+[07:50:40Z] #47 23.75 Unpacking libdrm-amdgpu1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+[07:50:40Z] #47 23.82 Selecting previously unselected package libpciaccess0:amd64.
+[07:50:40Z] #47 23.82 Preparing to unpack .../16-libpciaccess0_0.17-3ubuntu0.24.04.3_amd64.deb ...
+[07:50:40Z] #47 23.83 Unpacking libpciaccess0:amd64 (0.17-3ubuntu0.24.04.3) ...
+[07:50:40Z] #47 23.90 Selecting previously unselected package libdrm-intel1:amd64.
+[07:50:40Z] #47 23.90 Preparing to unpack .../17-libdrm-intel1_2.4.125-1ubuntu0.1~24.04.2_amd64.deb ...
+[07:50:40Z] #47 23.91 Unpacking libdrm-intel1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+[07:50:40Z] #47 23.97 Selecting previously unselected package libllvm20:amd64.
+[07:50:40Z] #47 23.97 Preparing to unpack .../18-libllvm20_1%3a20.1.2-0ubuntu1~24.04.3_amd64.deb ...
+[07:50:40Z] #47 23.98 Unpacking libllvm20:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+[07:50:40Z] #47 24.49 Selecting previously unselected package libx11-xcb1:amd64.
+[07:50:40Z] #47 24.49 Preparing to unpack .../19-libx11-xcb1_2%3a1.8.7-1ubuntu0.1_amd64.deb ...
+[07:50:40Z] #47 24.50 Unpacking libx11-xcb1:amd64 (2:1.8.7-1ubuntu0.1) ...
+[07:50:40Z] #47 24.56 Selecting previously unselected package libxcb-dri3-0:amd64.
+[07:50:40Z] #47 24.56 Preparing to unpack .../20-libxcb-dri3-0_1.15-1ubuntu2_amd64.deb ...
+[07:50:40Z] #47 24.57 Unpacking libxcb-dri3-0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 24.63 Selecting previously unselected package libxcb-present0:amd64.
+[07:50:40Z] #47 24.63 Preparing to unpack .../21-libxcb-present0_1.15-1ubuntu2_amd64.deb ...
+[07:50:40Z] #47 24.64 Unpacking libxcb-present0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 24.71 Selecting previously unselected package libxcb-randr0:amd64.
+[07:50:40Z] #47 24.71 Preparing to unpack .../22-libxcb-randr0_1.15-1ubuntu2_amd64.deb ...
+[07:50:40Z] #47 24.72 Unpacking libxcb-randr0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 24.79 Selecting previously unselected package libxcb-sync1:amd64.
+[07:50:40Z] #47 24.79 Preparing to unpack .../23-libxcb-sync1_1.15-1ubuntu2_amd64.deb ...
+[07:50:40Z] #47 24.80 Unpacking libxcb-sync1:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 24.86 Selecting previously unselected package libxcb-xfixes0:amd64.
+[07:50:40Z] #47 24.87 Preparing to unpack .../24-libxcb-xfixes0_1.15-1ubuntu2_amd64.deb ...
+[07:50:40Z] #47 24.87 Unpacking libxcb-xfixes0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 24.95 Selecting previously unselected package libxshmfence1:amd64.
+[07:50:40Z] #47 24.95 Preparing to unpack .../25-libxshmfence1_1.3-1build5_amd64.deb ...
+[07:50:40Z] #47 24.96 Unpacking libxshmfence1:amd64 (1.3-1build5) ...
+[07:50:40Z] #47 25.02 Selecting previously unselected package mesa-libgallium:amd64.
+[07:50:40Z] #47 25.02 Preparing to unpack .../26-mesa-libgallium_25.2.8-0ubuntu0.24.04.4_amd64.deb ...
+[07:50:40Z] #47 25.03 Unpacking mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+[07:50:40Z] #47 25.24 Selecting previously unselected package libgbm1:amd64.
+[07:50:40Z] #47 25.24 Preparing to unpack .../27-libgbm1_25.2.8-0ubuntu0.24.04.4_amd64.deb ...
+[07:50:40Z] #47 25.25 Unpacking libgbm1:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+[07:50:40Z] #47 25.32 Selecting previously unselected package libvulkan1:amd64.
+[07:50:40Z] #47 25.32 Preparing to unpack .../28-libvulkan1_1.3.275.0-1build1_amd64.deb ...
+[07:50:40Z] #47 25.33 Unpacking libvulkan1:amd64 (1.3.275.0-1build1) ...
+[07:50:40Z] #47 25.40 Selecting previously unselected package libgl1-mesa-dri:amd64.
+[07:50:40Z] #47 25.40 Preparing to unpack .../29-libgl1-mesa-dri_25.2.8-0ubuntu0.24.04.4_amd64.deb ...
+[07:50:40Z] #47 25.42 Unpacking libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+[07:50:40Z] #47 25.48 Selecting previously unselected package libxcb-glx0:amd64.
+[07:50:40Z] #47 25.48 Preparing to unpack .../30-libxcb-glx0_1.15-1ubuntu2_amd64.deb ...
+[07:50:40Z] #47 25.49 Unpacking libxcb-glx0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 25.56 Selecting previously unselected package libxcb-shm0:amd64.
+[07:50:40Z] #47 25.56 Preparing to unpack .../31-libxcb-shm0_1.15-1ubuntu2_amd64.deb ...
+[07:50:40Z] #47 25.57 Unpacking libxcb-shm0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 25.64 Selecting previously unselected package libxxf86vm1:amd64.
+[07:50:40Z] #47 25.64 Preparing to unpack .../32-libxxf86vm1_1%3a1.1.4-1build4_amd64.deb ...
+[07:50:40Z] #47 25.65 Unpacking libxxf86vm1:amd64 (1:1.1.4-1build4) ...
+[07:50:40Z] #47 25.72 Selecting previously unselected package libglx-mesa0:amd64.
+[07:50:40Z] #47 25.72 Preparing to unpack .../33-libglx-mesa0_25.2.8-0ubuntu0.24.04.4_amd64.deb ...
+[07:50:40Z] #47 25.73 Unpacking libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+[07:50:40Z] #47 25.80 Selecting previously unselected package libglvnd0:amd64.
+[07:50:40Z] #47 25.80 Preparing to unpack .../34-libglvnd0_1.7.0-1build1_amd64.deb ...
+[07:50:40Z] #47 25.81 Unpacking libglvnd0:amd64 (1.7.0-1build1) ...
+[07:50:40Z] #47 25.88 Selecting previously unselected package libglx0:amd64.
+[07:50:40Z] #47 25.88 Preparing to unpack .../35-libglx0_1.7.0-1build1_amd64.deb ...
+[07:50:40Z] #47 25.89 Unpacking libglx0:amd64 (1.7.0-1build1) ...
+[07:50:40Z] #47 25.96 Selecting previously unselected package libgl1:amd64.
+[07:50:40Z] #47 25.96 Preparing to unpack .../36-libgl1_1.7.0-1build1_amd64.deb ...
+[07:50:40Z] #47 25.97 Unpacking libgl1:amd64 (1.7.0-1build1) ...
+[07:50:40Z] #47 26.04 Setting up libpciaccess0:amd64 (0.17-3ubuntu0.24.04.3) ...
+[07:50:40Z] #47 26.07 Setting up libxau6:amd64 (1:1.0.9-1build6) ...
+[07:50:40Z] #47 26.10 Setting up libglvnd0:amd64 (1.7.0-1build1) ...
+[07:50:40Z] #47 26.13 Setting up libsensors-config (1:3.6.0-9build1) ...
+[07:50:40Z] #47 26.18 Setting up libelf1t64:amd64 (0.190-1.1ubuntu0.1) ...
+[07:50:40Z] #47 26.21 Setting up libx11-data (2:1.8.7-1ubuntu0.1) ...
+[07:50:40Z] #47 26.23 Setting up libsensors5:amd64 (1:3.6.0-9build1) ...
+[07:50:40Z] #47 26.26 Setting up libvulkan1:amd64 (1.3.275.0-1build1) ...
+[07:50:40Z] #47 26.29 Setting up libicu74:amd64 (74.2-1ubuntu3.1) ...
+[07:50:40Z] #47 26.32 Setting up libxshmfence1:amd64 (1.3-1build5) ...
+[07:50:40Z] #47 26.36 Setting up libbsd0:amd64 (0.12.1-1build1.1) ...
+[07:50:40Z] #47 26.38 Setting up libdrm-common (2.4.125-1ubuntu0.1~24.04.2) ...
+[07:50:40Z] #47 26.41 Setting up libxml2:amd64 (2.9.14+dfsg-1.3ubuntu3.10) ...
+[07:50:40Z] #47 26.45 Setting up libxdmcp6:amd64 (1:1.1.3-0ubuntu6) ...
+[07:50:40Z] #47 26.48 Setting up libxcb1:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 26.51 Setting up libxcb-xfixes0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 26.54 Setting up libxcb-glx0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 26.57 Setting up libedit2:amd64 (3.1-20230828-1build1) ...
+[07:50:40Z] #47 26.60 Setting up libxcb-shm0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 26.63 Setting up libxcb-present0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 26.66 Setting up libxcb-sync1:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 26.69 Setting up libllvm20:amd64 (1:20.1.2-0ubuntu1~24.04.3) ...
+[07:50:40Z] #47 26.72 Setting up libdrm2:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+[07:50:40Z] #47 26.75 Setting up libxcb-randr0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 26.78 Setting up libx11-6:amd64 (2:1.8.7-1ubuntu0.1) ...
+[07:50:40Z] #47 26.81 Setting up libdrm-amdgpu1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+[07:50:40Z] #47 26.84 Setting up libxcb-dri3-0:amd64 (1.15-1ubuntu2) ...
+[07:50:40Z] #47 26.87 Setting up libx11-xcb1:amd64 (2:1.8.7-1ubuntu0.1) ...
+[07:50:40Z] #47 26.90 Setting up libdrm-intel1:amd64 (2.4.125-1ubuntu0.1~24.04.2) ...
+[07:50:40Z] #47 26.93 Setting up libxext6:amd64 (2:1.3.4-1build2) ...
+[07:50:40Z] #47 26.96 Setting up libxxf86vm1:amd64 (1:1.1.4-1build4) ...
+[07:50:40Z] #47 26.99 Setting up mesa-libgallium:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+[07:50:40Z] #47 27.02 Setting up libgbm1:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+[07:50:40Z] #47 27.05 Setting up libgl1-mesa-dri:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+[07:50:40Z] #47 27.08 Setting up libglx-mesa0:amd64 (25.2.8-0ubuntu0.24.04.4) ...
+[07:50:40Z] #47 27.11 Setting up libglx0:amd64 (1.7.0-1build1) ...
+[07:50:40Z] #47 27.13 Setting up libgl1:amd64 (1.7.0-1build1) ...
+[07:50:40Z] #47 27.16 Processing triggers for libc-bin (2.39-0ubuntu8.3) ...
+[07:50:40Z] #47 DONE 27.4s
+[07:50:40Z] 
+[07:50:40Z] #48 [inference  8/13] COPY vendor /app/vendor
+[07:50:40Z] #48 DONE 0.1s
+[07:50:40Z] 
+[07:50:40Z] #49 [inference  9/13] COPY configs /app/configs
+[07:50:40Z] #49 DONE 0.2s
+[07:50:40Z] 
+[07:50:40Z] #50 [inference 10/13] COPY scripts/vendor_sync.py /app/scripts/vendor_sync.py
+[07:50:40Z] #50 DONE 0.2s
+[07:50:40Z] 
+[07:50:40Z] #51 [inference 11/13] COPY services/inference/app.py services/inference/engine.py /app/services/inference/
+[07:50:40Z] #51 DONE 0.2s
+[07:50:40Z] 
+[07:50:40Z] #52 [inference 12/13] RUN useradd --create-home --uid 10001 adas && mkdir -p /shared /models && chown -R adas /shared /app
+[07:50:40Z] #52 DONE 0.8s
+[07:50:40Z] 
+[07:50:40Z] #53 [inference 13/13] WORKDIR /app/services/inference
+[07:50:40Z] #53 DONE 0.1s
+[07:50:40Z] 
+[07:50:40Z] #54 [inference] exporting to image
+[07:50:40Z] #54 exporting layers
+[07:50:40Z] #54 exporting layers 189.0s done
+[07:50:40Z] #54 exporting manifest sha256:7f5a9e216e7fbd8528d88ecebdeddbf6d8ed43128c2dfe79df0c1c5fe9974d0b 0.0s done
+[07:50:40Z] #54 exporting config sha256:6aa8abb2d2274a96960d11858ad01c2256683c5424d13d21ea962d538afd80f2 0.0s done
+[07:50:40Z] #54 exporting attestation manifest sha256:74a9f8f546b4297b97a7979cf1b7b15275cab41c5d99a6b830870708ffed8858 0.0s done
+[07:50:40Z] #54 exporting manifest list sha256:8c892ed4224362551f921e27319051015a4072e5ed3374e637a0edbcba9110f7
+[07:50:40Z] #54 exporting manifest list sha256:8c892ed4224362551f921e27319051015a4072e5ed3374e637a0edbcba9110f7 0.0s done
+[07:50:40Z] #54 naming to docker.io/adas-product/inference:gpu done
+[07:50:40Z] #54 unpacking to docker.io/adas-product/inference:gpu
+[07:50:40Z] #54 unpacking to docker.io/adas-product/inference:gpu 47.5s done
+[07:50:40Z] #54 DONE 236.7s
+[07:50:40Z] 
+[07:50:40Z] #55 [inference] resolving provenance for metadata file
+[07:50:40Z] #55 DONE 0.0s
+[07:50:40Z]  Image adas-product/frontend:latest Built
+[07:50:40Z]  Image adas-product/gateway:latest Built
+[07:50:40Z]  Image adas-product/inference:gpu Built
+[07:50:40Z] > docker compose --profile gpu up -d --wait --wait-timeout 600
+[07:51:05Z]  Network adas-product_default Creating
+[07:51:05Z]  Network adas-product_default Creating
+[07:51:05Z]  Network adas-product_default Created
+[07:51:05Z]  Network adas-product_default Created
+[07:51:05Z]  Container adas-product-postgres-1 Creating
+[07:51:05Z]  Container adas-product-inference-1 Creating
+[07:51:05Z]  Container adas-product-inference-1 Created
+[07:51:05Z]  Container adas-product-postgres-1 Created
+[07:51:05Z]  Container adas-product-gateway-1 Creating
+[07:51:05Z]  Container adas-product-gateway-1 Created
+[07:51:05Z]  Container adas-product-frontend-1 Creating
+[07:51:05Z]  Container adas-product-prometheus-1 Creating
+[07:51:05Z]  Container adas-product-frontend-1 Created
+[07:51:05Z]  Container adas-product-prometheus-1 Created
+[07:51:06Z]  Container adas-product-grafana-1 Creating
+[07:51:06Z]  Container adas-product-grafana-1 Created
+[07:51:06Z]  Container adas-product-inference-1 Starting
+[07:51:06Z]  Container adas-product-postgres-1 Starting
+[07:51:06Z]  Container adas-product-inference-1 Started
+[07:51:06Z]  Container adas-product-postgres-1 Started
+[07:51:06Z]  Container adas-product-postgres-1 Waiting
+[07:51:06Z]  Container adas-product-inference-1 Waiting
+[07:51:06Z]  Container adas-product-inference-1 Healthy
+[07:51:06Z]  Container adas-product-postgres-1 Healthy
+[07:51:06Z]  Container adas-product-gateway-1 Starting
+[07:51:06Z]  Container adas-product-gateway-1 Started
+[07:51:06Z]  Container adas-product-gateway-1 Waiting
+[07:51:06Z]  Container adas-product-gateway-1 Waiting
+[07:51:06Z]  Container adas-product-gateway-1 Healthy
+[07:51:06Z]  Container adas-product-frontend-1 Starting
+[07:51:06Z]  Container adas-product-gateway-1 Healthy
+[07:51:06Z]  Container adas-product-prometheus-1 Starting
+[07:51:06Z]  Container adas-product-frontend-1 Started
+[07:51:06Z]  Container adas-product-prometheus-1 Started
+[07:51:06Z]  Container adas-product-prometheus-1 Waiting
+[07:51:06Z]  Container adas-product-prometheus-1 Healthy
+[07:51:06Z]  Container adas-product-grafana-1 Starting
+[07:51:06Z]  Container adas-product-grafana-1 Started
+[07:51:06Z]  Container adas-product-postgres-1 Waiting
+[07:51:06Z]  Container adas-product-gateway-1 Waiting
+[07:51:06Z]  Container adas-product-frontend-1 Waiting
+[07:51:06Z]  Container adas-product-prometheus-1 Waiting
+[07:51:06Z]  Container adas-product-grafana-1 Waiting
+[07:51:06Z]  Container adas-product-inference-1 Waiting
+[07:51:06Z]  Container adas-product-inference-1 Healthy
+[07:51:06Z]  Container adas-product-gateway-1 Healthy
+[07:51:06Z]  Container adas-product-frontend-1 Healthy
+[07:51:06Z]  Container adas-product-prometheus-1 Healthy
+[07:51:06Z]  Container adas-product-postgres-1 Healthy
+[07:51:06Z]  Container adas-product-grafana-1 Healthy
+[07:51:06Z] > docker compose --profile gpu ps
+[07:51:06Z] NAME                        IMAGE                          COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+[07:51:06Z] adas-product-frontend-1     adas-product/frontend:latest   "/docker-entrypoint.ΓÇª"   frontend     25 seconds ago   Up 12 seconds (healthy)   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+[07:51:06Z] adas-product-gateway-1      adas-product/gateway:latest    "python -m uvicorn aΓÇª"   gateway      25 seconds ago   Up 17 seconds (healthy)   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+[07:51:06Z] adas-product-grafana-1      grafana/grafana:12.2.0         "/run.sh"                grafana      25 seconds ago   Up 6 seconds (healthy)    0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp
+[07:51:06Z] adas-product-inference-1    adas-product/inference:gpu     "/opt/nvidia/nvidia_ΓÇª"   inference    25 seconds ago   Up 24 seconds (healthy)   0.0.0.0:9000->9000/tcp, [::]:9000->9000/tcp
+[07:51:06Z] adas-product-postgres-1     postgres:17-alpine             "docker-entrypoint.sΓÇª"   postgres     25 seconds ago   Up 23 seconds (healthy)   0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp
+[07:51:06Z] adas-product-prometheus-1   prom/prometheus:v3.5.0         "/bin/prometheus --cΓÇª"   prometheus   25 seconds ago   Up 11 seconds (healthy)   0.0.0.0:9090->9090/tcp, [::]:9090->9090/tcp
+[07:51:06Z] smoke: GET /healthz
+[07:51:06Z] {"status":"ok","gateway":{"ok":true},"inference":{"ok":true,"status":"ok","models_loaded":true,"device":"cuda","detector_backend":"pt","detector_sha256":"f5d7772f","lane_providers":["CUDAExecutionProvider","CPUExecutionProvider"],"fusion_gp_enabled":true,"vendor":{"ok":true,"problems":[]},"sessions":0},"db":{"ok":true},"queue":{"length":0,"max":8}}
+[07:51:06Z] FAIL: no KITTI image under ./data/KITTI/Tracking/training/image_02 (set DATA_DIR)
