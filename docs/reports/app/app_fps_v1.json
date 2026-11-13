@@ -3,7 +3,7 @@
  "protocol": "docs/reports/app/app_fps_protocol_v1.json",
  "summary_source": "D:/adas_data/summary/p.json",
  "g3_reference": "mainF0_r1",
- "n_valid": 28,
+ "n_valid": 34,
  "deviations": [
   {
    "dir": "mainF3_r1.attempt1",
@@ -1034,7 +1034,13 @@
       ],
       "gate_rate": 0.9,
       "G3_pass": false
-     }
+     },
+     "G3_frame": null,
+     "lane_rate_5_20min": 3.7888888888888888,
+     "lanes_csv": false,
+     "lane_smooth": null,
+     "lane_log": null,
+     "lane_every": 0
     },
     {
      "dir": "mainF12_r2",
@@ -1070,7 +1076,13 @@
       ],
       "gate_rate": 0.9,
       "G3_pass": false
-     }
+     },
+     "G3_frame": null,
+     "lane_rate_5_20min": 4.165555555555556,
+     "lanes_csv": false,
+     "lane_smooth": null,
+     "lane_log": null,
+     "lane_every": 0
     },
     {
      "dir": "mainF12_r3",
@@ -1106,7 +1118,171 @@
       ],
       "gate_rate": 0.9,
       "G3_pass": false
-     }
+     },
+     "G3_frame": null,
+     "lane_rate_5_20min": 4.046666666666667,
+     "lanes_csv": false,
+     "lane_smooth": null,
+     "lane_log": null,
+     "lane_every": 0
+    }
+   ]
+  },
+  "F13": {
+   "n_runs": 3,
+   "report_only": false,
+   "fps_0_5min_mean": 14.44,
+   "warn_rate_5_20min_mean": 12.171111111111111,
+   "det_rate_5_20min_mean": 6.765185185185185,
+   "T10": true,
+   "T15": false,
+   "gates": {
+    "L3": true,
+    "det_rate": true,
+    "G5_backend": true,
+    "G3": false
+   },
+   "runs": [
+    {
+     "dir": "mainF13_r1",
+     "fps_0_5min": 14.43,
+     "warn_rate_5_20min": 12.21111111111111,
+     "det_rate_5_20min": 6.786666666666667,
+     "lane_p50_ms": 70.92833350000001,
+     "L3": {
+      "critical_samples": 0,
+      "battery_temp_max_c": 36.2,
+      "span_s": 1199.8,
+      "minutes_with_frames": 20,
+      "pass": true
+     },
+     "G3": {
+      "ref": "mainF0_r1",
+      "run": "mainF13_r1",
+      "video_span_ms": [
+       0.0,
+       1069986.0
+      ],
+      "ref_events": 6,
+      "run_events": 0,
+      "matched": 0,
+      "match_rate": 0.0,
+      "lost_violation_events": [
+       {
+        "t_ms": 279260.0,
+        "kind": "VIOLATION_SOLID_RIGHT",
+        "side": "right",
+        "severity": "VIOLATION_SOLID"
+       }
+      ],
+      "gate_rate": 0.9,
+      "G3_pass": false
+     },
+     "G3_frame": {
+      "n": 1910,
+      "agree_rate": 0.8471204188481676,
+      "left_rate": 0.8905759162303665,
+      "right_rate": 0.9083769633507853
+     },
+     "lane_rate_5_20min": 1.5277777777777777,
+     "lanes_csv": true,
+     "lane_smooth": "v2",
+     "lane_log": "on",
+     "lane_every": "speed"
+    },
+    {
+     "dir": "mainF13_r2",
+     "fps_0_5min": 14.453333333333333,
+     "warn_rate_5_20min": 12.162222222222223,
+     "det_rate_5_20min": 6.762222222222222,
+     "lane_p50_ms": 70.780938,
+     "L3": {
+      "critical_samples": 0,
+      "battery_temp_max_c": 36,
+      "span_s": 1199.7,
+      "minutes_with_frames": 20,
+      "pass": true
+     },
+     "G3": {
+      "ref": "mainF0_r1",
+      "run": "mainF13_r2",
+      "video_span_ms": [
+       0.0,
+       1069986.0
+      ],
+      "ref_events": 6,
+      "run_events": 5,
+      "matched": 4,
+      "match_rate": 0.6666666666666666,
+      "lost_violation_events": [
+       {
+        "t_ms": 279260.0,
+        "kind": "VIOLATION_SOLID_RIGHT",
+        "side": "right",
+        "severity": "VIOLATION_SOLID"
+       }
+      ],
+      "gate_rate": 0.9,
+      "G3_pass": false
+     },
+     "G3_frame": {
+      "n": 1906,
+      "agree_rate": 0.838405036726128,
+      "left_rate": 0.8824763903462749,
+      "right_rate": 0.8997901364113327
+     },
+     "lane_rate_5_20min": 1.5222222222222221,
+     "lanes_csv": true,
+     "lane_smooth": "v2",
+     "lane_log": "on",
+     "lane_every": "speed"
+    },
+    {
+     "dir": "mainF13_r3",
+     "fps_0_5min": 14.436666666666667,
+     "warn_rate_5_20min": 12.14,
+     "det_rate_5_20min": 6.746666666666667,
+     "lane_p50_ms": 70.860156,
+     "L3": {
+      "critical_samples": 0,
+      "battery_temp_max_c": 36,
+      "span_s": 1199.8,
+      "minutes_with_frames": 20,
+      "pass": true
+     },
+     "G3": {
+      "ref": "mainF0_r1",
+      "run": "mainF13_r3",
+      "video_span_ms": [
+       0.0,
+       1069986.0
+      ],
+      "ref_events": 6,
+      "run_events": 2,
+      "matched": 2,
+      "match_rate": 0.3333333333333333,
+      "lost_violation_events": [
+       {
+        "t_ms": 279260.0,
+        "kind": "VIOLATION_SOLID_RIGHT",
+        "side": "right",
+        "severity": "VIOLATION_SOLID"
+       }
+      ],
+      "gate_rate": 0.9,
+      "G3_pass": false
+     },
+     "G3_frame": {
+      "n": 1902,
+      "agree_rate": 0.844900105152471,
+      "left_rate": 0.8890641430073607,
+      "right_rate": 0.9016824395373291
+     },
+     "lane_rate_5_20min": 1.518888888888889,
+     "lanes_csv": true,
+     "lane_smooth": "v2",
+     "lane_log": "on",
+     "lane_every": "speed"
     }
    ]
   },
@@ -1162,6 +1338,164 @@
      }
     }
    ]
+  },
+  "F12L": {
+   "n_runs": 3,
+   "report_only": false,
+   "fps_0_5min_mean": 14.05888888888889,
+   "warn_rate_5_20min_mean": 11.597407407407408,
+   "det_rate_5_20min_mean": 6.460740740740741,
+   "T10": true,
+   "T15": false,
+   "gates": {
+    "L3": true,
+    "det_rate": true,
+    "G5_backend": true,
+    "G3": false
+   },
+   "runs": [
+    {
+     "dir": "mainF12L_r1",
+     "fps_0_5min": 14.126666666666667,
+     "warn_rate_5_20min": 11.561111111111112,
+     "det_rate_5_20min": 6.458888888888889,
+     "lane_p50_ms": 71.47737000000001,
+     "L3": {
+      "critical_samples": 0,
+      "battery_temp_max_c": 36.4,
+      "span_s": 1199.6,
+      "minutes_with_frames": 20,
+      "pass": true
+     },
+     "G3": {
+      "ref": "mainF0_r1",
+      "run": "mainF12L_r1",
+      "video_span_ms": [
+       0.0,
+       1069986.0
+      ],
+      "ref_events": 6,
+      "run_events": 4,
+      "matched": 3,
+      "match_rate": 0.5,
+      "lost_violation_events": [
+       {
+        "t_ms": 279260.0,
+        "kind": "VIOLATION_SOLID_RIGHT",
+        "side": "right",
+        "severity": "VIOLATION_SOLID"
+       }
+      ],
+      "gate_rate": 0.9,
+      "G3_pass": false
+     },
+     "G3_frame": {
+      "n": 4614,
+      "agree_rate": 0.8582574772431729,
+      "left_rate": 0.8964022540095362,
+      "right_rate": 0.9154746423927178
+     },
+     "lane_rate_5_20min": 3.578888888888889,
+     "lanes_csv": true,
+     "lane_smooth": "v1",
+     "lane_log": "on",
+     "lane_every": 0
+    },
+    {
+     "dir": "mainF12L_r2",
+     "fps_0_5min": 13.88,
+     "warn_rate_5_20min": 11.6,
+     "det_rate_5_20min": 6.438888888888889,
+     "lane_p50_ms": 72.429687,
+     "L3": {
+      "critical_samples": 0,
+      "battery_temp_max_c": 36.4,
+      "span_s": 1199.8,
+      "minutes_with_frames": 20,
+      "pass": true
+     },
+     "G3": {
+      "ref": "mainF0_r1",
+      "run": "mainF12L_r2",
+      "video_span_ms": [
+       0.0,
+       1069986.0
+      ],
+      "ref_events": 6,
+      "run_events": 3,
+      "matched": 2,
+      "match_rate": 0.3333333333333333,
+      "lost_violation_events": [
+       {
+        "t_ms": 279260.0,
+        "kind": "VIOLATION_SOLID_RIGHT",
+        "side": "right",
+        "severity": "VIOLATION_SOLID"
+       }
+      ],
+      "gate_rate": 0.9,
+      "G3_pass": false
+     },
+     "G3_frame": {
+      "n": 4673,
+      "agree_rate": 0.8544832013695699,
+      "left_rate": 0.8959982880376631,
+      "right_rate": 0.9111919537770169
+     },
+     "lane_rate_5_20min": 3.67,
+     "lanes_csv": true,
+     "lane_smooth": "v1",
+     "lane_log": "on",
+     "lane_every": 0
+    },
+    {
+     "dir": "mainF12L_r3",
+     "fps_0_5min": 14.17,
+     "warn_rate_5_20min": 11.63111111111111,
+     "det_rate_5_20min": 6.484444444444445,
+     "lane_p50_ms": 71.327968,
+     "L3": {
+      "critical_samples": 0,
+      "battery_temp_max_c": 36.3,
+      "span_s": 1199.8,
+      "minutes_with_frames": 20,
+      "pass": true
+     },
+     "G3": {
+      "ref": "mainF0_r1",
+      "run": "mainF12L_r3",
+      "video_span_ms": [
+       0.0,
+       1069986.0
+      ],
+      "ref_events": 6,
+      "run_events": 3,
+      "matched": 0,
+      "match_rate": 0.0,
+      "lost_violation_events": [
+       {
+        "t_ms": 279260.0,
+        "kind": "VIOLATION_SOLID_RIGHT",
+        "side": "right",
+        "severity": "VIOLATION_SOLID"
+       }
+      ],
+      "gate_rate": 0.9,
+      "G3_pass": false
+     },
+     "G3_frame": {
+      "n": 4742,
+      "agree_rate": 0.8540700126528891,
+      "left_rate": 0.893504850274146,
+      "right_rate": 0.9152256431885281
+     },
+     "lane_rate_5_20min": 3.712222222222222,
+     "lanes_csv": true,
+     "lane_smooth": "v1",
+     "lane_log": "on",
+     "lane_every": 0
+    }
+   ]
   }
  },
  "decision": {
@@ -1174,5 +1508,158 @@
   ],
   "T15_met_by": [],
   "default_change": false
+ },
+ "amendment_2": {
+  "rule": "amendment_2: mean agree_rate(F13) >= mean agree_rate(F12L) - 0.03; other gates as F12 (T10 / T15, L3 3/3, R1, det_rate >= 5, G5); thresholds unchanged",
+  "variants": {
+   "F12": {
+    "n_runs": 3,
+    "fps_0_5min_mean": 14.045555555555556,
+    "warn_rate_5_20min_mean": 12.176666666666666,
+    "det_rate_5_20min_mean": 6.716666666666667,
+    "lane_rate_5_20min_mean": 4.00037037037037,
+    "agree_rate_mean": null,
+    "agree_rate_runs": [],
+    "event_G3_match_runs": [
+     0.5,
+     0.5,
+     0.3333333333333333
+    ],
+    "loss_left_mean": null,
+    "loss_right_mean": null,
+    "far_jump_left_p90_px_mean": null,
+    "far_jump_right_p90_px_mean": null,
+    "far_jump_left_gt40_mean": null,
+    "far_jump_right_gt40_mean": null,
+    "lanes_csv_all": false,
+    "headless_flags": [
+     [
+      null,
+      null
+     ],
+     [
+      null,
+      null
+     ],
+     [
+      null,
+      null
+     ]
+    ],
+    "gates": {
+     "T10": true,
+     "T15": false,
+     "L3": true,
+     "R1": true,
+     "det_rate": true,
+     "G5": true,
+     "event_G3": false
+    }
+   },
+   "F12L": {
+    "n_runs": 3,
+    "fps_0_5min_mean": 14.05888888888889,
+    "warn_rate_5_20min_mean": 11.597407407407408,
+    "det_rate_5_20min_mean": 6.460740740740741,
+    "lane_rate_5_20min_mean": 3.6537037037037035,
+    "agree_rate_mean": 0.8556035637552106,
+    "agree_rate_runs": [
+     0.8582574772431729,
+     0.8544832013695699,
+     0.8540700126528891
+    ],
+    "event_G3_match_runs": [
+     0.5,
+     0.3333333333333333,
+     0.0
+    ],
+    "loss_left_mean": 0.031130907004025325,
+    "loss_right_mean": 0.012667510679797617,
+    "far_jump_left_p90_px_mean": 68.5,
+    "far_jump_right_p90_px_mean": 40.43333333333328,
+    "far_jump_left_gt40_mean": 0.19645791148473832,
+    "far_jump_right_gt40_mean": 0.1016589916857321,
+    "lanes_csv_all": true,
+    "headless_flags": [
+     [
+      "v1",
+      "on"
+     ],
+     [
+      "v1",
+      "on"
+     ],
+     [
+      "v1",
+      "on"
+     ]
+    ],
+    "gates": {
+     "T10": true,
+     "T15": false,
+     "L3": true,
+     "R1": true,
+     "det_rate": true,
+     "G5": true,
+     "event_G3": false
+    }
+   },
+   "F13": {
+    "n_runs": 3,
+    "fps_0_5min_mean": 14.44,
+    "warn_rate_5_20min_mean": 12.171111111111111,
+    "det_rate_5_20min_mean": 6.765185185185185,
+    "lane_rate_5_20min_mean": 1.5229629629629629,
+    "agree_rate_mean": 0.8434751869089222,
+    "agree_rate_runs": [
+     0.8471204188481676,
+     0.838405036726128,
+     0.844900105152471
+    ],
+    "event_G3_match_runs": [
+     0.0,
+     0.6666666666666666,
+     0.3333333333333333
+    ],
+    "loss_left_mean": 0.03772565563496349,
+    "loss_right_mean": 0.01828465137311652,
+    "far_jump_left_p90_px_mean": 42.200000000000045,
+    "far_jump_right_p90_px_mean": 28.133333333333365,
+    "far_jump_left_gt40_mean": 0.1104291323176948,
+    "far_jump_right_gt40_mean": 0.06371079863662936,
+    "lanes_csv_all": true,
+    "headless_flags": [
+     [
+      "v2",
+      "on"
+     ],
+     [
+      "v2",
+      "on"
+     ],
+     [
+      "v2",
+      "on"
+     ]
+    ],
+    "gates": {
+     "T10": true,
+     "T15": false,
+     "L3": true,
+     "R1": true,
+     "det_rate": true,
+     "G5": true,
+     "event_G3": false
+    }
+   }
+  },
+  "decision": {
+   "G3_frame_noninferiority": true,
+   "F13_minus_F12L": -0.012128376846288424,
+   "F13_all_gates": true,
+   "T15": false,
+   "default_change": false,
+   "note": "no absolute agree floor is registered; a default change needs a user decision"
+  }
  }
 }

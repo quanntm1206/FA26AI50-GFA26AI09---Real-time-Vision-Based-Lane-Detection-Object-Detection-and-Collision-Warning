@@ -55,3 +55,47 @@ app restarted; the queue's attempt 2 is the counted run). No run had a CRITICAL 
 T15 failed, so per `amendment_1b.extra_round`: one more round choosing from YOLO11n raw-head export, student lane 640x256 retrain,
 detector 448x800 distill / 30 epochs, lane every 5-8 with speed propagation — each registered as amendment 2 before its runs. G3 needs a
 decision first (see caveat), since no student lane can become the default while it fails.
+
+## Amendment 2: F12L / F13 (lane_smooth v2 + lane spaced by speed)
+
+Runs 2026-11-14 from one APK at `57bdbaa` (tests adastest 269, proto 269, marking 88; `assembleAdastestDebug` exit 0), 3 rounds each,
+round 2 reversed (F13 then F12L), battery, 1200 s, cool-down thermal NONE + SKIN ≤ 34 °C for 120 s. 6/6 valid, 0 failed.
+Every run has `lanes.csv`; `headless.json` `fps_config`: F12L `lane_smooth v1 / lane_log on / lane_every 0`, F13
+`lane_smooth v2 / lane_log on / lane_every speed`. Per-frame G3: `scripts/phone/score_g3_frame.py --crop-top-frac 0.17` (`run.json`
+has no `lane_crop_top`, so the registered default), CLRNet-R18 onnx on the PC, onnxruntime 1.20.1. Lane stability:
+`scripts/phone/lane_stability.py` (new, descriptive). Numbers: `app_fps_v1.json` key `amendment_2`; chart `app_fps_v1_a2.png`.
+
+![amendment 2: FPS and per-frame G3](app_fps_v1_a2.png)
+
+| | F12 (v1, no lanes.csv) | F12L | F13 |
+|---|---|---|---|
+| FPS 0-5 min (T15 ≥ 15) | 14.05 | 14.06 | 14.44 |
+| warn_rate 5-20 min (T10 ≥ 10) | 12.18 | 11.60 | 12.17 |
+| det_rate 5-20 min (≥ 5) | 6.72 | 6.46 | 6.77 |
+| lane results / s 5-20 min (R1 ≥ 1.16) | 4.00 | 3.65 | 1.52 |
+| G3_frame agree rate, mean (runs) | — | 0.856 (0.858 / 0.854 / 0.854) | 0.843 (0.847 / 0.838 / 0.845) |
+| event G3 match vs mainF0_r1 (runs) | 0.50 / 0.50 / 0.33 | 0.50 / 0.33 / 0.00 | 0.00 / 0.67 / 0.33 |
+| ego lane lost from one result to the next, left / right | — | 3.1 % / 1.3 % | 3.8 % / 1.8 % |
+| far end \|Δ min y\| p90, left / right (px, 1080 high) | — | 68.5 / 40.4 | 42.2 / 28.1 |
+| far end jump > 40 px, left / right | — | 19.6 % / 10.2 % | 11.0 % / 6.4 % |
+
+| Gate (as registered) | F12L | F13 |
+|---|---|---|
+| G3_frame: agree(F13) ≥ agree(F12L) − 0.03 (0.843 ≥ 0.826) | — | **PASS** (−0.012) |
+| T10 | PASS | PASS |
+| T15 | FAIL | FAIL |
+| L3 3/3 | PASS | PASS |
+| R1 | PASS | PASS |
+| det_rate ≥ 5 | PASS | PASS |
+| G5 (lane_backend htp) | PASS | PASS |
+| event G3 (reported, replaced by G3_frame for these variants) | FAIL | FAIL |
+
+**Decision.** F13 passes every amendment-2 gate except T15 (14.44 < 15). Amendment 2 sets no absolute agree floor, so the
+default does not change here; that needs a user decision.
+
+Notes:
+- F13 has fewer lane results (1.52/s vs 3.65/s). So the per-result numbers above cover a longer time between results. Its
+  lost-lane rate is after the 400 ms hold, as `lanes.csv` logs the warning lanes.
+- F12L warn_rate (11.60) is 0.58 below F12 (12.18). F12 ran from APK `180bc8d` on 2026-11-12/13. F12L ran from `57bdbaa` with
+  lane_log on, on 2026-11-14. Which of these causes the gap is not tested here.
+- F13 FPS 0-5 min gains only +0.38 over F12L. Lane spacing alone does not reach T15.
