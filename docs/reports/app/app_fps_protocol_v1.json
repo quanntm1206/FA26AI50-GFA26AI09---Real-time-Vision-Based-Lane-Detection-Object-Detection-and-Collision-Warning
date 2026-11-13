@@ -370,5 +370,32 @@
   "rationale": "on a straight road lane lines barely move in the image while driving along them; they move with lateral offset / heading, bounded by distance travelled, so spacing by distance frees HTP/GPU time at low speed and keeps lane freshness at speed. 'Speed prediction of lane geometry' was rejected (no physical basis without yaw/IMU).",
   "F14": "F12 + detector 448x800 (week job O2) — only if O2 passes its gate (BDD val mAP50 >= 0.5673 + PC parity A/C); not registered as runnable until then",
   "gates": "as F12: T10 / T15, L3 3/3, R1 (lane/s >= 1.16 — at 14 FPS N <= 8 gives >= 1.75 lane/s), G3 lane events vs F12, det_rate"
+ },
+ "amendment_2": {
+  "date_utc": "2026-11-14",
+  "status": "registered before any F12L / F13 run (user approved 2026-11-14: lane fixes #1-#3 first, then F13; G3 replaced by a per-frame comparison)",
+  "why": "app_fps_v1 (b0f72aa): G3 by lane events vs mainF0_r1 cannot separate good from bad lanes (6 reference events; CLRNet reruns F0_r2/F0_r3 match the reference at 0.50 / 0.17). Phone lanes flicker (lost for one result) and their far end jumps; F13 spaces lane results further apart, which would expose both.",
+  "lane_smooth_v2": {
+   "code": "LaneSmoother(holdMs = 400, growRate = 0.3) + LaneInterpolator (AdasPipeline.setLaneSmooth); extra lane_smooth = v1 (default, = amendment 1d) | v2",
+   "hold": "a lane no new result matched is kept unchanged for <= 400 ms of frame time (time, not result count, so lane_every 8 cannot keep a stale lane for ~1.7 s)",
+   "length": "a matched lane shrinks to the new length at once and grows by 0.3 of the difference per result; points are only dropped, never added beyond what the model output",
+   "hud_interpolation": "HUD only: the drawn lanes move from the previous to the latest result over one lane interval (display lags one result). Warnings, ego corridor, lane events and CSVs use the real lanes, never the interpolated ones",
+   "note": "held lanes (<= 400 ms old) are real lane results and do feed the ego corridor / lane events"
+  },
+  "lane_log": "extra lane_log = on (implied by lane_smooth v2) writes lanes.csv: one row per lane result, seq, video_ms of the source frame, bitmap size, the warning lanes (image px)",
+  "G3_frame": {
+   "replaces": "gates.student_G3 (lane events) for F12L / F13; the event G3 is still computed and reported",
+   "script": "scripts/phone/score_g3_frame.py --run <run> --clip a73_130656_20min.mp4 --clrnet clrnet-r18.onnx --crop-top-frac <run lane_crop_top, default 0.17>",
+   "reference": "CLRNet-R18 onnx on the PC, the same clip frame (video_ms) resized to the bitmap size, the app CropSpec crop",
+   "metric": "ego pair = nearest lane left / right of the image centre at y_ref = crop_top + 0.85 crop_h; a side agrees when mean |dx| over rows every 10 px up from y_ref (shared rows) <= 0.04 * image width, both missing agrees, one missing disagrees; frame agrees when both sides agree; agree_rate over all lane results with video_ms",
+   "gate": "non-inferiority: mean agree_rate(F13, 3 runs) >= mean agree_rate(F12L, 3 runs) - 0.03. Absolute agree rates are reported; no absolute floor is set in this amendment (none is known for the student on the A73 clip), so a default-app change still needs a user decision"
+  },
+  "variants": {
+   "F12L": "F12 + lane_log on (control: same APK and lanes as F12, adds lanes.csv)",
+   "F13": "F12 + lane_smooth v2 + lane_every speed (redefines the amendment 1g F13 before any F13 run)"
+  },
+  "gates_other": "as F12: T10 / T15 (warn_rate 5-20 min), L3 3/3, R1, det_rate >= 5, G5",
+  "runs": "F12L and F13 x 3 rounds, round 2 reversed, from the same APK commit (scripts/phone/campaign.ps1 step amendment_2)",
+  "not_in_this_amendment": "lane every frame on HTP (#4), LaneCleaner far-end / curb filters (#5 #6 #8), student retrain on A73 data (#7)"
  }
 }

@@ -229,7 +229,10 @@ switch ($Group) {
                   # amendment 1e: F11 with the raised caps (app_v9 20 / 17 / 12 / 5) and the lane cleaner + smoother APK (1d)
                   F12 = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive" }
                   # amendment 1g: F12 with the lane spaced by ego speed (one lane per ~3 m, N 2..8, policy spacing wins when larger)
-                  F13 = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "speed" } }
+                  # amendment 2: F12L = F12 + lanes.csv only (control of the per-frame G3); F13 = F12 + lane_smooth v2 (hold, length smoothing,
+                  # HUD interpolation; lanes.csv on) + lane_every speed. Redefines 1g F13 before any F13 run.
+                  F12L = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_log = "on" }
+                  F13 = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "speed"; lane_smooth = "v2" } }
         if ($FpsLane) { foreach ($k in @($fps.Keys)) { if ($k -ne "F0" -and $k -ne "F1" -and $fps[$k].lane_model -like "ufldv2s800_gpu*") { $fps[$k].lane_model = $FpsLane } } }
         foreach ($k in @($fps.Keys)) { foreach ($kv in $FpsOverride.Keys) { if ($k -ne "F0" -and $k -ne "F1") { $fps[$k][$kv] = $FpsOverride[$kv] } } }
         $vs = @(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
