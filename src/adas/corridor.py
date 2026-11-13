@@ -3,7 +3,8 @@
 Two rules, chosen per frame:
 - lane: the object's box bottom-centre lies between the ego-lane boundaries found by CLRNet
   (boundaries are line fits on the lower part of each lane, extrapolated to the box bottom row);
-- fixed (fallback when no ego lane): lateral offset X = (u - c_x) * Z / f_x, in path if |X| <= half_width_m.
+- fixed (fallback when no ego lane): lateral offset X = (u - c_x) * Z_lat / f_x, in path if |X| <= half_width_m.
+  Z_lat comes from range.lateral_priors_json when set (protocols/protocol_e1c_corridor.json), otherwise it is Z.
 """
 
 import numpy as np
@@ -39,7 +40,7 @@ class EgoCorridor:
         for o in objects:
             x1, _, x2, y2 = o["box"]
             u = 0.5 * (x1 + x2)
-            o["lateral_m"] = float((u - self.cx) * o["z_m"] / self.fx)
+            o["lateral_m"] = float((u - self.cx) * o.get("z_lat_m", o["z_m"]) / self.fx)
             if bounds is not None:
                 (al, bl), (ar, br) = bounds
                 o["in_path"] = bool(

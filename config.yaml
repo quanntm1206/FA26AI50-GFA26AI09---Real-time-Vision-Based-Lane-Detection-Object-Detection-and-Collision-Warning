@@ -37,10 +37,32 @@ detector:
 
 range:
   # V2 effective-height priors (m), fitted on KITTI train minus holdout (Distance_TTC_v2 report §3.3)
-  priors_json: "{dtt_repo}/outputs/20261028T060235Z_distance_val_yolo/priors_eff.json"
+  # exp/range-v4: V2-M priors = H fitted against the NEAREST face (Z = distance to the near face, not the centre).
+  # Previous (V2 H_eff, centre): {dtt_repo}/outputs/20261028T060235Z_distance_val_yolo/priors_eff.json
+  priors_json: "{dtt_repo}/protocols/priors_near_v2m.json"
+  # E1c (protocols/protocol_e1c_corridor.json): lateral X keeps the previous centre priors, Z for range/THW uses near.
+  lateral_priors_json: "{dtt_repo}/protocols/priors_eff.json"   # committed copy of outputs/20261028T060235Z_distance_val_yolo/priors_eff.json (same SHA)
+  # FUc (Distance_TTC_v2 protocol_v6, Test D3 #3): V2-M fused with the self-calibrated ground plane. Off by default:
+  # needs c_y and a known camera height (KITTI 1.65 m from the protocol; set camera_height_m for another camera).
+  fusion_gp:
+    enabled: false
+    protocol_json: "{dtt_repo}/protocols/protocol_v6.json"
+    camera_height_m: null     # null = the protocol's (KITTI) value
+    offset_window: 2000       # detections kept for the running camera offset
+    offset_min_n: 200         # V2-M only until this many usable detections were seen (v7: p95 offset error ~3 % at 200, ~9 % at 50)
+    offset_ratio_range: [0.7, 1.4]   # exp(offset) outside this -> keep V2-M (KITTI days: 0.96-1.17)
   # detector class -> KITTI prior class. bus/motorcycle/bicycle have no own KITTI prior (assumption, see README)
   class_to_prior: {car: Car, truck: Truck, bus: Truck, pedestrian: Pedestrian, rider: Cyclist,
                    motorcycle: Cyclist, bicycle: Cyclist}
+  # exp/range-v7: body type (VTID2 classifier, ONNX) -> per-type height. Did NOT pass the v8 gates on KITTI -> off.
+  vehicle_type:
+    enabled: false
+    onnx: "{dtt_repo}/results/20261109T054330Z_vtype_export/vtype_int8.onnx"
+    meta_json: "{dtt_repo}/results/20261109T054330Z_vtype_export/vtype_meta.json"
+    heights_json: "{dtt_repo}/results/20261109T054326Z_distance_vtype/vt_heights_near.json"
+    apply_to: [car, truck]
+    every_k: 5
+    threads: 1
 
 ttc:
   fps: 10.0             # processing rate; A73 video is subsampled to 10 fps like the lane runner
@@ -49,6 +71,11 @@ ttc:
   warn_s: 2.7
   critical_s: 1.5
   min_closing_mps: 0.5
+  # exp/range-v7 (Distance_TTC_v2 protocol_v8_ttc_kf.json): ls5 (E1) | ekf_h (default since 2026-11-09, user decision) | ekf (rejected)
+  filter: ekf_h
+  kf: {sigma_e: 1.5, sigma_a: 10.0, sa_min: 0.05, sa_max: 1.0, sigma_l0: 0.05, sigma_r0: 0.5, gate_nis: 9.0,
+       max_skips: 3, max_jump: 1.3, max_gap_s: 0.25, max_rT: 0.5, min_age: 5,
+       warn_off_s: 3.2, critical_off_s: 1.8, min_hold_s: 0.5}
 
 corridor:
   # mode: fixed | lane_then_fixed. E1 (KITTI, protocol 990927d) ran lane_then_fixed; it lost to fixed

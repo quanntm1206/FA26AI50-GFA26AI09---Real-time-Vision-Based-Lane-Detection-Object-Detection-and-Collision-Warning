@@ -1,0 +1,14 @@
+{
+  "experiment": "E1e",
+  "status": "locked before scoring; exploratory (KITTI Tracking was used before)",
+  "branch": "exp/range-v6",
+  "question": "With detector D1 (not YOLOv10s, on which FUc was selected), does FUc lower the nearest-face distance error and the THW error versus V2-M, without changing FCW?",
+  "data": "E1 track cache (outputs/20261028T130305Z_e1/track_cache) + matched rows of outputs/20261030T104806Z_e1near; 16 sequences (0018, 0019 excluded: overlap Test D3)",
+  "method": "adas.range_fusion.GroundFusion run online over ALL tracked detections of each sequence in frame order (running camera offset, V2-M until offset_min_n); scored on the matched rows",
+  "metrics": {
+    "primary": "AbsRel FUc - V2-M against z_near, bootstrap over sequences (2000, seed 17)",
+    "secondary": ["by distance bin", "THW relative error of the per-frame lead (lead chosen with the L1 lateral, as E1d)", "FCW unchanged by construction: check that the TTC level column is untouched"]
+  },
+  "decision": "Report only. Turning range.fusion_gp on by default needs this AND a camera height for the target camera (A73 not measured).",
+  "limits": ["D1 boxes differ from the YOLOv10s boxes the cue sigma was fitted on", "matched rows only", "no clean test set"]
+}
