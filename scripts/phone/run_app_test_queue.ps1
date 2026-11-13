@@ -232,7 +232,11 @@ switch ($Group) {
                   # amendment 2: F12L = F12 + lanes.csv only (control of the per-frame G3); F13 = F12 + lane_smooth v2 (hold, length smoothing,
                   # HUD interpolation; lanes.csv on) + lane_every speed. Redefines 1g F13 before any F13 run.
                   F12L = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_log = "on" }
-                  F13 = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "speed"; lane_smooth = "v2" } }
+                  F13 = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "speed"; lane_smooth = "v2" }
+                  # amendment 3: F0L = F0 (CLRNet RFS on the phone) + lanes.csv: app-path ceiling of the per-frame G3;
+                  # F12S = F12 + lane_smooth v2 only (lane_every 0): separates the smoother from the speed spacing of F13
+                  F0L = @{ lane_model = "clrnet800_rfs"; thermal_policy = "app"; lane_log = "on" }
+                  F12S = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_smooth = "v2" } }
         if ($FpsLane) { foreach ($k in @($fps.Keys)) { if ($k -ne "F0" -and $k -ne "F1" -and $fps[$k].lane_model -like "ufldv2s800_gpu*") { $fps[$k].lane_model = $FpsLane } } }
         foreach ($k in @($fps.Keys)) { foreach ($kv in $FpsOverride.Keys) { if ($k -ne "F0" -and $k -ne "F1") { $fps[$k][$kv] = $FpsOverride[$kv] } } }
         $vs = @(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })

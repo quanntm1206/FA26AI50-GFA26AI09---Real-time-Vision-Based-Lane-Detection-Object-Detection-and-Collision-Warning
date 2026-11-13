@@ -1,16 +1,16 @@
 {
- "about": "app_fps_protocol_v1 runs left after app_fps_v1 (b0f72aa, 28 valid runs). Amendment 2: F12L + F13 x 3 rounds from one APK. Run with scripts/phone/campaign.ps1; DONE runs SKIP. Score G3 per frame with scripts/phone/score_g3_frame.py.",
+ "about": "app_fps_protocol_v1 runs left after amendment 2 (1369a84). Amendment 3: F0L + F12S x 3 rounds from APK 57bdbaa. Run with scripts/phone/campaign.ps1; DONE runs SKIP. Score with score_g3_frame.py + lane_stability.py.",
  "steps": [
   {
-   "name": "amendment_2",
+   "name": "amendment_3",
    "commit": "57bdbaa",
    "variants": [
-    "F12L",
-    "F13"
+    "F0L",
+    "F12S"
    ],
    "rounds": 3,
    "fps_lane": "",
-   "note": "F12L = F12 + lanes.csv (control), F13 = F12 + lane_smooth v2 + lane_every speed; same APK"
+   "note": "F0L = CLRNet on the phone + lanes.csv (G3_frame ceiling); F12S = F12 + lane_smooth v2 only; same APK as amendment 2"
   }
  ]
 }

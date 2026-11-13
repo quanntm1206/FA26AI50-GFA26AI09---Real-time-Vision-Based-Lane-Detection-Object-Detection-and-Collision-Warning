@@ -397,5 +397,24 @@
   "gates_other": "as F12: T10 / T15 (warn_rate 5-20 min), L3 3/3, R1, det_rate >= 5, G5",
   "runs": "F12L and F13 x 3 rounds, round 2 reversed, from the same APK commit (scripts/phone/campaign.ps1 step amendment_2)",
   "not_in_this_amendment": "lane every frame on HTP (#4), LaneCleaner far-end / curb filters (#5 #6 #8), student retrain on A73 data (#7)"
+ },
+ "amendment_3": {
+  "date_utc": "2026-11-14",
+  "status": "registered before any F0L / F12S run (user decision 2026-11-14: option B, measure before any default change)",
+  "why": "amendment 2 (1369a84): F13 passes G3_frame non-inferiority (0.843 vs F12L 0.856) and cuts far-end jumps (>40 px 19.6 % -> 11.0 % left), but (a) no absolute agree floor exists, so 0.84 cannot be judged, and (b) F13 changes two things (lane_smooth v2 + lane_every speed), so the jump reduction cannot be attributed.",
+  "variants": {
+   "F0L": "F0 (CLRNet RFS on the phone, the app default) + lane_log on: per-frame G3 of CLRNet through the app path vs CLRNet on the PC = the ceiling any lane model can reach on this clip through the app",
+   "F12S": "F12 + lane_smooth v2, lane_every 0 (policy spacing): one variable vs F12L (smoother only); F13 vs F12S = speed spacing only"
+  },
+  "apk": "57bdbaa (same APK as amendment 2; lane_log / lane_smooth extras already in it)",
+  "runs": "F0L and F12S x 3 rounds, round 2 reversed, campaign step amendment_3",
+  "default_change_rule": {
+   "rule": "a student lane variant may replace the app default (CLRNet RFS) only when, over its 3 runs: mean G3_frame agree >= mean agree(F0L) - 0.05, T10 PASS, L3 3/3, R1, det_rate >= 5, G5 PASS",
+   "note": "the margin 0.05 is fixed here before F0L is measured; F12L / F13 (amendment 2, same APK, same scorer) are judged against it without rerunning",
+   "choice": "among passing variants the highest warn_rate 5-20 min wins; the default change is its own commit quoting this amendment"
+  },
+  "attribution": "descriptive, no gate: lost-ego-lane rate and far-end jump > 40 px (scripts/phone/lane_stability.py) for F12L -> F12S (smoother) and F12S -> F13 (speed spacing)",
+  "scorer": "unchanged: score_g3_frame.py --crop-top-frac 0.17 (run.json has no lane_crop_top), CLRNet-R18 onnx on the PC, same ref cache",
+  "not_in_this_amendment": "thermal policy changes for T15 (next round)"
  }
 }
