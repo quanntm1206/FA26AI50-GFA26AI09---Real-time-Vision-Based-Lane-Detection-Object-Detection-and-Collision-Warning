@@ -1,51 +1,16 @@
 {
- "about": "app_fps_protocol_v1 runs left at the 2026-11-12 handoff (round 1 done: F0 F2 F4 F7 F8 F11 F11U F12; F9_r1 invalid (charger), F12_r2 stopped). Run with scripts/phone/campaign.ps1; DONE runs SKIP.",
+ "about": "app_fps_protocol_v1 runs left after app_fps_v1 (b0f72aa, 28 valid runs). Amendment 2: F12L + F13 x 3 rounds from one APK. Run with scripts/phone/campaign.ps1; DONE runs SKIP. Score G3 per frame with scripts/phone/score_g3_frame.py.",
  "steps": [
   {
-   "name": "F12",
-   "commit": "180bc8d",
+   "name": "amendment_2",
+   "commit": "57bdbaa",
    "variants": [
-    "F12"
-   ],
-   "rounds": 3,
-   "fps_lane": "",
-   "note": "HTP lane + app_v9 + lane cleaner v3; r1 ran with cleaner v1 (cb35444), cleaner is FPS-neutral post-processing"
-  },
-  {
-   "name": "F13",
-   "commit": "80e39fe",
-   "variants": [
+    "F12L",
     "F13"
    ],
    "rounds": 3,
    "fps_lane": "",
-   "note": "amendment 1g: F12 + lane spaced by ego speed (LaneSchedule)"
-  },
-  {
-   "name": "F0-F9",
-   "commit": "df216d5",
-   "variants": [
-    "F0",
-    "F2",
-    "F3",
-    "F4",
-    "F7",
-    "F8",
-    "F9"
-   ],
-   "rounds": 3,
-   "fps_lane": "ufldv2s800_gpu_fp32",
-   "note": "campaign APK of round 1 (ORT 1.20, student fp32 GPU); includes F3_r1 and the F9_r1 rerun"
-  },
-  {
-   "name": "F11",
-   "commit": "c19b15b",
-   "variants": [
-    "F11"
-   ],
-   "rounds": 3,
-   "fps_lane": "",
-   "note": "same APK as F11_r1 (HTP lane, app_v8, no cleaner)"
+   "note": "F12L = F12 + lanes.csv (control), F13 = F12 + lane_smooth v2 + lane_every speed; same APK"
   }
  ]
 }
