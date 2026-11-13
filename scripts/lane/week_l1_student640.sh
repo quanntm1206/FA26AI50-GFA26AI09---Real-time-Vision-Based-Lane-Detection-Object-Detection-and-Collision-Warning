@@ -40,8 +40,8 @@ echo "best $BEST"
 for ck in $R/ep*.pth; do e=$(basename $ck .pth); [[ $e == "$BEST" || $e == ep30 ]] || rm -f "$ck"; done
 for d in $P/seed${S}_ep*; do e=${d##*_}; [[ $e == "$BEST" ]] || rm -rf "$d"; done
 # ONNX (fp32, NCHW 1x3x256x640) of the best epoch
-if [[ ! -f $X/student640.onnx ]]; then
-  python - $R/$BEST.pth $X/student640.onnx <<'PY'
+if [[ ! -f $X/ufldv2s640_student.onnx ]]; then
+  python - $R/$BEST.pth $X/ufldv2s640_student.onnx <<'PY'
 import sys, torch
 sys.path.insert(0, "scripts/lane")
 from ufldv2_student import IMG_H, IMG_W, UfldV2Student
@@ -56,10 +56,10 @@ fi
 conda deactivate
 EV=~/e5_export_venv/bin/python
 # QNN QDQ u16 activations, per-channel weights (calibration on 300 train images; script copied from app/exp-test-20261110 @746d1bd)
-QDQ=$(ls $X/qdq/*_qdq_u16_pc.onnx 2>/dev/null | head -1 || true)
+QDQ=$(ls $X/qdq/ufldv2s640_student_qdq_u16_pc.onnx 2>/dev/null | head -1 || true)
 if [[ -z "$QDQ" ]]; then
-  $EV scripts/phone/export_student_qdq.py --onnx $X/student640.onnx --culane "$C" --ref-dir $WT/scripts/lane --out $X/qdq --act u16 --per-channel
-  QDQ=$(ls $X/qdq/*_qdq_u16_pc.onnx | head -1)
+  $EV scripts/phone/export_student_qdq.py --onnx $X/ufldv2s640_student.onnx --culane "$C" --ref-dir $WT/scripts/lane --out $X/qdq --act u16 --per-channel --name ufldv2s640_student
+  QDQ=$(ls $X/qdq/ufldv2s640_student_qdq_u16_pc.onnx | head -1)
 fi
 [[ -f $X/qdq_val_clean/val_f1.json ]] || \
   $EV scripts/phone/eval_student_onnx_val.py --onnx "$QDQ" --ref-dir $WT/scripts/lane --culane "$C" --out $X/qdq_val_clean --clean
@@ -71,7 +71,7 @@ qv = json.load(open(os.path.join(x, "qdq_val_clean", "val_f1.json")))["eval"]
 q = {"full_f1": qv["full"]["f1"], "curve_f1": qv.get("curve", {}).get("f1"), "lane_clean": "v3", "runtime": "ORT CPU (QDQ params as HTP)"}
 summ = {"run": f"w640_seed{s}", "input_wh": [640, 256], "distill": 0.25, "best_epoch": best,
         "val_full_f1": d["full"]["f1"], "val_curve_f1": d["curve"]["f1"], "gate": "VAL full F1 >= 0.755368",
-        "pass": d["full"]["f1"] >= 0.755368, "onnx": os.path.join(x, "student640.onnx"),
+        "pass": d["full"]["f1"] >= 0.755368, "onnx": os.path.join(x, "ufldv2s640_student.onnx"),
         "qdq": qdq, "qdq_sha256": hashlib.sha256(open(qdq, "rb").read()).hexdigest(), "qdq_val_clean": q, "test_used": False}
 json.dump(summ, open(f"{res}/w640_seed{s}_summary.json", "w"), indent=1)
 print(json.dumps(summ, indent=1))

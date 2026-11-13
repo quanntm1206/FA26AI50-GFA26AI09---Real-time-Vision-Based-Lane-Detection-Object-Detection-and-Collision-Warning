@@ -33,6 +33,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--n-calib", type=int, default=300)
     ap.add_argument("--act", choices=["u8", "u16"], default="u8")
+    ap.add_argument("--name", default="ufldv2s800_student", help="output stem, e.g. ufldv2s640_student for the 640x256 student")
     ap.add_argument("--per-channel", action="store_true", help="per-channel weight scales (Conv / Gemm), file suffix _pc")
     a = ap.parse_args()
     sys.path.insert(0, str(a.ref_dir))
@@ -68,7 +69,7 @@ def main() -> int:
     act = QuantType.QUInt16 if a.act == "u16" else QuantType.QUInt8
     cfg = get_qnn_qdq_config(str(src), Reader(), activation_type=act, weight_type=QuantType.QUInt8, per_channel=a.per_channel)
     sfx = f"{a.act}_pc" if a.per_channel else a.act
-    out = a.out / f"ufldv2s800_student_qdq_{sfx}.onnx"
+    out = a.out / f"{a.name}_qdq_{sfx}.onnx"
     quantize(str(src), str(out), cfg)
 
     ref = ort.InferenceSession(str(a.onnx), providers=["CPUExecutionProvider"])
