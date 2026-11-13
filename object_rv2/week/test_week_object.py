@@ -60,3 +60,21 @@ def test_gate_o3_pedestrian():
     assert W.verdict("O3")["pass"] is False
     _write("O3", {k: {"mAP50": 0.566, "AP50_per_class": {"pedestrian": 0.70}}})
     assert W.verdict("O3")["pass"] is False
+
+
+def test_merge_labels_adds_only_unmatched_confident_teacher_boxes():
+    gt = ["2 0.5 0.5 0.2 0.2"]
+    t = [[2, 0.9, 0.5, 0.5, 0.2, 0.2],      # same as GT -> dropped
+         [2, 0.9, 0.1, 0.1, 0.05, 0.05],    # new car -> added
+         [2, 0.4, 0.8, 0.8, 0.05, 0.05],    # low conf -> dropped
+         [8, 0.9, 0.3, 0.3, 0.05, 0.05],    # traffic light (not in 7) -> dropped
+         [3, 0.9, 0.5, 0.5, 0.2, 0.2]]      # truck on the car GT (other class) -> added
+    out = W.merge_labels(gt, t)
+    assert out[0] == gt[0] and len(out) == 3 and out[1].startswith("2 0.1") and out[2].startswith("3 ")
+
+
+def test_gate_pilot():
+    _write("O2p", {"pt_last_448x800_10000": {"mAP50": 0.5601}})
+    assert W.verdict("O2p")["pass"] is True
+    _write("O2p", {"pt_last_448x800_10000": {"mAP50": 0.5599}})
+    assert W.verdict("O2p")["pass"] is False

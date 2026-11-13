@@ -31,9 +31,10 @@ A_TOL, C_TOL = 0.01, 0.02
 A_IMAGES, C_IMAGES, C_CONF = int(os.environ.get("WEEK_A_IMAGES", 2000)), int(os.environ.get("WEEK_C_IMAGES", 300)), 0.30   # env only for the smoke test
 
 JOBS = {
-    "O2_s17": {"imgsz": 800, "epochs": 30, "seed": 17, "data": "rfs", "score_hw": [448, 800], "export": True},
-    "O2_s29": {"imgsz": 800, "epochs": 30, "seed": 29, "data": "rfs", "score_hw": [448, 800], "export": True},
-    "O2_s43": {"imgsz": 800, "epochs": 30, "seed": 43, "data": "rfs", "score_hw": [448, 800], "export": True},
+    "O2p":    {"imgsz": 800, "epochs": 10, "seed": 17, "data": "distill", "score_hw": [448, 800], "export": False, "pilot": 0.560},
+    "O2_s17": {"imgsz": 800, "epochs": 30, "seed": 17, "data": "distill", "score_hw": [448, 800], "export": True},
+    "O2_s29": {"imgsz": 800, "epochs": 30, "seed": 29, "data": "distill", "score_hw": [448, 800], "export": True},
+    "O2_s43": {"imgsz": 800, "epochs": 30, "seed": 43, "data": "distill", "score_hw": [448, 800], "export": True},
     "O3":     {"imgsz": 960, "epochs": 10, "seed": 17, "data": "rfs_ped2", "score_hw": [544, 960], "export": False},
     "O3c":    {"imgsz": 960, "epochs": 10, "seed": 17, "data": "rfs", "score_hw": [544, 960], "export": False},
 }
@@ -57,9 +58,74 @@ def ped_lines(rfs_lines: list[str]) -> list[str]:
     return out
 
 
+TEACHER_IMGSZ, TEACHER_CONF, MERGE_IOU = 960, 0.5, 0.5
+DIST = Path.home() / "week_distill"       # images/train -> symlink to BDD images/train; labels/train = GT + teacher boxes
+
+
+def merge_labels(gt_rows: list[str], teacher: list[list]) -> list[str]:
+    """GT rows (YOLO txt) kept as is; add teacher boxes [cls, conf, cx, cy, w, h] (normalised) with conf >= TEACHER_CONF, class in the
+    7 E5 classes, and IoU < MERGE_IOU with every GT box of the same class (boxes the annotation missed / the 800 student should learn)."""
+    def xyxy(cx, cy, w, h):
+        return [cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2]
+    gts = [[int(r.split()[0]), *xyxy(*map(float, r.split()[1:5]))] for r in gt_rows if r.strip()]
+    out = [r for r in gt_rows if r.strip()]
+    for c, conf, cx, cy, w, h in teacher:
+        if conf < TEACHER_CONF or int(c) not in SEVEN:
+            continue
+        b = xyxy(cx, cy, w, h)
+        if all(g[0] != int(c) or iou(b, g[1:]) < MERGE_IOU for g in gts):
+            out.append(f"{int(c)} {cx:.6f} {cy:.6f} {w:.6f} {h:.6f}")
+    return out
+
+
+def teacher_labels() -> Path:
+    """Offline pseudo-label distillation: teacher = D-b best.pt at imgsz 960 (rect) on every BDD train image, once for all O2 jobs."""
+    from ultralytics import YOLO
+    done = DIST / "labels.done"
+    if done.exists():
+        return DIST
+    src = e5.BDD / "images/train"
+    (DIST / "images").mkdir(parents=True, exist_ok=True)
+    if not (DIST / "images/train").exists():
+        (DIST / "images/train").symlink_to(src, target_is_directory=True)
+    lab = DIST / "labels/train"
+    lab.mkdir(parents=True, exist_ok=True)
+    m = YOLO(str(DB))
+    imgs = sorted(src.glob("*.jpg"))
+    added = 0
+    for i in range(0, len(imgs), 64):
+        batch = [f for f in imgs[i:i + 64] if not (lab / (f.stem + ".txt")).exists()]
+        if not batch:
+            continue
+        for f, r in zip(batch, m.predict([str(x) for x in batch], imgsz=TEACHER_IMGSZ, conf=TEACHER_CONF, iou=0.7, classes=SEVEN,
+                                          device="0", half=True, verbose=False, stream=False)):
+            t = [[int(c), float(s), *map(float, b)] for c, s, b in zip(r.boxes.cls, r.boxes.conf, r.boxes.xywhn)]
+            g = e5.BDD / "labels/train" / (f.stem + ".txt")
+            gt = g.read_text().splitlines() if g.exists() else []
+            rows = merge_labels(gt, t)
+            added += len(rows) - len([x for x in gt if x.strip()])
+            (lab / (f.stem + ".txt")).write_text("".join(x + "\n" for x in rows))
+    e5.jdump(DIST / "labels_meta.json", {"teacher": str(DB), "teacher_sha256": DB_SHA, "imgsz": TEACHER_IMGSZ, "conf": TEACHER_CONF,
+                                       "merge_iou": MERGE_IOU, "images": len(imgs), "teacher_boxes_added_this_session": added})
+    done.write_text("ok")
+    return DIST
+
+
 def data_yaml(job: str) -> Path:
     if JOBS[job]["data"] == "rfs":
         return e5.RFS_YAML
+    if JOBS[job]["data"] == "distill":
+        import yaml
+        p = jd(job) / "data.yaml"
+        if p.exists():
+            return p
+        d = teacher_labels()
+        rfs = yaml.safe_load(e5.RFS_YAML.read_text())
+        src = str(e5.BDD / "images/train")
+        lines = [x.replace(src, str(d / "images/train")) for x in Path(rfs["train"]).read_text().splitlines() if x.strip()]
+        (jd(job) / "train_list.txt").write_text("".join(x + "\n" for x in lines), newline="\n")
+        p.write_text(yaml.safe_dump({"path": rfs["path"], "train": str(jd(job) / "train_list.txt"), "val": rfs["val"], "names": rfs["names"]}))
+        return p
     import yaml
     p = jd(job) / "data.yaml"
     if p.exists():
@@ -210,6 +276,10 @@ def verdict(job: str) -> dict:
     out = {"metric": f"BDD val mAP50 7 classes, last.pt, val_hw {hw[0]}x{hw[1]}, 10000 images", "value": round(m, 4), "threshold": G1,
            "G1": m >= G1, "best_pt_mAP50": round(res.get(f"pt_best_{hw[0]}x{hw[1]}_10000", {}).get("mAP50", float("nan")), 4)}
     ok = out["G1"]
+    if cfg.get("pilot"):
+        out.update({"threshold": cfg["pilot"], "pilot": m >= cfg["pilot"], "metric": out["metric"] + " (pilot rule)"})
+        out["pass"] = bool(out["pilot"])
+        return out
     if cfg["export"]:
         ta, pa, c = res.get(f"tflite_{hw[0]}x{hw[1]}_{A_IMAGES}"), res.get(f"pt_last_{hw[0]}x{hw[1]}_{A_IMAGES}"), res.get("C")
         if not (ta and pa and c):

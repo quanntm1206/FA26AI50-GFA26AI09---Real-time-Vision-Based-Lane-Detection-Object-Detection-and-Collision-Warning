@@ -74,10 +74,10 @@ def main() -> int:
            "value": sum(ok_b), "threshold": 3, "fps_B": fps_b, "fps_B_mean": round(sum(fps_b) / len(fps_b), 2) if fps_b else None,
            "A_runs_meeting_int01": sum(1 for k in (1, 2, 3) if runs.get(f"wk_A_r{k}", {}).get("int_01") in ("PASS", "PROVISIONAL")),
            "parity_ok": par["ok"], "parity": par, "runs": runs,
-           "note": "PC RTX 5060 Ti: int_01 status is PROVISIONAL by design (final machine = RTX 4060 laptop)"}
+           "machine": "PC desktop RTX 5060 Ti (not the FINAL RTX 4060 laptop)", "note": "PC RTX 5060 Ti: int_01 status is PROVISIONAL by design (final machine = RTX 4060 laptop)"}
     if a.out:
         Path(a.out).write_text(json.dumps(out, indent=1, default=str), encoding="utf-8")
-    print(json.dumps({k: out[k] for k in ("pass", "metric", "value", "threshold", "fps_B", "fps_B_mean", "A_runs_meeting_int01", "parity_ok")}))
+    print(json.dumps({k: out[k] for k in ("pass", "metric", "value", "threshold", "machine", "fps_B", "fps_B_mean", "A_runs_meeting_int01", "parity_ok")}))
     return 0 if (a.score_only or out["pass"]) else 1
 
 
