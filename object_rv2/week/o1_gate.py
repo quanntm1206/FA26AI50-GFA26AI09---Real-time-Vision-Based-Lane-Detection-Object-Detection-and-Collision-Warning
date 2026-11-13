@@ -64,15 +64,16 @@ def main() -> int:
     ap.add_argument("--score-only", action="store_true", help="always exit 0 (the job writes the file; the autopilot gate decides)")
     a = ap.parse_args()
     o = Path(a.outputs)
-    runs = {t: score(d) for t in ["wk_warm_B"] + [f"wk_{arm}_r{k}" for k in (1, 2, 3) for arm in "AB"] if (d := run_dir(o, t))}
-    ea, eb = run_dir(o, "wk_eq_A"), run_dir(o, "wk_eq_B")
-    par = parity(ea, eb) if ea and eb else {"ok": False, "note": "equivalence runs missing"}
-    meas_b = [runs.get(f"wk_B_r{k}") for k in (1, 2, 3)]
+    runs = {t: score(d) for t in ["wk2_warm_B"] + [f"wk2_{arm}_r{k}" for k in (1, 2, 3) for arm in "AB"] if (d := run_dir(o, t)) and (d / "runtime/parallel/report.json").exists()}
+    ea, eb = run_dir(o, "wk2_eq_A"), run_dir(o, "wk2_eq_B")
+    ok_eq = ea and eb and all((x / "runtime/parallel/track_frames.jsonl").exists() for x in (ea, eb))
+    par = parity(ea, eb) if ok_eq else {"ok": False, "note": "equivalence runs missing"}
+    meas_b = [runs.get(f"wk2_B_r{k}") for k in (1, 2, 3)]
     ok_b = [bool(r) and r["int_01"] in ("PASS", "PROVISIONAL") and r["int_02"] == "PASS" for r in meas_b]
     fps_b = [r["fps"] for r in meas_b if r]
     out = {"pass": sum(ok_b) == 3 and par["ok"], "metric": "INT-01 arm B (S1 + worker processes) runs meeting int_01 + int_02, of 3",
            "value": sum(ok_b), "threshold": 3, "fps_B": fps_b, "fps_B_mean": round(sum(fps_b) / len(fps_b), 2) if fps_b else None,
-           "A_runs_meeting_int01": sum(1 for k in (1, 2, 3) if runs.get(f"wk_A_r{k}", {}).get("int_01") in ("PASS", "PROVISIONAL")),
+           "A_runs_meeting_int01": sum(1 for k in (1, 2, 3) if runs.get(f"wk2_A_r{k}", {}).get("int_01") in ("PASS", "PROVISIONAL")),
            "parity_ok": par["ok"], "parity": par, "runs": runs,
            "machine": "PC desktop RTX 5060 Ti (not the FINAL RTX 4060 laptop)", "note": "PC RTX 5060 Ti: int_01 status is PROVISIONAL by design (final machine = RTX 4060 laptop)"}
     if a.out:

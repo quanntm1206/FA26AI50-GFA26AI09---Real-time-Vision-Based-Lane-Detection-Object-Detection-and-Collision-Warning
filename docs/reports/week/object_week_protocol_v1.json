@@ -73,5 +73,13 @@
    "O2_s43": 57
   },
   "O1_note": "result records the machine: RTX 5060 Ti desktop (not the RTX 4060 laptop), int_01 PROVISIONAL"
+ },
+ "amendment_2": {
+  "date": "2026-11-14",
+  "type": "deviation + stop (no gate change)",
+  "deviation": "O2_s17 (distillation, 30 epochs) was started by the autopilot on 2026-11-13 20:09 before the pilot O2p existed in the queue (queue edit raced the launch); it trained on the amendment_1 distillation labels (22,382 teacher boxes added to 69,863 train images).",
+  "result": "O2_s17 last.pt mAP50 7c at 448x800 = 0.5513 < G1 0.5673 -> FAIL (best.pt 0.5511); PC parity A 0.0004, C dP 0.0004 dR 0.0006 (pass). Source D:/FA26AI71_d4/week/O2_s17/result.json, gate.json.",
+  "decision": "O2 stopped: the 30-epoch run already fails G1, so the 10-epoch pilot O2p cannot change the decision and is removed from the queue; seeds 29/43 never run (depend on O2_s17 PASS). Negative result: neither plain fine-tune (0.5427, 10 ep) nor pseudo-label distillation (0.5513, 30 ep) reaches G1 at 448x800; the phone keeps 544x960.",
+  "O1_fix": "13/11 19:39 attempt: every run exited at once (ModuleNotFoundError 'khang': the fusion hook package lives only in wt_khang_proto/Integration_Triet_Khang). PYTHONPATH now adds it after this branch's runtime; new run tags wk2_*; the script stops if the equivalence run fails. No gate change."
  }
 }
