@@ -14,11 +14,13 @@ data class FpsConfig(
     val laneEvery: Int = 0,
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
-        .put("gpu_backend", gpuBackend).put("lane_every", laneEvery)
+        .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
 
     companion object {
         val BACKENDS = setOf("auto", "opencl", "gl")
         val LANE_EVERY = setOf(0, 3, 5, 8)
+        /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
+        const val LANE_EVERY_SPEED = -1
 
         fun fromExtras(extras: Map<String, String?>): FpsConfig {
             fun str(k: String) = extras[k]?.trim()?.ifEmpty { null }
@@ -29,8 +31,8 @@ data class FpsConfig(
             require(every in 1..3) { "det_every $every" }
             val backend = str("gpu_backend") ?: "auto"
             require(backend in BACKENDS) { "gpu_backend $backend" }
-            val lane = int("lane_every") ?: 0
-            require(lane in LANE_EVERY) { "lane_every $lane" }
+            val lane = if (str("lane_every") == "speed") LANE_EVERY_SPEED else int("lane_every") ?: 0
+            require(lane in LANE_EVERY || lane == LANE_EVERY_SPEED) { "lane_every $lane" }
             return FpsConfig(sched, every, backend, lane)
         }
 

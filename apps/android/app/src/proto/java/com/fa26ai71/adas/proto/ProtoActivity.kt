@@ -1455,6 +1455,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         // app_fps_protocol_v1 amendment 1: fixed lane spacing (lane_every) replaces the policy's spacing; STOP / pause unchanged
         val laneEvery = headless?.fps?.laneEvery ?: 0
         if (laneEvery > 0 && lastDecision.action == ThermalAction.RUN) lastDecision = lastDecision.copy(laneEveryNth = laneEvery)
+        // amendment 1g (F13): lane every ~3 m of travel from the fused ego speed; the policy's spacing still wins when larger
+        if (laneEvery == FpsConfig.LANE_EVERY_SPEED && lastDecision.action == ThermalAction.RUN) {
+            lastDecision = lastDecision.copy(laneEveryNth = LaneSchedule.withPolicy(lastDecision.laneEveryNth, pipeline?.fusedSpeedMps(), fpsOut))
+        }
         val nowMs = SystemClock.elapsedRealtime()
         // 1 Hz (phone_lane_release_protocol_v1 energy log; was 2 s)
         if (mode != Mode.HOME && nowMs - lastThermalLogMs >= 1000L) {

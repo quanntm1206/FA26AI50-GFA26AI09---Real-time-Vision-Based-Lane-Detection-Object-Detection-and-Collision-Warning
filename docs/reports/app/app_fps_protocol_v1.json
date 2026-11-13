@@ -362,5 +362,13 @@
    }
   },
   "verdict": "keep v3 (>= v2 on VAL, same bar / kink rates, slightly longer lanes); phone look check pending (needs the A73)"
+ },
+ "amendment_1g": {
+  "date_utc": "2026-11-13",
+  "status": "registered before any F13 / F14 run (week plan A1; phone runs after the user returns)",
+  "F13": "F12 + lane_every=speed: the lane runs once per ~3 m of travel, N = round(3 m / v * fps) clamped 2..8 (no speed / FPS -> 3), the thermal policy's spacing wins when larger (LaneSchedule.kt)",
+  "rationale": "on a straight road lane lines barely move in the image while driving along them; they move with lateral offset / heading, bounded by distance travelled, so spacing by distance frees HTP/GPU time at low speed and keeps lane freshness at speed. 'Speed prediction of lane geometry' was rejected (no physical basis without yaw/IMU).",
+  "F14": "F12 + detector 448x800 (week job O2) — only if O2 passes its gate (BDD val mAP50 >= 0.5673 + PC parity A/C); not registered as runnable until then",
+  "gates": "as F12: T10 / T15, L3 3/3, R1 (lane/s >= 1.16 — at 14 FPS N <= 8 gives >= 1.75 lane/s), G3 lane events vs F12, det_rate"
  }
 }
