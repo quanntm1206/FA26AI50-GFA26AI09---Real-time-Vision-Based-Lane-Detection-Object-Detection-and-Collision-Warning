@@ -101,6 +101,11 @@ def pipe_config(cfg: dict, camera_json: Path) -> dict:
             )
         },
         "h_eff": load_priors(cfg),
+        **(
+            {"h_lateral": load_priors(cfg, "lateral_priors_json")}
+            if cfg["range"].get("lateral_priors_json")
+            else {}
+        ),
         "ttc": cfg["ttc"],
         "corridor": cfg["corridor"],
         "lane": cfg["lane"],

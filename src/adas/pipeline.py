@@ -21,10 +21,10 @@ LEVEL_NAMES = ["Safe", "Warning", "Critical"]
 
 
 class Pipeline:
-    def __init__(self, cfg, detector, lane, fx, fy, cx, parallel=True, ego=None):
+    def __init__(self, cfg, detector, lane, fx, fy, cx, parallel=True, ego=None, cy=None):
         self.det, self.lane = detector, lane
         self.ego, self.ego_cfg = ego, cfg.get("ego", {})
-        self.range = RangeTTC(cfg, fy)
+        self.range = RangeTTC(cfg, fy, cy)
         self.corr = EgoCorridor(cfg, fx, cx)
         self.use_lane_corridor = (
             cfg["corridor"].get("mode", "fixed") == "lane_then_fixed"
@@ -59,7 +59,7 @@ class Pipeline:
         if run_lane:
             self._last_lane = lane
         t1 = time.perf_counter()
-        self.range.update(self.frame, objs)
+        self.range.update(self.frame, objs, bgr.shape[0], bgr)
         bounds = (
             self.corr.lane_bounds(lane["lanes"], lane["ego_idx"], bgr.shape[0])
             if lane and self.use_lane_corridor

@@ -1,5 +1,6 @@
 """Unit tests that need no model files: config expansion, online TTC == offline dtt, corridor, VN remap."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -39,7 +40,9 @@ def test_online_ttc_matches_offline_dtt():
     from adas.range_ttc import RangeTTC
 
     fy = 720.0
-    rt = RangeTTC(CFG, fy)
+    cfg = json.loads(json.dumps(CFG))
+    cfg["ttc"]["filter"] = "ls5"  # this test checks the window-LS path against offline dtt
+    rt = RangeTTC(cfg, fy)
     z, h = _approach(fy=fy)
     got = []
     for f, hp in enumerate(h):
@@ -68,6 +71,20 @@ def test_levels_and_receding():
     for f, hp in enumerate(h):
         o = rt2.update(f, [{"track_id": 3, "cls": "car", "box": [0, 0, 10, hp]}])[0]
     assert o["level"] == 2
+
+
+def test_lateral_uses_its_own_prior_and_range_keeps_near():
+    from adas.corridor import EgoCorridor
+    from adas.range_ttc import RangeTTC, load_priors
+
+    near, lat = load_priors(CFG), load_priors(CFG, "lateral_priors_json")
+    assert lat["car"] > near["car"]
+    o = {"track_id": 1, "cls": "car", "box": [690, 500, 730, 600]}
+    RangeTTC(CFG, 700.0).update(0, [o])
+    assert o["z_m"] == pytest.approx(700.0 * near["car"] / 100)
+    assert o["z_lat_m"] == pytest.approx(700.0 * lat["car"] / 100)
+    EgoCorridor(CFG, fx=700.0, cx=640.0).tag([o], None)
+    assert o["lateral_m"] == pytest.approx(70 * o["z_lat_m"] / 700)
 
 
 def test_corridor_fixed_and_lane():
@@ -128,11 +145,64 @@ def test_class_confusion_matching():
     cm = frame_confusion([2], [[0, 0, 10, 10]], [2], [[0, 0, 4, 10]], 3)
     assert cm[2, 3] == 1 and cm[3, 2] == 1 and cm.sum() == 2
     # one-to-one: two predictions on one GT -> 1 match + 1 background
-    cm = frame_confusion([2], [[0, 0, 10, 10]], [2, 2], [[0, 0, 10, 10], [0, 0, 9, 10]], 3)
+    cm = frame_confusion(
+        [2], [[0, 0, 10, 10]], [2, 2], [[0, 0, 10, 10], [0, 0, 9, 10]], 3
+    )
     assert cm[2, 2] == 1 and cm[3, 2] == 1
-    tot = frame_confusion([1, 2], [[0, 0, 10, 10], [20, 0, 30, 10]], [0, 2], [[0, 0, 10, 10], [20, 0, 30, 10]], 3)
+    tot = frame_confusion(
+        [1, 2],
+        [[0, 0, 10, 10], [20, 0, 30, 10]],
+        [0, 2],
+        [[0, 0, 10, 10], [20, 0, 30, 10]],
+        3,
+    )
     s = summarize(tot, names)
     assert s["class_acc_micro"] == 0.5 and s["per_class"]["rider"]["class_acc"] == 0.0
-    assert s["per_class"]["car"]["match_rate"] == 1.0 and s["per_class"]["pedestrian"]["n_gt"] == 0
-    assert top_confusions(tot, names)[0] == {"gt": "rider", "pred": "pedestrian", "n": 1, "share_of_gt_matched": 1.0}
-    assert s["per_class"]["pedestrian"]["pred_purity"] == 0.0 and s["per_class"]["car"]["pred_purity"] == 1.0
+    assert (
+        s["per_class"]["car"]["match_rate"] == 1.0
+        and s["per_class"]["pedestrian"]["n_gt"] == 0
+    )
+    assert top_confusions(tot, names)[0] == {
+        "gt": "rider",
+        "pred": "pedestrian",
+        "n": 1,
+        "share_of_gt_matched": 1.0,
+    }
+    assert (
+        s["per_class"]["pedestrian"]["pred_purity"] == 0.0
+        and s["per_class"]["car"]["pred_purity"] == 1.0
+    )
+
+
+def test_ground_fusion_off_by_default_and_on_with_offset():
+    from adas.range_fusion import GroundFusion
+    from adas.range_ttc import RangeTTC
+
+    assert RangeTTC(CFG, 720.0).fusion is None  # default config: plain V2-M
+    cfg = json.loads(json.dumps(CFG))
+    cfg["range"]["fusion_gp"].update(enabled=True, offset_min_n=3)
+    gf = GroundFusion(cfg, 720.0, 180.0)
+    # objects on a flat road whose ground-plane distance reads 10 % far, V2-M exact
+    objs = [{"box": [0.0, 0.0, 10.0, 180.0 + 720.0 * gf.cam_h / (z * 1.1)], "z_m": z} for z in (10.0, 15.0, 20.0)]
+    for o in objs:
+        o["box"][1] = o["box"][3] - 100.0  # tall enough to count for the offset
+    gf.update([dict(o) for o in objs[:2]], img_h=10_000)  # 2 < min_n: no fusion yet
+    assert gf.offset() is None
+    out = gf.update([dict(o) for o in objs], img_h=10_000)
+    assert gf.offset() == pytest.approx(np.log(1.1))
+    for o, z in zip(out, (10.0, 15.0, 20.0)):
+        assert o["z_v2m_m"] == z and o["z_m"] == pytest.approx(z, rel=0.03)  # both cues agree after the offset
+
+
+def test_ground_fusion_rejects_implausible_offset():
+    from adas.range_fusion import GroundFusion
+
+    cfg = json.loads(json.dumps(CFG))
+    cfg["range"]["fusion_gp"].update(enabled=True, offset_min_n=3)
+    gf = GroundFusion(cfg, 720.0, 180.0)
+    # ground plane reads 2x far (e.g. camera tilted): offset log(2) is outside [0.7, 1.4] -> V2-M kept
+    objs = [{"box": [0.0, 0.0, 10.0, 180.0 + 720.0 * gf.cam_h / (z * 2.0)], "z_m": z} for z in (10.0, 15.0, 20.0)]
+    for o in objs:
+        o["box"][1] = o["box"][3] - 100.0
+    out = gf.update([dict(o) for o in objs], img_h=10_000)
+    assert all(o["fuc_status"] == "offset_rejected" and o["z_m"] == o["z_v2m_m"] for o in out)

@@ -9,6 +9,7 @@ Frames are decoded into memory first, so disk/video decode is not timed. warmup 
 
 import argparse
 import datetime
+import time
 import json
 import sys
 from pathlib import Path
@@ -39,9 +40,10 @@ def collect_frames(cfg, args, need):
     for seq in tio.list_sequences(dcfg):
         src = kitti_source(cfg, seq, need - len(frames))
         first = first or src
+        img_dir = Path(cfg["paths"]["kitti_tracking"]) / "image_02" / seq
         frames += [
-            (bgr, i * int(1e8))
-            for i, (bgr, _) in enumerate(src["frames"], start=len(frames))
+            (bgr, i * int(1e8), img_dir / f"{fid:06d}.png")
+            for i, ((bgr, _), fid) in enumerate(zip(src["frames"], src["frame_ids"]), start=len(frames))
         ]
         if len(frames) >= need:
             break
@@ -64,9 +66,15 @@ def main():
     )
     ap.add_argument("--video")
     ap.add_argument("--camera")
+    ap.add_argument("--with-decode", action="store_true", help="KITTI: time cv2.imread of every frame too (e2e_decode)")
+    ap.add_argument("--no-lane", action="store_true", help="object branch only (distance/TTC module latency)")
+    ap.add_argument("--fusion", action="store_true", help="range.fusion_gp on (FUc), KITTI camera height from the protocol")
     args = ap.parse_args()
     cfg = load_config()
     add_import_paths(cfg)
+    if args.fusion:
+        cfg["range"]["fusion_gp"]["enabled"] = True
+    import cv2
     import torch
 
     from adas.detect import Detector
@@ -83,13 +91,24 @@ def main():
         pipe = Pipeline(
             cfg,
             det,
-            LaneModule(cfg, prof),
+            None if args.no_lane else LaneModule(cfg, prof),
             prof.fx,
             prof.fy,
             prof.cx,
             parallel=mode == "parallel",
+            cy=prof.cy,
         )
-        ms = [pipe.process(bgr, t)["ms"] for bgr, t in frames]
+        ms = []
+        for fr in frames:
+            bgr, t = fr[0], fr[1]
+            dec = 0.0
+            if args.with_decode and len(fr) > 2:
+                t0 = time.perf_counter()
+                bgr = cv2.imread(str(fr[2]))
+                dec = (time.perf_counter() - t0) * 1000.0
+            m = dict(pipe.process(bgr, t)["ms"])
+            m["decode"], m["e2e_decode"] = dec, dec + m["e2e"]
+            ms.append(m)
         pipe.close()
         ms = ms[warm:]
         res[mode] = {k: stats([m[k] for m in ms]) for k in ms[0]}
@@ -113,6 +132,9 @@ def main():
         "config_sha256": config_sha256(),
         "gpu": torch.cuda.get_device_name(0),
         "torch": torch.__version__,
+        "with_decode": bool(args.with_decode),
+        "fusion_fuc": bool(args.fusion),
+        "lane": not args.no_lane,
         "frame_size": list(frames[0][0].shape[:2][::-1]),
         "warmup": warm,
         "n": n,

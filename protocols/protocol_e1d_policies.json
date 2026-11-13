@@ -1,0 +1,35 @@
+{
+  "experiment": "E1d",
+  "status": "locked before re-running the policies on exp/range-v4",
+  "branch": "exp/range-v4",
+  "config": "range.priors_json = near (V2-M), range.lateral_priors_json = old centre priors (E1c L1)",
+  "question": "Do lead-only FCW, cut-in and THW change or degrade with near priors + L1 lateral?",
+  "expected_by_construction": {
+    "P0": "identical to the old E1b: level and lateral do not depend on the near prior",
+    "P1": "may change only where the closest in-corridor object changes (near/old height ratio differs by class)",
+    "cutin": "may change only through the Z_hat <= 40 m gate",
+    "THW": "Z_lead / v, so with the same v the relative THW error equals the relative Z error of the lead object"
+  },
+  "runs": {
+    "policies": "scripts/05_variants_kitti.py on the E1 track cache, protocol_e1b definitions unchanged; compare with outputs/20261028T144708Z_e1b",
+    "thw_kitti": "per-frame lead among matched rows of outputs/20261030T104806Z_e1near; signed and absolute relative error of Z_hat against z_near",
+    "thw_a73": "replay of the m1 folders listed in outputs/20261029T111145Z_e2_summary.json: z_m scaled by H_near/H_old by class, in_path kept, thw recomputed. Descriptive only, no GT"
+  },
+  "sets": {
+    "primary": "16 sequences without 0018 and 0019 (overlap Test D3)",
+    "also_reported": "all 18 sequences for the policies, because old E1b used them"
+  },
+  "uncertainty": "bootstrap over sequences, 2000 resamples, seed 17",
+  "decision_rule": {
+    "P1_vs_P0": "unchanged from protocol_e1b: P1 better only if the CI of precision P1-P0 > 0 AND recall P1 >= 0.9 x recall P0",
+    "no_regression": "On the 16 sequences: new P1 precision >= old P1 precision - 0.02 AND new P1 recall >= old P1 recall - 0.02 AND new cut-in event recall >= old - 0.02 AND new cut-in alerts <= old x 1.05",
+    "thw": "near priors are accepted for THW if the CI of paired (absolute relative error new - old) on KITTI is < 0",
+    "merge": "These checks do not authorise a merge; the Android app still has no L1 path"
+  },
+  "limits": [
+    "KITTI has no ego speed in this dataset copy (no oxts), so absolute THW and the 2.5 s / 0.6 s thresholds cannot be scored against GT",
+    "thw_kitti covers only detections matched to GT; a false detection taken as lead is not counted",
+    "A73 uses KITTI priors without calibration; replay shows the shift, not whether it is correct",
+    "Exploratory: KITTI Tracking was used before and nothing here is a clean test"
+  ]
+}
