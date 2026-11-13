@@ -1,0 +1,33 @@
+{
+ "utc": "20261113T034053Z",
+ "sources": {
+  "step2": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261112T152726Z_v11_step2\\results.json",
+   "sha256": "344fca27baeea8a21373ff5c63e5093fe24730f63053ab120e4608c17036f82b"
+  },
+  "ttc_depth": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261112T182351Z_v11_ttc_depth\\results.json",
+   "sha256": "6eb83d53ffe8d390ccdc055e274bc4d1a65a9139b34a8e64ce434dce875d8468"
+  },
+  "tflite": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261113_v11_tflite\\results.json",
+   "sha256": "5bafa960bea58839d46abc906420b32b9140a3d6022fde986f1434c91c11d311"
+  },
+  "yr_k40": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\results\\20261110T101722Z_exp_p3_kitti_sf15\\summary.json",
+   "sha256": "8acd9ed43c883e367109251b22f59c3796b5d4d6c48de8e265840de5ed450fca"
+  },
+  "paper": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\protocols\\paper_numbers_v11.json",
+   "sha256": "995f09f1e10b0cdcd5663f6bdee504969b69490169fc456d9567a9d8e2c5589f"
+  },
+  "tpcv_k40": {
+   "path": "D:\\adas\\dtt_v11_tpcv\\results\\v11_tpcv\\v11_tpcv_k40.json",
+   "sha256": "75957505546e9533f238802c362ad6a980f102f932d2045890249f828b0e8adf"
+  },
+  "tpcv_b1": {
+   "path": "D:\\adas\\dtt_v11_tpcv\\results\\v11_tpcv\\v11_b1_descriptive.json",
+   "sha256": "2ab5f62fbbc30ad5ef5503bc75c09be3a1fb6423f93e463ea862eef82a784b62"
+  }
+ }
+}
