@@ -44,6 +44,8 @@ data class PipelineOutput(
     val detRan: Boolean = true,
     /** HUD-only lanes (amendment 2): interpolated between lane results when lane_smooth=v2, else equal to [lanes]. */
     val hudLanes: List<List<Pair<Float, Float>>> = emptyList(),
+    /** Video time (ms) of the frame the lanes in use were computed on; null without a video clock or lane result (lanes.csv). */
+    val laneVideoMs: Long? = null,
 )
 
 /** One lane result: everything lane-derived comes from the same source frame [srcTNs]. */
@@ -57,6 +59,7 @@ data class LaneSnapshot(
     val markMs: Double,
     val events: FrameLaneEvents?,
     val eventsMs: Double,
+    val srcVideoMs: Long? = null,
 )
 
 class AdasPipeline(
@@ -116,6 +119,7 @@ class AdasPipeline(
     private var cachedArgbW = 0
     private var cachedArgbH = 0
     private var lastLaneTNs = -1L
+    private var lastLaneVideoMs: Long? = null
     @Volatile private var asyncLane = false
     @Volatile private var generation = 0L
     @Volatile private var latestSnapshot: LaneSnapshot? = null
@@ -281,6 +285,7 @@ class AdasPipeline(
         var marking = lastMarking
         var laneSeq = laneProduceCount
         var laneSrcTNs = lastLaneTNs
+        var laneVideoMs: Long? = lastLaneVideoMs
         if (asyncLane) {
             // async: lanes, marking and lane events all come from the same snapshot, computed on the lane thread
             val snap = latestSnapshot
@@ -290,6 +295,7 @@ class AdasPipeline(
                 markMs = snap.markMs
                 laneSeq = snap.seq
                 laneSrcTNs = snap.srcTNs
+                laneVideoMs = snap.srcVideoMs
                 val fresh = snap.seq != lastConsumedSeq
                 lastConsumedSeq = snap.seq
                 if (fresh) {
@@ -302,6 +308,7 @@ class AdasPipeline(
             } else {
                 laneSeq = 0L
                 laneSrcTNs = -1L
+                laneVideoMs = null
                 marking = null
             }
         } else if (runLane) {
@@ -311,8 +318,10 @@ class AdasPipeline(
             laneMs = r.second
             markMs = r.third
             lastLaneTNs = tNs
+            lastLaneVideoMs = videoMs
             laneSeq = laneProduceCount
             laneSrcTNs = tNs
+            laneVideoMs = videoMs
             marking = lastMarking
         } else {
             lanes = lastLanes
@@ -438,6 +447,7 @@ class AdasPipeline(
             depth = depth,
             detRan = runDet,
             hudLanes = if (laneSmoothV2) hudInterp.at(tMs) else lanes,
+            laneVideoMs = laneVideoMs,
         )
     }
 
@@ -506,7 +516,7 @@ class AdasPipeline(
      * bitmap) and one LaneEventEngine update with this frame's [tNs]; publishes one consistent snapshot.
      * A snapshot started before [clear] is dropped (generation).
      */
-    fun produceLane(bitmap: Bitmap, tNs: Long) {
+    fun produceLane(bitmap: Bitmap, tNs: Long, videoMs: Long? = null) {
         val gen = generation
         val (lanes, laneMs, markMs) = runLaneModel(bitmap, tNs / 1_000_000L)
         var events: FrameLaneEvents? = null
@@ -527,7 +537,7 @@ class AdasPipeline(
         if (gen != generation) return
         latestSnapshot = LaneSnapshot(
             seq = laneProduceCount, srcTNs = tNs, generation = gen, lanes = lanes, laneMs = laneMs,
-            marking = lastMarking, markMs = markMs, events = events, eventsMs = eventsMs,
+            marking = lastMarking, markMs = markMs, events = events, eventsMs = eventsMs, srcVideoMs = videoMs,
         )
     }
 
@@ -538,6 +548,7 @@ class AdasPipeline(
         latestSnapshot = null
         lastConsumedSeq = -1L
         lastLaneTNs = -1L
+        lastLaneVideoMs = null
         tracker.clear()
         carry.clear()
         lastDetFrame = Long.MIN_VALUE / 2

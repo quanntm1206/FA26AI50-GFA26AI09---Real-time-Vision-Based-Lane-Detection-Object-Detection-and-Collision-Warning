@@ -7,12 +7,15 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class RunLogger(context: Context, mode: String, modelSha: String, settings: JSONObject) {
+class RunLogger(context: Context, mode: String, modelSha: String, settings: JSONObject, lanesCsv: Boolean = false) {
     val dir: File
     private val metrics: java.io.PrintWriter
     private val events: java.io.PrintWriter
     private val thermal: java.io.PrintWriter
     private val tracks: java.io.PrintWriter
+    /** lanes.csv, only for lane_smooth=v2 runs (see [LanesCsv]); null otherwise. */
+    private val lanes: java.io.PrintWriter?
+    private var lastLaneSeq = 0L
 
     init {
         val root = context.getExternalFilesDir(com.fa26ai71.adas.BuildConfig.APP_DIR) ?: File(context.filesDir, com.fa26ai71.adas.BuildConfig.APP_DIR)
@@ -42,6 +45,16 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         thermal.println("t_ns,thermal_status,battery_temp_c,battery_level,fps_cap,headroom,lane_every_nth,current_now,voltage_mv,power_mw")
         tracks = File(dir, "tracks.csv").printWriter()
         tracks.println(TracksCsv.HEADER)
+        lanes = if (lanesCsv) File(dir, "lanes.csv").printWriter().also { it.println(LanesCsv.HEADER) } else null
+    }
+
+    /** One row per new lane result: written only when [seq] differs from the last written one (seq 0 = no result yet); flushed. */
+    @Synchronized fun laneRow(seq: Long, row: () -> String) {
+        val w = lanes ?: return
+        if (seq <= 0L || seq == lastLaneSeq) return
+        lastLaneSeq = seq
+        w.println(row())
+        w.flush()
     }
 
     /** All rows of one processed frame (TracksCsv.row); flushed per frame. */
@@ -79,5 +92,6 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         runCatching { events.close() }
         runCatching { thermal.close() }
         runCatching { tracks.close() }
+        runCatching { lanes?.close() }
     }
 }

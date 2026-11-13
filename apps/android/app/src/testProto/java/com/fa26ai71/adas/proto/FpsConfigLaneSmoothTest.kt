@@ -28,4 +28,15 @@ class FpsConfigLaneSmoothTest {
         assertEquals("v2", j.getString("lane_smooth"))
         assertTrue(FpsConfig.KEYS.contains("lane_smooth"))
     }
+
+    @Test
+    fun laneLogOffByDefaultOnWithV2OrExplicit() {
+        assertEquals(false, FpsConfig.fromExtras(emptyMap()).laneLog)
+        assertEquals(true, FpsConfig.fromExtras(mapOf("lane_smooth" to "v2")).laneLog)
+        assertEquals(true, FpsConfig.fromExtras(mapOf("lane_log" to "on")).laneLog)
+        assertEquals("on", FpsConfig.fromExtras(mapOf("lane_log" to "on")).toJson().getString("lane_log"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneLogRejectsUnknown() { FpsConfig.fromExtras(mapOf("lane_log" to "yes")) }
 }

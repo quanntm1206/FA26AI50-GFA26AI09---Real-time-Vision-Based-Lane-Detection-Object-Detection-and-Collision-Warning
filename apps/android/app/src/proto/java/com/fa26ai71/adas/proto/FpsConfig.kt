@@ -13,10 +13,12 @@ data class FpsConfig(
     val gpuBackend: String = "auto",
     val laneEvery: Int = 0,
     val laneSmooth: String = "v1",
+    /** lane_log (amendment 2): write lanes.csv (one row per lane result) for the per-frame G3; always on with lane_smooth=v2 */
+    val laneLog: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
-        .put("lane_smooth", laneSmooth)
+        .put("lane_smooth", laneSmooth).put("lane_log", if (laneLog) "on" else "off")
 
     companion object {
         val BACKENDS = setOf("auto", "opencl", "gl")
@@ -39,9 +41,11 @@ data class FpsConfig(
             require(lane in LANE_EVERY || lane == LANE_EVERY_SPEED) { "lane_every $lane" }
             val smooth = str("lane_smooth") ?: "v1"
             require(smooth in LANE_SMOOTH) { "lane_smooth $smooth" }
-            return FpsConfig(sched, every, backend, lane, smooth)
+            val log = str("lane_log") ?: "off"
+            require(log == "on" || log == "off") { "lane_log $log" }
+            return FpsConfig(sched, every, backend, lane, smooth, log == "on" || smooth == "v2")
         }
 
-        val KEYS = listOf("det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth")
+        val KEYS = listOf("det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log")
     }
 }

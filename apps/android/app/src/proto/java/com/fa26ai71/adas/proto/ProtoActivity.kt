@@ -757,7 +757,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 .put("detector", modelSha)
                 .put("lane", LaneVariants.ALL[headless?.laneModel ?: PROTO_LANE_DEFAULT]?.asset?.expectedSha256 ?: "")
                 .put("depth_ttc_sources", depthParams?.sources ?: JSONObject.NULL))
-        runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings)
+        runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = headless?.fps?.laneLog == true)
         // Video stream-to-PC uses CSV GPS only — never phone LocationManager / IMU.
         val skipPhoneSensors = m == Mode.PC_STREAM || (m == Mode.STREAM && streamSourceIsVideo)
         if (!skipPhoneSensors) startSensors()
@@ -1275,7 +1275,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         PerfStages.record("lane_queue", (System.nanoTime() - tSubmit) / 1e6)
                         try {
                             profile?.let { pipe.updateLaneCameraProfile(it) }
-                            pipe.produceLane(copy, tNs)
+                            pipe.produceLane(copy, tNs, videoMs)
                         } catch (t: Throwable) {
                             Log.e("AdasProto", "produceLane", t)
                         } finally {
@@ -1343,6 +1343,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 ).joinToString(","),
             )
             runLogger?.let { lg ->
+                lg.laneRow(out.laneSeq) { LanesCsv.row(out.laneSeq, out.laneVideoMs, bitmap.width, bitmap.height, out.lanes) }
                 val stageTtc = runConfig.ttc != "app"
                 lg.trackRows(out.tracks.mapIndexed { i, tr ->
                     TracksCsv.row(tNs, frameId.get(), videoMs, tr, out.depth.getOrNull(i), out.ttcS, tr.id == out.lead?.id, stageTtc)
