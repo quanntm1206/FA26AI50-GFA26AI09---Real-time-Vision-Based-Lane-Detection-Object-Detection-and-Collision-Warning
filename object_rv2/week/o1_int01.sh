@@ -27,7 +27,7 @@ run() {  # tag fps frames extra...
   ls -d "$GEODEPTH_OUTPUTS"/*_"$tag" >/dev/null 2>&1 && { echo "SKIP $tag" | tee -a "$LOG"; return 0; }
   echo "[$(date +%T)] run $tag $* | before $(st)" | tee -a "$LOG"
   $PY scripts/run_parallel.py --video "$CLIP" --camera "$CAM" --source-fps "$fps" --profile v22_pkg10 --tag "$tag" --max-frames "$n" \
-      --det-engine "$ENG" --mask-engine "$MENG" "$@" 2>&1 | tail -2 | tee -a "$LOG"
+      --det-engine "$ENG" --mask-engine "$MENG" "$@" > "$OUT/run_$tag.log" 2>&1; echo "exit $? $tag (full log $OUT/run_$tag.log)" | tee -a "$LOG"; tail -3 "$OUT/run_$tag.log"
   echo "[$(date +%T)] end $tag | after $(st)" | tee -a "$LOG"
 }
 B="--gmc-prefetch --worker-processes"
