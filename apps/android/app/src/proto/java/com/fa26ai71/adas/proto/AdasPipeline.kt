@@ -42,6 +42,8 @@ data class PipelineOutput(
     val depth: List<DepthTrack> = emptyList(),
     /** False: detector skipped on this frame (app_fps_protocol_v1 amendment 1); tracks are SimpleTracker predictions. */
     val detRan: Boolean = true,
+    /** HUD-only lanes (amendment 2): interpolated between lane results when lane_smooth=v2, else equal to [lanes]. */
+    val hudLanes: List<List<Pair<Float, Float>>> = emptyList(),
 )
 
 /** One lane result: everything lane-derived comes from the same source frame [srcTNs]. */
@@ -103,7 +105,10 @@ class AdasPipeline(
     private var activeLaneModel: String = "none"
     private var lastLanes: List<List<Pair<Float, Float>>> = emptyList()
     /** amendment 1d: frame-to-frame smoothing of the row-anchor student lanes (live only; the bench calls the runtimes directly) */
-    private val studentLaneSmoother = com.fa26ai71.adas.marking.LaneSmoother()
+    @Volatile private var studentLaneSmoother = com.fa26ai71.adas.marking.LaneSmoother()
+    /** amendment 2 (lane_smooth=v2): LaneSmoother hold + length smoothing, and HUD-only interpolation between lane results */
+    @Volatile private var laneSmoothV2 = false
+    private val hudInterp = com.fa26ai71.adas.marking.LaneInterpolator()
     private var laneProduceCount = 0L
     private var lastMarking: MarkingFrame? = null
     private var lastMarkMs = 0.0
@@ -128,6 +133,16 @@ class AdasPipeline(
     fun setDepthTtc(stage: DepthTtcStage?) { depthStage = stage; stage?.reset() }
 
     fun setAdverse(v: Boolean) { adverse = v }
+    /** lane_smooth: true = v2 (hold 400 ms, length grows at 0.3 per result, HUD interpolation), false = v1 */
+    fun setLaneSmooth(v2: Boolean) {
+        laneSmoothV2 = v2
+        studentLaneSmoother = if (v2) {
+            com.fa26ai71.adas.marking.LaneSmoother(holdMs = 400L, growRate = 0.3f)
+        } else {
+            com.fa26ai71.adas.marking.LaneSmoother()
+        }
+        hudInterp.reset()
+    }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
     fun setDemoSpeed(enabled: Boolean, kmh: Double) {
@@ -216,6 +231,7 @@ class AdasPipeline(
             setSimSpeed(demoSpeedKmh, tNs)
         }
         val t0 = System.nanoTime()
+        val tMs = tNs / 1_000_000L
         val tS = videoMs?.let { it / 1000.0 } ?: (tNs / 1e9)
         val frameDtS = if (prevFrameS.isNaN()) 0.0 else (tS - prevFrameS).coerceIn(0.0, 1.0)
         prevFrameS = tS
@@ -276,7 +292,10 @@ class AdasPipeline(
                 laneSrcTNs = snap.srcTNs
                 val fresh = snap.seq != lastConsumedSeq
                 lastConsumedSeq = snap.seq
-                if (fresh) laneMs = snap.laneMs
+                if (fresh) {
+                    laneMs = snap.laneMs
+                    hudInterp.push(lanes, tMs)
+                }
                 // events fire once per lane result; later frames keep the held state only
                 laneEvents = snap.events?.let { if (fresh) it else it.copy(events = emptyList()) }
                 laneEventsMs = if (fresh) snap.eventsMs else 0.0
@@ -286,8 +305,9 @@ class AdasPipeline(
                 marking = null
             }
         } else if (runLane) {
-            val r = runLaneModel(bitmap)
+            val r = runLaneModel(bitmap, tMs)
             lanes = r.first
+            hudInterp.push(lanes, tMs)
             laneMs = r.second
             markMs = r.third
             lastLaneTNs = tNs
@@ -417,11 +437,12 @@ class AdasPipeline(
             laneSrcTNs = laneSrcTNs,
             depth = depth,
             detRan = runDet,
+            hudLanes = if (laneSmoothV2) hudInterp.at(tMs) else lanes,
         )
     }
 
     /** Lane model + marking (every 3rd lane result) on [bitmap]; returns lanes, lane ms, marking ms. */
-    private fun runLaneModel(bitmap: Bitmap): Triple<List<List<Pair<Float, Float>>>, Double, Double> {
+    private fun runLaneModel(bitmap: Bitmap, tMs: Long): Triple<List<List<Pair<Float, Float>>>, Double, Double> {
         val crop = CropSpec(bitmap.width, bitmap.height, cropTopFraction)
         val rect = Rect(0, crop.top, bitmap.width, crop.bottom)
         val useClr = preferClrnet && clrnetRuntime != null
@@ -449,7 +470,7 @@ class AdasPipeline(
             // lanes are image pixels = crop origin + CULane 1640x590 scaled to the crop
             lanes = com.fa26ai71.adas.marking.LaneCleaner.cleanImage(lanes, rect.width() / 1640.0, rect.height() / 590.0,
                 rect.left.toDouble(), rect.top.toDouble())
-            lanes = studentLaneSmoother.smooth(lanes)
+            lanes = studentLaneSmoother.smooth(lanes, tMs)
         }
         val laneMs = (System.nanoTime() - lt0) / 1e6
         clrnetRuntime?.takeIf { activeLaneModel == "CLRNet" || activeLaneModel == "UFLDv2s" }?.let {
@@ -487,7 +508,7 @@ class AdasPipeline(
      */
     fun produceLane(bitmap: Bitmap, tNs: Long) {
         val gen = generation
-        val (lanes, laneMs, markMs) = runLaneModel(bitmap)
+        val (lanes, laneMs, markMs) = runLaneModel(bitmap, tNs / 1_000_000L)
         var events: FrameLaneEvents? = null
         var eventsMs = 0.0
         val eng = laneEventEngine
@@ -527,6 +548,7 @@ class AdasPipeline(
         rangeHist.clear()
         lastLanes = emptyList()
         studentLaneSmoother.reset()
+        hudInterp.reset()
         simActive = false
         simSpeedMps = null
         vtVoter?.reset()

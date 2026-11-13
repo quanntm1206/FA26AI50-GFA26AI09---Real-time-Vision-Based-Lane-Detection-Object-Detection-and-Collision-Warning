@@ -1358,7 +1358,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 srcW = bitmap.width,
                 srcH = bitmap.height,
                 tracks = out.tracks,
-                lanes = out.lanes,
+                lanes = if (headless?.fps?.laneSmooth == "v2") out.hudLanes else out.lanes,
                 leadId = out.lead?.id,
                 leadHeld = out.leadHeld,
                 state = out.assessment.state,
@@ -1679,7 +1679,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun applyDepthTtc() {
         val pipe = pipeline ?: return
         val rc = runConfig
-        headless?.fps?.let { pipe.detMode = it.detSchedule; pipe.detEvery = it.detEvery }
+        headless?.fps?.let { pipe.detMode = it.detSchedule; pipe.detEvery = it.detEvery; pipe.setLaneSmooth(it.laneSmooth == "v2") }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })

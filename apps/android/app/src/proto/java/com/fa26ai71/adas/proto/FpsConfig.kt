@@ -12,12 +12,16 @@ data class FpsConfig(
     val detEvery: Int = 1,
     val gpuBackend: String = "auto",
     val laneEvery: Int = 0,
+    val laneSmooth: String = "v1",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
+        .put("lane_smooth", laneSmooth)
 
     companion object {
         val BACKENDS = setOf("auto", "opencl", "gl")
+        /** lane_smooth (amendment 2): v1 = LaneSmoother as in amendment 1d, v2 = hold + length smoothing + HUD interpolation */
+        val LANE_SMOOTH = setOf("v1", "v2")
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
@@ -33,9 +37,11 @@ data class FpsConfig(
             require(backend in BACKENDS) { "gpu_backend $backend" }
             val lane = if (str("lane_every") == "speed") LANE_EVERY_SPEED else int("lane_every") ?: 0
             require(lane in LANE_EVERY || lane == LANE_EVERY_SPEED) { "lane_every $lane" }
-            return FpsConfig(sched, every, backend, lane)
+            val smooth = str("lane_smooth") ?: "v1"
+            require(smooth in LANE_SMOOTH) { "lane_smooth $smooth" }
+            return FpsConfig(sched, every, backend, lane, smooth)
         }
 
-        val KEYS = listOf("det_schedule", "det_every", "gpu_backend", "lane_every")
+        val KEYS = listOf("det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth")
     }
 }
