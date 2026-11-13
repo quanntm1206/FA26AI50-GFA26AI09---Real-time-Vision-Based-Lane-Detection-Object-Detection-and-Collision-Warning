@@ -1,0 +1,42 @@
+{
+ "schema": "object-week-protocol-v1",
+ "date": "2026-11-12",
+ "registered_before": "any O1 / O2 / O3 number of this week (git log of this file precedes E:/week_runs/results/O*.json)",
+ "context": "week plan 13-20/11 (user away, plan approved by the user; coordinated by the App session). Jobs run by the week autopilot (branch tooling/feat-week-autopilot) from E:/week_runs/queue/object.json; one GPU job at a time.",
+ "rules": ["no BDD100K test, no CULane test, no sealed / embargo sets", "gates fixed here, never relaxed after a result",
+           "one variable per experiment versus its reference", "seed 17 first; seeds 29 / 43 only after O2_s17 passes",
+           "Ultralytics keeps best.pt + last.pt only", "negative results are reported"],
+ "O1": {
+  "question": "Does INT-01 config D pass on the PC (RTX 5060 Ti) with S1 (--gmc-prefetch) + --worker-processes, measured as on 2026-10-16?",
+  "prior": "pc_procs_abab_gate_v2.json (2026-10-16): arm B 2/3 PASS (29.37 / 29.84 / 29.80 fps, dropped 38 / 10 / 12); the failed run was the first (cold start). Arm A (TRT only) 0/3. The 29.2 fps quoted in the object report = 3 older TRT-only runs.",
+  "config": "A73 LaneTeach_20261004_084053 1080p, --source-fps 30, 1800 frames, profile v22_pkg10, TRT det engine yolov8s_v1.engine + mask seg_ft960/best.engine (sha256 logged), depth every 3, stale 300 ms; runtime = this branch (HANDOFF_ROOT), geodepth = wt_khang_proto 46034a1, venv ~/adas_exp/.venv",
+  "design": "equivalence (queue-all --source-fps 0, 300 frames, arm A flags vs arm B flags); then 1 warm-up run of arm B (declared here, discarded) and A,B,A,B,A,B with 20 s pauses and GPU/CPU state logged before/after every run",
+  "gate": "pass = all 3 measured arm-B runs meet gates.checks int_01 thresholds (>= 29.5 fps, <= 1 % dropped, e2e p95 <= 66 ms, VRAM, lane on CUDA EP; status PROVISIONAL on the PC by design) AND int_02 PASS, AND parity: 0 of 300 frames differ in track_frames and lane_frames between arm A and arm B",
+  "not_in_scope": "the FINAL INT-01 machine is the RTX 4060 laptop (unreachable); a PC pass stays PROVISIONAL. Further levers (TRT FP16 heads, batched det+mask, async decode) are a follow-up only if O1 fails.",
+  "scripts": "object_rv2/week/o1_int01.sh, object_rv2/week/o1_gate.py"
+ },
+ "O2": {
+  "question": "Can yolo11n D-b reach G1 at the phone input 448x800 after fine-tuning at imgsz 800 for 30 epochs (app T15: detector latency about -30 % vs 544x960)?",
+  "amendment_of": "docs/reports/app/app_fps_protocol_v1.json detector_finetune_recipe (branch app/exp-test-20261110)",
+  "amendment": "that protocol said: run 30 epochs only if the 10-epoch pilot reaches >= 0.560 at 448x800. The pilot reached 0.5427 (best = last, D:/FA26AI71_d4/out/E5_ft800/D-b_ft800_e10/result.json), below D-b without fine-tuning at 448x800 (0.544, phone_fps_v1). The 30-epoch run is executed anyway because the week plan approved by the user lists it (O2); the stop rule is overridden here, openly, before the run. Expected outcome: likely below G1 (pilot curve still rising +0.003..0.006 per epoch at epoch 10, in-train val 0.548).",
+  "recipe": "object_rv2/e5/e5.py RECIPE with imgsz 800 (instead of 960), epochs 30, init D-b best.pt (sha b2c23cfd...e9e), data = BDD RFS list (as D-b), classes 7, workers 2, seeds 17 / 29 / 43",
+  "primary_checkpoint": "last.pt (fixed length, no selection on val); best.pt reported",
+  "G1": "BDD val mAP50 (7 classes) of last.pt with e5.val_hw at 448x800 on all 10,000 val images >= 0.5673",
+  "parity_PC": {"A": "|mAP50 TFLite fp16 448x800 (PC LiteRT CPU) - mAP50 last.pt| <= 0.01, both e5.val_hw on the first 2,000 sorted val images",
+                "C": "P and R at conf 0.30 (IoU >= 0.5, same class, greedy by conf, 7 classes pooled) on the first 300 sorted val images: |TFLite - last.pt| <= 0.02 each",
+                "note": "phone-vs-PC parity (A/C/D of phone_bench_protocol_v1) is done on the A73 by the App session afterwards"},
+  "gate": "per seed: G1 and A and C. O2 is accepted only if seeds 17, 29 and 43 all pass (as the E5 winner rule); mean +- sd reported",
+  "export": "Ultralytics 8.4.82 export venv, format tflite, half=True, imgsz [448, 800], float IO",
+  "scripts": "object_rv2/week/week_object.py, object_rv2/week/run_week_object.sh"
+ },
+ "O3": {
+  "question": "Does pedestrian-image oversampling close the E5 pedestrian gap (D-b 0.6235 at 544x960 vs D1 0.6910) without losing G1?",
+  "design": "two fine-tunes of D-b best.pt at imgsz 960 (E5 RECIPE, 10 epochs, seed 17): O3 = BDD RFS list + 1 extra copy of every line whose image has >= 1 pedestrian box (22,076 of 69,863 train images have one); O3c = control, plain RFS list. The only difference between O3 and O3c is the oversampling.",
+  "independent_of_O2": "built on D-b at 960 / scored at 544x960 (the current phone candidate), not on the O2 448x800 model",
+  "primary_checkpoint": "last.pt",
+  "gate": "O3: BDD val AP50 pedestrian (e5.val_hw 544x960, 10,000 images) >= 0.691028 - 0.03 = 0.661028 (d1_sanity.json) AND mAP50 7 classes >= 0.5673",
+  "attribution": "O3 - O3c per class (report only, 1 seed -> weak evidence)",
+  "safety_note": "reported with rider / bicycle / motorcycle AP so a pedestrian gain bought by other VRU classes is visible"
+ },
+ "priorities": {"O1": 10, "O2_s17": 30, "O2_s29": 40, "O2_s43": 41, "O3": 60, "O3c": 61}
+}
