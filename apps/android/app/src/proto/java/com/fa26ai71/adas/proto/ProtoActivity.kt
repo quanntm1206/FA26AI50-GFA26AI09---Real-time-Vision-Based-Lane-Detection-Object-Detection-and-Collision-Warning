@@ -147,6 +147,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
 
     private var headless: HeadlessStream? = null
 
+    /** Amendment 3 (F13): interactive runs (headless == null) use [AppDefaults]; headless runs keep their explicit extras. */
+    private val laneModelId: String get() = headless?.laneModel ?: AppDefaults.LANE_MODEL
+    private val thermalPolicyId: String get() = headless?.thermalPolicy ?: AppDefaults.THERMAL_POLICY
+    private val fpsConfig: FpsConfig get() = headless?.fps ?: AppDefaults.interactiveFps()
+
     companion object {
         /** Prototype default detector (branch app/feat-phone-proto-20261110): E5 yolo11n D-b 544x960 fp16, LiteRT GPU tuned —
          *  the configuration chosen by phone_fps_protocol_v1 (passes G1 and phone/PC parity). "544x960_fp16_dd" = run D-d. */
@@ -452,7 +457,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         val tClr = SystemClock.elapsedRealtime()
                         val h = headless
                         clrnetRuntime = LaneVariants.open(
-                            assets, filesDir, h?.laneModel ?: PROTO_LANE_DEFAULT, h?.laneThreads ?: LANE_THREADS_DEFAULT, h?.laneSpin ?: true,
+                            assets, filesDir, laneModelId, h?.laneThreads ?: LANE_THREADS_DEFAULT, h?.laneSpin ?: true,
                             onFail = { Log.w("AdasProto", "loadModels: CLRNet unavailable $it") }, nativeLibDir = applicationInfo.nativeLibraryDir,
                         )
                         if (clrnetRuntime != null) {
@@ -755,7 +760,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("battery_temp_start_c", batteryTempC.toDouble()).put("battery_pct_start", batteryPct)
             .put("model_sha256", JSONObject()
                 .put("detector", modelSha)
-                .put("lane", LaneVariants.ALL[headless?.laneModel ?: PROTO_LANE_DEFAULT]?.asset?.expectedSha256 ?: "")
+                .put("lane", LaneVariants.ALL[laneModelId]?.asset?.expectedSha256 ?: "")
                 .put("depth_ttc_sources", depthParams?.sources ?: JSONObject.NULL))
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = headless?.fps?.laneLog == true)
         // Video stream-to-PC uses CSV GPS only — never phone LocationManager / IMU.
@@ -1359,7 +1364,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 srcW = bitmap.width,
                 srcH = bitmap.height,
                 tracks = out.tracks,
-                lanes = if (headless?.fps?.laneSmooth == "v2") out.hudLanes else out.lanes,
+                lanes = if (fpsConfig.laneSmooth == "v2") out.hudLanes else out.lanes,
                 leadId = out.lead?.id,
                 leadHeld = out.leadHeld,
                 state = out.assessment.state,
@@ -1436,7 +1441,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }
         val prev = lastDecision
         // app = ThermalPolicy.APP_DEFAULT_VERSION; app_v1 = previous policy; uncapped keeps the v1 SEVERE pause (phone_lane_fps_protocol_v1 semantics)
-        val policyVersion = when (val p = headless?.thermalPolicy) {
+        // interactive runs (headless == null): AppDefaults.THERMAL_POLICY (app_v9, amendment 3)
+        val policyVersion = when (val p = thermalPolicyId) {
             "app_v1", "uncapped" -> 1
             "app_v2", "app_v3", "app_v4", "app_v5", "app_v6", "app_v7", "app_v8", "app_v9" -> p.removePrefix("app_v").toInt()
             else -> ThermalPolicy.APP_DEFAULT_VERSION
@@ -1454,7 +1460,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             lastDecision = ThermalDecision(ThermalAction.RUN, 0.0, lastDecision.laneEveryNth.coerceAtMost(3), "uncapped_${lastDecision.reason}")
         }
         // app_fps_protocol_v1 amendment 1: fixed lane spacing (lane_every) replaces the policy's spacing; STOP / pause unchanged
-        val laneEvery = headless?.fps?.laneEvery ?: 0
+        val laneEvery = fpsConfig.laneEvery
         if (laneEvery > 0 && lastDecision.action == ThermalAction.RUN) lastDecision = lastDecision.copy(laneEveryNth = laneEvery)
         // amendment 1g (F13): lane every ~3 m of travel from the fused ego speed; the policy's spacing still wins when larger
         if (laneEvery == FpsConfig.LANE_EVERY_SPEED && lastDecision.action == ThermalAction.RUN) {
@@ -1680,7 +1686,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun applyDepthTtc() {
         val pipe = pipeline ?: return
         val rc = runConfig
-        headless?.fps?.let { pipe.detMode = it.detSchedule; pipe.detEvery = it.detEvery; pipe.setLaneSmooth(it.laneSmooth == "v2") }
+        fpsConfig.let { pipe.detMode = it.detSchedule; pipe.detEvery = it.detEvery; pipe.setLaneSmooth(it.laneSmooth == "v2") }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })
