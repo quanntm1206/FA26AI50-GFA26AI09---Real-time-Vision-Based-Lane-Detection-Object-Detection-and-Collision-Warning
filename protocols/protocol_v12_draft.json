@@ -1,0 +1,212 @@
+{
+ "status": "DRAFT: not locked, no TEST_OPENED file; nuScenes val / KITTI Object val / B1-eval were NOT read for any value below",
+ "branch": "exp/v12-ladder",
+ "code_commit_when_generated": "fcfa45297cf46c4113d1e86073b1c6f72b45c400",
+ "selection_run": "outputs/20261114T045217Z_v12_select",
+ "data": {
+  "object_train_split": "protocols/split_3dop/train.txt",
+  "object_train_split_sha256": "b6417a1d9b18c8fdb085128e633d28ff321b7674a6d1b3841b8f43d865b281cb",
+  "gt": {
+   "primary": "z_near (nearest face, outputs/20261112T141711Z_v11_gt_A1/objects.csv)",
+   "secondary": "df_exact (same file)"
+  },
+  "objects_csv_sha256": "de938c2a7ac3dab15867016dacc3a885a42aeba2b753b798a3a868feb3c0845a",
+  "tracking_dev_sequences": [
+   "0000",
+   "0001",
+   "0002",
+   "0003",
+   "0005",
+   "0006",
+   "0007",
+   "0008"
+  ],
+  "cached_detections": {
+   "model": "D1 YOLOv8s ONNX",
+   "class_map": {
+    "car": "Car",
+    "truck": "Truck",
+    "bus": "Truck",
+    "pedestrian": "Pedestrian",
+    "rider": "Cyclist",
+    "motorcycle": "Cyclist",
+    "bicycle": "Cyclist"
+   },
+   "sha256": {
+    "object_det.csv": "e849923408f9359d4bb5fdbe9869d2198e8468754932d8995c7ec77e93be7a99",
+    "tracking_det.csv": "73b0f56834e2a5b94973892d6faced36695f9b9a5f23553285064d07cd4dd440"
+   }
+  },
+  "cached_lanes": {
+   "model": "CLRNet-R18 ONNX",
+   "sha256": {
+    "object_lane.jsonl": "9400938700ae99bda6d3beddaaf957f0a72e07947d1fdc7716eb0e95a2a2b70d",
+    "tracking_lane.jsonl": "7c4e3a51f689f627624526fa8b029118d7fe1038515efe150159a76bb0051d75"
+   }
+  },
+  "cached_klt": {
+   "sha256": {
+    "tracking_klt.csv": "11954fff052099728566f695269c89cc27fa21e53e2b32e76645bdb57177caf6"
+   }
+  }
+ },
+ "models": {
+  "d1_onnx": {
+   "path": "D:\\adas\\Pipeline-material\\models\\object\\d1_rfs_960.onnx",
+   "sha256": "c8572071ccf1db29f4fac9289880b935651f9b3232686660de626a5490170833"
+  },
+  "clrnet_r18_onnx": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\07_KHANG_PIPELINE_HANDOFF\\models\\lane_onnx\\clrnet-r18.onnx",
+   "sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4"
+  },
+  "l2": {
+   "seeds": [
+    17,
+    29,
+    41
+   ],
+   "checkpoints": {
+    "s17": {
+     "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17.pt",
+     "sha256": "d7ff111da36809c3abad619729dc6e1b93f1479273b2a2725c2b6b398031b73b"
+    },
+    "s29": {
+     "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s29.pt",
+     "sha256": "4506422fa92429a61e3e9fa25add44f1940c7781f48e37819a2524677edc5e70"
+    },
+    "s41": {
+     "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s41.pt",
+     "sha256": "68d439c9ff2365d2eda4438472e51b96376302ef654b4d22c624389acea58cca"
+    }
+   },
+   "onnx": {
+    "fp32": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_fp32.onnx",
+    "int8": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_int8.onnx",
+    "fp32_sha256": "e520bb515aee58bc44ee7ca1a01b42738573d2d6a24c3a658dfa1b10b7feb566",
+    "int8_sha256": "28db26511be18698f4dd2abf4fc49192f6af09d523f180c0a2cb1545a4b3498c",
+    "fp32_mb": 10.64,
+    "int8_mb": 3.49
+   },
+   "selected_config": "L2-aug",
+   "base_rung": "D4"
+  }
+ },
+ "ladder_params": {
+  "path": "outputs/20261114T043846Z_v12_select_depth/ladder_params.json",
+  "sha256": "4c6803a07aef13e9a6fb25904e8120e850e8eeea1d267a6c06b4320232c7d428"
+ },
+ "rungs": {
+  "D0": "textbook heights (config prior_fixed_h), Z = fy*H/h",
+  "D1": "V2-M near-face height prior fitted on KITTI train (ladder_params.H1)",
+  "D2": "FUc: D1 + ground cue (cy horizon, label-free camera offset), inverse-variance log fusion",
+  "D3": {
+   "desc": "D2 with the lane vanishing-point horizon; NOT kept by KITTI selection",
+   "gate": {
+    "name": "raw_band25_65",
+    "bias_correct": false,
+    "vp_lo": 0.25,
+    "vp_hi": 0.65,
+    "min_quality": 0.2
+   },
+   "temporal_window_frames": 15,
+   "max_age_frames": 15,
+   "fallback": "cy; frame fallback rate (Object train) 0.5221"
+  },
+  "D4": {
+   "config": {
+    "margin_px": 2.0,
+    "infl_h": 1.0,
+    "use_width": true,
+    "infl_w": 3.0,
+    "recal": true
+   },
+   "horizon_source": "cy"
+  },
+  "D5": {
+   "desc": "HybridEKF on ln Z with the D4 depth",
+   "kappa": 0.3,
+   "floor": 0.3,
+   "abs_rel_clean": 0.09529107255663234,
+   "abs_rel_all": 0.08703842764979693,
+   "ekf": {
+    "sigma_e": 1.5,
+    "sigma_a": 10.0
+   }
+  },
+  "L2": {
+   "selected": "L2-aug",
+   "base_rung": "D4",
+   "cv_robust_scores": {
+    "L2-norm": 0.0878182048201087,
+    "L2-aug": 0.06690515527884656,
+    "L2-aug-strong": 0.07633712526558441
+   }
+  },
+  "T3": {
+   "desc": "MultiCueEKF with the KLT scale cue",
+   "name": "T3_s4.0_f0.01_k1",
+   "constraint_satisfied": true,
+   "kind": "multi",
+   "cue": "klt",
+   "sigma_scale": 4.0,
+   "sigma_floor": 0.01,
+   "gaps": [
+    1
+   ]
+  },
+  "T4": {
+   "desc": "HybridEKF with D4 depth (configuration only)",
+   "name": "H_k1.0_f0.03",
+   "kappa": 1.0,
+   "floor": 0.03
+  }
+ },
+ "acceptance_rule": "plan: KITTI delta CI < 0 AND nuScenes delta CI upper bound < +0.005 AbsRel / +5 MiD; applied later, once, in the locked run",
+ "bootstrap": {
+  "unit": "KITTI: dHash cluster (Object) / GT track (Tracking); nuScenes: scene",
+  "seed": 17,
+  "n": 2000
+ },
+ "latency_ms_cpu_1thread": {
+  "l2_head_int8": {
+   "mean_ms": 0.8018673334057288,
+   "median_ms": 0.7771999989927281,
+   "p95_ms": 0.9599200038792333,
+   "n_warm": 50,
+   "n_run": 300,
+   "threads": 1
+  },
+  "l2_head_fp32": {
+   "mean_ms": 1.3973690001148498,
+   "median_ms": 1.3702000032935757,
+   "p95_ms": 1.702150002165581,
+   "n_warm": 50,
+   "n_run": 300,
+   "threads": 1
+  },
+  "klt_per_object": {
+   "mean": 1.9361767500231508,
+   "median": 1.7372500042256434,
+   "p95": 3.829384999698957,
+   "n": 400,
+   "note": "one KLT scale (gap 1), images already in memory, OpenCV 1 thread"
+  },
+  "ladder_D0_D4_per_object": {
+   "batch_amortised_ms": 0.006997795919270008,
+   "single_row_pandas_call_ms": 2.0140204999916023,
+   "note": "numpy / pandas implementation; a phone port is plain floats (cf. dtt.v6.fuc_one)"
+  },
+  "D5_step": {
+   "ms": 0.033396999999240506
+  },
+  "D3_vp_per_frame": {
+   "ms": 0.16894466665689833,
+   "note": "line fits + intersection only; CLRNet itself already runs for the lane module"
+  }
+ },
+ "gpu": {
+  "l2_cv_seconds": 800.1,
+  "l2_final_seconds": 219.1,
+  "max_vram_gb": 0.49
+ }
+}
