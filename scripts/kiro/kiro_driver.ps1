@@ -65,8 +65,18 @@ try {
             Push-Location $Repo
             try {
                 & kiro-cli chat --no-interactive --trust-workspace --trust-tools=fs_read,fs_write,grep,glob --model $Model --effort $Effort $prompt *> "$log.kiro"
-                $out = & pwsh -NoProfile -Command $t.accept_cmd 2>&1 | Out-String
-                $code = $LASTEXITCODE
+                # review 2026-11-14: never run accept_cmd when Kiro touched a file outside the task's list (nothing is reverted or deleted)
+                $allowed = @($t.files | ForEach-Object { $_ -replace '\\', '/' })
+                $changed = @(git -C $Repo status --porcelain --untracked-files=all | ForEach-Object { ($_.Substring(3) -replace '"', '') -replace '\\', '/' })
+                $outside = @($changed | Where-Object { $_ -notin $allowed })
+                if ($outside.Count) {
+                    $out = "files changed outside the task list: $($outside -join ', ')"
+                    $code = 9
+                    $tries = $MaxTries
+                } else {
+                    $out = & pwsh -NoProfile -Command $t.accept_cmd 2>&1 | Out-String
+                    $code = $LASTEXITCODE
+                }
             } finally { Pop-Location }
             Set-Content $log $out
             if ($code -eq 0) { $ok = $true; break }
