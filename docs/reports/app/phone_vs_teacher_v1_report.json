@@ -1,0 +1,4138 @@
+{
+ "params": {
+  "eval_root": "E:/week_runs/eval",
+  "protocol": "docs/reports/app/phone_vs_teacher_v1.json",
+  "default_variant": "F0L",
+  "student_variant": "F12L",
+  "bootstrap_n": 2000,
+  "bootstrap_seed": 17,
+  "segment_ms": 60000,
+  "rho_min": 0.5,
+  "object_margin": 0.02,
+  "lane_margin": 0.05,
+  "range_ratio": 1.1,
+  "min_cell_n": 30,
+  "parity_sources": [
+   "docs/reports/app/app_fps_v1.json",
+   "docs/reports/app/app_test_v1.json",
+   "docs/reports/app/group_d_v1.json",
+   "docs/reports/app/depth_ttc_parity_v1.json"
+  ],
+  "out_png_name": "phone_vs_teacher_v1.png",
+  "png": true
+ },
+ "protocol": {
+  "source": "docs/reports/app/phone_vs_teacher_v1.json",
+  "registered_utc": "2026-11-14",
+  "status": "registered before any phone-vs-teacher number is computed (user plan approved 2026-11-14)",
+  "caveat": "fidelity = agreement with the teacher, not correctness: the A73 clip has no labels; the teacher's own error is measured on labeled sets (layer A) and fidelity is reported as descriptive only when it does not track accuracy there",
+  "teachers": {
+   "object": {
+    "model": "D1 detector, 7 classes, imgsz 960",
+    "sha256": "f5d7772fcc0bdfa5478bab06559321322dd8b6ed3ffb192b44b8586499178f89",
+    "labeled": "BDD100K val 7 classes mAP50 0.6303 / mAP50-95 0.3797",
+    "source": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/d1_sanity.json"
+   },
+   "lane": {
+    "model": "CLRNet-R18 onnx (clrnet-r18.onnx)",
+    "labeled": "CULane test F1 79.14 +- 0.23 (3 seeds, reported earlier; test set not used here)",
+    "scorer": "scripts/phone/score_g3_frame.py"
+   },
+   "range": {
+    "model": "FUc range on teacher boxes",
+    "labeled": "KITTI Tracking replay AbsRel 0.0792 (docs/reports/app/kitti_replay_v1.json range=fuc)",
+    "note": "FUc failed the FCW-recall guard in app_test_v1; used as a range teacher only"
+   }
+  },
+  "phone_models": {
+   "object": "yolo11n E5 D-b 544x960 fp16 TFLite (app default)",
+   "lane": "clrnet800_rfs (app default) and UFLDv2 student 800x320 QDQ on HTP (F12L / F13 / F12S)",
+   "range": "range=app (default), V2-M (opt-in)"
+  },
+  "statistics": "bootstrap 2000, seed 17, resampling sequences (KITTI) or 60 s segments (A73 clip) or images (BDD / CULane); 95% percentile CI",
+  "fidelity_validity": "on each labeled set compute Spearman between per-segment fidelity-vs-teacher and accuracy-vs-GT of the phone model; rho < 0.5 -> that part's fidelity is reported as descriptive only, no gate",
+  "gates": {
+   "object": "fidelity mAP50 vs teacher of a candidate >= that of the app default - 0.02 (A73 and BDD val)",
+   "lane": "amendment_3 of app_fps_protocol_v1 (G3_frame vs F0L - 0.05)",
+   "range": "AbsRel vs teacher of a candidate <= that of the app default x 1.10"
+  },
+  "error_split": {
+   "capacity": "phone replica vs teacher, both vs GT (layer A)",
+   "quantization_runtime": "phone vs PC replica (parity A/C/D, lane G1 tolerant, F0L G3_frame)",
+   "a73_domain": "fidelity on A73 (layer B) minus fidelity on the labeled set (layer A), same metric",
+   "per_class_distance": "breakdown tables of A and B",
+   "fine_tune_rule": "largest gap names the action: capacity -> distill / larger model; quantization -> fp16 / QAT; domain -> fine-tune on A73 with teacher pseudo-labels plus a small hand-reviewed set; class/distance -> oversampling"
+  }
+ },
+ "layer_a": {
+  "object": {
+   "teacher_vs_gt": {
+    "label": "teacher vs GT (accuracy)",
+    "mAP50": {
+     "value": 0.6073345077402426,
+     "ci95": [
+      0.5943080484071444,
+      0.6220142762803319
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+     ]
+    },
+    "P_all": {
+     "value": 0.8247167733626981,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+     ]
+    },
+    "R_all": {
+     "value": 0.7143261287767342,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+     ]
+    },
+    "images_used": {
+     "value": 10000.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+     ]
+    },
+    "AP50": {
+     "pedestrian": {
+      "value": 0.6895701625617799,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "rider": {
+      "value": 0.48694214155540083,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "car": {
+      "value": 0.8268396584876789,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "truck": {
+      "value": 0.619248305996747,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "bus": {
+      "value": 0.612515420487062,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "motorcycle": {
+      "value": 0.4795451624738709,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "bicycle": {
+      "value": 0.5366807026191593,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     }
+    },
+    "n_gt": {
+     "pedestrian": {
+      "value": 13262.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "rider": {
+      "value": 649.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "car": {
+      "value": 102506.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "truck": {
+      "value": 4245.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "bus": {
+      "value": 1597.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "motorcycle": {
+      "value": 452.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "bicycle": {
+      "value": 1007.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     }
+    },
+    "height_recall": {
+     "<32": {
+      "value": 0.5455298636740228,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "32-96": {
+      "value": 0.803293485237484,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     ">96": {
+      "value": 0.9325431242170185,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     }
+    },
+    "height_n_gt": {
+     "<32": {
+      "value": 53108.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     "32-96": {
+      "value": 49856.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     },
+     ">96": {
+      "value": 20754.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json"
+      ]
+     }
+    }
+   },
+   "phone_vs_gt": {
+    "label": "phone replica vs GT (accuracy)",
+    "mAP50": {
+     "value": 0.5629393305938902,
+     "ci95": [
+      0.5498281854608966,
+      0.5777269268164535
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+     ]
+    },
+    "P_all": {
+     "value": 0.8524720893141946,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+     ]
+    },
+    "R_all": {
+     "value": 0.6566869816841526,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+     ]
+    },
+    "images_used": {
+     "value": 10000.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+     ]
+    },
+    "AP50": {
+     "pedestrian": {
+      "value": 0.6378482027712561,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "rider": {
+      "value": 0.44501629797530207,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "car": {
+      "value": 0.7972454295105036,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "truck": {
+      "value": 0.5742238606893963,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "bus": {
+      "value": 0.5599118875508121,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "motorcycle": {
+      "value": 0.44442689451195555,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "bicycle": {
+      "value": 0.48190274114800535,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     }
+    },
+    "n_gt": {
+     "pedestrian": {
+      "value": 13262.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "rider": {
+      "value": 649.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "car": {
+      "value": 102506.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "truck": {
+      "value": 4245.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "bus": {
+      "value": 1597.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "motorcycle": {
+      "value": 452.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "bicycle": {
+      "value": 1007.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     }
+    },
+    "height_recall": {
+     "<32": {
+      "value": 0.4446034495744521,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "32-96": {
+      "value": 0.769135109114249,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     ">96": {
+      "value": 0.9292666473932736,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     }
+    },
+    "height_n_gt": {
+     "<32": {
+      "value": 53108.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     "32-96": {
+      "value": 49856.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     },
+     ">96": {
+      "value": 20754.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+      ]
+     }
+    }
+   },
+   "phone_vs_teacher": {
+    "label": "phone replica vs teacher pseudo-GT, conf >= 0.5 (fidelity)",
+    "mAP50": {
+     "value": 0.8591852464836823,
+     "ci95": [
+      0.8467599934135478,
+      0.8728184169252238
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+     ]
+    },
+    "P_all": {
+     "value": 0.7575023084025854,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+     ]
+    },
+    "R_all": {
+     "value": 0.9633954307675884,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+     ]
+    },
+    "images_used": {
+     "value": 10000.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+     ]
+    },
+    "AP50": {
+     "pedestrian": {
+      "value": 0.9118488261798271,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "rider": {
+      "value": 0.8532524790737536,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "car": {
+      "value": 0.9725796910356472,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "truck": {
+      "value": 0.8621178255564059,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "bus": {
+      "value": 0.8590414047846001,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "motorcycle": {
+      "value": 0.7607913881660677,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "bicycle": {
+      "value": 0.7946651105894744,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     }
+    },
+    "n_gt": {
+     "pedestrian": {
+      "value": 6069.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "rider": {
+      "value": 305.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "car": {
+      "value": 64432.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "truck": {
+      "value": 2550.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "bus": {
+      "value": 990.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "motorcycle": {
+      "value": 195.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "bicycle": {
+      "value": 395.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     }
+    },
+    "height_recall": {
+     "<32": {
+      "value": 0.9386493171308743,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "32-96": {
+      "value": 0.9660224694530246,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     ">96": {
+      "value": 0.9818273854720324,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     }
+    },
+    "height_n_gt": {
+     "<32": {
+      "value": 18598.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     "32-96": {
+      "value": 36583.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     },
+     ">96": {
+      "value": 19755.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+      ]
+     }
+    }
+   }
+  },
+  "lane": {
+   "student_vs_teacher": {
+    "agree_rate": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "file not found: E:/week_runs/eval/lane_layer_a.json",
+     "sources": [
+      "E:/week_runs/eval/lane_layer_a.json"
+     ]
+    },
+    "left_rate": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "file not found: E:/week_runs/eval/lane_layer_a.json",
+     "sources": [
+      "E:/week_runs/eval/lane_layer_a.json"
+     ]
+    },
+    "right_rate": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "file not found: E:/week_runs/eval/lane_layer_a.json",
+     "sources": [
+      "E:/week_runs/eval/lane_layer_a.json"
+     ]
+    },
+    "n": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "file not found: E:/week_runs/eval/lane_layer_a.json",
+     "sources": [
+      "E:/week_runs/eval/lane_layer_a.json"
+     ]
+    }
+   }
+  },
+  "range": {
+   "app": {
+    "vs_gt": {
+     "abs_rel": {
+      "value": 0.09974527933654768,
+      "ci95": [
+       0.08777537632214011,
+       0.11119013246561688
+      ],
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "n": {
+      "value": 16064.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "bins": {
+      "0-15": {
+       "value": 0.11696669923094626,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 0.09215316984268494,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 0.08132783430531418,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 0.21011725900746392,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     },
+     "bin_n": {
+      "0-15": {
+       "value": 5258.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 6772.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 3761.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 273.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     }
+    },
+    "vs_fuc": {
+     "abs_rel": {
+      "value": 0.04994038189692006,
+      "ci95": [
+       0.04627822776888655,
+       0.052747151708427385
+      ],
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "n": {
+      "value": 40809.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "bins": {
+      "0-15": {
+       "value": 0.06672598580359428,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 0.05396315028182556,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 0.04111407809227284,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 0.04061025731564242,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     },
+     "bin_n": {
+      "0-15": {
+       "value": 8555.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 11409.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 9904.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 10941.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     }
+    }
+   },
+   "v2m": {
+    "vs_gt": {
+     "abs_rel": {
+      "value": 0.08957324603393865,
+      "ci95": [
+       0.08059201751811099,
+       0.10106192069253717
+      ],
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "n": {
+      "value": 16220.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "bins": {
+      "0-15": {
+       "value": 0.10651976552842385,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 0.08039086802509463,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 0.07518771698791518,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 0.17945816205900533,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     },
+     "bin_n": {
+      "0-15": {
+       "value": 5414.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 6772.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 3761.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 273.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     }
+    },
+    "vs_fuc": {
+     "abs_rel": {
+      "value": 0.030286624667324267,
+      "ci95": [
+       0.025391599141701398,
+       0.03484436345158343
+      ],
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "n": {
+      "value": 41404.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "bins": {
+      "0-15": {
+       "value": 0.05203104819383453,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 0.038073915789142876,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 0.022555960399952946,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 0.010982983984741077,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     },
+     "bin_n": {
+      "0-15": {
+       "value": 9149.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 11409.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 9904.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 10942.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     }
+    }
+   },
+   "fuc": {
+    "vs_gt": {
+     "abs_rel": {
+      "value": 0.07917982646380478,
+      "ci95": [
+       0.0690587249217141,
+       0.09411374752727886
+      ],
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "n": {
+      "value": 16220.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "bins": {
+      "0-15": {
+       "value": 0.09249097927953281,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 0.06837038352758143,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 0.07278443936247701,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 0.17144362539364608,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     },
+     "bin_n": {
+      "0-15": {
+       "value": 5414.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 6772.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 3761.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 273.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     }
+    },
+    "vs_fuc": {
+     "abs_rel": {
+      "value": 0.0,
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "n": {
+      "value": 41404.0,
+      "ci95": null,
+      "status": "measured",
+      "reason": null,
+      "sources": [
+       "E:/week_runs/eval/kitti_layer_a.json"
+      ]
+     },
+     "bins": {
+      "0-15": {
+       "value": 0.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 0.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 0.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 0.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     },
+     "bin_n": {
+      "0-15": {
+       "value": 9149.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "15-30": {
+       "value": 11409.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      "30-50": {
+       "value": 9904.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      },
+      ">50": {
+       "value": 10942.0,
+       "ci95": null,
+       "status": "measured",
+       "reason": null,
+       "sources": [
+        "E:/week_runs/eval/kitti_layer_a.json"
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "layer_b": {
+  "runs": [
+   {
+    "name": "mainF0L_r1",
+    "variant": "F0L",
+    "round": 1,
+    "dir": "E:/week_runs/eval/a73/mainF0L_r1",
+    "object_map50": {
+     "value": 0.3751212951705167,
+     "ci95": [
+      0.3335759581915578,
+      0.5698585952576757
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6167603474706183,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8393602225312935,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8373313343328336,
+     "ci95": [
+      0.7283039842086125,
+      0.9170188769901266
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/g3_frame.json"
+     ],
+     "n": 1334.0
+    },
+    "range_app": {
+     "value": 0.10059928737258127,
+     "ci95": [
+      0.08736283782547757,
+      0.11368103599030112
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1207 of boxes_matched = 1207)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF0L_r2",
+    "variant": "F0L",
+    "round": 2,
+    "dir": "E:/week_runs/eval/a73/mainF0L_r2",
+    "object_map50": {
+     "value": 0.5921857898656777,
+     "ci95": [
+      0.4757310403633,
+      0.6871439351879471
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6066081569437274,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8315640481245576,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8312173263629574,
+     "ci95": [
+      0.7220895952257859,
+      0.9135809135269178
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r2/g3_frame.json"
+     ],
+     "n": 1339.0
+    },
+    "range_app": {
+     "value": 0.10315755501529096,
+     "ci95": [
+      0.08868521312296618,
+      0.11884368719156234
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1175 of boxes_matched = 1175)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF0L_r3",
+    "variant": "F0L",
+    "round": 3,
+    "dir": "E:/week_runs/eval/a73/mainF0L_r3",
+    "object_map50": {
+     "value": 0.4776195308844372,
+     "ci95": [
+      0.34866611385340557,
+      0.6344604922734165
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6048347311297484,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8272604588394062,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8192868719611021,
+     "ci95": [
+      0.7052574782279439,
+      0.90704164362265
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r3/g3_frame.json"
+     ],
+     "n": 1234.0
+    },
+    "range_app": {
+     "value": 0.10129043551394652,
+     "ci95": [
+      0.0897264838265683,
+      0.11464203746865588
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1226 of boxes_matched = 1226)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF12L_r1",
+    "variant": "F12L",
+    "round": 1,
+    "dir": "E:/week_runs/eval/a73/mainF12L_r1",
+    "object_map50": {
+     "value": 0.4973418594568911,
+     "ci95": [
+      0.43829503124246827,
+      0.625207013581407
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6461967899511515,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.852670349907919,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8582574772431729,
+     "ci95": [
+      0.7883676532616687,
+      0.9210186034714356
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/g3_frame.json"
+     ],
+     "n": 4614.0
+    },
+    "range_app": {
+     "value": 0.10192298768517104,
+     "ci95": [
+      0.08916673693427495,
+      0.11457314953943336
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1852 of boxes_matched = 1852)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF12L_r2",
+    "variant": "F12L",
+    "round": 2,
+    "dir": "E:/week_runs/eval/a73/mainF12L_r2",
+    "object_map50": {
+     "value": 0.47539914707345393,
+     "ci95": [
+      0.41183920799193047,
+      0.5900266247929331
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r2/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6517950505402579,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r2/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8546617915904936,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r2/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8544832013695699,
+     "ci95": [
+      0.7877579742355023,
+      0.9171114348523374
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r2/g3_frame.json"
+     ],
+     "n": 4673.0
+    },
+    "range_app": {
+     "value": 0.10218000367152652,
+     "ci95": [
+      0.08941046796153188,
+      0.11539488667955544
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r2/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1870 of boxes_matched = 1870)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r2/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF12L_r3",
+    "variant": "F12L",
+    "round": 3,
+    "dir": "E:/week_runs/eval/a73/mainF12L_r3",
+    "object_map50": {
+     "value": 0.4029215131127004,
+     "ci95": [
+      0.3186011464047999,
+      0.488024979901822
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r3/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6448893572181243,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r3/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8456932289267619,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r3/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8540700126528891,
+     "ci95": [
+      0.7859149445721604,
+      0.9173451654511999
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r3/g3_frame.json"
+     ],
+     "n": 4742.0
+    },
+    "range_app": {
+     "value": 0.0993512068827603,
+     "ci95": [
+      0.0868697032766139,
+      0.11179948233460113
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r3/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1836 of boxes_matched = 1836)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r3/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF12S_r1",
+    "variant": "F12S",
+    "round": 1,
+    "dir": "E:/week_runs/eval/a73/mainF12S_r1",
+    "object_map50": {
+     "value": 0.397545690212641,
+     "ci95": [
+      0.33907197456405364,
+      0.49929179127269097
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6435998565794191,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8486997635933806,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8619916746717899,
+     "ci95": [
+      0.7896175338798729,
+      0.923938235935203
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/g3_frame.json"
+     ],
+     "n": 3123.0
+    },
+    "range_app": {
+     "value": 0.09847698257544718,
+     "ci95": [
+      0.08664447407698474,
+      0.11087319223393172
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1795 of boxes_matched = 1795)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF12S_r2",
+    "variant": "F12S",
+    "round": 2,
+    "dir": "E:/week_runs/eval/a73/mainF12S_r2",
+    "object_map50": {
+     "value": 0.559744075372838,
+     "ci95": [
+      0.46479949657493974,
+      0.6750358150616871
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r2/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6616161616161617,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r2/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8538175046554934,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r2/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8589702590342181,
+     "ci95": [
+      0.7863894480617413,
+      0.9220755466993533
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r2/g3_frame.json"
+     ],
+     "n": 3127.0
+    },
+    "range_app": {
+     "value": 0.1002676602428745,
+     "ci95": [
+      0.08909004209475911,
+      0.11224824711603429
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r2/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1834 of boxes_matched = 1834)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r2/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF12S_r3",
+    "variant": "F12S",
+    "round": 3,
+    "dir": "E:/week_runs/eval/a73/mainF12S_r3",
+    "object_map50": {
+     "value": 0.41588459378225284,
+     "ci95": [
+      0.36315529511201244,
+      0.5005536829072708
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r3/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6498245614035087,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r3/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8511029411764706,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r3/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8511411835992728,
+     "ci95": [
+      0.7762288362286002,
+      0.9187701718763878
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r3/g3_frame.json"
+     ],
+     "n": 4951.0
+    },
+    "range_app": {
+     "value": 0.10057895210892084,
+     "ci95": [
+      0.08842223441581976,
+      0.11418767950256122
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r3/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1852 of boxes_matched = 1852)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r3/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF13_r1",
+    "variant": "F13",
+    "round": 1,
+    "dir": "E:/week_runs/eval/a73/mainF13_r1",
+    "object_map50": {
+     "value": 0.47922989931000365,
+     "ci95": [
+      0.44256440947564823,
+      0.6004882220662069
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6573053679345894,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8532533456391325,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.8471204188481676,
+     "ci95": [
+      0.7797522183736311,
+      0.9089027181505196
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/g3_frame.json"
+     ],
+     "n": 1910.0
+    },
+    "range_app": {
+     "value": 0.10053821027192032,
+     "ci95": [
+      0.08836394087196266,
+      0.1127977660977493
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1849 of boxes_matched = 1849)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF13_r2",
+    "variant": "F13",
+    "round": 2,
+    "dir": "E:/week_runs/eval/a73/mainF13_r2",
+    "object_map50": {
+     "value": 0.3985140129798528,
+     "ci95": [
+      0.36763229494959493,
+      0.5280327389242422
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r2/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6477675407512402,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r2/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8482598607888631,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r2/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.838405036726128,
+     "ci95": [
+      0.7614411884502816,
+      0.9077430042427419
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r2/g3_frame.json"
+     ],
+     "n": 1906.0
+    },
+    "range_app": {
+     "value": 0.09972262727978638,
+     "ci95": [
+      0.08770202920385627,
+      0.11202680860212272
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r2/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1828 of boxes_matched = 1828)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r2/range_v2m.json"
+     ]
+    }
+   },
+   {
+    "name": "mainF13_r3",
+    "variant": "F13",
+    "round": 3,
+    "dir": "E:/week_runs/eval/a73/mainF13_r3",
+    "object_map50": {
+     "value": 0.3825966629961898,
+     "ci95": [
+      0.33314943449468004,
+      0.6169924787491537
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r3/object.json"
+     ]
+    },
+    "object_P": {
+     "value": 0.6504237288135594,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r3/object.json"
+     ]
+    },
+    "object_R": {
+     "value": 0.8531727651690597,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r3/object.json"
+     ]
+    },
+    "lane_agree": {
+     "value": 0.844900105152471,
+     "ci95": [
+      0.7756450645064507,
+      0.9100344559892561
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r3/g3_frame.json"
+     ],
+     "n": 1902.0
+    },
+    "range_app": {
+     "value": 0.09955144668296498,
+     "ci95": [
+      0.08692616851214838,
+      0.11326719713670652
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r3/range_app.json"
+     ]
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1842 of boxes_matched = 1842)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r3/range_v2m.json"
+     ]
+    }
+   }
+  ],
+  "variants": {
+   "F0L": {
+    "n_runs": 3,
+    "runs": [
+     "mainF0L_r1",
+     "mainF0L_r2",
+     "mainF0L_r3"
+    ],
+    "object_map50": {
+     "value": 0.4816422053068772,
+     "ci95": [
+      0.3859910374694211,
+      0.6304876742396798
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "object_P": {
+     "value": 0.609401078514698,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "object_R": {
+     "value": 0.8327282431650858,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "lane_agree": {
+     "value": 0.829278510885631,
+     "ci95": [
+      0.718550352554114,
+      0.9125471447132316
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/g3_frame.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "range_app": {
+     "value": 0.10168242596727291,
+     "ci95": [
+      0.08859151159167068,
+      0.11572225355017311
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1207 of boxes_matched = 1207); no matched box has a valid range in the phone column (matched_without_valid_range = 1175 of boxes_matched = 1175)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+     ],
+     "n": 0,
+     "n_total": 3
+    }
+   },
+   "F12L": {
+    "n_runs": 3,
+    "runs": [
+     "mainF12L_r1",
+     "mainF12L_r2",
+     "mainF12L_r3"
+    ],
+    "object_map50": {
+     "value": 0.4585541732143485,
+     "ci95": [
+      0.3895784618797329,
+      0.5677528727587207
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "object_P": {
+     "value": 0.647627065903178,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "object_R": {
+     "value": 0.8510084568083914,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "lane_agree": {
+     "value": 0.8556035637552105,
+     "ci95": [
+      0.7873468573564438,
+      0.9184917345916577
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/g3_frame.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "range_app": {
+     "value": 0.10115139941315261,
+     "ci95": [
+      0.08848230272414025,
+      0.11392250618452998
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1852 of boxes_matched = 1852); no matched box has a valid range in the phone column (matched_without_valid_range = 1870 of boxes_matched = 1870)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/range_v2m.json"
+     ],
+     "n": 0,
+     "n_total": 3
+    }
+   },
+   "F12S": {
+    "n_runs": 3,
+    "runs": [
+     "mainF12S_r1",
+     "mainF12S_r2",
+     "mainF12S_r3"
+    ],
+    "object_map50": {
+     "value": 0.45772478645591064,
+     "ci95": [
+      0.3890089220836686,
+      0.5582937630805497
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/object.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/object.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "object_P": {
+     "value": 0.6516801931996965,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/object.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/object.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "object_R": {
+     "value": 0.8512067364751149,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/object.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/object.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "lane_agree": {
+     "value": 0.8573677057684269,
+     "ci95": [
+      0.7840786060567382,
+      0.921594651503648
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/g3_frame.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "range_app": {
+     "value": 0.09977453164241418,
+     "ci95": [
+      0.08805225019585454,
+      0.11243637295084241
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1795 of boxes_matched = 1795); no matched box has a valid range in the phone column (matched_without_valid_range = 1834 of boxes_matched = 1834)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/range_v2m.json"
+     ],
+     "n": 0,
+     "n_total": 3
+    }
+   },
+   "F13": {
+    "n_runs": 3,
+    "runs": [
+     "mainF13_r1",
+     "mainF13_r2",
+     "mainF13_r3"
+    ],
+    "object_map50": {
+     "value": 0.4201135250953487,
+     "ci95": [
+      0.38111537963997444,
+      0.5818378132465343
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/object.json",
+      "E:/week_runs/eval/a73/mainF13_r2/object.json",
+      "E:/week_runs/eval/a73/mainF13_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "object_P": {
+     "value": 0.6518322124997963,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/object.json",
+      "E:/week_runs/eval/a73/mainF13_r2/object.json",
+      "E:/week_runs/eval/a73/mainF13_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "object_R": {
+     "value": 0.8515619905323518,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/object.json",
+      "E:/week_runs/eval/a73/mainF13_r2/object.json",
+      "E:/week_runs/eval/a73/mainF13_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "lane_agree": {
+     "value": 0.8434751869089222,
+     "ci95": [
+      0.7722794904434545,
+      0.9088933927941726
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF13_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF13_r3/g3_frame.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "range_app": {
+     "value": 0.09993742807822388,
+     "ci95": [
+      0.08766404619598911,
+      0.11269725727885953
+     ],
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF13_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF13_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "range_v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1849 of boxes_matched = 1849); no matched box has a valid range in the phone column (matched_without_valid_range = 1828 of boxes_matched = 1828)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF13_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF13_r3/range_v2m.json"
+     ],
+     "n": 0,
+     "n_total": 3
+    }
+   }
+  },
+  "all_runs": {
+   "object_map50": {
+    "value": 0.45450867251812127,
+    "ci95": [
+     0.3864234502681993,
+     0.584593030831371
+    ],
+    "status": "measured",
+    "reason": null,
+    "sources": [
+     "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+     "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+     "E:/week_runs/eval/a73/mainF0L_r3/object.json",
+     "E:/week_runs/eval/a73/mainF12L_r1/object.json",
+     "E:/week_runs/eval/a73/mainF12L_r2/object.json",
+     "E:/week_runs/eval/a73/mainF12L_r3/object.json",
+     "E:/week_runs/eval/a73/mainF12S_r1/object.json",
+     "E:/week_runs/eval/a73/mainF12S_r2/object.json",
+     "E:/week_runs/eval/a73/mainF12S_r3/object.json",
+     "E:/week_runs/eval/a73/mainF13_r1/object.json",
+     "E:/week_runs/eval/a73/mainF13_r2/object.json",
+     "E:/week_runs/eval/a73/mainF13_r3/object.json"
+    ],
+    "n": 12,
+    "n_total": 12,
+    "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+   },
+   "object_P": {
+    "value": 0.6401351375293423,
+    "ci95": null,
+    "status": "measured",
+    "reason": null,
+    "sources": [
+     "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+     "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+     "E:/week_runs/eval/a73/mainF0L_r3/object.json",
+     "E:/week_runs/eval/a73/mainF12L_r1/object.json",
+     "E:/week_runs/eval/a73/mainF12L_r2/object.json",
+     "E:/week_runs/eval/a73/mainF12L_r3/object.json",
+     "E:/week_runs/eval/a73/mainF12S_r1/object.json",
+     "E:/week_runs/eval/a73/mainF12S_r2/object.json",
+     "E:/week_runs/eval/a73/mainF12S_r3/object.json",
+     "E:/week_runs/eval/a73/mainF13_r1/object.json",
+     "E:/week_runs/eval/a73/mainF13_r2/object.json",
+     "E:/week_runs/eval/a73/mainF13_r3/object.json"
+    ],
+    "n": 12,
+    "n_total": 12,
+    "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+   },
+   "object_R": {
+    "value": 0.846626356745236,
+    "ci95": null,
+    "status": "measured",
+    "reason": null,
+    "sources": [
+     "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+     "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+     "E:/week_runs/eval/a73/mainF0L_r3/object.json",
+     "E:/week_runs/eval/a73/mainF12L_r1/object.json",
+     "E:/week_runs/eval/a73/mainF12L_r2/object.json",
+     "E:/week_runs/eval/a73/mainF12L_r3/object.json",
+     "E:/week_runs/eval/a73/mainF12S_r1/object.json",
+     "E:/week_runs/eval/a73/mainF12S_r2/object.json",
+     "E:/week_runs/eval/a73/mainF12S_r3/object.json",
+     "E:/week_runs/eval/a73/mainF13_r1/object.json",
+     "E:/week_runs/eval/a73/mainF13_r2/object.json",
+     "E:/week_runs/eval/a73/mainF13_r3/object.json"
+    ],
+    "n": 12,
+    "n_total": 12,
+    "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+   },
+   "lane_agree": {
+    "value": 0.8464312418295475,
+    "ci95": [
+     0.7655638266026877,
+     0.9153817309006774
+    ],
+    "status": "measured",
+    "reason": null,
+    "sources": [
+     "E:/week_runs/eval/a73/mainF0L_r1/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF0L_r2/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF0L_r3/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF12L_r1/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF12L_r2/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF12L_r3/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF12S_r1/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF12S_r2/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF12S_r3/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF13_r1/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF13_r2/g3_frame.json",
+     "E:/week_runs/eval/a73/mainF13_r3/g3_frame.json"
+    ],
+    "n": 12,
+    "n_total": 12,
+    "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+   },
+   "range_app": {
+    "value": 0.10063644627526591,
+    "ci95": [
+     0.08819752767691363,
+     0.11369459749110124
+    ],
+    "status": "measured",
+    "reason": null,
+    "sources": [
+     "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+     "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+     "E:/week_runs/eval/a73/mainF0L_r3/range_app.json",
+     "E:/week_runs/eval/a73/mainF12L_r1/range_app.json",
+     "E:/week_runs/eval/a73/mainF12L_r2/range_app.json",
+     "E:/week_runs/eval/a73/mainF12L_r3/range_app.json",
+     "E:/week_runs/eval/a73/mainF12S_r1/range_app.json",
+     "E:/week_runs/eval/a73/mainF12S_r2/range_app.json",
+     "E:/week_runs/eval/a73/mainF12S_r3/range_app.json",
+     "E:/week_runs/eval/a73/mainF13_r1/range_app.json",
+     "E:/week_runs/eval/a73/mainF13_r2/range_app.json",
+     "E:/week_runs/eval/a73/mainF13_r3/range_app.json"
+    ],
+    "n": 12,
+    "n_total": 12,
+    "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+   },
+   "range_v2m": {
+    "value": null,
+    "ci95": null,
+    "status": "not measured",
+    "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1207 of boxes_matched = 1207); no matched box has a valid range in the phone column (matched_without_valid_range = 1175 of boxes_matched = 1175)",
+    "sources": [
+     "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF12L_r1/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF12L_r2/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF12L_r3/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF12S_r1/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF12S_r2/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF12S_r3/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF13_r1/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF13_r2/range_v2m.json",
+     "E:/week_runs/eval/a73/mainF13_r3/range_v2m.json"
+    ],
+    "n": 0,
+    "n_total": 12
+   }
+  }
+ },
+ "breakdown": {
+  "variant": "F0L",
+  "n_runs": 3,
+  "object_class": {
+   "pedestrian": {
+    "AP50": {
+     "value": 0.3194444444444444,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "n_gt": {
+     "value": 3.6666666666666665,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   "rider": {
+    "AP50": {
+     "value": 0.5,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 2,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "n_gt": {
+     "value": 1.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   "car": {
+    "AP50": {
+     "value": 0.8074152476760256,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "n_gt": {
+     "value": 908.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   "truck": {
+    "AP50": {
+     "value": 0.7823749999235171,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "n_gt": {
+     "value": 482.6666666666667,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   "bus": {
+    "AP50": {
+     "value": 0.22134834464930533,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "n_gt": {
+     "value": 24.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   "motorcycle": {
+    "AP50": {
+     "value": 0.2667303515198252,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "n_gt": {
+     "value": 25.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   "bicycle": {
+    "AP50": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "key summary/AP50/bicycle is absent or null",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 0,
+     "n_total": 3
+    },
+    "n_gt": {
+     "value": 0.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   }
+  },
+  "object_height": {
+   "<32": {
+    "recall": {
+     "value": 0.7905197239393261,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "n_gt": {
+     "value": 469.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   "32-96": {
+    "recall": {
+     "value": 0.7584762721555175,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "n_gt": {
+     "value": 426.6666666666667,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   ">96": {
+    "recall": {
+     "value": 0.9265444088932989,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "n_gt": {
+     "value": 548.6666666666666,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   }
+  },
+  "range_bin": {
+   "0-15": {
+    "app": {
+     "value": 0.1210754787910034,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "key bins/0-15/abs_rel is absent or null",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+     ],
+     "n": 0,
+     "n_total": 3
+    },
+    "n": {
+     "value": 317.6666666666667,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   "15-30": {
+    "app": {
+     "value": 0.08305318886029145,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "key bins/15-30/abs_rel is absent or null",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+     ],
+     "n": 0,
+     "n_total": 3
+    },
+    "n": {
+     "value": 174.66666666666666,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   "30-50": {
+    "app": {
+     "value": 0.12651218483187163,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "key bins/30-50/abs_rel is absent or null",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+     ],
+     "n": 0,
+     "n_total": 3
+    },
+    "n": {
+     "value": 177.0,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   },
+   ">50": {
+    "app": {
+     "value": 0.08741439853078793,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    },
+    "v2m": {
+     "value": null,
+     "ci95": null,
+     "status": "not measured",
+     "reason": "key bins/>50/abs_rel is absent or null",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+     ],
+     "n": 0,
+     "n_total": 3
+    },
+    "n": {
+     "value": 510.6666666666667,
+     "ci95": null,
+     "status": "measured",
+     "reason": null,
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "n": 3,
+     "n_total": 3,
+     "ci_note": "mean of per-run CI95 bounds, not a pooled CI"
+    }
+   }
+  }
+ },
+ "fidelity_validity": {
+  "object": {
+   "status": "not computable",
+   "rho": null,
+   "n_segments": 0,
+   "reason": "no per-segment values: key per_segment in E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json and key per_segment in E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json are absent; the files hold set-level numbers only",
+   "sources": [
+    "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json",
+    "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+   ]
+  },
+  "lane": {
+   "status": "not computable",
+   "rho": null,
+   "n_segments": 0,
+   "reason": "file not found: E:/week_runs/eval/lane_layer_a.json",
+   "sources": [
+    "E:/week_runs/eval/lane_layer_a.json"
+   ]
+  },
+  "range": {
+   "status": "not computable",
+   "rho": null,
+   "n_segments": 0,
+   "reason": "no per-segment values: key ranges/app/vs_fuc/per_segment in E:/week_runs/eval/kitti_layer_a.json and key ranges/app/vs_gt/per_segment in E:/week_runs/eval/kitti_layer_a.json are absent; the files hold set-level numbers only",
+   "sources": [
+    "E:/week_runs/eval/kitti_layer_a.json",
+    "E:/week_runs/eval/kitti_layer_a.json"
+   ]
+  }
+ },
+ "gates": {
+  "object": {
+   "rule": "fidelity mAP50 vs teacher of a candidate >= that of the app default - 0.02 (A73 and BDD val)",
+   "default_variant": "F0L",
+   "rows": [
+    {
+     "part": "object",
+     "dataset": "BDD val",
+     "candidate": "any candidate detector",
+     "candidate_value": null,
+     "candidate_ci95": null,
+     "default_value": 0.8591852464836823,
+     "default_ci95": [
+      0.8467599934135478,
+      0.8728184169252238
+     ],
+     "threshold": 0.8391852464836823,
+     "verdict": "not evaluable",
+     "note": "no candidate detector has a BDD val fidelity number; only the app default (yolo11n E5 D-b) was measured. validity not confirmed: Spearman rho is not computable",
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+     ]
+    },
+    {
+     "part": "object",
+     "dataset": "A73",
+     "candidate": "F12L",
+     "candidate_value": 0.4585541732143485,
+     "candidate_ci95": [
+      0.3895784618797329,
+      0.5677528727587207
+     ],
+     "default_value": 0.4816422053068772,
+     "default_ci95": [
+      0.3859910374694211,
+      0.6304876742396798
+     ],
+     "threshold": 0.46164220530687716,
+     "verdict": "FAIL",
+     "note": "validity not confirmed: Spearman rho is not computable",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ]
+    },
+    {
+     "part": "object",
+     "dataset": "A73",
+     "candidate": "F12S",
+     "candidate_value": 0.45772478645591064,
+     "candidate_ci95": [
+      0.3890089220836686,
+      0.5582937630805497
+     ],
+     "default_value": 0.4816422053068772,
+     "default_ci95": [
+      0.3859910374694211,
+      0.6304876742396798
+     ],
+     "threshold": 0.46164220530687716,
+     "verdict": "FAIL",
+     "note": "validity not confirmed: Spearman rho is not computable",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/object.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/object.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ]
+    },
+    {
+     "part": "object",
+     "dataset": "A73",
+     "candidate": "F13",
+     "candidate_value": 0.4201135250953487,
+     "candidate_ci95": [
+      0.38111537963997444,
+      0.5818378132465343
+     ],
+     "default_value": 0.4816422053068772,
+     "default_ci95": [
+      0.3859910374694211,
+      0.6304876742396798
+     ],
+     "threshold": 0.46164220530687716,
+     "verdict": "FAIL",
+     "note": "validity not confirmed: Spearman rho is not computable",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/object.json",
+      "E:/week_runs/eval/a73/mainF13_r2/object.json",
+      "E:/week_runs/eval/a73/mainF13_r3/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ]
+    }
+   ],
+   "overall": {
+    "F12L": "FAIL",
+    "F12S": "FAIL",
+    "F13": "FAIL"
+   }
+  },
+  "lane": {
+   "rule": "amendment_3 of app_fps_protocol_v1 (G3_frame vs F0L - 0.05)",
+   "default_variant": "F0L",
+   "rows": [
+    {
+     "part": "lane",
+     "dataset": "A73",
+     "candidate": "F12L",
+     "candidate_value": 0.8556035637552105,
+     "candidate_ci95": [
+      0.7873468573564438,
+      0.9184917345916577
+     ],
+     "default_value": 0.829278510885631,
+     "default_ci95": [
+      0.718550352554114,
+      0.9125471447132316
+     ],
+     "threshold": 0.7792785108856309,
+     "verdict": "PASS",
+     "note": "validity not confirmed: Spearman rho is not computable. G3_frame part of amendment_3 only; T10, L3, R1, det_rate, G5 are not computed here",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12L_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/g3_frame.json"
+     ]
+    },
+    {
+     "part": "lane",
+     "dataset": "A73",
+     "candidate": "F12S",
+     "candidate_value": 0.8573677057684269,
+     "candidate_ci95": [
+      0.7840786060567382,
+      0.921594651503648
+     ],
+     "default_value": 0.829278510885631,
+     "default_ci95": [
+      0.718550352554114,
+      0.9125471447132316
+     ],
+     "threshold": 0.7792785108856309,
+     "verdict": "PASS",
+     "note": "validity not confirmed: Spearman rho is not computable. G3_frame part of amendment_3 only; T10, L3, R1, det_rate, G5 are not computed here",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF12S_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/g3_frame.json"
+     ]
+    },
+    {
+     "part": "lane",
+     "dataset": "A73",
+     "candidate": "F13",
+     "candidate_value": 0.8434751869089222,
+     "candidate_ci95": [
+      0.7722794904434545,
+      0.9088933927941726
+     ],
+     "default_value": 0.829278510885631,
+     "default_ci95": [
+      0.718550352554114,
+      0.9125471447132316
+     ],
+     "threshold": 0.7792785108856309,
+     "verdict": "PASS",
+     "note": "validity not confirmed: Spearman rho is not computable. G3_frame part of amendment_3 only; T10, L3, R1, det_rate, G5 are not computed here",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF13_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF13_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF13_r3/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/g3_frame.json"
+     ]
+    }
+   ],
+   "overall": {
+    "F12L": "PASS",
+    "F12S": "PASS",
+    "F13": "PASS"
+   }
+  },
+  "range": {
+   "rule": "AbsRel vs teacher of a candidate <= that of the app default x 1.10",
+   "default_variant": "app range",
+   "rows": [
+    {
+     "part": "range",
+     "dataset": "KITTI Tracking",
+     "candidate": "v2m",
+     "candidate_value": 0.030286624667324267,
+     "candidate_ci95": [
+      0.025391599141701398,
+      0.03484436345158343
+     ],
+     "default_value": 0.04994038189692006,
+     "default_ci95": [
+      0.04627822776888655,
+      0.052747151708427385
+     ],
+     "threshold": 0.05493442008661207,
+     "verdict": "PASS",
+     "note": "validity not confirmed: Spearman rho is not computable",
+     "sources": [
+      "E:/week_runs/eval/kitti_layer_a.json"
+     ]
+    },
+    {
+     "part": "range",
+     "dataset": "A73 (all runs)",
+     "candidate": "v2m",
+     "candidate_value": null,
+     "candidate_ci95": null,
+     "default_value": 0.10063644627526591,
+     "default_ci95": [
+      0.08819752767691363,
+      0.11369459749110124
+     ],
+     "threshold": 0.11070009090279251,
+     "verdict": "not evaluable",
+     "note": "validity not confirmed: Spearman rho is not computable. no matched box has a valid range in the phone column (matched_without_valid_range = 1207 of boxes_matched = 1207); no matched box has a valid range in the phone column (matched_without_valid_range = 1175 of boxes_matched = 1175)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12L_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12S_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF13_r1/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF13_r2/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF13_r3/range_v2m.json",
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json",
+      "E:/week_runs/eval/a73/mainF12L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/range_app.json",
+      "E:/week_runs/eval/a73/mainF12S_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF12S_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF12S_r3/range_app.json",
+      "E:/week_runs/eval/a73/mainF13_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF13_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF13_r3/range_app.json"
+     ]
+    }
+   ],
+   "overall": {
+    "v2m": "not evaluable"
+   }
+  }
+ },
+ "error_split": {
+  "object": {
+   "metric": "mAP50 (higher is better)",
+   "components": {
+    "capacity": {
+     "value": 0.04439517714635233,
+     "status": "measured",
+     "reason": null,
+     "how": "teacher mAP50 vs GT minus phone replica mAP50 vs GT, BDD val",
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/teacher_vs_gt.json",
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+     ]
+    },
+    "quantization_runtime": {
+     "value": 0.0032369619644689873,
+     "status": "measured",
+     "reason": null,
+     "how": "|mAP50 phone - PC replica| on bdd_val330 (parity A), worst of gpu 0.0032 / cpu 0.0016 delegate",
+     "sources": [
+      "docs/reports/app/group_d_v1.json"
+     ]
+    },
+    "a73_domain": {
+     "value": 0.37754304117680515,
+     "status": "measured",
+     "reason": null,
+     "how": "fidelity mAP50 on BDD val minus fidelity mAP50 on A73 (mean of F0L runs); signed A73 - labeled is stored",
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json",
+      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+     ],
+     "signed_a73_minus_labeled": -0.37754304117680515
+    },
+    "class_distance": {
+     "value": 0.0983938583176146,
+     "status": "measured",
+     "reason": null,
+     "how": "overall 0.8592 vs worst class 'motorcycle' (0.7608, n >= 30)",
+     "sources": [
+      "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
+     ],
+     "worst_cell": "motorcycle"
+    }
+   },
+   "largest": {
+    "name": "a73_domain",
+    "value": 0.37754304117680515,
+    "action": "fine-tune on A73 with teacher pseudo-labels plus a small hand-reviewed set"
+   },
+   "fine_tune_rule": "largest gap names the action: capacity -> distill / larger model; quantization -> fp16 / QAT; domain -> fine-tune on A73 with teacher pseudo-labels plus a small hand-reviewed set; class/distance -> oversampling"
+  },
+  "lane": {
+   "metric": "G3_frame agree rate (higher is better)",
+   "components": {
+    "capacity": {
+     "value": null,
+     "status": "not measured",
+     "reason": "student and teacher F1 vs GT on CULane VAL are not in any gathered json",
+     "how": "student and teacher both vs GT on CULane VAL",
+     "sources": []
+    },
+    "quantization_runtime": {
+     "value": 0.17072148911436902,
+     "status": "measured",
+     "reason": null,
+     "how": "1 - mean G3_frame agree of F0L (CLRNet through the app vs CLRNet on the PC, A73): shortfall from a perfect match, the ceiling for any lane model through the app. lane G1 parity (CULane val330, strict all_lanes_match_rate): clrnet800_rfs 0.9933, student 0.9033 (docs/reports/app/group_d_v1.json)",
+     "sources": [
+      "E:/week_runs/eval/a73/mainF0L_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/g3_frame.json"
+     ]
+    },
+    "a73_domain": {
+     "value": null,
+     "status": "not measured",
+     "reason": "file not found: E:/week_runs/eval/lane_layer_a.json",
+     "how": "G3_frame agree of the student vs teacher on CULane VAL minus mean agree of F12L on A73",
+     "sources": [
+      "E:/week_runs/eval/lane_layer_a.json",
+      "E:/week_runs/eval/a73/mainF12L_r1/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12L_r2/g3_frame.json",
+      "E:/week_runs/eval/a73/mainF12L_r3/g3_frame.json"
+     ],
+     "signed_a73_minus_labeled": null
+    },
+    "class_distance": {
+     "value": null,
+     "status": "not measured",
+     "reason": "no class or distance breakdown exists for the lane part",
+     "how": "per class / distance",
+     "sources": []
+    }
+   },
+   "largest": {
+    "name": "quantization_runtime",
+    "value": 0.17072148911436902,
+    "action": "fp16 / QAT"
+   },
+   "fine_tune_rule": "largest gap names the action: capacity -> distill / larger model; quantization -> fp16 / QAT; domain -> fine-tune on A73 with teacher pseudo-labels plus a small hand-reviewed set; class/distance -> oversampling"
+  },
+  "range": {
+   "metric": "AbsRel (lower is better)",
+   "components": {
+    "capacity": {
+     "value": 0.020565452872742904,
+     "status": "measured",
+     "reason": null,
+     "how": "AbsRel vs GT of range=app minus AbsRel vs GT of the FUc teacher, KITTI Tracking",
+     "sources": [
+      "E:/week_runs/eval/kitti_layer_a.json"
+     ]
+    },
+    "quantization_runtime": {
+     "value": 0.0,
+     "status": "measured",
+     "reason": null,
+     "how": "largest relative range difference phone vs PC replica over 80 parity runs (range v2m, tolerance 0.001)",
+     "sources": [
+      "docs/reports/app/depth_ttc_parity_v1.json"
+     ]
+    },
+    "a73_domain": {
+     "value": 0.05174204407035285,
+     "status": "measured",
+     "reason": null,
+     "how": "AbsRel vs FUc of range=app on A73 (mean of F0L runs) minus on KITTI Tracking",
+     "sources": [
+      "E:/week_runs/eval/kitti_layer_a.json",
+      "E:/week_runs/eval/a73/mainF0L_r1/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r2/range_app.json",
+      "E:/week_runs/eval/a73/mainF0L_r3/range_app.json"
+     ],
+     "signed_a73_minus_labeled": 0.05174204407035285
+    },
+    "class_distance": {
+     "value": 0.016785603906674218,
+     "status": "measured",
+     "reason": null,
+     "how": "overall 0.0499 vs worst distance bin '0-15' (0.0667, n >= 30)",
+     "sources": [
+      "E:/week_runs/eval/kitti_layer_a.json"
+     ],
+     "worst_cell": "0-15"
+    }
+   },
+   "largest": {
+    "name": "a73_domain",
+    "value": 0.05174204407035285,
+    "action": "fine-tune on A73 with teacher pseudo-labels plus a small hand-reviewed set"
+   },
+   "fine_tune_rule": "largest gap names the action: capacity -> distill / larger model; quantization -> fp16 / QAT; domain -> fine-tune on A73 with teacher pseudo-labels plus a small hand-reviewed set; class/distance -> oversampling"
+  }
+ },
+ "chart_points": {
+  "object": [
+   {
+    "label": "BDD val: teacher vs GT",
+    "kind": "accuracy",
+    "value": 0.6073345077402426,
+    "lo": 0.5943080484071444,
+    "hi": 0.6220142762803319,
+    "reason": null
+   },
+   {
+    "label": "BDD val: phone vs GT",
+    "kind": "accuracy",
+    "value": 0.5629393305938902,
+    "lo": 0.5498281854608966,
+    "hi": 0.5777269268164535,
+    "reason": null
+   },
+   {
+    "label": "BDD val: phone vs teacher",
+    "kind": "fidelity",
+    "value": 0.8591852464836823,
+    "lo": 0.8467599934135478,
+    "hi": 0.8728184169252238,
+    "reason": null
+   },
+   {
+    "label": "A73 F0L: phone vs teacher",
+    "kind": "fidelity",
+    "value": 0.4816422053068772,
+    "lo": 0.3859910374694211,
+    "hi": 0.6304876742396798,
+    "reason": null
+   },
+   {
+    "label": "A73 F12L: phone vs teacher",
+    "kind": "fidelity",
+    "value": 0.4585541732143485,
+    "lo": 0.3895784618797329,
+    "hi": 0.5677528727587207,
+    "reason": null
+   },
+   {
+    "label": "A73 F12S: phone vs teacher",
+    "kind": "fidelity",
+    "value": 0.45772478645591064,
+    "lo": 0.3890089220836686,
+    "hi": 0.5582937630805497,
+    "reason": null
+   },
+   {
+    "label": "A73 F13: phone vs teacher",
+    "kind": "fidelity",
+    "value": 0.4201135250953487,
+    "lo": 0.38111537963997444,
+    "hi": 0.5818378132465343,
+    "reason": null
+   }
+  ],
+  "lane": [
+   {
+    "label": "CULane val: student vs GT (F1)",
+    "kind": "accuracy",
+    "value": null,
+    "lo": null,
+    "hi": null,
+    "reason": "student F1 vs GT is not in the gathered inputs"
+   },
+   {
+    "label": "CULane val: student vs teacher",
+    "kind": "fidelity",
+    "value": null,
+    "lo": null,
+    "hi": null,
+    "reason": "file not found: E:/week_runs/eval/lane_layer_a.json"
+   },
+   {
+    "label": "A73 F0L: vs teacher",
+    "kind": "fidelity",
+    "value": 0.829278510885631,
+    "lo": 0.718550352554114,
+    "hi": 0.9125471447132316,
+    "reason": null
+   },
+   {
+    "label": "A73 F12L: vs teacher",
+    "kind": "fidelity",
+    "value": 0.8556035637552105,
+    "lo": 0.7873468573564438,
+    "hi": 0.9184917345916577,
+    "reason": null
+   },
+   {
+    "label": "A73 F12S: vs teacher",
+    "kind": "fidelity",
+    "value": 0.8573677057684269,
+    "lo": 0.7840786060567382,
+    "hi": 0.921594651503648,
+    "reason": null
+   },
+   {
+    "label": "A73 F13: vs teacher",
+    "kind": "fidelity",
+    "value": 0.8434751869089222,
+    "lo": 0.7722794904434545,
+    "hi": 0.9088933927941726,
+    "reason": null
+   }
+  ],
+  "range": [
+   {
+    "label": "KITTI: app vs GT",
+    "kind": "accuracy",
+    "value": 0.09974527933654768,
+    "lo": 0.08777537632214011,
+    "hi": 0.11119013246561688,
+    "reason": null
+   },
+   {
+    "label": "KITTI: v2m vs GT",
+    "kind": "accuracy",
+    "value": 0.08957324603393865,
+    "lo": 0.08059201751811099,
+    "hi": 0.10106192069253717,
+    "reason": null
+   },
+   {
+    "label": "KITTI: FUc teacher vs GT",
+    "kind": "accuracy",
+    "value": 0.07917982646380478,
+    "lo": 0.0690587249217141,
+    "hi": 0.09411374752727886,
+    "reason": null
+   },
+   {
+    "label": "KITTI: app vs FUc",
+    "kind": "fidelity",
+    "value": 0.04994038189692006,
+    "lo": 0.04627822776888655,
+    "hi": 0.052747151708427385,
+    "reason": null
+   },
+   {
+    "label": "KITTI: v2m vs FUc",
+    "kind": "fidelity",
+    "value": 0.030286624667324267,
+    "lo": 0.025391599141701398,
+    "hi": 0.03484436345158343,
+    "reason": null
+   },
+   {
+    "label": "A73 F0L: app vs FUc",
+    "kind": "fidelity",
+    "value": 0.10168242596727291,
+    "lo": 0.08859151159167068,
+    "hi": 0.11572225355017311,
+    "reason": null
+   },
+   {
+    "label": "A73 F12L: app vs FUc",
+    "kind": "fidelity",
+    "value": 0.10115139941315261,
+    "lo": 0.08848230272414025,
+    "hi": 0.11392250618452998,
+    "reason": null
+   },
+   {
+    "label": "A73 F12S: app vs FUc",
+    "kind": "fidelity",
+    "value": 0.09977453164241418,
+    "lo": 0.08805225019585454,
+    "hi": 0.11243637295084241,
+    "reason": null
+   },
+   {
+    "label": "A73 F13: app vs FUc",
+    "kind": "fidelity",
+    "value": 0.09993742807822388,
+    "lo": 0.08766404619598911,
+    "hi": 0.11269725727885953,
+    "reason": null
+   },
+   {
+    "label": "A73 all runs: v2m vs FUc",
+    "kind": "fidelity",
+    "value": null,
+    "lo": null,
+    "hi": null,
+    "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1207 of boxes_matched = 1207); no matched box has a valid range in the phone column (matched_without_valid_range = 1175 of boxes_matched = 1175)"
+   }
+  ]
+ },
+ "not_measured": [
+  {
+   "where": "layer_a/lane/student_vs_teacher/agree_rate",
+   "reason": "file not found: E:/week_runs/eval/lane_layer_a.json",
+   "sources": [
+    "E:/week_runs/eval/lane_layer_a.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[0]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1207 of boxes_matched = 1207)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[1]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1175 of boxes_matched = 1175)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[2]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1226 of boxes_matched = 1226)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[3]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1852 of boxes_matched = 1852)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF12L_r1/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[4]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1870 of boxes_matched = 1870)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF12L_r2/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[5]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1836 of boxes_matched = 1836)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF12L_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[6]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1795 of boxes_matched = 1795)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF12S_r1/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[7]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1834 of boxes_matched = 1834)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF12S_r2/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[8]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1852 of boxes_matched = 1852)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF12S_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[9]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1849 of boxes_matched = 1849)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF13_r1/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[10]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1828 of boxes_matched = 1828)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF13_r2/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/runs[11]/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1842 of boxes_matched = 1842)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF13_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/variants/F0L/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1207 of boxes_matched = 1207); no matched box has a valid range in the phone column (matched_without_valid_range = 1175 of boxes_matched = 1175)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/variants/F12L/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1852 of boxes_matched = 1852); no matched box has a valid range in the phone column (matched_without_valid_range = 1870 of boxes_matched = 1870)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF12L_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12L_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12L_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/variants/F12S/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1795 of boxes_matched = 1795); no matched box has a valid range in the phone column (matched_without_valid_range = 1834 of boxes_matched = 1834)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF12S_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12S_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12S_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/variants/F13/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1849 of boxes_matched = 1849); no matched box has a valid range in the phone column (matched_without_valid_range = 1828 of boxes_matched = 1828)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF13_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF13_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF13_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "layer_b/all_runs/range_v2m",
+   "reason": "no matched box has a valid range in the phone column (matched_without_valid_range = 1207 of boxes_matched = 1207); no matched box has a valid range in the phone column (matched_without_valid_range = 1175 of boxes_matched = 1175)",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12L_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12L_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12L_r3/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12S_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12S_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF12S_r3/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF13_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF13_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF13_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "breakdown/object_class/bicycle/AP50",
+   "reason": "key summary/AP50/bicycle is absent or null",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r1/object.json",
+    "E:/week_runs/eval/a73/mainF0L_r2/object.json",
+    "E:/week_runs/eval/a73/mainF0L_r3/object.json"
+   ]
+  },
+  {
+   "where": "breakdown/range_bin/0-15/v2m",
+   "reason": "key bins/0-15/abs_rel is absent or null",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "breakdown/range_bin/15-30/v2m",
+   "reason": "key bins/15-30/abs_rel is absent or null",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "breakdown/range_bin/30-50/v2m",
+   "reason": "key bins/30-50/abs_rel is absent or null",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "breakdown/range_bin/>50/v2m",
+   "reason": "key bins/>50/abs_rel is absent or null",
+   "sources": [
+    "E:/week_runs/eval/a73/mainF0L_r1/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r2/range_v2m.json",
+    "E:/week_runs/eval/a73/mainF0L_r3/range_v2m.json"
+   ]
+  },
+  {
+   "where": "error_split/lane/components/capacity",
+   "reason": "student and teacher F1 vs GT on CULane VAL are not in any gathered json",
+   "sources": []
+  },
+  {
+   "where": "error_split/lane/components/a73_domain",
+   "reason": "file not found: E:/week_runs/eval/lane_layer_a.json",
+   "sources": [
+    "E:/week_runs/eval/lane_layer_a.json",
+    "E:/week_runs/eval/a73/mainF12L_r1/g3_frame.json",
+    "E:/week_runs/eval/a73/mainF12L_r2/g3_frame.json",
+    "E:/week_runs/eval/a73/mainF12L_r3/g3_frame.json"
+   ]
+  },
+  {
+   "where": "error_split/lane/components/class_distance",
+   "reason": "no class or distance breakdown exists for the lane part",
+   "sources": []
+  }
+ ]
+}
