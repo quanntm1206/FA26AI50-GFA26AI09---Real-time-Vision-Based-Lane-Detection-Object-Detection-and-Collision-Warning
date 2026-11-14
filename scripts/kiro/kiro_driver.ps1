@@ -5,11 +5,11 @@ For each task in <TasksJson> (in order, skipping done/blocked, waiting for "afte
   go back to Kiro, up to MaxTries -> on success git add of the task's "files" only, commit, push the current branch (no force).
 State: <StateDir>/state.json, logs <StateDir>/logs/<id>_<try>.log, summary <StateDir>/status.md. Never deletes files.
 Stops (no task started) when <StopFile> exists or a free-space check fails (< 2 GB on D: or E:).
-  pwsh -NoProfile -File scripts/kiro/kiro_driver.ps1 -TasksJson E:/week_runs/kiro/kiro_tasks.json -Repo E:/wt_eval
+  pwsh -NoProfile -File scripts/kiro/kiro_driver.ps1 -TasksJson E:/week_runs/kiro/kiro_tasks.json -RepoDefault E:/wt_eval   (a task may set "repo")
 #>
 param(
     [Parameter(Mandatory)] [string]$TasksJson,
-    [Parameter(Mandatory)] [string]$Repo,
+    [Parameter(Mandatory)] [string]$RepoDefault,
     [string]$StateDir = "E:/week_runs/kiro",
     [string]$StopFile = "E:/week_runs/STOP",
     [int]$MaxTries = 3,
@@ -54,6 +54,7 @@ try {
         if ($waiting.Count) { continue }
         $missing = @($t.needs | Where-Object { $_ -and -not (Test-Path $_) })
         if ($missing.Count) { $state[$t.id] = @{ status = "waiting"; tries = 0; note = "needs $($missing -join ', ')" }; continue }
+        $Repo = if ($t.repo) { $t.repo } else { $RepoDefault }
         $tries = if ($s) { [int]$s.tries } else { 0 }
         $feedback = ""
         $ok = $false
