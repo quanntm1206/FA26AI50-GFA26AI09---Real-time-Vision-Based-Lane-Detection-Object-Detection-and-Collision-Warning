@@ -12,7 +12,7 @@
               image: zoom-in creates new truncations); the crop image is blurred for s < 1 (a zoomed-out camera has fewer pixels / object)
       pitch   dy = U(-p, p) * fy added to every box row while the horizon estimate stays: a horizon (pitch) error
       height  c ~ logU(c_lo, c_hi): camera mounted c x higher -> box shifted by (c-1)(y2 - y_hor) (height unchanged), so the ground cue
-              scales by c while GT does not
+              (computed with the nominal camera height) shrinks by 1/c while GT does not
     each with probability p_aug; an augmented box that collapses (< MIN_BOX_PX) is reverted.
 Pure numpy except make_model (torch)."""
 

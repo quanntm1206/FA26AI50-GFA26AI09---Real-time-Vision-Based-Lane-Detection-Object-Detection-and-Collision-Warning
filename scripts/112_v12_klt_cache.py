@@ -59,8 +59,9 @@ def one_seq(args):
                 b0 = box.get((int(f) - k, int(r.yolo_id)))
                 if b0 is None:
                     continue
+                g0, g1 = g(int(f) - k), g(int(f))  # decode outside the timed region
                 t0 = time.perf_counter()
-                o = KS.klt_scale(g(int(f) - k), g(int(f)), b0)
+                o = KS.klt_scale(g0, g1, b0)
                 ms = (time.perf_counter() - t0) * 1e3
                 rows.append(
                     dict(

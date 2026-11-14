@@ -35,13 +35,13 @@ N_BOOT, SEED = 2000, 17
 TIE = 0.0005
 HZ_WINDOWS = [1, 5, 9, 15]  # D3 temporal median window (frames); 1 = no temporal filter
 HZ_MAX_AGE = 15
-D5_GRID = dict(kappa=[0.3, 1.0, 3.0], floor=[0.01, 0.03, 0.1, 0.3])
+D5_GRID = dict(kappa=[0.3, 1.0, 3.0, 10.0], floor=[0.01, 0.03, 0.1, 0.3, 1.0])
 T3_GRID = dict(
-    sigma_scale=[0.5, 1.0, 2.0, 4.0],
+    sigma_scale=[0.5, 1.0, 2.0, 4.0, 8.0],
     sigma_floor=[0.004, 0.01, 0.02, 0.04],
     gaps=[[1], [1, 2]],
-)  # = cfg v10.cue grids
-T4_GRID = dict(kappa=[0.3, 1.0, 3.0], floor=[0.01, 0.03, 0.1, 0.3])
+)  # = cfg v10.cue grids, sigma_scale extended by 8.0 because 4.0 (the old edge) won in the first DEV run
+T4_GRID = dict(kappa=[0.3, 1.0, 3.0, 10.0], floor=[0.01, 0.03, 0.1, 0.3, 1.0])
 ONSET_SLACK_S = 0.2
 
 
@@ -267,7 +267,7 @@ def main():
                 **B.point_metrics(tt[f"z_{r}"][m].to_numpy(), tt.z_near[m].to_numpy()),
             )
     cl_all = (t.seq + "_" + t.track_id.astype(str)).to_numpy()
-    for prev, cur in (("D0", "D1"), ("D1", "D2"), ("D2", "D3"), ("D3", "D4")):
+    for prev, cur in (("D0", "D1"), ("D1", "D2"), ("D2", "D3"), ("D3", "D4"), ("D2", "D4")):
         m = (clean[f"z_{prev}"] > 0) & (clean[f"z_{cur}"] > 0) & (clean.z_near > 0)
         deltas[f"{cur}-{prev}|clean"] = dict(
             n=int(m.sum()),

@@ -405,7 +405,7 @@ def stage_depth(W, a):
     for box in ("gt", "yolo"):
         for gt in GT_COLS:
             g = pop[gt].to_numpy(float)
-            for prev, cur in zip(rungs[:-1], rungs[1:]):
+            for prev, cur in list(zip(rungs[:-1], rungs[1:])) + [("D2", "D4")]:  # + D4 vs D2: D3 is not kept when it does not help, D4 then builds on D2
                 x, y = po[cur][box], po[prev][box]
                 m = np.isfinite(x) & np.isfinite(y) & (x > 0) & (y > 0) & (g > 0)
                 deltas[f"{cur}-{prev}|{box}|{gt}"] = dict(n=int(m.sum()), **B.paired_ci(x[m], y[m], g[m], W["clusters"][m], N_BOOT, SEED, metrics=("abs_rel", "rmse")))
