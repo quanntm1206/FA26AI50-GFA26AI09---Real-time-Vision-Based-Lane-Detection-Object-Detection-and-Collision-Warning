@@ -1,0 +1,659 @@
+{
+ "name": "v12 part C: improvement ladder, KITTI -> nuScenes external test (locked before nuScenes val, KITTI Object val and B1-eval were scored)",
+ "status": "LOCKED at the commit of this file; TEST_OPENED_v12_nuscenes.json follows",
+ "created_utc": "2026-11-14T05:27:21Z",
+ "branch": "exp/v12-ladder",
+ "code_commit_when_written": "8003abe48c994a6b53e499b5148b8b94e46b43d9",
+ "draft": "protocols/protocol_v12_draft.json (part B, selection on KITTI train / Tracking DEV only)",
+ "selection_run": "outputs/20261114T045217Z_v12_select",
+ "dev_evidence_run": "outputs/20261114T050544Z_v12_dev_evidence",
+ "dev_evidence_file": "protocols/v12_dev_ttc_evidence.json",
+ "plan": "~/.claude/plans/b-n-ang-hi-u-sai-delegated-token.md",
+ "rungs": {
+  "D0": "textbook heights (config prior_fixed_h), Z = fy*H/h",
+  "D1": "V2-M near-face height prior fitted on KITTI train (ladder_params.H1)",
+  "D2": "FUc: D1 + ground cue (cy horizon, label-free camera offset), inverse-variance log fusion",
+  "D3": {
+   "desc": "D2 with the lane vanishing-point horizon; NOT kept by KITTI selection",
+   "gate": {
+    "name": "raw_band25_65",
+    "bias_correct": false,
+    "vp_lo": 0.25,
+    "vp_hi": 0.65,
+    "min_quality": 0.2
+   },
+   "temporal_window_frames": 15,
+   "max_age_frames": 15,
+   "fallback": "cy; frame fallback rate (Object train) 0.5221"
+  },
+  "D4": {
+   "config": {
+    "margin_px": 2.0,
+    "infl_h": 1.0,
+    "use_width": true,
+    "infl_w": 3.0,
+    "recal": true
+   },
+   "horizon_source": "cy"
+  },
+  "D5": {
+   "desc": "HybridEKF on ln Z with the D4 depth",
+   "kappa": 0.3,
+   "floor": 0.3,
+   "abs_rel_clean": 0.09529107255663234,
+   "abs_rel_all": 0.08703842764979693,
+   "ekf": {
+    "sigma_e": 1.5,
+    "sigma_a": 10.0
+   }
+  },
+  "T0": "P0 box-height ratio of 2 frames",
+  "T1": "LS5: least-squares slope of ln h over 5 frames",
+  "T2": "EKF-h (v8 locked params, config v8.kf + protocols/protocol_v8_ttc_kf.json)",
+  "T3": {
+   "desc": "MultiCueEKF with the KLT scale cue (gap 1)",
+   "name": "T3_s4.0_f0.01_k1",
+   "constraint_satisfied": true,
+   "kind": "multi",
+   "cue": "klt",
+   "sigma_scale": 4.0,
+   "sigma_floor": 0.01,
+   "gaps": [
+    1
+   ]
+  },
+  "T4": {
+   "desc": "HybridEKF with D4 depth (configuration only)",
+   "name": "H_k1.0_f0.03",
+   "kappa": 1.0,
+   "floor": 0.03
+  },
+  "OXM": {
+   "desc": "v10 OX-M (Siamese MobileNetV4-S crop net, seed 17) as MultiCueEKF cue, zero-shot on nuScenes",
+   "cue": "oxm",
+   "sigma_scale": 0.5,
+   "sigma_floor": 0.01,
+   "gaps": [
+    1,
+    2
+   ],
+   "weights": "outputs/20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17/best.pt",
+   "weights_note": "torch fp32 best.pt (the cue of the v10 runs); int8 ONNX export exists (holdout MiD 127.5 vs 126.1) and is not used here"
+  },
+  "L1": "v11 FUc+R: 3-seed ensemble of the locked v11 step-2 checkpoints (protocol_v11_step2.json) on the v11 FUc base (near-face FUc fit, camera offsets self-calibrated label-free on the new camera)",
+  "L2": {
+   "seeds": [
+    17,
+    29,
+    41
+   ],
+   "checkpoints": {
+    "s17": {
+     "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17.pt",
+     "sha256": "d7ff111da36809c3abad619729dc6e1b93f1479273b2a2725c2b6b398031b73b"
+    },
+    "s29": {
+     "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s29.pt",
+     "sha256": "4506422fa92429a61e3e9fa25add44f1940c7781f48e37819a2524677edc5e70"
+    },
+    "s41": {
+     "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s41.pt",
+     "sha256": "68d439c9ff2365d2eda4438472e51b96376302ef654b4d22c624389acea58cca"
+    }
+   },
+   "onnx": {
+    "fp32": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_fp32.onnx",
+    "int8": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_int8.onnx",
+    "fp32_sha256": "e520bb515aee58bc44ee7ca1a01b42738573d2d6a24c3a658dfa1b10b7feb566",
+    "int8_sha256": "28db26511be18698f4dd2abf4fc49192f6af09d523f180c0a2cb1545a4b3498c",
+    "fp32_mb": 10.64,
+    "int8_mb": 3.49,
+    "int8_rel": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_int8.onnx"
+   },
+   "selected_config": "L2-aug",
+   "base_rung": "D4",
+   "desc": "L2-aug 3-seed ensemble (mean r_hat), base D4; int8 s17 ONNX scored as an extra row 'L2-int8'"
+  }
+ },
+ "ladder_params": {
+  "path": "outputs/20261114T043846Z_v12_select_depth/ladder_params.json",
+  "sha256": "4c6803a07aef13e9a6fb25904e8120e850e8eeea1d267a6c06b4320232c7d428"
+ },
+ "models": {
+  "d1_onnx": {
+   "path": "D:\\adas\\Pipeline-material\\models\\object\\d1_rfs_960.onnx",
+   "sha256": "c8572071ccf1db29f4fac9289880b935651f9b3232686660de626a5490170833"
+  },
+  "clrnet_r18_onnx": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\07_KHANG_PIPELINE_HANDOFF\\models\\lane_onnx\\clrnet-r18.onnx",
+   "sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4"
+  },
+  "l2": {
+   "seeds": [
+    17,
+    29,
+    41
+   ],
+   "checkpoints": {
+    "s17": {
+     "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17.pt",
+     "sha256": "d7ff111da36809c3abad619729dc6e1b93f1479273b2a2725c2b6b398031b73b"
+    },
+    "s29": {
+     "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s29.pt",
+     "sha256": "4506422fa92429a61e3e9fa25add44f1940c7781f48e37819a2524677edc5e70"
+    },
+    "s41": {
+     "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s41.pt",
+     "sha256": "68d439c9ff2365d2eda4438472e51b96376302ef654b4d22c624389acea58cca"
+    }
+   },
+   "onnx": {
+    "fp32": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_fp32.onnx",
+    "int8": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_int8.onnx",
+    "fp32_sha256": "e520bb515aee58bc44ee7ca1a01b42738573d2d6a24c3a658dfa1b10b7feb566",
+    "int8_sha256": "28db26511be18698f4dd2abf4fc49192f6af09d523f180c0a2cb1545a4b3498c",
+    "fp32_mb": 10.64,
+    "int8_mb": 3.49
+   },
+   "selected_config": "L2-aug",
+   "base_rung": "D4"
+  }
+ },
+ "comparisons": [
+  {
+   "new": "D1",
+   "base": "D0",
+   "kind": "depth",
+   "kitti_evidence": {
+    "source": "outputs/20261114T045217Z_v12_select/results.json depth.paired_deltas_vs_previous_rung['D1-D0|yolo|z_near'] (KITTI Object TRAIN, 5-fold dHash-cluster OOF, D1 boxes, GT = z_near, bootstrap over dHash clusters)",
+    "n": 15827,
+    "metric": "abs_rel",
+    "est": 0.011245723484290926,
+    "lo": 0.00941784378572688,
+    "hi": 0.01332874569443698
+   }
+  },
+  {
+   "new": "D2",
+   "base": "D1",
+   "kind": "depth",
+   "kitti_evidence": {
+    "source": "outputs/20261114T045217Z_v12_select/results.json depth.paired_deltas_vs_previous_rung['D2-D1|yolo|z_near'] (KITTI Object TRAIN, 5-fold dHash-cluster OOF, D1 boxes, GT = z_near, bootstrap over dHash clusters)",
+    "n": 15827,
+    "metric": "abs_rel",
+    "est": -0.0053907428807157265,
+    "lo": -0.00808335044328827,
+    "hi": -0.0019315913937709307
+   }
+  },
+  {
+   "new": "D3",
+   "base": "D2",
+   "kind": "depth",
+   "note": "D3 (lane VP horizon) was NOT kept by the KITTI selection; scored for completeness",
+   "kitti_evidence": {
+    "source": "outputs/20261114T045217Z_v12_select/results.json depth.paired_deltas_vs_previous_rung['D3-D2|yolo|z_near'] (KITTI Object TRAIN, 5-fold dHash-cluster OOF, D1 boxes, GT = z_near, bootstrap over dHash clusters)",
+    "n": 15827,
+    "metric": "abs_rel",
+    "est": 0.0003490188691352425,
+    "lo": -0.00063774638414648,
+    "hi": 0.0019192615841881113
+   }
+  },
+  {
+   "new": "D4",
+   "base": "D2",
+   "kind": "depth",
+   "note": "D3 not kept, D4 builds on D2 (horizon source cy)",
+   "kitti_evidence": {
+    "source": "outputs/20261114T045217Z_v12_select/results.json depth.paired_deltas_vs_previous_rung['D4-D2|yolo|z_near'] (KITTI Object TRAIN, 5-fold dHash-cluster OOF, D1 boxes, GT = z_near, bootstrap over dHash clusters)",
+    "n": 15827,
+    "metric": "abs_rel",
+    "est": -0.05066081846215109,
+    "lo": -0.05730534949271717,
+    "hi": -0.04453170079393102
+   }
+  },
+  {
+   "new": "D5",
+   "base": "D4",
+   "kind": "depth",
+   "note": "track-level (sequences only): HybridEKF on ln Z; KITTI evidence = Tracking DEV leakage-free tracks, AbsRel z_near",
+   "kitti_evidence": {
+    "source": "outputs/20261114T045217Z_v12_select/results.json track.paired_deltas_dev_clean['D5-D4|clean']",
+    "n": 3036,
+    "metric": "abs_rel",
+    "est": -0.004388731775796587,
+    "lo": -0.010008242548205749,
+    "hi": -0.00031854002581496976
+   }
+  },
+  {
+   "new": "L1",
+   "base": "D2",
+   "kind": "depth",
+   "note": "L1 = locked v11 FUc+R head (3-seed ensemble) on the v11 FUc base; KITTI evidence is the PROXY L1ref-D2 (v11 head recipe retrained on z_near targets in part B, GT boxes): the locked v11 head has no KITTI-train OOF number",
+   "kitti_evidence": {
+    "source": "outputs/20261114T045217Z_v12_select/results.json l2_cv.paired['L1ref-D2|clean|z_near'] (KITTI Object TRAIN 5-fold OOF, GT boxes, GT = z_near, clean condition)",
+    "note": "proxy for the locked L1",
+    "n": 18868,
+    "metric": "abs_rel",
+    "est": -0.08136983443791629,
+    "lo": -0.08938458823761157,
+    "hi": -0.07341327166222532
+   }
+  },
+  {
+   "new": "L2",
+   "base": "D4",
+   "kind": "depth",
+   "note": "L2-aug = camera-invariant head, 3-seed ensemble; KITTI evidence uses GT boxes (the L2 CV was run with GT boxes only)",
+   "kitti_evidence": {
+    "source": "outputs/20261114T045217Z_v12_select/results.json l2_cv.paired['L2-aug-base|clean|z_near'] (KITTI Object TRAIN 5-fold OOF, GT boxes, GT = z_near, clean condition)",
+    "note": "base = D4",
+    "n": 18868,
+    "metric": "abs_rel",
+    "est": -0.03157614546764041,
+    "lo": -0.03599359233724416,
+    "hi": -0.02708215689517297
+   }
+  },
+  {
+   "new": "L2",
+   "base": "L1",
+   "kind": "depth",
+   "note": "KITTI evidence: L2-aug minus L1ref (retrained v11 recipe), clean condition, GT boxes; under the camera stress conditions of part B L2 is better",
+   "kitti_evidence": {
+    "source": "outputs/20261114T045217Z_v12_select/results.json l2_cv.paired['L2-aug-L1ref|clean|z_near'] (KITTI Object TRAIN 5-fold OOF, GT boxes, GT = z_near, clean condition)",
+    "note": "base = L1ref proxy",
+    "n": 18868,
+    "metric": "abs_rel",
+    "est": 0.009304246700565108,
+    "lo": 0.007212009997692768,
+    "hi": 0.011562988766993977
+   }
+  },
+  {
+   "new": "T1",
+   "base": "T0",
+   "kind": "ttc",
+   "kitti_evidence": {
+    "source": "outputs/20261114T050544Z_v12_dev_evidence/results.json paired['T1-T0'].all_dev (KITTI Tracking DEV, all 8 sequences, v8.paired_mid, bootstrap over GT tracks)",
+    "n": 3963,
+    "metric": "mid_x1e4",
+    "est": -63.66043492719883,
+    "lo": -71.98807127136459,
+    "hi": -55.65913343934559
+   },
+   "kitti_evidence_sensitivity": {
+    "leakage_free_dev_tracks": {
+     "est": -66.5068609667915,
+     "lo": -77.46373864800725,
+     "hi": -56.36636332392188,
+     "n": 2850
+    }
+   }
+  },
+  {
+   "new": "T2",
+   "base": "T1",
+   "kind": "ttc",
+   "kitti_evidence": {
+    "source": "outputs/20261114T050544Z_v12_dev_evidence/results.json paired['T2-T1'].all_dev (KITTI Tracking DEV, all 8 sequences, v8.paired_mid, bootstrap over GT tracks)",
+    "n": 3939,
+    "metric": "mid_x1e4",
+    "est": -8.226852222978627,
+    "lo": -12.95458096182006,
+    "hi": -3.2769705064001027
+   },
+   "kitti_evidence_sensitivity": {
+    "leakage_free_dev_tracks": {
+     "est": -8.367232173878108,
+     "lo": -12.850964612310174,
+     "hi": -3.799575947892383,
+     "n": 2834
+    }
+   }
+  },
+  {
+   "new": "T3",
+   "base": "T2",
+   "kind": "ttc",
+   "kitti_evidence": {
+    "source": "outputs/20261114T050544Z_v12_dev_evidence/results.json paired['T3-T2'].all_dev (KITTI Tracking DEV, all 8 sequences, v8.paired_mid, bootstrap over GT tracks); equals part B T3_vs_EKFh_paired -19.20 [-24.33, -14.11]",
+    "n": 3922,
+    "metric": "mid_x1e4",
+    "est": -19.19931345925084,
+    "lo": -24.329570759773905,
+    "hi": -14.106629378362815
+   },
+   "kitti_evidence_sensitivity": {
+    "leakage_free_dev_tracks": {
+     "est": -21.116649538625023,
+     "lo": -26.707092516195573,
+     "hi": -15.560815385964736,
+     "n": 2818
+    }
+   }
+  },
+  {
+   "new": "T4",
+   "base": "T2",
+   "kind": "ttc",
+   "kitti_evidence": {
+    "source": "outputs/20261114T050544Z_v12_dev_evidence/results.json paired['T4-T2'].all_dev (KITTI Tracking DEV, all 8 sequences, v8.paired_mid, bootstrap over GT tracks); part B listed all tracks -1.25 and leakage-free -0.08",
+    "n": 3939,
+    "metric": "mid_x1e4",
+    "est": -1.2462245026823897,
+    "lo": -2.272958162695237,
+    "hi": -0.24146064175885054
+   },
+   "kitti_evidence_sensitivity": {
+    "leakage_free_dev_tracks": {
+     "est": -0.07778911042771723,
+     "lo": -0.9440588375729931,
+     "hi": 0.7846986181782104,
+     "n": 2834
+    }
+   }
+  },
+  {
+   "new": "OX-M",
+   "base": "T2",
+   "kind": "ttc",
+   "note": "OX-M v10 zero-shot on nuScenes; on KITTI DEV it is IN-SAMPLE for 6 of 8 sequences (holdout 0005, 0008 reported in the evidence json)",
+   "kitti_evidence": {
+    "source": "outputs/20261114T050544Z_v12_dev_evidence/results.json paired['OX-M-T2'].all_dev (KITTI Tracking DEV, all 8 sequences, v8.paired_mid, bootstrap over GT tracks)",
+    "n": 3891,
+    "metric": "mid_x1e4",
+    "est": -30.99036899011474,
+    "lo": -37.62517304556621,
+    "hi": -24.456509309468768
+   },
+   "kitti_evidence_sensitivity": {
+    "leakage_free_dev_tracks": {
+     "est": -36.22122307533104,
+     "lo": -43.5935160572257,
+     "hi": -28.515406556469152,
+     "n": 2796
+    },
+    "holdout_0005_0008": {
+     "est": -12.555376673442803,
+     "lo": -31.780911570237414,
+     "hi": 5.639327779711502,
+     "n": 698
+    }
+   }
+  }
+ ],
+ "rule": {
+  "text": "A rung is ADOPTED iff the KITTI paired delta CI95 upper bound < 0 AND the nuScenes paired delta CI95 upper bound < margin. Labels: accuracy (KITTI hi < 0 and nuScenes hi < 0); non-inferior (KITTI hi < 0, 0 <= nuScenes hi < margin); repetition (KITTI hi < 0, nuScenes hi >= margin); no KITTI gain (KITTI hi >= 0). Delta = new - base, negative = better.",
+  "margin_abs_rel": 0.005,
+  "margin_mid": 5.0,
+  "primary_condition": "nuScenes val, YOLOv8s D1 boxes (deployment), GT = z_near (near face), classes Car/Pedestrian/Cyclist; for TTC the same classes, D1 + ByteTrack tracks. df_exact (LiDAR p10), GT boxes and 'all mapped classes' are reported alongside and printed as alternative decisions.",
+  "kitti_evidence": "the numbers stored in each comparison (part-B selection runs); not recomputed in the locked run. Depth: KITTI Object train OOF (D1 boxes, z_near) except L-rungs (GT boxes, clean) and D5 (Tracking DEV leakage-free). TTC: Tracking DEV all tracks, leakage-free tracks as sensitivity."
+ },
+ "data": {
+  "kitti_object_val": "protocols/split_3dop/val.txt, head population (df_exact > 0, 6 prior classes, z_near > 0.5), GT columns z_near and df_exact of outputs/20261112T141711Z_v11_gt_A1/objects.csv; descriptive (opened several times in v11)",
+  "kitti_b1_eval": "Tracking sequences cfg v8.kf.eval_sequences, D1 + ByteTrack tracks (ADAS_Pipeline_v1 E1 cache), GT = near-face TTC of frames_near_V2M.csv; descriptive",
+  "nuscenes": {
+   "scenes_file": "protocols/v12_nusc_scenes.json",
+   "root_note": "root read from the scenes file, env NUSC_ROOT overrides",
+   "gt_run": "outputs/20261114T042908Z_v12_nusc_gt",
+   "cache_run": "outputs/20261114T042529Z_v12_nusc_cache",
+   "val_scenes": [
+    "scene-0003",
+    "scene-0012",
+    "scene-0013",
+    "scene-0014",
+    "scene-0015",
+    "scene-0016",
+    "scene-0017",
+    "scene-0018",
+    "scene-0035",
+    "scene-0036",
+    "scene-0038",
+    "scene-0039",
+    "scene-0092",
+    "scene-0093",
+    "scene-0094",
+    "scene-0095",
+    "scene-0096",
+    "scene-0097",
+    "scene-0098",
+    "scene-0099",
+    "scene-0100",
+    "scene-0101",
+    "scene-0102"
+   ],
+   "n_val_scenes": 23,
+   "split": "official nuScenes val scenes available in blob 01 (23 of 150); CAM_FRONT only"
+  },
+  "nusc_depth_objects": "class in Car/Pedestrian/Cyclist/Truck/Bus (Bus -> prior class Truck; 'primary' = Car/Pedestrian/Cyclist), projected box clipped to the image, z_near > 0.5 m AND df_exact > 0 (>= 1 LiDAR point in the 3D box) so that all GT definitions are scored on the same objects; no truncation / visibility / LiDAR-count filter. 'all' = primary + Truck/Bus. Excluded: Other (cones, barriers), ConstrVeh, Trailer.",
+  "yolo_matching": "same one-to-one greedy IoU matching as v11 / part B (dtt.v6.match_dets), IoU >= 0.5 (config yolo.match_iou) between the GT box of the object and the cached D1 detections (conf >= 0.25, mapped classes); unmatched objects are not scored in the YOLO conditions",
+  "detector_conf": "cached nuScenes detections stored with conf >= 0.1; scoring uses conf >= 0.25 (pipeline detector.conf, as the KITTI caches)"
+ },
+ "gt_definitions": {
+  "z_near": "camera z of the nearest face of the 3D box (primary, acceptance rule)",
+  "df_exact": "DistFormer-style LiDAR distance: 10th percentile (by height) of the LiDAR points inside the box (secondary)",
+  "z_center": "camera z of the 3D box centre; paper condition (DistFormer Table 2 protocol)"
+ },
+ "paper_condition": {
+  "boxes": "GT boxes",
+  "gt": "z_center",
+  "prediction": "Z_near_pred + 0.5 * L_prior(class); L_prior = median 3D box length per class of KITTI Object TRAIN labels (dtt dim_l; computed in the run and stored in results.json l_prior_kitti_train); a crude conversion (yaw ignored)",
+  "paper_numbers": "protocols/paper_numbers_v12.json; all learned rows are trained on nuScenes, only the zero-shot MOTSynth row is comparable to our zero-shot setting"
+ },
+ "self_calibration_nuscenes": {
+  "what": "label-free per-camera ground-cue offset of D2/D3/D4 (LD.self_calibrate) and of the v11 FUc (gp_offsets, same guard) from the D1 detections (conf >= 0.25) of the val scenes' CAM_FRONT images (keyframes + sweeps); guard >= 200 usable detections, else offset 0; cue bias / sigma(Z) and class priors stay the KITTI-train values; no label is read; the fitted offsets are stored in results.json nusc_depth.selfcal"
+ },
+ "ttc_nuscenes": {
+  "tracker": "ultralytics BYTETracker (bytetrack.yaml defaults of the installed ultralytics 8.4.171, track_buffer 30), the tracker ADAS_Pipeline_v1 / the KITTI Tracking caches use, fed with the cached D1 ONNX detections conf >= 0.25 (all 10 BDD classes, then traffic light / sign / train dropped); one tracker per scene over keyframes + sweeps (~12 Hz) in time order; filter time = real image timestamps",
+  "scoring": "at keyframes: track boxes matched one-to-one (IoU >= 0.5) to the GT objects (mapped classes, projected boxes) of that keyframe; the GT TTC is outputs/20261114T042908Z_v12_nusc_gt/tracks.csv ttc_gt of the matched instance, rows with ttc_gt undefined are not scored",
+  "metrics": "MiD x1e4 = |ln(1 - dt r) - ln(1 - dt / TTC_gt)| with dt = 0.1 s (KITTI convention on both datasets), GT TTC in (dt, 10 s] (config ttc.max_ttc_s), raw rate with r dt < 0.95; RTE median % and bins 0-3 / 3-6 / 6-20 s on every approaching row with an estimate; coverage = scored / GT-approaching rows",
+  "false_alerts": "omitted on nuScenes: GT is 2 Hz keyframes, continuous GT warning events (and an ego corridor) cannot be defined; reported on KITTI B1-eval with the existing Hysteresis (warn 2.7 s, critical 1.5 s)",
+  "T1": "LS5 = least-squares slope of ln h over 5 CONSECUTIVE images with the real image timestamps (nuScenes images are 0.05 / 0.10 s apart), same end-point correction as dtt.ttc_kf.WindowLS"
+ },
+ "bootstrap": {
+  "unit": "nuScenes: scene (23 clusters); KITTI Object val: dHash cluster; B1-eval: GT track",
+  "seed": 17,
+  "n": 2000,
+  "paired": true
+ },
+ "latency_ms_cpu_1thread": {
+  "l2_head_int8": {
+   "mean_ms": 0.8018673334057288,
+   "median_ms": 0.7771999989927281,
+   "p95_ms": 0.9599200038792333,
+   "n_warm": 50,
+   "n_run": 300,
+   "threads": 1
+  },
+  "l2_head_fp32": {
+   "mean_ms": 1.3973690001148498,
+   "median_ms": 1.3702000032935757,
+   "p95_ms": 1.702150002165581,
+   "n_warm": 50,
+   "n_run": 300,
+   "threads": 1
+  },
+  "klt_per_object": {
+   "mean": 1.9361767500231508,
+   "median": 1.7372500042256434,
+   "p95": 3.829384999698957,
+   "n": 400,
+   "note": "one KLT scale (gap 1), images already in memory, OpenCV 1 thread"
+  },
+  "ladder_D0_D4_per_object": {
+   "batch_amortised_ms": 0.006997795919270008,
+   "single_row_pandas_call_ms": 2.0140204999916023,
+   "note": "numpy / pandas implementation; a phone port is plain floats (cf. dtt.v6.fuc_one)"
+  },
+  "D5_step": {
+   "ms": 0.033396999999240506
+  },
+  "D3_vp_per_frame": {
+   "ms": 0.16894466665689833,
+   "note": "line fits + intersection only; CLRNet itself already runs for the lane module"
+  },
+  "v11_head_int8_ms": 0.7825746673430937,
+  "oxm_int8_median_ms": 2.6298000011593103,
+  "source": "copied from the part-B draft (protocol_v12_draft.json) and outputs/20261110T123018Z_ttcnet_export/oxm_meta.json; L1 latency see outputs/20261112T151022Z_v11_head_final/final.json"
+ },
+ "files_sha256": {
+  "kitti_train_split": {
+   "path": "protocols/split_3dop/train.txt",
+   "sha256": "b6417a1d9b18c8fdb085128e633d28ff321b7674a6d1b3841b8f43d865b281cb"
+  },
+  "objects_csv_kitti_v11_gt_A1": {
+   "path": "outputs/20261112T141711Z_v11_gt_A1/objects.csv",
+   "sha256": "de938c2a7ac3dab15867016dacc3a885a42aeba2b753b798a3a868feb3c0845a"
+  },
+  "object_det.csv": {
+   "path": "outputs/_cache_v12/object_det.csv",
+   "sha256": "e849923408f9359d4bb5fdbe9869d2198e8468754932d8995c7ec77e93be7a99"
+  },
+  "tracking_det.csv": {
+   "path": "outputs/_cache_v12/tracking_det.csv",
+   "sha256": "73b0f56834e2a5b94973892d6faced36695f9b9a5f23553285064d07cd4dd440"
+  },
+  "object_lane.jsonl": {
+   "path": "outputs/_cache_v12/object_lane.jsonl",
+   "sha256": "9400938700ae99bda6d3beddaaf957f0a72e07947d1fdc7716eb0e95a2a2b70d"
+  },
+  "tracking_lane.jsonl": {
+   "path": "outputs/_cache_v12/tracking_lane.jsonl",
+   "sha256": "7c4e3a51f689f627624526fa8b029118d7fe1038515efe150159a76bb0051d75"
+  },
+  "tracking_klt.csv": {
+   "path": "outputs/_cache_v12/tracking_klt.csv",
+   "sha256": "11954fff052099728566f695269c89cc27fa21e53e2b32e76645bdb57177caf6"
+  },
+  "d1_onnx": {
+   "path": "D:\\adas\\Pipeline-material\\models\\object\\d1_rfs_960.onnx",
+   "sha256": "c8572071ccf1db29f4fac9289880b935651f9b3232686660de626a5490170833"
+  },
+  "clrnet_r18_onnx": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\07_KHANG_PIPELINE_HANDOFF\\models\\lane_onnx\\clrnet-r18.onnx",
+   "sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4"
+  },
+  "l2_s17": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17.pt",
+   "sha256": "d7ff111da36809c3abad619729dc6e1b93f1479273b2a2725c2b6b398031b73b"
+  },
+  "l2_s29": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s29.pt",
+   "sha256": "4506422fa92429a61e3e9fa25add44f1940c7781f48e37819a2524677edc5e70"
+  },
+  "l2_s41": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s41.pt",
+   "sha256": "68d439c9ff2365d2eda4438472e51b96376302ef654b4d22c624389acea58cca"
+  },
+  "l2_int8_onnx": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_int8.onnx",
+   "sha256": "28db26511be18698f4dd2abf4fc49192f6af09d523f180c0a2cb1545a4b3498c"
+  },
+  "l2_fp32_onnx": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_fp32.onnx",
+   "sha256": "e520bb515aee58bc44ee7ca1a01b42738573d2d6a24c3a658dfa1b10b7feb566"
+  },
+  "ladder_params": {
+   "path": "outputs/20261114T043846Z_v12_select_depth/ladder_params.json",
+   "sha256": "4c6803a07aef13e9a6fb25904e8120e850e8eeea1d267a6c06b4320232c7d428"
+  },
+  "v11_head_main_s17": {
+   "path": "outputs\\20261112T150141Z_v11_head_final\\head_main_s17.pt",
+   "sha256": "10258f0da4318b02e4ff1b9d3a123087ee5b8e7dbfe8f3f6fbcc04a5e36166cf"
+  },
+  "v11_head_main_s29": {
+   "path": "outputs\\20261112T150141Z_v11_head_final\\head_main_s29.pt",
+   "sha256": "be07d2c2298620096a380c61b283cd5082a957d68d8a7855ee17f5704f59903a"
+  },
+  "v11_head_main_s41": {
+   "path": "outputs\\20261112T150141Z_v11_head_final\\head_main_s41.pt",
+   "sha256": "5c5cea5ff63d85f0207a95d56affdbb705311da2260170f08848f1b61e46f284"
+  },
+  "v11_fuc_fit_near": {
+   "path": "outputs/_cache_v11_ttcdepth/fuc_fit_near.pkl",
+   "sha256": "85cf17afe04f4f7e8600dffc33c19d2abebcfd4cc14120401a7a21db93fed7ff"
+  },
+  "oxm_s17_best": {
+   "path": "outputs/20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17/best.pt",
+   "sha256": "cadb31c259ebcc606a04e0751e6866850d8b7d4d84c7763da7c2a5e8c254566f"
+  },
+  "oxm_s17_cue_kitti": {
+   "path": "outputs/20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17/tracking_box_logtau.csv",
+   "sha256": "009f2588fee288b708b164b5c27abe94b7db2c85364a9f1303bcb0419b0e7f1a"
+  },
+  "oxm_int8_onnx": {
+   "path": "outputs/20261110T123018Z_ttcnet_export/oxm_int8.onnx",
+   "sha256": "b265c08fe090a5ab9a6cf9a7892fe1f9569ef78ba7355e8a73ea7b5b0d23b4cc"
+  },
+  "nusc_scenes": {
+   "path": "protocols/v12_nusc_scenes.json",
+   "sha256": "6818d682772fe59b9a5bb844110a59cd09571727aff021f4e619a9f655320d44"
+  },
+  "nusc_splits_official": {
+   "path": "protocols/v12_nusc_splits_official.json",
+   "sha256": "86b42239d43205fedbc0497292b5cfacbb1a051aea88a20061a92e157717b30a"
+  },
+  "nusc_gt_objects.csv": {
+   "path": "outputs/20261114T042908Z_v12_nusc_gt/objects.csv",
+   "sha256": "0403b0c1ff74628d85c835738e7e5f4af4b5ee177a738a4893b69e1063fc7785"
+  },
+  "nusc_gt_tracks.csv": {
+   "path": "outputs/20261114T042908Z_v12_nusc_gt/tracks.csv",
+   "sha256": "6d4dbd55d092bd3cd177a201cd8886405a0d2999bf1729af1fbfff31ba06dcec"
+  },
+  "nusc_cache_det.csv": {
+   "path": "outputs/20261114T042529Z_v12_nusc_cache/det.csv",
+   "sha256": "f6186cf421348734d4127a6cb2e528405c3dfa1228c6aa4452af2f1b548c23b7"
+  },
+  "nusc_cache_lanes.jsonl": {
+   "path": "outputs/20261114T042529Z_v12_nusc_cache/lanes.jsonl",
+   "sha256": "9317f301b6d39f96d38c16ee1f7925e6179a6b91a1fb507440220fd6b81c357b"
+  },
+  "nusc_cache_images.csv": {
+   "path": "outputs/20261114T042529Z_v12_nusc_cache/images.csv",
+   "sha256": "070615881d6ae496ba0e3fc5415dd004900d2da8f53f76248703990613df4d0d"
+  },
+  "dev_ttc_evidence": {
+   "path": "protocols/v12_dev_ttc_evidence.json",
+   "sha256": "b34727075ae2865f706d2dda5a439249919e3935f67c24b0ae9795fafb056d03"
+  },
+  "paper_numbers_v12": {
+   "path": "protocols/paper_numbers_v12.json",
+   "sha256": "f203d41cc565aaad8553ff26f0cbd61b9dd5d5af7c45f902842bacf7b4da9279"
+  }
+ },
+ "code_sha256": {
+  "src/dtt/v12/ladder.py": "cbc714a354e3d796150f05abfbefd1ef8a60ca130d8dc4dd51d6f304b298023c",
+  "src/dtt/v12/l2.py": "b4043ffd9dcfa846fd9c80549c0023063d7d7b7674000e5b4c8fc33e361edffd",
+  "src/dtt/v12/horizon.py": "3be4c50b07cf7bd9f37d8f035789b55bfb3b9bbf29335243f3bbfb13c7df2e9e",
+  "src/dtt/v12/truncation.py": "6cc470e76439acf4afa217b0ff329d7187dc393a17411d2cc19491ef105ffa0a",
+  "src/dtt/v12/klt_scale.py": "19336329daeb9b18aa453776fe08718ded6af6252372bdfdfc933d8cd4f128f0",
+  "src/dtt/v12/nusc.py": "1607c0373624f49ed7de666baf27302a714ab6a6603187fa8cb22cc24d4b1c4b",
+  "src/dtt/v12/models_io.py": "25ebb83d0bf11fb0aae27b009817760831e123aecbdc37c3fedf34f2219ab537",
+  "src/dtt/v12/evalkit.py": "ccfe57fcbe82cacb0c919918db09c1fa568d05437a1df8df9885c49389afbd6e",
+  "src/dtt/v11/baselines.py": "dd016f994896e3b989e41d4b91551b6b50c18063237b2944b5ff43d41f34f4b1",
+  "src/dtt/v11/head.py": "afbabbc4e2b10cb1113963d66faf6f125a72372d1b6266372211cdc39cc93c5a",
+  "src/dtt/v11/ttc_depth.py": "6482d77b4701e7eef5507e5ca9db7cdd1fd35861eefe318ae7fd802c8071615c",
+  "src/dtt/ttc_kf.py": "a936387d5caa34aa98dca04b3c81ab74844b056c59f6a94cf8f00dce080aa1ea",
+  "src/dtt/ttc_multi.py": "7cb19dbfd046ecf3c32b8d106cbe1ed80cc016d09e01d4b8519dbffaedd7327c",
+  "src/dtt/fusion.py": "349d72fef06b4ed33bf456dcbca20ad74d5ea0d153fe582f0d86192381b04eb0",
+  "src/dtt/v6.py": "f83ce62ba0f3fbf877494d0d8921cccc23043422f90927e70daa873ee8d816c9",
+  "src/dtt/matching.py": "afd25a8fb09061de3c90125e9838debc7c02c48454a499cc383c7849a1b6ca4f",
+  "src/dtt/ttcnet/model.py": "9df6031645d1e93f1f513cd05bf4e5ee0c9b88edc87f865823e941240edfe267",
+  "src/dtt/ttcnet/data.py": "de5ecda274a07f07ba024b5e146a3c4a2691bea2dbd5150c2bd8aca3d2b1ed3c",
+  "scripts/75_ttc_kf.py": "39753b4f845d2d92173a1c97633f84310d52ce8f6639560e7723b1f089a0b889",
+  "scripts/80_ttc_v10.py": "9efef76425105616ac6c53e1e0f46d924eb9dbc89554356ad5b97269441bd042",
+  "scripts/91_v11_baselines.py": "04718a23f5b45c6e6436b7e3141d86b5ae889abc04ff1f34f1b3c097e231e260",
+  "scripts/93_v11_head_train.py": "888f878d3e068d6ae889542a7edd1fc770f41d7422a88eafee1f0e9a2df9668b",
+  "scripts/94_v11_step2_eval.py": "7528d5aa2dff920ed9bee829dfbf9844cbfa1e326ea3626ce5360f1ebea52503",
+  "scripts/95_v11_ttc_depth.py": "7d846bb4e09728c072556a4480de9f8bfc76a3d253667895264995ac9f716eed",
+  "scripts/114_v12_track_select.py": "bf2138e1af94dd8575d54f693cb6394abd5f751708693ff349b5a0a8805c1690",
+  "scripts/120_v12_locked_eval.py": "46e2e84b7e5e4ec7614c6432abe3145f689a286de3a8f7666c2aa934189da54a"
+ },
+ "amendments": []
+}

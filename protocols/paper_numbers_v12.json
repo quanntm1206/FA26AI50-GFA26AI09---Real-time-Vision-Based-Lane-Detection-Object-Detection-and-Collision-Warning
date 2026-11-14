@@ -1,0 +1,64 @@
+{
+ "_about": "Hand-entered numbers quoted from DistFormer (Panariello et al., CVIU 2025; arXiv 2401.03191v2). Every other number in the v12 tables is read from result JSON files. AbsRel / delta1 stored as fractions, RMSE in metres.",
+ "source": "arXiv 2401.03191v2 Tables 2,3,5, read 2026-11-14",
+ "nuscenes_table2": {
+  "protocol": "nuScenes, GT boxes, GT = camera z of the 3D box CENTRE (Li et al. 2022 export_kitti.py protocol); every learned method is trained ON nuScenes",
+  "methods": {
+   "SVR": {
+    "abs_rel": 0.5765,
+    "rmse": 19.18,
+    "d1": 0.3249
+   },
+   "DisNet": {
+    "abs_rel": 0.1847,
+    "rmse": 8.27,
+    "d1": 0.766
+   },
+   "Zhu & Fang": {
+    "abs_rel": 0.1495,
+    "rmse": 7.507,
+    "d1": 0.8454
+   },
+   "DistFormer (no MoM)": {
+    "abs_rel": 0.1116,
+    "rmse": 6.363,
+    "d1": 0.911
+   },
+   "DistFormer (+MoM)": {
+    "abs_rel": 0.0813,
+    "rmse": 5.092,
+    "d1": 0.9533
+   }
+  }
+ },
+ "nuscenes_zero_shot_table5": {
+  "protocol": "DistFormer +MoM trained on MOTSynth (synthetic), tested on nuScenes, Pedestrian only",
+  "DistFormer (+MoM), MOTSynth -> nuScenes, Pedestrian": {
+   "abs_rel": 0.1994
+  }
+ },
+ "kitti_table3": {
+  "protocol": "KITTI 3DOP val, GT boxes, GT = LiDAR p10 distance (DistFormer protocol); Car-only rows in protocols/paper_numbers_v11.json",
+  "methods": {
+   "SVR": {
+    "abs_rel": 1.472
+   },
+   "IPM": {
+    "abs_rel": 0.39
+   },
+   "DisNet": {
+    "abs_rel": 0.253
+   },
+   "Zhu & Fang": {
+    "abs_rel": 0.541
+   },
+   "DepthAnythingV2-L": {
+    "abs_rel": 0.2722
+   },
+   "DistFormer": {
+    "abs_rel": 0.1039
+   }
+  },
+  "car_only_source": "protocols/paper_numbers_v11.json distance_kitti_3dop.methods"
+ }
+}
