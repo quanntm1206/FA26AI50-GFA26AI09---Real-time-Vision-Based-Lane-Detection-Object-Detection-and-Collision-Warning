@@ -19,10 +19,14 @@ from pathlib import Path
 DET_RATE_MIN_HZ = 5.0           # amendment 1b, kitti_fps_sweep_v1: 5 Hz not worse than 10 Hz
 T10, T15 = 10.0, 15.0
 CRITICAL_STATUS = {4, 5, 6}     # PowerManager THERMAL_STATUS_CRITICAL / EMERGENCY / SHUTDOWN
-LANE_BACKEND = {"F0": "ort_cpu", "F11": "htp", "F11U": "htp", "F12": "htp", "F12L": "htp", "F13": "htp"}  # others: gpu
+LANE_BACKEND = {"F0": "ort_cpu", "F0L": "ort_cpu", "F11": "htp", "F11U": "htp", "F12": "htp", "F12L": "htp",
+                "F12S": "htp", "F13": "htp"}  # others: gpu
 REPORT_ONLY = {"F11U"}          # uncapped ceiling, 1 run, not a candidate
 A2 = ("F12L", "F13")            # amendment 2 variants: decided by their own rule (G3_frame non-inferiority), not the v1 rule
 A2_MARGIN = 0.03                # amendment_2.G3_frame.gate: mean agree(F13) >= mean agree(F12L) - 0.03
+A3 = ("F0L", "F12S")            # amendment 3 variants (F0L = CLRNet on the phone, G3_frame ceiling)
+A3_CANDIDATES = ("F12L", "F12S", "F13")
+A3_MARGIN = 0.05                # amendment_3.default_change_rule: agree >= agree(F0L) - 0.05
 R1_FPS, R1_LANE_HZ = 3.31, 1.16  # gates.release_R1
 
 
@@ -44,6 +48,23 @@ def l3(run_root: Path, r: dict) -> dict:
     ok = crit == 0 and r["battery_temp_max_c"] < 45 and r["span_s"] >= 1199 and r["minutes_with_frames"] >= 20
     return {"critical_samples": crit, "battery_temp_max_c": r["battery_temp_max_c"], "span_s": round(r["span_s"], 1),
             "minutes_with_frames": r["minutes_with_frames"], "pass": ok}
+
+
+def thermal_counts(run_root: Path, dirs: list[str]) -> dict:
+    """thermal.csv samples per thermal_status (0 NONE .. 3 SEVERE), summed over runs and per run."""
+    names = {0: "NONE", 1: "LIGHT", 2: "MODERATE", 3: "SEVERE", 4: "CRITICAL", 5: "EMERGENCY", 6: "SHUTDOWN"}
+    per = {}
+    for d in dirs:
+        c: dict[str, int] = {}
+        with open(run_root / d / "thermal.csv", newline="") as f:
+            for row in csv.DictReader(f):
+                try:
+                    k = names.get(int(float(row["thermal_status"])), row["thermal_status"])
+                except (KeyError, ValueError):
+                    k = str(row.get("thermal_status"))
+                c[k] = c.get(k, 0) + 1
+        per[d] = c
+    return per
 
 
 def lane_rate_5_20(run_root: Path, run_dir: str) -> float:
@@ -69,6 +90,7 @@ def main() -> None:
     ap.add_argument("--png", default="")
     ap.add_argument("--stability", default="", help="lane_stability.py json (amendment 2)")
     ap.add_argument("--png-a2", default="", help="amendment 2 chart (F12 / F12L / F13)")
+    ap.add_argument("--png-a3", default="", help="amendment 3 chart (F0L ceiling, F12L / F12S / F13)")
     a = ap.parse_args()
 
     summ = json.loads(Path(a.summary).read_text(encoding="utf-8"))
@@ -90,7 +112,7 @@ def main() -> None:
                 "dir": r["dir"], "fps_0_5min": r["fps_0_5min"], "warn_rate_5_20min": r["warn_rate_5_20min"],
                 "det_rate_5_20min": r["det_rate_5_20min"], "lane_p50_ms": r["lane_p50"], "L3": l3(run_root, r),
                 "G3": g3})
-            if v in A2 or v == "F12":
+            if v in A2 + A3 or v == "F12":
                 gf = run_root / r["dir"] / "g3_frame.json"
                 g3f = json.loads(gf.read_text(encoding="utf-8")) if gf.exists() else None
                 # summary only; the per-result rows stay in <run>/g3_frame.json
@@ -126,7 +148,7 @@ def main() -> None:
         return (not variants[v]["report_only"]) and variants[v]["n_runs"] >= 3 and g["L3"] and g["det_rate"] \
             and g["G5_backend"] and g["G3"] in (True, "reference")
 
-    v1_names = [v for v in variants if v not in A2]
+    v1_names = [v for v in variants if v not in A2 + A3]
     eligible = [v for v in v1_names if passes_all(v)]
     winner = max(eligible, key=lambda v: variants[v]["warn_rate_5_20min_mean"]) if eligible else None
     best_student = max((v for v in v1_names if not variants[v]["report_only"] and v != "F0"),
@@ -149,7 +171,8 @@ def main() -> None:
         stab_by = {s["run"]: s for s in stab}
         a2 = {"rule": "amendment_2: mean agree_rate(F13) >= mean agree_rate(F12L) - 0.03; other gates as F12 "
                       "(T10 / T15, L3 3/3, R1, det_rate >= 5, G5); thresholds unchanged", "variants": {}}
-        for v in ("F12",) + A2:
+        lane_v = {}
+        for v in [x for x in ("F12", "F0L", "F12L", "F12S", "F13") if x in variants]:
             vv = variants[v]
             rs = vv["runs"]
             agree = [x["G3_frame"]["agree_rate"] for x in rs if x.get("G3_frame")]
@@ -157,7 +180,7 @@ def main() -> None:
                 vals = [stab_by[x["dir"]][key] for x in rs if x["dir"] in stab_by and stab_by[x["dir"]][key] is not None]
                 return st.mean(vals) if vals else None
             r1 = vv["warn_rate_5_20min_mean"] >= R1_FPS and st.mean(x["lane_rate_5_20min"] for x in rs) >= R1_LANE_HZ
-            a2["variants"][v] = {
+            lane_v[v] = {
                 "n_runs": vv["n_runs"], "fps_0_5min_mean": vv["fps_0_5min_mean"],
                 "warn_rate_5_20min_mean": vv["warn_rate_5_20min_mean"], "det_rate_5_20min_mean": vv["det_rate_5_20min_mean"],
                 "lane_rate_5_20min_mean": st.mean(x["lane_rate_5_20min"] for x in rs),
@@ -174,7 +197,9 @@ def main() -> None:
                 "gates": {"T10": vv["T10"], "T15": vv["T15"], "L3": vv["gates"]["L3"], "R1": r1,
                           "det_rate": vv["gates"]["det_rate"], "G5": vv["gates"]["G5_backend"],
                           "event_G3": vv["gates"]["G3"]},
+                "thermal_samples": thermal_counts(run_root, [x["dir"] for x in rs]),
             }
+        a2["variants"] = {v: lane_v[v] for v in ("F12",) + A2}
         f12l, f13 = a2["variants"]["F12L"]["agree_rate_mean"], a2["variants"]["F13"]["agree_rate_mean"]
         g = f12l is not None and f13 is not None and f13 >= f12l - A2_MARGIN
         o = a2["variants"]["F13"]["gates"]
@@ -184,6 +209,38 @@ def main() -> None:
                           "note": "no absolute agree floor is registered; a default change needs a user decision"}
         out["amendment_2"] = a2
         print(json.dumps(a2["decision"]))
+        if all(v in lane_v for v in A3):
+            ceil = lane_v["F0L"]["agree_rate_mean"]
+            thr = ceil - A3_MARGIN
+            cand = {}
+            for v in A3_CANDIDATES:
+                g = lane_v[v]["gates"]
+                ag = lane_v[v]["agree_rate_mean"]
+                checks = {"agree_ge_threshold": ag is not None and ag >= thr, "T10": g["T10"], "L3": g["L3"], "R1": g["R1"],
+                          "det_rate": g["det_rate"], "G5": g["G5"]}
+                cand[v] = {"agree_rate_mean": ag, "warn_rate_5_20min_mean": lane_v[v]["warn_rate_5_20min_mean"],
+                           "checks": checks, "pass": all(checks.values()), "T15": g["T15"]}
+            passing = [v for v in cand if cand[v]["pass"]]
+            winner = max(passing, key=lambda v: cand[v]["warn_rate_5_20min_mean"]) if passing else None
+
+            def delta(a_, b_, k):
+                x, y = lane_v[a_][k], lane_v[b_][k]
+                return None if x is None or y is None else y - x
+            keys = ("loss_left_mean", "loss_right_mean", "far_jump_left_gt40_mean", "far_jump_right_gt40_mean",
+                    "far_jump_left_p90_px_mean", "far_jump_right_p90_px_mean", "agree_rate_mean",
+                    "lane_rate_5_20min_mean", "warn_rate_5_20min_mean")
+            out["amendment_3"] = {
+                "rule": "amendment_3.default_change_rule: mean agree >= mean agree(F0L) - 0.05, T10, L3 3/3, R1, "
+                        "det_rate >= 5, G5; among passing, highest warn_rate 5-20 min; default change is its own commit",
+                "variants": {v: lane_v[v] for v in ("F0L",) + A3_CANDIDATES},
+                "ceiling_F0L_agree": ceil, "threshold": thr, "candidates": cand,
+                "attribution": {
+                    "F12L_to_F12S_smoother": {k: delta("F12L", "F12S", k) for k in keys},
+                    "F12S_to_F13_speed_spacing": {k: delta("F12S", "F13", k) for k in keys},
+                },
+                "decision": {"passing": passing, "winner_by_rule": winner, "default_change_in_this_commit": False},
+            }
+            print(json.dumps(out["amendment_3"]["decision"]))
     Path(a.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(out["decision"]))
 
@@ -224,6 +281,51 @@ def main() -> None:
         fig.suptitle("app_fps amendment 2, A73, a73_130656_20min.mp4, battery, 1200 s")
         fig.tight_layout()
         fig.savefig(a.png_a2, dpi=120)
+
+    if a.png_a3 and "amendment_3" in out:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        a3 = out["amendment_3"]
+        names = ["F0L", "F12L", "F12S", "F13"]
+        vs = a3["variants"]
+        fig, axs = plt.subplots(1, 3, figsize=(14, 4))
+        ax = axs[0]
+        ax.bar(range(4), [vs[v]["agree_rate_mean"] for v in names], 0.55,
+               color=["tab:gray", "tab:green", "tab:green", "tab:green"])
+        for i, v in enumerate(names):
+            for y in vs[v]["agree_rate_runs"]:
+                ax.plot(i, y, "k.", ms=4)
+        ax.axhline(a3["threshold"], ls="--", lw=1, color="tab:red", label=f"F0L mean - 0.05 = {a3['threshold']:.3f}")
+        ax.set_xticks(range(4), names)
+        ax.set_ylim(0.7, 0.9)
+        ax.set_ylabel("G3_frame agree rate vs CLRNet (PC)")
+        ax.legend(loc="lower right", fontsize=8)
+        ax.set_title("agree (F0L = CLRNet on the phone)")
+        ax = axs[1]
+        ax.bar(range(4), [vs[v]["warn_rate_5_20min_mean"] for v in names], 0.55, color="tab:orange")
+        for i, v in enumerate(names):
+            for r in variants[v]["runs"]:
+                ax.plot(i, r["warn_rate_5_20min"], "k.", ms=4)
+        ax.axhline(T10, ls="--", lw=1, color="tab:orange", label="T10 = 10")
+        ax.set_xticks(range(4), names)
+        ax.set_ylabel("warn_rate 5-20 min (frames / s)")
+        ax.legend(loc="upper left", fontsize=8)
+        ax.set_title("warn_rate (dots = runs)")
+        ax = axs[2]
+        st_names = ["F12L", "F12S", "F13"]
+        w = 0.2
+        series = [("loss_left_mean", "lost left"), ("loss_right_mean", "lost right"),
+                  ("far_jump_left_gt40_mean", "far jump >40px left"), ("far_jump_right_gt40_mean", "far jump >40px right")]
+        for k, (key, lab) in enumerate(series):
+            ax.bar([i + (k - 1.5) * w for i in range(3)], [100 * (vs[v][key] or 0) for v in st_names], w, label=lab)
+        ax.set_xticks(range(3), st_names)
+        ax.set_ylabel("% of consecutive lane results")
+        ax.legend(fontsize=7)
+        ax.set_title("lane stability (lanes.csv)")
+        fig.suptitle("app_fps amendment 3, A73, a73_130656_20min.mp4, battery, 1200 s")
+        fig.tight_layout()
+        fig.savefig(a.png_a3, dpi=120)
 
     if a.png:
         import matplotlib

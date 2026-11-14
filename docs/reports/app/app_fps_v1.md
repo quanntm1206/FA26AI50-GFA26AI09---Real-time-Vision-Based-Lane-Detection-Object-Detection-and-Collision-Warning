@@ -99,3 +99,60 @@ Notes:
 - F12L warn_rate (11.60) is 0.58 below F12 (12.18). F12 ran from APK `180bc8d` on 2026-11-12/13. F12L ran from `57bdbaa` with
   lane_log on, on 2026-11-14. Which of these causes the gap is not tested here.
 - F13 FPS 0-5 min gains only +0.38 over F12L. Lane spacing alone does not reach T15.
+
+## Amendment 3: F0L (CLRNet on the phone, ceiling) + F12S (smoother only)
+
+Runs 2026-11-14 14:31-18:03 from APK `57bdbaa` (same as amendment 2), 3 rounds each, round 2 reversed (F12S then F0L), battery,
+1200 s, cool-down thermal NONE + SKIN ≤ 34 °C for 120 s. 6/6 valid, 0 failed. Every run has `lanes.csv`; `fps_config`: F0L
+`lane_smooth v1 / lane_log on`, F12S `lane_smooth v2 / lane_log on / lane_every 0`. Scorer unchanged (`score_g3_frame.py
+--crop-top-frac 0.17`, same ref cache). An earlier F0L_r1 start (06:55) was stopped by the user before pull; it left no run folder
+and was rerun. Numbers: `app_fps_v1.json` key `amendment_3`; chart `app_fps_v1_a3.png`.
+
+![amendment 3: agree, warn_rate, lane stability](app_fps_v1_a3.png)
+
+| | F0L | F12L | F12S | F13 |
+|---|---|---|---|---|
+| FPS 0-5 min | 5.19 | 14.06 | 13.54 | 14.44 |
+| warn_rate 5-20 min (T10 ≥ 10) | 2.67 | 11.60 | 9.88 (8.81 / 8.90 / 11.93) | 12.17 |
+| det_rate 5-20 min (≥ 5) | 2.67 | 6.46 | 6.01 | 6.77 |
+| lane results / s 5-20 min | 0.97 | 3.65 | 2.67 | 1.52 |
+| G3_frame agree, mean (runs) | 0.829 (0.837 / 0.831 / 0.819) | 0.856 | 0.857 (0.862 / 0.859 / 0.851) | 0.843 |
+| event G3 match (runs) | 0.00 / 0.17 / 0.00 | 0.50 / 0.33 / 0.00 | 0.50 / 0.17 / 0.33 | 0.00 / 0.67 / 0.33 |
+| lost ego lane left / right | 1.5 % / 2.7 % | 3.1 % / 1.3 % | 2.3 % / 1.3 % | 3.8 % / 1.8 % |
+| far end jump > 40 px left / right | 7.8 % / 8.2 % | 19.6 % / 10.2 % | 7.8 % / 4.1 % | 11.0 % / 6.4 % |
+
+### default_change_rule (threshold = agree(F0L) − 0.05 = 0.829 − 0.05 = **0.779**)
+
+| Check | F12L | F12S | F13 |
+|---|---|---|---|
+| agree ≥ 0.779 | PASS (0.856) | PASS (0.857) | PASS (0.843) |
+| T10 | PASS (11.60) | **FAIL (9.88)** | PASS (12.17) |
+| L3 3/3 | PASS | PASS | PASS |
+| R1 | PASS | PASS | PASS |
+| det_rate ≥ 5 | PASS | PASS | PASS |
+| G5 (htp) | PASS | PASS | PASS |
+| **Rule** | **PASS** | FAIL | **PASS** |
+| T15 (reported, not in the rule) | FAIL | FAIL | FAIL |
+
+Passing: F12L, F13. Highest warn_rate among them: **F13 (12.17)** → winner by rule. **The app default is not changed in this
+commit**; per the amendment the change is its own commit, after the user's go-ahead.
+
+### Attribution (descriptive, no gate)
+
+| Change | lost left | lost right | far jump > 40 px left | far jump > 40 px right | agree | lane results / s | warn_rate |
+|---|---|---|---|---|---|---|---|
+| F12L → F12S (lane_smooth v2) | −0.8 pt | +0.0 pt | **−11.9 pt** | **−6.1 pt** | +0.002 | −0.99 | −1.72 |
+| F12S → F13 (lane spaced by speed) | +1.5 pt | +0.5 pt | +3.3 pt | +2.3 pt | −0.014 | −1.14 | **+2.29** |
+
+The smoother gives the far-end stability. Speed spacing gives the FPS and costs a little stability and agree.
+
+Notes:
+- **CLRNet on the phone (F0L) agrees less with CLRNet on the PC (0.829) than the student does (0.86).** The phone runs
+  `clrnet800_rfs` on the CPU at about 1 result/s. The PC reference is `clrnet-r18.onnx` on the same frame. A lane result that
+  is ~1 s stale on a moving car is compared with the reference at its own `video_ms`, but the RFS weights and the crop path
+  also differ. This is not separated here. So the "ceiling" is a phone-path ceiling, not a model-quality bound.
+- **F12S thermal.** r1 and r2 (15:15, 15:51) spent 751 / 763 of ~1195 thermal samples in MODERATE, and warn_rate was 8.81 / 8.90.
+  r3 (17:42) had no MODERATE and reached 11.93. F12L and F13 (02:14-05:00) had ≤ 193 MODERATE samples. r2 followed F12S r1, not F0L,
+  so the heat is not only left over from F0L (which reached SEVERE, 39.6-40 °C). Room temperature was not logged; the afternoon
+  runs may be warmer. F12S's T10 FAIL is by the rule as registered.
+- F0L fails T10, R1 and det_rate (CLRNet on the CPU), as expected for the old default; it is a ceiling, not a candidate.
