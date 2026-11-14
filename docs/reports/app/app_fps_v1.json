@@ -2365,5 +2365,127 @@
    "winner_by_rule": "F13",
    "default_change_in_this_commit": false
   }
+ },
+ "conclusion": {
+  "targets": {
+   "T10": {
+    "rule": "warn_rate_5_20min mean >= 10",
+    "variants_checked": [
+     "F0",
+     "F2",
+     "F3",
+     "F4",
+     "F7",
+     "F8",
+     "F9",
+     "F0L",
+     "F11",
+     "F12",
+     "F13",
+     "F12L",
+     "F12S"
+    ],
+    "pass": [
+     "F11",
+     "F12",
+     "F13",
+     "F12L"
+    ]
+   },
+   "T15": {
+    "rule": "fps_0_5min mean >= 15",
+    "variants_checked": [
+     "F0",
+     "F2",
+     "F3",
+     "F4",
+     "F7",
+     "F8",
+     "F9",
+     "F0L",
+     "F11",
+     "F12",
+     "F13",
+     "F12L",
+     "F12S"
+    ],
+    "pass": [],
+    "failed_for_all": true,
+    "best": {
+     "variant": "F13",
+     "fps_0_5min_mean": 14.44
+    }
+   }
+  },
+  "thermal_cap": {
+   "uncapped": "F11U",
+   "n_runs": 1,
+   "report_only": true,
+   "fps_0_5min_mean": 17.5,
+   "warn_rate_5_20min_mean": 14.75,
+   "reaches_T15": true,
+   "higher_than_all": true,
+   "vs": {
+    "F11": {
+     "fps_0_5min_mean": 10.93,
+     "warn_rate_5_20min_mean": 10.27,
+     "fps_delta": 6.57,
+     "warn_rate_delta": 4.48
+    },
+    "F12": {
+     "fps_0_5min_mean": 14.05,
+     "warn_rate_5_20min_mean": 12.18,
+     "fps_delta": 3.45,
+     "warn_rate_delta": 2.58
+    },
+    "F13": {
+     "fps_0_5min_mean": 14.44,
+     "warn_rate_5_20min_mean": 12.17,
+     "fps_delta": 3.06,
+     "warn_rate_delta": 2.58
+    }
+   }
+  },
+  "default_change": {
+   "amendment": "amendment_3",
+   "passing": [
+    "F12L",
+    "F13"
+   ],
+   "winner_by_rule": "F13",
+   "winner_warn_rate_5_20min_mean": 12.17,
+   "note": "see git log: app default = F13"
+  },
+  "f12s_thermal": {
+   "available": true,
+   "warn_rate_5_20min_mean": 9.88,
+   "runs": [
+    {
+     "run": "mainF12S_r1",
+     "moderate_samples": 751,
+     "total_samples": 1194,
+     "moderate_share": 0.629,
+     "warn_rate_5_20min": 8.81
+    },
+    {
+     "run": "mainF12S_r2",
+     "moderate_samples": 763,
+     "total_samples": 1195,
+     "moderate_share": 0.638,
+     "warn_rate_5_20min": 8.9
+    },
+    {
+     "run": "mainF12S_r3",
+     "moderate_samples": 0,
+     "total_samples": 1196,
+     "moderate_share": 0.0,
+     "warn_rate_5_20min": 11.92
+    }
+   ],
+   "note": "3 runs only: an association between thermal state and warn_rate, not a tested cause"
+  },
+  "not_run": {
+   "F14": "thermal app_v10, future work"
+  }
  }
 }

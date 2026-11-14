@@ -156,3 +156,35 @@ Notes:
   so the heat is not only left over from F0L (which reached SEVERE, 39.6-40 °C). Room temperature was not logged; the afternoon
   runs may be warmer. F12S's T10 FAIL is by the rule as registered.
 - F0L fails T10, R1 and det_rate (CLRNet on the CPU), as expected for the old default; it is a ceiling, not a candidate.
+
+## Conclusion
+
+Computed from the values in `app_fps_v1.json` only. Regenerate with `python scripts/phone/app_fps_report.py --conclusion-only --json docs/reports/app/app_fps_v1.json`.
+
+- **T10** (warn_rate 5-20 min ≥ 10), 13 variants with 3 valid runs: PASS **F11, F12, F13, F12L**.
+- **T15** (FPS 0-5 min ≥ 15): **failed for all** 13 variants with 3 valid runs. Best: F13 at 14.44.
+
+**Thermal cap.** F11U (uncapped, 1 run, report only) against the capped variants:
+
+| Variant | FPS 0-5 min | warn_rate 5-20 min | FPS gap (F11U minus variant) | warn_rate gap (F11U minus variant) |
+|---|---|---|---|---|
+| F11U (uncapped, 1 run) | 17.50 | 14.75 | | |
+| F11 | 10.93 | 10.27 | +6.57 | +4.48 |
+| F12 | 14.05 | 12.18 | +3.45 | +2.58 |
+| F13 | 14.44 | 12.17 | +3.06 | +2.58 |
+
+F11U is higher than F11, F12 and F13 on both metrics, and it reaches T15 while no variant with 3 valid runs does. This fits a thermal cap limiting FPS. F11U has 1 valid run, so the table shows no run-to-run spread.
+
+**Default change.** Amendment 3 winner by rule: **F13** (warn_rate 5-20 min 12.17; passing: F12L, F13). The default was changed in a separate commit: see git log: app default = F13.
+
+**Caveat: F12S thermal state.** F12S warn_rate mean 9.88 (below T10). Share of thermal samples in MODERATE per run:
+
+| Run | MODERATE samples | Share | warn_rate 5-20 min |
+|---|---|---|---|
+| mainF12S_r1 | 751 / 1194 | 62.9 % | 8.81 |
+| mainF12S_r2 | 763 / 1195 | 63.8 % | 8.90 |
+| mainF12S_r3 | 0 / 1196 | 0.0 % | 11.92 |
+
+3 runs only: an association between thermal state and warn_rate, not a tested cause.
+
+**Not run:** F14 (thermal app_v10, future work).

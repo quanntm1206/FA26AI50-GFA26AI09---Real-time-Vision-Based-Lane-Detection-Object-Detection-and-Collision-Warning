@@ -8,6 +8,14 @@ Rules (docs/reports/app/app_fps_protocol_v1.json): T10 fps_5_20min mean >= 10 (a
 L3 every run: no CRITICAL, battery < 45 C, 1200 s, >= 1 frame every minute; det_rate (minutes 5-20 mean) >= KITTI minimum 5 Hz
 (amendment 1b); G3 lane events vs the CLRNet reference: match >= 0.90 and 0 VIOLATION lost; G5 lane_backend gpu (F2-F9) / htp (F11+).
 Winner = highest mean warn_rate among variants passing every applicable gate on all runs. Gates are never relaxed.
+
+Conclusion (K11): `conclusion(data)` builds the "conclusion" block from the values already in app_fps_v1.json (T10 / T15 per
+variant with 3 valid runs, F11U vs F11 / F12 / F13, amendment 3 winner, F12S thermal state, F14 not run). A full run writes it into
+--out. Without the run data root:
+
+  python scripts/phone/app_fps_report.py --conclusion-only --json docs/reports/app/app_fps_v1.json
+
+reads the json, sets "conclusion", rewrites the json and appends (or replaces) the "## Conclusion" section of the .md next to it.
 """
 import argparse
 import csv
@@ -28,6 +36,12 @@ A3 = ("F0L", "F12S")            # amendment 3 variants (F0L = CLRNet on the phon
 A3_CANDIDATES = ("F12L", "F12S", "F13")
 A3_MARGIN = 0.05                # amendment_3.default_change_rule: agree >= agree(F0L) - 0.05
 R1_FPS, R1_LANE_HZ = 3.31, 1.16  # gates.release_R1
+CAP_UNCAPPED = "F11U"           # conclusion: uncapped ceiling run (report only) ...
+CAP_COMPARE = ("F11", "F12", "F13")  # ... compared with these capped variants
+CONCLUSION_HEADING = "## Conclusion"
+F12S_NOTE = "3 runs only: an association between thermal state and warn_rate, not a tested cause"
+F12S_FALLBACK = "the thermal state of F12S r1/r2 vs r3 is in the amendment 3 notes (section 'F12S thermal')"
+NOT_RUN = {"F14": "thermal app_v10, future work"}
 
 
 def variant_of(run_dir: str) -> tuple[str, int]:
@@ -80,18 +94,204 @@ def lane_rate_5_20(run_root: Path, run_dir: str) -> float:
     return len(seen) / 900.0
 
 
-def main() -> None:
+def _r(x, n: int = 2):
+    return None if x is None else round(x, n)
+
+
+def conclusion(data: dict) -> dict:
+    """Conclusion block computed ONLY from values already in app_fps_v1.json (pure, no I/O).
+
+    Needs data["variants"][v] with n_runs, report_only, fps_0_5min_mean, warn_rate_5_20min_mean; optional data["amendment_3"]
+    (decision, variants.F12S.thermal_samples). Missing optional parts give None / available False, never an exception.
+    """
+    variants = data.get("variants", {})
+    full = {n: v for n, v in variants.items() if v.get("n_runs", 0) >= 3 and not v.get("report_only")}
+    best = max(full, key=lambda n: full[n]["fps_0_5min_mean"]) if full else None
+    t15_pass = [n for n, v in full.items() if v["fps_0_5min_mean"] >= T15]
+    targets = {
+        "T10": {"rule": f"warn_rate_5_20min mean >= {T10:g}", "variants_checked": list(full),
+                "pass": [n for n, v in full.items() if v["warn_rate_5_20min_mean"] >= T10]},
+        "T15": {"rule": f"fps_0_5min mean >= {T15:g}", "variants_checked": list(full), "pass": t15_pass,
+                "failed_for_all": bool(full) and not t15_pass,
+                "best": {"variant": best, "fps_0_5min_mean": _r(full[best]["fps_0_5min_mean"])} if best else None},
+    }
+
+    cap = None
+    u = variants.get(CAP_UNCAPPED)
+    refs = [n for n in CAP_COMPARE if n in variants]
+    if u and refs:
+        uf, uw = u["fps_0_5min_mean"], u["warn_rate_5_20min_mean"]
+        cap = {
+            "uncapped": CAP_UNCAPPED, "n_runs": u.get("n_runs"), "report_only": u.get("report_only"),
+            "fps_0_5min_mean": _r(uf), "warn_rate_5_20min_mean": _r(uw), "reaches_T15": uf >= T15,
+            "higher_than_all": all(uf > variants[n]["fps_0_5min_mean"] and uw > variants[n]["warn_rate_5_20min_mean"]
+                                   for n in refs),
+            "vs": {n: {"fps_0_5min_mean": _r(variants[n]["fps_0_5min_mean"]),
+                       "warn_rate_5_20min_mean": _r(variants[n]["warn_rate_5_20min_mean"]),
+                       "fps_delta": _r(uf - variants[n]["fps_0_5min_mean"]),
+                       "warn_rate_delta": _r(uw - variants[n]["warn_rate_5_20min_mean"])} for n in refs},
+        }
+
+    a3 = data.get("amendment_3") or {}
+    winner = (a3.get("decision") or {}).get("winner_by_rule")
+    default_change = {
+        "amendment": "amendment_3", "passing": (a3.get("decision") or {}).get("passing", []), "winner_by_rule": winner,
+        "winner_warn_rate_5_20min_mean": _r(variants[winner]["warn_rate_5_20min_mean"]) if winner in variants else None,
+        "note": f"see git log: app default = {winner}" if winner else "no amendment 3 winner by rule; the default does not change",
+    }
+
+    thermal = ((a3.get("variants") or {}).get("F12S") or {}).get("thermal_samples")
+    if thermal:
+        warn_by = {r["dir"]: r.get("warn_rate_5_20min") for r in variants.get("F12S", {}).get("runs", [])}
+        runs = []
+        for d in sorted(thermal):
+            total = sum(thermal[d].values())
+            mod = thermal[d].get("MODERATE", 0)
+            runs.append({"run": d, "moderate_samples": mod, "total_samples": total,
+                         "moderate_share": round(mod / total, 3) if total else None,
+                         "warn_rate_5_20min": _r(warn_by.get(d))})
+        f12s = {"available": True, "warn_rate_5_20min_mean": _r(variants.get("F12S", {}).get("warn_rate_5_20min_mean")),
+                "runs": runs, "note": F12S_NOTE}
+    else:
+        f12s = {"available": False, "note": F12S_FALLBACK}
+
+    return {"targets": targets, "thermal_cap": cap, "default_change": default_change, "f12s_thermal": f12s,
+            "not_run": dict(NOT_RUN)}
+
+
+def conclusion_md(c: dict) -> str:
+    """Markdown "## Conclusion" section (ends with one newline) rendered from conclusion()."""
+    def f2(x):
+        return "n/a" if x is None else f"{x:.2f}"
+
+    def names(ns):
+        return ns[0] if len(ns) == 1 else ", ".join(ns[:-1]) + " and " + ns[-1]
+
+    t = c["targets"]
+    n = len(t["T10"]["variants_checked"])
+    lines = [CONCLUSION_HEADING, "",
+             "Computed from the values in `app_fps_v1.json` only. Regenerate with "
+             "`python scripts/phone/app_fps_report.py --conclusion-only --json docs/reports/app/app_fps_v1.json`.", "",
+             f"- **T10** (warn_rate 5-20 min ≥ {T10:g}), {n} variants with 3 valid runs: PASS "
+             f"**{', '.join(t['T10']['pass']) or 'none'}**."]
+    if t["T15"]["failed_for_all"]:
+        b = t["T15"]["best"]
+        lines.append(f"- **T15** (FPS 0-5 min ≥ {T15:g}): **failed for all** {n} variants with 3 valid runs. "
+                     f"Best: {b['variant']} at {f2(b['fps_0_5min_mean'])}.")
+    else:
+        lines.append(f"- **T15** (FPS 0-5 min ≥ {T15:g}), {n} variants with 3 valid runs: PASS "
+                     f"**{', '.join(t['T15']['pass']) or 'none'}**.")
+    lines.append("")
+
+    cap = c["thermal_cap"]
+    if cap:
+        lines += [f"**Thermal cap.** {cap['uncapped']} (uncapped, {cap['n_runs']} run, report only) against the capped variants:", "",
+                  "| Variant | FPS 0-5 min | warn_rate 5-20 min | FPS gap (F11U minus variant) | warn_rate gap (F11U minus variant) |",
+                  "|---|---|---|---|---|",
+                  f"| {cap['uncapped']} (uncapped, {cap['n_runs']} run) | {f2(cap['fps_0_5min_mean'])} | "
+                  f"{f2(cap['warn_rate_5_20min_mean'])} | | |"]
+        for v, x in cap["vs"].items():
+            lines.append(f"| {v} | {f2(x['fps_0_5min_mean'])} | {f2(x['warn_rate_5_20min_mean'])} | "
+                         f"{x['fps_delta']:+.2f} | {x['warn_rate_delta']:+.2f} |")
+        hi = cap["higher_than_all"]
+        s = f"{cap['uncapped']} is {'' if hi else 'not '}higher than {names(list(cap['vs']))} on both metrics"
+        if cap["reaches_T15"]:
+            s += f", and it reaches T15{'' if t['T15']['pass'] else ' while no variant with 3 valid runs does'}"
+        s += ". " + ("This fits a thermal cap limiting FPS." if hi else "This does not show that a thermal cap limits FPS.")
+        if cap["n_runs"] == 1:
+            s += f" {cap['uncapped']} has 1 valid run, so the table shows no run-to-run spread."
+        lines += ["", s]
+    else:
+        lines.append(f"**Thermal cap.** No {CAP_UNCAPPED} run in the json.")
+    lines.append("")
+
+    d = c["default_change"]
+    if d["winner_by_rule"]:
+        lines.append(f"**Default change.** Amendment 3 winner by rule: **{d['winner_by_rule']}** (warn_rate 5-20 min "
+                     f"{f2(d['winner_warn_rate_5_20min_mean'])}; passing: {', '.join(d['passing'])}). "
+                     f"The default was changed in a separate commit: {d['note']}.")
+    else:
+        lines.append("**Default change.** Amendment 3 has no winner by rule; the default does not change.")
+    lines.append("")
+
+    f = c["f12s_thermal"]
+    if f["available"]:
+        m = f["warn_rate_5_20min_mean"]
+        lines += [f"**Caveat: F12S thermal state.** F12S warn_rate mean {f2(m)} "
+                  f"({'below' if m is not None and m < T10 else 'at or above'} T10). "
+                  "Share of thermal samples in MODERATE per run:", "",
+                  "| Run | MODERATE samples | Share | warn_rate 5-20 min |", "|---|---|---|---|"]
+        for r in f["runs"]:
+            share = "n/a" if r["moderate_share"] is None else f"{100 * r['moderate_share']:.1f} %"
+            lines.append(f"| {r['run']} | {r['moderate_samples']} / {r['total_samples']} | {share} | "
+                         f"{f2(r['warn_rate_5_20min'])} |")
+        lines += ["", f"{f['note'][0].upper()}{f['note'][1:]}."]
+    else:
+        lines.append(f"**Caveat: F12S thermal state.** Not in the json: {f['note']}.")
+    lines.append("")
+
+    lines.append("**Not run:** " + ", ".join(f"{k} ({v})" for k, v in c["not_run"].items()) + ".")
+    return "\n".join(lines) + "\n"
+
+
+def put_md_section(text: str, section: str) -> str:
+    """Append `section` to `text`, or replace an existing "## Conclusion" section (up to the next "## " heading or the end)."""
+    sec = section.rstrip("\n") + "\n"
+    pat = re.compile(rf"^{re.escape(CONCLUSION_HEADING)}[^\n]*\n.*?(?=^## |\Z)", re.M | re.S)
+    m = pat.search(text)
+    if not m:
+        return text.rstrip("\n") + "\n\n" + sec
+    return text[:m.start()] + sec + ("\n" if text[m.end():] else "") + text[m.end():]
+
+
+def _read_lf(p: Path) -> tuple[str, str]:
+    raw = p.read_bytes().decode("utf-8")
+    return raw.replace("\r\n", "\n"), "\r\n" if "\r\n" in raw else "\n"
+
+
+def _write_nl(p: Path, text: str, nl: str) -> None:
+    p.write_bytes(text.replace("\n", nl).encode("utf-8"))
+
+
+def conclusion_only(json_path: str, md_path: str = "") -> dict:
+    """Add "conclusion" to an existing app_fps_v1.json and set the "## Conclusion" section of its .md (idempotent)."""
+    jp = Path(json_path)
+    mp = Path(md_path) if md_path else jp.with_suffix(".md")
+    text, nl = _read_lf(jp)
+    data = json.loads(text)
+    data.pop("conclusion", None)
+    data["conclusion"] = conclusion(data)
+    _write_nl(jp, json.dumps(data, indent=1) + ("\n" if text.endswith("\n") else ""), nl)
+    mtext, mnl = _read_lf(mp)
+    _write_nl(mp, put_md_section(mtext, conclusion_md(data["conclusion"])), mnl)
+    return data["conclusion"]
+
+
+def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--summary", required=True)
-    ap.add_argument("--runs", required=True)
-    ap.add_argument("--g3-dir", required=True, help="folder with g3_<run>.json from score_g3.py")
+    ap.add_argument("--summary")
+    ap.add_argument("--runs")
+    ap.add_argument("--g3-dir", help="folder with g3_<run>.json from score_g3.py")
     ap.add_argument("--g3-ref", default="mainF0_r1")
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--out")
     ap.add_argument("--png", default="")
     ap.add_argument("--stability", default="", help="lane_stability.py json (amendment 2)")
     ap.add_argument("--png-a2", default="", help="amendment 2 chart (F12 / F12L / F13)")
     ap.add_argument("--png-a3", default="", help="amendment 3 chart (F0L ceiling, F12L / F12S / F13)")
-    a = ap.parse_args()
+    ap.add_argument("--conclusion-only", action="store_true",
+                    help="no run data: read --json, add the conclusion block, rewrite the json and the .md section")
+    ap.add_argument("--json", default="", help="existing app_fps_v1.json (with --conclusion-only)")
+    ap.add_argument("--md", default="", help="report .md (default: --json with .md)")
+    a = ap.parse_args(argv)
+
+    if a.conclusion_only:
+        if not a.json:
+            ap.error("--conclusion-only needs --json")
+        print(json.dumps(conclusion_only(a.json, a.md)["targets"]))
+        return
+    missing = [k for k in ("summary", "runs", "g3_dir", "out") if not getattr(a, k)]
+    if missing:
+        ap.error("required: " + ", ".join("--" + k.replace("_", "-") for k in missing))
 
     summ = json.loads(Path(a.summary).read_text(encoding="utf-8"))
     run_root = Path(a.runs)
@@ -241,6 +441,7 @@ def main() -> None:
                 "decision": {"passing": passing, "winner_by_rule": winner, "default_change_in_this_commit": False},
             }
             print(json.dumps(out["amendment_3"]["decision"]))
+    out["conclusion"] = conclusion(out)
     Path(a.out).write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps(out["decision"]))
 
