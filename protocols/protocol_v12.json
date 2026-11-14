@@ -653,7 +653,22 @@
   "scripts/94_v11_step2_eval.py": "7528d5aa2dff920ed9bee829dfbf9844cbfa1e326ea3626ce5360f1ebea52503",
   "scripts/95_v11_ttc_depth.py": "7d846bb4e09728c072556a4480de9f8bfc76a3d253667895264995ac9f716eed",
   "scripts/114_v12_track_select.py": "bf2138e1af94dd8575d54f693cb6394abd5f751708693ff349b5a0a8805c1690",
-  "scripts/120_v12_locked_eval.py": "46e2e84b7e5e4ec7614c6432abe3145f689a286de3a8f7666c2aa934189da54a"
+  "scripts/120_v12_locked_eval.py": "256674b64bfd8b1be453f1d6051dabc6a33f0f15d08e54d5330d82245ada7cd5"
  },
- "amendments": []
+ "amendments": [
+  {
+   "id": "A1",
+   "utc": "2026-11-14T05:37:30Z",
+   "what": "First locked run (started right after TEST_OPENED_v12_nuscenes.json) aborted in the nuScenes loader with AssertionError 'several intrinsics in the split: 2' BEFORE any distance / TTC value was computed or printed: the loader assumed ONE CAM_FRONT intrinsics rig, but the val scenes have two (fx 1266.417 / cy 491.507 in 12 scenes, fx 1252.813 / cy 469.985 in 11 scenes; per scene constant).",
+   "fix": "scripts/120 Nusc loader: intrinsics per scene (with_cam maps every row to its scene's rig), per-track fy for the TTC filters, per-rig label-free self-calibration (LD.self_calibrate / gp_offsets already group by camera_key = (fy, cy), i.e. per rig; guard >= 200 detections per rig); debug-only scene selection is round-robin over rigs; preflight compares the protocol CORE (everything except amendments / code_sha256 / status) with the version of the locking commit instead of requiring the same commit.",
+   "changes_configs_or_rule": false,
+   "first_run": "no output files, no numbers; log tail: AssertionError at Nusc.__init__",
+   "code_sha256_changed": {
+    "scripts/120_v12_locked_eval.py": {
+     "old": "46e2e84b7e5e4ec7614c6432abe3145f689a286de3a8f7666c2aa934189da54a",
+     "new": "256674b64bfd8b1be453f1d6051dabc6a33f0f15d08e54d5330d82245ada7cd5"
+    }
+   }
+  }
+ ]
 }

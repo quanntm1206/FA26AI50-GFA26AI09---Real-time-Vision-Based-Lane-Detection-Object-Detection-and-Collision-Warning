@@ -106,8 +106,12 @@ def preflight(proto):
         why = "protocol_v12.json not committed"
     if not why:
         lk = json.loads(LOCK.read_text())
-        if lk.get("protocol_commit") != commit:
-            why = f"lock protocol_commit {lk.get('protocol_commit')} != committed protocol {commit}"
+        # the lock names the commit that locked the protocol; later commits may only touch `amendments`, `code_sha256`, `status`
+        # (amendment mechanism: configs, rule, data and model definitions are compared with the locked version)
+        locked = json.loads(M91.git("show", f"{lk['protocol_commit']}:protocols/protocol_v12.json"))
+        core = lambda p: {k: v for k, v in p.items() if k not in ("amendments", "code_sha256", "status")}  # noqa: E731
+        if core(locked) != core(proto):
+            why = "protocol core (configs / rule / data / models) differs from the locked version"
     if not why:
         for rel, h in proto["code_sha256"].items():
             if M91.sha256(PROJECT_DIR / rel) != h:
@@ -259,8 +263,18 @@ class Nusc:
         img = pd.read_csv(ca / "images.csv")
         img = img[img.split == split]
         sc = sorted(img.scene.unique())
-        if scenes_limit:
-            sc = sc[:scenes_limit]
+        if scenes_limit:  # debug only: round-robin over the camera rigs so that every rig is exercised
+            ob = pd.read_csv(gt / "objects.csv", usecols=["scene", "fx"]).drop_duplicates()
+            rig = dict(zip(ob.scene, ob.fx))
+            byrig = {}
+            for s_ in sc:
+                byrig.setdefault(rig.get(s_), []).append(s_)
+            pick = []
+            while len(pick) < scenes_limit and any(byrig.values()):
+                for k in byrig:
+                    if byrig[k] and len(pick) < scenes_limit:
+                        pick.append(byrig[k].pop(0))
+            sc = sorted(pick)
         self.scenes = sc
         self.img = (
             img[img.scene.isin(sc)]
@@ -299,18 +313,28 @@ class Nusc:
                 self.lanes[r["sd_token"]] = [
                     np.asarray(l["pts"], float) for l in r["lanes"]
                 ]
-        cam = o[["fx", "fy", "cx", "cy", "img_w", "img_h"]].drop_duplicates()
-        assert len(cam) == 1, f"several intrinsics in the split: {len(cam)}"
-        self.cam = {k: float(cam[k].iloc[0]) for k in cam.columns}
+        # amendment A1: nuScenes CAM_FRONT has two intrinsics rigs (per scene), not one
+        cols = ["fx", "fy", "cx", "cy", "img_w", "img_h"]
+        per = o.groupby("scene")[cols].nunique()
+        assert (per.to_numpy() == 1).all(), "intrinsics vary inside a scene"
+        first = o.groupby("scene")[cols].first()
+        self.cam_of = {sc: {k: float(first.loc[sc, k]) for k in cols} for sc in first.index}
+        self.scene_of = dict(zip(self.img.sd_token, self.img.scene))
+        sizes = o[["img_w", "img_h"]].drop_duplicates()
+        assert len(sizes) == 1, "several image sizes in the split"
+        self.cam = {k: float(sizes[k].iloc[0]) for k in sizes.columns}  # image size (W, H)
 
     def rgb(self, sd):
         return cv2.cvtColor(
             cv2.imread(str(self.root / self.file_of[sd])), cv2.COLOR_BGR2RGB
         )
 
-    def with_cam(self, b):
-        for k, v in self.cam.items():
-            b[k] = v
+    def with_cam(self, b, frames=None):
+        """add fx, fy, cx, cy, img_w, img_h of the rig of each row's scene; frames = sd_token per row (default column 'frame')."""
+        fr = b["frame"] if frames is None else frames
+        sc = [self.scene_of[f] for f in fr]
+        for k in ("fx", "fy", "cx", "cy", "img_w", "img_h"):
+            b[k] = np.array([self.cam_of[s_][k] for s_ in sc], float)
         return b
 
 
@@ -606,7 +630,7 @@ def nusc_ttc(ND, Pn, proto, ctx, ox_ck):
         f"tracks: {len(trk)} rows, {trk.tid.nunique()} tracks, fps_nominal {fps_nom:.2f}"
     )
     # ---- depth of every track row (D4) for T4 / D5
-    b = ND.with_cam(trk[["x1", "y1", "x2", "y2", "cls"]].copy())
+    b = ND.with_cam(trk[["x1", "y1", "x2", "y2", "cls"]].copy(), trk.key)
     b["horizon_row"] = np.nan
     z4, s4 = LD.depth_rungs(b, Pn, ("D4",))["D4"]
     trk["z4"], trk["s4"] = z4, s4
@@ -667,13 +691,13 @@ def nusc_ttc(ND, Pn, proto, ctx, ox_ck):
             gaps=oxs["gaps"],
         )
     gate = cfg["v10"]["cue"]["gate_nis"]
-    fy = ND.cam["fy"]
     r_all = {m: np.full(len(trk), np.nan) for m in specs}
     d5 = np.full(len(trk), np.nan)
     d5p = proto["rungs"]["D5"]
     ti = trk.groupby("tid").indices
     for tid, idx in ti.items():
         g = trk.iloc[idx]
+        fy = ND.cam_of[g.scene.iloc[0]]["fy"]
         cu = {
             "klt": {
                 (int(f), 1): klt[(tid, int(f), 1)]
