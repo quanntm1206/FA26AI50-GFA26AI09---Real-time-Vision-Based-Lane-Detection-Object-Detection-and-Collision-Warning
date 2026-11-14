@@ -22,6 +22,14 @@ def sha256(p):
     return h.hexdigest()
 
 
+def rel(p):
+    p = Path(p).resolve()
+    try:
+        return p.relative_to(PROJECT_DIR).as_posix()
+    except ValueError:
+        return str(p)
+
+
 def ci(c, nd=4, sign=False):
     f = f"{{:{'+' if sign else ''}.{nd}f}}"
     return f"{f.format(c['est'])} [{f.format(c['lo'])}, {f.format(c['hi'])}]"
@@ -81,7 +89,7 @@ def main():
     L += [
         "## Table 1. Depth ladder, KITTI vs nuScenes (paired delta AbsRel, negative = better)",
         "",
-        "KITTI evidence = part-B selection number stored in the protocol (train OOF / DEV). nuScenes primary = D1 (YOLOv8s) boxes, GT = z_near, Car/Pedestrian/Cyclist. KITTI val = descriptive (D1 boxes, z_near, 6 classes).",
+        "KITTI evidence = part-B selection number stored in the protocol (train OOF / DEV). nuScenes primary = D1 (YOLOv8s) boxes, GT = z_near, Car/Pedestrian/Cyclist. KITTI Object val = descriptive (D1 boxes, z_near, 6 classes); for D5 (track level) the descriptive column is the B1-eval tracks.",
         "",
         "| comparison | KITTI evidence (part B) | KITTI Object val (desc.) | nuScenes val primary | margin | label | adopted | nuScenes GT boxes / df_exact / all classes |",
         "|---|---|---|---|---|---|---|---|",
@@ -265,7 +273,7 @@ def main():
         L.append(
             f"| {n_} | {v['abs_rel']:.4f} | "
             + (
-                "-"
+                "- | - | -"
                 if not cv
                 else f"{cv['abs_rel']:.4f} | {cv.get('rmse', '-')} | {cv.get('d1', '-')}"
             )
@@ -295,7 +303,7 @@ def main():
     (out / "sources.json").write_text(
         json.dumps(
             {
-                "inputs": {str(p): sha256(p) for p in inputs},
+                "inputs": {rel(p): sha256(p) for p in inputs},
                 "script": "scripts/121_v12_tables.py",
                 "script_sha256": sha256(Path(__file__)),
             },
