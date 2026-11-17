@@ -28,7 +28,7 @@ run_one() {
 
 [ -x "$P" ] && [ -x "$PX" ] || { log "STOP: missing venv ($P / $PX)"; exit 1; }
 FREE=$(df --output=avail -BG /mnt/d | tail -1 | tr -dc 0-9)
-[ "$FREE" -ge 10 ] || { log "STOP: D: free ${FREE} GB < 10 GB"; exit 1; }
+[ "$FREE" -ge 3 ] || { log "STOP: D: free ${FREE} GB < 3 GB"; exit 1; }
 for R in X1_s29 X1_s43; do
   run_one "$R" || exit 1
 done
