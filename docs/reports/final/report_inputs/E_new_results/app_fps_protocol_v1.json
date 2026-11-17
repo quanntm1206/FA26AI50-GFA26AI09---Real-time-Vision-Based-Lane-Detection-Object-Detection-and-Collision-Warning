@@ -1,0 +1,420 @@
+{
+ "schema": "app_fps_protocol_v1",
+ "registered_utc": "2026-11-11",
+ "status": "registered before any app_fps run (this commit precedes every runs/fps run.json)",
+ "goal": "AdasTest on the A73 (SM-A736B, Snapdragon 778G SM7325: Adreno 642L, Hexagon 770 HTP v68): lane-on pipeline fps_5_20min >= 10 (mean of 3 x 1200 s runs) and FPS minutes 0-5 >= 15, accuracy and thermal gates below kept",
+ "follows": [
+  "app_test_protocol_v1 (Q1 lane winner clrnet800_rfs x D-b; group A means: lane off 5.16, RFS 3.51, student 4.33 FPS)",
+  "research report reports/Tăng FPS ADAS trên A73.md (2026-11-11, local, not in git)",
+  "lane inventory E:/FA26AI71_Quan/handoff/lane_models_inventory_20261111.md (local)"
+ ],
+ "user_decisions_2026-11-11": {
+  "thermal_caps": "raising the FPS caps is allowed when L3 passes on every run (3/3)",
+  "detector_finetune": "fine-tune D-b at a smaller input: yes",
+  "lane": "use and fix the UFLDv2 student (GPU) instead of CLRNet on the CPU",
+  "order": "phone runs after app_test_protocol_v1 group C",
+  "gates": "keep the proposed gates (below), including the G1 tolerance amendment"
+ },
+ "bottleneck_evidence": {
+  "thermal_caps": "ThermalPolicy.decide caps 8 / 6 / 5 / 2.5 FPS at NONE / LIGHT / MODERATE / SEVERE (ThermalPolicy.kt:68-74); A1_r2 det p50 68 ms flat from minute 5 to 20 while FPS 7.4 -> 5.6",
+  "serial_replay": "VideoReplay converts (video_convert p50 32 ms) before processFrame (det p50 68 ms); busy is set after the conversion, so both run in series",
+  "lane": "E5 phone_fps_v1 stream: lane off uncapped 9.58 FPS, lane on 3.6-4.8 FPS; RFS CPU 386 ms / call, student GPU 97 ms / call with the detector on the same GPU (80.6 ms bench)"
+ },
+ "levers": {
+  "L1_uncapped_ceiling": "thermal_policy=uncapped (exists), measurement only",
+  "L2_replay_pipeline": "replay_pipeline=on: the decoder converts frame N+1 while processFrame(N) runs; one latest-frame slot, older converted frames dropped and counted",
+  "L3_lane_student": "lane_model=ufldv2s800_gpu; lane_precision=fp32 option (GpuDelegate setPrecisionLossAllowed(false)) for the G1 check",
+  "L4_thermal_v8": "thermal_policy=app_v8: FPS cap from PowerManager.getThermalHeadroom (polled <= every 10 s), NONE 15 / LIGHT 12 / MODERATE 10 / SEVERE 5, one step down when headroom >= 0.95; STOP rules unchanged",
+  "L5_detector_448": "yolo11n D-b fine-tuned at imgsz 800 (square, as E5 trained at 960), exported 448x800 fp16; pilot 10 epochs first",
+  "L6_lane_every_nth": "lane every N inferred frames, N in {3 (current), 5}",
+  "L7_qnn_htp_spike": "lane student int8 on the HTP via onnxruntime-android-qnn (QDQ ONNX, htp_arch 68) or the Qualcomm TFLite QNN delegate; go/no-go only, never on the critical path",
+  "L8_native_preprocess": "libyuv / CameraX RGBA_8888 conversion into a direct buffer; only if L2 leaves conversion on the critical path"
+ },
+ "variants": {
+  "F0": {
+   "desc": "baseline = app_test v1 Q1 config",
+   "lane_model": "clrnet800_rfs",
+   "det_variant": "544x960_fp16",
+   "thermal_policy": "app",
+   "replay_pipeline": "off"
+  },
+  "F1": {
+   "desc": "F0 uncapped (ceiling, report only)",
+   "thermal_policy": "uncapped"
+  },
+  "F2": {
+   "desc": "student lane",
+   "lane_model": "ufldv2s800_gpu",
+   "det_variant": "544x960_fp16",
+   "thermal_policy": "app",
+   "replay_pipeline": "off"
+  },
+  "F3": {
+   "desc": "F2 + replay pipeline",
+   "replay_pipeline": "on"
+  },
+  "F4": {
+   "desc": "F3 + thermal v8",
+   "thermal_policy": "app_v8"
+  },
+  "F5": {
+   "desc": "F4 + detector 448x800 fine-tuned (only if it passes fps_G1 and parity A/C/D)",
+   "det_variant": "448x800_ft_fp16"
+  },
+  "F6": {
+   "desc": "best of F4/F5 + lane_every_nth 5 (only if lane gates hold)",
+   "lane_every_nth": "5"
+  },
+  "uncapped_ceiling_runs": "F1 plus F2 uncapped, 1 run each, report only"
+ },
+ "gates": {
+  "detector_fps_G1": {
+   "source": "docs/reports/e5/phone_fps_protocol_v1.json accuracy.G1",
+   "text": "BDD val mAP50 (7 classes) >= 0.5673",
+   "applies_to": "every detector variant; the fine-tuned 448x800 is scored with e5.val_hw at 448x800 on all 10,000 val images"
+  },
+  "detector_parity_A_C_D": {
+   "source": "docs/reports/e5/phone_bench_protocol_v1.json gates A_map, C_operating_point, D_box_match",
+   "text": "|mAP50 phone - PC replica| <= 0.01; P and R at conf 0.30 differ <= 0.02; >= 0.95 of replica boxes matched (IoU >= 0.5, same class)",
+   "applies_to": "any new detector file or backend"
+  },
+  "lane_G2prime": {
+   "source": "phone_lane_ufld_student_protocol_v1.json (branch lane/exp-ufld-student-gpu) G2prime",
+   "text": "CULane VAL F1 (app path) >= 0.755368",
+   "applies_to": "every lane model / precision; ufldv2s800_student_float16 already 0.7687 (app_val_fp16.json)"
+  },
+  "lane_G1_tolerant": {
+   "source": "phone_lane_ufld_student_protocol_v1.json G1, amended here (user 2026-11-11)",
+   "text": ">= 0.95 of the 300 culane_val330 images match the PC replica, where an image matches when (a) the number of lanes is equal, (b) every phone lane is paired with a replica lane (Hungarian on mean |dx| over shared rows) with mean |dx| <= 5 px at the 1640x590 output scale, and (c) the paired lanes' valid-row counts differ by <= 2 row anchors",
+   "why": "app_test_protocol_v1 group D: the student fails the strict G1 (0.9033) only by lane length (end rows switch on/off with fp16 on the GPU delegate); same lane count and mean |dx| < 2 px. The tolerant rule still fails a lost, added or shifted lane",
+   "also_reported": "the strict G1 (all_lanes_match_rate) for every lane run, and the strict G1 with lane_precision=fp32"
+  },
+  "lane_G3": {
+   "source": "phone_lane_ufld_student_protocol_v1.json G3 (threshold set 2026-11-05)",
+   "text": "lane events vs the CLRNet reference on the A73 clip: event match rate (+-500 ms) >= 0.90 and 0 VIOLATION events lost"
+  },
+  "lane_G5": {
+   "source": "phone_lane_ufld_student_protocol_v1.json amendment 2026-11-05",
+   "text": "a run counts only when lane_backend == gpu"
+  },
+  "release_R1": {
+   "source": "docs/reports/lane/phone_lane_release_protocol_v1.json gates.R1_not_worse_than_exp_v4",
+   "text": "mean FPS minutes 5-20 >= 3.31 and mean lane results/s minutes 5-20 >= 1.16"
+  },
+  "safety_L3": {
+   "source": "docs/reports/lane/phone_lane_release_protocol_v1.json gates.L3_safety",
+   "text": "every run: no CRITICAL, battery < 45 C, full 1200 s, >= 1 inferred frame every minute"
+  },
+  "fcw_kitti": {
+   "source": "app_test_protocol_v2 eval split + scripts/phone/kitti_replay_score.py",
+   "text": "winner config replayed on the 8 v2 eval sequences: CI95 (paired bootstrap by sequence, 2000, seed 17) of dF1 FCW vs V0 not entirely < 0 and of dTTC MAE not entirely > 0"
+  }
+ },
+ "targets": {
+  "T10": "fps_5_20min mean of 3 valid runs >= 10",
+  "T15": "fps_0_5min mean of 3 valid runs >= 15",
+  "rule": "targets are reported PASS / FAIL; gates are never relaxed to reach a target"
+ },
+ "decision_rule": "winner = the variant with the highest mean fps_5_20min among those passing every applicable gate on all its runs; ties (< 0.2 FPS) -> the one with fewer levers; the app default changes only after the winner also passes fcw_kitti, as a separate commit citing this protocol",
+ "run_conditions": {
+  "source": "app_test_protocol_v1 conditions (copied)",
+  "clip": "a73_130656_20min.mp4 (sha in app_test_protocol_v1), headless realtime replay, 1200 s, 3 runs per variant, round 2 reversed order",
+  "power": "battery only, usb_powered false, charger off (queue Wait-Unpowered, commit dff1b20)",
+  "cool_down": "thermal NONE + SKIN <= 34.0 C held 120 s",
+  "battery_low": "< 20 %: pause, user charges to >= 90 %, cool down",
+  "failed_runs": "<= 4 attempts, every attempt kept"
+ },
+ "detector_finetune_recipe": {
+  "weights": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/train/weights/best.pt",
+  "changes_vs_E5_RECIPE": "imgsz 800 instead of 960 (object_rv2/e5/e5.py RECIPE); epochs 10 pilot (then 30 like E5 if the pilot reaches >= 0.560 at 448x800); every other hyperparameter of RECIPE unchanged; seed 17; BDD100K train only, val for scoring",
+  "export": "448x800 fp16 TFLite with e5_phone_variants.py conventions (float IO)"
+ },
+ "order": [
+  "PC now: code for L2, L3 fp32 option, L4, tolerant G1 scorer, unit tests; detector pilot fine-tune",
+  "phone after app_test group C: lane G1 strict / tolerant / fp32 on culane_val330 (bench), detector parity for 448x800 if fps_G1 passes",
+  "F1 + F2 uncapped ceiling",
+  "F0, F2, F3, F4, (F5), (F6) x 3 runs x 1200 s",
+  "fcw_kitti for the winner",
+  "report docs/reports/app/app_fps_v1.md + json"
+ ],
+ "rules": [
+  "no model, APK, dataset image or clip in git",
+  "no BDD100K test, CULane test or sealed / embargo set",
+  "no change of src/adas_baselines/contracts.py, pipeline.py, protocol/*.json, contracts/*",
+  "push only app/exp-test-20261110, no force, never main"
+ ],
+ "amendment_1": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any amendment-1 run (this commit precedes them)",
+  "why": "user decisions 2026-11-12 (plan .claude/plans/abundant-giggling-puffin.md, local) after 3 research reports (local reports/): FCW needs >= 10 Hz TTC updates (NHTSA NCAP alert TTC >= 2.0-2.4 s, app warns at 2.7 s); detector keyframes + tracker keep per-frame accuracy",
+  "results_before_amendment": {
+   "F5_detector_448x800": "dropped: pilot fine-tune 10 epochs at imgsz 800 -> BDD val mAP50 (7 cls, 448x800) 0.5427 < 0.560 pilot threshold and < 0.5673 gate (export without fine-tune 0.5441); D:/FA26AI71_d4/out/E5_ft800/D-b_ft800_e10/result.json",
+   "student_G1_tolerant": "group D outputs: strict 0.9033, tolerant 0.9433 < 0.95 (13 images mean |dx| > 5 px on one lane, 4 row-count); the deviation is lateral, not lane length (scripts/phone/lane_g1_tolerant.py)"
+  },
+  "kitti_frame_rate_sweep": {
+   "clips": "kitti_replay_prepare.py --stride 2 / 3 (5 / 3.33 Hz, pts k*N/10 s), E:/adastest_data/kitti_replay_s2, _s3",
+   "variant": "V0 (range v2m, ttc ekf_h, lead app), det_schedule off, 16 sequences, replay_pace every_frame, as v1 group B",
+   "metrics": "kitti_replay_score.py: FCW F1 / P / R / false per min, TTC MAE, fcw.first_warning_delay (median, p90, missed)",
+   "min_rate_rule": "the lowest rate (largest stride) whose paired-bootstrap CI95 of dF1 FCW vs 10 Hz is not entirely < 0 and whose median first_warning_delay rises <= 0.2 s; that rate is the minimum det_rate a variant must keep (minutes 5-20 mean)"
+  },
+  "new_variants": {
+   "F7": "F4 + det_schedule adaptive (every 3rd frame without lead, every 2nd with a lead in the corridor, every frame when lead TTC <= 4.0 s or range <= 15 m)",
+   "F8": "F4 + det_schedule fixed, det_every 3 (control of F7)",
+   "F9": "best of F4 / F7 + gpu_backend opencl",
+   "F10": "best so far + lane_every 5"
+  },
+  "lane_rule": "student (GPU) is the lane of F2-F10 only if ufldv2s800_gpu_fp32 (or the LiteRT 2.x fp16/fp32-accumulate spike) passes lane G1 tolerant; otherwise F2-F10 run with clrnet800_rfs and the student variants are reported as not passing the gate (user 2026-11-12)",
+  "rates": {
+   "warn_rate": "processed frames per s (metrics.csv rows, minutes 5-20) = FPS of warning / HUD updates; T10 / T15 use it",
+   "det_rate": "frames with det_ms > 0 per s; must stay >= the KITTI minimum rate"
+  },
+  "variant_gate_added": "det_rate (minutes 5-20 mean) >= KITTI minimum rate; fcw_kitti for the winner replayed with its det_schedule",
+  "default_change": "a winner passing every gate becomes the app default in a separate commit citing this amendment (user 2026-11-12)",
+  "extra_round": "if T10 or T15 fail after all variants: one more round (user 2026-11-12) choosing from YOLO11n raw-head export, student lane 640x256 retrain, detector 448x800 distill / 30 epochs, lane every 5-8 with speed propagation; each as amendment 2 before its runs",
+  "spikes": "LiteRT 2.x CompiledModel (go: >= 15 % faster on one model and detector parity D >= 0.95) and HTP lane via onnxruntime QNN EP (go: HTP init without fallback, p50 <= 40 ms, app-path VAL F1 int8 >= 0.755368); time box ~2-3 h each; no-go recorded with the exact error"
+ },
+ "amendment_1b": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any F7 / F8 / F9 / F10 run (campaign stopped during the spikes, no main run existed)",
+  "kitti_frame_rate_sweep_result": {
+   "file": "docs/reports/app/kitti_fps_sweep_v1.json",
+   "10_hz": {
+    "fcw_f1": 0.521,
+    "fa_per_min": 2.92,
+    "ttc_mae_s": 0.6,
+    "first_warning_delay_median_s": 0.0,
+    "p90_s": 0.13,
+    "missed": "2/10"
+   },
+   "5_hz": {
+    "fcw_f1": 0.581,
+    "dF1_ci95_vs_10hz": [
+     -0.045,
+     0.152
+    ],
+    "fa_per_min": 1.17,
+    "ttc_mae_s": 0.63,
+    "first_warning_delay_median_s": 0.0,
+    "p90_s": 0.2,
+    "missed": "0/9"
+   },
+   "3.3_hz": {
+    "fcw_f1": 0.0,
+    "dF1_ci95_vs_10hz": [
+     -0.658,
+     -0.297
+    ],
+    "ttc": "none: EKF-h drops a track after max_gap_s 0.25 s"
+   },
+   "minimum_rate": "5 Hz (stride 2) passes the min_rate_rule; 3.3 Hz fails"
+  },
+  "scheduler_rule_added": "det_schedule adaptive also runs the detector when a lead is seen and the next frame would land more than 0.2 s after the last real detection (DetSchedule.leadGapForces, MAX_LEAD_GAP_S 0.2 < EKF-h max_gap_s 0.25); F8 (fixed every 3rd frame) keeps no such guard and is expected to lose TTC when the frame rate is below ~15 Hz - it stays as the control",
+  "det_rate_gate": "with a lead in the corridor, real detections every <= 0.2 s; reported per run as the share of lead frames whose last real detection is <= 0.25 s old"
+ },
+ "amendment_1c": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any F11 / F11U run",
+  "spike_6_litert2": {
+   "file": "E:/adastest_data/runs/spike_litert2 (not in git)",
+   "litert": "2.3.2 CompiledModel",
+   "detector_yolo11n_544x960_p50_ms": {
+    "gpu_fp16": 28.5,
+    "gpu_default": 28.7,
+    "gpu_opengl": 66.3,
+    "gpu_fp16_fp32acc": 42.5,
+    "gpu_fp32": 60.5,
+    "npu": 309.0
+   },
+   "student_p50_ms": {
+    "gpu_fp16": 33.0,
+    "gpu_fp16_fp32acc": 66.1,
+    "gpu_fp32": 43.4,
+    "npu": 533.2
+   },
+   "baseline_litert_1_4_2_bench_infer_p50_ms": {
+    "detector_gpu_tuned": 54.3,
+    "student_gpu_fp16": 80.7,
+    "student_gpu_fp32": 134.5
+   },
+   "verdict": "not decided: the spike times run() only (input written once, output not read back) while the baseline includes the copies; needs an I/O-inclusive rerun + parity D before any go. fp16_fp32acc is 2x slower than fp16, so it is not the G1 fix"
+  },
+  "spike_7_qnn_htp": {
+   "runtime": "onnxruntime-android-qnn 1.29.0 (qnn-runtime 2.42.0, libQnnHtpV68Skel), session.disable_cpu_ep_fallback=1, htp_performance_mode burst",
+   "model": "ufldv2s800_student_qdq_u16_pc.onnx sha256 9028e7c5...5c5b: scripts/phone/export_student_qdq.py --act u16 --per-channel (u8 per-channel weights), 300 CULane train images seed 17, from the seed-43 ep20 student ONNX",
+   "val_f1_ort_cpu": {
+    "u16_pc": 0.768517,
+    "u16": 0.767895,
+    "u8": 0.761928,
+    "fp32_onnx": 0.768541,
+    "gate": 0.755368,
+    "script": "scripts/phone/eval_student_onnx_val.py"
+   },
+   "lane_G1_tolerant_vs_group_D_replica_lane_ufldv2s800_gpu": {
+    "pc_ort_u8": 0.617,
+    "pc_ort_u16": 0.93,
+    "pc_ort_u16_pc": 0.957,
+    "htp_dump_u16": 0.913,
+    "htp_dump_u16_pc": 0.95,
+    "app_htp_u16_pc_android_canvas_resize": 0.93,
+    "app_htp_u16_pc_cv2_resize": 0.953,
+    "fp32_onnx_control": 0.993,
+    "gate": 0.95
+   },
+   "lane_G1_tolerant_vs_qdq_ort_cpu_replica": {
+    "app_htp_android_canvas": 0.937,
+    "app_htp_cv2": 0.94,
+    "note": "reported, not the gate: the gate keeps the group D replica used for every student variant"
+   },
+   "latency_ms": {
+    "htp_u16_latency_spike_p50_battery": 18.96,
+    "htp_u16_pc_p50_on_ac": 18.85,
+    "htp_u8_p50_battery": 9.64,
+    "app_bench_infer_p50_on_ac": 19.6,
+    "app_bench_total_p50_on_ac": 23.1
+   },
+   "verdict": "GO for ufldv2s800_htp (u16 per-channel, cv2 resize always): VAL 0.7685 >= 0.755368, G1 tolerant 0.953 >= 0.95, HTP p50 ~19 ms <= 40 ms, 330/330 lane_backend htp. u8 = NO-GO (G1 0.617)."
+  },
+  "app_change": "QnnLaneRuntime (always cv2-style resize: Android Canvas resize cost 0.023 G1), LaneVariants ufldv2s800_htp; adastest flavor uses onnxruntime-android-qnn 1.29.0 instead of onnxruntime-android 1.20.0 (other flavors unchanged), jniLibs legacy packaging, uses-native-library libcdsprpc.so",
+  "comparability": "F0-F10 rounds keep the campaign APK built at df216d5 (ORT 1.20.0, saved as E:/adastest_data/apk/app-adastest-debug_df216d5.apk); F11 / F11U use the HTP APK. The ORT version changes only the ORT CPU models of the adastest pipeline (vehicle-type classifiers); detector (LiteRT) and the F11 lane (HTP) do not use it",
+  "variants": {
+   "F11": "F7 with lane_model ufldv2s800_htp (lane on the Hexagon HTP, GPU left to the detector)",
+   "F11U": "F11 with thermal_policy uncapped (ceiling)"
+  },
+  "gates": "F11 as any variant: L3, R1, G3, G5 (lane_backend htp on every run, flag lane_not_htp otherwise), det_rate, KITTI FCW non-inferiority if it wins",
+  "deviation": "2026-11-12 14:41: the first app HTP bench folders (Android Canvas resize) were deleted by mistake before the cv2 rerun; their G1 scores and results.json sha256 are kept in E:/adastest_data/replica/g1_tolerant_ufldv2s800_htp*.json"
+ },
+ "amendment_1d": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any F12 run",
+  "lane_postprocess": "LaneCleaner (drop sideways excursions: step > 30 + 6|dy| px at CULane scale; keep the longest run and runs continuing it) + LaneSmoother (match by mean |dx| <= 70 px, EMA 0.5) on row-anchor student lanes in the live pipeline only; bench / G1 keep the raw model output",
+  "evidence": {
+   "bars_frames_a73_clip": {
+    "fp32_raw": 0.51,
+    "qdq_raw": 0.49,
+    "after_cleaner": 0.0
+   },
+   "val_f1_clean": {
+    "qdq_u16_pc": 0.77177,
+    "fp32": 0.771629,
+    "raw_both": 0.7685
+   },
+   "htp_dump_clip_frames": "decodes clean (not an HTP bug)",
+   "notes": "docs/reports/app/app_fps_integration_issues.md"
+  }
+ },
+ "amendment_1e": {
+  "date_utc": "2026-11-12",
+  "status": "registered before any F12 run",
+  "decision": "user 2026-11-12: raise the caps for F11",
+  "thermal_policy_app_v9": "v8 rules with caps NONE 20 / LIGHT 17 / MODERATE 12 / SEVERE 5 (headroom >= 0.95 one step down, SEVERE -> 2.5), lane every 3 (NONE/LIGHT) / 5",
+  "evidence": {
+   "F11U_r1": {
+    "fps_all": 15.44,
+    "fps_5_20": 14.76,
+    "thermal": "NONE 490 / LIGHT 706 samples, no MODERATE",
+    "battery_temp_max_c": 34.2,
+    "duration_s": 1199.6
+   },
+   "F11_r1_v8_cap15": {
+    "fps_5_20": 10.81,
+    "note": "cap 15 all run, yet 10.8: the replay gate opens on the 33 ms decode grid and adds the processing time, so a v8 cap acts lower than its value"
+   }
+  },
+  "variant": {
+   "F12": "F11 with thermal_policy app_v9, APK with amendment 1d (lane cleaner + smoother)"
+  },
+  "gates": "L3 3/3 for F12 before app_v9 can become a default; T10 / T15 as before"
+ },
+ "amendment_1f": {
+  "date_utc": "2026-11-12",
+  "status": "registered with commit 180bc8d (cleaner v3) before any run using it",
+  "lane_cleaner_v3": "tolerance grows linearly with distance: x1.5 at the crop top (RANSAC line 12 -> 18 px, quadratic fit 14 -> 21 px CULane scale); otherwise as v2",
+  "evidence": {
+   "val_f1_clean": {
+    "qdq_u16_pc": {
+     "v2": 0.774127,
+     "v3": 0.774805
+    },
+    "fp32": {
+     "v2": 0.774245,
+     "v3": 0.774769
+    },
+    "raw": 0.7685,
+    "gate": 0.755368,
+    "curve_v3_qdq": 0.64482
+   },
+   "a73_clip_310_frames": {
+    "bars": {
+     "raw": 0.49,
+     "v2": 0.0,
+     "v3": 0.0
+    },
+    "kinks": {
+     "raw": 0.952,
+     "v2": 0.003,
+     "v3": 0.003
+    },
+    "mean_lane_y_span_px": {
+     "raw": 225.1,
+     "v2": 212.3,
+     "v3": 215.3
+    }
+   }
+  },
+  "verdict": "keep v3 (>= v2 on VAL, same bar / kink rates, slightly longer lanes); phone look check pending (needs the A73)"
+ },
+ "amendment_1g": {
+  "date_utc": "2026-11-13",
+  "status": "registered before any F13 / F14 run (week plan A1; phone runs after the user returns)",
+  "F13": "F12 + lane_every=speed: the lane runs once per ~3 m of travel, N = round(3 m / v * fps) clamped 2..8 (no speed / FPS -> 3), the thermal policy's spacing wins when larger (LaneSchedule.kt)",
+  "rationale": "on a straight road lane lines barely move in the image while driving along them; they move with lateral offset / heading, bounded by distance travelled, so spacing by distance frees HTP/GPU time at low speed and keeps lane freshness at speed. 'Speed prediction of lane geometry' was rejected (no physical basis without yaw/IMU).",
+  "F14": "F12 + detector 448x800 (week job O2) — only if O2 passes its gate (BDD val mAP50 >= 0.5673 + PC parity A/C); not registered as runnable until then",
+  "gates": "as F12: T10 / T15, L3 3/3, R1 (lane/s >= 1.16 — at 14 FPS N <= 8 gives >= 1.75 lane/s), G3 lane events vs F12, det_rate"
+ },
+ "amendment_2": {
+  "date_utc": "2026-11-14",
+  "status": "registered before any F12L / F13 run (user approved 2026-11-14: lane fixes #1-#3 first, then F13; G3 replaced by a per-frame comparison)",
+  "why": "app_fps_v1 (b0f72aa): G3 by lane events vs mainF0_r1 cannot separate good from bad lanes (6 reference events; CLRNet reruns F0_r2/F0_r3 match the reference at 0.50 / 0.17). Phone lanes flicker (lost for one result) and their far end jumps; F13 spaces lane results further apart, which would expose both.",
+  "lane_smooth_v2": {
+   "code": "LaneSmoother(holdMs = 400, growRate = 0.3) + LaneInterpolator (AdasPipeline.setLaneSmooth); extra lane_smooth = v1 (default, = amendment 1d) | v2",
+   "hold": "a lane no new result matched is kept unchanged for <= 400 ms of frame time (time, not result count, so lane_every 8 cannot keep a stale lane for ~1.7 s)",
+   "length": "a matched lane shrinks to the new length at once and grows by 0.3 of the difference per result; points are only dropped, never added beyond what the model output",
+   "hud_interpolation": "HUD only: the drawn lanes move from the previous to the latest result over one lane interval (display lags one result). Warnings, ego corridor, lane events and CSVs use the real lanes, never the interpolated ones",
+   "note": "held lanes (<= 400 ms old) are real lane results and do feed the ego corridor / lane events"
+  },
+  "lane_log": "extra lane_log = on (implied by lane_smooth v2) writes lanes.csv: one row per lane result, seq, video_ms of the source frame, bitmap size, the warning lanes (image px)",
+  "G3_frame": {
+   "replaces": "gates.student_G3 (lane events) for F12L / F13; the event G3 is still computed and reported",
+   "script": "scripts/phone/score_g3_frame.py --run <run> --clip a73_130656_20min.mp4 --clrnet clrnet-r18.onnx --crop-top-frac <run lane_crop_top, default 0.17>",
+   "reference": "CLRNet-R18 onnx on the PC, the same clip frame (video_ms) resized to the bitmap size, the app CropSpec crop",
+   "metric": "ego pair = nearest lane left / right of the image centre at y_ref = crop_top + 0.85 crop_h; a side agrees when mean |dx| over rows every 10 px up from y_ref (shared rows) <= 0.04 * image width, both missing agrees, one missing disagrees; frame agrees when both sides agree; agree_rate over all lane results with video_ms",
+   "gate": "non-inferiority: mean agree_rate(F13, 3 runs) >= mean agree_rate(F12L, 3 runs) - 0.03. Absolute agree rates are reported; no absolute floor is set in this amendment (none is known for the student on the A73 clip), so a default-app change still needs a user decision"
+  },
+  "variants": {
+   "F12L": "F12 + lane_log on (control: same APK and lanes as F12, adds lanes.csv)",
+   "F13": "F12 + lane_smooth v2 + lane_every speed (redefines the amendment 1g F13 before any F13 run)"
+  },
+  "gates_other": "as F12: T10 / T15 (warn_rate 5-20 min), L3 3/3, R1, det_rate >= 5, G5",
+  "runs": "F12L and F13 x 3 rounds, round 2 reversed, from the same APK commit (scripts/phone/campaign.ps1 step amendment_2)",
+  "not_in_this_amendment": "lane every frame on HTP (#4), LaneCleaner far-end / curb filters (#5 #6 #8), student retrain on A73 data (#7)"
+ },
+ "amendment_3": {
+  "date_utc": "2026-11-14",
+  "status": "registered before any F0L / F12S run (user decision 2026-11-14: option B, measure before any default change)",
+  "why": "amendment 2 (1369a84): F13 passes G3_frame non-inferiority (0.843 vs F12L 0.856) and cuts far-end jumps (>40 px 19.6 % -> 11.0 % left), but (a) no absolute agree floor exists, so 0.84 cannot be judged, and (b) F13 changes two things (lane_smooth v2 + lane_every speed), so the jump reduction cannot be attributed.",
+  "variants": {
+   "F0L": "F0 (CLRNet RFS on the phone, the app default) + lane_log on: per-frame G3 of CLRNet through the app path vs CLRNet on the PC = the ceiling any lane model can reach on this clip through the app",
+   "F12S": "F12 + lane_smooth v2, lane_every 0 (policy spacing): one variable vs F12L (smoother only); F13 vs F12S = speed spacing only"
+  },
+  "apk": "57bdbaa (same APK as amendment 2; lane_log / lane_smooth extras already in it)",
+  "runs": "F0L and F12S x 3 rounds, round 2 reversed, campaign step amendment_3",
+  "default_change_rule": {
+   "rule": "a student lane variant may replace the app default (CLRNet RFS) only when, over its 3 runs: mean G3_frame agree >= mean agree(F0L) - 0.05, T10 PASS, L3 3/3, R1, det_rate >= 5, G5 PASS",
+   "note": "the margin 0.05 is fixed here before F0L is measured; F12L / F13 (amendment 2, same APK, same scorer) are judged against it without rerunning",
+   "choice": "among passing variants the highest warn_rate 5-20 min wins; the default change is its own commit quoting this amendment"
+  },
+  "attribution": "descriptive, no gate: lost-ego-lane rate and far-end jump > 40 px (scripts/phone/lane_stability.py) for F12L -> F12S (smoother) and F12S -> F13 (speed spacing)",
+  "scorer": "unchanged: score_g3_frame.py --crop-top-frac 0.17 (run.json has no lane_crop_top), CLRNet-R18 onnx on the PC, same ref cache",
+  "not_in_this_amendment": "thermal policy changes for T15 (next round)"
+ }
+}

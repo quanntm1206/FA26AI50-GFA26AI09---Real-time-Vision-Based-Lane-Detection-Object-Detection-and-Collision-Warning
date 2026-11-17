@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T16:11:54",
+ "generated_utc": "2026-11-17T16:17:54",
  "root": "docs/reports/final/report_inputs",
  "files": [
   {
@@ -291,6 +291,36 @@
    "path": "D_prompts_fixes.md",
    "sha256": "29401f7c8d40a189493bdc010efd820a6261151441d8a7eebce7121480bd3696",
    "bytes": 17100
+  },
+  {
+   "path": "E_new_results/a73_adapt.md",
+   "sha256": "5ee4c3c188a47ae47a9e2442cb85ce2ff30437102c3b80a1125196153ddde862",
+   "bytes": 5792
+  },
+  {
+   "path": "E_new_results/app_fps.md",
+   "sha256": "d54166a3ccd917806d2401134808f0bc237e5b72790eb68dd324bcfc79489096",
+   "bytes": 12786
+  },
+  {
+   "path": "E_new_results/app_fps_protocol_v1.json",
+   "sha256": "5c66a0268a2d49bef25d8a4a54a398a9fcd1d25bbe44c5068ed39df02a65d176",
+   "bytes": 25970
+  },
+  {
+   "path": "E_new_results/phone_vs_teacher.md",
+   "sha256": "6e810c0a044204c9cef480aca1a2d0ea54e794127765f9a2f042daea8d9ad63c",
+   "bytes": 15808
+  },
+  {
+   "path": "E_new_results/phone_vs_teacher_v1.json",
+   "sha256": "c6a9a9204953fa2716db1095880ab11498e55311e8a3361ea6d239be971faf65",
+   "bytes": 4169
+  },
+  {
+   "path": "E_new_results/README.md",
+   "sha256": "fe00ec1bbe7f224bd4d98dbbbf761796e2c132cbac6a7113ac07e706d43b89d7",
+   "bytes": 6256
   }
  ]
 }
