@@ -1,0 +1,27 @@
+{
+ "schema": "a73_adapt_v1",
+ "registered_utc": "2026-11-17",
+ "status": "registered before any X1 / X2 training run (user plan approved 2026-11-17)",
+ "question": "Does adding A73 data (human labels of fold A, then D1 pseudo-labels of other A73 sessions) make the phone detector better on held-out A73 without forgetting BDD?",
+ "evidence_before": "D-d (yolo11n seed 17, BDD RFS + A73 fold A 298 human-labelled frames x10): BDD val 7-class mAP50 0.5788 (pt) / 0.5826; A73 fold B AP7 0.4217 vs D-b 0.3479 (+0.074, CI > 0), 1 seed = weak (docs/reports/e5/E5_report.md, docs/reports/object/FA26AI71_Object_Report.md)",
+ "recipe": "object_rv2/e5/e5.py RECIPE unchanged (imgsz 960, 30 epochs, SGD lr0 0.002, batch 16, seed per run), init COCO yolo11n.pt, 7 classes; only the data list and the seed change",
+ "folds": {
+  "definition": "D-d/overlap_check.json: 23 session groups with frames (11 fold A train, 12 fold B held-out); fold B = eval_taskC/frames_test_B.txt (299 frames, GT4w2 provisional)",
+  "note_C1": "FA26AI71_Object_Report.md:69 says 33 session groups; the packs contain frames from 23 of them (overlap_check.json). 23 is the number used by every trained model",
+  "leakage": "fold A includes session 20261004_130656, the session of the FPS clip a73_130656_20min: phone runs of an A73-trained detector on that clip measure speed only, not accuracy or fidelity"
+ },
+ "experiments": {
+  "X1": "D-d recipe with seeds 29 and 43 (seed 17 = existing D-d); compare 3-seed D-d vs D-b on fold B",
+  "X2": "D-e = D-d data + D1 pseudo-labels (conf >= 0.5, 7 classes, boxes < 8 px high dropped) on frames sampled at 1 Hz, at most 3000 frames, from A73 sessions NOT in fold B (and not the frames of fold A packs); seed 17 first, 29/43 only if seed 17 passes"
+ },
+ "metrics": "BDD val 10k 7-class mAP50 (best.pt, imgsz 960) and TFLite fp16 544x960 mAP50; fold B AP7 (AP50 over the 7 classes, the D-d vs D-b scorer of the object report); paired bootstrap over fold B session groups, 2000, seed 17",
+ "gates": {
+  "keep_bdd": "mean over seeds of BDD val 7-class mAP50 >= 0.5673 (G1)",
+  "a73_gain": "fold B AP7 (mean over seeds) >= D-b + 0.03 and the paired bootstrap 95% CI of the difference above 0",
+  "X2_vs_X1": "X2 is preferred only if fold B AP7 >= X1 + 0.02 with CI above 0, else X1 (simpler data)",
+  "parity": "exported TFLite fp16 544x960: parity A/C/D as app_test_protocol_v1 (|dmAP50| <= 0.01, P/R within 0.02, box match >= 0.95)",
+  "phone": "F15 = F13 with the winning detector: T10, L3, det_rate >= 5 on 3 runs (speed only, see leakage)"
+ },
+ "forbidden": "BDD test, CULane test, sealed sets; changing RECIPE; adding seeds after seeing results",
+ "negative_results": "reported as such"
+}
