@@ -69,7 +69,7 @@ try {
                 # review 2026-11-14: never run accept_cmd when Kiro touched a file outside the task's list (nothing is reverted or deleted)
                 $allowed = @($t.files | ForEach-Object { $_ -replace '\\', '/' })
                 $changed = @(git -C $Repo status --porcelain --untracked-files=all | ForEach-Object { ($_.Substring(3) -replace '"', '') -replace '\\', '/' })
-                $outside = @($changed | Where-Object { $_ -notin $allowed })
+                $outside = @($changed | Where-Object { $c = $_; $c -notin $allowed -and -not ($allowed | Where-Object { $_.EndsWith("/") -and $c.StartsWith($_) }) })
                 if ($outside.Count) {
                     $out = "files changed outside the task list: $($outside -join ', ')"
                     $code = 9
