@@ -18,6 +18,11 @@
    "docs/reports/app/group_d_v1.json",
    "docs/reports/app/depth_ttc_parity_v1.json"
   ],
+  "runs_root": "E:/adastest_data/runs/main/P",
+  "default_detector_name": "D-b",
+  "bdd_chunk": 200,
+  "kitti_replay_json": "docs/reports/app/kitti_replay_v1.json",
+  "kitti_runs": "E:/adastest_data/runs/B",
   "out_png_name": "phone_vs_teacher_v1.png",
   "png": true
  },
@@ -2792,6 +2797,56 @@
     "n": 0,
     "n_total": 12
    }
+  },
+  "detectors": {
+   "F0L": {
+    "sha256": "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006",
+    "shas": [
+     "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006"
+    ],
+    "reason": null,
+    "sources": [
+     "E:/adastest_data/runs/main/P/mainF0L_r1/run.json",
+     "E:/adastest_data/runs/main/P/mainF0L_r2/run.json",
+     "E:/adastest_data/runs/main/P/mainF0L_r3/run.json"
+    ]
+   },
+   "F12L": {
+    "sha256": "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006",
+    "shas": [
+     "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006"
+    ],
+    "reason": null,
+    "sources": [
+     "E:/adastest_data/runs/main/P/mainF12L_r1/run.json",
+     "E:/adastest_data/runs/main/P/mainF12L_r2/run.json",
+     "E:/adastest_data/runs/main/P/mainF12L_r3/run.json"
+    ]
+   },
+   "F12S": {
+    "sha256": "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006",
+    "shas": [
+     "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006"
+    ],
+    "reason": null,
+    "sources": [
+     "E:/adastest_data/runs/main/P/mainF12S_r1/run.json",
+     "E:/adastest_data/runs/main/P/mainF12S_r2/run.json",
+     "E:/adastest_data/runs/main/P/mainF12S_r3/run.json"
+    ]
+   },
+   "F13": {
+    "sha256": "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006",
+    "shas": [
+     "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006"
+    ],
+    "reason": null,
+    "sources": [
+     "E:/adastest_data/runs/main/P/mainF13_r1/run.json",
+     "E:/adastest_data/runs/main/P/mainF13_r2/run.json",
+     "E:/adastest_data/runs/main/P/mainF13_r3/run.json"
+    ]
+   }
   }
  },
  "breakdown": {
@@ -3277,20 +3332,25 @@
  },
  "fidelity_validity": {
   "object": {
-   "status": "not computable",
-   "rho": null,
-   "n_segments": 0,
-   "reason": "no per-segment values: key per_segment in E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json and key per_segment in E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json are absent; the files hold set-level numbers only",
+   "status": "descriptive only",
+   "rho": 0.08350540216086433,
+   "n_segments": 50,
+   "unit": "200-image chunk of BDD val (order of bdd_val_gt.json)",
+   "reason": "rho 0.084 < 0.5: fidelity is descriptive only, no gate",
+   "verdict": "descriptive only (rho < 0.5)",
    "sources": [
-    "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json",
-    "E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json"
+    "E:/week_runs/eval/bdd_layer_a/phone_images.json",
+    "E:/week_runs/eval/bdd_layer_a/bdd_val_gt.json",
+    "E:/week_runs/eval/bdd_layer_a/teacher_pseudo_gt_c05.json"
    ]
   },
   "lane": {
    "status": "not computable",
    "rho": null,
    "n_segments": 0,
-   "reason": "file not found: E:/week_runs/eval/lane_layer_a.json",
+   "unit": "200-image chunk of CULane VAL",
+   "reason": "per 200-image chunk is not computable. agree: file not found: E:/week_runs/eval/lane_layer_a.json (lane_layer_a.json is not measured yet); accuracy: no per-image student F1 vs GT of CULane VAL is among the gathered inputs, so no chunk has both numbers; file not found: E:/week_runs/eval/lane_layer_a.json",
+   "verdict": "not computable",
    "sources": [
     "E:/week_runs/eval/lane_layer_a.json"
    ]
@@ -3299,8 +3359,12 @@
    "status": "not computable",
    "rho": null,
    "n_segments": 0,
-   "reason": "no per-segment values: key ranges/app/vs_fuc/per_segment in E:/week_runs/eval/kitti_layer_a.json and key ranges/app/vs_gt/per_segment in E:/week_runs/eval/kitti_layer_a.json are absent; the files hold set-level numbers only",
+   "unit": "KITTI Tracking sequence",
+   "reason": "per-sequence AbsRel not computed (ModuleNotFoundError: No module named 'pandas'); no per-segment values: key ranges/app/vs_fuc/per_segment in E:/week_runs/eval/kitti_layer_a.json and key ranges/app/vs_gt/per_segment in E:/week_runs/eval/kitti_layer_a.json are absent; the files hold set-level numbers only",
+   "verdict": "not computable",
    "sources": [
+    "docs/reports/app/kitti_replay_v1.json",
+    "E:/adastest_data/runs/B",
     "E:/week_runs/eval/kitti_layer_a.json",
     "E:/week_runs/eval/kitti_layer_a.json"
    ]
@@ -3310,6 +3374,8 @@
   "object": {
    "rule": "fidelity mAP50 vs teacher of a candidate >= that of the app default - 0.02 (A73 and BDD val)",
    "default_variant": "F0L",
+   "candidates": [],
+   "not_evaluable_reason": "not evaluable: no detector candidate on A73 yet (all runs use D-b)",
    "rows": [
     {
      "part": "object",
@@ -3324,7 +3390,7 @@
      ],
      "threshold": 0.8391852464836823,
      "verdict": "not evaluable",
-     "note": "no candidate detector has a BDD val fidelity number; only the app default (yolo11n E5 D-b) was measured. validity not confirmed: Spearman rho is not computable",
+     "note": "no candidate detector has a BDD val fidelity number; only the app default (yolo11n E5 D-b) was measured. fidelity is descriptive only (rho < 0.5): no gate",
      "sources": [
       "E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json"
      ]
@@ -3332,87 +3398,25 @@
     {
      "part": "object",
      "dataset": "A73",
-     "candidate": "F12L",
-     "candidate_value": 0.4585541732143485,
-     "candidate_ci95": [
-      0.3895784618797329,
-      0.5677528727587207
-     ],
+     "candidate": "none",
+     "candidate_value": null,
+     "candidate_ci95": null,
      "default_value": 0.4816422053068772,
      "default_ci95": [
       0.3859910374694211,
       0.6304876742396798
      ],
      "threshold": 0.46164220530687716,
-     "verdict": "FAIL",
-     "note": "validity not confirmed: Spearman rho is not computable",
+     "verdict": "not evaluable",
+     "note": "not evaluable: no detector candidate on A73 yet (all runs use D-b)",
      "sources": [
-      "E:/week_runs/eval/a73/mainF12L_r1/object.json",
-      "E:/week_runs/eval/a73/mainF12L_r2/object.json",
-      "E:/week_runs/eval/a73/mainF12L_r3/object.json",
-      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
-      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
-      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
-     ]
-    },
-    {
-     "part": "object",
-     "dataset": "A73",
-     "candidate": "F12S",
-     "candidate_value": 0.45772478645591064,
-     "candidate_ci95": [
-      0.3890089220836686,
-      0.5582937630805497
-     ],
-     "default_value": 0.4816422053068772,
-     "default_ci95": [
-      0.3859910374694211,
-      0.6304876742396798
-     ],
-     "threshold": 0.46164220530687716,
-     "verdict": "FAIL",
-     "note": "validity not confirmed: Spearman rho is not computable",
-     "sources": [
-      "E:/week_runs/eval/a73/mainF12S_r1/object.json",
-      "E:/week_runs/eval/a73/mainF12S_r2/object.json",
-      "E:/week_runs/eval/a73/mainF12S_r3/object.json",
-      "E:/week_runs/eval/a73/mainF0L_r1/object.json",
-      "E:/week_runs/eval/a73/mainF0L_r2/object.json",
-      "E:/week_runs/eval/a73/mainF0L_r3/object.json"
-     ]
-    },
-    {
-     "part": "object",
-     "dataset": "A73",
-     "candidate": "F13",
-     "candidate_value": 0.4201135250953487,
-     "candidate_ci95": [
-      0.38111537963997444,
-      0.5818378132465343
-     ],
-     "default_value": 0.4816422053068772,
-     "default_ci95": [
-      0.3859910374694211,
-      0.6304876742396798
-     ],
-     "threshold": 0.46164220530687716,
-     "verdict": "FAIL",
-     "note": "validity not confirmed: Spearman rho is not computable",
-     "sources": [
-      "E:/week_runs/eval/a73/mainF13_r1/object.json",
-      "E:/week_runs/eval/a73/mainF13_r2/object.json",
-      "E:/week_runs/eval/a73/mainF13_r3/object.json",
       "E:/week_runs/eval/a73/mainF0L_r1/object.json",
       "E:/week_runs/eval/a73/mainF0L_r2/object.json",
       "E:/week_runs/eval/a73/mainF0L_r3/object.json"
      ]
     }
    ],
-   "overall": {
-    "F12L": "FAIL",
-    "F12S": "FAIL",
-    "F13": "FAIL"
-   }
+   "overall": {}
   },
   "lane": {
    "rule": "amendment_3 of app_fps_protocol_v1 (G3_frame vs F0L - 0.05)",
@@ -4134,5 +4138,133 @@
    "reason": "no class or distance breakdown exists for the lane part",
    "sources": []
   }
- ]
+ ],
+ "fidelity_validity_units": {
+  "object": {
+   "unit": "200-image chunk of BDD val (order of bdd_val_gt.json)",
+   "n_fidelity": 50,
+   "n_accuracy": 50,
+   "reason": null,
+   "fidelity": {
+    "0000": 0.8873793558116694,
+    "0001": 0.941487024889511,
+    "0002": 0.9390967761475001,
+    "0003": 0.850077505490303,
+    "0004": 0.7967514541253576,
+    "0005": 0.9259634885883747,
+    "0006": 0.9111385508277452,
+    "0007": 0.8907795304466947,
+    "0008": 0.8303093016443176,
+    "0009": 0.8121196929018356,
+    "0010": 0.882437290339307,
+    "0011": 0.8929822772012005,
+    "0012": 0.9537742042259743,
+    "0013": 0.8896935511389602,
+    "0014": 0.8802720455198109,
+    "0015": 0.8161744380617035,
+    "0016": 0.859488493016055,
+    "0017": 0.925050501786811,
+    "0018": 0.8717710497331576,
+    "0019": 0.9215190467947065,
+    "0020": 0.8724831810826151,
+    "0021": 0.9219311896282649,
+    "0022": 0.8462252181072745,
+    "0023": 0.8856487189143457,
+    "0024": 0.8180926286471787,
+    "0025": 0.9217315355808479,
+    "0026": 0.9056236443582997,
+    "0027": 0.7097724681940523,
+    "0028": 0.9275375329945366,
+    "0029": 0.880495404897177,
+    "0030": 0.8768073019177248,
+    "0031": 0.8144600851231767,
+    "0032": 0.8921921545675223,
+    "0033": 0.8495932913965499,
+    "0034": 0.8888362138730118,
+    "0035": 0.7652669792099436,
+    "0036": 0.8673927220916088,
+    "0037": 0.881015127322277,
+    "0038": 0.8750861584238884,
+    "0039": 0.8595112379425293,
+    "0040": 0.8960352030578168,
+    "0041": 0.805789807949897,
+    "0042": 0.8331298676496974,
+    "0043": 0.8254771525507462,
+    "0044": 0.9026685427056078,
+    "0045": 0.8467312445588489,
+    "0046": 0.8754014160429754,
+    "0047": 0.7853432959494125,
+    "0048": 0.9222410222790637,
+    "0049": 0.8780546520023511
+   },
+   "accuracy": {
+    "0000": 0.5235852501542303,
+    "0001": 0.5979088539948039,
+    "0002": 0.6364594529713877,
+    "0003": 0.542952700631203,
+    "0004": 0.5758129158661257,
+    "0005": 0.5091113763523656,
+    "0006": 0.6548872277948234,
+    "0007": 0.59040340657491,
+    "0008": 0.5537527514108119,
+    "0009": 0.6146032306241384,
+    "0010": 0.566681976988873,
+    "0011": 0.5976110330282521,
+    "0012": 0.5778536711737858,
+    "0013": 0.6244401965413894,
+    "0014": 0.6609529221872192,
+    "0015": 0.5224125548577924,
+    "0016": 0.5365418801946387,
+    "0017": 0.5000523174530298,
+    "0018": 0.628368420004364,
+    "0019": 0.6606827259706263,
+    "0020": 0.5996421825754,
+    "0021": 0.6006762893528917,
+    "0022": 0.4907534098704457,
+    "0023": 0.5740801423060852,
+    "0024": 0.6008398374755757,
+    "0025": 0.48431816184520204,
+    "0026": 0.4867136639468534,
+    "0027": 0.6153403853689644,
+    "0028": 0.6593190960157286,
+    "0029": 0.584711425523279,
+    "0030": 0.6140175489896812,
+    "0031": 0.5511408150149272,
+    "0032": 0.6372272581219557,
+    "0033": 0.5722415405077114,
+    "0034": 0.5507692892418123,
+    "0035": 0.5192326795803984,
+    "0036": 0.5597805837518698,
+    "0037": 0.6039320987818407,
+    "0038": 0.5717847185578339,
+    "0039": 0.5625560632401455,
+    "0040": 0.5291812449595412,
+    "0041": 0.5394849697647023,
+    "0042": 0.5814283620678354,
+    "0043": 0.5877384098252872,
+    "0044": 0.5534080075457037,
+    "0045": 0.5287210686767027,
+    "0046": 0.6008163440897617,
+    "0047": 0.6017818431682554,
+    "0048": 0.5389094112732862,
+    "0049": 0.5905172180516939
+   }
+  },
+  "lane": {
+   "unit": "200-image chunk of CULane VAL",
+   "n_fidelity": null,
+   "n_accuracy": null,
+   "reason": "per 200-image chunk is not computable. agree: file not found: E:/week_runs/eval/lane_layer_a.json (lane_layer_a.json is not measured yet); accuracy: no per-image student F1 vs GT of CULane VAL is among the gathered inputs, so no chunk has both numbers",
+   "fidelity": null,
+   "accuracy": null
+  },
+  "range": {
+   "unit": "KITTI Tracking sequence",
+   "n_fidelity": null,
+   "n_accuracy": null,
+   "reason": "per-sequence AbsRel not computed (ModuleNotFoundError: No module named 'pandas')",
+   "fidelity": null,
+   "accuracy": null
+  }
+ }
 }

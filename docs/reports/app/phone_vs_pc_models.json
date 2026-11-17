@@ -2,7 +2,7 @@
  "params": {
   "registry": "/mnt/e/wt_eval/scripts/eval/models_registry.json",
   "out_dir": "/mnt/e/wt_eval/docs/reports/app",
-  "measure_pc": true,
+  "measure_pc": false,
   "warmup": 50,
   "runs": 300,
   "eval_root": "/mnt/e/week_runs/eval",
@@ -16,7 +16,7 @@
   "phone_variant": "F13",
   "python": "3.11.16",
   "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
-  "gpu": "NVIDIA GeForce RTX 5060 Ti",
+  "gpu": null,
   "size_unit": "MB = bytes / 1e6",
   "params_method": "ultralytics .pt: model.info(); onnx: sum of initializer element counts",
   "ci_method": "delta CI = sqrt of the summed squared half-widths of the two source CIs (conservative)"
@@ -74,24 +74,18 @@
    },
    "latency_pc": {
     "p50": {
-     "value": 7.029081491054967,
+     "value": null,
      "ci95": null,
-     "source": "--measure-pc: 50 warm-up + 300 timed runs, batch 1, random input 960x960",
-     "reason": null
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "p95": {
-     "value": 12.557278299937025,
+     "value": null,
      "ci95": null,
-     "source": "--measure-pc: 50 warm-up + 300 timed runs, batch 1, random input 960x960",
-     "reason": null
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
-    "n": 300,
-    "provider": "pytorch-cuda",
-    "device": "cuda",
-    "gpu": "NVIDIA GeForce RTX 5060 Ti",
-    "measured_file": "/mnt/d/FA26AI71_d4/d1_rfs_best.pt",
-    "note": null,
-    "method": "network forward only, no pre/post-processing, no NMS"
+    "n": 0
    },
    "latency_phone": {
     "p50": {
@@ -128,7 +122,8 @@
      "note": "ultralytics val at imgsz 960; no CI in the source"
     },
     "fidelity_labeled": null,
-    "a73": null
+    "a73": null,
+    "a73_primary": null
    }
   },
   {
@@ -184,24 +179,18 @@
    },
    "latency_pc": {
     "p50": {
-     "value": 4.045690002385527,
+     "value": null,
      "ci95": null,
-     "source": "--measure-pc: 50 warm-up + 300 timed runs, batch 1, random input 544x960",
-     "reason": null
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "p95": {
-     "value": 5.9872049343539455,
+     "value": null,
      "ci95": null,
-     "source": "--measure-pc: 50 warm-up + 300 timed runs, batch 1, random input 544x960",
-     "reason": null
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
-    "n": 300,
-    "provider": "pytorch-cuda",
-    "device": "cuda",
-    "gpu": "NVIDIA GeForce RTX 5060 Ti",
-    "measured_file": "/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/train/weights/best.pt",
-    "note": "PC run of the .pt of run D-b at 544x960, not of the tflite",
-    "method": "network forward only, no pre/post-processing, no NMS"
+    "n": 0
    },
    "latency_phone": {
     "p50": {
@@ -305,7 +294,8 @@
       }
      ],
      "missing": []
-    }
+    },
+    "a73_primary": null
    }
   },
   {
@@ -355,24 +345,18 @@
    },
    "latency_pc": {
     "p50": {
-     "value": 5.296306509990245,
+     "value": null,
      "ci95": null,
-     "source": "--measure-pc: 50 warm-up + 300 timed runs, batch 1, random input 320x800",
-     "reason": null
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "p95": {
-     "value": 13.196779057034291,
+     "value": null,
      "ci95": null,
-     "source": "--measure-pc: 50 warm-up + 300 timed runs, batch 1, random input 320x800",
-     "reason": null
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
-    "n": 300,
-    "provider": "CUDAExecutionProvider",
-    "device": "cuda",
-    "gpu": "NVIDIA GeForce RTX 5060 Ti",
-    "measured_file": "/mnt/e/adastest_data/models/models/clrnet-r18.onnx",
-    "note": null,
-    "method": "network forward only, no pre/post-processing, no NMS"
+    "n": 0
    },
    "latency_phone": {
     "p50": {
@@ -403,7 +387,16 @@
     },
     "map50_95": null,
     "fidelity_labeled": null,
-    "a73": null
+    "a73": null,
+    "a73_primary": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "source": "by definition: the A73 agree rate of the phone is scored against this model",
+     "reason": null
+    }
    }
   },
   {
@@ -456,13 +449,13 @@
      "value": null,
      "ci95": null,
      "source": null,
-     "reason": "n/a: QDQ graph targets the Hexagon HTP; onnxruntime latency on the PC would not be comparable"
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "p95": {
      "value": null,
      "ci95": null,
      "source": null,
-     "reason": "n/a: QDQ graph targets the Hexagon HTP; onnxruntime latency on the PC would not be comparable"
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "n": 0
    },
@@ -515,7 +508,7 @@
     "map50_95": null,
     "fidelity_labeled": null,
     "a73": {
-     "metric": "G3_frame agree rate vs the F0L reference run, A73 clip (descriptive; no CI in the source)",
+     "metric": "G3_frame agree rate vs the CLRNet teacher on the PC, A73 clip (descriptive; the CI of each run is in a73_primary)",
      "file": "g3_frame.json",
      "n_runs": 3,
      "mean": 0.8434751869089222,
@@ -539,6 +532,42 @@
       }
      ],
      "missing": []
+    },
+    "a73_primary": {
+     "value": 0.8434751869089222,
+     "ci95": [
+      0.7722794904434545,
+      0.9088933927941726
+     ],
+     "source": "/mnt/e/week_runs/eval/a73/<run>/g3_frame.json agree_rate, runs mainF13_r1, mainF13_r2, mainF13_r3",
+     "reason": null,
+     "note": "CI = mean of the per-run 95% bounds (60 s segment bootstrap, 2000 resamples, seed 17), not a pooled CI",
+     "per_run": [
+      {
+       "run": "mainF13_r1",
+       "value": 0.8471204188481676,
+       "ci95": [
+        0.7797522183736311,
+        0.9089027181505196
+       ]
+      },
+      {
+       "run": "mainF13_r2",
+       "value": 0.838405036726128,
+       "ci95": [
+        0.7614411884502816,
+        0.9077430042427419
+       ]
+      },
+      {
+       "run": "mainF13_r3",
+       "value": 0.844900105152471,
+       "ci95": [
+        0.7756450645064507,
+        0.9100344559892561
+       ]
+      }
+     ]
     }
    }
   },
@@ -589,24 +618,18 @@
    },
    "latency_pc": {
     "p50": {
-     "value": 5.2743419946637005,
+     "value": null,
      "ci95": null,
-     "source": "--measure-pc: 50 warm-up + 300 timed runs, batch 1, random input 320x800",
-     "reason": null
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "p95": {
-     "value": 13.174655032344162,
+     "value": null,
      "ci95": null,
-     "source": "--measure-pc: 50 warm-up + 300 timed runs, batch 1, random input 320x800",
-     "reason": null
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
-    "n": 300,
-    "provider": "CUDAExecutionProvider",
-    "device": "cuda",
-    "gpu": "NVIDIA GeForce RTX 5060 Ti",
-    "measured_file": "/mnt/e/adastest_data/models/clrnet-r18-rfs-s29.onnx",
-    "note": null,
-    "method": "network forward only, no pre/post-processing, no NMS"
+    "n": 0
    },
    "latency_phone": {
     "p50": {
@@ -634,7 +657,8 @@
     },
     "map50_95": null,
     "fidelity_labeled": null,
-    "a73": null
+    "a73": null,
+    "a73_primary": null
    }
   },
   {
@@ -685,13 +709,13 @@
      "value": null,
      "ci95": null,
      "source": null,
-     "reason": "n/a: geometric code, no model file to time"
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "p95": {
      "value": null,
      "ci95": null,
      "source": null,
-     "reason": "n/a: geometric code, no model file to time"
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "n": 0
    },
@@ -724,7 +748,8 @@
     },
     "map50_95": null,
     "fidelity_labeled": null,
-    "a73": null
+    "a73": null,
+    "a73_primary": null
    }
   },
   {
@@ -775,13 +800,13 @@
      "value": null,
      "ci95": null,
      "source": null,
-     "reason": "n/a: geometric code, no model file to time"
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "p95": {
      "value": null,
      "ci95": null,
      "source": null,
-     "reason": "n/a: geometric code, no model file to time"
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "n": 0
    },
@@ -838,7 +863,8 @@
       "/mnt/e/week_runs/eval/a73/mainF13_r2/range_v2m.json: abs_rel missing",
       "/mnt/e/week_runs/eval/a73/mainF13_r3/range_v2m.json: abs_rel missing"
      ]
-    }
+    },
+    "a73_primary": null
    }
   },
   {
@@ -889,13 +915,13 @@
      "value": null,
      "ci95": null,
      "source": null,
-     "reason": "n/a: geometric code, no model file to time"
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "p95": {
      "value": null,
      "ci95": null,
      "source": null,
-     "reason": "n/a: geometric code, no model file to time"
+     "reason": "run with --measure-pc (WSL python with CUDA)"
     },
     "n": 0
    },
@@ -973,7 +999,8 @@
       }
      ],
      "missing": []
-    }
+    },
+    "a73_primary": null
    }
   }
  ],
@@ -1002,10 +1029,10 @@
     "reason": null
    },
    "latency_ratio_pc_over_phone": {
-    "value": 0.11026830059293768,
+    "value": null,
     "ci95": null,
-    "source": "PC value / phone value",
-    "reason": null
+    "source": null,
+    "reason": "an input is not measured"
    },
    "accuracy_delta": {
     "delta": -0.04439517714635233,
@@ -1017,6 +1044,8 @@
     "ci_method": "sqrt of the summed squared half-widths of the two source CIs (conservative; the paired CI is narrower)",
     "text": "-4.4 points, 95% CI -6.4 to -2.5 (phone worse)"
    },
+   "accuracy_reason": null,
+   "a73_fidelity_delta": null,
    "map50_95_delta": {
     "delta": -0.03836925004394409,
     "ci95": null,
@@ -1084,10 +1113,10 @@
     "reason": null
    },
    "latency_ratio_pc_over_phone": {
-    "value": 0.2291781267845195,
+    "value": null,
     "ci95": null,
-    "source": "PC value / phone value",
-    "reason": null
+    "source": null,
+    "reason": "an input is not measured"
    },
    "accuracy_delta": {
     "delta": null,
@@ -1096,9 +1125,22 @@
     "verdict": "not measured",
     "text": "not measured"
    },
+   "accuracy_reason": "/mnt/e/week_runs/eval/lane_layer_a.json not found (scripts/eval/lane_layer_a.py writes it; it needs the CLRNet VAL predictions)",
+   "a73_fidelity_delta": {
+    "delta": -0.1565248130910778,
+    "ci95": [
+     -0.22483176426643686,
+     -0.08821786191571873
+    ],
+    "verdict": "phone worse",
+    "ci_method": "sqrt of the summed squared half-widths of the two source CIs (conservative; the paired CI is narrower)",
+    "text": "-15.7 points, 95% CI -22.5 to -8.8 (phone worse)",
+    "label": "fidelity to the PC teacher on A73",
+    "reason": null
+   },
    "map50_95_delta": null,
    "a73_fidelity": {
-    "metric": "G3_frame agree rate vs the F0L reference run, A73 clip (descriptive; no CI in the source)",
+    "metric": "G3_frame agree rate vs the CLRNet teacher on the PC, A73 clip (descriptive; the CI of each run is in a73_primary)",
     "file": "g3_frame.json",
     "n_runs": 3,
     "mean": 0.8434751869089222,
@@ -1160,6 +1202,16 @@
     "verdict": "not measured",
     "text": "not measured"
    },
+   "accuracy_reason": "no eval json for this model in the listed inputs (lane_layer_a.json scores the student only)",
+   "a73_fidelity_delta": {
+    "delta": null,
+    "ci95": null,
+    "ci_method": null,
+    "verdict": "not measured",
+    "text": "not measured",
+    "label": "fidelity to the PC teacher on A73",
+    "reason": null
+   },
    "map50_95_delta": null,
    "a73_fidelity": null
   },
@@ -1202,6 +1254,8 @@
     "ci_method": "sqrt of the summed squared half-widths of the two source CIs (conservative; the paired CI is narrower)",
     "text": "no clear difference (delta +1.0 points, 95% CI -0.6 to +2.7)"
    },
+   "accuracy_reason": null,
+   "a73_fidelity_delta": null,
    "map50_95_delta": null,
    "a73_fidelity": {
     "metric": "AbsRel vs FUc on the teacher boxes, A73 clip (fidelity, not accuracy)",
@@ -1257,6 +1311,8 @@
     "ci_method": "sqrt of the summed squared half-widths of the two source CIs (conservative; the paired CI is narrower)",
     "text": "+2.1 points, 95% CI +0.3 to +3.8 (phone worse)"
    },
+   "accuracy_reason": null,
+   "a73_fidelity_delta": null,
    "map50_95_delta": null,
    "a73_fidelity": {
     "metric": "AbsRel vs FUc on the teacher boxes, A73 clip (fidelity, not accuracy)",
@@ -1336,12 +1392,44 @@
  },
  "not_measured": [
   {
+   "where": "object_d1_pc.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "object_d1_pc.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "object_e5_db_phone.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "object_e5_db_phone.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
    "where": "lane_clrnet_r18_pc.gflops",
    "reason": "onnx: GFLOPs not measured (no profiler in this script)"
   },
   {
+   "where": "lane_clrnet_r18_pc.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_clrnet_r18_pc.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
    "where": "lane_ufldv2_student_htp.gflops",
    "reason": "onnx: GFLOPs not measured (no profiler in this script)"
+  },
+  {
+   "where": "lane_ufldv2_student_htp.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_ufldv2_student_htp.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
   },
   {
    "where": "lane_ufldv2_student_htp.accuracy.primary",
@@ -1350,6 +1438,14 @@
   {
    "where": "lane_clrnet_rfs_phone.gflops",
    "reason": "onnx: GFLOPs not measured (no profiler in this script)"
+  },
+  {
+   "where": "lane_clrnet_rfs_phone.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_clrnet_rfs_phone.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
   },
   {
    "where": "lane_clrnet_rfs_phone.latency_phone.p50",
@@ -1362,6 +1458,22 @@
   {
    "where": "lane_clrnet_rfs_phone.accuracy.primary",
    "reason": "no eval json for this model in the listed inputs (lane_layer_a.json scores the student only)"
+  },
+  {
+   "where": "range_fuc_pc.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_fuc_pc.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_v2m_phone.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_v2m_phone.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
   },
   {
    "where": "range_v2m_phone.latency_phone.p50",
@@ -1384,6 +1496,14 @@
    "reason": "/mnt/e/week_runs/eval/a73/mainF13_r3/range_v2m.json: abs_rel missing"
   },
   {
+   "where": "range_app_phone.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_app_phone.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
    "where": "range_app_phone.latency_phone.p50",
    "reason": "no per-estimator timer in metrics.csv; a few arithmetic operations per box"
   },
@@ -1394,10 +1514,10 @@
  ],
  "summary": [
   "Object: to reach ~14 FPS on the A73 the phone model (object_e5_db_phone) is 4.3 times smaller in parameters and 7.8 times fewer GFLOPs and loses 4.4 mAP50 points; mAP50-95 is 3.8 points lower (separate ultralytics val runs, no CI).",
-  "Lane: to reach ~14 FPS on the A73 the phone model (lane_ufldv2_student_htp) is 2.3 times larger in parameters and lower by an unmeasured factor in GFLOPs and has an unmeasured agree loss.",
+  "Lane: to reach ~14 FPS on the A73 the phone model (lane_ufldv2_student_htp) is 2.3 times larger in parameters and lower by an unmeasured factor in GFLOPs and has an unmeasured agree loss on CULane VAL and loses 15.7 agree points on the A73 clip (fidelity to the PC teacher on A73).",
   "Range: FUc, V2-M and the app estimator (range_app_phone) are geometric with no learned weights, so there are no parameters or GFLOPs to cut; against FUc the app estimator loses 2.1 AbsRel points on KITTI Tracking.",
-  "Latency: on the A73 the detector takes p50 63.7 ms and lane inference p50 23.1 ms; the PC teacher forward takes p50 7.0 ms; the phone runs 14.44 FPS over minutes 0-5 with a warn rate (minutes 5-20) of 12.17.",
-  "Caveats: delta CIs combine the two source CIs and are conservative; the A73 clip has no labels, so its numbers are fidelity to the teacher, not accuracy; 14 items are not measured and each has its reason below."
+  "Latency: on the A73 the detector takes p50 63.7 ms and lane inference p50 23.1 ms; the PC teacher forward takes p50 not measured ms; the phone runs 14.44 FPS over minutes 0-5 with a warn rate (minutes 5-20) of 12.17.",
+  "Caveats: delta CIs combine the two source CIs and are conservative; the A73 clip has no labels, so its numbers are fidelity to the teacher, not accuracy; 30 items are not measured and each has its reason below."
  ],
  "chart": {
   "written": true,

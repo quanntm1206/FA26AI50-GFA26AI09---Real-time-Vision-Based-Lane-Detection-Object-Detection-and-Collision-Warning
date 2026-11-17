@@ -111,19 +111,25 @@ Mean of the measured runs. The CI is the mean of the per-run CI bounds, not a po
 | F12S | 3 | 0.4577 [0.3890, 0.5583] | 0.8574 [0.7841, 0.9216] | 0.0998 [0.0881, 0.1124] | not measured (no matched box has a valid range in the phone column (matched_without_valid_range = 1795 of boxes_matched = 1795); no matched box has a valid range in the phone column (matched_without_valid_range = 1834 of boxes_matched = 1834)) | mean of runs mainF12S_r1, mainF12S_r2, mainF12S_r3 (E:/week_runs/eval/a73/mainF12S_r1/{object.json,g3_frame.json,range_app.json,range_v2m.json}; E:/week_runs/eval/a73/mainF12S_r2/{object.json,g3_frame.json,range_app.json,range_v2m.json}; E:/week_runs/eval/a73/mainF12S_r3/{object.json,g3_frame.json,range_app.json,range_v2m.json}) |
 | F13 | 3 | 0.4201 [0.3811, 0.5818] | 0.8435 [0.7723, 0.9089] | 0.0999 [0.0877, 0.1127] | not measured (no matched box has a valid range in the phone column (matched_without_valid_range = 1849 of boxes_matched = 1849); no matched box has a valid range in the phone column (matched_without_valid_range = 1828 of boxes_matched = 1828)) | mean of runs mainF13_r1, mainF13_r2, mainF13_r3 (E:/week_runs/eval/a73/mainF13_r1/{object.json,g3_frame.json,range_app.json,range_v2m.json}; E:/week_runs/eval/a73/mainF13_r2/{object.json,g3_frame.json,range_app.json,range_v2m.json}; E:/week_runs/eval/a73/mainF13_r3/{object.json,g3_frame.json,range_app.json,range_v2m.json}) |
 
+Detector sha256 per variant (run.json settings.model_sha256.detector): F0L 24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006; F12L 24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006; F12S 24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006; F13 24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006.
+
+The object column above is descriptive only. All variants use the same detector (D-b, one sha256), so they differ only in the detector schedule and the column shows the effect of the schedule on fidelity, not a detector candidate. It is not gated.
+
 ## 4. Fidelity validity
 
 Protocol: on each labeled set compute Spearman between per-segment fidelity-vs-teacher and accuracy-vs-GT of the phone model; rho < 0.5 -> that part's fidelity is reported as descriptive only, no gate.
 
-| Part | Status | Spearman rho | Segments | Reason | Source |
-|---|---|---|---|---|---|
-| object | not computable | n/a | 0 | no per-segment values: key per_segment in E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json and key per_segment in E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json are absent; the files hold set-level numbers only | E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json; E:/week_runs/eval/bdd_layer_a/phone_vs_gt.json |
-| lane | not computable | n/a | 0 | file not found: E:/week_runs/eval/lane_layer_a.json | E:/week_runs/eval/lane_layer_a.json |
-| range | not computable | n/a | 0 | no per-segment values: key ranges/app/vs_fuc/per_segment in E:/week_runs/eval/kitti_layer_a.json and key ranges/app/vs_gt/per_segment in E:/week_runs/eval/kitti_layer_a.json are absent; the files hold set-level numbers only | E:/week_runs/eval/kitti_layer_a.json; E:/week_runs/eval/kitti_layer_a.json |
+Spearman rho between the fidelity and the accuracy of the same unit. Object: 200-image chunks of BDD val (phone replica mAP50 vs teacher pseudo-GT and vs GT). Lane: 200-image chunks of CULane VAL. Range: KITTI Tracking sequences (AbsRel of range=app vs FUc and vs GT). rho < 0.5 means the fidelity is descriptive only and the gates of that part are not evaluable.
+
+| Part | Unit | Status | Spearman rho | Units (n) | Verdict | Reason | Source |
+|---|---|---|---|---|---|---|---|
+| object | 200-image chunk of BDD val (order of bdd_val_gt.json) | descriptive only | 0.084 | 50 | descriptive only (rho < 0.5) | rho 0.084 < 0.5: fidelity is descriptive only, no gate | E:/week_runs/eval/bdd_layer_a/phone_images.json; E:/week_runs/eval/bdd_layer_a/bdd_val_gt.json; E:/week_runs/eval/bdd_layer_a/teacher_pseudo_gt_c05.json |
+| lane | 200-image chunk of CULane VAL | not computable | n/a | 0 | not computable | per 200-image chunk is not computable. agree: file not found: E:/week_runs/eval/lane_layer_a.json (lane_layer_a.json is not measured yet); accuracy: no per-image student F1 vs GT of CULane VAL is among the gathered inputs, so no chunk has both numbers; file not found: E:/week_runs/eval/lane_layer_a.json | E:/week_runs/eval/lane_layer_a.json |
+| range | KITTI Tracking sequence | not computable | n/a | 0 | not computable | per-sequence AbsRel not computed (ModuleNotFoundError: No module named 'pandas'); no per-segment values: key ranges/app/vs_fuc/per_segment in E:/week_runs/eval/kitti_layer_a.json and key ranges/app/vs_gt/per_segment in E:/week_runs/eval/kitti_layer_a.json are absent; the files hold set-level numbers only | docs/reports/app/kitti_replay_v1.json; E:/adastest_data/runs/B; E:/week_runs/eval/kitti_layer_a.json; E:/week_runs/eval/kitti_layer_a.json |
 
 ## 5. Gates
 
-Verdicts are PASS, FAIL or not evaluable. A gate whose fidelity is descriptive only (rho < 0.5) is not evaluable. Candidates are the variants other than the app default; for range the candidate is V2-M and the default is range=app.
+Verdicts are PASS, FAIL or not evaluable. A gate whose fidelity is descriptive only (rho < 0.5) is not evaluable. Candidates are the variants other than the app default (object: only variants whose detector sha256 differs from the app default's; lane: all other variants); for range the candidate is V2-M and the default is range=app.
 
 ### 5.1 object
 
@@ -131,12 +137,13 @@ Protocol wording: "fidelity mAP50 vs teacher of a candidate >= that of the app d
 
 | Dataset | Candidate | Candidate value | Default value | Threshold | Verdict | Note | Source |
 |---|---|---|---|---|---|---|---|
-| BDD val | any candidate detector | n/a | 0.8592 | 0.8392 | not evaluable | no candidate detector has a BDD val fidelity number; only the app default (yolo11n E5 D-b) was measured. validity not confirmed: Spearman rho is not computable | E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json |
-| A73 | F12L | 0.4586 [0.3896, 0.5678] | 0.4816 | 0.4616 | FAIL | validity not confirmed: Spearman rho is not computable | E:/week_runs/eval/a73/mainF12L_r1/object.json; E:/week_runs/eval/a73/mainF12L_r2/object.json; E:/week_runs/eval/a73/mainF12L_r3/object.json; E:/week_runs/eval/a73/mainF0L_r1/object.json; E:/week_runs/eval/a73/mainF0L_r2/object.json; E:/week_runs/eval/a73/mainF0L_r3/object.json |
-| A73 | F12S | 0.4577 [0.3890, 0.5583] | 0.4816 | 0.4616 | FAIL | validity not confirmed: Spearman rho is not computable | E:/week_runs/eval/a73/mainF12S_r1/object.json; E:/week_runs/eval/a73/mainF12S_r2/object.json; E:/week_runs/eval/a73/mainF12S_r3/object.json; E:/week_runs/eval/a73/mainF0L_r1/object.json; E:/week_runs/eval/a73/mainF0L_r2/object.json; E:/week_runs/eval/a73/mainF0L_r3/object.json |
-| A73 | F13 | 0.4201 [0.3811, 0.5818] | 0.4816 | 0.4616 | FAIL | validity not confirmed: Spearman rho is not computable | E:/week_runs/eval/a73/mainF13_r1/object.json; E:/week_runs/eval/a73/mainF13_r2/object.json; E:/week_runs/eval/a73/mainF13_r3/object.json; E:/week_runs/eval/a73/mainF0L_r1/object.json; E:/week_runs/eval/a73/mainF0L_r2/object.json; E:/week_runs/eval/a73/mainF0L_r3/object.json |
+| BDD val | any candidate detector | n/a | 0.8592 | 0.8392 | not evaluable | no candidate detector has a BDD val fidelity number; only the app default (yolo11n E5 D-b) was measured. fidelity is descriptive only (rho < 0.5): no gate | E:/week_runs/eval/bdd_layer_a/phone_vs_teacher.json |
+| A73 | none | n/a | 0.4816 | 0.4616 | not evaluable | not evaluable: no detector candidate on A73 yet (all runs use D-b) | E:/week_runs/eval/a73/mainF0L_r1/object.json; E:/week_runs/eval/a73/mainF0L_r2/object.json; E:/week_runs/eval/a73/mainF0L_r3/object.json |
 
-Overall per candidate: F12L FAIL, F12S FAIL, F13 FAIL
+Overall per candidate: none
+
+Object gate on A73: not evaluable: no detector candidate on A73 yet (all runs use D-b).
+The per-variant object fidelity in section 3.2 is descriptive: variants with the same detector differ only in the detector schedule.
 
 ### 5.2 lane
 

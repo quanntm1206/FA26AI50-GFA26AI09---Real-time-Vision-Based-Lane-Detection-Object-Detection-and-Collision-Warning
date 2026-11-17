@@ -229,7 +229,8 @@ def a73_run(root, name, mAP, agree, app_abs_rel, v2m=None):
                                      "boxes_matched": 50, "matched_without_valid_range": 0})
 
 
-def make_inputs(tmp_path, f13_map=0.39, per_segment_fid=None, per_segment_acc=None, with_parity=False):
+def make_inputs(tmp_path, f13_map=0.39, per_segment_fid=None, per_segment_acc=None, with_parity=False, f13_sha="bbb"):
+    """Synthetic eval folder. Runs F0L (detector sha "aaa") and F13 (detector sha f13_sha; None = no run.json for F13)."""
     root = tmp_path / "eval"
     write(root / "bdd_layer_a" / "teacher_vs_gt.json", bdd_json(0.60))
     write(root / "bdd_layer_a" / "phone_vs_gt.json", bdd_json(0.55, per_segment=per_segment_acc))
@@ -256,8 +257,14 @@ def make_inputs(tmp_path, f13_map=0.39, per_segment_fid=None, per_segment_acc=No
         write(group_d, {"detector_parity_dd": {"gpu": {"A_map_abs_diff": 0.003}, "cpu": {"A_map_abs_diff": 0.001}},
                         "lane_parity": {"rfs": {"all_lanes_match_rate": 0.99}, "student": {"all_lanes_match_rate": 0.90}}})
         write(depth, {"tolerance": {"range_rel": 0.001}, "runs": [{"worst": {"range": 0.0}}, {"worst": {"range": 0.0004}}]})
+    runs = tmp_path / "runs"
+    for name, sha in (("mainF0L_r1", "aaa"), ("mainF13_r1", f13_sha)):
+        if sha is not None:
+            write(runs / name / "run.json", {"settings": {"model_sha256": {"detector": sha}}})
     args = ["--eval-root", str(root), "--protocol", str(protocol), "--app-fps", str(tmp_path / "no_fps.json"),
             "--app-test", str(tmp_path / "no_test.json"), "--group-d", str(group_d), "--depth-parity", str(depth),
+            "--runs-root", str(runs), "--kitti-replay-json", str(tmp_path / "no_replay.json"), "--kitti-runs", str(tmp_path / "no_kitti"),
+            "--dtt", str(tmp_path / "no_dtt"),
             "--out-json", str(tmp_path / "out" / "r.json"), "--out-md", str(tmp_path / "out" / "r.md"), "--no-png"]
     return args
 
@@ -374,3 +381,202 @@ def test_chart_points_keep_missing_items_with_reason(tmp_path):
     obj = {p["label"]: p for p in rep["chart_points"]["object"]}
     assert obj["BDD val: phone vs teacher"]["kind"] == "fidelity" and obj["BDD val: phone vs GT"]["kind"] == "accuracy"
     assert obj["BDD val: phone vs GT"]["lo"] == pytest.approx(0.53) and obj["BDD val: phone vs GT"]["hi"] == pytest.approx(0.57)
+
+
+
+# ---------------------------------------------------------------- object gate: candidates are detectors, not schedules
+
+def test_select_detector_candidates_by_sha():
+    same = {"F0L": "aaa", "F12L": "aaa", "F12S": "aaa", "F13": "aaa"}
+    cands, why = rp.select_detector_candidates(same, "F0L")
+    assert cands == []
+    assert why == "not evaluable: no detector candidate on A73 yet (all runs use D-b)"
+    cands, why = rp.select_detector_candidates({"F0L": "aaa", "F12L": "aaa", "F13": "bbb", "F9": "ccc"}, "F0L")
+    assert cands == ["F13", "F9"] and why is None
+    # an unknown sha256 is never a candidate and is named in the reason
+    cands, why = rp.select_detector_candidates({"F0L": "aaa", "F12L": "aaa", "F13": None}, "F0L")
+    assert cands == [] and "sha256 unknown for F13" in why and "no detector candidate on A73 yet" in why
+    # an unknown default sha256: nothing can be compared
+    cands, why = rp.select_detector_candidates({"F0L": None, "F13": "bbb"}, "F0L")
+    assert cands == [] and "app default F0L is unknown" in why
+    assert rp.select_detector_candidates({"F0L": "aaa"}, "F0L", "X1")[1].endswith("(all runs use X1)")
+
+
+def test_object_gate_not_evaluable_when_every_run_uses_the_same_detector(tmp_path):
+    rep, md = run_main(make_inputs(tmp_path, f13_sha="aaa"))
+    g = rep["gates"]["object"]
+    assert g["candidates"] == [] and g["overall"] == {}
+    assert g["not_evaluable_reason"] == "not evaluable: no detector candidate on A73 yet (all runs use D-b)"
+    a73 = [r for r in g["rows"] if r["dataset"] == "A73"]
+    assert len(a73) == 1 and a73[0]["candidate"] == "none" and a73[0]["verdict"] == "not evaluable"
+    assert "no detector candidate on A73 yet (all runs use D-b)" in a73[0]["note"]
+    # the per-variant object fidelity stays in the report as a descriptive table and the report says what it shows
+    assert rep["layer_b"]["variants"]["F13"]["object_map50"]["value"] == pytest.approx(0.39)
+    assert rep["layer_b"]["detectors"]["F13"]["sha256"] == "aaa" == rep["layer_b"]["detectors"]["F0L"]["sha256"]
+    assert "differ only in the detector schedule" in md
+    assert "not evaluable: no detector candidate on A73 yet (all runs use D-b)" in md
+
+
+def test_object_gate_uses_only_variants_with_a_different_detector(tmp_path):
+    rep, md = run_main(make_inputs(tmp_path, f13_map=0.39, f13_sha="bbb"))
+    g = rep["gates"]["object"]
+    assert g["candidates"] == ["F13"] and g["not_evaluable_reason"] is None
+    rows = {(r["dataset"], r["candidate"]): r for r in g["rows"]}
+    assert rows[("A73", "F13")]["verdict"] == "PASS"
+    assert ("A73", "none") not in rows
+    assert "All variants use the same detector" not in md
+    assert "Only a variant whose detector sha256 differs" in md
+
+
+def test_object_candidate_with_unknown_detector_sha_is_not_gated(tmp_path):
+    rep, _ = run_main(make_inputs(tmp_path, f13_sha=None))
+    g = rep["gates"]["object"]
+    assert g["candidates"] == [] and "sha256 unknown for F13" in g["not_evaluable_reason"]
+    assert rep["layer_b"]["detectors"]["F13"]["sha256"] is None
+    assert "run.json" in rep["layer_b"]["detectors"]["F13"]["reason"]
+
+
+def test_lane_gate_still_compares_every_other_variant(tmp_path):
+    rep, _ = run_main(make_inputs(tmp_path, f13_sha="aaa"))
+    assert rep["gates"]["lane"]["rows"][0]["candidate"] == "F13"
+    assert rep["gates"]["lane"]["rows"][0]["verdict"] == "PASS"
+
+
+# ---------------------------------------------------------------- Spearman units (hand data)
+
+def car(x, conf=0.9):
+    return {"cls": "car", "conf": conf, "x1": x, "y1": 10.0, "x2": x + 40.0, "y2": 50.0}
+
+
+def test_per_unit_abs_rel_by_hand():
+    pairs = [(11.0, 10.0), (9.0, 10.0), (30.0, 20.0), (10.0, 10.0)]
+    out = rp.per_unit_abs_rel(pairs, ["0000", "0000", "0001", "0002"])
+    assert out == {"0000": pytest.approx(0.1), "0001": pytest.approx(0.5), "0002": pytest.approx(0.0)}
+    assert rp.per_unit_abs_rel([], []) == {}
+    with pytest.raises(ValueError):
+        rp.per_unit_abs_rel([(1.0, 1.0)], [])
+
+
+def test_object_chunk_values_by_hand():
+    order = ["a", "b", "c", "d"]
+    pred = {p: [car(10.0)] for p in order}
+    pseudo = {p: [car(10.0)] for p in order}                                  # every prediction hits the pseudo-GT
+    gt = {"a": [car(10.0)], "b": [car(300.0)], "c": [car(10.0)], "d": [car(10.0)]}   # b: the GT box is somewhere else
+    fid, acc = rp.object_chunk_values(order, pred, pseudo, gt, size=2)
+    assert fid == {"0000": pytest.approx(1.0), "0001": pytest.approx(1.0)}
+    # chunk 0 vs GT: confs 0.9 (hit), 0.9 (miss), 2 GT boxes -> precision 1, 0.5 at recall 0.5 -> AP 0.5; chunk 1: 2 hits of 2 -> 1.0
+    assert acc == {"0000": pytest.approx(0.5), "0001": pytest.approx(1.0)}
+    f1, a1 = rp.object_chunk_values(order, pred, pseudo, gt, size=3)           # chunks of 3 and 1 image
+    assert sorted(f1) == ["0000", "0001"] and sorted(a1) == ["0000", "0001"]
+    with pytest.raises(ValueError):
+        rp.object_chunk_values(order, pred, pseudo, gt, size=0)
+
+
+def test_validity_from_maps_rho_n_and_verdict():
+    ids = ["a", "b", "c", "d"]
+    e = rp.validity_from_maps(dict(zip(ids, [1, 2, 3, 4])), dict(zip(ids, [10, 20, 30, 40])), "unit x", ["s.json"])
+    assert e["rho"] == pytest.approx(1.0) and e["n_segments"] == 4 and e["unit"] == "unit x"
+    assert e["status"] == "valid" and e["verdict"] == "valid (rho >= 0.5)" and e["reason"] is None
+    e = rp.validity_from_maps(dict(zip(ids, [1, 2, 3, 4])), dict(zip(ids, [4, 3, 2, 1])), "unit x", [])
+    assert e["rho"] == pytest.approx(-1.0) and e["status"] == "descriptive only"
+    assert e["verdict"] == "descriptive only (rho < 0.5)" and "descriptive only" in e["reason"]
+    e = rp.validity_from_maps({"a": 1, "b": 2}, {"a": 1, "b": 2, "c": 3}, "unit x", [])
+    assert e["status"] == "not computable" and e["n_segments"] == 2 and "need 3" in e["reason"]
+    # a unit missing a value on either side is dropped
+    e = rp.validity_from_maps({"a": 1, "b": None, "c": 3, "d": 4}, {"a": 1, "b": 2, "c": 3, "d": 5}, "u", [])
+    assert e["n_segments"] == 3 and e["rho"] == pytest.approx(1.0)
+
+
+def write_bdd_images(root, fid_hits, acc_hits):
+    """phone_images / bdd_val_gt / teacher_pseudo_gt_c05 of 4 images; a hit = the GT box equals the phone box, a miss = it is far away."""
+    names = ["p0", "p1", "p2", "p3"]
+
+    def images(hits=None):
+        out = []
+        for n, i in zip(names, range(4)):
+            box = car(10.0) if hits is None or hits[i] else car(300.0)
+            out.append({"path": n + ".jpg", "w": 1280, "h": 720, "boxes": [box]})
+        return {"images": out}
+
+    d = root / "bdd_layer_a"
+    write(d / "phone_images.json", images())
+    write(d / "teacher_pseudo_gt_c05.json", images(fid_hits))
+    write(d / "bdd_val_gt.json", images(acc_hits))
+
+
+def test_object_spearman_is_computed_per_image_chunk_and_stays_valid(tmp_path):
+    args = make_inputs(tmp_path)
+    # fidelity per image 1, 1, 0, 0 and accuracy 1, 0, 0, 0: ranks give rho = 2 / sqrt(12) = 0.577 >= 0.5
+    write_bdd_images(tmp_path / "eval", [1, 1, 0, 0], [1, 0, 0, 0])
+    rep, md = run_main(args + ["--bdd-chunk", "1"])
+    v = rep["fidelity_validity"]["object"]
+    assert v["rho"] == pytest.approx(2 / 12 ** 0.5) and v["n_segments"] == 4 and v["status"] == "valid"
+    assert v["unit"].startswith("1-image chunk of BDD val") and v["verdict"] == "valid (rho >= 0.5)"
+    row = [r for r in rep["gates"]["object"]["rows"] if r["candidate"] == "F13"][0]
+    assert row["verdict"] == "PASS"
+    units = rep["fidelity_validity_units"]["object"]
+    assert units["fidelity"] == {"0000": 1.0, "0001": 1.0, "0002": 0.0, "0003": 0.0}
+    assert units["accuracy"] == {"0000": 1.0, "0001": 0.0, "0002": 0.0, "0003": 0.0}
+    assert "| object | 1-image chunk of BDD val" in md and "0.577" in md and "valid (rho >= 0.5)" in md
+
+
+def test_object_spearman_below_half_makes_the_object_gate_descriptive(tmp_path):
+    args = make_inputs(tmp_path)
+    write_bdd_images(tmp_path / "eval", [1, 1, 0, 0], [0, 0, 1, 0])          # rho = -2 / sqrt(12)
+    rep, _ = run_main(args + ["--bdd-chunk", "1"])
+    v = rep["fidelity_validity"]["object"]
+    assert v["rho"] == pytest.approx(-2 / 12 ** 0.5) and v["status"] == "descriptive only"
+    row = [r for r in rep["gates"]["object"]["rows"] if r["candidate"] == "F13"][0]
+    assert row["verdict"] == "not evaluable" and "descriptive only" in row["note"]
+
+
+def test_object_units_missing_image_files_say_which(tmp_path):
+    rep, _ = run_main(make_inputs(tmp_path))
+    u = rep["fidelity_validity_units"]["object"]
+    assert u["fidelity"] is None and "per-image file not found" in u["reason"] and "phone_images.json" in u["reason"]
+    assert "per-image file not found" in rep["fidelity_validity"]["object"]["reason"]
+
+
+def test_lane_spearman_says_why_it_is_not_computable(tmp_path):
+    rep, _ = run_main(make_inputs(tmp_path))
+    v = rep["fidelity_validity"]["lane"]
+    assert v["status"] == "not computable" and v["rho"] is None and v["n_segments"] == 0
+    assert v["unit"] == "200-image chunk of CULane VAL"
+    assert "lane_layer_a.json" in v["reason"] and "per-image student F1" in v["reason"]
+
+
+def test_lane_spearman_reason_when_lane_layer_a_exists_but_has_set_level_numbers_only(tmp_path):
+    args = make_inputs(tmp_path)
+    write(tmp_path / "eval" / "lane_layer_a.json", {"n": 9675, "agree_rate": 0.9, "ci95": {"agree_rate": [0.89, 0.91]}})
+    rep, _ = run_main(args)
+    r = rep["fidelity_validity"]["lane"]["reason"]
+    assert "holds set-level numbers only" in r and "no per-image student F1" in r
+
+
+def test_range_spearman_reason_without_kitti_runs(tmp_path):
+    rep, _ = run_main(make_inputs(tmp_path))
+    v = rep["fidelity_validity"]["range"]
+    assert v["status"] == "not computable" and v["unit"] == "KITTI Tracking sequence"
+    assert "FileNotFoundError" in v["reason"]
+
+
+def test_range_units_need_both_range_runs(tmp_path):
+    replay = tmp_path / "replay.json"
+    write(replay, {"runs": [{"dir": "R0_0000", "seq": "0000", "range": "app", "ttc": "app"},
+                            {"dir": "R2_0000", "seq": "0000", "range": "fuc", "ttc": "app"}]})
+    runs = tmp_path / "kitti_runs"
+    (runs / "R2_0000").mkdir(parents=True)
+    (runs / "R2_0000" / "tracks.csv").write_text("frame\n", encoding="utf-8")
+    u = rp.gather_range_units(replay, runs, tmp_path / "dtt")
+    assert u["fid"] is None and u["acc"] is None and u["unit"] == "KITTI Tracking sequence"
+    assert "needs the range=app and range=fuc KITTI runs" in u["reason"] and "app: no tracks.csv found" in u["reason"]
+    assert "fuc:" not in u["reason"]
+
+
+def test_per_segment_fallback_still_works_when_units_are_absent(tmp_path):
+    seg = ["a", "b", "c"]
+    fid = dict(zip(seg, [0.9, 0.8, 0.7]))
+    acc = dict(zip(seg, [0.3, 0.2, 0.1]))
+    rep, _ = run_main(make_inputs(tmp_path, per_segment_fid=fid, per_segment_acc=acc))
+    v = rep["fidelity_validity"]["object"]
+    assert v["rho"] == pytest.approx(1.0) and v["unit"] == "segment (per_segment key)"

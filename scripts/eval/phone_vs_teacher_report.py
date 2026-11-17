@@ -6,27 +6,43 @@ Registered protocol: docs/reports/app/phone_vs_teacher_v1.json (never edited her
   <eval-root>/lane_layer_a.json                                               lane, CULane VAL student vs teacher, layer A
   <eval-root>/a73/<run>/{object,range_app,range_v2m,g3_frame}.json            layer B, one folder per run (main<variant>_r<round>)
   docs/reports/app/{app_fps_v1,app_test_v1,group_d_v1,depth_ttc_parity_v1}.json   existing parity numbers (quantization + runtime)
-The big files in the same folders (teacher.json, range_ref.json, *_images.json, g3_ref_cache.json) are never opened.
+  <runs-root>/<run>/run.json                                                  settings.model_sha256.detector of every a73 run
+  <eval-root>/bdd_layer_a/{phone_images,bdd_val_gt,teacher_pseudo_gt_c05}.json   per-image boxes, read only for the Spearman check
+  --kitti-replay-json, --kitti-runs, --dtt                                    per-object KITTI rows, read only for the Spearman check
+The other big files (teacher.json, range_ref.json, teacher_images.json, g3_ref_cache.json) are never opened.
 A missing, unreadable or null input makes its cell "not measured" with the reason. No number is estimated or filled in.
 
 Output: the report json (indent 1, "params" block, every number a cell with its source json path), the markdown report and one chart
 (fidelity vs accuracy per part, 95% CI error bars). Sections: protocol and teachers, layer A, layer B (per run and mean per variant),
 fidelity validity (Spearman), gates (PASS / FAIL / not evaluable), error split with the protocol's fine_tune_rule.
 
-Per-segment convention for the Spearman check: a labeled-set json that holds per-segment values carries a "per_segment" object
-{segment id: value} next to its set-level numbers (object: bdd_layer_a/phone_vs_teacher.json and phone_vs_gt.json; range:
-kitti_layer_a.json ranges.app.vs_fuc / vs_gt; lane: lane_layer_a.json for the fidelity side). Without it the part is "not computable".
+Object gate on A73: the candidates are the variants whose detector sha256 (run.json settings.model_sha256.detector) differs from the
+app default's. Variants that share the default's detector differ only in the detector schedule: their object fidelity is listed as
+descriptive and is not gated. When there is no candidate the gate reads "not evaluable: no detector candidate on A73 yet (all runs use D-b)".
+
+Spearman check of fidelity vs accuracy, one pair of numbers per unit (rho, number of units and verdict are written; rho < 0.5 means the
+fidelity is descriptive only and the gates of that part are not evaluable):
+  object  unit = 200 consecutive images of BDD val (order of bdd_val_gt.json): mAP50 of the phone replica vs the teacher pseudo-GT
+          (fidelity) and vs the GT (accuracy), computed here from the per-image outputs;
+  lane    unit = 200 consecutive CULane VAL images: needs per-image agree and per-image student F1; lane_layer_a.json holds neither, so
+          the part says why it is not computable;
+  range   unit = one KITTI Tracking sequence: AbsRel of range=app vs FUc (fidelity) and vs GT (accuracy), recomputed from the per-object
+          rows with the functions of kitti_layer_a.py (needs pandas and the dtt checkout; otherwise the reason is written).
+Fallback for a part without computed units: a "per_segment" object {id: value} next to the set-level numbers of the labeled-set json.
 
 Run from any folder with the Windows venv that has numpy + matplotlib (matplotlib 3.11 is installed there; if it is ever missing use
-D:\\FA26AI71_lane_phone\\venv instead; `--no-png` skips the chart and needs numpy only):
+D:\\FA26AI71_lane_phone\\venv instead; `--no-png` skips the chart and needs numpy only). The KITTI per-sequence part also needs pandas
+and the dtt checkout, so run it where kitti_layer_a.py ran:
 
   E:\\venvs\\dtt\\Scripts\\python.exe scripts/eval/phone_vs_teacher_report.py --eval-root E:/week_runs/eval \\
+      --runs-root E:/adastest_data/runs/main/P --kitti-runs E:/adastest_data/runs/B --dtt "E:/Đồ án/Distance_TTC_v2" \\
       --out-json docs/reports/app/phone_vs_teacher_v1_report.json --out-md docs/reports/app/phone_vs_teacher_v1.md \\
       --out-png docs/reports/app/phone_vs_teacher_v1.png
 
 Exit codes: 0 done; 2 the protocol json is missing or unreadable. A one-line JSON summary is printed.
 Pure functions (numpy only, tested in tests/eval/test_phone_vs_teacher_report.py): gate_min_margin, gate_max_ratio, combine_verdicts,
-apply_validity, largest_gap, worst_cell_gap, signed_loss, spearman, segment_bootstrap_ci, mean_cell, g3_cell and the build_* functions.
+apply_validity, largest_gap, worst_cell_gap, signed_loss, spearman, segment_bootstrap_ci, mean_cell, g3_cell,
+select_detector_candidates, object_chunk_values, per_unit_abs_rel, validity_from_maps and the build_* functions.
 """
 
 import argparse
@@ -34,9 +50,14 @@ import json
 import math
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import phone_vs_teacher_object as po  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 CLASSES = ("pedestrian", "rider", "car", "truck", "bus", "motorcycle", "bicycle")
@@ -50,6 +71,11 @@ OBJECT_MARGIN = 0.02
 LANE_MARGIN = 0.05
 RANGE_RATIO = 1.10
 MIN_CELL_N = 30
+BDD_CHUNK = 200
+DEFAULT_DETECTOR_NAME = "D-b"
+DEFAULT_RUNS_ROOT = "E:/adastest_data/runs/main/P"
+DEFAULT_KITTI_RUNS = "E:/adastest_data/runs/B"
+DEFAULT_DTT = "E:/Đồ án/Distance_TTC_v2"
 EPS = 1e-9
 DEFAULT_VARIANT = "F0L"
 STUDENT_VARIANT = "F12L"
@@ -306,6 +332,58 @@ def paired_values(fid_map, acc_map):
     return ids, xs, ys
 
 
+def object_chunk_values(order, pred_by_path, fid_gt_by_path, acc_gt_by_path, size=BDD_CHUNK):
+    """({chunk id: fidelity mAP50}, {chunk id: accuracy mAP50}) over consecutive chunks of `size` images of `order`.
+
+    Boxes are dicts {cls, conf, x1, y1, x2, y2} already mapped to the 7 classes. Fidelity scores the prediction against the teacher
+    pseudo-GT, accuracy against the GT, with the summarize() of phone_vs_teacher_object.py (a chunk's mAP50 averages the classes that
+    have ground truth in that chunk; None when it has none). The last chunk may hold fewer than `size` images. Chunk ids are "0000", ...
+    """
+    if size < 1:
+        raise ValueError("size must be >= 1")
+    fid, acc = {}, {}
+    for k in range(0, len(order), size):
+        paths = order[k:k + size]
+        pred = [pred_by_path[p] for p in paths]
+        cid = "%04d" % (k // size)
+        fid[cid] = po.summarize(pred, [fid_gt_by_path[p] for p in paths], po.CLASSES, po.CONF_OP)["mAP50"]
+        acc[cid] = po.summarize(pred, [acc_gt_by_path[p] for p in paths], po.CLASSES, po.CONF_OP)["mAP50"]
+    return fid, acc
+
+
+def per_unit_abs_rel(pairs, units):
+    """{unit: mean |p - r| / r} of (phone range, reference range) pairs; units[i] is the unit (KITTI sequence) of pairs[i]."""
+    pairs, units = list(pairs), list(units)
+    if len(pairs) != len(units):
+        raise ValueError("%d pairs vs %d unit ids" % (len(pairs), len(units)))
+    acc = {}
+    for (p, r), u in zip(pairs, units):
+        if r > 0:
+            acc.setdefault(u, []).append(abs(p - r) / r)
+    return {u: float(np.mean(v)) for u, v in sorted(acc.items(), key=lambda kv: str(kv[0]))}
+
+
+def select_detector_candidates(shas, default_variant, default_name=DEFAULT_DETECTOR_NAME):
+    """(candidates, reason): the variants whose detector sha256 differs from the app default's.
+
+    shas = {variant: sha256 or None} (None = unknown: no run.json, no key, or the runs of the variant disagree). A variant with an unknown
+    sha256 is never a candidate. reason is None when there is at least one candidate, else the wording of the "not evaluable" gate.
+    """
+    d = shas.get(default_variant)
+    if d is None:
+        return [], ("not evaluable: the detector sha256 of the app default %s is unknown, so no detector candidate can be named"
+                    % default_variant)
+    cands = [v for v, s in shas.items() if v != default_variant and s is not None and s != d]
+    if cands:
+        return sorted(cands), None
+    unknown = sorted(v for v, s in shas.items() if s is None and v != default_variant)
+    reason = "not evaluable: no detector candidate on A73 yet (all runs use %s)" % default_name
+    if unknown:
+        reason = ("not evaluable: no detector candidate on A73 yet (all runs with a known detector sha256 use %s; "
+                  "sha256 unknown for %s)" % (default_name, ", ".join(unknown)))
+    return [], reason
+
+
 # ---------------------------------------------------------------- gates and gaps (pure)
 
 def gate_min_margin(candidate, default, margin):
@@ -379,7 +457,7 @@ def order_variants(names, default):
 
 # ---------------------------------------------------------------- gather
 
-def gather(eval_root, protocol, app_fps, app_test, group_d, depth_parity):
+def gather(eval_root, protocol, app_fps, app_test, group_d, depth_parity, runs_root=None):
     root = Path(eval_root)
     raw = {
         "protocol": load_json(protocol),
@@ -389,6 +467,7 @@ def gather(eval_root, protocol, app_fps, app_test, group_d, depth_parity):
         "parity": {"app_fps": load_json(app_fps), "app_test": load_json(app_test), "group_d": load_json(group_d),
                    "depth": load_json(depth_parity)},
         "a73": [],
+        "units": {},
     }
     a73 = root / "a73"
     if a73.is_dir():
@@ -400,9 +479,89 @@ def gather(eval_root, protocol, app_fps, app_test, group_d, depth_parity):
                 "name": d.name, "variant": m.group("variant"), "round": int(m.group("round")), "dir": display_path(d),
                 "object": load_json(d / "object.json"), "range_app": load_json(d / "range_app.json"),
                 "range_v2m": load_json(d / "range_v2m.json"), "g3": load_json(d / "g3_frame.json"),
+                "run_json": (load_json(Path(runs_root) / d.name / "run.json") if runs_root else
+                             {"path": d.name + "/run.json", "data": None, "reason": "no --runs-root given"}),
             })
     raw["a73"].sort(key=lambda r: (r["variant"], r["round"]))
     return raw
+
+
+# ---------------------------------------------------------------- gather: per-unit values for the Spearman check
+
+def _unit_result(fid, acc, unit, reason, sources):
+    return {"fid": fid, "acc": acc, "unit": unit, "reason": reason, "sources": list(sources)}
+
+
+def read_images_by_path(path):
+    """({path: mapped boxes}, [paths in file order]) of a teacher_cache.py images json; classes outside the 7 are dropped."""
+    data = po.load_json(path)
+    unmapped = Counter()
+    by_path, order = {}, []
+    for im in data["images"]:
+        by_path[im["path"]] = po.map_boxes(im["boxes"], unmapped)
+        order.append(im["path"])
+    return by_path, order
+
+
+def gather_object_units(eval_root, size=BDD_CHUNK):
+    """Per 200-image chunk of BDD val: phone replica mAP50 vs teacher pseudo-GT (fidelity) and vs GT (accuracy)."""
+    unit = "%d-image chunk of BDD val (order of bdd_val_gt.json)" % size
+    d = Path(eval_root) / "bdd_layer_a"
+    files = {"phone": d / "phone_images.json", "gt": d / "bdd_val_gt.json", "pseudo": d / "teacher_pseudo_gt_c05.json"}
+    sources = [display_path(p) for p in files.values()]
+    absent = [display_path(p) for p in files.values() if not p.is_file()]
+    if absent:
+        return _unit_result(None, None, unit, "per-image file not found: " + ", ".join(absent), sources)
+    try:
+        phone, _ = read_images_by_path(files["phone"])
+        gt, order = read_images_by_path(files["gt"])
+        pseudo, _ = read_images_by_path(files["pseudo"])
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return _unit_result(None, None, unit, "per-image file unreadable (%s: %s)" % (type(e).__name__, e), sources)
+    lacking = [p for p in order if p not in phone or p not in pseudo]
+    if lacking:
+        return _unit_result(None, None, unit, "%d GT images have no entry in phone_images.json or teacher_pseudo_gt_c05.json, e.g. %s"
+                            % (len(lacking), lacking[:2]), sources)
+    fid, acc = object_chunk_values(order, phone, pseudo, gt, size)
+    return _unit_result(fid, acc, unit, None, sources)
+
+
+def gather_lane_units(lane_src):
+    """The lane part of the Spearman check needs per-image agree and per-image student F1 on CULane VAL; neither is in the inputs."""
+    unit = "200-image chunk of CULane VAL"
+    why = []
+    if lane_src["data"] is None:
+        why.append("agree: %s (lane_layer_a.json is not measured yet)" % lane_src["reason"])
+    else:
+        why.append("agree: %s holds set-level numbers only (scripts/eval/lane_layer_a.py writes no per-image rows)" % lane_src["path"])
+    why.append("accuracy: no per-image student F1 vs GT of CULane VAL is among the gathered inputs, so no chunk has both numbers")
+    return _unit_result(None, None, unit, "per 200-image chunk is not computable. " + "; ".join(why), [lane_src["path"]])
+
+
+def gather_range_units(replay_json, runs_dir, dtt_root):
+    """Per KITTI sequence: AbsRel of range=app vs FUc (fidelity) and vs GT (accuracy), from the per-object rows of kitti_layer_a.py."""
+    unit = "KITTI Tracking sequence"
+    srcs = [display_path(replay_json), Path(runs_dir).as_posix()]
+    try:
+        import kitti_layer_a as kla  # needs numpy only; load_rows below needs pandas and dtt
+        replay = kla.load_json(replay_json)
+        found = kla.find_runs(kla.range_runs(replay), runs_dir)
+        sel = {r: found[r] for r in ("app", "fuc")}
+        bad = ["%s: %s" % (r, ("no tracks.csv found under %s" % runs_dir) if not i["runs"] else "missing " + ", ".join(i["missing"]))
+               for r, i in sel.items() if not i["runs"] or i["missing"]]
+        if bad:
+            return _unit_result(None, None, unit, "per-sequence AbsRel needs the range=app and range=fuc KITTI runs; " + "; ".join(bad), srcs)
+        rows = kla.load_rows(sel, replay, dtt_root)
+        gt_pairs, gt_seq = kla.gt_pairs(rows["app"])
+        fuc_pairs, fuc_seq = kla.fuc_pairs(rows["app"], rows["fuc"])
+    except Exception as e:  # noqa: BLE001  pandas / dtt / a missing file: any failure of the heavy loaders becomes the reason
+        return _unit_result(None, None, unit, "per-sequence AbsRel not computed (%s: %s)" % (type(e).__name__, e), srcs)
+    return _unit_result(per_unit_abs_rel(fuc_pairs, fuc_seq), per_unit_abs_rel(gt_pairs, gt_seq), unit, None, srcs)
+
+
+def gather_units(raw, eval_root, chunk, kitti_replay, kitti_runs, dtt):
+    return {"object": gather_object_units(eval_root, chunk), "lane": gather_lane_units(raw["lane"]),
+            "range": gather_range_units(kitti_replay, kitti_runs, dtt)}
 
 
 # ---------------------------------------------------------------- build: layer A
@@ -470,6 +629,47 @@ def build_layer_a(raw):
 
 # ---------------------------------------------------------------- build: layer B
 
+def run_detector_sha(run):
+    """(sha256 or None, reason or None) of the detector of one a73 run, from its run.json settings.model_sha256.detector."""
+    src = run.get("run_json")
+    if not src:
+        return None, "run.json not gathered"
+    if src["data"] is None:
+        return None, src["reason"]
+    sha = dig(src["data"], "settings", "model_sha256", "detector")
+    if not isinstance(sha, str) or not sha:
+        return None, "key settings/model_sha256/detector is absent or null in " + src["path"]
+    return sha.lower(), None
+
+
+def variant_detectors(raw_runs, variants):
+    """{variant: {"sha256": sha or None, "shas": [distinct shas], "reason": why unknown or None, "sources": [run.json paths]}}.
+
+    A variant whose runs disagree on the sha256, or any of whose runs has none, has sha256 None.
+    """
+    out = {}
+    for v in variants:
+        rs = [r for r in raw_runs if r["variant"] == v]
+        shas, reasons, sources = [], [], []
+        for r in rs:
+            s, why = run_detector_sha(r)
+            if (r.get("run_json") or {}).get("path"):
+                sources.append(r["run_json"]["path"])
+            if s is None:
+                reasons.append(why)
+            elif s not in shas:
+                shas.append(s)
+        sha, reason = None, None
+        if reasons:
+            reason = "; ".join(sorted(set(x for x in reasons if x))[:2]) or "unknown"
+        elif len(shas) > 1:
+            reason = "the runs of the variant use different detectors: " + ", ".join(x[:12] for x in shas)
+        elif shas:
+            sha = shas[0]
+        out[v] = {"sha256": sha, "shas": shas, "reason": reason, "sources": sources}
+    return out
+
+
 def build_layer_b(raw_runs, default_variant):
     runs = []
     for r in raw_runs:
@@ -487,7 +687,8 @@ def build_layer_b(raw_runs, default_variant):
         variants[v] = {"n_runs": len(rs), "runs": [x["name"] for x in rs]}
         for k in keys:
             variants[v][k] = mean_cell([x[k] for x in rs])
-    return {"runs": runs, "variants": variants, "all_runs": {k: mean_cell([x[k] for x in runs]) for k in keys}}
+    return {"runs": runs, "variants": variants, "all_runs": {k: mean_cell([x[k] for x in runs]) for k in keys},
+            "detectors": variant_detectors(raw_runs, list(variants))}
 
 
 def vcell(layer_b, variant, key):
@@ -510,43 +711,71 @@ def build_breakdown(raw_runs, variant):
 
 # ---------------------------------------------------------------- build: fidelity validity
 
-def validity_entry(fid_src, fid_keys, acc_src, acc_keys, acc_reason=None):
-    entry = {"status": "not computable", "rho": None, "n_segments": 0, "reason": None,
-             "sources": [s["path"] for s in (fid_src, acc_src) if s]}
-    if fid_src["data"] is None:
-        entry["reason"] = fid_src["reason"]
-    elif acc_src is None:
-        entry["reason"] = acc_reason
-    elif acc_src["data"] is None:
-        entry["reason"] = acc_src["reason"]
+def validity_from_maps(fid_map, acc_map, unit, sources):
+    """Spearman entry from two {unit id: value} maps: status, rho, n_segments (units with both values), the unit and the reason."""
+    entry = {"status": "not computable", "rho": None, "n_segments": 0, "unit": unit, "reason": None, "verdict": None,
+             "sources": list(sources)}
+    ids, xs, ys = paired_values(fid_map, acc_map)
+    entry["n_segments"] = len(ids)
+    rho = spearman(xs, ys)
+    if len(ids) < 3:
+        entry["reason"] = "only %d units (%s) with both values (need 3)" % (len(ids), unit)
+    elif rho is None:
+        entry["reason"] = "a series is constant, rho undefined"
     else:
-        fm, am = dig(fid_src["data"], *fid_keys), dig(acc_src["data"], *acc_keys)
-        if not isinstance(fm, dict) or not isinstance(am, dict):
-            entry["reason"] = ("no per-segment values: key %s in %s and key %s in %s are absent; the files hold set-level numbers only"
-                               % ("/".join(fid_keys), fid_src["path"], "/".join(acc_keys), acc_src["path"]))
-        else:
-            ids, xs, ys = paired_values(fm, am)
-            entry["n_segments"] = len(ids)
-            rho = spearman(xs, ys)
-            if len(ids) < 3:
-                entry["reason"] = "only %d segments with both values (need 3)" % len(ids)
-            elif rho is None:
-                entry["reason"] = "a series is constant, rho undefined"
-            else:
-                entry["rho"] = rho
-                entry["status"] = validity_status(rho)
-                entry["reason"] = None if rho >= RHO_MIN else "rho %.3f < %.1f: fidelity is descriptive only, no gate" % (rho, RHO_MIN)
+        entry["rho"] = rho
+        entry["status"] = validity_status(rho)
+        entry["reason"] = None if rho >= RHO_MIN else "rho %.3f < %.1f: fidelity is descriptive only, no gate" % (rho, RHO_MIN)
+    entry["verdict"] = {"valid": "valid (rho >= %.1f)" % RHO_MIN,
+                        "descriptive only": "descriptive only (rho < %.1f)" % RHO_MIN}.get(entry["status"], "not computable")
     return entry
+
+
+def not_computable(unit, reason, sources):
+    return {"status": "not computable", "rho": None, "n_segments": 0, "unit": unit, "reason": reason, "verdict": "not computable",
+            "sources": list(sources)}
+
+
+def validity_entry(fid_src, fid_keys, acc_src, acc_keys, acc_reason=None):
+    """Legacy convention: per-segment maps stored under `fid_keys` / `acc_keys` next to the set-level numbers of two labeled-set jsons."""
+    sources = [s["path"] for s in (fid_src, acc_src) if s]
+    unit = "segment (per_segment key)"
+    if fid_src["data"] is None:
+        return not_computable(unit, fid_src["reason"], sources)
+    if acc_src is None:
+        return not_computable(unit, acc_reason, sources)
+    if acc_src["data"] is None:
+        return not_computable(unit, acc_src["reason"], sources)
+    fm, am = dig(fid_src["data"], *fid_keys), dig(acc_src["data"], *acc_keys)
+    if not isinstance(fm, dict) or not isinstance(am, dict):
+        return not_computable(unit, "no per-segment values: key %s in %s and key %s in %s are absent; the files hold set-level numbers only"
+                              % ("/".join(fid_keys), fid_src["path"], "/".join(acc_keys), acc_src["path"]), sources)
+    return validity_from_maps(fm, am, unit, sources)
+
+
+def combined_validity(units, legacy):
+    """Computed per-unit values win; when they are absent the legacy per_segment entry is used, and both reasons are kept if neither works."""
+    if units and units.get("fid") is not None and units.get("acc") is not None:
+        return validity_from_maps(units["fid"], units["acc"], units["unit"], units["sources"])
+    if legacy["status"] != "not computable" or not units:
+        return legacy
+    out = dict(legacy)
+    out["unit"] = units["unit"]
+    out["reason"] = "; ".join(x for x in (units.get("reason"), legacy.get("reason")) if x)
+    out["sources"] = list(units.get("sources") or []) + [s for s in legacy["sources"] if s not in (units.get("sources") or [])]
+    return out
 
 
 def build_validity(raw):
     b, k, ln = raw["bdd"], raw["kitti"], raw["lane"]
-    return {
+    u = raw.get("units") or {}
+    legacy = {
         "object": validity_entry(b["phone_vs_teacher"], ("per_segment",), b["phone_vs_gt"], ("per_segment",)),
         "lane": validity_entry(ln, ("per_segment",), None, None,
                                acc_reason="no per-segment student accuracy vs GT (CULane VAL F1) exists in the gathered inputs"),
         "range": validity_entry(k, ("ranges", "app", "vs_fuc", "per_segment"), k, ("ranges", "app", "vs_gt", "per_segment")),
     }
+    return {p: combined_validity(u.get(p), legacy[p]) for p in PARTS}
 
 
 # ---------------------------------------------------------------- build: gates
@@ -571,10 +800,12 @@ def _finalize(verdict, status):
     return v, ""
 
 
-def build_gates(raw, layer_a, layer_b, validity, default_variant):
+def build_gates(raw, layer_a, layer_b, validity, default_variant, default_detector=DEFAULT_DETECTOR_NAME):
     gates = {}
     cands = [v for v in layer_b["variants"] if v != default_variant]
-    # object
+    # object: candidates are the variants whose detector sha256 differs from the app default's
+    shas = {v: e["sha256"] for v, e in layer_b["detectors"].items()}
+    det_cands, no_det_reason = select_detector_candidates(shas, default_variant, default_detector)
     status = validity["object"]["status"]
     rows, overall = [], {}
     d_a73 = vcell(layer_b, default_variant, "object_map50")
@@ -584,13 +815,17 @@ def build_gates(raw, layer_a, layer_b, validity, default_variant):
     rows.append(_gate_row("object", "BDD val", "any candidate detector", no_cand, d_bdd,
                           None if d_bdd["value"] is None else d_bdd["value"] - OBJECT_MARGIN, bdd_v,
                           no_cand["reason"] + (". " + bdd_note if bdd_note else "")))
-    for v in cands:
+    if no_det_reason:
+        none_cell = missing("no variant with a detector other than the app default's")
+        rows.append(_gate_row("object", "A73", "none", none_cell, d_a73,
+                              None if d_a73["value"] is None else d_a73["value"] - OBJECT_MARGIN, NA, no_det_reason))
+    for v in det_cands:
         c = vcell(layer_b, v, "object_map50")
         verdict, note = _finalize(gate_min_margin(c["value"], d_a73["value"], OBJECT_MARGIN), status)
         rows.append(_gate_row("object", "A73", v, c, d_a73, None if d_a73["value"] is None else d_a73["value"] - OBJECT_MARGIN, verdict, note))
         overall[v] = combine_verdicts([verdict, bdd_v])
     gates["object"] = {"rule": protocol_text(raw, "gates", "object") or GATE_FALLBACK["object"], "default_variant": default_variant,
-                       "rows": rows, "overall": overall}
+                       "candidates": det_cands, "not_evaluable_reason": no_det_reason, "rows": rows, "overall": overall}
     # lane
     status = validity["lane"]["status"]
     rows, overall = [], {}
@@ -809,7 +1044,7 @@ def build_report(raw, params):
     layer_b = build_layer_b(raw["a73"], params["default_variant"])
     breakdown = build_breakdown(raw["a73"], params["default_variant"])
     validity = build_validity(raw)
-    gates = build_gates(raw, layer_a, layer_b, validity, params["default_variant"])
+    gates = build_gates(raw, layer_a, layer_b, validity, params["default_variant"], params.get("default_detector_name", DEFAULT_DETECTOR_NAME))
     split = build_error_split(raw, layer_a, layer_b, params)
     protocol = raw["protocol"]["data"] or {}
     return {
@@ -923,18 +1158,34 @@ def render_md(rep):
     if not rows:
         rows = [["none", 0, "not measured", "not measured", "not measured", "not measured", "n/a"]]
     L += md_table(["Variant", "Runs", "Object mAP50 [CI]", "Lane agree [CI]", "Range AbsRel app [CI]", "Range AbsRel v2m [CI]", "Source"], rows)
+    dets = lb.get("detectors") or {}
+    L += ["", "Detector sha256 per variant (run.json settings.model_sha256.detector): "
+          + "; ".join("%s %s" % (v, (e["sha256"] or "unknown (%s)" % e["reason"])[:64]) for v, e in dets.items()) + ".", ""]
+    distinct = {e["sha256"] for e in dets.values() if e["sha256"]}
+    if len(distinct) == 1 and all(e["sha256"] for e in dets.values()):
+        L += ["The object column above is descriptive only. All variants use the same detector (%s, one sha256), so they differ only in the "
+              "detector schedule and the column shows the effect of the schedule on fidelity, not a detector candidate. It is not gated." %
+              prm.get("default_detector_name", DEFAULT_DETECTOR_NAME), ""]
+    else:
+        L += ["The object column is descriptive. Only a variant whose detector sha256 differs from the app default's is a detector "
+              "candidate for the object gate (section 5.1); variants with the same detector differ only in the detector schedule.", ""]
 
-    L += ["", "## 4. Fidelity validity", "",
-          "Protocol: %s." % (p.get("fidelity_validity") or "n/a"), ""]
+    L += ["## 4. Fidelity validity", "",
+          "Protocol: %s." % (p.get("fidelity_validity") or "n/a"), "",
+          "Spearman rho between the fidelity and the accuracy of the same unit. Object: 200-image chunks of BDD val (phone replica mAP50 vs "
+          "teacher pseudo-GT and vs GT). Lane: 200-image chunks of CULane VAL. Range: KITTI Tracking sequences (AbsRel of range=app vs FUc "
+          "and vs GT). rho < 0.5 means the fidelity is descriptive only and the gates of that part are not evaluable.", ""]
     rows = []
     for part in PARTS:
         v = rep["fidelity_validity"][part]
-        rows.append([part, v["status"], fmt_num(v["rho"], 3), v["n_segments"], v["reason"] or "", "; ".join(v["sources"]) or "n/a"])
-    L += md_table(["Part", "Status", "Spearman rho", "Segments", "Reason", "Source"], rows)
+        rows.append([part, v.get("unit", "n/a"), v["status"], fmt_num(v["rho"], 3), v["n_segments"], v.get("verdict") or "n/a",
+                     v["reason"] or "", "; ".join(v["sources"]) or "n/a"])
+    L += md_table(["Part", "Unit", "Status", "Spearman rho", "Units (n)", "Verdict", "Reason", "Source"], rows)
 
     L += ["", "## 5. Gates", "",
           "Verdicts are PASS, FAIL or not evaluable. A gate whose fidelity is descriptive only (rho < 0.5) is not evaluable. "
-          "Candidates are the variants other than the app default; for range the candidate is V2-M and the default is range=app.", ""]
+          "Candidates are the variants other than the app default (object: only variants whose detector sha256 differs from the app "
+          "default's; lane: all other variants); for range the candidate is V2-M and the default is range=app.", ""]
     for part in PARTS:
         g = rep["gates"][part]
         L += ["### 5.%d %s" % (PARTS.index(part) + 1, part), "", "Protocol wording: \"%s\"" % g["rule"], ""]
@@ -949,6 +1200,10 @@ def render_md(rep):
             rows = [["n/a", "no candidate variant under a73/", "n/a", "n/a", "n/a", NA, "", "n/a"]]
         L += md_table(["Dataset", "Candidate", "Candidate value", "Default value", "Threshold", "Verdict", "Note", "Source"], rows)
         L += ["", "Overall per candidate: " + (", ".join("%s %s" % (k, v) for k, v in g["overall"].items()) or "none"), ""]
+        if g.get("not_evaluable_reason"):
+            L += ["Object gate on A73: %s." % g["not_evaluable_reason"],
+                  "The per-variant object fidelity in section 3.2 is descriptive: variants with the same detector differ only in the "
+                  "detector schedule.", ""]
 
     rule = (p.get("error_split") or {}).get("fine_tune_rule", "n/a") if isinstance(p.get("error_split"), dict) else "n/a"
     L += ["## 6. Error split", "",
@@ -1057,6 +1312,12 @@ def build_parser():
     ap.add_argument("--depth-parity", default=str(app / "depth_ttc_parity_v1.json"))
     ap.add_argument("--default-variant", default=DEFAULT_VARIANT, help="a73 variant that is the app default (F0 + lane_log)")
     ap.add_argument("--student-variant", default=STUDENT_VARIANT, help="a73 variant used for the lane domain gap")
+    ap.add_argument("--runs-root", default=DEFAULT_RUNS_ROOT, help="folder with the phone run folders (<run>/run.json holds the detector sha256)")
+    ap.add_argument("--default-detector-name", default=DEFAULT_DETECTOR_NAME, help="name of the app default's detector, used in the wording")
+    ap.add_argument("--bdd-chunk", type=int, default=BDD_CHUNK, help="images per chunk of the object Spearman check")
+    ap.add_argument("--kitti-replay-json", default=str(app / "kitti_replay_v1.json"), help="replay json of kitti_layer_a.py")
+    ap.add_argument("--kitti-runs", default=DEFAULT_KITTI_RUNS, help="folder with the KITTI phone run dirs (R0_*, R2_*)")
+    ap.add_argument("--dtt", default=DEFAULT_DTT, help="Distance_TTC_v2 checkout (needed with pandas for the per-sequence KITTI rows)")
     ap.add_argument("--out-json", default=str(app / "phone_vs_teacher_v1_report.json"))
     ap.add_argument("--out-md", default=str(app / "phone_vs_teacher_v1.md"))
     ap.add_argument("--out-png", default=str(app / "phone_vs_teacher_v1.png"))
@@ -1066,23 +1327,29 @@ def build_parser():
 
 def main(argv=None):
     a = build_parser().parse_args(argv)
-    raw = gather(a.eval_root, a.protocol, a.app_fps, a.app_test, a.group_d, a.depth_parity)
+    raw = gather(a.eval_root, a.protocol, a.app_fps, a.app_test, a.group_d, a.depth_parity, a.runs_root)
     if raw["protocol"]["data"] is None:
         print(raw["protocol"]["reason"], file=sys.stderr)
         return 2
+    raw["units"] = gather_units(raw, a.eval_root, a.bdd_chunk, a.kitti_replay_json, a.kitti_runs, a.dtt)
     params = {"eval_root": Path(a.eval_root).as_posix(), "protocol": raw["protocol"]["path"], "default_variant": a.default_variant,
               "student_variant": a.student_variant, "bootstrap_n": BOOT_N, "bootstrap_seed": BOOT_SEED, "segment_ms": SEG_MS,
               "rho_min": RHO_MIN, "object_margin": OBJECT_MARGIN, "lane_margin": LANE_MARGIN, "range_ratio": RANGE_RATIO,
               "min_cell_n": MIN_CELL_N, "parity_sources": [raw["parity"][k]["path"] for k in ("app_fps", "app_test", "group_d", "depth")],
+              "runs_root": Path(a.runs_root).as_posix(), "default_detector_name": a.default_detector_name, "bdd_chunk": a.bdd_chunk,
+              "kitti_replay_json": display_path(a.kitti_replay_json), "kitti_runs": Path(a.kitti_runs).as_posix(),
               "out_png_name": Path(a.out_png).name, "png": not a.no_png}
     rep = build_report(raw, params)
+    rep["fidelity_validity_units"] = {p: {"unit": u["unit"], "n_fidelity": None if u["fid"] is None else len(u["fid"]),
+                                          "n_accuracy": None if u["acc"] is None else len(u["acc"]), "reason": u["reason"],
+                                          "fidelity": u["fid"], "accuracy": u["acc"]} for p, u in raw["units"].items()}
     for out in (a.out_json, a.out_md):
         Path(out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out_json).write_text(json.dumps(rep, indent=1) + "\n", encoding="utf-8")
     Path(a.out_md).write_text(render_md(rep) + "\n", encoding="utf-8")
     if not a.no_png:
         draw_chart(rep["chart_points"], a.out_png)
-    verdicts = {p: rep["gates"][p]["overall"] for p in PARTS}
+    verdicts = {p: (rep["gates"][p]["overall"] or rep["gates"][p].get("not_evaluable_reason") or {}) for p in PARTS}
     print(json.dumps({"out_json": a.out_json, "out_md": a.out_md, "out_png": None if a.no_png else a.out_png,
                       "n_runs": len(raw["a73"]), "not_measured": len(rep["not_measured"]), "gates": verdicts,
                       "largest_gap": {p: rep["error_split"][p]["largest"]["name"] for p in PARTS}}))

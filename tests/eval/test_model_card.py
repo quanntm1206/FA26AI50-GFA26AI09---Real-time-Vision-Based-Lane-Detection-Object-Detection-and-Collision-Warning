@@ -347,3 +347,145 @@ def test_main_exits_2_on_bad_registry(tmp_path):
     bad.write_text(json.dumps({"rows": [{"id": "x"}]}), encoding="utf-8")
     assert mc.main(["--registry", str(bad), "--out-dir", str(tmp_path / "o")]) == 2
     assert not (tmp_path / "o").exists()
+
+
+
+# ---------------------------------------------------------------- lane: delta against the PC teacher (agree - 1.0)
+
+def _lane_pair(phone_a73=None, phone_primary=None):
+    """CLRNet teacher row (agrees with itself at 1.0) and a phone student row, as row_accuracy builds them."""
+    pc = _row("clrnet", "lane", "pc_best")
+    pc["accuracy"] = {"primary": mc.mcell(1.0, [1.0, 1.0]), "map50_95": None, "a73": None, "a73_primary": mc.mcell(1.0, [1.0, 1.0])}
+    ph = _row("student", "lane", "phone_default")
+    ph["accuracy"] = {"primary": phone_primary or mc.ncell("E:/x/lane_layer_a.json not found"), "map50_95": None, "a73": None,
+                      "a73_primary": phone_a73}
+    return pc, ph
+
+
+def test_lane_a73_delta_is_agree_minus_one_with_the_phone_ci():
+    pc, ph = _lane_pair(phone_a73=mc.mcell(0.85, [0.83, 0.87]))
+    c = mc.build_comparisons([pc, ph])[0]
+    d = c["a73_fidelity_delta"]
+    assert d["label"] == "fidelity to the PC teacher on A73"
+    assert d["delta"] == pytest.approx(-0.15)                     # 0.85 - 1.0
+    assert d["ci95"] == [pytest.approx(-0.17), pytest.approx(-0.13)]   # half-width 0.02 of the phone CI, the teacher CI [1, 1] adds 0
+    assert d["verdict"] == "phone worse"
+    assert d["text"] == "-15.0 points, 95% CI -17.0 to -13.0 (phone worse)"
+    assert c["accuracy_delta"]["verdict"] == mc.NOT_MEASURED       # CULane VAL agree does not exist yet
+
+
+def test_lane_delta_lines_name_both_deltas_and_the_reason():
+    pc, ph = _lane_pair(phone_a73=mc.mcell(0.85, [0.83, 0.87]))
+    c = mc.build_comparisons([pc, ph])[0]
+    lines = mc.delta_lines("lane", c)
+    assert len(lines) == 2
+    assert lines[0] == "- agree delta on CULane VAL (phone minus PC): not measured (E:/x/lane_layer_a.json not found)."
+    assert lines[1].startswith("- agree delta, fidelity to the PC teacher on A73 (phone minus PC;")
+    assert "agrees with itself at 1.0 by definition" in lines[1]
+    assert lines[1].endswith("-15.0 points, 95% CI -17.0 to -13.0 (phone worse).")
+    assert "not measured: " not in " ".join(lines[1:])
+
+
+def test_lane_delta_lines_with_a_measured_culane_agree():
+    pc, ph = _lane_pair(phone_a73=mc.mcell(0.85, [0.83, 0.87]), phone_primary=mc.mcell(0.95, [0.94, 0.96]))
+    lines = mc.delta_lines("lane", mc.build_comparisons([pc, ph])[0])
+    assert lines[0] == "- agree delta on CULane VAL (phone minus PC): -5.0 points, 95% CI -6.0 to -4.0 (phone worse)."
+
+
+def test_lane_a73_delta_not_measured_when_the_phone_has_no_g3_frame():
+    pc, ph = _lane_pair(phone_a73=mc.ncell("g3_frame.json not found"))
+    c = mc.build_comparisons([pc, ph])[0]
+    assert c["a73_fidelity_delta"]["verdict"] == mc.NOT_MEASURED
+    assert c["a73_fidelity_delta"]["reason"] == "g3_frame.json not found"
+    assert mc.delta_lines("lane", c)[1].endswith("not measured (g3_frame.json not found).")
+
+
+def test_object_and_range_keep_a_single_delta_line():
+    pc = _row("pc", "object", "pc_best", acc=0.60, ci=[0.59, 0.61])
+    ph = _row("ph", "object", "phone_default", acc=0.50, ci=[0.49, 0.51])
+    c = mc.build_comparisons([pc, ph])[0]
+    assert c["a73_fidelity_delta"] is None
+    assert mc.delta_lines("object", c) == ["- mAP50 delta (phone minus PC): -10.0 points, 95% CI -11.4 to -8.6 (phone worse)."]
+
+
+def test_summary_lane_line_uses_the_a73_fidelity_when_culane_is_not_measured():
+    pc, ph = _lane_pair(phone_a73=mc.mcell(0.85, [0.83, 0.87]))
+    rows = [pc, ph]
+    lines = mc.summary_lines(mc.build_comparisons(rows), rows, {}, 0)
+    assert len(lines) == 5
+    assert "has an unmeasured agree loss on CULane VAL" in lines[1]
+    assert "loses 15.0 agree points on the A73 clip (fidelity to the PC teacher on A73)" in lines[1]
+
+
+def test_g3_segments_flags_by_hand():
+    rows = [{"video_ms": 0, "left": True, "right": True}, {"video_ms": 61000, "left": True, "right": False},
+            {"video_ms": 5}, {"left": True, "right": True}, "junk", {"video_ms": 119999, "left": False, "right": False}]
+    assert mc.g3_segments_flags(rows) == ([0, 1, 1], [1.0, 0.0, 0.0])
+    assert mc.g3_segments_flags(None) == ([], [])
+
+
+def _write_g3(eval_root, run, rate, ok):
+    """g3_frame.json with two frames in one 60 s segment that both agree (ok) or both disagree, so the bootstrap CI is [rate, rate]."""
+    d = Path(eval_root) / "a73" / run
+    d.mkdir(parents=True, exist_ok=True)
+    rows = [{"seq": i, "video_ms": 1000 * i, "left": True, "right": ok} for i in (1, 2)]
+    (d / "g3_frame.json").write_text(json.dumps({"n": 2, "agree_rate": rate, "rows": rows}), encoding="utf-8")
+
+
+def test_lane_a73_cell_mean_of_runs_and_ci_of_bounds(tmp_path):
+    _write_g3(tmp_path, "mainF13_r1", 1.0, True)
+    _write_g3(tmp_path, "mainF13_r2", 0.0, False)
+    c = mc.lane_a73_cell(tmp_path, ["mainF13_r1", "mainF13_r2", "mainF13_r3"])
+    assert c["value"] == pytest.approx(0.5)
+    assert c["ci95"] == [pytest.approx(0.5), pytest.approx(0.5)]       # per-run CIs [1, 1] and [0, 0]
+    assert [x["run"] for x in c["per_run"]] == ["mainF13_r1", "mainF13_r2"]
+    assert len(c["missing"]) == 1 and "mainF13_r3" in c["missing"][0]
+    assert "not a pooled CI" in c["note"]
+
+
+def test_lane_a73_cell_without_files_says_why(tmp_path):
+    c = mc.lane_a73_cell(tmp_path, ["mainF13_r1"])
+    assert c["value"] is None and "not found" in c["reason"] and "mainF13_r1" in c["reason"]
+    assert mc.lane_a73_cell(tmp_path, [])["reason"] == "no phone runs given"
+
+
+def test_row_accuracy_for_the_lane_rows(tmp_path):
+    _write_g3(tmp_path, "mainF13_r1", 0.0, False)
+    student = mc.row_accuracy({"id": "s", "part": "lane", "eval_key": "lane_student"}, tmp_path, ["mainF13_r1"])
+    assert student["primary"]["value"] is None and "lane_layer_a.json" in student["primary"]["reason"]
+    assert student["a73_primary"]["value"] == 0.0 and student["a73_primary"]["ci95"] == [0.0, 0.0]
+    assert "CLRNet teacher on the PC" in student["a73"]["metric"]
+    teacher = mc.row_accuracy({"id": "t", "part": "lane", "eval_key": "lane_teacher"}, tmp_path, ["mainF13_r1"])
+    assert teacher["a73_primary"]["value"] == 1.0 and teacher["a73_primary"]["ci95"] == [1.0, 1.0]
+    other = mc.row_accuracy({"id": "o", "part": "lane", "eval_key": "lane_none"}, tmp_path, ["mainF13_r1"])
+    assert other["a73_primary"] is None
+
+
+def test_main_writes_the_lane_deltas_to_json_and_markdown(tmp_path):
+    code = tmp_path / "Lane.kt"
+    code.write_text("// lane\n", encoding="utf-8")
+    base = {"part": "lane", "arch": "net", "input_hw": [320, 800], "precision": "p", "backend": "b", "path": str(code), "artifact": "code",
+            "params_from": {"kind": "none", "reason": "no weights in this test"}, "pc_measure": None, "pc_measure_reason": "n/a: test",
+            "source": "tmp test", "phone_latency_column": None, "phone_latency_reason": "n/a: test"}
+    rows = [{**base, "id": "clrnet", "role": "pc_best", "eval_key": "lane_teacher"},
+            {**base, "id": "student", "role": "phone_default", "eval_key": "lane_student"}]
+    reg = tmp_path / "reg.json"
+    reg.write_text(json.dumps({"rows": rows}), encoding="utf-8")
+    eval_root = tmp_path / "eval"
+    _write_g3(eval_root, "mainF13_r1", 1.0, True)
+    _write_g3(eval_root, "mainF13_r2", 0.0, False)
+    out = tmp_path / "out"
+    rc = mc.main(["--registry", str(reg), "--out-dir", str(out), "--eval-root", str(eval_root), "--runs-root", str(tmp_path / "runs"),
+                  "--phone-runs", "mainF13_r1,mainF13_r2", "--app-fps-json", str(tmp_path / "no_fps.json"), "--no-png"])
+    assert rc == 0
+    card = json.loads((out / "phone_vs_pc_models.json").read_text(encoding="utf-8"))
+    c = card["comparisons"][0]
+    assert c["a73_fidelity_delta"]["delta"] == pytest.approx(-0.5)
+    assert c["a73_fidelity_delta"]["label"] == "fidelity to the PC teacher on A73"
+    assert c["accuracy_delta"]["verdict"] == "not measured"
+    md = (out / "phone_vs_pc_models.md").read_text(encoding="utf-8")
+    assert "- agree delta on CULane VAL (phone minus PC): not measured (" in md
+    assert "lane_layer_a.json" in md.split("agree delta on CULane VAL")[1].split("\n")[0]
+    assert "- agree delta, fidelity to the PC teacher on A73 (phone minus PC;" in md
+    assert "-50.0 points, 95% CI -50.0 to -50.0 (phone worse)" in md
+    assert "agree delta (phone minus PC): not measured" not in md

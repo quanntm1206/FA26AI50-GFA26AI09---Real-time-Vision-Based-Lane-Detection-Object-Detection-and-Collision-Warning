@@ -10,6 +10,9 @@ Reads a hand-written registry (scripts/eval/models_registry.json, one row per mo
   "not measured" with the reason. No number is typed in here or estimated.
 Deltas (phone minus PC) carry a 95% CI built from the two source CIs (square root of the sum of the squared half-widths: conservative, the
 true paired CI is narrower). A delta whose CI contains 0 is written "no clear difference".
+Lane: the PC teacher agrees with itself at 1.0 by definition, so two lane deltas are written. On CULane VAL: agree (lane_layer_a.json) - 1.0,
+"not measured" with the reason while that file does not exist. On the A73 clip: mean agree of the F13 runs (a73/<run>/g3_frame.json) - 1.0
+with the F13 CI (60 s segment bootstrap of the per-frame rows, mean of the per-run bounds), labelled "fidelity to the PC teacher on A73".
 
 Output: phone_vs_pc_models.json (indent 1, "params" block), phone_vs_pc_models.md (one table per part, then a 5-line summary) and
 phone_vs_pc_models.png (accuracy vs latency per part, marker size = parameters). A one-line JSON summary is printed.
@@ -24,9 +27,9 @@ Without --measure-pc (any python with numpy; ultralytics / onnx / matplotlib onl
   python scripts/eval/model_card.py --registry scripts/eval/models_registry.json --out-dir docs/reports/app
 
 Exit codes: 0 done; 2 the registry is missing, unreadable or invalid.
-Pure functions (standard library only, tested in tests/eval/test_model_card.py): num, dig, ci_pair, resolve_path, percentile, latency_stats,
+Pure functions (standard library only, except segment_ci which imports phone_vs_teacher_report and so numpy; tested in tests/eval/test_model_card.py): num, dig, ci_pair, resolve_path, percentile, latency_stats,
 count_initializer_elements, scale_gflops, parse_ultralytics_info, ratio, ratio_cell, delta_with_ci, describe_delta, time_loop,
-read_positive_column, validate_registry, collect_not_measured, build_comparisons, summary_lines.
+read_positive_column, validate_registry, collect_not_measured, build_comparisons, delta_lines, g3_segments_flags, lane_a73_cell, summary_lines.
 """
 
 import argparse
@@ -49,6 +52,7 @@ NOT_MEASURED = "not measured"
 WARMUP = 50
 RUNS = 300
 SEED = 17
+G3_SEG_MS = 60000
 DEFAULT_REGISTRY = ROOT / "scripts" / "eval" / "models_registry.json"
 DEFAULT_OUT_DIR = ROOT / "docs" / "reports" / "app"
 DEFAULT_EVAL_ROOT = "E:/week_runs/eval"
@@ -342,8 +346,16 @@ def _acc(row):
     return (row.get("accuracy") or {}).get("primary") or ncell("no accuracy cell")
 
 
+def _a73p(row):
+    """The A73 clip primary cell (fidelity to the PC teacher) of a row, or None when the row has none."""
+    return (row.get("accuracy") or {}).get("a73_primary")
+
+
 def _size(row):
     return (row.get("file") or {}).get("size_mb") or ncell("no size cell")
+
+
+A73_FIDELITY_LABEL = "fidelity to the PC teacher on A73"
 
 
 def compare_rows(pc, row):
@@ -353,6 +365,15 @@ def compare_rows(pc, row):
     pa, ra = _acc(pc), _acc(row)
     acc_delta = delta_with_ci(pa.get("value"), ra.get("value"), pa.get("ci95"), ra.get("ci95"), hib)
     acc_delta["text"] = describe_delta(acc_delta)
+    # A73 clip: unlabeled, so only fidelity to the PC model. For the lane the PC teacher agrees with itself at 1.0 by definition, so the
+    # delta is agree(phone) - 1.0 with the phone's CI.
+    a_pc, a_ph = _a73p(pc), _a73p(row)
+    a73_delta = None
+    if a_pc is not None or a_ph is not None:
+        a73_delta = delta_with_ci((a_pc or {}).get("value"), (a_ph or {}).get("value"), (a_pc or {}).get("ci95"), (a_ph or {}).get("ci95"), hib)
+        a73_delta["text"] = describe_delta(a73_delta)
+        a73_delta["label"] = A73_FIDELITY_LABEL
+        a73_delta["reason"] = (a_ph or {}).get("reason") or (a_pc or {}).get("reason")
     m_pc = (pc.get("accuracy") or {}).get("map50_95")
     m_ph = (row.get("accuracy") or {}).get("map50_95")
     m_delta = None
@@ -368,9 +389,32 @@ def compare_rows(pc, row):
         "size_ratio": ratio_cell(_size(pc), _size(row)),
         "latency_ratio_pc_over_phone": ratio_cell(lat_pc, lat_ph),
         "accuracy_delta": acc_delta,
+        "accuracy_reason": ra.get("reason") or pa.get("reason"),
+        "a73_fidelity_delta": a73_delta,
         "map50_95_delta": m_delta,
         "a73_fidelity": (row.get("accuracy") or {}).get("a73"),
     }
+
+
+def delta_lines(part, c):
+    """Markdown bullets of the accuracy deltas of one comparison. The lane gets two: CULane VAL and the A73 fidelity to the PC teacher."""
+    short = ACC_META[part]["short"]
+    d = c["accuracy_delta"]
+    a = c.get("a73_fidelity_delta")
+    if part != "lane" and a is None:
+        return [f"- {short} delta (phone minus PC): {d['text']}."]
+    out = []
+    val = d["text"]
+    if d.get("verdict") == NOT_MEASURED and c.get("accuracy_reason"):
+        val += f" ({c['accuracy_reason']})"
+    out.append(f"- {short} delta on CULane VAL (phone minus PC): {val}.")
+    if a is not None:
+        extra = ""
+        if a.get("verdict") == NOT_MEASURED and a.get("reason"):
+            extra = f" ({a['reason']})"
+        out.append(f"- {short} delta, {a['label']} (phone minus PC; the PC teacher agrees with itself at 1.0 by definition, so "
+                   f"the delta is the phone's agree rate minus 1.0): {a['text']}{extra}.")
+    return out
 
 
 def build_comparisons(rows):
@@ -412,8 +456,7 @@ def summary_lines(comparisons, rows, system, n_not_measured):
         return ratio_clause(c["gflops_ratio"], "{:.1f} times fewer GFLOPs", "{:.1f} times more GFLOPs",
                             "lower by an unmeasured factor in GFLOPs")
 
-    def acc_clause(c, name, hib, unit):
-        d = c["accuracy_delta"]
+    def acc_clause(d, name, hib, unit):
         if d.get("verdict") == NOT_MEASURED:
             return f"has an unmeasured {name} loss"
         pts = loss_points(d, hib)
@@ -433,21 +476,27 @@ def summary_lines(comparisons, rows, system, n_not_measured):
             m_txt = f"mAP50-95 is {abs(m['delta']) * 100:.1f} points {direction} (separate ultralytics val runs, no CI)"
         lines.append(
             f"Object: to reach {fps_txt} on the A73 the phone model ({c['phone_id']}) is {p_clause(c)} and {g_clause(c)} "
-            f"and {acc_clause(c, 'mAP50', True, 'points')}; {m_txt}.")
+            f"and {acc_clause(c['accuracy_delta'], 'mAP50', True, 'points')}; {m_txt}.")
     else:
         lines.append("Object: no phone row in the registry.")
     c = comp("lane")
     if c:
-        lines.append(
-            f"Lane: to reach {fps_txt} on the A73 the phone model ({c['phone_id']}) is {p_clause(c)} and {g_clause(c)} "
-            f"and {acc_clause(c, 'agree', True, 'points vs the CLRNet teacher on CULane VAL')}.")
+        a73 = c.get("a73_fidelity_delta")
+        d = c["accuracy_delta"]
+        if d.get("verdict") == NOT_MEASURED and a73 is not None and a73.get("verdict") != NOT_MEASURED:
+            # CULane VAL is not measured: say so and give the A73 fidelity to the PC teacher (agree - 1.0)
+            tail = (f"has an unmeasured agree loss on CULane VAL and {acc_clause(a73, 'agree', True, 'points')} "
+                    f"on the A73 clip ({A73_FIDELITY_LABEL})")
+        else:
+            tail = acc_clause(d, 'agree', True, 'points vs the CLRNet teacher on CULane VAL')
+        lines.append(f"Lane: to reach {fps_txt} on the A73 the phone model ({c['phone_id']}) is {p_clause(c)} and {g_clause(c)} and {tail}.")
     else:
         lines.append("Lane: no phone row in the registry.")
     c = comp("range")
     if c:
         lines.append(
             f"Range: FUc, V2-M and the app estimator ({c['phone_id']}) are geometric with no learned weights, so there are no parameters or "
-            f"GFLOPs to cut; against FUc the app estimator {acc_clause(c, 'AbsRel', False, 'points on KITTI Tracking')}.")
+            f"GFLOPs to cut; against FUc the app estimator {acc_clause(c['accuracy_delta'], 'AbsRel', False, 'points on KITTI Tracking')}.")
     else:
         lines.append("Range: no phone row in the registry.")
     det = next((r for r in rows if r["role"] == "phone_default" and r["part"] == "object"), None)
@@ -543,6 +592,73 @@ def a73_series(eval_root, runs, filename, value_keys, ci_keys=None):
             "min": min(vals) if vals else None, "max": max(vals) if vals else None, "per_run": per_run, "missing": missing}
 
 
+def g3_segments_flags(rows, seg_ms=G3_SEG_MS):
+    """([60 s segment id], [1.0 agree / 0.0 disagree]) of the per-frame rows of a g3_frame.json; rows without left / right / video_ms are skipped."""
+    segs, flags = [], []
+    for r in rows if isinstance(rows, list) else []:
+        if not isinstance(r, dict) or "left" not in r or "right" not in r:
+            continue
+        t = num(r.get("video_ms"))
+        if t is None:
+            continue
+        segs.append(int(t // seg_ms))
+        flags.append(1.0 if (r["left"] and r["right"]) else 0.0)
+    return segs, flags
+
+
+def segment_ci(segs, flags):
+    """(95% CI or None, reason or None): the 60 s segment bootstrap of phone_vs_teacher_report.py (2000 resamples, seed 17), so the CI is
+    the same number as in phone_vs_teacher_v1.md. The report module needs numpy; without it the CI is None with the reason."""
+    if not flags:
+        return None, "no usable per-frame rows (left, right, video_ms)"
+    try:
+        from phone_vs_teacher_report import segment_bootstrap_ci  # numpy
+    except ImportError as e:
+        return None, f"CI not computed, phone_vs_teacher_report.py is not importable: {e}"
+    return segment_bootstrap_ci(segs, flags), None
+
+
+def mean_run_cell(per_run, source):
+    """One cell from per-run {"value", "ci95"}: mean value; CI = mean of the per-run bounds when every run has one (not a pooled CI)."""
+    vals = [x["value"] for x in per_run]
+    cis = [x["ci95"] for x in per_run if x.get("ci95")]
+    ci = [sum(c[0] for c in cis) / len(cis), sum(c[1] for c in cis) / len(cis)] if cis and len(cis) == len(per_run) else None
+    return mcell(sum(vals) / len(vals), ci, source,
+                 note="CI = mean of the per-run 95% bounds (60 s segment bootstrap, 2000 resamples, seed 17), not a pooled CI")
+
+
+def lane_a73_cell(eval_root, runs):
+    """G3_frame agree rate of the phone student vs the CLRNet teacher on the A73 clip, mean over the runs (a73/<run>/g3_frame.json),
+    with the 60 s segment bootstrap CI of the per-frame rows. A cell without a value says which file or key is missing."""
+    per_run, missing, why_ci = [], [], []
+    for r in runs:
+        p = Path(eval_root) / "a73" / r / "g3_frame.json"
+        obj, err = load_json(p)
+        if obj is None:
+            missing.append(err)
+            continue
+        segs, flags = g3_segments_flags(obj.get("rows") if isinstance(obj, dict) else None)
+        rate = num(obj.get("agree_rate")) if isinstance(obj, dict) else None
+        if rate is None and flags:
+            rate = sum(flags) / len(flags)
+        if rate is None:
+            missing.append(f"{p}: agree_rate missing and no usable rows")
+            continue
+        ci, why = segment_ci(segs, flags)
+        if why:
+            why_ci.append(f"{r}: {why}")
+        per_run.append({"run": r, "value": rate, "ci95": ci})
+    if not per_run:
+        return ncell("; ".join(missing) or "no phone runs given")
+    cell = mean_run_cell(per_run, f"{Path(eval_root) / 'a73'}/<run>/g3_frame.json agree_rate, runs {', '.join(x['run'] for x in per_run)}")
+    cell["per_run"] = per_run
+    if missing:
+        cell["missing"] = missing
+    if why_ci:
+        cell["ci_missing"] = why_ci
+    return cell
+
+
 def bdd_cell(eval_root, name):
     p = Path(eval_root) / "bdd_layer_a" / f"{name}.json"
     obj, err = load_json(p)
@@ -582,7 +698,8 @@ def row_accuracy(entry, eval_root, runs):
     key = entry.get("eval_key")
     root = Path(eval_root)
     out = {"metric": ACC_META[part]["metric"], "higher_is_better": ACC_META[part]["higher_is_better"],
-           "primary": ncell(f"no eval_key for row {entry['id']}"), "map50_95": None, "fidelity_labeled": None, "a73": None}
+           "primary": ncell(f"no eval_key for row {entry['id']}"), "map50_95": None, "fidelity_labeled": None, "a73": None,
+           "a73_primary": None}
     if key == "object_teacher":
         out["primary"] = bdd_cell(root, "teacher_vs_gt")
     elif key == "object_phone":
@@ -592,9 +709,11 @@ def row_accuracy(entry, eval_root, runs):
                       **a73_series(root, runs, "object.json", ("summary", "mAP50"), ("mAP50_ci95",))}
     elif key == "lane_teacher":
         out["primary"] = mcell(1.0, [1.0, 1.0], "by definition: the student is scored against this model")
+        out["a73_primary"] = mcell(1.0, [1.0, 1.0], "by definition: the A73 agree rate of the phone is scored against this model")
     elif key == "lane_student":
         out["primary"] = lane_layer_a_cell(root)
-        out["a73"] = {"metric": "G3_frame agree rate vs the F0L reference run, A73 clip (descriptive; no CI in the source)",
+        out["a73_primary"] = lane_a73_cell(root, runs)
+        out["a73"] = {"metric": "G3_frame agree rate vs the CLRNet teacher on the PC, A73 clip (descriptive; the CI of each run is in a73_primary)",
                       **a73_series(root, runs, "g3_frame.json", ("agree_rate",))}
     elif key == "lane_none":
         out["primary"] = ncell("no eval json for this model in the listed inputs (lane_layer_a.json scores the student only)")
@@ -911,7 +1030,7 @@ def render_md(card):
                      f"GFLOPs {ratio_text(c['gflops_ratio'])}, size {ratio_text(c['size_ratio'])}, "
                      f"latency {ratio_text(c['latency_ratio_pc_over_phone'], 2)}. A ratio above 1 means the phone model is smaller; "
                      f"for latency it means the PC is slower.")
-            L.append(f"- {ACC_META[part]['short']} delta (phone minus PC): {c['accuracy_delta']['text']}.")
+            L.extend(delta_lines(part, c))
             if c.get("map50_95_delta") is not None:
                 L.append(f"- mAP50-95 delta (phone minus PC): {c['map50_95_delta']['text']}. The two values come from separate ultralytics val runs.")
             a = c.get("a73_fidelity")
