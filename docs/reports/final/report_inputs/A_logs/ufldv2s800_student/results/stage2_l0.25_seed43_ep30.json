@@ -1,0 +1,23 @@
+{
+ "pred": "/mnt/d/FA26AI71_lane_student/pred/stage2_l0.25_seed43_ep30",
+ "full": {
+  "list": "/mnt/e/\u0110\u1ed3 \u00e1n/data/canonical/CULane/list/val.txt",
+  "images": 9675,
+  "tp": 24824,
+  "fp": 7419,
+  "fn": 7858,
+  "precision": 0.769904,
+  "recall": 0.759562,
+  "f1": 0.764698
+ },
+ "curve": {
+  "list": "/mnt/d/FA26AI71_lane_curve/c0/val_curve.txt",
+  "images": 816,
+  "tp": 1462,
+  "fp": 695,
+  "fn": 1084,
+  "precision": 0.677793,
+  "recall": 0.574234,
+  "f1": 0.621731
+ }
+}

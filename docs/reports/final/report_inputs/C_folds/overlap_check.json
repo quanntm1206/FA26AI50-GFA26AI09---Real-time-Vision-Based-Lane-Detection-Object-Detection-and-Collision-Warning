@@ -1,0 +1,61 @@
+{
+ "train_fold": "A",
+ "heldout_fold": "B",
+ "n_train_frames": 298,
+ "n_heldout_frames": 299,
+ "heldout_list": "eval_taskC/frames_test_B.txt",
+ "heldout_list_equals_pack_fold_B": true,
+ "filename_overlap": [],
+ "sha256_overlap": [],
+ "sha256_checked": {
+  "train_pack_images": 298,
+  "heldout_pack_images": 299,
+  "heldout_anon_raw_images": 299
+ },
+ "sessions_train": [
+  "20261004_092055",
+  "20261004_094055",
+  "20261004_124656",
+  "20261004_130656",
+  "dash:102-116",
+  "dash:175-180",
+  "dash:19-19",
+  "dash:212-212",
+  "dash:51-51",
+  "dash:79-83",
+  "dash:93-93"
+ ],
+ "sessions_heldout": [
+  "20261004_082052",
+  "20261004_090054",
+  "20261004_100056",
+  "20261004_105903",
+  "20261004_111903",
+  "20261004_122655",
+  "dash:143-145",
+  "dash:206-206",
+  "dash:27-27",
+  "dash:36-44",
+  "dash:60-60",
+  "dash:72-72"
+ ],
+ "session_overlap": [],
+ "groups_match_pack_folds": true,
+ "label_mapping": {
+  "pack_label_ids": "BDD_10 order (a73_silver_pack.BDD_10)",
+  "BDD_10": [
+   "pedestrian",
+   "rider",
+   "car",
+   "truck",
+   "bus",
+   "train",
+   "motorcycle",
+   "bicycle",
+   "traffic light",
+   "traffic sign"
+  ],
+  "same_as_E5_names": true
+ },
+ "verdict": "no_overlap"
+}

@@ -1,0 +1,18 @@
+{
+ "culane": "/mnt/e/\u0110\u1ed3 \u00e1n/data/canonical/CULane",
+ "out": "/mnt/d/FA26AI71_lane_student/stage2_l0.25_seed43",
+ "seed": "43",
+ "epochs": "30",
+ "batch": "32",
+ "lr": "0.001",
+ "grid": "100",
+ "hidden": "512",
+ "workers": "4",
+ "save_every": "5",
+ "teacher_dir": "/mnt/d/FA26AI71_lane_student/teacher_train/predictions",
+ "distill": "0.25",
+ "max_iters": "0",
+ "predict": "None",
+ "list": "list/val.txt",
+ "pred_out": "None"
+}

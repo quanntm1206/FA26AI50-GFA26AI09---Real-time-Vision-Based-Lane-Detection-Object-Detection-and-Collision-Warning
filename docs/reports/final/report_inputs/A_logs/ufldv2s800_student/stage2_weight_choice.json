@@ -1,0 +1,18 @@
+{
+ "rule": "best VAL full F1 over saved epochs, seed 17; ties -> smaller weight",
+ "per_weight": {
+  "0.25": [
+   0.765071,
+   "ep15"
+  ],
+  "0.5": [
+   0.764672,
+   "ep25"
+  ],
+  "1.0": [
+   0.738043,
+   "ep25"
+  ]
+ },
+ "chosen": "0.25"
+}

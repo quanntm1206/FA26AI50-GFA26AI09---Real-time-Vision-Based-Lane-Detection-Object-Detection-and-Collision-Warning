@@ -1,0 +1,23 @@
+{
+ "run": "w640_seed43",
+ "input_wh": [
+  640,
+  256
+ ],
+ "distill": 0.25,
+ "best_epoch": "ep25",
+ "val_full_f1": 0.748902,
+ "val_curve_f1": 0.614634,
+ "gate": "VAL full F1 >= 0.755368",
+ "pass": false,
+ "onnx": "/mnt/d/FA26AI71_lane_student/export_w640_seed43/ufldv2s640_student.onnx",
+ "qdq": "/mnt/d/FA26AI71_lane_student/export_w640_seed43/qdq/ufldv2s640_student_qdq_u16_pc.onnx",
+ "qdq_sha256": "1e4785a1734b7b01bced056df7cb00cdd808087e063a2ecb525373b4def9864c",
+ "qdq_val_clean": {
+  "full_f1": 0.755414,
+  "curve_f1": 0.627651,
+  "lane_clean": "v3",
+  "runtime": "ORT CPU (QDQ params as HTP)"
+ },
+ "test_used": false
+}

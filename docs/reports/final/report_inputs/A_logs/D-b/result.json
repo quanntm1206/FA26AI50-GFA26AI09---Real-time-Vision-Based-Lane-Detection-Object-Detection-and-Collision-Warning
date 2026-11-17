@@ -1,0 +1,104 @@
+{
+ "run": "D-b",
+ "model": "/home/admin_mugen/e5_weights/yolo11n.pt",
+ "seed": 17,
+ "data": "bdd",
+ "train_wall_s_this_session": 19197.2,
+ "best_pt_sha256": "b2c23cfdbb960baa8d9d24853d54056e9bc5f26afb52393bda832e049d21be9e",
+ "pt": {
+  "n_classes": 7,
+  "mAP50": 0.5800377428433305,
+  "mAP50_95": 0.34610056589963545,
+  "AP50_per_class": {
+   "pedestrian": 0.6252848779488078,
+   "rider": 0.4674666485352642,
+   "car": 0.7962873085373972,
+   "truck": 0.6154465170337553,
+   "bus": 0.6058869729141734,
+   "motorcycle": 0.46695539850782913,
+   "bicycle": 0.4829364764260862
+  },
+  "AP50_95_per_class": {
+   "pedestrian": 0.31658509813408775,
+   "rider": 0.23691691095099107,
+   "car": 0.4914308299580985,
+   "truck": 0.44603656211336806,
+   "bus": 0.46480326581733256,
+   "motorcycle": 0.22796059953654887,
+   "bicycle": 0.23897069478702138
+  },
+  "ultralytics_map50_all_present": 0.5800377428433305
+ },
+ "model_info": {
+  "params": 2591790,
+  "gflops_960x544": 8.32084992,
+  "epochs_done": 30,
+  "best_epoch_by_ultralytics_fitness_proxy_mAP50": 29,
+  "last_epoch": 30,
+  "train_wall_s_results_csv": 19141.9
+ },
+ "tflite": {
+  "D-b_544x960_float16.tflite": {
+   "n_classes": 7,
+   "mAP50": 0.5748087599163968,
+   "mAP50_95": 0.3413767735247511,
+   "AP50_per_class": {
+    "pedestrian": 0.62252922114689,
+    "rider": 0.46352110194879237,
+    "car": 0.7941047096428421,
+    "truck": 0.6140261293350671,
+    "bus": 0.6037663047589663,
+    "motorcycle": 0.4449230245939424,
+    "bicycle": 0.48079082798827805
+   },
+   "AP50_95_per_class": {
+    "pedestrian": 0.3145921985629495,
+    "rider": 0.24220444592703308,
+    "car": 0.4833660967634253,
+    "truck": 0.44183088128667125,
+    "bus": 0.45341160535369324,
+    "motorcycle": 0.21313652826627996,
+    "bicycle": 0.2410956585132055
+   },
+   "ultralytics_map50_all_present": 0.5748087599163968,
+   "images": 10000,
+   "input_hw": [
+    544,
+    960
+   ],
+   "method": "Ultralytics val, letterbox patched to 544x960, rect False, CPU (e5.val_544)",
+   "G1_pass": true,
+   "minus_pt_same_method": 4.0736249640627165e-05
+  }
+ },
+ "pt_544x960_same_method": {
+  "n_classes": 7,
+  "mAP50": 0.5747680236667562,
+  "mAP50_95": 0.3414594552054541,
+  "AP50_per_class": {
+   "pedestrian": 0.6234519836719181,
+   "rider": 0.4630353813928465,
+   "car": 0.7941203796045689,
+   "truck": 0.614225142325427,
+   "bus": 0.6033451074573151,
+   "motorcycle": 0.4446553821470668,
+   "bicycle": 0.48054278906814996
+  },
+  "AP50_95_per_class": {
+   "pedestrian": 0.3150187059781767,
+   "rider": 0.2427601662811182,
+   "car": 0.4834262797372757,
+   "truck": 0.4415482788002527,
+   "bus": 0.4529588142785414,
+   "motorcycle": 0.21324805175998346,
+   "bicycle": 0.24125588960283081
+  },
+  "ultralytics_map50_all_present": 0.5747680236667562,
+  "images": 10000,
+  "input_hw": [
+   544,
+   960
+  ],
+  "method": "Ultralytics val, letterbox patched to 544x960, rect False, CPU (e5.val_544)"
+ }
+}

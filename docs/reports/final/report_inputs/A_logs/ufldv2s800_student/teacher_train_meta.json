@@ -1,0 +1,11 @@
+{
+ "model": "clrnet-r18.onnx",
+ "sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
+ "input_wh": [
+  800,
+  320
+ ],
+ "n_images": 88880,
+ "split": "list/train_gt.txt",
+ "provider": "CPU"
+}

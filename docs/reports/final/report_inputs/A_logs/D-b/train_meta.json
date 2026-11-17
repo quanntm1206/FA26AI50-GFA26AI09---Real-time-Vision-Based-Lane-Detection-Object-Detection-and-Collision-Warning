@@ -1,0 +1,6 @@
+{
+ "model": "/home/admin_mugen/e5_weights/yolo11n.pt",
+ "seed": 17,
+ "data": "bdd",
+ "train_wall_s_this_session": 19197.2
+}

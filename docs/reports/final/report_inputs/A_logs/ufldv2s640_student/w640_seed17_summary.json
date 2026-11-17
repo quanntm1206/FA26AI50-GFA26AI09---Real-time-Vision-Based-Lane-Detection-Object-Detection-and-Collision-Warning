@@ -1,0 +1,24 @@
+{
+  "run": "w640_seed17",
+  "input_wh": [
+    640,
+    256
+  ],
+  "distill": 0.25,
+  "best_epoch": "ep10",
+  "val_full_f1": 0.759671,
+  "val_curve_f1": 0.625556,
+  "gate": "VAL full F1 >= 0.755368",
+  "pass": true,
+  "onnx": "/mnt/d/FA26AI71_lane_student/export_w640_seed17/ufldv2s640_student.onnx",
+  "qdq": "/mnt/d/FA26AI71_lane_student/export_w640_seed17/qdq/ufldv2s640_student_qdq_u16_pc.onnx",
+  "qdq_sha256": "53dea07418fa5cd86732ca75b859e870b72e6dad44ba1b301223ab2c7ce264ff",
+  "qdq_val_clean": {
+    "full_f1": 0.764436,
+    "curve_f1": 0.632627,
+    "lane_clean": "v3",
+    "runtime": "ORT CPU (QDQ params as HTP)"
+  },
+  "test_used": false,
+  "renamed": "2026-11-13: student640.onnx -> ufldv2s640_student.onnx, ufldv2s800_student_qdq_u16_pc.onnx -> ufldv2s640_student_qdq_u16_pc.onnx (names only, same sha; App request)"
+}

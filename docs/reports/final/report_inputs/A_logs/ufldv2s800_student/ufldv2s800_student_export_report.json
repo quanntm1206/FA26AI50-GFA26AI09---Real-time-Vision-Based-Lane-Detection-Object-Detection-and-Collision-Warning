@@ -1,0 +1,73 @@
+{
+ "schema": "lane-student-tflite-export-v1",
+ "selection": {
+  "per_seed": [
+   {
+    "seed": 17,
+    "epoch": "ep15",
+    "val_full_f1": 0.765071,
+    "val_curve_f1": 0.610062,
+    "result": "/mnt/d/FA26AI71_lane_student/results/stage2_l0.25_seed17_ep15.json"
+   },
+   {
+    "seed": 29,
+    "epoch": "ep15",
+    "val_full_f1": 0.764424,
+    "val_curve_f1": 0.614791,
+    "result": "/mnt/d/FA26AI71_lane_student/results/stage2_l0.25_seed29_ep15.json"
+   },
+   {
+    "seed": 43,
+    "epoch": "ep20",
+    "val_full_f1": 0.768571,
+    "val_curve_f1": 0.629841,
+    "result": "/mnt/d/FA26AI71_lane_student/results/stage2_l0.25_seed43_ep20.json"
+   }
+  ],
+  "deployed": {
+   "seed": 43,
+   "epoch": "ep20",
+   "val_full_f1": 0.768571,
+   "val_curve_f1": 0.629841,
+   "result": "/mnt/d/FA26AI71_lane_student/results/stage2_l0.25_seed43_ep20.json"
+  }
+ },
+ "checkpoint": "/mnt/d/FA26AI71_lane_student/stage2_l0.25_seed43/ep20.pth",
+ "checkpoint_sha256": "7236b11d86a4f6e96f6ae5dfa7d7bbf1f9205dbecbfa8ccb21ec3862fa954dfc",
+ "grid": 100,
+ "hidden": 512,
+ "input": [
+  1,
+  320,
+  800,
+  3
+ ],
+ "fixtures": [
+  "/driver_23_30frame/05171102_0766.MP4/00020.jpg",
+  "/driver_23_30frame/05171014_0750.MP4/03710.jpg",
+  "/driver_23_30frame/05171056_0764.MP4/00680.jpg",
+  "/driver_23_30frame/05170911_0729.MP4/03020.jpg",
+  "/driver_23_30frame/05170950_0742.MP4/05390.jpg"
+ ],
+ "onnx": {
+  "file": "ufldv2s800_student.onnx",
+  "sha256": "798bc22341192c32d8c31618904233cb4fa6234478c8695e1eefe55dfa5bc0a1",
+  "maxdiff_vs_torch": 1.9073486328125e-05
+ },
+ "test_used": false,
+ "float32": {
+  "file": "ufldv2s800_student_float32.tflite",
+  "bytes": 109093308,
+  "sha256": "0eacb4a7f8429f623556e73c6668eb829d48b1c39f0c9751b0ceb2ae1d149873",
+  "maxdiff_vs_torch": 4.57763671875e-05,
+  "loc_argmax_agreement": 1.0
+ },
+ "float16": {
+  "file": "ufldv2s800_student_float16.tflite",
+  "bytes": 54558260,
+  "sha256": "3cfe458aa2770e537d9043c2617fb402e82254397a7a40008fad829e3666d2b4",
+  "maxdiff_vs_torch": 0.011844635009765625,
+  "loc_argmax_agreement": 0.9993055555555556
+ },
+ "status": "success"
+}

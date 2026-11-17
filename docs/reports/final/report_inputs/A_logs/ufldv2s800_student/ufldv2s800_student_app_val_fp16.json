@@ -1,0 +1,33 @@
+{
+ "pred": "/mnt/d/FA26AI71_lane_student/export/app_val_fp16/predictions",
+ "full": {
+  "list": "/mnt/e/\u0110\u1ed3 \u00e1n/data/canonical/CULane/list/val.txt",
+  "images": 9675,
+  "tp": 24926,
+  "fp": 7247,
+  "fn": 7756,
+  "precision": 0.774749,
+  "recall": 0.762683,
+  "f1": 0.768669
+ },
+ "curve": {
+  "list": "/mnt/d/FA26AI71_lane_curve/c0/val_curve.txt",
+  "images": 816,
+  "tp": 1488,
+  "fp": 691,
+  "fn": 1058,
+  "precision": 0.682882,
+  "recall": 0.584446,
+  "f1": 0.629841
+ },
+ "straight": {
+  "list": "/mnt/d/FA26AI71_lane_curve/c0/val_straight.txt",
+  "images": 8859,
+  "tp": 23438,
+  "fp": 6556,
+  "fn": 6698,
+  "precision": 0.781423,
+  "recall": 0.777741,
+  "f1": 0.779578
+ }
+}

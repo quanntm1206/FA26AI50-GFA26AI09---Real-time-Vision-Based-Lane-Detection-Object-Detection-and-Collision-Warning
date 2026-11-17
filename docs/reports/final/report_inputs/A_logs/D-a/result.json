@@ -1,0 +1,136 @@
+{
+ "run": "D-a",
+ "model": "/home/admin_mugen/e5_weights/yolo26n.pt",
+ "seed": 17,
+ "data": "bdd",
+ "train_wall_s_this_session": 23018.4,
+ "best_pt_sha256": "23517fbf771149eb479a61f34fc7a8bb78b9852d7adfa073996096eb785b1fca",
+ "pt": {
+  "n_classes": 7,
+  "mAP50": 0.5742284645873895,
+  "mAP50_95": 0.3436026210606292,
+  "AP50_per_class": {
+   "pedestrian": 0.6300884842402494,
+   "rider": 0.4518322165253644,
+   "car": 0.7957458284317979,
+   "truck": 0.6084573962268278,
+   "bus": 0.6026177598025473,
+   "motorcycle": 0.454880192238008,
+   "bicycle": 0.4759773746469318
+  },
+  "AP50_95_per_class": {
+   "pedestrian": 0.3183131957159383,
+   "rider": 0.23571018703815358,
+   "car": 0.4891566406021412,
+   "truck": 0.44103305634286255,
+   "bus": 0.46336515817258894,
+   "motorcycle": 0.2222680428086524,
+   "bicycle": 0.23537206674406744
+  },
+  "ultralytics_map50_all_present": 0.5742284645873895
+ },
+ "model_info": {
+  "params": 2507700,
+  "gflops_960x544": 7.5803136,
+  "epochs_done": 30,
+  "best_epoch_by_ultralytics_fitness_proxy_mAP50": 27,
+  "last_epoch": 30,
+  "train_wall_s_results_csv": 22937.6
+ },
+ "tflite": {
+  "D-a_e2e_544x960_float16.tflite": {
+   "n_classes": 7,
+   "mAP50": 0.5742356479157346,
+   "mAP50_95": 0.3403406067037645,
+   "AP50_per_class": {
+    "pedestrian": 0.628754497433181,
+    "rider": 0.45826701825011706,
+    "car": 0.7946621162062584,
+    "truck": 0.6100237871013588,
+    "bus": 0.6015518696693336,
+    "motorcycle": 0.4582598301618646,
+    "bicycle": 0.4681304165880289
+   },
+   "AP50_95_per_class": {
+    "pedestrian": 0.3172459406073558,
+    "rider": 0.2380892333989318,
+    "car": 0.48196665811395045,
+    "truck": 0.4392401446959081,
+    "bus": 0.4560229597254247,
+    "motorcycle": 0.21584396493920882,
+    "bicycle": 0.2339753454455718
+   },
+   "ultralytics_map50_all_present": 0.5742356479157346,
+   "images": 10000,
+   "input_hw": [
+    544,
+    960
+   ],
+   "method": "Ultralytics val, letterbox patched to 544x960, rect False, CPU (e5.val_544)",
+   "G1_pass": true,
+   "minus_pt_same_method": -6.0229484784013465e-05
+  },
+  "D-a_noe2e_544x960_float16.tflite": {
+   "n_classes": 7,
+   "mAP50": 0.5742356479157346,
+   "mAP50_95": 0.3403406067037645,
+   "AP50_per_class": {
+    "pedestrian": 0.628754497433181,
+    "rider": 0.45826701825011706,
+    "car": 0.7946621162062584,
+    "truck": 0.6100237871013588,
+    "bus": 0.6015518696693336,
+    "motorcycle": 0.4582598301618646,
+    "bicycle": 0.4681304165880289
+   },
+   "AP50_95_per_class": {
+    "pedestrian": 0.3172459406073558,
+    "rider": 0.2380892333989318,
+    "car": 0.48196665811395045,
+    "truck": 0.4392401446959081,
+    "bus": 0.4560229597254247,
+    "motorcycle": 0.21584396493920882,
+    "bicycle": 0.2339753454455718
+   },
+   "ultralytics_map50_all_present": 0.5742356479157346,
+   "images": 10000,
+   "input_hw": [
+    544,
+    960
+   ],
+   "method": "Ultralytics val, letterbox patched to 544x960, rect False, CPU (e5.val_544)",
+   "G1_pass": true,
+   "minus_pt_same_method": -6.0229484784013465e-05
+  }
+ },
+ "pt_544x960_same_method": {
+  "n_classes": 7,
+  "mAP50": 0.5742958774005186,
+  "mAP50_95": 0.3404262368952536,
+  "AP50_per_class": {
+   "pedestrian": 0.6290816230042315,
+   "rider": 0.457996813489863,
+   "car": 0.7948214285094873,
+   "truck": 0.6098739663981205,
+   "bus": 0.601401757489638,
+   "motorcycle": 0.4585465371725767,
+   "bicycle": 0.46834901573971255
+  },
+  "AP50_95_per_class": {
+   "pedestrian": 0.3178228124791065,
+   "rider": 0.23797251140419068,
+   "car": 0.48214169544966357,
+   "truck": 0.43929854456622,
+   "bus": 0.4556343503454049,
+   "motorcycle": 0.21590321739201532,
+   "bicycle": 0.2342105266301743
+  },
+  "ultralytics_map50_all_present": 0.5742958774005186,
+  "images": 10000,
+  "input_hw": [
+   544,
+   960
+  ],
+  "method": "Ultralytics val, letterbox patched to 544x960, rect False, CPU (e5.val_544)"
+ }
+}
