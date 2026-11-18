@@ -14,4 +14,13 @@ Data: `E:/adastest_data/runs/P/F15_r{1,2,3}`; numbers from `app_test_summarize.p
 
 **Verdict: phone gate PASS.** Reference F13 (D-b detector, amendment 3): FPS 0-5 14.44, warn_rate 12.17 (other session, room heat confound noted there), so the D-d detector costs no speed.
 
-Deviation: a first F15_r1 (00:24) ran with TikTok active in the background; it was stopped and kept as `F15_r1.aborted_tiktok_20261119` (fps_5_20 13.82), not counted. Parity A/C/D (device test) not run.
+Deviation: a first F15_r1 (00:24) ran with TikTok active in the background; it was stopped and kept as `F15_r1.aborted_tiktok_20261119` (fps_5_20 13.82), not counted.
+
+## Parity A/C/D (re-run 2026-11-19 02:35 on the same installed APK, bdd_val330, `push_bench.ps1 -Stage parity`, scored by `score_group_d.py` -> `docs/reports/app/group_d_v1_r2.json`)
+
+| backend | phone mAP50 | replica mAP50 | A dmAP (<= 0.01) | C dP / dR (<= 0.02) | D box match (>= 0.95) | verdict |
+|---|---|---|---|---|---|---|
+| gpu | 0.5865 | 0.5897 | 0.0032 | 0.0010 / 0.0007 | 0.9949 | pass |
+| cpu | 0.5881 | 0.5897 | 0.0016 | 0.0012 / 0.0007 | 0.9945 | pass |
+
+Same values as the 2026-11-11 run (`docs/reports/app/group_d_v1.json`). **a73_adapt_v1: X1 (D-d) passes keep_bdd, a73_gain, parity and phone.**
