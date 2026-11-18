@@ -193,6 +193,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var laneBannerText: String? = null
     private var laneBannerUntilMs = 0L
     private var showTraffic = false
+    /** box_smooth=on (amendment 4, B1): display-only filter of the tracker boxes; tracks.csv / warnings / TTC / lead use the raw tracks */
+    private val boxSmoother = BoxSmoother()
     private var listenPort = 5601
     private var lastThermalLogMs = 0L
     private var lastSpeedSource: String? = null
@@ -746,6 +748,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun startMode(m: Mode) {
         stopMode(keepHome = false)
         pipeline?.clear()
+        boxSmoother.reset()
         mode = m
         home.visibility = View.GONE
         controls.visibility = View.VISIBLE
@@ -1038,6 +1041,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         egoMarks: List<EgoMarkStyle> = emptyList(),
         laneState: String? = null,
         laneBanner: String? = null,
+        smoothed: List<SmoothedTrack>? = null,
     ): OverlayState = OverlayState(
         lanes = lanes,
         tracks = tracks,
@@ -1075,6 +1079,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         egoMarks = egoMarks,
         laneState = laneState,
         laneBanner = laneBanner,
+        smoothed = smoothed,
     )
 
     private fun videoReplaySpeedKmh(videoMs: Long?): Double? {
@@ -1315,8 +1320,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             val markLeft = LaneEventsGeom.markingLabel(mk?.left?.voted)
             val markRight = LaneEventsGeom.markingLabel(mk?.right?.voted)
             val laneEventKinds = le?.events?.joinToString("|") { it.kind }.orEmpty()
-            // async: lane events belong to the frame the lane result was computed on
-            val evTNs = if (headless?.laneMode == "async" && out.laneSrcTNs >= 0) out.laneSrcTNs else tNs
+            // async: lane events belong to the frame the lane result was computed on (lane_source=hud: computed per frame, at this frame)
+            val evTNs = if (headless?.laneMode == "async" && fpsConfig.laneSource != LaneSource.HUD && out.laneSrcTNs >= 0) out.laneSrcTNs else tNs
             if (le != null && le.heldState != lastLaneStateLogged) {
                 runLogger?.event(evTNs, "lane_state", le.heldState ?: "")
                 lastLaneStateLogged = le.heldState
@@ -1360,10 +1365,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 activeLaneLabel = out.laneModel
             }
             val egoMarks = buildEgoMarks(out)
+            // box_smooth=on: display-only filter on the tracker boxes (the logged tracks, lead and TTC above stay the raw ones)
+            val smoothedBoxes = if (fpsConfig.boxSmoothOn) boxSmoother.update(out.tracks, videoMs?.let { it / 1000.0 } ?: (tNs / 1e9)) else null
             val ov = metricsOverlay(
                 srcW = bitmap.width,
                 srcH = bitmap.height,
                 tracks = out.tracks,
+                smoothed = smoothedBoxes,
                 lanes = if (fpsConfig.hudInterpolation) out.hudLanes else out.lanes,
                 leadId = out.lead?.id,
                 leadHeld = out.leadHeld,
@@ -1464,7 +1472,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         if (laneEvery > 0 && lastDecision.action == ThermalAction.RUN) lastDecision = lastDecision.copy(laneEveryNth = laneEvery)
         // amendment 1g (F13): lane every ~3 m of travel from the fused ego speed; the policy's spacing still wins when larger
         if (laneEvery == FpsConfig.LANE_EVERY_SPEED && lastDecision.action == ThermalAction.RUN) {
-            lastDecision = lastDecision.copy(laneEveryNth = LaneSchedule.withPolicy(lastDecision.laneEveryNth, pipeline?.fusedSpeedMps(), fpsOut))
+            lastDecision = lastDecision.copy(laneEveryNth = LaneSchedule.withPolicy(
+                lastDecision.laneEveryNth, pipeline?.fusedSpeedMps(), fpsOut, fpsConfig.laneEveryMax))
         }
         val nowMs = SystemClock.elapsedRealtime()
         // 1 Hz (phone_lane_release_protocol_v1 energy log; was 2 s)
@@ -1638,10 +1647,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val le = out.laneEvents ?: return emptyList()
         val mk = out.marking
         val marks = ArrayList<EgoMarkStyle>(2)
+        // the ego indices refer to the lanes the lane events were computed from (amendment 4, L3: the HUD lanes with lane_source=hud)
+        val laneList = out.decisionLanes
         fun side(idx: Int?, voted: com.fa26ai71.adas.marking.MarkDecision?) {
-            if (idx == null || idx !in out.lanes.indices) return
+            if (idx == null || idx !in laneList.indices) return
             marks += EgoMarkStyle(
-                points = out.lanes[idx],
+                points = laneList[idx],
                 type = voted?.type,
                 multiplicity = voted?.multiplicity,
                 color = voted?.color,
@@ -1686,7 +1697,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun applyDepthTtc() {
         val pipe = pipeline ?: return
         val rc = runConfig
-        fpsConfig.let { pipe.detMode = it.detSchedule; pipe.detEvery = it.detEvery; pipe.setLaneSmooth(it.laneSmooth, it.laneCurve == "on") }
+        fpsConfig.let {
+            pipe.detMode = it.detSchedule; pipe.detEvery = it.detEvery
+            pipe.setLaneSmooth(it.laneSmooth, it.laneCurve == "on")
+            pipe.setLaneSource(it.laneSource)
+        }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })

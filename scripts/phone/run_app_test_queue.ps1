@@ -2,6 +2,8 @@
 AdasTest queue for app_test_protocol_v1 (docs/reports/app/app_test_protocol_v1.json): groups A, B, C, E on the A73.
   pwsh scripts/phone/run_app_test_queue.ps1 -Group A -Device 192.168.101.13:5555
   pwsh scripts/phone/run_app_test_queue.ps1 -Group B -Device 192.168.101.13:5555 -Variants R0,R1,R2,T1,T2
+  # amendment 4: F16 = F15 + the offline winner combination, passed at run time (F15 control and F16, 3 rounds, round 2 reversed)
+  pwsh scripts/phone/run_app_test_queue.ps1 -Group P -Device 192.168.101.13:5555 -Variants F15,F16 -Rounds 3 -F16Extras @{ lane_smooth = "v3"; lane_curve = "on"; lane_source = "hud"; lane_every_max = "4"; box_smooth = "on" }
 Every run: wait for the battery (>= 20 % or charged back to >= 90 %, asks the user), cool down (thermal NONE + SKIN <= 34 C held
 120 s; skipped for group B accuracy runs), launch AdasTest headless, poll DONE, pull the run folder to <Out>/<group>/<label>,
 write host_power.csv (dumpsys battery at start / end). Existing labels are skipped, so the queue can be restarted.
@@ -28,10 +30,27 @@ param(
     [int]$Rounds = 3,                           # P: rounds per variant
     [string]$FpsLane = "",                      # P: lane model replacing the student in F2-F10 (amendment 1 lane_rule), e.g. clrnet800_rfs
     [hashtable]$FpsOverride = @{},              # P: extra keys for F2-F10 (e.g. @{ gpu_backend = "opencl" } once F9 decides)
+    [hashtable]$F16Extras = $null,              # P: F16 = F15 + these extras (keys lane_curve, lane_smooth, lane_source, lane_every_max, box_smooth); required with F16
     [datetime]$StopAt = [datetime]::MaxValue,   # do not start a run that would end after this time (phone needed back); exits the queue
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
 )
 $ErrorActionPreference = "Stop"
+# amendment 4: F16 = F15 + the offline winner combination. It is passed at run time and never guessed: refuse to start without it, and
+# refuse keys / values the app would ignore or reject (a 20-minute phone run must not be wasted on a typo). Keys and values are case-sensitive.
+$F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth")
+$F16Values = @{ lane_curve = @("off", "on"); lane_smooth = @("v1", "v2", "v3"); lane_source = @("last", "hud")
+                lane_every_max = @("0", "2", "3", "4", "5", "6", "7", "8"); box_smooth = @("off", "on") }
+$wantF16 = ($Group -eq "P") -and (@(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() }) -contains "F16")
+if ($wantF16) {
+    if (-not $F16Extras -or $F16Extras.Count -eq 0) {
+        throw "variant F16 needs -F16Extras (the offline winner combination), e.g. -F16Extras @{ lane_smooth = 'v3'; lane_curve = 'on' }; keys: $($F16Keys -join ', ')"
+    }
+    foreach ($k in $F16Extras.Keys) {
+        $allowed = $F16Values["$k"]
+        if ($F16Keys -cnotcontains "$k") { throw "-F16Extras key '$k' is not one of: $($F16Keys -join ', ')" }
+        if ($allowed -cnotcontains "$($F16Extras[$k])") { throw "-F16Extras $k = '$($F16Extras[$k])' is not one of: $($allowed -join ', ')" }
+    }
+}
 if (-not $Out) { $Out = Join-Path $DataRoot "runs" }
 if (-not $KittiDir) { $KittiDir = Join-Path $DataRoot "kitti_replay" }
 # sha256 of the clips that travel on the phone (docs/handoff/data_manifest.json)
@@ -51,6 +70,13 @@ $Variant = @{ R0 = @("app", "app"); R1 = @("v2m", "app"); R2 = @("fuc", "app"); 
               # app_test_protocol_v2 candidates (range, ttc, lead)
               V0 = @("v2m", "ekf_h", "app"); V1 = @("v2m", "ekf_h", "geo"); V2 = @("v2m", "ekf_h", "geo_hold")
               F0 = @("fuc", "ekf_h", "app"); F1 = @("fuc", "ekf_h", "geo"); F2 = @("fuc", "ekf_h", "geo_hold") }
+
+# extras of a run: the base keys, then the variant's keys on top (a variant may replace a base key, e.g. F15 / F16 det_variant)
+function Merge-Es([hashtable]$base, [hashtable]$over) {
+    $m = @{} + $base
+    foreach ($k in $over.Keys) { $m[$k] = $over[$k] }
+    return $m
+}
 
 function Wait-Battery {
     $b = Batt
@@ -236,14 +262,24 @@ switch ($Group) {
                   # amendment 3: F0L = F0 (CLRNet RFS on the phone) + lanes.csv: app-path ceiling of the per-frame G3;
                   # F12S = F12 + lane_smooth v2 only (lane_every 0): separates the smoother from the speed spacing of F13
                   F0L = @{ lane_model = "clrnet800_rfs"; thermal_policy = "app"; lane_log = "on" }
-                  F12S = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_smooth = "v2" } }
+                  F12S = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_smooth = "v2" }
+                  # amendment 4: F15 = F13 + the detector D-d (det_variant 544x960_fp16_dd; replaces the base det_variant), baseline of the
+                  # lane / box candidates. F16 = F15 + the offline winner combination from -F16Extras, added below (not a fixed entry).
+                  F15 = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "speed"; lane_smooth = "v2"; det_variant = "544x960_fp16_dd" } }
         if ($FpsLane) { foreach ($k in @($fps.Keys)) { if ($k -ne "F0" -and $k -ne "F1" -and $fps[$k].lane_model -like "ufldv2s800_gpu*") { $fps[$k].lane_model = $FpsLane } } }
         foreach ($k in @($fps.Keys)) { foreach ($kv in $FpsOverride.Keys) { if ($k -ne "F0" -and $k -ne "F1") { $fps[$k][$kv] = $FpsOverride[$kv] } } }
+        if ($wantF16) {
+            # F16 = F15 (as it runs, after -FpsOverride) + the extras of -F16Extras, validated at the top of the script; values as strings
+            $f16 = @{} + $fps["F15"]
+            foreach ($k in $F16Extras.Keys) { $f16["$k"] = "$($F16Extras[$k])" }
+            $fps["F16"] = $f16
+            Write-Output ("F16 = F15 + " + (($F16Keys | Where-Object { $f16.ContainsKey($_) } | ForEach-Object { "$_=$($f16[$_])" }) -join " "))
+        }
         $vs = @(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
         foreach ($v in $vs) { if (-not $fps.ContainsKey($v)) { throw "unknown P variant $v" } }
         for ($r = 1; $r -le $Rounds; $r++) {
             $order = if ($r % 2 -eq 0) { [array]::Reverse($vs); $vs } else { $vs }
-            foreach ($v in $order) { Run-One "$Tag${v}_r$r" $c ($base + $fps[$v]) 1200 $true 2000 }
+            foreach ($v in $order) { Run-One "$Tag${v}_r$r" $c (Merge-Es $base ($fps[$v])) 1200 $true 2000 }
             if ($r % 2 -eq 0) { [array]::Reverse($vs) }
         }
     }

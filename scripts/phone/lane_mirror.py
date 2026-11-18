@@ -1,6 +1,7 @@
 """Python mirrors of the app lane path after the model (app_fps_protocol_v1 amendments 1d, 2 and 4): UfldV2Decoder.kt, the cleanImage
 wrapper of LaneCleaner.kt (the cleaner itself is scripts/phone/lane_clean.py), LaneSmoother.kt and LaneInterpolator.kt, and (amendment 4)
-LaneCurve.kt + LaneCleaner.cleanImageCurves (LaneCurveMirror, clean_image_curves) and LaneSmootherV3.kt (LaneSmootherV3Mirror), with the
+LaneCurve.kt + LaneCleaner.cleanImageCurves (LaneCurveMirror, clean_image_curves) and LaneSmootherV3.kt (LaneSmootherV3Mirror), and
+LaneSchedule.kt (schedule_every_nth / schedule_capped / schedule_with_policy, amendment 4 L3 lane_every_max), with the
 same constants, rounding rules (Kotlin Float.roundToInt = floor(v + 0.5)) and order of operations. numpy only; no cv2 / onnxruntime.
 
 Points are (x, y) tuples, a lane is a list of points, a result is a list of lanes. Coordinates are those the Kotlin class sees:
@@ -456,6 +457,36 @@ class LaneSmootherV3Mirror:
         """Sampled (every 10 px) lanes of the live slots in slot order."""
         out = [c.sample() for c in self.smooth_curves(curves, t_ms, image_w, crop_top, crop_h)]
         return [ln for ln in out if ln]
+
+
+# ---------------------------------------------------------------- lane spacing (LaneSchedule.kt, amendments 1g and 4)
+
+SCHEDULE_DIST_M = 3.0
+SCHEDULE_MIN_N = 2
+SCHEDULE_MAX_N = 8
+SCHEDULE_FALLBACK_N = 3
+SCHEDULE_MIN_SPEED_MPS = 0.5
+NO_CAP = 0
+
+
+def schedule_every_nth(speed_mps: float | None, fps: float) -> int:
+    """LaneSchedule.everyNth: N = round(3 m / v x fps) clamped to 2..8, 3 without a speed or an FPS estimate."""
+    if speed_mps is None or math.isnan(speed_mps) or math.isnan(fps) or fps <= 0.0:
+        return SCHEDULE_FALLBACK_N
+    n = _rnd(SCHEDULE_DIST_M / max(speed_mps, SCHEDULE_MIN_SPEED_MPS) * fps)
+    return min(max(n, SCHEDULE_MIN_N), SCHEDULE_MAX_N)
+
+
+def schedule_capped(n: int, cap: int) -> int:
+    """LaneSchedule.capped (lane_every_max): 0 = no cap, else 2..8, which limits n."""
+    if cap != NO_CAP and not SCHEDULE_MIN_N <= cap <= SCHEDULE_MAX_N:
+        raise ValueError(f"lane_every_max {cap}")
+    return n if cap == NO_CAP else min(n, cap)
+
+
+def schedule_with_policy(policy_n: int, speed_mps: float | None, fps: float, cap: int = NO_CAP) -> int:
+    """LaneSchedule.withPolicy: max(thermal policy N, speed N), then the cap."""
+    return schedule_capped(max(policy_n, schedule_every_nth(speed_mps, fps)), cap)
 
 
 # ---------------------------------------------------------------- fixtures

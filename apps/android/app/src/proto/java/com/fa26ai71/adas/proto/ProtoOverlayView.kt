@@ -54,6 +54,8 @@ data class OverlayState(
     val egoMarks: List<EgoMarkStyle> = emptyList(),
     val laneState: String? = null,
     val laneBanner: String? = null,
+    /** box_smooth=on (amendment 4, B1): the boxes to draw (smoothed, plus recently missed ones at half opacity) instead of [tracks]; null = draw [tracks]. */
+    val smoothed: List<SmoothedTrack>? = null,
 )
 
 class ProtoOverlayView @JvmOverloads constructor(
@@ -118,12 +120,13 @@ class ProtoOverlayView @JvmOverloads constructor(
         for (ego in s.egoMarks) {
             drawEgoMark(canvas, ego, ::map)
         }
-        val visible = s.tracks.filter { OverlayLabels.shouldDraw(it.box.className, s.showTraffic) }
+        val drawn = s.smoothed ?: s.tracks.map { SmoothedTrack(it) }
+        val visible = drawn.filter { OverlayLabels.shouldDraw(it.track.box.className, s.showTraffic) }
         val desiredY = FloatArray(visible.size)
         val boxLeft = FloatArray(visible.size)
         val boxRight = FloatArray(visible.size)
         for (i in visible.indices) {
-            val tr = visible[i]
+            val tr = visible[i].track
             val tl = map(tr.box.x1, tr.box.y1)
             val br = map(tr.box.x2, tr.box.y2)
             desiredY[i] = (tl.second - 8f).coerceAtLeast(top + 40f)
@@ -138,15 +141,18 @@ class ProtoOverlayView @JvmOverloads constructor(
             else -> Color.YELLOW
         }
         for (i in visible.indices) {
-            val tr = visible[i]
+            val tr = visible[i].track
             val p = when {
                 tr.decorative -> decoPaint
                 tr.id == s.leadId -> leadPaint
                 else -> boxPaint
             }
+            // a box kept from an earlier frame (box_smooth) is drawn at half opacity, box and label alike
+            val a = (visible[i].alpha.coerceIn(0f, 1f) * 255f).toInt()
             val b = tr.box
             val tl = map(b.x1, b.y1)
             val br = map(b.x2, b.y2)
+            if (a < 255) { p.alpha = a; small.alpha = a }
             canvas.drawRect(tl.first, tl.second, br.first, br.second, p)
             val label = OverlayLabels.formatTrackLabel(
                 b.className, tr.id, tr.rangeM, tr.rangeSigmaM,
@@ -154,6 +160,7 @@ class ProtoOverlayView @JvmOverloads constructor(
                 vehicleTypeLabel = if (tr.id == s.leadId) tr.vehicleTypeLabel else null,
             )
             canvas.drawText(label, tl.first, labelY[i], small)
+            if (a < 255) { p.alpha = 255; small.alpha = 255 }
         }
         if (s.hudVisible) {
             barPaint.color = when (s.state) {

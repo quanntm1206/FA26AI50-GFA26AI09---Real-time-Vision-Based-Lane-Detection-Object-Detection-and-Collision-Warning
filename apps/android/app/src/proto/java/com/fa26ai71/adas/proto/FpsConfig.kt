@@ -17,13 +17,23 @@ data class FpsConfig(
     val laneLog: Boolean = false,
     /** lane_curve (amendment 4, L1): off = lane points as the cleaner outputs them; on = the cleaner's fitted curve sampled every 10 px */
     val laneCurve: String = "off",
+    /** lane_source (amendment 4, L3): last = lead / ego / lane events use the last lane result; hud = the lanes the HUD draws at the frame time */
+    val laneSource: String = "last",
+    /** lane_every_max (amendment 4, L3): 0 = no cap, else 2..8: upper limit of the speed spacing (lane_every=speed only) */
+    val laneEveryMax: Int = 0,
+    /** box_smooth (amendment 4, B1): off | on = HUD boxes drawn through [BoxSmoother]; tracks.csv, warnings, TTC and lead never see it */
+    val boxSmooth: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
         .put("lane_smooth", laneSmooth).put("lane_log", if (laneLog) "on" else "off").put("lane_curve", laneCurve)
+        .put("lane_source", laneSource).put("lane_every_max", laneEveryMax).put("box_smooth", boxSmooth)
 
     /** lane_smooth v2 and v3 draw the HUD lanes interpolated between lane results (AdasPipeline.hudLanes); v1 draws the lanes as they are. */
     val hudInterpolation: Boolean get() = laneSmooth == "v2" || laneSmooth == "v3"
+
+    /** box_smooth=on */
+    val boxSmoothOn: Boolean get() = boxSmooth == "on"
 
     companion object {
         val BACKENDS = setOf("auto", "opencl", "gl")
@@ -34,6 +44,12 @@ data class FpsConfig(
         val LANE_SMOOTH = setOf("v1", "v2", "v3")
         /** lane_curve (amendment 4, L1): off | on */
         val LANE_CURVE = setOf("off", "on")
+        /** lane_source (amendment 4, L3): last | hud */
+        val LANE_SOURCE = LaneSource.MODES
+        /** lane_every_max (amendment 4, L3): 0 (no cap) or LaneSchedule.MIN_N..MAX_N */
+        val LANE_EVERY_MAX = setOf(LaneSchedule.NO_CAP) + (LaneSchedule.MIN_N..LaneSchedule.MAX_N)
+        /** box_smooth (amendment 4, B1): off | on */
+        val BOX_SMOOTH = setOf("off", "on")
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
@@ -55,9 +71,20 @@ data class FpsConfig(
             require(log == "on" || log == "off") { "lane_log $log" }
             val curve = str("lane_curve") ?: "off"
             require(curve in LANE_CURVE) { "lane_curve $curve" }
-            return FpsConfig(sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve)
+            val source = str("lane_source") ?: "last"
+            require(source in LANE_SOURCE) { "lane_source $source" }
+            val everyMax = int("lane_every_max") ?: LaneSchedule.NO_CAP
+            require(everyMax in LANE_EVERY_MAX) { "lane_every_max $everyMax" }
+            // the cap limits the speed spacing only: with another lane_every it would silently do nothing in a registered run
+            require(everyMax == LaneSchedule.NO_CAP || lane == LANE_EVERY_SPEED) { "lane_every_max $everyMax needs lane_every=speed" }
+            val box = str("box_smooth") ?: "off"
+            require(box in BOX_SMOOTH) { "box_smooth $box" }
+            return FpsConfig(sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box)
         }
 
-        val KEYS = listOf("det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log", "lane_curve")
+        val KEYS = listOf(
+            "det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log", "lane_curve",
+            "lane_source", "lane_every_max", "box_smooth",
+        )
     }
 }

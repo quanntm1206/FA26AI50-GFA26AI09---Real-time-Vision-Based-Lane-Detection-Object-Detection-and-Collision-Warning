@@ -46,7 +46,29 @@ data class PipelineOutput(
     val hudLanes: List<List<Pair<Float, Float>>> = emptyList(),
     /** Video time (ms) of the frame the lanes in use were computed on; null without a video clock or lane result (lanes.csv). */
     val laneVideoMs: Long? = null,
+    /**
+     * Lanes that lead selection, the ego lane and the lane events of this frame were computed from (amendment 4, L3): equal to [lanes]
+     * with lane_source=last, to [hudLanes] with lane_source=hud. The ego marks index into this list.
+     */
+    val decisionLanes: List<List<Pair<Float, Float>>> = emptyList(),
 )
+
+/**
+ * lane_source (amendment 4, L3). last = lead / ego lane / lane events use the last lane result (amendments 1-3). hud = they use the
+ * lanes the HUD draws at the frame time (LaneInterpolator output with lane_smooth v2 / v3; with v1 the HUD draws the last result, so
+ * both modes agree), so the boxes, the lanes on screen and the decisions come from the same picture.
+ */
+object LaneSource {
+    const val LAST = "last"
+    const val HUD = "hud"
+    val MODES = setOf(LAST, HUD)
+
+    fun decisionLanes(
+        mode: String,
+        last: List<List<Pair<Float, Float>>>,
+        hud: List<List<Pair<Float, Float>>>,
+    ): List<List<Pair<Float, Float>>> = if (mode == HUD) hud else last
+}
 
 /** One lane result: everything lane-derived comes from the same source frame [srcTNs]. */
 data class LaneSnapshot(
@@ -114,6 +136,8 @@ class AdasPipeline(
     /** amendment 4: lane_smooth=v3 (LaneSmootherV3 on the cleaner's curves, per-slot Kalman) and lane_curve=on (v1/v2 get the sampled curve) */
     @Volatile private var laneSmoothMode = "v1"
     @Volatile private var laneCurveOn = false
+    /** amendment 4 (L3): lane_source last | hud, see [LaneSource] */
+    @Volatile private var laneSourceMode = LaneSource.LAST
     private val studentLaneSmootherV3 = com.fa26ai71.adas.marking.LaneSmootherV3()
     private val hudInterp = com.fa26ai71.adas.marking.LaneInterpolator()
     private var laneProduceCount = 0L
@@ -161,6 +185,11 @@ class AdasPipeline(
         }
         studentLaneSmootherV3.reset()
         hudInterp.reset()
+    }
+    /** lane_source [mode] last | hud (amendment 4, L3); last = the code of amendments 1-3, unchanged. */
+    fun setLaneSource(mode: String) {
+        require(mode in LaneSource.MODES) { "lane_source $mode" }
+        laneSourceMode = mode
     }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
@@ -342,11 +371,16 @@ class AdasPipeline(
             lanes = lastLanes
             markMs = lastMarkMs
         }
-        if (!asyncLane && laneEventsOn) {
+        // amendment 4 (L3): HUD lanes at this frame time; lane_source=hud makes lead / ego / lane events use them (default: last result)
+        val hud = if (laneSmoothV2) hudInterp.at(tMs) else lanes
+        val decisionLanes = LaneSource.decisionLanes(laneSourceMode, lanes, hud)
+        // async lane events come from the lane thread's snapshot (once per result); with lane_source=hud they are computed here per
+        // frame from the HUD lanes, and produceLane leaves the engine alone
+        if ((!asyncLane || laneSourceMode == LaneSource.HUD) && laneEventsOn) {
             val eng = laneEventEngine
             if (eng != null) {
-                val pts = lanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } }
-                val mk = lastMarking
+                val pts = decisionLanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } }
+                val mk = if (asyncLane) marking else lastMarking
                 val le = eng.update(
                     tNs = tNs,
                     lanes = pts,
@@ -359,7 +393,7 @@ class AdasPipeline(
                 laneEventsMs = le.ms
             }
         }
-        val ego = LeadSelector.egoLaneFromUfld(lanes, bitmap.width, bitmap.height)
+        val ego = LeadSelector.egoLaneFromUfld(decisionLanes, bitmap.width, bitmap.height)
         val geo = if (leadMode == "app") null else GeoCorridor(
             (leadCx ?: bitmap.width / 2.0).toFloat(), (leadCy ?: (yHorizonFrac * bitmap.height).toDouble()).toFloat(), leadCamH.toFloat(),
         )
@@ -461,8 +495,9 @@ class AdasPipeline(
             laneSrcTNs = laneSrcTNs,
             depth = depth,
             detRan = runDet,
-            hudLanes = if (laneSmoothV2) hudInterp.at(tMs) else lanes,
+            hudLanes = hud,
             laneVideoMs = laneVideoMs,
+            decisionLanes = decisionLanes,
         )
     }
 
@@ -550,7 +585,7 @@ class AdasPipeline(
         var events: FrameLaneEvents? = null
         var eventsMs = 0.0
         val eng = laneEventEngine
-        if (laneEventsOn && eng != null) {
+        if (laneEventsOn && eng != null && laneSourceMode != LaneSource.HUD) {
             val mk = lastMarking
             events = eng.update(
                 tNs = tNs,

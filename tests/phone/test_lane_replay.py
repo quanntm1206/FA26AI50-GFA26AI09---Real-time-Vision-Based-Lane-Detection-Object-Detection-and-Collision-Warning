@@ -343,3 +343,116 @@ def test_l2_holds_a_lost_lane_without_duplicating_it(tmp_path):
     off = json.loads((tmp_path / "sim" / "offline_run.json").read_text())["items"]
     assert [len(g3.parse_lanes(it["lanes"])) for it in off] == [2, 2, 2, 2]
     assert off[2]["lanes"].split("|")[0] == off[1]["lanes"].split("|")[0]            # the held left lane is unchanged
+
+
+# ---- L3: lane_source=hud (decision lanes = HUD lanes) and the lane spacing cap 4
+
+import lane_mirror as LM  # noqa: E402
+
+
+def _synthetic_at(tmp_path, t_res, frames):
+    """Like _synthetic with the lane results at t_res (ms) and the displayed frames at `frames`."""
+    raw_items, lane_rows = {}, []
+    for k, t in enumerate(t_res):
+        left, right = _line(300.0 + 10.0 * k), _line(700.0)
+        raw_items[str(t)] = {"img_w": W, "img_h": H, "lanes": lr.encode_raw([left, right])}
+        lane_rows.append((t, _lane_str(left) + "|" + _lane_str(right)))
+    run = _write_run(tmp_path / "run", lane_rows, frames)
+    raw = tmp_path / "raw.json"
+    raw.write_text(json.dumps({"params": {}, "items": raw_items}), encoding="utf-8")
+    return run, raw
+
+
+def test_l3_is_registered_with_hud_decision_source_and_cap_4():
+    assert "L3" in lr.VARIANTS and lr.LANE_CAP_N == 4
+    assert lr.VARIANTS["L3"].decision_source == "hud" and lr.VARIANTS["L3"].cap_n == 4
+    assert lr.VARIANTS["v2"].decision_source == "last" and lr.VARIANTS["v2"].cap_n is None
+
+
+def test_l3_decision_lanes_are_the_hud_lanes_of_the_result_frame(tmp_path):
+    run, raw, _ = _synthetic(tmp_path)
+    lr.simulate(raw, run, "v2", tmp_path / "v2")
+    lr.simulate(raw, run, "L3", tmp_path / "l3")
+    v2 = json.loads((tmp_path / "v2" / "offline_run.json").read_text())
+    l3 = json.loads((tmp_path / "l3" / "offline_run.json").read_text())
+    hud = {}
+    for line in (tmp_path / "l3" / "hud_lanes.jsonl").read_text().splitlines():
+        d = json.loads(line)
+        hud[d["video_ms"]] = d["lanes"]
+    assert l3["params"]["decision_source"] == "hud" and v2["params"]["decision_source"] == "last"
+    assert len(l3["items"]) == 5 and len(g3.read_offline_items(tmp_path / "l3" / "offline_run.json")) == 5
+    for it in l3["items"]:
+        assert it["lanes"] == hud[it["video_ms"]]                   # the HUD lanes at that frame, string for string
+    assert l3["items"][0]["lanes"] == v2["items"][0]["lanes"]       # a single result is shown as it is
+    # at result 1 (100 ms) v2 uses the new result (305 after smoothing); the HUD still shows the previous one (f = 0): lag of one interval
+    x_v2 = g3.parse_lanes(v2["items"][1]["lanes"])[0][0, 0]
+    x_l3 = g3.parse_lanes(l3["items"][1]["lanes"])[0][0, 0]
+    assert x_v2 == pytest.approx(305.0, abs=0.2) and x_l3 == pytest.approx(300.0, abs=0.2)
+
+
+def test_l3_metrics_decision_j3_is_the_hud_j3_and_v2_has_no_lane_gap(tmp_path):
+    run, raw, _ = _synthetic(tmp_path)
+    lr.simulate(raw, run, "v2", tmp_path / "v2")
+    lr.simulate(raw, run, "L3", tmp_path / "l3", window_min=(0.0, 0.02))
+    v2 = json.loads((tmp_path / "v2" / "metrics.json").read_text())
+    l3 = json.loads((tmp_path / "l3" / "metrics.json").read_text())
+    assert l3["J3_decision"] == l3["J3"] and l3["J3"]["n"] > 0
+    assert "lane_gap" not in v2 and l3["params"]["decision_source"] == "hud"
+    # results every 2 frames (100 ms, frames 50 ms apart): none over the cap of 4
+    assert l3["lane_gap"]["cap_n"] == 4 and l3["lane_gap"]["gaps"] == 4 and l3["lane_gap"]["gap_over_cap"] == 0
+    assert l3["lane_gap"]["gap_frames_max"] == 2
+
+
+def test_l3_lane_gap_is_limited_to_the_j3_window_by_default(tmp_path):
+    run, raw, _ = _synthetic(tmp_path)                                # results at 0..400 ms: outside minutes 5-20
+    lr.simulate(raw, run, "L3", tmp_path / "l3")
+    g = json.loads((tmp_path / "l3" / "metrics.json").read_text())["lane_gap"]
+    assert g["gaps"] == 0 and g["gap_over_cap"] == 0 and g["gap_over_cap_share"] is None
+
+
+def test_l3_counts_phone_gaps_over_the_cap(tmp_path, capsys):
+    run, raw = _synthetic_at(tmp_path, [0, 300, 600], list(range(0, 701, 50)))      # results every 6 frames
+    s = lr.simulate(raw, run, "L3", tmp_path / "l3", window_min=(0.0, 0.02))
+    g = json.loads((tmp_path / "l3" / "metrics.json").read_text())["lane_gap"]
+    assert g["gaps"] == 2 and g["gap_over_cap"] == 2 and g["gap_over_cap_share"] == 1.0 and g["gap_frames_max"] == 6
+    assert s["gap_over_cap"] == 2
+    assert lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", "L3", "--out", str(tmp_path / "cli"),
+                    "--j3-from-min", "0", "--j3-to-min", "0.02"]) == 0
+    line = capsys.readouterr().out.strip().splitlines()
+    assert len(line) == 1 and json.loads(line[0])["gap_over_cap"] == 2
+
+
+def test_lane_gap_stats_by_hand():
+    frames = list(range(0, 1001, 50))
+    res = [0, 100, 300, 550, 850]                                   # gaps of 2, 4, 5 and 6 frames
+    g = lr.lane_gap_stats(res, frames)
+    assert (g["gaps"], g["gap_over_cap"], g["gap_frames_max"]) == (4, 2, 6)
+    assert g["gap_over_cap_share"] == pytest.approx(0.5) and g["gap_frames_median"] == pytest.approx(4.5)
+    assert lr.lane_gap_stats(res, frames, cap_n=6)["gap_over_cap"] == 0
+    assert lr.lane_gap_stats(res, frames, cap_n=1)["gap_over_cap"] == 4
+    w = lr.lane_gap_stats(res, frames, window_ms=(100, 550))        # results 100, 300, 550: gaps 4 and 5
+    assert (w["gaps"], w["gap_over_cap"]) == (2, 1)
+    e = lr.lane_gap_stats([0], frames)
+    assert e["gaps"] == 0 and e["gap_over_cap_share"] is None and e["gap_frames_max"] is None
+
+
+# ---- lane_every_max: Python mirror of LaneSchedule.kt (same cases as LaneScheduleTest.kt)
+
+
+def test_schedule_mirror_matches_the_kotlin_cases():
+    assert LM.schedule_every_nth(22 / 3.6, 14.0) == 7
+    assert LM.schedule_every_nth(60 / 3.6, 14.0) == 3
+    assert LM.schedule_every_nth(100 / 3.6, 14.0) == 2
+    assert LM.schedule_every_nth(0.0, 14.0) == 8 and LM.schedule_every_nth(0.2, 14.0) == 8
+    assert LM.schedule_every_nth(None, 14.0) == 3 and LM.schedule_every_nth(10.0, 0.0) == 3
+    assert LM.schedule_every_nth(10.0, float("nan")) == 3
+    assert LM.schedule_with_policy(5, 100 / 3.6, 14.0) == 5 and LM.schedule_with_policy(3, 22 / 3.6, 14.0) == 7
+    assert LM.schedule_with_policy(3, 22 / 3.6, 14.0, 4) == 4 and LM.schedule_with_policy(3, 22 / 3.6, 14.0, 8) == 7
+    assert LM.schedule_with_policy(5, 100 / 3.6, 14.0, 4) == 4          # cap after the policy floor
+    assert LM.schedule_with_policy(3, 100 / 3.6, 14.0, 4) == 3
+    assert LM.schedule_with_policy(3, 0.0, 14.0, 6) == 6 and LM.schedule_with_policy(2, 100 / 3.6, 14.0, 2) == 2
+    assert LM.schedule_with_policy(3, 22 / 3.6, 14.0, 0) == 7
+    for bad in (1, 9, -1):
+        with pytest.raises(ValueError):
+            LM.schedule_capped(5, bad)
+

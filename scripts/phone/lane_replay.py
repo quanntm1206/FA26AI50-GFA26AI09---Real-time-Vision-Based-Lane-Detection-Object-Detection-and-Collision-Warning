@@ -20,7 +20,10 @@ result with video_ms <= its own. The phone pushes at the frame that consumed the
 
 Variants (simulate --variant): v2 = the app as in F15 (cleaner -> LaneSmoother v2); L1 = v2 with curve output (lane_curve=on: the cleaner's
 quadratic sampled every 10 px); L2 = lane_smooth=v3 (LaneSmootherV3 on the cleaner's curves); L1L2 = lane_smooth=v3 lane_curve=on (same
-output as L2, see L1L2Variant).
+output as L2, see L1L2Variant); L3 = v2 + lane_source=hud (lead / ego / lane events use the HUD lanes of the frame time) + lane spacing cap
+4 (see L3Variant). For L3 the decision lanes are the HUD lanes: offline_run.json carries, per lane result, the HUD lanes at that result's
+frame time, J3_decision is the HUD J3, and metrics.json gets "lane_gap" (gap_over_cap = phone gaps between consecutive lane results longer
+than 4 frames inside minutes 5-20). The cap itself is not simulated (re-timing needs the model on other frames); the phone F16 run measures it.
 
   D:/FA26AI71_lane_phone/venv/Scripts/python.exe scripts/phone/lane_replay.py infer --run E:/adastest_data/runs/P/F15_r1 \
       --clip D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4 \
@@ -29,6 +32,8 @@ output as L2, see L1L2Variant).
       --variant v2 --out D:/FA26AI71_d4/out/lane_a4/sim_v2
   python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
       --variant L2 --out D:/FA26AI71_d4/out/lane_a4/sim_L2
+  python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
+      --variant L3 --out D:/FA26AI71_d4/out/lane_a4/sim_L3
   python scripts/phone/lane_replay.py compare-phone --sim D:/FA26AI71_d4/out/lane_a4/sim_v2 --run E:/adastest_data/runs/P/F15_r1
 
 Outputs are JSON (indent 1) with a "params" block; stdout gets one JSON summary line per command (progress goes to stderr).
@@ -241,7 +246,12 @@ class Crop:
 
 class V2Variant:
     """lane_smooth=v2 as in AdasPipeline: cleanImage -> LaneSmoother(hold 400 ms, grow 0.3) -> lastLanes, interpolator pushed with the
-    smoothed lanes. A variant has on_result(raw_lanes, t_ms, crop) -> decision lanes and hud_at(t_ms) -> HUD lanes (lists of (x, y))."""
+    smoothed lanes. A variant has on_result(raw_lanes, t_ms, crop) -> decision lanes and hud_at(t_ms) -> HUD lanes (lists of (x, y)).
+    decision_source "last" = the decision lanes are the last result (lane_source=last); "hud" = the HUD lanes of the frame time
+    (lane_source=hud, simulate then takes hud_at as the decision lanes). cap_n = lane spacing cap whose phone gaps are reported."""
+
+    decision_source = "last"
+    cap_n = None
 
     def __init__(self):
         self.smoother = LM.LaneSmootherMirror.v2()
@@ -294,7 +304,36 @@ class L1L2Variant(L2Variant):
     registered combination of the two candidates (app extras lane_smooth=v3 lane_curve=on)."""
 
 
-VARIANTS = {"v2": V2Variant, "L1": L1Variant, "L2": L2Variant, "L1L2": L1L2Variant}   # name -> zero-argument factory
+LANE_CAP_N = 4     # L3: lane_every_max registered for the candidate (amendment 4: "lane spacing N capped at 4")
+
+
+class L3Variant(V2Variant):
+    """L3 (amendment 4) = lane_source=hud + lane_every_max=4 on top of lane_smooth=v2. The lane smoothing is v2's, so every lane result is
+    the same as v2's; what changes is which lanes the lead selection / ego lane / lane events see: the HUD lanes of the frame time
+    (LaneInterpolator output) instead of the last result. simulate therefore takes hud_at(t) as the decision lanes (decision_source "hud").
+    The spacing cap needs the model on other frames, so it is not simulated: the phone's own gaps between lane results are kept and the
+    ones longer than cap_n frames are counted (gap_over_cap, see lane_gap_stats); the phone F16 run measures the effect of the cap."""
+
+    decision_source = "hud"
+    cap_n = LANE_CAP_N
+
+
+VARIANTS = {"v2": V2Variant, "L1": L1Variant, "L2": L2Variant, "L1L2": L1L2Variant, "L3": L3Variant}   # name -> zero-argument factory
+
+
+def lane_gap_stats(result_ms, frame_ms, cap_n: int = LANE_CAP_N, window_ms=None) -> dict:
+    """Gaps between consecutive lane results in frames (frames with result_ms[i] < t <= result_ms[i + 1], the phone's lane spacing) and
+    how many exceed cap_n; only pairs with both results inside window_ms = (lo, hi) when given."""
+    import bisect
+
+    rs = [t for t in sorted(result_ms) if window_ms is None or window_ms[0] <= t <= window_ms[1]]
+    fs = sorted(frame_ms)
+    gaps = [bisect.bisect_right(fs, b) - bisect.bisect_right(fs, a) for a, b in zip(rs, rs[1:])]
+    over = [g for g in gaps if g > cap_n]
+    return {"cap_n": cap_n, "gaps": len(gaps), "gap_over_cap": len(over),
+            "gap_over_cap_share": len(over) / len(gaps) if gaps else None,
+            "gap_frames_max": max(gaps) if gaps else None,
+            "gap_frames_median": float(np.median(gaps)) if gaps else None}
 
 
 # ---------------------------------------------------------------- infer
@@ -428,6 +467,7 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
     lo, hi = window_min[0] * 60000.0, window_min[1] * 60000.0
 
     var = VARIANTS[variant]()
+    hud_decision = getattr(var, "decision_source", "last") == "hud"
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     offline: list[dict] = []
@@ -454,6 +494,8 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
             w, h = r["img_w"], r["img_h"]
             top, ch = app_crop(w, h, ctf)
             lanes = var.on_result(_lanes_to_lists(parse_lanes(raw_items[key]["lanes"])), r["video_ms"], Crop(0, top, w, ch, w, h))
+            if hud_decision:
+                lanes = var.hud_at(r["video_ms"])      # lane_source=hud: the decision lanes are what the HUD draws at this frame time
             s = encode_lanes(lanes)
             offline.append({"video_ms": r["video_ms"], "img_w": w, "img_h": h, "lanes": s})
             decision.append({"video_ms": r["video_ms"], "img_w": w, "img_h": h, "lanes": parse_lanes(s)})
@@ -463,21 +505,30 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
 
     params = {"variant": variant, "raw": str(raw_path), "run": str(run_dir), "crop_top_frac": ctf, "y_ref_frac": Y_REF_FRAC,
               "j3_window_min": list(window_min), "jump_px": JUMP_PX, "j1_width": J1_WIDTH,
+              "decision_source": "hud" if hud_decision else "last",
               "timing": "result smoothed + pushed at its lanes.csv video_ms; frames see results with video_ms <= frame video_ms"}
     _write_json(out_dir / "offline_run.json", {"params": params, "items": offline})
     dm = decision_metrics(decision, frame_ms, ctf, window_min)
+    j3_hud = j3_p90(frame_ms, hud_series, lo, hi)
     metrics = {
         "params": params,
         "counts": {"lane_results": len(results), "results_simulated": len(offline), "results_missing_raw": len(missing),
                    "frames": len(frame_ms), "hud_frames": len(hud_series), "hud_frames_with_lanes": hud_frames_with_lanes,
                    "results_with_lanes": sum(1 for d in decision if len(d["lanes"])),
                    "frames_in_j3_window": sum(1 for t in frame_ms if lo <= t <= hi)},
-        "J1": dm["J1"], "J2": dm["J2"], "J3": j3_p90(frame_ms, hud_series, lo, hi), "J3_decision": dm["J3_decision"],
+        # with lane_source=hud the decision lanes of a frame are the HUD lanes of that frame
+        "J1": dm["J1"], "J2": dm["J2"], "J3": j3_hud, "J3_decision": j3_hud if hud_decision else dm["J3_decision"],
         "stability": dm["stability"],
     }
+    if getattr(var, "cap_n", None):
+        metrics["lane_gap"] = lane_gap_stats([r["video_ms"] for r in results], frame_ms, var.cap_n, (lo, hi))
+        metrics["lane_gap"]["note"] = "phone gaps kept (cap not re-timed offline); gap_over_cap = gaps > cap_n frames, minutes in j3_window_min"
     _write_json(out_dir / "metrics.json", metrics)
-    return {"cmd": "simulate", "variant": variant, "results": len(offline), "frames": len(frame_ms), "J1": metrics["J1"],
-            "J2": metrics["J2"], "J3_p90": metrics["J3"]["p90"], "out": str(out_dir)}
+    s = {"cmd": "simulate", "variant": variant, "results": len(offline), "frames": len(frame_ms), "J1": metrics["J1"],
+         "J2": metrics["J2"], "J3_p90": metrics["J3"]["p90"], "out": str(out_dir)}
+    if "lane_gap" in metrics:
+        s["gap_over_cap"] = metrics["lane_gap"]["gap_over_cap"]
+    return s
 
 
 # ---------------------------------------------------------------- compare-phone
