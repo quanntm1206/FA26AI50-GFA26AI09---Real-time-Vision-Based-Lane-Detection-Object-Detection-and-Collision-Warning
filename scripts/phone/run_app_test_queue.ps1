@@ -236,14 +236,16 @@ switch ($Group) {
                   # amendment 3: F0L = F0 (CLRNet RFS on the phone) + lanes.csv: app-path ceiling of the per-frame G3;
                   # F12S = F12 + lane_smooth v2 only (lane_every 0): separates the smoother from the speed spacing of F13
                   F0L = @{ lane_model = "clrnet800_rfs"; thermal_policy = "app"; lane_log = "on" }
-                  F12S = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_smooth = "v2" } }
+                  F12S = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_smooth = "v2" }
+                  # a73_adapt_v1 phone gate: F15 = F13 with the winning detector X1 (D-d seed 17, det_variant 544x960_fp16_dd); speed only
+                  F15 = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "speed"; lane_smooth = "v2"; det_variant = "544x960_fp16_dd" } }
         if ($FpsLane) { foreach ($k in @($fps.Keys)) { if ($k -ne "F0" -and $k -ne "F1" -and $fps[$k].lane_model -like "ufldv2s800_gpu*") { $fps[$k].lane_model = $FpsLane } } }
         foreach ($k in @($fps.Keys)) { foreach ($kv in $FpsOverride.Keys) { if ($k -ne "F0" -and $k -ne "F1") { $fps[$k][$kv] = $FpsOverride[$kv] } } }
         $vs = @(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() } | Where-Object { $_ })
         foreach ($v in $vs) { if (-not $fps.ContainsKey($v)) { throw "unknown P variant $v" } }
         for ($r = 1; $r -le $Rounds; $r++) {
             $order = if ($r % 2 -eq 0) { [array]::Reverse($vs); $vs } else { $vs }
-            foreach ($v in $order) { Run-One "$Tag${v}_r$r" $c ($base + $fps[$v]) 1200 $true 2000 }
+            foreach ($v in $order) { $es = $base.Clone(); foreach ($kv in $fps[$v].Keys) { $es[$kv] = $fps[$v][$kv] }; Run-One "$Tag${v}_r$r" $c $es 1200 $true 2000 }
             if ($r % 2 -eq 0) { [array]::Reverse($vs) }
         }
     }
