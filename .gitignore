@@ -45,3 +45,6 @@ docs/plans/
 docs/superpowers/
 Phân chia/Integration_Triet_Khang/*_PLAN*.md
 CURSOR_TASK.md
+
+# TFLite export calibration sample written next to the runner (a73_adapt)
+calibration_image_sample_data_*.npy
