@@ -49,6 +49,13 @@ PROTOCOL_LEAKAGE = ("fold A includes session 20261004_130656, the session of the
                     "A73-trained detector on that clip measure speed only, not accuracy or fidelity")
 GATE_ORDER = ["keep_bdd", "a73_gain", "X2_vs_X1", "parity", "phone"]
 
+# Known deviations from an uninterrupted run (stated by the operator, reported verbatim; not derived from the files).
+RUN_DEVIATIONS = {
+    "X1_s29": ("the first training attempt was stopped by a transient 'CUDA error: unknown error' at 2026-11-17T19:55Z; the run was "
+               "rerun from last.pt on 2026-11-18T04:03Z. The state files of the failed attempt are kept as *.failed_cuda_20261118. "
+               "The reported numbers come from the rerun (train_meta.json 'train_wall_s_this_session' covers the rerun session only)."),
+}
+
 
 # ---------------------------------------------------------------- small helpers
 def num(x) -> float | None:
@@ -199,7 +206,7 @@ def build_rows(gate: dict, files: dict) -> list[dict]:
             status = "not run (X2 stop rule)"
         rows.append({"run": run, "family": fam_of[run], "seed": SEEDS[run], "bdd_val_mAP50_pt": bdd, "bdd_val_mAP50_tflite": tfl,
                      "fold_b_ap7": ap7, "parity": parity_text(par_g.get(run, res.get("parity"))), "status": status,
-                     "in_gate_json": bool(in_gate)})
+                     "in_gate_json": bool(in_gate), "deviation": RUN_DEVIATIONS.get(run)})
     return rows
 
 
@@ -319,9 +326,13 @@ def build_summary(gate: dict, files: dict, protocol_gates: dict, leakage: str, r
                 tail = "the family was stopped early, so this gate is not completed" if f["stopped"] else "the verdict stays pending"
                 notes.append("%s %s meets its threshold on the %d seed(s) so far, but gate.json sets pass=false because the registered gate is "
                              "on the mean over %d seeds; %s." % (fam, g, f["n_done"], f["n_total"], tail))
-    notes.append("The bootstrap CI resamples the %s fold B session groups only; it does not include training-seed variance. With one seed "
-                 "per family it is weak evidence (protocol: \"1 seed = weak\")." %
-                 ((fams["X1"]["a73_gain"] or fams["X2"]["a73_gain"] or {}).get("n_groups") or 12))
+    one_seed = [fam for fam, f in fams.items() if f["n_done"] == 1]
+    notes.append("The bootstrap CI resamples the %s fold B session groups only; it does not include training-seed variance.%s" %
+                 ((fams["X1"]["a73_gain"] or fams["X2"]["a73_gain"] or {}).get("n_groups") or 12,
+                  (" %s rests on a single seed, which is weak evidence (protocol: \"1 seed = weak\")." % " and ".join(one_seed)) if one_seed else ""))
+    deviations = [{"run": r["run"], "text": r["deviation"]} for r in rows if r["deviation"]]
+    for d in deviations:
+        notes.append("%s deviation: %s" % (d["run"], d["text"]))
     gates = {}
     for fam in FAMILIES:
         gates.setdefault("keep_bdd", {})[fam] = fams[fam]["keep_bdd"]
@@ -331,7 +342,7 @@ def build_summary(gate: dict, files: dict, protocol_gates: dict, leakage: str, r
     gates["phone"] = {"verdict": external_verdict(gate, "phone", winner, by_run)}
     return {"schema": SCHEMA, "params": params, "protocol": {"schema": "a73_adapt_v1", "registered_utc": registered, "gate_wording": protocol_gates},
             "gate_json": {"schema": gate.get("schema"), "pass": bool(gate.get("pass")), "winner": gate.get("winner")},
-            "runs": rows, "families": fams, "gates": gates, "winner": winner, "leakage": leakage,
+            "runs": rows, "deviations": deviations, "families": fams, "gates": gates, "winner": winner, "leakage": leakage,
             "next_step": next_step(winner, rows, fams), "pending_runs": [r["run"] for r in rows if r["status"] in ("pending", "partial")],
             "not_run_runs": [r["run"] for r in rows if r["status"].startswith("not run")], "notes": notes, "warnings": warnings}
 
@@ -356,8 +367,10 @@ def render_md(s: dict) -> str:
         L.append("| %s | %s | %d | %s | %s | %s | %s | %s |" % (r["run"], r["family"], r["seed"], f4(r["bdd_val_mAP50_pt"]),
                                                                 f4(r["bdd_val_mAP50_tflite"]), f4(r["fold_b_ap7"]), r["parity"], r["status"]))
     L += ["", "Fold B AP7 = AP50 pooled over the 7 classes on the 299 held-out A73 frames (GT4w2, conf >= 0.25, IoU 0.5). BDD mAP50 = BDD val "
-          "10k, 7 classes. Parity A/C/D is a device test and is not in gate.json.", "",
-          "## Mean ± std over seeds", "", "Sample std (ddof=1); n/a with a single seed.", "",
+          "10k, 7 classes. Parity A/C/D is a device test and is not in gate.json.", ""]
+    if s["deviations"]:
+        L += ["## Deviations", ""] + ["- **%s**: %s" % (d["run"], d["text"]) for d in s["deviations"]] + [""]
+    L += ["## Mean ± std over seeds", "", "Sample std (ddof=1); n/a with a single seed.", "",
           "| Series | Runs in | BDD mAP50 (pt) | BDD mAP50 (TFLite) | Fold B AP7 |", "|---|---|---|---|---|"]
     b = next(r for r in rows if r["run"] == BASELINE)
     bm = lambda v: pm_text(mean_std([v]))  # noqa: E731

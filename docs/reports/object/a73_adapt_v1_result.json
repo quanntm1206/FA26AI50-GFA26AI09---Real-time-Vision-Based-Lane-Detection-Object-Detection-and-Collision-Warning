@@ -24,8 +24,8 @@
  },
  "gate_json": {
   "schema": "a73_adapt_gate_v1",
-  "pass": false,
-  "winner": null
+  "pass": true,
+  "winner": "X1"
  },
  "runs": [
   {
@@ -37,7 +37,8 @@
    "fold_b_ap7": 0.34794719465131074,
    "parity": "pending",
    "status": "done",
-   "in_gate_json": true
+   "in_gate_json": true,
+   "deviation": null
   },
   {
    "run": "D-d",
@@ -48,7 +49,8 @@
    "fold_b_ap7": 0.4216965118330313,
    "parity": "pending",
    "status": "done",
-   "in_gate_json": true
+   "in_gate_json": true,
+   "deviation": null
   },
   {
    "run": "X1_s29",
@@ -59,18 +61,20 @@
    "fold_b_ap7": 0.40337468646963937,
    "parity": "pending",
    "status": "done",
-   "in_gate_json": false
+   "in_gate_json": true,
+   "deviation": "the first training attempt was stopped by a transient 'CUDA error: unknown error' at 2026-11-17T19:55Z; the run was rerun from last.pt on 2026-11-18T04:03Z. The state files of the failed attempt are kept as *.failed_cuda_20261118. The reported numbers come from the rerun (train_meta.json 'train_wall_s_this_session' covers the rerun session only)."
   },
   {
    "run": "X1_s43",
    "family": "X1",
    "seed": 43,
-   "bdd_val_mAP50_pt": null,
-   "bdd_val_mAP50_tflite": null,
-   "fold_b_ap7": null,
+   "bdd_val_mAP50_pt": 0.5776915706278443,
+   "bdd_val_mAP50_tflite": 0.5763745083424564,
+   "fold_b_ap7": 0.4170698093227051,
    "parity": "pending",
-   "status": "pending",
-   "in_gate_json": false
+   "status": "done",
+   "in_gate_json": true,
+   "deviation": null
   },
   {
    "run": "X2_s17",
@@ -81,7 +85,8 @@
    "fold_b_ap7": 0.3049547041068662,
    "parity": "pending",
    "status": "done",
-   "in_gate_json": true
+   "in_gate_json": true,
+   "deviation": null
   },
   {
    "run": "X2_s29",
@@ -92,7 +97,8 @@
    "fold_b_ap7": null,
    "parity": "pending",
    "status": "not run (X2 stop rule)",
-   "in_gate_json": false
+   "in_gate_json": false,
+   "deviation": null
   },
   {
    "run": "X2_s43",
@@ -103,7 +109,14 @@
    "fold_b_ap7": null,
    "parity": "pending",
    "status": "not run (X2 stop rule)",
-   "in_gate_json": false
+   "in_gate_json": false,
+   "deviation": null
+  }
+ ],
+ "deviations": [
+  {
+   "run": "X1_s29",
+   "text": "the first training attempt was stopped by a transient 'CUDA error: unknown error' at 2026-11-17T19:55Z; the run was rerun from last.pt on 2026-11-18T04:03Z. The state files of the failed attempt are kept as *.failed_cuda_20261118. The reported numbers come from the rerun (train_meta.json 'train_wall_s_this_session' covers the rerun session only)."
   }
  ],
  "families": {
@@ -115,57 +128,60 @@
    ],
    "seeds_done": [
     "D-d",
-    "X1_s29"
+    "X1_s29",
+    "X1_s43"
    ],
-   "n_done": 2,
+   "n_done": 3,
    "n_total": 3,
-   "complete": false,
+   "complete": true,
    "stopped": false,
    "bdd_pt": {
-    "n": 2,
-    "mean": 0.5807566745152049,
-    "std": 0.002656803893055246
+    "n": 3,
+    "mean": 0.579734973219418,
+    "std": 0.002580876610090946
    },
    "bdd_tflite": {
-    "n": 2,
-    "mean": 0.5782895411609605,
-    "std": 0.0007590467520987816
+    "n": 3,
+    "mean": 0.5776511968881258,
+    "std": 0.0012290346691279652
    },
    "ap7": {
-    "n": 2,
-    "mean": 0.4125355991513353,
-    "std": 0.012955486958170122
+    "n": 3,
+    "mean": 0.41404700254179194,
+    "std": 0.009527609447689859
    },
    "keep_bdd": {
-    "value": 0.5826353185642671,
+    "value": 0.579734973219418,
     "threshold": 0.5673,
     "meets_threshold": true,
-    "gate_pass": false,
-    "verdict": "PENDING (1/3 seeds)"
+    "gate_pass": true,
+    "verdict": "PASS"
    },
    "a73_gain": {
-    "ap7_mean": 0.4216965118330313,
+    "ap7_mean": 0.4140470025417919,
     "d_b": 0.34794719465131074,
-    "diff": 0.07374931718172056,
+    "diff": 0.06609980789048114,
     "ci95": [
-     0.058616742685913784,
-     0.09951169604405694
+     0.0505974338508377,
+     0.09114297183298245
     ],
     "threshold": 0.03,
     "ci_above_zero": true,
     "meets_threshold": true,
-    "gate_pass": false,
+    "gate_pass": true,
     "n_frames": 299,
     "n_groups": 12,
     "draws": 2000,
     "seed": 17,
     "group_by": "session",
-    "verdict": "PENDING (1/3 seeds)"
+    "verdict": "PASS"
    },
    "gate_json_runs": [
-    "D-d"
+    "D-d",
+    "X1_s29",
+    "X1_s43"
    ],
-   "gate_json_in_sync": false
+   "gate_json_in_sync": true
   },
   "X2": {
    "runs": [
@@ -230,11 +246,11 @@
  "gates": {
   "keep_bdd": {
    "X1": {
-    "value": 0.5826353185642671,
+    "value": 0.579734973219418,
     "threshold": 0.5673,
     "meets_threshold": true,
-    "gate_pass": false,
-    "verdict": "PENDING (1/3 seeds)"
+    "gate_pass": true,
+    "verdict": "PASS"
    },
    "X2": {
     "value": 0.5818979414230955,
@@ -246,23 +262,23 @@
   },
   "a73_gain": {
    "X1": {
-    "ap7_mean": 0.4216965118330313,
+    "ap7_mean": 0.4140470025417919,
     "d_b": 0.34794719465131074,
-    "diff": 0.07374931718172056,
+    "diff": 0.06609980789048114,
     "ci95": [
-     0.058616742685913784,
-     0.09951169604405694
+     0.0505974338508377,
+     0.09114297183298245
     ],
     "threshold": 0.03,
     "ci_above_zero": true,
     "meets_threshold": true,
-    "gate_pass": false,
+    "gate_pass": true,
     "n_frames": 299,
     "n_groups": 12,
     "draws": 2000,
     "seed": 17,
     "group_by": "session",
-    "verdict": "PENDING (1/3 seeds)"
+    "verdict": "PASS"
    },
    "X2": {
     "ap7_mean": 0.3049547041068662,
@@ -292,33 +308,28 @@
    "verdict": "not evaluated (X2 stopped after 1/3 seeds)"
   },
   "parity": {
-   "verdict": "PENDING (no winner yet; measured on the winning detector, not in gate.json)"
+   "verdict": "PENDING (device test not reported)"
   },
   "phone": {
-   "verdict": "PENDING (no winner yet; measured on the winning detector, not in gate.json)"
+   "verdict": "PENDING (F15 not reported)"
   }
  },
  "winner": {
-  "value": "pending",
-  "decided": false,
-  "state": "X1 2/3 seeds, pending; X2 1/3 seeds, stopped"
+  "value": "X1",
+  "decided": true,
+  "state": "X1 3/3 seeds, complete; X2 1/3 seeds, stopped"
  },
  "leakage": "fold A includes session 20261004_130656, the session of the FPS clip a73_130656_20min: phone runs of an A73-trained detector on that clip measure speed only, not accuracy or fidelity",
- "next_step": "Finish the pending runs (X1_s43), run `a73_adapt.py gate`, then regenerate this report. Only after a winner exists run the F15 phone runs (F13 with the winning detector), for speed only because session 20261004_130656 is in fold A.",
- "pending_runs": [
-  "X1_s43"
- ],
+ "next_step": "F15 phone runs (F13 with the X1 detector: T10, L3, det_rate >= 5 on 3 runs), for speed only. Session 20261004_130656 is in fold A, so those runs say nothing about accuracy; accuracy claims stay with fold B AP7.",
+ "pending_runs": [],
  "not_run_runs": [
   "X2_s29",
   "X2_s43"
  ],
  "notes": [
-  "X1 keep_bdd meets its threshold on the 2 seed(s) so far, but gate.json sets pass=false because the registered gate is on the mean over 3 seeds; the verdict stays pending.",
-  "X1 a73_gain meets its threshold on the 2 seed(s) so far, but gate.json sets pass=false because the registered gate is on the mean over 3 seeds; the verdict stays pending.",
   "X2 keep_bdd meets its threshold on the 1 seed(s) so far, but gate.json sets pass=false because the registered gate is on the mean over 3 seeds; the family was stopped early, so this gate is not completed.",
-  "The bootstrap CI resamples the 12 fold B session groups only; it does not include training-seed variance. With one seed per family it is weak evidence (protocol: \"1 seed = weak\")."
+  "The bootstrap CI resamples the 12 fold B session groups only; it does not include training-seed variance. X2 rests on a single seed, which is weak evidence (protocol: \"1 seed = weak\").",
+  "X1_s29 deviation: the first training attempt was stopped by a transient 'CUDA error: unknown error' at 2026-11-17T19:55Z; the run was rerun from last.pt on 2026-11-18T04:03Z. The state files of the failed attempt are kept as *.failed_cuda_20261118. The reported numbers come from the rerun (train_meta.json 'train_wall_s_this_session' covers the rerun session only)."
  ],
- "warnings": [
-  "X1: runs with results ['D-d', 'X1_s29'] differ from gate.json 'have' ['D-d']; re-run `a73_adapt.py gate`"
- ]
+ "warnings": []
 }

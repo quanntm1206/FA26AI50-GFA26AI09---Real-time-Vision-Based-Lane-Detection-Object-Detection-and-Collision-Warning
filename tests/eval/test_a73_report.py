@@ -312,3 +312,51 @@ def test_render_png_writes_a_file(tmp_path):
         R.render_png(summary(g), p)
         assert p.is_file() and p.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
         p.unlink()
+
+
+
+# ---------------------------------------------------------------- X1 complete, X2 stopped (state after X1_s29 / X1_s43 finished)
+def gate_x1_done_x2_stopped():
+    """X1 has 3/3 seeds and passes; X2 stopped after X2_s17 (below D-b + 0.03). gate.json winner X1."""
+    bdd = {"D-b": 0.58, "D-d": 0.60, "X1_s29": 0.58, "X1_s43": 0.62, "X2_s17": 0.59}
+    ap7 = {"D-b": D_B, "D-d": 0.40, "X1_s29": 0.44, "X1_s43": 0.42, "X2_s17": 0.30}
+    x1 = fam_block(R.FAMILIES["X1"], R.FAMILIES["X1"], bdd, ap7, 0.07, [0.05, 0.09], True, True)
+    x2 = fam_block(R.FAMILIES["X2"], ["X2_s17"], bdd, ap7, -0.05, [-0.07, 0.04], True, False)
+    return {"schema": "a73_adapt_gate_v1", "families": {"X1": x1, "X2": x2}, "X2_vs_X1": None, "X1_pass": True, "X2_pass": False,
+            "winner": "X1", "pass": True, "ap7": ap7, "bdd_val_7class_mAP50_pt": bdd,
+            "tflite_mAP50": {r: {r + "_x.tflite": v - 0.01} for r, v in bdd.items()},
+            "x2_stop": {"rule": "r", "reason": "x", "continue": False}}
+
+
+def test_x1_done_x2_stopped_winner_and_gates():
+    s = summary(gate_x1_done_x2_stopped())
+    assert s["winner"] == {"value": "X1", "decided": True, "state": "X1 3/3 seeds, complete; X2 1/3 seeds, stopped"}
+    assert s["pending_runs"] == [] and s["not_run_runs"] == ["X2_s29", "X2_s43"]
+    x1, x2 = s["families"]["X1"], s["families"]["X2"]
+    assert x1["bdd_pt"]["mean"] == pytest.approx(0.60) and x1["bdd_pt"]["std"] == pytest.approx(0.02) and x1["ap7"]["std"] == pytest.approx(0.02)
+    assert x1["keep_bdd"]["verdict"] == "PASS" and x1["a73_gain"]["verdict"] == "PASS" and x1["gate_json_in_sync"] is True
+    assert x2["a73_gain"]["verdict"] == "FAIL (stopped early; 1/3 seeds run)" and s["gates"]["X2_vs_X1"]["verdict"].startswith("not evaluated")
+    assert s["gates"]["parity"]["verdict"] == "PENDING (device test not reported)"
+    assert s["next_step"].startswith("F15 phone runs (F13 with the X1 detector")
+    assert s["warnings"] == []
+    assert not any("sets pass=false" in n and n.startswith("X1") for n in s["notes"])
+    assert any("X2 rests on a single seed" in n for n in s["notes"])
+    md = R.render_md(s)
+    assert "**Winner: X1.** X1 3/3 seeds, complete; X2 1/3 seeds, stopped." in md
+    assert "| X1 | 3/3 (D-d, X1_s29, X1_s43) | 0.6000 ± 0.0200 (n=3) | 0.5900 ± 0.0200 (n=3) | 0.4200 ± 0.0200 (n=3) |" in md
+    assert "| X1 | 3/3 | 0.4200 | 0.3500 | +0.0700 | [+0.0500, +0.0900] | 2000 | 4 | 10 |" in md
+    assert "| a73_gain | X1 | +0.0700, CI [+0.0500, +0.0900] | >= +0.0300 and CI above 0 | yes | PASS |" in md
+    assert "gate.json overall: pass = true, winner = X1." in md
+
+
+def test_x1_s29_cuda_restart_deviation_is_reported():
+    s = summary(gate_x1_done_x2_stopped())
+    row = {r["run"]: r for r in s["runs"]}
+    assert row["X1_s29"]["deviation"] and row["X1_s43"]["deviation"] is None and row["D-d"]["deviation"] is None
+    assert [d["run"] for d in s["deviations"]] == ["X1_s29"]
+    t = s["deviations"][0]["text"]
+    for part in ("CUDA error: unknown error", "2026-11-17T19:55Z", "last.pt", "2026-11-18T04:03Z", "*.failed_cuda_20261118"):
+        assert part in t
+    md = R.render_md(s)
+    assert "## Deviations" in md and "- **X1_s29**: the first training attempt was stopped by a transient 'CUDA error: unknown error'" in md
+    json.dumps(s)
