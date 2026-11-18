@@ -416,5 +416,34 @@
   "attribution": "descriptive, no gate: lost-ego-lane rate and far-end jump > 40 px (scripts/phone/lane_stability.py) for F12L -> F12S (smoother) and F12S -> F13 (speed spacing)",
   "scorer": "unchanged: score_g3_frame.py --crop-top-frac 0.17 (run.json has no lane_crop_top), CLRNet-R18 onnx on the PC, same ref cache",
   "not_in_this_amendment": "thermal policy changes for T15 (next round)"
+ },
+ "amendment_4": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any amendment-4 offline replay or phone run (user request 2026-11-19: lanes drawn jagged on ego + adjacent lanes, lanes lag behind boxes, boxes flicker)",
+  "baseline": "F15 = F13 + detector X1 (D-d, det_variant 544x960_fp16_dd; a73_adapt_v1 winner, parity re-run docs/reports/app/group_d_v1_r2.json pass, phone gate docs/reports/object/a73_adapt_v1_phone_f15.md)",
+  "candidates": {
+   "L1": "curve-first lanes: keep the LaneCleaner quadratic x(y) and sample it for HUD and ego (no raw polyline); targets J1",
+   "L2": "lane_smooth v3: per-slot identity (ego-L, ego-R, adj-L, adj-R by x at y_ref), filter on quadratic coefficients with gating, shrink rate-limited like growth, held lane dropped when a matched replacement exists; targets J2/J3",
+   "L3": "one lane source: lead/ego use the same interpolated lanes as the HUD; lane spacing N capped at 4; targets lag",
+   "B1": "HUD box smoothing: draw tracker boxes with a display-only filter and predicted boxes up to 3 frames; warnings/TTC unchanged; targets B1/B2"
+  },
+  "offline": "PC replay (scripts/phone/lane_replay.py) of the student on clip a73_130656_20min.mp4, minutes 5-20, Python mirror of LaneCleaner + LaneSmoother v2 + LaneInterpolator checked against Kotlin fixtures (tol 0.5 px); the mirror v2 must reproduce F15 lane_stability numbers within 10 % before candidates are scored. Each candidate is scored alone vs v2, then the combination of the passing ones",
+  "metrics": {
+   "J1": "jaggedness: median over lanes and results of |second difference of x over consecutive rows| (px, 1640-wide image)",
+   "J2": "far-end jump > 40 px rate, left / right (scripts/phone/lane_stability.py, unchanged)",
+   "J3": "p90 frame-to-frame |dx| of the ego boundaries at y = 0.85 H (px)",
+   "G3_frame": "agree vs CLRNet-R18 on the same frames (score_g3_frame.py --crop-top-frac 0.17, unchanged)",
+   "B1": "track breaks per minute and p90 HUD box-centre jitter (px) from tracks.csv",
+   "B2": "lead switches per minute (tracks.csv is_lead)"
+  },
+  "gates": {
+   "offline": "a candidate (or the combination) passes when G3_frame agree >= agree(v2 mirror) - 0.03 and J1 and J2 (mean of left/right) each improve by >= 30 % relative vs the v2 mirror; B1 passes when B1 track breaks and B2 do not get worse and box-centre jitter improves >= 30 %",
+   "phone": "F16 = F15 + the offline winner combination, 3 runs on battery counterbalanced with an F15 control (2 variants x 3 rounds, round 2 reversed): T10 warn_rate >= 10, L3 3/3, det_rate >= 5, G5 htp; G3_frame agree(F16) >= agree(F15) - 0.03; J2(F16) <= 0.7 J2(F15)",
+   "never_relaxed": true
+  },
+  "decision_rule": "F16 becomes the app default only if it passes every phone gate; the default change is its own commit quoting this amendment; v2 stays behind lane_smooth=v2. If no candidate passes, the default stays F15 and the negative result is reported",
+  "detector_default": "D-d (544x960_fp16_dd) becomes the detector default with the F16 decision commit (a73_adapt_v1 passed keep_bdd, a73_gain, parity, phone); 544x960_fp16 stays selectable",
+  "leakage": "clip session 20261004_130656 is in D-d fold A: phone runs are speed/stability only, accuracy claims stay with fold B AP7 and CLRNet agreement",
+  "sources": "method log docs/reports/app/lane_stability_methods.md (McCall & Trivedi 2006 doi:10.1109/tits.2006.869595; Casiez et al. CHI 2012 doi:10.1145/2207676.2208639; Bewley et al. ICIP 2016 doi:10.1109/ICIP.2016.7533003; Qin et al. TPAMI doi:10.1109/TPAMI.2022.3182097; Crossref provenance pass 2026-11-19)"
  }
 }
