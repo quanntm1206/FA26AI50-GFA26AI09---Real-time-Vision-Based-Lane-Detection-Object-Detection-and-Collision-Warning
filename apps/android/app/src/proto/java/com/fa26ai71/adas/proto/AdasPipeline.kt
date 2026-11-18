@@ -111,6 +111,10 @@ class AdasPipeline(
     @Volatile private var studentLaneSmoother = com.fa26ai71.adas.marking.LaneSmoother()
     /** amendment 2 (lane_smooth=v2): LaneSmoother hold + length smoothing, and HUD-only interpolation between lane results */
     @Volatile private var laneSmoothV2 = false
+    /** amendment 4: lane_smooth=v3 (LaneSmootherV3 on the cleaner's curves, per-slot Kalman) and lane_curve=on (v1/v2 get the sampled curve) */
+    @Volatile private var laneSmoothMode = "v1"
+    @Volatile private var laneCurveOn = false
+    private val studentLaneSmootherV3 = com.fa26ai71.adas.marking.LaneSmootherV3()
     private val hudInterp = com.fa26ai71.adas.marking.LaneInterpolator()
     private var laneProduceCount = 0L
     private var lastMarking: MarkingFrame? = null
@@ -138,13 +142,24 @@ class AdasPipeline(
 
     fun setAdverse(v: Boolean) { adverse = v }
     /** lane_smooth: true = v2 (hold 400 ms, length grows at 0.3 per result, HUD interpolation), false = v1 */
-    fun setLaneSmooth(v2: Boolean) {
-        laneSmoothV2 = v2
-        studentLaneSmoother = if (v2) {
+    fun setLaneSmooth(v2: Boolean): Unit = setLaneSmooth(if (v2) "v2" else "v1", false)
+
+    /**
+     * lane_smooth [mode] v1 | v2 | v3 and lane_curve [curve] (amendment 4). v3: cleaner curves -> LaneSmootherV3, output = sampled curves,
+     * HUD interpolation as v2. curve on with v1 / v2: the sampled cleaner curve replaces the cleaned points before the LaneSmoother.
+     * v1 / v2 with curve off are the code of amendments 1d / 2, unchanged.
+     */
+    fun setLaneSmooth(mode: String, curve: Boolean) {
+        require(mode == "v1" || mode == "v2" || mode == "v3") { "lane_smooth $mode" }
+        laneSmoothMode = mode
+        laneCurveOn = curve
+        laneSmoothV2 = mode != "v1"
+        studentLaneSmoother = if (mode == "v2") {
             com.fa26ai71.adas.marking.LaneSmoother(holdMs = 400L, growRate = 0.3f)
         } else {
             com.fa26ai71.adas.marking.LaneSmoother()
         }
+        studentLaneSmootherV3.reset()
         hudInterp.reset()
     }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
@@ -478,9 +493,22 @@ class AdasPipeline(
         if (activeLaneModel == "UFLDv2s") {
             // amendment 1d: robust smooth fit per lane (drops the bars onto the next line), then smooth frame to frame;
             // lanes are image pixels = crop origin + CULane 1640x590 scaled to the crop
-            lanes = com.fa26ai71.adas.marking.LaneCleaner.cleanImage(lanes, rect.width() / 1640.0, rect.height() / 590.0,
-                rect.left.toDouble(), rect.top.toDouble())
-            lanes = studentLaneSmoother.smooth(lanes, tMs)
+            val sx = rect.width() / 1640.0
+            val sy = rect.height() / 590.0
+            if (laneSmoothMode == "v3") {
+                // amendment 4 (L2): the cleaner's curves are tracked per slot; output = the filtered curves sampled every 10 px
+                val curves = com.fa26ai71.adas.marking.LaneCleaner.cleanImageCurves(lanes, sx, sy, rect.left.toDouble(), rect.top.toDouble())
+                lanes = studentLaneSmootherV3.smooth(curves, tMs, bitmap.width.toFloat(), rect.top.toFloat(), rect.height().toFloat())
+            } else {
+                lanes = if (laneCurveOn) {
+                    // amendment 4 (L1): the cleaner's quadratic sampled every 10 px instead of the cleaned points
+                    com.fa26ai71.adas.marking.LaneCleaner.cleanImageCurves(lanes, sx, sy, rect.left.toDouble(), rect.top.toDouble())
+                        .map { it.sample() }
+                } else {
+                    com.fa26ai71.adas.marking.LaneCleaner.cleanImage(lanes, sx, sy, rect.left.toDouble(), rect.top.toDouble())
+                }
+                lanes = studentLaneSmoother.smooth(lanes, tMs)
+            }
         }
         val laneMs = (System.nanoTime() - lt0) / 1e6
         clrnetRuntime?.takeIf { activeLaneModel == "CLRNet" || activeLaneModel == "UFLDv2s" }?.let {
@@ -559,6 +587,7 @@ class AdasPipeline(
         rangeHist.clear()
         lastLanes = emptyList()
         studentLaneSmoother.reset()
+        studentLaneSmootherV3.reset()
         hudInterp.reset()
         simActive = false
         simSpeedMps = null

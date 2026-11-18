@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** app_fps_protocol_v1 amendment 2: lane_smooth=v1|v2. */
+/** app_fps_protocol_v1 amendment 2 / 4: lane_smooth=v1|v2|v3, lane_curve=off|on. */
 class FpsConfigLaneSmoothTest {
     @Test
     fun defaultIsV1() {
@@ -17,10 +17,30 @@ class FpsConfigLaneSmoothTest {
         assertEquals("v2", FpsConfig.fromExtras(mapOf("lane_smooth" to "v2")).laneSmooth)
     }
 
+    @Test
+    fun v3IsParsed() {
+        val c = FpsConfig.fromExtras(mapOf("lane_smooth" to "v3"))
+        assertEquals("v3", c.laneSmooth)
+        assertEquals(true, c.laneLog)
+        assertEquals(true, c.hudInterpolation)
+        assertEquals("v3", c.toJson().getString("lane_smooth"))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun unknownValueThrows() {
-        FpsConfig.fromExtras(mapOf("lane_smooth" to "v3"))
+        FpsConfig.fromExtras(mapOf("lane_smooth" to "v4"))
     }
+
+    @Test
+    fun laneCurveDefaultsOffAndParses() {
+        assertEquals("off", FpsConfig.fromExtras(emptyMap()).laneCurve)
+        assertEquals("on", FpsConfig.fromExtras(mapOf("lane_curve" to "on")).laneCurve)
+        assertEquals("on", FpsConfig.fromExtras(mapOf("lane_curve" to "on")).toJson().getString("lane_curve"))
+        assertTrue(FpsConfig.KEYS.contains("lane_curve"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneCurveRejectsUnknown() { FpsConfig.fromExtras(mapOf("lane_curve" to "yes")) }
 
     @Test
     fun toJsonHasLaneSmooth() {

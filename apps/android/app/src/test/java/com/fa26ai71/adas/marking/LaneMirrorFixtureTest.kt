@@ -8,7 +8,8 @@ import org.junit.Test
 
 /**
  * Shared fixtures of the Python mirrors (scripts/phone/lane_mirror.py, checked by tests/phone/test_lane_mirror.py) against the
- * Kotlin classes UfldV2Decoder, LaneSmoother and LaneInterpolator: same input, same output within the fixture tolerance (0.5 px).
+ * Kotlin classes UfldV2Decoder, LaneSmoother and LaneInterpolator, and (amendment 4) LaneCurve and LaneSmootherV3: same input, same output
+ * within the fixture tolerance (0.5 px).
  * Fixture file: src/test/resources/lane_mirror_fixtures_v1.json (format described in its "note").
  */
 class LaneMirrorFixtureTest {
@@ -88,6 +89,66 @@ class LaneMirrorFixtureTest {
                 assertLanes("$name step $i", expected.getJSONArray(i), out)
             }
         }
+    }
+
+    @Test
+    fun curveMatchesFixtures() {
+        val cases = fx.getJSONArray("curve")
+        assertTrue(cases.length() >= 3)
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val name = case.getString("name")
+            var curve = curveOf(case)
+            if (case.has("to_image")) {
+                val m = case.getJSONObject("to_image")
+                curve = curve.toImage(m.getDouble("sx"), m.getDouble("sy"), m.getDouble("x0"), m.getDouble("y0"))
+            }
+            val xs = case.getJSONArray("x_at")
+            for (i in 0 until xs.length()) {
+                val q = xs.getJSONArray(i)
+                assertEquals("$name: x(${q.getDouble(0)})", q.getDouble(1), curve.x(q.getDouble(0)), tol)
+            }
+            assertLanes(name, JSONArray().put(case.getJSONArray("expected")), listOf(curve.sample(case.getDouble("step_px").toFloat())))
+        }
+    }
+
+    @Test
+    fun smootherV3MatchesFixtures() {
+        val cases = fx.getJSONArray("smoother_v3")
+        assertTrue(cases.length() >= 8)
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val name = case.getString("name")
+            val p = case.getJSONObject("params")
+            val s = LaneSmootherV3(
+                holdMs = p.getLong("hold_ms"),
+                growRate = p.getDouble("grow_rate").toFloat(),
+                shrinkRate = p.getDouble("shrink_rate").toFloat(),
+                gatePx = p.getDouble("gate_px").toFloat(),
+                yRefFrac = p.getDouble("y_ref_frac").toFloat(),
+            )
+            val ctx = case.getJSONObject("context")
+            val steps = case.getJSONArray("steps")
+            val expected = case.getJSONArray("expected")
+            assertEquals("$name: steps vs expected", steps.length(), expected.length())
+            for (i in 0 until steps.length()) {
+                val st = steps.getJSONObject(i)
+                val cs = st.getJSONArray("curves")
+                val curves = (0 until cs.length()).map { curveOf(cs.getJSONObject(it)) }
+                val out = s.smooth(
+                    curves, st.getLong("t_ms"), ctx.getDouble("image_w").toFloat(), ctx.getDouble("crop_top").toFloat(),
+                    ctx.getDouble("crop_h").toFloat(),
+                )
+                assertLanes("$name step $i", expected.getJSONArray(i), out)
+            }
+        }
+    }
+
+    /** {"c": [c0, c1, c2], "y": [y_min, y_max]} */
+    private fun curveOf(o: JSONObject): LaneCurve {
+        val c = o.getJSONArray("c")
+        val y = o.getJSONArray("y")
+        return LaneCurve(c.getDouble(0), c.getDouble(1), c.getDouble(2), y.getDouble(0), y.getDouble(1))
     }
 
     @Test

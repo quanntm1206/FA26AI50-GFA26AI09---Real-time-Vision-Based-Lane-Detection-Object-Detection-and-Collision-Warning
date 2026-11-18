@@ -13,17 +13,27 @@ data class FpsConfig(
     val gpuBackend: String = "auto",
     val laneEvery: Int = 0,
     val laneSmooth: String = "v1",
-    /** lane_log (amendment 2): write lanes.csv (one row per lane result) for the per-frame G3; always on with lane_smooth=v2 */
+    /** lane_log (amendment 2): write lanes.csv (one row per lane result) for the per-frame G3; always on with lane_smooth=v2 / v3 */
     val laneLog: Boolean = false,
+    /** lane_curve (amendment 4, L1): off = lane points as the cleaner outputs them; on = the cleaner's fitted curve sampled every 10 px */
+    val laneCurve: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
-        .put("lane_smooth", laneSmooth).put("lane_log", if (laneLog) "on" else "off")
+        .put("lane_smooth", laneSmooth).put("lane_log", if (laneLog) "on" else "off").put("lane_curve", laneCurve)
+
+    /** lane_smooth v2 and v3 draw the HUD lanes interpolated between lane results (AdasPipeline.hudLanes); v1 draws the lanes as they are. */
+    val hudInterpolation: Boolean get() = laneSmooth == "v2" || laneSmooth == "v3"
 
     companion object {
         val BACKENDS = setOf("auto", "opencl", "gl")
-        /** lane_smooth (amendment 2): v1 = LaneSmoother as in amendment 1d, v2 = hold + length smoothing + HUD interpolation */
-        val LANE_SMOOTH = setOf("v1", "v2")
+        /**
+         * lane_smooth: v1 = LaneSmoother as in amendment 1d, v2 = hold + length smoothing + HUD interpolation (amendment 2),
+         * v3 = per-slot Kalman filter on the cleaner's lane curves (amendment 4, L2)
+         */
+        val LANE_SMOOTH = setOf("v1", "v2", "v3")
+        /** lane_curve (amendment 4, L1): off | on */
+        val LANE_CURVE = setOf("off", "on")
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
@@ -43,9 +53,11 @@ data class FpsConfig(
             require(smooth in LANE_SMOOTH) { "lane_smooth $smooth" }
             val log = str("lane_log") ?: "off"
             require(log == "on" || log == "off") { "lane_log $log" }
-            return FpsConfig(sched, every, backend, lane, smooth, log == "on" || smooth == "v2")
+            val curve = str("lane_curve") ?: "off"
+            require(curve in LANE_CURVE) { "lane_curve $curve" }
+            return FpsConfig(sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve)
         }
 
-        val KEYS = listOf("det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log")
+        val KEYS = listOf("det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log", "lane_curve")
     }
 }

@@ -18,11 +18,17 @@ Metrics (decision lanes unless noted; lanes in bitmap pixels):
 Timing: a lane result is smoothed and pushed to the interpolator at its lanes.csv video_ms (the source frame time), a frame sees every
 result with video_ms <= its own. The phone pushes at the frame that consumed the result (a few tens of ms later): not modelled.
 
+Variants (simulate --variant): v2 = the app as in F15 (cleaner -> LaneSmoother v2); L1 = v2 with curve output (lane_curve=on: the cleaner's
+quadratic sampled every 10 px); L2 = lane_smooth=v3 (LaneSmootherV3 on the cleaner's curves); L1L2 = lane_smooth=v3 lane_curve=on (same
+output as L2, see L1L2Variant).
+
   D:/FA26AI71_lane_phone/venv/Scripts/python.exe scripts/phone/lane_replay.py infer --run E:/adastest_data/runs/P/F15_r1 \
       --clip D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4 \
       --onnx E:/adastest_data/models/student_qdq/ufldv2s800_student_qdq_u16_pc.onnx --out D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json
   python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
       --variant v2 --out D:/FA26AI71_d4/out/lane_a4/sim_v2
+  python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
+      --variant L2 --out D:/FA26AI71_d4/out/lane_a4/sim_L2
   python scripts/phone/lane_replay.py compare-phone --sim D:/FA26AI71_d4/out/lane_a4/sim_v2 --run E:/adastest_data/runs/P/F15_r1
 
 Outputs are JSON (indent 1) with a "params" block; stdout gets one JSON summary line per command (progress goes to stderr).
@@ -251,7 +257,44 @@ class V2Variant:
         return self.interp.at(t_ms)
 
 
-VARIANTS = {"v2": V2Variant}   # K21 / K22 register their variants here (name -> zero-argument factory)
+class L1Variant(V2Variant):
+    """L1 (amendment 4) = lane_smooth=v2 + lane_curve=on: the cleaner's final quadratic of every lane (LaneCleaner.cleanImageCurves)
+    sampled every 10 px from its near end to its far end replaces the cleaned points (no raw-point jaggedness), then LaneSmoother v2 and
+    the interpolator as in v2. LaneSmoother matches lanes on shared rounded rows, so samples on different y grids match less often than
+    cleaned points on the student's fixed row anchors: that effect is part of what this variant measures."""
+
+    def on_result(self, raw_lanes, t_ms: int, crop: Crop):
+        curves = LM.clean_image_curves(raw_lanes, crop.width / LM.ORI_W, crop.height / LM.ORI_H, float(crop.left), float(crop.top))
+        lanes = self.smoother.smooth([c.sample() for c in curves], t_ms)
+        self.interp.push(lanes, t_ms)
+        return lanes
+
+
+class L2Variant:
+    """L2 (amendment 4) = lane_smooth=v3: LaneSmootherV3 (per-slot Kalman filter on the cleaner's curve coefficients, gating, rate-limited
+    length, hold 400 ms) in place of LaneSmoother; its output is the filtered curves sampled every 10 px; the interpolator is pushed
+    with them as in v2 (HUD interpolation stays on for v3)."""
+
+    def __init__(self):
+        self.smoother = LM.LaneSmootherV3Mirror()
+        self.interp = LM.LaneInterpolatorMirror()
+
+    def on_result(self, raw_lanes, t_ms: int, crop: Crop):
+        curves = LM.clean_image_curves(raw_lanes, crop.width / LM.ORI_W, crop.height / LM.ORI_H, float(crop.left), float(crop.top))
+        lanes = self.smoother.smooth(curves, t_ms, float(crop.img_w), float(crop.top), float(crop.height))
+        self.interp.push(lanes, t_ms)
+        return lanes
+
+    def hud_at(self, t_ms: int):
+        return self.interp.at(t_ms)
+
+
+class L1L2Variant(L2Variant):
+    """L1L2 = lane_smooth=v3 + lane_curve=on. v3 always filters and draws the sampled curves, so the output equals L2's; the name is the
+    registered combination of the two candidates (app extras lane_smooth=v3 lane_curve=on)."""
+
+
+VARIANTS = {"v2": V2Variant, "L1": L1Variant, "L2": L2Variant, "L1L2": L1L2Variant}   # name -> zero-argument factory
 
 
 # ---------------------------------------------------------------- infer

@@ -1,6 +1,7 @@
 """Python mirrors of the app lane path after the model (app_fps_protocol_v1 amendments 1d, 2 and 4): UfldV2Decoder.kt, the cleanImage
-wrapper of LaneCleaner.kt (the cleaner itself is scripts/phone/lane_clean.py), LaneSmoother.kt and LaneInterpolator.kt, with the same
-constants, rounding rules (Kotlin Float.roundToInt = floor(v + 0.5)) and order of operations. numpy only; no cv2 / onnxruntime.
+wrapper of LaneCleaner.kt (the cleaner itself is scripts/phone/lane_clean.py), LaneSmoother.kt and LaneInterpolator.kt, and (amendment 4)
+LaneCurve.kt + LaneCleaner.cleanImageCurves (LaneCurveMirror, clean_image_curves) and LaneSmootherV3.kt (LaneSmootherV3Mirror), with the
+same constants, rounding rules (Kotlin Float.roundToInt = floor(v + 0.5)) and order of operations. numpy only; no cv2 / onnxruntime.
 
 Points are (x, y) tuples, a lane is a list of points, a result is a list of lanes. Coordinates are those the Kotlin class sees:
 decoder output = CULane 1640x590 pixels (bottom -> top), cleaner / smoother / interpolator = image (bitmap) pixels.
@@ -18,6 +19,7 @@ import argparse
 import json
 import math
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -275,6 +277,187 @@ class LaneInterpolatorMirror:
         return out
 
 
+# ---------------------------------------------------------------- LaneCurve (amendment 4, L1)
+
+_GRID_EPS = 1e-9
+_END_EPS = 1e-6
+
+
+@dataclass(frozen=True)
+class LaneCurveMirror:
+    """LaneCurve.kt: x(y) = c0 + c1 t + c2 t^2, t = (y - YC) / YS (YC, YS of lane_clean = LaneCleaner), valid for y in [y_min, y_max]."""
+
+    c0: float
+    c1: float
+    c2: float
+    y_min: float
+    y_max: float
+
+    YC = lane_clean.YC
+    YS = lane_clean.YS
+
+    def x(self, y: float) -> float:
+        t = (y - self.YC) / self.YS
+        return self.c0 + self.c1 * t + self.c2 * t * t
+
+    def sample(self, step_px: float = 10.0) -> list[tuple[float, float]]:
+        """Points (x, y) every step_px of y from y_max up to y_min (Float-rounded like Kotlin); y_min itself last when it is not on the
+        grid; one point when y_max == y_min, none when y_max < y_min."""
+        if step_px <= 0:
+            raise ValueError(f"step_px {step_px}")
+        if self.y_max < self.y_min:
+            return []
+        n = math.floor((self.y_max - self.y_min) / step_px + _GRID_EPS) + 1
+        out = []
+        for k in range(n):
+            y = self.y_max - k * step_px
+            out.append((_f32(self.x(y)), _f32(y)))
+        if self.y_max - (n - 1) * step_px - self.y_min > _END_EPS:
+            out.append((_f32(self.x(self.y_min)), _f32(self.y_min)))
+        return out
+
+    def to_image(self, sx: float, sy: float, x0: float = 0.0, y0: float = 0.0) -> "LaneCurveMirror":
+        """LaneCurve.toImage: the curve after x' = x sx + x0, y' = y sy + y0, exact coefficients in the (YC, YS) parametrisation of y'."""
+        if sx <= 0 or sy <= 0:
+            raise ValueError(f"scale {sx}, {sy}")
+        b = 1.0 / sy
+        a = (self.YC * (1.0 - sy) - y0) / (sy * self.YS)
+        return LaneCurveMirror(
+            x0 + sx * (self.c0 + self.c1 * a + self.c2 * a * a),
+            sx * (self.c1 * b + 2.0 * self.c2 * a * b),
+            sx * self.c2 * b * b,
+            self.y_min * sy + y0,
+            self.y_max * sy + y0,
+        )
+
+    @classmethod
+    def from_points(cls, points) -> "LaneCurveMirror":
+        """Curve of a lane the cleaner output (points on its final quadratic): the same least-squares fit on those points gives the
+        coefficients back (same rows -> same line / quadratic decision), y range = smallest / largest y of the points."""
+        pts = [(float(x), float(y)) for x, y in points]
+        if len(pts) < 2:
+            raise ValueError("a curve needs at least 2 points")
+        c = lane_clean._fit(pts)
+        ys = [p[1] for p in pts]
+        return cls(c[0], c[1], c[2], min(ys), max(ys))
+
+
+def curve_from_json(d: dict) -> LaneCurveMirror:
+    """Fixture format {"c": [c0, c1, c2], "y": [y_min, y_max]}."""
+    return LaneCurveMirror(float(d["c"][0]), float(d["c"][1]), float(d["c"][2]), float(d["y"][0]), float(d["y"][1]))
+
+
+def clean_image_curves(lanes, sx: float, sy: float, x0: float = 0.0, y0: float = 0.0) -> list[LaneCurveMirror]:
+    """LaneCleaner.cleanImageCurves: the lanes clean_image keeps, as curves in image pixels (same conversion to the CULane scale, the
+    cleaner's final fit, then LaneCurve.toImage)."""
+    out = []
+    for ln in lanes:
+        conv = [((_f32(x) - x0) / sx, (_f32(y) - y0) / sy) for x, y in ln]
+        r = lane_clean.fit_lane(conv)
+        if len(r) < lane_clean.MIN_POINTS:
+            continue
+        out.append(LaneCurveMirror.from_points(r).to_image(sx, sy, x0, y0))
+    return out
+
+
+# ---------------------------------------------------------------- LaneSmootherV3 (amendment 4, L2)
+
+PROCESS_NOISE = (4.0, 2.0, 1.0)         # px^2 per lane result, (c0, c1, c2)
+MEASUREMENT_NOISE = (25.0, 16.0, 9.0)   # px^2
+EGO_L, EGO_R, ADJ_L, ADJ_R = 0, 1, 2, 3
+
+
+class _V3Slot:
+    __slots__ = ("c", "p", "y_min", "y_max", "last_seen_ms", "pending")
+
+    def __init__(self, m: LaneCurveMirror, t_ms: int):
+        self.c = [m.c0, m.c1, m.c2]
+        self.p = list(MEASUREMENT_NOISE)
+        self.y_min, self.y_max, self.last_seen_ms, self.pending = m.y_min, m.y_max, t_ms, None
+
+    def x(self, y: float) -> float:
+        t = (y - LaneCurveMirror.YC) / LaneCurveMirror.YS
+        return self.c[0] + self.c[1] * t + self.c[2] * t * t
+
+
+class LaneSmootherV3Mirror:
+    """LaneSmootherV3.kt (lane_smooth=v3): slots ego-L, ego-R, adj-L, adj-R by x at y_ref = crop_top + y_ref_frac * crop_h relative to
+    the image centre (curves not covering y_ref are ignored); per slot a constant-position Kalman filter on (c0, c1, c2); a measurement
+    more than gate_px from the prediction at y_ref is ignored (slot held) unless the previous result of the slot was also gated out and
+    is within gate_px of it (new track); y_min moves toward the measurement's by shrink_rate / grow_rate of the difference per result;
+    a slot without an accepted measurement is held up to hold_ms, then dropped; one output lane per slot."""
+
+    def __init__(self, hold_ms: int = 400, grow_rate: float = 0.3, shrink_rate: float = 0.3, gate_px: float = 60.0,
+                 y_ref_frac: float = 0.85):
+        self.hold_ms, self.grow_rate, self.shrink_rate = hold_ms, grow_rate, shrink_rate
+        self.gate_px, self.y_ref_frac = gate_px, y_ref_frac
+        self._slots: list[_V3Slot | None] = [None] * 4
+
+    def reset(self) -> None:
+        self._slots = [None] * 4
+
+    @staticmethod
+    def _assign(curves, centre_x: float, y_ref: float) -> list:
+        left, right = [], []
+        for c in curves:
+            if y_ref < c.y_min or y_ref > c.y_max:
+                continue
+            x = c.x(y_ref)
+            if math.isnan(x):
+                continue
+            (left if x < centre_x else right).append((x, c))
+        left.sort(key=lambda e: -e[0])    # nearest to the centre first; stable
+        right.sort(key=lambda e: e[0])
+
+        def pick(lst, i):
+            return lst[i][1] if i < len(lst) else None
+
+        return [pick(left, 0), pick(right, 0), pick(left, 1), pick(right, 1)]
+
+    def smooth_curves(self, curves, t_ms: int, image_w: float, crop_top: float, crop_h: float) -> list[LaneCurveMirror]:
+        y_ref = crop_top + self.y_ref_frac * crop_h
+        meas = self._assign(curves, image_w / 2.0, y_ref)
+        for i in range(4):
+            s = self._slots[i]
+            if s is not None and t_ms - s.last_seen_ms > self.hold_ms:
+                s = None
+                self._slots[i] = None
+            m = meas[i]
+            if s is None:
+                if m is not None:
+                    self._slots[i] = _V3Slot(m, t_ms)
+                continue
+            for k in range(3):
+                s.p[k] += PROCESS_NOISE[k]
+            if m is None:
+                s.pending = None
+                continue
+            mx = m.x(y_ref)
+            if abs(mx - s.x(y_ref)) <= self.gate_px:
+                s.pending = None
+                z = (m.c0, m.c1, m.c2)
+                for k in range(3):
+                    gain = s.p[k] / (s.p[k] + MEASUREMENT_NOISE[k])
+                    s.c[k] += gain * (z[k] - s.c[k])
+                    s.p[k] *= 1.0 - gain
+                rate = self.shrink_rate if m.y_min > s.y_min else self.grow_rate
+                s.y_min += rate * (m.y_min - s.y_min)
+                s.y_max = m.y_max
+                if s.y_min > s.y_max:
+                    s.y_min = s.y_max
+                s.last_seen_ms = t_ms
+            elif s.pending is not None and abs(mx - s.pending.x(y_ref)) <= self.gate_px:
+                self._slots[i] = _V3Slot(m, t_ms)
+            else:
+                s.pending = m
+        return [LaneCurveMirror(s.c[0], s.c[1], s.c[2], s.y_min, s.y_max) for s in self._slots if s is not None]
+
+    def smooth(self, curves, t_ms: int, image_w: float, crop_top: float, crop_h: float) -> list[list[tuple[float, float]]]:
+        """Sampled (every 10 px) lanes of the live slots in slot order."""
+        out = [c.sample() for c in self.smooth_curves(curves, t_ms, image_w, crop_top, crop_h)]
+        return [ln for ln in out if ln]
+
+
 # ---------------------------------------------------------------- fixtures
 
 
@@ -316,6 +499,31 @@ def run_fixtures(fx: dict, tol: float) -> list[dict]:
                 err = f"query {i}: {err}"
                 break
         rows.append({"case": c["name"], "kind": "interpolator", "error": err})
+    for c in fx.get("curve", []):
+        curve = curve_from_json(c)
+        if "to_image" in c:
+            m = c["to_image"]
+            curve = curve.to_image(m["sx"], m["sy"], m["x0"], m["y0"])
+        err = None
+        for y, xe in c["x_at"]:
+            if abs(curve.x(y) - xe) > tol:
+                err = f"x({y}) = {curve.x(y):.4f} expected {xe:.4f}"
+                break
+        if err is None:
+            err = _lane_diff([c["expected"]], [curve.sample(c["step_px"])], tol)
+        rows.append({"case": c["name"], "kind": "curve", "error": err})
+    for c in fx.get("smoother_v3", []):
+        sm = LaneSmootherV3Mirror(**c["params"])
+        ctx = c["context"]
+        err = None if len(c["steps"]) == len(c["expected"]) else "steps vs expected length"
+        for i, (st, exp) in enumerate(zip(c["steps"], c["expected"])):
+            if err:
+                break
+            out = sm.smooth([curve_from_json(k) for k in st["curves"]], st["t_ms"], ctx["image_w"], ctx["crop_top"], ctx["crop_h"])
+            err = _lane_diff(exp, out, tol)
+            if err:
+                err = f"step {i}: {err}"
+        rows.append({"case": c["name"], "kind": "smoother_v3", "error": err})
     return rows
 
 

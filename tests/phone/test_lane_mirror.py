@@ -17,13 +17,15 @@ FX = json.loads(FIXTURES.read_text(encoding="utf-8"))
 TOL = 1e-3   # the mirror reproduces the hand-derived numbers far below the 0.5 px Kotlin tolerance
 
 ALL_CASES = ([("decoder", c["name"]) for c in FX["decoder"]] + [("smoother", c["name"]) for c in FX["smoother"]]
-             + [("interpolator", c["name"]) for c in FX["interpolator"]])
+             + [("interpolator", c["name"]) for c in FX["interpolator"]]
+             + [("curve", c["name"]) for c in FX["curve"]] + [("smoother_v3", c["name"]) for c in FX["smoother_v3"]])
 
 
 def test_fixture_file_shape():
     assert FX["version"] == 1 and FX["tolerance_px"] == 0.5
     assert len(ALL_CASES) >= 12
     assert len(FX["decoder"]) >= 5 and len(FX["smoother"]) >= 8 and len(FX["interpolator"]) >= 5
+    assert len(FX["curve"]) >= 3 and len(FX["smoother_v3"]) >= 8      # amendment 4
     assert len({n for _, n in ALL_CASES}) == len(ALL_CASES)   # unique names
 
 
@@ -162,3 +164,121 @@ def test_clean_image_drops_a_lane_with_a_single_point_and_keeps_two():
     assert lm.clean_image([[(100.0, 600.0)]], 1.0, 1.0) == []
     two = [(100.0, 600.0), (110.0, 500.0)]
     assert lm.clean_image([two], 1.0, 1.0) == [two]
+
+
+
+
+# ---- amendment 4: LaneCurveMirror, clean_image_curves, LaneSmootherV3Mirror
+
+import lane_clean  # noqa: E402  (LaneCleaner.kt mirror)
+
+CTX = (1000.0, 0.0, 100.0)    # image_w, crop_top, crop_h -> centre 500, y_ref = 85
+
+
+def _vl(x, y_min=60.0, y_max=100.0):
+    return lm.LaneCurveMirror(x, 0.0, 0.0, y_min, y_max)
+
+
+def test_v3_fixtures_cover_the_registered_rules():
+    names = " ".join(c["name"] for c in FX["smoother_v3"])
+    for needle in ("slots", "gating", "switch", "shrink", "growth", "hold", "duplicate"):
+        assert needle in names, needle
+
+
+def test_curve_x_of_known_quadratic_and_sample_order():
+    c = lm.LaneCurveMirror(300.0, 20.0, 5.0, 60.0, 100.0)
+    assert c.x(430.0) == pytest.approx(300.0)
+    assert c.x(100.0) == pytest.approx(288.45)
+    s = c.sample()
+    assert [y for _, y in s] == [100.0, 90.0, 80.0, 70.0, 60.0]                      # from y_max up to y_min, 10 px apart
+    assert [x for x, _ in s] == pytest.approx([288.45, 289.8, 291.25, 292.8, 294.45], abs=1e-4)
+
+
+def test_curve_sample_last_point_degenerate_ranges_and_bad_step():
+    assert [y for _, y in lm.LaneCurveMirror(0.0, 0.0, 0.0, 74.0, 100.0).sample()] == [100.0, 90.0, 80.0, 74.0]
+    assert [y for _, y in lm.LaneCurveMirror(0.0, 0.0, 0.0, 60.0, 100.0).sample(25.0)] == [100.0, 75.0, 60.0]
+    assert lm.LaneCurveMirror(100.0, 0.0, 0.0, 85.0, 85.0).sample() == [(100.0, 85.0)]
+    assert lm.LaneCurveMirror(100.0, 0.0, 0.0, 90.0, 85.0).sample() == []
+    with pytest.raises(ValueError):
+        lm.LaneCurveMirror(100.0, 0.0, 0.0, 60.0, 100.0).sample(0.0)
+
+
+def test_curve_to_image_equals_mapping_the_points():
+    cu = lm.LaneCurveMirror(800.0, 50.0, -7.0, 280.0, 590.0)
+    sx, sy, x0, y0 = 1920 / 1640.0, 690 / 590.0, 12.0, 183.0
+    img = cu.to_image(sx, sy, x0, y0)
+    assert img.y_min == pytest.approx(280.0 * sy + y0) and img.y_max == pytest.approx(590.0 * sy + y0)
+    for y in (280.0, 333.3, 430.0, 512.5, 590.0):
+        assert img.x(y * sy + y0) == pytest.approx(cu.x(y) * sx + x0, abs=1e-6)
+    with pytest.raises(ValueError):
+        cu.to_image(0.0, 1.0)
+
+
+def test_from_points_recovers_the_cleaner_quadratic():
+    pts = [(700.0 + 0.004 * (590.0 - y) ** 2 + 0.5 * (590.0 - y), y) for y in (590.0 - 4.5 * i for i in range(60))]
+    r = lane_clean.fit_lane(pts)
+    assert len(r) == 60
+    c = lm.LaneCurveMirror.from_points(r)
+    assert (c.c0, c.c1, c.c2) == pytest.approx((882.4, -178.0, 40.0), abs=1e-6)      # in t = (y - 430) / 100
+    assert c.y_max == 590.0 and c.y_min == pytest.approx(590.0 - 4.5 * 59)
+    with pytest.raises(ValueError):
+        lm.LaneCurveMirror.from_points([(1.0, 2.0)])
+
+
+def test_clean_image_curves_follow_the_clean_image_points():
+    sx, sy, x0, y0 = 1920 / 1640.0, 690 / 590.0, 0.0, 183.0
+    ys = np.linspace(590.0, 270.0, 30)
+    lane = [((800.0 + 0.3 * (y - 430.0)) * sx + x0, y * sy + y0) for y in ys]
+    pts = lm.clean_image([lane], sx, sy, x0, y0)
+    cur = lm.clean_image_curves([lane], sx, sy, x0, y0)
+    assert len(pts) == len(cur) == 1
+    for x, y in pts[0]:
+        assert cur[0].x(y) == pytest.approx(x, abs=0.05)
+    assert cur[0].y_max == pytest.approx(max(y for _, y in pts[0]), abs=0.01)
+    assert cur[0].y_min == pytest.approx(min(y for _, y in pts[0]), abs=0.01)
+
+
+def test_clean_image_curves_drop_single_point_lanes_and_keep_a_two_point_line():
+    assert lm.clean_image_curves([[(100.0, 600.0)]], 1.0, 1.0) == []
+    c = lm.clean_image_curves([[(100.0, 600.0), (110.0, 500.0)]], 1.0, 1.0)
+    assert len(c) == 1 and c[0].x(600.0) == pytest.approx(100.0, abs=1e-3) and c[0].x(500.0) == pytest.approx(110.0, abs=1e-3)
+    assert (c[0].y_min, c[0].y_max) == (500.0, 600.0)
+
+
+def test_v3_noise_constants_and_covariance_of_the_filter():
+    assert lm.PROCESS_NOISE == (4.0, 2.0, 1.0) and lm.MEASUREMENT_NOISE == (25.0, 16.0, 9.0)
+    s = lm.LaneSmootherV3Mirror()
+    s.smooth_curves([_vl(300.0)], 0, *CTX)
+    assert s._slots[lm.EGO_L].p == [25.0, 16.0, 9.0]                                  # a new track starts with P = R
+    s.smooth_curves([_vl(300.0)], 100, *CTX)
+    p = s._slots[lm.EGO_L].p
+    assert p[0] == pytest.approx(29.0 * 25.0 / 54.0) and p[1] == pytest.approx(18.0 * 16.0 / 34.0) and p[2] == pytest.approx(10.0 * 9.0 / 19.0)
+
+
+def test_v3_defaults_reset_and_slot_order():
+    s = lm.LaneSmootherV3Mirror()
+    assert (s.hold_ms, s.grow_rate, s.shrink_rate, s.gate_px, s.y_ref_frac) == (400, 0.3, 0.3, 60.0, 0.85)
+    out = s.smooth([_vl(900.0), _vl(100.0), _vl(300.0), _vl(50.0), _vl(700.0)], 0, *CTX)
+    assert [ln[0][0] for ln in out] == pytest.approx([300.0, 700.0, 100.0, 900.0], abs=1e-3)   # ego-L, ego-R, adj-L, adj-R
+    assert all(ln[0][1] > ln[-1][1] for ln in out)
+    s.reset()
+    assert s.smooth([], 100, *CTX) == []
+
+
+def test_v3_gate_and_hold_boundaries():
+    s = lm.LaneSmootherV3Mirror()
+    s.smooth([_vl(300.0)], 0, *CTX)
+    assert s.smooth_curves([_vl(360.0)], 100, *CTX)[0].c0 > 300.0         # exactly 60 px is inside the gate
+    s2 = lm.LaneSmootherV3Mirror()
+    s2.smooth([_vl(300.0)], 0, *CTX)
+    assert s2.smooth_curves([_vl(360.5)], 100, *CTX)[0].c0 == 300.0       # 60.5 px: gated out, slot held unchanged
+    assert len(s2.smooth_curves([], 400, *CTX)) == 1 and s2.smooth_curves([], 401, *CTX) == []
+
+
+def test_v3_random_results_never_give_more_than_four_lanes():
+    rng = np.random.default_rng(7)
+    s = lm.LaneSmootherV3Mirror()
+    for k in range(300):
+        xs = rng.uniform(0.0, 1000.0, size=int(rng.integers(0, 7)))
+        out = s.smooth_curves([_vl(float(x)) for x in xs], 100 * k, *CTX)
+        assert len(out) <= 4

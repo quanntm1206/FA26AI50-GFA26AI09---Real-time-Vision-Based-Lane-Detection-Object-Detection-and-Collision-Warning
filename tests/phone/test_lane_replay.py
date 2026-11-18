@@ -280,3 +280,66 @@ def test_infer_grid_from_flat_output_length():
     assert lr.infer_grid({"o": np.zeros((1, 4 * 72 * 102))}) == 100
     with pytest.raises(ValueError):
         lr.infer_grid({"o": np.zeros(1000)})
+
+
+
+# ---- amendment 4 candidates: L1 (curve output), L2 (lane_smooth v3), L1L2
+
+
+def test_candidate_variants_are_registered_and_selectable_on_the_cli(tmp_path, capsys):
+    assert {"v2", "L1", "L2", "L1L2"} <= set(lr.VARIANTS)
+    run, raw, _ = _synthetic(tmp_path)
+    assert lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", "L2", "--out", str(tmp_path / "o")]) == 0
+    line = capsys.readouterr().out.strip().splitlines()
+    assert len(line) == 1 and json.loads(line[0])["variant"] == "L2"
+
+
+@pytest.mark.parametrize("variant,x_second", [("L1", 305.0), ("L2", 305.37), ("L1L2", 305.37)])
+def test_curve_variants_output_sampled_lanes_one_per_side(tmp_path, variant, x_second):
+    run, raw, frames = _synthetic(tmp_path)
+    out = tmp_path / "sim"
+    s = lr.simulate(raw, run, variant, out)
+    assert s["results"] == 5 and s["frames"] == 11 and s["variant"] == variant
+    off = json.loads((out / "offline_run.json").read_text())
+    assert off["params"]["variant"] == variant and len(off["items"]) == 5
+    dec = [g3.parse_lanes(it["lanes"]) for it in off["items"]]
+    for lanes in dec:
+        assert len(lanes) == 2                                              # no duplicate lanes
+        for ln in lanes:
+            dy = -np.diff(ln[:, 1])                                         # parse_lanes orders by y descending
+            assert np.all(dy > 0) and np.all(dy <= 10.11)                   # sampled every 10 px (1 decimal in lanes.csv format)
+        assert lanes[0][0, 0] < W / 2 < lanes[1][0, 0]                      # left lane first
+    # second result: the left lane moved 10 px; v2 averages it (305), the v3 filter takes 29/54 of the step at its first update (305.37)
+    assert dec[1][0][0, 0] == pytest.approx(x_second, abs=0.3)
+    hud = [json.loads(l) for l in (out / "hud_lanes.jsonl").read_text().splitlines()]
+    assert [h["video_ms"] for h in hud] == frames
+    m = json.loads((out / "metrics.json").read_text())
+    assert m["params"]["variant"] == variant and m["counts"]["results_with_lanes"] == 5
+    assert m["J1"] < 0.5 and m["J2"]["left"] == 0.0 and m["J2"]["right"] == 0.0     # straight lanes stay straight and stable
+
+
+def test_l1l2_output_equals_l2(tmp_path):
+    run, raw, _ = _synthetic(tmp_path)
+    lr.simulate(raw, run, "L2", tmp_path / "a")
+    lr.simulate(raw, run, "L1L2", tmp_path / "b")
+    a = json.loads((tmp_path / "a" / "offline_run.json").read_text())["items"]
+    b = json.loads((tmp_path / "b" / "offline_run.json").read_text())["items"]
+    assert a == b
+    assert (tmp_path / "a" / "hud_lanes.jsonl").read_text() == (tmp_path / "b" / "hud_lanes.jsonl").read_text()
+
+
+def test_l2_holds_a_lost_lane_without_duplicating_it(tmp_path):
+    # results 0 and 1 have both lanes, result 2 only the right one (left held), result 3 both again: always <= 2 lanes
+    t_res = [0, 100, 200, 300]
+    raw_items, rows = {}, []
+    for k, t in enumerate(t_res):
+        lanes = [_line(300.0), _line(700.0)] if k != 2 else [_line(700.0)]
+        raw_items[str(t)] = {"img_w": W, "img_h": H, "lanes": lr.encode_raw(lanes)}
+        rows.append((t, "|".join(_lane_str(l) for l in lanes)))
+    run = _write_run(tmp_path / "run", rows, [0, 100, 200, 300])
+    raw = tmp_path / "raw.json"
+    raw.write_text(json.dumps({"params": {}, "items": raw_items}), encoding="utf-8")
+    lr.simulate(raw, run, "L2", tmp_path / "sim")
+    off = json.loads((tmp_path / "sim" / "offline_run.json").read_text())["items"]
+    assert [len(g3.parse_lanes(it["lanes"])) for it in off] == [2, 2, 2, 2]
+    assert off[2]["lanes"].split("|")[0] == off[1]["lanes"].split("|")[0]            # the held left lane is unchanged
