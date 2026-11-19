@@ -120,3 +120,15 @@ and the KITTI phone replay were not run (battery 15 %, user will charge the phon
 F17 phone onsets were 5 / 3 / 4. S1d removes the far / oncoming warnings and keeps the onset count at the F17 level, but r1 has one warning
 delayed 467 ms by the debounce (gate p95 <= 200 ms) -> S1d FAIL offline; no F19 phone run (rule: phone only after the offline gate).
 Next candidate (not registered yet): bypass the debounce whenever the candidate track is at warning level, not only by ttc.
+
+### RT1 lane student retrain, grid 200 (phone_lane_ufld_student_protocol_v1 amendment RT1, lane branch 490bc29)
+VAL full / curve F1 (official evaluator, test never read): ep05 0.7444 / 0.588, ep10 0.7660 / 0.601, ep15 0.7623 / 0.597, ep20 0.7580 / 0.594;
+selected ep10 (VAL gate >= 0.755: PASS). Clip replay (F15_r1 lane result frames, PC ONNX fp32, same app decode / smoother v2), shipped
+student (stage2_l0.25 seed 43 ep20, grid 100) vs RT1 ep10:
+| | G3 agree | G4 mean / p50 / p90 px | HUD G4 mean px |
+|---|---|---|---|
+| shipped fp32 | 0.850 | 13.01 / 5.47 / 13.79 | 18.35 |
+| RT1 ep10 fp32 | 0.790 | 17.64 / 5.21 / 14.47 | 22.84 |
+Gate (G3 >= shipped - 0.03, G4 <= 0.8 x shipped): FAIL (G3 -0.060, G4 mean +36 %). The finer grid lowers the median error a little but
+adds outliers on the A73 clip (domain shift from CULane); RT1 is not adopted, no HTP export. Source of the row-anchor formulation: Qin et al.,
+TPAMI, doi:10.1109/TPAMI.2022.3182097. Checkpoints stay on D:/FA26AI71_lane_student/rt1_g200_l0.25_seed17 (not deleted).
