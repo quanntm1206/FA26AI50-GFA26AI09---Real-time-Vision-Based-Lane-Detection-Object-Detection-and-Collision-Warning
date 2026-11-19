@@ -416,5 +416,149 @@
   "attribution": "descriptive, no gate: lost-ego-lane rate and far-end jump > 40 px (scripts/phone/lane_stability.py) for F12L -> F12S (smoother) and F12S -> F13 (speed spacing)",
   "scorer": "unchanged: score_g3_frame.py --crop-top-frac 0.17 (run.json has no lane_crop_top), CLRNet-R18 onnx on the PC, same ref cache",
   "not_in_this_amendment": "thermal policy changes for T15 (next round)"
+ },
+ "amendment_4": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any amendment-4 offline replay or phone run (user request 2026-11-19: lanes drawn jagged on ego + adjacent lanes, lanes lag behind boxes, boxes flicker)",
+  "baseline": "F15 = F13 + detector X1 (D-d, det_variant 544x960_fp16_dd; a73_adapt_v1 winner, parity re-run docs/reports/app/group_d_v1_r2.json pass, phone gate docs/reports/object/a73_adapt_v1_phone_f15.md)",
+  "candidates": {
+   "L1": "curve-first lanes: keep the LaneCleaner quadratic x(y) and sample it for HUD and ego (no raw polyline); targets J1",
+   "L2": "lane_smooth v3: per-slot identity (ego-L, ego-R, adj-L, adj-R by x at y_ref), filter on quadratic coefficients with gating, shrink rate-limited like growth, held lane dropped when a matched replacement exists; targets J2/J3",
+   "L3": "one lane source: lead/ego use the same interpolated lanes as the HUD; lane spacing N capped at 4; targets lag",
+   "B1": "HUD box smoothing: draw tracker boxes with a display-only filter and predicted boxes up to 3 frames; warnings/TTC unchanged; targets B1/B2"
+  },
+  "offline": "PC replay (scripts/phone/lane_replay.py) of the student on clip a73_130656_20min.mp4, minutes 5-20, Python mirror of LaneCleaner + LaneSmoother v2 + LaneInterpolator checked against Kotlin fixtures (tol 0.5 px); the mirror v2 must reproduce F15 lane_stability numbers within 10 % before candidates are scored. Each candidate is scored alone vs v2, then the combination of the passing ones",
+  "metrics": {
+   "J1": "jaggedness: median over lanes and results of |second difference of x over consecutive rows| (px, 1640-wide image)",
+   "J2": "far-end jump > 40 px rate, left / right (scripts/phone/lane_stability.py, unchanged)",
+   "J3": "p90 frame-to-frame |dx| of the ego boundaries at y = 0.85 H (px)",
+   "G3_frame": "agree vs CLRNet-R18 on the same frames (score_g3_frame.py --crop-top-frac 0.17, unchanged)",
+   "B1": "track breaks per minute and p90 HUD box-centre jitter (px) from tracks.csv",
+   "B2": "lead switches per minute (tracks.csv is_lead)"
+  },
+  "gates": {
+   "offline": "a candidate (or the combination) passes when G3_frame agree >= agree(v2 mirror) - 0.03 and J1 and J2 (mean of left/right) each improve by >= 30 % relative vs the v2 mirror; B1 passes when B1 track breaks and B2 do not get worse and box-centre jitter improves >= 30 %",
+   "phone": "F16 = F15 + the offline winner combination, 3 runs on battery counterbalanced with an F15 control (2 variants x 3 rounds, round 2 reversed): T10 warn_rate >= 10, L3 3/3, det_rate >= 5, G5 htp; G3_frame agree(F16) >= agree(F15) - 0.03; J2(F16) <= 0.7 J2(F15)",
+   "never_relaxed": true
+  },
+  "decision_rule": "F16 becomes the app default only if it passes every phone gate; the default change is its own commit quoting this amendment; v2 stays behind lane_smooth=v2. If no candidate passes, the default stays F15 and the negative result is reported",
+  "detector_default": "D-d (544x960_fp16_dd) becomes the detector default with the F16 decision commit (a73_adapt_v1 passed keep_bdd, a73_gain, parity, phone); 544x960_fp16 stays selectable",
+  "leakage": "clip session 20261004_130656 is in D-d fold A: phone runs are speed/stability only, accuracy claims stay with fold B AP7 and CLRNet agreement",
+  "sources": "method log docs/reports/app/lane_stability_methods.md (McCall & Trivedi 2006 doi:10.1109/tits.2006.869595; Casiez et al. CHI 2012 doi:10.1145/2207676.2208639; Bewley et al. ICIP 2016 doi:10.1109/ICIP.2016.7533003; Qin et al. TPAMI doi:10.1109/TPAMI.2022.3182097; Crossref provenance pass 2026-11-19)"
+ },
+ "amendment_4b": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any C1 / O1 result; after the first amendment-4 offline replay showed (a) J1 ~0.085 px for every variant (the cleaner already outputs smooth curves, so J1 cannot see the defect), (b) L2 v3 doubles J2 (0.081 -> 0.187), L1 and L3 change nothing offline, and (c) frame inspection (D:/FA26AI71_d4/out/lane_a4/viz_*.jpg, F15_r1 at 400/610/820/1050 s) shows the visible defects: horizontal zig-zag bars in the raw far rows, lanes drawn over the lead vehicle, a false lane on the body of an adjacent vehicle, far ends cut short",
+  "candidates": {
+   "C1": "row-continuity filter before the cleaner: walk each decoded lane from the bottom row up; drop a row point whose |dx| to the previous kept point exceeds max(2 cells, 0.15 * dy_px) (a horizontal bar), stop the lane after 3 consecutive drops; source: row-anchor quantisation of UFLDv2 (Qin et al., TPAMI, doi:10.1109/TPAMI.2022.3182097)",
+   "O1": "occlusion-aware lanes with the detector boxes of the same frame: drop lane points inside a vehicle box (car/truck/bus/motorcycle, conf >= 0.3) before the cleaner, truncate each lane at the bottom edge of the first vehicle box it enters going up, and drop a lane with >= 50 % of its points inside vehicle boxes"
+  },
+  "metrics": {
+   "O_over": "share of decision-lane points (10 px row samples) that fall inside a real vehicle box of the nearest tracks.csv frame (minutes 5-20)",
+   "far_len": "median lane length in rows (yMax - yMin, px at 1080) of the ego pair",
+   "J2": "as amendment 4",
+   "G3_frame": "as amendment 4"
+  },
+  "gates": {
+   "offline": "C1, O1 and C1+O1 each vs the v2 mirror: G3_frame agree >= agree(v2) - 0.03; O1 (and combos with O1): O_over reduced >= 50 % relative; C1: far_len not shorter than v2 and J2 not worse than v2 by > 10 % relative. J1 is reported only (not a gate any more for these candidates)",
+   "phone": "as amendment 4 (F16 = F15 + the offline winner combination)",
+   "never_relaxed": true
+  },
+  "amendment_4_candidates": "L1, L2, L3, B1 keep their registered gates; their offline results are reported as measured (L2 negative)"
+ },
+ "amendment_4c": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any S1 result (user decision 2026-11-19: add a stable-lead variant to the same phone campaign); observed on F15_r1 (box_flicker.py): 27.0 lead switches per minute, minutes 5-20",
+  "candidate": {
+   "S1": "lead debounce after LeadSelector/LeadHold: a new lead track replaces the current one only when it has been the selector's choice on >= 5 consecutive frames, or the current lead track is absent for >= 3 frames, or the new candidate has ttc_s < 2.0 (safety bypass: immediate switch). Extra lead_debounce = off|on (default off). Display, events and TTC use the debounced lead."
+  },
+  "metrics": {
+   "B2": "lead switches per minute (box_flicker.py)",
+   "warn_delay": "for every warning event (events.csv, level >= MODERATE) of the F15 replay: delay of the same event under S1 (ms); offline replay applies the S1 rule to the phone is_lead / ttc_s sequence of tracks.csv"
+  },
+  "gates": {
+   "offline": "B2 reduced >= 50 % relative vs F15_r1; no warning event lost; p95 warn_delay <= 200 ms (5 frames at ~14 FPS = ~350 ms upper bound, bypass for ttc < 2 s)",
+   "phone": "S1 joins the F16 combination when it passes offline; phone gates as amendment 4 plus B2(F16) <= 0.5 B2(F15) and warning events per minute(F16) >= 0.95 x F15",
+   "never_relaxed": true
+  }
+ },
+ "amendment_4d": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any S1b result. Observed before: S1 (amendment_4c) offline on F15_r1 with warnings from tracks.csv (events.csv of F15 runs logs no warning rows, so warn_delay uses rising edges of the lead row level >= 1 in tracks.csv: lead_debounce_replay.py --warn-source tracks, a scorer deviation recorded here): B2 27.0 -> 9.7 /min (-64 %), 3 warnings, p95 warn_delay 239 ms > 200 ms -> S1 FAIL offline, not in F16. The delayed warning: a track with no ttc until its first warning frame (ttc 2.37 s, above the 2.0 s bypass). F15_r2 / r3 were also replayed (pass, all delays 0) and are design data too.",
+  "candidate": {
+   "S1b": "S1 with bypass_ttc_s = 2.7 (the Warning threshold of the TTC levels, DepthTtcStage: Warning <= 2.7 s): a candidate already in the warning band replaces the lead at once. confirm 5 frames and lost 3 frames unchanged. Extra lead_debounce = on27 (on = S1 kept)."
+  },
+  "gates": {
+   "offline": "as amendment_4c.gates.offline on each of F15_r1, r2, r3 (B2 reduced >= 50 %, no warning lost, p95 warn_delay <= 200 ms), warnings from tracks.csv (--warn-source tracks)",
+   "phone": "as amendment_4c.gates.phone",
+   "never_relaxed": true
+  }
+ },
+ "amendment_5": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any amendment 5 result (plan b-y-gi-n-u-t-i-lazy-music.md approved 2026-11-19). Known before: amendment 4 phone campaign (runs/amend4_20261119/P): G3 F15 0.847 / F16 0.847; F16 (lead_debounce on27) warns on 34 tracks vs 4 (per-track TTC of far new tracks).",
+  "goal": "demo readiness on the A73 (KITTI on the phone, Vietnam clip a73_130656, live road later): no false warnings, lane follows the road without jumps, stable box / range / TTC, cut-in warning, 10 min stable; priority TTC, range to the lead, lane",
+  "baseline": "F17 = current interactive default (f09b029): F13 + det 544x960_fp16_dd + box_smooth on, lead_debounce off, lane_smooth v2",
+  "variants": {
+   "F18": "F17 + the offline winners of the items below, tier A (lane_every_max 3)",
+   "F18B": "F18 with tier B (lane_every_max 2)"
+  },
+  "items": {
+   "S1c": "per-track TTC only with >= 1.0 s range history, range <= 60 m and inside the ego corridor (else null); then lead_debounce on27",
+   "EV": "events.csv rows for warning onsets and cut-in (level, track, ttc, range)",
+   "CI": "cut-in warning: adjacent-lane track whose bottom-centre lateral distance to the ego boundary shrinks, time-to-line-crossing <= 1.0 s and (range <= 30 m or ttc <= 3 s), confirmed 3 frames; HUD orange + sound",
+   "LP": "lane async on HTP parallel to the GPU detector, lane_every_max 3 (A) / 2 (B)",
+   "SD": "sub-cell lane decode (softmax expectation per row) + 1 Euro on HUD curve points",
+   "TK": "tracker keep (track buffer / match threshold) scored by breaks per min on replayed detections",
+   "RT": "fallback lane student retrain (distill CLRNet-R18 + temporal consistency), own protocol, BDD/CULane train/val only, adopted only if it beats the shipped student on G4 and CULane val"
+  },
+  "windows": {
+   "vn": "a73_130656_20min.mp4 minutes 5-15",
+   "kitti": "KITTI tracking dev split of tracking_protocol_v2 only; no test / sealed sets"
+  },
+  "metrics": {
+   "FW": "warning onsets per 10 min on a track with range > 60 m, or outside the ego corridor and not a cut-in; plus labelled check: every warning onset of the VN window labelled real / false by Claude from the frame (labels json, no images committed)",
+   "CI": "labelled cut-in events (adjacent-lane vehicle entering the ego lane) in the VN window and KITTI dev; recall with warning >= 0.5 s before the vehicle centre crosses the ego line; false cut-in warnings per 10 min",
+   "RS": "lead range frame-to-frame jump p95 (m), TTC sign flips per min; KITTI dev range abs error p50/p95 vs GT (kitti_replay_score.py)",
+   "B2": "lead switches per min (box_flicker.py)",
+   "warn_delay": "as amendment_4c, warnings from events.csv (EV) else tracks.csv",
+   "G3": "score_g3_frame.py",
+   "G4": "mean |dx| px to the CLRNet-R18 curve on the shared rows of the ego pair, rows inside vehicle boxes (car/truck/bus/motorcycle conf >= 0.3) excluded",
+   "lane_hz": "lane results per s",
+   "lane_age": "HUD lane age p50/p95 ms",
+   "run": "warn_rate, det_rate, L3 over a 10-min run (minutes 0-10 of the window)"
+  },
+  "gates": {
+   "offline": "each item vs F17 replay on the metrics it changes, with the phone gates below as targets",
+   "phone": "F18 (and F18B) vs F17, 3 rounds counterbalanced on battery: FW <= F17 and labelled false warnings <= 2 per 10 min; CI recall >= 0.8 and false cut-in <= 1 per 10 min; B2 <= 0.5 x F17; p95 warn_delay <= 200 ms; KITTI range error p50/p95 not worse than F17 by > 5 %; G3 >= F17 - 0.03; G4 <= 0.8 x F17; tier A warn_rate >= 10, tier B >= 8; L3 pass",
+   "tier_rule": "F18B is chosen over F18 only when both pass and F18B improves G4 or lane_hz by >= 30 % over F18",
+   "display": "final acceptance additionally needs the user's A/B video review (3 x 60 s VN segments + one KITTI sequence)",
+   "never_relaxed": true
+  }
+ },
+ "amendment_5b": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any CI v2 result. Observed before (design data, F15_r1..r3 of runs/amend4_20261119, minutes 5-15): CI v1 (K26) raised 4 / 7 / 6 events per ~10 min; Claude labelled the 4 F15_r1 events from the frames: all false (queue / stop at a light / vehicle already in the ego lane); a looser crossing scan found no clear cut-in in the F15_r1 window. Clip runs have no ego speed (speed_mps = 0), so an ego-speed gate is impossible; tracks.csv has no ttc for non-lead tracks, so the (range <= 30 m or ttc <= 3 s) clause reduced to range. A trial with gated per-track TTC only (S1c gate) gave 3 / 2 / 1 events.",
+  "candidate": {
+   "CI2": "CI with: closing test = per-track TTC from the track's own range history gated as S1c (>= 1.0 s history, range <= 60 m) and <= 3.0 s (the range <= 30 m clause removed); lateral closing speed |v| >= 0.4 m/s; the track's lateral gap history (HISTORY_S) contains d >= 0.5 m (it was really in the adjacent lane). confirm 3 frames, TLC <= 1.0 s, 0 < d <= 1.75 m unchanged. Extra cutin = on2 (on = CI v1 kept)."
+  },
+  "gates": {
+   "offline": "VN window (minutes 5-15) on F15_r1..r3: every event labelled by Claude from frames; false cut-in events <= 1 per 10 min in each run; recall on labelled cut-ins reported (the VN window has few or none: recall is also measured on KITTI tracking dev sequences with labelled cut-ins, and reported as 'not validated' when fewer than 3 labelled cut-ins exist)",
+   "phone": "as amendment_5",
+   "default_rule": "cutin=on2 becomes the app default only if the false-event gate passes; otherwise cutin stays off and the demo shows no cut-in warning",
+   "never_relaxed": true
+  }
+ },
+ "amendment_5c": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any S1d result. Observed before: phone F18 (S1c + lead_debounce on27 + lane_every_max 3, runs/amend5_20261119/P): B2 about -50 % but 6-10 warning onsets per run on targets at 52-60 m (oncoming traffic beyond the median near the vanishing point, labelled false), F17 0; F18 not default.",
+  "candidate": {
+   "S1d": "S1c with MAX_RANGE_M = 40 m (was 60) and a closing-speed bound: a per-track TTC is null when range / ttc > 25 m/s (no same-direction lead closes faster on these roads; oncoming traffic does). Extra ttc_gate = on40 (on = S1c kept)."
+  },
+  "gates": {
+   "offline": "F18_r1..r3 (amend5) replayed with S1d: warning onsets on targets > 40 m = 0 and on the labelled false onsets of F18_r1 = 0; B2 reduction >= 50 % vs F17 kept; p95 warn_delay <= 200 ms",
+   "phone": "F19 = F17 + ttc_gate on40 + lead_debounce on27 (lane_every_max unchanged from F17) vs F17, 3 rounds on battery (needs the phone charged): amendment_5 phone gates (FW <= F17 and labelled false <= 2 / 10 min, B2 <= 0.5 x F17, L3, warn_rate)",
+   "never_relaxed": true
+  }
  }
 }

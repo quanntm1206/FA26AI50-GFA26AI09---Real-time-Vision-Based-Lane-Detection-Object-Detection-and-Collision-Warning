@@ -1,0 +1,57 @@
+package com.fa26ai71.adas.proto
+
+/**
+ * S1c TTC gate (app_fps_protocol_v1 amendment 5, extra `ttc_gate=on`). A TTC from [TtcEstimator] is only trusted when the range
+ * history it was computed on is long enough and the object is near: a new far track gets a TTC of 1.8 s from two noisy ranges at
+ * ~100 m (phone F16_r1 track 1352, frames 11822-11830) and warned.
+ *
+ * gate = history span (last t - first t) >= [MIN_HISTORY_S] AND last range <= [MAX_RANGE_M]. An empty history fails.
+ *
+ * S1d (amendment_5c, extra `ttc_gate=on40`): the same gate with the range limit [MAX_RANGE_M_S1D] (40 m) and, after [TtcEstimator], a
+ * closing-speed bound: the TTC is dropped (null) when last range / ttc > [MAX_CLOSING_MPS] (25 m/s). No same-direction lead closes faster
+ * on these roads; oncoming traffic beyond the median does (phone F18: 6-10 false warning onsets per run on targets at 52-60 m, labelled
+ * false). `on` keeps S1c unchanged.
+ *
+ * Mirrored in scripts/phone/lead_debounce_replay.py (ttc_gate, limit_closing, --ttc-gate-mode).
+ */
+object TtcGate {
+    const val MIN_HISTORY_S = 1.0
+    const val MAX_RANGE_M = 60.0
+    /** amendment_5c S1d: range limit of `ttc_gate=on40`. */
+    const val MAX_RANGE_M_S1D = 40.0
+    /** amendment_5c S1d: a TTC with range / ttc above this closing speed (m/s) is dropped by `ttc_gate=on40`. */
+    const val MAX_CLOSING_MPS = 25.0
+    /** A debounced lead that is not the candidate keeps its TTC only if it was LeadHold's lead within this many frames (current one included). */
+    const val LEAD_RECENT_FRAMES = 3
+
+    /** ttc_gate values (FpsConfig.TTC_GATE): off = no gate, on = S1c, on40 = S1d. */
+    const val MODE_OFF = "off"
+    const val MODE_ON = "on"
+    const val MODE_ON40 = "on40"
+
+    /** Range limit of [mode]: [MAX_RANGE_M_S1D] for on40, else [MAX_RANGE_M]. */
+    fun maxRangeM(mode: String): Double = if (mode == MODE_ON40) MAX_RANGE_M_S1D else MAX_RANGE_M
+
+    /**
+     * [tNs] is the time of the frame the TTC is computed for; the rule uses the history only (kept for the call sites).
+     * [mode] on (default, S1c) or on40 (S1d): only the range limit differs.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun gate(hist: List<RangeSample>, tNs: Long, mode: String = MODE_ON): Boolean {
+        if (hist.isEmpty()) return false
+        val spanS = (hist.last().tNs - hist.first().tNs) / 1e9
+        return spanS >= MIN_HISTORY_S && hist.last().rangeM <= maxRangeM(mode)
+    }
+
+    /**
+     * Closing-speed bound of S1d, applied to the [ttcS] that [TtcEstimator] computed on [hist]: null when the last range / ttc exceeds
+     * [MAX_CLOSING_MPS]. Any other [mode], a null [ttcS] or an empty [hist] returns [ttcS] unchanged. A ttc of 0 s (range clamped) at a
+     * range above 0 m is an infinite closing speed and is dropped.
+     */
+    fun limitClosing(hist: List<RangeSample>, ttcS: Double?, mode: String): Double? {
+        if (mode != MODE_ON40 || ttcS == null || hist.isEmpty()) return ttcS
+        val rangeM = hist.last().rangeM
+        val tooFast = if (ttcS <= 0.0) rangeM > 0.0 else rangeM / ttcS > MAX_CLOSING_MPS
+        return if (tooFast) null else ttcS
+    }
+}

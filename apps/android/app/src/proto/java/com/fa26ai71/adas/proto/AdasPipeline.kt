@@ -46,7 +46,37 @@ data class PipelineOutput(
     val hudLanes: List<List<Pair<Float, Float>>> = emptyList(),
     /** Video time (ms) of the frame the lanes in use were computed on; null without a video clock or lane result (lanes.csv). */
     val laneVideoMs: Long? = null,
+    /**
+     * Lanes that lead selection, the ego lane and the lane events of this frame were computed from (amendment 4, L3): equal to [lanes]
+     * with lane_source=last, to [hudLanes] with lane_source=hud. The ego marks index into this list.
+     */
+    val decisionLanes: List<List<Pair<Float, Float>>> = emptyList(),
+    /** Track ids with an active cut-in warning (amendment 5, CI; cutin=on, else empty) and the warnings that started on this frame. */
+    val cutIns: List<Int> = emptyList(),
+    val cutInEvents: List<CutInEvent> = emptyList(),
+    /**
+     * Lanes the HUD draws with lane_hud_smooth=on (amendment 5, HS): [hudLanes] through LaneHudSmoother; empty while it is off. Display
+     * only: [lanes], [hudLanes], [decisionLanes] and everything derived from them are the unsmoothed ones.
+     */
+    val hudSmoothLanes: List<List<Pair<Float, Float>>> = emptyList(),
 )
+
+/**
+ * lane_source (amendment 4, L3). last = lead / ego lane / lane events use the last lane result (amendments 1-3). hud = they use the
+ * lanes the HUD draws at the frame time (LaneInterpolator output with lane_smooth v2 / v3; with v1 the HUD draws the last result, so
+ * both modes agree), so the boxes, the lanes on screen and the decisions come from the same picture.
+ */
+object LaneSource {
+    const val LAST = "last"
+    const val HUD = "hud"
+    val MODES = setOf(LAST, HUD)
+
+    fun decisionLanes(
+        mode: String,
+        last: List<List<Pair<Float, Float>>>,
+        hud: List<List<Pair<Float, Float>>>,
+    ): List<List<Pair<Float, Float>>> = if (mode == HUD) hud else last
+}
 
 /** One lane result: everything lane-derived comes from the same source frame [srcTNs]. */
 data class LaneSnapshot(
@@ -94,6 +124,30 @@ class AdasPipeline(
     private var prevLeadTtcS: Double? = null
     private var prevLeadRangeM: Double? = null
     private val leadHold = LeadHold()
+    /**
+     * amendment 4c (S1): lead_debounce=on runs [leadDebounce] on LeadHold's lead. [trackRangeHist] = range history per track id (same cap
+     * as [rangeHist]) so a candidate track has its own app TTC for the safety bypass and the debounced lead's TTC never mixes the ranges
+     * of two tracks. Both stay unused while lead_debounce is off.
+     */
+    @Volatile private var leadDebounceOn = false
+    @Volatile private var leadDebounce = LeadDebounce()
+    private val trackRangeHist = HashMap<Int, ArrayDeque<RangeSample>>()
+    /**
+     * amendment 5 (S1c): ttc_gate=on gates every app TTC with [TtcGate] (per track with lead_debounce, on the lead's [rangeHist] without).
+     * ttc_gate=on40 (amendment_5c, S1d) additionally uses the 40 m range limit and the closing-speed bound of [TtcGate.limitClosing]
+     * on the app TTC, in both paths (per track and the debounce-off lead).
+     * [recentHoldLead] = LeadHold's lead id of the last [TtcGate.LEAD_RECENT_FRAMES] frames (NO_LEAD = none); [prevGateLeadId] = the
+     * previous frame's lead id (the debounce-off path clears [rangeHist] when it changes). All unused while ttc_gate is off.
+     */
+    @Volatile private var ttcGateOn = false
+    /** amendment_5c (S1d): ttc_gate value, [TtcGate.MODE_OFF] | [TtcGate.MODE_ON] | [TtcGate.MODE_ON40]; on40 = 40 m range limit + closing-speed bound. */
+    @Volatile private var ttcGateMode = TtcGate.MODE_OFF
+    private var prevGateLeadId: Int? = null
+    private val recentHoldLead = IntArray(TtcGate.LEAD_RECENT_FRAMES) { NO_LEAD }
+    private var recentHoldPos = 0
+    /** amendment 5 (CI): cutin=on runs [cutInDetector] after the lead selection; unused while off. */
+    @Volatile private var cutInOn = false
+    private val cutInDetector = CutInDetector()
     private val kf = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
     private val forward = ForwardAccel()
     private val rangeHist = ArrayDeque<RangeSample>()
@@ -111,7 +165,25 @@ class AdasPipeline(
     @Volatile private var studentLaneSmoother = com.fa26ai71.adas.marking.LaneSmoother()
     /** amendment 2 (lane_smooth=v2): LaneSmoother hold + length smoothing, and HUD-only interpolation between lane results */
     @Volatile private var laneSmoothV2 = false
+    /** amendment 4: lane_smooth=v3 (LaneSmootherV3 on the cleaner's curves, per-slot Kalman) and lane_curve=on (v1/v2 get the sampled curve) */
+    @Volatile private var laneSmoothMode = "v1"
+    @Volatile private var laneCurveOn = false
+    /** amendment 4 (L3): lane_source last | hud, see [LaneSource] */
+    @Volatile private var laneSourceMode = LaneSource.LAST
+    private val studentLaneSmootherV3 = com.fa26ai71.adas.marking.LaneSmootherV3()
+    /**
+     * amendment 4b: lane_rowfilter=on (C1, LaneRowFilter on the decoded lanes) and lane_occlusion=on (O1, LaneOcclusion), both before the
+     * cleaner in every lane_smooth mode. Boxes of O1 = [latestDetBoxes]: the detector result of the frame being processed when the
+     * detector ran on it (sync lane mode), else the latest detector result (detector skipped by det_schedule, and async lane mode:
+     * the lane thread has no detector result of its own frame). Written by process() only while lane_occlusion is on.
+     */
+    @Volatile private var laneRowFilterOn = false
+    @Volatile private var laneOcclusionOn = false
+    @Volatile private var latestDetBoxes: List<com.fa26ai71.adas.marking.OcclusionBox> = emptyList()
     private val hudInterp = com.fa26ai71.adas.marking.LaneInterpolator()
+    /** amendment 5 (HS): lane_hud_smooth=on draws the HUD lanes through [hudSmoother] (display only); unused while off */
+    @Volatile private var laneHudSmoothOn = false
+    private val hudSmoother = com.fa26ai71.adas.marking.LaneHudSmoother()
     private var laneProduceCount = 0L
     private var lastMarking: MarkingFrame? = null
     private var lastMarkMs = 0.0
@@ -138,14 +210,74 @@ class AdasPipeline(
 
     fun setAdverse(v: Boolean) { adverse = v }
     /** lane_smooth: true = v2 (hold 400 ms, length grows at 0.3 per result, HUD interpolation), false = v1 */
-    fun setLaneSmooth(v2: Boolean) {
-        laneSmoothV2 = v2
-        studentLaneSmoother = if (v2) {
+    fun setLaneSmooth(v2: Boolean): Unit = setLaneSmooth(if (v2) "v2" else "v1", false)
+
+    /**
+     * lane_smooth [mode] v1 | v2 | v3 and lane_curve [curve] (amendment 4). v3: cleaner curves -> LaneSmootherV3, output = sampled curves,
+     * HUD interpolation as v2. curve on with v1 / v2: the sampled cleaner curve replaces the cleaned points before the LaneSmoother.
+     * v1 / v2 with curve off are the code of amendments 1d / 2, unchanged.
+     */
+    fun setLaneSmooth(mode: String, curve: Boolean) {
+        require(mode == "v1" || mode == "v2" || mode == "v3") { "lane_smooth $mode" }
+        laneSmoothMode = mode
+        laneCurveOn = curve
+        laneSmoothV2 = mode != "v1"
+        studentLaneSmoother = if (mode == "v2") {
             com.fa26ai71.adas.marking.LaneSmoother(holdMs = 400L, growRate = 0.3f)
         } else {
             com.fa26ai71.adas.marking.LaneSmoother()
         }
+        studentLaneSmootherV3.reset()
         hudInterp.reset()
+    }
+    /** lane_source [mode] last | hud (amendment 4, L3); last = the code of amendments 1-3, unchanged. */
+    fun setLaneSource(mode: String) {
+        require(mode in LaneSource.MODES) { "lane_source $mode" }
+        laneSourceMode = mode
+    }
+    /** lane_rowfilter [on] (amendment 4b, C1) and lane_occlusion [occlusion] (amendment 4b, O1); both off = the code of amendments 1-4. */
+    fun setLaneRowFilter(on: Boolean) { laneRowFilterOn = on }
+    fun setLaneOcclusion(on: Boolean) {
+        laneOcclusionOn = on
+        if (!on) latestDetBoxes = emptyList()
+    }
+    /** lead_debounce [on] (amendment 4c, S1); off = the code of amendments 1-4b, unchanged. */
+    fun setLeadDebounce(on: Boolean, bypassTtcS: Double = LeadDebounce.BYPASS_TTC_S) {
+        leadDebounceOn = on
+        leadDebounce = LeadDebounce(bypassTtcS = bypassTtcS)
+        trackRangeHist.clear()
+    }
+    /** ttc_gate [on] (amendment 5, S1c); off = the code of amendment 4d, unchanged. */
+    fun setTtcGate(on: Boolean): Unit = setTtcGate(if (on) TtcGate.MODE_ON else TtcGate.MODE_OFF)
+    /** ttc_gate [mode] off | on | on40 (amendment_5c, S1d); on = S1c unchanged. */
+    fun setTtcGate(mode: String) {
+        require(mode == TtcGate.MODE_OFF || mode == TtcGate.MODE_ON || mode == TtcGate.MODE_ON40) { "ttc_gate $mode" }
+        ttcGateMode = mode
+        ttcGateOn = mode != TtcGate.MODE_OFF
+        resetTtcGateState()
+    }
+    private fun resetTtcGateState() {
+        prevGateLeadId = null
+        recentHoldLead.fill(NO_LEAD)
+        recentHoldPos = 0
+    }
+    /** cutin [on] (amendment 5, CI); off = the code of amendment 4d / S1c, unchanged (no detector call, empty outputs). */
+    fun setCutIn(on: Boolean) {
+        cutInOn = on
+        cutInDetector.reset()
+    }
+    /**
+     * lane_window [window] 1 | 2 | 3 (amendment 5, SD): cells each side of the argmax in the decoder's softmax-weighted mean. The lane
+     * runtimes call UfldV2Decoder.decode without a window, so this sets the decoder's process-wide default; 1 = the code before SD.
+     */
+    fun setLaneWindow(window: Int) {
+        require(window in 1..3) { "lane_window $window" }
+        com.fa26ai71.adas.marking.UfldV2Decoder.defaultWindow = window
+    }
+    /** lane_hud_smooth [on] (amendment 5, HS): display-only smoothing of the drawn lanes ([PipelineOutput.hudSmoothLanes]); off = unchanged. */
+    fun setLaneHudSmooth(on: Boolean) {
+        laneHudSmoothOn = on
+        hudSmoother.reset()
     }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
@@ -244,6 +376,12 @@ class AdasPipeline(
             (detMode == "adaptive" && DetSchedule.leadGapForces(prevLeadSeen, tS, lastDetS, frameDtS))
         val det = (if (runDet) yolo?.detect(bitmap) else null)
             ?: YoloResult(emptyList(), 0.0, LetterboxMeta(320, 1f, 0f, 0f, bitmap.width, bitmap.height))
+        // amendment 4b (O1): the detector result of this frame, kept for the lane model (this call's, or the async lane thread's next)
+        if (runDet && laneOcclusionOn) {
+            latestDetBoxes = det.boxes.map {
+                com.fa26ai71.adas.marking.OcclusionBox(it.x1, it.y1, it.x2, it.y2, it.score, it.className)
+            }
+        }
         val fy = RangeSizePrior.fyForFrameWidth(bitmap.width, fyOverride)
         val ranged = det.boxes.map { box ->
             val usable = RangeLeadFilter.usableForRangeLead(box, bitmap.height)
@@ -327,11 +465,23 @@ class AdasPipeline(
             lanes = lastLanes
             markMs = lastMarkMs
         }
-        if (!asyncLane && laneEventsOn) {
+        // amendment 4 (L3): HUD lanes at this frame time; lane_source=hud makes lead / ego / lane events use them (default: last result)
+        val hud = if (laneSmoothV2) hudInterp.at(tMs) else lanes
+        // amendment 5 (HS): what the HUD draws; the decisions below keep using [hud] / [lanes]
+        val hudSmooth: List<List<Pair<Float, Float>>> = if (laneHudSmoothOn) {
+            val hc = CropSpec(bitmap.width, bitmap.height, cropTopFraction)
+            hudSmoother.smooth(hud, tMs, bitmap.width.toFloat(), hc.top.toFloat(), (hc.bottom - hc.top).toFloat())
+        } else {
+            emptyList()
+        }
+        val decisionLanes = LaneSource.decisionLanes(laneSourceMode, lanes, hud)
+        // async lane events come from the lane thread's snapshot (once per result); with lane_source=hud they are computed here per
+        // frame from the HUD lanes, and produceLane leaves the engine alone
+        if ((!asyncLane || laneSourceMode == LaneSource.HUD) && laneEventsOn) {
             val eng = laneEventEngine
             if (eng != null) {
-                val pts = lanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } }
-                val mk = lastMarking
+                val pts = decisionLanes.map { ln -> ln.map { (x, y) -> Pt(x.toDouble(), y.toDouble()) } }
+                val mk = if (asyncLane) marking else lastMarking
                 val le = eng.update(
                     tNs = tNs,
                     lanes = pts,
@@ -344,10 +494,24 @@ class AdasPipeline(
                 laneEventsMs = le.ms
             }
         }
-        val ego = LeadSelector.egoLaneFromUfld(lanes, bitmap.width, bitmap.height)
+        val ego = LeadSelector.egoLaneFromUfld(decisionLanes, bitmap.width, bitmap.height)
         val geo = if (leadMode == "app") null else GeoCorridor(
             (leadCx ?: bitmap.width / 2.0).toFloat(), (leadCy ?: (yHorizonFrac * bitmap.height).toDouble()).toFloat(), leadCamH.toFloat(),
         )
+        // amendment 4c (S1): per-track range history (detector frames only, as rangeHist), pruned to the tracks of this frame
+        val debounceOn = leadDebounceOn
+        if (debounceOn) {
+            if (runDet) {
+                for (tr in tracks) {
+                    val r = tr.rangeM ?: continue
+                    val h = trackRangeHist.getOrPut(tr.id) { ArrayDeque() }
+                    h.addLast(RangeSample(tNs, r))
+                    while (h.size > 120) h.removeFirst()
+                }
+            }
+            val ids = tracks.mapTo(HashSet()) { it.id }
+            trackRangeHist.keys.retainAll(ids)
+        }
         val selected = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac, geo = geo)
         val hold = if (leadMode == "geo_hold" && geo != null && ego == null) {
             // release a held lead once it is clearly out of the ego corridor (1.5 x half lane width)
@@ -358,6 +522,32 @@ class AdasPipeline(
             leadHold.update(selected, tracks, tNs, ego)
         }
         var lead = hold.lead
+        var leadHeld = hold.isHeld
+        // TTC of any track of this frame: the depth stage's when ttc is not app, else the app estimator on the track's own range history
+        val stageTtc = stage != null && stage.ttcMode != "app"
+        // amendment 5 (S1c): LeadHold's lead of the last frames, for the debounced lead that is not the candidate (see TtcGate)
+        val gateOn = ttcGateOn
+        val gateMode = ttcGateMode
+        if (gateOn) {
+            recentHoldLead[recentHoldPos] = hold.lead?.id ?: NO_LEAD
+            recentHoldPos = (recentHoldPos + 1) % recentHoldLead.size
+        }
+        val trackTtc: (Int) -> Double? = { id ->
+            if (gateOn && !TtcGate.gate(trackRangeHist[id]?.toList().orEmpty(), tNs, gateMode)) null
+            else if (stageTtc) depth.firstOrNull { it.trackId == id }?.ttcS
+            else trackRangeHist[id]?.let { hq ->
+                val hl = hq.toList()
+                // on40 (amendment_5c): a TTC implying a closing speed above TtcGate.MAX_CLOSING_MPS is dropped; other modes unchanged
+                TtcGate.limitClosing(hl, TtcEstimator.ttc(hl, tNs), gateMode)
+            }
+        }
+        if (debounceOn) {
+            // amendment 4c (S1): LeadHold's lead is the candidate; display, tracks.csv, events and TTC follow the debounced lead
+            val cand = hold.lead
+            val id = leadDebounce.update(cand?.id, cand?.let { trackTtc(it.id) }, tracks.mapTo(HashSet()) { it.id })
+            lead = if (id == null) null else if (cand?.id == id) cand else tracks.firstOrNull { it.id == id }
+            leadHeld = hold.isHeld && lead?.id != null && lead?.id == cand?.id
+        }
         var vtLabel: String? = null
         var vtConf: Double? = null
         var vtMs = 0.0
@@ -400,6 +590,11 @@ class AdasPipeline(
             )
             tracks = tracks.map { if (it.id == lead!!.id) lead!! else it }
         }
+        if (gateOn) {
+            // debounce off: rangeHist is the lead's history, so it must not carry the ranges of the previous lead track
+            if (!debounceOn && lead?.id != prevGateLeadId) rangeHist.clear()
+            prevGateLeadId = lead?.id
+        }
         if (runDet && lead?.rangeM != null) {
             rangeHist.addLast(RangeSample(tNs, lead.rangeM))
             while (rangeHist.size > 120) rangeHist.removeFirst()
@@ -416,13 +611,36 @@ class AdasPipeline(
         )
         val ttc = if (stage != null && stage.ttcMode != "app") {
             lead?.let { l -> depth.firstOrNull { it.trackId == l.id }?.ttcS }
+        } else if (debounceOn) {
+            // ttc_gate=on: a debounced lead that is not the candidate must have been LeadHold's lead within the last 3 frames
+            lead?.let { l -> if (gateOn && l.id !in recentHoldLead) null else trackTtc(l.id) }
         } else {
-            TtcEstimator.ttc(rangeHist.toList(), tNs)
+            val h = rangeHist.toList()
+            if (gateOn && !TtcGate.gate(h, tNs, gateMode)) null else TtcGate.limitClosing(h, TtcEstimator.ttc(h, tNs), gateMode)
         }
         if (runDet) {
             carry.remember(tracks, depth)
             lastDetFrame = frameIndex
             lastDetS = tS
+        }
+        // amendment 5 (CI): cut-in warning after the lead selection. Range / ttc are the values tracks.csv logs for the track (the app TTC only
+        // exists for the lead, so a non-lead track has a ttc only with a depth-stage TTC); predicted boxes and skipped detector frames give no sample.
+        var cutIns: List<Int> = emptyList()
+        var cutInEvents: List<CutInEvent> = emptyList()
+        if (cutInOn) {
+            val cf = cutInDetector.update(
+                tS, ego,
+                tracks.filter { !it.decorative && it.box.className in CutInDetector.CLASSES }.map { tr ->
+                    CutInTrack(
+                        tr.id, tr.box.bottomCenterX, tr.box.bottomY, tr.rangeM,
+                        if (stageTtc) depth.firstOrNull { it.trackId == tr.id }?.ttcS else null,
+                        sampled = runDet && !tr.predicted,
+                    )
+                },
+                lead?.id,
+            )
+            cutIns = cf.ids
+            cutInEvents = cf.started
         }
         prevLeadSeen = lead != null
         prevLeadTtcS = ttc
@@ -435,7 +653,7 @@ class AdasPipeline(
             else -> lastSpeedSource ?: "GPS"
         }
         return PipelineOutput(
-            tracks, lead, hold.isHeld, lanes, ego, assess, speed, src, ttc,
+            tracks, lead, leadHeld, lanes, ego, assess, speed, src, ttc,
             det.inferMs, laneMs, totalMs, activeLaneModel,
             vtLabel, vtConf, vtMs,
             marking = marking,
@@ -446,8 +664,12 @@ class AdasPipeline(
             laneSrcTNs = laneSrcTNs,
             depth = depth,
             detRan = runDet,
-            hudLanes = if (laneSmoothV2) hudInterp.at(tMs) else lanes,
+            hudLanes = hud,
             laneVideoMs = laneVideoMs,
+            decisionLanes = decisionLanes,
+            cutIns = cutIns,
+            cutInEvents = cutInEvents,
+            hudSmoothLanes = hudSmooth,
         )
     }
 
@@ -478,9 +700,29 @@ class AdasPipeline(
         if (activeLaneModel == "UFLDv2s") {
             // amendment 1d: robust smooth fit per lane (drops the bars onto the next line), then smooth frame to frame;
             // lanes are image pixels = crop origin + CULane 1640x590 scaled to the crop
-            lanes = com.fa26ai71.adas.marking.LaneCleaner.cleanImage(lanes, rect.width() / 1640.0, rect.height() / 590.0,
-                rect.left.toDouble(), rect.top.toDouble())
-            lanes = studentLaneSmoother.smooth(lanes, tMs)
+            val sx = rect.width() / 1640.0
+            val sy = rect.height() / 590.0
+            // amendment 4b: row-continuity filter (C1), then occlusion by the detector boxes (O1), before the cleaner in every mode
+            if (laneRowFilterOn) {
+                lanes = com.fa26ai71.adas.marking.LaneRowFilter.filter(
+                    lanes, bitmap.width.toFloat() / com.fa26ai71.adas.marking.LaneRowFilter.DEFAULT_GRID,
+                )
+            }
+            if (laneOcclusionOn) lanes = com.fa26ai71.adas.marking.LaneOcclusion.apply(lanes, latestDetBoxes)
+            if (laneSmoothMode == "v3") {
+                // amendment 4 (L2): the cleaner's curves are tracked per slot; output = the filtered curves sampled every 10 px
+                val curves = com.fa26ai71.adas.marking.LaneCleaner.cleanImageCurves(lanes, sx, sy, rect.left.toDouble(), rect.top.toDouble())
+                lanes = studentLaneSmootherV3.smooth(curves, tMs, bitmap.width.toFloat(), rect.top.toFloat(), rect.height().toFloat())
+            } else {
+                lanes = if (laneCurveOn) {
+                    // amendment 4 (L1): the cleaner's quadratic sampled every 10 px instead of the cleaned points
+                    com.fa26ai71.adas.marking.LaneCleaner.cleanImageCurves(lanes, sx, sy, rect.left.toDouble(), rect.top.toDouble())
+                        .map { it.sample() }
+                } else {
+                    com.fa26ai71.adas.marking.LaneCleaner.cleanImage(lanes, sx, sy, rect.left.toDouble(), rect.top.toDouble())
+                }
+                lanes = studentLaneSmoother.smooth(lanes, tMs)
+            }
         }
         val laneMs = (System.nanoTime() - lt0) / 1e6
         clrnetRuntime?.takeIf { activeLaneModel == "CLRNet" || activeLaneModel == "UFLDv2s" }?.let {
@@ -522,7 +764,7 @@ class AdasPipeline(
         var events: FrameLaneEvents? = null
         var eventsMs = 0.0
         val eng = laneEventEngine
-        if (laneEventsOn && eng != null) {
+        if (laneEventsOn && eng != null && laneSourceMode != LaneSource.HUD) {
             val mk = lastMarking
             events = eng.update(
                 tNs = tNs,
@@ -555,11 +797,18 @@ class AdasPipeline(
         lastDetS = Double.NEGATIVE_INFINITY; prevFrameS = Double.NaN
         prevLeadSeen = false; prevLeadTtcS = null; prevLeadRangeM = null
         leadHold.reset()
+        leadDebounce.reset()
+        trackRangeHist.clear()
+        resetTtcGateState()
+        cutInDetector.reset()
         depthStage?.reset()
         rangeHist.clear()
         lastLanes = emptyList()
+        latestDetBoxes = emptyList()
         studentLaneSmoother.reset()
+        studentLaneSmootherV3.reset()
         hudInterp.reset()
+        hudSmoother.reset()
         simActive = false
         simSpeedMps = null
         vtVoter?.reset()
@@ -590,5 +839,7 @@ class AdasPipeline(
         /** ed_phone_marking_20261003/marking_c16_ensemble.onnx sha256. */
         const val MARKING_SHA256 = "eecaadc6d4343e3b84df5c5561fce765ed1e12a2de4886235c1b3a994c2999cf"
         const val MARKING_ASSET = "models/marking_c16_ensemble.onnx"
+        /** [recentHoldLead] entry for a frame without a LeadHold lead */
+        private const val NO_LEAD = Int.MIN_VALUE
     }
 }

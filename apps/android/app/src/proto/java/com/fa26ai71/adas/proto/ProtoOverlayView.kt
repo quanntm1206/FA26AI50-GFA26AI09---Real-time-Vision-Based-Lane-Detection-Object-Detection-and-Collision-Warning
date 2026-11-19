@@ -6,6 +6,8 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.util.AttributeSet
 import android.view.View
 import kotlin.math.sqrt
@@ -18,6 +20,7 @@ data class EgoMarkStyle(
 )
 
 data class OverlayState(
+    /** Lanes to draw: last result / HUD lanes, or with lane_hud_smooth=on (amendment 5, HS) the smoothed HUD lanes; [egoMarks] hold the same point lists, so those lanes are drawn once, styled. */
     val lanes: List<List<Pair<Float, Float>>> = emptyList(),
     val tracks: List<Track> = emptyList(),
     val leadId: Int? = null,
@@ -54,13 +57,38 @@ data class OverlayState(
     val egoMarks: List<EgoMarkStyle> = emptyList(),
     val laneState: String? = null,
     val laneBanner: String? = null,
+    /** box_smooth=on (amendment 4, B1): the boxes to draw (smoothed, plus recently missed ones at half opacity) instead of [tracks]; null = draw [tracks]. */
+    val smoothed: List<SmoothedTrack>? = null,
+    /** cutin=on (amendment 5, CI): tracks with an active cut-in warning (orange box + "CUT-IN"), and the number of cut-in events so far (a rise = one beep). */
+    val cutInIds: Set<Int> = emptySet(),
+    val cutInSeq: Long = 0L,
 )
 
 class ProtoOverlayView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null,
 ) : View(context, attrs) {
     @Volatile var state = OverlayState()
-        set(value) { field = value; postInvalidateOnAnimation() }
+        set(value) {
+            // cut-in beep: once per event (the event counter rose), never on the frames that keep the warning
+            if (value.cutInSeq > lastCutInSeq) beepCutIn()
+            lastCutInSeq = value.cutInSeq
+            field = value; postInvalidateOnAnimation()
+        }
+
+    private var lastCutInSeq = 0L
+    private var tone: ToneGenerator? = null
+
+    /** The beep of the lane-crossing warning of the main app (MainActivity: TONE_PROP_BEEP2, 300 ms); the proto build has no other warning sound. */
+    private fun beepCutIn() {
+        val t = tone ?: runCatching { ToneGenerator(AudioManager.STREAM_MUSIC, 100) }.getOrNull()?.also { tone = it }
+        runCatching { t?.startTone(ToneGenerator.TONE_PROP_BEEP2, 300) }
+    }
+
+    override fun onDetachedFromWindow() {
+        tone?.release()
+        tone = null
+        super.onDetachedFromWindow()
+    }
 
     /** Video / PC-stream frame drawn under HUD (camera preview unused in replay). */
     @Volatile var replayBackground: Bitmap? = null
@@ -71,6 +99,11 @@ class ProtoOverlayView @JvmOverloads constructor(
         style = Paint.Style.STROKE; strokeWidth = 1.5f; color = Color.GRAY
     }
     private val leadPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 8f }
+    /** cut-in warning: orange box and label (amendment 5, CI) */
+    private val cutInPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 8f; color = Color.rgb(255, 140, 0)
+    }
+    private val cutInText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(255, 140, 0); textSize = 28f; isFakeBoldText = true }
     private val lanePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = Color.CYAN }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 36f }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 28f }
@@ -118,12 +151,13 @@ class ProtoOverlayView @JvmOverloads constructor(
         for (ego in s.egoMarks) {
             drawEgoMark(canvas, ego, ::map)
         }
-        val visible = s.tracks.filter { OverlayLabels.shouldDraw(it.box.className, s.showTraffic) }
+        val drawn = s.smoothed ?: s.tracks.map { SmoothedTrack(it) }
+        val visible = drawn.filter { OverlayLabels.shouldDraw(it.track.box.className, s.showTraffic) }
         val desiredY = FloatArray(visible.size)
         val boxLeft = FloatArray(visible.size)
         val boxRight = FloatArray(visible.size)
         for (i in visible.indices) {
-            val tr = visible[i]
+            val tr = visible[i].track
             val tl = map(tr.box.x1, tr.box.y1)
             val br = map(tr.box.x2, tr.box.y2)
             desiredY[i] = (tl.second - 8f).coerceAtLeast(top + 40f)
@@ -138,22 +172,29 @@ class ProtoOverlayView @JvmOverloads constructor(
             else -> Color.YELLOW
         }
         for (i in visible.indices) {
-            val tr = visible[i]
+            val tr = visible[i].track
+            val cut = tr.id in s.cutInIds
             val p = when {
+                cut -> cutInPaint
                 tr.decorative -> decoPaint
                 tr.id == s.leadId -> leadPaint
                 else -> boxPaint
             }
+            // a box kept from an earlier frame (box_smooth) is drawn at half opacity, box and label alike
+            val a = (visible[i].alpha.coerceIn(0f, 1f) * 255f).toInt()
             val b = tr.box
             val tl = map(b.x1, b.y1)
             val br = map(b.x2, b.y2)
+            val textPaint2 = if (cut) cutInText else small
+            if (a < 255) { p.alpha = a; textPaint2.alpha = a }
             canvas.drawRect(tl.first, tl.second, br.first, br.second, p)
             val label = OverlayLabels.formatTrackLabel(
                 b.className, tr.id, tr.rangeM, tr.rangeSigmaM,
                 held = tr.id == s.leadId && s.leadHeld,
                 vehicleTypeLabel = if (tr.id == s.leadId) tr.vehicleTypeLabel else null,
             )
-            canvas.drawText(label, tl.first, labelY[i], small)
+            canvas.drawText(if (cut) "CUT-IN $label" else label, tl.first, labelY[i], textPaint2)
+            if (a < 255) { p.alpha = 255; textPaint2.alpha = 255 }
         }
         if (s.hudVisible) {
             barPaint.color = when (s.state) {

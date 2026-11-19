@@ -12,6 +12,8 @@ import kotlin.math.abs
  *  2. least-squares quadratic x(y) on those inliers (a line when they span < [QUAD_MIN_SPAN] px of y or are < 5);
  *  3. points within [FIT_TOL_PX] of that curve, refit once, and output (curve(y), y) at those points' rows.
  * Lanes with < [MIN_POINTS] points are dropped. Mirrored in scripts/phone/lane_clean.py (same constants and order).
+ * Amendment 4 (L1): [curves] / [cleanImageCurves] expose the final quadratic of each kept lane as a [LaneCurve]; [clean] and
+ * [cleanImage] are unchanged.
  */
 object LaneCleaner {
     const val LINE_TOL_PX = 12.0
@@ -33,8 +35,35 @@ object LaneCleaner {
         clean(lanes.map { ln -> ln.map { (x, y) -> (x - x0) / sx to (y - y0) / sy } })
             .map { ln -> ln.map { (x, y) -> (x * sx + x0).toFloat() to (y * sy + y0).toFloat() } }
 
-    private fun fitLane(pts: List<Pair<Double, Double>>, scaleX: Double): List<Pair<Double, Double>> {
-        if (pts.size < 3) return pts
+    /**
+     * Amendment 4 (L1): the final fitted curve of every lane [clean] keeps, same lanes in the same order, in the scale of [lanes]
+     * (CULane pixels). yMin / yMax = the smallest / largest y of the points [clean] outputs for that lane. A lane passed through
+     * unfitted (< 3 points, or no pair of points [MIN_PAIR_DY] apart) gets the least-squares line / quadratic of its own points.
+     */
+    fun curves(lanes: List<List<Pair<Double, Double>>>, scaleX: Double = 1.0): List<LaneCurve> =
+        lanes.mapNotNull { curveOf(fitLaneFull(it, scaleX)) }
+
+    /**
+     * [curves] for lanes in image pixels (CULane x / y scaled by [sx] / [sy], offset [x0] / [y0]), as [cleanImage]: the curves are
+     * in image pixels ([LaneCurve.toImage]). Sampling one of them every 10 px gives (up to Float rounding) the points of [cleanImage]
+     * on the same rows plus the grid in between.
+     */
+    fun cleanImageCurves(lanes: List<List<Pair<Float, Float>>>, sx: Double, sy: Double, x0: Double = 0.0, y0: Double = 0.0): List<LaneCurve> =
+        curves(lanes.map { ln -> ln.map { (x, y) -> (x - x0) / sx to (y - y0) / sy } }).map { it.toImage(sx, sy, x0, y0) }
+
+    /** Result of fitting one lane: its final curve (null when none) and the points [clean] outputs for it. */
+    private class Fit(val curve: DoubleArray?, val points: List<Pair<Double, Double>>)
+
+    private fun curveOf(f: Fit): LaneCurve? {
+        val c = f.curve ?: return null
+        if (f.points.size < MIN_POINTS) return null
+        return LaneCurve(c[0], c[1], c[2], f.points.minOf { it.second }, f.points.maxOf { it.second })
+    }
+
+    private fun fitLane(pts: List<Pair<Double, Double>>, scaleX: Double): List<Pair<Double, Double>> = fitLaneFull(pts, scaleX).points
+
+    private fun fitLaneFull(pts: List<Pair<Double, Double>>, scaleX: Double): Fit {
+        if (pts.size < 3) return Fit(if (pts.size >= 2) fit(pts) else null, pts)
         // 1. RANSAC line over all pairs
         var bestA = 0.0; var bestB = 0.0; var bestN = -1
         for (i in pts.indices) for (j in i + 1 until pts.size) {
@@ -46,21 +75,21 @@ object LaneCleaner {
             for (p in pts) if (abs(p.first - (a + b * p.second)) <= tol(p.second, LINE_TOL_PX) * scaleX) n++
             if (n > bestN) { bestN = n; bestA = a; bestB = b }
         }
-        if (bestN < 0) return pts
+        if (bestN < 0) return Fit(fit(pts), pts)
         var inl = pts.filter { abs(it.first - (bestA + bestB * it.second)) <= tol(it.second, LINE_TOL_PX) * scaleX }
         // 2.-3. quadratic (or line) on the inliers, re-select within FIT_TOL_PX, refit once
         var c = fit(inl)
         inl = pts.filter { abs(it.first - curveX(c, it.second)) <= tol(it.second, FIT_TOL_PX) * scaleX }
-        if (inl.size < MIN_POINTS) return emptyList()
+        if (inl.size < MIN_POINTS) return Fit(null, emptyList())
         c = fit(inl)
-        return inl.map { curveX(c, it.second) to it.second }
+        return Fit(c, inl.map { curveX(c, it.second) to it.second })
     }
 
     /** Tolerance at CULane row y: [base] at the bottom (590), base * (1 + FAR_GAIN) at the crop top (270). */
     fun tol(y: Double, base: Double): Double = base * (1.0 + FAR_GAIN * ((590.0 - y) / 320.0).coerceIn(0.0, 1.0))
 
-    private const val YC = 430.0      // centre / scale of y for a well-conditioned quadratic
-    private const val YS = 100.0
+    private const val YC = LaneCurve.YC      // centre / scale of y for a well-conditioned quadratic (430 / 100)
+    private const val YS = LaneCurve.YS
 
     private fun curveX(c: DoubleArray, y: Double): Double { val t = (y - YC) / YS; return c[0] + c[1] * t + c[2] * t * t }
 

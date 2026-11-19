@@ -11,11 +11,19 @@ object AppDefaults {
     const val DET_SCHEDULE = "adaptive"
     const val LANE_EVERY = FpsConfig.LANE_EVERY_SPEED
     const val LANE_SMOOTH = "v2"
+    /** a73_adapt_v1 winner X1 = D-d (gates PASS, parity r2 PASS b209f74); rollback: "544x960_fp16" */
+    const val DET_VARIANT = "544x960_fp16_dd"
+    /** amendment 4 B1 (offline: breaks 181 -> 116 /min, jitter p90 8.4 -> 5.1 px; phone F16 gates PASS 2026-11-19): display only */
+    const val BOX_SMOOTH = "on"
+    /** amendment 4c/4d S1/S1b NOT default: phone F16 warns on 34 tracks vs 4 (per-track TTC of far new tracks, e.g. 1.8 s at 100 m) */
+    const val LEAD_DEBOUNCE = "off"
 
     fun interactiveFps(): FpsConfig = FpsConfig(
         detSchedule = DET_SCHEDULE,
         laneEvery = LANE_EVERY,
         laneSmooth = LANE_SMOOTH,
+        boxSmooth = BOX_SMOOTH,
+        leadDebounce = LEAD_DEBOUNCE,
         laneLog = false,
     )
 }
