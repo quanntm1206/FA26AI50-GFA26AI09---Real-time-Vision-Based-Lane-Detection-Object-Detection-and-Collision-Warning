@@ -69,3 +69,17 @@ bypass. These are false warnings. Decision: S1 / S1b stay behind the flag (defau
 (minimum history and range limit) as a new registered amendment, then repeat the phone run.
 
 Lane jaggedness (user symptom 1) is not fixed by any candidate under the registered gates; the app keeps lane_smooth v2.
+## Amendment 5 / 5b offline results (2026-11-19; data D:/FA26AI71_d4/out/amend5; F15 runs of runs/amend4_20261119/P and runs/P/F15_r1)
+
+| Item | Change | Offline result | Gate | Verdict |
+|---|---|---|---|---|
+| S1c TTC gate + lead debounce on27 | TtcGate.kt (>= 1.0 s range history, <= 60 m), rangeHist cleared on lead change (K25) | VN minutes 5-15, F15_r1/r2/r3: warning onsets on tracks > 60 m 0 / 0 / 0 (S1b ungated: 11 / 16 / 12); onsets 9 / 9 / 4; lead switches 24.6 -> 9.8, 24.3 -> 9.0, 23.8 -> 9.8 /min; p95 warn_delay 0 ms, none lost | FW, B2 -50 %, warn_delay | PASS offline -> F18 |
+| EV warning events | WarningEvents.kt: events.csv kind warning / warning_end / cutin | rows written from the next phone run | - | done |
+| CI v1 cut-in (K26) | CutInDetector.kt: TLC <= 1 s, range <= 30 m or ttc <= 3 s | 4 / 7 / 6 events per ~10 min; all 4 F15_r1 events labelled false from the frames (queue, stop at a red light, vehicle already in the ego lane) | false <= 1 / 10 min | FAIL |
+| CI v2 (amendment 5b) | gated per-track TTC <= 3 s, lateral speed >= 0.4 m/s, d history >= 0.5 m | 3 / 2 / 0 events; all 5 labelled false (oncoming car beyond the median with a tracker id jump, stop at a red light x3, truck alongside) | false <= 1 / 10 min | FAIL -> cutin stays off; no labelled true cut-in in the VN window, recall not validated |
+| SD decoder window 2 / 3 | UfldV2Decoder window (the decoder already used argmax +- 1 softmax mean) | G4 at lane results 12.87 -> 12.83 / 12.92 px; HUD G4 18.21 -> 18.26 / 18.35 px; G3 0.848 -> 0.847 | G4 <= 0.8 x | FAIL (no effect) |
+| HS HUD lane 1 Euro | LaneHudSmoother.kt (Casiez et al. CHI 2012) | HUD G4 18.21 -> 19.57 px, J3 p90 2.04 -> 3.38 px | G4 <= 0.8 x | FAIL (worse) |
+
+Finding: G4 of the lanes at the lane-result time is 12.9 px but 18.2 px on the HUD frames (HUD lane age p50 134 ms, p95 267 ms): a large part
+of the visible lane error is the lane result rate, not the decoder. Hence F18 caps the lane spacing (lane_every_max 3, item LP), measured on the phone.
+Clip runs have no ego speed (metrics.csv speed_mps = 0 for all frames), so lane_every=speed runs at its widest spacing on the clip.
