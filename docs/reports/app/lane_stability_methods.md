@@ -167,7 +167,7 @@ doi:10.1109/IVS.2003.1212895 (flat-road geometry from the horizon row and camera
   FW 2.43 /min, missed first warnings 2 / 8 -> KITTI gate PASS. VN phone campaign F22 vs F17 running (runs/amend6c_20261120).
 - 6c VN phone (runs/amend6c_20261120, F15 = F17 control, F16 = F22, 3 rounds, battery): warn_rate F17 12.25 / 12.29 / 12.26, F22 11.97 /
   12.20 / 12.39 FPS, L3 pass in all 6 runs, battery temp max 36.5 C. Warning onsets minutes 5-15 (labels
-  `D:/FA26AI71_d4/out/amend6/labels_a6c_vn.json`): F22 r1 8 onsets / 5 false, r2 11 / 7 false, r3 7 / 4 false (oncoming trucks beyond the
+  `D:/FA26AI71_d4/out/amend6/labels_a6c_vn.json`): F22 r1 8 onsets / 4 false, r2 11 / 6 false, r3 7 / 4 false (oncoming trucks beyond the
   median at 318-325 s and 798 s, far cars 50-97 m at 405, 686, 704, 722 s) -> F22 FAIL the VN gate (<= 2 false / 10 min). The PC reference
   (D1 teacher + ByteTrack + EKF-h + geometric corridor, `pc_ttc_kitti.py --video`) warns on the same oncoming trucks at 318-329 s.
 - 6d F23 = F22 + ttc_gate on40 on the depth-stage TTC (TtcGate.stageGate, 83b6086). Offline gate on the 3 F22 phone runs: 4-5 onsets
