@@ -465,5 +465,21 @@
    "never_relaxed": true
   },
   "amendment_4_candidates": "L1, L2, L3, B1 keep their registered gates; their offline results are reported as measured (L2 negative)"
+ },
+ "amendment_4c": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any S1 result (user decision 2026-11-19: add a stable-lead variant to the same phone campaign); observed on F15_r1 (box_flicker.py): 27.0 lead switches per minute, minutes 5-20",
+  "candidate": {
+   "S1": "lead debounce after LeadSelector/LeadHold: a new lead track replaces the current one only when it has been the selector's choice on >= 5 consecutive frames, or the current lead track is absent for >= 3 frames, or the new candidate has ttc_s < 2.0 (safety bypass: immediate switch). Extra lead_debounce = off|on (default off). Display, events and TTC use the debounced lead."
+  },
+  "metrics": {
+   "B2": "lead switches per minute (box_flicker.py)",
+   "warn_delay": "for every warning event (events.csv, level >= MODERATE) of the F15 replay: delay of the same event under S1 (ms); offline replay applies the S1 rule to the phone is_lead / ttc_s sequence of tracks.csv"
+  },
+  "gates": {
+   "offline": "B2 reduced >= 50 % relative vs F15_r1; no warning event lost; p95 warn_delay <= 200 ms (5 frames at ~14 FPS = ~350 ms upper bound, bypass for ttc < 2 s)",
+   "phone": "S1 joins the F16 combination when it passes offline; phone gates as amendment 4 plus B2(F16) <= 0.5 B2(F15) and warning events per minute(F16) >= 0.95 x F15",
+   "never_relaxed": true
+  }
  }
 }
