@@ -30,6 +30,11 @@
       "date": "2026-11-05",
       "by": "user",
       "change": "G5 added: the deployed student must run fully on the A73 GPU delegate: benchmark_model --use_gpu reports N == M nodes delegated for the exact exported file, and every phone run records lane_backend == gpu (results.json / headless.json); a run with lane_backend != gpu is invalid. Goal: less heat and higher FPS than CLRNet on the CPU."
+    },
+    {
+      "date": "2026-11-19",
+      "by": "assistant (user order 2026-11-19: train the lane student in parallel as a fallback, app_fps_protocol_v1 amendment_5 item RT)",
+      "change": "RT1 registered before any RT1 number: same recipe as stage2 (distill 0.25, teacher_train predictions, AdamW 1e-3 one-cycle, batch 32, hidden 512, 800x320, seed 17) with grid 200 instead of 100 (cell ~8.2 px instead of ~16.6 px at 1640; target: row-anchor quantisation / jagged lanes on the A73 clip), 20 epochs (stage2 seed 17 best VAL epochs were ep15-ep20), save every 5. Selection: best VAL full F1 over saved epochs (official evaluator, eval_subset.py); CULane test never read. Adoption gate: VAL full F1 >= 0.765071 - 0.01 (stage2 seed 17 best) AND on the A73 clip replay G4 <= 0.8 x the shipped student AND G3 >= shipped - 0.03 (app_fps_protocol_v1 amendment_5 metrics) AND HTP export runs fully on the phone (G5 as amended for the htp backend). Temporal-consistency loss is NOT part of RT1 (CULane lists are not consecutive frames); a temporal variant needs its own amendment."
     }
   ]
 }
