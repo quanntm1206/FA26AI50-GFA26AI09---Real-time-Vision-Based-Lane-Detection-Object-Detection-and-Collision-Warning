@@ -66,6 +66,12 @@ Khi trích trong báo cáo: dùng đúng mục "Trích dẫn" bên dưới, ghi 
 | Integer quantization | B. Jacob et al. *Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference.* CVPR 2018 | https://doi.org/10.1109/CVPR.2018.00286 | int8 trên điện thoại | không nói gì về fp16, nên không áp dụng cho E5 |
 | Quantization whitepaper | R. Krishnamoorthi. *Quantizing deep convolutional networks for efficient inference: A whitepaper.* arXiv:1806.08342, 2018 | https://arxiv.org/abs/1806.08342 | int8 trên điện thoại | không thử entropy hay percentile calibration |
 
+## 3f. Paper ĐÃ DÙNG cho horizon / lane ảo (app_fps_protocol_v1 amendment 6, 2026-11-20)
+| Tên | Trích dẫn | Link | Dùng ở đâu | Dùng thế nào |
+|---|---|---|---|---|
+| VPGNet | S. Lee et al. *VPGNet: Vanishing Point Guided Network for Lane and Road Marking Detection and Recognition.* ICCV 2017 | https://doi.org/10.1109/ICCV.2017.215 | `marking/VanishingPoint.kt`, `marking/LanePlausibility.kt` | lane hội tụ về điểm tụ → loại lane không hội tụ (kết quả: FAIL gate G3/OV, cờ tắt) |
+| Flat-road geometry | G. P. Stein, O. Mano, A. Shashua. *Vision-based ACC with a Single Camera: Bounds on Range and Range Rate Accuracy.* IEEE IV 2003 | https://doi.org/10.1109/IVS.2003.1212895 | `marking/VirtualLane.kt`, `CalibrationActivity.kt` | lane ảo từ hàng horizon + chiều cao camera + bề rộng xe |
+Kiểm Crossref provenance `pass` (2026-11-20).
 ## 4. Ghi chú phương pháp tự làm (không phải paper, phải mô tả trong báo cáo)
 - Pack seg BDD100K v1: mask **dẫn xuất** = vùng liên thông 8 hướng của semantic map chính thức (`dataset/BDD100K_INSSEG.md`).
 - Pack det BDD100K v2: sửa lỗi v1 thiếu pedestrian/motorcycle/bicycle (tên 2018 `person/motor/bike`), `protocol/dataset_registry_v1.json`.

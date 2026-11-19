@@ -5,7 +5,11 @@
 - **Flags that exist but are OFF** (failed their gates, see `docs/reports/app/lane_stability_methods.md`): `lead_debounce`, `ttc_gate`, `cutin`, `lane_curve`, `lane_smooth=v3`, `lane_source`, `lane_rowfilter`, `lane_occlusion`, `lane_window`, `lane_hud_smooth`.
 - **Known limits for the demo**: lead box switches about 20-26 times / min; lane on the HUD lags the lane result (p50 134 ms); no cut-in warning; warnings on the VN clip are rare (1-2 per 10 min, at a red-light stop).
 - **Demo videos** (not in git): VN clip A/B F17 | F18 | CLRNet PC and KITTI 0007 old vs F17, on the build PC under `E:\week_runs\demo_ab` with README; live-road demo not done yet.
-# Phone prototype 2026-11-10 — object side, ready for the depth work (read this first)
+- **Amendment 6 (2026-11-20, night)** — results in `docs/reports/app/lane_stability_methods.md`:
+  - `lane_vp` / `lane_virtual` (vanishing point filter, virtual ego lane) exist but are OFF: G3 0.874 -> 0.750 and OV gates failed (the filter also drops real ego lanes in the city).
+  - **Setup screen "Setup lane ảo"** (button on the proto main screen, `CalibrationActivity`): Start -> (1) drive straight ~10 s (horizon / vanishing point), (2) left wheel on the left marking 3 s, (3) right wheel on the right marking 3 s -> Save (Retry / Reset available). Stored in SharedPreferences, logged in run.json (`vl_cal`), override for headless runs with the `vl_cal` extra. Only used when `lane_virtual=on`. Not yet tested on a real road.
+  - **TTC**: the interactive default is still range=app, ttc=app (KITTI dev TTC MAE 12.7 s, FCW F1 0.08). Candidate F23 = range `v2m` + ttc `ekf_h` + `ttc_gate=on40` (448a51a): KITTI dev F1 0.64, 1.55 false warnings/min, MAE 0.44 s; VN clip 1 false warning onset per 10 min (offline / replay). Not the default yet: waits for one on-device confirm run with 448a51a and the owner's decision. Headless: `run_config` range=v2m ttc=ekf_h + fps extra `ttc_gate=on40`.
+  - Videos (not in git): `E:\week_runs\demo_ab\ab_kitti_0007_f23.mp4`, `ab_vn_f23.mp4`, `ab_vn_vp_a6.mp4`.# Phone prototype 2026-11-10 — object side, ready for the depth work (read this first)
 
 Branch: `app/feat-phone-proto-20261110` (from `app/exp-e5-phone-bench`). Purpose: an Android prototype on the **Samsung Galaxy A73**
 (`AdasProto`, flavor `proto`) that the depth/range work can build on. The object detector is already chosen, measured and wired;
