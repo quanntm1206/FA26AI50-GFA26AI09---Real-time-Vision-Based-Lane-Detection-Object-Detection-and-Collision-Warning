@@ -219,6 +219,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var lastStateLogged: String? = null
     /** amendment 5 (EV): warning / warning_end rows of events.csv from the lead's warning level */
     private val warningEvents = WarningEvents()
+    /** amendment 5 (CI): cut-in warnings started in this run (the overlay beeps when it rises); processFrame thread only */
+    @Volatile private var cutInEventCount = 0L
     private var thermalHeadroom = Float.NaN
     private var lastHeadroomMs = 0L
     private val totalMsHist = ArrayDeque<Double>()
@@ -752,6 +754,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         pipeline?.clear()
         boxSmoother.reset()
         warningEvents.reset()
+        cutInEventCount = 0L
         mode = m
         home.visibility = View.GONE
         controls.visibility = View.VISIBLE
@@ -1045,6 +1048,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         laneState: String? = null,
         laneBanner: String? = null,
         smoothed: List<SmoothedTrack>? = null,
+        cutInIds: Set<Int> = emptySet(),
+        cutInSeq: Long = cutInEventCount,
     ): OverlayState = OverlayState(
         lanes = lanes,
         tracks = tracks,
@@ -1083,6 +1088,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         laneState = laneState,
         laneBanner = laneBanner,
         smoothed = smoothed,
+        cutInIds = cutInIds,
+        cutInSeq = cutInSeq,
     )
 
     private fun videoReplaySpeedKmh(videoMs: Long?): Double? {
@@ -1371,6 +1378,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 )
                 warningEvents.update(tNs, level, leadId, out.ttcS, out.lead?.rangeM)?.let { runLogger?.event(it.tNs, it.kind, it.detail) }
             }
+            // amendment 5 (CI): one events.csv row (kind "cutin") per cut-in warning that started on this frame
+            for (ev in out.cutInEvents) {
+                WarningEvents.cutInRow(tNs, ev).let { runLogger?.event(it.tNs, it.kind, it.detail) }
+                cutInEventCount++
+            }
             val sorted = totalMsHist.sorted()
             lastSpeedSource = out.speedSource
             if (out.laneModel.isNotBlank() && out.laneModel != "none") {
@@ -1401,6 +1413,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 egoMarks = egoMarks,
                 laneState = le?.heldState,
                 laneBanner = bannerNow,
+                cutInIds = out.cutIns.toSet(),
             )
             runOnUiThread { overlay.state = ov }
         } catch (t: Throwable) {
@@ -1717,6 +1730,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setLaneOcclusion(it.laneOcclusionOn)
             pipe.setLeadDebounce(it.leadDebounceOn, it.leadDebounceBypassTtcS)
             pipe.setTtcGate(it.ttcGateOn)
+            pipe.setCutIn(it.cutinOn)
         }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }

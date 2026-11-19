@@ -173,4 +173,36 @@ class FpsConfigLaneSmoothTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun ttcGateRejectsUnknown() { FpsConfig.fromExtras(mapOf("ttc_gate" to "yes")) }
+
+    // ---- amendment 5: cutin (CI)
+
+    @Test
+    fun cutinDefaultsOffAndParses() {
+        val d = FpsConfig.fromExtras(emptyMap())
+        assertEquals("off", d.cutin)
+        assertEquals(false, d.cutinOn)
+        assertEquals("off", d.toJson().getString("cutin"))
+        assertEquals(FpsConfig(), d)
+        val on = FpsConfig.fromExtras(mapOf("cutin" to " on "))
+        assertEquals("on", on.cutin)
+        assertEquals(true, on.cutinOn)
+        assertEquals("on", on.toJson().getString("cutin"))
+        assertTrue(FpsConfig.KEYS.contains("cutin"))
+        assertEquals(FpsConfig.KEYS.size, FpsConfig.KEYS.toSet().size)
+    }
+
+    @Test
+    fun cutinIsIndependentOfTheOtherExtras() {
+        val c = FpsConfig.fromExtras(mapOf("cutin" to "on", "ttc_gate" to "on", "lead_debounce" to "on27", "lane_smooth" to "v3"))
+        assertEquals(true, c.cutinOn)
+        assertEquals(true, c.ttcGateOn)
+        assertEquals(true, c.leadDebounceOn)
+        assertEquals("v3", c.laneSmooth)
+        val g = FpsConfig.fromExtras(mapOf("ttc_gate" to "on"))
+        assertEquals(false, g.cutinOn)
+        assertEquals(false, FpsConfig.fromExtras(mapOf("cutin" to "on")).ttcGateOn)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun cutinRejectsUnknown() { FpsConfig.fromExtras(mapOf("cutin" to "yes")) }
 }

@@ -51,6 +51,9 @@ data class PipelineOutput(
      * with lane_source=last, to [hudLanes] with lane_source=hud. The ego marks index into this list.
      */
     val decisionLanes: List<List<Pair<Float, Float>>> = emptyList(),
+    /** Track ids with an active cut-in warning (amendment 5, CI; cutin=on, else empty) and the warnings that started on this frame. */
+    val cutIns: List<Int> = emptyList(),
+    val cutInEvents: List<CutInEvent> = emptyList(),
 )
 
 /**
@@ -133,6 +136,9 @@ class AdasPipeline(
     private var prevGateLeadId: Int? = null
     private val recentHoldLead = IntArray(TtcGate.LEAD_RECENT_FRAMES) { NO_LEAD }
     private var recentHoldPos = 0
+    /** amendment 5 (CI): cutin=on runs [cutInDetector] after the lead selection; unused while off. */
+    @Volatile private var cutInOn = false
+    private val cutInDetector = CutInDetector()
     private val kf = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
     private val forward = ForwardAccel()
     private val rangeHist = ArrayDeque<RangeSample>()
@@ -238,6 +244,11 @@ class AdasPipeline(
         prevGateLeadId = null
         recentHoldLead.fill(NO_LEAD)
         recentHoldPos = 0
+    }
+    /** cutin [on] (amendment 5, CI); off = the code of amendment 4d / S1c, unchanged (no detector call, empty outputs). */
+    fun setCutIn(on: Boolean) {
+        cutInOn = on
+        cutInDetector.reset()
     }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
@@ -571,6 +582,25 @@ class AdasPipeline(
             lastDetFrame = frameIndex
             lastDetS = tS
         }
+        // amendment 5 (CI): cut-in warning after the lead selection. Range / ttc are the values tracks.csv logs for the track (the app TTC only
+        // exists for the lead, so a non-lead track has a ttc only with a depth-stage TTC); predicted boxes and skipped detector frames give no sample.
+        var cutIns: List<Int> = emptyList()
+        var cutInEvents: List<CutInEvent> = emptyList()
+        if (cutInOn) {
+            val cf = cutInDetector.update(
+                tS, ego,
+                tracks.filter { !it.decorative && it.box.className in CutInDetector.CLASSES }.map { tr ->
+                    CutInTrack(
+                        tr.id, tr.box.bottomCenterX, tr.box.bottomY, tr.rangeM,
+                        if (stageTtc) depth.firstOrNull { it.trackId == tr.id }?.ttcS else null,
+                        sampled = runDet && !tr.predicted,
+                    )
+                },
+                lead?.id,
+            )
+            cutIns = cf.ids
+            cutInEvents = cf.started
+        }
         prevLeadSeen = lead != null
         prevLeadTtcS = ttc
         prevLeadRangeM = lead?.rangeM
@@ -596,6 +626,8 @@ class AdasPipeline(
             hudLanes = hud,
             laneVideoMs = laneVideoMs,
             decisionLanes = decisionLanes,
+            cutIns = cutIns,
+            cutInEvents = cutInEvents,
         )
     }
 
@@ -726,6 +758,7 @@ class AdasPipeline(
         leadDebounce.reset()
         trackRangeHist.clear()
         resetTtcGateState()
+        cutInDetector.reset()
         depthStage?.reset()
         rangeHist.clear()
         lastLanes = emptyList()

@@ -12,6 +12,7 @@ data class WarningRow(val tNs: Long, val kind: String, val detail: String)
  *  - a rise from 0 to >= 1 writes a "warning" row at the frame's t_ns (level 1 -> 2 while held is not a new onset: no row);
  *  - a fall to 0 writes a "warning_end" row. Its track is the track of the warning being ended; ttc and range are of the current frame.
  * Always on: it only adds events.csv rows. Parsed by scripts/phone/lead_debounce_replay.py (kind == "warning", `level=`).
+ * Cut-in rows (amendment 5, CI; cutin=on) are separate rows of kind "cutin" ([cutInRow]); they never count as lead warnings.
  */
 class WarningEvents {
     private var prevLevel = 0
@@ -44,6 +45,18 @@ class WarningEvents {
     companion object {
         const val KIND_WARNING = "warning"
         const val KIND_END = "warning_end"
+        /** cut-in warning (amendment 5, CI): events.csv kind "cutin", detail `track=<id>;tlc=<s>;range=<m>` (see [cutInDetail]) */
+        const val KIND_CUTIN = "cutin"
+
+        /** `track=<id>;tlc=<s>;range=<m or empty>` of a cut-in event (no commas: events.csv has three columns). */
+        fun cutInDetail(trackId: Int, tlcS: Double, rangeM: Double?): String {
+            fun num(v: Double?, digits: Int) =
+                if (v == null || v.isNaN() || v.isInfinite()) "" else String.format(Locale.US, "%.${digits}f", v)
+            return "track=$trackId;tlc=${num(tlcS, 3)};range=${num(rangeM, 2)}"
+        }
+
+        /** The events.csv row of a cut-in warning that started at [tNs]; independent of the lead's warning rows ([update]). */
+        fun cutInRow(tNs: Long, ev: CutInEvent): WarningRow = WarningRow(tNs, KIND_CUTIN, cutInDetail(ev.trackId, ev.tlcS, ev.rangeM))
 
         /** `level=<n>;track=<id>;ttc=<s or empty>;range=<m or empty>` (no commas: events.csv has three columns). */
         fun detail(level: Int, trackId: Int?, ttcS: Double?, rangeM: Double?): String {
