@@ -42,6 +42,13 @@ logits through the same ORT CPU path as infer (scripts/phone/student_replica_lan
 needs tensorflow + torch, which the runtime venv does not have, and it writes decoded lanes only, so it cannot give the logits).
 HS = lane_hud_smooth=on: LaneHudSmoother (1 Euro filter on 8 levels of each HUD lane slot, LaneHudSmootherMirror) on the v2 HUD lanes; only
 what the HUD draws changes (hud_lanes.jsonl, J3 on the HUD lanes); the decision lanes, offline_run.json, J1, J2 and J3_decision are v2's.
+Amendment 6 candidate (on top of v2): VP = lane_vp=on: after the (off) row filter / occlusion, the VP estimator (VanishingPointMirror) sees the ego pair
+of the raw lanes and LanePlausibilityMirror filters them (VP distance, jitter, ego width against the car-width virtual lane, truncation at the
+lead box), then the v2 path. The filter runs once the estimate is established (5 accepted results; before that the lanes pass), as in the app.
+The lead box is the is_lead row of the tracks.csv frame nearest to the lane result's video_ms (none without tracks.csv: no truncation).
+--vp-params tolvp,tolj,minw,maxw replaces the constants (default 60,6,0.9,2.6 = TOL_VP_PX, TOL_J_PX, MIN_WIDTH_RATIO, MAX_WIDTH_RATIO) to tune them
+offline on minutes 0-5 (--j3-from-min 0 --j3-to-min 5); metrics.json gets "vp": {params, reasons (lanes dropped / cut per rule), results,
+results_filtered, vp, vp_mad, ...}. Only the VP variant takes --vp-params.
 
   D:/FA26AI71_lane_phone/venv/Scripts/python.exe scripts/phone/lane_replay.py infer --run E:/adastest_data/runs/P/F15_r1 \
       --clip D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4 \
@@ -62,6 +69,8 @@ what the HUD draws changes (hud_lanes.jsonl, J3 on the HUD lanes); the decision 
       --variant SD2 --out D:/FA26AI71_d4/out/lane_a4/sim_SD2
   python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
       --variant HS --out D:/FA26AI71_d4/out/lane_a4/sim_HS
+  python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
+      --variant VP --vp-params 60,6,0.9,2.6 --j3-from-min 0 --j3-to-min 5 --out D:/FA26AI71_d4/out/lane_a4/sim_VP
 
 Outputs are JSON (indent 1) with a "params" block; stdout gets one JSON summary line per command (progress goes to stderr).
 """
@@ -307,6 +316,50 @@ def read_tracks(path: Path) -> TrackBoxes | None:
     return TrackBoxes(frames)
 
 
+class LeadBoxes:
+    """The lead box of every frame of a run's tracks.csv (amendment 6, VP truncation): rows with is_lead == 1 (predicted or not: the app's
+    lead box is the lead of the latest pipeline result) grouped by video_ms. A frame without a lead row exists with no box. lead_at(t_ms)
+    = the lead box (x1, y1, x2, y2, conf, cls) of the frame nearest to t_ms (a tie goes to the earlier frame), None when that frame has
+    none or the file has no frame."""
+
+    def __init__(self, frames: dict):
+        self.frames = {int(k): v for k, v in frames.items()}
+        self.times = sorted(self.frames)
+
+    def nearest_time(self, t_ms: float) -> int | None:
+        if not self.times:
+            return None
+        i = bisect.bisect_left(self.times, t_ms)
+        cands = self.times[max(i - 1, 0):i + 1]
+        return min(cands, key=lambda c: (abs(c - t_ms), c))
+
+    def lead_at(self, t_ms: float):
+        t = self.nearest_time(t_ms)
+        return None if t is None else self.frames[t]
+
+
+def read_leads(path: Path) -> LeadBoxes | None:
+    """tracks.csv -> LeadBoxes (every row with a video_ms makes its frame exist; is_lead == 1 rows give the box); None without the file."""
+    path = Path(path)
+    if not path.exists():
+        return None
+    frames: dict[int, tuple | None] = {}
+    need = ("video_ms", "cls", "conf", "x1", "y1", "x2", "y2", "is_lead")
+    with open(path, newline="", encoding="utf-8") as f:
+        rd = csv.DictReader(f)
+        missing = [c for c in need if c not in (rd.fieldnames or [])]
+        if missing:
+            raise SystemExit(f"{path} lacks columns {missing}: {rd.fieldnames}")
+        for r in rd:
+            if r["video_ms"] == "":
+                continue
+            t = int(float(r["video_ms"]))
+            frames.setdefault(t, None)
+            if int(float(r["is_lead"])) == 1:
+                frames[t] = (float(r["x1"]), float(r["y1"]), float(r["x2"]), float(r["y2"]), float(r["conf"]), r["cls"])
+    return LeadBoxes(frames)
+
+
 def vehicle_box_array(boxes) -> np.ndarray:
     """(m, 4) array of the vehicle boxes O1 / O_over use (class car / truck / bus / motorcycle, conf >= 0.3)."""
     return np.asarray(LM.occlusion_vehicle_boxes(boxes), dtype=float).reshape(-1, 4)
@@ -529,6 +582,105 @@ class HSVariant(V2Variant):
 VARIANTS.update({"SD2": SD2Variant, "SD3": SD3Variant, "HS": HSVariant})
 
 
+CAR_WIDTH_M = 1.8             # VirtualLane.DEFAULT_CAR_WIDTH_M
+CAM_H_M = 1.5                 # DepthTtcStage.A73_CAM_H_M, the camera height AdasPipeline gives VirtualLane.fromGeometry
+REF_FY, REF_WIDTH = 2663.16, 4000.0   # RangeSizePrior.REF_FY / REF_WIDTH: fyForFrameWidth(w) = REF_FY * w / REF_WIDTH (cancels in the corridor)
+VP_PARAM_KEYS = ("tol_vp_px", "tol_j_px", "min_width_ratio", "max_width_ratio")   # order of --vp-params tolvp,tolj,minw,maxw
+
+
+def fy_for_frame_width(w: int) -> float:
+    """RangeSizePrior.fyForFrameWidth without an override."""
+    return REF_FY * (w / REF_WIDTH)
+
+
+def parse_vp_params(s: str) -> dict:
+    """--vp-params 'tolvp,tolj,minw,maxw' -> {tol_vp_px, tol_j_px, min_width_ratio, max_width_ratio} (all > 0, minw < maxw)."""
+    parts = [p.strip() for p in str(s).split(",")]
+    try:
+        vals = [float(p) for p in parts]
+    except ValueError:
+        raise SystemExit(f"--vp-params {s!r}: need 4 numbers tolvp,tolj,minw,maxw")
+    if len(vals) != 4:
+        raise SystemExit(f"--vp-params {s!r}: need 4 numbers tolvp,tolj,minw,maxw, got {len(vals)}")
+    tolvp, tolj, minw, maxw = vals
+    if not (tolvp > 0 and tolj > 0 and 0 < minw < maxw):
+        raise SystemExit(f"--vp-params {s!r}: tolvp and tolj must be > 0 and 0 < minw < maxw")
+    return dict(zip(VP_PARAM_KEYS, vals))
+
+
+class VPVariant(V2Variant):
+    """VP (amendment 6) = lane_smooth=v2 + lane_vp=on. On the raw lanes (after the row filter / occlusion, both off here) the VP estimator
+    (VanishingPointMirror, one per image size) sees the ego pair at y_ref = 0.85 H; once it is established (5 accepted results) the lanes go
+    through LanePlausibilityMirror with the car-width virtual lane built from the estimate (VirtualLaneMirror.from_geometry) and the lead box
+    of the tracks.csv frame nearest to the result (simulate sets lead_at); then the cleaner, LaneSmoother v2 and the interpolator as in v2.
+    Before the estimate is established the lanes pass unchanged, as in AdasPipeline.vpStage. set_vp_params replaces the constants
+    (tolvp, tolj, minw, maxw)."""
+
+    vp_filter = True
+    lead_at = None
+
+    def __init__(self):
+        super().__init__()
+        self.vp_params = {"tol_vp_px": LM.PLAUS_TOL_VP_PX, "tol_j_px": LM.PLAUS_TOL_J_PX,
+                          "min_width_ratio": LM.PLAUS_MIN_WIDTH_RATIO, "max_width_ratio": LM.PLAUS_MAX_WIDTH_RATIO}
+        self.plaus = LM.LanePlausibilityMirror(**self.vp_params)
+        self.estimator: LM.VanishingPointMirror | None = None
+        self.reasons = {k: 0 for k in LM.PLAUS_REASONS}
+        self.results = 0
+        self.results_filtered = 0
+        self.lanes_in = 0
+        self.lanes_out = 0
+        self.established_at: int | None = None
+
+    def set_vp_params(self, params: dict) -> None:
+        unknown = set(params) - set(VP_PARAM_KEYS)
+        if unknown:
+            raise SystemExit(f"unknown vp params {sorted(unknown)}; known: {list(VP_PARAM_KEYS)}")
+        self.vp_params = {**self.vp_params, **params}
+        self.plaus = LM.LanePlausibilityMirror(**self.vp_params)
+
+    def prefilter(self, raw_lanes, t_ms: int, crop: Crop):
+        raw_lanes = super().prefilter(raw_lanes, t_ms, crop)
+        w, h = crop.img_w, crop.img_h
+        est = self.estimator
+        if est is None or (est.image_w, est.image_h) != (w, h):
+            est = self.estimator = LM.VanishingPointMirror(w, h)
+        left, right = LM.plausibility_ego_pair(raw_lanes, float(w), LM.PLAUS_Y_REF_FRAC * h)
+        est.update(left, right)
+        self.results += 1
+        if not est.is_established():
+            return raw_lanes
+        if self.established_at is None:
+            self.established_at = self.results - 1
+        vp = est.vp()
+        virtual = LM.VirtualLaneMirror.from_geometry(vp, w, h, CAR_WIDTH_M, CAM_H_M, fy_for_frame_width(w))
+        lead = self.lead_at(t_ms) if self.lead_at is not None else None
+        lanes, reasons = self.plaus.apply(raw_lanes, vp, virtual, lead)
+        for k, v in reasons.items():
+            self.reasons[k] += v
+        self.results_filtered += 1
+        self.lanes_in += len(raw_lanes)
+        self.lanes_out += len(lanes)
+        return lanes
+
+    def vp_summary(self) -> dict:
+        est = self.estimator
+        return {
+            "params": {**self.vp_params, "y_ref_frac": LM.PLAUS_Y_REF_FRAC, "car_width_m": CAR_WIDTH_M, "cam_h_m": CAM_H_M,
+                       "fy": "RangeSizePrior.fyForFrameWidth = 2663.16 * W / 4000 (cancels: fx = fy)",
+                       "min_accepted": LM.VP_MIN_ACCEPTED, "window": LM.VP_WINDOW, "lower_share": LM.VP_LOWER_SHARE,
+                       "filter_starts": "once the estimate is established (>= min_accepted accepted results); earlier results pass unchanged"},
+            "results": self.results, "results_filtered": self.results_filtered, "established_at_result": self.established_at,
+            "lanes_in": self.lanes_in, "lanes_out": self.lanes_out, "reasons": dict(self.reasons),
+            "vp": list(est.vp()) if est is not None else None,
+            "vp_mad": list(est.mad()) if est is not None and est.mad() is not None else None,
+            "vp_accepted": est.count() if est is not None else 0,
+        }
+
+
+VARIANTS["VP"] = VPVariant
+
+
 def lane_gap_stats(result_ms, frame_ms, cap_n: int = LANE_CAP_N, window_ms=None) -> dict:
     """Gaps between consecutive lane results in frames (frames with result_ms[i] < t <= result_ms[i + 1], the phone's lane spacing) and
     how many exceed cap_n; only pairs with both results inside window_ms = (lo, hi) when given."""
@@ -732,7 +884,8 @@ def cmd_infer(a) -> dict:
 
 
 def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_top_frac: float | None = None,
-             window_min=(J3_FROM_MIN, J3_TO_MIN), allow_missing: bool = False, tracks_path: Path | None = None) -> dict:
+             window_min=(J3_FROM_MIN, J3_TO_MIN), allow_missing: bool = False, tracks_path: Path | None = None,
+             vp_params: dict | None = None) -> dict:
     if variant not in VARIANTS:
         raise SystemExit(f"unknown variant {variant!r}; known: {sorted(VARIANTS)}")
     raw = json.loads(Path(raw_path).read_text(encoding="utf-8"))
@@ -750,6 +903,10 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
     lo, hi = window_min[0] * 60000.0, window_min[1] * 60000.0
 
     var = VARIANTS[variant]()
+    if vp_params is not None:
+        if not hasattr(var, "set_vp_params"):
+            raise SystemExit(f"--vp-params only applies to the VP variant, not {variant}")
+        var.set_vp_params(vp_params)
     hud_decision = getattr(var, "decision_source", "last") == "hud"
     dwin = int(getattr(var, "decode_window", 1))
     sd = {"with_logits": 0, "without_logits": 0}
@@ -759,6 +916,10 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
         if tracks is None:
             raise SystemExit(f"variant {variant} needs the detector boxes: {tracks_file} does not exist (pass --tracks)")
         var.boxes_at = tracks.boxes_at
+    leads = None
+    if getattr(var, "vp_filter", False):
+        leads = read_leads(tracks_file)
+        var.lead_at = leads.lead_at if leads is not None else None
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     offline: list[dict] = []
@@ -816,6 +977,7 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
               "decode_window": dwin, "hud_smooth": bool(getattr(var, "hud_smooth", False)),
               "row_filter": bool(getattr(var, "row_filter", False)), "row_filter_grid": LM.ROWFILTER_GRID,
               "occlusion": bool(getattr(var, "occlusion", False)),
+              "vp_filter": bool(getattr(var, "vp_filter", False)),
               "tracks": str(tracks_file) if tracks is not None else None,
               "o_over": {"step_px": O_OVER_STEP_PX, "window_min": list(window_min),
                          "classes": list(LM.OCC_VEHICLE_CLASSES), "min_conf": LM.OCC_MIN_CONF,
@@ -843,6 +1005,10 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
     if getattr(var, "cap_n", None):
         metrics["lane_gap"] = lane_gap_stats([r["video_ms"] for r in results], frame_ms, var.cap_n, (lo, hi))
         metrics["lane_gap"]["note"] = "phone gaps kept (cap not re-timed offline); gap_over_cap = gaps > cap_n frames, minutes in j3_window_min"
+    if hasattr(var, "vp_summary"):
+        metrics["vp"] = var.vp_summary()
+        metrics["vp"]["lead_boxes"] = str(tracks_file) if leads is not None else None
+        metrics["vp"]["lead_frames"] = len(leads.times) if leads is not None else None
     if dwin != 1:
         n_with, n_without = sd["with_logits"], sd["without_logits"]
         replayable = n_with > 0 and n_without == 0
@@ -864,6 +1030,8 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
         s["gap_over_cap"] = metrics["lane_gap"]["gap_over_cap"]
     if "sd" in metrics:
         s["sd_replayable"] = metrics["sd"]["replayable"]
+    if "vp" in metrics:
+        s["vp_reasons"] = metrics["vp"]["reasons"]
     return s
 
 
@@ -928,7 +1096,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--j3-from-min", type=float, default=J3_FROM_MIN)
     p.add_argument("--j3-to-min", type=float, default=J3_TO_MIN)
     p.add_argument("--allow-missing", action="store_true", help="skip lane results without raw lanes (counted in metrics.json)")
-    p.add_argument("--tracks", default=None, help="tracks.csv of the run (boxes of O1 / C1O1 and O_over); default <run>/tracks.csv")
+    p.add_argument("--tracks", default=None, help="tracks.csv of the run (boxes of O1 / C1O1 and O_over, lead box of VP); default <run>/tracks.csv")
+    p.add_argument("--vp-params", default=None, metavar="TOLVP,TOLJ,MINW,MAXW",
+                   help="VP variant only: plausibility constants tol_vp_px,tol_j_px,min_width_ratio,max_width_ratio (default 60,6,0.9,2.6)")
     p = sub.add_parser("compare-phone", help="J1 / J2 / J3 of the phone lanes.csv vs the simulation")
     p.add_argument("--sim", required=True, help="simulate output dir")
     p.add_argument("--run", required=True)
@@ -943,7 +1113,7 @@ def main(argv=None) -> int:
         s = cmd_infer(a)
     elif a.cmd == "simulate":
         s = simulate(Path(a.raw), Path(a.run), a.variant, Path(a.out), a.crop_top_frac, (a.j3_from_min, a.j3_to_min), a.allow_missing,
-                     Path(a.tracks) if a.tracks else None)
+                     Path(a.tracks) if a.tracks else None, parse_vp_params(a.vp_params) if a.vp_params else None)
     else:
         s = compare_phone(Path(a.sim), Path(a.run), a.tol, Path(a.out) if a.out else None)
     print(json.dumps(s))

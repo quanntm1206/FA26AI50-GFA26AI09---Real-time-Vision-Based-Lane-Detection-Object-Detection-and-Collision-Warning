@@ -3,14 +3,16 @@ package com.fa26ai71.adas.marking
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
  * Shared fixtures of the Python mirrors (scripts/phone/lane_mirror.py, checked by tests/phone/test_lane_mirror.py) against the
  * Kotlin classes UfldV2Decoder, LaneSmoother and LaneInterpolator, and (amendment 4) LaneCurve and LaneSmootherV3, and (amendment 4b)
- * LaneRowFilter and LaneOcclusion, and (amendment 5) the decoder window and LaneHudSmoother: same input, same output
- * within the fixture tolerance (0.5 px).
+ * LaneRowFilter and LaneOcclusion, and (amendment 5) the decoder window and LaneHudSmoother, and (amendment 6) VanishingPoint,
+ * VirtualLane and LanePlausibility: same input, same output within the fixture tolerance (0.5 px).
  * Fixture file: src/test/resources/lane_mirror_fixtures_v1.json (format described in its "note").
  */
 class LaneMirrorFixtureTest {
@@ -219,6 +221,111 @@ class LaneMirrorFixtureTest {
                     ctx.getDouble("crop_top").toFloat(), ctx.getDouble("crop_h").toFloat(),
                 )
                 assertLanes("$name step $i", expected.getJSONArray(i), out)
+            }
+        }
+    }
+
+    private fun floats(a: JSONArray): List<Float> = (0 until a.length()).map { a.getDouble(it).toFloat() }
+
+    @Test
+    fun vanishingPointMatchesFixtures() {
+        val cases = fx.getJSONArray("vp")
+        assertTrue(cases.length() >= 6)
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val name = case.getString("name")
+            val p = case.getJSONObject("params")
+            val est = VanishingPoint(
+                p.getInt("image_w"), p.getInt("image_h"), p.getDouble("fallback_horizon_frac").toFloat(), p.getInt("window"),
+            )
+            val steps = case.getJSONArray("steps")
+            val expected = case.getJSONArray("expected")
+            assertEquals("$name: steps vs expected", steps.length(), expected.length())
+            for (i in 0 until steps.length()) {
+                val st = steps.getJSONObject(i)
+                if (st.has("fixed")) {
+                    val f = floats(st.getJSONArray("fixed"))
+                    est.setFixed(f[0], f[1])
+                } else {
+                    val l = if (st.isNull("left")) null else pts(st.getJSONArray("left"))
+                    val r = if (st.isNull("right")) null else pts(st.getJSONArray("right"))
+                    repeat(st.optInt("repeat", 1)) { est.update(l, r) }
+                }
+                val e = expected.getJSONObject(i)
+                val vp = est.vp()
+                val ev = e.getJSONArray("vp")
+                assertEquals("$name step $i: vp.x", ev.getDouble(0), vp.x.toDouble(), tol)
+                assertEquals("$name step $i: vp.y", ev.getDouble(1), vp.y.toDouble(), tol)
+                assertEquals("$name step $i: count", e.getInt("count"), est.count())
+                val mad = est.mad()
+                if (e.isNull("mad")) {
+                    assertNull("$name step $i: mad", mad)
+                } else {
+                    assertNotNull("$name step $i: mad", mad)
+                    assertEquals("$name step $i: mad.x", e.getJSONArray("mad").getDouble(0), mad!!.x.toDouble(), tol)
+                    assertEquals("$name step $i: mad.y", e.getJSONArray("mad").getDouble(1), mad.y.toDouble(), tol)
+                }
+            }
+        }
+    }
+
+    private fun virtualLaneOf(o: JSONObject, vp: VpPoint): VirtualLane {
+        val w = o.getInt("image_w")
+        val h = o.getInt("image_h")
+        return if (o.getString("kind") == "calibration") {
+            VirtualLane.fromCalibration(vp, o.getDouble("xl").toFloat(), o.getDouble("xr").toFloat(), w, h)
+        } else {
+            VirtualLane.fromGeometry(
+                vp, w, h, o.getDouble("car_width_m").toFloat(), o.getDouble("cam_h").toFloat(), o.getDouble("fy").toFloat(),
+            )
+        }
+    }
+
+    @Test
+    fun virtualLaneMatchesFixtures() {
+        val cases = fx.getJSONArray("virtual_lane")
+        assertTrue(cases.length() >= 3)
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val name = case.getString("name")
+            val vpA = floats(case.getJSONArray("vp"))
+            val v = virtualLaneOf(case, VpPoint(vpA[0], vpA[1]))
+            val (l, r) = v.lines(case.getDouble("step_px").toFloat())
+            assertLanes("$name left", JSONArray().put(case.getJSONArray("left")), listOf(l))
+            assertLanes("$name right", JSONArray().put(case.getJSONArray("right")), listOf(r))
+            val ws = case.getJSONArray("width_at")
+            for (i in 0 until ws.length()) {
+                val q = ws.getJSONArray(i)
+                assertEquals("$name: width_at(${q.getDouble(0)})", q.getDouble(1), v.widthAt(q.getDouble(0).toFloat()).toDouble(), tol)
+            }
+        }
+    }
+
+    @Test
+    fun plausibilityMatchesFixtures() {
+        val cases = fx.getJSONArray("plausibility")
+        assertTrue(cases.length() >= 10)
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val name = case.getString("name")
+            val ctx = case.getJSONObject("context")
+            val vpA = floats(case.getJSONArray("vp"))
+            val vp = VpPoint(vpA[0], vpA[1])
+            val vo = JSONObject(case.getJSONObject("virtual").toString())
+            vo.put("image_w", ctx.getInt("image_w")).put("image_h", ctx.getInt("image_h"))
+            val p = case.optJSONObject("params") ?: JSONObject()
+            val lp = LanePlausibility(
+                tolVpPx = p.optDouble("tol_vp_px", LanePlausibility.TOL_VP_PX.toDouble()).toFloat(),
+                minWidthRatio = p.optDouble("min_width_ratio", LanePlausibility.MIN_WIDTH_RATIO.toDouble()).toFloat(),
+                maxWidthRatio = p.optDouble("max_width_ratio", LanePlausibility.MAX_WIDTH_RATIO.toDouble()).toFloat(),
+                tolJPx = p.optDouble("tol_j_px", LanePlausibility.TOL_J_PX.toDouble()).toFloat(),
+            )
+            val lead = if (case.isNull("lead")) null else floats(case.getJSONArray("lead")).let { b -> OcclusionBox(b[0], b[1], b[2], b[3], 1f, "car") }
+            val out = lp.apply(lanes(case.getJSONArray("lanes")), vp, virtualLaneOf(vo, vp), lead)
+            assertLanes(name, case.getJSONArray("expected"), out.lanes)
+            val want = case.getJSONObject("reasons")
+            for (k in LanePlausibility.REASONS) {
+                assertEquals("$name: reason $k", want.optInt(k, 0), out.reasons.getValue(k))
             }
         }
     }

@@ -3,7 +3,8 @@ wrapper of LaneCleaner.kt (the cleaner itself is scripts/phone/lane_clean.py), L
 LaneCurve.kt + LaneCleaner.cleanImageCurves (LaneCurveMirror, clean_image_curves) and LaneSmootherV3.kt (LaneSmootherV3Mirror), and
 LaneSchedule.kt (schedule_every_nth / schedule_capped / schedule_with_policy, amendment 4 L3 lane_every_max), and (amendment 4b)
 LaneRowFilter.kt (lane_row_filter, C1) and LaneOcclusion.kt (lane_occlusion, O1), and (amendment 5) the decoder window of
-UfldV2Decoder.kt (decode_ufldv2 window, SD) and LaneHudSmoother.kt (LaneHudSmootherMirror, HS), with the
+UfldV2Decoder.kt (decode_ufldv2 window, SD) and LaneHudSmoother.kt (LaneHudSmootherMirror, HS), and (amendment 6) VanishingPoint.kt
+(VanishingPointMirror, lower_line), VirtualLane.kt (VirtualLaneMirror) and LanePlausibility.kt (LanePlausibilityMirror, VP), with the
 same constants, rounding rules (Kotlin Float.roundToInt = floor(v + 0.5)) and order of operations. numpy only; no cv2 / onnxruntime.
 
 Points are (x, y) tuples, a lane is a list of points, a result is a list of lanes. Coordinates are those the Kotlin class sees:
@@ -659,6 +660,292 @@ def lane_occlusion(lanes, boxes) -> list[list[tuple[float, float]]]:
     return out
 
 
+# ---------------------------------------------------------------- VP, virtual lane, plausibility (amendment 6, VP)
+
+VP_FALLBACK_HORIZON_FRAC = 0.45
+VP_WINDOW = 60
+VP_MIN_ACCEPTED = 5            # accepted results needed before the median replaces the fallback
+VP_LOWER_SHARE = 0.4           # share of the lane (by y range, from its near end) the line is fitted on
+VP_MIN_POINTS = 3
+VP_Y_MIN_FRAC = 0.30
+VP_Y_MAX_FRAC = 0.60
+VP_MIN_SLOPE_DIFF = 1e-9
+
+
+def lower_line(points) -> tuple[float, float] | None:
+    """VanishingPoint.lowerLine: least-squares line x = a + b * y through the points with y >= y_max - 0.4 * (y_max - y_min) (>= 3 of
+    them, and >= 3 points in all); returns (a, b) or None (also when the points share one row)."""
+    pts = [(float(x), float(y)) for x, y in points]
+    if len(pts) < VP_MIN_POINTS:
+        return None
+    y_max = max(p[1] for p in pts)
+    y_min = min(p[1] for p in pts)
+    thr = y_max - VP_LOWER_SHARE * (y_max - y_min)
+    low = [p for p in pts if p[1] >= thr]
+    if len(low) < VP_MIN_POINTS:
+        return None
+    n = len(low)
+    ym = sum(p[1] for p in low) / n
+    xm = sum(p[0] for p in low) / n
+    syy = 0.0
+    sxy = 0.0
+    for x, y in low:
+        dy = y - ym
+        syy += dy * dy
+        sxy += dy * (x - xm)
+    if syy < 1e-9:
+        return None
+    b = sxy / syy
+    return xm - b * ym, b
+
+
+def vp_median(values) -> float:
+    """VanishingPoint.median: the middle value, the mean of the two middle values for an even count."""
+    s = sorted(float(v) for v in values)
+    n = len(s)
+    return s[n // 2] if n % 2 == 1 else (s[n // 2 - 1] + s[n // 2]) / 2.0
+
+
+class VanishingPointMirror:
+    """VanishingPoint.kt: update(ego_left, ego_right) fits a line to the lower 40 % of each lane, accepts the intersection when
+    0.30 H <= y <= 0.60 H and 0 <= x <= W, and keeps the last `window` accepted results; vp() = the running median or the fallback
+    (W / 2, fallback_horizon_frac * H) below 5 accepted results (set_fixed overrides it); mad() = median absolute deviation (None below 5)."""
+
+    def __init__(self, image_w: int, image_h: int, fallback_horizon_frac: float = VP_FALLBACK_HORIZON_FRAC, window: int = VP_WINDOW):
+        if image_w <= 0 or image_h <= 0 or window < 1 or not 0.0 <= fallback_horizon_frac <= 1.0:
+            raise ValueError(f"image {image_w}x{image_h}, window {window}, fallback {fallback_horizon_frac}")
+        self.image_w, self.image_h, self.fallback_horizon_frac, self.window = image_w, image_h, fallback_horizon_frac, window
+        self._xs: list[float] = []
+        self._ys: list[float] = []
+        self._fixed: tuple[float, float] | None = None
+
+    def update(self, ego_left, ego_right) -> bool:
+        if ego_left is None or ego_right is None:
+            return False
+        l = lower_line(ego_left)
+        r = lower_line(ego_right)
+        if l is None or r is None:
+            return False
+        den = l[1] - r[1]
+        if abs(den) < VP_MIN_SLOPE_DIFF:
+            return False
+        y = (r[0] - l[0]) / den
+        x = l[0] + l[1] * y
+        if not (math.isfinite(x) and math.isfinite(y)):
+            return False
+        if y < VP_Y_MIN_FRAC * self.image_h or y > VP_Y_MAX_FRAC * self.image_h or x < 0.0 or x > self.image_w:
+            return False
+        self._xs.append(x)
+        self._ys.append(y)
+        if len(self._xs) > self.window:
+            del self._xs[0], self._ys[0]
+        return True
+
+    def vp(self) -> tuple[float, float]:
+        if self._fixed is not None:
+            return self._fixed
+        if len(self._xs) < VP_MIN_ACCEPTED:
+            return self.image_w / 2.0, self.fallback_horizon_frac * self.image_h
+        return vp_median(self._xs), vp_median(self._ys)
+
+    def mad(self) -> tuple[float, float] | None:
+        if len(self._xs) < VP_MIN_ACCEPTED:
+            return None
+        mx, my = vp_median(self._xs), vp_median(self._ys)
+        return vp_median(abs(v - mx) for v in self._xs), vp_median(abs(v - my) for v in self._ys)
+
+    def count(self) -> int:
+        return len(self._xs)
+
+    def is_established(self) -> bool:
+        """A fixed point or at least 5 accepted results: vp() is a measurement, not the fallback."""
+        return self._fixed is not None or len(self._xs) >= VP_MIN_ACCEPTED
+
+    def set_fixed(self, x: float, y: float) -> None:
+        self._fixed = (float(x), float(y))
+
+    def clear_fixed(self) -> None:
+        self._fixed = None
+
+    def reset(self) -> None:
+        self._xs, self._ys = [], []
+
+
+VL_END_FRAC = 0.08             # the virtual lane lines end at y0 + 0.08 H
+VL_CAR_WIDTH_M = 1.8
+VL_CAM_H_M = 1.5
+
+
+class VirtualLaneMirror:
+    """VirtualLane.kt: two lines from (x_l, H) and (x_r, H) to the vanishing point (x0, y0); lines(step_px) from y = H up to y0 + 0.08 H,
+    width_at(y) = (x_r - x_l) * (y - y0) / (H - y0) clamped at 0. from_geometry = car-width corridor centred on cx = W / 2 (the inverse of
+    GeoCorridor: u = cx + X * (y - y0) / camH; fy only enters as the ratio fx / fy); from_calibration = given bottom points."""
+
+    def __init__(self, x0: float, y0: float, x_l: float, x_r: float, image_w: int, image_h: int):
+        if image_w <= 0 or image_h <= 0 or not y0 < image_h:
+            raise ValueError(f"image {image_w}x{image_h}, vanishing row {y0}")
+        self.x0, self.y0, self.x_l, self.x_r, self.image_w, self.image_h = float(x0), float(y0), float(x_l), float(x_r), image_w, image_h
+
+    def _x(self, x_bottom: float, y: float) -> float:
+        return self.x0 + (x_bottom - self.x0) * (y - self.y0) / (self.image_h - self.y0)
+
+    def lines(self, step_px: float = 10.0):
+        if not step_px > 0:
+            raise ValueError(f"step_px {step_px}")
+        h = float(self.image_h)
+        y_end = self.y0 + VL_END_FRAC * h
+        if y_end > h:
+            return [], []
+        n = math.floor((h - y_end) / step_px + 1e-9) + 1
+        rows = [h - k * step_px for k in range(n)]
+        if rows[-1] - y_end > 1e-6:
+            rows.append(y_end)
+        return [(self._x(self.x_l, y), y) for y in rows], [(self._x(self.x_r, y), y) for y in rows]
+
+    def width_at(self, y: float) -> float:
+        return max(0.0, (self.x_r - self.x_l) * (y - self.y0) / (self.image_h - self.y0))
+
+    @classmethod
+    def from_geometry(cls, vp, image_w: int, image_h: int, car_width_m: float = VL_CAR_WIDTH_M, cam_h: float = VL_CAM_H_M,
+                      fy: float = 1.0, fx: float | None = None) -> "VirtualLaneMirror":
+        fx = fy if fx is None else fx
+        if car_width_m <= 0 or cam_h <= 0 or fy <= 0 or fx <= 0 or not vp[1] < image_h:
+            raise ValueError(f"car {car_width_m} m, camera {cam_h} m, fy {fy}, fx {fx}, vanishing row {vp[1]}")
+        half = (car_width_m / 2.0) * (fx / fy) * (image_h - vp[1]) / cam_h
+        cx = image_w / 2.0
+        return cls(vp[0], vp[1], cx - half, cx + half, image_w, image_h)
+
+    @classmethod
+    def from_calibration(cls, vp, x_l: float, x_r: float, image_w: int, image_h: int) -> "VirtualLaneMirror":
+        if not x_l < x_r:
+            raise ValueError(f"x_l {x_l} must be left of x_r {x_r}")
+        return cls(vp[0], vp[1], x_l, x_r, image_w, image_h)
+
+
+PLAUS_TOL_VP_PX = 60.0
+PLAUS_MIN_WIDTH_RATIO = 0.9
+PLAUS_MAX_WIDTH_RATIO = 2.6
+PLAUS_TOL_J_PX = 6.0
+PLAUS_Y_REF_FRAC = 0.85
+PLAUS_MIN_J_POINTS = 4
+PLAUS_J_Y_SCALE = 100.0
+PLAUS_REASONS = ("vp", "jitter", "width", "lead_truncated", "lead_empty")
+
+
+def plausibility_ego_indices(lanes, image_w: float, y_ref: float) -> tuple[int, int]:
+    """LanePlausibility.egoIndices: per side the lane whose lower-40 % line has x at y_ref nearest to the image centre (left = largest
+    x < W / 2, right = smallest x >= W / 2; the first of equal x wins); -1 = none."""
+    cx = image_w / 2.0
+    il = ir = -1
+    xl = xr = 0.0
+    for i, ln in enumerate(lanes):
+        line = lower_line(ln)
+        if line is None:
+            continue
+        x = line[0] + line[1] * y_ref
+        if not math.isfinite(x):
+            continue
+        if x < cx:
+            if il < 0 or x > xl:
+                il, xl = i, x
+        elif ir < 0 or x < xr:
+            ir, xr = i, x
+    return il, ir
+
+
+def plausibility_ego_pair(lanes, image_w: float, y_ref: float):
+    """LanePlausibility.egoPair: (left lane, right lane) of plausibility_ego_indices, None per missing side."""
+    il, ir = plausibility_ego_indices(lanes, image_w, y_ref)
+    return (lanes[il] if il >= 0 else None), (lanes[ir] if ir >= 0 else None)
+
+
+def quadratic_rms(points) -> float | None:
+    """LanePlausibility.quadraticRms: RMS residual of the least-squares quadratic x = c0 + c1 t + c2 t^2, t = (y - mean y) / 100, through
+    all points; None with fewer than 4 points or a singular fit."""
+    pts = [(float(x), float(y)) for x, y in points]
+    n = len(pts)
+    if n < PLAUS_MIN_J_POINTS:
+        return None
+    ym = sum(p[1] for p in pts) / n
+    m = [[0.0] * 4 for _ in range(3)]
+    for x, y in pts:
+        t = (y - ym) / PLAUS_J_Y_SCALE
+        f = (1.0, t, t * t)
+        for r in range(3):
+            for s in range(3):
+                m[r][s] += f[r] * f[s]
+            m[r][3] += f[r] * x
+    c = lane_clean._solve(m, 3)
+    if c is None:
+        return None
+    ss = 0.0
+    for x, y in pts:
+        t = (y - ym) / PLAUS_J_Y_SCALE
+        e = x - (c[0] + c[1] * t + c[2] * t * t)
+        ss += e * e
+    return math.sqrt(ss / n)
+
+
+class LanePlausibilityMirror:
+    """LanePlausibility.kt (lane_vp=on). apply(lanes, vp, virtual, lead_box) -> (lanes, reasons). Rules in order: (1) drop a lane whose
+    lower-40 % line is more than tol_vp_px from vp.x at y = vp.y (a lane without such a line stays); (2) drop a lane whose quadratic RMS
+    residual is above tol_j_px (>= 4 points); (3) ego pair = nearest lane per side at y_ref = 0.85 H (lower-40 % line, extrapolated): when
+    both exist and their width is outside [min_width_ratio, max_width_ratio] x virtual.width_at(y_ref), drop both; (4) with a lead box
+    (x1, y1, x2, y2, ...) cut every lane that has points with y < y2 and x in [x1, x2] at the lowest such point: the point and everything at
+    or above it go, an emptied lane is dropped. reasons has every key of PLAUS_REASONS (vp, jitter, width = lanes dropped by the rule,
+    lead_truncated = lanes cut, lead_empty = lanes emptied by the cut)."""
+
+    def __init__(self, tol_vp_px: float = PLAUS_TOL_VP_PX, min_width_ratio: float = PLAUS_MIN_WIDTH_RATIO,
+                 max_width_ratio: float = PLAUS_MAX_WIDTH_RATIO, tol_j_px: float = PLAUS_TOL_J_PX):
+        if not (tol_vp_px > 0 and tol_j_px > 0 and 0 < min_width_ratio < max_width_ratio):
+            raise ValueError(f"tol_vp_px {tol_vp_px}, tol_j_px {tol_j_px}, width ratios {min_width_ratio} .. {max_width_ratio}")
+        self.tol_vp_px, self.min_width_ratio, self.max_width_ratio, self.tol_j_px = tol_vp_px, min_width_ratio, max_width_ratio, tol_j_px
+
+    def apply(self, lanes, vp, virtual: VirtualLaneMirror, lead_box=None):
+        reasons = {k: 0 for k in PLAUS_REASONS}
+        kept = []
+        for ln in lanes:
+            pts = [(float(x), float(y)) for x, y in ln]
+            line = lower_line(pts)
+            if line is not None and abs(line[0] + line[1] * vp[1] - vp[0]) > self.tol_vp_px:
+                reasons["vp"] += 1
+                continue
+            rms = quadratic_rms(pts)
+            if rms is not None and rms > self.tol_j_px:
+                reasons["jitter"] += 1
+                continue
+            kept.append(pts)
+        y_ref = PLAUS_Y_REF_FRAC * virtual.image_h
+        il, ir = plausibility_ego_indices(kept, virtual.image_w, y_ref)
+        out = kept
+        if il >= 0 and ir >= 0:
+            a, b = lower_line(kept[il]), lower_line(kept[ir])
+            width = (b[0] + b[1] * y_ref) - (a[0] + a[1] * y_ref)
+            vw = virtual.width_at(y_ref)
+            if vw > 0.0 and (width < self.min_width_ratio * vw or width > self.max_width_ratio * vw):
+                out = [ln for i, ln in enumerate(kept) if i != il and i != ir]
+                reasons["width"] += 2
+        if lead_box is not None:
+            bx1, by2, bx2 = float(lead_box[0]), float(lead_box[3]), float(lead_box[2])
+            cut_lanes = []
+            for ln in out:
+                cut_y = None
+                for x, y in ln:
+                    if y < by2 and bx1 <= x <= bx2 and (cut_y is None or y > cut_y):
+                        cut_y = y
+                if cut_y is None:
+                    cut_lanes.append(ln)
+                    continue
+                reasons["lead_truncated"] += 1
+                t = [p for p in ln if p[1] > cut_y]
+                if t:
+                    cut_lanes.append(t)
+                else:
+                    reasons["lead_empty"] += 1
+            out = cut_lanes
+        return out, reasons
+
+
 # ---------------------------------------------------------------- lane spacing (LaneSchedule.kt, amendments 1g and 4)
 
 SCHEDULE_DIST_M = 3.0
@@ -771,7 +1058,70 @@ def run_fixtures(fx: dict, tol: float) -> list[dict]:
             if err:
                 err = f"step {i}: {err}"
         rows.append({"case": c["name"], "kind": "hud_smoother", "error": err})
+    for c in fx.get("vp", []):
+        rows.append({"case": c["name"], "kind": "vp", "error": _vp_case_error(c, tol)})
+    for c in fx.get("virtual_lane", []):
+        rows.append({"case": c["name"], "kind": "virtual_lane", "error": _virtual_lane_case_error(c, tol)})
+    for c in fx.get("plausibility", []):
+        rows.append({"case": c["name"], "kind": "plausibility", "error": _plausibility_case_error(c, tol)})
     return rows
+
+
+def _vp_case_error(c: dict, tol: float) -> str | None:
+    """Feed the steps of a fixture "vp" case to VanishingPointMirror and compare vp / count / mad after every step."""
+    p = c["params"]
+    est = VanishingPointMirror(p["image_w"], p["image_h"], p.get("fallback_horizon_frac", VP_FALLBACK_HORIZON_FRAC), p.get("window", VP_WINDOW))
+    if len(c["steps"]) != len(c["expected"]):
+        return "steps vs expected length"
+    for i, (st, exp) in enumerate(zip(c["steps"], c["expected"])):
+        if "fixed" in st:
+            est.set_fixed(st["fixed"][0], st["fixed"][1])
+        else:
+            for _ in range(st.get("repeat", 1)):
+                est.update(st["left"], st["right"])
+        vp = est.vp()
+        if abs(vp[0] - exp["vp"][0]) > tol or abs(vp[1] - exp["vp"][1]) > tol:
+            return f"step {i}: vp ({vp[0]:.4f}, {vp[1]:.4f}) expected {tuple(exp['vp'])}"
+        if est.count() != exp["count"]:
+            return f"step {i}: count {est.count()} expected {exp['count']}"
+        mad = est.mad()
+        if exp["mad"] is None:
+            if mad is not None:
+                return f"step {i}: mad {mad} expected None"
+        elif mad is None or abs(mad[0] - exp["mad"][0]) > tol or abs(mad[1] - exp["mad"][1]) > tol:
+            return f"step {i}: mad {mad} expected {tuple(exp['mad'])}"
+    return None
+
+
+def _virtual_lane_from_case(c: dict) -> VirtualLaneMirror:
+    if c["kind"] == "calibration":
+        return VirtualLaneMirror.from_calibration(c["vp"], c["xl"], c["xr"], c["image_w"], c["image_h"])
+    return VirtualLaneMirror.from_geometry(c["vp"], c["image_w"], c["image_h"], c["car_width_m"], c["cam_h"], c["fy"])
+
+
+def _virtual_lane_case_error(c: dict, tol: float) -> str | None:
+    v = _virtual_lane_from_case(c)
+    left, right = v.lines(c["step_px"])
+    err = _lane_diff([c["left"]], [left], tol) or _lane_diff([c["right"]], [right], tol)
+    if err:
+        return err
+    for y, w in c["width_at"]:
+        if abs(v.width_at(y) - w) > tol:
+            return f"width_at({y}) = {v.width_at(y):.4f} expected {w}"
+    return None
+
+
+def _plausibility_case_error(c: dict, tol: float) -> str | None:
+    ctx = c["context"]
+    vc = dict(c["virtual"])
+    vc.update({"vp": c["vp"], "image_w": ctx["image_w"], "image_h": ctx["image_h"]})
+    keys = {"tol_vp_px", "tol_j_px", "min_width_ratio", "max_width_ratio"}
+    lp = LanePlausibilityMirror(**{k: v for k, v in c.get("params", {}).items() if k in keys})
+    lanes, reasons = lp.apply(c["lanes"], c["vp"], _virtual_lane_from_case(vc), c["lead"])
+    got = {k: v for k, v in reasons.items() if v}
+    if got != c["reasons"]:
+        return f"reasons {got} expected {c['reasons']}"
+    return _lane_diff(c["expected"], lanes, tol)
 
 
 def main(argv=None) -> int:

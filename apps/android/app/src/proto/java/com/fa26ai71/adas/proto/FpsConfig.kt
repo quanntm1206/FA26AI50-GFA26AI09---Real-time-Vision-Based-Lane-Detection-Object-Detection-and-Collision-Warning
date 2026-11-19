@@ -40,6 +40,12 @@ data class FpsConfig(
     val laneWindow: Int = 1,
     /** lane_hud_smooth (amendment 5, HS): off | on = HUD lanes drawn through [com.fa26ai71.adas.marking.LaneHudSmoother]; decisions, lanes.csv, lead and events never see it */
     val laneHudSmooth: String = "off",
+    /**
+     * lane_vp (amendment 6, VP): off | on = [com.fa26ai71.adas.marking.LanePlausibility] on the decoded lanes (vanishing-point distance, jitter,
+     * ego width against the virtual lane, truncation at the lead box) after lane_rowfilter / lane_occlusion and before the cleaner. The VP
+     * estimator runs in every mode and lanes.csv always gets its vp_x / vp_y columns; off = lanes bit-identical to before
+     */
+    val laneVp: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
@@ -47,6 +53,7 @@ data class FpsConfig(
         .put("lane_source", laneSource).put("lane_every_max", laneEveryMax).put("box_smooth", boxSmooth)
         .put("lane_rowfilter", laneRowfilter).put("lane_occlusion", laneOcclusion).put("lead_debounce", leadDebounce)
         .put("ttc_gate", ttcGate).put("cutin", cutin).put("lane_window", laneWindow).put("lane_hud_smooth", laneHudSmooth)
+        .put("lane_vp", laneVp)
 
     /** lane_smooth v2 and v3 draw the HUD lanes interpolated between lane results (AdasPipeline.hudLanes); v1 draws the lanes as they are. */
     val hudInterpolation: Boolean get() = laneSmooth == "v2" || laneSmooth == "v3"
@@ -74,6 +81,9 @@ data class FpsConfig(
 
     /** lane_hud_smooth=on */
     val laneHudSmoothOn: Boolean get() = laneHudSmooth == "on"
+
+    /** lane_vp=on */
+    val laneVpOn: Boolean get() = laneVp == "on"
 
     /** S1 bypass ttc: on = 2.0 s (amendment 4c), on27 = 2.7 s (amendment 4d, S1b: Warning threshold) */
     val leadDebounceBypassTtcS: Double get() = if (leadDebounce == "on27") LeadDebounce.BYPASS_TTC_S1B else LeadDebounce.BYPASS_TTC_S
@@ -106,6 +116,8 @@ data class FpsConfig(
         val LANE_WINDOW = setOf(1, 2, 3)
         /** lane_hud_smooth (amendment 5, HS): off | on */
         val LANE_HUD_SMOOTH = setOf("off", "on")
+        /** lane_vp (amendment 6, VP): off | on */
+        val LANE_VP = setOf("off", "on")
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
@@ -149,16 +161,18 @@ data class FpsConfig(
             require(window in LANE_WINDOW) { "lane_window $window" }
             val hudSmooth = str("lane_hud_smooth") ?: "off"
             require(hudSmooth in LANE_HUD_SMOOTH) { "lane_hud_smooth $hudSmooth" }
+            val vpFilter = str("lane_vp") ?: "off"
+            require(vpFilter in LANE_VP) { "lane_vp $vpFilter" }
             return FpsConfig(
                 sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box,
-                rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth,
+                rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth, vpFilter,
             )
         }
 
         val KEYS = listOf(
             "det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log", "lane_curve",
             "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion",
-            "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth",
+            "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp",
         )
     }
 }

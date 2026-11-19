@@ -111,7 +111,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var videoReplay: VideoReplay? = null
     private var streamSender: StreamSender? = null
     private var runLogger: RunLogger? = null
-
+    /** lanes.csv of the run with the vp_x / vp_y columns (amendment 6); null unless lane_log is on in a headless run. */
+    private var laneLog: LaneLog? = null
     /** Headless video stream from intent extras (E5 phone FPS, phone_fps_protocol_v1); null = the normal interactive app. */
     private data class HeadlessStream(
         val video: File, val durationS: Int, val detModel: String, val detVariant: String, val detBackend: String, val gpuOpts: String,
@@ -149,6 +150,15 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     j.put("ttc_gate_params", JSONObject().put("mode", TtcGate.MODE_ON40).put("max_range_m", TtcGate.MAX_RANGE_M_S1D)
                         .put("max_closing_mps", TtcGate.MAX_CLOSING_MPS).put("min_history_s", TtcGate.MIN_HISTORY_S)
                         .put("lead_recent_frames", TtcGate.LEAD_RECENT_FRAMES))
+                }
+                // amendment 6 (VP): the plausibility constants of lane_vp=on are logged in run.json; other runs keep their run.json unchanged
+                if (fps.laneVpOn) {
+                    val p = com.fa26ai71.adas.marking.LanePlausibility()
+                    j.put("lane_vp_params", JSONObject().put("tol_vp_px", p.tolVpPx.toDouble()).put("tol_j_px", p.tolJPx.toDouble())
+                        .put("min_width_ratio", p.minWidthRatio.toDouble()).put("max_width_ratio", p.maxWidthRatio.toDouble())
+                        .put("y_ref_frac", com.fa26ai71.adas.marking.LanePlausibility.Y_REF_FRAC)
+                        .put("min_accepted", com.fa26ai71.adas.marking.VanishingPoint.MIN_ACCEPTED)
+                        .put("window", com.fa26ai71.adas.marking.VanishingPoint.DEFAULT_WINDOW))
                 }
             }
     }
@@ -779,7 +789,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 .put("detector", modelSha)
                 .put("lane", LaneVariants.ALL[laneModelId]?.asset?.expectedSha256 ?: "")
                 .put("depth_ttc_sources", depthParams?.sources ?: JSONObject.NULL))
-        runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = headless?.fps?.laneLog == true)
+        // lanes.csv is written by LaneLog (the RunLogger one has no vp columns, see amendment 6)
+        runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = false)
+        laneLog = if (headless?.fps?.laneLog == true) runLogger?.let { LaneLog(it.dir) } else null
         // Video stream-to-PC uses CSV GPS only — never phone LocationManager / IMU.
         val skipPhoneSensors = m == Mode.PC_STREAM || (m == Mode.STREAM && streamSourceIsVideo)
         if (!skipPhoneSensors) startSensors()
@@ -1370,8 +1382,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     PerfStages.csvRow(),
                 ).joinToString(","),
             )
+            laneLog?.row(out.laneSeq) {
+                LanesCsv.rowVp(out.laneSeq, out.laneVideoMs, bitmap.width, bitmap.height, out.lanes, out.vpX, out.vpY)
+            }
             runLogger?.let { lg ->
-                lg.laneRow(out.laneSeq) { LanesCsv.row(out.laneSeq, out.laneVideoMs, bitmap.width, bitmap.height, out.lanes) }
                 val stageTtc = runConfig.ttc != "app"
                 lg.trackRows(out.tracks.mapIndexed { i, tr ->
                     TracksCsv.row(tNs, frameId.get(), videoMs, tr, out.depth.getOrNull(i), out.ttcS, tr.id == out.lead?.id, stageTtc)
@@ -1745,6 +1759,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setCutIn(it.cutinOn)
             pipe.setLaneWindow(it.laneWindow)
             pipe.setLaneHudSmooth(it.laneHudSmoothOn)
+            pipe.setLaneVp(it.laneVpOn)
         }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
@@ -1859,6 +1874,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         pcReceiver?.stop(); pcReceiver = null
         streamSender?.stop(); streamSender = null
         runLogger?.let { writeRunSummary(it.dir) }
+        laneLog?.close(); laneLog = null
         runLogger?.close(); runLogger = null
         stopSensors()
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

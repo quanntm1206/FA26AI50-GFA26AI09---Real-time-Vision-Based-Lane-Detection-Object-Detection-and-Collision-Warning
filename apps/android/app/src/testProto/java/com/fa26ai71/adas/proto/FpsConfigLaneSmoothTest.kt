@@ -301,4 +301,72 @@ class FpsConfigLaneSmoothTest {
         // HS smooths what the v1 HUD draws as well: no lane_smooth requirement
         assertEquals("v1", h.laneSmooth)
     }
+
+    // ---- amendment 6: lane_vp (VP)
+
+    @Test
+    fun laneVpDefaultsOffAndParses() {
+        val d = FpsConfig.fromExtras(emptyMap())
+        assertEquals("off", d.laneVp)
+        assertEquals(false, d.laneVpOn)
+        assertEquals("off", d.toJson().getString("lane_vp"))
+        assertEquals(FpsConfig(), d)
+        val on = FpsConfig.fromExtras(mapOf("lane_vp" to " on "))
+        assertEquals("on", on.laneVp)
+        assertEquals(true, on.laneVpOn)
+        assertEquals("on", on.toJson().getString("lane_vp"))
+        assertTrue(FpsConfig.KEYS.contains("lane_vp"))
+        assertEquals(FpsConfig.KEYS.size, FpsConfig.KEYS.toSet().size)
+        assertEquals(setOf("off", "on"), FpsConfig.LANE_VP)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneVpRejectsUnknown() { FpsConfig.fromExtras(mapOf("lane_vp" to "yes")) }
+
+    @Test
+    fun laneVpIsIndependentOfTheOtherLaneExtras() {
+        val c = FpsConfig.fromExtras(
+            mapOf("lane_vp" to "on", "lane_rowfilter" to "on", "lane_occlusion" to "on", "lane_smooth" to "v3", "lane_hud_smooth" to "on"),
+        )
+        assertEquals(true, c.laneVpOn)
+        assertEquals(true, c.laneRowfilterOn)
+        assertEquals(true, c.laneOcclusionOn)
+        assertEquals("v3", c.laneSmooth)
+        assertEquals(true, c.laneHudSmoothOn)
+        val o = FpsConfig.fromExtras(mapOf("lane_occlusion" to "on"))
+        assertEquals(false, o.laneVpOn)
+        val v = FpsConfig.fromExtras(mapOf("lane_vp" to "on"))
+        assertEquals(false, v.laneOcclusionOn)
+        assertEquals("v1", v.laneSmooth)
+        assertEquals(false, v.laneLog)             // lane_vp does not switch lanes.csv on
+    }
+
+    // ---- amendment 6: lanes.csv vp_x / vp_y columns (LanesCsv, LaneLog)
+
+    @Test
+    fun lanesCsvVpHeaderAndRowAppendTwoTrailingColumnsAndLeaveTheOldFormAlone() {
+        assertEquals("seq,video_ms,img_w,img_h,n_lanes,lanes", LanesCsv.HEADER)
+        assertEquals("seq,video_ms,img_w,img_h,n_lanes,lanes,vp_x,vp_y", LanesCsv.HEADER_VP)
+        val lanes = listOf(listOf(100f to 600f, 110f to 590f))
+        val old = LanesCsv.row(5L, 1234L, 1280, 720, lanes)
+        assertEquals("$old,640.0,321.5", LanesCsv.rowVp(5L, 1234L, 1280, 720, lanes, 640.04f, 321.46f))
+        assertEquals("$old,,", LanesCsv.rowVp(5L, 1234L, 1280, 720, lanes, null, null))
+        assertEquals("2,40,640,360,0,,500.0,162.0", LanesCsv.rowVp(2L, 40L, 640, 360, emptyList(), 500f, 162f))
+    }
+
+    @Test
+    fun laneLogWritesTheVpHeaderOnceAndOneRowPerNewSeq() {
+        val dir = java.nio.file.Files.createTempDirectory("lanelog").toFile()
+        try {
+            val log = LaneLog(dir)
+            log.row(0L) { "never" }
+            log.row(1L) { "row1" }
+            log.row(1L) { "again" }
+            log.row(2L) { "row2" }
+            log.close()
+            assertEquals(listOf(LanesCsv.HEADER_VP, "row1", "row2"), java.io.File(dir, "lanes.csv").readLines())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }
