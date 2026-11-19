@@ -585,5 +585,21 @@
    "never_relaxed": true
   },
   "diagnosis": "KITTI 0007 missed warning: compare old R0 and F17 phone runs frame by frame at the old warning onsets (detector, lead, ttc, level); report only"
+ },
+ "amendment_6b": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any T1 result. Observed before: KITTI 0007 phone, same lead car and same ranges in the old R0 run and the F17 demo run (16.8 -> 7.6 m in 1.4 s, about 6.5 m/s closing, true TTC about 1.2 s); old run ttc 1.37 s (warning), F17 ttc 5.8 s (no warning). TtcEstimator.ttc (proto/TtcEstimator.kt, unchanged since 2b40bca) takes history.firstOrNull { t <= now - 0.5 s }, i.e. the OLDEST sample of up to 120 detector samples, not a 0.5 s window, so the closing speed is averaged over the whole lead history.",
+  "candidate": {
+   "T1": "TtcEstimator uses the newest sample that is at least minWindowS (0.5 s) old (lastOrNull), i.e. a 0.5-1 detector-frame window as documented; extra ttc_window = all|w05 (all = current behaviour, default until the gates pass)"
+  },
+  "metrics": {
+   "kitti": "kitti_replay_score.py on KITTI dev 0000-0008 (TTC MAE, median |err|, FCW precision / recall, false warnings per minute) with the lead TTC recomputed offline from the phone tracks.csv lead range history (mirror of TtcEstimator) for all vs w05",
+   "vn": "warning onsets per 10 min on F17 runs (minutes 5-15) with recomputed lead ttc, each onset labelled real / false by Claude from the frames"
+  },
+  "gates": {
+   "offline": "KITTI dev: FCW recall(w05) >= recall(all) and TTC median |err| not worse; false warnings / min(w05) <= 1.5 x all; VN: labelled false onsets <= 2 per 10 min",
+   "phone": "F21 = F17 + ttc_window w05 vs F17, 3 rounds on battery, same warning gates on the recorded events.csv",
+   "never_relaxed": true
+  }
  }
 }
