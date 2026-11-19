@@ -110,3 +110,13 @@ Verdict (amendment 5 gates): B2 PASS (about -50 %), FW FAIL (F18 warns on oncomi
 default; app default stays F17. Deviations: F17 FPS this evening (7.1-8.8) is far below the morning F15 campaign (10.3-12.2, same clip and
 config; battery 38-39 C vs 36-37 C for F18): a thermal / battery-state confound, so the FPS difference is not attributed to F18. F18B (tier B)
 and the KITTI phone replay were not run (battery 15 %, user will charge the phone).
+
+### S1d (amendment 5c, K29) offline on the F17 control runs (runs/amend5_20261119/P label F15, warnings from the lead row level)
+| Run | S1c onsets / > 40 m | S1d onsets / > 40 m | B2 reduction S1d | p95 warn_delay S1d | lost |
+|---|---|---|---|---|---|
+| r1 | 11 / - | 4 / 0 | 68 % | 397 ms (max 467) | 0 |
+| r2 | 13 / - | 4 / 0 | 66 % | 0 ms | 0 |
+| r3 | 11 / - | 4 / 0 | 63 % | 0 ms | 0 |
+F17 phone onsets were 5 / 3 / 4. S1d removes the far / oncoming warnings and keeps the onset count at the F17 level, but r1 has one warning
+delayed 467 ms by the debounce (gate p95 <= 200 ms) -> S1d FAIL offline; no F19 phone run (rule: phone only after the offline gate).
+Next candidate (not registered yet): bypass the debounce whenever the candidate track is at warning level, not only by ttc.
