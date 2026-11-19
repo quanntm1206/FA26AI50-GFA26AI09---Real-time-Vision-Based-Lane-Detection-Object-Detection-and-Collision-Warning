@@ -36,8 +36,17 @@ predicted == 0; a track's history is dropped when the track is absent from a fra
   The result gets a "ttc_gate" block with the gated and the ungated (same recomputed TTC, no gate) onsets and FW; B2 and warn_delay then use
   the debounced lead of the gated replay.
 
+--ttc-gate-mode on|on40 (amendment_5c, S1d; default on = S1c as above) mirrors ttc_gate=on40 of the app: TtcGate with MAX_RANGE_M_S1D = 40 m and,
+after the TtcEstimator mirror, a per-track TTC is None when last range / ttc > MAX_CLOSING_MPS = 25 m/s (TtcGate.limitClosing; a TTC of 0 s at a
+range above 0 m is dropped). The ungated replay is unchanged. on40 implies --ttc-gate. The "ttc_gate" block then also has, for the gated and
+the ungated replay, the onsets on targets > 40 m (every onset has "gt_40m"; FW stays the onsets > 60 m).
+--false-labels <json> ({"false": [{"t_s": 612.3, "track": 1352}, ...]}, t_s on the time basis of the run's frames, i.e. the "t_s" of the onsets
+in the result) marks the onsets whose (t_s, track) match a label (|dt| <= 1 s, same track; implies --ttc-gate): every onset gets "false_label"
+and the block gets "false_onsets_gated" / "false_onsets_ungated" (count of matched onsets) and "labels_matched_gated" / "labels_unmatched_gated".
+
   python scripts/phone/lead_debounce_replay.py --run E:/adastest_data/runs/P/F15_r1 --out D:/FA26AI71_d4/out/lane_a4/lead_debounce_f15_r1.json
   python scripts/phone/lead_debounce_replay.py --run E:/adastest_data/runs/P/F15_r1 --ttc-gate --out D:/FA26AI71_d4/out/lane_a4/lead_debounce_ttc_gate_f15_r1.json
+  python scripts/phone/lead_debounce_replay.py --run E:/adastest_data/runs/amend5_20261119/P/F18_r1 --ttc-gate --ttc-gate-mode on40 --false-labels D:/FA26AI71_d4/out/lane_a4/f18_r1_false_labels.json --out D:/FA26AI71_d4/out/lane_a4/lead_debounce_s1d_f18_r1.json
 
 Output: JSON (indent 1) with a "params" block; stdout gets one JSON summary line. numpy + the standard library only.
 """
@@ -71,6 +80,11 @@ P95_DELAY_MAX_MS = 200.0
 # amendment_5.S1c (TtcGate.kt) and the warning band of TracksCsv.WARN_S
 GATE_MIN_HISTORY_S = 1.0
 GATE_MAX_RANGE_M = 60.0
+# amendment_5c.S1d (TtcGate.MAX_RANGE_M_S1D / MAX_CLOSING_MPS): ttc_gate=on40
+GATE_MAX_RANGE_M_S1D = 40.0
+MAX_CLOSING_MPS = 25.0
+GATE_MODES = ("on", "on40")
+LABEL_TOL_S = 1.0             # --false-labels: an onset matches a label within +-1 s on the same track
 LEAD_RECENT_FRAMES = 3
 WARN_BAND_S = 2.7
 HIST_CAP = 120
@@ -247,19 +261,41 @@ def ttc_estimate(hist, now_ns: int, min_window_s: float = 0.5):
     return max(newest[1] / closing, 0.0)
 
 
-def ttc_gate(hist) -> bool:
-    """TtcGate.gate: history span (last t - first t) >= 1.0 s AND last range <= 60 m; an empty history fails."""
+def gate_max_range_m(mode: str = "on") -> float:
+    """TtcGate.maxRangeM: 40 m for on40, else 60 m."""
+    if mode not in GATE_MODES:
+        raise ValueError(f"ttc gate mode {mode!r} not in {GATE_MODES}")
+    return GATE_MAX_RANGE_M_S1D if mode == "on40" else GATE_MAX_RANGE_M
+
+
+def ttc_gate(hist, mode: str = "on") -> bool:
+    """TtcGate.gate: history span (last t - first t) >= 1.0 s AND last range <= 60 m (on40: 40 m); an empty history fails."""
+    max_range = gate_max_range_m(mode)
     if not hist:
         return False
-    return (hist[-1][0] - hist[0][0]) / 1e9 >= GATE_MIN_HISTORY_S and hist[-1][1] <= GATE_MAX_RANGE_M
+    return (hist[-1][0] - hist[0][0]) / 1e9 >= GATE_MIN_HISTORY_S and hist[-1][1] <= max_range
+
+
+def limit_closing(hist, ttc, mode: str = "on"):
+    """TtcGate.limitClosing (amendment_5c, S1d): with on40 the TTC is None when last range / ttc > 25 m/s (ttc 0 at a range > 0 m: dropped);
+    mode on (S1c), a None ttc or an empty history returns ttc unchanged. Any other mode raises ValueError (the app's off never gets here)."""
+    gate_max_range_m(mode)
+    if mode != "on40" or ttc is None or not hist:
+        return ttc
+    rng = hist[-1][1]
+    too_fast = rng > 0.0 if ttc <= 0.0 else rng / ttc > MAX_CLOSING_MPS
+    return None if too_fast else ttc
 
 
 class LeadRangeHistoryMirror:
     """AdasPipeline with lead_debounce off and ttc_gate on: rangeHist is the lead's history, cleared when the lead id differs from the
-    previous frame's (null counts as a different id), TTC None unless TtcGate.gate(rangeHist). update() once per frame."""
+    previous frame's (null counts as a different id), TTC None unless TtcGate.gate(rangeHist); mode on40: 40 m and the closing-speed bound.
+    update() once per frame."""
 
-    def __init__(self, gate: bool = True):
+    def __init__(self, gate: bool = True, mode: str = "on"):
+        gate_max_range_m(mode)
         self.gate = gate
+        self.mode = mode
         self.hist: list = []
         self.prev_id = None
 
@@ -272,14 +308,16 @@ class LeadRangeHistoryMirror:
             del self.hist[:-HIST_CAP]
 
     def ttc(self, now_ns: int):
-        if self.gate and not ttc_gate(self.hist):
+        if self.gate and not ttc_gate(self.hist, self.mode):
             return None
-        return ttc_estimate(self.hist, now_ns)
+        ttc = ttc_estimate(self.hist, now_ns)
+        return limit_closing(self.hist, ttc, self.mode) if self.gate else ttc
 
 
 class TrackRangeHistories:
     """AdasPipeline.trackRangeHist: per track id the (t_ns, range_m) of its real rows (range_m present, predicted == 0), cap 120, a track's
-    history dropped when the track is not in the frame. ttc(): the track's own TtcEstimator value, None unless TtcGate.gate when gate."""
+    history dropped when the track is not in the frame. ttc(): the track's own TtcEstimator value, None unless TtcGate.gate when gate
+    (mode on40: 40 m and the closing-speed bound on the estimator's value)."""
 
     def __init__(self):
         self.h: dict = {}
@@ -295,18 +333,23 @@ class TrackRangeHistories:
         for tid in [k for k in self.h if k not in ids]:
             del self.h[tid]
 
-    def ttc(self, tid, now_ns: int, gate: bool):
+    def ttc(self, tid, now_ns: int, gate: bool, mode: str = "on"):
         h = self.h.get(tid)
-        if gate and not ttc_gate(h or []):
+        if gate and not ttc_gate(h or [], mode):
             return None
-        return None if h is None else ttc_estimate(h, now_ns)
+        if h is None:
+            return None
+        ttc = ttc_estimate(h, now_ns)
+        return limit_closing(h, ttc, mode) if gate else ttc
 
 
-def replay_ttc(frames, frame_tns, tracks, lo: int, hi: int, gate: bool, **debounce_params) -> dict:
+def replay_ttc(frames, frame_tns, tracks, lo: int, hi: int, gate: bool, mode: str = "on", **debounce_params) -> dict:
     """Debounce replay with per-track TTC recomputed from the tracks.csv ranges. The candidate's TTC (safety bypass) is the TTC of the selector's
     lead; with gate the debounced lead's TTC is None unless it was the selector lead within the last LEAD_RECENT_FRAMES frames (current included).
     Warning onsets = rising edges of (TTC <= WARN_BAND_S) of the debounced lead, listed for frames lo <= i < hi (state carried from frame 0);
-    FW = onsets whose lead range (its tracks.csv row) is > GATE_MAX_RANGE_M."""
+    FW = onsets whose lead range (its tracks.csv row) is > GATE_MAX_RANGE_M; "gt_40m" = onsets whose lead range is > GATE_MAX_RANGE_M_S1D.
+    mode (gate only): "on" = S1c, "on40" = S1d (40 m range limit + closing-speed bound)."""
+    gate_max_range_m(mode)
     empty = {"lead": None, "ttc": None, "present": set(), "rows": []}
     hist, deb = TrackRangeHistories(), LeadDebounceMirror(**debounce_params)
     recent = deque(maxlen=LEAD_RECENT_FRAMES)
@@ -318,17 +361,41 @@ def replay_ttc(frames, frame_tns, tracks, lo: int, hi: int, gate: bool, **deboun
         hist.update(tns, rows)
         cand = row["lead"]
         recent.append(cand)
-        lead = deb.update(cand, hist.ttc(cand, tns, gate) if cand is not None else None, row["present"])
-        ttc = None if (lead is None or (gate and lead not in recent)) else hist.ttc(lead, tns, gate)
+        lead = deb.update(cand, hist.ttc(cand, tns, gate, mode) if cand is not None else None, row["present"])
+        ttc = None if (lead is None or (gate and lead not in recent)) else hist.ttc(lead, tns, gate, mode)
         band = ttc is not None and ttc <= WARN_BAND_S
         if band and not prev_band and lo <= i < hi:
             rng = next((r[1] for r in rows if r[0] == lead), None)
             onsets.append({"frame_id": f["frame_id"], "t_s": f["t_s"], "track": lead, "ttc_s": ttc, "range_m": rng,
-                           "far": bool(rng is not None and rng > GATE_MAX_RANGE_M)})
+                           "far": bool(rng is not None and rng > GATE_MAX_RANGE_M),
+                           "gt_40m": bool(rng is not None and rng > GATE_MAX_RANGE_M_S1D)})
         prev_band = band
         selector.append(cand)
         debounced.append(lead)
     return {"selector": selector, "debounced": debounced, "onsets": onsets}
+
+
+def read_false_labels(path: Path) -> list[dict]:
+    """--false-labels json {"false": [{"t_s": float, "track": int}, ...]} -> [{"t_s", "track"}]."""
+    try:
+        obj = json.loads(Path(path).read_text(encoding="utf-8"))
+        return [{"t_s": float(e["t_s"]), "track": int(e["track"])} for e in obj["false"]]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise SystemExit(f'--false-labels {path}: expected {{"false": [{{"t_s": .., "track": ..}}]}}: {exc!r}')
+
+
+def mark_false_onsets(onsets: list, labels: list, tol_s: float = LABEL_TOL_S) -> dict:
+    """Sets onset["false_label"] (True when a label has the same track and |t_s - label t_s| <= tol_s) on every onset, in place. Returns
+    {"false_onsets": matched onsets, "labels_total", "labels_matched": labels with at least one onset, "labels_unmatched"}."""
+    hit = [False] * len(labels)
+    for o in onsets:
+        o["false_label"] = False
+        for j, lab in enumerate(labels):
+            if o["track"] == lab["track"] and abs(o["t_s"] - lab["t_s"]) <= tol_s:
+                o["false_label"] = True
+                hit[j] = True
+    return {"false_onsets": sum(1 for o in onsets if o["false_label"]), "labels_total": len(labels),
+            "labels_matched": sum(hit), "labels_unmatched": len(hit) - sum(hit)}
 
 
 def _gate_block(r: dict) -> dict:
@@ -390,11 +457,13 @@ def gates_offline(b2_before, b2_after, delays_ms: list[float], lost: int) -> dic
 
 
 def analyze(frames, frame_tns, tracks, warnings, from_min: float = FROM_MIN, to_min: float = TO_MIN,
-            horizon_s: float = HORIZON_S, with_ttc_gate: bool = False, **params) -> dict:
+            horizon_s: float = HORIZON_S, with_ttc_gate: bool = False, ttc_gate_mode: str = "on", false_labels=None, **params) -> dict:
     """Replay on the frame list [{"frame_id", "t_s"}] (time order), frame_tns[i] = t_ns of frame i, tracks = read_tracks(), warnings =
     read_warnings(). Returns before / after B2, warn_delay and the offline gate for the frames with from_min <= minute <= to_min.
     with_ttc_gate=True (amendment 5, S1c): the debounced lead comes from replay_ttc with the gated per-track TTC, and the result gets a "ttc_gate"
-    block (gated / ungated warning onsets and FW)."""
+    block (gated / ungated warning onsets and FW). ttc_gate_mode "on40" (amendment_5c, S1d) gates with 40 m + the closing-speed bound and adds the
+    onsets > 40 m to the block; false_labels = read_false_labels() marks the onsets matching a label. Both only act with with_ttc_gate."""
+    gate_max_range_m(ttc_gate_mode)
     t = [f["t_s"] for f in frames]
     empty = {"lead": None, "ttc": None, "present": set()}
     rows = [tracks.get(f["frame_id"], empty) for f in frames]
@@ -402,8 +471,8 @@ def analyze(frames, frame_tns, tracks, warnings, from_min: float = FROM_MIN, to_
     lo, hi = bisect.bisect_left(t, from_min * 60.0), bisect.bisect_right(t, to_min * 60.0)
     gate_res = ungated_res = None
     if with_ttc_gate:
-        gate_res = replay_ttc(frames, frame_tns, tracks, lo, hi, True, **params)
-        ungated_res = replay_ttc(frames, frame_tns, tracks, lo, hi, False, **params)
+        gate_res = replay_ttc(frames, frame_tns, tracks, lo, hi, True, ttc_gate_mode, **params)
+        ungated_res = replay_ttc(frames, frame_tns, tracks, lo, hi, False, ttc_gate_mode, **params)
         debounced = gate_res["debounced"]
     else:
         debounced = debounce_sequence(selector, [r["ttc"] for r in rows], [r["present"] for r in rows], **params)
@@ -429,14 +498,28 @@ def analyze(frames, frame_tns, tracks, warnings, from_min: float = FROM_MIN, to_
           "delayed_events": sum(1 for d in delays if d > 0), "lost_events": len(lost), "events": events}
     b = before["lead_switches_per_min"]
     a = after["lead_switches_per_min"]
+    gate_extra = {}
+    if with_ttc_gate:
+        gate_extra = {"ttc_gate": {"gated": _gate_block(gate_res), "ungated": _gate_block(ungated_res),
+                                   "fw_gated": _gate_block(gate_res)["fw"], "fw_ungated": _gate_block(ungated_res)["fw"]}}
+        tg = gate_extra["ttc_gate"]
+        if ttc_gate_mode == "on40":
+            tg["mode"] = "on40"
+            tg["onsets_gt_40m_gated"] = sum(1 for o in gate_res["onsets"] if o["gt_40m"])
+            tg["onsets_gt_40m_ungated"] = sum(1 for o in ungated_res["onsets"] if o["gt_40m"])
+        if false_labels is not None:
+            fg = mark_false_onsets(gate_res["onsets"], false_labels)
+            fu = mark_false_onsets(ungated_res["onsets"], false_labels)
+            tg["false_onsets_gated"], tg["false_onsets_ungated"] = fg["false_onsets"], fu["false_onsets"]
+            tg["false_labels"] = {"total": fg["labels_total"], "tol_s": LABEL_TOL_S, "matched_gated": fg["labels_matched"],
+                                  "unmatched_gated": fg["labels_unmatched"], "matched_ungated": fu["labels_matched"],
+                                  "unmatched_ungated": fu["labels_unmatched"]}
     return {"b2": {"before": before, "after": after, "reduction_rel": (1.0 - a / b) if b else None},
             "warn_delay": wd, "gates": {"offline": gates_offline(b, a, delays, len(lost))},
             "frames_total": len(frames), "frames_in_window": hi - lo,
             "debounced_switches_all_run": lead_switches(debounced, t)["lead_switches"],
             "selector_switches_all_run": lead_switches(selector, t)["lead_switches"],
-            **({"ttc_gate": {"gated": _gate_block(gate_res), "ungated": _gate_block(ungated_res),
-                             "fw_gated": _gate_block(gate_res)["fw"], "fw_ungated": _gate_block(ungated_res)["fw"]}}
-               if with_ttc_gate else {})}
+            **gate_extra}
 
 
 # ---------------------------------------------------------------- cli
@@ -467,12 +550,18 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--ttc-gate", action="store_true",
                     help="mirror ttc_gate=on (amendment 5, S1c): per-track TTC recomputed from tracks.csv range_m, TtcGate (history >= 1 s, "
                          "range <= 60 m), warnings = rising edges of gated TTC <= 2.7 s of the debounced lead; reports FW (onsets with range > 60 m)")
+    ap.add_argument("--ttc-gate-mode", choices=GATE_MODES, default="on",
+                    help="on = S1c (60 m); on40 = S1d (amendment_5c): 40 m range limit + TTC dropped when range / ttc > 25 m/s; on40 implies --ttc-gate")
+    ap.add_argument("--false-labels", default=None,
+                    help='json {"false": [{"t_s": .., "track": ..}]}: onsets whose (t_s, track) match a label (+-1 s) are counted as false; implies --ttc-gate')
     return ap
 
 
 def main(argv=None) -> int:
     a = build_parser().parse_args(argv)
     run = Path(a.run)
+    with_gate = bool(a.ttc_gate or a.ttc_gate_mode == "on40" or a.false_labels)
+    labels = read_false_labels(Path(a.false_labels)) if a.false_labels else None
     paths = {k: run / f"{k}.csv" for k in ("tracks", "metrics", "events")}
     for p in paths.values():
         if not p.exists():
@@ -483,27 +572,42 @@ def main(argv=None) -> int:
     tracks = read_tracks(paths["tracks"], a.present)
     warnings = (read_warnings(paths["events"], a.min_level) if a.warn_source == "events"
                 else track_warnings(frames, frame_tns, tracks, a.min_level))
-    res = analyze(frames, frame_tns, tracks, warnings, a.from_min, a.to_min, a.horizon_s, with_ttc_gate=a.ttc_gate,
+    res = analyze(frames, frame_tns, tracks, warnings, a.from_min, a.to_min, a.horizon_s, with_ttc_gate=with_gate,
+                  ttc_gate_mode=a.ttc_gate_mode, false_labels=labels,
                   confirm_frames=a.confirm_frames, lost_frames=a.lost_frames, bypass_ttc_s=a.bypass_ttc_s)
     kinds = {w["kind"] for w in warnings}
+    gate_params = None
+    if with_gate:
+        gate_params = {"min_history_s": GATE_MIN_HISTORY_S, "max_range_m": gate_max_range_m(a.ttc_gate_mode),
+                       "lead_recent_frames": LEAD_RECENT_FRAMES, "warn_band_s": WARN_BAND_S, "history_cap": HIST_CAP}
+        if a.ttc_gate_mode == "on40":
+            gate_params["max_closing_mps"] = MAX_CLOSING_MPS
     params = {"run": a.run, "window_min": [a.from_min, a.to_min], "time_basis": basis, "present": a.present,
               "lead_debounce": {"confirm_frames": a.confirm_frames, "lost_frames": a.lost_frames, "bypass_ttc_s": a.bypass_ttc_s},
               "warning_min_level": a.min_level, "warn_source": a.warn_source, "warning_rows": len(warnings), "horizon_s": a.horizon_s,
               "warning_row_kind": "warning" if kinds == {"warning"} else ("tracks_lead_level" if a.warn_source == "tracks" else "state/level"),
-              "ttc_gate": ({"min_history_s": GATE_MIN_HISTORY_S, "max_range_m": GATE_MAX_RANGE_M, "lead_recent_frames": LEAD_RECENT_FRAMES,
-                            "warn_band_s": WARN_BAND_S, "history_cap": HIST_CAP} if a.ttc_gate else None),
+              "ttc_gate": gate_params,
+              "ttc_gate_mode": a.ttc_gate_mode if with_gate else None,
+              "false_labels": ({"file": a.false_labels, "count": len(labels), "tol_s": LABEL_TOL_S} if labels is not None else None),
               "gate_offline": {"b2_reduction_min": B2_REDUCTION_MIN, "p95_warn_delay_max_ms": P95_DELAY_MAX_MS, "no_warning_event_lost": True},
-              "protocol": "docs/reports/app/app_fps_protocol_v1.json amendment_4c" + (" + amendment_5 (S1c ttc_gate, EV warning rows)" if a.ttc_gate else "")}
+              "protocol": "docs/reports/app/app_fps_protocol_v1.json amendment_4c"
+                          + (" + amendment_5 (S1c ttc_gate, EV warning rows)" if with_gate else "")
+                          + (" + amendment_5c (S1d ttc_gate on40)" if with_gate and a.ttc_gate_mode == "on40" else "")}
     _write_json(Path(a.out), {"params": params, **res})
     g = res["gates"]["offline"]
     summary = {"cmd": "lead_debounce_replay", "b2_before": res["b2"]["before"]["lead_switches_per_min"],
                "b2_after": res["b2"]["after"]["lead_switches_per_min"], "b2_reduction_rel": g["b2_reduction_rel"],
                "warn_events": res["warn_delay"]["warning_events_scored"], "p95_ms": g["p95_warn_delay_ms"],
                "max_ms": res["warn_delay"]["max_ms"], "lost": g["warning_events_lost"], "gate_pass": g["pass"], "out": str(a.out)}
-    if a.ttc_gate:
+    if with_gate:
         tg = res["ttc_gate"]
         summary.update({"ttc_gate": True, "onsets_gated": tg["gated"]["warning_onsets"], "fw_gated": tg["fw_gated"],
                         "onsets_ungated": tg["ungated"]["warning_onsets"], "fw_ungated": tg["fw_ungated"]})
+        if a.ttc_gate_mode == "on40":
+            summary.update({"ttc_gate_mode": "on40", "onsets_gt_40m_gated": tg["onsets_gt_40m_gated"],
+                            "onsets_gt_40m_ungated": tg["onsets_gt_40m_ungated"]})
+        if labels is not None:
+            summary.update({"false_onsets_gated": tg["false_onsets_gated"], "false_onsets_ungated": tg["false_onsets_ungated"]})
     print(json.dumps(summary))
     return 0
 

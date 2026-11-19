@@ -6,6 +6,7 @@ AdasTest queue for app_test_protocol_v1 (docs/reports/app/app_test_protocol_v1.j
   pwsh scripts/phone/run_app_test_queue.ps1 -Group P -Device 192.168.101.13:5555 -Variants F15,F16 -Rounds 3 -F16Extras @{ lane_smooth = "v3"; lane_curve = "on"; lane_source = "hud"; lane_every_max = "4"; box_smooth = "on" }
   # amendment 4b: the lane row filter / occlusion candidates are extras too, e.g. -F16Extras @{ lane_rowfilter = "on"; lane_occlusion = "on" }
   # amendment 5 (S1c): the TTC gate is an extra too, e.g. -F16Extras @{ lead_debounce = "on27"; ttc_gate = "on" } (events.csv gets warning rows in every run)
+  # amendment_5c (S1d): ttc_gate = "on40" (range <= 40 m + TTC dropped above a 25 m/s closing speed), e.g. F19 = F17 extras + @{ ttc_gate = "on40"; lead_debounce = "on27" }
   # amendment 5 (CI): the cut-in warning is an extra too, e.g. -F16Extras @{ cutin = "on" } (events.csv gets kind "cutin" rows)
   # amendment 5 (SD, HS): the wider decoder window and the display-only HUD lane smoothing are extras too, e.g. -F16Extras @{ lane_window = "2" } or @{ lane_hud_smooth = "on" }
 Every run: wait for the battery (>= 20 % or charged back to >= 90 %, asks the user), cool down (thermal NONE + SKIN <= 34 C held
@@ -44,7 +45,7 @@ $ErrorActionPreference = "Stop"
 $F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion", "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth")
 $F16Values = @{ lane_curve = @("off", "on"); lane_smooth = @("v1", "v2", "v3"); lane_source = @("last", "hud")
                 lane_every_max = @("0", "2", "3", "4", "5", "6", "7", "8"); box_smooth = @("off", "on")
-                lane_rowfilter = @("off", "on"); lane_occlusion = @("off", "on"); lead_debounce = @("off", "on", "on27"); ttc_gate = @("off", "on"); cutin = @("off", "on")
+                lane_rowfilter = @("off", "on"); lane_occlusion = @("off", "on"); lead_debounce = @("off", "on", "on27"); ttc_gate = @("off", "on", "on40"); cutin = @("off", "on")
                 lane_window = @("1", "2", "3"); lane_hud_smooth = @("off", "on") }
 $wantF16 = ($Group -eq "P") -and (@(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() }) -contains "F16")
 if ($wantF16) {

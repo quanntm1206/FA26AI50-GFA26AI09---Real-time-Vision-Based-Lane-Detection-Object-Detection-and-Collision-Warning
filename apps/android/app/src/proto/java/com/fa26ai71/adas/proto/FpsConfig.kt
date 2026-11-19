@@ -29,7 +29,10 @@ data class FpsConfig(
     val laneOcclusion: String = "off",
     /** lead_debounce (amendment 4c, S1): off | on = [LeadDebounce] after LeadSelector / LeadHold; display, tracks.csv, events and TTC follow the debounced lead */
     val leadDebounce: String = "off",
-    /** ttc_gate (amendment 5, S1c): off | on = [TtcGate] (history >= 1 s, range <= 60 m) on the TTC of the lead; off = bit-identical to amendment 4d */
+    /**
+     * ttc_gate (amendment 5, S1c; amendment_5c, S1d): off | on = [TtcGate] (history >= 1 s, range <= 60 m) on the TTC of the lead |
+     * on40 = S1d (range <= 40 m and TTC dropped when range / ttc > 25 m/s); off = bit-identical to amendment 4d
+     */
     val ttcGate: String = "off",
     /** cutin (amendment 5, CI): off | on = [CutInDetector] after lead selection; HUD orange box + "CUT-IN" + beep, events.csv kind "cutin"; off = bit-identical to before */
     val cutin: String = "off",
@@ -60,8 +63,11 @@ data class FpsConfig(
     /** lead_debounce=on */
     val leadDebounceOn: Boolean get() = leadDebounce != "off"
 
-    /** ttc_gate=on */
-    val ttcGateOn: Boolean get() = ttcGate == "on"
+    /** ttc_gate=on or on40 (any gate; [ttcGate] tells which) */
+    val ttcGateOn: Boolean get() = ttcGate != "off"
+
+    /** ttc_gate=on40 (amendment_5c, S1d) */
+    val ttcGateOn40: Boolean get() = ttcGate == TtcGate.MODE_ON40
 
     /** cutin=on */
     val cutinOn: Boolean get() = cutin == "on"
@@ -92,8 +98,8 @@ data class FpsConfig(
         val LANE_OCCLUSION = setOf("off", "on")
         /** lead_debounce (amendment 4c, S1): off | on */
         val LEAD_DEBOUNCE = setOf("off", "on", "on27")
-        /** ttc_gate (amendment 5, S1c): off | on */
-        val TTC_GATE = setOf("off", "on")
+        /** ttc_gate (amendment 5, S1c; amendment_5c, S1d): off | on | on40 */
+        val TTC_GATE = setOf("off", "on", "on40")
         /** cutin (amendment 5, CI): off | on */
         val CUTIN = setOf("off", "on")
         /** lane_window (amendment 5, SD): 1 | 2 | 3 */

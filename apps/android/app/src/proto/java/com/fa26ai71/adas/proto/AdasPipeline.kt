@@ -134,10 +134,14 @@ class AdasPipeline(
     private val trackRangeHist = HashMap<Int, ArrayDeque<RangeSample>>()
     /**
      * amendment 5 (S1c): ttc_gate=on gates every app TTC with [TtcGate] (per track with lead_debounce, on the lead's [rangeHist] without).
+     * ttc_gate=on40 (amendment_5c, S1d) additionally uses the 40 m range limit and the closing-speed bound of [TtcGate.limitClosing]
+     * on the app TTC, in both paths (per track and the debounce-off lead).
      * [recentHoldLead] = LeadHold's lead id of the last [TtcGate.LEAD_RECENT_FRAMES] frames (NO_LEAD = none); [prevGateLeadId] = the
      * previous frame's lead id (the debounce-off path clears [rangeHist] when it changes). All unused while ttc_gate is off.
      */
     @Volatile private var ttcGateOn = false
+    /** amendment_5c (S1d): ttc_gate value, [TtcGate.MODE_OFF] | [TtcGate.MODE_ON] | [TtcGate.MODE_ON40]; on40 = 40 m range limit + closing-speed bound. */
+    @Volatile private var ttcGateMode = TtcGate.MODE_OFF
     private var prevGateLeadId: Int? = null
     private val recentHoldLead = IntArray(TtcGate.LEAD_RECENT_FRAMES) { NO_LEAD }
     private var recentHoldPos = 0
@@ -244,8 +248,12 @@ class AdasPipeline(
         trackRangeHist.clear()
     }
     /** ttc_gate [on] (amendment 5, S1c); off = the code of amendment 4d, unchanged. */
-    fun setTtcGate(on: Boolean) {
-        ttcGateOn = on
+    fun setTtcGate(on: Boolean): Unit = setTtcGate(if (on) TtcGate.MODE_ON else TtcGate.MODE_OFF)
+    /** ttc_gate [mode] off | on | on40 (amendment_5c, S1d); on = S1c unchanged. */
+    fun setTtcGate(mode: String) {
+        require(mode == TtcGate.MODE_OFF || mode == TtcGate.MODE_ON || mode == TtcGate.MODE_ON40) { "ttc_gate $mode" }
+        ttcGateMode = mode
+        ttcGateOn = mode != TtcGate.MODE_OFF
         resetTtcGateState()
     }
     private fun resetTtcGateState() {
@@ -519,14 +527,19 @@ class AdasPipeline(
         val stageTtc = stage != null && stage.ttcMode != "app"
         // amendment 5 (S1c): LeadHold's lead of the last frames, for the debounced lead that is not the candidate (see TtcGate)
         val gateOn = ttcGateOn
+        val gateMode = ttcGateMode
         if (gateOn) {
             recentHoldLead[recentHoldPos] = hold.lead?.id ?: NO_LEAD
             recentHoldPos = (recentHoldPos + 1) % recentHoldLead.size
         }
         val trackTtc: (Int) -> Double? = { id ->
-            if (gateOn && !TtcGate.gate(trackRangeHist[id]?.toList().orEmpty(), tNs)) null
+            if (gateOn && !TtcGate.gate(trackRangeHist[id]?.toList().orEmpty(), tNs, gateMode)) null
             else if (stageTtc) depth.firstOrNull { it.trackId == id }?.ttcS
-            else trackRangeHist[id]?.let { TtcEstimator.ttc(it.toList(), tNs) }
+            else trackRangeHist[id]?.let { hq ->
+                val hl = hq.toList()
+                // on40 (amendment_5c): a TTC implying a closing speed above TtcGate.MAX_CLOSING_MPS is dropped; other modes unchanged
+                TtcGate.limitClosing(hl, TtcEstimator.ttc(hl, tNs), gateMode)
+            }
         }
         if (debounceOn) {
             // amendment 4c (S1): LeadHold's lead is the candidate; display, tracks.csv, events and TTC follow the debounced lead
@@ -603,7 +616,7 @@ class AdasPipeline(
             lead?.let { l -> if (gateOn && l.id !in recentHoldLead) null else trackTtc(l.id) }
         } else {
             val h = rangeHist.toList()
-            if (gateOn && !TtcGate.gate(h, tNs)) null else TtcEstimator.ttc(h, tNs)
+            if (gateOn && !TtcGate.gate(h, tNs, gateMode)) null else TtcGate.limitClosing(h, TtcEstimator.ttc(h, tNs), gateMode)
         }
         if (runDet) {
             carry.remember(tracks, depth)

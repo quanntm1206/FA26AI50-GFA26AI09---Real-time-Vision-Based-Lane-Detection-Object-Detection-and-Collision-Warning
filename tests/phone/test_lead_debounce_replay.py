@@ -493,3 +493,203 @@ def test_cli_with_ttc_gate_on_a_synthetic_run(tmp_path, capsys):
     ldr.main(["--run", str(tmp_path / "run"), "--out", str(plain), "--from-min", "0", "--to-min", "1"])
     assert json.loads(plain.read_text(encoding="utf-8"))["params"]["ttc_gate"] is None
     assert "ttc_gate" not in json.loads(plain.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------- amendment_5c (S1d): ttc_gate on40 = 40 m + closing-speed bound
+
+
+def test_s1d_constants_and_modes():
+    assert (ldr.GATE_MAX_RANGE_M_S1D, ldr.MAX_CLOSING_MPS, ldr.GATE_MAX_RANGE_M) == (40.0, 25.0, 60.0)
+    assert ldr.GATE_MODES == ("on", "on40")
+    assert ldr.gate_max_range_m("on") == 60.0 and ldr.gate_max_range_m("on40") == 40.0
+    with pytest.raises(ValueError):
+        ldr.gate_max_range_m("off")
+
+
+def test_ttc_gate_on40_range_over_forty_metres_is_null():
+    far = [(0, 55.0), (2 * S, 45.0)]
+    assert ldr.ttc_gate(far, "on40") is False and ldr.ttc_gate(far, "on") is True and ldr.ttc_gate(far) is True
+    assert ldr.ttc_gate([(0, 55.0), (2 * S, 40.0)], "on40") is True                  # 40 m passes
+    assert ldr.ttc_gate([(0, 55.0), (2 * S, 40.1)], "on40") is False
+    assert ldr.ttc_gate([(0, 30.0), (S - 1, 20.0)], "on40") is False                 # the 1 s history rule is kept
+    assert ldr.ttc_gate([], "on40") is False
+    with pytest.raises(ValueError):
+        ldr.ttc_gate(far, "off")
+
+
+def _closing_hist(closing_mps, last_range_m=30.0):
+    """11 samples over 1 s (100 ms steps) ending at last_range_m, closing at closing_mps: TtcEstimator value = last_range_m / closing_mps."""
+    return [(k * S // 10, last_range_m + closing_mps * (10 - k) * 0.1) for k in range(11)]
+
+
+def test_limit_closing_thirty_dropped_twenty_kept():
+    h30, h20 = _closing_hist(30.0), _closing_hist(20.0)
+    t30, t20 = ldr.ttc_estimate(h30, S), ldr.ttc_estimate(h20, S)
+    assert t30 == pytest.approx(1.0) and t20 == pytest.approx(1.5)
+    assert ldr.limit_closing(h30, t30, "on40") is None
+    assert ldr.limit_closing(h20, t20, "on40") == t20
+    assert ldr.limit_closing(h30, t30, "on") == t30                                  # S1c keeps it
+
+
+def test_limit_closing_edges():
+    h = [(0, 50.0), (S, 25.0)]
+    assert ldr.limit_closing(h, 1.0, "on40") == 1.0                                  # exactly 25 m/s: not above the bound
+    assert ldr.limit_closing(h, 0.99, "on40") is None
+    assert ldr.limit_closing(h, None, "on40") is None
+    assert ldr.limit_closing([], 2.0, "on40") == 2.0
+    assert ldr.limit_closing(h, 0.0, "on40") is None                                 # ttc 0 at range 25 m: infinite closing speed
+    assert ldr.limit_closing([(0, 1.0), (S, 0.0)], 0.0, "on40") == 0.0               # range 0: kept
+    with pytest.raises(ValueError):
+        ldr.limit_closing(h, 1.0, "bogus")
+
+
+def test_track_histories_on40_range_and_closing():
+    h = ldr.TrackRangeHistories()
+    for k in range(11):                                                              # track 7: 30 m/s, 60 -> 30 m; track 8: 20 m/s, 50 -> 30 m
+        h.update(k * S // 10, [(7, 60.0 - 3.0 * k, 0), (8, 50.0 - 2.0 * k, 0)])
+    assert h.ttc(7, S, gate=True, mode="on") == pytest.approx(1.0)                  # S1c: kept
+    assert h.ttc(7, S, gate=True, mode="on40") is None                              # S1d: 30 m/s
+    assert h.ttc(8, S, gate=True, mode="on40") == pytest.approx(1.5)                # 20 m/s kept
+    assert h.ttc(7, S, gate=False, mode="on40") == pytest.approx(1.0)               # no gate: the mode does nothing
+    h2 = ldr.TrackRangeHistories()
+    for k in range(11):                                                              # 45 m at the end: over the 40 m limit
+        h2.update(k * S // 10, [(9, 55.0 - 1.0 * k, 0)])
+    assert h2.ttc(9, S, gate=True, mode="on") is not None and h2.ttc(9, S, gate=True, mode="on40") is None
+
+
+def test_lead_range_history_mirror_on40():
+    g = ldr.LeadRangeHistoryMirror(gate=True, mode="on40")
+    for k in range(11):
+        g.update(1, k * S // 10, 60.0 - 3.0 * k)
+    assert g.ttc(S) is None                                                          # 30 m/s dropped
+    ok = ldr.LeadRangeHistoryMirror(gate=True, mode="on40")
+    for k in range(11):
+        ok.update(1, k * S // 10, 50.0 - 2.0 * k)
+    assert ok.ttc(S) == pytest.approx(1.5)
+    s1c = ldr.LeadRangeHistoryMirror(gate=True, mode="on")
+    for k in range(11):
+        s1c.update(1, k * S // 10, 60.0 - 3.0 * k)
+    assert s1c.ttc(S) == pytest.approx(1.0)
+    with pytest.raises(ValueError):
+        ldr.LeadRangeHistoryMirror(mode="off")
+
+
+def _oncoming(n=26):
+    """One lead track 5 at 80 m closing at 30 m/s (3 m per 100 ms frame): oncoming traffic (the last frame is at 5 m)."""
+    frames, tns = _approach(n)
+    return frames, tns, {k: _row(5, [(5, 80.0 - 3.0 * k, 0)]) for k in range(n)}
+
+
+def test_replay_on40_drops_the_oncoming_onsets_that_s1c_keeps():
+    frames, tns, tracks = _oncoming()
+    n = len(frames)
+    s1c = ldr.replay_ttc(frames, tns, tracks, 0, n, True, "on")["onsets"]
+    s1d = ldr.replay_ttc(frames, tns, tracks, 0, n, True, "on40")["onsets"]
+    raw = ldr.replay_ttc(frames, tns, tracks, 0, n, False, "on40")["onsets"]
+    # S1c: the gate opens at frame 10 (1 s history, 50 m <= 60 m) and the TTC 1.67 s warns on a target > 40 m
+    assert [o["frame_id"] for o in s1c] == [10] and s1c[0]["range_m"] == pytest.approx(50.0) and s1c[0]["gt_40m"] is True
+    assert s1c[0]["far"] is False
+    # S1d: no TTC beyond 40 m, and from 40 m on the closing speed (30 m/s) is over the bound: no onset at all
+    assert s1d == []
+    assert [o["frame_id"] for o in raw] == [3] and raw[0]["gt_40m"] is True          # the ungated replay is not changed by the mode
+
+
+def test_replay_on40_keeps_a_same_direction_lead_closing_at_twenty():
+    n = 30
+    frames, tns = _approach(n)
+    tracks = {k: _row(5, [(5, 60.0 - 2.0 * k, 0)]) for k in range(n)}                # 20 m/s, 40 m after 1 s: TTC 2.0 s
+    s1c = ldr.replay_ttc(frames, tns, tracks, 0, n, True, "on")["onsets"]
+    s1d = ldr.replay_ttc(frames, tns, tracks, 0, n, True, "on40")["onsets"]
+    assert [o["frame_id"] for o in s1c] == [o["frame_id"] for o in s1d] == [10]
+    assert s1d[0]["range_m"] == pytest.approx(40.0) and s1d[0]["gt_40m"] is False and s1d[0]["ttc_s"] == pytest.approx(2.0)
+
+
+def test_mark_false_onsets_matches_t_and_track_within_one_second():
+    onsets = [{"t_s": 10.0, "track": 5}, {"t_s": 20.0, "track": 5}, {"t_s": 30.0, "track": 6}, {"t_s": 40.0, "track": 7}]
+    labels = [{"t_s": 10.9, "track": 5}, {"t_s": 20.0, "track": 6}, {"t_s": 31.0, "track": 6}, {"t_s": 99.0, "track": 7}]
+    r = ldr.mark_false_onsets(onsets, labels)
+    assert [o["false_label"] for o in onsets] == [True, False, True, False]
+    assert r == {"false_onsets": 2, "labels_total": 4, "labels_matched": 2, "labels_unmatched": 2}
+    assert ldr.mark_false_onsets([], labels)["false_onsets"] == 0 and ldr.mark_false_onsets(onsets, [])["false_onsets"] == 0
+
+
+def test_read_false_labels(tmp_path):
+    p = tmp_path / "labels.json"
+    p.write_text(json.dumps({"false": [{"t_s": 612.3, "track": 1352}, {"t_s": 700, "track": "9"}]}), encoding="utf-8")
+    assert ldr.read_false_labels(p) == [{"t_s": 612.3, "track": 1352}, {"t_s": 700.0, "track": 9}]
+    for bad in ('{"nope": []}', '{"false": [{"t_s": 1}]}', "not json"):
+        p.write_text(bad, encoding="utf-8")
+        with pytest.raises(SystemExit):
+            ldr.read_false_labels(p)
+    with pytest.raises(SystemExit):
+        ldr.read_false_labels(tmp_path / "missing.json")
+
+
+def test_analyze_on40_block_counts_gt_40m_and_false_labels():
+    frames, tns, tracks = _oncoming()
+    labels = [{"t_s": 0.5, "track": 5}, {"t_s": 5.0, "track": 5}]
+    s1c = ldr.analyze(frames, tns, tracks, [], from_min=0, to_min=1, with_ttc_gate=True, ttc_gate_mode="on", false_labels=labels)["ttc_gate"]
+    assert "mode" not in s1c and "onsets_gt_40m_gated" not in s1c
+    assert s1c["gated"]["warning_onsets"] == 1 and s1c["false_onsets_gated"] == 1 and s1c["false_onsets_ungated"] == 1
+    assert s1c["false_labels"] == {"total": 2, "tol_s": 1.0, "matched_gated": 1, "unmatched_gated": 1, "matched_ungated": 1,
+                                   "unmatched_ungated": 1}
+    assert s1c["gated"]["events"][0]["false_label"] is True
+    s1d = ldr.analyze(frames, tns, tracks, [], from_min=0, to_min=1, with_ttc_gate=True, ttc_gate_mode="on40", false_labels=labels)["ttc_gate"]
+    assert s1d["mode"] == "on40" and s1d["gated"]["warning_onsets"] == 0 and s1d["fw_gated"] == 0
+    assert s1d["onsets_gt_40m_gated"] == 0 and s1d["onsets_gt_40m_ungated"] == 1
+    assert s1d["false_onsets_gated"] == 0 and s1d["false_onsets_ungated"] == 1 and s1d["false_labels"]["unmatched_gated"] == 2
+    no_labels = ldr.analyze(frames, tns, tracks, [], from_min=0, to_min=1, with_ttc_gate=True, ttc_gate_mode="on40")["ttc_gate"]
+    assert "false_onsets_gated" not in no_labels and "false_labels" not in no_labels
+    with pytest.raises(ValueError):
+        ldr.analyze(frames, tns, tracks, [], from_min=0, to_min=1, with_ttc_gate=True, ttc_gate_mode="off")
+
+
+def _write_oncoming_run(run: Path, n=26):
+    run.mkdir(parents=True)
+    (run / "metrics.csv").write_text("t_ns,frame_id,det_ms,video_ms\n" + "".join(
+        f"{T0 + k * DT_MS * 10**6},{k + 1},10.0,{k * DT_MS}\n" for k in range(n)), encoding="utf-8")
+    head = "t_ns,frame_id,video_ms,track_id,cls,conf,x1,y1,x2,y2,range_m,v2m_m,ttc_s,level,is_lead,fuc_status,predicted\n"
+    (run / "tracks.csv").write_text(head + "".join(
+        f"{T0 + k * DT_MS * 10**6},{k + 1},{k * DT_MS},5,car,0.9,0,0,10,10,{80.0 - 3.0 * k},,,0,1,,0\n" for k in range(n)), encoding="utf-8")
+    (run / "events.csv").write_text("t_ns,kind,detail\n", encoding="utf-8")
+
+
+def test_cli_ttc_gate_mode_defaults_to_on_and_rejects_unknown():
+    p = ldr.build_parser()
+    a = p.parse_args(["--run", "r", "--out", "o"])
+    assert a.ttc_gate_mode == "on" and a.false_labels is None and a.ttc_gate is False
+    assert p.parse_args(["--run", "r", "--out", "o", "--ttc-gate-mode", "on40"]).ttc_gate_mode == "on40"
+    with pytest.raises(SystemExit):
+        p.parse_args(["--run", "r", "--out", "o", "--ttc-gate-mode", "off"])
+
+
+def test_cli_s1d_on_an_oncoming_run_with_false_labels(tmp_path, capsys):
+    _write_oncoming_run(tmp_path / "run")
+    labels = tmp_path / "labels.json"
+    labels.write_text(json.dumps({"false": [{"t_s": 1.2, "track": 5}]}), encoding="utf-8")
+    base = ["--run", str(tmp_path / "run"), "--from-min", "0", "--to-min", "1"]
+    # default mode (on = S1c): the oncoming target warns
+    out_on = tmp_path / "o" / "on.json"
+    assert ldr.main(base + ["--ttc-gate", "--false-labels", str(labels), "--out", str(out_on)]) == 0
+    line = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert line["onsets_gated"] == 1 and line["fw_gated"] == 0 and line["false_onsets_gated"] == 1 and "ttc_gate_mode" not in line
+    res = json.loads(out_on.read_text(encoding="utf-8"))
+    assert res["params"]["ttc_gate_mode"] == "on" and res["params"]["ttc_gate"]["max_range_m"] == 60.0
+    assert "max_closing_mps" not in res["params"]["ttc_gate"]
+    assert res["params"]["false_labels"] == {"file": str(labels), "count": 1, "tol_s": 1.0}
+    # on40 (implies --ttc-gate)
+    out40 = tmp_path / "o" / "on40.json"
+    assert ldr.main(base + ["--ttc-gate-mode", "on40", "--false-labels", str(labels), "--out", str(out40)]) == 0
+    line = json.loads(capsys.readouterr().out.strip().splitlines()[-1])
+    assert line["ttc_gate"] is True and line["ttc_gate_mode"] == "on40"
+    assert line["onsets_gated"] == 0 and line["onsets_gt_40m_gated"] == 0 and line["onsets_gt_40m_ungated"] == 1
+    assert line["false_onsets_gated"] == 0 and line["false_onsets_ungated"] == 1
+    res = json.loads(out40.read_text(encoding="utf-8"))
+    assert res["params"]["ttc_gate"]["max_range_m"] == 40.0 and res["params"]["ttc_gate"]["max_closing_mps"] == 25.0
+    assert res["params"]["ttc_gate_mode"] == "on40" and "amendment_5c" in res["params"]["protocol"]
+    assert res["ttc_gate"]["mode"] == "on40" and out40.read_text(encoding="utf-8").startswith("{\n ")
+    # no gate flags at all: no ttc_gate block, ttc_gate_mode None
+    plain = tmp_path / "o" / "plain.json"
+    ldr.main(base + ["--out", str(plain)])
+    pr = json.loads(plain.read_text(encoding="utf-8"))
+    assert "ttc_gate" not in pr and pr["params"]["ttc_gate"] is None and pr["params"]["ttc_gate_mode"] is None

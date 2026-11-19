@@ -143,6 +143,14 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("replay_pace", replayPace)
             .put("replay_pipeline", if (replayPipeline) "on" else "off")
             .put("fps_config", fps.toJson())
+            .also { j ->
+                // amendment_5c (S1d): the constants of ttc_gate=on40 are logged in run.json; other runs keep their run.json unchanged
+                if (fps.ttcGate == TtcGate.MODE_ON40) {
+                    j.put("ttc_gate_params", JSONObject().put("mode", TtcGate.MODE_ON40).put("max_range_m", TtcGate.MAX_RANGE_M_S1D)
+                        .put("max_closing_mps", TtcGate.MAX_CLOSING_MPS).put("min_history_s", TtcGate.MIN_HISTORY_S)
+                        .put("lead_recent_frames", TtcGate.LEAD_RECENT_FRAMES))
+                }
+            }
     }
 
     private var headless: HeadlessStream? = null
@@ -1733,7 +1741,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setLaneRowFilter(it.laneRowfilterOn)
             pipe.setLaneOcclusion(it.laneOcclusionOn)
             pipe.setLeadDebounce(it.leadDebounceOn, it.leadDebounceBypassTtcS)
-            pipe.setTtcGate(it.ttcGateOn)
+            pipe.setTtcGate(it.ttcGate)
             pipe.setCutIn(it.cutinOn)
             pipe.setLaneWindow(it.laneWindow)
             pipe.setLaneHudSmooth(it.laneHudSmoothOn)

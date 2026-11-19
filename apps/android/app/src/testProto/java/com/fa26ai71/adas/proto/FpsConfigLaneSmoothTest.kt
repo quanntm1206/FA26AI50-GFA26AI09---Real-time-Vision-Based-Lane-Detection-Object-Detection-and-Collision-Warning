@@ -174,6 +174,40 @@ class FpsConfigLaneSmoothTest {
     @Test(expected = IllegalArgumentException::class)
     fun ttcGateRejectsUnknown() { FpsConfig.fromExtras(mapOf("ttc_gate" to "yes")) }
 
+    // ---- amendment_5c: ttc_gate=on40 (S1d)
+
+    @Test
+    fun ttcGateOn40Parses() {
+        val c = FpsConfig.fromExtras(mapOf("ttc_gate" to " on40 "))
+        assertEquals("on40", c.ttcGate)
+        assertEquals(true, c.ttcGateOn)
+        assertEquals(true, c.ttcGateOn40)
+        assertEquals("on40", c.toJson().getString("ttc_gate"))
+        assertTrue(FpsConfig.TTC_GATE.contains("on40"))
+    }
+
+    @Test
+    fun ttcGateOnIsStillS1cAndOffStaysDefault() {
+        val on = FpsConfig.fromExtras(mapOf("ttc_gate" to "on"))
+        assertEquals(true, on.ttcGateOn)
+        assertEquals(false, on.ttcGateOn40)
+        assertEquals("on", on.toJson().getString("ttc_gate"))
+        assertEquals(false, FpsConfig.fromExtras(emptyMap()).ttcGateOn40)
+        assertEquals(FpsConfig(), FpsConfig.fromExtras(emptyMap()))
+    }
+
+    @Test
+    fun ttcGateOn40KeepsTheOtherExtras() {
+        val c = FpsConfig.fromExtras(mapOf("ttc_gate" to "on40", "lead_debounce" to "on27", "lane_every" to "speed", "lane_every_max" to "3"))
+        assertEquals(true, c.ttcGateOn40)
+        assertEquals(true, c.leadDebounceOn)
+        assertEquals(2.7, c.leadDebounceBypassTtcS, 1e-9)
+        assertEquals(3, c.laneEveryMax)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun ttcGateRejectsOn45() { FpsConfig.fromExtras(mapOf("ttc_gate" to "on45")) }
+
     // ---- amendment 5: cutin (CI)
 
     @Test

@@ -3,6 +3,7 @@ package com.fa26ai71.adas.proto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -21,6 +22,78 @@ class TtcGateTest {
         assertEquals(1.0, TtcGate.MIN_HISTORY_S, 0.0)
         assertEquals(60.0, TtcGate.MAX_RANGE_M, 0.0)
         assertEquals(3, TtcGate.LEAD_RECENT_FRAMES)
+        assertEquals(40.0, TtcGate.MAX_RANGE_M_S1D, 0.0)
+        assertEquals(25.0, TtcGate.MAX_CLOSING_MPS, 0.0)
+    }
+
+    // ---- amendment_5c (S1d): ttc_gate=on40 = 40 m range limit + closing-speed bound
+
+    @Test
+    fun on40RangeOverFortyIsNull() {
+        val h = hist(3.0, 45.0)
+        assertFalse(TtcGate.gate(h, now(h), TtcGate.MODE_ON40))
+        assertTrue(TtcGate.gate(h, now(h), TtcGate.MODE_ON))
+        assertTrue(TtcGate.gate(h, now(h)))                       // default = on (S1c)
+    }
+
+    @Test
+    fun on40RangeOfExactlyFortyMetresPassesAndHistoryRuleIsKept() {
+        val h = hist(2.0, 40.0)
+        assertTrue(TtcGate.gate(h, now(h), TtcGate.MODE_ON40))
+        assertFalse(TtcGate.gate(hist(2.0, 40.5), 0L, TtcGate.MODE_ON40))
+        val short = hist(0.99, 30.0)
+        assertFalse(TtcGate.gate(short, now(short), TtcGate.MODE_ON40))
+        assertFalse(TtcGate.gate(emptyList(), 0L, TtcGate.MODE_ON40))
+    }
+
+    @Test
+    fun maxRangeOfTheModes() {
+        assertEquals(60.0, TtcGate.maxRangeM(TtcGate.MODE_ON), 0.0)
+        assertEquals(40.0, TtcGate.maxRangeM(TtcGate.MODE_ON40), 0.0)
+    }
+
+    /** a track at 30 m closing at [closingMps] over the history: the estimator's TTC is 30 / closing. */
+    private fun closing(closingMps: Double, lastRangeM: Double = 30.0): List<RangeSample> =
+        (0..10).map { k -> RangeSample(1_000_000_000L + k * 100_000_000L, lastRangeM + closingMps * (10 - k) * 0.1) }
+
+    @Test
+    fun on40ClosingThirtyMetresPerSecondIsNull() {
+        val h = closing(30.0)
+        val ttc = TtcEstimator.ttc(h, now(h))
+        assertNotNull(ttc)
+        assertEquals(1.0, ttc!!, 1e-6)
+        assertNull(TtcGate.limitClosing(h, ttc, TtcGate.MODE_ON40))
+    }
+
+    @Test
+    fun on40ClosingTwentyMetresPerSecondIsKept() {
+        val h = closing(20.0)
+        val ttc = TtcEstimator.ttc(h, now(h))
+        assertNotNull(ttc)
+        assertEquals(1.5, ttc!!, 1e-6)
+        assertEquals(ttc, TtcGate.limitClosing(h, ttc, TtcGate.MODE_ON40))
+    }
+
+    @Test
+    fun closingBoundIsOnlyForOn40() {
+        val h = closing(30.0)
+        val ttc = TtcEstimator.ttc(h, now(h))
+        assertEquals(ttc, TtcGate.limitClosing(h, ttc, TtcGate.MODE_ON))
+        assertEquals(ttc, TtcGate.limitClosing(h, ttc, TtcGate.MODE_OFF))
+    }
+
+    @Test
+    fun closingBoundEdgeCases() {
+        val h = listOf(RangeSample(0L, 50.0), RangeSample(1_000_000_000L, 25.0))
+        // exactly 25 m/s (range 25 / ttc 1.0): not above the bound, kept
+        assertEquals(1.0, TtcGate.limitClosing(h, 1.0, TtcGate.MODE_ON40)!!, 0.0)
+        assertNull(TtcGate.limitClosing(h, 0.99, TtcGate.MODE_ON40))
+        assertNull(TtcGate.limitClosing(h, null, TtcGate.MODE_ON40))
+        assertNull(TtcGate.limitClosing(emptyList(), null, TtcGate.MODE_ON40))
+        assertEquals(2.0, TtcGate.limitClosing(emptyList(), 2.0, TtcGate.MODE_ON40)!!, 0.0)
+        // ttc 0 s at a range above 0 m = infinite closing speed; at range 0 it is kept
+        assertNull(TtcGate.limitClosing(h, 0.0, TtcGate.MODE_ON40))
+        assertEquals(0.0, TtcGate.limitClosing(listOf(RangeSample(0L, 1.0), RangeSample(1_000_000_000L, 0.0)), 0.0, TtcGate.MODE_ON40)!!, 0.0)
     }
 
     @Test
