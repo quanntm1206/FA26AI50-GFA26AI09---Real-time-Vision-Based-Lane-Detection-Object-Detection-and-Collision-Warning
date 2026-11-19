@@ -165,3 +165,19 @@ doi:10.1109/IVS.2003.1212895 (flat-road geometry from the horizon row and camera
   F1 0.57 FW 2.9/min. app_test_v1 had recommended V2-M + EKF-h as the app default but the interactive RunConfig was never changed.
   Phone KITTI dev with the current APK (D-d), range v2m + ttc ekf_h: AbsRel 0.097 (F17 0.113), TTC MAE 0.44 s, FCW P 0.51 R 0.72 F1 0.60,
   FW 2.43 /min, missed first warnings 2 / 8 -> KITTI gate PASS. VN phone campaign F22 vs F17 running (runs/amend6c_20261120).
+- 6c VN phone (runs/amend6c_20261120, F15 = F17 control, F16 = F22, 3 rounds, battery): warn_rate F17 12.25 / 12.29 / 12.26, F22 11.97 /
+  12.20 / 12.39 FPS, L3 pass in all 6 runs, battery temp max 36.5 C. Warning onsets minutes 5-15 (labels
+  `D:/FA26AI71_d4/out/amend6/labels_a6c_vn.json`): F22 r1 8 onsets / 5 false, r2 11 / 7 false, r3 7 / 4 false (oncoming trucks beyond the
+  median at 318-325 s and 798 s, far cars 50-97 m at 405, 686, 704, 722 s) -> F22 FAIL the VN gate (<= 2 false / 10 min). The PC reference
+  (D1 teacher + ByteTrack + EKF-h + geometric corridor, `pc_ttc_kitti.py --video`) warns on the same oncoming trucks at 318-329 s.
+- 6d F23 = F22 + ttc_gate on40 on the depth-stage TTC (TtcGate.stageGate, 83b6086). Offline gate on the 3 F22 phone runs: 4-5 onsets
+  per run, 1 false (325 s: oncoming truck beyond the median at 37-39 m, closing 24.2 m/s, just under the 25 m/s bound) + 1 doubtful
+  (492 s, truck in the right lane at 14 m), every real onset kept (426, 560, 561 s); KITTI dev (phone F22 tracks gated) F1 0.64,
+  FW 1.55 /min, MAE 0.44 s -> offline gate PASS.
+- 6d phone F23 vs F17 x 2 (runs/amend6d_20261120): warn_rate F17 12.49 / 11.61, F23 12.17 / 11.74, L3 pass. BUG: the APK of 83b6086 gated
+  the lead TTC but events.csv / the lead tracks.csv row still took the ungated depth-stage level, so the on-device events are F22's
+  (r1 23 warning rows over 20 min, 60-122 m among them). Fixed in 448a51a (WarningEvents.leadLevel / TracksCsv.row stageGated + tests).
+  The same gate replayed on these phone tracks: r1 325 F, 427 R, 492 D, 560 R, 561 R, 874.6 D (slow car on the right shoulder at 35 m);
+  r2 325 F, 427 R, 561 R -> 1 false per run. An on-device run with 448a51a is still missing (battery 20 % at 06:25), so the amendment_6d
+  default_rule is NOT applied; decision left to the user. KITTI group B cannot pass ttc_gate (no extras) -> no on-device F23 KITTI run.
+- Videos: `E:\week_runs\demo_ab\ab_kitti_0007_f23.mp4` (old | F17 | F23), `ab_vn_f23.mp4` (F17 | F22 | F23 on the same 6d run).
