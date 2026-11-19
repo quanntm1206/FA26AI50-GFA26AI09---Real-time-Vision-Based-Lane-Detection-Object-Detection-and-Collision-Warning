@@ -22,7 +22,22 @@ Metrics:
      reach within --horizon-s (default 2 s) is a lost event.
   gates.offline (amendment_4c.gates.offline): B2 reduced >= 50 % relative, no warning event lost, p95 warn_delay <= 200 ms.
 
+Warning rows of events.csv (amendment 5, EV): when the file has rows with kind == "warning" (detail "level=<n>;track=<id>;ttc=<s>;range=<m>",
+one per rising edge of the lead's warning level; kind == "warning_end" rows are the falls) those rows, with level >= --min-level, are the
+warnings and the "state" rows are not read; without them the state rows are used as before (--warn-source events).
+
+--ttc-gate (amendment 5, S1c) mirrors the app's ttc_gate=on on the real rows of tracks.csv (a row is real when range_m is present and
+predicted == 0; a track's history is dropped when the track is absent from a frame, cap 120 samples, as AdasPipeline.trackRangeHist):
+  - the per-track TTC is recomputed with TtcEstimatorMirror (TtcEstimator.kt, same window rule);
+  - TtcGate: the TTC of a track is None unless its history spans >= 1.0 s and its last range <= 60 m;
+  - the debounce candidate's TTC (safety bypass) is the gated TTC of the selector lead; the debounced lead's TTC is None when it is not the
+    selector lead of one of the last 3 frames (LeadHold's lead, current frame included), else the gated TTC of its track;
+  - warnings of the replay = rising edges of (gated TTC <= 2.7 s) of the debounced lead; FW = those onsets whose lead range is > 60 m.
+  The result gets a "ttc_gate" block with the gated and the ungated (same recomputed TTC, no gate) onsets and FW; B2 and warn_delay then use
+  the debounced lead of the gated replay.
+
   python scripts/phone/lead_debounce_replay.py --run E:/adastest_data/runs/P/F15_r1 --out D:/FA26AI71_d4/out/lane_a4/lead_debounce_f15_r1.json
+  python scripts/phone/lead_debounce_replay.py --run E:/adastest_data/runs/P/F15_r1 --ttc-gate --out D:/FA26AI71_d4/out/lane_a4/lead_debounce_ttc_gate_f15_r1.json
 
 Output: JSON (indent 1) with a "params" block; stdout gets one JSON summary line. numpy + the standard library only.
 """
@@ -34,6 +49,7 @@ import csv
 import json
 import math
 import sys
+from collections import deque
 from pathlib import Path
 
 import numpy as np
@@ -52,6 +68,12 @@ MIN_LEVEL = 1                 # MODERATE
 # amendment_4c.gates.offline
 B2_REDUCTION_MIN = 0.50
 P95_DELAY_MAX_MS = 200.0
+# amendment_5.S1c (TtcGate.kt) and the warning band of TracksCsv.WARN_S
+GATE_MIN_HISTORY_S = 1.0
+GATE_MAX_RANGE_M = 60.0
+LEAD_RECENT_FRAMES = 3
+WARN_BAND_S = 2.7
+HIST_CAP = 120
 LEVEL_NAMES = {"UNKNOWN": 0, "NONE": 0, "SAFE": 0, "UNCERTAIN": 1, "MODERATE": 1, "TOO_CLOSE": 2, "SEVERE": 2, "CRITICAL": 3}
 
 
@@ -112,7 +134,8 @@ def debounce_sequence(cands, ttcs, presents, **params) -> list:
 
 
 def read_tracks(tracks_csv: Path, present: str = "all") -> dict[int, dict]:
-    """tracks.csv by frame_id: {"lead": track_id or None, "ttc": its ttc_s or None, "present": set(track_id)}.
+    """tracks.csv by frame_id: {"lead": track_id or None, "ttc": its ttc_s or None, "present": set(track_id), "rows": [(track_id, range_m or
+    None, predicted 0/1)]} ("rows" feeds the --ttc-gate replay).
     present = "all": every row of the frame (what AdasPipeline passes: tracker output incl. predicted boxes); "detected": predicted == 0 rows."""
     by_frame: dict[int, dict] = {}
     with open(tracks_csv, newline="", encoding="utf-8") as f:
@@ -121,9 +144,12 @@ def read_tracks(tracks_csv: Path, present: str = "all") -> dict[int, dict]:
         if missing:
             raise SystemExit(f"{tracks_csv} has no column {sorted(missing)}: {rd.fieldnames}")
         for r in rd:
-            d = by_frame.setdefault(int(float(r["frame_id"])), {"lead": None, "ttc": None, "level": 0, "present": set()})
+            d = by_frame.setdefault(int(float(r["frame_id"])), {"lead": None, "ttc": None, "level": 0, "present": set(), "rows": []})
             tid = int(float(r["track_id"]))
-            if present == "all" or int(float(r.get("predicted") or 0)) == 0:
+            pred = int(float(r.get("predicted") or 0))
+            rng = (r.get("range_m") or "").strip()
+            d["rows"].append((tid, float(rng) if rng else None, pred))
+            if present == "all" or pred == 0:
                 d["present"].add(tid)
             if int(float(r["is_lead"] or 0)) == 1 and d["lead"] is None:
                 d["lead"] = tid
@@ -150,10 +176,24 @@ def read_frame_times(metrics_csv: Path) -> dict[int, int]:
         return {int(float(r["frame_id"])): int(float(r["t_ns"])) for r in csv.DictReader(f)}
 
 
+def parse_detail(detail: str) -> dict:
+    """`level=1;track=7;ttc=2.5;range=18.0` (events.csv kind == "warning" detail) -> {"level": "1", "track": "7", ...}."""
+    out = {}
+    for part in (detail or "").split(";"):
+        k, sep, v = part.partition("=")
+        if sep:
+            out[k.strip()] = v.strip()
+    return out
+
+
 def event_level(row: dict) -> int | None:
-    """Warning level of an events.csv row: its "level" column when the file has one (number or name), else the SafeGapRule state of a
-    kind == "state" row; None for other rows (lane_state, lane_event, ...)."""
-    if "level" in row:
+    """Warning level of an events.csv row: the level= field of a kind == "warning" row (amendment 5, EV), else its "level" column when the
+    file has one (number or name), else the SafeGapRule state of a kind == "state" row; None for other rows (warning_end, lane_state, ...)."""
+    if row.get("kind") == "warning":
+        raw = parse_detail(row.get("detail", "")).get("level", "")
+    elif row.get("kind") == "warning_end":
+        return None
+    elif "level" in row:
         raw = (row.get("level") or "").strip()
     elif row.get("kind") == "state":
         raw = (row.get("detail") or "").strip()
@@ -170,17 +210,129 @@ def event_level(row: dict) -> int | None:
 
 
 def read_warnings(events_csv: Path, min_level: int = MIN_LEVEL) -> list[dict]:
-    """Warning rows of events.csv as [{"t_ns", "level", "kind", "detail"}] in file order."""
-    out = []
+    """Warning rows of events.csv as [{"t_ns", "level", "kind", "detail"}] in file order. When the file has kind == "warning" rows (amendment 5)
+    only those are returned (the state rows describe the same warnings); otherwise the state / level rows of amendments 1-4."""
+    out, has_warning_kind = [], False
     with open(events_csv, newline="", encoding="utf-8") as f:
         rd = csv.DictReader(f)
         if "t_ns" not in (rd.fieldnames or []):
             raise SystemExit(f"{events_csv} has no column t_ns: {rd.fieldnames}")
         for r in rd:
+            has_warning_kind = has_warning_kind or r.get("kind") == "warning"
             lv = event_level(r)
             if lv is not None and lv >= min_level:
                 out.append({"t_ns": int(float(r["t_ns"])), "level": lv, "kind": r.get("kind", ""), "detail": r.get("detail", "")})
-    return out
+    return [w for w in out if w["kind"] == "warning"] if has_warning_kind else out
+
+
+# ---------------------------------------------------------------- mirrors of TtcEstimator.kt and TtcGate.kt (amendment 5, S1c)
+
+
+def ttc_estimate(hist, now_ns: int, min_window_s: float = 0.5):
+    """TtcEstimator.ttc: hist = [(t_ns, range_m)] oldest first. TTC = newest range / closing speed against the OLDEST sample with
+    t <= now - min_window_s (the first sample of the list when none is old enough: Kotlin's firstOrNull takes the first match in list
+    order, so the window is the whole history); None when < 2 samples, dt < min_window_s / 2 or the closing speed is <= 1e-3 m/s."""
+    if len(hist) < 2:
+        return None
+    newest = hist[-1]
+    cutoff = now_ns - int(min_window_s * 1e9)
+    old = next((s for s in hist if s[0] <= cutoff), hist[0])
+    dt = (newest[0] - old[0]) / 1e9
+    if dt < min_window_s * 0.5:
+        return None
+    dr = newest[1] - old[1]
+    closing = -dr / dt
+    if closing <= 1e-3:
+        return None
+    return max(newest[1] / closing, 0.0)
+
+
+def ttc_gate(hist) -> bool:
+    """TtcGate.gate: history span (last t - first t) >= 1.0 s AND last range <= 60 m; an empty history fails."""
+    if not hist:
+        return False
+    return (hist[-1][0] - hist[0][0]) / 1e9 >= GATE_MIN_HISTORY_S and hist[-1][1] <= GATE_MAX_RANGE_M
+
+
+class LeadRangeHistoryMirror:
+    """AdasPipeline with lead_debounce off and ttc_gate on: rangeHist is the lead's history, cleared when the lead id differs from the
+    previous frame's (null counts as a different id), TTC None unless TtcGate.gate(rangeHist). update() once per frame."""
+
+    def __init__(self, gate: bool = True):
+        self.gate = gate
+        self.hist: list = []
+        self.prev_id = None
+
+    def update(self, lead_id, t_ns: int, range_m, det_ran: bool = True) -> None:
+        if self.gate and lead_id != self.prev_id:
+            self.hist.clear()
+        self.prev_id = lead_id
+        if det_ran and lead_id is not None and range_m is not None:
+            self.hist.append((t_ns, range_m))
+            del self.hist[:-HIST_CAP]
+
+    def ttc(self, now_ns: int):
+        if self.gate and not ttc_gate(self.hist):
+            return None
+        return ttc_estimate(self.hist, now_ns)
+
+
+class TrackRangeHistories:
+    """AdasPipeline.trackRangeHist: per track id the (t_ns, range_m) of its real rows (range_m present, predicted == 0), cap 120, a track's
+    history dropped when the track is not in the frame. ttc(): the track's own TtcEstimator value, None unless TtcGate.gate when gate."""
+
+    def __init__(self):
+        self.h: dict = {}
+
+    def update(self, t_ns: int, rows) -> None:
+        for tid, rng, pred in rows:
+            if rng is None or pred:
+                continue
+            h = self.h.setdefault(tid, [])
+            h.append((t_ns, rng))
+            del h[:-HIST_CAP]
+        ids = {r[0] for r in rows}
+        for tid in [k for k in self.h if k not in ids]:
+            del self.h[tid]
+
+    def ttc(self, tid, now_ns: int, gate: bool):
+        h = self.h.get(tid)
+        if gate and not ttc_gate(h or []):
+            return None
+        return None if h is None else ttc_estimate(h, now_ns)
+
+
+def replay_ttc(frames, frame_tns, tracks, lo: int, hi: int, gate: bool, **debounce_params) -> dict:
+    """Debounce replay with per-track TTC recomputed from the tracks.csv ranges. The candidate's TTC (safety bypass) is the TTC of the selector's
+    lead; with gate the debounced lead's TTC is None unless it was the selector lead within the last LEAD_RECENT_FRAMES frames (current included).
+    Warning onsets = rising edges of (TTC <= WARN_BAND_S) of the debounced lead, listed for frames lo <= i < hi (state carried from frame 0);
+    FW = onsets whose lead range (its tracks.csv row) is > GATE_MAX_RANGE_M."""
+    empty = {"lead": None, "ttc": None, "present": set(), "rows": []}
+    hist, deb = TrackRangeHistories(), LeadDebounceMirror(**debounce_params)
+    recent = deque(maxlen=LEAD_RECENT_FRAMES)
+    selector, debounced, onsets = [], [], []
+    prev_band = False
+    for i, (f, tns) in enumerate(zip(frames, frame_tns)):
+        row = tracks.get(f["frame_id"], empty)
+        rows = row.get("rows", [])
+        hist.update(tns, rows)
+        cand = row["lead"]
+        recent.append(cand)
+        lead = deb.update(cand, hist.ttc(cand, tns, gate) if cand is not None else None, row["present"])
+        ttc = None if (lead is None or (gate and lead not in recent)) else hist.ttc(lead, tns, gate)
+        band = ttc is not None and ttc <= WARN_BAND_S
+        if band and not prev_band and lo <= i < hi:
+            rng = next((r[1] for r in rows if r[0] == lead), None)
+            onsets.append({"frame_id": f["frame_id"], "t_s": f["t_s"], "track": lead, "ttc_s": ttc, "range_m": rng,
+                           "far": bool(rng is not None and rng > GATE_MAX_RANGE_M)})
+        prev_band = band
+        selector.append(cand)
+        debounced.append(lead)
+    return {"selector": selector, "debounced": debounced, "onsets": onsets}
+
+
+def _gate_block(r: dict) -> dict:
+    return {"warning_onsets": len(r["onsets"]), "fw": sum(1 for o in r["onsets"] if o["far"]), "events": r["onsets"]}
 
 
 # ---------------------------------------------------------------- scoring
@@ -238,15 +390,23 @@ def gates_offline(b2_before, b2_after, delays_ms: list[float], lost: int) -> dic
 
 
 def analyze(frames, frame_tns, tracks, warnings, from_min: float = FROM_MIN, to_min: float = TO_MIN,
-            horizon_s: float = HORIZON_S, **params) -> dict:
+            horizon_s: float = HORIZON_S, with_ttc_gate: bool = False, **params) -> dict:
     """Replay on the frame list [{"frame_id", "t_s"}] (time order), frame_tns[i] = t_ns of frame i, tracks = read_tracks(), warnings =
-    read_warnings(). Returns before / after B2, warn_delay and the offline gate for the frames with from_min <= minute <= to_min."""
+    read_warnings(). Returns before / after B2, warn_delay and the offline gate for the frames with from_min <= minute <= to_min.
+    with_ttc_gate=True (amendment 5, S1c): the debounced lead comes from replay_ttc with the gated per-track TTC, and the result gets a "ttc_gate"
+    block (gated / ungated warning onsets and FW)."""
     t = [f["t_s"] for f in frames]
     empty = {"lead": None, "ttc": None, "present": set()}
     rows = [tracks.get(f["frame_id"], empty) for f in frames]
     selector = [r["lead"] for r in rows]
-    debounced = debounce_sequence(selector, [r["ttc"] for r in rows], [r["present"] for r in rows], **params)
     lo, hi = bisect.bisect_left(t, from_min * 60.0), bisect.bisect_right(t, to_min * 60.0)
+    gate_res = ungated_res = None
+    if with_ttc_gate:
+        gate_res = replay_ttc(frames, frame_tns, tracks, lo, hi, True, **params)
+        ungated_res = replay_ttc(frames, frame_tns, tracks, lo, hi, False, **params)
+        debounced = gate_res["debounced"]
+    else:
+        debounced = debounce_sequence(selector, [r["ttc"] for r in rows], [r["present"] for r in rows], **params)
     before = lead_switches(selector[lo:hi], t[lo:hi])
     after = lead_switches(debounced[lo:hi], t[lo:hi])
     event_frames, unmatched = [], 0
@@ -273,7 +433,10 @@ def analyze(frames, frame_tns, tracks, warnings, from_min: float = FROM_MIN, to_
             "warn_delay": wd, "gates": {"offline": gates_offline(b, a, delays, len(lost))},
             "frames_total": len(frames), "frames_in_window": hi - lo,
             "debounced_switches_all_run": lead_switches(debounced, t)["lead_switches"],
-            "selector_switches_all_run": lead_switches(selector, t)["lead_switches"]}
+            "selector_switches_all_run": lead_switches(selector, t)["lead_switches"],
+            **({"ttc_gate": {"gated": _gate_block(gate_res), "ungated": _gate_block(ungated_res),
+                             "fw_gated": _gate_block(gate_res)["fw"], "fw_ungated": _gate_block(ungated_res)["fw"]}}
+               if with_ttc_gate else {})}
 
 
 # ---------------------------------------------------------------- cli
@@ -301,6 +464,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--horizon-s", type=float, default=HORIZON_S, help="a warning lead not reached within this is a lost event")
     ap.add_argument("--present", choices=("all", "detected"), default="all",
                     help="present ids of a frame: all tracks.csv rows (as AdasPipeline passes them) or only predicted == 0 rows")
+    ap.add_argument("--ttc-gate", action="store_true",
+                    help="mirror ttc_gate=on (amendment 5, S1c): per-track TTC recomputed from tracks.csv range_m, TtcGate (history >= 1 s, "
+                         "range <= 60 m), warnings = rising edges of gated TTC <= 2.7 s of the debounced lead; reports FW (onsets with range > 60 m)")
     return ap
 
 
@@ -317,19 +483,28 @@ def main(argv=None) -> int:
     tracks = read_tracks(paths["tracks"], a.present)
     warnings = (read_warnings(paths["events"], a.min_level) if a.warn_source == "events"
                 else track_warnings(frames, frame_tns, tracks, a.min_level))
-    res = analyze(frames, frame_tns, tracks, warnings, a.from_min, a.to_min, a.horizon_s,
+    res = analyze(frames, frame_tns, tracks, warnings, a.from_min, a.to_min, a.horizon_s, with_ttc_gate=a.ttc_gate,
                   confirm_frames=a.confirm_frames, lost_frames=a.lost_frames, bypass_ttc_s=a.bypass_ttc_s)
+    kinds = {w["kind"] for w in warnings}
     params = {"run": a.run, "window_min": [a.from_min, a.to_min], "time_basis": basis, "present": a.present,
               "lead_debounce": {"confirm_frames": a.confirm_frames, "lost_frames": a.lost_frames, "bypass_ttc_s": a.bypass_ttc_s},
               "warning_min_level": a.min_level, "warn_source": a.warn_source, "warning_rows": len(warnings), "horizon_s": a.horizon_s,
+              "warning_row_kind": "warning" if kinds == {"warning"} else ("tracks_lead_level" if a.warn_source == "tracks" else "state/level"),
+              "ttc_gate": ({"min_history_s": GATE_MIN_HISTORY_S, "max_range_m": GATE_MAX_RANGE_M, "lead_recent_frames": LEAD_RECENT_FRAMES,
+                            "warn_band_s": WARN_BAND_S, "history_cap": HIST_CAP} if a.ttc_gate else None),
               "gate_offline": {"b2_reduction_min": B2_REDUCTION_MIN, "p95_warn_delay_max_ms": P95_DELAY_MAX_MS, "no_warning_event_lost": True},
-              "protocol": "docs/reports/app/app_fps_protocol_v1.json amendment_4c"}
+              "protocol": "docs/reports/app/app_fps_protocol_v1.json amendment_4c" + (" + amendment_5 (S1c ttc_gate, EV warning rows)" if a.ttc_gate else "")}
     _write_json(Path(a.out), {"params": params, **res})
     g = res["gates"]["offline"]
-    print(json.dumps({"cmd": "lead_debounce_replay", "b2_before": res["b2"]["before"]["lead_switches_per_min"],
-                      "b2_after": res["b2"]["after"]["lead_switches_per_min"], "b2_reduction_rel": g["b2_reduction_rel"],
-                      "warn_events": res["warn_delay"]["warning_events_scored"], "p95_ms": g["p95_warn_delay_ms"],
-                      "max_ms": res["warn_delay"]["max_ms"], "lost": g["warning_events_lost"], "gate_pass": g["pass"], "out": str(a.out)}))
+    summary = {"cmd": "lead_debounce_replay", "b2_before": res["b2"]["before"]["lead_switches_per_min"],
+               "b2_after": res["b2"]["after"]["lead_switches_per_min"], "b2_reduction_rel": g["b2_reduction_rel"],
+               "warn_events": res["warn_delay"]["warning_events_scored"], "p95_ms": g["p95_warn_delay_ms"],
+               "max_ms": res["warn_delay"]["max_ms"], "lost": g["warning_events_lost"], "gate_pass": g["pass"], "out": str(a.out)}
+    if a.ttc_gate:
+        tg = res["ttc_gate"]
+        summary.update({"ttc_gate": True, "onsets_gated": tg["gated"]["warning_onsets"], "fw_gated": tg["fw_gated"],
+                        "onsets_ungated": tg["ungated"]["warning_onsets"], "fw_ungated": tg["fw_ungated"]})
+    print(json.dumps(summary))
     return 0
 
 

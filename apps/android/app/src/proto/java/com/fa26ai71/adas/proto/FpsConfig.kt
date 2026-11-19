@@ -29,12 +29,15 @@ data class FpsConfig(
     val laneOcclusion: String = "off",
     /** lead_debounce (amendment 4c, S1): off | on = [LeadDebounce] after LeadSelector / LeadHold; display, tracks.csv, events and TTC follow the debounced lead */
     val leadDebounce: String = "off",
+    /** ttc_gate (amendment 5, S1c): off | on = [TtcGate] (history >= 1 s, range <= 60 m) on the TTC of the lead; off = bit-identical to amendment 4d */
+    val ttcGate: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
         .put("lane_smooth", laneSmooth).put("lane_log", if (laneLog) "on" else "off").put("lane_curve", laneCurve)
         .put("lane_source", laneSource).put("lane_every_max", laneEveryMax).put("box_smooth", boxSmooth)
         .put("lane_rowfilter", laneRowfilter).put("lane_occlusion", laneOcclusion).put("lead_debounce", leadDebounce)
+        .put("ttc_gate", ttcGate)
 
     /** lane_smooth v2 and v3 draw the HUD lanes interpolated between lane results (AdasPipeline.hudLanes); v1 draws the lanes as they are. */
     val hudInterpolation: Boolean get() = laneSmooth == "v2" || laneSmooth == "v3"
@@ -50,6 +53,10 @@ data class FpsConfig(
 
     /** lead_debounce=on */
     val leadDebounceOn: Boolean get() = leadDebounce != "off"
+
+    /** ttc_gate=on */
+    val ttcGateOn: Boolean get() = ttcGate == "on"
+
     /** S1 bypass ttc: on = 2.0 s (amendment 4c), on27 = 2.7 s (amendment 4d, S1b: Warning threshold) */
     val leadDebounceBypassTtcS: Double get() = if (leadDebounce == "on27") LeadDebounce.BYPASS_TTC_S1B else LeadDebounce.BYPASS_TTC_S
 
@@ -73,6 +80,8 @@ data class FpsConfig(
         val LANE_OCCLUSION = setOf("off", "on")
         /** lead_debounce (amendment 4c, S1): off | on */
         val LEAD_DEBOUNCE = setOf("off", "on", "on27")
+        /** ttc_gate (amendment 5, S1c): off | on */
+        val TTC_GATE = setOf("off", "on")
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
@@ -108,16 +117,18 @@ data class FpsConfig(
             require(occlusion in LANE_OCCLUSION) { "lane_occlusion $occlusion" }
             val debounce = str("lead_debounce") ?: "off"
             require(debounce in LEAD_DEBOUNCE) { "lead_debounce $debounce" }
+            val gate = str("ttc_gate") ?: "off"
+            require(gate in TTC_GATE) { "ttc_gate $gate" }
             return FpsConfig(
                 sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box,
-                rowfilter, occlusion, debounce,
+                rowfilter, occlusion, debounce, gate,
             )
         }
 
         val KEYS = listOf(
             "det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log", "lane_curve",
             "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion",
-            "lead_debounce",
+            "lead_debounce", "ttc_gate",
         )
     }
 }

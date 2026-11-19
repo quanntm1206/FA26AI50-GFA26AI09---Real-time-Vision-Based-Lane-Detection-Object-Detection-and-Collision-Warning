@@ -124,6 +124,15 @@ class AdasPipeline(
     @Volatile private var leadDebounceOn = false
     @Volatile private var leadDebounce = LeadDebounce()
     private val trackRangeHist = HashMap<Int, ArrayDeque<RangeSample>>()
+    /**
+     * amendment 5 (S1c): ttc_gate=on gates every app TTC with [TtcGate] (per track with lead_debounce, on the lead's [rangeHist] without).
+     * [recentHoldLead] = LeadHold's lead id of the last [TtcGate.LEAD_RECENT_FRAMES] frames (NO_LEAD = none); [prevGateLeadId] = the
+     * previous frame's lead id (the debounce-off path clears [rangeHist] when it changes). All unused while ttc_gate is off.
+     */
+    @Volatile private var ttcGateOn = false
+    private var prevGateLeadId: Int? = null
+    private val recentHoldLead = IntArray(TtcGate.LEAD_RECENT_FRAMES) { NO_LEAD }
+    private var recentHoldPos = 0
     private val kf = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
     private val forward = ForwardAccel()
     private val rangeHist = ArrayDeque<RangeSample>()
@@ -219,6 +228,16 @@ class AdasPipeline(
         leadDebounceOn = on
         leadDebounce = LeadDebounce(bypassTtcS = bypassTtcS)
         trackRangeHist.clear()
+    }
+    /** ttc_gate [on] (amendment 5, S1c); off = the code of amendment 4d, unchanged. */
+    fun setTtcGate(on: Boolean) {
+        ttcGateOn = on
+        resetTtcGateState()
+    }
+    private fun resetTtcGateState() {
+        prevGateLeadId = null
+        recentHoldLead.fill(NO_LEAD)
+        recentHoldPos = 0
     }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
@@ -459,8 +478,15 @@ class AdasPipeline(
         var leadHeld = hold.isHeld
         // TTC of any track of this frame: the depth stage's when ttc is not app, else the app estimator on the track's own range history
         val stageTtc = stage != null && stage.ttcMode != "app"
+        // amendment 5 (S1c): LeadHold's lead of the last frames, for the debounced lead that is not the candidate (see TtcGate)
+        val gateOn = ttcGateOn
+        if (gateOn) {
+            recentHoldLead[recentHoldPos] = hold.lead?.id ?: NO_LEAD
+            recentHoldPos = (recentHoldPos + 1) % recentHoldLead.size
+        }
         val trackTtc: (Int) -> Double? = { id ->
-            if (stageTtc) depth.firstOrNull { it.trackId == id }?.ttcS
+            if (gateOn && !TtcGate.gate(trackRangeHist[id]?.toList().orEmpty(), tNs)) null
+            else if (stageTtc) depth.firstOrNull { it.trackId == id }?.ttcS
             else trackRangeHist[id]?.let { TtcEstimator.ttc(it.toList(), tNs) }
         }
         if (debounceOn) {
@@ -512,6 +538,11 @@ class AdasPipeline(
             )
             tracks = tracks.map { if (it.id == lead!!.id) lead!! else it }
         }
+        if (gateOn) {
+            // debounce off: rangeHist is the lead's history, so it must not carry the ranges of the previous lead track
+            if (!debounceOn && lead?.id != prevGateLeadId) rangeHist.clear()
+            prevGateLeadId = lead?.id
+        }
         if (runDet && lead?.rangeM != null) {
             rangeHist.addLast(RangeSample(tNs, lead.rangeM))
             while (rangeHist.size > 120) rangeHist.removeFirst()
@@ -529,9 +560,11 @@ class AdasPipeline(
         val ttc = if (stage != null && stage.ttcMode != "app") {
             lead?.let { l -> depth.firstOrNull { it.trackId == l.id }?.ttcS }
         } else if (debounceOn) {
-            lead?.let { l -> trackTtc(l.id) }
+            // ttc_gate=on: a debounced lead that is not the candidate must have been LeadHold's lead within the last 3 frames
+            lead?.let { l -> if (gateOn && l.id !in recentHoldLead) null else trackTtc(l.id) }
         } else {
-            TtcEstimator.ttc(rangeHist.toList(), tNs)
+            val h = rangeHist.toList()
+            if (gateOn && !TtcGate.gate(h, tNs)) null else TtcEstimator.ttc(h, tNs)
         }
         if (runDet) {
             carry.remember(tracks, depth)
@@ -692,6 +725,7 @@ class AdasPipeline(
         leadHold.reset()
         leadDebounce.reset()
         trackRangeHist.clear()
+        resetTtcGateState()
         depthStage?.reset()
         rangeHist.clear()
         lastLanes = emptyList()
@@ -729,5 +763,7 @@ class AdasPipeline(
         /** ed_phone_marking_20261003/marking_c16_ensemble.onnx sha256. */
         const val MARKING_SHA256 = "eecaadc6d4343e3b84df5c5561fce765ed1e12a2de4886235c1b3a994c2999cf"
         const val MARKING_ASSET = "models/marking_c16_ensemble.onnx"
+        /** [recentHoldLead] entry for a frame without a LeadHold lead */
+        private const val NO_LEAD = Int.MIN_VALUE
     }
 }

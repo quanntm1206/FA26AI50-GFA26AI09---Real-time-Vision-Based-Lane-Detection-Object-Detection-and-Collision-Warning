@@ -217,6 +217,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var usbPowered = false
     private var lastDecision = ThermalPolicy.decide(0, 25f, 100, true)
     private var lastStateLogged: String? = null
+    /** amendment 5 (EV): warning / warning_end rows of events.csv from the lead's warning level */
+    private val warningEvents = WarningEvents()
     private var thermalHeadroom = Float.NaN
     private var lastHeadroomMs = 0L
     private val totalMsHist = ArrayDeque<Double>()
@@ -749,6 +751,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         stopMode(keepHome = false)
         pipeline?.clear()
         boxSmoother.reset()
+        warningEvents.reset()
         mode = m
         home.visibility = View.GONE
         controls.visibility = View.VISIBLE
@@ -1359,6 +1362,15 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     TracksCsv.row(tNs, frameId.get(), videoMs, tr, out.depth.getOrNull(i), out.ttcS, tr.id == out.lead?.id, stageTtc)
                 })
             }
+            // amendment 5 (EV): warning onset / end of the lead, the level of the lead's tracks.csv row
+            run {
+                val leadId = out.lead?.id
+                val leadIdx = if (leadId == null) -1 else out.tracks.indexOfFirst { it.id == leadId }
+                val level = WarningEvents.leadLevel(
+                    leadIdx >= 0, runConfig.ttc != "app", out.depth.getOrNull(leadIdx)?.level, out.ttcS,
+                )
+                warningEvents.update(tNs, level, leadId, out.ttcS, out.lead?.rangeM)?.let { runLogger?.event(it.tNs, it.kind, it.detail) }
+            }
             val sorted = totalMsHist.sorted()
             lastSpeedSource = out.speedSource
             if (out.laneModel.isNotBlank() && out.laneModel != "none") {
@@ -1704,6 +1716,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setLaneRowFilter(it.laneRowfilterOn)
             pipe.setLaneOcclusion(it.laneOcclusionOn)
             pipe.setLeadDebounce(it.leadDebounceOn, it.leadDebounceBypassTtcS)
+            pipe.setTtcGate(it.ttcGateOn)
         }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
