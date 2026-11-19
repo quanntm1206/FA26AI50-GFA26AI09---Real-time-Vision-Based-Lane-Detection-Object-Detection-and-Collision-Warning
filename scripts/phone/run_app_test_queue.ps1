@@ -41,7 +41,7 @@ $ErrorActionPreference = "Stop"
 $F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion", "lead_debounce")
 $F16Values = @{ lane_curve = @("off", "on"); lane_smooth = @("v1", "v2", "v3"); lane_source = @("last", "hud")
                 lane_every_max = @("0", "2", "3", "4", "5", "6", "7", "8"); box_smooth = @("off", "on")
-                lane_rowfilter = @("off", "on"); lane_occlusion = @("off", "on"); lead_debounce = @("off", "on") }
+                lane_rowfilter = @("off", "on"); lane_occlusion = @("off", "on"); lead_debounce = @("off", "on", "on27") }
 $wantF16 = ($Group -eq "P") -and (@(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() }) -contains "F16")
 if ($wantF16) {
     if (-not $F16Extras -or $F16Extras.Count -eq 0) {

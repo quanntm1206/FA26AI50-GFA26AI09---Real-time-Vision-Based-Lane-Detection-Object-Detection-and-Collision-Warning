@@ -1703,7 +1703,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setLaneSource(it.laneSource)
             pipe.setLaneRowFilter(it.laneRowfilterOn)
             pipe.setLaneOcclusion(it.laneOcclusionOn)
-            pipe.setLeadDebounce(it.leadDebounceOn)
+            pipe.setLeadDebounce(it.leadDebounceOn, it.leadDebounceBypassTtcS)
         }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }

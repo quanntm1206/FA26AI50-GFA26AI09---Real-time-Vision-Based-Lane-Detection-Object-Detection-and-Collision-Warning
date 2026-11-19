@@ -49,7 +49,9 @@ data class FpsConfig(
     val laneOcclusionOn: Boolean get() = laneOcclusion == "on"
 
     /** lead_debounce=on */
-    val leadDebounceOn: Boolean get() = leadDebounce == "on"
+    val leadDebounceOn: Boolean get() = leadDebounce != "off"
+    /** S1 bypass ttc: on = 2.0 s (amendment 4c), on27 = 2.7 s (amendment 4d, S1b: Warning threshold) */
+    val leadDebounceBypassTtcS: Double get() = if (leadDebounce == "on27") LeadDebounce.BYPASS_TTC_S1B else LeadDebounce.BYPASS_TTC_S
 
     companion object {
         val BACKENDS = setOf("auto", "opencl", "gl")
@@ -70,7 +72,7 @@ data class FpsConfig(
         val LANE_ROWFILTER = setOf("off", "on")
         val LANE_OCCLUSION = setOf("off", "on")
         /** lead_debounce (amendment 4c, S1): off | on */
-        val LEAD_DEBOUNCE = setOf("off", "on")
+        val LEAD_DEBOUNCE = setOf("off", "on", "on27")
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1

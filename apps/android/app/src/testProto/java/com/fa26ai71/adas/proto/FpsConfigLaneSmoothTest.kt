@@ -122,6 +122,15 @@ class FpsConfigLaneSmoothTest {
     }
 
     @Test
+    fun leadDebounceOn27ParsesWithBypass27() {
+        val c = FpsConfig.fromExtras(mapOf("lead_debounce" to "on27"))
+        assertEquals(true, c.leadDebounceOn)
+        assertEquals(2.7, c.leadDebounceBypassTtcS, 1e-9)
+        assertEquals(2.0, FpsConfig.fromExtras(mapOf("lead_debounce" to "on")).leadDebounceBypassTtcS, 1e-9)
+        assertEquals("on27", c.toJson().getString("lead_debounce"))
+    }
+
+    @Test
     fun leadDebounceKeepsTheOtherExtras() {
         val c = FpsConfig.fromExtras(mapOf("lead_debounce" to "on", "lane_smooth" to "v3", "box_smooth" to "on"))
         assertEquals(true, c.leadDebounceOn)

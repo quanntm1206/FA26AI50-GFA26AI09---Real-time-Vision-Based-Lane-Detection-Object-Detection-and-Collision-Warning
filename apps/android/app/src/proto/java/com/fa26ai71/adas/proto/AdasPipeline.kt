@@ -122,7 +122,7 @@ class AdasPipeline(
      * of two tracks. Both stay unused while lead_debounce is off.
      */
     @Volatile private var leadDebounceOn = false
-    private val leadDebounce = LeadDebounce()
+    @Volatile private var leadDebounce = LeadDebounce()
     private val trackRangeHist = HashMap<Int, ArrayDeque<RangeSample>>()
     private val kf = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
     private val forward = ForwardAccel()
@@ -215,9 +215,9 @@ class AdasPipeline(
         if (!on) latestDetBoxes = emptyList()
     }
     /** lead_debounce [on] (amendment 4c, S1); off = the code of amendments 1-4b, unchanged. */
-    fun setLeadDebounce(on: Boolean) {
+    fun setLeadDebounce(on: Boolean, bypassTtcS: Double = LeadDebounce.BYPASS_TTC_S) {
         leadDebounceOn = on
-        leadDebounce.reset()
+        leadDebounce = LeadDebounce(bypassTtcS = bypassTtcS)
         trackRangeHist.clear()
     }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }

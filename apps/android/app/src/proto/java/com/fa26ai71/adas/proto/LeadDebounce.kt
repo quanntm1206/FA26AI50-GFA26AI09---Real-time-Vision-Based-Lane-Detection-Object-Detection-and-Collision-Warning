@@ -79,5 +79,7 @@ class LeadDebounce(
         const val CONFIRM_FRAMES = 5
         const val LOST_FRAMES = 3
         const val BYPASS_TTC_S = 2.0
+        /** amendment 4d (S1b, lead_debounce=on27): bypass at the Warning threshold of the TTC levels (DepthTtcStage, <= 2.7 s) */
+        const val BYPASS_TTC_S1B = 2.7
     }
 }

@@ -142,6 +142,15 @@ class LeadDebounceTest {
     }
 
     @Test
+    fun s1bBypassAt27SwitchesAWarningCandidateAtOnce() {
+        val s1 = LeadDebounce()
+        val s1b = LeadDebounce(bypassTtcS = LeadDebounce.BYPASS_TTC_S1B)
+        steadyOn(s1, 1); steadyOn(s1b, 1)
+        assertEquals(1, s1.update(2, 2.37, all))    // S1: 2.37 >= 2.0, waits
+        assertEquals(2, s1b.update(2, 2.37, all))   // S1b: 2.37 < 2.7, at once
+    }
+
+    @Test
     fun customParametersAndReset() {
         val d = LeadDebounce(confirmFrames = 2, lostFrames = 1, bypassTtcS = 1.0)
         steadyOn(d, 1, 3)
