@@ -1754,7 +1754,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private fun openE5Detector(): ObjectDetector? {
         val h = headless
         if ((h?.detModel ?: BenchExtras.DET_APP_DEFAULT) != BenchExtras.DET_E5) return null
-        val variant = h?.detVariant?.ifEmpty { null } ?: PROTO_DET_VARIANT
+        // interactive app (no headless extras): AppDefaults.DET_VARIANT (D-d); headless keeps PROTO_DET_VARIANT unless det_variant is passed
+        val variant = h?.detVariant?.ifEmpty { null } ?: if (h == null) AppDefaults.DET_VARIANT else PROTO_DET_VARIANT
         return try {
             val asset = TfliteYoloDetector.variantAsset(TfliteYoloDetector.readVariants(this), variant)
             val file = when (val m = ProtoOrt.materialize(assets, asset, File(filesDir, "models"), "tflite")) {

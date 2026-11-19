@@ -26,12 +26,46 @@ including negative results.
 
 Claims taken from these papers are limited to the method idea; numbers from their benchmarks are not reused here.
 
-## Variants (filled in as results arrive; negative results stay)
+## Variants and results (offline: PC replay of F15_r1, minutes 5-20; phone: E:/adastest_data/runs/amend4_20261119/P, 2026-11-19)
 
-| Variant | Change (file:function) | Parameters | Source | Offline J1 / J2 / J3 / G3 | Phone | Verdict |
+Offline data: `D:/FA26AI71_d4/out/lane_a4/` (sim_*, sim4b_*, lead_S1*_F15_r*.json, phone_*). Mirror check: v2 mirror reproduces the
+phone F15_r1 lanes within 10 % (compare_phone.json pass). G3 = ego agreement vs CLRNet-R18 (score_g3_frame.py, same ref cache).
+
+| Variant | Change (file) | Source | J1 | J2 mean | J3 p90 px | G3 | Other | Gate | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| v2 mirror | none | - | 0.085 | 0.081 | 2.04 | 0.848 | O_over 0.061, far_len 237 | - | baseline |
+| L1 curve-first | marking/LaneCurve.kt | Qin et al. TPAMI | 0.085 | 0.081 | ~2.0 | - | - | J1/J2 -30 % | FAIL, no effect (J1 is blind to the visible defect) |
+| L2 smoother v3 (Kalman on quadratic) | marking/LaneSmootherV3.kt | McCall & Trivedi 2006 | - | 0.187 | 3.0 | - | - | J1/J2 -30 % | FAIL, negative (+131 % J2) |
+| L3 one lane source + N <= 4 | LaneSchedule.kt, AdasPipeline.kt | engineering | 0.085 | ~0.081 | - | - | gap_over_cap 1574 | J1/J2 -30 % | FAIL offline (effect only measurable on phone) |
+| C1 row-continuity filter | marking/LaneRowFilter.kt | engineering (row-anchor quantisation, Qin et al.) | 0.085 | 0.112 | 2.0 | 0.748 | far_len 221 | G3 >= v2-0.03, far_len, J2 +10 % max | FAIL (J2 +38 %, shorter, G3 -0.10) |
+| O1 occlusion-aware lanes | marking/LaneOcclusion.kt | engineering | 0.085 | 0.079 | 2.2 | 0.733 | O_over 0.0011 (-98 %) | G3 >= v2-0.03, O_over -50 % | FAIL on G3 (-0.115). Note: CLRNet draws lanes through vehicles, so G3 penalises the truncation by design |
+| C1+O1 | both | - | 0.085 | 0.111 | 2.1 | 0.658 | O_over 0.0012 | as C1 and O1 | FAIL |
+| B1 HUD box smoothing (1 Euro + 3-frame hold) | proto/BoxSmoother.kt | Casiez et al. CHI 2012; Bewley et al. ICIP 2016 | - | - | - | - | breaks 181 -> 116 /min, jitter p90 8.4 -> 5.1 px | jitter -30 %, breaks / B2 not worse | PASS -> app default (display only) |
+| S1 lead debounce (5 frames, lost 3, bypass ttc < 2.0 s) | proto/LeadDebounce.kt | engineering (hysteresis) | - | - | - | - | B2 27.0 -> 9.7 /min (-64 %), p95 warn_delay 239 ms on F15_r1 | B2 -50 %, p95 <= 200 ms, none lost | FAIL offline (one warning delayed 266 ms) |
+| S1b = S1 with bypass ttc < 2.7 s (amendment 4d, registered after S1) | same, lead_debounce=on27 | - | - | - | - | - | B2 -64 % on r1/r2/r3, delays 0 ms | as S1 | PASS offline, see phone |
+
+Scorer deviation (amendment 4d): events.csv of F15 runs has no warning rows, so warnings = rising edges of the lead row level >= 1 in
+tracks.csv (`lead_debounce_replay.py --warn-source tracks`).
+
+### Phone F16 = F15 + box_smooth=on + lead_debounce=on27 vs F15 control (3 rounds, battery, round 2 reversed)
+
+| Run | FPS 5-20 (= warn_rate) | det_rate | L3 | B2 lead switches/min | warning onsets (min 5-20) | warning tracks |
 |---|---|---|---|---|---|---|
-| v2 (baseline mirror) | none | hold 400 ms, grow 0.3 | — | pending | F15 | baseline |
-| L1 curve-first | pending | | Qin et al. TPAMI | pending | | |
-| L2 smoother v3 | pending | | McCall & Trivedi 2006 | pending | | |
-| L3 one lane source + N <= 4 | pending | | — (engineering) | pending | | |
-| B1 HUD box smoothing | pending | | Bewley et al. 2016; Casiez et al. 2012 | pending | | |
+| F15_r1 | 11.71 | 6.64 | pass | 26.9 | 4 | 4 |
+| F15_r2 | 10.26 | 6.60 | pass | 25.2 | 5 | |
+| F15_r3 | 12.23 | 6.87 | pass | 26.2 | 2 | |
+| F16_r1 | 11.52 | 6.78 | pass | 10.1 | 37 | 34 |
+| F16_r2 | 10.42 | 6.94 | pass | 11.3 | 34 | |
+| F16_r3 | 12.22 | 7.08 | pass | 12.1 | 44 | |
+
+Registered phone gates: T10 warn_rate >= 10 (F16 mean 11.39 PASS), L3 3/3 PASS, det_rate >= 5 PASS, B2(F16) 11.2 <= 0.5 x 26.1 PASS,
+warning onsets F16 >= 0.95 x F15 PASS (formally). F15 today: warn_rate 11.40 vs 14.00 on 2026-11-19 morning (other APK build, different
+thermal start); compare only within this campaign.
+
+**Finding not covered by the gate (negative, blocks the default):** F16 warns about 10x more often and on 34 tracks instead of 4. Cause:
+with lead_debounce on, the debounced lead uses a per-track range history (AdasPipeline trackRangeHist); a new far track gets a TTC from a
+short history, e.g. track 1352 in F16_r1 at range 85-108 m with ttc 1.75-2.5 s (frames 11822-11830), which also triggers the 2.7 s
+bypass. These are false warnings. Decision: S1 / S1b stay behind the flag (default off). Next step (not done): gate the per-track TTC
+(minimum history and range limit) as a new registered amendment, then repeat the phone run.
+
+Lane jaggedness (user symptom 1) is not fixed by any candidate under the registered gates; the app keeps lane_smooth v2.
