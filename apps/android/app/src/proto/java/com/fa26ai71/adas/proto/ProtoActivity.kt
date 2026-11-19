@@ -132,6 +132,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val replayPipeline: Boolean = false,
         /** app_fps_protocol_v1 amendment 1: detector schedule, GPU backend, lane spacing override. */
         val fps: FpsConfig = FpsConfig(),
+        /**
+         * amendment 6 (CAL): the virtual-lane calibration of this run: the `vl_cal` extra (json of [VirtualLaneCalibration.Result.toJson]) when
+         * given, else the stored one ([VirtualLaneCalStore]), else null = geometry. [vlCalSource] = "vl_cal" | "stored" | "geometry".
+         */
+        val vlCal: VirtualLaneCalibration.Result? = null,
+        val vlCalSource: String = "geometry",
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
@@ -152,13 +158,19 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         .put("lead_recent_frames", TtcGate.LEAD_RECENT_FRAMES))
                 }
                 // amendment 6 (VP): the plausibility constants of lane_vp=on are logged in run.json; other runs keep their run.json unchanged
-                if (fps.laneVpOn) {
+                if (fps.laneVpFilterOn) {
                     val p = com.fa26ai71.adas.marking.LanePlausibility()
                     j.put("lane_vp_params", JSONObject().put("tol_vp_px", p.tolVpPx.toDouble()).put("tol_j_px", p.tolJPx.toDouble())
                         .put("min_width_ratio", p.minWidthRatio.toDouble()).put("max_width_ratio", p.maxWidthRatio.toDouble())
                         .put("y_ref_frac", com.fa26ai71.adas.marking.LanePlausibility.Y_REF_FRAC)
                         .put("min_accepted", com.fa26ai71.adas.marking.VanishingPoint.MIN_ACCEPTED)
                         .put("window", com.fa26ai71.adas.marking.VanishingPoint.DEFAULT_WINDOW))
+                }
+                // amendment 6 (VL, CAL): lane_vp / lane_virtual and the calibration used ("geometry" = none) are logged when the filter runs or a
+                // calibration is present; other runs keep their run.json / headless.json unchanged
+                if (fps.laneVpFilterOn || vlCal != null) {
+                    j.put("lane_vp", fps.laneVp).put("lane_virtual", fps.laneVirtual)
+                        .put("vl_cal", vlCal?.toJson() ?: "geometry").put("vl_cal_source", vlCalSource)
                 }
             }
     }
@@ -342,6 +354,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         findViewById<Button>(R.id.btn_mode_stream).setOnClickListener { showStreamChooser() }
         findViewById<Button>(R.id.btn_mode_pc_stream).setOnClickListener { startMode(Mode.PC_STREAM) }
         findViewById<Button>(R.id.btn_settings).setOnClickListener { showSettings() }
+        // amendment 6 (CAL): setup screen of the virtual lane
+        findViewById<Button>(R.id.btn_setup_lane).setOnClickListener {
+            startActivity(Intent(this, CalibrationActivity::class.java))
+        }
         findViewById<Button>(R.id.btn_stop_mode).setOnClickListener { stopMode() }
         findViewById<Button>(R.id.btn_screenshot).setOnClickListener { screenshot() }
         findViewById<Button>(R.id.btn_metrics_toggle).setOnClickListener {
@@ -1070,6 +1086,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         smoothed: List<SmoothedTrack>? = null,
         cutInIds: Set<Int> = emptySet(),
         cutInSeq: Long = cutInEventCount,
+        virtualLane: com.fa26ai71.adas.marking.VirtualLane? = null,
+        virtualAlpha: Float = 0f,
     ): OverlayState = OverlayState(
         lanes = lanes,
         tracks = tracks,
@@ -1110,6 +1128,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         smoothed = smoothed,
         cutInIds = cutInIds,
         cutInSeq = cutInSeq,
+        virtualLane = virtualLane,
+        virtualAlpha = virtualAlpha,
     )
 
     private fun videoReplaySpeedKmh(videoMs: Long?): Double? {
@@ -1226,6 +1246,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         egoMarks = overlay.state.egoMarks,
                         laneState = overlay.state.laneState,
                         laneBanner = if (SystemClock.elapsedRealtime() <= laneBannerUntilMs) laneBannerText else null,
+                        // lane_virtual: keep the corridor between inferred frames, like the lanes above
+                        virtualLane = overlay.state.virtualLane,
+                        virtualAlpha = overlay.state.virtualAlpha,
                     )
                 }
                 return
@@ -1436,6 +1459,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 laneState = le?.heldState,
                 laneBanner = bannerNow,
                 cutInIds = out.cutIns.toSet(),
+                virtualLane = out.virtualLane,
+                virtualAlpha = out.virtualAlpha,
             )
             runOnUiThread { overlay.state = ov }
         } catch (t: Throwable) {
@@ -1744,6 +1769,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }.onFailure { Log.w("AdasProto", "summary.json: ${it.message}") }
     }
 
+    /**
+     * amendment 6 (CAL): the calibration the pipeline uses. Headless: the `vl_cal` extra, else the stored one, resolved once in [parseHeadless]
+     * (null = geometry). Interactive: the stored one, read again every time (the setup screen may have changed it).
+     */
+    private fun activeCalibration(): VirtualLaneCalibration.Result? =
+        if (headless != null) headless?.vlCal else VirtualLaneCalStore.load(this)
+
     /** Installs the RunConfig depth/TTC stage on the pipeline (null stage = app RangeSizePrior + TtcEstimator only). */
     private fun applyDepthTtc() {
         val pipe = pipeline ?: return
@@ -1759,8 +1791,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setCutIn(it.cutinOn)
             pipe.setLaneWindow(it.laneWindow)
             pipe.setLaneHudSmooth(it.laneHudSmoothOn)
-            pipe.setLaneVp(it.laneVpOn)
+            pipe.setLaneVp(it.laneVpFilterOn)
+            pipe.setLaneVirtual(it.laneVirtualOn)
         }
+        pipe.setVirtualCalibration(activeCalibration())
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })
@@ -1773,6 +1807,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val video = i?.getStringExtra("video")?.trim()?.ifEmpty { null } ?: return null
         val f = File(filesDir, video)
         require(f.isFile) { "headless video missing: ${f.absolutePath}" }
+        // amendment 6 (CAL): vl_cal = the calibration json, overrides the stored one; an invalid json fails the run (fail closed)
+        val vlExtra = i.getStringExtra("vl_cal")?.trim()?.ifEmpty { null }
+        val vlExplicit = vlExtra?.let { VirtualLaneCalibration.Result.fromJson(it) }
+        val vlStored = if (vlExplicit == null) VirtualLaneCalStore.load(this) else null
         val det = i.getStringExtra("det_model")?.trim()?.ifEmpty { null } ?: BenchExtras.DET_APP_DEFAULT
         require(det == BenchExtras.DET_DEFAULT || det == BenchExtras.DET_E5) { "unknown det_model $det" }
         return HeadlessStream(
@@ -1799,6 +1837,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 else -> throw IllegalArgumentException("replay_pipeline $p")
             },
             fps = FpsConfig.fromExtras(FpsConfig.KEYS.associateWith { i.getStringExtra(it) }),
+            vlCal = vlExplicit ?: vlStored,
+            vlCalSource = if (vlExplicit != null) "vl_cal" else if (vlStored != null) "stored" else "geometry",
         )
     }
 
@@ -1895,6 +1935,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             notice = modelsFailedReason,
             noticeError = modelsFailedReason != null,
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // back from the setup screen: a new / reset calibration (interactive runs only; headless keeps the one it started with)
+        if (headless == null) pipeline?.setVirtualCalibration(activeCalibration())
     }
 
     override fun onPause() {

@@ -28,6 +28,12 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".proto.CalibrationActivity"
+            android:exported="false"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            tools:ignore="DiscouragedApi" />
+        <activity
             android:name=".proto.BenchActivity"
             android:exported="true"
             android:excludeFromRecents="true"

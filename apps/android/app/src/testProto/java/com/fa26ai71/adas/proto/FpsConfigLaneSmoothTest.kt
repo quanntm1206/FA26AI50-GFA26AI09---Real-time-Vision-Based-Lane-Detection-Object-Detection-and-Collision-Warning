@@ -341,6 +341,45 @@ class FpsConfigLaneSmoothTest {
         assertEquals(false, v.laneLog)             // lane_vp does not switch lanes.csv on
     }
 
+    // ---- amendment 6: lane_virtual (VL)
+
+    @Test
+    fun laneVirtualDefaultsOffAndParses() {
+        val d = FpsConfig.fromExtras(emptyMap())
+        assertEquals("off", d.laneVirtual)
+        assertEquals(false, d.laneVirtualOn)
+        assertEquals(false, d.laneVpFilterOn)
+        assertEquals("off", d.toJson().getString("lane_virtual"))
+        assertEquals(FpsConfig(), d)
+        val on = FpsConfig.fromExtras(mapOf("lane_virtual" to " on "))
+        assertEquals("on", on.laneVirtual)
+        assertEquals(true, on.laneVirtualOn)
+        assertEquals("on", on.toJson().getString("lane_virtual"))
+        assertTrue(FpsConfig.KEYS.contains("lane_virtual"))
+        assertEquals(FpsConfig.KEYS.size, FpsConfig.KEYS.toSet().size)
+        assertEquals(setOf("off", "on"), FpsConfig.LANE_VIRTUAL)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneVirtualRejectsUnknown() { FpsConfig.fromExtras(mapOf("lane_virtual" to "yes")) }
+
+    @Test
+    fun laneVirtualIsAFallbackOnTopOfTheVpFilterAndLeavesTheOtherExtrasAlone() {
+        val v = FpsConfig.fromExtras(mapOf("lane_virtual" to "on"))
+        assertEquals(false, v.laneVpOn)                    // the lane_vp extra itself stays as given ...
+        assertEquals("off", v.toJson().getString("lane_vp"))
+        assertEquals(true, v.laneVpFilterOn)               // ... VL = VP + the fallback, so the filter runs
+        assertEquals(false, v.laneLog)
+        assertEquals("v1", v.laneSmooth)
+        val both = FpsConfig.fromExtras(mapOf("lane_vp" to "on", "lane_virtual" to "on", "lane_smooth" to "v2"))
+        assertEquals(true, both.laneVpOn)
+        assertEquals(true, both.laneVirtualOn)
+        assertEquals("v2", both.laneSmooth)
+        val vpOnly = FpsConfig.fromExtras(mapOf("lane_vp" to "on"))
+        assertEquals(false, vpOnly.laneVirtualOn)
+        assertEquals(true, vpOnly.laneVpFilterOn)
+    }
+
     // ---- amendment 6: lanes.csv vp_x / vp_y columns (LanesCsv, LaneLog)
 
     @Test

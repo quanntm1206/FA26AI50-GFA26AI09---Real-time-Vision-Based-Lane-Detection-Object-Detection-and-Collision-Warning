@@ -49,6 +49,16 @@ The lead box is the is_lead row of the tracks.csv frame nearest to the lane resu
 --vp-params tolvp,tolj,minw,maxw replaces the constants (default 60,6,0.9,2.6 = TOL_VP_PX, TOL_J_PX, MIN_WIDTH_RATIO, MAX_WIDTH_RATIO) to tune them
 offline on minutes 0-5 (--j3-from-min 0 --j3-to-min 5); metrics.json gets "vp": {params, reasons (lanes dropped / cut per rule), results,
 results_filtered, vp, vp_mad, ...}. Only the VP variant takes --vp-params.
+Amendment 6 candidate VL (VP + the display fallback of lane_virtual=on, VirtualFallback.kt mirror VirtualFallbackMirror): decisions, offline_run.json,
+J1 / J2 / J3 are VP's (display only). Per result the lanes that leave the VP filter say whether an ego pair (left and right nearest lane at
+y_ref = 0.85 H) survived; with the state machine "no plausible ego pair for > 300 ms -> show the virtual corridor; ego pair back for >= 200 ms
+-> fade out over 300 ms" every frame of hud_lanes.jsonl is {"video_ms", "lanes", "virtual": false}, and on the frames where the corridor is
+shown (alpha > 0) "lanes" holds its two boundary lines (VirtualLane.lines(10), left then right) and the record gets "virtual": true,
+"alpha", "vp" and "horizon_y" (the real lanes are not drawn then; J3 / O_over still use the real HUD lanes). metrics.json gets "vl": {frames,
+frames_virtual, share_virtual, onsets, results, results_ego_plausible, calibration, ...}. --vl-cal JSON | FILE (VP and VL) = the calibration
+of CalibrationActivity {vp_x, vp_y, x_left, x_right, image_w, image_h, created}: its VP is fixed in the estimator (the filter runs from the
+first result) and the virtual lane is the calibrated corridor (scaled to the image size); without it the corridor is the car-width geometry.
+Only VP and VL take --vp-params.
 
   D:/FA26AI71_lane_phone/venv/Scripts/python.exe scripts/phone/lane_replay.py infer --run E:/adastest_data/runs/P/F15_r1 \
       --clip D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4 \
@@ -71,6 +81,10 @@ results_filtered, vp, vp_mad, ...}. Only the VP variant takes --vp-params.
       --variant HS --out D:/FA26AI71_d4/out/lane_a4/sim_HS
   python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
       --variant VP --vp-params 60,6,0.9,2.6 --j3-from-min 0 --j3-to-min 5 --out D:/FA26AI71_d4/out/lane_a4/sim_VP
+  python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
+      --variant VL --vp-params 60,6,0.9,2.6 --out D:/FA26AI71_d4/out/lane_a4/sim_VL
+  python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
+      --variant VL --vl-cal D:/FA26AI71_d4/out/lane_a4/vl_cal.json --out D:/FA26AI71_d4/out/lane_a4/sim_VL_cal
 
 Outputs are JSON (indent 1) with a "params" block; stdout gets one JSON summary line per command (progress goes to stderr).
 """
@@ -608,16 +622,112 @@ def parse_vp_params(s: str) -> dict:
     return dict(zip(VP_PARAM_KEYS, vals))
 
 
+class VirtualFallbackMirror:
+    """VirtualFallback.kt (lane_virtual=on): update(t_ms, ego_plausible) -> alpha 0..1 of the virtual corridor. No plausible ego pair for more
+    than lost_ms (300) shows it (alpha 1); once the ego pair has been back for at least back_ms (200) without a break it fades out linearly
+    over fade_ms (300); a loss during the fade snaps back to alpha 1, a loss while waiting for back_ms restarts that wait."""
+
+    LOST_MS, BACK_MS, FADE_MS = 300, 200, 300
+
+    def __init__(self, lost_ms: int = LOST_MS, back_ms: int = BACK_MS, fade_ms: int = FADE_MS):
+        if lost_ms < 0 or back_ms < 0 or fade_ms <= 0:
+            raise ValueError(f"lost {lost_ms}, back {back_ms}, fade {fade_ms}")
+        self.lost_ms, self.back_ms, self.fade_ms = lost_ms, back_ms, fade_ms
+        self.reset()
+
+    def reset(self) -> None:
+        self.shown = False
+        self._lost_since = None
+        self._back_since = None
+        self._fade_start = None
+
+    def update(self, t_ms: float, ego_plausible: bool) -> float:
+        if not self.shown:
+            if ego_plausible:
+                self._lost_since = None
+            else:
+                if self._lost_since is None:
+                    self._lost_since = t_ms
+                if t_ms - self._lost_since > self.lost_ms:
+                    self.shown = True
+                    self._lost_since = self._back_since = self._fade_start = None
+            return 1.0 if self.shown else 0.0
+        if ego_plausible:
+            if self._back_since is None:
+                self._back_since = t_ms
+            if self._fade_start is None and t_ms - self._back_since >= self.back_ms:
+                self._fade_start = t_ms
+        else:
+            self._back_since = None
+            self._fade_start = None
+        if self._fade_start is None:
+            return 1.0
+        a = 1.0 - (t_ms - self._fade_start) / self.fade_ms
+        if a <= 0.0:
+            self.reset()
+            return 0.0
+        return a
+
+
+VL_CAL_KEYS = ("vp_x", "vp_y", "x_left", "x_right", "image_w", "image_h")
+
+
+def parse_vl_cal(s: str) -> dict:
+    """--vl-cal JSON text or the path of a JSON file -> {vp_x, vp_y, x_left, x_right, image_w, image_h, created} (the calibration of
+    CalibrationActivity / the vl_cal extra, validated as VirtualLaneCalibration.Result: finite, vp_y < image_h, x_left < x_right)."""
+    text = str(s).strip()
+    if not text.startswith("{"):
+        p = Path(text)
+        if not p.is_file():
+            raise SystemExit(f"--vl-cal {text!r}: neither a JSON object nor an existing file")
+        text = p.read_text(encoding="utf-8")
+    try:
+        d = json.loads(text)
+    except ValueError as e:
+        raise SystemExit(f"--vl-cal: invalid JSON: {e}")
+    if not isinstance(d, dict):
+        raise SystemExit("--vl-cal: JSON object expected")
+    missing = [k for k in VL_CAL_KEYS if k not in d]
+    if missing:
+        raise SystemExit(f"--vl-cal lacks {missing}")
+    try:
+        cal = {k: float(d[k]) for k in VL_CAL_KEYS}
+    except (TypeError, ValueError):
+        raise SystemExit(f"--vl-cal: numbers expected for {list(VL_CAL_KEYS)}")
+    if not all(math.isfinite(v) for v in cal.values()):
+        raise SystemExit("--vl-cal: values must be finite")
+    if cal["image_w"] <= 0 or cal["image_h"] <= 0 or cal["image_w"] != int(cal["image_w"]) or cal["image_h"] != int(cal["image_h"]):
+        raise SystemExit("--vl-cal: image_w / image_h must be positive integers")
+    if not cal["vp_y"] < cal["image_h"]:
+        raise SystemExit(f"--vl-cal: vp_y {cal['vp_y']} is not above the bottom row {cal['image_h']}")
+    if not cal["x_left"] < cal["x_right"]:
+        raise SystemExit(f"--vl-cal: x_left {cal['x_left']} must be left of x_right {cal['x_right']}")
+    cal["image_w"], cal["image_h"] = int(cal["image_w"]), int(cal["image_h"])
+    cal["created"] = d.get("created")
+    return cal
+
+
+def scale_calibration(cal: dict, w: int, h: int) -> dict:
+    """VirtualLaneCalibration.Result.scaledTo: pixel values scaled with the frame size (x with w, y with h)."""
+    if (w, h) == (cal["image_w"], cal["image_h"]):
+        return cal
+    sx, sy = w / cal["image_w"], h / cal["image_h"]
+    return {**cal, "vp_x": cal["vp_x"] * sx, "vp_y": cal["vp_y"] * sy, "x_left": cal["x_left"] * sx, "x_right": cal["x_right"] * sx,
+            "image_w": w, "image_h": h}
+
+
 class VPVariant(V2Variant):
     """VP (amendment 6) = lane_smooth=v2 + lane_vp=on. On the raw lanes (after the row filter / occlusion, both off here) the VP estimator
     (VanishingPointMirror, one per image size) sees the ego pair at y_ref = 0.85 H; once it is established (5 accepted results) the lanes go
     through LanePlausibilityMirror with the car-width virtual lane built from the estimate (VirtualLaneMirror.from_geometry) and the lead box
     of the tracks.csv frame nearest to the result (simulate sets lead_at); then the cleaner, LaneSmoother v2 and the interpolator as in v2.
     Before the estimate is established the lanes pass unchanged, as in AdasPipeline.vpStage. set_vp_params replaces the constants
-    (tolvp, tolj, minw, maxw)."""
+    (tolvp, tolj, minw, maxw). set_calibration (CAL, --vl-cal): the calibrated VP is the estimator's fixed point (established from the first
+    result) and the virtual lane is the calibrated corridor, both scaled to the image size, as AdasPipeline.setVirtualCalibration."""
 
     vp_filter = True
     lead_at = None
+    calibration = None
 
     def __init__(self):
         super().__init__()
@@ -639,12 +749,30 @@ class VPVariant(V2Variant):
         self.vp_params = {**self.vp_params, **params}
         self.plaus = LM.LanePlausibilityMirror(**self.vp_params)
 
+    def set_calibration(self, cal: dict | None) -> None:
+        self.calibration = cal
+        self.estimator = None
+
+    def _new_estimator(self, w: int, h: int) -> "LM.VanishingPointMirror":
+        est = LM.VanishingPointMirror(w, h)
+        if self.calibration is not None:
+            s = scale_calibration(self.calibration, w, h)
+            est.set_fixed(s["vp_x"], s["vp_y"])
+        return est
+
+    def _virtual(self, vp, w: int, h: int) -> "LM.VirtualLaneMirror":
+        """AdasPipeline.virtualFor: the calibrated corridor when there is a calibration, else the car-width geometry."""
+        if self.calibration is not None:
+            s = scale_calibration(self.calibration, w, h)
+            return LM.VirtualLaneMirror.from_calibration(vp, s["x_left"], s["x_right"], w, h)
+        return LM.VirtualLaneMirror.from_geometry(vp, w, h, CAR_WIDTH_M, CAM_H_M, fy_for_frame_width(w))
+
     def prefilter(self, raw_lanes, t_ms: int, crop: Crop):
         raw_lanes = super().prefilter(raw_lanes, t_ms, crop)
         w, h = crop.img_w, crop.img_h
         est = self.estimator
         if est is None or (est.image_w, est.image_h) != (w, h):
-            est = self.estimator = LM.VanishingPointMirror(w, h)
+            est = self.estimator = self._new_estimator(w, h)
         left, right = LM.plausibility_ego_pair(raw_lanes, float(w), LM.PLAUS_Y_REF_FRAC * h)
         est.update(left, right)
         self.results += 1
@@ -653,7 +781,7 @@ class VPVariant(V2Variant):
         if self.established_at is None:
             self.established_at = self.results - 1
         vp = est.vp()
-        virtual = LM.VirtualLaneMirror.from_geometry(vp, w, h, CAR_WIDTH_M, CAM_H_M, fy_for_frame_width(w))
+        virtual = self._virtual(vp, w, h)
         lead = self.lead_at(t_ms) if self.lead_at is not None else None
         lanes, reasons = self.plaus.apply(raw_lanes, vp, virtual, lead)
         for k, v in reasons.items():
@@ -679,6 +807,69 @@ class VPVariant(V2Variant):
 
 
 VARIANTS["VP"] = VPVariant
+
+
+class VLVariant(VPVariant):
+    """VL (amendment 6) = VP + the display fallback of lane_virtual=on. Decisions, the lanes of offline_run.json and J1 / J2 / J3 are VP's.
+    prefilter records, per lane result, whether an ego pair (left and right nearest lane at y_ref = 0.85 H, plausibility_ego_pair) survived the
+    VP filter (AdasPipeline.lastEgoPlausible); frame_record feeds that flag to VirtualFallbackMirror at every frame time (once per frame, in
+    time order: simulate's emit) and, while the corridor is shown (alpha > 0), replaces the frame's lanes in hud_lanes.jsonl by the two
+    boundary lines of the virtual lane through the VP estimate (VirtualLaneMirror.lines(10): left, then right) with "virtual": true."""
+
+    virtual_fallback = True
+
+    def __init__(self):
+        super().__init__()
+        self.fallback = VirtualFallbackMirror()
+        self.ego_plausible: bool | None = None       # of the latest lane result; None before the first
+        self._wh: tuple[int, int] | None = None
+        self.vl_frames = 0
+        self.vl_frames_virtual = 0
+        self.vl_onsets = 0
+        self.vl_results = 0
+        self.vl_results_ego = 0
+
+    def prefilter(self, raw_lanes, t_ms: int, crop: Crop):
+        lanes = super().prefilter(raw_lanes, t_ms, crop)
+        w, h = crop.img_w, crop.img_h
+        left, right = LM.plausibility_ego_pair(lanes, float(w), LM.PLAUS_Y_REF_FRAC * h)
+        self.ego_plausible = left is not None and right is not None
+        self._wh = (w, h)
+        self.vl_results += 1
+        self.vl_results_ego += bool(self.ego_plausible)
+        return lanes
+
+    def frame_record(self, t_ms: int, lanes_str: str) -> dict:
+        """The hud_lanes.jsonl record of the frame at t_ms whose real HUD lanes are lanes_str."""
+        was = self.fallback.shown
+        alpha = 0.0 if self.ego_plausible is None else self.fallback.update(t_ms, self.ego_plausible)
+        self.vl_frames += 1
+        rec = {"video_ms": t_ms, "lanes": lanes_str, "virtual": False}
+        if alpha > 0.0 and self._wh is not None:
+            w, h = self._wh
+            est = self.estimator
+            vp = est.vp() if est is not None else (w / 2.0, LM.VP_FALLBACK_HORIZON_FRAC * h)
+            left, right = self._virtual(vp, w, h).lines(10.0)
+            rec.update({"lanes": encode_lanes([left, right]) if left and right else "", "virtual": True, "alpha": round(alpha, 4),
+                        "vp": [round(float(vp[0]), 2), round(float(vp[1]), 2)], "horizon_y": round(float(vp[1]), 2)})
+            self.vl_frames_virtual += 1
+            if not was:
+                self.vl_onsets += 1
+        return rec
+
+    def vl_summary(self) -> dict:
+        return {
+            "params": {"lost_ms": self.fallback.lost_ms, "back_ms": self.fallback.back_ms, "fade_ms": self.fallback.fade_ms,
+                       "line_step_px": 10.0, "line_end_frac": LM.VL_END_FRAC,
+                       "ego_pair": "left and right nearest lane at y_ref = 0.85 H of the lanes that leave the VP filter (before the cleaner)"},
+            "frames": self.vl_frames, "frames_virtual": self.vl_frames_virtual,
+            "share_virtual": self.vl_frames_virtual / self.vl_frames if self.vl_frames else None,
+            "onsets": self.vl_onsets, "results": self.vl_results, "results_ego_plausible": self.vl_results_ego,
+            "calibration": {k: self.calibration[k] for k in (*VL_CAL_KEYS, "created")} if self.calibration is not None else "geometry",
+        }
+
+
+VARIANTS["VL"] = VLVariant
 
 
 def lane_gap_stats(result_ms, frame_ms, cap_n: int = LANE_CAP_N, window_ms=None) -> dict:
@@ -885,7 +1076,7 @@ def cmd_infer(a) -> dict:
 
 def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_top_frac: float | None = None,
              window_min=(J3_FROM_MIN, J3_TO_MIN), allow_missing: bool = False, tracks_path: Path | None = None,
-             vp_params: dict | None = None) -> dict:
+             vp_params: dict | None = None, vl_cal: dict | None = None) -> dict:
     if variant not in VARIANTS:
         raise SystemExit(f"unknown variant {variant!r}; known: {sorted(VARIANTS)}")
     raw = json.loads(Path(raw_path).read_text(encoding="utf-8"))
@@ -907,6 +1098,10 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
         if not hasattr(var, "set_vp_params"):
             raise SystemExit(f"--vp-params only applies to the VP variant, not {variant}")
         var.set_vp_params(vp_params)
+    if vl_cal is not None:
+        if not hasattr(var, "set_calibration"):
+            raise SystemExit(f"--vl-cal only applies to the VP and VL variants, not {variant}")
+        var.set_calibration(vl_cal)
     hud_decision = getattr(var, "decision_source", "last") == "hud"
     dwin = int(getattr(var, "decode_window", 1))
     sd = {"with_logits": 0, "without_logits": 0}
@@ -932,7 +1127,9 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
         def emit(t: int) -> None:
             nonlocal hud_frames_with_lanes
             s = encode_lanes(var.hud_at(t))
-            hud_f.write(json.dumps({"video_ms": t, "lanes": s}) + "\n")
+            # VL: the record of a frame whose corridor is shown carries the virtual lines (frame_record); the metrics below use the real lanes
+            rec = var.frame_record(t, s) if hasattr(var, "frame_record") else {"video_ms": t, "lanes": s}
+            hud_f.write(json.dumps(rec) + "\n")
             arrs = parse_lanes(s)
             hud_series.append(ego_x(arrs, float(w0), y_ref0))
             hud_frames_with_lanes += bool(arrs)
@@ -978,6 +1175,8 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
               "row_filter": bool(getattr(var, "row_filter", False)), "row_filter_grid": LM.ROWFILTER_GRID,
               "occlusion": bool(getattr(var, "occlusion", False)),
               "vp_filter": bool(getattr(var, "vp_filter", False)),
+              "virtual_fallback": bool(getattr(var, "virtual_fallback", False)),
+              "vl_cal": ((vl_cal if vl_cal is not None else "geometry") if hasattr(var, "set_calibration") else None),
               "tracks": str(tracks_file) if tracks is not None else None,
               "o_over": {"step_px": O_OVER_STEP_PX, "window_min": list(window_min),
                          "classes": list(LM.OCC_VEHICLE_CLASSES), "min_conf": LM.OCC_MIN_CONF,
@@ -1009,6 +1208,8 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
         metrics["vp"] = var.vp_summary()
         metrics["vp"]["lead_boxes"] = str(tracks_file) if leads is not None else None
         metrics["vp"]["lead_frames"] = len(leads.times) if leads is not None else None
+    if hasattr(var, "vl_summary"):
+        metrics["vl"] = var.vl_summary()
     if dwin != 1:
         n_with, n_without = sd["with_logits"], sd["without_logits"]
         replayable = n_with > 0 and n_without == 0
@@ -1032,6 +1233,9 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
         s["sd_replayable"] = metrics["sd"]["replayable"]
     if "vp" in metrics:
         s["vp_reasons"] = metrics["vp"]["reasons"]
+    if "vl" in metrics:
+        s["vl_frames_virtual"] = metrics["vl"]["frames_virtual"]
+        s["vl_onsets"] = metrics["vl"]["onsets"]
     return s
 
 
@@ -1098,7 +1302,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--allow-missing", action="store_true", help="skip lane results without raw lanes (counted in metrics.json)")
     p.add_argument("--tracks", default=None, help="tracks.csv of the run (boxes of O1 / C1O1 and O_over, lead box of VP); default <run>/tracks.csv")
     p.add_argument("--vp-params", default=None, metavar="TOLVP,TOLJ,MINW,MAXW",
-                   help="VP variant only: plausibility constants tol_vp_px,tol_j_px,min_width_ratio,max_width_ratio (default 60,6,0.9,2.6)")
+                   help="VP / VL variants: plausibility constants tol_vp_px,tol_j_px,min_width_ratio,max_width_ratio (default 60,6,0.9,2.6)")
+    p.add_argument("--vl-cal", default=None, metavar="JSON|FILE",
+                   help="VP / VL variants: virtual-lane calibration {vp_x, vp_y, x_left, x_right, image_w, image_h, created} (JSON text or a "
+                        "file): fixed VP + calibrated corridor, scaled to the image size; default: VP estimate + car-width geometry")
     p = sub.add_parser("compare-phone", help="J1 / J2 / J3 of the phone lanes.csv vs the simulation")
     p.add_argument("--sim", required=True, help="simulate output dir")
     p.add_argument("--run", required=True)
@@ -1113,7 +1320,8 @@ def main(argv=None) -> int:
         s = cmd_infer(a)
     elif a.cmd == "simulate":
         s = simulate(Path(a.raw), Path(a.run), a.variant, Path(a.out), a.crop_top_frac, (a.j3_from_min, a.j3_to_min), a.allow_missing,
-                     Path(a.tracks) if a.tracks else None, parse_vp_params(a.vp_params) if a.vp_params else None)
+                     Path(a.tracks) if a.tracks else None, parse_vp_params(a.vp_params) if a.vp_params else None,
+                     parse_vl_cal(a.vl_cal) if a.vl_cal else None)
     else:
         s = compare_phone(Path(a.sim), Path(a.run), a.tol, Path(a.out) if a.out else None)
     print(json.dumps(s))

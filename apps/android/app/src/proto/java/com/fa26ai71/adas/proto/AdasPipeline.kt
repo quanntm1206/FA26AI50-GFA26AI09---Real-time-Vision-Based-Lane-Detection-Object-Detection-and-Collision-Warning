@@ -66,7 +66,89 @@ data class PipelineOutput(
      */
     val vpX: Float? = null,
     val vpY: Float? = null,
+    /**
+     * Virtual lane of this frame (amendment 6, VL; lane_virtual=on, else null): the stored / vl_cal calibration (VirtualLane.fromCalibration)
+     * or, without one, the car-width corridor of the flat-road geometry, both through the VP estimate. [virtualAlpha] = how much of it the HUD
+     * draws (0 = not at all, 1 = fully, in between = fading out, [VirtualFallback]); while it is above 0 the real lanes are not drawn.
+     * [egoPlausible] = an ego pair survived LanePlausibility on the latest lane result (null = no result evaluated yet, or lane_virtual off).
+     */
+    val virtualLane: com.fa26ai71.adas.marking.VirtualLane? = null,
+    val virtualAlpha: Float = 0f,
+    val egoPlausible: Boolean? = null,
 )
+
+/**
+ * Display fallback of lane_virtual=on (amendment 6, VL): [update] gets the time of a frame and whether the latest lane result had a
+ * plausible ego pair, and returns the alpha (0..1) of the virtual corridor. No plausible ego pair for more than [lostMs] (300 ms) shows it
+ * (alpha 1); once the ego pair has been back for at least [backMs] (200 ms) without a break it fades out linearly over [fadeMs] (300 ms);
+ * a loss during the fade snaps back to alpha 1, a loss while waiting for the 200 ms restarts that wait. Display only.
+ */
+class VirtualFallback(
+    val lostMs: Long = LOST_MS,
+    val backMs: Long = BACK_MS,
+    val fadeMs: Long = FADE_MS,
+) {
+    init {
+        require(lostMs >= 0 && backMs >= 0 && fadeMs > 0) { "lost $lostMs, back $backMs, fade $fadeMs" }
+    }
+
+    private var shown = false
+    private var lostSince: Long? = null
+    private var backSince: Long? = null
+    private var fadeStart: Long? = null
+
+    /** The corridor is on screen (alpha > 0). */
+    val isShown: Boolean get() = synchronized(this) { shown }
+
+    @Synchronized
+    fun update(tMs: Long, egoPlausible: Boolean): Float {
+        if (!shown) {
+            if (egoPlausible) {
+                lostSince = null
+            } else {
+                val t0 = lostSince ?: tMs.also { lostSince = it }
+                if (tMs - t0 > lostMs) {
+                    shown = true
+                    lostSince = null
+                    backSince = null
+                    fadeStart = null
+                }
+            }
+            return if (shown) 1f else 0f
+        }
+        if (egoPlausible) {
+            val b = backSince ?: tMs.also { backSince = it }
+            if (fadeStart == null && tMs - b >= backMs) fadeStart = tMs
+        } else {
+            backSince = null
+            fadeStart = null
+        }
+        val fs = fadeStart ?: return 1f
+        val a = 1f - (tMs - fs).toFloat() / fadeMs
+        if (a <= 0f) {
+            shown = false
+            lostSince = null
+            backSince = null
+            fadeStart = null
+            return 0f
+        }
+        return a
+    }
+
+    @Synchronized
+    fun reset() {
+        shown = false
+        lostSince = null
+        backSince = null
+        fadeStart = null
+    }
+
+    companion object {
+        const val LOST_MS = 300L
+        const val BACK_MS = 200L
+        const val FADE_MS = 300L
+    }
+}
 
 /**
  * lane_source (amendment 4, L3). last = lead / ego lane / lane events use the last lane result (amendments 1-3). hud = they use the
@@ -197,6 +279,15 @@ class AdasPipeline(
     @Volatile private var vpEstimator: com.fa26ai71.adas.marking.VanishingPoint? = null
     @Volatile private var lanePlausibility = com.fa26ai71.adas.marking.LanePlausibility()
     @Volatile private var lastLeadBox: com.fa26ai71.adas.marking.OcclusionBox? = null
+    /**
+     * amendment 6 (VL, CAL): lane_virtual=on shows the virtual corridor through [virtualFallback] when the latest lane result has no plausible
+     * ego pair ([lastEgoPlausible], written by the lane path in vpStage, null = nothing evaluated yet). [calibration] = the stored / vl_cal
+     * calibration: its VP is the estimator's fixed point and its bottom points make the virtual lane; null = geometry (car width 1.8 m).
+     */
+    @Volatile private var laneVirtualOn = false
+    @Volatile private var lastEgoPlausible: Boolean? = null
+    @Volatile private var calibration: VirtualLaneCalibration.Result? = null
+    private val virtualFallback = VirtualFallback()
     private val hudInterp = com.fa26ai71.adas.marking.LaneInterpolator()
     /** amendment 5 (HS): lane_hud_smooth=on draws the HUD lanes through [hudSmoother] (display only); unused while off */
     @Volatile private var laneHudSmoothOn = false
@@ -267,6 +358,23 @@ class AdasPipeline(
         lanePlausibility = plausibility
         vpEstimator = null
         lastLeadBox = null
+    }
+    /**
+     * lane_virtual [on] (amendment 6, VL): HUD fallback to the virtual corridor, see [VirtualFallback] and [PipelineOutput.virtualLane]. It
+     * needs the VP estimator and the plausibility filter, so the caller also passes `setLaneVp(true)` (VL = VP + fallback); off = unchanged.
+     */
+    fun setLaneVirtual(on: Boolean) {
+        laneVirtualOn = on
+        lastEgoPlausible = null
+        virtualFallback.reset()
+    }
+    /**
+     * Stored / vl_cal calibration (amendment 6, CAL), null = geometry. With it the VP estimator returns the calibrated VP and the virtual lane
+     * (display and the width rule of LanePlausibility) has the calibrated bottom points, scaled to the frame size.
+     */
+    fun setVirtualCalibration(cal: VirtualLaneCalibration.Result?) {
+        calibration = cal
+        vpEstimator = null
     }
     /** lead_debounce [on] (amendment 4c, S1); off = the code of amendments 1-4b, unchanged. */
     fun setLeadDebounce(on: Boolean, bypassTtcS: Double = LeadDebounce.BYPASS_TTC_S) {
@@ -677,6 +785,19 @@ class AdasPipeline(
             lastLeadBox = lead?.box?.let { com.fa26ai71.adas.marking.OcclusionBox(it.x1, it.y1, it.x2, it.y2, it.score, it.className) }
         }
         val vpNow = vpEstimator?.vp()
+        // amendment 6 (VL): the virtual corridor and its alpha of this frame (display only; nothing above reads them)
+        var virtualLane: com.fa26ai71.adas.marking.VirtualLane? = null
+        var virtualAlpha = 0f
+        val egoOk = lastEgoPlausible
+        if (laneVirtualOn) {
+            if (egoOk != null) virtualAlpha = virtualFallback.update(tMs, egoOk)
+            val w = bitmap.width
+            val h = bitmap.height
+            val vpShown = vpNow
+                ?: calibration?.scaledTo(w, h)?.vp
+                ?: com.fa26ai71.adas.marking.VpPoint(w / 2f, com.fa26ai71.adas.marking.VanishingPoint.DEFAULT_FALLBACK_HORIZON_FRAC * h)
+            virtualLane = runCatching { virtualFor(vpShown, w, h) }.getOrNull()
+        }
         frameIndex++
         val totalMs = (System.nanoTime() - t0) / 1e6
         val src = when {
@@ -704,6 +825,9 @@ class AdasPipeline(
             hudSmoothLanes = hudSmooth,
             vpX = vpNow?.x,
             vpY = vpNow?.y,
+            virtualLane = virtualLane,
+            virtualAlpha = virtualAlpha,
+            egoPlausible = if (laneVirtualOn) egoOk else null,
         )
     }
 
@@ -712,24 +836,48 @@ class AdasPipeline(
      * ego pair of these lanes (nearest per side at y_ref = 0.85 H) whatever lane_vp says, so the logged VP does not depend on the filter.
      * With lane_vp=on and an established estimate the lanes go through [LanePlausibility] with the virtual lane of the car-width corridor
      * (camera height of the lead geometry, fy of the range code path = RangeSizePrior.fyForFrameWidth); before that, and with lane_vp=off,
-     * they are returned as they are.
+     * they are returned as they are. With a calibration ([setVirtualCalibration], amendment 6 CAL) the estimator's VP is the calibrated one and
+     * the virtual lane is the calibrated corridor (so the width rule compares the ego width with the calibrated one). With lane_virtual=on
+     * the result also sets [lastEgoPlausible]: both sides of the ego pair exist in the lanes that leave this stage.
      */
     private fun vpStage(
         lanes: List<List<Pair<Float, Float>>>,
         w: Int,
         h: Int,
     ): List<List<Pair<Float, Float>>> {
-        val est = vpEstimator?.takeIf { it.imageW == w && it.imageH == h }
-            ?: com.fa26ai71.adas.marking.VanishingPoint(w, h).also { vpEstimator = it }
+        val est = vpEstimator?.takeIf { it.imageW == w && it.imageH == h } ?: newVpEstimator(w, h).also { vpEstimator = it }
         val yRef = com.fa26ai71.adas.marking.LanePlausibility.Y_REF_FRAC * h
         val (egoL, egoR) = com.fa26ai71.adas.marking.LanePlausibility.egoPair(lanes, w.toFloat(), yRef)
         est.update(egoL, egoR)
-        if (!laneVpOn || !est.isEstablished()) return lanes
-        val vp = est.vp()
-        val virtual = com.fa26ai71.adas.marking.VirtualLane.fromGeometry(
+        var out = lanes
+        if (laneVpOn && est.isEstablished()) {
+            val vp = est.vp()
+            out = lanePlausibility.apply(lanes, vp, virtualFor(vp, w, h), lastLeadBox).lanes
+        }
+        if (laneVirtualOn) {
+            // amendment 6 (VL): did an ego pair survive the filter (or exist, while the filter is not active yet)
+            val (kl, kr) = com.fa26ai71.adas.marking.LanePlausibility.egoPair(out, w.toFloat(), yRef)
+            lastEgoPlausible = kl != null && kr != null
+        }
+        return out
+    }
+
+    /** VP estimator of a [w] x [h] frame; with a calibration its VP is the fixed point (amendment 6, CAL). */
+    private fun newVpEstimator(w: Int, h: Int): com.fa26ai71.adas.marking.VanishingPoint =
+        com.fa26ai71.adas.marking.VanishingPoint(w, h).also { e ->
+            calibration?.scaledTo(w, h)?.let { e.setFixed(it.vpX, it.vpY) }
+        }
+
+    /**
+     * The virtual lane of a [w] x [h] frame through [vp]: the calibration's bottom points when there is one (VirtualLane.fromCalibration),
+     * else the car-width corridor of the flat-road geometry (camera height of the lead geometry, fy of the range code path).
+     */
+    private fun virtualFor(vp: com.fa26ai71.adas.marking.VpPoint, w: Int, h: Int): com.fa26ai71.adas.marking.VirtualLane {
+        val cal = calibration?.scaledTo(w, h)
+        if (cal != null) return com.fa26ai71.adas.marking.VirtualLane.fromCalibration(vp, cal.xLeft, cal.xRight, w, h)
+        return com.fa26ai71.adas.marking.VirtualLane.fromGeometry(
             vp, w, h, camH = leadCamH.toFloat(), fy = RangeSizePrior.fyForFrameWidth(w, fyOverride).toFloat(),
         )
-        return lanePlausibility.apply(lanes, vp, virtual, lastLeadBox).lanes
     }
 
     /** Lane model + marking (every 3rd lane result) on [bitmap]; returns lanes, lane ms, marking ms. */
@@ -867,6 +1015,8 @@ class AdasPipeline(
         latestDetBoxes = emptyList()
         vpEstimator = null
         lastLeadBox = null
+        lastEgoPlausible = null
+        virtualFallback.reset()
         studentLaneSmoother.reset()
         studentLaneSmootherV3.reset()
         hudInterp.reset()

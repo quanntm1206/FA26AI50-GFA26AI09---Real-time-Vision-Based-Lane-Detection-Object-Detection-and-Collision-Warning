@@ -1063,3 +1063,240 @@ def test_cli_simulate_vp_with_vp_params_prints_one_json_line(tmp_path, capsys):
         lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", "VP", "--vp-params", "45,5", "--out", str(tmp_path / "o2")])
     with pytest.raises(SystemExit):
         lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", "v2", "--vp-params", "45,5,0.8,3", "--out", str(tmp_path / "o3")])
+
+
+# ---- amendment 6: VL variant (VP + the virtual-lane display fallback), VirtualFallbackMirror, --vl-cal
+
+
+def _fb():
+    return lr.VirtualFallbackMirror()
+
+
+def _showing_fb():
+    f = _fb()
+    f.update(100, False)
+    f.update(401, False)
+    assert f.shown
+    return f
+
+
+def test_virtual_fallback_constants_and_loss_threshold():
+    f = _fb()
+    assert (f.lost_ms, f.back_ms, f.fade_ms) == (300, 200, 300)
+    assert f.update(100, False) == 0.0
+    assert f.update(250, False) == 0.0
+    assert f.update(400, False) == 0.0 and not f.shown          # exactly 300 ms: not yet
+    assert f.update(401, False) == 1.0 and f.shown               # 301 ms
+    assert f.update(900, False) == 1.0
+    ok = _fb()
+    assert all(ok.update(t, True) == 0.0 for t in range(0, 5000, 33)) and not ok.shown
+
+
+def test_virtual_fallback_short_loss_is_forgotten():
+    f = _fb()
+    f.update(0, False)
+    assert f.update(250, False) == 0.0
+    assert f.update(260, True) == 0.0
+    f.update(300, False)
+    assert f.update(600, False) == 0.0
+    assert f.update(601, False) == 1.0
+
+
+def test_virtual_fallback_fades_over_300_ms_after_200_ms_back():
+    f = _showing_fb()
+    assert f.update(1000, True) == 1.0
+    assert f.update(1199, True) == 1.0
+    assert f.update(1200, True) == 1.0                           # the fade starts at alpha 1
+    assert f.update(1350, True) == pytest.approx(0.5)
+    assert f.update(1400, True) == pytest.approx(1.0 / 3.0)
+    assert f.shown
+    assert f.update(1500, True) == 0.0 and not f.shown
+    assert f.update(1600, True) == 0.0
+
+
+def test_virtual_fallback_losses_during_the_wait_and_the_fade():
+    f = _showing_fb()
+    f.update(1000, True)
+    f.update(1150, True)
+    assert f.update(1160, False) == 1.0                          # the 150 ms are void
+    f.update(1170, True)
+    assert f.update(1369, True) == 1.0
+    assert f.update(1370, True) == 1.0
+    assert f.update(1520, True) == pytest.approx(0.5)
+    g = _showing_fb()
+    g.update(1000, True)
+    g.update(1200, True)
+    assert g.update(1350, True) == pytest.approx(0.5)
+    assert g.update(1360, False) == 1.0                          # lost during the fade: snaps back to full
+    g.update(1400, True)
+    assert g.update(1599, True) == 1.0
+    assert g.update(1600, True) == 1.0
+    assert g.update(1900, True) == 0.0
+
+
+def test_virtual_fallback_after_the_fade_a_new_loss_needs_300_ms_again_and_reset():
+    f = _showing_fb()
+    f.update(1000, True)
+    f.update(1200, True)
+    assert f.update(1500, True) == 0.0
+    assert f.update(1600, False) == 0.0
+    assert f.update(1900, False) == 0.0
+    assert f.update(1901, False) == 1.0
+    f.reset()
+    assert not f.shown and f.update(5000, True) == 0.0
+    with pytest.raises(ValueError):
+        lr.VirtualFallbackMirror(fade_ms=0)
+
+
+def test_vl_variant_is_registered_and_inherits_the_vp_filter():
+    assert "VL" in lr.VARIANTS and lr.VARIANTS["VL"].vp_filter is True and lr.VARIANTS["VL"].virtual_fallback is True
+    assert not getattr(lr.VARIANTS["VP"], "virtual_fallback", False)
+    assert issubclass(lr.VARIANTS["VL"], lr.VARIANTS["VP"])
+
+
+VL_CAL = {"vp_x": 500.0, "vp_y": 240.0, "x_left": 300.0, "x_right": 700.0, "image_w": 1000, "image_h": 720, "created": 1700000000000}
+
+
+def test_parse_vl_cal_json_text_file_and_errors(tmp_path):
+    got = lr.parse_vl_cal(json.dumps(VL_CAL))
+    assert got["x_left"] == 300.0 and got["image_w"] == 1000 and got["image_h"] == 720 and got["created"] == 1700000000000
+    f = tmp_path / "cal.json"
+    f.write_text(json.dumps(VL_CAL), encoding="utf-8")
+    assert lr.parse_vl_cal(str(f)) == got
+    assert lr.parse_vl_cal(json.dumps({k: v for k, v in VL_CAL.items() if k != "created"}))["created"] is None
+    bad = [
+        "not json {", str(tmp_path / "missing.json"), "{]", "[1, 2]",
+        json.dumps({k: v for k, v in VL_CAL.items() if k != "x_right"}),
+        json.dumps({**VL_CAL, "x_left": 700.0}),                    # x_left must be left of x_right
+        json.dumps({**VL_CAL, "vp_y": 720.0}),                      # the VP row must be above the bottom row
+        json.dumps({**VL_CAL, "image_w": 1000.5}),
+        json.dumps({**VL_CAL, "image_h": 0}),
+        json.dumps({**VL_CAL, "vp_x": "a"}),
+    ]
+    for b in bad:
+        with pytest.raises(SystemExit):
+            lr.parse_vl_cal(b)
+
+
+def test_scale_calibration_scales_x_with_w_and_y_with_h():
+    c = lr.parse_vl_cal(json.dumps(VL_CAL))
+    assert lr.scale_calibration(c, 1000, 720) is c
+    s = lr.scale_calibration(c, 500, 360)
+    assert (s["vp_x"], s["vp_y"], s["x_left"], s["x_right"], s["image_w"], s["image_h"]) == (250.0, 120.0, 150.0, 350.0, 500, 360)
+
+
+def _vl_run(tmp_path, present, step=100, name="vl", frame_step=50):
+    """One lane result every `step` ms: the three VP lanes where present[k], none where not; frames every `frame_step` ms to one step past the last result."""
+    t_res = [step * k for k in range(len(present))]
+    frames = list(range(0, t_res[-1] + step + 1, frame_step))
+    rows, raw_items = [], {}
+    for t, ok in zip(t_res, present):
+        lanes = _vp_lanes() if ok else []
+        rows.append((t, "|".join(_lane_str(ln) for ln in lanes)))
+        raw_items[str(t)] = {"img_w": W, "img_h": H, "lanes": lr.encode_raw(lanes)}
+    run = _write_run(tmp_path / name, rows, frames)
+    raw = tmp_path / f"{name}_raw.json"
+    raw.write_text(json.dumps({"params": {}, "items": raw_items}), encoding="utf-8")
+    return run, raw, frames
+
+
+def _hud(sim: Path):
+    return [json.loads(line) for line in (sim / "hud_lanes.jsonl").read_text().splitlines()]
+
+
+# results 0..7 and 18..22 have the ego lanes, 8..17 (t = 800 .. 1700 ms) have none
+VL_PRESENT = [True] * 8 + [False] * 10 + [True] * 5
+
+
+def test_vl_variant_draws_the_virtual_lines_on_the_fallback_frames_only(tmp_path):
+    run, raw, frames = _vl_run(tmp_path, VL_PRESENT)
+    s = lr.simulate(raw, run, "VL", tmp_path / "vl", window_min=(0.0, 0.05))
+    assert s["variant"] == "VL" and s["vl_onsets"] == 1
+    hud = _hud(tmp_path / "vl")
+    assert [h["video_ms"] for h in hud] == frames
+    virtual = [h for h in hud if h["virtual"]]
+    # no ego pair from t = 800: loss > 300 ms first at the 1150 ms frame; back from t = 1800, fade 2000 .. 2300 (alpha 1 -> 0)
+    assert [h["video_ms"] for h in virtual] == list(range(1150, 2251, 50)) and s["vl_frames_virtual"] == 23
+    assert all(not h["virtual"] and "alpha" not in h for h in hud if h["video_ms"] < 1150 or h["video_ms"] > 2250)
+    first = next(h for h in virtual if h["video_ms"] == 1150)
+    left, right = g3.parse_lanes(first["lanes"])
+    assert first["alpha"] == 1.0 and first["vp"] == pytest.approx([VP_VX, VP_VY], abs=1e-3) and first["horizon_y"] == pytest.approx(VP_VY, abs=1e-3)
+    # car-width corridor: half width 0.9 * (720 - 240) / 1.5 = 288 px at the bottom row, x = 500 -+ 288, straight up to the VP
+    assert left[0, 1] == pytest.approx(720.0) and left[0, 0] == pytest.approx(212.0, abs=0.1) and right[0, 0] == pytest.approx(788.0, abs=0.1)
+    assert left[-1, 1] == pytest.approx(VP_VY + 0.08 * H, abs=0.1)                  # the lines end 8 % of the height below the horizon
+    assert float(left[:, 0].max()) < VP_VX < float(right[:, 0].min())
+    assert {h["video_ms"]: h["alpha"] for h in virtual}[2000] == 1.0
+    assert {h["video_ms"]: h["alpha"] for h in virtual}[2050] == pytest.approx(1 - 50 / 300, abs=1e-3)
+    assert not hud[0]["virtual"] and not hud[-1]["virtual"]               # the first frames and the last one (2300: fade over) are real
+
+
+def test_vl_is_vp_for_the_decisions_and_the_metrics_and_writes_the_vl_block(tmp_path):
+    run, raw, _ = _vl_run(tmp_path, VL_PRESENT)
+    lr.simulate(raw, run, "VP", tmp_path / "vp", window_min=(0.0, 0.05))
+    lr.simulate(raw, run, "VL", tmp_path / "vl", window_min=(0.0, 0.05))
+    a = json.loads((tmp_path / "vp" / "offline_run.json").read_text())["items"]
+    b = json.loads((tmp_path / "vl" / "offline_run.json").read_text())["items"]
+    assert a == b
+    mp = json.loads((tmp_path / "vp" / "metrics.json").read_text())
+    mv = json.loads((tmp_path / "vl" / "metrics.json").read_text())
+    for k in ("J1", "J2", "J3", "J3_decision", "O_over", "far_len", "vp"):
+        assert mv[k] == mp[k], k
+    vl = mv["vl"]
+    assert vl["frames"] == len(_hud(tmp_path / "vl")) and vl["frames_virtual"] == 23 and vl["onsets"] == 1
+    assert vl["share_virtual"] == pytest.approx(23 / vl["frames"])
+    assert vl["results"] == len(VL_PRESENT) and vl["results_ego_plausible"] == 13 and vl["calibration"] == "geometry"
+    assert (vl["params"]["lost_ms"], vl["params"]["back_ms"], vl["params"]["fade_ms"]) == (300, 200, 300)
+    assert mv["params"]["variant"] == "VL" and mv["params"]["virtual_fallback"] is True and mv["params"]["vl_cal"] == "geometry"
+    assert "vl" not in mp and mp["params"]["virtual_fallback"] is False
+    # the other variants keep the two-key hud record
+    assert all(set(h) == {"video_ms", "lanes"} for h in _hud(tmp_path / "vp"))
+
+
+def test_vl_without_any_loss_never_draws_the_corridor(tmp_path):
+    run, raw, _ = _vl_run(tmp_path, [True] * 12, name="steady")
+    s = lr.simulate(raw, run, "VL", tmp_path / "o", window_min=(0.0, 0.03))
+    assert s["vl_frames_virtual"] == 0 and s["vl_onsets"] == 0
+    assert all(not h["virtual"] for h in _hud(tmp_path / "o"))
+    # before the first lane result nothing is evaluated: no corridor at the first frames either
+    run2, raw2, _ = _vl_run(tmp_path, [False] * 12, name="blank")
+    s2 = lr.simulate(raw2, run2, "VL", tmp_path / "o2", window_min=(0.0, 0.03))
+    assert s2["vl_frames_virtual"] > 0                          # no ego pair at all: the corridor comes after > 300 ms
+    first = next(h for h in _hud(tmp_path / "o2") if h["virtual"])
+    assert first["video_ms"] == 350                             # result 0 at t = 0 has no ego pair: lost from 0, shown at the first frame > 300 ms
+    assert first["vp"] == pytest.approx([W / 2.0, 0.45 * H])    # no VP accepted: the fallback horizon
+
+
+def test_vl_cal_fixes_the_vp_and_draws_the_calibrated_corridor(tmp_path):
+    run, raw, _ = _vl_run(tmp_path, VL_PRESENT)
+    s = lr.simulate(raw, run, "VL", tmp_path / "cal", window_min=(0.0, 0.05), vl_cal=lr.parse_vl_cal(json.dumps(VL_CAL)))
+    assert s["vl_onsets"] == 1
+    m = json.loads((tmp_path / "cal" / "metrics.json").read_text())
+    assert m["vp"]["established_at_result"] == 0                # the calibrated VP makes the estimate established from the first result
+    assert m["vl"]["calibration"]["x_left"] == 300.0 and m["params"]["vl_cal"]["x_right"] == 700.0
+    first = next(h for h in _hud(tmp_path / "cal") if h["virtual"])
+    left, right = g3.parse_lanes(first["lanes"])
+    assert left[0, 0] == pytest.approx(300.0, abs=0.1) and right[0, 0] == pytest.approx(700.0, abs=0.1) and left[0, 1] == pytest.approx(720.0)
+    assert first["vp"] == pytest.approx([500.0, 240.0])
+    # a calibration made on another image size is scaled to the image of the run (here half the size: x * 2, y * 2)
+    half = {**VL_CAL, "vp_x": 250.0, "vp_y": 120.0, "x_left": 150.0, "x_right": 350.0, "image_w": 500, "image_h": 360}
+    lr.simulate(raw, run, "VL", tmp_path / "cal2", window_min=(0.0, 0.05), vl_cal=lr.parse_vl_cal(json.dumps(half)))
+    first2 = next(h for h in _hud(tmp_path / "cal2") if h["virtual"])
+    l2, r2 = g3.parse_lanes(first2["lanes"])
+    assert l2[0, 0] == pytest.approx(300.0, abs=0.1) and r2[0, 0] == pytest.approx(700.0, abs=0.1) and first2["vp"] == pytest.approx([500.0, 240.0])
+
+
+def test_vl_cal_is_refused_by_the_other_variants_and_the_cli_takes_it(tmp_path, capsys):
+    run, raw, _ = _vl_run(tmp_path, VL_PRESENT)
+    with pytest.raises(SystemExit):
+        lr.simulate(raw, run, "v2", tmp_path / "bad", vl_cal=lr.parse_vl_cal(json.dumps(VL_CAL)))
+    assert lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", "VL", "--vl-cal", json.dumps(VL_CAL),
+                    "--out", str(tmp_path / "o"), "--j3-from-min", "0", "--j3-to-min", "0.05"]) == 0
+    line = capsys.readouterr().out.strip().splitlines()
+    assert len(line) == 1 and json.loads(line[0])["variant"] == "VL" and json.loads(line[0])["vl_onsets"] == 1
+    assert lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", "VL", "--vp-params", "60,6,0.9,2.6",
+                    "--out", str(tmp_path / "o2"), "--j3-from-min", "0", "--j3-to-min", "0.05"]) == 0
+    capsys.readouterr()
+    with pytest.raises(SystemExit):
+        lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", "v2", "--vl-cal", json.dumps(VL_CAL), "--out", str(tmp_path / "o3")])
+    with pytest.raises(SystemExit):
+        lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", "VL", "--vl-cal", "{}", "--out", str(tmp_path / "o4")])

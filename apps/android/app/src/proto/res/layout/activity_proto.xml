@@ -86,6 +86,13 @@
                 android:layout_marginBottom="24dp" />
 
             <Button
+                android:id="@+id/btn_setup_lane"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="@string/setup_lane_virtual"
+                android:layout_marginBottom="12dp" />
+
+            <Button
                 android:id="@+id/btn_settings"
                 android:layout_width="320dp"
                 android:layout_height="wrap_content"
