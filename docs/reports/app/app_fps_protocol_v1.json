@@ -560,5 +560,30 @@
    "phone": "F19 = F17 + ttc_gate on40 + lead_debounce on27 (lane_every_max unchanged from F17) vs F17, 3 rounds on battery (needs the phone charged): amendment_5 phone gates (FW <= F17 and labelled false <= 2 / 10 min, B2 <= 0.5 x F17, L3, warn_rate)",
    "never_relaxed": true
   }
+ },
+ "amendment_6": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any amendment 6 result. Prompted by the user's A/B video review (2026-11-20): adjacent lanes jagged, lane drawn over the vehicle ahead, lanes jumping on roads without markings (PC CLRNet draws nothing there), KITTI 0007 old app warns while the new one does not.",
+  "baseline": "F17 (app default, b1a4c06)",
+  "candidates": {
+   "VP": "vanishing point / horizon estimator (running median of the ego-pair intersection of lines fitted to the lower 40 % of each lane, accepted inside 0.3-0.6 H; fallback y_horizon 0.45, cx = W/2) + lane plausibility filter (extra lane_vp): drop a lane whose lower-part line passes > tolVP px from the VP at the horizon row, an ego pair whose width at y_ref is < 0.9 or > 2.6 x the virtual width, a lane with quadratic residual RMS > tolJ px; truncate lanes at the bottom edge of the lead box",
+   "VL": "VP + display fallback (extra lane_virtual): when no plausible ego pair for > 300 ms draw the virtual corridor (lines from the VP through the calibrated bottom points; without calibration from GeoCorridor geometry with car width 1.8 m (user assumption) and camH 1.5 m) and the horizon line; display only",
+   "CAL": "setup screen: auto VP while driving straight, left wheel on the left marking 3 s, right wheel on the right marking 3 s; stored values used by VP / VL"
+  },
+  "design": "tolVP, tolJ and any other threshold are chosen on minutes 0-5 of the clip only; scoring on minutes 5-15",
+  "metrics": {
+   "G3": "score_g3_frame.py",
+   "G4": "amendment_5",
+   "NL": "share of lane-result frames where CLRNet has no ego pair but the app draws one",
+   "JA": "p90 over drawn lanes of the RMS residual of a quadratic fit x(y), px",
+   "OV": "share of drawn ego-lane points above the bottom edge of the lead box (lane over the vehicle ahead)"
+  },
+  "gates": {
+   "offline": "VP and VL vs F17 replay: G3 >= F17 - 0.03; NL <= 0.5 x F17; JA p90 <= 0.7 x F17; OV <= 0.2 x F17",
+   "phone": "F20 = F17 + the offline winner vs F17, 3 rounds on battery: warn_rate >= 10 or >= the F17 level of the same campaign, L3 pass, offline metrics recomputed on the phone runs hold",
+   "display": "default change needs the user's approval of the A/B video",
+   "never_relaxed": true
+  },
+  "diagnosis": "KITTI 0007 missed warning: compare old R0 and F17 phone runs frame by frame at the old warning onsets (detector, lead, ttc, level); report only"
  }
 }
