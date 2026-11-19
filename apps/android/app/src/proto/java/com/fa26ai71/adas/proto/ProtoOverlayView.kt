@@ -20,6 +20,7 @@ data class EgoMarkStyle(
 )
 
 data class OverlayState(
+    /** Lanes to draw: last result / HUD lanes, or with lane_hud_smooth=on (amendment 5, HS) the smoothed HUD lanes; [egoMarks] hold the same point lists, so those lanes are drawn once, styled. */
     val lanes: List<List<Pair<Float, Float>>> = emptyList(),
     val tracks: List<Track> = emptyList(),
     val leadId: Int? = null,

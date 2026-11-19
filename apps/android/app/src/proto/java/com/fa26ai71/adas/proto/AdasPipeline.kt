@@ -54,6 +54,11 @@ data class PipelineOutput(
     /** Track ids with an active cut-in warning (amendment 5, CI; cutin=on, else empty) and the warnings that started on this frame. */
     val cutIns: List<Int> = emptyList(),
     val cutInEvents: List<CutInEvent> = emptyList(),
+    /**
+     * Lanes the HUD draws with lane_hud_smooth=on (amendment 5, HS): [hudLanes] through LaneHudSmoother; empty while it is off. Display
+     * only: [lanes], [hudLanes], [decisionLanes] and everything derived from them are the unsmoothed ones.
+     */
+    val hudSmoothLanes: List<List<Pair<Float, Float>>> = emptyList(),
 )
 
 /**
@@ -172,6 +177,9 @@ class AdasPipeline(
     @Volatile private var laneOcclusionOn = false
     @Volatile private var latestDetBoxes: List<com.fa26ai71.adas.marking.OcclusionBox> = emptyList()
     private val hudInterp = com.fa26ai71.adas.marking.LaneInterpolator()
+    /** amendment 5 (HS): lane_hud_smooth=on draws the HUD lanes through [hudSmoother] (display only); unused while off */
+    @Volatile private var laneHudSmoothOn = false
+    private val hudSmoother = com.fa26ai71.adas.marking.LaneHudSmoother()
     private var laneProduceCount = 0L
     private var lastMarking: MarkingFrame? = null
     private var lastMarkMs = 0.0
@@ -249,6 +257,19 @@ class AdasPipeline(
     fun setCutIn(on: Boolean) {
         cutInOn = on
         cutInDetector.reset()
+    }
+    /**
+     * lane_window [window] 1 | 2 | 3 (amendment 5, SD): cells each side of the argmax in the decoder's softmax-weighted mean. The lane
+     * runtimes call UfldV2Decoder.decode without a window, so this sets the decoder's process-wide default; 1 = the code before SD.
+     */
+    fun setLaneWindow(window: Int) {
+        require(window in 1..3) { "lane_window $window" }
+        com.fa26ai71.adas.marking.UfldV2Decoder.defaultWindow = window
+    }
+    /** lane_hud_smooth [on] (amendment 5, HS): display-only smoothing of the drawn lanes ([PipelineOutput.hudSmoothLanes]); off = unchanged. */
+    fun setLaneHudSmooth(on: Boolean) {
+        laneHudSmoothOn = on
+        hudSmoother.reset()
     }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
@@ -438,6 +459,13 @@ class AdasPipeline(
         }
         // amendment 4 (L3): HUD lanes at this frame time; lane_source=hud makes lead / ego / lane events use them (default: last result)
         val hud = if (laneSmoothV2) hudInterp.at(tMs) else lanes
+        // amendment 5 (HS): what the HUD draws; the decisions below keep using [hud] / [lanes]
+        val hudSmooth: List<List<Pair<Float, Float>>> = if (laneHudSmoothOn) {
+            val hc = CropSpec(bitmap.width, bitmap.height, cropTopFraction)
+            hudSmoother.smooth(hud, tMs, bitmap.width.toFloat(), hc.top.toFloat(), (hc.bottom - hc.top).toFloat())
+        } else {
+            emptyList()
+        }
         val decisionLanes = LaneSource.decisionLanes(laneSourceMode, lanes, hud)
         // async lane events come from the lane thread's snapshot (once per result); with lane_source=hud they are computed here per
         // frame from the HUD lanes, and produceLane leaves the engine alone
@@ -628,6 +656,7 @@ class AdasPipeline(
             decisionLanes = decisionLanes,
             cutIns = cutIns,
             cutInEvents = cutInEvents,
+            hudSmoothLanes = hudSmooth,
         )
     }
 
@@ -766,6 +795,7 @@ class AdasPipeline(
         studentLaneSmoother.reset()
         studentLaneSmootherV3.reset()
         hudInterp.reset()
+        hudSmoother.reset()
         simActive = false
         simSpeedMps = null
         vtVoter?.reset()

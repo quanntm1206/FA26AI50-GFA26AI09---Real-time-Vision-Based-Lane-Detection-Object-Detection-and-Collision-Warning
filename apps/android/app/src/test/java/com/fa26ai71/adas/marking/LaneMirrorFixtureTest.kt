@@ -9,7 +9,7 @@ import org.junit.Test
 /**
  * Shared fixtures of the Python mirrors (scripts/phone/lane_mirror.py, checked by tests/phone/test_lane_mirror.py) against the
  * Kotlin classes UfldV2Decoder, LaneSmoother and LaneInterpolator, and (amendment 4) LaneCurve and LaneSmootherV3, and (amendment 4b)
- * LaneRowFilter and LaneOcclusion: same input, same output
+ * LaneRowFilter and LaneOcclusion, and (amendment 5) the decoder window and LaneHudSmoother: same input, same output
  * within the fixture tolerance (0.5 px).
  * Fixture file: src/test/resources/lane_mirror_fixtures_v1.json (format described in its "note").
  */
@@ -62,7 +62,9 @@ class LaneMirrorFixtureTest {
                 logits[at] = e.getDouble(2).toFloat()
                 logits[at + 1] = e.getDouble(3).toFloat()
             }
-            val out = UfldV2Decoder.decode(logits, lanes = lanes, rows = rows, grid = grid, minPoints = case.getInt("min_points"))
+            val out = UfldV2Decoder.decode(
+                logits, lanes = lanes, rows = rows, grid = grid, minPoints = case.getInt("min_points"), window = case.optInt("window", 1),
+            )
             assertLanes(name, case.getJSONArray("expected"), out.map { ln -> ln.map { (x, y) -> x.toFloat() to y.toFloat() } })
         }
     }
@@ -181,6 +183,44 @@ class LaneMirrorFixtureTest {
         val c = o.getJSONArray("c")
         val y = o.getJSONArray("y")
         return LaneCurve(c.getDouble(0), c.getDouble(1), c.getDouble(2), y.getDouble(0), y.getDouble(1))
+    }
+
+    @Test
+    fun decoderFixturesIncludeTheWindowCases() {
+        val cases = fx.getJSONArray("decoder")
+        val windows = (0 until cases.length()).map { cases.getJSONObject(it).optInt("window", 1) }.toSet()
+        assertEquals(setOf(1, 2, 3), windows)
+    }
+
+    @Test
+    fun hudSmootherMatchesFixtures() {
+        val cases = fx.getJSONArray("hud_smoother")
+        assertTrue(cases.length() >= 6)
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val name = case.getString("name")
+            val p = case.getJSONObject("params")
+            val s = LaneHudSmoother(
+                minCutoffHz = p.getDouble("min_cutoff_hz"),
+                beta = p.getDouble("beta"),
+                dCutoffHz = p.getDouble("d_cutoff_hz"),
+                resetPx = p.getDouble("reset_px"),
+                dropMs = p.getLong("drop_ms"),
+                yRefFrac = p.getDouble("y_ref_frac"),
+            )
+            val ctx = case.getJSONObject("context")
+            val steps = case.getJSONArray("steps")
+            val expected = case.getJSONArray("expected")
+            assertEquals("$name: steps vs expected", steps.length(), expected.length())
+            for (i in 0 until steps.length()) {
+                val st = steps.getJSONObject(i)
+                val out = s.smooth(
+                    lanes(st.getJSONArray("lanes")), st.getLong("t_ms"), ctx.getDouble("image_w").toFloat(),
+                    ctx.getDouble("crop_top").toFloat(), ctx.getDouble("crop_h").toFloat(),
+                )
+                assertLanes("$name step $i", expected.getJSONArray(i), out)
+            }
+        }
     }
 
     @Test

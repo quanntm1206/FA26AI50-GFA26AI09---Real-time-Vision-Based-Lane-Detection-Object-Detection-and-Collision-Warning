@@ -691,3 +691,198 @@ def test_every_variant_writes_o_over_and_far_len(tmp_path, variant):
     assert set(m["O_over"]) == {"share", "inside", "points", "frames", "frames_with_boxes"} and m["O_over"]["frames"] == 11
     assert m["O_over"]["share"] is not None and m["far_len"]["n"] > 0 and m["far_len"]["median"] > 0
     assert m["params"]["o_over"]["step_px"] == 10.0 and m["params"]["far_len_rows"] == 1080.0
+
+
+# ---- amendment 5: SD2 / SD3 (wider decoder window, replayed from stored logits) and HS (HUD lane smoothing)
+
+import base64  # noqa: E402
+
+
+def _sd_logits():
+    """Flat student logits (4 lanes x 72 rows x grid 100): lane 1 present on rows 0..11 with a skewed peak at cell 40, all else absent."""
+    loc = np.full((4, 72, 100), -30.0, dtype=np.float32)
+    ex = np.zeros((4, 72, 2), dtype=np.float32)
+    ex[..., 0], ex[..., 1] = 5.0, -5.0
+    prof = {38: np.log(0.25), 39: np.log(0.5), 40: 0.0, 41: np.log(1 / 3), 42: np.log(0.1)}
+    for r in range(12):
+        for c, v in prof.items():
+            loc[1, r, c] = v
+        ex[1, r] = (-5.0, 5.0)
+    return np.concatenate([loc.reshape(-1), ex.reshape(-1)])
+
+
+def _mean_cell(window):
+    prof = {38: 0.25, 39: 0.5, 40: 1.0, 41: 1 / 3, 42: 0.1}
+    cells = [c for c in prof if abs(c - 40) <= window]
+    return sum(c * prof[c] for c in cells) / sum(prof[c] for c in cells)
+
+
+def _x_bitmap(mean_cell):
+    """Bitmap x of a decoded cell: CULane x = cell * 1639 / 99, scaled to the W-wide bitmap."""
+    return mean_cell * 1639.0 / 99 * W / 1640.0
+
+
+def _sd_run(tmp_path, with_logits=True, t_res=(0, 100, 200)):
+    outputs = {"logits": _sd_logits()[None]}
+    bitmap = LM.map_to_bitmap(LM.decode_ufldv2(outputs, 100), 0, TOP, W, CH)
+    win = lr.compact_logits(outputs, 100)
+    items = {str(t): {"img_w": W, "img_h": H, "lanes": lr.encode_raw(bitmap), **({"logits_win": win} if with_logits else {})} for t in t_res}
+    run = _write_run(tmp_path / "run", [(t, _lane_str(bitmap[0])) for t in t_res], list(range(0, 251, 50)))
+    raw = tmp_path / "raw.json"
+    raw.write_text(json.dumps({"params": {}, "items": items}), encoding="utf-8")
+    return run, raw
+
+
+def test_amendment_5_variants_are_registered_with_their_settings():
+    assert {"SD2", "SD3", "HS"} <= set(lr.VARIANTS)
+    assert (lr.VARIANTS["SD2"].decode_window, lr.VARIANTS["SD3"].decode_window) == (2, 3)
+    assert lr.VARIANTS["v2"].decode_window == 1 and lr.VARIANTS["v2"].hud_smooth is False
+    assert lr.VARIANTS["HS"].hud_smooth is True and lr.VARIANTS["HS"].decode_window == 1
+    assert all(lr.VARIANTS[v].decision_source == "last" for v in ("SD2", "SD3", "HS"))
+    p = lr.build_parser()
+    assert p.parse_args(["simulate", "--raw", "r", "--run", "d", "--variant", "SD3", "--out", "o"]).variant == "SD3"
+    assert p.parse_args(["simulate", "--raw", "r", "--run", "d", "--variant", "HS", "--out", "o"]).variant == "HS"
+    base = ["infer", "--run", "r", "--clip", "c", "--onnx", "o", "--out", "x"]
+    assert p.parse_args(base).logits_run is False and p.parse_args(base + ["--logits-run"]).logits_run is True
+
+
+def test_compact_logits_round_trip_decodes_like_the_full_logits_for_windows_1_to_3():
+    rng = np.random.default_rng(7)
+    loc = (rng.normal(size=(4, 72, 100)) * 3.0).astype(np.float32)
+    ex = rng.normal(size=(4, 72, 2)).astype(np.float32)
+    outputs = {"logits": np.concatenate([loc.reshape(-1), ex.reshape(-1)])[None]}
+    win = lr.compact_logits(outputs, 100)
+    assert win["half"] == 3 and len(win["present"]) == 4 * 72 and isinstance(win["vals"], str)
+    back = lr.expand_logits(win)
+    assert back.dtype == np.float32 and back.size == 4 * 72 * 102
+    for w in (1, 2, 3):
+        assert LM.decode_ufldv2({"logits": back}, 100, window=w) == LM.decode_ufldv2(outputs, 100, window=w)
+
+
+def test_compact_logits_at_the_grid_edges_and_absent_rows():
+    loc = np.full((4, 72, 100), -30.0, dtype=np.float32)
+    ex = np.zeros((4, 72, 2), dtype=np.float32)
+    ex[..., 0], ex[..., 1] = 5.0, -5.0
+    for r, c in ((0, 0), (1, 99), (2, 1)):
+        loc[0, r, c] = 0.0
+        loc[0, r, min(c + 1, 99)] = -0.5
+        ex[0, r] = (-5.0, 5.0)
+    loc[3, 5, 50] = 7.0                                                     # an absent row never reaches the decoder
+    outputs = {"logits": np.concatenate([loc.reshape(-1), ex.reshape(-1)])[None]}
+    back = lr.expand_logits(lr.compact_logits(outputs, 100))
+    for w in (1, 2, 3):
+        assert LM.decode_ufldv2({"logits": back}, 100, window=w) == LM.decode_ufldv2(outputs, 100, window=w)
+
+
+def test_decode_item_windows_missing_logits_and_full_logits_item():
+    outputs = {"logits": _sd_logits()[None]}
+    item = {"logits_win": lr.compact_logits(outputs, 100)}
+    ref = {w: LM.map_to_bitmap(LM.decode_ufldv2(outputs, 100, window=w), 0, TOP, W, CH) for w in (1, 2, 3)}
+    for w in (1, 2, 3):
+        assert lr.decode_item(item, w, W, H, CTF) == ref[w]
+    assert ref[1][0][0][0] > ref[2][0][0][0]                                # the wider window moves this skewed row
+    assert lr.decode_item({"lanes": ""}, 2, W, H, CTF) is None             # decoded points only
+    with pytest.raises(SystemExit):
+        lr.decode_item(item, 4, W, H, CTF)                                  # wider than the stored cells
+    full = {"logits_b64": base64.b64encode(_sd_logits().astype("<f4").tobytes()).decode("ascii")}
+    assert lr.decode_item(full, 3, W, H, CTF) == ref[3]
+
+
+def test_infer_frame_ex_returns_outputs_grid_and_decodes_with_the_window():
+    pytest.importorskip("cv2")
+    flat = _sd_logits()[None]
+    img = np.zeros((H, W, 3), dtype=np.uint8)
+    lanes1, outputs, g = lr.infer_frame_ex(lambda x: {"output": flat}, img, CTF)
+    assert g == 100 and outputs["output"] is flat
+    lanes2, _, _ = lr.infer_frame_ex(lambda x: {"output": flat}, img, CTF, window=2)
+    assert lanes1[0][0][0] == pytest.approx(_x_bitmap(_mean_cell(1)), abs=0.01)
+    assert lanes2[0][0][0] == pytest.approx(_x_bitmap(_mean_cell(2)), abs=0.01)
+    assert lr.infer_frame(lambda x: {"output": flat}, img, CTF) == lanes1
+
+
+@pytest.mark.parametrize("variant,window", [("SD2", 2), ("SD3", 3)])
+def test_sd_variants_decode_the_stored_logits_with_the_wider_window(tmp_path, variant, window):
+    run, raw = _sd_run(tmp_path)
+    lr.simulate(raw, run, "v2", tmp_path / "v2", window_min=WIN)
+    s = lr.simulate(raw, run, variant, tmp_path / "sd", window_min=WIN)
+    assert s["variant"] == variant and s["sd_replayable"] is True
+    x_v2 = [g3.parse_lanes(it["lanes"])[0][0, 0] for it in json.loads((tmp_path / "v2" / "offline_run.json").read_text())["items"]]
+    x_sd = [g3.parse_lanes(it["lanes"])[0][0, 0] for it in json.loads((tmp_path / "sd" / "offline_run.json").read_text())["items"]]
+    assert x_v2 == pytest.approx([_x_bitmap(_mean_cell(1))] * 3, abs=0.3)
+    assert x_sd == pytest.approx([_x_bitmap(_mean_cell(window))] * 3, abs=0.3)
+    assert x_v2[0] - x_sd[0] > 0.8                                          # the skewed row moves by ~1.2 px
+    m = json.loads((tmp_path / "sd" / "metrics.json").read_text())
+    assert m["params"]["decode_window"] == window and m["params"]["hud_smooth"] is False
+    assert m["sd"]["replayable"] is True and m["sd"]["results_with_logits"] == 3 and m["sd"]["results_without_logits"] == 0
+    assert "sd" not in json.loads((tmp_path / "v2" / "metrics.json").read_text())
+    assert json.loads((tmp_path / "v2" / "metrics.json").read_text())["params"]["decode_window"] == 1
+
+
+def test_sd_on_a_raw_json_with_decoded_points_only_says_so_and_keeps_window_1(tmp_path):
+    run, raw = _sd_run(tmp_path, with_logits=False)
+    lr.simulate(raw, run, "v2", tmp_path / "v2", window_min=WIN)
+    s = lr.simulate(raw, run, "SD2", tmp_path / "sd", window_min=WIN)
+    assert s["sd_replayable"] is False
+    m = json.loads((tmp_path / "sd" / "metrics.json").read_text())
+    assert m["sd"]["replayable"] is False and m["sd"]["results_with_logits"] == 0 and m["sd"]["results_without_logits"] == 3
+    assert "cannot be replayed" in m["sd"]["note"] and "--logits-run" in m["sd"]["note"]
+    assert (json.loads((tmp_path / "v2" / "offline_run.json").read_text())["items"]
+            == json.loads((tmp_path / "sd" / "offline_run.json").read_text())["items"])
+
+
+def test_sd_with_logits_on_some_results_only_is_reported_as_partial(tmp_path):
+    run, raw = _sd_run(tmp_path)
+    d = json.loads(raw.read_text())
+    del d["items"]["100"]["logits_win"]
+    raw.write_text(json.dumps(d), encoding="utf-8")
+    lr.simulate(raw, run, "SD2", tmp_path / "sd", window_min=WIN)
+    m = json.loads((tmp_path / "sd" / "metrics.json").read_text())["sd"]
+    assert m["replayable"] is False and (m["results_with_logits"], m["results_without_logits"]) == (2, 1) and "partly" in m["note"]
+
+
+def test_hs_variant_smooths_what_the_hud_draws_with_the_mirror_of_the_kotlin_smoother():
+    crop = lr.Crop(0, TOP, W, CH, W, H)
+    hs, base = lr.VARIANTS["HS"](), lr.VARIANTS["v2"]()
+    assert hs.hud_at(0) == []                                               # nothing before the first result
+    for v in (hs, base):
+        v.on_result([_line(300.0), _line(700.0)], 0, crop)
+        v.on_result([_line(310.0), _line(700.0)], 100, crop)
+    ref = LM.LaneHudSmootherMirror()
+    for t in (120, 150, 180):
+        want = ref.smooth(base.hud_at(t), t, float(W), float(TOP), float(CH))
+        got = hs.hud_at(t)
+        assert got == want
+        assert len(got) == 2 and all(len(ln) == 8 for ln in got)
+        assert all(q[1] < p[1] for ln in got for p, q in zip(ln, ln[1:]))      # near -> far
+
+
+def test_hs_changes_the_hud_only_decisions_and_metrics_of_the_lane_results_stay_v2s(tmp_path):
+    run, raw, frames = _synthetic(tmp_path)
+    lr.simulate(raw, run, "v2", tmp_path / "v2", window_min=WIN)
+    s = lr.simulate(raw, run, "HS", tmp_path / "hs", window_min=WIN)
+    assert s["variant"] == "HS" and "sd_replayable" not in s
+    a = json.loads((tmp_path / "v2" / "offline_run.json").read_text())["items"]
+    b = json.loads((tmp_path / "hs" / "offline_run.json").read_text())["items"]
+    assert a == b                                                           # decision lanes: unchanged
+    m0 = json.loads((tmp_path / "v2" / "metrics.json").read_text())
+    m1 = json.loads((tmp_path / "hs" / "metrics.json").read_text())
+    for k in ("J1", "J2", "J3_decision", "stability", "O_over", "far_len"):
+        assert m1[k] == m0[k], k
+    assert m1["params"]["hud_smooth"] is True and m0["params"]["hud_smooth"] is False and "sd" not in m1
+    h0 = [json.loads(l) for l in (tmp_path / "v2" / "hud_lanes.jsonl").read_text().splitlines()]
+    h1 = [json.loads(l) for l in (tmp_path / "hs" / "hud_lanes.jsonl").read_text().splitlines()]
+    assert [h["video_ms"] for h in h1] == frames == [h["video_ms"] for h in h0]
+    assert h1[0]["lanes"] != ""                                              # frame 0 shows the first result, drawn through 8 levels
+    assert any(a_["lanes"] != b_["lanes"] for a_, b_ in zip(h0, h1))         # the drawn lanes are not v2's
+    for h in h1:
+        for ln in g3.parse_lanes(h["lanes"]):
+            assert len(ln) == 8
+    assert m1["J3"]["n"] > 0
+
+
+def test_cli_simulate_hs_and_sd2_print_one_json_line(tmp_path, capsys):
+    run, raw, _ = _synthetic(tmp_path)
+    for v in ("HS", "SD2"):
+        assert lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", v, "--out", str(tmp_path / v)]) == 0
+        line = capsys.readouterr().out.strip().splitlines()
+        assert len(line) == 1 and json.loads(line[0])["variant"] == v

@@ -1396,7 +1396,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 srcH = bitmap.height,
                 tracks = out.tracks,
                 smoothed = smoothedBoxes,
-                lanes = if (fpsConfig.hudInterpolation) out.hudLanes else out.lanes,
+                lanes = if (fpsConfig.laneHudSmoothOn) out.hudSmoothLanes else if (fpsConfig.hudInterpolation) out.hudLanes else out.lanes,
                 leadId = out.lead?.id,
                 leadHeld = out.leadHeld,
                 state = out.assessment.state,
@@ -1674,10 +1674,14 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val marks = ArrayList<EgoMarkStyle>(2)
         // the ego indices refer to the lanes the lane events were computed from (amendment 4, L3: the HUD lanes with lane_source=hud)
         val laneList = out.decisionLanes
+        // lane_hud_smooth=on (amendment 5, HS): the marks are drawn on the smoothed lane that is the decision lane (matched by position),
+        // the lane itself is not drawn twice; a decision lane without a smoothed counterpart keeps its own points
+        val drawn = if (fpsConfig.laneHudSmoothOn) out.hudSmoothLanes else null
         fun side(idx: Int?, voted: com.fa26ai71.adas.marking.MarkDecision?) {
             if (idx == null || idx !in laneList.indices) return
+            val pts = drawn?.let { d -> com.fa26ai71.adas.marking.LaneHudSmoother.matchIndex(laneList[idx], d)?.let { d[it] } } ?: laneList[idx]
             marks += EgoMarkStyle(
-                points = laneList[idx],
+                points = pts,
                 type = voted?.type,
                 multiplicity = voted?.multiplicity,
                 color = voted?.color,
@@ -1731,6 +1735,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setLeadDebounce(it.leadDebounceOn, it.leadDebounceBypassTtcS)
             pipe.setTtcGate(it.ttcGateOn)
             pipe.setCutIn(it.cutinOn)
+            pipe.setLaneWindow(it.laneWindow)
+            pipe.setLaneHudSmooth(it.laneHudSmoothOn)
         }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }

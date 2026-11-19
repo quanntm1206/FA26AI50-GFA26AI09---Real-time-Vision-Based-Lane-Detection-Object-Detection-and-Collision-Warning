@@ -19,7 +19,8 @@ TOL = 1e-3   # the mirror reproduces the hand-derived numbers far below the 0.5 
 ALL_CASES = ([("decoder", c["name"]) for c in FX["decoder"]] + [("smoother", c["name"]) for c in FX["smoother"]]
              + [("interpolator", c["name"]) for c in FX["interpolator"]]
              + [("curve", c["name"]) for c in FX["curve"]] + [("smoother_v3", c["name"]) for c in FX["smoother_v3"]]
-             + [("row_filter", c["name"]) for c in FX["row_filter"]] + [("occlusion", c["name"]) for c in FX["occlusion"]])
+             + [("row_filter", c["name"]) for c in FX["row_filter"]] + [("occlusion", c["name"]) for c in FX["occlusion"]]
+             + [("hud_smoother", c["name"]) for c in FX["hud_smoother"]])
 
 
 def test_fixture_file_shape():
@@ -28,6 +29,8 @@ def test_fixture_file_shape():
     assert len(FX["decoder"]) >= 5 and len(FX["smoother"]) >= 8 and len(FX["interpolator"]) >= 5
     assert len(FX["curve"]) >= 3 and len(FX["smoother_v3"]) >= 8      # amendment 4
     assert len(FX["row_filter"]) + len(FX["occlusion"]) >= 8 and len(FX["row_filter"]) >= 5 and len(FX["occlusion"]) >= 6   # amendment 4b
+    assert {c.get("window", 1) for c in FX["decoder"]} == {1, 2, 3}     # amendment 5: SD windows
+    assert len(FX["hud_smoother"]) >= 6                                   # amendment 5: HS
     assert len({n for _, n in ALL_CASES}) == len(ALL_CASES)   # unique names
 
 
@@ -371,3 +374,192 @@ def test_occlusion_lane_cut_down_to_nothing_is_dropped_and_other_lanes_survive()
 def test_occlusion_accepts_numpy_points_and_returns_float_tuples():
     out = lm.lane_occlusion([np.array([[100.0, 500.0], [100.0, 440.0], [100.0, 430.0], [100.0, 300.0]])], [_box(90, 435, 110, 445)])
     assert out == [[(100.0, 500.0)]]
+
+
+# ---- amendment 5: decoder window (SD)
+
+
+def test_decoder_window_default_is_one_and_the_wider_means_follow_the_hand_values():
+    c = _case("d8_window_2_asymmetric_row")
+    kw = dict(grid=c["grid"], lanes=c["lanes"], rows=c["rows"], min_points=c["min_points"])
+    out = {"logits": lm.logits_from_sparse(c)}
+    step = 1639.0 / 40
+    w1 = lm.decode_ufldv2(out, **kw)
+    assert w1 == lm.decode_ufldv2(out, window=1, **kw)
+    assert w1[0][0][0] / step == pytest.approx(36.5 / (11 / 6), abs=1e-4)                  # cells 19 .5, 20 1, 21 1/3
+    assert lm.decode_ufldv2(out, window=2, **kw)[0][0][0] / step == pytest.approx(12960 / 655, abs=1e-4)
+    assert lm.decode_ufldv2(out, window=3, **kw)[0][0][0] / step == pytest.approx(3171 / 164, abs=1e-4)
+    with pytest.raises(ValueError):
+        lm.decode_ufldv2(out, window=0, **kw)
+
+
+def test_decoder_window_wider_than_the_grid_is_the_whole_row():
+    c = _case("d11_window_2_clamped_at_left_edge")
+    kw = dict(grid=c["grid"], lanes=c["lanes"], rows=c["rows"], min_points=c["min_points"])
+    out = {"logits": lm.logits_from_sparse(c)}
+    whole = lm.decode_ufldv2(out, window=500, **kw)
+    assert len(whole[0]) == 2
+    assert whole[0][0][0] == pytest.approx(lm.decode_ufldv2(out, window=3, **kw)[0][0][0], abs=1e-6)   # the other cells weigh ~1e-13
+
+
+def test_decoder_window_does_not_move_a_sharp_peak():
+    c = _case("d1_two_lanes_second_dropped")
+    kw = dict(grid=c["grid"], lanes=c["lanes"], rows=c["rows"], min_points=c["min_points"])
+    out = {"logits": lm.logits_from_sparse(c)}
+    ref = lm.decode_ufldv2(out, **kw)
+    for w in (2, 3):
+        got = lm.decode_ufldv2(out, window=w, **kw)
+        assert [p[1] for p in got[0]] == [p[1] for p in ref[0]]
+        assert [p[0] for p in got[0]] == pytest.approx([p[0] for p in ref[0]], abs=1e-6)
+
+
+# ---- amendment 5: LaneHudSmoother (HS)
+
+import math  # noqa: E402
+
+HUD_CTX = (1000.0, 300.0, 300.0)      # image_w, crop_top, crop_h: y_ref = 300 + 0.85 * 300 = 555
+
+
+def _hl(x, y_max=600, y_min=500, step=20):
+    """Vertical lane of 6 points (x, 600) ... (x, 500), near -> far."""
+    return [(float(x), float(y)) for y in range(y_max, y_min - 1, -step)]
+
+
+def _hx(lane):
+    return [p[0] for p in lane]
+
+
+def _one_euro_ref(xs, dts, min_cutoff=0.5, beta=0.02, d_cutoff=1.0):
+    """Reference 1 Euro filter written out from the formulas (first sample passes, speed from the raw signal)."""
+    x_hat, dx_hat, prev = xs[0], 0.0, xs[0]
+    out = [x_hat]
+    for x, dt in zip(xs[1:], dts):
+        a_d = 1.0 / (1.0 + (1.0 / (2.0 * math.pi * d_cutoff)) / dt)
+        dx_hat += a_d * ((x - prev) / dt - dx_hat)
+        cutoff = min_cutoff + beta * abs(dx_hat)
+        x_hat += (1.0 / (1.0 + (1.0 / (2.0 * math.pi * cutoff)) / dt)) * (x - x_hat)
+        prev = x
+        out.append(x_hat)
+    return out
+
+
+def test_hud_constants_are_the_registered_ones():
+    assert (lm.HUD_MIN_CUTOFF_HZ, lm.HUD_BETA, lm.HUD_D_CUTOFF_HZ) == (0.5, 0.02, 1.0)
+    assert (lm.HUD_RESET_PX, lm.HUD_DROP_MS, lm.HUD_LEVELS, lm.HUD_Y_REF_FRAC) == (120.0, 400, 8, 0.85)
+
+
+def test_hud_fixtures_cover_the_registered_behaviours():
+    names = " ".join(c["name"] for c in FX["hud_smoother"])
+    for needle in ("constant", "step", "reset", "held", "dropped", "slot_order"):
+        assert needle in names, needle
+
+
+def test_hud_constant_lane_stays_and_is_sampled_at_eight_levels():
+    sm = lm.LaneHudSmootherMirror()
+    for k in range(6):
+        out = sm.smooth([_hl(300)], 33 * k, *HUD_CTX)
+        assert len(out) == 1 and len(out[0]) == 8
+        assert _hx(out[0]) == pytest.approx([300.0] * 8, abs=1e-6)
+        assert out[0][0][1] == 600.0 and out[0][-1][1] == pytest.approx(500.0)
+        assert all(q[1] < p[1] for p, q in zip(out[0], out[0][1:]))           # near -> far
+
+
+def test_hud_step_follows_the_one_euro_formula_and_the_fixture_numbers():
+    sm = lm.LaneHudSmootherMirror()
+    xs = [300.0, 350.0, 350.0, 350.0, 380.0, 380.0]
+    ts = [0, 33, 66, 100, 133, 150]
+    ref = _one_euro_ref(xs, [(b - a) / 1000.0 for a, b in zip(ts, ts[1:])])
+    got = [sm.smooth([_hl(x)], t, *HUD_CTX)[0][0][0] for x, t in zip(xs, ts)]
+    assert got == pytest.approx(ref, abs=1e-6)
+    assert got[1] == pytest.approx(327.0928, abs=1e-3) and got[2] == pytest.approx(338.5316, abs=1e-3)
+
+
+def test_hud_step_converges_without_overshoot():
+    sm = lm.LaneHudSmootherMirror()
+    for k in range(3):
+        sm.smooth([_hl(300)], 33 * k, *HUD_CTX)
+    prev_err = None
+    for k in range(3, 63):
+        x = sm.smooth([_hl(350)], 33 * k, *HUD_CTX)[0][0][0]
+        err = 350.0 - x
+        assert err >= -1e-9
+        assert prev_err is None or err <= prev_err + 1e-9
+        prev_err = err
+    assert prev_err < 0.5
+
+
+@pytest.mark.parametrize("jump,reset", [(119.0, False), (121.0, True), (150.0, True), (-121.0, True)])
+def test_hud_reset_needs_more_than_120_px(jump, reset):
+    sm = lm.LaneHudSmootherMirror()
+    for k in range(3):
+        sm.smooth([_hl(300)], 33 * k, *HUD_CTX)
+    x = sm.smooth([_hl(300 + jump)], 99, *HUD_CTX)[0][0][0]
+    if reset:
+        assert x == pytest.approx(300.0 + jump, abs=1e-6)        # drawn where the lane is: no slow slide
+    else:
+        assert abs(x - (300.0 + jump)) > 10.0                    # smoothed
+
+
+def test_hud_reset_restarts_the_filter_state():
+    sm = lm.LaneHudSmootherMirror()
+    for k in range(3):
+        sm.smooth([_hl(300)], 33 * k, *HUD_CTX)
+    sm.smooth([_hl(450)], 99, *HUD_CTX)
+    x = sm.smooth([_hl(460)], 132, *HUD_CTX)[0][0][0]
+    assert 450.0 < x < 460.0
+
+
+def test_hud_absent_slot_is_held_to_400_ms_after_its_last_lane_then_dropped():
+    sm = lm.LaneHudSmootherMirror()
+    first = sm.smooth([_hl(300)], 0, *HUD_CTX)
+    assert sm.smooth([], 100, *HUD_CTX) == first
+    assert sm.smooth([], 400, *HUD_CTX) == first             # 400 ms after the last lane: still drawn
+    assert sm.smooth([], 401, *HUD_CTX) == []                # > 400 ms: dropped
+    back = sm.smooth([_hl(320)], 500, *HUD_CTX)
+    assert _hx(back[0]) == pytest.approx([320.0] * 8, abs=1e-6)
+    sm.reset()
+    sm.smooth([_hl(300)], 0, *HUD_CTX)
+    sm.smooth([], 300, *HUD_CTX)
+    assert sm.smooth([], 401, *HUD_CTX) == []                # the absence at 300 ms did not extend the hold
+
+
+def test_hud_slot_order_surplus_and_uncovered_lanes():
+    sm = lm.LaneHudSmootherMirror()
+    out = sm.smooth([_hl(900), _hl(50), _hl(700), _hl(100), _hl(300)], 0, *HUD_CTX)
+    assert [round(ln[0][0]) for ln in out] == [300, 700, 100, 900]       # ego-L, ego-R, adj-L, adj-R; the third left lane is ignored
+    sm.reset()
+    assert sm.smooth([_hl(300, y_max=540, y_min=480), [(700.0, 560.0)]], 0, *HUD_CTX) == []   # y_ref 555 not covered / one point
+
+
+def test_hud_same_frame_time_keeps_the_last_drawn_lane():
+    sm = lm.LaneHudSmootherMirror()
+    a = sm.smooth([_hl(300)], 100, *HUD_CTX)
+    assert sm.smooth([_hl(310)], 100, *HUD_CTX) == a
+
+
+def test_hud_levels_span_the_lane_and_fit_a_slanted_line():
+    line = [(200.0 + 0.5 * (600 - y), float(y)) for y in range(600, 399, -20)]
+    out = lm.LaneHudSmootherMirror().smooth([line], 0, *HUD_CTX)[0]
+    assert out[0][1] == 600.0 and out[-1][1] == pytest.approx(400.0)
+    for x, y in out:
+        assert x == pytest.approx(200.0 + 0.5 * (600 - y), abs=1e-6)
+
+
+def test_hud_fit_curve_and_x_at():
+    c = lm.hud_fit_curve(_hl(300))
+    assert (c.c0, c.c1, c.c2) == pytest.approx((300.0, 0.0, 0.0), abs=1e-6)
+    assert (c.y_min, c.y_max) == (500.0, 600.0)
+    assert lm.hud_fit_curve([(1.0, 2.0)]) is None
+    ys, xs = [600.0, 500.0, 400.0], [10.0, 20.0, 40.0]
+    assert lm.hud_x_at(ys, xs, 700.0) == 10.0 and lm.hud_x_at(ys, xs, 300.0) == 40.0
+    assert lm.hud_x_at(ys, xs, 550.0) == pytest.approx(15.0)
+    assert lm.hud_x_at(ys, xs, 450.0) == pytest.approx(30.0)
+
+
+def test_hud_match_index_finds_the_smoothed_lane():
+    drawn = lm.LaneHudSmootherMirror().smooth([_hl(300), _hl(700)], 0, *HUD_CTX)
+    assert lm.hud_match_index(_hl(712), drawn) == 1
+    assert lm.hud_match_index(_hl(290), drawn) == 0
+    assert lm.hud_match_index(_hl(500), drawn) is None                    # 200 px from both
+    assert lm.hud_match_index(_hl(300, y_max=400, y_min=300), drawn) is None   # no point inside the drawn y range
+    assert lm.hud_match_index(_hl(300), []) is None

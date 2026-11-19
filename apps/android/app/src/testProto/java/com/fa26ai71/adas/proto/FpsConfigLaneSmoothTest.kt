@@ -205,4 +205,66 @@ class FpsConfigLaneSmoothTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun cutinRejectsUnknown() { FpsConfig.fromExtras(mapOf("cutin" to "yes")) }
+
+    // ---- amendment 5: lane_window (SD), lane_hud_smooth (HS)
+
+    @Test
+    fun laneWindowDefaultsToOneAndParses() {
+        val d = FpsConfig.fromExtras(emptyMap())
+        assertEquals(1, d.laneWindow)
+        assertEquals(1, d.toJson().getInt("lane_window"))
+        assertEquals(FpsConfig(), d)
+        for (w in 1..3) {
+            val c = FpsConfig.fromExtras(mapOf("lane_window" to " $w "))
+            assertEquals(w, c.laneWindow)
+            assertEquals(w, c.toJson().getInt("lane_window"))
+        }
+        assertTrue(FpsConfig.KEYS.contains("lane_window"))
+        assertEquals(FpsConfig.KEYS.size, FpsConfig.KEYS.toSet().size)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneWindowRejectsFour() { FpsConfig.fromExtras(mapOf("lane_window" to "4")) }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneWindowRejectsZero() { FpsConfig.fromExtras(mapOf("lane_window" to "0")) }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneWindowRejectsNonInteger() { FpsConfig.fromExtras(mapOf("lane_window" to "wide")) }
+
+    @Test
+    fun laneHudSmoothDefaultsOffAndParses() {
+        val d = FpsConfig.fromExtras(emptyMap())
+        assertEquals("off", d.laneHudSmooth)
+        assertEquals(false, d.laneHudSmoothOn)
+        assertEquals("off", d.toJson().getString("lane_hud_smooth"))
+        assertEquals(FpsConfig(), d)
+        val on = FpsConfig.fromExtras(mapOf("lane_hud_smooth" to " on "))
+        assertEquals("on", on.laneHudSmooth)
+        assertEquals(true, on.laneHudSmoothOn)
+        assertEquals("on", on.toJson().getString("lane_hud_smooth"))
+        assertTrue(FpsConfig.KEYS.contains("lane_hud_smooth"))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneHudSmoothRejectsUnknown() { FpsConfig.fromExtras(mapOf("lane_hud_smooth" to "yes")) }
+
+    @Test
+    fun laneWindowAndHudSmoothAreIndependentOfTheOtherExtras() {
+        val c = FpsConfig.fromExtras(
+            mapOf("lane_window" to "2", "lane_hud_smooth" to "on", "lane_smooth" to "v2", "cutin" to "on", "box_smooth" to "on"),
+        )
+        assertEquals(2, c.laneWindow)
+        assertEquals(true, c.laneHudSmoothOn)
+        assertEquals("v2", c.laneSmooth)
+        assertEquals(true, c.cutinOn)
+        assertEquals(true, c.boxSmoothOn)
+        val w = FpsConfig.fromExtras(mapOf("lane_window" to "3"))
+        assertEquals(false, w.laneHudSmoothOn)
+        assertEquals("v1", w.laneSmooth)
+        val h = FpsConfig.fromExtras(mapOf("lane_hud_smooth" to "on"))
+        assertEquals(1, h.laneWindow)
+        // HS smooths what the v1 HUD draws as well: no lane_smooth requirement
+        assertEquals("v1", h.laneSmooth)
+    }
 }

@@ -33,6 +33,15 @@ Amendment 4b candidates (on top of v2, applied to the raw model lanes before the
 width / 100); O1 = lane_occlusion=on (LaneOcclusion with the boxes of the nearest tracks.csv frame to the lane video_ms: among the frames that
 have rows with predicted == 0, those rows; class names as tracks.csv writes them); C1O1 = both (filter first, then occlusion). O1 variants
 need <run>/tracks.csv (or --tracks).
+Amendment 5 candidates (on top of v2): SD2 / SD3 = lane_window=2 / 3 (UfldV2Decoder softmax-weighted mean over argmax +- 2 / 3 cells): the raw lanes
+are decoded again from the model logits, so the raw json must hold them. infer --logits-run stores, per lane result, the logits of the
+argmax +- 3 cells of every present row ("logits_win", exact float32 values; enough for windows 1..3), a hand-made item may carry the
+full flat float32 logits as "logits_b64". A raw json with decoded points only (an infer run without --logits-run) cannot replay SD: simulate then
+writes metrics.json "sd": {"replayable": false, ...} and the lanes stay those of window 1 (= the v2 result). --logits-run recomputes the
+logits through the same ORT CPU path as infer (scripts/phone/student_replica_lane.py is the TFLite / torch replica of the deployed student: it
+needs tensorflow + torch, which the runtime venv does not have, and it writes decoded lanes only, so it cannot give the logits).
+HS = lane_hud_smooth=on: LaneHudSmoother (1 Euro filter on 8 levels of each HUD lane slot, LaneHudSmootherMirror) on the v2 HUD lanes; only
+what the HUD draws changes (hud_lanes.jsonl, J3 on the HUD lanes); the decision lanes, offline_run.json, J1, J2 and J3_decision are v2's.
 
   D:/FA26AI71_lane_phone/venv/Scripts/python.exe scripts/phone/lane_replay.py infer --run E:/adastest_data/runs/P/F15_r1 \
       --clip D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4 \
@@ -46,12 +55,20 @@ need <run>/tracks.csv (or --tracks).
   python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
       --variant C1O1 --out D:/FA26AI71_d4/out/lane_a4/sim_C1O1
   python scripts/phone/lane_replay.py compare-phone --sim D:/FA26AI71_d4/out/lane_a4/sim_v2 --run E:/adastest_data/runs/P/F15_r1
+  D:/FA26AI71_lane_phone/venv/Scripts/python.exe scripts/phone/lane_replay.py infer --logits-run --run E:/adastest_data/runs/P/F15_r1 \
+      --clip D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4 \
+      --onnx E:/adastest_data/models/student_qdq/ufldv2s800_student_qdq_u16_pc.onnx --out D:/FA26AI71_d4/out/lane_a4/raw_f15_r1_logits.json
+  python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1_logits.json --run E:/adastest_data/runs/P/F15_r1 \
+      --variant SD2 --out D:/FA26AI71_d4/out/lane_a4/sim_SD2
+  python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
+      --variant HS --out D:/FA26AI71_d4/out/lane_a4/sim_HS
 
 Outputs are JSON (indent 1) with a "params" block; stdout gets one JSON summary line per command (progress goes to stderr).
 """
 from __future__ import annotations
 
 import argparse
+import base64
 import bisect
 import csv
 import hashlib
@@ -367,6 +384,9 @@ class V2Variant:
     row_filter = False
     occlusion = False
     boxes_at = None
+    # amendment 5: SD = cells each side of the argmax in the decoder (needs logits in the raw json); HS = HUD lanes through LaneHudSmoother
+    decode_window = 1
+    hud_smooth = False
 
     def __init__(self):
         self.smoother = LM.LaneSmootherMirror.v2()
@@ -469,6 +489,46 @@ class C1O1Variant(V2Variant):
 VARIANTS.update({"C1": C1Variant, "O1": O1Variant, "C1O1": C1O1Variant})
 
 
+class SD2Variant(V2Variant):
+    """SD2 (amendment 5) = lane_smooth=v2 + lane_window=2: UfldV2Decoder's softmax-weighted mean over argmax +- 2 cells; simulate decodes the
+    raw logits again with this window (raw json from infer --logits-run), then the v2 path."""
+
+    decode_window = 2
+
+
+class SD3Variant(V2Variant):
+    """SD3 = lane_smooth=v2 + lane_window=3 (argmax +- 3 cells)."""
+
+    decode_window = 3
+
+
+class HSVariant(V2Variant):
+    """HS (amendment 5) = lane_smooth=v2 + lane_hud_smooth=on: the HUD lanes (LaneInterpolator output at the frame time) go through
+    LaneHudSmoother (LaneHudSmootherMirror) with the lane crop of the last result. Display only: lane results, decision lanes and
+    offline_run.json are v2's; hud_at / hud_lanes.jsonl / J3 (HUD) are the smoothed ones. hud_at must be called once per frame in time order."""
+
+    hud_smooth = True
+
+    def __init__(self):
+        super().__init__()
+        self.hud_smoother = LM.LaneHudSmootherMirror()
+        self._crop: Crop | None = None
+
+    def on_result(self, raw_lanes, t_ms: int, crop: Crop):
+        self._crop = crop
+        return super().on_result(raw_lanes, t_ms, crop)
+
+    def hud_at(self, t_ms: int):
+        lanes = super().hud_at(t_ms)
+        c = self._crop
+        if c is None:
+            return lanes
+        return self.hud_smoother.smooth(lanes, t_ms, float(c.img_w), float(c.top), float(c.height))
+
+
+VARIANTS.update({"SD2": SD2Variant, "SD3": SD3Variant, "HS": HSVariant})
+
+
 def lane_gap_stats(result_ms, frame_ms, cap_n: int = LANE_CAP_N, window_ms=None) -> dict:
     """Gaps between consecutive lane results in frames (frames with result_ms[i] < t <= result_ms[i + 1], the phone's lane spacing) and
     how many exceed cap_n; only pairs with both results inside window_ms = (lo, hi) when given."""
@@ -512,13 +572,83 @@ def infer_grid(outputs: dict) -> int:
     return int(per_row) - 2
 
 
-def infer_frame(run_model, img_bgr: np.ndarray, crop_top_frac: float, in_w: int = IN_W, in_h: int = IN_H, grid: int | None = None):
-    """Lanes in bitmap pixels of one bitmap (img_h, img_w, 3 BGR), as the app: run_model(NCHW float32) -> {output name: array}."""
+def infer_frame_ex(run_model, img_bgr: np.ndarray, crop_top_frac: float, in_w: int = IN_W, in_h: int = IN_H, grid: int | None = None,
+                   window: int = 1):
+    """infer_frame that also returns the model outputs and the grid: (lanes in bitmap pixels, outputs, grid). `window` as UfldV2Decoder."""
     h, w = img_bgr.shape[:2]
     top, ch = app_crop(w, h, crop_top_frac)
     outputs = run_model(preprocess(img_bgr, top, ch, in_w, in_h))
-    lanes = LM.decode_ufldv2(outputs, grid or infer_grid(outputs), lanes=N_LANES, rows=N_ROWS)
-    return LM.map_to_bitmap(lanes, 0, top, w, ch)
+    g = grid or infer_grid(outputs)
+    lanes = LM.decode_ufldv2(outputs, g, lanes=N_LANES, rows=N_ROWS, window=window)
+    return LM.map_to_bitmap(lanes, 0, top, w, ch), outputs, g
+
+
+def infer_frame(run_model, img_bgr: np.ndarray, crop_top_frac: float, in_w: int = IN_W, in_h: int = IN_H, grid: int | None = None):
+    """Lanes in bitmap pixels of one bitmap (img_h, img_w, 3 BGR), as the app: run_model(NCHW float32) -> {output name: array}."""
+    return infer_frame_ex(run_model, img_bgr, crop_top_frac, in_w, in_h, grid)[0]
+
+
+# ---------------------------------------------------------------- logits of a lane result (amendment 5, SD)
+
+LOGITS_HALF = 3              # cells kept each side of the argmax: SD3 is the widest window
+LOGITS_FAR = -1.0e30         # loc value of a cell that was not kept (never inside a window <= LOGITS_HALF)
+
+
+def compact_logits(outputs: dict, grid: int, lanes: int = N_LANES, rows: int = N_ROWS, half: int = LOGITS_HALF) -> dict:
+    """The part of the student's logits UfldV2Decoder reads with a window <= half: per (lane, row) whether the row is present
+    (exist[1] > exist[0]), its argmax cell (first maximum, as decode_ufldv2) and the loc values of the cells best - half .. best + half
+    (LOGITS_FAR outside the grid; 0 for absent rows). Strings with 9 significant digits (float32 round trip), one line per result."""
+    loc, ex = LM._split_outputs(outputs, lanes, rows, grid)
+    present = ex[..., 1] > ex[..., 0]
+    best = np.argmax(loc, axis=2)
+    idx = best[..., None] + np.arange(-half, half + 1)
+    inside = (idx >= 0) & (idx < grid)
+    vals = np.where(inside, np.take_along_axis(loc, np.clip(idx, 0, grid - 1), axis=2), np.float32(LOGITS_FAR))
+    vals = np.where(present[..., None], vals, np.float32(0.0)).astype(np.float32)
+    return {"grid": int(grid), "lanes": int(lanes), "rows": int(rows), "half": int(half),
+            "present": "".join("1" if p else "0" for p in present.reshape(-1)),
+            "best": " ".join(str(int(b)) for b in best.reshape(-1)),
+            "vals": " ".join(f"{float(v):.9g}" for v in vals.reshape(-1))}
+
+
+def expand_logits(win: dict) -> np.ndarray:
+    """Flat float32 logits (loc then exist) rebuilt from compact_logits: kept cells at their place, the others LOGITS_FAR, exist = (-5, 5)
+    for present rows and (5, -5) for absent ones. decode_ufldv2 on it with a window <= win["half"] gives the decode of the full logits."""
+    lanes, rows, grid, half = int(win["lanes"]), int(win["rows"]), int(win["grid"]), int(win["half"])
+    present = (np.frombuffer(win["present"].encode("ascii"), dtype=np.uint8) == ord("1")).reshape(lanes, rows)
+    best = np.asarray(win["best"].split(), dtype=np.int64).reshape(lanes, rows)
+    vals = np.asarray(win["vals"].split(), dtype=np.float32).reshape(lanes, rows, 2 * half + 1)
+    loc = np.full((lanes, rows, grid), LOGITS_FAR, dtype=np.float32)
+    for l, r in zip(*np.nonzero(present)):
+        b = int(best[l, r])
+        lo, hi = max(0, b - half), min(grid - 1, b + half)
+        loc[l, r, lo:hi + 1] = vals[l, r, lo - (b - half):hi - (b - half) + 1]
+    ex = np.empty((lanes, rows, 2), dtype=np.float32)
+    ex[..., 0], ex[..., 1] = 5.0, -5.0
+    ex[present] = (-5.0, 5.0)
+    return np.concatenate([loc.reshape(-1), ex.reshape(-1)])
+
+
+def item_logits(item: dict) -> np.ndarray | None:
+    """Flat float32 logits of a raw json item: "logits_win" (infer --logits-run) or "logits_b64" (base64 of little-endian float32); None
+    for an item with decoded points only."""
+    if "logits_win" in item:
+        return expand_logits(item["logits_win"])
+    if "logits_b64" in item:
+        return np.frombuffer(base64.b64decode(item["logits_b64"]), dtype="<f4").astype(np.float32)
+    return None
+
+
+def decode_item(item: dict, window: int, img_w: int, img_h: int, crop_top_frac: float):
+    """Lanes in bitmap pixels of a raw json item decoded again with `window` (as infer_frame); None when the item holds no logits."""
+    if "logits_win" in item and window > int(item["logits_win"]["half"]):
+        raise SystemExit(f"window {window} needs more cells than the stored logits_win (half {item['logits_win']['half']})")
+    flat = item_logits(item)
+    if flat is None:
+        return None
+    top, ch = app_crop(int(img_w), int(img_h), crop_top_frac)
+    lanes = LM.decode_ufldv2({"logits": flat}, infer_grid({"logits": flat}), lanes=N_LANES, rows=N_ROWS, window=window)
+    return LM.map_to_bitmap(lanes, 0, top, int(img_w), ch)
 
 
 def _sha256(p: Path) -> str:
@@ -547,7 +677,8 @@ def cmd_infer(a) -> dict:
         items = items[: a.limit]
     sha = _sha256(Path(a.onnx))
     params = {"run": str(run), "clip": str(a.clip), "onnx": str(a.onnx), "onnx_sha256": sha, "crop_top_frac": ctf,
-              "input": f"{IN_W}x{IN_H} BGR/255 NCHW, cv2 INTER_LINEAR crop from crop.top + round(270 ch / 590)", "runtime": f"onnxruntime {ort.__version__} CPU"}
+              "input": f"{IN_W}x{IN_H} BGR/255 NCHW, cv2 INTER_LINEAR crop from crop.top + round(270 ch / 590)", "runtime": f"onnxruntime {ort.__version__} CPU",
+              "logits_run": bool(a.logits_run), "logits_half": LOGITS_HALF if a.logits_run else None}
     done: dict = {}
     if out.exists():
         old = json.loads(out.read_text(encoding="utf-8"))
@@ -555,6 +686,8 @@ def cmd_infer(a) -> dict:
         if op.get("onnx_sha256") != sha or abs(op.get("crop_top_frac", -1.0) - ctf) > 1e-9:
             raise SystemExit(f"{out} was made with another model / crop ({op.get('onnx_sha256')}, {op.get('crop_top_frac')}); use another --out")
         done = old.get("items", {})
+        if op.get("logits_run") and not a.logits_run:       # keep the logits flag of earlier results of this file
+            params["logits_run"], params["logits_half"] = True, op.get("logits_half")
     sess = ort.InferenceSession(str(a.onnx), providers=["CPUExecutionProvider"])
     inp = sess.get_inputs()[0]
     shp = inp.shape
@@ -575,14 +708,16 @@ def cmd_infer(a) -> dict:
     try:
         for n, it in enumerate(items, 1):
             key = str(it["video_ms"])
-            if key not in done:
+            if key not in done or (a.logits_run and "logits_win" not in done[key]):
                 cap.set(cv2.CAP_PROP_POS_MSEC, float(it["video_ms"]))
                 ok, frame = cap.read()
                 if not ok:
                     raise SystemExit(f"cannot read frame at video_ms={it['video_ms']}")
                 img = cv2.resize(frame, (it["img_w"], it["img_h"]), interpolation=cv2.INTER_LINEAR)
-                lanes = infer_frame(run_model, img, ctf, in_w, in_h)
+                lanes, outputs, g = infer_frame_ex(run_model, img, ctf, in_w, in_h)
                 done[key] = {"img_w": it["img_w"], "img_h": it["img_h"], "lanes": encode_raw(lanes)}
+                if a.logits_run:
+                    done[key]["logits_win"] = compact_logits(outputs, g)
                 new += 1
             if n % PROGRESS_EVERY == 0:
                 print(f"[infer] {n}/{len(items)} frames, {new} new, {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
@@ -590,7 +725,7 @@ def cmd_infer(a) -> dict:
     finally:
         cap.release()
         save()
-    return {"cmd": "infer", "lane_results": len(items), "done": len(done), "new": new, "out": str(out)}
+    return {"cmd": "infer", "lane_results": len(items), "done": len(done), "new": new, "logits_run": bool(a.logits_run), "out": str(out)}
 
 
 # ---------------------------------------------------------------- simulate
@@ -616,6 +751,8 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
 
     var = VARIANTS[variant]()
     hud_decision = getattr(var, "decision_source", "last") == "hud"
+    dwin = int(getattr(var, "decode_window", 1))
+    sd = {"with_logits": 0, "without_logits": 0}
     tracks_file = Path(tracks_path) if tracks_path else Path(run_dir) / "tracks.csv"
     tracks = read_tracks(tracks_file)
     if getattr(var, "occlusion", False):
@@ -656,7 +793,14 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
                 continue
             w, h = r["img_w"], r["img_h"]
             top, ch = app_crop(w, h, ctf)
-            lanes = var.on_result(_lanes_to_lists(parse_lanes(raw_items[key]["lanes"])), r["video_ms"], Crop(0, top, w, ch, w, h))
+            raw_lanes = None
+            if dwin != 1:
+                # SD: decode the stored logits again with the wider window; an item without logits keeps its decoded (window 1) points
+                raw_lanes = decode_item(raw_items[key], dwin, w, h, ctf)
+                sd["with_logits" if raw_lanes is not None else "without_logits"] += 1
+            if raw_lanes is None:
+                raw_lanes = _lanes_to_lists(parse_lanes(raw_items[key]["lanes"]))
+            lanes = var.on_result(raw_lanes, r["video_ms"], Crop(0, top, w, ch, w, h))
             if hud_decision:
                 lanes = var.hud_at(r["video_ms"])      # lane_source=hud: the decision lanes are what the HUD draws at this frame time
             s = encode_lanes(lanes)
@@ -669,6 +813,7 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
     params = {"variant": variant, "raw": str(raw_path), "run": str(run_dir), "crop_top_frac": ctf, "y_ref_frac": Y_REF_FRAC,
               "j3_window_min": list(window_min), "jump_px": JUMP_PX, "j1_width": J1_WIDTH,
               "decision_source": "hud" if hud_decision else "last",
+              "decode_window": dwin, "hud_smooth": bool(getattr(var, "hud_smooth", False)),
               "row_filter": bool(getattr(var, "row_filter", False)), "row_filter_grid": LM.ROWFILTER_GRID,
               "occlusion": bool(getattr(var, "occlusion", False)),
               "tracks": str(tracks_file) if tracks is not None else None,
@@ -698,12 +843,27 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
     if getattr(var, "cap_n", None):
         metrics["lane_gap"] = lane_gap_stats([r["video_ms"] for r in results], frame_ms, var.cap_n, (lo, hi))
         metrics["lane_gap"]["note"] = "phone gaps kept (cap not re-timed offline); gap_over_cap = gaps > cap_n frames, minutes in j3_window_min"
+    if dwin != 1:
+        n_with, n_without = sd["with_logits"], sd["without_logits"]
+        replayable = n_with > 0 and n_without == 0
+        if replayable:
+            note = f"window {dwin} decoded again from the stored logits of every simulated lane result"
+        elif n_with == 0:
+            note = (f"SD cannot be replayed from {raw_path}: its items hold decoded points only (no logits_win / logits_b64), so no window-{dwin} "
+                    "decode was run and the lanes are those of window 1 (= the v2 result); recompute them with lane_replay.py infer --logits-run")
+        else:
+            note = (f"SD only partly replayed from {raw_path}: {n_without} of {n_with + n_without} lane results have no logits and keep their "
+                    "window-1 points; recompute them with lane_replay.py infer --logits-run")
+        metrics["sd"] = {"window": dwin, "replayable": replayable, "results_with_logits": n_with, "results_without_logits": n_without,
+                         "note": note}
     _write_json(out_dir / "metrics.json", metrics)
     s = {"cmd": "simulate", "variant": variant, "results": len(offline), "frames": len(frame_ms), "J1": metrics["J1"],
          "J2": metrics["J2"], "J3_p90": metrics["J3"]["p90"], "O_over": o_over_m["share"], "far_len": metrics["far_len"]["median"],
          "out": str(out_dir)}
     if "lane_gap" in metrics:
         s["gap_over_cap"] = metrics["lane_gap"]["gap_over_cap"]
+    if "sd" in metrics:
+        s["sd_replayable"] = metrics["sd"]["replayable"]
     return s
 
 
@@ -756,6 +916,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True, help="raw lanes json")
     p.add_argument("--crop-top-frac", type=float, default=None, help="default: run.json / headless.json value, else 0.17")
     p.add_argument("--limit", type=int, default=0, help="smoke: first N lane results only")
+    p.add_argument("--logits-run", action="store_true",
+                   help="also store the logits (argmax +- 3 cells of the present rows, items[*].logits_win) of every lane result, so SD2 / SD3 "
+                        "can be replayed; results already in --out without them are computed again")
     p = sub.add_parser("simulate", help="replay the app lane path on raw lanes at the run's lane / frame times")
     p.add_argument("--raw", required=True)
     p.add_argument("--run", required=True)

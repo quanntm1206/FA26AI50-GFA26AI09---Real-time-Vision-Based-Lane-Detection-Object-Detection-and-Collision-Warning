@@ -2,7 +2,8 @@
 wrapper of LaneCleaner.kt (the cleaner itself is scripts/phone/lane_clean.py), LaneSmoother.kt and LaneInterpolator.kt, and (amendment 4)
 LaneCurve.kt + LaneCleaner.cleanImageCurves (LaneCurveMirror, clean_image_curves) and LaneSmootherV3.kt (LaneSmootherV3Mirror), and
 LaneSchedule.kt (schedule_every_nth / schedule_capped / schedule_with_policy, amendment 4 L3 lane_every_max), and (amendment 4b)
-LaneRowFilter.kt (lane_row_filter, C1) and LaneOcclusion.kt (lane_occlusion, O1), with the
+LaneRowFilter.kt (lane_row_filter, C1) and LaneOcclusion.kt (lane_occlusion, O1), and (amendment 5) the decoder window of
+UfldV2Decoder.kt (decode_ufldv2 window, SD) and LaneHudSmoother.kt (LaneHudSmootherMirror, HS), with the
 same constants, rounding rules (Kotlin Float.roundToInt = floor(v + 0.5)) and order of operations. numpy only; no cv2 / onnxruntime.
 
 Points are (x, y) tuples, a lane is a list of points, a result is a list of lanes. Coordinates are those the Kotlin class sees:
@@ -28,6 +29,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lane_clean  # noqa: E402  (LaneCleaner.kt mirror)
+from box_flicker import OneEuroFilterMirror  # noqa: E402  (OneEuroFilter of BoxSmoother.kt, the 1 Euro filter of HS)
 
 ORI_W = 1640.0
 ORI_H = 590.0
@@ -76,10 +78,13 @@ def _split_outputs(outputs, lanes: int, rows: int, grid: int) -> tuple[np.ndarra
     return flat[:loc_n].reshape(lanes, rows, grid), flat[loc_n:].reshape(lanes, rows, 2)
 
 
-def decode_ufldv2(outputs: dict, grid: int, lanes: int = 4, rows: int = 72, min_points: int = 2) -> list[list[tuple[float, float]]]:
+def decode_ufldv2(outputs: dict, grid: int, lanes: int = 4, rows: int = 72, min_points: int = 2, window: int = 1) -> list[list[tuple[float, float]]]:
     """UfldV2Decoder.decode. Per present row (exist[1] > exist[0]): argmax cell (first maximum), then the softmax-weighted mean cell over
-    argmax +- 1 (clamped to the grid); x = mean * (1640 - 1) / (grid - 1), y = row_y(i, rows). Lanes with < min_points points are skipped.
+    argmax +- window (clamped to the grid; window 1 = the decoder before amendment 5, 2 / 3 = SD); x = mean * (1640 - 1) / (grid - 1),
+    y = row_y(i, rows). Lanes with < min_points points are skipped.
     Output: per kept lane slot (left -> right) points (x, y) in CULane 1640x590 pixels, bottom -> top."""
+    if window < 1:
+        raise ValueError(f"window {window}")
     loc, ex = _split_outputs(outputs, lanes, rows, grid)
     out: list[list[tuple[float, float]]] = []
     for l in range(lanes):
@@ -89,7 +94,7 @@ def decode_ufldv2(outputs: dict, grid: int, lanes: int = 4, rows: int = 72, min_
                 continue
             cells = loc[l, i]
             best = int(np.argmax(cells))
-            lo, hi = max(0, best - 1), min(grid - 1, best + 1)
+            lo, hi = max(0, best - window), min(grid - 1, best + window)
             w = np.exp((cells[lo:hi + 1] - cells[best]).astype(np.float64))  # float32 difference, as Kotlin, then Double
             w_sum = 0.0
             k_sum = 0.0
@@ -460,6 +465,120 @@ class LaneSmootherV3Mirror:
         return [ln for ln in out if ln]
 
 
+# ---------------------------------------------------------------- LaneHudSmoother (amendment 5, HS)
+
+HUD_SLOTS = 4
+HUD_MIN_CUTOFF_HZ = 0.5      # 1 Euro filter (Casiez et al., CHI 2012, doi:10.1145/2207676.2208639)
+HUD_BETA = 0.02
+HUD_D_CUTOFF_HZ = 1.0
+HUD_RESET_PX = 120.0         # a new x at y_ref further than this from the filtered lane restarts the slot
+HUD_DROP_MS = 400            # a slot without a lane is drawn as last drawn this long, then dropped
+HUD_LEVELS = 8
+HUD_Y_REF_FRAC = 0.85
+HUD_MATCH_PX = 70.0
+
+
+def hud_fit_curve(points) -> LaneCurveMirror | None:
+    """LaneHudSmoother.fitCurve: the least-squares curve through the lane's points (lane_clean._fit: a line below 5 points or 40 px of y),
+    y range = smallest / largest y; None with fewer than 2 points."""
+    pts = [(float(x), float(y)) for x, y in points]
+    return LaneCurveMirror.from_points(pts) if len(pts) >= 2 else None
+
+
+def hud_x_at(ys, xs, y: float) -> float:
+    """LaneHudSmoother.xAt: x at y on the polyline (ys decreasing): linear between samples, the end value outside the range."""
+    n = len(ys)
+    if y >= ys[0]:
+        return xs[0]
+    if y <= ys[n - 1]:
+        return xs[n - 1]
+    for k in range(n - 1):
+        if ys[k] >= y >= ys[k + 1]:
+            dy = ys[k] - ys[k + 1]
+            return xs[k] if dy <= 0.0 else xs[k] + (xs[k + 1] - xs[k]) * (ys[k] - y) / dy
+    return xs[n - 1]
+
+
+class _HudSlot:
+    __slots__ = ("filters", "ys", "xs", "last_seen_ms")
+
+    def __init__(self, filters, ys, xs, last_seen_ms):
+        self.filters, self.ys, self.xs, self.last_seen_ms = filters, ys, xs, last_seen_ms
+
+
+class LaneHudSmootherMirror:
+    """LaneHudSmoother.kt (lane_hud_smooth=on, display only). Slots ego-L, ego-R, adj-L, adj-R by x at y_ref = crop_top + y_ref_frac *
+    crop_h as LaneSmootherV3 (lanes not covering y_ref and surplus lanes are ignored); per slot the lane's fitted curve is sampled at 8
+    levels evenly spaced from its near end (largest y) to its far end and each level's x goes through its own 1 Euro filter (frame time
+    in seconds). A new x at y_ref more than reset_px from the filtered lane (x_at on the drawn samples) restarts the slot from the new
+    lane; a slot without a lane is drawn as last drawn up to drop_ms after its last lane, then dropped. smooth() returns one lane per
+    live slot in slot order, points (x, y) near -> far."""
+
+    def __init__(self, min_cutoff_hz: float = HUD_MIN_CUTOFF_HZ, beta: float = HUD_BETA, d_cutoff_hz: float = HUD_D_CUTOFF_HZ,
+                 reset_px: float = HUD_RESET_PX, drop_ms: int = HUD_DROP_MS, y_ref_frac: float = HUD_Y_REF_FRAC):
+        self.min_cutoff_hz, self.beta, self.d_cutoff_hz = min_cutoff_hz, beta, d_cutoff_hz
+        self.reset_px, self.drop_ms, self.y_ref_frac = reset_px, drop_ms, y_ref_frac
+        self._slots: list[_HudSlot | None] = [None] * HUD_SLOTS
+
+    def reset(self) -> None:
+        self._slots = [None] * HUD_SLOTS
+
+    @staticmethod
+    def _levels(c: LaneCurveMirror) -> list[float]:
+        span = c.y_max - c.y_min
+        return [c.y_max - span * k / (HUD_LEVELS - 1) for k in range(HUD_LEVELS)]
+
+    def _new_slot(self, c: LaneCurveMirror, t_ms: int, t_s: float) -> _HudSlot:
+        filters = [OneEuroFilterMirror(self.min_cutoff_hz, self.beta, self.d_cutoff_hz) for _ in range(HUD_LEVELS)]
+        ys = self._levels(c)
+        return _HudSlot(filters, ys, [filters[k].filter(c.x(ys[k]), t_s) for k in range(HUD_LEVELS)], t_ms)
+
+    def smooth(self, lanes, t_ms: int, image_w: float, crop_top: float, crop_h: float) -> list[list[tuple[float, float]]]:
+        y_ref = crop_top + self.y_ref_frac * crop_h
+        curves = [c for c in (hud_fit_curve(ln) for ln in lanes) if c is not None]
+        meas = LaneSmootherV3Mirror._assign(curves, image_w / 2.0, y_ref)
+        t_s = t_ms / 1000.0
+        for i in range(HUD_SLOTS):
+            s = self._slots[i]
+            if s is not None and t_ms - s.last_seen_ms > self.drop_ms:
+                s = None
+                self._slots[i] = None
+            m = meas[i]
+            if m is None:
+                continue
+            if s is None or abs(m.x(y_ref) - hud_x_at(s.ys, s.xs, y_ref)) > self.reset_px:
+                self._slots[i] = self._new_slot(m, t_ms, t_s)
+                continue
+            ys = self._levels(m)
+            s.xs = [s.filters[k].filter(m.x(ys[k]), t_s) for k in range(HUD_LEVELS)]
+            s.ys = ys
+            s.last_seen_ms = t_ms
+        return [[(s.xs[k], s.ys[k]) for k in range(HUD_LEVELS)] for s in self._slots if s is not None]
+
+
+def hud_match_index(target, drawn, max_px: float = HUD_MATCH_PX) -> int | None:
+    """LaneHudSmoother.matchIndex: index in `drawn` of the lane that is `target` after smoothing (smallest mean |dx| over the target's
+    points inside the drawn lane's y range, >= 2 such points, <= max_px); None when there is none."""
+    best, best_d = None, float("inf")
+    for j, d in enumerate(drawn):
+        if len(d) < 2:
+            continue
+        dys = [float(p[1]) for p in d]
+        dxs = [float(p[0]) for p in d]
+        if dys[0] < dys[-1]:
+            dys.reverse()
+            dxs.reverse()
+        s, n = 0.0, 0
+        for x, y in target:
+            if y > dys[0] or y < dys[-1]:
+                continue
+            s += abs(x - hud_x_at(dys, dxs, float(y)))
+            n += 1
+        if n >= 2 and s / n < best_d:
+            best_d, best = s / n, j
+    return best if best is not None and best_d <= max_px else None
+
+
 # ---------------------------------------------------------------- C1 row filter and O1 occlusion (amendment 4b)
 
 ROWFILTER_MIN_CELLS = 2.0
@@ -589,7 +708,8 @@ def run_fixtures(fx: dict, tol: float) -> list[dict]:
     """Run every case of the fixture file through the mirrors; one {"case", "kind", "error"} row per case (error None = reproduced)."""
     rows = []
     for c in fx["decoder"]:
-        out = decode_ufldv2({"logits": logits_from_sparse(c)}, grid=c["grid"], lanes=c["lanes"], rows=c["rows"], min_points=c["min_points"])
+        out = decode_ufldv2({"logits": logits_from_sparse(c)}, grid=c["grid"], lanes=c["lanes"], rows=c["rows"], min_points=c["min_points"],
+                            window=c.get("window", 1))
         rows.append({"case": c["name"], "kind": "decoder", "error": _lane_diff(c["expected"], out, tol)})
     for c in fx["smoother"]:
         sm = LaneSmootherMirror(**c["params"])
@@ -640,6 +760,17 @@ def run_fixtures(fx: dict, tol: float) -> list[dict]:
         rows.append({"case": c["name"], "kind": "row_filter", "error": _lane_diff(c["expected"], lane_row_filter(c["lanes"], c["cell_px"]), tol)})
     for c in fx.get("occlusion", []):
         rows.append({"case": c["name"], "kind": "occlusion", "error": _lane_diff(c["expected"], lane_occlusion(c["lanes"], c["boxes"]), tol)})
+    for c in fx.get("hud_smoother", []):
+        sm = LaneHudSmootherMirror(**c["params"])
+        ctx = c["context"]
+        err = None if len(c["steps"]) == len(c["expected"]) else "steps vs expected length"
+        for i, (st, exp) in enumerate(zip(c["steps"], c["expected"])):
+            if err:
+                break
+            err = _lane_diff(exp, sm.smooth(st["lanes"], st["t_ms"], ctx["image_w"], ctx["crop_top"], ctx["crop_h"]), tol)
+            if err:
+                err = f"step {i}: {err}"
+        rows.append({"case": c["name"], "kind": "hud_smoother", "error": err})
     return rows
 
 
