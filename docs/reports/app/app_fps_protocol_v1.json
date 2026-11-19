@@ -601,5 +601,18 @@
    "phone": "F21 = F17 + ttc_window w05 vs F17, 3 rounds on battery, same warning gates on the recorded events.csv",
    "never_relaxed": true
   }
+ },
+ "amendment_6c": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any F22 phone result. Observed before: amendment 6b T1 offline (KITTI dev, F17 phone tracks recomputed): TTC MAE 12.7 -> 2.56 s, FCW recall 0.07 -> 0.49 but false warnings 2.2 -> 13.9 /min -> T1 FAIL (gate 1.5 x). Old group B runs (same KITTI dev 0000-0008): ttc=app MAE 30.7 s F1 0.12 FW 2.4/min; ttc=ls5 0.91 s F1 0.52 FW 8.0; ttc=ekf_h 0.43 s F1 0.57 FW 2.9. app_test_v1.md recommended the app default 'V2-M + EKF-h' (Q2 BEST), but the interactive RunConfig default is still range=app, ttc=app (never wired).",
+  "candidate": {
+   "F22": "F17 with run_config range=v2m, ttc=ekf_h (app_test_protocol_v1 Q2 BEST, existing code path DepthTtcStage)"
+  },
+  "gates": {
+   "kitti_phone": "group B on KITTI dev 0000-0008 with the current APK (D-d): FCW F1 >= 0.45, false warnings <= 4 /min, TTC MAE <= 1.0 s",
+   "vn_phone": "F22 vs F17 on the VN clip (minutes 5-15), events.csv warning onsets labelled by Claude: labelled false onsets <= 2 per 10 min per run, and warn_rate >= F17 - 1.0 FPS",
+   "default_rule": "if both gates pass, the interactive default becomes range=v2m, ttc=ekf_h (RunConfig defaults for the interactive app only), in its own commit quoting this amendment",
+   "never_relaxed": true
+  }
  }
 }
