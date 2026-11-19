@@ -94,3 +94,19 @@ events.csv now logs warning onsets (EV). Minutes 5-15 of the clip: F17 control (
 Verdict (amendment 5 gate FW <= F17): F18 FAIL on false warnings -> not the default. The offline FW metric only counted range > 60 m, and these
 are 52-60 m. Next fix to register: S1c range limit 40 m and reject a TTC whose closing speed exceeds a physical bound (oncoming traffic), and
 apply the corridor check before the debounce bypass.
+
+### Phone F17 vs F18 final table (runs/amend5_20261119/P; F17 control = queue label F15, F18 = label F16; 3 rounds, battery 65 -> 15 %)
+
+| Run | FPS 5-20 | det_rate | L3 | B2 lead switches/min | warning onsets (all) | onsets on targets > 40 m |
+|---|---|---|---|---|---|---|
+| F17_r1 | 8.83 | 5.75 | pass | 25.7 | 5 | 0 |
+| F17_r2 | 7.12 | 4.75 | pass | 21.7 | 3 | 0 |
+| F17_r3 | 7.77 | 5.09 | pass | 19.6 | 4 | 0 |
+| F18_r1 | 9.79 | 6.61 | pass | 10.7 | 12 | 6 |
+| F18_r2 | 11.26 | 6.71 | pass | 11.8 | 16 | 10 |
+| F18_r3 | 12.62 | - | FAIL (stopped at 1140 s, battery 15 %) | 13.1 | 10 | 7 |
+
+Verdict (amendment 5 gates): B2 PASS (about -50 %), FW FAIL (F18 warns on oncoming / far targets, see labels above), so F18 is NOT the
+default; app default stays F17. Deviations: F17 FPS this evening (7.1-8.8) is far below the morning F15 campaign (10.3-12.2, same clip and
+config; battery 38-39 C vs 36-37 C for F18): a thermal / battery-state confound, so the FPS difference is not attributed to F18. F18B (tier B)
+and the KITTI phone replay were not run (battery 15 %, user will charge the phone).
