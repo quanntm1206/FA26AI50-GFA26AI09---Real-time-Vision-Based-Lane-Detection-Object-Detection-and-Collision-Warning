@@ -614,5 +614,18 @@
    "default_rule": "if both gates pass, the interactive default becomes range=v2m, ttc=ekf_h (RunConfig defaults for the interactive app only), in its own commit quoting this amendment",
    "never_relaxed": true
   }
+ },
+ "amendment_6d": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any F23 result. Observed before: F22 (v2m + ekf_h) VN phone run r1 minutes 5-15: 8 warning onsets, Claude labelled 4 false (317.7, 323.1, 686.4, 704.3 s: oncoming / very far vehicles at 62-102 m beyond the median near the vanishing point), 3 real (426.6, 560.7, 561.6 s, 7-21 m), 1 doubtful (492.1 s, 14 m truck in the right lane) -> F22 fails the 6c VN gate on r1 (false <= 2 / 10 min). The PC reference (D1 + EKF-h + geometric corridor) shows the same oncoming false warnings at 318-329 s. ttc_gate on40 (amendment 5c) is not applied on the depth-stage TTC path (ekf_h).",
+  "candidate": {
+   "F23": "F22 + ttc_gate on40 also on the depth-stage TTC: the lead TTC is null when the lead range > 40 m or range / ttc > 25 m/s (closing faster than any same-direction lead on these roads, i.e. oncoming)"
+  },
+  "gates": {
+   "offline": "recompute on the F22 phone runs (tracks.csv lead rows: range_m, ttc_s, level): labelled false onsets <= 2 per 10 min in every run, no labelled real onset lost; KITTI dev (a6c phone tracks recomputed): FCW F1 >= 0.55, false warnings <= 3 /min",
+   "phone": "F23 vs F17, as amendment_6c (needs battery / time)",
+   "default_rule": "as amendment_6c with F23 in place of F22",
+   "never_relaxed": true
+  }
  }
 }
