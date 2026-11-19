@@ -31,17 +31,17 @@ param(
     [int]$Rounds = 3,                           # P: rounds per variant
     [string]$FpsLane = "",                      # P: lane model replacing the student in F2-F10 (amendment 1 lane_rule), e.g. clrnet800_rfs
     [hashtable]$FpsOverride = @{},              # P: extra keys for F2-F10 (e.g. @{ gpu_backend = "opencl" } once F9 decides)
-    [hashtable]$F16Extras = $null,              # P: F16 = F15 + these extras (keys lane_curve, lane_smooth, lane_source, lane_every_max, box_smooth, lane_rowfilter, lane_occlusion); required with F16
+    [hashtable]$F16Extras = $null,              # P: F16 = F15 + these extras (keys lane_curve, lane_smooth, lane_source, lane_every_max, box_smooth, lane_rowfilter, lane_occlusion, lead_debounce); required with F16
     [datetime]$StopAt = [datetime]::MaxValue,   # do not start a run that would end after this time (phone needed back); exits the queue
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
 )
 $ErrorActionPreference = "Stop"
 # amendment 4: F16 = F15 + the offline winner combination. It is passed at run time and never guessed: refuse to start without it, and
 # refuse keys / values the app would ignore or reject (a 20-minute phone run must not be wasted on a typo). Keys and values are case-sensitive.
-$F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion")
+$F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion", "lead_debounce")
 $F16Values = @{ lane_curve = @("off", "on"); lane_smooth = @("v1", "v2", "v3"); lane_source = @("last", "hud")
                 lane_every_max = @("0", "2", "3", "4", "5", "6", "7", "8"); box_smooth = @("off", "on")
-                lane_rowfilter = @("off", "on"); lane_occlusion = @("off", "on") }
+                lane_rowfilter = @("off", "on"); lane_occlusion = @("off", "on"); lead_debounce = @("off", "on") }
 $wantF16 = ($Group -eq "P") -and (@(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() }) -contains "F16")
 if ($wantF16) {
     if (-not $F16Extras -or $F16Extras.Count -eq 0) {

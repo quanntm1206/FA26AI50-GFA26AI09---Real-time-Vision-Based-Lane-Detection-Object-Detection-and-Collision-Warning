@@ -116,6 +116,14 @@ class AdasPipeline(
     private var prevLeadTtcS: Double? = null
     private var prevLeadRangeM: Double? = null
     private val leadHold = LeadHold()
+    /**
+     * amendment 4c (S1): lead_debounce=on runs [leadDebounce] on LeadHold's lead. [trackRangeHist] = range history per track id (same cap
+     * as [rangeHist]) so a candidate track has its own app TTC for the safety bypass and the debounced lead's TTC never mixes the ranges
+     * of two tracks. Both stay unused while lead_debounce is off.
+     */
+    @Volatile private var leadDebounceOn = false
+    private val leadDebounce = LeadDebounce()
+    private val trackRangeHist = HashMap<Int, ArrayDeque<RangeSample>>()
     private val kf = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
     private val forward = ForwardAccel()
     private val rangeHist = ArrayDeque<RangeSample>()
@@ -205,6 +213,12 @@ class AdasPipeline(
     fun setLaneOcclusion(on: Boolean) {
         laneOcclusionOn = on
         if (!on) latestDetBoxes = emptyList()
+    }
+    /** lead_debounce [on] (amendment 4c, S1); off = the code of amendments 1-4b, unchanged. */
+    fun setLeadDebounce(on: Boolean) {
+        leadDebounceOn = on
+        leadDebounce.reset()
+        trackRangeHist.clear()
     }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
@@ -418,6 +432,20 @@ class AdasPipeline(
         val geo = if (leadMode == "app") null else GeoCorridor(
             (leadCx ?: bitmap.width / 2.0).toFloat(), (leadCy ?: (yHorizonFrac * bitmap.height).toDouble()).toFloat(), leadCamH.toFloat(),
         )
+        // amendment 4c (S1): per-track range history (detector frames only, as rangeHist), pruned to the tracks of this frame
+        val debounceOn = leadDebounceOn
+        if (debounceOn) {
+            if (runDet) {
+                for (tr in tracks) {
+                    val r = tr.rangeM ?: continue
+                    val h = trackRangeHist.getOrPut(tr.id) { ArrayDeque() }
+                    h.addLast(RangeSample(tNs, r))
+                    while (h.size > 120) h.removeFirst()
+                }
+            }
+            val ids = tracks.mapTo(HashSet()) { it.id }
+            trackRangeHist.keys.retainAll(ids)
+        }
         val selected = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac, geo = geo)
         val hold = if (leadMode == "geo_hold" && geo != null && ego == null) {
             // release a held lead once it is clearly out of the ego corridor (1.5 x half lane width)
@@ -428,6 +456,20 @@ class AdasPipeline(
             leadHold.update(selected, tracks, tNs, ego)
         }
         var lead = hold.lead
+        var leadHeld = hold.isHeld
+        // TTC of any track of this frame: the depth stage's when ttc is not app, else the app estimator on the track's own range history
+        val stageTtc = stage != null && stage.ttcMode != "app"
+        val trackTtc: (Int) -> Double? = { id ->
+            if (stageTtc) depth.firstOrNull { it.trackId == id }?.ttcS
+            else trackRangeHist[id]?.let { TtcEstimator.ttc(it.toList(), tNs) }
+        }
+        if (debounceOn) {
+            // amendment 4c (S1): LeadHold's lead is the candidate; display, tracks.csv, events and TTC follow the debounced lead
+            val cand = hold.lead
+            val id = leadDebounce.update(cand?.id, cand?.let { trackTtc(it.id) }, tracks.mapTo(HashSet()) { it.id })
+            lead = if (id == null) null else if (cand?.id == id) cand else tracks.firstOrNull { it.id == id }
+            leadHeld = hold.isHeld && lead?.id != null && lead?.id == cand?.id
+        }
         var vtLabel: String? = null
         var vtConf: Double? = null
         var vtMs = 0.0
@@ -486,6 +528,8 @@ class AdasPipeline(
         )
         val ttc = if (stage != null && stage.ttcMode != "app") {
             lead?.let { l -> depth.firstOrNull { it.trackId == l.id }?.ttcS }
+        } else if (debounceOn) {
+            lead?.let { l -> trackTtc(l.id) }
         } else {
             TtcEstimator.ttc(rangeHist.toList(), tNs)
         }
@@ -505,7 +549,7 @@ class AdasPipeline(
             else -> lastSpeedSource ?: "GPS"
         }
         return PipelineOutput(
-            tracks, lead, hold.isHeld, lanes, ego, assess, speed, src, ttc,
+            tracks, lead, leadHeld, lanes, ego, assess, speed, src, ttc,
             det.inferMs, laneMs, totalMs, activeLaneModel,
             vtLabel, vtConf, vtMs,
             marking = marking,
@@ -646,6 +690,8 @@ class AdasPipeline(
         lastDetS = Double.NEGATIVE_INFINITY; prevFrameS = Double.NaN
         prevLeadSeen = false; prevLeadTtcS = null; prevLeadRangeM = null
         leadHold.reset()
+        leadDebounce.reset()
+        trackRangeHist.clear()
         depthStage?.reset()
         rangeHist.clear()
         lastLanes = emptyList()

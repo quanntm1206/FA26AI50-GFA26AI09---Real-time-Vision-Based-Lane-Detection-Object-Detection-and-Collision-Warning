@@ -27,12 +27,14 @@ data class FpsConfig(
     val laneRowfilter: String = "off",
     /** lane_occlusion (amendment 4b, O1): off | on = LaneOcclusion with the detector boxes, after the row filter and before the cleaner */
     val laneOcclusion: String = "off",
+    /** lead_debounce (amendment 4c, S1): off | on = [LeadDebounce] after LeadSelector / LeadHold; display, tracks.csv, events and TTC follow the debounced lead */
+    val leadDebounce: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
         .put("lane_smooth", laneSmooth).put("lane_log", if (laneLog) "on" else "off").put("lane_curve", laneCurve)
         .put("lane_source", laneSource).put("lane_every_max", laneEveryMax).put("box_smooth", boxSmooth)
-        .put("lane_rowfilter", laneRowfilter).put("lane_occlusion", laneOcclusion)
+        .put("lane_rowfilter", laneRowfilter).put("lane_occlusion", laneOcclusion).put("lead_debounce", leadDebounce)
 
     /** lane_smooth v2 and v3 draw the HUD lanes interpolated between lane results (AdasPipeline.hudLanes); v1 draws the lanes as they are. */
     val hudInterpolation: Boolean get() = laneSmooth == "v2" || laneSmooth == "v3"
@@ -45,6 +47,9 @@ data class FpsConfig(
 
     /** lane_occlusion=on */
     val laneOcclusionOn: Boolean get() = laneOcclusion == "on"
+
+    /** lead_debounce=on */
+    val leadDebounceOn: Boolean get() = leadDebounce == "on"
 
     companion object {
         val BACKENDS = setOf("auto", "opencl", "gl")
@@ -64,6 +69,8 @@ data class FpsConfig(
         /** lane_rowfilter (amendment 4b, C1) and lane_occlusion (amendment 4b, O1): off | on */
         val LANE_ROWFILTER = setOf("off", "on")
         val LANE_OCCLUSION = setOf("off", "on")
+        /** lead_debounce (amendment 4c, S1): off | on */
+        val LEAD_DEBOUNCE = setOf("off", "on")
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
@@ -97,15 +104,18 @@ data class FpsConfig(
             require(rowfilter in LANE_ROWFILTER) { "lane_rowfilter $rowfilter" }
             val occlusion = str("lane_occlusion") ?: "off"
             require(occlusion in LANE_OCCLUSION) { "lane_occlusion $occlusion" }
+            val debounce = str("lead_debounce") ?: "off"
+            require(debounce in LEAD_DEBOUNCE) { "lead_debounce $debounce" }
             return FpsConfig(
                 sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box,
-                rowfilter, occlusion,
+                rowfilter, occlusion, debounce,
             )
         }
 
         val KEYS = listOf(
             "det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log", "lane_curve",
             "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion",
+            "lead_debounce",
         )
     }
 }

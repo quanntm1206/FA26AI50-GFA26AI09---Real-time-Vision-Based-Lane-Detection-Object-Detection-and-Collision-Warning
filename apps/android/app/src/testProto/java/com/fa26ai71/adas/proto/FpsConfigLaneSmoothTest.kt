@@ -103,4 +103,33 @@ class FpsConfigLaneSmoothTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun laneOcclusionRejectsUnknown() { FpsConfig.fromExtras(mapOf("lane_occlusion" to "1")) }
+
+    // ---- amendment 4c: lead_debounce (S1)
+
+    @Test
+    fun leadDebounceDefaultsOffAndParses() {
+        val d = FpsConfig.fromExtras(emptyMap())
+        assertEquals("off", d.leadDebounce)
+        assertEquals(false, d.leadDebounceOn)
+        assertEquals("off", d.toJson().getString("lead_debounce"))
+        assertEquals(FpsConfig(), d)
+        val on = FpsConfig.fromExtras(mapOf("lead_debounce" to " on "))
+        assertEquals("on", on.leadDebounce)
+        assertEquals(true, on.leadDebounceOn)
+        assertEquals("on", on.toJson().getString("lead_debounce"))
+        assertTrue(FpsConfig.KEYS.contains("lead_debounce"))
+        assertEquals(FpsConfig.KEYS.size, FpsConfig.KEYS.toSet().size)
+    }
+
+    @Test
+    fun leadDebounceKeepsTheOtherExtras() {
+        val c = FpsConfig.fromExtras(mapOf("lead_debounce" to "on", "lane_smooth" to "v3", "box_smooth" to "on"))
+        assertEquals(true, c.leadDebounceOn)
+        assertEquals("v3", c.laneSmooth)
+        assertEquals(true, c.boxSmoothOn)
+        assertEquals(false, c.laneOcclusionOn)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun leadDebounceRejectsUnknown() { FpsConfig.fromExtras(mapOf("lead_debounce" to "yes")) }
 }
