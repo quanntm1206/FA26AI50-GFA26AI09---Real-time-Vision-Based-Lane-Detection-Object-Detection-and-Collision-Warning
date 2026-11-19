@@ -42,15 +42,17 @@ logits through the same ORT CPU path as infer (scripts/phone/student_replica_lan
 needs tensorflow + torch, which the runtime venv does not have, and it writes decoded lanes only, so it cannot give the logits).
 HS = lane_hud_smooth=on: LaneHudSmoother (1 Euro filter on 8 levels of each HUD lane slot, LaneHudSmootherMirror) on the v2 HUD lanes; only
 what the HUD draws changes (hud_lanes.jsonl, J3 on the HUD lanes); the decision lanes, offline_run.json, J1, J2 and J3_decision are v2's.
-Amendment 6 candidate (on top of v2): VP = lane_vp=on: after the (off) row filter / occlusion, the VP estimator (VanishingPointMirror) sees the ego pair
-of the raw lanes and LanePlausibilityMirror filters them (VP distance, jitter, ego width against the car-width virtual lane, truncation at the
-lead box), then the v2 path. The filter runs once the estimate is established (5 accepted results; before that the lanes pass), as in the app.
+Amendment 6 candidate (on top of v2): VP = lane_vp=on: after the (off) row filter / occlusion and the cleaner (K33; the filter used to run before the
+cleaner, that behaviour is gone), the VP estimator (VanishingPointMirror) sees the ego pair of the CLEANED lanes (image pixels, LaneCleaner.cleanImage
+mirror) and LanePlausibilityMirror filters the cleaned lanes (VP distance, jitter, ego width against the car-width virtual lane, truncation at the
+lead box), then LaneSmoother v2 and the interpolator. Order: prefilter -> clean_image -> estimator.update(ego pair of the cleaned lanes) -> plausibility
+(once established) -> smoother -> interpolator. The filter runs once the estimate is established (5 accepted results; before that the lanes pass), as in the app.
 The lead box is the is_lead row of the tracks.csv frame nearest to the lane result's video_ms (none without tracks.csv: no truncation).
 --vp-params tolvp,tolj,minw,maxw replaces the constants (default 60,6,0.9,2.6 = TOL_VP_PX, TOL_J_PX, MIN_WIDTH_RATIO, MAX_WIDTH_RATIO) to tune them
 offline on minutes 0-5 (--j3-from-min 0 --j3-to-min 5); metrics.json gets "vp": {params, reasons (lanes dropped / cut per rule), results,
 results_filtered, vp, vp_mad, ...}. Only the VP variant takes --vp-params.
 Amendment 6 candidate VL (VP + the display fallback of lane_virtual=on, VirtualFallback.kt mirror VirtualFallbackMirror): decisions, offline_run.json,
-J1 / J2 / J3 are VP's (display only). Per result the lanes that leave the VP filter say whether an ego pair (left and right nearest lane at
+J1 / J2 / J3 are VP's (display only). Per result the cleaned lanes that leave the VP filter say whether an ego pair (left and right nearest lane at
 y_ref = 0.85 H) survived; with the state machine "no plausible ego pair for > 300 ms -> show the virtual corridor; ego pair back for >= 200 ms
 -> fade out over 300 ms" every frame of hud_lanes.jsonl is {"video_ms", "lanes", "virtual": false}, and on the frames where the corridor is
 shown (alpha > 0) "lanes" holds its two boundary lines (VirtualLane.lines(10), left then right) and the record gets "virtual": true,
@@ -717,11 +719,12 @@ def scale_calibration(cal: dict, w: int, h: int) -> dict:
 
 
 class VPVariant(V2Variant):
-    """VP (amendment 6) = lane_smooth=v2 + lane_vp=on. On the raw lanes (after the row filter / occlusion, both off here) the VP estimator
-    (VanishingPointMirror, one per image size) sees the ego pair at y_ref = 0.85 H; once it is established (5 accepted results) the lanes go
-    through LanePlausibilityMirror with the car-width virtual lane built from the estimate (VirtualLaneMirror.from_geometry) and the lead box
-    of the tracks.csv frame nearest to the result (simulate sets lead_at); then the cleaner, LaneSmoother v2 and the interpolator as in v2.
-    Before the estimate is established the lanes pass unchanged, as in AdasPipeline.vpStage. set_vp_params replaces the constants
+    """VP (amendment 6, K33) = lane_smooth=v2 + lane_vp=on. After the (off) row filter / occlusion and the cleaner (clean_image), the VP estimator
+    (VanishingPointMirror, one per image size) sees the ego pair of the CLEANED lanes at y_ref = 0.85 H (image pixels, the frame of the VP, the
+    virtual lane and the lead box); once it is established (5 accepted results) the cleaned lanes go through LanePlausibilityMirror with the
+    car-width virtual lane built from the estimate (VirtualLaneMirror.from_geometry) and the lead box of the tracks.csv frame nearest to the
+    result (simulate sets lead_at); then LaneSmoother v2 and the interpolator as in v2. Before the estimate is established the cleaned lanes pass
+    unchanged, as in AdasPipeline.vpStage. The pre-cleaner behaviour of K30 is not kept. set_vp_params replaces the constants
     (tolvp, tolj, minw, maxw). set_calibration (CAL, --vl-cal): the calibrated VP is the estimator's fixed point (established from the first
     result) and the virtual lane is the calibrated corridor, both scaled to the image size, as AdasPipeline.setVirtualCalibration."""
 
@@ -767,29 +770,38 @@ class VPVariant(V2Variant):
             return LM.VirtualLaneMirror.from_calibration(vp, s["x_left"], s["x_right"], w, h)
         return LM.VirtualLaneMirror.from_geometry(vp, w, h, CAR_WIDTH_M, CAM_H_M, fy_for_frame_width(w))
 
-    def prefilter(self, raw_lanes, t_ms: int, crop: Crop):
-        raw_lanes = super().prefilter(raw_lanes, t_ms, crop)
+    def on_result(self, raw_lanes, t_ms: int, crop: Crop):
+        """AdasPipeline.runLaneModel with lane_vp: prefilter (row filter / occlusion, both off here) -> clean_image -> estimator.update(ego
+        pair of the CLEANED lanes) -> plausibility on the cleaned lanes (once established) -> after_vp hook -> smoother -> interpolator."""
+        raw_lanes = self.prefilter(raw_lanes, t_ms, crop)
+        lanes = LM.clean_image(raw_lanes, crop.width / LM.ORI_W, crop.height / LM.ORI_H, float(crop.left), float(crop.top))
         w, h = crop.img_w, crop.img_h
         est = self.estimator
         if est is None or (est.image_w, est.image_h) != (w, h):
             est = self.estimator = self._new_estimator(w, h)
-        left, right = LM.plausibility_ego_pair(raw_lanes, float(w), LM.PLAUS_Y_REF_FRAC * h)
+        left, right = LM.plausibility_ego_pair(lanes, float(w), LM.PLAUS_Y_REF_FRAC * h)
         est.update(left, right)
         self.results += 1
-        if not est.is_established():
-            return raw_lanes
-        if self.established_at is None:
-            self.established_at = self.results - 1
-        vp = est.vp()
-        virtual = self._virtual(vp, w, h)
-        lead = self.lead_at(t_ms) if self.lead_at is not None else None
-        lanes, reasons = self.plaus.apply(raw_lanes, vp, virtual, lead)
-        for k, v in reasons.items():
-            self.reasons[k] += v
-        self.results_filtered += 1
-        self.lanes_in += len(raw_lanes)
-        self.lanes_out += len(lanes)
+        if est.is_established():
+            if self.established_at is None:
+                self.established_at = self.results - 1
+            vp = est.vp()
+            virtual = self._virtual(vp, w, h)
+            lead = self.lead_at(t_ms) if self.lead_at is not None else None
+            n_in = len(lanes)
+            lanes, reasons = self.plaus.apply(lanes, vp, virtual, lead)
+            for k, v in reasons.items():
+                self.reasons[k] += v
+            self.results_filtered += 1
+            self.lanes_in += n_in
+            self.lanes_out += len(lanes)
+        self.after_vp(lanes, crop)
+        lanes = self.smoother.smooth(lanes, t_ms)
+        self.interp.push(lanes, t_ms)
         return lanes
+
+    def after_vp(self, lanes, crop: Crop) -> None:
+        """Hook: the cleaned lanes that leave the VP stage (before the smoother); VL records the ego-pair flag here."""
 
     def vp_summary(self) -> dict:
         est = self.estimator
@@ -811,8 +823,8 @@ VARIANTS["VP"] = VPVariant
 
 class VLVariant(VPVariant):
     """VL (amendment 6) = VP + the display fallback of lane_virtual=on. Decisions, the lanes of offline_run.json and J1 / J2 / J3 are VP's.
-    prefilter records, per lane result, whether an ego pair (left and right nearest lane at y_ref = 0.85 H, plausibility_ego_pair) survived the
-    VP filter (AdasPipeline.lastEgoPlausible); frame_record feeds that flag to VirtualFallbackMirror at every frame time (once per frame, in
+    after_vp records, per lane result, whether an ego pair (left and right nearest lane at y_ref = 0.85 H, plausibility_ego_pair) survived the
+    VP filter in the cleaned lanes (AdasPipeline.lastEgoPlausible); frame_record feeds that flag to VirtualFallbackMirror at every frame time (once per frame, in
     time order: simulate's emit) and, while the corridor is shown (alpha > 0), replaces the frame's lanes in hud_lanes.jsonl by the two
     boundary lines of the virtual lane through the VP estimate (VirtualLaneMirror.lines(10): left, then right) with "virtual": true."""
 
@@ -829,15 +841,13 @@ class VLVariant(VPVariant):
         self.vl_results = 0
         self.vl_results_ego = 0
 
-    def prefilter(self, raw_lanes, t_ms: int, crop: Crop):
-        lanes = super().prefilter(raw_lanes, t_ms, crop)
+    def after_vp(self, lanes, crop: Crop) -> None:
         w, h = crop.img_w, crop.img_h
         left, right = LM.plausibility_ego_pair(lanes, float(w), LM.PLAUS_Y_REF_FRAC * h)
         self.ego_plausible = left is not None and right is not None
         self._wh = (w, h)
         self.vl_results += 1
         self.vl_results_ego += bool(self.ego_plausible)
-        return lanes
 
     def frame_record(self, t_ms: int, lanes_str: str) -> dict:
         """The hud_lanes.jsonl record of the frame at t_ms whose real HUD lanes are lanes_str."""
@@ -861,7 +871,7 @@ class VLVariant(VPVariant):
         return {
             "params": {"lost_ms": self.fallback.lost_ms, "back_ms": self.fallback.back_ms, "fade_ms": self.fallback.fade_ms,
                        "line_step_px": 10.0, "line_end_frac": LM.VL_END_FRAC,
-                       "ego_pair": "left and right nearest lane at y_ref = 0.85 H of the lanes that leave the VP filter (before the cleaner)"},
+                       "ego_pair": "left and right nearest lane at y_ref = 0.85 H of the cleaned lanes that leave the VP filter (before the smoother)"},
             "frames": self.vl_frames, "frames_virtual": self.vl_frames_virtual,
             "share_virtual": self.vl_frames_virtual / self.vl_frames if self.vl_frames else None,
             "onsets": self.vl_onsets, "results": self.vl_results, "results_ego_plausible": self.vl_results_ego,

@@ -223,6 +223,53 @@ class LanePlausibilityTest {
         assertTrue(LanePlausibility().apply(listOf(sl, sr), vp, virtual, null).lanes.isEmpty())
     }
 
+    // K33: LanePlausibility runs on the lanes LaneCleaner.cleanImage returns (image pixels). 1000 x 600 image, lane crop top 150, crop 1000 x 450.
+    private val cleanSx = 1000.0 / 1640.0
+    private val cleanSy = 450.0 / 590.0
+
+    private fun cleaned(lanes: List<List<Pair<Float, Float>>>) = LaneCleaner.cleanImage(lanes, cleanSx, cleanSy, 0.0, 150.0)
+
+    private fun assertLanesNear(expected: List<List<Pair<Float, Float>>>, actual: List<List<Pair<Float, Float>>>, delta: Double = 0.05) {
+        assertEquals(expected.size, actual.size)
+        for ((e, a) in expected.zip(actual)) {
+            assertEquals(e.size, a.size)
+            for ((pe, pa) in e.zip(a)) {
+                assertEquals(pe.first.toDouble(), pa.first.toDouble(), delta)
+                assertEquals(pe.second.toDouble(), pa.second.toDouble(), delta)
+            }
+        }
+    }
+
+    @Test
+    fun cleanedLanesInImageCoordinatesKeepTheEgoPairAndStillLoseTheLaneOffTheVp() {
+        val vertical = rows.map { 100f to it.toFloat() }
+        val adj = through(1.5f, offsetX = 40f)
+        val out = LanePlausibility().apply(cleaned(listOf(egoL, egoR, vertical, adj)), vp, virtual, null)
+        assertLanesNear(listOf(egoL, egoR, adj), out.lanes)
+        assertEquals(reasons("vp" to 1), out.reasons)
+    }
+
+    @Test
+    fun theVpOfTheCleanedEgoPairIsInsideTheHorizonBandOfTheImage() {
+        val (l, r) = LanePlausibility.egoPair(cleaned(listOf(egoL, egoR)), 1000f, LanePlausibility.Y_REF_FRAC * 600)
+        val est = VanishingPoint(1000, 600)
+        repeat(VanishingPoint.MIN_ACCEPTED) { assertTrue(est.update(l, r)) }
+        assertTrue(est.isEstablished())
+        assertEquals(500.0, est.vp().x.toDouble(), 0.5)
+        assertEquals(300.0, est.vp().y.toDouble(), 0.5)
+        assertTrue(est.vp().y >= 0.3f * 600 && est.vp().y <= 0.6f * 600)
+    }
+
+    @Test
+    fun aBarOnTheFarRowsDropsTheRawLaneByJitterButNotTheCleanedOne() {
+        val adj = through(1.5f, offsetX = 40f)
+        val barred = adj.mapIndexed { i, (x, y) -> if (i >= 6) (x + 100f) to y else x to y }
+        assertEquals(reasons("jitter" to 1), LanePlausibility().apply(listOf(egoL, egoR, barred), vp, virtual, null).reasons)
+        val out = LanePlausibility().apply(cleaned(listOf(egoL, egoR, barred)), vp, virtual, null)
+        assertEquals(reasons(), out.reasons)
+        assertEquals(3, out.lanes.size)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rejectsAnEmptyWidthBand() { LanePlausibility(minWidthRatio = 2f, maxWidthRatio = 1f) }
 

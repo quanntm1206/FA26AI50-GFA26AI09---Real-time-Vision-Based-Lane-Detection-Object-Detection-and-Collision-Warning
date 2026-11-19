@@ -957,14 +957,63 @@ def test_vp_variant_passes_lanes_until_the_estimate_is_established_then_drops_th
     crop = lr.Crop(0, TOP, W, CH, W, H)
     lanes = _vp_lanes()
     for k in range(4):
-        assert v.prefilter(lanes, 100 * k, crop) == lanes                       # fallback VP only: nothing is filtered
-    assert v.results_filtered == 0 and v.established_at is None
-    out = v.prefilter(lanes, 400, crop)
-    assert len(out) == 2 and out[0] == lanes[0] and out[1] == lanes[1]
+        v.on_result(lanes, 100 * k, crop)                                       # fallback VP only: nothing is filtered
+    assert v.results_filtered == 0 and v.established_at is None and v.reasons["vp"] == 0
+    out = v.on_result(lanes, 400, crop)
+    assert sum(1 for ln in out if np.mean([p[0] for p in ln]) > 150.0) == 2     # the ego pair left / right of the VP survives
     assert v.reasons["vp"] == 1 and v.results == 5 and v.results_filtered == 1 and v.established_at == 4
-    assert v.estimator.vp() == pytest.approx((VP_VX, VP_VY), abs=1e-6)
+    assert v.estimator.vp() == pytest.approx((VP_VX, VP_VY), abs=1e-3)
     s = v.vp_summary()
     assert s["lanes_in"] == 3 and s["lanes_out"] == 2 and s["vp_accepted"] == 5 and s["params"]["tol_vp_px"] == 60.0
+
+
+ZERO_REASONS = {k: 0 for k in LM.PLAUS_REASONS}
+
+
+def test_vp_on_a_synthetic_image_coordinate_pair_is_not_dropped():
+    v = lr.VARIANTS["VP"]()
+    crop = lr.Crop(0, TOP, W, CH, W, H)
+    pair = [_vp_lane(-0.8), _vp_lane(0.8)]
+    outs = [v.on_result(pair, 100 * k, crop) for k in range(12)]
+    assert [len(o) for o in outs] == [2] * 12
+    assert v.established_at == 4 and v.results_filtered == 8
+    assert v.reasons == ZERO_REASONS and v.lanes_in == v.lanes_out == 16
+    vx, vy = v.estimator.vp()
+    assert 0.30 * H <= vy <= 0.60 * H and (vx, vy) == pytest.approx((VP_VX, VP_VY), abs=1e-3)
+
+
+def _bad_left():
+    """Left lane through the VP with its two nearest rows 120 px to the right (19 rows, 480 .. 300)."""
+    lane = _vp_lane(-0.8, rows=range(480, 299, -10))
+    return [((x + 120.0) if i < 2 else x, y) for i, (x, y) in enumerate(lane)]
+
+
+def test_vp_estimator_sees_the_cleaned_ego_pair_not_the_raw_one():
+    crop = lr.Crop(0, TOP, W, CH, W, H)
+    bad, right = _bad_left(), _vp_lane(0.8, rows=range(480, 299, -10))
+    raw_est = LM.VanishingPointMirror(W, H)
+    left, right_raw = LM.plausibility_ego_pair([bad, right], float(W), LM.PLAUS_Y_REF_FRAC * H)
+    for _ in range(6):
+        raw_est.update(left, right_raw)
+    # the outliers tilt the line of the lower 40 % of the raw lane: the raw pair does not give the VP
+    assert not (raw_est.is_established() and abs(raw_est.vp()[1] - VP_VY) < 5.0)
+    v = lr.VARIANTS["VP"]()
+    for k in range(7):
+        v.on_result([bad, right], 100 * k, crop)
+    assert v.estimator.is_established()
+    assert v.estimator.vp() == pytest.approx((VP_VX, VP_VY), abs=1e-3)       # the cleaner removed the outliers before the estimator
+    assert v.reasons == ZERO_REASONS and v.lanes_in == v.lanes_out == 6
+
+
+def test_vp_plausibility_judges_the_cleaned_lanes():
+    crop = lr.Crop(0, TOP, W, CH, W, H)
+    adj = _vp_lane(1.5, dx=40.0, rows=range(480, 299, -10))                  # 40 px from the VP: stays
+    barred = adj[:17] + [(x + 100.0, y) for x, y in adj[17:]]                  # a bar on the two far rows
+    assert LM.quadratic_rms(barred) > LM.PLAUS_TOL_J_PX                       # the raw lane would be dropped by the jitter rule
+    v = lr.VARIANTS["VP"]()
+    for k in range(7):
+        v.on_result([_vp_lane(-0.8), _vp_lane(0.8), barred], 100 * k, crop)
+    assert v.reasons == ZERO_REASONS and v.lanes_in == v.lanes_out == 9
 
 
 def test_vp_variant_filters_the_lanes_of_the_simulation_and_leaves_the_first_results_alone(tmp_path):
