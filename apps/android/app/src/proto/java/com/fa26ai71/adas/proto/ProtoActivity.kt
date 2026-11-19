@@ -1411,7 +1411,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             runLogger?.let { lg ->
                 val stageTtc = runConfig.ttc != "app"
                 lg.trackRows(out.tracks.mapIndexed { i, tr ->
-                    TracksCsv.row(tNs, frameId.get(), videoMs, tr, out.depth.getOrNull(i), out.ttcS, tr.id == out.lead?.id, stageTtc)
+                    TracksCsv.row(tNs, frameId.get(), videoMs, tr, out.depth.getOrNull(i), out.ttcS, tr.id == out.lead?.id, stageTtc,
+                        stageGated = fpsConfig.ttcGateOn40)
                 })
             }
             // amendment 5 (EV): warning onset / end of the lead, the level of the lead's tracks.csv row
@@ -1420,6 +1421,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 val leadIdx = if (leadId == null) -1 else out.tracks.indexOfFirst { it.id == leadId }
                 val level = WarningEvents.leadLevel(
                     leadIdx >= 0, runConfig.ttc != "app", out.depth.getOrNull(leadIdx)?.level, out.ttcS,
+                    stageGated = fpsConfig.ttcGateOn40,
                 )
                 warningEvents.update(tNs, level, leadId, out.ttcS, out.lead?.rangeM)?.let { runLogger?.event(it.tNs, it.kind, it.detail) }
             }

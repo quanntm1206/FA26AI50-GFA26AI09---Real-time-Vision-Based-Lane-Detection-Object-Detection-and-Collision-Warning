@@ -69,9 +69,12 @@ class WarningEvents {
          * Warning level of the lead of a frame, the same source as the `level` column of the lead's tracks.csv row (TracksCsv.row):
          * with a depth-stage TTC ([stageTtc]) the stage's level of the lead track ([stageLevel], null = no stage row = 0), else the
          * app TTC levels (TracksCsv.WARN_S / CRITICAL_S) of the lead's [ttcS]. No lead: [hasLead] false = 0.
+         * amendment_6d fix: [stageGated] (ttc_gate=on40 with a depth-stage TTC) = [ttcS] is the gated lead TTC of AdasPipeline; a null
+         * [ttcS] (dropped by TtcGate.stageGate) gives 0, else the stage level. Without it the F23 phone runs warned on the ungated level.
          */
-        fun leadLevel(hasLead: Boolean, stageTtc: Boolean, stageLevel: Int?, ttcS: Double?): Int = when {
+        fun leadLevel(hasLead: Boolean, stageTtc: Boolean, stageLevel: Int?, ttcS: Double?, stageGated: Boolean = false): Int = when {
             !hasLead -> 0
+            stageTtc && stageGated && ttcS == null -> 0
             stageTtc -> stageLevel ?: 0
             else -> warningLevel(ttcS, TracksCsv.WARN_S, TracksCsv.CRITICAL_S)
         }
