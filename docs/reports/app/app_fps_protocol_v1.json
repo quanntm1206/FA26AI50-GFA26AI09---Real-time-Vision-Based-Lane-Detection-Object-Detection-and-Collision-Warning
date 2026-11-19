@@ -548,5 +548,17 @@
    "default_rule": "cutin=on2 becomes the app default only if the false-event gate passes; otherwise cutin stays off and the demo shows no cut-in warning",
    "never_relaxed": true
   }
+ },
+ "amendment_5c": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any S1d result. Observed before: phone F18 (S1c + lead_debounce on27 + lane_every_max 3, runs/amend5_20261119/P): B2 about -50 % but 6-10 warning onsets per run on targets at 52-60 m (oncoming traffic beyond the median near the vanishing point, labelled false), F17 0; F18 not default.",
+  "candidate": {
+   "S1d": "S1c with MAX_RANGE_M = 40 m (was 60) and a closing-speed bound: a per-track TTC is null when range / ttc > 25 m/s (no same-direction lead closes faster on these roads; oncoming traffic does). Extra ttc_gate = on40 (on = S1c kept)."
+  },
+  "gates": {
+   "offline": "F18_r1..r3 (amend5) replayed with S1d: warning onsets on targets > 40 m = 0 and on the labelled false onsets of F18_r1 = 0; B2 reduction >= 50 % vs F17 kept; p95 warn_delay <= 200 ms",
+   "phone": "F19 = F17 + ttc_gate on40 + lead_debounce on27 (lane_every_max unchanged from F17) vs F17, 3 rounds on battery (needs the phone charged): amendment_5 phone gates (FW <= F17 and labelled false <= 2 / 10 min, B2 <= 0.5 x F17, L3, warn_rate)",
+   "never_relaxed": true
+  }
  }
 }
