@@ -99,5 +99,9 @@ class WarningEventsTest {
         assertEquals(2, WarningEvents.leadLevel(true, true, 2, 9.0))
         assertEquals(0, WarningEvents.leadLevel(true, true, null, 0.5))
         assertEquals(0, WarningEvents.leadLevel(false, true, 2, 0.5))
+        // amendment_6d fix: stage TTC dropped by the on40 gate -> 0; kept -> the stage level; ungated unchanged
+        assertEquals(0, WarningEvents.leadLevel(true, true, 2, null, stageGated = true))
+        assertEquals(2, WarningEvents.leadLevel(true, true, 2, 1.2, stageGated = true))
+        assertEquals(2, WarningEvents.leadLevel(true, true, 2, null))
     }
 }

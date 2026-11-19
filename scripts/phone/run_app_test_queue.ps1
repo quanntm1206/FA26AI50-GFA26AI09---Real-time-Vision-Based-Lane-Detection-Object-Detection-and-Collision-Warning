@@ -9,6 +9,10 @@ AdasTest queue for app_test_protocol_v1 (docs/reports/app/app_test_protocol_v1.j
   # amendment_5c (S1d): ttc_gate = "on40" (range <= 40 m + TTC dropped above a 25 m/s closing speed), e.g. F19 = F17 extras + @{ ttc_gate = "on40"; lead_debounce = "on27" }
   # amendment 5 (CI): the cut-in warning is an extra too, e.g. -F16Extras @{ cutin = "on" } (events.csv gets kind "cutin" rows)
   # amendment 5 (SD, HS): the wider decoder window and the display-only HUD lane smoothing are extras too, e.g. -F16Extras @{ lane_window = "2" } or @{ lane_hud_smooth = "on" }
+  # amendment 6 (VP): the vanishing-point lane plausibility filter is an extra too, e.g. -F16Extras @{ lane_vp = "on" } (lanes.csv has the vp_x / vp_y columns in every run with lane_log)
+  # amendment 6 (VL, CAL): the virtual-lane display fallback and its calibration are extras too: -F16Extras @{ lane_virtual = "on" } (VL = VP + the fallback, so the lane_vp filter runs too)
+  # and @{ lane_vp = "on"; lane_virtual = "on"; vl_cal = '{"vp_x":640,"vp_y":324,"x_left":420,"x_right":880,"image_w":1280,"image_h":720}' } (vl_cal = the json of the setup screen, or the path of a file with it;
+  # it overrides the calibration stored on the phone; without it the stored one is used, else the car-width geometry; run.json / headless.json log lane_vp, lane_virtual and the calibration used)
 Every run: wait for the battery (>= 20 % or charged back to >= 90 %, asks the user), cool down (thermal NONE + SKIN <= 34 C held
 120 s; skipped for group B accuracy runs), launch AdasTest headless, poll DONE, pull the run folder to <Out>/<group>/<label>,
 write host_power.csv (dumpsys battery at start / end). Existing labels are skipped, so the queue can be restarted.
@@ -35,26 +39,52 @@ param(
     [int]$Rounds = 3,                           # P: rounds per variant
     [string]$FpsLane = "",                      # P: lane model replacing the student in F2-F10 (amendment 1 lane_rule), e.g. clrnet800_rfs
     [hashtable]$FpsOverride = @{},              # P: extra keys for F2-F10 (e.g. @{ gpu_backend = "opencl" } once F9 decides)
-    [hashtable]$F16Extras = $null,              # P: F16 = F15 + these extras (keys lane_curve, lane_smooth, lane_source, lane_every_max, box_smooth, lane_rowfilter, lane_occlusion, lead_debounce, ttc_gate, cutin, lane_window, lane_hud_smooth); required with F16
+    [hashtable]$F16Extras = $null,              # P: F16 = F15 + these extras (keys lane_curve, lane_smooth, lane_source, lane_every_max, box_smooth, lane_rowfilter, lane_occlusion, lead_debounce, ttc_gate, cutin, lane_window, lane_hud_smooth, lane_vp, lane_virtual, vl_cal); required with F16
     [datetime]$StopAt = [datetime]::MaxValue,   # do not start a run that would end after this time (phone needed back); exits the queue
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
 )
 $ErrorActionPreference = "Stop"
 # amendment 4: F16 = F15 + the offline winner combination. It is passed at run time and never guessed: refuse to start without it, and
 # refuse keys / values the app would ignore or reject (a 20-minute phone run must not be wasted on a typo). Keys and values are case-sensitive.
-$F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion", "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth")
+$F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion", "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp", "lane_virtual", "vl_cal", "range", "ttc")
 $F16Values = @{ lane_curve = @("off", "on"); lane_smooth = @("v1", "v2", "v3"); lane_source = @("last", "hud")
                 lane_every_max = @("0", "2", "3", "4", "5", "6", "7", "8"); box_smooth = @("off", "on")
                 lane_rowfilter = @("off", "on"); lane_occlusion = @("off", "on"); lead_debounce = @("off", "on", "on27"); ttc_gate = @("off", "on", "on40"); cutin = @("off", "on")
-                lane_window = @("1", "2", "3"); lane_hud_smooth = @("off", "on") }
+                lane_window = @("1", "2", "3"); lane_hud_smooth = @("off", "on"); lane_vp = @("off", "on"); lane_virtual = @("off", "on")
+                range = @("app", "v2m", "fuc"); ttc = @("app", "ls5", "ekf_h") }  # amendment 6c: run_config range / ttc (F22)
+# amendment 6 (CAL): vl_cal is the calibration json of the setup screen (or the path of a file holding it). It is checked here as the app checks it
+# (VirtualLaneCalibration.Result.fromJson: the six numbers, vp_y above the bottom row, x_left < x_right; "created" optional) and returned as compact
+# single-line json, because the value travels through adb to the phone's shell (see Run-One).
+function Resolve-VlCal([string]$value) {
+    $text = $value.Trim()
+    if (-not $text.StartsWith("{")) {
+        if (-not (Test-Path -LiteralPath $text -PathType Leaf)) { throw "-F16Extras vl_cal '$value' is neither a json object nor an existing file" }
+        $text = Get-Content -LiteralPath $text -Raw -Encoding utf8
+    }
+    try { $c = $text | ConvertFrom-Json -ErrorAction Stop } catch { throw "-F16Extras vl_cal is not valid json: $($_.Exception.Message)" }
+    $num = @{}
+    foreach ($k in @("vp_x", "vp_y", "x_left", "x_right", "image_w", "image_h")) {
+        if (-not ($c.PSObject.Properties.Name -contains $k)) { throw "-F16Extras vl_cal lacks '$k'" }
+        $v = 0.0
+        if (-not [double]::TryParse("$($c.$k)", [Globalization.NumberStyles]::Float, [Globalization.CultureInfo]::InvariantCulture, [ref]$v) -or [double]::IsNaN($v) -or [double]::IsInfinity($v)) {
+            throw "-F16Extras vl_cal '$k' is not a number: $($c.$k)"
+        }
+        $num[$k] = $v
+    }
+    if ($num.image_w -le 0 -or $num.image_h -le 0 -or $num.image_w -ne [math]::Floor($num.image_w) -or $num.image_h -ne [math]::Floor($num.image_h)) { throw "-F16Extras vl_cal image_w / image_h must be positive integers" }
+    if ($num.vp_y -ge $num.image_h) { throw "-F16Extras vl_cal vp_y $($num.vp_y) is not above the bottom row $($num.image_h)" }
+    if ($num.x_left -ge $num.x_right) { throw "-F16Extras vl_cal x_left $($num.x_left) must be left of x_right $($num.x_right)" }
+    return ($c | ConvertTo-Json -Compress)
+}
 $wantF16 = ($Group -eq "P") -and (@(($Variants -join ",").Split(",") | ForEach-Object { $_.Trim() }) -contains "F16")
 if ($wantF16) {
     if (-not $F16Extras -or $F16Extras.Count -eq 0) {
         throw "variant F16 needs -F16Extras (the offline winner combination), e.g. -F16Extras @{ lane_smooth = 'v3'; lane_curve = 'on' }; keys: $($F16Keys -join ', ')"
     }
-    foreach ($k in $F16Extras.Keys) {
-        $allowed = $F16Values["$k"]
+    foreach ($k in @($F16Extras.Keys)) {
         if ($F16Keys -cnotcontains "$k") { throw "-F16Extras key '$k' is not one of: $($F16Keys -join ', ')" }
+        if ("$k" -ceq "vl_cal") { $F16Extras[$k] = Resolve-VlCal "$($F16Extras[$k])"; continue }
+        $allowed = $F16Values["$k"]
         if ($allowed -cnotcontains "$($F16Extras[$k])") { throw "-F16Extras $k = '$($F16Extras[$k])' is not one of: $($allowed -join ', ')" }
     }
 }
@@ -157,7 +187,13 @@ function Run-One([string]$label, [string]$clip, [hashtable]$es, [int]$durationS,
         $b0 = Batt
         $before = (Sh "ls $logRoot") -join " "
         $extra = @("--es", "video", "clips/$clip", "--ei", "duration_s", "$durationS")
-        foreach ($k in $es.Keys) { $extra += @("--es", $k, $es[$k]) }
+        foreach ($k in $es.Keys) {
+            $v = "$($es[$k])"
+            # amendment 6 (CAL): vl_cal is json. adb hands the words to the phone's shell, which would strip the double quotes, so the value goes in
+            # single quotes; the inner double quotes get a backslash for the Windows command line unless pwsh already escapes them (Standard mode)
+            if ($k -ceq "vl_cal") { $v = if ($PSNativeCommandArgumentPassing -eq "Standard") { "'$v'" } else { "'" + ($v -replace '"', '\"') + "'" } }
+            $extra += @("--es", $k, $v)
+        }
         Sh "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; logcat -c" | Out-Null
         Write-Output "RUN $label attempt $att $cs battery=$($b0.level)% usb=$($b0.usb) $(Get-Date -Format HH:mm:ss)"
         A (@("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity") + $extra) | Out-Null

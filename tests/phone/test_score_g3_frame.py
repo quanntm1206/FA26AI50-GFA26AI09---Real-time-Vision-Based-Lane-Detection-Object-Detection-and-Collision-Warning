@@ -285,3 +285,181 @@ def test_hud_frames_use_the_tracks_frame_nearest_to_the_hud_frame():
     rb = g3.RunBoxes({40: [(280.0, 0.0, 320.0, 1000.0, 0.9, "bus")]})
     r = g3.score_hud([{"video_ms": 45, "lanes": lanes_s}], items, refs, rb, 0.17)
     assert r["g4_excluded_rows"] == 33 and r["g4_sides"] == 1
+
+
+# ---------------------------------------------------------------- amendment_6: NL / JA / OV, --window-min
+
+def test_nl_empty_reference_with_a_drawn_ego_lane():
+    run = [lane(300, 300, y0=700.0, y1=100.0), lane(700, 700, y0=700.0, y1=100.0)]
+    r = g3.frame_extra(run, [], W, CROP_TOP, CROP_H)
+    assert r["nl"] is True and r["ref_empty"] is True
+    # a reference lane that does not reach y_ref is no ego pair either
+    short = lane(300, 300, y0=500.0, y1=400.0)
+    assert g3.frame_extra(run, [short], W, CROP_TOP, CROP_H)["nl"] is True
+    # one drawn side is enough
+    assert g3.frame_extra(run[:1], [], W, CROP_TOP, CROP_H)["nl"] is True
+
+
+def test_nl_not_counted_when_reference_has_a_side_or_run_draws_nothing():
+    run = [lane(300, 300, y0=700.0, y1=100.0), lane(700, 700, y0=700.0, y1=100.0)]
+    r = g3.frame_extra(run, [lane(300)], W, CROP_TOP, CROP_H)           # reference has the left side only
+    assert r["nl"] is False and r["ref_empty"] is False
+    r = g3.frame_extra([], [], W, CROP_TOP, CROP_H)                     # both empty: reference empty, nothing drawn
+    assert r["nl"] is False and r["ref_empty"] is True
+    r = g3.frame_extra([lane(300, 300, y0=500.0, y1=400.0)], [], W, CROP_TOP, CROP_H)   # drawn lane does not reach y_ref: no ego side
+    assert r["nl"] is False and r["ref_empty"] is True
+
+
+def test_ja_straight_and_exact_quadratic_lanes_have_zero_residual():
+    assert g3.lane_ja(lane(300, 450)) == pytest.approx(0.0, abs=1e-6)
+    ys = np.linspace(700.0, 400.0, 9)
+    quad = np.stack([200.0 + 0.001 * (ys - 500.0) ** 2, ys], 1)
+    assert g3.lane_ja(quad) == pytest.approx(0.0, abs=1e-6)
+    assert g3.lane_ja(quad[::-1]) == pytest.approx(0.0, abs=1e-6)     # point order does not matter
+
+
+def test_ja_noisy_lane_matches_numpy_polyfit_and_short_lane_is_skipped():
+    ln = lane(300, 300, y0=700.0, y1=400.0, n=31)
+    ln[:, 0] += 3.0 * np.where(np.arange(31) % 2 == 0, 1.0, -1.0)
+    c = np.polyfit(ln[:, 1], ln[:, 0], 2)
+    expected = float(np.sqrt(np.mean((ln[:, 0] - np.polyval(c, ln[:, 1])) ** 2)))
+    got = g3.lane_ja(ln)
+    assert got == pytest.approx(expected, rel=1e-6)
+    assert 2.5 < got <= 3.0
+    assert g3.lane_ja(lane(300, 450, n=4)) is None
+    assert g3.lane_ja(lane(300, 450, n=5)) == pytest.approx(0.0, abs=1e-6)     # 5 points are scored
+    assert g3.lane_ja(np.zeros((0, 2))) is None
+
+
+def test_ja_frame_marks_ego_and_adjacent_lanes():
+    noisy = lane(100, 100, y0=700.0, y1=400.0)
+    noisy[:, 0] += 4.0 * np.where(np.arange(len(noisy)) % 2 == 0, 1.0, -1.0)
+    run = [noisy, lane(300, 300, y0=700.0, y1=100.0), lane(700, 700, y0=700.0, y1=100.0), lane(900, 900, n=3)]
+    r = g3.frame_extra(run, [], W, CROP_TOP, CROP_H)
+    assert [ego for _, ego in r["ja"]] == [False, True, True]            # the 3-point lane has no JA
+    assert r["ja"][0][0] > 3.0 and r["ja"][1][0] == pytest.approx(0.0, abs=1e-6)
+
+
+def test_ov_lane_over_a_lead_box_by_hand():
+    run = [lane(300, 300, y0=700.0, y1=100.0), lane(700, 700, y0=700.0, y1=100.0), lane(100, 100, y0=700.0, y1=100.0)]
+    # y = 700, 680, ... 100 (31 points per lane); the left ego lane is inside the box x-range; the box bottom edge is y = 400
+    box = (280.0, 300.0, 320.0, 400.0)
+    r = g3.frame_extra(run, [], W, CROP_TOP, CROP_H, box)
+    # points with y < 400: 380, 360, ... 100 = 15 (the point at y == 400 is on the edge, not above; points above the box top count too);
+    # the right ego lane (x = 700) is outside the box and the lane at x = 100 is not an ego lane
+    assert r["ov"] == (15, 62)
+    assert g3.frame_extra(run, [], W, CROP_TOP, CROP_H, None)["ov"] is None      # no lead: frame not counted
+
+
+def test_ov_box_is_widened_by_10_percent_of_its_width_on_each_side():
+    box = (280.0, 300.0, 320.0, 400.0)                                 # width 40 -> x in [276, 324]
+    assert g3.ego_over_lead([lane(323, 323, y0=700.0, y1=100.0)], box) == (15, 31)
+    assert g3.ego_over_lead([lane(277, 277, y0=700.0, y1=100.0)], box) == (15, 31)
+    assert g3.ego_over_lead([lane(325, 325, y0=700.0, y1=100.0)], box) == (0, 31)
+    assert g3.ego_over_lead([lane(275, 275, y0=700.0, y1=100.0)], box) == (0, 31)
+    assert g3.ego_over_lead([None, None], box) == (0, 0)
+    # a lane entirely below the box bottom edge is not over it
+    assert g3.ego_over_lead([lane(300, 300, y0=700.0, y1=410.0)], box)[0] == 0
+
+
+def test_extra_stats_by_hand():
+    frames = [
+        {"nl": True, "ref_empty": True, "ja": [(1.0, True), (3.0, False)], "ov": (15, 62)},
+        {"nl": False, "ref_empty": True, "ja": [(5.0, False), (7.0, False)], "ov": (5, 38)},
+        {"nl": False, "ref_empty": False, "ja": [], "ov": None},
+    ]
+    s = g3.extra_stats(frames)
+    assert s["nl_rate"] == pytest.approx(1 / 3) and s["nl_frames"] == 1 and s["ref_empty_frames"] == 2
+    assert s["ja_p50_px"] == pytest.approx(4.0) and s["ja_p90_px"] == pytest.approx(6.4) and s["ja_lanes"] == 4
+    assert s["ja_adj_p90_px"] == pytest.approx(6.6) and s["ja_adj_lanes"] == 3         # lanes 3, 5, 7
+    assert (s["ov_points"], s["ego_points"], s["ov_frames"]) == (20, 100, 2)
+    assert s["ov_rate"] == pytest.approx(0.2)
+    e = g3.extra_stats([])
+    assert e["nl_rate"] is None and e["ja_p50_px"] is None and e["ja_p90_px"] is None and e["ja_adj_p90_px"] is None
+    assert e["ov_rate"] is None and (e["nl_frames"], e["ja_lanes"], e["ov_points"], e["ego_points"]) == (0, 0, 0, 0)
+
+
+def write_lead_tracks(path, rows):
+    """rows: (video_ms, is_lead, x1, y1, x2, y2, predicted)."""
+    lines = [TRACK_HEADER]
+    for i, (ms, lead, x1, y1, x2, y2, pred) in enumerate(rows):
+        lines.append(f"{i},{i},{ms},{i},car,0.9,{x1},{y1},{x2},{y2},,,,0,{lead},,{pred}\n")
+    Path(path).write_text("".join(lines), encoding="utf-8")
+
+
+def test_lead_boxes_nearest_frame_and_no_lead(tmp_path):
+    p = tmp_path / "tracks.csv"
+    write_lead_tracks(p, [
+        (0, 0, 1, 1, 2, 2, 0),                 # frame 0: a car that is not the lead
+        (100, 0, 5, 5, 6, 6, 0),
+        (100, 1, 280, 300, 320, 400, 0),       # frame 100: lead
+        (200, 1, 10, 20, 30, 40, 1),           # frame 200: lead (a predicted row counts)
+    ])
+    lb = g3.read_lead_boxes(p)
+    assert lb.lead_at(0) is None and lb.lead_at(40) is None            # nearest frame 0 has no lead
+    assert lb.lead_at(60) == (280.0, 300.0, 320.0, 400.0)
+    assert lb.lead_at(50) is None                                      # tie 0 / 100 -> earlier frame
+    assert lb.lead_at(150) == (280.0, 300.0, 320.0, 400.0)             # tie 100 / 200 -> earlier frame
+    assert lb.lead_at(151) == (10.0, 20.0, 30.0, 40.0)
+    assert lb.lead_at(99999) == (10.0, 20.0, 30.0, 40.0)
+    assert g3.read_lead_boxes(tmp_path / "missing.csv") is None
+    assert g3.LeadBoxes({}).lead_at(0) is None
+
+
+def test_lead_boxes_missing_column_fails_closed(tmp_path):
+    p = tmp_path / "tracks.csv"
+    p.write_text("video_ms,x1,y1,x2,y2\n0,1,2,3,4\n", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        g3.read_lead_boxes(p)
+
+
+def test_score_extra_uses_the_lead_of_the_tracks_frame_nearest_to_each_result():
+    items, refs, top, ch = _items_and_refs()              # results at 0 / 100 ms, reference non-empty
+    lb = g3.LeadBoxes({0: None, 90: (280.0, 300.0, 320.0, 400.0)})
+    fr = g3.score_extra(items, refs, lb, 0.17)
+    assert fr[0]["ov"] is None                            # nearest frame (0 ms) has no lead
+    left = lane(300, 300, y0=720.0, y1=100.0)
+    assert fr[1]["ov"] == (int((left[:, 1] < 400.0).sum()), 62)
+    assert all(f["nl"] is False and f["ref_empty"] is False for f in fr)
+    assert g3.extra_stats(fr)["ov_frames"] == 1
+    assert g3.score_extra(items, refs, None, 0.17)[0]["ov"] is None
+    # existing outputs of score_items are unchanged by the extra pass
+    rows, g4 = g3.score_items(items, refs, None, 0.17)
+    assert all(set(r) == {"seq", "video_ms", "left", "right"} for r in rows)
+
+
+def test_score_extra_nl_on_a_road_without_markings():
+    items, _, top, ch = _items_and_refs()
+    fr = g3.score_extra(items, [[], []], None, 0.17)       # CLRNet draws nothing, the app draws an ego pair
+    s = g3.extra_stats(fr)
+    assert (s["nl_frames"], s["ref_empty_frames"]) == (2, 2) and s["nl_rate"] == pytest.approx(1.0)
+
+
+def test_hud_block_has_nl_ja_ov():
+    items, refs, top, ch = _items_and_refs()
+    left, right = lane(300, 300, y0=720.0, y1=100.0), lane(700, 700, y0=720.0, y1=100.0)
+    hud = [{"video_ms": 45, "lanes": g3.encode_lanes([left, right])}]
+    lb = g3.LeadBoxes({40: (280.0, 300.0, 320.0, 400.0)})
+    r = g3.score_hud(hud, items, refs, None, 0.17, lb)
+    assert r["nl_rate"] == pytest.approx(0.0) and r["nl_frames"] == 0
+    assert r["ja_lanes"] == 2 and r["ja_p90_px"] == pytest.approx(0.0, abs=1e-6) and r["ja_adj_p90_px"] is None
+    assert (r["ov_points"], r["ego_points"]) == (int((left[:, 1] < 400.0).sum()), 62)
+    assert r["ov_rate"] == pytest.approx(r["ov_points"] / 62)
+    # without a lead structure OV has no value and the G3 / G4 keys stay as before
+    r0 = g3.score_hud(hud, items, refs, None, 0.17)
+    assert r0["ov_rate"] is None and r0["ego_points"] == 0 and r0["n"] == 1 and r0["agree_rate"] == pytest.approx(1.0)
+    # empty reference: NL on the HUD lanes
+    assert g3.score_hud(hud, items, [[], []], None, 0.17)["nl_frames"] == 1
+
+
+def test_window_min_selects_clip_minutes_by_video_ms():
+    assert g3.parse_window_min("5,15") == (5.0, 15.0)
+    assert g3.parse_window_min("0,1e9") == g3.DEFAULT_WINDOW_MIN
+    for bad in ("15,5", "5,5", "x", "5", "-1,5"):
+        with pytest.raises(SystemExit):
+            g3.parse_window_min(bad)
+    recs = [{"video_ms": ms} for ms in (0, 299999, 300000, 899999, 900000, 5_000_000)]
+    assert [r["video_ms"] for r in g3.filter_window(recs, (5.0, 15.0))] == [300000, 899999]
+    assert [r["video_ms"] for r in g3.filter_window(recs, (0.0, 5.0))] == [0, 299999]
+    assert g3.filter_window(recs) == recs                               # default window keeps everything
+    assert g3.filter_window([], (5.0, 15.0)) == []

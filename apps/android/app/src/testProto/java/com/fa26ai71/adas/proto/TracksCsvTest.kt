@@ -37,4 +37,25 @@ class TracksCsvTest {
             TracksCsv.row(1L, 2L, null, tr, null, appLeadTtcS = 1.4, isLead = false),
         )
     }
+
+    @Test
+    fun stageGatedLeadRowLogsTheGatedTtcAndLevelZeroWhenDropped() {
+        val tr = Track(id = 7, box = box, age = 3, hits = 3, rangeM = 60.0)
+        val d = DepthTrack(7, 60.0, 61.0, "fused", 2.0, 1)
+        // gate dropped the TTC (lead at 60 m): level 0, empty ttc
+        assertEquals(
+            "1,2,,7,car,0.875,10.5,20.25,110.5,90.75,60.0,61.0,,0,1,fused,0",
+            TracksCsv.row(1L, 2L, null, tr, d, appLeadTtcS = null, isLead = true, stageTtc = true, stageGated = true),
+        )
+        // gate kept it: the stage level
+        assertEquals(
+            "1,2,,7,car,0.875,10.5,20.25,110.5,90.75,60.0,61.0,2.0,1,1,fused,0",
+            TracksCsv.row(1L, 2L, null, tr, d, appLeadTtcS = 2.0, isLead = true, stageTtc = true, stageGated = true),
+        )
+        // non-lead rows keep the stage values
+        assertEquals(
+            "1,2,,7,car,0.875,10.5,20.25,110.5,90.75,60.0,61.0,2.0,1,0,fused,0",
+            TracksCsv.row(1L, 2L, null, tr, d, appLeadTtcS = null, isLead = false, stageTtc = true, stageGated = true),
+        )
+    }
 }

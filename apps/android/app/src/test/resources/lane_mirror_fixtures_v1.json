@@ -1,7 +1,7 @@
 {
  "version": 1,
  "tolerance_px": 0.5,
- "note": "Shared by tests/phone/test_lane_mirror.py (scripts/phone/lane_mirror.py) and LaneMirrorFixtureTest.kt (UfldV2Decoder, LaneSmoother, LaneInterpolator, and for amendment 4 LaneCurve, LaneSmootherV3). Points are [x, y]. Section curve: c = [c0, c1, c2], y = [y_min, y_max], optional to_image {sx, sy, x0, y0} applied first, x_at = [[y, x]] checks of x(y), expected = sample(step_px) as one list of points. Section smoother_v3: params = LaneSmootherV3 constructor values, context = {image_w, crop_top, crop_h} of every step, steps = {t_ms, curves: [{c, y}]}, expected[i] = list of lanes (sampled every 10 px, slot order ego-L, ego-R, adj-L, adj-R) of step i; numbers hand-derived (Kalman c0 gains 29/54 at the second result of a track, 33/58 after one result without update, P = 25 + 4 per step). Decoder logits are built from a sparse description: loc = fill everywhere, cells = [lane, row, cell, value] overrides, exist = [absent: 5, -5] everywhere, exist overrides = [lane, row, e0, e1]; a row is present when e1 > e0. Smoother steps are fed in order, expected[i] is the output of step i. Interpolator: all pushes, then the queries. Amendment 4b: section row_filter = {cell_px, lanes, expected} for LaneRowFilter.filter (C1); section occlusion = {boxes: [[x1, y1, x2, y2, conf, class]], lanes, expected} for LaneOcclusion.apply (O1); lane points are listed bottom row up, expected lanes keep the input order. Expected numbers were derived by hand from the Kotlin rules with inputs chosen to be exactly computable (grid 41 -> cell step 1639/40 = 40.975; fill -30 makes neighbour weights ~1e-13). Amendment 5: a decoder case may carry \"window\" (cells each side of the argmax, default 1; d8-d12); section hud_smoother = {params: LaneHudSmoother constructor values (min_cutoff_hz, beta, d_cutoff_hz, reset_px, drop_ms, y_ref_frac), context: {image_w, crop_top, crop_h}, steps: [{t_ms, lanes}], expected[i] = lanes drawn at step i in slot order (8 samples per lane, evenly spaced from the near to the far end)}; the 1 Euro numbers were derived by hand for dt = 0.033 s (alpha_d = 0.171736; step of 50 px: speed 1515 px/s, cutoff 5.704 Hz, alpha 0.5419 -> 327.0928, then 338.5316; step of 100 px: cutoff 10.908 Hz, alpha 0.6934 -> 369.3419).",
+ "note": "Shared by tests/phone/test_lane_mirror.py (scripts/phone/lane_mirror.py) and LaneMirrorFixtureTest.kt (UfldV2Decoder, LaneSmoother, LaneInterpolator, and for amendment 4 LaneCurve, LaneSmootherV3). Points are [x, y]. Section curve: c = [c0, c1, c2], y = [y_min, y_max], optional to_image {sx, sy, x0, y0} applied first, x_at = [[y, x]] checks of x(y), expected = sample(step_px) as one list of points. Section smoother_v3: params = LaneSmootherV3 constructor values, context = {image_w, crop_top, crop_h} of every step, steps = {t_ms, curves: [{c, y}]}, expected[i] = list of lanes (sampled every 10 px, slot order ego-L, ego-R, adj-L, adj-R) of step i; numbers hand-derived (Kalman c0 gains 29/54 at the second result of a track, 33/58 after one result without update, P = 25 + 4 per step). Decoder logits are built from a sparse description: loc = fill everywhere, cells = [lane, row, cell, value] overrides, exist = [absent: 5, -5] everywhere, exist overrides = [lane, row, e0, e1]; a row is present when e1 > e0. Smoother steps are fed in order, expected[i] is the output of step i. Interpolator: all pushes, then the queries. Amendment 4b: section row_filter = {cell_px, lanes, expected} for LaneRowFilter.filter (C1); section occlusion = {boxes: [[x1, y1, x2, y2, conf, class]], lanes, expected} for LaneOcclusion.apply (O1); lane points are listed bottom row up, expected lanes keep the input order. Expected numbers were derived by hand from the Kotlin rules with inputs chosen to be exactly computable (grid 41 -> cell step 1639/40 = 40.975; fill -30 makes neighbour weights ~1e-13). Amendment 5: a decoder case may carry \"window\" (cells each side of the argmax, default 1; d8-d12); section hud_smoother = {params: LaneHudSmoother constructor values (min_cutoff_hz, beta, d_cutoff_hz, reset_px, drop_ms, y_ref_frac), context: {image_w, crop_top, crop_h}, steps: [{t_ms, lanes}], expected[i] = lanes drawn at step i in slot order (8 samples per lane, evenly spaced from the near to the far end)}; the 1 Euro numbers were derived by hand for dt = 0.033 s (alpha_d = 0.171736; step of 50 px: speed 1515 px/s, cutoff 5.704 Hz, alpha 0.5419 -> 327.0928, then 338.5316; step of 100 px: cutoff 10.908 Hz, alpha 0.6934 -> 369.3419). Amendment 6 (VP): section vp = {params: {image_w, image_h, fallback_horizon_frac, window}, steps: [{left, right, repeat} (the pair is fed `repeat` times) or {fixed: [x, y]} (setFixed)], expected[i] = {vp: [x, y], count, mad: [mx, my] | null} after step i}, lanes listed bottom row up, a null lane = missing; section virtual_lane = {kind: calibration (xl, xr) | geometry (car_width_m, cam_h, fy), image_w, image_h, vp, step_px, left, right = boundary points from the bottom row up, width_at: [[y, width]]}; section plausibility = {context: {image_w, image_h}, vp, virtual: {kind, xl, xr | car_width_m, cam_h, fy}, params (optional tol_vp_px, tol_j_px, min_width_ratio, max_width_ratio), lead: [x1, y1, x2, y2] | null, lanes, expected, reasons: only the non-zero counts of vp / jitter / width / lead_truncated / lead_empty}. All numbers of these three sections were derived by hand from lines through a vanishing point with exactly representable coordinates.",
  "decoder": [
   {
    "name": "d1_two_lanes_second_dropped",
@@ -785,6 +785,362 @@
      [[900.0, 600.0], [900.0, 585.7143], [900.0, 571.4286], [900.0, 557.1429], [900.0, 542.8571], [900.0, 528.5714], [900.0, 514.2857], [900.0, 500.0]]
     ]
    ]
+  }
+ ],
+ "vp": [
+  {
+   "name": "vp1_fallback_until_five_then_exact_intersection",
+   "params": {"image_w": 1000, "image_h": 600, "fallback_horizon_frac": 0.45, "window": 60},
+   "steps": [
+    {"repeat": 4,
+     "left": [[160, 600], [200, 560], [240, 520], [280, 480], [320, 440], [360, 400], [400, 360], [440, 320]],
+     "right": [[790, 600], [760, 560], [730, 520], [700, 480], [670, 440], [640, 400], [610, 360], [580, 320]]},
+    {"repeat": 1,
+     "left": [[160, 600], [200, 560], [240, 520], [280, 480], [320, 440], [360, 400], [400, 360], [440, 320]],
+     "right": [[790, 600], [760, 560], [730, 520], [700, 480], [670, 440], [640, 400], [610, 360], [580, 320]]}
+   ],
+   "expected": [
+    {"vp": [500, 270], "count": 4, "mad": null},
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]}
+   ]
+  },
+  {
+   "name": "vp2_median_rejects_outliers_until_half_the_window_is_wrong",
+   "params": {"image_w": 1000, "image_h": 600, "fallback_horizon_frac": 0.45, "window": 60},
+   "steps": [
+    {"repeat": 5,
+     "left": [[160, 600], [200, 560], [240, 520], [280, 480], [320, 440], [360, 400], [400, 360], [440, 320]],
+     "right": [[790, 600], [760, 560], [730, 520], [700, 480], [670, 440], [640, 400], [610, 360], [580, 320]]},
+    {"repeat": 1,
+     "left": [[400, 600], [440, 560], [480, 520], [520, 480], [560, 440], [600, 400], [640, 360], [680, 320]],
+     "right": [[925, 600], [895, 560], [865, 520], [835, 480], [805, 440], [775, 400], [745, 360], [715, 320]]},
+    {"repeat": 3,
+     "left": [[400, 600], [440, 560], [480, 520], [520, 480], [560, 440], [600, 400], [640, 360], [680, 320]],
+     "right": [[925, 600], [895, 560], [865, 520], [835, 480], [805, 440], [775, 400], [745, 360], [715, 320]]},
+    {"repeat": 1,
+     "left": [[400, 600], [440, 560], [480, 520], [520, 480], [560, 440], [600, 400], [640, 360], [680, 320]],
+     "right": [[925, 600], [895, 560], [865, 520], [835, 480], [805, 440], [775, 400], [745, 360], [715, 320]]}
+   ],
+   "expected": [
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 6, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 9, "mad": [0, 0]},
+    {"vp": [610, 270], "count": 10, "mad": [90, 30]}
+   ]
+  },
+  {
+   "name": "vp3_rejects_row_out_of_band_column_out_of_image_parallel_short_and_missing_lanes",
+   "params": {"image_w": 1000, "image_h": 600, "fallback_horizon_frac": 0.45, "window": 60},
+   "steps": [
+    {"repeat": 5,
+     "left": [[160, 600], [200, 560], [240, 520], [280, 480], [320, 440], [360, 400], [400, 360], [440, 320]],
+     "right": [[790, 600], [760, 560], [730, 520], [700, 480], [670, 440], [640, 400], [610, 360], [580, 320]]},
+    {"repeat": 1,
+     "left": [[250, 600], [270, 560], [290, 520], [310, 480], [330, 440], [350, 400], [370, 360], [390, 320]],
+     "right": [[750, 600], [730, 560], [710, 520], [690, 480], [670, 440], [650, 400], [630, 360], [610, 320]]},
+    {"repeat": 1,
+     "left": [[400, 600], [420, 560], [440, 520], [460, 480], [480, 440], [500, 400], [520, 360], [540, 320]],
+     "right": [[600, 600], [580, 560], [560, 520], [540, 480], [520, 440], [500, 400], [480, 360], [460, 320]]},
+    {"repeat": 1,
+     "left": [[800, 600], [840, 560], [880, 520], [920, 480], [960, 440], [1000, 400], [1040, 360], [1080, 320]],
+     "right": [[1325, 600], [1295, 560], [1265, 520], [1235, 480], [1205, 440], [1175, 400], [1145, 360], [1115, 320]]},
+    {"repeat": 1,
+     "left": [[300, 600], [320, 560], [340, 520], [360, 480], [380, 440], [400, 400], [420, 360], [440, 320]],
+     "right": [[700, 600], [720, 560], [740, 520], [760, 480], [780, 440], [800, 400], [820, 360], [840, 320]]},
+    {"repeat": 1,
+     "left": [[160, 600], [200, 560]],
+     "right": [[790, 600], [760, 560], [730, 520], [700, 480], [670, 440], [640, 400], [610, 360], [580, 320]]},
+    {"repeat": 1,
+     "left": null,
+     "right": [[790, 600], [760, 560], [730, 520], [700, 480], [670, 440], [640, 400], [610, 360], [580, 320]]}
+   ],
+   "expected": [
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]}
+   ]
+  },
+  {
+   "name": "vp4_window_keeps_the_last_five_accepted_results",
+   "params": {"image_w": 1000, "image_h": 600, "fallback_horizon_frac": 0.45, "window": 5},
+   "steps": [
+    {"repeat": 5,
+     "left": [[160, 600], [200, 560], [240, 520], [280, 480], [320, 440], [360, 400], [400, 360], [440, 320]],
+     "right": [[790, 600], [760, 560], [730, 520], [700, 480], [670, 440], [640, 400], [610, 360], [580, 320]]},
+    {"repeat": 1,
+     "left": [[300, 600], [340, 560], [380, 520], [420, 480], [460, 440], [500, 400], [540, 360], [580, 320]],
+     "right": [[825, 600], [795, 560], [765, 520], [735, 480], [705, 440], [675, 400], [645, 360], [615, 320]]},
+    {"repeat": 1,
+     "left": [[300, 600], [340, 560], [380, 520], [420, 480], [460, 440], [500, 400], [540, 360], [580, 320]],
+     "right": [[825, 600], [795, 560], [765, 520], [735, 480], [705, 440], [675, 400], [645, 360], [615, 320]]},
+    {"repeat": 1,
+     "left": [[300, 600], [340, 560], [380, 520], [420, 480], [460, 440], [500, 400], [540, 360], [580, 320]],
+     "right": [[825, 600], [795, 560], [765, 520], [735, 480], [705, 440], [675, 400], [645, 360], [615, 320]]},
+    {"repeat": 2,
+     "left": [[300, 600], [340, 560], [380, 520], [420, 480], [460, 440], [500, 400], [540, 360], [580, 320]],
+     "right": [[825, 600], [795, 560], [765, 520], [735, 480], [705, 440], [675, 400], [645, 360], [615, 320]]}
+   ],
+   "expected": [
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [520, 240], "count": 5, "mad": [0, 0]},
+    {"vp": [600, 300], "count": 5, "mad": [0, 0]},
+    {"vp": [600, 300], "count": 5, "mad": [0, 0]}
+   ]
+  },
+  {
+   "name": "vp5_fixed_override_wins_over_the_estimate",
+   "params": {"image_w": 1000, "image_h": 600, "fallback_horizon_frac": 0.45, "window": 60},
+   "steps": [
+    {"fixed": [510, 250]},
+    {"repeat": 5,
+     "left": [[160, 600], [200, 560], [240, 520], [280, 480], [320, 440], [360, 400], [400, 360], [440, 320]],
+     "right": [[790, 600], [760, 560], [730, 520], [700, 480], [670, 440], [640, 400], [610, 360], [580, 320]]}
+   ],
+   "expected": [
+    {"vp": [510, 250], "count": 0, "mad": null},
+    {"vp": [510, 250], "count": 5, "mad": [0, 0]}
+   ]
+  },
+  {
+   "name": "vp6_fallback_horizon_fraction_is_a_parameter",
+   "params": {"image_w": 1000, "image_h": 600, "fallback_horizon_frac": 0.4, "window": 60},
+   "steps": [
+    {"repeat": 1,
+     "left": [[160, 600], [200, 560], [240, 520], [280, 480], [320, 440], [360, 400], [400, 360], [440, 320]],
+     "right": [[790, 600], [760, 560], [730, 520], [700, 480], [670, 440], [640, 400], [610, 360], [580, 320]]}
+   ],
+   "expected": [
+    {"vp": [500, 240], "count": 1, "mad": null}
+   ]
+  }
+ ],
+ "virtual_lane": [
+  {
+   "name": "vl1_calibration_lines_and_widths",
+   "kind": "calibration", "image_w": 1000, "image_h": 600, "vp": [500, 300], "xl": 100, "xr": 900, "step_px": 100,
+   "left": [[100, 600], [233.3333, 500], [366.6667, 400], [436, 348]],
+   "right": [[900, 600], [766.6667, 500], [633.3333, 400], [564, 348]],
+   "width_at": [[600, 800], [450, 400], [348, 128], [300, 0]]
+  },
+  {
+   "name": "vl2_geometry_car_width_corridor_centred_on_cx",
+   "kind": "geometry", "image_w": 1000, "image_h": 600, "vp": [500, 300], "car_width_m": 1.8, "cam_h": 1.5, "fy": 800, "step_px": 150,
+   "left": [[320, 600], [410, 450], [471.2, 348]],
+   "right": [[680, 600], [590, 450], [528.8, 348]],
+   "width_at": [[600, 360], [450, 180], [348, 57.6], [510, 252]]
+  },
+  {
+   "name": "vl3_geometry_vp_off_centre_converges_to_the_vp",
+   "kind": "geometry", "image_w": 1000, "image_h": 600, "vp": [540, 300], "car_width_m": 1.8, "cam_h": 1.5, "fy": 800, "step_px": 300,
+   "left": [[320, 600], [504.8, 348]],
+   "right": [[680, 600], [562.4, 348]],
+   "width_at": [[600, 360], [348, 57.6]]
+  },
+  {
+   "name": "vl4_calibration_step_on_the_grid_has_no_duplicate_end_row",
+   "kind": "calibration", "image_w": 1000, "image_h": 600, "vp": [500, 300], "xl": 100, "xr": 900, "step_px": 126,
+   "left": [[100, 600], [268, 474], [436, 348]],
+   "right": [[900, 600], [732, 474], [564, 348]],
+   "width_at": [[474, 464]]
+  }
+ ],
+ "plausibility": [
+  {
+   "name": "pl1_clean_ego_pair_unchanged",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650}, "lead": null,
+   "lanes": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "expected": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "reasons": {}
+  },
+  {
+   "name": "pl2_vp_distance_drops_vertical_and_far_adjacent_lane_keeps_near_one",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650}, "lead": null,
+   "lanes": [
+    [[100, 570], [100, 540], [100, 510], [100, 480], [100, 450], [100, 420], [100, 390], [100, 360]],
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]],
+    [[985, 570], [940, 540], [895, 510], [850, 480], [805, 450], [760, 420], [715, 390], [670, 360]],
+    [[945, 570], [900, 540], [855, 510], [810, 480], [765, 450], [720, 420], [675, 390], [630, 360]]
+   ],
+   "expected": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]],
+    [[945, 570], [900, 540], [855, 510], [810, 480], [765, 450], [720, 420], [675, 390], [630, 360]]
+   ],
+   "reasons": {"vp": 2}
+  },
+  {
+   "name": "pl3_vp_tolerance_is_a_parameter",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650},
+   "params": {"tol_vp_px": 30}, "lead": null,
+   "lanes": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]],
+    [[945, 570], [900, 540], [855, 510], [810, 480], [765, 450], [720, 420], [675, 390], [630, 360]]
+   ],
+   "expected": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "reasons": {"vp": 1}
+  },
+  {
+   "name": "pl4_jitter_drops_zigzag_lane",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650}, "lead": null,
+   "lanes": [
+    [[107, 570], [128, 540], [197, 510], [218, 480], [287, 450], [308, 420], [377, 390], [398, 360]],
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "expected": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "reasons": {"jitter": 1}
+  },
+  {
+   "name": "pl5_jitter_tolerance_is_a_parameter",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650},
+   "params": {"tol_j_px": 20}, "lead": null,
+   "lanes": [
+    [[107, 570], [128, 540], [197, 510], [218, 480], [287, 450], [308, 420], [377, 390], [398, 360]],
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "expected": [
+    [[107, 570], [128, 540], [197, 510], [218, 480], [287, 450], [308, 420], [377, 390], [398, 360]],
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "reasons": {}
+  },
+  {
+   "name": "pl6_ego_pair_too_narrow_drops_both_keeps_adjacent",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650}, "lead": null,
+   "lanes": [
+    [[432.5, 570], [440, 540], [447.5, 510], [455, 480], [462.5, 450], [470, 420], [477.5, 390], [485, 360]],
+    [[567.5, 570], [560, 540], [552.5, 510], [545, 480], [537.5, 450], [530, 420], [522.5, 390], [515, 360]],
+    [[945, 570], [900, 540], [855, 510], [810, 480], [765, 450], [720, 420], [675, 390], [630, 360]]
+   ],
+   "expected": [
+    [[945, 570], [900, 540], [855, 510], [810, 480], [765, 450], [720, 420], [675, 390], [630, 360]]
+   ],
+   "reasons": {"width": 2}
+  },
+  {
+   "name": "pl7_ego_pair_too_wide_drops_both",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650}, "lead": null,
+   "lanes": [
+    [[27.5, 570], [80, 540], [132.5, 510], [185, 480], [237.5, 450], [290, 420], [342.5, 390], [395, 360]],
+    [[972.5, 570], [920, 540], [867.5, 510], [815, 480], [762.5, 450], [710, 420], [657.5, 390], [605, 360]]
+   ],
+   "expected": [],
+   "reasons": {"width": 2}
+  },
+  {
+   "name": "pl8_width_ratio_is_a_parameter",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650},
+   "params": {"max_width_ratio": 3.6}, "lead": null,
+   "lanes": [
+    [[27.5, 570], [80, 540], [132.5, 510], [185, 480], [237.5, 450], [290, 420], [342.5, 390], [395, 360]],
+    [[972.5, 570], [920, 540], [867.5, 510], [815, 480], [762.5, 450], [710, 420], [657.5, 390], [605, 360]]
+   ],
+   "expected": [
+    [[27.5, 570], [80, 540], [132.5, 510], [185, 480], [237.5, 450], [290, 420], [342.5, 390], [395, 360]],
+    [[972.5, 570], [920, 540], [867.5, 510], [815, 480], [762.5, 450], [710, 420], [657.5, 390], [605, 360]]
+   ],
+   "reasons": {}
+  },
+  {
+   "name": "pl9_single_side_is_not_judged_for_width",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650}, "lead": null,
+   "lanes": [
+    [[432.5, 570], [440, 540], [447.5, 510], [455, 480], [462.5, 450], [470, 420], [477.5, 390], [485, 360]]
+   ],
+   "expected": [
+    [[432.5, 570], [440, 540], [447.5, 510], [455, 480], [462.5, 450], [470, 420], [477.5, 390], [485, 360]]
+   ],
+   "reasons": {}
+  },
+  {
+   "name": "pl10_lead_box_truncates_ego_lanes_beside_it_untouched",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650},
+   "lead": [420, 380, 580, 470],
+   "lanes": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]],
+    [[945, 570], [900, 540], [855, 510], [810, 480], [765, 450], [720, 420], [675, 390], [630, 360]]
+   ],
+   "expected": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420]],
+    [[945, 570], [900, 540], [855, 510], [810, 480], [765, 450], [720, 420], [675, 390], [630, 360]]
+   ],
+   "reasons": {"lead_truncated": 2}
+  },
+  {
+   "name": "pl11_lead_box_empties_a_far_lane",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650},
+   "lead": [420, 250, 580, 470],
+   "lanes": [
+    [[500, 340], [500, 320], [500, 300]],
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "expected": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420]]
+   ],
+   "reasons": {"lead_truncated": 3, "lead_empty": 1}
+  },
+  {
+   "name": "pl12_lead_box_beside_the_lanes_changes_nothing",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650},
+   "lead": [0, 380, 100, 470],
+   "lanes": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "expected": [
+    [[297.5, 570], [320, 540], [342.5, 510], [365, 480], [387.5, 450], [410, 420], [432.5, 390], [455, 360]],
+    [[702.5, 570], [680, 540], [657.5, 510], [635, 480], [612.5, 450], [590, 420], [567.5, 390], [545, 360]]
+   ],
+   "reasons": {}
+  },
+  {
+   "name": "pl13_geometry_virtual_lane_keeps_the_wide_pair",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "geometry", "car_width_m": 1.8, "cam_h": 1.5, "fy": 800},
+   "lead": null,
+   "lanes": [
+    [[95, 570], [140, 540], [185, 510], [230, 480], [275, 450], [320, 420], [365, 390], [410, 360]],
+    [[905, 570], [860, 540], [815, 510], [770, 480], [725, 450], [680, 420], [635, 390], [590, 360]]
+   ],
+   "expected": [
+    [[95, 570], [140, 540], [185, 510], [230, 480], [275, 450], [320, 420], [365, 390], [410, 360]],
+    [[905, 570], [860, 540], [815, 510], [770, 480], [725, 450], [680, 420], [635, 390], [590, 360]]
+   ],
+   "reasons": {}
+  },
+  {
+   "name": "pl14_calibration_virtual_lane_drops_the_same_wide_pair",
+   "context": {"image_w": 1000, "image_h": 600}, "vp": [500, 300], "virtual": {"kind": "calibration", "xl": 350, "xr": 650}, "lead": null,
+   "lanes": [
+    [[95, 570], [140, 540], [185, 510], [230, 480], [275, 450], [320, 420], [365, 390], [410, 360]],
+    [[905, 570], [860, 540], [815, 510], [770, 480], [725, 450], [680, 420], [635, 390], [590, 360]]
+   ],
+   "expected": [],
+   "reasons": {"width": 2}
   }
  ]
 }

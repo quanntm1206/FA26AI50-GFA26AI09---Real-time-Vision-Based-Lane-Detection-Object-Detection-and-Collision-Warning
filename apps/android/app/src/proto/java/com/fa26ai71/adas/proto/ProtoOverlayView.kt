@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.media.AudioManager
@@ -62,6 +63,14 @@ data class OverlayState(
     /** cutin=on (amendment 5, CI): tracks with an active cut-in warning (orange box + "CUT-IN"), and the number of cut-in events so far (a rise = one beep). */
     val cutInIds: Set<Int> = emptySet(),
     val cutInSeq: Long = 0L,
+    /**
+     * lane_virtual=on (amendment 6, VL): the virtual corridor and how much of it is drawn (0 = none .. 1 = fully, [VirtualFallback]). While
+     * [virtualAlpha] > 0 it is drawn dashed cyan with a thin horizon line at its vanishing point and the real lanes are not drawn.
+     */
+    val virtualLane: com.fa26ai71.adas.marking.VirtualLane? = null,
+    val virtualAlpha: Float = 0f,
+    /** Vanishing point marker (x, y in source pixels) of the setup screen ([CalibrationActivity]); null = none. */
+    val vpMarker: Pair<Float, Float>? = null,
 )
 
 class ProtoOverlayView @JvmOverloads constructor(
@@ -110,6 +119,12 @@ class ProtoOverlayView @JvmOverloads constructor(
     private val banner = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(240, 192, 64); textSize = 30f; isFakeBoldText = true }
     private val noticePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 36f; isFakeBoldText = true }
     private val barPaint = Paint()
+    /** virtual corridor (amendment 6, VL): dashed cyan, alpha by the fade; horizon: thin solid cyan */
+    private val virtualPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = 5f; color = Color.CYAN; pathEffect = DashPathEffect(floatArrayOf(28f, 18f), 0f)
+    }
+    private val horizonPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; color = Color.CYAN }
+    private val vpPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 4f; color = Color.YELLOW }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
@@ -136,20 +151,32 @@ class ProtoOverlayView @JvmOverloads constructor(
         fun map(x: Float, y: Float): Pair<Float, Float> =
             if (s.fitCenter) LaneCoords.fitCenter(x, y, s.srcW, s.srcH, vw, vh)
             else LaneCoords.fillCenter(x, y, s.srcW, s.srcH, vw, vh)
-        for (lane in s.lanes) {
-            if (lane.size < 2) continue
-            if (s.egoMarks.any { it.points == lane }) continue
-            val path = Path()
-            val p0 = map(lane[0].first, lane[0].second)
-            path.moveTo(p0.first, p0.second)
-            for (i in 1 until lane.size) {
-                val pi = map(lane[i].first, lane[i].second)
-                path.lineTo(pi.first, pi.second)
+        // amendment 6 (VL): while the virtual corridor is on screen the real lanes are not drawn
+        val virtual = s.virtualLane?.takeIf { s.virtualAlpha > 0f }
+        if (virtual == null) {
+            for (lane in s.lanes) {
+                if (lane.size < 2) continue
+                if (s.egoMarks.any { it.points == lane }) continue
+                val path = Path()
+                val p0 = map(lane[0].first, lane[0].second)
+                path.moveTo(p0.first, p0.second)
+                for (i in 1 until lane.size) {
+                    val pi = map(lane[i].first, lane[i].second)
+                    path.lineTo(pi.first, pi.second)
+                }
+                canvas.drawPath(path, lanePaint)
             }
-            canvas.drawPath(path, lanePaint)
+            for (ego in s.egoMarks) {
+                drawEgoMark(canvas, ego, ::map)
+            }
+        } else {
+            drawVirtual(canvas, virtual, s.virtualAlpha, ::map)
         }
-        for (ego in s.egoMarks) {
-            drawEgoMark(canvas, ego, ::map)
+        s.vpMarker?.let { (vx, vy) ->
+            val c = map(vx, vy)
+            canvas.drawCircle(c.first, c.second, 14f, vpPaint)
+            canvas.drawLine(c.first - 24f, c.second, c.first + 24f, c.second, vpPaint)
+            canvas.drawLine(c.first, c.second - 24f, c.first, c.second + 24f, vpPaint)
         }
         val drawn = s.smoothed ?: s.tracks.map { SmoothedTrack(it) }
         val visible = drawn.filter { OverlayLabels.shouldDraw(it.track.box.className, s.showTraffic) }
@@ -235,6 +262,33 @@ class ProtoOverlayView @JvmOverloads constructor(
             noticePaint.color = if (s.noticeError) Color.rgb(255, 80, 80) else Color.WHITE
             canvas.drawText(it, left + 16f, height / 2f, noticePaint)
         }
+    }
+
+    /** Virtual corridor: both boundaries dashed cyan and the horizon row (the VP row) across the frame, all at [alpha] (0..1). */
+    private fun drawVirtual(
+        canvas: Canvas,
+        vl: com.fa26ai71.adas.marking.VirtualLane,
+        alpha: Float,
+        map: (Float, Float) -> Pair<Float, Float>,
+    ) {
+        val a = (alpha.coerceIn(0f, 1f) * 255f).toInt()
+        virtualPaint.alpha = a
+        horizonPaint.alpha = a
+        val (left, right) = vl.lines(10f)
+        for (ln in listOf(left, right)) {
+            if (ln.size < 2) continue
+            val path = Path()
+            val p0 = map(ln[0].first, ln[0].second)
+            path.moveTo(p0.first, p0.second)
+            for (i in 1 until ln.size) {
+                val pi = map(ln[i].first, ln[i].second)
+                path.lineTo(pi.first, pi.second)
+            }
+            canvas.drawPath(path, virtualPaint)
+        }
+        val h0 = map(0f, vl.y0)
+        val h1 = map(vl.imageW.toFloat(), vl.y0)
+        canvas.drawLine(h0.first, h0.second, h1.first, h1.second, horizonPaint)
     }
 
     private fun drawEgoMark(

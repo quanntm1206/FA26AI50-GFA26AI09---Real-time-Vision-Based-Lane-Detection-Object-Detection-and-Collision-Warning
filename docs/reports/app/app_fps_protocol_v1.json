@@ -560,5 +560,72 @@
    "phone": "F19 = F17 + ttc_gate on40 + lead_debounce on27 (lane_every_max unchanged from F17) vs F17, 3 rounds on battery (needs the phone charged): amendment_5 phone gates (FW <= F17 and labelled false <= 2 / 10 min, B2 <= 0.5 x F17, L3, warn_rate)",
    "never_relaxed": true
   }
+ },
+ "amendment_6": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any amendment 6 result. Prompted by the user's A/B video review (2026-11-20): adjacent lanes jagged, lane drawn over the vehicle ahead, lanes jumping on roads without markings (PC CLRNet draws nothing there), KITTI 0007 old app warns while the new one does not.",
+  "baseline": "F17 (app default, b1a4c06)",
+  "candidates": {
+   "VP": "vanishing point / horizon estimator (running median of the ego-pair intersection of lines fitted to the lower 40 % of each lane, accepted inside 0.3-0.6 H; fallback y_horizon 0.45, cx = W/2) + lane plausibility filter (extra lane_vp): drop a lane whose lower-part line passes > tolVP px from the VP at the horizon row, an ego pair whose width at y_ref is < 0.9 or > 2.6 x the virtual width, a lane with quadratic residual RMS > tolJ px; truncate lanes at the bottom edge of the lead box",
+   "VL": "VP + display fallback (extra lane_virtual): when no plausible ego pair for > 300 ms draw the virtual corridor (lines from the VP through the calibrated bottom points; without calibration from GeoCorridor geometry with car width 1.8 m (user assumption) and camH 1.5 m) and the horizon line; display only",
+   "CAL": "setup screen: auto VP while driving straight, left wheel on the left marking 3 s, right wheel on the right marking 3 s; stored values used by VP / VL"
+  },
+  "design": "tolVP, tolJ and any other threshold are chosen on minutes 0-5 of the clip only; scoring on minutes 5-15",
+  "metrics": {
+   "G3": "score_g3_frame.py",
+   "G4": "amendment_5",
+   "NL": "share of lane-result frames where CLRNet has no ego pair but the app draws one",
+   "JA": "p90 over drawn lanes of the RMS residual of a quadratic fit x(y), px",
+   "OV": "share of drawn ego-lane points above the bottom edge of the lead box (lane over the vehicle ahead)"
+  },
+  "gates": {
+   "offline": "VP and VL vs F17 replay: G3 >= F17 - 0.03; NL <= 0.5 x F17; JA p90 <= 0.7 x F17; OV <= 0.2 x F17",
+   "phone": "F20 = F17 + the offline winner vs F17, 3 rounds on battery: warn_rate >= 10 or >= the F17 level of the same campaign, L3 pass, offline metrics recomputed on the phone runs hold",
+   "display": "default change needs the user's approval of the A/B video",
+   "never_relaxed": true
+  },
+  "diagnosis": "KITTI 0007 missed warning: compare old R0 and F17 phone runs frame by frame at the old warning onsets (detector, lead, ttc, level); report only"
+ },
+ "amendment_6b": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any T1 result. Observed before: KITTI 0007 phone, same lead car and same ranges in the old R0 run and the F17 demo run (16.8 -> 7.6 m in 1.4 s, about 6.5 m/s closing, true TTC about 1.2 s); old run ttc 1.37 s (warning), F17 ttc 5.8 s (no warning). TtcEstimator.ttc (proto/TtcEstimator.kt, unchanged since 2b40bca) takes history.firstOrNull { t <= now - 0.5 s }, i.e. the OLDEST sample of up to 120 detector samples, not a 0.5 s window, so the closing speed is averaged over the whole lead history.",
+  "candidate": {
+   "T1": "TtcEstimator uses the newest sample that is at least minWindowS (0.5 s) old (lastOrNull), i.e. a 0.5-1 detector-frame window as documented; extra ttc_window = all|w05 (all = current behaviour, default until the gates pass)"
+  },
+  "metrics": {
+   "kitti": "kitti_replay_score.py on KITTI dev 0000-0008 (TTC MAE, median |err|, FCW precision / recall, false warnings per minute) with the lead TTC recomputed offline from the phone tracks.csv lead range history (mirror of TtcEstimator) for all vs w05",
+   "vn": "warning onsets per 10 min on F17 runs (minutes 5-15) with recomputed lead ttc, each onset labelled real / false by Claude from the frames"
+  },
+  "gates": {
+   "offline": "KITTI dev: FCW recall(w05) >= recall(all) and TTC median |err| not worse; false warnings / min(w05) <= 1.5 x all; VN: labelled false onsets <= 2 per 10 min",
+   "phone": "F21 = F17 + ttc_window w05 vs F17, 3 rounds on battery, same warning gates on the recorded events.csv",
+   "never_relaxed": true
+  }
+ },
+ "amendment_6c": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any F22 phone result. Observed before: amendment 6b T1 offline (KITTI dev, F17 phone tracks recomputed): TTC MAE 12.7 -> 2.56 s, FCW recall 0.07 -> 0.49 but false warnings 2.2 -> 13.9 /min -> T1 FAIL (gate 1.5 x). Old group B runs (same KITTI dev 0000-0008): ttc=app MAE 30.7 s F1 0.12 FW 2.4/min; ttc=ls5 0.91 s F1 0.52 FW 8.0; ttc=ekf_h 0.43 s F1 0.57 FW 2.9. app_test_v1.md recommended the app default 'V2-M + EKF-h' (Q2 BEST), but the interactive RunConfig default is still range=app, ttc=app (never wired).",
+  "candidate": {
+   "F22": "F17 with run_config range=v2m, ttc=ekf_h (app_test_protocol_v1 Q2 BEST, existing code path DepthTtcStage)"
+  },
+  "gates": {
+   "kitti_phone": "group B on KITTI dev 0000-0008 with the current APK (D-d): FCW F1 >= 0.45, false warnings <= 4 /min, TTC MAE <= 1.0 s",
+   "vn_phone": "F22 vs F17 on the VN clip (minutes 5-15), events.csv warning onsets labelled by Claude: labelled false onsets <= 2 per 10 min per run, and warn_rate >= F17 - 1.0 FPS",
+   "default_rule": "if both gates pass, the interactive default becomes range=v2m, ttc=ekf_h (RunConfig defaults for the interactive app only), in its own commit quoting this amendment",
+   "never_relaxed": true
+  }
+ },
+ "amendment_6d": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any F23 result. Observed before: F22 (v2m + ekf_h) VN phone run r1 minutes 5-15: 8 warning onsets, Claude labelled 4 false (317.7, 323.1, 686.4, 704.3 s: oncoming / very far vehicles at 62-102 m beyond the median near the vanishing point), 3 real (426.6, 560.7, 561.6 s, 7-21 m), 1 doubtful (492.1 s, 14 m truck in the right lane) -> F22 fails the 6c VN gate on r1 (false <= 2 / 10 min). The PC reference (D1 + EKF-h + geometric corridor) shows the same oncoming false warnings at 318-329 s. ttc_gate on40 (amendment 5c) is not applied on the depth-stage TTC path (ekf_h).",
+  "candidate": {
+   "F23": "F22 + ttc_gate on40 also on the depth-stage TTC: the lead TTC is null when the lead range > 40 m or range / ttc > 25 m/s (closing faster than any same-direction lead on these roads, i.e. oncoming)"
+  },
+  "gates": {
+   "offline": "recompute on the F22 phone runs (tracks.csv lead rows: range_m, ttc_s, level): labelled false onsets <= 2 per 10 min in every run, no labelled real onset lost; KITTI dev (a6c phone tracks recomputed): FCW F1 >= 0.55, false warnings <= 3 /min",
+   "phone": "F23 vs F17, as amendment_6c (needs battery / time)",
+   "default_rule": "as amendment_6c with F23 in place of F22",
+   "never_relaxed": true
+  }
  }
 }

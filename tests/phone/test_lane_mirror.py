@@ -20,7 +20,9 @@ ALL_CASES = ([("decoder", c["name"]) for c in FX["decoder"]] + [("smoother", c["
              + [("interpolator", c["name"]) for c in FX["interpolator"]]
              + [("curve", c["name"]) for c in FX["curve"]] + [("smoother_v3", c["name"]) for c in FX["smoother_v3"]]
              + [("row_filter", c["name"]) for c in FX["row_filter"]] + [("occlusion", c["name"]) for c in FX["occlusion"]]
-             + [("hud_smoother", c["name"]) for c in FX["hud_smoother"]])
+             + [("hud_smoother", c["name"]) for c in FX["hud_smoother"]]
+             + [("vp", c["name"]) for c in FX["vp"]] + [("virtual_lane", c["name"]) for c in FX["virtual_lane"]]
+             + [("plausibility", c["name"]) for c in FX["plausibility"]])
 
 
 def test_fixture_file_shape():
@@ -31,6 +33,8 @@ def test_fixture_file_shape():
     assert len(FX["row_filter"]) + len(FX["occlusion"]) >= 8 and len(FX["row_filter"]) >= 5 and len(FX["occlusion"]) >= 6   # amendment 4b
     assert {c.get("window", 1) for c in FX["decoder"]} == {1, 2, 3}     # amendment 5: SD windows
     assert len(FX["hud_smoother"]) >= 6                                   # amendment 5: HS
+    assert len(FX["vp"]) + len(FX["virtual_lane"]) + len(FX["plausibility"]) >= 10     # amendment 6: VP
+    assert len(FX["vp"]) >= 5 and len(FX["virtual_lane"]) >= 3 and len(FX["plausibility"]) >= 10
     assert len({n for _, n in ALL_CASES}) == len(ALL_CASES)   # unique names
 
 
@@ -563,3 +567,275 @@ def test_hud_match_index_finds_the_smoothed_lane():
     assert lm.hud_match_index(_hl(500), drawn) is None                    # 200 px from both
     assert lm.hud_match_index(_hl(300, y_max=400, y_min=300), drawn) is None   # no point inside the drawn y range
     assert lm.hud_match_index(_hl(300), []) is None
+
+
+# ---- amendment 6: VanishingPointMirror, VirtualLaneMirror, LanePlausibilityMirror
+
+VP_ROWS = [600, 560, 520, 480, 440, 400, 360, 320]       # 1000 x 600 image, lower 40 % = the first three rows
+PL_ROWS = [570, 540, 510, 480, 450, 420, 390, 360]
+
+
+def _through(vx, vy, s, rows=VP_ROWS, dx=0.0):
+    """Lane x = vx + dx + s * (y - vy) at every row: a straight lane through the vanishing point (vx, vy)."""
+    return [(vx + dx + s * (y - vy), float(y)) for y in rows]
+
+
+def _vp_est(**kw):
+    return lm.VanishingPointMirror(1000, 600, **kw)
+
+
+def _feed(est, vx, vy, n=1):
+    for _ in range(n):
+        assert est.update(_through(vx, vy, -1.0), _through(vx, vy, 0.75))
+
+
+def test_vp_constants_and_fallback_until_five_results():
+    assert (lm.VP_MIN_ACCEPTED, lm.VP_WINDOW, lm.VP_FALLBACK_HORIZON_FRAC) == (5, 60, 0.45)
+    assert (lm.VP_LOWER_SHARE, lm.VP_MIN_POINTS, lm.VP_Y_MIN_FRAC, lm.VP_Y_MAX_FRAC) == (0.4, 3, 0.30, 0.60)
+    est = _vp_est()
+    assert est.vp() == pytest.approx((500.0, 270.0)) and est.mad() is None and not est.is_established()
+    _feed(est, 520, 240, 4)
+    assert est.count() == 4 and est.vp() == pytest.approx((500.0, 270.0))
+    _feed(est, 520, 240)
+    assert est.is_established() and est.vp() == pytest.approx((520.0, 240.0)) and est.mad() == pytest.approx((0.0, 0.0))
+    assert lm.VanishingPointMirror(1000, 600, fallback_horizon_frac=0.4).vp() == pytest.approx((500.0, 240.0))
+
+
+def test_vp_recovers_noisy_converging_lines_within_two_pixels():
+    # 1920 x 1080, VP (1000, 540): the 9 lower rows 880..800 with alternating noise (slope error cancels, the line shifts by amp / 9)
+    est = lm.VanishingPointMirror(1920, 1080)
+    rows = list(range(880, 659, -10))
+    for k in range(12):
+        amp = 1.5 + 0.1 * (k % 3)
+
+        def noisy(s):
+            return [(1000.0 + s * (y - 540.0) + (amp if i % 2 == 0 else -amp), float(y)) for i, y in enumerate(rows)]
+
+        assert est.update(noisy(-1.2), noisy(0.9))
+    x, y = est.vp()
+    assert abs(x - 1000.0) < 2.0 and abs(y - 540.0) < 2.0 and est.mad()[0] < 2.0
+
+
+def test_vp_median_rejects_outliers_and_even_median_is_the_mean_of_the_middle_pair():
+    est = _vp_est()
+    _feed(est, 520, 240, 5)
+    _feed(est, 700, 300, 4)
+    assert est.vp() == pytest.approx((520.0, 240.0)) and est.mad() == pytest.approx((0.0, 0.0))
+    _feed(est, 700, 300)
+    assert est.vp() == pytest.approx((610.0, 270.0)) and est.mad() == pytest.approx((90.0, 30.0))
+    assert lm.vp_median([5.0, 1.0, 3.0]) == 3.0 and lm.vp_median([4.0, 1.0, 3.0, 2.0]) == 2.5
+
+
+def test_vp_window_keeps_the_last_accepted_results():
+    est = _vp_est(window=5)
+    _feed(est, 520, 240, 5)
+    _feed(est, 600, 300)
+    assert est.count() == 5 and est.vp() == pytest.approx((520.0, 240.0))
+    _feed(est, 600, 300, 2)
+    assert est.vp() == pytest.approx((600.0, 300.0))
+    _feed(est, 600, 300, 2)
+    assert est.vp() == pytest.approx((600.0, 300.0)) and est.mad() == pytest.approx((0.0, 0.0)) and est.count() == 5
+
+
+def test_vp_rejections_leave_the_state_alone():
+    est = _vp_est()
+    _feed(est, 520, 240, 5)
+    before = est.vp()
+    assert not est.update(_through(500, 100, -0.5), _through(500, 100, 0.5))        # row 100 < 0.30 H
+    assert not est.update(_through(500, 400, -0.5), _through(500, 400, 0.5))        # row 400 > 0.60 H
+    assert not est.update(_through(1100, 300, -1.0), _through(1100, 300, 0.75))     # column 1100 > W
+    assert not est.update(_through(-50, 300, -1.0), _through(-50, 300, 0.75))       # column -50 < 0
+    par = lambda dx: [(300.0 + dx + 0.5 * (600 - y), float(y)) for y in VP_ROWS]
+    assert not est.update(par(0), par(400))                                          # parallel
+    assert not est.update([(160.0, 600.0), (200.0, 560.0)], _through(520, 240, 0.75))   # one point in the lower 40 %
+    assert not est.update(None, _through(520, 240, 0.75)) and not est.update(_through(520, 240, -1.0), None)
+    assert not est.update(_through(520, 240, -1.0), [])
+    assert not est.update([(100.0, 500.0), (120.0, 500.0), (140.0, 500.0)], _through(520, 240, 0.75))   # one row
+    assert est.count() == 5 and est.vp() == before
+
+
+def test_vp_band_edges_are_accepted():
+    assert _vp_est().update(_through(500, 180, -0.5), _through(500, 180, 0.5))
+    b = _vp_est()
+    assert b.update(_through(500, 360, -0.5), _through(500, 360, 0.5))
+    assert b.update(_through(0, 300, -1.0), _through(0, 300, 0.75))
+
+
+def test_vp_fits_only_the_lower_forty_percent():
+    left = _through(520, 240, -1.0)
+    bent = [(x + 300.0, y) if i >= 3 else (x, y) for i, (x, y) in enumerate(left)]
+    est = _vp_est()
+    for _ in range(5):
+        assert est.update(bent, _through(520, 240, 0.75))
+    assert est.vp() == pytest.approx((520.0, 240.0), abs=1e-6)
+    a, b = lm.lower_line(left)
+    assert (a, b) == pytest.approx((760.0, -1.0)) and a + b * 360.0 == pytest.approx(400.0)
+    assert lm.lower_line(left[:2]) is None
+    assert lm.lower_line(list(reversed(left)))[1] == pytest.approx(-1.0)
+
+
+def test_vp_fixed_override_reset_and_validation():
+    est = _vp_est()
+    est.set_fixed(510, 250)
+    assert est.vp() == (510.0, 250.0) and est.is_established() and est.count() == 0
+    _feed(est, 520, 240, 5)
+    assert est.vp() == (510.0, 250.0)
+    est.clear_fixed()
+    assert est.vp() == pytest.approx((520.0, 240.0))
+    est.reset()
+    assert est.count() == 0 and est.vp() == pytest.approx((500.0, 270.0))
+    for bad in ((0, 600, {}), (1000, 600, {"window": 0}), (1000, 600, {"fallback_horizon_frac": 1.5})):
+        with pytest.raises(ValueError):
+            lm.VanishingPointMirror(bad[0], bad[1], **bad[2])
+
+
+def test_virtual_lane_calibration_values_and_zero_width_at_the_horizon():
+    v = lm.VirtualLaneMirror.from_calibration((500.0, 300.0), 100.0, 900.0, 1000, 600)
+    left, right = v.lines(100.0)
+    assert [p[1] for p in left] == [600.0, 500.0, 400.0, 348.0]
+    assert [p[0] for p in left] == pytest.approx([100.0, 233.3333, 366.6667, 436.0], abs=1e-3)
+    assert [p[0] for p in right] == pytest.approx([900.0, 766.6667, 633.3333, 564.0], abs=1e-3)
+    assert (v.width_at(600.0), v.width_at(450.0), v.width_at(348.0)) == pytest.approx((800.0, 400.0, 128.0))
+    assert v.width_at(300.0) == 0.0 and v.width_at(100.0) == 0.0
+    assert [p[1] for p in v.lines(126.0)[0]] == [600.0, 474.0, 348.0]            # on the grid: no duplicate end row
+    assert [p[1] for p in v.lines(1000.0)[0]] == [600.0, 348.0]
+    with pytest.raises(ValueError):
+        v.lines(0.0)
+
+
+def test_virtual_lane_geometry_sign_convention_wider_at_the_bottom_and_centred_on_cx():
+    v = lm.VirtualLaneMirror.from_geometry((500.0, 300.0), 1000, 600, 1.8, 1.5, 800.0)
+    assert (v.x_l, v.x_r) == pytest.approx((320.0, 680.0))
+    left, right = v.lines(50.0)
+    widths = [r[0] - l[0] for l, r in zip(left, right)]
+    assert all(w > 0 for w in widths) and widths == sorted(widths, reverse=True)       # y decreasing: narrower
+    assert all(abs((l[0] + r[0]) / 2 - 500.0) < 1.0 for l, r in zip(left, right))
+    for l, r in zip(left, right):                                                        # GeoCorridor: X = (u - cx) * camH / (y - horizonY)
+        assert (l[0] - 500.0) * 1.5 / (l[1] - 300.0) == pytest.approx(-0.9, abs=1e-6)
+        assert (r[0] - 500.0) * 1.5 / (r[1] - 300.0) == pytest.approx(0.9, abs=1e-6)
+    base = v.width_at(600.0)
+    assert base == pytest.approx(360.0) and v.width_at(510.0) == pytest.approx(252.0)
+    g = lambda **k: lm.VirtualLaneMirror.from_geometry(k.pop("vp", (500.0, 300.0)), 1000, 600, k.pop("car", 1.8), k.pop("cam", 1.5), 800.0, **k)
+    assert g(vp=(500.0, 250.0)).width_at(600.0) > base > g(vp=(500.0, 350.0)).width_at(600.0)     # higher horizon: wider
+    assert g(car=2.0).width_at(600.0) > base > g(cam=1.8).width_at(600.0)
+
+
+def test_virtual_lane_fy_only_enters_as_fx_over_fy_and_bad_arguments_raise():
+    a = lm.VirtualLaneMirror.from_geometry((500.0, 300.0), 1000, 600, fy=800.0)
+    b = lm.VirtualLaneMirror.from_geometry((500.0, 300.0), 1000, 600, fy=2663.0)
+    assert (a.x_l, a.x_r) == pytest.approx((b.x_l, b.x_r))
+    wide = lm.VirtualLaneMirror.from_geometry((500.0, 300.0), 1000, 600, fy=800.0, fx=880.0)
+    assert wide.width_at(600.0) == pytest.approx(a.width_at(600.0) * 1.1)
+    for bad in (dict(vp=(500.0, 600.0), fy=800.0), dict(vp=(500.0, 300.0), fy=0.0), dict(vp=(500.0, 300.0), fy=800.0, car_width_m=0.0)):
+        with pytest.raises(ValueError):
+            lm.VirtualLaneMirror.from_geometry(bad.pop("vp"), 1000, 600, **bad)
+    with pytest.raises(ValueError):
+        lm.VirtualLaneMirror.from_calibration((500.0, 300.0), 900.0, 100.0, 1000, 600)
+    assert lm.VirtualLaneMirror.from_calibration((500.0, 570.0), 100.0, 900.0, 1000, 600).lines(10.0) == ([], [])   # end row 618 > 600
+
+
+PL_VP = (500.0, 300.0)
+PL_VIRTUAL = lm.VirtualLaneMirror.from_calibration(PL_VP, 350.0, 650.0, 1000, 600)       # width = y - 300 (210 at y_ref = 510)
+
+
+def _pl(s, dx=0.0):
+    return _through(500.0, 300.0, s, PL_ROWS, dx)
+
+
+def _zig(lane):
+    return [(x + (12.0 if i % 2 == 0 else -12.0), y) for i, (x, y) in enumerate(lane)]
+
+
+def _pl_apply(lanes, lead=None, virtual=PL_VIRTUAL, **kw):
+    out, reasons = lm.LanePlausibilityMirror(**kw).apply(lanes, PL_VP, virtual, lead)
+    return out, {k: v for k, v in reasons.items() if v}
+
+
+def test_plausibility_constants_defaults_and_reason_keys():
+    assert (lm.PLAUS_TOL_VP_PX, lm.PLAUS_MIN_WIDTH_RATIO, lm.PLAUS_MAX_WIDTH_RATIO, lm.PLAUS_TOL_J_PX) == (60.0, 0.9, 2.6, 6.0)
+    assert lm.PLAUS_Y_REF_FRAC == 0.85 and lm.PLAUS_REASONS == ("vp", "jitter", "width", "lead_truncated", "lead_empty")
+    lp = lm.LanePlausibilityMirror()
+    assert (lp.tol_vp_px, lp.min_width_ratio, lp.max_width_ratio, lp.tol_j_px) == (60.0, 0.9, 2.6, 6.0)
+    out, reasons = lp.apply([_pl(-0.75), _pl(0.75)], PL_VP, PL_VIRTUAL, None)
+    assert out == [_pl(-0.75), _pl(0.75)] and reasons == {k: 0 for k in lm.PLAUS_REASONS}
+    assert lp.apply([], PL_VP, PL_VIRTUAL, (0, 0, 1000, 600)) == ([], {k: 0 for k in lm.PLAUS_REASONS})
+    for bad in (dict(tol_vp_px=0.0), dict(tol_j_px=-1.0), dict(min_width_ratio=2.0, max_width_ratio=1.0)):
+        with pytest.raises(ValueError):
+            lm.LanePlausibilityMirror(**bad)
+
+
+def test_plausibility_vp_distance_rule_and_parameter():
+    vertical = [(100.0, float(y)) for y in PL_ROWS]
+    ego_l, ego_r, far, near = _pl(-0.75), _pl(0.75), _pl(1.5, 80.0), _pl(1.5, 40.0)
+    out, reasons = _pl_apply([vertical, ego_l, ego_r, far, near])
+    assert out == [ego_l, ego_r, near] and reasons == {"vp": 2}
+    assert _pl_apply([ego_l, ego_r, near], tol_vp_px=30.0)[0] == [ego_l, ego_r]
+    assert _pl_apply([ego_l, ego_r, near], tol_vp_px=50.0)[0] == [ego_l, ego_r, near]
+    short = [(100.0, 340.0), (100.0, 320.0), (100.0, 300.0)]           # no lower line: not judged
+    assert _pl_apply([short]) == ([short], {})
+
+
+def test_plausibility_jitter_rule_and_quadratic_rms():
+    zigzag = _zig(_pl(-1.5))
+    ego_l, ego_r = _pl(-0.75), _pl(0.75)
+    assert _pl_apply([zigzag, ego_l, ego_r]) == ([ego_l, ego_r], {"jitter": 1})
+    assert _pl_apply([zigzag, ego_l, ego_r], tol_j_px=20.0) == ([zigzag, ego_l, ego_r], {})
+    assert 11.0 < lm.quadratic_rms(zigzag) < 12.0
+    curve = [(300.0 + 0.001 * (y - 450.0) ** 2, float(y)) for y in PL_ROWS]
+    assert lm.quadratic_rms(curve) == pytest.approx(0.0, abs=1e-6)
+    assert lm.quadratic_rms(curve[:3]) is None and lm.quadratic_rms([(100.0, 400.0)] * 5) is None
+
+
+def test_plausibility_width_rule_drops_the_pair_and_the_ratios_are_parameters():
+    nl, nr, adj = _pl(-0.25), _pl(0.25), _pl(1.5, 40.0)
+    assert _pl_apply([nl, nr, adj]) == ([adj], {"width": 2})
+    wl, wr = _pl(-1.75), _pl(1.75)
+    assert _pl_apply([wl, wr]) == ([], {"width": 2})
+    assert _pl_apply([wl, wr], max_width_ratio=3.6) == ([wl, wr], {})
+    assert _pl_apply([nl, nr], min_width_ratio=0.4) == ([nl, nr], {})
+    assert _pl_apply([nl]) == ([nl], {})                                   # one side only: not judged
+    far = _pl(-1.5, -40.0)
+    out, reasons = _pl_apply([far, _pl(-0.75), _pl(0.75), adj])
+    assert len(out) == 4 and reasons == {}
+
+
+def test_plausibility_ego_pair_helpers():
+    ego_l, ego_r = _pl(-0.75), _pl(0.75)
+    lanes = [_pl(1.5, 40.0), ego_r, ego_l, _pl(-1.5, -40.0)]
+    assert lm.plausibility_ego_indices(lanes, 1000.0, 510.0) == (2, 1)
+    assert lm.plausibility_ego_pair(lanes, 1000.0, 510.0) == (ego_l, ego_r)
+    assert lm.plausibility_ego_pair([ego_l], 1000.0, 510.0) == (ego_l, None)
+    assert lm.plausibility_ego_indices([], 1000.0, 510.0) == (-1, -1)
+    assert lm.plausibility_ego_indices([ego_r, ego_l[:2], ego_l], 1000.0, 510.0) == (2, 0)
+
+
+def test_plausibility_lead_box_truncation_and_dropped_lane():
+    ego_l, ego_r, adj = _pl(-0.75), _pl(0.75), _pl(1.5, 40.0)
+    out, reasons = _pl_apply([ego_l, ego_r, adj], lead=(420.0, 380.0, 580.0, 470.0, 0.9, "car"))
+    assert out == [ego_l[:6], ego_r[:6], adj] and reasons == {"lead_truncated": 2}
+    assert _pl_apply([ego_l, ego_r], lead=(600.0, 400.0, 700.0, 470.0)) == ([ego_l, ego_r[:4]], {"lead_truncated": 1})
+    far = [(500.0, 340.0), (500.0, 320.0), (500.0, 300.0)]
+    out, reasons = _pl_apply([far, ego_l, ego_r], lead=(420.0, 250.0, 580.0, 470.0))
+    assert out == [ego_l[:6], ego_r[:6]] and reasons == {"lead_truncated": 3, "lead_empty": 1}
+    assert _pl_apply([ego_l, ego_r], lead=(0.0, 380.0, 100.0, 470.0)) == ([ego_l, ego_r], {})
+    assert _pl_apply([ego_l], lead=(410.0, 380.0, 410.0, 420.0)) == ([ego_l], {})            # y < y2 is strict: the point on the bottom edge stays
+    assert _pl_apply([ego_l], lead=(410.0, 380.0, 410.0, 421.0)) == ([ego_l[:5]], {"lead_truncated": 1})
+
+
+def test_plausibility_rules_run_in_order():
+    near_zig = _zig(_pl(-0.1))                       # would make a too narrow pair with ego_r, but the jitter rule removes it first
+    ego_l, ego_r = _pl(-0.75), _pl(0.75)
+    assert _pl_apply([near_zig, ego_l, ego_r]) == ([ego_l, ego_r], {"jitter": 1})
+
+
+def test_plausibility_geometry_virtual_lane_is_used_like_a_calibrated_one():
+    sl, sr = _pl(-1.5), _pl(1.5)                    # 630 px at y_ref: 3.0 x the calibrated 210, 2.5 x the car-width corridor 252
+    geo = lm.VirtualLaneMirror.from_geometry(PL_VP, 1000, 600, 1.8, 1.5, 800.0)
+    assert _pl_apply([sl, sr], virtual=geo) == ([sl, sr], {})
+    assert _pl_apply([sl, sr]) == ([], {"width": 2})
+
+
+def test_plausibility_accepts_numpy_lanes_and_returns_float_tuples():
+    arr = np.array(_pl(-0.75))
+    out, _ = lm.LanePlausibilityMirror().apply([arr, np.array(_pl(0.75))], PL_VP, PL_VIRTUAL, None)
+    assert out[0] == _pl(-0.75) and all(isinstance(v, float) for p in out[0] for v in p)
