@@ -40,6 +40,7 @@ def level_of(ttc):
 
 
 def main(argv=None) -> int:
+    global FY, CX, CY, CAM_H, FPS
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--dtt", required=True)
     ap.add_argument("--weights", required=True)
@@ -47,7 +48,17 @@ def main(argv=None) -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--imgsz", type=int, default=960)
     ap.add_argument("--conf", type=float, default=0.25)
+    # video mode (VN clip): frames sampled at --sample-fps between --from-min and --to-min; calibration overrides
+    ap.add_argument("--video", default="")
+    ap.add_argument("--sample-fps", type=float, default=10.0)
+    ap.add_argument("--from-min", type=float, default=0.0)
+    ap.add_argument("--to-min", type=float, default=1e9)
+    ap.add_argument("--fy", type=float, default=FY)
+    ap.add_argument("--cx", type=float, default=CX)
+    ap.add_argument("--cy", type=float, default=CY)
+    ap.add_argument("--cam-h", type=float, default=CAM_H)
     a = ap.parse_args(argv)
+    FY, CX, CY, CAM_H = a.fy, a.cx, a.cy, a.cam_h
     sys.path.insert(0, str(Path(a.dtt) / "src"))
     from dtt import tracking_io as tio
     from dtt.ttc_kf import HEIGHT_ONLY_CLASSES, ScaleEKF
@@ -73,20 +84,45 @@ def main(argv=None) -> int:
     device = 0 if torch.cuda.is_available() else "cpu"
     out = Path(a.out)
     summary = {}
+    def video_frames():
+        import cv2
+        cap = cv2.VideoCapture(a.video)
+        vfps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+        step = max(1, int(round(vfps / a.sample_fps)))
+        i = 0
+        while True:
+            ok = cap.grab()
+            if not ok:
+                break
+            t = i / vfps
+            if t > a.to_min * 60:
+                break
+            if t >= a.from_min * 60 and i % step == 0:
+                ok, img = cap.retrieve()
+                if ok:
+                    yield t, img.copy()
+            i += 1
     for seq in a.seqs.split(","):
-        frames = sorted((tio.tracking_dir(cfg) / "image_02" / seq).glob("*.png"))
+        if a.video:
+            FPS = a.sample_fps
+            frames = video_frames()  # streamed: 1080p frames are not held in memory
+        else:
+            frames = sorted((tio.tracking_dir(cfg) / "image_02" / seq).glob("*.png"))
         run = out / f"pcD1ekfh_{seq}"
         run.mkdir(parents=True, exist_ok=True)
         rc = {"range": "pc_prior", "ttc": "pc_ekf_h", "lead": "pc_geo", "fy": FY, "cx": CX, "cy": CY, "cam_h": CAM_H}
-        (run / "headless.json").write_text(json.dumps({"video": f"kitti_{seq}.mp4", "run_config": rc}), encoding="utf-8")
+        (run / "headless.json").write_text(json.dumps({"video": Path(a.video).name if a.video else f"kitti_{seq}.mp4", "run_config": rc}), encoding="utf-8")
         (run / "run.json").write_text(json.dumps({"mode": "pc", "settings": {"run_config": rc, "detector": Path(a.weights).name}}),
                                       encoding="utf-8")
         filters: dict[int, ScaleEKF] = {}
         model.predictor = None  # reset the tracker state per sequence
         rows = []
         for fi, p in enumerate(frames):
-            r = model.track(str(p), persist=True, tracker="bytetrack.yaml", imgsz=a.imgsz, conf=a.conf, device=device, verbose=False)[0]
-            t = fi / FPS
+            vt = None
+            if a.video:
+                vt, p = p
+            r = model.track(p if a.video else str(p), persist=True, tracker="bytetrack.yaml", imgsz=a.imgsz, conf=a.conf, device=device, verbose=False)[0]
+            t = vt if vt is not None else fi / FPS
             dets = []
             if r.boxes is not None and r.boxes.id is not None:
                 for box, tid, c, cl in zip(r.boxes.xyxy.cpu().numpy(), r.boxes.id.cpu().numpy(), r.boxes.conf.cpu().numpy(),
@@ -118,7 +154,7 @@ def main(argv=None) -> int:
             wr = csv.writer(fo)
             wr.writerow(HEADER)
             wr.writerows(rows)
-        summary[seq] = {"frames": len(frames), "rows": len(rows)}
+        summary[seq] = {"frames": fi + 1 if rows or fi else 0, "rows": len(rows)}
         print(json.dumps({"seq": seq, **summary[seq]}), flush=True)
     (out / "pc_run.json").write_text(json.dumps({"params": {"weights": a.weights, "imgsz": a.imgsz, "conf": a.conf, "kf": kf,
                                                             "warn_s": WARN_S, "crit_s": CRIT_S}, "seqs": summary}, indent=1),
