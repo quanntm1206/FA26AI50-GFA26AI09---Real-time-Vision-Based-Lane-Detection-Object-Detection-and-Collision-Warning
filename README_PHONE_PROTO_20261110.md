@@ -1,3 +1,10 @@
+# Phone prototype — UPDATE 2026-11-20 (read first; the 2026-11-10 text below is history)
+
+- **APK** (models inside, not in git): Google Drive `ADAS/apk/adastest_F17_default_b1a4c06.apk` + `.sha256.json` (sha256 `ae19c95c…43f6`, app/exp-test-20261110 @ b1a4c06). Install: `adb install -r <apk>` (package `com.fa26ai71.adastest`; if the phone has a build signed on another PC: back up `/sdcard/Android/data/com.fa26ai71.adastest/files/AdasTest`, uninstall, install).
+- **Interactive default F17**: detector **D-d** `544x960_fp16_dd` (parity r2 PASS, so the D-d note below is resolved), HUD box smoothing on, lane student on HTP + LaneSmoother v2, lane spaced by speed, thermal app_v9. Rollback: `AppDefaults.DET_VARIANT = "544x960_fp16"`, `BOX_SMOOTH = "off"`.
+- **Flags that exist but are OFF** (failed their gates, see `docs/reports/app/lane_stability_methods.md`): `lead_debounce`, `ttc_gate`, `cutin`, `lane_curve`, `lane_smooth=v3`, `lane_source`, `lane_rowfilter`, `lane_occlusion`, `lane_window`, `lane_hud_smooth`.
+- **Known limits for the demo**: lead box switches about 20-26 times / min; lane on the HUD lags the lane result (p50 134 ms); no cut-in warning; warnings on the VN clip are rare (1-2 per 10 min, at a red-light stop).
+- **Demo videos** (not in git): VN clip A/B F17 | F18 | CLRNet PC and KITTI 0007 old vs F17, on the build PC under `E:\week_runs\demo_ab` with README; live-road demo not done yet.
 # Phone prototype 2026-11-10 — object side, ready for the depth work (read this first)
 
 Branch: `app/feat-phone-proto-20261110` (from `app/exp-e5-phone-bench`). Purpose: an Android prototype on the **Samsung Galaxy A73**

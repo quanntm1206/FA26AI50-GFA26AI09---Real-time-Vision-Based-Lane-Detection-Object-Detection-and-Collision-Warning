@@ -80,3 +80,12 @@ Khi trích trong báo cáo: dùng đúng mục "Trích dẫn" bên dưới, ghi 
 | Kalman filter | R. E. Kalman. *A New Approach to Linear Filtering and Prediction Problems.* J. Basic Engineering 1960 | — | `runtime/fcw_scale.py` (E4) | Kalman vận tốc hằng trên ln(h), q 0.5, r 0.02 |
 | Euro NCAP AEB C2C | Euro NCAP, *Test Protocol — AEB Car-to-Car systems* (CCRs / CCRm / CCRb) | https://www.euroncap.com | `scripts/risk/carla_fcw_capture.py` | chỉ là cảm hứng kịch bản trên CARLA, không phải bài thử chuẩn |
 | Clopper–Pearson | C. J. Clopper, E. S. Pearson. *The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial.* Biometrika 1934 | — | báo cáo 4.9 | CI95 chính xác cho tỉ lệ 34/51 |
+
+## 3e. Paper ĐÃ DÙNG cho ổn định lane / box / lead trên app A73 (app_fps_protocol_v1 amendment 4-5, 2026-11-19)
+| Tên | Trích dẫn | Link | Dùng ở đâu | Dùng thế nào |
+|---|---|---|---|---|
+| UFLDv2 row anchor | Z. Qin, P. Zhang, X. Li. *Ultra Fast Deep Lane Detection With Hybrid Anchor Driven Ordinal Classification.* IEEE TPAMI | https://doi.org/10.1109/TPAMI.2022.3182097 | `marking/LaneCurve.kt`, `UfldV2Decoder.kt` (window), RT1 grid 200 | lý do lượng tử hoá theo hàng; đường cong thay cho điểm (L1), cửa sổ softmax (SD), lưới mịn (RT1) — đều không qua gate |
+| Lane tracking Kalman | J. C. McCall, M. M. Trivedi. *Video-Based Lane Estimation and Tracking for Driver Assistance.* IEEE T-ITS 7(1), 2006 | https://doi.org/10.1109/tits.2006.869595 | `marking/LaneSmootherV3.kt` (L2) | Kalman trên hệ số đường cong theo slot — kết quả âm (J2 tệ hơn) |
+| 1 Euro filter | G. Casiez, N. Roussel, D. Vogel. *1 € Filter.* ACM CHI 2012 | https://doi.org/10.1145/2207676.2208639 | `proto/BoxSmoother.kt` (B1, mặc định), `marking/LaneHudSmoother.kt` (HS, âm) | lọc box hiển thị theo tốc độ |
+| SORT | A. Bewley et al. *Simple Online and Realtime Tracking.* IEEE ICIP 2016 | https://doi.org/10.1109/ICIP.2016.7533003 | `proto/BoxSmoother.kt` | giữ box 3 frame khi mất track |
+Kiểm Crossref provenance `pass` (2026-11-19). Chỉ dùng ý tưởng phương pháp, không dùng số liệu benchmark của paper.
