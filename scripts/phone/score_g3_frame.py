@@ -29,6 +29,23 @@ records the |time offset| p50 / p95 between the HUD frame and that lane result: 
   ... --run RUN_DIR --clip CLIP.mp4 --clrnet clrnet-r18.onnx --crop-top-frac 0.17 --ref-cache D:/FA26AI71_d4/out/lane_a4/g3_ref_cache.json
       --tracks RUN_DIR/tracks.csv --hud-jsonl D:/FA26AI71_d4/out/lane_a4/sim_v2/hud_lanes.jsonl --out D:/FA26AI71_d4/out/lane_a4/g4_f15_r1.json
 
+NL / JA / OV (amendment_6.metrics, added to the output and to the "hud" block, every G3 / G4 key stays as it was):
+  NL  nl_rate = nl_frames / scored frames; nl_frames = frames where the CLRNet reference has no ego pair (neither side) and the run draws
+      at least one ego side; ref_empty_frames = frames where the reference has no ego pair (whatever the run draws).
+  JA  for every drawn lane (all lanes of the run, ego or not) with >= 5 points, the RMS residual (px) of a least-squares quadratic x(y);
+      ja_p50_px / ja_p90_px (numpy linear percentile) over those lanes of all frames, ja_lanes = their number; ja_adj_p90_px / ja_adj_lanes
+      = the same for the lanes that are not the ego pair of their frame (identity, as ego_pair picks them at y_ref).
+  OV  the lead box = the is_lead == 1 row of the tracks.csv frame nearest to the lane result (HUD frame for --hud-jsonl; any row, predicted
+      or not; a tie goes to the earlier frame). Of the points of the drawn ego pair (all points of both ego lanes) ov_points have y < the
+      box bottom edge y2 (image y grows downwards, so the point is above the edge) and x1 - 0.1 * bw <= x <= x2 + 0.1 * bw (the x-range
+      widened by 10 % of the box width on each side); ov_rate = ov_points / ego_points, both summed over the frames that have a lead.
+      A frame without a lead (or without --tracks) is not counted; ov_frames = frames counted; no frame counted -> ov_rate null.
+--window-min A,B (default 0,1e9) scores only the lane results (and HUD frames) with A * 60000 <= video_ms < B * 60000, i.e. clip minutes
+A-B (design window 0,5; scoring window 5,15); params.window_min records it.
+
+  ... --run RUN_DIR --clip CLIP.mp4 --clrnet clrnet-r18.onnx --crop-top-frac 0.17 --tracks RUN_DIR/tracks.csv --window-min 5,15
+      --out D:/FA26AI71_d4/out/lane_a4/nl_ja_ov_f15_r1.json
+
 Outputs are JSON (indent 1) with a "params" block; stdout gets one JSON summary line.
 """
 from __future__ import annotations
@@ -47,6 +64,9 @@ TOL_FRAC = 0.04
 STEP = 10
 VEHICLE_CLASSES = ("car", "truck", "bus", "motorcycle")   # class names as tracks.csv writes them
 VEHICLE_MIN_CONF = 0.3
+JA_MIN_POINTS = 5            # amendment_6 JA: lanes with fewer points are not scored
+OV_WIDEN = 0.10              # amendment_6 OV: lead box x-range widened by this share of the box width on each side
+DEFAULT_WINDOW_MIN = (0.0, 1e9)
 
 
 def parse_lanes(s: str) -> list[np.ndarray]:
@@ -262,6 +282,149 @@ def g4_stats(g4_rows) -> dict:
             "g4_frames": frames, "g4_sides": len(vals), "g4_excluded_rows": excluded}
 
 
+# ---------------------------------------------------------------- amendment_6: NL / JA / OV, window
+
+
+class LeadBoxes:
+    """The lead box of a run's tracks.csv per frame (one frame per distinct video_ms): the first is_lead == 1 row (x1, y1, x2, y2), or None
+    for a frame without a lead. lead_at(t_ms) = the lead box of the frame nearest to t_ms (a tie goes to the earlier frame); None when
+    that frame has no lead or there is no frame."""
+
+    def __init__(self, frames: dict):
+        self.frames = {int(k): v for k, v in frames.items()}
+        self.times = sorted(self.frames)
+
+    def nearest_time(self, t_ms: float) -> int | None:
+        if not self.times:
+            return None
+        i = bisect.bisect_left(self.times, t_ms)
+        cands = self.times[max(i - 1, 0):i + 1]
+        return min(cands, key=lambda c: (abs(c - t_ms), c))
+
+    def lead_at(self, t_ms: float):
+        t = self.nearest_time(t_ms)
+        return None if t is None else self.frames[t]
+
+
+def read_lead_boxes(path) -> LeadBoxes | None:
+    """tracks.csv -> LeadBoxes (every row with a video_ms defines a frame; is_lead == 1 rows give its lead box); None when the file
+    does not exist."""
+    path = Path(path)
+    if not path.exists():
+        return None
+    frames: dict[int, tuple | None] = {}
+    need = ("video_ms", "is_lead", "x1", "y1", "x2", "y2")
+    with open(path, newline="", encoding="utf-8") as f:
+        rd = csv.DictReader(f)
+        missing = [c for c in need if c not in (rd.fieldnames or [])]
+        if missing:
+            raise SystemExit(f"{path} lacks columns {missing}: {rd.fieldnames}")
+        for r in rd:
+            if r["video_ms"] == "":
+                continue
+            t = int(float(r["video_ms"]))
+            frames.setdefault(t, None)
+            if frames[t] is None and r["is_lead"] != "" and int(float(r["is_lead"])) == 1:
+                frames[t] = (float(r["x1"]), float(r["y1"]), float(r["x2"]), float(r["y2"]))
+    return LeadBoxes(frames)
+
+
+def lane_ja(lane, min_points: int = JA_MIN_POINTS) -> float | None:
+    """RMS residual (px of x) of a least-squares quadratic x(y) through the lane points; None for a lane with fewer than min_points points."""
+    a = np.asarray(lane, dtype=float).reshape(-1, 2)
+    if len(a) < min_points:
+        return None
+    x, y = a[:, 0], a[:, 1]
+    span = float(np.ptp(y))
+    ys = (y - y.mean()) / (span if span > 0 else 1.0)          # conditioning only; the residual is in x pixels
+    v = np.vander(ys, 3)
+    coef = np.linalg.lstsq(v, x, rcond=None)[0]
+    return float(np.sqrt(np.mean((x - v @ coef) ** 2)))
+
+
+def ego_over_lead(ego_lanes, lead_box, widen: float = OV_WIDEN) -> tuple[int, int]:
+    """(points above the lead box, points) over the points of the given ego lanes (None entries skipped): above = y < box bottom edge y2
+    and x within [x1 - widen * bw, x2 + widen * bw]."""
+    x1, _, x2, y2 = lead_box
+    bw = x2 - x1
+    lo, hi = x1 - widen * bw, x2 + widen * bw
+    over = total = 0
+    for ln in ego_lanes:
+        if ln is None:
+            continue
+        a = np.asarray(ln, dtype=float).reshape(-1, 2)
+        total += len(a)
+        over += int(((a[:, 1] < y2) & (a[:, 0] >= lo) & (a[:, 0] <= hi)).sum())
+    return over, total
+
+
+def frame_extra(run_lanes, ref_lanes, w: float, crop_top: float, crop_h: float, lead_box=None) -> dict:
+    """NL / JA / OV inputs of one frame: {"nl": bool, "ref_empty": bool, "ja": [(rms, is_ego)], "ov": (over, points) | None}.
+    ov is None when lead_box is None (the frame is not counted for OV)."""
+    y_ref = crop_top + Y_REF_FRAC * crop_h
+    rl, rr = ego_pair(run_lanes, w, y_ref)
+    fl, fr = ego_pair(ref_lanes, w, y_ref)
+    ref_empty = fl is None and fr is None
+    ja = []
+    for ln in run_lanes:
+        v = lane_ja(ln)
+        if v is not None:
+            ja.append((v, ln is rl or ln is rr))
+    return {"nl": bool(ref_empty and (rl is not None or rr is not None)), "ref_empty": bool(ref_empty), "ja": ja,
+            "ov": None if lead_box is None else ego_over_lead((rl, rr), lead_box)}
+
+
+def _pct(vals, q):
+    return float(np.percentile(np.asarray(vals, dtype=float), q)) if len(vals) else None
+
+
+def extra_stats(frames) -> dict:
+    """nl_* / ja_* / ov_* keys from per-frame frame_extra dicts (all scored frames)."""
+    n = len(frames)
+    nl = sum(f["nl"] for f in frames)
+    ja = [v for f in frames for v, _ in f["ja"]]
+    adj = [v for f in frames for v, ego in f["ja"] if not ego]
+    ov = [f["ov"] for f in frames if f["ov"] is not None]
+    over, pts = sum(o[0] for o in ov), sum(o[1] for o in ov)
+    return {"nl_rate": nl / n if n else None, "nl_frames": int(nl),
+            "ref_empty_frames": int(sum(f["ref_empty"] for f in frames)),
+            "ja_p50_px": _pct(ja, 50), "ja_p90_px": _pct(ja, 90), "ja_lanes": len(ja),
+            "ja_adj_p90_px": _pct(adj, 90), "ja_adj_lanes": len(adj),
+            "ov_rate": over / pts if pts else None, "ov_points": over, "ego_points": pts, "ov_frames": len(ov)}
+
+
+def parse_window_min(s: str) -> tuple[float, float]:
+    """'a,b' -> (a, b) clip minutes with 0 <= a < b."""
+    try:
+        a, b = (float(v) for v in str(s).split(","))
+    except ValueError:
+        raise SystemExit(f"--window-min expects 'a,b' (clip minutes), got {s!r}")
+    if not (0 <= a < b):
+        raise SystemExit(f"--window-min needs 0 <= a < b, got {s!r}")
+    return a, b
+
+
+def in_window(video_ms: float, window_min=DEFAULT_WINDOW_MIN) -> bool:
+    return window_min[0] * 60000.0 <= video_ms < window_min[1] * 60000.0
+
+
+def filter_window(records, window_min=DEFAULT_WINDOW_MIN) -> list[dict]:
+    """The records (dicts with video_ms) inside the window, order kept."""
+    return [r for r in records if in_window(r["video_ms"], window_min)]
+
+
+def score_extra(items, refs, lead: LeadBoxes | None, crop_top_frac: float) -> list[dict]:
+    """frame_extra of the lane results `items` against `refs`; the lead box is the one of the tracks frame nearest to each result."""
+    out = []
+    for it, ref in zip(items, refs):
+        w, h = it["img_w"], it["img_h"]
+        top, ch = app_crop(w, h, crop_top_frac)
+        run_lanes = parse_lanes(it["lanes"]) if isinstance(it["lanes"], str) else it["lanes"]
+        box = lead.lead_at(it["video_ms"]) if lead is not None else None
+        out.append(frame_extra(run_lanes, ref, w, top, ch, box))
+    return out
+
+
 def score_items(items, refs, run_boxes: RunBoxes | None, crop_top_frac: float) -> tuple[list[dict], list[dict]]:
     """(G3 rows, G4 per-frame dicts) of the lane results `items` against `refs` (one list of reference lanes per item)."""
     rows, g4 = [], []
@@ -287,12 +450,13 @@ def read_hud_jsonl(path) -> list[dict]:
     return out
 
 
-def score_hud(hud_frames, items, refs, run_boxes: RunBoxes | None, crop_top_frac: float) -> dict:
+def score_hud(hud_frames, items, refs, run_boxes: RunBoxes | None, crop_top_frac: float, lead: LeadBoxes | None = None) -> dict:
     """G4 + G3 agreement of the HUD lanes of every HUD frame against the reference of the lane result nearest in time (a tie goes to
-    the earlier result); the |time offset| p50 / p95 (ms) between the HUD frame and that result. Needs `items` / `refs` (aligned)."""
+    the earlier result); the |time offset| p50 / p95 (ms) between the HUD frame and that result. Needs `items` / `refs` (aligned).
+    Also the NL / JA / OV keys of the HUD lanes (lead box of the tracks frame nearest to the HUD frame)."""
     order = sorted(range(len(items)), key=lambda i: (items[i]["video_ms"], i))
     times = [items[i]["video_ms"] for i in order]
-    rows, g4, offs = [], [], []
+    rows, g4, offs, extra = [], [], [], []
     for hf in hud_frames:
         if not times:
             break
@@ -308,9 +472,10 @@ def score_hud(hud_frames, items, refs, run_boxes: RunBoxes | None, crop_top_frac
         rows.append({"left": ag["left"], "right": ag["right"]})
         boxes = run_boxes.vehicle_boxes_at(t) if run_boxes is not None else None
         g4.append(frame_g4(lanes, ref, w, top, ch, boxes))
+        extra.append(frame_extra(lanes, ref, w, top, ch, lead.lead_at(t) if lead is not None else None))
         offs.append(abs(times[j] - t))
     arr = np.asarray(offs, dtype=float)
-    return {"n": len(rows), **summarize(rows), **g4_stats(g4),
+    return {"n": len(rows), **summarize(rows), **g4_stats(g4), **extra_stats(extra),
             "time_offset_ms_p50": float(np.percentile(arr, 50)) if len(arr) else None,
             "time_offset_ms_p95": float(np.percentile(arr, 95)) if len(arr) else None}
 
@@ -337,17 +502,20 @@ def main(argv=None):
     ap.add_argument("--ref-cache")
     ap.add_argument("--tracks", help="tracks.csv for the G4 vehicle-box exclusion (default <run>/tracks.csv; pass it with --offline-run)")
     ap.add_argument("--hud-jsonl", help="hud_lanes.jsonl (lane_replay): score the HUD lanes per HUD frame")
+    ap.add_argument("--window-min", default="0,1e9", help="a,b: score only clip minutes a-b by video_ms (default 0,1e9)")
     a = ap.parse_args(argv)
+    window = parse_window_min(a.window_min)
 
     import cv2
     import onnxruntime as ort
     from adas_baselines.lane.rv3 import clrnet_decode  # noqa: F401  (fail early when <repo>/src is not on PYTHONPATH)
 
-    items = read_run_items(Path(a.run)) if a.run else read_offline_items(Path(a.offline_run))
+    items = filter_window(read_run_items(Path(a.run)) if a.run else read_offline_items(Path(a.offline_run)), window)
     tracks_path = Path(a.tracks) if a.tracks else (Path(a.run) / "tracks.csv" if a.run else None)
     run_boxes = read_run_boxes(tracks_path) if tracks_path is not None else None
     if a.tracks and run_boxes is None:
         raise SystemExit(f"--tracks {a.tracks} does not exist")
+    lead = read_lead_boxes(tracks_path) if run_boxes is not None else None
     cache_path = Path(a.ref_cache) if a.ref_cache else None
     cache = json.loads(cache_path.read_text(encoding="utf-8")) if cache_path and cache_path.exists() else {}
     sess = ort.InferenceSession(a.clrnet, providers=["CPUExecutionProvider"])
@@ -374,17 +542,20 @@ def main(argv=None):
     rows, g4_rows = score_items(items, refs, run_boxes, a.crop_top_frac)
     s = summarize(rows)
     g4 = g4_stats(g4_rows)
-    out = {"run": a.run or a.offline_run, "clip": a.clip, **s, **g4,
+    extra = extra_stats(score_extra(items, refs, lead, a.crop_top_frac))
+    out = {"run": a.run or a.offline_run, "clip": a.clip, **s, **g4, **extra,
            "params": {"y_ref_frac": Y_REF_FRAC, "tol_frac_w": TOL_FRAC, "step": STEP, "crop_top_frac": a.crop_top_frac,
                       "g4_tracks": str(tracks_path) if run_boxes is not None else None,
                       "g4_exclusion": run_boxes is not None, "g4_vehicle_classes": list(VEHICLE_CLASSES),
-                      "g4_min_conf": VEHICLE_MIN_CONF, "hud_jsonl": a.hud_jsonl},
+                      "g4_min_conf": VEHICLE_MIN_CONF, "hud_jsonl": a.hud_jsonl,
+                      "window_min": list(window), "ja_min_points": JA_MIN_POINTS, "ov_widen": OV_WIDEN,
+                      "ov_lead_tracks": str(tracks_path) if lead is not None else None},
            "rows": rows}
-    summary = {**s, **g4}
+    summary = {**s, **g4, **extra}
     if a.hud_jsonl:
-        out["hud"] = score_hud(read_hud_jsonl(a.hud_jsonl), items, refs, run_boxes, a.crop_top_frac)
+        out["hud"] = score_hud(filter_window(read_hud_jsonl(a.hud_jsonl), window), items, refs, run_boxes, a.crop_top_frac, lead)
         summary["hud"] = {k: out["hud"][k] for k in ("n", "agree_rate", "g4_mean_px", "g4_p50_px", "g4_p90_px",
-                                                      "time_offset_ms_p50", "time_offset_ms_p95")}
+                                                      "time_offset_ms_p50", "time_offset_ms_p95", "nl_rate", "ja_p90_px", "ov_rate")}
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(summary))
