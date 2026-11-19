@@ -226,7 +226,7 @@ switch ($Group) {
         foreach ($v in $vs) {
             $rt = if ($v -eq "BEST") { $p = @{}; $Best.Split(",") | ForEach-Object { $kv = $_.Split("="); $p[$kv[0]] = $kv[1] }; @($p["range"], $p["ttc"]) } else { $Variant[$v] }
             foreach ($clip in $clips) {
-                $es = @{ det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16"; det_backend = "gpu"; gpu_opts = "tuned"; range = $rt[0]; ttc = $rt[1] }
+                $es = @{ det_model = "yolo11n_tflite_544x960"; det_variant = $DetWinner; det_backend = "gpu"; gpu_opts = "tuned"; range = $rt[0]; ttc = $rt[1] }  # -DetWinner (default 544x960_fp16 = earlier runs unchanged)
                 if ($rt.Count -gt 2) { $es["lead"] = $rt[2] }
                 foreach ($p in $clip.extras.PSObject.Properties) { $es[$p.Name] = $p.Value }
                 Run-One "$Tag${v}_$($clip.seq)" $clip.file $es ([int]($clip.n_frames / 2) + 120) $false ([int]($clip.n_frames * 0.99))
