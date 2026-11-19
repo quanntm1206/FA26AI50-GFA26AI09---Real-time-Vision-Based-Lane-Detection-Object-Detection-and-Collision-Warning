@@ -481,5 +481,17 @@
    "phone": "S1 joins the F16 combination when it passes offline; phone gates as amendment 4 plus B2(F16) <= 0.5 B2(F15) and warning events per minute(F16) >= 0.95 x F15",
    "never_relaxed": true
   }
+ },
+ "amendment_4d": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any S1b result. Observed before: S1 (amendment_4c) offline on F15_r1 with warnings from tracks.csv (events.csv of F15 runs logs no warning rows, so warn_delay uses rising edges of the lead row level >= 1 in tracks.csv: lead_debounce_replay.py --warn-source tracks, a scorer deviation recorded here): B2 27.0 -> 9.7 /min (-64 %), 3 warnings, p95 warn_delay 239 ms > 200 ms -> S1 FAIL offline, not in F16. The delayed warning: a track with no ttc until its first warning frame (ttc 2.37 s, above the 2.0 s bypass). F15_r2 / r3 were also replayed (pass, all delays 0) and are design data too.",
+  "candidate": {
+   "S1b": "S1 with bypass_ttc_s = 2.7 (the Warning threshold of the TTC levels, DepthTtcStage: Warning <= 2.7 s): a candidate already in the warning band replaces the lead at once. confirm 5 frames and lost 3 frames unchanged. Extra lead_debounce = on27 (on = S1 kept)."
+  },
+  "gates": {
+   "offline": "as amendment_4c.gates.offline on each of F15_r1, r2, r3 (B2 reduced >= 50 %, no warning lost, p95 warn_delay <= 200 ms), warnings from tracks.csv (--warn-source tracks)",
+   "phone": "as amendment_4c.gates.phone",
+   "never_relaxed": true
+  }
  }
 }

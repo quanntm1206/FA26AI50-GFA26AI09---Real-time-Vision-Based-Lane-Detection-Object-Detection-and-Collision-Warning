@@ -121,14 +121,27 @@ def read_tracks(tracks_csv: Path, present: str = "all") -> dict[int, dict]:
         if missing:
             raise SystemExit(f"{tracks_csv} has no column {sorted(missing)}: {rd.fieldnames}")
         for r in rd:
-            d = by_frame.setdefault(int(float(r["frame_id"])), {"lead": None, "ttc": None, "present": set()})
+            d = by_frame.setdefault(int(float(r["frame_id"])), {"lead": None, "ttc": None, "level": 0, "present": set()})
             tid = int(float(r["track_id"]))
             if present == "all" or int(float(r.get("predicted") or 0)) == 0:
                 d["present"].add(tid)
             if int(float(r["is_lead"] or 0)) == 1 and d["lead"] is None:
                 d["lead"] = tid
                 d["ttc"] = float(r["ttc_s"]) if (r["ttc_s"] or "").strip() else None
+                d["level"] = int(float(r.get("level") or 0))
     return by_frame
+
+
+def track_warnings(frames, frame_tns, tracks, min_level: int = MIN_LEVEL) -> list[dict]:
+    """Warnings from tracks.csv (F15 runs log no warning rows in events.csv; the warning level is the "level" column of the lead row):
+    one warning per rising edge of the selector lead level to >= min_level, at the t_ns of that frame."""
+    out, prev = [], 0
+    for f, tns in zip(frames, frame_tns):
+        lv = tracks.get(f["frame_id"], {}).get("level", 0)
+        if lv >= min_level and prev < min_level:
+            out.append({"t_ns": tns, "level": lv, "kind": "tracks_lead_level", "detail": str(lv)})
+        prev = lv
+    return out
 
 
 def read_frame_times(metrics_csv: Path) -> dict[int, int]:
@@ -283,6 +296,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--lost-frames", type=int, default=LOST_FRAMES)
     ap.add_argument("--bypass-ttc-s", type=float, default=BYPASS_TTC_S)
     ap.add_argument("--min-level", type=int, default=MIN_LEVEL, help="warning = events.csv level >= this (1 = MODERATE)")
+    ap.add_argument("--warn-source", choices=("events", "tracks"), default="events",
+                    help="warnings from events.csv rows (spec default) or rising edges of the lead row level in tracks.csv")
     ap.add_argument("--horizon-s", type=float, default=HORIZON_S, help="a warning lead not reached within this is a lost event")
     ap.add_argument("--present", choices=("all", "detected"), default="all",
                     help="present ids of a frame: all tracks.csv rows (as AdasPipeline passes them) or only predicted == 0 rows")
@@ -300,12 +315,13 @@ def main(argv=None) -> int:
     tns = read_frame_times(paths["metrics"])
     frame_tns = [tns[f["frame_id"]] for f in frames]
     tracks = read_tracks(paths["tracks"], a.present)
-    warnings = read_warnings(paths["events"], a.min_level)
+    warnings = (read_warnings(paths["events"], a.min_level) if a.warn_source == "events"
+                else track_warnings(frames, frame_tns, tracks, a.min_level))
     res = analyze(frames, frame_tns, tracks, warnings, a.from_min, a.to_min, a.horizon_s,
                   confirm_frames=a.confirm_frames, lost_frames=a.lost_frames, bypass_ttc_s=a.bypass_ttc_s)
     params = {"run": a.run, "window_min": [a.from_min, a.to_min], "time_basis": basis, "present": a.present,
               "lead_debounce": {"confirm_frames": a.confirm_frames, "lost_frames": a.lost_frames, "bypass_ttc_s": a.bypass_ttc_s},
-              "warning_min_level": a.min_level, "warning_rows_in_events_csv": len(warnings), "horizon_s": a.horizon_s,
+              "warning_min_level": a.min_level, "warn_source": a.warn_source, "warning_rows": len(warnings), "horizon_s": a.horizon_s,
               "gate_offline": {"b2_reduction_min": B2_REDUCTION_MIN, "p95_warn_delay_max_ms": P95_DELAY_MAX_MS, "no_warning_event_lost": True},
               "protocol": "docs/reports/app/app_fps_protocol_v1.json amendment_4c"}
     _write_json(Path(a.out), {"params": params, **res})
