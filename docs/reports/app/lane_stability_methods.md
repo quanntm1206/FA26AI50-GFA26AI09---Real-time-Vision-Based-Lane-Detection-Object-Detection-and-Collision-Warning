@@ -132,3 +132,36 @@ student (stage2_l0.25 seed 43 ep20, grid 100) vs RT1 ep10:
 Gate (G3 >= shipped - 0.03, G4 <= 0.8 x shipped): FAIL (G3 -0.060, G4 mean +36 %). The finer grid lowers the median error a little but
 adds outliers on the A73 clip (domain shift from CULane); RT1 is not adopted, no HTP export. Source of the row-anchor formulation: Qin et al.,
 TPAMI, doi:10.1109/TPAMI.2022.3182097. Checkpoints stay on D:/FA26AI71_lane_student/rt1_g200_l0.25_seed17 (not deleted).
+
+## Amendment 6 / 6b / 6c (2026-11-20; data D:/FA26AI71_d4/out/amend6)
+
+### VP horizon + lane plausibility (K30) / virtual lane (K31) / setup screen (K31)
+Sources: Lee et al., VPGNet, ICCV 2017, doi:10.1109/ICCV.2017.215 (lanes converge to the vanishing point); Stein, Mano, Shashua, IEEE IV 2003,
+doi:10.1109/IVS.2003.1212895 (flat-road geometry from the horizon row and camera height). Both Crossref provenance pass.
+- Implementation bug found in tuning: K30 applies the filter to the decoded lanes BEFORE LaneCleaner, i.e. in CULane crop coordinates
+  (1640x590), while the VP and the virtual lane are in image coordinates; the VP estimate landed at y 564 and the filter dropped most ego
+  lanes (G3 0.914 -> 0.04-0.25 on minutes 0-5 for every threshold). A Python variant applying the filter AFTER the cleaner (image
+  coordinates, `D:/FA26AI71_d4/out/amend6/vpc_replay.py`) fixes it; VP estimate (1040, 568) on 1920x1080.
+- Design window (minutes 0-5) chose tolVP 60 px (tolJ has no effect after the cleaner).
+- Scoring window (minutes 5-15), F15_r1 lane results / HUD frames:
+
+| | G3 | G4 px | NL | JA p90 px | JA adjacent p90 px | OV | HUD G4 px | HUD NL | HUD JA p90 |
+|---|---|---|---|---|---|---|---|---|---|
+| F17 (v2) | 0.874 | 11.4 | 0.036 | 3.03 | 5.84 | 0.059 | 17.1 | 0.036 | 4.72 |
+| VP after cleaner | 0.750 | 11.6 | 0.017 | 1.58 | 1.85 | 0.020 | 16.2 | 0.016 | 2.41 |
+
+  Gates: NL 0.47 x PASS, JA 0.52 x PASS, G3 -0.124 FAIL (>= -0.03), OV 0.34 x FAIL (<= 0.2 x) -> VP / VL FAIL, no F20 phone run,
+  flags stay off. The filter removes the jagged adjacent lanes and halves "drawn where the PC draws nothing", but in the urban minutes
+  (queues, intersections) it also drops real ego lanes. A/B video for the user: `E:\week_runs\demo_ab\ab_vn_vp_a6.mp4` (F17 | VP | CLRNet).
+- The setup screen (CalibrationActivity, K31) is built and unit-tested; live test left for the user.
+
+### TTC (amendments 6b / 6c), found while diagnosing "KITTI 0007: the old app warns, the new app does not"
+- Same lead car and same ranges in both runs (16.8 -> 7.6 m in 1.4 s, true TTC about 1.2 s); old run ttc 1.37 s, F17 5.8 s.
+  `TtcEstimator.ttc` takes history.firstOrNull { t <= now - 0.5 s } = the OLDEST of up to 120 detector samples, so the closing speed is
+  averaged over the whole lead history (documented as a 0.5 s window). Mirror of the phone (`all`) reproduces the phone metrics exactly.
+- 6b T1 (newest sample >= 0.5 s old), KITTI dev offline: TTC MAE 12.74 -> 2.56 s, FCW recall 0.07 -> 0.49, F1 0.08 -> 0.26, but false
+  warnings 2.2 -> 13.9 /min (gate <= 1.5 x) -> FAIL.
+- 6c: the existing estimators (old group B runs, same KITTI dev): ttc=app MAE 30.7 s F1 0.12; ls5 0.91 s F1 0.52 FW 8.0/min; ekf_h 0.43 s
+  F1 0.57 FW 2.9/min. app_test_v1 had recommended V2-M + EKF-h as the app default but the interactive RunConfig was never changed.
+  Phone KITTI dev with the current APK (D-d), range v2m + ttc ekf_h: AbsRel 0.097 (F17 0.113), TTC MAE 0.44 s, FCW P 0.51 R 0.72 F1 0.60,
+  FW 2.43 /min, missed first warnings 2 / 8 -> KITTI gate PASS. VN phone campaign F22 vs F17 running (runs/amend6c_20261120).
