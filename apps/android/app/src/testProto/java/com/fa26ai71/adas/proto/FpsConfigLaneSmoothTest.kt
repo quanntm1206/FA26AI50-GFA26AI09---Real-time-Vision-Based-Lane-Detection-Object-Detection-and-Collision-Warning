@@ -59,4 +59,48 @@ class FpsConfigLaneSmoothTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun laneLogRejectsUnknown() { FpsConfig.fromExtras(mapOf("lane_log" to "yes")) }
+
+    // ---- amendment 4b: lane_rowfilter (C1), lane_occlusion (O1)
+
+    @Test
+    fun laneRowfilterAndOcclusionDefaultOffAndParse() {
+        val d = FpsConfig.fromExtras(emptyMap())
+        assertEquals("off", d.laneRowfilter)
+        assertEquals("off", d.laneOcclusion)
+        assertEquals(false, d.laneRowfilterOn)
+        assertEquals(false, d.laneOcclusionOn)
+        assertEquals(FpsConfig(), d)
+        val on = FpsConfig.fromExtras(mapOf("lane_rowfilter" to "on", "lane_occlusion" to "on"))
+        assertEquals(true, on.laneRowfilterOn)
+        assertEquals(true, on.laneOcclusionOn)
+        assertEquals("on", on.toJson().getString("lane_rowfilter"))
+        assertEquals("on", on.toJson().getString("lane_occlusion"))
+        assertEquals("off", d.toJson().getString("lane_rowfilter"))
+        assertEquals("off", d.toJson().getString("lane_occlusion"))
+    }
+
+    @Test
+    fun laneRowfilterAndOcclusionAreIndependentAndKeepLaneSmooth() {
+        val c = FpsConfig.fromExtras(mapOf("lane_rowfilter" to "on", "lane_smooth" to "v2"))
+        assertEquals(true, c.laneRowfilterOn)
+        assertEquals(false, c.laneOcclusionOn)
+        assertEquals("v2", c.laneSmooth)
+        val o = FpsConfig.fromExtras(mapOf("lane_occlusion" to " on "))
+        assertEquals(true, o.laneOcclusionOn)
+        assertEquals(false, o.laneRowfilterOn)
+        assertEquals("v1", o.laneSmooth)
+    }
+
+    @Test
+    fun laneRowfilterAndOcclusionKeysAreRegistered() {
+        assertTrue(FpsConfig.KEYS.contains("lane_rowfilter"))
+        assertTrue(FpsConfig.KEYS.contains("lane_occlusion"))
+        assertEquals(FpsConfig.KEYS.size, FpsConfig.KEYS.toSet().size)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneRowfilterRejectsUnknown() { FpsConfig.fromExtras(mapOf("lane_rowfilter" to "yes")) }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun laneOcclusionRejectsUnknown() { FpsConfig.fromExtras(mapOf("lane_occlusion" to "1")) }
 }

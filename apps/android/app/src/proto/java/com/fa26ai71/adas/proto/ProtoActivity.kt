@@ -1701,6 +1701,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.detMode = it.detSchedule; pipe.detEvery = it.detEvery
             pipe.setLaneSmooth(it.laneSmooth, it.laneCurve == "on")
             pipe.setLaneSource(it.laneSource)
+            pipe.setLaneRowFilter(it.laneRowfilterOn)
+            pipe.setLaneOcclusion(it.laneOcclusionOn)
         }
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }

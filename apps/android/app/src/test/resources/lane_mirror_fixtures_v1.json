@@ -1,7 +1,7 @@
 {
  "version": 1,
  "tolerance_px": 0.5,
- "note": "Shared by tests/phone/test_lane_mirror.py (scripts/phone/lane_mirror.py) and LaneMirrorFixtureTest.kt (UfldV2Decoder, LaneSmoother, LaneInterpolator, and for amendment 4 LaneCurve, LaneSmootherV3). Points are [x, y]. Section curve: c = [c0, c1, c2], y = [y_min, y_max], optional to_image {sx, sy, x0, y0} applied first, x_at = [[y, x]] checks of x(y), expected = sample(step_px) as one list of points. Section smoother_v3: params = LaneSmootherV3 constructor values, context = {image_w, crop_top, crop_h} of every step, steps = {t_ms, curves: [{c, y}]}, expected[i] = list of lanes (sampled every 10 px, slot order ego-L, ego-R, adj-L, adj-R) of step i; numbers hand-derived (Kalman c0 gains 29/54 at the second result of a track, 33/58 after one result without update, P = 25 + 4 per step). Decoder logits are built from a sparse description: loc = fill everywhere, cells = [lane, row, cell, value] overrides, exist = [absent: 5, -5] everywhere, exist overrides = [lane, row, e0, e1]; a row is present when e1 > e0. Smoother steps are fed in order, expected[i] is the output of step i. Interpolator: all pushes, then the queries. Expected numbers were derived by hand from the Kotlin rules with inputs chosen to be exactly computable (grid 41 -> cell step 1639/40 = 40.975; fill -30 makes neighbour weights ~1e-13).",
+ "note": "Shared by tests/phone/test_lane_mirror.py (scripts/phone/lane_mirror.py) and LaneMirrorFixtureTest.kt (UfldV2Decoder, LaneSmoother, LaneInterpolator, and for amendment 4 LaneCurve, LaneSmootherV3). Points are [x, y]. Section curve: c = [c0, c1, c2], y = [y_min, y_max], optional to_image {sx, sy, x0, y0} applied first, x_at = [[y, x]] checks of x(y), expected = sample(step_px) as one list of points. Section smoother_v3: params = LaneSmootherV3 constructor values, context = {image_w, crop_top, crop_h} of every step, steps = {t_ms, curves: [{c, y}]}, expected[i] = list of lanes (sampled every 10 px, slot order ego-L, ego-R, adj-L, adj-R) of step i; numbers hand-derived (Kalman c0 gains 29/54 at the second result of a track, 33/58 after one result without update, P = 25 + 4 per step). Decoder logits are built from a sparse description: loc = fill everywhere, cells = [lane, row, cell, value] overrides, exist = [absent: 5, -5] everywhere, exist overrides = [lane, row, e0, e1]; a row is present when e1 > e0. Smoother steps are fed in order, expected[i] is the output of step i. Interpolator: all pushes, then the queries. Amendment 4b: section row_filter = {cell_px, lanes, expected} for LaneRowFilter.filter (C1); section occlusion = {boxes: [[x1, y1, x2, y2, conf, class]], lanes, expected} for LaneOcclusion.apply (O1); lane points are listed bottom row up, expected lanes keep the input order. Expected numbers were derived by hand from the Kotlin rules with inputs chosen to be exactly computable (grid 41 -> cell step 1639/40 = 40.975; fill -30 makes neighbour weights ~1e-13).",
  "decoder": [
   {
    "name": "d1_two_lanes_second_dropped",
@@ -443,6 +443,121 @@
     [[[300.0, 100.0], [300.0, 90.0], [300.0, 80.0]]],
     [[[322.758621, 100.0], [322.758621, 90.0], [322.758621, 80.0]]]
    ]
+  }
+ ],
+ "row_filter": [
+  {
+   "name": "rf1_single_bar_row_removed",
+   "cell_px": 10.0,
+   "lanes": [[[100.0, 500.0], [102.0, 490.0], [150.0, 480.0], [104.0, 470.0], [106.0, 460.0]]],
+   "expected": [[[100.0, 500.0], [102.0, 490.0], [104.0, 470.0], [106.0, 460.0]]]
+  },
+  {
+   "name": "rf2_stops_after_three_consecutive_drops",
+   "cell_px": 10.0,
+   "lanes": [[[100.0, 500.0], [101.0, 490.0], [200.0, 480.0], [210.0, 470.0], [220.0, 460.0], [103.0, 450.0], [104.0, 440.0]]],
+   "expected": [[[100.0, 500.0], [101.0, 490.0]]]
+  },
+  {
+   "name": "rf3_two_drops_then_recovery_keeps_the_lane",
+   "cell_px": 10.0,
+   "lanes": [[[100.0, 500.0], [200.0, 490.0], [210.0, 480.0], [102.0, 470.0], [103.0, 460.0]]],
+   "expected": [[[100.0, 500.0], [102.0, 470.0], [103.0, 460.0]]]
+  },
+  {
+   "name": "rf4_limit_grows_with_dy_0_15",
+   "cell_px": 10.0,
+   "lanes": [
+    [[100.0, 600.0], [135.0, 300.0], [200.0, 290.0], [137.0, 280.0]],
+    [[100.0, 600.0], [135.0, 500.0], [101.0, 490.0]]
+   ],
+   "expected": [
+    [[100.0, 600.0], [135.0, 300.0], [137.0, 280.0]],
+    [[100.0, 600.0], [101.0, 490.0]]
+   ]
+  },
+  {
+   "name": "rf5_limit_is_inclusive_and_clean_lane_untouched",
+   "cell_px": 10.0,
+   "lanes": [
+    [[100.0, 500.0], [120.0, 490.0], [141.0, 480.0]],
+    [[700.0, 500.0], [701.0, 490.0], [702.0, 480.0]]
+   ],
+   "expected": [
+    [[100.0, 500.0], [120.0, 490.0]],
+    [[700.0, 500.0], [701.0, 490.0], [702.0, 480.0]]
+   ]
+  },
+  {
+   "name": "rf6_drop_count_resets_after_a_kept_point",
+   "cell_px": 10.0,
+   "lanes": [[[100.0, 500.0], [200.0, 490.0], [210.0, 480.0], [101.0, 470.0], [220.0, 460.0], [230.0, 450.0], [102.0, 440.0], [103.0, 430.0]]],
+   "expected": [[[100.0, 500.0], [101.0, 470.0], [102.0, 440.0], [103.0, 430.0]]]
+  }
+ ],
+ "occlusion": [
+  {
+   "name": "oc1_point_inside_a_box_is_dropped_lane_truncated_below_it",
+   "boxes": [[90.0, 410.0, 110.0, 425.0, 0.9, "car"]],
+   "lanes": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0]]],
+   "expected": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0]]]
+  },
+  {
+   "name": "oc2_truncation_drops_the_lane_above_the_box",
+   "boxes": [[90.0, 400.0, 110.0, 420.0, 0.8, "truck"]],
+   "lanes": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0], [100.0, 400.0], [100.0, 380.0], [100.0, 360.0], [100.0, 340.0], [100.0, 320.0], [100.0, 300.0]]],
+   "expected": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0]]]
+  },
+  {
+   "name": "oc3_half_of_the_points_inside_drops_the_lane",
+   "boxes": [[90.0, 430.0, 110.0, 470.0, 0.9, "bus"]],
+   "lanes": [
+    [[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0]],
+    [[500.0, 500.0], [500.0, 480.0]]
+   ],
+   "expected": [[[500.0, 500.0], [500.0, 480.0]]]
+  },
+  {
+   "name": "oc4_forty_percent_inside_is_kept_and_truncated",
+   "boxes": [[90.0, 410.0, 110.0, 445.0, 0.9, "car"]],
+   "lanes": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0]]],
+   "expected": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0]]]
+  },
+  {
+   "name": "oc5_side_entry_is_cut_at_the_bottom_edge",
+   "boxes": [[190.0, 380.0, 300.0, 470.0, 0.9, "car"]],
+   "lanes": [[[100.0, 500.0], [120.0, 480.0], [140.0, 460.0], [160.0, 440.0], [180.0, 420.0], [200.0, 400.0]]],
+   "expected": [[[100.0, 500.0], [120.0, 480.0]]]
+  },
+  {
+   "name": "oc6_class_filter_person_and_bicycle_are_ignored",
+   "boxes": [[90.0, 300.0, 110.0, 500.0, 0.95, "person"], [90.0, 300.0, 110.0, 500.0, 0.95, "bicycle"]],
+   "lanes": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0]]],
+   "expected": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0]]]
+  },
+  {
+   "name": "oc7_conf_filter_0_29_ignored_0_3_used",
+   "boxes": [[90.0, 410.0, 110.0, 445.0, 0.29, "car"], [490.0, 410.0, 510.0, 445.0, 0.3, "motorcycle"]],
+   "lanes": [
+    [[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0]],
+    [[500.0, 500.0], [500.0, 480.0], [500.0, 460.0], [500.0, 440.0], [500.0, 420.0]]
+   ],
+   "expected": [
+    [[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0]],
+    [[500.0, 500.0], [500.0, 480.0], [500.0, 460.0]]
+   ]
+  },
+  {
+   "name": "oc8_lane_beside_the_box_is_untouched",
+   "boxes": [[200.0, 300.0, 300.0, 500.0, 0.9, "car"]],
+   "lanes": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0]]],
+   "expected": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0]]]
+  },
+  {
+   "name": "oc9_box_edges_count_as_inside",
+   "boxes": [[100.0, 420.0, 110.0, 430.0, 0.9, "car"]],
+   "lanes": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0], [100.0, 420.0], [100.0, 400.0]]],
+   "expected": [[[100.0, 500.0], [100.0, 480.0], [100.0, 460.0], [100.0, 440.0]]]
   }
  ],
  "interpolator": [

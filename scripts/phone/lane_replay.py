@@ -15,6 +15,11 @@ Metrics (decision lanes unless noted; lanes in bitmap pixels):
   J2  far-end jump > 40 px rate (share of consecutive result pairs), left / right = lane_stability.py far_jump_*_share_gt40px; mean of both.
   J3  p90 of the frame-to-frame |dx| of the ego boundaries at y_ref = crop_top + 0.85 crop_h (px), frames inside minutes 5-20;
       "J3" on the HUD lanes, "J3_decision" on lastLanes (the phone has no HUD log, so compare-phone compares J3_decision).
+  O_over (amendment 4b, every variant) share of decision-lane points (10 px row samples along every lane, from its near end up) that fall
+      inside a real vehicle box of the nearest tracks.csv frame, over the HUD frames (metrics.csv rows) of minutes 5-20. The lanes of a
+      frame are the decision lanes at that time (lastLanes; the HUD lanes with lane_source=hud variants); "real" = tracks.csv rows with
+      predicted == 0, class car / truck / bus / motorcycle, conf >= 0.3 (the O1 filter). null without a tracks.csv.
+  far_len (amendment 4b, every variant) median lane length (y_max - y_min, px at 1080 rows) of the ego pair over all decision results.
 Timing: a lane result is smoothed and pushed to the interpolator at its lanes.csv video_ms (the source frame time), a frame sees every
 result with video_ms <= its own. The phone pushes at the frame that consumed the result (a few tens of ms later): not modelled.
 
@@ -24,6 +29,10 @@ output as L2, see L1L2Variant); L3 = v2 + lane_source=hud (lead / ego / lane eve
 4 (see L3Variant). For L3 the decision lanes are the HUD lanes: offline_run.json carries, per lane result, the HUD lanes at that result's
 frame time, J3_decision is the HUD J3, and metrics.json gets "lane_gap" (gap_over_cap = phone gaps between consecutive lane results longer
 than 4 frames inside minutes 5-20). The cap itself is not simulated (re-timing needs the model on other frames); the phone F16 run measures it.
+Amendment 4b candidates (on top of v2, applied to the raw model lanes before the cleaner): C1 = lane_rowfilter=on (LaneRowFilter, cell = image
+width / 100); O1 = lane_occlusion=on (LaneOcclusion with the boxes of the nearest tracks.csv frame to the lane video_ms: among the frames that
+have rows with predicted == 0, those rows; class names as tracks.csv writes them); C1O1 = both (filter first, then occlusion). O1 variants
+need <run>/tracks.csv (or --tracks).
 
   D:/FA26AI71_lane_phone/venv/Scripts/python.exe scripts/phone/lane_replay.py infer --run E:/adastest_data/runs/P/F15_r1 \
       --clip D:/FA26AI71_d4/phone_e5/clips/a73_130656_20min.mp4 \
@@ -34,6 +43,8 @@ than 4 frames inside minutes 5-20). The cap itself is not simulated (re-timing n
       --variant L2 --out D:/FA26AI71_d4/out/lane_a4/sim_L2
   python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
       --variant L3 --out D:/FA26AI71_d4/out/lane_a4/sim_L3
+  python scripts/phone/lane_replay.py simulate --raw D:/FA26AI71_d4/out/lane_a4/raw_f15_r1.json --run E:/adastest_data/runs/P/F15_r1 \
+      --variant C1O1 --out D:/FA26AI71_d4/out/lane_a4/sim_C1O1
   python scripts/phone/lane_replay.py compare-phone --sim D:/FA26AI71_d4/out/lane_a4/sim_v2 --run E:/adastest_data/runs/P/F15_r1
 
 Outputs are JSON (indent 1) with a "params" block; stdout gets one JSON summary line per command (progress goes to stderr).
@@ -41,6 +52,7 @@ Outputs are JSON (indent 1) with a "params" block; stdout gets one JSON summary 
 from __future__ import annotations
 
 import argparse
+import bisect
 import csv
 import hashlib
 import json
@@ -230,6 +242,105 @@ def decision_metrics(results, frame_ms, crop_top_frac: float, window_min=(J3_FRO
             "J3_decision": j3_p90(frame_ms, held_series(results, frame_ms, crop_top_frac), lo, hi), "stability": st}
 
 
+# ---------------------------------------------------------------- tracks.csv boxes, O_over, far_len (amendment 4b)
+
+O_OVER_STEP_PX = 10.0
+FAR_LEN_ROWS = 1080.0        # far_len is reported in px of a 1080-row image
+
+
+class TrackBoxes:
+    """The real detector boxes of a phone run's tracks.csv: rows with predicted == 0 grouped by their video_ms (one frame per distinct
+    video_ms). A box is (x1, y1, x2, y2, conf, cls) with the class name as tracks.csv writes it (car, truck, bus, ...). boxes_at(t_ms) =
+    the boxes of the frame nearest to t_ms (a tie goes to the earlier frame); frames without a real row do not exist in the file, so
+    they are never "nearest"."""
+
+    def __init__(self, frames: dict):
+        self.frames = {int(k): list(v) for k, v in frames.items()}
+        self.times = sorted(self.frames)
+
+    def nearest_time(self, t_ms: float) -> int | None:
+        if not self.times:
+            return None
+        i = bisect.bisect_left(self.times, t_ms)
+        cands = self.times[max(i - 1, 0):i + 1]
+        return min(cands, key=lambda c: (abs(c - t_ms), c))
+
+    def boxes_at(self, t_ms: float) -> list:
+        t = self.nearest_time(t_ms)
+        return [] if t is None else self.frames[t]
+
+
+def read_tracks(path: Path) -> TrackBoxes | None:
+    """tracks.csv -> TrackBoxes (predicted == 0 rows with a video_ms); None when the file does not exist."""
+    path = Path(path)
+    if not path.exists():
+        return None
+    frames: dict[int, list] = {}
+    need = ("video_ms", "cls", "conf", "x1", "y1", "x2", "y2", "predicted")
+    with open(path, newline="", encoding="utf-8") as f:
+        rd = csv.DictReader(f)
+        missing = [c for c in need if c not in (rd.fieldnames or [])]
+        if missing:
+            raise SystemExit(f"{path} lacks columns {missing}: {rd.fieldnames}")
+        for r in rd:
+            if r["video_ms"] == "" or int(float(r["predicted"])) != 0:
+                continue
+            frames.setdefault(int(float(r["video_ms"])), []).append(
+                (float(r["x1"]), float(r["y1"]), float(r["x2"]), float(r["y2"]), float(r["conf"]), r["cls"]))
+    return TrackBoxes(frames)
+
+
+def vehicle_box_array(boxes) -> np.ndarray:
+    """(m, 4) array of the vehicle boxes O1 / O_over use (class car / truck / bus / motorcycle, conf >= 0.3)."""
+    return np.asarray(LM.occlusion_vehicle_boxes(boxes), dtype=float).reshape(-1, 4)
+
+
+def row_samples(lane, step: float = O_OVER_STEP_PX) -> tuple[np.ndarray, np.ndarray]:
+    """Samples of a lane every `step` px of y from its near end (largest y) up to its far end (never beyond it): x by linear
+    interpolation of the polyline. Returns (xs, ys); empty arrays for an empty lane."""
+    a = np.asarray(lane, dtype=float).reshape(-1, 2)
+    if len(a) == 0:
+        return np.zeros(0), np.zeros(0)
+    a = a[np.argsort(a[:, 1], kind="stable")]
+    y_lo, y_hi = float(a[0, 1]), float(a[-1, 1])
+    n = int(math.floor((y_hi - y_lo) / step + 1e-9)) + 1
+    ys = y_hi - step * np.arange(n)
+    return np.interp(ys, a[:, 1], a[:, 0]), ys
+
+
+def o_over_counts(lanes, vehicle_boxes: np.ndarray) -> tuple[int, int]:
+    """(samples inside a vehicle box, samples) of the 10 px row samples of every lane; a sample is inside when x1 <= x <= x2 and y1 <= y <= y2."""
+    inside = total = 0
+    for ln in lanes:
+        xs, ys = row_samples(ln)
+        total += len(xs)
+        if len(xs) and len(vehicle_boxes):
+            b = vehicle_boxes
+            hit = ((xs[:, None] >= b[None, :, 0]) & (xs[:, None] <= b[None, :, 2])
+                   & (ys[:, None] >= b[None, :, 1]) & (ys[:, None] <= b[None, :, 3])).any(axis=1)
+            inside += int(hit.sum())
+    return inside, total
+
+
+def far_len(results, crop_top_frac: float) -> dict:
+    """far_len: median over the ego-pair lanes of all results of the lane length (y_max - y_min of its points) in px of a 1080-row image
+    (length * 1080 / img_h); pooled over both sides, plus per side."""
+    vals: dict[str, list[float]] = {"left": [], "right": []}
+    for r in results:
+        w, h = float(r["img_w"]), float(r["img_h"])
+        left, right = ego_pair(r["lanes"], w, y_ref_of(int(w), int(h), crop_top_frac))
+        for side, ln in (("left", left), ("right", right)):
+            if ln is not None and len(ln):
+                vals[side].append(float(ln[:, 1].max() - ln[:, 1].min()) * FAR_LEN_ROWS / h)
+
+    def med(v):
+        return float(np.median(v)) if len(v) else None
+
+    pooled = vals["left"] + vals["right"]
+    return {"median": med(pooled), "left_median": med(vals["left"]), "right_median": med(vals["right"]), "n": len(pooled),
+            "n_left": len(vals["left"]), "n_right": len(vals["right"]), "rows": FAR_LEN_ROWS}
+
+
 # ---------------------------------------------------------------- variants
 
 
@@ -252,12 +363,25 @@ class V2Variant:
 
     decision_source = "last"
     cap_n = None
+    # amendment 4b: C1 (lane_rowfilter) / O1 (lane_occlusion) on the raw model lanes before the cleaner; boxes_at(t_ms) -> tracks.csv boxes
+    row_filter = False
+    occlusion = False
+    boxes_at = None
 
     def __init__(self):
         self.smoother = LM.LaneSmootherMirror.v2()
         self.interp = LM.LaneInterpolatorMirror()
 
+    def prefilter(self, raw_lanes, t_ms: int, crop: Crop):
+        """lane_rowfilter then lane_occlusion (AdasPipeline.runLaneModel order); both off = the raw lanes unchanged."""
+        if self.row_filter:
+            raw_lanes = LM.lane_row_filter(raw_lanes, crop.img_w / LM.ROWFILTER_GRID)
+        if self.occlusion:
+            raw_lanes = LM.lane_occlusion(raw_lanes, self.boxes_at(t_ms) if self.boxes_at else [])
+        return raw_lanes
+
     def on_result(self, raw_lanes, t_ms: int, crop: Crop):
+        raw_lanes = self.prefilter(raw_lanes, t_ms, crop)
         lanes = LM.clean_image(raw_lanes, crop.width / LM.ORI_W, crop.height / LM.ORI_H, float(crop.left), float(crop.top))
         lanes = self.smoother.smooth(lanes, t_ms)
         self.interp.push(lanes, t_ms)
@@ -319,6 +443,30 @@ class L3Variant(V2Variant):
 
 
 VARIANTS = {"v2": V2Variant, "L1": L1Variant, "L2": L2Variant, "L1L2": L1L2Variant, "L3": L3Variant}   # name -> zero-argument factory
+
+
+class C1Variant(V2Variant):
+    """C1 (amendment 4b) = lane_smooth=v2 + lane_rowfilter=on: the row-continuity filter on the raw model lanes (cell = image width / 100),
+    then the cleaner, LaneSmoother v2 and the interpolator as in v2."""
+
+    row_filter = True
+
+
+class O1Variant(V2Variant):
+    """O1 (amendment 4b) = lane_smooth=v2 + lane_occlusion=on: the raw model lanes are cut by the vehicle boxes of the nearest tracks.csv
+    frame to the result's video_ms (simulate sets boxes_at from <run>/tracks.csv), then the cleaner, LaneSmoother v2 and the interpolator."""
+
+    occlusion = True
+
+
+class C1O1Variant(V2Variant):
+    """C1O1 = lane_rowfilter=on + lane_occlusion=on: row filter first, then occlusion, then the v2 path."""
+
+    row_filter = True
+    occlusion = True
+
+
+VARIANTS.update({"C1": C1Variant, "O1": O1Variant, "C1O1": C1O1Variant})
 
 
 def lane_gap_stats(result_ms, frame_ms, cap_n: int = LANE_CAP_N, window_ms=None) -> dict:
@@ -449,7 +597,7 @@ def cmd_infer(a) -> dict:
 
 
 def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_top_frac: float | None = None,
-             window_min=(J3_FROM_MIN, J3_TO_MIN), allow_missing: bool = False) -> dict:
+             window_min=(J3_FROM_MIN, J3_TO_MIN), allow_missing: bool = False, tracks_path: Path | None = None) -> dict:
     if variant not in VARIANTS:
         raise SystemExit(f"unknown variant {variant!r}; known: {sorted(VARIANTS)}")
     raw = json.loads(Path(raw_path).read_text(encoding="utf-8"))
@@ -468,12 +616,19 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
 
     var = VARIANTS[variant]()
     hud_decision = getattr(var, "decision_source", "last") == "hud"
+    tracks_file = Path(tracks_path) if tracks_path else Path(run_dir) / "tracks.csv"
+    tracks = read_tracks(tracks_file)
+    if getattr(var, "occlusion", False):
+        if tracks is None:
+            raise SystemExit(f"variant {variant} needs the detector boxes: {tracks_file} does not exist (pass --tracks)")
+        var.boxes_at = tracks.boxes_at
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     offline: list[dict] = []
     decision: list[dict] = []
     hud_series: list[tuple[float | None, float | None]] = []
     hud_frames_with_lanes = 0
+    o_over = {"inside": 0, "points": 0, "frames": 0, "frames_with_boxes": 0}
     fi = 0
     with open(out_dir / "hud_lanes.jsonl", "w", encoding="utf-8") as hud_f:
         def emit(t: int) -> None:
@@ -483,6 +638,14 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
             arrs = parse_lanes(s)
             hud_series.append(ego_x(arrs, float(w0), y_ref0))
             hud_frames_with_lanes += bool(arrs)
+            if tracks is not None and lo <= t <= hi:
+                # O_over: the decision lanes of this frame against the real vehicle boxes of the nearest tracks.csv frame
+                veh = vehicle_box_array(tracks.boxes_at(t))
+                ins, tot = o_over_counts(arrs if hud_decision else (decision[-1]["lanes"] if decision else []), veh)
+                o_over["inside"] += ins
+                o_over["points"] += tot
+                o_over["frames"] += 1
+                o_over["frames_with_boxes"] += bool(len(veh))
 
         for r in results:
             while fi < len(frame_ms) and frame_ms[fi] < r["video_ms"]:
@@ -506,26 +669,39 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
     params = {"variant": variant, "raw": str(raw_path), "run": str(run_dir), "crop_top_frac": ctf, "y_ref_frac": Y_REF_FRAC,
               "j3_window_min": list(window_min), "jump_px": JUMP_PX, "j1_width": J1_WIDTH,
               "decision_source": "hud" if hud_decision else "last",
+              "row_filter": bool(getattr(var, "row_filter", False)), "row_filter_grid": LM.ROWFILTER_GRID,
+              "occlusion": bool(getattr(var, "occlusion", False)),
+              "tracks": str(tracks_file) if tracks is not None else None,
+              "o_over": {"step_px": O_OVER_STEP_PX, "window_min": list(window_min),
+                         "classes": list(LM.OCC_VEHICLE_CLASSES), "min_conf": LM.OCC_MIN_CONF,
+                         "boxes": "rows with predicted == 0 of the tracks.csv frame (distinct video_ms) nearest to the time"},
+              "far_len_rows": FAR_LEN_ROWS,
               "timing": "result smoothed + pushed at its lanes.csv video_ms; frames see results with video_ms <= frame video_ms"}
     _write_json(out_dir / "offline_run.json", {"params": params, "items": offline})
     dm = decision_metrics(decision, frame_ms, ctf, window_min)
     j3_hud = j3_p90(frame_ms, hud_series, lo, hi)
+    o_over_m = {"share": (o_over["inside"] / o_over["points"]) if tracks is not None and o_over["points"] else None,
+                "inside": o_over["inside"], "points": o_over["points"], "frames": o_over["frames"],
+                "frames_with_boxes": o_over["frames_with_boxes"]}
     metrics = {
         "params": params,
         "counts": {"lane_results": len(results), "results_simulated": len(offline), "results_missing_raw": len(missing),
                    "frames": len(frame_ms), "hud_frames": len(hud_series), "hud_frames_with_lanes": hud_frames_with_lanes,
                    "results_with_lanes": sum(1 for d in decision if len(d["lanes"])),
-                   "frames_in_j3_window": sum(1 for t in frame_ms if lo <= t <= hi)},
+                   "frames_in_j3_window": sum(1 for t in frame_ms if lo <= t <= hi),
+                   "tracks_frames": len(tracks.times) if tracks is not None else None},
         # with lane_source=hud the decision lanes of a frame are the HUD lanes of that frame
         "J1": dm["J1"], "J2": dm["J2"], "J3": j3_hud, "J3_decision": j3_hud if hud_decision else dm["J3_decision"],
         "stability": dm["stability"],
+        "O_over": o_over_m, "far_len": far_len(decision, ctf),
     }
     if getattr(var, "cap_n", None):
         metrics["lane_gap"] = lane_gap_stats([r["video_ms"] for r in results], frame_ms, var.cap_n, (lo, hi))
         metrics["lane_gap"]["note"] = "phone gaps kept (cap not re-timed offline); gap_over_cap = gaps > cap_n frames, minutes in j3_window_min"
     _write_json(out_dir / "metrics.json", metrics)
     s = {"cmd": "simulate", "variant": variant, "results": len(offline), "frames": len(frame_ms), "J1": metrics["J1"],
-         "J2": metrics["J2"], "J3_p90": metrics["J3"]["p90"], "out": str(out_dir)}
+         "J2": metrics["J2"], "J3_p90": metrics["J3"]["p90"], "O_over": o_over_m["share"], "far_len": metrics["far_len"]["median"],
+         "out": str(out_dir)}
     if "lane_gap" in metrics:
         s["gap_over_cap"] = metrics["lane_gap"]["gap_over_cap"]
     return s
@@ -589,6 +765,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--j3-from-min", type=float, default=J3_FROM_MIN)
     p.add_argument("--j3-to-min", type=float, default=J3_TO_MIN)
     p.add_argument("--allow-missing", action="store_true", help="skip lane results without raw lanes (counted in metrics.json)")
+    p.add_argument("--tracks", default=None, help="tracks.csv of the run (boxes of O1 / C1O1 and O_over); default <run>/tracks.csv")
     p = sub.add_parser("compare-phone", help="J1 / J2 / J3 of the phone lanes.csv vs the simulation")
     p.add_argument("--sim", required=True, help="simulate output dir")
     p.add_argument("--run", required=True)
@@ -602,7 +779,8 @@ def main(argv=None) -> int:
     if a.cmd == "infer":
         s = cmd_infer(a)
     elif a.cmd == "simulate":
-        s = simulate(Path(a.raw), Path(a.run), a.variant, Path(a.out), a.crop_top_frac, (a.j3_from_min, a.j3_to_min), a.allow_missing)
+        s = simulate(Path(a.raw), Path(a.run), a.variant, Path(a.out), a.crop_top_frac, (a.j3_from_min, a.j3_to_min), a.allow_missing,
+                     Path(a.tracks) if a.tracks else None)
     else:
         s = compare_phone(Path(a.sim), Path(a.run), a.tol, Path(a.out) if a.out else None)
     print(json.dumps(s))

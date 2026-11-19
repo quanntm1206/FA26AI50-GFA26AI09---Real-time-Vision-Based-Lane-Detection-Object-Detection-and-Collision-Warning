@@ -18,7 +18,8 @@ TOL = 1e-3   # the mirror reproduces the hand-derived numbers far below the 0.5 
 
 ALL_CASES = ([("decoder", c["name"]) for c in FX["decoder"]] + [("smoother", c["name"]) for c in FX["smoother"]]
              + [("interpolator", c["name"]) for c in FX["interpolator"]]
-             + [("curve", c["name"]) for c in FX["curve"]] + [("smoother_v3", c["name"]) for c in FX["smoother_v3"]])
+             + [("curve", c["name"]) for c in FX["curve"]] + [("smoother_v3", c["name"]) for c in FX["smoother_v3"]]
+             + [("row_filter", c["name"]) for c in FX["row_filter"]] + [("occlusion", c["name"]) for c in FX["occlusion"]])
 
 
 def test_fixture_file_shape():
@@ -26,6 +27,7 @@ def test_fixture_file_shape():
     assert len(ALL_CASES) >= 12
     assert len(FX["decoder"]) >= 5 and len(FX["smoother"]) >= 8 and len(FX["interpolator"]) >= 5
     assert len(FX["curve"]) >= 3 and len(FX["smoother_v3"]) >= 8      # amendment 4
+    assert len(FX["row_filter"]) + len(FX["occlusion"]) >= 8 and len(FX["row_filter"]) >= 5 and len(FX["occlusion"]) >= 6   # amendment 4b
     assert len({n for _, n in ALL_CASES}) == len(ALL_CASES)   # unique names
 
 
@@ -282,3 +284,90 @@ def test_v3_random_results_never_give_more_than_four_lanes():
         xs = rng.uniform(0.0, 1000.0, size=int(rng.integers(0, 7)))
         out = s.smooth_curves([_vl(float(x)) for x in xs], 100 * k, *CTX)
         assert len(out) <= 4
+
+
+# ---- amendment 4b: C1 row-continuity filter and O1 occlusion
+
+
+def test_row_filter_and_occlusion_fixtures_cover_the_registered_rules():
+    rf = " ".join(c["name"] for c in FX["row_filter"])
+    for needle in ("bar", "three_consecutive", "dy", "inclusive", "resets"):
+        assert needle in rf, needle
+    oc = " ".join(c["name"] for c in FX["occlusion"])
+    for needle in ("inside", "truncat", "half", "class", "conf", "side"):
+        assert needle in oc, needle
+
+
+def _box(x1, y1, x2, y2, conf=0.9, cls="car"):
+    return (x1, y1, x2, y2, conf, cls)
+
+
+def test_row_filter_constants_and_first_point_kept():
+    assert (lm.ROWFILTER_MIN_CELLS, lm.ROWFILTER_SLOPE, lm.ROWFILTER_MAX_DROPS, lm.ROWFILTER_GRID) == (2.0, 0.15, 3, 100)
+    assert lm.lane_row_filter([[(500.0, 100.0)]], 10.0) == [[(500.0, 100.0)]]        # one point passes (the cleaner drops it)
+    assert lm.lane_row_filter([[]], 10.0) == [] and lm.lane_row_filter([], 10.0) == []
+
+
+def test_row_filter_compares_with_the_previous_kept_point_not_the_previous_point():
+    # 150 is dropped; 104 is compared with 102 (kept), not with 150
+    out = lm.lane_row_filter([[(100.0, 500.0), (102.0, 490.0), (150.0, 480.0), (104.0, 470.0)]], 10.0)
+    assert out == [[(100.0, 500.0), (102.0, 490.0), (104.0, 470.0)]]
+
+
+def test_row_filter_limit_scales_with_cell_size_and_dy():
+    ln = [(100.0, 500.0), (105.0, 490.0)]
+    assert lm.lane_row_filter([ln], 1.0) == [[(100.0, 500.0)]]          # limit max(2, 1.5) = 2 < 5
+    assert lm.lane_row_filter([ln], 10.0) == [ln]                        # limit 20
+    far = [(100.0, 600.0), (135.0, 300.0)]
+    assert lm.lane_row_filter([far], 10.0) == [far]                      # 0.15 * 300 = 45 >= 35
+    assert lm.lane_row_filter([[(100.0, 600.0), (146.0, 300.0)]], 10.0) == [[(100.0, 600.0)]]   # 46 > 45
+
+
+def test_row_filter_rejects_a_bad_cell_size():
+    for bad in (0.0, -1.0, float("nan")):
+        with pytest.raises(ValueError):
+            lm.lane_row_filter([], bad)
+
+
+def test_row_filter_is_idempotent_on_its_own_output():
+    rng = np.random.default_rng(3)
+    lane = [(float(500 + rng.normal(0, 30)), 590.0 - 8.0 * i) for i in range(72)]
+    once = lm.lane_row_filter([lane], 16.4)
+    assert lm.lane_row_filter(once, 16.4) == once
+
+
+def test_occlusion_keeps_only_vehicle_boxes_with_enough_confidence():
+    boxes = [_box(0, 0, 1, 1, cls="car"), _box(0, 0, 1, 1, cls="truck"), _box(0, 0, 1, 1, cls="bus"), _box(0, 0, 1, 1, cls="motorcycle"),
+             _box(0, 0, 1, 1, cls="person"), _box(0, 0, 1, 1, cls="bicycle"), _box(0, 0, 1, 1, conf=0.29), _box(0, 0, 1, 1, conf=0.3)]
+    assert len(lm.occlusion_vehicle_boxes(boxes)) == 5
+    assert (lm.OCC_VEHICLE_CLASSES, lm.OCC_MIN_CONF, lm.OCC_DROP_SHARE) == (("car", "truck", "bus", "motorcycle"), 0.3, 0.5)
+
+
+def test_occlusion_without_vehicle_boxes_returns_the_input_object():
+    lanes = [[(100.0, 500.0), (100.0, 480.0)]]
+    assert lm.lane_occlusion(lanes, []) is lanes
+    assert lm.lane_occlusion(lanes, [_box(90, 400, 110, 600, cls="person")]) is lanes
+
+
+def test_occlusion_half_inside_is_dropped_but_just_under_half_is_cut():
+    four = [(100.0, 500.0), (100.0, 480.0), (100.0, 460.0), (100.0, 440.0)]
+    assert lm.lane_occlusion([four], [_box(90, 430, 110, 470)]) == []                                  # 2 / 4
+    assert lm.lane_occlusion([four], [_box(90, 450, 110, 470)]) == [[(100.0, 500.0), (100.0, 480.0)]]  # 1 / 4: cut at 470, 480 stays
+    assert lm.lane_occlusion([four], [_box(90, 430, 110, 445)]) == [[(100.0, 500.0), (100.0, 480.0), (100.0, 460.0)]]
+
+
+def test_occlusion_lowest_bottom_edge_of_the_first_inside_point_wins():
+    ln = [(60.0, 520.0), (70.0, 505.0), (80.0, 495.0), (90.0, 480.0), (100.0, 460.0), (110.0, 440.0), (120.0, 420.0), (130.0, 400.0), (140.0, 380.0)]
+    out = lm.lane_occlusion([ln], [_box(90, 440, 110, 490), _box(90, 430, 110, 500)])
+    assert out == [[(60.0, 520.0), (70.0, 505.0)]]          # cut at 500, not 490: (80, 495) beside the boxes goes too
+
+
+def test_occlusion_lane_cut_down_to_nothing_is_dropped_and_other_lanes_survive():
+    lanes = [[(100.0, 480.0), (100.0, 460.0), (100.0, 300.0), (100.0, 280.0), (100.0, 260.0)], [(700.0, 500.0), (700.0, 480.0)]]
+    out = lm.lane_occlusion(lanes, [_box(90, 470, 110, 490)])      # 480 inside is the first point: nothing before it
+    assert out == [[(700.0, 500.0), (700.0, 480.0)]]
+
+
+def test_occlusion_accepts_numpy_points_and_returns_float_tuples():
+    out = lm.lane_occlusion([np.array([[100.0, 500.0], [100.0, 440.0], [100.0, 430.0], [100.0, 300.0]])], [_box(90, 435, 110, 445)])
+    assert out == [[(100.0, 500.0)]]

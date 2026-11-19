@@ -8,7 +8,8 @@ import org.junit.Test
 
 /**
  * Shared fixtures of the Python mirrors (scripts/phone/lane_mirror.py, checked by tests/phone/test_lane_mirror.py) against the
- * Kotlin classes UfldV2Decoder, LaneSmoother and LaneInterpolator, and (amendment 4) LaneCurve and LaneSmootherV3: same input, same output
+ * Kotlin classes UfldV2Decoder, LaneSmoother and LaneInterpolator, and (amendment 4) LaneCurve and LaneSmootherV3, and (amendment 4b)
+ * LaneRowFilter and LaneOcclusion: same input, same output
  * within the fixture tolerance (0.5 px).
  * Fixture file: src/test/resources/lane_mirror_fixtures_v1.json (format described in its "note").
  */
@@ -141,6 +142,37 @@ class LaneMirrorFixtureTest {
                 )
                 assertLanes("$name step $i", expected.getJSONArray(i), out)
             }
+        }
+    }
+
+    @Test
+    fun rowFilterMatchesFixtures() {
+        val cases = fx.getJSONArray("row_filter")
+        assertTrue(cases.length() >= 5)
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val name = case.getString("name")
+            val out = LaneRowFilter.filter(lanes(case.getJSONArray("lanes")), case.getDouble("cell_px").toFloat())
+            assertLanes(name, case.getJSONArray("expected"), out)
+        }
+    }
+
+    @Test
+    fun occlusionMatchesFixtures() {
+        val cases = fx.getJSONArray("occlusion")
+        assertTrue(cases.length() >= 6)
+        for (c in 0 until cases.length()) {
+            val case = cases.getJSONObject(c)
+            val name = case.getString("name")
+            val bs = case.getJSONArray("boxes")
+            val boxes = (0 until bs.length()).map { i ->
+                val b = bs.getJSONArray(i)
+                OcclusionBox(
+                    b.getDouble(0).toFloat(), b.getDouble(1).toFloat(), b.getDouble(2).toFloat(), b.getDouble(3).toFloat(),
+                    b.getDouble(4).toFloat(), b.getString(5),
+                )
+            }
+            assertLanes(name, case.getJSONArray("expected"), LaneOcclusion.apply(lanes(case.getJSONArray("lanes")), boxes))
         }
     }
 

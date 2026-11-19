@@ -1,7 +1,8 @@
 """Python mirrors of the app lane path after the model (app_fps_protocol_v1 amendments 1d, 2 and 4): UfldV2Decoder.kt, the cleanImage
 wrapper of LaneCleaner.kt (the cleaner itself is scripts/phone/lane_clean.py), LaneSmoother.kt and LaneInterpolator.kt, and (amendment 4)
 LaneCurve.kt + LaneCleaner.cleanImageCurves (LaneCurveMirror, clean_image_curves) and LaneSmootherV3.kt (LaneSmootherV3Mirror), and
-LaneSchedule.kt (schedule_every_nth / schedule_capped / schedule_with_policy, amendment 4 L3 lane_every_max), with the
+LaneSchedule.kt (schedule_every_nth / schedule_capped / schedule_with_policy, amendment 4 L3 lane_every_max), and (amendment 4b)
+LaneRowFilter.kt (lane_row_filter, C1) and LaneOcclusion.kt (lane_occlusion, O1), with the
 same constants, rounding rules (Kotlin Float.roundToInt = floor(v + 0.5)) and order of operations. numpy only; no cv2 / onnxruntime.
 
 Points are (x, y) tuples, a lane is a list of points, a result is a list of lanes. Coordinates are those the Kotlin class sees:
@@ -459,6 +460,86 @@ class LaneSmootherV3Mirror:
         return [ln for ln in out if ln]
 
 
+# ---------------------------------------------------------------- C1 row filter and O1 occlusion (amendment 4b)
+
+ROWFILTER_MIN_CELLS = 2.0
+ROWFILTER_SLOPE = 0.15
+ROWFILTER_MAX_DROPS = 3
+ROWFILTER_GRID = 100          # LaneRowFilter.DEFAULT_GRID: grid of the student's decoder; cell_px = image width / grid
+
+
+def lane_row_filter(lanes, cell_px: float) -> list[list[tuple[float, float]]]:
+    """LaneRowFilter.filter (C1). Per lane, points in the given order (bottom row up): the first point is kept; a point is dropped when
+    |dx| to the previous KEPT point > max(2 * cell_px, 0.15 * |dy|) (a point exactly at the limit is kept); the lane ends at the 3rd
+    consecutive drop (that point and all later ones are discarded); a kept point resets the count. Empty lanes are dropped, a one-point
+    lane is passed on. cell_px and the points are in the same pixels (the app: bitmap pixels, cell_px = bitmap width / 100)."""
+    if not cell_px > 0:
+        raise ValueError(f"cell_px {cell_px}")
+    min_dx = ROWFILTER_MIN_CELLS * cell_px
+    out = []
+    for ln in lanes:
+        kept: list[tuple[float, float]] = []
+        drops = 0
+        for x, y in ln:
+            if not kept:
+                kept.append((float(x), float(y)))
+                continue
+            px, py = kept[-1]
+            if abs(x - px) > max(min_dx, ROWFILTER_SLOPE * abs(y - py)):
+                drops += 1
+                if drops >= ROWFILTER_MAX_DROPS:
+                    break
+                continue
+            drops = 0
+            kept.append((float(x), float(y)))
+        if kept:
+            out.append(kept)
+    return out
+
+
+OCC_VEHICLE_CLASSES = ("car", "truck", "bus", "motorcycle")     # class names as tracks.csv / the detector write them
+OCC_MIN_CONF = 0.3
+OCC_DROP_SHARE = 0.5
+
+
+def occlusion_vehicle_boxes(boxes) -> list[tuple[float, float, float, float]]:
+    """(x1, y1, x2, y2) of the boxes O1 uses. A box is (x1, y1, x2, y2, conf, cls): vehicle class and conf >= 0.3."""
+    return [(float(b[0]), float(b[1]), float(b[2]), float(b[3])) for b in boxes if b[5] in OCC_VEHICLE_CLASSES and float(b[4]) >= OCC_MIN_CONF]
+
+
+def _in_box(b, x: float, y: float) -> bool:
+    return b[0] <= x <= b[2] and b[1] <= y <= b[3]
+
+
+def lane_occlusion(lanes, boxes) -> list[list[tuple[float, float]]]:
+    """LaneOcclusion.apply (O1). Vehicle boxes only; a point is inside when x1 <= x <= x2 and y1 <= y <= y2. Per lane (bottom row up):
+    dropped when >= 50 % of its points are inside; else cut at the first inside point: only the points before it with y > the bottom edge
+    (y2, the largest y2 of the boxes holding that point) stay; a lane left without points is dropped. Lanes with no point inside are
+    returned as they are; without vehicle boxes the input is returned unchanged."""
+    veh = occlusion_vehicle_boxes(boxes)
+    if not veh:
+        return lanes
+    out = []
+    for ln in lanes:
+        pts = [(float(x), float(y)) for x, y in ln]
+        if not pts:
+            continue
+        flags = [any(_in_box(b, x, y) for b in veh) for x, y in pts]
+        inside = sum(flags)
+        if inside == 0:
+            out.append(pts)
+            continue
+        if inside >= OCC_DROP_SHARE * len(pts):
+            continue
+        first = flags.index(True)
+        fx, fy = pts[first]
+        cut = max(b[3] for b in veh if _in_box(b, fx, fy))
+        kept = [p for p in pts[:first] if p[1] > cut]
+        if kept:
+            out.append(kept)
+    return out
+
+
 # ---------------------------------------------------------------- lane spacing (LaneSchedule.kt, amendments 1g and 4)
 
 SCHEDULE_DIST_M = 3.0
@@ -555,6 +636,10 @@ def run_fixtures(fx: dict, tol: float) -> list[dict]:
             if err:
                 err = f"step {i}: {err}"
         rows.append({"case": c["name"], "kind": "smoother_v3", "error": err})
+    for c in fx.get("row_filter", []):
+        rows.append({"case": c["name"], "kind": "row_filter", "error": _lane_diff(c["expected"], lane_row_filter(c["lanes"], c["cell_px"]), tol)})
+    for c in fx.get("occlusion", []):
+        rows.append({"case": c["name"], "kind": "occlusion", "error": _lane_diff(c["expected"], lane_occlusion(c["lanes"], c["boxes"]), tol)})
     return rows
 
 

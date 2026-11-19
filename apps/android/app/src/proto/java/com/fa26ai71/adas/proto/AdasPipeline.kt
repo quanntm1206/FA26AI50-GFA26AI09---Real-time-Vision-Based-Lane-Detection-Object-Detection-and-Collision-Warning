@@ -139,6 +139,15 @@ class AdasPipeline(
     /** amendment 4 (L3): lane_source last | hud, see [LaneSource] */
     @Volatile private var laneSourceMode = LaneSource.LAST
     private val studentLaneSmootherV3 = com.fa26ai71.adas.marking.LaneSmootherV3()
+    /**
+     * amendment 4b: lane_rowfilter=on (C1, LaneRowFilter on the decoded lanes) and lane_occlusion=on (O1, LaneOcclusion), both before the
+     * cleaner in every lane_smooth mode. Boxes of O1 = [latestDetBoxes]: the detector result of the frame being processed when the
+     * detector ran on it (sync lane mode), else the latest detector result (detector skipped by det_schedule, and async lane mode:
+     * the lane thread has no detector result of its own frame). Written by process() only while lane_occlusion is on.
+     */
+    @Volatile private var laneRowFilterOn = false
+    @Volatile private var laneOcclusionOn = false
+    @Volatile private var latestDetBoxes: List<com.fa26ai71.adas.marking.OcclusionBox> = emptyList()
     private val hudInterp = com.fa26ai71.adas.marking.LaneInterpolator()
     private var laneProduceCount = 0L
     private var lastMarking: MarkingFrame? = null
@@ -190,6 +199,12 @@ class AdasPipeline(
     fun setLaneSource(mode: String) {
         require(mode in LaneSource.MODES) { "lane_source $mode" }
         laneSourceMode = mode
+    }
+    /** lane_rowfilter [on] (amendment 4b, C1) and lane_occlusion [occlusion] (amendment 4b, O1); both off = the code of amendments 1-4. */
+    fun setLaneRowFilter(on: Boolean) { laneRowFilterOn = on }
+    fun setLaneOcclusion(on: Boolean) {
+        laneOcclusionOn = on
+        if (!on) latestDetBoxes = emptyList()
     }
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
@@ -288,6 +303,12 @@ class AdasPipeline(
             (detMode == "adaptive" && DetSchedule.leadGapForces(prevLeadSeen, tS, lastDetS, frameDtS))
         val det = (if (runDet) yolo?.detect(bitmap) else null)
             ?: YoloResult(emptyList(), 0.0, LetterboxMeta(320, 1f, 0f, 0f, bitmap.width, bitmap.height))
+        // amendment 4b (O1): the detector result of this frame, kept for the lane model (this call's, or the async lane thread's next)
+        if (runDet && laneOcclusionOn) {
+            latestDetBoxes = det.boxes.map {
+                com.fa26ai71.adas.marking.OcclusionBox(it.x1, it.y1, it.x2, it.y2, it.score, it.className)
+            }
+        }
         val fy = RangeSizePrior.fyForFrameWidth(bitmap.width, fyOverride)
         val ranged = det.boxes.map { box ->
             val usable = RangeLeadFilter.usableForRangeLead(box, bitmap.height)
@@ -530,6 +551,13 @@ class AdasPipeline(
             // lanes are image pixels = crop origin + CULane 1640x590 scaled to the crop
             val sx = rect.width() / 1640.0
             val sy = rect.height() / 590.0
+            // amendment 4b: row-continuity filter (C1), then occlusion by the detector boxes (O1), before the cleaner in every mode
+            if (laneRowFilterOn) {
+                lanes = com.fa26ai71.adas.marking.LaneRowFilter.filter(
+                    lanes, bitmap.width.toFloat() / com.fa26ai71.adas.marking.LaneRowFilter.DEFAULT_GRID,
+                )
+            }
+            if (laneOcclusionOn) lanes = com.fa26ai71.adas.marking.LaneOcclusion.apply(lanes, latestDetBoxes)
             if (laneSmoothMode == "v3") {
                 // amendment 4 (L2): the cleaner's curves are tracked per slot; output = the filtered curves sampled every 10 px
                 val curves = com.fa26ai71.adas.marking.LaneCleaner.cleanImageCurves(lanes, sx, sy, rect.left.toDouble(), rect.top.toDouble())
@@ -621,6 +649,7 @@ class AdasPipeline(
         depthStage?.reset()
         rangeHist.clear()
         lastLanes = emptyList()
+        latestDetBoxes = emptyList()
         studentLaneSmoother.reset()
         studentLaneSmootherV3.reset()
         hudInterp.reset()

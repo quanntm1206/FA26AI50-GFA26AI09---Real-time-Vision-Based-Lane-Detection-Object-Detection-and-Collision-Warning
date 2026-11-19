@@ -23,17 +23,28 @@ data class FpsConfig(
     val laneEveryMax: Int = 0,
     /** box_smooth (amendment 4, B1): off | on = HUD boxes drawn through [BoxSmoother]; tracks.csv, warnings, TTC and lead never see it */
     val boxSmooth: String = "off",
+    /** lane_rowfilter (amendment 4b, C1): off | on = LaneRowFilter on the decoded lanes before the cleaner, every lane_smooth mode */
+    val laneRowfilter: String = "off",
+    /** lane_occlusion (amendment 4b, O1): off | on = LaneOcclusion with the detector boxes, after the row filter and before the cleaner */
+    val laneOcclusion: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
         .put("lane_smooth", laneSmooth).put("lane_log", if (laneLog) "on" else "off").put("lane_curve", laneCurve)
         .put("lane_source", laneSource).put("lane_every_max", laneEveryMax).put("box_smooth", boxSmooth)
+        .put("lane_rowfilter", laneRowfilter).put("lane_occlusion", laneOcclusion)
 
     /** lane_smooth v2 and v3 draw the HUD lanes interpolated between lane results (AdasPipeline.hudLanes); v1 draws the lanes as they are. */
     val hudInterpolation: Boolean get() = laneSmooth == "v2" || laneSmooth == "v3"
 
     /** box_smooth=on */
     val boxSmoothOn: Boolean get() = boxSmooth == "on"
+
+    /** lane_rowfilter=on */
+    val laneRowfilterOn: Boolean get() = laneRowfilter == "on"
+
+    /** lane_occlusion=on */
+    val laneOcclusionOn: Boolean get() = laneOcclusion == "on"
 
     companion object {
         val BACKENDS = setOf("auto", "opencl", "gl")
@@ -50,6 +61,9 @@ data class FpsConfig(
         val LANE_EVERY_MAX = setOf(LaneSchedule.NO_CAP) + (LaneSchedule.MIN_N..LaneSchedule.MAX_N)
         /** box_smooth (amendment 4, B1): off | on */
         val BOX_SMOOTH = setOf("off", "on")
+        /** lane_rowfilter (amendment 4b, C1) and lane_occlusion (amendment 4b, O1): off | on */
+        val LANE_ROWFILTER = setOf("off", "on")
+        val LANE_OCCLUSION = setOf("off", "on")
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
@@ -79,12 +93,19 @@ data class FpsConfig(
             require(everyMax == LaneSchedule.NO_CAP || lane == LANE_EVERY_SPEED) { "lane_every_max $everyMax needs lane_every=speed" }
             val box = str("box_smooth") ?: "off"
             require(box in BOX_SMOOTH) { "box_smooth $box" }
-            return FpsConfig(sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box)
+            val rowfilter = str("lane_rowfilter") ?: "off"
+            require(rowfilter in LANE_ROWFILTER) { "lane_rowfilter $rowfilter" }
+            val occlusion = str("lane_occlusion") ?: "off"
+            require(occlusion in LANE_OCCLUSION) { "lane_occlusion $occlusion" }
+            return FpsConfig(
+                sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box,
+                rowfilter, occlusion,
+            )
         }
 
         val KEYS = listOf(
             "det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log", "lane_curve",
-            "lane_source", "lane_every_max", "box_smooth",
+            "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion",
         )
     }
 }

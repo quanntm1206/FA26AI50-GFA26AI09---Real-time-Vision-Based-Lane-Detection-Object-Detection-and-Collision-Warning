@@ -456,3 +456,238 @@ def test_schedule_mirror_matches_the_kotlin_cases():
         with pytest.raises(ValueError):
             LM.schedule_capped(5, bad)
 
+
+
+# ---- amendment 4b: C1 (row filter), O1 (occlusion), C1O1; metrics O_over and far_len
+
+TRACKS_HEADER = "t_ns,frame_id,video_ms,track_id,cls,conf,x1,y1,x2,y2,range_m,v2m_m,ttc_s,level,is_lead,fuc_status,predicted"
+WIN = (0.0, 0.02)                                   # minutes: the synthetic runs last 500 ms
+
+
+def _write_tracks(run: Path, rows):
+    """rows = (video_ms | '', cls, conf, x1, y1, x2, y2, predicted)"""
+    with open(run / "tracks.csv", "w", newline="") as f:
+        f.write(TRACKS_HEADER + "\n")
+        for i, (t, cls, conf, x1, y1, x2, y2, pred) in enumerate(rows):
+            f.write(f"{i},{i},{t},{i},{cls},{conf},{x1},{y1},{x2},{y2},,,,0,0,,{pred}\n")
+    return run / "tracks.csv"
+
+
+def _custom(tmp_path, lanes_for, t_res, frames, tracks_rows=None):
+    """Run + raw lanes where lane result k has the lanes lanes_for(k); optional tracks.csv."""
+    raw_items, lane_rows = {}, []
+    for k, t in enumerate(t_res):
+        lanes = lanes_for(k)
+        raw_items[str(t)] = {"img_w": W, "img_h": H, "lanes": lr.encode_raw(lanes)}
+        lane_rows.append((t, "|".join(_lane_str(ln) for ln in lanes)))
+    run = _write_run(tmp_path / "run", lane_rows, frames)
+    raw = tmp_path / "raw.json"
+    raw.write_text(json.dumps({"params": {}, "items": raw_items}), encoding="utf-8")
+    if tracks_rows is not None:
+        _write_tracks(run, tracks_rows)
+    return run, raw
+
+
+def _barred(x_bottom):
+    """_line with three consecutive far rows (indices 6, 7, 8: y 360, 340, 320) 200 px to the right: a horizontal bar of the student."""
+    ln = _line(x_bottom)
+    for i in (6, 7, 8):
+        ln[i] = (ln[i][0] + 200.0, ln[i][1])
+    return ln
+
+
+T_RES = [0, 100, 200, 300, 400]
+FRAMES = list(range(0, 501, 50))
+COVER_RIGHT_FAR = (0, "car", 0.9, 700.0, 245.0, 780.0, 355.0, 0)       # over the right lane (x 700..736) for y 245..355
+
+
+def _items(sim: Path):
+    return [g3.parse_lanes(it["lanes"]) for it in json.loads((sim / "offline_run.json").read_text())["items"]]
+
+
+def _y_min(lane):
+    return float(lane[:, 1].min())
+
+
+def _left_right(lanes):
+    lanes = sorted(lanes, key=lambda a: a[0, 0])
+    assert len(lanes) == 2
+    return lanes[0], lanes[1]
+
+
+def test_amendment_4b_variants_are_registered_with_their_flags():
+    assert {"C1", "O1", "C1O1"} <= set(lr.VARIANTS)
+    assert (lr.VARIANTS["C1"].row_filter, lr.VARIANTS["C1"].occlusion) == (True, False)
+    assert (lr.VARIANTS["O1"].row_filter, lr.VARIANTS["O1"].occlusion) == (False, True)
+    assert (lr.VARIANTS["C1O1"].row_filter, lr.VARIANTS["C1O1"].occlusion) == (True, True)
+    assert (lr.VARIANTS["v2"].row_filter, lr.VARIANTS["v2"].occlusion) == (False, False)
+    assert all(lr.VARIANTS[v].decision_source == "last" for v in ("C1", "O1", "C1O1"))
+
+
+# ---- tracks.csv boxes
+
+
+def test_read_tracks_keeps_real_rows_only_and_picks_the_nearest_frame(tmp_path):
+    p = _write_tracks(tmp_path, [(0, "car", 0.9, 1, 2, 3, 4, 0), (33, "car", 0.9, 5, 6, 7, 8, 1), (400, "truck", 0.8, 10, 20, 30, 40, 0),
+                                 (400, "person", 0.6, 11, 21, 31, 41, 0), ("", "car", 0.9, 0, 0, 1, 1, 0)])
+    tb = lr.read_tracks(p)
+    assert tb.times == [0, 400]
+    assert tb.boxes_at(0) == [(1.0, 2.0, 3.0, 4.0, 0.9, "car")]
+    assert tb.boxes_at(100) == tb.frames[0] and tb.boxes_at(300) == tb.frames[400]
+    assert tb.boxes_at(200) == tb.frames[0]                              # a tie goes to the earlier frame
+    assert tb.boxes_at(-50) == tb.frames[0] and tb.boxes_at(10 ** 6) == tb.frames[400]
+    assert len(tb.frames[400]) == 2 and tb.frames[400][1][5] == "person"  # classes are filtered later, by the O1 rule
+    assert lr.TrackBoxes({}).boxes_at(5) == []
+
+
+def test_read_tracks_missing_file_is_none_and_missing_columns_fail(tmp_path):
+    assert lr.read_tracks(tmp_path / "nope.csv") is None
+    (tmp_path / "bad.csv").write_text("video_ms,cls\n0,car\n")
+    with pytest.raises(SystemExit):
+        lr.read_tracks(tmp_path / "bad.csv")
+
+
+# ---- O_over and far_len by hand
+
+
+def test_row_samples_every_10_px_from_the_near_end():
+    xs, ys = lr.row_samples([(10.0, 100.0), (20.0, 50.0)])
+    assert list(ys) == [100.0, 90.0, 80.0, 70.0, 60.0, 50.0] and xs[1] == pytest.approx(12.0) and xs[-1] == pytest.approx(20.0)
+    xs, ys = lr.row_samples([(10.0, 50.0), (20.0, 95.0)])               # any point order; the last sample never passes the far end
+    assert list(ys) == [95.0, 85.0, 75.0, 65.0, 55.0]
+    assert len(lr.row_samples([])[0]) == 0 and len(lr.row_samples([(1.0, 1.0)])[0]) == 1
+
+
+def test_o_over_counts_by_hand():
+    lane = [(100.0, 500.0 - 20.0 * i) for i in range(11)]                # y 500 .. 300: 21 samples
+    car = (90.0, 390.0, 110.0, 420.0, 0.9, "car")                        # y 390, 400, 410, 420 inside
+    assert lr.o_over_counts([lane], lr.vehicle_box_array([car])) == (4, 21)
+    assert lr.o_over_counts([lane, lane], lr.vehicle_box_array([car])) == (8, 42)
+    for b in ((90.0, 390.0, 110.0, 420.0, 0.9, "person"), (90.0, 390.0, 110.0, 420.0, 0.29, "car"), (200.0, 390.0, 300.0, 420.0, 0.9, "car")):
+        assert lr.o_over_counts([lane], lr.vehicle_box_array([b])) == (0, 21)
+    assert lr.o_over_counts([lane], lr.vehicle_box_array([])) == (0, 21) and lr.o_over_counts([[]], lr.vehicle_box_array([car])) == (0, 0)
+
+
+def test_far_len_by_hand_and_row_rescale():
+    y_ref = g3.app_crop(1000, 1080, CTF)[0] + 0.85 * g3.app_crop(1000, 1080, CTF)[1]            # 488.15
+    r1 = _res(0, [[(300.0, 600.0), (300.0, 400.0)], [(700.0, 600.0), (700.0, 300.0)]], w=1000, h=1080)
+    r2 = _res(100, [[(300.0, 600.0), (300.0, 480.0)], [(700.0, 600.0), (700.0, 300.0)]], w=1000, h=1080)
+    assert 480.0 < y_ref < 600.0
+    f = lr.far_len([r1, r2], CTF)
+    assert (f["left_median"], f["right_median"], f["median"], f["n"]) == (pytest.approx(160.0), pytest.approx(300.0), pytest.approx(250.0), 4)
+    r3 = _res(0, [[(300.0, 500.0), (300.0, 300.0)], [(700.0, 500.0), (700.0, 300.0)]], w=1000, h=540)    # 200 rows of a 540-row image
+    assert lr.far_len([r3], CTF)["median"] == pytest.approx(400.0)                                    # = 400 rows at 1080
+    e = lr.far_len([_res(0, [], w=1000, h=1080)], CTF)
+    assert e["median"] is None and e["n"] == 0
+
+
+# ---- C1 in the replay
+
+
+def test_c1_cuts_the_lane_at_three_consecutive_bar_rows_where_v2_keeps_the_far_end(tmp_path):
+    run, raw = _custom(tmp_path, lambda k: [_barred(300.0 + 10.0 * k), _line(700.0)], T_RES, FRAMES)
+    lr.simulate(raw, run, "v2", tmp_path / "v2", window_min=WIN)
+    lr.simulate(raw, run, "C1", tmp_path / "c1", window_min=WIN)
+    for lanes in _items(tmp_path / "v2"):
+        left, right = _left_right(lanes)
+        assert _y_min(left) == pytest.approx(200.0, abs=1.0) and _y_min(right) == pytest.approx(200.0, abs=1.0)   # the cleaner drops the bar rows only
+    for lanes in _items(tmp_path / "c1"):
+        left, right = _left_right(lanes)
+        assert _y_min(left) == pytest.approx(380.0, abs=1.0)            # stopped after the 3 bar rows (rows 6, 7, 8): last kept row 5 = y 380
+        assert _y_min(right) == pytest.approx(200.0, abs=1.0)           # the clean lane is untouched
+    m1 = json.loads((tmp_path / "c1" / "metrics.json").read_text())
+    m0 = json.loads((tmp_path / "v2" / "metrics.json").read_text())
+    assert m1["params"]["row_filter"] is True and m1["params"]["occlusion"] is False and m0["params"]["row_filter"] is False
+    assert m1["far_len"]["left_median"] == pytest.approx(100.0 * 1080 / 720, abs=2.0)
+    assert m0["far_len"]["left_median"] == pytest.approx(280.0 * 1080 / 720, abs=2.0)
+    assert m1["far_len"]["right_median"] == pytest.approx(m0["far_len"]["right_median"], abs=0.5)
+
+
+def test_c1_leaves_clean_lanes_equal_to_v2(tmp_path):
+    run, raw, _ = _synthetic(tmp_path)
+    lr.simulate(raw, run, "v2", tmp_path / "v2")
+    lr.simulate(raw, run, "C1", tmp_path / "c1")
+    a = json.loads((tmp_path / "v2" / "offline_run.json").read_text())["items"]
+    b = json.loads((tmp_path / "c1" / "offline_run.json").read_text())["items"]
+    assert a == b
+
+
+# ---- O1 in the replay
+
+
+def test_o1_truncates_the_lane_under_the_vehicle_box_and_o_over_drops(tmp_path):
+    run, raw = _custom(tmp_path, lambda k: [_line(300.0 + 10.0 * k), _line(700.0)], T_RES, FRAMES, [COVER_RIGHT_FAR])
+    lr.simulate(raw, run, "v2", tmp_path / "v2", window_min=WIN)
+    lr.simulate(raw, run, "O1", tmp_path / "o1", window_min=WIN)
+    for lanes in _items(tmp_path / "v2"):
+        assert _y_min(_left_right(lanes)[1]) == pytest.approx(200.0, abs=1.0)
+    for lanes in _items(tmp_path / "o1"):
+        left, right = _left_right(lanes)
+        assert _y_min(right) == pytest.approx(360.0, abs=1.0)           # rows 480 .. 360 stay (bottom edge of the box = 355)
+        assert _y_min(left) == pytest.approx(200.0, abs=1.0)
+    m0 = json.loads((tmp_path / "v2" / "metrics.json").read_text())
+    m1 = json.loads((tmp_path / "o1" / "metrics.json").read_text())
+    # v2: per frame 2 lanes x 29 samples, 11 of the right lane (y 350 .. 250) inside the box; O1: none
+    assert m0["O_over"]["share"] == pytest.approx(11 / 58, abs=0.01) and m0["O_over"]["frames"] == 11 and m0["O_over"]["frames_with_boxes"] == 11
+    assert m1["O_over"]["share"] == 0.0 and m1["O_over"]["points"] > 0
+    assert m1["O_over"]["share"] <= 0.5 * m0["O_over"]["share"]
+    assert m1["far_len"]["right_median"] == pytest.approx(120.0 * 1080 / 720, abs=2.0)
+    assert m0["far_len"]["right_median"] == pytest.approx(280.0 * 1080 / 720, abs=2.0)
+    assert m1["params"]["occlusion"] is True and m1["params"]["tracks"].endswith("tracks.csv") and m1["counts"]["tracks_frames"] == 1
+
+
+def test_o1_uses_the_boxes_of_the_nearest_tracks_frame_to_each_result(tmp_path):
+    far = (0, "car", 0.9, 900.0, 245.0, 950.0, 355.0, 0)                 # frame 0: a box away from both lanes
+    over = (400, "car", 0.9, 700.0, 245.0, 780.0, 355.0, 0)              # frame 400: over the right lane
+    run, raw = _custom(tmp_path, lambda k: [_line(300.0), _line(700.0)], T_RES, FRAMES, [far, over])
+    lr.simulate(raw, run, "O1", tmp_path / "o1", window_min=WIN)
+    ymins = [_y_min(_left_right(lanes)[1]) for lanes in _items(tmp_path / "o1")]
+    # results at 0, 100, 200 (tie: the earlier frame) see frame 0; 300 and 400 see frame 400
+    assert ymins[:3] == pytest.approx([200.0] * 3, abs=1.0) and ymins[3:] == pytest.approx([360.0] * 2, abs=1.0)
+
+
+def test_o1_ignores_predicted_rows_and_non_vehicle_or_low_confidence_boxes(tmp_path):
+    rows = [(0, "car", 0.9, 700.0, 245.0, 780.0, 355.0, 1), (0, "person", 0.9, 700.0, 245.0, 780.0, 355.0, 0),
+            (0, "car", 0.29, 700.0, 245.0, 780.0, 355.0, 0), (0, "bicycle", 0.9, 700.0, 245.0, 780.0, 355.0, 0)]
+    run, raw = _custom(tmp_path, lambda k: [_line(300.0), _line(700.0)], T_RES, FRAMES, rows)
+    lr.simulate(raw, run, "v2", tmp_path / "v2", window_min=WIN)
+    lr.simulate(raw, run, "O1", tmp_path / "o1", window_min=WIN)
+    assert json.loads((tmp_path / "v2" / "offline_run.json").read_text())["items"] == json.loads((tmp_path / "o1" / "offline_run.json").read_text())["items"]
+    m = json.loads((tmp_path / "o1" / "metrics.json").read_text())
+    assert m["O_over"]["share"] == 0.0 and m["O_over"]["frames_with_boxes"] == 0 and m["counts"]["tracks_frames"] == 1
+
+
+def test_o1_needs_tracks_csv_but_v2_does_not(tmp_path):
+    run, raw, _ = _synthetic(tmp_path)
+    for v in ("O1", "C1O1"):
+        with pytest.raises(SystemExit):
+            lr.simulate(raw, run, v, tmp_path / v)
+    lr.simulate(raw, run, "C1", tmp_path / "c1")                         # C1 needs no boxes
+    lr.simulate(raw, run, "v2", tmp_path / "v2")
+    m = json.loads((tmp_path / "v2" / "metrics.json").read_text())
+    assert m["O_over"]["share"] is None and m["O_over"]["frames"] == 0 and m["params"]["tracks"] is None
+    assert m["far_len"]["median"] == pytest.approx(280.0 * 1080 / 720, abs=2.0)
+    lr.simulate(raw, run, "O1", tmp_path / "o1", tracks_path=_write_tracks(tmp_path, [COVER_RIGHT_FAR]))   # --tracks outside the run dir
+
+
+def test_c1o1_applies_both_and_the_cli_prints_the_new_metrics(tmp_path, capsys):
+    run, raw = _custom(tmp_path, lambda k: [_barred(300.0), _line(700.0)], T_RES, FRAMES, [COVER_RIGHT_FAR])
+    assert lr.main(["simulate", "--raw", str(raw), "--run", str(run), "--variant", "C1O1", "--out", str(tmp_path / "o"),
+                    "--j3-from-min", "0", "--j3-to-min", "0.02"]) == 0
+    line = capsys.readouterr().out.strip().splitlines()
+    assert len(line) == 1
+    s = json.loads(line[0])
+    assert s["variant"] == "C1O1" and s["O_over"] == 0.0 and s["far_len"] is not None
+    for lanes in _items(tmp_path / "o"):
+        left, right = _left_right(lanes)
+        assert _y_min(left) == pytest.approx(380.0, abs=1.0) and _y_min(right) == pytest.approx(360.0, abs=1.0)
+
+
+@pytest.mark.parametrize("variant", sorted(lr.VARIANTS))
+def test_every_variant_writes_o_over_and_far_len(tmp_path, variant):
+    run, raw = _custom(tmp_path, lambda k: [_line(300.0 + 10.0 * k), _line(700.0)], T_RES, FRAMES, [COVER_RIGHT_FAR])
+    lr.simulate(raw, run, variant, tmp_path / "sim", window_min=WIN)
+    m = json.loads((tmp_path / "sim" / "metrics.json").read_text())
+    assert set(m["O_over"]) == {"share", "inside", "points", "frames", "frames_with_boxes"} and m["O_over"]["frames"] == 11
+    assert m["O_over"]["share"] is not None and m["far_len"]["n"] > 0 and m["far_len"]["median"] > 0
+    assert m["params"]["o_over"]["step_px"] == 10.0 and m["params"]["far_len_rows"] == 1080.0
