@@ -745,7 +745,12 @@ class AdasPipeline(
             k = 0.0,
         )
         val ttc = if (stage != null && stage.ttcMode != "app") {
-            lead?.let { l -> depth.firstOrNull { it.trackId == l.id }?.ttcS }
+            // amendment_6d (F23): ttc_gate=on40 also on the depth-stage TTC: null when the lead is farther than 40 m or the TTC implies a
+            // closing speed above TtcGate.MAX_CLOSING_MPS (oncoming traffic beyond the median near the vanishing point); other modes unchanged
+            lead?.let { l ->
+                val s = depth.firstOrNull { it.trackId == l.id }?.ttcS
+                if (gateMode == TtcGate.MODE_ON40 && s != null) TtcGate.stageGate(l.rangeM, s) else s
+            }
         } else if (debounceOn) {
             // ttc_gate=on: a debounced lead that is not the candidate must have been LeadHold's lead within the last 3 frames
             lead?.let { l -> if (gateOn && l.id !in recentHoldLead) null else trackTtc(l.id) }

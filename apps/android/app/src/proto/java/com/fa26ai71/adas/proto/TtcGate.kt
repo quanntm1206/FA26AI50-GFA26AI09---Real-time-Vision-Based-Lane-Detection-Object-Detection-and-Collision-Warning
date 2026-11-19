@@ -54,4 +54,14 @@ object TtcGate {
         val tooFast = if (ttcS <= 0.0) rangeM > 0.0 else rangeM / ttcS > MAX_CLOSING_MPS
         return if (tooFast) null else ttcS
     }
+
+    /**
+     * amendment_6d (F23): the on40 rule on a depth-stage TTC (ekf_h / ls5 of DepthTtcStage), which has no app range history:
+     * null when the lead range is unknown or > [MAX_RANGE_M_S1D], or when range / ttc > [MAX_CLOSING_MPS]; else [ttcS].
+     */
+    fun stageGate(rangeM: Double?, ttcS: Double): Double? {
+        if (rangeM == null || rangeM > MAX_RANGE_M_S1D) return null
+        val tooFast = if (ttcS <= 0.0) rangeM > 0.0 else rangeM / ttcS > MAX_CLOSING_MPS
+        return if (tooFast) null else ttcS
+    }
 }

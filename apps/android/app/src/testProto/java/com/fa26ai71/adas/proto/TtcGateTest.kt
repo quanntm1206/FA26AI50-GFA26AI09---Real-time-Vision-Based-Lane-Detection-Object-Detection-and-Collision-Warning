@@ -154,4 +154,13 @@ class TtcGateTest {
         assertNotNull(TtcEstimator.ttc(h, last))
         assertFalse(TtcGate.gate(h.take(5), h[4].tNs))
     }
+
+    @Test
+    fun stageGateOn40DropsFarAndOncomingKeepsNearClosing() {
+        assertNull(TtcGate.stageGate(45.0, 3.0))      // > 40 m
+        assertNull(TtcGate.stageGate(null, 2.0))      // no range
+        assertNull(TtcGate.stageGate(36.7, 1.2))      // 30.6 m/s closing: oncoming
+        assertEquals(2.0, TtcGate.stageGate(21.0, 2.0)!!, 1e-9)   // 10.5 m/s: kept
+        assertEquals(1.0, TtcGate.stageGate(9.6, 1.0)!!, 1e-9)
+    }
 }
