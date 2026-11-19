@@ -493,5 +493,47 @@
    "phone": "as amendment_4c.gates.phone",
    "never_relaxed": true
   }
+ },
+ "amendment_5": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any amendment 5 result (plan b-y-gi-n-u-t-i-lazy-music.md approved 2026-11-19). Known before: amendment 4 phone campaign (runs/amend4_20261119/P): G3 F15 0.847 / F16 0.847; F16 (lead_debounce on27) warns on 34 tracks vs 4 (per-track TTC of far new tracks).",
+  "goal": "demo readiness on the A73 (KITTI on the phone, Vietnam clip a73_130656, live road later): no false warnings, lane follows the road without jumps, stable box / range / TTC, cut-in warning, 10 min stable; priority TTC, range to the lead, lane",
+  "baseline": "F17 = current interactive default (f09b029): F13 + det 544x960_fp16_dd + box_smooth on, lead_debounce off, lane_smooth v2",
+  "variants": {
+   "F18": "F17 + the offline winners of the items below, tier A (lane_every_max 3)",
+   "F18B": "F18 with tier B (lane_every_max 2)"
+  },
+  "items": {
+   "S1c": "per-track TTC only with >= 1.0 s range history, range <= 60 m and inside the ego corridor (else null); then lead_debounce on27",
+   "EV": "events.csv rows for warning onsets and cut-in (level, track, ttc, range)",
+   "CI": "cut-in warning: adjacent-lane track whose bottom-centre lateral distance to the ego boundary shrinks, time-to-line-crossing <= 1.0 s and (range <= 30 m or ttc <= 3 s), confirmed 3 frames; HUD orange + sound",
+   "LP": "lane async on HTP parallel to the GPU detector, lane_every_max 3 (A) / 2 (B)",
+   "SD": "sub-cell lane decode (softmax expectation per row) + 1 Euro on HUD curve points",
+   "TK": "tracker keep (track buffer / match threshold) scored by breaks per min on replayed detections",
+   "RT": "fallback lane student retrain (distill CLRNet-R18 + temporal consistency), own protocol, BDD/CULane train/val only, adopted only if it beats the shipped student on G4 and CULane val"
+  },
+  "windows": {
+   "vn": "a73_130656_20min.mp4 minutes 5-15",
+   "kitti": "KITTI tracking dev split of tracking_protocol_v2 only; no test / sealed sets"
+  },
+  "metrics": {
+   "FW": "warning onsets per 10 min on a track with range > 60 m, or outside the ego corridor and not a cut-in; plus labelled check: every warning onset of the VN window labelled real / false by Claude from the frame (labels json, no images committed)",
+   "CI": "labelled cut-in events (adjacent-lane vehicle entering the ego lane) in the VN window and KITTI dev; recall with warning >= 0.5 s before the vehicle centre crosses the ego line; false cut-in warnings per 10 min",
+   "RS": "lead range frame-to-frame jump p95 (m), TTC sign flips per min; KITTI dev range abs error p50/p95 vs GT (kitti_replay_score.py)",
+   "B2": "lead switches per min (box_flicker.py)",
+   "warn_delay": "as amendment_4c, warnings from events.csv (EV) else tracks.csv",
+   "G3": "score_g3_frame.py",
+   "G4": "mean |dx| px to the CLRNet-R18 curve on the shared rows of the ego pair, rows inside vehicle boxes (car/truck/bus/motorcycle conf >= 0.3) excluded",
+   "lane_hz": "lane results per s",
+   "lane_age": "HUD lane age p50/p95 ms",
+   "run": "warn_rate, det_rate, L3 over a 10-min run (minutes 0-10 of the window)"
+  },
+  "gates": {
+   "offline": "each item vs F17 replay on the metrics it changes, with the phone gates below as targets",
+   "phone": "F18 (and F18B) vs F17, 3 rounds counterbalanced on battery: FW <= F17 and labelled false warnings <= 2 per 10 min; CI recall >= 0.8 and false cut-in <= 1 per 10 min; B2 <= 0.5 x F17; p95 warn_delay <= 200 ms; KITTI range error p50/p95 not worse than F17 by > 5 %; G3 >= F17 - 0.03; G4 <= 0.8 x F17; tier A warn_rate >= 10, tier B >= 8; L3 pass",
+   "tier_rule": "F18B is chosen over F18 only when both pass and F18B improves G4 or lane_hz by >= 30 % over F18",
+   "display": "final acceptance additionally needs the user's A/B video review (3 x 60 s VN segments + one KITTI sequence)",
+   "never_relaxed": true
+  }
  }
 }
