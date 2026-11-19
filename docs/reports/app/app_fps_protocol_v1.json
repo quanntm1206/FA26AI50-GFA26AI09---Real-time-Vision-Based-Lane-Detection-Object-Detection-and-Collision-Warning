@@ -445,5 +445,25 @@
   "detector_default": "D-d (544x960_fp16_dd) becomes the detector default with the F16 decision commit (a73_adapt_v1 passed keep_bdd, a73_gain, parity, phone); 544x960_fp16 stays selectable",
   "leakage": "clip session 20261004_130656 is in D-d fold A: phone runs are speed/stability only, accuracy claims stay with fold B AP7 and CLRNet agreement",
   "sources": "method log docs/reports/app/lane_stability_methods.md (McCall & Trivedi 2006 doi:10.1109/tits.2006.869595; Casiez et al. CHI 2012 doi:10.1145/2207676.2208639; Bewley et al. ICIP 2016 doi:10.1109/ICIP.2016.7533003; Qin et al. TPAMI doi:10.1109/TPAMI.2022.3182097; Crossref provenance pass 2026-11-19)"
+ },
+ "amendment_4b": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any C1 / O1 result; after the first amendment-4 offline replay showed (a) J1 ~0.085 px for every variant (the cleaner already outputs smooth curves, so J1 cannot see the defect), (b) L2 v3 doubles J2 (0.081 -> 0.187), L1 and L3 change nothing offline, and (c) frame inspection (D:/FA26AI71_d4/out/lane_a4/viz_*.jpg, F15_r1 at 400/610/820/1050 s) shows the visible defects: horizontal zig-zag bars in the raw far rows, lanes drawn over the lead vehicle, a false lane on the body of an adjacent vehicle, far ends cut short",
+  "candidates": {
+   "C1": "row-continuity filter before the cleaner: walk each decoded lane from the bottom row up; drop a row point whose |dx| to the previous kept point exceeds max(2 cells, 0.15 * dy_px) (a horizontal bar), stop the lane after 3 consecutive drops; source: row-anchor quantisation of UFLDv2 (Qin et al., TPAMI, doi:10.1109/TPAMI.2022.3182097)",
+   "O1": "occlusion-aware lanes with the detector boxes of the same frame: drop lane points inside a vehicle box (car/truck/bus/motorcycle, conf >= 0.3) before the cleaner, truncate each lane at the bottom edge of the first vehicle box it enters going up, and drop a lane with >= 50 % of its points inside vehicle boxes"
+  },
+  "metrics": {
+   "O_over": "share of decision-lane points (10 px row samples) that fall inside a real vehicle box of the nearest tracks.csv frame (minutes 5-20)",
+   "far_len": "median lane length in rows (yMax - yMin, px at 1080) of the ego pair",
+   "J2": "as amendment 4",
+   "G3_frame": "as amendment 4"
+  },
+  "gates": {
+   "offline": "C1, O1 and C1+O1 each vs the v2 mirror: G3_frame agree >= agree(v2) - 0.03; O1 (and combos with O1): O_over reduced >= 50 % relative; C1: far_len not shorter than v2 and J2 not worse than v2 by > 10 % relative. J1 is reported only (not a gate any more for these candidates)",
+   "phone": "as amendment 4 (F16 = F15 + the offline winner combination)",
+   "never_relaxed": true
+  },
+  "amendment_4_candidates": "L1, L2, L3, B1 keep their registered gates; their offline results are reported as measured (L2 negative)"
  }
 }
