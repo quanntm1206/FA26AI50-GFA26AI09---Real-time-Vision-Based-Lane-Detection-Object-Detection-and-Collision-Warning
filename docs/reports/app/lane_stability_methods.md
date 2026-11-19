@@ -83,3 +83,14 @@ Lane jaggedness (user symptom 1) is not fixed by any candidate under the registe
 Finding: G4 of the lanes at the lane-result time is 12.9 px but 18.2 px on the HUD frames (HUD lane age p50 134 ms, p95 267 ms): a large part
 of the visible lane error is the lane result rate, not the decoder. Hence F18 caps the lane spacing (lane_every_max 3, item LP), measured on the phone.
 Clip runs have no ego speed (metrics.csv speed_mps = 0 for all frames), so lane_every=speed runs at its widest spacing on the clip.
+
+### Phone F18 (amendment 5) warning check, interim (runs/amend5_20261119/P, F18 = queue label F16; 5 of 6 runs done 2026-11-19 22:00)
+events.csv now logs warning onsets (EV). Minutes 5-15 of the clip: F17 control (label F15) 1 / 2 / 2 onsets, all at the red-light stop
+(t ~ 560 s, range 4.5-9 m: real close vehicles, ego stopping). F18 7 (r1) / 8 (r2). Claude labelled the F18_r1 onsets from the frames:
+- t 318.8 / 320.5 / 324.7 s (range 57.9-59.3 m, ttc 1.3-2.3 s) and t 933.8 / 939.6 / 1027.2 s (range 59-60 m): oncoming vehicles on the
+  other carriageway beyond the median near the vanishing point, picked as lead after the debounce bypass; the closing speed is real
+  (oncoming), the target is not in the ego lane -> FALSE;
+- t 426.7 s tanker 10 m ahead, closing -> plausible real; t 493.6 s small car ahead between two vehicles -> doubtful; t 560.5 s red-light stop -> real.
+Verdict (amendment 5 gate FW <= F17): F18 FAIL on false warnings -> not the default. The offline FW metric only counted range > 60 m, and these
+are 52-60 m. Next fix to register: S1c range limit 40 m and reject a TTC whose closing speed exceeds a physical bound (oncoming traffic), and
+apply the corridor check before the debounce bypass.
