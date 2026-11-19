@@ -535,5 +535,18 @@
    "display": "final acceptance additionally needs the user's A/B video review (3 x 60 s VN segments + one KITTI sequence)",
    "never_relaxed": true
   }
+ },
+ "amendment_5b": {
+  "date_utc": "2026-11-19",
+  "status": "registered before any CI v2 result. Observed before (design data, F15_r1..r3 of runs/amend4_20261119, minutes 5-15): CI v1 (K26) raised 4 / 7 / 6 events per ~10 min; Claude labelled the 4 F15_r1 events from the frames: all false (queue / stop at a light / vehicle already in the ego lane); a looser crossing scan found no clear cut-in in the F15_r1 window. Clip runs have no ego speed (speed_mps = 0), so an ego-speed gate is impossible; tracks.csv has no ttc for non-lead tracks, so the (range <= 30 m or ttc <= 3 s) clause reduced to range. A trial with gated per-track TTC only (S1c gate) gave 3 / 2 / 1 events.",
+  "candidate": {
+   "CI2": "CI with: closing test = per-track TTC from the track's own range history gated as S1c (>= 1.0 s history, range <= 60 m) and <= 3.0 s (the range <= 30 m clause removed); lateral closing speed |v| >= 0.4 m/s; the track's lateral gap history (HISTORY_S) contains d >= 0.5 m (it was really in the adjacent lane). confirm 3 frames, TLC <= 1.0 s, 0 < d <= 1.75 m unchanged. Extra cutin = on2 (on = CI v1 kept)."
+  },
+  "gates": {
+   "offline": "VN window (minutes 5-15) on F15_r1..r3: every event labelled by Claude from frames; false cut-in events <= 1 per 10 min in each run; recall on labelled cut-ins reported (the VN window has few or none: recall is also measured on KITTI tracking dev sequences with labelled cut-ins, and reported as 'not validated' when fewer than 3 labelled cut-ins exist)",
+   "phone": "as amendment_5",
+   "default_rule": "cutin=on2 becomes the app default only if the false-event gate passes; otherwise cutin stays off and the demo shows no cut-in warning",
+   "never_relaxed": true
+  }
  }
 }
