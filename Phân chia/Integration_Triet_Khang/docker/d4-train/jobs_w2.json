@@ -1,0 +1,647 @@
+{
+ "schema": "d4-jobs-v1",
+ "date": "20261029",
+ "note": "W2 (object-improve-ttc-fp-speed-d5): R1 imgsz 1280, R3 small-car oversample, R2 P2 exploratory; pre-registered in docs/reports/review2/w2_w3_preregistration.md; R5 (5 classes, no pedestrian/bicycle) added 2026-10-31 in place of R2, see the addendum of the same date",
+ "pack_index_sha256": "bc909ee2996eec152c0a886f295b69dbe567a3f5941346555e1052f00d75c63f",
+ "machines": {
+  "m1_quan": {
+   "branch": "object/d4-20261020-m1-quan-foldA",
+   "fold": "A",
+   "who": "Quan",
+   "pack": {
+    "name": "d4_pack_v1.zip",
+    "sha256": "25006888e8982d159c492c743650a7399fc7055b3b614581b9bbddc544ba183b"
+   }
+  }
+ },
+ "jobs": [
+  {
+   "id": "w2_r1_foldA_s17",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 1280,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe at imgsz 1280",
+   "compare_to": "d4_7c_foldA_s17_maskon"
+  },
+  {
+   "id": "w2_r1_foldA_s29",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 1280,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 29,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe at imgsz 1280",
+   "compare_to": "d4_7c_foldA_s29_maskon"
+  },
+  {
+   "id": "w2_r1_foldA_s43",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 1280,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 43,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe at imgsz 1280",
+   "compare_to": "d4_7c_foldA_s43_maskon"
+  },
+  {
+   "id": "w2_r1_foldB_s17",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 1280,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe at imgsz 1280",
+   "compare_to": "d4_7c_foldB_s17_maskon"
+  },
+  {
+   "id": "w2_r1_foldB_s29",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 1280,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 29,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe at imgsz 1280",
+   "compare_to": "d4_7c_foldB_s29_maskon"
+  },
+  {
+   "id": "w2_r1_foldB_s43",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 1280,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 43,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe at imgsz 1280",
+   "compare_to": "d4_7c_foldB_s43_maskon"
+  },
+  {
+   "id": "w2_r3_foldA_s17",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "bdd_small_car_repeat": 1,
+    "small_car_max_h": 0.035,
+    "small_car_min_n": 8
+   },
+   "status": "ready",
+   "note": "D4-7c recipe + BDD images with >= 8 cars of normalised height < 0.035 repeated once more",
+   "compare_to": "d4_7c_foldA_s17_maskon"
+  },
+  {
+   "id": "w2_r3_foldA_s29",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 29,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "bdd_small_car_repeat": 1,
+    "small_car_max_h": 0.035,
+    "small_car_min_n": 8
+   },
+   "status": "ready",
+   "note": "D4-7c recipe + BDD images with >= 8 cars of normalised height < 0.035 repeated once more",
+   "compare_to": "d4_7c_foldA_s29_maskon"
+  },
+  {
+   "id": "w2_r3_foldA_s43",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 43,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "bdd_small_car_repeat": 1,
+    "small_car_max_h": 0.035,
+    "small_car_min_n": 8
+   },
+   "status": "ready",
+   "note": "D4-7c recipe + BDD images with >= 8 cars of normalised height < 0.035 repeated once more",
+   "compare_to": "d4_7c_foldA_s43_maskon"
+  },
+  {
+   "id": "w2_r3_foldB_s17",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "bdd_small_car_repeat": 1,
+    "small_car_max_h": 0.035,
+    "small_car_min_n": 8
+   },
+   "status": "ready",
+   "note": "D4-7c recipe + BDD images with >= 8 cars of normalised height < 0.035 repeated once more",
+   "compare_to": "d4_7c_foldB_s17_maskon"
+  },
+  {
+   "id": "w2_r3_foldB_s29",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 29,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "bdd_small_car_repeat": 1,
+    "small_car_max_h": 0.035,
+    "small_car_min_n": 8
+   },
+   "status": "ready",
+   "note": "D4-7c recipe + BDD images with >= 8 cars of normalised height < 0.035 repeated once more",
+   "compare_to": "d4_7c_foldB_s29_maskon"
+  },
+  {
+   "id": "w2_r3_foldB_s43",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 43,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "bdd_small_car_repeat": 1,
+    "small_car_max_h": 0.035,
+    "small_car_min_n": 8
+   },
+   "status": "ready",
+   "note": "D4-7c recipe + BDD images with >= 8 cars of normalised height < 0.035 repeated once more",
+   "compare_to": "d4_7c_foldB_s43_maskon"
+  },
+  {
+   "id": "w2_r2_foldA_s17",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 30,
+    "lr0": 0.01,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 10,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "model_yaml": "yolov8s-p2.yaml"
+   },
+   "status": "exploratory",
+   "note": "YOLOv8s-P2 (stride-4 head); exploratory, not decision-eligible",
+   "compare_to": "d4_7c_foldA_s17_maskon"
+  },
+  {
+   "id": "w2_r2_foldB_s17",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 30,
+    "lr0": 0.01,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 10,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     6,
+     7
+    ],
+    "model_yaml": "yolov8s-p2.yaml"
+   },
+   "status": "exploratory",
+   "note": "YOLOv8s-P2 (stride-4 head); exploratory, not decision-eligible",
+   "compare_to": "d4_7c_foldB_s17_maskon"
+  },
+  {
+   "id": "w2_r5_foldA_s17",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe with pedestrian and bicycle labels dropped (5 classes); added 2026-10-31, replaces the R2 slot",
+   "compare_to": "d4_7c_foldA_s17_maskon"
+  },
+  {
+   "id": "w2_r5_foldA_s29",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 29,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe with pedestrian and bicycle labels dropped (5 classes); added 2026-10-31, replaces the R2 slot",
+   "compare_to": "d4_7c_foldA_s29_maskon"
+  },
+  {
+   "id": "w2_r5_foldA_s43",
+   "fold": "A",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 43,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe with pedestrian and bicycle labels dropped (5 classes); added 2026-10-31, replaces the R2 slot",
+   "compare_to": "d4_7c_foldA_s43_maskon"
+  },
+  {
+   "id": "w2_r5_foldB_s17",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 17,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe with pedestrian and bicycle labels dropped (5 classes); added 2026-10-31, replaces the R2 slot",
+   "compare_to": "d4_7c_foldB_s17_maskon"
+  },
+  {
+   "id": "w2_r5_foldB_s29",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 29,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe with pedestrian and bicycle labels dropped (5 classes); added 2026-10-31, replaces the R2 slot",
+   "compare_to": "d4_7c_foldB_s29_maskon"
+  },
+  {
+   "id": "w2_r5_foldB_s43",
+   "fold": "B",
+   "machine": "m1_quan",
+   "parent": "d1_rfs",
+   "recipe": {
+    "epochs": 12,
+    "lr0": 0.002,
+    "imgsz": 960,
+    "batch": 16,
+    "patience": 5,
+    "optimizer": "SGD",
+    "seed": 43,
+    "deterministic": true,
+    "h_repeat": 10,
+    "s_repeat": 2,
+    "ignore_mask": true,
+    "classes": [
+     1,
+     2,
+     3,
+     4,
+     6
+    ]
+   },
+   "status": "ready",
+   "note": "D4-7c recipe with pedestrian and bicycle labels dropped (5 classes); added 2026-10-31, replaces the R2 slot",
+   "compare_to": "d4_7c_foldB_s43_maskon"
+  }
+ ]
+}

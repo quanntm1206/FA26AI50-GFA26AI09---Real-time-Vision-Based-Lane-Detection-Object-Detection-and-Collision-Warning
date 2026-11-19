@@ -1,0 +1,97 @@
+{
+ "schema": "fa26ai71-kappa-v1",
+ "note": "rater A = Claude pre-label, rater B = user (human). Research labels, not a safety system.",
+ "h3v2_marking_blind": {
+  "frames": 51,
+  "all_categories": {
+   "n": 102,
+   "agreement": 0.8627450980392157,
+   "kappa": 0.7575140091696384,
+   "categories": [
+    "broken",
+    "mixed",
+    "no_marking",
+    "off_marking",
+    "solid",
+    "unsure"
+   ],
+   "ci95": [
+    0.6310116881313715,
+    0.8889518905362852
+   ]
+  },
+  "both_typed": {
+   "n": 87,
+   "agreement": 1.0,
+   "kappa": 1.0,
+   "categories": [
+    "broken",
+    "solid"
+   ]
+  },
+  "confusion": {
+   "unsure -> broken": 4,
+   "broken -> off_marking": 1,
+   "off_marking -> solid": 2,
+   "off_marking -> broken": 2,
+   "unsure -> solid": 3,
+   "no_marking -> solid": 1,
+   "unsure -> mixed": 1
+  }
+ },
+ "h3v2_marking_shown": {
+  "frames": 289,
+  "all_categories": {
+   "n": 578,
+   "agreement": 0.916955017301038,
+   "kappa": 0.8527513586956521,
+   "categories": [
+    "broken",
+    "no_marking",
+    "off_marking",
+    "solid",
+    "unsure"
+   ],
+   "ci95": [
+    0.808534680173059,
+    0.8934240742204492
+   ]
+  },
+  "both_typed": {
+   "n": 511,
+   "agreement": 0.9902152641878669,
+   "kappa": 0.9797471364591176,
+   "categories": [
+    "broken",
+    "solid"
+   ]
+  },
+  "confusion": {
+   "off_marking -> no_marking": 4,
+   "unsure -> broken": 13,
+   "off_marking -> broken": 6,
+   "off_marking -> solid": 5,
+   "no_marking -> solid": 3,
+   "broken -> off_marking": 1,
+   "unsure -> solid": 10,
+   "solid -> broken": 5,
+   "no_marking -> broken": 1
+  }
+ },
+ "lane_events_spotcheck": {
+  "n": 20,
+  "agreement": 0.95,
+  "kappa": 0.8765432098765431,
+  "categories": [
+   "left",
+   "none",
+   "right",
+   "unsure"
+  ],
+  "ci95": [
+   0.6296296296296298,
+   1.0
+  ],
+  "comparable_agreement": "19/19"
+ }
+}

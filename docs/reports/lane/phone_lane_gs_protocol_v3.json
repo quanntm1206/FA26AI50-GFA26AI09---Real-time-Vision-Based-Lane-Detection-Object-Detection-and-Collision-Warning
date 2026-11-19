@@ -1,0 +1,30 @@
+{
+  "schema": "fa26ai71-phone-lane-gs-protocol-v3",
+  "registered_utc": "2026-11-04",
+  "status": "pre-registered before any phone measurement of the variants below; PC numbers already known are listed under evidence",
+  "question": "Does replacing CLRNet's GridSample by an exact Gather-based bilinear sampler (and running backbone+neck on the GPU) cut the lane cost of AdasProto on the A73 while keeping lane quality?",
+  "evidence_before_registration": {
+    "pc_profile": "CLRNet head on PC ORT CPU 1 thread: GridSample 44.6 %, Conv 44.6 % of head time (scripts/phone/clrnet_gridsample_rewrite.py motivation)",
+    "rewrite_exactness_pc": "max abs prediction error vs original: 640 head 5.7e-6, 800 full 3.1e-6, 800 head 4.8e-6 (random inputs)",
+    "pc_timing": "800 full 210 -> 188 ms, head 84 -> 61 ms (ORT CPU 1 thread)",
+    "tflite_800_bn": "fp16 TFLite vs ONNX bn: feature err 0.021, prediction err 0.0056 (random inputs)"
+  },
+  "variants": {
+    "clrnet800_gs": "clrnet-r18.gs.onnx sha 4e399bf3..., full model ORT CPU",
+    "clrnet800_split_gs": "bn clrnet-r18.bn_fp16.tflite sha a8bec858... on GPU delegate + head clrnet-r18.head.gs.onnx sha 1085885b... ORT CPU",
+    "clrnet640_split_gs": "bn 640 fp16 sha 5547cd7e... + head 640 gs sha 0162c2f0... (G2 inherits clrnet640 fp32 = FAIL, reported only)",
+    "thread_configs": "each variant also at lane_threads 4 and xnnpack4 in the static bench"
+  },
+  "gates": {
+    "G1": "phone vs PC replica all_lanes_match_rate >= 0.95 on culane_val330 (replica = original fp32 ONNX of the same input size, i.e. the rewrite must reproduce the original model on the phone)",
+    "G2": "app-path CULane VAL F1 >= 0.795368; for *_gs full ORT models = PC VAL F1 of the rewritten ONNX; for *_split_gs = PC VAL F1 with bn from the fp16 TFLite (CPU interpreter) + head gs ONNX",
+    "G3_G4": "as phone_lane_fps_protocol_v1, stream 10 min under ThermalPolicy v2 (thermal_policy=app), async lane, compared with the async clrnet800 app v2 run of phone_thermal_policy_protocol_v2"
+  },
+  "selection": "among variants passing G1-G4: highest fps_10min under ThermalPolicy v2; keep clrnet800_* if within 5 % (v1 rule).",
+  "amendments": [
+    {
+      "date": "2026-11-04",
+      "item": "First phone run: clrnet800_gs failed to load on ORT Android 1.20 ('two nodes with same node name (/GatherSliceToSplitFusion/)') because 267 rewrite nodes were unnamed. Fix: name_nodes() gives each unnamed node a unique name; outputs identical to the previous files (max diff 0.0 on PC). New sha256: clrnet-r18.gs.onnx b5561ae7, clrnet-r18.head.gs.onnx acb93d2d, clrnet-r18-e5-640x256.head.gs.onnx cb2efd4a. PC VAL F1 (G2) of the old files still applies. Variants that did not load are run again; no quality numbers had been looked at."
+    }
+  ]
+}

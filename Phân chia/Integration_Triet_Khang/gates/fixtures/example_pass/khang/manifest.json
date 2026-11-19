@@ -1,0 +1,18 @@
+{
+ "schema": "handoff-submission-v1",
+ "role": "khang",
+ "run_id": "fixture_khang",
+ "created_utc": "2026-10-02T00:00:00Z",
+ "author": "SYNTHETIC_FIXTURE_NOT_A_RESULT",
+ "git_revision": "0000000",
+ "files": {
+  "depth/depth_frames.jsonl": "a006fd91d1909d69e8dd002f57b41b0b134352c7b4d7bbf07c518ef282c3498e",
+  "depth/maps/d0.npy": "b6aa7ab4c696aa5c46d3682baafb00bef64253bad87d969e33ff49335b5ee9dc",
+  "depth/maps/d1.npy": "b6aa7ab4c696aa5c46d3682baafb00bef64253bad87d969e33ff49335b5ee9dc",
+  "depth/maps/d2.npy": "b6aa7ab4c696aa5c46d3682baafb00bef64253bad87d969e33ff49335b5ee9dc",
+  "env/gate_env.json": "f919732d27367defc5523736e71b4fd9d480d1342f5932e4c181703c73899df6",
+  "fusion/distance_eval.json": "fe4e0a93dd0394608ce69ed196436042db2f711cab4a5398225127ea65f08976",
+  "fusion/size_prior_v1.json": "17647020ec2836dcee4e8f21229acbb18d3639926c425d61665a0fa93b20a363",
+  "fusion/track_range_risk.jsonl": "adf3195f3e7b934185250b3efcee91024853aa9c5a3f290afddf57b0ba2375ee"
+ }
+}

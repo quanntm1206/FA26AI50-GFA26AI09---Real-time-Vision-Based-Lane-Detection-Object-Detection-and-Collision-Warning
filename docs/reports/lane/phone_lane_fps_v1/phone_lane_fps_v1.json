@@ -1,0 +1,543 @@
+{
+ "protocol": "docs/reports/lane/phone_lane_fps_protocol_v1.json",
+ "baseline": "stream_544x960_fp16_gpu_uncapped_sync_clrnet800_default",
+ "G2_threshold": 0.795368,
+ "variants": {
+  "clrnet800": {
+   "static_infer_ms": {
+    "n": 300,
+    "p50": 423.301093,
+    "p95": 432.828333
+   },
+   "G1_parity": 1.0,
+   "G1_pass": true,
+   "val_f1_app_path": 0.805368,
+   "G2_pass": true
+  },
+  "clrnet800_int8": {
+   "static_infer_ms": {
+    "n": 300,
+    "p50": 272.28,
+    "p95": 275.501511
+   },
+   "G1_parity": 0.8266666666666667,
+   "G1_pass": false,
+   "val_f1_app_path": 0.804093,
+   "G2_pass": true
+  },
+  "clrnet640": {
+   "static_infer_ms": {
+    "n": 300,
+    "p50": 345.713542,
+    "p95": 353.645989
+   },
+   "G1_parity": 0.9966666666666667,
+   "G1_pass": true,
+   "val_f1_app_path": 0.795347,
+   "G2_pass": false
+  },
+  "clrnet640_int8": {
+   "static_infer_ms": {
+    "n": 300,
+    "p50": 251.487656,
+    "p95": 256.353698
+   },
+   "G1_parity": 0.75,
+   "G1_pass": false,
+   "val_f1_app_path": 0.795476,
+   "G2_pass": true
+  },
+  "clrnet640_split_gpu": {
+   "static_infer_ms": {
+    "n": 300,
+    "p50": 345.241302,
+    "p95": 349.645625
+   },
+   "G1_parity": 0.99,
+   "G1_pass": true,
+   "val_f1_app_path": 0.795347,
+   "G2_pass": false
+  }
+ },
+ "streams": {
+  "stream_544x960_fp16_gpu_uncapped_async_clrnet640_int8_default": {
+   "headless": {
+    "video": "a73_130656_10min.mp4",
+    "duration_s": 600,
+    "det_model": "yolo11n_tflite_544x960",
+    "det_variant": "544x960_fp16",
+    "det_backend": "gpu",
+    "gpu_opts": "tuned",
+    "thermal_policy": "uncapped",
+    "lane": "on",
+    "lane_mode": "async",
+    "lane_model": "clrnet640_int8",
+    "lane_threads": "default",
+    "lane_spin": "on",
+    "lane_asset": "models/clrnet-r18-e5-640x256.int8.backbone_neck.onnx",
+    "lane_sha256": "ad5c1e5d0dfda958878ac739604e77f16100c24a82d9f1cb1557f866bf7cd2bf"
+   },
+   "frames": 1389,
+   "fps_10min": 2.315,
+   "fps_min_p50": 0.8666666666666667,
+   "fps_min_p10": 0.0,
+   "fps_first_2min": 7.175,
+   "fps_per_minute": [
+    7.666666666666667,
+    6.683333333333334,
+    0.0,
+    0.0,
+    1.7333333333333334,
+    3.1166666666666667,
+    0.0,
+    0.0,
+    0.0,
+    3.95
+   ],
+   "det_ms_p50": 69.497552,
+   "det_ms_p95": 76.548802,
+   "lane_ms_p50": 310.718125,
+   "lane_ms_p95": 356.417864,
+   "lane_age_ms_p50": 418.1,
+   "lane_age_ms_p95": 605.1,
+   "lane_results_per_s": 0.7638965353092755,
+   "thermal_status_s": {
+    "NONE": 30.0,
+    "LIGHT": 30.0,
+    "MODERATE": 170.0,
+    "SEVERE": 400.0
+   },
+   "severe_s": 400.0,
+   "pause_gaps_s": 410.115063645,
+   "ap_c_max": 53.8,
+   "skin_c_max": 42.1,
+   "lane_events": 0,
+   "G3": {
+    "ref": "stream_544x960_fp16_gpu_uncapped_sync_clrnet800_default",
+    "run": "stream_544x960_fp16_gpu_uncapped_async_clrnet640_int8_default",
+    "video_span_ms": [
+     0.0,
+     317049.0
+    ],
+    "ref_events": 2,
+    "run_events": 0,
+    "matched": 0,
+    "match_rate": 0.0,
+    "new_violation_events": [],
+    "G3_pass": false
+   },
+   "G4_pass": false,
+   "G1_G2_pass": false
+  },
+  "stream_544x960_fp16_gpu_uncapped_async_clrnet640_split_gpu_default": {
+   "headless": {
+    "video": "a73_130656_10min.mp4",
+    "duration_s": 600,
+    "det_model": "yolo11n_tflite_544x960",
+    "det_variant": "544x960_fp16",
+    "det_backend": "gpu",
+    "gpu_opts": "tuned",
+    "thermal_policy": "uncapped",
+    "lane": "on",
+    "lane_mode": "async",
+    "lane_model": "clrnet640_split_gpu",
+    "lane_threads": "default",
+    "lane_spin": "on",
+    "lane_asset": "models/clrnet-r18-e5-640x256.head.onnx",
+    "lane_sha256": "3c0891ec0b520a495e3146f91ff0951bd6f66c5026873b7a221a04354eb83016"
+   },
+   "frames": 1353,
+   "fps_10min": 2.255,
+   "fps_min_p50": 0.2,
+   "fps_min_p10": 0.0,
+   "fps_first_2min": 6.991666666666666,
+   "fps_per_minute": [
+    7.25,
+    6.733333333333333,
+    2.9833333333333334,
+    0.0,
+    0.0,
+    0.4,
+    5.183333333333334,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_ms_p50": 70.575105,
+   "det_ms_p95": 130.364844,
+   "lane_ms_p50": 420.764791,
+   "lane_ms_p95": 468.189791,
+   "lane_age_ms_p50": 555.9,
+   "lane_age_ms_p95": 815.9,
+   "lane_results_per_s": 0.9915633527431816,
+   "thermal_status_s": {
+    "NONE": 30.0,
+    "LIGHT": 40.0,
+    "MODERATE": 150.0,
+    "SEVERE": 410.0
+   },
+   "severe_s": 410.0,
+   "pause_gaps_s": 210.172262837,
+   "ap_c_max": 53.2,
+   "skin_c_max": 42.2,
+   "lane_events": 0,
+   "G3": {
+    "ref": "stream_544x960_fp16_gpu_uncapped_sync_clrnet800_default",
+    "run": "stream_544x960_fp16_gpu_uncapped_async_clrnet640_split_gpu_default",
+    "video_span_ms": [
+     0.0,
+     317049.0
+    ],
+    "ref_events": 2,
+    "run_events": 0,
+    "matched": 0,
+    "match_rate": 0.0,
+    "new_violation_events": [],
+    "G3_pass": false
+   },
+   "G4_pass": false,
+   "G1_G2_pass": false
+  },
+  "stream_544x960_fp16_gpu_uncapped_async_clrnet800_default": {
+   "headless": {
+    "video": "a73_130656_10min.mp4",
+    "duration_s": 600,
+    "det_model": "yolo11n_tflite_544x960",
+    "det_variant": "544x960_fp16",
+    "det_backend": "gpu",
+    "gpu_opts": "tuned",
+    "thermal_policy": "uncapped",
+    "lane": "on",
+    "lane_mode": "async",
+    "lane_model": "clrnet800",
+    "lane_threads": "default",
+    "lane_spin": "on",
+    "lane_asset": "models/clrnet-r18.onnx",
+    "lane_sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4"
+   },
+   "frames": 1248,
+   "fps_10min": 2.08,
+   "fps_min_p50": 0.5,
+   "fps_min_p10": 0.0,
+   "fps_first_2min": 6.066666666666666,
+   "fps_per_minute": [
+    7.083333333333333,
+    5.05,
+    0.0,
+    0.5333333333333333,
+    4.016666666666667,
+    0.0,
+    0.0,
+    0.0,
+    3.65,
+    0.4666666666666667
+   ],
+   "det_ms_p50": 70.171875,
+   "det_ms_p95": 77.051614,
+   "lane_ms_p50": 528.752552,
+   "lane_ms_p95": 626.690937,
+   "lane_age_ms_p50": 718.3,
+   "lane_age_ms_p95": 1044.7,
+   "lane_results_per_s": 0.5518906405369247,
+   "thermal_status_s": {
+    "NONE": 30.0,
+    "LIGHT": 30.0,
+    "MODERATE": 130.0,
+    "SEVERE": 440.0
+   },
+   "severe_s": 440.0,
+   "pause_gaps_s": 360.111616789,
+   "ap_c_max": 54.5,
+   "skin_c_max": 42.4,
+   "lane_events": 1,
+   "G3": {
+    "ref": "stream_544x960_fp16_gpu_uncapped_sync_clrnet800_default",
+    "run": "stream_544x960_fp16_gpu_uncapped_async_clrnet800_default",
+    "video_span_ms": [
+     0.0,
+     317049.0
+    ],
+    "ref_events": 2,
+    "run_events": 1,
+    "matched": 0,
+    "match_rate": 0.0,
+    "new_violation_events": [],
+    "G3_pass": false
+   },
+   "G4_pass": false,
+   "G1_G2_pass": true
+  },
+  "stream_544x960_fp16_gpu_uncapped_async_clrnet800_int8_2": {
+   "headless": {
+    "video": "a73_130656_10min.mp4",
+    "duration_s": 600,
+    "det_model": "yolo11n_tflite_544x960",
+    "det_variant": "544x960_fp16",
+    "det_backend": "gpu",
+    "gpu_opts": "tuned",
+    "thermal_policy": "uncapped",
+    "lane": "on",
+    "lane_mode": "async",
+    "lane_model": "clrnet800_int8",
+    "lane_threads": "2",
+    "lane_spin": "on",
+    "lane_asset": "models/clrnet-r18.int8.backbone_neck.onnx",
+    "lane_sha256": "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203"
+   },
+   "frames": 1449,
+   "fps_10min": 2.415,
+   "fps_min_p50": 0.0,
+   "fps_min_p10": 0.0,
+   "fps_first_2min": 9.016666666666667,
+   "fps_per_minute": [
+    9.666666666666666,
+    8.366666666666667,
+    0.0,
+    0.0,
+    0.0,
+    6.116666666666666,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_ms_p50": 68.343802,
+   "det_ms_p95": 76.524323,
+   "lane_ms_p50": 400.18177,
+   "lane_ms_p95": 416.116667,
+   "lane_age_ms_p50": 547.4,
+   "lane_age_ms_p95": 769.9,
+   "lane_results_per_s": 0.9900677492067623,
+   "thermal_status_s": {
+    "NONE": 30.0,
+    "LIGHT": 30.0,
+    "MODERATE": 130.0,
+    "SEVERE": 440.0
+   },
+   "severe_s": 440.0,
+   "pause_gaps_s": 190.05711024,
+   "ap_c_max": 54.0,
+   "skin_c_max": 42.2,
+   "lane_events": 1,
+   "G3": {
+    "ref": "stream_544x960_fp16_gpu_uncapped_sync_clrnet800_default",
+    "run": "stream_544x960_fp16_gpu_uncapped_async_clrnet800_int8_2",
+    "video_span_ms": [
+     0.0,
+     311084.0
+    ],
+    "ref_events": 2,
+    "run_events": 1,
+    "matched": 0,
+    "match_rate": 0.0,
+    "new_violation_events": [
+     {
+      "t_ms": 278594.0,
+      "kind": "VIOLATION_SOLID_RIGHT",
+      "side": "right",
+      "severity": "VIOLATION_SOLID"
+     }
+    ],
+    "G3_pass": false
+   },
+   "G4_pass": false,
+   "G1_G2_pass": false
+  },
+  "stream_544x960_fp16_gpu_uncapped_async_clrnet800_int8_default": {
+   "headless": {
+    "video": "a73_130656_10min.mp4",
+    "duration_s": 600,
+    "det_model": "yolo11n_tflite_544x960",
+    "det_variant": "544x960_fp16",
+    "det_backend": "gpu",
+    "gpu_opts": "tuned",
+    "thermal_policy": "uncapped",
+    "lane": "on",
+    "lane_mode": "async",
+    "lane_model": "clrnet800_int8",
+    "lane_threads": "default",
+    "lane_spin": "on",
+    "lane_asset": "models/clrnet-r18.int8.backbone_neck.onnx",
+    "lane_sha256": "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203"
+   },
+   "frames": 1339,
+   "fps_10min": 2.2316666666666665,
+   "fps_min_p50": 0.575,
+   "fps_min_p10": 0.0,
+   "fps_first_2min": 7.141666666666667,
+   "fps_per_minute": [
+    7.333333333333333,
+    6.95,
+    0.6,
+    0.0,
+    0.55,
+    4.083333333333333,
+    0.0,
+    0.0,
+    0.0,
+    2.8
+   ],
+   "det_ms_p50": 70.092344,
+   "det_ms_p95": 79.924166,
+   "lane_ms_p50": 336.867292,
+   "lane_ms_p95": 382.181719,
+   "lane_age_ms_p50": 440.3,
+   "lane_age_ms_p95": 649.4,
+   "lane_results_per_s": 0.7320940111289835,
+   "thermal_status_s": {
+    "NONE": 30.0,
+    "LIGHT": 40.0,
+    "MODERATE": 160.0,
+    "SEVERE": 400.0
+   },
+   "severe_s": 400.0,
+   "pause_gaps_s": 410.76903953,
+   "ap_c_max": 54.3,
+   "skin_c_max": 42.3,
+   "lane_events": 0,
+   "G3": {
+    "ref": "stream_544x960_fp16_gpu_uncapped_sync_clrnet800_default",
+    "run": "stream_544x960_fp16_gpu_uncapped_async_clrnet800_int8_default",
+    "video_span_ms": [
+     0.0,
+     317049.0
+    ],
+    "ref_events": 2,
+    "run_events": 0,
+    "matched": 0,
+    "match_rate": 0.0,
+    "new_violation_events": [],
+    "G3_pass": false
+   },
+   "G4_pass": false,
+   "G1_G2_pass": false
+  },
+  "stream_544x960_fp16_gpu_uncapped_async_clrnet800_int8_xnnpack4": {
+   "headless": {
+    "video": "a73_130656_10min.mp4",
+    "duration_s": 600,
+    "det_model": "yolo11n_tflite_544x960",
+    "det_variant": "544x960_fp16",
+    "det_backend": "gpu",
+    "gpu_opts": "tuned",
+    "thermal_policy": "uncapped",
+    "lane": "on",
+    "lane_mode": "async",
+    "lane_model": "clrnet800_int8",
+    "lane_threads": "xnnpack4",
+    "lane_spin": "on",
+    "lane_asset": "models/clrnet-r18.int8.backbone_neck.onnx",
+    "lane_sha256": "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203"
+   },
+   "frames": 1751,
+   "fps_10min": 2.9183333333333334,
+   "fps_min_p50": 0.18333333333333332,
+   "fps_min_p10": 0.0,
+   "fps_first_2min": 9.508333333333333,
+   "fps_per_minute": [
+    9.833333333333334,
+    9.183333333333334,
+    2.683333333333333,
+    0.0,
+    0.0,
+    0.36666666666666664,
+    7.116666666666666,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_ms_p50": 68.146771,
+   "det_ms_p95": 74.195885,
+   "lane_ms_p50": 311.63,
+   "lane_ms_p95": 336.081354,
+   "lane_age_ms_p50": 445.8,
+   "lane_age_ms_p95": 648.3,
+   "lane_results_per_s": 1.199904175134333,
+   "thermal_status_s": {
+    "NONE": 30.0,
+    "LIGHT": 40.0,
+    "MODERATE": 130.0,
+    "SEVERE": 430.0
+   },
+   "severe_s": 430.0,
+   "pause_gaps_s": 220.17636377,
+   "ap_c_max": 53.4,
+   "skin_c_max": 42.2,
+   "lane_events": 1,
+   "G3": {
+    "ref": "stream_544x960_fp16_gpu_uncapped_sync_clrnet800_default",
+    "run": "stream_544x960_fp16_gpu_uncapped_async_clrnet800_int8_xnnpack4",
+    "video_span_ms": [
+     0.0,
+     317049.0
+    ],
+    "ref_events": 2,
+    "run_events": 1,
+    "matched": 1,
+    "match_rate": 0.5,
+    "new_violation_events": [],
+    "G3_pass": false
+   },
+   "G4_pass": false,
+   "G1_G2_pass": false
+  },
+  "stream_544x960_fp16_gpu_uncapped_sync_clrnet800_default": {
+   "headless": {
+    "video": "a73_130656_10min.mp4",
+    "duration_s": 600,
+    "det_model": "yolo11n_tflite_544x960",
+    "det_variant": "544x960_fp16",
+    "det_backend": "gpu",
+    "gpu_opts": "tuned",
+    "thermal_policy": "uncapped",
+    "lane": "on",
+    "lane_mode": "sync",
+    "lane_model": "clrnet800",
+    "lane_threads": "default",
+    "lane_spin": "on",
+    "lane_asset": "models/clrnet-r18.onnx",
+    "lane_sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4"
+   },
+   "frames": 966,
+   "fps_10min": 1.61,
+   "fps_min_p50": 0.6,
+   "fps_min_p10": 0.0,
+   "fps_first_2min": 3.925,
+   "fps_per_minute": [
+    4.183333333333334,
+    3.6666666666666665,
+    3.7,
+    0.2,
+    0.0,
+    1.0,
+    3.35,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "det_ms_p50": 66.882188,
+   "det_ms_p95": 71.084063,
+   "lane_ms_p50": 479.404167,
+   "lane_ms_p95": 529.191562,
+   "lane_age_ms_p50": 582.3,
+   "lane_age_ms_p95": 729.1,
+   "lane_results_per_s": 0.7792171188859193,
+   "thermal_status_s": {
+    "NONE": 40.0,
+    "LIGHT": 50.0,
+    "MODERATE": 190.0,
+    "SEVERE": 350.0
+   },
+   "severe_s": 350.0,
+   "pause_gaps_s": 160.691814679,
+   "ap_c_max": 52.8,
+   "skin_c_max": 42.2,
+   "lane_events": 2,
+   "G3": null,
+   "G4_pass": null,
+   "G1_G2_pass": true
+  }
+ },
+ "eligible": [],
+ "selected": null
+}

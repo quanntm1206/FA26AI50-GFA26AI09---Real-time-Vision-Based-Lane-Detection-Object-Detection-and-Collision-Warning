@@ -1,0 +1,189 @@
+{
+ "schema": "quan-lane-rv2-vendor-manifest-v1",
+ "artifacts_default": "E:/FA26AI71_Quan/artifacts/lane/intrusion_next",
+ "env_override": "QUAN_LANE_ARTIFACTS",
+ "modules": [
+  {
+   "module": "screen_score_v1",
+   "source": "cq_lane6_screen_20261002/screen_score_v1.py",
+   "source_sha256": "4220f2227f948eae0067fe43401ea0e858c2974850dc6e6c034ec2d680ee04a8",
+   "vendored_sha256": "422ec4f81bbbedd2ced23c960543dddf1dc73f781f696d1e5d85fae6a7e16244",
+   "here": 1,
+   "syspath": 1,
+   "imports": 1
+  },
+  {
+   "module": "arms_score",
+   "source": "cs_finetune_arms_20261002/arms_score.py",
+   "source_sha256": "c797b17385c86ba7a7279a187c7f707af8bc4df154276ae9536b9cb67e1f9b14",
+   "vendored_sha256": "1e1f9905eb8c003a12882684e840666360958fb9f80ba0a2e248db50de4fd823",
+   "here": 1,
+   "syspath": 1,
+   "imports": 1
+  },
+  {
+   "module": "arms_score_r2",
+   "source": "cx_round2_20261002/arms_score_r2.py",
+   "source_sha256": "73b01717a4149f5a58633e9d0e0d1d99405078dbdf75ca204ea0f93b676f270a",
+   "vendored_sha256": "f84af9b458984a398e754052ca18cdb57f1c87ef44882d6253e59497be05dbbf",
+   "here": 1,
+   "syspath": 1,
+   "imports": 1
+  },
+  {
+   "module": "predictor_ch",
+   "source": "ch_near_wheel_pipeline_20261002/predictor_ch.py",
+   "source_sha256": "61b5c25896c4d0528c3e03bfa1ce98451d0d56eaf3e8f7b3f33e464bc2ced3bd",
+   "vendored_sha256": "0cd47d78718a40bf4ea1d4c5175c34bf7934d2faf28d51288e6f14e298d8ebbf",
+   "here": 1,
+   "syspath": 0,
+   "imports": 0,
+   "repo": 1
+  },
+  {
+   "module": "capture_ch_r6",
+   "source": "ch_near_wheel_pipeline_20261002/capture_ch_r6.py",
+   "source_sha256": "5d731a4652d532c40b3d85fbed54f2904b5b8123064e66a6ab0802f189e7ac2a",
+   "vendored_sha256": "24f618bcb4569a8ee3757dc1552f64d6fa867db59cd491a4353b969c364420e1",
+   "here": 1,
+   "syspath": 0,
+   "imports": 0,
+   "repo": 1
+  },
+  {
+   "module": "label_ch_v6",
+   "source": "ch_near_wheel_pipeline_20261002/label_ch_v6.py",
+   "source_sha256": "44a7cfc35ff60882d835cb8ceeab396dd9c2cd07e9c90050fa7d8b38ec13b313",
+   "vendored_sha256": "26ac2fb83fd3d04cdd11267e4b4857c47cfa89aec2833bac51036df535572a69",
+   "here": 1,
+   "syspath": 0,
+   "imports": 0
+  },
+  {
+   "module": "oracle_audit_ch",
+   "source": "ch_near_wheel_pipeline_20261002/oracle_audit_ch.py",
+   "source_sha256": "b404c29e107e01d04d34fd6b8dcbd1f733ef8ce25a4fe074584b58b4754e2a8d",
+   "vendored_sha256": "e3f87a300c8ac9a2d3509839270768d5273a5647ca5128c856cb17cc4598a3c7",
+   "here": 1,
+   "syspath": 0,
+   "imports": 0
+  },
+  {
+   "module": "boundary_geometry_v2",
+   "source": "di_round4_20261002/boundary_geometry_v2.py",
+   "source_sha256": "8109a6092056532f7a99734152b2fb4dc8d638e4c3367eee0cb3db50b92d3203",
+   "vendored_sha256": "17f3dd1c9f68c15fd7584d1e853cf468291b6c79fbdb7e9903024fe6dd1d956b",
+   "here": 0,
+   "syspath": 0,
+   "imports": 0
+  },
+  {
+   "module": "marking_a_r4",
+   "source": "di_round4_20261002/marking_a_r4.py",
+   "source_sha256": "10a6f83cc1ad29188ae52c0d7412aae6e5f61dd6912917368fa8fb22e3110195",
+   "vendored_sha256": "5a7af8390c451427ba9b994f902154a475b5ffc4fc364b7e2cffd0d041b38dc9",
+   "here": 1,
+   "syspath": 1,
+   "imports": 2
+  },
+  {
+   "module": "arms_score_r4",
+   "source": "di_round4_20261002/arms_score_r4.py",
+   "source_sha256": "5564233c92c260b05b91d7fcc60b5b2851bd136523e0ff1cbfe3eb36f538d340",
+   "vendored_sha256": "a4829b192e5c802ada2cc4ffc868da22648e6f103b68ccba53146aeec769308a",
+   "here": 1,
+   "syspath": 2,
+   "imports": 3
+  },
+  {
+   "module": "marking_v5",
+   "source": "dl_marking_v5_20261003/marking_v5.py",
+   "source_sha256": "efbaa66ef4d57c2e043d5b142d48daaf4254c8bd9cd3996191fc62943e8a0e93",
+   "vendored_sha256": "1ff74ccd8cd0e9e4bbc512e3679a46bdbe4d42d68832fe9a500aacb1b4c09d97",
+   "here": 1,
+   "syspath": 1,
+   "imports": 2
+  },
+  {
+   "module": "marking_cnn_v5",
+   "source": "dl_marking_v5_20261003/marking_cnn_v5.py",
+   "source_sha256": "eb0635d0c1c247a3e0fed5f6f096135bd5d1fc1bca7d826457bc5d10506003b0",
+   "vendored_sha256": "e908f81c8bbf5680de4f24502312ff8f7441e03fe6870273918c9275efa74739",
+   "here": 1,
+   "syspath": 0,
+   "imports": 1
+  },
+  {
+   "module": "gt_marking_v5",
+   "source": "dl_marking_v5_20261003/gt_marking_v5.py",
+   "source_sha256": "12c30d4f1c21c073e1eebcb47b20c8c8a30755ff9e56a05ed575e69f2adb2194",
+   "vendored_sha256": "894ca044e80ce3779ed68dd523cd373cc6fcce3e205b61a885484d8e992eb798",
+   "here": 0,
+   "syspath": 0,
+   "imports": 0
+  },
+  {
+   "module": "c10",
+   "source": "do_marking_v6_20261003/c10.py",
+   "source_sha256": "77aab5ddfe1f092a8753f8e678f5d64313694addfff517f6f3725789afdc9db4",
+   "vendored_sha256": "52592adaeab89392b60aa757cc3d8bcb8425b13f0304b4fc62b977055eee676f",
+   "here": 1,
+   "syspath": 1,
+   "imports": 2
+  },
+  {
+   "module": "c11",
+   "source": "do_marking_v6_20261003/c11.py",
+   "source_sha256": "de75d6740d8f8cf224828cbd3b6711e7c6be94e6130617f984b9c3bff9ec42dd",
+   "vendored_sha256": "34590cd92e3bcfa0b9e92078f15c32a0a2351c73b49368d9cf78b4b062bed9a3",
+   "here": 0,
+   "syspath": 0,
+   "imports": 2
+  },
+  {
+   "module": "c12",
+   "source": "do_marking_v6_20261003/c12.py",
+   "source_sha256": "6ebc7f3177619334d480df9cd42137ff4033d719d87f16d3c3d37a4655bf02f5",
+   "vendored_sha256": "eead611ab3b4007f26a1adc63f6579fe0de205a86361adb762672d79c6de4158",
+   "here": 0,
+   "syspath": 0,
+   "imports": 3
+  },
+  {
+   "module": "c13",
+   "source": "do_marking_v6_20261003/c13.py",
+   "source_sha256": "a67b2ee01e3b7db0bd15b43ce5082221b5fd2b5c2f776fd2e0f64b75665046b6",
+   "vendored_sha256": "43f9db0661a64184313e0a56aa6bb4008d7605a967d013bab3e80c4847ef08cb",
+   "here": 0,
+   "syspath": 0,
+   "imports": 2
+  },
+  {
+   "module": "bdd_stream",
+   "source": "dv_bdd_marking_20261003/bdd_stream.py",
+   "source_sha256": "0ca7447f9f8a34c6d23076e2101fb63232bdf37a7d3cebf7a1683f52da012f6a",
+   "vendored_sha256": "2fd412e18a9a6a2f7236737e0904dc9afb280406620e636436b99b2eae278385",
+   "here": 0,
+   "syspath": 0,
+   "imports": 0
+  },
+  {
+   "module": "bdd_marking",
+   "source": "dv_bdd_marking_20261003/bdd_marking.py",
+   "source_sha256": "9ff5d75563a46aac1abe0de887d17d629322ac8ea71c849bd92e8ec4660af891",
+   "vendored_sha256": "3af39166f3b0ec76e522a662c1839bb4e8ecdcd9b20c05acdc50fecb4a7c520c",
+   "here": 1,
+   "syspath": 2,
+   "imports": 3
+  },
+  {
+   "module": "c14",
+   "source": "dv_bdd_marking_20261003/c14.py",
+   "source_sha256": "90d005a74ac4c2e9f4e5d6bf97325fddc420002fea2d042fcf95d70d37024d6d",
+   "vendored_sha256": "973da4b46828b59ecc3c2ef388ba6d87f30c9d146c17938f082191080ae8b435",
+   "here": 1,
+   "syspath": 2,
+   "imports": 3
+  }
+ ]
+}

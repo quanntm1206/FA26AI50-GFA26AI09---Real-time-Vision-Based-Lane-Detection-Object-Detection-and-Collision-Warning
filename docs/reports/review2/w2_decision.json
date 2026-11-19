@@ -1,0 +1,1136 @@
+{
+ "note": "W2 and R5 decision, exactly as in docs/reports/review2/w2_w3_preregistration.md (rule, addenda 2026-10-30, 2026-10-31, 2026-11-02).\nW2: AP7(candidate) - AP7(D1) CI95 > 0 in both test folds, BDD7 >= 0.3747 on every run, KITTI no-harm, latency. Several accepted: highest fold-mean AP7.\nR5: AP5(R5) - AP5(D4-7c) > 0 on both folds and CI95 > 0 on at least one, motorcycle and rider AP drop <= 1 point on every fold, BDD 5-class mAP50\ndrop <= 1 point, KITTI no-harm. Sensitivity blocks never change a verdict. Run in the WSL venv after eval_w2.sh, w2_bdd5.py and box_for_ttc.py.\n  python w2_decide.py --kitti /mnt/d/FA26AI71_d4/w4/kitti_w2.json --bdd5 /mnt/d/FA26AI71_d4/w4/bdd5_val_v1.json --out /mnt/d/FA26AI71_d4/w2_decision.json",
+ "gt": "gt4w2",
+ "provisional": true,
+ "provisional_reason": "agent verdicts not yet checked by the blind human sample",
+ "folds": {
+  "A": {
+   "D1": {
+    "runs": [
+     "d1_rfs_testA_remapon",
+     "d1s29_testA_remapon",
+     "d1s43_testA_remapon"
+    ],
+    "ap7": [
+     0.4450084601660107,
+     0.43988403360422773,
+     0.4230571845559008
+    ],
+    "mean": 0.4359832261087131,
+    "std": 0.01148376460772115
+   },
+   "D4_7c": {
+    "runs": [
+     "d47c_Bs17_testA_remapon",
+     "d47c_Bs29_testA_remapon",
+     "d47c_Bs43_testA_remapon"
+    ],
+    "ap7": [
+     0.4835491028697323,
+     0.4750843479224041,
+     0.4694416591162907
+    ],
+    "mean": 0.4760250366361424,
+    "std": 0.007100610097466653
+   },
+   "R1": {
+    "runs": [
+     "w2r1_Bs17_testA_remapon",
+     "w2r1_Bs29_testA_remapon",
+     "w2r1_Bs43_testA_remapon"
+    ],
+    "ap7": [
+     0.4880375858812118,
+     0.49958209169849743,
+     0.49067055972222945
+    ],
+    "mean": 0.4927634124339796,
+    "std": 0.006050118015059309
+   },
+   "R3": {
+    "runs": [
+     "w2r3_Bs17_testA_remapon",
+     "w2r3_Bs29_testA_remapon",
+     "w2r3_Bs43_testA_remapon"
+    ],
+    "ap7": [
+     0.48682711670567064,
+     0.476324141713103,
+     0.47722918298975875
+    ],
+    "mean": 0.4801268138028441,
+    "std": 0.005820250782426104
+   },
+   "ap5": {
+    "D1": {
+     "runs": [
+      "d1_rfs_testA_remapon",
+      "d1s29_testA_remapon",
+      "d1s43_testA_remapon"
+     ],
+     "ap7": [
+      0.4604292584170581,
+      0.4531296815045281,
+      0.43506493930340295
+     ],
+     "mean": 0.4495412930749964,
+     "std": 0.013057356917298804
+    },
+    "D4_7c": {
+     "runs": [
+      "d47c_Bs17_testA_remapon",
+      "d47c_Bs29_testA_remapon",
+      "d47c_Bs43_testA_remapon"
+     ],
+     "ap7": [
+      0.49260815494658494,
+      0.4834024447381733,
+      0.4792993131440147
+     ],
+     "mean": 0.48510330427625764,
+     "std": 0.006815497774020597
+    },
+    "R1": {
+     "runs": [
+      "w2r1_Bs17_testA_remapon",
+      "w2r1_Bs29_testA_remapon",
+      "w2r1_Bs43_testA_remapon"
+     ],
+     "ap7": [
+      0.4966784880335984,
+      0.5076749244569659,
+      0.49905694432513314
+     ],
+     "mean": 0.5011367856052324,
+     "std": 0.005785733170143188
+    },
+    "R3": {
+     "runs": [
+      "w2r3_Bs17_testA_remapon",
+      "w2r3_Bs29_testA_remapon",
+      "w2r3_Bs43_testA_remapon"
+     ],
+     "ap7": [
+      0.4955451999127354,
+      0.48527112024569086,
+      0.4854882320461121
+     ],
+     "mean": 0.48876818406817946,
+     "std": 0.005870071737337819
+    },
+    "R5": {
+     "runs": [
+      "w2r5_Bs17_testA_remapon",
+      "w2r5_Bs29_testA_remapon",
+      "w2r5_Bs43_testA_remapon"
+     ],
+     "ap7": [
+      0.48536854941924706,
+      0.49130256853817084,
+      0.4939805021197809
+     ],
+     "mean": 0.4902172066923996,
+     "std": 0.004407373376655301
+    }
+   },
+   "per_class": {
+    "D1": {
+     "bicycle": 0.024691358024691357,
+     "bus": 0.12879336880746656,
+     "car": 0.5484563903172166,
+     "motorcycle": 0.2881650176351007,
+     "pedestrian": 0.12001601005369787,
+     "rider": 0.3448785544212541,
+     "traffic light": 0.38210470085470083,
+     "traffic sign": 0.7105172013168883,
+     "truck": 0.5138680476974996
+    },
+    "D4_7c": {
+     "bicycle": 0.0,
+     "bus": 0.08082516898306372,
+     "car": 0.5068936717040163,
+     "motorcycle": 0.4012833068149604,
+     "pedestrian": 0.12764531470866014,
+     "rider": 0.5161088431732984,
+     "traffic light": 0.0,
+     "traffic sign": 0.0,
+     "truck": 0.5702223508265613
+    },
+    "R1": {
+     "bicycle": 0.0,
+     "bus": 0.10269129911169793,
+     "car": 0.5274129010347139,
+     "motorcycle": 0.40498035044055614,
+     "pedestrian": 0.1551542313221415,
+     "rider": 0.5204331795428394,
+     "traffic light": 0.0,
+     "traffic sign": 0.0,
+     "truck": 0.6166587390054621
+    },
+    "R3": {
+     "bicycle": 0.0,
+     "bus": 0.08236381673881674,
+     "car": 0.5073326103089862,
+     "motorcycle": 0.4168978509025343,
+     "pedestrian": 0.14930202369286188,
+     "rider": 0.5275218800438825,
+     "traffic light": 0.0,
+     "traffic sign": 0.0,
+     "truck": 0.5537479023285705
+    },
+    "R5": {
+     "bicycle": 0.0,
+     "bus": 0.11576109076109076,
+     "car": 0.5125832199103202,
+     "motorcycle": 0.3900650764302916,
+     "pedestrian": 0.0,
+     "rider": 0.5357029435785499,
+     "traffic light": 0.0,
+     "traffic sign": 0.0,
+     "truck": 0.5782861631987597
+    }
+   },
+   "unjudged_boxes": {
+    "R1": 24,
+    "R3": 8,
+    "R5": 13
+   },
+   "R1_minus_D1": {
+    "mean": 0.056780186325266435,
+    "ci95": [
+     0.022747896994531107,
+     0.1035675478745745
+    ],
+    "ci_above_zero": true,
+    "n_frames": 298
+   },
+   "R1_minus_D4_7c": {
+    "mean": 0.016738375797837213,
+    "ci95": [
+     0.007477963975245509,
+     0.0374653602313246
+    ],
+    "ci_above_zero": true,
+    "n_frames": 298
+   },
+   "R1_loso": {
+    "full": 0.05678018632526649,
+    "clusters": 11,
+    "min": 0.04135980716533505,
+    "max": 0.06536719242998135,
+    "sign_flips": []
+   },
+   "R3_minus_D1": {
+    "mean": 0.044143587694131015,
+    "ci95": [
+     -0.0012593678835279285,
+     0.09469916671609661
+    ],
+    "ci_above_zero": false,
+    "n_frames": 298
+   },
+   "R3_minus_D4_7c": {
+    "mean": 0.004101777166701792,
+    "ci95": [
+     -0.005558044499834905,
+     0.015780817666434965
+    ],
+    "ci_above_zero": false,
+    "n_frames": 298
+   },
+   "R3_loso": {
+    "full": 0.044143587694131015,
+    "clusters": 11,
+    "min": 0.02776109538218202,
+    "max": 0.05380506757431913,
+    "sign_flips": []
+   },
+   "R5_minus_D4_7c_ap5": {
+    "mean": 0.005113902416141958,
+    "ci95": [
+     -0.0038087900562262605,
+     0.022749281198502884
+    ],
+    "ci_above_zero": false,
+    "n_frames": 298
+   },
+   "R5_minus_D1_ap5": {
+    "mean": 0.04067591361740319,
+    "ci95": [
+     0.007843394227073874,
+     0.08727916801998722
+    ],
+    "ci_above_zero": true,
+    "n_frames": 298
+   },
+   "R5_loso": {
+    "full": 0.005113902416141958,
+    "clusters": 11,
+    "min": 0.0029603653098133065,
+    "max": 0.01180781958529975,
+    "sign_flips": []
+   }
+  },
+  "B": {
+   "D1": {
+    "runs": [
+     "d1_rfs_testB_remapon",
+     "d1s29_testB_remapon",
+     "d1s43_testB_remapon"
+    ],
+    "ap7": [
+     0.41911941667273767,
+     0.4226757921268031,
+     0.4222351973436963
+    ],
+    "mean": 0.42134346871441236,
+    "std": 0.00193864296707343
+   },
+   "D4_7c": {
+    "runs": [
+     "d47c_As17_testB_remapon",
+     "d47c_As29_testB_remapon",
+     "d47c_As43_testB_remapon"
+    ],
+    "ap7": [
+     0.47378415119609396,
+     0.48053830025073585,
+     0.465532753204096
+    ],
+    "mean": 0.47328506821697525,
+    "std": 0.007515212798535055
+   },
+   "R1": {
+    "runs": [
+     "w2r1_As17_testB_remapon",
+     "w2r1_As29_testB_remapon",
+     "w2r1_As43_testB_remapon"
+    ],
+    "ap7": [
+     0.4749309292056024,
+     0.4837223424625496,
+     0.4810846997327812
+    ],
+    "mean": 0.4799126571336444,
+    "std": 0.0045113744750630074
+   },
+   "R3": {
+    "runs": [
+     "w2r3_As17_testB_remapon",
+     "w2r3_As29_testB_remapon",
+     "w2r3_As43_testB_remapon"
+    ],
+    "ap7": [
+     0.46776330705329905,
+     0.4809370986138935,
+     0.4748226499269698
+    ],
+    "mean": 0.47450768519805414,
+    "std": 0.006592541096257428
+   },
+   "ap5": {
+    "D1": {
+     "runs": [
+      "d1_rfs_testB_remapon",
+      "d1s29_testB_remapon",
+      "d1s43_testB_remapon"
+     ],
+     "ap7": [
+      0.4359179625143489,
+      0.4384610073587303,
+      0.43857138638814125
+     ],
+     "mean": 0.43765011875374016,
+     "std": 0.001501106195703674
+    },
+    "D4_7c": {
+     "runs": [
+      "d47c_As17_testB_remapon",
+      "d47c_As29_testB_remapon",
+      "d47c_As43_testB_remapon"
+     ],
+     "ap7": [
+      0.48749093181126557,
+      0.49425942866682643,
+      0.47795179645174973
+     ],
+     "mean": 0.48656738564328056,
+     "std": 0.00819294942367226
+    },
+    "R1": {
+     "runs": [
+      "w2r1_As17_testB_remapon",
+      "w2r1_As29_testB_remapon",
+      "w2r1_As43_testB_remapon"
+     ],
+     "ap7": [
+      0.48732217626074514,
+      0.49693084656911546,
+      0.4929332957397184
+     ],
+     "mean": 0.492395439523193,
+     "std": 0.00482686267216922
+    },
+    "R3": {
+     "runs": [
+      "w2r3_As17_testB_remapon",
+      "w2r3_As29_testB_remapon",
+      "w2r3_As43_testB_remapon"
+     ],
+     "ap7": [
+      0.48162196729877305,
+      0.49477134372629,
+      0.4885237118040216
+     ],
+     "mean": 0.48830567427636157,
+     "std": 0.006577399210990293
+    },
+    "R5": {
+     "runs": [
+      "w2r5_As17_testB_remapon",
+      "w2r5_As29_testB_remapon",
+      "w2r5_As43_testB_remapon"
+     ],
+     "ap7": [
+      0.47763991769013464,
+      0.4869286951879828,
+      0.48266167369843765
+     ],
+     "mean": 0.4824100955255184,
+     "std": 0.004649496266688437
+    }
+   },
+   "per_class": {
+    "D1": {
+     "bicycle": 0.00855379188712522,
+     "bus": 0.05698949109656184,
+     "car": 0.5934637676455019,
+     "motorcycle": 0.3325346823078809,
+     "pedestrian": 0.13645934657218092,
+     "rider": 0.32735843049862656,
+     "traffic light": 0.4221646809044027,
+     "traffic sign": 0.6689766456155685,
+     "truck": 0.4269753582416515
+    },
+    "D4_7c": {
+     "bicycle": 0.0,
+     "bus": 0.05746031746031746,
+     "car": 0.5474235006624149,
+     "motorcycle": 0.43852911788412074,
+     "pedestrian": 0.17951474123724556,
+     "rider": 0.4640813199332239,
+     "traffic light": 0.0,
+     "traffic sign": 0.0,
+     "truck": 0.4597758465721449
+    },
+    "R1": {
+     "bicycle": 0.0,
+     "bus": 0.02142857142857143,
+     "car": 0.5594218348690089,
+     "motorcycle": 0.4441395707153921,
+     "pedestrian": 0.1953816047566091,
+     "rider": 0.46054877252233967,
+     "traffic light": 0.0,
+     "traffic sign": 0.0,
+     "truck": 0.4767973068211613
+    },
+    "R3": {
+     "bicycle": 0.0,
+     "bus": 0.05240362811791383,
+     "car": 0.5503020091564328,
+     "motorcycle": 0.43306754060107633,
+     "pedestrian": 0.15707982975776824,
+     "rider": 0.4740115882373883,
+     "traffic light": 0.0,
+     "traffic sign": 0.0,
+     "truck": 0.44471369309867476
+    },
+    "R5": {
+     "bicycle": 0.0,
+     "bus": 0.03488095238095238,
+     "car": 0.5513957303832874,
+     "motorcycle": 0.44025969010862703,
+     "pedestrian": 0.0,
+     "rider": 0.44525163703441795,
+     "traffic light": 0.0,
+     "traffic sign": 0.0,
+     "truck": 0.43965000478587857
+    }
+   },
+   "unjudged_boxes": {
+    "R1": 24,
+    "R3": 18,
+    "R5": 19
+   },
+   "R1_minus_D1": {
+    "mean": 0.05856918841923192,
+    "ci95": [
+     0.04095921986416918,
+     0.09349945533634042
+    ],
+    "ci_above_zero": true,
+    "n_frames": 299
+   },
+   "R1_minus_D4_7c": {
+    "mean": 0.006627588916669036,
+    "ci95": [
+     -0.003181149330616534,
+     0.030076551207646834
+    ],
+    "ci_above_zero": false,
+    "n_frames": 299
+   },
+   "R1_loso": {
+    "full": 0.05856918841923203,
+    "clusters": 12,
+    "min": 0.05238426071335206,
+    "max": 0.0719378179685553,
+    "sign_flips": []
+   },
+   "R3_minus_D1": {
+    "mean": 0.053164216483641724,
+    "ci95": [
+     0.02875769976426856,
+     0.07192342288527366
+    ],
+    "ci_above_zero": true,
+    "n_frames": 299
+   },
+   "R3_minus_D4_7c": {
+    "mean": 0.001222616981078839,
+    "ci95": [
+     -0.0076984393492812025,
+     0.007327976351229445
+    ],
+    "ci_above_zero": false,
+    "n_frames": 299
+   },
+   "R3_loso": {
+    "full": 0.05316421648364178,
+    "clusters": 12,
+    "min": 0.04775455319336541,
+    "max": 0.05826824877761533,
+    "sign_flips": []
+   },
+   "R5_minus_D4_7c_ap5": {
+    "mean": -0.004157290117762169,
+    "ci95": [
+     -0.009204515697769897,
+     0.009263156824866822
+    ],
+    "ci_above_zero": false,
+    "n_frames": 299
+   },
+   "R5_minus_D1_ap5": {
+    "mean": 0.04475997677177829,
+    "ci95": [
+     0.02997104666038449,
+     0.060543120718554035
+    ],
+    "ci_above_zero": true,
+    "n_frames": 299
+   },
+   "R5_loso": {
+    "full": -0.004157290117762169,
+    "clusters": 12,
+    "min": -0.006593090301731386,
+    "max": -0.0006065772079330012,
+    "sign_flips": []
+   }
+  }
+ },
+ "w2": {
+  "candidates": {
+   "R1": {
+    "ci_above_zero_both_folds": true,
+    "bdd7": {
+     "runs": {
+      "w2_r1_foldA_s17": 0.391715982612907,
+      "w2_r1_foldA_s29": 0.3941683926431767,
+      "w2_r1_foldA_s43": 0.39382760625938673,
+      "w2_r1_foldB_s17": 0.39453613914159563,
+      "w2_r1_foldB_s29": 0.3938751233879734,
+      "w2_r1_foldB_s43": 0.3953504428756821
+     },
+     "pass": true
+    },
+    "kitti": {
+     "folds": {
+      "A": {
+       "ttc_mae": {
+        "mean": -0.09738525581505841,
+        "ci95": [
+         -0.14183967297404046,
+         -0.07139278213670198
+        ]
+       },
+       "first_seen": {
+        "mean": 0.16202250000000618,
+        "ci95": [
+         -0.5265611874999975,
+         0.4492789999999971
+        ]
+       },
+       "pass": true
+      },
+      "B": {
+       "ttc_mae": {
+        "mean": -0.10020905184219653,
+        "ci95": [
+         -0.149947899228039,
+         -0.06830657853073607
+        ]
+       },
+       "first_seen": {
+        "mean": 0.014597500000000707,
+        "ci95": [
+         -0.5047920000000019,
+         0.5003290000000007
+        ]
+       },
+       "pass": true
+      }
+     },
+     "pass": true
+    },
+    "latency": {
+     "total_p95_ms": 7.56,
+     "limit_ms": 8.48,
+     "pass": true
+    },
+    "accepted": true,
+    "fold_mean_ap7": 0.486338034783812
+   },
+   "R3": {
+    "ci_above_zero_both_folds": false,
+    "bdd7": {
+     "runs": {
+      "w2_r3_foldA_s17": 0.3816702651938123,
+      "w2_r3_foldA_s29": 0.3812273126852693,
+      "w2_r3_foldA_s43": 0.3795206792366648,
+      "w2_r3_foldB_s17": 0.3815640867318247,
+      "w2_r3_foldB_s29": 0.3825786861697295,
+      "w2_r3_foldB_s43": 0.3809660861861104
+     },
+     "pass": true
+    },
+    "kitti": {
+     "folds": {
+      "A": {
+       "ttc_mae": {
+        "mean": -0.048000920844865846,
+        "ci95": [
+         -0.08655702790825476,
+         -0.012114463657977474
+        ]
+       },
+       "first_seen": {
+        "mean": 0.0,
+        "ci95": [
+         -0.5083860499999936,
+         0.34860653750000314
+        ]
+       },
+       "pass": true
+      },
+      "B": {
+       "ttc_mae": {
+        "mean": -0.03522136159674105,
+        "ci95": [
+         -0.08375890037948704,
+         -0.0009482537339645474
+        ]
+       },
+       "first_seen": {
+        "mean": 0.0,
+        "ci95": [
+         -0.3518399999999957,
+         0.5417273124999993
+        ]
+       },
+       "pass": true
+      }
+     },
+     "pass": true
+    },
+    "latency": {
+     "note": "same architecture and imgsz as D1",
+     "pass": true
+    },
+    "accepted": false,
+    "fold_mean_ap7": 0.4773172495004491
+   }
+  },
+  "winner": "R1"
+ },
+ "r5_verdict": {
+  "verdict": "NO-WIN",
+  "rules": {
+   "ap5_positive_both_folds": false,
+   "ci_above_zero_one_fold": false,
+   "motorcycle_rider_drop_le_1pt": false,
+   "bdd5_drop_le_1pt": true,
+   "kitti_no_harm": true
+  },
+  "ap5_diff": {
+   "A": {
+    "mean": 0.005113902416141958,
+    "ci95": [
+     -0.0038087900562262605,
+     0.022749281198502884
+    ],
+    "ci_above_zero": false,
+    "n_frames": 298
+   },
+   "B": {
+    "mean": -0.004157290117762169,
+    "ci95": [
+     -0.009204515697769897,
+     0.009263156824866822
+    ],
+    "ci_above_zero": false,
+    "n_frames": 299
+   }
+  },
+  "class_drops": {
+   "A": {
+    "motorcycle": 0.011218230384668793,
+    "rider": -0.019594100405251447
+   },
+   "B": {
+    "motorcycle": -0.0017305722245062882,
+    "rider": 0.018829682898805933
+   }
+  },
+  "bdd5_drop_by_train_fold": {
+   "A": 0.0034090912097318737,
+   "B": 0.0010456492680772644
+  },
+  "kitti": {
+   "folds": {
+    "A": {
+     "ttc_mae": {
+      "mean": -0.03535887855730169,
+      "ci95": [
+       -0.07917881356616388,
+       -0.007758101661389033
+      ]
+     },
+     "first_seen": {
+      "mean": 0.0,
+      "ci95": [
+       -0.636454999999998,
+       0.0720929999999953
+      ]
+     },
+     "pass": true
+    },
+    "B": {
+     "ttc_mae": {
+      "mean": -0.033706209822181754,
+      "ci95": [
+       -0.08879282839134266,
+       0.022797544208559773
+      ]
+     },
+     "first_seen": {
+      "mean": 0.0,
+      "ci95": [
+       -0.5278039999999962,
+       0.5204034874999991
+      ]
+     },
+     "pass": true
+    }
+   },
+   "pass": true
+  },
+  "provisional": true
+ },
+ "r5_runtime_eligible": {
+  "ci_above_zero_vs_D1_both_folds": true,
+  "needs_user_decision": true
+ },
+ "r5_safety_cost": {
+  "note": "R5 safety cost (w2_w3_preregistration.md, addenda 2026-10-31 and 2026-11-02): how many A73 pedestrian and bicycle truths R5 still boxes\nunder any class, at IoU >= 0.5 and conf >= 0.25, the class of those boxes, and the boxes its pedestrian and bicycle head channels still emit.\nTruth boxes are the true positives of all models, from the remap-off scores, so a truth no model found has no box: `coverage` reports that,\nand `share_of_all_truths` counts such truths as missed. Run in the WSL venv.\n  python r5_cost.py --gt gt4w2 --out /mnt/d/FA26AI71_d4/d5/r5_cost_v1.json",
+  "gt": "gt4w2",
+  "folds": {
+   "A": {
+    "n_truth": {
+     "pedestrian": 54,
+     "bicycle": 9
+    },
+    "pooled_truth_boxes": {
+     "bicycle": 8,
+     "pedestrian": 38
+    },
+    "coverage": {
+     "pedestrian": 0.7037037037037037,
+     "bicycle": 0.8888888888888888
+    },
+    "seeds": {
+     "w2r5_Bs17": {
+      "boxed": {
+       "bicycle": 7,
+       "pedestrian": 11
+      },
+      "share_of_all_truths": {
+       "pedestrian": 0.2037037037037037,
+       "bicycle": 0.7777777777777778
+      },
+      "as_class": {
+       "bicycle->motorcycle": 6,
+       "pedestrian->car": 1,
+       "pedestrian->rider": 10,
+       "bicycle->rider": 1
+      },
+      "residual_boxes_conf25": {}
+     },
+     "w2r5_Bs29": {
+      "boxed": {
+       "bicycle": 8,
+       "pedestrian": 8
+      },
+      "share_of_all_truths": {
+       "pedestrian": 0.14814814814814814,
+       "bicycle": 0.8888888888888888
+      },
+      "as_class": {
+       "bicycle->motorcycle": 7,
+       "pedestrian->car": 1,
+       "pedestrian->rider": 7,
+       "bicycle->rider": 1
+      },
+      "residual_boxes_conf25": {}
+     },
+     "w2r5_Bs43": {
+      "boxed": {
+       "bicycle": 8,
+       "pedestrian": 10
+      },
+      "share_of_all_truths": {
+       "pedestrian": 0.18518518518518517,
+       "bicycle": 0.8888888888888888
+      },
+      "as_class": {
+       "bicycle->motorcycle": 7,
+       "pedestrian->car": 2,
+       "pedestrian->rider": 8,
+       "bicycle->rider": 1
+      },
+      "residual_boxes_conf25": {}
+     }
+    }
+   },
+   "B": {
+    "n_truth": {
+     "pedestrian": 101,
+     "bicycle": 42
+    },
+    "pooled_truth_boxes": {
+     "bicycle": 32,
+     "pedestrian": 91
+    },
+    "coverage": {
+     "pedestrian": 0.900990099009901,
+     "bicycle": 0.7619047619047619
+    },
+    "seeds": {
+     "w2r5_As17": {
+      "boxed": {
+       "bicycle": 25,
+       "pedestrian": 26
+      },
+      "share_of_all_truths": {
+       "pedestrian": 0.25742574257425743,
+       "bicycle": 0.5952380952380952
+      },
+      "as_class": {
+       "bicycle->motorcycle": 23,
+       "pedestrian->rider": 19,
+       "pedestrian->car": 3,
+       "pedestrian->truck": 1,
+       "pedestrian->motorcycle": 3,
+       "bicycle->rider": 2
+      },
+      "residual_boxes_conf25": {}
+     },
+     "w2r5_As29": {
+      "boxed": {
+       "bicycle": 26,
+       "pedestrian": 27
+      },
+      "share_of_all_truths": {
+       "pedestrian": 0.26732673267326734,
+       "bicycle": 0.6190476190476191
+      },
+      "as_class": {
+       "bicycle->motorcycle": 22,
+       "pedestrian->rider": 18,
+       "pedestrian->car": 5,
+       "pedestrian->motorcycle": 3,
+       "bicycle->rider": 4,
+       "pedestrian->truck": 1
+      },
+      "residual_boxes_conf25": {}
+     },
+     "w2r5_As43": {
+      "boxed": {
+       "bicycle": 25,
+       "pedestrian": 25
+      },
+      "share_of_all_truths": {
+       "pedestrian": 0.24752475247524752,
+       "bicycle": 0.5952380952380952
+      },
+      "as_class": {
+       "bicycle->motorcycle": 22,
+       "pedestrian->rider": 19,
+       "pedestrian->truck": 1,
+       "pedestrian->motorcycle": 3,
+       "bicycle->rider": 3,
+       "pedestrian->car": 2
+      },
+      "residual_boxes_conf25": {}
+     }
+    }
+   }
+  }
+ },
+ "sensitivity": {
+  "gt4w2s": {
+   "A": {
+    "R1_minus_D1_ap7": {
+     "mean": 0.05813120936966798,
+     "ci95": [
+      0.016173717017160312,
+      0.11796640216326858
+     ],
+     "ci_above_zero": true,
+     "n_frames": 298
+    },
+    "R3_minus_D1_ap7": {
+     "mean": 0.052230894852097975,
+     "ci95": [
+      -0.002284857981878135,
+      0.11742872368139957
+     ],
+     "ci_above_zero": false,
+     "n_frames": 298
+    },
+    "R5_minus_D4_7c_ap5": {
+     "mean": 0.0035431760547957047,
+     "ci95": [
+      -0.005823586131008238,
+      0.02523134318264513
+     ],
+     "ci_above_zero": false,
+     "n_frames": 298
+    },
+    "R5_minus_D1_ap5": {
+     "mean": 0.046155568386317625,
+     "ci95": [
+      0.00793992279821382,
+      0.10316438547260603
+     ],
+     "ci_above_zero": true,
+     "n_frames": 298
+    }
+   },
+   "B": {
+    "R1_minus_D1_ap7": {
+     "mean": 0.05973768098455112,
+     "ci95": [
+      0.038634204915666596,
+      0.09775686995573468
+     ],
+     "ci_above_zero": true,
+     "n_frames": 299
+    },
+    "R3_minus_D1_ap7": {
+     "mean": 0.06589124351955167,
+     "ci95": [
+      0.03185164941876924,
+      0.08885822682705477
+     ],
+     "ci_above_zero": true,
+     "n_frames": 299
+    },
+    "R5_minus_D4_7c_ap5": {
+     "mean": -0.00495040680308545,
+     "ci95": [
+      -0.012029399939427,
+      0.010244620478764262
+     ],
+     "ci_above_zero": false,
+     "n_frames": 299
+    },
+    "R5_minus_D1_ap5": {
+     "mean": 0.05573402148905937,
+     "ci95": [
+      0.0361790166723094,
+      0.07447575841835215
+     ],
+     "ci_above_zero": true,
+     "n_frames": 299
+    }
+   }
+  },
+  "gt3c": {
+   "A": {
+    "R1_minus_D1_ap7": {
+     "mean": 0.04495264124654186,
+     "ci95": [
+      0.004153561010013007,
+      0.10890153869114924
+     ],
+     "ci_above_zero": true,
+     "n_frames": 298
+    },
+    "R3_minus_D1_ap7": {
+     "mean": 0.04323903642854021,
+     "ci95": [
+      -0.012028222301335437,
+      0.11822747736798428
+     ],
+     "ci_above_zero": false,
+     "n_frames": 298
+    },
+    "R5_minus_D4_7c_ap5": {
+     "mean": 0.0058830307974026,
+     "ci95": [
+      -0.005633264161553475,
+      0.02681341834936055
+     ],
+     "ci_above_zero": false,
+     "n_frames": 298
+    },
+    "R5_minus_D1_ap5": {
+     "mean": 0.039220095896231766,
+     "ci95": [
+      -0.0015837960179617635,
+      0.10337131312767234
+     ],
+     "ci_above_zero": false,
+     "n_frames": 298
+    }
+   },
+   "B": {
+    "R1_minus_D1_ap7": {
+     "mean": 0.047395403790701285,
+     "ci95": [
+      0.024987312643791317,
+      0.09107484884385272
+     ],
+     "ci_above_zero": true,
+     "n_frames": 299
+    },
+    "R3_minus_D1_ap7": {
+     "mean": 0.06048209516720693,
+     "ci95": [
+      0.023982872196974935,
+      0.08916161907334604
+     ],
+     "ci_above_zero": true,
+     "n_frames": 299
+    },
+    "R5_minus_D4_7c_ap5": {
+     "mean": -0.006532316064939758,
+     "ci95": [
+      -0.013074240306466325,
+      0.008307995055628141
+     ],
+     "ci_above_zero": false,
+     "n_frames": 299
+    },
+    "R5_minus_D1_ap5": {
+     "mean": 0.05145173676766124,
+     "ci95": [
+      0.03155220842295059,
+      0.07371619035038393
+     ],
+     "ci_above_zero": true,
+     "n_frames": 299
+    }
+   }
+  },
+  "min_conf_0.15": {
+   "A": {
+    "R1_minus_D1_ap7": {
+     "mean": 0.012886494617527333,
+     "ci95": [
+      -0.02987859940229288,
+      0.07576121144645198
+     ],
+     "ci_above_zero": false,
+     "n_frames": 298
+    },
+    "R3_minus_D1_ap7": {
+     "mean": 0.012035528264305428,
+     "ci95": [
+      -0.038921776772502345,
+      0.07240761191974616
+     ],
+     "ci_above_zero": false,
+     "n_frames": 298
+    },
+    "R5_minus_D4_7c_ap5": {
+     "mean": 0.0084530408431015,
+     "ci95": [
+      -0.0019872276011504513,
+      0.029494437200306863
+     ],
+     "ci_above_zero": false,
+     "n_frames": 298
+    },
+    "R5_minus_D1_ap5": {
+     "mean": 0.006677402683752831,
+     "ci95": [
+      -0.033939191623531664,
+      0.06560028090783444
+     ],
+     "ci_above_zero": false,
+     "n_frames": 298
+    }
+   },
+   "B": {
+    "R1_minus_D1_ap7": {
+     "mean": 0.015649434222126835,
+     "ci95": [
+      -0.00928808394544861,
+      0.06607697867991773
+     ],
+     "ci_above_zero": false,
+     "n_frames": 299
+    },
+    "R3_minus_D1_ap7": {
+     "mean": 0.025998227741083957,
+     "ci95": [
+      -0.006593974341008139,
+      0.05470828745729174
+     ],
+     "ci_above_zero": false,
+     "n_frames": 299
+    },
+    "R5_minus_D4_7c_ap5": {
+     "mean": -0.00423481258524383,
+     "ci95": [
+      -0.008392332955348452,
+      0.006265040444655953
+     ],
+     "ci_above_zero": false,
+     "n_frames": 299
+    },
+    "R5_minus_D1_ap5": {
+     "mean": 0.009166830773652768,
+     "ci95": [
+      -0.017270212144237837,
+      0.03315675379482593
+     ],
+     "ci_above_zero": false,
+     "n_frames": 299
+    }
+   }
+  }
+ }
+}

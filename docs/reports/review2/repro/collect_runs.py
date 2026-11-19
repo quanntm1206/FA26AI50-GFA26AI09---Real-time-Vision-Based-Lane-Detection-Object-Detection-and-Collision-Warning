@@ -1,0 +1,89 @@
+"""Review 2 (object): copy the config + log of every training run in the report into this repo and build a manifest.
+Per run: args.yaml (Ultralytics config incl. seed), results.csv (per-epoch loss/metrics), result json (final metrics,
+best.pt sha256, environment), data.yaml when present. Weights are NOT copied (best.pt sha256 identifies them).
+Usage: python collect_runs.py   (reads D:/FA26AI71_d4 and E:/FA26AI71_Quan/transfer/results_all; writes run_configs/ + run_manifest.json + RUNS.md)"""
+import csv
+import json
+import re
+import shutil
+from pathlib import Path
+
+import yaml
+
+HERE = Path(__file__).resolve().parent
+D = Path(r"D:\FA26AI71_d4")
+Q = Path(r"E:\FA26AI71_Quan\transfer\results_all")
+# (group, run, run dir or None, result json)
+RUNS = [("baseline1_yolov10n", f"yolov10n_seed{s}",
+         D / f"results_seeds/yolov10n_c3_rtx4060/yolov10n_seed{s}" if s != 17 else None,
+         D / f"results_seeds/yolov10n_c3_rtx4060/result_yolov10n_seed{s}.json") for s in (17, 29, 43)]
+RUNS += [("baseline2_yolov8s", "yolov8s_seed17", None, Q / "result_yolov8s_seed17.json")]
+RUNS += [("baseline2_yolov8s", f"yolov8s_seed{s}", D / f"results_seeds/runs/yolov8s_seed{s}",
+          D / f"results_seeds/result_yolov8s_seed{s}.json") for s in (29, 43)]
+RF = Path(r"\\wsl.localhost\Ubuntu-E\home\admin_mugen\adas_object_work\results_finetune")   # D1 seed 17 (WSL)
+RUNS += [("d1_rfs960", "d1_rfs_s17", RF / "yolov8s_ft960rfs_seed17", RF / "result_yolov8s_ft960rfs_seed17.json")]
+RUNS += [("d1_rfs960", f"d1_rfs_s{s}", D / f"runs_d1seeds/d1_rfs_s{s}", D / f"runs_d1seeds/result_d1_rfs_s{s}.json")
+         for s in (29, 43)]
+for group, sub in (("d4_foldA", "runs_foldA"), ("d4c_control_foldA", "runs_d4c"), ("d41_foldA", "runs_foldA_d41"),
+                   ("d4h_honly_foldA", "runs_foldA_d4h"), ("d4_foldB", "runs_foldB_friend")):
+    for r in sorted((D / sub).iterdir()):
+        if r.is_dir() and (r / "result.json").exists():
+            RUNS.append((group, r.name, r, r / "result.json"))
+
+
+def best_epoch(csv_path):
+    rows = list(csv.DictReader(open(csv_path, encoding="utf-8")))
+    get = lambda r, k: float(next(v for kk, v in r.items() if kk.strip() == k))
+    fit = [0.1 * get(r, "metrics/mAP50(B)") + 0.9 * get(r, "metrics/mAP50-95(B)") for r in rows]
+    i = max(range(len(fit)), key=fit.__getitem__)
+    return len(rows), int(rows[i]["epoch"].strip()), get(rows[i], "metrics/mAP50-95(B)")
+
+
+manifest = []
+for group, name, rdir, rjson in RUNS:
+    out = HERE / "run_configs" / group / name
+    out.mkdir(parents=True, exist_ok=True)
+    res = json.loads(rjson.read_text(encoding="utf-8"))
+    shutil.copy2(rjson, out / "result.json")
+    m: dict[str, object] = {"group": group, "run": name, "result_src": rjson.as_posix()}
+    if rdir is not None:
+        for f in ("args.yaml", "results.csv", "data.yaml"):
+            if (rdir / f).exists():
+                shutil.copy2(rdir / f, out / f)
+    if (out / "args.yaml").exists():
+        a = yaml.safe_load((out / "args.yaml").read_text(encoding="utf-8"))
+        m.update({k: a.get(k) for k in ("model", "seed", "epochs", "patience", "imgsz", "batch", "optimizer", "lr0",
+                                        "lrf", "momentum", "weight_decay", "warmup_epochs", "deterministic")})
+    else:
+        m["seed"] = res.get("seed") or int(re.search(r"(?:seed|_s)(\d+)", name).group(1))
+        m["config"] = ("D4 job on the friend's machine: Phân chia/Integration_Triet_Khang/docker/d4-train/jobs.json "
+                       "+ machine/exp/train_d4.py (results.csv not returned)" if group == "d4_foldB" else
+                       "protocol run: Phân chia/Integration_Triet_Khang/protocol/train_protocol_v1.json")
+    if (out / "results.csv").exists():
+        m["epochs_run"], m["best_epoch"], m["best_epoch_mAP50_95"] = best_epoch(out / "results.csv")
+    mv = res.get("metrics_val") or res.get("bdd_val_960") or res
+    m["bdd_val_mAP50_95"] = mv.get("mAP50_95")
+    if name == "d1_rfs_s17":   # its result json carries a value copied from another checkpoint (report 2.3)
+        fix = D / "eval_d4/d1_bdd_val_same_settings.json"
+        shutil.copy2(fix, out / fix.name)
+        m["result_json_mAP50_95_wrong"] = m["bdd_val_mAP50_95"]
+        m["bdd_val_mAP50_95"] = json.loads(fix.read_text(encoding="utf-8"))["mAP50_95"]
+        m["bdd_val_source"] = fix.name + " (best.pt re-measured @960, same settings as D4)"
+    m["best_pt_sha256"] = (res.get("best_pt") or {}).get("sha256")
+    m["gpu"] = res.get("gpu") or (res.get("environment") or {}).get("gpu")
+    manifest.append(m)
+
+(HERE / "run_manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False), encoding="utf-8")
+cols = ["group", "run", "seed", "epochs", "epochs_run", "best_epoch", "imgsz", "batch", "optimizer", "lr0",
+        "bdd_val_mAP50_95", "gpu"]
+fmt = lambda v: f"{v:.4f}" if isinstance(v, float) and v < 1 else ("" if v is None else str(v))
+lines = ["# Training runs in the Review 2 object report (generated by collect_runs.py)", "",
+         "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
+lines += ["| " + " | ".join(fmt(m.get(c)) for c in cols) + " |" for m in manifest]
+lines += ["", "Runs without args.yaml are protocol runs: config = `train_protocol_v1.json` (seed in the result json). "
+          "best.pt sha256 of every run is in `run_manifest.json`.",
+          "d1_rfs_s17: result json says 0.2999 (copied from another checkpoint); the value above is the re-measure "
+          "in `run_configs/d1_rfs960/d1_rfs_s17/d1_bdd_val_same_settings.json`. Every D4 run's parent sha256 = this best.pt.",
+          "Fold-B D4 runs were trained on the friend's machine; only result.json came back (no args.yaml/results.csv)."]
+(HERE / "RUNS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+print(f"{len(manifest)} runs ->", HERE / "run_configs")

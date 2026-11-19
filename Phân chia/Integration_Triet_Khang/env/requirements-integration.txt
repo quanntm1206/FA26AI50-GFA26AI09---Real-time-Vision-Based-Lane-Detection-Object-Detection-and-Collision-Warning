@@ -1,0 +1,18 @@
+# Shared environment for Triết (detection/segmentation/tracking) and Khang (depth/fusion). Python 3.11.
+# Step 1 - PyTorch CUDA 12.8 (same build used by every measured run in this project):
+#   pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+# Step 2 - this file:
+#   pip install -r requirements-integration.txt
+# Pins copied from object_rv2/common/requirements.txt (sha 23804f22...) and Phân chia/Khang/envs/depth.yml; do not loosen them.
+ultralytics==8.4.171
+onnx>=1.16
+onnxruntime-gpu[cuda,cudnn]>=1.30 ; platform_system != "Darwin"
+transformers>=4.56
+numpy>=1.26
+opencv-python>=4.8
+pillow>=10
+pandas>=2.0
+matplotlib>=3.8
+pyyaml>=6
+pytest>=8
+scipy>=1.11   # track_tools KITTI eval (Hungarian matching for IDF1); tests that compare with scipy

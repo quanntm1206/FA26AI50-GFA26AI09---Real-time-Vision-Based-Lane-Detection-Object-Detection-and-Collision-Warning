@@ -1,0 +1,19 @@
+{
+ "date": "2026-10-14",
+ "reason": "re-review after scoring pre-check showed 4 direction disagreements; first one (094055_0036557) found misread before scoring",
+ "relabelled": {
+  "20261004_094055_0036557": "left",
+  "20261004_094055_0130099": "left",
+  "20261004_122655_0920893": "left",
+  "20261004_120654_1058889": "right"
+ },
+ "control_sample": {
+  "windows": [
+   "20261004_130656_0681855",
+   "20261004_122655_0063749",
+   "20261004_122655_0045054"
+  ],
+  "result": "3/3 unchanged (random seed 17 among agreeing labels)"
+ },
+ "bias_note": "only direction-disagreeing labels were fully re-reviewed; agreeing labels were checked by a 3-window sample only"
+}

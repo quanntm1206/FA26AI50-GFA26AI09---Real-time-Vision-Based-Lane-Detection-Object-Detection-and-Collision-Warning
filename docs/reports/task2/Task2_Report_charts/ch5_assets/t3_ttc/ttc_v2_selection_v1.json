@@ -1,0 +1,1 @@
+{"selected_on_dev": "E2_scale_theilsen_1s", "rule": "recall tie (all 0/10) -> fewer FA frames/min (E2 0.0, E4 0.0) -> lower common-frame MAE (E2 2.453 < E4 2.553)", "decided_before_test": true}

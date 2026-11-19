@@ -1,0 +1,24 @@
+{
+  "schema": "quan-onboard-predictor-spec-v2",
+  "status": "pre_registered_before_any_v2_feature_or_fit",
+  "supersedes": "profile_town04_v1.json (near-field 0-5 m repo feature + median-3; Town05 road45/30 one-shot: coverage 0.089, F1 0.712, stay FP 1.0)",
+  "single_variant": "tracked_far_field",
+  "inputs": "onboard RGB frame + timestamp + query side + causal tracker state ONLY",
+  "lane_model": "same frozen UFLD-R18 ONNX (sha in profile)",
+  "geometry": "all 4 UFLD slots projected with adas_baselines.lane.intrusion.project_image_points_to_ground (same CameraProfile as v1); keep points with 3 <= x <= 40 m; per slot least-squares y(x): quadratic if >= 6 points else linear if >= 3 points; boundary lateral position at the wheel = y(1.25)",
+  "tracker": {
+    "init": "first frame where the ego slot (left: 1, right: 2) has a fit -> tracked value = its y(1.25)",
+    "update": "choose the slot whose y(1.25) is nearest to the last tracked value within gate = 0.40 m + 0.50 m/s * time since last update; none -> unknown for this frame, keep last value",
+    "max_coast_s": 1.5,
+    "after_coast": "unknown until a slot falls inside the (growing) gate again; never re-initialise from the ego slot mid-episode"
+  },
+  "feature": "signed beyond-boundary distance of the front-wheel contact (1.25, +-0.715) in metres, positive = crossed",
+  "decision": "crossed iff feature >= threshold_m; threshold_m is the only fitted parameter, maximising crossing F1 on Town04 labels v6",
+  "fit_data": "Town04 dev_town04_v4 + labels_dev_town04_v6 only",
+  "evaluation": {
+    "spec_route_status": "Town05 road45/road30 already consumed by profile v1 (one-shot rule) -> cannot be reused",
+    "fresh_unseen_routes": "Town05_Opt driving roads (lane_id -1) excluding every road ever used in this research (5, 19, 24, 30, 37, 38, 45); selection rule = the two lowest road ids whose lane -1 is >= 120 m long and whose right AND left markings are painted (not NONE) at station 15 m; chosen by map metadata before any v2 evaluation",
+    "gates": "same: label coverage >= 0.90; predictor coverage >= 0.90, crossing F1 >= 0.90, stay FP <= 0.05"
+  },
+  "one_shot": "v2 evaluated exactly once on the fresh routes after freeze"
+}

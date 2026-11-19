@@ -1,0 +1,107 @@
+{
+  "schema": "fly_looming_public_ttc_experiment",
+  "schema_version": 1,
+  "protocol_version": "v7",
+  "status": "preregistered",
+  "artifact_root": "artifacts/depth/looming_v7",
+  "experimental_method_id": "looming_time_to_contact_experimental",
+  "registered_in_ttc_methods": false,
+  "dataset": {
+    "id": "nuScenes v1.0-trainval CAM_FRONT",
+    "local_root": "E:/Đồ án/data/canonical/nuScenes",
+    "official_download": "https://www.nuscenes.org/download",
+    "preparation_manifest": "artifacts/depth/looming_research/nuscenes_preparation_manifest.json",
+    "preparation_manifest_sha256": "ba172840cf460226a1607850f4dd4a96baa12899f69420f01b4fc1bceebbc68e",
+    "protocol_audit": "artifacts/depth/looming_research/nuscenes_protocol_audit.json",
+    "protocol_audit_sha256": "da19c0a0d16b5f14d09a3611eb8a42e4e49edf498573c71d6b81e41f9bf15c32",
+    "front_sample_data": "artifacts/depth/looming_research/nuscenes_front_sample_data.jsonl",
+    "front_sample_data_sha256": "0084cd2e0434d636fc10a068d9529c30f6ba0af724faa6d2b69f926c86ff7e43",
+    "keyframe_tracks": "artifacts/depth/looming_research/nuscenes_keyframe_tracks.jsonl",
+    "keyframe_tracks_sha256": "880baf9c0c210151dbadab011ac5abcfc9b8218ffe4c71dd898fa6a18157e859",
+    "oracle_events": "artifacts/depth/looming_research/nuscenes_oracle_ttc_events.jsonl",
+    "oracle_events_sha256": "cb75f0453b68b8680b7201d0e7ecde0f191e53e55addb76e5d935f913dff1a14",
+    "split_unit": "scene",
+    "split_seed": 17,
+    "sealed_validation_policy": {
+      "maximum_evaluations": 1,
+      "requires_dev_gate_pass": true,
+      "refit_on_validation": false,
+      "tune_from_validation": false
+    }
+  },
+  "lineage": {
+    "v6_summary": "artifacts/depth/looming_v6/fly_looming_v6_dev_final_20260930_013000/final_summary.json",
+    "v6_summary_sha256": "f849b73e09d910bb5b48cd77f5f83129a8c3e13364d0d657f37b898823381d66",
+    "v6_conclusion": "reject",
+    "v6_failure": {
+      "coverage": 0.3066018631024706,
+      "candidate_mae_seconds": 3.6160104311094745,
+      "best_baseline_mae_seconds": 0.19488849542121506,
+      "eligible_sequences": 9
+    }
+  },
+  "looming_source": {
+    "protocol_version": "v5",
+    "frozen_parameters_path": "artifacts/depth/looming_v5/fly_looming_v5_dev_20260930_002000/frozen_parameters.json",
+    "frozen_parameters_sha256": "b08316929d8e75a15490c4e990207f34a8581ec863b12e18bb48cf6c6b34910b",
+    "retina_resolution": [200, 150]
+  },
+  "controlled_change": {
+    "id": "multi_scale_per_track_angular_expansion_v7",
+    "single_hypothesis": true,
+    "bbox_scales": [0.75, 1.25],
+    "causal_bbox_log_area_rate": true,
+    "aggregation": "median_positive_supported_rates",
+    "future_frames_for_features": false,
+    "statement": "Combining two scale-specific V5 EMD/LPLC2 track responses with causal bbox angular-size growth will repair V6 coverage and size/texture sensitivity without changing safety contracts."
+  },
+  "oracle": {
+    "distance": "annotation center longitudinal coordinate in the ego frame",
+    "derivative": "centered ground-truth derivative across adjacent annotated keyframes",
+    "baseline_history_frames": 5,
+    "closing_epsilon_mps": 0.05,
+    "maximum_ttc_seconds": 20.0,
+    "ego_path_half_width_m": 2.5,
+    "minimum_bbox_height_px": 25.0
+  },
+  "calibration": {
+    "candidate_transforms": [
+      "inverse_rate_linear",
+      "inverse_rate_zero_intercept",
+      "log_inverse_rate_linear"
+    ],
+    "selection": "lowest scene-cross-validated MAE, then RMSE, then higher coverage",
+    "ridge": 1e-06,
+    "bootstrap": {
+      "unit": "scene",
+      "repetitions": 2000,
+      "confidence_level": 0.95,
+      "seed": 17
+    }
+  },
+  "gates": {
+    "minimum_finite_events": 200,
+    "minimum_sequences": 10,
+    "minimum_coverage": 0.8,
+    "minimum_mae_improvement_fraction": 0.05,
+    "minimum_rmse_improvement_fraction": 0.05,
+    "bootstrap_improvement_lower_bound": 0.0,
+    "maximum_dangerous_recall_regression_pp": 1.0,
+    "maximum_false_warning_relative_increase": 0.1,
+    "maximum_subgroup_missed_danger_regression_pp": 5.0,
+    "detector_p95_ms_max": 10.0,
+    "incremental_rss_mb_max": 100.0,
+    "runtime_median_drift_fraction_max": 0.1
+  },
+  "warning_protocol": {
+    "dangerous_ttc_seconds": 3.0,
+    "warning_ttc_seconds": 1.5,
+    "looming_must_not_suppress_existing_warning": true,
+    "outside_ego_path_forward_warning": false
+  },
+  "hypothesis": {
+    "failure_taxonomy": "V6 abstained on 69.34% of oracle events and the image-only positive expansion cue was strongly size/texture dependent.",
+    "single_change": "replace the single-scale expansion feature with a causal multi-scale per-track expansion estimator; retain the same calibration family and all protected TTC/safety interfaces.",
+    "expected_result": "coverage >=80% with lower cross-validated TTC error while preserving warning safety."
+  }
+}

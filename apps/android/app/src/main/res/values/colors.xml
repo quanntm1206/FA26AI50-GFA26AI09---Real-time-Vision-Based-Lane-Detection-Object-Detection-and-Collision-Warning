@@ -1,0 +1,8 @@
+<resources>
+    <color name="road_ink">#111713</color>
+    <color name="safety_lime">#D5F46A</color>
+    <color name="warning_amber">#F5B942</color>
+    <color name="calibration_red">#FF6B57</color>
+    <color name="thermal_orange">#FF8A3D</color>
+    <color name="panel_glass">#CC172019</color>
+</resources>

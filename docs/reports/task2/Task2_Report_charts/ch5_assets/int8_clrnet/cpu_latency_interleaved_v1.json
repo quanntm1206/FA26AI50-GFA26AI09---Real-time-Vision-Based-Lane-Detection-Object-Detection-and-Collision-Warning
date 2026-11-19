@@ -1,0 +1,68 @@
+{
+ "schema": "int8-clrnet-cpu-latency-interleaved-v1",
+ "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+ "ort": "1.26.0",
+ "threads": 4,
+ "images": 300,
+ "warmup": 30,
+ "rounds": [
+  {
+   "fp32": 78.33,
+   "int8": 51.81,
+   "ratio": 1.512
+  },
+  {
+   "int8": 51.29,
+   "fp32": 80.61,
+   "ratio": 1.572
+  },
+  {
+   "fp32": 80.55,
+   "int8": 51.85,
+   "ratio": 1.554
+  },
+  {
+   "int8": 50.95,
+   "fp32": 79.42,
+   "ratio": 1.559
+  },
+  {
+   "fp32": 80.25,
+   "int8": 52.58,
+   "ratio": 1.526
+  },
+  {
+   "int8": 51.45,
+   "fp32": 80.18,
+   "ratio": 1.558
+  },
+  {
+   "fp32": 79.52,
+   "int8": 52.49,
+   "ratio": 1.515
+  },
+  {
+   "int8": 51.68,
+   "fp32": 80.82,
+   "ratio": 1.564
+  },
+  {
+   "fp32": 80.82,
+   "int8": 50.96,
+   "ratio": 1.586
+  },
+  {
+   "int8": 51.48,
+   "fp32": 79.37,
+   "ratio": 1.542
+  }
+ ],
+ "ratio_median": 1.556,
+ "ratio_ci95": [
+  1.526,
+  1.5655000000000001
+ ],
+ "fp32_p50_median": 80.215,
+ "int8_p50_median": 51.58,
+ "gate_1.5x_lower_ci": true
+}

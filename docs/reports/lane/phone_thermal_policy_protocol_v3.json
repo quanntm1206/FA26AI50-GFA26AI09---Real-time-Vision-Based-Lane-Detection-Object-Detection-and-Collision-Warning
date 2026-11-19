@@ -1,0 +1,31 @@
+{
+  "schema": "fa26ai71-phone-thermal-policy-protocol-v3",
+  "registered_utc": "2026-11-04",
+  "status": "pre-registered before any measurement with ThermalPolicy v3; amendments appended, earlier fields never edited",
+  "follows": "phone_thermal_policy_v2.md + phone_lane_gs_v3.md (user approved measuring 'SEVERE lane every 2nd frame' 2026-11-04)",
+  "question": "Does lane every 2nd frame at SEVERE (v3) raise sustained lane results/s on the A73 without hurting detector FPS or safety?",
+  "policies": {
+    "v2": "NONE 8 FPS lane/3, LIGHT 6 lane/3, MODERATE 5 lane/5, SEVERE 2.5 lane/5, CRITICAL / battery >= 45 C / battery <= 15 % stop",
+    "v3": "identical to v2 except SEVERE 2.5 FPS lane/2"
+  },
+  "fixed_conditions": {
+    "detector": "yolo11n_e5_544x960_fp16.tflite, gpu, gpu_opts tuned",
+    "lane": "clrnet800 fp32, lane_threads xnnpack4, lane_mode async",
+    "clip": "a73_130656_10min.mp4, 600 s",
+    "cool_down": "thermal NONE and SKIN <= 36.0 C twice 30 s apart; official run = attempt1",
+    "phone": "USB, not charging",
+    "reference": "existing run runs_v4/stream/stream_544x960_fp16_gpu_app_async_app_xnn4_attempt1 (v2, same build except the policy)"
+  },
+  "runs": ["async app_v3 xnnpack4 (1 run, 10 min)"],
+  "metrics": {
+    "lane_rps_sustained": "lane results/s over minutes 4-10 (primary)",
+    "lane_rps_per_minute": "10 values",
+    "fps_10min, det_ms p50, severe_s, AP/SKIN/BAT max, lane age p50/p95": "reported"
+  },
+  "gates": {
+    "L1_improve": "lane_rps_sustained(v3) >= 1.5 x lane_rps_sustained(v2 reference)",
+    "L2_pipeline": "fps_10min(v3) >= 0.90 x fps_10min(v2 reference) and det_ms p50 <= 1.10 x reference",
+    "L3_safety": "no CRITICAL, battery < 45 C, no STOP; at least one inferred frame every minute"
+  },
+  "decision_rule": "If L1-L3 pass, v3 is proposed as app default (user decides). Otherwise v2 stays default; report as negative result."
+}

@@ -1,0 +1,334 @@
+{
+ "source": "adas_baselines.risk.safe_gap rule v2 (k=0)",
+ "rule": {
+  "schema": "quan-safe-gap-rule-v2",
+  "source": {
+   "title": "Th\u00f4ng t\u01b0 38/2024/TT-BGTVT, \u0110i\u1ec1u 11 kho\u1ea3n 2 \u0111i\u1ec3m a",
+   "issued": "2024-11-15",
+   "effective": "2025-01-01",
+   "url": "https://luatvietnam.vn/giao-thong/thong-tu-38-2024-tt-bgtvt-toc-do-khoang-cach-an-toan-cua-xe-may-chuyen-dung-tham-gia-giao-thong-375831-d1.html",
+   "retrieved": "2026-10-13",
+   "replaces": "Th\u00f4ng t\u01b0 31/2019/TT-BGTVT"
+  },
+  "conditions": "dry road, no fog, not slippery, flat straight road, adequate visibility (clause 2a)",
+  "table_kmh_m": [
+   [
+    60.0,
+    60.0,
+    35.0
+   ],
+   [
+    60.0,
+    80.0,
+    55.0
+   ],
+   [
+    80.0,
+    100.0,
+    70.0
+   ],
+   [
+    100.0,
+    120.0,
+    100.0
+   ]
+  ],
+  "table_semantics": "row [lo, hi, gap]: first row applies to V == 60; other rows lo < V <= hi",
+  "below_60_rule": {
+   "type": "time_headway",
+   "seconds": 2.0,
+   "basis": "law sets no metre value below 60 km/h; project choice (user 2026-10-13)"
+  },
+  "above_120": {
+   "gap_m": 100.0,
+   "reason_code": "OUT_OF_TABLE"
+  },
+  "adverse_conditions_reason_code": "ADVERSE_CONDITIONS_LARGER_GAP_REQUIRED",
+  "adverse_policy": {
+   "type": "multiplier",
+   "factor": 2.0,
+   "applies_to": [
+    "rain",
+    "wet_road",
+    "fog",
+    "low_visibility"
+   ],
+   "status": "PROJECT POLICY, not law (TT 38/2024 Art. 11 cl. 2b says 'larger' without a number)",
+   "evidence": [
+    "UK Highway Code Rule 126: gap at least doubled on wet roads (gov.uk, checked 2026-10-13)",
+    "NY DMV manual: 3-4 s in bad weather vs 2 s (checked 2026-10-13)",
+    "RACQ: 2 s dry, 4 s rain",
+    "kinematic check artifacts/risk/safe_gap_20261013/p4/kinematic_policy_check.json: 2x law gap avoids collision in S1-S3 for mu 0.8/0.5/0.4 and t_r 1.0-1.5 s; law_dry fails S3 in wet; stop_wet fails S3 at mu 0.4"
+   ]
+  },
+  "visibility_check": {
+   "rule": "if a visible range V_vis (m) is given: flag SPEED_TOO_HIGH_FOR_VISIBILITY when v*t_r + v^2/(2*mu*g) > V_vis",
+   "t_r_s": 1.5,
+   "mu_wet": 0.5,
+   "mu_dry": 0.8,
+   "source": "StVO \u00a73(1), UK Highway Code Rule 235 ('stop within the distance you can see')"
+  }
+ },
+ "required_gap": [
+  {
+   "speed_kmh": 0,
+   "adverse": false,
+   "required_gap_m": 0.0,
+   "rule_id": "time_headway_2s"
+  },
+  {
+   "speed_kmh": 0,
+   "adverse": true,
+   "required_gap_m": 0.0,
+   "rule_id": "time_headway_2s+adverse_x2"
+  },
+  {
+   "speed_kmh": 5,
+   "adverse": false,
+   "required_gap_m": 2.7777777777777777,
+   "rule_id": "time_headway_2s"
+  },
+  {
+   "speed_kmh": 5,
+   "adverse": true,
+   "required_gap_m": 5.555555555555555,
+   "rule_id": "time_headway_2s+adverse_x2"
+  },
+  {
+   "speed_kmh": 10,
+   "adverse": false,
+   "required_gap_m": 5.555555555555555,
+   "rule_id": "time_headway_2s"
+  },
+  {
+   "speed_kmh": 10,
+   "adverse": true,
+   "required_gap_m": 11.11111111111111,
+   "rule_id": "time_headway_2s+adverse_x2"
+  },
+  {
+   "speed_kmh": 20,
+   "adverse": false,
+   "required_gap_m": 11.11111111111111,
+   "rule_id": "time_headway_2s"
+  },
+  {
+   "speed_kmh": 20,
+   "adverse": true,
+   "required_gap_m": 22.22222222222222,
+   "rule_id": "time_headway_2s+adverse_x2"
+  },
+  {
+   "speed_kmh": 30,
+   "adverse": false,
+   "required_gap_m": 16.666666666666668,
+   "rule_id": "time_headway_2s"
+  },
+  {
+   "speed_kmh": 30,
+   "adverse": true,
+   "required_gap_m": 33.333333333333336,
+   "rule_id": "time_headway_2s+adverse_x2"
+  },
+  {
+   "speed_kmh": 40,
+   "adverse": false,
+   "required_gap_m": 22.22222222222222,
+   "rule_id": "time_headway_2s"
+  },
+  {
+   "speed_kmh": 40,
+   "adverse": true,
+   "required_gap_m": 44.44444444444444,
+   "rule_id": "time_headway_2s+adverse_x2"
+  },
+  {
+   "speed_kmh": 50,
+   "adverse": false,
+   "required_gap_m": 27.77777777777778,
+   "rule_id": "time_headway_2s"
+  },
+  {
+   "speed_kmh": 50,
+   "adverse": true,
+   "required_gap_m": 55.55555555555556,
+   "rule_id": "time_headway_2s+adverse_x2"
+  },
+  {
+   "speed_kmh": 59.9,
+   "adverse": false,
+   "required_gap_m": 33.27777777777778,
+   "rule_id": "time_headway_2s"
+  },
+  {
+   "speed_kmh": 59.9,
+   "adverse": true,
+   "required_gap_m": 66.55555555555556,
+   "rule_id": "time_headway_2s+adverse_x2"
+  },
+  {
+   "speed_kmh": 60,
+   "adverse": false,
+   "required_gap_m": 35.0,
+   "rule_id": "vn_tt38_2024_art11"
+  },
+  {
+   "speed_kmh": 60,
+   "adverse": true,
+   "required_gap_m": 70.0,
+   "rule_id": "vn_tt38_2024_art11+adverse_x2"
+  },
+  {
+   "speed_kmh": 70,
+   "adverse": false,
+   "required_gap_m": 55.0,
+   "rule_id": "vn_tt38_2024_art11"
+  },
+  {
+   "speed_kmh": 70,
+   "adverse": true,
+   "required_gap_m": 110.0,
+   "rule_id": "vn_tt38_2024_art11+adverse_x2"
+  },
+  {
+   "speed_kmh": 80,
+   "adverse": false,
+   "required_gap_m": 55.0,
+   "rule_id": "vn_tt38_2024_art11"
+  },
+  {
+   "speed_kmh": 80,
+   "adverse": true,
+   "required_gap_m": 110.0,
+   "rule_id": "vn_tt38_2024_art11+adverse_x2"
+  },
+  {
+   "speed_kmh": 80.1,
+   "adverse": false,
+   "required_gap_m": 70.0,
+   "rule_id": "vn_tt38_2024_art11"
+  },
+  {
+   "speed_kmh": 80.1,
+   "adverse": true,
+   "required_gap_m": 140.0,
+   "rule_id": "vn_tt38_2024_art11+adverse_x2"
+  },
+  {
+   "speed_kmh": 90,
+   "adverse": false,
+   "required_gap_m": 70.0,
+   "rule_id": "vn_tt38_2024_art11"
+  },
+  {
+   "speed_kmh": 90,
+   "adverse": true,
+   "required_gap_m": 140.0,
+   "rule_id": "vn_tt38_2024_art11+adverse_x2"
+  },
+  {
+   "speed_kmh": 100,
+   "adverse": false,
+   "required_gap_m": 70.0,
+   "rule_id": "vn_tt38_2024_art11"
+  },
+  {
+   "speed_kmh": 100,
+   "adverse": true,
+   "required_gap_m": 140.0,
+   "rule_id": "vn_tt38_2024_art11+adverse_x2"
+  },
+  {
+   "speed_kmh": 110,
+   "adverse": false,
+   "required_gap_m": 100.0,
+   "rule_id": "vn_tt38_2024_art11"
+  },
+  {
+   "speed_kmh": 110,
+   "adverse": true,
+   "required_gap_m": 200.0,
+   "rule_id": "vn_tt38_2024_art11+adverse_x2"
+  },
+  {
+   "speed_kmh": 120,
+   "adverse": false,
+   "required_gap_m": 100.0,
+   "rule_id": "vn_tt38_2024_art11"
+  },
+  {
+   "speed_kmh": 120,
+   "adverse": true,
+   "required_gap_m": 200.0,
+   "rule_id": "vn_tt38_2024_art11+adverse_x2"
+  },
+  {
+   "speed_kmh": 130,
+   "adverse": false,
+   "required_gap_m": 100.0,
+   "rule_id": "vn_tt38_2024_art11"
+  },
+  {
+   "speed_kmh": 130,
+   "adverse": true,
+   "required_gap_m": 200.0,
+   "rule_id": "vn_tt38_2024_art11+adverse_x2"
+  }
+ ],
+ "assess": [
+  {
+   "range_m": 20,
+   "range_sigma_m": 1,
+   "speed_kmh": 50,
+   "speed_sigma_kmh": 0.3,
+   "state": "TOO_CLOSE",
+   "required_gap_m": 27.77777777777778,
+   "margin_m": -7.777777777777779
+  },
+  {
+   "range_m": 40,
+   "range_sigma_m": 2,
+   "speed_kmh": 50,
+   "speed_sigma_kmh": 0.3,
+   "state": "SAFE",
+   "required_gap_m": 27.77777777777778,
+   "margin_m": 12.222222222222221
+  },
+  {
+   "range_m": 60,
+   "range_sigma_m": 3,
+   "speed_kmh": 90,
+   "speed_sigma_kmh": 0.5,
+   "state": "TOO_CLOSE",
+   "required_gap_m": 70.0,
+   "margin_m": -10.0
+  },
+  {
+   "range_m": 80,
+   "range_sigma_m": 4,
+   "speed_kmh": 90,
+   "speed_sigma_kmh": 0.5,
+   "state": "SAFE",
+   "required_gap_m": 70.0,
+   "margin_m": 10.0
+  },
+  {
+   "range_m": null,
+   "range_sigma_m": null,
+   "speed_kmh": 50,
+   "speed_sigma_kmh": 0.3,
+   "state": "UNKNOWN",
+   "required_gap_m": 27.77777777777778,
+   "margin_m": null
+  },
+  {
+   "range_m": 30,
+   "range_sigma_m": 1,
+   "speed_kmh": null,
+   "speed_sigma_kmh": null,
+   "state": "UNKNOWN",
+   "required_gap_m": null,
+   "margin_m": null
+  }
+ ]
+}

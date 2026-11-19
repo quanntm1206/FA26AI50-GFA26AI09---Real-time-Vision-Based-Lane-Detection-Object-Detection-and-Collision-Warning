@@ -1,0 +1,83 @@
+{
+  "schema": "quan-near-wheel-runtime-view-preflight-v5",
+  "status": "locked_not_captured",
+  "supersedes_protocol": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\bj_near_wheel_runtime_view_preflight_20261001\\protocol_v2.json",
+  "supersession_reason": "v2 top-down/outward mounts failed locked visual gate (tyre hides contact centre); v5 = inner low mounts aimed at the contact/inside-1m midpoint; complements v4 front_low_out for crossed frames where the stripe is inside the wheel; Town04 only",
+  "claim_scope": "CARLA Town04 pose snapshots of vehicle-attached near-wheel cameras, not continuous runtime labels or warning metric",
+  "source_capture": "E:/FA26AI71_Quan/artifacts/lane/intrusion_next/bb_wheel_multiview_continuous_20261001/development_pilot_v2",
+  "source_capture_report_sha256": "914eb9cdd0f369357b02b4bbc9af5dedab687a08a8fc21f462ee6cd4e64262c5",
+  "vehicle": "vehicle.audi.a2",
+  "lateral_body_extent_m": 0.8943392634391785,
+  "mounts": {
+    "front_low_in_a": {
+      "x": 2.2,
+      "y": 0.3,
+      "z": 0.25,
+      "pitch": -14.69,
+      "yaw": -174.89,
+      "fov": 90
+    },
+    "front_low_in_b": {
+      "x": 2.4,
+      "y": 0.1,
+      "z": 0.3,
+      "pitch": -14.55,
+      "yaw": 174.29,
+      "fov": 90
+    },
+    "front_low_in_c": {
+      "x": 2.2,
+      "y": 0.5,
+      "z": 0.2,
+      "pitch": -11.4,
+      "yaw": -163.3,
+      "fov": 90
+    }
+  },
+  "frame_size": [
+    1024,
+    768
+  ],
+  "landmarks": {
+    "front_wheel_contact": [
+      1.25,
+      0.715,
+      0
+    ],
+    "outside_road_1m": [
+      1.25,
+      1.7,
+      0
+    ],
+    "forward_5m": [
+      5,
+      1.7,
+      0
+    ],
+    "inside_road_1m": [
+      1.25,
+      -0.285,
+      0
+    ]
+  },
+  "frames": [
+    0,
+    18,
+    24,
+    29,
+    30,
+    32,
+    36,
+    42,
+    52,
+    73
+  ],
+  "side": "right",
+  "expected_rows": 30,
+  "max_bytes": 200000000,
+  "max_seconds": 900,
+  "projection_gate": "both front-wheel contact and outside-road 1m must project in image, then CARLA render must verify actual visibility and identity; pinhole alone never passes",
+  "oracle_use": "replay pose only; geometry not used to label these snapshots",
+  "town05": "not_used",
+  "warnings_enabled": false
+}

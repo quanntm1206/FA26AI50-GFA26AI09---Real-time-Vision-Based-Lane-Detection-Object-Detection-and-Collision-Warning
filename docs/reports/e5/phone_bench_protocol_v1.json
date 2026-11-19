@@ -1,0 +1,39 @@
+{
+  "schema": "e5-phone-bench-protocol-v1",
+  "date": "2026-11-03",
+  "status": "locked before the first on-device result (git log of this file precedes every results.json of the E5 bench)",
+  "question": "Do the E5 phone students (yolo11n TFLite fp16 544x960, CLRNet-R18 640x256 ONNX) run on the Samsung A73 and give the same output as the PC replica of the app code, and how fast are they next to the deployed phone models?",
+  "device": {"model": "Samsung Galaxy A73 5G (user's phone)", "note": "E5 targets the Galaxy Tab S9 FE; A73 numbers do not transfer to the Tab"},
+  "models": {
+    "e5_detector": {"file": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/D-b_544x960_float16.tflite", "sha256": "a476d2fb7f3d2dfd4122b42ab7cc14390bcc876facdff3660857e2d07928eae1", "run": "D-b yolo11n seed 17 (E5 winner)", "runtime": "LiteRT 1.4.2 Interpreter (XNNPACK CPU 4 threads, or GpuDelegate)"},
+    "e5_lane": {"file": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/L-a/onnx/clrnet-r18.onnx", "sha256": "3822a9bb6e6cabac428284ac58366ce3bebd55946b91bf3c0c08798b74f6f198", "input": [1, 3, 256, 640], "runtime": "onnxruntime-android 1.20.0 XNNPACK"},
+    "deployed_detector": "yolov8s_a73_320 int8 ONNX (phone_models_manifest.json)",
+    "deployed_lane": "clrnet-r18.onnx 800x320 fp32 (sha a6f17c53) and int8 backbone+neck (sha 260e5e9b)"
+  },
+  "sets": {
+    "bdd_val330": "first 330 BDD100K val images (sorted names of ~/adas_object_work/datasets/bdd100k_det_yolo/images/val), task object; items 1-30 warm-up, 31-330 scored",
+    "culane_val330": "first 330 lines of CULane list/val.txt, task lane_clrnet; items 1-30 warm-up, 31-330 scored",
+    "rule": "no BDD test, no CULane test; images pushed to the app files dir and deleted from the phone after the runs"
+  },
+  "configs": {
+    "detector": ["det_model=yolo11n_tflite_544x960 det_backend=cpu", "det_model=yolo11n_tflite_544x960 det_backend=gpu", "deployed yolov8s int8 320"],
+    "lane": ["lane_model=clrnet640", "deployed clrnet800 fp32", "deployed clrnet800 lane_precision=int8"],
+    "accuracy_runs": "conf 0.001 (max 300 boxes), resize cv2 (bit-matching the PC cv2 replica), one run per detector config",
+    "latency_runs": "conf 0.30, resize android (the app path), 3 rounds alternating new/deployed, 60 s cool-down, charging, screen on, BenchThermalGuard on"
+  },
+  "metrics": {
+    "latency": "infer_ms and total_ms (pre + infer + post/NMS) p50 / p95 over scored items, per round; report only, no latency gate (the E5 brief sets none)",
+    "detector_parity": "phone vs PC replica (same TFLite file in the LiteRT/TFLite interpreter + numpy port of the Kotlin letterbox/decode/NMS, cv2 resize) on the 300 scored images",
+    "lane_parity": "phone vs PC replica (onnxruntime CPU + numpy decoder img_w 640) on the 300 scored images"
+  },
+  "gates": {
+    "A_map": "|mAP50 phone - mAP50 PC replica| <= 0.01 on 7 classes [0,1,2,3,4,6,7] (BDD val GT of the 300 images, pooled AP as int8_accuracy_parity_protocol_v1)",
+    "C_operating_point": "precision and recall at conf 0.30 differ by <= 0.02",
+    "D_box_match": ">= 0.95 of PC replica boxes at conf 0.30 matched by a phone box of the same class at IoU >= 0.5",
+    "L_lane": ">= 0.95 of images with the same lane count and every lane matched (phone_parity.match_lanes: mean |dx| <= 2 px over shared rows every 10 px)",
+    "scope": "A, C, D are checked for the faster LiteRT backend; the other backend is reported, and if it fails a gate that is reported too"
+  },
+  "decision": "PASS = the E5 models run on the A73 with outputs equal to the PC within the gates; FAIL names the failing gate. Neither outcome changes the app (no model swap in this phase).",
+  "not_done": ["model swap in the live app", "yolo11n int8", "Galaxy Tab S9 FE", "phone calibration (deferred by the user)"],
+  "note": "offline research measurement, not a safety validation"
+}

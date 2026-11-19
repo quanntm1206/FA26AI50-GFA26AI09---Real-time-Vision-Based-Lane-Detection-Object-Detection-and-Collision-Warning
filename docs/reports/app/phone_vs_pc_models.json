@@ -1,0 +1,1527 @@
+{
+ "params": {
+  "registry": "/mnt/e/wt_eval/scripts/eval/models_registry.json",
+  "out_dir": "/mnt/e/wt_eval/docs/reports/app",
+  "measure_pc": false,
+  "warmup": 50,
+  "runs": 300,
+  "eval_root": "/mnt/e/week_runs/eval",
+  "runs_root": "/mnt/e/adastest_data/runs/main/P",
+  "phone_runs": [
+   "mainF13_r1",
+   "mainF13_r2",
+   "mainF13_r3"
+  ],
+  "app_fps_json": "/mnt/e/wt_app_test/docs/reports/app/app_fps_v1.json",
+  "phone_variant": "F13",
+  "python": "3.11.16",
+  "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "gpu": null,
+  "size_unit": "MB = bytes / 1e6",
+  "params_method": "ultralytics .pt: model.info(); onnx: sum of initializer element counts",
+  "ci_method": "delta CI = sqrt of the summed squared half-widths of the two source CIs (conservative)"
+ },
+ "rows": [
+  {
+   "id": "object_d1_pc",
+   "part": "object",
+   "role": "pc_best",
+   "arch": "YOLOv8s ft960 (from README.md; the script records arch_detected from the checkpoint)",
+   "input_hw": [
+    960,
+    960
+   ],
+   "precision": "pt checkpoint, fp32 on the PC",
+   "backend": "PyTorch CUDA (WSL, RTX GPU)",
+   "path": "D:/FA26AI71_d4/d1_rfs_best.pt",
+   "source": "docs/reports/app/phone_vs_teacher_v1.json teachers.object (sha256, 7 classes, imgsz 960); D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/d1_sanity.json (mAP50 0.6303 / mAP50-95 0.3797); README.md (YOLOv8s ft960)",
+   "path_resolved": "/mnt/d/FA26AI71_d4/d1_rfs_best.pt",
+   "file": {
+    "exists": true,
+    "size_bytes": 22535722,
+    "size_mb": {
+     "value": 22.535722,
+     "ci95": null,
+     "source": "/mnt/d/FA26AI71_d4/d1_rfs_best.pt (bytes / 1e6)",
+     "reason": null
+    },
+    "sha256": "f5d7772fcc0bdfa5478bab06559321322dd8b6ed3ffb192b44b8586499178f89",
+    "expected_sha256": "f5d7772fcc0bdfa5478bab06559321322dd8b6ed3ffb192b44b8586499178f89",
+    "sha256_matches_expected": true
+   },
+   "params": {
+    "value": 11139470,
+    "ci95": null,
+    "source": "/mnt/d/FA26AI71_d4/d1_rfs_best.pt YOLO(pt).info()",
+    "reason": null
+   },
+   "gflops": {
+    "value": 64.4881536,
+    "ci95": null,
+    "source": "/mnt/d/FA26AI71_d4/d1_rfs_best.pt YOLO(pt).info() GFLOPs at 640x640 scaled by pixels to 960x960",
+    "reason": null
+   },
+   "gflops_640x640": {
+    "value": 28.6614016,
+    "ci95": null,
+    "source": "/mnt/d/FA26AI71_d4/d1_rfs_best.pt YOLO(pt).info()",
+    "reason": null
+   },
+   "complexity_extra": {
+    "counted_on": "/mnt/d/FA26AI71_d4/d1_rfs_best.pt",
+    "arch_detected": "DetectionModel",
+    "layers": 129
+   },
+   "latency_pc": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "n": 0
+   },
+   "latency_phone": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "n/a: PC model, not run on the phone"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "n/a: PC model, not run on the phone"
+    },
+    "n": 0
+   },
+   "accuracy": {
+    "metric": "mAP50 vs GT, BDD100K val 10,000 images, 7 classes, IoU 0.5",
+    "higher_is_better": true,
+    "primary": {
+     "value": 0.6073345077402426,
+     "ci95": [
+      0.5943080484071444,
+      0.6220142762803319
+     ],
+     "source": "/mnt/e/week_runs/eval/bdd_layer_a/teacher_vs_gt.json summary.mAP50",
+     "reason": null
+    },
+    "map50_95": {
+     "value": 0.3797460235686952,
+     "ci95": null,
+     "source": "/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/d1_sanity.json mAP50_95",
+     "reason": null,
+     "note": "ultralytics val at imgsz 960; no CI in the source"
+    },
+    "fidelity_labeled": null,
+    "a73": null,
+    "a73_primary": null
+   }
+  },
+  {
+   "id": "object_e5_db_phone",
+   "part": "object",
+   "role": "phone_default",
+   "arch": "YOLO11n (D-b/result.json: model yolo11n.pt)",
+   "input_hw": [
+    544,
+    960
+   ],
+   "precision": "fp16 TFLite",
+   "backend": "LiteRT GPU delegate (tuned) on the A73",
+   "path": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/D-b_544x960_float16.tflite",
+   "source": "E:/adastest_data/runs/main/P/mainF13_r1/run.json (model_sha256.detector, det_model yolo11n_tflite_544x960, detector_backend litert_gpu_delegate_tuned_544x960); D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/result.json (best_pt_sha256 b2c23cfdbb960baa8d9d24853d54056e9bc5f26afb52393bda832e049d21be9e, params 2591790); metrics.csv column det_ms",
+   "path_resolved": "/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/D-b_544x960_float16.tflite",
+   "file": {
+    "exists": true,
+    "size_bytes": 5397928,
+    "size_mb": {
+     "value": 5.397928,
+     "ci95": null,
+     "source": "/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/D-b_544x960_float16.tflite (bytes / 1e6)",
+     "reason": null
+    },
+    "sha256": "a476d2fb7f3d2dfd4122b42ab7cc14390bcc876facdff3660857e2d07928eae1",
+    "expected_sha256": "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006",
+    "sha256_matches_expected": false
+   },
+   "params": {
+    "value": 2591790,
+    "ci95": null,
+    "source": "/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/train/weights/best.pt YOLO(pt).info()",
+    "reason": null
+   },
+   "gflops": {
+    "value": 8.29930752,
+    "ci95": null,
+    "source": "/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/train/weights/best.pt YOLO(pt).info() GFLOPs at 640x640 scaled by pixels to 544x960",
+    "reason": null
+   },
+   "gflops_640x640": {
+    "value": 6.5092608,
+    "ci95": null,
+    "source": "/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/train/weights/best.pt YOLO(pt).info()",
+    "reason": null
+   },
+   "complexity_extra": {
+    "counted_on": "/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/train/weights/best.pt",
+    "arch_detected": "yolo11n",
+    "layers": 181,
+    "note": "parameters and GFLOPs are counted on the best.pt of run D-b, the checkpoint the tflite was exported from"
+   },
+   "latency_pc": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "n": 0
+   },
+   "latency_phone": {
+    "p50": {
+     "value": 63.74526,
+     "ci95": null,
+     "source": "metrics.csv column det_ms of 3 runs, rows > 0",
+     "reason": null
+    },
+    "p95": {
+     "value": 71.72901,
+     "ci95": null,
+     "source": "metrics.csv column det_ms of 3 runs, rows > 0",
+     "reason": null
+    },
+    "n": 23441,
+    "per_run": [
+     {
+      "run": "mainF13_r1",
+      "n": 7831,
+      "p50": 63.540313,
+      "p95": 71.144896
+     },
+     {
+      "run": "mainF13_r2",
+      "n": 7811,
+      "p50": 63.882552,
+      "p95": 72.0454165
+     },
+     {
+      "run": "mainF13_r3",
+      "n": 7799,
+      "p50": 63.813386,
+      "p95": 71.93536950000001
+     }
+    ],
+    "missing": [],
+    "column": "det_ms"
+   },
+   "accuracy": {
+    "metric": "mAP50 vs GT, BDD100K val 10,000 images, 7 classes, IoU 0.5",
+    "higher_is_better": true,
+    "primary": {
+     "value": 0.5629393305938902,
+     "ci95": [
+      0.5498281854608966,
+      0.5777269268164535
+     ],
+     "source": "/mnt/e/week_runs/eval/bdd_layer_a/phone_vs_gt.json summary.mAP50",
+     "reason": null
+    },
+    "map50_95": {
+     "value": 0.3413767735247511,
+     "ci95": null,
+     "source": "/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/result.json tflite/D-b_544x960_float16.tflite/mAP50_95",
+     "reason": null,
+     "note": "ultralytics val of the tflite at 544x960 on CPU, 10,000 images; no CI in the source"
+    },
+    "fidelity_labeled": {
+     "metric": "mAP50 vs teacher pseudo-GT (conf >= 0.5), BDD val",
+     "cell": {
+      "value": 0.8591852464836823,
+      "ci95": [
+       0.8467599934135478,
+       0.8728184169252238
+      ],
+      "source": "/mnt/e/week_runs/eval/bdd_layer_a/phone_vs_teacher.json summary.mAP50",
+      "reason": null
+     }
+    },
+    "a73": {
+     "metric": "mAP50 vs teacher pseudo-GT, A73 clip (fidelity, not accuracy)",
+     "file": "object.json",
+     "n_runs": 3,
+     "mean": 0.4201135250953487,
+     "min": 0.3825966629961898,
+     "max": 0.47922989931000365,
+     "per_run": [
+      {
+       "run": "mainF13_r1",
+       "value": 0.47922989931000365,
+       "ci95": [
+        0.44256440947564823,
+        0.6004882220662069
+       ]
+      },
+      {
+       "run": "mainF13_r2",
+       "value": 0.3985140129798528,
+       "ci95": [
+        0.36763229494959493,
+        0.5280327389242422
+       ]
+      },
+      {
+       "run": "mainF13_r3",
+       "value": 0.3825966629961898,
+       "ci95": [
+        0.33314943449468004,
+        0.6169924787491537
+       ]
+      }
+     ],
+     "missing": []
+    },
+    "a73_primary": null
+   }
+  },
+  {
+   "id": "lane_clrnet_r18_pc",
+   "part": "lane",
+   "role": "pc_best",
+   "arch": "CLRNet-R18",
+   "input_hw": [
+    320,
+    800
+   ],
+   "precision": "onnx fp32",
+   "backend": "onnxruntime on the PC (CUDA provider if available, else CPU)",
+   "path": "E:/adastest_data/models/models/clrnet-r18.onnx",
+   "source": "docs/reports/app/phone_vs_teacher_v1.json teachers.lane; apps/android/app/src/proto/java/com/fa26ai71/adas/proto/LaneVariants.kt (clrnet800: models/clrnet-r18.onnx, sha256, 800x320)",
+   "path_resolved": "/mnt/e/adastest_data/models/models/clrnet-r18.onnx",
+   "file": {
+    "exists": true,
+    "size_bytes": 47391836,
+    "size_mb": {
+     "value": 47.391836,
+     "ci95": null,
+     "source": "/mnt/e/adastest_data/models/models/clrnet-r18.onnx (bytes / 1e6)",
+     "reason": null
+    },
+    "sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
+    "expected_sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
+    "sha256_matches_expected": true
+   },
+   "params": {
+    "value": 11789966,
+    "ci95": null,
+    "source": "/mnt/e/adastest_data/models/models/clrnet-r18.onnx sum of graph initializer element counts (99 tensors)",
+    "reason": null
+   },
+   "gflops": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "onnx: GFLOPs not measured (no profiler in this script)"
+   },
+   "gflops_640x640": null,
+   "complexity_extra": {
+    "counted_on": "/mnt/e/adastest_data/models/models/clrnet-r18.onnx",
+    "initializer_tensors": 99,
+    "note": "includes quantization scales and zero points when the graph is QDQ; weights stored as Constant nodes are not counted"
+   },
+   "latency_pc": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "n": 0
+   },
+   "latency_phone": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "n/a: PC model, not run on the phone in F13"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "n/a: PC model, not run on the phone in F13"
+    },
+    "n": 0
+   },
+   "accuracy": {
+    "metric": "agree rate vs the CLRNet teacher, CULane VAL (G3_frame); the teacher is 1.0 by definition",
+    "higher_is_better": true,
+    "primary": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "source": "by definition: the student is scored against this model",
+     "reason": null
+    },
+    "map50_95": null,
+    "fidelity_labeled": null,
+    "a73": null,
+    "a73_primary": {
+     "value": 1.0,
+     "ci95": [
+      1.0,
+      1.0
+     ],
+     "source": "by definition: the A73 agree rate of the phone is scored against this model",
+     "reason": null
+    }
+   }
+  },
+  {
+   "id": "lane_ufldv2_student_htp",
+   "part": "lane",
+   "role": "phone_default",
+   "arch": "UFLDv2 student (row-anchor, 100 grid cells)",
+   "input_hw": [
+    320,
+    800
+   ],
+   "precision": "QDQ: u16 activations, u8 per-channel weights",
+   "backend": "QNN HTP (Hexagon) on the A73",
+   "path": "E:/adastest_data/models/student_qdq/ufldv2s800_student_qdq_u16_pc.onnx",
+   "source": "E:/adastest_data/models/student_qdq/export_qdq_u16_pc.json (sha256, u16 activations, u8 weights); E:/adastest_data/runs/main/P/mainF13_r1/run.json and summary.json (lane_model ufldv2s800_htp, lane_backend htp); LaneVariants.kt (ufldv2s800_htp, studentGrid 100, qnn); metrics.csv column lane_infer_ms. Parameters count includes quantization scales and zero points.",
+   "path_resolved": "/mnt/e/adastest_data/models/student_qdq/ufldv2s800_student_qdq_u16_pc.onnx",
+   "file": {
+    "exists": true,
+    "size_bytes": 27916778,
+    "size_mb": {
+     "value": 27.916778,
+     "ci95": null,
+     "source": "/mnt/e/adastest_data/models/student_qdq/ufldv2s800_student_qdq_u16_pc.onnx (bytes / 1e6)",
+     "reason": null
+    },
+    "sha256": "9028e7c522316cbd58f6c064d02c88a198a736ce3201028c1cccb0244a7a5c5b",
+    "expected_sha256": "9028e7c522316cbd58f6c064d02c88a198a736ce3201028c1cccb0244a7a5c5b",
+    "sha256_matches_expected": true
+   },
+   "params": {
+    "value": 27409064,
+    "ci95": null,
+    "source": "/mnt/e/adastest_data/models/student_qdq/ufldv2s800_student_qdq_u16_pc.onnx sum of graph initializer element counts (202 tensors)",
+    "reason": null
+   },
+   "gflops": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "onnx: GFLOPs not measured (no profiler in this script)"
+   },
+   "gflops_640x640": null,
+   "complexity_extra": {
+    "counted_on": "/mnt/e/adastest_data/models/student_qdq/ufldv2s800_student_qdq_u16_pc.onnx",
+    "initializer_tensors": 202,
+    "note": "includes quantization scales and zero points when the graph is QDQ; weights stored as Constant nodes are not counted"
+   },
+   "latency_pc": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "n": 0
+   },
+   "latency_phone": {
+    "p50": {
+     "value": 23.11,
+     "ci95": null,
+     "source": "metrics.csv column lane_infer_ms of 3 runs, rows > 0",
+     "reason": null
+    },
+    "p95": {
+     "value": 25.27,
+     "ci95": null,
+     "source": "metrics.csv column lane_infer_ms of 3 runs, rows > 0",
+     "reason": null
+    },
+    "n": 45709,
+    "per_run": [
+     {
+      "run": "mainF13_r1",
+      "n": 15268,
+      "p50": 23.09,
+      "p95": 25.21
+     },
+     {
+      "run": "mainF13_r2",
+      "n": 15231,
+      "p50": 23.21,
+      "p95": 25.52
+     },
+     {
+      "run": "mainF13_r3",
+      "n": 15210,
+      "p50": 23.04,
+      "p95": 25.06
+     }
+    ],
+    "missing": [],
+    "column": "lane_infer_ms"
+   },
+   "accuracy": {
+    "metric": "agree rate vs the CLRNet teacher, CULane VAL (G3_frame); the teacher is 1.0 by definition",
+    "higher_is_better": true,
+    "primary": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "/mnt/e/week_runs/eval/lane_layer_a.json not found (scripts/eval/lane_layer_a.py writes it; it needs the CLRNet VAL predictions)"
+    },
+    "map50_95": null,
+    "fidelity_labeled": null,
+    "a73": {
+     "metric": "G3_frame agree rate vs the CLRNet teacher on the PC, A73 clip (descriptive; the CI of each run is in a73_primary)",
+     "file": "g3_frame.json",
+     "n_runs": 3,
+     "mean": 0.8434751869089222,
+     "min": 0.838405036726128,
+     "max": 0.8471204188481676,
+     "per_run": [
+      {
+       "run": "mainF13_r1",
+       "value": 0.8471204188481676,
+       "ci95": null
+      },
+      {
+       "run": "mainF13_r2",
+       "value": 0.838405036726128,
+       "ci95": null
+      },
+      {
+       "run": "mainF13_r3",
+       "value": 0.844900105152471,
+       "ci95": null
+      }
+     ],
+     "missing": []
+    },
+    "a73_primary": {
+     "value": 0.8434751869089222,
+     "ci95": [
+      0.7722794904434545,
+      0.9088933927941726
+     ],
+     "source": "/mnt/e/week_runs/eval/a73/<run>/g3_frame.json agree_rate, runs mainF13_r1, mainF13_r2, mainF13_r3",
+     "reason": null,
+     "note": "CI = mean of the per-run 95% bounds (60 s segment bootstrap, 2000 resamples, seed 17), not a pooled CI",
+     "per_run": [
+      {
+       "run": "mainF13_r1",
+       "value": 0.8471204188481676,
+       "ci95": [
+        0.7797522183736311,
+        0.9089027181505196
+       ]
+      },
+      {
+       "run": "mainF13_r2",
+       "value": 0.838405036726128,
+       "ci95": [
+        0.7614411884502816,
+        0.9077430042427419
+       ]
+      },
+      {
+       "run": "mainF13_r3",
+       "value": 0.844900105152471,
+       "ci95": [
+        0.7756450645064507,
+        0.9100344559892561
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "lane_clrnet_rfs_phone",
+   "part": "lane",
+   "role": "phone_other",
+   "arch": "CLRNet-R18, curve repeat-factor-sampling weights (seed 29)",
+   "input_hw": [
+    320,
+    800
+   ],
+   "precision": "onnx fp32",
+   "backend": "onnxruntime CPU, xnnpack4 threads, on the A73",
+   "path": "E:/adastest_data/models/clrnet-r18-rfs-s29.onnx",
+   "source": "apps/android/app/src/proto/java/com/fa26ai71/adas/proto/LaneVariants.kt (clrnet800_rfs: models/clrnet-r18-rfs-s29.onnx, sha256, 800x320; LANE_THREADS_DEFAULT xnnpack4). PROTO_LANE_DEFAULT in that file is clrnet800_rfs, but the F13 runs (about 14 FPS) use ufldv2s800_htp, so the student is the phone_default row here.",
+   "path_resolved": "/mnt/e/adastest_data/models/clrnet-r18-rfs-s29.onnx",
+   "file": {
+    "exists": true,
+    "size_bytes": 47391836,
+    "size_mb": {
+     "value": 47.391836,
+     "ci95": null,
+     "source": "/mnt/e/adastest_data/models/clrnet-r18-rfs-s29.onnx (bytes / 1e6)",
+     "reason": null
+    },
+    "sha256": "0885f6e3384ff6d9b48675baee8b462085edfdf17e7d4984f022ee88ad343ab4",
+    "expected_sha256": "0885f6e3384ff6d9b48675baee8b462085edfdf17e7d4984f022ee88ad343ab4",
+    "sha256_matches_expected": true
+   },
+   "params": {
+    "value": 11789966,
+    "ci95": null,
+    "source": "/mnt/e/adastest_data/models/clrnet-r18-rfs-s29.onnx sum of graph initializer element counts (99 tensors)",
+    "reason": null
+   },
+   "gflops": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "onnx: GFLOPs not measured (no profiler in this script)"
+   },
+   "gflops_640x640": null,
+   "complexity_extra": {
+    "counted_on": "/mnt/e/adastest_data/models/clrnet-r18-rfs-s29.onnx",
+    "initializer_tensors": 99,
+    "note": "includes quantization scales and zero points when the graph is QDQ; weights stored as Constant nodes are not counted"
+   },
+   "latency_pc": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "n": 0
+   },
+   "latency_phone": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "no F13 run used this model (F13 lane_model is ufldv2s800_htp)"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "no F13 run used this model (F13 lane_model is ufldv2s800_htp)"
+    },
+    "n": 0
+   },
+   "accuracy": {
+    "metric": "agree rate vs the CLRNet teacher, CULane VAL (G3_frame); the teacher is 1.0 by definition",
+    "higher_is_better": true,
+    "primary": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "no eval json for this model in the listed inputs (lane_layer_a.json scores the student only)"
+    },
+    "map50_95": null,
+    "fidelity_labeled": null,
+    "a73": null,
+    "a73_primary": null
+   }
+  },
+  {
+   "id": "range_fuc_pc",
+   "part": "range",
+   "role": "pc_best",
+   "arch": "FUc: V2-M height prior fused with a self-calibrated ground-plane cue (online log fusion)",
+   "input_hw": [
+    1,
+    1
+   ],
+   "precision": "float64 arithmetic",
+   "backend": "geometry only; Kotlin port in RangeEstimators.kt, Python reference adas.range_fusion",
+   "path": "apps/android/app/src/proto/java/com/fa26ai71/adas/proto/depth/RangeEstimators.kt",
+   "source": "RangeEstimators.kt (class RangeFuc, RangeV2M); docs/reports/app/phone_vs_teacher_v1.json teachers.range; E:/week_runs/eval/kitti_layer_a.json ranges.fuc",
+   "path_resolved": "/mnt/e/wt_eval/apps/android/app/src/proto/java/com/fa26ai71/adas/proto/depth/RangeEstimators.kt",
+   "file": {
+    "exists": true,
+    "size_bytes": 4296,
+    "size_mb": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "n/a: no weights file (geometric code)"
+    },
+    "sha256": "4a398762a03055c6cc995478b9325c0fc2a3369c102077f476969b10e89b3d4c",
+    "expected_sha256": null,
+    "sha256_matches_expected": null
+   },
+   "params": {
+    "value": 0,
+    "ci95": null,
+    "source": "registry: geometric, no learned weights (class height priors and a few fitted constants only; checked in RangeFuc / RangeV2M)",
+    "reason": null
+   },
+   "gflops": {
+    "value": 0.0,
+    "ci95": null,
+    "source": "registry: a few arithmetic operations per box, reported as 0 (trivial)",
+    "reason": null
+   },
+   "gflops_640x640": null,
+   "complexity_extra": {
+    "note": "geometric, no learned weights (class height priors and a few fitted constants only; checked in RangeFuc / RangeV2M)"
+   },
+   "latency_pc": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "n": 0
+   },
+   "latency_phone": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "n/a: PC reference estimator"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "n/a: PC reference estimator"
+    },
+    "n": 0
+   },
+   "accuracy": {
+    "metric": "AbsRel vs GT, KITTI Tracking replay, 16 sequences",
+    "higher_is_better": false,
+    "primary": {
+     "value": 0.07917982646380478,
+     "ci95": [
+      0.0690587249217141,
+      0.09411374752727886
+     ],
+     "source": "/mnt/e/week_runs/eval/kitti_layer_a.json ranges.fuc.vs_gt.abs_rel",
+     "reason": null
+    },
+    "map50_95": null,
+    "fidelity_labeled": null,
+    "a73": null,
+    "a73_primary": null
+   }
+  },
+  {
+   "id": "range_v2m_phone",
+   "part": "range",
+   "role": "phone_other",
+   "arch": "V2-M: Z = fy * H_near[class] / box height",
+   "input_hw": [
+    1,
+    1
+   ],
+   "precision": "float64 arithmetic",
+   "backend": "Kotlin on the phone CPU (opt-in range=v2m)",
+   "path": "apps/android/app/src/proto/java/com/fa26ai71/adas/proto/depth/RangeEstimators.kt",
+   "source": "RangeEstimators.kt (class RangeV2M); RunConfig.kt (range v2m); E:/week_runs/eval/kitti_layer_a.json ranges.v2m",
+   "path_resolved": "/mnt/e/wt_eval/apps/android/app/src/proto/java/com/fa26ai71/adas/proto/depth/RangeEstimators.kt",
+   "file": {
+    "exists": true,
+    "size_bytes": 4296,
+    "size_mb": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "n/a: no weights file (geometric code)"
+    },
+    "sha256": "4a398762a03055c6cc995478b9325c0fc2a3369c102077f476969b10e89b3d4c",
+    "expected_sha256": null,
+    "sha256_matches_expected": null
+   },
+   "params": {
+    "value": 0,
+    "ci95": null,
+    "source": "registry: geometric, no learned weights (class height prior table only; checked in RangeV2M)",
+    "reason": null
+   },
+   "gflops": {
+    "value": 0.0,
+    "ci95": null,
+    "source": "registry: a few arithmetic operations per box, reported as 0 (trivial)",
+    "reason": null
+   },
+   "gflops_640x640": null,
+   "complexity_extra": {
+    "note": "geometric, no learned weights (class height prior table only; checked in RangeV2M)"
+   },
+   "latency_pc": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "n": 0
+   },
+   "latency_phone": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "no per-estimator timer in metrics.csv; a few arithmetic operations per box"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "no per-estimator timer in metrics.csv; a few arithmetic operations per box"
+    },
+    "n": 0
+   },
+   "accuracy": {
+    "metric": "AbsRel vs GT, KITTI Tracking replay, 16 sequences",
+    "higher_is_better": false,
+    "primary": {
+     "value": 0.08957324603393865,
+     "ci95": [
+      0.08059201751811099,
+      0.10106192069253717
+     ],
+     "source": "/mnt/e/week_runs/eval/kitti_layer_a.json ranges.v2m.vs_gt.abs_rel",
+     "reason": null
+    },
+    "map50_95": null,
+    "fidelity_labeled": {
+     "metric": "AbsRel vs FUc, KITTI Tracking replay",
+     "cell": {
+      "value": 0.030286624667324267,
+      "ci95": [
+       0.025391599141701398,
+       0.03484436345158343
+      ],
+      "source": "/mnt/e/week_runs/eval/kitti_layer_a.json ranges.v2m.vs_fuc.abs_rel",
+      "reason": null
+     }
+    },
+    "a73": {
+     "metric": "AbsRel vs FUc on the teacher boxes, A73 clip (fidelity, not accuracy)",
+     "file": "range_v2m.json",
+     "n_runs": 0,
+     "mean": null,
+     "min": null,
+     "max": null,
+     "per_run": [],
+     "missing": [
+      "/mnt/e/week_runs/eval/a73/mainF13_r1/range_v2m.json: abs_rel missing",
+      "/mnt/e/week_runs/eval/a73/mainF13_r2/range_v2m.json: abs_rel missing",
+      "/mnt/e/week_runs/eval/a73/mainF13_r3/range_v2m.json: abs_rel missing"
+     ]
+    },
+    "a73_primary": null
+   }
+  },
+  {
+   "id": "range_app_phone",
+   "part": "range",
+   "role": "phone_default",
+   "arch": "app estimator RangeSizePrior: class height prior, pinhole range minus 1.6 m bumper",
+   "input_hw": [
+    1,
+    1
+   ],
+   "precision": "float64 arithmetic",
+   "backend": "Kotlin on the phone CPU (default range=app)",
+   "path": "apps/android/app/src/proto/java/com/fa26ai71/adas/proto/RangeSizePrior.kt",
+   "source": "RangeSizePrior.kt (rangeFromHeight); RunConfig.kt (range app default); E:/adastest_data/runs/main/P/mainF13_r1/run.json (run_config.range app); E:/week_runs/eval/kitti_layer_a.json ranges.app",
+   "path_resolved": "/mnt/e/wt_eval/apps/android/app/src/proto/java/com/fa26ai71/adas/proto/RangeSizePrior.kt",
+   "file": {
+    "exists": true,
+    "size_bytes": 6268,
+    "size_mb": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "n/a: no weights file (geometric code)"
+    },
+    "sha256": "7f7ab4bd2eb5874832055437eeddb6f905e47559b5b906015c88e744d04f0747",
+    "expected_sha256": null,
+    "sha256_matches_expected": null
+   },
+   "params": {
+    "value": 0,
+    "ci95": null,
+    "source": "registry: geometric, no learned weights in the range formula (class height and sigma priors only). AdasPipeline can add an optional vehicle-type classifier for the lead box (VehicleTypeClassifier.kt); it is a separate model and is not counted here.",
+    "reason": null
+   },
+   "gflops": {
+    "value": 0.0,
+    "ci95": null,
+    "source": "registry: a few arithmetic operations per box, reported as 0 (trivial)",
+    "reason": null
+   },
+   "gflops_640x640": null,
+   "complexity_extra": {
+    "note": "geometric, no learned weights in the range formula (class height and sigma priors only). AdasPipeline can add an optional vehicle-type classifier for the lead box (VehicleTypeClassifier.kt); it is a separate model and is not counted here."
+   },
+   "latency_pc": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "run with --measure-pc (WSL python with CUDA)"
+    },
+    "n": 0
+   },
+   "latency_phone": {
+    "p50": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "no per-estimator timer in metrics.csv; a few arithmetic operations per box"
+    },
+    "p95": {
+     "value": null,
+     "ci95": null,
+     "source": null,
+     "reason": "no per-estimator timer in metrics.csv; a few arithmetic operations per box"
+    },
+    "n": 0
+   },
+   "accuracy": {
+    "metric": "AbsRel vs GT, KITTI Tracking replay, 16 sequences",
+    "higher_is_better": false,
+    "primary": {
+     "value": 0.09974527933654768,
+     "ci95": [
+      0.08777537632214011,
+      0.11119013246561688
+     ],
+     "source": "/mnt/e/week_runs/eval/kitti_layer_a.json ranges.app.vs_gt.abs_rel",
+     "reason": null
+    },
+    "map50_95": null,
+    "fidelity_labeled": {
+     "metric": "AbsRel vs FUc, KITTI Tracking replay",
+     "cell": {
+      "value": 0.04994038189692006,
+      "ci95": [
+       0.04627822776888655,
+       0.052747151708427385
+      ],
+      "source": "/mnt/e/week_runs/eval/kitti_layer_a.json ranges.app.vs_fuc.abs_rel",
+      "reason": null
+     }
+    },
+    "a73": {
+     "metric": "AbsRel vs FUc on the teacher boxes, A73 clip (fidelity, not accuracy)",
+     "file": "range_app.json",
+     "n_runs": 3,
+     "mean": 0.09993742807822388,
+     "min": 0.09955144668296498,
+     "max": 0.10053821027192032,
+     "per_run": [
+      {
+       "run": "mainF13_r1",
+       "value": 0.10053821027192032,
+       "ci95": [
+        0.08836394087196266,
+        0.1127977660977493
+       ]
+      },
+      {
+       "run": "mainF13_r2",
+       "value": 0.09972262727978638,
+       "ci95": [
+        0.08770202920385627,
+        0.11202680860212272
+       ]
+      },
+      {
+       "run": "mainF13_r3",
+       "value": 0.09955144668296498,
+       "ci95": [
+        0.08692616851214838,
+        0.11326719713670652
+       ]
+      }
+     ],
+     "missing": []
+    },
+    "a73_primary": null
+   }
+  }
+ ],
+ "comparisons": [
+  {
+   "part": "object",
+   "pc_id": "object_d1_pc",
+   "phone_id": "object_e5_db_phone",
+   "phone_role": "phone_default",
+   "params_ratio": {
+    "value": 4.297983247099495,
+    "ci95": null,
+    "source": "PC value / phone value",
+    "reason": null
+   },
+   "gflops_ratio": {
+    "value": 7.7703053471140695,
+    "ci95": null,
+    "source": "PC value / phone value",
+    "reason": null
+   },
+   "size_ratio": {
+    "value": 4.174883770217017,
+    "ci95": null,
+    "source": "PC value / phone value",
+    "reason": null
+   },
+   "latency_ratio_pc_over_phone": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "an input is not measured"
+   },
+   "accuracy_delta": {
+    "delta": -0.04439517714635233,
+    "ci95": [
+     -0.06405462037464123,
+     -0.02473573391806343
+    ],
+    "verdict": "phone worse",
+    "ci_method": "sqrt of the summed squared half-widths of the two source CIs (conservative; the paired CI is narrower)",
+    "text": "-4.4 points, 95% CI -6.4 to -2.5 (phone worse)"
+   },
+   "accuracy_reason": null,
+   "a73_fidelity_delta": null,
+   "map50_95_delta": {
+    "delta": -0.03836925004394409,
+    "ci95": null,
+    "ci_method": null,
+    "verdict": "no CI in source",
+    "text": "-3.8 points (no CI in source)"
+   },
+   "a73_fidelity": {
+    "metric": "mAP50 vs teacher pseudo-GT, A73 clip (fidelity, not accuracy)",
+    "file": "object.json",
+    "n_runs": 3,
+    "mean": 0.4201135250953487,
+    "min": 0.3825966629961898,
+    "max": 0.47922989931000365,
+    "per_run": [
+     {
+      "run": "mainF13_r1",
+      "value": 0.47922989931000365,
+      "ci95": [
+       0.44256440947564823,
+       0.6004882220662069
+      ]
+     },
+     {
+      "run": "mainF13_r2",
+      "value": 0.3985140129798528,
+      "ci95": [
+       0.36763229494959493,
+       0.5280327389242422
+      ]
+     },
+     {
+      "run": "mainF13_r3",
+      "value": 0.3825966629961898,
+      "ci95": [
+       0.33314943449468004,
+       0.6169924787491537
+      ]
+     }
+    ],
+    "missing": []
+   }
+  },
+  {
+   "part": "lane",
+   "pc_id": "lane_clrnet_r18_pc",
+   "phone_id": "lane_ufldv2_student_htp",
+   "phone_role": "phone_default",
+   "params_ratio": {
+    "value": 0.4301484355686134,
+    "ci95": null,
+    "source": "PC value / phone value",
+    "reason": null
+   },
+   "gflops_ratio": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "an input is not measured"
+   },
+   "size_ratio": {
+    "value": 1.697611235795191,
+    "ci95": null,
+    "source": "PC value / phone value",
+    "reason": null
+   },
+   "latency_ratio_pc_over_phone": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "an input is not measured"
+   },
+   "accuracy_delta": {
+    "delta": null,
+    "ci95": null,
+    "ci_method": null,
+    "verdict": "not measured",
+    "text": "not measured"
+   },
+   "accuracy_reason": "/mnt/e/week_runs/eval/lane_layer_a.json not found (scripts/eval/lane_layer_a.py writes it; it needs the CLRNet VAL predictions)",
+   "a73_fidelity_delta": {
+    "delta": -0.1565248130910778,
+    "ci95": [
+     -0.22483176426643686,
+     -0.08821786191571873
+    ],
+    "verdict": "phone worse",
+    "ci_method": "sqrt of the summed squared half-widths of the two source CIs (conservative; the paired CI is narrower)",
+    "text": "-15.7 points, 95% CI -22.5 to -8.8 (phone worse)",
+    "label": "fidelity to the PC teacher on A73",
+    "reason": null
+   },
+   "map50_95_delta": null,
+   "a73_fidelity": {
+    "metric": "G3_frame agree rate vs the CLRNet teacher on the PC, A73 clip (descriptive; the CI of each run is in a73_primary)",
+    "file": "g3_frame.json",
+    "n_runs": 3,
+    "mean": 0.8434751869089222,
+    "min": 0.838405036726128,
+    "max": 0.8471204188481676,
+    "per_run": [
+     {
+      "run": "mainF13_r1",
+      "value": 0.8471204188481676,
+      "ci95": null
+     },
+     {
+      "run": "mainF13_r2",
+      "value": 0.838405036726128,
+      "ci95": null
+     },
+     {
+      "run": "mainF13_r3",
+      "value": 0.844900105152471,
+      "ci95": null
+     }
+    ],
+    "missing": []
+   }
+  },
+  {
+   "part": "lane",
+   "pc_id": "lane_clrnet_r18_pc",
+   "phone_id": "lane_clrnet_rfs_phone",
+   "phone_role": "phone_other",
+   "params_ratio": {
+    "value": 1.0,
+    "ci95": null,
+    "source": "PC value / phone value",
+    "reason": null
+   },
+   "gflops_ratio": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "an input is not measured"
+   },
+   "size_ratio": {
+    "value": 1.0,
+    "ci95": null,
+    "source": "PC value / phone value",
+    "reason": null
+   },
+   "latency_ratio_pc_over_phone": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "an input is not measured"
+   },
+   "accuracy_delta": {
+    "delta": null,
+    "ci95": null,
+    "ci_method": null,
+    "verdict": "not measured",
+    "text": "not measured"
+   },
+   "accuracy_reason": "no eval json for this model in the listed inputs (lane_layer_a.json scores the student only)",
+   "a73_fidelity_delta": {
+    "delta": null,
+    "ci95": null,
+    "ci_method": null,
+    "verdict": "not measured",
+    "text": "not measured",
+    "label": "fidelity to the PC teacher on A73",
+    "reason": null
+   },
+   "map50_95_delta": null,
+   "a73_fidelity": null
+  },
+  {
+   "part": "range",
+   "pc_id": "range_fuc_pc",
+   "phone_id": "range_v2m_phone",
+   "phone_role": "phone_other",
+   "params_ratio": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "n/a: the phone value is 0"
+   },
+   "gflops_ratio": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "n/a: the phone value is 0"
+   },
+   "size_ratio": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "an input is not measured"
+   },
+   "latency_ratio_pc_over_phone": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "an input is not measured"
+   },
+   "accuracy_delta": {
+    "delta": 0.010393419570133872,
+    "ci95": [
+     -0.005783501442034544,
+     0.026570340582302288
+    ],
+    "verdict": "no clear difference",
+    "ci_method": "sqrt of the summed squared half-widths of the two source CIs (conservative; the paired CI is narrower)",
+    "text": "no clear difference (delta +1.0 points, 95% CI -0.6 to +2.7)"
+   },
+   "accuracy_reason": null,
+   "a73_fidelity_delta": null,
+   "map50_95_delta": null,
+   "a73_fidelity": {
+    "metric": "AbsRel vs FUc on the teacher boxes, A73 clip (fidelity, not accuracy)",
+    "file": "range_v2m.json",
+    "n_runs": 0,
+    "mean": null,
+    "min": null,
+    "max": null,
+    "per_run": [],
+    "missing": [
+     "/mnt/e/week_runs/eval/a73/mainF13_r1/range_v2m.json: abs_rel missing",
+     "/mnt/e/week_runs/eval/a73/mainF13_r2/range_v2m.json: abs_rel missing",
+     "/mnt/e/week_runs/eval/a73/mainF13_r3/range_v2m.json: abs_rel missing"
+    ]
+   }
+  },
+  {
+   "part": "range",
+   "pc_id": "range_fuc_pc",
+   "phone_id": "range_app_phone",
+   "phone_role": "phone_default",
+   "params_ratio": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "n/a: the phone value is 0"
+   },
+   "gflops_ratio": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "n/a: the phone value is 0"
+   },
+   "size_ratio": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "an input is not measured"
+   },
+   "latency_ratio_pc_over_phone": {
+    "value": null,
+    "ci95": null,
+    "source": null,
+    "reason": "an input is not measured"
+   },
+   "accuracy_delta": {
+    "delta": 0.020565452872742904,
+    "ci95": [
+     0.003418988492120259,
+     0.03771191725336555
+    ],
+    "verdict": "phone worse",
+    "ci_method": "sqrt of the summed squared half-widths of the two source CIs (conservative; the paired CI is narrower)",
+    "text": "+2.1 points, 95% CI +0.3 to +3.8 (phone worse)"
+   },
+   "accuracy_reason": null,
+   "a73_fidelity_delta": null,
+   "map50_95_delta": null,
+   "a73_fidelity": {
+    "metric": "AbsRel vs FUc on the teacher boxes, A73 clip (fidelity, not accuracy)",
+    "file": "range_app.json",
+    "n_runs": 3,
+    "mean": 0.09993742807822388,
+    "min": 0.09955144668296498,
+    "max": 0.10053821027192032,
+    "per_run": [
+     {
+      "run": "mainF13_r1",
+      "value": 0.10053821027192032,
+      "ci95": [
+       0.08836394087196266,
+       0.1127977660977493
+      ]
+     },
+     {
+      "run": "mainF13_r2",
+      "value": 0.09972262727978638,
+      "ci95": [
+       0.08770202920385627,
+       0.11202680860212272
+      ]
+     },
+     {
+      "run": "mainF13_r3",
+      "value": 0.09955144668296498,
+      "ci95": [
+       0.08692616851214838,
+       0.11326719713670652
+      ]
+     }
+    ],
+    "missing": []
+   }
+  }
+ ],
+ "phone_system": {
+  "variant": "F13",
+  "source": "/mnt/e/wt_app_test/docs/reports/app/app_fps_v1.json",
+  "runs": [
+   {
+    "dir": "mainF13_r1",
+    "fps_0_5min": 14.43,
+    "warn_rate_5_20min": 12.21111111111111
+   },
+   {
+    "dir": "mainF13_r2",
+    "fps_0_5min": 14.453333333333333,
+    "warn_rate_5_20min": 12.162222222222223
+   },
+   {
+    "dir": "mainF13_r3",
+    "fps_0_5min": 14.436666666666667,
+    "warn_rate_5_20min": 12.14
+   }
+  ],
+  "fps_0_5min": {
+   "value": 14.44,
+   "ci95": null,
+   "source": "/mnt/e/wt_app_test/docs/reports/app/app_fps_v1.json variants.F13.fps_0_5min_mean",
+   "reason": null
+  },
+  "warn_rate_5_20min": {
+   "value": 12.171111111111111,
+   "ci95": null,
+   "source": "/mnt/e/wt_app_test/docs/reports/app/app_fps_v1.json variants.F13.warn_rate_5_20min_mean",
+   "reason": null
+  },
+  "det_rate_5_20min": {
+   "value": 6.765185185185185,
+   "ci95": null,
+   "source": "/mnt/e/wt_app_test/docs/reports/app/app_fps_v1.json variants.F13.det_rate_5_20min_mean",
+   "reason": null
+  }
+ },
+ "not_measured": [
+  {
+   "where": "object_d1_pc.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "object_d1_pc.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "object_e5_db_phone.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "object_e5_db_phone.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_clrnet_r18_pc.gflops",
+   "reason": "onnx: GFLOPs not measured (no profiler in this script)"
+  },
+  {
+   "where": "lane_clrnet_r18_pc.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_clrnet_r18_pc.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_ufldv2_student_htp.gflops",
+   "reason": "onnx: GFLOPs not measured (no profiler in this script)"
+  },
+  {
+   "where": "lane_ufldv2_student_htp.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_ufldv2_student_htp.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_ufldv2_student_htp.accuracy.primary",
+   "reason": "/mnt/e/week_runs/eval/lane_layer_a.json not found (scripts/eval/lane_layer_a.py writes it; it needs the CLRNet VAL predictions)"
+  },
+  {
+   "where": "lane_clrnet_rfs_phone.gflops",
+   "reason": "onnx: GFLOPs not measured (no profiler in this script)"
+  },
+  {
+   "where": "lane_clrnet_rfs_phone.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_clrnet_rfs_phone.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "lane_clrnet_rfs_phone.latency_phone.p50",
+   "reason": "no F13 run used this model (F13 lane_model is ufldv2s800_htp)"
+  },
+  {
+   "where": "lane_clrnet_rfs_phone.latency_phone.p95",
+   "reason": "no F13 run used this model (F13 lane_model is ufldv2s800_htp)"
+  },
+  {
+   "where": "lane_clrnet_rfs_phone.accuracy.primary",
+   "reason": "no eval json for this model in the listed inputs (lane_layer_a.json scores the student only)"
+  },
+  {
+   "where": "range_fuc_pc.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_fuc_pc.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_v2m_phone.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_v2m_phone.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_v2m_phone.latency_phone.p50",
+   "reason": "no per-estimator timer in metrics.csv; a few arithmetic operations per box"
+  },
+  {
+   "where": "range_v2m_phone.latency_phone.p95",
+   "reason": "no per-estimator timer in metrics.csv; a few arithmetic operations per box"
+  },
+  {
+   "where": "range_v2m_phone.accuracy.a73.missing",
+   "reason": "/mnt/e/week_runs/eval/a73/mainF13_r1/range_v2m.json: abs_rel missing"
+  },
+  {
+   "where": "range_v2m_phone.accuracy.a73.missing",
+   "reason": "/mnt/e/week_runs/eval/a73/mainF13_r2/range_v2m.json: abs_rel missing"
+  },
+  {
+   "where": "range_v2m_phone.accuracy.a73.missing",
+   "reason": "/mnt/e/week_runs/eval/a73/mainF13_r3/range_v2m.json: abs_rel missing"
+  },
+  {
+   "where": "range_app_phone.latency_pc.p50",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_app_phone.latency_pc.p95",
+   "reason": "run with --measure-pc (WSL python with CUDA)"
+  },
+  {
+   "where": "range_app_phone.latency_phone.p50",
+   "reason": "no per-estimator timer in metrics.csv; a few arithmetic operations per box"
+  },
+  {
+   "where": "range_app_phone.latency_phone.p95",
+   "reason": "no per-estimator timer in metrics.csv; a few arithmetic operations per box"
+  }
+ ],
+ "summary": [
+  "Object: to reach ~14 FPS on the A73 the phone model (object_e5_db_phone) is 4.3 times smaller in parameters and 7.8 times fewer GFLOPs and loses 4.4 mAP50 points; mAP50-95 is 3.8 points lower (separate ultralytics val runs, no CI).",
+  "Lane: to reach ~14 FPS on the A73 the phone model (lane_ufldv2_student_htp) is 2.3 times larger in parameters and lower by an unmeasured factor in GFLOPs and has an unmeasured agree loss on CULane VAL and loses 15.7 agree points on the A73 clip (fidelity to the PC teacher on A73).",
+  "Range: FUc, V2-M and the app estimator (range_app_phone) are geometric with no learned weights, so there are no parameters or GFLOPs to cut; against FUc the app estimator loses 2.1 AbsRel points on KITTI Tracking.",
+  "Latency: on the A73 the detector takes p50 63.7 ms and lane inference p50 23.1 ms; the PC teacher forward takes p50 not measured ms; the phone runs 14.44 FPS over minutes 0-5 with a warn rate (minutes 5-20) of 12.17.",
+  "Caveats: delta CIs combine the two source CIs and are conservative; the A73 clip has no labels, so its numbers are fidelity to the teacher, not accuracy; 30 items are not measured and each has its reason below."
+ ],
+ "chart": {
+  "written": true,
+  "path": "/mnt/e/wt_eval/docs/reports/app/phone_vs_pc_models.png",
+  "reason": null
+ }
+}

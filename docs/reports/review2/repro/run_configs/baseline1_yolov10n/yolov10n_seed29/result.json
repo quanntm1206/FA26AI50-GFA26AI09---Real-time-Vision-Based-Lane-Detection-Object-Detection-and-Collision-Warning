@@ -1,0 +1,67 @@
+{
+ "model": "yolov10n",
+ "seed": 29,
+ "train_hp": {
+  "imgsz": 640,
+  "epochs": 50,
+  "patience": 10,
+  "batch": 16,
+  "nbs": 64,
+  "optimizer": "SGD",
+  "lr0": 0.01,
+  "lrf": 0.01,
+  "momentum": 0.937,
+  "weight_decay": 0.0005,
+  "warmup_epochs": 3.0,
+  "cos_lr": false,
+  "close_mosaic": 10,
+  "seed": 29,
+  "deterministic": true,
+  "amp": true,
+  "hsv_h": 0.015,
+  "hsv_s": 0.7,
+  "hsv_v": 0.4,
+  "degrees": 0.0,
+  "translate": 0.1,
+  "scale": 0.5,
+  "shear": 0.0,
+  "perspective": 0.0,
+  "flipud": 0.0,
+  "fliplr": 0.5,
+  "mosaic": 1.0,
+  "mixup": 0.0,
+  "copy_paste": 0.0
+ },
+ "val": {
+  "imgsz": 640,
+  "batch": 16,
+  "conf": 0.001,
+  "iou": 0.7,
+  "split": "val"
+ },
+ "overrides": {
+  "workers": 4
+ },
+ "workers": 4,
+ "train_wall_s": 22754.036762952805,
+ "protocol_sha256": "79bcf993a88faf6f86a8205235ce81da578d6167f036522f69c7ff9835c4ebeb",
+ "best_pt": {
+  "path": "/out/runs/yolov10n_seed29/weights/best.pt",
+  "sha256": "95b59b6bd0e7be0f81ec6172678caa3c1568a2631a88e384000b5ba33037ab36"
+ },
+ "mAP50": 0.4399732114495336,
+ "mAP50_95": 0.24435344099370046,
+ "per_class_mAP50_95": {
+  "pedestrian": 0.2357813337175753,
+  "rider": 0.15879477909800155,
+  "car": 0.44388391522212983,
+  "truck": 0.39890340916929895,
+  "bus": 0.41237275309734933,
+  "train": 0.0,
+  "motorcycle": 0.15440763644158612,
+  "bicycle": 0.16277545330036147,
+  "traffic light": 0.19032175051397127,
+  "traffic sign": 0.28629337937673116
+ },
+ "note": "extra-seed run for mean+-std (C3); not a protocol result (protocol locks seed 17)"
+}

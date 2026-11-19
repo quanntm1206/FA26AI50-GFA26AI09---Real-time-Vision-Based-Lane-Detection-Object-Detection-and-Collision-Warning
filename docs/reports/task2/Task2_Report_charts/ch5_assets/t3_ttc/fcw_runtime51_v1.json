@@ -1,0 +1,371 @@
+{
+ "schema": "fcw-runtime51-v1",
+ "rule": "E4 Kalman ln(h), TTC<3.5 s, debounce 2 (runtime --fcw-scale, real dt)",
+ "events": 51,
+ "warned": 51,
+ "warned_ge_2.0s": 33,
+ "warned_ge_1.5s": 44,
+ "median_gt_ttc_at_warning_s": 2.328336719404689,
+ "dropped_frames_total": 87,
+ "frames_total": 4786,
+ "episodes_with_drop_in_last_1.5s": 28,
+ "per_episode": [
+  {
+   "episode": "ep000_CCRs_ClearNoon_30kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 2.495868417236753,
+   "frames": 142,
+   "dropped": 2,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep001_CCRs_WetCloudyNoon_30kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 3.8260667776788293,
+   "frames": 144,
+   "dropped": 2,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep002_CCRs_ClearNoon_30kmh_t2_2021",
+   "gt_ttc_at_first_warning": 2.865714993834347,
+   "frames": 138,
+   "dropped": 2,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep003_CCRs_WetCloudyNoon_30kmh_t2_2021",
+   "gt_ttc_at_first_warning": 2.348924799932221,
+   "frames": 140,
+   "dropped": 2,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep004_CCRs_ClearNoon_30kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 3.1051518308885364,
+   "frames": 142,
+   "dropped": 2,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep005_CCRs_WetCloudyNoon_30kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 1.5762984050251692,
+   "frames": 144,
+   "dropped": 12,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep006_CCRs_ClearNoon_40kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 2.939449944644062,
+   "frames": 104,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep007_CCRs_WetCloudyNoon_40kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 2.3822377385611984,
+   "frames": 106,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep008_CCRs_ClearNoon_40kmh_t2_2021",
+   "gt_ttc_at_first_warning": 2.4376895796395637,
+   "frames": 107,
+   "dropped": 7,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep009_CCRs_WetCloudyNoon_40kmh_t2_2021",
+   "gt_ttc_at_first_warning": 2.526606821908522,
+   "frames": 109,
+   "dropped": 2,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep010_CCRs_ClearNoon_40kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 2.659319225667579,
+   "frames": 104,
+   "dropped": 2,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep011_CCRs_WetCloudyNoon_40kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 2.886469206292727,
+   "frames": 106,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep012_CCRs_ClearNoon_50kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 2.227358492755651,
+   "frames": 87,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep013_CCRs_WetCloudyNoon_50kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 1.8870634736293568,
+   "frames": 89,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep014_CCRs_ClearNoon_50kmh_t2_2021",
+   "gt_ttc_at_first_warning": 2.328336719404689,
+   "frames": 85,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep015_CCRs_WetCloudyNoon_50kmh_t2_2021",
+   "gt_ttc_at_first_warning": 2.1401533676914735,
+   "frames": 86,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep016_CCRs_ClearNoon_50kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 2.3374630706708563,
+   "frames": 87,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep017_CCRs_WetCloudyNoon_50kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 2.3895211949099195,
+   "frames": 89,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep018_CCRs_ClearNoon_60kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 1.9170088936987106,
+   "frames": 73,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep019_CCRs_WetCloudyNoon_60kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 2.005690587980446,
+   "frames": 74,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep020_CCRs_ClearNoon_60kmh_t2_2021",
+   "gt_ttc_at_first_warning": 1.81498866481332,
+   "frames": 75,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep021_CCRs_WetCloudyNoon_60kmh_t2_2021",
+   "gt_ttc_at_first_warning": 1.8413498571765514,
+   "frames": 76,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep022_CCRs_ClearNoon_60kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 1.9259932201869767,
+   "frames": 73,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep023_CCRs_WetCloudyNoon_60kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 1.9167523616563327,
+   "frames": 74,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep024_CCRm_ClearNoon_50kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 3.176784789660089,
+   "frames": 69,
+   "dropped": 1,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep025_CCRm_WetCloudyNoon_50kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 2.4899732814712943,
+   "frames": 72,
+   "dropped": 1,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep026_CCRm_ClearNoon_50kmh_t2_2021",
+   "gt_ttc_at_first_warning": 2.88362876446761,
+   "frames": 62,
+   "dropped": 1,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep027_CCRm_WetCloudyNoon_50kmh_t2_2021",
+   "gt_ttc_at_first_warning": 3.0310354828029493,
+   "frames": 64,
+   "dropped": 1,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep028_CCRm_ClearNoon_50kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 2.800244995283054,
+   "frames": 69,
+   "dropped": 2,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep029_CCRm_WetCloudyNoon_50kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 3.095583662084694,
+   "frames": 72,
+   "dropped": 1,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep030_CCRm_ClearNoon_70kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 4.164397043716981,
+   "frames": 46,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep031_CCRm_WetCloudyNoon_70kmh_mkz_2020",
+   "gt_ttc_at_first_warning": 2.4595178889977154,
+   "frames": 47,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep032_CCRm_ClearNoon_70kmh_t2_2021",
+   "gt_ttc_at_first_warning": 1.7838696217794345,
+   "frames": 44,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep033_CCRm_WetCloudyNoon_70kmh_t2_2021",
+   "gt_ttc_at_first_warning": 2.0918400361833642,
+   "frames": 46,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep034_CCRm_ClearNoon_70kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 2.6041044875369663,
+   "frames": 46,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep035_CCRm_WetCloudyNoon_70kmh_cooper_s_2021",
+   "gt_ttc_at_first_warning": 2.351280474586366,
+   "frames": 47,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep036_CCRb_ClearNoon_50kmh_mkz_2020_g12_b0.4",
+   "gt_ttc_at_first_warning": 1.026998654530258,
+   "frames": 105,
+   "dropped": 0,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep037_CCRb_ClearNoon_50kmh_t2_2021_g12_b0.4",
+   "gt_ttc_at_first_warning": 2.239640317542391,
+   "frames": 103,
+   "dropped": 0,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep038_CCRb_ClearNoon_50kmh_cooper_s_2021_g12_b0.4",
+   "gt_ttc_at_first_warning": 1.2579625614312089,
+   "frames": 104,
+   "dropped": 0,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep039_CCRb_ClearNoon_50kmh_mkz_2020_g12_b0.8",
+   "gt_ttc_at_first_warning": 0.9799928144115072,
+   "frames": 103,
+   "dropped": 0,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep040_CCRb_ClearNoon_50kmh_t2_2021_g12_b0.8",
+   "gt_ttc_at_first_warning": 2.4933610517078453,
+   "frames": 102,
+   "dropped": 0,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep041_CCRb_ClearNoon_50kmh_cooper_s_2021_g12_b0.8",
+   "gt_ttc_at_first_warning": 1.110623849085853,
+   "frames": 103,
+   "dropped": 0,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep042_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.4",
+   "gt_ttc_at_first_warning": 2.028595466712258,
+   "frames": 120,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep043_CCRb_ClearNoon_50kmh_t2_2021_g40_b0.4",
+   "gt_ttc_at_first_warning": 1.73953640064084,
+   "frames": 108,
+   "dropped": 2,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep044_CCRb_ClearNoon_50kmh_cooper_s_2021_g40_b0.4",
+   "gt_ttc_at_first_warning": 1.623335834308881,
+   "frames": 119,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep045_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.8",
+   "gt_ttc_at_first_warning": 2.163996404034074,
+   "frames": 120,
+   "dropped": 2,
+   "dropped_last_1.5s": 2
+  },
+  {
+   "episode": "ep046_CCRb_ClearNoon_50kmh_t2_2021_g40_b0.8",
+   "gt_ttc_at_first_warning": 1.4821249032463455,
+   "frames": 107,
+   "dropped": 1,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep047_CCRb_ClearNoon_50kmh_cooper_s_2021_g40_b0.8",
+   "gt_ttc_at_first_warning": 1.9354752256200047,
+   "frames": 117,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep048_CCRb70_ClearNoon_70kmh_mkz_2020_g40_b0.8",
+   "gt_ttc_at_first_warning": 1.3779244753671236,
+   "frames": 118,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  },
+  {
+   "episode": "ep049_CCRb70_ClearNoon_70kmh_t2_2021_g40_b0.8",
+   "gt_ttc_at_first_warning": 3.1897784379714653,
+   "frames": 103,
+   "dropped": 1,
+   "dropped_last_1.5s": 0
+  },
+  {
+   "episode": "ep050_CCRb70_ClearNoon_70kmh_cooper_s_2021_g40_b0.8",
+   "gt_ttc_at_first_warning": 1.4145914725719293,
+   "frames": 116,
+   "dropped": 1,
+   "dropped_last_1.5s": 1
+  }
+ ]
+}

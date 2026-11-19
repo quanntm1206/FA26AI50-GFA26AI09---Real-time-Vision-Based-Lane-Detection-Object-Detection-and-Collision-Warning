@@ -1,0 +1,95 @@
+val_every: 1000
+model_checkpoint_interval: 1
+seed: 43
+model:
+  name: LaneATT
+  parameters:
+    backbone: resnet18
+    S: 72
+    topk_anchors: 1000
+    anchors_freq_path: "/mnt/e/\u0110\u1ED3 \xE1n/FA26AI71_Real-time Vision-Based\
+      \ Lane Detection, Object Detection, and Collision Warning System for Driver\
+      \ Assistance/external/lane/laneatt/data/culane_anchors_freq.pt"
+    img_h: 360
+    img_w: 640
+batch_size: 8
+epochs: 15
+loss_parameters: {}
+train_parameters:
+  conf_threshold: null
+  nms_thres: 15.0
+  nms_topk: 3000
+test_parameters:
+  conf_threshold: 0.5
+  nms_thres: 50.0
+  nms_topk: 4
+optimizer:
+  name: Adam
+  parameters:
+    lr: 0.0003
+lr_scheduler:
+  name: CosineAnnealingLR
+  parameters:
+    T_max: 166650
+datasets:
+  train:
+    type: LaneDataset
+    parameters:
+      S: 72
+      dataset: culane
+      split: train
+      img_size:
+      - 360
+      - 640
+      max_lanes: 4
+      normalize: false
+      aug_chance: 1.0
+      augmentations:
+      - name: Affine
+        parameters:
+          translate_px:
+            x: !!python/tuple
+            - -25
+            - 25
+            y: !!python/tuple
+            - -10
+            - 10
+          rotate: !!python/tuple
+          - -6
+          - 6
+          scale: !!python/tuple
+          - 0.85
+          - 1.15
+      - name: HorizontalFlip
+        parameters:
+          p: 0.5
+      root: "/mnt/e/\u0110\u1ED3 \xE1n/data/canonical/CULane"
+  test:
+    type: LaneDataset
+    parameters:
+      S: 72
+      dataset: culane
+      split: test
+      img_size:
+      - 360
+      - 640
+      max_lanes: 4
+      normalize: false
+      aug_chance: 0
+      augmentations: null
+      root: "/mnt/e/\u0110\u1ED3 \xE1n/data/canonical/CULane"
+  val:
+    type: LaneDataset
+    parameters:
+      S: 72
+      dataset: culane
+      split: val
+      img_size:
+      - 288
+      - 512
+      max_lanes: 4
+      normalize: false
+      aug_chance: 0
+      augmentations: null
+      root: "/mnt/e/\u0110\u1ED3 \xE1n/data/canonical/CULane"
+workers: 0

@@ -1,0 +1,240 @@
+{
+ "schema": "quan-lane-h3v2-c16u-posthoc-v1",
+ "note": "post-hoc: C16U was trained after C16 was locked; H3 v2 labels were already used to report C16b. Not a gate decision.",
+ "validation": {
+  "max_abs_prob_diff_onnx_vs_pt_C16": 3.129243850708008e-07,
+  "mismatches_vs_stored": {
+   "C16": 0,
+   "C16_pt": 0,
+   "C16b": 0,
+   "C16b_pt": 0
+  }
+ },
+ "results": {
+  "C16": {
+   "all": {
+    "n": 649,
+    "covered": 649,
+    "coverage": 1.0,
+    "type_accuracy": 0.9892141756548536,
+    "acc_unknown_wrong": 0.9892141756548536
+   },
+   "ci95_type_accuracy_by_frame": [
+    0.9802108206610531,
+    0.9954200218767455
+   ],
+   "strata": {
+    "A73 day": {
+     "n": 531,
+     "covered": 531,
+     "coverage": 1.0,
+     "type_accuracy": 0.992467043314501,
+     "acc_unknown_wrong": 0.992467043314501
+    },
+    "dashcam dusk": {
+     "n": 8,
+     "covered": 8,
+     "coverage": 1.0,
+     "type_accuracy": 1.0,
+     "acc_unknown_wrong": 1.0
+    },
+    "dashcam night": {
+     "n": 110,
+     "covered": 110,
+     "coverage": 1.0,
+     "type_accuracy": 0.9727272727272728,
+     "acc_unknown_wrong": 0.9727272727272728
+    }
+   },
+   "confusion": {
+    "broken -> broken": 382,
+    "solid -> solid": 260,
+    "solid -> broken": 5,
+    "mixed -> solid": 1,
+    "broken -> solid": 1
+   }
+  },
+  "C16b": {
+   "all": {
+    "n": 649,
+    "covered": 646,
+    "coverage": 0.9953775038520801,
+    "type_accuracy": 0.9907120743034056,
+    "acc_unknown_wrong": 0.9861325115562404
+   },
+   "ci95_type_accuracy_by_frame": [
+    0.9828926905132193,
+    0.9969183359013868
+   ],
+   "strata": {
+    "A73 day": {
+     "n": 531,
+     "covered": 528,
+     "coverage": 0.9943502824858758,
+     "type_accuracy": 0.9943181818181818,
+     "acc_unknown_wrong": 0.9887005649717514
+    },
+    "dashcam dusk": {
+     "n": 8,
+     "covered": 8,
+     "coverage": 1.0,
+     "type_accuracy": 1.0,
+     "acc_unknown_wrong": 1.0
+    },
+    "dashcam night": {
+     "n": 110,
+     "covered": 110,
+     "coverage": 1.0,
+     "type_accuracy": 0.9727272727272728,
+     "acc_unknown_wrong": 0.9727272727272728
+    }
+   },
+   "confusion": {
+    "broken -> broken": 381,
+    "solid -> solid": 259,
+    "broken -> None": 1,
+    "solid -> broken": 4,
+    "solid -> None": 2,
+    "mixed -> solid": 1,
+    "broken -> solid": 1
+   }
+  },
+  "C16U": {
+   "all": {
+    "n": 649,
+    "covered": 649,
+    "coverage": 1.0,
+    "type_accuracy": 0.9892141756548536,
+    "acc_unknown_wrong": 0.9892141756548536
+   },
+   "ci95_type_accuracy_by_frame": [
+    0.9800613496932515,
+    0.9968847352024922
+   ],
+   "strata": {
+    "A73 day": {
+     "n": 531,
+     "covered": 531,
+     "coverage": 1.0,
+     "type_accuracy": 0.9943502824858758,
+     "acc_unknown_wrong": 0.9943502824858758
+    },
+    "dashcam dusk": {
+     "n": 8,
+     "covered": 8,
+     "coverage": 1.0,
+     "type_accuracy": 1.0,
+     "acc_unknown_wrong": 1.0
+    },
+    "dashcam night": {
+     "n": 110,
+     "covered": 110,
+     "coverage": 1.0,
+     "type_accuracy": 0.9636363636363636,
+     "acc_unknown_wrong": 0.9636363636363636
+    }
+   },
+   "confusion": {
+    "broken -> broken": 381,
+    "solid -> solid": 261,
+    "solid -> broken": 4,
+    "mixed -> solid": 1,
+    "broken -> solid": 2
+   }
+  },
+  "C16Ub": {
+   "all": {
+    "n": 649,
+    "covered": 649,
+    "coverage": 1.0,
+    "type_accuracy": 0.9892141756548536,
+    "acc_unknown_wrong": 0.9892141756548536
+   },
+   "ci95_type_accuracy_by_frame": [
+    0.9800613496932515,
+    0.9968847352024922
+   ],
+   "strata": {
+    "A73 day": {
+     "n": 531,
+     "covered": 531,
+     "coverage": 1.0,
+     "type_accuracy": 0.9943502824858758,
+     "acc_unknown_wrong": 0.9943502824858758
+    },
+    "dashcam dusk": {
+     "n": 8,
+     "covered": 8,
+     "coverage": 1.0,
+     "type_accuracy": 1.0,
+     "acc_unknown_wrong": 1.0
+    },
+    "dashcam night": {
+     "n": 110,
+     "covered": 110,
+     "coverage": 1.0,
+     "type_accuracy": 0.9636363636363636,
+     "acc_unknown_wrong": 0.9636363636363636
+    }
+   },
+   "confusion": {
+    "broken -> broken": 381,
+    "solid -> solid": 261,
+    "solid -> broken": 4,
+    "mixed -> solid": 1,
+    "broken -> solid": 2
+   }
+  }
+ },
+ "paired": {
+  "C16U_vs_C16": {
+   "only_C16U_correct": 1,
+   "only_C16_correct": 1,
+   "p_exact": 1.0
+  },
+  "C16Ub_vs_C16b": {
+   "only_C16Ub_correct": 3,
+   "only_C16b_correct": 1,
+   "p_exact": 0.625
+  },
+  "C16U_vs_C16b": {
+   "only_C16U_correct": 3,
+   "only_C16b_correct": 1,
+   "p_exact": 0.625
+  }
+ },
+ "models": {
+  "C16_oversampled": [
+   {
+    "model": "/mnt/e/FA26AI71_Quan/artifacts/lane/intrusion_next/dz_rv3_h3_bdd_20261003/c15_run1/seed0/epoch9.pt",
+    "model_sha256": "5888163cfd051b3b0f850c063c19186bff49acc2360a89705a06ac5399dcf4db"
+   },
+   {
+    "model": "/mnt/e/FA26AI71_Quan/artifacts/lane/intrusion_next/dz_rv3_h3_bdd_20261003/c15_run1/seed1/epoch10.pt",
+    "model_sha256": "83406dea8241261cbded74218b24902a0bc9e301f16ca18d216f3e56d47c28f8"
+   },
+   {
+    "model": "/mnt/e/FA26AI71_Quan/artifacts/lane/intrusion_next/dz_rv3_h3_bdd_20261003/c15_run1/seed2/epoch9.pt",
+    "model_sha256": "6a38a18fc4459254b36d3c4e98711ef1099c355f71c919c9a3514fbabd3a8377"
+   }
+  ],
+  "C16U_uniform": [
+   {
+    "model": "/mnt/e/FA26AI71_Quan/artifacts/lane/intrusion_next/dz_rv3_h3_bdd_20261003/imbalance_ablation_v1/c15u_run1/seed0/epoch9.pt",
+    "model_sha256": "99a7480965e32ce5d335b127383e0db144339c4d7a33dab9f0724a8612f5ca6a"
+   },
+   {
+    "model": "/mnt/e/FA26AI71_Quan/artifacts/lane/intrusion_next/dz_rv3_h3_bdd_20261003/imbalance_ablation_v1/c15u_run1/seed1/epoch11.pt",
+    "model_sha256": "fcdf18096b6fd04f8353b9cfc68516572e85345907b491b36ccba39a44e266f5"
+   },
+   {
+    "model": "/mnt/e/FA26AI71_Quan/artifacts/lane/intrusion_next/dz_rv3_h3_bdd_20261003/imbalance_ablation_v1/c15u_run1/seed2/epoch12.pt",
+    "model_sha256": "42dc48e288e4b54c69e0fdf53c295671ae1abc32f1920f59ad82b860d4b62962"
+   }
+  ]
+ },
+ "files": {
+  "labels_final_v1.json": "a79fcc748562ebe3e1109530dd53ae81aee2f5c7ab088a2e44a0392bfc4493a6",
+  "script": "8a457a9cf92c62f6e822e297390ebad7708a4ed302a1a7c7b363521eaa30fa7e"
+ }
+}

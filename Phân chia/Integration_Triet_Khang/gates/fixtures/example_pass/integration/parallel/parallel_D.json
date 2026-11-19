@@ -1,0 +1,44 @@
+{
+ "schema": "object-rv2-parallel-v3",
+ "dummy": false,
+ "models": [
+  "lane_clrnet_onnx",
+  "object_yolo11s-seg",
+  "depth_da2_small"
+ ],
+ "backend_info": {
+  "lane_clrnet_onnx": {
+   "onnx_providers_active": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+   ]
+  }
+ },
+ "stale_ms": 300.0,
+ "source_fps": 30.0,
+ "every": {
+  "depth_da2_small": 3
+ },
+ "max_inflight": 2,
+ "gpu_peak_allocated_mb_torch": 900.0,
+ "runs": {
+  "parallel": {
+   "frames": 200,
+   "wall_s": 6.6,
+   "throughput_fps": 30.0,
+   "e2e_ms_from_capture": {
+    "p50": 15.0,
+    "p95": 30.0,
+    "mean": 17.0,
+    "n": 200
+   },
+   "per_model_infer_ms": {},
+   "per_model_age_ms": {},
+   "degraded_frames": 0,
+   "reason_counts": {},
+   "dropped_frames": 0,
+   "offered_frames": 200
+  }
+ },
+ "note": "SYNTHETIC_FIXTURE_NOT_A_RESULT"
+}

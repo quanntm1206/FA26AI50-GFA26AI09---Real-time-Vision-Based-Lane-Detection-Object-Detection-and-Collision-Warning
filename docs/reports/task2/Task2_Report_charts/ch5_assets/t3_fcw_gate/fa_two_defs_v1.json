@@ -1,0 +1,55 @@
+{
+ "schema": "fcw-fa-two-definitions-v1",
+ "rule": "E4/3.5 s/2, lead lane, replay of runtime fcw_scale (a85005b), warm-up 2 s excluded",
+ "dev_car_following": {
+  "dev_def": {
+   "onsets": 3,
+   "per_10min": 0.7401315789473685,
+   "ci95_per_10min": [
+    0.1526329250564806,
+    2.162978553390376
+   ]
+  },
+  "ho_def": {
+   "onsets": 11,
+   "per_10min": 2.713815789473684,
+   "ci95_per_10min": [
+    1.3547270642854046,
+    4.855766080584364
+   ]
+  },
+  "minutes": 40.53
+ },
+ "carla_fa_v1": {
+  "dev_def": {
+   "onsets": 13,
+   "per_10min": 4.431818181818182,
+   "ci95_per_10min": [
+    2.359756531024023,
+    7.5785440630087075
+   ]
+  },
+  "ho_def": {
+   "onsets": 13,
+   "per_10min": 4.431818181818182,
+   "ci95_per_10min": [
+    2.359756531024023,
+    7.5785440630087075
+   ]
+  },
+  "minutes": 29.33
+ },
+ "a73_v2": {
+  "minutes": 29.99,
+  "false": 69,
+  "false_ci95_per_10min": [
+   17.901339965603476,
+   29.1176779243232
+  ],
+  "false_plus_unclear": 86,
+  "fpu_ci95_per_10min": [
+   22.937278841003664,
+   35.41490509568096
+  ]
+ }
+}

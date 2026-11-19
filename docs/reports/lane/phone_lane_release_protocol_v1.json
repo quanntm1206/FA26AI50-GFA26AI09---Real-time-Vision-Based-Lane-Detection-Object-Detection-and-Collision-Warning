@@ -1,0 +1,92 @@
+{
+  "schema": "fa26ai71-phone-lane-release-protocol-v1",
+  "registered_utc": "2026-11-04",
+  "status": "pre-registered before any measurement of these configurations; amendments appended, earlier fields never edited",
+  "follows": "LANE_FULL_REPORT.md section 9 (exp v4: 3.31 FPS, 1.16 lane/s minutes 4-10, 1 run) and the task brief 'Go nghen lane' stage A (A1-A8)",
+  "question": "Does the merged release with the yolo11n GPU detector, the cost cuts A3-A5 and ThermalPolicy v7 keep or raise sustained pipeline FPS and lane results/s on the A73, safely?",
+  "device": "Samsung Galaxy A73 SM-A736B, Snapdragon 778G",
+  "configs": {
+    "baseline": {
+      "apk": "release/fa26ai71-20261104 @ 63a9a60 (sync lane, ThermalPolicy v1, yolov8s_int8_320 ONNX)",
+      "extras": "deployed detector, thermal_policy=app"
+    },
+    "A": {
+      "apk": "app/feat-lane-release-merge @ d932a6a (merge of app/exp-lane-phone-fps + yolo11n_tflite_544x960 GPU default)",
+      "extras": "thermal_policy=app (v4), lane async, xnnpack4"
+    },
+    "Aplus": {
+      "apk": "app/feat-lane-release-merge @ build used for the runs (A3 instrumentation, A4 direct YUV, A5 buffer reuse)",
+      "extras": "thermal_policy=app (v4), lane async, lane threads/spin from step A7, yuv_path=direct"
+    },
+    "Aplus_v7": {
+      "apk": "same as Aplus",
+      "extras": "thermal_policy=app_v7, otherwise as Aplus"
+    }
+  },
+  "step_A7": {
+    "what": "4 stream runs of 600 s with the Aplus APK, thermal_policy=app: lane_threads in {xnnpack3, xnnpack4} x lane_spin in {on, off}",
+    "metric": "mJ per lane result over minutes 5-10 (host battery current x voltage)",
+    "selection_rule": "lowest mJ/lane among configs whose lane results/s over minutes 5-10 is >= 0.95 x the xnnpack4 spin-on run; tie (<= 3 %) -> fewer threads, spin on. 1 run each = screening only, written as such."
+  },
+  "fixed_conditions": {
+    "clip": "a73_130656_10min.mp4 looped to 1200 s (replay loops for headless runs; video time for GPS wraps)",
+    "power": "battery only: adb over Wi-Fi, USB unplugged during runs (USB powered=false checked in thermal_host.csv); battery 60-90 % at run start, recharged between runs when needed",
+    "phone": "airplane mode with Wi-Fi on (adb), fixed brightness, no case, same stand",
+    "room": "25 +- 1 C, external thermometer reading recorded by the user per session",
+    "cool_down": "thermal status NONE and SKIN <= 33.0 C held for 300 s (push_bench -CoolSkinC 33 -CoolHeadroomStableS 300), timeout 45 min logged",
+    "repeats": "3 runs of 1200 s per config, interleaved order: round 1 baseline, A, Aplus, Aplus_v7; round 2 reversed; round 3 as round 1",
+    "official": "attempt 1 of each run"
+  },
+  "metrics": {
+    "primary": [
+      "mean pipeline FPS over minutes 5-20",
+      "mean lane results/s over minutes 5-20 (distinct lane_seq by source frame minute)"
+    ],
+    "secondary": [
+      "lane age p50/p95",
+      "det and lane stage p50/p95 (A3 columns, absent for baseline/A)",
+      "time to first MODERATE/SEVERE",
+      "seconds in SEVERE",
+      "SKIN max",
+      "mJ/frame",
+      "mJ/lane",
+      "cost outside the pipeline: video_convert_ms + lane_copy_ms"
+    ]
+  },
+  "statistics": "mean +- 95 % CI across the 3 runs (t distribution, df 2); an improvement over baseline is claimed only when the CI of the primary metric lies fully above the baseline CI",
+  "gates": {
+    "R1_not_worse_than_exp_v4": "Aplus or Aplus_v7: mean FPS minutes 5-20 >= 3.31 and mean lane results/s minutes 5-20 >= 1.16 (exp v4, 1 run, minutes 4-10); scored on the means, CIs reported",
+    "R2_improvement": "primary metric CI above baseline CI",
+    "L3_safety": "every run: no CRITICAL, battery < 45 C, full 1200 s, >= 1 inferred frame every minute",
+    "G1_A4": "direct YUV vs JPEG path: per-channel mean |diff| reported on 50 frames (yuv_compare.csv); lane G1 static parity is unaffected by A4 (bench path does not use replay)"
+  },
+  "decision_rule": "No default changes in the release without asking the user. Recommend v7 as APP_DEFAULT_VERSION only if Aplus_v7 passes L3 in all 3 runs and its lane results/s CI lies above the Aplus CI with FPS mean not lower than Aplus by > 5 %.",
+  "not_measured": "detector pre/infer/decode split (object code is not instrumented; det_ms is the detector total)",
+  "amendments": [
+    {
+      "date": "2026-11-04",
+      "by": "user",
+      "change": "battery window 60-90 % dropped: runs continue down to 20 %, then pause for charging (battery level per run is logged in thermal_host.csv and reported as a covariate)"
+    },
+    {
+      "date": "2026-11-04",
+      "by": "user",
+      "change": "cool-down: thermal NONE and SKIN <= 34.0 C held 120 s (was 33.0 C / 300 s: idle phone sat at 33.0-33.x C in this room and never qualified)"
+    },
+    {
+      "date": "2026-11-05",
+      "by": "assistant",
+      "change": "clip: the baseline (63a9a60) and A (d932a6a) APKs have no replay loop, so 1200-s runs on the 10-min clip stopped at ~800 s (baseline_r1, A_r1: complete=False, kept in runs_rel/superseded_clip10). All main-round runs now use a73_130656_20min.mp4 = the 10-min clip concatenated twice with ffmpeg -c copy (1230 s, no re-encode); A7 (600 s) stays on the 10-min clip. No GPS sidecar for the 20-min clip: speed-dependent outputs (safe gap) are not compared."
+    },
+    {
+      "date": "2026-11-05",
+      "by": "assistant",
+      "change": "baseline (old release, ThermalPolicy v1) pauses inference at SEVERE (fps cap 0), so its 1200-s runs end at 290-810 s of frames by design; the attempt-1-of-the-20-min-clip pass is accepted as that run (L3 fail recorded) instead of retrying. A_r2 attempts with the phone charging during the run (battery rose 73->86 %, CRITICAL 110 s) are invalid and re-run unplugged."
+    },
+    {
+      "date": "2026-11-05",
+      "by": "user",
+      "change": "amendment 4 withdrawn for the baseline: incomplete runs are re-run (up to 4 resume passes, phone unplugged, cooled) before any fail is recorded; charging-invalid rule kept."
+    }
+  ]
+}

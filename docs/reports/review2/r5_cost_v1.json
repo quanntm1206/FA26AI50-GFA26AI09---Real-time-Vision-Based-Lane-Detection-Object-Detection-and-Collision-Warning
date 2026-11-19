@@ -1,0 +1,146 @@
+{
+ "note": "R5 safety cost (w2_w3_preregistration.md, addenda 2026-10-31 and 2026-11-02): how many A73 pedestrian and bicycle truths R5 still boxes\nunder any class, at IoU >= 0.5 and conf >= 0.25, the class of those boxes, and the boxes its pedestrian and bicycle head channels still emit.\nTruth boxes are the true positives of all models, from the remap-off scores, so a truth no model found has no box: `coverage` reports that,\nand `share_of_all_truths` counts such truths as missed. Run in the WSL venv.\n  python r5_cost.py --gt gt4w2 --out /mnt/d/FA26AI71_d4/d5/r5_cost_v1.json",
+ "gt": "gt4w2",
+ "folds": {
+  "A": {
+   "n_truth": {
+    "pedestrian": 54,
+    "bicycle": 9
+   },
+   "pooled_truth_boxes": {
+    "bicycle": 8,
+    "pedestrian": 38
+   },
+   "coverage": {
+    "pedestrian": 0.7037037037037037,
+    "bicycle": 0.8888888888888888
+   },
+   "seeds": {
+    "w2r5_Bs17": {
+     "boxed": {
+      "bicycle": 7,
+      "pedestrian": 11
+     },
+     "share_of_all_truths": {
+      "pedestrian": 0.2037037037037037,
+      "bicycle": 0.7777777777777778
+     },
+     "as_class": {
+      "bicycle->motorcycle": 6,
+      "pedestrian->car": 1,
+      "pedestrian->rider": 10,
+      "bicycle->rider": 1
+     },
+     "residual_boxes_conf25": {}
+    },
+    "w2r5_Bs29": {
+     "boxed": {
+      "bicycle": 8,
+      "pedestrian": 8
+     },
+     "share_of_all_truths": {
+      "pedestrian": 0.14814814814814814,
+      "bicycle": 0.8888888888888888
+     },
+     "as_class": {
+      "bicycle->motorcycle": 7,
+      "pedestrian->car": 1,
+      "pedestrian->rider": 7,
+      "bicycle->rider": 1
+     },
+     "residual_boxes_conf25": {}
+    },
+    "w2r5_Bs43": {
+     "boxed": {
+      "bicycle": 8,
+      "pedestrian": 10
+     },
+     "share_of_all_truths": {
+      "pedestrian": 0.18518518518518517,
+      "bicycle": 0.8888888888888888
+     },
+     "as_class": {
+      "bicycle->motorcycle": 7,
+      "pedestrian->car": 2,
+      "pedestrian->rider": 8,
+      "bicycle->rider": 1
+     },
+     "residual_boxes_conf25": {}
+    }
+   }
+  },
+  "B": {
+   "n_truth": {
+    "pedestrian": 101,
+    "bicycle": 42
+   },
+   "pooled_truth_boxes": {
+    "bicycle": 32,
+    "pedestrian": 91
+   },
+   "coverage": {
+    "pedestrian": 0.900990099009901,
+    "bicycle": 0.7619047619047619
+   },
+   "seeds": {
+    "w2r5_As17": {
+     "boxed": {
+      "bicycle": 25,
+      "pedestrian": 26
+     },
+     "share_of_all_truths": {
+      "pedestrian": 0.25742574257425743,
+      "bicycle": 0.5952380952380952
+     },
+     "as_class": {
+      "bicycle->motorcycle": 23,
+      "pedestrian->rider": 19,
+      "pedestrian->car": 3,
+      "pedestrian->truck": 1,
+      "pedestrian->motorcycle": 3,
+      "bicycle->rider": 2
+     },
+     "residual_boxes_conf25": {}
+    },
+    "w2r5_As29": {
+     "boxed": {
+      "bicycle": 26,
+      "pedestrian": 27
+     },
+     "share_of_all_truths": {
+      "pedestrian": 0.26732673267326734,
+      "bicycle": 0.6190476190476191
+     },
+     "as_class": {
+      "bicycle->motorcycle": 22,
+      "pedestrian->rider": 18,
+      "pedestrian->car": 5,
+      "pedestrian->motorcycle": 3,
+      "bicycle->rider": 4,
+      "pedestrian->truck": 1
+     },
+     "residual_boxes_conf25": {}
+    },
+    "w2r5_As43": {
+     "boxed": {
+      "bicycle": 25,
+      "pedestrian": 25
+     },
+     "share_of_all_truths": {
+      "pedestrian": 0.24752475247524752,
+      "bicycle": 0.5952380952380952
+     },
+     "as_class": {
+      "bicycle->motorcycle": 22,
+      "pedestrian->rider": 19,
+      "pedestrian->truck": 1,
+      "pedestrian->motorcycle": 3,
+      "bicycle->rider": 3,
+      "pedestrian->car": 2
+     },
+     "residual_boxes_conf25": {}
+    }
+   }
+  }
+ }
+}

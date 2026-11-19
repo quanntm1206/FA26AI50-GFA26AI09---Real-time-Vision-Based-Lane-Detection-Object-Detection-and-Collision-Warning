@@ -1,0 +1,47 @@
+package com.fa26ai71.adas.proto
+
+import org.json.JSONObject
+
+/**
+ * Range / TTC estimator choice of one AdasTest run (app_test_protocol_v1, group B/C), from intent extras or the settings dialog.
+ * Lane, detector, thermal and source stay in HeadlessStream / BenchExtras; this holds only the new axes.
+ * range: app = RangeSizePrior (unchanged) | v2m = Z = fy*H_near[class]/h | fuc = V2-M fused with the self-calibrated ground cue.
+ * ttc:   app = TtcEstimator on the lead range history | ls5 = ln h slope over 5 frames | ekf_h = EKF on [ln h, 1/TTC] + hysteresis.
+ * fy/cx/cy/camH/bumperM: KITTI replay intrinsics (null = the app's own fy, frame centre, camera profile height, bumper setting).
+ */
+data class RunConfig(
+    val range: String = "app",
+    val ttc: String = "app",
+    val fy: Double? = null,
+    val cx: Double? = null,
+    val cy: Double? = null,
+    val camH: Double? = null,
+    val bumperM: Double? = null,
+    /** lead selection without an ego lane: app = frame-fraction corridor | geo = GeoCorridor | geo_hold = geo + LeadHold release off-corridor. */
+    val lead: String = "app",
+) {
+    fun toJson(): JSONObject = JSONObject().put("range", range).put("ttc", ttc)
+        .put("fy", fy ?: JSONObject.NULL).put("cx", cx ?: JSONObject.NULL).put("cy", cy ?: JSONObject.NULL)
+        .put("cam_h", camH ?: JSONObject.NULL).put("bumper_m", bumperM ?: JSONObject.NULL).put("lead", lead)
+
+    companion object {
+        val RANGES = setOf("app", "v2m", "fuc")
+        val TTCS = setOf("app", "ls5", "ekf_h")
+        val LEADS = setOf("app", "geo", "geo_hold")
+
+        fun fromExtras(extras: Map<String, String?>): RunConfig {
+            fun str(k: String) = extras[k]?.trim()?.ifEmpty { null }
+            fun num(k: String) = str(k)?.let { requireNotNull(it.toDoubleOrNull()) { "$k not a number: $it" } }
+            val range = str("range") ?: "app"
+            val ttc = str("ttc") ?: "app"
+            require(range in RANGES) { "range $range" }
+            require(ttc in TTCS) { "ttc $ttc" }
+            val lead = str("lead") ?: "app"
+            require(lead in LEADS) { "lead $lead" }
+            val c = RunConfig(range, ttc, num("fy"), num("cx"), num("cy"), num("cam_h"), num("bumper_m"), lead)
+            // an explicit fy without cy would mix replay intrinsics with the app's frame-centre horizon
+            require(!(range == "fuc" && c.fy != null && c.cy == null)) { "range fuc with fy needs cy" }
+            return c
+        }
+    }
+}

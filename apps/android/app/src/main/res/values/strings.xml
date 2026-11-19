@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">LaneTeach</string>
+    <string name="camera_preview_description">Live rear camera preview</string>
+    <string name="research_mode">RESEARCH MVP</string>
+    <string name="metric_off">METRIC OFF</string>
+    <string name="runtime_ready">READY</string>
+    <string name="runtime_degraded">DEGRADED</string>
+    <string name="runtime_calibration_invalid">CALIBRATION INVALID</string>
+    <string name="runtime_thermal_limited">THERMAL LIMITED</string>
+    <string name="forward_risk">FORWARD RISK</string>
+    <string name="lane_position">LANE POSITION</string>
+    <string name="unknown_range">&#8212; m</string>
+    <string name="unknown_ttc">&#8212; s</string>
+    <string name="unknown_correction">Metric lane guidance OFF</string>
+    <string name="no_lane_output">No validated lane output</string>
+    <string name="lookahead_lane_observed">Lookahead lane lines observed (unverified) — no intrusion claim</string>
+    <string name="waiting_camera">Waiting for camera</string>
+    <string name="frame_status_default">frames=0 | analysis=&#8212;x&#8212; | camera-ts=unknown</string>
+    <string name="import_calibration">Import calibration</string>
+    <string name="starting">Đang khởi động…</string>
+    <string name="btn_teach_left">Dạy: bánh TRÁI chạm vạch</string>
+    <string name="btn_teach_center">Dạy: GIỮA làn</string>
+    <string name="btn_teach_right">Dạy: bánh PHẢI chạm vạch</string>
+    <string name="btn_record">● Ghi</string>
+    <string name="btn_stop">■ Dừng ghi</string>
+    <string name="btn_storage">Lưu: MÁY</string>
+    <string name="btn_model">Model: BẬT</string>
+    <string name="btn_crop_up">Khung ▲</string>
+    <string name="btn_crop_down">Khung ▼</string>
+</resources>

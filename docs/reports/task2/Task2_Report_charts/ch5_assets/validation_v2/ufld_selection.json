@@ -1,0 +1,124 @@
+{
+  "candidates": [
+    {
+      "decode": "full",
+      "f1": 0.718739,
+      "matched": 602,
+      "n_images": 200,
+      "name": "D0",
+      "parity": 0.9247311827956989,
+      "replica_lanes": 651,
+      "rows_dropped_pc": 0,
+      "rows_dropped_phone": 0
+    },
+    {
+      "decode": "local1",
+      "f1": 0.723609,
+      "matched": 606,
+      "n_images": 200,
+      "name": "D1",
+      "parity": 0.9308755760368663,
+      "replica_lanes": 651,
+      "rows_dropped_pc": 0,
+      "rows_dropped_phone": 0
+    },
+    {
+      "decode": "gate:0.2",
+      "f1": 0.641364,
+      "matched": 549,
+      "n_images": 200,
+      "name": "D2_0.2",
+      "parity": 0.9352640545144804,
+      "replica_lanes": 587,
+      "rows_dropped_pc": 1298,
+      "rows_dropped_phone": 1296
+    },
+    {
+      "decode": "gate:0.3",
+      "f1": 0.667713,
+      "matched": 572,
+      "n_images": 200,
+      "name": "D2_0.3",
+      "parity": 0.933115823817292,
+      "replica_lanes": 613,
+      "rows_dropped_pc": 942,
+      "rows_dropped_phone": 946
+    },
+    {
+      "decode": "gate:0.4",
+      "f1": 0.686686,
+      "matched": 591,
+      "n_images": 200,
+      "name": "D2_0.4",
+      "parity": 0.9395866454689984,
+      "replica_lanes": 629,
+      "rows_dropped_pc": 697,
+      "rows_dropped_phone": 700
+    },
+    {
+      "decode": "gate:0.5",
+      "f1": 0.700416,
+      "matched": 595,
+      "n_images": 200,
+      "name": "D2_0.5",
+      "parity": 0.9296875,
+      "replica_lanes": 640,
+      "rows_dropped_pc": 513,
+      "rows_dropped_phone": 521
+    },
+    {
+      "best_decoder_for_r1": "D1",
+      "decode": "local1",
+      "f1": 0.723609,
+      "matched": 636,
+      "n_images": 200,
+      "name": "R1",
+      "parity": 0.9769585253456221,
+      "replica_lanes": 651,
+      "rows_dropped_pc": 0,
+      "rows_dropped_phone": 0
+    }
+  ],
+  "f1": {
+    "D0": 0.718739,
+    "D1": 0.723609,
+    "D2_0.2": 0.641364,
+    "D2_0.3": 0.667713,
+    "D2_0.4": 0.686686,
+    "D2_0.5": 0.700416
+  },
+  "note": "offline research analysis; not a real-vehicle safety system",
+  "pre_r1_selection": {
+    "decode": "local1",
+    "eligible": [
+      "D0",
+      "D1"
+    ],
+    "f1": 0.723609,
+    "f1_floor": 0.713739,
+    "parity": 0.9308755760368663,
+    "reason": "max_parity_then_simplest",
+    "selected": "D1",
+    "tie_break": [
+      "D1"
+    ]
+  },
+  "protocol": "ufld_decode_protocol_v1",
+  "schema": "quan-ufld-decode-selection-v1",
+  "selection": {
+    "decode": "local1",
+    "eligible": [
+      "D0",
+      "D1",
+      "R1"
+    ],
+    "f1": 0.723609,
+    "f1_floor": 0.713739,
+    "parity": 0.9769585253456221,
+    "reason": "max_parity_then_simplest",
+    "selected": "R1",
+    "tie_break": [
+      "R1"
+    ]
+  }
+}

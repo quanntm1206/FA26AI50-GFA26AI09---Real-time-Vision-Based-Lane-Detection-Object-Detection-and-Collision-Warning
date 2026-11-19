@@ -1,0 +1,12 @@
+{
+ "schema": "quan-safe-gap-rule-v1",
+ "source": {"title": "Thông tư 38/2024/TT-BGTVT, Điều 11 khoản 2 điểm a", "issued": "2024-11-15", "effective": "2025-01-01",
+            "url": "https://luatvietnam.vn/giao-thong/thong-tu-38-2024-tt-bgtvt-toc-do-khoang-cach-an-toan-cua-xe-may-chuyen-dung-tham-gia-giao-thong-375831-d1.html",
+            "retrieved": "2026-10-13", "replaces": "Thông tư 31/2019/TT-BGTVT"},
+ "conditions": "dry road, no fog, not slippery, flat straight road, adequate visibility (clause 2a)",
+ "table_kmh_m": [[60.0, 60.0, 35.0], [60.0, 80.0, 55.0], [80.0, 100.0, 70.0], [100.0, 120.0, 100.0]],
+ "table_semantics": "row [lo, hi, gap]: first row applies to V == 60; other rows lo < V <= hi",
+ "below_60_rule": {"type": "time_headway", "seconds": 2.0, "basis": "law sets no metre value below 60 km/h; project choice (user 2026-10-13)"},
+ "above_120": {"gap_m": 100.0, "reason_code": "OUT_OF_TABLE"},
+ "adverse_conditions_reason_code": "ADVERSE_CONDITIONS_LARGER_GAP_REQUIRED"
+}

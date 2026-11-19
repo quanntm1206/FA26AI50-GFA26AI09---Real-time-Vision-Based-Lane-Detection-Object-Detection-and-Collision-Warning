@@ -1,0 +1,60 @@
+{
+ "protocol": "docs/reports/app/app_test_protocol_v1.json group D",
+ "device": "SM-A736B",
+ "date": "2026-11-11",
+ "detector_parity_dd": {
+  "gpu": {
+   "phone_mAP50": 0.586500536168667,
+   "replica_mAP50": 0.589737498133136,
+   "A_map_abs_diff": 0.0032369619644689873,
+   "C_precision_abs_diff": 0.00102811012362658,
+   "C_recall_abs_diff": 0.0007441860465116079,
+   "D_box_match": 0.9948661532819949,
+   "D_boxes": 2727,
+   "pass": {
+    "A": true,
+    "C": true,
+    "D": true
+   }
+  },
+  "cpu": {
+   "phone_mAP50": 0.5881259383655049,
+   "replica_mAP50": 0.589737498133136,
+   "A_map_abs_diff": 0.0016115597676311655,
+   "C_precision_abs_diff": 0.00115414767283184,
+   "C_recall_abs_diff": 0.0007441860465116079,
+   "D_box_match": 0.9944994499449945,
+   "D_boxes": 2727,
+   "pass": {
+    "A": true,
+    "C": true,
+    "D": true
+   }
+  }
+ },
+ "lane_parity": {
+  "rfs": {
+   "images": 300,
+   "all_lanes_match_rate": 0.9933333333333333,
+   "pass": true
+  },
+  "student": {
+   "images": 300,
+   "all_lanes_match_rate": 0.9033333333333333,
+   "pass": false
+  }
+ },
+ "student_G5_bench": {
+  "lane_backend_gpu_items": 330,
+  "items": 330
+ },
+ "gates": {
+  "bench_A_C_D_dd": true,
+  "rfs_G1": true,
+  "student_G1": false
+ },
+ "notes": {
+  "student_G1": "29/300 images fail: same lane count, mean |dx| on shared rows < 2 px; the lanes differ in length (rows at the ends switch on/off with fp16 on the GPU delegate). Gate unchanged: FAIL.",
+  "replicas": "D-d: e5_phone_bench replica-det (TFLite); RFS: replica-lane ONNX 800x320; student: student_replica_lane.py (fp16 TFLite, branch preprocess/decode)"
+ }
+}

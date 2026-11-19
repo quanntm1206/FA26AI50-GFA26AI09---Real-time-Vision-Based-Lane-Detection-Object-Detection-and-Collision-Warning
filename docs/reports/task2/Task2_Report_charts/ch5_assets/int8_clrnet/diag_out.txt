@@ -1,0 +1,239 @@
+outputs: [('predictions', [1, 192, 78])]
+fp32 op types: [('Constant', 720), ('Shape', 183), ('Unsqueeze', 120), ('Concat', 95), ('Expand', 85), ('Reshape', 84), ('Gather', 76), ('Mul', 76), ('ConstantOfShape', 68), ('Slice', 66), ('Add', 57), ('Equal', 51), ('Where', 51), ('Cast', 48), ('Range', 48), ('Relu', 47), ('Conv', 44), ('Gemm', 21), ('Tile', 17), ('ScatterND', 17), ('Sub', 12), ('Resize', 8), ('Transpose', 6), ('MatMul', 6), ('Div', 6)]
+ops fed by DQ (quantized): [('Conv', 44), ('Shape', 26), ('Reshape', 24), ('Add', 23), ('Gemm', 21), ('Mul', 18), ('Expand', 14), ('Resize', 8), ('Sub', 6), ('Concat', 6), ('MatMul', 6), ('Div', 6), ('BatchNormalization', 5), ('Identity', 4), ('Slice', 4), ('Transpose', 3), ('GridSample', 3), ('LayerNormalization', 3), ('Softmax', 3), ('Gather', 3), ('Tan', 3), ('MaxPool', 1)]
+predictions shape (1, 192, 78) fp32 range [-4.22,4.22] int8 range [-23.7,59.2] max|d| 56.5
+   cls cols fp32 [4.217 0.491] int8 [ 3.475 -2.157] | per-column range fp32 min/max [-0.49 -4.22 -0.16 -0.01  0.08  0.19 -0.97 -0.95] [4.22 0.49 0.76 1.   0.95 0.95 2.96 2.92]
+predictions shape (1, 192, 78) fp32 range [-10.4,10.4] int8 range [-4.19,4.19] max|d| 7.65
+   cls cols fp32 [10.395  0.582] int8 [ 4.194 -2.037] | per-column range fp32 min/max [-5.90e-01 -1.04e+01 -1.70e-01 -1.00e-02  8.00e-02  1.60e-01 -1.00e+00
+ -9.80e-01] [10.39  0.58  0.67  1.01  0.9   0.94  1.72  1.7 ]
+predictions shape (1, 192, 78) fp32 range [-8.77,8.76] int8 range [-3.24,3.24] max|d| 7.09
+   cls cols fp32 [8.76  1.207] int8 [ 3.235 -1.558] | per-column range fp32 min/max [-1.21 -8.77 -0.17 -0.01  0.07  0.16 -1.12 -1.1 ] [8.76 1.21 0.75 1.01 0.95 0.92 3.05 3.01]
+
+per-tensor SQNR (dB, xmodel: int8 vs fp32), graph order; low = bad
+    1    38.14  onnx::Conv_2592
+    3    38.14  onnx::Conv_2583
+    5    33.78  /backbone/model/relu/Relu_output_0
+    6    36.30  /backbone/model/maxpool/MaxPool_output_0
+    8    29.05  /backbone/model/layer1/layer1.0/relu/Relu_output_0
+    9    27.02  /backbone/model/layer1/layer1.0/conv2/Conv_output_0
+   11    28.98  /backbone/model/layer1/layer1.0/relu_1/Relu_output_0
+   13    24.15  /backbone/model/layer1/layer1.1/relu/Relu_output_0
+   14    22.26  /backbone/model/layer1/layer1.1/conv2/Conv_output_0
+   16    24.29  /backbone/model/layer1/layer1.1/relu_1/Relu_output_0
+   18    22.15  /backbone/model/layer2/layer2.0/relu/Relu_output_0
+   19    22.53  /backbone/model/layer2/layer2.0/conv2/Conv_output_0
+   20    21.49  /backbone/model/layer2/layer2.0/downsample/downsample.0/Conv_output_0
+   22    21.47  /backbone/model/layer2/layer2.0/relu_1/Relu_output_0
+   24    21.02  /backbone/model/layer2/layer2.1/relu/Relu_output_0
+   25    23.16  /backbone/model/layer2/layer2.1/conv2/Conv_output_0
+   27    20.48  /backbone/model/layer2/layer2.1/relu_1/Relu_output_0
+   29    22.20  /backbone/model/layer3/layer3.0/relu/Relu_output_0
+   30    23.44  /backbone/model/layer3/layer3.0/conv2/Conv_output_0
+   31    24.18  /backbone/model/layer3/layer3.0/downsample/downsample.0/Conv_output_0
+   33    20.82  /backbone/model/layer3/layer3.0/relu_1/Relu_output_0
+   35    21.87  /backbone/model/layer3/layer3.1/relu/Relu_output_0
+   36    24.89  /backbone/model/layer3/layer3.1/conv2/Conv_output_0
+   38    20.18  /backbone/model/layer3/layer3.1/relu_1/Relu_output_0
+   40    21.75  /backbone/model/layer4/layer4.0/relu/Relu_output_0
+   41    26.48  /backbone/model/layer4/layer4.0/conv2/Conv_output_0
+   42    25.33  /backbone/model/layer4/layer4.0/downsample/downsample.0/Conv_output_0
+   44    21.73  /backbone/model/layer4/layer4.0/relu_1/Relu_output_0
+   46    27.23  /backbone/model/layer4/layer4.1/relu/Relu_output_0
+   47    26.13  /backbone/model/layer4/layer4.1/conv2/Conv_output_0
+   49    27.57  /backbone/model/layer4/layer4.1/relu_1/Relu_output_0
+   50    19.92  /neck/lateral_convs.0/conv/Conv_output_0
+   51    20.99  /neck/lateral_convs.1/conv/Conv_output_0
+   52    18.85  /neck/lateral_convs.2/conv/Conv_output_0
+   62    18.85  /neck/Resize_output_0
+   63    17.58  /neck/Add_output_0
+   71    17.58  /neck/Resize_1_output_0
+   72    16.56  /neck/Add_1_output_0
+   73    17.40  /neck/fpn_convs.0/conv/Conv_output_0
+   74    19.39  /neck/fpn_convs.1/conv/Conv_output_0
+   75    21.31  /neck/fpn_convs.2/conv/Conv_output_0
+  127    44.06  /heads/Reshape_output_0
+  140    54.59  /heads/Reshape_1_output_0
+  141   325.11  /heads/Constant_21_output_0
+  142    44.06  /heads/Mul_1_output_0
+  144    37.62  /heads/Sub_output_0
+  145   325.11  /heads/Constant_23_output_0
+  146    54.59  /heads/Mul_2_output_0
+  148    41.88  /heads/Sub_1_output_0
+  149    36.77  /heads/Concat_8_output_0
+  158    15.90  /heads/Reshape_2_output_0
+  159    17.82  /heads/roi_gather/convs.0/conv/Conv_output_0
+  161    16.69  /heads/roi_gather/convs.0/activate/Relu_output_0
+  162    16.69  /heads/roi_gather/Concat_output_0
+  164    17.73  /heads/roi_gather/catconv.0/activate/Relu_output_0
+  166    17.73  /heads/roi_gather/Reshape_output_0
+  167    24.14  /heads/roi_gather/fc/Gemm_output_0
+  169    23.85  /heads/roi_gather/Relu_output_0
+  171    23.85  /heads/roi_gather/Reshape_1_output_0
+  172    21.26  /heads/roi_gather/f_value/Conv_output_0
+  180    21.26  /heads/roi_gather/resize/Resize_output_0
+  188    21.26  /heads/roi_gather/resize/Reshape_output_0
+  190    29.62  /heads/roi_gather/f_query/f_query.1/Relu_output_0
+  192    22.59  /heads/roi_gather/f_key/activate/Relu_output_0
+  193    21.26  /heads/roi_gather/Transpose_output_0
+  201    22.59  /heads/roi_gather/resize_1/Resize_output_0
+  209    22.59  /heads/roi_gather/resize_1/Reshape_output_0
+  210    27.51  /heads/roi_gather/MatMul_output_0
+  211   301.03  /heads/roi_gather/Constant_2_output_0
+  212    27.51  /heads/roi_gather/Mul_output_0
+  213    14.38  /heads/roi_gather/Softmax_output_0
+  214    21.77  /heads/roi_gather/MatMul_1_output_0
+  215    28.80  /heads/roi_gather/W/Conv_output_0
+  216    27.11  /heads/roi_gather/Add_output_0
+  223    27.11  /heads/Reshape_3_output_0
+  229    27.11  /heads/Reshape_4_output_0
+  231    27.75  /heads/cls_modules.1/Relu_output_0
+  233    29.31  /heads/cls_modules.3/Relu_output_0
+  235    23.54  /heads/reg_modules.1/Relu_output_0
+  237    22.57  /heads/reg_modules.3/Relu_output_0
+  238    22.35  /heads/cls_layers/Gemm_output_0
+  239    32.61  /heads/reg_layers/Gemm_output_0
+  249    22.35  /heads/Reshape_5_output_0
+  259    32.61  /heads/Reshape_6_output_0
+  341    50.52  /heads/Slice_4_output_0
+  346    19.13  /heads/Slice_5_output_0
+  347    42.74  /heads/Add_2_output_0
+  495    35.61  /heads/Gather_4_output_0
+  565    45.21  /heads/Tile_3_output_0
+  566   377.14  /heads/Constant_102_output_0
+  567    45.21  /heads/Mul_16_output_0
+  593    43.93  /heads/Sub_3_output_0
+  594   369.19  /heads/Constant_108_output_0
+  595    43.93  /heads/Mul_17_output_0
+  603    41.50  /heads/Tile_6_output_0
+  604   329.03  /heads/Constant_112_output_0
+  605    41.50  /heads/Mul_18_output_0
+  606   219.09  /heads/Constant_113_output_0
+  607    41.50  /heads/Add_9_output_0
+  609     0.00  /heads/Div_output_0  <<<
+  610     0.01  /heads/Add_10_output_0  <<<
+  715     0.01  /heads/Reshape_12_output_0  <<<
+  727    54.59  /heads/Reshape_13_output_0
+  728   325.11  /heads/Constant_142_output_0
+  729     0.01  /heads/Mul_23_output_0  <<<
+  731     0.00  /heads/Sub_4_output_0  <<<
+  732   325.11  /heads/Constant_144_output_0
+  733    54.59  /heads/Mul_24_output_0
+  735    41.88  /heads/Sub_5_output_0
+  736     0.00  /heads/Concat_30_output_0  <<<
+  745    -1.59  /heads/Reshape_14_output_0  <<<
+  747    16.69  /heads/roi_gather/convs.0/activate_1/Relu_output_0
+  748    -1.11  /heads/roi_gather/convs.1/conv/Conv_output_0  <<<
+  750    -0.49  /heads/roi_gather/convs.1/activate/Relu_output_0  <<<
+  751     1.66  /heads/roi_gather_1/Concat_output_0  <<<
+  753     0.24  /heads/roi_gather/catconv.1/activate/Relu_output_0  <<<
+  760     0.24  /heads/roi_gather_1/Reshape_output_0  <<<
+  761     3.07  /heads/roi_gather/fc_1/Gemm_output_0  <<<
+  763     3.62  /heads/roi_gather_1/Relu_output_0  <<<
+  769     3.62  /heads/roi_gather_1/Reshape_1_output_0  <<<
+  770    19.05  /heads/roi_gather/f_value_1/Conv_output_0
+  778    19.10  /heads/roi_gather/resize_2/Resize_output_0
+  786    19.10  /heads/roi_gather/resize_2/Reshape_output_0
+  788    10.34  /heads/roi_gather/f_query/f_query.1_1/Relu_output_0
+  790    20.77  /heads/roi_gather/f_key/activate_1/Relu_output_0
+  791    19.10  /heads/roi_gather_1/Transpose_output_0
+  799    20.68  /heads/roi_gather/resize_3/Resize_output_0
+  807    20.68  /heads/roi_gather/resize_3/Reshape_output_0
+  808    21.46  /heads/roi_gather_1/MatMul_output_0
+  809   301.03  /heads/roi_gather_1/Constant_4_output_0
+  810    21.46  /heads/roi_gather_1/Mul_1_output_0
+  811    12.85  /heads/roi_gather_1/Softmax_output_0
+  812    19.62  /heads/roi_gather_1/MatMul_1_output_0
+  813    27.61  /heads/roi_gather/W_1/Conv_output_0
+  814     8.98  /heads/roi_gather_1/Add_output_0  <<<
+  821     8.98  /heads/Reshape_15_output_0  <<<
+  827     8.98  /heads/Reshape_16_output_0  <<<
+  829     6.90  /heads/cls_modules.1_1/Relu_output_0  <<<
+  831     7.48  /heads/cls_modules.3_1/Relu_output_0  <<<
+  833     5.19  /heads/reg_modules.1_1/Relu_output_0  <<<
+  835     4.79  /heads/reg_modules.3_1/Relu_output_0  <<<
+  836     5.50  /heads/cls_layers_1/Gemm_output_0  <<<
+  837    15.28  /heads/reg_layers_1/Gemm_output_0
+  847     5.50  /heads/Reshape_17_output_0  <<<
+  857    15.28  /heads/Reshape_18_output_0
+  938    42.74  /heads/Slice_19_output_0
+  943    -4.73  /heads/Slice_20_output_0  <<<
+  944    29.27  /heads/Add_15_output_0
+ 1092    15.80  /heads/Gather_14_output_0
+ 1161    33.46  /heads/Tile_8_output_0
+ 1162   377.14  /heads/Constant_222_output_0
+ 1163    33.46  /heads/Mul_38_output_0
+ 1189    38.16  /heads/Sub_7_output_0
+ 1190   369.19  /heads/Constant_228_output_0
+ 1191    38.16  /heads/Mul_39_output_0
+ 1198    26.92  /heads/Tile_11_output_0
+ 1199   329.03  /heads/Constant_231_output_0
+ 1200    26.92  /heads/Mul_40_output_0
+ 1201   219.09  /heads/Constant_232_output_0
+ 1202    26.92  /heads/Add_22_output_0
+ 1204    -0.26  /heads/Div_2_output_0  <<<
+ 1205     0.00  /heads/Add_23_output_0  <<<
+ 1307     0.00  /heads/Reshape_24_output_0  <<<
+ 1319    54.59  /heads/Reshape_25_output_0
+ 1320   325.11  /heads/Constant_260_output_0
+ 1321     0.00  /heads/Mul_45_output_0  <<<
+ 1323    -0.05  /heads/Sub_8_output_0  <<<
+ 1324   325.11  /heads/Constant_262_output_0
+ 1325    54.59  /heads/Mul_46_output_0
+ 1327    41.88  /heads/Sub_9_output_0
+ 1328    -0.03  /heads/Concat_52_output_0  <<<
+ 1337    -2.75  /heads/Reshape_26_output_0  <<<
+ 1339    16.69  /heads/roi_gather/convs.0/activate_2/Relu_output_0
+ 1341    -0.49  /heads/roi_gather/convs.1/activate_1/Relu_output_0  <<<
+ 1343    -2.10  /heads/roi_gather/convs.2/activate/Relu_output_0  <<<
+ 1344    -0.26  /heads/roi_gather_2/Concat_output_0  <<<
+ 1346    -0.86  /heads/roi_gather/catconv.2/activate/Relu_output_0  <<<
+ 1353    -0.86  /heads/roi_gather_2/Reshape_output_0  <<<
+ 1354     1.73  /heads/roi_gather/fc_2/Gemm_output_0  <<<
+ 1356     2.91  /heads/roi_gather_2/Relu_output_0  <<<
+ 1362     2.91  /heads/roi_gather_2/Reshape_1_output_0  <<<
+ 1363    17.27  /heads/roi_gather/f_value_2/Conv_output_0
+ 1371    17.57  /heads/roi_gather/resize_4/Resize_output_0
+ 1379    17.57  /heads/roi_gather/resize_4/Reshape_output_0
+ 1381     9.57  /heads/roi_gather/f_query/f_query.1_2/Relu_output_0  <<<
+ 1383    19.86  /heads/roi_gather/f_key/activate_2/Relu_output_0
+ 1384    17.57  /heads/roi_gather_2/Transpose_output_0
+ 1392    20.06  /heads/roi_gather/resize_5/Resize_output_0
+ 1400    20.06  /heads/roi_gather/resize_5/Reshape_output_0
+ 1401    21.24  /heads/roi_gather_2/MatMul_output_0
+ 1402   301.03  /heads/roi_gather_2/Constant_4_output_0
+ 1403    21.24  /heads/roi_gather_2/Mul_1_output_0
+ 1404    12.97  /heads/roi_gather_2/Softmax_output_0
+ 1405    19.52  /heads/roi_gather_2/MatMul_1_output_0
+ 1406    28.69  /heads/roi_gather/W_2/Conv_output_0
+ 1407     7.96  /heads/roi_gather_2/Add_output_0  <<<
+ 1414     7.96  /heads/Reshape_27_output_0  <<<
+ 1419     7.96  /heads/Reshape_28_output_0  <<<
+ 1421     5.61  /heads/cls_modules.1_2/Relu_output_0  <<<
+ 1423     5.44  /heads/cls_modules.3_2/Relu_output_0  <<<
+ 1425     4.28  /heads/reg_modules.1_2/Relu_output_0  <<<
+ 1427     4.22  /heads/reg_modules.3_2/Relu_output_0  <<<
+ 1428     4.63  /heads/cls_layers_2/Gemm_output_0  <<<
+ 1429    13.76  /heads/reg_layers_2/Gemm_output_0
+ 1439     4.63  /heads/Reshape_29_output_0  <<<
+ 1449    13.76  /heads/Reshape_30_output_0
+ 1530    29.27  /heads/Slice_34_output_0
+ 1535    -7.26  /heads/Slice_35_output_0  <<<
+ 1536    25.62  /heads/Add_28_output_0
+ 1684    14.15  /heads/Gather_23_output_0
+ 1753    28.88  /heads/Tile_13_output_0
+ 1754   377.14  /heads/Constant_340_output_0
+ 1755    28.88  /heads/Mul_59_output_0
+ 1781    34.47  /heads/Sub_11_output_0
+ 1782   369.19  /heads/Constant_346_output_0
+ 1783    34.47  /heads/Mul_60_output_0
+ 1790    23.61  /heads/Tile_16_output_0
+ 1791   329.03  /heads/Constant_349_output_0
+ 1792    23.61  /heads/Mul_61_output_0
+ 1793   219.09  /heads/Constant_350_output_0
+ 1794    23.61  /heads/Add_35_output_0
+ 1796    -4.81  /heads/Div_4_output_0  <<<
+ 1797    -1.32  /heads/Add_36_output_0  <<<
+ 1880    -1.32  /heads/Slice_45_output_0  <<<
+ 1885     2.12  /heads/Slice_46_output_0  <<<
+ 1886    -1.32  /heads/Add_39_output_0  <<<
+1000000000   146.57  images

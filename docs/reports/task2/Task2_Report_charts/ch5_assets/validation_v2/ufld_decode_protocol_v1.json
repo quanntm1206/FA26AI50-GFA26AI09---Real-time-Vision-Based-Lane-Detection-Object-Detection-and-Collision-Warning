@@ -1,0 +1,30 @@
+{
+ "schema": "quan-ufld-decode-protocol-v1",
+ "status": "locked",
+ "date": "2026-10-14",
+ "purpose": "Make the phone UFLD path robust to small input/numeric differences (validation v1 on-device parity 0.883 < 0.95). Offline research, not a safety system.",
+ "diagnosis_dev": {
+  "data": "300 CULane val images (seed 17), cv2 INTER_LINEAR vs PIL bilinear resize (strong perturbation), CPU",
+  "result": "rows jumping > 8 px: full softmax expectation (app) 13.3 %, local expectation w1 12.1 %, argmax 24.0 %; second-peak / peak probability ratio median 0.34 on jump rows vs 0.004 on calm rows -> bimodal rows (two candidate positions), not a decoder tie",
+  "correction_of_v1_note": "validation v1 attributed the UFLD failures to grid-cell argmax flips; the app already uses the full softmax expectation - the cause is bimodality plus input differences"
+ },
+ "candidates": {
+  "D0": "current: full softmax expectation over 200 cells, existence by argmax == no-lane",
+  "D1": "local expectation over argmax +/- 1 cell (UFLDv2-style)",
+  "D2_tau": "D0, but drop a row point when second-peak ratio (max prob outside argmax +/- 3 cells / max prob) > tau, tau in {0.2, 0.3, 0.4, 0.5}; lanes with <= 2 points dropped as today",
+  "R1": "input resize in Kotlin matching cv2 INTER_LINEAR (half-pixel centres) instead of Bitmap.createScaledBitmap, combined with the selected decoder"
+ },
+ "dev": {
+  "on_device": "200 new CULane val images (seed 18, disjoint from the diagnosis sample) on the A73 with raw UFLD logits dumped (bench dump_logits) for resize android and cv2; decoders applied offline to device logits and to PC logits (cv2 resize, ORT CPU)",
+  "metric_parity": "lane match rate device vs PC replica (Hungarian, mean |dx| <= 2 px, validation v1 matcher)",
+  "metric_accuracy": "CULane val F1@IoU0.5, official evaluator, PC replica, full val list (9,675)"
+ },
+ "selection_rule": "highest device parity among candidates whose CULane val F1 >= F1(D0) - 0.005; ties -> D0 < D1 < D2 with the largest tau < R1 (simplest first)",
+ "test": {
+  "accuracy": "CULane test (34,680, official evaluator) once with the selected decoder/resize: F1 >= 0.6835 (validation v1 phone gate) and >= F1(D0 on test, already measured 0.6881) - 0.005",
+  "parity": "200 new CULane test images (seed 19, disjoint from validation v1 sample) on the A73: lane match rate >= 0.95"
+ },
+ "reported": ["per-candidate dev table (parity, F1, points dropped)", "phone UFLD latency", "rows dropped by the ambiguity gate"],
+ "one_shot": true,
+ "note": "offline research analysis; not a real-vehicle safety system"
+}

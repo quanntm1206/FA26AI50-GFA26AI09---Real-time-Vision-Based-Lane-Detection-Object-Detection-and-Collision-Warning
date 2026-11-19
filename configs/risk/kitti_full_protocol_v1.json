@@ -1,0 +1,37 @@
+{
+ "schema": "quan-kitti-full-protocol-v1",
+ "status": "locked",
+ "date": "2026-10-14",
+ "purpose": "LiDAR-grounded accuracy check of the full end-to-end system on KITTI (offline research, not a real-vehicle safety system). label_02 3D boxes are annotated in LiDAR point clouds; OXTS vf is GT speed; KITTI Depth val groundtruth_depth is accumulated LiDAR depth.",
+ "user_request": "2026-10-14: run KITTI because it has LiDAR-measured data, to see whether our calculations are accurate; pre-registered pass/fail gates",
+ "splits": {
+  "clean_test": ["0000", "0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0009", "0010", "0011", "0012"],
+  "seen_report_only": ["0013", "0014", "0015", "0016", "0017", "0018", "0019", "0020"],
+  "note": "0013-0020 were run before (report-only, 2026-10-13/14); gates apply to clean_test only; pooled and seen are reported. Note: Khang's runtime demos used 0000-0003 frames (no tuning on them in this project)."
+ },
+ "frozen_system": {
+  "runtime": "Khang v22_pkg10 (YOLOv8s + BoT-SORT + CLRNet + DAv2 metric-outdoor-small, fusion hook, depth maps off), KITTI camera profile per sequence from calib",
+  "run_tag": "kitti21",
+  "lead": "P1 v2 locked selection: hybrid_img, margin_frac 0.2, corridor_max_m 40, lead_hold_s 2.0 (configs/risk/carla_range_coverage_protocol_p1_v2.json)",
+  "speed": "SpeedKalman fusion_params_v3 (q_acc 0.05, q_bias 0.005); simulated GPS 1 Hz from OXTS vf, sigma 0.1 m/s, latency 0.2 s, seed 2033; real OXTS af",
+  "rule": "configs/risk/safe_gap_rule_v2.json, k = 0, dry",
+  "range_reference": "camera-z of the nearest bottom corner of the 3D box (same GT definition as kitti_range_eval.py and adas-geodepth), range_offset_m 0"
+ },
+ "gates_clean_test": {
+  "G-K1_object_range_absrel_p50": {"threshold": 0.12, "op": "<=", "def": "matched vehicle detections (IoU >= 0.5, car/van/truck, truncated <= 1, occluded <= 1, GT range <= 80 m), fused range vs GT"},
+  "G-K2_lead_coverage": {"threshold": 0.80, "op": ">=", "def": "frames with a GT lead (|lateral| <= 1.8 m, <= 80 m) that have a predicted lead range"},
+  "G-K3_lead_range_absrel_p50": {"threshold": 0.10, "op": "<=", "def": "predicted lead range vs GT lead range on covered frames"},
+  "G-K4_speed_abs_err_p95_kmh": {"threshold": 2.0, "op": "<=", "def": "fused speed vs OXTS vf, all frames"},
+  "G-K5_too_close_f1_camera_range": {"threshold": 0.80, "op": ">=", "def": "assess(pred lead range, fused speed) vs assess(GT lead range, GT speed); TOO_CLOSE positive class"},
+  "G-K6_ttc_rel_err_p50": {"threshold": 0.20, "op": "<=", "def": "|TTC_pred - TTC_gt| / TTC_gt for the lead track on frames with GT closing speed > 1 m/s and GT TTC <= 10 s; TTC_gt from GT lead range regression over 1 s (adas-geodepth evaluate_ttc.py definition); TTC_pred = risk row ttc.ttc_seconds of the matched lead"}
+ },
+ "depth_gate": {
+  "dataset": "KITTI Depth val_selection_cropped, all 1,000 images, groundtruth_depth (uint16/256, 0 invalid), per-image intrinsics",
+  "model": "same DAv2 metric outdoor small checkpoint and input size as v22_pkg10 runtime (make_depth_backend)",
+  "G-D1": {"absrel": {"threshold": 0.12, "op": "<="}, "delta1": {"threshold": 0.85, "op": ">="}, "def": "valid LiDAR pixels with 0 < depth <= 80 m, no median scaling (metric model)"},
+  "reported": ["sqrel", "rmse", "delta2", "delta3", "by range bins 0-10/10-20/20-40/40-80 m"]
+ },
+ "reported_no_gate": ["per-cue object range accuracy (size, ground_contact, box_core DAv2, fused)", "per class", "per distance bin", "per sequence", "seen split and pooled"],
+ "one_shot": true,
+ "note": "offline research analysis; not a real-vehicle safety system"
+}

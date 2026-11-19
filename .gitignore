@@ -25,3 +25,26 @@ __pycache__/
 .env
 .vscode/
 .idea/
+
+# AI-assistant / tool local state
+.superpowers/
+.claude/
+.serena/
+.fastembed_cache/
+build/
+
+# Android local state and generated outputs
+android/.gradle/
+android/**/build/
+android/local.properties
+android/app/src/main/assets/models/*.onnx
+android/app/src/main/assets/models/models_manifest.json
+
+# Agent plans/specs/prompts: keep local only (user 2026-10-08)
+docs/plans/
+docs/superpowers/
+Phân chia/Integration_Triet_Khang/*_PLAN*.md
+CURSOR_TASK.md
+
+# TFLite export calibration sample written next to the runner (a73_adapt)
+calibration_image_sample_data_*.npy

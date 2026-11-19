@@ -1,0 +1,147 @@
+{
+  "name": "android_a73_research_mvp_w3_w10",
+  "deadline": "2026-11-15",
+  "status": "week3_quality_target_scaffold",
+  "contract_version": "2.0",
+  "evidence_protocol_version": "1.0",
+  "quality_targets": {
+    "paper_applied_its_score": 8.5,
+    "research_mvp_score": 8.5,
+    "commercial_comparator_score_range": [
+      6.5,
+      7.0
+    ]
+  },
+  "device": {
+    "target": "Samsung A73",
+    "execution": "offline",
+    "required_sensors": [
+      "rear_camera"
+    ],
+    "optional_sensors": [
+      "game_rotation_vector",
+      "gyroscope",
+      "accelerometer",
+      "gnss_speed"
+    ]
+  },
+  "runtime": {
+    "backend": "onnxruntime_mobile",
+    "frame_policy": "latest_only",
+    "camera_preview_fps": 30,
+    "object_detection_hz": 10,
+    "lane_detection_hz": 8,
+    "range_auxiliary_hz": 5,
+    "risk_propagation_hz": 30,
+    "numeric_lane_ui_hz": 2,
+    "minimum_risk_updates_hz_after_30_min": 12,
+    "target_risk_updates_hz_after_30_min": 15,
+    "capture_to_warning_p95_ms_target": 200,
+    "thermal_runs": 3,
+    "thermal_run_minutes": 30,
+    "soak_test_minutes": 120,
+    "thermal_throughput_retention_min": 0.8
+  },
+  "models": {
+    "object": {
+      "screening": [
+        "YOLOv10n",
+        "YOLOv10s",
+        "YOLOv10m"
+      ],
+      "deployment": null,
+      "fallback": "YOLOv10n",
+      "asset": "models/object_detector.onnx"
+    },
+    "lane": {
+      "paper_shortlist": [
+        "CLRNet-R18",
+        "LaneATT-R18"
+      ],
+      "deployment": null,
+      "fallback": "UFLD-R18",
+      "asset": "models/lane_detector.onnx"
+    },
+    "range_auxiliary": {
+      "deployment": null,
+      "fallback": "size_distribution_plus_ground_contact",
+      "maximum_tracks": 6,
+      "crop_size": [
+        96,
+        96
+      ]
+    },
+    "dense_depth": {
+      "offline_baseline": "Depth Anything V2 Metric Small",
+      "packaged_in_apk": false
+    }
+  },
+  "safety": {
+    "invalid_calibration": "metric_outputs_disabled",
+    "missing_model_asset": "no_placeholder_prediction",
+    "unpinned_or_mismatched_model_hash": "metric_outputs_disabled",
+    "pipeline_without_fresh_valid_output": "degraded_metric_outputs_disabled",
+    "unknown_values": null,
+    "stale_after_ms": 300,
+    "cue_disagreement": "abstain_above_3_sigma",
+    "numeric_lane_uncertainty_max_cm": 10,
+    "gnss_denied": "visual_warning_remains_available"
+  },
+  "ui_states": [
+    "READY",
+    "DEGRADED",
+    "CALIBRATION_INVALID",
+    "THERMAL_LIMITED"
+  ],
+  "evidence": {
+    "kitti": {
+      "ground_truth_type": "dataset",
+      "allowed_claims": [
+        "quantitative"
+      ]
+    },
+    "carla": {
+      "ground_truth_type": "simulator",
+      "allowed_claims": [
+        "quantitative",
+        "qualitative"
+      ]
+    },
+    "a73": {
+      "ground_truth_type": "none",
+      "allowed_claims": [
+        "quantitative",
+        "qualitative"
+      ],
+      "forbidden_claims": [
+        "real_world_metric_range_accuracy",
+        "real_world_centimeter_lane_accuracy"
+      ]
+    }
+  },
+  "scope": {
+    "core": [
+      "object_detection_tracking",
+      "lane_detection",
+      "geometric_range_ttc",
+      "lane_intrusion_center_correction",
+      "calibration_import",
+      "uncertainty_abstention",
+      "offline_visual_audio_haptic_warning"
+    ],
+    "stretch": [
+      "legal_line_semantics",
+      "range_auxiliary_android_deployment",
+      "nnapi_optimization",
+      "automatic_in_app_calibration",
+      "dense_depth_runtime"
+    ]
+  },
+  "freeze_rules": {
+    "no_new_lane_baseline": true,
+    "model_freeze_end_of_week": 5,
+    "feature_freeze_end_of_week": 7,
+    "evidence_freeze_end_of_week": 8,
+    "final_test_only_after_selection_freeze": true
+  }
+}

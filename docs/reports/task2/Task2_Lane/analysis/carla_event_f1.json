@@ -1,0 +1,1841 @@
+{
+ "gap_frames": 5,
+ "tol_frames": 5,
+ "fps": 10.0,
+ "maps": {
+  "Town12": {
+   "tp": 11,
+   "fn": 1,
+   "fp": 1,
+   "n_episodes": 36,
+   "n_gt_events": 12,
+   "event_f1": 0.9166666666666666,
+   "ci95_event_f1": [
+    0.8,
+    1.0
+   ],
+   "fp_by_maneuver": {
+    "approach": 0,
+    "cross_return": 1,
+    "stay": 0
+   },
+   "onset_delay_s": {
+    "median": 0.0,
+    "p90": 0.1
+   },
+   "episodes": [
+    {
+     "episode": "ClearNoon::test__t12road1__left__stay__s1001",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road1__left__approach__s1001",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road1__left__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      1
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t12road1__right__stay__s1001",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road1__right__approach__s1001",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road1__right__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t12road6__left__stay__s1001",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road6__left__approach__s1001",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road6__left__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 1,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t12road6__right__stay__s1001",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road6__right__approach__s1001",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road6__right__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t12road7__left__stay__s1001",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road7__left__approach__s1001",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road7__left__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      1
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t12road7__right__stay__s1001",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road7__right__approach__s1001",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t12road7__right__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road1__left__stay__s1001",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road1__left__approach__s1001",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road1__left__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road1__right__stay__s1001",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road1__right__approach__s1001",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road1__right__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road6__left__stay__s1001",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road6__left__approach__s1001",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road6__left__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 0,
+     "fn": 1,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road6__right__stay__s1001",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road6__right__approach__s1001",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road6__right__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road7__left__stay__s1001",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road7__left__approach__s1001",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road7__left__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      6
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road7__right__stay__s1001",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road7__right__approach__s1001",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t12road7__right__cross_return__s1001",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -3
+     ]
+    }
+   ]
+  },
+  "Town11": {
+   "tp": 12,
+   "fn": 0,
+   "fp": 0,
+   "n_episodes": 36,
+   "n_gt_events": 12,
+   "event_f1": 1.0,
+   "ci95_event_f1": [
+    1.0,
+    1.0
+   ],
+   "fp_by_maneuver": {
+    "approach": 0,
+    "cross_return": 0,
+    "stay": 0
+   },
+   "onset_delay_s": {
+    "median": -0.15,
+    "p90": 0.0
+   },
+   "episodes": [
+    {
+     "episode": "ClearNoon::test__t11road1__left__stay__s1101",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road1__left__approach__s1101",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road1__left__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -3
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t11road1__right__stay__s1101",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road1__right__approach__s1101",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road1__right__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t11road25__left__stay__s1101",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road25__left__approach__s1101",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road25__left__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t11road25__right__stay__s1101",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road25__right__approach__s1101",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road25__right__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t11road26__left__stay__s1101",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road26__left__approach__s1101",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road26__left__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "ClearNoon::test__t11road26__right__stay__s1101",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road26__right__approach__s1101",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon::test__t11road26__right__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road1__left__stay__s1101",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road1__left__approach__s1101",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road1__left__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -3
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road1__right__stay__s1101",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road1__right__approach__s1101",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road1__right__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road25__left__stay__s1101",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road25__left__approach__s1101",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road25__left__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road25__right__stay__s1101",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road25__right__approach__s1101",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road25__right__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road26__left__stay__s1101",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road26__left__approach__s1101",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road26__left__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road26__right__stay__s1101",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road26__right__approach__s1101",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset::test__t11road26__right__cross_return__s1101",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    }
+   ]
+  },
+  "Town13": {
+   "tp": 12,
+   "fn": 0,
+   "fp": 9,
+   "n_episodes": 36,
+   "n_gt_events": 12,
+   "event_f1": 0.7272727272727273,
+   "ci95_event_f1": [
+    0.5185185185185185,
+    0.8890070921985809
+   ],
+   "fp_by_maneuver": {
+    "approach": 9,
+    "cross_return": 0,
+    "stay": 0
+   },
+   "onset_delay_s": {
+    "median": -0.1,
+    "p90": -0.1
+   },
+   "episodes": [
+    {
+     "episode": "ClearNoon_r0::test__t13road0__left__stay__s1301",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r0::test__t13road0__left__approach__s1301",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r0::test__t13road0__left__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon_r0::test__t13road0__right__stay__s1301",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r0::test__t13road0__right__approach__s1301",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r0::test__t13road0__right__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon_r1::test__t13road1__left__stay__s1301",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r1::test__t13road1__left__approach__s1301",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r1::test__t13road1__left__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon_r1::test__t13road1__right__stay__s1301",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r1::test__t13road1__right__approach__s1301",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r1::test__t13road1__right__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "ClearNoon_r2::test__t13road2__left__stay__s1301",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r2::test__t13road2__left__approach__s1301",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r2::test__t13road2__left__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon_r2::test__t13road2__right__stay__s1301",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r2::test__t13road2__right__approach__s1301",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r2::test__t13road2__right__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r0::test__t13road0__left__stay__s1301",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r0::test__t13road0__left__approach__s1301",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 2,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r0::test__t13road0__left__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r0::test__t13road0__right__stay__s1301",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r0::test__t13road0__right__approach__s1301",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r0::test__t13road0__right__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r1::test__t13road1__left__stay__s1301",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r1::test__t13road1__left__approach__s1301",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r1::test__t13road1__left__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r1::test__t13road1__right__stay__s1301",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r1::test__t13road1__right__approach__s1301",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r1::test__t13road1__right__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r2::test__t13road2__left__stay__s1301",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r2::test__t13road2__left__approach__s1301",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r2::test__t13road2__left__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r2::test__t13road2__right__stay__s1301",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r2::test__t13road2__right__approach__s1301",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r2::test__t13road2__right__cross_return__s1301",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    }
+   ]
+  },
+  "Town13x": {
+   "tp": 26,
+   "fn": 0,
+   "fp": 7,
+   "n_episodes": 72,
+   "n_gt_events": 26,
+   "event_f1": 0.8813559322033898,
+   "ci95_event_f1": [
+    0.782608695652174,
+    0.9615506329113923
+   ],
+   "fp_by_maneuver": {
+    "approach": 7,
+    "cross_return": 0,
+    "stay": 0
+   },
+   "onset_delay_s": {
+    "median": -0.15,
+    "p90": 0.0
+   },
+   "episodes": [
+    {
+     "episode": "ClearNoon_r24::test__t13road24__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r24::test__t13road24__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r24::test__t13road24__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -3
+     ]
+    },
+    {
+     "episode": "ClearNoon_r24::test__t13road24__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r24::test__t13road24__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r24::test__t13road24__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon_r25::test__t13road25__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r25::test__t13road25__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r25::test__t13road25__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -3
+     ]
+    },
+    {
+     "episode": "ClearNoon_r25::test__t13road25__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r25::test__t13road25__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r25::test__t13road25__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon_r26::test__t13road26__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r26::test__t13road26__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r26::test__t13road26__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -4
+     ]
+    },
+    {
+     "episode": "ClearNoon_r26::test__t13road26__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r26::test__t13road26__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r26::test__t13road26__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "ClearNoon_r265::test__t13road265__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r265::test__t13road265__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r265::test__t13road265__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "ClearNoon_r265::test__t13road265__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r265::test__t13road265__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r265::test__t13road265__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "ClearNoon_r269::test__t13road269__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r269::test__t13road269__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r269::test__t13road269__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "ClearNoon_r269::test__t13road269__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r269::test__t13road269__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r269::test__t13road269__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "ClearNoon_r1132::test__t13road1132__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r1132::test__t13road1132__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r1132::test__t13road1132__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -5
+     ]
+    },
+    {
+     "episode": "ClearNoon_r1132::test__t13road1132__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "ClearNoon_r1132::test__t13road1132__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "ClearNoon_r1132::test__t13road1132__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r24::test__t13road24__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r24::test__t13road24__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r24::test__t13road24__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r24::test__t13road24__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r24::test__t13road24__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r24::test__t13road24__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -1
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r25::test__t13road25__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r25::test__t13road25__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r25::test__t13road25__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -3
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r25::test__t13road25__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r25::test__t13road25__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r25::test__t13road25__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r26::test__t13road26__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r26::test__t13road26__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r26::test__t13road26__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -4
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r26::test__t13road26__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r26::test__t13road26__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r26::test__t13road26__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r265::test__t13road265__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r265::test__t13road265__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r265::test__t13road265__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r265::test__t13road265__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r265::test__t13road265__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r265::test__t13road265__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r269::test__t13road269__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r269::test__t13road269__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r269::test__t13road269__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      0
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r269::test__t13road269__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r269::test__t13road269__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 1,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r269::test__t13road269__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -2
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r1132::test__t13road1132__left__stay__s1302",
+     "maneuver": "stay",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r1132::test__t13road1132__left__approach__s1302",
+     "maneuver": "approach",
+     "side": "left",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r1132::test__t13road1132__left__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "left",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -5
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r1132::test__t13road1132__right__stay__s1302",
+     "maneuver": "stay",
+     "side": "right",
+     "tp": 0,
+     "fn": 0,
+     "fp": 0,
+     "delays": []
+    },
+    {
+     "episode": "WetCloudySunset_r1132::test__t13road1132__right__approach__s1302",
+     "maneuver": "approach",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      -5
+     ]
+    },
+    {
+     "episode": "WetCloudySunset_r1132::test__t13road1132__right__cross_return__s1302",
+     "maneuver": "cross_return",
+     "side": "right",
+     "tp": 1,
+     "fn": 0,
+     "fp": 0,
+     "delays": [
+      1
+     ]
+    }
+   ]
+  }
+ }
+}

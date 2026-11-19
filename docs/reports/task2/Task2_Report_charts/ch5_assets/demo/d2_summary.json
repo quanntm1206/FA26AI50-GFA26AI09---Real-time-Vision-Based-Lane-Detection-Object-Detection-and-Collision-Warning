@@ -1,0 +1,35 @@
+{
+ "frames": 460,
+ "duration_s": 175.8,
+ "fps": 2.62,
+ "det_ms_p50": 82.231458,
+ "lane_ms_p50": 519.22849,
+ "total_ms_p50": 91.184167,
+ "total_ms_p95": 635.347344,
+ "state_hist": {
+  "SAFE": 184,
+  "UNKNOWN": 180,
+  "TOO_CLOSE": 96
+ },
+ "vt_labels": {
+  "work_van": 10,
+  "low": 31,
+  "tall": 16
+ },
+ "vt_ms_p50": 0.032709,
+ "thermal_cols": [
+  "t_ns",
+  "thermal_status",
+  "battery_temp_c",
+  "battery_level",
+  "fps_cap"
+ ],
+ "thermal_last": {
+  "t_ns": "74978834315393",
+  "thermal_status": "MODERATE",
+  "battery_temp_c": "37.7",
+  "battery_level": "83",
+  "fps_cap": "3.0"
+ },
+ "note": "research prototype, not a safety system"
+}

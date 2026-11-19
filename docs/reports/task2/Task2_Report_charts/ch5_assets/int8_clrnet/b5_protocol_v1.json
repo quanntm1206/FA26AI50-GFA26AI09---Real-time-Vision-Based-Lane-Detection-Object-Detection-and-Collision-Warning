@@ -1,0 +1,14 @@
+{
+ "schema": "int8-clrnet-a73-latency-protocol-v1",
+ "date": "2026-10-16",
+ "question": "real on-device latency of the selected int8 CLRNet-R18 (backbone_neck, sha 260e5e9b...) vs fp32 (sha a6f17c53...) on the Samsung Galaxy A73 (professor review M7: the 1.5x latency gate was only checked on an x86 CPU proxy)",
+ "device": "Samsung SM-A736B (A73 5G), USB-connected, charging, screen on (BenchActivity keeps it on), no foreground app other than the bench",
+ "app": "AdasProto proto flavor, BenchActivity --es set culane_val330 --es lane_precision fp32|int8 (ORT Android, same intra-op threads as validation v2)",
+ "data": "first 330 images of CULane list/val.txt (same as the CPU proxy); task lane_clrnet only",
+ "design": "6 runs alternating fp32, int8, fp32, int8, fp32, int8; per run discard the first 30 items, p50 and p95 of clrnet_infer_ms over the remaining 300; thermal status recorded per item by the app",
+ "metrics": "per-run p50; speed-up = median over the 3 pairs of fp32_p50 / int8_p50 (min-max reported; n = 3 pairs so no CI claimed)",
+ "gate": "int8 p50 <= fp32 p50 / 1.5 on the A73 (same rule as int8_clrnet_protocol_v1 latency_proxy, now on the real device)",
+ "sanity": "per-image lane count agreement int8 vs fp32 on the device (no accuracy claim; accuracy is the frozen CULane test result)",
+ "not_changed": "model files, decoding, thresholds; no test data",
+ "note": "offline research, not a safety system"
+}

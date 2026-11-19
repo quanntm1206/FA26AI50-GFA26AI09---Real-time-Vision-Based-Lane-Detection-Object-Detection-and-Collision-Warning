@@ -1,0 +1,135 @@
+{
+  "schema": "quan-lane-goal-decision-v5",
+  "goal_id": "lane_quan_sim_demo_20261002",
+  "run_id": "co_goal_decision_20261002",
+  "created_utc": "2026-10-02T03:14:08.192677+00:00",
+  "status": "NO-GO",
+  "not_status": "lane_software_complete_simulator_demo_ready",
+  "summary": "Label gate passes everywhere (Town04 0.992, Town05 road45/30 0.992, fresh Town05 road9/20 0.994; oracle agreement >=0.997). Both pre-registered in-car predictors built on the frozen UFLD-R18 fail the predictor gate: v1 (road45/30) cov 0.089 F1 0.712 stayFP 1.0; v2 tracked far-field (fresh road9/20) cov 0.488 F1 0.164 stayFP 0.0.",
+  "predictor_v2": {
+    "profile_sha256": "38156af2b346cfb9297d98fa5fbbf986a70c055c5128f2a3254f19d0a0490d6b",
+    "threshold_m": -0.021,
+    "town04": {
+      "coverage": 0.5381385584324703,
+      "f1": 0.39560439560439564,
+      "stay_fp_rate": 0.02
+    },
+    "fresh_town05": {
+      "all": {
+        "coverage": 0.48846960167714887,
+        "f1": 0.1639344262295082,
+        "precision": 0.5555555555555556,
+        "recall": 0.09615384615384616,
+        "stay_fp_rate": 0.0
+      },
+      "side=left": {
+        "coverage": 0.4916317991631799,
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "stay_fp_rate": 0.0
+      },
+      "side=right": {
+        "coverage": 0.4852941176470588,
+        "f1": 0.20833333333333334,
+        "precision": 0.625,
+        "recall": 0.125,
+        "stay_fp_rate": 0.0
+      },
+      "route=road20": {
+        "coverage": 0.8739495798319328,
+        "f1": 0.21739130434782605,
+        "precision": 1.0,
+        "recall": 0.12195121951219512,
+        "stay_fp_rate": 0.0
+      },
+      "route=road9": {
+        "coverage": 0.10460251046025104,
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "stay_fp_rate": 0.0
+      },
+      "maneuver=approach": {
+        "coverage": 0.521875,
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "stay_fp_rate": null
+      },
+      "maneuver=cross_return": {
+        "coverage": 0.4171974522292994,
+        "f1": 0.1639344262295082,
+        "precision": 0.5555555555555556,
+        "recall": 0.09615384615384616,
+        "stay_fp_rate": null
+      },
+      "maneuver=stay": {
+        "coverage": 0.525,
+        "f1": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "stay_fp_rate": 0.0
+      }
+    },
+    "fresh_label_coverage": 0.9938
+  },
+  "root_cause": "frozen CULane-trained UFLD-R18 does not output the boundary the vehicle is straddling (e.g. straight/right f30: true boundary y~+0.63 m, slots -5.9/-3.0/-1.2/+4.0 m); identity tracking cannot recover a line the detector never outputs. Repo near-field feature additionally unseen by the onboard camera (<5 m).",
+  "requires_user_decision": "Passing needs a trained proposed method (e.g. fine-tune a boundary/straddle-aware lane head on CARLA Town04 onboard frames with v6 labels). Prompt: training only after reporting time/disk budget; not run by default.",
+  "proposed_training_budget": {
+    "data": "~36 additional Town04 episodes (2 seeds x 18), ~4.6 GB, ~5 min capture",
+    "train": "UFLD-R18 fine-tune or small boundary-offset regressor, RTX 5060 Ti, ~30-60 min, checkpoints <0.5 GB",
+    "eval": "one-shot on a new fresh Town05 route pair chosen by the same locked rule"
+  },
+  "warning": "OFF",
+  "town05_routes_consumed": [
+    "road45",
+    "road30",
+    "road9",
+    "road20"
+  ],
+  "reboot_performed": false,
+  "not_a_real_vehicle_safety_system": true,
+  "evidence": {
+    "spec_v2": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\predictor_v2_spec.json",
+      "sha256": "adac8e6b7cf0e4077f8530d9b5102233f7d50b056c6b49b3720cfa96d69ad7f7"
+    },
+    "predictor_v2": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\predictor_v2.py",
+      "sha256": "b5a973ecf38fe45852636923e19281515f9fa67b5a29586145d4c676a142b62e"
+    },
+    "profile_v2": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\profile_v2_town04.json",
+      "sha256": "38156af2b346cfb9297d98fa5fbbf986a70c055c5128f2a3254f19d0a0490d6b"
+    },
+    "fresh_routes": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\fresh_routes_v2.json",
+      "sha256": "67f1ba6f08e16c3f37bf8e147f32911dec9992d7408419c846d54eaa60c208b2"
+    },
+    "protocol_ch_v5": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\protocol_ch_v5.json",
+      "sha256": "33f701d1c18c546c431b1fd936e9d641ef512f46abc26ca3b86a09c96e40a2d1"
+    },
+    "labels_fresh": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\labels_test_town05_fresh_v6.json",
+      "sha256": "21ca0051f945425df805bda0d5edc0b27abda66ae2c294ea4082bf302f469b89"
+    },
+    "oracle_audit_fresh": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\oracle_audit_test_town05_fresh_v6.json",
+      "sha256": "cc600ad61f5af2a76bca92ab0d4d98d431227221b9eaef5a9d9ee47ba64fa714"
+    },
+    "metrics_v2_fresh": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\metrics_v2_town05_fresh.json",
+      "sha256": "4a49d8515b22c8b0dcbb589126765e9fbb90edf520cdc9cd3c541d6bf699dd7a"
+    },
+    "features_v2_town04": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\features_v2_dev_town04_v4.json",
+      "sha256": "1018bbffef4ec2420acafb76b2373c4fe71fcf96051c921aa4ab5a3b53b129eb"
+    },
+    "previous_decision": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\cm_goal_decision_20261002\\decision_v1.json",
+      "sha256": "acaf0e79932504848cc5d622efe22419013d0bdc18e253cd130a1dd01e2604dc"
+    }
+  }
+}

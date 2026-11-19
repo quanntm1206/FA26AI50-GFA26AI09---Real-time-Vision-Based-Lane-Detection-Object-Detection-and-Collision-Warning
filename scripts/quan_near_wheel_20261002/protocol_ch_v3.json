@@ -1,0 +1,166 @@
+{
+  "schema": "quan-near-wheel-pipeline-protocol-v3",
+  "status": "locked_before_capture",
+  "goal_id": "lane_quan_sim_demo_20261002",
+  "claim_scope": "CARLA simulator diagnostic only; not a real-vehicle safety system",
+  "event_definition": "First front tyre on the query side: ground-contact centre passes the painted boundary stripe centre (crossed); return = first not_crossed frame after a crossed run",
+  "labels": [
+    "crossed",
+    "not_crossed",
+    "unknown"
+  ],
+  "label_source": "near-wheel label camera front_low_out (visual gate visual_gate_v4.json, Town04 only) RGB + rendered semantic tags; label tool only, never predictor input + inner label camera front_low_in_c (visual_gate_v5.json)",
+  "oracle_use": "CARLA map/pose geometry stored under sealed_oracle/, opened ONLY after labels are locked (disagreement audit)",
+  "label_rule": "label_rule_v5.json",
+  "capture": {
+    "development_map": "Town04_Opt",
+    "development_routes": [
+      {
+        "name": "straight",
+        "road_id": 6,
+        "lane_id": -1,
+        "station_m": 15
+      },
+      {
+        "name": "curve",
+        "road_id": 5,
+        "lane_id": -1,
+        "station_m": 15
+      },
+      {
+        "name": "slope",
+        "road_id": 38,
+        "lane_id": -1,
+        "station_m": 65
+      }
+    ],
+    "development_seed": 301,
+    "test_map": "Town05_Opt",
+    "test_routes": [
+      {
+        "name": "road45",
+        "road_id": 45,
+        "lane_id": -1,
+        "station_m": 15
+      },
+      {
+        "name": "road30",
+        "road_id": 30,
+        "lane_id": -1,
+        "station_m": 15
+      }
+    ],
+    "test_seed": 401,
+    "test_validity_note": "Town05 road45/road30 were captured/evaluated in aa1/aa4 (2026-09-30) for other predictors: reported as previously-evaluated holdout, used once after freeze",
+    "sides": [
+      "left",
+      "right"
+    ],
+    "maneuvers": [
+      "stay",
+      "approach",
+      "cross_return"
+    ],
+    "frames_per_episode": 80,
+    "fixed_delta_seconds": 0.1,
+    "weather": "ClearNoon",
+    "vehicle": "vehicle.audi.a2",
+    "onboard_camera": {
+      "width": 1640,
+      "height": 590,
+      "fov_deg": 90.0,
+      "x": 1.5,
+      "y": 0.0,
+      "z": 1.6,
+      "pitch": -5.0
+    },
+    "label_camera": {
+      "name": "front_low_out",
+      "width": 1024,
+      "height": 768,
+      "fov_deg": 90,
+      "right": {
+        "x": 2.2,
+        "y": 1.1,
+        "z": 0.25,
+        "pitch": -14.65,
+        "yaw": 173.54
+      },
+      "left_rule": "mirror: y -> -y, yaw -> -yaw"
+    },
+    "front_wheel_contact_vehicle_m": {
+      "right": [
+        1.25,
+        0.715,
+        0.0
+      ],
+      "left": [
+        1.25,
+        -0.715,
+        0.0
+      ]
+    },
+    "budget": {
+      "max_bytes": 10000000000,
+      "max_seconds": 7200
+    },
+    "label_camera_inner": {
+      "name": "front_low_in_c",
+      "width": 1024,
+      "height": 768,
+      "fov_deg": 90,
+      "right": {
+        "x": 2.2,
+        "y": 0.5,
+        "z": 0.2,
+        "pitch": -11.4,
+        "yaw": -163.3
+      },
+      "left_rule": "mirror: y -> -y, yaw -> -yaw",
+      "visual_gate": "cf_near_wheel_capture_20261002/visual_gate_v5.json"
+    },
+    "label_camera_third": {
+      "name": "third_side_high",
+      "width": 1024,
+      "height": 768,
+      "fov_deg": 90,
+      "right": {
+        "x": 0.5,
+        "y": 3.0,
+        "z": 4.0,
+        "pitch": -50.0,
+        "yaw": -90.0
+      },
+      "left_rule": "mirror: y -> -y, yaw -> -yaw",
+      "source": "same third-person rig as run bb_wheel_multiview_continuous_20261001 (side_near)"
+    }
+  },
+  "predictor": {
+    "input": "onboard camera RGB frame + causal state only",
+    "lane_model": "frozen UFLD-R18 ONNX E:/FA26AI71_Quan/artifacts/lane/export/validation_review1/ufld_bestval_20260928_r4/ufld-r18.onnx",
+    "ego_boundary_slot": {
+      "left": 1,
+      "right": 2
+    },
+    "feature": "signed intrusion (m) of the front-wheel contact line vs the ego boundary from adas_baselines.lane.intrusion (calibrated_ipm, near-field 0-5 m median)",
+    "variants": {
+      "baseline": "per-frame feature; unknown if boundary unavailable",
+      "temporal_causal": "median of the last 3 valid per-frame features within 0.5 s (no future frames); unknown if none"
+    },
+    "fit": "Town04 non-unknown labels only: one threshold per variant maximising crossing F1; selection between the two variants by Town04 F1; then freeze",
+    "freeze": "profile JSON with model/camera/mount/vehicle/feature/threshold/unknown rule + SHA-256"
+  },
+  "gates": {
+    "label_coverage_min": 0.9,
+    "predictor_coverage_min": 0.9,
+    "crossing_f1_min": 0.9,
+    "stay_fp_rate_max": 0.05
+  },
+  "safety": [
+    "warning OFF unless label and predictor gates both pass, then only CARLA visual 'simulator diagnostic'",
+    "numeric cm/audio/haptic/legal/video upload/real car OFF",
+    "Town05 never used for selection; evaluated once after freeze",
+    "no overwrite of frozen runs"
+  ],
+  "supersedes": "protocol_ch_v2.json (outer+inner near-wheel cams; labels v3/v4 coverage 0.598/0.650: short dashes rarely inside the near-wheel field of view)"
+}

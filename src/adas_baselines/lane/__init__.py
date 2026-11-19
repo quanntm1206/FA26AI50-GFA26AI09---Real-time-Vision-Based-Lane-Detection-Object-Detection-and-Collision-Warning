@@ -52,6 +52,19 @@ from .lstr import (
     build_lstr_culane_config,
     discover_latest_lstr_checkpoint,
 )
+from .position import (
+    LanePositionError,
+    LaneWarningConfig,
+    LaneWarningStateMachine,
+    build_lane_alert,
+    estimate_lane_position,
+)
+from .relation import (
+    LaneRelationError,
+    TrackFootprint,
+    TrackLaneRelation,
+    classify_track_lane_relation,
+)
 
 __all__ = [
     "CLRNetAdapter",
@@ -75,16 +88,25 @@ __all__ = [
     "LaneLegalFrame",
     "LaneLegalValidationError",
     "LaneMarking",
+    "LanePositionError",
+    "LaneRelationError",
+    "LaneWarningConfig",
+    "LaneWarningStateMachine",
     "LegalDecision",
     "RESAAdapter",
     "UFLDAdapter",
     "VehicleProfile",
+    "TrackFootprint",
+    "TrackLaneRelation",
     "BoundaryGroup",
     "build_oracle_intrusion",
+    "build_lane_alert",
     "classify_lane_warning",
+    "classify_track_lane_relation",
     "compute_intrusion_metrics",
     "derive_legal_decision",
     "estimate_ground_intrusion",
+    "estimate_lane_position",
     "load_external_lane_config",
     "load_carla_intrusion_protocol",
     "parse_culane_evaluator_output",

@@ -1,0 +1,45 @@
+{
+ "schema": "phone_vs_teacher_v1",
+ "registered_utc": "2026-11-14",
+ "status": "registered before any phone-vs-teacher number is computed (user plan approved 2026-11-14)",
+ "goal": "use the best existing PC model per part as a teacher to measure (A) accuracy vs labels and (B) fidelity vs the teacher of the phone models, and split the phone error into capacity / quantization+runtime / A73 domain / per-class-distance, to decide what to fine-tune",
+ "caveat": "fidelity = agreement with the teacher, not correctness: the A73 clip has no labels; the teacher's own error is measured on labeled sets (layer A) and fidelity is reported as descriptive only when it does not track accuracy there",
+ "teachers": {
+  "object": {"model": "D1 detector, 7 classes, imgsz 960", "sha256": "f5d7772fcc0bdfa5478bab06559321322dd8b6ed3ffb192b44b8586499178f89", "labeled": "BDD100K val 7 classes mAP50 0.6303 / mAP50-95 0.3797", "source": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/d1_sanity.json"},
+  "lane": {"model": "CLRNet-R18 onnx (clrnet-r18.onnx)", "labeled": "CULane test F1 79.14 +- 0.23 (3 seeds, reported earlier; test set not used here)", "scorer": "scripts/phone/score_g3_frame.py"},
+  "range": {"model": "FUc range on teacher boxes", "labeled": "KITTI Tracking replay AbsRel 0.0792 (docs/reports/app/kitti_replay_v1.json range=fuc)", "note": "FUc failed the FCW-recall guard in app_test_v1; used as a range teacher only"}
+ },
+ "phone_models": {
+  "object": "yolo11n E5 D-b 544x960 fp16 TFLite (app default)",
+  "lane": "clrnet800_rfs (app default) and UFLDv2 student 800x320 QDQ on HTP (F12L / F13 / F12S)",
+  "range": "range=app (default), V2-M (opt-in)"
+ },
+ "layer_A_labeled": {
+  "object": "BDD100K val 10,000 images, 7 classes: teacher and phone replica (TFLite on PC) vs GT, and phone replica vs teacher pseudo-GT (conf >= 0.5); mAP50, P/R, per class, per box-height bin (<32, 32-96, >96 px)",
+  "lane": "CULane VAL 9,675 images: teacher and student vs GT (F1, already reported) and student vs teacher with the G3_frame metric",
+  "range": "KITTI Tracking replay 16 sequences: app / V2-M / FUc vs GT AbsRel and vs FUc, per distance bin 0-15 / 15-30 / 30-50 / >50 m",
+  "forbidden": "BDD test, CULane test, sealed integration sets"
+ },
+ "layer_B_a73": {
+  "clip": "a73_130656_20min.mp4 (sha256 1d362010...6203)",
+  "runs": "amendment 2 / 3 runs F12L, F13, F0L, F12S (tracks.csv, lanes.csv)",
+  "object": "phone boxes from tracks.csv rows with predicted == 0, vs teacher boxes on the same video_ms frame resized to the phone bitmap size; teacher conf >= 0.5 as pseudo-GT; mAP50, P/R, per class and box-height bin",
+  "lane": "score_g3_frame.py agree_rate (as amendment 2/3)",
+  "range": "phone range_m vs FUc on the matched teacher box (IoU >= 0.5), AbsRel per distance bin"
+ },
+ "statistics": "bootstrap 2000, seed 17, resampling sequences (KITTI) or 60 s segments (A73 clip) or images (BDD / CULane); 95% percentile CI",
+ "fidelity_validity": "on each labeled set compute Spearman between per-segment fidelity-vs-teacher and accuracy-vs-GT of the phone model; rho < 0.5 -> that part's fidelity is reported as descriptive only, no gate",
+ "gates": {
+  "object": "fidelity mAP50 vs teacher of a candidate >= that of the app default - 0.02 (A73 and BDD val)",
+  "lane": "amendment_3 of app_fps_protocol_v1 (G3_frame vs F0L - 0.05)",
+  "range": "AbsRel vs teacher of a candidate <= that of the app default x 1.10"
+ },
+ "error_split": {
+  "capacity": "phone replica vs teacher, both vs GT (layer A)",
+  "quantization_runtime": "phone vs PC replica (parity A/C/D, lane G1 tolerant, F0L G3_frame)",
+  "a73_domain": "fidelity on A73 (layer B) minus fidelity on the labeled set (layer A), same metric",
+  "per_class_distance": "breakdown tables of A and B",
+  "fine_tune_rule": "largest gap names the action: capacity -> distill / larger model; quantization -> fp16 / QAT; domain -> fine-tune on A73 with teacher pseudo-labels plus a small hand-reviewed set; class/distance -> oversampling"
+ },
+ "execution": "code by Kiro CLI from specs (outside the repo), accept tests run by scripts/kiro/kiro_driver.ps1, branch eval/phone-vs-teacher; Claude reviews before any PR"
+}

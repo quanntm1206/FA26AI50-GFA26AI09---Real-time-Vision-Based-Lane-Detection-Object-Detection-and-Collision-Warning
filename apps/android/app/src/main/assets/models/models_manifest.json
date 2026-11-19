@@ -1,0 +1,10 @@
+{
+  "models": {
+    "lane": {
+      "model_type": "ufld-r18",
+      "path": "models/lane_detector.onnx",
+      "sha256": "d55f247525f3bb5b5aa184cb9861b36bbee04a2b64fbbe4bffe65ed5b9e1aab0"
+    }
+  },
+  "protocol_version": "1.0"
+}

@@ -1,0 +1,107 @@
+{
+ "v2_ref": {
+  "run": "stream_544x960_fp16_gpu_app_async_app_xnn4_attempt1",
+  "lane_rps_per_minute": [
+   1.75,
+   0.883,
+   0.633,
+   0.467,
+   0.483,
+   0.483,
+   0.483,
+   0.467,
+   0.483,
+   0.467
+  ],
+  "lane_rps_sustained_min4_10": 0.476,
+  "bat_c_max": 40.5,
+  "fps_10min": 2.99,
+  "fps_first_2min": 5.033333333333333,
+  "fps_per_minute": [
+   5.616666666666666,
+   4.45,
+   3.15,
+   2.3833333333333333,
+   2.4,
+   2.4,
+   2.3833333333333333,
+   2.3833333333333333,
+   2.3666666666666667,
+   2.3666666666666667
+  ],
+  "det_ms_p50": 69.122864,
+  "lane_ms_p50": 379.527657,
+  "lane_age_ms_p50": 872.9,
+  "lane_age_ms_p95": 2101.6,
+  "severe_s": 480.0,
+  "thermal_status_s": {
+   "NONE": 30.0,
+   "LIGHT": 30.0,
+   "MODERATE": 90.0,
+   "SEVERE": 480.0
+  },
+  "ap_c_max": 52.7,
+  "skin_c_max": 44.6,
+  "pause_gaps_s": 0
+ },
+ "v3": {
+  "run": "stream_544x960_fp16_gpu_app_v3_async_app_v3_xnn4_attempt1",
+  "lane_rps_per_minute": [
+   1.85,
+   0.9,
+   0.9,
+   1.2,
+   1.183,
+   1.2,
+   1.2,
+   1.183,
+   1.2,
+   0.117
+  ],
+  "lane_rps_sustained_min4_10": 1.04,
+  "bat_c_max": 40.5,
+  "fps_10min": 2.925,
+  "fps_first_2min": 5.175,
+  "fps_per_minute": [
+   5.866666666666666,
+   4.483333333333333,
+   4.333333333333333,
+   2.3833333333333333,
+   2.3833333333333333,
+   2.4,
+   2.3833333333333333,
+   2.3833333333333333,
+   2.4,
+   0.23333333333333334
+  ],
+  "det_ms_p50": 69.470729,
+  "lane_ms_p50": 371.95151,
+  "lane_age_ms_p50": 714.6,
+  "lane_age_ms_p95": 1319.1,
+  "severe_s": 450.0,
+  "thermal_status_s": {
+   "NONE": 30.0,
+   "LIGHT": 30.0,
+   "MODERATE": 120.0,
+   "SEVERE": 400.0,
+   "CRITICAL": 50.0
+  },
+  "ap_c_max": 56.1,
+  "skin_c_max": 46.1,
+  "pause_gaps_s": 0
+ },
+ "gates": {
+  "L1_improve": [
+   2.185,
+   true
+  ],
+  "L2_pipeline": [
+   0.978,
+   1.005,
+   true
+  ],
+  "L3_safety": [
+   false
+  ]
+ }
+}

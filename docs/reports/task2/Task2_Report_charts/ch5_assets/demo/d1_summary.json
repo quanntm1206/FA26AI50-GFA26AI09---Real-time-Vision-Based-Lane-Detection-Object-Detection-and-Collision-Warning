@@ -1,0 +1,26 @@
+{
+ "frames_out": 3702,
+ "duration_s": 176.3,
+ "fps_out": 20.99,
+ "e2e_ms_p50": 89.3,
+ "e2e_ms_p95": 120.4,
+ "state_hist": {
+  "SAFE": 976,
+  "TOO_CLOSE": 2443,
+  "UNKNOWN": 283
+ },
+ "speed_kmh_range": [
+  56.4,
+  73.8
+ ],
+ "speed_source": {
+  "gps": 3702
+ },
+ "lead_class": {
+  "car": 2676,
+  "bus": 337,
+  "truck": 406
+ },
+ "client": "samsung SM-A736B streaming a73_084053_t210_180s.mp4 + its GPS CSV over adb reverse",
+ "note": "research prototype, not a safety system"
+}

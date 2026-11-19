@@ -1,0 +1,260 @@
+{
+ "schema": "app_test_protocol_v1",
+ "registered_utc": "2026-11-11",
+ "status": "registered before any AdasTest phone run (this commit precedes every run.json of the app test)",
+ "branch": "app/exp-test-20261110",
+ "app": {
+  "flavor": "adastest",
+  "package": "com.fa26ai71.adastest",
+  "log_dir": "/sdcard/Android/data/com.fa26ai71.adastest/files/AdasTest/<stamp>/",
+  "files_per_run": [
+   "run.json",
+   "headless.json",
+   "summary.json",
+   "metrics.csv",
+   "thermal.csv",
+   "events.csv",
+   "tracks.csv",
+   "DONE"
+  ]
+ },
+ "device": "Samsung Galaxy A73 (SM-A736B); getprop ro.product.model must contain A73 or A736",
+ "questions": {
+  "Q1": "Which lane x detector configuration runs best on the A73 among the configurations that pass their quality gates (FPS minutes 5-20, thermal)?",
+  "Q2": "Do the depth/TTC variants V2-M, FUc, LS-5, EKF-h beat the app estimators (RangeSizePrior, TtcEstimator) on KITTI Tracking replay on the phone?",
+  "Q3": "Do the depth/TTC variants slow the app down on the A73 clip? (descriptive)"
+ },
+ "inputs": {
+  "clip_20min": {
+   "file": "a73_130656_20min.mp4",
+   "sha256": "1d3620103a93b37e310db5c10556d52c5ac2dd7edd080a33562041234b066203",
+   "bytes": 2613803050,
+   "source": "D:/FA26AI71_d4/phone_e5/clips (the clip of phone_lane_release_protocol_v1: 10-min clip concatenated twice, ffmpeg -c copy)"
+  },
+  "clip_10min": {
+   "file": "a73_130656_10min.mp4",
+   "sha256": "49adab0d6b616232d88534743083dfa11d22f41dce597cdd67538f8d3833b67d",
+   "bytes": 1306882449
+  },
+  "kitti_replay": {
+   "manifest": "kitti_replay_manifest.json",
+   "sha256": "90852d85f438516063aa302d92c26a87d3f54c66e01dd51e9765e25099c52796",
+   "made_by": "scripts/phone/kitti_replay_prepare.py (CRF 12, 10 fps, even-size pad right/bottom)",
+   "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008",
+    "0010",
+    "0011",
+    "0012",
+    "0014",
+    "0015",
+    "0016",
+    "0017",
+    "0020"
+   ],
+   "sequences_source": "Distance_TTC_v2 results/20261106T152526Z_ttc_standard/ttc_standard.json (16 sequences without 0018/0019)",
+   "frames": 5153,
+   "scope": "descriptive evaluation, not a clean test: the V2-M prior was fitted on KITTI Object train"
+  },
+  "parity_sets": {
+   "bdd_val330": "D:/FA26AI71_d4/phone_e5/sets/bdd_val330 (e5_phone_bench.py prepare)",
+   "culane_val330": "D:/FA26AI71_d4/phone_e5/sets/culane_val330"
+  },
+  "models_sha256": {
+   "clrnet800 clrnet-r18.onnx": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
+   "clrnet800_rfs clrnet-r18-rfs-s29.onnx": "0885f6e3384ff6d9b48675baee8b462085edfdf17e7d4984f022ee88ad343ab4",
+   "ufldv2s800_gpu ufldv2s800_student_float16.tflite": "3cfe458aa2770e537d9043c2617fb402e82254397a7a40008fad829e3666d2b4",
+   "D-b yolo11n_e5_544x960_fp16.tflite": "24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006",
+   "D-d yolo11n_e5_544x960_fp16_dd.tflite": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+   "depth_ttc_v1.json sources": "priors_near_v2m.json + protocol_v6.json sha256 inside the asset (make_depth_ttc_golden.py)"
+  }
+ },
+ "groups": {
+  "D_static_parity": {
+   "order": 1,
+   "runs": [
+    "RFS lane parity on culane_val330 (push_bench -Stage parity path for lane, lane_model clrnet800_rfs)",
+    "student lane parity on culane_val330 (lane_model ufldv2s800_gpu)",
+    "D-d detector parity A/C/D on bdd_val330 (push_bench -Stage parity -ParityVariant 544x960_fp16_dd)",
+    "student G5: lane_backend == gpu in every student run (headless.json / summary.json)",
+    "depth/TTC parity on every group B run with range != app or ttc != app (depth_ttc_parity.py)"
+   ]
+  },
+  "A_lane_x_det": {
+   "order": 2,
+   "source": "clip_20min, headless realtime replay, lane_mode async, thermal_policy app, range app, ttc app",
+   "configs": {
+    "A1": {
+     "lane": "off",
+     "det_variant": "544x960_fp16"
+    },
+    "A2": {
+     "lane_model": "clrnet800_rfs",
+     "det_variant": "544x960_fp16"
+    },
+    "A3": {
+     "lane_model": "ufldv2s800_gpu",
+     "det_variant": "544x960_fp16"
+    },
+    "A4": {
+     "lane_model": "<Q1 lane winner of A2/A3>",
+     "det_variant": "544x960_fp16_dd"
+    }
+   },
+   "duration_s": 1200,
+   "repeats": 3,
+   "order_rule": "A1-A3 interleaved: round 1 A1, A2, A3; round 2 reversed; round 3 as round 1. A4 (3 runs) after the A1-A3 rounds, once the lane winner is known."
+  },
+  "B_depth_ttc_kitti": {
+   "order": 3,
+   "source": "kitti_replay clips, one run per sequence (fy/cx/cy differ by recording day), extras of the manifest: replay_pace every_frame (no frame dropped), lane off, thermal_policy uncapped, det D-b, fy/cx/cy from P2, cam_h 1.65, bumper_m 0",
+   "variants": {
+    "R0": {
+     "range": "app",
+     "ttc": "app"
+    },
+    "R1": {
+     "range": "v2m",
+     "ttc": "app"
+    },
+    "R2": {
+     "range": "fuc",
+     "ttc": "app"
+    },
+    "T1": {
+     "range": "app",
+     "ttc": "ls5"
+    },
+    "T2": {
+     "range": "app",
+     "ttc": "ekf_h"
+    },
+    "BEST": {
+     "range": "<Q2 range winner or app>",
+     "ttc": "<Q2 TTC winner or app>"
+    }
+   },
+   "runs": "16 sequences x 6 variants = 96 runs, variant-major order R0, R1, R2, T1, T2, then BEST"
+  },
+  "C_depth_ttc_a73": {
+   "order": 4,
+   "source": "clip_10min, the Q1 lane x det configuration, headless realtime replay, thermal_policy app",
+   "variants": [
+    "R0",
+    "R1",
+    "R2",
+    "T1",
+    "T2",
+    "BEST"
+   ],
+   "duration_s": 600,
+   "repeats": 1,
+   "cam_h_m": 1.5,
+   "note": "A73 distances are qualitative (phone camera not calibrated); only FPS / latency compared (Q3)"
+  },
+  "E_lane_events": {
+   "order": 5,
+   "source": "clip_20min; reference = one clrnet800 run (1200 s, async lane) ; candidate = the round-1 A3 student run",
+   "gate": "student G3"
+  },
+  "F_demo": {
+   "order": 6,
+   "tool": "scripts/phone/record_demo.ps1 -Package com.fa26ai71.adastest",
+   "duration_s": 200,
+   "rule": "screen recordings are separate from timing runs and never enter the statistics; media kept with a README"
+  }
+ },
+ "gates": {
+  "student_G1": {
+   "source": "docs/reports/lane/phone_lane_ufld_student_protocol_v1.json (branch lane/exp-ufld-student-gpu) gates.G1",
+   "text": "phone vs PC replica all_lanes_match_rate >= 0.95 on culane_val330"
+  },
+  "student_G3": {
+   "source": "phone_lane_ufld_student_protocol_v1.json gates.G3",
+   "text": "lane events vs the CLRNet reference on the A73 clip: event match rate (+-500 ms) >= 0.90 and 0 VIOLATION events lost (threshold chosen by the assistant on user delegation 2026-11-05: 'continue until the plan is done')"
+  },
+  "student_G4": {
+   "source": "phone_lane_ufld_student_protocol_v1.json gates.G4",
+   "text": "detector det_ms p50 with the student on the GPU <= 1.10 x without lane"
+  },
+  "student_G5": {
+   "source": "phone_lane_ufld_student_protocol_v1.json amendment (2026-11-05) as quoted in apps/android/BUILD_LANE_GPU_STUDENT.md",
+   "text": "A run counts only when lane_backend == gpu (full GPU delegate coverage)"
+  },
+  "rfs_G1": {
+   "source": "same rule as student_G1 / phone_bench_protocol_v1.json gates.L_lane, applied to clrnet800_rfs",
+   "text": "phone vs PC replica all_lanes_match_rate >= 0.95 on culane_val330"
+  },
+  "release_R1": {
+   "source": "docs/reports/lane/phone_lane_release_protocol_v1.json gates.R1_not_worse_than_exp_v4",
+   "text": "Aplus or Aplus_v7: mean FPS minutes 5-20 >= 3.31 and mean lane results/s minutes 5-20 >= 1.16 (exp v4, 1 run, minutes 4-10); scored on the means, CIs reported",
+   "applies_to": "A2, A3 (FPS and lane results/s thresholds)"
+  },
+  "release_L3": {
+   "source": "phone_lane_release_protocol_v1.json gates.L3_safety",
+   "text": "every run: no CRITICAL, battery < 45 C, full 1200 s, >= 1 inferred frame every minute",
+   "applies_to": "every group A run"
+  },
+  "bench_A_C_D": {
+   "source": "docs/reports/e5/phone_bench_protocol_v1.json gates A_map, C_operating_point, D_box_match",
+   "text": {
+    "A_map": "|mAP50 phone - mAP50 PC replica| <= 0.01 on 7 classes [0,1,2,3,4,6,7] (BDD val GT of the 300 images, pooled AP as int8_accuracy_parity_protocol_v1)",
+    "C_operating_point": "precision and recall at conf 0.30 differ by <= 0.02",
+    "D_box_match": ">= 0.95 of PC replica boxes at conf 0.30 matched by a phone box of the same class at IoU >= 0.5"
+   },
+   "applies_to": "D-d (544x960_fp16_dd)"
+  },
+  "fps_G1": {
+   "source": "docs/reports/e5/phone_fps_protocol_v1.json accuracy.G1",
+   "text": "BDD val mAP50 (7 classes) >= 0.5673",
+   "applies_to": "D-b (0.5747, measured) and D-d (E5 report); N/A for re-measurement here (no BDD val run on the phone in this protocol)"
+  },
+  "not_applicable": {
+   "student_G2prime": "VAL F1 measured on PC before this protocol (0.7687 >= 0.7554, BUILD_LANE_GPU_STUDENT.md); not re-measured",
+   "release_R2_improvement": "applies to the release candidates of that protocol only"
+  }
+ },
+ "decision_rules": {
+  "Q1": "Among A2 (clrnet800_rfs) and A3 (ufldv2s800_gpu): drop a configuration that fails a quality gate that applies to it (RFS: rfs_G1, L3; student: G1, G3, G4, G5, L3). Of the remaining ones the higher mean fps_5_20min of the valid runs wins (CIs reported); the thermal times t_moderate / t_severe are reported, not used for the choice. If both fail, the lane winner is the one with fewer gate failures and the report says so. A4 = winner x D-d; the Q1 configuration for group C = the faster of (winner x D-b, winner x D-d) when D-d passes bench_A_C_D, else winner x D-b.",
+  "Q2": "kitti_replay_score.py. Main metric: AbsRel (near face) for range variants R1/R2 vs R0, TTC MAE for T1/T2 vs R0. A variant replaces the app baseline only when the CI95 of the paired difference (bootstrap over sequences, 2000, seed 17) is entirely on the better side and FCW recall does not drop by more than 10 % relative. Of the passing variants of one kind the lower main metric wins. None passes -> keep the app estimator and write 'chưa phân biệt'. BEST = range winner + TTC winner.",
+  "Q3": "Descriptive: fps_5_20min is not defined for 600 s runs, so fps_all, total_ms p50/p95 and the depth_ttc stage time (PerfStages) per variant are reported without a decision.",
+  "depth_ttc_parity": ">= 99 % of compared object-frames with |d range| <= 1e-3 relative and |d TTC| <= 1e-3 s (arithmetic check of the port, not a quality gate)"
+ },
+ "conditions": {
+  "power": "battery only: adb over Wi-Fi, USB unplugged during measured runs; run.json settings.usb_powered must be false (true -> protocol deviation, not counted for thermal / battery gates)",
+  "cool_down": "thermal status NONE and SKIN <= 34.0 C held for 120 s before each measured run (push_bench -CoolSkinC 34 -CoolHeadroomStableS 120)",
+  "battery_low": "battery < 20 %: pause, ask the user to plug the charger, check dumpsys battery every 5 min; resume at >= 90 % after cool-down; stop and report after 12 h without charging",
+  "failed_runs": "a run that crashes or stops early is re-run, at most 4 attempts (phone_lane_release_protocol_v1 amendment); every attempt is kept and listed",
+  "missing_inputs": "a missing model / clip / set stops only the parts that need it; those parts are reported PENDING",
+  "priority_if_time_short": "D -> A (A1 lane off and A3 student first) -> B -> the rest"
+ },
+ "rules": [
+  "no model, APK, dataset image or clip in git",
+  "no BDD100K test, CULane test or sealed / embargo set",
+  "frozen protocol/*.json, contracts/*, src/adas_baselines/contracts.py and pipeline.py are not changed",
+  "push only app/exp-test-20261110, no force, never main"
+ ],
+ "amendments": [
+  {
+   "n": 1,
+   "date_utc": "2026-11-11T04:55Z",
+   "by": "user",
+   "change": "Group order: stop group A after A1_r1 and run group B (KITTI replay accuracy) next, before the remaining group A runs. Reason (user): on the A73 clip the boxes jitter and a box stays on after the car has passed; check accuracy on KITTI first.",
+   "effect": "A1_r1 (complete, valid) kept. A2_r1 stopped by the user at ~19 min (11:55:33 local): kept as A2_r1.stopped_partial, not counted; it is re-run from the start when group A resumes. Gates and decision rules unchanged."
+  },
+  {
+   "n": 2,
+   "date_utc": "2026-11-11T05:10Z",
+   "by": "user",
+   "change": "SimpleTracker returns only tracks matched in the current frame (age == 0); missed tracks stay in memory up to maxAge only to keep their id. Before: missed tracks were returned for up to 5 frames with their frozen last box (no motion model): ghost boxes on the A73 clip (46.4 % of A1_r1 track rows) and a constant box height fed to range / TTC.",
+   "effect": "All runs from here use the fixed APK (sha256 e23f679c97f52b6fadcc772fb0197e978ceadf31cfa93c1b6d897462bdb674f0). Group B restarts from the beginning (4 R0 sequences made with the old tracker kept in runs/B_old_tracker_superseded, not counted). A1_r1 is a pre-fix run: reported as such, group A is re-run in full with the fixed APK.",
+   "test": "SimpleTrackerTest.missedTrackIsNotOutputButKeepsItsIdWhenSeenAgain (RED -> GREEN); testProto 198/0, testAdastest 198/0, testMarking 66/0"
+  }
+ ]
+}

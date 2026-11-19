@@ -1,0 +1,952 @@
+{
+ "schema": "object-rv2-package-manifest-v1",
+ "created_utc": "2026-10-02T02:00:38.597917+00:00",
+ "dataset": {
+  "path": "E:\\Đồ án\\data\\packages\\bdd100k_det_yolo_v1.zip",
+  "bytes": 4711973344,
+  "sha256": "49948bc88abe3a81fb7337bd14dc63cd07978035c0f91fcc931843f6f2dc84cc"
+ },
+ "tests": "python -m pytest -q tests -> 16 passed (2026-10-02)",
+ "files": {
+  "README.md": {
+   "bytes": 7066,
+   "sha256": "4e8adc333cbe640f76fb21e7767f88394c34786edfb6b8257932f5c9efde3fa7"
+  },
+  "common/benchmark_latency.py": {
+   "bytes": 3536,
+   "sha256": "606a8b4a085ed821d91684b60329abd0c95875e11f5d1f55fa8dbd53a9846c14"
+  },
+  "common/compare_results.py": {
+   "bytes": 5854,
+   "sha256": "7f841fc395e6a3b1d44c4c987d3ae60298a847ab30a9c4f4424db777da3167a6"
+  },
+  "common/protocol.json": {
+   "bytes": 2324,
+   "sha256": "79bcf993a88faf6f86a8205235ce81da578d6167f036522f69c7ff9835c4ebeb"
+  },
+  "common/requirements.txt": {
+   "bytes": 377,
+   "sha256": "23804f2270aee99b12fdf7f90c69dffe3e836b926b9debf72bd933fcef230caa"
+  },
+  "common/run_machine.ps1": {
+   "bytes": 2754,
+   "sha256": "624abc880b10ccfd759f51c31ff0c5e685e8795b090e3fff114d4ad8db1ed9af"
+  },
+  "common/run_machine.sh": {
+   "bytes": 1463,
+   "sha256": "ad8624afa919df57364204d280d055ede443cfe9ba23b0b06a070b18c49a722c"
+  },
+  "common/setup_dataset.py": {
+   "bytes": 3418,
+   "sha256": "a47bc5203feddad1578da0611dde5c821da290b5459c9b56b831b9e3329e996a"
+  },
+  "common/train_one.py": {
+   "bytes": 7799,
+   "sha256": "89d19a0ca433ddb41db03edd5c344ad1f7b1cc964d92fb469e8214fc321b376a"
+  },
+  "machine_1_light/run.ps1": {
+   "bytes": 394,
+   "sha256": "6abdbd877e9eb100fc51d3295d7e54ec90eb789877ae9e200cf61fd7e85baf32"
+  },
+  "machine_1_light/run.sh": {
+   "bytes": 184,
+   "sha256": "5d373ab76755a55f748c4f19ca4e9382bd4fcc864d81ef2c6b0b0785571f6828"
+  },
+  "machine_2_medium/run.ps1": {
+   "bytes": 395,
+   "sha256": "81c8aa4a6679db5b03ed560487d195b97d6d88d2f9d91b14d0c160b4f09e0761"
+  },
+  "machine_2_medium/run.sh": {
+   "bytes": 185,
+   "sha256": "ff560944587508b30a28dee4e348ed0d568814cbfa146b4b8b3be23257bac5b9"
+  },
+  "machine_3_heavy/run.ps1": {
+   "bytes": 393,
+   "sha256": "9a8292b82f7e21a098b9d7e3ca189dfc223fedcc15833a71db146c948d2ef788"
+  },
+  "machine_3_heavy/run.sh": {
+   "bytes": 183,
+   "sha256": "9844cedb5e546d948a34193b540c74bf28ca5680ca10d3c4a29575b58449288e"
+  },
+  "parallel_pipeline/fig_parallel_benchmark.png": {
+   "bytes": 85253,
+   "sha256": "adf8159205efb8383b8586b8e3298826206b40cfcb10a1208a3ca9f4503822ad"
+  },
+  "parallel_pipeline/parallel_runner.py": {
+   "bytes": 21332,
+   "sha256": "ae86dca7d6d96af525289588865280a583763b88d4addb321eb2ce323572bc6b"
+  },
+  "parallel_pipeline/RESULTS.md": {
+   "bytes": 11222,
+   "sha256": "c27b850f94a72da4438a665c8df1dcf3d9a0a1e2ed3d4316f35db0be3fb9f331"
+  },
+  "parallel_pipeline/summarize_bench.py": {
+   "bytes": 7219,
+   "sha256": "9175c90b897adb8d9f22505d8dea31cfa33015a0b21479fb1b621e5066950c16"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.json": {
+   "bytes": 2754,
+   "sha256": "b3faf39e48c1a4008fd3590a6c9f6a1bb5387607838f4d8c5d9038a582786ad9"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11n.log": {
+   "bytes": 44213,
+   "sha256": "86012903ce87871f57f825c401db127698c5899d500ca9e6f1bf82fc78fcd53f"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.json": {
+   "bytes": 2749,
+   "sha256": "a158e5915c5b1c0b1de37277e4cf61b79a40b3ea611d623d26d0c58ce42a01f6"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolo11s.log": {
+   "bytes": 46170,
+   "sha256": "05c52c1eb3e03d28f534135417c19f64846cb970f66ea007eb620e1cba49b34f"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.json": {
+   "bytes": 2750,
+   "sha256": "8cdd5319bd376b11becf7159b830de28ab84068ef8efe94fabb5acf1ef794394"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10n.log": {
+   "bytes": 44223,
+   "sha256": "48629866ee2468273c501a523eca65aca7fbeb24eb1118376cafd87738d44d98"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.json": {
+   "bytes": 2754,
+   "sha256": "5ea9a69d43f01db88cb82b2daee511540dbf0b61b49fd3d8387d072c8f9e17ed"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov10s.log": {
+   "bytes": 42984,
+   "sha256": "c4ba5bdc9c73fa04818fe8768b9f176dca26696ce10e05948246f66d5d04a86e"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.json": {
+   "bytes": 2743,
+   "sha256": "a49b4650ab59bdef286f416fbb7251276c4cc4c3ba0bd89d551f197b03c1dc16"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8n.log": {
+   "bytes": 44202,
+   "sha256": "0d571c83727ad6dbb658b33d0ec0eac053e8e4de1f57d4bb178d81d3fd00112f"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.json": {
+   "bytes": 2751,
+   "sha256": "f66a42c164d47ccabf8125647914c27e534e31de8b56eeda7150d9079867675b"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/A_yolov8s.log": {
+   "bytes": 47051,
+   "sha256": "52fe811caebe044d96e42379075e2c0305f892838b578da6bf1d33f42e66f34b"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.json": {
+   "bytes": 2930,
+   "sha256": "3e9f900ecf6e0d08545c058178b1a53590eb4fdc492c764d5522a1d32b56f69d"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11n.log": {
+   "bytes": 43160,
+   "sha256": "18cf108adc51a15d84f6094e629588d62966b35adc38280a4e67fb5225db51c7"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.json": {
+   "bytes": 2919,
+   "sha256": "1dda5b80c5bc159e777f2e6f40fe4567c57235fed26a44c44b11d0ed315f8dae"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolo11s.log": {
+   "bytes": 43149,
+   "sha256": "892ed04e811f66346c511b94a1f061da30457fa05013e121d7fc5a6c9b78fe87"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.json": {
+   "bytes": 2929,
+   "sha256": "378a1d6f744531f28887a4c99c5fbfa89604003395a1c2cf50d308a22be03019"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10n.log": {
+   "bytes": 43160,
+   "sha256": "c205b03b429f48d8189f2b83e363c3802d1485a579c84968da5bbd2c2b9649c9"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10s.json": {
+   "bytes": 2925,
+   "sha256": "17c110937e91e5b8c60f646bd816a03c0f443349d9f5a036436e5edb337b949f"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov10s.log": {
+   "bytes": 43155,
+   "sha256": "a697ab3a131d47901ac4aaa4caeb57ae9f20dd63de8165bb30595c68fc6c7a07"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8n.json": {
+   "bytes": 2928,
+   "sha256": "554818122c08244ea5df197c8e6897b72bccde999e0370806955fd2f63ce6fbc"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8n.log": {
+   "bytes": 43158,
+   "sha256": "da9edde0da2d9c6ee7bcf7c236f277a98d6e217ae480ce5ba83fa0a4167e7d19"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8s.json": {
+   "bytes": 2911,
+   "sha256": "d2cd6947a9079bd0c7efddbbc26baff81ac9c084f5cf7ad71d84860fe15d13d7"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/B_yolov8s.log": {
+   "bytes": 43141,
+   "sha256": "709232df974eddafa4e2d5377ff3f0ac86ef65de903a56bff1efb2b2937ebffc"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/gpu.csv": {
+   "bytes": 87,
+   "sha256": "2b268ceb331821bd1f269ab629b01322e22d644ead5049885ed5a30e0191d7fb"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/INVALID.txt": {
+   "bytes": 273,
+   "sha256": "02d97ea45cd47c8cf77d3ade3c46350aec33f6b6f0d2018d5a8c46d0a98c9619"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/pip_freeze.txt": {
+   "bytes": 1671,
+   "sha256": "aaadffe1e4783e6ca29605f32779ad469a8b6e06dd8fa73f5a5e946b621ffa61"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v1_INVALID_lane_on_cpu/pretrained_weights.sha256": {
+   "bytes": 722,
+   "sha256": "7ee1191fc0d3dc06002bbeb65341ddcf1a0b50119713c2b3e1e7cdfa7a0db056"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolo11n.json": {
+   "bytes": 3077,
+   "sha256": "2a2860b88842711f93ed2180c1ec9c2884772f641820c3c4af19cae428511449"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolo11n.log": {
+   "bytes": 42174,
+   "sha256": "b757321bb752710a3502bdc2060ad76445f097834bd0e2db0a985147bad9cd88"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov10n.json": {
+   "bytes": 3074,
+   "sha256": "c33a6b3eceb2fba55f8c1754a4e50f58f5516208021e5299f74d23993648a680"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov10n.log": {
+   "bytes": 42171,
+   "sha256": "a266641b27bca9660e0493ddeedc1a3103fa597e5a8a267f36bfed45f3156229"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov8n.json": {
+   "bytes": 3074,
+   "sha256": "ad30d5072f640004ba3a5ab63f1231d0a594ba78af731171dea85171c567f2b3"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/A_yolov8n.log": {
+   "bytes": 42172,
+   "sha256": "ed8d787177b8c884e078eccdec7ddc763e18cd902436d5ddcfdce404b82e8548"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolo11n.json": {
+   "bytes": 3100,
+   "sha256": "01a11e3e508a1cfe2795cebdb61917eaa32f00eb68a8cf2d5d71ace6480e934e"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolo11n.log": {
+   "bytes": 42103,
+   "sha256": "b03e09fbb67179e3a49ed76093683dd3cd9d76d7bb2bcb4481e6038f034a1ca0"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolov10n.json": {
+   "bytes": 3216,
+   "sha256": "1533755bbd34173c0208f5e4c6af6cc9092c91d5bf392efa1138d0d411b6196c"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolov10n.log": {
+   "bytes": 41648,
+   "sha256": "8b94f7d3e8f118c705966d6ec52ae2b930c0d42b4f254fcbb4abf9af1c37edce"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/B_yolov8n.log": {
+   "bytes": 32353,
+   "sha256": "53ae86d732823c31194902837e5a2c729655bc1c642ff80283afd1272d33deea"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/gpu.csv": {
+   "bytes": 87,
+   "sha256": "2b268ceb331821bd1f269ab629b01322e22d644ead5049885ed5a30e0191d7fb"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v2_SUPERSEDED_partial/SUPERSEDED.txt": {
+   "bytes": 237,
+   "sha256": "0775410e31587a81e36a006902e9a7b7397e08c6131323de50ddcc4e0f5f5aac"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11n.json": {
+   "bytes": 3071,
+   "sha256": "4f6182d13d7c0a046cb2a6e7f3085494ee15d29c587481c0ac8d57bae2ce5d51"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11n.log": {
+   "bytes": 42169,
+   "sha256": "04bc61c6d685a0ddd6765999e66b892a0f4b4b6b30602ee4322f4c12914f842c"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11s.json": {
+   "bytes": 3077,
+   "sha256": "83cba635e6bb663c17eff165d0a9527756728a7ea6253fbdf6343f27c52576cd"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolo11s.log": {
+   "bytes": 42174,
+   "sha256": "8c1104bfceb376853d118637402a597027b1bf632ec88d29d7a34b06033fc58a"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10n.json": {
+   "bytes": 3075,
+   "sha256": "48cb37cdaef8def482e6f12a8ef9f114fd4b766a5b10e29e74e222157f772819"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10n.log": {
+   "bytes": 42172,
+   "sha256": "c211c03e3f273da593ce37d0e9abceacb3e58ba419632a4ada0d419738926448"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10s.json": {
+   "bytes": 3077,
+   "sha256": "991a34e72887ff85c499127a1c3c879ce9d813ee4bb57bc1ed149380e32625d0"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov10s.log": {
+   "bytes": 42175,
+   "sha256": "eff1dd2483b2a4d649226166a30d27d2937a8c0d67fac4bfd988aa78d5203a43"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8n.json": {
+   "bytes": 3080,
+   "sha256": "b847fb21d87bbbe0f5c5fdaf0129964c69aaeb711c86fe1bf541155643d04f20"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8n.log": {
+   "bytes": 42177,
+   "sha256": "8f8efc05c6ccfadb017160e7c26a86ed0ed2ffae7fc3c9aeea12781e59721d7d"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8s.json": {
+   "bytes": 3072,
+   "sha256": "aa713a4b30bbc250030d9f38dc39f293a1b495a7588e23d9cbe034158d5085d3"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/A_yolov8s.log": {
+   "bytes": 42170,
+   "sha256": "650718b37c066e0c7359968af959fd175e92a7839c0670eb367732186fa2359d"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11n.json": {
+   "bytes": 3073,
+   "sha256": "4a7c1a4d3fff81a4f84c5277f9b97dee7f7286500f8e50823f2ecc70f8317dad"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11n.log": {
+   "bytes": 40175,
+   "sha256": "26cc9e756207e8077c616c0e8704b0a6ca68ea9117b631b46f3065514918a8d3"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11s.json": {
+   "bytes": 3067,
+   "sha256": "6327f29922e5533601119bde5fe7c7431a940b22c7b8e4d2ad7021e885743746"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolo11s.log": {
+   "bytes": 42070,
+   "sha256": "146c66ab40659a83c156ff5929e3c4ae67a9af3226419305d6ae88d3eabbc3d4"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10n.json": {
+   "bytes": 3077,
+   "sha256": "1939faf0259c9c856aff1d614d20114817b31be27ba318b99b9a8c19e3b242ca"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10n.log": {
+   "bytes": 41699,
+   "sha256": "14c5ce06d56220ec85d03c77b418821bec96a5260809cc240db57aa66cd69ac9"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10s.json": {
+   "bytes": 3080,
+   "sha256": "9ec6b7ebec2c0271a1990cdffce0bcba93ca8a2b3d3cacaea38fb7f03cf0c70b"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov10s.log": {
+   "bytes": 41987,
+   "sha256": "6f17fbb21ffa8cac7627d8cc61be7f733f2d0aec86719f64ea15fe49b85f1c83"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8n.json": {
+   "bytes": 3067,
+   "sha256": "f4df4e78f67c3ed52522b46cfb3e1ab08df5b8361bd19e6f9718eac4c917144b"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8n.log": {
+   "bytes": 42164,
+   "sha256": "4f6e31e6b51c9e512d2278c138d65b3e69992af847dd8da5734f4888ef18f3f2"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8s.json": {
+   "bytes": 3066,
+   "sha256": "27fdc2bdc21fc99d1618f88e86705740a136eea165ae46008118d8d19deda627"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/B_yolov8s.log": {
+   "bytes": 42163,
+   "sha256": "23d8e91b15e0c358c0b69559be12a7a4b7c613e9ea17db0ba5d2a620913082c4"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/C_yolo11s_depth_pipeline.json": {
+   "bytes": 3187,
+   "sha256": "569f2a5bffd8c7092469f58271b3d4303ec5ea69dfc50a2e96a662eabe05bdb1"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/C_yolo11s_depth_pipeline.log": {
+   "bytes": 42408,
+   "sha256": "76f7de6c7ee516984f7fb9714c0dbddff46bed9ebdd0640b6fb7fc83ecefdb72"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11n.json": {
+   "bytes": 3100,
+   "sha256": "90d9e915c1c9e86e4619039d436318b96a3847a3a10f7309906144d0f5860575"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11n.log": {
+   "bytes": 42007,
+   "sha256": "990573099bd93d1f803518bf32bf1f9737fdc08a773c304ceb9d9d5c5d5ca78e"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11s.json": {
+   "bytes": 3099,
+   "sha256": "acefc7f7545ddb9f5c83b49f2c64d10052ca9e24f1f2916b5a5cfc0717678a23"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolo11s.log": {
+   "bytes": 41817,
+   "sha256": "8b81833106123f8db5fc63e7ce61e2120ab8e9e10303bf30ed12f9a808a7c145"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10n.json": {
+   "bytes": 3105,
+   "sha256": "51714b8db5ce72f9ac122afe53827ee94fe4fd82ad34f7697e2b6a1904b9b162"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10n.log": {
+   "bytes": 42203,
+   "sha256": "8eb1de696b80f5de60181065ff78bc6e945b0133c13482abb0875e5a76bd6426"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10s.json": {
+   "bytes": 3101,
+   "sha256": "08839aa916a00a14f353161278326098842d4cfcb7ce4baf5cb0b650a1954feb"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov10s.log": {
+   "bytes": 42103,
+   "sha256": "c8731d09072b9e8ee0d81e2f56d98589d7666a9c88dd9c6009237f2d84da3346"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8n.json": {
+   "bytes": 3089,
+   "sha256": "1f5343d680d38aedf90731f8bdb5eecbdb8e77fa333eabd0bea0e4c49f541949"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8n.log": {
+   "bytes": 42186,
+   "sha256": "2c116d54958fe5a218a2e7999f00ee82a5903323882c0c1b8d6337ba8a7d36c2"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8s.json": {
+   "bytes": 3093,
+   "sha256": "1d4f634ded27053c07d8b94f5ebcdd4c6c5339b74cc28b6e8ab07fed86f3a3a4"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/D_yolov8s.log": {
+   "bytes": 42190,
+   "sha256": "cd93a8f20247b5ebaf300118798233cfd29a0d5a248932853bbf8c4d2975ec74"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/gpu.csv": {
+   "bytes": 87,
+   "sha256": "2b268ceb331821bd1f269ab629b01322e22d644ead5049885ed5a30e0191d7fb"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/pip_freeze.txt": {
+   "bytes": 1855,
+   "sha256": "3f33918ac0fbe4793748dc1ffd93156324636c90bd4d1fbccbf468c64a312114"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/pretrained_weights.sha256": {
+   "bytes": 722,
+   "sha256": "7ee1191fc0d3dc06002bbeb65341ddcf1a0b50119713c2b3e1e7cdfa7a0db056"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/runner.sha256": {
+   "bytes": 121,
+   "sha256": "3c0a4c5f6fde03eac438d1e4d880b3162af3a0575911fff63d2932693c6dee5e"
+  },
+  "parallel_pipeline/_archive/bench_rtx5060ti_v3_SUPERSEDED_rgb_to_yolo/SUPERSEDED.txt": {
+   "bytes": 201,
+   "sha256": "61aa16ae79dc207b7e8df7f256c7a83924cbac95f4bb617b103da7cabac78667"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolo11n.json": {
+   "bytes": 3076,
+   "sha256": "d628aba1094b5b909e88d52fd45ea23e552a6b1170ef0290cba570d137f10308"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolo11n.log": {
+   "bytes": 42173,
+   "sha256": "6577b896642a9b982c1c341e8b018ce983f995713231dfb91b8a99528afcab6b"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolo11s.json": {
+   "bytes": 3079,
+   "sha256": "a90646fb03e4dd4cede81c3b8e989271b1dd9e35bc6716899a8322f8bef4588c"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolo11s.log": {
+   "bytes": 42177,
+   "sha256": "1b4495418f518a74b789efc1e38273f5f34fc68b1ea58c0697a676ff28d9a671"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolov10n.json": {
+   "bytes": 3075,
+   "sha256": "2eaa04c1145142699e55c8e58f9d80c78c45af17c907a8d00abc6ced7103bf95"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolov10n.log": {
+   "bytes": 42172,
+   "sha256": "2932616b6a6315f68a54e7157ad5d7338c4f8e98f0b6b2bd6029f2c103c2b93a"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolov10s.json": {
+   "bytes": 3084,
+   "sha256": "23446999efc9df2887922e4b4d7f05e2da194ecefa50b27d0e7ca098276ffb6f"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolov10s.log": {
+   "bytes": 42182,
+   "sha256": "712ab2dd6a644da96550980c53e4c59199b79cfe744eb24cf369282b539d7776"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolov8n.json": {
+   "bytes": 3071,
+   "sha256": "2df603f5492ef6a98c24fb5f786a439025e2e945baf41b265dd5c56921fd332e"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolov8n.log": {
+   "bytes": 42169,
+   "sha256": "4dad3c9fc6291c4f365372aba66b67592a0c5270d29ad3f246befe5175d92a61"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolov8s.json": {
+   "bytes": 3075,
+   "sha256": "bb3254f12ac4179d745e800a7f1fa98f2ada9373d29a178de9419a9e0945c4df"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/A_yolov8s.log": {
+   "bytes": 42173,
+   "sha256": "f6dcddc5cb18808c446649ceb533cebc4dfd6dce842844c66e5b2d19055dfde0"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolo11n.json": {
+   "bytes": 3076,
+   "sha256": "1b79499b8a300474b12604b42a1d853bd80275f77f0bd3522b8ab95594641a3b"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolo11n.log": {
+   "bytes": 41983,
+   "sha256": "5e70e3c5386f99f5eacc0294b91fbfd211b7ca57a28f73b4481930aa829ecbbd"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolo11s.json": {
+   "bytes": 3075,
+   "sha256": "8ca80bd96bf2cae6884ebe27a9e5b0d7b36ce7658ffa4def83b415bc53241b6e"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolo11s.log": {
+   "bytes": 41032,
+   "sha256": "4b33f22365792c6ccae75b56933ee6a5f9b8c078193c7438cf50294b5abb429d"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolov10n.json": {
+   "bytes": 3086,
+   "sha256": "aadf36fdc29ccf48f634a7d7ba768240c210d7fac89e3e5a2e679ae41efdc511"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolov10n.log": {
+   "bytes": 40378,
+   "sha256": "bff29dc55ad544d53cbdf89027a43696e77f81faed0e499daea99f0dabe145dd"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolov10s.json": {
+   "bytes": 3069,
+   "sha256": "7564c58bb7f3b6b9b412cce6c3c221d1d95b097bb6a67ba6826e70b8c68fbddc"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolov10s.log": {
+   "bytes": 41882,
+   "sha256": "8d8fdff1d033e841a2865d040d17866f3b9b09230457e4b7e2e277e9c319086b"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolov8n.json": {
+   "bytes": 3075,
+   "sha256": "21f14948838a1b050a0abf652434948fdb1e0e6bb523b5ebccb4f5985083c671"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolov8n.log": {
+   "bytes": 41698,
+   "sha256": "f35be0b5eca143d8f1c4d88625bebc93bb64ce05a597b46a38a64d34d4358425"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolov8s.json": {
+   "bytes": 3075,
+   "sha256": "4f7f593b5f68ade9501f46b2016cc2038a1e6b42b02624e20303f4a3948a6a2d"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/B_yolov8s.log": {
+   "bytes": 42173,
+   "sha256": "0eb8d5b6e119fbe2b4f0eae99de8a9195db713bd3db5d8f18e089a16a9ce9bc5"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/C_yolo11s_depth_pipeline.json": {
+   "bytes": 3073,
+   "sha256": "c7d618b0bb0eb680067c7bbe302b4af949bc7e5707e456a6516c656aa4f3d9ca"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/C_yolo11s_depth_pipeline.log": {
+   "bytes": 42294,
+   "sha256": "7c8f461280efe63a86f17e05a51c7845353dfc00b87f38625774ecebe3be13c9"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolo11n.json": {
+   "bytes": 3097,
+   "sha256": "f32c8de3698637726eb9edc06f32ac1ab6d53d2fc29a6efd75a4791e8864ccad"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolo11n.log": {
+   "bytes": 42099,
+   "sha256": "4d4af88e9007a50f25dcba10864e5e9d8f2d5859dda2e2195510ee6fca02a5a3"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolo11s.json": {
+   "bytes": 3099,
+   "sha256": "ea44d5096106ab18a93216a4a8c339031deca382e423278289bcced0b8ea22c7"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolo11s.log": {
+   "bytes": 42101,
+   "sha256": "f8f86fb7b9ce6693087340f17007386e121e75170794508c0df7ccfedd9febcc"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolov10n.json": {
+   "bytes": 3100,
+   "sha256": "0a8367a9022e8340b932d7e7e0a8ccf2b33209acc72f2dbdfbfd449bd530a013"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolov10n.log": {
+   "bytes": 42197,
+   "sha256": "08d1013e64832591726dc72c5f8515f53be1fce30b4cd4e1551c569b78b719a5"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolov10s.json": {
+   "bytes": 3102,
+   "sha256": "25f49e13a07ee588522638e173dff982ac4cafa2001ab21fb3e53f8c01360de3"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolov10s.log": {
+   "bytes": 42104,
+   "sha256": "180b04983bc2d19dd85c829d7be26811a41c4e5743939df69913ce3bfbeb39fd"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolov8n.json": {
+   "bytes": 3097,
+   "sha256": "0dc6695d5bb8f14e43b5564531d65a58bb7b11481a5fc88a9808b208e73215af"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolov8n.log": {
+   "bytes": 42100,
+   "sha256": "8ef7bdce5ed51dc6996b6c65a07e43643f164a69491937434c4597ffb22ec5fb"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolov8s.json": {
+   "bytes": 3093,
+   "sha256": "a29bf4567b3d48d1edb2d80122436afbd6b74c3f342464f22c4465358377de2b"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/D_yolov8s.log": {
+   "bytes": 42190,
+   "sha256": "92c0adb40f134c4b5cae253f446a1183033d54ffcd0bc1cdf99e5f591ba0b635"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/gpu.csv": {
+   "bytes": 87,
+   "sha256": "2b268ceb331821bd1f269ab629b01322e22d644ead5049885ed5a30e0191d7fb"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/pip_freeze.txt": {
+   "bytes": 1855,
+   "sha256": "3f33918ac0fbe4793748dc1ffd93156324636c90bd4d1fbccbf468c64a312114"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/pretrained_weights.sha256": {
+   "bytes": 722,
+   "sha256": "7ee1191fc0d3dc06002bbeb65341ddcf1a0b50119713c2b3e1e7cdfa7a0db056"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4/runner.sha256": {
+   "bytes": 121,
+   "sha256": "876fb3ea1a0736eb5f0cc109fe79fc77e70997d13a3540743d8ab18acd9a2825"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolo11n.json": {
+   "bytes": 3073,
+   "sha256": "e3e775c475f927e9c611d6bc8e52e28d155b5f3a2644c4c2f566a7de576b0423"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolo11n.log": {
+   "bytes": 42171,
+   "sha256": "677320349e627203abca1c3222149c43cd2f267a6fa1fdbf0d3a173548d5017a"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolo11s.json": {
+   "bytes": 3079,
+   "sha256": "eda66efa3b50b6cdb5b2a06b1b96d40ba9709ecb8969250ea21300bd3ac04ade"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolo11s.log": {
+   "bytes": 42177,
+   "sha256": "26a1b57c3f664474f92e15d2698bfeffe80e6a9539bd5aaad98414f5d8bb8e0f"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolov10n.json": {
+   "bytes": 3084,
+   "sha256": "567fe9022159773647e368691fea54c6404da7091eaa1db4266e0408be100e1c"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolov10n.log": {
+   "bytes": 42181,
+   "sha256": "d589f56237e7122f0234702c99386c1b13c56757a861bed5ac850fca2aaa75cc"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolov10s.json": {
+   "bytes": 3067,
+   "sha256": "212fe88c37b2ea2225eaf52aa23075d19ddf4240af48923408ac4a4b8e1a90e1"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolov10s.log": {
+   "bytes": 42164,
+   "sha256": "2cbcafa47f794574819b41503784296daa9255c5aefa7589b03ae33a9851ece8"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolov8n.json": {
+   "bytes": 3073,
+   "sha256": "74d3524f66e9f47368049aa7e831a0b4d929cf89bff3bbe2d9f08fa2b5d0d4b9"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolov8n.log": {
+   "bytes": 42171,
+   "sha256": "6f362d8b85825b36c394d5144c1f3f62b06a569a0b0c081910768bf7bebb1d3c"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolov8s.json": {
+   "bytes": 3068,
+   "sha256": "1316a5a662d8a0af50a91bbe1017c961e6fd41af8689d3bd1c5b08645ffeb5ec"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/A_yolov8s.log": {
+   "bytes": 42165,
+   "sha256": "1d7f5102de2feecfda3e516b7583410255ef5a25f6df6be304b7484c707a2960"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolo11n.json": {
+   "bytes": 3077,
+   "sha256": "3648eb2ad199a5bc72a7342fef803c7a69689ea1be211634457b9ca4c9794aab"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolo11n.log": {
+   "bytes": 40844,
+   "sha256": "3c3f427019aba0dc9cf5bf987326e6b7336f50eaffd5c81e8eccbd3197376442"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolo11s.json": {
+   "bytes": 3070,
+   "sha256": "b1d955bbe5dd31af3c25e9f31ca9cf1676bda826e0673c8e0e543702c833da67"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolo11s.log": {
+   "bytes": 41977,
+   "sha256": "f62c63c6f7187e1a5038b6d6c1ee1007c042b0d52bfd72c9f34c0bf5fd7e3e64"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolov10n.json": {
+   "bytes": 3076,
+   "sha256": "66f947d02563da25b3f2b70dac526ad6500b755bd627a834576d23fb028379b7"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolov10n.log": {
+   "bytes": 40938,
+   "sha256": "0b186e3f7ea50c9ea3bb2a08fa8a49abbe9f6b8aab297e9f22990e6c712a13e5"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolov10s.json": {
+   "bytes": 3074,
+   "sha256": "53b8478129f6a8c30a26847f63bc5358487f0b045cb0b8cd25830b963125008a"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolov10s.log": {
+   "bytes": 41412,
+   "sha256": "95ed473d4d6849122b5db86e3cfb1e86e09687abb8323b5ced3a612e9f0d6a1e"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolov8n.json": {
+   "bytes": 3077,
+   "sha256": "942350136f04ccdea70f4e737375105df55db1772eb2dcdfd7d327e2a7329d2e"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolov8n.log": {
+   "bytes": 41985,
+   "sha256": "712d7a7d9ea090159bedbc72bcd7a4f366f45d35d562f8b10025b6191866e673"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolov8s.json": {
+   "bytes": 3072,
+   "sha256": "c2e2d6c013bcdfcdc109513e5d89a702915f534d3f8bf983787887f845a407e1"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/B_yolov8s.log": {
+   "bytes": 42169,
+   "sha256": "e33a3a6823b6de205af2b655a3d8aa9caac02bc9be784b9a1767395cfa34dbdb"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/C_yolo11s_depth_pipeline.json": {
+   "bytes": 3064,
+   "sha256": "ed8d5b1d90ced05865c0eb8fa4018b05842977f7fbbf577ebda36795fc80e187"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/C_yolo11s_depth_pipeline.log": {
+   "bytes": 42286,
+   "sha256": "e0f0b0e43c7e1f40cbcd9a8fe9bd1c63a6d0c39d3cb9360f4c684d94c933eb1b"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolo11n.json": {
+   "bytes": 3097,
+   "sha256": "af9105eac283ea448021d46844ac0edc5eb29b96b09748ec7a32e3d00b0f22e3"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolo11n.log": {
+   "bytes": 42099,
+   "sha256": "4282969387de33d93ff68792a95849e308bf63f2f8613516f1f4c1afca6b161b"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolo11s.json": {
+   "bytes": 3102,
+   "sha256": "c36f05f45fb96f3ea79cda021e05ae2156e3bcfee37d9a5ed5eef8bdd94af7b3"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolo11s.log": {
+   "bytes": 42105,
+   "sha256": "8c44f36f45f9bbe25a891bb9157a5510833ea61d437d05ab8e47dae7cb98fd09"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolov10n.json": {
+   "bytes": 3107,
+   "sha256": "7a9ee2056737c08f2d8b25581079bbb8b8a3721323768b03f90bf27512615f23"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolov10n.log": {
+   "bytes": 42110,
+   "sha256": "6fee2a527ce8f45b6f084e009f9f459931fe9b5575f2971d0865d2bfd3e88028"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolov10s.json": {
+   "bytes": 3103,
+   "sha256": "caa0e8a5dc90fc9e90475a1a876e355afc63f4851f6173161669d69a93740d07"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolov10s.log": {
+   "bytes": 41915,
+   "sha256": "cebd84fc232c37de9a1a2bb2b007a643b2c47bda69e9048585ef3ac3ced97e20"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolov8n.json": {
+   "bytes": 3103,
+   "sha256": "3dc51834bfbc2c3d5e574cd4fd00caa4076b730257e9c3d0bf2b4742f78dc008"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolov8n.log": {
+   "bytes": 42201,
+   "sha256": "0362a8dffa15fec03eaf4bd1895b21dcb4c20771bfefdf287cf069941dc2647a"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolov8s.json": {
+   "bytes": 3101,
+   "sha256": "2ba57ba5701568825a65410a17e15e68e5afe776f90e2d8569f2916919663108"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/D_yolov8s.log": {
+   "bytes": 42198,
+   "sha256": "feae67b72c71e1ed979dc9bd39cef5e246b49480af035ba839ad8545e08d911b"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/gpu.csv": {
+   "bytes": 87,
+   "sha256": "2b268ceb331821bd1f269ab629b01322e22d644ead5049885ed5a30e0191d7fb"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/pip_freeze.txt": {
+   "bytes": 1855,
+   "sha256": "3f33918ac0fbe4793748dc1ffd93156324636c90bd4d1fbccbf468c64a312114"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/pretrained_weights.sha256": {
+   "bytes": 722,
+   "sha256": "7ee1191fc0d3dc06002bbeb65341ddcf1a0b50119713c2b3e1e7cdfa7a0db056"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep2/runner.sha256": {
+   "bytes": 121,
+   "sha256": "876fb3ea1a0736eb5f0cc109fe79fc77e70997d13a3540743d8ab18acd9a2825"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolo11n.json": {
+   "bytes": 3073,
+   "sha256": "aa3f305319fb421682abcbeb509a0514aee3b78754b69f6b0eaf222240de3329"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolo11n.log": {
+   "bytes": 42171,
+   "sha256": "afd037dca305242de2aaec8c8b2e9882a766e3279883b34935523068dd311112"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolo11s.json": {
+   "bytes": 3074,
+   "sha256": "ddef58d4f87bb8c2363371a777c3b2bd91daf200d5b17ee85b49e93dd7859755"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolo11s.log": {
+   "bytes": 42172,
+   "sha256": "9c527a225cf6137f3a07de009d07c2ff726afd99a7aae7b84b1546bd51174f10"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolov10n.json": {
+   "bytes": 3078,
+   "sha256": "bcfb261fc6dfb61a86cf7409a39ae6f11b6d988baa8b6cd006c492707713c384"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolov10n.log": {
+   "bytes": 42176,
+   "sha256": "12501315b0e9b38d16abbfac87ece931e50d000e79adf4d9515ffb0ab9ee0a3a"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolov10s.json": {
+   "bytes": 3076,
+   "sha256": "bb113305b2189c6117e82d786314a2725b5c645ed4f67e1483f34ec58ce87ba5"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolov10s.log": {
+   "bytes": 42174,
+   "sha256": "fb44677daca02e8df7d6788c2cb11bd4673d82c1359e4aa4956cc3ed0d1ff64c"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolov8n.json": {
+   "bytes": 3071,
+   "sha256": "14db2725a40e6fbe18c4de2ccd144a9a82921fa931808cb1e0d7426cb23c606e"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolov8n.log": {
+   "bytes": 42169,
+   "sha256": "46c9cd7f0babc78a4d490422b0a915dfd2b67c0e44349d3eb075f0c140fafa03"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolov8s.json": {
+   "bytes": 3073,
+   "sha256": "ff9050538924a69b0cd5542b1eea7fb5517ec05b8dc7f9a55e63c950d9941ce3"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/A_yolov8s.log": {
+   "bytes": 42171,
+   "sha256": "049a01c1c1dca9d877d046f27c2166dba2339d8d422b63bb52346d5f40742169"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolo11n.json": {
+   "bytes": 3073,
+   "sha256": "2a3f8ed54a98dbc20501aff841c8d2f678984cb3e9fa201d1de2673113070bb8"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolo11n.log": {
+   "bytes": 42170,
+   "sha256": "d5bfced8fec2f536b2ba95ad00033b5c9e9e6497e6d71275a01cec27464973f8"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolo11s.json": {
+   "bytes": 3076,
+   "sha256": "920e6bcc1d37c70ead320a473f326762d643123639ac008cb6cd70934964c036"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolo11s.log": {
+   "bytes": 41414,
+   "sha256": "f5e5df46b82219bec6ce6ce740d50eaf5398cf4f5e03fd98aafd1c9e807e7991"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolov10n.json": {
+   "bytes": 3080,
+   "sha256": "f434db94bb2bac8c5262a66c7d6014f4491b5dff7ebbb08538c908fc7c0480d8"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolov10n.log": {
+   "bytes": 40657,
+   "sha256": "d2b15758bc57e887dd36d0a8dc39adeb4e54c5781f2fdcdd7bc0b800d40b2625"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolov10s.json": {
+   "bytes": 3081,
+   "sha256": "71d9c82fe11edb473cda6974b054744f98091cc5ff240ff434f6901b6438a680"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolov10s.log": {
+   "bytes": 40469,
+   "sha256": "ec89de52b68d1bb665600cd144718e6491f617dd1f4d3b67c3c28ad18952099a"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolov8n.json": {
+   "bytes": 3071,
+   "sha256": "38ada639da9b9fb09925e844a6e35c21135056b675f35cc5897f52a8ac60150e"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolov8n.log": {
+   "bytes": 42169,
+   "sha256": "2832e34bcfba4817f20a0ad5c4f51dc8f2b9415be7655772d19230a9bdd7abd8"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolov8s.json": {
+   "bytes": 3071,
+   "sha256": "448fce280fcedce4e5146eabf3bab220897b58ba3678b01dfe1f015a7aeb7ef0"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/B_yolov8s.log": {
+   "bytes": 41314,
+   "sha256": "8fca8d23606f89fd928ba620a730233cd7c6ea96f81a0c1054e664ecca00b965"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/C_yolo11s_depth_pipeline.json": {
+   "bytes": 3075,
+   "sha256": "1922a4be6e7a28cd66174c705b131d55d47e6d52ae79298d11779e1a58c933eb"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/C_yolo11s_depth_pipeline.log": {
+   "bytes": 42296,
+   "sha256": "d5d266ed0b026bb4a6ab049cd80c6fb6fb204033e25c6f2b6321d15af4e41347"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolo11n.json": {
+   "bytes": 3101,
+   "sha256": "9cbc58c974b1671c3b03210ee5b026086961c9308ff2d89ef9e81f2095a3beed"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolo11n.log": {
+   "bytes": 42104,
+   "sha256": "2dc1bfb892119f601d1073afeda625202f1b4f686c94363218ac486efeec400a"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolo11s.json": {
+   "bytes": 3098,
+   "sha256": "be358b4eabc89ca8d3359e2cba54aa57239cb900c417e4e5f8e1d2ae4c81a05a"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolo11s.log": {
+   "bytes": 42006,
+   "sha256": "292136e62b1fe7f83687ab1b257cd88953f55055d1d95bad705fbfdd906239c3"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolov10n.json": {
+   "bytes": 3108,
+   "sha256": "80ea5c4d525a72493145e2dd28ba811c96a735ef955e36f84098d93c3f9bd9b2"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolov10n.log": {
+   "bytes": 42111,
+   "sha256": "8a1397e61376a01ae9fbb30398181d730d6de9aac6d5efc182598f67e6cd4dd7"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolov10s.json": {
+   "bytes": 3104,
+   "sha256": "9518426772ebe032b7979607b30c15d1d45abe75c522fa1e1c3107e0c2543d2f"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolov10s.log": {
+   "bytes": 42202,
+   "sha256": "b432f6715f60c3955889ccf6b462b6aaddb234b4e3116a5f23d7f3dc90f20d16"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolov8n.json": {
+   "bytes": 3092,
+   "sha256": "3f6ad3178b94a08b3b932abeb4a513936db744d06d7598a768a815237939aa32"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolov8n.log": {
+   "bytes": 42189,
+   "sha256": "1cf2a663fe5574acc17555afc17e76f796aa76f5e429762de3a8ff28ad3511c7"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolov8s.json": {
+   "bytes": 3101,
+   "sha256": "89da94c14a11a2338693726ca4673fe73d560555ac7c648f885e0626f421fc10"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/D_yolov8s.log": {
+   "bytes": 42103,
+   "sha256": "74a6afb48457a30c73135ea216752e503447e09d65603ed2ce81d4e915a1e49b"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/gpu.csv": {
+   "bytes": 87,
+   "sha256": "2b268ceb331821bd1f269ab629b01322e22d644ead5049885ed5a30e0191d7fb"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/pip_freeze.txt": {
+   "bytes": 1855,
+   "sha256": "3f33918ac0fbe4793748dc1ffd93156324636c90bd4d1fbccbf468c64a312114"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/pretrained_weights.sha256": {
+   "bytes": 722,
+   "sha256": "7ee1191fc0d3dc06002bbeb65341ddcf1a0b50119713c2b3e1e7cdfa7a0db056"
+  },
+  "parallel_pipeline/bench_rtx5060ti_v4_rep3/runner.sha256": {
+   "bytes": 121,
+   "sha256": "876fb3ea1a0736eb5f0cc109fe79fc77e70997d13a3540743d8ab18acd9a2825"
+  },
+  "research/RESEARCH_NOTES.md": {
+   "bytes": 9819,
+   "sha256": "72acb63fe0ccbe82c8c5425169f17aa050394ea0aef47b5cf5c66d26b4522665"
+  },
+  "tests/test_package.py": {
+   "bytes": 9129,
+   "sha256": "5547ce0c5aece5555d44c0002e44262135ff0313f84e000dd8869f8912a9df78"
+  },
+  "verification/result_yolo11n_seed17_smoke.json": {
+   "bytes": 2025,
+   "sha256": "7f886a8584246d8777ed3a4f250eedfe60d6119e63686a17396e163d991269d5"
+  },
+  "verification/result_yolov10n_seed17_smoke.json": {
+   "bytes": 1726,
+   "sha256": "ca4ccc5cbf281987110478df1ba3cf530664036f7a7bc22e456ba4d767997efd"
+  },
+  "verification/smoke_train2_20261001_184108.log": {
+   "bytes": 171473,
+   "sha256": "0f01e17595b6c9b06d97cbd3a8ed6ad405537d4d715c37a62ac6fff6c9a085ee"
+  },
+  "verification/smoke_train_20261001_183158.log": {
+   "bytes": 178628,
+   "sha256": "8a7b38f65710085d8eda60a35fa02c502d716f03ddcf8f6fb7e2192e5e5f2a26"
+  }
+ }
+}

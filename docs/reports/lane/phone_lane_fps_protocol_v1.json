@@ -1,0 +1,84 @@
+{
+  "schema": "fa26ai71-phone-lane-fps-protocol-v1",
+  "registered_utc": "2026-11-04",
+  "status": "pre-registered before any new measurement; amendments must be appended to 'amendments' with date and reason, never edit earlier fields",
+  "branch": "app/exp-lane-phone-fps (from app/exp-e5-phone-bench @ addc396)",
+  "device": "Samsung Galaxy A73 SM-A736B, USB connected, not charging (Samsung battery protection)",
+  "questions": {
+    "Q1": "How much does running lane on its own executor (object path never waits for lane) raise pipeline FPS vs the serial pipeline, at the same lane model?",
+    "Q2": "Which lane variant is fastest on the phone while keeping lane quality (gates G1-G4)?"
+  },
+  "fixed_conditions": {
+    "detector": "yolo11n_e5_544x960_fp16.tflite (sha256 24538cf743c4ed660d8f74b015595c54bc0c28baef4c9eec9aadb837510b9006), backend gpu, gpu_opts tuned; detector code and variants are NOT modified in this study",
+    "stream_clip": "a73_130656_10min.mp4 (same clip as docs/reports/e5 streams)",
+    "stream_duration_s": 600,
+    "thermal_policy": "uncapped (headless), cooldown before each run by push_bench.ps1 (thermal <= LIGHT and battery <= 39.0 C, max 20 min)",
+    "lane_decoder": "ClrnetDecoder unchanged (golden tests 800 and 640 must pass)",
+    "lane_event_rules": "LaneEventEngine thresholds and rules unchanged; in async mode the engine is updated exactly once per new lane result with that result's frame timestamp (user decision 2026-11-04)",
+    "thermal_policy_code": "ThermalPolicy.kt not changed in this study (user decision 2026-11-04); only logging is added and a proposal is written"
+  },
+  "lane_variants": {
+    "clrnet800_fp32": {"asset": "clrnet-r18.onnx", "input_wh": [800, 320], "sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4", "role": "reference (current app)"},
+    "clrnet800_int8": {"asset": "clrnet-r18.int8.backbone_neck.onnx", "input_wh": [800, 320], "sha256": "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203", "recipe": "ORT QDQ MinMax, backbone+neck int8, /heads/* fp32 (gc_int8_clrnet_20261015)"},
+    "clrnet640_fp32": {"asset": "clrnet-r18-e5-640x256.onnx", "input_wh": [640, 256], "sha256": "3822a9bb6e6cabac428284ac58366ce3bebd55946b91bf3c0c08798b74f6f198"},
+    "clrnet640_int8": {"asset": "to be produced", "input_wh": [640, 256], "recipe": "same as clrnet800_int8 (backbone_neck), calibration = 500 CULane TRAIN images (list/train_gt.txt), seed 17, regenerated on this PC; sha recorded at creation"},
+    "clrnet640_split_gpu": {"asset": "to be produced", "input_wh": [640, 256], "recipe": "graph cut at /neck/fpn_convs.{0,1,2}/conv/Conv_output_0; backbone+neck TFLite fp16 (onnx2tf) on GPU delegate, head ONNX fp32 on ORT CPU"},
+    "clrnet800_split_gpu": {"asset": "to be produced only if clrnet640_split_gpu passes G1-G4", "input_wh": [800, 320]}
+  },
+  "lane_thread_configs": ["ort_default (current: ALL_OPT only)", "intra_op_2", "intra_op_3", "intra_op_4", "xnnpack", "each with session.intra_op.allow_spinning=0 as a separate option"],
+  "lane_modes": ["sync (current serial pipeline, lane every 3rd inferred frame)", "async (lane executor, next lane job submitted when the lane thread is free and at least laneEveryNth inferred frames since the last submit)"],
+  "metrics": {
+    "fps_pipeline": "inferred frames per full minute from metrics.csv t_ns (last partial minute dropped); report p50 and p10 over minutes",
+    "det_ms": "p50/p95 over all inferred frames",
+    "lane_ms": "p50/p95 over frames that produced a new lane result",
+    "lane_age_ms": "per inferred frame: current frame t_ns minus t_ns of the frame the used lane result was computed on; p50/p95",
+    "thermal": "seconds in each Android thermal status; seconds paused by SEVERE; chip/skin temperatures from dumpsys thermalservice polled by the host every 10 s",
+    "f1_val": "CULane VAL F1 (IoU 0.5, width 30, official C++ evaluator) through the app pre/post-processing path (crop, cut 270/590, resize, BGR/255, ClrnetDecoder-equivalent decode, conf 0.4, NMS, top-4)",
+    "parity": "phone vs PC replica all_lanes_match_rate on 300 CULane VAL images (e5_phone_bench.py score, gate L)"
+  },
+  "gates": {
+    "G1_parity": "all_lanes_match_rate >= 0.95",
+    "G2_quality": "app-path CULane VAL F1 >= app-path VAL F1 of clrnet800_fp32 - 0.01",
+    "G3_events": "on the 10-min clip, lane events of the variant vs sync mode of the same model: same-kind events matched within +-0.5 s video time >= 0.95 of events in either run, and no VIOLATION event that has no counterpart",
+    "G4_stream": "det_ms p50 <= 1.10 x baseline det_ms p50 (baseline stream, same detector); seconds in SEVERE not more than the baseline stream"
+  },
+  "selection_rule": "Among variants (lane model x thread config, async mode) that pass G1-G4, choose the highest fps_pipeline p50; if its fps_pipeline p50 is within 5% of the best clrnet800_* variant that passes, choose that clrnet800_* variant (user decision 2026-11-04: keep 800 when equal). Always report lane_age_ms p50/p95 of the chosen variant.",
+  "baseline": "Re-run once with the new logging: sync mode, clrnet800_fp32, ort_default, same detector and clip. Prior reference (old logging, docs/reports/e5): 3.65 FPS lane on, 9.58 FPS lane off, lane_ms p50 487.",
+  "data_rules": [
+    "No CULane test and no BDD test anywhere in this study; CULane VAL for F1/parity, CULane TRAIN for int8 calibration only",
+    "Dataset images pushed to the phone are deleted after the parity/bench stages",
+    "Demo recordings are separate from timing runs (screenrecord --size 1600x720) and kept with a README"
+  ],
+  "amendments": [
+    {
+      "date": "2026-11-04",
+      "before_numbers_of": "clrnet640_int8, all G1/G2 numbers",
+      "items": [
+        "clrnet640_int8 calibration list: the original 500-image list (int8_calib_files.txt) is lost (not on this PC nor on the RTX 4060 laptop). A NEW list is drawn: random.Random(17).sample(CULane list/train_gt.txt image paths, 500); its sha256 is recorded in the int8 meta. It is a new calibration set, not the one of clrnet800_int8.",
+        "G2 app-path VAL F1 is computed for every variant with the same new script scripts/phone/lane_app_path_val.py (adas_baselines.app.phone_lane.clrnet_lanes with the variant input_wh, CPU EP, official CULane evaluator in WSL), so 800 fp32/int8 are re-scored with it instead of reusing int8_selection_v3.json (0.805368 / 0.804093 are reported next to it as a cross-check).",
+        "Lane events in async mode are logged with the t_ns of the frame the lane result was computed on (events.csv), and G3 maps t_ns to video_ms through metrics.csv.",
+        "Smoke runs (60 s, D:/FA26AI71_lane_phone/smoke) only checked the logging and are not results."
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "reason": "First pair of 10-min streams (sync vs async clrnet800, D:/FA26AI71_lane_phone/runs/stream/*_clrnet800_default) is not comparable: the async run started at thermal LIGHT / AP 39.5 C while the sync run started at NONE; Android SEVERE (reached at SKIN ~42 C) pauses inference, so the start state dominates fps_pipeline. Both runs are kept and reported as a pilot (sync 3.68 / async 1.98 fps_min_p50, SEVERE 80 / 280 s), not used for selection.",
+      "items": [
+        "Cool-down before every stream (push_bench.ps1): Android thermal status == 0 (NONE) AND SKIN <= 36.0 C (dumpsys thermalservice), checked twice 30 s apart, max 30 min; the start AP/SKIN/thermal are written to thermal_host.csv row 1.",
+        "All stream numbers used for G4 and selection are re-run under this rule, including the sync clrnet800 baseline.",
+        "Stream queue (in this order): sync clrnet800 default; async clrnet800 default; async clrnet800_int8 default; async clrnet640_int8 default; async clrnet640_split_gpu default; async clrnet800_int8 lane_threads=2; async clrnet800_int8 xnnpack4. G2 status known before streaming: clrnet640 fp32 app-path VAL F1 0.795347 < threshold 0.795368 (FAIL by 2e-5, kept as a reported variant only); clrnet640_split_gpu derives from clrnet640 fp32 and is reported, its G2 is taken as the clrnet640 fp32 value (no fp16 GPU replica of the full VAL on the PC).",
+        "Additional reported metric: fps_pipeline over the first 2 minutes (before thermal throttling) next to the 10-min p50."
+      ]
+    },
+    {
+      "date": "2026-11-04",
+      "before_numbers_of": "every stream statistic and the selection (only file listings, DONE markers and thermal_host.csv start rows were looked at)",
+      "reason": "push_bench.ps1 marks a stream complete only if inferred frames span >= 90 % of 600 s and otherwise re-runs it. Under amendment 2 every config reaches Android SEVERE (inference paused) and several never finish inferring, so the re-runs start warmer and are not comparable. All attempt1 runs have DONE (app ran the full 600 s) and started in the same state (thermal NONE, SKIN 35.5-35.7 C, AP 36.7-37.1 C).",
+      "items": [
+        "The official run of every config is its attempt1 (first run after the amendment-2 cool-down); later attempts are kept but not used.",
+        "fps_pipeline minutes are counted over the requested 600 s from the first inferred frame (a minute with no frames because of SEVERE counts as 0), not over the span of inferred frames; fps_10min = frames / 600 s is reported next to it.",
+        "No stream is re-run; the phone is not used again for timing in this study."
+      ]
+    }
+  ]
+}

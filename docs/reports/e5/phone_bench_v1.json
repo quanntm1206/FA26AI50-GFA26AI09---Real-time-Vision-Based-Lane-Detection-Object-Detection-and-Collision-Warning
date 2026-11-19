@@ -1,0 +1,739 @@
+{
+ "protocol": "docs/reports/e5/phone_bench_protocol_v1.json",
+ "runs": {
+  "bdd_acc_yolo11n_cpu": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "litert_cpu_xnnpack_t4",
+   "extras": {
+    "conf": 0.0010000000474974513,
+    "resize": "cv2",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolo11n_tflite_544x960",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": 300
+   },
+   "error_count": 0
+  },
+  "bdd_acc_yolo11n_gpu": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "litert_gpu_delegate",
+   "extras": {
+    "conf": 0.0010000000474974513,
+    "resize": "cv2",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolo11n_tflite_544x960",
+    "det_backend": "gpu",
+    "lane_model": "clrnet800",
+    "max_boxes": 300
+   },
+   "error_count": 0
+  },
+  "bdd_lat_r1_yolo11n_cpu": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "litert_cpu_xnnpack_t4",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolo11n_tflite_544x960",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "bdd_lat_r1_yolo11n_gpu": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "litert_gpu_delegate",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolo11n_tflite_544x960",
+    "det_backend": "gpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "bdd_lat_r1_yolov8s_int8_320": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "bdd_lat_r2_yolo11n_cpu": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "litert_cpu_xnnpack_t4",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolo11n_tflite_544x960",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "bdd_lat_r2_yolo11n_gpu": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "litert_gpu_delegate",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolo11n_tflite_544x960",
+    "det_backend": "gpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "bdd_lat_r2_yolov8s_int8_320": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "bdd_lat_r3_yolo11n_cpu": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "litert_cpu_xnnpack_t4",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolo11n_tflite_544x960",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "bdd_lat_r3_yolo11n_gpu": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "litert_gpu_delegate",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolo11n_tflite_544x960",
+    "det_backend": "gpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "bdd_lat_r3_yolov8s_int8_320": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_acc_clrnet640": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "cv2",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet640",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_lat_r1_clrnet640": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet640",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_lat_r1_clrnet800_fp32": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_lat_r1_clrnet800_int8": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "int8",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "int8",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_lat_r2_clrnet640": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet640",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_lat_r2_clrnet800_fp32": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_lat_r2_clrnet800_int8": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "int8",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "int8",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_lat_r3_clrnet640": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet640",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_lat_r3_clrnet800_fp32": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "fp32",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "fp32",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  },
+  "culane_lat_r3_clrnet800_int8": {
+   "device_model": "samsung SM-A736B",
+   "detector_precision": "int8",
+   "lane_precision": "int8",
+   "det_backend_used": "ort_cpu",
+   "extras": {
+    "conf": 0.30000001192092896,
+    "resize": "android",
+    "ufld_decode": "full",
+    "dump_logits": 0,
+    "precision": "int8",
+    "lane_precision": "int8",
+    "det_model": "yolov8s_int8_320",
+    "det_backend": "cpu",
+    "lane_model": "clrnet800",
+    "max_boxes": null
+   },
+   "error_count": 0
+  }
+ },
+ "latency": {
+  "bdd_acc_yolo11n_cpu": {
+   "n": 300,
+   "thermal_max": 1,
+   "infer_ms": {
+    "p50": 417.384453,
+    "p95": 419.84577365
+   },
+   "total_ms": {
+    "p50": 506.553698,
+    "p95": 510.38363775
+   }
+  },
+  "bdd_acc_yolo11n_gpu": {
+   "n": 300,
+   "thermal_max": 1,
+   "infer_ms": {
+    "p50": 81.742005,
+    "p95": 84.1076872
+   },
+   "total_ms": {
+    "p50": 172.468047,
+    "p95": 177.41303645
+   }
+  },
+  "bdd_lat_r1_yolo11n_cpu": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 416.508099,
+    "p95": 419.0499683
+   },
+   "total_ms": {
+    "p50": 430.986406,
+    "p95": 433.5988169
+   }
+  },
+  "bdd_lat_r1_yolo11n_gpu": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 73.266172,
+    "p95": 74.19345045
+   },
+   "total_ms": {
+    "p50": 88.7398965,
+    "p95": 90.34494810000001
+   }
+  },
+  "bdd_lat_r1_yolov8s_int8_320": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 68.8079945,
+    "p95": 69.91335685
+   },
+   "total_ms": {
+    "p50": 71.2662755,
+    "p95": 72.5430341
+   }
+  },
+  "bdd_lat_r2_yolo11n_cpu": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 416.117552,
+    "p95": 418.4241376
+   },
+   "total_ms": {
+    "p50": 430.66729150000003,
+    "p95": 433.1146119
+   }
+  },
+  "bdd_lat_r2_yolo11n_gpu": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 73.25135399999999,
+    "p95": 74.27575795
+   },
+   "total_ms": {
+    "p50": 88.741562,
+    "p95": 90.02009965
+   }
+  },
+  "bdd_lat_r2_yolov8s_int8_320": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 68.7735415,
+    "p95": 70.01018835
+   },
+   "total_ms": {
+    "p50": 71.2476825,
+    "p95": 72.7551614
+   }
+  },
+  "bdd_lat_r3_yolo11n_cpu": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 415.429219,
+    "p95": 417.3790703
+   },
+   "total_ms": {
+    "p50": 430.0453125,
+    "p95": 432.02048395
+   }
+  },
+  "bdd_lat_r3_yolo11n_gpu": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 73.01515649999999,
+    "p95": 74.10758545
+   },
+   "total_ms": {
+    "p50": 88.2083595,
+    "p95": 89.75307314999999
+   }
+  },
+  "bdd_lat_r3_yolov8s_int8_320": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 68.8552085,
+    "p95": 69.8907766
+   },
+   "total_ms": {
+    "p50": 71.267708,
+    "p95": 72.5247417
+   }
+  },
+  "culane_acc_clrnet640": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 346.381953,
+    "p95": 349.97782839999996
+   },
+   "total_ms": {
+    "p50": 372.355911,
+    "p95": 376.2957218
+   }
+  },
+  "culane_lat_r1_clrnet640": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 345.44950500000004,
+    "p95": 351.42849145
+   },
+   "total_ms": {
+    "p50": 351.438854,
+    "p95": 357.64283539999997
+   }
+  },
+  "culane_lat_r1_clrnet800_fp32": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 423.1986455,
+    "p95": 431.9285437
+   },
+   "total_ms": {
+    "p50": 430.6892705,
+    "p95": 438.64684605
+   }
+  },
+  "culane_lat_r1_clrnet800_int8": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 272.257083,
+    "p95": 275.42193695
+   },
+   "total_ms": {
+    "p50": 279.6270835,
+    "p95": 282.7670491
+   }
+  },
+  "culane_lat_r2_clrnet640": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 345.8141925,
+    "p95": 353.3879063
+   },
+   "total_ms": {
+    "p50": 351.72236999999996,
+    "p95": 359.32996280000003
+   }
+  },
+  "culane_lat_r2_clrnet800_fp32": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 422.43062499999996,
+    "p95": 429.8151351
+   },
+   "total_ms": {
+    "p50": 429.76359349999996,
+    "p95": 437.2921487
+   }
+  },
+  "culane_lat_r2_clrnet800_int8": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 272.786224,
+    "p95": 275.95276795
+   },
+   "total_ms": {
+    "p50": 280.08851500000003,
+    "p95": 283.459881
+   }
+  },
+  "culane_lat_r3_clrnet640": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 345.3884895,
+    "p95": 351.99112935000005
+   },
+   "total_ms": {
+    "p50": 351.1909895,
+    "p95": 358.16074910000003
+   }
+  },
+  "culane_lat_r3_clrnet800_fp32": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 422.33187499999997,
+    "p95": 429.9936346
+   },
+   "total_ms": {
+    "p50": 429.8360675,
+    "p95": 437.72207995
+   }
+  },
+  "culane_lat_r3_clrnet800_int8": {
+   "n": 300,
+   "thermal_max": 2,
+   "infer_ms": {
+    "p50": 271.7883855,
+    "p95": 274.8619422
+   },
+   "total_ms": {
+    "p50": 279.223437,
+    "p95": 282.27002319999997
+   }
+  }
+ },
+ "detector_parity": {
+  "bdd_acc_yolo11n_cpu": {
+   "phone": {
+    "mAP50": 0.5877729413076737,
+    "operating_point": {
+     "precision": 0.8528660094925156,
+     "recall": 0.4346046511627907,
+     "tp": 2336,
+     "fp": 403,
+     "fn": 3039,
+     "conf": 0.3
+    }
+   },
+   "pc_replica": {
+    "mAP50": 0.5828805670138831,
+    "operating_point": {
+     "precision": 0.8544326887997081,
+     "recall": 0.43572093023255815,
+     "tp": 2342,
+     "fp": 399,
+     "fn": 3033,
+     "conf": 0.3
+    }
+   },
+   "gates": {
+    "A_map_abs_diff": 0.004892374293790525,
+    "C_precision_abs_diff": 0.0015666793071925644,
+    "C_recall_abs_diff": 0.0011162790697674674,
+    "D_box_match": 0.9945275446917183,
+    "D_boxes": 2741,
+    "pass": {
+     "A": true,
+     "C": true,
+     "D": true
+    }
+   }
+  },
+  "bdd_acc_yolo11n_gpu": {
+   "phone": {
+    "mAP50": 0.5863027366502144,
+    "operating_point": {
+     "precision": 0.8516763848396501,
+     "recall": 0.4347906976744186,
+     "tp": 2337,
+     "fp": 407,
+     "fn": 3038,
+     "conf": 0.3
+    }
+   },
+   "pc_replica": {
+    "mAP50": 0.5828805670138831,
+    "operating_point": {
+     "precision": 0.8544326887997081,
+     "recall": 0.43572093023255815,
+     "tp": 2342,
+     "fp": 399,
+     "fn": 3033,
+     "conf": 0.3
+    }
+   },
+   "gates": {
+    "A_map_abs_diff": 0.0034221696363312404,
+    "C_precision_abs_diff": 0.002756303960057993,
+    "C_recall_abs_diff": 0.0009302325581395654,
+    "D_box_match": 0.9945275446917183,
+    "D_boxes": 2741,
+    "pass": {
+     "A": true,
+     "C": true,
+     "D": true
+    }
+   }
+  }
+ },
+ "lane_parity": {
+  "culane_acc_clrnet640": {
+   "images": 300,
+   "all_lanes_match_rate": 0.9966666666666667,
+   "pass": true
+  }
+ }
+}

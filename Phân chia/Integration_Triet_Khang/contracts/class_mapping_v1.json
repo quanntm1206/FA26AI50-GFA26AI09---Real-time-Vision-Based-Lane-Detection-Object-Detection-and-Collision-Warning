@@ -1,0 +1,22 @@
+{
+  "schema": "class-mapping-v1",
+  "source_class_order": "BDD100K_CLASSES (src/adas_baselines/detection/bdd100k.py:17, locked): ids 0-9",
+  "target": "contracts_v2.RangeAuxEstimate.broad_class enum {person, bicycle, motorcycle, car, bus, truck}",
+  "bdd_to_broad": {
+    "pedestrian": "person",
+    "rider": "person",
+    "car": "car",
+    "truck": "truck",
+    "bus": "bus",
+    "train": null,
+    "motorcycle": "motorcycle",
+    "bicycle": "bicycle",
+    "traffic light": null,
+    "traffic sign": null
+  },
+  "segmentation_classes": {
+    "order": ["pedestrian", "rider", "car", "truck", "bus", "train", "motorcycle", "bicycle"],
+    "note": "BDD100K ins_seg evaluation classes; ids 0-7 identical to the detection ids 0-7, so one mapping serves both"
+  },
+  "null_meaning": "not a range/TTC target for this integration; detections are still emitted with broad_class null"
+}

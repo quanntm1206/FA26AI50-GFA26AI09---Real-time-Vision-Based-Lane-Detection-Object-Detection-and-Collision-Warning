@@ -1,0 +1,232 @@
+{
+  "schema": "fly_looming_experiment",
+  "schema_version": 1,
+  "frozen": true,
+  "status": "experimental",
+  "role": "auxiliary_collision_cue",
+  "input": {
+    "width_px": 200,
+    "height_px": 150,
+    "channels": "luminance"
+  },
+  "development_grid": {
+    "receptive_field_radii_normalized": [0.04, 0.08, 0.12],
+    "gf_decay_seconds": [0.15, 0.30, 0.60],
+    "persistence_frames": [2, 3, 5],
+    "warning_score_thresholds": [0.50, 0.65, 0.80],
+    "minimum_confidence_thresholds": [0.50, 0.70]
+  },
+  "selected_candidate": {
+    "selection_status": "not_selected_until_dev_evaluation",
+    "selection_split": "dev",
+    "freeze_before_split": "val",
+    "persistence": {
+      "required_positive_frames": 3,
+      "window_frames": 5
+    }
+  },
+  "ttc_method_candidate": {
+    "id": "looming_time_to_contact_experimental",
+    "status": "experimental",
+    "registered_in_ttc_methods": false,
+    "writes_ttc_seconds": false
+  },
+  "fusion": {
+    "mode": "conservative",
+    "may_change_metric_ttc_thresholds": false,
+    "metric_warning_and_looming_high": {
+      "action": "keep_metric_warning",
+      "confidence_effect": "boost_only"
+    },
+    "metric_ttc_null_and_looming_high": {
+      "action": "qualitative_rapid_approach_only",
+      "show_ttc_seconds": false,
+      "show_distance_m": false
+    },
+    "metric_warning_and_looming_low": {
+      "action": "keep_warning_if_distance_or_emergency_gate_passes",
+      "log_cue_disagreement": true
+    },
+    "looming_high_outside_ego_path": {
+      "action": "no_forward_collision_warning"
+    },
+    "invalid_camera_or_timestamp": {
+      "output_state": "unknown",
+      "reuse_stale_warning": false
+    }
+  },
+  "phases": {
+    "F0": {
+      "mode": "offline_only",
+      "synthetic_cases": [
+        {"id": "approaching_square", "expected_response": "high"},
+        {"id": "approaching_circle", "expected_response": "high"},
+        {"id": "receding_object", "expected_response": "low"},
+        {"id": "lateral_motion", "expected_response": "control_low"},
+        {"id": "camera_rotation_and_shake", "expected_response": "control_low"},
+        {"id": "global_brightness_flicker", "expected_response": "no_warning"},
+        {"id": "textured_approach", "expected_response": "high"},
+        {"id": "textureless_approach", "expected_response": "high"},
+        {
+          "id": "two_objects_approaching_different_speeds",
+          "expected_response": "faster_object_higher_score"
+        }
+      ],
+      "baselines": [
+        "bbox_area_growth",
+        "optical_flow_divergence",
+        "raw_frame_difference"
+      ],
+      "baseline_input_resolution": {"width_px": 200, "height_px": 150}
+    },
+    "F1": {
+      "mode": "offline_adas_ablation",
+      "variants": [
+        {"id": "B0", "ttc": true, "looming": "none", "fusion": "none"},
+        {"id": "B1", "ttc": false, "looming": "global", "fusion": "none"},
+        {"id": "B2", "ttc": false, "looming": "per_track_ego_path", "fusion": "none"},
+        {"id": "B3", "ttc": true, "looming": "per_track_ego_path", "fusion": "conservative"}
+      ],
+      "split_protocol": {
+        "tuning_split": "dev",
+        "validation_split": "val",
+        "validation_evaluations": 1,
+        "validation_refit_allowed": false,
+        "evaluator_allowed_splits": ["dev", "val"],
+        "evaluator_rejected_splits": ["test", "sealed_test"]
+      },
+      "claim_policy": {
+        "quantitative_requires_timestamped_ground_truth": true,
+        "without_quantitative_timestamped_ground_truth": "qualitative_only",
+        "numeric_ttc_from_looming_allowed": false
+      },
+      "datasets": {
+        "carla": {
+          "claim_scope": "quantitative",
+          "ground_truth": "timestamped_simulator_oracle"
+        },
+        "kitti_tracking": {
+          "claim_scope": "conditional",
+          "without_validated_timestamps": "qualitative_only"
+        },
+        "ccd": {
+          "claim_scope": "qualitative_only",
+          "metric_ttc_ground_truth": false
+        },
+        "integration_replay": {
+          "claim_scope": "conditional",
+          "without_timestamped_ground_truth": "qualitative_only"
+        }
+      },
+      "metrics": [
+        "dangerous_event_recall",
+        "missed_danger_rate",
+        "false_warnings_per_minute",
+        "warning_lead_time",
+        "ego_path_precision_recall",
+        "cue_disagreement_rate",
+        "latency_mean_p50_p95",
+        "peak_ram_vram"
+      ]
+    },
+    "F1B": {
+      "mode": "time_to_contact_calibration",
+      "mapping_fit_split": "dev",
+      "evaluation_split": "val",
+      "refit_on_validation": false,
+      "minimum_finite_ttc_events": 200,
+      "minimum_sequences": 10,
+      "required_scenario_coverage": {
+        "road_geometry": ["straight", "curve"],
+        "obstacle_motion": ["static", "moving"],
+        "lighting": ["day", "night"],
+        "camera_motion": ["rotation", "shake"]
+      },
+      "accuracy_gate": {
+        "primary": {
+          "mae_relative_improvement_min": 0.05,
+          "rmse_relative_improvement_min": 0.05,
+          "comparison": "best_existing_ttc_method",
+          "both_required": true
+        },
+        "baseline_null_alternative": {
+          "finite_ttc_on_baseline_null_min": 0.20,
+          "mae_relative_degradation_max": 0.05
+        },
+        "pass_logic": "primary_or_baseline_null_alternative"
+      },
+      "safety_quality_gates": {
+        "dangerous_event_recall_decrease_max_percentage_points": 1.0,
+        "false_warning_relative_increase_max": 0.10,
+        "coverage_min": 0.80,
+        "subgroup_missed_danger_increase_max_percentage_points": 5.0,
+        "calibration_reliability_report_required": true,
+        "uncertainty_report_required": true,
+        "abstention_report_required": true
+      }
+    },
+    "F1C": {
+      "mode": "mechanism_ablation",
+      "comparator": "normal_gated_fusion",
+      "ablations": [
+        "no_multiplicative_integration",
+        "no_population_voting",
+        "no_gf_temporal_accumulation",
+        "no_local_surround_normalization",
+        "emd_replaced_by_optical_flow_divergence",
+        "global_vs_per_track",
+        "fusion_without_ego_path_gate"
+      ],
+      "each_ablation_reports": [
+        "event_recall",
+        "false_warnings",
+        "lead_time",
+        "coverage",
+        "latency",
+        "failure_cases"
+      ]
+    }
+  },
+  "gates": {
+    "safety": {
+      "radial_expansion_must_exceed_translation_and_rotation": true,
+      "brightness_flicker_warning_allowed": false,
+      "invalid_input_output_state": "unknown",
+      "stale_warning_reuse_allowed": false,
+      "forward_warning_requires_ego_path": true,
+      "unlicensed_source_copy_allowed": false
+    },
+    "promotion": {
+      "F0_requires_deterministic_tests": true,
+      "F1B_requires_all_gates": true,
+      "raw_per_sequence_results_required": true,
+      "F2_requires_F1_pass": true
+    }
+  },
+  "runtime": {
+    "warmup_frames": 50,
+    "measured_frames": 1000,
+    "repeats": 3,
+    "total_p95_ms_per_frame_max": 10.0,
+    "peak_incremental_rss_mb_max": 100,
+    "repeat_median_drift_max_relative": 0.10
+  },
+  "artifacts": [
+    "config.json",
+    "data_manifest.json",
+    "predictions.jsonl",
+    "metrics.json",
+    "ablations.json",
+    "runtime.json",
+    "failure_cases/",
+    "final_summary.json"
+  ],
+  "sources": {
+    "paper_url": "https://doi.org/10.1016/j.isci.2023.106337",
+    "open_full_text_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10073940/",
+    "reference_repository_url": "https://github.com/zhaojunyu01/EMD-LPLC2-GF-model",
+    "reference_repository_license_when_checked": "none_declared",
+    "source_code_reuse_allowed": false,
+    "implementation_note": "Clean-room reimplementation from the paper specification only; do not copy the unlicensed reference repository source."
+  }
+}

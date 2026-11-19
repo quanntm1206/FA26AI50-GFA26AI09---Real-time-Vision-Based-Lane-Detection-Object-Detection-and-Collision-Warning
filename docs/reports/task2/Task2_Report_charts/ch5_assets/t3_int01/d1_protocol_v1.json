@@ -1,0 +1,14 @@
+{
+ "schema": "int01-4060-load-reduction-protocol-v1",
+ "date": "2026-10-16",
+ "question": "INT-01 FAILs on the final RTX 4060 (17.9 fps, GPU util median 27%: CPU-side Python bottleneck). Which existing runtime options, in a fixed order of increasing quality cost, make config D reach the INT-01 gate on the same machine?",
+ "fixed": "same inputs as the FINAL runs (A73 LaneTeach_20261004_084053 1080p @30 fps, 1800 frames, profile v22_pkg10, TRT det+mask engines built on the laptop, Windows-native venv, depth every 3, stale 300 ms); no model, threshold or code change",
+ "ladder": {
+  "L1": "--roi-mode skip-extras (vehicle-type heads only for tracks in/near the ego corridor; designed runtime mode)",
+  "L2": "L1 + --every depth=3 mask=2 (seg mask on every 2nd frame, attached to tracks in between)",
+  "L3": "L2 + lane=2 (lane on every 2nd frame = 15 Hz at 30 fps source)"
+ },
+ "procedure": "1 run per rung in order; the first rung with throughput >= 29.5 fps gets 2 more runs; selected = first rung that passes INT-01 in 3/3 runs (official gates.checks.int_01/int_02 with bbc56a0). If no rung passes, report all as FAIL.",
+ "reporting": "every rung is reported with fps, dropped, e2e p95, and the quality cost (what runs less often); gate INT-01 does not constrain lane/mask rate, so the cost is stated explicitly",
+ "note": "offline research, not a safety system"
+}

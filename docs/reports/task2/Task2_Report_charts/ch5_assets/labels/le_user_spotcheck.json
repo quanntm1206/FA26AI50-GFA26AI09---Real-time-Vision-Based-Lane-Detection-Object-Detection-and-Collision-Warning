@@ -1,0 +1,28 @@
+{
+ "date": "2026-10-14",
+ "sample": "20 random windows of 216 (seed 17), blind (Claude label shown only after the user's choice)",
+ "agreement_lane_change": "19/19 comparable windows identical; 1 window Claude 'unsure' -> user 'right' (adopted)",
+ "agreement_crossed_marking": "2/2 windows where the user filled it (both broken)",
+ "answers": {
+  "20261004_094055_0145895": {"lane_change": "right", "crossed_marking": "broken"},
+  "20261004_100056_0486000": {"lane_change": "none", "crossed_marking": null},
+  "20261004_100056_1052500": {"lane_change": "none", "crossed_marking": null},
+  "20261004_105903_1051000": {"lane_change": "none", "crossed_marking": null},
+  "20261004_105903_1086118": {"lane_change": "right", "crossed_marking": "broken"},
+  "20261004_111903_0322168": {"lane_change": "none", "crossed_marking": null},
+  "20261004_111903_0478208": {"lane_change": "none", "crossed_marking": null},
+  "20261004_111903_0669678": {"lane_change": "none", "crossed_marking": null},
+  "20261004_113904_0070000": {"lane_change": "none", "crossed_marking": null},
+  "20261004_113904_0128300": {"lane_change": "none", "crossed_marking": null},
+  "20261004_120654_0121388": {"lane_change": "none", "crossed_marking": null},
+  "20261004_120654_0141500": {"lane_change": "none", "crossed_marking": null},
+  "20261004_122655_0197247": {"lane_change": "right", "crossed_marking": null},
+  "20261004_122655_0632868": {"lane_change": "right", "crossed_marking": null},
+  "20261004_124656_0547000": {"lane_change": "none", "crossed_marking": null},
+  "20261004_130656_0603482": {"lane_change": "none", "crossed_marking": null},
+  "20261004_132657_0030292": {"lane_change": "none", "crossed_marking": null},
+  "20261004_132657_0160990": {"lane_change": "left", "crossed_marking": null},
+  "20261004_132657_0625500": {"lane_change": "none", "crossed_marking": null},
+  "20261004_132657_0712500": {"lane_change": "none", "crossed_marking": null}
+ }
+}

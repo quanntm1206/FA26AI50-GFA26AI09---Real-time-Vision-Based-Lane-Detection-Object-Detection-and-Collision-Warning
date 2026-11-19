@@ -1,0 +1,98 @@
+{
+  "schema": "quan-step-c-replay-fixture-v1",
+  "evidence_domain": "synthetic_contract_fixture",
+  "vehicle_profile": {
+    "vehicle_profile_id": "synthetic-passenger-car",
+    "vehicle_width_m": 1.8,
+    "vehicle_length_m": 4.4,
+    "camera_lateral_offset_m": 0.0,
+    "front_axle_offset_m": 1.2,
+    "ego_footprint_polygon_m": [[2.2, 0.9], [2.2, -0.9], [-2.2, -0.9], [-2.2, 0.9]]
+  },
+  "frames": [
+    {
+      "frame_id": "centered",
+      "timestamp_ns": 0,
+      "calibration_valid": true,
+      "road_plane_confidence": 0.9,
+      "uncertainty_m": 0.04,
+      "lateral_velocity_mps": 0.0,
+      "left_boundary_ground_points_m": [[0.0, 1.75, 0.0], [20.0, 1.75, 0.0]],
+      "right_boundary_ground_points_m": [[0.0, -1.75, 0.0], [20.0, -1.75, 0.0]],
+      "expected_state": "CENTERED",
+      "tracks": []
+    },
+    {
+      "frame_id": "approach-candidate",
+      "timestamp_ns": 100000000,
+      "calibration_valid": true,
+      "road_plane_confidence": 0.9,
+      "uncertainty_m": 0.04,
+      "lateral_velocity_mps": 0.2,
+      "left_boundary_ground_points_m": [[0.0, 1.0, 0.0], [20.0, 1.0, 0.0]],
+      "right_boundary_ground_points_m": [[0.0, -2.5, 0.0], [20.0, -2.5, 0.0]],
+      "expected_state": "CENTERED",
+      "tracks": []
+    },
+    {
+      "frame_id": "approaching-left",
+      "timestamp_ns": 700000000,
+      "calibration_valid": true,
+      "road_plane_confidence": 0.9,
+      "uncertainty_m": 0.04,
+      "lateral_velocity_mps": 0.2,
+      "left_boundary_ground_points_m": [[0.0, 1.0, 0.0], [20.0, 1.0, 0.0]],
+      "right_boundary_ground_points_m": [[0.0, -2.5, 0.0], [20.0, -2.5, 0.0]],
+      "expected_state": "APPROACHING_LEFT",
+      "tracks": [
+        {
+          "track_id": "cut-in-1",
+          "longitudinal_m": 10.0,
+          "lateral_m": 4.0,
+          "half_width_m": 0.8,
+          "lateral_velocity_mps": -1.5,
+          "uncertainty_m": 0.1,
+          "timestamp_ns": 700000000,
+          "range_timestamp_ns": 700000000,
+          "expected_relation": "CUT_IN"
+        }
+      ]
+    },
+    {
+      "frame_id": "intrusion-candidate",
+      "timestamp_ns": 800000000,
+      "calibration_valid": true,
+      "road_plane_confidence": 0.9,
+      "uncertainty_m": 0.04,
+      "lateral_velocity_mps": 0.2,
+      "left_boundary_ground_points_m": [[0.0, 0.8, 0.0], [20.0, 0.8, 0.0]],
+      "right_boundary_ground_points_m": [[0.0, -2.7, 0.0], [20.0, -2.7, 0.0]],
+      "expected_state": "APPROACHING_LEFT",
+      "tracks": []
+    },
+    {
+      "frame_id": "intruding-left",
+      "timestamp_ns": 1150000000,
+      "calibration_valid": true,
+      "road_plane_confidence": 0.9,
+      "uncertainty_m": 0.04,
+      "lateral_velocity_mps": 0.2,
+      "left_boundary_ground_points_m": [[0.0, 0.8, 0.0], [20.0, 0.8, 0.0]],
+      "right_boundary_ground_points_m": [[0.0, -2.7, 0.0], [20.0, -2.7, 0.0]],
+      "expected_state": "INTRUDING_LEFT",
+      "tracks": []
+    },
+    {
+      "frame_id": "invalid-calibration",
+      "timestamp_ns": 1500000000,
+      "calibration_valid": false,
+      "road_plane_confidence": 0.9,
+      "uncertainty_m": 0.04,
+      "lateral_velocity_mps": 0.0,
+      "left_boundary_ground_points_m": [[0.0, 1.75, 0.0], [20.0, 1.75, 0.0]],
+      "right_boundary_ground_points_m": [[0.0, -1.75, 0.0], [20.0, -1.75, 0.0]],
+      "expected_state": "UNKNOWN",
+      "tracks": []
+    }
+  ]
+}

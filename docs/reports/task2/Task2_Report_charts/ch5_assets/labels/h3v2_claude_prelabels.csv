@@ -1,0 +1,341 @@
+uid,left,right,note
+f003,off_marking,no_marking,
+f013,no_marking,no_marking,alley no paint
+f023,broken_single,broken_single,
+f024,broken_single,broken_single,
+f025,broken_single,broken_single,
+f027,broken_single,broken_single,faint
+f030,unsure,unsure,intersection arrows
+f035,broken_single,broken_single,crosswalk in near field
+f036,broken_single,broken_single,
+f037,broken_single,broken_single,
+f038,broken_single,broken_single,
+f039,broken_single,broken_single,
+f040,broken_single,broken_single,
+f041,broken_single,broken_single,
+f042,broken_single,broken_single,
+f047,no_marking,off_marking,barrier base
+f048,broken_single,unsure,worn
+f049,broken_single,broken_single,
+f050,broken_single,broken_single,
+f051,broken_single,broken_single,L faint
+f052,broken_single,broken_single,
+f053,broken_single,broken_single,
+f054,broken_single,broken_single,
+f055,broken_single,broken_single,
+f056,broken_single,broken_single,
+f057,broken_single,broken_single,transverse yellow/white bars
+f058,broken_single,broken_single,transverse bars
+f059,broken_single,unsure,R very faint
+f060,broken_single,broken_single,
+f061,broken_single,broken_single,R faint
+f062,broken_single,broken_single,
+f063,unsure,unsure,intersection arrows
+f065,broken_single,broken_single,
+f066,broken_single,broken_single,
+f067,broken_single,broken_single,
+f068,broken_single,broken_single,
+f069,broken_single,broken_single,
+f070,broken_single,broken_single,
+f071,broken_single,broken_single,
+f072,broken_single,broken_single,
+f073,solid_single,broken_single,L edge line by barrier
+f074,solid_single,broken_single,
+f075,solid_single,broken_single,
+f076,solid_single,broken_single,
+f077,solid_single,broken_single,
+f078,solid_single,broken_single,
+f079,solid_single,broken_single,
+f080,solid_single,broken_single,
+f081,solid_single,broken_single,
+f082,solid_single,broken_single,transverse bars
+f083,solid_single,broken_single,crosswalk ahead
+f084,solid_single,broken_single,
+f085,solid_single,broken_single,
+f086,solid_single,unsure,R no paint near field
+f087,solid_single,broken_single,
+f088,solid_single,broken_single,
+f089,broken_single,broken_single,
+f090,broken_single,broken_single,
+f091,broken_single,broken_single,
+f092,broken_single,broken_single,
+f093,broken_single,broken_single,
+f094,broken_single,broken_single,
+f095,broken_single,broken_single,
+f096,broken_single,broken_single,
+f097,broken_single,broken_single,
+f098,broken_single,broken_single,
+f099,broken_single,broken_single,
+f100,broken_single,broken_single,
+f101,broken_single,broken_single,
+f102,broken_single,broken_single,R faint
+f130,solid_single,broken_single,yellow transverse bars
+f131,solid_single,broken_single,yellow transverse bars
+f132,solid_single,broken_single,yellow transverse bars
+f133,solid_single,broken_single,
+f134,solid_single,broken_single,R faint
+f135,solid_single,broken_single,
+f136,solid_single,broken_single,R faint
+f137,solid_single,broken_single,
+f138,solid_single,broken_single,
+f139,solid_single,broken_single,
+f140,solid_single,broken_single,
+f141,solid_single,broken_single,
+f142,solid_single,broken_single,
+f143,solid_single,broken_single,
+f144,solid_single,broken_single,
+f145,solid_single,unsure,R barely visible
+f146,solid_single,broken_single,R faint
+f147,solid_single,broken_single,
+f148,solid_single,broken_single,
+f149,solid_single,broken_single,
+f150,off_marking,off_marking,no paint near
+f151,broken_single,broken_single,
+f152,broken_single,broken_single,
+f153,broken_single,broken_single,arrows
+f154,broken_single,broken_single,
+f155,broken_single,broken_single,L faint
+f156,broken_single,no_marking,R on median curb
+f157,solid_single,broken_single,
+f158,off_marking,unsure,
+f159,no_marking,broken_single,L curb
+f160,off_marking,off_marking,
+f161,off_marking,off_marking,arrows
+f162,off_marking,off_marking,arrows occlusion
+f163,off_marking,off_marking,occlusion
+f168,solid_single,off_marking,
+f170,solid_single,broken_single,
+f171,solid_single,broken_single,
+f172,solid_single,broken_single,
+f173,solid_single,broken_single,
+f174,solid_single,broken_single,crosswalk ahead
+f175,solid_single,broken_single,
+f176,solid_single,broken_single,
+f179,solid_single,broken_single,
+f180,solid_single,broken_single,
+f181,solid_single,broken_single,occlusion moto
+f182,solid_single,broken_single,
+f183,solid_single,broken_single,crosswalk ahead
+f186,solid_single,broken_single,
+f187,solid_single,broken_single,
+f188,solid_single,broken_single,
+f189,solid_single,broken_single,
+f190,solid_single,broken_single,
+f191,solid_single,broken_single,
+f192,solid_single,broken_single,
+f193,solid_single,broken_single,
+f202,solid_single,broken_single,
+f204,off_marking,broken_single,
+f205,unsure,broken_single,L short dashes near curb?
+f206,unsure,broken_single,yellow transverse
+f208,solid_single,broken_single,
+f209,solid_single,broken_single,
+f210,solid_single,broken_single,
+f211,solid_single,broken_single,
+f212,solid_single,broken_single,L worn segments
+f213,solid_single,broken_single,L worn segments
+f214,solid_single,broken_single,L worn segments
+f216,unsure,unsure,crosswalk
+f217,solid_single,broken_single,L worn
+f218,solid_single,broken_single,
+f219,solid_single,broken_single,
+f220,solid_single,broken_single,
+f221,solid_single,broken_single,
+f222,solid_single,broken_single,
+f223,solid_single,broken_single,L worn
+f224,solid_single,broken_single,
+f225,solid_single,broken_single,
+f226,solid_single,broken_single,L worn
+f227,solid_single,broken_single,L worn
+f228,solid_single,broken_single,L worn
+f229,solid_single,broken_single,
+f230,solid_single,broken_single,L worn
+f231,broken_single,solid_single,R edge line
+f232,broken_single,broken_single,R faint
+f233,broken_single,broken_single,
+f234,broken_single,broken_single,arrows
+f235,broken_single,broken_single,arrows crosswalk ahead
+f237,broken_single,broken_single,
+f267,no_marking,broken_single,L along curb not edge line
+f268,solid_single,broken_single,
+f269,solid_single,broken_single,
+f270,solid_single,broken_single,
+f271,solid_single,broken_single,
+f272,solid_single,broken_single,
+f273,solid_single,broken_single,
+f274,solid_single,broken_single,
+f275,solid_single,broken_single,
+f276,solid_single,broken_single,
+f277,solid_single,broken_single,
+f278,solid_single,broken_single,
+f279,solid_single,broken_single,
+f280,solid_single,broken_single,
+f281,solid_single,broken_single,
+f282,solid_single,broken_single,
+f283,solid_single,broken_single,
+f284,off_marking,broken_single,intersection
+f285,solid_single,broken_single,
+f286,broken_single,solid_single,expressway
+f287,broken_single,solid_single,
+f288,broken_single,solid_single,
+f289,broken_single,solid_single,
+f290,broken_single,solid_single,
+f291,broken_single,solid_single,
+f292,broken_single,solid_single,
+f293,broken_single,solid_single,
+f294,broken_single,solid_single,
+f295,broken_single,solid_single,
+f296,broken_single,solid_single,
+f297,broken_single,solid_single,
+f298,broken_single,solid_single,
+f299,broken_single,solid_single,expansion joint
+f300,broken_single,solid_single,
+f301,broken_single,solid_single,
+f302,broken_single,solid_single,
+f303,broken_single,solid_single,
+f304,broken_single,solid_single,
+f305,broken_single,solid_single,
+f306,broken_single,solid_single,
+f307,broken_single,solid_single,
+f308,broken_single,solid_single,
+f309,broken_single,solid_single,
+f310,broken_single,solid_single,
+f311,broken_single,solid_single,
+f312,broken_single,solid_single,
+f313,broken_single,solid_single,
+f314,broken_single,solid_single,
+f315,broken_single,solid_single,
+f316,broken_single,solid_single,
+f317,broken_single,solid_single,
+f318,broken_single,solid_single,
+f319,broken_single,solid_single,
+f320,broken_single,solid_single,
+f321,broken_single,solid_single,
+f322,broken_single,solid_single,
+f323,broken_single,solid_single,
+f324,broken_single,solid_single,
+f325,broken_single,solid_single,
+f326,broken_single,solid_single,
+f327,broken_single,solid_single,
+f328,broken_single,solid_single,
+f329,broken_single,solid_single,
+f330,broken_single,solid_single,
+f331,broken_single,solid_single,
+f332,broken_single,solid_single,
+f333,broken_single,solid_single,
+f334,broken_single,solid_single,
+f335,broken_single,solid_single,
+f336,broken_single,solid_single,
+f337,broken_single,solid_single,
+f338,broken_single,solid_single,
+f339,broken_single,solid_single,
+f340,broken_single,solid_single,
+f341,broken_single,solid_single,
+f342,broken_single,solid_single,
+f343,broken_single,solid_single,
+f344,broken_single,solid_single,
+f345,broken_single,solid_single,
+f347,solid_single,off_marking,ramp curve
+f349,solid_single,solid_single,ramp
+f363,solid_single,solid_single,ramp
+f364,solid_single,solid_single,ramp
+f365,solid_single,solid_single,ramp
+f366,solid_single,solid_single,ramp
+f367,solid_single,solid_single,ramp
+f368,solid_single,solid_single,ramp
+f369,solid_single,solid_single,ramp
+f370,solid_single,solid_single,
+f371,solid_single,solid_single,
+f372,solid_single,solid_single,chevron gore
+f373,solid_single,solid_single,chevron gore
+f374,solid_single,broken_single,
+f375,solid_single,broken_single,
+f376,solid_single,broken_single,
+f377,solid_single,broken_single,
+f378,solid_single,broken_single,curve
+f379,solid_single,broken_single,curve
+f380,solid_single,broken_single,curve
+f381,solid_single,broken_single,curve
+f382,solid_single,broken_single,curve
+f383,solid_single,broken_single,curve
+f384,solid_single,broken_single,curve
+f385,solid_single,broken_single,curve
+f386,solid_single,broken_single,
+f387,solid_single,broken_single,
+f388,solid_single,broken_single,
+f390,solid_single,broken_single,
+f391,solid_single,broken_single,
+f392,solid_single,broken_single,
+f393,solid_single,broken_single,
+f394,solid_single,broken_single,
+f395,solid_single,broken_single,
+f396,solid_single,broken_single,
+f397,solid_single,broken_single,
+f398,solid_single,broken_single,
+f399,solid_single,broken_single,
+f400,solid_single,broken_single,night L faint
+f401,unsure,broken_single,night L faint
+f403,off_marking,broken_single,night
+f404,broken_single,unsure,night
+f405,off_marking,broken_single,night
+f406,solid_single,broken_single,night
+f407,solid_single,broken_single,night
+f408,solid_single,broken_single,night
+f411,broken_single,no_marking,night R barrier
+f412,broken_single,no_marking,night R barrier
+f413,broken_single,no_marking,night R barrier
+f414,broken_single,no_marking,night R barrier
+f415,broken_single,no_marking,night
+f416,broken_single,unsure,night
+f417,broken_single,unsure,night
+f420,unsure,no_marking,night crosswalk arrow
+f423,broken_single,no_marking,night R barrier
+f424,broken_single,no_marking,night
+f425,unsure,unsure,night occlusion
+f426,unsure,no_marking,night
+f427,broken_single,no_marking,night
+f428,broken_single,no_marking,night
+f429,broken_single,unsure,night
+f430,unsure,unsure,night dark
+f431,unsure,off_marking,night
+f432,solid_single,unsure,night
+f433,solid_single,broken_single,night
+f434,solid_single,broken_single,night
+f435,solid_single,broken_single,night
+f436,solid_single,broken_single,night
+f437,solid_single,solid_single,night
+f438,solid_single,unsure,night
+f440,solid_single,broken_single,night
+f441,solid_single,solid_single,night
+f442,unsure,broken_single,night
+f443,solid_single,broken_single,night
+f454,solid_single,off_marking,night
+f455,solid_single,broken_single,night
+f456,solid_single,broken_single,night
+f457,solid_single,broken_single,night
+f458,solid_single,unsure,night
+f459,solid_single,broken_single,night
+f460,solid_single,broken_single,night
+f461,solid_single,broken_single,night
+f462,solid_single,broken_single,night
+f463,solid_single,solid_single,night
+f464,solid_single,solid_single,night
+f465,broken_single,no_marking,night
+f477,solid_single,broken_single,night
+f480,solid_single,broken_single,night
+f481,solid_single,broken_single,night
+f482,unsure,broken_single,night
+f488,off_marking,broken_single,night
+f534,unsure,off_marking,night glare
+f548,off_marking,unsure,night
+f549,unsure,broken_single,night
+f586,no_marking,broken_single,night
+f587,unsure,broken_single,night
+f588,solid_single,solid_single,night
+f589,solid_single,broken_single,night
+f590,solid_single,broken_single,night
+f591,solid_single,broken_single,night
+f592,solid_single,broken_single,night
+f593,broken_single,broken_single,night
+f594,broken_single,unsure,night intersection
+f596,off_marking,broken_single,night arrows
