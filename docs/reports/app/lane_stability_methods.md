@@ -181,3 +181,17 @@ doi:10.1109/IVS.2003.1212895 (flat-road geometry from the horizon row and camera
   r2 325 F, 427 R, 561 R -> 1 false per run. An on-device run with 448a51a is still missing (battery 20 % at 06:25), so the amendment_6d
   default_rule is NOT applied; decision left to the user. KITTI group B cannot pass ttc_gate (no extras) -> no on-device F23 KITTI run.
 - Videos: `E:\week_runs\demo_ab\ab_kitti_0007_f23.mp4` (old | F17 | F23), `ab_vn_f23.mp4` (F17 | F22 | F23 on the same 6d run).
+- 6d2 phone F23 (APK 448a51a, events gated) vs F17 x 2 (runs/amend6d2_20261120, battery 100 -> 75 %, order F15 F16 F16 F15):
+  every run reached thermal MODERATE within about 4 min (fps_cap 12 -> 5; battery temp max 38.2-39.3 C, 6c/6d max 36.5 C), so FPS is far
+  below the 6c/6d campaigns. warn_rate F17 8.78 / 9.33, F23 9.09 / 6.98; L3 pass in all 4 runs. Onsets minutes 5-15 (labels per object):
+  F23 r1 874.6 s (car parked on the right shoulder beyond the solid edge line, 35.7 m) FALSE; r2 325.2 s (oncoming truck, 38.4 m) FALSE
+  -> 1 false per run (<= 2 PASS), but warn_rate r2 6.98 < F17 mean 9.06 - 1.0 -> amendment_6d phone gate FAIL. Default NOT changed.
+- 6d2 finding: F23 misses the real 560-561 s lead (F17 warns at 560.3 in both runs). Lead range 12 -> 6 m, true TTC near the 2.7 s WARN_S
+  bound; min lead ekf_h TTC 559-562.5 s vs FPS 550-562 s: 6c r1-r3 2.54 / 2.39 / 2.38 at 11.2-11.9 fps, 6d r1-r2 2.37 / 2.63 at 11.2-11.4
+  fps (warned), 6d2 r1-r2 2.77 / 2.74 at 9.7 / 5.7 fps (no warning). The ekf_h TTC on a borderline event depends on the thermal FPS
+  (association over 7 runs, not a controlled test).
+- amendment 7 replay on 6d2 F16 (D:/FA26AI71_d4/out/amend7/vn_a6d2.json): r1 base parity 0.988 < 0.99 -> replay invalid by the
+  registered rule; r2 parity 0.991: P1 removes the 325 s oncoming onset, no other onset, B2 0.995 x; H1 no change; P1b also removes it.
+  Over the valid registered runs (6c r1-r3, 6d2 r2) P1 passes the amendment 7 VN, KITTI (F1 0.64, no lanes) and B2 gates; P1b fails
+  amendment 7b (6d r1 keeps the 325 s truck). The amendment 7 phone run (P1 vs F23) was not started: F23 itself failed 6d2 and the
+  queue has no F23 control arm (needs an -F15Extras option).
