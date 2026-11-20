@@ -52,6 +52,12 @@ data class FpsConfig(
      * VL = VP + the fallback, so on also runs the lane_vp filter ([laneVpFilterOn]). Display only; off = bit-identical to before
      */
     val laneVirtual: String = "off",
+    /**
+     * lead_ext (amendment_7 P1 / amendment_7b P1b): off | p1 = in the ego-lane polygon a candidate <= 40 m above the top lane point is tested
+     * against the line from that point to (W/2, y_horizon*H) instead of the vertical extension | p1b = p1 + the same in LeadHold and lanes
+     * with < 5 points ignored for the ego pair ([LeadExt]). off = bit-identical lead selection
+     */
+    val leadExt: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
@@ -59,7 +65,7 @@ data class FpsConfig(
         .put("lane_source", laneSource).put("lane_every_max", laneEveryMax).put("box_smooth", boxSmooth)
         .put("lane_rowfilter", laneRowfilter).put("lane_occlusion", laneOcclusion).put("lead_debounce", leadDebounce)
         .put("ttc_gate", ttcGate).put("cutin", cutin).put("lane_window", laneWindow).put("lane_hud_smooth", laneHudSmooth)
-        .put("lane_vp", laneVp).put("lane_virtual", laneVirtual)
+        .put("lane_vp", laneVp).put("lane_virtual", laneVirtual).put("lead_ext", leadExt)
 
     /** lane_smooth v2 and v3 draw the HUD lanes interpolated between lane results (AdasPipeline.hudLanes); v1 draws the lanes as they are. */
     val hudInterpolation: Boolean get() = laneSmooth == "v2" || laneSmooth == "v3"
@@ -132,6 +138,8 @@ data class FpsConfig(
         val LANE_VP = setOf("off", "on")
         /** lane_virtual (amendment 6, VL): off | on */
         val LANE_VIRTUAL = setOf("off", "on")
+        /** lead_ext (amendment_7 / 7b): off | p1 | p1b */
+        val LEAD_EXT = setOf("off", "p1", "p1b")
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
@@ -179,9 +187,11 @@ data class FpsConfig(
             require(vpFilter in LANE_VP) { "lane_vp $vpFilter" }
             val virtual = str("lane_virtual") ?: "off"
             require(virtual in LANE_VIRTUAL) { "lane_virtual $virtual" }
+            val leadExt = str("lead_ext") ?: "off"
+            require(leadExt in LEAD_EXT) { "lead_ext $leadExt" }
             return FpsConfig(
                 sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box,
-                rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth, vpFilter, virtual,
+                rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth, vpFilter, virtual, leadExt,
             )
         }
 
@@ -189,7 +199,7 @@ data class FpsConfig(
             "det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log", "lane_curve",
             "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion",
             "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp",
-            "lane_virtual",
+            "lane_virtual", "lead_ext",
         )
     }
 }

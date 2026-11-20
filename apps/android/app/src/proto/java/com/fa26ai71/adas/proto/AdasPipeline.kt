@@ -368,6 +368,14 @@ class AdasPipeline(
         lastEgoPlausible = null
         virtualFallback.reset()
     }
+
+    /** lead_ext (amendment_7 / 7b): off | p1 | p1b, see [LeadExt]; off = lead selection bit-identical to before. */
+    @Volatile private var leadExtMode = LeadExt.MODE_OFF
+
+    fun setLeadExt(mode: String) {
+        leadExtMode = mode
+        leadHold.reset()
+    }
     /**
      * Stored / vl_cal calibration (amendment 6, CAL), null = geometry. With it the VP estimator returns the calibrated VP and the virtual lane
      * (display and the width rule of LanePlausibility) has the calibrated bottom points, scaled to the frame size.
@@ -629,7 +637,13 @@ class AdasPipeline(
                 laneEventsMs = le.ms
             }
         }
-        val ego = LeadSelector.egoLaneFromUfld(decisionLanes, bitmap.width, bitmap.height)
+        // amendment_7 (lead_ext): P1 extends the ego lane toward (W/2, y_horizon*H) for candidates <= 40 m; P1b also in LeadHold + lanes >= 5 points
+        val extMode = leadExtMode
+        val leadExt = if (extMode == LeadExt.MODE_OFF) null else LeadExt(bitmap.width / 2f, yHorizonFrac * bitmap.height)
+        val holdExt = if (extMode == LeadExt.MODE_P1B) leadExt else null
+        val ego = LeadSelector.egoLaneFromUfld(
+            decisionLanes, bitmap.width, bitmap.height, if (extMode == LeadExt.MODE_P1B) LeadExt.P1B_MIN_LANE_POINTS else 2,
+        )
         val geo = if (leadMode == "app") null else GeoCorridor(
             (leadCx ?: bitmap.width / 2.0).toFloat(), (leadCy ?: (yHorizonFrac * bitmap.height).toDouble()).toFloat(), leadCamH.toFloat(),
         )
@@ -647,14 +661,14 @@ class AdasPipeline(
             val ids = tracks.mapTo(HashSet()) { it.id }
             trackRangeHist.keys.retainAll(ids)
         }
-        val selected = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac, geo = geo)
+        val selected = LeadSelector.select(tracks, ego, bitmap.width, bitmap.height, yHorizonFrac, geo = geo, ext = leadExt)
         val hold = if (leadMode == "geo_hold" && geo != null && ego == null) {
             // release a held lead once it is clearly out of the ego corridor (1.5 x half lane width)
             leadHold.update(selected, tracks, tNs, ego, relationOf = { t ->
                 geo.lateralM(t)?.let { if (kotlin.math.abs(it) > 1.5f * geo.halfWidthM) "ADJACENT" else null }
-            })
+            }, ext = holdExt)
         } else {
-            leadHold.update(selected, tracks, tNs, ego)
+            leadHold.update(selected, tracks, tNs, ego, ext = holdExt)
         }
         var lead = hold.lead
         var leadHeld = hold.isHeld

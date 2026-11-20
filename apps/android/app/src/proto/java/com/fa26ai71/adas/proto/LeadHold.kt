@@ -44,6 +44,8 @@ class LeadHold(
         relationOf: (Track) -> String? = { null },
         lateralMOf: (Track) -> Double? = { null },
         staleOf: (Track) -> Boolean = { false },
+        /** amendment_7b (P1b): the widened ego-lane test of a held track uses the [LeadExt] lane extension; null = as before. */
+        ext: LeadExt? = null,
     ): LeadHoldResult {
         if (selected != null) {
             rememberSelected(selected, tNs, lateralMOf)
@@ -90,7 +92,7 @@ class LeadHold(
 
         // Image-space lateral when metres / relation are unavailable (phone path).
         if (curLat == null && rememberedLat == null && egoLane != null &&
-            !insideWidenedEgoLane(held, egoLane, laneWidenFrac)
+            !insideWidenedEgoLane(held, egoLane, laneWidenFrac, ext)
         ) {
             reset()
             return LeadHoldResult(null, listOf("LEAD_RELEASED_LATERAL_JUMP"))
@@ -127,12 +129,14 @@ class LeadHold(
             track: Track,
             egoLane: LaneBoundary,
             widenFrac: Float = 0.5f,
+            ext: LeadExt? = null,
         ): Boolean {
             if (egoLane.left.size < 2 || egoLane.right.size < 2) return false
             val y = track.box.bottomY
             val x = track.box.bottomCenterX
-            val xl = interpX(egoLane.left, y) ?: return false
-            val xr = interpX(egoLane.right, y) ?: return false
+            val e = ext?.takeIf { it.applies(track) }
+            val xl = (if (e != null) e.x(egoLane.left, y) else interpX(egoLane.left, y)) ?: return false
+            val xr = (if (e != null) e.x(egoLane.right, y) else interpX(egoLane.right, y)) ?: return false
             val lo = minOf(xl, xr)
             val hi = maxOf(xl, xr)
             val laneW = hi - lo

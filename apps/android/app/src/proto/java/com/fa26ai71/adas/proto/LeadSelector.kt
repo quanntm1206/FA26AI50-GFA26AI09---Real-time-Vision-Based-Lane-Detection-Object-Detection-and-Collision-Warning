@@ -20,6 +20,31 @@ data class GeoCorridor(val cx: Float, val horizonY: Float, val camH: Float, val 
     fun contains(t: Track): Boolean = lateralM(t)?.let { kotlin.math.abs(it) <= halfWidthM } ?: false
 }
 
+/**
+ * amendment_7 (P1) lane extension of the ego-lane polygon: for a candidate with range <= [maxRangeM] whose box bottom row is above the top
+ * point of a lane boundary, the boundary continues on the straight line from that top point to the vanishing point ([vpX], [vpY]) instead of
+ * the vertical extension of [LeadSelector.interpX]; a bottom row at or above vpY is outside. Mirrored in scripts/phone/lead_ext_replay.py.
+ */
+data class LeadExt(val vpX: Float, val vpY: Float, val maxRangeM: Double = 40.0) {
+    fun applies(t: Track): Boolean = t.rangeM?.let { it <= maxRangeM } == true
+
+    /** x of the boundary [pts] at row [y]; null = no boundary there (above the VP row). */
+    fun x(pts: List<Pair<Float, Float>>, y: Float): Float? {
+        val top = pts.minByOrNull { it.second } ?: return null
+        if (y >= top.second) return LeadSelector.interpX(pts, y)
+        if (y <= vpY || top.second <= vpY) return null
+        return top.first + (vpX - top.first) * (top.second - y) / (top.second - vpY)
+    }
+
+    companion object {
+        /** amendment_7b (P1b): lanes with fewer points are not ego boundaries. */
+        const val P1B_MIN_LANE_POINTS = 5
+        const val MODE_OFF = "off"
+        const val MODE_P1 = "p1"
+        const val MODE_P1B = "p1b"
+    }
+}
+
 object LeadSelector {
     private val VEHICLE = setOf(
         "car", "truck", "bus", "motorcycle", "bicycle", "rider", "pedestrian",
@@ -34,6 +59,8 @@ object LeadSelector {
         corridorHalfFrac: Float = 0.12f,
         /** When set, replaces the frame-fraction corridor used without an ego lane (lead=geo). */
         geo: GeoCorridor? = null,
+        /** amendment_7 (lead_ext p1 / p1b): lane extension toward the VP for near candidates; null = as before. */
+        ext: LeadExt? = null,
     ): Track? {
         val yHorizon = yHorizonFrac * frameH
         val candidates = tracks.filter { it.box.className in VEHICLE && it.rangeM != null }
@@ -44,8 +71,9 @@ object LeadSelector {
             if (lane.left.size < 2 || lane.right.size < 2) return false
             val y = t.box.bottomY
             val x = t.box.bottomCenterX
-            val xl = interpX(lane.left, y) ?: return false
-            val xr = interpX(lane.right, y) ?: return false
+            val e = ext?.takeIf { it.applies(t) }
+            val xl = (if (e != null) e.x(lane.left, y) else interpX(lane.left, y)) ?: return false
+            val xr = (if (e != null) e.x(lane.right, y) else interpX(lane.right, y)) ?: return false
             val lo = minOf(xl, xr)
             val hi = maxOf(xl, xr)
             return x in lo..hi
@@ -67,13 +95,15 @@ object LeadSelector {
         lanes: List<List<Pair<Float, Float>>>,
         frameW: Int,
         frameH: Int,
+        /** amendment_7b (P1b): lanes with fewer points are ignored; 2 = as before. */
+        minPoints: Int = 2,
     ): LaneBoundary? {
         if (lanes.isEmpty()) return null
         val bottomY = frameH * 0.9f
         data class Cand(val x: Float, val pts: List<Pair<Float, Float>>)
         val cands = ArrayList<Cand>()
         for (ln in lanes) {
-            if (ln.size < 2) continue
+            if (ln.size < maxOf(2, minPoints)) continue
             val x = interpX(ln, bottomY) ?: ln.maxByOrNull { it.second }?.first ?: continue
             cands += Cand(x, ln)
         }
@@ -85,7 +115,7 @@ object LeadSelector {
         return LaneBoundary(left.pts, right.pts)
     }
 
-    private fun interpX(pts: List<Pair<Float, Float>>, y: Float): Float? {
+    internal fun interpX(pts: List<Pair<Float, Float>>, y: Float): Float? {
         if (pts.isEmpty()) return null
         val sorted = pts.sortedBy { it.second }
         if (y <= sorted.first().second) return sorted.first().first
