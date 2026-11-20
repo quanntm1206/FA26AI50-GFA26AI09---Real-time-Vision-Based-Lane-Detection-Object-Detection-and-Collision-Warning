@@ -45,15 +45,10 @@ def make_model():
     m.proj = nn.Identity()
     m.hl, m.he = p["s_later"] // 8, oxs.s_earlier(p) // 8
     m.nb, m.ns = p["n_bins"], (2 * p["shift"] + 1) ** 2
-    m.register_buffer(
-        "grid",
-        oxs.sampling_grid(
-            oxs.bin_centres(p), p["expand"], (m.hl, m.hl), p["shift"], 2.0 / m.he
-        ),
-    )
     m.register_buffer("centres", torch.tensor(oxs.bin_centres(p), dtype=torch.float32))
     m.register_buffer("mean", torch.zeros(1, 3, 1, 1))
     m.register_buffer("std", torch.ones(1, 3, 1, 1))
+    oxs.OXS.build_sampler(m)
     return m
 
 
@@ -146,3 +141,16 @@ def test_onnx_export_roundtrip(tmp_path):
     s = ort.InferenceSession(str(p), providers=["CPUExecutionProvider"])
     got = s.run(None, {"earlier": e.numpy(), "later": l.numpy()})[0]
     assert np.abs(got - ref).max() < 1e-3
+
+
+def test_matmul_sampler_equals_grid_sample():
+    pytest.importorskip("timm")
+    m = oxs.OXS("mobilenetv4_conv_small.e2400_r224_in1k", pretrained=False).eval()
+    e = torch.rand(3, 3, oxs.s_earlier(), oxs.s_earlier())
+    l = torch.rand(3, 3, oxs.DEFAULT["s_later"], oxs.DEFAULT["s_later"])
+    with torch.no_grad():
+        m.sampler = "grid"
+        a = m(e, l)
+        m.sampler = "matmul"
+        b = m(e, l)
+    assert torch.allclose(a, b, atol=1e-5), float((a - b).abs().max())

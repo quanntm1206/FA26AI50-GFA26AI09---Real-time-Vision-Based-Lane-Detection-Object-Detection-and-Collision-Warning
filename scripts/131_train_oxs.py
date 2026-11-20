@@ -109,6 +109,7 @@ def main():
     ap.add_argument("--seed", type=int, default=17)
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--arch", default="", help="OX-S size override proj,shift,n_bins (v13 latency gate <= 3 ms/pair), e.g. 64,0,31")
     a = ap.parse_args()
     cfg = load_config()
     n = cfg["v13"]["net"]
@@ -146,7 +147,11 @@ def main():
             k=r.k.to_numpy(),
             mid_box=float(np.mean(np.abs(PR.box_ratio_logtau(r) - y)) * 1e4),
         )
-    model = oxs.OXS(n["backbone"]).to(dev)
+    arch = dict(oxs.DEFAULT)
+    if a.arch:
+        pj, sh, nb_ = (int(x) for x in a.arch.split(","))
+        arch.update(proj=pj, shift=sh, n_bins=nb_)
+    model = oxs.OXS(n["backbone"], arch).to(dev)
     centres = model.centres
 
     def dev_eval():
@@ -246,7 +251,7 @@ def main():
         errs.append(np.abs(o[:, model.nb] - s["y"]))
         sds.append(np.exp(o[:, model.nb + 1]))
     sigma_scale = float(np.mean(np.concatenate(errs) / np.concatenate(sds)))
-    tag = f"oxs_s{a.seed}" + ("_smoke" if a.smoke else "")
+    tag = f"oxs{('_' + a.arch.replace(',', '-')) if a.arch else ''}_s{a.seed}" + ("_smoke" if a.smoke else "")
     run_dir = out_dir(cfg, tag)
     torch.save(
         dict(

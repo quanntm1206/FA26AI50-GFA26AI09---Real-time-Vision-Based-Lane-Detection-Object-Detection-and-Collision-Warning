@@ -173,6 +173,29 @@ def sampling_grid(n_bins_lt, expand, out_hw, shift, cell):
     return g.reshape(1, -1, w, 2)
 
 
+def interp_matrices(grid, n_sets, out_hw, in_hw):
+    """Separable form of grid_sample(bilinear, padding 'border', align_corners=False) for an axis-aligned grid (scale + shift only):
+    sampled[k] = Ry[k] @ F @ Rx[k]^T. Returns Ry (K, h, H_in), RxT (K, W_in, w). Same values as grid_sample (tested); MatMul instead of
+    GridSample because ONNX Runtime's CPU GridSample is ~40x slower here (v13 export: 22.6 of 25.8 ms per pair)."""
+    h, w = out_hw
+    H, W = in_hw
+    g = grid.reshape(n_sets, h, w, 2)
+    gx, gy = g[:, 0, :, 0], g[:, :, 0, 1]  # x depends on (set, column), y on (set, row)
+
+    def mat(c, size):
+        ix = (((c + 1) * size - 1) / 2).clamp(0, size - 1)
+        i0 = ix.floor()
+        w1 = ix - i0
+        i0 = i0.long()
+        i1 = (i0 + 1).clamp(max=size - 1)
+        M = torch.zeros(*c.shape, size)
+        M.scatter_add_(-1, i0.unsqueeze(-1), (1 - w1).unsqueeze(-1))
+        M.scatter_add_(-1, i1.unsqueeze(-1), w1.unsqueeze(-1))
+        return M
+
+    return mat(gy, H), mat(gx, W).transpose(1, 2)
+
+
 class OXS(nn.Module):
     def __init__(self, backbone: str, p: dict = DEFAULT, pretrained: bool = True):
         super().__init__()
@@ -196,10 +219,7 @@ class OXS(nn.Module):
         self.hl = p["s_later"] // red
         self.he = s_earlier(p) // red
         self.nb, self.ns = p["n_bins"], (2 * p["shift"] + 1) ** 2
-        g = sampling_grid(
-            bin_centres(p), p["expand"], (self.hl, self.hl), p["shift"], 2.0 / self.he
-        )
-        self.register_buffer("grid", g, persistent=False)
+        self.build_sampler()
         self.register_buffer(
             "centres",
             torch.tensor(bin_centres(p), dtype=torch.float32),
@@ -218,20 +238,37 @@ class OXS(nn.Module):
             nn.Linear(128, self.nb + 1),
         )
 
+    def build_sampler(self):
+        """Sampling grid + its separable MatMul form (buffers, not saved in the state dict)."""
+        p = self.p
+        g = sampling_grid(
+            bin_centres(p), p["expand"], (self.hl, self.hl), p["shift"], 2.0 / self.he
+        )
+        self.register_buffer("grid", g, persistent=False)
+        ry, rxt = interp_matrices(g, self.nb * self.ns, (self.hl, self.hl), (self.he, self.he))
+        self.register_buffer("ry", ry, persistent=False)
+        self.register_buffer("rxt", rxt, persistent=False)
+        # Ry depends on (bin, dy) only and Rx on (bin, dx) only: (bin, dy, dx) order -> unique rows
+        S = 2 * p["shift"] + 1
+        self.register_buffer("ry_u", ry.reshape(self.nb, S, S, self.hl, self.he)[:, :, 0].reshape(self.nb * S, self.hl, self.he), persistent=False)
+        self.register_buffer("rxt_u", rxt.reshape(self.nb, S, S, self.he, self.hl)[:, 0].reshape(self.nb, S, self.he, self.hl), persistent=False)
+        self.sampler = "matmul"  # 'grid' = F.grid_sample (identical values, slow in ONNX Runtime CPU)
+
     def scores(self, e, l):
         fe = self.proj(self.enc((e - self.mean) / self.std)[0])  # (N, C, he, he)
         fl = self.proj(self.enc((l - self.mean) / self.std)[0])  # (N, C, hl, hl)
         n = fe.shape[0]
         with torch.autocast(device_type=fe.device.type, enabled=False):
             fe, fl = fe.float(), fl.float()
-            fs = F.grid_sample(
-                fe,
-                self.grid.expand(n, -1, -1, -1),
-                mode="bilinear",
-                padding_mode="border",
-                align_corners=False,
-            )
-            fs = fs.reshape(n, fe.shape[1], self.nb * self.ns, self.hl, self.hl)
+            if self.sampler == "grid":
+                fs = F.grid_sample(fe, self.grid.expand(n, -1, -1, -1), mode="bilinear", padding_mode="border", align_corners=False)
+                fs = fs.reshape(n, fe.shape[1], self.nb * self.ns, self.hl, self.hl)
+            else:
+                S = 2 * self.p["shift"] + 1
+                t = torch.matmul(self.ry_u, fe.unsqueeze(2))  # (N, C, nb*S_dy, h, W_e): y-resampling once per (bin, dy)
+                t = t.reshape(n, fe.shape[1], self.nb, S, 1, self.hl, self.he)
+                fs = torch.matmul(t, self.rxt_u.reshape(1, 1, self.nb, 1, S, self.he, self.hl))  # (N, C, nb, S_dy, S_dx, h, w)
+                fs = fs.reshape(n, fe.shape[1], self.nb * self.ns, self.hl, self.hl)
             fs = F.normalize(fs, dim=1)
             fln = F.normalize(fl, dim=1).unsqueeze(2)
             cor = (fs * fln).sum(1).mean((2, 3))  # (N, B*Sh)

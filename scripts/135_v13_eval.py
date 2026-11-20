@@ -305,11 +305,13 @@ def preflight(proto):
 def mode_locked(a, cfg):
     proto = json.loads(PROTO_V13.read_text(encoding="utf-8"))
     proto12 = json.loads(PROTO_V12.read_text(encoding="utf-8"))
-    head = preflight(proto)
+    debug = a.mode == "debug"
+    head = git("rev-parse", "HEAD") + "-DEBUG" if debug else preflight(proto)
     t0 = time.time()
     dev = "cuda"
-    os.environ["NUSC_ROOT"] = proto["data"]["root"]
-    p12 = dict(
+    if not debug:
+        os.environ["NUSC_ROOT"] = proto["data"]["root"]
+    p12 = proto12 if debug else dict(
         proto12,
         data=dict(
             proto12["data"],
@@ -320,7 +322,9 @@ def mode_locked(a, cfg):
         comparisons=proto["comparisons"],
     )
     P, ctx = setup_ctx(proto12, cfg, dev)
-    ND = M120.Nusc(p12, "val")
+    p12 = dict(p12, comparisons=proto["comparisons"])
+    # debug: same code path on 6 nuScenes TRAIN scenes (never AV2, never nuScenes val)
+    ND = M120.Nusc(p12, "train", 6) if debug else M120.Nusc(p12, "val")
     M120.tick(
         f"AV2: {len(ND.scenes)} logs, {len(ND.img)} images, {len(ND.obj)} objects"
     )
@@ -366,7 +370,7 @@ def mode_locked(a, cfg):
         av2_d5=M120.nusc_d5(tab2, p12),
     )
     res["decisions"] = decide(proto, res)
-    run = out_dir(cfg, "v13_locked")
+    run = out_dir(cfg, "v13_locked_DEBUG" if debug else "v13_locked")
     M120.dump(run / "results.json", res)
     trk.to_csv(run / "av2_tracks.csv.gz", index=False)
     tab2.to_csv(run / "av2_ttc_rows.csv.gz", index=False)
@@ -402,7 +406,7 @@ def decide(proto, res):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=["dev", "locked"], required=True)
+    ap.add_argument("--mode", choices=["dev", "locked", "debug"], required=True)
     ap.add_argument("--oxs-runs", nargs="*", default=[])
     a = ap.parse_args()
     cfg = load_config()

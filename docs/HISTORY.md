@@ -1,4 +1,4 @@
-# Distance_TTC_v2 — Khoảng cách + TTC + Cảnh báo (KITTI, camera đơn)
+# Distance_TTC_v2 — lịch sử (README cũ đến 2026-11-14, giữ nguyên để tra cứu)
 
 **Đọc trước:** bản khoá luận `report/khoa_luan.md` (PDF `report/khoa_luan.pdf`); tái lập: `REPRODUCE.md`; danh mục script: `scripts/README.md`.
 

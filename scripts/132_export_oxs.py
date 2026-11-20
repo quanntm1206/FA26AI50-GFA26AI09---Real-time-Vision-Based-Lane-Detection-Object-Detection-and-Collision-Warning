@@ -154,7 +154,7 @@ def main():
     ]
     cands = {}
     for meth in ex["calib_methods"]:
-        for scope, excl in (("all", []), ("backbone", head_nodes)):
+        for scope, excl in (("backbone", head_nodes),):  # "all" (sampler MatMuls int8) is unsupported per-channel in ORT and was 313 vs 194 MiD
             key = f"{meth}-{scope}"
             q = run / f"oxs_int8_{key}.onnx"
             quantize_static(
