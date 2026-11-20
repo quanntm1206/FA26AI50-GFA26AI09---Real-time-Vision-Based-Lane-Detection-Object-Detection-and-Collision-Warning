@@ -9,6 +9,9 @@ image-space release only). Modes:
   h1    horizon=vp: the horizon row of the frame-fraction corridor = the VP of the lane result (lanes.csv vp_x / vp_y), else y_horizon;
   p1h1  both (P1 extends toward the lanes.csv VP);
   p1b   amendment_7b: P1 + LeadHold uses the P1 extension for a held track <= 40 m + lanes with < 5 points ignored for the ego pair.
+  l2    amendment_11 L2 (lead_hold_recheck=on): P1 + LeadHold uses the P1 extension for a held track <= 40 m (no 5-point rule).
+--lanes-from OFFLINE_RUN.json (amendment_11 L1): the decision lanes of every lane result come from a lane_replay simulate offline_run.json
+(matched by the lanes.csv video_ms) instead of lanes.csv; lane results without an offline item keep the lanes.csv lanes (counted).
 Warnings: the lead's stage level (tracks.csv `level` of the lead track's row) with the amendment 6d on40 rule (range > 40 m or
 range / ttc > 25 m/s -> 0); onsets = 0 -> >= 1 rises of the lead level. Parity: in base mode the replayed lead must equal the logged
 is_lead on >= 99 % of the frames (amendment_7 evaluation), else the run is reported invalid.
@@ -35,7 +38,7 @@ GATE_CLOSING_MPS = 25.0
 HOLD_S = 2.0
 RANGE_JUMP = 0.3
 WIDEN = 0.5
-MODES = ("base", "p1", "h1", "p1h1", "p1b")
+MODES = ("base", "p1", "h1", "p1h1", "p1b", "l2")
 P1B_MIN_LANE_POINTS = 5
 
 
@@ -107,7 +110,7 @@ def select(tracks, ego, w, h, mode, vp_lane):
         if ego is None or len(ego[0]) < 2 or len(ego[1]) < 2:
             return False
         x, y = bottom(t)
-        if mode in ("p1", "p1h1", "p1b") and t["range"] <= P1_MAX_RANGE_M:
+        if mode in ("p1", "p1h1", "p1b", "l2") and t["range"] <= P1_MAX_RANGE_M:
             xl, xr = interp_x_ext(ego[0], y, vp), interp_x_ext(ego[1], y, vp)
         else:
             xl, xr = interp_x(ego[0], y), interp_x(ego[1], y)
@@ -174,12 +177,26 @@ def _f(v):
     return float(v) if v not in ("", None) else None
 
 
-def load(run: Path):
+def _parse(s):
+    return [[tuple(float(v) for v in p.split(":")) for p in ln.split(";") if p] for ln in (s or "").split("|") if ln]
+
+
+def load(run: Path, lanes_from: dict | None = None, stats: dict | None = None):
+    """lanes_from: video_ms -> lanes string (lane_replay offline_run.json items) replacing the lanes.csv lanes (amendment_11 L1)."""
     lanes = {}
     lp = run / "lanes.csv"
     if lp.exists():
         for r in csv.DictReader(open(lp, newline="")):
-            ls = [[tuple(float(v) for v in p.split(":")) for p in ln.split(";") if p] for ln in (r["lanes"] or "").split("|") if ln]
+            src = r["lanes"]
+            if lanes_from is not None:
+                key = int(float(r["video_ms"]))
+                if key in lanes_from:
+                    src = lanes_from[key]
+                    if stats is not None:
+                        stats["replaced"] = stats.get("replaced", 0) + 1
+                elif stats is not None:
+                    stats["kept"] = stats.get("kept", 0) + 1
+            ls = _parse(src)
             vp = (float(r["vp_x"]), float(r["vp_y"])) if r.get("vp_x") else None
             lanes[int(r["seq"])] = (ls, vp, int(r["img_w"]), int(r["img_h"]))
     seq_of = {}
@@ -209,7 +226,7 @@ def gated_level(t):
 
 
 def replay(frames, lanes, seq_of, mode, w=None, h=None, lo_s=300.0, hi_s=900.0):
-    hold = LeadHold((w / 2, Y_HORIZON_FRAC * h) if mode == "p1b" else None)
+    hold = LeadHold((w / 2, Y_HORIZON_FRAC * h) if mode in ("p1b", "l2") else None)
     min_pts = P1B_MIN_LANE_POINTS if mode == "p1b" else 2
     leads, onsets, prev = [], [], 0
     agree = total = 0
@@ -276,11 +293,21 @@ def main(argv=None) -> int:
     ap.add_argument("--from-s", type=float, default=300.0)
     ap.add_argument("--to-s", type=float, default=900.0)
     ap.add_argument("--write-tracks", default="", help="dir: write <mode>/<run name>/tracks.csv copies (KITTI scoring)")
+    ap.add_argument("--lanes-from", default="", help="amendment_11 L1: lane_replay offline_run.json whose lanes replace lanes.csv (one --run)")
     a = ap.parse_args(argv)
     res = {"amendment": "amendment_7", "runs": {}}
+    lanes_from = None
+    if a.lanes_from:
+        if len(a.run) != 1:
+            raise SystemExit("--lanes-from needs exactly one --run")
+        lanes_from = {int(it["video_ms"]): it["lanes"] for it in json.loads(Path(a.lanes_from).read_text(encoding="utf-8"))["items"]}
+        res["lanes_from"] = a.lanes_from
     for rd in a.run:
         run = Path(rd)
-        frames, lanes, seq_of, hl = load(run)
+        stats: dict = {}
+        frames, lanes, seq_of, hl = load(run, lanes_from, stats)
+        if lanes_from is not None:
+            res["lanes_from_stats"] = stats
         w = hl.get("image_w") or 1242
         h = hl.get("image_h") or 375
         out = {}

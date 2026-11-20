@@ -1793,10 +1793,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setTtcGate(it.ttcGate)
             pipe.setCutIn(it.cutinOn)
             pipe.setLaneWindow(it.laneWindow)
+            pipe.setLaneExistMargin(it.laneExistMargin)
+            pipe.setLaneGrow(it.laneGrow)
             pipe.setLaneHudSmooth(it.laneHudSmoothOn)
             pipe.setLaneVp(it.laneVpFilterOn)
             pipe.setLaneVirtual(it.laneVirtualOn)
             pipe.setLeadExt(it.leadExt)
+            pipe.setLeadHoldRecheck(it.leadHoldRecheck == "on")
         }
         pipe.setVirtualCalibration(activeCalibration())
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)

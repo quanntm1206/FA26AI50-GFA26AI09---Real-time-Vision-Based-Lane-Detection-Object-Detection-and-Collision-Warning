@@ -331,7 +331,7 @@ class AdasPipeline(
         laneCurveOn = curve
         laneSmoothV2 = mode != "v1"
         studentLaneSmoother = if (mode == "v2") {
-            com.fa26ai71.adas.marking.LaneSmoother(holdMs = 400L, growRate = 0.3f)
+            com.fa26ai71.adas.marking.LaneSmoother(holdMs = 400L, growRate = laneGrowRate)
         } else {
             com.fa26ai71.adas.marking.LaneSmoother()
         }
@@ -372,6 +372,12 @@ class AdasPipeline(
     /** lead_ext (amendment_7 / 7b): off | p1 | p1b, see [LeadExt]; off = lead selection bit-identical to before. */
     @Volatile private var leadExtMode = LeadExt.MODE_OFF
 
+    /** lead_hold_recheck (amendment 11, L2): on = P1 selection + LeadHold re-tests a held lead <= 40 m with the P1 extension; off = as before. */
+    @Volatile private var leadHoldRecheckOn = false
+    fun setLeadHoldRecheck(on: Boolean) {
+        leadHoldRecheckOn = on
+        leadHold.reset()
+    }
     fun setLeadExt(mode: String) {
         leadExtMode = mode
         leadHold.reset()
@@ -416,6 +422,18 @@ class AdasPipeline(
     fun setLaneWindow(window: Int) {
         require(window in 1..3) { "lane_window $window" }
         com.fa26ai71.adas.marking.UfldV2Decoder.defaultWindow = window
+    }
+    /** lane_exist_margin [tau] (amendment 11, A1): process-wide decoder default, as lane_window; 0 = the code before A1. */
+    fun setLaneExistMargin(tau: Double) {
+        require(tau >= 0.0) { "lane_exist_margin $tau" }
+        com.fa26ai71.adas.marking.UfldV2Decoder.defaultExistMargin = tau
+    }
+    /** Far-end grow rate of LaneSmoother v2 (amendment 11, A2, lane_grow): 0.3 = amendment 2; a v2 smoother is rebuilt with it. */
+    @Volatile private var laneGrowRate = 0.3f
+    fun setLaneGrow(rate: Double) {
+        require(rate > 0.0 && rate <= 1.0) { "lane_grow $rate" }
+        laneGrowRate = rate.toFloat()
+        if (laneSmoothMode == "v2") setLaneSmooth(laneSmoothMode, laneCurveOn)
     }
     /** lane_hud_smooth [on] (amendment 5, HS): display-only smoothing of the drawn lanes ([PipelineOutput.hudSmoothLanes]); off = unchanged. */
     fun setLaneHudSmooth(on: Boolean) {
@@ -639,8 +657,10 @@ class AdasPipeline(
         }
         // amendment_7 (lead_ext): P1 extends the ego lane toward (W/2, y_horizon*H) for candidates <= 40 m; P1b also in LeadHold + lanes >= 5 points
         val extMode = leadExtMode
-        val leadExt = if (extMode == LeadExt.MODE_OFF) null else LeadExt(bitmap.width / 2f, yHorizonFrac * bitmap.height)
-        val holdExt = if (extMode == LeadExt.MODE_P1B) leadExt else null
+        // amendment 11 (L2, lead_hold_recheck=on): P1 in the selection + the P1 extension in LeadHold (no 5-point rule)
+        val recheck = leadHoldRecheckOn
+        val leadExt = if (extMode == LeadExt.MODE_OFF && !recheck) null else LeadExt(bitmap.width / 2f, yHorizonFrac * bitmap.height)
+        val holdExt = if (extMode == LeadExt.MODE_P1B || recheck) leadExt else null
         val ego = LeadSelector.egoLaneFromUfld(
             decisionLanes, bitmap.width, bitmap.height, if (extMode == LeadExt.MODE_P1B) LeadExt.P1B_MIN_LANE_POINTS else 2,
         )

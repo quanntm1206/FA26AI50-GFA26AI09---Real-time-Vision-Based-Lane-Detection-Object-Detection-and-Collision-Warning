@@ -63,6 +63,15 @@ data class FpsConfig(
      * min(policy cap, fps_cap), so the thermal policy can still lower it. 0 = bit-identical to before
      */
     val fpsCap: Int = 0,
+    /**
+     * lane_exist_margin (amendment 11, A1): 0 = UfldV2Decoder keeps rows with exist_on > exist_off only (bit-identical); tau > 0 also keeps a row
+     * with exist_on - exist_off > -tau that continues a kept row (<= 2 rows below, argmax within 3 cells)
+     */
+    val laneExistMargin: Double = 0.0,
+    /** lane_grow (amendment 11, A2): far-end grow rate of LaneSmoother v2 per result, 0.3 (as before) | 1 (at once) */
+    val laneGrow: Double = 0.3,
+    /** lead_hold_recheck (amendment 11, L2): off | on = a held lead <= 40 m outside the ego polygon (with the P1 extension) is dropped */
+    val leadHoldRecheck: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
@@ -71,6 +80,7 @@ data class FpsConfig(
         .put("lane_rowfilter", laneRowfilter).put("lane_occlusion", laneOcclusion).put("lead_debounce", leadDebounce)
         .put("ttc_gate", ttcGate).put("cutin", cutin).put("lane_window", laneWindow).put("lane_hud_smooth", laneHudSmooth)
         .put("lane_vp", laneVp).put("lane_virtual", laneVirtual).put("lead_ext", leadExt).put("fps_cap", fpsCap)
+        .put("lane_exist_margin", laneExistMargin).put("lane_grow", laneGrow).put("lead_hold_recheck", leadHoldRecheck)
 
     /** Frame-rate cap of a frame: [policyCapFps] (<= 0 = none) limited by [fpsCap] when it is set; <= 0 = no cap. */
     fun effectiveCapFps(policyCapFps: Double): Double = when {
@@ -155,6 +165,12 @@ data class FpsConfig(
         val LANE_EVERY = setOf(0, 3, 5, 8)
         /** fps_cap (amendment 9): 0 (off) or a fixed frame cap */
         val FPS_CAP = setOf(0, 5, 8, 10, 12, 15)
+        /** lane_exist_margin (amendment 11, A1) */
+        val LANE_EXIST_MARGIN = setOf(0.0, 0.5, 1.0, 2.0, 3.0)
+        /** lane_grow (amendment 11, A2) */
+        val LANE_GROW = setOf(0.3, 1.0)
+        /** lead_hold_recheck (amendment 11, L2): off | on */
+        val LEAD_HOLD_RECHECK = setOf("off", "on")
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
 
@@ -205,9 +221,16 @@ data class FpsConfig(
             require(leadExt in LEAD_EXT) { "lead_ext $leadExt" }
             val cap = int("fps_cap") ?: 0
             require(cap in FPS_CAP) { "fps_cap $cap" }
+            fun dbl(k: String) = str(k)?.let { requireNotNull(it.toDoubleOrNull()) { "$k not a number: $it" } }
+            val margin = dbl("lane_exist_margin") ?: 0.0
+            require(margin in LANE_EXIST_MARGIN) { "lane_exist_margin $margin" }
+            val grow = dbl("lane_grow") ?: 0.3
+            require(grow in LANE_GROW) { "lane_grow $grow" }
+            val recheck = str("lead_hold_recheck") ?: "off"
+            require(recheck in LEAD_HOLD_RECHECK) { "lead_hold_recheck $recheck" }
             return FpsConfig(
                 sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box,
-                rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth, vpFilter, virtual, leadExt, cap,
+                rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth, vpFilter, virtual, leadExt, cap, margin, grow, recheck,
             )
         }
 
@@ -215,7 +238,7 @@ data class FpsConfig(
             "det_schedule", "det_every", "gpu_backend", "lane_every", "lane_smooth", "lane_log", "lane_curve",
             "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion",
             "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp",
-            "lane_virtual", "lead_ext", "fps_cap",
+            "lane_virtual", "lead_ext", "fps_cap", "lane_exist_margin", "lane_grow", "lead_hold_recheck",
         )
     }
 }

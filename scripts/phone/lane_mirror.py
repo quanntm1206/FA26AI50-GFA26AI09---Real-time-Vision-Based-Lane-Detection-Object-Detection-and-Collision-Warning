@@ -79,10 +79,18 @@ def _split_outputs(outputs, lanes: int, rows: int, grid: int) -> tuple[np.ndarra
     return flat[:loc_n].reshape(lanes, rows, grid), flat[loc_n:].reshape(lanes, rows, 2)
 
 
-def decode_ufldv2(outputs: dict, grid: int, lanes: int = 4, rows: int = 72, min_points: int = 2, window: int = 1) -> list[list[tuple[float, float]]]:
+EXIST_CONT_ROWS = 2     # amendment 11 A1: a margin row needs a kept row at most this many rows below it
+EXIST_CONT_CELLS = 3    # ... whose argmax cell is within this many cells
+
+
+def decode_ufldv2(outputs: dict, grid: int, lanes: int = 4, rows: int = 72, min_points: int = 2, window: int = 1,
+                  exist_margin: float = 0.0) -> list[list[tuple[float, float]]]:
     """UfldV2Decoder.decode. Per present row (exist[1] > exist[0]): argmax cell (first maximum), then the softmax-weighted mean cell over
     argmax +- window (clamped to the grid; window 1 = the decoder before amendment 5, 2 / 3 = SD); x = mean * (1640 - 1) / (grid - 1),
     y = row_y(i, rows). Lanes with < min_points points are skipped.
+    exist_margin (amendment 11 A1, lane_exist_margin; 0 = the decoder above): rows walked bottom -> top; a row with exist[1] - exist[0] >
+    -exist_margin that is not present is also kept when the nearest kept row below it is <= EXIST_CONT_ROWS rows away and its argmax cell is
+    within EXIST_CONT_CELLS cells of that row's argmax cell.
     Output: per kept lane slot (left -> right) points (x, y) in CULane 1640x590 pixels, bottom -> top."""
     if window < 1:
         raise ValueError(f"window {window}")
@@ -90,11 +98,17 @@ def decode_ufldv2(outputs: dict, grid: int, lanes: int = 4, rows: int = 72, min_
     out: list[list[tuple[float, float]]] = []
     for l in range(lanes):
         pts: list[tuple[float, float]] = []
+        last_i, last_best = -1, -1
         for i in range(rows):
-            if ex[l, i, 1] <= ex[l, i, 0]:
-                continue
             cells = loc[l, i]
+            if ex[l, i, 1] <= ex[l, i, 0]:
+                if exist_margin <= 0.0 or not (float(ex[l, i, 1]) - float(ex[l, i, 0]) > -exist_margin) or last_i < 0 \
+                        or i - last_i > EXIST_CONT_ROWS:
+                    continue
+                if abs(int(np.argmax(cells)) - last_best) > EXIST_CONT_CELLS:
+                    continue
             best = int(np.argmax(cells))
+            last_i, last_best = i, best
             lo, hi = max(0, best - window), min(grid - 1, best + window)
             w = np.exp((cells[lo:hi + 1] - cells[best]).astype(np.float64))  # float32 difference, as Kotlin, then Double
             w_sum = 0.0

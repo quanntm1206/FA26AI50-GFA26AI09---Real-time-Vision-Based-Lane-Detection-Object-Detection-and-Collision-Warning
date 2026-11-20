@@ -556,6 +556,7 @@ class C1O1Variant(V2Variant):
 
 
 VARIANTS.update({"C1": C1Variant, "O1": O1Variant, "C1O1": C1O1Variant})
+VARIANTS.update({"A1": lambda: A1Variant(), "A2": lambda: A2Variant(), "A1A2": lambda: A1A2Variant()})
 
 
 class SD2Variant(V2Variant):
@@ -569,6 +570,30 @@ class SD3Variant(V2Variant):
     """SD3 = lane_smooth=v2 + lane_window=3 (argmax +- 3 cells)."""
 
     decode_window = 3
+
+
+class A1Variant(V2Variant):
+    """A1 (amendment 11) = lane_smooth=v2 + lane_exist_margin=tau: UfldV2Decoder also keeps rows with exist_on - exist_off > -tau that
+    continue a kept row (<= 2 rows below, argmax within 3 cells); simulate decodes the stored logits of every row again (infer --logits-all).
+    tau from --exist-margin (default 1.0)."""
+
+    exist_margin = 1.0
+
+    def set_exist_margin(self, tau: float) -> None:
+        self.exist_margin = float(tau)
+
+
+class A2Variant(V2Variant):
+    """A2 (amendment 11) = lane_smooth=v2 + lane_grow=1: LaneSmoother v2 with grow rate 1.0 (far end follows the model at once; hold 400 ms
+    and the instant shrink unchanged)."""
+
+    def __init__(self):
+        super().__init__()
+        self.smoother = LM.LaneSmootherMirror(grow_rate=1.0)
+
+
+class A1A2Variant(A2Variant, A1Variant):
+    """A1A2 = lane_exist_margin=tau + lane_grow=1."""
 
 
 class HSVariant(V2Variant):
@@ -985,7 +1010,8 @@ LOGITS_HALF = 3              # cells kept each side of the argmax: SD3 is the wi
 LOGITS_FAR = -1.0e30         # loc value of a cell that was not kept (never inside a window <= LOGITS_HALF)
 
 
-def compact_logits(outputs: dict, grid: int, lanes: int = N_LANES, rows: int = N_ROWS, half: int = LOGITS_HALF) -> dict:
+def compact_logits(outputs: dict, grid: int, lanes: int = N_LANES, rows: int = N_ROWS, half: int = LOGITS_HALF,
+                   all_rows: bool = False) -> dict:
     """The part of the student's logits UfldV2Decoder reads with a window <= half: per (lane, row) whether the row is present
     (exist[1] > exist[0]), its argmax cell (first maximum, as decode_ufldv2) and the loc values of the cells best - half .. best + half
     (LOGITS_FAR outside the grid; 0 for absent rows). Strings with 9 significant digits (float32 round trip), one line per result."""
@@ -995,11 +1021,18 @@ def compact_logits(outputs: dict, grid: int, lanes: int = N_LANES, rows: int = N
     idx = best[..., None] + np.arange(-half, half + 1)
     inside = (idx >= 0) & (idx < grid)
     vals = np.where(inside, np.take_along_axis(loc, np.clip(idx, 0, grid - 1), axis=2), np.float32(LOGITS_FAR))
-    vals = np.where(present[..., None], vals, np.float32(0.0)).astype(np.float32)
-    return {"grid": int(grid), "lanes": int(lanes), "rows": int(rows), "half": int(half),
-            "present": "".join("1" if p else "0" for p in present.reshape(-1)),
-            "best": " ".join(str(int(b)) for b in best.reshape(-1)),
-            "vals": " ".join(f"{float(v):.9g}" for v in vals.reshape(-1))}
+    if not all_rows:
+        vals = np.where(present[..., None], vals, np.float32(0.0))
+    vals = vals.astype(np.float32)
+    d = {"grid": int(grid), "lanes": int(lanes), "rows": int(rows), "half": int(half),
+         "present": "".join("1" if p else "0" for p in present.reshape(-1)),
+         "best": " ".join(str(int(b)) for b in best.reshape(-1)),
+         "vals": " ".join(f"{float(v):.9g}" for v in vals.reshape(-1))}
+    if all_rows:
+        # amendment 11 (A1, lane_exist_margin): loc cells of EVERY row + the exact exist logits, so rows the decoder dropped can be decoded
+        d["all_rows"] = True
+        d["exist"] = " ".join(f"{float(v):.9g}" for v in np.asarray(ex, dtype=np.float32).reshape(-1))
+    return d
 
 
 def expand_logits(win: dict) -> np.ndarray:
@@ -1010,13 +1043,17 @@ def expand_logits(win: dict) -> np.ndarray:
     best = np.asarray(win["best"].split(), dtype=np.int64).reshape(lanes, rows)
     vals = np.asarray(win["vals"].split(), dtype=np.float32).reshape(lanes, rows, 2 * half + 1)
     loc = np.full((lanes, rows, grid), LOGITS_FAR, dtype=np.float32)
-    for l, r in zip(*np.nonzero(present)):
+    all_rows = bool(win.get("all_rows"))
+    for l, r in zip(*np.nonzero(np.ones_like(present) if all_rows else present)):
         b = int(best[l, r])
         lo, hi = max(0, b - half), min(grid - 1, b + half)
         loc[l, r, lo:hi + 1] = vals[l, r, lo - (b - half):hi - (b - half) + 1]
-    ex = np.empty((lanes, rows, 2), dtype=np.float32)
-    ex[..., 0], ex[..., 1] = 5.0, -5.0
-    ex[present] = (-5.0, 5.0)
+    if "exist" in win:
+        ex = np.asarray(win["exist"].split(), dtype=np.float32).reshape(lanes, rows, 2)
+    else:
+        ex = np.empty((lanes, rows, 2), dtype=np.float32)
+        ex[..., 0], ex[..., 1] = 5.0, -5.0
+        ex[present] = (-5.0, 5.0)
     return np.concatenate([loc.reshape(-1), ex.reshape(-1)])
 
 
@@ -1030,15 +1067,19 @@ def item_logits(item: dict) -> np.ndarray | None:
     return None
 
 
-def decode_item(item: dict, window: int, img_w: int, img_h: int, crop_top_frac: float):
-    """Lanes in bitmap pixels of a raw json item decoded again with `window` (as infer_frame); None when the item holds no logits."""
+def decode_item(item: dict, window: int, img_w: int, img_h: int, crop_top_frac: float, exist_margin: float = 0.0):
+    """Lanes in bitmap pixels of a raw json item decoded again with `window` / `exist_margin` (as infer_frame); None when the item holds no
+    logits. exist_margin > 0 needs the logits of every row (infer --logits-all) or full logits_b64."""
     if "logits_win" in item and window > int(item["logits_win"]["half"]):
         raise SystemExit(f"window {window} needs more cells than the stored logits_win (half {item['logits_win']['half']})")
+    if exist_margin > 0 and "logits_win" in item and not item["logits_win"].get("all_rows"):
+        raise SystemExit("exist_margin needs the logits of every row: run infer --logits-all")
     flat = item_logits(item)
     if flat is None:
         return None
     top, ch = app_crop(int(img_w), int(img_h), crop_top_frac)
-    lanes = LM.decode_ufldv2({"logits": flat}, infer_grid({"logits": flat}), lanes=N_LANES, rows=N_ROWS, window=window)
+    lanes = LM.decode_ufldv2({"logits": flat}, infer_grid({"logits": flat}), lanes=N_LANES, rows=N_ROWS, window=window,
+                             exist_margin=exist_margin)
     return LM.map_to_bitmap(lanes, 0, top, int(img_w), ch)
 
 
@@ -1069,7 +1110,8 @@ def cmd_infer(a) -> dict:
     sha = _sha256(Path(a.onnx))
     params = {"run": str(run), "clip": str(a.clip), "onnx": str(a.onnx), "onnx_sha256": sha, "crop_top_frac": ctf,
               "input": f"{IN_W}x{IN_H} BGR/255 NCHW, cv2 INTER_LINEAR crop from crop.top + round(270 ch / 590)", "runtime": f"onnxruntime {ort.__version__} CPU",
-              "logits_run": bool(a.logits_run), "logits_half": LOGITS_HALF if a.logits_run else None}
+              "logits_run": bool(a.logits_run or a.logits_all), "logits_half": LOGITS_HALF if (a.logits_run or a.logits_all) else None,
+              "logits_all_rows": bool(a.logits_all)}
     done: dict = {}
     if out.exists():
         old = json.loads(out.read_text(encoding="utf-8"))
@@ -1099,7 +1141,8 @@ def cmd_infer(a) -> dict:
     try:
         for n, it in enumerate(items, 1):
             key = str(it["video_ms"])
-            if key not in done or (a.logits_run and "logits_win" not in done[key]):
+            need_all = a.logits_all and not done.get(key, {}).get("logits_win", {}).get("all_rows")
+            if key not in done or (a.logits_run and "logits_win" not in done[key]) or need_all:
                 cap.set(cv2.CAP_PROP_POS_MSEC, float(it["video_ms"]))
                 ok, frame = cap.read()
                 if not ok:
@@ -1107,8 +1150,8 @@ def cmd_infer(a) -> dict:
                 img = cv2.resize(frame, (it["img_w"], it["img_h"]), interpolation=cv2.INTER_LINEAR)
                 lanes, outputs, g = infer_frame_ex(run_model, img, ctf, in_w, in_h)
                 done[key] = {"img_w": it["img_w"], "img_h": it["img_h"], "lanes": encode_raw(lanes)}
-                if a.logits_run:
-                    done[key]["logits_win"] = compact_logits(outputs, g)
+                if a.logits_run or a.logits_all:
+                    done[key]["logits_win"] = compact_logits(outputs, g, all_rows=a.logits_all)
                 new += 1
             if n % PROGRESS_EVERY == 0:
                 print(f"[infer] {n}/{len(items)} frames, {new} new, {time.time() - t0:.0f}s", file=sys.stderr, flush=True)
@@ -1124,7 +1167,8 @@ def cmd_infer(a) -> dict:
 
 def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_top_frac: float | None = None,
              window_min=(J3_FROM_MIN, J3_TO_MIN), allow_missing: bool = False, tracks_path: Path | None = None,
-             vp_params: dict | None = None, vl_cal: dict | None = None, ld_params: dict | None = None) -> dict:
+             vp_params: dict | None = None, vl_cal: dict | None = None, ld_params: dict | None = None,
+             exist_margin: float | None = None) -> dict:
     if variant not in VARIANTS:
         raise SystemExit(f"unknown variant {variant!r}; known: {sorted(VARIANTS)}")
     raw = json.loads(Path(raw_path).read_text(encoding="utf-8"))
@@ -1154,8 +1198,13 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
         if not hasattr(var, "set_calibration"):
             raise SystemExit(f"--vl-cal only applies to the VP and VL variants, not {variant}")
         var.set_calibration(vl_cal)
+    if exist_margin is not None:
+        if not hasattr(var, "set_exist_margin"):
+            raise SystemExit(f"--exist-margin only applies to the A1 / A1A2 variants, not {variant}")
+        var.set_exist_margin(exist_margin)
     hud_decision = getattr(var, "decision_source", "last") == "hud"
     dwin = int(getattr(var, "decode_window", 1))
+    emargin = float(getattr(var, "exist_margin", 0.0))
     sd = {"with_logits": 0, "without_logits": 0}
     tracks_file = Path(tracks_path) if tracks_path else Path(run_dir) / "tracks.csv"
     tracks = read_tracks(tracks_file)
@@ -1204,9 +1253,9 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
             w, h = r["img_w"], r["img_h"]
             top, ch = app_crop(w, h, ctf)
             raw_lanes = None
-            if dwin != 1:
-                # SD: decode the stored logits again with the wider window; an item without logits keeps its decoded (window 1) points
-                raw_lanes = decode_item(raw_items[key], dwin, w, h, ctf)
+            if dwin != 1 or emargin > 0:
+                # SD / A1: decode the stored logits again (wider window / exist margin); an item without logits keeps its decoded points
+                raw_lanes = decode_item(raw_items[key], dwin, w, h, ctf, emargin)
                 sd["with_logits" if raw_lanes is not None else "without_logits"] += 1
             if raw_lanes is None:
                 raw_lanes = _lanes_to_lists(parse_lanes(raw_items[key]["lanes"]))
@@ -1223,7 +1272,8 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
     params = {"variant": variant, "raw": str(raw_path), "run": str(run_dir), "crop_top_frac": ctf, "y_ref_frac": Y_REF_FRAC,
               "j3_window_min": list(window_min), "jump_px": JUMP_PX, "j1_width": J1_WIDTH,
               "decision_source": "hud" if hud_decision else "last",
-              "decode_window": dwin, "hud_smooth": bool(getattr(var, "hud_smooth", False)),
+              "decode_window": dwin, "exist_margin": emargin, "hud_smooth": bool(getattr(var, "hud_smooth", False)),
+              "grow_rate": float(getattr(getattr(var, "smoother", None), "grow_rate", float("nan"))),
               "row_filter": bool(getattr(var, "row_filter", False)), "row_filter_grid": LM.ROWFILTER_GRID,
               "occlusion": bool(getattr(var, "occlusion", False)),
               "vp_filter": bool(getattr(var, "vp_filter", False)),
@@ -1262,7 +1312,7 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
         metrics["vp"]["lead_frames"] = len(leads.times) if leads is not None else None
     if hasattr(var, "vl_summary"):
         metrics["vl"] = var.vl_summary()
-    if dwin != 1:
+    if dwin != 1 or emargin > 0:
         n_with, n_without = sd["with_logits"], sd["without_logits"]
         replayable = n_with > 0 and n_without == 0
         if replayable:
@@ -1340,6 +1390,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True, help="raw lanes json")
     p.add_argument("--crop-top-frac", type=float, default=None, help="default: run.json / headless.json value, else 0.17")
     p.add_argument("--limit", type=int, default=0, help="smoke: first N lane results only")
+    p.add_argument("--logits-all", action="store_true",
+                   help="amendment 11 A1: store the loc cells (argmax +- 3) of EVERY row and the exact exist logits (lane_exist_margin replay)")
     p.add_argument("--logits-run", action="store_true",
                    help="also store the logits (argmax +- 3 cells of the present rows, items[*].logits_win) of every lane result, so SD2 / SD3 "
                         "can be replayed; results already in --out without them are computed again")
@@ -1360,6 +1412,8 @@ def build_parser() -> argparse.ArgumentParser:
                         "file): fixed VP + calibrated corridor, scaled to the image size; default: VP estimate + car-width geometry")
     p.add_argument("--ld-params", default=None, metavar="TAU,TOLR",
                    help="LD variant (amendment 8 B): EMA time constant ms, max lane RMS px or 'none' (default 100,none)")
+    p.add_argument("--exist-margin", type=float, default=None, metavar="TAU",
+                   help="A1 / A1A2 variants (amendment 11): lane_exist_margin tau (default 1.0); needs a raw json from infer --logits-all")
     p = sub.add_parser("compare-phone", help="J1 / J2 / J3 of the phone lanes.csv vs the simulation")
     p.add_argument("--sim", required=True, help="simulate output dir")
     p.add_argument("--run", required=True)
@@ -1375,7 +1429,8 @@ def main(argv=None) -> int:
     elif a.cmd == "simulate":
         s = simulate(Path(a.raw), Path(a.run), a.variant, Path(a.out), a.crop_top_frac, (a.j3_from_min, a.j3_to_min), a.allow_missing,
                      Path(a.tracks) if a.tracks else None, parse_vp_params(a.vp_params) if a.vp_params else None,
-                     parse_vl_cal(a.vl_cal) if a.vl_cal else None, parse_ld_params(a.ld_params) if a.ld_params else None)
+                     parse_vl_cal(a.vl_cal) if a.vl_cal else None, parse_ld_params(a.ld_params) if a.ld_params else None,
+                     a.exist_margin)
     else:
         s = compare_phone(Path(a.sim), Path(a.run), a.tol, Path(a.out) if a.out else None)
     print(json.dumps(s))

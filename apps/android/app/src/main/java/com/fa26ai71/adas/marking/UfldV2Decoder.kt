@@ -22,7 +22,24 @@ object UfldV2Decoder {
     @Volatile
     var defaultWindow: Int = 1
 
+    /**
+     * Exist margin of a [decode] call that does not pass one (amendment 11 A1, `lane_exist_margin`; AdasPipeline.setLaneExistMargin).
+     * 0 = bit-identical to the decoder before A1.
+     */
+    @Volatile
+    var defaultExistMargin: Double = 0.0
+
+    /** A1: a margin row needs a kept row at most this many rows below it whose argmax cell is within [CONT_CELLS] cells. */
+    const val CONT_ROWS = 2
+    const val CONT_CELLS = 3
+
     fun rowY(i: Int, rows: Int): Double = (1.0 - i.toDouble() / (rows - 1)) * (ORI_H - CUT) + CUT
+
+    private fun argmax(logits: FloatArray, base: Int, grid: Int): Int {
+        var best = 0
+        for (k in 1 until grid) if (logits[base + k] > logits[base + best]) best = k
+        return best
+    }
 
     fun decode(
         logits: FloatArray,
@@ -31,6 +48,7 @@ object UfldV2Decoder {
         grid: Int = 100,
         minPoints: Int = 2,
         window: Int = defaultWindow,
+        existMargin: Double = defaultExistMargin,
     ): List<List<Pair<Double, Double>>> {
         require(window >= 1) { "window $window" }
         val locN = lanes * rows * grid
@@ -38,12 +56,20 @@ object UfldV2Decoder {
         val out = ArrayList<List<Pair<Double, Double>>>(lanes)
         for (l in 0 until lanes) {
             val pts = ArrayList<Pair<Double, Double>>()
+            var lastI = -1
+            var lastBest = -1
             for (i in 0 until rows) {
                 val e = locN + (l * rows + i) * 2
-                if (logits[e + 1] <= logits[e]) continue
                 val base = (l * rows + i) * grid
-                var best = 0
-                for (k in 1 until grid) if (logits[base + k] > logits[base + best]) best = k
+                if (logits[e + 1] <= logits[e]) {
+                    // A1: a row just under the exist decision is kept when it continues the lane below it (rows walked bottom -> top)
+                    if (existMargin <= 0.0 || !(logits[e + 1].toDouble() - logits[e].toDouble() > -existMargin) || lastI < 0 ||
+                        i - lastI > CONT_ROWS) continue
+                    if (kotlin.math.abs(argmax(logits, base, grid) - lastBest) > CONT_CELLS) continue
+                }
+                val best = argmax(logits, base, grid)
+                lastI = i
+                lastBest = best
                 val lo = maxOf(0, best - window)
                 val hi = minOf(grid - 1, best + window)
                 val m = logits[base + best]
