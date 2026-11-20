@@ -848,5 +848,49 @@
    "outcome": "pass -> A/B video (S7 | N | CLRNet) for the owner, default changes only after the owner approves; fail -> S7 stays the candidate default"
   },
   "never_relaxed": true
+ },
+ "amendment_12": {
+  "date_utc": "2026-11-21",
+  "status": "registered before any amendment 12 result; owner order 2026-11-21 (\"duyệt làm 1 2 3\": hardware, lead closing speed, lane distillation incl. training)",
+  "base": "S7 (amendment 10): F15 queue base + {range v2m, ttc ekf_h, ttc_gate on40, lane_every 3}; app defaults unchanged until the owner approves an A/B video",
+  "observed_before": [
+   "A73 runs Android 16 (ro.build.version.sdk 36, adb getprop 2026-11-21): PowerManager.getThermalHeadroomThresholds (API 35) is available",
+   "C20_S7 (amendment 10): thermal NONE 268 s / LIGHT 928 s, never MODERATE, headroom max 0.897, mean power_mw 3132; C20_S0: MODERATE 825 s, headroom max 0.973, mean power 2490 mW (throttled)",
+   "QnnLaneRuntime opens the HTP session with htp_performance_mode=burst (QNN_OPTIONS)",
+   "the deployed lane student (stage2 distill 0.25 on CULane, seed 43 ep20) is already distilled from CLRNet-R18 on CULane; its ep20 checkpoint is no longer on disk, the exported fp32 ONNX (D:/FA26AI71_lane_student/export/ufldv2s800_student.onnx, BN folded) is"
+  ],
+  "H_hardware": {
+   "H1": "htp_perf extra (QNN EP htp_performance_mode of the HTP lane session): burst (= now, bit-identical) | sustained_high_performance | high_performance | balanced",
+   "H1_screening": "10-minute runs (-DurationP 600) of S7 with each of the 4 values, fixed order burst, sustained_high_performance, high_performance, balanced, queue cool-down before each; metrics on minutes 2-10: mean power_mw (thermal.csv), frame / object / lane Hz, lane_infer_ms p50, battery max. Choice: the lowest mean power among the non-burst values with frame, object and lane Hz >= 0.95 x burst; none -> H1 dropped",
+   "H1_phone": "20-minute runs (-DurationP 1200), order ABBA (S7, N, N, S7), queue cool-down before each run (thermal 0, SKIN <= 34 C), battery >= 70 % at the start, battery only; scored as amendment 10 step 2 (pc_match_score 316-898 s with labels_a11.json, score_g3_frame G3/G4 vs CLRNet-R18, thermal.csv); a pair = (A1, B1) and (B2, A2); N passes when, on the mean of the two pairs, every amendment 10 condition holds against S7 (battery max <= 40 C; real >= S7 and labelled false <= S7; TTC MAE <= S7 + 0.10 and lead_agree >= S7 - 0.02; R x P >= S7 - 0.01; G4 <= S7 and G3 >= S7 - 0.02) AND the candidate's own target below holds; H1 target: mean power_mw over minutes 5-20 <= 0.95 x S7 and frame / lane Hz >= 0.97 / 0.95 x S7",
+   "H2": "NOT registered for a phone run: on C20_S7 the phone never left LIGHT in 20 minutes (headroom max 0.897), so a headroom controller has nothing to act on in this test; it needs a long / hot scenario (owner decision), reported as deferred"
+  },
+  "C_lead_closing": {
+   "C1": "ttc_gate=on40e: on40 plus, when the fused ego speed v (GPS Kalman / replay GPS) is known and >= 3 m/s, a TTC is dropped when range / ttc > v + 3.0 m/s (a same-direction lead cannot close faster than the ego speed; 3.0 m/s = margin for GPS and range-rate noise, fixed a priori, no tuning); applied wherever on40 applies (TtcGate.limitClosing and stageGate)",
+   "C2": "probabilistic / yaw-rate corridor NOT registered: at 325 s the oncoming truck is inside the drawn ego polygon on a left curve; a corridor that widens with distance or bends with the yaw rate toward the same side does not remove it",
+   "C1_offline": "replay on C20_S7 and C20_S0 tracks.csv (lead rows): level set to 0 on frames whose lead ttc_s implies range / ttc > v + 3 (v = metrics.csv speed_mps of the frame); onsets = rising edges of lead level >= 1. Valid only if the same replay without C1 reproduces the events.csv warning onsets of 316-898 s (each within +-0.5 s, same count); invalid -> C1 goes to the phone ABBA only if the C20_S7 offline count of labelled false onsets it removes is >= 1",
+   "C1_gates": [
+    "labelled false onsets <= base on every run and C20 total <= base total - 1",
+    "no labelled real onset lost (559.5-562.0 s)",
+    "TTC MAE vs PC <= base + 0.10 (lead selection is unchanged by C1)"
+   ],
+   "C1_phone": "20-minute runs (-DurationP 1200), order ABBA (S7, N, N, S7), queue cool-down before each run (thermal 0, SKIN <= 34 C), battery >= 70 % at the start, battery only; scored as amendment 10 step 2 (pc_match_score 316-898 s with labels_a11.json, score_g3_frame G3/G4 vs CLRNet-R18, thermal.csv); a pair = (A1, B1) and (B2, A2); N passes when, on the mean of the two pairs, every amendment 10 condition holds against S7 (battery max <= 40 C; real >= S7 and labelled false <= S7; TTC MAE <= S7 + 0.10 and lead_agree >= S7 - 0.02; R x P >= S7 - 0.01; G4 <= S7 and G3 >= S7 - 0.02) AND the candidate's own target below holds; C1 target: labelled false onsets (sum of both N runs) <= sum of both S7 runs - 1 and real 560 s kept in both N runs"
+  },
+  "D_lane_distill": {
+   "D1": "in-domain distillation: fine-tune the deployed student on A73 frames labelled by CLRNet-R18 (same app crop, crop_top_frac 0.17, the 800x320 input that both models share)",
+   "init": "weights recovered from the exported fp32 ONNX (BN folded into the conv; BN set to identity: gamma 1, beta = folded bias, mean 0, var 1 - eps); required parity max |logit(torch) - logit(onnx)| <= 1e-3 on 8 random inputs, else D1 stops",
+   "data": "A73 drive 2026-10-04, eval_split.csv split == pool only (eval / embargo / quarantine never used), sessions != 20261004_130656 (the clip of every phone run) and != VID_*; session 20261004_132657 held out as A73-val (reported, not used for selection); pseudo-labels: CLRNet-R18 lanes in CULane 1640x590 coordinates of the crop, slots by x at the bottom row vs the image centre (ego-left = nearest lane left of 820, ego-right = nearest right, outer lanes next) -> loc + exist targets of the 72 rows; plus per epoch an equal-size random CULane train subset with GT labels and the stage-2 teacher distill 0.25",
+   "training": "seed 17, AdamW lr 1e-4 cosine to 0, batch 32, 8 epochs, BN statistics frozen (eval mode), stage-2 augmentation; the final epoch is the candidate (no epoch selection on any A73 or CULane number)",
+   "D1_gates": [
+    "CULane VAL full F1 (official eval_subset) >= 0.768571 - 0.01 = 0.758571 (shipped student 0.768571)",
+    "QDQ u16 export with scripts/phone/export_student_qdq.py (same calibration recipe as the shipped file)",
+    "clip 130656 offline (lane_replay infer + simulate v2, QDQ model on PC ORT), minutes 5.27-15 vs the shipped student, same rules as amendment 11 step 1: G3 >= v2 - 0.02, G4 <= v2, NL <= v2, J3 <= 1.10 x v2, ego-pair top row p50 >= 40 px closer to CLRNet",
+    "phone: lane_backend == htp (G5)"
+   ],
+   "D1_phone": "20-minute runs (-DurationP 1200), order ABBA (S7, N, N, S7), queue cool-down before each run (thermal 0, SKIN <= 34 C), battery >= 70 % at the start, battery only; scored as amendment 10 step 2 (pc_match_score 316-898 s with labels_a11.json, score_g3_frame G3/G4 vs CLRNet-R18, thermal.csv); a pair = (A1, B1) and (B2, A2); N passes when, on the mean of the two pairs, every amendment 10 condition holds against S7 (battery max <= 40 C; real >= S7 and labelled false <= S7; TTC MAE <= S7 + 0.10 and lead_agree >= S7 - 0.02; R x P >= S7 - 0.01; G4 <= S7 and G3 >= S7 - 0.02) AND the candidate's own target below holds; D1 target: G4 <= S7 and ego-pair top row p50 gap to CLRNet >= 40 px smaller than S7 on both N runs",
+   "limitation": "pseudo-labels come from the same trip, camera and day as the evaluation clip (other sessions); offline gains are in-domain and may be optimistic for other roads; CLRNet-R18 is both the teacher and the G3/G4 reference"
+  },
+  "order": "phone: H1 screening, then H1 ABBA (if chosen), then C1 / D1 ABBA as each passes offline; one change per comparison; battery < 70 % -> wait for the owner to charge",
+  "labels": "labels_a11.json unchanged (426.3-426.8 doubtful)"
  }
 }
