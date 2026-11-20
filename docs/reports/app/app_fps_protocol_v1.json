@@ -796,5 +796,57 @@
    "outcome": "single-run confirmation: if C passes all, an A/B video (S0 | C) is made for the owner; the default changes only after the owner approves the video. Otherwise S0 (current F23 adaptive stack) stays."
   },
   "never_relaxed": true
+ },
+ "amendment_11": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any amendment 11 result; owner request 2026-11-20 21:30 (lead closer to the PC, fewer false warnings, better real-scene warning, lanes as close to CLRNet-R18 as possible). Observed before (read-only): on C20_S7 the lane top row p50 is y 641 of 1080 (p10 573, p90 704) while the student input reaches y ~499 and CLRNet-R18 draws lanes up to ~500; UfldV2Decoder keeps a row only when exist_on > exist_off (no threshold), LaneSmoother v2 grows the far end 30 % per result; amendment 7 P1 / H1 / P1b replays change no onset on C20_S0 / C20_S7 (the oncoming truck is chosen at > 40 m, then held by LeadHold).",
+  "base": "S7 = F15 queue base + {range v2m, ttc ekf_h, ttc_gate on40, lane_every 3} (amendment 10)",
+  "labels": "D:/FA26AI71_d4/out/amend11/labels_a11.json: real 559.5-562.0 s; false 316-330, 370.5-371.7, 405-405.5, 426.9-427.6, 873.5-875.5 s; 426.3-426.8 s doubtful (owner 2026-11-20: the PC D1 + EKF-h TTC there is 4-28 s, not a TTC < 2.7 s scene; not counted as real or false). Earlier amendments keep their labels and gates.",
+  "candidates": {
+   "A1": "lane_exist_margin=tau (UfldV2Decoder; 0 = bit-identical): rows with exist_on > exist_off are kept as now; a row with exist_on - exist_off > -tau is also kept when the nearest kept row below it is <= 2 rows away and its argmax cell is within 3 cells of that row's argmax cell (rows walked bottom -> top). tau grid {0.5, 1, 2, 3}.",
+   "A2": "lane_grow=1: LaneSmoother v2 growRate 1.0 (far end follows the model at once; hold 400 ms and shrink unchanged).",
+   "A1A2": "both (tau = the A1 choice).",
+   "L1": "decision lanes from the selected lane candidate (lead selection unchanged otherwise).",
+   "L2": "lead_hold_recheck=on (LeadSelector): a held lead with range <= 40 m whose box bottom-centre is outside the ego polygon (decision lanes, with the amendment 7 P1 straight extension to the VP above the lane top) is dropped and the selection runs again on that frame."
+  },
+  "step1_lane_offline": {
+   "data": "lane_replay.py infer on run C20_S7_F16_r1 (all lane results) with the logits of every row (exist logits of all rows + loc argmax +- 3 of all rows), then simulate per variant; CLRNet-R18 reference = score_g3_frame.py ref cache",
+   "tune": "minutes 0-5 only: tau = the largest of the grid with G3 >= v2 - 0.02 and G4 <= v2 on minutes 0-5 (none -> A1 dropped); A1A2 uses that tau",
+   "test_window": "minutes 5.27-15",
+   "gates_vs_v2_same_window": [
+    "G3 >= v2 - 0.02",
+    "G4 <= v2",
+    "NL <= v2",
+    "J3 (HUD) <= 1.10 x v2",
+    "ego-pair top row p50 at least 40 px closer to the CLRNet ego-pair top row p50 (image rows of 1080)"
+   ],
+   "selection": "among passing variants the one with the smallest |top row p50 - CLRNet|; ties -> fewer changes"
+  },
+  "step2_lead_offline": {
+   "data": "lead_ext_replay.py (with --lanes-from the step-1 simulated decision lanes for L1) on C20_S0_F16_r1, C20_S7_F16_r1 and the amendment 6c / 6d2 runs with base parity >= 0.99; window 316-898 s (C20) / minutes 5-15 (6c / 6d2); KITTI a6c group B via kitti_replay_score.py",
+   "gates": [
+    "labelled false onsets: <= base on every run and total over the C20 runs <= base total - 1",
+    "no labelled real onset lost (560 s)",
+    "lead_agree vs PC (pc_match_score.py) >= base - 0.01 on C20 runs",
+    "B2 lead switches / min <= 1.10 x base",
+    "KITTI FCW F1 >= 0.64 and false warnings <= 1.55 / min + 0.3"
+   ],
+   "selection": "the passing combination with the fewest labelled false onsets; ties -> fewer changes; L1 alone is evaluated only if step 1 selected a lane variant"
+  },
+  "step3_phone": {
+   "condition": "only if step 1 or step 2 selects a candidate (owner: run on the phone without asking when the offline gates pass)",
+   "design": "20-minute runs (-DurationP 1200), order ABBA (S7, N, N, S7) with the queue cool-down before each run, battery >= 70 % at the start, battery only; N = S7 + the selected candidates",
+   "metrics": "as amendment 10 step 2 (pc_match_score 316-898 s with labels_a11.json, score_g3_frame 5.27-15 min) plus the ego-pair top row p50",
+   "N_better_than_S7_if_all": [
+    "battery max <= 40 C on every run",
+    "labelled real onsets: N kept on both runs",
+    "labelled false onsets summed over the two N runs <= the two S7 runs - 1",
+    "lead TTC MAE mean(N) <= mean(S7) + 0.10 s and lead_agree mean(N) >= mean(S7) - 0.02",
+    "object R x P mean(N) >= mean(S7) - 0.01",
+    "G4 mean(N) <= mean(S7), G3 mean(N) >= mean(S7) - 0.02"
+   ],
+   "outcome": "pass -> A/B video (S7 | N | CLRNet) for the owner, default changes only after the owner approves; fail -> S7 stays the candidate default"
+  },
+  "never_relaxed": true
  }
 }
