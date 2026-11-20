@@ -372,7 +372,7 @@ Gate so với v2 cùng cửa sổ:
 | D1 QDQ | 0.8597 ✗ (cần ≥ 0.8727) | 7.16 ✓ | 0.0083 ✓ | 3.20 ✓ | 583.1 | **5.3** ✓ |
 | D1 fp32 (chẩn đoán) | 0.8584 | 7.16 | 0.0083 | 3.20 | 583.1 | 5.3 |
 
-- **D1 FAIL** vì trượt G3.
+- **D1: FAIL theo gate amendment 12 (G3), PASS_conditional theo amendment 12c** (luật owner 2026-11-21: chỉ trượt 1 gate và kém ≤ 5% tương đối; G3 0.8597 ≥ 0.95 × 0.8927 = 0.8481). Điều kiện: trên phone ABBA, G3 cũng phải ≥ 0.95 × arm A và mọi điều kiện khác phải đạt; đổi default cần bạn duyệt video.
 - Lane dài gần bằng CLRNet (lệch đầu xa 52.7 → 5.3 px). NL giảm 4 lần, OV 0.061 → 0.028, JA p90 2.98 → 1.99 px.
 - G3 giảm không do lượng tử hoá (fp32 cũng 0.858).
 - Frame mất khớp tập trung ở 570–630 s, bên trái (207 mất, 125 được). Cảnh này xe đứng chờ đèn đỏ ở ngã tư, lane gần bị xe phía trước che: D1 gần như không vẽ lane, bản ship và CLRNet vẫn vẽ.
