@@ -751,5 +751,50 @@
   },
   "ranking": "among combinations with battery max <= 40 C: (1) both real scenes warned and no labelled false onset, (2) higher lead TTC agreement (lower TTC MAE, higher lead_agree), (3) higher object recall x precision, (4) higher G3 / lower G4. Report all numbers; the best one needs a registered 20-minute confirmation + A/B video before any default change.",
   "never_relaxed": true
+ },
+ "amendment_10": {
+  "date_utc": "2026-11-20",
+  "status": "registered after the amendment 9 screening result (S0 ranked 1; fixed detector schedules lost the real 560 s onset) and before any amendment 10 run; owner request 2026-11-20: run S7 + the S4 / S6 left by StopAt, then a 20-minute confirmation. Phone charged to >= 70 % before the runs; every measured run on battery only.",
+  "app_change": "none (same APK as amendment 9)",
+  "step1_screening": {
+   "combinations": {
+    "S7": {
+     "range": "v2m",
+     "ttc": "ekf_h",
+     "ttc_gate": "on40",
+     "lane_every": "3"
+    },
+    "S4": {
+     "range": "v2m",
+     "ttc": "ekf_h",
+     "ttc_gate": "on40",
+     "fps_cap": "12",
+     "det_schedule": "fixed",
+     "det_every": "1",
+     "lane_every": "5"
+    },
+    "S6": {
+     "range": "v2m",
+     "ttc": "ekf_h",
+     "ttc_gate": "on40",
+     "lane_every_max": "5"
+    }
+   },
+   "order": "S7, S4, S6; one 10-minute run each (-DurationP 600), same queue / cooldown / clip / metrics / labels / ranking as amendment 9; the amendment 9 S0 / S1 / S2 / S3 / S5 runs stay in the pool unchanged",
+   "S7_rationale": "keep the adaptive detector schedule of S0 (detector ~7.6 Hz, needed for the TTC onset) and give the lane head a fixed every-3rd-frame rate (S2 / S3 lane ~3.2-3.5 Hz had G4 1-3 px lower than S0)"
+  },
+  "step2_confirmation": {
+   "pair": "S0 vs C, C = the best-ranked non-S0 combination of the amendment 9 + 10 pool under the amendment 9 ranking rule (if several tie, the lower G4); one 20-minute run each (-DurationP 1200, clip_20min), order S0 then C, queue cooldown",
+   "window": "clip 316-898 s (PC reference coverage); onsets in 600-898 s are labelled real / false from the clip frames per object before the C-vs-S0 comparison is computed, the same label applies to both runs",
+   "C_better_than_S0_if_all": [
+    "battery max <= 40 C",
+    "labelled real onsets kept by C >= S0 and labelled false onsets of C <= S0",
+    "lead TTC MAE of C <= S0 + 0.10 s and lead_agree of C >= S0 - 0.02",
+    "object recall x precision of C >= S0 - 0.01",
+    "G4 of C <= S0 (lane results in 5.27-15 min vs CLRNet-R18) and G3 of C >= S0 - 0.02"
+   ],
+   "outcome": "single-run confirmation: if C passes all, an A/B video (S0 | C) is made for the owner; the default changes only after the owner approves the video. Otherwise S0 (current F23 adaptive stack) stays."
+  },
+  "never_relaxed": true
  }
 }
