@@ -58,10 +58,10 @@ Module của Khang (`Distance_TTC_v2`) có 2 họ phương pháp. Chọn bằng 
 |---|---|---|---|
 | `range.method` | `v2m` (mặc định) | V2-M `Z = f·H/h` (+ FUc nếu bật `fusion_gp`) — như các nhánh trước | khoá luận Ch. V, VII |
 | | `math` | **D5**: D4 (cue chiều cao V2-M + cue tiếp đất tự hiệu chỉnh theo camera + xử lý box cắt mép, gộp log theo 1/σ²) rồi Kalman ln Z theo track | v12: D2/D4/D5 "không kém" trên nuScenes |
-| | `model` | **L2-int8**: head dư bất biến camera (MobileNetV4-S crop + hình học chuẩn hoá theo f/horizon) trên nền D4, ONNX int8 3.5 MB | v12: nhãn **accuracy**, nuScenes AbsRel 0.1058 (box YOLO, mặt gần) |
+| | `model` | **L2-int8**: head dư bất biến camera (MobileNetV4-S crop + hình học chuẩn hoá theo f/horizon) trên nền D4, ONNX int8 3.5 MB | nhãn **accuracy** trên 2 tập ngoài: nuScenes AbsRel 0.1058, Argoverse 2 0.1097 (box YOLO, mặt gần; D0 gốc 0.1389 / 0.1271) |
 | `ttc.method` | `filter` (mặc định) | `ttc.filter` (`ekf_h`) như trước | v8 |
 | | `math` | **T3**: EKF-h + cue scale từ điểm KLT trong box (OpenCV) | v12: nhãn **accuracy**, nuScenes MiD 57.4 |
-| | `model` | **T-M**: EKF-h + cue log τ từ model **OX-S** (so khớp đa scale 2 crop, ONNX int8) | v13: `Distance_TTC_v2/results/v13/tables.md` |
+| | `model` | **T-M**: EKF-h + cue log τ từ model **OX-S** (so khớp đa scale 2 crop, ONNX int8 0.19 MB, 1.27 ms/cặp CPU 1 luồng) | v13 Argoverse 2: T-M − T2 = −2.3 [−4.3; −0.8] (accuracy) nhưng MiD 70.5 vs T3 59.3 → **T3 (`math`) vẫn tốt hơn** (`Distance_TTC_v2/results/v13/tables.md`) |
 
 - Mọi tham số / model nằm trong bundle `{dtt_repo}/results/v13_deploy/deploy.json` (`v13.deploy_json`), có SHA256 từng file.
 - Mức cảnh báo của T3/T-M dùng cùng cổng (`min_closing_mps`, `max_ttc_s`) và hysteresis như `ekf_h`.
