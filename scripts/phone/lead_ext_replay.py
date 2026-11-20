@@ -7,7 +7,8 @@ image-space release only). Modes:
   p1    lead_ext=on: a candidate with range <= 40 m above the top point of a boundary is tested against the straight line from that top
         point to the VP (bottom row at or above vp_y = outside); VP = (W/2, y_horizon*H);
   h1    horizon=vp: the horizon row of the frame-fraction corridor = the VP of the lane result (lanes.csv vp_x / vp_y), else y_horizon;
-  p1h1  both (P1 extends toward the lanes.csv VP).
+  p1h1  both (P1 extends toward the lanes.csv VP);
+  p1b   amendment_7b: P1 + LeadHold uses the P1 extension for a held track <= 40 m + lanes with < 5 points ignored for the ego pair.
 Warnings: the lead's stage level (tracks.csv `level` of the lead track's row) with the amendment 6d on40 rule (range > 40 m or
 range / ttc > 25 m/s -> 0); onsets = 0 -> >= 1 rises of the lead level. Parity: in base mode the replayed lead must equal the logged
 is_lead on >= 99 % of the frames (amendment_7 evaluation), else the run is reported invalid.
@@ -34,7 +35,8 @@ GATE_CLOSING_MPS = 25.0
 HOLD_S = 2.0
 RANGE_JUMP = 0.3
 WIDEN = 0.5
-MODES = ("base", "p1", "h1", "p1h1")
+MODES = ("base", "p1", "h1", "p1h1", "p1b")
+P1B_MIN_LANE_POINTS = 5
 
 
 def interp_x(pts, y):
@@ -64,10 +66,11 @@ def interp_x_ext(pts, y, vp):
     return xt + (vx - xt) * (yt - y) / (yt - vy)
 
 
-def ego_lane(lanes, w, h):
-    """LeadSelector.egoLaneFromUfld."""
+def ego_lane(lanes, w, h, min_points=2):
+    """LeadSelector.egoLaneFromUfld (P1b: lanes with fewer than [min_points] points are ignored)."""
     if not lanes:
         return None
+    lanes = [ln for ln in lanes if len(ln) >= min_points]
     by = h * 0.9
     cands = []
     for ln in lanes:
@@ -104,7 +107,7 @@ def select(tracks, ego, w, h, mode, vp_lane):
         if ego is None or len(ego[0]) < 2 or len(ego[1]) < 2:
             return False
         x, y = bottom(t)
-        if mode in ("p1", "p1h1") and t["range"] <= P1_MAX_RANGE_M:
+        if mode in ("p1", "p1h1", "p1b") and t["range"] <= P1_MAX_RANGE_M:
             xl, xr = interp_x_ext(ego[0], y, vp), interp_x_ext(ego[1], y, vp)
         else:
             xl, xr = interp_x(ego[0], y), interp_x(ego[1], y)
@@ -124,7 +127,8 @@ def select(tracks, ego, w, h, mode, vp_lane):
 class LeadHold:
     """LeadHold.kt, phone path (no relation / metre lateral)."""
 
-    def __init__(self):
+    def __init__(self, ext_vp=None):
+        self.ext_vp = ext_vp  # P1b: (W/2, y_horizon*H) -> the P1 extension for held tracks <= 40 m
         self.reset()
 
     def reset(self):
@@ -140,7 +144,7 @@ class LeadHold:
         if held is None or (t_ns - self.t) / 1e9 > HOLD_S:
             self.reset()
             return None
-        if ego is not None and not self._inside_widened(held, ego):
+        if ego is not None and not self._inside_widened(held, ego, self.ext_vp):
             self.reset()
             return None
         if held["range"] is not None and self.rng and abs(held["range"] - self.rng) / abs(self.rng) > RANGE_JUMP:
@@ -151,11 +155,14 @@ class LeadHold:
         return held
 
     @staticmethod
-    def _inside_widened(t, ego):
+    def _inside_widened(t, ego, ext_vp=None):
         if len(ego[0]) < 2 or len(ego[1]) < 2:
             return False
         x, y = bottom(t)
-        xl, xr = interp_x(ego[0], y), interp_x(ego[1], y)
+        if ext_vp is not None and t["range"] is not None and t["range"] <= P1_MAX_RANGE_M:
+            xl, xr = interp_x_ext(ego[0], y, ext_vp), interp_x_ext(ego[1], y, ext_vp)
+        else:
+            xl, xr = interp_x(ego[0], y), interp_x(ego[1], y)
         if xl is None or xr is None:
             return False
         lo, hi = min(xl, xr), max(xl, xr)
@@ -202,7 +209,8 @@ def gated_level(t):
 
 
 def replay(frames, lanes, seq_of, mode, w=None, h=None, lo_s=300.0, hi_s=900.0):
-    hold = LeadHold()
+    hold = LeadHold((w / 2, Y_HORIZON_FRAC * h) if mode == "p1b" else None)
+    min_pts = P1B_MIN_LANE_POINTS if mode == "p1b" else 2
     leads, onsets, prev = [], [], 0
     agree = total = 0
     t_win, lead_win = [], []
@@ -211,7 +219,7 @@ def replay(frames, lanes, seq_of, mode, w=None, h=None, lo_s=300.0, hi_s=900.0):
         lr = lanes.get(seq) if seq is not None else None
         fw = lr[2] if lr else w
         fh = lr[3] if lr else h
-        ego = ego_lane(lr[0], fw, fh) if lr else None
+        ego = ego_lane(lr[0], fw, fh, min_pts) if lr else None
         vp_lane = lr[1] if lr else None
         sel = select(fr["tracks"], ego, fw, fh, mode, vp_lane)
         lead = hold.update(sel, fr["tracks"], fr["t_ns"], ego)
