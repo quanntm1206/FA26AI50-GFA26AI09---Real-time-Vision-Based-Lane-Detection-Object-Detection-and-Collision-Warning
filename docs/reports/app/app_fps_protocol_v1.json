@@ -627,5 +627,27 @@
    "default_rule": "as amendment_6c with F23 in place of F22",
    "never_relaxed": true
   }
+ },
+ "amendment_7": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any amendment 7 result, approved by the owner 2026-11-20. Observed before: the residual F23 false warning (VN 325 s, oncoming truck beyond the median at 37-39 m, closing 24.2 m/s) is a LEAD SELECTION error: the decision lanes only reach image rows 662-688 (about 20 m), LeadSelector.interpX holds the x of the top lane point for every row above it (vertical extension), and on a left curve the opposite carriageway is at the image centre. Two independent horizon estimates on this clip (self_calib_v1 VP v 553 px over 19024 frames; amendment 6 VP estimator 568 px) are 70-80 px below the app y_horizon 0.45 (486 px). A 3-frame check of a linear extension toward the VP excluded the truck and kept the 560 s lead (not a result).",
+  "candidates": {
+   "P1": "lead_ext=on: in LeadSelector.inEgoPolygon, for a candidate with range <= 40 m whose box bottom row is above the top point of a decision-lane boundary, that boundary is extended by the straight line from its top point to the vanishing point (x = x_top + (vp_x - x_top) * (y_top - y) / (y_top - vp_y)); a bottom row at or above vp_y is outside. VP = the H1 VP when H1 is on, else (W / 2, y_horizon * H). Candidates > 40 m, rows below the lane bottom, LeadHold and everything else unchanged.",
+   "H1": "horizon=vp: the horizon row used by LeadSelector (frame-fraction corridor without an ego lane) and by P1 is the established VP estimate of the lane path (VanishingPoint, the vp_x / vp_y of lanes.csv); before it is established the configured y_horizon (0.45).",
+   "P1H1": "both"
+  },
+  "evaluation": {
+   "offline": "scripts/phone/lead_ext_replay.py on the phone tracks.csv + lanes.csv + metrics.csv; mirror parity first: base mode must reproduce the logged is_lead on >= 99 % of the frames of each run, else the replay is invalid. Warnings = lead stage level with the 6d on40 gate (F23 rule), onsets in minutes 5-15.",
+   "runs_vn": "amendment 6c F16_r1..r3 (F22 phone, stage TTC) and amendment 6d2 F16 runs when they exist; clip a73_130656 minutes 5-15",
+   "runs_kitti": "a6c group B V0 KITTI dev 0000-0008 (no lane results in group B: P1 cannot act; H1 only changes the fallback corridor) scored by kitti_replay_score.py",
+   "labels": "onsets already labelled in D:/FA26AI71_d4/out/amend6/labels_a6c_vn.json; new onsets labelled from frames before the verdict"
+  },
+  "gates": {
+   "vn": "per run: labelled false onsets from oncoming traffic = 0 and all labelled false onsets <= the F23 count; no labelled real onset lost (426-427, 560-561 s scenes)",
+   "kitti": "FCW F1 >= 0.64 (F23 offline) and false warnings <= 1.55 /min + 0.3",
+   "b2": "lead switches per minute (minutes 5-15) <= 1.10 x the base mode of the same run",
+   "phone": "the winner (P1, H1 or P1H1; ties -> fewer changes) runs on the phone vs F23 as amendment 6c/6d; default only after the owner reviews an A/B video",
+   "never_relaxed": true
+  }
  }
 }
