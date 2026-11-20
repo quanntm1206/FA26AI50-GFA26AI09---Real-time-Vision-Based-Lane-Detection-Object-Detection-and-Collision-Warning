@@ -677,5 +677,79 @@
    "display": "default change only after the owner approves an A/B video (F17 | A | B | A+B)",
    "never_relaxed": true
   }
+ },
+ "amendment_9": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any amendment 9 result; owner request 2026-11-20 (AFK 3 h): try object / lane / depth-TTC rate combinations so the phone output is as close as possible to the best PC pipeline without overheating. SCREENING only: one 10-minute run per combination, no default change; amendment 8 A (lane_every_max 5) folded in as S6, its 20-minute campaign stopped before any result.",
+  "app_change": "fps_cap extra (FpsConfig.fpsCap, ProtoActivity: frame cap = min(thermal policy cap, fps_cap); 0 = bit-identical); queue: -DurationP 600 (clip_10min = minutes 0-10 of clip_20min, checked frame-identical at 300 / 560 s) and F16 keys fps_cap, det_schedule, det_every, lane_every",
+  "base": "F15 queue base (F17 detector D-d, lane student HTP, app_v9, lane_smooth v2) + {\"range\": \"v2m\", \"ttc\": \"ekf_h\", \"ttc_gate\": \"on40\"} (F23 TTC stack in every combination; depth / TTC run on every detector frame, so their rate = the object rate)",
+  "combinations": {
+   "S0": {
+    "range": "v2m",
+    "ttc": "ekf_h",
+    "ttc_gate": "on40"
+   },
+   "S2": {
+    "range": "v2m",
+    "ttc": "ekf_h",
+    "ttc_gate": "on40",
+    "fps_cap": "10",
+    "det_schedule": "fixed",
+    "det_every": "2",
+    "lane_every": "3"
+   },
+   "S3": {
+    "range": "v2m",
+    "ttc": "ekf_h",
+    "ttc_gate": "on40",
+    "fps_cap": "15",
+    "det_schedule": "fixed",
+    "det_every": "3",
+    "lane_every": "3"
+   },
+   "S1": {
+    "range": "v2m",
+    "ttc": "ekf_h",
+    "ttc_gate": "on40",
+    "fps_cap": "10",
+    "det_schedule": "fixed",
+    "det_every": "1",
+    "lane_every": "3"
+   },
+   "S5": {
+    "range": "v2m",
+    "ttc": "ekf_h",
+    "ttc_gate": "on40",
+    "fps_cap": "8",
+    "det_schedule": "fixed",
+    "det_every": "1",
+    "lane_every": "3"
+   },
+   "S4": {
+    "range": "v2m",
+    "ttc": "ekf_h",
+    "ttc_gate": "on40",
+    "fps_cap": "12",
+    "det_schedule": "fixed",
+    "det_every": "1",
+    "lane_every": "5"
+   },
+   "S6": {
+    "range": "v2m",
+    "ttc": "ekf_h",
+    "ttc_gate": "on40",
+    "lane_every_max": "5"
+   }
+  },
+  "order": "S0, S2, S3, S1, S5, S4, S6 until the owner is back (StopAt 16:15 local); queue cooldown before each run; battery only",
+  "metrics": {
+   "pc_reference": "D:/FA26AI71_d4/out/amend6/pc_vn/pcD1ekfh_vn/tracks.csv (D1 teacher + ByteTrack + EKF-h + geometric corridor, 10 fps; covers 315.7-898 s)",
+   "window": "clip 316-600 s",
+   "object_lead_ttc_onsets": "scripts/phone/pc_match_score.py (object recall / precision IoU >= 0.5 vs PC, lead agreement IoU >= 0.3, lead TTC MAE, onsets vs PC +-1 s; labels D:/FA26AI71_d4/out/amend9/labels_sweep.json: real 426.3-426.8 and 559.5-562.0 s, false 316-330, 405-405.5, 426.9-427.6 s)",
+   "lane": "score_g3_frame.py G3 / G4 vs CLRNet-R18 at the lane results, --window-min 5.27,10; lane results / s",
+   "thermal": "battery max <= 40 C (MODERATE allowed, owner 2026-11-20)"
+  },
+  "ranking": "among combinations with battery max <= 40 C: (1) both real scenes warned and no labelled false onset, (2) higher lead TTC agreement (lower TTC MAE, higher lead_agree), (3) higher object recall x precision, (4) higher G3 / lower G4. Report all numbers; the best one needs a registered 20-minute confirmation + A/B video before any default change.",
+  "never_relaxed": true
  }
 }

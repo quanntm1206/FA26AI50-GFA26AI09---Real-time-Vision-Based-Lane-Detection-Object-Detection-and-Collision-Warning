@@ -40,18 +40,21 @@ param(
     [string]$FpsLane = "",                      # P: lane model replacing the student in F2-F10 (amendment 1 lane_rule), e.g. clrnet800_rfs
     [hashtable]$FpsOverride = @{},              # P: extra keys for F2-F10 (e.g. @{ gpu_backend = "opencl" } once F9 decides)
     [hashtable]$F16Extras = $null,              # P: F16 = F15 + these extras (keys lane_curve, lane_smooth, lane_source, lane_every_max, box_smooth, lane_rowfilter, lane_occlusion, lead_debounce, ttc_gate, cutin, lane_window, lane_hud_smooth, lane_vp, lane_virtual, vl_cal); required with F16
+    [ValidateSet(600, 1200)] [int]$DurationP = 1200,  # P: 1200 = clip_20min (protocol); 600 = clip_10min (amendment 9 screening sweep)
     [datetime]$StopAt = [datetime]::MaxValue,   # do not start a run that would end after this time (phone needed back); exits the queue
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
 )
 $ErrorActionPreference = "Stop"
 # amendment 4: F16 = F15 + the offline winner combination. It is passed at run time and never guessed: refuse to start without it, and
 # refuse keys / values the app would ignore or reject (a 20-minute phone run must not be wasted on a typo). Keys and values are case-sensitive.
-$F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion", "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp", "lane_virtual", "vl_cal", "range", "ttc", "lead_ext")
+$F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion", "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp", "lane_virtual", "vl_cal", "range", "ttc", "lead_ext", "fps_cap", "det_schedule", "det_every", "lane_every")
 $F16Values = @{ lane_curve = @("off", "on"); lane_smooth = @("v1", "v2", "v3"); lane_source = @("last", "hud")
                 lane_every_max = @("0", "2", "3", "4", "5", "6", "7", "8"); box_smooth = @("off", "on")
                 lane_rowfilter = @("off", "on"); lane_occlusion = @("off", "on"); lead_debounce = @("off", "on", "on27"); ttc_gate = @("off", "on", "on40"); cutin = @("off", "on"); lead_ext = @("off", "p1", "p1b")
                 lane_window = @("1", "2", "3"); lane_hud_smooth = @("off", "on"); lane_vp = @("off", "on"); lane_virtual = @("off", "on")
-                range = @("app", "v2m", "fuc"); ttc = @("app", "ls5", "ekf_h") }  # amendment 6c: run_config range / ttc (F22)
+                range = @("app", "v2m", "fuc"); ttc = @("app", "ls5", "ekf_h")  # amendment 6c: run_config range / ttc (F22)
+                # amendment 9 (frequency sweep): fixed frame cap, detector schedule / interval, lane interval
+                fps_cap = @("0", "5", "8", "10", "12", "15"); det_schedule = @("off", "adaptive", "fixed"); det_every = @("1", "2", "3"); lane_every = @("speed", "3", "5", "8") }
 # amendment 6 (CAL): vl_cal is the calibration json of the setup screen (or the path of a file holding it). It is checked here as the app checks it
 # (VirtualLaneCalibration.Result.fromJson: the six numbers, vp_y above the bottom row, x_left < x_right; "created" optional) and returned as compact
 # single-line json, because the value travels through adb to the phone's shell (see Run-One).
@@ -280,7 +283,8 @@ switch ($Group) {
     }
     "P" {
         # app_fps_protocol_v1 variants on clip_20min, 1200 s; -Variants F0,F2,F3,F4 [-Rounds 3]; round 2 reversed
-        $c = Push-Clip $Clip20
+        $c = if ($DurationP -eq 600) { Push-Clip $Clip10 } else { Push-Clip $Clip20 }
+        $minP = if ($DurationP -eq 600) { 1000 } else { 2000 }
         $base = @{ lane_mode = "async"; det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16"; det_backend = "gpu"; gpu_opts = "tuned" }
         $fps = @{ F0 = @{ lane_model = "clrnet800_rfs"; thermal_policy = "app" }; F1 = @{ lane_model = "clrnet800_rfs"; thermal_policy = "uncapped" }
                   F2 = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "app" }; F2U = @{ lane_model = "ufldv2s800_gpu"; thermal_policy = "uncapped" }
@@ -322,7 +326,7 @@ switch ($Group) {
         foreach ($v in $vs) { if (-not $fps.ContainsKey($v)) { throw "unknown P variant $v" } }
         for ($r = 1; $r -le $Rounds; $r++) {
             $order = if ($r % 2 -eq 0) { [array]::Reverse($vs); $vs } else { $vs }
-            foreach ($v in $order) { Run-One "$Tag${v}_r$r" $c (Merge-Es $base ($fps[$v])) 1200 $true 2000 }
+            foreach ($v in $order) { Run-One "$Tag${v}_r$r" $c (Merge-Es $base ($fps[$v])) $DurationP $true $minP }
             if ($r % 2 -eq 0) { [array]::Reverse($vs) }
         }
     }

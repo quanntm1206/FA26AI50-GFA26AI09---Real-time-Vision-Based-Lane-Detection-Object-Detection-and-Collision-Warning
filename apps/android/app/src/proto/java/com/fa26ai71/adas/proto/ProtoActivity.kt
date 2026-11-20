@@ -1220,7 +1220,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             }
             return
         }
-        val fpsCap = lastDecision.targetFps
+        // amendment 9: fps_cap limits the thermal policy's cap (0 = policy cap only, bit-identical to before)
+        val fpsCap = fpsConfig.effectiveCapFps(lastDecision.targetFps)
         if (fpsCap > 0.0 && !skipCap) {
             val minGapMs = (1000.0 / fpsCap)
             val nowMs = SystemClock.elapsedRealtime()
