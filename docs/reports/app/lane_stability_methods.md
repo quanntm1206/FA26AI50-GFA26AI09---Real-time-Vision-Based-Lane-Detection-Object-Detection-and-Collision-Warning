@@ -208,3 +208,41 @@ doi:10.1109/IVS.2003.1212895 (flat-road geometry from the horizon row and camera
 - Observed: the fit removes the jaggedness (JA p90 4.7 -> 1.2 px) but does not reduce the frame-to-frame jitter near the car (J3), and
   TOLR drops real ego lanes (G3 -0.10). Video for the owner: E:\week_runs\demo_a8\ab_b_fit.mp4 (v2 | fit no drop | fit TOLR10).
 - Amendment 8 A (lane_every_max 5) campaign stopped before any result; folded into amendment 9 as S6.
+
+## Amendment 9: tần số Object / Lane / Depth-TTC (sàng lọc, 2026-11-20)
+- Mỗi tổ hợp 1 run 10 phút trên A73, chạy bằng pin, nghỉ nguội theo queue. Chấm trên 316-600 s.
+- Stack chung: range v2m, ttc ekf_h, ttc_gate on40.
+- So với PC D1 + ByteTrack + EKF-h (`pc_vn/pcD1ekfh_vn`).
+- Script: `D:/FA26AI71_d4/out/amend9/score_sweep.ps1` (`pc_match_score.py` + `score_g3_frame.py`), kết quả trong `sweep_table.json`.
+- Dừng lúc 16:15 (StopAt) trước S4 và S6, nên S4/S6 không chạy.
+
+| combo | frame Hz | det Hz | lane Hz | obj R/P vs PC | lead agree | TTC MAE s | false | real kept | G3 | G4 px | batt max |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| S0 (adaptive) | 10.87 | 7.60 | 1.36 | 0.706/0.710 | 0.788 | 0.93 | 0 | 1/2 | 0.834 | 12.8 | 37.2 |
+| S2 (cap10, det/2, lane/3) | 9.56 | 4.72 | 3.19 | 0.712/0.719 | 0.790 | 1.12 | 1 (371 s, xe bồn làn phải) | 0/2 | 0.836 | 9.7 | 37.4 |
+| S3 (cap15, det/3, lane/3) | 10.60 | 3.48 | 3.54 | 0.716/0.719 | 0.802 | n/a (TTC 3/16389 dòng) | 0 | 0/2 | 0.830 | 11.8 | 36.9 |
+| S1 (cap10, det/1, lane/3) | 5.75 | 5.59 | 1.92 | 0.709/0.717 | 0.778 | 1.29 | 0 | 0/2 | 0.816 | 11.1 | 37.9 |
+| S5 (cap8, det/1, lane/3) | 5.88 | 5.80 | 1.96 | 0.714/0.720 | 0.797 | 1.15 | 0 | 0/2 | 0.858 | 9.8 | 38.1 |
+
+TTC min của lead trong 555-563 s (cảnh thật 560 s, ngưỡng WARN 2.7 s):
+
+| combo | TTC min (s) |
+|---|---|
+| S0 | 1.88 |
+| S1 | 2.61 |
+| S5 | 2.69 |
+| S2 | 4.02 |
+| S3 | none |
+
+- Nhiệt: mọi run đạt (≤ 38.1 °C, MODERATE).
+- Xếp hạng theo luật đã đăng ký: **S0 hạng 1**, vì là tổ hợp duy nhất giữ được cảnh thật 560 s và không có false. Không đổi default.
+- Phát hiện:
+  - Object khớp PC gần như không phụ thuộc tần số (0.71-0.72). Box của tracker nội suy vẫn khớp.
+  - TTC/FCW phụ thuộc mạnh vào tần số detector. Dưới khoảng 6 Hz, TTC không tụt kịp dưới 2.7 s (6d2 cũng thấy vậy). det_every 3 gần như không còn TTC.
+  - `det_schedule=fixed det_every=1` làm frame chỉ còn khoảng 5.8 Hz, thấp hơn trần, nên kém adaptive.
+  - Lane chạy dày hơn (3.2-3.5 Hz) làm G4 tốt hơn 1-3 px so với S0, G3 không đổi.
+- Hạn chế: mỗi tổ hợp 1 run, chỉ sàng lọc. Cảnh 426 s không tổ hợp nào bắt được.
+- Bước tiếp theo đề xuất (cần đăng ký amendment mới):
+  - S7 = adaptive + lane_every 3: giữ detector khoảng 7.6 Hz, lane dày hơn.
+  - Chạy S4/S6 còn thiếu.
+  - Run xác nhận 20 phút + video A/B trước khi đổi default.
