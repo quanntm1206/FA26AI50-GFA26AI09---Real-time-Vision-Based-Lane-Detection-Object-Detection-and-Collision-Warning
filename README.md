@@ -50,6 +50,40 @@ $PY scripts/01_run.py --kitti-seq 0007 --fcw-policy lead_only --cutin   # chạy
 - `fcw.policy`: `all_in_path` (mặc định) hoặc `lead_only` (chỉ xe dẫn đầu); `cutin.enabled` (mặc định tắt). Xem E1b, báo cáo §6.8.
 - `detector.vn_remap`: bật bằng `--vn-remap` khi chạy video Việt Nam.
 
+## Chế độ math vs model cho khoảng cách và TTC (v13, nhánh `pipeline/dev-math-vs-model-*`)
+
+Module của Khang (`Distance_TTC_v2`) có 2 họ phương pháp. Chọn bằng config, không đổi code:
+
+| Khoá config | Giá trị | Phương pháp | Bằng chứng (Distance_TTC_v2) |
+|---|---|---|---|
+| `range.method` | `v2m` (mặc định) | V2-M `Z = f·H/h` (+ FUc nếu bật `fusion_gp`) — như các nhánh trước | khoá luận Ch. V, VII |
+| | `math` | **D5**: D4 (cue chiều cao V2-M + cue tiếp đất tự hiệu chỉnh theo camera + xử lý box cắt mép, gộp log theo 1/σ²) rồi Kalman ln Z theo track | v12: D2/D4/D5 "không kém" trên nuScenes |
+| | `model` | **L2-int8**: head dư bất biến camera (MobileNetV4-S crop + hình học chuẩn hoá theo f/horizon) trên nền D4, ONNX int8 3.5 MB | v12: nhãn **accuracy**, nuScenes AbsRel 0.1058 (box YOLO, mặt gần) |
+| `ttc.method` | `filter` (mặc định) | `ttc.filter` (`ekf_h`) như trước | v8 |
+| | `math` | **T3**: EKF-h + cue scale từ điểm KLT trong box (OpenCV) | v12: nhãn **accuracy**, nuScenes MiD 57.4 |
+| | `model` | **T-M**: EKF-h + cue log τ từ model **OX-S** (so khớp đa scale 2 crop, ONNX int8) | v13: `Distance_TTC_v2/results/v13/tables.md` |
+
+- Mọi tham số / model nằm trong bundle `{dtt_repo}/results/v13_deploy/deploy.json` (`v13.deploy_json`), có SHA256 từng file.
+- Mức cảnh báo của T3/T-M dùng cùng cổng (`min_closing_mps`, `max_ttc_s`) và hysteresis như `ekf_h`.
+- `range.method: math|model` tự hiệu chỉnh offset cue tiếp đất theo camera (không nhãn) sau 200 detection; trước đó dùng offset KITTI.
+  Không bật đồng thời `range.fusion_gp` (đã nằm trong `math`).
+- Online = offline: `Distance_TTC_v2/tests/test_v13_online.py` kiểm D5 và T3 online trùng code chấm offline (rtol 1e-9).
+
+**Chạy để so sánh (Quân):**
+
+```bash
+PY=/d/adas_work/.venv/Scripts/python.exe
+$PY scripts/32_run_methods_kitti.py --range-method v2m   --ttc-method filter   # pipeline cũ (đối chứng)
+$PY scripts/32_run_methods_kitti.py --range-method math  --ttc-method math
+$PY scripts/32_run_methods_kitti.py --range-method model --ttc-method model
+```
+
+Mỗi lần ghi `outputs/<UTC>_v13_methods/<range>_<ttc>/rows_<seq>.csv` (box, `z_m`, `ttc_s`, `ttc_rate`, `level`, `in_path`) +
+`latency.csv` + `run.json`. Metric nên báo: khoảng cách AbsRel (mốc mặt gần), TTC MAE/MiD, FCW precision/recall, báo động sai/phút,
+ms/frame (`ms_fusion` = range + TTC + hành lang). Chuỗi KITTI Tracking đã dùng nhiều lần ở các báo cáo trước → chỉ mô tả.
+Đo thử 20 frame chuỗi 0001 (CPU 1 luồng cho range/TTC): `math/math` khoảng 28 ms/frame cho range + TTC + hành lang, phần lớn là KLT
+(~1.9 ms/vật × số vật).
+
 ## Đầu ra
 
 Mỗi lần chạy ghi `outputs/<UTC>_<tên>/` với `_meta` (argv, SHA config, SHA weight, GPU, provider). Không ghi đè.

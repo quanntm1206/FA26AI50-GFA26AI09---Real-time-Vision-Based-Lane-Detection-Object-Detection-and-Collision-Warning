@@ -24,7 +24,7 @@ class Pipeline:
     def __init__(self, cfg, detector, lane, fx, fy, cx, parallel=True, ego=None, cy=None):
         self.det, self.lane = detector, lane
         self.ego, self.ego_cfg = ego, cfg.get("ego", {})
-        self.range = RangeTTC(cfg, fy, cy)
+        self.range = RangeTTC(cfg, fy, cy, fx=fx, cx=cx)
         self.corr = EgoCorridor(cfg, fx, cx)
         self.use_lane_corridor = (
             cfg["corridor"].get("mode", "fixed") == "lane_then_fixed"
