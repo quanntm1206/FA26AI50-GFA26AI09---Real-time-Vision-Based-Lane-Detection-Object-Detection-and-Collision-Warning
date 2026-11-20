@@ -165,3 +165,46 @@ def test_ttc_math_matches_offline():
     assert np.isfinite(on[-1]) and on[-1] > 0  # approaching: positive 1/TTC
     true_r = (20.0 - 14.0) / 1.1 / 14.0
     assert abs(on[-1] - true_r) / true_r < 0.35
+
+
+BUNDLE = ROOT / "results" / "v13_deploy" / "deploy.json"
+
+
+@pytest.mark.skipif(not BUNDLE.exists(), reason="deploy bundle not built")
+def test_ttc_oxm_gaps_match_offline():
+    """OX-M cue with gaps 1 and 2, a track that MISSES one frame: online == run_track_methods fed with the same net outputs."""
+    dep = ON.load_deploy(BUNDLE)
+    frames, boxes = zoom_frames(n=14)
+    rgb = [cv2.cvtColor(f, cv2.COLOR_GRAY2RGB) for f in frames]
+    present = [i for i in range(len(frames)) if i != 6]  # track absent at frame 6: no cue (t=7,k=1) nor (t=8,k=2)
+    ot = ON.OnlineTTC(dep, "model", EKF_P, 5)
+    t = [i / 10.0 for i in range(len(frames))]
+    on = {}
+    for i in range(len(frames)):
+        objs = [dict(track_id=7, prior_cls="Car", box=boxes[i])] if i in present else []
+        r = ot.update(t[i], objs, CAM["fy"], rgb[i])
+        if objs:
+            on[i] = r[0]
+    net = ON.OnlineTTC(dep, "model", EKF_P, 5)
+    cue = {}
+    for i in present:
+        for k in dep["ttc"]["model"]["gaps"]:
+            if i - k in present:
+                cue[(i, k)] = net._net([(rgb[i - k], boxes[i - k], rgb[i], boxes[i])])[0]
+    g = pd.DataFrame(dict(t=[t[i] for i in present], fidx=present, x1=[boxes[i][0] for i in present], y1=[boxes[i][1] for i in present],
+                          x2=[boxes[i][2] for i in present], y2=[boxes[i][3] for i in present], cls="Car"))
+    m = dep["ttc"]["model"]
+    spec = {"M": dict(kind="multi", cue="net", sigma_scale=m["sigma_scale"], sigma_floor=m["sigma_floor"], gaps=m["gaps"])}
+    prio = json.loads(PRIORS.read_text())["priors"]
+    off = EK.run_track_methods(g, spec, EKF_P, CAM["fy"], prio, {"net": cue}, 5, 10.0, 9.0)["M"]
+    assert np.allclose([on[i] for i in present], off, rtol=1e-6, equal_nan=True)
+
+
+@pytest.mark.skipif(not BUNDLE.exists(), reason="deploy bundle not built")
+def test_depth_l1_runs():
+    dep = ON.load_deploy(BUNDLE)
+    od = ON.OnlineDepth(dep, "model", EKF_P, 10.0)
+    frames, boxes = zoom_frames(n=4)
+    out = od.update(0.0, [dict(track_id=1, prior_cls="Car", box=boxes[-1])], CAM, cv2.cvtColor(frames[-1], cv2.COLOR_GRAY2RGB))
+    z = out[0][0]
+    assert np.isfinite(z) and 1.0 < z < 200.0
