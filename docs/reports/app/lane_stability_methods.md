@@ -328,3 +328,52 @@ Gate so với v2 cùng cửa sổ:
   - Lead: corridor xác suất mở rộng theo khoảng cách + kiểm tra tốc độ tiếp cận so với tốc độ GPS của ego để loại xe ngược chiều.
   - TTC: filter có gia tốc + bù độ trễ.
   - Phần cứng: power mode HTP của lane, thermal controller theo ngưỡng MODERATE của máy.
+
+## Amendment 12 (đăng ký 5129ff1, 2026-11-21): phần cứng H1, chặn tốc độ tiếp cận C1, chưng cất lane trong miền D1
+
+### H1: screening `htp_perf` (S7, 10 phút mỗi run, phút 2–10, `h1_screen.py`)
+| htp_perf | power mW | frame Hz | object Hz | lane Hz | lane infer p50 ms | pin max °C |
+|---|---|---|---|---|---|---|
+| burst | 3184 | 13.33 | 7.18 | 4.44 | 23.8 | 32.4 |
+| sustained_high_performance | 3205 | 13.13 | 6.97 | 4.38 | 22.5 | 34.0 |
+| high_performance | 3200 | 13.15 | 6.97 | 4.39 | 23.0 | 34.0 |
+| balanced | 3121 | 12.84 | 6.72 (0.936 × burst ✗) | 4.28 | 24.3 | 34.1 |
+
+- Luật chọn trả về `high_performance`, power 1.005 × burst. Không mode nào tiết kiệm điện ở mức có ý nghĩa.
+- Thứ tự chạy cố định (burst chạy đầu khi máy nguội nhất), nên screening có nhiễu nhiệt.
+- Lane HTP chỉ tốn khoảng 23 ms × 4.4 lần/s, tức HTP nhàn hơn 90% thời gian, nên power mode gần như không ảnh hưởng tổng điện năng. GPU detector + camera decode chiếm phần lớn.
+- ABBA H1 chạy sau cùng, đúng như đăng ký.
+
+### C1: `ttc_gate=on40e` offline (`closing_ego_replay.py`, 316–898 s)
+- Run headless không nạp GPS, nên `speed_mps` = 0 trên mọi run C20. Replay với tốc độ đó không bỏ được frame nào.
+- GPS gốc của phiên 130656 được map vào timeline clip: offset 0 ms cho nửa đầu, +615006 ms cho nửa sau; đã kiểm bằng khớp frame ở 6 thời điểm. Kết quả là `gps_clip20.csv`, và thêm extra headless `gps_csv`.
+- Replay base tái lập đúng onset trong events.csv (valid). Kết quả:
+
+| run | base onsets (nhãn) | C1 onsets | closing / ego tại onset sai đã bỏ |
+|---|---|---|---|
+| C20_S7 | 325.2 F, 560.4 R, 561.4 R, 874.6 F | 560.4 R, 561.4 R, 874.6 F | 325.2: 24.4 m/s so với ego 14.3 m/s |
+| C20_S0 | 321.0 F, 370.7 F, 560.4 R, 874.6 F | 370.7 F, 560.4 R, 874.6 F | 321.0: 23.2 m/s so với ego 14.0 m/s |
+
+- Gate offline đều đạt: false 2→1 và 3→2 (tổng 5→3), real 560 s giữ, TTC MAE vs PC không đổi (1.050 / 1.490), lead_agree không đổi.
+- Cảnh báo ở 874.6 s (xe vào nhánh rẽ, closing 13.5 m/s < ego 16.9 m/s) và 370.7 s (11.2 m/s < 12.3 m/s) không phải xe ngược chiều, nên C1 không chạm tới. Đúng như thiết kế.
+- **C1 qua bước offline**. Phone ABBA: A = S7 + gps_csv, B = A + on40e.
+
+### D1: fine-tune student trên nhãn CLRNet của frame A73 (ep08, seed 17)
+- Dữ liệu: 6142 frame pool. Phiên 130656 bị loại. Phiên 132657 (464 frame) giữ làm A73-val.
+- Init: weight khôi phục từ ONNX đang ship, parity 2.5e-5. Init tái lập VAL F1 0.768578 (bản ship ghi 0.768571), nên pipeline đúng.
+- A73-val (khớp nhãn CLRNet): loss 2.07 → 1.31, exist acc 0.860 → 0.907, loc ≤ 2 cell 0.853 → 0.963.
+- CULane VAL F1: **0.760461** ≥ 0.758571 ✓ (curve 0.626).
+- QDQ u16 pc: argmax agreement 0.80 trên 20 ảnh train (bản ship 0.95).
+- Clip 130656, phút 5.27–15, so với student đang ship:
+
+| model | G3 | G4 | NL | J3 | top p50 / CLRNet | lệch |
+|---|---|---|---|---|---|---|
+| ship (v2) | 0.8927 | 7.98 | 0.0356 | 3.24 | 630.5 / 577.8 | 52.7 |
+| D1 QDQ | 0.8597 ✗ (cần ≥ 0.8727) | 7.16 ✓ | 0.0083 ✓ | 3.20 ✓ | 583.1 | **5.3** ✓ |
+| D1 fp32 (chẩn đoán) | 0.8584 | 7.16 | 0.0083 | 3.20 | 583.1 | 5.3 |
+
+- **D1 FAIL** vì trượt G3.
+- Lane dài gần bằng CLRNet (lệch đầu xa 52.7 → 5.3 px). NL giảm 4 lần, OV 0.061 → 0.028, JA p90 2.98 → 1.99 px.
+- G3 giảm không do lượng tử hoá (fp32 cũng 0.858).
+- Frame mất khớp tập trung ở 570–630 s, bên trái (207 mất, 125 được). Cảnh này xe đứng chờ đèn đỏ ở ngã tư, lane gần bị xe phía trước che: D1 gần như không vẽ lane, bản ship và CLRNet vẫn vẽ.
+- Giả thuyết: pool frame lấy mẫu theo lưới 2 s nên ít cảnh dừng / che khuất; nhãn CLRNet ở cảnh này có thể thưa. Cần amendment mới (lấy thêm frame dừng / che khuất, hoặc trộn tỉ lệ CULane cao hơn), không sửa D1 sau khi đã thấy kết quả.
