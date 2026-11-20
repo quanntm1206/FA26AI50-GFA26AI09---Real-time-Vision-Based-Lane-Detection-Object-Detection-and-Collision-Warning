@@ -394,3 +394,24 @@ Gate so với v2 cùng cửa sổ:
   - Theo 12c cũng không đạt có điều kiện, vì trượt 2 mục.
 - Chẩn đoán MAE: áp C1 offline lên chính 2 run A chỉ bỏ 2 / 5 frame TTC của lead, MAE không đổi (0.865 / 0.871). C1 không đổi lead selection, cũng không đổi bộ lọc ekf_h. Vậy +0.26 không đến từ cơ chế của C1 mà nhiều khả năng là nhiễu giữa run (≈ 120–137 cặp TTC mỗi run, sai số đuôi dài). Với n = 2 run mỗi arm, chưa đủ để kết luận.
 - Bằng chứng còn lại cho C1 là offline: C20 S7 / S0, false 5 → 3 (bỏ đúng 2 lần xe ngược chiều), real giữ, MAE không đổi.
+
+### D1 phone ABBA (A = S7 + gps_csv, B = A + lane_model `ufldv2s800_a12d1_htp`; pin bắt đầu 50 / 42 / 34 / 26 %; nhãn a12)
+| run | frame Hz | lane Hz | lead_agree | TTC MAE | false | real | G3 | G4 | top gap px | power mW | pin max °C | thermal |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | 11.83 | 3.94 | 0.765 | 0.916 | 1 (874.7) | 1 | 0.903 | 7.57 | 52.7 | 2988 | 35.7 | LIGHT |
+| B1 | 11.95 | 3.98 | 0.760 | 0.878 | 3 (427.0, 427.7, 876.6) | 1 | 0.865 | 6.91 | **5.3** | 3014 | 36.1 | LIGHT |
+| B2 | 11.82 | 3.94 | 0.757 | 0.939 | 2 (427.4, 427.7) | 1 | 0.859 | 7.76 | **5.3** | 3023 | 37.2 | MODERATE |
+| A2 | 10.53 | 3.51 | 0.770 | 1.089 | 0 | 0 (mất 560) | 0.894 | 8.16 | 58.0 | 2798 | 37.4 | MODERATE |
+
+- B chạy trên HTP (`lane_backend` htp, sha c1d4e1fb… khớp).
+- Nhãn a12 được nới theo đúng cảnh đã có nhãn trước: 427.7 cùng xe bồn làn phải 6 m; 876.6 cùng xe vào nhánh rẽ. Thêm doubtful 490.8–491.2. Lúc gán nhãn chỉ xem ảnh frame.
+- Trên phone, lane D1 dài gần bằng CLRNet: top gap 55 → 5.3 px, G4 7.86 → 7.33, power và FPS ngang A.
+- **Cảnh báo sai tăng: 5 lần ở arm B so với 1 lần ở arm A** (xe bồn ở làn phải 427 s, xe vào nhánh rẽ 876 s được chọn làm lead).
+  - Đây đúng là failure mode đã thấy offline: D1 bỏ mất lane gần khi bị xe che. Đa giác làn ego vì thế sai ở tầm gần, và xe làn bên bị coi là nằm trong làn mình.
+- G3 0.862 so với 0.899: không đạt mức A − 0.02, nhưng đạt mức 0.95 × A (0.854).
+- **D1 NOT PASS**, kể cả theo 12c (trượt 2 điều kiện: false ≤ A và G3 ≥ A − 0.02).
+  - Mất ổn định ở cảnh gần / bị che là vấn đề an toàn, nên không đưa D1 lên default.
+  - Hướng sửa cần amendment mới: thêm frame dừng / bị che vào tập train, hoặc chỉ dùng phần lane xa của D1 nối với lane gần của student đang ship.
+- Run A2 (pin 26 %, run thứ 8 liên tiếp, MODERATE, 10.5 FPS) mất cảnh báo thật 560 s.
+  - Đây là arm gốc, và trùng lúc máy nóng sau 8 run liên tục.
+  - Ghi chú cho amendment 12d: run cuối của chuỗi dài có nhiệt cao hơn hẳn. Mức pin và nhiệt gắn với nhau, không tách riêng được ảnh hưởng của từng thứ.
