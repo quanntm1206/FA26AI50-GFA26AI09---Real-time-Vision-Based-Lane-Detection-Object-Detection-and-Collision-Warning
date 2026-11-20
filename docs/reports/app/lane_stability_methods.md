@@ -195,3 +195,16 @@ doi:10.1109/IVS.2003.1212895 (flat-road geometry from the horizon row and camera
   Over the valid registered runs (6c r1-r3, 6d2 r2) P1 passes the amendment 7 VN, KITTI (F1 0.64, no lanes) and B2 gates; P1b fails
   amendment 7b (6d r1 keeps the 325 s truck). The amendment 7 phone run (P1 vs F23) was not started: F23 itself failed 6d2 and the
   queue has no F23 control arm (needs an -F15Extras option).
+
+### Amendment 8 B (lane_hud_smooth=fit, LD) offline, run P/F15_r1 (F17), replay lane_replay.py simulate --variant LD (2026-11-20)
+- Design (minutes 0-5): TAU {0,100,200} ms x TOLR {6,10,none} px. Deviation found and fixed before scoring: the first tune read J3 from
+  metrics.json whose default window is minutes 5-20; J3 was recomputed with --j3-from-min 0 --j3-to-min 5 (tune_j3_0_5) and the
+  selection used it. Minutes 0-5 HUD: v2 G3 0.903 G4 13.54 J3 1.937 JA90 5.14; LD_0_10 G3 0.819 G4 14.26 J3 1.965 JA90 1.31 (selected:
+  best J3 with G4 <= 1.10 x; LD_100_10 tie on J3, larger G4); LD_0_none G3 0.901 G4 14.94 (> 1.10 x) J3 2.065 JA90 1.33; TOLR 6 drops
+  too many lanes (G3 0.53).
+- Scoring minutes 5-15 (CLRNet-R18 reference, HUD frames): v2 G3 0.868 G4 17.11 NL 0.035 JA90 4.72 J3(5-20) 2.04;
+  LD_0_10 G3 0.763 G4 19.27 NL 0.022 JA90 1.19 J3 2.07 -> gate J3 FAIL (<= 1.63), G4 FAIL (<= 18.82), G3 FAIL (>= 0.818), NL PASS.
+  Decision lanes identical to v2 (offline_run.json items equal). B FAILS amendment 8; no Kotlin port, display stays v2.
+- Observed: the fit removes the jaggedness (JA p90 4.7 -> 1.2 px) but does not reduce the frame-to-frame jitter near the car (J3), and
+  TOLR drops real ego lanes (G3 -0.10). Video for the owner: E:\week_runs\demo_a8\ab_b_fit.mp4 (v2 | fit no drop | fit TOLR10).
+- Amendment 8 A (lane_every_max 5) campaign stopped before any result; folded into amendment 9 as S6.

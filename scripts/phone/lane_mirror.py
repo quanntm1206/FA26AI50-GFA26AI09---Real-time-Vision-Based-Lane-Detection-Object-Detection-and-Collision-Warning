@@ -580,6 +580,182 @@ def hud_match_index(target, drawn, max_px: float = HUD_MATCH_PX) -> int | None:
     return best if best is not None and best_d <= max_px else None
 
 
+# ---------------------------------------------------------------- LD display road-model fit (amendment 8 B)
+FIT_H_LO_FRAC = 0.40           # horizon grid, fraction of the image height
+FIT_H_HI_FRAC = 0.62
+FIT_H_STEP_FRAC = 0.01
+FIT_H_GAP_PX = 20.0            # rows within this distance below h take no part (k / (y - h) explodes there)
+FIT_MIN_POINTS = 4
+FIT_MIN_SPAN_PX = 30.0
+FIT_TAU_H_MS = 1000.0
+FIT_MATCH_PX = 80.0
+FIT_DROP_MS = 400
+FIT_STEP_PX = 10.0
+FIT_Y_REF_FRAC = 0.85
+FIT_U_SCALE = 100.0            # u = (y - h) / 100 keeps the normal equations well conditioned
+
+
+def solve_linear(a: list[list[float]], b: list[float]) -> list[float] | None:
+    """Gauss elimination with partial pivoting (LaneDisplayFit.solve): None when a pivot is below 1e-12."""
+    n = len(b)
+    m = [list(a[i]) + [b[i]] for i in range(n)]
+    for c in range(n):
+        p = max(range(c, n), key=lambda r: abs(m[r][c]))
+        if abs(m[p][c]) < 1e-12:
+            return None
+        m[c], m[p] = m[p], m[c]
+        for r in range(c + 1, n):
+            f = m[r][c] / m[c][c]
+            for j in range(c, n + 1):
+                m[r][j] -= f * m[c][j]
+    x = [0.0] * n
+    for r in range(n - 1, -1, -1):
+        s = m[r][n]
+        for j in range(r + 1, n):
+            s -= m[r][j] * x[j]
+        x[r] = s / m[r][r]
+    return x
+
+
+def road_fit(lanes, h: float):
+    """Joint least squares of x = vx + k / u + b_i * u, u = (y - h) / FIT_U_SCALE, over the points of every lane with y > h + gap.
+    Returns (vx, k, [b_i], [rms_i], sse, n_points) or None (a lane with < 2 usable points, or a singular system)."""
+    n = len(lanes)
+    dim = 2 + n
+    ata = [[0.0] * dim for _ in range(dim)]
+    atb = [0.0] * dim
+    rows = []
+    for i, ln in enumerate(lanes):
+        pts = [(float(x), float(y)) for x, y in ln if float(y) > h + FIT_H_GAP_PX]
+        if len(pts) < 2:
+            return None
+        for x, y in pts:
+            u = (y - h) / FIT_U_SCALE
+            idx = (0, 1, 2 + i)
+            val = (1.0, 1.0 / u, u)
+            for a_ in range(3):
+                atb[idx[a_]] += val[a_] * x
+                for b_ in range(3):
+                    ata[idx[a_]][idx[b_]] += val[a_] * val[b_]
+            rows.append((i, x, u))
+    sol = solve_linear(ata, atb)
+    if sol is None:
+        return None
+    vx, k, bs = sol[0], sol[1], sol[2:]
+    se = [0.0] * n
+    cnt = [0] * n
+    for i, x, u in rows:
+        r = x - (vx + k / u + bs[i] * u)
+        se[i] += r * r
+        cnt[i] += 1
+    rms = [math.sqrt(se[i] / cnt[i]) for i in range(n)]
+    return vx, k, bs, rms, sum(se), len(rows)
+
+
+class _FitSlot:
+    __slots__ = ("b", "x_ref", "last_seen_ms")
+
+    def __init__(self, b, x_ref, last_seen_ms):
+        self.b, self.x_ref, self.last_seen_ms = b, x_ref, last_seen_ms
+
+
+class LaneDisplayFitMirror:
+    """LaneDisplayFit.kt (lane_hud_smooth=fit, amendment 8 B, display only). Every HUD frame the HUD lanes with >= 4 points and a y span
+    >= 30 px are refitted jointly with x = vx + k / u + b_i * u, u = (y - h) / 100 (shared vanishing point (vx, h) and curvature term k,
+    one slope per lane): h = the grid value (0.40-0.62 H, step 0.01 H) with the smallest mean squared residual, smoothed by an EMA of
+    time constant 1 s; then the fit at the smoothed h gives vx, k, b_i, each smoothed with an EMA of time constant tau_ms (b_i per lane slot,
+    matched by x at y_ref = crop_top + 0.85 crop_h within 80 px; a slot unseen for 400 ms is dropped). A lane whose RMS residual is above
+    tol_rms is not drawn (None = no limit). Each drawn lane is the model curve every 10 px from its own near end (largest y) up to its far
+    end, not above h + 20 px. Fewer usable lanes than 1 or no valid fit: the HUD lanes are returned unchanged and the state is kept."""
+
+    def __init__(self, tau_ms: float = 100.0, tol_rms: float | None = None):
+        self.tau_ms, self.tol_rms = tau_ms, tol_rms
+        self.reset()
+
+    def reset(self) -> None:
+        self.h = None
+        self.vx = None
+        self.k = None
+        self.last_ms = None
+        self.slots: list[_FitSlot] = []
+
+    @staticmethod
+    def _alpha(dt_ms: float | None, tau_ms: float) -> float:
+        return 1.0 if tau_ms <= 0.0 or dt_ms is None else 1.0 - math.exp(-max(dt_ms, 0.0) / tau_ms)
+
+    def fit(self, lanes, t_ms: int, image_h: float, crop_top: float, crop_h: float) -> list[list[tuple[float, float]]]:
+        use = []
+        for ln in lanes:
+            if len(ln) < FIT_MIN_POINTS:
+                continue
+            ys = [float(p[1]) for p in ln]
+            if max(ys) - min(ys) < FIT_MIN_SPAN_PX:
+                continue
+            use.append(ln)
+        if not use:
+            return [list(ln) for ln in lanes]
+        best_h, best_m = None, float("inf")
+        n_grid = int(round((FIT_H_HI_FRAC - FIT_H_LO_FRAC) / FIT_H_STEP_FRAC)) + 1
+        for g in range(n_grid):
+            h = (FIT_H_LO_FRAC + g * FIT_H_STEP_FRAC) * image_h
+            r = road_fit(use, h)
+            if r is None or r[5] <= 2 + len(use):
+                continue
+            m = r[4] / r[5]
+            if m < best_m:
+                best_m, best_h = m, h
+        if best_h is None:
+            return [list(ln) for ln in lanes]
+        dt = None if self.last_ms is None else float(t_ms - self.last_ms)
+        h_s = best_h if self.h is None else self.h + self._alpha(dt, FIT_TAU_H_MS) * (best_h - self.h)
+        r = road_fit(use, h_s)
+        if r is None:
+            return [list(ln) for ln in lanes]
+        self.h = h_s
+        self.last_ms = t_ms
+        vx, k, bs, rms = r[0], r[1], r[2], r[3]
+        a = self._alpha(dt, self.tau_ms)
+        self.vx = vx if self.vx is None else self.vx + a * (vx - self.vx)
+        self.k = k if self.k is None else self.k + a * (k - self.k)
+        self.slots = [s for s in self.slots if t_ms - s.last_seen_ms <= FIT_DROP_MS]
+        y_ref = crop_top + FIT_Y_REF_FRAC * crop_h
+        u_ref = (y_ref - h_s) / FIT_U_SCALE
+        out = []
+        taken = set()
+        for i, ln in enumerate(use):
+            x_ref = vx + k / u_ref + bs[i] * u_ref
+            j_best, d_best = None, FIT_MATCH_PX
+            for j, s in enumerate(self.slots):
+                if j in taken:
+                    continue
+                d = abs(s.x_ref - x_ref)
+                if d <= d_best:
+                    j_best, d_best = j, d
+            if j_best is None:
+                slot = _FitSlot(bs[i], x_ref, t_ms)
+                self.slots.append(slot)
+                taken.add(len(self.slots) - 1)
+            else:
+                slot = self.slots[j_best]
+                taken.add(j_best)
+                slot.b = slot.b + a * (bs[i] - slot.b)
+                slot.x_ref = x_ref
+                slot.last_seen_ms = t_ms
+            if self.tol_rms is not None and rms[i] > self.tol_rms:
+                continue
+            ys = [float(p[1]) for p in ln]
+            y_far = max(min(ys), h_s + FIT_H_GAP_PX)
+            y = max(ys)
+            pts = []
+            while y >= y_far - 1e-9:
+                u = (y - h_s) / FIT_U_SCALE
+                pts.append((self.vx + self.k / u + slot.b * u, y))
+                y -= FIT_STEP_PX
+            if len(pts) >= 2:
+                out.append(pts)
+        return out
+
+
 # ---------------------------------------------------------------- C1 row filter and O1 occlusion (amendment 4b)
 
 ROWFILTER_MIN_CELLS = 2.0

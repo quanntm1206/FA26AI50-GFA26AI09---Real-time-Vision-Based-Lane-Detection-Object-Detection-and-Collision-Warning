@@ -598,6 +598,44 @@ class HSVariant(V2Variant):
 VARIANTS.update({"SD2": SD2Variant, "SD3": SD3Variant, "HS": HSVariant})
 
 
+class LDVariant(V2Variant):
+    """LD (amendment 8 B) = lane_smooth=v2 + lane_hud_smooth=fit: the HUD lanes (LaneInterpolator output at the frame time) are refitted
+    with the shared road model of LaneDisplayFitMirror (TAU / TOLR from --ld-params). Display only, as HS: lane results, decision lanes
+    and offline_run.json are v2's. hud_at must be called once per frame in time order."""
+
+    hud_smooth = True
+
+    def __init__(self):
+        super().__init__()
+        self.ld_params = {"tau_ms": 100.0, "tol_rms": None}
+        self.fitter = LM.LaneDisplayFitMirror(**self.ld_params)
+        self._crop: Crop | None = None
+
+    def set_ld_params(self, params: dict) -> None:
+        self.ld_params = {**self.ld_params, **params}
+        self.fitter = LM.LaneDisplayFitMirror(**self.ld_params)
+
+    def on_result(self, raw_lanes, t_ms: int, crop: Crop):
+        self._crop = crop
+        return super().on_result(raw_lanes, t_ms, crop)
+
+    def hud_at(self, t_ms: int):
+        lanes = super().hud_at(t_ms)
+        c = self._crop
+        if c is None:
+            return lanes
+        return self.fitter.fit(lanes, t_ms, float(c.img_h), float(c.top), float(c.height))
+
+
+VARIANTS["LD"] = LDVariant
+
+
+def parse_ld_params(s: str) -> dict:
+    """--ld-params TAU,TOLR (ms, px; TOLR 'none' = no limit)."""
+    tau, tol = s.split(",")
+    return {"tau_ms": float(tau), "tol_rms": None if tol.strip().lower() == "none" else float(tol)}
+
+
 CAR_WIDTH_M = 1.8             # VirtualLane.DEFAULT_CAR_WIDTH_M
 CAM_H_M = 1.5                 # DepthTtcStage.A73_CAM_H_M, the camera height AdasPipeline gives VirtualLane.fromGeometry
 REF_FY, REF_WIDTH = 2663.16, 4000.0   # RangeSizePrior.REF_FY / REF_WIDTH: fyForFrameWidth(w) = REF_FY * w / REF_WIDTH (cancels in the corridor)
@@ -1086,7 +1124,7 @@ def cmd_infer(a) -> dict:
 
 def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_top_frac: float | None = None,
              window_min=(J3_FROM_MIN, J3_TO_MIN), allow_missing: bool = False, tracks_path: Path | None = None,
-             vp_params: dict | None = None, vl_cal: dict | None = None) -> dict:
+             vp_params: dict | None = None, vl_cal: dict | None = None, ld_params: dict | None = None) -> dict:
     if variant not in VARIANTS:
         raise SystemExit(f"unknown variant {variant!r}; known: {sorted(VARIANTS)}")
     raw = json.loads(Path(raw_path).read_text(encoding="utf-8"))
@@ -1108,6 +1146,10 @@ def simulate(raw_path: Path, run_dir: Path, variant: str, out_dir: Path, crop_to
         if not hasattr(var, "set_vp_params"):
             raise SystemExit(f"--vp-params only applies to the VP variant, not {variant}")
         var.set_vp_params(vp_params)
+    if ld_params is not None:
+        if not hasattr(var, "set_ld_params"):
+            raise SystemExit(f"--ld-params only applies to the LD variant, not {variant}")
+        var.set_ld_params(ld_params)
     if vl_cal is not None:
         if not hasattr(var, "set_calibration"):
             raise SystemExit(f"--vl-cal only applies to the VP and VL variants, not {variant}")
@@ -1316,6 +1358,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--vl-cal", default=None, metavar="JSON|FILE",
                    help="VP / VL variants: virtual-lane calibration {vp_x, vp_y, x_left, x_right, image_w, image_h, created} (JSON text or a "
                         "file): fixed VP + calibrated corridor, scaled to the image size; default: VP estimate + car-width geometry")
+    p.add_argument("--ld-params", default=None, metavar="TAU,TOLR",
+                   help="LD variant (amendment 8 B): EMA time constant ms, max lane RMS px or 'none' (default 100,none)")
     p = sub.add_parser("compare-phone", help="J1 / J2 / J3 of the phone lanes.csv vs the simulation")
     p.add_argument("--sim", required=True, help="simulate output dir")
     p.add_argument("--run", required=True)
@@ -1331,7 +1375,7 @@ def main(argv=None) -> int:
     elif a.cmd == "simulate":
         s = simulate(Path(a.raw), Path(a.run), a.variant, Path(a.out), a.crop_top_frac, (a.j3_from_min, a.j3_to_min), a.allow_missing,
                      Path(a.tracks) if a.tracks else None, parse_vp_params(a.vp_params) if a.vp_params else None,
-                     parse_vl_cal(a.vl_cal) if a.vl_cal else None)
+                     parse_vl_cal(a.vl_cal) if a.vl_cal else None, parse_ld_params(a.ld_params) if a.ld_params else None)
     else:
         s = compare_phone(Path(a.sim), Path(a.run), a.tol, Path(a.out) if a.out else None)
     print(json.dumps(s))
