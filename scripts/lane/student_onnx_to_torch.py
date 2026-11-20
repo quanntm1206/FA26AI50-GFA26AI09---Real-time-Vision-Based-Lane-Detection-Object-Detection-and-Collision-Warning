@@ -88,6 +88,21 @@ def build(a) -> int:
     return 0
 
 
+def export(a) -> int:
+    """Checkpoint -> fp32 ONNX with the shipped interface (input images 1x3x320x800, output logits, opset 17, legacy exporter)."""
+    import torch
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from ufldv2_student import IMG_H, IMG_W, UfldV2Student
+
+    ck = torch.load(a.ckpt, map_location="cpu", weights_only=True)
+    model = UfldV2Student(grid=ck["grid"], hidden=ck["hidden"]).eval()
+    model.load_state_dict(ck["model"])
+    x = torch.zeros(1, 3, IMG_H, IMG_W)
+    torch.onnx.export(model, x, str(a.onnx), input_names=["images"], output_names=["logits"], opset_version=17, dynamo=False)
+    print(f"wrote {a.onnx}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -99,8 +114,11 @@ def main(argv=None) -> int:
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--grid", type=int, default=100)
     b.add_argument("--hidden", type=int, default=512)
+    x = sub.add_parser("export")
+    x.add_argument("--ckpt", type=Path, required=True)
+    x.add_argument("--onnx", type=Path, required=True)
     a = ap.parse_args(argv)
-    return extract(a) if a.cmd == "extract" else build(a)
+    return {"extract": extract, "build": build, "export": export}[a.cmd](a)
 
 
 if __name__ == "__main__":
