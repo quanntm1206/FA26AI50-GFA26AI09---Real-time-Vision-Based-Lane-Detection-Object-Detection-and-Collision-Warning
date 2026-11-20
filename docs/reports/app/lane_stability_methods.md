@@ -246,3 +246,34 @@ TTC min của lead trong 555-563 s (cảnh thật 560 s, ngưỡng WARN 2.7 s):
   - S7 = adaptive + lane_every 3: giữ detector khoảng 7.6 Hz, lane dày hơn.
   - Chạy S4/S6 còn thiếu.
   - Run xác nhận 20 phút + video A/B trước khi đổi default.
+
+## Amendment 10: S7 / S4 / S6 + xác nhận 20 phút S0 vs S7 (2026-11-20 tối)
+Sàng lọc 10 phút, cùng cách chấm như amendment 9, chạy sau khi sạc nhanh lên 96%:
+
+| combo | frame / det / lane Hz | obj R/P | lead agree | TTC MAE | false | real kept | G3 / G4 px | batt max |
+|---|---|---|---|---|---|---|---|---|
+| S7 (adaptive + lane_every 3) | 6.79 / 5.30 / 2.26 | 0.707/0.708 | 0.798 | 1.07 | 0 | 1/2 | 0.830 / 11.1 | 37.8 |
+| S4 (cap12, det/1, lane/5) | 6.07 / 6.00 / 1.21 | 0.707/0.712 | 0.807 | 1.21 | 1 (325 s) | 0/2 | 0.820 / 9.3 | 38.2 |
+| S6 (lane_every_max 5) | 6.40 / 4.90 / 1.28 | 0.708/0.707 | 0.768 | 1.83 | 1 (427 s) | 1/2 | 0.823 / 13.3 | 38.3 |
+
+- Nhiễu do nhiệt: S7, S4, S6 ở trần 5 FPS trong 26–37% thời gian (MODERATE). Các run amendment 9 lúc chiều thì gần như không.
+- Xếp hạng: S0, rồi S7. **C = S7.**
+
+Xác nhận 20 phút trên clip_20min, cửa sổ 316–898 s, chạy S0 rồi S7, có nghỉ nguội. Nhãn mới (theo object, áp dụng chung cho cả hai run) ở `D:/FA26AI71_d4/out/amend10/labels_confirm.json`:
+- 370.5–371.7 false: xe bồn làn phải.
+- 873.5–875.5 false: xe vào nhánh rẽ ra bên phải vạch liền.
+
+| run | frame / det / lane Hz | obj R/P | lead agree | TTC MAE s | false | real kept | G3 / G4 px | batt max | time at cap 5 |
+|---|---|---|---|---|---|---|---|---|---|
+| S0 | 6.49 / 4.03 / 0.81 | 0.698/0.710 | 0.769 | 1.49 | 3 | 1/2 | 0.890 / 12.6 | 39.5 | 56% |
+| S7 | 11.83 / 5.67 / 3.94 | 0.702/0.715 | 0.754 | 1.05 | 2 | 1/2 | 0.897 / 8.2 | 35.5 | 0% |
+
+- Theo luật amendment 10, S7 đạt cả 5 điều kiện:
+  - Pin ≤ 40 °C.
+  - Cảnh thật 1 ≥ 1, cảnh báo sai 2 ≤ 3.
+  - TTC MAE 1.05 ≤ 1.59, lead 0.754 ≥ 0.749.
+  - R×P 0.502 ≥ 0.486.
+  - G4 8.2 ≤ 12.6, G3 0.897 ≥ 0.870.
+- Đã render video A/B (S0 | S7 | CLRNet) để chủ dự án duyệt.
+- **Cảnh báo:** đây là 1 run mỗi bên và nhiệt bị nhiễu nặng (S0 ở trần 5 FPS 56% thời gian, S7 0%). Lợi thế về tần số có thể đến từ trạng thái nhiệt chứ không phải từ tổ hợp.
+- Trước khi đổi default nên chạy lặp đảo thứ tự (S7 rồi S0) cùng một nhiệt độ bắt đầu. Default chưa đổi.
