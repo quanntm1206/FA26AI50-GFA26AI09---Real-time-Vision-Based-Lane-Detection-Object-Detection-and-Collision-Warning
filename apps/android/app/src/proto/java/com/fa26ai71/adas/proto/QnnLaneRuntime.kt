@@ -53,7 +53,17 @@ class QnnLaneRuntime(
 
         /** QNN EP provider options (spike 7 settings). */
         val QNN_OPTIONS = mapOf("backend_type" to "htp", "htp_performance_mode" to "burst", "htp_graph_finalization_optimization_mode" to "3")
+
+        /** amendment 12 H1 (extra htp_perf): performance mode of the next session opened; set before the lane runtime opens. */
+        @Volatile var perfMode: String = "burst"
+
+        /** [QNN_OPTIONS] with htp_performance_mode = [mode] (burst = [QNN_OPTIONS] unchanged). */
+        fun qnnOptions(mode: String): Map<String, String> = QNN_OPTIONS + ("htp_performance_mode" to mode)
     }
+
+    /** htp_performance_mode the session was opened with (amendment 12 H1). */
+    var perfModeUsed = "none"
+        private set
 
     @Synchronized
     private fun open(): OrtSession {
@@ -63,8 +73,9 @@ class QnnLaneRuntime(
             Os.setenv("ADSP_LIBRARY_PATH", adspLibraryPath(nativeLibDir), true)
             OrtSession.SessionOptions().use { so ->
                 so.addConfigEntry("session.disable_cpu_ep_fallback", "1")
-                so.addQnn(QNN_OPTIONS)
-                env.createSession(model.absolutePath, so).also { backend = "htp" }
+                val mode = perfMode
+                so.addQnn(qnnOptions(mode))
+                env.createSession(model.absolutePath, so).also { backend = "htp"; perfModeUsed = mode }
             }
         } catch (t: Throwable) {
             openError = "${t.javaClass.simpleName}: ${t.message}"

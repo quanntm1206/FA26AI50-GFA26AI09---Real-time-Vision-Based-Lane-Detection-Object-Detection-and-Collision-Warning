@@ -28,9 +28,23 @@ object TtcGate {
     const val MODE_OFF = "off"
     const val MODE_ON = "on"
     const val MODE_ON40 = "on40"
+    /**
+     * amendment_12 C1 (`ttc_gate=on40e`): on40 plus an ego-relative closing bound: a same-direction lead cannot close faster than the ego
+     * speed, so a TTC with range / ttc > ego + [EGO_MARGIN_MPS] is dropped when the fused ego speed is known and >= [EGO_MIN_MPS].
+     */
+    const val MODE_ON40E = "on40e"
+    const val EGO_MARGIN_MPS = 3.0
+    const val EGO_MIN_MPS = 3.0
 
-    /** Range limit of [mode]: [MAX_RANGE_M_S1D] for on40, else [MAX_RANGE_M]. */
-    fun maxRangeM(mode: String): Double = if (mode == MODE_ON40) MAX_RANGE_M_S1D else MAX_RANGE_M
+    /** on40 rules apply (40 m range limit, 25 m/s closing bound, stage gate): on40 and on40e. */
+    fun isOn40(mode: String): Boolean = mode == MODE_ON40 || mode == MODE_ON40E
+
+    /** amendment_12 C1: true when [mode] is on40e and [closingMps] exceeds the known ego speed [egoMps] (>= EGO_MIN_MPS) + EGO_MARGIN_MPS. */
+    fun closingAboveEgo(closingMps: Double, egoMps: Double?, mode: String): Boolean =
+        mode == MODE_ON40E && egoMps != null && egoMps >= EGO_MIN_MPS && closingMps > egoMps + EGO_MARGIN_MPS
+
+    /** Range limit of [mode]: [MAX_RANGE_M_S1D] for on40 / on40e, else [MAX_RANGE_M]. */
+    fun maxRangeM(mode: String): Double = if (isOn40(mode)) MAX_RANGE_M_S1D else MAX_RANGE_M
 
     /**
      * [tNs] is the time of the frame the TTC is computed for; the rule uses the history only (kept for the call sites).
@@ -48,10 +62,10 @@ object TtcGate {
      * [MAX_CLOSING_MPS]. Any other [mode], a null [ttcS] or an empty [hist] returns [ttcS] unchanged. A ttc of 0 s (range clamped) at a
      * range above 0 m is an infinite closing speed and is dropped.
      */
-    fun limitClosing(hist: List<RangeSample>, ttcS: Double?, mode: String): Double? {
-        if (mode != MODE_ON40 || ttcS == null || hist.isEmpty()) return ttcS
+    fun limitClosing(hist: List<RangeSample>, ttcS: Double?, mode: String, egoMps: Double? = null): Double? {
+        if (!isOn40(mode) || ttcS == null || hist.isEmpty()) return ttcS
         val rangeM = hist.last().rangeM
-        val tooFast = if (ttcS <= 0.0) rangeM > 0.0 else rangeM / ttcS > MAX_CLOSING_MPS
+        val tooFast = if (ttcS <= 0.0) rangeM > 0.0 else rangeM / ttcS > MAX_CLOSING_MPS || closingAboveEgo(rangeM / ttcS, egoMps, mode)
         return if (tooFast) null else ttcS
     }
 
@@ -59,9 +73,9 @@ object TtcGate {
      * amendment_6d (F23): the on40 rule on a depth-stage TTC (ekf_h / ls5 of DepthTtcStage), which has no app range history:
      * null when the lead range is unknown or > [MAX_RANGE_M_S1D], or when range / ttc > [MAX_CLOSING_MPS]; else [ttcS].
      */
-    fun stageGate(rangeM: Double?, ttcS: Double): Double? {
+    fun stageGate(rangeM: Double?, ttcS: Double, mode: String = MODE_ON40, egoMps: Double? = null): Double? {
         if (rangeM == null || rangeM > MAX_RANGE_M_S1D) return null
-        val tooFast = if (ttcS <= 0.0) rangeM > 0.0 else rangeM / ttcS > MAX_CLOSING_MPS
+        val tooFast = if (ttcS <= 0.0) rangeM > 0.0 else rangeM / ttcS > MAX_CLOSING_MPS || closingAboveEgo(rangeM / ttcS, egoMps, mode)
         return if (tooFast) null else ttcS
     }
 }

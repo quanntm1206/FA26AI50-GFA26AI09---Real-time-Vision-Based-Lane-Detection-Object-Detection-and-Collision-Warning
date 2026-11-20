@@ -400,7 +400,7 @@ class AdasPipeline(
     fun setTtcGate(on: Boolean): Unit = setTtcGate(if (on) TtcGate.MODE_ON else TtcGate.MODE_OFF)
     /** ttc_gate [mode] off | on | on40 (amendment_5c, S1d); on = S1c unchanged. */
     fun setTtcGate(mode: String) {
-        require(mode == TtcGate.MODE_OFF || mode == TtcGate.MODE_ON || mode == TtcGate.MODE_ON40) { "ttc_gate $mode" }
+        require(mode == TtcGate.MODE_OFF || mode == TtcGate.MODE_ON || TtcGate.isOn40(mode)) { "ttc_gate $mode" }
         ttcGateMode = mode
         ttcGateOn = mode != TtcGate.MODE_OFF
         resetTtcGateState()
@@ -697,6 +697,8 @@ class AdasPipeline(
         // amendment 5 (S1c): LeadHold's lead of the last frames, for the debounced lead that is not the candidate (see TtcGate)
         val gateOn = ttcGateOn
         val gateMode = ttcGateMode
+        // amendment_12 C1 (on40e): fused ego speed of this frame for the ego-relative closing bound (read-only Kalman state)
+        val gateEgoMps = if (gateMode == TtcGate.MODE_ON40E) fusedSpeedMps() else null
         if (gateOn) {
             recentHoldLead[recentHoldPos] = hold.lead?.id ?: NO_LEAD
             recentHoldPos = (recentHoldPos + 1) % recentHoldLead.size
@@ -707,7 +709,7 @@ class AdasPipeline(
             else trackRangeHist[id]?.let { hq ->
                 val hl = hq.toList()
                 // on40 (amendment_5c): a TTC implying a closing speed above TtcGate.MAX_CLOSING_MPS is dropped; other modes unchanged
-                TtcGate.limitClosing(hl, TtcEstimator.ttc(hl, tNs), gateMode)
+                TtcGate.limitClosing(hl, TtcEstimator.ttc(hl, tNs), gateMode, gateEgoMps)
             }
         }
         if (debounceOn) {
@@ -783,14 +785,14 @@ class AdasPipeline(
             // closing speed above TtcGate.MAX_CLOSING_MPS (oncoming traffic beyond the median near the vanishing point); other modes unchanged
             lead?.let { l ->
                 val s = depth.firstOrNull { it.trackId == l.id }?.ttcS
-                if (gateMode == TtcGate.MODE_ON40 && s != null) TtcGate.stageGate(l.rangeM, s) else s
+                if (TtcGate.isOn40(gateMode) && s != null) TtcGate.stageGate(l.rangeM, s, gateMode, gateEgoMps) else s
             }
         } else if (debounceOn) {
             // ttc_gate=on: a debounced lead that is not the candidate must have been LeadHold's lead within the last 3 frames
             lead?.let { l -> if (gateOn && l.id !in recentHoldLead) null else trackTtc(l.id) }
         } else {
             val h = rangeHist.toList()
-            if (gateOn && !TtcGate.gate(h, tNs, gateMode)) null else TtcGate.limitClosing(h, TtcEstimator.ttc(h, tNs), gateMode)
+            if (gateOn && !TtcGate.gate(h, tNs, gateMode)) null else TtcGate.limitClosing(h, TtcEstimator.ttc(h, tNs), gateMode, gateEgoMps)
         }
         if (runDet) {
             carry.remember(tracks, depth)

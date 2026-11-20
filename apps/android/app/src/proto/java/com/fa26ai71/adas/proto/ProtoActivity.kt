@@ -156,6 +156,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     j.put("ttc_gate_params", JSONObject().put("mode", TtcGate.MODE_ON40).put("max_range_m", TtcGate.MAX_RANGE_M_S1D)
                         .put("max_closing_mps", TtcGate.MAX_CLOSING_MPS).put("min_history_s", TtcGate.MIN_HISTORY_S)
                         .put("lead_recent_frames", TtcGate.LEAD_RECENT_FRAMES))
+                } else if (fps.ttcGate == TtcGate.MODE_ON40E) {
+                    // amendment_12 C1: on40 constants + the ego-relative closing bound
+                    j.put("ttc_gate_params", JSONObject().put("mode", TtcGate.MODE_ON40E).put("max_range_m", TtcGate.MAX_RANGE_M_S1D)
+                        .put("max_closing_mps", TtcGate.MAX_CLOSING_MPS).put("min_history_s", TtcGate.MIN_HISTORY_S)
+                        .put("lead_recent_frames", TtcGate.LEAD_RECENT_FRAMES).put("ego_margin_mps", TtcGate.EGO_MARGIN_MPS)
+                        .put("ego_min_mps", TtcGate.EGO_MIN_MPS))
                 }
                 // amendment 6 (VP): the plausibility constants of lane_vp=on are logged in run.json; other runs keep their run.json unchanged
                 if (fps.laneVpFilterOn) {
@@ -496,6 +502,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         }
                         val tClr = SystemClock.elapsedRealtime()
                         val h = headless
+                        // amendment 12 H1: HTP performance mode of the QNN lane session (opened lazily on the lane thread); burst = as before
+                        QnnLaneRuntime.perfMode = fpsConfig.htpPerf
                         clrnetRuntime = LaneVariants.open(
                             assets, filesDir, laneModelId, h?.laneThreads ?: LANE_THREADS_DEFAULT, h?.laneSpin ?: true,
                             onFail = { Log.w("AdasProto", "loadModels: CLRNet unavailable $it") }, nativeLibDir = applicationInfo.nativeLibraryDir,
@@ -1901,6 +1909,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 File(dir, "headless.json").writeText(
                     h.toJson().put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
                         .put("lane_backend", LaneVariants.backendOf(clrnetRuntime) ?: "ort_cpu")
+                        .put("lane_htp_perf", (clrnetRuntime as? QnnLaneRuntime)?.perfModeUsed ?: "none")
                         .put("wall_s", (SystemClock.elapsedRealtime() - t0) / 1000.0)
                         .put("skipped_conversions", videoReplay?.skippedConversions ?: 0L)
                         .put("gpu_backend_fallback", headlessDetector?.gpuBackendFallback ?: false)

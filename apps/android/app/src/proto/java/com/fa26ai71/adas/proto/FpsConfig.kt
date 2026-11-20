@@ -72,6 +72,8 @@ data class FpsConfig(
     val laneGrow: Double = 0.3,
     /** lead_hold_recheck (amendment 11, L2): off | on = a held lead <= 40 m outside the ego polygon (with the P1 extension) is dropped */
     val leadHoldRecheck: String = "off",
+    /** htp_perf (amendment 12, H1): QNN EP htp_performance_mode of the HTP lane session; burst = as before (bit-identical) */
+    val htpPerf: String = "burst",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
@@ -81,6 +83,7 @@ data class FpsConfig(
         .put("ttc_gate", ttcGate).put("cutin", cutin).put("lane_window", laneWindow).put("lane_hud_smooth", laneHudSmooth)
         .put("lane_vp", laneVp).put("lane_virtual", laneVirtual).put("lead_ext", leadExt).put("fps_cap", fpsCap)
         .put("lane_exist_margin", laneExistMargin).put("lane_grow", laneGrow).put("lead_hold_recheck", leadHoldRecheck)
+        .put("htp_perf", htpPerf)
 
     /** Frame-rate cap of a frame: [policyCapFps] (<= 0 = none) limited by [fpsCap] when it is set; <= 0 = no cap. */
     fun effectiveCapFps(policyCapFps: Double): Double = when {
@@ -108,7 +111,7 @@ data class FpsConfig(
     val ttcGateOn: Boolean get() = ttcGate != "off"
 
     /** ttc_gate=on40 (amendment_5c, S1d) */
-    val ttcGateOn40: Boolean get() = ttcGate == TtcGate.MODE_ON40
+    val ttcGateOn40: Boolean get() = TtcGate.isOn40(ttcGate)
 
     /** cutin=on */
     val cutinOn: Boolean get() = cutin == "on"
@@ -149,7 +152,7 @@ data class FpsConfig(
         /** lead_debounce (amendment 4c, S1): off | on */
         val LEAD_DEBOUNCE = setOf("off", "on", "on27")
         /** ttc_gate (amendment 5, S1c; amendment_5c, S1d): off | on | on40 */
-        val TTC_GATE = setOf("off", "on", "on40")
+        val TTC_GATE = setOf("off", "on", "on40", "on40e")
         /** cutin (amendment 5, CI): off | on */
         val CUTIN = setOf("off", "on")
         /** lane_window (amendment 5, SD): 1 | 2 | 3 */
@@ -171,6 +174,8 @@ data class FpsConfig(
         val LANE_GROW = setOf(0.3, 1.0)
         /** lead_hold_recheck (amendment 11, L2): off | on */
         val LEAD_HOLD_RECHECK = setOf("off", "on")
+        /** htp_perf (amendment 12, H1): QNN EP htp_performance_mode values */
+        val HTP_PERF = setOf("burst", "sustained_high_performance", "high_performance", "balanced")
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
 
@@ -228,9 +233,11 @@ data class FpsConfig(
             require(grow in LANE_GROW) { "lane_grow $grow" }
             val recheck = str("lead_hold_recheck") ?: "off"
             require(recheck in LEAD_HOLD_RECHECK) { "lead_hold_recheck $recheck" }
+            val perf = str("htp_perf") ?: "burst"
+            require(perf in HTP_PERF) { "htp_perf $perf" }
             return FpsConfig(
                 sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box,
-                rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth, vpFilter, virtual, leadExt, cap, margin, grow, recheck,
+                rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth, vpFilter, virtual, leadExt, cap, margin, grow, recheck, perf,
             )
         }
 
@@ -239,6 +246,7 @@ data class FpsConfig(
             "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion",
             "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp",
             "lane_virtual", "lead_ext", "fps_cap", "lane_exist_margin", "lane_grow", "lead_hold_recheck",
+            "htp_perf",
         )
     }
 }
