@@ -649,5 +649,14 @@
    "phone": "the winner (P1, H1 or P1H1; ties -> fewer changes) runs on the phone vs F23 as amendment 6c/6d; default only after the owner reviews an A/B video",
    "never_relaxed": true
   }
+ },
+ "amendment_7b": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any 7b result. Observed with P1 (lead_ext_replay.py, parity base 0.993-0.994): P1 passes the amendment 7 VN gates on the registered 6c runs (oncoming onset 325 s removed in r1-r3, no real onset lost, B2 0.98-1.00 x), but on the 6d F16_r1 run (not in the registered set) the 325 s oncoming truck stays the lead: the P1 selector excludes it (P1 corridor x 908-1060, truck x 881) but LeadHold keeps it (selected earlier at > 40 m; LeadHold.insideWidenedEgoLane uses the vertical interpX extension), and at 427 s a 2-point far lane fragment (x 1376-1396) is the right ego boundary, so an adjacent-lane tanker at 7.5 m is inside. Labels re-checked per object (track box rendered): 427 s r2 / 6d r1 (tanker right lane) FALSE, 491-492 s DOUBTFUL (adjacent car while the ego car straddles the lane line), 426.55 s r1 and 560-561 s REAL.",
+  "candidates": {
+   "P1b": "P1 + (a) LeadHold: for a held track with range <= 40 m the widened ego-lane test uses the P1 extension toward the VP (same VP as P1); (b) LeadSelector.egoLaneFromUfld ignores a lane with fewer than 5 points (a side without a lane = no ego lane, the corridor fallback applies)."
+  },
+  "evaluation": "as amendment_7, on the 6c F16_r1..r3, 6d F16_r1..r2 and 6d2 F16 runs; same labels; base parity >= 0.99 per run",
+  "gates": "as amendment_7 (vn, kitti, b2, phone), never relaxed"
  }
 }
