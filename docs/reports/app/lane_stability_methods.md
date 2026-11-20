@@ -277,3 +277,54 @@ Xác nhận 20 phút trên clip_20min, cửa sổ 316–898 s, chạy S0 rồi S
 - Đã render video A/B (S0 | S7 | CLRNet) để chủ dự án duyệt.
 - **Cảnh báo:** đây là 1 run mỗi bên và nhiệt bị nhiễu nặng (S0 ở trần 5 FPS 56% thời gian, S7 0%). Lợi thế về tần số có thể đến từ trạng thái nhiệt chứ không phải từ tổ hợp.
 - Trước khi đổi default nên chạy lặp đảo thứ tự (S7 rồi S0) cùng một nhiệt độ bắt đầu. Default chưa đổi.
+
+## Amendment 11: lane dài hơn (A1 / A2) + lead (L1 / L2) (2026-11-20 tối)
+- **Đăng ký:** `f3f79f0`. **Code:** `6e5a30f`.
+- **Dữ liệu:** `lane_replay.py infer --logits-all` trên C20_S7_F16_r1 (4885 kết quả lane, ONNX QDQ u16_pc, ORT CPU), raw `D:/FA26AI71_d4/out/amend11/raw_c20_s7.json`.
+- **Script:** `D:/FA26AI71_d4/out/amend11/step1.ps1`. Đầu xa lane so với CLRNet đo bằng `scripts/phone/lane_top_row.py`.
+
+### Bước 1: tune trên phút 0–5
+Luật chọn τ: lấy τ lớn nhất có G3 ≥ v2 − 0.02 và G4 ≤ v2.
+
+| variant | G3 | G4 | top p50 | lệch CLRNet |
+|---|---|---|---|---|
+| v2 | 0.93 | 7.78 | 614.7 | 42.1 |
+| A1 0.5 | 0.93 | 7.95 | 604.2 | 31.6 |
+| A1 1 | 0.93 | 7.48 | 598.9 | 26.3 |
+| A1 2 | 0.93 | 7.99 | 593.6 | 21.0 |
+| A1 3 | 0.93 | 8.06 | 583.1 | 10.5 |
+| A2 | 0.93 | 7.78 | 593.6 | 21.0 |
+
+Kết quả: chọn **τ = 1**. τ 0.5 / 2 / 3 đều trượt G4.
+
+### Bước 1: test trên phút 5.27–15
+Gate so với v2 cùng cửa sổ:
+
+| variant | G3 | G4 | NL | J3 | top p50 / CLRNet | lệch | verdict |
+|---|---|---|---|---|---|---|---|
+| v2 | 0.8927 | 7.981 | 0.0356 | 3.237 | 630.5 / 577.8 | 52.7 | – |
+| A1 τ1 | 0.8949 | 7.891 | 0.0369 ✗ | 3.236 | 625.3 | 47.5 ✗ | FAIL |
+| A2 | 0.8945 | 7.988 ✗ | 0.0365 ✗ | 3.308 | 609.5 | 31.7 ✗ | FAIL |
+| A1A2 τ1 | 0.8958 | 7.860 | 0.0369 ✗ | 3.236 | 593.6 | 15.8 ✗ (rút 36.9 px, cần ≥ 40) | FAIL |
+
+- Bước 1 không chọn được biến thể lane nào. Vì vậy L1 không được chấm (luật amendment 11).
+- A1A2 trượt sát nút: G3 và G4 tốt hơn v2, lane dài hơn rõ, nhưng NL +0.0013 và chỉ rút được 37 px.
+- Video offline (chỉ để xem, không phải kết quả đo): `E:\week_runs\demo_a11\a11_lane_v2_vs_A1A2.mp4`.
+
+### Bước 2: L2 (lead_hold_recheck) replay trên 316–898 s
+| run | base parity | base onsets | L2 onsets |
+|---|---|---|---|
+| C20_S0 | 0.9897 (< 0.99, không hợp lệ) | 321, 370.7, 560.4, 874.6 | 370.7, 560.4, 874.6 (bỏ được 321 xe ngược chiều) |
+| C20_S7 | 0.9916 | 325.2, 560.4, 561.4, 874.6 | không đổi |
+
+- Trên run hợp lệ không bớt được cảnh báo sai nào, nên L2 **FAIL**.
+- Lý do: xe ngược chiều được LeadSelector chọn lại mỗi frame (đa giác ego kéo dọc / P1 hướng về giữa ảnh trên đoạn cua trái). LeadHold không tham gia vào việc chọn này.
+
+### Kết luận
+- Amendment 11 không có ứng viên nào đạt, nên bước 3 (phone ABBA) không chạy.
+- S7 vẫn là ứng viên default (cần bạn duyệt video amendment 10).
+- Hướng tiếp theo (cần đăng ký amendment mới):
+  - Lane: chưng cất / fine-tune student với nhãn CLRNet ở các row anchor, tăng recall phần xa (báo cáo deep-research mục 4).
+  - Lead: corridor xác suất mở rộng theo khoảng cách + kiểm tra tốc độ tiếp cận so với tốc độ GPS của ego để loại xe ngược chiều.
+  - TTC: filter có gia tốc + bù độ trễ.
+  - Phần cứng: power mode HTP của lane, thermal controller theo ngưỡng MODERATE của máy.
