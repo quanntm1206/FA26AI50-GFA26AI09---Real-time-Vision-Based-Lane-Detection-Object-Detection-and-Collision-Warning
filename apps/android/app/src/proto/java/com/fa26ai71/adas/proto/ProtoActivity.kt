@@ -138,10 +138,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
          */
         val vlCal: VirtualLaneCalibration.Result? = null,
         val vlCalSource: String = "geometry",
+        /** amendment_12 C1: `gps_csv` extra = a file in filesDir (video_ms, speed_mps, speed_acc_mps) driving the ego speed; null = SIM as before. */
+        val gpsCsv: File? = null,
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
-            .put("thermal_policy", thermalPolicy).put("lane", if (laneOff) "off" else "on")
+            .put("thermal_policy", thermalPolicy).put("lane", if (laneOff) "off" else "on").put("gps_csv", gpsCsv?.name ?: "")
             .put("lane_mode", laneMode).put("lane_model", laneModel).put("lane_threads", laneThreads)
             .put("lane_spin", if (laneSpin) "on" else "off").put("yuv_path", yuvPath)
             .put("lane_asset", LaneVariants.ALL[laneModel]?.asset?.assetPath ?: "")
@@ -402,6 +404,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }
         headless = parseHeadless(intent)
         if (headless == null) permissions.launch(perms.toTypedArray())   // headless runs read an app-private clip only
+        // amendment_12 C1: a headless run takes its ego speed only from the gps_csv extra (none = SIM speed, as every earlier run)
+        headless?.let { h -> gpsCsv = h.gpsCsv?.let { GpsCsvSpeed.parse(it.readText()) } }
 
         applyBatteryIntent(
             registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED)),
@@ -1854,6 +1858,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             fps = FpsConfig.fromExtras(FpsConfig.KEYS.associateWith { i.getStringExtra(it) }),
             vlCal = vlExplicit ?: vlStored,
             vlCalSource = if (vlExplicit != null) "vl_cal" else if (vlStored != null) "stored" else "geometry",
+            gpsCsv = i.getStringExtra("gps_csv")?.trim()?.ifEmpty { null }?.let { name ->
+                File(filesDir, name).also { require(it.isFile) { "headless gps_csv missing: ${it.absolutePath}" } }
+            },
         )
     }
 
