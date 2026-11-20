@@ -60,6 +60,8 @@ paths_extra:
   # v11 (DistFormer-comparable evaluation data)
   kitti_object_v11: data/canonical/KITTI/Object/training      # calib, image_2, label_2, velodyne
   kitti_tracking_v11: data/canonical/KITTI/Tracking/training  # image_02, label_02, calib, oxts
+  # v13 external test (Argoverse 2 Sensor val, ring_front_center + cuboids only; scripts/133)
+  argoverse2: data/argoverse2
   carla_project: paper-tomas2023-trisim          # old project; its configs/runs.yaml names the CARLA row folders (read-only)
   detections_cache: paper-tomas2023-trisim/outputs/20261020T091659Z_detections  # raw_dets.jsonl + summary.json (yolov10s, imgsz 640, conf 0.25)
 
@@ -318,3 +320,22 @@ v10:
     gate_nis: 9.0
     core_shrink: 0.15                  # dense cues: box core = box shrunk by this fraction per side
   export: {calib_n: 300, calib_methods: [MinMax, Percentile, Entropy], warmup: 20, runs: 300, g4_ms: 5.0, g5_dmid: 2.0}
+
+v13:                                   # OX-S scale-matching TTC net + Argoverse 2 external test (protocols/protocol_v13.json)
+  nusc_gt_run: outputs/20261114T042908Z_v12_nusc_gt   # v12 nuScenes GT (objects.csv, tracks.csv); train split -> OX-S training pairs
+  gaps: [1, 2, 3]                      # KITTI Tracking pair gaps k (10 Hz)
+  net:
+    backbone: mobilenetv4_conv_small.e2400_r224_in1k
+    crop_pad: 0.25
+    min_box_px: 20
+    logtau_range: [-0.38, 0.18]        # synthetic stage (inside the OX-S bin range [-0.40, 0.20])
+    center_jitter: 0.04
+    size_jitter: 0.04
+    stage1_epochs: 6
+    stage1_epoch_size: 40000
+    stage2_epochs: 10
+    synthetic_share: 0.33              # stage 2: fraction of synthetic pairs mixed into each epoch
+    batch: 128
+    lr: 0.0006
+    seeds: [17, 29, 41]
+    dev_noise_seed: 1234
