@@ -914,5 +914,12 @@
    "D1": "G3 0.8597 vs shipped 0.8927: fails G3 >= v2 - 0.02 (0.8727) but 0.8597 >= 0.95 x 0.8927 = 0.8481 -> PASS_conditional (FAIL under amendment_12 gates). Failure mode: lanes dropped in the stopped / occluded intersection scene 570-630 s (left side 207 frames lost, 125 gained); not quantization (fp32 G3 0.8584)",
    "D1_phone": "ABBA A = S7 + gps_csv, B = A + lane_model ufldv2s800_a12d1_htp (QDQ sha256 c1d4e1fb6119832c7e2bd53a7597d6318206801276c0ce8b759ba13a271c855c); B must run lane_backend htp; target: G4 <= A, ego-pair top row p50 gap to CLRNet >= 40 px smaller than A, G3 >= 0.95 x A"
   }
+ },
+ "amendment_12d": {
+  "date_utc": "2026-11-21",
+  "by": "owner 2026-11-21 (cannot unplug the charger on time; \"tưởng chưa dưới 20 là được\")",
+  "change": "ABBA start condition battery >= 70 % -> >= 25 % for the amendment 12 runs still to come (C1 B2 / A2, D1, H1); battery only as before",
+  "reason": "70 % was a conservative choice of amendment 10, not measured. Checked 2026-11-21: Samsung automatic power saving off (settings global low_power=0, no trigger level); the only hard limit is the app STOP at battery <= 15 % (ThermalPolicy.decide); a 20-min run uses ~7 %, so a run started at 25 % ends ~18 %",
+  "control": "battery level at the start / end of every run is reported in the ABBA table; ABBA order cancels a linear drift; if frame Hz, power or battery temperature track the battery level across runs it is reported"
  }
 }
