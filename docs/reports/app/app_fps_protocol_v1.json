@@ -658,5 +658,24 @@
   },
   "evaluation": "as amendment_7, on the 6c F16_r1..r3, 6d F16_r1..r2 and 6d2 F16 runs; same labels; base parity >= 0.99 per run",
   "gates": "as amendment_7 (vn, kitti, b2, phone), never relaxed"
+ },
+ "amendment_8": {
+  "date_utc": "2026-11-20",
+  "status": "registered before any amendment 8 result, approved by the owner 2026-11-20 ('A cho lane chay 5 frame ... B oke lam AB di'). Observed before: the user sees jagged / scribbled lanes on the phone. Every lane candidate so far failed its gate (v3 Kalman, row filter, decoder window, HUD 1 Euro, VP filter: VP halved JA but G3 -0.12). On the clip the lane runs about once per 8 frames (6d2 F16_r2: 1294 lane results / 10402 frames) because lane_every=speed has no ego speed (speed_mps 0) and uses its widest spacing; the HUD draws the raw student polyline (no row continuity).",
+  "candidates": {
+   "A": "lane_every_max=5 (existing extra, lane_every=speed capped at 5 frames; on the clip = a lane result every 5 frames)",
+   "B": "lane_hud_smooth=fit (display only, new value next to off / on): every HUD frame the HUD lanes (LaneInterpolator output) are refitted with one road model shared by all lanes, x = vx + k / (y - h) + b_i * (y - h) (vanishing point (vx, h), shared curvature term k, one slope b_i per lane; hyperbolic lane template as in Kluge & Lakshmanan IV 1995, doi:10.1109/IVS.1995.528257; shared-VP lane model as in Wang, Teoh & Shen IVC 2004, doi:10.1016/j.imavis.2003.10.003). Lanes with >= 4 points and y span >= 30 px take part; h from a grid 0.40-0.62 H (step 0.01 H, rows within 20 px below h dropped) minimising the joint residual, h smoothed with an EMA (time constant 1 s); vx, k and each b_i smoothed with an EMA of time constant TAU (lane slots matched by x at y_ref within 80 px, a slot unseen for 400 ms is dropped); a lane whose RMS residual to the joint fit is > TOLR px is not drawn. Each lane is drawn as the model curve sampled every 10 px over its own observed row range (no extrapolation). Decision lanes, lanes.csv, lead, TTC and events never see it."
+  },
+  "design": "TAU in {0, 100, 200} ms and TOLR in {6, 10, none} chosen on clip minutes 0-5 only (best J3 with HUD G4 <= 1.10 x v2); scoring minutes 5-15",
+  "evaluation": {
+   "B_offline": "lane_replay.py simulate on the F17 run E:/adastest_data/runs/P/F15_r1 (raw D:/FA26AI71_d4/out/amend5/raw_f15_r1_logits.json), variant v2 vs LD; score_g3_frame.py --hud-jsonl (CLRNet-R18 reference, same cache) minutes 5-15",
+   "A_phone": "queue group P, F15 (F17) vs F16 = F15 + lane_every_max 5, 2 rounds counterbalanced, battery; lane result rate and HUD lane age (frame video_ms - video_ms of the lane result the frame uses, from metrics.csv lane_seq + lanes.csv) minutes 5-15"
+  },
+  "gates": {
+   "B": "HUD J3 p90 <= 0.8 x v2; HUD G4 mean <= 1.10 x v2; HUD G3 >= v2 - 0.05; HUD NL <= v2; HUD JA p90 reported only (a fitted curve is smooth by construction); decision lanes / offline_run.json identical to v2 (unit test + replay check)",
+   "A": "per run: warn_rate >= F17 of the same campaign - 1.0, L3 pass, labelled false warning onsets <= 2 / 10 min and the real 560-561 s onset kept when F17 of the same round has it; HUD lane age p50 <= 0.75 x F17",
+   "display": "default change only after the owner approves an A/B video (F17 | A | B | A+B)",
+   "never_relaxed": true
+  }
  }
 }
