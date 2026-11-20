@@ -91,6 +91,12 @@ object LaneVariants {
             ModelAsset("lane_student", "models/ufldv2s800_student_qdq_u16_pc.onnx", "9028e7c522316cbd58f6c064d02c88a198a736ce3201028c1cccb0244a7a5c5b", "ufldv2s800-student-s43-qdq-u16pc"),
             800, 320, studentGrid = 100, qnn = true,
         ),
+        // amendment 12 D1: the same student fine-tuned on A73 CLRNet-R18 pseudo-labels (6142 pool frames, session 130656 excluded) +
+        // CULane, seed 17 ep08, same QDQ recipe; offline PASS_conditional (amendment_12c), phone ABBA only
+        "ufldv2s800_a12d1_htp" to Variant(
+            ModelAsset("lane_student", "models/ufldv2s800_student_a12d1_qdq_u16_pc.onnx", "c1d4e1fb6119832c7e2bd53a7597d6318206801276c0ce8b759ba13a271c855c", "ufldv2s800-student-a12d1-qdq-u16pc"),
+            800, 320, studentGrid = 100, qnn = true,
+        ),
         "clrnet640_split_gs" to Variant(
             ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.head.gs.onnx", "cb2efd4a3186acd40901d0bc60326c8cc97c6d50024fff5e1c5caba9b6a15c5f", "clrnet-r18-e5-640x256-head-gs"),
             640, 256,

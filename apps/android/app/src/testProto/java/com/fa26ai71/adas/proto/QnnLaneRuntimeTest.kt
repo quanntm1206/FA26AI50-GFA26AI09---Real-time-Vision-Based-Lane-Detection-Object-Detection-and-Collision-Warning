@@ -17,8 +17,20 @@ class QnnLaneRuntimeTest {
         assertEquals("models/ufldv2s800_student_qdq_u16_pc.onnx", v.asset.assetPath)
         assertEquals("9028e7c522316cbd58f6c064d02c88a198a736ce3201028c1cccb0244a7a5c5b", v.asset.expectedSha256)
         assertTrue("ufldv2s800_htp" in BenchExtras.LANE_EXTRA)
-        // only this variant uses QNN
-        assertEquals(listOf("ufldv2s800_htp"), LaneVariants.ALL.filterValues { it.qnn }.keys.toList())
+        // QNN variants: the shipped student and the amendment 12 D1 candidate
+        assertEquals(listOf("ufldv2s800_htp", "ufldv2s800_a12d1_htp"), LaneVariants.ALL.filterValues { it.qnn }.keys.toList())
+    }
+
+    @Test
+    fun a12d1VariantPinsItsQdqFile() {
+        val v = LaneVariants.ALL.getValue("ufldv2s800_a12d1_htp")
+        assertTrue(v.qnn)
+        assertEquals(100, v.studentGrid)
+        assertEquals(800, v.inputW); assertEquals(320, v.inputH)
+        assertEquals("models/ufldv2s800_student_a12d1_qdq_u16_pc.onnx", v.asset.assetPath)
+        assertEquals("c1d4e1fb6119832c7e2bd53a7597d6318206801276c0ce8b759ba13a271c855c", v.asset.expectedSha256)
+        // the app default stays the shipped student
+        assertEquals("ufldv2s800_htp", AppDefaults.LANE_MODEL)
     }
 
     @Test
