@@ -899,5 +899,20 @@
    "offline": "the C1_offline replay uses the ego speed of gps_clip20.csv (GpsCsvSpeed.at: nearest sample within 1500 ms) instead of metrics.csv speed_mps; written after the replay with metrics.csv speed (0 m/s, no frame dropped) was seen; gates unchanged",
    "phone": "C1 ABBA arms: A = S7 + gps_csv, B = S7 + gps_csv + ttc_gate on40e (the ego speed source is the same in both arms; only the gate differs)"
   }
+ },
+ "amendment_12c": {
+  "date_utc": "2026-11-21",
+  "by": "owner decision 2026-11-21 (\"nếu tụt không quá nhiều thì giữ làm PASS with condition, đừng đánh fail\"; tolerance chosen: <= 5 % relative; scope: D1 and later candidates, not amendment 11 A1A2; phone order C1 -> D1 -> H1)",
+  "status": "owner rule added after the D1 offline result was seen; earlier gates are not edited; verdicts are reported under both rules",
+  "rule": "PASS_conditional: a candidate that fails exactly one registered gate, where that metric is within 5 % relative of its baseline (higher-is-better: x >= 0.95 x base; lower-is-better: x <= 1.05 x base; a required improvement, e.g. top row >= 40 px closer: >= 95 % of the requirement)",
+  "conditions": [
+   "goes to the phone ABBA; on the phone the same metric (mean of the two pairs) must also be within 5 % relative of the base arm, and every other ABBA condition must hold",
+   "the failure mode behind the failed gate is written in the report",
+   "a default change still needs the owner A/B video approval"
+  ],
+  "applied": {
+   "D1": "G3 0.8597 vs shipped 0.8927: fails G3 >= v2 - 0.02 (0.8727) but 0.8597 >= 0.95 x 0.8927 = 0.8481 -> PASS_conditional (FAIL under amendment_12 gates). Failure mode: lanes dropped in the stopped / occluded intersection scene 570-630 s (left side 207 frames lost, 125 gained); not quantization (fp32 G3 0.8584)",
+   "D1_phone": "ABBA A = S7 + gps_csv, B = A + lane_model ufldv2s800_a12d1_htp (QDQ sha256 c1d4e1fb6119832c7e2bd53a7597d6318206801276c0ce8b759ba13a271c855c); B must run lane_backend htp; target: G4 <= A, ego-pair top row p50 gap to CLRNet >= 40 px smaller than A, G3 >= 0.95 x A"
+  }
  }
 }
