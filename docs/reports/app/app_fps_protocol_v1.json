@@ -891,6 +891,13 @@
    "limitation": "pseudo-labels come from the same trip, camera and day as the evaluation clip (other sessions); offline gains are in-domain and may be optimistic for other roads; CLRNet-R18 is both the teacher and the G3/G4 reference"
   },
   "order": "phone: H1 screening, then H1 ABBA (if chosen), then C1 / D1 ABBA as each passes offline; one change per comparison; battery < 70 % -> wait for the owner to charge",
-  "labels": "labels_a11.json unchanged (426.3-426.8 doubtful)"
+  "labels": "labels_a11.json unchanged (426.3-426.8 doubtful)",
+  "C1_ego_speed_source": {
+   "date_utc": "2026-11-21",
+   "finding": "headless phone runs load no GPS CSV (gpsCsv only from the interactive picker), so metrics.csv speed_mps is 0 in every C20 run and on40e cannot act on the phone as registered (\"fused ego speed v (GPS Kalman / replay GPS)\")",
+   "fix": "headless extra gps_csv = a file in the app filesDir (clips/gps_clip20.csv); a headless run without it keeps SIM speed as before. gps_clip20.csv = raw session 20261004_130656 gps.csv (video_ms, speed_mps, speed_acc_mps) for video_ms 0-615006 and again shifted by +615006 ms (a73_130656_20min.mp4 = the 10-min clip twice; offset checked by frame matching at clip 100 / 300 / 500 s -> raw +0 ms and 700 / 874.6 / 1100 s -> raw -615006 ms)",
+   "offline": "the C1_offline replay uses the ego speed of gps_clip20.csv (GpsCsvSpeed.at: nearest sample within 1500 ms) instead of metrics.csv speed_mps; written after the replay with metrics.csv speed (0 m/s, no frame dropped) was seen; gates unchanged",
+   "phone": "C1 ABBA arms: A = S7 + gps_csv, B = S7 + gps_csv + ttc_gate on40e (the ego speed source is the same in both arms; only the gate differs)"
+  }
  }
 }
