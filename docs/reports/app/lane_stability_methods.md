@@ -377,3 +377,20 @@ Gate so với v2 cùng cửa sổ:
 - G3 giảm không do lượng tử hoá (fp32 cũng 0.858).
 - Frame mất khớp tập trung ở 570–630 s, bên trái (207 mất, 125 được). Cảnh này xe đứng chờ đèn đỏ ở ngã tư, lane gần bị xe phía trước che: D1 gần như không vẽ lane, bản ship và CLRNet vẫn vẽ.
 - Giả thuyết: pool frame lấy mẫu theo lưới 2 s nên ít cảnh dừng / che khuất; nhãn CLRNet ở cảnh này có thể thưa. Cần amendment mới (lấy thêm frame dừng / che khuất, hoặc trộn tỉ lệ CULane cao hơn), không sửa D1 sau khi đã thấy kết quả.
+
+### C1 phone ABBA (`ttc_gate=on40e`, A = S7 + gps_csv, B = A + on40e; 20 phút; pin bắt đầu 80 / 72 / 65 / 58 %, amendment 12d)
+| run | frame Hz | object Hz | lane Hz | lead_agree | TTC MAE | onsets (nhãn a12) | G3 | G4 | power mW | pin max °C |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | 12.53 | 6.10 | 4.17 | 0.754 | 0.865 | 385.2 doubtful, 560.4 R | 0.893 | 8.19 | 3004 | 34.7 |
+| B1 | 11.88 | 5.67 | 3.96 | 0.764 | 1.081 | 560.6 R | 0.893 | 7.96 | 3016 | 35.0 |
+| B2 | 12.17 | 5.89 | 4.06 | 0.762 | 1.171 | 492.1 doubtful, 560.4 R, 561.2 R | 0.898 | 7.93 | 3089 | 34.8 |
+| A2 | 12.02 | 5.78 | 4.01 | 0.757 | 0.871 | 560.0 R, 560.8 R | 0.893 | 7.94 | 3074 | 35.3 |
+
+- GPS có thật trong run (13477 / 15118 frame có speed > 0, max 24.1 m/s).
+- Onset 385.2 và 492.1 được gán nhãn doubtful từ ảnh, không nhìn arm (`D:/FA26AI71_d4/out/amend12/labels_a12.json`).
+- **Kết luận theo gate đăng ký: C1 NOT PASS.** Hai lý do:
+  - TTC MAE của B trung bình 1.126, của A 0.868: +0.26 > +0.10.
+  - Mục tiêu "false B ≤ false A − 1" không kiểm được, vì ở cả 4 run, kể cả arm A, không có cảnh báo sai nào (xe ngược chiều 325 s và nhánh rẽ 874 s không xảy ra lần nào).
+  - Theo 12c cũng không đạt có điều kiện, vì trượt 2 mục.
+- Chẩn đoán MAE: áp C1 offline lên chính 2 run A chỉ bỏ 2 / 5 frame TTC của lead, MAE không đổi (0.865 / 0.871). C1 không đổi lead selection, cũng không đổi bộ lọc ekf_h. Vậy +0.26 không đến từ cơ chế của C1 mà nhiều khả năng là nhiễu giữa run (≈ 120–137 cặp TTC mỗi run, sai số đuôi dài). Với n = 2 run mỗi arm, chưa đủ để kết luận.
+- Bằng chứng còn lại cho C1 là offline: C20 S7 / S0, false 5 → 3 (bỏ đúng 2 lần xe ngược chiều), real giữ, MAE không đổi.
