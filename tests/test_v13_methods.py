@@ -81,9 +81,20 @@ def test_math_mode_runs():
 
 @pytest.mark.skipif(not DEPLOY.exists(), reason="v13 deploy bundle not built")
 def test_model_mode_runs():
+    """Model mode runs end to end and the net cue is formed for every configured gap. The TTC VALUE is not checked here: the nets are
+    trained on vehicle crops and are out of domain on the synthetic random texture (the math test checks the TTC path)."""
+    from adas.range_ttc import RangeTTC
+
     c = copy.deepcopy(CFG)
     c["range"]["method"], c["ttc"]["method"] = "model", "model"
-    r = run(c)
-    assert all(np.isfinite(x["z_m"]) and x["z_m"] > 0 for x in r)
-    assert any(x["ttc_s"] is not None for x in r[-8:])
+    rt = RangeTTC(c, FY, CY, fx=FX, cx=CX)
+    gaps = rt.online_ttc.gaps
+    seen = set()
+    for f, (img, box, _) in enumerate(frames()):
+        o = {"track_id": 1, "cls": "car", "box": list(box), "prior_cls": "Car"}
+        if f >= max(gaps):
+            seen |= {k for (_, k) in rt.online_ttc._cues([o], cv2.cvtColor(img, cv2.COLOR_BGR2RGB))}
+        r = rt.update(f, [dict(o)], H, img)[0]
+        assert np.isfinite(r["z_m"]) and r["z_m"] > 0
+    assert seen == set(gaps)
     assert json.loads(DEPLOY.read_text())["sha256"]

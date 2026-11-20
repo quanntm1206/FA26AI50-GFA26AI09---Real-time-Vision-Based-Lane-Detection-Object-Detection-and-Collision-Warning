@@ -11,8 +11,8 @@ ttc.filter (exp/range-v7, Distance_TTC_v2 protocol_v8_ttc_kf.json):
 range.vehicle_type.enabled: per-track body type (adas.vehicle_type) -> per-type height instead of the class prior.
 
 v13 (exp/math-model-v13): two method families chosen by the Distance_TTC_v2 v12/v13 ladders (dtt.v13.online), selected by config:
-  range.method  v2m (default, unchanged) | math (D5 = D4 fused cues + track Kalman) | model (L2-int8 residual head on D4)
-  ttc.method    filter (default: ttc.filter as above) | math (T3 = EKF-h + KLT scale cue) | model (T-M = EKF-h + OX-S net cue)
+  range.method  v2m (default, unchanged) | math (D5 = D4 fused cues + track Kalman) | model (the bundle's depth model: L1 ensemble residual head on FUc)
+  ttc.method    filter (default: ttc.filter as above) | math (T3 = EKF-h + KLT scale cue) | model (EKF-h + the bundle's net cue: OX-M, gaps 1-2)
 Models / parameters come from the deploy bundle v13.deploy_json (Distance_TTC_v2/results/v13_deploy/deploy.json). Warning levels use
 the same min-closing gate, max TTC and hysteresis as ekf_h.
 """

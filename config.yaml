@@ -51,7 +51,7 @@ range:
     offset_window: 2000       # detections kept for the running camera offset
     offset_min_n: 200         # V2-M only until this many usable detections were seen (v7: p95 offset error ~3 % at 200, ~9 % at 50)
     offset_ratio_range: [0.7, 1.4]   # exp(offset) outside this -> keep V2-M (KITTI days: 0.96-1.17)
-  # v13: v2m (default, V2-M / FUc as configured) | math (D5: D4 fused cues + track Kalman) | model (L2-int8 residual head)
+  # v13: v2m (default, V2-M / FUc as configured) | math (D5: D4 fused cues + track Kalman) | model (L1 ensemble residual head, bundle)
   method: v2m
   # detector class -> KITTI prior class. bus/motorcycle/bicycle have no own KITTI prior (assumption, see README)
   class_to_prior: {car: Car, truck: Truck, bus: Truck, pedestrian: Pedestrian, rider: Cyclist,
@@ -75,7 +75,7 @@ ttc:
   min_closing_mps: 0.5
   # exp/range-v7 (Distance_TTC_v2 protocol_v8_ttc_kf.json): ls5 (E1) | ekf_h (default since 2026-11-09, user decision) | ekf (rejected)
   filter: ekf_h
-  # v13: filter (= ttc.filter above, default) | math (T3: EKF-h + KLT scale cue) | model (T-M: EKF-h + OX-S net cue)
+  # v13: filter (= ttc.filter above, default) | math (T3: EKF-h + KLT scale cue) | model (EKF-h + OX-M net cue, bundle)
   method: filter
   kf: {sigma_e: 1.5, sigma_a: 10.0, sa_min: 0.05, sa_max: 1.0, sigma_l0: 0.05, sigma_r0: 0.5, gate_nis: 9.0,
        max_skips: 3, max_jump: 1.3, max_gap_s: 0.25, max_rT: 0.5, min_age: 5,
@@ -119,5 +119,5 @@ latency:
 # range.method != v2m or ttc.method != filter. Bundle = parameters + ONNX models + priors (README "Chế độ math vs model").
 v13:
   deploy_json: "{dtt_repo}/results/v13_deploy/deploy.json"
-  threads: 1               # ONNX Runtime intra-op threads for L2 / OX-S
+  threads: 1               # ONNX Runtime intra-op threads for the L1 / OX-M nets
   track_max_age_s: 1.0     # forget a track's filter state after this long unseen

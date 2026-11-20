@@ -58,11 +58,12 @@ Module của Khang (`Distance_TTC_v2`) có 2 họ phương pháp. Chọn bằng 
 |---|---|---|---|
 | `range.method` | `v2m` (mặc định) | V2-M `Z = f·H/h` (+ FUc nếu bật `fusion_gp`) — như các nhánh trước | khoá luận Ch. V, VII |
 | | `math` | **D5**: D4 (cue chiều cao V2-M + cue tiếp đất tự hiệu chỉnh theo camera + xử lý box cắt mép, gộp log theo 1/σ²) rồi Kalman ln Z theo track | v12: D2/D4/D5 "không kém" trên nuScenes |
-| | `model` | **L2-int8**: head dư bất biến camera (MobileNetV4-S crop + hình học chuẩn hoá theo f/horizon) trên nền D4, ONNX int8 3.5 MB | nhãn **accuracy** trên 2 tập ngoài: nuScenes AbsRel 0.1058, Argoverse 2 0.1097 (box YOLO, mặt gần; D0 gốc 0.1389 / 0.1271) |
+| | `model` | **L1**: head dư v11 (ensemble 3 seed MobileNetV4-S crop + vector hình học) trên nền FUc, ONNX int8 10 MB, ~2.3 ms/vật | model học tốt nhất trên Argoverse 2: AbsRel 0.1060 (nuScenes 0.1210; D0 gốc 0.1271 / 0.1389) |
 | `ttc.method` | `filter` (mặc định) | `ttc.filter` (`ekf_h`) như trước | v8 |
 | | `math` | **T3**: EKF-h + cue scale từ điểm KLT trong box (OpenCV) | v12: nhãn **accuracy**, nuScenes MiD 57.4 |
-| | `model` | **T-M**: EKF-h + cue log τ từ model **OX-S** (so khớp đa scale 2 crop, ONNX int8 0.19 MB, 1.27 ms/cặp CPU 1 luồng) | v13 Argoverse 2: T-M − T2 = −2.3 [−4.3; −0.8] (accuracy) nhưng MiD 70.5 vs T3 59.3 → **T3 (`math`) vẫn tốt hơn** (`Distance_TTC_v2/results/v13/tables.md`) |
+| | `model` | EKF-h + cue log τ từ **OX-M** (Siamese MobileNetV4-S, gap 1 và 2), ONNX int8 1.4 MB, ~2.6 ms/cặp | model học tốt nhất trên Argoverse 2: MiD 64.3 (nuScenes 96.2) — vẫn kém T3 `math` (59.3 / 57.4) |
 
+- `model` = model học tốt nhất của mỗi module **trên Argoverse 2**, chọn sau khi đã thấy kết quả test (hậu kiểm, yêu cầu 2026-11-21) → số AV2 của L1 / OX-M lạc quan.
 - Mọi tham số / model nằm trong bundle `{dtt_repo}/results/v13_deploy/deploy.json` (`v13.deploy_json`), có SHA256 từng file.
 - Mức cảnh báo của T3/T-M dùng cùng cổng (`min_closing_mps`, `max_ttc_s`) và hysteresis như `ekf_h`.
 - `range.method: math|model` tự hiệu chỉnh offset cue tiếp đất theo camera (không nhãn) sau 200 detection; trước đó dùng offset KITTI.
@@ -81,8 +82,8 @@ $PY scripts/32_run_methods_kitti.py --range-method model --ttc-method model
 Mỗi lần ghi `outputs/<UTC>_v13_methods/<range>_<ttc>/rows_<seq>.csv` (box, `z_m`, `ttc_s`, `ttc_rate`, `level`, `in_path`) +
 `latency.csv` + `run.json`. Metric nên báo: khoảng cách AbsRel (mốc mặt gần), TTC MAE/MiD, FCW precision/recall, báo động sai/phút,
 ms/frame (`ms_fusion` = range + TTC + hành lang). Chuỗi KITTI Tracking đã dùng nhiều lần ở các báo cáo trước → chỉ mô tả.
-Đo thử 20 frame chuỗi 0001 (CPU 1 luồng cho range/TTC): `math/math` khoảng 28 ms/frame cho range + TTC + hành lang, phần lớn là KLT
-(~1.9 ms/vật × số vật).
+Đo thử chuỗi 0001 (40 frame, CPU 1 luồng cho range/TTC): range + TTC + hành lang ~12.5 ms/frame với `math/math`, ~73 ms/frame với
+`model/model` (L1 ~2.3 ms + OX-M 2 cặp ~5 ms mỗi vật).
 
 ## Đầu ra
 
