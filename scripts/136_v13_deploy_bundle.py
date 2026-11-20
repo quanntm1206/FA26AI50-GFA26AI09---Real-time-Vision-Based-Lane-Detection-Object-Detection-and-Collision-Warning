@@ -93,8 +93,8 @@ def main():
         "sources": {
             "ladder_params / L2 / T3 / D5": "protocols/protocol_v12.json (locked 511941b)",
             "ekf_params": "config v8.kf + protocols/protocol_v8_ttc_kf.json (scripts/95 ekf_params)",
-            "OX-S": str(Path(a.oxs_export).relative_to(PROJECT_DIR)),
-            "T-M cue parameters": str(Path(a.selection).relative_to(PROJECT_DIR)),
+            "OX-S": Path(a.oxs_export).resolve().relative_to(PROJECT_DIR).as_posix(),
+            "T-M cue parameters": Path(a.selection).resolve().relative_to(PROJECT_DIR).as_posix(),
             "depth calibration cadence": "calib_window = pipeline range.fusion_gp.offset_window (2000); min_dets = dtt.v12.ladder.MIN_DETS_PER_CAMERA",
         },
     }

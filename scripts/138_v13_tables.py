@@ -193,7 +193,7 @@ def main():
         ]
     }
     (out / "sources.json").write_text(json.dumps(srcs, indent=1), encoding="utf-8")
-    print(md)
+    print(f"wrote {out / 'tables.md'}")
 
 
 if __name__ == "__main__":

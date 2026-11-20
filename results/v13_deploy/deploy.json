@@ -1,0 +1,126 @@
+{
+ "about": "Deploy bundle of Khang's depth/TTC modules (v12 ladder + v13 OX-S), read by dtt.v13.online and ADAS_Pipeline_v1 range_ttc.",
+ "ladder_params": "ladder_params.json",
+ "priors_json": "priors_near_v2m.json",
+ "l2_onnx": "l2_int8.onnx",
+ "oxs_onnx": "oxs_int8.onnx",
+ "ekf_params": {
+  "sigma_e_grid": [
+   0.75,
+   1.0,
+   1.5,
+   2.5
+  ],
+  "sigma_a_grid": [
+   3.0,
+   6.0,
+   10.0,
+   15.0,
+   25.0
+  ],
+  "sa_min": 0.05,
+  "sa_max": 1.0,
+  "sigma_l0": 0.05,
+  "sigma_r0": 0.5,
+  "gate_nis": 9.0,
+  "max_skips": 3,
+  "max_jump": 1.3,
+  "max_gap_s": 0.25,
+  "max_rT": 0.5,
+  "warn_off_s": 3.2,
+  "critical_off_s": 1.8,
+  "min_hold_s": 0.5,
+  "min_age": 5,
+  "alpha_beta": [
+   0.36,
+   0.08
+  ],
+  "ema_gamma": 0.4,
+  "ls_windows": [
+   5,
+   9
+  ],
+  "dev_sequences": [
+   "0000",
+   "0001",
+   "0002",
+   "0003",
+   "0005",
+   "0006",
+   "0007",
+   "0008"
+  ],
+  "eval_sequences": [
+   "0010",
+   "0011",
+   "0012",
+   "0014",
+   "0015",
+   "0016",
+   "0017",
+   "0020"
+  ],
+  "max_onset_delay_increase_s": 0.2,
+  "event_window_before_s": 1.0,
+  "sigma_e": 1.5,
+  "sigma_a": 10.0
+ },
+ "depth": {
+  "calib_every_frames": 50,
+  "min_dets": 200,
+  "calib_window": 2000,
+  "d5_kappa": 0.3,
+  "d5_floor": 0.3
+ },
+ "ttc": {
+  "min_age": 5,
+  "math": {
+   "cue": "klt",
+   "sigma_scale": 4.0,
+   "sigma_floor": 0.01,
+   "gaps": [
+    1
+   ],
+   "gate_nis": 9.0
+  },
+  "model": {
+   "cue": "oxs",
+   "sigma_scale": 0.5,
+   "sigma_floor": 0.02,
+   "gaps": [
+    1
+   ],
+   "gate_nis": 9.0
+  }
+ },
+ "oxs": {
+  "p": {
+   "s_later": 64,
+   "expand": 1.5,
+   "lt_min": -0.4,
+   "lt_max": 0.2,
+   "n_bins": 16,
+   "shift": 1,
+   "level": 2,
+   "proj": 32,
+   "label_sigma": 1.0,
+   "w_nll": 0.5
+  },
+  "crop_pad": 0.25,
+  "min_box_px": 20,
+  "sigma_scale": 1.1237374448158681
+ },
+ "sha256": {
+  "ladder_params.json": "4c6803a07aef13e9a6fb25904e8120e850e8eeea1d267a6c06b4320232c7d428",
+  "priors_near_v2m.json": "810094d5b2f9594719704cda5b5262cded1138a463f20e6fab87bfdc768aa453",
+  "l2_int8.onnx": "28db26511be18698f4dd2abf4fc49192f6af09d523f180c0a2cb1545a4b3498c",
+  "oxs_int8.onnx": "2413ca9cc6d226405e1e6cbf202b2e2a6d4a58b0969aeae2d1629a01b6bb6a6c"
+ },
+ "sources": {
+  "ladder_params / L2 / T3 / D5": "protocols/protocol_v12.json (locked 511941b)",
+  "ekf_params": "config v8.kf + protocols/protocol_v8_ttc_kf.json (scripts/95 ekf_params)",
+  "OX-S": "outputs/20261120T174257Z_oxs_export",
+  "T-M cue parameters": "outputs/20261120T174236Z_v13_dev/selection.json",
+  "depth calibration cadence": "calib_window = pipeline range.fusion_gp.offset_window (2000); min_dets = dtt.v12.ladder.MIN_DETS_PER_CAMERA"
+ }
+}
