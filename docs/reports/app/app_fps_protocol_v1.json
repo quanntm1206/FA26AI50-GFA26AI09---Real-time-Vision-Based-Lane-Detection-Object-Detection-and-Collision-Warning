@@ -996,5 +996,18 @@
   "default_change": "after the ABBA and only with the owner's approval of the A/B video: one commit sets the interactive defaults to the winner (B if it passes, else A = S0): RunConfig interactive range v2m / ttc ekf_h, AppDefaults.interactiveFps ttc_gate on40 (+ lane_every 3 if B wins); rollback = settings dialog / extras or revert",
   "done_check": "Gradle unit tests incl. new AppDefaults tests; app opened on the phone without extras writes run.json with range v2m, ttc ekf_h, ttc_gate on40, lane_model ufldv2s800_a13d2_htp; phone KITTI 16 clips on the new default reproduces D15on40 (false warnings ~1.64 /min)",
   "goal_text_note": "the owner goal text quoted amendment-10 gate numbers from memory (false <= A+1, TTC MAE <= 1.5 A, ...); the registered amendment 10 rules above are the binding ones (stricter)"
+ },
+ "amendment_17": {
+  "registered": "2026-11-22, before any V1/V2/V3 number; only the cause breakdown of the on40 phone KITTI false warnings was known (14 onsets: 7 TTC errors on real in-corridor objects, mostly pedestrian / rider at 5-20 m; 6 no_gt; 1 out of corridor)",
+  "scope": "VRU classes only (pedestrian, rider, bicycle, motorcycle); every other class unchanged",
+  "candidates": {
+   "V1": "a VRU lead warns only after its TTC <= 2.7 s on >= 3 consecutive lead frames (persistence)",
+   "V2": "VRU TTC from the range v2m slope instead of the box-scale EKF: least-squares slope of range_m over the last 1.0 s of that track (>= 5 samples), ttc = range / (-slope) when slope < 0, else none",
+   "V3": "VRU warns only when the closing speed range / ttc >= 1.5 m/s (other classes keep 0.5 m/s)"
+  },
+  "offline": "scripts/phone/vru_rules_replay.py on the phone KITTI on40 run D15on40_ (16 clips): per lead frame the level of base and of each candidate is recomputed by ONE function (v13_replay.level_of: on40, 2.7 / 1.5 s, closing > 0.5 m/s, track history) from the logged range_m / ttc_s; scored with kitti_replay_score metrics (false warnings / min, FCW recall, missed events)",
+  "gate_offline_and_phone_kitti": "false warnings <= 1.0 /min OR >= 25 % fewer than the base under the same function; FCW recall >= 0.70; missed events not above the base",
+  "next_if_pass": "the best passing candidate (fewest false warnings / min, tie -> higher recall) is ported to Kotlin with a Python <-> Kotlin parity unit test, run on the 16 phone KITTI clips (same gate), then ABBA on A73 (gates of D13 + frame Hz B >= 0.95 A); default change only after the owner approves the A/B video",
+  "none_pass": "stop, record the negative result in docs/reports/app/vru_ttc_v17.md"
  }
 }
