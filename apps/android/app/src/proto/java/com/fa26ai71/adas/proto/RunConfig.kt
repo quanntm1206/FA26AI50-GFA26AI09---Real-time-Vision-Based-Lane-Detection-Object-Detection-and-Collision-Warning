@@ -5,7 +5,8 @@ import org.json.JSONObject
 /**
  * Range / TTC estimator choice of one AdasTest run (app_test_protocol_v1, group B/C), from intent extras or the settings dialog.
  * Lane, detector, thermal and source stay in HeadlessStream / BenchExtras; this holds only the new axes.
- * range: app = RangeSizePrior (unchanged) | v2m = Z = fy*H_near[class]/h | fuc = V2-M fused with the self-calibrated ground cue.
+ * range: app = RangeSizePrior (unchanged) | v2m = Z = fy*H_near[class]/h | fuc = V2-M fused with the self-calibrated ground cue
+ *        | d5 = D4 ladder depth (self-calibrated ground cue, truncation-aware) filtered per track (dtt.v13.online OnlineDepth math).
  * ttc:   app = TtcEstimator on the lead range history | ls5 = ln h slope over 5 frames | ekf_h = EKF on [ln h, 1/TTC] + hysteresis.
  * fy/cx/cy/camH/bumperM: KITTI replay intrinsics (null = the app's own fy, frame centre, camera profile height, bumper setting).
  */
@@ -25,7 +26,7 @@ data class RunConfig(
         .put("cam_h", camH ?: JSONObject.NULL).put("bumper_m", bumperM ?: JSONObject.NULL).put("lead", lead)
 
     companion object {
-        val RANGES = setOf("app", "v2m", "fuc")
+        val RANGES = setOf("app", "v2m", "fuc", "d5")
         val TTCS = setOf("app", "ls5", "ekf_h")
         val LEADS = setOf("app", "geo", "geo_hold")
 

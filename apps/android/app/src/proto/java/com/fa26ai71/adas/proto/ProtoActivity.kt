@@ -1,5 +1,6 @@
 package com.fa26ai71.adas.proto
 
+import com.fa26ai71.adas.proto.depth.D5Params
 import com.fa26ai71.adas.proto.depth.DepthTtcParams
 import com.fa26ai71.adas.proto.depth.DepthTtcStage
 
@@ -1761,7 +1762,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }
 
     private var depthParams: DepthTtcParams? = null
-
+    private var d5Params: D5Params? = null
     /** summary.json next to metrics.csv (RunSummary); interactive runs also show it in the METRICS dialog. */
     private fun writeRunSummary(dir: File) {
         runCatching {
@@ -1818,7 +1819,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })
             .also { depthParams = it }
-        pipe.setDepthTtc(DepthTtcStage(params, rc.range, rc.ttc, rc.fy, rc.cy, rc.camH, rc.bumperM ?: bumperOffset))
+        val d5 = if (rc.range == "d5") d5Params ?: D5Params.load(assets).also { d5Params = it } else null
+        pipe.setDepthTtc(DepthTtcStage(params, rc.range, rc.ttc, rc.fy, rc.cy, rc.camH, rc.bumperM ?: bumperOffset, d5))
         Log.i("AdasProto", "depth/ttc stage range=${rc.range} ttc=${rc.ttc} fy=${rc.fy} cy=${rc.cy} camH=${rc.camH}")
     }
 
