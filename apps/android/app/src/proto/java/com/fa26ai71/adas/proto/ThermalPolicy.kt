@@ -41,6 +41,7 @@ object ThermalPolicy {
         }
         if (version == 8) return v8(thermalStatus, headroom)
         if (version == 9) return capped(thermalStatus, headroom, V9_CAPS, "v9")
+        if (version == 10) return v10(thermalStatus, headroom)
         if (version == 7 && thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE && !headroom.isNaN()) {
             return v7(thermalStatus >= PowerManager.THERMAL_STATUS_SEVERE, headroom, prevLaneEveryNth)
         }
@@ -93,6 +94,17 @@ object ThermalPolicy {
      * <= 34.2 C, while F11_r1 under the v8 cap 15 reached only 10.8.
      */
     private val V9_CAPS = doubleArrayOf(20.0, 17.0, 12.0, 5.0, 2.5)
+
+    /**
+     * v10 (app_fps_protocol_v1 amendment 18, G3): v9 with ONE change, the MODERATE headroom step goes to 10 FPS instead of 5. Evidence: in
+     * MODERATE the A73 headroom sits at ~0.95 (= [V8_HEADROOM_STEP]) and v9 dropped the cap 12 -> 5 for most of the D13 runs (5.6 Hz).
+     */
+    fun v10(thermalStatus: Int, headroom: Float): ThermalDecision {
+        val d = capped(thermalStatus, headroom, V9_CAPS, "v10")
+        val moderate = thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE && thermalStatus < PowerManager.THERMAL_STATUS_SEVERE
+        return if (moderate && d.reason.endsWith("_headroom")) d.copy(targetFps = V10_MODERATE_HEADROOM_FPS) else d
+    }
+    const val V10_MODERATE_HEADROOM_FPS = 10.0
 
     private fun capped(thermalStatus: Int, headroom: Float, caps: DoubleArray, tag: String): ThermalDecision {
         val (level, name) = when {
