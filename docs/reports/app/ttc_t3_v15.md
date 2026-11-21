@@ -68,3 +68,24 @@ Ví dụ: chia 2.69 cảnh báo sai/phút theo từng nguyên nhân trên run `D
 1. Chạy lại phone KITTI với S7 đầy đủ (`ttc_gate=on40`) để có baseline FCW đúng cấu hình. Chạy bằng pin, khoảng 15 phút.
 2. Xác nhận S7 làm default theo amendment 10: chạy ABBA đảo thứ tự S0/S7, rồi owner duyệt video.
 3. Pedestrian và rider chiếm 5/8 lỗi TTC trên vật thật. Có thể đăng ký một luật riêng cho lớp VRU, ví dụ yêu cầu TTC ổn định ≥ N frame hoặc ngưỡng chặt hơn, rồi chấm trên KITTI (có pedestrian) trước khi lên phone.
+
+## Đề xuất bước 1: chạy phone KITTI với `ttc_gate=on40` (2026-11-22 00:46, pin 90 → ?, không cắm USB)
+- Run `D15on40_`, 16 clip. Chỉ khác `D14base_` ở `ttc_gate=on40`; `headless.json` xác nhận 16/16 run có `"ttc_gate": "on40"`.
+- Chấm cặp bằng `kitti_replay_score.py`. Kết quả ở `D:/FA26AI71_d4/out/amend15/kitti_phone_on40.json`, phân loại lại ở `fw_phone_on40.json`.
+
+| | gate off (`D14base_`) | **on40 (`D15on40_`)** |
+|---|---|---|
+| TTC MAE s | 0.628 | 0.628 |
+| FCW precision | 0.438 | **0.517** |
+| FCW recall | 0.709 | 0.709 |
+| Cảnh báo sai/phút | 2.69 | **1.64 (−39 %)** |
+| Sự kiện bị bỏ lỡ | 2 / 10 | 2 / 10 |
+| CI95 ΔF1 FCW (bootstrap theo chuỗi) | — | **[+0.023; +0.145]** |
+
+- Phân loại 14 cảnh báo sai còn lại:
+  - no_gt 6, chỉ còn mục tiêu ≤ 40 m: chủ yếu là box khớp sát ngưỡng IoU, hoặc box sai;
+  - TTC sai trên vật thật 7 (pedestrian / rider 7/14 theo lớp);
+  - ngoài hành lang 1.
+- Kết luận: on40 cắt hết cảnh báo sai ở xa, không mất recall, F1 tăng có ý nghĩa thống kê. Kết quả này ủng hộ việc dùng S7 (có on40) làm cấu hình mặc định.
+- Việc này cần owner chốt: amendment 10 yêu cầu ABBA đảo thứ tự S0/S7 và owner duyệt video trước khi đổi default.
+- Nguồn lỗi lớn nhất còn lại là **TTC của người đi bộ / người đi xe ở 5–20 m**.
