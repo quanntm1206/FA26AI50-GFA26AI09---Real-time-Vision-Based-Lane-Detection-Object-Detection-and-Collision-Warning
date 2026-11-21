@@ -6,7 +6,9 @@ package com.fa26ai71.adas.proto
  * [FpsConfig.fromExtras] defaults and [PROTO_LANE_DEFAULT] (headless) are unchanged, the registered variants F0..F12S rely on them.
  */
 object AppDefaults {
-    const val LANE_MODEL = "ufldv2s800_htp"
+    /** amendment 13 D2 (offline 7/7 PASS, phone ABBA D13 PASS 2026-11-21, owner approved the A/B video 2026-11-21);
+     *  rollback: "ufldv2s800_htp" (still selectable with the lane_model extra) */
+    const val LANE_MODEL = "ufldv2s800_a13d2_htp"
     const val THERMAL_POLICY = "app_v9"
     const val DET_SCHEDULE = "adaptive"
     const val LANE_EVERY = FpsConfig.LANE_EVERY_SPEED

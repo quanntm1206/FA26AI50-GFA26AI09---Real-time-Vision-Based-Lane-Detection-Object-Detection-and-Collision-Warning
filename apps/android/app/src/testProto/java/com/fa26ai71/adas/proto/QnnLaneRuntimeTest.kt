@@ -29,7 +29,7 @@ class QnnLaneRuntimeTest {
         assertEquals(800, v.inputW); assertEquals(320, v.inputH)
         assertEquals("models/ufldv2s800_student_a13d2_qdq_u16_pc.onnx", v.asset.assetPath)
         assertEquals("71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301", v.asset.expectedSha256)
-        assertEquals("ufldv2s800_htp", AppDefaults.LANE_MODEL)
+        assertEquals("ufldv2s800_a13d2_htp", AppDefaults.LANE_MODEL)
     }
 
     @Test
@@ -40,8 +40,8 @@ class QnnLaneRuntimeTest {
         assertEquals(800, v.inputW); assertEquals(320, v.inputH)
         assertEquals("models/ufldv2s800_student_a12d1_qdq_u16_pc.onnx", v.asset.assetPath)
         assertEquals("c1d4e1fb6119832c7e2bd53a7597d6318206801276c0ce8b759ba13a271c855c", v.asset.expectedSha256)
-        // the app default stays the shipped student
-        assertEquals("ufldv2s800_htp", AppDefaults.LANE_MODEL)
+        // amendment 13: the app default is the D2 student
+        assertEquals("ufldv2s800_a13d2_htp", AppDefaults.LANE_MODEL)
     }
 
     @Test

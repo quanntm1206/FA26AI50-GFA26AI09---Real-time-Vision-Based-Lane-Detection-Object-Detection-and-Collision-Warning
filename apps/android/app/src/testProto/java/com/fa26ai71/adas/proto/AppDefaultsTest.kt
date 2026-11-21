@@ -17,7 +17,7 @@ class AppDefaultsTest {
 
     @Test
     fun f13Constants() {
-        assertEquals("ufldv2s800_htp", AppDefaults.LANE_MODEL)
+        assertEquals("ufldv2s800_a13d2_htp", AppDefaults.LANE_MODEL)
         assertEquals("app_v9", AppDefaults.THERMAL_POLICY)
         assertEquals("adaptive", AppDefaults.DET_SCHEDULE)
         assertEquals("v2", AppDefaults.LANE_SMOOTH)

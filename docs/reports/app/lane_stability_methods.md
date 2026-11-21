@@ -485,3 +485,10 @@ Gate (`score_abba.ps1 -Name D13`): `battery_max<=40, real>=A, false<=A, ttc_mae<
   - Cả chuỗi chạy ở MODERATE, chỉ 5.7–6.3 FPS, thấp hơn mọi ABBA trước. Real 560 mất ở B1 và A2, tức cả 2 arm.
   - Mẫu cảnh báo nhỏ, mỗi arm 2 run. Nên chạy xác nhận lại vào ngày mát trước khi đổi default.
 - **Đổi default sang D2 cần owner duyệt video A/B.** Default hiện vẫn là `ufldv2s800_htp`.
+
+### Đổi default (2026-11-21, owner duyệt video A/B `ab_d13_h264.mp4`: "ở giữa chạy rất tốt tốt hơn nhiều so với A và gần bằng C rồi, rất tốt có thể chốt")
+- `AppDefaults.LANE_MODEL` đổi từ `ufldv2s800_htp` sang `ufldv2s800_a13d2_htp`.
+  - Dựa trên amendment 13: offline PASS 7/7, phone ABBA D13 PASS, owner đã xem video A/B.
+- Rollback: chạy với extra `lane_model=ufldv2s800_htp`, hoặc revert commit này.
+- Run headless không truyền `lane_model` cũng chuyển sang D2. Các ABBA sau này muốn arm A dùng student cũ thì phải truyền `lane_model` tường minh.
+- Gradle `testAdastestDebugUnitTest`: 609 test, 0 fail. `assembleAdastestDebug`: BUILD SUCCESSFUL.
