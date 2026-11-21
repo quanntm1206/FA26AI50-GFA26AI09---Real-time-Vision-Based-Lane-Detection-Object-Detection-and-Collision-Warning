@@ -921,5 +921,30 @@
   "change": "ABBA start condition battery >= 70 % -> >= 25 % for the amendment 12 runs still to come (C1 B2 / A2, D1, H1); battery only as before",
   "reason": "70 % was a conservative choice of amendment 10, not measured. Checked 2026-11-21: Samsung automatic power saving off (settings global low_power=0, no trigger level); the only hard limit is the app STOP at battery <= 15 % (ThermalPolicy.decide); a 20-min run uses ~7 %, so a run started at 25 % ends ~18 %",
   "control": "battery level at the start / end of every run is reported in the ABBA table; ABBA order cancels a linear drift; if frame Hz, power or battery temperature track the battery level across runs it is reported"
+ },
+ "amendment_13": {
+  "registered": "2026-11-21, before any D2 / D1H result; owner chose: no training on A73 eval/embargo, eval split test-only for stopped scenes; run both candidates offline, pick by rule, then phone",
+  "motivation": "D1 NOT PASS on phone (false 1 -> 5: near lane dropped when occluded). Measured: A73 pool train has 0 / 5678 frames with GPS < 1 m/s (all stopped scenes fell into eval / embargo blocks); CLRNet pseudo-labels have no ego lane on 41.5 % of 1-5 m/s and 31.6 % of 5-10 m/s frames vs 3.6 % above 10 m/s, taught as hard negatives. Refs: UPS (Rizve 2021, arXiv 2101.06329) ignore uncertain pseudo-labels; CARLANE (arXiv 2206.08083) lane UDA has high FP/FN, keep source GT",
+  "D2": {
+   "pseudo_labels_v2": "same 6142 pool frames / sessions / val session 20261004_132657 as D1, CLRNet-R18 re-run on the original frames; per slot ignore rules: R1 a post-NMS candidate with score in [0.15, 0.4) assigned to the slot -> whole slot ignored (unless the slot already holds a >= 0.4 lane); R2 ego slot (1, 2) empty and GPS speed < 10 m/s (gps.csv nearest video_ms) -> slot ignored; R3 ego lane present with max y < 560 -> rows below its max y ignored",
+   "loss": "loc code -2 = ignore: exist CE and loc CE only on cells with loc != -2 (A73 frames); CULane frames unchanged",
+   "mix": "per epoch all A73 train frames + CULane train_gt random subset of 2x that size with GT and teacher distill 0.25",
+   "train": "init, AdamW 1e-4 cosine, wd 1e-4, batch 32, 8 epochs, BN frozen, augmentation = D1; seeds 17, 29, 43; final epoch",
+   "seed_selection": "among seeds with CULane VAL F1 >= 0.758571, the highest A73-val loc_within2 (vs v2 pseudo-labels on non-ignored cells); clip / eval not looked at; all 3 seeds reported",
+   "export": "export_student_qdq.py QDQ u16 per-channel as D1, sha recorded"
+  },
+  "D1H": {
+   "what": "hybrid lanes: deployed student (near) + D1 ep08 (far), no training",
+   "merge_rule": "lanes of the two models paired by bottom-x (y 590 linear fit) nearest, |dx| <= 60 px (CULane px); for a pair: rows y >= 430 from the deployed student (D1 if the student lacks the row), rows y < 430 from D1 (student if D1 lacks the row); if the two lanes differ by > 20 px at y 430 (interpolated) the student's lane is used whole; unpaired lanes are kept as they are",
+   "offline": "merged raw from amend11 raw_c20_s7.json (deployed) + amend12 raw_c20_s7_d1.json, same lane_replay simulate + score pipeline",
+   "app": "only if D1H is selected: variant ufldv2s800_a13h_htp, 2 QNN sessions, Kotlin merge = the Python rule, parity test on 20 frames"
+  },
+  "offline_gates": {
+   "clip": "130656, minutes 5.27-15, vs deployed student v2 (same thresholds as amendment 12 D1): G3 >= 0.8727, G4 / NL / J3 not worse than v2, top gap <= 20 px; D2 also CULane VAL F1 >= 0.758571",
+   "stopped_test_only": "A73 eval split frames with GPS < 1 m/s (speed_kmh < 3.6 in eval_split.csv), app crop 0.17: share of frames whose ego lanes match CLRNet (score_g3_frame per-frame rule) >= v2 - 0.02; read only, never trained or tuned on",
+   "conditional": "amendment_12c applies (exactly 1 gate failed and within 5 % relative -> PASS_conditional)",
+   "selection": "among PASS / PASS_conditional candidates the higher clip G3, tie -> smaller top gap; none -> stop, report, no phone run"
+  },
+  "phone_abba": "after H1 ABBA: A = S7 + gps_csv, B = A + lane_model of the selected candidate, order A1 B1 B2 A2, labels a12; gates as D1 ABBA: false B <= A, real 560 s kept, G3 B >= A - 0.02, lane Hz and power within 5 % of A (D1H also reports lane latency); default change needs owner video approval"
  }
 }
