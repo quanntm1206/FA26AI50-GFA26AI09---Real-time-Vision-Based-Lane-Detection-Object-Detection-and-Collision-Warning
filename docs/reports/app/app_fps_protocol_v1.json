@@ -946,5 +946,17 @@
    "selection": "among PASS / PASS_conditional candidates the higher clip G3, tie -> smaller top gap; none -> stop, report, no phone run"
   },
   "phone_abba": "after H1 ABBA: A = S7 + gps_csv, B = A + lane_model of the selected candidate, order A1 B1 B2 A2, labels a12; gates as D1 ABBA: false B <= A, real 560 s kept, G3 B >= A - 0.02, lane Hz and power within 5 % of A (D1H also reports lane latency); default change needs owner video approval"
+ },
+ "amendment_13b": {
+  "registered": "2026-11-21, before any D2 / D3 / D1H result was read (the D1H clip score file existed but was not opened); owner chose D3",
+  "correction": "amendment_13.motivation said all stopped scenes fell into eval / embargo; wrong: eval 33 % < 3.6 km/h counted VID_* dashcam rows whose speed_kmh is blank. No split holds an A73 frame below 3.6 km/h (pool 0 / 6585, eval 0 / 400, embargo 0 / 749): the ingest sampler skipped stopped time. In the raw videos (GPS < 1 m/s, sessions except 130656) the stopped seconds lie 315 in pool block ranges, 19 eval, 34 embargo, 399 outside every block range, 13 in pool blocks of the val session 132657",
+  "block_range": "per (session, block_id): [min row video_ms, max row video_ms + 2000) of eval_split.csv rows; a time in no range or in two ranges is not used",
+  "D3": {
+   "what": "D2 + stopped frames mined from the raw MP4s, only inside pool block ranges of the D2 train sessions (not 130656, not the val session 132657)",
+   "frames": "GPS speed < 1 m/s (gps.csv nearest video_ms), sampled every 2000 ms of video time inside the stopped runs; app input 800x320 JPEG (crop 0.17 as a73_pseudo_labels.py); labels = a73_pseudo_labels.py v2 rules (R1-R3, same thresholds)",
+   "train": "= D2 (culane ratio 2 of all A73 frames, seeds 17 / 29 / 43, same seed-selection rule on A73-val)"
+  },
+  "stopped_test_only_redefined": "replaces amendment_13.offline_gates.stopped_test_only (which selects 0 frames): raw-MP4 frames with GPS < 1 m/s inside eval or embargo block ranges (sessions except 130656), one per 1000 ms of video time, full frame as the bitmap; same models / CLRNet / frame_agree rule and gate (>= v2 - 0.02); the number of frames and of distinct stops (runs) is reported; test only, never trained or tuned on",
+  "selection": "amendment_13.offline_gates.selection over D2, D3 and D1H"
  }
 }
