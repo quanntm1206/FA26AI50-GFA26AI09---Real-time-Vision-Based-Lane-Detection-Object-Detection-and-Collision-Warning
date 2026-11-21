@@ -415,3 +415,38 @@ Gate so với v2 cùng cửa sổ:
 - Run A2 (pin 26 %, run thứ 8 liên tiếp, MODERATE, 10.5 FPS) mất cảnh báo thật 560 s.
   - Đây là arm gốc, và trùng lúc máy nóng sau 8 run liên tục.
   - Ghi chú cho amendment 12d: run cuối của chuỗi dài có nhiệt cao hơn hẳn. Mức pin và nhiệt gắn với nhau, không tách riêng được ảnh hưởng của từng thứ.
+
+## Amendment 13 (đăng ký f094d24 + 13b 827253e, 2026-11-21): sửa lỗi D1 mất lane gần ở cảnh dừng / bị che
+
+Chẩn đoán (đo trước khi làm):
+- Không có frame A73 nào < 3.6 km/h trong cả pool, eval lẫn embargo. Bộ lấy mẫu lúc ingest đã bỏ qua thời gian xe dừng.
+- Nhãn CLRNet không có lane ego ở 41.5 % frame 1–5 m/s và 31.6 % frame 5–10 m/s, so với 3.6 % khi > 10 m/s. Student học các nhãn này như âm tính cứng.
+
+Ứng viên (luật cố định trước khi xem kết quả):
+- **D2:** nhãn pseudo-label v2 có ignore. R1 = lane không chắc (score 0.15–0.4), R2 = slot ego trống khi < 10 m/s, R3 = các row dưới lane ego ngắn. Loss có mask, CULane ratio 2, seed 17 / 29 / 43.
+- **D3:** như D2, thêm 154 frame dừng cắt từ MP4 thô trong block pool, mỗi 2000 ms.
+- **D1H:** ghép nửa gần của student ship với nửa xa của D1, không train.
+
+Chọn seed: trong các seed có CULane VAL ≥ 0.758571, lấy seed có A73-val `loc_within2` cao nhất.
+
+| seed | D2 loc_within2 | D2 VAL F1 | D3 loc_within2 | D3 VAL F1 |
+|---|---|---|---|---|
+| 17 | **0.9526** | 0.7707 | 0.9499 | 0.7653 |
+| 29 | 0.9504 | 0.7659 | 0.9498 | 0.7610 |
+| 43 | 0.9519 | 0.7683 | **0.9508** | 0.7651 |
+
+Clip 130656, phút 5.27–15. QDQ u16 per-channel trên ORT CPU, simulate v2. Frame dừng là test-only: 45 frame của block eval / embargo, chưa bao giờ train hay tune trên đó.
+
+| ứng viên | G3 | G4 | NL | J3 | top gap px | VAL F1 | frame dừng agree | kết luận |
+|---|---|---|---|---|---|---|---|---|
+| ship v2 | 0.8927 | 7.98 | 0.0356 | 3.24 | — | — | 0.711 | tham chiếu |
+| D1 (a12) | — | — | — | — | 5.3 | — | 0.800 | NOT PASS trên phone (amend 12) |
+| D1H | 0.9062 | 7.02 | 0.0356 | 3.34 ✗ (+3.1 %) | 5.3 | — | 0.711 | PASS_conditional (12c) |
+| **D2 seed 17** | **0.9201** | 6.79 | 0.0282 | 3.14 | 5.3 | 0.7707 | 0.756 | **PASS (7/7)** |
+| D3 seed 43 | 0.9197 | 6.63 | 0.0304 | 3.10 | 5.3 | 0.7651 | 0.756 | PASS (7/7) |
+
+- Luật chọn: lấy G3 cao nhất trong các ứng viên PASS / PASS_conditional → **D2 seed 17**. D2 hơn D3 chỉ 0.0004, gần như hoà. 154 frame dừng thêm vào D3 không cải thiện thêm.
+- QDQ D2: sha `71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301`. Max |diff| so với fp32 là 0.71, argmax agreement 0.8 trên 20 ảnh train.
+- Variant app: `ufldv2s800_a13d2_htp`. Default vẫn là `ufldv2s800_htp`. Gradle `testAdastestDebugUnitTest` có 609 test, 0 fail. `assembleAdastestDebug` BUILD SUCCESSFUL.
+- Còn chạy phone ABBA D13: A = S7 + gps_csv, B = A + `lane_model ufldv2s800_a13d2_htp`, gate như D1 ABBA. Lượt này chạy sau 2 run còn lại của H1.
+- Hạn chế: chỉ có 45 frame dừng từ 4 lần dừng. Tỉ lệ agree 0.756 so với 0.711 có khoảng tin cậy rộng, nên chỉ đủ dùng làm gate "không xấu hơn", không chứng minh được cải thiện.

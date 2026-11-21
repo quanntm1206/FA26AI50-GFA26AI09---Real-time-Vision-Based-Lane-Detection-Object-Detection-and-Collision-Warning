@@ -17,8 +17,19 @@ class QnnLaneRuntimeTest {
         assertEquals("models/ufldv2s800_student_qdq_u16_pc.onnx", v.asset.assetPath)
         assertEquals("9028e7c522316cbd58f6c064d02c88a198a736ce3201028c1cccb0244a7a5c5b", v.asset.expectedSha256)
         assertTrue("ufldv2s800_htp" in BenchExtras.LANE_EXTRA)
-        // QNN variants: the shipped student and the amendment 12 D1 candidate
-        assertEquals(listOf("ufldv2s800_htp", "ufldv2s800_a12d1_htp"), LaneVariants.ALL.filterValues { it.qnn }.keys.toList())
+        // QNN variants: the shipped student, the amendment 12 D1 and the amendment 13 D2 candidates
+        assertEquals(listOf("ufldv2s800_htp", "ufldv2s800_a12d1_htp", "ufldv2s800_a13d2_htp"), LaneVariants.ALL.filterValues { it.qnn }.keys.toList())
+    }
+
+    @Test
+    fun a13d2VariantPinsItsQdqFile() {
+        val v = LaneVariants.ALL.getValue("ufldv2s800_a13d2_htp")
+        assertTrue(v.qnn)
+        assertEquals(100, v.studentGrid)
+        assertEquals(800, v.inputW); assertEquals(320, v.inputH)
+        assertEquals("models/ufldv2s800_student_a13d2_qdq_u16_pc.onnx", v.asset.assetPath)
+        assertEquals("71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301", v.asset.expectedSha256)
+        assertEquals("ufldv2s800_htp", AppDefaults.LANE_MODEL)
     }
 
     @Test

@@ -55,7 +55,7 @@ $F16Values = @{ lane_curve = @("off", "on"); lane_smooth = @("v1", "v2", "v3"); 
                 range = @("app", "v2m", "fuc"); ttc = @("app", "ls5", "ekf_h")  # amendment 6c: run_config range / ttc (F22)
                 # amendment 9 (frequency sweep): fixed frame cap, detector schedule / interval, lane interval
                 fps_cap = @("0", "5", "8", "10", "12", "15"); det_schedule = @("off", "adaptive", "fixed"); det_every = @("1", "2", "3"); lane_every = @("speed", "3", "5", "8")
-                lane_exist_margin = @("0", "0.5", "1", "2", "3"); lane_grow = @("0.3", "1"); lead_hold_recheck = @("off", "on"); gps_csv = @("clips/gps_clip20.csv"); lane_model = @("ufldv2s800_htp", "ufldv2s800_a12d1_htp"); htp_perf = @("burst", "sustained_high_performance", "high_performance", "balanced") }
+                lane_exist_margin = @("0", "0.5", "1", "2", "3"); lane_grow = @("0.3", "1"); lead_hold_recheck = @("off", "on"); gps_csv = @("clips/gps_clip20.csv"); lane_model = @("ufldv2s800_htp", "ufldv2s800_a12d1_htp", "ufldv2s800_a13d2_htp"); htp_perf = @("burst", "sustained_high_performance", "high_performance", "balanced") }
 # amendment 6 (CAL): vl_cal is the calibration json of the setup screen (or the path of a file holding it). It is checked here as the app checks it
 # (VirtualLaneCalibration.Result.fromJson: the six numbers, vp_y above the bottom row, x_left < x_right; "created" optional) and returned as compact
 # single-line json, because the value travels through adb to the phone's shell (see Run-One).

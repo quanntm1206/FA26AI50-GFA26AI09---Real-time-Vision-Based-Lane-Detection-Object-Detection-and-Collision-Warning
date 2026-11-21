@@ -97,6 +97,13 @@ object LaneVariants {
             ModelAsset("lane_student", "models/ufldv2s800_student_a12d1_qdq_u16_pc.onnx", "c1d4e1fb6119832c7e2bd53a7597d6318206801276c0ce8b759ba13a271c855c", "ufldv2s800-student-a12d1-qdq-u16pc"),
             800, 320, studentGrid = 100, qnn = true,
         ),
+        // amendment 13 D2: D1 recipe with ignore-aware pseudo-labels (R1 uncertain lanes, R2 empty ego slot below 10 m/s, R3 rows below
+        // a short ego lane) + CULane ratio 2, seed 17 ep08, same QDQ recipe; offline PASS on every gate and selected over D3 / D1H
+        // (G3 0.9201), phone ABBA only
+        "ufldv2s800_a13d2_htp" to Variant(
+            ModelAsset("lane_student", "models/ufldv2s800_student_a13d2_qdq_u16_pc.onnx", "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301", "ufldv2s800-student-a13d2-qdq-u16pc"),
+            800, 320, studentGrid = 100, qnn = true,
+        ),
         "clrnet640_split_gs" to Variant(
             ModelAsset("clrnet", "models/clrnet-r18-e5-640x256.head.gs.onnx", "cb2efd4a3186acd40901d0bc60326c8cc97c6d50024fff5e1c5caba9b6a15c5f", "clrnet-r18-e5-640x256-head-gs"),
             640, 256,
