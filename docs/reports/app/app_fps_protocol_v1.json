@@ -987,5 +987,14 @@
   "latency": "depth_ttc stage p95 increase <= 5 ms on the phone",
   "selection": "among the rules passing every gate, the fewest false warnings/min on phone KITTI, tie -> higher recall; none -> stop and report",
   "phone_abba_D15": "A = current default (lane_model ufldv2s800_a13d2_htp explicit, range v2m, ttc ekf_h), B = A + ttc t3 + ttc_rule <winner>; gates of D13 + frame Hz B >= 0.95 x A; amendment 12c applies; default change only after the owner approves the A/B video"
+ },
+ "amendment_16": {
+  "registered": "2026-11-22, before any amendment-16 run; owner goal G1 (set 2026-11-22): the app opened without extras must run the measured stack",
+  "finding": "interactive app defaults: RunConfig() range 'app' / ttc 'app', FpsConfig.ttcGate 'off' (AppDefaults.interactiveFps sets no ttc_gate); every A73 ABBA since amendment 9 measured the F23 TTC stack (range v2m, ttc ekf_h, ttc_gate on40) in both arms; phone KITTI (16 clips, 2026-11-22) on40 vs off: false warnings 2.69 -> 1.64 /min, recall 0.709 = 0.709, FCW F1 CI95 [+0.023, +0.145]",
+  "abba": "reverse-order repeat requested by amendment 10: order B1, A1, A2, B2 (launch_phone_a12_abba.ps1 -Order B1,A1,A2,B2 -Name G1); A = S0 = F16 queue base + range v2m, ttc ekf_h, ttc_gate on40; B = S7 = S0 + lane_every 3; both arms gps_csv clips/gps_clip20.csv and lane_model ufldv2s800_a13d2_htp (current lane default) explicit; 20 min each on clip_20min, battery only, >= 25 % at start (12d), queue cooldown",
+  "gate_B_vs_A": "amendment 10 step2 rules verbatim (score_abba.ps1 -Name G1, labels a12): battery max <= 40 C; real >= A; false <= A; lead TTC MAE <= A + 0.10 s; lead_agree >= A - 0.02; object recall x precision >= A - 0.01; G4 <= A; G3 >= A - 0.02; amendment 12c applies",
+  "default_change": "after the ABBA and only with the owner's approval of the A/B video: one commit sets the interactive defaults to the winner (B if it passes, else A = S0): RunConfig interactive range v2m / ttc ekf_h, AppDefaults.interactiveFps ttc_gate on40 (+ lane_every 3 if B wins); rollback = settings dialog / extras or revert",
+  "done_check": "Gradle unit tests incl. new AppDefaults tests; app opened on the phone without extras writes run.json with range v2m, ttc ekf_h, ttc_gate on40, lane_model ufldv2s800_a13d2_htp; phone KITTI 16 clips on the new default reproduces D15on40 (false warnings ~1.64 /min)",
+  "goal_text_note": "the owner goal text quoted amendment-10 gate numbers from memory (false <= A+1, TTC MAE <= 1.5 A, ...); the registered amendment 10 rules above are the binding ones (stricter)"
  }
 }
