@@ -70,3 +70,38 @@ Vì vậy chỉ so các biến thể với nhau. Dòng `phone` dùng range và T
 - Hạn chế:
   - Bước 3 chỉ có 2 run (A1, A2) và 1 cảnh có nhãn real.
   - Kết quả "T3 trượt" dựa trên 1 cảnh sát ngưỡng. Ghi lại để amendment sau xem xét T3 với ngưỡng hoặc chọn cue khác.
+
+## Bước 5: port D5 sang Kotlin (commit 13b2aeb)
+- Range mới `range=d5`, gồm các file:
+  - `depth/RangeD5.kt`, `LadderD4.kt`, `HybridEkf.kt`, `D5Params.kt`;
+  - asset `d5_v13.json` lấy từ bundle (dtt 856e08c, có sha nguồn).
+- Parity với Python (`RangeD5GoldenTest`, fixture `make_d5_golden.py`): 584 frame / 2084 object của run A73.
+  - D4 khớp trong 1e-9, D5 khớp trong 1e-6.
+  - Offset tự hiệu chỉnh và cờ calibrated khớp ở mọi frame.
+- Gradle 616 test, 0 fail. Default không đổi.
+
+## Bước 5b: phone, 16 clip KITTI, range d5 / ttc ekf_h, cặp với baseline bước 2b (`kitti_phone_d5.json`)
+| range | AbsRel | Car | Ped | Truck | Van | Cyclist | TTC MAE | FCW P | FCW R | cảnh báo sai/phút |
+|---|---|---|---|---|---|---|---|---|---|---|
+| v2m (app) | 0.0905 | 0.078 | 0.070 | 0.146 | 0.198 | 0.254 | 0.628 | 0.438 | 0.709 | 2.69 |
+| d5 | 0.0869 | 0.072 | 0.084 | 0.136 | 0.189 | 0.225 | 0.629 | 0.412 | 0.700 | 2.92 |
+
+Áp gate bước 5b:
+- CI95 ΔAbsRel [−0.0104; +0.0032]: cận trên không < 0, **trượt**.
+- FCW recall 0.700 ≥ 0.689: đạt.
+- Cảnh báo sai 2.92 > 2.69: **trượt**.
+
+**D5 NOT PASS trên phone.** Trượt 2 gate nên luật 12c không áp dụng. Giữ `v2m`, không chạy ABBA A73 (bước 6).
+
+Ghi chú:
+- Trên PC (21 chuỗi, detector D1), D5 hơn v2m với CI hoàn toàn < 0. Trên phone (16 chuỗi, detector D-d) thì ước lượng điểm vẫn tốt hơn (−0.0036), nhưng CI cắt 0.
+- Pedestrian xấu đi trên phone: 0.070 → 0.084.
+- App truyền cho DepthTtcStage cả box mà tracker dự đoán, còn Python replay chỉ dùng box detect thật. Đây có thể là một nguồn khác biệt. Ghi lại cho amendment sau, chưa kiểm.
+
+## Kết luận amendment 14
+- **Không đổi app.** Range giữ `v2m`, TTC giữ `ekf_h`.
+- Code D5 (`range=d5`) và các script replay / scorer giữ lại, dùng cho amendment sau.
+- Hướng có triển vọng nhất từ số liệu là **T3 (KLT)** cho TTC:
+  - trên PC KITTI, MAE giảm 0.645 → 0.595 s, FCW P/R tăng, cảnh báo sai giảm 1.35 → 1.13 / phút;
+  - nhưng T3 trượt 1 cảnh real sát ngưỡng trên A73.
+  - Nên thử T3 kèm luật cảnh báo kết hợp, ví dụ cảnh báo khi TTC của T3 hoặc của v2m ≤ 2.7 s. Việc này cần một amendment mới được đăng ký trước khi chạy, và phải port KLT sang Kotlin.
