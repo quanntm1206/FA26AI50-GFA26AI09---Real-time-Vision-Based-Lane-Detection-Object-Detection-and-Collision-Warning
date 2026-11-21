@@ -461,7 +461,7 @@ A1 và B1 chạy sáng 2026-11-21. B2 và A2 chạy chiều cùng ngày, sau khi
 | B2 | 7.83 | 2.61 | 0.757 | 1.026 | 1 (325.3) | 0 (mất 560) | 0.892 | 8.59 | 52.7 | 2483 | 38.3 | MODERATE |
 | A2 | 7.32 | 2.44 | 0.760 | 1.504 | 0 | 0 (mất 560) | 0.888 | 9.36 | 58.0 | 2369 | 39.1 | MODERATE |
 
-- **H1 NOT PASS.** B thua A ở false và real, lead_agree của B thấp hơn A − 0.02. Không đổi `htp_perf`.
+- **H1 NOT PASS** (tính tay: `score_abba.ps1` in `{}` + "NOT PASS (or incomplete)" cho H1). False B = 1 > A = 0, real B = 0 < A = 1. lead_agree B 0.751 vẫn ≥ A − 0.02 (0.747). Không đổi `htp_perf`.
 - Cả 4 run đều MODERATE, frame Hz 7.3–9.3, so với 12.4 lúc screening.
   - Lý do: ngày nóng và chạy chuỗi dài. Ở FPS thấp như vậy, cảnh báo thật 560 s bị mất ở cả 2 arm.
   - Nhiệt độ như vậy làm kết luận về hiệu năng HTP không phân định được.
