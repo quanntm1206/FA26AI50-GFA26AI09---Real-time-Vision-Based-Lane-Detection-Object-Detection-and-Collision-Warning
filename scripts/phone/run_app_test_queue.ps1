@@ -39,6 +39,7 @@ param(
     [int]$Rounds = 3,                           # P: rounds per variant
     [string]$FpsLane = "",                      # P: lane model replacing the student in F2-F10 (amendment 1 lane_rule), e.g. clrnet800_rfs
     [hashtable]$FpsOverride = @{},              # P: extra keys for F2-F10 (e.g. @{ gpu_backend = "opencl" } once F9 decides)
+    [hashtable]$BExtras = @{},                  # B: extra keys added to every KITTI run (e.g. @{ ttc_gate = "on40" }); clip extras still win
     [hashtable]$F16Extras = $null,              # P: F16 = F15 + these extras (keys lane_curve, lane_smooth, lane_source, lane_every_max, box_smooth, lane_rowfilter, lane_occlusion, lead_debounce, ttc_gate, cutin, lane_window, lane_hud_smooth, lane_vp, lane_virtual, vl_cal); required with F16
     [ValidateSet(600, 1200)] [int]$DurationP = 1200,  # P: 1200 = clip_20min (protocol); 600 = clip_10min (amendment 9 screening sweep)
     [datetime]$StopAt = [datetime]::MaxValue,   # do not start a run that would end after this time (phone needed back); exits the queue
@@ -268,6 +269,7 @@ switch ($Group) {
             foreach ($clip in $clips) {
                 $es = @{ det_model = "yolo11n_tflite_544x960"; det_variant = $DetWinner; det_backend = "gpu"; gpu_opts = "tuned"; range = $rt[0]; ttc = $rt[1] }  # -DetWinner (default 544x960_fp16 = earlier runs unchanged)
                 if ($rt.Count -gt 2) { $es["lead"] = $rt[2] }
+                foreach ($k in $BExtras.Keys) { $es[$k] = $BExtras[$k] }
                 foreach ($p in $clip.extras.PSObject.Properties) { $es[$p.Name] = $p.Value }
                 Run-One "$Tag${v}_$($clip.seq)" $clip.file $es ([int]($clip.n_frames / 2) + 120) $false ([int]($clip.n_frames * 0.99))
             }
