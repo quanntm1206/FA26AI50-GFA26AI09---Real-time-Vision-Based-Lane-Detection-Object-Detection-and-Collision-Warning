@@ -450,3 +450,38 @@ Clip 130656, phút 5.27–15. QDQ u16 per-channel trên ORT CPU, simulate v2. Fr
 - Variant app: `ufldv2s800_a13d2_htp`. Default vẫn là `ufldv2s800_htp`. Gradle `testAdastestDebugUnitTest` có 609 test, 0 fail. `assembleAdastestDebug` BUILD SUCCESSFUL.
 - Còn chạy phone ABBA D13: A = S7 + gps_csv, B = A + `lane_model ufldv2s800_a13d2_htp`, gate như D1 ABBA. Lượt này chạy sau 2 run còn lại của H1.
 - Hạn chế: chỉ có 45 frame dừng từ 4 lần dừng. Tỉ lệ agree 0.756 so với 0.711 có khoảng tin cậy rộng, nên chỉ đủ dùng làm gate "không xấu hơn", không chứng minh được cải thiện.
+
+### H1 phone ABBA (`htp_perf`: A = S7, B = S7 + `high_performance`; nhãn a12; `score_abba.ps1 -Name H1`)
+A1 và B1 chạy sáng 2026-11-21. B2 và A2 chạy chiều cùng ngày, sau khi owner mượn phone 11:15–15:50; thứ tự ABBA giữ nguyên.
+
+| run | frame Hz | lane Hz | lead_agree | TTC MAE | false | real | G3 | G4 | top gap px | power mW | pin max °C | thermal |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | 9.21 | 3.07 | 0.774 | 1.200 | 0 | 1 | 0.889 | 8.60 | 52.7 | 2672 | 37.8 | MODERATE |
+| B1 | 9.31 | 3.10 | 0.744 | 1.037 | 0 | 0 (mất 560) | 0.888 | 7.99 | 52.7 | 2709 | 37.9 | MODERATE |
+| B2 | 7.83 | 2.61 | 0.757 | 1.026 | 1 (325.3) | 0 (mất 560) | 0.892 | 8.59 | 52.7 | 2483 | 38.3 | MODERATE |
+| A2 | 7.32 | 2.44 | 0.760 | 1.504 | 0 | 0 (mất 560) | 0.888 | 9.36 | 58.0 | 2369 | 39.1 | MODERATE |
+
+- **H1 NOT PASS.** B thua A ở false và real, lead_agree của B thấp hơn A − 0.02. Không đổi `htp_perf`.
+- Cả 4 run đều MODERATE, frame Hz 7.3–9.3, so với 12.4 lúc screening.
+  - Lý do: ngày nóng và chạy chuỗi dài. Ở FPS thấp như vậy, cảnh báo thật 560 s bị mất ở cả 2 arm.
+  - Nhiệt độ như vậy làm kết luận về hiệu năng HTP không phân định được.
+
+### D13 phone ABBA (amendment 13: A = S7 + gps_csv, B = A + `lane_model ufldv2s800_a13d2_htp`; pin bắt đầu 80 → 36 % cho cả H1 rest + D13; nhãn a12)
+| run | frame Hz | lane Hz | lead_agree | TTC MAE | false | real | G3 | G4 | top gap px | power mW | pin max °C | thermal |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | 6.25 | 2.08 | 0.764 | 1.482 | 0 | 1 | 0.891 | 8.27 | 58.0 | 2198 | 39.5 | MODERATE |
+| B1 | 6.26 | 2.09 | 0.781 | 1.042 | 0 | 0 | **0.916** | 7.65 | **5.3** | 2261 | 39.6 | MODERATE |
+| B2 | 6.18 | 2.06 | 0.762 | 1.210 | 0 | 1 | **0.912** | 8.23 | **5.3** | 2270 | 39.3 | MODERATE |
+| A2 | 5.72 | 1.91 | 0.766 | 1.825 | 1 (874.6) | 0 | 0.881 | 8.53 | 52.7 | 2253 | 39.5 | MODERATE |
+
+Gate (`score_abba.ps1 -Name D13`): `battery_max<=40, real>=A, false<=A, ttc_mae<=A+0.10, lead_agree>=A-0.02, RxP>=A-0.01, G4<=A, G3>=A-0.02` đều true → **PASS**.
+
+- B chạy `lane_backend` htp, sha 71ff14e1… khớp. A dùng 9028e7c5… (ship).
+- So với D1 (amendment 12), lỗi đã được sửa:
+  - D1 bị 5 cảnh báo sai ở cảnh xe bồn 427 s và cảnh nhánh rẽ 876 s; D2 có 0 cảnh báo sai.
+  - Lane xa vẫn dài như CLRNet: top gap 55 → 5.3 px.
+  - G3: B 0.914 so với A 0.886.
+- Hạn chế:
+  - Cả chuỗi chạy ở MODERATE, chỉ 5.7–6.3 FPS, thấp hơn mọi ABBA trước. Real 560 mất ở B1 và A2, tức cả 2 arm.
+  - Mẫu cảnh báo nhỏ, mỗi arm 2 run. Nên chạy xác nhận lại vào ngày mát trước khi đổi default.
+- **Đổi default sang D2 cần owner duyệt video A/B.** Default hiện vẫn là `ufldv2s800_htp`.
