@@ -970,5 +970,22 @@
   "parity_kotlin_vs_python": "200 frames of clip 130656 (or the phone KITTI run boxes): range |d| <= 1 % relative, 1/TTC |d| <= 0.02 1/s, level agreement >= 99 %; d5 within 1e-3 like v2m",
   "step5b_phone_kitti_gate": "chosen variant on the same 16 KITTI clips vs step 2b: CI95 (bootstrap over sequences, kitti_replay_score) of dAbsRel (range) / dTTC MAE (ttc) upper bound < 0, FCW recall >= base - 0.02, false warnings / min <= base",
   "step6_phone_abba": "launch_phone_a12_abba.ps1 -Name D14: A = current default (lane D2, lane_model explicit), B = A + chosen range / ttc; gates of D13 (battery_max<=40, real>=A, false<=A, ttc_mae<=A+0.10, lead_agree>=A-0.02, RxP>=A-0.01, G4<=A, G3>=A-0.02) + frame Hz B >= 0.95 x A; amendment 12c applies; default change only after the owner approves the A/B video"
+ },
+ "amendment_15": {
+  "registered": "2026-11-22, before any amendment-15 number (v2m/math PC run, combos, replay, port) was seen; owner chose: score R1/R2/R3 and pick by rule, KLT through OpenCV 4.14.0 (org.opencv:opencv, same as cv2 4.14.0 of the PC replay)",
+  "ttc_rules": {
+   "R0": "ekf_h (current app)",
+   "R1": "TTC = T3 (Khang v13 math: EKF-h + KLT cue, dtt.v13.online.OnlineTTC mode math)",
+   "R2": "TTC = min(T3, ekf_h) (warn when either <= 2.7 s)",
+   "R3": "TTC = T3, but ekf_h when the lead range <= 15 m or T3 has no value"
+  },
+  "level_rule": "same function for every rule: ttc_gate on40 (history >= 1 s, range <= 40 m, closing range/ttc <= 25 m/s), closing > 0.5 m/s, level 2 if ttc <= 1.5 s, 1 if <= 2.7 s (scripts/phone/v13_replay.level_of); no hysteresis in the offline scoring",
+  "gate_pc_kitti": "21 KITTI Tracking training sequences, range v2m, ADAS_Pipeline_v1 v2m/filter and v2m/math rows joined per (seq, frame, track), scored by kitti_replay_score.py: false warnings/min <= R0, FCW recall >= R0 - 0.02, TTC MAE <= R0 (descriptive set, reused)",
+  "gate_a73_replay": "v13_replay on D13 A1 + A2 (316-898 s, labels a12), range = phone logged: real >= phone, false <= phone",
+  "gate_phone_kitti": "16 KITTI clips, range v2m, ttc t3 (app logs ttc_t3_s and ttc_ekfh_s), each rule scored offline with the same level function, paired with D14base_: false warnings/min <= base, FCW recall >= base - 0.02, TTC MAE CI95 of the difference upper bound < +0.02 s",
+  "parity_klt": "Kotlin vs Python on 200 gray crop pairs: log scale |d| <= 1e-3 on >= 95 % of pairs; T3 1/TTC |d| <= 0.02 1/s on >= 99 % of object-frames",
+  "latency": "depth_ttc stage p95 increase <= 5 ms on the phone",
+  "selection": "among the rules passing every gate, the fewest false warnings/min on phone KITTI, tie -> higher recall; none -> stop and report",
+  "phone_abba_D15": "A = current default (lane_model ufldv2s800_a13d2_htp explicit, range v2m, ttc ekf_h), B = A + ttc t3 + ttc_rule <winner>; gates of D13 + frame Hz B >= 0.95 x A; amendment 12c applies; default change only after the owner approves the A/B video"
  }
 }

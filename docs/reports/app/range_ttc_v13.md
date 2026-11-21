@@ -105,3 +105,10 @@ Ghi chú:
   - trên PC KITTI, MAE giảm 0.645 → 0.595 s, FCW P/R tăng, cảnh báo sai giảm 1.35 → 1.13 / phút;
   - nhưng T3 trượt 1 cảnh real sát ngưỡng trên A73.
   - Nên thử T3 kèm luật cảnh báo kết hợp, ví dụ cảnh báo khi TTC của T3 hoặc của v2m ≤ 2.7 s. Việc này cần một amendment mới được đăng ký trước khi chạy, và phải port KLT sang Kotlin.
+
+## Kiểm thêm (2026-11-22): app có đưa box dự đoán vào D5 không?
+- Lấy các run phone `D14d5_`, cho box đã log đi qua Python `OnlineDepth` mode math, dùng intrinsics theo từng chuỗi trong manifest, rồi so với `range_m` phone đã log.
+- Kết quả: **16/16 chuỗi khớp 100 % các hàng trong 1e-5 tương đối.**
+- Trên KITTI không có hàng `predicted` nào, vì replay every_frame và detector chạy mọi frame.
+- Như vậy giả thuyết box dự đoán là **sai**. Port Kotlin khớp Python trên chính box của phone.
+- Khoảng cách giữa kết quả PC và phone đến từ detector (D1 trên PC, D-d trên phone) và từ tập chuỗi khác nhau (21 so với 16), không đến từ cách app cấp box cho D5.
