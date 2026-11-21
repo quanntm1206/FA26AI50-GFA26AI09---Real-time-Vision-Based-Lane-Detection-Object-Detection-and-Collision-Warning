@@ -41,3 +41,30 @@ Theo luật chọn đăng ký trước: **không có luật nào qua, nên dừn
 - vật đứng yên hoặc ngược chiều;
 - TTC dao động quanh ngưỡng.
 Ví dụ: chia 2.69 cảnh báo sai/phút theo từng nguyên nhân trên run `D14base_`.
+
+## Phân tích cảnh báo sai FCW trên phone KITTI (2026-11-22, chỉ đọc, `scripts/phone/kitti_false_warnings.py`)
+- Run phân tích: `D14base_`, 16 clip, D-d + v2m / ekf_h, **`ttc_gate` off**. Tổng 23 cảnh báo sai trong 8.55 phút, tức 2.69 / phút, khớp đúng với scorer.
+- Định nghĩa cảnh báo sai giống `kitti_replay_score.metrics`. Bảng gốc lưu ở `D:/FA26AI71_d4/out/amend15/fw_phone_base.json`.
+
+| nguyên nhân | số | / phút | chi tiết |
+|---|---|---|---|
+| Mục tiêu xa > 50 m, box ≤ 21 px, không khớp GT | **8** | 0.94 | range 55–105 m. Phần lớn là xe bị che (occ 2) hoặc không có nhãn. Gate on40 (≤ 40 m) sẽ chặn hết |
+| TTC sai trên vật thật trong hành lang (GT TTC > 2.7 s) | **8** | 0.94 | 5/8 là pedestrian hoặc rider ở 5–20 m: GT TTC 2.9–8.8 s, phone 0.0–2.6 s. TTC theo scale box của người đi bộ dao động. 3/8 là xe ở 25–35 m |
+| Box khớp kém một vật có nhãn (IoU 0.41–0.51) | 4 | 0.47 | xe bị che hoặc cyclist. Nằm sát ngưỡng ghép IoU nên có thể là lỗi chấm, không hẳn cảnh báo sai |
+| Box khớp rất kém (IoU 0.06–0.14) ở 30 m | 2 | 0.23 | box detector sai hoặc gộp 2 vật |
+| Lead ngoài hành lang (\|X\| = 4.8 m) | 1 | 0.12 | GeoCorridor chọn nhầm |
+
+- Không có trường hợp vật đứng yên hay đang đi xa (`gt_not_closing` 0). Chỉ 2/23 cảnh báo kéo dài ≤ 1 frame.
+- Ước lượng offline: bỏ 8 onset > 40 m (gate on40) thì còn khoảng 15 cảnh báo sai, tương đương **1.75 / phút** (−35 %).
+  - Đây chỉ là ước lượng. Muốn biết thật thì phải chạy lại phone KITTI với `ttc_gate=on40`, vì on40 còn có điều kiện history ≥ 1 s và tiếp cận ≤ 25 m/s.
+
+### Cấu hình của app khi người dùng mở lên
+- Khi mở app bình thường, RunConfig là range `app`, TTC `app` (`RunConfig()`, có thể đổi trong dialog cài đặt), còn `FpsConfig.ttcGate` mặc định `"off"`.
+  - Vì `AppDefaults.interactiveFps()` không đặt `ttcGate`.
+- Mọi ABBA trên A73 từ amendment 10 trở đi chạy S7 headless: v2m / ekf_h / on40.
+- **Như vậy cấu hình đã đo và tối ưu (S7) chưa phải cấu hình người dùng chạy khi mở app.** Amendment 10 có ghi "Default chưa đổi", cần chạy xác nhận lặp đảo thứ tự trước khi đổi.
+
+### Đề xuất (chưa đăng ký, cần owner chốt)
+1. Chạy lại phone KITTI với S7 đầy đủ (`ttc_gate=on40`) để có baseline FCW đúng cấu hình. Chạy bằng pin, khoảng 15 phút.
+2. Xác nhận S7 làm default theo amendment 10: chạy ABBA đảo thứ tự S0/S7, rồi owner duyệt video.
+3. Pedestrian và rider chiếm 5/8 lỗi TTC trên vật thật. Có thể đăng ký một luật riêng cho lớp VRU, ví dụ yêu cầu TTC ổn định ≥ N frame hoặc ngưỡng chặt hơn, rồi chấm trên KITTI (có pedestrian) trước khi lên phone.
