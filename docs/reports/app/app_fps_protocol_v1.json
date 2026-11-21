@@ -1009,5 +1009,13 @@
   "gate_offline_and_phone_kitti": "false warnings <= 1.0 /min OR >= 25 % fewer than the base under the same function; FCW recall >= 0.70; missed events not above the base",
   "next_if_pass": "the best passing candidate (fewest false warnings / min, tie -> higher recall) is ported to Kotlin with a Python <-> Kotlin parity unit test, run on the 16 phone KITTI clips (same gate), then ABBA on A73 (gates of D13 + frame Hz B >= 0.95 A); default change only after the owner approves the A/B video",
   "none_pass": "stop, record the negative result in docs/reports/app/vru_ttc_v17.md"
+ },
+ "amendment_18": {
+  "registered": "2026-11-22, after the read-only analysis of H1 / D13 runs (scripts/phone/thermal_fps_analysis.py, D:/FA26AI71_d4/out/amend18/thermal_fps.json/.png) and before any v10 run",
+  "diagnosis": "runs spend 54-77 % of the 20 min in MODERATE; NONE 13.7 Hz / LIGHT 12.2 Hz / MODERATE 5.5-8.9 Hz. In MODERATE the v9 headroom step (getThermalHeadroom >= 0.95, headroom p50 0.95) lowers the cap 12 -> 5 (D13 MODERATE cap p50 5.0, 5.6 Hz; H1 cap 12, 6.4-8.9 Hz); with cap 12 the stack is compute bound near 8 Hz (detector 67 ms on ~70 % of frames, MP4 replay convert 37-47 ms)",
+  "candidate": "thermal_policy app_v10 = app_v9 with ONE change: the MODERATE headroom step goes to 10 FPS instead of 5 (caps NONE 20 / LIGHT 17 / MODERATE 12 / MODERATE+headroom 10 / SEVERE 5 / SEVERE+headroom 2.5; lane spacing, STOP rules and everything else as v9)",
+  "abba": "launch_phone_a12_abba.ps1 -Name G3, order A1, B1, B2, A2; A = the default after G1 (passed explicitly), B = A + thermal_policy app_v10; 20 min each on clip_20min, battery only, >= 25 % at start, queue cooldown before every run (the runs still spend > 50 % in MODERATE, H1 / D13)",
+  "gate_B_vs_A": "frame Hz mean of B >= 10 in every B run (owner goal G3); B keeps the real 560 s onset in every B run; false B <= A; lead_agree B >= A - 0.02; power B <= 1.05 x A; battery max <= 40 C; amendment 12c applies",
+  "note": "the >= 10 Hz gate is the owner's goal; the analysis predicts about 8-9 Hz in MODERATE even uncapped at 12 (compute bound on the replay path), so a FAIL on that gate is the expected outcome unless the cap is the only limit"
  }
 }
