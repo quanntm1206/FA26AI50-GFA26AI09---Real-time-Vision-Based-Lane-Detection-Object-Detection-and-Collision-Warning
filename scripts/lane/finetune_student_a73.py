@@ -11,6 +11,10 @@ Run in WSL (torch cu128):
   python scripts/lane/finetune_student_a73.py --a73 /mnt/d/FA26AI71_lane_student/a73_pseudo_v1 --culane "/mnt/e/Đồ án/data/canonical/CULane" \
       --teacher-dir /mnt/d/FA26AI71_lane_student/teacher_train/predictions --init /mnt/d/FA26AI71_lane_student/a12_init_seed43ep20.pth \
       --out /mnt/d/FA26AI71_lane_student/a12_d1_seed17
+
+amendment_13 D2: labels.jsonl rows of a73_pseudo_labels.py v2 carry "ignore" / "ignore_below_y"; those cells get loc code -2 and the
+loss (masked_loss) skips them (exist CE and loc CE only on loc != -2); --culane-ratio 2 = twice as many CULane GT frames as A73 frames
+per epoch. v1 labels (no ignore fields) and --culane-ratio 1 reproduce D1.
 """
 from __future__ import annotations
 
@@ -28,7 +32,9 @@ import torch
 from torch.utils.data import ConcatDataset, DataLoader, Dataset, Subset
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from train_ufldv2_student import ORI_W, CULaneRows, lane_to_rows, loss_fn  # noqa: E402
+import torch.nn.functional as F  # noqa: E402
+
+from train_ufldv2_student import ORI_W, ROWS, CULaneRows, lane_to_rows, loss_fn  # noqa: E402
 from ufldv2_student import IMG_H, IMG_W, N_LANES, N_ROWS, UfldV2Student  # noqa: E402
 
 
@@ -47,10 +53,13 @@ class A73Rows(Dataset):
         r = self.items[i]
         img = cv2.imread(str(self.root / r["img"]))  # 320x800 BGR
         lanes = [None if s is None else np.asarray(s, dtype=np.float32) for s in r["slots"]]
+        ign = list(r.get("ignore") or [False] * N_LANES)
+        below = list(r.get("ignore_below_y") or [None] * N_LANES)
         if self.train:
             if random.random() < 0.5:
                 img = img[:, ::-1]
                 lanes = [None if l is None else np.c_[ORI_W - 1 - l[:, 0], l[:, 1]] for l in lanes[::-1]]
+                ign, below = ign[::-1], below[::-1]
             dx = random.randint(-40, 40)  # CULane px; the input is 800 / 1640 of that
             m = np.float32([[1, 0, dx * IMG_W / ORI_W], [0, 1, 0]])
             img = cv2.warpAffine(np.ascontiguousarray(img), m, (IMG_W, IMG_H), borderMode=cv2.BORDER_CONSTANT)
@@ -58,9 +67,38 @@ class A73Rows(Dataset):
             a, b = random.uniform(0.8, 1.2), random.uniform(-20, 20)
             img = np.clip(img.astype(np.float32) * a + b, 0, 255).astype(np.uint8)
         loc = np.stack([lane_to_rows(l, self.grid) if l is not None and len(l) >= 2 else np.full(N_ROWS, -1) for l in lanes])
+        apply_ignore(loc, ign, below)
         x = np.ascontiguousarray(img).astype(np.float32).transpose(2, 0, 1) / 255.0
         tx = np.full((N_LANES, N_ROWS), -1.0, dtype=np.float32)
         return torch.from_numpy(np.ascontiguousarray(x)), torch.from_numpy(loc), torch.from_numpy(tx)
+
+
+def apply_ignore(loc: np.ndarray, ign, below) -> np.ndarray:
+    """In place: slot ignored -> every row -2; ignore_below_y -> absent rows below that y (y larger = nearer) -2."""
+    for s in range(loc.shape[0]):
+        if ign[s]:
+            loc[s, :] = -2
+        elif below[s] is not None:
+            loc[s, (ROWS > float(below[s])) & (loc[s] < 0)] = -2
+    return loc
+
+
+def masked_loss(out, loc, tx, model, distill: float):
+    """loss_fn of train_ufldv2_student with cells loc == -2 left out of the exist and loc terms (amendment_13 D2)."""
+    valid = loc != -2
+    if bool(valid.all()):
+        return loss_fn(out, loc, tx, model, distill)
+    lg, ex = model.split(out)
+    present = loc >= 0
+    l_ex = F.cross_entropy(ex[valid].reshape(-1, 2), present[valid].long()) if valid.any() else ex.sum() * 0
+    l_loc = F.cross_entropy(lg[present], loc[present]) if present.any() else lg.sum() * 0
+    l_kd = lg.sum() * 0
+    if distill > 0 and (tx >= 0).any():
+        m = tx >= 0
+        g = torch.arange(lg.shape[-1], device=lg.device, dtype=torch.float32)
+        target = torch.softmax(-0.5 * (g[None] - tx[m][:, None]) ** 2, dim=-1)
+        l_kd = F.kl_div(torch.log_softmax(lg[m], -1), target, reduction="batchmean")
+    return l_loc + l_ex + distill * l_kd, (l_loc.item(), l_ex.item(), float(l_kd))
 
 
 def freeze_bn(model: torch.nn.Module) -> None:
@@ -76,13 +114,14 @@ def evaluate(model, dl) -> dict:
     tot = ex_ok = ex_n = loc_ok = loc_n = far_pred = far_ref = 0.0
     for x, loc, tx in dl:
         out = model(x.cuda())
-        loss, _ = loss_fn(out, loc.cuda(), tx.cuda(), model, 0.0)
+        loss, _ = masked_loss(out, loc.cuda(), tx.cuda(), model, 0.0)
         tot += loss.item() * len(x)
         n += len(x)
         lg, ex = model.split(out)
         pres = (ex[..., 1] > ex[..., 0]).cpu()
         ref = loc >= 0
-        ex_ok += float((pres == ref).sum()); ex_n += ref.numel()
+        valid = loc != -2
+        ex_ok += float((pres == ref)[valid].sum()); ex_n += float(valid.sum())
         am = lg.argmax(-1).cpu()
         both = pres & ref
         loc_ok += float(((am - loc).abs() <= 2)[both].sum()); loc_n += float(both.sum())
@@ -105,6 +144,7 @@ def main(argv=None) -> int:
     ap.add_argument("--distill", type=float, default=0.25)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-iters", type=int, default=0)
+    ap.add_argument("--culane-ratio", type=int, default=1, help="CULane GT frames per A73 frame each epoch (amendment_13 D2: 2)")
     a = ap.parse_args(argv)
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
     a.out.mkdir(parents=True, exist_ok=True)
@@ -115,24 +155,25 @@ def main(argv=None) -> int:
     a73_val = A73Rows(a.a73, ck["grid"], train=False, val=True)
     cul = CULaneRows(a.culane, "list/train_gt.txt", ck["grid"], train=True, teacher_dir=a.teacher_dir)
     vdl = DataLoader(a73_val, batch_size=32, num_workers=a.workers)
-    steps_per_epoch = (2 * len(a73)) // a.batch
+    n_cul = a.culane_ratio * len(a73)
+    steps_per_epoch = (len(a73) + n_cul) // a.batch
     total = a.max_iters or a.epochs * steps_per_epoch
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: 0.5 * (1 + math.cos(math.pi * min(s, total) / total)))
     (a.out / "args.json").write_text(json.dumps({**{k: str(v) for k, v in vars(a).items()}, "a73_train": len(a73), "a73_val": len(a73_val),
-                                                 "culane_per_epoch": len(a73), "steps": total}, indent=1))
+                                                 "culane_per_epoch": n_cul, "steps": total}, indent=1))
     log = {"before": evaluate(model, vdl), "epochs": []}
     print("A73-val before", log["before"], flush=True)
     it, t0 = 0, time.time()
     for ep in range(a.epochs):
-        idx = random.sample(range(len(cul)), len(a73))
+        idx = random.sample(range(len(cul)), n_cul)
         ds = ConcatDataset([a73, Subset(cul, idx)])
         dl = DataLoader(ds, batch_size=a.batch, shuffle=True, num_workers=a.workers, drop_last=True,
                         worker_init_fn=lambda w, e=ep: (random.seed(a.seed * 1000 + e * 10 + w), np.random.seed(a.seed * 1000 + e * 10 + w)))
         model.train(); freeze_bn(model)
         for x, loc, tx in dl:
             out = model(x.cuda(non_blocking=True))
-            loss, parts = loss_fn(out, loc.cuda(), tx.cuda(), model, a.distill)
+            loss, parts = masked_loss(out, loc.cuda(), tx.cuda(), model, a.distill)
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step(); sched.step()
