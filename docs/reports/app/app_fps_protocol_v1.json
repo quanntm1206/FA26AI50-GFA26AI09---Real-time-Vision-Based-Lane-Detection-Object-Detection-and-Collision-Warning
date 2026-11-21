@@ -958,5 +958,17 @@
   },
   "stopped_test_only_redefined": "replaces amendment_13.offline_gates.stopped_test_only (which selects 0 frames): raw-MP4 frames with GPS < 1 m/s inside eval or embargo block ranges (sessions except 130656), one per 1000 ms of video time, full frame as the bitmap; same models / CLRNet / frame_agree rule and gate (>= v2 - 0.02); the number of frames and of distinct stops (runs) is reported; test only, never trained or tuned on",
   "selection": "amendment_13.offline_gates.selection over D2, D3 and D1H"
+ },
+ "amendment_14": {
+  "registered": "2026-11-21, before any step 2b / 3 / 5b number was seen; owner chose PC first then phone, depth D5 vs L1 by rule",
+  "goal": "Khang v13 depth / TTC (Distance_TTC_v2 ttc/dev-oxs-v13-20261121 @856e08c8, deploy bundle results/v13_deploy) in the app: TTC T3 (EKF-h + KLT, 'math') and depth D5 ('math') or L1 ('model', int8 ONNX)",
+  "step2_pc_kitti": "ADAS_Pipeline_v1 pipeline/dev-math-vs-model-20261121 @016c4d1, scripts/32_run_methods_kitti.py on all 21 KITTI Tracking training sequences, configs v2m/filter, math/math, model/model, math/filter, model/math; rows converted by scripts/eval/v13_rows_to_tracks.py and scored by scripts/phone/kitti_replay_score.py (same GT / matcher as the phone); KITTI was used in earlier reports: descriptive",
+  "step2b_phone_kitti_baseline": "run_app_test_queue.ps1 -Group B, 16 KITTI clips, det 544x960_fp16_dd, range v2m, ttc ekf_h (current app), scored by kitti_replay_score.py",
+  "step3_a73_clip": "offline replay of the S7 phone run tracks on clip 130656 through dtt.v13.online (OnlineDepth / OnlineTTC, gray frames at the logged video_ms): v2m/ekf_h, D5/T3, L1/T3, L1/OX-M; labels a12 (score_abba rules): false, real, lead range jitter, TTC level flips",
+  "rule_ttc": "T3 replaces ekf_h iff on step 3 false <= ekf_h and real >= ekf_h, and on step 2 (PC KITTI, same depth) TTC MAE(T3) < TTC MAE(ekf_h / filter); else keep ekf_h",
+  "rule_depth": "L1 iff it beats D5 on PC KITTI AbsRel and adds no false warning on step 3 and phone latency <= 5 ms per lead frame; else D5 iff it beats v2m on PC KITTI AbsRel with no extra false on step 3; else keep v2m",
+  "parity_kotlin_vs_python": "200 frames of clip 130656 (or the phone KITTI run boxes): range |d| <= 1 % relative, 1/TTC |d| <= 0.02 1/s, level agreement >= 99 %; d5 within 1e-3 like v2m",
+  "step5b_phone_kitti_gate": "chosen variant on the same 16 KITTI clips vs step 2b: CI95 (bootstrap over sequences, kitti_replay_score) of dAbsRel (range) / dTTC MAE (ttc) upper bound < 0, FCW recall >= base - 0.02, false warnings / min <= base",
+  "step6_phone_abba": "launch_phone_a12_abba.ps1 -Name D14: A = current default (lane D2, lane_model explicit), B = A + chosen range / ttc; gates of D13 (battery_max<=40, real>=A, false<=A, ttc_mae<=A+0.10, lead_agree>=A-0.02, RxP>=A-0.01, G4<=A, G3>=A-0.02) + frame Hz B >= 0.95 x A; amendment 12c applies; default change only after the owner approves the A/B video"
  }
 }
