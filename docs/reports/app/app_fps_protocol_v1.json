@@ -1087,5 +1087,13 @@
   "gate": "on the 16 clips vs G1def_: false <= 1.0 /min or a drop >= 25 %; recall >= 0.70; missed <= 2; amendment 12c; dev reported (direction must not contradict: dev F1 not lower than base dev)",
   "next_if_pass": "A73 ABBA after charging (gates of D13 + lead_agree vs PC); default change only with owner video approval",
   "result": "FAIL under the registered gate (false 1.637 unchanged, needs <= 1.0 or -25 %); recall 0.709 -> 0.827, P 0.510 -> 0.583, F1 0.593 -> 0.684 (dF1 CI [0, +0.151]), missed 2 -> 1, TTC MAE unchanged; dev F1 0.454 -> 0.553. First launch used -Best (ignores lead): those 16 runs are a default replicate (1.637 / 0.709 / 152 vs 153 warned frames); seq 0020 + dev rerun after the phone cooled from SEVERE"
+ },
+ "amendment_26": {
+  "registered": "2026-11-22 ~19:45, owner: run geo_hold on the A73 with the PC pipeline as the reference, before any number",
+  "why": "amendment 25: on phone KITTI (no lanes, so the lead always comes from the fallback corridor) geo_hold raised recall 0.709 -> 0.827 and precision 0.510 -> 0.583 at equal false warnings; on the A73 the lane model gives an ego lane most of the time and geo_hold only acts when it is missing (AdasPipeline.kt: geo_hold only when ego == null), so the KITTI gain may not transfer",
+  "abba": "launch_phone_a12_abba.ps1 -Name G7 order A1,B1,B2,A2; A = the interactive default passed explicitly (range v2m, ttc ekf_h, ttc_gate on40, gps_csv, lane_model ufldv2s800_a13d2_htp), B = A + lead geo_hold; 20 min each, battery only, >= 25 % and thermal 0 at every run start",
+  "reference": "PC pipeline: pc_match_score.py against D:/FA26AI71_d4/out/amend6/pc_vn/pcD1ekfh_vn/tracks.csv (D1 960, ByteTrack, EKF-h, lane corridor) for lead_agree and lead TTC MAE, labels a12 for real / false onsets (score_abba.ps1)",
+  "gate_B_vs_A": "amendment 10 rules: battery max <= 40 C; real >= A; false <= A; lead TTC MAE <= A + 0.10; lead_agree (vs PC) >= A - 0.02; R x P >= A - 0.01; G4 <= A; G3 >= A - 0.02; amendment 12c; reported in addition: share of frames without an ego lane (where geo_hold can act) and lead_agree on those frames",
+  "next_if_pass": "default change only with the owner's A/B video approval"
  }
 }
