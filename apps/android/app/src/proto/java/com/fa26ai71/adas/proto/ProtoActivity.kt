@@ -817,6 +817,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
             .put("adverse", adverse).put("y_horizon", yHorizon)
             .put("run_config", runConfig.toJson())
+            // amendment 16 done_check: an interactive run (no headless extras) logs the defaults it runs with
+            .put("interactive", if (headless != null) JSONObject.NULL else JSONObject().put("fps", fpsConfig.toJson())
+                .put("lane_model", laneModelId).put("thermal_policy", thermalPolicyId))
             .put("charging", charging).put("usb_powered", usbPowered)
             .put("battery_temp_start_c", batteryTempC.toDouble()).put("battery_pct_start", batteryPct)
             .put("model_sha256", JSONObject()
