@@ -1066,7 +1066,8 @@
  "amendment_23": {
   "registered": "2026-11-22 ~18:00, owner approved H3 -> H1 -> H2 (research why the phone loses precision to the PC pipeline), before any number",
   "H3": "descriptive, no gate: apply the on40 stage gate (range <= 40 m and range / ttc <= 25 m/s on the lead row, else level 0; TtcGate.stageGate) as a post-filter to the PC pipeline runs D:/FA26AI71_d4/out/amend6/pc_kitti (D1 960, ByteTrack, dtt EKF-h, GeoCorridor; sequences 0000-0008 without 0004) and score them next to the phone default (G1def_) on the same 8 sequences with kitti_replay_score.py + kitti_false_warnings.py, overall and per sequence",
-  "observed_before": "phone default vs PC (no on40) on the same 8 sequences: false 1.33 vs 2.21 /min, TP frames 60 vs 72, FP frames 45 vs 38, P 0.571 vs 0.655, R 0.723 vs 0.867, missed 2 vs 0; the whole gap is seq 0007 (phone TP 35 / FP 38 / missed 2 vs PC 47 / 15 / 0); on 0007 the same lead (IoU 0.83, frame 383) is level 2 on the phone and 0 on the PC, and the leads agree on 65 % of common frames"
+  "observed_before": "phone default vs PC (no on40) on the same 8 sequences: false 1.33 vs 2.21 /min, TP frames 60 vs 72, FP frames 45 vs 38, P 0.571 vs 0.655, R 0.723 vs 0.867, missed 2 vs 0; the whole gap is seq 0007 (phone TP 35 / FP 38 / missed 2 vs PC 47 / 15 / 0); on 0007 the same lead (IoU 0.83, frame 383) is level 2 on the phone and 0 on the PC, and the leads agree on 65 % of common frames",
+  "result": "PC + on40 on 8 sequences: false 1.326 /min (= phone), P 0.735, R 0.867, missed 0 vs phone 0.571 / 0.723 / 2; gap is seq 0007 (lead selection)"
  },
  "amendment_24": {
   "registered": "2026-11-22 ~18:00 (owner H1), before any number",
@@ -1084,6 +1085,7 @@
   "candidate": "lead=geo_hold (GeoCorridor + LeadHold release off-corridor, already in the app, RunConfig.LEADS) on top of the default (range v2m, ttc ekf_h, ttc_gate on40); one change",
   "runs": "phone KITTI on battery: the 16 G1def_ clips and the dev clips 0004 / 0009 / 0013, run_app_test_queue.ps1 -Group B -Best range=v2m,ttc=ekf_h,lead=geo_hold -BExtras ttc_gate=on40",
   "gate": "on the 16 clips vs G1def_: false <= 1.0 /min or a drop >= 25 %; recall >= 0.70; missed <= 2; amendment 12c; dev reported (direction must not contradict: dev F1 not lower than base dev)",
-  "next_if_pass": "A73 ABBA after charging (gates of D13 + lead_agree vs PC); default change only with owner video approval"
+  "next_if_pass": "A73 ABBA after charging (gates of D13 + lead_agree vs PC); default change only with owner video approval",
+  "result": "FAIL under the registered gate (false 1.637 unchanged, needs <= 1.0 or -25 %); recall 0.709 -> 0.827, P 0.510 -> 0.583, F1 0.593 -> 0.684 (dF1 CI [0, +0.151]), missed 2 -> 1, TTC MAE unchanged; dev F1 0.454 -> 0.553. First launch used -Best (ignores lead): those 16 runs are a default replicate (1.637 / 0.709 / 152 vs 153 warned frames); seq 0020 + dev rerun after the phone cooled from SEVERE"
  }
 }
