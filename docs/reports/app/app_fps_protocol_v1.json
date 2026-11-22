@@ -1126,7 +1126,8 @@
  },
  "amendment_30": {
   "registered": "2026-11-22 ~23:00 (owner plan: box jitter + false warnings), before any number",
-  "what": "selection set = KITTI dev 0004 / 0009 / 0013 + existing CARLA FCW episodes if frames / videos with GT exist locally or on Drive ADAS (packaged as 10 fps replay clips); the 16 G1def_ clips are used once for confirmation only. If no CARLA frames exist, dev only (weak evidence, stated)"
+  "what": "selection set = KITTI dev 0004 / 0009 / 0013 + existing CARLA FCW episodes if frames / videos with GT exist locally or on Drive ADAS (packaged as 10 fps replay clips); the 16 G1def_ clips are used once for confirmation only. If no CARLA frames exist, dev only (weak evidence, stated)",
+  "result": "CARLA capture_fcw_v1 (51) + capture_fa_v1 (20) packaged (carla_replay_prepare.py); phone default runs complete (27 reruns after SEVERE thermal pauses); default: FA 0.067 false /min, FCW recall 0.474, timely 2/51, missed 0"
  },
  "amendment_31": {
   "registered": "2026-11-22 ~23:00, before any number",
@@ -1146,6 +1147,7 @@
   "space": "box smoothing S in {M0 raw, M4 (Kalman boxes + sigma_e = their jitter), M3 1-Euro with min_cutoff in {1, 2, 4} Hz x beta in {0.007, 0.05}} x one warning rule R in {none, R2 VRU range gate (VRU warns only when range <= R_vru, R_vru in {15, 20, 25} m), R3 U1 lower-bound z in {0.25, 0.5}} (lead geo_hold is evaluated separately: it needs its own phone runs)",
   "selection_rule": "on EACH of KITTI dev and CARLA: recall >= M0 recall - 0.02, TTC MAE <= M0 + 0.05 s, missed / CARLA timely not worse than M0; among the combinations passing on both, the lowest pooled false warnings per minute (KITTI dev false onsets + CARLA false onsets over their minutes); ties -> fewer components",
   "confirmation_gate": "the selected combination once on the 16 G1def_ clips (offline replay of the phone logs): false <= 1.0 /min or a drop >= 25 %; recall >= 0.70; missed <= 2; amendment 12c",
-  "next_if_pass": "Kotlin: box smoothing for the TTC path (BoxSmoother before DepthTtcStage, extra) + the rule (extras), golden parity vs the Python mirror; phone KITTI 16 + dev + CARLA (parity within 0.1 /min); A73 ABBA (amendment 10 gates + frame Hz B >= 0.95 A); default change only with the owner's video approval; distillation (amendment 32b) proposed only if the confirmation fails"
+  "next_if_pass": "Kotlin: box smoothing for the TTC path (BoxSmoother before DepthTtcStage, extra) + the rule (extras), golden parity vs the Python mirror; phone KITTI 16 + dev + CARLA (parity within 0.1 /min); A73 ABBA (amendment 10 gates + frame Hz B >= 0.95 A); default change only with the owner's video approval; distillation (amendment 32b) proposed only if the confirmation fails",
+  "result": "selection (dev + CARLA 71 episodes, E:/week_runs/t3full/grid.json): every 1-Euro variant fails CARLA timely (1/51 < 2/51); best passing tie M0+vru15 / M4+vru15 pooled 0.142 /min -> fewer components: M0 + VRU range gate 15 m. Confirmation once on the 16 G1def_ clips: false 1.520 /min (-7 %), recall 0.682, missed 2 -> FAIL (two gates). Both distillation conditions of amendment 32 are now met; distillation is proposed to the owner. Report docs/reports/app/jitter_fw_v30_33.md"
  }
 }
