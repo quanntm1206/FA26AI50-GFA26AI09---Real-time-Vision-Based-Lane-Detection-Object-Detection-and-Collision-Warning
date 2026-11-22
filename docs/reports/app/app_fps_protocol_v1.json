@@ -1109,6 +1109,7 @@
   "registered": "2026-11-22 ~21:00, owner approved directions A/B, descriptive (no gate), before any number",
   "question": "is the app's SimpleTracker (greedy IoU >= 0.3, no motion model) the cause of the remaining phone gap?",
   "method": "the phone tracks.csv rows (predicted 0) are every detection of the frame (SimpleTracker returns the detector box of each matched or new track); re-track them per sequence with Ultralytics BYTETracker (bytetrack.yaml defaults, 8.4.171, WSL venv) on PC, give the rows the new track ids (unconfirmed detections get a fresh id each), keep is_lead / range_m / v2m_m of the row, then replay the app's EKF-h + hysteresis + on40 (warn_rules_replay.py base mirror) and score with kitti_replay_score.py + kitti_false_warnings.py on the 16 G1def_ clips and the geo_hold clips A25V2_",
-  "readout": "false /min, P, R, missed vs the phone (1.637 / 0.510 / 0.709 and 1.637 / 0.583 / 0.827) and vs PC D-d on H.264 (1.052 / 0.724 / 0.844); a drop towards the PC value means the tracker is the cause; then a tracker change would be a new amendment with its own gate"
+  "readout": "false /min, P, R, missed vs the phone (1.637 / 0.510 / 0.709 and 1.637 / 0.583 / 0.827) and vs PC D-d on H.264 (1.052 / 0.724 / 0.844); a drop towards the PC value means the tracker is the cause; then a tracker change would be a new amendment with its own gate",
+  "result": "phone default detections re-tracked with ByteTrack: 1.520 false/min P 0.565 R 0.709 (vs 1.637 / 0.510 / 0.709); phone geo_hold detections + ByteTrack: 1.403 / 0.611 / 0.827 (vs 1.637 / 0.583 / 0.827); PC D-d on the H.264 clips 1.052 / 0.724 / 0.844. Tracker ~+0.23 /min, phone detector runtime path ~+0.35 /min. Report docs/reports/app/phone_gap_attribution_v28.md"
  }
 }
