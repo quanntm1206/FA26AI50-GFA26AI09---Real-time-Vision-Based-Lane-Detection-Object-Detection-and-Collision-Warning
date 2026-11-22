@@ -234,6 +234,16 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     return levels, ttcs
 
 
+def vru_range_gate(tr: pd.DataFrame, lv: np.ndarray, r_max: float) -> np.ndarray:
+    """amendment 33 R2: level 0 on VRU rows whose range_m is missing or above r_max; other rows unchanged."""
+    tr = tr.reset_index(drop=True)
+    rng = pd.to_numeric(tr["range_m"], errors="coerce").to_numpy(float)
+    vru = tr["cls"].isin(VRU).to_numpy()
+    out = np.asarray(lv, int).copy()
+    out[vru & ~(rng <= r_max)] = 0
+    return out
+
+
 def persist_levels(tr: pd.DataFrame, n_min: int = PERSIST_N) -> np.ndarray:
     """P_vru3: logged level, a VRU row kept only after >= n_min consecutive rows of its track with logged level >= 1."""
     tr = tr.reset_index(drop=True)
@@ -291,6 +301,9 @@ def main(argv=None) -> int:
     ap.add_argument("--u1-z", type=float, default=U1_Z, help="amendment 21: z of U1; the output folder is U1z<z>_<run> when z != 1.0")
     ap.add_argument("--sigma-e", type=float, default=None,
                     help="amendment 32 M4: override kf.sigma_e (box-height measurement std, px) of the EKF-h mirror for base / U1")
+    ap.add_argument("--vru-range", type=float, default=None,
+                    help="amendment 33 R2: a VRU row (pedestrian, rider, bicycle, motorcycle) warns only when range_m <= this (post-filter "
+                         "on the base / U1 level)")
     a = ap.parse_args(argv)
     variants = [v.strip() for v in a.variants.split(",") if v.strip()]
     bad = [v for v in variants if v not in VARIANTS]
@@ -312,6 +325,8 @@ def main(argv=None) -> int:
                 out = tr.assign(level=persist_levels(tr))
             else:
                 lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed, a.u1_z)
+                if a.vru_range is not None:
+                    lv = vru_range_gate(tr, lv, a.vru_range)
                 out = tr.assign(level=lv, ttc_s=ttc)
             name = f"U1z{a.u1_z:g}" if (v == "U1" and a.u1_z != U1_Z) else v
             _write_run(a.out / f"{name}_{run.name}", run, out, name)

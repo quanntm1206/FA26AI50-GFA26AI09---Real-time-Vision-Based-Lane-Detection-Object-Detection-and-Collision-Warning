@@ -194,3 +194,9 @@ def test_u1_z_option_names_and_monotone(tmp_path):
     wr.main(["--runs", str(tmp_path / "runs"), "--out", str(tmp_path / "out"), "--variants", "U1", "--u1-z", "0.5"])
     rj = _json.loads((tmp_path / "out" / "U1z0.5_r1" / "run.json").read_text(encoding="utf-8"))
     assert rj["settings"]["run_config"]["lead"] == "rep_U1z0.5"
+
+
+def test_vru_range_gate_only_far_vru_rows():
+    tr = pd.DataFrame({"cls": ["pedestrian", "pedestrian", "car", "rider"], "range_m": [12.0, 30.0, 30.0, None]})
+    out = wr.vru_range_gate(tr, np.array([1, 2, 1, 1]), 20.0)
+    assert out.tolist() == [1, 0, 1, 0]

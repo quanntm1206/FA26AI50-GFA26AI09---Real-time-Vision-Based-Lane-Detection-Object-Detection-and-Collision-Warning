@@ -1130,7 +1130,8 @@
  },
  "amendment_31": {
   "registered": "2026-11-22 ~23:00, before any number",
-  "what": "T1 descriptive: phone KITTI 16 + dev with tracker=bt_k (ByteTrackLite Kalman boxes, commit 9c2b183), once with lead app (BEST range v2m ttc ekf_h) and once with lead geo_hold (V2), ttc_gate on40; measure box jitter (MAD of the box height residual against a 7-frame line, IoU-chain linking, same code for every source), FCW (kitti_replay_score + kitti_false_warnings), tracker_ms; parity vs offline retrack_bytetrack --kalman-box replay within 0.1 false/min. No gate. ABBA G7 (amendment 26) runs after"
+  "what": "T1 descriptive: phone KITTI 16 + dev with tracker=bt_k (ByteTrackLite Kalman boxes, commit 9c2b183), once with lead app (BEST range v2m ttc ekf_h) and once with lead geo_hold (V2), ttc_gate on40; measure box jitter (MAD of the box height residual against a 7-frame line, IoU-chain linking, same code for every source), FCW (kitti_replay_score + kitti_false_warnings), tracker_ms; parity vs offline retrack_bytetrack --kalman-box replay within 0.1 false/min. No gate. ABBA G7 (amendment 26) runs after",
+  "result": "phone tracker=bt_k (E:/adastest_data/runs/amend31_*; scored E:/week_runs/t1/s1-4.json): box jitter 0.514 px on the 16 clips (PC-logged 0.528, phone raw 0.745), 0.716 on dev (raw 0.983). Lead app: 16 clips false 0.818 /min R 0.679 P 0.673 missed 2 (offline 0.935); dev 3.294 R 0.636 (offline 4.118). geo_hold: 16 clips false 0.935 R 0.789 P 0.632 missed 1 (offline 0.935, exact); dev 4.118 R 0.788 (offline 4.118, exact). Kalman boxes bring the phone jitter to the PC level; false warnings on dev stay high, so the smoothing alone is not enough (T3). Note: an aborted G7 ABBA A1 attempt from 20:40 (stopped when T1 took precedence) is kept in its run folder"
  },
  "amendment_32": {
   "registered": "2026-11-22 ~23:00, before any number",
