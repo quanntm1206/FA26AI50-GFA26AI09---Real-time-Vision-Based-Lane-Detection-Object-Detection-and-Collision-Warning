@@ -1017,5 +1017,20 @@
   "abba": "launch_phone_a12_abba.ps1 -Name G3, order A1, B1, B2, A2; A = the default after G1 (passed explicitly), B = A + thermal_policy app_v10; 20 min each on clip_20min, battery only, >= 25 % at start, queue cooldown before every run (the runs still spend > 50 % in MODERATE, H1 / D13)",
   "gate_B_vs_A": "frame Hz mean of B >= 10 in every B run (owner goal G3); B keeps the real 560 s onset in every B run; false B <= A; lead_agree B >= A - 0.02; power B <= 1.05 x A; battery max <= 40 C; amendment 12c applies",
   "note": "the >= 10 Hz gate is the owner's goal; the analysis predicts about 8-9 Hz in MODERATE even uncapped at 12 (compute bound on the replay path), so a FAIL on that gate is the expected outcome unless the cap is the only limit"
+ },
+ "amendment_19": {
+  "registered": "2026-11-22 (owner AFK plan 12:15-22:00), before any amendment-19 number; base = the interactive default after G1 (S0: range v2m, ttc ekf_h, ttc_gate on40)",
+  "problem": "phone KITTI on the default (G1def_, D15on40_): 1.637 false warnings /min (14 onsets: 6 no_gt, 4 ttc_near_thr, 3 ttc_far, 1 out_corridor; 7 car, 7 VRU), recall 0.709, missed 2/10; owner KPI <= 1.0 /min. Amendment 17 V1 was rejected on an offline level function whose base under-recalled the app (0.636 vs 0.709)",
+  "evidence": "vault 2026-10-16-fcw-gates-negative (range / lead-age gates trade early warnings); ISO 15623:2013 TTC definition, nuisance / false alerts; CAMP FCW requirements (NHTSA DOT 34015) inverse-TTC thresholds; Byrne & Taylor ICRA 2009 TTC uncertainty; Kilicarslan & Zheng TITS 2018 doi 10.1109/tits.2018.2819827 (provenance pass); Euro NCAP AEB/LSS VRU v4.4 FCW before 1.7 s TTC",
+  "candidates": {
+   "P_vru3": "post-filter on the logged tracks.csv level (exact, no feedback into the hysteresis): the level >= 1 of a VRU track (pedestrian, rider, bicycle, motorcycle) counts only from its 3rd consecutive row with level >= 1; other classes unchanged; k = 3 fixed",
+   "U1": "confident warning: the EKF-h hysteresis is fed r_lo = r - z * sigma_r instead of r (r = 1/TTC, sigma_r = sqrt(P11) of ScaleEkf), z = 1.0 fixed a priori, on and off thresholds unchanged; everything else (min_age, closing gate, on40) as the default"
+  },
+  "mirror": "offline replay of the app's EKF-h (dtt.ttc_kf.ScaleEKF height-only + Hysteresis, params apps/android/app/src/proto/assets/depth_ttc_v1.json, frame = rint(video_ms * fps / 1000), detector rows only) on the logged boxes and v2m_m, then TtcGate on40 for the lead; validity: on G1def_ the base mirror reproduces >= 99 % of the logged per-row level and the scored base (false /min, recall, missed) within 0.05 /min / 0.01 / 0; otherwise U1 is not scored (negative result: mirror invalid) and only P_vru3 is",
+  "score": "kitti_replay_score.py (dtt D:/FA26AI71_pipe/Distance_TTC_v2), runs G1def_ (16 clips); kitti_false_warnings.py for causes",
+  "gate": "false warnings <= 1.0 /min or a drop >= 25 % vs base; FCW recall >= 0.70; missed events not above base (2/10); amendment 12c applies; several pass -> fewest false /min (tie: higher recall)",
+  "prediction": "P_vru3 removes part of the 7 VRU onsets at a small recall cost; U1 removes part of the 4 ttc_near_thr + 3 ttc_far onsets and delays true onsets (sigma_r is large early in a track): moderate recall risk",
+  "next_if_pass": "Kotlin port behind extra warn_rule=off|vru3|u1 (default off) with a Python <-> Kotlin golden parity test, phone KITTI 16 clips (same gate, phone within 0.1 /min and 0.02 recall of offline), then A73 ABBA (gates of D13 + frame Hz B >= 0.95 A) when the phone is charged; default change only after the owner approves the A/B video",
+  "diagnostic": "the 6 no_gt onsets are classified by looking at the KITTI frames (detector FP / object removed by the GT filter / IoU match); any rule built from that audit must be selected on unused KITTI sequences (0004, 0009, 0013, 0018, 0019), not on these 16"
  }
 }
