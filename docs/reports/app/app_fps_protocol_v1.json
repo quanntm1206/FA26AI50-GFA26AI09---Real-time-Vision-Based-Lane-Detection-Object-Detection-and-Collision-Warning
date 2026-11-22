@@ -1123,5 +1123,19 @@
   "offline_observed": "descriptive, mirror replay of phone detections: 16 G1def_ clips (explored, not a clean test): bt_k + lead app 0.935 false/min R 0.679; bt_k + geo_hold 0.935 R 0.798 missed 1. Dev 0004/0009/0013 (confirmation): base 2.471 R 0.647; geo_hold 2.471 R 0.765; bt_k + app 4.118 R 0.667; bt_k + geo_hold 4.118 R 0.788 (new false onsets mostly pedestrians / riders at ~30 m that now keep a track long enough for EKF-h). The 16-clip gain does NOT replicate on dev",
   "detector_parity_result": "TFLite fp16 on PC with the app pre/post processing reproduces the phone boxes (IoU p50 0.946, box jitter MAD 0.729 vs phone 0.745 px); ONNX fp32 544x960 0.728, ONNX fp32 320x960 0.738, Ultralytics-like NMS 0.693: neither fp16, input geometry, YUV path nor GPU explain the jitter; the PC pipeline's lower jitter (0.528) comes from logging ByteTrack's Kalman-filtered boxes",
   "decision": "no phone run of bt / bt_k for now (dev contradicts the gain); code kept opt-in (default tracker simple, interactive default unchanged)"
+ },
+ "amendment_30": {
+  "registered": "2026-11-22 ~23:00 (owner plan: box jitter + false warnings), before any number",
+  "what": "selection set = KITTI dev 0004 / 0009 / 0013 + existing CARLA FCW episodes if frames / videos with GT exist locally or on Drive ADAS (packaged as 10 fps replay clips); the 16 G1def_ clips are used once for confirmation only. If no CARLA frames exist, dev only (weak evidence, stated)"
+ },
+ "amendment_31": {
+  "registered": "2026-11-22 ~23:00, before any number",
+  "what": "T1 descriptive: phone KITTI 16 + dev with tracker=bt_k (ByteTrackLite Kalman boxes, commit 9c2b183), once with lead app (BEST range v2m ttc ekf_h) and once with lead geo_hold (V2), ttc_gate on40; measure box jitter (MAD of the box height residual against a 7-frame line, IoU-chain linking, same code for every source), FCW (kitti_replay_score + kitti_false_warnings), tracker_ms; parity vs offline retrack_bytetrack --kalman-box replay within 0.1 false/min. No gate. ABBA G7 (amendment 26) runs after"
+ },
+ "amendment_32": {
+  "registered": "2026-11-22 ~23:00, before any number",
+  "what": "T2 offline on the phone's detections (selection set only), app mirror (warn_rules_replay.py) for EKF / level / on40: M0 raw boxes; M1 ByteTrack Kalman boxes (bt_k); M2 OC-SORT-style re-update (ORU) on ByteTrack; M3 1-Euro filter on the box (BoxSmoother parameters of amendment 4 B1) before EKF; M4 = M1 + EKF sigma_e set to the measured jitter of M1 boxes",
+  "selection_rule": "the lowest box jitter among candidates with TTC MAE <= M0 + 0.05 s, first-warning delay p90 <= M0 + 0.2 s and recall >= M0 - 0.02 on the selection set",
+  "raw_jitter": "raw (no tracker) box jitter of the teacher D1 (Ultralytics predict) vs D-d (app pre/post path) on the same selection clips; distillation (amendment 32b, Localization Distillation + temporal consistency on a73_10hz pairs) is proposed to the owner only if D1 raw MAD <= 0.8 x D-d raw MAD AND the best filter fails the T3 gate"
  }
 }
