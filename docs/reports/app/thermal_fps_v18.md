@@ -58,5 +58,6 @@ by the script from the json (charts as code).
 ## Consequences
 - **The A73 final KPI (FPS >= 10 and the 560 s warning in every run, including when hot) is NOT met by the default under heat.**
   A1 9.80 Hz and A2 5.17 Hz, with the warning lost in both.
-- Amendment 20 is registered without a run; see the protocol. It needs less compute per frame at MODERATE and above, not a higher
-  cap.
+- Amendment 20 was registered (app_v11: detector every 2nd frame at MODERATE+) and **withdrawn before any run**. At ~8 Hz that
+  leaves 0.25 s between detections, which breaks the 0.2 s lead-gap rule of amendment 1b (EKF-h max_gap_s 0.25 s, so the lead
+  loses its TTC). Next: measure the hot per-frame critical path first, then one candidate that keeps detector gaps <= 0.2 s.

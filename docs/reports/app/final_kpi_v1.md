@@ -52,7 +52,7 @@ Evidence: smoke `run.json` 20261122_104949 (`docs/reports/app/default_s7_v16.md`
 | 17 | VRU TTC rules V1 / V2 / V3 | NO-GO offline (the replay level function was biased) | `vru_ttc_v17.md` |
 | 18 | thermal_policy app_v10 (MODERATE headroom cap 10) | FAIL: B 8.90 / 5.75 Hz < 10; v10 pushes the phone into SEVERE | `thermal_fps_v18.md` |
 | 19 | P_vru3 persistence; U1 EKF lower-bound warning | NO-GO; the mirror is exact; U1 0.701 /min but recall 0.400 | `warn_rules_v19.md` |
-| 20 | thermal_policy app_v11 (detector every 2nd frame at MODERATE+) | registered, not run | protocol amendment_20 |
+| 20 | thermal_policy app_v11 (detector every 2nd frame at MODERATE+) | withdrawn before any run (breaks the 0.2 s lead-gap rule / EKF-h max gap) | protocol amendment_20 |
 
 ## Demos
 | Demo | File | Status |
@@ -68,7 +68,7 @@ Evidence: smoke `run.json` 20261122_104949 (`docs/reports/app/default_s7_v16.md`
    - occluded / DontCare objects: scorer convention, not changed;
    - lead corridor;
    - rider + bicycle box split.
-2. A73 under heat: the default drops below 10 Hz and loses the 560 s warning. Amendment 20 (app_v11) is registered; then the
+2. A73 under heat: the default drops below 10 Hz and loses the 560 s warning. Amendment 20 (app_v11) was withdrawn; a critical-path analysis comes next; then the
    4×20 min consecutive run on the final default.
 3. G3 failed, so there is no default change and no video to review.
 4. Release: branch release/fa26ai71-<date>, APK + sha to Drive ADAS/apk (read back the sha), PR to main without merge,
