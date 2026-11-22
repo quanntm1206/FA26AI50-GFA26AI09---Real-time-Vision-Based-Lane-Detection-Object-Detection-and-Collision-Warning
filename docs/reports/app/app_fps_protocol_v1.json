@@ -1095,5 +1095,12 @@
   "reference": "PC pipeline: pc_match_score.py against D:/FA26AI71_d4/out/amend6/pc_vn/pcD1ekfh_vn/tracks.csv (D1 960, ByteTrack, EKF-h, lane corridor) for lead_agree and lead TTC MAE, labels a12 for real / false onsets (score_abba.ps1)",
   "gate_B_vs_A": "amendment 10 rules: battery max <= 40 C; real >= A; false <= A; lead TTC MAE <= A + 0.10; lead_agree (vs PC) >= A - 0.02; R x P >= A - 0.01; G4 <= A; G3 >= A - 0.02; amendment 12c; reported in addition: share of frames without an ego lane (where geo_hold can act) and lead_agree on those frames",
   "next_if_pass": "default change only with the owner's A/B video approval"
+ },
+ "amendment_27": {
+  "registered": "2026-11-22 ~20:00, owner approved P1 + P2 + P3 (PC runs while the phone charges), descriptive only, no gate, before any number",
+  "P2": "PC pipeline (scripts/phone/pc_ttc_kitti.py: D1 d1_rfs_best.pt imgsz 960, ByteTrack, pc_prior range, dtt EKF-h, GeoCorridor lead) on all 16 KITTI clips (adds 0010-0020 to amendment 6c's 8), then the on40 post-filter of amendment 23; scored with kitti_replay_score.py + kitti_false_warnings.py",
+  "P1": "component ladder on the 16 clips, one swap at a time towards the phone: L0 = P2 (PC + on40); L1 = L0 with the phone detector D-d (E5_m1quan-5060ti_20261101/D-d best.pt sha bd230d96..., Ultralytics on PC at imgsz 960 = the phone's 544x960 letterbox scale; not bit-identical to the phone TFLite fp16); L2 = phone with lead geo_hold (amendment 25 runs A25V2_); L3 = phone default (G1def_). Range: pc_prior and v2m are the same formula (fy * H / h), not a separate step. The gap L0 -> L1 is the detector, L1 -> L2 is the rest of the phone path (tracker, EKF on phone boxes, gate history), L2 -> L3 is lead selection",
+  "P3": "on the A73 clip: share of frames without an ego lane in the default runs (lanes.csv ego pair rule of score_g3_frame.py), i.e. where geo_hold can act; the PC A73 reference (pcD1ekfh_vn) already uses GeoCorridor",
+  "outputs": "E:/week_runs/pc_ladder (D: has ~2.9 GB, owner OK to write on E:)"
  }
 }
