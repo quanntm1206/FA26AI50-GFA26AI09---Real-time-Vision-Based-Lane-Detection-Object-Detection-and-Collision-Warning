@@ -1062,5 +1062,19 @@
   "prerequisite": "unit test of the prefetch buffer (newest-wins, no frame delivered twice, video_ms order kept), Gradle 0 failures, phone smoke 60 s: video_convert_ms off the frame interval (frame interval p50 drops)",
   "status": "WITHDRAWN 2026-11-22 before any code or run: the candidate already is the default",
   "withdrawal_reason": "every F16 run (default included) has headless replay_pipeline=on (amendment L2): VideoReplay converts on the decoder thread into a one-frame ReplaySlot while ProtoActivity.pumpReplay runs processFrame, i.e. the conversion is already off the critical path. The 17 ms between the frame interval (102 ms) and frame_ms (85 ms) at cap 12 is the wait for the next decoded frame (30 fps clip, 33 ms steps) plus the ReplayGate cap window, not the conversion. amendment_20.critical_path_observed is corrected accordingly: the detector (67-70 ms on ~70 % of frames, inside frame_ms 85 ms) is the critical path"
+ },
+ "amendment_23": {
+  "registered": "2026-11-22 ~18:00, owner approved H3 -> H1 -> H2 (research why the phone loses precision to the PC pipeline), before any number",
+  "H3": "descriptive, no gate: apply the on40 stage gate (range <= 40 m and range / ttc <= 25 m/s on the lead row, else level 0; TtcGate.stageGate) as a post-filter to the PC pipeline runs D:/FA26AI71_d4/out/amend6/pc_kitti (D1 960, ByteTrack, dtt EKF-h, GeoCorridor; sequences 0000-0008 without 0004) and score them next to the phone default (G1def_) on the same 8 sequences with kitti_replay_score.py + kitti_false_warnings.py, overall and per sequence",
+  "observed_before": "phone default vs PC (no on40) on the same 8 sequences: false 1.33 vs 2.21 /min, TP frames 60 vs 72, FP frames 45 vs 38, P 0.571 vs 0.655, R 0.723 vs 0.867, missed 2 vs 0; the whole gap is seq 0007 (phone TP 35 / FP 38 / missed 2 vs PC 47 / 15 / 0); on 0007 the same lead (IoU 0.83, frame 383) is level 2 on the phone and 0 on the PC, and the leads agree on 65 % of common frames"
+ },
+ "amendment_24": {
+  "registered": "2026-11-22 ~18:00 (owner H1), before any number",
+  "hypothesis": "the phone detector (544x960) gives noisier box heights than the PC D1 at 960, while EKF-h uses the measurement std sigma_e = 1.5 px tuned on PC boxes; the filter trusts the jitter and produces spurious TTC drops (seq 0007 frame 383)",
+  "estimate": "sigma_e of the phone from the KITTI dev runs only (amend21_kitti_dev: 0004, 0009, 0013): for every detector row (predicted 0) of a track with >= 7 consecutive frames, residual = h - (least-squares line of h over the centred 7-frame window); sigma_e_phone = median absolute residual x 1.4826 (MAD) over all rows; the same statistic on the PC runs (0000-0008) is reported as reference. Candidate S1: sigma_e = max(1.5, sigma_e_phone) rounded to 0.25 px; one value, no other change",
+  "score": "mirror replay (warn_rules_replay.py, exact on the phone logs) with kf.sigma_e = S1 on dev (reported) and on the 16 G1def_ clips (gated)",
+  "gate": "on the 16 clips: false <= 1.0 /min or a drop >= 25 % vs base; recall >= 0.70; missed <= 2; amendment 12c",
+  "stop": "if sigma_e_phone <= 1.5 px the hypothesis is rejected without a replay (negative result)",
+  "next_if_pass": "Kotlin: sigma_e from depth_ttc_v1.json overridable by an extra (ttc_sigma_e), golden parity, phone KITTI 16 (parity with offline within 0.1 /min and 0.02 recall); ABBA after charging; default change only with owner video approval"
  }
 }
