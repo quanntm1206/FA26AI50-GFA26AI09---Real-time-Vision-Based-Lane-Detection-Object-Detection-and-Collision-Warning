@@ -53,6 +53,8 @@ Evidence: smoke `run.json` 20261122_104949 (`docs/reports/app/default_s7_v16.md`
 | 18 | thermal_policy app_v10 (MODERATE headroom cap 10) | FAIL: B 8.90 / 5.75 Hz < 10; v10 pushes the phone into SEVERE | `thermal_fps_v18.md` |
 | 19 | P_vru3 persistence; U1 EKF lower-bound warning | NO-GO; the mirror is exact; U1 0.701 /min but recall 0.400 | `warn_rules_v19.md` |
 | 20 | thermal_policy app_v11 (detector every 2nd frame at MODERATE+) | withdrawn before any run (breaks the 0.2 s lead-gap rule / EKF-h max gap) | protocol amendment_20 |
+| 21 | U1 z in {0.25, 0.5, 0.75}, selected on KITTI dev 0004 / 0009 / 0013 | NO-GO: no z keeps recall within 0.02 of base on dev | `u1_z_dev_v21.md` |
+| 22 | replay_prefetch (convert off the critical path) | withdrawn: already the default (replay_pipeline=on); the detector is the hot critical path | protocol amendment_22 |
 
 ## Demos
 | Demo | File | Status |

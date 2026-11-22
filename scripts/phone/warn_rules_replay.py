@@ -203,8 +203,8 @@ def gate_lead(level: int, ttc: float | None, range_m: float | None) -> tuple[int
     return (0, None) if g is None else (level, g)
 
 
-def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all") -> tuple[np.ndarray, np.ndarray]:
-    """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1."""
+def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all", u1_z: float = U1_Z) -> tuple[np.ndarray, np.ndarray]:
+    """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1 (z = u1_z)."""
     if variant not in ("base", "U1"):
         raise ValueError(f"mirror variant must be base or U1, got {variant!r}")
     if feed not in ("all", "det"):
@@ -219,7 +219,7 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     lead = np.nan_to_num(num("is_lead", 0.0)) == 1
     pred = np.nan_to_num(num("predicted", 0.0)) == 1
     tid = num("track_id")
-    filt = TtcEkfH(params, U1_Z if variant == "U1" else None)
+    filt = TtcEkfH(params, u1_z if variant == "U1" else None)
     fps = params["fps"]
     groups = tr.assign(_vm=video).groupby("_vm", sort=True).indices
     for vm in sorted(groups):
@@ -288,6 +288,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--feed", choices=("all", "det"), default="all")
     ap.add_argument("--variants", default=",".join(VARIANTS), help="comma list of: " + ", ".join(VARIANTS))
+    ap.add_argument("--u1-z", type=float, default=U1_Z, help="amendment 21: z of U1; the output folder is U1z<z>_<run> when z != 1.0")
     a = ap.parse_args(argv)
     variants = [v.strip() for v in a.variants.split(",") if v.strip()]
     bad = [v for v in variants if v not in VARIANTS]
@@ -306,9 +307,10 @@ def main(argv=None) -> int:
             if v == "P_vru3":
                 out = tr.assign(level=persist_levels(tr))
             else:
-                lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed)
+                lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed, a.u1_z)
                 out = tr.assign(level=lv, ttc_s=ttc)
-            _write_run(a.out / f"{v}_{run.name}", run, out, v)
+            name = f"U1z{a.u1_z:g}" if (v == "U1" and a.u1_z != U1_Z) else v
+            _write_run(a.out / f"{name}_{run.name}", run, out, name)
             n += 1
     total = mirror_metrics({k: np.concatenate([c[k] for c in pooled]) for k in pooled[0]}) if pooled else mirror_metrics(
         {"lv": np.zeros(0, int), "ttc": np.zeros(0), "lead": np.zeros(0, bool), "log_lv": np.zeros(0, int), "log_ttc": np.zeros(0)})

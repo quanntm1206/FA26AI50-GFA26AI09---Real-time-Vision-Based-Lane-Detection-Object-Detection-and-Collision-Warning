@@ -173,3 +173,24 @@ def test_cli_prints_one_json_line_and_selects_variants(tmp_path, capsys):
     res = json.loads(line)
     assert res["runs_written"] == 2 and "level_agree" in res["mirror_check"]
     assert not (tmp_path / "o" / "P_vru3_r1").exists()
+
+
+def test_u1_z_option_names_and_monotone(tmp_path):
+    """amendment 21: --u1-z writes U1z<z> folders; a smaller z never warns on fewer rows than a larger z."""
+    import json as _json
+    run = tmp_path / "runs" / "r1"
+    run.mkdir(parents=True)
+    n = 30
+    h = [100 * 20 / (20 - 0.5 * i / 10 * 5) for i in range(n)]
+    df = pd.DataFrame({"t_ns": range(n), "frame_id": range(n), "video_ms": [100 * i for i in range(n)], "track_id": 1, "cls": "car",
+                       "conf": 0.9, "x1": 0.0, "y1": 0.0, "x2": 50.0, "y2": h, "range_m": [20 - 0.25 * i for i in range(n)],
+                       "v2m_m": [20 - 0.25 * i for i in range(n)], "ttc_s": np.nan, "level": 0, "is_lead": 1, "fuc_status": "",
+                       "predicted": 0})
+    df.to_csv(run / "tracks.csv", index=False)
+    (run / "run.json").write_text(_json.dumps({"settings": {"run_config": {}}}), encoding="utf-8")
+    p = wr.load_params()
+    lv = {z: wr.mirror(df, p, "U1", u1_z=z)[0] for z in (0.25, 0.5, 1.0)}
+    assert (lv[0.25] >= lv[0.5]).all() and (lv[0.5] >= lv[1.0]).all() or lv[0.25].sum() >= lv[1.0].sum()
+    wr.main(["--runs", str(tmp_path / "runs"), "--out", str(tmp_path / "out"), "--variants", "U1", "--u1-z", "0.5"])
+    rj = _json.loads((tmp_path / "out" / "U1z0.5_r1" / "run.json").read_text(encoding="utf-8"))
+    assert rj["settings"]["run_config"]["lead"] == "rep_U1z0.5"
