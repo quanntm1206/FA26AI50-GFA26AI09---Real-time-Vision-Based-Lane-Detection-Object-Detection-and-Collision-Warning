@@ -1149,5 +1149,13 @@
   "confirmation_gate": "the selected combination once on the 16 G1def_ clips (offline replay of the phone logs): false <= 1.0 /min or a drop >= 25 %; recall >= 0.70; missed <= 2; amendment 12c",
   "next_if_pass": "Kotlin: box smoothing for the TTC path (BoxSmoother before DepthTtcStage, extra) + the rule (extras), golden parity vs the Python mirror; phone KITTI 16 + dev + CARLA (parity within 0.1 /min); A73 ABBA (amendment 10 gates + frame Hz B >= 0.95 A); default change only with the owner's video approval; distillation (amendment 32b) proposed only if the confirmation fails",
   "result": "selection (dev + CARLA 71 episodes, E:/week_runs/t3full/grid.json): every 1-Euro variant fails CARLA timely (1/51 < 2/51); best passing tie M0+vru15 / M4+vru15 pooled 0.142 /min -> fewer components: M0 + VRU range gate 15 m. Confirmation once on the 16 G1def_ clips: false 1.520 /min (-7 %), recall 0.682, missed 2 -> FAIL (two gates). Both distillation conditions of amendment 32 are now met; distillation is proposed to the owner. Report docs/reports/app/jitter_fw_v30_33.md"
+ },
+ "amendment_32b": {
+  "registered": "2026-11-23 ~00:00, owner approved distillation after amendment 33 failed its confirmation; before any number",
+  "teacher_student": "teacher D1 d1_rfs_best.pt (11.1 M params, nc 10, reg_max 16, strides 8/16/32, frozen, eval); student initialised from D-d best.pt (sha bd230d96, yolo11n 2.6 M)",
+  "phase1": "fine-tune 10 epochs with the E5 D-d recipe (object_rv2/e5/e5.py RECIPE, same data list bdd+a73_foldA_x10, seed 17, close_mosaic 3) and loss = Ultralytics v8 detection loss + lambda_ld * Localization Distillation (Zheng et al. CVPR 2022): KL(softmax(teacher DFL / T) || softmax(student DFL / T)) * T^2 over the 4 box sides, on the anchors the student's TAL assigner marks foreground; T = 10, lambda_ld = 0.25 (values of the LD paper, fixed a priori)",
+  "phase2_conditional": "only if phase 1 passes the accuracy gates but raw jitter drops < 20 %: add a temporal-consistency term on consecutive a73_10hz frames (registered separately before running)",
+  "gates": "BDD val 7-class mAP50 (e5.py val) >= 0.5826 - 0.01 = 0.5726; TFLite fp16 544x960 export (e5.py tflite path) mAP50 within 0.005 of the pt; raw box jitter (box_jitter.py, app pre/post path, KITTI dev 0004 / 0009 / 0013 clips) <= 0.8 x D-d's 0.996; then phone parity (boxes vs PC TFLite IoU p50 >= 0.94) and the amendment-33 grid / confirmation rerun with the new detector",
+  "outputs": "weights under D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-d_kd (not in git); D: free 2.8 GB -> check before; STOP below 2.5 GB"
  }
 }
