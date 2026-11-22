@@ -192,6 +192,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private val fpsConfig: FpsConfig get() = headless?.fps ?: AppDefaults.interactiveFps()
 
     companion object {
+        /** settings-dialog range / ttc keys since amendment 16 (old keys "range_estimator" / "ttc_filter" are ignored) */
+        const val PREF_RANGE = "range_estimator_a16"
+        const val PREF_TTC = "ttc_filter_a16"
         /** Prototype default detector (branch app/feat-phone-proto-20261110): E5 yolo11n D-b 544x960 fp16, LiteRT GPU tuned —
          *  the configuration chosen by phone_fps_protocol_v1 (passes G1 and phone/PC parity). "544x960_fp16_dd" = run D-d. */
         const val PROTO_DET_VARIANT = "544x960_fp16"
@@ -332,9 +335,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         port = prefs().getInt("port", 5600)
         bumperOffset = prefs().getFloat("bumper", 1.6f).toDouble()
         fyOverride = prefs().getFloat("fy", -1f).toDouble().takeIf { it > 0 }
+        // amendment 16: new pref keys so a dialog save from before the S0 default ("app" was then the only default) does not mask it
         interactiveRunConfig = runCatching {
-            RunConfig.fromExtras(mapOf("range" to prefs().getString("range_estimator", null), "ttc" to prefs().getString("ttc_filter", null)))
-        }.getOrDefault(RunConfig())
+            RunConfig.fromExtras(mapOf("range" to (prefs().getString(PREF_RANGE, null) ?: AppDefaults.RANGE),
+                "ttc" to (prefs().getString(PREF_TTC, null) ?: AppDefaults.TTC)))
+        }.getOrDefault(AppDefaults.interactiveRunConfig())
         yHorizon = prefs().getFloat("y_horizon", 0.45f)
         adverse = prefs().getBoolean("adverse", false)
         simSpeedKmh = prefs().getInt("sim_speed", 0)
@@ -760,8 +765,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     .putBoolean("lane_events_on", laneEventsOn)
                     .putString("detector_precision", detectorPrecision)
                     .putInt("sim_speed", simSpeedKmh)
-                    .putString("range_estimator", interactiveRunConfig.range)
-                    .putString("ttc_filter", interactiveRunConfig.ttc)
+                    .putString(PREF_RANGE, interactiveRunConfig.range)
+                    .putString(PREF_TTC, interactiveRunConfig.ttc)
                     .apply()
                 pipeline?.setAdverse(adverse)
                 pipeline?.setCropTopFraction(laneCropTop)

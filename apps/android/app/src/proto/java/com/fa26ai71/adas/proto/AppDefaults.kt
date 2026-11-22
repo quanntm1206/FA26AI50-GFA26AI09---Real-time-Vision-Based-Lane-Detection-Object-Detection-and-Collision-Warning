@@ -20,12 +20,25 @@ object AppDefaults {
     /** amendment 4c/4d S1/S1b NOT default: phone F16 warns on 34 tracks vs 4 (per-track TTC of far new tracks, e.g. 1.8 s at 100 m) */
     const val LEAD_DEBOUNCE = "off"
 
+    /**
+     * amendment 16 (G1): the measured TTC stack S0. Rule (default_change): "after the ABBA and only with the owner's approval of the A/B
+     * video: one commit sets the interactive defaults to the winner (B if it passes, else A = S0)". ABBA G1 (B1,A1,A2,B2, 2026-11-22):
+     * B = S0 + lane_every 3 failed G3 >= A - 0.02 (0.922 vs 0.947, PASS_conditional under 12c); owner chose A = S0 after the video.
+     * Rollback: settings dialog range "app" / ttc "app", or revert this commit (ttc_gate "off").
+     */
+    const val RANGE = "v2m"
+    const val TTC = "ekf_h"
+    const val TTC_GATE = TtcGate.MODE_ON40
+
+    fun interactiveRunConfig(): RunConfig = RunConfig(range = RANGE, ttc = TTC)
+
     fun interactiveFps(): FpsConfig = FpsConfig(
         detSchedule = DET_SCHEDULE,
         laneEvery = LANE_EVERY,
         laneSmooth = LANE_SMOOTH,
         boxSmooth = BOX_SMOOTH,
         leadDebounce = LEAD_DEBOUNCE,
+        ttcGate = TTC_GATE,
         laneLog = false,
     )
 }
