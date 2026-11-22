@@ -1101,6 +1101,7 @@
   "P2": "PC pipeline (scripts/phone/pc_ttc_kitti.py: D1 d1_rfs_best.pt imgsz 960, ByteTrack, pc_prior range, dtt EKF-h, GeoCorridor lead) on all 16 KITTI clips (adds 0010-0020 to amendment 6c's 8), then the on40 post-filter of amendment 23; scored with kitti_replay_score.py + kitti_false_warnings.py",
   "P1": "component ladder on the 16 clips, one swap at a time towards the phone: L0 = P2 (PC + on40); L1 = L0 with the phone detector D-d (E5_m1quan-5060ti_20261101/D-d best.pt sha bd230d96..., Ultralytics on PC at imgsz 960 = the phone's 544x960 letterbox scale; not bit-identical to the phone TFLite fp16); L2 = phone with lead geo_hold (amendment 25 runs A25V2_); L3 = phone default (G1def_). Range: pc_prior and v2m are the same formula (fy * H / h), not a separate step. The gap L0 -> L1 is the detector, L1 -> L2 is the rest of the phone path (tracker, EKF on phone boxes, gate history), L2 -> L3 is lead selection",
   "P3": "on the A73 clip: share of frames without an ego lane in the default runs (lanes.csv ego pair rule of score_g3_frame.py), i.e. where geo_hold can act; the PC A73 reference (pcD1ekfh_vn) already uses GeoCorridor",
-  "outputs": "E:/week_runs/pc_ladder (D: has ~2.9 GB, owner OK to write on E:)"
+  "outputs": "E:/week_runs/pc_ladder (D: has ~2.9 GB, owner OK to write on E:)",
+  "result": "16 clips, on40: L0 PC 0.935 false/min P 0.717 R 0.743 missed 0; L1 PC+phone detector 1.403 P 0.695 R 0.817 missed 1; L2 phone geo_hold 1.637 P 0.583 R 0.827 missed 1; L3 phone default 1.637 P 0.510 R 0.709 missed 2. Detector +0.47 /min, rest of phone path +0.23 /min and -0.11 P, lead selection -0.12 R. P3: ego lane present on ~97 % of A73 lane frames (geo_hold acts on ~3 %). Report docs/reports/app/pc_phone_ladder_v27.md"
  }
 }
