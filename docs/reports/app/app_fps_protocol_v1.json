@@ -1075,6 +1075,15 @@
   "score": "mirror replay (warn_rules_replay.py, exact on the phone logs) with kf.sigma_e = S1 on dev (reported) and on the 16 G1def_ clips (gated)",
   "gate": "on the 16 clips: false <= 1.0 /min or a drop >= 25 % vs base; recall >= 0.70; missed <= 2; amendment 12c",
   "stop": "if sigma_e_phone <= 1.5 px the hypothesis is rejected without a replay (negative result)",
-  "next_if_pass": "Kotlin: sigma_e from depth_ttc_v1.json overridable by an extra (ttc_sigma_e), golden parity, phone KITTI 16 (parity with offline within 0.1 /min and 0.02 recall); ABBA after charging; default change only with owner video approval"
+  "next_if_pass": "Kotlin: sigma_e from depth_ttc_v1.json overridable by an extra (ttc_sigma_e), golden parity, phone KITTI 16 (parity with offline within 0.1 /min and 0.02 recall); ABBA after charging; default change only with owner video approval",
+  "result": "REJECTED by the registered stop rule (no replay): sigma_e_phone (dev MAD) = 1.092 px <= 1.5 px. Reference same 8 sequences: phone 0.801 px vs PC 0.462 px (phone jitter ~1.7x PC, but below the filter's 1.5 px); descriptive tails |r| > 5 px: phone dev 7.2 %, phone 0000-0008 5.9 %, PC 4.4 %"
+ },
+ "amendment_25": {
+  "registered": "2026-11-22 ~18:20 (owner H2), before any number",
+  "why": "amendment 23: with the same on40 gate the PC (GeoCorridor lead) and the phone have the same false onsets (1.326 /min on 8 sequences) but the PC has P 0.735 / R 0.867 / 0 missed vs the phone 0.571 / 0.723 / 2, the gap is seq 0007 where the leads agree on 65 % of frames; app_test_protocol_v2 found lead geo_hold better on dev (F1 0.682 vs 0.585) but the eval CI crossed 0 (before on40)",
+  "candidate": "lead=geo_hold (GeoCorridor + LeadHold release off-corridor, already in the app, RunConfig.LEADS) on top of the default (range v2m, ttc ekf_h, ttc_gate on40); one change",
+  "runs": "phone KITTI on battery: the 16 G1def_ clips and the dev clips 0004 / 0009 / 0013, run_app_test_queue.ps1 -Group B -Best range=v2m,ttc=ekf_h,lead=geo_hold -BExtras ttc_gate=on40",
+  "gate": "on the 16 clips vs G1def_: false <= 1.0 /min or a drop >= 25 %; recall >= 0.70; missed <= 2; amendment 12c; dev reported (direction must not contradict: dev F1 not lower than base dev)",
+  "next_if_pass": "A73 ABBA after charging (gates of D13 + lead_agree vs PC); default change only with owner video approval"
  }
 }
