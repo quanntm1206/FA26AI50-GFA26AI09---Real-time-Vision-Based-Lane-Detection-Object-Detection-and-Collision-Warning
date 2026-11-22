@@ -18,7 +18,9 @@ import numpy as np
 import pandas as pd
 
 
-def retrack(tr: pd.DataFrame, fps: float = 10.0) -> pd.DataFrame:
+def retrack(tr: pd.DataFrame, fps: float = 10.0, kalman_box: bool = False) -> pd.DataFrame:
+    """kalman_box: write BYTETracker's output box (its Kalman state after the update, what Ultralytics model.track() returns and
+    pc_ttc_kitti.py logs) instead of the raw detection box, for the rows the tracker outputs."""
     from ultralytics.cfg import get_cfg
     from ultralytics.engine.results import Boxes
     from ultralytics.trackers.byte_tracker import BYTETracker
@@ -42,6 +44,8 @@ def retrack(tr: pd.DataFrame, fps: float = 10.0) -> pd.DataFrame:
             if 0 <= idx < len(rows):
                 new_id[rows[idx]] = int(o[4])
                 assigned.add(idx)
+                if kalman_box:
+                    tr.loc[rows[idx], ["x1", "y1", "x2", "y2"]] = [float(o[0]), float(o[1]), float(o[2]), float(o[3])]
         for k, r in enumerate(rows):
             if k not in assigned:
                 new_id[r] = fresh
@@ -54,10 +58,11 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--kalman-box", action="store_true")
     a = ap.parse_args(argv)
     n = 0
     for run in sorted(p for p in a.runs.iterdir() if (p / "tracks.csv").is_file() and "attempt" not in p.name):
-        tr = retrack(pd.read_csv(run / "tracks.csv"))
+        tr = retrack(pd.read_csv(run / "tracks.csv"), kalman_box=a.kalman_box)
         d = a.out / run.name
         d.mkdir(parents=True, exist_ok=True)
         tr.to_csv(d / "tracks.csv", index=False)

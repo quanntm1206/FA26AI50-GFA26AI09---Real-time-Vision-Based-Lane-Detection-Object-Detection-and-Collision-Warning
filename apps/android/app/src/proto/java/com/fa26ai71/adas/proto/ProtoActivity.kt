@@ -1821,6 +1821,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setLaneVirtual(it.laneVirtualOn)
             pipe.setLeadExt(it.leadExt)
             pipe.setLeadHoldRecheck(it.leadHoldRecheck == "on")
+            pipe.setTracker(it.tracker)
         }
         pipe.setVirtualCalibration(activeCalibration())
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)

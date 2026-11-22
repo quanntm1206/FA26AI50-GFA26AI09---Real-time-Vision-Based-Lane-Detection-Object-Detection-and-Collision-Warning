@@ -74,6 +74,11 @@ data class FpsConfig(
     val leadHoldRecheck: String = "off",
     /** htp_perf (amendment 12, H1): QNN EP htp_performance_mode of the HTP lane session; burst = as before (bit-identical) */
     val htpPerf: String = "burst",
+    /**
+     * tracker (amendment 29): simple = [SimpleTracker] (greedy IoU, as before, bit-identical) | bt = [ByteTrackLite] (Ultralytics ByteTrack:
+     * Kalman filter, two-stage association, lost-track buffer); AdasPipeline.setTracker
+     */
+    val tracker: String = "simple",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
@@ -83,7 +88,7 @@ data class FpsConfig(
         .put("ttc_gate", ttcGate).put("cutin", cutin).put("lane_window", laneWindow).put("lane_hud_smooth", laneHudSmooth)
         .put("lane_vp", laneVp).put("lane_virtual", laneVirtual).put("lead_ext", leadExt).put("fps_cap", fpsCap)
         .put("lane_exist_margin", laneExistMargin).put("lane_grow", laneGrow).put("lead_hold_recheck", leadHoldRecheck)
-        .put("htp_perf", htpPerf)
+        .put("htp_perf", htpPerf).put("tracker", tracker)
 
     /** Frame-rate cap of a frame: [policyCapFps] (<= 0 = none) limited by [fpsCap] when it is set; <= 0 = no cap. */
     fun effectiveCapFps(policyCapFps: Double): Double = when {
@@ -176,6 +181,8 @@ data class FpsConfig(
         val LEAD_HOLD_RECHECK = setOf("off", "on")
         /** htp_perf (amendment 12, H1): QNN EP htp_performance_mode values */
         val HTP_PERF = setOf("burst", "sustained_high_performance", "high_performance", "balanced")
+        /** tracker (amendment 29): simple | bt */
+        val TRACKER = setOf("simple", "bt", "bt_k")
         /** lane_every=speed (amendment 1g, F13): spacing from ego speed, LaneSchedule */
         const val LANE_EVERY_SPEED = -1
 
@@ -235,9 +242,12 @@ data class FpsConfig(
             require(recheck in LEAD_HOLD_RECHECK) { "lead_hold_recheck $recheck" }
             val perf = str("htp_perf") ?: "burst"
             require(perf in HTP_PERF) { "htp_perf $perf" }
+            val tracker = str("tracker") ?: "simple"
+            require(tracker in TRACKER) { "tracker $tracker" }
             return FpsConfig(
                 sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box,
                 rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth, vpFilter, virtual, leadExt, cap, margin, grow, recheck, perf,
+                tracker,
             )
         }
 
@@ -246,7 +256,7 @@ data class FpsConfig(
             "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion",
             "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp",
             "lane_virtual", "lead_ext", "fps_cap", "lane_exist_margin", "lane_grow", "lead_hold_recheck",
-            "htp_perf",
+            "htp_perf", "tracker",
         )
     }
 }

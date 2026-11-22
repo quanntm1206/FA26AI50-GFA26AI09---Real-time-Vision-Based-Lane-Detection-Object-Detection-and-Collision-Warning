@@ -201,7 +201,17 @@ class AdasPipeline(
     private var laneEventEngine: LaneEventEngine? = null,
     private var laneEventsOn: Boolean = true,
 ) {
-    private val tracker = SimpleTracker()
+    /** app_fps_protocol_v1 amendment 29 (extra tracker): SimpleTracker (simple, default) or ByteTrackLite (bt); [setTracker] swaps it. */
+    private var tracker: ObjectTracker = SimpleTracker()
+    fun setTracker(mode: String) {
+        tracker = when (mode) {
+            "bt" -> ByteTrackLite()
+            "bt_k" -> ByteTrackLite(kalmanBox = true)
+            "simple" -> SimpleTracker()
+            else -> throw IllegalArgumentException("tracker $mode")
+        }
+        carry.clear()
+    }
     /** app_fps_protocol_v1 amendment 1: detector schedule (DetSchedule.MODES) and the fixed interval of mode "fixed". */
     @Volatile var detMode = "off"
     @Volatile var detEvery = 1

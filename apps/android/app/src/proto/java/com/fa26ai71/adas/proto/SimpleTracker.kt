@@ -20,7 +20,7 @@ class SimpleTracker(
     private val maxAge: Int = 5,
     /** app_fps_protocol_v1 amendment 1: consecutive [predict] calls a track may be extrapolated before it is no longer returned. */
     private val maxPredictFrames: Int = 2,
-) {
+) : ObjectTracker {
     private var nextId = 1
     private val tracks = LinkedHashMap<Int, Track>()
     /** Last detected box, per-frame velocity EMA [dcx, dcy, dw, dh] and consecutive predictions of each track. */
@@ -28,7 +28,7 @@ class SimpleTracker(
     private val vel = HashMap<Int, FloatArray>()
     private val predCount = HashMap<Int, Int>()
 
-    fun update(detections: List<DetBox>): List<Track> {
+    override fun update(detections: List<DetBox>): List<Track> {
         val detList = detections
         val unmatchedTrk = tracks.keys.toMutableSet()
         val assignments = ArrayList<Pair<Int, DetBox>>()
@@ -87,7 +87,7 @@ class SimpleTracker(
      * update by its velocity EMA (constant velocity), for at most [maxPredictFrames] consecutive calls; returns those tracks with
      * predicted = true. The moved box is stored, so the next [update] associates against it. No hits, no age change.
      */
-    fun predict(): List<Track> {
+    override fun predict(): List<Track> {
         val out = ArrayList<Track>()
         for ((tid, trk) in tracks) {
             if (trk.age != 0) continue
@@ -105,7 +105,7 @@ class SimpleTracker(
         return out
     }
 
-    fun clear() {
+    override fun clear() {
         tracks.clear()
         lastReal.clear(); vel.clear(); predCount.clear()
         nextId = 1
