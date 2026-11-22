@@ -1,0 +1,322 @@
+"""amendment 19 offline: replay the app's warning level on phone KITTI runs (tracks.csv) and two candidate rules.
+
+Variants (one phone-format run folder per (variant, run), run_config lead = rep_<variant>):
+  base    mirror of the app: TtcEkfH (ScaleEkf height-only + TtcHysteresis + closing gate + pruning, as TtcFilters.kt) fed with the logged
+          v2m_m and box height, then the on40 stage gate on the lead row (TtcGate.stageGate, no ego speed, as TracksCsv.row).
+          `level` and `ttc_s` are replaced by the mirror values.
+  P_vru3  persistence filter on the LOGGED level (no mirror): per track, in video_ms order, a VRU row (pedestrian, rider, bicycle,
+          motorcycle) keeps its level only after >= 3 consecutive rows with logged level >= 1, else level 0. Other classes unchanged.
+  U1      base, but the hysteresis input is the EKF lower bound rate - Z * sigma_rate (Z = 1.0, sigma_rate = sqrt(max(P11, 0))).
+          The closing-gate zeroing of the rate happens before the subtraction. `level` and `ttc_s` are replaced as in base.
+Every TTC parameter is read from apps/android/app/src/proto/assets/depth_ttc_v1.json (key `ttc`). `--feed det` leaves the rows with
+predicted == 1 out of the filter (level 0, no ttc). Rows without v2m_m are never fed (level 0, no ttc). The lead row has level 0 whenever
+its gated ttc is None (also when the filter has no ttc), as TracksCsv.row does. Frames are the distinct video_ms values of the csv; the app's
+prune also runs on frames without rows, which a csv cannot show.
+Also writes <out>/mirror_check.json: base vs the logged level / ttc_s, per run and in total.
+
+  python scripts/phone/warn_rules_replay.py --runs E:/adastest_data/runs/amend14_kitti/D15on40_/B --out D:/FA26AI71_pipe/as_runs/v19
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+PARAMS_PATH = ROOT / "apps" / "android" / "app" / "src" / "proto" / "assets" / "depth_ttc_v1.json"
+
+VRU = {"pedestrian", "rider", "bicycle", "motorcycle"}
+VARIANTS = ("base", "P_vru3", "U1")
+PERSIST_N = 3
+U1_Z = 1.0
+GATE_MAX_RANGE_M = 40.0       # TtcGate.MAX_RANGE_M_S1D
+GATE_MAX_CLOSING_MPS = 25.0   # TtcGate.MAX_CLOSING_MPS
+
+
+def load_params(path: Path | None = None) -> dict:
+    """The `ttc` block of depth_ttc_v1.json (fps, warn_s, critical_s, min_closing_mps, max_ttc_s, kf)."""
+    return json.loads((path or PARAMS_PATH).read_text(encoding="utf-8"))["ttc"]
+
+
+class ScaleEkf:
+    """TtcFilters.kt ScaleEkf (dtt.ttc_kf.ScaleEKF, height_only): state [l = ln scale, r = 1/TTC]."""
+
+    def __init__(self, kf: dict):
+        self.kf = kf
+        self.l = self.r = 0.0
+        self.p00 = self.p01 = self.p10 = self.p11 = 0.0
+        self.t = 0.0
+        self.started = False
+        self.skips = 0
+        self.age = 0
+
+    @property
+    def rate(self) -> float:
+        return self.r
+
+    @property
+    def sigma_rate(self) -> float:
+        return math.sqrt(max(self.p11, 0.0))
+
+    def _init(self, t_now: float, m: float) -> None:
+        kf = self.kf
+        self.l, self.r = m, 0.0
+        self.p00, self.p01, self.p10, self.p11 = kf["sigma_l0"] * kf["sigma_l0"], 0.0, 0.0, kf["sigma_r0"] * kf["sigma_r0"]
+        self.t, self.skips, self.age, self.started = t_now, 0, 1, True
+
+    def step(self, t_now: float, h: float, z_hint: float) -> str:
+        kf = self.kf
+        se = kf["sigma_e"]
+        m = math.log(h)
+        r_meas = 2 * se * se / (h * h)
+        if not self.started or (t_now - self.t) > kf["max_gap_s"]:
+            self._init(t_now, m)
+            return "init"
+        T = t_now - self.t
+        rT = min(self.r * T, kf["max_rT"])
+        xp0 = self.l - math.log(1 - rT)
+        xp1 = self.r / (1 - rT)
+        f01 = T / (1 - rT)
+        f11 = 1 / ((1 - rT) * (1 - rT))
+        sa = min(max(kf["sigma_a"] / max(z_hint, 1.0), kf["sa_min"]), kf["sa_max"])
+        q00 = sa * sa * (T * T * T * T / 4)
+        q01 = sa * sa * (T * T * T / 2)
+        q11 = sa * sa * (T * T)
+        a00 = self.p00 + f01 * self.p10
+        a01 = self.p01 + f01 * self.p11
+        a10 = f11 * self.p10
+        a11 = f11 * self.p11
+        pp00 = a00 + a01 * f01 + q00
+        pp01 = a01 * f11 + q01
+        pp10 = a10 + a11 * f01 + q01
+        pp11 = a11 * f11 + q11
+        self.t = t_now
+        nu = m - xp0
+        s = pp00 + r_meas
+        if abs(nu) > math.log(kf["max_jump"]):
+            self._init(t_now, m)
+            return "reinit_jump"
+        if nu * nu / s > kf["gate_nis"]:
+            self.l, self.r = xp0, xp1
+            self.p00, self.p01, self.p10, self.p11 = pp00, pp01, pp10, pp11
+            self.skips += 1
+            if self.skips > kf["max_skips"]:
+                self._init(t_now, m)
+                return "reinit_skips"
+            self.age += 1
+            return "gated"
+        k0 = pp00 / s
+        k1 = pp10 / s
+        self.l = xp0 + k0 * nu
+        self.r = xp1 + k1 * nu
+        self.p00 = pp00 - k0 * pp00
+        self.p01 = pp01 - k0 * pp01
+        self.p10 = pp10 - k1 * pp00
+        self.p11 = pp11 - k1 * pp01
+        self.skips = 0
+        self.age += 1
+        return "update"
+
+
+class TtcHysteresis:
+    """TtcFilters.kt TtcHysteresis (dtt.ttc_kf.Hysteresis): on / off thresholds on the rate + minimum hold time of a level."""
+
+    def __init__(self, warn_s: float, critical_s: float, warn_off_s: float, critical_off_s: float, hold_s: float):
+        self.on1, self.off1 = 1 / warn_s, 1 / warn_off_s
+        self.on2, self.off2 = 1 / critical_s, 1 / critical_off_s
+        self.hold_s = hold_s
+        self.cur = 0
+        self.since = -1e9
+
+    def step(self, x: float | None, t: float) -> int:
+        if x is None or math.isnan(x):
+            target0 = 0
+        elif self.cur == 2:
+            target0 = 2 if x > self.off2 else 1 if x > self.off1 else 0
+        elif self.cur == 1:
+            target0 = 2 if x >= self.on2 else 1 if x > self.off1 else 0
+        else:
+            target0 = 2 if x >= self.on2 else 1 if x >= self.on1 else 0
+        target = self.cur if (target0 < self.cur and t - self.since < self.hold_s) else target0
+        if target != self.cur:
+            self.cur, self.since = target, t
+        return self.cur
+
+
+class _State:
+    def __init__(self, ekf: ScaleEkf, hyst: TtcHysteresis, last_frame: int):
+        self.ekf, self.hyst, self.last_frame = ekf, hyst, last_frame
+
+
+class TtcEkfH:
+    """TtcFilters.kt TtcEkfH: one ScaleEkf + TtcHysteresis per track, min_age, closing gate, pruning.
+
+    update(frame, objects) takes [(track_id, h_px, v2m_m)] and returns [(ttc_s | None, level, rate | None)] in the same order.
+    u1_z None = base (hysteresis input = rate); u1_z = Z uses rate - Z * sigma_rate (U1).
+    """
+
+    def __init__(self, p: dict, u1_z: float | None = None):
+        self.p, self.u1_z = p, u1_z
+        self.state: dict[int, _State] = {}
+        self.gap_frames = round(p["kf"]["max_gap_s"] * p["fps"]) + 1   # Python round = Math.rint (half-even)
+
+    def update(self, frame: int, objects: list[tuple[int, float, float]]) -> list[tuple[float | None, int, float | None]]:
+        p, kf = self.p, self.p["kf"]
+        out = []
+        t = frame / p["fps"]
+        for tid, h, z in objects:
+            st = self.state.get(tid)
+            if st is None:
+                st = _State(ScaleEkf(kf), TtcHysteresis(p["warn_s"], p["critical_s"], kf["warn_off_s"], kf["critical_off_s"],
+                                                       kf["min_hold_s"]), frame)
+                self.state[tid] = st
+            st.last_frame = frame
+            st.ekf.step(t, h, z)
+            r = st.ekf.rate if st.ekf.age >= kf["min_age"] else None
+            if r is not None and r * z <= p["min_closing_mps"]:
+                r = 0.0
+            ttc = 1.0 / r if (r is not None and r > 0 and 1.0 / r <= p["max_ttc_s"]) else None
+            x = r if (self.u1_z is None or r is None) else r - self.u1_z * st.ekf.sigma_rate
+            out.append((ttc, st.hyst.step(x, t), r))
+        alive = {tid for tid, _, _ in objects}
+        for tid in [k for k, s in self.state.items() if k not in alive and s.last_frame < frame - self.gap_frames]:
+            del self.state[tid]
+        return out
+
+
+def stage_gate(range_m: float | None, ttc: float | None) -> float | None:
+    """TtcGate.stageGate, mode on40, no ego speed. A missing ttc stays missing."""
+    if ttc is None or range_m is None or math.isnan(range_m) or range_m > GATE_MAX_RANGE_M:
+        return None
+    too_fast = range_m > 0.0 if ttc <= 0.0 else range_m / ttc > GATE_MAX_CLOSING_MPS
+    return None if too_fast else ttc
+
+
+def gate_lead(level: int, ttc: float | None, range_m: float | None) -> tuple[int, float | None]:
+    """Lead row of TracksCsv.row (stageGated): gated ttc, and level 0 when it is None, else the hysteresis level."""
+    g = stage_gate(range_m, ttc)
+    return (0, None) if g is None else (level, g)
+
+
+def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all") -> tuple[np.ndarray, np.ndarray]:
+    """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1."""
+    if variant not in ("base", "U1"):
+        raise ValueError(f"mirror variant must be base or U1, got {variant!r}")
+    if feed not in ("all", "det"):
+        raise ValueError(f"feed must be all or det, got {feed!r}")
+    tr = tr.reset_index(drop=True)
+    n = len(tr)
+    levels = np.zeros(n, int)
+    ttcs = np.full(n, np.nan)
+    num = lambda c, d=np.nan: pd.to_numeric(tr[c], errors="coerce").to_numpy(float) if c in tr else np.full(n, d)  # noqa: E731
+    video, y1, y2 = num("video_ms"), num("y1"), num("y2")
+    v2m, rng = num("v2m_m"), num("range_m")
+    lead = np.nan_to_num(num("is_lead", 0.0)) == 1
+    pred = np.nan_to_num(num("predicted", 0.0)) == 1
+    tid = num("track_id")
+    filt = TtcEkfH(params, U1_Z if variant == "U1" else None)
+    fps = params["fps"]
+    groups = tr.assign(_vm=video).groupby("_vm", sort=True).indices
+    for vm in sorted(groups):
+        frame = int(round(float(vm) / 1000.0 * fps))   # round half-even, as Math.rint
+        rows = [i for i in groups[vm] if np.isfinite(v2m[i]) and not (feed == "det" and pred[i])]
+        res = filt.update(frame, [(int(tid[i]), max(y2[i] - y1[i], 1.0), float(v2m[i])) for i in rows])
+        for i, (ttc, lv, _) in zip(rows, res):
+            if lead[i]:
+                lv, ttc = gate_lead(lv, ttc, None if math.isnan(rng[i]) else float(rng[i]))
+            levels[i] = lv
+            ttcs[i] = np.nan if ttc is None else ttc
+    return levels, ttcs
+
+
+def persist_levels(tr: pd.DataFrame, n_min: int = PERSIST_N) -> np.ndarray:
+    """P_vru3: logged level, a VRU row kept only after >= n_min consecutive rows of its track with logged level >= 1."""
+    tr = tr.reset_index(drop=True)
+    lv = pd.to_numeric(tr["level"], errors="coerce").fillna(0).astype(int).to_numpy()
+    out = lv.copy()
+    vm = pd.to_numeric(tr["video_ms"], errors="coerce").to_numpy(float)
+    cls, tid = tr["cls"].to_numpy(), tr["track_id"].to_numpy()
+    run: dict = {}
+    for i in np.argsort(vm, kind="stable"):
+        run[tid[i]] = run.get(tid[i], 0) + 1 if lv[i] >= 1 else 0
+        if cls[i] in VRU and run[tid[i]] < n_min:
+            out[i] = 0
+    return out
+
+
+def _frac(x: np.ndarray) -> float | None:
+    return float(np.mean(x)) if len(x) else None
+
+
+def check_arrays(tr: pd.DataFrame, lv: np.ndarray, ttc: np.ndarray) -> dict:
+    """Raw arrays of one run for mirror_check: mirror (lv, ttc) next to the logged ones."""
+    n = len(tr)
+    lead = np.nan_to_num(pd.to_numeric(tr["is_lead"], errors="coerce").to_numpy(float)) == 1 if "is_lead" in tr else np.zeros(n, bool)
+    return {"lv": np.asarray(lv, int), "ttc": np.asarray(ttc, float), "lead": lead,
+            "log_lv": pd.to_numeric(tr["level"], errors="coerce").fillna(0).astype(int).to_numpy(),
+            "log_ttc": pd.to_numeric(tr["ttc_s"], errors="coerce").to_numpy(float)}
+
+
+def mirror_metrics(a: dict) -> dict:
+    same = a["lv"] == a["log_lv"]
+    both = ~np.isnan(a["ttc"]) & ~np.isnan(a["log_ttc"])
+    d = np.abs(a["ttc"] - a["log_ttc"])[both]
+    return {"rows": int(len(same)), "level_agree": _frac(same), "lead_level_agree": _frac(same[a["lead"]]),
+            "ttc_abs_diff_p50": float(np.percentile(d, 50)) if len(d) else None,
+            "ttc_abs_diff_p99": float(np.percentile(d, 99)) if len(d) else None,
+            "ttc_presence_agree": _frac(np.isnan(a["ttc"]) == np.isnan(a["log_ttc"]))}
+
+
+def _write_run(d: Path, run: Path, tr: pd.DataFrame, variant: str) -> None:
+    d.mkdir(parents=True, exist_ok=True)
+    tr.to_csv(d / "tracks.csv", index=False)
+    if (run / "headless.json").is_file():
+        shutil.copy(run / "headless.json", d / "headless.json")
+    rj = json.loads((run / "run.json").read_text(encoding="utf-8"))
+    rj.setdefault("settings", {}).setdefault("run_config", {})["lead"] = f"rep_{variant}"
+    (d / "run.json").write_text(json.dumps(rj), encoding="utf-8")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    ap.add_argument("--runs", type=Path, required=True, help="folder with the run folders (tracks.csv, headless.json, run.json)")
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--feed", choices=("all", "det"), default="all")
+    ap.add_argument("--variants", default=",".join(VARIANTS), help="comma list of: " + ", ".join(VARIANTS))
+    a = ap.parse_args(argv)
+    variants = [v.strip() for v in a.variants.split(",") if v.strip()]
+    bad = [v for v in variants if v not in VARIANTS]
+    if bad or not variants:
+        ap.error(f"unknown variants {bad}; choose from {list(VARIANTS)}")
+    params = load_params()
+    a.out.mkdir(parents=True, exist_ok=True)
+    n, per_run, pooled = 0, {}, []
+    for run in sorted(p for p in a.runs.iterdir() if (p / "tracks.csv").is_file()):
+        tr = pd.read_csv(run / "tracks.csv")
+        base_lv, base_ttc = mirror(tr, params, "base", a.feed)
+        chk = check_arrays(tr, base_lv, base_ttc)
+        per_run[run.name] = mirror_metrics(chk)
+        pooled.append(chk)
+        for v in variants:
+            if v == "P_vru3":
+                out = tr.assign(level=persist_levels(tr))
+            else:
+                lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed)
+                out = tr.assign(level=lv, ttc_s=ttc)
+            _write_run(a.out / f"{v}_{run.name}", run, out, v)
+            n += 1
+    total = mirror_metrics({k: np.concatenate([c[k] for c in pooled]) for k in pooled[0]}) if pooled else mirror_metrics(
+        {"lv": np.zeros(0, int), "ttc": np.zeros(0), "lead": np.zeros(0, bool), "log_lv": np.zeros(0, int), "log_ttc": np.zeros(0)})
+    (a.out / "mirror_check.json").write_text(
+        json.dumps({"feed": a.feed, "per_run": per_run, "total": total}, indent=1), encoding="utf-8")
+    print(json.dumps({"runs_written": n, "mirror_check": total}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
