@@ -33,10 +33,13 @@ Evidence: smoke `run.json` 20261122_104949 (`docs/reports/app/default_s7_v16.md`
 | A73 false warnings (labels a12) | <= 1 per run | 0 / 0 | met in the runs so far | same |
 | A73 lane G3 | >= 0.90 | 0.943 / 0.951 | met in the runs so far | same |
 | A73 top gap | <= 10 px | 5.3 / 5.3 | met in the runs so far | same |
-| A73 4 consecutive 20-min runs on battery incl. hot | all of the above in all 4 | not run as one block | **PENDING** (needs a charged phone) | — |
+| A73 default when hot (G3 A1 / A2, MODERATE) | FPS >= 10, 560 s kept | 9.80 / 5.17 Hz; 560 s **lost** in both | **NOT MET** | `thermal_fps_v18.md`, runs `E:/adastest_data/runs/amend12_G3/G3_A*` |
+| A73 4 consecutive 20-min runs on battery incl. hot | all of the above in all 4 | not run as one block; the hot runs above already fail | **NOT MET (expected)** | — |
 
-**Caveat.** The G1 A runs were cooled down before each run and stayed at thermal LIGHT or lower. The G3 ABBA runs (amendment 18, in
-progress) add two more default runs.
+**Caveat.**
+- The G1 A runs were cooled down before each run and stayed at thermal LIGHT or lower: all KPIs met.
+- The G3 A runs (same default, hot phone) miss FPS and the marginal 560 s warning. The lead's minimum TTC there is 2.77 s vs the
+  2.7 s threshold.
 
 ## Amendments 13–19 (negative results included)
 
@@ -47,8 +50,9 @@ progress) add two more default runs.
 | 15 | T3 TTC rules vs ekf_h under on40 | NO-GO (false 0.68–0.83 vs 0.60 offline) | `ttc_t3_v15.md` |
 | 16 | default = S0 vs S7 (lane_every 3) | S7 PASS_conditional (G3 −0.025); owner chose S0; default changed | `default_s7_v16.md` |
 | 17 | VRU TTC rules V1 / V2 / V3 | NO-GO offline (the replay level function was biased) | `vru_ttc_v17.md` |
-| 18 | thermal_policy app_v10 (MODERATE headroom cap 10) | ABBA G3 running 2026-11-22 | `thermal_fps_v18.md` (pending) |
+| 18 | thermal_policy app_v10 (MODERATE headroom cap 10) | FAIL: B 8.90 / 5.75 Hz < 10; v10 pushes the phone into SEVERE | `thermal_fps_v18.md` |
 | 19 | P_vru3 persistence; U1 EKF lower-bound warning | NO-GO; the mirror is exact; U1 0.701 /min but recall 0.400 | `warn_rules_v19.md` |
+| 20 | thermal_policy app_v11 (detector every 2nd frame at MODERATE+) | registered, not run | protocol amendment_20 |
 
 ## Demos
 | Demo | File | Status |
@@ -64,7 +68,8 @@ progress) add two more default runs.
    - occluded / DontCare objects: scorer convention, not changed;
    - lead corridor;
    - rider + bicycle box split.
-2. A73 4×20 min consecutive on the final default.
-3. G3 outcome and the owner's review of its video.
+2. A73 under heat: the default drops below 10 Hz and loses the 560 s warning. Amendment 20 (app_v11) is registered; then the
+   4×20 min consecutive run on the final default.
+3. G3 failed, so there is no default change and no video to review.
 4. Release: branch release/fa26ai71-<date>, APK + sha to Drive ADAS/apk (read back the sha), PR to main without merge,
    DATA_LOCATIONS.md.
