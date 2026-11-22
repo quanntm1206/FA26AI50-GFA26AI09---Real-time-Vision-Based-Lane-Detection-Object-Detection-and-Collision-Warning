@@ -289,12 +289,16 @@ def main(argv=None) -> int:
     ap.add_argument("--feed", choices=("all", "det"), default="all")
     ap.add_argument("--variants", default=",".join(VARIANTS), help="comma list of: " + ", ".join(VARIANTS))
     ap.add_argument("--u1-z", type=float, default=U1_Z, help="amendment 21: z of U1; the output folder is U1z<z>_<run> when z != 1.0")
+    ap.add_argument("--sigma-e", type=float, default=None,
+                    help="amendment 32 M4: override kf.sigma_e (box-height measurement std, px) of the EKF-h mirror for base / U1")
     a = ap.parse_args(argv)
     variants = [v.strip() for v in a.variants.split(",") if v.strip()]
     bad = [v for v in variants if v not in VARIANTS]
     if bad or not variants:
         ap.error(f"unknown variants {bad}; choose from {list(VARIANTS)}")
     params = load_params()
+    if a.sigma_e is not None:
+        params = {**params, "kf": {**params["kf"], "sigma_e": a.sigma_e}}
     a.out.mkdir(parents=True, exist_ok=True)
     n, per_run, pooled = 0, {}, []
     for run in sorted(p for p in a.runs.iterdir() if (p / "tracks.csv").is_file()):
