@@ -1057,7 +1057,7 @@
   "registered": "2026-11-22 ~17:00, owner choice (take the replay YUV conversion off the critical path), before any number",
   "observed": "amendment_20.critical_path_observed: hot MODERATE frame interval 102-123 ms, pipeline frame_ms 85 ms, replay video_convert 37 ms only partly overlapped (~17 ms on the critical path)",
   "candidate": "replay_prefetch=on: VideoReplay converts the next decoded frame (YUV -> Bitmap) on its decoder thread while the current frame is in the pipeline (one-frame buffer, the newest frame wins, pacing / video_ms unchanged); off = today's path. Replay path only: the camera path is not affected; this is stated in every report",
-  "abba": "launch_phone_a12_abba.ps1 -Name G6 order A1,B1,B2,A2; A = default, B = A + replay_prefetch on; battery only >= 25 % at start; runs back to back with no queue cool-down after A1 so the phone is hot (the gap only shows when hot)",
+  "abba": "launch_phone_a12_abba.ps1 -Name G6 order A1,B1,B2,A2; A = default, B = A + replay_prefetch on; battery only >= 25 % and thermal 0 at the start of every run (owner rule; queue cool-down as G3, which still reached MODERATE / SEVERE)",
   "gate_B_vs_A": "frame Hz B >= A + 0.5 in the mean of the pairs and every B run >= 10 for the owner goal (reported separately); real 560 s kept in every B run; false B <= A; lead_agree B >= A - 0.02; TTC MAE B <= A + 0.10; G3 B >= A - 0.02; power B <= 1.05 x A; battery max <= 40 C; amendment 12c applies",
   "prerequisite": "unit test of the prefetch buffer (newest-wins, no frame delivered twice, video_ms order kept), Gradle 0 failures, phone smoke 60 s: video_convert_ms off the frame interval (frame interval p50 drops)"
  }
