@@ -1375,5 +1375,12 @@
    "deviation": "first scoring pass used np.gradient on raw CAN timestamps; near-duplicate timestamps gave accelerations down to -1984 m/s2 (3 non-finite) and labelled false onsets TRUE (16:18). Fixed by resampling CAN speed on a uniform 0.1 s grid before the 0.5 s mean and derivative; min accel now -5.0 m/s2, 0 non-finite. Only the fixed numbers are reported.",
    "outputs": "E:/week_runs/c2k/{result.json,onsets.csv}, scorer E:/week_runs/c2k_score.py"
   }
+ },
+ "amendment_39d": {
+  "registered": "2026-11-23, before any radar-label number; side benchmark (no tuning)",
+  "source": "comma2k19 Chunk_1 raw_log.bz2 decoded with openpilot v0.5.2 cereal (log.capnp, car.capnp, include/*.capnp from github tag v0.5.2), pycapnp 2.2.4; clock: global_pose frame_times and raw-log logMonoTime/1e9 are the same clock (offset ~0.09 s on segment 2018-07-27--06-03-57/10)",
+  "openpilot_reference": "openpilot's own FCW = plan.fcw False->True onsets on the same 188 segments: 0 onsets in 3.122 h (E:/week_runs/c2k/openpilot_fcw.json); openpilot was engaged (live100.enabled) during recording — whether its FCW is suppressed while engaged is not verified",
+  "radar_label": "for each of our 34 onsets (amendment 39c, E:/week_runs/c2k/onsets.csv): radar-valid TRUE if live20.leadOne.status and vRel < 0 and TTC_radar = dRel / -vRel <= 4.0 s at any live20 sample in [t-0.5, t+1.5] s; else FALSE. Sensitivity: same with 2.7 s (our warn threshold). Also report the share of onsets with any radar lead (status) in the window.",
+  "readout": "false onsets/h (radar label, Poisson 95 % CI), FP:TP, split < 20 / >= 20 km/h; agreement table radar label vs braking label"
  }
 }
