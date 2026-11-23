@@ -1700,6 +1700,14 @@
    },
    "verdict": "NOT PASS: no grid point drops 0 valid-threat on dev -> not selected, test segments not used",
    "failure_analysis": "8 valid-threat hits inspected (E:/week_runs/a51_vgrid.py): (1) classifier domain errors on A73 - clear rear / side views scored front (100056 t=889 rear view p 0.89, 082052 t=206 container side p 1.00, t=968 passing car p 0.81); (2) genuine oncoming / crossing cars the owner labels as threats on narrow undivided roads (082052 t=64 oncoming 25 m, t=66 car passing 1 m left, t=559 crossing car, 100056 t=661 car turning across). Viewpoint alone cannot separate (2): an oncoming car is a real threat on a narrow road."
+  },
+  "51c_narrow_road": {
+   "registered": "2026-11-24, owner: 'Thêm điều kiện đường hẹp'; before any 51c number",
+   "hypothesis": "an oncoming car is NOT a threat when a painted lane line separates it from the ego path (multi-lane / marked road); on a narrow unmarked road (no line between) it can be a real threat and must be kept",
+   "feature": "sep_lines = number of phone lane polylines (lanes.csv row <= onset, the app's own lanes) that cross the row y = lead box bottom at an x strictly between the lead bottom-centre x and the ego reference x = calibrated cx (amendment 47); computed at the onset frame and as the median over the lead rows of the last 1.0 s",
+   "rule": "S10c: block a new onset when 4-wheel AND P(front) 1 s median >= p AND Xmed_1s < -1.0 AND sep_lines_median >= k; grid p in {0.5, 0.9} x k in {1, 2}",
+   "selection": "dev (107) with the amendment 49 rule (0 valid-threat dropped, most invalid); confirm on dev_fresh (14); test_b1 report only; then 9 untouched test segments once",
+   "if_fail": "next: fine-tune the viewpoint classifier on owner-labelled A73 crops (domain errors) - separate addendum"
   }
  }
 }
