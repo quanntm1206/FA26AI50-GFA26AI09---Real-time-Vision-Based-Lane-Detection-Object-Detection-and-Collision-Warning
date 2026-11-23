@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import shutil
 from pathlib import Path
 
@@ -203,8 +204,66 @@ def gate_lead(level: int, ttc: float | None, range_m: float | None) -> tuple[int
     return (0, None) if g is None else (level, g)
 
 
-def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all", u1_z: float = U1_Z) -> tuple[np.ndarray, np.ndarray]:
-    """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1 (z = u1_z)."""
+SUPPRESSORS = {"S2": ("v_min_kmh",), "S3": ("a_thr", "d0"), "S4": ("a_brake",), "S5": ("tau", "t_loom")}
+EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2"}
+EGO_TOL_MS = 150.0
+_LOOM_EPS = 1e-9
+
+
+def parse_suppress(spec: str) -> dict:
+    """amendment 40: "S2:v_min_kmh=20;S3:a_thr=3,d0=2" -> {"S2": {"v_min_kmh": 20.0}, "S3": {"a_thr": 3.0, "d0": 2.0}}."""
+    out: dict = {}
+    for part in (p.strip() for p in spec.split(";")):
+        if not part:
+            continue
+        name, sep, body = part.partition(":")
+        name = name.strip()
+        if not sep or name not in SUPPRESSORS or name in out:
+            raise ValueError(f"bad suppressor {part!r}; use {sorted(SUPPRESSORS)} once each as NAME:key=value[,key=value]")
+        kv: dict = {}
+        for item in (i.strip() for i in body.split(",") if i.strip()):
+            k, eq, v = item.partition("=")
+            k = k.strip()
+            if not eq or k not in SUPPRESSORS[name] or k in kv:
+                raise ValueError(f"bad parameter {item!r} for {name}; keys: {list(SUPPRESSORS[name])}")
+            kv[k] = float(v)
+        missing = [k for k in SUPPRESSORS[name] if k not in kv]
+        if missing:
+            raise ValueError(f"{name} needs {missing}")
+        out[name] = kv
+    if not out:
+        raise ValueError("empty --suppress")
+    return out
+
+
+def suppress_suffix(sup: dict | None) -> str:
+    """Folder suffix of a suppress dict, e.g. {"S2": {"v_min_kmh": 20}, "S3": {"a_thr": 3, "d0": 2}} -> "_S2v20_S3a3d2"."""
+    if not sup:
+        return ""
+    return "".join("_" + n + "".join(f"{k[0]}{v:g}" for k, v in sup[n].items()) for n in SUPPRESSORS if n in sup)
+
+
+def _loom_ok(hist: list, t_now: float, tau: float, t_loom: float) -> bool:
+    """S5: >= 2 samples in the last t_loom s, all with rate >= tau, and least-squares slope dz/dt < 0."""
+    win = [h for h in hist if h[0] >= t_now - t_loom - _LOOM_EPS]
+    if len(win) < 2:
+        return False
+    t, r, z = (np.array(c, float) for c in zip(*win))
+    if not np.all(r >= tau):     # NaN rate fails
+        return False
+    tc = t - t.mean()
+    den = float(np.dot(tc, tc))
+    return den > 0 and float(np.dot(tc, z - z.mean())) / den < 0
+
+
+def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all", u1_z: float = U1_Z,
+           suppress: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1 (z = u1_z).
+
+    suppress (amendment 40, None = off): {"S2": {...}, ...} as parse_suppress; lowers a LEAD row's level to 0 after gate_lead.
+    S2 / S4 read the ego columns `ego_speed_mps` / `ego_along_mps2` of `tr` (nan = no suppression); missing column raises.
+    S2, S3, S5 apply to every lead row with level >= 1; S4 only to a row whose previous lead row of the track had (final) level 0.
+    """
     if variant not in ("base", "U1"):
         raise ValueError(f"mirror variant must be base or U1, got {variant!r}")
     if feed not in ("all", "det"):
@@ -221,14 +280,48 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     tid = num("track_id")
     filt = TtcEkfH(params, u1_z if variant == "U1" else None)
     fps = params["fps"]
+    sup = suppress or {}
+    unknown = [k for k in sup if k not in SUPPRESSORS]
+    if unknown:
+        raise ValueError(f"unknown suppressors {unknown}")
+    ego = {}
+    for s, col in EGO_COLS.items():
+        if s in sup:
+            if col not in tr:
+                raise ValueError(f"suppressor {s} needs ego column {col!r} in tracks")
+            ego[s] = pd.to_numeric(tr[col], errors="coerce").to_numpy(float)
+    prev_lead: dict[int, int] = {}      # S4: final level of the previous lead row per track
+    hist: dict[int, list] = {}          # S5: (t, rate, z) per track
     groups = tr.assign(_vm=video).groupby("_vm", sort=True).indices
     for vm in sorted(groups):
         frame = int(round(float(vm) / 1000.0 * fps))   # round half-even, as Math.rint
         rows = [i for i in groups[vm] if np.isfinite(v2m[i]) and not (feed == "det" and pred[i])]
         res = filt.update(frame, [(int(tid[i]), max(y2[i] - y1[i], 1.0), float(v2m[i])) for i in rows])
-        for i, (ttc, lv, _) in zip(rows, res):
+        for i, (ttc, lv, rate) in zip(rows, res):
+            k = int(tid[i])
+            if "S5" in sup:
+                h = hist.setdefault(k, [])
+                h.append((float(vm) / 1000.0, np.nan if rate is None else rate, float(v2m[i])))
+                cut = float(vm) / 1000.0 - sup["S5"]["t_loom"] - _LOOM_EPS
+                while h and h[0][0] < cut:
+                    h.pop(0)
             if lead[i]:
                 lv, ttc = gate_lead(lv, ttc, None if math.isnan(rng[i]) else float(rng[i]))
+                if sup and lv >= 1:
+                    onset_free = prev_lead.get(k, 0) == 0
+                    if "S2" in sup and not math.isnan(ego["S2"][i]) and ego["S2"][i] * 3.6 < sup["S2"]["v_min_kmh"]:
+                        lv = 0
+                    if lv >= 1 and "S3" in sup:
+                        v = max((rate or 0.0) * float(v2m[i]), 0.0)
+                        a_req = v * v / (2.0 * max(float(rng[i]) - sup["S3"]["d0"], 0.5))
+                        if a_req < sup["S3"]["a_thr"]:
+                            lv = 0
+                    if lv >= 1 and "S4" in sup and onset_free and ego["S4"][i] <= -sup["S4"]["a_brake"]:   # NaN -> False
+                        lv = 0
+                    if lv >= 1 and "S5" in sup and not _loom_ok(hist[k], float(vm) / 1000.0, sup["S5"]["tau"], sup["S5"]["t_loom"]):
+                        lv = 0
+                if sup:
+                    prev_lead[k] = int(lv)
             levels[i] = lv
             ttcs[i] = np.nan if ttc is None else ttc
     return levels, ttcs
@@ -292,6 +385,41 @@ def _write_run(d: Path, run: Path, tr: pd.DataFrame, variant: str) -> None:
     (d / "run.json").write_text(json.dumps(rj), encoding="utf-8")
 
 
+def ego_csv_path(ego_dir: Path, run: Path) -> Path:
+    """amendment 40: KITTI run (headless.json video kitti_<seq>.mp4) -> kitti_<seq>.csv; A73 (LaneTeach_<id> / T_<id> in the run name or video) -> a73_<id>.csv."""
+    video = ""
+    if (run / "headless.json").is_file():
+        video = str(json.loads((run / "headless.json").read_text(encoding="utf-8")).get("video", ""))
+    m = re.match(r"(kitti_[0-9A-Za-z]+)\.", Path(video).name)
+    if m:
+        return ego_dir / f"{m.group(1)}.csv"
+    for text in (run.name, video):
+        m = re.search(r"(?:LaneTeach_|(?<![0-9A-Za-z])T_)([0-9A-Za-z]+)", text)
+        if m:
+            return ego_dir / f"a73_{m.group(1)}.csv"
+    raise ValueError(f"cannot map run {run.name!r} (video {video!r}) to an ego csv")
+
+
+def attach_ego(tr: pd.DataFrame, ego: pd.DataFrame) -> pd.DataFrame:
+    """Copy of `tr` with ego_speed_mps / ego_along_mps2 = nearest ego sample by video_ms (tolerance 150 ms, else NaN)."""
+    ego = ego.assign(video_ms=pd.to_numeric(ego["video_ms"], errors="coerce")).dropna(subset=["video_ms"]).sort_values("video_ms")
+    et = ego["video_ms"].to_numpy(float)
+    vm = pd.to_numeric(tr["video_ms"], errors="coerce").to_numpy(float)
+    out = tr.copy()
+    if not len(et):
+        out["ego_speed_mps"] = out["ego_along_mps2"] = np.nan
+        return out
+    j = np.clip(np.searchsorted(et, vm), 1, max(len(et) - 1, 1))
+    lo = np.maximum(j - 1, 0)
+    hi = np.minimum(j, len(et) - 1)
+    idx = np.where(np.abs(et[lo] - vm) <= np.abs(et[hi] - vm), lo, hi)
+    ok = np.isfinite(vm) & (np.abs(et[idx] - vm) <= EGO_TOL_MS)
+    for col, src in (("ego_speed_mps", "speed_mps"), ("ego_along_mps2", "along_mps2")):
+        vals = pd.to_numeric(ego[src], errors="coerce").to_numpy(float)[idx] if src in ego else np.full(len(vm), np.nan)
+        out[col] = np.where(ok, vals, np.nan)
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--runs", type=Path, required=True, help="folder with the run folders (tracks.csv, headless.json, run.json)")
@@ -304,11 +432,25 @@ def main(argv=None) -> int:
     ap.add_argument("--vru-range", type=float, default=None,
                     help="amendment 33 R2: a VRU row (pedestrian, rider, bicycle, motorcycle) warns only when range_m <= this (post-filter "
                          "on the base / U1 level)")
+    ap.add_argument("--ego-dir", type=Path, default=None,
+                    help="amendment 40: folder of ego csvs from ego_signals.py (kitti_<seq>.csv / a73_<id>.csv), needed by S2 and S4")
+    ap.add_argument("--suppress", default=None,
+                    help='amendment 40: optional onset suppressors on base / U1 lead rows, e.g. "S2:v_min_kmh=20;S3:a_thr=3,d0=2"; '
+                         "S4:a_brake=B; S5:tau=T,t_loom=L. Run folders get a suffix like _S2v20_S3a3d2")
     a = ap.parse_args(argv)
     variants = [v.strip() for v in a.variants.split(",") if v.strip()]
     bad = [v for v in variants if v not in VARIANTS]
     if bad or not variants:
         ap.error(f"unknown variants {bad}; choose from {list(VARIANTS)}")
+    sup = None
+    if a.suppress is not None:
+        try:
+            sup = parse_suppress(a.suppress)
+        except ValueError as e:
+            ap.error(str(e))
+        if a.ego_dir is None and any(s in sup for s in EGO_COLS):
+            ap.error("--suppress with S2 or S4 needs --ego-dir")
+    suffix = suppress_suffix(sup)
     params = load_params()
     if a.sigma_e is not None:
         params = {**params, "kf": {**params["kf"], "sigma_e": a.sigma_e}}
@@ -320,16 +462,25 @@ def main(argv=None) -> int:
         chk = check_arrays(tr, base_lv, base_ttc)
         per_run[run.name] = mirror_metrics(chk)
         pooled.append(chk)
+        tr_m = tr
+        if sup and a.ego_dir is not None and any(s in sup for s in EGO_COLS):
+            ego_path = ego_csv_path(a.ego_dir, run)
+            if not ego_path.is_file():
+                raise FileNotFoundError(f"ego file missing for run {run.name}: {ego_path}")
+            tr_m = attach_ego(tr, pd.read_csv(ego_path))
         for v in variants:
             if v == "P_vru3":
                 out = tr.assign(level=persist_levels(tr))
             else:
-                lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed, a.u1_z)
+                if sup:
+                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup)
+                else:
+                    lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed, a.u1_z)
                 if a.vru_range is not None:
                     lv = vru_range_gate(tr, lv, a.vru_range)
                 out = tr.assign(level=lv, ttc_s=ttc)
             name = f"U1z{a.u1_z:g}" if (v == "U1" and a.u1_z != U1_Z) else v
-            _write_run(a.out / f"{name}_{run.name}", run, out, name)
+            _write_run(a.out / f"{name}_{run.name}{suffix}", run, out, name)
             n += 1
     total = mirror_metrics({k: np.concatenate([c[k] for c in pooled]) for k in pooled[0]}) if pooled else mirror_metrics(
         {"lv": np.zeros(0, int), "ttc": np.zeros(0), "lead": np.zeros(0, bool), "log_lv": np.zeros(0, int), "log_ttc": np.zeros(0)})

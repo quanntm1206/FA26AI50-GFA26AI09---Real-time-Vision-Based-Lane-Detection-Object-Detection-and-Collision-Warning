@@ -115,7 +115,7 @@ if ($Group -eq "T") {
     foreach ($s in $Segments) {
         if (-not (Test-Path -LiteralPath $s -PathType Leaf)) { throw "segment $s does not exist" }
         if ((Split-Path $s -Leaf) -notmatch '^LaneTeach_(.+)\.mp4$') { throw "segment $s is not named LaneTeach_<id>.mp4" }
-        $gp = Join-Path (Split-Path (Split-Path $s -Parent) -Parent) "Documents/LaneTeach/$($Matches[1])/gps.csv"
+        $gp = Join-Path (Split-Path (Split-Path (Split-Path $s -Parent) -Parent) -Parent) "Documents/LaneTeach/$($Matches[1])/gps.csv"
         if (-not (Test-Path -LiteralPath $gp -PathType Leaf)) { throw "gps file $gp for segment $s does not exist" }
     }
 }
@@ -372,7 +372,7 @@ switch ($Group) {
             $null = $name -match '^LaneTeach_(.+)\.mp4$'; $id = $Matches[1]
             $label = "T_$id"
             if (Test-Path (Join-Path (Join-Path $Out $Group) "$label/DONE")) { Write-Output "SKIP $label"; continue }
-            $gpsSrc = Join-Path (Split-Path (Split-Path $seg -Parent) -Parent) "Documents/LaneTeach/$id/gps.csv"
+            $gpsSrc = Join-Path (Split-Path (Split-Path (Split-Path $seg -Parent) -Parent) -Parent) "Documents/LaneTeach/$id/gps.csv"
             $gpsName = "gps_$id.csv"
             $gpsTmp = Join-Path ([IO.Path]::GetTempPath()) $gpsName
             $rows = @(Import-Csv -LiteralPath $gpsSrc | ForEach-Object { "$($_.video_ms),$($_.speed_mps),$($_.speed_acc_mps)" })
