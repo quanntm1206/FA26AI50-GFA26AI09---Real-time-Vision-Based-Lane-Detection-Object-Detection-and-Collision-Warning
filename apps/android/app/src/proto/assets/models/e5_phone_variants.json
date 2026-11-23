@@ -50,6 +50,19 @@
    "source_file": "D:\\FA26AI71_d4\\out\\E5_m1quan-5060ti_20261101\\D-d\\D-d_544x960_float16.tflite",
    "run": "E5 D-d (yolo11n, BDD RFS + A73 fold A x10, seed 17)",
    "note": "phone parity not yet run on the A73; same architecture as D-b"
+  },
+  "yolo11n_e5_448x800_fp16_dd.tflite": {
+   "input_hw": [
+    448,
+    800
+   ],
+   "precision": "fp16",
+   "sha256": "a7ca506467cac6052bd286d67093a63a5cc9465abb64c5dbbf2d64bde9d5f6de",
+   "bytes": 5357608,
+   "source_file": "E:/week_runs/det448/yolo11n_e5_448x800_fp16_dd.tflite",
+   "ultralytics": "8.4.82",
+   "run": "E5 D-d (yolo11n, BDD RFS + A73 fold A x10, seed 17), same weights as 544x960_fp16_dd, exported at 448x800 (amendment 35)",
+   "note": "amendment 35 candidate; phone parity not yet run"
   }
  }
 }
