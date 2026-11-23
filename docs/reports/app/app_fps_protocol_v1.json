@@ -1528,5 +1528,13 @@
   },
   "reading": "no single geometric / kinematic gate drops invalid onsets without dropping at least one valid onset with a developed threat: camera range, TTC and lateral are too noisy at onset (e.g. valid threat at 28.6 m with TTC 1.2 s while ego 8.2 m/s). 94 % of invalid onsets are oncoming / adjacent vehicles inside the ego-lane polygon on undivided city roads -> the root cause is lane perception (UFLD student polygon) and camera calibration (run.json: y_horizon 0.45 default, fy / cam_h not calibrated), not the warning rule.",
   "next": "owner decision: (1) perception fixes (lane teacher check at invalid onsets, calibration), and/or (2) a trade-off rule accepting a small valid-threat loss, registered with an explicit tolerance before the test segments"
+ },
+ "amendment_46": {
+  "registered": "2026-11-23, owner: 'Sửa nhận diện làn'; before any number",
+  "question": "at the 107 labelled A73 dev onsets (amendment 45), would the CLRNet-R18 teacher's ego lane have excluded the invalid leads while keeping the valid ones, compared with the deployed student (ufldv2s800_a13d2_htp, lanes.csv of the phone run)?",
+  "method": "frame at onset time from the raw LaneTeach mp4; teacher = clrnet-r18.onnx (E:/FA26AI71_Quan/transfer/int01_pack/models/lane_onnx, sha a6f17c53..), input exactly as scripts/lane/a73_pseudo_labels.py (app_crop 0.17, rows from 270/590 of the crop, 800x320, decode adas_baselines.lane.rv3.clrnet_decode); lanes mapped to full-frame px; ego pair and in-ego test = scripts/phone/lead_ext_replay.py ego_lane (y = 0.9 h) + interp_x at the lead box bottom; student = same functions on the phone lanes.csv row (last row <= onset time); lead box = the onset's lead row (ref mirror)",
+  "readout": "2x2 per label class: lead inside ego lane by student vs teacher; key numbers: invalid leads the teacher puts OUTSIDE, valid-threat leads the teacher keeps INSIDE; frames with no teacher ego pair counted separately",
+  "decision": "if the teacher excludes >= 50 % of invalid leads and keeps >= 90 % of valid-threat leads -> lane-model fix is the lever (next amendment: student retrain / distill on VN city frames, held-out = A73 test segments); else the lever is elsewhere (geometry / calibration / detection) — reported, no tuning on these numbers",
+  "note": "the deployed student was distilled on A73 pseudo-labels of the drive_20261004 pool (amendment 12/13), which may include frames of these dev segments: the student is not evaluated on unseen frames here; disclosed"
  }
 }
