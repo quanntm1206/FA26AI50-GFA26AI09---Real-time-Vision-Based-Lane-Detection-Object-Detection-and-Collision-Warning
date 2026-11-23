@@ -1324,6 +1324,24 @@
   "reference": "same pipeline with no --suppress on the same runs (dev and test)",
   "selection_on_dev": "per suppressor, keep the grid point with the lowest false/min among points with R >= 0.70, missed events not above the reference, first-warning delay p90 not above reference + 0.2 s; ties -> the least aggressive value; if no point passes, the suppressor is dropped",
   "confirmation": "each selected point run once on the 16 test seqs; pass = false/min below the test reference with the same three conditions",
-  "note": "dev has 3 short seqs: few events, so dev selection is weak evidence; disclosed"
+  "note": "dev has 3 short seqs: few events, so dev selection is weak evidence; disclosed",
+  "result": {
+   "date": "2026-11-23",
+   "dev": {
+    "ref": "2.471/min P 0.433 R 0.765 miss 1/7",
+    "S2 v10/20/30": "1.235 / 0.412 (R 0.765, miss 1/7, delay same) / 0.000 (R 0)",
+    "S3 a2/3/4": "R 0.412 / 0.118 / 0.029 -> all fail R",
+    "S4 b1.5/2.5": "identical to ref (no braking before onsets on KITTI dev)",
+    "S5 (t,l) 0.2,0.5 / 0.2,1.0 / 0.3,0.5 / 0.3,1.0": "R 0.676 / 0.500 / 0.353 / 0.147 -> all fail R"
+   },
+   "selected_on_dev": "S2 v_min 20 km/h only (S3, S5 fail R >= 0.70; S4 no effect, dropped)",
+   "test_confirmation": "raw phone geo_hold runs /mnt/e/adastest_data/runs/amend25_kitti/A25V2_/B: ref 1.637/min P 0.560 R 0.823 miss 1/9 (reproduces amendment 25 false/min; P differs 0.583 -> 0.560, attempt folders of 0020 included); S2 v20 0.585/min P 0.550 R 0.344 miss 3/9 -> FAIL (R < 0.70, missed up)",
+   "verdict": "no suppressor passes; KITTI KPI not reached by S2-S5. KITTI warning events mostly happen at ego speed < 20 km/h (urban Karlsruhe), so a speed gate removes the true warnings with the false ones.",
+   "deviations": [
+    "test also run on E:/week_runs/bt/gh (ByteTrack re-tracked phone detections, not the dev input type): ref 1.403, S2 v20 0.468 R 0.300 -> same conclusion",
+    "S2 v10 was run once on a 1-run folder (amend25_kitti_r2, 1 seq) by mistake: not a selection input, disclosed"
+   ],
+   "outputs": "E:/week_runs/a41/{dev,test,test_raw19}"
+  }
  }
 }
