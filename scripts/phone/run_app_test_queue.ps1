@@ -48,7 +48,7 @@ param(
 $ErrorActionPreference = "Stop"
 # amendment 4: F16 = F15 + the offline winner combination. It is passed at run time and never guessed: refuse to start without it, and
 # refuse keys / values the app would ignore or reject (a 20-minute phone run must not be wasted on a typo). Keys and values are case-sensitive.
-$F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion", "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp", "lane_virtual", "vl_cal", "range", "ttc", "lead_ext", "fps_cap", "det_schedule", "det_every", "lane_every", "lane_exist_margin", "lane_grow", "lead_hold_recheck", "htp_perf", "gps_csv", "lane_model", "thermal_policy", "lead", "tracker")
+$F16Keys = @("lane_curve", "lane_smooth", "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion", "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp", "lane_virtual", "vl_cal", "range", "ttc", "lead_ext", "fps_cap", "det_schedule", "det_every", "lane_every", "lane_exist_margin", "lane_grow", "lead_hold_recheck", "htp_perf", "gps_csv", "lane_model", "thermal_policy", "lead", "tracker", "det_variant")
 $F16Values = @{ lane_curve = @("off", "on"); lane_smooth = @("v1", "v2", "v3"); lane_source = @("last", "hud")
                 lane_every_max = @("0", "2", "3", "4", "5", "6", "7", "8"); box_smooth = @("off", "on")
                 lane_rowfilter = @("off", "on"); lane_occlusion = @("off", "on"); lead_debounce = @("off", "on", "on27"); ttc_gate = @("off", "on", "on40", "on40e"); cutin = @("off", "on"); lead_ext = @("off", "p1", "p1b")
@@ -56,7 +56,7 @@ $F16Values = @{ lane_curve = @("off", "on"); lane_smooth = @("v1", "v2", "v3"); 
                 range = @("app", "v2m", "fuc"); ttc = @("app", "ls5", "ekf_h")  # amendment 6c: run_config range / ttc (F22)
                 # amendment 9 (frequency sweep): fixed frame cap, detector schedule / interval, lane interval
                 fps_cap = @("0", "5", "8", "10", "12", "15"); det_schedule = @("off", "adaptive", "fixed"); det_every = @("1", "2", "3"); lane_every = @("speed", "3", "5", "8")
-                lane_exist_margin = @("0", "0.5", "1", "2", "3"); lane_grow = @("0.3", "1"); lead_hold_recheck = @("off", "on"); gps_csv = @("clips/gps_clip20.csv"); lane_model = @("ufldv2s800_htp", "ufldv2s800_a12d1_htp", "ufldv2s800_a13d2_htp"); htp_perf = @("burst", "sustained_high_performance", "high_performance", "balanced"); thermal_policy = @("app_v9", "app_v10"); lead = @("app", "geo", "geo_hold"); tracker = @("simple", "bt", "bt_k") }
+                lane_exist_margin = @("0", "0.5", "1", "2", "3"); lane_grow = @("0.3", "1"); lead_hold_recheck = @("off", "on"); gps_csv = @("clips/gps_clip20.csv"); lane_model = @("ufldv2s800_htp", "ufldv2s800_a12d1_htp", "ufldv2s800_a13d2_htp"); htp_perf = @("burst", "sustained_high_performance", "high_performance", "balanced"); thermal_policy = @("app_v9", "app_v10"); lead = @("app", "geo", "geo_hold"); tracker = @("simple", "bt", "bt_k"); det_variant = @("544x960_fp16_dd", "448x800_fp16_dd") }  # amendment 35: detector input size
 # amendment 6 (CAL): vl_cal is the calibration json of the setup screen (or the path of a file holding it). It is checked here as the app checks it
 # (VirtualLaneCalibration.Result.fromJson: the six numbers, vp_y above the bottom row, x_left < x_right; "created" optional) and returned as compact
 # single-line json, because the value travels through adb to the phone's shell (see Run-One).
