@@ -1575,7 +1575,15 @@
    "hypothesis": "single-frame lateral is too noisy (amendment 47); a 1.0 s temporal median of the calibrated lateral X of the lead track removes noise, and a cut-in (valid threat outside the corridor) shows a lateral velocity toward the ego path (Mobileye-style multi-frame cut-in measurement, US patents 10209712 family / CIPV via lane analysis)",
    "features": "per onset, lead track rows in [t-1.0, t] s of the ref mirror tracks.csv; X_k calibrated as amendment 47 (per-segment H, v0, cx); Xmed = median X_k; v_lat = least-squares slope of X_k vs time (m/s); approaching = Xmed * v_lat < 0",
    "rule": "drop if |Xmed| > hw AND NOT (approaching AND |v_lat| >= vmin); grid hw in {1.5, 2.0, 2.5} m x vmin in {0.3, 0.6} m/s; < 3 rows in the window -> keep",
-   "pick": "among passing points the one dropping most invalid; tie -> larger hw"
+   "pick": "among passing points the one dropping most invalid; tie -> larger hw",
+   "result": "NOT PASS: hw1.5 v0.3/0.6: invalid 23/27, valid-threat 12/13; hw2.0: 23/27 vs 9/10; hw2.5: 21/25 vs 2/2 (valid-no-threat 1-2). Feature medians: Xmed invalid -2.28 m vs valid-threat +0.44 m; range slope over 1 s invalid -15.5 m/s vs valid-threat -3.6 m/s"
+  },
+  "48b": {
+   "registered": "2026-11-23, after 48a, before any 48b number",
+   "hypothesis": "oncoming / beyond-median vehicles (66 % of invalid) close faster than the ego speed; a same-direction lead cannot. Single-frame TTC closing is too noisy (amendment 45), a 1.0 s least-squares range slope of the lead track is smoother (48a feature medians)",
+   "features": "closing_1s = -(least-squares slope of range_m over the lead track rows in [t-1.0, t] s), >= 3 rows; ego speed v = segment GPS speed at t (ego csv)",
+   "rule": "drop if closing_1s > v + m; grid m in {3, 6, 9} m/s; < 3 rows -> keep",
+   "pick": "among passing points the one dropping most invalid; tie -> larger m"
   }
  }
 }
