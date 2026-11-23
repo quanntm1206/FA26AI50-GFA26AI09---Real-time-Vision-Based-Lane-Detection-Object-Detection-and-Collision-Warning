@@ -1744,5 +1744,30 @@
    "verdict": "only rho>=3.0 meets the zero-loss rule on dev and it drops 1 of 62 invalid (1.6 %): no useful gain; the rho>=3.0 point also hits a labelled threat on test_b1. NOT ADOPTED.",
    "R4_decision_basis": "of the 8 valid-threat onsets that front+left gates hit, 3 are classifier appearance errors (fixable by R4 fine-tuning) but 5 are physically oncoming / crossing vehicles the owner labels as threats (narrow road, passing 1 m, crossing, turning): R4 cannot remove these, so the zero-loss gate cannot be met by any oncoming filter under the current labels"
   }
+ },
+ "amendment_53": {
+  "registered": "2026-11-24, owner approved plan (CARLA radar + trade-off); before any number",
+  "purpose": "(1) how much a radar (direct range + radial velocity) reduces false warnings vs the camera-only pipeline; (2) false/h vs miss-rate trade-off curves with exact simulator GT. CARLA results are relative comparisons; no threshold moves to the app from CARLA.",
+  "sim": "CARLA 0.9.16 (E:/Tools/CARLA/0.9.16, -RenderOffScreen), PythonAPI env E:/FA26AI71_Quan/envs/carla_eval_py312, synchronous mode 10 Hz, fixed seeds",
+  "maps_scenarios": {
+   "ONC_PASS": "oncoming vehicle in its own lane, lateral gap 1.5-3 m, Town01/02 (undivided two-way)",
+   "ONC_NARROW": "Town07 narrow road, lateral gap 0.6-1.2 m",
+   "CCFhos": "oncoming vehicle drifts into the ego lane",
+   "CCFtap": "oncoming vehicle turns left across the ego path at a junction",
+   "VN_MIX": "Traffic Manager dense traffic with many two-wheelers, vehicle_lane_offset, random lane changes, partial red-light running, 10-20 min drives on Town01/Town10HD, ~60 min total",
+   "legacy": "FOLLOW/CUTIN/ADJPASS/CCR Town04 captures kept for comparison",
+   "sweep": "ego speed x lateral gap x vehicle type (car/truck/motorcycle) x weather (ClearNoon, CloudySunset), ~120 episodes x 15-25 s"
+  },
+  "sensors": "RGB 1280x720 fx 640 at 1.5 m (as legacy captures) + sensor.other.radar next to the camera, horizontal_fov ~35 deg, range ~100 m, other attributes CARLA defaults (all recorded); velocity sign measured by a toward / away test before use; collision sensor; all actor states per tick",
+  "gt": "a vehicle is a threat at t if, extrapolating current velocities, its footprint overlaps the ego footprint within 3.0 s; a warning onset is correct if a threat exists at onset, false otherwise; a threat episode is missed if no warning before TTC < 1.5 s",
+  "configs": {
+   "camera": "pc_ttc_kitti.py video mode (D-d, CARLA intrinsics) + warn_rules_replay.py (app rules; S6/S9/S10/S11 sweeps)",
+   "camera_radar": "radar range and radial velocity (points within the lead box azimuth span) replace the camera range / closing in TTC and in the oncoming gate (oncoming = closing > v_ego + margin)",
+   "oracle": "GT state (upper bound; must give 0 false / 0 missed as a sanity check)"
+  },
+  "metrics": "false onsets/h (Poisson CI), threat miss rate (Clopper-Pearson CI), warning lead time; per scenario and vehicle type; trade-off curves by sweeping each gate threshold; operating points at miss <= 1 / 2 / 5 %",
+  "good_result_gate": "camera+radar reduces false/h by >= 50 % vs camera-only on the oncoming scenarios + VN_MIX with threat miss rate <= 1 % (report the CI upper bound) (owner)",
+  "if_good": "steps 7-9: radar-vs-camera ablation (range only / closing only / oncoming flag only) -> improve the camera on the deciding quantity (metric depth model, ground-plane depth, Kalman / flow closing) -> a camera candidate goes to A73 only if it recovers >= 50 % of the radar gain in CARLA with miss <= 1 %, then the usual A73 protocol (dev selection, fresh dev, untouched test once, hand labels, zero valid-threat loss). No real radar hardware (owner).",
+  "if_not": "record 'limit of the problem, not only of the camera' and stop the improvement line"
  }
 }
