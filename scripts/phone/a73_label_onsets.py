@@ -83,7 +83,8 @@ def ego_stats(ego: pd.DataFrame | None, t: float) -> tuple[float, float, int | s
     return spd, mn, int(mn <= BRAKE_MS2)
 
 
-def _box_px(row, w: int, h: int):
+def _box_px(row, w: int, h: int, scale: float = 1.0):
+    """tracks.csv boxes are in source-video pixels (or fractions if all <= 1.5); `scale` maps source px -> frame px."""
     try:
         x1, y1, x2, y2 = (float(row[k]) for k in ("x1", "y1", "x2", "y2"))
     except (KeyError, TypeError, ValueError):
@@ -92,11 +93,14 @@ def _box_px(row, w: int, h: int):
         return None
     if max(abs(x1), abs(y1), abs(x2), abs(y2)) <= 1.5:
         x1, x2, y1, y2 = x1 * w, x2 * w, y1 * h, y2 * h
+    else:
+        x1, y1, x2, y2 = x1 * scale, y1 * scale, x2 * scale, y2 * scale
     return int(round(x1)), int(round(y1)), int(round(x2)), int(round(y2))
 
 
-def draw_overlay(frame: np.ndarray, row, t_s: float, speed_kmh: float) -> np.ndarray:
-    """Lead box (row may be None), text line and red border when level >= 1. Returns the frame (in place)."""
+def draw_overlay(frame: np.ndarray, row, t_s: float, speed_kmh: float, scale: float = 1.0) -> np.ndarray:
+    """Lead box (row may be None), text line and red border when level >= 1. Returns the frame (in place).
+    scale = frame width / source video width (boxes are logged in source pixels)."""
     h, w = frame.shape[:2]
     lvl = 0
     ttc_txt = "-"
@@ -104,9 +108,14 @@ def draw_overlay(frame: np.ndarray, row, t_s: float, speed_kmh: float) -> np.nda
         lvl = int(row["level"])
         ttc = pd.to_numeric(row.get("ttc_s"), errors="coerce")
         ttc_txt = f"{float(ttc):.1f}" if np.isfinite(ttc) else "-"
-        box = _box_px(row, w, h)
+        box = _box_px(row, w, h, scale)
         if box is not None:
-            cv2.rectangle(frame, box[:2], box[2:], (0, 255, 0), 2)
+            col = (0, 0, 255) if lvl >= 1 else (0, 255, 0)
+            cv2.rectangle(frame, box[:2], box[2:], col, 3)
+            rng = pd.to_numeric(row.get("range_m"), errors="coerce")
+            tag = f"LEAD {row.get('cls', '')} {float(rng):.0f}m" if np.isfinite(rng) else f"LEAD {row.get('cls', '')}"
+            cv2.putText(frame, tag, (box[0], max(16, box[1] - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 0, 0), 4, cv2.LINE_AA)
+            cv2.putText(frame, tag, (box[0], max(16, box[1] - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, col, 2, cv2.LINE_AA)
     v_txt = f"{speed_kmh:.0f}" if np.isfinite(speed_kmh) else "-"
     cv2.putText(frame, f"t={t_s:.1f} v={v_txt} TTC={ttc_txt} lvl={lvl}", (10, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.8,
                 (0, 0, 0), 4, cv2.LINE_AA)
@@ -174,7 +183,7 @@ def make_clip(video: Path, out: Path, t: float, pre: float, post: float, lead: p
                 if abs(lms[i] - ts * 1000.0) <= 500.0:
                     row = lead.iloc[i]
             spd, _, _ = ego_stats(ego, ts)
-            wr.write(draw_overlay(fr, row, ts, spd))
+            wr.write(draw_overlay(fr, row, ts, spd, ow / W))
             written += 1
         wr.release()
     finally:
