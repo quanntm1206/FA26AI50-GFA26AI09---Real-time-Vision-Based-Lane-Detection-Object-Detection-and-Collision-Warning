@@ -1545,5 +1545,15 @@
    "reading": "the CLRNet teacher is not a clean fix: it finds no ego lane pair on about half of these city frames (0 lanes on 25 % of onsets, e.g. 090054 t=431.5 s crosswalk with no markings), where the deployed student still draws lanes. Distilling the student further from this teacher would not remove the oncoming / adjacent leads. The ego path on undivided Vietnamese city roads cannot come from lane markings alone.",
    "outputs": "E:/week_runs/label_dev4/a46_teacher_student.csv; scripts E:/week_runs/a46_teacher_ego.py, a46_check.py"
   }
+ },
+ "amendment_47": {
+  "registered": "2026-11-23, owner: 'Thử hướng đó' (calibration + IMU predicted-path corridor); before any number",
+  "calibration": "per segment, from the phone run's own lanes.csv (student lanes) and nothing labelled: horizon v0 = median vp_y over rows with vp; cx = median vp_x; camera height H = 3.5 m (assumed lane width, VN urban standard, disclosed) * (v - v0) / W_px at row v = 0.85 of the lane crop for frames with an ego pair whose width is within the 10-90 % band; median over frames",
+  "lateral": "X = (u - cx) * H / (y2 - v0) for the lead box bottom (u, y2); missing if y2 <= v0 + 2",
+  "predicted_path": "yaw rate w = phone gyro component along gravity (axis with the largest |mean accel| over the segment, sign so that w * v matches the GPS bearing rate), 1.0 s centered mean; curvature k = w / max(v, 3 m/s) (v = GPS speed); path offset at the lead range d: y_path = k d^2 / 2 (sign: left positive consistent with X)",
+  "rule": "drop the onset if |X - y_path| > half_width, half_width in {1.5, 1.75, 2.0} m; X missing -> keep",
+  "evaluation": "the 107 owner-labelled dev onsets (amendment 45): invalid dropped / 62, valid-threat dropped / 36, valid-no-threat dropped / 9; also the same without the path term (straight corridor) to measure what the IMU adds",
+  "selection": "pass = drops >= 30 % of invalid AND 0 valid-threat; choose the smallest half_width that passes; if none passes, report and stop (no tuning of the assumed lane width / smoothing on these labels)",
+  "next_if_pass": "same check on the 4th dev segment when labelled, then implementation + A73 test once"
  }
 }
