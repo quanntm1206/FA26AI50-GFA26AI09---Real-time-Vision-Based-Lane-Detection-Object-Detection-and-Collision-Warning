@@ -1422,5 +1422,12 @@
    },
    "reading": "S6 v10 r10 cuts KITTI false onsets 21 % with no recall loss and comma2k19 false onsets 44 % (2 radar-true onsets lost). Blocking every standstill onset (r0) helps comma2k19 more (0.64/h) but was not better than r10 on KITTI dev and was not run on KITTI test (protocol). Not a default change: needs Kotlin port + A73 dev check + owner A/B."
   }
+ },
+ "amendment_42b": {
+  "registered": "2026-11-23, owner: 'chạy S6 trên comma2k19 với geo_hold'; before any number",
+  "change": "new scripts/phone/geo_hold_replay.py: Python mirror of the app lead path with lead=geo_hold (LeadSelector.select with GeoCorridor when there is no ego lane + LeadHold with the ADJACENT release at |lateral| > 1.5 x halfWidth, AdasPipeline.kt:694-700), re-deriving is_lead on PC tracks; spec docs/specs/kiro_a42b_geo_hold_replay.md; Kotlin parity test on synthetic frames",
+  "data": "comma2k19 Chunk_1 PC D-d tracks (amendment 39c, E:/week_runs/c2k/raw) — no lane model on this path, so ego lane = none on every frame: geo_hold here = GeoCorridor + hold on all frames (on the A73 an ego lane exists on ~97 % of frames, amendment 27 P3) — disclosed",
+  "runs": "geo_hold ref (no suppressor) and geo_hold + S6 v10 r10 (selected in amendment 42); also the 3 other S6 points as side readout",
+  "readout": "radar label 4 s (amendment 39d): onsets, false/h with CI, true kept; comparison with the pc_geo lead numbers of 39d / 42"
  }
 }
