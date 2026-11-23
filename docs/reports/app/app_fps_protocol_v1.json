@@ -1768,6 +1768,12 @@
   "metrics": "false onsets/h (Poisson CI), threat miss rate (Clopper-Pearson CI), warning lead time; per scenario and vehicle type; trade-off curves by sweeping each gate threshold; operating points at miss <= 1 / 2 / 5 %",
   "good_result_gate": "camera+radar reduces false/h by >= 50 % vs camera-only on the oncoming scenarios + VN_MIX with threat miss rate <= 1 % (report the CI upper bound) (owner)",
   "if_good": "steps 7-9: radar-vs-camera ablation (range only / closing only / oncoming flag only) -> improve the camera on the deciding quantity (metric depth model, ground-plane depth, Kalman / flow closing) -> a camera candidate goes to A73 only if it recovers >= 50 % of the radar gain in CARLA with miss <= 1 %, then the usual A73 protocol (dev selection, fresh dev, untouched test once, hand labels, zero valid-threat loss). No real radar hardware (owner).",
-  "if_not": "record 'limit of the problem, not only of the camera' and stop the improvement line"
+  "if_not": "record 'limit of the problem, not only of the camera' and stop the improvement line",
+  "step2_radar_check": {
+   "date": "2026-11-24",
+   "server": "CARLA 0.9.16 server_version 0.9.16, Town04, sync 10 Hz",
+   "script": "E:/week_runs/carla/radar_sign_test.py (result radar_sign_test.json)",
+   "result": "target driving TOWARD the parked ego at 8 m/s: radar velocity median -7.99 m/s; AWAY: +7.99 m/s -> negative = approaching; points on the target (azimuth < 5 deg, depth within 4 m of the near face) depth median 25.6 m at centre range 28.0 m (near face ~2.3 m in front of the centre); most raw points in the beam are road / static returns with velocity 0 -> association must gate by box azimuth AND depth"
+  }
  }
 }
