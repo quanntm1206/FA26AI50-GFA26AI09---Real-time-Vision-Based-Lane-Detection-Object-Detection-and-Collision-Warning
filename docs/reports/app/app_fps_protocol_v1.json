@@ -1180,5 +1180,15 @@
   "gates": "the phase-1 gates unchanged: BDD val 7-class mAP50 (pt) >= 0.5726; TFLite fp16 544x960 mAP50 within 0.005 of the pt; raw box jitter (tflite_det_parity.py app path + box_jitter.py, KITTI dev 0004 / 0009 / 0013) <= 0.797; then phone parity IoU p50 >= 0.94 and the amendment-33 grid / confirmation rerun. Also reported: G2 A73 fold-B class accuracy (>= 0.805) because the TC frames are A73",
   "weak_points": "one 160 s lane-change clip (~1600 frames) as the only temporal source; the gate set is KITTI (domain shift from the A73 TC frames); the 16 confirmation clips have been seen in amendments 25 / 31 / 33",
   "if_fail": "stop distillation; detector stays D-d"
+ },
+ "amendment_35": {
+  "registered": "2026-11-23 ~16:00, owner: 'thử giảm tải detector' after amendment 34 (G8) showed the default at 5.26 Hz when hot (app_v9 MODERATE headroom step -> cap 5; amendment 18: compute bound ~8 Hz in MODERATE even at cap 12); before any number",
+  "candidate": "det_variant 448x800_fp16_dd = the SAME D-d weights (best.pt sha bd230d96...) exported by Ultralytics 8.4.82 (e5 export venv, format tflite, half, imgsz [448, 800]) instead of 544x960; 0.69 x the input pixels; one change (no retraining, no other setting). App: no Kotlin change (TfliteYoloDetector reads the input size from the model, BenchExtras.VARIANT_RE accepts it); asset + e5_phone_variants.json entry; run_app_test_queue.ps1 F16 keys gain det_variant",
+  "offline_gate": "BDD val 7-class mAP50 of the 448x800 TFLite (e5.val_hw, hw [448, 800], same method as val_544) >= G1 0.5673 (the phone-detector floor of e5.py); reported with the 544x960 TFLite 0.5788 and the pt at 448x800",
+  "parity": "tflite_det_parity.py 448x800 on KITTI dev runs (PC); phone smoke 60 s: det_ms p50 < the 544x960 p50 of the same session",
+  "abba": "launch_phone_a12_abba.ps1 -Name G9 order A1,B1,B2,A2; A = the interactive default passed explicitly (range v2m, ttc ekf_h, ttc_gate on40, gps_csv clips/gps_clip20.csv, lane_model ufldv2s800_a13d2_htp, lead geo_hold, det_variant 544x960_fp16_dd), B = A + det_variant 448x800_fp16_dd; 20 min each, battery only, thermal 0 and >= 85 % before A1, >= 25 % before every run, queue cool-down as G8",
+  "gate_B_vs_A": "frame Hz B >= A + 0.5 (mean of the pairs); amendment 10 rules: battery max <= 40 C; real >= A; false <= A; lead TTC MAE <= A + 0.10; lead_agree (vs PC) >= A - 0.02; R x P >= A - 0.01; G4 <= A; G3 >= A - 0.02; amendment 12c; reported in addition: every B run >= 10 Hz (owner KPI), share of time per thermal status, det_ms",
+  "weak_points": "a smaller input loses far / small objects (FCW at range); the KITTI phone sets are not rerun before the ABBA; the ABBA thermal regime depends on the room (G7 night vs G8 afternoon)",
+  "next_if_pass": "A/B video for the owner; default change only with approval; then phone KITTI 16 + dev with the new detector (FCW recall at range)"
  }
 }
