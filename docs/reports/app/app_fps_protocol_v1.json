@@ -1428,6 +1428,19 @@
   "change": "new scripts/phone/geo_hold_replay.py: Python mirror of the app lead path with lead=geo_hold (LeadSelector.select with GeoCorridor when there is no ego lane + LeadHold with the ADJACENT release at |lateral| > 1.5 x halfWidth, AdasPipeline.kt:694-700), re-deriving is_lead on PC tracks; spec docs/specs/kiro_a42b_geo_hold_replay.md; Kotlin parity test on synthetic frames",
   "data": "comma2k19 Chunk_1 PC D-d tracks (amendment 39c, E:/week_runs/c2k/raw) — no lane model on this path, so ego lane = none on every frame: geo_hold here = GeoCorridor + hold on all frames (on the A73 an ego lane exists on ~97 % of frames, amendment 27 P3) — disclosed",
   "runs": "geo_hold ref (no suppressor) and geo_hold + S6 v10 r10 (selected in amendment 42); also the 3 other S6 points as side readout",
-  "readout": "radar label 4 s (amendment 39d): onsets, false/h with CI, true kept; comparison with the pc_geo lead numbers of 39d / 42"
+  "readout": "radar label 4 s (amendment 39d): onsets, false/h with CI, true kept; comparison with the pc_geo lead numbers of 39d / 42",
+  "result": {
+   "date": "2026-11-23",
+   "lead_change": "geo_hold_replay vs pc_geo on 753,101 rows: is_lead differs on 621 rows; lead rows 15,595 -> 16,214 (+4 %, held leads)",
+   "radar4s": {
+    "geo_hold ref": "35 onsets, 16 false / 19 true, 5.12/h (CI 2.93-8.32)",
+    "+S6 v10 r10 (selected)": "9 / 15, 2.88/h (CI 1.32-5.47)",
+    "+S6 v10 r0": "2 / 14, 0.64/h (CI 0.08-2.31)",
+    "+S6 v5 r0": "4 / 19, 1.28/h",
+    "+S6 v5 r10": "9 / 19, 2.88/h"
+   },
+   "vs_pc_geo (42)": "false counts identical at every point; true +1 (ref) / -1 (v10r10) / -1 (v10r0) / +1 (v5r0) / +1 (v5r10)",
+   "reading": "with no ego lane geo_hold only adds held leads (+4 % lead rows) and changes neither the false onsets nor the S6 effect; conclusions of amendment 42 hold for the app's lead mode. Kotlin parity: geo_hold branch passes relationOf only (no lateralMOf, ego null), so LeadHold's lateral-jump checks do not run on the app either — mirrored."
+  }
  }
 }
