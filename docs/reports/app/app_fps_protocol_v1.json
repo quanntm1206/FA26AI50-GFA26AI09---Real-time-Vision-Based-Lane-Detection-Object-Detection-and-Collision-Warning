@@ -1190,6 +1190,7 @@
   "gate_B_vs_A": "frame Hz B >= A + 0.5 (mean of the pairs); amendment 10 rules: battery max <= 40 C; real >= A; false <= A; lead TTC MAE <= A + 0.10; lead_agree (vs PC) >= A - 0.02; R x P >= A - 0.01; G4 <= A; G3 >= A - 0.02; amendment 12c; reported in addition: every B run >= 10 Hz (owner KPI), share of time per thermal status, det_ms",
   "weak_points": "a smaller input loses far / small objects (FCW at range); the KITTI phone sets are not rerun before the ABBA; the ABBA thermal regime depends on the room (G7 night vs G8 afternoon)",
   "next_if_pass": "A/B video for the owner; default change only with approval; then phone KITTI 16 + dev with the new detector (FCW recall at range)",
-  "deviation_battery": "2026-11-23 ~15:30, before any G9 run: owner AFK ~5 h ('không cần đợi input'), phone at 67 % and unplugged, nobody can charge it, so the '>= 85 % before A1' start condition of this amendment cannot be met; G9 starts at the level available, thermal 0 and unplugged, with >= 25 % before every run (amendment 12d, the rule G7 used). ABBA order balances the battery drift between arms. No gate changed"
+  "deviation_battery": "2026-11-23 ~15:30, before any G9 run: owner AFK ~5 h ('không cần đợi input'), phone at 67 % and unplugged, nobody can charge it, so the '>= 85 % before A1' start condition of this amendment cannot be met; G9 starts at the level available, thermal 0 and unplugged, with >= 25 % before every run (amendment 12d, the rule G7 used). ABBA order balances the battery drift between arms. No gate changed",
+  "deviation_smoke": "the queue only accepts -DurationP 600 / 1200: the phone smoke is ONE 600 s run of B (448x800) only (load check + det_ms p50); the 544x960 det_ms reference is the G9 A1 run instead of a same-session smoke"
  }
 }
