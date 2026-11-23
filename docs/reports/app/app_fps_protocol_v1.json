@@ -1782,6 +1782,13 @@
    "blueprints": "car vehicle.audi.tt, truck vehicle.carlamotors.carlacola, motorcycle vehicle.kawasaki.ninja",
    "deviation": "Town07 not installed -> ONC_NARROW runs on Town02 (narrowest lanes); gap_m = centre line to the nearest side of the other actor (side-to-side gap is larger, ~+0.9 m in Town01); the threat label comes from the geometric GT anyway",
    "grid": "126 episodes: ONC_PASS 48, ONC_NARROW 24, CCFhos 24, CCFtap 24 (Town10HD), VN_MIX 6 x 10 min"
+  },
+  "step5_deviation_radar_density": {
+   "date": "2026-11-24",
+   "before": "any camera / radar / gate number on the full capture",
+   "finding": "smoke check (Kiro, projected target boxes): a radar cluster (>= 2 points) on only 37/195 = 19 % of target boxes with CARLA default points_per_second 1500",
+   "change": "capture v2 = protocol v2 with radar points_per_second 20000 (sim density artifact, not a property of automotive radar); capture v1 stopped at ~75/126 and superseded; same seeds, camera / actors identical by design",
+   "pipeline": "scripts/carla/radar_fuse.py, score_onc.py, tradeoff_onc.py, run_onc_pipeline.sh (27 tests passed); oracle smoke 0 false / 0 missed"
   }
  }
 }
