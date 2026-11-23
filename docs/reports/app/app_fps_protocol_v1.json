@@ -1664,5 +1664,16 @@
    "reading": "ByteTrack removes real warnings at least as often as false ones on A73 (its confirmation delay / id changes break the EKF history of real leads); the tracker is not the lever for the A73 invalid onsets. Not pursued; S9 stays the only zero-loss candidate.",
    "script": "E:/week_runs/a50.sh, E:/week_runs/onset_compare.py"
   }
+ },
+ "amendment_51": {
+  "registered": "2026-11-24, owner approved plan S10 (viewpoint: front of vehicle = oncoming); before any number",
+  "owner_decisions": "block only when the lead is seen from the FRONT AND lies left of the corridor (Xmed_1s < -hw, calibrated as amendment 47); a front-view vehicle inside the ego corridor is still warned; CLIP download approved",
+  "51a_zero_shot": {
+   "purpose": "descriptive separability check only, no threshold chosen",
+   "data": "lead crops at the onset frame of the 175 labelled onsets (dev 107 + fresh dev 14 + test batch-1 54), box from the ref mirror track row nearest the onset, crop padded 10 %, from the raw LaneTeach mp4",
+   "model": "openai/clip-vit-base-patch32 via transformers (HF hub), prompts 'a photo of the front of a car', 'a photo of the rear of a car', 'a photo of the side of a car' (vehicle word replaced by motorcycle for rider/motorcycle leads)",
+   "readout": "P(front) distribution per label class and error group; fraction of group (a) with front as argmax vs fraction of valid-threat with front as argmax"
+  },
+  "51b_classifier": "only if 51a separates: MobileNetV3-small (timm) rear/front/side from KITTI tracking alpha labels, registered as an addendum before training"
  }
 }
