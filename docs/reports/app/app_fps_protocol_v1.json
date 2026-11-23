@@ -1708,6 +1708,19 @@
    "rule": "S10c: block a new onset when 4-wheel AND P(front) 1 s median >= p AND Xmed_1s < -1.0 AND sep_lines_median >= k; grid p in {0.5, 0.9} x k in {1, 2}",
    "selection": "dev (107) with the amendment 49 rule (0 valid-threat dropped, most invalid); confirm on dev_fresh (14); test_b1 report only; then 9 untouched test segments once",
    "if_fail": "next: fine-tune the viewpoint classifier on owner-labelled A73 crops (domain errors) - separate addendum"
+  },
+  "51c_result": {
+   "date": "2026-11-24",
+   "file": "E:/week_runs/a51/view_cls/s10c_features.csv",
+   "sep_lines": "median sep_lines = 0 for both 4-wheel invalid group a and 4-wheel valid threats: the app's lanes rarely show a line between an oncoming car and the ego path on these roads",
+   "grid": {
+    "dev p0.5 k1 / k2": "invalid 11 / 1 of 62, valid-threat 3 / 1",
+    "dev p0.9 k1 / k2": "8 / 1, valid-threat 2 / 1",
+    "dev_fresh": "0 of 5 at every point",
+    "test_b1 (report only)": "invalid 1/0 of 16, valid-threat 0 at every point (all 5 S10 hits there have sep 0 -> kept, as hypothesised)"
+   },
+   "verdict": "NOT PASS (dev still loses 1-3 valid threats: 100056 t=652 / 661 / 889 have sep >= 1; t=889 is a classifier error on a rear view) and the condition removes most of the S10 gain (invalid dropped 28 -> 11 or 1)",
+   "loop_status": "S2-S10c: no onset gate reaches zero valid-threat loss on the labelled A73 dev with a useful invalid reduction; recorded as the main negative result of the FCW false-warning study"
   }
  }
 }
