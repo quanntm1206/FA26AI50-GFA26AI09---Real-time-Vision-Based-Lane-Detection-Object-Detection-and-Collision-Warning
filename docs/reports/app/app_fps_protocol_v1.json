@@ -1535,6 +1535,15 @@
   "method": "frame at onset time from the raw LaneTeach mp4; teacher = clrnet-r18.onnx (E:/FA26AI71_Quan/transfer/int01_pack/models/lane_onnx, sha a6f17c53..), input exactly as scripts/lane/a73_pseudo_labels.py (app_crop 0.17, rows from 270/590 of the crop, 800x320, decode adas_baselines.lane.rv3.clrnet_decode); lanes mapped to full-frame px; ego pair and in-ego test = scripts/phone/lead_ext_replay.py ego_lane (y = 0.9 h) + interp_x at the lead box bottom; student = same functions on the phone lanes.csv row (last row <= onset time); lead box = the onset's lead row (ref mirror)",
   "readout": "2x2 per label class: lead inside ego lane by student vs teacher; key numbers: invalid leads the teacher puts OUTSIDE, valid-threat leads the teacher keeps INSIDE; frames with no teacher ego pair counted separately",
   "decision": "if the teacher excludes >= 50 % of invalid leads and keeps >= 90 % of valid-threat leads -> lane-model fix is the lever (next amendment: student retrain / distill on VN city frames, held-out = A73 test segments); else the lever is elsewhere (geometry / calibration / detection) — reported, no tuning on these numbers",
-  "note": "the deployed student was distilled on A73 pseudo-labels of the drive_20261004 pool (amendment 12/13), which may include frames of these dev segments: the student is not evaluated on unseen frames here; disclosed"
+  "note": "the deployed student was distilled on A73 pseudo-labels of the drive_20261004 pool (amendment 12/13), which may include frames of these dev segments: the student is not evaluated on unseen frames here; disclosed",
+  "result": {
+   "date": "2026-11-23",
+   "invalid_62": "teacher puts the lead OUTSIDE its ego lane 24 (39 %), no teacher ego pair 33 (53 %), inside 5; student: inside 43, outside 12 (lead still chosen via hold / corridor), no pair 7",
+   "valid_threat_36": "teacher keeps INSIDE 19 (53 %), no pair 15, outside 2; student inside 33",
+   "by_group_teacher": "a (oncoming 41): out 14, no pair 23, in 4; b (adjacent 17): out 9, no pair 7, in 1",
+   "rule": "needs teacher-out >= 50 % of invalid AND teacher-in >= 90 % of valid threats: 39 % / 53 % -> NOT MET",
+   "reading": "the CLRNet teacher is not a clean fix: it finds no ego lane pair on about half of these city frames (0 lanes on 25 % of onsets, e.g. 090054 t=431.5 s crosswalk with no markings), where the deployed student still draws lanes. Distilling the student further from this teacher would not remove the oncoming / adjacent leads. The ego path on undivided Vietnamese city roads cannot come from lane markings alone.",
+   "outputs": "E:/week_runs/label_dev4/a46_teacher_student.csv; scripts E:/week_runs/a46_teacher_ego.py, a46_check.py"
+  }
  }
 }
