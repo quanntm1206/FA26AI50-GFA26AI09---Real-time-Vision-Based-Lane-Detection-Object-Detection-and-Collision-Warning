@@ -1590,7 +1590,14 @@
    "registered": "2026-11-23, after 48b, before any 48c number",
    "hypothesis": "in right-hand traffic (Vietnam) the oncoming flow is on the LEFT: a lead that closes faster than the ego speed AND sits left of the ego corridor is oncoming traffic; a fast-closing lead inside the corridor can be a real threat and must be kept",
    "rule": "drop if closing_1s > v + m AND Xmed < -hw (48a/48b features); grid m in {3, 6, 9} m/s x hw in {1.0, 1.5, 2.0} m",
-   "pick": "among passing points the one dropping most invalid; tie -> larger m, then larger hw"
+   "pick": "among passing points the one dropping most invalid; tie -> larger m, then larger hw",
+   "result": "NOT PASS: m3 hw1.0/1.5/2.0 invalid 28/25/25, valid-threat 2/1/1; m6 22/19/19 vs 1/1/1; m9 12/11/11 vs 0/0/0. The one valid threat lost at m6 hw1.5 = 100056_0652029 (42 m, Xmed -9.9 m, closing 14.3 m/s, ego 5.4 m/s); not relabelled, not tuned around"
+  },
+  "48d": {
+   "registered": "2026-11-23, after 48c, before any 48d number (last iteration of the loop)",
+   "hypothesis": "oncoming evidence should hold over a longer history: require the fast-closing condition on BOTH the 1.0 s and the 2.0 s range-slope windows (sustained, less noise) together with the left-of-corridor condition",
+   "rule": "drop if closing_1s > v + m AND closing_2s > v + m AND Xmed_1s < -hw; grid m in {3, 6} m/s x hw in {1.0, 1.5}; closing_2s from rows in [t-2.0, t] s, >= 5 rows else keep",
+   "pick": "most invalid dropped among passing points; tie -> larger m, larger hw"
   }
  }
 }
