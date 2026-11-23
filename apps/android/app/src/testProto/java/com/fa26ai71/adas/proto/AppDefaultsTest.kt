@@ -54,6 +54,22 @@ class AppDefaultsTest {
         assertEquals("app", RunConfig.fromExtras(emptyMap()).lead)
     }
 
+    /** amendment 49: onset_gate is off by default, in the headless extras and in the interactive config; the run.json of an off run is unchanged. */
+    @Test
+    fun onsetGateIsOffByDefault() {
+        assertEquals("off", RunConfig().onsetGate)
+        assertEquals("off", RunConfig.fromExtras(emptyMap()).onsetGate)
+        assertEquals("off", RunConfig.fromExtras(mapOf("onset_gate" to " ")).onsetGate)
+        assertEquals("off", AppDefaults.interactiveRunConfig().onsetGate)
+        assertEquals(RunConfig(range = "v2m", ttc = "ekf_h", lead = "geo_hold"), AppDefaults.interactiveRunConfig())
+        assertEquals(false, RunConfig().toJson().has("onset_gate"))
+        assertEquals("s9", RunConfig.fromExtras(mapOf("onset_gate" to "s9")).onsetGate)
+        assertEquals("s9", RunConfig(onsetGate = "s9").toJson().getString("onset_gate"))
+        assertTrue("onset_gate" in ProtoActivity.RUN_CONFIG_KEYS)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun unknownOnsetGateRejected() { RunConfig.fromExtras(mapOf("onset_gate" to "s8")) }
     @Test
     fun laneModelIsRegisteredVariant() {
         assertTrue(AppDefaults.LANE_MODEL in LaneVariants.ALL.keys)

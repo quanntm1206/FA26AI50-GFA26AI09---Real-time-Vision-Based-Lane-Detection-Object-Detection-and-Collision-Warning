@@ -20,15 +20,18 @@ data class RunConfig(
     val bumperM: Double? = null,
     /** lead selection without an ego lane: app = frame-fraction corridor | geo = GeoCorridor | geo_hold = geo + LeadHold release off-corridor. */
     val lead: String = "app",
+    /** amendment 49: onset gate on the lead warning: off (default) | s9 = S9Gate (oncoming-left onset block) with the online camera calibration. */
+    val onsetGate: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("range", range).put("ttc", ttc)
         .put("fy", fy ?: JSONObject.NULL).put("cx", cx ?: JSONObject.NULL).put("cy", cy ?: JSONObject.NULL)
-        .put("cam_h", camH ?: JSONObject.NULL).put("bumper_m", bumperM ?: JSONObject.NULL).put("lead", lead)
+        .put("cam_h", camH ?: JSONObject.NULL).put("bumper_m", bumperM ?: JSONObject.NULL).put("lead", lead).also { if (onsetGate != "off") it.put("onset_gate", onsetGate) }
 
     companion object {
         val RANGES = setOf("app", "v2m", "fuc", "d5")
         val TTCS = setOf("app", "ls5", "ekf_h")
         val LEADS = setOf("app", "geo", "geo_hold")
+        val ONSET_GATES = setOf("off", "s9")
 
         fun fromExtras(extras: Map<String, String?>): RunConfig {
             fun str(k: String) = extras[k]?.trim()?.ifEmpty { null }
@@ -39,7 +42,9 @@ data class RunConfig(
             require(ttc in TTCS) { "ttc $ttc" }
             val lead = str("lead") ?: "app"
             require(lead in LEADS) { "lead $lead" }
-            val c = RunConfig(range, ttc, num("fy"), num("cx"), num("cy"), num("cam_h"), num("bumper_m"), lead)
+            val onsetGate = str("onset_gate") ?: "off"
+            require(onsetGate in ONSET_GATES) { "onset_gate $onsetGate" }
+            val c = RunConfig(range, ttc, num("fy"), num("cx"), num("cy"), num("cam_h"), num("bumper_m"), lead, onsetGate)
             // an explicit fy without cy would mix replay intrinsics with the app's frame-centre horizon
             require(!(range == "fuc" && c.fy != null && c.cy == null)) { "range fuc with fy needs cy" }
             return c

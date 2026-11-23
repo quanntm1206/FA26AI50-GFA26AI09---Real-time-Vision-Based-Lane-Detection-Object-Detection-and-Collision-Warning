@@ -199,7 +199,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
          *  the configuration chosen by phone_fps_protocol_v1 (passes G1 and phone/PC parity). "544x960_fp16_dd" = run D-d. */
         const val PROTO_DET_VARIANT = "544x960_fp16"
         /** Intent extras read into [RunConfig] (string extras: `--es range fuc --es fy 721.5377`). */
-        val RUN_CONFIG_KEYS = listOf("range", "ttc", "fy", "cx", "cy", "cam_h", "bumper_m", "lead")
+        val RUN_CONFIG_KEYS = listOf("range", "ttc", "fy", "cx", "cy", "cam_h", "bumper_m", "lead", "onset_gate")
     }
     /** Interactive runs: range / TTC choice from the settings dialog; headless runs use HeadlessStream.runConfig. */
     private var interactiveRunConfig = RunConfig()
@@ -745,7 +745,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 laneEventsOn = laneEvToggle.isChecked
                 interactiveRunConfig = runCatching {
                     RunConfig.fromExtras(mapOf("range" to rangeEt.text.toString(), "ttc" to ttcEt.text.toString(),
-                        "lead" to interactiveRunConfig.lead))
+                        "lead" to interactiveRunConfig.lead, "onset_gate" to interactiveRunConfig.onsetGate))
                 }.getOrElse { Toast.makeText(this, "range/ttc: ${it.message}", Toast.LENGTH_LONG).show(); interactiveRunConfig }
                 applyDepthTtc()
                 val prevPrec = detectorPrecision
@@ -1436,17 +1436,18 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 val stageTtc = runConfig.ttc != "app"
                 lg.trackRows(out.tracks.mapIndexed { i, tr ->
                     TracksCsv.row(tNs, frameId.get(), videoMs, tr, out.depth.getOrNull(i), out.ttcS, tr.id == out.lead?.id, stageTtc,
-                        stageGated = fpsConfig.ttcGateOn40)
+                        stageGated = fpsConfig.ttcGateOn40, onsetBlocked = out.leadOnsetBlocked)
                 })
             }
             // amendment 5 (EV): warning onset / end of the lead, the level of the lead's tracks.csv row
             run {
                 val leadId = out.lead?.id
                 val leadIdx = if (leadId == null) -1 else out.tracks.indexOfFirst { it.id == leadId }
-                val level = WarningEvents.leadLevel(
+                val level = if (out.leadOnsetBlocked) 0 else WarningEvents.leadLevel(
                     leadIdx >= 0, runConfig.ttc != "app", out.depth.getOrNull(leadIdx)?.level, out.ttcS,
                     stageGated = fpsConfig.ttcGateOn40,
                 )
+                out.s9Block?.let { b -> WarningEvents.s9BlockRow(tNs, b).let { runLogger?.event(it.tNs, it.kind, it.detail) } }
                 warningEvents.update(tNs, level, leadId, out.ttcS, out.lead?.rangeM)?.let { runLogger?.event(it.tNs, it.kind, it.detail) }
             }
             // amendment 5 (CI): one events.csv row (kind "cutin") per cut-in warning that started on this frame
@@ -1827,6 +1828,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }
         pipe.setVirtualCalibration(activeCalibration())
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
+        pipe.setOnsetGate(rc.onsetGate)
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })
             .also { depthParams = it }

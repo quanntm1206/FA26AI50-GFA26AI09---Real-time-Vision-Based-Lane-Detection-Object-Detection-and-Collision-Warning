@@ -59,6 +59,9 @@ data class PipelineOutput(
      * only: [lanes], [hudLanes], [decisionLanes] and everything derived from them are the unsmoothed ones.
      */
     val hudSmoothLanes: List<List<Pair<Float, Float>>> = emptyList(),
+    /** amendment 49 (onset_gate=s9): the lead's warning onset of this frame was blocked by [S9Gate]: its level is 0 (tracks.csv, events.csv). */
+    val leadOnsetBlocked: Boolean = false,
+    val s9Block: S9Block? = null,
     /**
      * Vanishing point of the lane VP estimator (amendment 6, VP) when this output was made, bitmap pixels; null while no lane result went
      * through the estimator (no UFLDv2s lane result yet). lanes.csv logs it as vp_x / vp_y. It is the estimate (median or fallback), also
@@ -322,6 +325,21 @@ class AdasPipeline(
 
     /** RunConfig lead: geo / geo_hold use GeoCorridor (cx, cy default to frame centre / y_horizon) when there is no ego lane. */
     fun setLeadGeo(mode: String, cx: Double?, cy: Double?, camH: Double) { leadMode = mode; leadCx = cx; leadCy = cy; leadCamH = camH }
+
+    /**
+     * amendment 49 RunConfig onset_gate: off (default, nothing below runs) | s9 = [S9Gate] on every track + [OnlineCalib] on the lane results;
+     * a lead onset blocked by the gate keeps level 0 for that frame ([PipelineOutput.leadOnsetBlocked]).
+     */
+    @Volatile private var onsetGateS9 = false
+    private val s9Gate = S9Gate()
+    private val onlineCalib = OnlineCalib()
+    private val s9PrevLead = HashMap<Int, Int>()
+    fun setOnsetGate(mode: String) {
+        require(mode in RunConfig.ONSET_GATES) { "onset_gate $mode" }
+        onsetGateS9 = mode == "s9"
+        resetOnsetGate()
+    }
+    private fun resetOnsetGate() { s9Gate.reset(); onlineCalib.reset(); s9PrevLead.clear() }
 
     /** RunConfig range v2m/fuc and/or ttc ls5/ekf_h; null = app estimators only (RangeSizePrior, TtcEstimator). */
     fun setDepthTtc(stage: DepthTtcStage?) { depthStage = stage; stage?.reset() }
@@ -804,6 +822,29 @@ class AdasPipeline(
             val h = rangeHist.toList()
             if (gateOn && !TtcGate.gate(h, tNs, gateMode)) null else TtcGate.limitClosing(h, TtcEstimator.ttc(h, tNs), gateMode, gateEgoMps)
         }
+        // amendment 49 (onset_gate=s9): every track feeds the gate; the lead's new warning onset may be blocked (level 0 for this frame)
+        var leadOnsetBlocked = false
+        var s9Block: S9Block? = null
+        if (onsetGateS9) {
+            val fcx = onlineCalib.cx ?: leadCx ?: (bitmap.width / 2.0)
+            val fv0 = onlineCalib.v0 ?: leadCy ?: (yHorizonFrac * bitmap.height).toDouble()
+            val fh = onlineCalib.camH ?: leadCamH
+            for (tr in tracks) {
+                val dy = tr.box.bottomY - fv0
+                val xm = if (dy > 2.0) (tr.box.bottomCenterX - fcx) * fh / dy else null
+                s9Gate.observe(tr.id, tS, tr.rangeM, xm)
+            }
+            val leadId = lead?.id
+            val leadIdx = if (leadId == null) -1 else tracks.indexOfFirst { it.id == leadId }
+            if (leadId != null && leadIdx >= 0) {
+                val raw = WarningEvents.leadLevel(true, stageTtc, depth.getOrNull(leadIdx)?.level, ttc, stageGated = TtcGate.isOn40(gateMode))
+                if (raw >= 1 && (s9PrevLead[leadId] ?: 0) == 0 && s9Gate.blockOnset(leadId, tS, speed)) {
+                    leadOnsetBlocked = true
+                    s9Block = s9Gate.lastBlock
+                }
+                s9PrevLead[leadId] = if (leadOnsetBlocked) 0 else raw
+            }
+        }
         if (runDet) {
             carry.remember(tracks, depth)
             lastDetFrame = frameIndex
@@ -879,6 +920,8 @@ class AdasPipeline(
             virtualLane = virtualLane,
             virtualAlpha = virtualAlpha,
             egoPlausible = if (laneVirtualOn) egoOk else null,
+            leadOnsetBlocked = leadOnsetBlocked,
+            s9Block = s9Block,
         )
     }
 
@@ -1054,6 +1097,11 @@ class AdasPipeline(
             PerfStages.record("lane_decode", it.lastDecodeMs)
         }
         lastLanes = lanes
+        if (onsetGateS9) {
+            // amendment 49: lane result (as lanes.csv logs it) + the VP estimate of this frame feed the online camera calibration
+            val vp = vpEstimator?.vp()
+            onlineCalib.observe(lanes, vp?.x, vp?.y, bitmap.width, bitmap.height, cropTopFraction)
+        }
         laneProduceCount++
         if (laneProduceCount <= 3L) {
             Log.i(
@@ -1129,6 +1177,7 @@ class AdasPipeline(
         lastLanes = emptyList()
         latestDetBoxes = emptyList()
         vpEstimator = null
+        resetOnsetGate()
         lastLeadBox = null
         lastEgoPlausible = null
         virtualFallback.reset()
