@@ -1688,6 +1688,18 @@
    "front_and_left (p_front>=p, Xmed<-1.0), all classes": "dev p0.5: 27/62 invalid, 1 valid-threat; test_b1 p0.5: 2/16 invalid, 5 valid-threat (4 of 5 are rider / pedestrian)",
    "4_wheel_only": "dev p0.5/0.6/0.7: invalid 24/15/11 of 62, valid-threat 1/1/1; dev_fresh: 2/2/1 of 5, 0; test_b1: 1/1/0 of 16, valid-threat 1/0/0",
    "reading": "the viewpoint signal separates oncoming CARS (group a) strongly; two-wheelers and pedestrians must be excluded (risk listed in the plan); zero-shot CLIP is too noisy to use directly -> 51b"
+  },
+  "51b_result": {
+   "date": "2026-11-24",
+   "classifier": "KITTI val (seqs 0004/0009/0013/0018, 2056 crops) accuracy 0.889; front recall 684/787, rear 1021/1095, side 123/174 (E:/week_runs/a51/view_cls)",
+   "a73_separation": "4-wheel invalid group a: median P(front) 0.98; 4-wheel valid-threat: 0.03",
+   "s10_grid (4-wheel, P(front) 1 s median >= p, Xmed < -1.0)": {
+    "dev p0.5/0.7/0.9": "invalid 28/27/23 of 62 (group a 22/21/18), valid-threat 3/3/2",
+    "dev_fresh": "invalid 4 of 5, valid-threat 0 at every p",
+    "test_b1 (report only)": "invalid 1 of 16, valid-threat 5/5/4"
+   },
+   "verdict": "NOT PASS: no grid point drops 0 valid-threat on dev -> not selected, test segments not used",
+   "failure_analysis": "8 valid-threat hits inspected (E:/week_runs/a51_vgrid.py): (1) classifier domain errors on A73 - clear rear / side views scored front (100056 t=889 rear view p 0.89, 082052 t=206 container side p 1.00, t=968 passing car p 0.81); (2) genuine oncoming / crossing cars the owner labels as threats on narrow undivided roads (082052 t=64 oncoming 25 m, t=66 car passing 1 m left, t=559 crossing car, 100056 t=661 car turning across). Viewpoint alone cannot separate (2): an oncoming car is a real threat on a narrow road."
   }
  }
 }
