@@ -1478,6 +1478,13 @@
    "42c_rule": "r0 removes no more invalid onsets than r10 and removes the same valid one -> keep r10 (rule); BUT on A73 dev S6 removes 0 invalid and 1 valid-threat onset: S6 is harmful on this data (n = 1 event) — no default change for S6; recheck on the 2 remaining dev segments",
    "braking_proxy_vs_hand": "0 of 25 onsets followed by IMU braking <= -2 m/s2 (min -1.6); the comma braking proxy would call all 25 false, hand labels give 16 valid / 12 with a threat that developed -> the braking proxy is not usable on this A73 drive (mild decelerations); hand labels stay the primary label",
    "invalid_kinds_noted": "oncoming vehicle behind the median barrier (1 noted); others unnoted"
+  },
+  "relabel_kappa": {
+   "date": "2026-11-24",
+   "sample": "21 onsets (sample20 of the 107 dev onsets), blind, shuffled, E:/week_runs/label_relabel/labels_owner_relabel.csv",
+   "label": "agreement 0.905, Cohen kappa 0.809 (1 invalid->valid, 1 valid->invalid)",
+   "threat_developed": "agreement 0.810, kappa 0.611 (second pass marks 3 more onsets as threat y)",
+   "reading": "valid/invalid labels are reliable (kappa ~0.8); the threat column is moderately reliable (kappa ~0.6) and leans to 'y' on re-label"
   }
  },
  "amendment_44": {
@@ -1632,6 +1639,14 @@
    "ref": "14 onsets, 5 invalid -> 15.0/h (CI 4.9-35.0), 7 valid-threat",
    "S9": "12 onsets; removed 2 (both invalid, 56.7 and 36.9 km/h), 0 valid removed, 0 new onsets -> 3 invalid -> 9.0/h (CI 1.9-26.3), 7 valid-threat kept",
    "verdict": "g1 PASS (0 valid threat lost, >= 1 invalid dropped); next g3 = A73 test once"
+  },
+  "g3_partial": {
+   "date": "2026-11-24",
+   "data": "A73 test segments 082052 + 084053 (0.67 h, one-shot), calib from their own lanes.csv, owner labels E:/week_runs/label_g3_b1/labels_owner_g3_b1.csv (54 onsets)",
+   "ref": "53 onsets, 16 invalid -> 24.0/h (CI 13.7-39.0), 32 valid-threat",
+   "S9": "50 onsets, 15 invalid -> 22.5/h; removed 1 invalid, 1 valid-no-threat and 2 VALID-THREAT onsets (082052 t=68.5 s and 70.0 s, ego 18-20 km/h); the threat is only warned again at 77.5 s (9 s later)",
+   "verdict": "g3 FAIL: S9 loses valid threats on unseen test data -> S9 is NOT adopted; no default change, no ABBA. The remaining test segments still run for the reference per-hour number (thesis), not to re-decide S9.",
+   "reading": "at low ego speed (5 m/s) an in-path threat with a noisy 1 s range slope can exceed ego + 9 m/s; the dev selection (amend 48) over-fitted the left/closing separator"
   }
  },
  "amendment_50": {
