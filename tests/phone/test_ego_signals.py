@@ -93,3 +93,34 @@ def test_a73_few_gps_rows_raises(tmp_path):
     pd.read_csv(seg / "gps.csv").head(5).to_csv(seg / "gps.csv", index=False)
     with pytest.raises(ValueError):
         es.a73_axis(seg)
+
+
+def test_comma_ego_duplicate_timestamp_and_grid(tmp_path):
+    t = np.array([0.0, 0.5, 1.0, 1.0, 1.00001, 1.5, 2.0, 2.5, 3.0])
+    v = np.array([0.0, 1.0, 2.0, 2.0, 2.0, 3.0, 4.0, 5.0, 6.0])
+    df = es.comma_signal(t, v, 3.0)
+    assert list(df.columns) == ["video_ms", "speed_mps", "along_mps2", "along_src"]
+    assert df.video_ms.tolist() == list(range(0, 3001, 100))
+    assert np.isfinite(df[["speed_mps", "along_mps2"]].to_numpy()).all() and (df.along_src == "can").all()
+    assert df.along_mps2.iloc[15] == pytest.approx(2.0, abs=1e-6)
+
+
+def test_comma_cli_index(tmp_path):
+    seg = tmp_path / "seg"
+    (seg / "global_pose").mkdir(parents=True)
+    (seg / "processed_log" / "CAN" / "speed").mkdir(parents=True)
+    ft = 100.0 + np.arange(0, 30) / 20.0
+    with open(seg / "global_pose" / "frame_times", "wb") as f:
+        np.save(f, ft)
+    with open(seg / "processed_log" / "CAN" / "speed" / "t", "wb") as f:
+        np.save(f, np.array([99.9, 100.5, 100.5, 101.0, 101.5, 102.0]))
+    with open(seg / "processed_log" / "CAN" / "speed" / "value", "wb") as f:
+        np.save(f, np.array([1.0, 2.0, 2.0, 3.0, 4.0, 5.0]))
+    idx = tmp_path / "idx.txt"
+    idx.write_text(f"c001 {seg}\n", encoding="utf-8")
+    out = tmp_path / "out"
+    assert es.main(["comma", "--index", str(idx), "--out", str(out)]) == 0
+    df = pd.read_csv(out / "comma_c001.csv")
+    assert df.video_ms.iloc[0] == 0 and np.isfinite(df.along_mps2).all()
+    assert es.main(["comma", "--seg", str(seg), "--name", "c002", "--out", str(out)]) == 0
+    assert (out / "comma_c002.csv").is_file()

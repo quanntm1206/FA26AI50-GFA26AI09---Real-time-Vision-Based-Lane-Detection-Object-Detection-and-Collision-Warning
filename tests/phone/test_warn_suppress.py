@@ -180,3 +180,53 @@ def test_cli_suffix_default_identical_and_missing_ego(tmp_path):
     pd.DataFrame({"video_ms": range(0, 3000, 100), "speed_mps": 1.0, "along_mps2": 0.0}).to_csv(ego / "kitti_0005.csv", index=False)
     assert wr.main(["--runs", str(runs), "--out", str(o3), "--ego-dir", str(ego), "--suppress", "S2:v_min_kmh=20"]) == 0
     assert pd.read_csv(o3 / "base_r0_S2v20" / "tracks.csv").query("is_lead == 1").level.max() == 0
+
+def _two_onsets(gap_ms):
+    return pd.concat([track(tid=1), track(tid=2).assign(video_ms=lambda d: d.video_ms + gap_ms)], ignore_index=True)
+
+
+def _onset_ms(tr, lv, tid):
+    m = (tr.track_id.to_numpy() == tid) & (lv >= 1)
+    return float(tr.video_ms.to_numpy()[m].min()) if m.any() else None
+
+
+def test_s6_r0_blocks_new_onset_at_standstill():
+    tr = track()
+    lv0, _ = wr.mirror(tr, P)
+    sup = {"S6": {"v_stop_kmh": 5.0, "rep_s": 0.0}}
+    assert wr.mirror(tr.assign(ego_speed_mps=2 / 3.6), P, suppress=sup)[0].max() == 0
+    np.testing.assert_array_equal(wr.mirror(tr.assign(ego_speed_mps=30 / 3.6), P, suppress=sup)[0], lv0)
+    np.testing.assert_array_equal(wr.mirror(tr.assign(ego_speed_mps=np.nan), P, suppress=sup)[0], lv0)
+
+
+def test_s6_r0_ongoing_warning_kept():
+    tr = track()
+    lv0, _ = wr.mirror(tr, P)
+    first = int(np.argmax(lv0 >= 1))
+    speed = np.where(np.arange(len(tr)) <= first, 30 / 3.6, 2 / 3.6)     # fast at the onset, standstill afterwards
+    lv = wr.mirror(tr.assign(ego_speed_mps=speed), P, suppress={"S6": {"v_stop_kmh": 5.0, "rep_s": 0.0}})[0]
+    np.testing.assert_array_equal(lv, lv0)
+
+
+def test_s6_rep_scene_memory():
+    sup = {"S6": {"v_stop_kmh": 5.0, "rep_s": 10.0}}
+    for gap, second in ((3000, False), (12000, True)):
+        tr = _two_onsets(gap).assign(ego_speed_mps=0.0)
+        lv0, _ = wr.mirror(tr, P)
+        assert _onset_ms(tr, lv0, 1) is not None and _onset_ms(tr, lv0, 2) is not None
+        lv = wr.mirror(tr, P, suppress=sup)[0]
+        assert _onset_ms(tr, lv, 1) == _onset_ms(tr, lv0, 1)            # the first onset is allowed
+        assert (_onset_ms(tr, lv, 2) is not None) == second
+
+
+def test_s6_parse_suffix():
+    sup = wr.parse_suppress("S6:v_stop_kmh=5,rep_s=10")
+    assert sup == {"S6": {"v_stop_kmh": 5.0, "rep_s": 10.0}} and wr.suppress_suffix(sup) == "_S6v5r10"
+
+
+def test_ego_mapping_comma(tmp_path):
+    e = tmp_path / "e"
+    r = _make_run(tmp_path / "runs", "pcD1ekfh_c051", "other.mp4", track())
+    assert wr.ego_csv_path(e, r) == e / "comma_c051.csv"
+    r2 = _make_run(tmp_path / "runs", "zzz", "c007.mp4", track())
+    assert wr.ego_csv_path(e, r2) == e / "comma_c007.csv"

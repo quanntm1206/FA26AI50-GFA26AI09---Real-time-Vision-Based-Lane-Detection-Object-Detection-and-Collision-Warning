@@ -204,8 +204,9 @@ def gate_lead(level: int, ttc: float | None, range_m: float | None) -> tuple[int
     return (0, None) if g is None else (level, g)
 
 
-SUPPRESSORS = {"S2": ("v_min_kmh",), "S3": ("a_thr", "d0"), "S4": ("a_brake",), "S5": ("tau", "t_loom")}
-EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2"}
+SUPPRESSORS = {"S2": ("v_min_kmh",), "S3": ("a_thr", "d0"), "S4": ("a_brake",), "S5": ("tau", "t_loom"),
+              "S6": ("v_stop_kmh", "rep_s")}
+EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2", "S6": "ego_speed_mps"}
 EGO_TOL_MS = 150.0
 _LOOM_EPS = 1e-9
 
@@ -290,6 +291,7 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
             if col not in tr:
                 raise ValueError(f"suppressor {s} needs ego column {col!r} in tracks")
             ego[s] = pd.to_numeric(tr[col], errors="coerce").to_numpy(float)
+    last_onset = -math.inf              # S6: time (s) of the last lead onset of any track, after suppression
     prev_lead: dict[int, int] = {}      # S4: final level of the previous lead row per track
     hist: dict[int, list] = {}          # S5: (t, rate, z) per track
     groups = tr.assign(_vm=video).groupby("_vm", sort=True).indices
@@ -320,6 +322,14 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                         lv = 0
                     if lv >= 1 and "S5" in sup and not _loom_ok(hist[k], float(vm) / 1000.0, sup["S5"]["tau"], sup["S5"]["t_loom"]):
                         lv = 0
+                    if lv >= 1 and onset_free:
+                        t_now = float(vm) / 1000.0
+                        if "S6" in sup and not math.isnan(ego["S6"][i]) and ego["S6"][i] * 3.6 < sup["S6"]["v_stop_kmh"]:
+                            rep = sup["S6"]["rep_s"]
+                            if rep <= 0 or t_now - last_onset <= rep:
+                                lv = 0
+                        if lv >= 1:
+                            last_onset = t_now
                 if sup:
                     prev_lead[k] = int(lv)
             levels[i] = lv
@@ -397,6 +407,10 @@ def ego_csv_path(ego_dir: Path, run: Path) -> Path:
         m = re.search(r"(?:LaneTeach_|(?<![0-9A-Za-z])T_)([0-9A-Za-z]+)", text)
         if m:
             return ego_dir / f"a73_{m.group(1)}.csv"
+    for text in (run.name, video):     # comma2k19: c<3 digits>
+        m = re.search(r"(?<![0-9A-Za-z])(c\d{3})(?!\d)", text)
+        if m:
+            return ego_dir / f"comma_{m.group(1)}.csv"
     raise ValueError(f"cannot map run {run.name!r} (video {video!r}) to an ego csv")
 
 
@@ -436,7 +450,7 @@ def main(argv=None) -> int:
                     help="amendment 40: folder of ego csvs from ego_signals.py (kitti_<seq>.csv / a73_<id>.csv), needed by S2 and S4")
     ap.add_argument("--suppress", default=None,
                     help='amendment 40: optional onset suppressors on base / U1 lead rows, e.g. "S2:v_min_kmh=20;S3:a_thr=3,d0=2"; '
-                         "S4:a_brake=B; S5:tau=T,t_loom=L. Run folders get a suffix like _S2v20_S3a3d2")
+                         "S4:a_brake=B; S5:tau=T,t_loom=L; S6:v_stop_kmh=V,rep_s=R. Run folders get a suffix like _S2v20_S3a3d2")
     a = ap.parse_args(argv)
     variants = [v.strip() for v in a.variants.split(",") if v.strip()]
     bad = [v for v in variants if v not in VARIANTS]

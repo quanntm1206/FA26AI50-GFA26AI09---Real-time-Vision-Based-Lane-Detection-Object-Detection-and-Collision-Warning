@@ -8,6 +8,10 @@ the along signal falls back to the GPS speed derivative (along_src = "gps"), oth
 
   python scripts/phone/ego_signals.py kitti --oxts-dir DIR --seqs 0000,0001 --out OUTDIR
   python scripts/phone/ego_signals.py a73 --seg DIR [--seg DIR ...] --out OUTDIR
+  python scripts/phone/ego_signals.py comma --seg DIR --name c051 [--seg DIR --name cNNN ...] --out OUTDIR   (or --index FILE)
+
+comma2k19 (amendment 42): speed from processed_log/CAN/speed/{t,value}, t relative to global_pose/frame_times[0]; sorted, samples with
+dt <= 1e-4 s dropped, interpolated on a 0.1 s grid, 0.5 s moving mean, along = gradient, along_src = "can".
 """
 from __future__ import annotations
 
@@ -102,6 +106,37 @@ def a73_ego(seg_dir: Path) -> pd.DataFrame:
     return pd.DataFrame({"video_ms": grid.astype(int), "speed_mps": speed, "along_mps2": along, "along_src": src})
 
 
+COMMA_SMOOTH_S = 0.5
+COMMA_MIN_DT = 1e-4
+
+
+def comma_signal(t: np.ndarray, speed: np.ndarray, t_end: float) -> pd.DataFrame:
+    """CAN speed samples (t seconds relative to the first video frame) -> 10 Hz ego frame from 0 to t_end."""
+    t, speed = np.asarray(t, float).ravel(), np.asarray(speed, float).ravel()
+    ok = np.isfinite(t) & np.isfinite(speed)
+    t, speed = t[ok], speed[ok]
+    order = np.argsort(t, kind="stable")
+    t, speed = t[order], speed[order]
+    keep = np.concatenate([[True], np.diff(t) > COMMA_MIN_DT]) if len(t) else np.zeros(0, bool)
+    t, speed = t[keep], speed[keep]
+    if len(t) < 2:
+        raise ValueError(f"need >= 2 usable CAN speed samples, got {len(t)}")
+    grid_ms = np.arange(0, int(round(t_end * 1000)) + 1, 100)
+    grid = grid_ms / 1000.0
+    sp = _centered_mean(grid, np.interp(grid, t, speed)[:, None], COMMA_SMOOTH_S)[:, 0]
+    along = np.gradient(sp, grid) if len(grid) > 1 else np.zeros(len(grid))
+    return pd.DataFrame({"video_ms": grid_ms, "speed_mps": sp, "along_mps2": along, "along_src": "can"})
+
+
+def comma_ego(seg_dir: Path) -> pd.DataFrame:
+    seg_dir = Path(seg_dir)
+    ft = np.load(seg_dir / "global_pose" / "frame_times", allow_pickle=False).ravel().astype(float)
+    can = seg_dir / "processed_log" / "CAN" / "speed"
+    t = np.load(can / "t", allow_pickle=False).ravel().astype(float) - ft[0]
+    value = np.load(can / "value", allow_pickle=False).ravel().astype(float)
+    return comma_signal(t, value, float(ft[-1] - ft[0]))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -113,9 +148,28 @@ def main(argv: list[str] | None = None) -> int:
     a = sub.add_parser("a73")
     a.add_argument("--seg", type=Path, action="append", required=True)
     a.add_argument("--out", type=Path, required=True)
+    c = sub.add_parser("comma")
+    c.add_argument("--seg", type=Path, action="append", default=[], help="comma2k19 segment dir (repeat, pair with --name)")
+    c.add_argument("--name", action="append", default=[], help="name per --seg, e.g. c051")
+    c.add_argument("--index", type=Path, default=None, help="file with lines '<name> <segdir>', e.g. 'c001 /data/seg'")
+    c.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
+    if args.cmd == "comma":
+        pairs = list(zip(args.name, args.seg))
+        if len(args.name) != len(args.seg):
+            ap.error("--seg and --name must be given the same number of times")
+        if args.index is not None:
+            for ln in args.index.read_text(encoding="utf-8").splitlines():
+                if ln.strip() and not ln.lstrip().startswith("#"):
+                    name, _, seg = ln.strip().partition(" ")
+                    pairs.append((name, Path(seg.strip())))
+        if not pairs:
+            ap.error("comma needs --seg/--name pairs or --index")
     args.out.mkdir(parents=True, exist_ok=True)
-    if args.cmd == "kitti":
+    if args.cmd == "comma":
+        for name, seg in pairs:
+            comma_ego(seg).to_csv(args.out / f"comma_{name}.csv", index=False)
+    elif args.cmd == "kitti":
         for seq in [s.strip() for s in args.seqs.split(",") if s.strip()]:
             kitti_ego(args.oxts_dir / f"{seq}.txt", args.fps).to_csv(args.out / f"kitti_{seq}.csv", index=False)
     else:
