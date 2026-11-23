@@ -1271,5 +1271,39 @@
    "reading": "at 5 Hz false warnings fall (D-d 1.05 -> 0.59, D1 0.94 -> 0.23) because the frame-count hysteresis now needs twice the time; D-d recall falls 0.844 -> 0.745 and first-warning delay rises 0.0 -> 0.2 s median; only 9 of 10 events are scorable at 5 Hz (one event is not counted, so 'missed 0/9' is not a clean 0); TTC coverage halves by construction; PC D-d meets the KITTI KPI at 5 Hz (0.585 <= 1.0, R 0.745 >= 0.70) with little recall margin. Not the phone path (TFLite + SimpleTracker) and not the A73 thermal timing: G8 B runs at ~5.7 Hz lost the 560 s warning on the real clip.",
    "outputs": "E:/week_runs/a36/{R10_Dd,R5_Dd,R10_D1,R5_D1}.json, fw_*.json"
   }
+ },
+ "amendment_37": {
+  "registered": "2026-11-23, owner approved execution plan (FCW false-warning reduction, steps 37-48), before any number",
+  "audit": {
+   "kitti_oxts": "E:/Đồ án/data/canonical/KITTI/Tracking/training/oxts/00xx.txt, all 16 KITTI seqs present",
+   "a73_drive": "E:/A73_raw/drive_20261004: 15 LaneTeach segments (raw/Movies/LaneTeach/*.mp4, 1920x1080 30 fps h264) = 4.31 h; each has raw/Documents/LaneTeach/<id>/{gps.csv 1 Hz lat/lon/speed, imu.csv accel+gyro ~50 Hz, frames.csv, camera.json, session.json}. IMU IS available (owner thought GPS only).",
+   "hysteresis": "warn_rules_replay.py:145 / TtcFilters.kt:161 hold is in seconds (t = frame/fps), not frames: the amendment_36 reading 'frame-count hysteresis needs twice the time' is wrong; the 5 Hz drop in false onsets must come from fewer samples through the EKF / on40 stage_gate (warn_rules_replay.py:192), not from the hold",
+   "closing_speed": "not logged; replay derives r*z (warn_rules_replay.py:181)"
+  },
+  "tier2_protocol": {
+   "target": "<= 1 false FCW onset per hour on A73 real drive; claimed only if the Poisson 95 % upper bound <= 1/h",
+   "label": "hand label every onset on the forward video (±5 s) with the IVBSS LV-FOT definition (valid = vehicle in actual or intended forward path at warning time; invalid = none / wrong assessment / spurious), extra column 'threat developed' y/n; 20 % re-label -> Cohen kappa; IMU braking >= 2 m/s² within 3 s after onset as secondary automatic column (comma.ai definition)",
+   "split_dev": [
+    "20261004_090054",
+    "20261004_094055",
+    "20261004_100056",
+    "20261004_122655"
+   ],
+   "split_test": [
+    "20261004_082052",
+    "20261004_084053",
+    "20261004_092055",
+    "20261004_102057",
+    "20261004_105903",
+    "20261004_111903",
+    "20261004_113904",
+    "20261004_120654",
+    "20261004_124656",
+    "20261004_130656",
+    "20261004_132657"
+   ],
+   "split_note": "dev = clips already used for tuning (vault A73 dev 090054/100056/122655, TC frames 094055); test = 11 segments ≈ 3.0 h, needed for the 3 h exposure; 130656 (+30 s of 132657) is the ABBA Clip20, used for FPS / the 560 s warning, never for tuning false-warning thresholds — disclosed. Thresholds are tuned on KITTI dev 0004/0009/0013 + A73 dev only; test is run once per final candidate."
+  },
+  "comma2k19": "side benchmark only (owner), 1 chunk ≈ 3.3 h after the owner frees >= 40 GB on E; FP per comma.ai definition; never used for tuning"
  }
 }
