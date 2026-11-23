@@ -1381,6 +1381,20 @@
   "source": "comma2k19 Chunk_1 raw_log.bz2 decoded with openpilot v0.5.2 cereal (log.capnp, car.capnp, include/*.capnp from github tag v0.5.2), pycapnp 2.2.4; clock: global_pose frame_times and raw-log logMonoTime/1e9 are the same clock (offset ~0.09 s on segment 2018-07-27--06-03-57/10)",
   "openpilot_reference": "openpilot's own FCW = plan.fcw False->True onsets on the same 188 segments: 0 onsets in 3.122 h (E:/week_runs/c2k/openpilot_fcw.json); openpilot was engaged (live100.enabled) during recording — whether its FCW is suppressed while engaged is not verified",
   "radar_label": "for each of our 34 onsets (amendment 39c, E:/week_runs/c2k/onsets.csv): radar-valid TRUE if live20.leadOne.status and vRel < 0 and TTC_radar = dRel / -vRel <= 4.0 s at any live20 sample in [t-0.5, t+1.5] s; else FALSE. Sensitivity: same with 2.7 s (our warn threshold). Also report the share of onsets with any radar lead (status) in the window.",
-  "readout": "false onsets/h (radar label, Poisson 95 % CI), FP:TP, split < 20 / >= 20 km/h; agreement table radar label vs braking label"
+  "readout": "false onsets/h (radar label, Poisson 95 % CI), FP:TP, split < 20 / >= 20 km/h; agreement table radar label vs braking label",
+  "result": {
+   "date": "2026-11-23",
+   "openpilot_same_segments": "0 FCW onsets in 3.122 h",
+   "ours": {
+    "onsets": 34,
+    "with_radar_lead_in_window": 23,
+    "radar_4s": "16 false / 18 true -> 5.12 false/h (CI 2.93-8.32)",
+    "radar_2p7s": "18 false / 16 true -> 5.77 false/h (CI 3.42-9.11)",
+    "by_speed_radar_4s": "< 20 km/h: 15 false / 11 true; >= 20 km/h: 1 false / 7 true",
+    "brake_vs_radar_4s": "16 both false, 13 both true, 5 brake-false but radar-true (real close lead, driver did not brake >= 2 m/s2), 0 brake-true radar-false -> the braking proxy over-counts false onsets, never under-counts here"
+   },
+   "reading": "10 of the 16 radar-false onsets are one stationary scene (segment c051, ego 0-6 km/h, no radar lead) warned repeatedly; without it 6 false / 3.1 h. Above 20 km/h: 1 false / 7 true. openpilot gives 0 FCW even where radar TTC <= 2.7 s (16 of our onsets): its FCW (2018 planner) fires only when hard braking is predicted, a much stricter definition than TTC <= 2.7 s, so our 'true' onsets are mostly not FCW events by openpilot's standard.",
+   "outputs": "E:/week_runs/c2k/{onsets_radar.csv,result_radar.json}, scripts E:/week_runs/{c2k_radar_label.py,op_fcw_count.py}"
+  }
  }
 }
