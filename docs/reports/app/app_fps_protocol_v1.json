@@ -1218,6 +1218,58 @@
   },
   "readout": "false/min, P, R, F1, missed events, first-warning delay median/p90, TTC MAE: 5 Hz vs 10 Hz per model; KPI reference false <= 1.0 /min, R >= 0.70",
   "limits": "PC detector path and ByteTrack, not the phone's TFLite path or SimpleTracker; the phone at 5 Hz also has thermal timing jitter not modelled here",
-  "outputs": "E:/week_runs/a36/"
+  "outputs": "E:/week_runs/a36/",
+  "result": {
+   "date": "2026-11-23",
+   "repro_check": "R10_Dd = 1.052 / 0.724 / 0.844, identical to amendment 28 row 2",
+   "rows": {
+    "R10_Dd": {
+     "false_per_min": 1.052,
+     "P": 0.724,
+     "R": 0.844,
+     "F1": 0.78,
+     "missed": "0/10",
+     "delay_med_p90_s": [
+      0.0,
+      0.3
+     ]
+    },
+    "R5_Dd": {
+     "false_per_min": 0.585,
+     "P": 0.691,
+     "R": 0.745,
+     "F1": 0.717,
+     "missed": "0/9",
+     "delay_med_p90_s": [
+      0.2,
+      0.28
+     ]
+    },
+    "R10_D1": {
+     "false_per_min": 0.935,
+     "P": 0.772,
+     "R": 0.716,
+     "F1": 0.743,
+     "missed": "1/10",
+     "delay_med_p90_s": [
+      0.2,
+      0.36
+     ]
+    },
+    "R5_D1": {
+     "false_per_min": 0.234,
+     "P": 0.783,
+     "R": 0.706,
+     "F1": 0.742,
+     "missed": "0/9",
+     "delay_med_p90_s": [
+      0.2,
+      0.44
+     ]
+    }
+   },
+   "reading": "at 5 Hz false warnings fall (D-d 1.05 -> 0.59, D1 0.94 -> 0.23) because the frame-count hysteresis now needs twice the time; D-d recall falls 0.844 -> 0.745 and first-warning delay rises 0.0 -> 0.2 s median; only 9 of 10 events are scorable at 5 Hz (one event is not counted, so 'missed 0/9' is not a clean 0); TTC coverage halves by construction; PC D-d meets the KITTI KPI at 5 Hz (0.585 <= 1.0, R 0.745 >= 0.70) with little recall margin. Not the phone path (TFLite + SimpleTracker) and not the A73 thermal timing: G8 B runs at ~5.7 Hz lost the 560 s warning on the real clip.",
+   "outputs": "E:/week_runs/a36/{R10_Dd,R5_Dd,R10_D1,R5_D1}.json, fw_*.json"
+  }
  }
 }
