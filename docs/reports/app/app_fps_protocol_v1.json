@@ -1722,5 +1722,15 @@
    "verdict": "NOT PASS (dev still loses 1-3 valid threats: 100056 t=652 / 661 / 889 have sep >= 1; t=889 is a classifier error on a rear view) and the condition removes most of the S10 gain (invalid dropped 28 -> 11 or 1)",
    "loop_status": "S2-S10c: no onset gate reaches zero valid-threat loss on the labelled A73 dev with a useful invalid reduction; recorded as the main negative result of the FCW false-warning study"
   }
+ },
+ "amendment_52": {
+  "registered": "2026-11-24, owner: 'chạy từ R1 đến R4'; before any number",
+  "R1_expansion_ratio": "rho = s_obs * Z / v_ego; s_obs = least-squares slope of ln(box height px) over the lead track rows in the last 1.0 s (>= 3 rows); Z = fy * H / (y2_med - v0) ground-plane depth at the box bottom (fy = 2663.16 * 1920 / 4000 = 1278.3 px, app RangeSizePrior.REF_FY scaled; H, v0 per-segment calibration amendment 47); v_ego = GPS ego speed (ego csv), rho = NaN when v_ego < 2 m/s. Expected: same-direction lead < 1, stationary ~ 1, oncoming > 1 (predict-vs-measured motion, Comaniciu ITS04 style)",
+  "R2_two_cues": "A1 (rho >= rho0) AND A2 (KITTI viewpoint classifier 1 s median P(front) >= 0.5, amendment 51b) - two independent cues (motion, appearance)",
+  "R3_not_converging": "B1: v_lat = slope of calibrated X over 1 s; converging if Xmed * v_lat < 0 and |v_lat| >= 0.3 m/s; the gate never blocks a converging oncoming vehicle",
+  "S11_rule": "block a new onset if 4-wheel AND rho >= rho0 AND P(front) >= 0.5 AND Xmed < -1.0 AND NOT converging; grid rho0 in {1.5, 2.0, 3.0}",
+  "selection": "dev (107) with the amendment 49 rule (0 valid-threat dropped, most invalid), confirm dev_fresh (14); test_b1 report only; then the 9 untouched test segments once",
+  "R4": "only if R1-R3 still fail because of appearance errors: fine-tune the viewpoint classifier on owner-labelled A73 crops (separate addendum, owner labelling)",
+  "descriptive_extra": "also report each cue alone (rho only, rho+left, rho+P(front)) per label class"
  }
 }
