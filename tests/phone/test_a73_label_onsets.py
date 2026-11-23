@@ -115,3 +115,99 @@ def test_sample_is_deterministic_20pct():
     ids = [f"id{i:02d}" for i in range(50)]
     s = m.sample_ids(ids)
     assert len(s) == 10 and s == m.sample_ids(list(reversed(ids)))
+
+
+
+# ---- --diag ----
+
+LANES_STR = "10:80;40:40;60:20|120:80;100:40"
+
+
+def make_diag_run(root, name, levels, first_lead_ms=300):
+    """Like make_run but with range_m/cls columns, a lead track id 7 that first appears at first_lead_ms, and lanes.csv."""
+    rows = []
+    for i, lv in enumerate(levels):
+        ms = i * 100
+        if ms >= first_lead_ms:
+            rows.append({"frame_id": i, "video_ms": ms, "track_id": 7, "is_lead": 1, "level": lv, "ttc_s": 2.0,
+                         "range_m": 20.0, "cls": "car", "x1": 20, "y1": 20, "x2": 80, "y2": 60})
+        rows.append({"frame_id": i, "video_ms": ms, "track_id": 2, "is_lead": 0, "level": 0, "ttc_s": np.nan,
+                     "range_m": 50.0, "cls": "truck", "x1": 100, "y1": 10, "x2": 140, "y2": 40})
+    d = root / name
+    d.mkdir(parents=True)
+    pd.DataFrame(rows).to_csv(d / "tracks.csv", index=False)
+    lanes = pd.DataFrame({"seq": [0, 1], "video_ms": [0, 1000], "img_w": 160, "img_h": 90, "n_lanes": [2, 1],
+                          "lanes": [LANES_STR, "10:80;40:40"], "vp_x": [80, 82], "vp_y": [30, 31]})
+    lanes.to_csv(d / "lanes.csv", index=False)
+    return d
+
+
+def run_diag(tmp_path, diag, tag="o", lanes_run=None):
+    ra = tmp_path / "ra"
+    if not ra.exists():
+        ra.mkdir()
+        make_diag_run(ra, f"base_T_{SEG}_S6v10r0", [0] * 10 + [1] * 5 + [0] * 15)
+    vroot, edir = tmp_path / "vid", tmp_path / "ego"
+    if not vroot.exists():
+        vroot.mkdir()
+        edir.mkdir()
+        make_video(vroot / f"LaneTeach_{SEG}.mp4")
+        pd.DataFrame({"video_ms": np.arange(0, 3000, 100), "speed_mps": 10.0, "along_mps2": 0.0}).to_csv(
+            edir / f"a73_{SEG}.csv", index=False)
+    out = tmp_path / tag
+    df = m.run({"A": ra}, out, vroot, edir, None, 5.0, 5.0, diag, lanes_run)
+    return df, out
+
+
+def test_parse_lanes_and_row_selection():
+    pl = m.parse_lanes(LANES_STR)
+    assert len(pl) == 2
+    assert pl[0].tolist() == [[10, 80], [40, 40], [60, 20]]
+    assert pl[1].tolist() == [[120, 80], [100, 40]]
+    assert m.parse_lanes("") == [] and m.parse_lanes(float("nan")) == []
+    la = pd.DataFrame({"video_ms": [0, 500, 1000], "n_lanes": [1, 2, 3]})
+    assert m.pick_lanes_row(la, 499)["n_lanes"] == 1
+    assert m.pick_lanes_row(la, 500)["n_lanes"] == 2
+    assert m.pick_lanes_row(la, 5000)["n_lanes"] == 3
+    assert m.pick_lanes_row(la, -1) is None
+
+
+def test_diag_features_csv(tmp_path):
+    df, out = run_diag(tmp_path, True)
+    f = pd.read_csv(out / "diag_features.csv")
+    assert list(f.columns) == ["onset_id", "lead_track_id", "lead_age_s", "lead_cls", "lead_range_m", "lead_ttc_s",
+                               "closing_mps", "ego_speed_mps", "closing_minus_ego", "n_lanes_at_onset", "lead_box_cx",
+                               "lead_box_w", "lead_ids_1p5s"]
+    assert len(f) == 1 and f.loc[0, "onset_id"] == df.loc[0, "onset_id"]
+    r = f.iloc[0]  # onset at 1.0 s; track 7 first row at 0.3 s
+    assert r["lead_track_id"] == 7 and abs(r["lead_age_s"] - 0.7) < 1e-9 and r["lead_cls"] == "car"
+    assert r["lead_range_m"] == 20 and r["lead_ttc_s"] == 2.0 and abs(r["closing_mps"] - 10.0) < 1e-9
+    assert abs(r["ego_speed_mps"] - 10.0) < 1e-9 and abs(r["closing_minus_ego"]) < 1e-9
+    assert r["n_lanes_at_onset"] == 1  # lanes row at 1000 ms
+    assert r["lead_box_cx"] == 50 and r["lead_box_w"] == 60 and r["lead_ids_1p5s"] == 1
+
+
+def test_no_diag_output_unchanged(tmp_path):
+    d0, o0 = run_diag(tmp_path, False, "o0")
+    d1, o1 = run_diag(tmp_path, False, "o1")
+    d2, o2 = run_diag(tmp_path, True, "o2")
+    assert not (o0 / "diag_features.csv").exists()
+    assert (o0 / "labels.csv").read_bytes() == (o1 / "labels.csv").read_bytes() == (o2 / "labels.csv").read_bytes()
+    clip = d0.loc[0, "clip"]
+    assert (o0 / clip).read_bytes() == (o1 / clip).read_bytes()
+    assert (o2 / clip).read_bytes() != (o0 / clip).read_bytes()  # diag draws extra layers
+
+
+def test_diag_overlay_draws_lanes_and_tracks():
+    diag = {"tracks": pd.DataFrame({"video_ms": [1000, 1000], "track_id": [7, 2], "is_lead": [1, 0], "x1": [20, 100],
+                                    "y1": [20, 10], "x2": [80, 140], "y2": [60, 40]}),
+            "lanes": pd.DataFrame({"video_ms": [0], "n_lanes": [2], "lanes": [LANES_STR], "vp_x": [80], "vp_y": [30]}),
+            "first_ms": {7: 300.0, 2: 0.0}}
+    fr = np.zeros((90, 160, 3), np.uint8)
+    lead = pd.Series({"track_id": 7, "cls": "car", "range_m": 20.0})
+    info = m.draw_diag_layers(fr, diag, 1.0, lead, 1.0)
+    assert info == "id=7 age=0.7 cls=car rng=20 lanes=2"
+    assert fr[40, 40].tolist() == [0, 255, 255]  # BGR yellow at a lane vertex
+    assert fr[25, 100].tolist() == [160, 160, 160]  # grey box of track 2, lead box not drawn here
+    b, g, r = fr[30, 80].tolist()  # BGR cyan cross at the vanishing point (antialiased)
+    assert b > 200 and g > 200 and r == 0
