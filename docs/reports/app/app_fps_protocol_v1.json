@@ -1396,5 +1396,13 @@
    "reading": "10 of the 16 radar-false onsets are one stationary scene (segment c051, ego 0-6 km/h, no radar lead) warned repeatedly; without it 6 false / 3.1 h. Above 20 km/h: 1 false / 7 true. openpilot gives 0 FCW even where radar TTC <= 2.7 s (16 of our onsets): its FCW (2018 planner) fires only when hard braking is predicted, a much stricter definition than TTC <= 2.7 s, so our 'true' onsets are mostly not FCW events by openpilot's standard.",
    "outputs": "E:/week_runs/c2k/{onsets_radar.csv,result_radar.json}, scripts E:/week_runs/{c2k_radar_label.py,op_fcw_count.py}"
   }
+ },
+ "amendment_42": {
+  "registered": "2026-11-23, owner: 'thử chặn cảnh báo lặp khi xe đứng yên'; before any number",
+  "change": "S6 standstill onset suppression in warn_rules_replay.py (spec docs/specs/kiro_a42_standstill.md): below v_stop km/h, block new onsets (R = 0) or only repeat onsets within R s of any previous onset (R > 0); ongoing warnings not cut",
+  "grid": "v_stop_kmh in {5, 10} x rep_s in {0, 10}",
+  "selection": "KITTI dev (amend25_kitti_dev_r2) with the amendment 41 rule; confirmation once on the 16 KITTI test runs (amend25_kitti/A25V2_/B)",
+  "side_readout": "comma2k19 Chunk_1, every grid point, radar label 4 s (amendment 39d): false/h, true kept — descriptive, not used for selection",
+  "later": "A73 dev segments once the phone runs exist"
  }
 }
