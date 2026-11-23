@@ -1633,6 +1633,14 @@
   "method": "scripts/phone/retrack_bytetrack.py (amendment 28: Ultralytics BYTETracker, bytetrack.yaml defaults, 8.4.171) on the phone runs E:/week_runs/a45/runs (090054, 094055, 100056); variants bt (logged detection box) and bt_k (--kalman-box, the G8 / amendment 34 phone variant); then warn_rules_replay.py base; onsets vs the 107 owner labels (union match +-1.0 s)",
   "readout": "labelled onsets removed (invalid / valid-threat / valid-no-threat), new onsets not in the labelled set (unlabelled; if any, owner labels them before any conclusion), onsets/h",
   "rule": "same as amendment 49: candidate only if 0 valid-threat removed and >= 1 invalid removed, new onsets labelled; then fresh dev 122655 and A73 test once",
-  "note": "bt_k already failed the G8 phone ABBA (amendment 34) on lead / TTC / 560 s criteria; here only the onset labels are scored"
+  "note": "bt_k already failed the G8 phone ABBA (amendment 34) on lead / TTC / 560 s criteria; here only the onset labels are scored",
+  "result": {
+   "date": "2026-11-24",
+   "bt": "onsets 143 -> 130; removed labelled: 6 invalid, 5 valid-threat, 2 valid-no-threat; 7 new unlabelled onsets -> FAIL (valid threats lost)",
+   "bt_k": "143 -> 117; removed 8 invalid, 10 valid-threat, 2 valid-no-threat; 8 new -> FAIL",
+   "reference_S9": "143 -> 134; removed 7 invalid, 0 valid; 1 new",
+   "reading": "ByteTrack removes real warnings at least as often as false ones on A73 (its confirmation delay / id changes break the EKF history of real leads); the tracker is not the lever for the A73 invalid onsets. Not pursued; S9 stays the only zero-loss candidate.",
+   "script": "E:/week_runs/a50.sh, E:/week_runs/onset_compare.py"
+  }
  }
 }
