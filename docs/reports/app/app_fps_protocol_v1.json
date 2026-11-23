@@ -1626,5 +1626,13 @@
    "g2_kitti": "PASS: dev (3 seqs) and test (15 seqs) identical to reference (false/min 2.471 / 1.956, recall 0.765 / 0.823, paired diff CI [0, 0]): S9 never fires on KITTI",
    "pending": "g1 fresh dev 122655 (phone run + owner labels), g3 A73 test once"
   }
+ },
+ "amendment_50": {
+  "registered": "2026-11-23, owner: 'làm tracker luôn đi'; before any number",
+  "question": "does ByteTrack association (instead of SimpleTracker) remove invalid onsets on the labelled A73 dev without losing valid threats?",
+  "method": "scripts/phone/retrack_bytetrack.py (amendment 28: Ultralytics BYTETracker, bytetrack.yaml defaults, 8.4.171) on the phone runs E:/week_runs/a45/runs (090054, 094055, 100056); variants bt (logged detection box) and bt_k (--kalman-box, the G8 / amendment 34 phone variant); then warn_rules_replay.py base; onsets vs the 107 owner labels (union match +-1.0 s)",
+  "readout": "labelled onsets removed (invalid / valid-threat / valid-no-threat), new onsets not in the labelled set (unlabelled; if any, owner labels them before any conclusion), onsets/h",
+  "rule": "same as amendment 49: candidate only if 0 valid-threat removed and >= 1 invalid removed, new onsets labelled; then fresh dev 122655 and A73 test once",
+  "note": "bt_k already failed the G8 phone ABBA (amendment 34) on lead / TTC / 560 s criteria; here only the onset labels are scored"
  }
 }
