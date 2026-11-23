@@ -1351,6 +1351,29 @@
   "pipeline": "ffmpeg remux hevc -> mp4 at 20 fps (stream copy); scripts/phone/pc_ttc_kitti.py video mode --sample-fps 10, D-d weights (phone model, PC path = amendment 28 row 2), v2m_m := range_m, warn_rules_replay.py --variants base; onsets = lead level 0 -> >= 1 per run",
   "labels": "comma.ai definition: onset is FALSE if the CAN speed derivative (0.5 s smoothing) never reaches <= -2 m/s2 within 3 s after onset (window not given by comma; 3 s chosen here, disclosed); TRUE otherwise",
   "readout": "false onsets per hour with Poisson 95 % CI, FP:TP ratio; compared with openpilot ~0.04/h and 1 FP : 2.5 TP (blog 2018, radar+vision, different definition of exposure)",
-  "limits": "PC D-d path, not phone TFLite; highway only; camera pitch unknown; corridor geometry approximate"
+  "limits": "PC D-d path, not phone TFLite; highway only; camera pitch unknown; corridor geometry approximate",
+  "result": {
+   "date": "2026-11-23",
+   "exposure_h": 3.12,
+   "segments": 188,
+   "onsets": 34,
+   "false": 21,
+   "true": 13,
+   "false_per_h": 6.73,
+   "false_per_h_ci95": [
+    4.17,
+    10.29
+   ],
+   "fp_to_tp": "21:13",
+   "by_ego_speed_kmh": {
+    "<5": "12 false / 0 true",
+    "5-20": "8 / 6",
+    "20-60": "1 / 7",
+    ">60": "0 / 0"
+   },
+   "reading": "PC D-d path on 3.1 h of California highway: 6.7 false onsets/h (CI 4.2-10.3) vs openpilot ~0.04/h; FP:TP 21:13 vs openpilot 1:2.5. 20 of 21 false onsets happen below 20 km/h (stop-and-go, 12 at < 5 km/h where braking >= 2 m/s2 cannot follow); above 20 km/h 1 false vs 7 true. Not used for tuning (side benchmark).",
+   "deviation": "first scoring pass used np.gradient on raw CAN timestamps; near-duplicate timestamps gave accelerations down to -1984 m/s2 (3 non-finite) and labelled false onsets TRUE (16:18). Fixed by resampling CAN speed on a uniform 0.1 s grid before the 0.5 s mean and derivative; min accel now -5.0 m/s2, 0 non-finite. Only the fixed numbers are reported.",
+   "outputs": "E:/week_runs/c2k/{result.json,onsets.csv}, scorer E:/week_runs/c2k_score.py"
+  }
  }
 }
