@@ -1468,7 +1468,17 @@
    "status": "PROPOSED, needs owner approval: these two were excluded because they overlap the detector's Object Test D3 images (kitti_replay_prepare.py:19). Using them for FCW evaluation does not train on them, but it does put D3 images into an FCW decision. Run once, final configuration only, after phone replay.",
    "note": "only 2 sequences remain unused in KITTI tracking training; the main held-out for the final claim is the A73 test (11 segments, ~3 h, hand labels)"
   },
-  "statistics": "from now on every KITTI comparison reports the paired sequence bootstrap of E:/week_runs/paired_boot.py (false/min and recall diff CI95); 'improvement' only if the diff CI upper bound < 0"
+  "statistics": "from now on every KITTI comparison reports the paired sequence bootstrap of E:/week_runs/paired_boot.py (false/min and recall diff CI95); 'improvement' only if the diff CI upper bound < 0",
+  "result_42c_dev": {
+   "date": "2026-11-23",
+   "labels": "owner hand labels (IVBSS definition), 25 onsets on A73 dev 090054 + 094055 (40 min), E:/week_runs/label_dev3/labels_owner_20261123.csv; relabel pass (sample20) pending",
+   "default_geo_hold": "25 onsets: 16 valid (12 threat developed) / 9 invalid / 0 unsure -> 13.5 invalid/h (Poisson CI95 6.2-25.6) on 0.67 h; 090054: 22 onsets, 094055: 3",
+   "S6_v10_r10": "24 onsets: removed 1 onset (090054 t=1161.4 s, 9.6 km/h) = VALID with threat developed; invalid unchanged 9",
+   "S6_v10_r0": "identical to r10 on these 2 segments",
+   "42c_rule": "r0 removes no more invalid onsets than r10 and removes the same valid one -> keep r10 (rule); BUT on A73 dev S6 removes 0 invalid and 1 valid-threat onset: S6 is harmful on this data (n = 1 event) — no default change for S6; recheck on the 2 remaining dev segments",
+   "braking_proxy_vs_hand": "0 of 25 onsets followed by IMU braking <= -2 m/s2 (min -1.6); the comma braking proxy would call all 25 false, hand labels give 16 valid / 12 with a threat that developed -> the braking proxy is not usable on this A73 drive (mild decelerations); hand labels stay the primary label",
+   "invalid_kinds_noted": "oncoming vehicle behind the median barrier (1 noted); others unnoted"
+  }
  },
  "amendment_44": {
   "registered": "2026-11-23, before any number (professor-review step 5: two label families)",
