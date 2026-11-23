@@ -30,7 +30,14 @@ object AppDefaults {
     const val TTC = "ekf_h"
     const val TTC_GATE = TtcGate.MODE_ON40
 
-    fun interactiveRunConfig(): RunConfig = RunConfig(range = RANGE, ttc = TTC)
+    /**
+     * amendment 26 (G7): lead selection without an ego lane = geo_hold. ABBA G7 (A1,B1,B2,A2, 2026-11-23, battery) PASS all
+     * amendment-10 gates: lead_agree vs PC 0.766 -> 0.797, lead TTC MAE 0.978 -> 0.890, real 2/2, false 0/0, G3 0.951 / 0.953.
+     * Owner approved the A/B video (E:/week_runs/ab_g7/ab_g7.mp4) 2026-11-23. Rollback: "app" (still selectable with the lead extra).
+     */
+    const val LEAD = "geo_hold"
+
+    fun interactiveRunConfig(): RunConfig = RunConfig(range = RANGE, ttc = TTC, lead = LEAD)
 
     fun interactiveFps(): FpsConfig = FpsConfig(
         detSchedule = DET_SCHEDULE,

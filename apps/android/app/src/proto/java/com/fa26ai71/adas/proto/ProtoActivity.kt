@@ -338,7 +338,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         // amendment 16: new pref keys so a dialog save from before the S0 default ("app" was then the only default) does not mask it
         interactiveRunConfig = runCatching {
             RunConfig.fromExtras(mapOf("range" to (prefs().getString(PREF_RANGE, null) ?: AppDefaults.RANGE),
-                "ttc" to (prefs().getString(PREF_TTC, null) ?: AppDefaults.TTC)))
+                "ttc" to (prefs().getString(PREF_TTC, null) ?: AppDefaults.TTC),
+                "lead" to AppDefaults.LEAD))
         }.getOrDefault(AppDefaults.interactiveRunConfig())
         yHorizon = prefs().getFloat("y_horizon", 0.45f)
         adverse = prefs().getBoolean("adverse", false)
@@ -743,7 +744,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 vehicleTypeOn = vtToggle.isChecked && vehicleTypeAvailable
                 laneEventsOn = laneEvToggle.isChecked
                 interactiveRunConfig = runCatching {
-                    RunConfig.fromExtras(mapOf("range" to rangeEt.text.toString(), "ttc" to ttcEt.text.toString()))
+                    RunConfig.fromExtras(mapOf("range" to rangeEt.text.toString(), "ttc" to ttcEt.text.toString(),
+                        "lead" to interactiveRunConfig.lead))
                 }.getOrElse { Toast.makeText(this, "range/ttc: ${it.message}", Toast.LENGTH_LONG).show(); interactiveRunConfig }
                 applyDepthTtc()
                 val prevPrec = detectorPrecision
