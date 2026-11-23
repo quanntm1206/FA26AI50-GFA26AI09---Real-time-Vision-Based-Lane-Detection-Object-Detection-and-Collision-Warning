@@ -1554,6 +1554,18 @@
   "rule": "drop the onset if |X - y_path| > half_width, half_width in {1.5, 1.75, 2.0} m; X missing -> keep",
   "evaluation": "the 107 owner-labelled dev onsets (amendment 45): invalid dropped / 62, valid-threat dropped / 36, valid-no-threat dropped / 9; also the same without the path term (straight corridor) to measure what the IMU adds",
   "selection": "pass = drops >= 30 % of invalid AND 0 valid-threat; choose the smallest half_width that passes; if none passes, report and stop (no tuning of the assumed lane width / smoothing on these labels)",
-  "next_if_pass": "same check on the 4th dev segment when labelled, then implementation + A73 test once"
+  "next_if_pass": "same check on the 4th dev segment when labelled, then implementation + A73 test once",
+  "result": {
+   "date": "2026-11-23",
+   "calibration": "camera height H 1.403 / 1.374 / 1.300 m, horizon v0 485 / 494 / 492 px, cx 1048 px (app default: 1.5 m, 486 px, 960 px); gyro yaw axis = phone x, |r| vs GPS bearing rate 0.90 / 0.98 / 0.99",
+   "rules": {
+    "path calibrated >1.5/1.75/2.0": "invalid 54/54/52 of 62, valid-threat 19/17/12 of 36",
+    "straight calibrated >1.5/1.75/2.0": "invalid 54/53/50, valid-threat 19/16/13",
+    "straight app-default >1.5/1.75/2.0": "invalid 45/39/38, valid-threat 22/20/20"
+   },
+   "lateral_distribution": "calibrated X median: invalid -2.13 m (oncoming side), valid-threat +0.33 m, but valid-threat spread std 2.7 m (IQR -0.94 .. 1.76): tails overlap",
+   "verdict": "NOT PASS (rule needs >= 30 % invalid dropped AND 0 valid-threat dropped; every point drops >= 12 valid threats). The IMU path term adds little (median |y_path| ~0.1 m in city driving). Calibration improves separation over the app default (invalid dropped 45 -> 54 at 1.5 m) but the single-frame lateral of a monocular box bottom is too noisy for a zero-loss gate.",
+   "outputs": "E:/week_runs/label_dev4/a47_path.csv; script E:/week_runs/a47_path.py"
+  }
  }
 }
