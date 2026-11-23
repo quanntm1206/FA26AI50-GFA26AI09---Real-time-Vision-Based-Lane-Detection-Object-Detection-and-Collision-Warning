@@ -1607,5 +1607,18 @@
    "finding": "oncoming traffic on the LEFT that closes faster than the ego speed over a 1 s track history is the strongest physically-motivated separator found (amendments 45-48); every zero-loss point stays below the 30 % target, and all near-pass points lose the same single labelled valid threat (100056_0652029: 42 m, 9.9 m left, closing 14.3 m/s at 5.4 m/s ego)",
    "not_done": "no rule selected, nothing implemented in the app, no A73 test segment and no KITTI test touched"
   }
+ },
+ "amendment_49": {
+  "registered": "2026-11-23, owner: 'làm cách 1' (accept the zero-loss point of 48c); before any number on 122655 / test / KITTI",
+  "candidate": "S9 oncoming-left onset gate = 48c m9 hw1.0: block a NEW lead onset when the lead track's 1.0 s range slope gives closing > ego speed + 9 m/s AND the median calibrated lateral over the same 1.0 s is < -1.0 m (left = oncoming side, right-hand traffic); >= 3 rows else no block",
+  "evidence_so_far": "107 labelled dev onsets (090054, 094055, 100056): drops 12/62 invalid, 0/36 valid threat, 0/9 valid no-threat (selected after 4 iterations on these labels -> optimistic)",
+  "goal_changed": "from '>= 30 % invalid dropped' (amendment 48, not met) to 'drops >= 1 invalid and 0 valid onsets with a developed threat' on unseen data; owner approved this change before any unseen number",
+  "gates": {
+   "g1_fresh_dev": "dev segment 122655 (no labels yet): owner labels the union of ref and S9 onsets; S9 must drop 0 valid-threat onsets",
+   "g2_kitti": "KITTI dev + 16 test (phone geo_hold runs, KITTI calibration fy 721.5, cx 609.6, cy 172.9, H 1.65): recall not lower than reference, missed events not higher (paired bootstrap, amendment 43)",
+   "g3_a73_test": "run ONCE on the 11 A73 test segments after g1 and g2: owner labels the union; report invalid/h with Poisson CI for ref and S9, valid-threat lost must be 0",
+   "then": "Kotlin port (default off), parity with the replay on phone logs, ABBA, owner video approval before any default change"
+  },
+  "implementation": "warn_rules_replay.py S9 (--suppress 'S9:m=9,hw=1.0' + --calib file per run), spec docs/specs/kiro_a49_s9_oncoming.md"
  }
 }
