@@ -1310,5 +1310,20 @@
   "registered": "2026-11-23 (code step of the amendment 37 plan, no FCW number involved)",
   "what": "scripts/phone/ego_signals.py: per-frame ego speed / longitudinal accel; KITTI from OXTS vf/af, A73 from IMU projected on a fitted axis (fallback GPS derivative if r < 0.6); outputs E:/week_runs/ego/",
   "deviation_38b": "spec windows (2 s gravity, 0.5 s low-pass) removed the braking itself: r 0.08-0.26 on all 15 segments, all fell back to GPS. Probed on dev segment 090054 only (grav 2/10/30/60 s x lp 0.5/1/2 s): 60 s / 1.0 s gives r 0.908. Changed to 60 s / 1.0 s before any FCW number; result on 15 segments r 0.69-0.93, all src=imu, axis ~ -z of the phone."
+ },
+ "amendment_41": {
+  "registered": "2026-11-23, before any number (plan steps 41-44, one suppressor at a time)",
+  "input": "phone geo_hold KITTI runs: dev = /mnt/e/adastest_data/runs/amend25_kitti_dev_r2/A25V2dev_/B (0004/0009/0013); test = E:/week_runs/bt/gh (16 seqs, used ONCE per final candidate); ego = E:/week_runs/ego/kitti_<seq>.csv (OXTS)",
+  "pipeline": "warn_rules_replay.py --variants base [--ego-dir ... --suppress ...] -> kitti_replay_score.py + kitti_false_warnings.py (unchanged)",
+  "grids": {
+   "S2": "v_min_kmh in {10, 20, 30}",
+   "S3": "a_thr in {2, 3, 4} m/s2, d0 = 2 m",
+   "S4": "a_brake in {1.5, 2.5} m/s2",
+   "S5": "tau in {0.2, 0.3} 1/s x t_loom in {0.5, 1.0} s"
+  },
+  "reference": "same pipeline with no --suppress on the same runs (dev and test)",
+  "selection_on_dev": "per suppressor, keep the grid point with the lowest false/min among points with R >= 0.70, missed events not above the reference, first-warning delay p90 not above reference + 0.2 s; ties -> the least aggressive value; if no point passes, the suppressor is dropped",
+  "confirmation": "each selected point run once on the 16 test seqs; pass = false/min below the test reference with the same three conditions",
+  "note": "dev has 3 short seqs: few events, so dev selection is weak evidence; disclosed"
  }
 }
