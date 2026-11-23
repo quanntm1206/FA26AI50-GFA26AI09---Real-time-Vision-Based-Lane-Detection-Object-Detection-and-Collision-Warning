@@ -1421,6 +1421,15 @@
     "v10r10 (selected)": "9 / 16, 2.88/h (CI 1.32-5.47)"
    },
    "reading": "S6 v10 r10 cuts KITTI false onsets 21 % with no recall loss and comma2k19 false onsets 44 % (2 radar-true onsets lost). Blocking every standstill onset (r0) helps comma2k19 more (0.64/h) but was not better than r10 on KITTI dev and was not run on KITTI test (protocol). Not a default change: needs Kotlin port + A73 dev check + owner A/B."
+  },
+  "bootstrap_addendum": {
+   "date": "2026-11-23",
+   "status": "POST-HOC analysis (not in the registration), reported for honesty",
+   "method": "E:/week_runs/paired_boot.py: per-sequence counts from kitti_replay_score (read_run, gt_sequence, match_run, metrics), paired bootstrap over sequences (2000, seed 17), pooled false/min and recall; .attempt folders skipped -> 15 test sequences (0020 excluded), so the reference point is 1.956/min, not 1.637",
+   "S6v10r10_test": "1.956 -> 1.537/min, diff CI95 [-0.979, 0.000] -> NOT significant; recall 0.823 both, diff [0, 0]",
+   "S2v20_test": "1.956 -> 0.698/min, diff CI95 [-2.325, -0.360] significant; recall 0.823 -> 0.344, diff [-0.73, 0.00]",
+   "S6v10r10_dev": "2.471 -> 1.235, diff CI95 [-2.242, 0.000] not significant",
+   "reading": "the S6 gain on KITTI is not distinguishable from zero at 95 % with 15 sequences; it does no harm (recall unchanged). The pass recorded in result stands under the registered rule (point estimates), but must be reported with this CI."
   }
  },
  "amendment_42b": {
