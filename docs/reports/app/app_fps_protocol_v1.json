@@ -1179,7 +1179,19 @@
   "outputs": "E:/week_runs/D-d_kdtc (train/, train_meta.json, tc_epochs.json, result.json); D: not written",
   "gates": "the phase-1 gates unchanged: BDD val 7-class mAP50 (pt) >= 0.5726; TFLite fp16 544x960 mAP50 within 0.005 of the pt; raw box jitter (tflite_det_parity.py app path + box_jitter.py, KITTI dev 0004 / 0009 / 0013) <= 0.797; then phone parity IoU p50 >= 0.94 and the amendment-33 grid / confirmation rerun. Also reported: G2 A73 fold-B class accuracy (>= 0.805) because the TC frames are A73",
   "weak_points": "one 160 s lane-change clip (~1600 frames) as the only temporal source; the gate set is KITTI (domain shift from the A73 TC frames); the 16 confirmation clips have been seen in amendments 25 / 31 / 33",
-  "if_fail": "stop distillation; detector stays D-d"
+  "if_fail": "stop distillation; detector stays D-d",
+  "result": {
+   "date": "2026-11-23",
+   "verdict": "NOT PASS - gate1 FAIL, gates 2-3 not run (fail-fast)",
+   "gate1_mAP50": 0.5344,
+   "gate1_threshold": 0.5726,
+   "baseline_D-d_kd_mAP50": 0.581,
+   "mAP50_95": 0.3117,
+   "best_pt_sha256": "85caae85c98e5d6774329e457b6a0c15b8f0c56da0ba3280be0b927f0062acac",
+   "train_wall_s": 16115,
+   "result_json": "E:/week_runs/D-d_kdtc/result.json",
+   "note": "TC term (LAM_T 1.0) on one unlabeled clip cost -0.047 mAP50; default unchanged, D-d stays shipped detector"
+  }
  },
  "amendment_35": {
   "registered": "2026-11-23 ~16:00, owner: 'thử giảm tải detector' after amendment 34 (G8) showed the default at 5.26 Hz when hot (app_v9 MODERATE headroom step -> cap 5; amendment 18: compute bound ~8 Hz in MODERATE even at cap 12); before any number",
