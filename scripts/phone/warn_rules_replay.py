@@ -205,8 +205,9 @@ def gate_lead(level: int, ttc: float | None, range_m: float | None) -> tuple[int
 
 
 SUPPRESSORS = {"S2": ("v_min_kmh",), "S3": ("a_thr", "d0"), "S4": ("a_brake",), "S5": ("tau", "t_loom"),
-              "S6": ("v_stop_kmh", "rep_s")}
-EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2", "S6": "ego_speed_mps"}
+              "S6": ("v_stop_kmh", "rep_s"), "S9": ("m", "hw")}
+OPTIONAL = {"S9": {"win": 1.0, "min_rows": 3.0}}     # optional keys with their defaults
+EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2", "S6": "ego_speed_mps", "S9": "ego_speed_mps"}
 EGO_TOL_MS = 150.0
 _LOOM_EPS = 1e-9
 
@@ -225,12 +226,15 @@ def parse_suppress(spec: str) -> dict:
         for item in (i.strip() for i in body.split(",") if i.strip()):
             k, eq, v = item.partition("=")
             k = k.strip()
-            if not eq or k not in SUPPRESSORS[name] or k in kv:
-                raise ValueError(f"bad parameter {item!r} for {name}; keys: {list(SUPPRESSORS[name])}")
+            opt = OPTIONAL.get(name, {})
+            if not eq or (k not in SUPPRESSORS[name] and k not in opt) or k in kv:
+                raise ValueError(f"bad parameter {item!r} for {name}; keys: {list(SUPPRESSORS[name]) + list(opt)}")
             kv[k] = float(v)
         missing = [k for k in SUPPRESSORS[name] if k not in kv]
         if missing:
             raise ValueError(f"{name} needs {missing}")
+        for k, d in OPTIONAL.get(name, {}).items():
+            kv.setdefault(k, d)
         out[name] = kv
     if not out:
         raise ValueError("empty --suppress")
@@ -241,7 +245,16 @@ def suppress_suffix(sup: dict | None) -> str:
     """Folder suffix of a suppress dict, e.g. {"S2": {"v_min_kmh": 20}, "S3": {"a_thr": 3, "d0": 2}} -> "_S2v20_S3a3d2"."""
     if not sup:
         return ""
-    return "".join("_" + n + "".join(f"{k[0]}{v:g}" for k, v in sup[n].items()) for n in SUPPRESSORS if n in sup)
+    def one(n: str) -> str:
+        if n == "S9":    # "_S9m9hw1.0"; win / min_rows are appended only when not at their defaults
+            d = sup[n]
+            s = f"m{d['m']:g}hw{float(d['hw'])!r}"
+            for k, tag in (("win", "w"), ("min_rows", "n")):
+                if d[k] != OPTIONAL["S9"][k]:
+                    s += f"{tag}{d[k]:g}"
+            return "_S9" + s
+        return "_" + n + "".join(f"{k[0]}{v:g}" for k, v in sup[n].items())
+    return "".join(one(n) for n in SUPPRESSORS if n in sup)
 
 
 def _loom_ok(hist: list, t_now: float, tau: float, t_loom: float) -> bool:
@@ -257,13 +270,31 @@ def _loom_ok(hist: list, t_now: float, tau: float, t_loom: float) -> bool:
     return den > 0 and float(np.dot(tc, z - z.mean())) / den < 0
 
 
+def _s9_block(hist: list, v_ego: float, m: float, hw: float, min_rows: int) -> bool:
+    """S9: True when the window rows [(t, range_m, X)] show an oncoming-left track: closing > v_ego + m and median X < -hw."""
+    if math.isnan(v_ego):
+        return False
+    t, r, x = (np.array(c, float) for c in zip(*hist)) if hist else (np.zeros(0),) * 3
+    ok = np.isfinite(r) & np.isfinite(t)
+    if ok.sum() < min_rows or np.isfinite(x).sum() < min_rows:
+        return False
+    tc = t[ok] - t[ok].mean()
+    den = float(np.dot(tc, tc))
+    if den <= 0:
+        return False
+    closing = -float(np.dot(tc, r[ok] - r[ok].mean())) / den
+    xmed = float(np.median(x[np.isfinite(x)]))
+    return closing > v_ego + m and xmed < -hw
+
+
 def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all", u1_z: float = U1_Z,
-           suppress: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
+           suppress: dict | None = None, calib: dict | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1 (z = u1_z).
 
     suppress (amendment 40, None = off): {"S2": {...}, ...} as parse_suppress; lowers a LEAD row's level to 0 after gate_lead.
     S2 / S4 read the ego columns `ego_speed_mps` / `ego_along_mps2` of `tr` (nan = no suppression); missing column raises.
     S2, S3, S5 apply to every lead row with level >= 1; S4 only to a row whose previous lead row of the track had (final) level 0.
+    S9 (amendment 49) blocks new onsets only; it needs `calib` {"cx", "v0", "H"} (missing raises) and the columns x1, x2, range_m.
     """
     if variant not in ("base", "U1"):
         raise ValueError(f"mirror variant must be base or U1, got {variant!r}")
@@ -294,8 +325,29 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     last_onset = -math.inf              # S6: time (s) of the last lead onset of any track, after suppression
     prev_lead: dict[int, int] = {}      # S4: final level of the previous lead row per track
     hist: dict[int, list] = {}          # S5: (t, rate, z) per track
+    hist9: dict[int, list] = {}         # S9: (t, range_m, X) of all rows per track
+    if "S9" in sup:
+        if not calib or any(k not in calib for k in ("cx", "v0", "H")):
+            raise ValueError("suppressor S9 needs a calibration {cx, v0, H}")
+        for c in ("x1", "x2"):
+            if c not in tr:
+                raise ValueError(f"suppressor S9 needs column {c!r} in tracks")
+        cx, v0, hh = float(calib["cx"]), float(calib["v0"]), float(calib["H"])
+        x1, x2 = num("x1"), num("x2")
+        w9, min9 = sup["S9"]["win"], int(sup["S9"]["min_rows"])
     groups = tr.assign(_vm=video).groupby("_vm", sort=True).indices
     for vm in sorted(groups):
+        if "S9" in sup:
+            t9 = float(vm) / 1000.0
+            for i in groups[vm]:
+                if not np.isfinite(tid[i]):
+                    continue
+                dy = y2[i] - v0
+                xw = (((x1[i] + x2[i]) / 2 - cx) * hh / dy) if dy > 2 else np.nan
+                h9 = hist9.setdefault(int(tid[i]), [])
+                h9.append((t9, rng[i], xw))
+                while h9 and h9[0][0] < t9 - w9 - _LOOM_EPS:
+                    h9.pop(0)
         frame = int(round(float(vm) / 1000.0 * fps))   # round half-even, as Math.rint
         rows = [i for i in groups[vm] if np.isfinite(v2m[i]) and not (feed == "det" and pred[i])]
         res = filt.update(frame, [(int(tid[i]), max(y2[i] - y1[i], 1.0), float(v2m[i])) for i in rows])
@@ -321,6 +373,9 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                     if lv >= 1 and "S4" in sup and onset_free and ego["S4"][i] <= -sup["S4"]["a_brake"]:   # NaN -> False
                         lv = 0
                     if lv >= 1 and "S5" in sup and not _loom_ok(hist[k], float(vm) / 1000.0, sup["S5"]["tau"], sup["S5"]["t_loom"]):
+                        lv = 0
+                    if lv >= 1 and onset_free and "S9" in sup and _s9_block(
+                            hist9[k], float(ego["S9"][i]), sup["S9"]["m"], sup["S9"]["hw"], min9):
                         lv = 0
                     if lv >= 1 and onset_free:
                         t_now = float(vm) / 1000.0
@@ -434,6 +489,37 @@ def attach_ego(tr: pd.DataFrame, ego: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def segment_keys(run: Path) -> list[str]:
+    """Calibration lookup keys of a run: its folder name, then the segment id as ego_csv_path finds it (kitti_<seq>, A73 id, c<3 digits>)."""
+    video = ""
+    if (run / "headless.json").is_file():
+        video = str(json.loads((run / "headless.json").read_text(encoding="utf-8")).get("video", ""))
+    keys = [run.name]
+    m = re.match(r"(kitti_[0-9A-Za-z]+)\.", Path(video).name)
+    if m:
+        keys.append(m.group(1))
+    for text in (run.name, video):
+        m = re.search(r"(?:LaneTeach_|(?<![0-9A-Za-z])T_)(\d{8}_\d{6}|[0-9A-Za-z]+)", text)
+        if m:
+            keys.append(m.group(1))
+        m = re.search(r"(?<![0-9A-Za-z])(c\d{3})(?!\d)", text)
+        if m:
+            keys.append(m.group(1))
+    return keys
+
+
+def resolve_calib(calib: dict | None, run: Path) -> dict:
+    """amendment 49: one {cx, v0, H} object applies to every run; a map is matched by run folder name / segment id, then "default"."""
+    if not calib:
+        raise ValueError(f"S9 needs --calib (run {run.name})")
+    if all(k in calib for k in ("cx", "v0", "H")):
+        return calib
+    for k in segment_keys(run) + ["default"]:
+        if isinstance(calib.get(k), dict):
+            return calib[k]
+    raise ValueError(f"no calibration for run {run.name!r} (keys tried {segment_keys(run)} + 'default')")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--runs", type=Path, required=True, help="folder with the run folders (tracks.csv, headless.json, run.json)")
@@ -450,7 +536,10 @@ def main(argv=None) -> int:
                     help="amendment 40: folder of ego csvs from ego_signals.py (kitti_<seq>.csv / a73_<id>.csv), needed by S2 and S4")
     ap.add_argument("--suppress", default=None,
                     help='amendment 40: optional onset suppressors on base / U1 lead rows, e.g. "S2:v_min_kmh=20;S3:a_thr=3,d0=2"; '
-                         "S4:a_brake=B; S5:tau=T,t_loom=L; S6:v_stop_kmh=V,rep_s=R. Run folders get a suffix like _S2v20_S3a3d2")
+                         "S4:a_brake=B; S5:tau=T,t_loom=L; S6:v_stop_kmh=V,rep_s=R; S9:m=M,hw=HW[,win=1.0,min_rows=3] (needs --calib). "
+                         "Run folders get a suffix like _S2v20_S3a3d2")
+    ap.add_argument("--calib", type=Path, default=None,
+                    help='amendment 49: JSON {"cx","v0","H"} or a map {"<segment id | run folder>": {...}, "default": {...}}, needed by S9')
     a = ap.parse_args(argv)
     variants = [v.strip() for v in a.variants.split(",") if v.strip()]
     bad = [v for v in variants if v not in VARIANTS]
@@ -464,6 +553,9 @@ def main(argv=None) -> int:
             ap.error(str(e))
         if a.ego_dir is None and any(s in sup for s in EGO_COLS):
             ap.error("--suppress with S2 or S4 needs --ego-dir")
+        if "S9" in sup and a.calib is None:
+            ap.error("--suppress with S9 needs --calib")
+    calib = json.loads(a.calib.read_text(encoding="utf-8")) if a.calib is not None else None
     suffix = suppress_suffix(sup)
     params = load_params()
     if a.sigma_e is not None:
@@ -482,12 +574,13 @@ def main(argv=None) -> int:
             if not ego_path.is_file():
                 raise FileNotFoundError(f"ego file missing for run {run.name}: {ego_path}")
             tr_m = attach_ego(tr, pd.read_csv(ego_path))
+        run_calib = resolve_calib(calib, run) if sup and "S9" in sup else None
         for v in variants:
             if v == "P_vru3":
                 out = tr.assign(level=persist_levels(tr))
             else:
                 if sup:
-                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup)
+                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup, run_calib)
                 else:
                     lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed, a.u1_z)
                 if a.vru_range is not None:

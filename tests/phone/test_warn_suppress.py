@@ -230,3 +230,109 @@ def test_ego_mapping_comma(tmp_path):
     assert wr.ego_csv_path(e, r) == e / "comma_c051.csv"
     r2 = _make_run(tmp_path / "runs", "zzz", "c007.mp4", track())
     assert wr.ego_csv_path(e, r2) == e / "comma_c007.csv"
+
+
+
+# ---- amendment 49: S9 oncoming-left onset gate -------------------------------------------------------------------------------------
+CAL = {"cx": 0.0, "v0": 0.0, "H": 1.5}
+S9 = {"S9": {"m": 9.0, "hw": 1.0, "win": 1.0, "min_rows": 3.0}}
+
+
+def s9_track(x_m, *, closing=20.0, z0=40.0, n=20, ego=8.0) -> pd.DataFrame:
+    """Lead track at lateral position x_m (m, calib CAL) with range = z; box centre u such that X = x_m."""
+    tr = track(n=n, z0=z0, closing=closing)
+    tr["range_m"] = tr["v2m_m"]
+    u = x_m * tr["y2"] / CAL["H"]
+    return tr.assign(x1=u, x2=u, ego_speed_mps=ego)
+
+
+def test_s9_parse_suffix():
+    sup = wr.parse_suppress("S9:m=9,hw=1.0")
+    assert sup == S9
+    assert wr.suppress_suffix(sup) == "_S9m9hw1.0"
+    assert wr.suppress_suffix(wr.parse_suppress("S9:m=9,hw=1.5,win=2,min_rows=4")) == "_S9m9hw1.5w2n4"
+    for bad in ("S9:m=9", "S9:hw=1", "S9:m=9,hw=1,foo=2"):
+        with pytest.raises(ValueError):
+            wr.parse_suppress(bad)
+
+
+def test_s9_oncoming_left_onset_blocked():
+    tr = s9_track(-3.0)
+    lv0, _ = wr.mirror(tr, P)
+    assert lv0.max() >= 1
+    lv = wr.mirror(tr, P, suppress=S9, calib=CAL)[0]
+    assert lv.max() == 0                                    # closing 20 > 8 + 9 and X = -3 < -1 at every onset
+
+
+def test_s9_right_side_kept():
+    tr = s9_track(3.0)
+    lv0, _ = wr.mirror(tr, P)
+    assert lv0.max() >= 1
+    np.testing.assert_array_equal(wr.mirror(tr, P, suppress=S9, calib=CAL)[0], lv0)
+
+
+def test_s9_same_direction_lead_kept():
+    tr = s9_track(-3.0, closing=5.0, z0=14.0, n=25)
+    lv0, _ = wr.mirror(tr, P)
+    assert lv0.max() >= 1
+    np.testing.assert_array_equal(wr.mirror(tr, P, suppress=S9, calib=CAL)[0], lv0)   # 5 < 8 + 9
+
+
+def test_s9_too_few_rows_kept():
+    tr = s9_track(-3.0)
+    lv0, _ = wr.mirror(tr, P)
+    first = int(np.argmax(lv0 >= 1))
+    assert first >= 2
+    sup = {"S9": {**S9["S9"], "min_rows": float(first + 2)}}   # the window holds first + 1 rows at the onset (< min_rows)
+    np.testing.assert_array_equal(wr.mirror(tr, P, suppress=sup, calib=CAL)[0], lv0)
+
+
+def test_s9_ego_nan_kept():
+    tr = s9_track(-3.0)
+    lv0, _ = wr.mirror(tr, P)
+    nan = wr.mirror(tr.assign(ego_speed_mps=np.nan), P, suppress=S9, calib=CAL)[0]
+    np.testing.assert_array_equal(nan, lv0)
+
+
+def test_s9_missing_calib_raises():
+    with pytest.raises(ValueError):
+        wr.mirror(s9_track(-3.0), P, suppress=S9)
+    with pytest.raises(ValueError):
+        wr.mirror(s9_track(-3.0), P, suppress=S9, calib={"cx": 0.0})
+
+
+def test_s9_calib_lookup(tmp_path):
+    runs = tmp_path / "runs"
+    a73 = _make_run(runs, "LaneTeach_20260101_120000_x", "v.mp4", track())
+    kit = _make_run(runs, "r0", "kitti_0005.mp4", track())
+    other = _make_run(runs, "zz", "zz.mp4", track())
+    one = {"cx": 1.0, "v0": 2.0, "H": 3.0}
+    assert wr.resolve_calib(one, a73) == one
+    cmap = {"20260101_120000": {"cx": 1, "v0": 2, "H": 3}, "kitti_0005": {"cx": 4, "v0": 5, "H": 6}, "default": {"cx": 7, "v0": 8, "H": 9}}
+    assert wr.resolve_calib(cmap, a73)["cx"] == 1
+    assert wr.resolve_calib(cmap, kit)["cx"] == 4
+    assert wr.resolve_calib(cmap, other)["cx"] == 7
+    assert wr.resolve_calib({"r0": {"cx": 0, "v0": 0, "H": 1}, **cmap}, kit)["H"] == 1     # run folder name wins
+    with pytest.raises(ValueError):
+        wr.resolve_calib({"kitti_0005": cmap["kitti_0005"]}, other)
+    with pytest.raises(ValueError):
+        wr.resolve_calib(None, other)
+
+
+def test_s9_cli(tmp_path):
+    runs = tmp_path / "runs"
+    _make_run(runs, "r0", "kitti_0005.mp4", s9_track(-3.0).drop(columns="ego_speed_mps"))
+    ego = tmp_path / "ego"
+    ego.mkdir()
+    pd.DataFrame({"video_ms": range(0, 3000, 100), "speed_mps": 8.0, "along_mps2": 0.0}).to_csv(ego / "kitti_0005.csv", index=False)
+    cal = tmp_path / "cal.json"
+    cal.write_text(json.dumps({"default": CAL}), encoding="utf-8")
+    args = ["--runs", str(runs), "--ego-dir", str(ego), "--suppress", "S9:m=9,hw=1.0", "--variants", "base"]
+    assert wr.main([*args, "--out", str(tmp_path / "o1"), "--calib", str(cal)]) == 0
+    out = pd.read_csv(tmp_path / "o1" / "base_r0_S9m9hw1.0" / "tracks.csv")
+    assert out.level.max() == 0
+    with pytest.raises(SystemExit):
+        wr.main([*args, "--out", str(tmp_path / "o2")])
+    cal.write_text(json.dumps({"other": CAL}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        wr.main([*args, "--out", str(tmp_path / "o3"), "--calib", str(cal)])
