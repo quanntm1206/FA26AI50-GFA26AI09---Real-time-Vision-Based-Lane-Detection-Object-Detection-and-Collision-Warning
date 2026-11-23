@@ -1731,6 +1731,18 @@
   "S11_rule": "block a new onset if 4-wheel AND rho >= rho0 AND P(front) >= 0.5 AND Xmed < -1.0 AND NOT converging; grid rho0 in {1.5, 2.0, 3.0}",
   "selection": "dev (107) with the amendment 49 rule (0 valid-threat dropped, most invalid), confirm dev_fresh (14); test_b1 report only; then the 9 untouched test segments once",
   "R4": "only if R1-R3 still fail because of appearance errors: fine-tune the viewpoint classifier on owner-labelled A73 crops (separate addendum, owner labelling)",
-  "descriptive_extra": "also report each cue alone (rho only, rho+left, rho+P(front)) per label class"
+  "descriptive_extra": "also report each cue alone (rho only, rho+left, rho+P(front)) per label class",
+  "result_R1_R3": {
+   "date": "2026-11-24",
+   "file": "E:/week_runs/a51/view_cls/s11_features.csv",
+   "R1_rho": "4-wheel median rho: invalid group a 1.50 (p10 1.04, p90 2.42), valid-threat 0.80 (p10 0.19, p90 2.10), valid-no-threat 0.61: separates in the median, tails overlap",
+   "S11_grid": {
+    "dev rho>=1.5/2.0/3.0": "invalid 7/2/1 of 62, valid-threat 1/1/0",
+    "dev_fresh": "0 of 5 at every point, 0 valid-threat",
+    "test_b1 (report)": "invalid 1/0/0 of 16, valid-threat 1/1/1 (082052 t=63.8 s oncoming car on a narrow rural road, rho 4.2, moving away left)"
+   },
+   "verdict": "only rho>=3.0 meets the zero-loss rule on dev and it drops 1 of 62 invalid (1.6 %): no useful gain; the rho>=3.0 point also hits a labelled threat on test_b1. NOT ADOPTED.",
+   "R4_decision_basis": "of the 8 valid-threat onsets that front+left gates hit, 3 are classifier appearance errors (fixable by R4 fine-tuning) but 5 are physically oncoming / crossing vehicles the owner labels as threats (narrow road, passing 1 m, crossing, turning): R4 cannot remove these, so the zero-loss gate cannot be met by any oncoming filter under the current labels"
+  }
  }
 }
