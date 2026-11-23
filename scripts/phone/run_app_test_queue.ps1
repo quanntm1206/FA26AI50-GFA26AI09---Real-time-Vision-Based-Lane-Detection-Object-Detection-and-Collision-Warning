@@ -18,7 +18,7 @@ Every run: wait for the battery (>= 20 % or charged back to >= 90 %, asks the us
 write host_power.csv (dumpsys battery at start / end). Existing labels are skipped, so the queue can be restarted.
 #>
 param(
-    [ValidateSet("A", "A4", "B", "C", "E", "P")] [string]$Group = "A",
+    [ValidateSet("A", "A4", "B", "C", "E", "P", "T")] [string]$Group = "A",
     [string]$Device = "",                       # adb serial or ip:port (Wi-Fi); "" = the only device
     # data root (handoff 2026-11-12): $env:ADAS_DATA_ROOT on a new machine, E:/adastest_data on the original PC
     [string]$DataRoot = $(if ($env:ADAS_DATA_ROOT) { $env:ADAS_DATA_ROOT } else { "E:/adastest_data" }),
@@ -41,7 +41,9 @@ param(
     [hashtable]$FpsOverride = @{},              # P: extra keys for F2-F10 (e.g. @{ gpu_backend = "opencl" } once F9 decides)
     [hashtable]$BExtras = @{},                  # B: extra keys added to every KITTI run (e.g. @{ ttc_gate = "on40" }); clip extras still win
     [hashtable]$F16Extras = $null,              # P: F16 = F15 + these extras (keys lane_curve, lane_smooth, lane_source, lane_every_max, box_smooth, lane_rowfilter, lane_occlusion, lead_debounce, ttc_gate, cutin, lane_window, lane_hud_smooth, lane_vp, lane_virtual, vl_cal); required with F16
-    [ValidateSet(600, 1200)] [int]$DurationP = 1200,  # P: 1200 = clip_20min (protocol); 600 = clip_10min (amendment 9 screening sweep)
+    [ValidateSet(600, 1200)] [int]$DurationP = 1200,  # P: 1200 = clip_20min (protocol); 600 = clip_10min (amendment 9 screening sweep); not used by T
+    [string[]]$Segments = @(),                  # T: local LaneTeach_<id>.mp4 paths (amendment 37 tier 2); gps from <drive>/raw/Documents/LaneTeach/<id>/gps.csv
+    [string]$TExtrasJson = "",                  # T: json object of run extras (the default stack), merged on top of the F16 base like the P F16 extras
     [datetime]$StopAt = [datetime]::MaxValue,   # do not start a run that would end after this time (phone needed back); exits the queue
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb).Source })
 )
@@ -91,6 +93,30 @@ if ($wantF16) {
         if ("$k" -ceq "vl_cal") { $F16Extras[$k] = Resolve-VlCal "$($F16Extras[$k])"; continue }
         $allowed = $F16Values["$k"]
         if ($allowed -cnotcontains "$($F16Extras[$k])") { throw "-F16Extras $k = '$($F16Extras[$k])' is not one of: $($allowed -join ', ')" }
+    }
+}
+# amendment 37 tier 2 (Group T): same key / value checks as the F16 extras; gps_csv is overridden per segment, so it is not checked here
+$TExtras = @{}
+if ($Group -eq "T") {
+    if (-not $Segments -or $Segments.Count -eq 0) { throw "Group T needs -Segments (local LaneTeach_<id>.mp4 paths)" }
+    if (-not $TExtrasJson -or -not (Test-Path -LiteralPath $TExtrasJson -PathType Leaf)) { throw "Group T needs -TExtrasJson (an existing json object file), got '$TExtrasJson'" }
+    $parsed = Get-Content -LiteralPath $TExtrasJson -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+    if ($parsed -isnot [hashtable]) { throw "-TExtrasJson $TExtrasJson must hold a json object" }
+    foreach ($k in @($parsed.Keys)) {
+        if ($F16Keys -cnotcontains "$k") { throw "-TExtrasJson key '$k' is not one of: $($F16Keys -join ', ')" }
+        if ("$k" -ceq "gps_csv") { continue }
+        if ("$k" -ceq "vl_cal") { $vc = $parsed[$k]; $TExtras[$k] = Resolve-VlCal $(if ($vc -is [string]) { $vc } else { $vc | ConvertTo-Json -Compress }); continue }
+        $allowed = $F16Values["$k"]
+        if ($allowed -cnotcontains "$($parsed[$k])") { throw "-TExtrasJson $k = '$($parsed[$k])' is not one of: $($allowed -join ', ')" }
+        $TExtras[$k] = "$($parsed[$k])"
+    }
+    $probe = Get-Command ffprobe -ErrorAction SilentlyContinue
+    if (-not $probe) { throw "ffprobe not found on PATH (Group T needs it for duration_s)" }
+    foreach ($s in $Segments) {
+        if (-not (Test-Path -LiteralPath $s -PathType Leaf)) { throw "segment $s does not exist" }
+        if ((Split-Path $s -Leaf) -notmatch '^LaneTeach_(.+)\.mp4$') { throw "segment $s is not named LaneTeach_<id>.mp4" }
+        $gp = Join-Path (Split-Path (Split-Path $s -Parent) -Parent) "Documents/LaneTeach/$($Matches[1])/gps.csv"
+        if (-not (Test-Path -LiteralPath $gp -PathType Leaf)) { throw "gps file $gp for segment $s does not exist" }
     }
 }
 if (-not $Out) { $Out = Join-Path $DataRoot "runs" }
@@ -331,6 +357,45 @@ switch ($Group) {
             $order = if ($r % 2 -eq 0) { [array]::Reverse($vs); $vs } else { $vs }
             foreach ($v in $order) { Run-One "$Tag${v}_r$r" $c (Merge-Es $base ($fps[$v])) $DurationP $true $minP }
             if ($r % 2 -eq 0) { [array]::Reverse($vs) }
+        }
+    }
+    "T" {
+        # amendment 37 tier 2: default stack (F15 + -TExtrasJson, built like F16) over arbitrary A73 drive segments; duration and gps per segment
+        $base = @{ lane_mode = "async"; det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16"; det_backend = "gpu"; gpu_opts = "tuned" }
+        $f15 = @{ lane_model = "ufldv2s800_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "speed"; lane_smooth = "v2"; det_variant = "544x960_fp16_dd" }
+        if ($FpsLane) { if ($f15.lane_model -like "ufldv2s800_gpu*") { $f15.lane_model = $FpsLane } }
+        foreach ($kv in $FpsOverride.Keys) { $f15[$kv] = $FpsOverride[$kv] }
+        $tStack = @{} + $f15
+        foreach ($k in $TExtras.Keys) { $tStack["$k"] = "$($TExtras[$k])" }
+        foreach ($seg in $Segments) {
+            $name = Split-Path $seg -Leaf
+            $null = $name -match '^LaneTeach_(.+)\.mp4$'; $id = $Matches[1]
+            $label = "T_$id"
+            if (Test-Path (Join-Path (Join-Path $Out $Group) "$label/DONE")) { Write-Output "SKIP $label"; continue }
+            $gpsSrc = Join-Path (Split-Path (Split-Path $seg -Parent) -Parent) "Documents/LaneTeach/$id/gps.csv"
+            $gpsName = "gps_$id.csv"
+            $gpsTmp = Join-Path ([IO.Path]::GetTempPath()) $gpsName
+            $rows = @(Import-Csv -LiteralPath $gpsSrc | ForEach-Object { "$($_.video_ms),$($_.speed_mps),$($_.speed_acc_mps)" })
+            if ($rows.Count -eq 0) { throw "gps file $gpsSrc has no rows" }
+            @("video_ms,speed_mps,speed_acc_mps") + $rows | Set-Content -LiteralPath $gpsTmp -Encoding utf8NoBOM
+            $dur = [int][math]::Floor([double]((& ffprobe -v error -show_entries format=duration -of csv=p=0 $seg) -join "").Trim())
+            if ($dur -lt 1) { throw "ffprobe duration of $seg is $dur s" }
+            $c = Push-Clip $seg
+            Push-Clip $gpsTmp | Out-Null
+            $es = Merge-Es $base $tStack
+            $es["gps_csv"] = "clips/$gpsName"
+            Write-Output "T $label duration_s=$dur gps_rows=$($rows.Count)"
+            $minT = [int][math]::Floor($dur * 2000 / 1200)
+            $before = $script:failedRuns
+            Run-One $label $c $es $dur $true $minT
+            Remove-Item -LiteralPath $gpsTmp -Force -ErrorAction SilentlyContinue
+            # free the phone storage once the run is pulled (local files stay)
+            if ($script:failedRuns -eq $before -and (Test-Path (Join-Path (Join-Path $Out $Group) "$label/DONE"))) {
+                foreach ($f in @($name, $gpsName)) {
+                    Sh "rm -f /data/local/tmp/$f" | Out-Null
+                    Sh "run-as $pkg rm -f files/clips/$f" | Out-Null
+                }
+            }
         }
     }
     "E" {
