@@ -60,6 +60,18 @@ def _may_reach(ego: dict, o: dict, horizon_s: float) -> bool:
     return d <= vrel * horizon_s + r + 1e-6
 
 
+FRONT_ONLY = False          # amendment 53 post-hoc option (--front-only): count only actors ahead, inside the camera half-FOV
+FRONT_HALF_FOV_DEG = 45.0   # fx 640 on a 1280 px image -> +-45 deg
+
+
+def _in_front(ego: dict, o: dict) -> bool:
+    dx, dy = o["x"] - ego["x"], o["y"] - ego["y"]
+    yaw = math.radians(ego["yaw_deg"])
+    xr = dx * math.cos(yaw) + dy * math.sin(yaw)          # forward
+    yr = -dx * math.sin(yaw) + dy * math.cos(yaw)         # left
+    return xr > ego["extent_x"] and abs(math.degrees(math.atan2(yr, xr))) <= FRONT_HALF_FOV_DEG
+
+
 def tick_gt(actors: list) -> tuple[bool, float, str, float]:
     """(threat_now, ttc_min, type of the min-ttc actor, ego speed) for the actors of one tick."""
     ego_a = next((a for a in actors if a.get("ego")), None)
@@ -71,6 +83,8 @@ def tick_gt(actors: list) -> tuple[bool, float, str, float]:
         if a.get("ego"):
             continue
         o = _state(a)
+        if FRONT_ONLY and not _in_front(ego, o):
+            continue
         if not _may_reach(ego, o, onc_gt.TTC_HORIZON_S):
             continue
         thr = False
@@ -284,7 +298,10 @@ def main(argv=None) -> int:
     ap.add_argument("--episodes", default=None, help="comma list; default: all of episodes.jsonl (oracle) / the runs found")
     ap.add_argument("--out-dir", type=Path, required=True)
     ap.add_argument("--gt-cache", type=Path, default=None)
+    ap.add_argument("--front-only", action="store_true", help="amendment 53 post-hoc: GT threats only from actors ahead in the camera FOV")
     a = ap.parse_args(argv)
+    global FRONT_ONLY
+    FRONT_ONLY = bool(a.front_only)
     if a.gate_sweep and a.config != "camera_radar":
         ap.error("--gate-sweep needs --config camera_radar")
     eps_meta = {}

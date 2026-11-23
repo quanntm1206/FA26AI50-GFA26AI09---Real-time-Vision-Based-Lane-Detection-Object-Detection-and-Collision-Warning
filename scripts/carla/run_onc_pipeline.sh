@@ -35,7 +35,7 @@ echo "episodes: $(wc -l < "$W/episodes.txt")"
 if want video; then   # 1. frames -> 10 fps H.264
   while read -r ep; do
     [ -s "$W/mp4/$ep.mp4" ] && continue
-    ffmpeg -y -loglevel error -framerate 10 -i "$CAP/frames/$ep/%06d.jpg" -c:v libx264 -pix_fmt yuv420p "$W/mp4/$ep.mp4"
+    ffmpeg -nostdin -y -loglevel error -framerate 10 -i "$CAP/frames/$ep/%06d.jpg" -c:v libx264 -pix_fmt yuv420p "$W/mp4/$ep.mp4"
   done < "$W/episodes.txt"
 fi
 
@@ -43,7 +43,7 @@ if want detect; then   # 2. detector + tracker + EKF TTC, one run folder per epi
   while read -r ep; do
     [ -s "$W/cam_raw/pcD1ekfh_$ep/tracks.csv" ] && continue
     $PY scripts/phone/pc_ttc_kitti.py --dtt $DTT --weights $DD --seqs "$ep" --video "$W/mp4/$ep.mp4" \
-      --sample-fps 10 --fy 640 --cx 640 --cy 360 --cam-h 1.5 --out "$W/cam_raw" >> "$W/detect.log" 2>&1 || echo "detect $ep FAIL"
+      --sample-fps 10 --fy 640 --cx 640 --cy 360 --cam-h 1.5 --out "$W/cam_raw" < /dev/null >> "$W/detect.log" 2>&1 || echo "detect $ep FAIL"
   done < "$W/episodes.txt"
 fi
 
@@ -102,7 +102,7 @@ if want replay; then   # 5. warning rules: camera base + S9 sweep, camera_radar 
 fi
 
 if want score; then   # 6. GT scoring
-  S="$PYS scripts/carla/score_onc.py --cap $CAP --out-dir $W/scores --gt-cache $W/gt_cache"
+  S="$PYS scripts/carla/score_onc.py --cap $CAP --out-dir ${SCORES:-$W/scores} --gt-cache ${GTC:-$W/gt_cache} ${SCORE_EXTRA:-}"
   $S --config oracle
   $S --config camera --point base --runs "$W/replay/camera_base"
   for M in $S9_M; do $S --config camera --point "S9_m${M}_hw1" --runs "$W/replay/camera_S9_m$M"; done
@@ -110,6 +110,6 @@ if want score; then   # 6. GT scoring
 fi
 
 if want tradeoff; then
-  $PYS scripts/carla/tradeoff_onc.py --scores "$W/scores" --png docs/reports/app/carla_tradeoff_v53.png | tee "$W/tradeoff.txt"
+  $PYS scripts/carla/tradeoff_onc.py --scores "${SCORES:-$W/scores}" --png ${PNG:-docs/reports/app/carla_tradeoff_v53.png} | tee "${SCORES:-$W/scores}/tradeoff.txt"
 fi
 echo "ONC PIPELINE DONE $(date +%T)"
