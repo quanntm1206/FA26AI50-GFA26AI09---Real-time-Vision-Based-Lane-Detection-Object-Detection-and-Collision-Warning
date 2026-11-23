@@ -1625,6 +1625,13 @@
    "replay_on_labelled_dev": "S9 replay (commit 66b4633, calib E:/week_runs/calib_a73.json) on dev 090054/094055/100056: ref 143 onsets -> S9 134; removed 7 labelled onsets, all invalid (7/62), 0 valid; 1 new onset (a blocked onset re-fires after the 1 s window slides). The offline estimate of 12 (48c) was optimistic: the replay is the reference number.",
    "g2_kitti": "PASS: dev (3 seqs) and test (15 seqs) identical to reference (false/min 2.471 / 1.956, recall 0.765 / 0.823, paired diff CI [0, 0]): S9 never fires on KITTI",
    "pending": "g1 fresh dev 122655 (phone run + owner labels), g3 A73 test once"
+  },
+  "g1_result": {
+   "date": "2026-11-24",
+   "data": "fresh dev segment 122655 (never used for selection), calib cx 1014.8 / v0 550.4 / H 1.367 (calib_a73.json), owner labels E:/week_runs/label_g1/labels_owner_g1.csv (14 onsets: 9 valid (7 threat), 5 invalid)",
+   "ref": "14 onsets, 5 invalid -> 15.0/h (CI 4.9-35.0), 7 valid-threat",
+   "S9": "12 onsets; removed 2 (both invalid, 56.7 and 36.9 km/h), 0 valid removed, 0 new onsets -> 3 invalid -> 9.0/h (CI 1.9-26.3), 7 valid-threat kept",
+   "verdict": "g1 PASS (0 valid threat lost, >= 1 invalid dropped); next g3 = A73 test once"
   }
  },
  "amendment_50": {
