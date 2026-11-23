@@ -1583,7 +1583,14 @@
    "hypothesis": "oncoming / beyond-median vehicles (66 % of invalid) close faster than the ego speed; a same-direction lead cannot. Single-frame TTC closing is too noisy (amendment 45), a 1.0 s least-squares range slope of the lead track is smoother (48a feature medians)",
    "features": "closing_1s = -(least-squares slope of range_m over the lead track rows in [t-1.0, t] s), >= 3 rows; ego speed v = segment GPS speed at t (ego csv)",
    "rule": "drop if closing_1s > v + m; grid m in {3, 6, 9} m/s; < 3 rows -> keep",
-   "pick": "among passing points the one dropping most invalid; tie -> larger m"
+   "pick": "among passing points the one dropping most invalid; tie -> larger m",
+   "result": "NOT PASS: m3 invalid 42 / valid-threat 6; m6 30 / 3; m9 15 / 2. The valid threats dropped have Xmed -1.2..-0.3 m (in path) except two at |X| ~10 m; the invalid dropped have Xmed median -3.1 m (left = oncoming side in right-hand traffic)"
+  },
+  "48c": {
+   "registered": "2026-11-23, after 48b, before any 48c number",
+   "hypothesis": "in right-hand traffic (Vietnam) the oncoming flow is on the LEFT: a lead that closes faster than the ego speed AND sits left of the ego corridor is oncoming traffic; a fast-closing lead inside the corridor can be a real threat and must be kept",
+   "rule": "drop if closing_1s > v + m AND Xmed < -hw (48a/48b features); grid m in {3, 6, 9} m/s x hw in {1.0, 1.5, 2.0} m",
+   "pick": "among passing points the one dropping most invalid; tie -> larger m, then larger hw"
   }
  }
 }
