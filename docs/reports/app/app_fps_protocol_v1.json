@@ -1674,6 +1674,20 @@
    "model": "openai/clip-vit-base-patch32 via transformers (HF hub), prompts 'a photo of the front of a car', 'a photo of the rear of a car', 'a photo of the side of a car' (vehicle word replaced by motorcycle for rider/motorcycle leads)",
    "readout": "P(front) distribution per label class and error group; fraction of group (a) with front as argmax vs fraction of valid-threat with front as argmax"
   },
-  "51b_classifier": "only if 51a separates: MobileNetV3-small (timm) rear/front/side from KITTI tracking alpha labels, registered as an addendum before training"
+  "51b_classifier": {
+   "registered": "2026-11-24, after 51a, before training / any 51b number",
+   "data": "KITTI tracking training image_02 + label_02 (21 seqs), classes Car / Van / Truck, not DontCare, truncated <= 0.5, occluded <= 1, box height >= 25 px; viewpoint from alpha: rear if |alpha + pi/2| < pi/4, front if |alpha - pi/2| < pi/4, else side; split by sequence: val = 0004, 0009, 0013, 0018 (others train)",
+   "model": "timm mobilenetv3_small_100 (ImageNet pretrained), crop padded 10 %, 96x96, 3 classes, 8 epochs, AdamW lr 1e-3, seed 17; report val accuracy and confusion matrix",
+   "use": "S10 applies ONLY to car / truck / bus / van leads: block a new onset when P(front) >= p (median over the lead track rows in the last 1.0 s, >= 3 crops) AND Xmed_1s < -hw (hw 1.0). Grid p in {0.5, 0.7, 0.9}; selection on dev (107) with the amendment 49 rule (0 valid-threat dropped, most invalid); confirm on dev_fresh (14) ; then the 9 untouched test segments once. test_b1 reported only (already seen by S9).",
+   "offline_first": "evaluated on onset-frame crops first (single crop) as in 51a, then replayed with the per-track median if it passes"
+  },
+  "51a_result": {
+   "date": "2026-11-24",
+   "file": "E:/week_runs/a51/clip_views.csv",
+   "argmax_front": "4-wheel invalid group a: 37/37 front; 4-wheel valid-threat: 17/50 front (zero-shot noisy); two-wheel: viewpoint unreliable",
+   "front_and_left (p_front>=p, Xmed<-1.0), all classes": "dev p0.5: 27/62 invalid, 1 valid-threat; test_b1 p0.5: 2/16 invalid, 5 valid-threat (4 of 5 are rider / pedestrian)",
+   "4_wheel_only": "dev p0.5/0.6/0.7: invalid 24/15/11 of 62, valid-threat 1/1/1; dev_fresh: 2/2/1 of 5, 0; test_b1: 1/1/0 of 16, valid-threat 1/0/0",
+   "reading": "the viewpoint signal separates oncoming CARS (group a) strongly; two-wheelers and pedestrians must be excluded (risk listed in the plan); zero-shot CLIP is too noisy to use directly -> 51b"
+  }
  }
 }
