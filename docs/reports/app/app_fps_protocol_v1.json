@@ -1205,5 +1205,19 @@
   "deviation_battery": "2026-11-23 ~15:30, before any G9 run: owner AFK ~5 h ('không cần đợi input'), phone at 67 % and unplugged, nobody can charge it, so the '>= 85 % before A1' start condition of this amendment cannot be met; G9 starts at the level available, thermal 0 and unplugged, with >= 25 % before every run (amendment 12d, the rule G7 used). ABBA order balances the battery drift between arms. No gate changed",
   "deviation_smoke": "the queue only accepts -DurationP 600 / 1200: the phone smoke is ONE 600 s run of B (448x800) only (load check + det_ms p50); the 544x960 det_ms reference is the G9 A1 run instead of a same-session smoke",
   "result": "2026-11-23: offline gate FAIL. BDD val 7-class mAP50 448x800 TFLite 0.5423 (pt same method 0.5424) < G1 0.5673; 544x960 TFLite 0.5788. AP50 ped 0.578 rider 0.442 car 0.760 truck 0.583 bus 0.576 moto 0.417 bike 0.441 (E:/week_runs/det448/result.json, TFLite sha a7ca5064...). Stopped: phone smoke cancelled before its run started, G9 not run. Detector stays 544x960_fp16_dd. The asset + variants entry stay in the tree (opt-in extra, unused by defaults)"
+ },
+ "amendment_36": {
+  "registered": "2026-11-23, owner request 'Đăng ký + chạy', descriptive (no gate), before any number",
+  "question": "how much does the KITTI FCW quality of the PC pipeline drop when the stack runs at 5 Hz (A73 thermal cap MODERATE+headroom) instead of 10 Hz?",
+  "method": "scripts/phone/pc_ttc_kitti.py video mode on the 16 H.264 replay clips /mnt/e/adastest_data/kitti_replay/kitti_<seq>.mp4 (same as amendment 28 row 2, pc_ladder_b1.sh), --sample-fps 10 and --sample-fps 5, for D-d (phone model best.pt) and D1 (teacher d1_rfs_best.pt); rows filled v2m_m := range_m (as L1vin); app warning mirror warn_rules_replay.py --variants base; scored with kitti_replay_score.py + kitti_false_warnings.py unchanged (10 Hz GT; at 5 Hz only even frames carry predictions, so TTC coverage is expected to halve and is not compared)",
+  "runs": {
+   "R10_Dd": "D-d 10 Hz (reproduces amendment 28 row 2: 1.052 / 0.724 / 0.844)",
+   "R5_Dd": "D-d 5 Hz",
+   "R10_D1": "D1 10 Hz",
+   "R5_D1": "D1 5 Hz"
+  },
+  "readout": "false/min, P, R, F1, missed events, first-warning delay median/p90, TTC MAE: 5 Hz vs 10 Hz per model; KPI reference false <= 1.0 /min, R >= 0.70",
+  "limits": "PC detector path and ByteTrack, not the phone's TFLite path or SimpleTracker; the phone at 5 Hz also has thermal timing jitter not modelled here",
+  "outputs": "E:/week_runs/a36/"
  }
 }
