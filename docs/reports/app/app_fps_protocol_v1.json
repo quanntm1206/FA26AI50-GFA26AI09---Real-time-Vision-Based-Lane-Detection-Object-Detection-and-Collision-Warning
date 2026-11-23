@@ -1567,5 +1567,15 @@
    "verdict": "NOT PASS (rule needs >= 30 % invalid dropped AND 0 valid-threat dropped; every point drops >= 12 valid threats). The IMU path term adds little (median |y_path| ~0.1 m in city driving). Calibration improves separation over the app default (invalid dropped 45 -> 54 at 1.5 m) but the single-frame lateral of a monocular box bottom is too noisy for a zero-loss gate.",
    "outputs": "E:/week_runs/label_dev4/a47_path.csv; script E:/week_runs/a47_path.py"
   }
+ },
+ "amendment_48": {
+  "registered": "2026-11-23, owner: autonomous research loop ('nghiên cứu -> chạy thử -> nếu tốt hơn thì ngưng, không thì lặp lại'), before any number",
+  "loop_goal": "a candidate onset gate that, on the 107 owner-labelled A73 dev onsets (amendment 45), drops >= 30 % of invalid onsets (>= 19 of 62) AND drops 0 valid onsets with a developed threat (0 of 36); then must not lower KITTI recall below 0.70 / raise missed events (paired bootstrap, amendment 43). Max 4 iterations (amendments 48a-48d); each iteration registered here before its number; stop at the first pass or after 4.",
+  "48a": {
+   "hypothesis": "single-frame lateral is too noisy (amendment 47); a 1.0 s temporal median of the calibrated lateral X of the lead track removes noise, and a cut-in (valid threat outside the corridor) shows a lateral velocity toward the ego path (Mobileye-style multi-frame cut-in measurement, US patents 10209712 family / CIPV via lane analysis)",
+   "features": "per onset, lead track rows in [t-1.0, t] s of the ref mirror tracks.csv; X_k calibrated as amendment 47 (per-segment H, v0, cx); Xmed = median X_k; v_lat = least-squares slope of X_k vs time (m/s); approaching = Xmed * v_lat < 0",
+   "rule": "drop if |Xmed| > hw AND NOT (approaching AND |v_lat| >= vmin); grid hw in {1.5, 2.0, 2.5} m x vmin in {0.3, 0.6} m/s; < 3 rows in the window -> keep",
+   "pick": "among passing points the one dropping most invalid; tie -> larger hw"
+  }
  }
 }
