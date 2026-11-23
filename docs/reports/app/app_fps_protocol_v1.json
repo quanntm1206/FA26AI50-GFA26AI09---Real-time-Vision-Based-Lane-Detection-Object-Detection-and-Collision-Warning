@@ -1451,5 +1451,23 @@
    "vs_pc_geo (42)": "false counts identical at every point; true +1 (ref) / -1 (v10r10) / -1 (v10r0) / +1 (v5r0) / +1 (v5r10)",
    "reading": "with no ego lane geo_hold only adds held leads (+4 % lead rows) and changes neither the false onsets nor the S6 effect; conclusions of amendment 42 hold for the app's lead mode. Kotlin parity: geo_hold branch passes relationOf only (no lateralMOf, ego null), so LeadHold's lateral-jump checks do not run on the app either — mirrored."
   }
+ },
+ "amendment_43": {
+  "registered": "2026-11-23, before any number (professor-review fixes, PC-only steps)",
+  "42c": {
+   "question": "S6 v10 r0 (block every new onset below 10 km/h) vs v10 r10 (block repeats only) on A73",
+   "data": "A73 dev segments 090054, 094055, 100056, 122655 (amendment 37 split), phone default runs E:/week_runs/tier2/T, ego E:/week_runs/ego/a73_<id>.csv",
+   "labels": "every onset of ref, r10 and r0 hand-labelled by the owner (IVBSS definition, ±5 s clip) — union of onsets labelled once",
+   "rule": "choose r0 over r10 only if r0 removes >= 1 more invalid onset AND removes 0 valid (hand-labelled) onsets that r10 keeps; else keep r10. Then the winner runs once on the A73 test segments."
+  },
+  "kitti_test2": {
+   "sequences": [
+    "0018",
+    "0019"
+   ],
+   "status": "PROPOSED, needs owner approval: these two were excluded because they overlap the detector's Object Test D3 images (kitti_replay_prepare.py:19). Using them for FCW evaluation does not train on them, but it does put D3 images into an FCW decision. Run once, final configuration only, after phone replay.",
+   "note": "only 2 sequences remain unused in KITTI tracking training; the main held-out for the final claim is the A73 test (11 segments, ~3 h, hand labels)"
+  },
+  "statistics": "from now on every KITTI comparison reports the paired sequence bootstrap of E:/week_runs/paired_boot.py (false/min and recall diff CI95); 'improvement' only if the diff CI upper bound < 0"
  }
 }
