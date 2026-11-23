@@ -1619,6 +1619,12 @@
    "g3_a73_test": "run ONCE on the 11 A73 test segments after g1 and g2: owner labels the union; report invalid/h with Poisson CI for ref and S9, valid-threat lost must be 0",
    "then": "Kotlin port (default off), parity with the replay on phone logs, ABBA, owner video approval before any default change"
   },
-  "implementation": "warn_rules_replay.py S9 (--suppress 'S9:m=9,hw=1.0' + --calib file per run), spec docs/specs/kiro_a49_s9_oncoming.md"
+  "implementation": "warn_rules_replay.py S9 (--suppress 'S9:m=9,hw=1.0' + --calib file per run), spec docs/specs/kiro_a49_s9_oncoming.md",
+  "progress": {
+   "date": "2026-11-23",
+   "replay_on_labelled_dev": "S9 replay (commit 66b4633, calib E:/week_runs/calib_a73.json) on dev 090054/094055/100056: ref 143 onsets -> S9 134; removed 7 labelled onsets, all invalid (7/62), 0 valid; 1 new onset (a blocked onset re-fires after the 1 s window slides). The offline estimate of 12 (48c) was optimistic: the replay is the reference number.",
+   "g2_kitti": "PASS: dev (3 seqs) and test (15 seqs) identical to reference (false/min 2.471 / 1.956, recall 0.765 / 0.823, paired diff CI [0, 0]): S9 never fires on KITTI",
+   "pending": "g1 fresh dev 122655 (phone run + owner labels), g3 A73 test once"
+  }
  }
 }
