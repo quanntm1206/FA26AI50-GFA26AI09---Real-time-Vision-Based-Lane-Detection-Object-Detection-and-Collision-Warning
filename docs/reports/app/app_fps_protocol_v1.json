@@ -1597,7 +1597,15 @@
    "registered": "2026-11-23, after 48c, before any 48d number (last iteration of the loop)",
    "hypothesis": "oncoming evidence should hold over a longer history: require the fast-closing condition on BOTH the 1.0 s and the 2.0 s range-slope windows (sustained, less noise) together with the left-of-corridor condition",
    "rule": "drop if closing_1s > v + m AND closing_2s > v + m AND Xmed_1s < -hw; grid m in {3, 6} m/s x hw in {1.0, 1.5}; closing_2s from rows in [t-2.0, t] s, >= 5 rows else keep",
-   "pick": "most invalid dropped among passing points; tie -> larger m, larger hw"
+   "pick": "most invalid dropped among passing points; tie -> larger m, larger hw",
+   "result": "NOT PASS: m3 hw1.0/1.5 invalid 28/25, valid-threat 2/1; m6 hw1.0/1.5 20/17 vs 1/1 (the same onset 100056_0652029)"
+  },
+  "loop_verdict": {
+   "date": "2026-11-23",
+   "status": "STOPPED after the registered maximum of 4 iterations, goal not met",
+   "best_points": "48c m6 hw1.5: 19/62 invalid dropped (30.6 %), 1/36 valid threat lost; 48c m3 hw1.5: 25/62 (40 %), 1/36; 48c m9: 12/62, 0/36",
+   "finding": "oncoming traffic on the LEFT that closes faster than the ego speed over a 1 s track history is the strongest physically-motivated separator found (amendments 45-48); every zero-loss point stays below the 30 % target, and all near-pass points lose the same single labelled valid threat (100056_0652029: 42 m, 9.9 m left, closing 14.3 m/s at 5.4 m/s ego)",
+   "not_done": "no rule selected, nothing implemented in the app, no A73 test segment and no KITTI test touched"
   }
  }
 }
