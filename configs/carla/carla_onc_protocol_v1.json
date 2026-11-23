@@ -1,0 +1,222 @@
+{
+ "schema": "carla-onc-protocol-v1",
+ "note": "offline research data in simulation; amendment 53 step 3 (oncoming / VN-mix capture, camera + radar + full actor GT)",
+ "carla": {
+  "host": "localhost",
+  "port": 2000,
+  "version": "0.9.16",
+  "timeout_s": 60.0,
+  "fixed_delta_seconds": 0.1,
+  "seed": 5301
+ },
+ "ego_blueprint": "vehicle.tesla.model3",
+ "camera": {
+  "width": 1280,
+  "height": 720,
+  "fov_deg": 90.0,
+  "mount_xyz_m": [
+   0.8,
+   0.0,
+   1.5
+  ],
+  "pitch_deg": -3.0,
+  "jpeg_quality": 92,
+  "profile_reference": "E:/FA26AI71_Quan/carla_captures/capture_fa_v1/camera.json"
+ },
+ "radar": {
+  "mount_xyz_m": [
+   2.3,
+   0.0,
+   1.0
+  ],
+  "attributes": {
+   "horizontal_fov": "35",
+   "vertical_fov": "10",
+   "range": "100"
+  },
+  "point_format": "[velocity_mps, depth_m, azimuth_rad, altitude_rad]; velocity < 0 = approaching"
+ },
+ "gap_definition": "gap_m = lateral distance from the ego lane edge (centre line) to the nearest side of the oncoming bounding box; its path is offset from its lane centre accordingly",
+ "gt": {
+  "radius_m": 100.0,
+  "pose": "x, y = world-frame bounding-box centre (m); yaw_deg = CARLA actor yaw; vx, vy = world velocity (m/s); extent_x, extent_y = bounding-box half sizes (m)",
+  "base_type_map": {
+   "car": "car",
+   "van": "truck",
+   "truck": "truck",
+   "bus": "truck",
+   "motorcycle": "motorcycle",
+   "bicycle": "bicycle"
+  },
+  "base_type_default_4_wheels": "car"
+ },
+ "weathers": [
+  "ClearNoon",
+  "CloudySunset"
+ ],
+ "other_types": {
+  "car": {
+   "preferred": [
+    "vehicle.audi.tt"
+   ],
+   "number_of_wheels": 4,
+   "base_type": [
+    "car"
+   ]
+  },
+  "truck": {
+   "preferred": [
+    "vehicle.carlamotors.carlacola"
+   ],
+   "number_of_wheels": 4,
+   "base_type": [
+    "truck"
+   ]
+  },
+  "motorcycle": {
+   "preferred": [
+    "vehicle.kawasaki.ninja"
+   ],
+   "number_of_wheels": 2,
+   "base_type": [
+    "motorcycle"
+   ]
+  }
+ },
+ "scenarios": {
+  "ONC_PASS": {
+   "kind": "pair",
+   "maps": [
+    "Town01",
+    "Town02"
+   ],
+   "gap_m": [
+    1.5,
+    2.5
+   ],
+   "ego_kmh": [
+    20,
+    40
+   ],
+   "other_kmh": [
+    20,
+    40
+   ],
+   "other_types": [
+    "car",
+    "truck",
+    "motorcycle"
+   ],
+   "weather_assignment": "alternate",
+   "start_dist_m": 80.0,
+   "duration_s": 15.0,
+   "straight_extra_m": 20.0
+  },
+  "ONC_NARROW": {
+   "kind": "pair",
+   "maps": [
+    "Town02"
+   ],
+   "gap_m": [
+    0.6,
+    1.0
+   ],
+   "ego_kmh": [
+    20,
+    40
+   ],
+   "other_kmh": [
+    20,
+    40
+   ],
+   "other_types": [
+    "car",
+    "truck",
+    "motorcycle"
+   ],
+   "weather_assignment": "alternate",
+   "start_dist_m": 80.0,
+   "duration_s": 15.0,
+   "straight_extra_m": 20.0,
+   "narrowest_lane_quantile": 0.25,
+   "deviation": "Town07 not installed on this server (maps: Town01-05, Town10HD); Town02 narrowest lanes used (narrowest_lane_quantile 0.25)"
+  },
+  "CCFhos": {
+   "kind": "pair",
+   "maps": [
+    "Town01",
+    "Town02"
+   ],
+   "gap_m": [
+    null
+   ],
+   "ego_kmh": [
+    20,
+    40
+   ],
+   "other_kmh": [
+    30
+   ],
+   "other_types": [
+    "car",
+    "truck",
+    "motorcycle"
+   ],
+   "weather_assignment": "cross",
+   "start_dist_m": 150.0,
+   "duration_s": 25.0,
+   "straight_extra_m": 20.0,
+   "trigger_ttc_s": 4.0,
+   "drift_s": 2.0
+  },
+  "CCFtap": {
+   "kind": "tap",
+   "maps": [
+    "Town10HD"
+   ],
+   "gap_m": [
+    null
+   ],
+   "ego_kmh": [
+    20,
+    30
+   ],
+   "other_kmh": [
+    10,
+    20
+   ],
+   "other_types": [
+    "car",
+    "truck",
+    "motorcycle"
+   ],
+   "weather_assignment": "cross",
+   "duration_s": 15.0,
+   "cross_time_s": 6.0,
+   "back_len_m": 80.0
+  },
+  "VN_MIX": {
+   "kind": "vn",
+   "maps": [
+    "Town01",
+    "Town10HD"
+   ],
+   "drives_per_map": 3,
+   "duration_s": 600.0,
+   "weather_assignment": "alternate",
+   "ego_kmh_range": [
+    30,
+    45
+   ],
+   "n_npc": 80,
+   "two_wheeler_fraction": 0.45,
+   "two_wheeler_lane_offset_m": [
+    -0.6,
+    0.6
+   ],
+   "random_lanechange_percentage": 10,
+   "ignore_lights_percentage": 5,
+   "distance_to_leading_vehicle_m": 2.0
+  }
+ }
+}

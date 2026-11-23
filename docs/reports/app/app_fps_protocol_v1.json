@@ -1774,6 +1774,14 @@
    "server": "CARLA 0.9.16 server_version 0.9.16, Town04, sync 10 Hz",
    "script": "E:/week_runs/carla/radar_sign_test.py (result radar_sign_test.json)",
    "result": "target driving TOWARD the parked ego at 8 m/s: radar velocity median -7.99 m/s; AWAY: +7.99 m/s -> negative = approaching; points on the target (azimuth < 5 deg, depth within 4 m of the near face) depth median 25.6 m at centre range 28.0 m (near face ~2.3 m in front of the centre); most raw points in the beam are road / static returns with velocity 0 -> association must gate by box azimuth AND depth"
+  },
+  "step3_capture_tool": {
+   "date": "2026-11-24",
+   "code": "scripts/carla/carla_onc_capture.py, onc_gt.py, configs/carla/carla_onc_protocol_v1.json, tests/carla/test_onc_gt.py (8 passed)",
+   "smoke": "ONC_PASS Town01 150 frames, radar median 72 pts/tick, target in view 150/150, no collision; CCFtap Town10HD collision at 5.6 s; CCFhos Town01 collision at 10.8 s (drift 3.9 s before); VN_MIX Town01 60 s: 80 NPCs, 36 two-wheelers (45 %)",
+   "blueprints": "car vehicle.audi.tt, truck vehicle.carlamotors.carlacola, motorcycle vehicle.kawasaki.ninja",
+   "deviation": "Town07 not installed -> ONC_NARROW runs on Town02 (narrowest lanes); gap_m = centre line to the nearest side of the other actor (side-to-side gap is larger, ~+0.9 m in Town01); the threat label comes from the geometric GT anyway",
+   "grid": "126 episodes: ONC_PASS 48, ONC_NARROW 24, CCFhos 24, CCFtap 24 (Town10HD), VN_MIX 6 x 10 min"
   }
  }
 }
