@@ -404,7 +404,7 @@ def ego_csv_path(ego_dir: Path, run: Path) -> Path:
     if m:
         return ego_dir / f"{m.group(1)}.csv"
     for text in (run.name, video):
-        m = re.search(r"(?:LaneTeach_|(?<![0-9A-Za-z])T_)([0-9A-Za-z]+)", text)
+        m = re.search(r"(?:LaneTeach_|(?<![0-9A-Za-z])T_)(\d{8}_\d{6}|[0-9A-Za-z]+)", text)   # A73 ids are YYYYMMDD_HHMMSS
         if m:
             return ego_dir / f"a73_{m.group(1)}.csv"
     for text in (run.name, video):     # comma2k19: c<3 digits>
