@@ -1305,5 +1305,10 @@
    "split_note": "dev = clips already used for tuning (vault A73 dev 090054/100056/122655, TC frames 094055); test = 11 segments ≈ 3.0 h, needed for the 3 h exposure; 130656 (+30 s of 132657) is the ABBA Clip20, used for FPS / the 560 s warning, never for tuning false-warning thresholds — disclosed. Thresholds are tuned on KITTI dev 0004/0009/0013 + A73 dev only; test is run once per final candidate."
   },
   "comma2k19": "side benchmark only (owner), 1 chunk ≈ 3.3 h after the owner frees >= 40 GB on E; FP per comma.ai definition; never used for tuning"
+ },
+ "amendment_38": {
+  "registered": "2026-11-23 (code step of the amendment 37 plan, no FCW number involved)",
+  "what": "scripts/phone/ego_signals.py: per-frame ego speed / longitudinal accel; KITTI from OXTS vf/af, A73 from IMU projected on a fitted axis (fallback GPS derivative if r < 0.6); outputs E:/week_runs/ego/",
+  "deviation_38b": "spec windows (2 s gravity, 0.5 s low-pass) removed the braking itself: r 0.08-0.26 on all 15 segments, all fell back to GPS. Probed on dev segment 090054 only (grav 2/10/30/60 s x lp 0.5/1/2 s): 60 s / 1.0 s gives r 0.908. Changed to 60 s / 1.0 s before any FCW number; result on 15 segments r 0.69-0.93, all src=imu, axis ~ -z of the phone."
  }
 }

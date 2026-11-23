@@ -2,7 +2,7 @@
 
 KITTI: one OXTS line per frame, field 8 = vf (forward velocity, m/s), field 14 = af (forward acceleration, m/s^2).
 A73: speed = GPS speed interpolated on video_ms. The phone mount is unknown, so the longitudinal axis is fitted: gravity is removed from
-the accelerometer with a 2.0 s centered moving mean per axis, the result is low-passed with a 0.5 s centered moving mean, resampled to
+the accelerometer with a 60 s centered (amendment 38b) moving mean per axis, the result is low-passed with a 1.0 s centered moving mean, resampled to
 the 1 Hz GPS times and u is the least-squares 3-vector of dv/dt_gps ~= a_dyn . u (no intercept). If the Pearson r of the fit is < 0.6
 the along signal falls back to the GPS speed derivative (along_src = "gps"), otherwise "imu".
 
@@ -18,8 +18,8 @@ import numpy as np
 import pandas as pd
 
 R_MIN = 0.6
-GRAVITY_WIN_S = 2.0
-LOWPASS_WIN_S = 0.5
+GRAVITY_WIN_S = 60.0   # amendment 38b: 2 s removed the braking itself (r ~0.1); 60 s gives r 0.91 on 090054
+LOWPASS_WIN_S = 1.0    # amendment 38b
 MIN_GPS_ROWS = 10
 
 
