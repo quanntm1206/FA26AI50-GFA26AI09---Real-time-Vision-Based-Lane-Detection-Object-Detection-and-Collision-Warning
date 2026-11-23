@@ -1480,6 +1480,18 @@
    "recall_events": "hard-braking events = comma.ai FCW-should-trigger definition: CAN accel (0.1 s grid, 0.5 s mean) <= -3 m/s2 for >= 1.0 s continuously, with a radar lead (live20 leadOne.status) at event start; merged if < 3 s apart. An event is warned if any onset in [start - 3.0 s, start + 0.5 s].",
    "also": "openpilot plan.fcw onsets = 0 on this chunk (39d)"
   },
-  "readout": "per variant: false/h (CI), event recall (k/n, Wilson CI), descriptive; no selection on comma2k19 (side benchmark). KITTI numbers of S3 already in amendment 41 (dev R 0.41/0.12/0.03)."
+  "readout": "per variant: false/h (CI), event recall (k/n, Wilson CI), descriptive; no selection on comma2k19 (side benchmark). KITTI numbers of S3 already in amendment 41 (dev R 0.41/0.12/0.03).",
+  "result": {
+   "date": "2026-11-23",
+   "hard_brake_events": "4 in 3.12 h (E:/week_runs/c2k/hard_brake_events.json) -> recall is descriptive only",
+   "rows": {
+    "geo_hold ref": "35 onsets, radar 16 false / 19 true, 5.12/h (2.93-8.32), event recall 2/4",
+    "S6 v10 r10": "radar 9/15, 2.88/h, event recall 2/4",
+    "S3 a2": "18 onsets, 13/5, 4.16/h (2.22-7.12), recall 1/4",
+    "S3 a3": "9 onsets, 8/1, 2.56/h (1.11-5.05), recall 1/4",
+    "S3 a4": "6 onsets, 5/1, 1.60/h (0.52-3.74), recall 1/4"
+   },
+   "reading": "S3 removes radar-true onsets much faster than false ones (true 19 -> 5 -> 1 -> 1, false 16 -> 13 -> 8 -> 5) and loses 1 of 2 warned hard-braking events: the required-deceleration gate with camera-derived closing speed is not better under the braking-need GT either. The false onsets that remain are the standstill / no-radar-lead ones, which a_req does not address (S6 does). Two-label conclusion: S3 fails under both TTC GT (KITTI, amendment 41) and braking/radar GT (comma2k19); the limiting factor is the closing-speed estimate from the camera, not the label definition."
+  }
  }
 }
