@@ -1403,6 +1403,24 @@
   "grid": "v_stop_kmh in {5, 10} x rep_s in {0, 10}",
   "selection": "KITTI dev (amend25_kitti_dev_r2) with the amendment 41 rule; confirmation once on the 16 KITTI test runs (amend25_kitti/A25V2_/B)",
   "side_readout": "comma2k19 Chunk_1, every grid point, radar label 4 s (amendment 39d): false/h, true kept — descriptive, not used for selection",
-  "later": "A73 dev segments once the phone runs exist"
+  "later": "A73 dev segments once the phone runs exist",
+  "result": {
+   "date": "2026-11-23",
+   "kitti_dev": {
+    "ref": "2.471/min R 0.765 miss 1/7",
+    "S6 v5 r0 / r10": "identical to ref",
+    "S6 v10 r0 / r10": "1.235/min, R 0.765, miss 1/7, delay same (tie)"
+   },
+   "selected": "S6 v_stop 10 km/h, rep_s 10 (tie -> least aggressive: only repeats blocked)",
+   "kitti_test_confirmation": "ref 1.637/min P 0.560 R 0.823 miss 1/9 d_p90 0.26 -> S6v10r10 1.286/min P 0.594 R 0.823 miss 1/9 d_p90 0.26: PASS (first suppressor to pass; still above KPI 1.0)",
+   "comma2k19_radar4s_side": {
+    "ref": "34 onsets, 16 false / 18 true, 5.12/h",
+    "v5r0": "4 / 18, 1.28/h (CI 0.35-3.28)",
+    "v5r10": "9 / 18, 2.88/h",
+    "v10r0": "2 / 15, 0.64/h (CI 0.08-2.31)",
+    "v10r10 (selected)": "9 / 16, 2.88/h (CI 1.32-5.47)"
+   },
+   "reading": "S6 v10 r10 cuts KITTI false onsets 21 % with no recall loss and comma2k19 false onsets 44 % (2 radar-true onsets lost). Blocking every standstill onset (r0) helps comma2k19 more (0.64/h) but was not better than r10 on KITTI dev and was not run on KITTI test (protocol). Not a default change: needs Kotlin port + A73 dev check + owner A/B."
+  }
  }
 }
