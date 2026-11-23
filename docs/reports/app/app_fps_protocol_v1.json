@@ -1469,5 +1469,17 @@
    "note": "only 2 sequences remain unused in KITTI tracking training; the main held-out for the final claim is the A73 test (11 segments, ~3 h, hand labels)"
   },
   "statistics": "from now on every KITTI comparison reports the paired sequence bootstrap of E:/week_runs/paired_boot.py (false/min and recall diff CI95); 'improvement' only if the diff CI upper bound < 0"
+ },
+ "amendment_44": {
+  "registered": "2026-11-23, before any number (professor-review step 5: two label families)",
+  "question": "does the required-deceleration gate S3 (warn only if TTC rule fires AND a_req = v_close^2 / (2 (range - d0)) >= a_thr), which failed KITTI recall under TTC-based GT (amendment 41), do better under a braking-need GT?",
+  "data": "comma2k19 Chunk_1, geo_hold replay tracks (amendment 42b, E:/week_runs/c2k_gh/in), ego comma_<c>.csv",
+  "grid": "S3 a_thr in {2, 3, 4} m/s2, d0 = 2 m; plus reference (no suppressor) and S6 v10 r10",
+  "labels": {
+   "false": "radar label 4 s (amendment 39d) -> false/h with Poisson CI",
+   "recall_events": "hard-braking events = comma.ai FCW-should-trigger definition: CAN accel (0.1 s grid, 0.5 s mean) <= -3 m/s2 for >= 1.0 s continuously, with a radar lead (live20 leadOne.status) at event start; merged if < 3 s apart. An event is warned if any onset in [start - 3.0 s, start + 0.5 s].",
+   "also": "openpilot plan.fcw onsets = 0 on this chunk (39d)"
+  },
+  "readout": "per variant: false/h (CI), event recall (k/n, Wilson CI), descriptive; no selection on comma2k19 (side benchmark). KITTI numbers of S3 already in amendment 41 (dev R 0.41/0.12/0.03)."
  }
 }
