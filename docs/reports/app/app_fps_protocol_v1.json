@@ -1503,5 +1503,30 @@
    },
    "reading": "S3 removes radar-true onsets much faster than false ones (true 19 -> 5 -> 1 -> 1, false 16 -> 13 -> 8 -> 5) and loses 1 of 2 warned hard-braking events: the required-deceleration gate with camera-derived closing speed is not better under the braking-need GT either. The false onsets that remain are the standstill / no-radar-lead ones, which a_req does not address (S6 does). Two-label conclusion: S3 fails under both TTC GT (KITTI, amendment 41) and braking/radar GT (comma2k19); the limiting factor is the closing-speed estimate from the camera, not the label definition."
   }
+ },
+ "amendment_45": {
+  "registered": "2026-11-23, error analysis on A73 dev (descriptive; no fix selected, no test segment touched)",
+  "labels": "owner hand labels 107 onsets on dev 090054, 094055, 100056 (1.0 h): E:/week_runs/label_dev4/labels_owner_dev4.csv; diag features E:/week_runs/label_dev4/diag_features.csv (a73_label_onsets --diag, commit b5a6b7e)",
+  "rate": "62 invalid / 107 -> 62 invalid/h (Poisson CI95 47.5-79.5); 100056 (city): 53 invalid / 82 in 20 min; valid 45 (36 threat developed)",
+  "error_groups_owner": {
+   "a_oncoming_or_beyond_median": 41,
+   "b_adjacent_or_edge": 17,
+   "g_crossing_or_turning": 2,
+   "c_lane_change": 1,
+   "unset": 1
+  },
+  "owner_notes": "lane lines drawn messy / overlapping; lane model not working well in this stretch; owner suggests a vehicle-width / lane-width calibration step",
+  "candidate_rules_vs_labels (drop if; invalid/62, valid-threat/36, valid-no-threat/9)": {
+   "lead age < 1 s": "10 / 3 / 1",
+   "lead age < 2 s": "26 / 3 / 4",
+   "closing > ego + 3 (on40e)": "40 / 4 / 1",
+   "closing > ego + 9": "9 / 1 / 0",
+   "|lateral| > 1.5 m (vp geometry)": "55 / 21 / 6",
+   "range > 30 m": "32 / 1 / 4",
+   "range > v_ego*2.7 + 8 m": "12 / 1 / 2",
+   "range > 35 m": "24 / 1 / 1"
+  },
+  "reading": "no single geometric / kinematic gate drops invalid onsets without dropping at least one valid onset with a developed threat: camera range, TTC and lateral are too noisy at onset (e.g. valid threat at 28.6 m with TTC 1.2 s while ego 8.2 m/s). 94 % of invalid onsets are oncoming / adjacent vehicles inside the ego-lane polygon on undivided city roads -> the root cause is lane perception (UFLD student polygon) and camera calibration (run.json: y_horizon 0.45 default, fy / cam_h not calibrated), not the warning rule.",
+  "next": "owner decision: (1) perception fixes (lane teacher check at invalid onsets, calibration), and/or (2) a trade-off rule accepting a small valid-threat loss, registered with an explicit tolerance before the test segments"
  }
 }
