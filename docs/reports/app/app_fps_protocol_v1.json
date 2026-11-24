@@ -1807,5 +1807,21 @@
    "decision": "if_not branch -> step 10: stop the filter-improvement line, write the thesis; conclusion = limit is path prediction of oncoming/crossing actors, not camera range accuracy",
    "report": "docs/reports/app/carla_radar_tradeoff_v53.md, carla_tradeoff_v53.png, carla_tradeoff_v53_front.png"
   }
+ },
+ "amendment_54": {
+  "registered": "2026-11-24, owner: 'carla, model làn thật CLRNet' + 'Duyệt, chạy đi'; before any number",
+  "why": "amendment 53 PC pipeline used GeoCorridor (no lane model), so the A73 failure (oncoming / adjacent vehicles inside the lane-model ego polygon, amendment 45) was not reproduced: ONC_PASS / ONC_NARROW gave 0 camera onsets",
+  "lane_model": "CLRNet-R18 teacher onnx (E:/FA26AI71_Quan/transfer/int01_pack/models/lane_onnx/clrnet-r18.onnx, as amendment 46); the deployed student ufldv2s800_a13d2_htp has no PC build (disclosed: CLRNet is the teacher, not the app model)",
+  "data": "existing capture_onc_v2 frames + existing amendment 53 camera tracks (E:/week_runs/a53v2b/cam_raw), no new capture",
+  "pipeline": "CLRNet per frame (lane input crop adapted to the CARLA camera: rows from the horizon to the bottom, full width, resized 800x320; lanes mapped back to 1280x720) -> lanes.csv + metrics.csv in app format -> Python mirror of the app lead=geo_hold path WITH lanes (ego polygon from LeadSelector.egoLaneFromUfld when an ego pair exists, else GeoCorridor + LeadHold, as AdasPipeline) -> warn_rules_replay base -> score_onc (GT as amendment 53, not front-only)",
+  "configs": {
+   "camera_clr": "camera + CLRNet lead",
+   "camera_clr_radar": "camera_clr with fused radar range + the amendment 53 radar gates (corridor hw 1.0/1.5, oncoming m 1/2/4/6 x hw 1.0/1.5)",
+   "oracle": "as amendment 53"
+  },
+  "lane_qc": "fraction of frames with an ego pair per scenario + 40 random overlay images inspected (descriptive)",
+  "G1_reproduction": "camera_clr must give >= 3 false onsets whose lead at onset is an oncoming or adjacent-lane actor (GT: actor heading differs > 90 deg from ego, or lateral offset > 2.0 m in ego frame) on ONC_PASS + ONC_NARROW + VN_MIX; else record 'CARLA + CLRNet does not reproduce the A73 failure' and stop",
+  "G2_radar": "a radar gate point removes >= 50 % of those G1 false onsets AND CCFhos + CCFtap missed events are not higher than camera_clr; the best such point is reported; no threshold transfers to the app",
+  "rules": "one change at a time; thresholds fixed above; no gate relaxed after numbers; Kiro writes code, Claude reviews / tests / commits"
  }
 }
