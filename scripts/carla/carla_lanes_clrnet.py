@@ -17,6 +17,11 @@ x = x_culane * 1280 / 1640, y = top + y_culane * (720 - top) / 590. The same tex
 Timing check (per episode, in summary.json["timing"]): frames.jsonl t_s * 1000 == k * 100 for every frame, the jpg count == the frames.jsonl
 row count, and, when the camera run <cam-runs>/<cam-prefix><ep>/tracks.csv exists, every video_ms is a multiple of 100 inside the frame range.
 
+--model student (app_fps_protocol_v1 amendment_56): the deployed lane student (ufldv2s800 a13d2 fp32 onnx) instead of CLRNet, ORT CPU. Same crop choice
+(whole frame band, top = 0, so the model input starts at row round(270 * 720 / 590) = 329 as the app crop with ch = 720); preprocessing and decode are
+those of scripts/phone/lane_replay.py (preprocess, infer_grid, lane_mirror.decode_ufldv2 with 4 slots, map_to_bitmap), imported not copied. The
+decoded slots go to lanes.csv in slot order (left -> right), empty slots omitted; summary.json gets "amendment": "amendment_56", "model", "student_onnx".
+
   python scripts/carla/carla_lanes_clrnet.py --cap E:/carla_onc/capture_onc_v2 --out E:/week_runs/a54/lanes [--episodes eps.txt] [--overlay 10]
 """
 from __future__ import annotations
@@ -45,6 +50,7 @@ V0 = CY - FY * math.tan(math.radians(PITCH_DEG))   # horizon row of the camera, 
 TARGET_ROW = V0 - 10.0
 FRAME_MS = 100
 CAP_DEFAULT = "E:/carla_onc/capture_onc_v2"
+STUDENT_DEFAULT = "D:/FA26AI71_lane_student/a13_d2_export/ufldv2s800_student_a13d2.onnx"
 CLRNET_DEFAULT = "E:/FA26AI71_Quan/transfer/int01_pack/models/lane_onnx/clrnet-r18.onnx"
 CAM_RUNS_DEFAULT = "E:/week_runs/a53v2b/cam_raw"
 CAM_PREFIX_DEFAULT = "pcD1ekfh_"
@@ -140,7 +146,26 @@ def timing_check(rows: list, n_jpg: int, cam_tracks: Path | None) -> dict:
     return out
 
 
-def run_episode(sess, cap: Path, ep: str, n_frames: int, out_dir: Path, CD, top: int) -> None:
+def student_lanes(flat, top: int = 0) -> list:
+    """Student logits (flat output array) -> lanes in 1280x720 px, slot order, empty slots omitted. App mirror of lane_replay.infer_frame_ex
+    for the whole-frame band (top = 0, crop height 720); lane_replay's own decode / grid / bitmap mapping."""
+    import lane_replay as LR
+    outputs = {"logits": flat}
+    lanes = LR.LM.decode_ufldv2(outputs, LR.infer_grid(outputs), lanes=LR.N_LANES, rows=LR.N_ROWS)
+    return [np.asarray(l, dtype=np.float64) for l in LR.LM.map_to_bitmap(lanes, 0, top, IMG_W, IMG_H - top)]
+
+
+def student_session(ort, path: Path):
+    return ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+
+
+def run_student_frame(sess, img: np.ndarray, top: int = 0) -> list:
+    import lane_replay as LR
+    x = LR.preprocess(img, top, IMG_H - top)
+    return student_lanes(sess.run(None, {sess.get_inputs()[0].name: x})[0], top)
+
+
+def run_episode(sess, cap: Path, ep: str, n_frames: int, out_dir: Path, CD, top: int, student: bool = False) -> None:
     import cv2
     out_dir.mkdir(parents=True, exist_ok=True)
     rows_l, rows_m = [], []
@@ -148,8 +173,11 @@ def run_episode(sess, cap: Path, ep: str, n_frames: int, out_dir: Path, CD, top:
         img = cv2.imread(str(cap / "frames" / ep / f"{k:06d}.jpg"))
         if img is None or img.shape[:2] != (IMG_H, IMG_W):
             raise RuntimeError(f"{ep} frame {k}: unreadable or not {IMG_W}x{IMG_H}")
-        pred = sess.run(None, {"images": preprocess(img, top)})[0][0]
-        lanes = [to_frame(l, top) for l in CD.decode(pred)]
+        if student:
+            lanes = run_student_frame(sess, img, top)
+        else:
+            pred = sess.run(None, {"images": preprocess(img, top)})[0][0]
+            lanes = [to_frame(l, top) for l in CD.decode(pred)]
         vp = vp_of(lanes)
         ms = k * FRAME_MS
         rows_l.append([k + 1, ms, IMG_W, IMG_H, len(lanes), encode(lanes), "" if vp is None else f"{vp[0]:.1f}", "" if vp is None else f"{vp[1]:.1f}"])
@@ -233,13 +261,18 @@ def main(argv=None) -> int:
     ap.add_argument("--cap", type=Path, default=Path(CAP_DEFAULT))
     ap.add_argument("--episodes", type=Path, default=None, help="file with one episode per line (default: every episode with DONE)")
     ap.add_argument("--clrnet", type=Path, default=Path(CLRNET_DEFAULT))
+    ap.add_argument("--model", choices=("clrnet", "student"), default="clrnet")
+    ap.add_argument("--student-onnx", type=Path, default=Path(STUDENT_DEFAULT))
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--overlay", type=int, default=0)
     ap.add_argument("--cam-runs", type=Path, default=Path(CAM_RUNS_DEFAULT))
     ap.add_argument("--cam-prefix", default=CAM_PREFIX_DEFAULT)
     a = ap.parse_args(argv)
     import onnxruntime as ort
-    from adas_baselines.lane.rv3 import clrnet_decode as CD
+    student = a.model == "student"
+    CD = None
+    if not student:
+        from adas_baselines.lane.rv3 import clrnet_decode as CD
 
     idx = load_frames_index(a.cap)
     eps = list_episodes(a.cap, a.episodes)
@@ -255,13 +288,15 @@ def main(argv=None) -> int:
             print(json.dumps({"episode": ep, "skipped": "lanes.csv exists"}), flush=True)
             continue
         if sess is None:
-            sess = ort.InferenceSession(str(a.clrnet), providers=providers(ort))
+            sess = student_session(ort, a.student_onnx) if student else ort.InferenceSession(str(a.clrnet), providers=providers(ort))
             print("providers", sess.get_providers(), flush=True)
-        run_episode(sess, a.cap, ep, n_jpg, a.out / ep, CD, top)
+        run_episode(sess, a.cap, ep, n_jpg, a.out / ep, CD, top, student)
         done_now.append(ep)
         print(json.dumps({"episode": ep, **episode_stats(a.out / ep / "lanes.csv")}), flush=True)
     summ = summarize(idx, a.out, eps, timing, crop_text())
     summ["providers"] = sess.get_providers() if sess else None
+    if student:
+        summ.update({"amendment": "amendment_56", "model": "student", "student_onnx": str(a.student_onnx)})
     if a.overlay:
         summ["overlays"] = draw_overlays(a.cap, a.out, eps, a.overlay)
     (a.out / "summary.json").write_text(json.dumps(summ, indent=1), encoding="utf-8")

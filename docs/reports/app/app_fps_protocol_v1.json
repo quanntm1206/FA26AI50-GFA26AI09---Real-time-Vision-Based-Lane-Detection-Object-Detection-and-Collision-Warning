@@ -1911,6 +1911,14 @@
    "task": "owner checks the prefilled student ego-left / ego-right (deployed a13d2 lanes.csv of the group-T phone runs) and accepts, redraws (2-5 clicks along the nearest painted line on that side) or marks 'no painted line'; unusable frames skipped; export labels_lane.csv (1920x1080 px)",
    "training_use": "owner ego pair -> student slots 1 (ego-left) / 2 (ego-right); outer slots 0 / 3 from CLRNet pseudo-labels with the amendment 13 ignore rules (or ignored if absent); recipe = finetune_student_a73.py (amendment 13: AdamW 1e-4 cosine, batch 32, 8 epochs, BN frozen, CULane mix) + owner frames oversampled x4; init a13_d2 ep08 seed 17; seeds 17 / 29 / 43; outputs on E:",
    "gates": "G_lane: owner-val (80) ego-pair metric = fraction of frames whose ego-left and ego-right both match the owner line (CULane 30 px mask IoU >= 0.5, a73_eval.py) or both 'no line' -> mean over seeds > a13d2 baseline by >= 10 points; AND hard-subset ego-left match up; AND no regression: G3 >= 0.8727 and CULane VAL F1 >= 0.7586 (amendment 13 offline gates). Then FCW dev replay (addendum 56b, registered before its number)."
+  },
+  "step1_result": {
+   "date": "2026-11-24",
+   "code": "carla_lanes_clrnet.py --model student (lane_replay app-mirror preprocessing + decode_ufldv2), tests 601 passed / 1 skipped",
+   "lanes": "a13d2 ego pair on 97 % ONC_PASS, 97 % ONC_NARROW, 99.9 % CCFhos, 80 % CCFtap, 91 % VN_MIX frames (CLRNet: 92 / 94 / 97 / 51 / 53 %)",
+   "camera_student": "gate subset 427 onsets, 267 false (276.5/h) vs 20 false (20.7/h) with CLRNet lanes; per scenario false: ONC_PASS 77, ONC_NARROW 60, VN_MIX 130, CCF 0; CCFhos+CCFtap missed 15 (CLRNet 19); miss 73.2 %",
+   "false_kinds": "187 matched: oncoming 171 (ONC_PASS 46, ONC_NARROW 29, VN_MIX 96), adjacent 5, same-lane 5, unmatched 6",
+   "reading": "with the deployed student the CARLA pipeline reproduces the A73 failure at scale (oncoming false onsets inside the student ego polygon), which the CLRNet lanes did not produce: the lane model is the lever, consistent with step 0 (74 % painted line). CARLA becomes a label-free test bed for the fine-tuned student (oncoming false onsets on ONC_PASS / ONC_NARROW must drop, CCF misses must not rise) - added as a descriptive check after the 56a gates"
   }
  }
 }

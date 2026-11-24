@@ -78,3 +78,54 @@ def test_timing_check(tmp_path):
     t = C.timing_check(rows, 5, cam)
     assert t["t_s_is_k_x100ms"] and t["count_match"] and t["cam_tracks_video_ms"]["all_multiples_of_100"]
     assert not C.timing_check([{"t_s": 0.0}, {"t_s": 0.15}], 2, None)["t_s_is_k_x100ms"]
+
+
+
+def _student_logits(grid=100, rows=72, lanes=4):
+    """Flat student output: slots 0 and 2 present on every row (cells 20 and 80), slots 1 and 3 absent."""
+    loc = np.zeros((lanes, rows, grid), np.float32)
+    ex = np.zeros((lanes, rows, 2), np.float32)
+    ex[..., 0], ex[..., 1] = 5.0, -5.0
+    for l, cell in ((0, 20), (2, 80)):
+        loc[l, :, cell] = 10.0
+        ex[l, :, 0], ex[l, :, 1] = -5.0, 5.0
+    return np.concatenate([loc.reshape(-1), ex.reshape(-1)])
+
+
+def test_student_lanes_decode_slot_order_empty_omitted():
+    lanes = C.student_lanes(_student_logits())
+    assert len(lanes) == 2 and len(lanes[0]) == 72
+    assert abs(lanes[0][0][0] - 20 * 1639 / 99 * 1280 / 1640) < 0.01       # decode x, mapped from 1640 to 1280 px
+    assert abs(lanes[1][0][0] - 80 * 1639 / 99 * 1280 / 1640) < 0.01
+    assert lanes[0][0][1] > lanes[0][-1][1]                                # bottom -> top
+    assert max(p[1] for p in lanes[0]) <= 720 and min(p[1] for p in lanes[0]) >= 0
+
+
+class _StudentSess:
+    class _In:
+        name = "input"
+
+    def get_inputs(self):
+        return [self._In()]
+
+    def run(self, _o, feed):
+        assert feed["input"].shape == (1, 3, 320, 800) and feed["input"].dtype == np.float32
+        return [_student_logits()[None]]
+
+
+def test_run_episode_student_writes_lanes_csv(tmp_path):
+    import cv2
+    cap = tmp_path / "cap"
+    ep = "ONC_PASS_Town01_x"
+    (cap / "frames" / ep).mkdir(parents=True)
+    for k in range(2):
+        cv2.imwrite(str(cap / "frames" / ep / f"{k:06d}.jpg"), np.full((720, 1280, 3), 90, np.uint8))
+    out = tmp_path / "out" / ep
+    C.run_episode(_StudentSess(), cap, ep, 2, out, None, 0, student=True)
+    rows = list(csv.DictReader(open(out / "lanes.csv")))
+    assert list(rows[0].keys()) == ["seq", "video_ms", "img_w", "img_h", "n_lanes", "lanes", "vp_x", "vp_y"]
+    assert rows[1]["video_ms"] == "100" and rows[0]["n_lanes"] == "2" and rows[0]["img_w"] == "1280"
+    parts = rows[0]["lanes"].split("|")
+    assert len(parts) == 2 and len(parts[0].split(";")) == 72
+    assert C.episode_stats(out / "lanes.csv")["frames_with_lane"] == 2
+    assert [r["lane_seq"] for r in csv.DictReader(open(out / "metrics.csv"))] == ["1", "2"]
