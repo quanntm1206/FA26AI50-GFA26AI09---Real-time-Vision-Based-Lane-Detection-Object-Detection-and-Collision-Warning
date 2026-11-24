@@ -1866,6 +1866,22 @@
   "carla_check": "amendment 54 onsets: blocked in-time CCF warnings must be 0 of 19 and CCF missed not higher; oncoming/adjacent false removed reported; a CARLA failure is recorded but does not stop the A73 steps (domain)",
   "test": "ONCE on the 9 untouched A73 test segments (group T phone runs, excluding 082052 / 084053 already seen): owner labels the union of ref and S10v2 onsets; report invalid/h (Poisson CI) for ref and S10v2; PASS needs 0 valid-threat onsets lost and >= 1 invalid dropped; the ref labels give the thesis per-hour number",
   "then": "Kotlin port (default off), parity, ABBA, owner video approval before any default change; on failure record the negative result and stop the S10 line",
-  "rules": "one change at a time; grid fixed here; no gate relaxed after numbers; Kiro writes repo code, Claude reviews / tests / commits"
+  "rules": "one change at a time; grid fixed here; no gate relaxed after numbers; Kiro writes repo code, Claude reviews / tests / commits",
+  "result_A": {
+   "date": "2026-11-24",
+   "script": "E:/week_runs/a55_view_ft.py, result E:/week_runs/a55/view_ft_result.json",
+   "val": "120 A73 crops (122655): rear 48, front 14, side 46 (unclear dropped)",
+   "old": "acc 0.370, front precision 11/58 = 0.190, recall 0.786, side->front 26, rear->front 21",
+   "fine_tuned_5_seeds": [
+    "seed1: acc 0.639, front prec 9/29 = 0.310, recall 0.643, side->front 8, rear->front 12, KITTI val 0.848",
+    "seed2: acc 0.648, front prec 6/19 = 0.316, recall 0.429, side->front 6, rear->front 7, KITTI val 0.853",
+    "seed3: acc 0.611, front prec 7/22 = 0.318, recall 0.500, side->front 5, rear->front 10, KITTI val 0.856",
+    "seed4: acc 0.556, front prec 10/41 = 0.244, recall 0.714, side->front 12, rear->front 19, KITTI val 0.803",
+    "seed5: acc 0.519, front prec 7/38 = 0.184, recall 0.500, side->front 13, rear->front 18, KITTI val 0.867"
+   ],
+   "gate_A": "FAIL: mean front precision 0.274 < 0.90 (old 0.190)",
+   "decision": "amendment 55 stops here as registered: no S10v2 rule, CARLA, dev or test step is run",
+   "reading": "against the owner's A73 viewpoint labels the KITTI classifier calls 'front' mostly side / rear views (precision 0.19): the S10 'front' signal on A73 was largely not a front view; 360 labelled crops (84 front) lift precision only to ~0.27 with recall 0.4-0.7 -> appearance viewpoint at A73 resolution / angles is not a reliable cue for a zero-loss gate"
+  }
  }
 }
