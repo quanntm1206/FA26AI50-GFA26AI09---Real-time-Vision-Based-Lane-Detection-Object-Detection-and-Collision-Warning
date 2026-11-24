@@ -33,23 +33,23 @@ def read_jsonl(path: Path) -> dict[str, dict]:
         return {row["frame_file"]: row for line in stream if (row := json.loads(line))}
 
 
-def _lane_mask(lane: dict, width: int, height: int) -> np.ndarray:
-    mask = np.zeros((LANE_CANVAS[1], LANE_CANVAS[0]), dtype=np.uint8)
+def _lane_mask(lane: dict, width: int, height: int, canvas: tuple[int, int] = LANE_CANVAS, thickness: int = 30) -> np.ndarray:
+    mask = np.zeros((canvas[1], canvas[0]), dtype=np.uint8)
     points = lane.get("points", [])
     if len(points) < 2 or width <= 0 or height <= 0:
         return mask
-    scaled = np.array([[round(float(x) * LANE_CANVAS[0] / width),
-                        round(float(y) * LANE_CANVAS[1] / height)] for x, y in points],
+    scaled = np.array([[round(float(x) * canvas[0] / width),
+                        round(float(y) * canvas[1] / height)] for x, y in points],
                       dtype=np.int32)
-    cv2.polylines(mask, [scaled], False, 1, 30)
+    cv2.polylines(mask, [scaled], False, 1, thickness)
     return mask
 
 
 def lane_pair_counts(gt_lanes: list[dict], pred_lanes: list[dict],
-                     width: int, height: int) -> dict[str, int]:
-    """CULane-style 30 px mask IoU, threshold 0.5, maximum 1:1 matching."""
-    gt_masks = [_lane_mask(lane, width, height) for lane in gt_lanes]
-    pred_masks = [_lane_mask(lane, width, height) for lane in pred_lanes]
+                     width: int, height: int, canvas: tuple[int, int] = LANE_CANVAS, thickness: int = 30) -> dict[str, int]:
+    """CULane-style 30 px mask IoU, threshold 0.5, maximum 1:1 matching (canvas / thickness: amendment_56a owner eval draws 1920x1080, 35 px)."""
+    gt_masks = [_lane_mask(lane, width, height, canvas, thickness) for lane in gt_lanes]
+    pred_masks = [_lane_mask(lane, width, height, canvas, thickness) for lane in pred_lanes]
     adjacency = []
     for gt in gt_masks:
         candidates = []

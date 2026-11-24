@@ -15,6 +15,11 @@ Run in WSL (torch cu128):
 amendment_13 D2: labels.jsonl rows of a73_pseudo_labels.py v2 carry "ignore" / "ignore_below_y"; those cells get loc code -2 and the
 loss (masked_loss) skips them (exist CE and loc CE only on loc != -2); --culane-ratio 2 = twice as many CULane GT frames as A73 frames
 per epoch. v1 labels (no ignore fields) and --culane-ratio 1 reproduce D1.
+
+amendment_56a: --owner DIR (owner_lane_labels.py output, same labels.jsonl row format) + --owner-repeat N: the owner train rows (val == false)
+are added N times per epoch on top of the A73 + CULane mix (the CULane subset stays --culane-ratio x the A73 pseudo-label rows); owner val rows
+are never trained; A73 pseudo-label rows of the same session within OWNER_DUP_MS of an owner frame (train or val) are dropped (the owner row
+wins). Without --owner-repeat nothing changes.
 """
 from __future__ import annotations
 
@@ -36,6 +41,18 @@ import torch.nn.functional as F  # noqa: E402
 
 from train_ufldv2_student import ORI_W, ROWS, CULaneRows, lane_to_rows, loss_fn  # noqa: E402
 from ufldv2_student import IMG_H, IMG_W, N_LANES, N_ROWS, UfldV2Student  # noqa: E402
+
+
+OWNER_DUP_MS = 33   # one video frame at 30 fps: a pseudo-label row this close to an owner frame is the same frame
+
+
+def drop_owner_duplicates(items: list, owner_rows: list, tol_ms: int = OWNER_DUP_MS) -> tuple[list, int]:
+    """(items without the rows within tol_ms of an owner row of the same session, number dropped)."""
+    by: dict = {}
+    for r in owner_rows:
+        by.setdefault(r["session"], []).append(int(r["video_ms"]))
+    keep = [r for r in items if not any(abs(int(r["video_ms"]) - t) <= tol_ms for t in by.get(r["session"], ()))]
+    return keep, len(items) - len(keep)
 
 
 class A73Rows(Dataset):
@@ -144,6 +161,8 @@ def main(argv=None) -> int:
     ap.add_argument("--distill", type=float, default=0.25)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--max-iters", type=int, default=0)
+    ap.add_argument("--owner", type=Path, default=None, help="amendment_56a: owner_lane_labels.py output dir (labels.jsonl + img)")
+    ap.add_argument("--owner-repeat", type=int, default=0, help="owner train rows repeated N times per epoch (0 = off)")
     ap.add_argument("--culane-ratio", type=int, default=1, help="CULane GT frames per A73 frame each epoch (amendment_13 D2: 2)")
     a = ap.parse_args(argv)
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
@@ -155,19 +174,30 @@ def main(argv=None) -> int:
     a73_val = A73Rows(a.a73, ck["grid"], train=False, val=True)
     cul = CULaneRows(a.culane, "list/train_gt.txt", ck["grid"], train=True, teacher_dir=a.teacher_dir)
     vdl = DataLoader(a73_val, batch_size=32, num_workers=a.workers)
+    owner_tr, n_dup = None, 0
+    if a.owner_repeat > 0:
+        if a.owner is None:
+            ap.error("--owner-repeat needs --owner")
+        owner_tr = A73Rows(a.owner, ck["grid"], train=True, val=False)
+        owner_all = [json.loads(l) for l in (a.owner / "labels.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+        a73.items, n_dup = drop_owner_duplicates(a73.items, owner_all)
+        a73_val.items, _ = drop_owner_duplicates(a73_val.items, owner_all)
     n_cul = a.culane_ratio * len(a73)
-    steps_per_epoch = (len(a73) + n_cul) // a.batch
+    n_own = a.owner_repeat * len(owner_tr) if owner_tr is not None else 0
+    steps_per_epoch = (len(a73) + n_own + n_cul) // a.batch
     total = a.max_iters or a.epochs * steps_per_epoch
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: 0.5 * (1 + math.cos(math.pi * min(s, total) / total)))
     (a.out / "args.json").write_text(json.dumps({**{k: str(v) for k, v in vars(a).items()}, "a73_train": len(a73), "a73_val": len(a73_val),
-                                                 "culane_per_epoch": n_cul, "steps": total}, indent=1))
+                                                 "culane_per_epoch": n_cul, "steps": total,
+                                                 **({"owner_train": len(owner_tr), "owner_per_epoch": n_own, "pseudo_rows_dropped_as_owner": n_dup}
+                                                    if owner_tr is not None else {})}, indent=1))
     log = {"before": evaluate(model, vdl), "epochs": []}
     print("A73-val before", log["before"], flush=True)
     it, t0 = 0, time.time()
     for ep in range(a.epochs):
         idx = random.sample(range(len(cul)), n_cul)
-        ds = ConcatDataset([a73, Subset(cul, idx)])
+        ds = ConcatDataset([a73, *([owner_tr] * a.owner_repeat if owner_tr is not None else []), Subset(cul, idx)])
         dl = DataLoader(ds, batch_size=a.batch, shuffle=True, num_workers=a.workers, drop_last=True,
                         worker_init_fn=lambda w, e=ep: (random.seed(a.seed * 1000 + e * 10 + w), np.random.seed(a.seed * 1000 + e * 10 + w)))
         model.train(); freeze_bn(model)

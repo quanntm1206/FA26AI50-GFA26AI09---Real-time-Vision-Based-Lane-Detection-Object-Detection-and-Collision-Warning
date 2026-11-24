@@ -1919,6 +1919,21 @@
    "camera_student": "gate subset 427 onsets, 267 false (276.5/h) vs 20 false (20.7/h) with CLRNet lanes; per scenario false: ONC_PASS 77, ONC_NARROW 60, VN_MIX 130, CCF 0; CCFhos+CCFtap missed 15 (CLRNet 19); miss 73.2 %",
    "false_kinds": "187 matched: oncoming 171 (ONC_PASS 46, ONC_NARROW 29, VN_MIX 96), adjacent 5, same-lane 5, unmatched 6",
    "reading": "with the deployed student the CARLA pipeline reproduces the A73 failure at scale (oncoming false onsets inside the student ego polygon), which the CLRNet lanes did not produce: the lane model is the lever, consistent with step 0 (74 % painted line). CARLA becomes a label-free test bed for the fine-tuned student (oncoming false onsets on ONC_PASS / ONC_NARROW must drop, CCF misses must not rise) - added as a descriptive check after the 56a gates"
+  },
+  "result_56a": {
+   "date": "2026-11-24",
+   "owner_labels": "380 frames: 317 ok (train 253 / val 64), 62 skipped, 1 empty; owner edited 36 (train 29, val 7)",
+   "table": {
+    "baseline a13d2": "val 81.25 %, hard 78.38, ego-left hard 83.78, G3 0.9210, CULane F1 0.7707",
+    "s17": "val 82.81, hard 81.08, ego-left hard 91.89, G3 0.9166, F1 0.7680",
+    "s29": "val 84.38, hard 81.08, ego-left hard 91.89, G3 0.9214, F1 0.7630",
+    "s43": "val 81.25, hard 78.38, ego-left hard 83.78, G3 0.9136, F1 0.7664"
+   },
+   "gate": "FAIL: mean val frame match 82.81 % = baseline + 1.56 points (needs + 10); ego-left on hard up on the mean (89.19 vs 83.78, 2 of 3 seeds); G3 and CULane F1 pass for every seed",
+   "reading": "29 corrected training frames give a small, seed-dependent gain concentrated on the ego-left line (the oncoming side); the owner-val signal is small (7 edited val frames) and 5 of the 12 baseline mismatches are frames the owner accepted (fp32 vs phone QDQ lanes differ). Not enough to justify the FCW / phone steps under the registered gate",
+   "decision": "amendment 56a stops as registered; no CARLA re-run, dev FCW replay or phone step with these checkpoints",
+   "code": "scripts/lane/owner_lane_labels.py, owner_ego_eval.py, finetune_student_a73.py --owner/--owner-repeat, a73_eval.py canvas/thickness args (defaults unchanged); tests/lane 5 new passing; 13 pre-existing unrelated failures unchanged",
+   "files": "E:/week_runs/a56/{owner_labels,ft_s17,ft_s29,ft_s43,ft_gates.json,g3,pred}"
   }
  }
 }
