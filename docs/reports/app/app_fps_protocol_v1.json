@@ -2057,6 +2057,20 @@
   "evaluation": "leave-one-segment-out (LOSO) over the 11 labelled segments: per fold choose the grid point on 10 segments by the gate score, evaluate on the held-out one; aggregate held-out counts; unlabelled new onsets are owner-labelled blind (owner agreed); unlabelled after that = invalid (pessimistic)",
   "gate": "per fix and for the combination S12+S13+S14 (+L57 if it passes alone): LOSO score = invalid removed - 10 x valid-threat lost > 0 AND no held-out segment loses >= 2 valid threats; S13 additionally: median warning TTC of the kept valid threats not lower by > 0.3 s",
   "then": "a passing fix -> Kotlin (default off; S12 with an offline OSM table for the driven area), parity on phone logs, ABBA on battery, owner video approval, default change only by owner in its own commit",
-  "limits": "the 11 segments are labelled and seen: LOSO is stronger than dev selection but weaker than a fresh test set; ~3 h of driving -> wide CIs"
+  "limits": "the 11 segments are labelled and seen: LOSO is stronger than dev selection but weaker than a fresh test set; ~3 h of driving -> wide CIs",
+  "addendum_59a_final_comparison": {
+   "registered": "2026-11-25 01:15, owner: 'thiếu so sánh pipeline sau tích hợp với các pipeline của người khác'; before any amendment 59 number",
+   "systems": {
+    "S0": "app default (official 26.2 invalid/h)",
+    "S0+fixes": "the integrated pipeline = S0 + every amendment 59 fix that passes its gate (if none passes: report the best LOSO point of the combination as 'not adopted')",
+    "openpilot": "v0.11.2 disengaged FCW (amendment 58)",
+    "S9 / S10 / S6": "amendment 58 rows (reference)"
+   },
+   "a73": "11 test segments, owner labels (label_F + 59 new-onset labels): invalid/h (Poisson CI) and valid-threat caught / lost vs S0; for S0+fixes the LOSO held-out numbers (stated as such)",
+   "comma2k19": "188 segments 3.12 h, radar labels (amendments 42/44): radar-false/h and hard-brake recall for S0-pipeline, S0+fixes (S13 / S14 run with the c2k ego signals; S12 OFF on comma2k19 because the OSM extract covers Vietnam only - disclosed) and openpilot",
+   "phone": "latency table of amendment 58 level 3; if a fix is ported to Kotlin, the ABBA end-to-end app FPS with the fix on vs off on battery",
+   "industry_context": "IVBSS ~1 FCW alert/h all alerts (radar, US) and the smartphone-app study (~3 warnings/h, valid+invalid) quoted with sources, not comparable data",
+   "report": "docs/reports/app/fcw_compare_final_v59.md (one table + limits), referenced from fp_fixes_v59.md and openpilot_compare_v58.md"
+  }
  }
 }
