@@ -1835,6 +1835,21 @@
    "G1": "unchanged (>= 3 oncoming / adjacent false onsets of camera_clr on ONC_PASS + ONC_NARROW + VN_MIX, else stop)",
    "G2_camera": "a camera candidate point removes >= 50 % of the G1 oncoming / adjacent false onsets AND CCFhos + CCFtap missed events are not higher than camera_clr; report for every point: oncoming false removed, other false removed, missed; plus the share of the radar-reference gain it recovers",
    "transfer": "a passing camera point is NOT a default change; it only justifies a new A73 amendment (dev selection / fresh dev / untouched test / hand labels / zero valid-threat loss)"
+  },
+  "result": {
+   "date": "2026-11-24",
+   "lane_qc": "CLRNet ego pair on 92 % ONC_PASS, 94 % ONC_NARROW, 97 % CCFhos, 51 % CCFtap, 53 % VN_MIX frames; overlays E:/week_runs/a54/lanes/overlay (centre line + right edge found on Town01/02); crop deviation: top clamped to 0 (whole frame), first model row v0 + 3 px",
+   "camera_clr": "gate subset 135 onsets, 20 false (20.7/h) vs 7 with GeoCorridor (amendment 53); miss 77.8 %; per scenario false: ONC_PASS 0, ONC_NARROW 1, VN_MIX 19; CCFhos+CCFtap missed 19",
+   "G1": "PASS: 19 false onsets matched to a GT actor by projection (E:/week_runs/a54_g1.py): oncoming 6, adjacent 4, same-lane 5, unmatched 4 -> 10 oncoming/adjacent >= 3; all in VN_MIX (none in ONC_PASS: CLRNet finds the centre line on the clean CARLA roads)",
+   "G2_camera": {
+    "S9 m3 / m6 / m9": "oncoming+adjacent removed 4 / 3 / 1 of 10; CCF missed 29 / 24 / 23 vs 19 -> FAIL",
+    "S10 p0.5 / 0.7 / 0.9": "removed 4 / 0 / 0 of 10; blocks 12 / 11 / 8 of the 19 in-time CCF warnings (CCFhos threats are oncoming front-view cars on the left, the amendment 51 failure type 2) -> FAIL",
+    "S11 rho 1.5 / 2.0 / 3.0": "removed 0 of 10, blocks nothing (rho undefined on most oncoming onsets: < 3 lead rows in the 1 s window) -> FAIL"
+   },
+   "radar_reference": "total false 20 -> 7 (corridor hw1) / 10 (oncoming m1-m2 hw1), but CCF missed 21-25 vs 19: radar range alone already changes the TTC timing (nogate 21) -> the reference does not meet the G2 miss condition either",
+   "verdict": "G1 PASS, G2 FAIL for every camera candidate (and for the radar reference): no camera gate removes >= 50 % of the oncoming/adjacent false onsets without losing CCF warnings; the viewpoint gate blocks genuine oncoming threats by design",
+   "reading": "supports the S10 development direction 'C' (keep onsets of converging / small-gap oncoming vehicles) and 'B' (motion cross-check); the domain fine-tune 'A' alone cannot fix type 2",
+   "files": "E:/week_runs/a54/{scores,replay,g1_false_kinds_*.csv,s10_s11_features.csv}, scripts E:/week_runs/a54_run.sh, a54_score.sh, a54_g1.py, a54_s10.py; plot docs/reports/app/carla_tradeoff_v54.png"
   }
  }
 }
