@@ -2021,6 +2021,16 @@
    "fcw": "selfdrived.py:440-445: fcw event = (planner_fcw = longitudinalPlan.fcw AND self.enabled) OR (model_fcw = modelV2.meta.hardBrakePredicted AND NOT brakePressed AND NOT stock_long_is_braking); longitudinal_planner.py:121 planner fcw = mpc.crash_cnt > 2 and not standstill",
    "used_definition": "openpilot NOT engaged (dashcam use, as the A73 app): planner_fcw is gated by self.enabled -> only model_fcw applies; model_fcw = fill_model_msg.py:141-148 hardBrakePredicted (buffers of HARD_BRAKE_5 / HARD_BRAKE_3 meta probabilities above ModelConstants.FCW_THRESHOLDS_*); brakePressed unknown on A73 -> taken as False (disclosed); onset = rising edge of the fcw event",
    "consequence": "openpilot's disengaged FCW is a learned hard-brake predictor, not a lead/TTC rule; lead outputs (x, v, prob) are still logged for the port check vs comma2k19 radar"
+  },
+  "result_openpilot": {
+   "date": "2026-11-24",
+   "runner": "scripts/oprun/op_offline.py (ORT CPU, supercombo inputs new_img [2,6,128,256], state queues fed back as modeld; warp packing inferred - tinygrad warp pickles not pulled; validated by the port check)",
+   "port_check_c2k": "188 segments, 224,783 frames, 3.12 h: lead x vs radar 10-60 m: median |dx| 1.97 m, median relative error 5.9 % (stop 30 %) -> PASS; 93.8 % within 20 %; bias +1.81 m; model lead on 98.2 % of radar-lead frames",
+   "fcw_c2k": "disengaged openpilot FCW (model_fcw = hardBrakePredicted): 0 onsets in 3.12 h (0.0/h, CI 0-1.18), 0 of 4 hard-brake events warned (c131 peaks hb3 0.99 / hb5 0.35 but never holds the 5-slot buffer)",
+   "fcw_a73": "11 test segments, 213,307 frames at 20 Hz: 0 onsets; max hb3 0.72, max hb5 0.043",
+   "calib": "9 of the 11 test segments had no calib_a73 entry -> recomputed with the amendment 47 method (E:/week_runs/a58/calib_a73_t11.json; 2 overlapping segments reproduce exactly)",
+   "reading": "openpilot's perception is accurate (lead range within 6 % of radar) but its only FCW channel when disengaged is a conservative learned hard-brake predictor that never fired on 3.1 h of comma2k19 (including 4 real hard-brake events) nor on 3.7 h of A73: 0 false/h AND 0 recall -> openpilot does not act as a dashcam FCW; it adds no onsets to the A73 union to label",
+   "view_probs": "11 runs, E:/week_runs/a58/view_probs/ (S10 suppressor input)"
   }
  }
 }
