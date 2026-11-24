@@ -1996,5 +1996,24 @@
    "reading": "adding CARLA Town01 + BDD ego-left + owner frames improves the lane match on A73 owner val (+4 frames of 64) without regression, but does not move the oncoming false onsets on held-out CARLA maps (-8 %): better ego-left lines on A73 frames do not translate into fewer oncoming leads on unseen roads; the dev FCW exploratory readout was not completed (session interruption) and is not needed for the verdict",
    "next_candidate": "registered fallback: stronger-teacher pseudo-labels on A73 (owner decision)"
   }
+ },
+ "amendment_58": {
+  "registered": "2026-11-24, owner approved plan 'amendment 58' (openpilot comparison levels 2+3, official S0 number on the test segments, S6 / S9 / S10 included, new trade-off gate for S9 / S10); before any number",
+  "systems": {
+   "S0": "app default (lead geo_hold, onset_gate off), group-T phone runs through warn_rules_replay (parity 100 % in 56b)",
+   "S6": "warn_rules_replay --suppress S6:v=10,r=10 (descriptive)",
+   "S9": "S9 m9 hw1.0 (warn_rules_replay, calib_a73)",
+   "S10": "S10 p0.9 (4-wheel, 1 s median P(front) >= 0.9 from the amendment 51b KITTI classifier, Xmed_1s < -1.0 m) implemented as a warn_rules_replay suppressor (blocked onsets may re-fire, as S9)",
+   "openpilot": "latest openpilot release tag (verified at download), driving_vision + driving_policy onnx, offline ORT, A73 frames at 20 Hz warped with A73 intrinsics / calib_a73, the SAME A73 image fed to the road and wide inputs (disadvantage for openpilot, disclosed), FCW = exact port of the tag's FCW logic (file:line recorded)"
+  },
+  "data": {
+   "a73": "the 11 test segments (group T): 9 untouched + 082052 / 084053 (batch 1, labelled); comma2k19 188 segments 3.122 h with radar labels (amendments 42 / 44) for S0-pipeline vs openpilot",
+   "labels": "union of all systems' onsets on the 11 segments; clips 6 s; blind page (system names hidden); IVBSS definition as amendments 37-45; existing batch-1 labels reused"
+  },
+  "metrics": "per system: invalid/h (Poisson CI), valid-threat onsets caught / union valid-threat, valid-threat lost vs S0; comma2k19: radar-false/h, hard-brake recall; openpilot port check: lead distance vs radar (median abs error)",
+  "S9_S10_tradeoff_gate": "NEW gate (owner, 'nới gate'): on the 9 untouched segments only, net = (S0 invalid - X invalid) - 10 x (valid-threat onsets lost vs S0) > 0 -> PASS for X in {S9 m9, S10 p0.9}; single pre-chosen point each; batch 1 reported separately; earlier FAIL verdicts (amendments 49 / 51) unchanged; a PASS is a candidate only (Kotlin, parity, ABBA, owner video and explicit acceptance of the 1:10 trade-off before any default change)",
+  "level3": "A73 HTP/QNN with the app's QNN SDK path (b0_spike_export / b0_spike_phone): driving_vision / driving_policy context binaries; warm-up then >= 3 timed runs, battery, thermal logged, p50 / p95 per model; same harness for the app detector + lane model; unsupported ops recorded, CPU fallback + ORT CPU reference",
+  "official_number": "S0 invalid/h on the 11 test segments (owner labels) is the thesis number",
+  "rules": "descriptive except the S9 / S10 trade-off gate; no default change from this amendment; Kiro writes repo code, Claude reviews / tests / commits"
  }
 }
