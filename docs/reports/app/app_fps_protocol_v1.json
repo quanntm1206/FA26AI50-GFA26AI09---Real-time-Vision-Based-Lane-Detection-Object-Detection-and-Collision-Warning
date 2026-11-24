@@ -1965,6 +1965,11 @@
   "export": "QDQ u16 per-channel (amendment 13 script); G3 on QDQ and argmax agreement vs fp32 reported",
   "confirmatory": "ONCE on the 9 untouched A73 test segments (group T baseline runs exist): phone runs with the new lane model, same run config, battery (charge < 25 %); owner labels the union of baseline and new onsets; PASS = invalid/h reduction >= 30 % AND one-sided 95 % upper bound of the invalid rate ratio (conditional binomial on paired exposure) < 1 AND 0 valid-threat onsets lost; power: ~24 invalid/h x ~3 h ~ 70 events -> 30 % reduction detectable (p ~ 0.03); the labels also give the official baseline per-hour number",
   "then": "ABBA + owner video approval; default change in its own commit, old model behind a flag",
-  "rules": "one change at a time; gates fixed here; Kiro writes repo code, Claude reviews / tests / commits; D: read only (2.8 GB free)"
+  "rules": "one change at a time; gates fixed here; Kiro writes repo code, Claude reviews / tests / commits; D: read only (2.8 GB free)",
+  "label_qc_fix_before_numbers": {
+   "date": "2026-11-24, after label QC overlays, before any training / gate number",
+   "bdd": "QC of 14 overlays: ~7/14 show duplicate near-coincident lanes in adjacent slots (both edges of one marking or both strokes of a double yellow not merged by the 20 px rule) and 1 near-horizontal lane -> fix: after conversion to full-frame px, merge parallel polylines with mean |dx| < 45 px over their common y range (sampled every 10 px) into their average, regardless of lane type; drop lanes whose overall |dy|/|dx| < 0.3 (near horizontal); re-run, report merge counts, re-check overlays",
+   "carla": "Town01 road edges have marking type NONE -> ego-right absent on 99.8 % of train rows; absent CARLA boundaries are IGNORED in the loss (not exist = 0) so the student is not taught that a road edge has no line; ego-left (yellow centre line) kept"
+  }
  }
 }
