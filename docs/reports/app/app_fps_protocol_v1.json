@@ -1883,5 +1883,18 @@
    "decision": "amendment 55 stops here as registered: no S10v2 rule, CARLA, dev or test step is run",
    "reading": "against the owner's A73 viewpoint labels the KITTI classifier calls 'front' mostly side / rear views (precision 0.19): the S10 'front' signal on A73 was largely not a front view; 360 labelled crops (84 front) lift precision only to ~0.27 with recall 0.4-0.7 -> appearance viewpoint at A73 resolution / angles is not a reliable cue for a zero-loss gate"
   }
+ },
+ "amendment_56": {
+  "registered": "2026-11-24, owner: 'Thử hướng khác' (lane-model fix) + 'Bước 0 trước'; before any number",
+  "why": "amendment 45: 94 % of invalid onsets are oncoming / adjacent vehicles inside the student ego polygon; onset gates S2-S11 / S10v2 (amendments 41-55) all fail; CARLA amendment 54: with lanes that find the centre line, ONC_PASS gives 0 oncoming false onsets",
+  "correction": "the deployed student DOES have a PC build: D:/FA26AI71_lane_student/a13_d2_export/ufldv2s800_student_a13d2.onnx (fp32, sha 55919d08..) + ep08.pth seeds 17/43; the amendment 54 note 'no PC build' was wrong",
+  "step0_ceiling": {
+   "data": "dev onset frames: 62 invalid + 36 valid-threat (labels_owner_dev4 + ref mirror lead box), shuffled, blind to label",
+   "question": "owner: is there a painted line (centre line / lane line / edge line) visible BETWEEN the lead vehicle and the ego path at this frame? yes / no / unclear",
+   "gate": "ceiling = invalid onsets with 'yes' / 62; if < 50 % the lane-model fix cannot reach the goal -> stop amendment 56 (recorded); valid-threat answers reported (a lane fix must keep those leads inside)"
+  },
+  "step1_carla": "descriptive: run the a13d2 fp32 onnx on capture_onc_v2 with the app lane crop, same pipeline as amendment 54 (lead geo_hold with lanes, warn rules, score, G1 classification); compare with the CLRNet numbers; no gate",
+  "later_steps": "owner lane labels (~300 hard frames, non-test segments, val 122655) -> fine-tune (amendment 13 recipe + owner labels, 3 seeds; gates: owner-val ego-left F1 up, G3 >= 0.8727, CULane F1 >= 0.7586) -> dev FCW replay (>= 30 % invalid dropped, 0 valid-threat lost; new unlabelled onsets labelled by owner) -> QDQ export, phone A/B on the 9 untouched test segments, owner labels union (0 valid-threat lost) -> ABBA + owner video; each later step gets its own addendum before its number",
+  "disk": "D: has 2.8 GB free (stop rule 2.5 GB): all new outputs go to E:"
  }
 }
