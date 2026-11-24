@@ -62,6 +62,8 @@ data class PipelineOutput(
     /** amendment 49 (onset_gate=s9): the lead's warning onset of this frame was blocked by [S9Gate]: its level is 0 (tracks.csv, events.csv). */
     val leadOnsetBlocked: Boolean = false,
     val s9Block: S9Block? = null,
+    /** amendment 59 (onset_gate=s12): the lead onset of this frame was blocked by [S12Gate] (level 0, [leadOnsetBlocked] is set too). */
+    val s12Block: S12Block? = null,
     /**
      * Vanishing point of the lane VP estimator (amendment 6, VP) when this output was made, bitmap pixels; null while no lane result went
      * through the estimator (no UFLDv2s lane result yet). lanes.csv logs it as vp_x / vp_y. It is the estimate (median or fallback), also
@@ -327,19 +329,41 @@ class AdasPipeline(
     fun setLeadGeo(mode: String, cx: Double?, cy: Double?, camH: Double) { leadMode = mode; leadCx = cx; leadCy = cy; leadCamH = camH }
 
     /**
-     * amendment 49 RunConfig onset_gate: off (default, nothing below runs) | s9 = [S9Gate] on every track + [OnlineCalib] on the lane results;
-     * a lead onset blocked by the gate keeps level 0 for that frame ([PipelineOutput.leadOnsetBlocked]).
+     * amendment 49 / 59 RunConfig onset_gate: off (default, nothing below runs) | s9 = [S9Gate] | s12 = [S12Gate] (divided road, [roadNow]) on every
+     * track + [OnlineCalib] on the lane results; a lead onset blocked by the gate keeps level 0 for that frame ([PipelineOutput.leadOnsetBlocked]).
+     * S12 needs the road: replay = [setRoadTimeline] (gps_csv fixes matched once) + [onRoadVideoMs] per frame; live = [setRoadIndex] + [onRoadFix]
+     * per location. Without a road match S12 never blocks.
      */
     @Volatile private var onsetGateS9 = false
+    @Volatile private var onsetGateS12 = false
     private val s9Gate = S9Gate()
+    private val s12Gate = S12Gate()
     private val onlineCalib = OnlineCalib()
     private val s9PrevLead = HashMap<Int, Int>()
+    @Volatile private var roadNow: RoadMatch? = null
+    @Volatile private var roadTimeline: RoadTimeline? = null
+    @Volatile private var roadIndex: OsmRoadIndex? = null
     fun setOnsetGate(mode: String) {
         require(mode in RunConfig.ONSET_GATES) { "onset_gate $mode" }
         onsetGateS9 = mode == "s9"
+        onsetGateS12 = mode == "s12"
         resetOnsetGate()
     }
-    private fun resetOnsetGate() { s9Gate.reset(); onlineCalib.reset(); s9PrevLead.clear() }
+    private fun resetOnsetGate() { s9Gate.reset(); s12Gate.reset(); onlineCalib.reset(); s9PrevLead.clear(); roadNow = null; roadIndex?.reset() }
+
+    /** S12 replay: matches of all gps_csv fixes ([OsmRoadIndex.matchAll]); null = none. */
+    fun setRoadTimeline(tl: RoadTimeline?) { roadTimeline = tl; roadNow = null }
+
+    /** S12 live: the road table that [onRoadFix] matches the location against; null = none. */
+    fun setRoadIndex(index: OsmRoadIndex?) { roadIndex = index; roadNow = null; index?.reset() }
+
+    /** S12 replay: the road match of the GPS fix nearest to this video time; call once per frame (also frames that skip inference). */
+    fun onRoadVideoMs(videoMs: Double) { if (onsetGateS12) roadTimeline?.let { roadNow = it.at(videoMs) } }
+
+    /** S12 live: one location (bearing / speed null = unknown). */
+    fun onRoadFix(lat: Double, lon: Double, bearingDeg: Double?, speedMps: Double?) {
+        if (onsetGateS12) roadIndex?.let { roadNow = it.match(lat, lon, bearingDeg, speedMps) }
+    }
 
     /** RunConfig range v2m/fuc and/or ttc ls5/ekf_h; null = app estimators only (RangeSizePrior, TtcEstimator). */
     fun setDepthTtc(stage: DepthTtcStage?) { depthStage = stage; stage?.reset() }
@@ -822,25 +846,32 @@ class AdasPipeline(
             val h = rangeHist.toList()
             if (gateOn && !TtcGate.gate(h, tNs, gateMode)) null else TtcGate.limitClosing(h, TtcEstimator.ttc(h, tNs), gateMode, gateEgoMps)
         }
-        // amendment 49 (onset_gate=s9): every track feeds the gate; the lead's new warning onset may be blocked (level 0 for this frame)
+        // amendment 49 (onset_gate=s9) / 59 (s12): every track feeds the gate; the lead's new warning onset may be blocked (level 0 for this frame)
         var leadOnsetBlocked = false
         var s9Block: S9Block? = null
-        if (onsetGateS9) {
+        var s12Block: S12Block? = null
+        if (onsetGateS9 || onsetGateS12) {
             val fcx = onlineCalib.cx ?: leadCx ?: (bitmap.width / 2.0)
             val fv0 = onlineCalib.v0 ?: leadCy ?: (yHorizonFrac * bitmap.height).toDouble()
             val fh = onlineCalib.camH ?: leadCamH
             for (tr in tracks) {
                 val dy = tr.box.bottomY - fv0
                 val xm = if (dy > 2.0) (tr.box.bottomCenterX - fcx) * fh / dy else null
-                s9Gate.observe(tr.id, tS, tr.rangeM, xm)
+                if (onsetGateS9) s9Gate.observe(tr.id, tS, tr.rangeM, xm) else s12Gate.observe(tr.id, tS, tr.rangeM, xm)
             }
             val leadId = lead?.id
             val leadIdx = if (leadId == null) -1 else tracks.indexOfFirst { it.id == leadId }
             if (leadId != null && leadIdx >= 0) {
                 val raw = WarningEvents.leadLevel(true, stageTtc, depth.getOrNull(leadIdx)?.level, ttc, stageGated = TtcGate.isOn40(gateMode))
-                if (raw >= 1 && (s9PrevLead[leadId] ?: 0) == 0 && s9Gate.blockOnset(leadId, tS, speed)) {
-                    leadOnsetBlocked = true
-                    s9Block = s9Gate.lastBlock
+                if (raw >= 1 && (s9PrevLead[leadId] ?: 0) == 0) {
+                    if (onsetGateS9) {
+                        if (s9Gate.blockOnset(leadId, tS, speed)) { leadOnsetBlocked = true; s9Block = s9Gate.lastBlock }
+                    } else {
+                        val road = roadNow     // null = no GPS position / no road table: not divided, nothing is blocked
+                        if (s12Gate.blockOnset(leadId, tS, speed, road?.divided ?: false, road?.wayId ?: -1L)) {
+                            leadOnsetBlocked = true; s12Block = s12Gate.lastBlock
+                        }
+                    }
                 }
                 s9PrevLead[leadId] = if (leadOnsetBlocked) 0 else raw
             }
@@ -922,6 +953,7 @@ class AdasPipeline(
             egoPlausible = if (laneVirtualOn) egoOk else null,
             leadOnsetBlocked = leadOnsetBlocked,
             s9Block = s9Block,
+            s12Block = s12Block,
         )
     }
 
@@ -1097,7 +1129,7 @@ class AdasPipeline(
             PerfStages.record("lane_decode", it.lastDecodeMs)
         }
         lastLanes = lanes
-        if (onsetGateS9) {
+        if (onsetGateS9 || onsetGateS12) {
             // amendment 49: lane result (as lanes.csv logs it) + the VP estimate of this frame feed the online camera calibration
             val vp = vpEstimator?.vp()
             onlineCalib.observe(lanes, vp?.x, vp?.y, bitmap.width, bitmap.height, cropTopFraction)

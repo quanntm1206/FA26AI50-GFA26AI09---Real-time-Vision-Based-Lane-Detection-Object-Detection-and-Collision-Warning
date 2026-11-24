@@ -20,7 +20,7 @@ data class RunConfig(
     val bumperM: Double? = null,
     /** lead selection without an ego lane: app = frame-fraction corridor | geo = GeoCorridor | geo_hold = geo + LeadHold release off-corridor. */
     val lead: String = "app",
-    /** amendment 49: onset gate on the lead warning: off (default) | s9 = S9Gate (oncoming-left onset block) with the online camera calibration. */
+    /** amendment 49 / 59: onset gate on the lead warning: off (default) | s9 = S9Gate (oncoming-left onset block) with the online camera calibration | s12 = S12Gate (divided-road onset block, OSM road table + gps_csv lat / lon / bearing_deg or the live location) with the same calibration. */
     val onsetGate: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("range", range).put("ttc", ttc)
@@ -31,7 +31,7 @@ data class RunConfig(
         val RANGES = setOf("app", "v2m", "fuc", "d5")
         val TTCS = setOf("app", "ls5", "ekf_h")
         val LEADS = setOf("app", "geo", "geo_hold")
-        val ONSET_GATES = setOf("off", "s9")
+        val ONSET_GATES = setOf("off", "s9", "s12")
 
         fun fromExtras(extras: Map<String, String?>): RunConfig {
             fun str(k: String) = extras[k]?.trim()?.ifEmpty { null }

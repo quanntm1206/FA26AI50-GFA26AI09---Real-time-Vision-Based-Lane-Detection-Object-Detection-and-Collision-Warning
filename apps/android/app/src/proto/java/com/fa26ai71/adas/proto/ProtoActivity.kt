@@ -1023,6 +1023,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 pipeline?.setSimSpeed(simSpeedKmh.toDouble(), tNs)
                 lastSpeedSource = "SIM"
             }
+            feedRoad(pipeline, videoMs)
             val hudSpeed = if (gpsSample != null) gpsSample.speedMps * 3.6 else simSpeedKmh.toDouble()
             val hudSrc = if (gpsSample != null) "GPS" else "SIM"
             // Always paint the decoded frame on the overlay (camera preview unused).
@@ -1204,6 +1205,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 pipeline?.setSimSpeed(simSpeedKmh.toDouble(), tNs)
                 lastSpeedSource = "SIM"
             }
+            feedRoad(pipeline, videoMs)
         }
         if (lastDecision.action == ThermalAction.STOP) {
             runOnUiThread {
@@ -1448,6 +1450,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     stageGated = fpsConfig.ttcGateOn40,
                 )
                 out.s9Block?.let { b -> WarningEvents.s9BlockRow(tNs, b).let { runLogger?.event(it.tNs, it.kind, it.detail) } }
+                out.s12Block?.let { b -> WarningEvents.s12BlockRow(tNs, b).let { runLogger?.event(it.tNs, it.kind, it.detail) } }
                 warningEvents.update(tNs, level, leadId, out.ttcS, out.lead?.rangeM)?.let { runLogger?.event(it.tNs, it.kind, it.detail) }
             }
             // amendment 5 (CI): one events.csv row (kind "cutin") per cut-in warning that started on this frame
@@ -1658,6 +1661,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             SystemClock.elapsedRealtimeNanos(),
             source = "GPS",
         )
+        if (activeOnsetGate == "s12") {
+            // amendment 59: live S12 road match of the phone location (bearing / speed null when the fix has none)
+            pipeline?.onRoadFix(loc.latitude, loc.longitude, if (loc.hasBearing()) loc.bearing.toDouble() else null, if (loc.hasSpeed()) loc.speed.toDouble() else null)
+        }
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -1774,6 +1781,37 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
 
     private var depthParams: DepthTtcParams? = null
     private var d5Params: D5Params? = null
+
+    // amendment 59 (onset_gate=s12): the OSM road table (assets osm_divided_hcm.bin, generated, may be absent) and the replay road timeline.
+    // Replay (gps_csv with lat / lon / bearing_deg): the fixes are matched once per csv; live: every phone location is matched. Without the table
+    // or without positions S12 never blocks.
+    private var activeOnsetGate = "off"
+    private var roadIdx: OsmRoadIndex? = null
+    private var roadIdxTried = false
+    private var roadTimelineCsv: GpsCsvSpeed? = null
+    private var roadTimelinePipe: AdasPipeline? = null
+
+    private fun roadIndex(): OsmRoadIndex? {
+        if (!roadIdxTried) {
+            roadIdxTried = true
+            roadIdx = try { OsmRoadIndex.fromAssets(assets) } catch (e: Exception) { Log.w("AdasProto", "road table: ${e.message}"); null }
+            Log.i("AdasProto", if (roadIdx == null) "S12: no road table (assets/${OsmRoadIndex.ASSET_BIN}), S12 never blocks" else "S12: road table ${roadIdx!!.wayCount} ways")
+        }
+        return roadIdx
+    }
+
+    /** S12 replay: the road match of the gps_csv fix nearest to [videoMs] goes to the pipeline (every frame, also the ones that skip inference). */
+    private fun feedRoad(pipe: AdasPipeline?, videoMs: Long) {
+        if (pipe == null || activeOnsetGate != "s12") return
+        val csv = gpsCsv ?: return
+        if (roadTimelineCsv !== csv || roadTimelinePipe !== pipe) {
+            roadTimelineCsv = csv; roadTimelinePipe = pipe
+            val idx = roadIndex()
+            val fixes = csv.roadFixes()
+            pipe.setRoadTimeline(if (idx == null || fixes.isEmpty()) null else OsmRoadIndex.matchAll(idx, fixes))
+        }
+        pipe.onRoadVideoMs(videoMs.toDouble())
+    }
     /** summary.json next to metrics.csv (RunSummary); interactive runs also show it in the METRICS dialog. */
     private fun writeRunSummary(dir: File) {
         runCatching {
@@ -1829,6 +1867,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         pipe.setVirtualCalibration(activeCalibration())
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
         pipe.setOnsetGate(rc.onsetGate)
+        activeOnsetGate = rc.onsetGate
+        if (rc.onsetGate == "s12") pipe.setRoadIndex(roadIndex())
         if (rc.range == "app" && rc.ttc == "app") { pipe.setDepthTtc(null); return }
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })
             .also { depthParams = it }

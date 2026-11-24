@@ -47,6 +47,15 @@ class WarningEvents {
         const val KIND_END = "warning_end"
         /** cut-in warning (amendment 5, CI): events.csv kind "cutin", detail `track=<id>;tlc=<s>;range=<m>` (see [cutInDetail]) */
         const val KIND_CUTIN = "cutin"
+        /** amendment 59 (onset_gate=s12): events.csv kind "S12_BLOCK", detail `track=<id>;closing=<m/s>;vlat=<m/s>;way=<osm way id>`. */
+        const val KIND_S12_BLOCK = "S12_BLOCK"
+
+        /** The events.csv row of a lead onset blocked by S12Gate at [tNs]. */
+        fun s12BlockRow(tNs: Long, b: S12Block): WarningRow = WarningRow(
+            tNs, KIND_S12_BLOCK,
+            "track=${b.trackId};closing=${String.format(Locale.US, "%.3f", b.closingMps)};vlat=${String.format(Locale.US, "%.3f", b.vLatMps)};way=${b.wayId}",
+        )
+
         /** amendment 49 (onset_gate=s9): events.csv kind "S9_BLOCK", detail `track=<id>;closing=<m/s>;xmed=<m>` (see [s9BlockRow]). */
         const val KIND_S9_BLOCK = "S9_BLOCK"
 
