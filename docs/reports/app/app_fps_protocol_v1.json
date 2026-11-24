@@ -2045,6 +2045,13 @@
    "qdq_agreement": "fp32 vs QDQ held-out: hard-brake probs max |d| 5.8e-3 (FCW channel OK); lead x mean 3.45 m, max 10.3 m (lead outputs of the QDQ model not trustworthy without further work)",
    "deviations": "supercombo fp16 promoted to fp32 before quantisation; causal-mask Where(-inf) rewritten as Mul (HTP error 6007); strict HTP impossible (Concat/Gather/GatherND/StridedSlice/norm Mul rejected)",
    "gradle": "testProtoDebugUnitTest 654 run, 0 failures; assembleAdastestDebug builds"
+  },
+  "addendum_58c_phone_overnight": {
+   "registered": "2026-11-25 01:50, owner: phone unlocked + USB debugging overnight, 'chạy gì đưa vào báo cáo được thì cứ chạy'; before any number",
+   "A_sustained": "per variant op_qdq_htp, app_lane_htp, app_det (amendment 58 level-3 files): 10 min continuous inference after warm-up; latency p50 / p95 per 1-min bin, thermal status, battery / skin temperature, battery drop; throttling = p50 of the last 2 min > 1.15 x first 2 min; cool-down to thermal 0 between variants; order op, lane, det then det, lane, op only if battery >= 40 %",
+   "B_open_source_latency": "when amendment 59b produces runnable model files (open-adas detector / lane models, flowpilot driving model): same level-3 protocol (ORT QNN HTP with CPU fallback if HTP possible, else ORT CPU; 30 s warm-up, >= 3 x 300 inferences, counterbalanced with app_det); wait for the files until 06:30, else report not run",
+   "battery_rule": "battery only (AC/USB/wireless false) at every start and in samples; if the phone is on a charger, do not bench, poll every 5 min until 06:30, then stop and report; stop if battery < 25 %",
+   "no_default_change": "measurement only"
   }
  },
  "amendment_59": {
