@@ -122,3 +122,34 @@ def test_lanes_dir_switches_lead_to_ego_polygon(tmp_path):
     assert st["has_lanes"] and st["lead_from_ego_polygon"] >= 2
     flags = _is_lead(tmp_path / "out")
     assert flags[0] == "1" and flags[1] == "1" and flags[2] == "0"    # frame 1: track 1 (in polygon) beats the nearer track 2
+
+
+def test_a73_layout_links_lanes_by_video_ms(tmp_path):
+    """--a73-layout: lanes dir = <run name>/{lanes.csv, metrics.csv}; metrics t_ns is the phone clock, the link is video_ms."""
+    run = tmp_path / "T_20261004_090054"
+    _write_run(run)
+    ld = tmp_path / "lanes" / run.name
+    ld.mkdir(parents=True)
+    enc = lambda ln: ";".join(f"{x:.1f}:{y:.1f}" for x, y in ln)
+    with open(ld / "lanes.csv", "w", newline="") as f:
+        f.write("seq,video_ms,img_w,img_h,n_lanes,lanes,vp_x,vp_y\n")
+        for k in range(6):
+            f.write(f"{k + 1},{k * 100},{W},{H},2,{enc(LEFT)}|{enc(RIGHT)},,\n")
+    with open(ld / "metrics.csv", "w", newline="") as f:
+        f.write("t_ns,frame_id,video_ms,lane_seq\n" + "".join(f"{999_000_000_000 + k * 7},{k + 1},{k * 100},{k + 1}\n" for k in range(6)))
+    # without the flag the phone-clock t_ns never matches: no lanes used
+    res, seq_of = M.load_lanes(tmp_path / "lanes", run.name)
+    assert list(seq_of)[0] == 999_000_000_000
+    res, seq_of = M.load_lanes(tmp_path / "lanes", run.name, True)
+    assert seq_of == {k * 100_000_000: k + 1 for k in range(6)} and len(res) == 6
+    st = M.process_run(run, tmp_path / "out", GEO, W, H, tmp_path / "lanes", run.name, True)
+    assert st["has_lanes"] and st["lead_from_ego_polygon"] >= 2
+    assert _is_lead(tmp_path / "out")[:3] == ["1", "1", "0"]
+    # CLI: --a73-layout picks the episode = run folder name (the default CARLA mapping would find none: T_<safe(ep)> != run name)
+    assert M.ep_of_run(run.name, [run.name]) is None
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    _write_run(runs / run.name)
+    assert M.main(["--runs", str(runs), "--lanes", str(tmp_path / "lanes"), "--out", str(tmp_path / "cli"), "--w", str(W), "--h", str(H),
+                   "--cx", "640", "--cy", "326.5", "--cam-h", "1.5", "--a73-layout"]) == 0
+    assert _is_lead(tmp_path / "cli" / run.name) == _is_lead(tmp_path / "out")

@@ -119,8 +119,11 @@ def step(hold, tracks, ego, t_ns, geo):
     return lead, src if ego is not None else SRC_GEO_NOEGO
 
 
-def load_lanes(lanes_dir: Path | None, ep: str):
-    """(lane results by seq, lane_seq by t_ns) of <lanes_dir>/<ep>; empty dicts when the episode has no lanes."""
+def load_lanes(lanes_dir: Path | None, ep: str, by_video_ms: bool = False):
+    """(lane results by seq, lane_seq by t_ns) of <lanes_dir>/<ep>; empty dicts when the episode has no lanes.
+
+    by_video_ms (A73 phone-run layout, --a73-layout): metrics.csv t_ns is the phone clock, so lane_seq is keyed by the frame's
+    video_ms * 1e6 (the same t_ns replay_rows derives from tracks.csv video_ms)."""
     if lanes_dir is None:
         return {}, {}
     d = lanes_dir / ep
@@ -132,7 +135,8 @@ def load_lanes(lanes_dir: Path | None, ep: str):
     seq_of = {}
     for r in csv.DictReader(open(d / "metrics.csv", newline="", encoding="utf-8")):
         if r.get("lane_seq"):
-            seq_of[int(r["t_ns"])] = int(r["lane_seq"])
+            key = int(round(float(r["video_ms"]) * 1e6)) if by_video_ms else int(r["t_ns"])
+            seq_of[key] = int(r["lane_seq"])
     return res, seq_of
 
 
@@ -175,7 +179,7 @@ def ep_of_run(run_name: str, episodes: list[str]) -> str | None:
     return None
 
 
-def process_run(run: Path, out: Path, geo, w, h, lanes_dir: Path | None, ep: str | None):
+def process_run(run: Path, out: Path, geo, w, h, lanes_dir: Path | None, ep: str | None, a73_layout: bool = False):
     out.mkdir(parents=True, exist_ok=True)
     for f in run.iterdir():
         if f.is_file() and f.name != "tracks.csv":
@@ -186,7 +190,7 @@ def process_run(run: Path, out: Path, geo, w, h, lanes_dir: Path | None, ep: str
         rd = csv.DictReader(fi)
         fields = rd.fieldnames
         rows = list(rd)
-    lanes, seq_of = load_lanes(lanes_dir, ep) if ep else ({}, {})
+    lanes, seq_of = load_lanes(lanes_dir, ep, a73_layout) if ep else ({}, {})
     flags, sources = replay_rows(rows, geo, w, h, lanes, seq_of)
     for i, r in enumerate(rows):
         r["is_lead"] = flags[i]
@@ -211,19 +215,24 @@ def main(argv=None) -> int:
     ap.add_argument("--cx", type=float, default=640.0)
     ap.add_argument("--cy", type=float, default=326.5)
     ap.add_argument("--cam-h", type=float, default=1.5)
+    ap.add_argument("--a73-layout", action="store_true",
+                    help="A73 phone-run layout: --lanes holds <run folder name>/{lanes.csv, metrics.csv} (episode = run name) and the frame -> lane "
+                         "result link is metrics.csv video_ms (its t_ns is the phone clock). Default (CARLA) behaviour is unchanged.")
     ap.add_argument("--episodes", default=None, help="file with one episode per line (default: the sub-folders of --lanes)")
     a = ap.parse_args(argv)
     geo = G.GeoCorridor(a.cx, a.cy, a.cam_h)
     root, out = Path(a.runs), Path(a.out)
     lanes_dir = Path(a.lanes) if a.lanes else None
-    if a.episodes:
+    if a.a73_layout:
+        eps = sorted(p.name for p in lanes_dir.iterdir() if p.is_dir()) if lanes_dir and lanes_dir.exists() else []
+    elif a.episodes:
         eps = [ln.strip() for ln in Path(a.episodes).read_text(encoding="utf-8").splitlines() if ln.strip()]
     else:
         eps = sorted(p.name for p in lanes_dir.iterdir() if p.is_dir()) if lanes_dir and lanes_dir.exists() else []
     summ = {"amendment": "amendment_54", "runs": {}}
     for run in G.find_runs(root):
-        ep = ep_of_run(run.name, eps)
-        st = process_run(run, out if run == root else out / run.name, geo, a.w, a.h, lanes_dir, ep)
+        ep = run.name if (a.a73_layout and run.name in eps) else ep_of_run(run.name, eps)
+        st = process_run(run, out if run == root else out / run.name, geo, a.w, a.h, lanes_dir, ep, a.a73_layout)
         st["lead_frames_lane_ego"] = st["lead_from_ego_polygon"]
         st["lead_frames_geo_fallback"] = st["lead_frames"] - st["lead_from_ego_polygon"]
         summ["runs"][run.name] = st

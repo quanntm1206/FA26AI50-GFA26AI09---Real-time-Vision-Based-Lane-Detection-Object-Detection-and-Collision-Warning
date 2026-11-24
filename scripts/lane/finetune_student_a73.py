@@ -20,6 +20,11 @@ amendment_56a: --owner DIR (owner_lane_labels.py output, same labels.jsonl row f
 are added N times per epoch on top of the A73 + CULane mix (the CULane subset stays --culane-ratio x the A73 pseudo-label rows); owner val rows
 are never trained; A73 pseudo-label rows of the same session within OWNER_DUP_MS of an owner frame (train or val) are dropped (the owner row
 wins). Without --owner-repeat nothing changes.
+
+amendment_57: --extra PATH:RATIO (repeatable). PATH = a labels.jsonl (v2 rows, "ignore" honoured, images relative to its folder); rows with
+val == true or split == "heldout" are never trained; per epoch round(RATIO * len(A73 pseudo-label train rows)) rows are drawn from it (with
+replacement when the source is smaller, seeded) and added on top of the A73 + owner + CULane mix. Without --extra nothing changes (args.json
+included).
 """
 from __future__ import annotations
 
@@ -55,13 +60,29 @@ def drop_owner_duplicates(items: list, owner_rows: list, tol_ms: int = OWNER_DUP
     return keep, len(items) - len(keep)
 
 
+def parse_extra(spec: str) -> tuple[Path, float]:
+    """'PATH:RATIO' -> (PATH, RATIO); the ratio follows the last colon (Windows drive letters stay in PATH)."""
+    path, sep, ratio = spec.rpartition(":")
+    if not sep or not path:
+        raise ValueError(f"--extra needs PATH:RATIO, got {spec!r}")
+    r = float(ratio)
+    if r <= 0:
+        raise ValueError(f"--extra ratio must be > 0, got {spec!r}")
+    return Path(path), r
+
+
+def draw_indices(size: int, n: int) -> list[int]:
+    """n indices of range(size) from the global (seeded) RNG: without replacement when n <= size, else with replacement."""
+    return random.sample(range(size), n) if n <= size else random.choices(range(size), k=n)
+
+
 class A73Rows(Dataset):
     """A73 lane inputs (800x320 BGR JPEG = the app input) with CLRNet slot lanes in CULane 1640x590 coordinates."""
 
-    def __init__(self, root: Path, grid: int, train: bool, val: bool):
+    def __init__(self, root: Path, grid: int, train: bool, val: bool, labels: Path | None = None, exclude_heldout: bool = False):
         self.root, self.grid, self.train = root, grid, train
-        rows = [json.loads(l) for l in (root / "labels.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-        self.items = [r for r in rows if bool(r["val"]) == val]
+        rows = [json.loads(l) for l in (labels or root / "labels.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+        self.items = [r for r in rows if bool(r["val"]) == val and not (exclude_heldout and r.get("split") == "heldout")]
 
     def __len__(self) -> int:
         return len(self.items)
@@ -163,6 +184,8 @@ def main(argv=None) -> int:
     ap.add_argument("--max-iters", type=int, default=0)
     ap.add_argument("--owner", type=Path, default=None, help="amendment_56a: owner_lane_labels.py output dir (labels.jsonl + img)")
     ap.add_argument("--owner-repeat", type=int, default=0, help="owner train rows repeated N times per epoch (0 = off)")
+    ap.add_argument("--extra", action="append", default=None, metavar="PATH:RATIO",
+                    help="amendment_57: extra labels.jsonl (images relative to its folder) drawn RATIO x A73 train rows per epoch; repeatable")
     ap.add_argument("--culane-ratio", type=int, default=1, help="CULane GT frames per A73 frame each epoch (amendment_13 D2: 2)")
     a = ap.parse_args(argv)
     random.seed(a.seed); np.random.seed(a.seed); torch.manual_seed(a.seed)
@@ -182,22 +205,35 @@ def main(argv=None) -> int:
         owner_all = [json.loads(l) for l in (a.owner / "labels.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
         a73.items, n_dup = drop_owner_duplicates(a73.items, owner_all)
         a73_val.items, _ = drop_owner_duplicates(a73_val.items, owner_all)
+    extras = []
+    for spec in a.extra or []:
+        path, ratio = parse_extra(spec)
+        ds_x = A73Rows(path.parent, ck["grid"], train=True, val=False, labels=path, exclude_heldout=True)
+        if len(ds_x) == 0:
+            ap.error(f"--extra {spec}: no trainable rows")
+        extras.append((ds_x, ratio, round(ratio * len(a73))))
     n_cul = a.culane_ratio * len(a73)
     n_own = a.owner_repeat * len(owner_tr) if owner_tr is not None else 0
-    steps_per_epoch = (len(a73) + n_own + n_cul) // a.batch
+    n_extra = sum(n for _, _, n in extras)
+    steps_per_epoch = (len(a73) + n_own + n_cul + n_extra) // a.batch
     total = a.max_iters or a.epochs * steps_per_epoch
     opt = torch.optim.AdamW(model.parameters(), lr=a.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: 0.5 * (1 + math.cos(math.pi * min(s, total) / total)))
-    (a.out / "args.json").write_text(json.dumps({**{k: str(v) for k, v in vars(a).items()}, "a73_train": len(a73), "a73_val": len(a73_val),
+    (a.out / "args.json").write_text(json.dumps({**{k: str(v) for k, v in vars(a).items() if k != "extra" or v}, "a73_train": len(a73), "a73_val": len(a73_val),
                                                  "culane_per_epoch": n_cul, "steps": total,
                                                  **({"owner_train": len(owner_tr), "owner_per_epoch": n_own, "pseudo_rows_dropped_as_owner": n_dup}
-                                                    if owner_tr is not None else {})}, indent=1))
+                                                    if owner_tr is not None else {}),
+                                                 **({"extra_rows": [len(d) for d, _, _ in extras], "extra_per_epoch": [n for _, _, n in extras]}
+                                                    if extras else {})}, indent=1))
     log = {"before": evaluate(model, vdl), "epochs": []}
     print("A73-val before", log["before"], flush=True)
     it, t0 = 0, time.time()
     for ep in range(a.epochs):
         idx = random.sample(range(len(cul)), n_cul)
-        ds = ConcatDataset([a73, *([owner_tr] * a.owner_repeat if owner_tr is not None else []), Subset(cul, idx)])
+        parts_ds = [a73, *([owner_tr] * a.owner_repeat if owner_tr is not None else []), Subset(cul, idx)]
+        for ds_x, _, n in extras:
+            parts_ds.append(Subset(ds_x, draw_indices(len(ds_x), n)))
+        ds = ConcatDataset(parts_ds)
         dl = DataLoader(ds, batch_size=a.batch, shuffle=True, num_workers=a.workers, drop_last=True,
                         worker_init_fn=lambda w, e=ep: (random.seed(a.seed * 1000 + e * 10 + w), np.random.seed(a.seed * 1000 + e * 10 + w)))
         model.train(); freeze_bn(model)

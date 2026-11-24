@@ -1943,6 +1943,20 @@
    "pipeline": "per dev segment (090054, 094055, 100056) + fresh dev 122655: group-T phone run tracks + lane results; lane_replay infer/simulate (as the 56a G3 eval) gives the offline lanes of every phone lane result per model; lanes.csv rewritten with them -> geo_hold_lanes_replay (app geo_hold mirror with lanes) -> warn_rules_replay base -> onsets",
    "parity": "the phone lanes.csv through the same chain must reproduce the a45/ref and g1/ref onsets (report agreement); baseline fp32 vs phone QDQ difference reported",
    "readout": "per model vs baseline fp32: labelled invalid onsets kept /62 (+ fresh /5), valid-threat kept /36 (+ fresh /7), valid-no-threat kept, new unlabelled onsets (clips for optional owner labels); per error group a / b"
+  },
+  "result_56b": {
+   "date": "2026-11-24",
+   "status": "EXPLORATORY ONLY (no decision)",
+   "parity": "phone lanes through the chain reproduce 159/159 reference onsets (100 %)",
+   "dev_107": {
+    "phone lanes": "invalid kept 62/62, valid-threat 36/36, new 0",
+    "baseline a13d2 fp32": "invalid 58/62 (a 39/41, b 15/17), valid-threat 36/36, new unlabelled 8 (fp32 vs QDQ difference alone)",
+    "ft s17": "invalid 52/62 (a 36, b 13), valid-threat 33/36 (3 LOST), new 24",
+    "ft s29": "invalid 51/62 (a 34, b 13), valid-threat 35/36 (1 LOST), new 23"
+   },
+   "fresh_14": "baseline fp32 invalid 3/5, s17 3/5, s29 2/5; valid-threat 7/7 for all; new 1-2",
+   "reading": "the 29-frame fine-tunes remove 6-7 more invalid onsets than baseline fp32 (-10 / -11 vs phone) but lose 1-3 labelled valid threats and add ~23 unlabelled onsets: the lane change moves leads both ways; no evidence of a clean gain; the 8 new onsets of baseline fp32 show that fp32-vs-QDQ alone changes onsets, so any confirmatory test must run the exported QDQ on the phone",
+   "files": "E:/week_runs/a56b/{readout.json,new_onsets.csv,new_clips (34)}"
   }
  },
  "amendment_57": {
