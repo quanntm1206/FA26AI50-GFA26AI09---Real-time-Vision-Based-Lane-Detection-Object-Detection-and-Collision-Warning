@@ -1891,7 +1891,8 @@
   "step0_ceiling": {
    "data": "dev onset frames: 62 invalid + 36 valid-threat (labels_owner_dev4 + ref mirror lead box), shuffled, blind to label",
    "question": "owner: is there a painted line (centre line / lane line / edge line) visible BETWEEN the lead vehicle and the ego path at this frame? yes / no / unclear",
-   "gate": "ceiling = invalid onsets with 'yes' / 62; if < 50 % the lane-model fix cannot reach the goal -> stop amendment 56 (recorded); valid-threat answers reported (a lane fix must keep those leads inside)"
+   "gate": "ceiling = invalid onsets with 'yes' / 62; if < 50 % the lane-model fix cannot reach the goal -> stop amendment 56 (recorded); valid-threat answers reported (a lane fix must keep those leads inside)",
+   "clarification_before_numbers": "answer set refined to yes (painted line) / barrier (median, kerb or shoulder only, no paint) / no / unclear, because dev notes mention median barriers; the gate counts only 'yes' (a lane model detects paint); barrier is reported separately. Page E:/week_runs/label_line/label.html, key.csv holds the labels (blind)."
   },
   "step1_carla": "descriptive: run the a13d2 fp32 onnx on capture_onc_v2 with the app lane crop, same pipeline as amendment 54 (lead geo_hold with lanes, warn rules, score, G1 classification); compare with the CLRNet numbers; no gate",
   "later_steps": "owner lane labels (~300 hard frames, non-test segments, val 122655) -> fine-tune (amendment 13 recipe + owner labels, 3 seeds; gates: owner-val ego-left F1 up, G3 >= 0.8727, CULane F1 >= 0.7586) -> dev FCW replay (>= 30 % invalid dropped, 0 valid-threat lost; new unlabelled onsets labelled by owner) -> QDQ export, phone A/B on the 9 untouched test segments, owner labels union (0 valid-threat lost) -> ABBA + owner video; each later step gets its own addendum before its number",
