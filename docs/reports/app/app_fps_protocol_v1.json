@@ -2014,6 +2014,13 @@
   "S9_S10_tradeoff_gate": "NEW gate (owner, 'nới gate'): on the 9 untouched segments only, net = (S0 invalid - X invalid) - 10 x (valid-threat onsets lost vs S0) > 0 -> PASS for X in {S9 m9, S10 p0.9}; single pre-chosen point each; batch 1 reported separately; earlier FAIL verdicts (amendments 49 / 51) unchanged; a PASS is a candidate only (Kotlin, parity, ABBA, owner video and explicit acceptance of the 1:10 trade-off before any default change)",
   "level3": "A73 HTP/QNN with the app's QNN SDK path (b0_spike_export / b0_spike_phone): driving_vision / driving_policy context binaries; warm-up then >= 3 timed runs, battery, thermal logged, p50 / p95 per model; same harness for the app detector + lane model; unsupported ops recorded, CPU fallback + ORT CPU reference",
   "official_number": "S0 invalid/h on the 11 test segments (owner labels) is the thesis number",
-  "rules": "descriptive except the S9 / S10 trade-off gate; no default change from this amendment; Kiro writes repo code, Claude reviews / tests / commits"
+  "rules": "descriptive except the S9 / S10 trade-off gate; no default change from this amendment; Kiro writes repo code, Claude reviews / tests / commits",
+  "openpilot_code_facts": {
+   "date": "2026-11-24, before any number",
+   "tag": "v0.11.2 (6939d17), MIT; model openpilot/selfdrive/modeld/models/driving_supercombo.onnx (60.9 MB, sha256 65a08adc31d5c456..); the third-party claim of a vision/policy split is NOT true at this tag (single supercombo onnx + tinygrad warp pickles)",
+   "fcw": "selfdrived.py:440-445: fcw event = (planner_fcw = longitudinalPlan.fcw AND self.enabled) OR (model_fcw = modelV2.meta.hardBrakePredicted AND NOT brakePressed AND NOT stock_long_is_braking); longitudinal_planner.py:121 planner fcw = mpc.crash_cnt > 2 and not standstill",
+   "used_definition": "openpilot NOT engaged (dashcam use, as the A73 app): planner_fcw is gated by self.enabled -> only model_fcw applies; model_fcw = fill_model_msg.py:141-148 hardBrakePredicted (buffers of HARD_BRAKE_5 / HARD_BRAKE_3 meta probabilities above ModelConstants.FCW_THRESHOLDS_*); brakePressed unknown on A73 -> taken as False (disclosed); onset = rising edge of the fcw event",
+   "consequence": "openpilot's disengaged FCW is a learned hard-brake predictor, not a lead/TTC rule; lead outputs (x, v, prob) are still logged for the port check vs comma2k19 radar"
+  }
  }
 }
