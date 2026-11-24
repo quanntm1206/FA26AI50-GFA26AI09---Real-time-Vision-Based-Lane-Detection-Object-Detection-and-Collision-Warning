@@ -1822,6 +1822,19 @@
   "lane_qc": "fraction of frames with an ego pair per scenario + 40 random overlay images inspected (descriptive)",
   "G1_reproduction": "camera_clr must give >= 3 false onsets whose lead at onset is an oncoming or adjacent-lane actor (GT: actor heading differs > 90 deg from ego, or lateral offset > 2.0 m in ego frame) on ONC_PASS + ONC_NARROW + VN_MIX; else record 'CARLA + CLRNet does not reproduce the A73 failure' and stop",
   "G2_radar": "a radar gate point removes >= 50 % of those G1 false onsets AND CCFhos + CCFtap missed events are not higher than camera_clr; the best such point is reported; no threshold transfers to the app",
-  "rules": "one change at a time; thresholds fixed above; no gate relaxed after numbers; Kiro writes code, Claude reviews / tests / commits"
+  "rules": "one change at a time; thresholds fixed above; no gate relaxed after numbers; Kiro writes code, Claude reviews / tests / commits",
+  "addendum_54b": {
+   "registered": "2026-11-24, owner: 'chỉ camera giảm số lượng báo sai ngược chiều, không áp radar, radar để so sánh thôi'; before any amendment 54 number (lane run still in progress, no score computed)",
+   "change": "G2 is redefined: the candidates are CAMERA-ONLY onset gates; radar gates are run only as a reference ceiling, never a candidate",
+   "camera_candidates": {
+    "S9": "m in {3, 6, 9}, hw 1.0 (warn_rules_replay --suppress S9, CARLA ego csv + calib as amendment 53)",
+    "S10": "viewpoint classifier of amendment 51b (KITTI MobileNetV3-small) on lead crops, 1 s median P(front) >= p AND Xmed_1s < -1.0 m, 4-wheel leads only, p in {0.5, 0.7, 0.9}",
+    "S11": "amendment 52 rule (rho >= rho0 AND P(front) >= 0.5 AND Xmed < -1.0 AND not converging), rho0 in {1.5, 2.0, 3.0}"
+   },
+   "radar_reference": "amendment 53 radar gates on fused_in with the same CLRNet lead (corridor hw 1.0/1.5, oncoming m 1/2/4/6 x hw 1.0/1.5)",
+   "G1": "unchanged (>= 3 oncoming / adjacent false onsets of camera_clr on ONC_PASS + ONC_NARROW + VN_MIX, else stop)",
+   "G2_camera": "a camera candidate point removes >= 50 % of the G1 oncoming / adjacent false onsets AND CCFhos + CCFtap missed events are not higher than camera_clr; report for every point: oncoming false removed, other false removed, missed; plus the share of the radar-reference gain it recovers",
+   "transfer": "a passing camera point is NOT a default change; it only justifies a new A73 amendment (dev selection / fresh dev / untouched test / hand labels / zero valid-threat loss)"
+  }
  }
 }
