@@ -2071,6 +2071,17 @@
    "phone": "latency table of amendment 58 level 3; if a fix is ported to Kotlin, the ABBA end-to-end app FPS with the fix on vs off on battery",
    "industry_context": "IVBSS ~1 FCW alert/h all alerts (radar, US) and the smartphone-app study (~3 warnings/h, valid+invalid) quoted with sources, not comparable data",
    "report": "docs/reports/app/fcw_compare_final_v59.md (one table + limits), referenced from fp_fixes_v59.md and openpilot_compare_v58.md"
+  },
+  "addendum_59b_more_open_source": {
+   "registered": "2026-11-25, owner: 'kiếm các model open source trên thị trường để tải về so sánh'; before any number of these systems",
+   "not_possible": "IVBSS: proprietary production radar systems, no model / raw data released -> quoted only; Baidu Apollo (Apache-2.0): no FCW module (full AV stack, LiDAR+camera) -> not run; owner's 'lily' (China): not found, owner asked for the exact name",
+   "added": {
+    "open-adas": "vietanhdev/open-adas (MIT, Jetson Nano, CenterNet detector + bird's-eye distance + warning rule); models from the repo's linked download; FCW rule ported to Python exactly (file:line); run offline (ORT) on the 11 A73 test segments and comma2k19",
+    "flowpilot": "flowdriveai/flowpilot (GPL-3.0, Android phones, openpilot-derived): read its FCW conditions at the latest commit; if the disengaged FCW is model-based like openpilot, run its driving model offline with the amendment 58 runner adapted; otherwise port its FCW rule; same data"
+   },
+   "labels": "new onsets of these systems on the A73 segments -> blind owner labels (same page style); comma2k19 scored with radar labels",
+   "camera_adaptation": "each system gets A73 intrinsics / calibration in its own convention (disclosed); any system that cannot run (missing weights, custom ops) is reported as not run with the reason",
+   "table": "added as rows of the amendment 59a final comparison"
   }
  }
 }
