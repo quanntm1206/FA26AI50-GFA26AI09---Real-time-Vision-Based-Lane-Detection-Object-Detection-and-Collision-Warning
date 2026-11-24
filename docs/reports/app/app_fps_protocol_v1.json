@@ -2031,6 +2031,20 @@
    "calib": "9 of the 11 test segments had no calib_a73 entry -> recomputed with the amendment 47 method (E:/week_runs/a58/calib_a73_t11.json; 2 overlapping segments reproduce exactly)",
    "reading": "openpilot's perception is accurate (lead range within 6 % of radar) but its only FCW channel when disengaged is a conservative learned hard-brake predictor that never fired on 3.1 h of comma2k19 (including 4 real hard-brake events) nor on 3.7 h of A73: 0 false/h AND 0 recall -> openpilot does not act as a dashcam FCW; it adds no onsets to the A73 union to label",
    "view_probs": "11 runs, E:/week_runs/a58/view_probs/ (S10 suppressor input)"
+  },
+  "result_level3": {
+   "date": "2026-11-25",
+   "file": "E:/week_runs/a58/level3/bench.json (+ bench_latency.png, bench_raw/)",
+   "protocol": "A73, battery only on every timed run (AC/USB/wireless false in gates and 10 s samples, EXTRA_PLUGGED 0), thermal status 0 throughout, order ABCD-DCBA, 6 timed runs x 300 inferences per variant after warm-up; first adb command after 00:16 (owner rule: none before 23:00); inference only on random inputs",
+   "table": {
+    "op_qdq_htp": "openpilot supercombo QDQ u16 on QNN HTP with CPU fallback (5 partitions, 1274/1288 nodes on HTP, 15 CPU nodes): p50 10.08 / p95 10.40 ms, 100 Hz",
+    "op_fp32_cpu": "supercombo fp32 ORT CPU 4 threads: p50 31.95 / p95 33.03 ms, 30.6 Hz",
+    "app_lane_htp": "ufldv2s800_a13d2 QDQ strict HTP: p50 18.73 / p95 19.51 ms, 53.3 Hz",
+    "app_det": "yolo11n 544x960 fp16 dd LiteRT GPU (app path): p50 71.91 / p95 72.55 ms, 14.0 Hz"
+   },
+   "qdq_agreement": "fp32 vs QDQ held-out: hard-brake probs max |d| 5.8e-3 (FCW channel OK); lead x mean 3.45 m, max 10.3 m (lead outputs of the QDQ model not trustworthy without further work)",
+   "deviations": "supercombo fp16 promoted to fp32 before quantisation; causal-mask Where(-inf) rewritten as Mul (HTP error 6007); strict HTP impossible (Concat/Gather/GatherND/StridedSlice/norm Mul rejected)",
+   "gradle": "testProtoDebugUnitTest 654 run, 0 failures; assembleAdastestDebug builds"
   }
  },
  "amendment_59": {

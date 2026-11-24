@@ -47,6 +47,28 @@ class BenchActivity : Activity() {
             },
         )
 
+        // amendment 58 level 3: model-metadata latency bench (OpModelBench); the set-based path below is unchanged
+        val opVariant = intent?.getStringExtra("op_variant")?.trim().orEmpty()
+        if (opVariant.isNotEmpty()) {
+            val opFile = intent?.getStringExtra("op_file")?.trim().orEmpty()
+            val opTag = intent?.getStringExtra("op_tag")?.trim().orEmpty().ifEmpty { opVariant }
+            val placement = intent?.getStringExtra("op_placement") == "1"
+            statusView.text = "OpBench $opVariant\nloading."
+            executor.execute {
+                try {
+                    OpModelBench(this) { s -> runOnUiThread { statusView.text = "OpBench $opTag\n$s" } }
+                        .run(opVariant, opFile, opTag, placement)
+                    runOnUiThread { statusView.text = "DONE $opTag" }
+                } catch (t: Throwable) {
+                    Log.e(tag, "op bench failed: ${t.message}", t)
+                    runOnUiThread { statusView.text = "ERROR: ${t.message}" }
+                } finally {
+                    finishSoon()
+                }
+            }
+            return
+        }
+
         val setName = intent?.getStringExtra("set")?.trim().orEmpty()
         if (setName.isEmpty()) {
             statusView.text = "ERROR: missing --es set <name>"
