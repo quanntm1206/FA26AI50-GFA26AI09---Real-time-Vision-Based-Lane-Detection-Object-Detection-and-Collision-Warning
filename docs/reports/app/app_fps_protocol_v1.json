@@ -1896,6 +1896,14 @@
   },
   "step1_carla": "descriptive: run the a13d2 fp32 onnx on capture_onc_v2 with the app lane crop, same pipeline as amendment 54 (lead geo_hold with lanes, warn rules, score, G1 classification); compare with the CLRNet numbers; no gate",
   "later_steps": "owner lane labels (~300 hard frames, non-test segments, val 122655) -> fine-tune (amendment 13 recipe + owner labels, 3 seeds; gates: owner-val ego-left F1 up, G3 >= 0.8727, CULane F1 >= 0.7586) -> dev FCW replay (>= 30 % invalid dropped, 0 valid-threat lost; new unlabelled onsets labelled by owner) -> QDQ export, phone A/B on the 9 untouched test segments, owner labels union (0 valid-threat lost) -> ABBA + owner video; each later step gets its own addendum before its number",
-  "disk": "D: has 2.8 GB free (stop rule 2.5 GB): all new outputs go to E:"
+  "disk": "D: has 2.8 GB free (stop rule 2.5 GB): all new outputs go to E:",
+  "step0_result": {
+   "date": "2026-11-24",
+   "file": "E:/week_runs/label_line/labels_line.csv (98/98 answered, blind)",
+   "invalid_62": "yes 46, barrier 9, no 6, unclear 1 -> ceiling 46/62 = 74 % >= 50 % -> PASS",
+   "by_group": "a (oncoming 41): yes 34, barrier 4, no 3; b (adjacent 17): yes 11, barrier 3, no 3",
+   "valid_threat_36": "unclear (same lane) 31, yes 4, no 1 -> 4 real threats sit across a painted line (cut-in / crossing): a lane fix must not drop them (checked in the dev FCW replay step)",
+   "decision": "continue to the owner lane-label step (registered as addendum before any number)"
+  }
  }
 }
