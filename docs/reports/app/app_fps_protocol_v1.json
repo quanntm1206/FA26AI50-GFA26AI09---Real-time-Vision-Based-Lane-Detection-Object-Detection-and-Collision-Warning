@@ -2032,5 +2032,17 @@
    "reading": "openpilot's perception is accurate (lead range within 6 % of radar) but its only FCW channel when disengaged is a conservative learned hard-brake predictor that never fired on 3.1 h of comma2k19 (including 4 real hard-brake events) nor on 3.7 h of A73: 0 false/h AND 0 recall -> openpilot does not act as a dashcam FCW; it adds no onsets to the A73 union to label",
    "view_probs": "11 runs, E:/week_runs/a58/view_probs/ (S10 suppressor input)"
   }
+ },
+ "amendment_59": {
+  "registered": "2026-11-25, owner approved plan 'amendment 59' (4 fixes from the owner's labels_F error analysis); before any number",
+  "context": "official S0 (amendment 58): 26.2 invalid/h (CI 20.7-32.7) on the 11 test segments, 2.98 h, 78 invalid / 87 valid-threat (E:/week_runs/label_t11/label_F.csv); owner error types: ego stopped + others approaching, lead outside the ego lane, oncoming across a median (gaps), far vehicles",
+  "S12_osm_divided": "Geofabrik vietnam-latest.osm.pbf (offline, no location sent out); GPS 1 Hz map-matched (nearest highway way <= 15 m, heading diff < 30 deg vs GPS bearing; interpolated to video_ms); divided = way oneway=yes (or dual_carriageway=yes) with a parallel opposite-direction way <= 40 m; block a NEW onset when divided AND closing_1s > v_ego + m AND |v_lat_1s| < 0.5 m/s; grid m {2, 5}",
+  "S13_range_persistence": "onset only when level >= 1 holds >= k consecutive lead rows AND median range over the last w s <= r_max; grid k {3, 5} x w {0.5, 1.0} x r_max {30, 40}; report warning TTC at onset for valid threats",
+  "S14_standstill_launch": "block a NEW onset when ego speed < 1 m/s AND IMU along accel over the last 1 s < a_launch; grid a_launch {0.3, 0.6} m/s^2",
+  "L57_lane": "exploratory: amendment 57 ft_s17 fp32 lanes through the 56b chain on the 11 segments vs a13d2 fp32 baseline; no grid",
+  "evaluation": "leave-one-segment-out (LOSO) over the 11 labelled segments: per fold choose the grid point on 10 segments by the gate score, evaluate on the held-out one; aggregate held-out counts; unlabelled new onsets are owner-labelled blind (owner agreed); unlabelled after that = invalid (pessimistic)",
+  "gate": "per fix and for the combination S12+S13+S14 (+L57 if it passes alone): LOSO score = invalid removed - 10 x valid-threat lost > 0 AND no held-out segment loses >= 2 valid threats; S13 additionally: median warning TTC of the kept valid threats not lower by > 0.3 s",
+  "then": "a passing fix -> Kotlin (default off; S12 with an offline OSM table for the driven area), parity on phone logs, ABBA on battery, owner video approval, default change only by owner in its own commit",
+  "limits": "the 11 segments are labelled and seen: LOSO is stronger than dev selection but weaker than a fresh test set; ~3 h of driving -> wide CIs"
  }
 }
