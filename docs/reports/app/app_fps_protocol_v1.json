@@ -1985,6 +1985,16 @@
    "bdd": "QC of 14 overlays: ~7/14 show duplicate near-coincident lanes in adjacent slots (both edges of one marking or both strokes of a double yellow not merged by the 20 px rule) and 1 near-horizontal lane -> fix: after conversion to full-frame px, merge parallel polylines with mean |dx| < 45 px over their common y range (sampled every 10 px) into their average, regardless of lane type; drop lanes whose overall |dy|/|dx| < 0.3 (near horizontal); re-run, report merge counts, re-check overlays",
    "carla": "Town01 road edges have marking type NONE -> ego-right absent on 99.8 % of train rows; absent CARLA boundaries are IGNORED in the loss (not exist = 0) so the student is not taught that a road edge has no line; ego-left (yellow centre line) kept",
    "bdd_second_check": "re-render of 12 random rows from the fixed labels.jsonl: ~4-5/12 still show duplicate double-yellow strokes in slots 0/1, kerb or curved spurious lines in outer slots -> BDD rows train ONLY slot 1 (ego-left, the nearest centre-line edge): slots 0/2/3 ignored; rows without slot 1 dropped; file E:/week_runs/a57/bdd_labels/labels_egoleft.jsonl (decided before any training number)"
+  },
+  "result_early_stop": {
+   "date": "2026-11-24",
+   "file": "E:/week_runs/a57/early_stop.json",
+   "a_carla_heldout": "87 episodes Town02 + Town10HD: oncoming+adjacent false 50 (a13d2 fp32) -> 46 (ft_s17), ratio 0.92 (needs <= 0.50) -> FAIL; all false 102 -> 101; CCF missed 13 -> 12",
+   "b_owner_val": "frame match 81.25 -> 87.50 %, ego-left 85.94 -> 92.19 % -> PASS",
+   "c_regression": "G3 0.9223 (>= 0.8727), CULane VAL F1 0.7613 (>= 0.7586) -> PASS",
+   "verdict": "FAIL on (a): amendment 57 stops as registered; seeds 29/43, dev FCW, QDQ export and the phone test are not run",
+   "reading": "adding CARLA Town01 + BDD ego-left + owner frames improves the lane match on A73 owner val (+4 frames of 64) without regression, but does not move the oncoming false onsets on held-out CARLA maps (-8 %): better ego-left lines on A73 frames do not translate into fewer oncoming leads on unseen roads; the dev FCW exploratory readout was not completed (session interruption) and is not needed for the verdict",
+   "next_candidate": "registered fallback: stronger-teacher pseudo-labels on A73 (owner decision)"
   }
  }
 }
