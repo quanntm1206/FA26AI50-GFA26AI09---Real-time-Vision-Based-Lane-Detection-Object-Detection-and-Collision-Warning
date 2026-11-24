@@ -2110,6 +2110,13 @@
    "tests": "gradle testProtoDebugUnitTest 688 run, 0 failures (OsmRoadIndexTest 12, S12GateTest 10, S12ConfigTest 5, S12ParityTest); assembleAdastestDebug OK",
    "parity": "11 group-T runs, m = 2: map-matching 10,727 fixes way + divided 100 %; gate decisions 246/246 (100 %), 22/22 blocks identical end to end",
    "abba_plan": "scripts/phone/abba_s12.ps1 on 084053 (6 S12 blocks in the replay; 092055 had 0, changed before any run), A = off, B = s12, battery + thermal gates; not run yet"
+  },
+  "result_59b": {
+   "date": "2026-11-25",
+   "files": "E:/week_runs/a59b/{summary.json,downloads.json,flowpilot/,open_adas/NOT_RUN.json}",
+   "flowpilot": "commit 59f5cf3f (GPL-3.0), f2 supercombo.onnx sha256 69c1f8f7..; disengaged FCW = model_fcw (hardBrakePredicted, controlsd.py:356-360; planner_fcw engaged only); port check comma2k19 lead x median rel. error 6.8 %, 90.4 % within 20 %; FCW onsets: A73 11 segments 0, comma2k19 0 in 3.12 h (CI 0-1.18/h), hard-brake recall 0/4",
+   "open_adas": "NOT RUN: detector weights unavailable (README OneDrive link HTTP 403, Google Drive 404, release without assets, related repos without weights); rule ported and unit-tested on synthetic boxes only (warn when speed >= 25 km/h and any detection overlaps a bird's-eye danger zone of v*1.5 m by > 10 px, no class filter)",
+   "labels": "no new onsets -> nothing to label"
   }
  }
 }
