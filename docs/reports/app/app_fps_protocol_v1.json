@@ -1851,5 +1851,21 @@
    "reading": "supports the S10 development direction 'C' (keep onsets of converging / small-gap oncoming vehicles) and 'B' (motion cross-check); the domain fine-tune 'A' alone cannot fix type 2",
    "files": "E:/week_runs/a54/{scores,replay,g1_false_kinds_*.csv,s10_s11_features.csv}, scripts E:/week_runs/a54_run.sh, a54_score.sh, a54_g1.py, a54_s10.py; plot docs/reports/app/carla_tradeoff_v54.png"
   }
+ },
+ "amendment_55": {
+  "registered": "2026-11-24, owner approved plan 'S10v2' (plan file v-y-n-u-s9-b-shimmering-badger); before any number",
+  "why": "S10 failed (amendment 51) on (1) classifier domain errors and (2) genuine oncoming threats; CARLA amendment 54 confirmed (2): S10 blocks 12/19 in-time CCF warnings",
+  "A_classifier": {
+   "data": "owner viewpoint labels E:/week_runs/label_view/labels_view.csv: 480 A73 crops, train 360 (dev 090054/094055/100056, lead tracks of labelled onsets excluded), val 120 (122655); unclear dropped; no crop from the 11 test segments",
+   "train": "init view_mnv3s.pt (amendment 51b); batches 50 % A73 train crops (oversampled) + 50 % KITTI train crops (kitti_crops.npz, non-val seqs); aug brightness, flip, random down-up scale 0.3-1.0, gaussian blur; class-weighted CE; AdamW lr 3e-4, 6 epochs; seeds 1-5",
+   "eval": "val 120 A73: front precision / recall (Clopper-Pearson), side->front count; same numbers for the old classifier; KITTI val accuracy (no forgetting check, reported)",
+   "gate_A": "mean over 5 seeds front precision >= 0.90 AND >= old classifier on the same val; else stop amendment 55"
+  },
+  "S10v2_rule": "block a NEW lead onset when ALL: 4-wheel lead; median P(front) over lead rows in last 1.0 s >= p (>= 3 crops); |theta_ray| <= 25 deg with theta_ray = atan((u_box_centre - cx) / fx); closing_1s > v_ego + m (amendment 48b feature); X_pass = Xmed_1s + v_lat_1.5s * (range / closing) < -g, v_lat = least-squares slope of calibrated X over the last 1.5 s with >= 5 rows (fewer -> no block); grid p {0.7, 0.9} x m {2, 4} m/s x g {1.0, 2.0} m",
+  "selection": "A73 dev 107 labelled onsets with the amendment 49 rule (0 valid-threat dropped, >= 1 invalid dropped, most invalid; tie -> larger p, larger m, larger g); confirm on dev_fresh 122655 (0 valid-threat dropped); ablations reported (A only, A+B, A+C, A+B+C) without changing the pick",
+  "carla_check": "amendment 54 onsets: blocked in-time CCF warnings must be 0 of 19 and CCF missed not higher; oncoming/adjacent false removed reported; a CARLA failure is recorded but does not stop the A73 steps (domain)",
+  "test": "ONCE on the 9 untouched A73 test segments (group T phone runs, excluding 082052 / 084053 already seen): owner labels the union of ref and S10v2 onsets; report invalid/h (Poisson CI) for ref and S10v2; PASS needs 0 valid-threat onsets lost and >= 1 invalid dropped; the ref labels give the thesis per-hour number",
+  "then": "Kotlin port (default off), parity, ABBA, owner video approval before any default change; on failure record the negative result and stop the S10 line",
+  "rules": "one change at a time; grid fixed here; no gate relaxed after numbers; Kiro writes repo code, Claude reviews / tests / commits"
  }
 }
