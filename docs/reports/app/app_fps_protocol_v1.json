@@ -1933,7 +1933,16 @@
    "reading": "29 corrected training frames give a small, seed-dependent gain concentrated on the ego-left line (the oncoming side); the owner-val signal is small (7 edited val frames) and 5 of the 12 baseline mismatches are frames the owner accepted (fp32 vs phone QDQ lanes differ). Not enough to justify the FCW / phone steps under the registered gate",
    "decision": "amendment 56a stops as registered; no CARLA re-run, dev FCW replay or phone step with these checkpoints",
    "code": "scripts/lane/owner_lane_labels.py, owner_ego_eval.py, finetune_student_a73.py --owner/--owner-repeat, a73_eval.py canvas/thickness args (defaults unchanged); tests/lane 5 new passing; 13 pre-existing unrelated failures unchanged",
-   "files": "E:/week_runs/a56/{owner_labels,ft_s17,ft_s29,ft_s43,ft_gates.json,g3,pred}"
+   "files": "E:/week_runs/a56/{owner_labels,ft_s17,ft_s29,ft_s43,ft_gates.json,g3,pred}",
+   "gate_design_note": "recorded 2026-11-24 after the result, does NOT change the verdict: the +10-point gate was set without a power analysis (64 val frames, 1 frame = 1.56 points, 12 baseline mismatches of which 5 are owner-accepted fp32-vs-QDQ differences) and measures a proxy (lane match) instead of the target (FCW invalid onsets); future lane gates must be powered and downstream"
+  },
+  "addendum_56b_exploratory": {
+   "registered": "2026-11-24, owner: 'làm hướng (2)'; before any 56b number",
+   "status": "EXPLORATORY ONLY: no decision, no default change, no gate; dev labels have been used for selection many times; outcome only informs whether to collect new data and register a powered confirmatory amendment",
+   "models": "fp32 onnx: baseline a13d2 (D:/.../ufldv2s800_student_a13d2.onnx), ft s17, ft s29 (E:/week_runs/a56/ft_s*/model.onnx); s43 omitted (no lane change on val)",
+   "pipeline": "per dev segment (090054, 094055, 100056) + fresh dev 122655: group-T phone run tracks + lane results; lane_replay infer/simulate (as the 56a G3 eval) gives the offline lanes of every phone lane result per model; lanes.csv rewritten with them -> geo_hold_lanes_replay (app geo_hold mirror with lanes) -> warn_rules_replay base -> onsets",
+   "parity": "the phone lanes.csv through the same chain must reproduce the a45/ref and g1/ref onsets (report agreement); baseline fp32 vs phone QDQ difference reported",
+   "readout": "per model vs baseline fp32: labelled invalid onsets kept /62 (+ fresh /5), valid-threat kept /36 (+ fresh /7), valid-no-threat kept, new unlabelled onsets (clips for optional owner labels); per error group a / b"
   }
  }
 }
