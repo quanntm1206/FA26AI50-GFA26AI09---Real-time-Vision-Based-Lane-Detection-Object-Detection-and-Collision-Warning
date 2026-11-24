@@ -198,6 +198,21 @@ def test_no_diag_output_unchanged(tmp_path):
     assert (o2 / clip).read_bytes() != (o0 / clip).read_bytes()  # diag draws extra layers
 
 
+def test_only_filter_cuts_just_the_listed_onsets(tmp_path):
+    ra = tmp_path / "ra"
+    ra.mkdir()
+    make_diag_run(ra, f"base_T_{SEG}_x", [0] * 10 + [1] * 5 + [0] * 10 + [1] * 5 + [0] * 5)     # onsets at 1.0 s and 2.5 s
+    vroot, edir = tmp_path / "vid", tmp_path / "ego"
+    vroot.mkdir()
+    edir.mkdir()
+    make_video(vroot / f"LaneTeach_{SEG}.mp4")
+    allr = m.run({"A": ra}, tmp_path / "all", vroot, edir, None, 1.0, 1.0)
+    assert len(allr) == 2
+    one = m.run({"A": ra}, tmp_path / "one", vroot, edir, None, 1.0, 1.0, only=[(SEG, 2.9)])      # within 1.0 s of the 2.5 s onset only
+    assert one.t_s.tolist() == [2.5] and len(list((tmp_path / "one" / "clips").glob("*.mp4"))) == 1
+    assert len(m.run({"A": ra}, tmp_path / "none", vroot, edir, None, 1.0, 1.0, only=[])) == 0
+
+
 def test_diag_overlay_draws_lanes_and_tracks():
     diag = {"tracks": pd.DataFrame({"video_ms": [1000, 1000], "track_id": [7, 2], "is_lead": [1, 0], "x1": [20, 100],
                                     "y1": [20, 10], "x2": [80, 140], "y2": [60, 40]}),

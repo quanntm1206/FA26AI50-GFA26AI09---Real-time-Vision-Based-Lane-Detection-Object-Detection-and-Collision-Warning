@@ -2089,6 +2089,20 @@
    "labels": "new onsets of these systems on the A73 segments -> blind owner labels (same page style); comma2k19 scored with radar labels",
    "camera_adaptation": "each system gets A73 intrinsics / calibration in its own convention (disclosed); any system that cannot run (missing weights, custom ops) is reported as not run with the reason",
    "table": "added as rows of the amendment 59a final comparison"
+  },
+  "result_loso_pre": {
+   "date": "2026-11-25",
+   "file": "E:/week_runs/a59/loso_pre.json (pessimistic: 5 unlabelled onsets, all from S13 / combination, counted invalid)",
+   "osm": "vietnam-latest.osm.pbf md5 24678288..; 63,763 highway ways in the drive bbox, 5,644 oneway, 0 dual_carriageway tags; divided fraction of lead rows per segment 0.00-1.00 (QC images E:/week_runs/a59/road_qc, long arterials with paired oneway ways); 102057 has only 39 GPS fixes",
+   "table": {
+    "S0": "26.2/h (20.7-32.7), 78 invalid, 0/87 valid-threat lost",
+    "S12": "24.2/h (18.9-30.5), 6 invalid removed, 0/87 lost, score +6, worst segment 0 -> PASS (m = 2 chosen in all 11 folds)",
+    "S13": "12.8/h (9.0-17.5), 40 removed, 23/87 lost, score -190, worst segment 8 -> FAIL",
+    "S14": "23.5/h, 8 removed, 5/87 lost (all in 082052), score -42 -> FAIL",
+    "S12+S13+S14": "11.1/h (7.6-15.6), 45 removed, 28/87 lost, score -235 -> FAIL"
+   },
+   "verdict": "S12 passes the LOSO 1:10 gate (independent of the 5 unlabelled onsets, which belong to S13 / combination only); integrated pipeline candidate = S0 + S12 (m = 2); next: Kotlin port (default off) with an offline OSM divided-road table, parity, ABBA on battery, owner video",
+   "reading": "S12 is small (-7.7 %, 26.2 -> 24.2/h) but loses no real warning: map knowledge is the first cue that separates oncoming false warnings from real threats; S13 confirms the owner's 'far vehicle' intuition (halves false warnings) but costs 23 real warnings"
   }
  }
 }

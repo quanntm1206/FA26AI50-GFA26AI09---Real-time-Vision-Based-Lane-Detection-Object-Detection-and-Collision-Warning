@@ -205,10 +205,14 @@ def gate_lead(level: int, ttc: float | None, range_m: float | None) -> tuple[int
 
 
 SUPPRESSORS = {"S2": ("v_min_kmh",), "S3": ("a_thr", "d0"), "S4": ("a_brake",), "S5": ("tau", "t_loom"),
-              "S6": ("v_stop_kmh", "rep_s"), "S9": ("m", "hw"), "S10": ("p", "hw")}
+              "S6": ("v_stop_kmh", "rep_s"), "S9": ("m", "hw"), "S10": ("p", "hw"),
+              "S12": ("m",), "S13": ("k", "w", "rmax"), "S14": ("a",)}      # S12 / S13 / S14: amendment 59
 OPTIONAL = {"S9": {"win": 1.0, "min_rows": 3.0}, "S10": {"win": 1.0, "min_rows": 3.0}}     # optional keys with their defaults
 FOUR_WHEEL = {"car", "truck", "bus", "van"}     # S10: lead classes the view classifier (amendment 51b) applies to
-EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2", "S6": "ego_speed_mps", "S9": "ego_speed_mps"}
+EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2", "S6": "ego_speed_mps", "S9": "ego_speed_mps",
+            "S12": "ego_speed_mps", "S14": "ego_speed_mps"}
+S12_WIN_S, S12_MIN_ROWS, S12_VLAT_MPS = 1.0, 3, 0.5   # amendment 59: S12 1 s window, >= 3 rows, |v_lat_1s| < 0.5 m/s
+S14_V_STOP_MPS, S14_WIN_S = 1.0, 1.0                  # amendment 59: S14 ego speed < 1 m/s, along accel max over the last 1 s
 EGO_TOL_MS = 150.0
 _LOOM_EPS = 1e-9
 
@@ -308,6 +312,48 @@ def _s10_block(hist: list, p: float, hw: float, min_rows: int) -> bool:
     return bool(np.median(pf) >= p and np.median(x) < -hw)
 
 
+def _slope(t: np.ndarray, y: np.ndarray, min_rows: int) -> float:
+    """Least-squares slope dy/dt over the rows with finite t and y; nan with fewer than min_rows rows or no time spread."""
+    ok = np.isfinite(t) & np.isfinite(y)
+    if ok.sum() < min_rows:
+        return math.nan
+    tc = t[ok] - t[ok].mean()
+    den = float(np.dot(tc, tc))
+    return float(np.dot(tc, y[ok] - y[ok].mean()) / den) if den > 0 else math.nan
+
+
+def _s12_block(hist: list, v_ego: float, m: float, min_rows: int = S12_MIN_ROWS) -> bool:
+    """S12 (amendment 59): window rows [(t, range_m, X)] show closing_1s > v_ego + m and |v_lat_1s| < 0.5 m/s (slope of X)."""
+    if math.isnan(v_ego) or not hist:
+        return False
+    t, r, x = (np.array(c, float) for c in zip(*hist))
+    slope_r, v_lat = _slope(t, r, min_rows), _slope(t, x, min_rows)
+    if math.isnan(slope_r) or math.isnan(v_lat):
+        return False
+    return -slope_r > v_ego + m and abs(v_lat) < S12_VLAT_MPS
+
+
+def road_divided_fn(road: pd.DataFrame | None):
+    """amendment 59: road.csv frame (video_ms, divided, ...) -> f(video_ms) = divided flag of the nearest row within 500 ms, else False."""
+    if road is None or not len(road):
+        return lambda ms: False
+    ms = pd.to_numeric(road["video_ms"], errors="coerce").to_numpy(float)
+    dv = pd.to_numeric(road["divided"], errors="coerce").fillna(0).to_numpy(float) > 0
+    o = np.argsort(ms, kind="stable")
+    ms, dv = ms[o], dv[o]
+
+    def f(t_ms: float) -> bool:
+        i = int(np.argmin(np.abs(ms - t_ms)))
+        return bool(dv[i]) and abs(ms[i] - t_ms) <= 500.0
+    return f
+
+
+def _s13_median_range(h: list, t_now: float, w: float) -> float:
+    """S13: median finite range of the rows (t, range_m) of the lead track in the last w s (nan if none)."""
+    r = np.array([v for t, v in h if t >= t_now - w - _LOOM_EPS and np.isfinite(v)], float)
+    return float(np.median(r)) if len(r) else math.nan
+
+
 def view_prob_map(view_probs: pd.DataFrame | None) -> dict:
     """{(video_ms, track_id): p_front} from a view_probs.csv frame (columns video_ms, track_id, p_front)."""
     if view_probs is None or not len(view_probs):
@@ -320,7 +366,7 @@ def view_prob_map(view_probs: pd.DataFrame | None) -> dict:
 
 def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all", u1_z: float = U1_Z,
            suppress: dict | None = None, calib: dict | None = None,
-           view_probs: pd.DataFrame | None = None) -> tuple[np.ndarray, np.ndarray]:
+           view_probs: pd.DataFrame | None = None, road: pd.DataFrame | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1 (z = u1_z).
 
     suppress (amendment 40, None = off): {"S2": {...}, ...} as parse_suppress; lowers a LEAD row's level to 0 after gate_lead.
@@ -329,7 +375,13 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     S9 (amendment 49) blocks new onsets only; it needs `calib` {"cx", "v0", "H"} (missing raises) and the columns x1, x2, range_m.
     S10 (amendment 58) blocks new onsets only, like S9: lead class car / truck / bus / van, median per-row P(front) of the track over the last `win` s
     (>= min_rows rows) >= p and median X < -hw. It needs `calib` (as S9), the columns x1, x2, cls and `view_probs` (view_probs.csv frame:
-    video_ms, track_id, p_front; rows without a probability are skipped, none at all -> never blocks); missing calib / view_probs raises.
+    video_ms, track_id, p_front); rows without a probability are skipped, none at all -> never blocks); missing calib / view_probs raises.
+    S12 / S13 / S14 (amendment 59) act on lead rows with level >= 1 after S2-S5, in the order S13, S9, S10, S12, S14, S6:
+    S13 holds a track's onset back until its level >= 1 has held for k consecutive lead rows and the median range of the track over the
+    last w s is <= rmax (the onset becomes that row); a non-lead row of the track or a level 0 row resets the count.
+    S12 blocks a new onset when `road` (road.csv frame: video_ms, divided) says divided at that video_ms AND closing_1s > v_ego + m AND
+    |v_lat_1s| < 0.5 m/s (1 s window of the S9 features, >= 3 rows, needs `calib` and the ego speed). S14 blocks a new onset when
+    ego speed < 1 m/s AND max ego_along_mps2 over the last 1 s < a.
     """
     if variant not in ("base", "U1"):
         raise ValueError(f"mirror variant must be base or U1, got {variant!r}")
@@ -362,8 +414,15 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     hist: dict[int, list] = {}          # S5: (t, rate, z) per track
     hist9: dict[int, list] = {}         # S9: (t, range_m, X) of all rows per track
     hist10: dict[int, list] = {}        # S10: (t, p_front, X) of all rows per track
-    if "S9" in sup or "S10" in sup:
-        name = "S9" if "S9" in sup else "S10"
+    hist12: dict[int, list] = {}        # S12: (t, range_m, X) of all rows per track, 1 s window
+    hist13: dict[int, list] = {}        # S13: (t, range_m) of the mirrored rows per track
+    run13: dict[int, int] = {}          # S13: consecutive lead rows with level >= 1 (after S2-S5) per track
+    ega: list = []                      # S14: (t, ego_along_mps2) per video_ms frame, 1 s window
+    divided_at = road_divided_fn(road) if "S12" in sup else None
+    if "S14" in sup and "ego_along_mps2" not in tr:
+        raise ValueError("suppressor S14 needs ego column 'ego_along_mps2' in tracks")
+    if "S9" in sup or "S10" in sup or "S12" in sup:
+        name = "S9" if "S9" in sup else "S10" if "S10" in sup else "S12"
         if not calib or any(k not in calib for k in ("cx", "v0", "H")):
             raise ValueError(f"suppressor {name} needs a calibration {{cx, v0, H}}")
         for c in ("x1", "x2"):
@@ -382,8 +441,15 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
         cls_col = tr["cls"].to_numpy()
         w10, min10 = sup["S10"]["win"], int(sup["S10"]["min_rows"])
     groups = tr.assign(_vm=video).groupby("_vm", sort=True).indices
+    if "S14" in sup:
+        along = pd.to_numeric(tr["ego_along_mps2"], errors="coerce").to_numpy(float)
     for vm in sorted(groups):
-        if "S9" in sup or "S10" in sup:
+        if "S14" in sup:
+            t14 = float(vm) / 1000.0
+            ega.append((t14, float(np.nanmax(along[groups[vm]])) if np.isfinite(along[groups[vm]]).any() else math.nan))
+            while ega and ega[0][0] < t14 - S14_WIN_S - _LOOM_EPS:
+                ega.pop(0)
+        if "S9" in sup or "S10" in sup or "S12" in sup:
             t9 = float(vm) / 1000.0
             for i in groups[vm]:
                 if not np.isfinite(tid[i]):
@@ -395,6 +461,11 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                     h9.append((t9, rng[i], xw))
                     while h9 and h9[0][0] < t9 - w9 - _LOOM_EPS:
                         h9.pop(0)
+                if "S12" in sup:
+                    h12 = hist12.setdefault(int(tid[i]), [])
+                    h12.append((t9, rng[i], xw))
+                    while h12 and h12[0][0] < t9 - S12_WIN_S - _LOOM_EPS:
+                        h12.pop(0)
                 if "S10" in sup:
                     h10 = hist10.setdefault(int(tid[i]), [])
                     h10.append((t9, vp_map.get((int(round(float(vm))), int(tid[i])), np.nan), xw))
@@ -411,8 +482,17 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                 cut = float(vm) / 1000.0 - sup["S5"]["t_loom"] - _LOOM_EPS
                 while h and h[0][0] < cut:
                     h.pop(0)
+            if "S13" in sup:
+                h13 = hist13.setdefault(k, [])
+                h13.append((float(vm) / 1000.0, float(rng[i])))
+                while h13 and h13[0][0] < float(vm) / 1000.0 - sup["S13"]["w"] - _LOOM_EPS:
+                    h13.pop(0)
+                if not lead[i]:
+                    run13[k] = 0
             if lead[i]:
                 lv, ttc = gate_lead(lv, ttc, None if math.isnan(rng[i]) else float(rng[i]))
+                if "S13" in sup and lv < 1:
+                    run13[k] = 0
                 if sup and lv >= 1:
                     onset_free = prev_lead.get(k, 0) == 0
                     if "S2" in sup and not math.isnan(ego["S2"][i]) and ego["S2"][i] * 3.6 < sup["S2"]["v_min_kmh"]:
@@ -426,11 +506,26 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                         lv = 0
                     if lv >= 1 and "S5" in sup and not _loom_ok(hist[k], float(vm) / 1000.0, sup["S5"]["tau"], sup["S5"]["t_loom"]):
                         lv = 0
+                    if "S13" in sup:
+                        if lv < 1:
+                            run13[k] = 0
+                        else:
+                            run13[k] = run13.get(k, 0) + 1
+                            if prev_lead.get(k, 0) == 0 and not (       # a new onset needs k rows and a near median range (nan fails)
+                                    run13[k] >= sup["S13"]["k"]
+                                    and _s13_median_range(hist13[k], float(vm) / 1000.0, sup["S13"]["w"]) <= sup["S13"]["rmax"]):
+                                lv = 0
                     if lv >= 1 and onset_free and "S9" in sup and _s9_block(
                             hist9[k], float(ego["S9"][i]), sup["S9"]["m"], sup["S9"]["hw"], min9):
                         lv = 0
                     if lv >= 1 and onset_free and "S10" in sup and cls_col[i] in FOUR_WHEEL and _s10_block(
                             hist10[k], sup["S10"]["p"], sup["S10"]["hw"], min10):
+                        lv = 0
+                    if lv >= 1 and onset_free and "S12" in sup and divided_at(float(vm)) and _s12_block(
+                            hist12[k], float(ego["S12"][i]), sup["S12"]["m"]):
+                        lv = 0
+                    if lv >= 1 and onset_free and "S14" in sup and ego["S14"][i] < S14_V_STOP_MPS and any(
+                            np.isfinite(a_) for _, a_ in ega) and np.nanmax([a_ for _, a_ in ega]) < sup["S14"]["a"]:
                         lv = 0
                     if lv >= 1 and onset_free:
                         t_now = float(vm) / 1000.0
@@ -591,12 +686,15 @@ def main(argv=None) -> int:
                     help="amendment 40: folder of ego csvs from ego_signals.py (kitti_<seq>.csv / a73_<id>.csv), needed by S2 and S4")
     ap.add_argument("--suppress", default=None,
                     help='amendment 40: optional onset suppressors on base / U1 lead rows, e.g. "S2:v_min_kmh=20;S3:a_thr=3,d0=2"; '
-                         "S4:a_brake=B; S5:tau=T,t_loom=L; S6:v_stop_kmh=V,rep_s=R; S9:m=M,hw=HW[,win=1.0,min_rows=3] (needs --calib); S10:p=P,hw=HW[,win=1.0,min_rows=3] (needs --calib and --view-probs). "
+                         "S4:a_brake=B; S5:tau=T,t_loom=L; S6:v_stop_kmh=V,rep_s=R; S9:m=M,hw=HW[,win=1.0,min_rows=3] (needs --calib); S10:p=P,hw=HW[,win=1.0,min_rows=3] (needs --calib and --view-probs); "
+                         "S12:m=M (needs --calib, --road-dir, --ego-dir); S13:k=K,w=W,rmax=R; S14:a=A (needs --ego-dir). "
                          "Run folders get a suffix like _S2v20_S3a3d2")
     ap.add_argument("--calib", type=Path, default=None,
                     help='amendment 49: JSON {"cx","v0","H"} or a map {"<segment id | run folder>": {...}, "default": {...}}, needed by S9')
     ap.add_argument("--view-probs", type=Path, default=None,
                     help="amendment 58: folder with <run folder name>/view_probs.csv (video_ms, track_id, p_front) from scripts/phone/view_probs.py, needed by S10")
+    ap.add_argument("--road-dir", type=Path, default=None,
+                    help="amendment 59: folder with <run folder name>/road.csv (video_ms, divided, ...) from scripts/phone/osm_divided.py, needed by S12")
     a = ap.parse_args(argv)
     variants = [v.strip() for v in a.variants.split(",") if v.strip()]
     bad = [v for v in variants if v not in VARIANTS]
@@ -612,6 +710,8 @@ def main(argv=None) -> int:
             ap.error("--suppress with S2 or S4 needs --ego-dir")
         if "S9" in sup and a.calib is None:
             ap.error("--suppress with S9 needs --calib")
+        if "S12" in sup and (a.calib is None or a.road_dir is None):
+            ap.error("--suppress with S12 needs --calib and --road-dir")
         if "S10" in sup and (a.calib is None or a.view_probs is None):
             ap.error("--suppress with S10 needs --calib and --view-probs")
     calib = json.loads(a.calib.read_text(encoding="utf-8")) if a.calib is not None else None
@@ -633,7 +733,13 @@ def main(argv=None) -> int:
             if not ego_path.is_file():
                 raise FileNotFoundError(f"ego file missing for run {run.name}: {ego_path}")
             tr_m = attach_ego(tr, pd.read_csv(ego_path))
-        run_calib = resolve_calib(calib, run) if sup and ("S9" in sup or "S10" in sup) else None
+        run_calib = resolve_calib(calib, run) if sup and ("S9" in sup or "S10" in sup or "S12" in sup) else None
+        run_road = None
+        if sup and "S12" in sup:
+            road_path = a.road_dir / run.name / "road.csv"
+            if not road_path.is_file():
+                raise FileNotFoundError(f"road.csv missing for run {run.name}: {road_path}")
+            run_road = pd.read_csv(road_path)
         run_vp = None
         if sup and "S10" in sup:
             vp_path = a.view_probs / run.name / "view_probs.csv"
@@ -645,7 +751,7 @@ def main(argv=None) -> int:
                 out = tr.assign(level=persist_levels(tr))
             else:
                 if sup:
-                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup, run_calib, run_vp)
+                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup, run_calib, run_vp, run_road)
                 else:
                     lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed, a.u1_z)
                 if a.vru_range is not None:

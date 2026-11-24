@@ -399,7 +399,9 @@ def diag_features(oid: str, t: float, lead: pd.DataFrame | None, diag: dict, spd
 
 
 def run(variant_dirs: dict[str, Path], out: Path, video_root: Path, ego_dir: Path, segments: set[str] | None,
-        pre: float, post: float, diag: bool = False, lanes_run: str | None = None) -> pd.DataFrame:
+        pre: float, post: float, diag: bool = False, lanes_run: str | None = None,
+        only: list[tuple[str, float]] | None = None) -> pd.DataFrame:
+    """`only` (amendment 59): list of (segment, t_s); only the onset clusters within 1.0 s of one of them are cut."""
     variants = list(variant_dirs)
     if diag:
         lanes_run = lanes_run or variants[0]
@@ -415,6 +417,8 @@ def run(variant_dirs: dict[str, Path], out: Path, video_root: Path, ego_dir: Pat
         dg = load_diag(find_diag_run(variant_dirs[lanes_run], seg)) if diag else None
         for c in merge_onsets(items[seg], variants):
             t = c["t_s"]
+            if only is not None and not any(s == seg and abs(t - ot) <= MERGE_S for s, ot in only):
+                continue
             oid = f"{seg}_{int(round(t * 1000)):07d}"
             fired = [v for v in variants if c["in"][v]]
             lead = pick_lead(leads, fired + [v for v in variants if v not in fired], seg, t)
@@ -450,6 +454,7 @@ def main(argv=None) -> int:
     ap.add_argument("--post", type=float, default=5.0)
     ap.add_argument("--diag", action="store_true", help="draw lanes/all tracks/lead info and write diag_features.csv")
     ap.add_argument("--lanes-run", default=None, metavar="VARIANT", help="variant whose run folders give lanes.csv/tracks.csv (default: first)")
+    ap.add_argument("--only-csv", type=Path, default=None, help="csv with segment, t_s (e.g. loso_eval unlabelled.csv): cut only those onsets")
     a = ap.parse_args(argv)
     vd: dict[str, Path] = {}
     for s in a.variant:
@@ -462,7 +467,11 @@ def main(argv=None) -> int:
     segs = {s for s in a.segments.split(",") if s} if a.segments else None
     if a.lanes_run and a.lanes_run not in vd:
         ap.error(f"--lanes-run {a.lanes_run!r} is not one of the variants {list(vd)}")
-    df = run(vd, a.out, a.video_root, a.ego_dir, segs, a.pre, a.post, a.diag, a.lanes_run)
+    only = None
+    if a.only_csv is not None:
+        oc = pd.read_csv(a.only_csv, dtype={"segment": str})
+        only = [(str(s), float(t)) for s, t in zip(oc["segment"], oc["t_s"])]
+    df = run(vd, a.out, a.video_root, a.ego_dir, segs, a.pre, a.post, a.diag, a.lanes_run, only)
     print(f"{len(df)} onsets -> {a.out}")
     return 0
 
