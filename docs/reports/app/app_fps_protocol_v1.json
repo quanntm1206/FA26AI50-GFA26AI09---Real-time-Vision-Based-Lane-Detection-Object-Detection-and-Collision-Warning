@@ -1944,5 +1944,27 @@
    "parity": "the phone lanes.csv through the same chain must reproduce the a45/ref and g1/ref onsets (report agreement); baseline fp32 vs phone QDQ difference reported",
    "readout": "per model vs baseline fp32: labelled invalid onsets kept /62 (+ fresh /5), valid-threat kept /36 (+ fresh /7), valid-no-threat kept, new unlabelled onsets (clips for optional owner labels); per error group a / b"
   }
+ },
+ "amendment_57": {
+  "registered": "2026-11-24, owner approved plan 'amendment 57' (run regardless of 56b, early stop after the first seed, final test on the phone with owner labels); before any number",
+  "why": "lane student is the lever (CARLA: a13d2 lanes 267 false vs CLRNet 20; A73 step 0: 74 % painted line); 56a failed for lack of corrected data (29 frames); owner cannot record new drives",
+  "data": {
+   "carla": "auto lane GT from the CARLA map (waypoint +- lane_width/2, only marked boundaries: lane_marking.type != NONE, 5-60 m ahead, projected with camera.json) on capture_onc_v2 frames sampled 1 Hz; TRAIN = Town01 episodes (ONC_PASS, CCFhos, VN_MIX Town01); HELD OUT = Town02 + Town10HD (test bed)",
+   "bdd100k": "E:/Đồ án/data/canonical/BDD100K train (old-format labels): images with >= 1 parallel lane of type double/single yellow, daytime or dawn/dusk, ~4000 sampled seed 57; conversion reuses phone_lane_bdd_eval.py (edge-pair merge, bezier sampling); slots by bottom x vs image centre (a73_pseudo_labels assign_slots); app CropSpec for 1280x720",
+   "a73": "pseudo v2 (5678) + owner train 253 x4; owner val 64 never trained"
+  },
+  "mix": "per epoch: A73 pseudo + owner x4 + CARLA Town01 ~0.5x A73 pseudo count + BDD ~0.5x + CULane ratio 2; amendment 13 recipe, 8 epochs, init a13_d2_seed17 ep08, outputs on E:",
+  "early_stop_seed17": {
+   "a": "CARLA held-out maps (Town02 + Town10HD) with the amendment 54/56 pipeline: oncoming+adjacent false onsets >= 50 % fewer than a13d2 fp32 AND CCF missed not higher",
+   "b": "owner val 64: ego-left match not lower than baseline fp32 AND frame match >= baseline - 1 frame",
+   "c": "G3 >= 0.8727 AND CULane VAL F1 >= 0.7586",
+   "rule": "any failure -> stop amendment 57 (negative result recorded), next candidate direction = stronger teacher pseudo-labels on A73"
+  },
+  "seeds": "if seed 17 passes: seeds 29 / 43; gates (a)(b)(c) on the mean; pick = best (a) then (b) among passing seeds",
+  "dev_fcw": "exploratory (56b chain): invalid kept /62, valid-threat kept /36; any valid-threat lost -> investigate before the phone",
+  "export": "QDQ u16 per-channel (amendment 13 script); G3 on QDQ and argmax agreement vs fp32 reported",
+  "confirmatory": "ONCE on the 9 untouched A73 test segments (group T baseline runs exist): phone runs with the new lane model, same run config, battery (charge < 25 %); owner labels the union of baseline and new onsets; PASS = invalid/h reduction >= 30 % AND one-sided 95 % upper bound of the invalid rate ratio (conditional binomial on paired exposure) < 1 AND 0 valid-threat onsets lost; power: ~24 invalid/h x ~3 h ~ 70 events -> 30 % reduction detectable (p ~ 0.03); the labels also give the official baseline per-hour number",
+  "then": "ABBA + owner video approval; default change in its own commit, old model behind a flag",
+  "rules": "one change at a time; gates fixed here; Kiro writes repo code, Claude reviews / tests / commits; D: read only (2.8 GB free)"
  }
 }
