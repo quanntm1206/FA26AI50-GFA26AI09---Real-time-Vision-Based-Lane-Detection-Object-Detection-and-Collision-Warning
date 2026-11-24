@@ -1904,6 +1904,13 @@
    "by_group": "a (oncoming 41): yes 34, barrier 4, no 3; b (adjacent 17): yes 11, barrier 3, no 3",
    "valid_threat_36": "unclear (same lane) 31, yes 4, no 1 -> 4 real threats sit across a painted line (cut-in / crossing): a lane fix must not drop them (checked in the dev FCW replay step)",
    "decision": "continue to the owner lane-label step (registered as addendum before any number)"
+  },
+  "addendum_56a_lane_labels": {
+   "registered": "2026-11-24, before any lane label or fine-tune number",
+   "frames": "E:/week_runs/label_lane (script E:/week_runs/a56_lane_page.py, seed 56): train 300 (dev 090054/094055/100056: 200 hard + 100 random), val 80 (122655: 50 hard + 30 random); hard = a vehicle box bottom inside the student ego polygon with calibrated |X| > 1.5 m; frames within +-3 s of a labelled dev / fresh-dev onset excluded; >= 2 s apart; no test segment",
+   "task": "owner checks the prefilled student ego-left / ego-right (deployed a13d2 lanes.csv of the group-T phone runs) and accepts, redraws (2-5 clicks along the nearest painted line on that side) or marks 'no painted line'; unusable frames skipped; export labels_lane.csv (1920x1080 px)",
+   "training_use": "owner ego pair -> student slots 1 (ego-left) / 2 (ego-right); outer slots 0 / 3 from CLRNet pseudo-labels with the amendment 13 ignore rules (or ignored if absent); recipe = finetune_student_a73.py (amendment 13: AdamW 1e-4 cosine, batch 32, 8 epochs, BN frozen, CULane mix) + owner frames oversampled x4; init a13_d2 ep08 seed 17; seeds 17 / 29 / 43; outputs on E:",
+   "gates": "G_lane: owner-val (80) ego-pair metric = fraction of frames whose ego-left and ego-right both match the owner line (CULane 30 px mask IoU >= 0.5, a73_eval.py) or both 'no line' -> mean over seeds > a13d2 baseline by >= 10 points; AND hard-subset ego-left match up; AND no regression: G3 >= 0.8727 and CULane VAL F1 >= 0.7586 (amendment 13 offline gates). Then FCW dev replay (addendum 56b, registered before its number)."
   }
  }
 }
