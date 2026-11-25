@@ -81,7 +81,7 @@ function Gps-Csv([string]$id) {
     @("video_ms,speed_mps,speed_acc_mps,lat,lon,bearing_deg") + $rows | Set-Content -LiteralPath $tmp -Encoding utf8NoBOM
     return $tmp
 }
-function Run-One([string]$id, [string]$arm, [string]$clip, [string]$gpsName, [int]$dur) {
+function Run-One([string]$id, [string]$arm, [string]$clip, [string]$gpsName, [int]$dur, [string]$PrefetchClip = "") {
     $label = "${id}_$arm"
     $dst = Join-Path $Out $label
     if (Test-Path (Join-Path $dst "DONE")) { Write-Output "SKIP $label"; return }
@@ -91,6 +91,8 @@ function Run-One([string]$id, [string]$arm, [string]$clip, [string]$gpsName, [in
     $minFrames = [int][math]::Floor($dur * 2000 / 1200)
     for ($att = 1; $att -le $MaxAttempts; $att++) {
         Wait-Unpowered
+        # push the next segment's clip while the phone cools down (no measured run is active; the cool gate below still applies)
+        if ($PrefetchClip -and $att -eq 1) { $tp = Get-Date; Push-File $PrefetchClip | Out-Null; Write-Output ("  prefetch done in {0:n0} s" -f ((Get-Date) - $tp).TotalSeconds) }
         $cs = Wait-Cool
         $b0 = Batt
         if ($b0.level -lt $MinBattery) { throw "battery $($b0.level) % < $MinBattery % before ${label}: charge the phone, then start again" }
@@ -142,14 +144,20 @@ $m = (A @("shell", "getprop ro.product.model")) -join ""
 if ($m -notmatch "A73|A736") { throw "device '$m' is not the A73" }
 A @("shell", "svc power stayon false") | Out-Null
 New-Item -ItemType Directory -Force $Out | Out-Null
-foreach ($id in $Ids) {
+for ($i = 0; $i -lt $Ids.Count; $i++) {
+    $id = $Ids[$i]
     $clip = Join-Path $VideoDir "LaneTeach_$id.mp4"
     if (-not (Test-Path -LiteralPath $clip)) { throw "missing $clip" }
     $dur = [int][math]::Floor([double]((& ffprobe -v error -show_entries format=duration -of csv=p=0 $clip) -join "").Trim())
     $gps = Gps-Csv $id
-    Push-File $clip | Out-Null
+    Push-File $clip | Out-Null            # no-op when the clip was prefetched
     $gpsName = Push-File $gps
-    foreach ($p in ($plan | Where-Object { $_.Id -eq $id })) { Run-One $id $p.Arm (Split-Path $clip -Leaf) $gpsName $dur }
+    $next = if ($i + 1 -lt $Ids.Count) { Join-Path $VideoDir "LaneTeach_$($Ids[$i + 1]).mp4" } else { $null }
+    $runs = @($plan | Where-Object { $_.Id -eq $id })
+    for ($j = 0; $j -lt $runs.Count; $j++) {
+        $pf = if ($next -and $j -eq $runs.Count - 1) { $next } else { "" }
+        Run-One $id $runs[$j].Arm (Split-Path $clip -Leaf) $gpsName $dur $pf
+    }
     Sh "run-as $pkg rm -f files/clips/LaneTeach_$id.mp4" | Out-Null      # keep phone storage free
     Remove-Item -LiteralPath $gps -Force -ErrorAction SilentlyContinue
 }
