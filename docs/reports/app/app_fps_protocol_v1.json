@@ -2888,5 +2888,31 @@
    "output": "E:/adastest_data/runs/compare_v1a (new folder)",
    "consequence": "1.6 h of A73 per arm instead of 3.0 h: OURS vs S0 on the phone is expected to be inconclusive (the 11-segment PC replay result of stats_plan_v1 stays the reference); the claims rule of 74 is unchanged"
   }
+ },
+ "amendment_75": {
+  "registered": "2026-11-26, owner approved plan (C:/Users/Admin/.claude/plans/whimsical-finding-yao-...md): owner labels new A73 onsets; two tiers; Lyne-ADAS and open-adas as documented ports; before any download or number of 75",
+  "systems": {
+   "OURS": "shipped pipeline (D-d, v2m, ekf_h, on40, geo_hold, S12; lane student UFLDv2 distilled from CLRNet-R18)",
+   "OP": "openpilot v0.11.2 supercombo (scripts/oprun/op_offline.py, amendment 58)",
+   "FP": "flowpilot f2 supercombo (scripts/ext_fcw/flowpilot_run.py, amendment 59b)",
+   "VCA": "jason-li-831202/Vehicle-CV-ADAS (GPL-3.0), YOLO COCO + its FCWS",
+   "LYNE": "Sherin-SEF-AI/Lyne-ADAS (MIT), Python port of its Kotlin FCW (range ground-plane + width prior, looming least-squares TTC, closing significance >= 2 sigma caution / >= 3 sigma brake, headway) with its YOLOv8n Indian-roads TFLite",
+   "OADAS": "vietanhdev/open-adas (MIT), existing port of its danger-zone FCW (scripts/ext_fcw/open_adas_fcw.py) on OUR detector (its weights unavailable)",
+   "SDI": "iwatake2222/self-driving-ish (Apache-2.0), YOLOX-nano + LapDepth (PINTO model zoo ONNX); no FCW of its own -> tier B only"
+  },
+  "tiers": {
+   "A_native": "each system's own models and warning rule at repo defaults (OP / FP model_fcw results of 58 / 59b are reused)",
+   "B_same_rule": "each system's detections / range (OP / FP: lead x, v) into OUR rule: corridor 1.75 m, nearest lead, on40, ekf_h on its range (OP / FP: TTC = x / closing), levels 2.7 / 1.5 s -> isolates perception and range quality"
+  },
+  "datasets_metrics": {
+   "A73": "11 evaluation segments: false level>=1 / h and false audible / h (exact Poisson 95 %), valid threats caught of 87, imminent, PPV (Wilson); new onsets clustered at 1 s and labelled by the owner on a blind page (no system name, order shuffled with seed 75), labels used for 75 only",
+   "CARLA": "65 / 66b warnable episodes and the 71 NHTSA episodes: warning lead time, NHTSA pass per trial, GT range error by class",
+   "KITTI": "Tracking 21 sequences (LiDAR): range AbsRel and delta < 10 %, TTC MAE, FCW precision / recall, false / min (kitti_replay_score.py)",
+   "comma2k19": "188 segments (radar): lead range error vs radar, false onsets / h by radar TTC, hard-brake recall of 4",
+   "runtime": "ms per frame on the same PC GPU, model size; phone feasibility from measured numbers only (74 for OURS, 58c for OP / FP)"
+  },
+  "fairness": "same frames for every system at its native rate (OP / FP 20 Hz, others 10 Hz); calibration from our files (A73 calib_a73_t11 + amendment 47 method, CARLA fx 640 cx 640 cy 360 h 1.5, KITTI calib, comma2k19 native); no tuning of any system on test data; training data and home advantages disclosed (LYNE India, VCA / SDI COCO, OP / FP comma2k19)",
+  "claims_rule": "'X better than Y' only when the paired segment / episode bootstrap 95 % interval (10000, seed 75) excludes 0; every system reported, including where OURS loses",
+  "storage": "third-party code and models under F:/ext75 (read only, not in git); outputs E:/week_runs/a75 and F:/a75_runs; sha256 of every result file"
  }
 }
