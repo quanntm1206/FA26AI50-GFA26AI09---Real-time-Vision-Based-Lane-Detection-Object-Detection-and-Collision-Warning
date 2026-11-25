@@ -33,6 +33,8 @@ SYSTEMS = {
                 "map": None},
     "VCA": {"weights": "/mnt/f/ext75/models/yolov10n.pt", "imgsz": 640, "conf": 0.4, "nms": 0.5, "map": COCO},
     "LYNE": {"weights": "/mnt/f/ext75/Lyne-ADAS/models/weights/lyne-indian-yolov8n.pt", "imgsz": 320, "conf": 0.26, "nms": 0.5, "map": LYNE},
+    # self-driving-ish YOLOX-nano: thresholds / NMS / input size are fixed inside scripts/ext75/yolox_track.py (detection_engine.h defaults)
+    "SDI": {"weights": "/mnt/f/ext75/sdi_models/resource/model/yolox_nano_480x640.onnx", "imgsz": 640, "conf": 0.2, "nms": 0.5, "map": COCO},
 }
 KITTI_SEQS = ",".join(f"{i:04d}" for i in range(21))
 CARLA_CAPS = ["/mnt/f/carla_imm/cap_highway_v2", "/mnt/f/carla_imm/cap_ped_town01_v1", "/mnt/f/carla_imm/cap_ped_town02_v1",

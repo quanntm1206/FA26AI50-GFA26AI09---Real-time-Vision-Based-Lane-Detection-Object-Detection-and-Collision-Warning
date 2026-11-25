@@ -93,7 +93,12 @@ def main(argv=None) -> int:
             return None
         kf = dict(find(cfg))
     kf.update({"sigma_e": 1.5, "sigma_a": 10.0})
-    model = YOLO(a.weights)
+    if a.weights.endswith(".onnx") and "yolox" in Path(a.weights).name:      # amendment 75: self-driving-ish YOLOX-nano
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ext75"))
+        from yolox_track import YoloxTrackModel
+        model = YoloxTrackModel(a.weights)
+    else:
+        model = YOLO(a.weights)
     device = 0 if torch.cuda.is_available() else "cpu"
     out = Path(a.out)
     summary = {}
