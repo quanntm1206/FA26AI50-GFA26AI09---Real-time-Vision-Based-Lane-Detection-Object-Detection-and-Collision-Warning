@@ -2155,6 +2155,12 @@
    "frame_rate_descriptive": "over 1199 s: A mean 12.14 Hz, B mean 12.04 Hz (B/A 0.992)",
    "s12_parity_app_vs_python": "B_r1 0 / 0 blocks (agreement 1.0); B_r2 4 / 4 blocks, tol agreement 0.875 (one block on track 1104 at 567.2 s in the app vs 568.1 s in Python)",
    "status": "raw descriptive only; the registered ABBA gate scoring, A/B video and owner approval are still pending"
+  },
+  "step7_abba_gate": {
+   "registered": "2026-11-25, owner: 'ok, chấm gate ABBA và làm video A/B cho S12 đi'; after the raw run facts (frames, battery, S12 block parity, recorded in step7_abba_raw) and BEFORE any onset / label scoring of the four runs",
+   "rule": "amendment 12c / D13 convention restricted to what S12 can change (S12 only lowers a lead onset to level 0; detector, TTC, lane untouched): (1) battery temperature max <= 40 C in every run (thermal.csv / host_power.csv); (2) false: lead level>=1 onsets (amendment 59 onset clustering, loso_eval / tier_eval code) matched to the owner labels (label_t11/label_F.csv + label_a59/labels.csv, 1.0 s) as invalid, unlabelled onsets counted invalid (pessimistic); mean over B runs <= mean over A runs; (3) real: owner valid-threat labels with a matched onset, mean B >= mean A; (4) frame Hz mean B >= 0.95 x mean A",
+   "descriptive": "S12 block parity app vs Python per B run (step7_abba_raw), per-run counts, unlabelled onsets listed",
+   "then": "pass -> A/B video (A | B, same clip segments around the S12 blocks) for the owner; default change only with the owner OK in its own commit"
   }
  },
  "amendment_60": {
