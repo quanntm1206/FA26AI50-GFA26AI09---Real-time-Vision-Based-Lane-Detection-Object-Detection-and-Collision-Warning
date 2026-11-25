@@ -2512,7 +2512,15 @@
    "classifier": "crops of the lead (projected GT box), labels from lead_brake_light, YOLO11n-cls or MobileNetV3 at 96 px, split by episode, seed 17",
    "test": "~150 A73 lead crops (motorcycles included, mixed light) labelled on / off / unclear by the owner, used only as test",
    "gate_classifier": "F1(brake on) >= 0.80 on A73 (unclear excluded) and >= 0.90 on the CARLA test split; else 69d stops with a negative result",
-   "arm_BL": "only after the classifier gate: a lead at level 1 with brake light on for >= 0.3 s is raised to the audible level; CARLA LBRAKE G1 vs 66b, A73 audible invalid/h <= 1.10 x B12 and imminent caught >= B12"
+   "arm_BL": "only after the classifier gate: a lead at level 1 with brake light on for >= 0.3 s is raised to the audible level; CARLA LBRAKE G1 vs 66b, A73 audible invalid/h <= 1.10 x B12 and imminent caught >= B12",
+   "addendum_69d_b": {
+    "registered": "2026-11-26, owner: 'vậy bỏ xe máy tắt bật và không train xe máy tắt bật chỉ xe hơi thôi'; before any classifier F1 (no model had finished training)",
+    "why": "feasibility test F:/a69_bl/moto_light_test (CARLA 0.9.16, Town04, camera 8 m behind, noon + night): set_light_state(Brake) changes the rear red excess of yamaha.yzf 5.88 -> 5.88 (noon) / 7.44 -> 7.59 (night) and harley low_rider 6.77 -> 6.78 / 8.39 -> 8.49, same as the unlit control vespa.zx125 (6.76 -> 6.77 / 8.21 -> 8.11); tesla.model3 5.94 -> 6.55 / 6.18 -> 9.47; all two-wheeler blueprints report has_lights = False -> CARLA two-wheeler 'on' labels carry no visual signal",
+    "change": "train / val / CARLA test use only car crops (kind == car of F:/a69_bl/data/index.csv, same episode split); A73 gate on the owner labels of group == car only (unclear excluded)",
+    "gate": "unchanged values: F1(brake on) >= 0.80 on A73 car crops AND >= 0.90 on the CARLA car test split; two-wheeler brake light is out of scope (reported as a limitation, A73 two-wheeler F1 descriptive only)",
+    "runtime": "recipe unchanged (YOLO11n-cls, imgsz 96, epochs 30, batch 128, seed 17, deterministic); run in WSL venv object_rv2_bench (ultralytics 8.4.171, same version, GPU) because the Windows Python lacks polars (first attempt crashed after epoch 1, kept as F:/a69_bl/runs/bl_seed17_failed_nopolars, no score taken)",
+    "arm_BL_scope": "if the gate passes, arm BL applies only to car-like leads"
+   }
   },
   "combination": "greedy, at most 2 passing arms of 69a / 69b, chosen inside LOSO, same gate",
   "phone": "winner only: port (default off) + parity + ABBA 2 segments x ABBA (8 runs) with the amendment 59 step7 gate -> A/B video -> owner approval -> default change commit",
