@@ -250,11 +250,14 @@ def gate_lead(level: int, ttc: float | None, range_m: float | None) -> tuple[int
 SUPPRESSORS = {"S2": ("v_min_kmh",), "S3": ("a_thr", "d0"), "S4": ("a_brake",), "S5": ("tau", "t_loom"),
               "S6": ("v_stop_kmh", "rep_s"), "S9": ("m", "hw"), "S10": ("p", "hw"),
               "S12": ("m",), "S13": ("k", "w", "rmax"), "S14": ("a",),
-              "S15": ("a", "z0"), "S16": ("hw",)}      # S12 / S13 / S14: amendment 59; S15: amendment 61; S16: amendment 63
+              "S15": ("a", "z0"), "S16": ("hw",),
+              "S17u": ("m", "lanes"), "S17s": ("d", "v"), "S18": ("w", "a")}
+# S12 / S13 / S14: amendment 59; S15: amendment 61; S16: amendment 63; S17u / S17s / S18: amendment 69 (road2.csv of osm_context.py, ego)
 OPTIONAL = {"S9": {"win": 1.0, "min_rows": 3.0}, "S10": {"win": 1.0, "min_rows": 3.0}}     # optional keys with their defaults
 FOUR_WHEEL = {"car", "truck", "bus", "van"}     # S10: lead classes the view classifier (amendment 51b) applies to
 EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2", "S6": "ego_speed_mps", "S9": "ego_speed_mps",
-            "S12": "ego_speed_mps", "S14": "ego_speed_mps"}
+            "S12": "ego_speed_mps", "S14": "ego_speed_mps", "S17u": "ego_speed_mps", "S17s": "ego_speed_mps", "S18": "ego_along_mps2"}
+S18_DECEL_SHARE = 0.7      # amendment 69b: share of decelerating ego samples in the window
 S12_WIN_S, S12_MIN_ROWS, S12_VLAT_MPS = 1.0, 3, 0.5   # amendment 59: S12 1 s window, >= 3 rows, |v_lat_1s| < 0.5 m/s
 S14_V_STOP_MPS, S14_WIN_S = 1.0, 1.0                  # amendment 59: S14 ego speed < 1 m/s, along accel max over the last 1 s
 EGO_TOL_MS = 150.0
@@ -404,6 +407,33 @@ def miss_block_local(x_now: float, v: float | None, ttc: float | None, hw: float
     return bool((x_now > hw and xc > hw) or (x_now < -hw and xc < -hw))
 
 
+def road2_fn(road2: pd.DataFrame | None):
+    """amendment 69a: road2.csv frame -> f(video_ms) = dict(two_way, lanes, dist_signal_ahead_m) of the nearest row within 500 ms, else None."""
+    if road2 is None or not len(road2):
+        return lambda ms: None
+    r = road2.copy()
+    for c in ("video_ms", "two_way", "lanes", "dist_signal_ahead_m"):
+        r[c] = pd.to_numeric(r[c], errors="coerce")
+    r = r.sort_values("video_ms", kind="stable").reset_index(drop=True)
+    ms = r["video_ms"].to_numpy(float)
+    tw, ln, ds = (r[c].fillna(-1).to_numpy(float) for c in ("two_way", "lanes", "dist_signal_ahead_m"))
+
+    def f(t_ms: float):
+        i = int(np.argmin(np.abs(ms - t_ms)))
+        if abs(ms[i] - t_ms) > 500.0:
+            return None
+        return {"two_way": tw[i] > 0, "lanes": ln[i], "dist_signal_ahead_m": ds[i]}
+    return f
+
+
+def _s18_reacting(hist: list, t: float, w: float, a: float) -> bool:
+    """amendment 69b: ego already decelerating: mean along over [t - w, t] <= -a and >= 70 % of those samples < 0 (>= 3 samples)."""
+    v = [x for tt, x in hist if t - w - _LOOM_EPS <= tt <= t and math.isfinite(x)]
+    if len(v) < 3:
+        return False
+    return float(np.mean(v)) <= -a and sum(1 for x in v if x < 0) >= S18_DECEL_SHARE * len(v)
+
+
 def road_divided_fn(road: pd.DataFrame | None):
     """amendment 59: road.csv frame (video_ms, divided, ...) -> f(video_ms) = divided flag of the nearest row within 500 ms, else False."""
     if road is None or not len(road):
@@ -438,7 +468,7 @@ def view_prob_map(view_probs: pd.DataFrame | None) -> dict:
 def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all", u1_z: float = U1_Z,
            suppress: dict | None = None, calib: dict | None = None,
            view_probs: pd.DataFrame | None = None, road: pd.DataFrame | None = None,
-           ettc_w: float | None = None, camp: str | None = None) -> tuple[np.ndarray, np.ndarray]:
+           road2: pd.DataFrame | None = None, ettc_w: float | None = None, camp: str | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1 (z = u1_z).
 
     suppress (amendment 40, None = off): {"S2": {...}, ...} as parse_suppress; lowers a LEAD row's level to 0 after gate_lead.
@@ -499,10 +529,15 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     run13: dict[int, int] = {}          # S13: consecutive lead rows with level >= 1 (after S2-S5) per track
     ega: list = []                      # S14: (t, ego_along_mps2) per video_ms frame, 1 s window
     divided_at = road_divided_fn(road) if "S12" in sup else None
+    need12 = "S12" in sup or "S17u" in sup              # amendment 69a: S17u reuses the S12 kinematic history
+    road2_at = road2_fn(road2) if ("S17u" in sup or "S17s" in sup) else None
+    if ("S17u" in sup or "S17s" in sup) and road2 is None:
+        raise ValueError("suppressor S17u / S17s needs road2 (road2.csv of osm_context.py)")
+    hist18: list = []                                   # amendment 69b: (t, ego_along_mps2) per video_ms frame
     if "S14" in sup and "ego_along_mps2" not in tr:
         raise ValueError("suppressor S14 needs ego column 'ego_along_mps2' in tracks")
-    if "S9" in sup or "S10" in sup or "S12" in sup or "S16" in sup:
-        name = "S9" if "S9" in sup else "S10" if "S10" in sup else "S12" if "S12" in sup else "S16"
+    if "S9" in sup or "S10" in sup or need12 or "S16" in sup:
+        name = "S9" if "S9" in sup else "S10" if "S10" in sup else "S12" if "S12" in sup else "S17u" if "S17u" in sup else "S16"
         if not calib or any(k not in calib for k in ("cx", "v0", "H")):
             raise ValueError(f"suppressor {name} needs a calibration {{cx, v0, H}}")
         for c in ("x1", "x2"):
@@ -521,7 +556,7 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
         cls_col = tr["cls"].to_numpy()
         w10, min10 = sup["S10"]["win"], int(sup["S10"]["min_rows"])
     groups = tr.assign(_vm=video).groupby("_vm", sort=True).indices
-    if "S14" in sup:
+    if "S14" in sup or "S18" in sup:
         along = pd.to_numeric(tr["ego_along_mps2"], errors="coerce").to_numpy(float)
     first_seen: dict[int, float] = {}   # S15: time (s) of the first row of each track
     if camp is not None:                # amendment 67: CAMP 3-tiered inverse-TTC audible level (base variant)
@@ -543,7 +578,13 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
             ega.append((t14, float(np.nanmax(along[groups[vm]])) if np.isfinite(along[groups[vm]]).any() else math.nan))
             while ega and ega[0][0] < t14 - S14_WIN_S - _LOOM_EPS:
                 ega.pop(0)
-        if "S9" in sup or "S10" in sup or "S12" in sup or "S16" in sup:
+        if "S18" in sup:
+            t18 = float(vm) / 1000.0
+            a18 = along[groups[vm]]
+            hist18.append((t18, float(np.nanmean(a18)) if np.isfinite(a18).any() else math.nan))
+            while hist18 and hist18[0][0] < t18 - sup["S18"]["w"] - 0.2:
+                hist18.pop(0)
+        if "S9" in sup or "S10" in sup or need12 or "S16" in sup:
             t9 = float(vm) / 1000.0
             for i in groups[vm]:
                 if not np.isfinite(tid[i]):
@@ -560,7 +601,7 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                     h9.append((t9, rng[i], xw))
                     while h9 and h9[0][0] < t9 - w9 - _LOOM_EPS:
                         h9.pop(0)
-                if "S12" in sup:
+                if need12:
                     h12 = hist12.setdefault(int(tid[i]), [])
                     h12.append((t9, rng[i], xw))
                     while h12 and h12[0][0] < t9 - S12_WIN_S - _LOOM_EPS:
@@ -625,6 +666,17 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                         lv = 0
                     if lv >= 1 and onset_free and "S12" in sup and divided_at(float(vm)) and _s12_block(
                             hist12[k], float(ego["S12"][i]), sup["S12"]["m"]):
+                        lv = 0
+                    if lv >= 1 and onset_free and ("S17u" in sup or "S17s" in sup):    # amendment 69a
+                        r2 = road2_at(float(vm))
+                        if r2 is not None and "S17u" in sup and r2["two_way"] and r2["lanes"] >= sup["S17u"]["lanes"] and _s12_block(
+                                hist12[k], float(ego["S17u"][i]), sup["S17u"]["m"]):
+                            lv = 0
+                        if lv >= 1 and r2 is not None and "S17s" in sup and 0 <= r2["dist_signal_ahead_m"] <= sup["S17s"]["d"] \
+                                and math.isfinite(ego["S17s"][i]) and ego["S17s"][i] * 3.6 < sup["S17s"]["v"]:
+                            lv = 0
+                    if lv >= 1 and onset_free and "S18" in sup and _s18_reacting(          # amendment 69b
+                            hist18, float(vm) / 1000.0, sup["S18"]["w"], sup["S18"]["a"]):
                         lv = 0
                     if lv >= 1 and onset_free and "S14" in sup and ego["S14"][i] < S14_V_STOP_MPS and any(
                             np.isfinite(a_) for _, a_ in ega) and np.nanmax([a_ for _, a_ in ega]) < sup["S14"]["a"]:
@@ -843,6 +895,8 @@ def main(argv=None) -> int:
                     help="amendment 58: folder with <run folder name>/view_probs.csv (video_ms, track_id, p_front) from scripts/phone/view_probs.py, needed by S10")
     ap.add_argument("--road-dir", type=Path, default=None,
                     help="amendment 59: folder with <run folder name>/road.csv (video_ms, divided, ...) from scripts/phone/osm_divided.py, needed by S12")
+    ap.add_argument("--road2-dir", type=Path, default=None,
+                    help="amendment 69a: folder with <run folder name>/road2.csv from scripts/phone/osm_context.py, needed by S17u / S17s")
     ap.add_argument("--ettc", type=float, default=None, metavar="W",
                     help="amendment 66a: enhanced TTC hysteresis input for the base variant, tau history window W seconds (default off)")
     ap.add_argument("--camp", choices=CAMP_ARMS, default=None,
@@ -870,6 +924,10 @@ def main(argv=None) -> int:
             ap.error("--suppress with S16 needs --calib")
         if "S12" in sup and (a.calib is None or a.road_dir is None):
             ap.error("--suppress with S12 needs --calib and --road-dir")
+        if ("S17u" in sup or "S17s" in sup) and a.road2_dir is None:
+            ap.error("--suppress with S17u / S17s needs --road2-dir")
+        if "S17u" in sup and a.calib is None:
+            ap.error("--suppress with S17u needs --calib")
         if "S10" in sup and (a.calib is None or a.view_probs is None):
             ap.error("--suppress with S10 needs --calib and --view-probs")
     calib = json.loads(a.calib.read_text(encoding="utf-8")) if a.calib is not None else None
@@ -897,7 +955,14 @@ def main(argv=None) -> int:
             if not ego_path.is_file():
                 raise FileNotFoundError(f"ego file missing for run {run.name}: {ego_path}")
             tr_m = attach_ego(tr, pd.read_csv(ego_path))
-        run_calib = resolve_calib(calib, run) if sup and ("S9" in sup or "S10" in sup or "S12" in sup or "S16" in sup) else None
+        run_calib = resolve_calib(calib, run) if sup and ("S9" in sup or "S10" in sup or "S12" in sup or "S16" in sup
+                                                         or "S17u" in sup) else None
+        run_road2 = None
+        if sup and ("S17u" in sup or "S17s" in sup):              # amendment 69a
+            r2p = a.road2_dir / run.name / "road2.csv"
+            if not r2p.is_file():
+                raise FileNotFoundError(f"road2.csv missing for run {run.name}: {r2p}")
+            run_road2 = pd.read_csv(r2p)
         run_road = None
         if sup and "S12" in sup:
             road_path = a.road_dir / run.name / "road.csv"
@@ -915,7 +980,7 @@ def main(argv=None) -> int:
                 out = tr.assign(level=persist_levels(tr))
             else:
                 if sup:
-                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup, run_calib, run_vp, run_road,
+                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup, run_calib, run_vp, run_road, road2=run_road2,
                                      ettc_w=a.ettc if v == "base" else None, camp=a.camp if v == "base" else None)
                 else:
                     lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed, a.u1_z)
