@@ -2880,6 +2880,13 @@
   "metrics": "per arm over the 11 segments: false level>=1 / h and false audible / h (owner labels label_t11 + label_a59; onsets with no label within the matching window counted invalid = pessimistic, and neutral = optimistic, both reported), valid threats caught, imminent caught, PPV (Wilson 95 %), exact Poisson 95 % for rates; mean FPS and p95 frame time (metrics.csv), minutes at thermal status >= 2, battery % per hour",
   "claims_rule": "a difference is claimed only when the paired segment bootstrap 95 % interval (10000, seed 74) excludes 0 under BOTH the pessimistic and the optimistic counting; otherwise 'no measurable difference'",
   "parity": "OURS on-device level>=1 onsets vs the PC replay B12 of the same segments: share of replay onsets with a device onset within 1 s (descriptive)",
-  "limits": "owner must recharge between runs (about 22 x 20 min); A73 labels are single-annotator; NAIVE is not measured in CARLA"
+  "limits": "owner must recharge between runs (about 22 x 20 min); A73 labels are single-annotator; NAIVE is not measured in CARLA",
+  "addendum_74a": {
+   "registered": "2026-11-26 02:40, owner: 'đồng ý' to 6 segments + phone in front of a fan, to halve the wall time; before any number of 74 (the first run 20261004_082052_OURS was stopped mid-run without a fan and is excluded, its folder kept if any)",
+   "segments": "every other evaluation segment in drive order (fixed rule, not chosen on results): 20261004_082052, 092055, 105903, 113904, 124656, 132657; order per segment alternates as registered (OURS first on 082052)",
+   "fan": "a fan blows on the phone during EVERY run and cool-down for both arms (same condition); the runner starts a run only while the flag file E:/week_runs/a74/FAN_ON exists (created when the owner confirms the fan); FPS / thermal are therefore 'with fan' and are compared with the no-fan numbers of amendment 59 / final_kpi only descriptively",
+   "output": "E:/adastest_data/runs/compare_v1a (new folder)",
+   "consequence": "1.6 h of A73 per arm instead of 3.0 h: OURS vs S0 on the phone is expected to be inconclusive (the 11-segment PC replay result of stats_plan_v1 stays the reference); the claims rule of 74 is unchanged"
+  }
  }
 }

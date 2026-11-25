@@ -21,6 +21,7 @@ param(
     [int]$CoolStableS = 120,
     [int]$CoolMaxMin = 45,
     [int]$MaxAttempts = 2,
+    [string]$WaitFlag = "",                     # addendum 74a: a run starts only while this file exists (owner confirms the fan is on)
     [switch]$DryRun,
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb -ErrorAction SilentlyContinue).Source })
 )
@@ -93,6 +94,7 @@ function Run-One([string]$id, [string]$arm, [string]$clip, [string]$gpsName, [in
         Wait-Unpowered
         # push the next segment's clip while the phone cools down (no measured run is active; the cool gate below still applies)
         if ($PrefetchClip -and $att -eq 1) { $tp = Get-Date; Push-File $PrefetchClip | Out-Null; Write-Output ("  prefetch done in {0:n0} s" -f ((Get-Date) - $tp).TotalSeconds) }
+        if ($WaitFlag) { $said = $false; while (-not (Test-Path -LiteralPath $WaitFlag)) { if (-not $said) { Write-Output "WAIT for $WaitFlag $(Get-Date -Format HH:mm:ss)"; $said = $true }; Start-Sleep -Seconds 15 } }
         $cs = Wait-Cool
         $b0 = Batt
         if ($b0.level -lt $MinBattery) { throw "battery $($b0.level) % < $MinBattery % before ${label}: charge the phone, then start again" }
