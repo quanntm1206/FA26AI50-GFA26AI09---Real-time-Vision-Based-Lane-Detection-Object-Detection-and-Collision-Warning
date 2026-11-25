@@ -339,7 +339,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         interactiveRunConfig = runCatching {
             RunConfig.fromExtras(mapOf("range" to (prefs().getString(PREF_RANGE, null) ?: AppDefaults.RANGE),
                 "ttc" to (prefs().getString(PREF_TTC, null) ?: AppDefaults.TTC),
-                "lead" to AppDefaults.LEAD))
+                "lead" to AppDefaults.LEAD, "onset_gate" to AppDefaults.ONSET_GATE))
         }.getOrDefault(AppDefaults.interactiveRunConfig())
         yHorizon = prefs().getFloat("y_horizon", 0.45f)
         adverse = prefs().getBoolean("adverse", false)

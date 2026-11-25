@@ -2174,6 +2174,14 @@
    "gate": "(1) battery max <= 40 C PASS; (2) false mean B 8.0 > A 7.5 FAIL; (3) real mean B 1.5 < A 2.0 FAIL; (4) frame Hz B/A 0.992 >= 0.95 PASS -> FAIL",
    "reading": "B_r1 had 0 S12 blocks yet lost a threat and the two A runs differ 4 vs 11 false onsets: run-to-run variation of the live app (timing-dependent detections) is larger than the S12 effect (0-6 blocks per 20 min); a 4-run ABBA on one clip cannot resolve it",
    "decision": "as registered: no A/B video, S12 stays off (onset_gate default off), default stays S0"
+  },
+  "default_change_s12": {
+   "date": "2026-11-25",
+   "owner": "'tôi muốn S12 là default' (owner decision after being shown the ABBA FAIL and its reading)",
+   "evidence": "offline LOSO PASS (26.2 -> 24.2 invalid/h, 0/87 threats lost, m = 2 in 11/11 folds); Kotlin parity 246/246; ABBA frame Hz B/A 0.992 and battery max 34.7 C PASS; ABBA false / real FAIL attributed to run-to-run variation (B_r1 had 0 S12 blocks)",
+   "deviation": "standing rule asks ABBA pass + owner video approval; the owner overrides with the ABBA FAIL disclosed; no A/B video made",
+   "change": "AppDefaults.ONSET_GATE = \"s12\" in the interactive RunConfig (onset_gate s12, m = 2); headless extras default stays \"off\"; needs the generated asset osm_divided_hcm.bin in the APK (gitignored, scripts/phone/osm_road_asset.py), without it the app logs \"S12: no road table\" and S12 never blocks; outside the OSM table (HCM area) no road match -> never blocks",
+   "rollback": "AppDefaults.ONSET_GATE = \"off\" (or revert the default-change commit)"
   }
  },
  "amendment_60": {

@@ -36,7 +36,7 @@ class AppDefaultsTest {
     /** amendment 16 (G1): interactive TTC stack = S0 (range v2m, ttc ekf_h, ttc_gate on40), lane_every unchanged (B = S7 not chosen) */
     @Test
     fun interactiveStackIsS0() {
-        assertEquals(RunConfig(range = "v2m", ttc = "ekf_h", lead = "geo_hold"), AppDefaults.interactiveRunConfig())
+        assertEquals(RunConfig(range = "v2m", ttc = "ekf_h", lead = "geo_hold", onsetGate = "s12"), AppDefaults.interactiveRunConfig())
         assertEquals("on40", AppDefaults.interactiveFps().ttcGate)
         assertTrue(AppDefaults.interactiveFps().ttcGateOn40)
         assertEquals(FpsConfig.LANE_EVERY_SPEED, AppDefaults.interactiveFps().laneEvery)
@@ -54,14 +54,17 @@ class AppDefaultsTest {
         assertEquals("app", RunConfig.fromExtras(emptyMap()).lead)
     }
 
-    /** amendment 49: onset_gate is off by default, in the headless extras and in the interactive config; the run.json of an off run is unchanged. */
+    /** amendment 49: onset_gate is off by default in RunConfig() and the headless extras; the run.json of an off run is unchanged.
+     *  The interactive config uses s12 since amendment 59 default_change_s12. */
     @Test
     fun onsetGateIsOffByDefault() {
         assertEquals("off", RunConfig().onsetGate)
         assertEquals("off", RunConfig.fromExtras(emptyMap()).onsetGate)
         assertEquals("off", RunConfig.fromExtras(mapOf("onset_gate" to " ")).onsetGate)
-        assertEquals("off", AppDefaults.interactiveRunConfig().onsetGate)
-        assertEquals(RunConfig(range = "v2m", ttc = "ekf_h", lead = "geo_hold"), AppDefaults.interactiveRunConfig())
+        // amendment 59 default_change_s12 (owner 2026-11-25): the interactive config uses S12; headless extras stay "off"
+        assertEquals("s12", AppDefaults.ONSET_GATE)
+        assertEquals("s12", AppDefaults.interactiveRunConfig().onsetGate)
+        assertTrue(AppDefaults.ONSET_GATE in RunConfig.ONSET_GATES)
         assertEquals(false, RunConfig().toJson().has("onset_gate"))
         assertEquals("s9", RunConfig.fromExtras(mapOf("onset_gate" to "s9")).onsetGate)
         assertEquals("s9", RunConfig(onsetGate = "s9").toJson().getString("onset_gate"))
