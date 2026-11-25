@@ -2639,5 +2639,22 @@
     "bl_score_a73_two_wheeler.json": "f8e9ed4a77c63d744cc5ce617ec37a46ffa760b81ce49173beebbff5d76fe0a3"
    }
   }
+ },
+ "amendment_70": {
+  "registered": "2026-11-26, owner: 'duyệt, đăng ký amendment 70 cảnh báo bám đuôi, trần 8 lần/giờ'; before any number of 70",
+  "why": "69c FAIL came from a gate measured on gap-20 m episodes where a headway tier cannot fire; descriptively the tier was on >= 1.2 s before impact in 16/24 gap-8 m LBRAKE episodes at h 0.8 s (A73 7.05 onsets/h on the 11 test segments). h 0.8 and the cap 8 / h were chosen AFTER seeing those numbers, so 70 is a confirmation on data never used for the tier: the 4 A73 dev segments and a new CARLA capture with other speeds / gaps / seed. The 69c numbers are not re-scored as evidence.",
+  "rule": "fixed, no grid: headway_tier.tier_on with h = 0.8 s, ego > 30 km/h, condition held >= 1.0 s (rows <= 0.3 s apart), lead = app lead row (is_lead), range = v2m_m; separate visual tier, no sound, levels 1 / 2 and S12 unchanged",
+  "data": {
+   "a73": "dev segments 20261004_090054, 094055, 100056, 122655 (never used for 69c): phone default runs E:/week_runs/tier2/T tracks.csv (app lead) + ego E:/week_runs/ego/a73_<id>.csv. Pre-check (not a gate): the same code on the 11 test-segment phone runs must reproduce the 69c h0.8 onset count of the B12 replay; if it does not, the 4 dev segments are replayed with warn_rules_replay base (S0) and that is used instead",
+   "carla": "new config crash_hw_tailgate_v1 = crash_imm_highway_v2 with only CCRb + MOTOb, ego 40 / 60 km/h, follow gap 5 / 8 / 25 m, lead decel 6 / 8 m/s^2, ClearNoon + WetCloudyNoon, seed 7001 (48 episodes, Town04); pipeline run_imm_pipeline.sh with HORIZON_Y 326.46 (as 66b), steps video detect prep replay score; GT headway = follow_gap_m / ego speed of the plan"
+  },
+  "gate": {
+   "G_A73": "pooled tier onsets / h over the 4 dev segments <= 8 (owner cap)",
+   "G_tailgate": "CARLA episodes with GT headway <= 0.7 s that collide: share with the tier on at t_c - 1.2 s >= 0.8",
+   "G_safe": "CARLA episodes with GT headway >= 1.2 s: share with the tier on at any time before the lead starts braking (frames.jsonl phase) <= 0.2",
+   "pass": "all three; GT headway in (0.7, 1.2) s (40 km/h gap 8 m) descriptive only"
+  },
+  "if_pass": "port the tier to the app behind a flag, default OFF; parity vs this replay on the 4 dev segments; owner reviews a video; default change only with owner OK in its own commit (rules of 68)",
+  "limits": "A73 dev ~1 h: an onset rate near 8 / h has a wide Poisson interval (reported); CARLA lead range from the same mono pipeline; nothing in 70 changes the audible warning"
  }
 }
