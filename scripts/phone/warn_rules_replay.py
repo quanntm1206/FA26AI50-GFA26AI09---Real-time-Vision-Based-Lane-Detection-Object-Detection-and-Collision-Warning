@@ -207,7 +207,7 @@ def gate_lead(level: int, ttc: float | None, range_m: float | None) -> tuple[int
 SUPPRESSORS = {"S2": ("v_min_kmh",), "S3": ("a_thr", "d0"), "S4": ("a_brake",), "S5": ("tau", "t_loom"),
               "S6": ("v_stop_kmh", "rep_s"), "S9": ("m", "hw"), "S10": ("p", "hw"),
               "S12": ("m",), "S13": ("k", "w", "rmax"), "S14": ("a",),
-              "S15": ("a", "z0")}      # S12 / S13 / S14: amendment 59; S15: amendment 61
+              "S15": ("a", "z0"), "S16": ("hw",)}      # S12 / S13 / S14: amendment 59; S15: amendment 61; S16: amendment 63
 OPTIONAL = {"S9": {"win": 1.0, "min_rows": 3.0}, "S10": {"win": 1.0, "min_rows": 3.0}}     # optional keys with their defaults
 FOUR_WHEEL = {"car", "truck", "bus", "van"}     # S10: lead classes the view classifier (amendment 51b) applies to
 EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2", "S6": "ego_speed_mps", "S9": "ego_speed_mps",
@@ -216,6 +216,7 @@ S12_WIN_S, S12_MIN_ROWS, S12_VLAT_MPS = 1.0, 3, 0.5   # amendment 59: S12 1 s wi
 S14_V_STOP_MPS, S14_WIN_S = 1.0, 1.0                  # amendment 59: S14 ego speed < 1 m/s, along accel max over the last 1 s
 EGO_TOL_MS = 150.0
 _LOOM_EPS = 1e-9
+S16_WIN_S, S16_TTC_CAP_S = 1.0, 4.0                   # amendment 63: S16 1 s rate window, TTC cap (s)
 
 
 def parse_suppress(spec: str) -> dict:
@@ -334,6 +335,32 @@ def _s12_block(hist: list, v_ego: float, m: float, min_rows: int = S12_MIN_ROWS)
     return -slope_r > v_ego + m and abs(v_lat) < S12_VLAT_MPS
 
 
+def _v_lat16(hist: list, hh: float, v0: float) -> float | None:
+    """S16 (amendment 63): lateral rate of the window rows [(t, u, y2)] in time order, same math as klt_lateral.v_lat_klt with the
+    box-centre shift: sum(du * H / (mean y2 - v0)) / sum(dt) over the consecutive pairs with mean y2 - v0 > 2 and dt > 0; None if no pair."""
+    dx = dt = 0.0
+    used = 0
+    for (t0, u0, y0), (t1, u1, y1) in zip(hist, hist[1:]):
+        du = u1 - u0
+        den = 0.5 * (y0 + y1) - v0
+        step = t1 - t0
+        if not math.isfinite(du) or not math.isfinite(den) or den <= 2 or step <= 0:
+            continue
+        dx += du * hh / den
+        dt += step
+        used += 1
+    return dx / dt if used else None
+
+
+def miss_block_local(x_now: float, v: float | None, ttc: float | None, hw: float, ttc_cap: float = S16_TTC_CAP_S) -> bool:
+    """S16 (amendment 63), same as klt_lateral.miss_block: True iff X_c = x_now + v * min(ttc, ttc_cap) stays outside [-hw, hw]
+    on the side of x_now. v / ttc None or not finite -> False."""
+    if v is None or ttc is None or not (math.isfinite(v) and math.isfinite(ttc) and math.isfinite(x_now)):
+        return False
+    xc = x_now + v * min(ttc, ttc_cap)
+    return bool((x_now > hw and xc > hw) or (x_now < -hw and xc < -hw))
+
+
 def road_divided_fn(road: pd.DataFrame | None):
     """amendment 59: road.csv frame (video_ms, divided, ...) -> f(video_ms) = divided flag of the nearest row within 500 ms, else False."""
     if road is None or not len(road):
@@ -377,8 +404,8 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     S10 (amendment 58) blocks new onsets only, like S9: lead class car / truck / bus / van, median per-row P(front) of the track over the last `win` s
     (>= min_rows rows) >= p and median X < -hw. It needs `calib` (as S9), the columns x1, x2, cls and `view_probs` (view_probs.csv frame:
     video_ms, track_id, p_front); rows without a probability are skipped, none at all -> never blocks); missing calib / view_probs raises.
-    S12 / S13 / S14 (amendment 59) and S15 (amendment 61) act on lead rows with level >= 1 after S2-S5, in the order
-    S13, S9, S10, S12, S14, S15, S6:
+    S12 / S13 / S14 (amendment 59), S15 (amendment 61) and S16 (amendment 63) act on lead rows with level >= 1 after S2-S5, in the order
+    S13, S9, S10, S12, S14, S15, S16, S6:
     S13 holds a track's onset back until its level >= 1 has held for k consecutive lead rows and the median range of the track over the
     last w s is <= rmax (the onset becomes that row); a non-lead row of the track or a level 0 row resets the count.
     S12 blocks a new onset when `road` (road.csv frame: video_ms, divided) says divided at that video_ms AND closing_1s > v_ego + m AND
@@ -386,6 +413,10 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     ego speed < 1 m/s AND max ego_along_mps2 over the last 1 s < a.
     S15 (amendment 61) blocks a new onset of a young track at far range: range_m > z0 AND the track's age (time since its FIRST row of any
     kind, lead or not) < a s; range nan never blocks; the track may warn on a later row once the condition fails. Needs no ego / calib / road.
+    S16 (amendment 63, after S15, before S6) blocks a new onset whose predicted lateral trajectory stays outside the ego corridor on one
+    side: X_now = ((x1+x2)/2 - cx) * H / (y2 - v0) (y2 <= v0 + 2 -> no block), lateral rate v from the box-centre shift over the last 1 s of
+    the track's rows (lead or not; sum du * H / (mean y2 - v0) / sum dt, no pair -> no block), TTC = the row's gated ttc capped at 4.0 s
+    (none / nan -> no block); X_c = X_now + v * TTC; block iff (X_now > hw and X_c > hw) or (X_now < -hw and X_c < -hw). Needs `calib`.
     """
     if variant not in ("base", "U1"):
         raise ValueError(f"mirror variant must be base or U1, got {variant!r}")
@@ -419,14 +450,15 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     hist9: dict[int, list] = {}         # S9: (t, range_m, X) of all rows per track
     hist10: dict[int, list] = {}        # S10: (t, p_front, X) of all rows per track
     hist12: dict[int, list] = {}        # S12: (t, range_m, X) of all rows per track, 1 s window
+    hist16: dict[int, list] = {}        # S16: (t, u = box-centre x, y2) of all rows per track, 1 s window
     hist13: dict[int, list] = {}        # S13: (t, range_m) of the mirrored rows per track
     run13: dict[int, int] = {}          # S13: consecutive lead rows with level >= 1 (after S2-S5) per track
     ega: list = []                      # S14: (t, ego_along_mps2) per video_ms frame, 1 s window
     divided_at = road_divided_fn(road) if "S12" in sup else None
     if "S14" in sup and "ego_along_mps2" not in tr:
         raise ValueError("suppressor S14 needs ego column 'ego_along_mps2' in tracks")
-    if "S9" in sup or "S10" in sup or "S12" in sup:
-        name = "S9" if "S9" in sup else "S10" if "S10" in sup else "S12"
+    if "S9" in sup or "S10" in sup or "S12" in sup or "S16" in sup:
+        name = "S9" if "S9" in sup else "S10" if "S10" in sup else "S12" if "S12" in sup else "S16"
         if not calib or any(k not in calib for k in ("cx", "v0", "H")):
             raise ValueError(f"suppressor {name} needs a calibration {{cx, v0, H}}")
         for c in ("x1", "x2"):
@@ -458,13 +490,18 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
             ega.append((t14, float(np.nanmax(along[groups[vm]])) if np.isfinite(along[groups[vm]]).any() else math.nan))
             while ega and ega[0][0] < t14 - S14_WIN_S - _LOOM_EPS:
                 ega.pop(0)
-        if "S9" in sup or "S10" in sup or "S12" in sup:
+        if "S9" in sup or "S10" in sup or "S12" in sup or "S16" in sup:
             t9 = float(vm) / 1000.0
             for i in groups[vm]:
                 if not np.isfinite(tid[i]):
                     continue
                 dy = y2[i] - v0
                 xw = (((x1[i] + x2[i]) / 2 - cx) * hh / dy) if dy > 2 else np.nan
+                if "S16" in sup:
+                    h16 = hist16.setdefault(int(tid[i]), [])
+                    h16.append((t9, (x1[i] + x2[i]) / 2, y2[i]))
+                    while h16 and h16[0][0] < t9 - S16_WIN_S - _LOOM_EPS:
+                        h16.pop(0)
                 if "S9" in sup:
                     h9 = hist9.setdefault(int(tid[i]), [])
                     h9.append((t9, rng[i], xw))
@@ -538,6 +575,10 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                         lv = 0
                     if lv >= 1 and onset_free and "S15" in sup and np.isfinite(rng[i]) and rng[i] > sup["S15"]["z0"] \
                             and float(vm) / 1000.0 - first_seen[k] < sup["S15"]["a"]:
+                        lv = 0
+                    if lv >= 1 and onset_free and "S16" in sup and y2[i] > v0 + 2 and miss_block_local(
+                            ((x1[i] + x2[i]) / 2 - cx) * hh / (y2[i] - v0), _v_lat16(hist16[k], hh, v0),
+                            None if ttc is None else float(ttc), sup["S16"]["hw"]):
                         lv = 0
                     if lv >= 1 and onset_free:
                         t_now = float(vm) / 1000.0
@@ -699,7 +740,8 @@ def main(argv=None) -> int:
     ap.add_argument("--suppress", default=None,
                     help='amendment 40: optional onset suppressors on base / U1 lead rows, e.g. "S2:v_min_kmh=20;S3:a_thr=3,d0=2"; '
                          "S4:a_brake=B; S5:tau=T,t_loom=L; S6:v_stop_kmh=V,rep_s=R; S9:m=M,hw=HW[,win=1.0,min_rows=3] (needs --calib); S10:p=P,hw=HW[,win=1.0,min_rows=3] (needs --calib and --view-probs); "
-                         "S12:m=M (needs --calib, --road-dir, --ego-dir); S13:k=K,w=W,rmax=R; S14:a=A (needs --ego-dir); S15:a=A,z0=Z0. "
+                         "S12:m=M (needs --calib, --road-dir, --ego-dir); S13:k=K,w=W,rmax=R; S14:a=A (needs --ego-dir); S15:a=A,z0=Z0; "
+                         "S16:hw=HW (needs --calib); order ... S14, S15, S16, S6. "
                          "Run folders get a suffix like _S2v20_S3a3d2")
     ap.add_argument("--calib", type=Path, default=None,
                     help='amendment 49: JSON {"cx","v0","H"} or a map {"<segment id | run folder>": {...}, "default": {...}}, needed by S9')
@@ -722,6 +764,8 @@ def main(argv=None) -> int:
             ap.error("--suppress with S2 or S4 needs --ego-dir")
         if "S9" in sup and a.calib is None:
             ap.error("--suppress with S9 needs --calib")
+        if "S16" in sup and a.calib is None:
+            ap.error("--suppress with S16 needs --calib")
         if "S12" in sup and (a.calib is None or a.road_dir is None):
             ap.error("--suppress with S12 needs --calib and --road-dir")
         if "S10" in sup and (a.calib is None or a.view_probs is None):
@@ -745,7 +789,7 @@ def main(argv=None) -> int:
             if not ego_path.is_file():
                 raise FileNotFoundError(f"ego file missing for run {run.name}: {ego_path}")
             tr_m = attach_ego(tr, pd.read_csv(ego_path))
-        run_calib = resolve_calib(calib, run) if sup and ("S9" in sup or "S10" in sup or "S12" in sup) else None
+        run_calib = resolve_calib(calib, run) if sup and ("S9" in sup or "S10" in sup or "S12" in sup or "S16" in sup) else None
         run_road = None
         if sup and "S12" in sup:
             road_path = a.road_dir / run.name / "road.csv"

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -156,37 +157,28 @@ def num(x):
     return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else x
 
 
-# ------------------------------------------------------------------ main
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
-    ap.add_argument("--labels", type=Path, required=True)
-    ap.add_argument("--s0", type=Path, required=True)
-    ap.add_argument("--video-root", type=Path, required=True)
-    ap.add_argument("--calib-json", type=Path, required=True)
-    ap.add_argument("--out", type=Path, required=True)
-    a = ap.parse_args(argv)
+def label_records(labels: pd.DataFrame, point: dict, runs: dict, calib_all: dict, video_root: Path):
+    """Per label row (segments in time order, labels by t_s): yield (base, ctx).
 
-    calib_all = json.loads(a.calib_json.read_text(encoding="utf-8"))["segments"]
-    labels = le.load_labels([a.labels])
-    point = le.load_point(a.s0)
-    runs = {}
-    for run in sorted(p for p in a.s0.iterdir() if (p / "tracks.csv").is_file()):
-        m = le.SEG_RE.search(run.name)
-        if m:
-            runs[m.group(0)] = run / "tracks.csv"
-
-    out_rows = []
+    base = the klt_rows.csv row dict. ctx is None when the label has no matching lead onset, else a dict with
+    rows (DataFrame t_s, ms, x1, y1, x2, y2 of the onset track over [t_on - 1 s, t_on]), dus (KLT median shift per consecutive pair,
+    None = unusable; [] when fewer than 2 rows), onset (the onset lead row: x1, x2, y2, ttc_s, ...), t_on and calib.
+    """
     for seg in sorted(labels["segment"].unique()):                 # segment ids are timestamps: sorted = time order
         lab = labels[labels["segment"] == seg].sort_values("t_s", kind="stable")
         onsets = [t for t, _ in point.get(seg, {}).get("onsets", [])]
         calib = calib_all.get(seg)
         tracks = None
         if seg in runs and calib is not None:
-            tracks = pd.read_csv(runs[seg], usecols=["video_ms", "track_id", "x1", "y1", "x2", "y2", "level", "is_lead"])
+            need = ["video_ms", "track_id", "x1", "y1", "x2", "y2", "level", "is_lead"]
+            tracks = pd.read_csv(runs[seg], usecols=lambda c: c in need or c == "ttc_s")
+            missing = [c for c in need if c not in tracks.columns]
+            if missing:
+                raise ValueError(f"{runs[seg]} lacks columns {missing}")
             for c in tracks.columns:
                 tracks[c] = pd.to_numeric(tracks[c], errors="coerce")
             tracks = tracks.dropna(subset=["video_ms", "track_id"])
-        video = a.video_root / f"LaneTeach_{seg}.mp4"
+        video = video_root / f"LaneTeach_{seg}.mp4"
         for i, lr in lab.iterrows():
             base = {"onset_id": f"{seg}_{int(i)}", "segment": seg, "t_s": lr["t_s"], "label": lr["label"],
                     "threat_developed": lr["threat_developed"], "group": group_of(lr["label"], lr["threat_developed"]),
@@ -194,12 +186,12 @@ def main(argv=None) -> int:
                     "box_case": None, "ms_per_pair": None}
             if not onsets or tracks is None:
                 base["box_case"] = "no_onset"
-                out_rows.append(base)
+                yield base, None
                 continue
             j = int(np.argmin(np.abs(np.asarray(onsets) - lr["t_s"])))
             if abs(onsets[j] - lr["t_s"]) > ONSET_MATCH_S:
                 base["box_case"] = "no_onset"
-                out_rows.append(base)
+                yield base, None
                 continue
             t_on = onsets[j]
             at = tracks[(tracks["video_ms"] == round(t_on * 1000.0)) & (tracks["is_lead"] == 1)]
@@ -207,9 +199,10 @@ def main(argv=None) -> int:
                 at = tracks[(np.abs(tracks["video_ms"] - t_on * 1000.0) < 0.5) & (tracks["is_lead"] == 1)]
             if at.empty:
                 base["box_case"] = "no_onset"
-                out_rows.append(base)
+                yield base, None
                 continue
-            tid = at.sort_values("level", ascending=False, kind="stable").iloc[0]["track_id"]
+            onset_row = at.sort_values("level", ascending=False, kind="stable").iloc[0]
+            tid = onset_row["track_id"]
             tr = tracks[(tracks["track_id"] == tid) & (tracks["video_ms"] >= (t_on - WINDOW_S) * 1000.0 - 1e-6)
                         & (tracks["video_ms"] <= t_on * 1000.0 + 1e-6)]
             tr = tr.sort_values("video_ms", kind="stable").drop_duplicates("video_ms")
@@ -219,9 +212,10 @@ def main(argv=None) -> int:
             if len(rows) >= 1:
                 v, case = v_lat_box(rows, calib)
                 base["v_lat_box"], base["box_case"] = v, case
+            dus: list = []
             if len(rows) >= 2:
                 frames = read_frames(video, [float(m) for m in rows["ms"]])
-                dus, inl, times = [], [], []
+                inl, times = [], []
                 for k in range(len(rows) - 1):
                     g0, g1 = frames.get(float(rows["ms"][k])), frames.get(float(rows["ms"][k + 1]))
                     if g0 is None or g1 is None:
@@ -237,7 +231,43 @@ def main(argv=None) -> int:
                 base["n_pairs_used"] = sum(d is not None for d in dus)
                 base["median_inliers"] = float(np.median(inl)) if inl else None
                 base["ms_per_pair"] = float(np.mean(times)) if times else None
-            out_rows.append(base)
+            yield base, {"rows": rows, "dus": dus, "onset": onset_row, "t_on": t_on, "calib": calib}
+
+
+def load_inputs(labels_path: Path, s0: Path, calib_json: Path) -> tuple[pd.DataFrame, dict, dict, dict]:
+    """(labels, point, runs {segment: tracks.csv}, calib_all) as the klt_lateral / miss_distance_eval CLIs read them."""
+    calib_all = json.loads(calib_json.read_text(encoding="utf-8"))["segments"]
+    labels = le.load_labels([labels_path])
+    point = le.load_point(s0)
+    runs = {}
+    for run in sorted(p for p in s0.iterdir() if (p / "tracks.csv").is_file()):
+        m = le.SEG_RE.search(run.name)
+        if m:
+            runs[m.group(0)] = run / "tracks.csv"
+    return labels, point, runs, calib_all
+
+
+def miss_block(x_now: float, v: float | None, ttc: float | None, hw: float, ttc_cap: float = 4.0) -> bool:
+    """amendment 63: True iff the predicted lateral trajectory X_c = x_now + v * min(ttc, ttc_cap) stays outside the corridor
+    [-hw, hw] on the same side as x_now. v / ttc None or not finite -> False."""
+    if v is None or ttc is None or not (math.isfinite(v) and math.isfinite(ttc) and math.isfinite(x_now)):
+        return False
+    xc = x_now + v * min(ttc, ttc_cap)
+    return bool((x_now > hw and xc > hw) or (x_now < -hw and xc < -hw))
+
+
+# ------------------------------------------------------------------ main
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
+    ap.add_argument("--labels", type=Path, required=True)
+    ap.add_argument("--s0", type=Path, required=True)
+    ap.add_argument("--video-root", type=Path, required=True)
+    ap.add_argument("--calib-json", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args(argv)
+
+    labels, point, runs, calib_all = load_inputs(a.labels, a.s0, a.calib_json)
+    out_rows = [base for base, _ in label_records(labels, point, runs, calib_all, a.video_root)]
 
     a.out.mkdir(parents=True, exist_ok=True)
     cols = ["onset_id", "segment", "t_s", "label", "threat_developed", "group", "n_rows", "n_pairs_used", "median_inliers",

@@ -2237,6 +2237,25 @@
   "stage2_test": "only if stage 1b PASS: S16 grid on the 11 test segments, loso_eval with label_F + label_a59 (S0 = amendment 59 S0 replay), gate as amendment 59 (LOSO score > 0, no held-out segment loses >= 2, median warning TTC of kept threats not lower by > 0.3 s); pessimistic first, new unlabelled onsets to the owner blind if the verdict depends on them",
   "candidate_B": "B is reported in stage 1 only; if B removes >= 5 more invalid than A at 0 dev loss, B gets its own amendment (needs phone LK code); else A is the line",
   "code": "Kiro: S16 in warn_rules_replay.py + tests, stage-1 script scripts/phone/miss_distance_eval.py; spec docs/specs/kiro_a63.md (local)",
-  "limits": "dev already used in amendments 45-62 (selection set); test segments seen in 58-61; final claim needs a fresh recording"
+  "limits": "dev already used in amendments 45-62 (selection set); test segments seen in 58-61; final claim needs a fresh recording",
+  "result_stage1": {
+   "date": "2026-11-25",
+   "code": "S16 in warn_rules_replay.py, miss_block + label_records refactor in klt_lateral.py (klt_rows.csv reproduced identically), scripts/phone/miss_distance_eval.py, tests/phone/test_miss_distance.py; tests/phone 711 passed, 3 skipped",
+   "files": "E:/week_runs/a63/stage1.json, stage1_rows.csv",
+   "A_box": {
+    "1.0": "50 inv / 21 threat / 5 no-threat",
+    "1.25": "48 inv / 21 threat / 5 no-threat",
+    "1.5": "47 inv / 19 threat / 5 no-threat",
+    "2.0": "43 inv / 13 threat / 4 no-threat"
+   },
+   "B_klt": {
+    "1.0": "49 inv / 21 threat / 5 no-threat",
+    "1.25": "47 inv / 21 threat / 5 no-threat",
+    "1.5": "47 inv / 19 threat / 5 no-threat",
+    "2.0": "43 inv / 13 threat / 4 no-threat"
+   },
+   "verdict": "stage 1 FAIL for A and B (every hw removes >= 13 of 36 valid threats); stage 1b / stage 2 not run, as registered",
+   "reading": "the trajectory test depends on X_now, and the static lateral position of valid threats is itself wide (median 0.33 m, IQR -0.94..1.76, 13/36 beyond 2 m; amendment 47 saw the same): all 13 threats lost at hw 2.0 are in the city segment 100056 (dense two-wheelers beside / squeezing in, or calibration bias there). The bearing-rate magnitude separates (amendment 62 AUC 0.83-0.85) but anchoring it to a metric corridor brings back the X error. Lateral geometry from a monocular phone box is not reliable enough for a zero-loss gate on this data."
+  }
  }
 }
