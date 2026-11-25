@@ -2158,6 +2158,17 @@
   "change": "one change only: v_lat_comp = v_lat_raw + s * mean_window(omega_i * Z_i), Z = lead range_m (v2m), window = the same 1 s / >= 3 rows as v_lat_raw (rows of the onset lead track in [t-1, t]); the sign s in {+1, -1} is chosen label-free per segment as the one giving the lower median |v_lat_comp| over ALL lead rows of that segment (1 s windows, every lead row with >= 3 rows), i.e. a stationary-world assumption, no labels used",
   "metrics": "per label group (invalid / valid-threat / valid-no-threat): n with a window, median and p75 of |v_lat_raw| and |v_lat_comp|, share with |v| < 0.5 m/s; same on all lead rows; AUC of |v_lat| (invalid vs valid-threat) raw vs comp; Spearman of v_lat_raw vs omega*Z over all lead rows",
   "decision": "E1b (a miss-distance gate on yaw-compensated motion, registered separately before any number) is pursued only if BOTH: (1) median |v_lat_comp| of valid-threat onsets <= 0.5 m/s AND at least 25 % below the raw median, (2) AUC(comp) >= AUC(raw) + 0.05. Otherwise E1 closes negative: report, no gate, the next lever is in-box feature tracking (KLT) which needs frames (separate amendment)",
-  "script": "E:/week_runs/a60_e1.py (output E:/week_runs/a60/e1.json, e1_rows.csv)"
+  "script": "E:/week_runs/a60_e1.py (output E:/week_runs/a60/e1.json, e1_rows.csv)",
+  "result_E1": {
+   "date": "2026-11-25",
+   "files": "E:/week_runs/a60/e1.json, e1_rows.csv (script E:/week_runs/a60_e1.py)",
+   "windows": "onsets with a >= 3-row 1 s window: invalid 28/62, valid-threat 29/36, valid-no-threat 6/9",
+   "median_abs_v_lat raw -> comp (m/s)": "invalid 1.585 -> 1.166, valid-threat 0.22 -> 0.225, valid-no-threat 0.772 -> 0.572",
+   "all_lead_rows": "n 37854, median |v_lat| raw 0.154 -> comp 0.219 (the label-free sign choice picked +1 in all 3 segments; both signs increase the median)",
+   "auc_invalid_vs_threat": "raw 0.789, comp 0.782",
+   "decision": "c1 False (valid-threat median already 0.22 m/s raw, compensation does not lower it 25 %%), c2 False (AUC -0.007) -> E1 NEGATIVE as registered",
+   "extra_descriptive_label_free": "OLS slope of raw v_lat on omega*Z over all lead rows: -0.414 / -0.326 / -0.613 (090054 / 094055 / 100056), variance explained 0.151 / 0.095 / 0.251: ego yaw is a real but minor part of the apparent lateral speed and the full omega*Z term over-compensates (range noise / timing); not used for any decision",
+   "reading": "the large apparent lateral speed is a property of the INVALID leads (median 1.6 m/s, real lateral motion of adjacent / turning / passing vehicles plus box noise), not of yaw: valid threats already sit at 0.22 m/s raw. The research hypothesis (yaw dominates v_lat noise) is rejected on A73 dev. The separating power of |v_lat| (AUC 0.79) exists but is limited by missing windows at track birth (34 of 62 invalid onsets have < 3 rows) and by the tails: next lever per registration = in-box feature tracking (KLT) / a gate that also covers track birth, each a separate amendment"
+  }
  }
 }
