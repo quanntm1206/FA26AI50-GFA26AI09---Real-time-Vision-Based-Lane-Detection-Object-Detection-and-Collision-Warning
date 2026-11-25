@@ -2301,11 +2301,20 @@ def run_fcw_capture(
                             world, carla, parked_bp, spawn, _extent_cache, parked_bp_id,
                         )
                         parked_ext_x_m = float(parked_ext[0])
-                        parked = _spawn_walker(world, carla, parked_bp, _ped_obs_parked_transform(
-                            map_, spawn, float(ep["ped_cross_at_m"]),
-                            float(ep["parked_center_lateral_m"]),
-                            float(ep["parked_front_gap_m"]), parked_ext_x_m,
-                        ))
+                        try:
+                            parked = _spawn_walker(world, carla, parked_bp, _ped_obs_parked_transform(
+                                map_, spawn, float(ep["ped_cross_at_m"]),
+                                float(ep["parked_center_lateral_m"]),
+                                float(ep["parked_front_gap_m"]), parked_ext_x_m,
+                            ))
+                        except RuntimeError as exc:
+                            # amendment 65: kerb obstacle at the planned parked pose -> episode invalid, not a crash of the run
+                            # (nothing else spawned yet in this branch)
+                            print(f"[skip] {ep_name}: parked car spawn failed: {exc}", flush=True)
+                            meta = {"name": ep_name, "scenario": scenario, "n_frames": 0, "collision": False,
+                                    "valid": False, "invalid_reason": f"parked_spawn_failed: {exc}"}
+                            episode_meta.append(meta)
+                            continue
                         actors.append(parked)
                         extra_actors.append(parked)
                     walker = _spawn_walker(world, carla, lead_bp, ped_tf)
