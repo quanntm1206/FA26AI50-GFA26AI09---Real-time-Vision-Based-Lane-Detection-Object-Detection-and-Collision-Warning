@@ -80,7 +80,7 @@ def _gt_ttc_s(row: dict) -> float | None:
 
 
 def _in_ncap_window(rows: list[dict], scenario: str, warmup_s: float) -> list[dict]:
-    if scenario == "PED":
+    if _fcw._is_ped_scenario(scenario):
         t0 = float(warmup_s) + 1.0
         out = []
         for row in rows:
@@ -172,7 +172,12 @@ def evaluate_episode(
                 break
 
     # 3) lead lateral offset error
-    if scenario not in ("PED", "CUTIN_CLOSE") and plan_ep is not None and plan_ep.get("overlap") is not None:
+    if (
+        not _fcw._is_ped_scenario(scenario)
+        and scenario not in ("CUTIN_CLOSE", "MOTO_CUTIN", "REVEAL")
+        and plan_ep is not None
+        and plan_ep.get("overlap") is not None
+    ):
         expected = overlap_lateral_offset_m(float(plan_ep["overlap"]), ego_width)
         for row in window:
             meas = row.get("lead_lateral_offset_m")
@@ -202,7 +207,7 @@ def evaluate_episode(
                 reasons.append("ccrb_lead_decel_error")
 
     # 5/6) PED placement + sensor contact
-    if scenario == "PED":
+    if _fcw._is_ped_scenario(scenario):
         start_cmd = meta.get("ped_start_lateral_m")
         if start_cmd is None and plan_ep is not None:
             start_cmd = plan_ep.get("ped_start_lateral_m")

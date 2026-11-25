@@ -74,6 +74,11 @@ def _fmt_num(v: float) -> str:
     return str(int(v)) if float(v) == int(v) else str(v)
 
 
+def _as_list(v) -> list:
+    """Scalar -> [scalar]; list/tuple -> list (plan keys that may be a number or a list)."""
+    return list(v) if isinstance(v, (list, tuple)) else [v]
+
+
 def ped_trigger_dist_m(
     ego_kmh: float,
     ped_speed_kmh: float,
@@ -219,9 +224,177 @@ def ped_v2_ego_preroll_m(
     return v_ego * (target_trigger - float(t_trigger_s))
 
 
+def hazard_cam_xyz(ego_inv_matrix, hazard_xyz, mount_xyz, pitch_deg: float) -> list[float]:
+    """amendment 65 GT: hazard point in the camera frame [x_fwd, y_left, z_up] (m).
+
+    ego_inv_matrix = ego Transform.get_inverse_matrix() (4x4, world -> ego, CARLA x fwd / y right / z up);
+    camera mounted at mount_xyz in the ego frame, pitched by pitch_deg (negative = down).
+    """
+    m = ego_inv_matrix
+    wx, wy, wz = (float(v) for v in hazard_xyz)
+    ex = m[0][0] * wx + m[0][1] * wy + m[0][2] * wz + m[0][3]
+    ey = m[1][0] * wx + m[1][1] * wy + m[1][2] * wz + m[1][3]
+    ez = m[2][0] * wx + m[2][1] * wy + m[2][2] * wz + m[2][3]
+    x, y_left, z = ex - float(mount_xyz[0]), -(ey - float(mount_xyz[1])), ez - float(mount_xyz[2])
+    th = math.radians(-float(pitch_deg))  # camera tilt down
+    return [x * math.cos(th) - z * math.sin(th), y_left, x * math.sin(th) + z * math.cos(th)]
+
+
 def ped_in_path(ped_lateral_m: float, ego_width_m: float, margin_m: float = 0.3) -> bool:
     """True when |lateral from ego centre| <= ego_width/2 + margin."""
     return abs(float(ped_lateral_m)) <= 0.5 * float(ego_width_m) + float(margin_m)
+
+
+def _is_ped_scenario(name: str) -> bool:
+    """True for walker-hazard scenarios: PED and PED_OBS (amendment 65)."""
+    return str(name) in ("PED", "PED_OBS")
+
+
+def lane_change_fraction(t_since_start_s: float, duration_s: float = 2.0) -> float:
+    """Smooth (half-cosine) lateral progress 0 -> 1 over ``duration_s``; 0 before, 1 after."""
+    d = float(duration_s)
+    t = float(t_since_start_s)
+    if d <= 0.0:
+        return 1.0 if t >= 0.0 else 0.0
+    tau = t / d
+    if tau <= 0.0:
+        return 0.0
+    if tau >= 1.0:
+        return 1.0
+    return 0.5 * (1.0 - math.cos(math.pi * tau))
+
+
+def lane_change_clear_time_s(fraction: float, duration_s: float = 2.0) -> float:
+    """Inverse of ``lane_change_fraction``: time after lane-change start at ``fraction`` progress."""
+    f = float(fraction)
+    if not (0.0 < f < 1.0):
+        raise ValueError(f"fraction must be in (0, 1), got {f}")
+    return float(duration_s) * math.acos(1.0 - 2.0 * f) / math.pi
+
+
+def reveal_geometry(
+    v_ego_mps: float,
+    lead_gap_m: float,
+    reveal_ttc_s: float,
+    lc_duration_s: float = 2.0,
+    *,
+    lc_start_s: float | None = None,
+    warmup_s: float = 2.0,
+    ego_width_m: float = 2.1,
+    lead_width_m: float = 2.0,
+    lane_width_m: float = 3.5,
+    margin_m: float = 0.3,
+    lead_length_m: float = 5.0,
+) -> dict:
+    """REVEAL (cut-out) kinematics, constant ego speed (amendment 65).
+
+    The lead (``lead_gap_m`` bumper gap ahead, same speed) starts its half-cosine lane
+    change at ``lc_start_s`` (default warm-up + 2.0 s, one second after the NCAP window
+    opens). It has cleared the ego path when its lateral clearance
+    ``lateral - lead_width/2 > ego_width/2 + margin`` (``t_reveal_planned_s``). At that
+    moment the ego front bumper must be ``reveal_ttc_s * v_ego`` from the stationary car,
+    so the stationary car's rear bumper stands ``stationary_gap_m = v * (t_reveal + ttc)``
+    ahead of the ego front bumper at t = 0.
+    """
+    v = float(v_ego_mps)
+    ttc = float(reveal_ttc_s)
+    dur = float(lc_duration_s)
+    if v <= 0.0:
+        raise ValueError("v_ego_mps must be > 0")
+    if ttc <= 0.0:
+        raise ValueError("reveal_ttc_s must be > 0")
+    if dur <= 0.0:
+        raise ValueError("lc_duration_s must be > 0")
+    need_lat = 0.5 * float(ego_width_m) + float(margin_m) + 0.5 * float(lead_width_m)
+    frac = need_lat / float(lane_width_m)
+    if not (0.0 < frac < 1.0):
+        raise ValueError(
+            f"lane width {lane_width_m} m too small for clearance {need_lat:.2f} m"
+        )
+    t_in_lc = lane_change_clear_time_s(frac, dur)
+    start = float(lc_start_s) if lc_start_s is not None else float(warmup_s) + 2.0
+    t_reveal = start + t_in_lc
+    stationary_gap = v * (t_reveal + ttc)
+    if stationary_gap <= float(lead_gap_m) + float(lead_length_m):
+        raise ValueError("stationary car would stand inside / before the cut-out lead")
+    return {
+        "lc_start_s": float(start),
+        "lc_duration_s": dur,
+        "clear_fraction": float(frac),
+        "t_clear_in_lc_s": float(t_in_lc),
+        "t_reveal_planned_s": float(t_reveal),
+        "t_collision_planned_s": float(t_reveal + ttc),
+        "reveal_dist_m": float(v * ttc),
+        "stationary_gap_m": float(stationary_gap),
+        "lead_gap_m": float(lead_gap_m),
+    }
+
+
+def ped_obs_start_pose(
+    ped_cross_at_m: float,
+    *,
+    parked_ext_x_m: float = 2.2,
+    parked_half_width_m: float = 0.9,
+    front_gap_m: float = 0.5,
+    lane_width_m: float = 3.5,
+    ego_width_m: float = 2.1,
+    margin_m: float = 0.3,
+    near_side_right: bool = True,
+) -> dict:
+    """PED_OBS (CPNC-like) layout in the lane frame (x along lane from ego origin, + lateral = right).
+
+    The parked car's inner edge sits on the lane edge (outside the ego path); its front
+    bumper is ``front_gap_m`` before the crossing point. The walker starts on the crossing
+    line, ``front_gap_m`` ahead of the front bumper, at the parked car's centre lateral:
+    inside its lateral silhouette, so the car hides it from the approaching ego.
+    """
+    sign = 1.0 if near_side_right else -1.0
+    inner_edge = sign * 0.5 * float(lane_width_m)
+    centre_lat = inner_edge + sign * float(parked_half_width_m)
+    front_x = float(ped_cross_at_m) - float(front_gap_m)
+    centre_x = front_x - float(parked_ext_x_m)
+    ped_x = float(ped_cross_at_m)
+    ped_lat = centre_lat
+    hidden = bool(
+        ped_x > front_x and abs(ped_lat - centre_lat) <= float(parked_half_width_m) + 1e-9
+    )
+    outside_path = bool(abs(inner_edge) >= 0.5 * float(ego_width_m) + float(margin_m) - 1e-9)
+    return {
+        "ped_x_m": ped_x,
+        "ped_start_lateral_m": float(ped_lat),
+        "parked_front_x_m": front_x,
+        "parked_center_x_m": centre_x,
+        "parked_center_lateral_m": float(centre_lat),
+        "parked_inner_edge_lateral_m": float(inner_edge),
+        "walker_hidden": hidden,
+        "parked_outside_ego_path": outside_path,
+    }
+
+
+def cutin_trigger_met(gap_m: float, cut_gap_m: float, other_kmh_delta: float) -> bool:
+    """Cut-in trigger: slower other vehicle (delta < 0) closes to cut_gap; faster one opens to it."""
+    if float(other_kmh_delta) < 0.0:
+        return float(gap_m) <= float(cut_gap_m)
+    return float(gap_m) >= float(cut_gap_m)
+
+
+def cutin_preroll_m(
+    initial_gap_m: float,
+    cut_gap_m: float,
+    other_kmh_delta: float,
+    t_trigger_min_s: float,
+) -> float:
+    """Extra distance to start a slower cut-in vehicle ahead so the trigger is >= t_trigger_min_s.
+
+    Constant speeds: trigger time = (initial_gap - cut_gap) / closing. When that is
+    shorter (or the gap is already <= cut_gap) the vehicle starts further ahead.
+    """
+    delta = float(other_kmh_delta)
+    if delta >= 0.0:
+        return 0.0
+    closing_mps = -delta / 3.6
+    needed_gap = float(cut_gap_m) + closing_mps * float(t_trigger_min_s)
+    return max(0.0, needed_gap - float(initial_gap_m))
 
 
 def oriented_bbox_overlap_xy(
@@ -462,7 +635,9 @@ def _append_vehicle_hazard_episodes_v2(
 ) -> int:
     """v2 expansion: speeds x overlaps x (gaps x lead_decel) x leads x weathers."""
     ego_speeds = list(cfg["ego_kmh"])
-    lead_kmh = float(cfg["lead_kmh"])
+    # amendment 65: lead_kmh_follow_ego -> the lead cruises at each episode's ego speed.
+    follow_ego = bool(cfg.get("lead_kmh_follow_ego", False))
+    lead_kmh = None if follow_ego else float(cfg["lead_kmh"])
     cruise_s = cfg.get("cruise_s")
     overlaps = [float(x) for x in cfg.get("overlaps", [1.0])]
     is_brake_variant = "follow_gap_m" in cfg
@@ -488,7 +663,7 @@ def _append_vehicle_hazard_episodes_v2(
                                     "scenario": scenario_name,
                                     "weather": weather,
                                     "ego_kmh": float(ego_kmh),
-                                    "lead_kmh": lead_kmh,
+                                    "lead_kmh": float(ego_kmh) if follow_ego else lead_kmh,
                                     "lead_blueprint": bp_id,
                                     "follow_gap_m": float(gap),
                                     "lead_decel_mps2": float(decel),
@@ -514,7 +689,7 @@ def _append_vehicle_hazard_episodes_v2(
                             "scenario": scenario_name,
                             "weather": weather,
                             "ego_kmh": float(ego_kmh),
-                            "lead_kmh": lead_kmh,
+                            "lead_kmh": float(ego_kmh) if follow_ego else lead_kmh,
                             "lead_blueprint": bp_id,
                             "initial_gap_m": initial_gap,
                             "lead_brake": None,
@@ -540,15 +715,31 @@ def _build_fcw_plan_v2(protocol: dict) -> list[dict]:
     for scenario_name, cfg in scenarios.items():
         weathers = _scenario_weathers(protocol, cfg["weathers"])
 
-        if scenario_name == "PED":
+        if _is_ped_scenario(scenario_name):
+            is_obs = scenario_name == "PED_OBS"
             walkers = [str(x) for x in protocol["walker_blueprints"]]
             ego_speeds = list(cfg["ego_kmh"])
             ped_speed_kmh = float(cfg["ped_speed_kmh"])
             ped_cross_at_m = float(cfg["ped_cross_at_m"])
             impact_points = [float(x) for x in cfg.get("impact_points", [0.5])]
             width = float(cfg.get("ego_width_m", ego_width_m))
+            obs_pose = None
+            if is_obs:
+                parked_bp = str(cfg["parked_blueprint"])
+                parked_front_gap_m = float(cfg.get("parked_front_gap_m", 0.5))
+                parked_half_width_m = float(cfg.get("parked_half_width_m", 0.9))
+                obs_pose = ped_obs_start_pose(
+                    ped_cross_at_m,
+                    parked_half_width_m=parked_half_width_m,
+                    front_gap_m=parked_front_gap_m,
+                    lane_width_m=float(protocol.get("lane_width_m", 3.5)),
+                    ego_width_m=width,
+                    near_side_right=near_side_right,
+                )
             if "ped_start_lateral_m" in cfg:
                 start_lat = float(cfg["ped_start_lateral_m"])
+            elif obs_pose is not None:
+                start_lat = float(obs_pose["ped_start_lateral_m"])
             else:
                 start_lat = ped_v2_lateral_start_m(width, ped_clearance_m, near_side_right)
             for ego_kmh in ego_speeds:
@@ -572,12 +763,12 @@ def _build_fcw_plan_v2(protocol: dict) -> list[dict]:
                         for weather in weathers:
                             short = _blueprint_short(bp_id)
                             ep_name = (
-                                f"ep{idx:03d}_PED_{weather['name']}_"
+                                f"ep{idx:03d}_{scenario_name}_{weather['name']}_"
                                 f"{int(ego_kmh)}kmh_{short}_ip{ip_pct}"
                             )
-                            episodes.append({
+                            ep_dict = {
                                 "episode": ep_name,
-                                "scenario": "PED",
+                                "scenario": scenario_name,
                                 "weather": weather,
                                 "ego_kmh": float(ego_kmh),
                                 "lead_kmh": 0.0,
@@ -595,40 +786,114 @@ def _build_fcw_plan_v2(protocol: dict) -> list[dict]:
                                 "ped_near_side_right": near_side_right,
                                 "lead_brake": None,
                                 "cruise_s": None,
-                            })
+                            }
+                            if obs_pose is not None:
+                                ep_dict.update({
+                                    "parked_blueprint": parked_bp,
+                                    "parked_front_gap_m": parked_front_gap_m,
+                                    "parked_half_width_assumed_m": parked_half_width_m,
+                                    "parked_center_lateral_m": float(start_lat),
+                                    "parked_inner_edge_lateral_m": float(
+                                        obs_pose["parked_inner_edge_lateral_m"]
+                                    ),
+                                })
+                            episodes.append(ep_dict)
                             idx += 1
             continue
 
-        if scenario_name == "CUTIN_CLOSE":
-            leads = [str(x) for x in protocol["lead_blueprints"]]
+        if scenario_name in ("CUTIN_CLOSE", "MOTO_CUTIN"):
+            if scenario_name == "MOTO_CUTIN":
+                leads = [str(x) for x in protocol["moto_blueprints"]]
+            else:
+                leads = [str(x) for x in protocol["lead_blueprints"]]
             ego_speeds = list(cfg["ego_kmh"])
-            other_kmh_delta = float(cfg["other_kmh_delta"])
+            # amendment 65: other_kmh_delta / cut_gap_m may be lists (cartesian product);
+            # list mode adds _d<delta> to the name, scalar configs keep the old names.
+            list_mode = isinstance(cfg["other_kmh_delta"], (list, tuple)) or isinstance(
+                cfg["cut_gap_m"], (list, tuple)
+            )
+            deltas = [float(x) for x in _as_list(cfg["other_kmh_delta"])]
+            cut_gaps = [float(x) for x in _as_list(cfg["cut_gap_m"])]
             other_ahead_m = float(cfg["other_ahead_m"])
-            cut_gap_m = float(cfg["cut_gap_m"])
             other_brake = float(cfg["other_brake"])
             for ego_kmh in ego_speeds:
-                for bp_id in leads:
-                    for weather in weathers:
-                        short = _blueprint_short(bp_id)
-                        ep_name = (
-                            f"ep{idx:03d}_CUTIN_CLOSE_{weather['name']}_"
-                            f"{int(ego_kmh)}kmh_{short}_c{_fmt_num(cut_gap_m)}"
-                        )
-                        episodes.append({
-                            "episode": ep_name,
-                            "scenario": "CUTIN_CLOSE",
-                            "weather": weather,
-                            "ego_kmh": float(ego_kmh),
-                            "lead_kmh": float(ego_kmh) + other_kmh_delta,
-                            "lead_blueprint": bp_id,
-                            "other_kmh_delta": other_kmh_delta,
-                            "other_ahead_m": other_ahead_m,
-                            "cut_gap_m": cut_gap_m,
-                            "other_brake": other_brake,
-                            "lead_brake": None,
-                            "cruise_s": None,
-                        })
-                        idx += 1
+                for other_kmh_delta in deltas:
+                    for cut_gap_m in cut_gaps:
+                        for bp_id in leads:
+                            for weather in weathers:
+                                short = _blueprint_short(bp_id)
+                                suffix = f"_c{_fmt_num(cut_gap_m)}"
+                                if list_mode:
+                                    suffix += f"_d{_fmt_num(other_kmh_delta)}"
+                                ep_name = (
+                                    f"ep{idx:03d}_{scenario_name}_{weather['name']}_"
+                                    f"{int(ego_kmh)}kmh_{short}{suffix}"
+                                )
+                                episodes.append({
+                                    "episode": ep_name,
+                                    "scenario": scenario_name,
+                                    "weather": weather,
+                                    "ego_kmh": float(ego_kmh),
+                                    "lead_kmh": float(ego_kmh) + other_kmh_delta,
+                                    "lead_blueprint": bp_id,
+                                    "other_kmh_delta": other_kmh_delta,
+                                    "other_ahead_m": other_ahead_m,
+                                    "cut_gap_m": cut_gap_m,
+                                    "other_brake": other_brake,
+                                    "lead_brake": None,
+                                    "cruise_s": None,
+                                })
+                                idx += 1
+            continue
+
+        if scenario_name == "REVEAL":
+            # cut-out: lead at ego speed lead_gap_m ahead leaves the ego lane and uncovers a
+            # stationary car; hazard blueprint = the stationary car (GT rows refer to it).
+            stationary_bps = [
+                str(x) for x in (cfg.get("stationary_blueprints") or protocol["lead_blueprints"])
+            ]
+            cutout_bp = str(cfg.get("cutout_blueprint") or protocol["lead_blueprints"][0])
+            lead_gap_m = float(cfg.get("lead_gap_m", 15.0))
+            lc_duration_s = float(cfg.get("lc_duration_s", 2.0))
+            lc_start_s = float(cfg["lc_start_s"]) if "lc_start_s" in cfg else warmup_s + 2.0
+            for ego_kmh in list(cfg["ego_kmh"]):
+                for reveal_ttc_s in [float(x) for x in _as_list(cfg["reveal_ttc_s"])]:
+                    geo = reveal_geometry(
+                        float(ego_kmh) / 3.6, lead_gap_m, reveal_ttc_s, lc_duration_s,
+                        lc_start_s=lc_start_s,
+                        ego_width_m=ego_width_m,
+                        lead_width_m=float(cfg.get("lead_width_m", 2.0)),
+                        lane_width_m=float(protocol.get("lane_width_m", 3.5)),
+                    )
+                    for bp_id in stationary_bps:
+                        for weather in weathers:
+                            short = _blueprint_short(bp_id)
+                            ep_name = (
+                                f"ep{idx:03d}_REVEAL_{weather['name']}_"
+                                f"{int(ego_kmh)}kmh_{short}_r{_fmt_num(reveal_ttc_s)}"
+                            )
+                            episodes.append({
+                                "episode": ep_name,
+                                "scenario": "REVEAL",
+                                "weather": weather,
+                                "ego_kmh": float(ego_kmh),
+                                # speed of the cut-out lead (= ego); the hazard is stationary
+                                "lead_kmh": float(ego_kmh),
+                                "lead_blueprint": bp_id,
+                                "cutout_blueprint": cutout_bp,
+                                "lead_gap_m": lead_gap_m,
+                                "reveal_ttc_s": float(reveal_ttc_s),
+                                "lc_start_s": geo["lc_start_s"],
+                                "lc_duration_s": geo["lc_duration_s"],
+                                "t_reveal_planned_s": geo["t_reveal_planned_s"],
+                                "t_collision_planned_s": geo["t_collision_planned_s"],
+                                "reveal_dist_m": geo["reveal_dist_m"],
+                                "stationary_gap_m": geo["stationary_gap_m"],
+                                "ego_width_m": ego_width_m,
+                                "lead_brake": None,
+                                "cruise_s": None,
+                            })
+                            idx += 1
             continue
 
         if _is_moto_scenario(scenario_name):
@@ -918,7 +1183,7 @@ def _ped_plan_straight_need_m(plan: list[dict], margin_m: float = 5.0) -> float:
     crosses = [
         float(ep.get("ped_cross_at_m") or 0.0)
         for ep in plan
-        if ep.get("scenario") == "PED"
+        if _is_ped_scenario(ep.get("scenario"))
     ]
     if not crosses:
         return 0.0
@@ -1057,6 +1322,69 @@ def _ped_transform(map_, spawn, ped_cross_at_m: float, ped_start_lateral_m: floa
     left_yaw = math.degrees(math.atan2(-right.y, -right.x))
     tf.rotation.yaw = left_yaw
     return tf, cross_wp, right
+
+
+def _ped_obs_parked_transform(
+    map_,
+    spawn,
+    ped_cross_at_m: float,
+    parked_center_lateral_m: float,
+    front_gap_m: float,
+    parked_ext_x_m: float,
+):
+    """PED_OBS parked car: front bumper ``front_gap_m`` before the crossing point, kerb side.
+
+    Same lane walk + right-vector offset as ``_ped_transform`` (walker is placed on the
+    crossing line), heading = lane heading. z is raised; the spawn helper retries z.
+    """
+    wp0 = map_.get_waypoint(spawn.location, project_to_road=True)
+    along_m = float(ped_cross_at_m) - float(front_gap_m) - float(parked_ext_x_m)
+    park_wp = _walk_waypoint(wp0, along_m)
+    tf = park_wp.transform
+    right = tf.get_right_vector()
+    lat = float(parked_center_lateral_m)
+    tf.location.x += right.x * lat
+    tf.location.y += right.y * lat
+    tf.location.z += 0.5
+    return tf
+
+
+def _pick_spawn_with_adjacent_lane(map_, spawn, selected_spawns, episode_idx: int):
+    """Spawn with a same-direction adjacent lane: ``spawn`` itself, else the next selected one."""
+    cands = [spawn] + [
+        selected_spawns[(episode_idx + k) % len(selected_spawns)]
+        for k in range(len(selected_spawns))
+    ]
+    for cand in cands:
+        wp = map_.get_waypoint(cand.location, project_to_road=True)
+        try:
+            _adjacent_lane_wp(wp)
+        except RuntimeError:
+            continue
+        return cand
+    raise RuntimeError("no start pose has a same-direction adjacent lane")
+
+
+def _shift_to_bumper_gap(carla, world, ego, actor, target_gap_m: float, tol_m: float = 0.05) -> None:
+    """One-shot correction: move ``actor`` along ego forward so the bumper gap equals the target."""
+    cur = bumper_gap_m(
+        _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
+        _actor_xyz(actor), _actor_yaw(actor), _actor_extent(actor),
+    )
+    if cur is None or abs(float(cur) - float(target_gap_m)) <= float(tol_m):
+        return
+    err = float(cur) - float(target_gap_m)
+    fwd = ego.get_transform().get_forward_vector()
+    loc = actor.get_location()
+    actor.set_transform(carla.Transform(
+        carla.Location(
+            x=loc.x - float(fwd.x) * err,
+            y=loc.y - float(fwd.y) * err,
+            z=loc.z,
+        ),
+        actor.get_transform().rotation,
+    ))
+    world.tick()
 
 
 def _spawn_walker(world, carla, bp, ped_tf):
@@ -1829,8 +2157,23 @@ def run_fcw_capture(
             lead_bp_id = ep["lead_blueprint"]
             scenario = ep["scenario"]
             ep_name = ep["episode"]
-            is_ped = scenario == "PED"
-            is_cutin = scenario == "CUTIN_CLOSE"
+            is_ped = _is_ped_scenario(scenario)
+            is_ped_obs = scenario == "PED_OBS"
+            is_reveal = scenario == "REVEAL"
+            # CUTIN family. Legacy path (TM autopilot, CUTIN_CLOSE with a faster other vehicle)
+            # is unchanged; slower-other CUTIN_CLOSE and MOTO_CUTIN run through the controlled
+            # v2 machinery (warm-up, CV hold, lane-offset profile) so the trigger is deterministic.
+            is_cutin_family = scenario in ("CUTIN_CLOSE", "MOTO_CUTIN")
+            is_cutin_v2 = bool(
+                is_cutin_family and is_v2
+                and (scenario == "MOTO_CUTIN" or float(ep["other_kmh_delta"]) < 0.0)
+            )
+            is_cutin = bool(is_cutin_family and not is_cutin_v2)
+            # new-family rows/meta carry the in-path hazard id (also on request via the protocol)
+            log_inpath = bool(
+                protocol.get("log_inpath_actor")
+                or is_reveal or is_ped_obs or scenario == "MOTO_CUTIN"
+            )
             ego_preroll_m = float(ep.get("ego_preroll_m") or 0.0) if is_ped else 0.0
             # Proving-ground (start_segments): shift ego back so the ped stays at the
             # planned world cross. Probe-spawn maps (PED smoke Town01/02/05): keep the
@@ -1850,6 +2193,7 @@ def run_fcw_capture(
             )
             is_stationary_lead = (
                 not is_ped and not is_cutin and not is_ccrb and lead_kmh == 0.0
+                and not is_reveal and not is_cutin_v2
             )
             sched = sched_all.get(ep_name)
             overlap = float(ep["overlap"]) if ep.get("overlap") is not None else 1.0
@@ -1907,6 +2251,17 @@ def run_fcw_capture(
             lead = None
             walker = None
             lat_off = 0.0
+            stat = None  # REVEAL: stationary hazard car (``lead`` is the cut-out lead)
+            parked = None  # PED_OBS: parked car hiding the walker
+            extra_actors: list = []
+            cutin_adj_lat_m = 0.0
+            other_preroll_m = 0.0
+            reveal_side_lat_m = 0.0
+            parked_ext_x_m = None
+
+            if is_reveal or is_cutin_v2:
+                # needs a same-direction adjacent lane; choose before any actor is spawned
+                spawn = _pick_spawn_with_adjacent_lane(map_, spawn, selected_spawns, episode_idx)
 
             if is_ped:
                 ped_tf, cross_wp, ped_right = _ped_transform(
@@ -1914,14 +2269,45 @@ def run_fcw_capture(
                     float(ep["ped_cross_at_m"]),
                     float(ep["ped_start_lateral_m"]),
                 )
+                if is_ped_obs:
+                    parked_bp_id = str(ep["parked_blueprint"])
+                    if parked_bp_id not in lead_bp_cache:
+                        lead_bp_cache[parked_bp_id] = _require_blueprint(bp_lib, parked_bp_id)
+                    parked_bp = lead_bp_cache[parked_bp_id]
                 if large_map:
                     # hero + stream warm-up before target/walker and sensors
                     ego = world.spawn_actor(ego_bp, spawn)
                     actors.append(ego)
                     _stream_warmup_ego(world, ego, spawn, lm_warmup)
+                    if is_ped_obs:
+                        parked_ext = _probe_blueprint_extent(
+                            world, carla, parked_bp, spawn, _extent_cache, parked_bp_id,
+                            large_map=True,
+                        )
+                        parked_ext_x_m = float(parked_ext[0])
+                        # same z-retry spawn helper as the walker (generic for any blueprint)
+                        parked = _spawn_walker(world, carla, parked_bp, _ped_obs_parked_transform(
+                            map_, spawn, float(ep["ped_cross_at_m"]),
+                            float(ep["parked_center_lateral_m"]),
+                            float(ep["parked_front_gap_m"]), parked_ext_x_m,
+                        ))
+                        actors.append(parked)
+                        extra_actors.append(parked)
                     walker = _spawn_walker(world, carla, lead_bp, ped_tf)
                     actors.append(walker)
                 else:
+                    if is_ped_obs:
+                        parked_ext = _probe_blueprint_extent(
+                            world, carla, parked_bp, spawn, _extent_cache, parked_bp_id,
+                        )
+                        parked_ext_x_m = float(parked_ext[0])
+                        parked = _spawn_walker(world, carla, parked_bp, _ped_obs_parked_transform(
+                            map_, spawn, float(ep["ped_cross_at_m"]),
+                            float(ep["parked_center_lateral_m"]),
+                            float(ep["parked_front_gap_m"]), parked_ext_x_m,
+                        ))
+                        actors.append(parked)
+                        extra_actors.append(parked)
                     walker = _spawn_walker(world, carla, lead_bp, ped_tf)
                     ego = world.spawn_actor(ego_bp, spawn)
                     actors.extend([walker, ego])
@@ -1977,20 +2363,79 @@ def run_fcw_capture(
                 lead_ext_x = float(lead_ext[0])
                 width_for_overlap = float(ep.get("ego_width_m", ego_width_meas))
                 lat_off = overlap_lateral_offset_m(overlap, width_for_overlap)
-                bumper = float(ep["follow_gap_m"] if is_ccrb else ep["initial_gap_m"])
-                lead_tf = _lead_transform_gap_overlap(
-                    map_, spawn, bumper, lat_off, ego_ext_x, lead_ext_x,
-                )
-                if large_map:
-                    lead = world.spawn_actor(lead_bp, lead_tf)
-                    actors.append(lead)
+                if is_reveal:
+                    # ``lead_bp`` / ``lead_ext`` = stationary hazard; the cut-out lead has its own bp.
+                    cut_bp_id = str(ep["cutout_blueprint"])
+                    if cut_bp_id not in lead_bp_cache:
+                        lead_bp_cache[cut_bp_id] = _require_blueprint(bp_lib, cut_bp_id)
+                    cut_bp = lead_bp_cache[cut_bp_id]
+                    cut_ext = _probe_blueprint_extent(
+                        world, carla, cut_bp, spawn, _extent_cache, cut_bp_id,
+                        large_map=large_map,
+                    )
+                    wp_e = map_.get_waypoint(spawn.location, project_to_road=True)
+                    adj_wp, other_on_left = _adjacent_lane_wp(wp_e)
+                    adj_loc = adj_wp.transform.location
+                    reveal_side_lat_m = _signed_lateral_from_lane(
+                        map_, (adj_loc.x, adj_loc.y, adj_loc.z), wp_e,
+                    )
+                    lead_tf = _lead_transform_gap_overlap(
+                        map_, spawn, float(ep["lead_gap_m"]), 0.0, ego_ext_x, float(cut_ext[0]),
+                    )
+                    stat_tf = _lead_transform_gap_overlap(
+                        map_, spawn, float(ep["stationary_gap_m"]), 0.0, ego_ext_x, lead_ext_x,
+                    )
+                    if large_map:
+                        lead = world.spawn_actor(cut_bp, lead_tf)
+                        stat = world.spawn_actor(lead_bp, stat_tf)
+                        actors.extend([lead, stat])
+                    else:
+                        lead = world.spawn_actor(cut_bp, lead_tf)
+                        stat = world.spawn_actor(lead_bp, stat_tf)
+                        ego = world.spawn_actor(ego_bp, spawn)
+                        actors.extend([lead, stat, ego])
+                    if cut_bp_id not in vehicle_bbox:
+                        vehicle_bbox[cut_bp_id] = _bbox_entry(lead)
+                    if lead_bp_id not in vehicle_bbox:
+                        vehicle_bbox[lead_bp_id] = _bbox_entry(stat)
+                    extra_actors.append(lead)
+                    hazard = stat
+                elif is_cutin_v2:
+                    # slower (or MOTO) other vehicle, adjacent lane, ``other_ahead_m`` ahead (centre
+                    # to centre, as the legacy cut-in) plus a pre-roll so the trigger comes late.
+                    g0 = float(ep["other_ahead_m"]) - ego_ext_x - lead_ext_x
+                    other_preroll_m = cutin_preroll_m(
+                        g0, float(ep["cut_gap_m"]), float(ep["other_kmh_delta"]),
+                        float(protocol.get("warmup_s", 2.0)) + 1.0 + 0.1,
+                    )
+                    other_tf, other_on_left = _adjacent_transform(
+                        map_, spawn, float(ep["other_ahead_m"]) + other_preroll_m,
+                    )
+                    if large_map:
+                        lead = world.spawn_actor(lead_bp, other_tf)
+                        actors.append(lead)
+                    else:
+                        lead = world.spawn_actor(lead_bp, other_tf)
+                        ego = world.spawn_actor(ego_bp, spawn)
+                        actors.extend([lead, ego])
+                    if lead_bp_id not in vehicle_bbox:
+                        vehicle_bbox[lead_bp_id] = _bbox_entry(lead)
+                    hazard = lead
                 else:
-                    lead = world.spawn_actor(lead_bp, lead_tf)
-                    ego = world.spawn_actor(ego_bp, spawn)
-                    actors.extend([lead, ego])
-                if lead_bp_id not in vehicle_bbox:
-                    vehicle_bbox[lead_bp_id] = _bbox_entry(lead)
-                hazard = lead
+                    bumper = float(ep["follow_gap_m"] if is_ccrb else ep["initial_gap_m"])
+                    lead_tf = _lead_transform_gap_overlap(
+                        map_, spawn, bumper, lat_off, ego_ext_x, lead_ext_x,
+                    )
+                    if large_map:
+                        lead = world.spawn_actor(lead_bp, lead_tf)
+                        actors.append(lead)
+                    else:
+                        lead = world.spawn_actor(lead_bp, lead_tf)
+                        ego = world.spawn_actor(ego_bp, spawn)
+                        actors.extend([lead, ego])
+                    if lead_bp_id not in vehicle_bbox:
+                        vehicle_bbox[lead_bp_id] = _bbox_entry(lead)
+                    hazard = lead
                 ego_width_ep = width_for_overlap
             else:
                 if is_ccrb:
@@ -2032,6 +2477,9 @@ def run_fcw_capture(
                     lead.apply_control(carla.VehicleControl(hand_brake=True))
                 else:
                     lead.set_autopilot(False)
+                if stat is not None:
+                    stat.set_autopilot(False)
+                    stat.apply_control(carla.VehicleControl(hand_brake=True))
                 ego.set_autopilot(False)
             else:
                 if is_ped:
@@ -2081,6 +2529,13 @@ def run_fcw_capture(
             ego_route: list = []
             lead_route: list = []
             lead_width_ep = 2.0 * float(_actor_extent(lead)[1]) if lead is not None else ego_width_ep
+            # GT hazard actor: the lead, except REVEAL where it is the stationary car
+            # (the cut-out ``lead`` is then logged separately as lead2_*).
+            gt_actor = stat if stat is not None else lead
+            lead2_width_ep = lead_width_ep
+            if stat is not None:
+                lead_width_ep = 2.0 * float(_actor_extent(stat)[1])
+            static_actors = [a for a in (stat, parked) if a is not None]
             planned_ped_tf = None
             ego_wb_m, ego_max_steer = 2.8, math.radians(70.0)
             lead_wb_m, lead_max_steer = 2.8, math.radians(70.0)
@@ -2090,10 +2545,14 @@ def run_fcw_capture(
                     lead_wb_m, lead_max_steer = _vehicle_wheelbase_max_steer(lead)
 
             # --- v2 settle (not recorded; before t=0 / before sensors): hand_brake + |vz|<0.05 ---
+            stationary_x_meas_m = None
+            parked_lateral_meas_m = None
+            parked_front_to_walker_m = None
             if is_v2 and not is_cutin:
                 settle_actors = [ego]
                 if lead is not None:
                     settle_actors.append(lead)
+                settle_actors.extend(static_actors)
                 for a in settle_actors:
                     a.apply_control(carla.VehicleControl(throttle=0.0, brake=0.0, hand_brake=True))
                 if is_ped and walker is not None:
@@ -2126,9 +2585,12 @@ def run_fcw_capture(
                     # Rebuild after snap so the route matches the corrected pose.
                     ego_route = _build_lane_route(map_, ego.get_location())
                 if lead is not None:
-                    # One-shot bumper-gap correction for CCRb headway only.
-                    if ep.get("follow_gap_m") is not None:
-                        tgt_gap = float(ep["follow_gap_m"])
+                    # One-shot bumper-gap correction for CCRb headway (and REVEAL lead gap).
+                    if ep.get("follow_gap_m") is not None or is_reveal:
+                        tgt_gap = float(
+                            ep["follow_gap_m"] if ep.get("follow_gap_m") is not None
+                            else ep["lead_gap_m"]
+                        )
                         cur = bumper_gap_m(
                             _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
                             _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
@@ -2146,11 +2608,29 @@ def run_fcw_capture(
                                 lead.get_transform().rotation,
                             ))
                             world.tick()
-                    lead_route = _build_lane_route(map_, lead.get_location())
+                    if is_reveal or is_cutin_v2:
+                        # Lateral manoeuvres are expressed as a lane offset on the EGO lane route.
+                        lead_route = ego_route
+                        if is_cutin_v2:
+                            cutin_adj_lat_m = _signed_lateral_from_route(
+                                ego_route, _actor_xyz(lead),
+                            )
+                            lat_off = cutin_adj_lat_m
+                    else:
+                        lead_route = _build_lane_route(map_, lead.get_location())
                     if lead_route:
                         _snap_actor_to_route(carla, lead, lead_route, lat_off)
                         world.tick()
-                        lead_route = _build_lane_route(map_, lead.get_location())
+                        if not (is_reveal or is_cutin_v2):
+                            lead_route = _build_lane_route(map_, lead.get_location())
+                if stat is not None:
+                    _shift_to_bumper_gap(carla, world, ego, stat, float(ep["stationary_gap_m"]))
+                    _se = ego.get_transform().get_forward_vector()
+                    _eo = _actor_xyz(ego)
+                    _so = _actor_xyz(stat)
+                    stationary_x_meas_m = float(
+                        (_so[0] - _eo[0]) * float(_se.x) + (_so[1] - _eo[1]) * float(_se.y)
+                    )
                 if is_ped and walker is not None and planned_ped_tf is not None:
                     # Drop onto ground at planned xy; keep physics off until walk starts.
                     pin = carla.Transform(
@@ -2164,6 +2644,16 @@ def run_fcw_capture(
                     walker.set_transform(pin)
                     planned_ped_tf = pin
                     world.tick()
+                if parked is not None and walker is not None:
+                    # PED_OBS layout check (logged): parked centre lateral + front-to-walker gap.
+                    _pk = _actor_xyz(parked)
+                    _wk = _actor_xyz(walker)
+                    parked_lateral_meas_m = float(_signed_lateral_from_route(ego_route, _pk))
+                    _pf = ego.get_transform().get_forward_vector()
+                    parked_front_to_walker_m = float(
+                        (_wk[0] - _pk[0]) * float(_pf.x) + (_wk[1] - _pk[1]) * float(_pf.y)
+                        - float(parked_ext_x_m)
+                    )
 
             # Pose after settle / before first moving tick (for start_pose check).
             _tf0 = ego.get_transform()
@@ -2216,6 +2706,11 @@ def run_fcw_capture(
             cutin_forced = False
             cutin_braking = False
             cutin_done_s = None
+            cutin_gap_at_trigger_m = None
+            t_reveal_measured_s = None
+            reveal_lc_start_s = float(ep["lc_start_s"]) if is_reveal else None
+            reveal_lc_dur_s = float(ep["lc_duration_s"]) if is_reveal else None
+            cutin_lc_dur_s = 2.0
             trigger_dist = float(ep["trigger_dist_m"]) if is_ped else None
             ped_speed_mps = float(ep["ped_speed_kmh"]) / 3.6 if is_ped else None
             near_side_right = bool(ep.get("ped_near_side_right", True))
@@ -2295,13 +2790,49 @@ def run_fcw_capture(
                             _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
                             _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
                         )
-                        if gap >= float(ep["cut_gap_m"]):
+                        if cutin_trigger_met(
+                            gap, float(ep["cut_gap_m"]), float(ep["other_kmh_delta"]),
+                        ):
                             lead.set_autopilot(False)
                             cutin_forced = True
                             cutin_done_s = t_s
                     elif not cutin_braking:
                         if _dist_to_ego_lane_centre(map_, ego, lead) <= 0.8:
                             cutin_braking = True
+
+                if is_cutin_v2 and lead is not None:
+                    # Controlled cut-in: lane-offset profile on the ego route, trigger on the
+                    # longitudinal bumper gap (slower other vehicle: closes to cut_gap_m).
+                    if not cutin_forced:
+                        gap = bumper_gap_m(
+                            _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
+                            _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
+                        )
+                        if cutin_trigger_met(
+                            gap, float(ep["cut_gap_m"]), float(ep["other_kmh_delta"]),
+                        ):
+                            cutin_forced = True
+                            cutin_done_s = t_s
+                            cutin_gap_at_trigger_m = float(gap)
+                    elif not cutin_braking and ego_route:
+                        if abs(_signed_lateral_from_route(ego_route, _actor_xyz(lead))) <= 0.8:
+                            cutin_braking = True
+                    if cutin_forced:
+                        lat_off = float(cutin_adj_lat_m) * (
+                            1.0 - lane_change_fraction(t_s - float(cutin_done_s), cutin_lc_dur_s)
+                        )
+                    else:
+                        lat_off = float(cutin_adj_lat_m)
+
+                if is_reveal and lead is not None:
+                    # cut-out: the lead leaves the ego lane (half-cosine offset over lc_duration_s)
+                    lat_off = float(reveal_side_lat_m) * lane_change_fraction(
+                        t_s - float(reveal_lc_start_s), float(reveal_lc_dur_s),
+                    )
+
+                # parked / stationary cars stay put (hand brake) every tick
+                for _static in static_actors:
+                    _static.apply_control(carla.VehicleControl(hand_brake=True))
 
                 # hazard controls (before world tick)
                 if is_ped:
@@ -2347,6 +2878,22 @@ def run_fcw_capture(
                         walker.apply_control(carla.WalkerControl(direction=carla.Vector3D(0, 0, 0), speed=0.0))
                 elif is_stationary_lead:
                     lead.apply_control(carla.VehicleControl(hand_brake=True))
+                elif is_cutin_v2 and cutin_braking:
+                    # other vehicle brakes (other_brake) after it is in the ego lane; CV must be
+                    # off or VehicleControl(brake=) cannot decelerate (same as ego pass-2 / CCRb).
+                    _disable_cv(lead, carla)
+                    warmup_active = False
+                    lead_cv_frozen = True
+                    steer = _route_stanley_steer(
+                        lead_route or ego_route, lead, lat_off,
+                        wheelbase_m=lead_wb_m, max_steer_rad=lead_max_steer,
+                        k=lat_k, eps=lat_eps, limit=lat_limit, ff_scale=lat_ff_scale,
+                    )
+                    lead.apply_control(
+                        carla.VehicleControl(
+                            throttle=0.0, brake=float(ep["other_brake"]), steer=steer,
+                        )
+                    )
                 elif is_v2 and is_ccrb and braking and lead_decel_cmd is not None:
                     # CV must be off or kinematic set_target cannot decelerate the lead.
                     try:
@@ -2732,16 +3279,16 @@ def run_fcw_capture(
                 else:
                     gt_gap = bumper_gap_m(
                         _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
-                        _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
+                        _actor_xyz(gt_actor), _actor_yaw(gt_actor), _actor_extent(gt_actor),
                     )
                     lead_speed = (
-                        _horizontal_speed(lead) if (is_v2 and not is_cutin) else _velocity_norm(lead)
+                        _horizontal_speed(gt_actor) if (is_v2 and not is_cutin) else _velocity_norm(gt_actor)
                     )
                     ped_lateral_m = None
                     if is_v2 and ego_route:
                         ego_lateral_m = _signed_lateral_from_route(ego_route, _actor_xyz(ego))
                         lead_lateral_offset_m = _signed_lateral_from_route(
-                            ego_route, _actor_xyz(lead),
+                            ego_route, _actor_xyz(gt_actor),
                         )
                         # In-path gap: None when lead does not laterally overlap the ego.
                         if lead_lateral_offset_m is not None and ego_lateral_m is not None:
@@ -2752,11 +3299,39 @@ def run_fcw_capture(
                     elif is_v2:
                         ego_wp = map_.get_waypoint(ego.get_location(), project_to_road=True)
                         lead_lateral_offset_m = _signed_lateral_from_lane(
-                            map_, _actor_xyz(lead), ego_wp,
+                            map_, _actor_xyz(gt_actor), ego_wp,
                         )
                     if is_cutin and _dist_to_ego_lane_centre(map_, ego, lead) > 1.0:
                         # not (yet) in the ego lane: no in-path gap (keeps GT TTC / stop condition meaningful)
                         gt_gap = None
+
+                # REVEAL: the cut-out lead is logged separately (lead2_*); GT rows above refer
+                # to the stationary hazard.
+                lead2_gap_m = None
+                lead2_speed_mps = None
+                lead2_lateral_m = None
+                if is_reveal:
+                    lead2_gap_m = bumper_gap_m(
+                        _actor_xyz(ego), _actor_yaw(ego), _actor_extent(ego),
+                        _actor_xyz(lead), _actor_yaw(lead), _actor_extent(lead),
+                    )
+                    lead2_speed_mps = _horizontal_speed(lead)
+                    if ego_route:
+                        lead2_lateral_m = _signed_lateral_from_route(ego_route, _actor_xyz(lead))
+                        if (
+                            t_reveal_measured_s is None
+                            and ego_lateral_m is not None
+                            and t_s + 1e-9 >= float(reveal_lc_start_s)
+                            and abs(lead2_lateral_m - ego_lateral_m) - 0.5 * float(lead2_width_ep)
+                            > 0.5 * float(ego_width_ep) + 0.3
+                        ):
+                            t_reveal_measured_s = float(t_s)
+
+                # hazard in the ego path this frame (walker: lateral test; vehicle: in-path gap)
+                if is_ped:
+                    hazard_in_path = bool(ped_in_path(ped_lateral_m, ego_width_ep))
+                else:
+                    hazard_in_path = gt_gap is not None
 
                 if gt_gap is not None and gt_gap < min_gap:
                     min_gap = gt_gap
@@ -2814,8 +3389,12 @@ def run_fcw_capture(
                         phase = "warmup"
                     elif is_ccrb:
                         phase = "brake" if braking else "cruise"
-                    elif is_cutin:
+                    elif is_cutin or is_cutin_v2:
                         phase = "cutin" if cutin_forced else "approach"
+                    elif is_reveal:
+                        phase = (
+                            "cutout" if t_s + 1e-9 >= float(reveal_lc_start_s) else "approach"
+                        )
                     elif is_ped:
                         phase = "cross" if ped_walking else "approach"
                     else:
@@ -2834,7 +3413,7 @@ def run_fcw_capture(
                         "scenario": scenario,
                         "phase": phase,
                         "ego_kmh_target": ego_kmh,
-                        "lead_kmh_target": lead_kmh,
+                        "lead_kmh_target": 0.0 if is_reveal else lead_kmh,
                     }
                     if is_ped:
                         row["ped_lateral_m"] = ped_lateral_m
@@ -2845,6 +3424,26 @@ def run_fcw_capture(
                         row["ego_lateral_m"] = ego_lateral_m
                     if is_v2 and lead_lateral_offset_m is not None:
                         row["lead_lateral_offset_m"] = lead_lateral_offset_m
+                    if log_inpath:
+                        # hazard actor id (CARLA id + blueprint) while it is in the ego path
+                        row["inpath_actor_id"] = int(hazard.id) if hazard_in_path else None
+                        row["inpath_actor_type"] = lead_bp_id if hazard_in_path else None
+                    if is_v2:
+                        # amendment 65 GT: hazard in path (REVEAL: only once the cut-out lead has cleared it) and in camera frame
+                        row["hazard_inpath"] = bool(hazard_in_path) and (
+                            not is_reveal or t_reveal_measured_s is not None
+                        )
+                        row["hazard_cam"] = hazard_cam_xyz(
+                            ego.get_transform().get_inverse_matrix(), _actor_xyz(hazard),
+                            protocol["camera"]["mount_xyz_m"], float(protocol["camera"]["pitch_deg"]),
+                        )
+                    if is_reveal:
+                        # cut-out lead (not the hazard)
+                        row["lead2_gap_m"] = lead2_gap_m
+                        row["lead2_speed_mps"] = lead2_speed_mps
+                        row["lead2_lateral_offset_m"] = lead2_lateral_m
+                        row["lead2_blueprint"] = str(ep["cutout_blueprint"])
+                        row["lead2_kmh_target"] = lead_kmh
                     if is_v2:
                         # CARLA PythonAPI: Actor.get_angular_velocity() -> Vector3D deg/s
                         row["ego_yaw_rate_dps"] = float(ego.get_angular_velocity().z)
@@ -2922,7 +3521,7 @@ def run_fcw_capture(
                 "impact_rel_speed_mps": impact_rel_speed_mps,
                 "collision_other_actor": collision_other_actor,
             }
-            if is_v2 and not is_ped and not is_cutin:
+            if is_v2 and not is_ped and not is_cutin and not is_reveal and not is_cutin_v2:
                 meta["overlap"] = float(overlap)
             if is_v2 and is_ccrb:
                 meta["gap_at_brake_onset_m"] = gap_at_brake_onset_m
@@ -2937,6 +3536,28 @@ def run_fcw_capture(
                 meta["ped_cross_at_m"] = float(ep["ped_cross_at_m"])
             if is_cutin:
                 meta["cutin_done_s"] = cutin_done_s
+            if is_cutin_v2:
+                meta["cutin_done_s"] = cutin_done_s
+                meta["cutin_gap_at_trigger_m"] = cutin_gap_at_trigger_m
+                meta["other_preroll_m"] = float(other_preroll_m)
+                meta["other_adjacent_lateral_m"] = float(cutin_adj_lat_m)
+            if is_reveal:
+                meta["t_reveal_planned_s"] = float(ep["t_reveal_planned_s"])
+                meta["t_reveal_measured_s"] = t_reveal_measured_s
+                meta["stationary_x_m"] = stationary_x_meas_m
+                meta["stationary_gap_planned_m"] = float(ep["stationary_gap_m"])
+                meta["reveal_ttc_s"] = float(ep["reveal_ttc_s"])
+                meta["lc_start_s"] = float(ep["lc_start_s"])
+                meta["lc_duration_s"] = float(ep["lc_duration_s"])
+                meta["reveal_side_lateral_m"] = float(reveal_side_lat_m)
+                meta["cutout_blueprint"] = str(ep["cutout_blueprint"])
+            if is_ped_obs:
+                meta["parked_blueprint"] = str(ep["parked_blueprint"])
+                meta["parked_lateral_meas_m"] = parked_lateral_meas_m
+                meta["parked_front_to_walker_m"] = parked_front_to_walker_m
+            if log_inpath:
+                meta["hazard_actor_id"] = int(hazard.id)
+                meta["hazard_blueprint"] = lead_bp_id
             if start_segments:
                 meta["start_segment_id"] = select_start_segment(start_segments, episode_idx).get(
                     "segment_id"
@@ -2956,6 +3577,9 @@ def run_fcw_capture(
             if hazard is not None:
                 hazard.destroy()
                 actors.remove(hazard)
+            for _extra in extra_actors:
+                _extra.destroy()
+                actors.remove(_extra)
             ego.destroy()
             actors.remove(ego)
             # Clear physics contacts before the next spawn (avoids flaky walker collisions).
