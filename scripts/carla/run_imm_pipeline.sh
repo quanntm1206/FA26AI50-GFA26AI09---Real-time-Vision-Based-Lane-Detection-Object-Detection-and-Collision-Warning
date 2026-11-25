@@ -44,7 +44,7 @@ if want detect; then   # 2. detector + tracker + EKF TTC, one run folder per epi
   while IFS=$'\t' read -r cap ep id; do
     [ -s "$W/cam_raw/pcD1ekfh_$id/tracks.csv" ] && continue
     $PY scripts/phone/pc_ttc_kitti.py --dtt $DTT --weights $DD --seqs "$id" --video "$W/mp4/$id.mp4" \
-      --sample-fps 10 --fy 640 --cx 640 --cy 360 --cam-h 1.5 --out "$W/cam_raw" < /dev/null >> "$W/detect.log" 2>&1 || echo "detect $id FAIL"
+      --sample-fps 10 --fy 640 --cx 640 --cy 360 --cam-h 1.5 ${HORIZON_Y:+--horizon-y "$HORIZON_Y"} --out "$W/cam_raw" < /dev/null >> "$W/detect.log" 2>&1 || echo "detect $id FAIL"
   done < "$W/episodes.txt"
 fi
 

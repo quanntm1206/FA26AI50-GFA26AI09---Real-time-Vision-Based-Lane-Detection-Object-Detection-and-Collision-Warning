@@ -39,6 +39,11 @@ def level_of(ttc):
     return 2 if ttc <= CRIT_S else (1 if ttc <= WARN_S else 0)
 
 
+def lateral_m(u, y2, cx, cam_h, horizon_y):
+    """Corridor lateral of the lead selection: (u - cx) * cam_h / (y2 - horizon_y); None when y2 <= horizon_y + 1."""
+    return (u - cx) * cam_h / (y2 - horizon_y) if y2 > horizon_y + 1 else None
+
+
 def main(argv=None) -> int:
     global FY, CX, CY, CAM_H, FPS
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -57,8 +62,11 @@ def main(argv=None) -> int:
     ap.add_argument("--cx", type=float, default=CX)
     ap.add_argument("--cy", type=float, default=CY)
     ap.add_argument("--cam-h", type=float, default=CAM_H)
+    ap.add_argument("--horizon-y", type=float, default=None,
+                    help="amendment 66b: horizon row of the corridor lateral (default None = --cy)")
     a = ap.parse_args(argv)
     FY, CX, CY, CAM_H = a.fy, a.cx, a.cy, a.cam_h
+    HY = a.horizon_y if a.horizon_y is not None else CY
     sys.path.insert(0, str(Path(a.dtt) / "src"))
     from dtt import tracking_io as tio
     from dtt.ttc_kf import HEIGHT_ONLY_CLASSES, ScaleEKF
@@ -111,6 +119,8 @@ def main(argv=None) -> int:
         run = out / f"pcD1ekfh_{seq}"
         run.mkdir(parents=True, exist_ok=True)
         rc = {"range": "pc_prior", "ttc": "pc_ekf_h", "lead": "pc_geo", "fy": FY, "cx": CX, "cy": CY, "cam_h": CAM_H}
+        if a.horizon_y is not None:
+            rc["horizon_y"] = a.horizon_y
         (run / "headless.json").write_text(json.dumps({"video": Path(a.video).name if a.video else f"kitti_{seq}.mp4", "run_config": rc}), encoding="utf-8")
         (run / "run.json").write_text(json.dumps({"mode": "pc", "settings": {"run_config": rc, "detector": Path(a.weights).name}}),
                                       encoding="utf-8")
@@ -142,7 +152,7 @@ def main(argv=None) -> int:
                     if ttc is not None and ttc > 100:
                         ttc = None
                     u = 0.5 * (x1 + x2)
-                    lat = (u - CX) * CAM_H / (y2 - CY) if y2 > CY + 1 else None
+                    lat = lateral_m(u, y2, CX, CAM_H, HY)
                     dets.append(dict(tid=int(tid), cls=APP_CLS[name], conf=float(c), box=(x1, y1, x2, y2), z=z, ttc=ttc, lat=lat))
             lead = min((d for d in dets if d["lat"] is not None and abs(d["lat"]) <= HALF_W), key=lambda d: d["z"], default=None)
             for d in dets:

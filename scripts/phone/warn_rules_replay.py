@@ -152,6 +152,21 @@ class TtcHysteresis:
 class _State:
     def __init__(self, ekf: ScaleEkf, hyst: TtcHysteresis, last_frame: int):
         self.ekf, self.hyst, self.last_frame = ekf, hyst, last_frame
+        self.tau_hist: list[tuple[float, float]] = []   # amendment 66a: (t, tau = 1 / r) within the ettc window
+
+
+ETTC_C_MIN, ETTC_C_MAX, ETTC_MIN_ENTRIES = -0.45, 2.0, 3
+
+
+def ettc_from_tau(tau: float, slope: float) -> float:
+    """amendment 66a: enhanced TTC from tau = 1 / r and the slope of tau over time. C = -(slope + 1) clipped to [-0.45, 2.0];
+    |C| < 1e-6 -> tau; 1 + 2C <= 0 -> inf; else tau * (sqrt(1 + 2C) - 1) / C."""
+    c = min(max(-(slope + 1.0), ETTC_C_MIN), ETTC_C_MAX)
+    if abs(c) < 1e-6:
+        return tau
+    if 1.0 + 2.0 * c <= 0.0:
+        return math.inf
+    return tau * (math.sqrt(1.0 + 2.0 * c) - 1.0) / c
 
 
 class TtcEkfH:
@@ -159,12 +174,34 @@ class TtcEkfH:
 
     update(frame, objects) takes [(track_id, h_px, v2m_m)] and returns [(ttc_s | None, level, rate | None)] in the same order.
     u1_z None = base (hysteresis input = rate); u1_z = Z uses rate - Z * sigma_rate (U1).
+    ettc_w (amendment 66a, seconds, None = off): hysteresis input 1 / ETTC from the tau = 1 / r history of the last ettc_w s
+    (>= 3 entries), else r. Not combined with u1_z.
     """
 
-    def __init__(self, p: dict, u1_z: float | None = None):
-        self.p, self.u1_z = p, u1_z
+    def __init__(self, p: dict, u1_z: float | None = None, ettc_w: float | None = None):
+        if u1_z is not None and ettc_w is not None:
+            raise ValueError("u1_z and ettc_w cannot be combined")
+        self.p, self.u1_z, self.ettc_w = p, u1_z, ettc_w
         self.state: dict[int, _State] = {}
         self.gap_frames = round(p["kf"]["max_gap_s"] * p["fps"]) + 1   # Python round = Math.rint (half-even)
+
+    def _ettc_input(self, st: _State, t: float, r: float | None) -> float | None:
+        if r is None or r <= 0:
+            st.tau_hist.clear()
+            return r
+        st.tau_hist.append((t, 1.0 / r))
+        cut = t - self.ettc_w
+        st.tau_hist = [e for e in st.tau_hist if e[0] >= cut]
+        if len(st.tau_hist) < ETTC_MIN_ENTRIES:
+            return r
+        ts = np.array([e[0] for e in st.tau_hist], float)
+        taus = np.array([e[1] for e in st.tau_hist], float)
+        tc = ts - ts.mean()
+        den = float(np.dot(tc, tc))
+        if den <= 0:
+            return r
+        e = ettc_from_tau(1.0 / r, float(np.dot(tc, taus - taus.mean()) / den))
+        return 0.0 if math.isinf(e) else 1.0 / e
 
     def update(self, frame: int, objects: list[tuple[int, float, float]]) -> list[tuple[float | None, int, float | None]]:
         p, kf = self.p, self.p["kf"]
@@ -183,6 +220,8 @@ class TtcEkfH:
                 r = 0.0
             ttc = 1.0 / r if (r is not None and r > 0 and 1.0 / r <= p["max_ttc_s"]) else None
             x = r if (self.u1_z is None or r is None) else r - self.u1_z * st.ekf.sigma_rate
+            if self.ettc_w is not None:
+                x = self._ettc_input(st, t, r)
             out.append((ttc, st.hyst.step(x, t), r))
         alive = {tid for tid, _, _ in objects}
         for tid in [k for k, s in self.state.items() if k not in alive and s.last_frame < frame - self.gap_frames]:
@@ -394,7 +433,8 @@ def view_prob_map(view_probs: pd.DataFrame | None) -> dict:
 
 def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all", u1_z: float = U1_Z,
            suppress: dict | None = None, calib: dict | None = None,
-           view_probs: pd.DataFrame | None = None, road: pd.DataFrame | None = None) -> tuple[np.ndarray, np.ndarray]:
+           view_probs: pd.DataFrame | None = None, road: pd.DataFrame | None = None,
+           ettc_w: float | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1 (z = u1_z).
 
     suppress (amendment 40, None = off): {"S2": {...}, ...} as parse_suppress; lowers a LEAD row's level to 0 after gate_lead.
@@ -432,7 +472,7 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     lead = np.nan_to_num(num("is_lead", 0.0)) == 1
     pred = np.nan_to_num(num("predicted", 0.0)) == 1
     tid = num("track_id")
-    filt = TtcEkfH(params, u1_z if variant == "U1" else None)
+    filt = TtcEkfH(params, u1_z if variant == "U1" else None, ettc_w if variant == "base" else None)
     fps = params["fps"]
     sup = suppress or {}
     unknown = [k for k in sup if k not in SUPPRESSORS]
@@ -643,11 +683,16 @@ def mirror_metrics(a: dict) -> dict:
             "ttc_presence_agree": _frac(np.isnan(a["ttc"]) == np.isnan(a["log_ttc"]))}
 
 
-def _write_run(d: Path, run: Path, tr: pd.DataFrame, variant: str) -> None:
+def _write_run(d: Path, run: Path, tr: pd.DataFrame, variant: str, run_config_extra: dict | None = None) -> None:
     d.mkdir(parents=True, exist_ok=True)
     tr.to_csv(d / "tracks.csv", index=False)
     if (run / "headless.json").is_file():
-        shutil.copy(run / "headless.json", d / "headless.json")
+        if run_config_extra:
+            hj = json.loads((run / "headless.json").read_text(encoding="utf-8"))
+            hj.setdefault("run_config", {}).update(run_config_extra)
+            (d / "headless.json").write_text(json.dumps(hj), encoding="utf-8")
+        else:
+            shutil.copy(run / "headless.json", d / "headless.json")
     rj = json.loads((run / "run.json").read_text(encoding="utf-8"))
     rj.setdefault("settings", {}).setdefault("run_config", {})["lead"] = f"rep_{variant}"
     (d / "run.json").write_text(json.dumps(rj), encoding="utf-8")
@@ -749,6 +794,8 @@ def main(argv=None) -> int:
                     help="amendment 58: folder with <run folder name>/view_probs.csv (video_ms, track_id, p_front) from scripts/phone/view_probs.py, needed by S10")
     ap.add_argument("--road-dir", type=Path, default=None,
                     help="amendment 59: folder with <run folder name>/road.csv (video_ms, divided, ...) from scripts/phone/osm_divided.py, needed by S12")
+    ap.add_argument("--ettc", type=float, default=None, metavar="W",
+                    help="amendment 66a: enhanced TTC hysteresis input for the base variant, tau history window W seconds (default off)")
     a = ap.parse_args(argv)
     variants = [v.strip() for v in a.variants.split(",") if v.strip()]
     bad = [v for v in variants if v not in VARIANTS]
@@ -779,7 +826,7 @@ def main(argv=None) -> int:
     n, per_run, pooled = 0, {}, []
     for run in sorted(p for p in a.runs.iterdir() if (p / "tracks.csv").is_file()):
         tr = pd.read_csv(run / "tracks.csv")
-        base_lv, base_ttc = mirror(tr, params, "base", a.feed)
+        base_lv, base_ttc = mirror(tr, params, "base", a.feed, ettc_w=a.ettc)
         chk = check_arrays(tr, base_lv, base_ttc)
         per_run[run.name] = mirror_metrics(chk)
         pooled.append(chk)
@@ -807,14 +854,15 @@ def main(argv=None) -> int:
                 out = tr.assign(level=persist_levels(tr))
             else:
                 if sup:
-                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup, run_calib, run_vp, run_road)
+                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup, run_calib, run_vp, run_road, ettc_w=a.ettc if v == "base" else None)
                 else:
                     lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed, a.u1_z)
                 if a.vru_range is not None:
                     lv = vru_range_gate(tr, lv, a.vru_range)
                 out = tr.assign(level=lv, ttc_s=ttc)
             name = f"U1z{a.u1_z:g}" if (v == "U1" and a.u1_z != U1_Z) else v
-            _write_run(a.out / f"{name}_{run.name}{suffix}", run, out, name)
+            _write_run(a.out / f"{name}_{run.name}{suffix}", run, out, name,
+                       {"ettc_w": a.ettc} if (a.ettc is not None and v == "base") else None)
             n += 1
     total = mirror_metrics({k: np.concatenate([c[k] for c in pooled]) for k in pooled[0]}) if pooled else mirror_metrics(
         {"lv": np.zeros(0, int), "ttc": np.zeros(0), "lead": np.zeros(0, bool), "log_lv": np.zeros(0, int), "log_ttc": np.zeros(0)})
