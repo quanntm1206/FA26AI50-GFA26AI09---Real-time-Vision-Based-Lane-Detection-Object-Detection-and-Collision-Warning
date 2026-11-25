@@ -49,6 +49,8 @@ def main(argv=None) -> int:
     s.add_argument("--score", type=Path)
     s.add_argument("--score-csv", type=Path)
     s.add_argument("--score-img", type=Path)
+    s.add_argument("--index", type=Path, help="crops_index.csv (crop_id, group) to restrict --score-csv rows")
+    s.add_argument("--group", help="keep only this group of --index (addendum 69d-b gate: car)")
     s.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     from ultralytics import YOLO
@@ -61,10 +63,14 @@ def main(argv=None) -> int:
     else:
         import csv
         rows = [r for r in csv.DictReader(open(a.score_csv, encoding="utf-8")) if r["label"] in ("on", "off")]
+        if a.group:
+            keep = {r["crop_id"] for r in csv.DictReader(open(a.index, encoding="utf-8")) if r["group"] == a.group}
+            rows = [r for r in rows if r["crop_id"] in keep]
         files = [(a.score_img / f"{r['crop_id']}.jpg", r["label"]) for r in rows]
     preds = predict(model, [f for f, _ in files])
     res = f1_counts([(lab, p) for (_, lab), p in zip(files, preds)])
     res["weights"] = str(a.weights)
+    res["group"] = a.group
     a.out.write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps(res))
     return 0

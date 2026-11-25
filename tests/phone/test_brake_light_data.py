@@ -17,6 +17,20 @@ def test_lead_box_centre_and_size():
     assert abs((x2 - x1) - 640 * 1.9 / 10 * 1.25) <= 2
 
 
+def test_subset_keeps_one_kind(tmp_path):
+    import pandas as pd
+    src, dst = tmp_path / "src", tmp_path / "dst"
+    rows = [("train", "on", "car"), ("train", "off", "moto"), ("test", "off", "car")]
+    for i, (sp, lab, kind) in enumerate(rows):
+        (src / sp / lab).mkdir(parents=True, exist_ok=True)
+        (src / sp / lab / f"e{i}.jpg").write_bytes(b"x")
+    pd.DataFrame([{"split": sp, "label": lab, "kind": k, "file": f"{sp}/{lab}/e{i}.jpg"} for i, (sp, lab, k) in enumerate(rows)]
+                 ).to_csv(src / "index.csv", index=False)
+    df = bd.subset(src, dst, "car")
+    assert list(df["file"]) == ["train/on/e0.jpg", "test/off/e2.jpg"]
+    assert (dst / "train/on/e0.jpg").is_file() and not (dst / "train/off/e1.jpg").exists()
+
+
 def test_lead_box_limits():
     assert bd.lead_box([2.0, 0.0, 0.0], "car") is None       # too close
     assert bd.lead_box([60.0, 0.0, 0.0], "car") is None      # too far

@@ -66,12 +66,30 @@ def export(cap: Path, out: Path, split_of) -> list[dict]:
     return recs
 
 
+def subset(src: Path, dst: Path, kind: str) -> pd.DataFrame:
+    """Copy the crops of one kind (addendum 69d-b: 'car') from an exported root to dst, same split / label layout + index.csv."""
+    import shutil
+    df = pd.read_csv(src / "index.csv")
+    df = df[df["kind"] == kind]
+    for f in df["file"]:
+        (dst / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src / f, dst / f)
+    df.to_csv(dst / "index.csv", index=False)
+    return df
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
-    ap.add_argument("--train-cap", type=Path, required=True)
-    ap.add_argument("--test-cap", type=Path, required=True)
+    ap.add_argument("--train-cap", type=Path)
+    ap.add_argument("--test-cap", type=Path)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--subset-from", type=Path, help="exported root to copy one kind from (with --kind), no re-export")
+    ap.add_argument("--kind", choices=sorted(SIZE))
     a = ap.parse_args(argv)
+    if a.subset_from:
+        df = subset(a.subset_from, a.out, a.kind)
+        print(df.groupby(["split", "label"]).size().to_string())
+        return 0
     recs = export(a.train_cap, a.out, lambda i: "val" if i % 7 == 0 else "train") + export(a.test_cap, a.out, lambda i: "test")
     df = pd.DataFrame(recs)
     df.to_csv(a.out / "index.csv", index=False)
