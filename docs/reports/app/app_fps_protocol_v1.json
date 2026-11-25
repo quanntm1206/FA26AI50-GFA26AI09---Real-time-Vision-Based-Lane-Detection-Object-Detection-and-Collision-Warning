@@ -2676,7 +2676,16 @@
   "metric": "per trial: GT TTC (imm_gt.gt_ttc) at the audible onset t_aud (the app's FCW = audible + visual level 2); no onset = fail",
   "gate": "scenario passes when >= 5 of its 7 trials pass (our criterion, NCAP-style); OVERALL PASS only if LVS, LVM and LVD all pass",
   "descriptive": "same metric at the level-1 (visual) onset; oracle = GT TTC with the app thresholds 2.7 / 1.5 s; dry-noon subset",
-  "expectation_stated_before": "with an audible threshold of TTC 1.5 s the app cannot reach 2.0-2.4 s unless its TTC is biased low; a FAIL is expected and is itself the benchmark result"
+  "expectation_stated_before": "with an audible threshold of TTC 1.5 s the app cannot reach 2.0-2.4 s unless its TTC is biased low; a FAIL is expected and is itself the benchmark result",
+  "result": {
+   "date": "2026-11-26",
+   "file": "E:\\week_runs\\a71\\a71_score.json sha256 d8510b4c436d57b133be155acec3f1c76641097588622a4d14739346a8545d4b; pipeline F:/a71_pc, capture F:/carla_imm/cap_nhtsa_fcw_v1 (21/21 collided)",
+   "audible": "LVS 0/7 (GT TTC at the audible onset median 1.07 s, 1.02-1.13; line 2.1), LVM 0/7 (1.01 s, 0.93-1.47; line 2.0), LVD 0/7 (0.88 s, 0.85-0.99; line 2.4) -> every scenario FAIL",
+   "gate": "OVERALL FAIL",
+   "level1_descriptive": "LVS 0/7 (median 1.31 s), LVM 5/7 (2.22 s), LVD 1/7 (1.82 s)",
+   "scorer_fix": "the dry-noon subset matched 'CloudyNoon' inside 'WetCloudyNoon' (3 instead of 2 trials) - fixed to exact weather tokens before the result was recorded; gate numbers unaffected (dry subset 0/2 in every scenario)",
+   "reading": "the audible warning fires about 1 s before impact, half of the NHTSA line, as amendment 72 predicted from the 1.5 s threshold; for the stopped lead at 72.4 km/h even level 1 comes at 1.3 s because the on40 gate (range <= 40 m) caps the earliest warning at 40 / 20.1 = 2.0 s and the far-range estimate adds delay"
+  }
  },
  "amendment_72": {
   "registered": "2026-11-26, owner approved the research audit items except new A73 drives ('duyệt tất cả trừ việc tôi phải chạy xe ...'); before any number",

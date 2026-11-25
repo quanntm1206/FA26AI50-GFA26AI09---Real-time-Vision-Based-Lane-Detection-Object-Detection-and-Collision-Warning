@@ -28,7 +28,7 @@ def score(rows: pd.DataFrame) -> dict:
         l1 = pd.to_numeric(g.gt_ttc_at_l1, errors="coerce")
         p_aud = (aud >= line - 1e-9) & aud.notna()
         p_l1 = (l1 >= line - 1e-9) & l1.notna()
-        dry = g.episode.str.contains("|".join(DRY))
+        dry = g.episode.str.contains("|".join(f"_{w}_" for w in DRY))
         out[name] = {"scenario": scen, "line_s": line, "trials": int(len(g)), "collisions": int(g.collision.sum()),
                      "audible_pass": int(p_aud.sum()), "audible_no_onset": int(aud.isna().sum()),
                      "gt_ttc_at_aud": [None if pd.isna(x) else round(float(x), 2) for x in aud],
