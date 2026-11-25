@@ -2161,6 +2161,19 @@
    "rule": "amendment 12c / D13 convention restricted to what S12 can change (S12 only lowers a lead onset to level 0; detector, TTC, lane untouched): (1) battery temperature max <= 40 C in every run (thermal.csv / host_power.csv); (2) false: lead level>=1 onsets (amendment 59 onset clustering, loso_eval / tier_eval code) matched to the owner labels (label_t11/label_F.csv + label_a59/labels.csv, 1.0 s) as invalid, unlabelled onsets counted invalid (pessimistic); mean over B runs <= mean over A runs; (3) real: owner valid-threat labels with a matched onset, mean B >= mean A; (4) frame Hz mean B >= 0.95 x mean A",
    "descriptive": "S12 block parity app vs Python per B run (step7_abba_raw), per-run counts, unlabelled onsets listed",
    "then": "pass -> A/B video (A | B, same clip segments around the S12 blocks) for the owner; default change only with the owner OK in its own commit"
+  },
+  "step7_abba_result": {
+   "date": "2026-11-25",
+   "files": "E:/week_runs/abba_s12_score/out_<run>/tier_eval.json (tracks.csv copies under s_<run>/T_20261004_084053); segment labels 13 (11 invalid, 2 valid threats)",
+   "per_run": {
+    "A_r1": "onsets 7, invalid 4, valid threats caught 2/2, battery max 34.0 C",
+    "B_r1": "onsets 10, invalid 8, caught 1/2, 34.4 C, S12 blocks 0",
+    "B_r2": "onsets 11, invalid 8, caught 2/2, 34.6 C, S12 blocks 4",
+    "A_r2": "onsets 13, invalid 11, caught 2/2, 34.7 C"
+   },
+   "gate": "(1) battery max <= 40 C PASS; (2) false mean B 8.0 > A 7.5 FAIL; (3) real mean B 1.5 < A 2.0 FAIL; (4) frame Hz B/A 0.992 >= 0.95 PASS -> FAIL",
+   "reading": "B_r1 had 0 S12 blocks yet lost a threat and the two A runs differ 4 vs 11 false onsets: run-to-run variation of the live app (timing-dependent detections) is larger than the S12 effect (0-6 blocks per 20 min); a 4-run ABBA on one clip cannot resolve it",
+   "decision": "as registered: no A/B video, S12 stays off (onset_gate default off), default stays S0"
   }
  },
  "amendment_60": {
