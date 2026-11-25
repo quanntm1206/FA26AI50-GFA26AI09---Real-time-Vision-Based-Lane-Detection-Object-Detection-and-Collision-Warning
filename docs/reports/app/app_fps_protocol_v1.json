@@ -2170,5 +2170,16 @@
    "extra_descriptive_label_free": "OLS slope of raw v_lat on omega*Z over all lead rows: -0.414 / -0.326 / -0.613 (090054 / 094055 / 100056), variance explained 0.151 / 0.095 / 0.251: ego yaw is a real but minor part of the apparent lateral speed and the full omega*Z term over-compensates (range noise / timing); not used for any decision",
    "reading": "the large apparent lateral speed is a property of the INVALID leads (median 1.6 m/s, real lateral motion of adjacent / turning / passing vehicles plus box noise), not of yaw: valid threats already sit at 0.22 m/s raw. The research hypothesis (yaw dominates v_lat noise) is rejected on A73 dev. The separating power of |v_lat| (AUC 0.79) exists but is limited by missing windows at track birth (34 of 62 invalid onsets have < 3 rows) and by the tails: next lever per registration = in-box feature tracking (KLT) / a gate that also covers track birth, each a separate amendment"
   }
+ },
+ "amendment_61": {
+  "registered": "2026-11-25, owner: 'duyệt, đăng ký amendment 61 rồi chạy đi'; before any number",
+  "why": "amendment 60: 34 of 62 dev invalid onsets fire before the lead track has 3 rows in 1 s (track birth), where no kinematic gate can act; amendment 45: lead age < 2 s alone drops 26/62 dev invalid but 3/36 valid threats, and valid threats concentrate at short range (test: 47/88 below 10 m)",
+  "S15_young_far": "block a NEW lead onset (same semantics as S9 / S12: lv -> 0 on an onset-free row, the track may warn later when the condition no longer holds) when track age < A s AND range_m > Z0 m; track age = t_now - time of the first row of that track_id in tracks.csv (any row); range_m nan -> no block; order: after S14, before S6",
+  "grid": "A {1.0, 1.5, 2.0} s x Z0 {10, 15, 20} m (9 points)",
+  "stage1_dev": "A73 dev 090054 / 094055 / 100056 (group-T phone runs E:/week_runs/tier2/T, same stack as the test runs) through warn_rules_replay base (S0) and S15 at every grid point; scored with loso_eval matching (1.0 s) against the amendment 45 owner labels (labels_owner_dev4.csv); unlabelled onsets = invalid (pessimistic). PASS if at least one grid point has 0 dev valid-threat lost AND dev invalid removed >= 10 (pessimistic). FAIL -> stop, the test segments are not run",
+  "stage2_test": "only after stage 1 PASS: the 9-point grid on the 11 test segments (E:/week_runs/a58/t11/runs), loso_eval as amendment 59 with label_F + label_a59 (S0 = the amendment 59 S0 replay): LOSO score = invalid removed - 10 x valid-threat lost > 0 AND no held-out segment loses >= 2 valid threats AND median warning TTC of the kept valid threats not lower by > 0.3 s (as S13); pessimistic first; new unlabelled onsets go to the owner blind only if the verdict depends on them",
+  "code": "Kiro: S15 in scripts/phone/warn_rules_replay.py (+ tests), spec docs/specs/kiro_a61_s15.md; Claude reviews / tests / commits",
+  "then": "PASS -> Kotlin (default off), parity, ABBA on battery, owner video approval, default change only by the owner in its own commit",
+  "limits": "test segments already seen in amendments 58-60; LOSO is the guard; a fresh recording is needed for a final claim"
  }
 }
