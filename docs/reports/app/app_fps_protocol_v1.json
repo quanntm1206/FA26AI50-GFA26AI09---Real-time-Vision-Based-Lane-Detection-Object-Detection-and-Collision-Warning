@@ -2137,7 +2137,16 @@
    "registered": "2026-11-25, owner asked to run S12 on comma2k19 too ('a'); before any number",
    "data": "OpenStreetMap extract california-latest.osm.pbf (Geofabrik, ODbL), processed offline with scripts/phone/osm_divided.py on the comma2k19 GPS (global_pose); no location leaves the machine",
    "what": "S12 at the LOSO-chosen point m2 (same as A73) on the 188 comma2k19 segments with the existing calib / ego convention used for comma2k19; scored with the radar labels (c2k_radar_label.py) and hard-brake recall; descriptive reference row (no gate: S12's verdict comes from the A73 owner labels)",
-   "prediction": "little effect: comma2k19 is mostly I-280 (divided highway) with few oncoming vehicles in view"
+   "prediction": "little effect: comma2k19 is mostly I-280 (divided highway) with few oncoming vehicles in view",
+   "result": {
+    "date": "2026-11-25",
+    "gps": "comma2k19 raw_log.bz2 gpsLocationExternal events (188/188 segments, 1 Hz; global_pose holds only frame_times) via scripts/phone/c2k_gps_extract.py; registration text said global_pose",
+    "osm": "E:/ext/osm/california-261124.osm.pbf md5 baf55a262a06a137f09790fd3d50adf4 (matches .md5); road rows 16214: divided 0.590, unmatched way 0.251 (scripts/phone/osm_divided.py --segments c001..c188 --run-name-fmt pcD1ekfh_{seg}, out E:/week_runs/a59c/road)",
+    "calib": "E:/week_runs/calib_c2k.json {cx 582, v0 437, H 1.22}",
+    "S0_ref": "35 onsets, radar 4 s false 16 / true 19, 5.12/h (CI 2.93-8.32), hard-brake recall 2/4",
+    "S12_m2": "35 onsets, radar 4 s false 16 / true 19, 5.12/h (CI 2.93-8.32), radar 2.7 s false 18 / true 17, hard-brake recall 2/4 (E:/week_runs/c2k_gh/a59c_S12/result_radar.json, script E:/week_runs/c2k_a59c.sh)",
+    "reading": "S12 removes no onset on comma2k19: the residual false onsets are not oncoming closing faster than ego + 2 m/s; matches the registered prediction. Descriptive row only (no gate)."
+   }
   }
  }
 }
