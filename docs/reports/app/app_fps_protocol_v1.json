@@ -2591,6 +2591,53 @@
     }
    },
    "reading": "the tier only helps where TTC cannot (close following, gap 8 m: on at t_c - 1.2 s in 4/24 (h 0.6), 16/24 (h 0.8), 21/24 (h 1.0), first on ~6.4 s before impact); h 0.8 / 1.0 cost 7.1 / 12.4 onsets per hour on A73 (> 6); the registered gate measured it on the warnable (gap 20 m) episodes where it cannot fire — design flaw of the gate, reported, not changed"
+  },
+  "result_69d": {
+   "date": "2026-11-26",
+   "data": "CARLA brake-light captures F:/carla_imm/cap_bl_test_v1 (72 ep, crash_bl_highway_v1) and cap_bl_train_v1 (240 ep, crash_bl_train_v1); car crops F:/a69_bl/data_car: train 7380 off / 5361 on, val 1260 / 870, test 1440 / 471; A73 owner labels E:/week_runs/label_brake/labels_brake.csv (sha256 9943572476bd4bc4...feb1ac01): 146 usable (34 on, 112 off, 3 unclear excluded)",
+   "model": "YOLO11n-cls 96 px seed 17, 30 epochs, WSL object_rv2_bench ultralytics 8.4.171; best.pt sha256 6af35b3190806c1137c7dfadccb306c71fb0483a9fb619c3926d3b0724119450 (F:/a69_bl/runs_car/bl_seed17); val top1 0.952 at epoch 30",
+   "scores": {
+    "carla_car_test": {
+     "n": 1911,
+     "tp": 468,
+     "fp": 602,
+     "fn": 3,
+     "tn": 838,
+     "precision": 0.4374,
+     "recall": 0.9936,
+     "f1_on": 0.6074,
+     "group": null
+    },
+    "a73_car": {
+     "n": 73,
+     "tp": 2,
+     "fp": 2,
+     "fn": 13,
+     "tn": 56,
+     "precision": 0.5,
+     "recall": 0.1333,
+     "f1_on": 0.2105,
+     "group": "car"
+    },
+    "a73_two_wheeler": {
+     "n": 73,
+     "tp": 5,
+     "fp": 9,
+     "fn": 14,
+     "tn": 45,
+     "precision": 0.3571,
+     "recall": 0.2632,
+     "f1_on": 0.303,
+     "group": "two_wheeler"
+    }
+   },
+   "gate": "69d-b: CARLA car test F1(on) 0.6074 < 0.90 FAIL; A73 car F1(on) 0.2105 < 0.80 FAIL (recall 2/15, Wilson 95 % 0.04-0.38) -> OVERALL 69d FAIL, arm BL not run",
+   "descriptive": "A73 two-wheeler F1(on) 0.303 (5/19 on found, 9 false on), not a gate. CARLA test: recall 0.994 but precision 0.437 (602 of 1440 off crops called on) while val (same scenarios as train) top1 0.952 -> the classifier does not transfer from the training scenes to the CCRb / highway test scenes even inside CARLA, and not to A73 daylight (sim-to-real gap). CARLA 0.9.16 two-wheelers render no brake light (addendum 69d-b).",
+   "files_sha256": {
+    "bl_score_carla_car_test.json": "2e816c8ababa586b8d0b4f101c784c1bce865716921ec7ca5bf727f58e60afc8",
+    "bl_score_a73_car.json": "e0378d61a681d02fc14be1e14f51447bfe66198c73d581bae1db132dca687d6d",
+    "bl_score_a73_two_wheeler.json": "f8e9ed4a77c63d744cc5ce617ec37a46ffa760b81ce49173beebbff5d76fe0a3"
+   }
   }
  }
 }
