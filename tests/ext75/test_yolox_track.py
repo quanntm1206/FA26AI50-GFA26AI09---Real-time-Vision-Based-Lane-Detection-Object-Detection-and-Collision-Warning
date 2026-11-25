@@ -37,7 +37,7 @@ def test_decode_thresholds():
 def test_nms_keeps_best_per_class():
     d = np.array([[0, 0, 10, 10, 0.9, 2], [1, 1, 10, 10, 0.8, 2], [1, 1, 10, 10, 0.7, 0]], np.float32)
     k = yt.nms(d)
-    assert len(k) == 2 and set(k[:, 4].round(2)) == {0.9, 0.7}
+    assert len(k) == 2 and sorted(np.round(k[:, 4].astype(float), 2).tolist()) == [0.7, 0.9]
 
 
 def test_letterbox_centres_wide_image():
