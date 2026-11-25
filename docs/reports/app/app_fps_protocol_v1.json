@@ -2768,6 +2768,68 @@
    "c_ppv": "alarm PPV (Parasuraman et al. 1997) = valid / (valid + invalid) warnings for S0 and S12, Wilson 95 %",
    "d_inter_rater": "needs a second annotator - not run (no second person available); reported as a limitation"
   },
-  "wording": "the 11 segments are reported as the A73 evaluation set with their history in this protocol; S12 vs S0 claims are worded at the level of the bootstrap interval"
+  "wording": "the 11 segments are reported as the A73 evaluation set with their history in this protocol; S12 vs S0 claims are worded at the level of the bootstrap interval",
+  "result": {
+   "date": "2026-11-26",
+   "file": "E:\\week_runs\\stats\\s0_s12.json sha256 76416bcd3359e8395801d1bbd59cd0378e14b3bec8cb78794b5b169813e8b4b0",
+   "a_bootstrap": {
+    "false_level1_per_h_S12_minus_S0": "-2.02 (95 % [-3.84, -0.42]) -> excludes 0",
+    "false_audible_per_h_S12_minus_S0": "-1.34 (95 % [-2.87, 0.0]) -> reaches 0, not conclusive",
+    "valid_threats_lost": "0 (95 % [0.0, 0.0])"
+   },
+   "b_poisson": {
+    "S0": {
+     "level1_per_h": 26.21,
+     "level1_95": [
+      20.72,
+      32.71
+     ],
+     "audible_per_h": 9.75,
+     "audible_95": [
+      6.53,
+      14.0
+     ]
+    },
+    "S12": {
+     "level1_per_h": 24.2,
+     "level1_95": [
+      18.93,
+      30.47
+     ],
+     "audible_per_h": 8.4,
+     "audible_95": [
+      5.44,
+      12.4
+     ]
+    }
+   },
+   "c_ppv": {
+    "S0": {
+     "level1": 0.527,
+     "level1_95": [
+      0.45,
+      0.6
+     ],
+     "audible": 0.586,
+     "audible_95": [
+      0.47,
+      0.69
+     ]
+    },
+    "S12": {
+     "level1": 0.547,
+     "level1_95": [
+      0.47,
+      0.62
+     ],
+     "audible": 0.621,
+     "audible_95": [
+      0.5,
+      0.73
+     ]
+    }
+   },
+   "wording": "S12 reduces false level >= 1 warnings by about 2 / h on the 11 A73 segments (interval excludes 0) with no threat lost; the audible reduction (-1.3 / h) is not distinguishable from 0 at this sample size; about half of all warnings are valid (PPV 0.53-0.62)"
+  }
  }
 }
