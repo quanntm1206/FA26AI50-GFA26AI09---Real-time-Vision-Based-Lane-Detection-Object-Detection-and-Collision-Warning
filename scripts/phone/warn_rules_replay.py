@@ -206,7 +206,8 @@ def gate_lead(level: int, ttc: float | None, range_m: float | None) -> tuple[int
 
 SUPPRESSORS = {"S2": ("v_min_kmh",), "S3": ("a_thr", "d0"), "S4": ("a_brake",), "S5": ("tau", "t_loom"),
               "S6": ("v_stop_kmh", "rep_s"), "S9": ("m", "hw"), "S10": ("p", "hw"),
-              "S12": ("m",), "S13": ("k", "w", "rmax"), "S14": ("a",)}      # S12 / S13 / S14: amendment 59
+              "S12": ("m",), "S13": ("k", "w", "rmax"), "S14": ("a",),
+              "S15": ("a", "z0")}      # S12 / S13 / S14: amendment 59; S15: amendment 61
 OPTIONAL = {"S9": {"win": 1.0, "min_rows": 3.0}, "S10": {"win": 1.0, "min_rows": 3.0}}     # optional keys with their defaults
 FOUR_WHEEL = {"car", "truck", "bus", "van"}     # S10: lead classes the view classifier (amendment 51b) applies to
 EGO_COLS = {"S2": "ego_speed_mps", "S4": "ego_along_mps2", "S6": "ego_speed_mps", "S9": "ego_speed_mps",
@@ -376,12 +377,15 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     S10 (amendment 58) blocks new onsets only, like S9: lead class car / truck / bus / van, median per-row P(front) of the track over the last `win` s
     (>= min_rows rows) >= p and median X < -hw. It needs `calib` (as S9), the columns x1, x2, cls and `view_probs` (view_probs.csv frame:
     video_ms, track_id, p_front); rows without a probability are skipped, none at all -> never blocks); missing calib / view_probs raises.
-    S12 / S13 / S14 (amendment 59) act on lead rows with level >= 1 after S2-S5, in the order S13, S9, S10, S12, S14, S6:
+    S12 / S13 / S14 (amendment 59) and S15 (amendment 61) act on lead rows with level >= 1 after S2-S5, in the order
+    S13, S9, S10, S12, S14, S15, S6:
     S13 holds a track's onset back until its level >= 1 has held for k consecutive lead rows and the median range of the track over the
     last w s is <= rmax (the onset becomes that row); a non-lead row of the track or a level 0 row resets the count.
     S12 blocks a new onset when `road` (road.csv frame: video_ms, divided) says divided at that video_ms AND closing_1s > v_ego + m AND
     |v_lat_1s| < 0.5 m/s (1 s window of the S9 features, >= 3 rows, needs `calib` and the ego speed). S14 blocks a new onset when
     ego speed < 1 m/s AND max ego_along_mps2 over the last 1 s < a.
+    S15 (amendment 61) blocks a new onset of a young track at far range: range_m > z0 AND the track's age (time since its FIRST row of any
+    kind, lead or not) < a s; range nan never blocks; the track may warn on a later row once the condition fails. Needs no ego / calib / road.
     """
     if variant not in ("base", "U1"):
         raise ValueError(f"mirror variant must be base or U1, got {variant!r}")
@@ -443,7 +447,12 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     groups = tr.assign(_vm=video).groupby("_vm", sort=True).indices
     if "S14" in sup:
         along = pd.to_numeric(tr["ego_along_mps2"], errors="coerce").to_numpy(float)
+    first_seen: dict[int, float] = {}   # S15: time (s) of the first row of each track
     for vm in sorted(groups):
+        if "S15" in sup:
+            for i in groups[vm]:
+                if np.isfinite(tid[i]):
+                    first_seen.setdefault(int(tid[i]), float(vm) / 1000.0)
         if "S14" in sup:
             t14 = float(vm) / 1000.0
             ega.append((t14, float(np.nanmax(along[groups[vm]])) if np.isfinite(along[groups[vm]]).any() else math.nan))
@@ -526,6 +535,9 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                         lv = 0
                     if lv >= 1 and onset_free and "S14" in sup and ego["S14"][i] < S14_V_STOP_MPS and any(
                             np.isfinite(a_) for _, a_ in ega) and np.nanmax([a_ for _, a_ in ega]) < sup["S14"]["a"]:
+                        lv = 0
+                    if lv >= 1 and onset_free and "S15" in sup and np.isfinite(rng[i]) and rng[i] > sup["S15"]["z0"] \
+                            and float(vm) / 1000.0 - first_seen[k] < sup["S15"]["a"]:
                         lv = 0
                     if lv >= 1 and onset_free:
                         t_now = float(vm) / 1000.0
@@ -687,7 +699,7 @@ def main(argv=None) -> int:
     ap.add_argument("--suppress", default=None,
                     help='amendment 40: optional onset suppressors on base / U1 lead rows, e.g. "S2:v_min_kmh=20;S3:a_thr=3,d0=2"; '
                          "S4:a_brake=B; S5:tau=T,t_loom=L; S6:v_stop_kmh=V,rep_s=R; S9:m=M,hw=HW[,win=1.0,min_rows=3] (needs --calib); S10:p=P,hw=HW[,win=1.0,min_rows=3] (needs --calib and --view-probs); "
-                         "S12:m=M (needs --calib, --road-dir, --ego-dir); S13:k=K,w=W,rmax=R; S14:a=A (needs --ego-dir). "
+                         "S12:m=M (needs --calib, --road-dir, --ego-dir); S13:k=K,w=W,rmax=R; S14:a=A (needs --ego-dir); S15:a=A,z0=Z0. "
                          "Run folders get a suffix like _S2v20_S3a3d2")
     ap.add_argument("--calib", type=Path, default=None,
                     help='amendment 49: JSON {"cx","v0","H"} or a map {"<segment id | run folder>": {...}, "default": {...}}, needed by S9')
