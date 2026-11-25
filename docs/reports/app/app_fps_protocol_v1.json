@@ -2466,6 +2466,22 @@
    "finding": "h1_precondition with the lane-free scripts/phone/geo_hold_replay.py: share equal 0.905, app lead-row recall 0.563 -> FAIL (the A73 runs had lane = on, so the app selects inside the ego lane polygon when lanes exist; E:/week_runs/a68/lead_parity_H0.json)",
    "change": "H0 / H1s / H1m use the lane-aware mirror scripts/phone/geo_hold_lanes_replay.py --a73-layout (amendment 54, lanes.csv + metrics.csv of each run); its H0 parity: share equal 0.99995, lead recall 0.99983 -> PASS (E:/week_runs/a68/lead_parity_lanes_H0.json)",
    "kept": "the lane-free H replays of the first grid run are moved to E:/week_runs/a68/replay_nolane_H (not scored)"
+  },
+  "result_offline": {
+   "date": "2026-11-25",
+   "files": {
+    "pessimistic": "E:/week_runs/a68/score/a68_score.json (sha256 4a97a8f4b8a2a298...)",
+    "optimistic": "E:/week_runs/a68/score/a68_optimistic.json (sha256 9e2a895afa8a7c08...)",
+    "tables": "E:/week_runs/a68/score/loso_vs_B12.md, loso_vs_B12_optimistic.md, loso_vs_H0*.md"
+   },
+   "base_B12": "level>=1: 72 invalid in 2.98 h = 24.2/h (CI 18.9-30.5), 87 valid threats; audible (I0): 70 onsets, 25 invalid = 8.40/h (S0 9.75/h), imminent 1/1",
+   "pessimistic_level1": "unlabelled counted invalid (272 clusters over all arms): H1m 24.9/h removed -2 lost 5 score -52; H1s 26.2/h -6 / 5 / -56; R13 11.4/h 38 / 24 / -202; R14 21.8/h 7 / 5 / -43; R15 21.5/h 8 / 5 / -42; R16 11.8/h 37 / 32 / -283; RC 44.4/h -60 / 11 / -170; RE 55.1/h -92 / 11 / -202 -> all FAIL",
+   "optimistic_level1": "every unlabelled cluster counted neutral (best case): H1m / H1s 20.8/h removed 10 lost 5 (worst segment 2) score -40; R13 -212; R14 -43; R15 -42; R16 -282; RC 23.9/h removed 1 lost 13 score -129; RE 24.5/h removed -1 lost 9 score -91 -> all FAIL even in the best case",
+   "labels_decision": "owner labelling of the 272 unlabelled clusters cannot change any verdict (labels never restore a lost valid threat and every arm fails in the best case), so the label page was not needed; reported instead of the registered labelling step",
+   "audible": "RT: LOSO chose I0 in 11/11 folds = B12 unchanged (gate pass is vacuous, no improvement); RE held-out audible 15.46/h, RC 37.3/h (limit 1.10 x 8.40 = 9.24) -> FAIL",
+   "h1_reading": "the calibrated corridor removes up to 10 invalid onsets but loses 5 owner-labelled valid threats (2 in one segment): with lanes on, the corridor only decides when no ego lane exists, and shifting cx / horizon moves which far vehicle is lead",
+   "combination": "no level>=1 arm passes -> no combination; no phone port / ABBA (registered: winner only)",
+   "verdict": "S12 (B12) cannot be improved further by any of the fixes of amendments 59-67 nor by the calibrated corridor on the A73 test drives"
   }
  }
 }
