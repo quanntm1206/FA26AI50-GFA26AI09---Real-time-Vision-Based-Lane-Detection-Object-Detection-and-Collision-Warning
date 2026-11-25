@@ -459,6 +459,13 @@ def actors_bbox_overlap_xy(actor_a, actor_b) -> bool:
     return oriented_bbox_overlap_xy(c1, y1, e1, c2, y2, e2)
 
 
+# amendment 65: pass 2 must replay pass 1 exactly until the brake onset. The crash study switched the ego to a PI
+# throttle loop whenever a brake schedule was set, which made the ego slow down long before t_brake (pre-brake gap
+# off by up to 75 m vs pass 1). False = pass-2 ego uses the pass-1 speed hold until t_brake; the brake branch disables
+# CV at the onset, so the braking itself is unchanged.
+PASS2_PI_PREBRAKE = False
+
+
 def pi_speed_control(
     v_meas_mps: float,
     v_target_mps: float,
@@ -3073,7 +3080,7 @@ def run_fcw_capture(
                     # early (t>=1.0) so the warm-up->PI hand-over window sees no speed step.
                     v_tgt = ego_kmh / 3.6
                     v_meas = _horizontal_speed(ego)
-                    if sched is not None:
+                    if sched is not None and PASS2_PI_PREBRAKE:
                         # Pass-2: no CV during warmup either.
                         _disable_cv(ego, carla)
                         _set_forward_velocity(carla, ego, float(v_tgt))
@@ -3123,7 +3130,7 @@ def run_fcw_capture(
                     )
                     v_tgt = ego_kmh / 3.6
                     v_meas = _horizontal_speed(ego)
-                    if sched is not None:
+                    if sched is not None and PASS2_PI_PREBRAKE:
                         _disable_cv(ego, carla)
                         _set_forward_velocity(carla, ego, float(v_tgt))
                         ego_cv_frozen = True
@@ -3181,7 +3188,7 @@ def run_fcw_capture(
                     )
                     v_tgt = ego_kmh / 3.6
                     v_meas = _horizontal_speed(ego)
-                    if sched is not None:
+                    if sched is not None and PASS2_PI_PREBRAKE:
                         _disable_cv(ego, carla)
                         ego_cv_frozen = True
                         if not ego_pi_live:

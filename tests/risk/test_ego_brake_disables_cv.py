@@ -15,10 +15,12 @@ def test_ego_brake_schedule_disables_cv_unconditionally():
     assert "CV / set_target must be off" in block
 
 
-def test_pass2_cruise_skips_ego_cv_when_sched_set():
+def test_pass2_prebrake_replays_pass1_ego_control():
+    """amendment 65: before t_brake the pass-2 ego uses the pass-1 speed hold (PI branch only behind the flag);
+    the brake branch (tested above) disables CV at the onset."""
     text = CAPTURE.read_text(encoding="utf-8")
-    assert "Pass-2 (sched set): NEVER arm ego CV" in text
-    assert "if sched is not None:" in text
+    assert "PASS2_PI_PREBRAKE = False" in text
+    assert text.count("if sched is not None and PASS2_PI_PREBRAKE:") == 3
 
 
 def test_brake_ramp_helper_still_present():
