@@ -2276,6 +2276,15 @@
   "evaluation": "stage 1 dev (selection): rules on the dev S0 replay (E:/week_runs/a61/replay_dev/S0); stage 2 test: LOSO over the 11 test segments choosing among I0 and I1 grid (score = audible invalid removed vs I0 - 10 x imminent missed) on the S0 replay of amendment 59",
   "gate": "on the LOSO held-out aggregate: (1) 0 imminent threats without an audible warning; (2) audible invalid/h <= 50 % of the S0 level->=1 invalid/h (26.2/h -> <= 13.1/h); (3) median TTC at the audible onset of caught imminent threats >= 1.0 s; (4) intra-rater kappa >= 0.6. Advisory tier unchanged (S0, or S12 when its default change is approved)",
   "code": "Kiro: tier label page + scoring script (spec docs/specs/kiro_a64.md, local); Claude reviews / runs",
-  "limits": "single rater; dev and test segments seen before; the tier definition is new and registered before any tier number; old single-tier numbers stay in the report unchanged"
+  "limits": "single rater; dev and test segments seen before; the tier definition is new and registered before any tier number; old single-tier numbers stay in the report unchanged",
+  "result": {
+   "date": "2026-11-25",
+   "labels": "owner tiers E:/week_runs/label_tier/labels.csv (sha256 99c3e94d...6520, 128 rows: imminent 5, advisory 123, unsure 0) + labels_retest.csv (sha256 dc92778a...381d, 26 rows: advisory 26)",
+   "stage1_dev": "E:/week_runs/a64/stage1/tier_eval.json: imminent 4 (of 36 tiered); every rule (I0, I1_A2, I1_A3, I1_A4) catches 2/4 and misses 2/4 -> even a level-2 onset on every lead misses half of the dev imminent threats; I0 audible 49 onsets, audible invalid 33/h (1.0 h); I1_A4 31/h; median TTC at first audible onset of caught imminent 1.35 s",
+   "stage2_test_loso": "E:/week_runs/a64/stage2/tier_eval.json: LOSO chose I0 in 11/11 folds; held-out audible 75 onsets, audible invalid 29 = 9.75/h (CI95 6.53-14.00) vs S0 level>=1 26.21/h; imminent 1 (of 92), caught 1, missed 0; median TTC at audible onset 0.90 s",
+   "retest": "kappa 0.0 (n 26, raw agreement 0.962): the only imminent in the sample (20261004_100056_0513599) was re-labelled advisory; kappa is 0 because the sample has a single imminent",
+   "gate": "c1 true, c2 true (9.75 <= 13.1), c3 false (0.90 < 1.0 s), c4 false (kappa 0.0 < 0.6) -> FAIL; tier line stops as registered",
+   "reading": "imminent threats are rare in the drives (5 of 128 valid threats) so neither rule selection nor kappa has power; dev shows the level-2 onset misses 2 of 4 imminent threats -> the open question is audible coverage of real collision courses, moved to amendment 65 (CARLA collisions)"
+  }
  }
 }
