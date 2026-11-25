@@ -2226,5 +2226,17 @@
    },
    "next": "before Kotlin: register a sign-aware miss-distance gate (bearing-rate X_c = X + v * TTC, box-centre vs KLT as two candidates) selected on dev, then LOSO on the test segments; the box-centre variant needs no new phone code"
   }
+ },
+ "amendment_63": {
+  "registered": "2026-11-25, owner: 'duyệt' (direction-aware miss-distance gate after amendment 62); before any number",
+  "signal": "at a lead onset row (time t, box (x1, y1, x2, y2), filter ttc): X_now = ((x1+x2)/2 - cx) * H / (y2 - v0) (calib as amendments 60 / 62; y2 <= v0 + 2 -> no block); lateral rate v = sum over consecutive rows k -> k+1 of the same track in [t - 1, t] (any row, lead or not) of du_k * H / (mean y2 - v0) divided by the sum of their dt (>= 1 pair, else no block); candidate A: du = box-centre shift; candidate B: du = KLT median shift of amendment 62 (pair_du); TTC = the onset row ttc_s capped at 4.0 s (nan -> no block); X_c = X_now + v * TTC",
+  "rule": "block the NEW onset only if the predicted lateral trajectory stays outside the ego corridor on one side over [0, TTC]: (X_now > hw AND X_c > hw) OR (X_now < -hw AND X_c < -hw); cut-ins and crossings (trajectory entering or crossing [-hw, hw]) are never blocked",
+  "grid": "hw {1.0, 1.25, 1.5, 2.0} m for A and for B",
+  "stage1_dev_onset_level": "A73 dev 107 owner-labelled onsets (amendment 62 matching on E:/week_runs/a61/replay_dev/S0); onset-level evaluation (a blocked onset is removed, later re-fire not modelled); PASS for a candidate if some hw has 0 valid-threat removed AND >= 10 invalid removed; the reported point = the smallest-loss, then most-invalid-removed hw",
+  "stage1b_dev_replay": "candidate A only (no new phone code): suppressor S16:hw=HW in warn_rules_replay (blocked onsets may re-fire, as S9 / S12), dev replay scored with loso_eval against the dev labels, unlabelled pessimistic; must keep 0 valid-threat lost and >= 10 invalid removed at the stage-1 hw (or any grid hw)",
+  "stage2_test": "only if stage 1b PASS: S16 grid on the 11 test segments, loso_eval with label_F + label_a59 (S0 = amendment 59 S0 replay), gate as amendment 59 (LOSO score > 0, no held-out segment loses >= 2, median warning TTC of kept threats not lower by > 0.3 s); pessimistic first, new unlabelled onsets to the owner blind if the verdict depends on them",
+  "candidate_B": "B is reported in stage 1 only; if B removes >= 5 more invalid than A at 0 dev loss, B gets its own amendment (needs phone LK code); else A is the line",
+  "code": "Kiro: S16 in warn_rules_replay.py + tests, stage-1 script scripts/phone/miss_distance_eval.py; spec docs/specs/kiro_a63.md (local)",
+  "limits": "dev already used in amendments 45-62 (selection set); test segments seen in 58-61; final claim needs a fresh recording"
  }
 }
