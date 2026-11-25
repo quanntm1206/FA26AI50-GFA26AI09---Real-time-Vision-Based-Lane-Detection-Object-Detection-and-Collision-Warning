@@ -2310,6 +2310,20 @@
   "phone": "same clips on the A73 (battery, thermal 0, chunks of <= 7 clips, run_app_test_queue.ps1 -Group B -KittiDir <imm replay dir>): parity = |lead time phone - PC| <= 0.3 s in >= 90 % of episodes warned on both; gate G1/G2 reported on the phone path (G3 uses the PC t_aud)",
   "code": "Kiro from spec docs/specs/kiro_a65_imminent.md (local): new families in carla_fcw_capture.py on branch carla/a65-imminent of E:/wt_cursor_safegap; scorer scripts/carla/score_imm.py + run_imm_pipeline.sh in this worktree; Claude reviews, runs, commits",
   "disk": "captures E:/carla_imm (STOP below 3 GB free on E:), work E:/week_runs/a65",
-  "limits": "simulation imagery (sim-to-real gap for the detector; result = lower bound for detection-limited families); single ego vehicle model; scripted actors; no driver model beyond the fixed 1.2 s reaction"
+  "limits": "simulation imagery (sim-to-real gap for the detector; result = lower bound for detection-limited families); single ego vehicle model; scripted actors; no driver model beyond the fixed 1.2 s reaction",
+  "plan": {
+   "capture_commit": "15f0d65 (branch carla/a65-imminent, E:/wt_cursor_safegap)",
+   "episodes": {
+    "highway (Town13)": "156: CCRb 24, MOTOb 48, CUTIN_CLOSE 24, MOTO_CUTIN 48, REVEAL 12",
+    "ped Town01/02/05": "60 each: PED 48, PED_OBS 12"
+   },
+   "dry_run_sha256": {
+    "crash_imm_ped_town05_v1": "59db7e0db1a9cfe2e429b7f336cfd8c6bdf996a2b4e74c618f96b4828a3a3197",
+    "crash_imm_ped_town02_v1": "59db7e0db1a9cfe2e429b7f336cfd8c6bdf996a2b4e74c618f96b4828a3a3197",
+    "crash_imm_ped_town01_v1": "59db7e0db1a9cfe2e429b7f336cfd8c6bdf996a2b4e74c618f96b4828a3a3197",
+    "crash_imm_highway_v1": "9ed59eb1e73f5897d2630fafc59e7dba17ac013da4468d29bf273bf7e9b37a97"
+   },
+   "dry_run_files": "E:/week_runs/a65/plan_<config>.json"
+  }
  }
 }
