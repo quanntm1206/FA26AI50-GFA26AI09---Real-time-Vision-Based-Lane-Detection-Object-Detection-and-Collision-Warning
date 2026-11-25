@@ -2460,6 +2460,12 @@
   "media": "F:/a68_media: A/B videos A73 (S0 | B12 | best) around S12 blocks and kept / removed onsets, CARLA collision demos (LBRAKE / REVEAL / CUTIN) with warning overlay and GT, stills, README (sources, commits, times)",
   "report": "docs/reports/app/s12_improve_v68.md + .docx; charts drawn by scripts from data shipped with the report",
   "code": "self-written (Kiro paused): scripts/phone/a68_grid.py, a68_score.py, a68_charts.py + tests",
-  "limits": "owner is the single labeller; dev / test segments seen before (amendments 59-67); CARLA has no S12 effect"
+  "limits": "owner is the single labeller; dev / test segments seen before (amendments 59-67); CARLA has no S12 effect",
+  "addendum_68a": {
+   "date": "2026-11-25, before any H1 number",
+   "finding": "h1_precondition with the lane-free scripts/phone/geo_hold_replay.py: share equal 0.905, app lead-row recall 0.563 -> FAIL (the A73 runs had lane = on, so the app selects inside the ego lane polygon when lanes exist; E:/week_runs/a68/lead_parity_H0.json)",
+   "change": "H0 / H1s / H1m use the lane-aware mirror scripts/phone/geo_hold_lanes_replay.py --a73-layout (amendment 54, lanes.csv + metrics.csv of each run); its H0 parity: share equal 0.99995, lead recall 0.99983 -> PASS (E:/week_runs/a68/lead_parity_lanes_H0.json)",
+   "kept": "the lane-free H replays of the first grid run are moved to E:/week_runs/a68/replay_nolane_H (not scored)"
+  }
  }
 }

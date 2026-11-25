@@ -64,13 +64,14 @@ def replay(name: str, runs: Path, extra: list[str], out: Path) -> tuple[str, int
 
 
 def relead(variant: str, sets: dict, out: Path) -> Path:
-    """geo_hold_replay per run with the variant's corridor -> <out>/leads_<variant>/<run name>/tracks.csv (+ copies of run files)."""
+    """Lane-aware geo_hold mirror (amendment 68a: geo_hold_lanes_replay.py --a73-layout, the A73 runs had lane = on; the lane-free
+    geo_hold_replay.py failed the h1_precondition, recall 0.56) per run with the variant's corridor -> <out>/leads_<variant>/<run name>."""
     dst = out / f"leads_{variant}"
     for run_dir in sorted(p for p in RUNS.iterdir() if (p / "tracks.csv").is_file()):
         seg = run_dir.name.split("_", 1)[1]
         cx, cy, ch = sets[variant][seg]
-        rc = run([PY, str(REPO / "scripts/phone/geo_hold_replay.py"), "--runs", str(run_dir), "--out", str(dst / run_dir.name),
-                  "--w", str(W), "--h", str(H), "--cx", str(cx), "--cy", str(cy), "--cam-h", str(ch)],
+        rc = run([PY, str(REPO / "scripts/phone/geo_hold_lanes_replay.py"), "--runs", str(run_dir), "--lanes", str(RUNS), "--a73-layout",
+                  "--out", str(dst / run_dir.name), "--w", str(W), "--h", str(H), "--cx", str(cx), "--cy", str(cy), "--cam-h", str(ch)],
                  out / f"leads_{variant}_{run_dir.name}.log")
         if rc:
             raise RuntimeError(f"geo_hold_replay failed for {variant} {run_dir.name}")
