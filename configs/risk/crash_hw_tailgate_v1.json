@@ -1,0 +1,104 @@
+{
+ "camera": {
+  "width": 1280,
+  "height": 720,
+  "fov_deg": 90.0,
+  "mount_xyz_m": [
+   0.8,
+   0.0,
+   1.5
+  ],
+  "pitch_deg": -3.0
+ },
+ "ego_blueprint": "vehicle.tesla.model3",
+ "capture_version": 2,
+ "carla": {
+  "version": "0.9.16",
+  "map": "Town04",
+  "fixed_delta_seconds": 0.05,
+  "record_every_ticks": 2,
+  "seed": 7001
+ },
+ "ego_width_m": 2.1,
+ "speed_pi": {
+  "kp": 1.0,
+  "ki": 0.2
+ },
+ "log_inpath_actor": true,
+ "weathers": [
+  {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  {
+   "name": "WetCloudyNoon",
+   "adverse": false
+  }
+ ],
+ "scenarios": {
+  "CCRb": {
+   "ego_kmh": [
+    40,
+    60
+   ],
+   "lead_kmh_follow_ego": true,
+   "follow_gap_m": [
+    5,
+    8,
+    25
+   ],
+   "lead_decel_mps2": [
+    6,
+    8
+   ],
+   "cruise_s": 6.0,
+   "overlaps": [
+    1.0
+   ],
+   "weathers": "both"
+  },
+  "MOTOb": {
+   "ego_kmh": [
+    40,
+    60
+   ],
+   "lead_kmh_follow_ego": true,
+   "follow_gap_m": [
+    5,
+    8,
+    25
+   ],
+   "lead_decel_mps2": [
+    6,
+    8
+   ],
+   "cruise_s": 6.0,
+   "overlaps": [
+    1.0
+   ],
+   "weathers": "both"
+  }
+ },
+ "lead_blueprints": [
+  "vehicle.dodge.charger_2020"
+ ],
+ "moto_blueprints": [
+  "vehicle.vespa.zx125",
+  "vehicle.kawasaki.ninja"
+ ],
+ "walker_blueprints": [
+  "walker.pedestrian.0010"
+ ],
+ "schema": "quan-carla-crash-protocol-v2.1",
+ "status": "locked",
+ "date": "2026-11-25",
+ "parent_protocol": "crash_v21_test_highway.json",
+ "role": "amendment 70 tailgating-tier confirmation capture (new speeds / gaps / seed; never used for tuning)",
+ "note": "research in simulation; not a safety validation",
+ "amendment_65": "2026-11-25 imminent collision families (LBRAKE via CCRb/MOTOb, CUTIN_CLOSE + MOTO_CUTIN with slower other vehicle, REVEAL cut-out); see app_fps_protocol_v1.json amendment_65",
+ "route_skip_first": 12,
+ "apply_route_skip": true,
+ "spawn_take": 4,
+ "amendment_65a": "2026-11-25 before any capture number: Town13 is not installed in E:/Tools/CARLA/0.9.16 (AdditionalMaps removed, E: has no room to re-add) -> highway families on Town04 probe-passing spawns as crash_test_highway_v1 (route_skip_first 12, spawn_take 4); everything else as v1",
+ "amendment_70": "2026-11-26 see app_fps_protocol_v1.json amendment_70"
+}

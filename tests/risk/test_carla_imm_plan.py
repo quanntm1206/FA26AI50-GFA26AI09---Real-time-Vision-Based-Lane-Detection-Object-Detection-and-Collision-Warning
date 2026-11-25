@@ -229,7 +229,7 @@ def _old_v2_config_paths() -> list[Path]:
     """Every pre-existing capture_version-2 protocol (everything except the new crash_imm_* (65) and crash_bl_* (69d))."""
     out = []
     for path in sorted(_CONFIGS.glob("*.json")):
-        if path.name.startswith(("crash_imm_", "crash_bl_")):
+        if path.name.startswith(("crash_imm_", "crash_bl_", "crash_hw_")):
             continue
         try:
             proto = _load(path)
