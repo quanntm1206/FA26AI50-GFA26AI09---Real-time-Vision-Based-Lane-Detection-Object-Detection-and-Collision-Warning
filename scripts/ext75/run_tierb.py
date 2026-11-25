@@ -120,6 +120,18 @@ def a73(sysname: str, s: dict, root: Path) -> None:
     run([PY, "scripts/phone/warn_rules_replay.py", "--runs", str(cin), "--out", str(rep), *REPLAY_A73], root / "a73.log")
 
 
+def c2k(sysname: str, s: dict, root: Path) -> None:
+    """comma2k19 188 segments (mp4 of scripts/oprun c2k_run.sh), calibration of c2k_run.sh (fy 910, cx 582, cy 437, cam_h 1.22), replay base."""
+    raw, cin, rep = root / "raw", root / "in", root / "replay"
+    for mp4 in sorted(Path("/mnt/e/week_runs/c2k/mp4").glob("c*.mp4")):
+        if (raw / f"{sysname}_{mp4.stem}" / "tracks.csv").is_file():
+            continue
+        run([PY, "scripts/phone/pc_ttc_kitti.py", "--dtt", DTT, *det_args(s), "--seqs", mp4.stem, "--video", str(mp4), "--sample-fps", "10",
+             "--fy", "910", "--cx", "582", "--cy", "437", "--cam-h", "1.22", "--run-prefix", f"{sysname}_", "--out", str(raw)], root / "c2k.log")
+    prep(raw, cin)
+    run([PY, "scripts/phone/warn_rules_replay.py", "--runs", str(cin), "--out", str(rep), "--variants", "base"], root / "c2k.log")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--system", choices=sorted(SYSTEMS), required=True)
@@ -133,6 +145,8 @@ def main(argv=None) -> int:
             carla(a.system, s, Path(f"/mnt/e/week_runs/a75/{a.system}"))
         elif step == "a73":
             a73(a.system, s, Path(f"/mnt/f/a75_runs/{a.system}/a73"))
+        elif step == "c2k":
+            c2k(a.system, s, Path(f"/mnt/f/a75_runs/{a.system}/c2k"))
         print(f"{a.system} {step} done", flush=True)
     return 0
 
