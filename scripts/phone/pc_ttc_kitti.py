@@ -64,7 +64,12 @@ def main(argv=None) -> int:
     ap.add_argument("--cam-h", type=float, default=CAM_H)
     ap.add_argument("--horizon-y", type=float, default=None,
                     help="amendment 66b: horizon row of the corridor lateral (default None = --cy)")
+    ap.add_argument("--name-map", default=None,
+                    help="amendment 75: JSON {model class name: app class} for non-BDD detectors (e.g. COCO person -> pedestrian); unmapped names dropped")
+    ap.add_argument("--run-prefix", default="pcD1ekfh_", help="amendment 75: run folder prefix (default unchanged)")
+    ap.add_argument("--nms-iou", type=float, default=0.7, help="amendment 75: NMS IoU of the detector (Ultralytics default 0.7)")
     a = ap.parse_args(argv)
+    name_map = json.loads(a.name_map) if a.name_map else None
     FY, CX, CY, CAM_H = a.fy, a.cx, a.cy, a.cam_h
     HY = a.horizon_y if a.horizon_y is not None else CY
     sys.path.insert(0, str(Path(a.dtt) / "src"))
@@ -116,7 +121,7 @@ def main(argv=None) -> int:
             frames = video_frames()  # streamed: 1080p frames are not held in memory
         else:
             frames = sorted((tio.tracking_dir(cfg) / "image_02" / seq).glob("*.png"))
-        run = out / f"pcD1ekfh_{seq}"
+        run = out / f"{a.run_prefix}{seq}"
         run.mkdir(parents=True, exist_ok=True)
         rc = {"range": "pc_prior", "ttc": "pc_ekf_h", "lead": "pc_geo", "fy": FY, "cx": CX, "cy": CY, "cam_h": CAM_H}
         if a.horizon_y is not None:
@@ -131,13 +136,16 @@ def main(argv=None) -> int:
             vt = None
             if a.video:
                 vt, p = p
-            r = model.track(p if a.video else str(p), persist=True, tracker="bytetrack.yaml", imgsz=a.imgsz, conf=a.conf, device=device, verbose=False)[0]
+            r = model.track(p if a.video else str(p), persist=True, tracker="bytetrack.yaml", imgsz=a.imgsz, conf=a.conf, iou=a.nms_iou,
+                            device=device, verbose=False)[0]
             t = vt if vt is not None else fi / FPS
             dets = []
             if r.boxes is not None and r.boxes.id is not None:
                 for box, tid, c, cl in zip(r.boxes.xyxy.cpu().numpy(), r.boxes.id.cpu().numpy(), r.boxes.conf.cpu().numpy(),
                                            r.boxes.cls.cpu().numpy()):
                     name = model.names[int(cl)]
+                    if name_map is not None:
+                        name = name_map.get(name)
                     if name not in D1_TO_KITTI:
                         continue
                     x1, y1, x2, y2 = (float(v) for v in box)

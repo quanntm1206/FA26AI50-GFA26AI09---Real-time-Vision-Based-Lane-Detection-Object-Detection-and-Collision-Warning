@@ -9,7 +9,8 @@ export DTT_ROOT="/mnt/e/Đồ án"
 PY=/home/admin_mugen/adas_exp/.venv/bin/python
 PYS=${PYS:-$PY}   # python with pandas + numpy for prep / score
 DTT=/mnt/d/FA26AI71_pipe/Distance_TTC_v2
-DD=/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-d/train/weights/best.pt
+DD=${DD:-/mnt/d/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-d/train/weights/best.pt}
+# amendment 75: another detector through the same pipeline: DD=<weights> DET_IMGSZ / DET_CONF / DET_NMS / NAME_MAP (JSON) env vars (unset = OURS defaults)
 CAPS=${CAPS:-${CAP:-/mnt/e/carla_imm/capture_imm_v1}}
 W=${WORK:-/mnt/e/week_runs/a65/pc}
 REPO=/mnt/e/wt_app_test
@@ -43,7 +44,8 @@ fi
 if want detect; then   # 2. detector + tracker + EKF TTC, one run folder per episode
   while IFS=$'\t' read -r cap ep id; do
     [ -s "$W/cam_raw/pcD1ekfh_$id/tracks.csv" ] && continue
-    $PY scripts/phone/pc_ttc_kitti.py --dtt $DTT --weights $DD --seqs "$id" --video "$W/mp4/$id.mp4" \
+    $PY scripts/phone/pc_ttc_kitti.py --dtt $DTT --weights "$DD" --seqs "$id" --video "$W/mp4/$id.mp4" \
+      ${DET_IMGSZ:+--imgsz "$DET_IMGSZ"} ${DET_CONF:+--conf "$DET_CONF"} ${DET_NMS:+--nms-iou "$DET_NMS"} ${NAME_MAP:+--name-map "$NAME_MAP"} \
       --sample-fps 10 --fy 640 --cx 640 --cy 360 --cam-h 1.5 ${HORIZON_Y:+--horizon-y "$HORIZON_Y"} --out "$W/cam_raw" < /dev/null >> "$W/detect.log" 2>&1 || echo "detect $id FAIL"
   done < "$W/episodes.txt"
 fi
