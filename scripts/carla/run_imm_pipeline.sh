@@ -57,7 +57,7 @@ w = Path(sys.argv[1])
 cam_in, ego_dir = w / "cam_in", w / "ego"
 pairs = [l.rstrip("\n").split("\t") for l in open(w / "episodes.txt", encoding="utf-8") if l.strip()]
 speeds: dict = {}
-for cap in sorted({Path(c) for c, _ in pairs}):
+for cap in sorted({Path(c) for c, *_ in pairs}):
     with open(cap / "frames.jsonl", encoding="utf-8") as f:
         for line in f:
             if line.strip():

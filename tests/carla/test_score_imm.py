@@ -126,3 +126,11 @@ def test_wilson():
     assert si.wilson(0, 0) is None
     lo, hi = si.wilson(5, 5)
     assert hi > 0.999 and 0.5 < lo < 0.6
+
+
+def test_find_runs_accepts_replay_variant_prefix(tmp_path):
+    d = tmp_path / "base_T_capxaxxep000"
+    d.mkdir()
+    (d / "tracks.csv").write_text("video_ms\n", encoding="utf-8")
+    found = si.find_runs(tmp_path, "pc", ["cap_a__ep000"])
+    assert found == {"cap_a__ep000": d}

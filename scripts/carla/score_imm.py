@@ -256,10 +256,13 @@ def find_runs(runs: Path, mode: str, episodes: list[str]) -> dict[str, Path]:
     folders = sorted({p.parent for p in Path(runs).rglob("tracks.csv") if "attempt" not in p.parent.name})
     found: dict[str, Path] = {}
     if mode == "pc":
+        # warn_rules_replay.py writes <variant>_T_<id> (e.g. base_T_<id>); cam_in folders are T_<id>
         by_name = {p.name: p for p in folders}
         for ep in episodes:
-            if f"T_{safe(ep)}" in by_name:
-                found[ep] = by_name[f"T_{safe(ep)}"]
+            for name in (f"T_{safe(ep)}", f"base_T_{safe(ep)}"):
+                if name in by_name:
+                    found[ep] = by_name[name]
+                    break
     else:
         eps = set(episodes)
         for p in folders:
