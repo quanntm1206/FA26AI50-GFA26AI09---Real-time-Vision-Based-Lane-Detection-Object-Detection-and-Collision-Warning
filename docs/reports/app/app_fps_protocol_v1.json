@@ -2851,6 +2851,21 @@
    "pass": "G1 and G2; then the rider prior joins the phone comparison as its own arm (default unchanged until the owner decides)"
   },
   "descriptive": "amendment 70 tailgate tier on CARLA motorcycles with the new prior; amendment 72 R1 for two-wheelers; A73 PPV",
-  "limits": "KITTI Cyclists ride bicycles, VN riders ride scooters / motorbikes (seated height may differ); CARLA rider assets are synthetic"
+  "limits": "KITTI Cyclists ride bicycles, VN riders ride scooters / motorbikes (seated height may differ); CARLA rider assets are synthetic",
+  "result": {
+   "date": "2026-11-26",
+   "files": {
+    "rider_prior.json": "5cb24e8b9908e5bc065bc3a1b55fb29d5b1965fb9aa8d6bda64014ed90e2ffa2",
+    "g1_range.json": "0b0394b3544911877050ddbad4b3986e567e5d2bcff38e92906311c100b40d49",
+    "g2_vs_b12.json": "0b2914148beb6116e8131ac21243f744242d2f64fbe198b6bb9d1793049db0d3",
+    "control_vs_b12.json": "34cd15c45d56d1e22d1e53c1c76b2810cd147bd16b6298fe22347d2de337aea3"
+   },
+   "calibration": "KITTI Tracking, 425 rider-Cyclist matches in 6 sequences: H_rider = 1.504 m (sequence bootstrap 95 % 1.41-1.59); the old 1.761 m prior gave a median +17 % range error on KITTI riders",
+   "G1_range": "rider - car median signed rel. error: < 10 m 0.312 -> 0.055, 10-20 m 0.290 -> 0.088 (<= 0.10) PASS; 20-40 m 0.313 -> 0.124 (descriptive)",
+   "G2_no_harm_A73": "false level>=1 24.20 -> 25.88 / h (<= 1.10x ok), false audible 8.40 -> 8.74 / h (ok), valid threats lost 1 (segment 20261004_132657, label t 706.1 s) -> FAIL; +5 false onsets on 4 segments",
+   "control": "identity rewrite (scale 1.0) reproduces B12 exactly (all differences 0) -> the loss is caused by the prior, not by the rewrite",
+   "gate": "OVERALL FAIL (G2); the rider prior is not used in the phone comparison",
+   "reading": "the prior fixes the range bias (G1) but a correct shorter rider range lets more rider tracks inside the 40 m gate and lowers the S12 closing estimate (both scale with range), adding false onsets and shifting one valid onset; a range fix alone is not enough without re-tuning the range-based gates, which would be a new amendment"
+  }
  }
 }
