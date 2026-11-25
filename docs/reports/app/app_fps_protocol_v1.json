@@ -2210,6 +2210,21 @@
   "metrics": "per group (invalid / valid-threat / valid-no-threat): coverage (onsets with a value), median / p75 of |v|; AUC of |v| invalid vs valid-threat for KLT and box on the onsets where both exist, and KLT on all covered onsets; median inliers per pair; runtime per pair on the PC (descriptive)",
   "decision": "GO to step 2 (Kotlin LK + A73 microbenchmark + parity, separate amendment) only if ALL: (1) AUC_klt >= AUC_box + 0.05 on the common onsets, (2) KLT coverage of invalid onsets >= 50 of 62, (3) median |v_lat_klt| of valid threats <= 0.5 m/s. Otherwise negative: report, stop the lateral-motion line",
   "code": "Kiro: E:/week_runs/a62_klt.py from spec docs/specs/kiro_a62_klt.md (local, not committed); Claude runs / reviews",
-  "output": "E:/week_runs/a62/klt.json, klt_rows.csv"
+  "output": "E:/week_runs/a62/klt.json, klt_rows.csv",
+  "code_note": "script landed as scripts/phone/klt_lateral.py (+ tests/phone/test_klt_lateral.py) instead of E:/week_runs/a62_klt.py (Kiro workspace limit); method unchanged",
+  "result": {
+   "date": "2026-11-25",
+   "files": "E:/week_runs/a62/klt.json, klt_rows.csv; checks E:/week_runs/a62_check.py",
+   "coverage": "107/107 labelled onsets matched to an S0 onset; frame pairs used 1095 of 1097; median 28 inliers per pair; every onset had >= 3 track rows in the 1 s window (rows of the track counted whether lead or not)",
+   "auc_invalid_vs_threat": "KLT 0.853 vs box-centre LS slope 0.667 (62 invalid / 36 threat, same onsets)",
+   "median_abs_v_klt_valid_threat": 0.447,
+   "decision": "cond1 True, cond2 True (62/62), cond3 True -> GO to step 2 as registered",
+   "extra_descriptive": {
+    "box_centre_bearing_analogue": "the same KLT formula with du = box-centre shift between rows (no feature tracking): AUC 0.834 -> most of the gain comes from the measure itself (image-plane bearing rate scaled at the current depth, without the range-change term = a constant-bearing / collision-course test), not from KLT",
+    "thresholds_klt": "|v|>0.5: invalid 60 / threat 17; >1.0: 53 / 11; >1.5: 43 / 5; >2.0: 26 / 3; >3.0: 14 / 3 (sign-blind; the remaining threats with large |v| need a direction-aware miss-distance rule)",
+    "pc_cost": "median 33 ms per pair on the PC incl. corner detection on the full frame mask (not representative of a ROI-only phone LK)"
+   },
+   "next": "before Kotlin: register a sign-aware miss-distance gate (bearing-rate X_c = X + v * TTC, box-centre vs KLT as two candidates) selected on dev, then LOSO on the test segments; the box-centre variant needs no new phone code"
+  }
  }
 }
