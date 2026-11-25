@@ -2201,5 +2201,15 @@
    "verdict": "stage 1 FAIL (no grid point with 0 dev valid-threat lost; best a2.0z10 19 removed / 2 lost, score -1); stage 2 (test segments) not run, as registered",
    "reading": "track birth at far range is not a nuisance-only signature: sudden cut-ins and vehicles appearing late in the corridor are real threats with short TTC at birth; an age gate trades exactly those. Not pursued."
   }
+ },
+ "amendment_62": {
+  "registered": "2026-11-25, owner: 'duyệt' (KLT lateral motion, step 1 offline; Kiro writes the code); before any number",
+  "question": "does the lateral image motion of the lead measured by KLT feature tracking inside the box separate invalid onsets from valid threats better than the box-centre lateral speed, including at track birth (a single frame pair suffices)?",
+  "data": "A73 dev 090054 / 094055 / 100056 only: the 107 owner-labelled onsets (labels_owner_dev4.csv) matched (1.0 s) to the S0 onsets of E:/week_runs/a61/replay_dev/S0 (tracks.csv of the S0 replay); video E:/A73_raw/drive_20261004/raw/Movies/LaneTeach/LaneTeach_<seg>.mp4 (owner recordings); calibration {cx, v0, H} = amendment 60 (E:/week_runs/a60/e1.json); no test segment touched",
+  "method": "per onset: the onset lead track rows in [t-1, t] (t = the S0 onset time); for each consecutive pair of rows decode both frames (gray), corners = cv2.goodFeaturesToTrack inside the previous box shrunk 10 % per side (max 30, quality 0.01, minDistance 5), cv2.calcOpticalFlowPyrLK (winSize 15, maxLevel 3) forward and backward, inliers = forward-backward error < 1 px; pair du = median horizontal displacement of the inliers (>= 5 inliers, else the pair is skipped); X increment = du * H / (mean y2 of the pair - v0); v_lat_klt = sum of X increments / time span of the used pairs (>= 1 pair). Box-centre reference on the same rows: v_lat_box = least-squares slope of X (>= 3 rows, as amendment 60) and the 2-point slope when only 2 rows exist (coverage comparison)",
+  "metrics": "per group (invalid / valid-threat / valid-no-threat): coverage (onsets with a value), median / p75 of |v|; AUC of |v| invalid vs valid-threat for KLT and box on the onsets where both exist, and KLT on all covered onsets; median inliers per pair; runtime per pair on the PC (descriptive)",
+  "decision": "GO to step 2 (Kotlin LK + A73 microbenchmark + parity, separate amendment) only if ALL: (1) AUC_klt >= AUC_box + 0.05 on the common onsets, (2) KLT coverage of invalid onsets >= 50 of 62, (3) median |v_lat_klt| of valid threats <= 0.5 m/s. Otherwise negative: report, stop the lateral-motion line",
+  "code": "Kiro: E:/week_runs/a62_klt.py from spec docs/specs/kiro_a62_klt.md (local, not committed); Claude runs / reviews",
+  "output": "E:/week_runs/a62/klt.json, klt_rows.csv"
  }
 }
