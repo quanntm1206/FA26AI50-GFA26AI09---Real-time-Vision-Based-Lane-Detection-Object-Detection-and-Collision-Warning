@@ -63,3 +63,21 @@ def test_warnable_boundary():
     assert not g.warnable(4.9, 3.0)
     assert not g.warnable(None, 1.0)
     assert not g.warnable(5.0, None)
+
+
+def test_crash_by_gap_addendum_65b():
+    import imm_gt
+    rows = [{"t_s": 0.0, "gt_gap_m": 5.0, "scenario": "CCRb"}, {"t_s": 0.1, "gt_gap_m": 0.4, "scenario": "CCRb"},
+            {"t_s": 0.2, "gt_gap_m": 0.1, "scenario": "CCRb"}]
+    assert imm_gt.t_collision({"collision": False}, rows) == 0.1
+    assert imm_gt.crashed({"collision": False}, rows)
+    # walker beside the path at gap <= 0.5 m is not a crash
+    ped = [{"t_s": 0.0, "gt_gap_m": 0.3, "scenario": "PED", "hazard_inpath": False}]
+    assert not imm_gt.crashed({"collision": False}, ped)
+    assert imm_gt.crashed({"collision": True}, ped)
+
+
+def test_lbrake_threat_starts_at_lead_brake():
+    rows = [{"t_s": 0.0, "gt_gap_m": 8.0, "scenario": "CCRb", "phase": "cruise", "hazard_inpath": True, "hazard_cam": [10, 0, -0.9]},
+            {"t_s": 6.0, "gt_gap_m": 7.9, "scenario": "CCRb", "phase": "brake", "hazard_inpath": True, "hazard_cam": [10, 0, -0.9]}]
+    assert g.t_visible(rows) == 6.0

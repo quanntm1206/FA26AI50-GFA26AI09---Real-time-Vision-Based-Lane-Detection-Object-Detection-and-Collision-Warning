@@ -21,15 +21,31 @@ def _num(x) -> float | None:
     return v if math.isfinite(v) else None
 
 
+CRASH_GAP_M = 0.5  # addendum 65b: crash = collision sensor OR GT gap <= 0.5 m (crash study convention; capture stops there)
+
+
 def t_collision(meta: dict | None, rows: list[dict]) -> float | None:
-    """Collision time: meta collision_t_s, else the last row t_s when meta says collision, else None."""
+    """Crash time: meta collision_t_s, else the first row with gt_gap_m <= 0.5 m, else the last row t_s when meta says
+    collision, else None."""
     meta = meta or {}
     t = _num(meta.get("collision_t_s"))
     if t is not None:
         return t
-    if meta.get("collision") and rows:
+    for r in rows:
+        g = _num(r.get("gt_gap_m"))
+        ped = r.get("scenario") in PED_SCENARIOS
+        if g is not None and g <= CRASH_GAP_M and (not ped or r.get("hazard_inpath") or r.get("ped_in_path")):
+            return _num(r.get("t_s"))
+    mg = _num(meta.get("min_gap_m"))
+    if (meta.get("collision") or (mg is not None and mg <= CRASH_GAP_M)) and rows:
+        # the capture stops at the 20 Hz tick where gap <= 0.5 m; the last 10 Hz row is <= 0.1 s before it
         return _num(rows[-1].get("t_s"))
     return None
+
+
+def crashed(meta: dict | None, rows: list[dict]) -> bool:
+    """addendum 65b: collision sensor fired or GT gap (10 Hz rows, or the 20 Hz meta min_gap_m) reached <= 0.5 m."""
+    return t_collision(meta, rows) is not None
 
 
 def gt_ttc(row: dict) -> float | None:
@@ -58,7 +74,21 @@ def in_image(hazard_cam, fx: float = 640.0, cx: float = 640.0, cy: float = 360.0
     return 0.0 <= u < w and 0.0 <= v < h
 
 
+LBRAKE_SCENARIOS = {"CCRb", "MOTOb"}
+
+
 def t_visible(rows: list[dict]) -> float | None:
+    """Threat start (addendum 65b): the first visible in-path frame; for CCRb / MOTOb not before the lead starts braking
+    (first row with phase == "brake")."""
+    t = _t_visible_raw(rows)
+    if t is not None and rows and rows[0].get("scenario") in LBRAKE_SCENARIOS:
+        tb = next((_num(r.get("t_s")) for r in rows if r.get("phase") == "brake"), None)
+        if tb is not None:
+            t = max(t, tb)
+    return t
+
+
+def _t_visible_raw(rows: list[dict]) -> float | None:
     """First t_s with hazard_inpath and the hazard in the image; without the fields: first row with gap <= 80 m."""
     if any(r.get("hazard_inpath") is not None or r.get("hazard_cam") is not None for r in rows):
         for r in rows:

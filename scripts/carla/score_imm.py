@@ -108,7 +108,7 @@ def score_episode(ep: str, meta: dict, rows: list[dict], tr: pd.DataFrame | None
     scen = meta.get("scenario") or (rows[0].get("scenario") if rows else "") or ""
     t_c = imm_gt.t_collision(meta, rows)
     t_vis = imm_gt.t_visible(rows)
-    collision = bool(meta.get("collision"))
+    collision = imm_gt.crashed(meta, rows)
     valid = meta.get("valid") is not False and bool(rows)
     out = {"episode": ep, "family": family(scen), "scenario": scen, "collision": collision, "valid": valid, "t_c": t_c,
            "t_vis": t_vis, "warnable": imm_gt.warnable(t_c, t_vis), "has_run": tr is not None}
@@ -140,7 +140,8 @@ def apply_pass2(rows: list[dict], pass2_meta: dict[str, dict]) -> None:
         elif r["t_aud"] is None:
             r["avoided"] = False
         else:
-            r["avoided"] = bool(m.get("braked")) and not m.get("collision")
+            r["avoided"] = bool(m.get("braked")) and not m.get("collision") and not (
+                m.get("min_gap_m") is not None and float(m["min_gap_m"]) <= imm_gt.CRASH_GAP_M)
 
 
 def _dist(vals: list[float]) -> dict:

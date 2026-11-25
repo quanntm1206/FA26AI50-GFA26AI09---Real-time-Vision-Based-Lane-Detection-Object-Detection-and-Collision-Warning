@@ -2331,6 +2331,13 @@
    "change": "highway families (CCRb, MOTOb, CUTIN_CLOSE, MOTO_CUTIN, REVEAL) on Town04 probe-passing spawns as crash_test_highway_v1 (route_skip_first 12, spawn_take 4), config configs/risk/crash_imm_highway_v2.json, seed 6502; same 156 episode names",
    "capture_commit": "c48c815",
    "dry_run_sha256": "9ed59eb1e73f5897d2630fafc59e7dba17ac013da4468d29bf273bf7e9b37a97"
+  },
+  "addendum_65b": {
+   "date": "2026-11-25, after the GT-only smoke (5 highway episodes, no system run), before any system number",
+   "crash": "crash = collision sensor OR GT gap <= 0.5 m (crash study convention: the capture stops at the 20 Hz tick with gap <= 0.5 m, so the collision sensor rarely fires; smoke: 1/5 sensor, 5/5 gap). t_c = first 10 Hz row with gap <= 0.5 m, else the last row when meta min_gap_m <= 0.5 or collision; PED rows count only while the walker is in the ego path",
+   "threat_start": "t_vis for CCRb / MOTOb = max(first visible in-path frame, first row with phase == brake): a following lead is not a threat before it brakes (smoke CCRb g8: brake 6.0 s, crash 7.5 s -> not warnable)",
+   "pass2": "avoided also requires pass-2 meta min_gap_m > 0.5 m",
+   "code": "scripts/carla/imm_gt.py (t_collision, crashed, t_visible), score_imm.py; tests/carla 62 passed"
   }
  }
 }
