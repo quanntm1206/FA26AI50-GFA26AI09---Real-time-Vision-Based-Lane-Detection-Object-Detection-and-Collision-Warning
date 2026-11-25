@@ -2008,6 +2008,9 @@ def run_fcw_capture(
         large_map = _is_large_map(protocol)
         lm_warmup = _large_map_warmup_ticks(protocol) if large_map else 0
         plan = build_fcw_plan(protocol)
+        # amendment 65: the spawn / segment choice depends on the episode index; keep the index of the FULL plan so a
+        # filtered run (--episodes, e.g. pass 2) replays the same geometry as the full pass-1 capture
+        plan_idx = {ep["episode"]: i for i, ep in enumerate(plan)}
         if episodes_filter is not None:
             wanted = set(episodes_filter)
             plan = [ep for ep in plan if ep["episode"] in wanted]
@@ -2149,6 +2152,7 @@ def run_fcw_capture(
         lat_ff_scale = float(lat_cfg.get("ff_scale", DEFAULT_LATERAL_CTRL["ff_scale"]))
 
         for episode_idx, ep in enumerate(plan):
+            episode_idx = plan_idx[ep["episode"]]
             if _free_gb(out) < 3.0:
                 raise RuntimeError(f"less than 3 GB free at {out}; stopping before episode {episode_idx}")
             weather = ep["weather"]
