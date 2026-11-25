@@ -28,6 +28,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from camp_fcw import camp_alert  # noqa: E402  (amendment 67)
+
 ROOT = Path(__file__).resolve().parents[2]
 PARAMS_PATH = ROOT / "apps" / "android" / "app" / "src" / "proto" / "assets" / "depth_ttc_v1.json"
 
@@ -434,7 +438,7 @@ def view_prob_map(view_probs: pd.DataFrame | None) -> dict:
 def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "all", u1_z: float = U1_Z,
            suppress: dict | None = None, calib: dict | None = None,
            view_probs: pd.DataFrame | None = None, road: pd.DataFrame | None = None,
-           ettc_w: float | None = None) -> tuple[np.ndarray, np.ndarray]:
+           ettc_w: float | None = None, camp: str | None = None) -> tuple[np.ndarray, np.ndarray]:
     """Level (int) and ttc (float, nan = none) of the app mirror for every row of `tr`, in row order. variant: base or U1 (z = u1_z).
 
     suppress (amendment 40, None = off): {"S2": {...}, ...} as parse_suppress; lowers a LEAD row's level to 0 after gate_lead.
@@ -520,6 +524,15 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
     if "S14" in sup:
         along = pd.to_numeric(tr["ego_along_mps2"], errors="coerce").to_numpy(float)
     first_seen: dict[int, float] = {}   # S15: time (s) of the first row of each track
+    if camp is not None:                # amendment 67: CAMP 3-tiered inverse-TTC audible level (base variant)
+        if camp not in CAMP_ARMS:
+            raise ValueError(f"unknown camp arm {camp!r}; choose from {CAMP_ARMS}")
+        if "ego_speed_mps" not in tr:
+            raise ValueError("camp needs ego column 'ego_speed_mps' in tracks (--ego-dir)")
+        vf_col = pd.to_numeric(tr["ego_speed_mps"], errors="coerce").to_numpy(float)
+        camp_until: dict[int, float] = {}       # track -> audible armed until (s)
+        camp_vl: dict[int, list] = {}           # C1: (t, VL) of the track, 1 s window
+        camp_hold = float(params["kf"]["min_hold_s"])
     for vm in sorted(groups):
         if "S15" in sup:
             for i in groups[vm]:
@@ -577,6 +590,9 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
                     run13[k] = 0
             if lead[i]:
                 lv, ttc = gate_lead(lv, ttc, None if math.isnan(rng[i]) else float(rng[i]))
+                if camp is not None:
+                    lv = _camp_level(lv, ttc, rate, float(v2m[i]), float(vf_col[i]), k, float(vm) / 1000.0, camp,
+                                     camp_until, camp_vl, camp_hold)
                 if "S13" in sup and lv < 1:
                     run13[k] = 0
                 if sup and lv >= 1:
@@ -633,6 +649,39 @@ def mirror(tr: pd.DataFrame, params: dict, variant: str = "base", feed: str = "a
             levels[i] = lv
             ttcs[i] = np.nan if ttc is None else ttc
     return levels, ttcs
+
+
+CAMP_ARMS = ("C0", "C1")
+CAMP_VL_WIN_S = 1.0
+
+
+def _camp_level(lv: int, ttc: float | None, rate: float | None, v2m: float, vf: float, k: int, t: float, arm: str,
+                until: dict[int, float], vl_hist: dict[int, list], hold_s: float) -> int:
+    """amendment 67: lead-row level with the CAMP imminent alert as the audible (level-2) condition.
+
+    Only rows that pass the on40 gate (ttc kept by gate_lead) are evaluated: VL = max(0, VF - rate * v2m), aF = 0, aL = 0 (C0) or the
+    least-squares slope of VL over the last 1 s of the track (C1, >= 3 points). An alert arms level 2 for hold_s; otherwise the level is
+    min(hysteresis level, 1) (the TTC <= critical_s path to level 2 is replaced; level 1 unchanged)."""
+    if ttc is not None and rate is not None and rate > 0 and math.isfinite(v2m) and math.isfinite(vf):
+        vl = max(0.0, vf - rate * v2m)
+        al = 0.0
+        if arm == "C1":
+            h = vl_hist.setdefault(k, [])
+            h.append((t, vl))
+            while h and h[0][0] < t - CAMP_VL_WIN_S - _LOOM_EPS:
+                h.pop(0)
+            if len(h) >= 3:
+                ts = np.array([e[0] for e in h], float)
+                vs = np.array([e[1] for e in h], float)
+                tc = ts - ts.mean()
+                den = float(np.dot(tc, tc))
+                if den > 0:
+                    al = float(np.dot(tc, vs - vs.mean()) / den)
+        if camp_alert(v2m, vf, vl, 0.0, al)[0]:
+            until[k] = t + hold_s
+    if until.get(k, -math.inf) >= t - 1e-9:
+        return 2
+    return min(int(lv), 1)
 
 
 def vru_range_gate(tr: pd.DataFrame, lv: np.ndarray, r_max: float) -> np.ndarray:
@@ -796,7 +845,13 @@ def main(argv=None) -> int:
                     help="amendment 59: folder with <run folder name>/road.csv (video_ms, divided, ...) from scripts/phone/osm_divided.py, needed by S12")
     ap.add_argument("--ettc", type=float, default=None, metavar="W",
                     help="amendment 66a: enhanced TTC hysteresis input for the base variant, tau history window W seconds (default off)")
+    ap.add_argument("--camp", choices=CAMP_ARMS, default=None,
+                    help="amendment 67: CAMP 3-tiered inverse-TTC audible level for the base variant (needs --ego-dir; default off)")
     a = ap.parse_args(argv)
+    if a.camp is not None and a.ego_dir is None:
+        ap.error("--camp needs --ego-dir")
+    if a.camp is not None and a.ettc is not None:
+        ap.error("--camp and --ettc are separate amendments; give one")
     variants = [v.strip() for v in a.variants.split(",") if v.strip()]
     bad = [v for v in variants if v not in VARIANTS]
     if bad or not variants:
@@ -826,11 +881,17 @@ def main(argv=None) -> int:
     n, per_run, pooled = 0, {}, []
     for run in sorted(p for p in a.runs.iterdir() if (p / "tracks.csv").is_file()):
         tr = pd.read_csv(run / "tracks.csv")
-        base_lv, base_ttc = mirror(tr, params, "base", a.feed, ettc_w=a.ettc)
+        tr_c = tr
+        if a.camp is not None:
+            ego_path = ego_csv_path(a.ego_dir, run)
+            if not ego_path.is_file():
+                raise FileNotFoundError(f"ego file missing for run {run.name}: {ego_path}")
+            tr_c = attach_ego(tr, pd.read_csv(ego_path))
+        base_lv, base_ttc = mirror(tr_c, params, "base", a.feed, ettc_w=a.ettc, camp=a.camp)
         chk = check_arrays(tr, base_lv, base_ttc)
         per_run[run.name] = mirror_metrics(chk)
         pooled.append(chk)
-        tr_m = tr
+        tr_m = tr_c
         if sup and a.ego_dir is not None and any(s in sup for s in EGO_COLS):
             ego_path = ego_csv_path(a.ego_dir, run)
             if not ego_path.is_file():
@@ -854,7 +915,8 @@ def main(argv=None) -> int:
                 out = tr.assign(level=persist_levels(tr))
             else:
                 if sup:
-                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup, run_calib, run_vp, run_road, ettc_w=a.ettc if v == "base" else None)
+                    lv, ttc = mirror(tr_m, params, v, a.feed, a.u1_z, sup, run_calib, run_vp, run_road,
+                                     ettc_w=a.ettc if v == "base" else None, camp=a.camp if v == "base" else None)
                 else:
                     lv, ttc = (base_lv, base_ttc) if v == "base" else mirror(tr, params, "U1", a.feed, a.u1_z)
                 if a.vru_range is not None:
@@ -862,7 +924,8 @@ def main(argv=None) -> int:
                 out = tr.assign(level=lv, ttc_s=ttc)
             name = f"U1z{a.u1_z:g}" if (v == "U1" and a.u1_z != U1_Z) else v
             _write_run(a.out / f"{name}_{run.name}{suffix}", run, out, name,
-                       {"ettc_w": a.ettc} if (a.ettc is not None and v == "base") else None)
+                       {"ettc_w": a.ettc} if (a.ettc is not None and v == "base")
+                       else {"camp": a.camp} if (a.camp is not None and v == "base") else None)
             n += 1
     total = mirror_metrics({k: np.concatenate([c[k] for c in pooled]) for k in pooled[0]}) if pooled else mirror_metrics(
         {"lv": np.zeros(0, int), "ttc": np.zeros(0), "lead": np.zeros(0, bool), "log_lv": np.zeros(0, int), "log_ttc": np.zeros(0)})
