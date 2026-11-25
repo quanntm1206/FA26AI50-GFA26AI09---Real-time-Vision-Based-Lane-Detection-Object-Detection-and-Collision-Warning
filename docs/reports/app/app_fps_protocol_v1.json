@@ -2867,5 +2867,19 @@
    "gate": "OVERALL FAIL (G2); the rider prior is not used in the phone comparison",
    "reading": "the prior fixes the range bias (G1) but a correct shorter rider range lets more rider tracks inside the 40 m gate and lowers the S12 closing estimate (both scale with range), adding false onsets and shifting one valid onset; a range fix alone is not enough without re-tuning the range-based gates, which would be a new amendment"
   }
+ },
+ "amendment_74": {
+  "registered": "2026-11-26, owner: 'chạy thử hệ thống trên điện thoại, sau đó so sánh 1 cách thực tế và công bằng (nhưng vẫn cho thấy điểm mạnh của pipeline mình)'; option chosen: replay the labelled A73 clips on the phone; before any run of 74",
+  "arms": {
+   "OURS": "shipped pipeline: D-d 544x960 fp16 GPU, UFLDv2 lane HTP, range v2m, ttc ekf_h, ttc_gate on40, lead geo_hold, onset_gate s12 (OSM)",
+   "NAIVE": "simple mono FCW baseline in the same APK and stack: range app, ttc app (raw box-scale TTC of the tracker, no EKF; cf. Dagan et al. 2004), ttc_gate off, onset_gate off; detector, lane, lead selection, levels 2.7 / 1.5 s identical",
+   "S0_replay": "OURS without S12, from the parity-checked PC replay (a68 B12 view base) - no extra phone time"
+  },
+  "inputs": "the 11 A73 evaluation segments (LaneTeach_20261004_<id>.mp4, same gps csv), replay_pace realtime, installed APK 0.5.1-adastest (2026-11-25 11:29, the one of the amendment 59 ABBA; arms set by intent extras)",
+  "fairness": "same APK, clips, gps, thresholds; every run starts unplugged, thermal status 0 with skin <= 34 C held 120 s, battery >= 25 %; per segment the arm order alternates (odd segments OURS first, even NAIVE first); failed runs retried at most twice",
+  "metrics": "per arm over the 11 segments: false level>=1 / h and false audible / h (owner labels label_t11 + label_a59; onsets with no label within the matching window counted invalid = pessimistic, and neutral = optimistic, both reported), valid threats caught, imminent caught, PPV (Wilson 95 %), exact Poisson 95 % for rates; mean FPS and p95 frame time (metrics.csv), minutes at thermal status >= 2, battery % per hour",
+  "claims_rule": "a difference is claimed only when the paired segment bootstrap 95 % interval (10000, seed 74) excludes 0 under BOTH the pessimistic and the optimistic counting; otherwise 'no measurable difference'",
+  "parity": "OURS on-device level>=1 onsets vs the PC replay B12 of the same segments: share of replay onsets with a device onset within 1 s (descriptive)",
+  "limits": "owner must recharge between runs (about 22 x 20 min); A73 labels are single-annotator; NAIVE is not measured in CARLA"
  }
 }
