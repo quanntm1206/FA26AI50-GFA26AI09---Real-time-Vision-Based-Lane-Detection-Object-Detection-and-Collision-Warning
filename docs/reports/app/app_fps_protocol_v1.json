@@ -2324,6 +2324,13 @@
     "crash_imm_highway_v1": "9ed59eb1e73f5897d2630fafc59e7dba17ac013da4468d29bf273bf7e9b37a97"
    },
    "dry_run_files": "E:/week_runs/a65/plan_<config>.json"
+  },
+  "addendum_65a": {
+   "date": "2026-11-25, before any capture number",
+   "reason": "smoke capture failed: RuntimeError Map 'Town13' not found; installed maps Town01/02/03/04/05/10HD (AdditionalMaps removed; E: 10.9 GB free, no room to re-add)",
+   "change": "highway families (CCRb, MOTOb, CUTIN_CLOSE, MOTO_CUTIN, REVEAL) on Town04 probe-passing spawns as crash_test_highway_v1 (route_skip_first 12, spawn_take 4), config configs/risk/crash_imm_highway_v2.json, seed 6502; same 156 episode names",
+   "capture_commit": "c48c815",
+   "dry_run_sha256": "9ed59eb1e73f5897d2630fafc59e7dba17ac013da4468d29bf273bf7e9b37a97"
   }
  }
 }
