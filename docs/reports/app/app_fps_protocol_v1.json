@@ -2646,7 +2646,7 @@
   "rule": "fixed, no grid: headway_tier.tier_on with h = 0.8 s, ego > 30 km/h, condition held >= 1.0 s (rows <= 0.3 s apart), lead = app lead row (is_lead), range = v2m_m; separate visual tier, no sound, levels 1 / 2 and S12 unchanged",
   "data": {
    "a73": "dev segments 20261004_090054, 094055, 100056, 122655 (never used for 69c): phone default runs E:/week_runs/tier2/T tracks.csv (app lead) + ego E:/week_runs/ego/a73_<id>.csv. Pre-check (not a gate): the same code on the 11 test-segment phone runs must reproduce the 69c h0.8 onset count of the B12 replay; if it does not, the 4 dev segments are replayed with warn_rules_replay base (S0) and that is used instead",
-   "carla": "new config crash_hw_tailgate_v1 = crash_imm_highway_v2 with only CCRb + MOTOb, ego 40 / 60 km/h, follow gap 5 / 8 / 25 m, lead decel 6 / 8 m/s^2, ClearNoon + WetCloudyNoon, seed 7001 (48 episodes, Town04); pipeline run_imm_pipeline.sh with HORIZON_Y 326.46 (as 66b), steps video detect prep replay score; GT headway = follow_gap_m / ego speed of the plan"
+   "carla": "new config crash_hw_tailgate_v1 = crash_imm_highway_v2 with only CCRb + MOTOb, ego 40 / 60 km/h, follow gap 5 / 8 / 25 m, lead decel 6 / 8 m/s^2, ClearNoon + WetCloudyNoon, seed 7001 (72 episodes: CCRb 24 + MOTOb 48 with its 2 blueprints, Town04; count corrected from 48 at registration time, before any capture); pipeline run_imm_pipeline.sh with HORIZON_Y 326.46 (as 66b), steps video detect prep replay score; GT headway = follow_gap_m / ego speed of the plan"
   },
   "gate": {
    "G_A73": "pooled tier onsets / h over the 4 dev segments <= 8 (owner cap)",
