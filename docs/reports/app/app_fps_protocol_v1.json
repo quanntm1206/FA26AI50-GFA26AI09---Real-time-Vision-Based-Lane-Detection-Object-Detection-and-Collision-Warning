@@ -2437,5 +2437,29 @@
    "gate": "(1) FAIL (+0.08 < +0.15), (2) FAIL (38.65 / 77.29 > 10.72) -> 67 FAIL",
    "reading": "the CAMP model (US closed-course 2003, passenger cars) alerts at ~59 m for a stopped lead at 50 km/h; in Vietnamese mixed traffic this quadruples the audible false rate; the lead-state inference from mono closing speed adds noise (C1 worse)"
   }
+ },
+ "amendment_68": {
+  "registered": "2026-11-25, owner: 'áp dụng các phương pháp sửa lên trên S12 ... kể cả chạy carla ... cải tiến S12 hết cỡ, số liệu sẵn sàng viết báo cáo, có hình ảnh và video'; owner choices: new onsets labelled by the owner (label page), phone ABBA on 2 segments x ABBA (8 runs), report md + charts + docx + A/B and CARLA videos, self-generated data uploaded to Drive ADAS before local removal; before any number of 68",
+  "base": "B12 = S0 + S12:m=2 (warn_rules_replay base + --suppress \"S12:m=2\" with --calib a58/calib_a73_t11.json and --road-dir a59/road on a58/t11/runs, 11 test segments 2.98 h); CARLA: S12 never blocks (no GPS / OSM), so the CARLA base is the amendment 66b run",
+  "arms": {
+   "R13": "S12:m=2;S13 with the amendment 59 grid (k {3,5} x w {0.5,1.0} x rmax {30,40})",
+   "R14": "S12:m=2;S14 a {0.3,0.6}",
+   "R15": "S12:m=2;S15 a {1.0,1.5,2.0} x z0 {10,15,20}",
+   "R16": "S12:m=2;S16 hw {1.0,1.25,1.5,2.0} (box-centre rate as amendment 63 S16)",
+   "RT": "B12 with the audible level kept only when a_req >= A (amendment 64 I1), A {2,3,4}",
+   "RE": "B12 + --ettc W, W {0.5,1.0}",
+   "RC": "B12 + --camp C0 / C1",
+   "H1": "B12 after re-selecting is_lead with scripts/phone/geo_hold_replay.py (mirror of LeadSelector / LeadHold) using the calibrated corridor: H1s = per-segment cx, v0 (as cy), H (as cam_h) from a58/calib_a73_t11.json; H1m = one deployable set = median of the 11 segments (app-settable through RunConfig extras cx / cy / cam_h)"
+  },
+  "h1_precondition": "geo_hold_replay with the app defaults (cx W/2, cy 0.45 H, cam_h 1.5) must reproduce the app is_lead on the 11 runs: share of rows with equal is_lead >= 0.95 and lead-row recall >= 0.95; else H1 is reported as not measurable",
+  "labels": "onsets not matched to an existing label (1.0 s) are put on a label page (clips +-5 s, R jump) for the owner; scored after labelling; if the owner does not label them, they count invalid (pessimistic), reported",
+  "gate": "per arm, LOSO over the 11 test segments choosing the grid point on the other 10 (amendment 59 rule): score = invalid removed - 10 x valid threats lost vs B12 > 0 AND no held-out segment loses >= 2 valid threats; RT / RE / RC additionally: held-out audible invalid/h <= 1.10 x B12 and imminent caught >= B12 (amendment 64 matching)",
+  "combination": "greedy forward selection of at most 2 passing arms, chosen inside LOSO, same gate vs B12",
+  "carla": "re-run the 324-episode amendment 65 pipeline with the 66b horizon for B12 (identical to 66b by construction, S12 inert) and for the winner if it acts on CARLA (H1 corresponds to 66b); report G1 / G2 / G3",
+  "phone": "winner only: port (H1m = run extras; other arms Kotlin default off) + parity; ABBA on 2 segments (084053 + the test segment with most B12 S12 blocks in the replay other than 084053, chosen before any run), order ABBA each, gate of amendment 59 step7_abba_gate summed over both segments; pass -> A/B video -> owner approval -> default change commit",
+  "media": "F:/a68_media: A/B videos A73 (S0 | B12 | best) around S12 blocks and kept / removed onsets, CARLA collision demos (LBRAKE / REVEAL / CUTIN) with warning overlay and GT, stills, README (sources, commits, times)",
+  "report": "docs/reports/app/s12_improve_v68.md + .docx; charts drawn by scripts from data shipped with the report",
+  "code": "self-written (Kiro paused): scripts/phone/a68_grid.py, a68_score.py, a68_charts.py + tests",
+  "limits": "owner is the single labeller; dev / test segments seen before (amendments 59-67); CARLA has no S12 effect"
  }
 }
