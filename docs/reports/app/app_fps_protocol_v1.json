@@ -2517,6 +2517,72 @@
   "combination": "greedy, at most 2 passing arms of 69a / 69b, chosen inside LOSO, same gate",
   "phone": "winner only: port (default off) + parity + ABBA 2 segments x ABBA (8 runs) with the amendment 59 step7 gate -> A/B video -> owner approval -> default change commit",
   "media_report": "F:/a69_media; docs/reports/app/new_signals_v69.md + .docx, charts drawn by script",
-  "limits": "single labeller; segments reused; CARLA light rendering vs real tail lights (sim-to-real, hence the A73 test set); OSM tag coverage in Vietnam"
+  "limits": "single labeller; segments reused; CARLA light rendering vs real tail lights (sim-to-real, hence the A73 test set); OSM tag coverage in Vietnam",
+  "result_69a_69b": {
+   "date": "2026-11-25",
+   "osm_context": "E:/week_runs/a69/osm_context_area.json: 63763 ways, 890 traffic_signals nodes, 69029 junction nodes; lanes tagged on 4075 ways (6 %), maxspeed on 2767; two-way with lanes >= 3 only on 105903 (13 % of fixes) and 102057 (39 fixes); signal <= 60 m ahead 0-10 % of fixes per segment",
+   "files": "E:/week_runs/a69/score/a69_score.json (sha256 738fa69260e9e04b...), loso_pessimistic.md, loso_optimistic.md",
+   "loso_vs_B12": "unlabelled clusters 0 (pessimistic = optimistic): S17u removed 0 lost 0 score 0 FAIL (score not > 0: OSM lanes coverage); S17s removed 0 lost 5 (worst segment 2) score -50 FAIL (onsets near signals at low speed are real threats); S18 removed 2 lost 1 score -8 FAIL; S4 (first A73 measurement) removed 0 lost 0 score 0 FAIL",
+   "verdict": "69a and 69b FAIL; no combination"
+  },
+  "result_69c": {
+   "date": "2026-11-25",
+   "files": "E:/week_runs/a69/headway/headway_tier.json, all_lbrake.json",
+   "a73_pooled_rate_per_h": {
+    "h0.6": 2.01,
+    "h0.8": 7.05,
+    "h1.0": 12.42
+   },
+   "carla_warnable_lbrake": "tier on at t_c - 1.2 s: 0/24 for every h (the warnable LBRAKE episodes are all follow gap 20 m: headway ~1.41 s at 50 km/h > every h)",
+   "loso": "h 0.6 chosen 11/11 (no h meets the CARLA condition, smallest training rate); held-out 2.01 / h; gate {'a73_rate_le_6': True, 'carla_ge_0.8': False, 'pass': False} -> FAIL",
+   "descriptive_all_lbrake": {
+    "g12_h0.6": {
+     "n": 24,
+     "on_at_tc_minus_1p2": 0,
+     "median_first_on_lead_s": 0.0
+    },
+    "g12_h0.8": {
+     "n": 24,
+     "on_at_tc_minus_1p2": 4,
+     "median_first_on_lead_s": 0.3
+    },
+    "g12_h1.0": {
+     "n": 24,
+     "on_at_tc_minus_1p2": 16,
+     "median_first_on_lead_s": 6.7
+    },
+    "g20_h0.6": {
+     "n": 24,
+     "on_at_tc_minus_1p2": 0,
+     "median_first_on_lead_s": null
+    },
+    "g20_h0.8": {
+     "n": 24,
+     "on_at_tc_minus_1p2": 0,
+     "median_first_on_lead_s": 0.0
+    },
+    "g20_h1.0": {
+     "n": 24,
+     "on_at_tc_minus_1p2": 0,
+     "median_first_on_lead_s": 0.2
+    },
+    "g8_h0.6": {
+     "n": 24,
+     "on_at_tc_minus_1p2": 4,
+     "median_first_on_lead_s": 6.3
+    },
+    "g8_h0.8": {
+     "n": 24,
+     "on_at_tc_minus_1p2": 16,
+     "median_first_on_lead_s": 6.4
+    },
+    "g8_h1.0": {
+     "n": 24,
+     "on_at_tc_minus_1p2": 21,
+     "median_first_on_lead_s": 6.45
+    }
+   },
+   "reading": "the tier only helps where TTC cannot (close following, gap 8 m: on at t_c - 1.2 s in 4/24 (h 0.6), 16/24 (h 0.8), 21/24 (h 1.0), first on ~6.4 s before impact); h 0.8 / 1.0 cost 7.1 / 12.4 onsets per hour on A73 (> 6); the registered gate measured it on the warnable (gap 20 m) episodes where it cannot fire — design flaw of the gate, reported, not changed"
+  }
  }
 }
