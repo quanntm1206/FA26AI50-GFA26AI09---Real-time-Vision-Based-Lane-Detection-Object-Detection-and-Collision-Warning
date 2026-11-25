@@ -2840,5 +2840,17 @@
    },
    "wording": "S12 reduces false level >= 1 warnings by about 2 / h on the 11 A73 segments (interval excludes 0) with no threat lost; the audible reduction (-1.3 / h) is not distinguishable from 0 at this sample size; about half of all warnings are valid (PPV 0.53-0.62)"
   }
+ },
+ "amendment_73": {
+  "registered": "2026-11-26, owner: 'Làm amendment 73 trước' (two-wheeler range correction before the phone comparison); before any number of 73 (a probe on the CARLA 65 capture showed the two-wheeler lead is detected as class 'rider' in 97 % of rows and that 'rider' maps to the KITTI Cyclist prior 1.761 m, which includes the bicycle; the BDD-trained detector boxes the person only)",
+  "change": "one prior: class 'rider' gets its own height prior H_rider (motorcycle / bicycle keep Cyclist); range v2m = fy * H / h. Offline replays rescale v2m_m of rider rows by H_rider / 1.761 (exact for v2m); the app gets a 'Rider' entry in depth_ttc_v1.json",
+  "calibration": "real data, KITTI Tracking training (all sequences with Cyclist labels): phone default runs E:/adastest_data/runs/amend16_kitti/G1def_/B/G1def_BEST_<seq> (D-d on the phone); a detection of class rider is matched to a KITTI Cyclist label of the same frame when its box centre lies inside the label box and IoU >= 0.3; Z_near = min camera z of the 3D box corners; keep 5 <= Z_near <= 40 m, truncation 0, occlusion <= 1; H_rider = median(Z_near * h_px / 721.5377). Cross-check (descriptive): the same on the CARLA 65 capture with Z = gt_gap_m",
+  "gates": {
+   "G1_range": "CARLA amendment 70 capture (never used for calibration): median signed relative range error of rider lead rows minus that of car lead rows <= 0.10 in both GT gap bins < 10 m and 10-20 m (offset-free comparison: the CARLA gap is bumper to bumper)",
+   "G2_no_harm_A73": "B12 + rider prior on the 11 A73 evaluation segments vs B12: false level>=1 / h <= 1.10 x B12, valid threats lost = 0, false audible / h <= 1.10 x B12, imminent caught >= B12",
+   "pass": "G1 and G2; then the rider prior joins the phone comparison as its own arm (default unchanged until the owner decides)"
+  },
+  "descriptive": "amendment 70 tailgate tier on CARLA motorcycles with the new prior; amendment 72 R1 for two-wheelers; A73 PPV",
+  "limits": "KITTI Cyclists ride bicycles, VN riders ride scooters / motorbikes (seated height may differ); CARLA rider assets are synthetic"
  }
 }
