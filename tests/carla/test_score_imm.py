@@ -134,3 +134,8 @@ def test_find_runs_accepts_replay_variant_prefix(tmp_path):
     (d / "tracks.csv").write_text("video_ms\n", encoding="utf-8")
     found = si.find_runs(tmp_path, "pc", ["cap_a__ep000"])
     assert found == {"cap_a__ep000": d}
+    s = tmp_path / "sup"
+    d2 = s / "base_T_capxaxxep001_S12m2"
+    d2.mkdir(parents=True)
+    (d2 / "tracks.csv").write_text("video_ms\n", encoding="utf-8")
+    assert si.find_runs(s, "pc", ["cap_a__ep001"]) == {"cap_a__ep001": d2}

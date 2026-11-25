@@ -2482,6 +2482,12 @@
    "h1_reading": "the calibrated corridor removes up to 10 invalid onsets but loses 5 owner-labelled valid threats (2 in one segment): with lanes on, the corridor only decides when no ego lane exists, and shifting cx / horizon moves which far vehicle is lead",
    "combination": "no level>=1 arm passes -> no combination; no phone port / ABBA (registered: winner only)",
    "verdict": "S12 (B12) cannot be improved further by any of the fixes of amendments 59-67 nor by the calibrated corridor on the A73 test drives"
+  },
+  "result_carla": {
+   "date": "2026-11-25",
+   "run": "66b replay inputs (E:/week_runs/a66/pc66b/cam_in, horizon 326.46) + --suppress S12:m=2 with road.csv divided = 0 (CARLA has no GPS / OSM); E:/week_runs/a68/carla/{replay,scores,b12_vs_66b.json}",
+   "result": "onsets identical to 66b in 336/336 episodes (S12 never blocks) -> G1 0/123, G2 0/123, G3 0/123 as 66b; gate {'G1': False, 'G2': False, 'G3': False, 'pass': False}",
+   "scorer_fix": "score_imm.find_runs accepts replay folders with a suppressor suffix (base_T_<id>_S12m2); before the fix 123 warnable episodes had no run"
   }
  }
 }
