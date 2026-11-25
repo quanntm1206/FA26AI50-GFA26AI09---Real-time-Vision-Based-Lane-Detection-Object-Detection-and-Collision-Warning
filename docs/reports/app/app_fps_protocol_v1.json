@@ -2375,5 +2375,19 @@
    "next_if_pass": "Kotlin port default off + parity + phone ABBA + owner video approval before any default change (standing rule)"
   },
   "limits": "CARLA dev/test split by weather only (same maps / seeds family); ETTC derivative noise on real mono tracks is the main risk, hence the A73 FP gate; motorcycle range error and CARLA walker detection are not addressed here"
+ },
+ "amendment_67": {
+  "registered": "2026-11-25, owner: 'duyệt, đăng ký amendment 67 rồi chạy đi'; before any number of 67 (66b CARLA numbers not yet seen)",
+  "why": "amendment 65/66: TTC thresholds 2.7 / 1.5 s cannot give >= 1.2 s audible lead on lead hard braking (oracle 1.0 s); ETTC from the tau derivative fails the A73 false-warning gate (x2.2-2.6). CAMP FCW (Kiefer et al. 2003, NHTSA/CAMP report, ROSAP dot/34015, Appendix E; Kiefer, LeBlanc & Flannagan 2005, AAP 37(2) 295-303, doi 10.1016/j.aap.2004.09.003) developed the 3-tiered inverse-TTC model precisely because accurate lead deceleration sensing is hard: it needs only the lead state stationary / moving / braking",
+  "model": "CAMP Appendix E pseudo-code, verbatim parameters: astat 9.073 bstat -24.225; amove 6.092 bmove -12.584; adecel 6.092 bdecel -18.816; c -0.1195 (m/s); P 0.75; VFmin 4.47 m/s; VLstopped 2.23 m/s; aLtrans1 -0.49, aLtrans2 -0.98 m/s^2 (linear interpolation of a, b); DT = 1.18 + 0.20 s (interface delay 0); VFp = VF + aF DT, VLp = VL + aL DT (>= 0); no alert if VF < VFmin or VFp < VLp; DTR and BOR exactly as the pseudo-code; imminent alert iff range < DTR + BOR",
+  "mapping": "per lead row (is_lead == 1) after gate_lead: VF = ego speed (CARLA frames.jsonl gt_speed_mps / A73 ego csv speed_mps, nearest video_ms), range = the row range used by the app (v2m_m), closing = r * range with r the EKF rate (as S3 / a_req), VL = max(0, VF - closing); aF = 0; level-2 condition = CAMP imminent alert (replaces TTC <= 1.5 s for the audible level only, held for the TtcHysteresis min_hold_s); level 1 unchanged (TTC 2.7 s hysteresis); a CAMP alert on a row whose TTC level is 0 raises it to 2",
+  "arms": {
+   "C0": "aL = 0 (two tiers in effect: stationary vs moving)",
+   "C1": "aL = least-squares slope of VL over the last 1.0 s of the same track (>= 3 points, else 0)"
+  },
+  "split_and_selection": "as amendment 66a: CARLA dev = ClearNoon warnable episodes (choose C0 / C1 by pooled G1 share, then fewer A73 audible invalid/h, then C0), CARLA test = WetCloudyNoon + ClearNight warnable episodes; horizon corrected as 66b",
+  "gate": "all of: (1) CARLA test pooled G1 share (audible lead >= 1.2 s) >= base(66b) G1 + 0.15; (2) A73 real drives (amendment 59 test S0 replay inputs, 11 segments 2.98 h, amendment 64 matching): audible invalid/h <= 1.10 x 9.75 (<= 10.72) and imminent caught >= S0; level>=1 invalid/h and valid threats caught are reported (level 1 unchanged by construction); G2 / G3 reported",
+  "code": "Kiro (spec docs/specs/kiro_a67.md, local): warn_rules_replay.py --camp C0|C1 (default off = byte-identical); Claude reviews / runs",
+  "limits": "CAMP parameters come from US closed-course drivers in passenger cars (2003), not Vietnamese traffic or motorcycles; range and closing from mono camera; the model is applied as published (no refit)"
  }
 }
