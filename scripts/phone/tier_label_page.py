@@ -26,6 +26,7 @@ SAMPLE_FRACTION = 0.2
 TIERS = ("imminent", "advisory", "unsure")
 COLS = ["onset_id", "segment", "t_s", "clip", "tier", "note"]
 KEY_PREFIX = "tier64_"
+CLIP_PRE_S = 5.0     # label clips start 5 s before the onset (README of the label folders: [t - 5 s, t + 5 s])
 
 
 # ------------------------------------------------------------------ rows
@@ -140,7 +141,8 @@ kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;paddi
   <div class="row"><strong id="title"></strong><span class="meta" id="meta"></span><span id="mt"></span></div>
   <video id="v" controls muted playsinline autoplay loop></video>
   <div class="row"><span class="lab">Tốc độ</span>
-    <button data-rate="0.5">0.5×</button><button data-rate="1">1×</button></div>
+    <button data-rate="0.5">0.5×</button><button data-rate="1">1×</button>
+    <button id="rw">⏮ Tới cảnh báo <kbd>R</kbd></button><span class="meta" id="ont"></span></div>
   <div class="row"><span class="lab">Mức</span>
     <label class="opt" data-t="imminent"><input type="radio" name="tier" value="imminent"> imminent <kbd>1</kbd></label>
     <label class="opt" data-t="advisory"><input type="radio" name="tier" value="advisory"> advisory <kbd>2</kbd></label>
@@ -184,7 +186,12 @@ document.addEventListener("keydown", e => {
   if (e.key === "1") setTier("imminent"); else if (e.key === "2") setTier("advisory"); else if (e.key === "3") setTier("unsure");
   else if (e.key === "ArrowRight") show(i+1); else if (e.key === "ArrowLeft") show(i-1);
   else if (e.key === " ") { e.preventDefault(); v.paused ? v.play() : v.pause(); }
+  else if (e.key === "r" || e.key === "R") toOnset();
 });
+function toOnset() { v.currentTime = Math.max(0, DATA[i].on - 0.5); v.play().catch(() => {}); }
+$("#rw").onclick = toOnset;
+v.addEventListener("timeupdate", () => { const dt = v.currentTime - DATA[i].on;
+  $("#ont").textContent = `cảnh báo lúc ${DATA[i].on.toFixed(1)} s · ` + (dt < 0 ? `còn ${(-dt).toFixed(1)} s` : `đã qua ${dt.toFixed(1)} s`); });
 $("#exp").onclick = () => {
   const q = x => /[",\n]/.test(x) ? '"' + String(x).replace(/"/g, '""') + '"' : x;
   const out = [COLS.join(",")].concat(DATA.map(d => { const s = st[d.id];
@@ -198,7 +205,9 @@ show(0);
 
 
 def build_page(rows: list[dict], page_name: str, export_name: str, title: str) -> str:
+    # clips are [t - 5 s, t + 5 s] (cut at the video start -> they start at 0): the onset is min(5, t_s) s into the clip
     data = [{"id": r["onset_id"], "clip": r["clip"], "missing": bool(r.get("clip_missing")),
+             "on": round(min(CLIP_PRE_S, float(r["t_s"])), 3),
              "row": {"onset_id": r["onset_id"], "segment": r["segment"], "t_s": r["t_s"], "clip": r["clip"]}} for r in rows]
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
     return (PAGE.replace("__TITLE__", title).replace("__EXPORT__", export_name).replace("__KEY__", KEY_PREFIX + page_name)
