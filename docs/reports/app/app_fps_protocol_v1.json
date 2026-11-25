@@ -2286,5 +2286,30 @@
    "gate": "c1 true, c2 true (9.75 <= 13.1), c3 false (0.90 < 1.0 s), c4 false (kappa 0.0 < 0.6) -> FAIL; tier line stops as registered",
    "reading": "imminent threats are rare in the drives (5 of 128 valid threats) so neither rule selection nor kappa has power; dev shows the level-2 onset misses 2 of 4 imminent threats -> the open question is audible coverage of real collision courses, moved to amendment 65 (CARLA collisions)"
   }
+ },
+ "amendment_65": {
+  "registered": "2026-11-25, owner: 'còn thiếu khá nhiều case imminent, mô phỏng trong Carla như là thật sự va chạm để xem coi khả năng cảnh báo được không'; owner chose families LBRAKE / REVEAL / CUTIN / PED, PC first then phone, gate + description; before any number",
+  "why": "amendment 64: only 5 imminent threats in 128 valid-threat onsets of the A73 drives; on dev the level-2 onset caught 2 of 4. Audible coverage of real collision courses needs many controlled collisions -> CARLA, ego not reacting",
+  "sim": "CARLA 0.9.16 (E:/Tools/CARLA/0.9.16), sync 0.05 s, recorded 10 Hz, camera 1280x720 fov 90 at (0.8, 0, 1.5) m pitch -3 deg (as crash_v21 / amendment 30); capture code = E:/wt_cursor_safegap/scripts/risk/carla_fcw_capture.py (crash study 2026-10-16/17, validity gate + collision sensor + pass-2 brake schedule) extended only by the new families below; research in simulation, not a safety validation",
+  "families": {
+   "LBRAKE": "CCRb (car) and MOTOb (motorcycle) on the crash_v21 Town13 highway segments: ego 50 / 70 km/h following the lead at the same speed, follow gap {8, 12, 20} m, lead decel {6, 8} m/s^2, overlap 1.0",
+   "REVEAL (new)": "cut-out: a lead car at the ego speed, gap 15 m, changes to the adjacent lane and uncovers a stationary car in the ego lane; reveal timed so the ego reaches the stationary car {1.5, 2.5, 3.5} s after the cut-out lead clears the ego path; ego 50 / 70 km/h; Town13 highway",
+   "CUTIN": "CUTIN_CLOSE (car, existing) and MOTO_CUTIN (new, motorcycle blueprints): other vehicle 10 or 20 km/h slower than ego cuts in at cut gap {6, 10, 14} m then brakes (other_brake 0.8); ego 50 / 70 km/h; Town13 highway",
+   "PED": "PED (existing crash_v21 PED, CPNA-like from the right kerb, 5 km/h, impact points 0.25 / 0.5 / 0.75, ego 20-50 km/h, ClearNoon + ClearNight, Town01/02/05 spawns) plus PED_OBS (new, CPNC-like: walker 8 km/h steps out from behind a car parked at the right kerb, ego 30 / 40 / 50 km/h, impact 0.5)",
+   "weather": "highway families: ClearNoon and WetCloudyNoon; PED as above",
+   "seeds": "fixed seeds and deterministic plans; plan dumped with --dry-run and committed (episode list + sha256) before the full capture"
+  },
+  "pass1": "ego keeps its speed (PI control), does not react; episode ends at collision or timeout; episodes failing the existing validity gate (geometry error) or without a collision are excluded from the gate and listed",
+  "gt": "t_c = collision sensor time; GT TTC per 10 Hz frame = gt_gap_m / closing (closing > 0.5 m/s), PED: longitudinal distance to the walker / ego speed while the walker is inside the ego path (+/- (ego_width/2 + 0.3) m); t_vis = first frame the hazard is in the image and in the ego path (for REVEAL: after the cut-out lead clears it)",
+  "warnable": "t_c - t_vis >= 2.0 s; non-warnable episodes reported, not gated",
+  "system": "app S0 (range v2m, TTC ekf_h, gate on40, lead geo_hold, lane off as in amendment 30 replay extras) on the PC replica: D-d detector (pc_ttc_kitti.py) -> warn_rules_replay.py without --suppress; clips from carla_replay_prepare.py (calib fy 640, cx 640, cy 360, cam_h 1.5)",
+  "onsets": "level-1 onset and audible (level-2) onset = first rising edge after t_vis - 0.5 s of a lead row whose range_m is within max(3 m, 0.3 x GT distance) of the hazard GT distance at that frame; lead time = t_c - t_onset",
+  "pass2": "same episode re-run with --brake-schedule: ego brake 1.0 starting at t_aud + 1.2 s (Euro NCAP-style 1.2 s reaction, crash study convention, brake calib crash_brake_calib_v1.json); avoided = braked and no collision; no audible onset -> not avoided",
+  "gate": "PC path, warnable episodes, per family and pooled: G1 audible lead time >= 1.2 s in >= 80 %; G2 level-1 lead time >= 2.0 s in >= 80 %; G3 pass-2 avoided >= 70 %. Pass = all three pooled; per-family results reported, a family failing is a stated limitation",
+  "descriptive": "lead-time distribution, GT TTC at onsets, I1_A2/A3/A4 (amendment 64 a_req rules) on the same episodes, impact speed reduction; no gate",
+  "phone": "same clips on the A73 (battery, thermal 0, chunks of <= 7 clips, run_app_test_queue.ps1 -Group B -KittiDir <imm replay dir>): parity = |lead time phone - PC| <= 0.3 s in >= 90 % of episodes warned on both; gate G1/G2 reported on the phone path (G3 uses the PC t_aud)",
+  "code": "Kiro from spec docs/specs/kiro_a65_imminent.md (local): new families in carla_fcw_capture.py on branch carla/a65-imminent of E:/wt_cursor_safegap; scorer scripts/carla/score_imm.py + run_imm_pipeline.sh in this worktree; Claude reviews, runs, commits",
+  "disk": "captures E:/carla_imm (STOP below 3 GB free on E:), work E:/week_runs/a65",
+  "limits": "simulation imagery (sim-to-real gap for the detector; result = lower bound for detection-limited families); single ego vehicle model; scripted actors; no driver model beyond the fixed 1.2 s reaction"
  }
 }
