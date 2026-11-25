@@ -276,6 +276,39 @@ def all_segments(path: Path = Path(T_SEGMENTS)) -> list[str]:
     return [p.strip().split("LaneTeach_")[-1].removesuffix(".mp4") for p in txt.replace("\n", ",").split(",") if p.strip()]
 
 
+RUN_NAME_FMT = "T_{seg}"
+
+
+def run_name(fmt: str, seg: str) -> str:
+    """Run folder of a segment under --runs-root (default T_<seg>)."""
+    return fmt.format(seg=seg)
+
+
+def road_name(road_fmt: str | None, run_fmt: str, seg: str) -> str:
+    """Folder under <out>/road/ of a segment: --road-name-fmt, default = the run folder name."""
+    return (road_fmt or run_fmt).format(seg=seg)
+
+
+def parse_segments(arg: str) -> list[str]:
+    """--segments comma list -> ids (blank items dropped, duplicates removed, order kept)."""
+    out: list[str] = []
+    for s in arg.split(","):
+        s = s.strip()
+        if s and s not in out:
+            out.append(s)
+    return out
+
+
+def select_segments(segments: str | None, segments_file: Path) -> tuple[list[str], list[str]]:
+    """(segments whose GPS enters the bbox, test segments). --segments overrides the segments file: both lists are exactly those ids."""
+    if segments:
+        ids = parse_segments(segments)
+        if not ids:
+            raise ValueError("--segments is empty")
+        return ids, list(ids)
+    return all_segments(segments_file), test_segment_ids(segments_file)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--pbf", type=Path, default=Path("E:/ext/osm/vietnam-latest.osm.pbf"))
@@ -284,10 +317,15 @@ def main(argv=None) -> int:
     ap.add_argument("--segments-file", type=Path, default=Path(T_SEGMENTS))
     ap.add_argument("--out", type=Path, default=Path("E:/week_runs/a59"))
     ap.add_argument("--skip-md5", action="store_true", help="tests only")
+    ap.add_argument("--segments", default=None,
+                    help="comma list of segment ids; overrides --segments-file (no 15/11 logic): exactly these ids give the bbox and are the test segments")
+    ap.add_argument("--run-name-fmt", default=RUN_NAME_FMT,
+                    help="run folder of a segment under --runs-root, {seg} = segment id (comma2k19: pcD1ekfh_{seg})")
+    ap.add_argument("--road-name-fmt", default=None,
+                    help="folder name under <out>/road/, as --road-dir of warn_rules_replay.py looks it up (<run folder name>/road.csv); default = --run-name-fmt")
     a = ap.parse_args(argv)
     md5 = None if a.skip_md5 else verify_md5(a.pbf)
-    segs15 = all_segments(a.segments_file)
-    segs11 = test_segment_ids(a.segments_file)
+    segs15, segs11 = select_segments(a.segments, a.segments_file)
     gps15 = {s: read_gps(a.gps_root / s / "gps.csv") for s in segs15}
     area = a.out / "osm_area.json"
     bbox = gps_bbox(list(gps15.values()))
@@ -304,10 +342,10 @@ def main(argv=None) -> int:
     for s in segs11:
         g = gps15[s]
         fx = match_fixes(g, index)
-        run = f"T_{s}"
+        run = run_name(a.run_name_fmt, s)
         lead_ms = lead_video_ms(a.runs_root / run / "tracks.csv")
         rd = road_rows(fx, lead_ms)
-        d = a.out / "road" / run
+        d = a.out / "road" / road_name(a.road_name_fmt, a.run_name_fmt, s)
         d.mkdir(parents=True, exist_ok=True)
         rd.to_csv(d / "road.csv", index=False)
         qc_plot(s, g, fx, index, a.out / "road_qc" / f"{s}.png")
