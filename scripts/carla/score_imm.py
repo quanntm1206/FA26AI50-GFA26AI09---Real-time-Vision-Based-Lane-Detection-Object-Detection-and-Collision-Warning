@@ -135,10 +135,10 @@ def apply_pass2(rows: list[dict], pass2_meta: dict[str, dict]) -> None:
     """avoided = braked and not collision; no audible onset -> False; episode missing in pass 2 -> None."""
     for r in rows:
         m = pass2_meta.get(r["episode"])
-        if m is None:
-            r["avoided"] = None
-        elif r["t_aud"] is None:
+        if r["t_aud"] is None:   # no audible warning -> no braking -> not avoided (no pass-2 run exists for it)
             r["avoided"] = False
+        elif m is None:
+            r["avoided"] = None
         else:
             r["avoided"] = bool(m.get("braked")) and not m.get("collision") and not (
                 m.get("min_gap_m") is not None and float(m["min_gap_m"]) <= imm_gt.CRASH_GAP_M)

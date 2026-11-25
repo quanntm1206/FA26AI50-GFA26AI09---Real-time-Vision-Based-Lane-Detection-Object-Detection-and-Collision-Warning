@@ -2343,6 +2343,17 @@
    "date": "2026-11-25, after the GT-only PED smoke (2 episodes, both sensor collisions), before any system number",
    "threat_start_ped": "PED / PED_OBS t_vis = first row with phase == cross (walker starts moving) while the walker is in the image; the in-path test of the registration made every crossing non-warnable (walker enters the +/-1.35 m corridor 0.5-0.6 s before impact)",
    "expected": "crossing kinematics leave ~1.0-2.2 s from cross start to impact (smoke: PED 20 km/h 1.8 s, PED_OBS 30 km/h 1.0 s), so most PED episodes stay non-warnable under the 2.0 s rule; PED is then reported descriptively (share with any audible onset before t_c, lead-time distribution); rule unchanged"
+  },
+  "result_pc": {
+   "date": "2026-11-25",
+   "capture": "336 planned, 324 valid (12 PED_OBS Town02 invalid: parked car spawn blocked), 324/324 crashed; warnable 123 (PED 92, MOTOb 16, CCRb 8, REVEAL 7; CUTIN 0, PED_OBS 0). Captures E:/carla_imm/cap_highway_v2, cap_ped_town02_v1, cap_ped_town05_v1, F:/carla_imm/cap_ped_town01_v1",
+   "files": "E:/week_runs/a65/pc/scores_p2/imm.json (sha256 792eb35e...) + imm_rows.csv (95648aab...); replay E:/week_runs/a65/pc/replay/camera_base",
+   "gate": "G1 0/123 (audible lead >= 1.2 s), G2 0/123 (level-1 lead >= 2.0 s), G3 0/123 (pass-2 avoided) -> FAIL",
+   "lead_times": "matched onsets, median: LBRAKE level-1 1.00 s (8 of 24 matched), audible 0.65 s; REVEAL 0.30 s / 0.30 s (5 of 7); PED none matched",
+   "oracle_reference": "same thresholds on GT TTC (2.7 s level 1, 1.5 s audible) from the threat start, median lead: LBRAKE 1.4 / 1.0 s, REVEAL 2.3 / 1.45 s, PED 1.1 / 1.1 s -> even a perfect TTC estimate cannot meet G1/G2 in these scenarios: the gate tests the warning-threshold design as much as perception",
+   "unmatched": "LBRAKE: all 24 warnable episodes reach lead level 2 in the window, 16 (all MOTOb) fail the range match (|range - gap| > max(3 m, 30 %)); PED: 36/92 have any lead row in the window, 10 reach level 2 but none matched the walker",
+   "pass2": "51 episodes with an audible onset; in 48/49 highway episodes t_aud + 1.2 s is after the pass-1 crash time; replay determinism after two fixes (full-plan episode index d59f2f4; pass-1 speed hold until t_brake 2026-11-25 commit): pre-brake gap identical for 36/49, <= 2.3 m for cut-ins (TM), one REVEAL r1.5 episode 12 m (not warnable). Two earlier pass-2 runs are INVALID (dirs *_INVALID_spawnidx, *_INVALID_piprebrake)",
+   "reading": "camera FCW with TTC thresholds 2.7 / 1.5 s warns about 1 s before impact in sudden-hazard collisions (lead hard brake, cut-out reveal); the app adds 0.4 s (LBRAKE) to 2 s (REVEAL) of lag over the oracle; CARLA walkers and motorcycle range are perception failures of the detector in simulation (lower bound). This bounds what an audible tier based on the same TTC can promise"
   }
  }
 }
