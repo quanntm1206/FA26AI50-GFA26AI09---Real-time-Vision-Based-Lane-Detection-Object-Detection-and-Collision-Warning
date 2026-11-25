@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import itertools
 import json
 import os
 import re
@@ -137,7 +138,7 @@ def do_a73(system, name: str, limit: int | None) -> None:
         sp = speed_lookup(eg.video_ms.to_numpy(float) / 1000.0, eg.speed_mps.to_numpy(float))
         system.reset("a73", seg, {"fy": A73_FY, "cx": c["cx"], "cy": c["v0"], "cam_h": c["H"], "w": 1920, "h": 1080})
         fr = video_frames(A73_VIDEO / f"LaneTeach_{seg}.mp4", 10.0, sp)
-        rows = run_frames(system, (x for i, x in enumerate(fr) if limit is None or i < limit), name)
+        rows = run_frames(system, fr if limit is None else itertools.islice(fr, limit), name)     # islice stops decoding
         write_run(run, rows, {"range": f"{name.lower()}_native", "ttc": f"{name.lower()}_native", "lead": f"{name.lower()}_native"}, f"LaneTeach_{seg}.mp4")
         print(f"{name} a73 {seg} rows {len(rows)}", flush=True)
 
