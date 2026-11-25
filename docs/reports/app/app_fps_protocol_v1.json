@@ -2355,5 +2355,25 @@
    "pass2": "51 episodes with an audible onset; in 48/49 highway episodes t_aud + 1.2 s is after the pass-1 crash time; replay determinism after two fixes (full-plan episode index d59f2f4; pass-1 speed hold until t_brake 2026-11-25 commit): pre-brake gap identical for 36/49, <= 2.3 m for cut-ins (TM), one REVEAL r1.5 episode 12 m (not warnable). Two earlier pass-2 runs are INVALID (dirs *_INVALID_spawnidx, *_INVALID_piprebrake)",
    "reading": "camera FCW with TTC thresholds 2.7 / 1.5 s warns about 1 s before impact in sudden-hazard collisions (lead hard brake, cut-out reveal); the app adds 0.4 s (LBRAKE) to 2 s (REVEAL) of lag over the oracle; CARLA walkers and motorcycle range are perception failures of the detector in simulation (lower bound). This bounds what an audible tier based on the same TTC can promise"
   }
+ },
+ "amendment_66": {
+  "registered": "2026-11-25, owner: 'duyệt, đăng ký amendment 66 cho (a) và (b) rồi chạy đi'; before any number of 66",
+  "why": "amendment 65 PC FAIL (G1/G2/G3 0/123). Diagnosis after the result: (1) the corridor lateral X = (u - cx) * H / (y2 - horizonY) used horizonY = cy = 360 (principal point) although the CARLA camera is pitched 3 deg down (true horizon v0 = cy - fy * tan(3 deg) = 326.46 px): far targets get |X| of 5-20 m and become lead only near impact (REVEAL: stationary car detected 1.3-4.5 s, lead 1.5-3 s after the reveal); the same cy is passed to the app (RunConfig cy -> GeoCorridor.horizonY); (2) an oracle on GT shows plain TTC thresholds 2.7 / 1.5 s give ~1.4 / 1.0 s lead on lead hard braking, ETTC (constant relative acceleration) 2.3 / 1.4 s",
+  "66b_horizon_correction": {
+   "kind": "evaluation-setup correction (CARLA only), not an app change; no gate",
+   "change": "horizon row for the corridor lateral = cy - fy * tan(pitch) = 326.46 px (pitch 3 deg, fy 640): PC pc_ttc_kitti.py new --horizon-y (default = cy, unchanged), phone run extra cy = 326.46 (RunConfig cy is the horizon row of GeoCorridor; range fy / cam_h unchanged)",
+   "run": "same 324 episodes, same detector outputs re-run with --horizon-y 326.46, warn_rules_replay base, score_imm (G1/G2/G3 reported exactly as amendment 65, labelled 65-corrected); pass 2 re-run with the new schedule",
+   "reporting": "amendment 65 result_pc stays as recorded; 66b reports the corrected numbers and the setup error"
+  },
+  "66a_ettc": {
+   "change": "one change on top of 66b: the warning level (both thresholds 2.7 / 1.5 s, same TtcHysteresis) uses ETTC instead of TTC; ETTC = tau * (sqrt(1 + 2C) - 1) / C with C = -(dtau/dt + 1) (constant relative acceleration; C -> 0 gives tau; 1 + 2C < 0 -> no collision course -> ETTC = inf); tau = the EKF TTC of the track, dtau/dt = least-squares slope of tau over the last W s of the same track (>= 3 points, else ETTC = tau); C clipped to [-0.45, 2.0]",
+   "grid": "W in {0.5, 1.0} s",
+   "split": "CARLA dev = ClearNoon episodes (selection), CARLA test = WetCloudyNoon + ClearNight episodes (gate), warnable only, corrected horizon",
+   "selection": "on dev: max pooled G1 share, then G2 share, then smaller W",
+   "gate": "all of: (1) CARLA test pooled G1 share >= base(66b) G1 + 0.15 and G2 share >= base G2 + 0.15; (2) A73 real drives, amendment 59 test S0 replay inputs (11 segments, 2.98 h, labels label_F + label_a59): level>=1 invalid/h <= 1.10 x S0 (26.21 -> <= 28.83), audible (level-2 onset) invalid/h <= 1.10 x 9.75 (<= 10.72) under the amendment 64 matching, valid threats with a level>=1 onset >= S0 (87) - 0",
+   "code": "Kiro (spec docs/specs/kiro_a66.md, local): warn_rules_replay.py --ettc W (default off = byte-identical levels), pc_ttc_kitti.py --horizon-y; Claude reviews / runs",
+   "next_if_pass": "Kotlin port default off + parity + phone ABBA + owner video approval before any default change (standing rule)"
+  },
+  "limits": "CARLA dev/test split by weather only (same maps / seeds family); ETTC derivative noise on real mono tracks is the main risk, hence the A73 FP gate; motorcycle range error and CARLA walker detection are not addressed here"
  }
 }
