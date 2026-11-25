@@ -2489,5 +2489,34 @@
    "result": "onsets identical to 66b in 336/336 episodes (S12 never blocks) -> G1 0/123, G2 0/123, G3 0/123 as 66b; gate {'G1': False, 'G2': False, 'G3': False, 'pass': False}",
    "scorer_fix": "score_imm.find_runs accepts replay folders with a suppressor suffix (base_T_<id>_S12m2); before the fix 123 warnable episodes had no run"
   }
+ },
+ "amendment_69": {
+  "registered": "2026-11-25, owner: 'duyệt, lên kế hoạch đăng ký amendment 69 gồm 1 2 3 4'; owner choices: headway = separate visual tier, max 6 / h on A73; CARLA re-capture with brake lights; brake-light training data = self-made CARLA dataset (auto labels), tested on ~150 A73 crops labelled by the owner (test only); before any number of 69",
+  "why": "amendment 68: no geometric / kinematic filter improves S12 (B12). Research note reports/Tín hiệu mới cho S12.md: signals independent of box / TTC. B12 residual: 72 invalid in 2.98 h (50 same-direction / static nuisance, 17 oncoming: 9 undivided + 8 divided missed by OSM, 5 ego stopped); CARLA audible only ~0.65 s before impact on lead hard braking",
+  "base_and_eval": "B12 (S0 + S12:m=2) on the 11 A73 test segments; LOSO and gate of amendment 68 (score = invalid removed - 10 x valid threats lost > 0, no held-out segment loses >= 2); unlabelled onsets scored pessimistic and optimistic, a label page only if the verdict differs",
+  "69a_osm_context": {
+   "data": "scripts/phone/osm_context.py: pyosmium on E:/ext/osm/vietnam-latest.osm.pbf; ways lanes / oneway / maxspeed / highway + node refs, nodes highway=traffic_signals; per run road2.csv (video_ms, way_id, lanes, two_way, maxspeed, dist_signal_ahead_m <= 150, junction_ahead_m) with the osm_divided matching (15 m, 30 deg)",
+   "S17u": "S12 kinematic test (closing > v_ego + m, |v_lat| < 0.5 m/s, m = 2) also on two-way roads with lanes >= L, L {3, 4}",
+   "S17s": "block a new onset when dist_signal_ahead_m <= D and ego speed < V km/h, D {30, 60}, V {15, 25}"
+  },
+  "69b_driver_reacting": {
+   "S18": "block a new onset when the mean ego along accel over [t - W, t] <= -a and >= 70 % of the ego samples in the window are decelerating (along < 0); W {0.5, 1.0} s, a {0.5, 1.0, 1.5} m/s^2",
+   "reference": "S4 (instant ego braking, a_brake {1, 2}) reported on A73 for the first time, descriptive"
+  },
+  "69c_headway_tier": {
+   "rule": "separate visual tier, no sound, levels 1 / 2 unchanged: headway = range / v_ego of the lead row, ego > 30 km/h, held >= 1.0 s to turn on; h {0.6, 0.8, 1.0} s",
+   "gate": "A73 held-out tier onsets / h <= 6 (h chosen by LOSO: smallest held-out rate among the h values that meet the CARLA condition on the other segments' choice) AND CARLA LBRAKE warnable share with the tier on >= 1.2 s before impact >= 0.8"
+  },
+  "69d_brake_light": {
+   "data": "carla_fcw_capture.py: lead.set_light_state(Brake) while the lead brakes (else off), frames.jsonl lead_brake_light; re-capture CCRb + MOTOb Town04 (72 episodes) + a training-only set of following / light braking scenes (Town04, Town05); smoke first: brake lights visible on cars and motorcycles in the render",
+   "classifier": "crops of the lead (projected GT box), labels from lead_brake_light, YOLO11n-cls or MobileNetV3 at 96 px, split by episode, seed 17",
+   "test": "~150 A73 lead crops (motorcycles included, mixed light) labelled on / off / unclear by the owner, used only as test",
+   "gate_classifier": "F1(brake on) >= 0.80 on A73 (unclear excluded) and >= 0.90 on the CARLA test split; else 69d stops with a negative result",
+   "arm_BL": "only after the classifier gate: a lead at level 1 with brake light on for >= 0.3 s is raised to the audible level; CARLA LBRAKE G1 vs 66b, A73 audible invalid/h <= 1.10 x B12 and imminent caught >= B12"
+  },
+  "combination": "greedy, at most 2 passing arms of 69a / 69b, chosen inside LOSO, same gate",
+  "phone": "winner only: port (default off) + parity + ABBA 2 segments x ABBA (8 runs) with the amendment 59 step7 gate -> A/B video -> owner approval -> default change commit",
+  "media_report": "F:/a69_media; docs/reports/app/new_signals_v69.md + .docx, charts drawn by script",
+  "limits": "single labeller; segments reused; CARLA light rendering vs real tail lights (sim-to-real, hence the A73 test set); OSM tag coverage in Vietnam"
  }
 }
