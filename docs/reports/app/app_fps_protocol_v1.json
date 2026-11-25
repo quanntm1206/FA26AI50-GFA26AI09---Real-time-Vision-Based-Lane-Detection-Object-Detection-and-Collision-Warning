@@ -2052,6 +2052,18 @@
    "B_open_source_latency": "when amendment 59b produces runnable model files (open-adas detector / lane models, flowpilot driving model): same level-3 protocol (ORT QNN HTP with CPU fallback if HTP possible, else ORT CPU; 30 s warm-up, >= 3 x 300 inferences, counterbalanced with app_det); wait for the files until 06:30, else report not run",
    "battery_rule": "battery only (AC/USB/wireless false) at every start and in samples; if the phone is on a charger, do not bench, poll every 5 min until 06:30, then stop and report; stop if battery < 25 %",
    "no_default_change": "measurement only"
+  },
+  "result_58c": {
+   "date": "2026-11-25 07:00-08:25 (first attempt overnight failed: gradle OOM with parallel jobs, no phone run)",
+   "files": "E:/week_runs/a58/level3_overnight/{tables.md,summary_A.json,summary_B.json,raw/}",
+   "A_sustained_10min": {
+    "op_qdq_htp": "p50 10.12 / 10.22 ms (fwd / rev), no throttling (ratio 1.01 / 1.00) but thermal status rose to 3-4, skin 43.8-46.2 C",
+    "app_lane_htp": "p50 18.89 / 18.64 ms, no throttling, thermal <= 1, skin 38 C",
+    "app_det": "p50 72.0 / 71.9 ms; fwd throttled after 7 min (71.9 -> 85.2 ms, ratio 1.18) at thermal 1; rev flat -> 1 of 2 runs throttled"
+   },
+   "B_flowpilot_f2": "QDQ u16 strict HTP (no CPU fallback) p50 22.11 / p95 22.58 ms (45 Hz); fp32 ORT CPU p50 22.40 ms; hard-brake probs agree with fp32 (hb3 max |d| 5.1e-3), lead x does not (mean 10.6 m) -> latency only; open-adas not run (no weights); app_det in the same session p50 71.91 ms",
+   "battery": "every run on battery (AC/USB/wireless/dock false at start gates and 10 s samples), 76 -> 50 %, thermal 0 at every start; Part B run after the 06:30 window on the owner's explicit request (disclosed)",
+   "gradle": "688 tests, 0 failures"
   }
  },
  "amendment_59": {

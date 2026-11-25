@@ -53,11 +53,12 @@ class BenchActivity : Activity() {
             val opFile = intent?.getStringExtra("op_file")?.trim().orEmpty()
             val opTag = intent?.getStringExtra("op_tag")?.trim().orEmpty().ifEmpty { opVariant }
             val placement = intent?.getStringExtra("op_placement") == "1"
+            val durationS = OpBenchPlan.parseDurationS(intent?.getStringExtra("op_duration_s"))
             statusView.text = "OpBench $opVariant\nloading."
             executor.execute {
                 try {
                     OpModelBench(this) { s -> runOnUiThread { statusView.text = "OpBench $opTag\n$s" } }
-                        .run(opVariant, opFile, opTag, placement)
+                        .run(opVariant, opFile, opTag, placement, durationS)
                     runOnUiThread { statusView.text = "DONE $opTag" }
                 } catch (t: Throwable) {
                     Log.e(tag, "op bench failed: ${t.message}", t)

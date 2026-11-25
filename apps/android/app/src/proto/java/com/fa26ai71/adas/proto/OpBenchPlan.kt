@@ -48,6 +48,34 @@ object OpBenchPlan {
         else -> null
     }
 
+    /** amendment 58c part A: sustained run length bounds (s) for the `op_duration_s` extra; 0 = the normal 3 x 300 plan. */
+    const val MAX_DURATION_S = 3600
+    const val SAMPLE_EVERY_S = 15
+
+    /** `op_duration_s` extra -> seconds; missing / blank / not a positive integer -> 0 (normal plan), capped at [MAX_DURATION_S]. */
+    fun parseDurationS(raw: String?): Int = (raw?.trim()?.toIntOrNull() ?: 0).coerceIn(0, MAX_DURATION_S)
+
+    data class Bin(val index: Int, val n: Int, val p50: Double, val p95: Double)
+
+    /** Latency per [binS]-second bin of the run; an inference belongs to the bin of its start time ([startMs], ms since run start). Empty bins are skipped. */
+    fun timeBins(startMs: DoubleArray, latencyMs: DoubleArray, binS: Int = 60): List<Bin> {
+        require(startMs.size == latencyMs.size) { "start / latency size mismatch" }
+        require(binS > 0)
+        val groups = java.util.TreeMap<Int, MutableList<Double>>()
+        for (i in startMs.indices) groups.getOrPut((startMs[i] / (binS * 1000.0)).toInt().coerceAtLeast(0)) { mutableListOf() }.add(latencyMs[i])
+        return groups.map { (k, v) ->
+            val s = stats(v.toDoubleArray())
+            Bin(k, s.n, s.p50, s.p95)
+        }
+    }
+
+    /** Why a sustained run must stop now (null = go on): charger first, then battery below [MIN_BATTERY_PCT]. */
+    fun sustainedStop(plugged: Int, batteryPct: Int): String? = when {
+        onCharger(plugged) -> "on_charger"
+        batteryPct < MIN_BATTERY_PCT -> "battery_below_$MIN_BATTERY_PCT"
+        else -> null
+    }
+
     data class Stats(val n: Int, val p50: Double, val p95: Double, val mean: Double, val hz: Double)
 
     /** Nearest-rank percentile on the sorted values (p in 0..100). */

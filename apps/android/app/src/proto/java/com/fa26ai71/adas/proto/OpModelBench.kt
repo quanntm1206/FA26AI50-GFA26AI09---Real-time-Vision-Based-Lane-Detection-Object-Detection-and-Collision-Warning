@@ -52,7 +52,7 @@ class OpModelBench(private val context: Context, private val onStatus: (String) 
     private fun thermal(): Int =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) power?.currentThermalStatus ?: 0 else 0
 
-    fun run(variantName: String, fileName: String, runTag: String, placementOnly: Boolean = false): JSONObject {
+    fun run(variantName: String, fileName: String, runTag: String, placementOnly: Boolean = false, durationS: Int = 0): JSONObject {
         val v = OpBenchPlan.VARIANTS[variantName] ?: throw IllegalArgumentException("unknown op_variant: $variantName")
         val doc = JSONObject().put("variant", variantName).put("tag", runTag).put("file", fileName)
             .put("device", "${Build.MANUFACTURER} ${Build.MODEL}").put("backend", v.backend)
@@ -108,6 +108,11 @@ class OpModelBench(private val context: Context, private val onStatus: (String) 
                 var warm = 0
                 while ((System.nanoTime() - w0) / 1e9 < OpBenchPlan.WARMUP_S) { infer(); warm++ }
                 doc.put("warmup_inferences", warm)
+                if (durationS > 0) {
+                    val sus = sustained(infer, durationS, variantName)
+                    doc.put("sustained", sus)
+                    if (!doc.has("ok")) doc.put("ok", sus.optString("aborted").isEmpty())
+                } else {
                 for (r in 1..OpBenchPlan.RUNS) {
                     val bs = battery()
                     if (OpBenchPlan.onCharger(bs.plugged)) {
@@ -141,6 +146,7 @@ class OpModelBench(private val context: Context, private val onStatus: (String) 
                 }
                 doc.put("runs", runs)
                 if (!doc.has("ok")) doc.put("ok", true)
+                }
             } finally {
                 closer()
             }
@@ -153,6 +159,46 @@ class OpModelBench(private val context: Context, private val onStatus: (String) 
     }
 
     private fun batteryJson(b: Battery) = JSONObject().put("pct", b.pct).put("plugged", b.plugged).put("temp_c", b.tempC)
+
+    /**
+     * amendment 58c part A: [durationS] seconds of continuous inference (after the warm-up). Every inference start offset and latency is
+     * recorded, battery / thermal sampled every [OpBenchPlan.SAMPLE_EVERY_S] s; stops early (`aborted`) on a charger or battery < 25 %.
+     */
+    private fun sustained(infer: () -> Double, durationS: Int, name: String): JSONObject {
+        val starts = ArrayList<Double>()
+        val lats = ArrayList<Double>()
+        val samples = JSONArray()
+        val b0 = battery()
+        var aborted = ""
+        var maxBatT = b0.tempC
+        var maxThermal = thermal()
+        val t0 = System.nanoTime()
+        var nextSample = 0.0
+        while (true) {
+            val el = (System.nanoTime() - t0) / 1e9
+            if (el >= durationS) break
+            if (el >= nextSample) {
+                val b = battery()
+                val th = thermal()
+                maxBatT = maxOf(maxBatT, b.tempC); maxThermal = maxOf(maxThermal, th)
+                samples.put(JSONObject().put("t_s", el).put("pct", b.pct).put("plugged", b.plugged).put("temp_c", b.tempC).put("thermal", th))
+                nextSample += OpBenchPlan.SAMPLE_EVERY_S
+                val stop = OpBenchPlan.sustainedStop(b.plugged, b.pct)
+                if (stop != null) { aborted = "${stop}_at_${el.toInt()}s"; break }
+                onStatus("$name sustained ${el.toInt()}/$durationS s")
+            }
+            val s = (System.nanoTime() - t0) / 1e6
+            lats.add(infer()); starts.add(s)
+        }
+        val be = battery()
+        val bins = OpBenchPlan.timeBins(starts.toDoubleArray(), lats.toDoubleArray())
+        return JSONObject().put("duration_s", durationS).put("aborted", aborted).put("n", lats.size)
+            .put("battery_start", batteryJson(b0)).put("battery_end", batteryJson(be)).put("battery_drop_pct", b0.pct - be.pct)
+            .put("max_battery_temp_c", maxOf(maxBatT, be.tempC)).put("max_thermal_status", maxOf(maxThermal, thermal()))
+            .put("samples", samples)
+            .put("bins", JSONArray(bins.map { JSONObject().put("minute", it.index).put("n", it.n).put("p50_ms", it.p50).put("p95_ms", it.p95) }))
+            .put("start_ms", JSONArray(starts)).put("latency_ms", JSONArray(lats))
+    }
 
     private fun finish(doc: JSONObject, runTag: String): JSONObject {
         File(dir, "$runTag.json").writeText(doc.toString(1))

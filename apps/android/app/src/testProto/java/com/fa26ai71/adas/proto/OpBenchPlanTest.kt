@@ -41,6 +41,44 @@ class OpBenchPlanTest {
     }
 
     @Test
+    fun durationExtraIsParsedAndBounded() {
+        assertEquals(600, OpBenchPlan.parseDurationS("600"))
+        assertEquals(600, OpBenchPlan.parseDurationS(" 600 "))
+        assertEquals(0, OpBenchPlan.parseDurationS(null))
+        assertEquals(0, OpBenchPlan.parseDurationS(""))
+        assertEquals(0, OpBenchPlan.parseDurationS("abc"))
+        assertEquals(0, OpBenchPlan.parseDurationS("-5"))
+        assertEquals(OpBenchPlan.MAX_DURATION_S, OpBenchPlan.parseDurationS("999999"))
+    }
+
+    @Test
+    fun timeBinsGroupByStartMinute() {
+        // 3 inferences in minute 0 (10, 20, 30 ms), 2 in minute 1 (40, 50), none in minute 2, 1 in minute 3 (60)
+        val start = doubleArrayOf(0.0, 1000.0, 59_999.0, 60_000.0, 119_000.0, 200_000.0)
+        val lat = doubleArrayOf(10.0, 20.0, 30.0, 40.0, 50.0, 60.0)
+        val bins = OpBenchPlan.timeBins(start, lat)
+        assertEquals(listOf(0, 1, 3), bins.map { it.index })
+        assertEquals(listOf(3, 2, 1), bins.map { it.n })
+        assertEquals(20.0, bins[0].p50, 0.0)
+        assertEquals(30.0, bins[0].p95, 0.0)
+        assertEquals(40.0, bins[1].p50, 0.0)
+        assertEquals(60.0, bins[2].p95, 0.0)
+        assertTrue(OpBenchPlan.timeBins(DoubleArray(0), DoubleArray(0)).isEmpty())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun timeBinsRejectMismatchedSizes() {
+        OpBenchPlan.timeBins(doubleArrayOf(0.0), doubleArrayOf(1.0, 2.0))
+    }
+
+    @Test
+    fun sustainedStopsOnChargerThenLowBattery() {
+        assertEquals("on_charger", OpBenchPlan.sustainedStop(plugged = 2, batteryPct = 10))
+        assertEquals("battery_below_25", OpBenchPlan.sustainedStop(0, 24))
+        assertNull(OpBenchPlan.sustainedStop(0, 25))
+    }
+
+    @Test
     fun statsUseNearestRank() {
         val lat = DoubleArray(100) { (it + 1).toDouble() }
         val s = OpBenchPlan.stats(lat)
