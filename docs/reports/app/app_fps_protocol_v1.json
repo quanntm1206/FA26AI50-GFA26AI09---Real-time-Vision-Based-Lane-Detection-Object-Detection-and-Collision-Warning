@@ -2354,6 +2354,14 @@
    "unmatched": "LBRAKE: all 24 warnable episodes reach lead level 2 in the window, 16 (all MOTOb) fail the range match (|range - gap| > max(3 m, 30 %)); PED: 36/92 have any lead row in the window, 10 reach level 2 but none matched the walker",
    "pass2": "51 episodes with an audible onset; in 48/49 highway episodes t_aud + 1.2 s is after the pass-1 crash time; replay determinism after two fixes (full-plan episode index d59f2f4; pass-1 speed hold until t_brake 2026-11-25 commit): pre-brake gap identical for 36/49, <= 2.3 m for cut-ins (TM), one REVEAL r1.5 episode 12 m (not warnable). Two earlier pass-2 runs are INVALID (dirs *_INVALID_spawnidx, *_INVALID_piprebrake)",
    "reading": "camera FCW with TTC thresholds 2.7 / 1.5 s warns about 1 s before impact in sudden-hazard collisions (lead hard brake, cut-out reveal); the app adds 0.4 s (LBRAKE) to 2 s (REVEAL) of lag over the oracle; CARLA walkers and motorcycle range are perception failures of the detector in simulation (lower bound). This bounds what an audible tier based on the same TTC can promise"
+  },
+  "result_phone": {
+   "date": "2026-11-25",
+   "runs": "E:/adastest_data/runs/a65/B, 123 warnable clips in 18 chunks of <= 7 (E:/adastest_data/carla_imm_replay), app V2 = v2m / ekf_h / geo_hold + ttc_gate on40, det 544x960_fp16_dd, cy 360 as the PC base; battery 100 -> 92 %, every chunk started at thermal 0",
+   "files": "E:/week_runs/a65/phone_score/imm.json (sha256 3348028b...)",
+   "gate": "G1 0/123, G2 0/123 -> FAIL (G3 uses PC t_aud, see result_pc)",
+   "lead_times": "median matched lead time level-1 / audible: LBRAKE 1.0 / 0.6 s (13 of 24 matched), REVEAL 0.4 / 0.4 s (5 of 7), PED none",
+   "parity": "on the 123 phone episodes: 13/13 episodes audible on both within 0.3 s (share 1.0 >= 0.9) but warned counts differ LBRAKE 13 vs PC 8 (diff 5 > 1) -> parity FAIL; the PC replica selects the lead as nearest-in-corridor (pc_geo) while the app uses geo_hold; scorer parity field over all 336 metas is not meaningful (phone ran only warnable clips)"
   }
  },
  "amendment_66": {
@@ -2374,7 +2382,13 @@
    "code": "Kiro (spec docs/specs/kiro_a66.md, local): warn_rules_replay.py --ettc W (default off = byte-identical levels), pc_ttc_kitti.py --horizon-y; Claude reviews / runs",
    "next_if_pass": "Kotlin port default off + parity + phone ABBA + owner video approval before any default change (standing rule)"
   },
-  "limits": "CARLA dev/test split by weather only (same maps / seeds family); ETTC derivative noise on real mono tracks is the main risk, hence the A73 FP gate; motorcycle range error and CARLA walker detection are not addressed here"
+  "limits": "CARLA dev/test split by weather only (same maps / seeds family); ETTC derivative noise on real mono tracks is the main risk, hence the A73 FP gate; motorcycle range error and CARLA walker detection are not addressed here",
+  "result": {
+   "date": "2026-11-25",
+   "66b": "horizon 326.46 px, same 324 episodes (E:/week_runs/a66/pc66b/scores_p2/imm.json sha256 ef1e0baf...): G1 0/123, G2 0/123, G3 0/123 (pass 2 with the 66b schedule, dirs *_p2_66b). Median matched lead level-1 / audible: REVEAL 0.3 / 0.3 s -> 1.0 / 0.9 s (lead chosen earlier), LBRAKE 1.0 / 0.65 s unchanged, PED none (walker detected in only 11/32 warnable Town01 episodes; EKF min_age)",
+   "66a": "A73 FP gate (2): ETTC W 0.5: level>=1 invalid/h 67.88 (S0 26.21, limit 28.83), audible invalid/h 16.13 (limit 10.72), valid threats caught 82 (S0 87); W 1.0: 56.46, 16.47, 78 -> FAIL for both W independent of CARLA; CARLA part not needed for the verdict",
+   "verdict": "66b: setup correction applied (reported, no gate); 66a FAIL (derivative of mono tau too noisy on real drives)"
+  }
  },
  "amendment_67": {
   "registered": "2026-11-25, owner: 'duyệt, đăng ký amendment 67 rồi chạy đi'; before any number of 67 (66b CARLA numbers not yet seen)",
@@ -2388,6 +2402,13 @@
   "split_and_selection": "as amendment 66a: CARLA dev = ClearNoon warnable episodes (choose C0 / C1 by pooled G1 share, then fewer A73 audible invalid/h, then C0), CARLA test = WetCloudyNoon + ClearNight warnable episodes; horizon corrected as 66b",
   "gate": "all of: (1) CARLA test pooled G1 share (audible lead >= 1.2 s) >= base(66b) G1 + 0.15; (2) A73 real drives (amendment 59 test S0 replay inputs, 11 segments 2.98 h, amendment 64 matching): audible invalid/h <= 1.10 x 9.75 (<= 10.72) and imminent caught >= S0; level>=1 invalid/h and valid threats caught are reported (level 1 unchanged by construction); G2 / G3 reported",
   "code": "Kiro (spec docs/specs/kiro_a67.md, local): warn_rules_replay.py --camp C0|C1 (default off = byte-identical); Claude reviews / runs",
-  "limits": "CAMP parameters come from US closed-course drivers in passenger cars (2003), not Vietnamese traffic or motorcycles; range and closing from mono camera; the model is applied as published (no refit)"
+  "limits": "CAMP parameters come from US closed-course drivers in passenger cars (2003), not Vietnamese traffic or motorcycles; range and closing from mono camera; the model is applied as published (no refit)",
+  "result": {
+   "date": "2026-11-25",
+   "a73": "audible invalid/h C0 38.65, C1 77.29 (S0 9.75, limit 10.72); audible onsets 177 / 299 (S0 75); level>=1 invalid/h 46.04 / 87.71 (CAMP raises level 0 rows to 2); valid threats caught 76 / 71 (S0 87); imminent 1/1. Files E:/week_runs/a67/a73_eval_C0|C1/tier_eval.json",
+   "carla": "66b base, dev ClearNoon -> C1 chosen (G1 4/61 vs C0 2/61); test (WetCloudyNoon + ClearNight): C1 G1 5/62 = 0.08 vs base 0/62 (+0.08 < +0.15); G2 0/62; LBRAKE audible median 1.3 s (base 0.65 s). Files E:/week_runs/a67/score_C0|C1",
+   "gate": "(1) FAIL (+0.08 < +0.15), (2) FAIL (38.65 / 77.29 > 10.72) -> 67 FAIL",
+   "reading": "the CAMP model (US closed-course 2003, passenger cars) alerts at ~59 m for a stopped lead at 50 km/h; in Vietnamese mixed traffic this quadruples the audible false rate; the lead-state inference from mono closing speed adds noise (C1 worse)"
+  }
  }
 }

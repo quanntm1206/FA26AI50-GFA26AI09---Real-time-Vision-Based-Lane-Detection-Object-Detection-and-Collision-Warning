@@ -238,7 +238,7 @@ def load_capture(cap: Path) -> tuple[dict[str, dict], dict[str, list[dict]]]:
     rep = json.loads((cap / "capture_report.json").read_text(encoding="utf-8"))
     # episode id = <capture dir name>__<episode> (episode names repeat across the PED maps); a pass-2 capture
     # named <name>_p2 maps onto <name>
-    pre = cap.name[:-3] if cap.name.endswith("_p2") else cap.name
+    pre = cap.name.split("_p2")[0] if "_p2" in cap.name else cap.name   # <name>_p2 or <name>_p2_<tag>
     metas = {f"{pre}__{e['name']}": e for e in rep.get("episodes", [])}
     frames: dict[str, list[dict]] = {}
     with open(cap / "frames.jsonl", encoding="utf-8") as f:
