@@ -2667,5 +2667,40 @@
    "descriptive": "cars 12/12 on at t_c - 1.2 s (CCRb 40 / 60 km/h gap 5 m, 60 km/h gap 8 m); motorcycles 14/24: 40 km/h gap 5 m 2/8 (6 never on), 60 km/h gap 5 m 8/8, 60 km/h gap 8 m 4/8 (on earlier, ~4.8-6.6 s before impact, then off before t_c - 1.2 s); mid domain (40 km/h gap 8 m, 0.72 s) 0/12; no tier onset before the lead brakes in any safe episode",
    "reading": "the tier works for cars and is quiet on A73 (3 / h) and in safe CARLA following; it fails on close motorcycles, where the mono range of a narrow two-wheeler box is the limiting factor (to be checked by amendment 72's oracle ladder)"
   }
+ },
+ "amendment_71": {
+  "registered": "2026-11-26, owner approved the research audit items except new A73 drives ('duyệt tất cả trừ việc tôi phải chạy xe ...'); before any number",
+  "why": "external benchmark: the CARLA families so far were self-defined; NHTSA NCAP FCW scenarios give a published pass line",
+  "source": "NHTSA NCAP final decision notice ADAS roadmap, 2024-11 (nhtsa.gov .../NCAP-Final-Decision-Notice-Advanced-Driver-Assistance-Systems-Roadmap-11182024-web.pdf): LVS SV 72.4 km/h, POV stopped, FCW at TTC >= 2.1 s; LVM SV 72.4 / POV 32.2 km/h, TTC >= 2.0 s; LVD both 72.4 km/h, headway 30.0 m, POV 0.3 g, TTC >= 2.4 s",
+  "carla": "config crash_nhtsa_fcw_v1 (from crash_imm_highway_v2, Town04, car lead vehicle.dodge.charger_2020, overlap 1.0): LVS = CCRs ego 72.4 lead 0 initial gap 100 m; LVM = CCRm ego 72.4 lead 32.2 initial gap 60 m; LVD = CCRb ego = lead 72.4 follow gap 30 m decel 2.94 m/s^2; 7 trials per scenario = 7 daytime weathers (ClearNoon, CloudyNoon, WetNoon, WetCloudyNoon, ClearSunset, CloudySunset, WetSunset), seed 7101, 21 episodes; ego does not brake; pipeline run_imm_pipeline.sh with HORIZON_Y 326.46, replay = current default pipeline (S0 rule set; S12 is inactive without GPS in CARLA, as in 66b)",
+  "metric": "per trial: GT TTC (imm_gt.gt_ttc) at the audible onset t_aud (the app's FCW = audible + visual level 2); no onset = fail",
+  "gate": "scenario passes when >= 5 of its 7 trials pass (our criterion, NCAP-style); OVERALL PASS only if LVS, LVM and LVD all pass",
+  "descriptive": "same metric at the level-1 (visual) onset; oracle = GT TTC with the app thresholds 2.7 / 1.5 s; dry-noon subset",
+  "expectation_stated_before": "with an audible threshold of TTC 1.5 s the app cannot reach 2.0-2.4 s unless its TTC is biased low; a FAIL is expected and is itself the benchmark result"
+ },
+ "amendment_72": {
+  "registered": "2026-11-26, owner approved the research audit items except new A73 drives ('duyệt tất cả trừ việc tôi phải chạy xe ...'); before any number",
+  "why": "decompose where the FCW loses warning time: rule thresholds, perception (detection, lead selection, range), TTC estimation",
+  "data": "CARLA 65/66b captures (GT E:/carla_imm_gt, PC replay E:/week_runs/a66/pc66b = current default rules) warnable valid collision episodes of LBRAKE, REVEAL, CUTIN (PED reported separately, owner: low priority in VN); range-error part also on the 70 capture (F:/carla_imm/cap_hw_tailgate_v1, F:/a70_pc)",
+  "rungs": {
+   "R2_oracle": "first t >= t_vis with GT TTC <= threshold (2.7 level 1, 1.5 audible) - as the amendment 68 oracle",
+   "R1_perception_gated_oracle": "first t >= t_vis with GT TTC <= threshold AND the app has a lead row at t whose v2m_m is within 30 % of gt_gap_m (hazard detected and selected as lead)",
+   "R0_app": "app onset t_l1 / t_aud from imm_rows"
+  },
+  "lead_time": "t_c - onset; no onset -> lead time 0",
+  "components_audible": "d_est = lead(R1) - lead(R0) (TTC estimation, smoothing, hysteresis); d_perc = lead(R2) - lead(R1) (detection, lead selection, range); d_rule = 2.4 s (NHTSA LVD line) - lead(R2) (threshold design / physics)",
+  "range_error": "per matched lead row |v2m_m - gt_gap_m| / gt_gap_m, median by class (car / two-wheeler) and GT gap bin (< 10, 10-20, 20-40, >= 40 m)",
+  "hypothesis_H72": "the largest median component of the audible shortfall vs 2.4 s is d_rule; supported if median d_rule exceeds both other medians and the 95 % bootstrap interval (2000 resamples of episodes, seed 72) of each difference excludes 0"
+ },
+ "stats_plan_v1": {
+  "registered": "2026-11-26, owner approved the research audit items except new A73 drives ('duyệt tất cả trừ việc tôi phải chạy xe ...'); before any number",
+  "scope": "re-analysis of recorded results for the thesis, no new tuning",
+  "items": {
+   "a_bootstrap_s0_s12": "A73 11 test segments: false level >= 1 / h, false audible / h and valid threats lost, S0 vs S12 (B12); 95 % percentile bootstrap over segments (10000 resamples, seed 73), paired by segment",
+   "b_poisson": "exact 95 % Poisson interval for every per-hour rate in the final report",
+   "c_ppv": "alarm PPV (Parasuraman et al. 1997) = valid / (valid + invalid) warnings for S0 and S12, Wilson 95 %",
+   "d_inter_rater": "needs a second annotator - not run (no second person available); reported as a limitation"
+  },
+  "wording": "the 11 segments are reported as the A73 evaluation set with their history in this protocol; S12 vs S0 claims are worded at the level of the bootstrap interval"
  }
 }
