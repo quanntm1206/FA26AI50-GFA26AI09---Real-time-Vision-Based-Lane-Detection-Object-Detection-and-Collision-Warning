@@ -80,6 +80,12 @@ LBRAKE_SCENARIOS = {"CCRb", "MOTOb"}
 def t_visible(rows: list[dict]) -> float | None:
     """Threat start (addendum 65b): the first visible in-path frame; for CCRb / MOTOb not before the lead starts braking
     (first row with phase == "brake")."""
+    if rows and rows[0].get("scenario") in PED_SCENARIOS and any(r.get("phase") == "cross" for r in rows):
+        # addendum 65c: a walker is a threat from the moment it starts crossing (phase cross) while in the image
+        for r in rows:
+            if r.get("phase") == "cross" and (r.get("hazard_cam") is None or in_image(r.get("hazard_cam"))):
+                return _num(r.get("t_s"))
+        return None
     t = _t_visible_raw(rows)
     if t is not None and rows and rows[0].get("scenario") in LBRAKE_SCENARIOS:
         tb = next((_num(r.get("t_s")) for r in rows if r.get("phase") == "brake"), None)

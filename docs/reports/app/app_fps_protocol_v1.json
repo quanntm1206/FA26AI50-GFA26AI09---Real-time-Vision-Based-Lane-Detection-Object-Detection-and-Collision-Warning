@@ -2338,6 +2338,11 @@
    "threat_start": "t_vis for CCRb / MOTOb = max(first visible in-path frame, first row with phase == brake): a following lead is not a threat before it brakes (smoke CCRb g8: brake 6.0 s, crash 7.5 s -> not warnable)",
    "pass2": "avoided also requires pass-2 meta min_gap_m > 0.5 m",
    "code": "scripts/carla/imm_gt.py (t_collision, crashed, t_visible), score_imm.py; tests/carla 62 passed"
+  },
+  "addendum_65c": {
+   "date": "2026-11-25, after the GT-only PED smoke (2 episodes, both sensor collisions), before any system number",
+   "threat_start_ped": "PED / PED_OBS t_vis = first row with phase == cross (walker starts moving) while the walker is in the image; the in-path test of the registration made every crossing non-warnable (walker enters the +/-1.35 m corridor 0.5-0.6 s before impact)",
+   "expected": "crossing kinematics leave ~1.0-2.2 s from cross start to impact (smoke: PED 20 km/h 1.8 s, PED_OBS 30 km/h 1.0 s), so most PED episodes stay non-warnable under the 2.0 s rule; PED is then reported descriptively (share with any audible onset before t_c, lead-time distribution); rule unchanged"
   }
  }
 }

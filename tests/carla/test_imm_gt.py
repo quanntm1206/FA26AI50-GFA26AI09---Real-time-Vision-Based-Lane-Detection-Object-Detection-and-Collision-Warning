@@ -81,3 +81,10 @@ def test_lbrake_threat_starts_at_lead_brake():
     rows = [{"t_s": 0.0, "gt_gap_m": 8.0, "scenario": "CCRb", "phase": "cruise", "hazard_inpath": True, "hazard_cam": [10, 0, -0.9]},
             {"t_s": 6.0, "gt_gap_m": 7.9, "scenario": "CCRb", "phase": "brake", "hazard_inpath": True, "hazard_cam": [10, 0, -0.9]}]
     assert g.t_visible(rows) == 6.0
+
+
+def test_ped_threat_starts_at_cross():
+    rows = [{"t_s": 0.0, "scenario": "PED", "phase": "approach", "hazard_inpath": False, "hazard_cam": [80, -3, 2]},
+            {"t_s": 13.4, "scenario": "PED", "phase": "cross", "hazard_inpath": False, "hazard_cam": [12, -3, -0.2]},
+            {"t_s": 15.2, "scenario": "PED", "phase": "cross", "hazard_inpath": True, "hazard_cam": [1.6, -0.4, -0.8]}]
+    assert g.t_visible(rows) == 13.4
