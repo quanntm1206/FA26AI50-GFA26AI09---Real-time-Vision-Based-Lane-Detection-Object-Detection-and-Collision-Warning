@@ -2147,6 +2147,14 @@
     "S12_m2": "35 onsets, radar 4 s false 16 / true 19, 5.12/h (CI 2.93-8.32), radar 2.7 s false 18 / true 17, hard-brake recall 2/4 (E:/week_runs/c2k_gh/a59c_S12/result_radar.json, script E:/week_runs/c2k_a59c.sh)",
     "reading": "S12 removes no onset on comma2k19: the residual false onsets are not oncoming closing faster than ego + 2 m/s; matches the registered prediction. Descriptive row only (no gate)."
    }
+  },
+  "step7_abba_raw": {
+   "date": "2026-11-25",
+   "out": "E:/adastest_data/runs/abba_s12 (log E:/week_runs/abba_s12.out)",
+   "runs": "A_r1 14732 frames (battery 100->93 %), B_r1 14469 (93->85), B_r2 14398 (85->78), A_r2 14362 (77->70); every run thermal 0, skin 32.6-33.2 C at start, unplugged, complete",
+   "frame_rate_descriptive": "over 1199 s: A mean 12.14 Hz, B mean 12.04 Hz (B/A 0.992)",
+   "s12_parity_app_vs_python": "B_r1 0 / 0 blocks (agreement 1.0); B_r2 4 / 4 blocks, tol agreement 0.875 (one block on track 1104 at 567.2 s in the app vs 568.1 s in Python)",
+   "status": "raw descriptive only; the registered ABBA gate scoring, A/B video and owner approval are still pending"
   }
  },
  "amendment_60": {
