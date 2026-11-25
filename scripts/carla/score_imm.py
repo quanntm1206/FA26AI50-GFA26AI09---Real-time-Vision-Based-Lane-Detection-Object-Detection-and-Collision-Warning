@@ -236,13 +236,16 @@ def _clean(o):
 
 def load_capture(cap: Path) -> tuple[dict[str, dict], dict[str, list[dict]]]:
     rep = json.loads((cap / "capture_report.json").read_text(encoding="utf-8"))
-    metas = {e["name"]: e for e in rep.get("episodes", [])}
+    # episode id = <capture dir name>__<episode> (episode names repeat across the PED maps); a pass-2 capture
+    # named <name>_p2 maps onto <name>
+    pre = cap.name[:-3] if cap.name.endswith("_p2") else cap.name
+    metas = {f"{pre}__{e['name']}": e for e in rep.get("episodes", [])}
     frames: dict[str, list[dict]] = {}
     with open(cap / "frames.jsonl", encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 r = json.loads(line)
-                frames.setdefault(r["episode"], []).append(r)
+                frames.setdefault(f"{pre}__{r['episode']}", []).append(r)
     for rs in frames.values():
         rs.sort(key=lambda r: float(r["t_s"]))
     return metas, frames

@@ -29,22 +29,22 @@ for c in sys.argv[2:]:
     for e in rep.get("episodes", []):
         ep = e["name"]
         if (not only or ep in only) and (cap / "frames" / ep / "000000.jpg").is_file():
-            print(f"{cap}\t{ep}")
+            print(f"{cap}\t{ep}\t{cap.name}__{ep}")   # id: episode names repeat across the PED maps
 EOF
 echo "episodes: $(wc -l < "$W/episodes.txt")"
 
 if want video; then   # 1. frames -> 10 fps H.264
-  while IFS=$'\t' read -r cap ep; do
-    [ -s "$W/mp4/$ep.mp4" ] && continue
-    ffmpeg -nostdin -y -loglevel error -framerate 10 -i "$cap/frames/$ep/%06d.jpg" -c:v libx264 -pix_fmt yuv420p "$W/mp4/$ep.mp4"
+  while IFS=$'\t' read -r cap ep id; do
+    [ -s "$W/mp4/$id.mp4" ] && continue
+    ffmpeg -nostdin -y -loglevel error -framerate 10 -i "$cap/frames/$ep/%06d.jpg" -c:v libx264 -pix_fmt yuv420p "$W/mp4/$id.mp4"
   done < "$W/episodes.txt"
 fi
 
 if want detect; then   # 2. detector + tracker + EKF TTC, one run folder per episode
-  while IFS=$'\t' read -r cap ep; do
-    [ -s "$W/cam_raw/pcD1ekfh_$ep/tracks.csv" ] && continue
-    $PY scripts/phone/pc_ttc_kitti.py --dtt $DTT --weights $DD --seqs "$ep" --video "$W/mp4/$ep.mp4" \
-      --sample-fps 10 --fy 640 --cx 640 --cy 360 --cam-h 1.5 --out "$W/cam_raw" < /dev/null >> "$W/detect.log" 2>&1 || echo "detect $ep FAIL"
+  while IFS=$'\t' read -r cap ep id; do
+    [ -s "$W/cam_raw/pcD1ekfh_$id/tracks.csv" ] && continue
+    $PY scripts/phone/pc_ttc_kitti.py --dtt $DTT --weights $DD --seqs "$id" --video "$W/mp4/$id.mp4" \
+      --sample-fps 10 --fy 640 --cx 640 --cy 360 --cam-h 1.5 --out "$W/cam_raw" < /dev/null >> "$W/detect.log" 2>&1 || echo "detect $id FAIL"
   done < "$W/episodes.txt"
 fi
 
@@ -62,8 +62,8 @@ for cap in sorted({Path(c) for c, _ in pairs}):
         for line in f:
             if line.strip():
                 r = json.loads(line)
-                speeds.setdefault(r["episode"], []).append((r["t_s"], r.get("gt_speed_mps")))
-for cap, ep in pairs:
+                speeds.setdefault(f'{cap.name}__{r["episode"]}', []).append((r["t_s"], r.get("gt_speed_mps")))
+for cap, _ep, ep in pairs:   # ep = <capture>__<episode> id
     src = w / "cam_raw" / f"pcD1ekfh_{ep}"
     if not (src / "tracks.csv").is_file():
         print("no camera run for", ep); continue
