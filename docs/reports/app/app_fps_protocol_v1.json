@@ -2655,6 +2655,17 @@
    "pass": "all three; GT headway in (0.7, 1.2) s (40 km/h gap 8 m) descriptive only"
   },
   "if_pass": "port the tier to the app behind a flag, default OFF; parity vs this replay on the 4 dev segments; owner reviews a video; default change only with owner OK in its own commit (rules of 68)",
-  "limits": "A73 dev ~1 h: an onset rate near 8 / h has a wide Poisson interval (reported); CARLA lead range from the same mono pipeline; nothing in 70 changes the audible warning"
+  "limits": "A73 dev ~1 h: an onset rate near 8 / h has a wide Poisson interval (reported); CARLA lead range from the same mono pipeline; nothing in 70 changes the audible warning",
+  "result": {
+   "date": "2026-11-26",
+   "file": "E:\\week_runs\\a70\\a70_score.json sha256 0b482d9c8b389560060e636725808f7af9c796d43e63912abe944dbe75dcf175",
+   "precheck_11_test": "phone-run counts == 69c B12-replay counts on all 11 segments (ok)",
+   "G_A73": "4 dev segments 1.33 h: 4 onsets = 3.00 / h (Poisson 95 % 0.82-7.68) <= 8 PASS",
+   "G_tailgate": "26/36 = 0.722 < 0.8 FAIL (median first on 6.1 s before impact)",
+   "G_safe": "0/24 = 0.00 <= 0.2 PASS",
+   "gate": "OVERALL FAIL (G_tailgate)",
+   "descriptive": "cars 12/12 on at t_c - 1.2 s (CCRb 40 / 60 km/h gap 5 m, 60 km/h gap 8 m); motorcycles 14/24: 40 km/h gap 5 m 2/8 (6 never on), 60 km/h gap 5 m 8/8, 60 km/h gap 8 m 4/8 (on earlier, ~4.8-6.6 s before impact, then off before t_c - 1.2 s); mid domain (40 km/h gap 8 m, 0.72 s) 0/12; no tier onset before the lead brakes in any safe episode",
+   "reading": "the tier works for cars and is quiet on A73 (3 / h) and in safe CARLA following; it fails on close motorcycles, where the mono range of a narrow two-wheeler box is the limiting factor (to be checked by amendment 72's oracle ladder)"
+  }
  }
 }
