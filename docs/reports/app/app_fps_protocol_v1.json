@@ -2257,5 +2257,17 @@
    "verdict": "stage 1 FAIL for A and B (every hw removes >= 13 of 36 valid threats); stage 1b / stage 2 not run, as registered",
    "reading": "the trajectory test depends on X_now, and the static lateral position of valid threats is itself wide (median 0.33 m, IQR -0.94..1.76, 13/36 beyond 2 m; amendment 47 saw the same): all 13 threats lost at hw 2.0 are in the city segment 100056 (dense two-wheelers beside / squeezing in, or calibration bias there). The bearing-rate magnitude separates (amendment 62 AUC 0.83-0.85) but anchoring it to a metric corridor brings back the X error. Lateral geometry from a monocular phone box is not reliable enough for a zero-loss gate on this data."
   }
+ },
+ "amendment_64": {
+  "registered": "2026-11-25, owner: 'chỉ có 1 người gán để đồng nhất, đăng kí amendment 64'; before any number",
+  "why": "amendments 60-63: no lateral / track-age gate removes invalid onsets at zero threat loss; ~30 valid-threat onsets/h vs ~0.15-0.2 FCW/h in the IVBSS light-vehicle FOT shows the current threat label mixes 'conflict worth watching' with 'imminent'. Two warning tiers: advisory (visual, current rule) and imminent (audible, stricter)",
+  "tier_label": "owner (single rater, for consistency) re-labels every existing valid-threat onset (label valid + threat_developed y) of dev (labels_owner_dev4.csv, 36) and test (label_F.csv + label_a59 labels.csv) with tier in {imminent, advisory, unsure} on the same clips, earlier labels and system level hidden; imminent = without a driver reaction within about 2 s after the onset a collision or a hard brake / evasive steer would be needed; advisory = worth attention but time and space remain",
+  "consistency": "single rater: intra-rater test-retest instead of inter-rater kappa: a deterministic 20 % sample (seed 17) is re-labelled in a separate session (>= 1 h later, shuffled order, previous answers hidden); Cohen kappa (imminent vs advisory, unsure excluded) >= 0.6 required, else the tier line stops (limitation disclosed: no second rater)",
+  "imminent_rules": "audible onset = a lead level transition to 2 (app critical_s 1.5 s, existing hysteresis, no new detection code) on the S0 replays: I0 = every level-2 onset; I1(A) = level-2 onset only if a_req = v_close^2 / (2 * max(range_m - 2, 0.5)) >= A (v_close = EKF rate * v2m, as S3), A in {2, 3, 4} m/s^2",
+  "matching": "an audible onset belongs to the labelled onset of the same segment with the latest t_s in [t_aud - 6 s, t_aud + 1 s]; none -> unlabelled, counted invalid (pessimistic); an imminent threat is caught if an audible onset belongs to it",
+  "evaluation": "stage 1 dev (selection): rules on the dev S0 replay (E:/week_runs/a61/replay_dev/S0); stage 2 test: LOSO over the 11 test segments choosing among I0 and I1 grid (score = audible invalid removed vs I0 - 10 x imminent missed) on the S0 replay of amendment 59",
+  "gate": "on the LOSO held-out aggregate: (1) 0 imminent threats without an audible warning; (2) audible invalid/h <= 50 % of the S0 level->=1 invalid/h (26.2/h -> <= 13.1/h); (3) median TTC at the audible onset of caught imminent threats >= 1.0 s; (4) intra-rater kappa >= 0.6. Advisory tier unchanged (S0, or S12 when its default change is approved)",
+  "code": "Kiro: tier label page + scoring script (spec docs/specs/kiro_a64.md, local); Claude reviews / runs",
+  "limits": "single rater; dev and test segments seen before; the tier definition is new and registered before any tier number; old single-tier numbers stay in the report unchanged"
  }
 }
