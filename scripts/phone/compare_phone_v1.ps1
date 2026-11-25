@@ -26,6 +26,7 @@ param(
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb -ErrorAction SilentlyContinue).Source })
 )
 $ErrorActionPreference = "Stop"
+$Ids = @($Ids | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })   # pwsh -File passes "a,b" as one string
 if (-not $Out) { $Out = Join-Path $DataRoot "runs/compare_v1" }
 $base = @{ lane_mode = "async"; det_model = "yolo11n_tflite_544x960"; det_variant = "544x960_fp16_dd"; det_backend = "gpu"; gpu_opts = "tuned";
            lane_model = "ufldv2s800_a13d2_htp"; thermal_policy = "app_v9"; replay_pipeline = "on"; det_schedule = "adaptive"; lane_every = "speed";
