@@ -2695,6 +2695,8 @@ def run_fcw_capture(
             min_gap = float("inf")
             collided = False
             cruise_s = float(ep["cruise_s"]) if is_ccrb else None
+            brake_lights = bool(protocol.get("brake_lights", False))   # amendment 69d: lead brake light follows its braking
+            light_on = None
             braking = False
             brake_onset_s = None
             lead_speed_at_onset = None
@@ -3232,6 +3234,13 @@ def run_fcw_capture(
                             carla.VehicleControl(throttle=0.0, brake=0.0, steer=steer_ego)
                         )
 
+                if brake_lights and lead is not None:
+                    want_on = bool(braking or cutin_braking)
+                    if want_on != light_on:
+                        lead.set_light_state(carla.VehicleLightState(
+                            int(carla.VehicleLightState.Brake) | int(carla.VehicleLightState.Position)
+                            if want_on else int(carla.VehicleLightState.Position)))
+                        light_on = want_on
 
                 frame_id = world.tick()
                 ego_speed_end = _horizontal_speed(ego) if (is_v2 and not is_cutin) else _velocity_norm(ego)
@@ -3435,6 +3444,8 @@ def run_fcw_capture(
                         "ego_kmh_target": ego_kmh,
                         "lead_kmh_target": 0.0 if is_reveal else lead_kmh,
                     }
+                    if brake_lights:
+                        row["lead_brake_light"] = bool(light_on)
                     if is_ped:
                         row["ped_lateral_m"] = ped_lateral_m
                         if is_v2:
