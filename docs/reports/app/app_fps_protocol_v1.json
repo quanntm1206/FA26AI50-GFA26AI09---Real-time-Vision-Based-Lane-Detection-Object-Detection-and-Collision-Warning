@@ -2129,6 +2129,8 @@
    "flowpilot": "commit 59f5cf3f (GPL-3.0), f2 supercombo.onnx sha256 69c1f8f7..; disengaged FCW = model_fcw (hardBrakePredicted, controlsd.py:356-360; planner_fcw engaged only); port check comma2k19 lead x median rel. error 6.8 %, 90.4 % within 20 %; FCW onsets: A73 11 segments 0, comma2k19 0 in 3.12 h (CI 0-1.18/h), hard-brake recall 0/4",
    "open_adas": "NOT RUN: detector weights unavailable (README OneDrive link HTTP 403, Google Drive 404, release without assets, related repos without weights); rule ported and unit-tested on synthetic boxes only (warn when speed >= 25 km/h and any detection overlaps a bird's-eye danger zone of v*1.5 m by > 10 px, no class filter)",
    "labels": "no new onsets -> nothing to label"
-  }
+  },
+  "result_loso_final": "final LOSO with the owner labels (label_t11/label_F.csv + label_a59/labels.csv, 0 unlabelled onset clusters; E:/week_runs/a59/loso_final.json): S0 26.2 invalid/h (78 invalid, 87 valid threats); S12 24.2/h (CI 18.9-30.5), 6 invalid removed, 0/87 threats lost, score +6, m2 in all folds -> PASS; S13 11.8/h, 23 lost, score -187 -> FAIL; S14 23.5/h, 5 lost, score -42 -> FAIL; COMBO 10.4/h, 28 lost, score -233 -> FAIL. Verdicts identical to the pessimistic run",
+  "result_L57_final": "owner labels of the 45 new L57 / baseline onsets (label_a59_l57) + label_F, each label row counted once when the model has an onset within 1 s (E:/week_runs/a59/l57/readout_final.json, final_l57.py): phone 79 invalid / 91 valid threats; a13d2 fp32 baseline 73 / 96; L57 (ft_s17) 76 / 101. L57 vs baseline: invalid removed -3, threats lost -5 (gained), score -3, max segment threat loss 1 -> FAIL (gate: score > 0). The pre-label readout (invalid 78 -> 59) did not hold: most of the 39 new onsets were labelled invalid"
  }
 }
