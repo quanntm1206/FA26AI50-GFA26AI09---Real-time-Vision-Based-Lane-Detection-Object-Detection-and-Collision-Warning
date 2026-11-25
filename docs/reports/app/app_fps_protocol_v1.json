@@ -2148,5 +2148,16 @@
     "reading": "S12 removes no onset on comma2k19: the residual false onsets are not oncoming closing faster than ego + 2 m/s; matches the registered prediction. Descriptive row only (no gate)."
    }
   }
+ },
+ "amendment_60": {
+  "registered": "2026-11-25, owner: 'duyệt, đăng ký amendment 60 rồi chạy E1 đi' (report reports/Giảm cảnh báo sai FCW camera.md, experiment E1); before any number",
+  "question": "is the apparent lateral speed of the lead (1 s least-squares slope of the flat-road X, used by S9 / S12) dominated by uncompensated ego yaw? If yes, a yaw-compensated lateral motion test (miss distance at TTC) becomes a candidate gate (E1b); if no, the box-centre lateral signal is abandoned for gating",
+  "data": "A73 dev only: the 107 owner-labelled onsets of amendment 45 (090054, 094055, 100056; E:/week_runs/label_dev4/labels_owner_dev4.csv + diag_features.csv lead_track_id) on the amendment 45 reference replay E:/week_runs/a45/ref/base_T_<seg>/tracks.csv; no test segment touched",
+  "calibration": "amendment 47 per-segment lane-width calibration {cx, v0, H} (a47_path.calib, unchanged); X = (u - cx) * H / (y2 - v0), box bottom-centre, rows with y2 <= v0 + 2 dropped",
+  "yaw": "amendment 47 yaw series unchanged except the smoothing: phone gyro axis along gravity, sign matched to the GPS bearing rate, 0.2 s centred mean (a47 used 1 s for the path curvature)",
+  "change": "one change only: v_lat_comp = v_lat_raw + s * mean_window(omega_i * Z_i), Z = lead range_m (v2m), window = the same 1 s / >= 3 rows as v_lat_raw (rows of the onset lead track in [t-1, t]); the sign s in {+1, -1} is chosen label-free per segment as the one giving the lower median |v_lat_comp| over ALL lead rows of that segment (1 s windows, every lead row with >= 3 rows), i.e. a stationary-world assumption, no labels used",
+  "metrics": "per label group (invalid / valid-threat / valid-no-threat): n with a window, median and p75 of |v_lat_raw| and |v_lat_comp|, share with |v| < 0.5 m/s; same on all lead rows; AUC of |v_lat| (invalid vs valid-threat) raw vs comp; Spearman of v_lat_raw vs omega*Z over all lead rows",
+  "decision": "E1b (a miss-distance gate on yaw-compensated motion, registered separately before any number) is pursued only if BOTH: (1) median |v_lat_comp| of valid-threat onsets <= 0.5 m/s AND at least 25 % below the raw median, (2) AUC(comp) >= AUC(raw) + 0.05. Otherwise E1 closes negative: report, no gate, the next lever is in-box feature tracking (KLT) which needs frames (separate amendment)",
+  "script": "E:/week_runs/a60_e1.py (output E:/week_runs/a60/e1.json, e1_rows.csv)"
  }
 }
