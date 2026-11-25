@@ -20,8 +20,14 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "phone"))
 import loso_eval as le  # noqa: E402
 
-RADAR = Path("E:/week_runs/a58/c2k_radar")
-EVENTS = Path("E:/week_runs/c2k/hard_brake_events.json")
+def _p(win: str) -> Path:
+    """Windows path, or its WSL /mnt/<drive> form when run under WSL."""
+    p = Path(win)
+    return p if p.exists() else Path("/mnt/" + win[0].lower() + win[2:])
+
+
+RADAR = _p("E:/week_runs/a58/c2k_radar")
+EVENTS = _p("E:/week_runs/c2k/hard_brake_events.json")
 SEG_RE = re.compile(r"(c\d{3})")
 TTC_TRUE = 4.0
 LEAD_RANGE = (10.0, 60.0)

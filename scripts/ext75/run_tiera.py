@@ -194,6 +194,27 @@ def do_kitti(system, name: str, limit: int | None) -> None:
                        env={**os.environ, "DTT_ROOT": "/mnt/e/Đồ án"})
 
 
+def do_c2k(system, name: str, limit: int | None) -> None:
+    """comma2k19 188 segments: mp4 of c2k_run.sh at 10 Hz, CAN speed, calibration of c2k_run.sh (fy 910, cx 582, horizon 437, cam_h 1.22)."""
+    root = Path(f"/mnt/f/a75_runs/{name}_A/c2k")
+    idx = dict(line.split() for line in open("/mnt/e/week_runs/c2k/index_wsl.txt", encoding="utf-8") if len(line.split()) == 2)
+    for mp4 in sorted(Path("/mnt/e/week_runs/c2k/mp4").glob("c*.mp4")):
+        run = root / mp4.stem
+        if (run / "tracks.csv").is_file() or mp4.stem not in idx:
+            continue
+        seg = Path(idx[mp4.stem])
+        d = seg / "processed_log" / "CAN" / "speed"
+        t0 = float(np.load(seg / "global_pose" / "frame_times")[0])
+        sp = speed_lookup(np.load(d / "t") - t0, np.load(d / "value").reshape(-1))
+        system.reset("c2k", mp4.stem, {"fy": 910.0, "cx": 582.0, "cy": 437.0, "cam_h": 1.22, "w": 1164, "h": 874})
+        fr = video_frames(mp4, 10.0, sp)
+        rows = run_frames(system, fr if limit is None else itertools.islice(fr, limit), name)
+        write_run(run, rows, {"range": f"{name.lower()}_native", "ttc": f"{name.lower()}_native", "lead": f"{name.lower()}_native"}, mp4.name)
+    with open(Path(f"/mnt/e/week_runs/a75/{name}_A") / "c2k.log", "a", encoding="utf-8") as f:
+        subprocess.run([PY, "scripts/ext75/c2k_score.py", "--runs", str(root), "--out", f"/mnt/e/week_runs/a75/{name}_A_c2k_score.json"],
+                       stdout=f, stderr=subprocess.STDOUT, cwd=REPO, check=True)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--system", choices=("VCA", "LYNE", "OADAS"), required=True)
@@ -202,7 +223,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     system = make_system(a.system)
     for step in a.only.split(","):
-        {"kitti": do_kitti, "carla": do_carla, "a73": do_a73}[step](system, a.system, a.limit_frames)
+        {"kitti": do_kitti, "carla": do_carla, "a73": do_a73, "c2k": do_c2k}[step](system, a.system, a.limit_frames)
         print(f"{a.system} tierA {step} done", flush=True)
     return 0
 
