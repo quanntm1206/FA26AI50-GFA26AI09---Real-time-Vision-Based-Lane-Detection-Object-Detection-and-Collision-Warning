@@ -2180,6 +2180,26 @@
   "stage2_test": "only after stage 1 PASS: the 9-point grid on the 11 test segments (E:/week_runs/a58/t11/runs), loso_eval as amendment 59 with label_F + label_a59 (S0 = the amendment 59 S0 replay): LOSO score = invalid removed - 10 x valid-threat lost > 0 AND no held-out segment loses >= 2 valid threats AND median warning TTC of the kept valid threats not lower by > 0.3 s (as S13); pessimistic first; new unlabelled onsets go to the owner blind only if the verdict depends on them",
   "code": "Kiro: S15 in scripts/phone/warn_rules_replay.py (+ tests), spec docs/specs/kiro_a61_s15.md; Claude reviews / tests / commits",
   "then": "PASS -> Kotlin (default off), parity, ABBA on battery, owner video approval, default change only by the owner in its own commit",
-  "limits": "test segments already seen in amendments 58-60; LOSO is the guard; a fresh recording is needed for a final claim"
+  "limits": "test segments already seen in amendments 58-60; LOSO is the guard; a fresh recording is needed for a final claim",
+  "result_stage1_dev": {
+   "date": "2026-11-25",
+   "code": "S15 in warn_rules_replay.py commit 459f7b5 (tests/phone 686 passed, 3 skipped)",
+   "files": "E:/week_runs/a61/dev_stage1.json (loso_eval on E:/week_runs/a61/replay_dev, grid driver E:/week_runs/a61_run_grid.py)",
+   "S0_dev": "107 onsets, 62 invalid (62.1/h, CI 47.6-79.6), 36 valid threats, 0 unlabelled",
+   "grid_removed_lost": {
+    "a1.0z10": "7 removed / 2 lost",
+    "a1.0z15": "4 removed / 2 lost",
+    "a1.0z20": "4 removed / 2 lost",
+    "a1.5z10": "9 removed / 2 lost",
+    "a1.5z15": "7 removed / 2 lost",
+    "a1.5z20": "6 removed / 2 lost",
+    "a2.0z10": "19 removed / 2 lost",
+    "a2.0z15": "15 removed / 2 lost",
+    "a2.0z20": "13 removed / 2 lost"
+   },
+   "lost_threats": "the same 2 at every point: 090054 t=302.0 car at 28.6 m, track age 0.57 s, TTC 1.16 s -> S15 onset 3.4 s later (after the S0 warning time, i.e. a missed warning); 100056 t=542.1 rider cutting in at 21.4 m (owner note 'xe máy tạt ngang'), age 0.37 s, TTC 2.34 s -> 1.1 s later (z0 20: 5.8 s)",
+   "verdict": "stage 1 FAIL (no grid point with 0 dev valid-threat lost; best a2.0z10 19 removed / 2 lost, score -1); stage 2 (test segments) not run, as registered",
+   "reading": "track birth at far range is not a nuisance-only signature: sudden cut-ins and vehicles appearing late in the corridor are real threats with short TTC at birth; an age gate trades exactly those. Not pursued."
+  }
  }
 }
