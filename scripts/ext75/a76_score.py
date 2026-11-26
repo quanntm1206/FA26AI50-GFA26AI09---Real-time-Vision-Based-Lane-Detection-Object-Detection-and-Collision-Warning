@@ -36,13 +36,26 @@ def main(argv=None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--labels-csv", type=Path, default=Path("/mnt/e/week_runs/a76/labels_a75_new_reviewed.csv"),
                     help="where new_labels writes its labels csv (never the a75 one)")
+    ap.add_argument("--extra-batch", action="append", default=[], metavar="EXPORT=MAP",
+                    help="addendum 76a: further label batch (owner export + its private map), e.g. the V1 / V2 batch b4; repeatable")
     a = ap.parse_args(argv)
     assert "/a75/" not in str(a.labels_csv), "must not overwrite the a75 labels csv"
     new_csv, shares = sa.new_labels(a.label_export, a.label_map, a.labels_csv)
     paths = list(sa.st.LABELS) + ([new_csv] if new_csv else [])
+    extra_maps = []
+    for i, spec in enumerate(a.extra_batch):          # addendum 76a: same new_labels logic; shares of OURS / OURS_PC unchanged (batch has V1 / V2 only)
+        ex, mp_ = (Path(x) for x in spec.split("=", 1))
+        csv_i, sh_i = sa.new_labels(ex, mp_, a.labels_csv.with_name(a.labels_csv.stem + f"_extra{i + 1}.csv"))
+        if csv_i:
+            paths.append(csv_i)
+        extra_maps.append(mp_)
+        for k, v in sh_i.items():
+            if k in shares:
+                raise SystemExit(f"extra batch has clusters of {k}: would change its 75b share")
+            shares[k] = v
     lab_lvl = sa.le.load_labels(paths)
     lab_t = sa.te.attach_tiers(sa.te.load_label_table(paths), sa.te.load_tiers(sa.st.TIERS))
-    maps = [a.label_map] + [a.label_map.with_name(a.label_map.stem + f"_{b}" + a.label_map.suffix) for b in ("b2", "b3")]
+    maps = [a.label_map] + [a.label_map.with_name(a.label_map.stem + f"_{b}" + a.label_map.suffix) for b in ("b2", "b3")] + extra_maps
     mp = pd.concat([pd.read_csv(p, dtype={"segment": str}) for p in maps if p.is_file()], ignore_index=True)
     res = {"labels": [str(p) for p in paths], "maps": [str(p) for p in maps if p.is_file()], "systems": {}, "paired": {}}
     seg = {}
