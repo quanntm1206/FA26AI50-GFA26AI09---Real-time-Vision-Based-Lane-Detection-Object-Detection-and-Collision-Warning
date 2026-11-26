@@ -1,14 +1,14 @@
 # Comparison with open-source ADAS projects (amendment 75)
 
-This section compares the shipped pipeline (OURS) with open-source driver-assistance projects and with the openpilot family. It follows protocol amendment 75 [src: E:/wt_app_test/docs/reports/app/app_fps_protocol_v1.json#amendment_75] and its addenda 75a to 75d. Everything in this section was registered before the numbers it reports. Where a number is not yet produced, a placeholder is shown and the producing script is named.
+This section compares the shipped pipeline (OURS) with open-source driver-assistance projects and with the openpilot family. It follows protocol amendment 75 [src: E:/wt_app_test/docs/reports/app/app_fps_protocol_v1.json#amendment_75] and its addenda 75a to 75f. Everything in this section was registered before the numbers it reports. Where a number is not yet produced, a placeholder is shown and the producing script is named.
 
-Three things are reported here and kept apart. First, what the protocol says (the method). Second, the numbers that exist today: comma2k19 radar-label scoring, KITTI replay, and the phone run of Lyne-ADAS. Third, the numbers that are pending: the owner-labelled A73 comparison, the CARLA comparison and the on-device model latency.
+Three things are reported here and kept apart. First, what the protocol says (the method). Second, the numbers that exist today: comma2k19 radar-label scoring, KITTI replay, and the phone run of Lyne-ADAS. Third, the numbers of the final score, computed with the owner-reviewed labels: the A73 comparison and the CARLA comparison. Only the on-device model latency of the desktop-only projects is still pending.
 
 ## 1. Why this comparison, and the rule for claims
 
 The earlier chapters measure OURS against its own gates. A reader can still ask how a system like this compares with free projects that solve the same task. Amendment 75 answers that with the same frames, the same calibration and the same scorer for every system, and it reports every system, also where OURS is worse [src: app_fps_protocol_v1.json#amendment_75.fairness] [src: app_fps_protocol_v1.json#amendment_75.claims_rule].
 
-The claims rule is fixed in advance. "X better than Y" is allowed only when the paired segment (or episode) bootstrap 95 % interval, with 10,000 resamples and seed 75, excludes 0 [src: app_fps_protocol_v1.json#amendment_75.claims_rule]. No paired bootstrap has been run for the comma2k19 and KITTI numbers below. So this section does not write "better" or "worse" for any pair of systems. It describes the numbers and states where the exact Poisson 95 % intervals do not overlap, which is a descriptive statement and not a claim.
+The claims rule is fixed in advance. "X better than Y" is allowed only when the paired segment (or episode) bootstrap 95 % interval, with 10,000 resamples and seed 75, excludes 0 [src: app_fps_protocol_v1.json#amendment_75.claims_rule]. No paired bootstrap has been run for the comma2k19, KITTI and CARLA numbers below. So Sections 4 and 5.2 do not write "better" or "worse" for any pair of systems. They describe the numbers and state where the exact Poisson 95 % intervals do not overlap, which is a descriptive statement and not a claim. For the A73 owner labels the paired bootstrap exists (Section 5.1), and a pair is described as "more false" only where the rule above is met [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#paired_OURS_minus].
 
 ## 2. Systems compared
 
@@ -52,14 +52,16 @@ Every system sees the same frames at its native rate (OP and FP at 20 Hz, the ot
 
 Source: [src: app_fps_protocol_v1.json#amendment_75.datasets_metrics]. The comma2k19 data are Chunk_1, 188 one-minute segments of California highway, 1164 x 874 at 20 fps; the camera model uses the EON intrinsics of openpilot v0.7.10 with pitch assumed zero, so lateral and corridor errors are approximate [src: app_fps_protocol_v1.json#amendment_39c.data] [src: app_fps_protocol_v1.json#amendment_39c.camera].
 
-### 3.4 Blind owner labels and the three label addenda
+### 3.4 Blind owner labels and the label addenda
 
-New warning onsets of all systems are clustered at 1 s and labelled by the owner on a page that shows no system name, with the order shuffled with seed 75. The labels follow the IVBSS definition of amendment 37 and are used for amendment 75 only [src: app_fps_protocol_v1.json#amendment_75.datasets_metrics.A73] [src: E:/wt_app_test/scripts/ext75/label_blind.py#docstring]. Four addenda were registered, each before the numbers it affects.
+New warning onsets of all systems are clustered at 1 s and labelled by the owner on a page that shows no system name, with the order shuffled with seed 75. The labels follow the IVBSS definition of amendment 37 and are used for amendment 75 only [src: app_fps_protocol_v1.json#amendment_75.datasets_metrics.A73] [src: E:/wt_app_test/scripts/ext75/label_blind.py#docstring]. Six addenda were registered, each before the numbers it affects.
 
 - Addendum 75a. The onset counter of the earlier code counts an onset only on a level change between two consecutive lead rows. A system that writes no row while it has no lead then misses an onset after a gap (open-adas, which writes rows only while warning, showed zero onsets). The fix fills a level-0 row at every frame without a row and is applied to all systems. OURS onsets can therefore differ from amendments 59 to 74; those earlier numbers are not changed [src: app_fps_protocol_v1.json#amendment_75.addendum_75a].
-- Addendum 75b. After 75a the new onsets of all systems merge into 984 clusters (715 without VCA tier A), far more than the 100 to 300 expected. The owner labels a prefix of k clusters of the shuffled list, which is a simple random sample. For each system, unlabelled onsets inside labelled clusters are counted with their labels; the rest get the system's sample shares (ratio estimate). Intervals combine a cluster bootstrap (2000, seed 75) with the segment bootstrap. At least k = 200 is needed before the A73 comparison is reported; below that only a pessimistic bound (unlabelled counted invalid) and an optimistic bound (unlabelled counted neutral) are reported [src: app_fps_protocol_v1.json#amendment_75.addendum_75b].
+- Addendum 75b. After 75a the new onsets of all systems merge into 984 clusters (715 without VCA tier A), far more than the 100 to 300 expected. The owner labels a prefix of k clusters of the shuffled list, which is a simple random sample. For each system, unlabelled onsets inside labelled clusters are counted with their labels; the rest get the system's sample shares (ratio estimate). In the end the whole list was labelled, so k reached 983 of 984 (cluster x75_0060 has no label in either half) and the estimate equals the count for every system except those with unlabelled supplementary onsets (Section 5.1). Intervals combine a cluster bootstrap (2000, seed 75) with the segment bootstrap. At least k = 200 is needed before the A73 comparison is reported; below that only a pessimistic bound (unlabelled counted invalid) and an optimistic bound (unlabelled counted neutral) are reported [src: app_fps_protocol_v1.json#amendment_75.addendum_75b].
 - Addendum 75c. Lyne-ADAS also runs on the phone (Section 4.4) [src: app_fps_protocol_v1.json#amendment_75.addendum_75c].
 - Addendum 75d. The owner noticed many warnings on far, non-closing leads. Under the IVBSS rule these are "valid, no threat developed", which counts as neutral and enters neither false per hour nor PPV, so a system that warns often on far leads is not penalised. The label page therefore gets an optional "nuisance" flag. Two secondary metrics are added: nuisance per hour, and strict PPV (valid threat divided by all labelled onsets, including neutral). They are shown beside the primary metrics and cannot turn a primary verdict [src: app_fps_protocol_v1.json#amendment_75.addendum_75d].
+- Addendum 75e. Clusters x75_0001 to x75_0500 were labelled by the owner and x75_0501 to x75_0984 by a second person. On the same random cluster order the share of threat = y among valid labels was 112 of 363 in the first part and 3 of 338 in the second, while the invalid share was similar (26 % and 30 %). The difference is attributed to the labellers, not to the data. The registered rule makes the owner's review of the second labeller's labels the primary label for 501 to 984, and asks for the agreement between the two and for the unreviewed results as a sensitivity row [src: app_fps_protocol_v1.json#amendment_75.addendum_75e].
+- Addendum 75f. The review exists (484 clusters). The rule was registered before any reviewed number or agreement was computed. Agreement of the owner review with the second labeller on the 484 clusters: 99.6 % for the label (valid, invalid, unsure), Cohen's kappa 0.990. For valid-threat (valid and threat developed) the agreement is 86 %, kappa 0.070, because the owner marks 71 clusters as threat developed and the second labeller 3. For the nuisance flag among clusters both call valid without threat (269) the agreement is 97 %, kappa 0.900 [src: docs/reports/final_RP_data/a75_labels/agreement_75f.json#agreement_owner_review_vs_labeller2_0501_0984] [src: app_fps_protocol_v1.json#amendment_75.addendum_75f].
 
 ## 4. Results available now
 
@@ -160,34 +162,98 @@ The values are in `charts/data_phone_runtime.csv`, and Figure 2 (`charts/fig_pho
 
 How to read Table 5. The frame times are not like for like. For OURS and NAIVE the value is the 95th percentile of the app's total frame time; for LYNE_PHONE it is Lyne's own fusion-frame latency. The two pipelines also do different work per frame. Lyne's phone path uses an int8 detector at an input size of 256 on NNAPI, with a median object stage of about 50 ms and a lane (drivable area) stage of about 137 ms [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run.object_ms_ema_median] [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run.lane_ms_ema_median] [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run.backend] [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run.input]; OURS runs the D-d detector at 544 x 960 on the GPU and the lane student on the HTP [src: app_fps_protocol_v1.json#amendment_74.arms.OURS]. Half of the frames offered to Lyne were dropped, because the scheduler was busy. So a higher FPS here does not mean a better pipeline. It shows that both can sustain roughly 13 to 15 processed frames per second on this phone, under a fan, with no thermal throttling in OURS and 4.0 thermal minutes in total for Lyne over six runs. No accuracy claim follows from this table. The accuracy comparison of the two on the same segments is the A73 owner-label table in Section 5.1.
 
-## 5. Results pending
+## 5. Results of the final score
 
-### 5.1 A73 owner-label comparison (addenda 75b and 75d)
+### 5.1 A73 owner-label comparison (addenda 75b, 75d, 75f)
 
-These cells are filled when the blind labelling reaches k >= 200 clusters and `score_all.py` has run [src: app_fps_protocol_v1.json#amendment_75.addendum_75b.minimum]. Below k = 200, only the pessimistic and optimistic columns are reported. Producing script: `E:/wt_app_test/scripts/ext75/score_all.py`, which uses `compare_score.per_segment` and the paired segment bootstrap [src: E:/wt_app_test/scripts/ext75/score_all.py#docstring]. Expected file: `E:/week_runs/a75/score.json`. The partial file `E:/week_runs/a75/score_half1.json` exists but it is not a final result and is not used here.
+The numbers come from `score_all.py` run on the owner-reviewed labels (`labels_export_full_reviewed.csv`: the owner's own labels for clusters 1 to 500 and the owner's review of the second labeller's labels for 501 to 984) [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#labels] [src: app_fps_protocol_v1.json#amendment_75.addendum_75f]. The minimum k = 200 of addendum 75b is met, because 983 of 984 clusters are labelled. For the systems run on all 11 evaluation segments (2.6 to 3.0 hours each), every onset is inside a labelled cluster, so the pessimistic, optimistic and estimate columns are equal; the only exception is VCA_A with one unlabelled onset. Producing script: `scripts/ext75/score_all.py`, which uses `compare_score.per_segment` and the paired segment bootstrap [src: scripts/ext75/score_all.py#docstring].
 
-Table 6. False level >= 1 per hour on the A73 evaluation segments (owner labels). Pessimistic = unlabelled onsets counted invalid. Optimistic = unlabelled onsets counted neutral. Estimate = ratio estimate of addendum 75b.
+Table 6. False level >= 1 per hour on the 11 A73 evaluation segments (owner-reviewed labels). "Valid threats caught" counts onsets labelled valid with threat developed. Strict PPV = valid threat divided by all labelled onsets (75d).
 
-| System | Pessimistic | Optimistic | Estimate | Nuisance per hour (75d) | Strict PPV (75d) |
-|---|---|---|---|---|---|
-| OURS | {{A73_OURS_FALSE_PER_H_PESS}} | {{A73_OURS_FALSE_PER_H_OPT}} | {{A73_OURS_FALSE_PER_H_EST}} | {{A73_OURS_NUISANCE_PER_H}} | {{A73_OURS_PPV_STRICT}} |
-| OP | {{A73_OP_FALSE_PER_H_PESS}} | {{A73_OP_FALSE_PER_H_OPT}} | {{A73_OP_FALSE_PER_H_EST}} | {{A73_OP_NUISANCE_PER_H}} | {{A73_OP_PPV_STRICT}} |
-| FP | {{A73_FP_FALSE_PER_H_PESS}} | {{A73_FP_FALSE_PER_H_OPT}} | {{A73_FP_FALSE_PER_H_EST}} | {{A73_FP_NUISANCE_PER_H}} | {{A73_FP_PPV_STRICT}} |
-| LYNE (tier B) | {{A73_LYNE_FALSE_PER_H_PESS}} | {{A73_LYNE_FALSE_PER_H_OPT}} | {{A73_LYNE_FALSE_PER_H_EST}} | {{A73_LYNE_NUISANCE_PER_H}} | {{A73_LYNE_PPV_STRICT}} |
-| VCA (tier B) | {{A73_VCA_FALSE_PER_H_PESS}} | {{A73_VCA_FALSE_PER_H_OPT}} | {{A73_VCA_FALSE_PER_H_EST}} | {{A73_VCA_NUISANCE_PER_H}} | {{A73_VCA_PPV_STRICT}} |
-| SDI (tier B) | {{A73_SDI_FALSE_PER_H_PESS}} | {{A73_SDI_FALSE_PER_H_OPT}} | {{A73_SDI_FALSE_PER_H_EST}} | {{A73_SDI_NUISANCE_PER_H}} | {{A73_SDI_PPV_STRICT}} |
-| LYNE_A (tier A) | {{A73_LYNE_A_FALSE_PER_H_PESS}} | {{A73_LYNE_A_FALSE_PER_H_OPT}} | {{A73_LYNE_A_FALSE_PER_H_EST}} | {{A73_LYNE_A_NUISANCE_PER_H}} | {{A73_LYNE_A_PPV_STRICT}} |
-| VCA_A (tier A) | {{A73_VCA_A_FALSE_PER_H_PESS}} | {{A73_VCA_A_FALSE_PER_H_OPT}} | {{A73_VCA_A_FALSE_PER_H_EST}} | {{A73_VCA_A_NUISANCE_PER_H}} | {{A73_VCA_A_PPV_STRICT}} |
-| OADAS_A (tier A) | {{A73_OADAS_A_FALSE_PER_H_PESS}} | {{A73_OADAS_A_FALSE_PER_H_OPT}} | {{A73_OADAS_A_FALSE_PER_H_EST}} | {{A73_OADAS_A_NUISANCE_PER_H}} | {{A73_OADAS_A_PPV_STRICT}} |
-| LYNE_PHONE (phone) | {{A73_LYNE_PHONE_FALSE_PER_H_PESS}} | {{A73_LYNE_PHONE_FALSE_PER_H_OPT}} | {{A73_LYNE_PHONE_FALSE_PER_H_EST}} | {{A73_LYNE_PHONE_NUISANCE_PER_H}} | {{A73_LYNE_PHONE_PPV_STRICT}} |
+| System | Pessimistic | Optimistic | Estimate | Poisson 95 % (pessimistic) | Valid threats caught | Nuisance per hour (75d) | Strict PPV (75d) |
+|---|---|---|---|---|---|---|---|
+| OURS (shipped) | 27.2 | 27.2 | 27.2 | 21.6 to 33.8 | 97 | 0.0 | 0.51 |
+| OURS_PC (tier B) | 19.1 | 19.1 | 19.1 | 14.5 to 24.8 | 40 | 2.0 | 0.35 |
+| OP (tier B) | 1.1 | 1.1 | 1.1 | 0.2 to 3.3 | 16 | 0.0 | 0.80 |
+| FP (tier B) | 4.1 | 4.1 | 4.1 | 2.0 to 7.3 | 25 | 2.2 | 0.52 |
+| LYNE (tier B) | 17.5 | 17.5 | 17.5 | 13.1 to 23.0 | 78 | 10.1 | 0.44 |
+| VCA (tier B) | 18.4 | 18.4 | 18.4 | 13.8 to 24.1 | 54 | 9.2 | 0.37 |
+| SDI (tier B) | 16.8 | 16.8 | 16.8 | 12.5 to 22.2 | 80 | 23.2 | 0.37 |
+| LYNE_A (tier A) | 22.0 | 22.0 | 22.0 | 16.9 to 28.1 | 36 | 3.4 | 0.31 |
+| VCA_A (tier A) | 9.9 | 9.5 | 9.5 | 6.5 to 14.2 | 73 | 86.8 | 0.19 |
+| OADAS_A (tier A) | 39.5 | 39.5 | 39.5 | 32.3 to 47.9 | 28 | 23.6 | 0.13 |
 
-Source: {{MISSING: final `E:/week_runs/a75/score.json`; looked: E:/week_runs/a75, score_half1.json is a partial file}}.
+Source: [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#systems].
 
-The claims rule needs the interval to exclude 0 under both the pessimistic and the optimistic counting, as in amendment 74 [src: app_fps_protocol_v1.json#amendment_74.claims_rule]. For the phone, LYNE_PHONE is compared with OURS on the same device and the same segments [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.claims].
+What the table says, in order of what matters most:
+
+- OURS has the second most false warnings per hour of the ten rows: 27.2 per hour (Poisson 95 % 21.6 to 33.8). Only OADAS_A, which runs the open-adas rule with our detector, has more (39.5). The tier B systems of the other projects sit at 16.8 to 19.1 per hour, and openpilot and flowpilot at 1.1 and 4.1 [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#systems.OURS.a73] [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#systems.OP.a73].
+- OURS also catches the most valid threats (97), against 16 for OP and 25 for FP. The low false rate of OP and FP goes together with few warnings overall, so Table 6 must be read with the valid-caught column and not on its own. A paired comparison of the valid threats caught is in Table 6c.
+- VCA_A has a low false rate (9.9 per hour) but a nuisance rate of 86.8 per hour and a strict PPV of 0.19: it warns often on far leads that do not close. That is the case the nuisance flag of addendum 75d was added for.
+
+Table 6b. The same metrics for the phone runs of amendment 74 and addendum 75c (6 segments, 1.6 hours). The onsets of the Lyne phone run lie mostly in supplementary batch b3, which has no labels, so its pessimistic and optimistic columns are far apart and no claim is made for it.
+
+| System (6 segments) | Pessimistic | Optimistic | Estimate | Unlabelled onsets | Valid threats caught | Nuisance per hour (75d) | Strict PPV (75d) |
+|---|---|---|---|---|---|---|---|
+| PHONE_OURS (phone) | 29.4 | 26.9 | 28.3 | 4 | 70 | 1.4 | 0.57 |
+| PHONE_NAIVE (phone) | 14.7 | 14.7 | 14.7 | 0 | 64 | 17.8 | 0.49 |
+| LYNE_PHONE (phone) | 33.6 | 11.0 | 18.1 | 37 | 26 | 15.7 | 0.45 |
+
+Table 6c. Paired segment bootstrap, OURS minus system b (10,000 resamples, seed 75). The claim column follows the rule of Section 1 and holds only when the interval excludes 0 under both countings (pessimistic and optimistic).
+
+| System b | Segments | OURS minus b, pessimistic (95 % CI) | CI optimistic | CI estimate | Claim on false level >= 1 per hour | Valid threats caught, OURS minus b (95 % CI) |
+|---|---|---|---|---|---|---|
+| OURS_PC | 11 | 8.1 (0.6 to 16.3) | 0.6 to 16.3 | 0.3 to 16.1 | OURS more false | 57 (23 to 101) |
+| OP | 11 | 26.2 (16.1 to 38.4) | 16.1 to 38.4 | 15.6 to 38.6 | OURS more false | 81 (31 to 147) |
+| FP | 11 | 23.5 (12.6 to 36.2) | 12.6 to 36.2 | 12.4 to 36.7 | OURS more false | 72 (26 to 131) |
+| LYNE | 11 | 9.7 (2.1 to 18.0) | 2.1 to 18.0 | 1.9 to 18.3 | OURS more false | 19 (-16 to 61) |
+| VCA | 11 | 9.1 (0.7 to 18.5) | 0.7 to 18.5 | 0.9 to 18.1 | OURS more false | 43 (9 to 88) |
+| SDI | 11 | 10.4 (3.0 to 19.0) | 3.0 to 19.0 | 3.0 to 18.8 | OURS more false | 17 (-18 to 62) |
+| LYNE_A | 11 | 5.7 (-2.9 to 14.7) | -2.9 to 14.7 | -2.6 to 15.3 | no measurable difference | 61 (21 to 120) |
+| VCA_A | 11 | 17.8 (9.0 to 29.4) | 9.0 to 30.4 | 9.1 to 30.5 | OURS more false | 24 (-28 to 93) |
+| OADAS_A | 11 | -7.7 (-26.7 to 12.7) | -26.7 to 12.7 | -27.5 to 11.6 | no measurable difference | 69 (18 to 139) |
+| PHONE_NAIVE | 6 | 13.5 (1.4 to 25.4) | 1.4 to 25.4 | 1.5 to 24.6 | OURS more false | 14 (-19 to 52) |
+| PHONE_OURS | 6 | -1.2 (-11.0 to 7.5) | -4.5 to 8.3 | -7.8 to 7.5 | no measurable difference | 8 (1 to 16) |
+| LYNE_PHONE | 6 | -5.5 (-13.6 to 3.0) | 2.4 to 33.0 | -1.1 to 21.9 | no measurable difference | 52 (10 to 106) |
+
+Source: [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#paired_OURS_minus] [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#paired_OURS_minus_est].
+
+The paired claims are: OURS has more false warnings than OURS_PC, OP, FP, LYNE, VCA, SDI and VCA_A on the 11 segments, and more than PHONE_NAIVE on 6 segments. There is no measurable difference from LYNE_A, OADAS_A, PHONE_OURS and LYNE_PHONE. The lower bound against OURS_PC (0.6) and VCA (0.7) is close to 0. The comparison with PHONE_NAIVE is also borderline (lower bound 1.4 in the pessimistic counting, 1.5 in the estimate); under the unreviewed labels the same pair was reported as "no measurable difference" with an estimate interval of 0.0 to 24.4, so this one claim depends on the review of the second half. The valid-threat difference excludes 0 in favour of OURS against OURS_PC, OP, FP, VCA, LYNE_A and OADAS_A, and not against LYNE, SDI and VCA_A. These are results on one drive day, one phone and about three hours. OURS is worse than most of the other systems on false warnings per hour, and the chapter states it as it is.
+
+Sensitivity to the review. The registered rule keeps the unreviewed result as a second row [src: app_fps_protocol_v1.json#amendment_75.addendum_75e.rule]. Table 6d gives the estimate and the two threat-based metrics before and after the review. False warnings per hour (label invalid) change by at most 0.4, while valid threats caught and strict PPV rise for the tier B systems because the second labeller marked almost no threat developed. Valid threats caught and strict PPV are therefore the least reliable columns of Table 6, since they depend on who labels the threat flag.
+
+Table 6d. Effect of the owner review of clusters 501 to 984 on the 11-segment systems.
+
+| System | False level >= 1 per hour (estimate), unreviewed to reviewed | Valid threats caught, unreviewed to reviewed | Strict PPV, unreviewed to reviewed |
+|---|---|---|---|
+| OURS | 27.2 to 27.2 | 96 to 97 | 0.50 to 0.51 |
+| OURS_PC | 19.1 to 19.1 | 36 to 40 | 0.32 to 0.35 |
+| OP | 1.1 to 1.1 | 12 to 16 | 0.60 to 0.80 |
+| FP | 4.5 to 4.1 | 16 to 25 | 0.33 to 0.52 |
+| LYNE | 17.5 to 17.5 | 59 to 78 | 0.34 to 0.44 |
+| VCA | 18.8 to 18.4 | 44 to 54 | 0.31 to 0.37 |
+| SDI | 17.2 to 16.8 | 62 to 80 | 0.29 to 0.37 |
+
+Source: [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#systems] [src: docs/reports/final_RP_data/a75_scores/score_full.json#systems].
 
 ### 5.2 CARLA
 
-Tier A and tier B runs on the CARLA warnable episodes exist as per-system outputs (`scores/imm.json` under each system's `carla` folder in `E:/week_runs/a75`), but the consolidated table (warning lead time, NHTSA pass per trial, range error by class) is produced by `score_all.py` and is not yet available. No CARLA number is shown. Placeholders: `{{CARLA_<SYSTEM>_LEAD_TIME_MEDIAN}}` and `{{CARLA_<SYSTEM>_NHTSA_PASS}}` for the systems in Table 6 that have a CARLA run. Expected file: `E:/week_runs/a75/score.json`.
+Table 6e. CARLA warnable episodes of the 8 systems that have a CARLA run (openpilot and flowpilot have none). The 38 imminent episodes are the families LBRAKE, REVEAL and CUTIN. "Warned" is the share of episodes with a warning before the impact; the median lead counts an episode without a warning as 0 s; G2 is the share with level 1 at least 2.0 s before impact and G1 the share with an audible warning at least 1.2 s before impact. The pedestrian family has 92 episodes. "NHTSA overall" is the result on the NHTSA test set (LVS, LVM, LVD) [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#systems.OURS.carla].
+
+| System | Warnable episodes | Level 1 warned before impact | Median lead L1 (s) | Audible warned | Median lead audible (s) | Level 1 >= 2.0 s (G2) | Audible >= 1.2 s (G1) | Pedestrian level 1 warned | NHTSA overall |
+|---|---|---|---|---|---|---|---|---|---|
+| OURS | 38 | 0.58 | 0.9 | 0.53 | 0.6 | 0.00 | 0.00 | 0.00 | FAIL |
+| OURS_PC | 38 | 0.58 | 0.9 | 0.53 | 0.6 | 0.00 | 0.00 | 0.00 | FAIL |
+| LYNE | 38 | 0.71 | 1.0 | 0.47 | 0.0 | 0.00 | 0.08 | 0.00 | FAIL |
+| VCA | 38 | 0.60 | 0.9 | 0.53 | 0.6 | 0.08 | 0.03 | 0.00 | FAIL |
+| SDI | 38 | 0.63 | 1.1 | 0.45 | 0.0 | 0.05 | 0.05 | 0.00 | FAIL |
+| VCA_A | 38 | 0.60 | 0.2 | 0.60 | 0.2 | 0.00 | 0.00 | 0.58 | FAIL |
+| LYNE_A | 38 | 0.55 | 0.1 | 0.50 | 0.1 | 0.00 | 0.00 | 0.00 | FAIL |
+| OADAS_A | 38 | 0.92 | 0.8 | 0.92 | 0.8 | 0.08 | 0.34 | 0.41 | FAIL |
+
+Source: [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#systems].
+
+No system passes the NHTSA set. G2 and G1 are reached in at most 8 % of the imminent episodes by every system except OADAS_A, whose G1 is 0.34; OURS reaches neither G2 nor G1 in any episode. The rows of OURS and OURS_PC are identical. The pedestrian family is warned only by VCA_A (0.58) and OADAS_A (0.41). No paired bootstrap was run on CARLA, so no pair is called better or worse here.
 
 ### 5.3 On-device model latency of desktop-only projects
 
@@ -213,8 +279,8 @@ The windows are chosen by a fixed rule before looking at labels: the 16-second w
 ## 7. Limits
 
 - One drive day. All A73 results come from one day of driving (2026-10-04), and all segments are from one phone and one camera mount.
-- One labeller. The owner labelled all onsets; there is no second labeller for amendment 75, and the earlier A73 labels are single-annotator too [src: app_fps_protocol_v1.json#amendment_74.limits]. The blind page removes system names but not the labeller's own habits.
-- Labels were taken on a random prefix of clusters (addendum 75b), so the estimate column carries a sampling error and depends on k.
+- Labellers. The owner is the only final decider, and the earlier A73 labels are single-annotator too [src: app_fps_protocol_v1.json#amendment_74.limits]. A second person labelled clusters 501 to 984 and the owner reviewed them (Section 3.4). The two agree on the label (kappa 0.990) but not on threat developed (kappa 0.070), so every metric that uses the threat flag (valid threats caught, PPV, strict PPV, nuisance) depends on the labeller. The blind page removes system names but not the labeller's own habits. Cluster x75_0060 has no label.
+- Unlabelled onsets. The 11-segment systems have no unlabelled onset except one of VCA_A. The phone rows PHONE_OURS (4 onsets) and LYNE_PHONE (37, supplementary batch b3 without labels) still carry unlabelled onsets, so the ratio estimate of addendum 75b applies to them.
 - Radar label and small sample. On comma2k19 the label is radar TTC at most 4 s, which is a narrower question than the owner label. The OP and FP rows rest on 14 and 13 level 1 onsets and one or two level 2 onsets, so their false per hour has a wide interval. Only four hard-brake events exist.
 - Home advantage. OP and FP were trained on comma2k19 and run on it; Lyne trained on Indian roads; VCA and SDI on COCO [src: app_fps_protocol_v1.json#amendment_75.fairness]. In the comma2k19 recordings openpilot was engaged, and whether its own forward collision warning is suppressed in that state was not verified [src: app_fps_protocol_v1.json#amendment_39d.openpilot_reference].
 - Ports. The tier A rules of VCA and Lyne and the open-adas rule are re-implementations from source reading; the open-adas run uses our detector. A port can differ from the original in ways that were not checked. For Lyne only, a port-fidelity check against the phone run is reported without a gate (addendum 75c, parity_not_gate) [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.parity_not_gate].
@@ -225,6 +291,6 @@ The windows are chosen by a fixed rule before looking at labels: the 16-second w
 
 ## 8. What can be written now
 
-Written now: how the comparison is built (two tiers, same frames and calibration, blind labels, registered claims rule), the comma2k19 radar-label and range tables (Tables 1 to 3), the KITTI table (Table 4), and the phone runtime of Lyne-ADAS beside OURS and NAIVE (Table 5). Not yet written: any statement that OURS is better or worse than a given project on real driving (Table 6), on CARLA (Section 5.2), or any on-device model latency (Table 7). Those wait for the label prefix (k >= 200), `score_all.py` and the phone benchmark summary.
+Written now: how the comparison is built (two tiers, same frames and calibration, blind labels, registered claims rule), the comma2k19 radar-label and range tables (Tables 1 to 3), the KITTI table (Table 4), and the phone runtime of Lyne-ADAS beside OURS and NAIVE (Table 5). Also written now, from the final score with the owner-reviewed labels: the A73 comparison with its paired claims (Tables 6 to 6d) and the descriptive CARLA table (Table 6e). Not yet written: any on-device model latency (Table 7), which waits for the phone benchmark summary, and the Lyne phone comparison, which waits for labels of batch b3.
 
 {{SE_SECTION: none for this chapter}}

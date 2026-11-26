@@ -3,7 +3,7 @@
 | Term | Definition | First file |
 |---|---|---|
 | amendment 75 | Registered protocol amendment that defines the comparison of OURS with open-source ADAS projects | ch4c_comparison_a75.md |
-| addenda 75a, 75b, 75c, 75d | Later registrations under amendment 75: onset-counting fix (75a), labelling by a random prefix of clusters (75b), Lyne-ADAS on the phone (75c), nuisance flag and strict PPV (75d) | ch4c_comparison_a75.md |
+| addenda 75a to 75f | Later registrations under amendment 75: onset-counting fix (75a), labelling by a random prefix of clusters (75b), Lyne-ADAS on the phone (75c), nuisance flag and strict PPV (75d), owner review of the second labeller (75e), import of the review and agreement (75f) | ch4c_comparison_a75.md |
 | tier A (native) | A system run with its own models and its own warning rule at repository defaults | ch4c_comparison_a75.md |
 | tier B (same rule) | A system's detections or range fed into our warning rule (corridor 1.75 m, on40, ekf_h, levels 2.7 s and 1.5 s) | ch4c_comparison_a75.md |
 | OURS, OURS_PC | The shipped pipeline; OURS_PC is its PC replay in the tier B path | ch4c_comparison_a75.md |
