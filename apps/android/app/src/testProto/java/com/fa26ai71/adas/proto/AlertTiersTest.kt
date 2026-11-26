@@ -36,13 +36,26 @@ class AlertTiersTest {
         assertEquals(listOf(true, false, true, true), onsets.map { it.chime }) // 0.0, (1.0 < 3 s), 3.0, 6.1
     }
 
+    private fun runV(a: AlertTiers, seq: List<Pair<Double, Int>>, v: Double?) = seq.map { (t, l) -> a.update(t, l, false, v) }
+
     @Test
-    fun imminentSoundOncePerSituation() {
-        // flicker 2 -> 0 -> 2 within 3 s: every onset is an event, only the first and the one >= 3 s later start the sound
-        val o = run(AlertTiers(), listOf(0.0 to 2, 0.2 to 0, 0.5 to 2, 0.7 to 1, 1.0 to 2, 2.0 to 0, 3.1 to 2))
-        val on = o.filter { AlertTiers.Event.IMMINENT_ON in it.events }
-        assertEquals(4, on.size)
-        assertEquals(listOf(true, false, false, true), on.map { it.imminentSound })
+    fun imminentSoundNeedsHoldAndSpeed() {
+        // addendum_b: a 0.3 s flicker stays silent; held 0.5 s at 30 km/h sounds once (at 0.5 s after its onset), not again in that episode
+        val o = runV(AlertTiers(), listOf(0.0 to 2, 0.3 to 0, 1.0 to 2, 1.3 to 2, 1.5 to 2, 1.8 to 2, 2.5 to 2), 30 / 3.6)
+        assertEquals(listOf(false, false, false, false, true, false, false), o.map { it.imminentSound })
+        assertTrue(AlertTiers.Event.IMMINENT_SOUND in o[4].events)
+        // below 15 km/h or unknown speed: shown, never sounded
+        val slow = runV(AlertTiers(), listOf(0.0 to 2, 0.6 to 2, 1.2 to 2), 10 / 3.6)
+        assertTrue(slow.none { it.imminentSound } && slow.all { it.tier == AlertTiers.Tier.IMMINENT })
+        assertTrue(runV(AlertTiers(), listOf(0.0 to 2, 0.6 to 2), null).none { it.imminentSound })
+    }
+
+    @Test
+    fun imminentSoundAtMostOncePer3s() {
+        // two held episodes 1.5 s apart: only the first sounds; a third one >= 3 s after the first sound sounds again
+        val seq = listOf(0.0 to 2, 0.5 to 2, 0.8 to 0, 1.5 to 2, 2.0 to 2, 2.2 to 0, 3.0 to 2, 3.6 to 2)
+        val o = runV(AlertTiers(), seq, 40 / 3.6)
+        assertEquals(listOf(false, true, false, false, false, false, false, true), o.map { it.imminentSound })
     }
 
     @Test
@@ -62,11 +75,11 @@ class AlertTiersTest {
     }
 
     @Test
-    fun imminentPcmIsThreeBurstsOfPulses() {
+    fun imminentPcmIsOneBurstOfPulses() {
         val pcm = PcmSynth.imminent()
         val rate = PcmSynth.RATE
-        // 3 bursts x (9 x 50 ms + 8 x 30 ms) + 2 x 150 ms = 2.37 s
-        assertEquals((3 * (9 * 50 + 8 * 30) + 2 * 150) / 1000.0, pcm.size.toDouble() / rate, 0.01)
+        // addendum_b: 1 burst = 9 x 50 ms + 8 x 30 ms = 0.69 s
+        assertEquals((9 * 50 + 8 * 30) / 1000.0, pcm.size.toDouble() / rate, 0.01)
         // silent gap between pulses, sound inside a pulse
         val gapMid = (50 + 15) * rate / 1000
         assertTrue((gapMid - 100 until gapMid + 100).all { pcm[it].toInt() == 0 })

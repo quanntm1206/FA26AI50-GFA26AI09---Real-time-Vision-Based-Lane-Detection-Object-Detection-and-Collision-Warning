@@ -1489,12 +1489,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 if (alertsActive) {
                     val tS = videoMs?.let { it / 1000.0 } ?: (tNs / 1e9)
                     val tg = tailgateTier.update(tS, if (leadIdx >= 0) out.depth.getOrNull(leadIdx)?.v2mM else null, out.speedMps)
-                    val ao = alertTiers.update(tS, level, tg)
+                    val ao = alertTiers.update(tS, level, tg, out.speedMps)
                     alertTier = ao.tier
                     for (e in ao.events) {
                         when (e) {
-                            AlertTiers.Event.IMMINENT_ON -> if (ao.imminentSound) alertSounds?.imminentStart()
-                            AlertTiers.Event.IMMINENT_OFF -> Unit      // the 3 bursts play out (no chopped beeps on level flicker)
+                            AlertTiers.Event.IMMINENT_SOUND -> alertSounds?.imminentStart()    // addendum_b: held >= 0.5 s and > 15 km/h
+                            AlertTiers.Event.IMMINENT_ON, AlertTiers.Event.IMMINENT_OFF -> Unit  // shown; the burst plays out (no chopped beeps)
                             AlertTiers.Event.ADVISORY_ON -> if (ao.chime) alertSounds?.advisory()
                             AlertTiers.Event.TAILGATE_ON -> Unit
                         }

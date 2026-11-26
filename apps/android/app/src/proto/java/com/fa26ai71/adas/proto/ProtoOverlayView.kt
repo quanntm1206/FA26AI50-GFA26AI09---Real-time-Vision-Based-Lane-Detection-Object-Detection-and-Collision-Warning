@@ -273,18 +273,18 @@ class ProtoOverlayView @JvmOverloads constructor(
     private val alertFill = Paint()
     private val alertText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 64f; isFakeBoldText = true; textAlign = Paint.Align.CENTER }
 
-    /** prototype_v2_alerts: full-screen border + big banner by tier; IMMINENT flashes at 4 Hz (redraws itself while active). */
+    /** prototype_v2_alerts: full-screen border + big banner by tier; IMMINENT flashes at 2 Hz (redraws itself while active). */
     private fun drawAlert(canvas: Canvas, s: OverlayState, top: Float) {
         val tier = s.alertTier
         if (tier == "NONE") return
         val ttc = s.alertTtcS?.takeIf { it.isFinite() && it < 99 }?.let { "  %.1f s".format(it) } ?: ""
         val (color, text) = when (tier) {
-            "IMMINENT" -> Color.rgb(230, 30, 30) to "PHANH!$ttc"
+            "IMMINENT" -> Color.rgb(230, 30, 30) to "ĐANG GẦN XE TRƯỚC$ttc"     // addendum_b (was "PHANH!")
             "ADVISORY" -> Color.rgb(245, 190, 20) to "CHÚ Ý XE TRƯỚC$ttc"
             "TAILGATE" -> Color.rgb(40, 120, 230) to "GIỮ KHOẢNG CÁCH" + (s.alertRangeM?.let { "  %.0f m".format(it) } ?: "")
             else -> return
         }
-        val flashOff = tier == "IMMINENT" && (System.currentTimeMillis() / 125) % 2 == 1L
+        val flashOff = tier == "IMMINENT" && (System.currentTimeMillis() / 250) % 2 == 1L     // 2 Hz (addendum_b)
         if (!flashOff) {
             alertBorder.color = color
             canvas.drawRect(11f, 11f, width - 11f, height - 11f, alertBorder)

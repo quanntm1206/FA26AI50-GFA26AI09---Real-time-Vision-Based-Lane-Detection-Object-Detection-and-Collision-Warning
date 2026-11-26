@@ -17,10 +17,9 @@ import kotlin.math.sin
  * prototype_v2_alerts: synthesized alert sounds (no audio files, no network).
  *  - advisory chime: two soft notes 880 -> 1320 Hz, 120 ms each, quieter than the imminent alert, short vibration
  *    (NHTSA DOT HS 812 360: cautionary warnings less intense than imminent ones; slow, single-burst = low urgency)
- *  - imminent: 3 bursts of ~0.7 s of 50 ms pulses with 30 ms gaps (IVBSS light-vehicle FCW alert, Crash Warning Interface Metrics
- *    report, rosap dot/34565), components 1000 / 1500 / 2500 Hz (812 360: 500-2500 Hz, >= 2 components in 500-1500 Hz), USAGE_ALARM;
- *    not repeated beyond the 3 bursts per onset (NHTSA CWS human factors insights: <= 3 repetitions per situation); stopped when the
- *    imminent tier ends. Long vibration pattern.
+ *  - imminent (addendum_b): 1 burst of ~0.7 s of 50 ms pulses with 30 ms gaps (IVBSS light-vehicle FCW alert pulse pattern, Crash Warning
+ *    Interface Metrics report, rosap dot/34565), components 700 / 1100 / 1500 Hz (812 360: 500-2500 Hz, >= 2 components in 500-1500 Hz),
+ *    USAGE_ALARM; started by [AlertTiers] only when level 2 is held >= 0.5 s above 15 km/h, at most once per 3 s. Vibration pattern.
  * [PcmSynth] holds the pure sample generation (unit tested).
  */
 class AlertSounds(context: Context, captureFriendly: Boolean = false) {
@@ -72,7 +71,7 @@ class AlertSounds(context: Context, captureFriendly: Boolean = false) {
     fun imminentStart() {
         if (!enabled) return
         replay(imminent, volume)
-        vibrate(longArrayOf(0, 300, 100, 300, 100, 300), intArrayOf(0, 255, 0, 255, 0, 255))
+        vibrate(longArrayOf(0, 300, 120, 300), intArrayOf(0, 200, 0, 200))
     }
 
     @Synchronized
@@ -113,13 +112,13 @@ object PcmSynth {
 
     fun chime(): ShortArray = tone(listOf(880.0), 120.0, 0.6, 5.0, 40.0) + tone(listOf(1320.0), 120.0, 0.6, 5.0, 60.0)
 
-    /** 3 bursts; burst = [PULSES] pulses of 50 ms with 30 ms gaps (~0.7 s); 150 ms between bursts. */
+    /** addendum_b: one burst = [PULSES] pulses of 50 ms with 30 ms gaps (~0.7 s), lower components, amplitude 0.75 (was 3 bursts, 0.9). */
     fun imminent(): ShortArray {
-        val pulse = tone(IMMINENT_FREQS, 50.0, 0.9, 5.0, 20.0)
-        val burst = (0 until PULSES).fold(ShortArray(0)) { a, k -> if (k == 0) a + pulse else a + silence(30.0) + pulse }
-        return burst + silence(150.0) + burst + silence(150.0) + burst
+        val pulse = tone(IMMINENT_FREQS, 50.0, 0.75, 5.0, 20.0)
+        return (0 until PULSES).fold(ShortArray(0)) { a, k -> if (k == 0) a + pulse else a + silence(30.0) + pulse }
     }
 
     const val PULSES = 9
-    val IMMINENT_FREQS = listOf(1000.0, 1500.0, 2500.0)
+    /** 500-2500 Hz with >= 2 components in 500-1500 Hz (NHTSA DOT HS 812 360) */
+    val IMMINENT_FREQS = listOf(700.0, 1100.0, 1500.0)
 }
