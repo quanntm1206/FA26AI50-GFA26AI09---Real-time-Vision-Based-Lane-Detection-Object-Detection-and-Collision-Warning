@@ -85,7 +85,7 @@ def cut_clip(seg: str, t: float, box, dst: Path) -> None:
                     "-crf", "28", str(dst)], check=True)
 
 
-COLS = ["onset_id", "clip", "label", "threat_developed", "note"]
+COLS = ["onset_id", "clip", "label", "threat_developed", "note", "nuisance"]     # nuisance: addendum 75d
 
 
 def page(data: list[dict], rows: list[dict]) -> str:
@@ -116,6 +116,28 @@ UI_FIXES = [
      "if (e.target.tagName === \"TEXTAREA\" || e.target.tagName === \"SELECT\" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; "
      "const k = e.key.toLowerCase(); if (\"viuynr \".includes(k) || e.key.startsWith(\"Arrow\")) e.preventDefault();"),
     ("else if (k === \"r\") { v.currentTime = DATA[i].mark; v.play(); }", "else if (k === \"r\") jump();"),
+    # addendum 75d: optional nuisance flag f, only for valid + threat n
+    ("<button class=\"tb th\" data-t=\"n\">No <kbd>N</kbd></button></div>",
+     "<button class=\"tb th\" data-t=\"n\">No <kbd>N</kbd></button></div>\n"
+     "  <div class=\"row\" id=\"nrow\"><span class=\"lab\">Cảnh báo thừa</span>"
+     "<button class=\"nb th\" data-n=\"f\">Thừa – xe ở xa / không tiến lại gần <kbd>F</kbd></button></div>"),
+    ("$(\"#grow\").style.display = s.label === \"invalid\" ? \"\" : \"none\"; list();",
+     "document.querySelectorAll(\".nb\").forEach(b => b.classList.toggle(\"on\", s.nuis === \"f\")); "
+     "$(\"#nrow\").style.display = s.label === \"valid\" && s.threat === \"n\" ? \"\" : \"none\"; "
+     "$(\"#grow\").style.display = s.label === \"invalid\" ? \"\" : \"none\"; list();"),
+    ("document.querySelectorAll(\".tb\").forEach(b => b.onclick = () => set(\"threat\", b.dataset.t));",
+     "document.querySelectorAll(\".tb\").forEach(b => b.onclick = () => set(\"threat\", b.dataset.t));\n"
+     "document.querySelectorAll(\".nb\").forEach(b => b.onclick = () => set(\"nuis\", \"f\"));"),
+    ("else if (k === \"y\") set(\"threat\", \"y\");",
+     "else if (k === \"f\") { const s = st[DATA[i].id]; if (s.label === \"valid\" && s.threat === \"n\") set(\"nuis\", \"f\"); } "
+     "else if (k === \"y\") set(\"threat\", \"y\");"),
+    ("if (\"viuynr \".includes(k)", "if (\"viuynrf \".includes(k)"),
+    ("c === \"error_reason\" ? (s.reason||\"\")",
+     "c === \"error_reason\" ? (s.reason||\"\") : c === \"nuisance\" ? (s.label === \"valid\" && s.threat === \"n\" ? (s.nuis||\"\") : \"\")"),
+    ("COLS = [\"onset_id\", \"clip\", \"label\", \"threat_developed\", \"note\"]",
+     "COLS = [\"onset_id\", \"clip\", \"label\", \"threat_developed\", \"note\", \"nuisance\"]"),
+    ("<kbd>R</kbd> về mốc cảnh báo.",
+     "<kbd>R</kbd> về mốc cảnh báo, <kbd>F</kbd> cảnh báo thừa (chỉ khi Valid + No: xe ở xa / không tiến lại gần)."),
 ]
 
 
