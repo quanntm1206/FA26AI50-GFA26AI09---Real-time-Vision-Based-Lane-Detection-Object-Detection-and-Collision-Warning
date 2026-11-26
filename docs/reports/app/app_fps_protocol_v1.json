@@ -2970,6 +2970,12 @@
   ],
   "disclosed": "the imminent rule (level 2) FAILED amendment 64 (9.75 audible-invalid / h on the A73, median TTC 0.90 s); the app footer says so. Research prototype, not a safety system",
   "demo": "3 demo windows of 60 s chosen by scripts/phone/pick_demo_windows.py (fixed score from owner labels, see script) are replayed with sound and screen-recorded by the owner (Samsung recorder); selected demos, not measurements",
-  "future": "any measurement of alert timing or false-alarm rate of these tiers is a new amendment"
+  "future": "any measurement of alert timing or false-alarm rate of these tiers is a new amendment",
+  "addendum_a": {
+   "registered": "2026-11-26 12:00, after a 60 s smoke replay, before any recorded demo",
+   "finding": "the smoke replay (demo1) had 14 level-2 onsets in 60 s, several within 0.2-0.5 s of each other (level flicker 2 <-> 0/1); starting / stopping the sound on every onset / end gives chopped, repeated bursts",
+   "rule": "one imminent situation = one full 3-burst sound (2.37 s, not cut when the tier ends); an imminent onset < 3.0 s after the previous sound start is silent (still shown and logged with imminent_sound=false). Visual tier unchanged (per frame). No level change",
+   "build": "the demo runs in the adastest build (onnxruntime-android-qnn, lane on the HTP, the build of the 74 OURS runs); the proto flavor has ORT CPU only (lane falls back to CPU)"
+  }
  }
 }

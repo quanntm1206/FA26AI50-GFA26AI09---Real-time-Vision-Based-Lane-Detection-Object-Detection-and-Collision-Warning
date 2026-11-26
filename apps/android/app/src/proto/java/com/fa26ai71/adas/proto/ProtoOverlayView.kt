@@ -71,6 +71,10 @@ data class OverlayState(
     val virtualAlpha: Float = 0f,
     /** Vanishing point marker (x, y in source pixels) of the setup screen ([CalibrationActivity]); null = none. */
     val vpMarker: Pair<Float, Float>? = null,
+    /** prototype_v2_alerts: the alert tier (AlertTiers.Tier name) and the lead TTC / range shown in its banner. */
+    val alertTier: String = "NONE",
+    val alertTtcS: Double? = null,
+    val alertRangeM: Double? = null,
 )
 
 class ProtoOverlayView @JvmOverloads constructor(
@@ -252,8 +256,9 @@ class ProtoOverlayView @JvmOverloads constructor(
             noticePaint.color = Color.rgb(255, 200, 60)
             canvas.drawText(b, left + 16f, top + 112f, noticePaint)
         }
+        drawAlert(canvas, s, top)
         canvas.drawText(
-            "Research prototype - not a safety system",
+            "Research prototype - not a safety system  |  Cảnh báo khẩn = TTC ≤ 1.5 s, chưa đạt gate amendment 64",
             left + 16f,
             (height - paddingBottom - 24).toFloat(),
             banner,
@@ -262,6 +267,34 @@ class ProtoOverlayView @JvmOverloads constructor(
             noticePaint.color = if (s.noticeError) Color.rgb(255, 80, 80) else Color.WHITE
             canvas.drawText(it, left + 16f, height / 2f, noticePaint)
         }
+    }
+
+    private val alertBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 22f }
+    private val alertFill = Paint()
+    private val alertText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 64f; isFakeBoldText = true; textAlign = Paint.Align.CENTER }
+
+    /** prototype_v2_alerts: full-screen border + big banner by tier; IMMINENT flashes at 4 Hz (redraws itself while active). */
+    private fun drawAlert(canvas: Canvas, s: OverlayState, top: Float) {
+        val tier = s.alertTier
+        if (tier == "NONE") return
+        val ttc = s.alertTtcS?.takeIf { it.isFinite() && it < 99 }?.let { "  %.1f s".format(it) } ?: ""
+        val (color, text) = when (tier) {
+            "IMMINENT" -> Color.rgb(230, 30, 30) to "PHANH!$ttc"
+            "ADVISORY" -> Color.rgb(245, 190, 20) to "CHÚ Ý XE TRƯỚC$ttc"
+            "TAILGATE" -> Color.rgb(40, 120, 230) to "GIỮ KHOẢNG CÁCH" + (s.alertRangeM?.let { "  %.0f m".format(it) } ?: "")
+            else -> return
+        }
+        val flashOff = tier == "IMMINENT" && (System.currentTimeMillis() / 125) % 2 == 1L
+        if (!flashOff) {
+            alertBorder.color = color
+            canvas.drawRect(11f, 11f, width - 11f, height - 11f, alertBorder)
+            alertFill.color = Color.argb(215, Color.red(color), Color.green(color), Color.blue(color))
+            val y0 = top + 140f
+            canvas.drawRect(width * 0.15f, y0, width * 0.85f, y0 + 96f, alertFill)
+            alertText.color = if (tier == "ADVISORY") Color.BLACK else Color.WHITE
+            canvas.drawText(text, width / 2f, y0 + 70f, alertText)
+        }
+        if (tier == "IMMINENT") postInvalidateDelayed(60)
     }
 
     /** Virtual corridor: both boundaries dashed cyan and the horizon row (the VP row) across the frame, all at [alpha] (0..1). */

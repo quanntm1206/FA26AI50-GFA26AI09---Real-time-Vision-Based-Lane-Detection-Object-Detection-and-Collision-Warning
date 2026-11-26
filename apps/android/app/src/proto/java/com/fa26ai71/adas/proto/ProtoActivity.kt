@@ -141,8 +141,13 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val vlCalSource: String = "geometry",
         /** amendment_12 C1: `gps_csv` extra = a file in filesDir (video_ms, speed_mps, speed_acc_mps) driving the ego speed; null = SIM as before. */
         val gpsCsv: File? = null,
+        /** prototype_v2_alerts: `alerts=on` plays the alert tiers (sound + alert_* events); headless default off (measurement runs unchanged). */
+        val alerts: Boolean = false,
+        /** prototype_v2_alerts: `demo=1` = the interactive AppDefaults stack on a clip, alerts on, real time, ends with the clip. */
+        val demo: Boolean = false,
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
+            .also { j -> if (alerts || demo) j.put("alerts", if (alerts) "on" else "off").put("demo", demo) }
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
             .put("thermal_policy", thermalPolicy).put("lane", if (laneOff) "off" else "on").put("gps_csv", gpsCsv?.name ?: "")
             .put("lane_mode", laneMode).put("lane_model", laneModel).put("lane_threads", laneThreads)
@@ -193,6 +198,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
 
     companion object {
         /** settings-dialog range / ttc keys since amendment 16 (old keys "range_estimator" / "ttc_filter" are ignored) */
+        const val PREF_ALERT_SOUND = "alert_sound_v2"
+        const val PREF_ALERT_VOLUME = "alert_volume_v2"
+        const val PREF_TAILGATE = "alert_tailgate_v2"
         const val PREF_RANGE = "range_estimator_a16"
         const val PREF_TTC = "ttc_filter_a16"
         /** Prototype default detector (branch app/feat-phone-proto-20261110): E5 yolo11n D-b 544x960 fp16, LiteRT GPU tuned —
@@ -261,6 +269,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var lastStateLogged: String? = null
     /** amendment 5 (EV): warning / warning_end rows of events.csv from the lead's warning level */
     private val warningEvents = WarningEvents()
+    // prototype_v2_alerts: alert tiers + sounds (interactive: settings; headless: the alerts / demo extras, default off)
+    private val alertTiers = AlertTiers()
+    private val tailgateTier = TailgateTier()
+    private var alertSounds: AlertSounds? = null
+    @Volatile private var alertTier = AlertTiers.Tier.NONE
+    private val alertsActive: Boolean get() = headless?.alerts ?: true
     /** amendment 5 (CI): cut-in warnings started in this run (the overlay beeps when it rises); processFrame thread only */
     @Volatile private var cutInEventCount = 0L
     private var thermalHeadroom = Float.NaN
@@ -410,6 +424,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             perms += Manifest.permission.READ_EXTERNAL_STORAGE
         }
         headless = parseHeadless(intent)
+        alertSounds = AlertSounds(this)
+        applyAlertPrefs()
         if (headless == null) permissions.launch(perms.toTypedArray())   // headless runs read an app-private clip only
         // amendment_12 C1: a headless run takes its ego speed only from the gps_csv extra (none = SIM speed, as every earlier run)
         headless?.let { h -> gpsCsv = h.gpsCsv?.let { GpsCsvSpeed.parse(it.readText()) } }
@@ -723,10 +739,24 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val precFp32 = android.widget.CheckBox(this).apply {
             text = "Use fp32 detector (default: int8)"; isChecked = detectorPrecision == "fp32"; box.addView(this)
         }
+        // prototype_v2_alerts: alert sound on/off + volume, tailgating tier (amendment 70, gate FAIL -> default off, visual only)
+        val alertSoundCb = android.widget.CheckBox(this).apply {
+            text = "Âm cảnh báo (ting = chú ý, bíp dồn = phanh)"; isChecked = prefs().getBoolean(PREF_ALERT_SOUND, true); box.addView(this)
+        }
+        box.addView(TextView(this).apply { text = "Âm lượng cảnh báo" })
+        val alertVol = android.widget.SeekBar(this).apply {
+            max = 100; progress = (prefs().getFloat(PREF_ALERT_VOLUME, 0.8f) * 100).toInt(); box.addView(this)
+        }
+        val tailgateCb = android.widget.CheckBox(this).apply {
+            text = "Cảnh báo bám đuôi (thử nghiệm, chỉ hiển thị)"; isChecked = prefs().getBoolean(PREF_TAILGATE, false); box.addView(this)
+        }
         val rangeEt = field("Range estimator: app | v2m | fuc", interactiveRunConfig.range)
         val ttcEt = field("TTC filter: app | ls5 | ekf_h", interactiveRunConfig.ttc)
         android.app.AlertDialog.Builder(this).setTitle("Settings").setView(box)
             .setPositiveButton("Save") { _, _ ->
+                prefs().edit().putBoolean(PREF_ALERT_SOUND, alertSoundCb.isChecked).putFloat(PREF_ALERT_VOLUME, alertVol.progress / 100f)
+                    .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).apply()
+                applyAlertPrefs()
                 val hp = hostPortEt.text.toString().ifBlank { "127.0.0.1:5600" }
                 val parts = hp.split(":")
                 host = parts.getOrNull(0)?.ifBlank { "127.0.0.1" } ?: "127.0.0.1"
@@ -1008,11 +1038,14 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         videoReplay?.stop()
         val everyFrame = headless?.replayPace == "every_frame"
         val pipelineOn = headless?.replayPipeline == true && !everyFrame
-        videoReplay = VideoReplay(this, uri, directYuv = headless?.yuvPath != "jpeg", loop = headless != null && !everyFrame,
+        val demo = headless?.demo == true
+        videoReplay = VideoReplay(this, uri, directYuv = headless?.yuvPath != "jpeg", loop = headless != null && !everyFrame && !demo,
             compareFrames = headless?.yuvCompare ?: 0, compareOut = runLogger?.dir?.let { File(it, "yuv_compare.csv") },
             realtime = !everyFrame,
-            // every_frame: the run ends with the clip (duration_s is only an upper bound)
-            onEos = if (everyFrame) ({ runOnUiThread { finishHeadless() } }) else null,
+            // every_frame and demo=1: the run ends with the clip (duration_s is only an upper bound)
+            onEos = if (everyFrame) ({ runOnUiThread { finishHeadless() } })
+            else if (demo) ({ runOnUiThread { android.os.Handler(mainLooper).postDelayed({ finishHeadless() }, 3000L) } })   // hold the last frame 3 s
+            else null,
             wantFrame = if (pipelineOn) ({ replayWant() }) else null) { bmp, tNs, videoMs ->
             // Apply SIM/GPS speed even when this frame skips inference.
             val gpsSample = gpsCsv?.at(videoMs.toDouble())
@@ -1452,6 +1485,25 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 out.s9Block?.let { b -> WarningEvents.s9BlockRow(tNs, b).let { runLogger?.event(it.tNs, it.kind, it.detail) } }
                 out.s12Block?.let { b -> WarningEvents.s12BlockRow(tNs, b).let { runLogger?.event(it.tNs, it.kind, it.detail) } }
                 warningEvents.update(tNs, level, leadId, out.ttcS, out.lead?.rangeM)?.let { runLogger?.event(it.tNs, it.kind, it.detail) }
+                // prototype_v2_alerts: the same level as alert tiers (presentation only; nothing above changes)
+                if (alertsActive) {
+                    val tS = videoMs?.let { it / 1000.0 } ?: (tNs / 1e9)
+                    val tg = tailgateTier.update(tS, if (leadIdx >= 0) out.depth.getOrNull(leadIdx)?.v2mM else null, out.speedMps)
+                    val ao = alertTiers.update(tS, level, tg)
+                    alertTier = ao.tier
+                    for (e in ao.events) {
+                        when (e) {
+                            AlertTiers.Event.IMMINENT_ON -> if (ao.imminentSound) alertSounds?.imminentStart()
+                            AlertTiers.Event.IMMINENT_OFF -> Unit      // the 3 bursts play out (no chopped beeps on level flicker)
+                            AlertTiers.Event.ADVISORY_ON -> if (ao.chime) alertSounds?.advisory()
+                            AlertTiers.Event.TAILGATE_ON -> Unit
+                        }
+                        runLogger?.event(tNs, "alert_" + e.name.lowercase(),
+                            "tier=${ao.tier} level=$level ttc_s=${out.ttcS ?: ""} range_m=${out.lead?.rangeM ?: ""} chime=${ao.chime} " +
+                                "imminent_sound=${ao.imminentSound} " +
+                                "sound=${alertSounds?.enabled == true}")
+                    }
+                }
             }
             // amendment 5 (CI): one events.csv row (kind "cutin") per cut-in warning that started on this frame
             for (ev in out.cutInEvents) {
@@ -1492,7 +1544,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 virtualLane = out.virtualLane,
                 virtualAlpha = out.virtualAlpha,
             )
-            runOnUiThread { overlay.state = ov }
+            val ovA = if (alertsActive) ov.copy(alertTier = alertTier.name, alertTtcS = out.ttcS, alertRangeM = out.lead?.rangeM) else ov
+            runOnUiThread { overlay.state = ovA }
         } catch (t: Throwable) {
             Log.e("AdasProto", "processFrame", t)
             runOnUiThread {
@@ -1916,8 +1969,24 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             gpsCsv = i.getStringExtra("gps_csv")?.trim()?.ifEmpty { null }?.let { name ->
                 File(filesDir, name).also { require(it.isFile) { "headless gps_csv missing: ${it.absolutePath}" } }
             },
-        )
+            alerts = when (val a = i.getStringExtra("alerts")?.trim()?.ifEmpty { null } ?: "off") {
+                "on" -> true
+                "off" -> false
+                else -> throw IllegalArgumentException("alerts $a")
+            },
+        ).let { h -> if (i.getStringExtra("demo")?.trim() == "1") demoStream(h) else h }
     }
+
+    /**
+     * prototype_v2_alerts `demo=1`: the clip runs with the interactive app stack ([AppDefaults]: D-d, lane student, v2m / ekf_h / on40,
+     * geo_hold, S12, thermal policy, schedule), alerts on, real-time pace, no loop, until the end of the clip.
+     */
+    private fun demoStream(h: HeadlessStream) = h.copy(
+        durationS = maxOf(h.durationS, 3600), detModel = BenchExtras.DET_E5, detVariant = AppDefaults.DET_VARIANT, detBackend = "gpu",
+        gpuOpts = "tuned", thermalPolicy = AppDefaults.THERMAL_POLICY, laneMode = "async", laneModel = AppDefaults.LANE_MODEL,
+        runConfig = AppDefaults.interactiveRunConfig(), replayPace = "realtime", replayPipeline = false, fps = AppDefaults.interactiveFps(),
+        alerts = true, demo = true,
+    )
 
     /**
      * E5 TFLite detector. Headless runs follow their intent extras (`det_model` deployed keeps the yolov8s ONNX). The normal app on this
@@ -2026,8 +2095,18 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         if (mode != Mode.HOME) stopCaptureOnly()
     }
 
+    /** prototype_v2_alerts: interactive = settings; headless = sound with alerts=on / demo=1, tailgate off. */
+    private fun applyAlertPrefs() {
+        val h = headless
+        alertSounds?.enabled = h?.alerts ?: prefs().getBoolean(PREF_ALERT_SOUND, true)
+        alertSounds?.volume = prefs().getFloat(PREF_ALERT_VOLUME, 0.8f)
+        alertTiers.tailgateEnabled = h == null && prefs().getBoolean(PREF_TAILGATE, false)
+    }
+
     override fun onDestroy() {
         destroyed = true
+        alertSounds?.imminentStop()
+        alertSounds?.release()
         stopMode()
         thermalMonitor?.stop()
         runCatching { unregisterReceiver(batteryReceiver) }
