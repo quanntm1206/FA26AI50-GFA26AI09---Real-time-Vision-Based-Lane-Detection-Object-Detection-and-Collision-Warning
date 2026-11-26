@@ -1,0 +1,8 @@
+panel,label,condition,fps_mean_hz,share_none,share_light,share_moderate,share_severe,source
+a,G1 A1,cool,12.64,,,,,docs/reports/app/final_kpi_v1.md (A73 mean FPS row) = old Table 5.9
+a,G1 A2,cool,12.20,,,,,docs/reports/app/final_kpi_v1.md = old Table 5.9
+a,G3 A1,hot (default app_v9),9.80,0.14,0.23,0.62,0,docs/reports/app/thermal_fps_v18.md Scores + By thermal status = old Tables 5.7/5.8
+a,G3 A2,hot (default app_v9),5.17,0.09,0.13,0.78,0,thermal_fps_v18.md = old Tables 5.7/5.8
+a,fan OURS (6 runs),cool with fan,13.50,,,,,docs/reports/final_RP_data/a74_runtime/runtime_74.json#OURS.fps_mean (13.4958)
+b,G3 B1,hot (candidate app_v10),8.90,0.11,0.23,0.57,0.10,thermal_fps_v18.md = old Tables 5.7/5.8
+b,G3 B2,hot (candidate app_v10),5.75,0.07,0.14,0.33,0.47,thermal_fps_v18.md = old Tables 5.7/5.8
