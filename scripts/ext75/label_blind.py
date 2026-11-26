@@ -20,7 +20,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import cv2
 import numpy as np
 import pandas as pd
 
@@ -67,32 +66,23 @@ def cluster(items: list[dict]) -> list[dict]:
     return cl
 
 
+SRC_W = 1920     # LaneTeach frames
+
+
 def cut_clip(seg: str, t: float, box, dst: Path) -> None:
-    cap = cv2.VideoCapture(str(VIDEO / f"LaneTeach_{seg}.mp4"))
-    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    """ffmpeg input seek (-ss before -i: keyframe seek, then exact decode) of [t - PRE, t + POST], scaled to OUT_W; drawbox red border from the
+    onset on, green lead box within +-0.5 s of the onset (same overlays as before, drawn by ffmpeg instead of OpenCV for speed)."""
     t0 = max(0.0, t - PRE)
-    cap.set(cv2.CAP_PROP_POS_MSEC, t0 * 1000)
-    w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    s = OUT_W / w
-    oh = int(round(h * s / 2) * 2)
-    ff = subprocess.Popen(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OUT_W}x{oh}",
-                           "-r", f"{fps:.3f}", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "28", str(dst)], stdin=subprocess.PIPE)
-    n = int((min(t + POST, 1e9) - t0) * fps)
-    for _ in range(n):
-        ok, img = cap.read()
-        if not ok:
-            break
-        tc = cap.get(cv2.CAP_PROP_POS_MSEC) / 1000.0
-        img = cv2.resize(img, (OUT_W, oh))
-        if tc >= t:
-            cv2.rectangle(img, (0, 0), (OUT_W - 1, oh - 1), (0, 0, 255), 6)
-        if box is not None and abs(tc - t) <= 0.5:
-            x1, y1, x2, y2 = (int(v * s) for v in box)
-            cv2.rectangle(img, (x1, y1), (x2, y2), (0, 255, 0), 2)
-        ff.stdin.write(img.tobytes())
-    ff.stdin.close()
-    ff.wait()
-    cap.release()
+    mark = t - t0                                   # onset time inside the clip
+    s = OUT_W / SRC_W
+    vf = [f"scale={OUT_W}:-2", f"drawbox=x=0:y=0:w=iw:h=ih:color=red:t=6:enable='gte(t,{mark:.3f})'"]
+    if box is not None:
+        x1, y1, x2, y2 = (int(v * s) for v in box)
+        vf.append(f"drawbox=x={x1}:y={y1}:w={max(x2 - x1, 2)}:h={max(y2 - y1, 2)}:color=green:t=2:"
+                  f"enable='between(t,{mark - 0.5:.3f},{mark + 0.5:.3f})'")
+    subprocess.run(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-ss", f"{t0:.3f}", "-i", str(VIDEO / f"LaneTeach_{seg}.mp4"),
+                    "-t", f"{PRE + POST:.3f}", "-an", "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+                    "-crf", "28", str(dst)], check=True)
 
 
 COLS = ["onset_id", "clip", "label", "threat_developed", "note"]
