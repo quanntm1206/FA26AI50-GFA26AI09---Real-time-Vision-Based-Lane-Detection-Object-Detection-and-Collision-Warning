@@ -31,7 +31,7 @@ An amendment is a rule and gate set registered in the warning protocol before it
 | 25 | 2026-11-22 | Lead geo_hold on phone KITTI (H2); false <= 1.0 /min or -25 %, recall >= 0.70. | False 1.637 /min unchanged; recall 0.709 to 0.827. FAIL. |
 | 26 | 2026-11-22 | Lead geo_hold on A73, ABBA G7; amendment-10 rules (real >= A, false <= A). | Every gate passed: lead_agree 0.766 / 0.797, TTC MAE 0.978 / 0.890, false 0 / 0. PASS. |
 | 27 | 2026-11-22 | Component ladder PC to phone on 16 KITTI clips; no gate. | L0 PC 0.935 /min, phone detector 1.403, phone default 1.637. Descriptive. |
-| 28 | 2026-11-22 | Is SimpleTracker the cause of the phone gap? Re-track with ByteTrack, no gate. | 1.520 /min versus 1.637; tracker accounts for about 0.23 /min. Descriptive. |
+| 28 | 2026-11-22 | Is SimpleTracker the cause of the phone gap? Re-track with ByteTrack, no gate. | 1.520 /min versus 1.637 on default detections (0.12 /min); 1.403 versus 1.637 on geo_hold detections (0.23 /min). Descriptive. |
 | 29 | 2026-11-22 | ByteTrack-style tracker in app: P >= A + 0.03, false <= A; parity >= 99 %. | Parity 1.0000 on 10518 rows; dev contradicts gain; no phone run. No verdict recorded. |
 | 30 | 2026-11-22 | Selection set KITTI dev + CARLA clips; data step, no gate. | CARLA sets packaged; FA 0.067 false /min, FCW recall 0.474. Descriptive. |
 | 31 | 2026-11-22 | T1: phone tracker bt_k, box jitter, FCW; no gate. | Jitter 0.514 px; geo_hold 0.935 /min, R 0.789; dev 4.118 /min. Descriptive. |
