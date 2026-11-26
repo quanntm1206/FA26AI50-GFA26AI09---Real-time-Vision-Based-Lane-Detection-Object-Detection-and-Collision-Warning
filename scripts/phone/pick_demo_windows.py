@@ -105,7 +105,10 @@ def main(argv=None) -> int:
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--no-cut", action="store_true")
+    ap.add_argument("--win", type=float, default=WIN_S, help="window length s (owner 2026-11-26: one 120 s demo)")
+    ap.add_argument("--k", type=int, default=K)
     a = ap.parse_args(argv)
+    globals().update(WIN_S=a.win, K=a.k)          # module constants used by windows / pick / cut
     labels = le.load_labels(st.LABELS)
     cands = []
     for run in sorted(p for p in a.runs.iterdir() if (p / "tracks.csv").is_file()):
