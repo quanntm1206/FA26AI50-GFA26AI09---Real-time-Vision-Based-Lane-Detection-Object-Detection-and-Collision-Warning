@@ -1,8 +1,8 @@
 # Chapter 5. Implementation and Deployment
 
 This chapter covers the AI side of deployment: how the models were made small and fast enough for one mid-range phone, what was measured on the
-device, how close the phone is to the PC reference, and how the two alert tiers were built. Software-engineering topics (screens, packaging,
-CI/CD, monitoring) are handled elsewhere in the thesis and are marked in the text. Every number carries its source. A number that depends on
+device, how close the phone is to the PC reference, and how the two alert tiers were built. The thesis covers the AI part only: screens, packaging,
+CI/CD and monitoring are outside its scope. Every number carries its source. A number that depends on
 a pending run is a placeholder, not an estimate.
 
 ## 5.1 Deployment target and build
@@ -26,7 +26,6 @@ Table 3.1) [src: E:/wt_app_test/apps/android/app/src/proto/java/com/fa26ai71/ada
 [src: E:/wt_app_test/apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AppDefaults.kt:16-17], and the lane model is `ufldv2s800_a13d2_htp` with rollback `ufldv2s800_htp`
 [src: E:/wt_app_test/apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AppDefaults.kt:9-11].
 
-{{SE_SECTION: app UI screens and workflow}}
 
 ## 5.2 Model optimisation
 
@@ -504,11 +503,9 @@ labelled as false [src: D:/FA26AI71_demo_v2/one120/README.md#L16-L58]. The proto
 owner's labels, replayed with sound, "selected demos, not measurements" [src: E:/wt_app_test/docs/reports/app/app_fps_protocol_v1.json#prototype_v2_alerts.demo]. The README repeats that real-time replay shifts a few warnings from run to run and that the imminent tier has not passed the amendment 64
 gate. It is evidence that the tiers work end to end on the phone, not evidence of warning quality.
 
-## 5.7 Packaging, CI/CD and monitoring
+## 5.7 Deployable artefacts
 
-{{SE_SECTION: packaging, CI/CD, monitoring}}
-
-For the AI side, the deployable artefacts are the detector TFLite file, the lane QDQ ONNX file and the generated parameter file `depth_ttc_v1.json`,
+The deployable artefacts are the detector TFLite file, the lane QDQ ONNX file and the generated parameter file `depth_ttc_v1.json`,
 which records the sha256 of the PC protocol files it was generated from [src: E:/wt_app_test/apps/android/app/src/proto/assets/depth_ttc_v1.json#sources].
 Each default has a documented rollback value in `AppDefaults` [src: E:/wt_app_test/apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AppDefaults.kt:9-17].
 

@@ -5,8 +5,8 @@ English, academic but plain, short sentences. IEEE numeric citations `[n]` keyed
 `E:/wt_app_test/Phân chia/Integration_Triet_Khang/REFERENCES.md`, the 17/11 report reference list, or a verified DOI/URL — never from memory).
 Structure = Faculty 6-chapter thesis (Ch1 Introduction, Ch2 Background & Related Work, Ch3 Analysis & System Design / Proposed Method,
 Ch4 Experiments & Results, Ch5 Implementation & Deployment (AI deployment only), Ch6 Conclusion & Future Work) + front matter + appendices.
-Whole AI part ~60-70 pages (~22-26k words). Excluded (software engineering, written by others): UI/UX screens, streaming, RAG, CI/CD,
-Docker/microservices, monitoring dashboards, load/stress testing, UAT/SUS. Where a chapter needs them, insert one line `{{SE_SECTION: <topic>}}`.
+Whole AI part ~60-70 pages (~22-26k words). Out of scope (owner decision 2026-11-26: AI part only, no software-engineering sections and no SE placeholders): UI/UX screens, streaming, RAG, CI/CD,
+Docker/microservices, monitoring dashboards, load/stress testing, UAT/SUS. Do not write them and do not insert `{{SE_SECTION}}` lines.
 
 ## Base text
 The 17/11 report text: `C:/Users/Admin/AppData/Local/Temp/claude/b86acb3c38c2483d/ff0ac2d6-deea-4819-b982-4f5c4fd208e3/scratchpad/report_1117.md`

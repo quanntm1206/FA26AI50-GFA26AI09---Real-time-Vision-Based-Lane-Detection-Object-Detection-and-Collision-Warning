@@ -355,4 +355,3 @@ The windows are chosen by a fixed rule before looking at labels: the 16-second w
 
 Written now: how the comparison is built (two tiers, same frames and calibration, blind labels, registered claims rule), the comma2k19 radar-label and range tables (Tables 1 to 3), the KITTI table (Table 4), and the phone runtime of Lyne-ADAS beside OURS and NAIVE (Table 5). Also written now, from the final score with the owner-reviewed labels: the A73 comparison with its paired claims (Tables 6 to 6d) and the descriptive CARLA table (Table 6e). Not yet written: the Lyne phone comparison with the labels of batch b3 (labelled by the owner, to be scored under addendum 75g). The app commit of the OURS phone runs is not recorded; only the model hashes are. The ablation of amendment 76 and the PC GPU latency are written (Tables 6f, 6g and 7b).
 
-{{SE_SECTION: none for this chapter}}

@@ -427,4 +427,4 @@ A probe on the CARLA capture showed that the two-wheeler lead is detected as cla
 | Range | Rider prior (amendment 73) | FAIL (G2) |
 | Pipeline | INT-01 at least 29.5 fps | FAIL (17.9 on RTX 4060; 29.2 on RTX 5060 Ti) |
 
-Source: lane, object, TTC rows from C:/Users/Admin/AppData/Local/Temp/claude/b86acb3c38c2483d/ff0ac2d6-deea-4819-b982-4f5c4fd208e3/scratchpad/report_1117.md#L697-L708; later rows as tagged in Sections 4.8, 4.10 and 4.11. The gates for frame rate and the web service are in Chapter 5 and in the SE chapters. {{SE_SECTION: web service load-test gate}}
+Source: lane, object, TTC rows from C:/Users/Admin/AppData/Local/Temp/claude/b86acb3c38c2483d/ff0ac2d6-deea-4819-b982-4f5c4fd208e3/scratchpad/report_1117.md#L697-L708; later rows as tagged in Sections 4.8, 4.10 and 4.11. The gates for frame rate are in Chapter 5.
