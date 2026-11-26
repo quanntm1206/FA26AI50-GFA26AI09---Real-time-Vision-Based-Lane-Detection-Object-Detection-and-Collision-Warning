@@ -185,6 +185,8 @@ REPRO = """# Appendix E. Reproduction notes
 
 **Checks run before submission.** `python scripts/check_budget.py` (words, tables, figures per chapter), `python scripts/check_numbers.py` (headline numbers), `python docs/reports/final/capstone_drafts/check_sources.py` (source tags), `python -m pytest tests/ext75 -q` (27 passed, 1 skipped at the time of writing).
 
+**Supplementary media.** Figure 1.2 uses three frames from the side-by-side clips in the project Drive folder `ADAS/final_RP_media/a75_sbs` (`phone_vs_phone_20261004_082052_0055.mp4` at 8.4 s, `phone_vs_phone_20261004_082052_0402.mp4` at 8.4 s, `ourspc_vs_oursphone_20261004_132657_0000.mp4`, right panel, at 14.1 s). Faces and licence plates were blurred with Meta EgoBlur Gen2 (Apache-2.0) by `scripts/egoblur_frames.py`; the raw frames were not kept. The demo recordings of the app are in `ADAS/final_RP_media/demo_v2`; no video is embedded in the report.
+
 **Not reproducible from the repository.** The raw A73 videos, the raw runs under the owner's drives and the third-party clones are not in git; their results are the copied files listed in Appendix B.
 """
 

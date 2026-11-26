@@ -19,6 +19,8 @@ Four difficulties shape the work.
 
 ![Figure 1.1. Why does a vehicle in the opposite carriageway cause a false warning? Concept sketch, not measured data: the ego-lane polygon extends ahead of the ego car, an oncoming vehicle on the other side of the median falls inside it, and the closing speed makes its time to collision short.](charts/fig_teaser.png)
 
+![Figure 1.2. What do the warnings of the shipped app look like on the A73 drive? Selected frames (not measured data) with faces and licence plates blurred by EgoBlur: (a) a level 1 warning on a lead vehicle that the owner labelled valid with a threat developed; (b) and (c) level 1 warnings that the owner labelled invalid.](media/fig_qualitative.jpg)
+
 ## 1.3 Research questions
 
 The report asks four questions. They are answered in Chapters 4 and 5 and summarised in Chapter 6.

@@ -15,7 +15,7 @@ from pathlib import Path
 # file -> (words, tables, figures)
 BUDGET = {
     "front_matter.md": (400, 1, 0),
-    "ch1_introduction.md": (1500, 0, 1),
+    "ch1_introduction.md": (1500, 0, 2),
     "ch2_background.md": (2000, 2, 0),
     "ch3_method.md": (4300, 5, 4),
     "ch4a_perception.md": (4100, 8, 3),      # 4.1 + 4.2
