@@ -21,7 +21,7 @@ BUDGET = {
     "ch4a_perception.md": (4100, 8, 3),      # 4.1 + 4.2
     "ch4b_warning.md": (4800, 6, 5),         # 4.3 + 4.4
     "ch4c_comparison_a75.md": (3200, 5, 3),  # 4.5
-    "ch5_deployment.md": (2600, 4, 3),
+    "ch5_deployment.md": (2750, 4, 4),
     "ch6_conclusion.md": (1000, 1, 0),
 }
 CAP_WORDS = 26000

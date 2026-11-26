@@ -110,7 +110,13 @@ The v27 ladder, a different scorer, is in Appendix C; this chapter does not mix 
 
 The phone also shows the imminent tier (TTC at most 1.5 s) beside the advisory one (2.7 s). Both are a presentation of the lead level that the pipeline already computes and change no threshold or model. Its registered gate and result are in Section 4.4.
 
-## 5.4 Limits
+## 5.4 The app on the phone
+
+Figure 5.4 shows the pipeline of Chapter 3 running as the Android prototype on the Galaxy A73. The recording replays the first 120 s of segment 20261004_082052 in real time with the default stack (D-d detector, lane student, v2m range, ekf_h TTC, on40 gate, geo_hold lead, S12 gate). The status bar gives the state (SAFE, UNKNOWN when there is no lead, TOO_CLOSE), the speed, the range and the TTC; the boxes carry the class and the range, the lane boundaries are drawn over the road, and a banner appears at level 1 (yellow, TTC <= 2.7 s) and at level 2 (red, TTC <= 1.5 s). The footer of the screen states that the app is a research prototype and not a safety system, and that the urgent level has not passed its gate (amendment 64, Section 4.4.3).
+
+![Figure 5.4. What does the app show while it runs? Selected frames of a screen recording of the Android prototype replaying 120 s of segment 20261004_082052 (a demonstration chosen from the owner's labels, not measured data): (a) and (b) safe state with detections, (c) no lead, (d) level 1, "chu y xe truoc 1.7 s", (e) and (f) level 2, "dang gan xe truoc 1.3 s" and "0.6 s". The banner text is in Vietnamese. Faces and licence plates are blurred with EgoBlur.](media/fig_app_storyboard.jpg)
+
+## 5.5 Limits
 
 - One phone model and one clip for the frame-rate campaign. The first round F0-F9 ran on another day and PC with no room temperature logged [src: docs/reports/app/app_fps_v1.md#L44-L46].
 - D-d trained on A73 fold A frames and the replay clip lies in fold A, so the phone runs on that clip show speed and stability, never accuracy [src: docs/reports/app/app_fps_protocol_v1.json#amendment_4.leakage].

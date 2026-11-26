@@ -21,7 +21,7 @@ Contributions: C1 an end-to-end phone pipeline with a measured deployment; C2 a 
 | 4.3 False-warning study (RQ3) | ch4b 4.B.1-8, 11-13 | 3300 | 4 | 3 |
 | 4.4 Warning-time limits and CARLA (RQ2) | ch4b 4.B.9-10, 16 | 1500 | 2 | 2 |
 | 4.5 Comparison with open-source systems (RQ4) | ch4c | 3200 | 5 | 3 |
-| 5 On-device deployment | ch5 | 2600 | 4 | 3 |
+| 5 On-device deployment | ch5 | 2750 | 4 | 4 (incl. app storyboard) |
 | 6 Conclusion | new | 1000 | 1 | 0 |
 | Appendices A-E | appendix_amendments + moved tables | free | free | free |
 

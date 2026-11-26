@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 D = ROOT / "docs/reports/final/capstone_drafts"
 CH = ["front_matter.md", "ch1_introduction.md", "ch2_background.md", "ch3_method.md", "ch4a_perception.md", "ch4b_warning.md",
       "ch4c_comparison_a75.md", "ch5_deployment.md", "ch6_conclusion.md"]
+BACK = ["appendix_amendments.md", "appendix_C_moved.md"]   # cited after the chapters, so they get the last numbers
 TAG = re.compile(r"\[src:\s*([^\]]+)\]")
 CITE = re.compile(r"(?<!src: )\[([A-Za-z][A-Za-z0-9_-]*|\d{1,2})\](?!\()")
 
@@ -45,7 +46,7 @@ def references() -> None:
             if key and key.lower() not in ("key", "---") and not set(key) <= set("-: ") and key not in entries:
                 entries[key] = cells[1]
     order: "OrderedDict[str, int]" = OrderedDict()
-    for name in CH:
+    for name in CH + BACK:
         text = strip_tags(read(D / name))
         for m in CITE.finditer(text):
             k = m.group(1)
@@ -185,16 +186,16 @@ REPRO = """# Appendix E. Reproduction notes
 
 **Checks run before submission.** `python scripts/check_budget.py` (words, tables, figures per chapter), `python scripts/check_numbers.py` (headline numbers), `python docs/reports/final/capstone_drafts/check_sources.py` (source tags), `python -m pytest tests/ext75 -q` (27 passed, 1 skipped at the time of writing).
 
-**Supplementary media.** Figure 1.2 uses three frames from the side-by-side clips in the project Drive folder `ADAS/final_RP_media/a75_sbs` (`phone_vs_phone_20261004_082052_0055.mp4` at 8.4 s, `phone_vs_phone_20261004_082052_0402.mp4` at 8.4 s, `ourspc_vs_oursphone_20261004_132657_0000.mp4`, right panel, at 14.1 s). Faces and licence plates were blurred with Meta EgoBlur Gen2 (Apache-2.0) by `scripts/egoblur_frames.py`; the raw frames were not kept. The demo recordings of the app are in `ADAS/final_RP_media/demo_v2`; no video is embedded in the report.
+**Supplementary media.** Figure 1.2 uses three frames from the side-by-side clips in the project Drive folder `ADAS/final_RP_media/a75_sbs` (`phone_vs_phone_20261004_082052_0055.mp4` at 8.4 s, `phone_vs_phone_20261004_082052_0402.mp4` at 8.4 s, `ourspc_vs_oursphone_20261004_132657_0000.mp4`, right panel, at 14.1 s). Faces and licence plates were blurred with Meta EgoBlur Gen2 (Apache-2.0) by `scripts/egoblur_frames.py`; the raw frames were not kept. Figure 5.4 uses six frames of the screen recording `ADAS/final_RP_media/demo_v2/rec2_v2sound_Screen_Recording_20261126_123219.mp4` (video times 60.0, 48.0, 90.0, 104.5, 120.0 and 115.0 s; the replay starts about 30 s into the recording), cropped to the video area and blurred with EgoBlur Gen2. No video is embedded in the report.
 
 **Not reproducible from the repository.** The raw A73 videos, the raw runs under the owner's drives and the third-party clones are not in git; their results are the copied files listed in Appendix B.
 """
 
 
 def main() -> None:
+    moved()
     references()
     trace()
-    moved()
     terms()
     (D / "appendix_E_repro.md").write_text(REPRO, encoding="utf-8")
     print("repro: written")
