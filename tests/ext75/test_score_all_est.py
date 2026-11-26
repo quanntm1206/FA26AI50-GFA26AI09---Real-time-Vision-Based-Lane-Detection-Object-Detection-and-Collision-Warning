@@ -38,3 +38,12 @@ def test_paired_est_claim_when_clearly_fewer():
     b = {f"s{i}": _seg(12, 2) for i in range(8)}
     r = sa.paired_est(a, b, ["valid"] * 20, ["invalid"] * 20, n=300)
     assert r["l1_claim"] == "OURS fewer false"
+
+
+def test_label_page_ui_fixes_apply_once():
+    import label_blind as lb
+    html = lb.TEMPLATE.read_text(encoding="utf-8") if lb.TEMPLATE.is_file() else None
+    if html is None:
+        pytest.skip("label_t11 template not on this machine")
+    once = lb.fix_ui(html)
+    assert lb.fix_ui(once) == once and "v.dataset.clip !== d.clip" in once and "k === \"r\") jump()" in once

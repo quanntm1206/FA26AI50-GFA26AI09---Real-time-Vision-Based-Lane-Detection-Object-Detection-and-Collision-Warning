@@ -95,7 +95,35 @@ def page(data: list[dict], rows: list[dict]) -> str:
     i0 = html.index("const DATA = ")
     i1 = html.index(";\n", i0)
     decl = f"const DATA = {json.dumps(data)}, COLS = {json.dumps(COLS)}, RAW = {json.dumps(rows)}, KEY = \"fcw-labels-\" + \"label_a75\""
-    return html[:i0] + decl + html[i1:]
+    return fix_ui(html[:i0] + decl + html[i1:])
+
+
+# UI fixes of the label_t11 template (2026-11-26, owner report "R jumps around"): every label key re-ran show(), which re-assigned v.src
+# and restarted the clip from 0 s; R did not wait for the seek. Blind pages (no seg / t) show the clip id instead of " · 0.0 s".
+UI_FIXES = [
+    ("v.src = d.clip; v.playbackRate = v.playbackRate || 1; v.play().catch(()=>{});",
+     "if (v.dataset.clip !== d.clip) { const r = v.playbackRate || 1; v.dataset.clip = d.clip; v.src = d.clip; v.playbackRate = r; v.play().catch(()=>{}); }"),
+    ("`${d.seg.slice(9)} · ${(+d.t).toFixed(1)} s<small>",
+     "`${d.seg ? d.seg.slice(9) + ' · ' + (+d.t).toFixed(1) + ' s' : d.id}<small>"),
+    ("$(\"#meta\").textContent = `đoạn ${d.seg} · t = ${(+d.t).toFixed(1)} s · ${i+1}/${DATA.length}`;",
+     "$(\"#meta\").textContent = d.seg ? `đoạn ${d.seg} · t = ${(+d.t).toFixed(1)} s · ${i+1}/${DATA.length}` "
+     ": `${i+1}/${DATA.length} · mốc cảnh báo ${d.mark} s (viền đỏ bật)`;"),
+    ("$(\"#jump\").onclick = () => { v.currentTime = DATA[i].mark; v.play(); };",
+     "const jump = () => { v.pause(); v.addEventListener(\"seeked\", () => v.play().catch(()=>{}), {once: true}); v.currentTime = DATA[i].mark; };\n"
+     "$(\"#jump\").onclick = jump;\n"
+     "document.addEventListener(\"click\", e => { if (e.target.closest(\"button\")) e.target.closest(\"button\").blur(); });"),
+    ("if (e.target.tagName === \"TEXTAREA\" || e.target.tagName === \"SELECT\") return; const k = e.key.toLowerCase();",
+     "if (e.target.tagName === \"TEXTAREA\" || e.target.tagName === \"SELECT\" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; "
+     "const k = e.key.toLowerCase(); if (\"viuynr \".includes(k) || e.key.startsWith(\"Arrow\")) e.preventDefault();"),
+    ("else if (k === \"r\") { v.currentTime = DATA[i].mark; v.play(); }", "else if (k === \"r\") jump();"),
+]
+
+
+def fix_ui(html: str) -> str:
+    for old, new in UI_FIXES:
+        if new not in html and old in html:          # idempotent; a template without the old code is left as is
+            html = html.replace(old, new)
+    return html
 
 
 def main(argv=None) -> int:
