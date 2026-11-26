@@ -2954,5 +2954,22 @@
    ],
    "unchanged": "primary metrics, claims rule and countings of amendment 75 / 75b stay as registered; the secondary metrics are reported next to them and cannot turn a primary verdict"
   }
+ },
+ "prototype_v2_alerts": {
+  "registered": "2026-11-26 11:48, owner request (two alert tiers with sound for a demo-ready prototype); before any code change",
+  "scope": "presentation layer of the proto flavor only: how the existing lead level (WarningEvents.leadLevel after on40 + S12, TtcHysteresis 2.7 / 1.5 s on, 3.2 / 1.8 s off, 0.5 s hold) is shown and sounded. No threshold, rule, model or logged metric changes; headless / adastest measurement runs keep sound off (extra alerts=on to enable) and identical tracks.csv",
+  "tiers": {
+   "advisory": "level 1: yellow border + banner, one soft two-note chime per rise from 0, at most one chime per 3 s, short vibration",
+   "imminent": "level 2: flashing red border + banner, 3 bursts of fast pulses per onset (IVBSS light-vehicle FCW style: 50 ms pulses, 30 ms gaps, ~0.7 s bursts) with components in 500-2500 Hz, no voice; not repeated more than 3 times per situation",
+   "tailgate": "amendment 70 rule (headway range v2m / speed <= 0.8 s, speed > 30 km/h, held >= 1.0 s), visual only, settings switch default OFF (gate 70 FAIL)"
+  },
+  "sources": [
+   "NHTSA DOT HS 812 360 Human Factors Design Guidance for DVIs (auditory warnings: 500-2500 Hz, cautionary quieter than imminent) https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/812360_humanfactorsdesignguidance.pdf",
+   "NHTSA Crash Warning System Interfaces: Human Factors Insights (do not repeat a warning more than 3 times per situation) https://www.nhtsa.gov/sites/nhtsa.gov/files/cws_hf_insights_task_5_final_rpt.pdf",
+   "Crash Warning Interface Metrics final report (IVBSS light-vehicle FCW alert: 50 ms pulses, 30 ms interpulse, 700 ms bursts) https://rosap.ntl.bts.gov/view/dot/34565/dot_34565_DS1.pdf"
+  ],
+  "disclosed": "the imminent rule (level 2) FAILED amendment 64 (9.75 audible-invalid / h on the A73, median TTC 0.90 s); the app footer says so. Research prototype, not a safety system",
+  "demo": "3 demo windows of 60 s chosen by scripts/phone/pick_demo_windows.py (fixed score from owner labels, see script) are replayed with sound and screen-recorded by the owner (Samsung recorder); selected demos, not measurements",
+  "future": "any measurement of alert timing or false-alarm rate of these tiers is a new amendment"
  }
 }
