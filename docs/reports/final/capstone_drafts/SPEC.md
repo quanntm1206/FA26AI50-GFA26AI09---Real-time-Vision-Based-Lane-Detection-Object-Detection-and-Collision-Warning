@@ -54,4 +54,5 @@ A writer may be 10 % under budget, never over. Tables and figures not listed in 
 ## 6. Figure and table conventions
 - Figures are `charts/fig_<id>.png` (<= 300 KB, 300 dpi at 16 cm width), made by `charts/fig_<id>.py` from `charts/data_<id>.csv`; the markdown line is `![Figure 4.3. caption](charts/fig_<id>.png)` followed by a one-line source note. Colours: OURS = dark blue, tier B = grey-blue shades, tier A = orange shades, OP/FP = green; the same system keeps the same colour in every figure.
 - Tables are GitHub markdown with a caption line `Table N.M. <question>?` above and a `Source:` line below.
-- Numbering is per chapter (Table 4.3, Figure 4.2); a cross-reference is written "Table 4.3".
+- Numbering: chapters 2, 3, 5 number per chapter (Table 3.2, Figure 5.1); the sections of Chapter 4 number per section (Table 4.3.2, Figure 4.5.1) because different writers own them. A cross-reference is written "Table 4.3.2". Chapter 4 files: ch4a = sections 4.1 and 4.2 (starts with `# Chapter 4. Experiments and results` and the chapter-level "What this chapter answers"), ch4b = sections 4.3 and 4.4, ch4c = section 4.5; sections use `##`. Each section ends with its own `> **Findings.**` box.
+- Word budgets are measured by `python scripts/check_budget.py` (prose only: tables, figure lines, tags and comments excluded); tables and figures have their own budgets.
