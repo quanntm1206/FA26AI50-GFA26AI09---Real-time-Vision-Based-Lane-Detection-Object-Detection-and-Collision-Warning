@@ -105,7 +105,7 @@ S12 is the only candidate that lowered false onsets without losing a valid threa
 | False level ≥ 1 per hour, 11 test segments (Poisson 95 %) | 26.21 [20.72, 32.71] | 24.20 [18.93, 30.47] | −2.02 [−3.84, −0.42] |
 | False audible per hour, 11 test segments | 9.75 [6.53, 14.0] | 8.40 [5.44, 12.4] | −1.34 [−2.87, 0.0] |
 | Valid threats lost, of 87 | 0 | 0 | 0 [0.0, 0.0] |
-| Invalid onsets, of 78 for S0 | 78 | 72 | 6 removed; LOSO score +6; margin m = 2 chosen in 11 of 11 folds |
+| Invalid onsets, of 78 for S0 | 78 | 72 | 6 removed; LOSO score +6; margin m = 2 chosen in 11 of 11 folds (so the leave-one-segment-out check covers only the choice of m; the other S12 parameters were not re-tuned or varied) |
 | Alarm PPV, level ≥ 1 (Wilson 95 %) | 0.527 [0.45, 0.60] | 0.547 [0.47, 0.62] | not tested |
 | ABBA, segment 084053, false onsets per run | A: 7.5 | B: 8.0 | gate failed; the two A runs differ (4 and 11) |
 | ABBA, real threats caught per run | A: 2.0 | B: 1.5 | gate failed; first B run had 0 blocks and still lost one |
@@ -143,7 +143,7 @@ The prior is not used. A correct, shorter rider range lets more rider tracks ins
 
 > **Findings.** (RQ3)
 > - Most false warnings are vehicles in other lanes inside the ego-lane polygon: 94 % of 62 labelled invalid onsets, and 46 of 62 have a painted line between lead and ego path.
-> - Of 43 registered candidates, only the map gate S12 passed its gate (score +6; 6 of 78 invalid onsets removed, 0 of 87 valid threats lost; the 95 % upper bound of the loss rate is about 3.4 %, and the 87 rest on a threat flag with low agreement between labellers). A post-hoc bootstrap gives −2.02 [−3.84, −0.42] false level-1 onsets per hour, a borderline effect, as the best of about 43 candidates on reused segments. The audible effect is inconclusive and the ABBA run failed, so the app default rests on an owner decision.
+> - Of 43 registered candidates, only the map gate S12 passed its gate (score +6; 6 of 78 invalid onsets removed, 0 of 87 valid threats lost; the 95 % upper bound of the loss rate is about 3.4 %, and the 87 rest on a threat flag with low agreement between labellers). The 6 removals against 0 added give an exact sign test p = 0.03 if the onsets were independent, which they are not, and no correction for the many candidates is applied; one valid threat reclassified as lost would turn the score to −4. A post-hoc bootstrap gives −2.02 [−3.84, −0.42] false level-1 onsets per hour, a borderline effect, as the best of about 43 candidates on reused segments. The audible effect is inconclusive and the ABBA run failed, so the app default rests on an owner decision.
 > - The registered targets are missed: 24.2 false warnings per hour on the A73 against at most 1 (A1) and 1.637 per minute on the phone KITTI replay against at most 1.0 (K1).
 > - Rules built on range, TTC, lateral position, viewpoint or driver reaction failed because these quantities are noisiest at onset, and zero-loss gates tuned on 36 development threats did not transfer to the test segments.
 
