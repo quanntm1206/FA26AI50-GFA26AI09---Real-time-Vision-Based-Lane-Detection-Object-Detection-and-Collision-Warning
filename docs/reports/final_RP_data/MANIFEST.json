@@ -474,6 +474,24 @@
    "src": "(derived) git rev-parse / describe of E:/ext/{openpilot,flowpilot,open-adas} + run.json / headless.json of the OURS phone runs",
    "sha256": "e27ccfd886b73f49f26cedbe279875168aebe8703f3e0461dc807deca07f9899",
    "bytes": 9867
+  },
+  {
+   "path": "a75_scores/score_reviewed_b3.json",
+   "src": "E:\\week_runs\\a75\\score_reviewed_b3.json",
+   "sha256": "dacba3a9e979c0bf75ca627ae1130aa0c0b24807b0438d38f56457c380f8ff93",
+   "bytes": 55085
+  },
+  {
+   "path": "a76_scores/score_a76b.json",
+   "src": "E:\\week_runs\\a76\\score_a76b.json",
+   "sha256": "a4c554250d19bd9246d3e806d22673deca8182cf76288f4512f76289064b46b0",
+   "bytes": 10702
+  },
+  {
+   "path": "a75_labels/labels_a75_new.reviewed_b3.csv",
+   "src": "E:\\week_runs\\a75\\labels_a75_new.reviewed_b3.csv",
+   "sha256": "615c13e3e5e3579d51bc37341402edd98013f21701cce20e05cabf00728cc6e6",
+   "bytes": 32863
   }
  ],
  "skipped": [],
