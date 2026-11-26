@@ -2953,6 +2953,13 @@
     "strict PPV = valid threat / all labelled onsets (valid threat + invalid + neutral), for every system and every label batch"
    ],
    "unchanged": "primary metrics, claims rule and countings of amendment 75 / 75b stay as registered; the secondary metrics are reported next to them and cannot turn a primary verdict"
+  },
+  "addendum_75e": {
+   "registered": "2026-11-26 17:43, after the first full score (score_full.json), before the owner review",
+   "finding": "the owner labelled clusters x75_0001-0501 (x75_0060 missing); x75_0501-0984 were labelled by a second person. On the same random cluster order the share of threat = y among valid labels is 112/363 (31 %) in the first part and 3/338 (0.9 %) in the second, the nuisance flag 52 % vs 69 %; the invalid share is similar (26 % vs 30 %). The difference is attributed to the labellers, not to the data",
+   "rule": "primary labels for 501-984 = the owner's review of the second labeller's labels (page C:/a75_label/review_half2.html, pre-filled, own key label_a75_review_half2, made by scripts/ext75/review_page.py); the second labeller's original export is kept (C:/a75_label/labels_export_half2_labeller2.csv). Reported in addition: agreement owner-review vs second labeller on 501-984 (Cohen's kappa for label in {valid, invalid, unsure} and for valid-threat (valid + y) vs not, percent agreement), and the 75 results with the unreviewed labels as a sensitivity row",
+   "until_review": "score_full.json (unreviewed) is provisional; false / h (label invalid) is the least affected metric, valid threats caught and strict PPV are not reported as final",
+   "no_change": "metrics, estimators, claims rule and system set of amendment 75 / 75b / 75d unchanged"
   }
  },
  "prototype_v2_alerts": {
