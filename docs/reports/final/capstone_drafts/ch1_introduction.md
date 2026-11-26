@@ -17,6 +17,8 @@ Four difficulties shape the work.
 3. *The phone is a constrained computer.* Detection and lane models share a phone processor, and the phone throttles under sustained load, so the frame rate that holds on a cool phone does not hold on a hot one.
 4. *There is almost no ground truth on real roads.* True range and true danger are not recorded on a phone drive. Warnings must be judged by a person who watches the video, on a small amount of data from one driver and one city.
 
+![Figure 1.1. Why does a vehicle in the opposite carriageway cause a false warning? Concept sketch, not measured data: the ego-lane polygon extends ahead of the ego car, an oncoming vehicle on the other side of the median falls inside it, and the closing speed makes its time to collision short.](charts/fig_teaser.png)
+
 ## 1.3 Research questions
 
 The report asks four questions. They are answered in Chapters 4 and 5 and summarised in Chapter 6.
