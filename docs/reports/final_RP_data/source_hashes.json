@@ -1,0 +1,228 @@
+{
+ "created": "2026-11-26T21:05:00",
+ "purpose": "source versions of the systems compared in amendment 75 (read-only git reads; nothing in the third-party clones changed)",
+ "openpilot": {
+  "path": "E:/ext/openpilot",
+  "remote": "https://github.com/commaai/openpilot.git",
+  "head": "6939d172e85e3b91f16d90cc8de72e8f938cc196",
+  "describe": "v0.11.2",
+  "commit_date": "Wed Oct 14 11:54:07 2026 -0700"
+ },
+ "flowpilot": {
+  "path": "E:/ext/flowpilot",
+  "remote": "https://github.com/flowdriveai/flowpilot",
+  "head": "59f5cf3ff0fb5ca7b483b146f3bf4fee30239410",
+  "describe": "59f5cf3",
+  "commit_date": "Fri May 17 16:25:29 2024 +0545"
+ },
+ "open_adas": {
+  "path": "E:/ext/open-adas",
+  "remote": "https://github.com/vietanhdev/open-adas",
+  "head": "4b739267d5da402730fcec697b4c8646f39f8ac1",
+  "describe": "4b73926",
+  "commit_date": "Tue Oct 24 07:59:23 2023 +0700"
+ },
+ "ours_app_build": {
+  "finding": "the OURS phone runs (amendment 75 OURS replay input, PHONE_OURS of 74, tier2/T) record no app commit / version / build field; only model hashes are logged (model_sha in run.json, lane_sha256 in headless.json)",
+  "runs": {
+   "F:/a75_runs/_filled/OURS": {
+    "20261004_082052": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_084053": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_092055": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_102057": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_105903": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_111903": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_113904": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_120654": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_124656": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_130656": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_132657": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    }
+   },
+   "F:/a75_runs/_filled/PHONE_OURS": {
+    "20261004_082052": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_092055": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_105903": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_113904": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_124656": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_132657": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    }
+   },
+   "E:/week_runs/tier2/T": {
+    "20261004_082052": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_084053": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_090054": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_092055": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_094055": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_100056": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_102057": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_105903": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_111903": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_113904": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_120654": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_122655": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_124656": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_130656": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    },
+    "20261004_132657": {
+     "model_sha": "d830bc8252d97345cf34e04d77d9d13a1b519c30502f127a8a4192bdbf7e5f8f",
+     "lane_sha256": "71ff14e11b09022874cb6844ea0f69764b29ff652d28d48015257354c1c7a301",
+     "det_variant": "544x960_fp16_dd",
+     "build_fields": []
+    }
+   }
+  }
+ }
+}

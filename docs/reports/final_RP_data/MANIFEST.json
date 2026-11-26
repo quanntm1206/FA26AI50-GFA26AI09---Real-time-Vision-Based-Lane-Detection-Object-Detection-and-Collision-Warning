@@ -468,6 +468,12 @@
    "src": "E:\\week_runs\\a75\\runtime.json",
    "sha256": "bb39ec3d6b0d708f9e9a0c348f54c3c66827d70694c4c62ee4d60c78002293ec",
    "bytes": 1241
+  },
+  {
+   "path": "source_hashes.json",
+   "src": "(derived) git rev-parse / describe of E:/ext/{openpilot,flowpilot,open-adas} + run.json / headless.json of the OURS phone runs",
+   "sha256": "e27ccfd886b73f49f26cedbe279875168aebe8703f3e0461dc807deca07f9899",
+   "bytes": 9867
   }
  ],
  "skipped": [],
