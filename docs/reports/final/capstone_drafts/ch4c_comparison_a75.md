@@ -1,8 +1,8 @@
 # Comparison with open-source ADAS projects (amendment 75)
 
-This section compares the shipped pipeline (OURS) with open-source driver-assistance projects and with the openpilot family. It follows protocol amendment 75 [src: E:/wt_app_test/docs/reports/app/app_fps_protocol_v1.json#amendment_75] and its addenda 75a to 75f. Everything in this section was registered before the numbers it reports. Where a number is not yet produced, a placeholder is shown and the producing script is named.
+This section compares the shipped pipeline (OURS) with open-source driver-assistance projects and with the openpilot family. It follows protocol amendment 75 [src: E:/wt_app_test/docs/reports/app/app_fps_protocol_v1.json#amendment_75] its addenda 75a to 75f and the ablation of amendment 76. Everything in this section was registered before the numbers it reports. Where a number is not yet produced, a placeholder is shown and the producing script is named.
 
-Three things are reported here and kept apart. First, what the protocol says (the method). Second, the numbers that exist today: comma2k19 radar-label scoring, KITTI replay, and the phone run of Lyne-ADAS. Third, the numbers of the final score, computed with the owner-reviewed labels: the A73 comparison and the CARLA comparison. Only the on-device model latency of the desktop-only projects is still pending.
+Three things are reported here and kept apart. First, what the protocol says (the method). Second, the numbers that exist today: comma2k19 radar-label scoring, KITTI replay, and the phone run of Lyne-ADAS. Third, the numbers of the final score, computed with the owner-reviewed labels: the A73 comparison, the CARLA comparison, the one-factor ablation of amendment 76 and the model latency. Only the Lyne phone labels and some commit hashes are still pending.
 
 ## 1. Why this comparison, and the rule for claims
 
@@ -222,7 +222,41 @@ The paired claims are: OURS has more false warnings than OURS_PC, OP, FP, LYNE, 
 
 Why OURS (27.2) and OURS_PC (19.1) differ. Both rows use the same warning rules (ekf_h TTC, on40 gate, levels 2.7 and 1.5 s, the S12 gate with m = 2) on the same 11 segments, but they are two different perception paths. OURS is the shipped pipeline replayed through the PC mirror of the app: the phone detector `yolo11n_e5_544x960_fp16_dd` (LiteRT, 544x960, fp16), the UFLD student lane model, and the lead selected inside the ego-lane polygon with the geo_hold rule. OURS_PC feeds the PC weights of the same D-d detector (`best.pt`, 960 px, confidence 0.25, NMS 0.7) into ByteTrack, the v2m range and a lead chosen as the nearest object whose ground point lies in a fixed 1.75 m corridor, with no lane model [src: app_fps_protocol_v1.json#amendment_75.systems.OURS] [src: scripts/ext75/run_tierb.py#docstring] [src: scripts/phone/pc_ttc_kitti.py#L9] [src: docs/handoff/HANDOFF_2026-11-25_session-8a9cfe99.md#L29-L35]. The detector weights, input size and precision, the tracker and the lead selection therefore all differ at once.
 
-What the labelled counts show: OURS_PC makes 113 labelled onsets against 191 for OURS (invalid 57 against 81, valid threat 40 against 97, neutral 16 against 13). The gap is in the level 1 onsets: the audible false rate is 10.4 per hour for OURS and 11.4 per hour for OURS_PC, so at the audible level the two are the same [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#systems.OURS_PC.a73.secondary_75d]. The corridor path warns less, loses 57 valid threats and removes 24 invalid onsets, so it trades recall for fewer false warnings. This fits the root cause found before amendment 75: most invalid onsets of the shipped pipeline are oncoming or adjacent vehicles swallowed by the student ego-lane polygon, which a fixed 1.75 m corridor does not use [src: docs/handoff/HANDOFF_2026-11-25_session-8a9cfe99.md#L44-L46]. This is an interpretation. Amendment 75 did not run an ablation that changes one factor at a time, so the share of each of the four differences is not measured, and OURS_PC must not be read as "OURS with the lane model switched off". The paired difference between the two is also small in statistical terms (lower bound 0.6 per hour, Table 6c).
+What the labelled counts show: OURS_PC makes 113 labelled onsets against 191 for OURS (invalid 57 against 81, valid threat 40 against 97, neutral 16 against 13). The gap is in the level 1 onsets: the audible false rate is 10.4 per hour for OURS and 11.4 per hour for OURS_PC, so at the audible level the two are the same [src: docs/reports/final_RP_data/a75_scores/score_reviewed.json#systems.OURS_PC.a73.secondary_75d]. The corridor path warns less, loses 57 valid threats and removes 24 invalid onsets, so it trades recall for fewer false warnings. Amendment 76 then tested one factor at a time (below).
+
+Amendment 76 ablation. The earlier version of this section only interpreted the gap. Amendment 76 changes the lead selection and nothing else, in both directions, with the existing code and without changing any parameter [src: app_fps_protocol_v1.json#amendment_76.question] [src: app_fps_protocol_v1.json#amendment_76.variants]. V1 takes the phone runs of OURS (same detector, tracker and range) and re-selects the lead with the corridor rule of OURS_PC. V2 takes the PC runs of OURS_PC (same detector, ByteTrack and range) and re-selects the lead with the app's geo_hold and ego-lane polygon, on the phone lane results of the same segment. The variant that would swap the detector and keep the corridor (V3) was not run, because the phone logs only tracker output and not raw detections; the detector, the tracker and the range therefore stay confounded and are measured together [src: app_fps_protocol_v1.json#amendment_76.variants.V3_not_run]. Two controls were run: the corridor adapter reproduces the `is_lead` flag of OURS_PC on all but 7 of 580,107 rows (rounding of the csv files), and the scorer reproduces `score_reviewed.json` for OURS and OURS_PC [src: app_fps_protocol_v1.json#amendment_76.run.controls] [src: app_fps_protocol_v1.json#amendment_76.result.control_C2]. The owner labelled the 26 new clusters of V1 and V2 (batch b4) before the score; one onset of each variant lies on the unlabelled batch-3 page and stays unlabelled [src: app_fps_protocol_v1.json#amendment_76.addendum_76a.not_labelled].
+
+Table 6f. The ablation (11 segments, same warning rule, same reviewed labels).
+
+| Row | Onsets | Unlabelled | Invalid (pessimistic) | Valid threats caught | False L1 per hour, pess. | opt. | est. | False audible per hour, est. | Strict PPV |
+|---|---|---|---|---|---|---|---|---|---|
+| OURS (shipped, phone runs, geo_hold lead) | 191 | 0 | 81 | 97 | 27.2 | 27.2 | 27.2 | 10.4 | 0.51 |
+| V1: OURS phone runs, lead = 1.75 m corridor | 129 | 1 | 53 | 53 | 17.8 | 17.5 | 17.6 | 8.4 | 0.45 |
+| OURS_PC (PC runs, corridor lead) | 113 | 0 | 57 | 40 | 19.1 | 19.1 | 19.1 | 11.4 | 0.35 |
+| V2: OURS_PC runs, lead = geo_hold + lane polygon | 147 | 1 | 66 | 58 | 22.2 | 21.8 | 22.0 | 11.4 | 0.41 |
+
+Source: [src: docs/reports/final_RP_data/a76_scores/score_a76a.json#systems] [src: app_fps_protocol_v1.json#amendment_76.addendum_76a.result.rows].
+
+Table 6g. Paired segment bootstrap of the ablation (10,000 resamples, seed 75). A pair is called "more false" only if both countings exclude 0.
+
+| Pair (a - b) | 95 % CI of false L1 per hour, pessimistic | optimistic | Claim, false L1 per hour | Claim, false audible per hour | Valid threats caught, a - b (95 % CI) |
+|---|---|---|---|---|---|
+| OURS - V1 (lead rule changed on the phone runs) | 2.9 to 17.8 | 3.2 to 18.0 | OURS more false | no measurable difference | 44 (15 to 80) |
+| OURS_PC - V2 (lead rule changed on the PC runs) | -9.9 to 3.4 | -9.6 to 3.7 | no measurable difference | no measurable difference | -18 (-37 to -4) |
+| OURS - V2 (same lead rule, other perception) | 1.0 to 9.5 | 1.5 to 9.6 | OURS more false | no measurable difference | 39 (13 to 68) |
+| V1 - OURS_PC (same lead rule, other perception) | -7.4 to 3.6 | -7.6 to 2.7 | no measurable difference | no measurable difference | 13 (4 to 24) |
+| OURS - OURS_PC (everything differs) | 0.6 to 16.3 | 0.6 to 16.3 | OURS more false | no measurable difference | 57 (23 to 101) |
+
+Source: [src: docs/reports/final_RP_data/a76_scores/score_a76a.json#paired].
+
+Reading, which is descriptive as registered [src: app_fps_protocol_v1.json#amendment_76.reading]:
+
+- Lead selection explains most of the gap on the phone path. With only the lead rule changed, OURS goes from 191 to 129 onsets and from 27.2 to 17.6 false warnings per hour (OURS - V1 is 9.4, 95 % CI 2.9 to 17.8, and 3.2 to 18.0 optimistic), which is as large as the whole OURS - OURS_PC gap (8.1). V1 is then not measurably different from OURS_PC on false warnings (V1 - OURS_PC: -1.3, CI -7.4 to 3.6). This agrees with the root cause found before amendment 75, that most invalid onsets of the shipped pipeline are oncoming or adjacent vehicles swallowed by the student ego-lane polygon [src: docs/handoff/HANDOFF_2026-11-25_session-8a9cfe99.md#L44-L46].
+- The price is recall. V1 catches 53 valid threats against 97 for OURS (difference 44, CI 15 to 80). The lane-polygon lead that gives OURS its valid threats is also the source of most of its false level 1 warnings.
+- On the PC path the other direction is smaller. Putting geo_hold and the lane polygon on the PC runs raises false per hour from 19.1 to 22.0 and the valid threats caught from 40 to 58; the change in false per hour is not measurable (OURS_PC - V2: -3.0, CI -9.9 to 3.4), while the change in valid threats is (-18, CI -37 to -4).
+- The remaining factors (detector, tracker, range) matter less and only under one lead rule. With geo_hold, OURS has more false warnings than V2 (5.0 per hour, CI 1.0 to 9.5); with the corridor, V1 and OURS_PC do not differ on false warnings, and V1 catches 13 more valid threats (CI 4 to 24).
+- The two effects do not add up: the lead rule changes false warnings by 9.4 per hour on one path and by an unmeasurable amount on the other. The audible false rate does not differ measurably in any of the five pairs.
+- V1 and V2 are diagnostic rows, not products. The app keeps geo_hold; nothing in this section changes its default, which needs the separate steps of the protocol.
 
 Sensitivity to the review. The registered rule keeps the unreviewed result as a second row [src: app_fps_protocol_v1.json#amendment_75.addendum_75e.rule]. Table 6d gives the estimate and the two threat-based metrics before and after the review. False warnings per hour (label invalid) change by at most 0.4, while valid threats caught and strict PPV rise for the tier B systems because the second labeller marked almost no threat developed. Valid threats caught and strict PPV are therefore the least reliable columns of Table 6, since they depend on who labels the threat flag.
 
@@ -276,7 +310,26 @@ Source: [src: docs/reports/final_RP_data/a75_phone_bench/vca_yolov10n_p1.json#ru
 
 Reading the table: the p50 of the two passes agrees within about 6 % for every model, so the medians are repeatable; the p95 of LDRN differs by 16 % between the passes (1716 and 1994 ms), so tail values of the slowest model are less stable. Only YOLOX-nano (about 44 ms, 23 Hz) and VCA YOLOv10n (about 105 to 110 ms, 9 to 10 Hz) are fast enough for a 10 Hz pipeline on the phone CPU; the lane model of SDI runs at about 5 Hz and the depth model LDRN at 0.6 Hz (about 1.6 s per frame), so a full SDI pipeline could not run in real time on this phone CPU. The thermal status rose to 2 on the two largest models, which is a sign that the long runs (hundreds of seconds) already throttle slightly. These are ORT CPU numbers. They are not comparable like for like with the app, whose detector runs on the GPU (LiteRT, 72 ms in the amendment 58 measurement) and whose lane model runs on the HTP (18.7 ms) [src: docs/handoff/HANDOFF_2026-11-25_session-8a9cfe99.md#L61-L63]; the ratio only gives a scale. Open-adas has no model of its own here (its weights are unavailable), so it has no row.
 
-The same models were also timed on the PC GPU with the same frames: placeholders `{{BENCH_<MODEL>_PC_GPU_MS_P50}}` and `{{BENCH_<MODEL>_PC_GPU_MS_P95}}`. The expected file `E:/week_runs/a75/runtime.json`, written by `scripts/ext75/bench_runtime.py`, is not in the repository [src: scripts/ext75/bench_runtime.py#docstring].
+The same models were also timed on the PC GPU (RTX 5060 Ti, WSL), neural models only, 20 warm-up and 200 timed calls on real A73 frames, run alone, and the post-processing of the Python ports is reported separately [src: scripts/ext75/bench_runtime.py#docstring]. The script is the one registered for amendment 75; the repository does not record a check that no other GPU job was running.
+
+Table 7b. Model latency on the PC GPU.
+
+| Model (PC GPU) | p50 (ms) | p95 (ms) | Size (MB) |
+|---|---|---|---|
+| OURS D-d detector (YOLO11n, 960) | 7.22 | 12.42 | 5.5 |
+| OURS lane student UFLDv2 800x320 (fp32 ONNX) | 5.55 | 7.48 | 109.1 |
+| VCA YOLOv10n COCO (640) | 5.45 | 6.60 | 5.9 |
+| VCA lane UFLD v1 CULane 288x800 | 4.98 | 5.77 | 178.1 |
+| LYNE YOLOv8n Indian roads (320, squashed) | 5.09 | 12.71 | 6.2 |
+| SDI YOLOX-nano 480x640 | 7.35 | 12.12 | 3.7 |
+| SDI LapDepth 256x512 (visualisation only) | 44.30 | 73.98 | 294.1 |
+| OP supercombo v0.11.2 | 5.35 | 7.01 | 60.9 |
+| FP supercombo f2 | 3.69 | 4.97 | 56.7 |
+| LYNE fusion port (Python, per frame, CPU) | 0.06 | 0.07 | n/a |
+
+Source: [src: docs/reports/final_RP_data/a75_scores/runtime.json].
+
+Reading the two tables together needs care. The PC GPU numbers are 6 to 40 times smaller than the phone CPU numbers of Table 7, but they come from different hardware and runtimes, so they are not a conversion factor, and the phone numbers are not derived from the PC ones (they are measured: amendment 74 for OURS, amendment 58c for OP and FP). On the PC every detector and both supercombo models take 3.7 to 7.4 ms at p50, so on this hardware the runtime of a single model does not separate the systems; only the LapDepth model of SDI (44.3 ms, used for visualisation only) is far slower. Open-adas has no model of its own here, so it has no row.
 
 ## 6. Side-by-side clips
 
@@ -294,11 +347,12 @@ The windows are chosen by a fixed rule before looking at labels: the 16-second w
 - Ports. The tier A rules of VCA and Lyne and the open-adas rule are re-implementations from source reading; the open-adas run uses our detector. A port can differ from the original in ways that were not checked. For Lyne only, a port-fidelity check against the phone run is reported without a gate (addendum 75c, parity_not_gate) [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.parity_not_gate].
 - Desktop-only projects. VCA, SDI and open-adas were not run as phone pipelines; only the model latency is measured, so no claim about their phone behaviour is made.
 - Age of the Lyne-ADAS commit. The commit used was made one day before the comparison [src: F:/ext75/COMMITS.txt#L2].
+- Confounded factors. The ablation of amendment 76 separates the lead selection from the rest, but detector, tracker and range stay together because variant V3 could not be run. The lead rule effect differs by path (9.4 per hour on the phone runs, not measurable on the PC runs), so the effects are not additive and no single share is assigned to any factor.
 - Tier A on comma2k19 and KITTI uses a camera model that the original projects were not built for; the VCA_A and OADAS_A rows mostly show that their range formulas do not fit the calibration, not that their ideas are wrong.
 - Reference. The ekf_h TTC of OURS and the NAIVE baseline (raw box-scale TTC) follow the box-scale idea of Dagan et al. [Dagan2004] [src: E:/wt_app_test/docs/reports/app/research_framing_v1.md#L90]. The comma2k19 dataset is [Comma2k19], the openpilot software [OpenPilot], and the IVBSS field test whose valid / invalid definition the labels follow [IVBSS2011].
 
 ## 8. What can be written now
 
-Written now: how the comparison is built (two tiers, same frames and calibration, blind labels, registered claims rule), the comma2k19 radar-label and range tables (Tables 1 to 3), the KITTI table (Table 4), and the phone runtime of Lyne-ADAS beside OURS and NAIVE (Table 5). Also written now, from the final score with the owner-reviewed labels: the A73 comparison with its paired claims (Tables 6 to 6d) and the descriptive CARLA table (Table 6e). Not yet written: any on-device model latency (Table 7), which waits for the phone benchmark summary, and the Lyne phone comparison, which waits for labels of batch b3.
+Written now: how the comparison is built (two tiers, same frames and calibration, blind labels, registered claims rule), the comma2k19 radar-label and range tables (Tables 1 to 3), the KITTI table (Table 4), and the phone runtime of Lyne-ADAS beside OURS and NAIVE (Table 5). Also written now, from the final score with the owner-reviewed labels: the A73 comparison with its paired claims (Tables 6 to 6d) and the descriptive CARLA table (Table 6e). Not yet written: the Lyne phone comparison, which waits for labels of batch b3, and the three commit hashes marked as missing in Section 2. The ablation of amendment 76 and the PC GPU latency are written (Tables 6f, 6g and 7b).
 
 {{SE_SECTION: none for this chapter}}
