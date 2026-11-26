@@ -56,10 +56,16 @@ def systems() -> list[dict]:
 def new_labels(export: Path, private: Path, out_csv: Path) -> tuple[Path | None, dict]:
     """Owner export of the blind page + private cluster map -> labels csv (segment, t_s, label, threat_developed) and per-system label shares
     over the labelled clusters (addendum 75b). Returns (csv path or None, {system: {"n", "invalid", "valid", "unsure", "clusters": [...] }})."""
-    if not export.is_file() or not private.is_file():
+    pairs = [(export, private), (export.parent.with_name(export.parent.name + "_b2") / export.name,   # supplementary batch 2
+              private.with_name(private.stem + "_b2" + private.suffix))]
+    labs, maps = [], []
+    for e, p in pairs:
+        if e.is_file() and p.is_file():
+            labs.append(pd.read_csv(e, dtype=str, keep_default_na=False))
+            maps.append(pd.read_csv(p, dtype=str, keep_default_na=False))
+    if not labs:
         return None, {}
-    lab = pd.read_csv(export, dtype=str, keep_default_na=False)
-    mp = pd.read_csv(private, dtype=str, keep_default_na=False)
+    lab, mp = pd.concat(labs, ignore_index=True), pd.concat(maps, ignore_index=True)
     m = mp.merge(lab[["onset_id", "label", "threat_developed"]], on="onset_id")
     m = m[m.label.str.strip().str.lower().isin(["valid", "invalid", "unsure"])]
     m[["segment", "t_s", "label", "threat_developed"]].to_csv(out_csv, index=False)
