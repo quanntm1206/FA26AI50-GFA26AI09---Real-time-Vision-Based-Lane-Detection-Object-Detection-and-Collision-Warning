@@ -1,0 +1,230 @@
+# Comparison with open-source ADAS projects (amendment 75)
+
+This section compares the shipped pipeline (OURS) with open-source driver-assistance projects and with the openpilot family. It follows protocol amendment 75 [src: E:/wt_app_test/docs/reports/app/app_fps_protocol_v1.json#amendment_75] and its addenda 75a to 75d. Everything in this section was registered before the numbers it reports. Where a number is not yet produced, a placeholder is shown and the producing script is named.
+
+Three things are reported here and kept apart. First, what the protocol says (the method). Second, the numbers that exist today: comma2k19 radar-label scoring, KITTI replay, and the phone run of Lyne-ADAS. Third, the numbers that are pending: the owner-labelled A73 comparison, the CARLA comparison and the on-device model latency.
+
+## 1. Why this comparison, and the rule for claims
+
+The earlier chapters measure OURS against its own gates. A reader can still ask how a system like this compares with free projects that solve the same task. Amendment 75 answers that with the same frames, the same calibration and the same scorer for every system, and it reports every system, also where OURS is worse [src: app_fps_protocol_v1.json#amendment_75.fairness] [src: app_fps_protocol_v1.json#amendment_75.claims_rule].
+
+The claims rule is fixed in advance. "X better than Y" is allowed only when the paired segment (or episode) bootstrap 95 % interval, with 10,000 resamples and seed 75, excludes 0 [src: app_fps_protocol_v1.json#amendment_75.claims_rule]. No paired bootstrap has been run for the comma2k19 and KITTI numbers below. So this section does not write "better" or "worse" for any pair of systems. It describes the numbers and states where the exact Poisson 95 % intervals do not overlap, which is a descriptive statement and not a claim.
+
+## 2. Systems compared
+
+| System | What it is | Licence | Commit or version | Where it ran here |
+|---|---|---|---|---|
+| OURS | Shipped pipeline: D-d detector, v2m range, ekf_h TTC, on40 gate, geo_hold lead, S12 gate; lane student UFLDv2 distilled from CLRNet-R18 [src: app_fps_protocol_v1.json#amendment_75.systems.OURS] | project code | branch `app/exp-test-20261110` [src: C:/a75_sbs/README.md#last line]; commit {{MISSING: commit hash of the OURS build used for amendment 75; looked: C:/a75_sbs/README.md names the branch only}} | PC replay (OURS_PC) and the Samsung A73 phone (amendment 74) |
+| OP | openpilot v0.11.2 supercombo model (comma.ai) [src: app_fps_protocol_v1.json#amendment_75.systems.OP] | {{MISSING: licence of openpilot; looked: app_fps_protocol_v1.json#amendment_75.systems, F:/ext75}} | {{MISSING: commit hash of openpilot v0.11.2; looked: F:/ext75/COMMITS.txt}} | PC only; on-device numbers stay those of amendment 58c [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.other_projects_on_phone] |
+| FP | flowpilot f2 supercombo [src: app_fps_protocol_v1.json#amendment_75.systems.FP] | {{MISSING: licence of flowpilot; looked: same}} | {{MISSING: commit hash of flowpilot f2; looked: F:/ext75/COMMITS.txt}} | PC only |
+| VCA | Vehicle-CV-ADAS: YOLO COCO detector and its own forward collision warning [src: app_fps_protocol_v1.json#amendment_75.systems.VCA] | GPL-3.0 [src: app_fps_protocol_v1.json#amendment_75.systems.VCA] | d292461aba91b4b3a8fef9231c76f45ede82165a, dated 2024-10-02 [src: F:/ext75/COMMITS.txt#L1] | PC (tier A and B); phone: model latency only |
+| LYNE | Lyne-ADAS: Python port of its Kotlin forward collision warning, with its YOLOv8n Indian-roads model [src: app_fps_protocol_v1.json#amendment_75.systems.LYNE] | MIT [src: app_fps_protocol_v1.json#amendment_75.systems.LYNE] | 09da6dc762e6364ada2c5d7a1a3458cee5bd9ad0, dated 2026-11-25 [src: F:/ext75/COMMITS.txt#L2] | PC (tier A as LYNE_A, tier B as LYNE); phone as LYNE_PHONE (addendum 75c) |
+| OADAS | open-adas: its danger-zone warning, run on our detector because its own weights are not available [src: app_fps_protocol_v1.json#amendment_75.systems.OADAS] | MIT [src: app_fps_protocol_v1.json#amendment_75.systems.OADAS] | {{MISSING: commit of open-adas; looked: F:/ext75/COMMITS.txt (not listed, no clone in F:/ext75)}} | PC, tier A only (OADAS_A) |
+| SDI | self-driving-ish: YOLOX-nano and LapDepth; it has no warning rule of its own [src: app_fps_protocol_v1.json#amendment_75.systems.SDI] | Apache-2.0 [src: app_fps_protocol_v1.json#amendment_75.systems.SDI] | b9f72be7143a20212d33550bd23b54364019820b, dated 2022-02-12 [src: F:/ext75/COMMITS.txt#L3] | PC, tier B only; phone: model latency only |
+
+Source: the rows cite their own files; third-party code and models are stored under `F:/ext75` and are not in git [src: app_fps_protocol_v1.json#amendment_75.storage].
+
+Three points about the table. The Lyne-ADAS commit used is one day old at the time of the comparison, so the project is very young and its defaults may change. The open-adas port is not a run of the original weights; the original needs a calibration carpet and its CenterNet weights could not be downloaded, so the port uses our detector and a pinhole bird's-eye model from the dataset calibration (disclosed) [src: E:/wt_app_test/scripts/ext75/oadas_tiera.py#docstring]. OP and FP use their own supercombo model, whose training data include comma2k19, so they have a home advantage on that dataset (see Section 7).
+
+## 3. Fairness design
+
+### 3.1 Two tiers
+
+Tier A (native) runs each system with its own models and its own warning rule at the repository defaults. Tier B (same rule) feeds each system's detections and ranges into our rule: corridor of 1.75 m, nearest lead, the on40 gate, ekf_h on its range (for OP and FP, TTC = x / closing), and levels at 2.7 s and 1.5 s. Tier B isolates the quality of perception and range from the quality of the warning logic [src: app_fps_protocol_v1.json#amendment_75.tiers]. Tier A tells what a user of that project would experience. Tier B tells whether the project's perception would be enough if it were given our warning logic.
+
+Tier B detectors are the repository defaults: VCA uses Ultralytics yolov10n at 640 px, confidence 0.4, NMS 0.5; LYNE uses its YOLOv8n Indian-roads weights at 320 px, confidence 0.26 (0.40 times 0.65 from its Kotlin code), NMS 0.5; OURS_PC uses the D-d detector at 960 px [src: E:/wt_app_test/scripts/ext75/run_tierb.py#docstring]. SDI runs through the same path; it has no warning rule, so it has no tier A [src: app_fps_protocol_v1.json#amendment_75.systems.SDI].
+
+The tier A rules were re-implemented from reading the source, with the file and line cited in the port. For VCA the warning is a median of the last five collision distances with a 1.5 m "WARNING" and a 3.0 m "PROMPT" threshold, and its distance comes from a pinhole formula with an uncalibrated focal length of 100 [src: E:/wt_app_test/scripts/ext75/vca_tiera.py#docstring]. For Lyne the Python port keeps its ground-plane range with a width prior, a looming least-squares TTC, and significance thresholds of 2 sigma (caution) and 3 sigma (brake) [src: app_fps_protocol_v1.json#amendment_75.systems.LYNE]. For open-adas a warning is reported as level 2 because it has one audible level [src: E:/wt_app_test/scripts/ext75/oadas_tiera.py#docstring].
+
+### 3.2 Same frames, same calibration, no tuning
+
+Every system sees the same frames at its native rate (OP and FP at 20 Hz, the others at 10 Hz). Calibration comes from our files (A73 calibration per segment, the CARLA camera, the KITTI calibration, comma2k19 native). No system is tuned on test data. Training data and home advantages are disclosed: Lyne trained on Indian roads, VCA and SDI on COCO, OP and FP on comma2k19 [src: app_fps_protocol_v1.json#amendment_75.fairness].
+
+### 3.3 Datasets and metrics
+
+| Dataset | Used for | Metrics (registered) |
+|---|---|---|
+| A73 drive, 11 evaluation segments | Real driving with owner labels | False level >= 1 per hour and false audible per hour (exact Poisson 95 %), valid threats caught out of 87, imminent warnings, PPV (Wilson) |
+| CARLA, episodes of amendments 65 / 66b and 71 | Controlled collisions | Warning lead time, NHTSA pass per trial, range error by class |
+| KITTI Tracking, 21 sequences (LiDAR) | Range and TTC accuracy | Range AbsRel and delta < 10 %, TTC MAE, FCW precision and recall, false warnings per minute |
+| comma2k19, 188 segments (radar) | Radar-label check | Lead range error against radar, false onsets per hour by radar TTC, hard-brake recall out of 4 |
+| Runtime | Cost | ms per frame on the same PC GPU and model size; phone numbers only where measured |
+
+Source: [src: app_fps_protocol_v1.json#amendment_75.datasets_metrics]. The comma2k19 data are Chunk_1, 188 one-minute segments of California highway, 1164 x 874 at 20 fps; the camera model uses the EON intrinsics of openpilot v0.7.10 with pitch assumed zero, so lateral and corridor errors are approximate [src: app_fps_protocol_v1.json#amendment_39c.data] [src: app_fps_protocol_v1.json#amendment_39c.camera].
+
+### 3.4 Blind owner labels and the three label addenda
+
+New warning onsets of all systems are clustered at 1 s and labelled by the owner on a page that shows no system name, with the order shuffled with seed 75. The labels follow the IVBSS definition of amendment 37 and are used for amendment 75 only [src: app_fps_protocol_v1.json#amendment_75.datasets_metrics.A73] [src: E:/wt_app_test/scripts/ext75/label_blind.py#docstring]. Four addenda were registered, each before the numbers it affects.
+
+- Addendum 75a. The onset counter of the earlier code counts an onset only on a level change between two consecutive lead rows. A system that writes no row while it has no lead then misses an onset after a gap (open-adas, which writes rows only while warning, showed zero onsets). The fix fills a level-0 row at every frame without a row and is applied to all systems. OURS onsets can therefore differ from amendments 59 to 74; those earlier numbers are not changed [src: app_fps_protocol_v1.json#amendment_75.addendum_75a].
+- Addendum 75b. After 75a the new onsets of all systems merge into 984 clusters (715 without VCA tier A), far more than the 100 to 300 expected. The owner labels a prefix of k clusters of the shuffled list, which is a simple random sample. For each system, unlabelled onsets inside labelled clusters are counted with their labels; the rest get the system's sample shares (ratio estimate). Intervals combine a cluster bootstrap (2000, seed 75) with the segment bootstrap. At least k = 200 is needed before the A73 comparison is reported; below that only a pessimistic bound (unlabelled counted invalid) and an optimistic bound (unlabelled counted neutral) are reported [src: app_fps_protocol_v1.json#amendment_75.addendum_75b].
+- Addendum 75c. Lyne-ADAS also runs on the phone (Section 4.4) [src: app_fps_protocol_v1.json#amendment_75.addendum_75c].
+- Addendum 75d. The owner noticed many warnings on far, non-closing leads. Under the IVBSS rule these are "valid, no threat developed", which counts as neutral and enters neither false per hour nor PPV, so a system that warns often on far leads is not penalised. The label page therefore gets an optional "nuisance" flag. Two secondary metrics are added: nuisance per hour, and strict PPV (valid threat divided by all labelled onsets, including neutral). They are shown beside the primary metrics and cannot turn a primary verdict [src: app_fps_protocol_v1.json#amendment_75.addendum_75d].
+
+## 4. Results available now
+
+### 4.1 comma2k19, radar label
+
+An onset is a rising edge of the lead level (level >= 1, and level 2 separately). An onset is radar-true if the radar TTC (distance divided by closing speed) is at most 4.0 s within the window from 0.5 s before to 1.5 s after the onset. False per hour is the count of radar-false onsets divided by the exposure, with an exact Poisson 95 % interval. A hard-brake event is warned if an onset falls in the window from 3.0 s before to 0.5 s after it; there are four such events [src: E:/wt_app_test/scripts/ext75/c2k_score.py#docstring]. The exposure is 3.12 h for every system [src: E:/week_runs/a75/OURS_PC_c2k_score.json#exposure_h].
+
+This label is generated by radar, not by the owner, and it asks a narrower question than the A73 label. It asks whether a radar lead closing within 4 s existed. It does not ask whether the driver would have wanted the warning.
+
+Table 1. Level 1 (caution or above), comma2k19, radar label.
+
+| System | Tier | Onsets | Radar-false | False per hour (95 % CI) | PPV | Hard brakes warned | src |
+|---|---|---|---|---|---|---|---|
+| OP | B | 14 | 0 | 0.0 (0.0 to 1.18) | 1.0 | 2/4 | [src: E:/week_runs/a75/OP_c2k_score.json#level1] |
+| FP | B | 13 | 3 | 0.96 (0.2 to 2.81) | 0.769 | 2/4 | [src: E:/week_runs/a75/FP_c2k_score.json#level1] |
+| OURS_PC | B | 31 | 14 | 4.49 (2.45 to 7.53) | 0.548 | 2/4 | [src: E:/week_runs/a75/OURS_PC_c2k_score.json#level1] |
+| LYNE | B | 46 | 21 | 6.73 (4.17 to 10.29) | 0.543 | 2/4 | [src: E:/week_runs/a75/LYNE_c2k_score.json#level1] |
+| VCA | B | 49 | 16 | 5.13 (2.93 to 8.33) | 0.673 | 2/4 | [src: E:/week_runs/a75/VCA_c2k_score.json#level1] |
+| SDI | B | 99 | 60 | 19.23 (14.68 to 24.76) | 0.394 | 2/4 | [src: E:/week_runs/a75/SDI_c2k_score.json#level1] |
+| LYNE_A | A | 19 | 12 | 3.85 (1.99 to 6.72) | 0.368 | 2/4 | [src: E:/week_runs/a75/LYNE_A_c2k_score.json#level1] |
+| VCA_A | A | 376 | 361 | 115.71 (104.08 to 128.29) | 0.04 | 1/4 | [src: E:/week_runs/a75/VCA_A_c2k_score.json#level1] |
+| OADAS_A | A | 24 | 21 | 6.73 (4.17 to 10.29) | 0.125 | 0/4 | [src: E:/week_runs/a75/OADAS_A_c2k_score.json#level1] |
+
+Table 2. Level 2 (imminent), comma2k19, radar label.
+
+| System | Tier | Onsets | Radar-false | False per hour (95 % CI) | PPV | Hard brakes warned | src |
+|---|---|---|---|---|---|---|---|
+| OP | B | 1 | 0 | 0.0 (0.0 to 1.18) | 1.0 | 1/4 | [src: E:/week_runs/a75/OP_c2k_score.json#level2] |
+| FP | B | 2 | 1 | 0.32 (0.01 to 1.79) | 0.5 | 1/4 | [src: E:/week_runs/a75/FP_c2k_score.json#level2] |
+| OURS_PC | B | 9 | 6 | 1.92 (0.71 to 4.19) | 0.333 | 1/4 | [src: E:/week_runs/a75/OURS_PC_c2k_score.json#level2] |
+| LYNE | B | 11 | 8 | 2.56 (1.11 to 5.05) | 0.273 | 1/4 | [src: E:/week_runs/a75/LYNE_c2k_score.json#level2] |
+| VCA | B | 7 | 4 | 1.28 (0.35 to 3.28) | 0.429 | 1/4 | [src: E:/week_runs/a75/VCA_c2k_score.json#level2] |
+| SDI | B | 23 | 12 | 3.85 (1.99 to 6.72) | 0.478 | 2/4 | [src: E:/week_runs/a75/SDI_c2k_score.json#level2] |
+| LYNE_A | A | 2 | 1 | 0.32 (0.01 to 1.79) | 0.5 | 0/4 | [src: E:/week_runs/a75/LYNE_A_c2k_score.json#level2] |
+| VCA_A | A | 125 | 113 | 36.22 (29.85 to 43.55) | 0.096 | 0/4 | [src: E:/week_runs/a75/VCA_A_c2k_score.json#level2] |
+| OADAS_A | A | 24 | 21 | 6.73 (4.17 to 10.29) | 0.125 | 0/4 | [src: E:/week_runs/a75/OADAS_A_c2k_score.json#level2] |
+
+The numbers are also in `charts/data_c2k.csv`, and Figure 1 (`charts/fig_c2k_false_per_h.png`) plots false per hour with the intervals.
+
+How to read the two tables, without claims:
+
+- No system warned on more than two of the four hard-brake events at level 1. The sample is four events, so the hard-brake column cannot separate the systems.
+- Among the tier B systems, the intervals of OURS_PC, LYNE and VCA overlap at level 1. SDI is higher and its interval does not overlap with that of OURS_PC. OP shows the lowest value and its interval does not overlap with that of OURS_PC; the interval of FP does overlap with it. The OP and FP rows rest on 14 and 13 onsets, and these models were trained on this dataset (Section 7). This is descriptive. The registered paired bootstrap was not run here.
+- In tier A, VCA_A warns on a very large number of radar-false onsets, because its range formula uses an uncalibrated focal length and its median range error is large (Table 3). OADAS_A has the same count at level 1 and level 2 by construction, since it has one level.
+- Tier B moves VCA from the highest false rate to a value similar to OURS_PC (compare the VCA and VCA_A rows). Tier A and tier B for Lyne differ less. This says that most of the VCA_A false warnings come from its range and rule and not from its detector. It is a reading of two rows, not a tested attribution.
+
+### 4.2 Lead range against radar
+
+Table 3 shows, for the same runs, how far the lead range of each system is from the radar range. Lead rows are matched to the nearest radar sample within 0.1 s; only samples with radar status and distance between 10 and 60 m are used [src: E:/wt_app_test/scripts/ext75/c2k_score.py#docstring].
+
+Table 3. Lead range against radar, comma2k19.
+
+| System | Tier | Matched pairs | Median abs error (m) | Median relative error | Median signed error (m) | src |
+|---|---|---|---|---|---|---|
+| OP | B | 98173 | 1.97 | 0.059 | 1.81 | [src: E:/week_runs/a75/OP_c2k_score.json#lead_range_vs_radar] |
+| FP | B | 98518 | 2.36 | 0.068 | 2.11 | [src: E:/week_runs/a75/FP_c2k_score.json#lead_range_vs_radar] |
+| OURS_PC | B | 4524 | 1.25 | 0.085 | 0.87 | [src: E:/week_runs/a75/OURS_PC_c2k_score.json#lead_range_vs_radar] |
+| LYNE | B | 3924 | 1.22 | 0.086 | 0.82 | [src: E:/week_runs/a75/LYNE_c2k_score.json#lead_range_vs_radar] |
+| VCA | B | 4234 | 1.71 | 0.119 | 1.48 | [src: E:/week_runs/a75/VCA_c2k_score.json#lead_range_vs_radar] |
+| SDI | B | 4936 | 2.84 | 0.234 | 1.09 | [src: E:/week_runs/a75/SDI_c2k_score.json#lead_range_vs_radar] |
+| LYNE_A | A | 36688 | 3.77 | 0.106 | -1.44 | [src: E:/week_runs/a75/LYNE_A_c2k_score.json#lead_range_vs_radar] |
+| VCA_A | A | 13991 | 25.88 | 0.897 | -25.88 | [src: E:/week_runs/a75/VCA_A_c2k_score.json#lead_range_vs_radar] |
+| OADAS_A | A | 280 | 18.74 | 1.59 | 17.85 | [src: E:/week_runs/a75/OADAS_A_c2k_score.json#lead_range_vs_radar] |
+
+The pair counts differ by more than an order of magnitude between systems. OP and FP write one lead row per frame at 20 Hz [src: E:/wt_app_test/scripts/ext75/op_tierb.py#docstring], while the other systems run at 10 Hz and write a lead row only while they have a lead. So the medians are not computed on the same set of moments. The VCA_A error is almost the whole distance, with a negative sign (range too short), which matches the uncalibrated focal length in its distance formula. OADAS_A has 280 pairs; its row is not a stable estimate.
+
+### 4.3 KITTI tracking replay
+
+The KITTI replay uses the 21 training sequences with LiDAR range as reference [src: app_fps_protocol_v1.json#amendment_75.datasets_metrics.KITTI]. The scorer is the same for all systems (`kitti_replay_score_v1`, match IoU 0.5, 10 fps, warning at 2.7 s, bootstrap over sequences with 2000 resamples and seed 17) [src: E:/week_runs/a75/OURS_PC/kitti_score.json#dtt_config]. The scorer's registered bootstrap was not used to compare systems here.
+
+Table 4. KITTI replay, 21 sequences. "n" is the number of range matches. "n/a" means the scorer returned no value (no TTC pair was matched).
+
+| System | Tier | Range n | AbsRel | delta < 10 % | TTC MAE (s) | FCW precision | FCW recall | False warnings per min | src |
+|---|---|---|---|---|---|---|---|---|---|
+| OURS_PC | B | 24868 | 0.0949 | 0.671 | 1.57 | 0.625 | 0.763 | 2.63 | [src: E:/week_runs/a75/OURS_PC/kitti_score.json#variants.metrics] |
+| LYNE | B | 13377 | 0.1019 | 0.626 | 2.20 | 0.549 | 0.623 | 2.85 | [src: E:/week_runs/a75/LYNE/kitti_score.json#variants.metrics] |
+| VCA | B | 17375 | 0.0981 | 0.638 | 1.92 | 0.774 | 0.742 | 1.20 | [src: E:/week_runs/a75/VCA/kitti_score.json#variants.metrics] |
+| SDI | B | 20914 | 0.145 | 0.51 | 2.66 | 0.561 | 0.602 | 4.06 | [src: E:/week_runs/a75/SDI/kitti_score.json#variants.metrics] |
+| LYNE_A | A | 782 | 0.1811 | 0.286 | n/a | 0.109 | 0.12 | 0.90 | [src: E:/week_runs/a75/LYNE_A/kitti_score.json#variants.metrics] |
+| VCA_A | A | 2213 | 0.8671 | 0.0 | n/a | 0.039 | 0.689 | 5.41 | [src: E:/week_runs/a75/VCA_A/kitti_score.json#variants.metrics] |
+| OADAS_A | A | 142 | 0.0404 | 0.993 | n/a | 0.014 | 1.0 | 0.15 | [src: E:/week_runs/a75/OADAS_A/kitti_score.json#variants.metrics] |
+
+Notes on Table 4. The tier B rows use the same range and TTC code (`pc_prior`, `pc_ekf_h`), so differences between them come from the detector and the box quality. The tier A rows use each system's own range ("native"), and the number of range matches is far smaller. The OADAS_A AbsRel of 0.0404 rests on 142 matches and cannot be compared with the other rows; its precision of 0.014 shows that nearly all of its warnings are false. The number of FCW ground-truth positives also differs between systems because it counts only ground truth that the system's boxes matched [src: E:/week_runs/a75/LYNE_A/kitti_score.json#variants.metrics.fcw.gt_pos].
+
+### 4.4 Phone runtime: Lyne-ADAS on the Galaxy A73 beside OURS
+
+Addendum 75c ports the Lyne-ADAS L1 pipeline to the phone. It copies the Kotlin sources of fusion, inference, configuration, performance, calibration and logging byte for byte into a separate module, and replaces only the camera by a video frame source that decodes the A73 clip in real time. Lyne's own tier selector, detector provider, backend order, scheduler, thermal policy and fusion engine run unchanged. The user interface, CameraX, GPS, IMU and audio are not used [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.system] [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.harness]. Disclosed deviations: LiteRT 1.4.2 instead of 1.0.1; geometry fixed to the calibrated A73 values with height auto-calibration off; speed taken from the ego CSV; blocked-lens suppression off [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.deviations_disclosed]. The run used the six segments of amendment 74, one run each, battery only, with a fan, as in amendment 74 [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.runs].
+
+Table 5. Phone runtime on the Galaxy A73. OURS and NAIVE are amendment 74 (six runs each); LYNE_PHONE is amendment 75c (six runs).
+
+| System | FPS (mean) | FPS (lowest run) | Frame time p95 (ms) | Dropped share | Thermal minutes at status >= 2 (total) | Battery (% per hour) | src |
+|---|---|---|---|---|---|---|---|
+| OURS | 13.50 | 13.30 | 82.2 (total frame time, median of runs) | not recorded | 0.0 | 24.9 (mean) | [src: E:/week_runs/a74/runtime_74.json#OURS] |
+| NAIVE | 13.51 | 13.28 | 81.7 (total frame time, median of runs) | not recorded | 0.0 | 25.4 (mean) | [src: E:/week_runs/a74/runtime_74.json#NAIVE] |
+| LYNE_PHONE | 14.84 (mean of six runs; the source gives a median of 14.87) | 14.68 | 55.0 (Lyne's own frame latency, median of runs) | 0.5 (median) | 4.0 | 27.0 (median) | [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run] [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#median_over_runs] |
+
+The values are in `charts/data_phone_runtime.csv`, and Figure 2 (`charts/fig_phone_runtime.png`) plots them. The LYNE_PHONE mean is the sum of the six per-run FPS values (14.9, 14.92, 14.88, 14.84, 14.68, 14.85) divided by six [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run.fps].
+
+How to read Table 5. The frame times are not like for like. For OURS and NAIVE the value is the 95th percentile of the app's total frame time; for LYNE_PHONE it is Lyne's own fusion-frame latency. The two pipelines also do different work per frame. Lyne's phone path uses an int8 detector at an input size of 256 on NNAPI, with a median object stage of about 50 ms and a lane (drivable area) stage of about 137 ms [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run.object_ms_ema_median] [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run.lane_ms_ema_median] [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run.backend] [src: E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run.input]; OURS runs the D-d detector at 544 x 960 on the GPU and the lane student on the HTP [src: app_fps_protocol_v1.json#amendment_74.arms.OURS]. Half of the frames offered to Lyne were dropped, because the scheduler was busy. So a higher FPS here does not mean a better pipeline. It shows that both can sustain roughly 13 to 15 processed frames per second on this phone, under a fan, with no thermal throttling in OURS and 4.0 thermal minutes in total for Lyne over six runs. No accuracy claim follows from this table. The accuracy comparison of the two on the same segments is the A73 owner-label table in Section 5.1.
+
+## 5. Results pending
+
+### 5.1 A73 owner-label comparison (addenda 75b and 75d)
+
+These cells are filled when the blind labelling reaches k >= 200 clusters and `score_all.py` has run [src: app_fps_protocol_v1.json#amendment_75.addendum_75b.minimum]. Below k = 200, only the pessimistic and optimistic columns are reported. Producing script: `E:/wt_app_test/scripts/ext75/score_all.py`, which uses `compare_score.per_segment` and the paired segment bootstrap [src: E:/wt_app_test/scripts/ext75/score_all.py#docstring]. Expected file: `E:/week_runs/a75/score.json`. The partial file `E:/week_runs/a75/score_half1.json` exists but it is not a final result and is not used here.
+
+Table 6. False level >= 1 per hour on the A73 evaluation segments (owner labels). Pessimistic = unlabelled onsets counted invalid. Optimistic = unlabelled onsets counted neutral. Estimate = ratio estimate of addendum 75b.
+
+| System | Pessimistic | Optimistic | Estimate | Nuisance per hour (75d) | Strict PPV (75d) |
+|---|---|---|---|---|---|
+| OURS | {{A73_OURS_FALSE_PER_H_PESS}} | {{A73_OURS_FALSE_PER_H_OPT}} | {{A73_OURS_FALSE_PER_H_EST}} | {{A73_OURS_NUISANCE_PER_H}} | {{A73_OURS_PPV_STRICT}} |
+| OP | {{A73_OP_FALSE_PER_H_PESS}} | {{A73_OP_FALSE_PER_H_OPT}} | {{A73_OP_FALSE_PER_H_EST}} | {{A73_OP_NUISANCE_PER_H}} | {{A73_OP_PPV_STRICT}} |
+| FP | {{A73_FP_FALSE_PER_H_PESS}} | {{A73_FP_FALSE_PER_H_OPT}} | {{A73_FP_FALSE_PER_H_EST}} | {{A73_FP_NUISANCE_PER_H}} | {{A73_FP_PPV_STRICT}} |
+| LYNE (tier B) | {{A73_LYNE_FALSE_PER_H_PESS}} | {{A73_LYNE_FALSE_PER_H_OPT}} | {{A73_LYNE_FALSE_PER_H_EST}} | {{A73_LYNE_NUISANCE_PER_H}} | {{A73_LYNE_PPV_STRICT}} |
+| VCA (tier B) | {{A73_VCA_FALSE_PER_H_PESS}} | {{A73_VCA_FALSE_PER_H_OPT}} | {{A73_VCA_FALSE_PER_H_EST}} | {{A73_VCA_NUISANCE_PER_H}} | {{A73_VCA_PPV_STRICT}} |
+| SDI (tier B) | {{A73_SDI_FALSE_PER_H_PESS}} | {{A73_SDI_FALSE_PER_H_OPT}} | {{A73_SDI_FALSE_PER_H_EST}} | {{A73_SDI_NUISANCE_PER_H}} | {{A73_SDI_PPV_STRICT}} |
+| LYNE_A (tier A) | {{A73_LYNE_A_FALSE_PER_H_PESS}} | {{A73_LYNE_A_FALSE_PER_H_OPT}} | {{A73_LYNE_A_FALSE_PER_H_EST}} | {{A73_LYNE_A_NUISANCE_PER_H}} | {{A73_LYNE_A_PPV_STRICT}} |
+| VCA_A (tier A) | {{A73_VCA_A_FALSE_PER_H_PESS}} | {{A73_VCA_A_FALSE_PER_H_OPT}} | {{A73_VCA_A_FALSE_PER_H_EST}} | {{A73_VCA_A_NUISANCE_PER_H}} | {{A73_VCA_A_PPV_STRICT}} |
+| OADAS_A (tier A) | {{A73_OADAS_A_FALSE_PER_H_PESS}} | {{A73_OADAS_A_FALSE_PER_H_OPT}} | {{A73_OADAS_A_FALSE_PER_H_EST}} | {{A73_OADAS_A_NUISANCE_PER_H}} | {{A73_OADAS_A_PPV_STRICT}} |
+| LYNE_PHONE (phone) | {{A73_LYNE_PHONE_FALSE_PER_H_PESS}} | {{A73_LYNE_PHONE_FALSE_PER_H_OPT}} | {{A73_LYNE_PHONE_FALSE_PER_H_EST}} | {{A73_LYNE_PHONE_NUISANCE_PER_H}} | {{A73_LYNE_PHONE_PPV_STRICT}} |
+
+Source: {{MISSING: final `E:/week_runs/a75/score.json`; looked: E:/week_runs/a75, score_half1.json is a partial file}}.
+
+The claims rule needs the interval to exclude 0 under both the pessimistic and the optimistic counting, as in amendment 74 [src: app_fps_protocol_v1.json#amendment_74.claims_rule]. For the phone, LYNE_PHONE is compared with OURS on the same device and the same segments [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.claims].
+
+### 5.2 CARLA
+
+Tier A and tier B runs on the CARLA warnable episodes exist as per-system outputs (`scores/imm.json` under each system's `carla` folder in `E:/week_runs/a75`), but the consolidated table (warning lead time, NHTSA pass per trial, range error by class) is produced by `score_all.py` and is not yet available. No CARLA number is shown. Placeholders: `{{CARLA_<SYSTEM>_LEAD_TIME_MEDIAN}}` and `{{CARLA_<SYSTEM>_NHTSA_PASS}}` for the systems in Table 6 that have a CARLA run. Expected file: `E:/week_runs/a75/score.json`.
+
+### 5.3 On-device model latency of desktop-only projects
+
+VCA, SDI and open-adas are desktop Python pipelines with no Android build. Only the latency of their models can be measured on the phone, with the benchmark activity on ONNX Runtime CPU, and it is reported as model latency, not as a pipeline run [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.other_projects_on_phone]. Each model ran in two passes. The raw per-pass files exist in `E:/week_runs/a75/phone_bench/bench_raw/` (for example `vca_yolov10n_p1.json`), but the summary table is produced by the benchmark scripts and is not run for this draft.
+
+Table 7. Model latency on the Galaxy A73, ONNX Runtime CPU, two passes.
+
+| Model | Pass 1 p50 (ms) | Pass 1 p95 (ms) | Pass 2 p50 (ms) | Pass 2 p95 (ms) |
+|---|---|---|---|---|
+| VCA YOLOv10n (COCO) | {{BENCH_VCA_YOLOV10N_ORT_CPU_MS_P50_P1}} | {{BENCH_VCA_YOLOV10N_ORT_CPU_MS_P95_P1}} | {{BENCH_VCA_YOLOV10N_ORT_CPU_MS_P50_P2}} | {{BENCH_VCA_YOLOV10N_ORT_CPU_MS_P95_P2}} |
+| SDI YOLOX-nano | {{BENCH_SDI_YOLOX_NANO_ORT_CPU_MS_P50_P1}} | {{BENCH_SDI_YOLOX_NANO_ORT_CPU_MS_P95_P1}} | {{BENCH_SDI_YOLOX_NANO_ORT_CPU_MS_P50_P2}} | {{BENCH_SDI_YOLOX_NANO_ORT_CPU_MS_P95_P2}} |
+| SDI UFLD CULane | {{BENCH_SDI_UFLD_CULANE_ORT_CPU_MS_P50_P1}} | {{BENCH_SDI_UFLD_CULANE_ORT_CPU_MS_P95_P1}} | {{BENCH_SDI_UFLD_CULANE_ORT_CPU_MS_P50_P2}} | {{BENCH_SDI_UFLD_CULANE_ORT_CPU_MS_P95_P2}} |
+| SDI LapDepth (LDRN) | {{BENCH_SDI_LDRN_DEPTH_ORT_CPU_MS_P50_P1}} | {{BENCH_SDI_LDRN_DEPTH_ORT_CPU_MS_P95_P1}} | {{BENCH_SDI_LDRN_DEPTH_ORT_CPU_MS_P50_P2}} | {{BENCH_SDI_LDRN_DEPTH_ORT_CPU_MS_P95_P2}} |
+
+Source: {{MISSING: summary of E:/week_runs/a75/phone_bench/bench_raw/*.json; looked: that folder (raw files only)}}. The same models were also timed on the PC GPU with the same frames: placeholders `{{BENCH_<MODEL>_PC_GPU_MS_P50}}` and `{{BENCH_<MODEL>_PC_GPU_MS_P95}}`, expected file `E:/week_runs/a75/runtime.json` from `E:/wt_app_test/scripts/ext75/bench_runtime.py` [src: E:/wt_app_test/scripts/ext75/bench_runtime.py#docstring]. Open-adas has no model of its own here (its weights are unavailable), so it has no row.
+
+## 6. Side-by-side clips
+
+For qualitative reading, 80 short clips were rendered from the logs of the systems themselves. Each panel shows the same video frame, with the boxes and the warning level that system wrote during its run. No system was run again to make the clips. There are four groups: OURS on the PC beside OURS on the phone; tier B systems under the same rule; tier A systems with their native rules, plus openpilot and flowpilot as text panels, since they log distance and speed and not boxes; and OURS, NAIVE and Lyne on the phone, side by side [src: C:/a75_sbs/README.md#Nhóm (tiền tố file)] [src: C:/a75_sbs/index.csv].
+
+The windows are chosen by a fixed rule before looking at labels: the 16-second windows with the most systems warning at once (three windows per segment for the two phone-related groups, two for the other two groups), plus one quiet window with no warning as a control [src: C:/a75_sbs/README.md#Cách chọn cửa sổ]. The clips cover six segments of amendment 74. The README says the clips are not to be used to decide which system is better; the decision comes from the labelled metric tables [src: C:/a75_sbs/README.md#Lưu ý]. In this section the clips are used only to show what kinds of warning the systems produce: a lead box turning orange or red, with the distance and TTC in the panel header. They do not show the owner's labels. FPS runs on the phone were not screen-recorded, so that recording would not bias the timing [src: C:/a75_sbs/README.md#Lưu ý].
+
+## 7. Limits
+
+- One drive day. All A73 results come from one day of driving (2026-10-04), and all segments are from one phone and one camera mount.
+- One labeller. The owner labelled all onsets; there is no second labeller for amendment 75, and the earlier A73 labels are single-annotator too [src: app_fps_protocol_v1.json#amendment_74.limits]. The blind page removes system names but not the labeller's own habits.
+- Labels were taken on a random prefix of clusters (addendum 75b), so the estimate column carries a sampling error and depends on k.
+- Radar label and small sample. On comma2k19 the label is radar TTC at most 4 s, which is a narrower question than the owner label. The OP and FP rows rest on 14 and 13 level 1 onsets and one or two level 2 onsets, so their false per hour has a wide interval. Only four hard-brake events exist.
+- Home advantage. OP and FP were trained on comma2k19 and run on it; Lyne trained on Indian roads; VCA and SDI on COCO [src: app_fps_protocol_v1.json#amendment_75.fairness]. In the comma2k19 recordings openpilot was engaged, and whether its own forward collision warning is suppressed in that state was not verified [src: app_fps_protocol_v1.json#amendment_39d.openpilot_reference].
+- Ports. The tier A rules of VCA and Lyne and the open-adas rule are re-implementations from source reading; the open-adas run uses our detector. A port can differ from the original in ways that were not checked. For Lyne only, a port-fidelity check against the phone run is reported without a gate (addendum 75c, parity_not_gate) [src: app_fps_protocol_v1.json#amendment_75.addendum_75c.parity_not_gate].
+- Desktop-only projects. VCA, SDI and open-adas were not run as phone pipelines; only the model latency is measured, so no claim about their phone behaviour is made.
+- Age of the Lyne-ADAS commit. The commit used was made one day before the comparison [src: F:/ext75/COMMITS.txt#L2].
+- Tier A on comma2k19 and KITTI uses a camera model that the original projects were not built for; the VCA_A and OADAS_A rows mostly show that their range formulas do not fit the calibration, not that their ideas are wrong.
+- Reference. The ekf_h TTC of OURS and the NAIVE baseline (raw box-scale TTC) follow the box-scale idea of Dagan et al. [Dagan2004] [src: E:/wt_app_test/docs/reports/app/research_framing_v1.md#L90]. {{MISSING: IEEE reference entries for comma2k19, openpilot and the IVBSS definition; looked: E:/wt_app_test/Phân chia/Integration_Triet_Khang/REFERENCES.md, research_framing_v1.md}}.
+
+## 8. What can be written now
+
+Written now: how the comparison is built (two tiers, same frames and calibration, blind labels, registered claims rule), the comma2k19 radar-label and range tables (Tables 1 to 3), the KITTI table (Table 4), and the phone runtime of Lyne-ADAS beside OURS and NAIVE (Table 5). Not yet written: any statement that OURS is better or worse than a given project on real driving (Table 6), on CARLA (Section 5.2), or any on-device model latency (Table 7). Those wait for the label prefix (k >= 200), `score_all.py` and the phone benchmark summary.
+
+{{SE_SECTION: none for this chapter}}
