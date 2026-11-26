@@ -85,7 +85,7 @@ def cut_clip(seg: str, t: float, box, dst: Path) -> None:
                     "-crf", "28", str(dst)], check=True)
 
 
-COLS = ["onset_id", "clip", "label", "threat_developed", "note", "nuisance"]     # nuisance: addendum 75d
+COLS = ["onset_id", "clip", "label", "threat_developed", "note", "nuisance", "error_group", "error_reason"]     # nuisance: 75d; error_*: invalid group (was dropped on export before 2026-11-26)
 
 
 def page(data: list[dict], rows: list[dict]) -> str:
