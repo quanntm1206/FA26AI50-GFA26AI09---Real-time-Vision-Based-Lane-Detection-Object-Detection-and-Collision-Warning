@@ -3083,6 +3083,17 @@
     "scripts/ext75/a76_run.sh": "c0a0d12ee7056797b4f82a5b9b4b4875045f1987a06f820d03ae739b619d7977"
    },
    "outputs": "/mnt/e/week_runs/a76/{C1,V1,V2}/ (lead, replay, filled), logs V1.log V2.log score_a76.log run_76.exit"
+  },
+  "addendum_76a": {
+   "registered": "2026-11-26, after the owner labelled batch b4 and before any score with it",
+   "batch": "b4 = the 26 unlabelled V1 / V2 clusters not on an earlier page (label_supplement.py --prefix w76 --key label_a76_b4, page C:/a76_label_b4, blind: no system / segment / time shown); earlier maps passed as copies (/mnt/e/week_runs/a76/maps) so no amendment 75 map changed. Owner export: 26 / 26 labelled",
+   "not_labelled": "z75_0008 (V1, 20261004_105903 t 385.9) and z75_0023 (V2, 20261004_132657 t 16.9) lie on the batch-3 page, which has no labels; they stay unlabelled (pessimistic invalid, optimistic neutral)",
+   "rule": "a76_score.py --extra-batch <b4 export>=<b4 map>: the batch is read with score_all.new_labels unchanged and added to the label files; its clusters carry only V1 / V2, so the 75b shares of OURS / OURS_PC (used for every estimate) do not change (the script stops otherwise). Metrics, estimator, pairs and reading rule of amendment 76 unchanged",
+   "files_sha256": {
+    "docs/reports/final_RP_data/a76_labels/labels_export_b4.csv": "ad6d1ffed2f31ac0b33d304465579ea8d36dd2a25b164ae4d4a49f8db6872184",
+    "docs/reports/final_RP_data/a76_labels/label_map_private_b4.csv": "996fa30eda617f2f5de6f4e0fec134103859ddf3d78366ba0d263ec98c18e513",
+    "scripts/ext75/a76_score.py": "26efc24de826592873d7623044ef96572c1be8199edaa3366467b8e850179a59"
+   }
   }
  },
  "prototype_v2_alerts": {
