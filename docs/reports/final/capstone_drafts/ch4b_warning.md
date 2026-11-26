@@ -4,7 +4,7 @@ The phone warns falsely mainly because vehicles that are not in the ego path fal
 
 ### 4.3.1 The question, the record and how to read it
 
-RQ3 asks which context signals reduce false warnings without losing real threats. The evidence is the registered protocol file, which holds amendments 1 to 75 (it has no parent key for amendment 39 and no key for amendment 40). Each amendment states its candidate, data, metric, gate and decision rule before its first number exists [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.registered]. Section 3.4 owns the method; only what is needed to read the tables follows.
+RQ3 asks which context signals reduce false warnings without losing real threats. The evidence is the registered protocol file, which holds amendments 1 to 76 (it has no key for amendment 40, and amendment 39 appears only as addenda). Each amendment states its candidate, data, metric, gate and decision rule before its first number exists [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.registered]. Section 3.4 owns the method; only what is needed to read the tables follows.
 
 An *onset* is the moment a lead's warning level rises from 0 to at least 1: level 1 is visual (TTC of at most 2.7 s), level 2 is audible (TTC of at most 1.5 s). On the A73 drives the owner labelled each onset on video with the IVBSS field-test definition [IVBSS-FOT]: *valid* when a vehicle is in the actual or intended forward path, *invalid* otherwise, plus a flag for whether a threat developed. There are 4 development segments (1.33 h) and 11 test segments (2.98 h, 87 valid-threat onsets). Candidates are selected by LOSO: a grid point is chosen on 10 test segments and scored on the held-out one, with score = invalid onsets removed − 10 × valid threats lost, required to be above 0, and no held-out segment may lose two or more valid threats. The factor 10 says that a lost real warning is ten times worse than a removed false one. A candidate that passes offline goes to an ABBA run on the phone. Differences use a paired bootstrap over segments, rates use exact Poisson intervals, and a difference is claimed only when its interval excludes 0 under both countings of unlabelled onsets (pessimistic: invalid; optimistic: neutral).
 
@@ -30,7 +30,7 @@ A single feature cannot replace the lane. Ignoring leads beyond 30 m removes 32 
 
 ### 4.3.3 Candidate fixes and their fate
 
-Of 43 registered candidates, only S12 lowered false onsets with 0 valid threats lost on the test segments. Every rule that relied on camera quantities alone, without the map, failed its offline gate. Table 4.3.1 lists all of them in registered order within five families: KITTI rules, A73 suppressors, onset gates and signals, lane and calibration, and earlier warning with new signals.
+Of 43 registered candidates, only S12 lowered false onsets with 0 valid threats lost on the test segments. Every rule that relied on camera quantities alone, without the map, failed its offline gate on the A73 data (one KITTI rule, S6, passed on its point estimate and was not used). Table 4.3.1 lists all of them in registered order within five families: KITTI rules, A73 suppressors, onset gates and signals, lane and calibration, and earlier warning with new signals.
 
 **Table 4.3.1.** Which candidate fixes passed their registered gate?
 
