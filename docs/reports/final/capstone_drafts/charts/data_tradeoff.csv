@@ -1,0 +1,12 @@
+panel,candidate,invalid_removed,valid_lost,source
+test,S12 map gate,6,0,"docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final (removed = score + 10 x lost; H1 pessimistic, amendment 68)"
+test,S14 standstill,8,5,"docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final (removed = score + 10 x lost; H1 pessimistic, amendment 68)"
+test,S13 range persistence,43,23,"docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final (removed = score + 10 x lost; H1 pessimistic, amendment 68)"
+test,S13 + S14 + S12,47,28,"docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final (removed = score + 10 x lost; H1 pessimistic, amendment 68)"
+test,calibrated corridor H1,-2,5,"docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final (removed = score + 10 x lost; H1 pessimistic, amendment 68)"
+dev,lead beyond 30 m ignored,32,1,"docs/reports/app/app_fps_protocol_v1.json#amendment_45.candidate_rules_vs_labels / amendments 46, 48, 50 (CLRNet corridor counts derived from 39 % of 62 excluded and 53 % of 36 kept)"
+dev,lateral offset > 1.5 m,55,21,"docs/reports/app/app_fps_protocol_v1.json#amendment_45.candidate_rules_vs_labels / amendments 46, 48, 50 (CLRNet corridor counts derived from 39 % of 62 excluded and 53 % of 36 kept)"
+dev,"autonomous search, best",19,1,"docs/reports/app/app_fps_protocol_v1.json#amendment_45.candidate_rules_vs_labels / amendments 46, 48, 50 (CLRNet corridor counts derived from 39 % of 62 excluded and 53 % of 36 kept)"
+dev,teacher CLRNet corridor,24,17,"docs/reports/app/app_fps_protocol_v1.json#amendment_45.candidate_rules_vs_labels / amendments 46, 48, 50 (CLRNet corridor counts derived from 39 % of 62 excluded and 53 % of 36 kept)"
+dev,ByteTrack association bt,6,5,"docs/reports/app/app_fps_protocol_v1.json#amendment_45.candidate_rules_vs_labels / amendments 46, 48, 50 (CLRNet corridor counts derived from 39 % of 62 excluded and 53 % of 36 kept)"
+dev,ByteTrack association bt_k,8,10,"docs/reports/app/app_fps_protocol_v1.json#amendment_45.candidate_rules_vs_labels / amendments 46, 48, 50 (CLRNet corridor counts derived from 39 % of 62 excluded and 53 % of 36 kept)"

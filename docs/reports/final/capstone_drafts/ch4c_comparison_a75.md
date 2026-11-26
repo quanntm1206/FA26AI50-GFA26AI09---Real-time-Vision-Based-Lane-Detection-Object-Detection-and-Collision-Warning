@@ -34,7 +34,7 @@ Table 4.5.1. How often does each system warn without a radar threat on comma2k19
 
 Source: [src: docs/reports/final_RP_data/a75_scores/OURS_PC_c2k_score.json#level1] and the other `*_c2k_score.json` files of the same folder (keys `level1`, `level2`).
 
-> **[Figure placeholder] Figure 4.5.1. False onsets per hour on comma2k19: which systems warn without a radar threat, with 95 % intervals?** Draw per `charts/FIGURE_SPECS.md` (fig_c2k). <!--fig:fig_c2k-->
+![Figure 4.5.1. False onsets per hour on comma2k19: which systems warn without a radar threat, with 95 % intervals?](charts/fig_c2k.png)
 
 Source: `charts/data_c2k.csv`.
 
@@ -72,7 +72,7 @@ Source: [src: docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#syste
 - VCA_A has a low false rate (9.5 per hour, pessimistic) but a nuisance rate of 86.8 per hour and a strict PPV of 0.19: it warns often on far leads that do not close.
 - On the phone, LYNE_PHONE has 21.4 false warnings per hour, 30 valid threats caught and a nuisance rate of 15.3 per hour; PHONE_OURS has 28.9 and 69, PHONE_NAIVE 14.7 and 63.
 
-> **[Figure placeholder] Figure 4.5.2. False warnings per hour against valid threats caught: where does each system sit on the trade-off?** Draw per `charts/FIGURE_SPECS.md` (fig_a75_scatter). <!--fig:fig_a75_scatter-->
+![Figure 4.5.2. False warnings per hour against valid threats caught: where does each system sit on the trade-off?](charts/fig_a75_scatter.png)
 
 Source: Table 4.5.2.
 
@@ -114,7 +114,7 @@ Table 4.5.4. Which factor changes false warnings and valid threats in the ablati
 
 Source: [src: docs/reports/final_RP_data/a76_scores/score_a76b.json#paired].
 
-> **[Figure placeholder] Figure 4.5.3. Ablation: does the lead rule or the perception path change false warnings and valid threats?** Draw per `charts/FIGURE_SPECS.md` (fig_a76_2x2). <!--fig:fig_a76_2x2-->
+![Figure 4.5.3. Ablation: does the lead rule or the perception path change false warnings and valid threats?](charts/fig_a76_2x2.png)
 
 Source: Table 4.5.4.
 

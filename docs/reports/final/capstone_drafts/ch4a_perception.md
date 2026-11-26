@@ -184,7 +184,7 @@ Source: [src: docs/reports/app/kitti_replay_v1.json#variants; docs/reports/app/r
 
 Cells of the two replay columns read AbsRel; TTC MAE in s; FCW precision/recall; false warnings per minute. KITTI PC replay: D1 + ByteTrack on the 21 Tracking training sequences; D5 uses ekf_h and L1 uses T3 under the pipeline's own warning level (amendment 14), EKF-h and T3 use the app rule, on40 without hysteresis (amendment 15). Phone replay: the 16 phone KITTI clips of the app test, original TTC for the distance rows, original range for the TTC rows; the D5 row is the amendment 14 run with D-d. KITTI Object validation: 19,723 objects, D1 boxes, nearest-face truth, AbsRel. nuScenes: 23 validation scenes, D1 boxes, nearest-face truth (AbsRel) or D1 + ByteTrack tracks with truth from the 3D annotations (MiD), after tuning on KITTI only; the D5 value is on tracked boxes. Rows B2 and V2 have no value in the sources read.
 
-> **[Figure placeholder] Figure 4.2.1. Distance and TTC ladder: AbsRel and TTC error of each rung on the phone replay, KITTI Object validation and nuScenes, with 95 % intervals where the source has them.** Draw per `charts/FIGURE_SPECS.md` (fig_ladder). <!--fig:fig_ladder-->
+![Figure 4.2.1. Distance and TTC ladder: AbsRel and TTC error of each rung on the phone replay, KITTI Object validation and nuScenes, with 95 % intervals where the source has them.](charts/fig_ladder.png)
 
 Source: [src: docs/reports/final/capstone_drafts/charts/data_ladder.csv]
 

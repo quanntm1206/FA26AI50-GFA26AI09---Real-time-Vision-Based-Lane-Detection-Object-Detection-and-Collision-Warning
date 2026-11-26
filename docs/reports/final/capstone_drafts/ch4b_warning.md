@@ -22,7 +22,7 @@ On the four development segments the owner labelled 107 onsets, of which 62 were
 
 The owner grouped the 62 invalid onsets (Figure 4.3.1): 66 % were oncoming vehicles or vehicles beyond a median strip, 27 % vehicles in a side lane or on the road edge, 6 % cut-ins or the ego changing lane. In 94 % the vehicle belonged to another lane but lay inside the ego-lane polygon of the student lane model, on undivided city roads [src: docs/reports/app/app_fps_protocol_v1.json#amendment_45.reading]. In 46 of the 62 (74 %) a painted line separates the lead from the ego path [src: docs/reports/app/app_fps_protocol_v1.json#amendment_56.step0_result.invalid_62]. The image therefore holds the information needed to exclude them; the lane model does not use it.
 
-> **[Figure placeholder] Figure 4.3.1. Where do invalid onsets come from? Owner grouping of the 62 invalid onsets on the four A73 development segments.** Draw per `charts/FIGURE_SPECS.md` (fig_rootcause). <!--fig:fig_rootcause-->
+![Figure 4.3.1. Where do invalid onsets come from? Owner grouping of the 62 invalid onsets on the four A73 development segments.](charts/fig_rootcause.png)
 
 Source: owner error analysis [src: docs/reports/app/fcw_false_warning_v37.md#L24].
 
@@ -84,7 +84,7 @@ Source: protocol keys per row in Appendix C [src: docs/reports/app/app_fps_proto
 
 Figure 4.3.2 puts the candidates on one plane. Apart from S12, none lies on the positive side of the score = 0 line: the gates with the largest removal (range persistence, miss distance) lose 23 to 32 of 87 valid threats.
 
-> **[Figure placeholder] Figure 4.3.2. Does any candidate remove invalid onsets without losing valid threats? Invalid onsets removed against valid threats lost on the 11 A73 test segments; the line is score = 0.** Draw per `charts/FIGURE_SPECS.md` (fig_tradeoff). <!--fig:fig_tradeoff-->
+![Figure 4.3.2. Does any candidate remove invalid onsets without losing valid threats? Invalid onsets removed against valid threats lost on the 11 A73 test segments; the line is score = 0.](charts/fig_tradeoff.png)
 
 Source: LOSO results of the candidates scored on the test segments [src: docs/reports/app/app_fps_protocol_v1.json#amendment_68.result_offline.pessimistic_level1].
 
@@ -172,7 +172,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pool
 
 An oracle ladder then splits the audible shortfall on the 31 warnable valid collisions into threshold design (d_rule), perception, meaning detection, lead selection and range (d_perc), and TTC estimation with hysteresis (d_est). The registered hypothesis was that the threshold design is the largest component, supported only if the bootstrap interval of its difference to each other component excludes 0. It is supported: the difference to perception has median 0.8 s [0.4, 1.4] and to estimation 1.4 s [1.2, 1.4] [src: docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.H72]. Threshold design is the largest loss, perception the second, and estimation adds about 0.3 s for cars. For two-wheelers the app's lead is never within 30 % of the true gap at the audible moment, because monocular range of a narrow two-wheeler is biased far: +73 % below 10 m, +39 % at 10 to 20 m and +30 % at 20 to 40 m, against +35 %, +12 % and −2 % for cars [src: docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.range_error_median_signed_rel].
 
-> **[Figure placeholder] Figure 4.4.1. How much warning time does each stage lose? Median audible lead of the oracle, the oracle with perception and the app, against the NHTSA lines.** Draw per `charts/FIGURE_SPECS.md` (fig_ncap). <!--fig:fig_ncap-->
+![Figure 4.4.1. How much warning time does each stage lose? Median audible lead of the oracle, the oracle with perception and the app, against the NHTSA lines.](charts/fig_ncap.png)
 
 Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pooled_median_lead_s].
 
@@ -203,7 +203,7 @@ Source: [src: offrepo:cv21d_summary.json#gate].
 
 The frozen rule gives 1.41 false warnings per 10 minutes (12 onsets in 85.3 min, pooled over Town13 because the other town captures failed), above the limit of 1.0; 11 of the 12 were in the following scenario. A single added gate on the lead range of 30 m takes the rate to 0.938, and only then does the summary read PASS. The 30 m was chosen as the smallest change that brings the rate below 1.0, after the 1.41 was known and on the same 20 episodes. It is therefore a post-hoc amendment candidate and not a pre-registered result; the protocol file was not edited. A split of the episodes into 10 and 10 shows how little the number bears: 1.641 per 10 minutes on the half used for choosing and 0.234 on the other half (1 onset), which is not independent because the split came after the choice [src: offrepo:p1_fa_holdout_E4R30.json#holdout_E4_R30]. The closed-loop gate therefore reads: avoidance met under the frozen rule, false warnings met only under a rule chosen after the first look, in one map. It does not show that A73 false warnings are solved; the app carries a range gate of the same kind (the on40 gate), whose cost in warning time is in Section 4.4.1.
 
-> **[Figure placeholder] Figure 4.4.2. Does the closed loop avoid collisions, and at what false-warning rate? Avoidance rate with lower bound and false warnings per 10 minutes against the limit of 1.0, by variant.** Draw per `charts/FIGURE_SPECS.md` (fig_carla). <!--fig:fig_carla-->
+![Figure 4.4.2. Does the closed loop avoid collisions, and at what false-warning rate? Avoidance rate with lower bound and false warnings per 10 minutes against the limit of 1.0, by variant.](charts/fig_carla.png)
 
 Source: [src: docs/reports/final/capstone_drafts/charts/data_carla.csv#L1-L9].
 
