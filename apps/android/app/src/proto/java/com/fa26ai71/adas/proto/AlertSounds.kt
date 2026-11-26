@@ -23,7 +23,11 @@ import kotlin.math.sin
  *    imminent tier ends. Long vibration pattern.
  * [PcmSynth] holds the pure sample generation (unit tested).
  */
-class AlertSounds(context: Context) {
+class AlertSounds(context: Context, captureFriendly: Boolean = false) {
+    // captureFriendly (extra alert_stream=media, demo recordings only): USAGE_MEDIA for both sounds, because Android playback capture (the
+    // screen recorder's "media sound") only records USAGE_MEDIA / GAME / UNKNOWN, not ALARM / NAVIGATION_GUIDANCE (AudioPlaybackCaptureConfiguration)
+    private val usageAdvisory = if (captureFriendly) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE
+    private val usageImminent = if (captureFriendly) AudioAttributes.USAGE_MEDIA else AudioAttributes.USAGE_ALARM
     @Volatile var enabled = true
     @Volatile var volume = 0.8f
         set(v) { field = v.coerceIn(0f, 1f) }
@@ -33,8 +37,8 @@ class AlertSounds(context: Context) {
         else @Suppress("DEPRECATION") context.getSystemService(Vibrator::class.java)
     }.getOrNull()
 
-    private val chime: AudioTrack? = build(PcmSynth.chime(), AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-    private val imminent: AudioTrack? = build(PcmSynth.imminent(), AudioAttributes.USAGE_ALARM)
+    private val chime: AudioTrack? = build(PcmSynth.chime(), usageAdvisory)
+    private val imminent: AudioTrack? = build(PcmSynth.imminent(), usageImminent)
 
     private fun build(pcm: ShortArray, usage: Int): AudioTrack? = runCatching {
         val t = AudioTrack.Builder()

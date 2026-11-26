@@ -424,7 +424,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             perms += Manifest.permission.READ_EXTERNAL_STORAGE
         }
         headless = parseHeadless(intent)
-        alertSounds = AlertSounds(this)
+        alertSounds = AlertSounds(this, captureFriendly = intent?.getStringExtra("alert_stream")?.trim() == "media")
         applyAlertPrefs()
         if (headless == null) permissions.launch(perms.toTypedArray())   // headless runs read an app-private clip only
         // amendment_12 C1: a headless run takes its ego speed only from the gps_csv extra (none = SIM speed, as every earlier run)

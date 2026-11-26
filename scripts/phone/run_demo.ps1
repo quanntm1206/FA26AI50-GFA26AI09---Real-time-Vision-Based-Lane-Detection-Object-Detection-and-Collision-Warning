@@ -30,7 +30,7 @@ $before = (Sh "ls $logRoot") -join " "
 Sh "input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; logcat -c" | Out-Null
 Write-Output "START $name $(Get-Date -Format HH:mm:ss)"
 A @("shell", "am", "start", "-S", "-W", "-n", "$pkg/com.fa26ai71.adas.proto.ProtoActivity", "--es", "video", "clips/$name.mp4",
-    "--es", "gps_csv", "clips/${name}_gps.csv", "--es", "demo", "1") | Out-Null
+    "--es", "gps_csv", "clips/${name}_gps.csv", "--es", "demo", "1", "--es", "alert_stream", "media") | Out-Null   # media: recordable by the screen recorder
 $t0 = Get-Date; $new = $null
 while (((Get-Date) - $t0).TotalSeconds -lt 150) {
     Start-Sleep -Seconds 5
