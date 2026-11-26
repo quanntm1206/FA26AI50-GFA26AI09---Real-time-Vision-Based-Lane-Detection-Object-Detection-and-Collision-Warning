@@ -15,9 +15,9 @@ Contributions: C1 an end-to-end phone pipeline with a measured deployment; C2 a 
 | Abstract + contributions | new | 400 | 1 (RQ-claim-evidence) | 0 |
 | 1 Introduction | new (+ ch2 2.1) | 1500 | 0 | 1 (qualitative) |
 | 2 Background and related work | ch2 | 2000 | 2 | 0 |
-| 3 System and method | ch3 | 3800 | 4 | 3 (D1, D2, D4) |
+| 3 System and method | ch3 | 4300 | 5 | 4 (D1, D2, D4, D5 distance-TTC module) |
 | 4.1 Data, splits, protocol | ch4a 4.1-4.4, 4.6 | 1000 | 3 | 1 (D3) |
-| 4.2 Perception results | ch4a 4.7-4.10, 4.12 | 2600 | 4 | 1 |
+| 4.2 Perception results | ch4a 4.7-4.10, 4.12 | 3100 | 5 | 2 (distance/TTC ladder, qualitative) |
 | 4.3 False-warning study (RQ3) | ch4b 4.B.1-8, 11-13 | 3300 | 4 | 3 |
 | 4.4 Warning-time limits and CARLA (RQ2) | ch4b 4.B.9-10, 16 | 1500 | 2 | 2 |
 | 4.5 Comparison with open-source systems (RQ4) | ch4c | 3200 | 5 | 3 |

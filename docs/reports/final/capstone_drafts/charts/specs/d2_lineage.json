@@ -1,0 +1,304 @@
+{
+ "type": "arch",
+ "venue": "word",
+ "theme": "cvpr-pastel",
+ "font_size": 6,
+ "nodes": [
+  {
+   "id": "cul",
+   "shape": "box",
+   "pos": [
+    0.0,
+    4.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "input",
+   "label": "CULane\n+ BDD100K and own\nlabels (line type)",
+   "label_pos": "on"
+  },
+  {
+   "id": "clr",
+   "shape": "box",
+   "pos": [
+    3.25,
+    4.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "backbone",
+   "label": "CLRNet-R18\nteacher on PC\nF1 79.14 ± 0.23\n(CULane test)",
+   "label_pos": "on"
+  },
+  {
+   "id": "ufl",
+   "shape": "box",
+   "pos": [
+    6.5,
+    4.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "ours",
+   "label": "UFLDv2 student\n800x320\nstudent on phone",
+   "label_pos": "on"
+  },
+  {
+   "id": "fp16",
+   "shape": "box",
+   "pos": [
+    9.75,
+    4.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "output",
+   "label": "fp16\non GPU",
+   "label_pos": "on"
+  },
+  {
+   "id": "qdq",
+   "shape": "box",
+   "pos": [
+    13.0,
+    4.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "output",
+   "label": "QDQ INT8 on HTP\n16-bit activations,\nper-channel weights\nparity 0.953 passes",
+   "label_pos": "on"
+  },
+  {
+   "id": "f8",
+   "shape": "box",
+   "pos": [
+    13.0,
+    2.5999999999999996
+   ],
+   "size": [
+    2.75,
+    1.3
+   ],
+   "kind": "neutral",
+   "label": "8-bit activations:\nparity 0.617\ngate 0.95  FAIL",
+   "edge_color": "#D55E00",
+   "dashed": true,
+   "bold": true,
+   "label_pos": "on"
+  },
+  {
+   "id": "bdd",
+   "shape": "box",
+   "pos": [
+    0.0,
+    0.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "input",
+   "label": "BDD100K",
+   "label_pos": "on"
+  },
+  {
+   "id": "d1",
+   "shape": "box",
+   "pos": [
+    3.25,
+    0.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "backbone",
+   "label": "D1 (YOLO)\nPC, 960 px",
+   "label_pos": "on"
+  },
+  {
+   "id": "d4",
+   "shape": "box",
+   "pos": [
+    6.5,
+    0.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "backbone",
+   "label": "D4",
+   "label_pos": "on"
+  },
+  {
+   "id": "db",
+   "shape": "box",
+   "pos": [
+    9.75,
+    0.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "head",
+   "label": "D-b\nphone student\nmAP50 0.5748\npasses gate 0.5673",
+   "label_pos": "on"
+  },
+  {
+   "id": "dd",
+   "shape": "box",
+   "pos": [
+    13.0,
+    0.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "ours",
+   "label": "D-d\nD-b recipe + A73\nfold-A labels\n544x960",
+   "label_pos": "on"
+  },
+  {
+   "id": "tfl",
+   "shape": "box",
+   "pos": [
+    16.25,
+    0.3
+   ],
+   "size": [
+    2.75,
+    1.55
+   ],
+   "kind": "output",
+   "label": "TFLite fp16\non GPU",
+   "label_pos": "on"
+  },
+  {
+   "id": "f13",
+   "shape": "box",
+   "pos": [
+    16.25,
+    2.15
+   ],
+   "size": [
+    2.75,
+    1.3
+   ],
+   "kind": "neutral",
+   "label": "fidelity gate F13\nvs D1 on A73\nFAIL",
+   "edge_color": "#D55E00",
+   "dashed": true,
+   "bold": true,
+   "label_pos": "on"
+  }
+ ],
+ "edges": [
+  {
+   "from": "cul",
+   "to": "clr",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "clr",
+   "to": "ufl",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "ufl",
+   "to": "fp16",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "fp16",
+   "to": "qdq",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "qdq",
+   "to": "f8",
+   "from_anchor": "bottom",
+   "to_anchor": "top",
+   "style": "accent"
+  },
+  {
+   "from": "bdd",
+   "to": "d1",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "d1",
+   "to": "d4",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "d4",
+   "to": "db",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "db",
+   "to": "dd",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "dd",
+   "to": "tfl",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "tfl",
+   "to": "f13",
+   "from_anchor": "top",
+   "to_anchor": "bottom",
+   "style": "accent"
+  }
+ ],
+ "texts": [
+  {
+   "x": -0.1,
+   "y": 6.199999999999999,
+   "text": "Lane model",
+   "size": 7,
+   "ha": "left",
+   "va": "bottom"
+  },
+  {
+   "x": -0.1,
+   "y": 2.2,
+   "text": "Object model",
+   "size": 7,
+   "ha": "left",
+   "va": "bottom"
+  }
+ ],
+ "legend": {
+  "input": "data",
+  "backbone": "teacher / PC",
+  "head": "phone student",
+  "ours": "ours",
+  "output": "deployed format"
+ }
+}
