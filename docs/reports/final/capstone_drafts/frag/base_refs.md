@@ -57,3 +57,6 @@ Unverified, left as placeholders in the text: IVBSS field operational test repor
 | [25] | Mobileye, "Headway monitoring warning," https://ims.mobileye.com/fleets/uk/technology/headway-monitoring-warning/ (accessed 29/10/2026). | 17/11 reference list (positions in docx Capstone_Report_FA26AI71, section VIII) |
 | [26] | Magic Earth, "AI DashCam," https://www.magicearth.com/?p=52624 (accessed 28/10/2026). | 17/11 reference list (positions in docx Capstone_Report_FA26AI71, section VIII) |
 | [28] | Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153-157, 1947. | 17/11 reference list (positions in docx Capstone_Report_FA26AI71, section VIII) |
+| [Lee1976] | D. N. Lee, "A theory of visual control of braking based on information about time-to-collision," Perception, vol. 5, no. 4, pp. 437-459, 1976. | recalled, not re-fetched |
+| [Breznitz1984] | S. Breznitz, Cry Wolf: The Psychology of False Alarms. Hillsdale, NJ: Lawrence Erlbaum, 1984. | recalled, not re-fetched |
+| [BlissActon2003] | J. P. Bliss and S. A. Acton, "Alarm mistrust in automobiles: how collision alarm reliability affects driving," Applied Ergonomics, vol. 34, no. 6, pp. 499-509, 2003. | recalled, not re-fetched |

@@ -68,64 +68,70 @@
 
 [34] Euro NCAP, AEB/LSS VRU Systems Test Protocol v4.4
 
-[35] Mobileye, "Headway monitoring warning," https://ims.mobileye.com/fleets/uk/technology/headway-monitoring-warning/ (accessed 29/10/2026).
+[35] S. Breznitz, Cry Wolf: The Psychology of False Alarms. Hillsdale, NJ: Lawrence Erlbaum, 1984.
 
-[36] Magic Earth, "AI DashCam," https://www.magicearth.com/?p=52624 (accessed 28/10/2026).
+[36] J. P. Bliss and S. A. Acton, "Alarm mistrust in automobiles: how collision alarm reliability affects driving," Applied Ergonomics, vol. 34, no. 6, pp. 499-509, 2003.
 
-[37] Android Developers, "NNAPI migration guide," https://developer.android.com/ndk/guides/neuralnetworks/migration-guide (accessed 28/10/2026).
+[37] D. N. Lee, "A theory of visual control of braking based on information about time-to-collision," Perception, vol. 5, no. 4, pp. 437-459, 1976.
 
-[38] Microsoft, ONNX Runtime 1.30.0
+[38] Mobileye, "Headway monitoring warning," https://ims.mobileye.com/fleets/uk/technology/headway-monitoring-warning/ (accessed 29/10/2026).
 
-[39] ONNX Runtime, QNN Execution Provider, https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html (accessed 28/10/2026)
+[39] Magic Earth, "AI DashCam," https://www.magicearth.com/?p=52624 (accessed 28/10/2026).
 
-[40] Qualcomm Developer Blog, "Unlocking the power of Qualcomm QNN Execution Provider GPU backend for ONNX Runtime," 05/2025, https://www.qualcomm.com/developer/blog/2025/05/unlocking-power-of-qualcomm-qnn-execution-provider-gpu-backend-onnx-runtime
+[40] Android Developers, "NNAPI migration guide," https://developer.android.com/ndk/guides/neuralnetworks/migration-guide (accessed 28/10/2026).
 
-[41] B. Jacob et al., "Quantization and training of neural networks for efficient integer-arithmetic-only inference," CVPR 2018, doi:10.1109/CVPR.2018.00286
+[41] Microsoft, ONNX Runtime 1.30.0
 
-[42] H. Schafer, E. Santana, A. Haden, R. Biasini, "A commute in data: the comma2k19 dataset," arXiv:1812.05752, 2018
+[42] ONNX Runtime, QNN Execution Provider, https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html (accessed 28/10/2026)
 
-[43] A. Bewley, Z. Ge, L. Ott, F. Ramos, B. Upcroft, "Simple Online and Realtime Tracking," ICIP 2016, doi:10.1109/ICIP.2016.7533003
+[43] Qualcomm Developer Blog, "Unlocking the power of Qualcomm QNN Execution Provider GPU backend for ONNX Runtime," 05/2025, https://www.qualcomm.com/developer/blog/2025/05/unlocking-power-of-qualcomm-qnn-execution-provider-gpu-backend-onnx-runtime
 
-[44] D. Hoiem, A. A. Efros, M. Hebert, "Putting Objects in Perspective," CVPR 2006, pp. 2137-2144, doi:10.1109/CVPR.2006.232
+[44] B. Jacob et al., "Quantization and training of neural networks for efficient integer-arithmetic-only inference," CVPR 2018, doi:10.1109/CVPR.2018.00286
 
-[45] K. He et al., "Deep residual learning for image recognition," CVPR 2016, arXiv:1512.03385
+[45] H. Schafer, E. Santana, A. Haden, R. Biasini, "A commute in data: the comma2k19 dataset," arXiv:1812.05752, 2018
 
-[46] Z. Qin et al., UFLDv2 (row-anchor lane detection), IEEE TPAMI, doi:10.1109/TPAMI.2022.3182097. The author list and title are not written in the sources; fill them from the DOI before printing
+[46] A. Bewley, Z. Ge, L. Ott, F. Ramos, B. Upcroft, "Simple Online and Realtime Tracking," ICIP 2016, doi:10.1109/ICIP.2016.7533003
 
-[47] N. Aharon, R. Orfaig, B.-Z. Bobrovsky, "BoT-SORT: Robust Associations Multi-Pedestrian Tracking," arXiv:2206.14651, 2022
+[47] D. Hoiem, A. A. Efros, M. Hebert, "Putting Objects in Perspective," CVPR 2006, pp. 2137-2144, doi:10.1109/CVPR.2006.232
 
-[48] NHTSA Integrated Vehicle-Based Safety Systems (IVBSS) light-vehicle field operational test; used only for the valid / invalid warning definition. Full bibliographic data: use the ch3 entry of the same key (not repeated here, not written from memory)
+[48] K. He et al., "Deep residual learning for image recognition," CVPR 2016, arXiv:1512.03385
 
-[49] J. Cohen, "A coefficient of agreement for nominal scales," Educ. Psychol. Meas. 20(1), 37-46, 1960
+[49] Z. Qin et al., UFLDv2 (row-anchor lane detection), IEEE TPAMI, doi:10.1109/TPAMI.2022.3182097. The author list and title are not written in the sources; fill them from the DOI before printing
 
-[50] B. Efron, "Bootstrap methods: Another look at the jackknife," Annals of Statistics 7(1), 1-26, 1979
+[50] N. Aharon, R. Orfaig, B.-Z. Bobrovsky, "BoT-SORT: Robust Associations Multi-Pedestrian Tracking," arXiv:2206.14651, 2022
 
-[51] E. B. Wilson, "Probable inference, the law of succession, and statistical inference," JASA 22(158), 209-212, 1927
+[51] NHTSA Integrated Vehicle-Based Safety Systems (IVBSS) light-vehicle field operational test; used only for the valid / invalid warning definition. Full bibliographic data: use the ch3 entry of the same key (not repeated here, not written from memory)
 
-[52] A. Geiger, P. Lenz, R. Urtasun, "Are we ready for autonomous driving? The KITTI vision benchmark suite," in Proc. CVPR, 2012.
+[52] J. Cohen, "A coefficient of agreement for nominal scales," Educ. Psychol. Meas. 20(1), 37-46, 1960
 
-[53] A. Geiger, P. Lenz, C. Stiller, R. Urtasun, "Vision meets robotics: The KITTI dataset," Int. J. Robotics Research, vol. 32, no. 11, 2013.
+[53] B. Efron, "Bootstrap methods: Another look at the jackknife," Annals of Statistics 7(1), 1-26, 1979
 
-[54] A. Dosovitskiy et al., "CARLA," CoRL 2017, arXiv:1711.03938
+[54] E. B. Wilson, "Probable inference, the law of succession, and statistical inference," JASA 22(158), 209-212, 1927
 
-[55] N. Raina et al., "EgoBlur," arXiv:2308.13093, 2023
+[55] A. Geiger, P. Lenz, R. Urtasun, "Are we ready for autonomous driving? The KITTI vision benchmark suite," in Proc. CVPR, 2012.
 
-[56] Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153-157, 1947.
+[56] A. Geiger, P. Lenz, C. Stiller, R. Urtasun, "Vision meets robotics: The KITTI dataset," Int. J. Robotics Research, vol. 32, no. 11, 2013.
 
-[57] Kiefer et al. (CAMP), Forward Collision Warning Requirements Project Final Report, NHTSA DOT HS 809 574, https://rosap.ntl.bts.gov/view/dot/34015
+[57] A. Dosovitskiy et al., "CARLA," CoRL 2017, arXiv:1711.03938
 
-[58] Ultralytics YOLO26 launch, BusinessWire, 14/01/2026
+[58] N. Raina et al., "EgoBlur," arXiv:2308.13093, 2023
 
-[59] KITTI Object 2D evaluation page, https://www.cvlibs.net/datasets/kitti/eval_object.php
+[59] Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153-157, 1947.
 
-[60] Euro NCAP, Test Protocol AEB Car-to-Car systems
+[60] Kiefer et al. (CAMP), Forward Collision Warning Requirements Project Final Report, NHTSA DOT HS 809 574, https://rosap.ntl.bts.gov/view/dot/34015
 
-[61] comma.ai, "openpilot," GitHub repository, tag v0.11.2 (commit 6939d172e85e3b91f16d90cc8de72e8f938cc196), MIT licence. Available: https://github.com/commaai/openpilot
+[61] Ultralytics YOLO26 launch, BusinessWire, 14/01/2026
 
-[62] flowdriveai, "flowpilot," GitHub repository, GPL-3.0 licence. Available: https://github.com/flowdriveai/flowpilot
+[62] KITTI Object 2D evaluation page, https://www.cvlibs.net/datasets/kitti/eval_object.php
 
-[63] vietanhdev, "open-adas," GitHub repository, MIT licence. Available: https://github.com/vietanhdev/open-adas
+[63] Euro NCAP, Test Protocol AEB Car-to-Car systems
 
-[64] Dagan, Mano, Stein, Shashua, "Forward collision warning with a single camera," IEEE Intelligent Vehicles Symposium, 2004, doi 10.1109/IVS.2004.1336352
+[64] comma.ai, "openpilot," GitHub repository, tag v0.11.2 (commit 6939d172e85e3b91f16d90cc8de72e8f938cc196), MIT licence. Available: https://github.com/commaai/openpilot
 
-[65] H. Schäfer, E. Santana, A. Haden and R. Biasini, "A commute in data: The comma2k19 dataset," arXiv:1812.05752, Dec. 2018. Available: https://arxiv.org/abs/1812.05752
+[65] flowdriveai, "flowpilot," GitHub repository, GPL-3.0 licence. Available: https://github.com/flowdriveai/flowpilot
+
+[66] vietanhdev, "open-adas," GitHub repository, MIT licence. Available: https://github.com/vietanhdev/open-adas
+
+[67] Dagan, Mano, Stein, Shashua, "Forward collision warning with a single camera," IEEE Intelligent Vehicles Symposium, 2004, doi 10.1109/IVS.2004.1336352
+
+[68] H. Schäfer, E. Santana, A. Haden and R. Biasini, "A commute in data: The comma2k19 dataset," arXiv:1812.05752, Dec. 2018. Available: https://arxiv.org/abs/1812.05752
