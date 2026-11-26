@@ -30,7 +30,7 @@ import stats_s0_s12 as st  # noqa: E402
 
 VIDEO = Path("/mnt/e/A73_raw/drive_20261004/raw/Movies/LaneTeach")
 TEMPLATE = Path("/mnt/e/week_runs/label_t11/label.html")
-MERGE_S, PRE, POST, OUT_W, SEED = 1.0, 5.0, 5.0, 960, 75
+MERGE_S, PRE, POST, OUT_W, SEED = 1.0, 5.0, 5.0, 720, 75
 SEG_RE = re.compile(r"\d{8}_\d{6}")
 
 
@@ -76,7 +76,7 @@ def cut_clip(seg: str, t: float, box, dst: Path) -> None:
     s = OUT_W / w
     oh = int(round(h * s / 2) * 2)
     ff = subprocess.Popen(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{OUT_W}x{oh}",
-                           "-r", f"{fps:.3f}", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "26", str(dst)], stdin=subprocess.PIPE)
+                           "-r", f"{fps:.3f}", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "28", str(dst)], stdin=subprocess.PIPE)
     n = int((min(t + POST, 1e9) - t0) * fps)
     for _ in range(n):
         ok, img = cap.read()

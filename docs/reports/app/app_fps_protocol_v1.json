@@ -2919,6 +2919,13 @@
    "finding": "loso_eval.run_onsets counts a warning onset only on a lead level 0 -> >= 1 change between consecutive LEAD rows; systems write no lead row while they have no lead, so an onset right after a lead-less gap is missed (open-adas, which writes rows only while warning, showed 0 onsets). Found by a sanity count, fixed for all systems alike",
    "rule": "for every system on the A73 (OURS replay, OURS phone runs of 74, all tier A / tier B systems) the onsets are run_onsets on the lead rows after scripts/ext75/fill_gaps.py (a level-0 lead row at every frame of the run's own period with no row); outputs under /mnt/f/a75_runs/_filled/<system>; source runs unchanged",
    "consequence": "OURS onsets may differ from amendments 59-74 (which used the unfilled rows); those earlier numbers are not changed, 75 reports its own consistent set; the new onsets of every system (OURS included) go to the blind owner labelling"
+  },
+  "addendum_75b": {
+   "registered": "2026-11-26 06:40, before any label of the new onsets exists",
+   "finding": "after addendum 75a the new A73 onsets of all systems merge into 984 clusters (715 without VCA tier A), far above the 100-300 assumed when 75 was registered (about 4 h of owner labelling)",
+   "rule": "the blind page lists all clusters in the seed-75 shuffled order; the owner labels a prefix of any length k; the first k clusters are a simple random sample of all clusters. For each system, its unlabelled onsets that fall in labelled clusters are counted with their labels; the remaining unlabelled onsets get the system's sample invalid / valid / unsure shares (ratio estimate); intervals by a bootstrap over the labelled clusters (2000, seed 75) combined with the segment bootstrap. When k = all, this is the full count",
+   "minimum": "k >= 200 before the A73 comparison of 75 is reported; below that only the pessimistic / optimistic bounds are reported",
+   "clips": "C:/a75_label (720 px, H.264 crf 28) because F: and E: are nearly full"
   }
  }
 }
