@@ -1,0 +1,34 @@
+{
+ "runs": "/mnt/f/a75_runs/VCA_A/c2k",
+ "exposure_h": 3.12,
+ "level1": {
+  "onsets": 376,
+  "radar_true": 15,
+  "radar_false": 361,
+  "false_per_h": 115.71,
+  "false_ci95": [
+   104.08,
+   128.29
+  ],
+  "ppv": 0.04,
+  "hard_brake_warned": "1/4"
+ },
+ "level2": {
+  "onsets": 125,
+  "radar_true": 12,
+  "radar_false": 113,
+  "false_per_h": 36.22,
+  "false_ci95": [
+   29.85,
+   43.55
+  ],
+  "ppv": 0.096,
+  "hard_brake_warned": "0/4"
+ },
+ "lead_range_vs_radar": {
+  "pairs": 13991,
+  "median_abs_dx_m": 25.88,
+  "median_rel_err": 0.897,
+  "median_signed_dx_m": -25.88
+ }
+}

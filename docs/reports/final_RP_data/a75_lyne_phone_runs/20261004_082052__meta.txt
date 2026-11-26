@@ -1,0 +1,14 @@
+lyne_commit=09da6dc
+video=LaneTeach_20261004_082052.mp4
+tier=B overridden=false probe=null
+obj=yolov8n backend=NNAPI stub=false lane=twinlite-seg sign=gtsrb-sign lines=true
+profile=TierProfile(tier=B, inputResolution=256, targetFps=15, objectCadence=1, laneCadence=1, signCadence=8, backendPreference=NNAPI_THEN_GPU, inferenceThreads=2, pixelFormat=ARGB_8888, useNanoModels=true, useSegModel=true, allowDashcam=true, features=FeatureFlags(fcw=true, vru=true, ldw=true, headway=true, tsr=true), inferenceQueueDepth=1)
+config=AdasConfig(objectModel=models/object_yolov8n_int8.tflite, objectModelNano=models/object_yolov8n_nano_int8.tflite, laneModel=models/lane_ufld_int8.tflite, laneModelNano=models/lane_ufld_nano_int8.tflite, drivableSegModel=models/drivable_twinlite.tflite, signModel=models/sign_mobilenetv3_int8.tflite, objectLabels=models/object_labels.txt, signLabels=models/sign_labels.txt, ttcCautionSec=2.7, ttcCriticalSec=1.5, minDistanceConfidence=0.4, headwayWarnSec=1.0, headwayCriticalSec=0.6, ldwOffsetWarnFrac=0.85, ldwManeuverLateralMps=0.55, ldwMinLaneConfidence=0.4, overspeedToleranceKph=5, signMinConfidence=0.6, signStaleMs=30000, objectScoreThreshold=0.4, nmsIouThreshold=0.5, maxDetections=50, egoPathHalfWidthFrac=0.28, alertHoldScale=1.0, voiceAlerts=true, accuracyLog=false, debugInjectSynthetic=false, videoTestMode=false, videoTestSpeedKph=50, showPerfOverlay=false, emitRovixSidecar=true, dashcamEnabled=false, dashcamSeconds=12)
+geom hFov=73.81223 vFov=45.80139 camH=1.283 pitch=0.047604818
+battery_start=87,30.0,plugged=0
+speed_rows=11998
+end=eos
+battery_end=78,32.2,plugged=0
+fusion_frames=17870
+warn_frames=208
+dropped=17767

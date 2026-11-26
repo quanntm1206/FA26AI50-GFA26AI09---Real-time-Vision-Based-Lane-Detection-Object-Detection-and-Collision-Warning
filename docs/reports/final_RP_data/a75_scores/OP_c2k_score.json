@@ -1,0 +1,34 @@
+{
+ "runs": "F:\\a75_runs\\OP\\c2k",
+ "exposure_h": 3.12,
+ "level1": {
+  "onsets": 14,
+  "radar_true": 14,
+  "radar_false": 0,
+  "false_per_h": 0.0,
+  "false_ci95": [
+   0.0,
+   1.18
+  ],
+  "ppv": 1.0,
+  "hard_brake_warned": "2/4"
+ },
+ "level2": {
+  "onsets": 1,
+  "radar_true": 1,
+  "radar_false": 0,
+  "false_per_h": 0.0,
+  "false_ci95": [
+   0.0,
+   1.18
+  ],
+  "ppv": 1.0,
+  "hard_brake_warned": "1/4"
+ },
+ "lead_range_vs_radar": {
+  "pairs": 98173,
+  "median_abs_dx_m": 1.97,
+  "median_rel_err": 0.059,
+  "median_signed_dx_m": 1.81
+ }
+}
