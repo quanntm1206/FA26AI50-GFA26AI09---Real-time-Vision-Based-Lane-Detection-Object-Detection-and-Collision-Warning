@@ -10,7 +10,7 @@ The only sensor is a forward-facing camera: either the live camera of a Samsung 
 
 For every frame the system outputs up to four lane boundaries and the ego-lane pair; tracked boxes of seven road-user classes; a range Z to each ranged object; a time to collision (TTC) per track under constant relative velocity [ISO15623]; and one lead track in the ego path. The lead carries a warning level: 0 none, 1 Warning, 2 Critical. A warning onset is a frame where the lead level rises from 0 to at least 1. A fall to 0 ends it, and a move from 1 to 2 is not a new onset. Onsets, not frames, are the unit of every false-warning metric in Chapter 4. The driver sees the level as an alert tier: ADVISORY for level 1, IMMINENT for level 2, and an optional TAILGATE tier that is off by default. The tiers are presentation only; they change no threshold, model or logged metric. [src: apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AlertTiers.kt:3-12]
 
-Two relations carry the warning chain. For an object of class height H whose box is h pixels high, the pinhole model gives the range Z = f_y·H/h with vertical focal length f_y [2]. Under a constant closing speed the box height grows inversely with range, so TTC = 1/(d ln h/dt). The class prior H cancels: the warning time does not depend on the range estimate [1], [2]. Range only selects objects (corridor, 40 m gate, closing-speed bound, S12) and is displayed.
+Two relations carry the warning chain and are defined once in Section 3.2.5: range Z from the box height and a class height prior, and TTC from the growth of the box height alone. Range only selects objects (corridor, 40 m gate, closing-speed bound, S12) and is displayed; the warning time does not depend on it.
 
 Four things make the problem hard. Compute and heat: every model shares one phone that throttles as it warms (Chapter 5). Mixed traffic: two-wheeler boxes are narrow, and in the CARLA oracle ladder their monocular range was biased by +73 % below 10 m, +39 % at 10-20 m and +30 % at 20-40 m. False warnings: oncoming vehicles across a median, vehicles in the next lane and far vehicles cause short TTC dips, and the shipped stack without the map gate (S0, Section 3.2) raised 26.2 invalid onsets per hour on the 11 A73 test segments. No ground truth: the drive has no range or TTC labels, so a person must judge each warning on video (Section 3.4). A 40 m range limit has a further cost: at 72.4 km/h it leaves at most about 2.0 s of warning time (Section 4.4). [src: docs/reports/app/research_framing_v1.md#L40]
 
@@ -45,7 +45,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#targets]
 
 The shipped pipeline runs entirely on the phone: a GPU detector and an HTP lane model feed a chain of non-learned stages that ends in a warning level. Two names recur. S0 is the measured TTC stack (v2m range, ekf_h TTC, on40 gate, geo_hold lead) that became the app default after every on-device test had used it. S12 is S0 plus the map gate; it is the shipped system and is called OURS in the external comparison. Figure 3.1 shows the data flow and Table 3.2 lists each stage with its PC counterpart. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_74.arms.OURS]
 
-> **[Figure placeholder] Figure 3.1. On-device inference pipeline: which model runs on which compute unit, and where the gates sit on the warning path.** Draw per `charts/FIGURE_SPECS.md` (fig_d1_pipeline). <!--fig:fig_d1_pipeline-->
+![Figure 3.1. On-device inference pipeline: which model runs on which compute unit, and where the gates sit on the warning path (the on40 gate ignores leads farther than 40 m).](charts/fig_d1_pipeline.png)
 
 Source: drawn by code from the stage list of Table 3.2.
 
@@ -85,23 +85,45 @@ The lane model is the UFLDv2 student of Section 3.3, quantised to QDQ with 16-bi
 
 The phone tracks with SimpleTracker: greedy IoU association at a threshold of 0.3 and no motion model, the simplest member of the SORT family [Bewley2016]. The PC pipeline and the range and TTC study use ByteTrack [12]. The phone tracker is a known weak point: the PC-phone attribution puts +0.23 false warnings per minute on KITTI on the tracker change alone. A ByteTrack-style tracker was ported and did not earn a place (Section 3.3), so the tracker stays simple. [src: docs/reports/app/phone_gap_attribution_v28.md#L22]
 
-### 3.2.5 Range v2m
+### 3.2.5 Range and TTC estimation
 
-Each tracked box gets Z = f_y·H_near[class]/h (Section 3.1), where H_near is a per-class height fitted against the distance to the nearest face of the 3D box instead of its centre. This corrects a reference error: KITTI's location Z points to the box centre, while the pinhole relation measures to the visible face. The fitted car height becomes 1.544 m against a true mean of 1.510 m; the other priors are truck 2.881 m, pedestrian 1.717 m and cyclist 1.761 m (also used for rider, motorcycle and bicycle), with bus using the truck prior. Alternative estimators are listed in Appendix C. [src: apps/android/app/src/proto/assets/depth_ttc_v1.json#priors_m]
+Range and TTC come from the tracked box alone, by two separate routes: range fuses a size cue and a road-plane cue, and TTC uses only how fast the box grows. Figure 3.4 shows the module, from box to warning level, and Table 3.5 lists the rungs of the ladder from which the shipped choices were selected; Section 4.2 scores them.
 
-### 3.2.6 TTC: ekf_h with hysteresis
+![Figure 3.4. Distance, TTC and warning module: how the size cue and the road-plane cue are fused into a range, why TTC from the box height bypasses the height prior, and where the rungs of Table 3.5 sit.](charts/fig_d5_distance_ttc.png)
 
-ekf_h is an extended Kalman filter on the state [ln scale, 1/TTC] with an exact constant-closing-speed transition and the box height as its only measurement. Its noise model is σ_e = 1.5 px, σ_a = 10, NIS gate 9.0. A TTC is reported only after 5 track updates, with gaps of at most 0.25 s, an implied closing speed above 0.5 m/s and TTC ≤ 10 s. The level comes from a hysteresis on 1/TTC: Warning switches on at TTC ≤ 2.7 s and Critical at ≤ 1.5 s; they switch off only above 3.2 s and 1.8 s, and a lower level is not taken before the current one has lasted 0.5 s. The thresholds are a design choice, not taken from a standard. On the old KITTI development runs the app's original TTC had a mean absolute error of 30.7 s and FCW F1 0.12, against 0.43 s and 0.57 for ekf_h. The original TTC survives only as the NAIVE baseline of the external comparison, a simple monocular FCW in the spirit of [1]. [src: apps/android/app/src/proto/assets/depth_ttc_v1.json#ttc.kf]
+Source: drawn by code from the stages of this section.
 
-### 3.2.7 TTC gate on40
+**Size cue.** For an object of class height H whose box is h pixels high, the pinhole model gives Z = f_y·H/h with vertical focal length f_y [2]. The shipped rung V2-M (v2m) fits H_near[class] against the distance to the nearest face of the 3D box instead of its centre. This corrects a reference error: KITTI's location Z points to the box centre, while the pinhole relation measures to the visible face. The fitted car height becomes 1.544 m against a true mean of 1.510 m; the other priors are truck 2.881 m, pedestrian 1.717 m and cyclist 1.761 m (also used for rider, motorcycle and bicycle), with bus using the truck prior. [src: apps/android/app/src/proto/assets/depth_ttc_v1.json#priors_m]
+
+**Road-plane cue.** On a flat road the bottom row y of the box gives Z_g = f_y·H_cam/(y − y_horizon), with camera height H_cam and horizon row y_horizon. The cue needs no class height, but it is noisy for far, truncated or occluded boxes. FUc fuses the two cues in log space with inverse-variance weights, after an offset between them is calibrated per camera as the median log ratio over detections at least 25 px tall, without labels. FUc was added after the first validation run, so its validation score is optimistic. Two light learned heads, L1 on FUc and L2 camera-invariant, are research rungs fixed on KITTI before nuScenes was opened.
+
+**TTC.** Under a constant closing speed the box height grows inversely with range, so TTC = 1/(d ln h/dt) [1], [2]. The class prior H cancels in this ratio: TTC depends on neither the height prior nor the range rung, and changing B1, V2 or FUc leaves it unchanged. LS-5 fits ln h by least squares over the last 5 frames. ekf_h is an extended Kalman filter on the state [ln scale, 1/TTC] with an exact constant-closing-speed transition and the box height as its only measurement; its noise model is σ_e = 1.5 px, σ_a = 10, NIS gate 9.0. A TTC is reported only after 5 track updates, with gaps of at most 0.25 s, an implied closing speed above 0.5 m/s and TTC ≤ 10 s. The level comes from a hysteresis on 1/TTC: Warning switches on at TTC ≤ 2.7 s and Critical at ≤ 1.5 s; they switch off only above 3.2 s and 1.8 s, and a lower level is not taken before the current one has lasted 0.5 s. The thresholds are a design choice, not taken from a standard. On the old KITTI development runs the app's original TTC had a mean absolute error of 30.7 s and FCW F1 0.12, against 0.43 s and 0.57 for ekf_h; the original TTC survives only as the NAIVE baseline of the external comparison, a simple monocular FCW in the spirit of [1]. T3 adds a second scale cue from KLT feature tracks inside the box and did not earn a place (Section 3.3). [src: apps/android/app/src/proto/assets/depth_ttc_v1.json#ttc.kf]
+
+Table 3.5. Which rungs of the distance and TTC ladder exist, and what does each change?
+
+| Rung | What changes | Where it is scored |
+|---|---|---|
+| B1 (distance) | textbook class heights in Z = f_y·H/h (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m) | Table 4.2.4, KITTI Object and nuScenes columns |
+| B2 (DisNet) | 3×100 perceptron on inverse box height, width, diagonal and class means; uses the ground-truth class, so an optimistic reference | Table 4.2.4 (no value in the sources) |
+| V2 | effective height per class, H_eff = median(Z·h/f) on the training day | Table 4.2.4 (no value in the sources) |
+| V2-M (shipped as v2m) | heights fitted to the nearest-face distance Z_near | Table 4.2.4 phone replay and nuScenes; gate in Table 4.2.5 |
+| FUc | V2-M fused with the road-plane cue in log space | Table 4.2.4; gate in Table 4.2.5 |
+| L1, L2 (research) | residual head on FUc; camera-invariant head on the width rung | Table 4.2.4, KITTI Object and nuScenes columns |
+| LS-5 (TTC) | least-squares slope of ln h over 5 frames | Table 4.2.4 phone replay and nuScenes |
+| EKF-h (shipped as ekf_h) | extended Kalman filter on [ln scale, 1/TTC] with hysteresis | Table 4.2.4; gate in Table 4.2.5 |
+| T3 (research) | EKF-h plus a KLT scale cue inside the box | Table 4.2.4; gate in Table 4.2.5 |
+
+Source: [src: offrepo:report_1117#L398-L411]; the estimators are detailed in Appendix C.
+
+### 3.2.6 TTC gate on40
 
 The on40 gate sets the frame's level to 0 when the lead range is unknown or above 40 m, or when the implied closing speed (range/TTC) exceeds 25 m/s. The argument: no same-direction lead closes faster than 25 m/s on these roads, while oncoming traffic beyond the median does. The trigger was a phone variant that raised 6 to 10 false onsets per run on targets at 52 to 60 m. On the same 16 phone KITTI clips, the gate lowered false warnings from 2.69 to 1.64 per minute at an unchanged recall of 0.709. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_16.finding]
 
-### 3.2.8 Lead selection: geo_hold
+### 3.2.7 Lead selection: geo_hold
 
 The lead is the nearest ranged road user inside the ego-lane polygon built from the two ego boundaries. Without an ego lane a flat-road geometric corridor takes over, in the spirit of [Hoiem2006]: the lateral offset X = (u − c_x)·H_cam/(y − y_horizon) at the box's bottom centre must satisfy |X| ≤ 1.75 m. On the A73 the ego lane exists on about 97 % of lane frames, so the fallback acts on about 3 % of frames. geo_hold adds a hold: the last lead is kept for up to 2.0 s when the selector finds nothing, and without an ego lane a held lead is released once |X| exceeds 1.5 times the half lane width. geo_hold became the default after an ABBA test passed every registered gate (lead agreement with the PC 0.766 to 0.797, lead TTC error 0.978 to 0.890 s, real onsets 2 of 2 in both arms, no false onsets) and the owner approved the A/B video. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_26.result]
 
-### 3.2.9 Map gate S12
+### 3.2.8 Map gate S12
 
 S12 blocks a new lead onset on a divided road when the lead closes faster than the ego vehicle drives. From the lead's rows over the last 1.0 s (at least 3), the closing speed is the negated least-squares slope of range and v_lat the slope of the calibrated lateral position. The onset is blocked when the road is divided, the closing speed exceeds v_ego + m and |v_lat| < 0.5 m/s, with m = 2 m/s. An unknown ego speed, a missing GPS fix or an undivided road never blocks. "Divided" comes from an offline OpenStreetMap table of the driven area: a GPS fix is matched to the nearest way within 15 m whose direction is within 30° of the bearing, and the road counts as divided when that way is one-way (or a dual carriageway) and another one-way runs within 40 m in a direction more than 150° away. On a divided road, a track "in our lane" that closes faster than we drive is the opposite carriageway. The gate acts after the level is computed and only at the onset, The Kotlin port matched its Python mirror on 246 of 246 gate decisions. Section 3.4 covers its selection and default status. [src: apps/android/app/src/proto/java/com/fa26ai71/adas/proto/S12Gate.kt:77-91]
 
@@ -109,7 +131,7 @@ S12 blocks a new lead onset on a divided road when the lead closes faster than t
 
 Both phone models are students of larger teachers trained on public data and adapted to the A73 with explicit leakage rules. Figure 3.2 shows the lineage; Table 3.3 gives what each model costs.
 
-> **[Figure placeholder] Figure 3.2. Model lineage: which data and which teacher produced each model in the shipped pipeline, and where a step failed.** Draw per `charts/FIGURE_SPECS.md` (fig_d2_lineage). <!--fig:fig_d2_lineage-->
+![Figure 3.2. Model lineage: which data and which teacher produced each model in the shipped pipeline, and where a step failed.](charts/fig_d2_lineage.png)
 
 Source: drawn by code from the training records cited in this section.
 
@@ -134,7 +156,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1c.spike_6_lit
 
 The warning stages were selected one change at a time under a registered protocol, and six instruments make each selection auditable. Table 3.4 lists them; Figure 3.3 shows the path a candidate takes and where it can be stopped.
 
-> **[Figure placeholder] Figure 3.3. Evaluation protocol: from registration through offline selection and on-device test to a default change, with the stop point at each step.** Draw per `charts/FIGURE_SPECS.md` (fig_d4_protocol). <!--fig:fig_d4_protocol-->
+![Figure 3.3. Evaluation protocol: from registration through offline selection and on-device test to a default change, with the stop point at each step.](charts/fig_d4_protocol.png)
 
 Source: drawn by code from the protocol rules described in this section.
 

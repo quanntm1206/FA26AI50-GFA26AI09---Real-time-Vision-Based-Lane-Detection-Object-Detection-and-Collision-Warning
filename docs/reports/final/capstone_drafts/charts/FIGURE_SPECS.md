@@ -1,6 +1,6 @@
 # Figure specifications (placeholders until drawn)
 
-Owner decision (2026-11-26): figures that are not rendered by code stay as text placeholders in the report, each with this specification, so they can be drawn later (by hand, draw.io or code). A rendered file `charts/fig_<id>.png` replaces its placeholder automatically (`scripts/figure_placeholders.py`). Already rendered: `fig_fps_ladder`, `fig_thermal`, `fig_gap` (Chapter 5).
+Owner decision (2026-11-26): figures that are not rendered by code stay as text placeholders in the report, each with this specification, so they can be drawn later (by hand, draw.io or code). A rendered file `charts/fig_<id>.png` replaces its placeholder automatically (`scripts/figure_placeholders.py`). Already rendered: `fig_fps_ladder`, `fig_thermal`, `fig_gap` (Chapter 5) and, with the drawing skill, `fig_d1_pipeline`, `fig_d2_lineage`, `fig_d3_data`, `fig_d4_protocol`, `fig_d5_distance_ttc`, `fig_teaser`.
 
 | id | Chapter | Draw | Data / facts and where they are |
 |---|---|---|---|
@@ -16,3 +16,4 @@ Owner decision (2026-11-26): figures that are not rendered by code stay as text 
 | fig_a76_2x2 | 4.5 | 2x2 grid: rows phone path / PC path, columns geo_hold lead / 1.75 m corridor lead; each cell false per hour and valid caught (OURS, V1, OURS_PC, V2); arrows OURS->V1 and OURS_PC->V2 with the paired difference and CI | `final_RP_data/a76_scores/score_a76b.json` |
 | fig_c2k | 4.5 | Bars: false onsets per hour on comma2k19 at level 1 and level 2 by system with exact Poisson 95 % intervals | `charts/data_c2k.csv` |
 | fig_qualitative | 1 / 4.3 | 3 frames from the A73 drive with plates and faces masked: a correct warning; a false warning on an oncoming vehicle inside the lane polygon; a case removed by S12 (owner must confirm each image) | owner |
+| fig_ladder | 4.2 | Dot plot with 95 % intervals where the source has them: one panel per dataset (phone replay 16 clips, KITTI Object validation, nuScenes), rungs B1, V2-M, FUc, L1, L2 (distance, AbsRel) and LS-5, EKF-h, T3 (TTC, MAE or MiD); empty cells omitted | `charts/data_ladder.csv` (columns rung, dataset, metric, value, source) |

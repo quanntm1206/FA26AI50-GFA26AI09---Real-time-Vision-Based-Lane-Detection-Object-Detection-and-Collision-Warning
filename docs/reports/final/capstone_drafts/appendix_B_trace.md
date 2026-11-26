@@ -14,6 +14,7 @@ Table B.1. Which repository files carry the numbers?
 | `docs/reports/app/carla_radar_tradeoff_v53.md` | ch4b | f1f1ed14ebf2e0a6 |
 | `docs/reports/app/fcw_false_warning_v37.md` | ch2, ch4b | b6c7f5e4752e69c8 |
 | `docs/reports/app/final_kpi_v1.md` | ch4a, ch5 | 568123458d421c20 |
+| `docs/reports/app/kitti_replay_v1.json` | ch4a | e89cdf20de9754d6 |
 | `docs/reports/app/lane_stability_methods.md` | ch3 | 3dc486fe4b6bc668 |
 | `docs/reports/app/pc_phone_ladder_v27.md` | ch5 | cb98659a56a1b39d |
 | `docs/reports/app/phone_gap_attribution_v28.md` | ch3, ch5 | f8f554334b3859a1 |
@@ -22,6 +23,7 @@ Table B.1. Which repository files carry the numbers?
 | `docs/reports/app/thermal_fps_v18.md` | ch5 | eed253b0b417e902 |
 | `docs/reports/e5/E5_report.md` | ch5 | cd9b11e3f5bffcb1 |
 | `docs/reports/final/capstone_drafts/charts/data_carla.csv` | ch4b | e49275fafc84a840 |
+| `docs/reports/final/capstone_drafts/charts/data_ladder.csv` | ch4a | 9ffa377c7bf2d2ce |
 | `docs/reports/final/capstone_drafts/frag/base_figures.md` | ch4a | 58c47543fb9921a9 |
 | `docs/reports/final_RP_data/a74_runtime/runtime_74.json` | ch5 | 55f44f567795287e |
 | `docs/reports/final_RP_data/a75_labels/agreement_75f.json` | ch3, ch4b, ch4c | 75b9e1f9c1305648 |
@@ -49,6 +51,7 @@ Table B.2. Which sources lie outside the repository?
 | `offrepo:ResearchVault/incidents/2026-10-15-int8-clrnet-full-graph-qdq-collapse` | ch5 |
 | `offrepo:crash_protocol_v2.json` | ch4b |
 | `offrepo:cv21d_summary.json` | ch4b |
+| `offrepo:depth_v12_compare` | ch4a |
 | `offrepo:gt4_table_v1` | ch4a |
 | `offrepo:p1_fa_holdout_E4R30.json` | ch4b |
-| `offrepo:report_1117` | ch4a |
+| `offrepo:report_1117` | ch3, ch4a |

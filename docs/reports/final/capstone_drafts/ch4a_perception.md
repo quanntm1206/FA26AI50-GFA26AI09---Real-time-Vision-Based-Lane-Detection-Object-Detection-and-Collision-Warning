@@ -27,7 +27,7 @@ Source: A73 and comma2k19 sizes [src: docs/reports/app/app_fps_protocol_v1.json#
 
 Each source has one role. CULane tests whether the lane baselines are reproduced. BDD100K supplies the detector and line-type training data, and KITTI supplies exact LiDAR range for distance and TTC. nuScenes checks that distance methods tuned on KITTI transfer, with nothing trained on it. CARLA gives what no real data can, the exact range, TTC and crash outcome, and comma2k19 gives radar-labelled highway driving for the system comparison, but on a US highway, the opposite of the Vietnamese urban case. Only the A73 drive represents the target setting.
 
-> **[Figure placeholder] Figure 4.1.1. Data sources, roles and splits, with the points at which a test set was opened.** Draw per `charts/FIGURE_SPECS.md` (fig_d3_data). <!--fig:fig_d3_data-->
+![Figure 4.1.1. Data sources, roles and splits, with the points at which a test set was opened.](charts/fig_d3_data.png)
 
 Source: [src: docs/reports/final/capstone_drafts/frag/base_figures.md]
 
@@ -80,7 +80,7 @@ Three limits apply to the whole chapter. First, the target-setting evidence is o
 
 ## 4.2 Perception results
 
-Perception passed its accuracy gates for lane reproduction, the phone detector, tracking and range and TTC replay on KITTI, and failed the parity, line-type, lane-change, fidelity and pipeline-speed gates. Table 4.2.4 lists every registered gate; the paragraphs below give the evidence in the order lane, object, tracking, distance and TTC.
+Perception passed its accuracy gates for lane reproduction, the phone detector, tracking and range and TTC replay on KITTI, and failed the parity, line-type, lane-change, fidelity and pipeline-speed gates. Table 4.2.5 lists every registered gate; the paragraphs below give the evidence in the order lane, object, tracking, distance and TTC.
 
 ### Lane
 
@@ -135,7 +135,7 @@ BoT-SORT on YOLOv8s at 960 reached report IDF1 0.7117 and MOTA 0.6419 on KITTI s
 
 All distance and TTC accuracy results are on KITTI (LiDAR truth) or nuScenes; there is no truth for distance or TTC on Vietnamese roads, so every A73 number is an agreement, not an accuracy. Two detector pairs gave opposite TTC effects and both are reported: D1 against YOLOv10s in the 17/11 integrated pipeline (18 sequences) lowers TTC error by 0.185 s [−0.276, −0.128], and D1 against the model labelled `base` in the detector-only study (21 sequences) raises it by +0.070 s [+0.036, +0.111]. The recipe of `base` is not recorded in the repository, so the second pair cannot be reproduced.
 
-Range uses the pinhole relation Z = f·H/h with a fitted height per class (v2m); the fit uses distance to the nearest face of the box because KITTI's location points to the box centre, which otherwise biases the fitted car height (1.544 m against a true mean of 1.510 m). TTC uses an extended Kalman filter on the log box scale (ekf_h), which replaced a slope of the distance history whose MAE was unusable.
+Section 3.2.5 defines the estimators and Table 3.5 their rungs; Table 4.2.3 scores the shipped pair, and the ladder below scores the others.
 
 Table 4.2.3. How accurate are range and TTC on KITTI, and what does the on40 gate change?
 
@@ -147,15 +147,52 @@ Table 4.2.3. How accurate are range and TTC on KITTI, and what does the on40 gat
 
 Source: [src: docs/reports/app/range_ttc_v13.md#L15-L34]; PC rows are descriptive because KITTI was used many times; precision and recall of PC and phone are not directly comparable because the lead definitions differ. Rows 2 and 3 are the same 16 clips without and with the on40 gate.
 
-Range error by class on the phone is Car 0.078, Pedestrian 0.070, Truck 0.146, Van 0.198 and Cyclist 0.254. The on40 gate cut phone false warnings from 2.69 to 1.637 per minute without changing recall, yet the KPI target of at most 1.0 per minute is not met; recall 0.709 (target at least 0.70) and 2 of 10 missed events (target at most 2) are met [src: docs/reports/app/final_kpi_v1.md#L28-L30]. A road-plane depth method had lower AbsRel than v2m on the PC (difference interval [−0.0135, −0.0005]). Ported to the phone it gave AbsRel 0.0869 (interval of the difference [−0.0104, +0.0032]) and 2.92 false warnings per minute, so it failed two gates and the app keeps v2m. A KLT-based TTC rule lowered TTC MAE on the PC to 0.595 s but lost the one real warning at 560 s on A73 and got a NO-GO. The PC-to-phone gap comes from the detector and the sequence set (21 against 16), not from the app code: the Kotlin port matched the Python reference on 16 of 16 sequences within 1e-5 [src: docs/reports/app/range_ttc_v13.md#L83-L114].
+Range error by class on the phone is Car 0.078, Pedestrian 0.070, Truck 0.146, Van 0.198 and Cyclist 0.254. The on40 gate cut phone false warnings from 2.69 to 1.637 per minute without changing recall, yet the KPI target of at most 1.0 per minute is not met; recall 0.709 (target at least 0.70) and 2 of 10 missed events (target at most 2) are met [src: docs/reports/app/final_kpi_v1.md#L28-L30]. The D5 range (a per-track Kalman filter on ln Z built on FUc) had lower AbsRel than v2m on the PC (difference interval [−0.0135, −0.0005]). Ported to the phone it gave AbsRel 0.0869 (interval of the difference [−0.0104, +0.0032]) and 2.92 false warnings per minute, so it failed two gates and the app keeps v2m. The PC-to-phone gap comes from the detector and the sequence set (21 against 16), not from the app code: the Kotlin port matched the Python reference on 16 of 16 sequences within 1e-5 [src: docs/reports/app/range_ttc_v13.md#L83-L114].
 
 An ego corridor is necessary on KITTI: without one 97.6 % of warnings were false, mostly on parked cars and other lanes, and a fixed corridor raised warning precision from 0.024 to 0.619 at recall 0.858, whereas a corridor built from the detected lane failed its registered rule (recall 0.748). The fixed corridor became the default after the first run, so this check is post-hoc and descriptive [src: offrepo:report_1117#L649-L650].
 
-On nuScenes (23 validation scenes, opened once, parameters tuned on KITTI only) the camera-invariant learned head reached AbsRel 0.1031 against 0.1389 for plain similar triangles, which stayed the best method for pedestrians. For TTC the KLT-augmented extended Kalman filter reached 57.4 MiD (×10^-4) against 73.2 for the plain filter and 246.1 for the two-frame box ratio. The check is descriptive and covers few scenes [src: offrepo:report_1117#L653-L655].
+### Distance and TTC ladder
+
+The shipped range and TTC are the winners of a ladder of rungs (Table 3.5), and Table 4.2.4 lists every rung with the value of each evaluation set that has one; an empty cell means the sources hold no value for that rung on that set. Three findings follow. [src: docs/reports/app/kitti_replay_v1.json#decision_range.verdict]
+
+Distance. V2-M passes its gate. On the phone replay it lowers AbsRel from 0.0997 to 0.0896 (interval of the difference [−0.0148, −0.0034]) and keeps FCW recall above the guard of 0.02 below the baseline (0.136 against 0.145). FUc has the lowest AbsRel of the replay, 0.0792, but its recall 0.118 falls below the guard and it fails, so the app keeps V2-M. Against B1 the geometric rungs show no gain on the research sets: on nuScenes B1 0.1389, V2-M 0.1428 and FUc 0.1412 have overlapping intervals, and on KITTI Object validation V2-M is higher than B1 (+0.0178 [+0.0165, +0.0193]), so the V2-M gain is measured against the original app prior on the replay only. The D5 range beats v2m on the PC but fails two gates on the phone. Among the research heads, L2 has the lowest AbsRel on nuScenes with D1 boxes, 0.1031 against 0.1389 for similar triangles (B1), and on KITTI Object validation, 0.0964. This ranking is not general: with ground-truth boxes L1 is lower on nuScenes (0.1159 against 0.1337 for L2), and for pedestrians alone B1 stays best (0.0662 against 0.1040 for L2, ground-truth boxes, centre truth). L1 and L2 were fixed on KITTI before the 23 nuScenes validation scenes were opened once; neither runs in the app.
+
+TTC. EKF-h passes its gate: on the phone replay it brings TTC MAE from 37.23 s (the slope of the distance history) to about 0.60 s and FCW recall from 0.145 to 0.664. LS-5 reaches 1.14 s but warns falsely 5.14 times per minute against 2.92 for EKF-h. On nuScenes the motion-in-depth error (MiD, |log η̂ − log η|·10^4 with η = 1 − Δt/TTC, lower is better) is 246.1 for the two-frame ratio, 96.3 for LS-5, 73.2 for EKF-h and 57.4 for T3. T3 nevertheless gets a NO-GO. On the PC, under the app's warning rule, it lowers TTC MAE from 0.645 s to 0.596 s but raises false warnings from 0.60 to 0.68 per minute, which fails the gate, so it was not ported; in the earlier A73 replay it also lost the one real warning at 560 s.
+
+Limits. nuScenes has 2 Hz keyframes and no continuous warning events, so it carries AbsRel and MiD only, and no FCW precision, recall or false warnings. The KITTI rows are descriptive because KITTI was used many times, and AbsRel of different sets is not comparable because boxes, truth and filters differ (footnote of the table). [src: offrepo:depth_v12_compare#L1]
+
+Table 4.2.4. Which rungs of the distance and TTC ladder pass their gate, and what does each reach on each set?
+
+| Rung | KITTI PC replay, 21 sequences | Phone replay, 16 clips | KITTI Object validation, AbsRel [95 % CI] | nuScenes research, AbsRel or MiD [95 % CI] | Verdict or gate |
+|---|---|---|---|---|---|
+| Original app (size prior, slope TTC) | – | 0.0997; 37.23; 0.071/0.145; 3.27 | – | – | baseline |
+| B1 | – | – | 0.2213 [0.2019, 0.2480] | 0.1389 [0.1151, 0.1651] | reference |
+| B2 (DisNet) | – | – | – | – | optimistic reference (ground-truth class) |
+| V2 | – | – | – | – | superseded by V2-M |
+| V2-M | – | 0.0896; 47.44; 0.070/0.136; 3.27 | 0.2392 [0.2190, 0.2667] | 0.1428 [0.1198, 0.1683] | PASS (shipped) |
+| FUc | – | 0.0792; 28.89; 0.060/0.118; 3.16 | 0.2299 [0.2091, 0.2586] | 0.1412 [0.1154, 0.1694] | FAIL, recall below guard |
+| D5 (research) | 0.0875; 0.643; 0.654/0.645; 1.43 | 0.0869; 0.629; 0.412/0.700; 2.92 | – | 0.1323 (D4 0.1350) | FAIL, two gates on the phone |
+| L1 (research) | 0.0876; 0.596; 0.671/0.697; 1.20 | – | 0.1379 [0.1316, 0.1451] | 0.1210 [0.1036, 0.1366] | not chosen: AbsRel not below D5 |
+| L2 (research) | – | – | 0.0964 [0.0938, 0.0992] | 0.1031 [0.0938, 0.1143] | research, lowest on nuScenes |
+| Two-frame ratio (reference) | – | – | – | MiD 246.1 [208.3, 300.4] | reference |
+| LS-5 | – | 0.0997; 1.14; 0.423/0.600; 5.14 | – | MiD 96.3 [85.8, 109.2] | passes gate, not chosen |
+| EKF-h | –; 0.645; 0.842/0.583; 0.60 | 0.0997; 0.603; 0.399/0.664; 2.92 | – | MiD 73.2 [61.2, 85.0] | PASS (shipped) |
+| T3 (research) | –; 0.596; 0.862/0.649; 0.68 | – | – | MiD 57.4 [50.2, 64.5] | NO-GO |
+| V2-M + EKF-h | Table 4.2.3 | 0.0896; 0.603; 0.408/0.682; 3.04 | – | – | PASS (shipped pair) |
+
+Source: [src: docs/reports/app/kitti_replay_v1.json#variants; docs/reports/app/range_ttc_v13.md#L15-L34; docs/reports/app/ttc_t3_v15.md; offrepo:depth_v12_compare]
+
+Cells of the two replay columns read AbsRel; TTC MAE in s; FCW precision/recall; false warnings per minute. KITTI PC replay: D1 + ByteTrack on the 21 Tracking training sequences; D5 uses ekf_h and L1 uses T3 under the pipeline's own warning level (amendment 14), EKF-h and T3 use the app rule, on40 without hysteresis (amendment 15). Phone replay: the 16 phone KITTI clips of the app test, original TTC for the distance rows, original range for the TTC rows; the D5 row is the amendment 14 run with D-d. KITTI Object validation: 19,723 objects, D1 boxes, nearest-face truth, AbsRel. nuScenes: 23 validation scenes, D1 boxes, nearest-face truth (AbsRel) or D1 + ByteTrack tracks with truth from the 3D annotations (MiD), after tuning on KITTI only; the D5 value is on tracked boxes. Rows B2 and V2 have no value in the sources read.
+
+> **[Figure placeholder] Figure 4.2.1. Distance and TTC ladder: AbsRel and TTC error of each rung on the phone replay, KITTI Object validation and nuScenes, with 95 % intervals where the source has them.** Draw per `charts/FIGURE_SPECS.md` (fig_ladder). <!--fig:fig_ladder-->
+
+Source: [src: docs/reports/final/capstone_drafts/charts/data_ladder.csv]
+
+### Gate scorecard
 
 Perception accuracy on public data does not by itself predict warning quality on the phone. A detector that matches its teacher within 0.05 mAP50 and a range error of 9 % AbsRel still produce 1.637 false warnings per minute on KITTI with the on40 gate, and the ego corridor, not the detector, removed most of the false warnings in the corridor check. The reasons for false warnings on the A73 drive, and the signals that reduce them, are the subject of Section 4.3. The scorecard below collects every registered perception gate, including the failures, so that the later chapters can state which perception limits were known beforehand.
 
-Table 4.2.4. Which registered perception gates passed, and which failed?
+Table 4.2.5. Which registered perception gates passed, and which failed?
 
 | Component | Registered gate | Result | Verdict |
 |---|---|---|---|
@@ -188,4 +225,4 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json]; rows marked 17/11 and 
 > **Findings.**
 > - Lane and detector accuracy gates passed (CULane reproduced within −0.44 to +1.04 F1; phone detector mAP50 0.5748), while parity, line-type, lane-change and fidelity gates failed; the phone lane and detector are therefore adequate for the pipeline but do not reproduce their PC teachers.
 > - GT4 lowers AP7 by about 0.16 for all models without changing their order; D4-7c is not accepted and R1 is accepted only provisionally.
-> - Range and TTC replay is descriptive: D-d with v2m and ekf_h gives AbsRel 0.0905 and TTC MAE 0.628 s, and the on40 gate cuts phone false warnings from 2.69 to 1.637 per minute, still above the 1.0 target.
+> - Range and TTC replay is descriptive: D-d with v2m and ekf_h gives AbsRel 0.0905 and TTC MAE 0.628 s, and the on40 gate cuts phone false warnings from 2.69 to 1.637 per minute, still above the 1.0 target. On the ladder, V2-M and EKF-h pass their gates, FUc has the lowest replay AbsRel but fails on warning recall, T3 is a NO-GO, and the research head L2 has the lowest nuScenes AbsRel (0.1031 against 0.1389 for B1).

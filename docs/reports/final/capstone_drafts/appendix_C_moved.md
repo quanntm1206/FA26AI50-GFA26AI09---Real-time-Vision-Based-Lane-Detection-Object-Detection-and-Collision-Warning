@@ -96,21 +96,21 @@ Source: [src: offrepo:vault_e5_phone_students]
 
 All estimators use Z = f·H/h and differ in how they set H per class.
 
-- B1 uses textbook heights (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m).
+- Rung B1 (distance; not the KITTI split or the ABBA arm of the same name) uses textbook heights (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m).
 - B2 and B2e are DisNet [13], a 3×100 multilayer perceptron, with three seeds averaged in B2e. It uses the ground-truth class even with detector boxes, so it is an optimistic reference.
 - V2 fits an effective height per class, H_eff = median(Z·h/f), on the training day.
 - V2-M (shipped as v2m) fits heights against the distance to the nearest corner, Z_near = Z − (l/2·|sin r_y| + w/2·|cos r_y|), which corrects the reference error of KITTI's centre-based location Z.
 - FUc fuses V2-M with a road-plane cue in log space with inverse-variance weights and a per-camera offset calibrated without labels. It was added after the first validation run, so its validation score is optimistic. The PC pipeline keeps FUc.
-- L1 and L2 are light learned heads on the geometric rungs, fixed on KITTI only.
+- L1 (research) is a residual head on FUc, an ensemble of three seeds. L2 (research) is a camera-invariant head on the rung that also uses the box width, trained with seeds 17, 29 and 41; its int8 export is 3.49 MB (10.64 MB in fp32). Both were fixed on KITTI only, before nuScenes was opened.
 
 [src: docs/reports/app/final_kpi_v1.md#L49]
 
 ### C.2.6 TTC filters
 
 - app (raw): the app's original TTC from the slope of the range history; MAE 30.7 s on KITTI development. It is kept only as the NAIVE baseline.
-- LS-5: a least-squares slope of ln h over the last 5 frames, TTC = max(1/s − (w−1)/(2·fps), 0).
-- ekf_h (shipped): Section 3.2.6. Parameters tuned on development sequences and locked on 09/11/2026. The state 1/TTC is the variable of the inverse-TTC thresholds of the CAMP FCW work [Kiefer2003].
-- T3 (research): ekf_h plus a second scale cue from KLT feature tracks inside the box; NO-GO under on40.
+- LS-5 (TTC): a least-squares slope of ln h over the last 5 frames, TTC = max(1/s − (w−1)/(2·fps), 0).
+- EKF-h (shipped as ekf_h): Section 3.2.5. Parameters tuned on development sequences and locked on 09/11/2026. The state 1/TTC is the variable of the inverse-TTC thresholds of the CAMP FCW work [Kiefer2003].
+- T3 (research): EKF-h plus a second scale cue from KLT feature tracks inside the box; NO-GO under on40.
 
 [src: docs/reports/app/final_kpi_v1.md#L50]
 
@@ -201,6 +201,8 @@ The student is UFLDv2 at 800×320 distilled from CLRNet-R18 and exported with QD
 #### Distance, TTC and vehicle-type classifiers
 
 All distance methods use Z = f·H/h and differ in how H is set. B1 uses textbook heights (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m). B2 is DisNet [13], a 3×100 perceptron with three seeds. V2 fits H_eff = median(Z·h/f) per class on the training day. V2-M (v2m) fits heights against the distance to the nearest corner. FUc adds a road-plane cue calibrated per camera without labels and fused in log space; it was added after the first validation run, so its validation score is optimistic. L1 and L2 are light learned heads, fixed on KITTI before nuScenes was opened. TTC methods: LS-5 is a least-squares fit of ln h over 5 frames; EKF-h (ekf_h) is an extended Kalman filter per track with state [ln scale, r], r = 1/TTC, sigma_a = 10 scaled by distance, sigma_e = 1.5, innovation gating and hysteresis (off only above 3.2 s for Warning and 1.8 s for Critical, hold at least 0.5 s), parameters locked on 09/11/2026; T3 adds a KLT scale cue. The detector for the distance tables is YOLOv10s at 640, matched one to one at IoU 0.5, unless a table names D1 [src: offrepo:report_1117#L398-L411].
+
+Detail of the distance and TTC ladder (Table 4.2.4). On the KITTI B1-eval tracks (D1 + ByteTrack, truth per ground-truth track, descriptive) the TTC error MiD (×10^-4) is 156.8 [140.7, 174.8] for the two-frame ratio, 119.4 [101.0, 142.3] for LS-5, 94.7 [83.9, 107.8] for EKF-h and 77.0 [67.6, 87.7] for T3, with 253.1, 89.3, 44.7 and 44.7 false alert events per hour; the same ordering holds on nuScenes (246.1, 96.3, 73.2, 57.4). The paired difference T3 − EKF-h on nuScenes is −15.18 [−22.40, −8.44], and EKF-h − LS-5 is −17.10 [−23.64, −10.60]. For distance, the paired differences on nuScenes (D1 boxes, nearest-face truth) are V2-M − B1 +0.0039 [−0.0004, +0.0077], FUc − V2-M −0.0016 [−0.0086, +0.0042] and L2 minus the D4 rung −0.0321 [−0.0460, −0.0174]; D5 − D4 on 2,460 tracked boxes is −0.0027 [−0.0062, +0.0011]. Rungs B2 (DisNet) and V2 have no value in the repository files read for Table 4.2.4: DisNet appears only as a published number from another paper, which is not like for like. [src: offrepo:depth_v12_compare#L1]
 
 Two yolo11s-cls heads are selected by the detector class: car (four size groups; CompCars) and truck (MIO-TCD), with 50 % of the training crops degraded to look like dashcam images. The first single classifier predicted a truck type for 66 % of BDD100K car boxes because truck classes came only from surveillance images. Version 2 reaches validation top-1 0.9105 (car) and 0.9474 (truck) on unseen models; on agent-labelled BDD100K silver labels 0.810 and 0.785, the truck figure only after a merge chosen on the same set (n = 93) and therefore optimistic. In CARLA the truck sub-type head was right on 0.31 of frames and was not adopted [src: docs/reports/object/FA26AI71_Object_Report.md#L177-L202].
 

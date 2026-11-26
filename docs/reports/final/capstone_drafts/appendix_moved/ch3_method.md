@@ -58,21 +58,21 @@ Source: [src: offrepo:vault_e5_phone_students]
 
 All estimators use Z = f·H/h and differ in how they set H per class.
 
-- B1 uses textbook heights (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m).
+- Rung B1 (distance; not the KITTI split or the ABBA arm of the same name) uses textbook heights (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m).
 - B2 and B2e are DisNet [13], a 3×100 multilayer perceptron, with three seeds averaged in B2e. It uses the ground-truth class even with detector boxes, so it is an optimistic reference.
 - V2 fits an effective height per class, H_eff = median(Z·h/f), on the training day.
 - V2-M (shipped as v2m) fits heights against the distance to the nearest corner, Z_near = Z − (l/2·|sin r_y| + w/2·|cos r_y|), which corrects the reference error of KITTI's centre-based location Z.
 - FUc fuses V2-M with a road-plane cue in log space with inverse-variance weights and a per-camera offset calibrated without labels. It was added after the first validation run, so its validation score is optimistic. The PC pipeline keeps FUc.
-- L1 and L2 are light learned heads on the geometric rungs, fixed on KITTI only.
+- L1 (research) is a residual head on FUc, an ensemble of three seeds. L2 (research) is a camera-invariant head on the rung that also uses the box width, trained with seeds 17, 29 and 41; its int8 export is 3.49 MB (10.64 MB in fp32). Both were fixed on KITTI only, before nuScenes was opened.
 
 [src: docs/reports/app/final_kpi_v1.md#L49]
 
 ## C.3.6 TTC filters
 
 - app (raw): the app's original TTC from the slope of the range history; MAE 30.7 s on KITTI development. It is kept only as the NAIVE baseline.
-- LS-5: a least-squares slope of ln h over the last 5 frames, TTC = max(1/s − (w−1)/(2·fps), 0).
-- ekf_h (shipped): Section 3.2.6. Parameters tuned on development sequences and locked on 09/11/2026. The state 1/TTC is the variable of the inverse-TTC thresholds of the CAMP FCW work [Kiefer2003].
-- T3 (research): ekf_h plus a second scale cue from KLT feature tracks inside the box; NO-GO under on40.
+- LS-5 (TTC): a least-squares slope of ln h over the last 5 frames, TTC = max(1/s − (w−1)/(2·fps), 0).
+- EKF-h (shipped as ekf_h): Section 3.2.5. Parameters tuned on development sequences and locked on 09/11/2026. The state 1/TTC is the variable of the inverse-TTC thresholds of the CAMP FCW work [Kiefer2003].
+- T3 (research): EKF-h plus a second scale cue from KLT feature tracks inside the box; NO-GO under on40.
 
 [src: docs/reports/app/final_kpi_v1.md#L50]
 
