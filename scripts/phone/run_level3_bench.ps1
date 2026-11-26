@@ -11,6 +11,7 @@ param(
     [string]$Device = "192.168.101.13:5555",
     [string]$Out = "E:/week_runs/a58/level3",
     [string[]]$Variants = @("op_qdq_htp", "op_fp32_cpu", "app_lane_htp", "app_det"),
+    [string[]]$Jobs = @(),                     # addendum 75c: "name=variant=file" entries (other projects' models), replaces -Variants
     [int]$Passes = 2,
     [int]$CoolMaxMin = 20,
     [int]$RunTimeoutMin = 40,
@@ -52,10 +53,11 @@ function Wait-Gate([string]$name) {
         Start-Sleep -Seconds 30
     }
 }
-function Invoke-Op([string]$variant, [string]$tag, [bool]$placement) {
+function Invoke-Op([string]$variant, [string]$tag, [bool]$placement, [string]$file = "") {
+    if (-not $file) { $file = $files[$variant] }
     Sh "rm -f $dir/$tag.json $dir/DONE_$tag; input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard; logcat -c" | Out-Null
     $extra = if ($placement) { "--es op_placement 1" } else { "" }
-    & $Adb -s $Device shell "am start -S -W -n $pkg/com.fa26ai71.adas.proto.BenchActivity --es op_variant $variant --es op_file $($files[$variant]) --es op_tag $tag $extra" | Out-Null
+    & $Adb -s $Device shell "am start -S -W -n $pkg/com.fa26ai71.adas.proto.BenchActivity --es op_variant $variant --es op_file $file --es op_tag $tag $extra" | Out-Null
     $samples = New-Object System.Collections.Generic.List[object]
     $t0 = Get-Date
     while ($true) {
@@ -81,16 +83,19 @@ if ($Stage -eq "placement") {
 }
 
 $order = @()
+if ($Jobs.Count -gt 0) { $Variants = @($Jobs | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 for ($p = 0; $p -lt $Passes; $p++) { $order += , $(if ($p % 2 -eq 0) { $Variants } else { $Variants[($Variants.Count - 1)..0] }) }
 $pi = 0
 foreach ($pass in $order) {
     $pi++
     foreach ($v in $pass) {
+        $file = ""; $variant = $v
+        if ($Jobs.Count -gt 0) { $nm, $variant, $file = $v -split "=", 3; $v = $nm }
         $tag = "${v}_p$pi"
         if (Test-Path "$Out/bench_raw/$tag.json") { Write-Output "SKIP $tag"; continue }
         $s = Wait-Gate $tag
         Write-Output "START $tag $(Get-Date -Format o) battery=$($s.level) % thermal=$($s.thermal) skin=$($s.skin) bat_c=$($s.bat) powered=[$($s.powered -join ',')]"
-        Invoke-Op $v $tag $false
+        Invoke-Op $variant $tag $false $file
         $e = Get-State
         $r = Get-Content "$Out/bench_raw/$tag.json" -Raw | ConvertFrom-Json
         Write-Output "END   $tag ok=$($r.ok) error=$($r.error) battery=$($e.level) % powered=[$($e.powered -join ',')]"
