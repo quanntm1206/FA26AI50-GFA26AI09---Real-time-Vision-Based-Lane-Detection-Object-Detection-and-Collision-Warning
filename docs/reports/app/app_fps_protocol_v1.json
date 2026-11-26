@@ -2943,6 +2943,16 @@
    "parity_not_gate": "LYNE_PHONE vs LYNE_A (PC port, 10 Hz, .pt 320) on the same segments: onsets / h and lead-box agreement are reported as a port-fidelity check; differences are attributed to the int8 tier model, frame drops and the brake-light cue (on the phone only); no gate, the PC port numbers stay as recorded",
    "other_projects_on_phone": "Vehicle-CV-ADAS, self-driving-ish and open-adas are desktop Python pipelines with no Android build; only their models' on-device latency can be measured (BenchActivity op_fp32_cpu / app_det variants) and is reported as model latency, not as a pipeline run; openpilot / flowpilot on-device numbers stay those of amendment 58c",
    "claims": "the claims_rule of amendment 75 applies unchanged; LYNE_PHONE vs OURS phone (74) is a same-device, same-segment comparison of two native pipelines"
+  },
+  "addendum_75d": {
+   "registered": "2026-11-26 09:21, owner approved; before any A73 number of 75 (labels are blind; no per-system count of the new labels has been computed)",
+   "finding": "while labelling, the owner sees many warnings on vehicles that are far ahead in the ego lane and not closing; under the IVBSS rule they are valid + threat n = neutral, which enters neither false / h nor PPV (valid threat / (valid threat + invalid)), so a system that warns often on far, non-closing leads is not penalised",
+   "rule": "the label page gets an optional flag 'nuisance' = f (button / key F), offered only when label = valid and threat_developed = n: the warning was unnecessary (lead far away / not closing). Exported as column 'nuisance' (f or empty; forced empty unless valid + n). Earlier owner labels (label_t11, label_a59) have no such column",
+   "secondary_metrics": [
+    "nuisance / h = onsets flagged f per hour (75 batches only; with the 75b ratio estimate for unlabelled clusters, same as invalid)",
+    "strict PPV = valid threat / all labelled onsets (valid threat + invalid + neutral), for every system and every label batch"
+   ],
+   "unchanged": "primary metrics, claims rule and countings of amendment 75 / 75b stay as registered; the secondary metrics are reported next to them and cannot turn a primary verdict"
   }
  }
 }
