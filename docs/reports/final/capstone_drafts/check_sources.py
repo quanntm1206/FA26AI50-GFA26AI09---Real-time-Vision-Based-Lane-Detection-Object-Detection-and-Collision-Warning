@@ -58,6 +58,20 @@ def resolve_json(obj, keypath: str):
 
 _json_cache: dict[str, object] = {}
 
+REPO = ROOT.parents[3]            # .../docs/reports/final/capstone_drafts -> repository root
+
+
+def resolve_repo(p: str) -> Path:
+    """A tag path is taken as given, else relative to the repository root, else as a file name under docs/reports/app (protocol)."""
+    fp = Path(p)
+    if fp.exists():
+        return fp
+    for cand in (REPO / p, REPO / "docs/reports/app" / p):
+        if cand.exists():
+            return cand
+    return fp
+
+
 
 def check_one(spec: str) -> tuple[str, str]:
     """Return (status, detail). status in OK, PARTIAL, MISSING_PATH, MISSING_KEY, BAD_LINE."""
@@ -69,12 +83,14 @@ def check_one(spec: str) -> tuple[str, str]:
     details = []
     for single in [s.strip() for s in path.split(";") if s.strip()]:
         for p in expand(single):
-            fp = Path(p)
+            if p.startswith('offrepo:'):
+                continue                         # SPEC.md 3.6: file outside the repository, listed in Appendix B
+            fp = resolve_repo(p)
             cl = re.match(r"^(.*\.\w+):(\d+)(?:-(\d+))?$", p)
-            if not fp.exists() and cl and Path(cl.group(1)).exists():
+            if not fp.exists() and cl and resolve_repo(cl.group(1)).exists():
                 # code citation file:line or file:start-end
                 need = int(cl.group(3) or cl.group(2))
-                with open(cl.group(1), encoding="utf-8", errors="replace") as fh:
+                with open(resolve_repo(cl.group(1)), encoding="utf-8", errors="replace") as fh:
                     n = sum(1 for _ in fh)
                 if n < need:
                     return "BAD_LINE", f"{cl.group(1)} has {n} lines < {need}"

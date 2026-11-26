@@ -1,0 +1,350 @@
+{
+ "s0_false_l1_per_h_a58": {
+  "render": "26.21",
+  "unit": "/h",
+  "what": "S0 false level>=1 per hour, amendment 58 count, 11 segments",
+  "src": "docs/reports/app/app_fps_protocol_v1.json#stats_plan_v1.result.b_poisson.S0",
+  "stale": [],
+  "required": true
+ },
+ "s12_false_l1_per_h": {
+  "render": "24.2",
+  "unit": "/h",
+  "what": "S12 false level>=1 per hour, 11 segments",
+  "src": "docs/reports/app/app_fps_protocol_v1.json#stats_plan_v1.result.b_poisson.S12",
+  "stale": [],
+  "required": true
+ },
+ "s12_minus_s0_ci": {
+  "render": "-3.84",
+  "unit": "",
+  "what": "S12 - S0 false level>=1 per hour, lower bound of the 95 % bootstrap interval (-2.02 [-3.84, -0.42])",
+  "src": "docs/reports/app/app_fps_protocol_v1.json#stats_plan_v1.result.a_bootstrap",
+  "stale": [],
+  "required": true
+ },
+ "s12_threats_lost": {
+  "render": "0 of 87",
+  "unit": "",
+  "what": "valid threats lost by S12",
+  "src": "docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final",
+  "stale": [],
+  "required": true
+ },
+ "a75_OURS_false_l1_per_h": {
+  "render": "26.9",
+  "unit": "",
+  "what": "OURS false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OURS.a73",
+  "stale": [
+   "27.2"
+  ],
+  "required": true
+ },
+ "a75_OURS_valid_caught": {
+  "render": "97",
+  "unit": "",
+  "what": "OURS valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OURS.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_OURS_strict_ppv": {
+  "render": "0.51",
+  "unit": "",
+  "what": "OURS strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OURS.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_OURS_PC_false_l1_per_h": {
+  "render": "19.1",
+  "unit": "",
+  "what": "OURS_PC false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OURS_PC.a73",
+  "stale": [],
+  "required": true
+ },
+ "a75_OURS_PC_valid_caught": {
+  "render": "40",
+  "unit": "",
+  "what": "OURS_PC valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OURS_PC.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_OURS_PC_strict_ppv": {
+  "render": "0.35",
+  "unit": "",
+  "what": "OURS_PC strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OURS_PC.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_OP_false_l1_per_h": {
+  "render": "1.1",
+  "unit": "",
+  "what": "OP false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OP.a73",
+  "stale": [],
+  "required": true
+ },
+ "a75_OP_valid_caught": {
+  "render": "16",
+  "unit": "",
+  "what": "OP valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OP.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_OP_strict_ppv": {
+  "render": "0.80",
+  "unit": "",
+  "what": "OP strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OP.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_FP_false_l1_per_h": {
+  "render": "4.1",
+  "unit": "",
+  "what": "FP false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.FP.a73",
+  "stale": [],
+  "required": true
+ },
+ "a75_FP_valid_caught": {
+  "render": "25",
+  "unit": "",
+  "what": "FP valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.FP.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_FP_strict_ppv": {
+  "render": "0.52",
+  "unit": "",
+  "what": "FP strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.FP.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_LYNE_false_l1_per_h": {
+  "render": "17.2",
+  "unit": "",
+  "what": "LYNE false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.LYNE.a73",
+  "stale": [],
+  "required": true
+ },
+ "a75_LYNE_valid_caught": {
+  "render": "78",
+  "unit": "",
+  "what": "LYNE valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.LYNE.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_LYNE_strict_ppv": {
+  "render": "0.44",
+  "unit": "",
+  "what": "LYNE strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.LYNE.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_VCA_false_l1_per_h": {
+  "render": "18.4",
+  "unit": "",
+  "what": "VCA false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.VCA.a73",
+  "stale": [],
+  "required": true
+ },
+ "a75_VCA_valid_caught": {
+  "render": "54",
+  "unit": "",
+  "what": "VCA valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.VCA.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_VCA_strict_ppv": {
+  "render": "0.37",
+  "unit": "",
+  "what": "VCA strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.VCA.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_SDI_false_l1_per_h": {
+  "render": "17.2",
+  "unit": "",
+  "what": "SDI false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.SDI.a73",
+  "stale": [],
+  "required": true
+ },
+ "a75_SDI_valid_caught": {
+  "render": "79",
+  "unit": "",
+  "what": "SDI valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.SDI.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_SDI_strict_ppv": {
+  "render": "0.36",
+  "unit": "",
+  "what": "SDI strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.SDI.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_LYNE_A_false_l1_per_h": {
+  "render": "22.3",
+  "unit": "",
+  "what": "LYNE_A false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.LYNE_A.a73",
+  "stale": [],
+  "required": true
+ },
+ "a75_LYNE_A_valid_caught": {
+  "render": "35",
+  "unit": "",
+  "what": "LYNE_A valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.LYNE_A.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_LYNE_A_strict_ppv": {
+  "render": "0.30",
+  "unit": "",
+  "what": "LYNE_A strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.LYNE_A.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_VCA_A_false_l1_per_h": {
+  "render": "9.2",
+  "unit": "",
+  "what": "VCA_A false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.VCA_A.a73",
+  "stale": [],
+  "required": true
+ },
+ "a75_VCA_A_valid_caught": {
+  "render": "73",
+  "unit": "",
+  "what": "VCA_A valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.VCA_A.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_VCA_A_strict_ppv": {
+  "render": "0.19",
+  "unit": "",
+  "what": "VCA_A strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.VCA_A.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_OADAS_A_false_l1_per_h": {
+  "render": "39.5",
+  "unit": "",
+  "what": "OADAS_A false level>=1 per hour (estimate), A73 11 segments, all owner labels",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OADAS_A.a73",
+  "stale": [],
+  "required": true
+ },
+ "a75_OADAS_A_valid_caught": {
+  "render": "28",
+  "unit": "",
+  "what": "OADAS_A valid threats caught",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OADAS_A.a73.valid_threats_caught",
+  "stale": [],
+  "required": false
+ },
+ "a75_OADAS_A_strict_ppv": {
+  "render": "0.13",
+  "unit": "",
+  "what": "OADAS_A strict PPV",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems.OADAS_A.a73.secondary_75d.strict_ppv",
+  "stale": [],
+  "required": false
+ },
+ "a75_ours_minus_ours_pc_ci": {
+  "render": "0.0 to 16.1",
+  "unit": "",
+  "what": "OURS - OURS_PC false level>=1 per hour, pessimistic 95 % CI (claim: no measurable difference)",
+  "src": "docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#paired_OURS_minus.OURS_PC",
+  "stale": [
+   "0.6 to 16.3"
+  ],
+  "required": true
+ },
+ "a76_V1_OURS_corridor_false_l1_per_h": {
+  "render": "17.5",
+  "unit": "",
+  "what": "V1_OURS_corridor false level>=1 per hour (estimate), ablation",
+  "src": "docs/reports/final_RP_data/a76_scores/score_a76b.json#systems.V1_OURS_corridor",
+  "stale": [],
+  "required": true
+ },
+ "a76_V2_OURS_PC_geo_hold_lanes_false_l1_per_h": {
+  "render": "22.2",
+  "unit": "",
+  "what": "V2_OURS_PC_geo_hold_lanes false level>=1 per hour (estimate), ablation",
+  "src": "docs/reports/final_RP_data/a76_scores/score_a76b.json#systems.V2_OURS_PC_geo_hold_lanes",
+  "stale": [],
+  "required": true
+ },
+ "a76_ours_minus_v1_ci": {
+  "render": "3.0 to 17.4",
+  "unit": "",
+  "what": "OURS - V1 false level>=1 per hour, 95 % CI",
+  "src": "docs/reports/final_RP_data/a76_scores/score_a76b.json#paired.OURS_minus_V1_OURS_corridor",
+  "stale": [],
+  "required": true
+ },
+ "kappa_label": {
+  "render": "0.990",
+  "unit": "",
+  "what": "Cohen kappa of the label, owner review vs second labeller, 484 clusters",
+  "src": "docs/reports/final_RP_data/a75_labels/agreement_75f.json#agreement_owner_review_vs_labeller2_0501_0984.label",
+  "stale": [],
+  "required": true
+ },
+ "kappa_threat": {
+  "render": "0.070",
+  "unit": "",
+  "what": "Cohen kappa of valid-threat, same pair",
+  "src": "docs/reports/final_RP_data/a75_labels/agreement_75f.json#agreement_owner_review_vs_labeller2_0501_0984.valid_threat",
+  "stale": [],
+  "required": true
+ },
+ "ncap_audible_passes": {
+  "render": "0 of 7",
+  "unit": "",
+  "what": "audible NHTSA passes per scenario (LVS, LVM, LVD)",
+  "src": "docs/reports/app/app_fps_protocol_v1.json#amendment_71.result.audible",
+  "stale": [],
+  "required": true
+ },
+ "oracle_d_rule_s": {
+  "render": "1.4",
+  "unit": "s",
+  "what": "median warning-time loss from the rule, seconds",
+  "src": "docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pooled_median_components_s.d_rule",
+  "stale": [],
+  "required": true
+ },
+ "oracle_d_perc_s": {
+  "render": "0.6",
+  "unit": "s",
+  "what": "median warning-time loss from perception, seconds",
+  "src": "docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pooled_median_components_s.d_perc",
+  "stale": [],
+  "required": true
+ }
+}
