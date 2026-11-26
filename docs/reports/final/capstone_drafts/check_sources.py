@@ -70,6 +70,15 @@ def check_one(spec: str) -> tuple[str, str]:
     for single in [s.strip() for s in path.split(";") if s.strip()]:
         for p in expand(single):
             fp = Path(p)
+            cl = re.match(r"^(.*\.\w+):(\d+)(?:-(\d+))?$", p)
+            if not fp.exists() and cl and Path(cl.group(1)).exists():
+                # code citation file:line or file:start-end
+                need = int(cl.group(3) or cl.group(2))
+                with open(cl.group(1), encoding="utf-8", errors="replace") as fh:
+                    n = sum(1 for _ in fh)
+                if n < need:
+                    return "BAD_LINE", f"{cl.group(1)} has {n} lines < {need}"
+                continue
             if not fp.exists():
                 return "MISSING_PATH", p
             if not loc or fp.is_dir():
