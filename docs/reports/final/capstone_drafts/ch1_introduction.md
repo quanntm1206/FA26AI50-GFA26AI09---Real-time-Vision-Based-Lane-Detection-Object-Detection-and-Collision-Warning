@@ -32,7 +32,7 @@ The report asks four questions. They are answered in Chapters 4 and 5 and summar
 
 ## 1.4 Approach
 
-We built a complete pipeline (Chapter 3) and then treated its warning quality as a pre-registered experimental programme. Before the first number of each experiment existed, we wrote down the candidate change, the data, the metric, the gate and the decision rule. A gate was not relaxed after its result was seen, with one disclosed owner override (Section 3.4). The programme ran as 76 numbered amendments ("amendments") on a phone drive in Ho Chi Minh City, with leave-one-segment-out selection, paired bootstrap intervals and tests on the device in A-B-B-A order. Most experiments failed their gates, and the report keeps those results because they are the evidence for what does not work.
+We built a complete pipeline (Chapter 3) and then treated its warning quality as a pre-registered experimental programme. Each candidate change, its data, metric, gate and decision rule was written into a self-maintained protocol file before it was scored. Post-hoc choices and one owner override are flagged where they occur (Section 3.4) and listed in Appendix A. The programme ran as 76 numbered amendments ("amendments") on a phone drive in Ho Chi Minh City, with leave-one-segment-out selection, paired bootstrap intervals and tests on the device in A-B-B-A order. Most experiments failed their gates, and the report keeps those results because they are the evidence for what does not work.
 
 ## 1.5 Contributions
 

@@ -17,7 +17,9 @@ Table 6.1. What did each research question find, how strong is the evidence, and
 
 The main lesson is about where the errors come from. The perception models meet their own gates on public benchmarks, yet the shipped pipeline warns falsely about 27 times per hour of driving on the test segments, because the choice of the lead vehicle, not the detection of vehicles, is what fails: a vehicle in the opposite carriageway enters the ego-lane polygon, and a predicted TTC makes it a threat. The one experiment that passed its gate was conditioned on a map of divided roads rather than on image features alone, and it removes only a few invalid onsets because most invalid onsets lie on undivided city roads. The oracle and ablation results point the same way for the parts they cover: the warning rule and lead selection are levers; the ablation could not separate detector, tracker and range, so it does not show that a better detector would not help.
 
-The comparison adds a trade-off, not a ranking. Systems whose warnings are rare (OP, FP) have few false warnings and few valid-threat onsets; OURS warns more and catches more. Which point on that curve is acceptable depends on the user, and our labels cannot settle it alone, because the metrics that use the threat flag change with the person who sets it.
+The warning chain itself is not shown to help on this drive. On six phone segments the naive box-scale TTC baseline, which lacks ekf_h, on40 and S12 but shares detector, lane model and lead selection, gave 14.7 false warnings per hour against about 29 for the full stack, with 63 against 69 valid-threat onsets (the difference is borderline, Section 4.5). Filters that lower TTC error on KITTI did not lower false warnings on the A73 drive.
+
+The comparison adds a trade-off, not a ranking. Systems whose warnings are rare (OP, FP) have few false warnings and few valid-threat onsets; OURS warns more and has more valid-threat onsets. Which point on that curve is acceptable depends on the user, and our labels cannot settle it alone, because the metrics that use the threat flag change with the person who sets it.
 
 ## 6.3 Threats to validity
 
@@ -36,6 +38,6 @@ The comparison adds a trade-off, not a ranking. Systems whose warnings are rare 
 5. Maps of divided roads beyond one city, and a check of how often the S12 gate would fire elsewhere.
 
 > **Findings.**
-> - The phone pipeline runs in real time when cool and fails the frame-rate gate when hot; the main error is the choice of lead, not detection.
+> - The phone pipeline runs in real time when cool and fails the frame-rate gate when hot; changing the lead rule alone measurably changes false warnings, while the role of the detector could not be isolated.
 > - Only a map-conditioned gate reduced false warnings without losing real ones in leave-one-segment-out, and it is a hypothesis for a new drive; the comparison shows a recall-versus-false-warning trade-off, not a winner.
 > - All claims are bounded by one driver, one city and about 4.3 hours; the next step is an out-of-sample drive.

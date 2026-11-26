@@ -68,7 +68,7 @@ Table 4.5.2. How many false warnings per hour does each system produce on the A7
 Source: [src: docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems].
 
 - Only OADAS_A (39.5 per hour) has more false warnings than OURS (26.9, Poisson 95 % 21.3 to 33.5). The other tier B systems sit at 17.2 to 19.1 per hour; OP and FP at 1.1 and 4.1.
-- OURS also catches the most valid threats (97, against 16 for OP and 25 for FP). The low false rate of OP and FP goes with few warnings overall, so the false-rate column must be read with the valid-caught column.
+- OURS also has the most valid-threat onsets (97, against 16 for OP and 25 for FP). The low false rate of OP and FP goes with few warnings overall, so the false-rate column must be read with the valid-caught column.
 - VCA_A has a low false rate (9.5 per hour, pessimistic) but a nuisance rate of 86.8 per hour and a strict PPV of 0.19: it warns often on far leads that do not close.
 - On the phone, LYNE_PHONE has 21.4 false warnings per hour, 30 valid-threat onsets and a nuisance rate of 15.3 per hour; PHONE_OURS has 28.9 and 69, PHONE_NAIVE 14.7 and 63.
 
@@ -121,9 +121,9 @@ Source: Table 4.5.4.
 The reading is descriptive, as registered.
 
 - Changing the lead rule has a measurable effect on the phone path. With only the lead rule changed, OURS goes from 191 to 129 onsets and from 26.9 to 17.5 false warnings per hour (OURS - V1 is 9.4, CI 3.0 to 17.4), more than the whole OURS - OURS_PC gap. V1 is then not measurably different from OURS_PC (V1 - OURS_PC: -1.7, CI -7.6 to 2.7). This agrees with the root cause of Section 4.3: oncoming or adjacent vehicles swallowed by the ego-lane polygon.
-- The price is recall: V1 catches 53 valid threats against 97 for OURS (difference 44, CI 15 to 80). The lane-polygon lead that gives OURS its valid threats is also the source of most of its false level 1 warnings.
+- The price is recall: V1 has 53 valid-threat onsets against 97 for OURS (difference 44, CI 15 to 80). The lane-polygon lead that gives OURS its valid threats is also the source of most of its false level 1 warnings.
 - On the PC path the change is smaller. Putting geo_hold and the lane polygon on the PC runs moves false warnings from 19.1 to 22.2 per hour (not measurable, -3.0, CI -9.9 to 3.4) and valid threats from 40 to 58 (-18, CI -37 to -4).
-- Detector, tracker and range matter less and only under one lead rule. With geo_hold, OURS has more false warnings than V2 (4.7 per hour, CI 0.3 to 9.4, borderline); with the corridor, V1 and OURS_PC do not differ, and V1 catches 13 more valid threats (CI 4 to 24).
+- Detector, tracker and range were varied together, so their separate effects are unknown. With geo_hold, OURS has more false warnings than V2 (4.7 per hour, CI 0.3 to 9.4, borderline); with the corridor, V1 and OURS_PC do not differ, and V1 has 13 more valid-threat onsets (CI 4 to 24).
 - The effects do not add up (9.4 per hour on one path, not measurable on the other), and the audible false rate does not differ measurably in any of the five pairs. V1 and V2 are diagnostic rows, not products; the app keeps geo_hold.
 
 ### 4.5.5 CARLA and runtime
@@ -160,6 +160,6 @@ Runtime. Chapter 5 reports the phone runtime of OURS, NAIVE and LYNE_PHONE; thei
 - Tier A on comma2k19 and KITTI uses a camera model that the original projects were not built for, so the VCA_A and OADAS_A rows mostly show that their range formulas do not fit the calibration, not that their ideas are wrong.
 
 > **Findings.**
-> - RQ4, trade-off: OURS catches the most valid threats (97, against 16 for OP and 25 for FP) but has more false warnings than six of the nine other rows (26.9 per hour; OP, FP, LYNE, VCA, SDI and VCA_A, paired bootstrap excluding 0); it is not measurably different from OURS_PC, LYNE_A, OADAS_A, PHONE_OURS and LYNE_PHONE. The claim against OURS_PC is label-set dependent, and those against VCA and PHONE_NAIVE are borderline.
+> - RQ4, trade-off: OURS has the most valid-threat onsets (97, against 16 for OP and 25 for FP) but has more false warnings than six of the nine other rows (26.9 per hour; OP, FP, LYNE, VCA, SDI and VCA_A, paired bootstrap excluding 0); it is not measurably different from OURS_PC, LYNE_A, OADAS_A, PHONE_OURS and LYNE_PHONE. The claim against OURS_PC is label-set dependent, and those against VCA and PHONE_NAIVE are borderline.
 > - Ablation: changing only the lead rule on the phone runs lowers false warnings from 26.9 to 17.5 per hour (difference 9.4, CI 3.0 to 17.4) and valid threats from 97 to 53 (difference 44, CI 15 to 80). The lead rule is the one factor varied; detector, tracker and range are confounded, so no claim is made that other factors have no effect.
 > - Scope: on comma2k19 and CARLA the comparison is descriptive (no system passes the NHTSA set, and OURS reaches neither warning goal in any imminent episode); all A73 results come from one drive day and labels whose threat flag depends on the labeller.
