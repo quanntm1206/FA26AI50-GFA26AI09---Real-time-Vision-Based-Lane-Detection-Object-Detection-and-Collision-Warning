@@ -2913,6 +2913,12 @@
   },
   "fairness": "same frames for every system at its native rate (OP / FP 20 Hz, others 10 Hz); calibration from our files (A73 calib_a73_t11 + amendment 47 method, CARLA fx 640 cx 640 cy 360 h 1.5, KITTI calib, comma2k19 native); no tuning of any system on test data; training data and home advantages disclosed (LYNE India, VCA / SDI COCO, OP / FP comma2k19)",
   "claims_rule": "'X better than Y' only when the paired segment / episode bootstrap 95 % interval (10000, seed 75) excludes 0; every system reported, including where OURS loses",
-  "storage": "third-party code and models under F:/ext75 (read only, not in git); outputs E:/week_runs/a75 and F:/a75_runs; sha256 of every result file"
+  "storage": "third-party code and models under F:/ext75 (read only, not in git); outputs E:/week_runs/a75 and F:/a75_runs; sha256 of every result file",
+  "addendum_75a": {
+   "registered": "2026-11-26 06:30, before any A73 number of 75 was recorded (only counts of unlabelled onsets were looked at)",
+   "finding": "loso_eval.run_onsets counts a warning onset only on a lead level 0 -> >= 1 change between consecutive LEAD rows; systems write no lead row while they have no lead, so an onset right after a lead-less gap is missed (open-adas, which writes rows only while warning, showed 0 onsets). Found by a sanity count, fixed for all systems alike",
+   "rule": "for every system on the A73 (OURS replay, OURS phone runs of 74, all tier A / tier B systems) the onsets are run_onsets on the lead rows after scripts/ext75/fill_gaps.py (a level-0 lead row at every frame of the run's own period with no row); outputs under /mnt/f/a75_runs/_filled/<system>; source runs unchanged",
+   "consequence": "OURS onsets may differ from amendments 59-74 (which used the unfilled rows); those earlier numbers are not changed, 75 reports its own consistent set; the new onsets of every system (OURS included) go to the blind owner labelling"
+  }
  }
 }
