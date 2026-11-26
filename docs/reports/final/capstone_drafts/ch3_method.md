@@ -45,7 +45,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#targets]
 
 The shipped pipeline runs entirely on the phone: a GPU detector and an HTP lane model feed a chain of non-learned stages that ends in a warning level. Two names recur. S0 is the measured TTC stack (v2m range, ekf_h TTC, on40 gate, geo_hold lead) that became the app default after every on-device test had used it. S12 is S0 plus the map gate; it is the shipped system and is called OURS in the external comparison. Figure 3.1 shows the data flow and Table 3.2 lists each stage with its PC counterpart. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_74.arms.OURS]
 
-![Figure 3.1. On-device inference pipeline: which model runs on which compute unit, and where the gates sit on the warning path.](charts/fig_d1_pipeline.png)
+> **[Figure placeholder] Figure 3.1. On-device inference pipeline: which model runs on which compute unit, and where the gates sit on the warning path.** Draw per `charts/FIGURE_SPECS.md` (fig_d1_pipeline). <!--fig:fig_d1_pipeline-->
 
 Source: drawn by code from the stage list of Table 3.2.
 
@@ -109,7 +109,7 @@ S12 blocks a new lead onset on a divided road when the lead closes faster than t
 
 Both phone models are students of larger teachers trained on public data and adapted to the A73 with explicit leakage rules. Figure 3.2 shows the lineage; Table 3.3 gives what each model costs.
 
-![Figure 3.2. Model lineage: which data and which teacher produced each model in the shipped pipeline, and where a step failed.](charts/fig_d2_lineage.png)
+> **[Figure placeholder] Figure 3.2. Model lineage: which data and which teacher produced each model in the shipped pipeline, and where a step failed.** Draw per `charts/FIGURE_SPECS.md` (fig_d2_lineage). <!--fig:fig_d2_lineage-->
 
 Source: drawn by code from the training records cited in this section.
 
@@ -134,7 +134,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1c.spike_6_lit
 
 The warning stages were selected one change at a time under a registered protocol, and six instruments make each selection auditable. Table 3.4 lists them; Figure 3.3 shows the path a candidate takes and where it can be stopped.
 
-![Figure 3.3. Evaluation protocol: from registration through offline selection and on-device test to a default change, with the stop point at each step.](charts/fig_d4_protocol.png)
+> **[Figure placeholder] Figure 3.3. Evaluation protocol: from registration through offline selection and on-device test to a default change, with the stop point at each step.** Draw per `charts/FIGURE_SPECS.md` (fig_d4_protocol). <!--fig:fig_d4_protocol-->
 
 Source: drawn by code from the protocol rules described in this section.
 

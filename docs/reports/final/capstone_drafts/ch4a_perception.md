@@ -27,7 +27,7 @@ Source: A73 and comma2k19 sizes [src: docs/reports/app/app_fps_protocol_v1.json#
 
 Each source has one role. CULane tests whether the lane baselines are reproduced. BDD100K supplies the detector and line-type training data, and KITTI supplies exact LiDAR range for distance and TTC. nuScenes checks that distance methods tuned on KITTI transfer, with nothing trained on it. CARLA gives what no real data can, the exact range, TTC and crash outcome, and comma2k19 gives radar-labelled highway driving for the system comparison, but on a US highway, the opposite of the Vietnamese urban case. Only the A73 drive represents the target setting.
 
-![Figure 4.1.1. Data sources, roles and splits, with the points at which a test set was opened.](charts/fig_d3_data.png)
+> **[Figure placeholder] Figure 4.1.1. Data sources, roles and splits, with the points at which a test set was opened.** Draw per `charts/FIGURE_SPECS.md` (fig_d3_data). <!--fig:fig_d3_data-->
 
 Source: [src: docs/reports/final/capstone_drafts/frag/base_figures.md]
 

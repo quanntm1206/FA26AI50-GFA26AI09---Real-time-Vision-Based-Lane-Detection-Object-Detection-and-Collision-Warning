@@ -22,10 +22,18 @@ from docx.shared import Cm, Pt, RGBColor
 ROOT = Path(__file__).resolve().parent
 ORDER = ["front_matter.md", "ch1_introduction.md", "ch2_background.md", "ch3_method.md", "ch4a_perception.md",
          "ch4b_warning.md", "ch4c_comparison_a75.md", "ch5_deployment.md", "ch6_conclusion.md", "references.md",
-         "appendix_amendments.md", "appendix.md", "glossary.md"]
+         "appendix_amendments.md", "appendix_B_trace.md", "appendix_C_moved.md", "appendix_D_terms.md", "appendix_E_repro.md"]
 TEMPLATE = r"C:/Users/Admin/Desktop/TASK 3/Capstone_Report_FA26AI71.docx"
 INLINE = re.compile(r"(\[src:[^\]]+\]|<!--changed:.*?-->|\{\{[^}]*\}\}|\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)")
 IMG = re.compile(r"^!\[([^\]]*)\]\(([^)]+)\)\s*$")
+CITE = re.compile(r"(?<!src: )\[([A-Za-z][A-Za-z0-9_-]*|\d{1,2})\](?!\()")
+
+
+def load_refs_map() -> dict:
+    """refs_map.json (scripts/build_appendices.py): citation key -> number by first citation."""
+    import json
+    p = ROOT / "refs_map.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
 
 
 def clear_body(document) -> None:
@@ -92,8 +100,13 @@ def add_table(document, rows: list[list[str]], args) -> None:
                     run.bold = True
 
 
+REFS: dict = {}
+
+
 def build(args) -> None:
-    document = docx.Document(args.template)
+    global REFS
+    REFS = load_refs_map()
+    document = docx.Document(args.template) if Path(args.template).is_file() else docx.Document()   # clean default style when the faculty template is absent
     clear_body(document)
     missing, n_par, n_tab, n_img = [], 0, 0, 0
     for name in ORDER:
@@ -101,7 +114,10 @@ def build(args) -> None:
         if not f.exists():
             missing.append(name)
             continue
-        lines = f.read_text(encoding="utf-8").splitlines()
+        text_all = f.read_text(encoding="utf-8")
+        if name != "references.md" and REFS:
+            text_all = CITE.sub(lambda m: f"[{REFS[m.group(1)]}]" if m.group(1) in REFS else m.group(0), text_all)
+        lines = text_all.splitlines()
         i = 0
         para_buf: list[str] = []
 
@@ -123,6 +139,9 @@ def build(args) -> None:
         while i < len(lines):
             line = lines[i]
             s = line.strip()
+            if s.startswith(">"):                 # blockquote (Findings box, figure placeholder): render as normal text
+                s = re.sub(r"^>\s?", "", s)
+                line = s
             if s.startswith("<!--") and s.endswith("-->") and not s.startswith("<!--changed"):
                 i += 1
                 continue
@@ -174,6 +193,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", default=TEMPLATE)
     ap.add_argument("--out", default=str(ROOT / "FA26AI71_Thesis_AI_draft.docx"))
-    ap.add_argument("--no-src", action="store_true")
+    ap.add_argument("--keep-src", action="store_true", help="show [src: ...] tags (default: dropped, Appendix B lists the sources)")
     ap.add_argument("--show-changes", action="store_true")
-    build(ap.parse_args())
+    a = ap.parse_args()
+    a.no_src = not a.keep_src
+    build(a)
