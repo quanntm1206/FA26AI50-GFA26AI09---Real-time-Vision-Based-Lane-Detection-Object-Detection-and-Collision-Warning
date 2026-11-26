@@ -25,27 +25,27 @@ Four difficulties shape the work.
 
 The report asks four questions. They are answered in Chapters 4 and 5 and summarised in Chapter 6.
 
-- **RQ1 (feasibility).** Can a single-camera pipeline run in real time on a mid-range phone with useful accuracy?
+- **RQ1 (feasibility).** Can a single-camera pipeline run in real time (the 10 Hz target) on a mid-range phone, with the accuracy of its models checked against registered gates?
 - **RQ2 (limits).** Where does a threshold-based FCW on one camera lose warning time, and how far is it from a published test standard?
 - **RQ3 (false warnings).** Which signals reduce false warnings without losing real threats?
 - **RQ4 (comparison).** How does the pipeline compare with open-source systems when all are run under one protocol?
 
 ## 1.4 Approach
 
-We built a complete pipeline (Chapter 3) and then treated its warning quality as a pre-registered experimental programme. Before the first number of each experiment existed, we wrote down the candidate change, the data, the metric, the gate and the decision rule. A gate was not relaxed after its result was seen, with one disclosed exception (Section 3.4). The programme ran as 75 numbered experiments ("amendments") on a phone drive in Ho Chi Minh City, with leave-one-segment-out selection, paired bootstrap intervals and tests on the device in A-B-B-A order. Most experiments failed their gates, and the report keeps those results because they are the evidence for what does not work.
+We built a complete pipeline (Chapter 3) and then treated its warning quality as a pre-registered experimental programme. Before the first number of each experiment existed, we wrote down the candidate change, the data, the metric, the gate and the decision rule. A gate was not relaxed after its result was seen, with one disclosed owner override (Section 3.4). The programme ran as 76 numbered amendments ("amendments") on a phone drive in Ho Chi Minh City, with leave-one-segment-out selection, paired bootstrap intervals and tests on the device in A-B-B-A order. Most experiments failed their gates, and the report keeps those results because they are the evidence for what does not work.
 
 ## 1.5 Contributions
 
 - **C1. An end-to-end pipeline with a measured deployment.** A detector on the phone GPU, a lane model on the phone neural processor, range, TTC, lead selection and a two-level warning, with its frame rate, thermal behaviour and the gap between the PC reference and the phone (Chapters 3 and 5).
-- **C2. A root-cause analysis and a pre-registered record.** Most false warnings are oncoming or adjacent vehicles swallowed by the ego-lane polygon, and 75 registered experiments, mostly negative, map what does and does not remove them (Section 4.3).
-- **C3. One positive result.** An offline map gate (S12) reduces false level-1 warnings from 26.2 to 24.2 per hour on the 11 test segments (paired difference -2.02, 95 % interval -3.84 to -0.42) without losing any of 87 valid threats; every filter built on the image failed its gate (Section 4.3).
-- **C4. A fair comparison and a one-factor ablation.** Six open-source projects (nine system rows, with two tiers) and OURS are run on the same frames, calibration and scorer. OURS catches the most valid threats (97) but has more false warnings per hour than six of the nine other rows; the lead-selection rule is the one factor whose effect is measurable (Section 4.5).
+- **C2. A root-cause analysis and a pre-registered record.** Most false warnings are oncoming or adjacent vehicles swallowed by the ego-lane polygon, and 76 self-registered amendments (about 43 candidate fixes), mostly negative, map what does and does not remove them (Section 4.3).
+- **C3. One positive result.** An offline map gate (S12) passed its registered gate (leave-one-segment-out score +6, none of 87 valid threats lost); a post-hoc paired bootstrap puts the reduction at 2.02 false level-1 warnings per hour (95 % interval 0.42 to 3.84; 26.2 to 24.2 per hour). It is the best of about 43 candidates scored on the same reused segments, so it is a hypothesis for a new drive; every filter built on the image failed its gate (Section 4.3).
+- **C4. A same-protocol comparison and a one-factor ablation.** Six open-source projects (nine system rows, with two tiers) and OURS are run on the same frames, calibration and scorer. OURS has the most valid-threat onsets (97) but more false warnings per hour than six of the nine other rows, and than a naive box-scale TTC baseline on the same phone; changing the lead-selection rule, the one factor varied, lowers false warnings on the phone path (Section 4.5).
 
 ## 1.6 Scope and what is not claimed
 
 The report covers the AI part: perception, warning logic, evaluation and on-device deployment. It does not cover the user interface, packaging or service engineering.
 
-All labelled real-road data come from one phone, one mounting, one driver and one city, in daytime: 11 test segments of 2.98 hours and 4 development segments of 1.33 hours. One person labelled the first half of the warnings; a second person labelled the other half and the first person reviewed it. The two agree on whether a warning is valid or invalid (Cohen's kappa 0.990) but almost not at all on whether a threat developed (kappa 0.070), so every metric that uses the threat flag depends on the labeller. The leave-one-segment-out test of the one positive result uses data already seen during development; it has not been repeated on a new drive. We therefore make no claim that the pipeline is safe, and no claim about imminent-collision warnings on real roads, where only 5 labelled threats were imminent.
+All labelled real-road data come from one phone, one mounting, one driver and one city, in daytime: 11 test segments of 2.98 hours and 4 development segments of 1.33 hours. One person labelled the first half of the warnings; a second person labelled the other half and the first person reviewed it. The review concurs with the second labeller on whether a warning is valid or invalid (Cohen's kappa 0.990; a review concordance, since the owner saw the labels) but almost not at all on whether a threat developed (kappa 0.070), so every metric that uses the threat flag depends on the labeller. The leave-one-segment-out test of the one positive result uses data already seen during development; it has not been repeated on a new drive. We therefore make no claim that the pipeline is safe, and no claim about imminent-collision warnings on real roads, where only 5 labelled threats were imminent.
 
 ## 1.7 Outline
 

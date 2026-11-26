@@ -41,13 +41,13 @@ def build() -> dict[str, str]:
         a = S[k]["a73"]; s = a["secondary_75d"]
         rows.append([l, f1(a["l1_false_per_h_pess"]["value"]), f1(a["l1_false_per_h_opt"]["value"]), f1(a["l1_false_per_h_est"]),
                      ci(a["l1_false_per_h_pess"]["poisson95"]), str(a["valid_threats_caught"]), f1(s["nuisance"]["per_h_est"]), f"{s['strict_ppv']['value']:.2f}"])
-    t["6"] = table(["System", "Pessimistic", "Optimistic", "Estimate", "Poisson 95 % (pessimistic)", "Valid threats caught", "Nuisance per hour (75d)", "Strict PPV (75d)"], rows)
+    t["6"] = table(["System", "Pessimistic", "Optimistic", "Estimate", "Poisson 95 % (pessimistic)", "Valid-threat onsets", "Nuisance per hour (75d)", "Strict PPV (75d)"], rows)
     rows = []
     for k, l in [("PHONE_OURS", "PHONE_OURS (phone)"), ("PHONE_NAIVE", "PHONE_NAIVE (phone)"), ("LYNE_PHONE", "LYNE_PHONE (phone)")]:
         a = S[k]["a73"]; s = a["secondary_75d"]
         rows.append([l, f1(a["l1_false_per_h_pess"]["value"]), f1(a["l1_false_per_h_opt"]["value"]), f1(a["l1_false_per_h_est"]), str(s["unlabelled_onsets"]),
                      str(a["valid_threats_caught"]), f1(s["nuisance"]["per_h_est"]), f"{s['strict_ppv']['value']:.2f}"])
-    t["6b"] = table(["System (6 segments)", "Pessimistic", "Optimistic", "Estimate", "Unlabelled onsets", "Valid threats caught", "Nuisance per hour (75d)", "Strict PPV (75d)"], rows)
+    t["6b"] = table(["System (6 segments)", "Pessimistic", "Optimistic", "Estimate", "Unlabelled onsets", "Valid-threat onsets", "Nuisance per hour (75d)", "Strict PPV (75d)"], rows)
     P, PE = fin["paired_OURS_minus"], fin["paired_OURS_minus_est"]
     rows = []
     for k in ["OURS_PC", "OP", "FP", "LYNE", "VCA", "SDI", "LYNE_A", "VCA_A", "OADAS_A", "PHONE_NAIVE", "PHONE_OURS", "LYNE_PHONE"]:
@@ -55,7 +55,7 @@ def build() -> dict[str, str]:
         rows.append([k, str(p["segments"]), f"{f1(p['l1_invalid']['point'])} ({ci(p['l1_invalid']['ci95'])})", ci(p["l1_invalid_opt"]["ci95"]), ci(e["l1_est_diff_ci95"]),
                      p["l1_claim"], f"{p['valid_caught_diff']['point']:.0f} ({p['valid_caught_diff']['ci95'][0]:.0f} to {p['valid_caught_diff']['ci95'][1]:.0f})"])
     t["6c"] = table(["System b", "Segments", "OURS minus b, pessimistic (95 % CI)", "CI optimistic", "CI estimate", "Claim on false level >= 1 per hour",
-                     "Valid threats caught, OURS minus b (95 % CI)"], rows)
+                     "Valid-threat onsets, OURS minus b (95 % CI)"], rows)
     rows = []
     for k in ["OURS", "OURS_PC", "OP", "FP", "LYNE", "VCA", "SDI"]:
         cells = []
@@ -63,7 +63,7 @@ def build() -> dict[str, str]:
             a = d["systems"][k]["a73"]
             cells.append((a["l1_false_per_h_est"], a["valid_threats_caught"], a["secondary_75d"]["strict_ppv"]["value"]))
         rows.append([k, " / ".join(f"{c[0]:.1f}" for c in cells), " / ".join(str(c[1]) for c in cells), " / ".join(f"{c[2]:.2f}" for c in cells)])
-    t["6d"] = table(["System", "False level >= 1 per hour (estimate): unreviewed / reviewed / reviewed + b3", "Valid threats caught: unreviewed / reviewed / reviewed + b3",
+    t["6d"] = table(["System", "False level >= 1 per hour (estimate): unreviewed / reviewed / reviewed + b3", "Valid-threat onsets: unreviewed / reviewed / reviewed + b3",
                      "Strict PPV: unreviewed / reviewed / reviewed + b3"], rows)
     names = [("OURS", "OURS (shipped, phone runs, geo_hold lead)"), ("V1_OURS_corridor", "V1: OURS phone runs, lead = 1.75 m corridor"),
              ("OURS_PC", "OURS_PC (PC runs, corridor lead)"), ("V2_OURS_PC_geo_hold_lanes", "V2: OURS_PC runs, lead = geo_hold + lane polygon")]
@@ -72,7 +72,7 @@ def build() -> dict[str, str]:
         a = ab["systems"][k]; s = a["secondary_75d"]
         rows.append([l, str(a["onsets"]), str(a["unlabelled_onsets"]), str(s["invalid"] + s["unlabelled_onsets"]), str(a["valid_threats_caught"]),
                      f1(a["l1_false_per_h_pess"]["value"]), f1(a["l1_false_per_h_opt"]["value"]), f1(a["l1_false_per_h_est"]), f1(a["aud_false_per_h_est"]), f"{s['strict_ppv']['value']:.2f}"])
-    t["6f"] = table(["Row", "Onsets", "Unlabelled", "Invalid (pessimistic)", "Valid threats caught", "False L1 per hour, pess.", "opt.", "est.", "False audible per hour, est.", "Strict PPV"], rows)
+    t["6f"] = table(["Row", "Onsets", "Unlabelled", "Invalid (pessimistic)", "Valid-threat onsets", "False L1 per hour, pess.", "opt.", "est.", "False audible per hour, est.", "Strict PPV"], rows)
     pn = [("OURS_minus_V1_OURS_corridor", "OURS - V1 (lead rule changed on the phone runs)"), ("OURS_PC_minus_V2_OURS_PC_geo_hold_lanes", "OURS_PC - V2 (lead rule changed on the PC runs)"),
           ("OURS_minus_V2_OURS_PC_geo_hold_lanes", "OURS - V2 (same lead rule, other perception)"), ("V1_OURS_corridor_minus_OURS_PC", "V1 - OURS_PC (same lead rule, other perception)"),
           ("OURS_minus_OURS_PC", "OURS - OURS_PC (everything differs)")]
@@ -81,7 +81,7 @@ def build() -> dict[str, str]:
         x = ab["paired"][k]
         rows.append([l, ci(x["l1_invalid"]["ci95"]), ci(x["l1_invalid_opt"]["ci95"]), x["l1_claim"], x["aud_claim"],
                      f"{x['valid_caught_diff']['point']:.0f} ({x['valid_caught_diff']['ci95'][0]:.0f} to {x['valid_caught_diff']['ci95'][1]:.0f})"])
-    t["6g"] = table(["Pair (a - b)", "95 % CI of false L1 per hour, pessimistic", "optimistic", "Claim, false L1 per hour", "Claim, false audible per hour", "Valid threats caught, a - b (95 % CI)"], rows)
+    t["6g"] = table(["Pair (a - b)", "95 % CI of false L1 per hour, pessimistic", "optimistic", "Claim, false L1 per hour", "Claim, false audible per hour", "Valid-threat onsets, a - b (95 % CI)"], rows)
     rows = []
     for k in [k for k in S if S[k].get("carla")]:
         c = S[k]["carla"]; i = c["imminent_LBRAKE_REVEAL_CUTIN"]; n = c["NHTSA"]

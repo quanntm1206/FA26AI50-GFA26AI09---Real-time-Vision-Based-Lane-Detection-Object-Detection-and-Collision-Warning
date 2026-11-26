@@ -1,12 +1,12 @@
 ## 4.5 Comparison with open-source systems (RQ4)
 
-Under one protocol, OURS catches the most valid threats of the ten systems compared but warns falsely more often than six of the nine others. In an ablation of one factor, the lead-selection rule is the only factor with a measurable effect. This section gives the design, then the evidence on three datasets, then the ablation.
+Under one protocol, OURS has the most valid-threat onsets of the ten systems compared but warns falsely more often than six of the nine others. In an ablation of one factor, changing the lead-selection rule lowers false warnings on the phone path; detector, tracker and range stay confounded. This section gives the design, then the evidence on three datasets, then the ablation.
 
 ### 4.5.1 Why and how the systems are compared
 
 The earlier sections measure OURS against its own gates. A reader can still ask how it compares with free projects that solve the same task. The protocol therefore runs the other systems on the same frames, with the same calibration and the same scorer, and reports every system, also where OURS is worse. The nine other rows are OURS_PC (the PC replay of OURS with a fixed corridor lead), five tier B systems, and three tier A systems. Of these, OP (openpilot v0.11.2) and FP (flowpilot) use their own driving model; VCA (Vehicle-CV-ADAS), LYNE (Lyne-ADAS), SDI (self-driving-ish) and OADAS (open-adas) are detector-based projects. LYNE also ran on the phone (LYNE_PHONE), beside the phone runs of OURS and NAIVE. Licences, commits and model hashes are in Appendix C (Table C.5.1) [src: app_fps_protocol_v1.json#amendment_75.systems].
 
-Tier A runs each project with its own models and warning rule at the repository defaults; it shows what a user of that project would experience. Tier B feeds the detections and ranges of the project into our rule (corridor of 1.75 m, nearest lead, on40 gate, ekf_h TTC, levels at 2.7 s and 1.5 s; for OP and FP the TTC is range divided by closing speed). It isolates perception and range from the warning logic. SDI has no warning rule, so it has only tier B; OADAS has only tier A. Every system sees the same frames at its native rate and our calibration, and no system is tuned on test data. OP and FP were trained on comma2k19, LYNE on Indian roads, VCA and SDI on COCO.
+Tier A runs each project with its own models and warning rule at the repository defaults; it shows what a user of that project would experience. Tier B feeds the detections and ranges of the project into our rule (corridor of 1.75 m, nearest lead, on40 gate, ekf_h TTC, levels at 2.7 s and 1.5 s; for OP and FP the TTC is range divided by closing speed). It isolates perception and range from the warning logic. SDI has no warning rule, so it has only tier B; OADAS has only tier A. Every system sees the same frames at its native rate and our calibration, and none of the other systems is tuned on these segments. OURS is not in the same position: its S12 margin was selected by leave-one-segment-out on the same 11 segments and other choices were checked on them, which favours OURS. OP and FP were trained on comma2k19, LYNE on Indian roads, VCA and SDI on COCO.
 
 The claims rule is fixed in advance. "X more false than Y" is written only when the paired segment bootstrap 95 % interval (10,000 resamples, seed 75) excludes 0 under both the pessimistic and the optimistic counting of unlabelled onsets; a bound within 0.5 of 0 is called borderline. Where no paired bootstrap was run (comma2k19, CARLA) the text describes the numbers and states only where exact Poisson intervals do not overlap, which is a description and not a claim [src: app_fps_protocol_v1.json#amendment_75.claims_rule].
 
@@ -44,11 +44,11 @@ Source: `charts/data_c2k.csv`.
 
 ### 4.5.3 A73 owner-label comparison
 
-On the owner labels of the A73 drive, OURS has the second most false warnings per hour of ten rows and the most valid threats caught. The 11 evaluation segments last 2.6 to 3.0 h each. For every system every onset lies in a labelled cluster, so the pessimistic (unlabelled counted invalid), optimistic (unlabelled counted neutral) and estimate columns are equal, with two exceptions: one onset of VCA_A and four onsets of PHONE_OURS are unlabelled. The OURS value of 26.9 per hour uses the gap-filled onset count of addendum 75a and all owner labels; the 26.2 per hour of Section 4.3 is a different count of the same stack. The phone rows form a separate block on 6 segments (1.6 h); the Lyne phone onsets were all labelled in batch b3, so LYNE_PHONE has no unlabelled onset [src: docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems].
+On the owner labels of the A73 drive, OURS has the second most false warnings per hour of ten rows and the most valid-threat onsets (an onset count: one threat can give several onsets, so 97 can exceed the 87 threat events of the S12 test). The 11 evaluation segments last 2.6 to 3.0 h each. For every system every onset lies in a labelled cluster, so the pessimistic (unlabelled counted invalid), optimistic (unlabelled counted neutral) and estimate columns are equal, with two exceptions: one onset of VCA_A and four onsets of PHONE_OURS are unlabelled. The OURS value of 26.9 per hour uses the gap-filled onset count of addendum 75a and all owner labels; the 26.2 per hour of Section 4.3 is a different count of the same stack. The phone rows form a separate block on 6 segments (1.6 h); the Lyne phone onsets were all labelled in batch b3, so LYNE_PHONE has no unlabelled onset [src: docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems].
 
-Table 4.5.2. How many false warnings per hour does each system produce on the A73 drive, and how many valid threats does it catch? False level >= 1 per hour on owner-reviewed labels including batch b3. "Valid threats caught" counts onsets labelled valid with threat developed (87 exist in the reference). Strict PPV = valid threat divided by all labelled onsets. The phone block has no Poisson interval in the source.
+Table 4.5.2. How many false warnings per hour does each system produce on the A73 drive, and how many valid threats does it catch? False level >= 1 per hour on owner-reviewed labels including batch b3. "Valid-threat onsets" counts onsets labelled valid with threat developed (87 exist in the reference). Strict PPV = valid threat divided by all labelled onsets. The phone block has no Poisson interval in the source.
 
-| System | Pessimistic | Optimistic | Estimate | Poisson 95 % (pessimistic) | Valid threats caught | Nuisance per hour | Strict PPV |
+| System | Pessimistic | Optimistic | Estimate | Poisson 95 % (pessimistic) | Valid-threat onsets | Nuisance per hour | Strict PPV |
 |---|---|---|---|---|---|---|---|
 | OURS (shipped) | 26.9 | 26.9 | 26.9 | 21.3 to 33.5 | 97 | 0.0 | 0.51 |
 | OURS_PC (tier B) | 19.1 | 19.1 | 19.1 | 14.5 to 24.8 | 40 | 2.0 | 0.35 |
@@ -70,15 +70,15 @@ Source: [src: docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#syste
 - Only OADAS_A (39.5 per hour) has more false warnings than OURS (26.9, Poisson 95 % 21.3 to 33.5). The other tier B systems sit at 17.2 to 19.1 per hour; OP and FP at 1.1 and 4.1.
 - OURS also catches the most valid threats (97, against 16 for OP and 25 for FP). The low false rate of OP and FP goes with few warnings overall, so the false-rate column must be read with the valid-caught column.
 - VCA_A has a low false rate (9.5 per hour, pessimistic) but a nuisance rate of 86.8 per hour and a strict PPV of 0.19: it warns often on far leads that do not close.
-- On the phone, LYNE_PHONE has 21.4 false warnings per hour, 30 valid threats caught and a nuisance rate of 15.3 per hour; PHONE_OURS has 28.9 and 69, PHONE_NAIVE 14.7 and 63.
+- On the phone, LYNE_PHONE has 21.4 false warnings per hour, 30 valid-threat onsets and a nuisance rate of 15.3 per hour; PHONE_OURS has 28.9 and 69, PHONE_NAIVE 14.7 and 63.
 
-![Figure 4.5.2. False warnings per hour against valid threats caught: where does each system sit on the trade-off?](charts/fig_a75_scatter.png)
+![Figure 4.5.2. False warnings per hour against valid-threat onsets: where does each system sit on the trade-off?](charts/fig_a75_scatter.png)
 
 Source: Table 4.5.2.
 
 Table 4.5.3. Does OURS differ measurably from each other system? Paired segment bootstrap, OURS minus system b (10,000 resamples, seed 75). The claim holds only when the interval excludes 0 under both countings.
 
-| System b | Segments | OURS minus b, pessimistic (95 % CI) | CI optimistic | Claim on false level >= 1 per hour | Valid threats caught, OURS minus b (95 % CI) |
+| System b | Segments | OURS minus b, pessimistic (95 % CI) | CI optimistic | Claim on false level >= 1 per hour | Valid-threat onsets, OURS minus b (95 % CI) |
 |---|---|---|---|---|---|
 | OURS_PC | 11 | 7.7 (0.0 to 16.1) | 0.0 to 16.1 | no measurable difference | 57 (23 to 101) |
 | OP | 11 | 25.9 (15.9 to 38.0) | 15.9 to 38.0 | OURS more false | 81 (31 to 147) |
@@ -105,7 +105,7 @@ The ablation changes the lead selection and nothing else, in both directions, wi
 
 Table 4.5.4. Which factor changes false warnings and valid threats in the ablation? 11 segments, same warning rule, same reviewed labels, no unlabelled onset; false level 1 (L1) per hour pessimistic / optimistic / estimate. Paired claim: paired segment bootstrap of the row against its lead-rule counterpart (amendment 76), 95 % CI of false L1 per hour (both countings equal) and valid-threat difference.
 
-| Row | Onsets | Valid threats caught | False L1 per hour, pess. | opt. | est. | False audible per hour, est. | Strict PPV | Paired claim |
+| Row | Onsets | Valid-threat onsets | False L1 per hour, pess. | opt. | est. | False audible per hour, est. | Strict PPV | Paired claim |
 |---|---|---|---|---|---|---|---|---|
 | OURS (shipped, phone runs, geo_hold lead) | 191 | 97 | 26.9 | 26.9 | 26.9 | 10.4 | 0.51 | reference |
 | V1: OURS phone runs, lead = 1.75 m corridor | 129 | 53 | 17.5 | 17.5 | 17.5 | 8.4 | 0.44 | OURS - V1: 3.0 to 17.4, OURS more false; valid 44 (15 to 80) |
@@ -120,7 +120,7 @@ Source: Table 4.5.4.
 
 The reading is descriptive, as registered.
 
-- The lead rule has a measurable effect on the phone path. With only the lead rule changed, OURS goes from 191 to 129 onsets and from 26.9 to 17.5 false warnings per hour (OURS - V1 is 9.4, CI 3.0 to 17.4), more than the whole OURS - OURS_PC gap. V1 is then not measurably different from OURS_PC (V1 - OURS_PC: -1.7, CI -7.6 to 2.7). This agrees with the root cause of Section 4.3: oncoming or adjacent vehicles swallowed by the ego-lane polygon.
+- Changing the lead rule has a measurable effect on the phone path. With only the lead rule changed, OURS goes from 191 to 129 onsets and from 26.9 to 17.5 false warnings per hour (OURS - V1 is 9.4, CI 3.0 to 17.4), more than the whole OURS - OURS_PC gap. V1 is then not measurably different from OURS_PC (V1 - OURS_PC: -1.7, CI -7.6 to 2.7). This agrees with the root cause of Section 4.3: oncoming or adjacent vehicles swallowed by the ego-lane polygon.
 - The price is recall: V1 catches 53 valid threats against 97 for OURS (difference 44, CI 15 to 80). The lane-polygon lead that gives OURS its valid threats is also the source of most of its false level 1 warnings.
 - On the PC path the change is smaller. Putting geo_hold and the lane polygon on the PC runs moves false warnings from 19.1 to 22.2 per hour (not measurable, -3.0, CI -9.9 to 3.4) and valid threats from 40 to 58 (-18, CI -37 to -4).
 - Detector, tracker and range matter less and only under one lead rule. With geo_hold, OURS has more false warnings than V2 (4.7 per hour, CI 0.3 to 9.4, borderline); with the corridor, V1 and OURS_PC do not differ, and V1 catches 13 more valid threats (CI 4 to 24).
@@ -151,7 +151,7 @@ Runtime. Chapter 5 reports the phone runtime of OURS, NAIVE and LYNE_PHONE; thei
 
 ### 4.5.6 Limits
 
-- Labels. The owner is the final decider and the earlier A73 labels are single-annotator. The label agrees between labellers (kappa 0.990) but the threat flag does not (kappa 0.070), so valid threats caught, PPV, strict PPV and nuisance depend on the labeller. Cluster x75_0060 has no label.
+- Labels. The owner is the final decider and the earlier A73 labels are single-annotator. The owner's review concurs with the second labeller on the label (kappa 0.990; the owner saw those labels, so this is review concordance, not independent agreement) but not on the threat flag (kappa 0.070); the onsets of OURS were mostly labelled in earlier sessions that were not blind to the system (only 17 clusters of its onsets are new in the blind pages), which favours the OURS row, so valid-threat onsets, PPV, strict PPV and nuisance depend on the labeller. Cluster x75_0060 has no label.
 - One drive day. All A73 results come from one day (2026-10-04), one phone, one camera mount and about three hours; the phone block has only 6 segments.
 - Label matching. A new label can replace the nearest label of an onset of another system, and claims whose bound lies near 0 (OURS against OURS_PC, VCA, PHONE_NAIVE) depend on the label set and are read as borderline.
 - Ports and commit age. The tier A rules of VCA and Lyne and the open-adas rule are re-implementations from source reading, and the open-adas run uses our detector; a port can differ from the original in ways that were not checked. The Lyne-ADAS commit was made one day before the comparison, so its defaults may change. VCA, SDI and open-adas were not run as phone pipelines, so no claim about their phone behaviour is made.
@@ -161,5 +161,5 @@ Runtime. Chapter 5 reports the phone runtime of OURS, NAIVE and LYNE_PHONE; thei
 
 > **Findings.**
 > - RQ4, trade-off: OURS catches the most valid threats (97, against 16 for OP and 25 for FP) but has more false warnings than six of the nine other rows (26.9 per hour; OP, FP, LYNE, VCA, SDI and VCA_A, paired bootstrap excluding 0); it is not measurably different from OURS_PC, LYNE_A, OADAS_A, PHONE_OURS and LYNE_PHONE. The claim against OURS_PC is label-set dependent, and those against VCA and PHONE_NAIVE are borderline.
-> - Ablation: changing only the lead rule on the phone runs lowers false warnings from 26.9 to 17.5 per hour (difference 9.4, CI 3.0 to 17.4) and valid threats from 97 to 53 (difference 44, CI 15 to 80). The lead rule is the only factor with a measurable effect; detector, tracker and range are confounded.
+> - Ablation: changing only the lead rule on the phone runs lowers false warnings from 26.9 to 17.5 per hour (difference 9.4, CI 3.0 to 17.4) and valid threats from 97 to 53 (difference 44, CI 15 to 80). The lead rule is the one factor varied; detector, tracker and range are confounded, so no claim is made that other factors have no effect.
 > - Scope: on comma2k19 and CARLA the comparison is descriptive (no system passes the NHTSA set, and OURS reaches neither warning goal in any imminent episode); all A73 results come from one drive day and labels whose threat flag depends on the labeller.

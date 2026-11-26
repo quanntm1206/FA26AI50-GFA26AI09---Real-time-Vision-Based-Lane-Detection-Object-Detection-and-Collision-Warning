@@ -209,7 +209,7 @@ Table 4.2.5. Which registered perception gates passed, and which failed?
 | Object | D-b TFLite mAP50 at least 0.5673 | 0.5748 | PASS |
 | Object | D-b second distillation at 448×800 | 0.5513 | FAIL |
 | Object | Fidelity of phone detector to D1 (F13) | 0.4201 (threshold 0.4616) | FAIL |
-| Tracking | TRK-01 | IDF1 0.7117 | PASS |
+| Tracking | TRK-01 (PC tracker; the phone runs a lightweight tracker) | IDF1 0.7117 | PASS |
 | Distance | v2m replaces the app prior (KITTI replay) | AbsRel 0.0896 (17/11) | PASS |
 | Distance | FUc replaces the app prior | lowest AbsRel 0.0792, recall below gate | FAIL |
 | Distance | D5 replaces v2m on the phone (amendment 14) | AbsRel interval [−0.0104, +0.0032]; false 2.92 vs 2.69 per min | FAIL |
