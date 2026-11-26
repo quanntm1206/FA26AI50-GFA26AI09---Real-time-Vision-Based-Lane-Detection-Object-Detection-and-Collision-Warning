@@ -57,7 +57,7 @@ Table 2.2. Which open-source systems are compared, and in what role?
 
 Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.systems].
 
-Two facts shape how these systems are read. The openpilot port gave a median lead-range error of 5.9 % against radar on 188 comma2k19 segments [C2K], so its perception is accurate; yet its disengaged FCW raised no onset in 3.12 h of comma2k19 and none on the 11 phone test segments, so it acts as no dashcam FCW [src: docs/reports/app/app_fps_protocol_v1.json#amendment_58.result_openpilot]. Training data also differs (LYNE was trained for India, VCA on COCO, OP and FP on comma2k19), so the protocol discloses these home advantages instead of correcting them.
+Two facts shape how these systems are read. The openpilot port gave a median lead-range error of 5.9 % against radar on 188 comma2k19 segments [C2K], so its perception is accurate; yet its disengaged FCW raised no onset in 3.12 h of comma2k19 and none on the 11 phone test segments, so its FCW was not exercised in these recordings (openpilot was engaged, and whether its warning is suppressed in that state was not verified) [src: docs/reports/app/app_fps_protocol_v1.json#amendment_58.result_openpilot]. Training data also differs (LYNE was trained for India, VCA on COCO, OP and FP on comma-fleet data of the comma2k19 kind; that comma2k19 itself was in their training is not verified), so the protocol discloses these home advantages instead of correcting them.
 
 ## 2.6 Gap and positioning
 
