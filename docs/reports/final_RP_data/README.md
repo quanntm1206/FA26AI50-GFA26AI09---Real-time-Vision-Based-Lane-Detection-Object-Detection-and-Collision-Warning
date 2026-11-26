@@ -15,9 +15,10 @@ prototype_v2_alerts + addenda). Code is on this branch: `scripts/ext75/`, `scrip
 | `demo_v2/` | recorded 120 s demo of prototype v2 alert tiers: alert timeline with owner labels, run logs | `scripts/phone/pick_demo_windows.py`, `run_demo.ps1`, `demo_readme.py` |
 
 ## Still open (do not report these as final)
-- Clusters 501-984 are being re-checked by the owner (`review_half2.html`, addendum 75e). Until then, "valid threats caught" and strict PPV
-  are provisional; false warnings per hour (label = invalid) is the least affected metric. Also report the agreement owner vs second
-  labeller (Cohen's kappa) once the review exists.
+- Clusters 501-984: owner review is IN (`a75_labels/labels_export_half2_owner_review.csv`, addendum 75f). Merged: `labels_export_full_reviewed.csv`;
+  agreement vs second labeller: `agreement_75f.json` (label kappa 0.99, valid-threat kappa 0.07: owner y=71, labeller 2 y=3). `a75_scores/score_full.json`
+  is still the UNREVIEWED score (sensitivity row). The reviewed score needs `score_all.py --label-export labels_export_full_reviewed.csv` on the PC with E:/F: run data.
+- x75_0060 has no label in either half.
 - Batches b2 (4 clusters) and b3 (37 clusters, Lyne phone onsets) are unlabelled: LYNE_PHONE false/h still spans pessimistic -> optimistic.
 - Error groups of invalid labels were not exported before 2026-11-26 (page bug, fixed in f08dd094); the columns will appear in the re-export.
 - Videos (demo recordings, side-by-side clips, label clips) are not in git.
