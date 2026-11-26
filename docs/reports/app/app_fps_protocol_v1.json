@@ -3007,6 +3007,82 @@
    "scripts/phone/pc_ttc_kitti.py": "d27c2030f253c48fd863c11bbd1d3e0563f2d9534b6649908757807e818f6811",
    "scripts/ext75/fill_gaps.py": "e07188485aa767a59a670f24782b0536a4faac07cfa0f7af6a7f6f0aca513d98",
    "scripts/ext75/score_all.py": "0cbaaa7a029c832a81095aeff71b6722a83f2820e3633794b2db305ad7f2b755"
+  },
+  "result": {
+   "date": "2026-11-26",
+   "status": "PROVISIONAL: V1 has 13 and V2 15 unlabelled onsets (26 clusters not on any label page, 2 on the unlabelled batch-3 page); per the registration no reading is given until the owner labels them (label_supplement.py)",
+   "control_C2": "a76_score.py reproduces score_reviewed.json for OURS (191 onsets, 27.2 / 27.2 / 27.2, 97 caught) and OURS_PC (113, 19.1, 40) -> PASS",
+   "rows_pess_opt_est": {
+    "OURS": {
+     "onsets": 191,
+     "unlabelled_onsets": 0,
+     "unlabelled_new_clusters": 0,
+     "l1_false_per_h": [
+      27.2,
+      27.2,
+      27.22
+     ],
+     "aud_false_per_h": [
+      10.4,
+      10.4,
+      10.42
+     ],
+     "valid_threats_caught": 97
+    },
+    "OURS_PC": {
+     "onsets": 113,
+     "unlabelled_onsets": 0,
+     "unlabelled_new_clusters": 0,
+     "l1_false_per_h": [
+      19.1,
+      19.1,
+      19.14
+     ],
+     "aud_false_per_h": [
+      11.4,
+      11.4,
+      11.42
+     ],
+     "valid_threats_caught": 40
+    },
+    "V1_OURS_corridor": {
+     "onsets": 129,
+     "unlabelled_onsets": 13,
+     "unlabelled_new_clusters": 12,
+     "l1_false_per_h": [
+      19.8,
+      15.5,
+      17.51
+     ],
+     "aud_false_per_h": [
+      9.4,
+      7.7,
+      8.52
+     ],
+     "valid_threats_caught": 51
+    },
+    "V2_OURS_PC_geo_hold_lanes": {
+     "onsets": 147,
+     "unlabelled_onsets": 15,
+     "unlabelled_new_clusters": 14,
+     "l1_false_per_h": [
+      24.8,
+      19.8,
+      23.09
+     ],
+     "aud_false_per_h": [
+      12.1,
+      11.4,
+      11.85
+     ],
+     "valid_threats_caught": 54
+    }
+   },
+   "files": {
+    "docs/reports/final_RP_data/a76_scores/score_a76.json": "cbba38ef7cd291004fdc0148fbff2f9ede4dca3718a9a04e792db5e23533d192",
+    "scripts/ext75/a76_run.sh": "c0a0d12ee7056797b4f82a5b9b4b4875045f1987a06f820d03ae739b619d7977"
+   },
+   "outputs": "/mnt/e/week_runs/a76/{C1,V1,V2}/ (lead, replay, filled), logs V1.log V2.log score_a76.log run_76.exit"
   }
  },
  "prototype_v2_alerts": {
