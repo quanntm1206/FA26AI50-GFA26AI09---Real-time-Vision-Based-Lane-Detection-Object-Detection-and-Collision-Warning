@@ -34,18 +34,78 @@ CARLA_OURS = [E / "a66/pc66b/scores_p2/imm_rows.csv", Path("/mnt/f/a71_pc/scores
 FAMS = ("LBRAKE", "REVEAL", "CUTIN")
 
 
+FILLED = F / "_filled"          # addendum 75a: A73 onsets on gap-filled lead rows for every system
+
+
 def systems() -> list[dict]:
-    s = [{"id": "OURS", "tier": "shipped", "a73": E / "a68/replay/B12/m2", "carla": CARLA_OURS, "kitti": A / "OURS_PC/kitti_score.json",
+    s = [{"id": "OURS", "tier": "shipped", "a73": FILLED / "OURS", "carla": CARLA_OURS, "kitti": A / "OURS_PC/kitti_score.json",
           "c2k": A / "OURS_PC_c2k_score.json"}]
     for sid in ("OURS_PC", "LYNE", "VCA", "SDI"):
-        s.append({"id": f"{sid}", "tier": "B", "a73": F / sid / "a73/replay", "carla": [A / sid / "carla/scores/imm_rows.csv"],
+        s.append({"id": f"{sid}", "tier": "B", "a73": FILLED / sid, "carla": [A / sid / "carla/scores/imm_rows.csv"],
                   "kitti": A / sid / "kitti_score.json", "c2k": A / f"{sid}_c2k_score.json"})
     for sid in ("OP", "FP"):
-        s.append({"id": sid, "tier": "B", "a73": F / sid / "a73/replay", "carla": [], "kitti": None, "c2k": A / f"{sid}_c2k_score.json"})
+        s.append({"id": sid, "tier": "B", "a73": FILLED / sid, "carla": [], "kitti": None, "c2k": A / f"{sid}_c2k_score.json"})
     for sid in ("VCA", "LYNE", "OADAS"):
-        s.append({"id": f"{sid}_A", "tier": "A", "a73": F / f"{sid}_A/a73/replay", "carla": [A / f"{sid}_A/carla/scores/imm_rows.csv"],
+        s.append({"id": f"{sid}_A", "tier": "A", "a73": FILLED / f"{sid}_A", "carla": [A / f"{sid}_A/carla/scores/imm_rows.csv"],
                   "kitti": A / f"{sid}_A/kitti_score.json", "c2k": A / f"{sid}_A_c2k_score.json"})
+    for arm in ("OURS", "NAIVE"):                 # amendment 74 phone runs (6 segments, fan)
+        s.append({"id": f"PHONE_{arm}", "tier": "phone74", "a73": FILLED / f"PHONE_{arm}", "carla": [], "kitti": None, "c2k": None})
     return s
+
+
+def new_labels(export: Path, private: Path, out_csv: Path) -> tuple[Path | None, dict]:
+    """Owner export of the blind page + private cluster map -> labels csv (segment, t_s, label, threat_developed) and per-system label shares
+    over the labelled clusters (addendum 75b). Returns (csv path or None, {system: {"n", "invalid", "valid", "unsure", "clusters": [...] }})."""
+    if not export.is_file() or not private.is_file():
+        return None, {}
+    lab = pd.read_csv(export, dtype=str, keep_default_na=False)
+    mp = pd.read_csv(private, dtype=str, keep_default_na=False)
+    m = mp.merge(lab[["onset_id", "label", "threat_developed"]], on="onset_id")
+    m = m[m.label.str.strip().str.lower().isin(["valid", "invalid", "unsure"])]
+    m[["segment", "t_s", "label", "threat_developed"]].to_csv(out_csv, index=False)
+    shares: dict = {}
+    for r in m.itertuples():
+        for s in r.systems.split(";"):
+            d = shares.setdefault(s, {"n": 0, "invalid": 0, "valid": 0, "unsure": 0, "labels": []})
+            d["n"] += 1
+            d[r.label.strip().lower()] += 1
+            d["labels"].append(r.label.strip().lower())
+    return out_csv, shares
+
+
+def estimated(seg: dict[str, dict], p_inv: float) -> dict[str, dict]:
+    """addendum 75b: invalid_est = invalid_opt + (invalid_pess - invalid_opt) * p_inv per segment (still-unlabelled onsets at the sample share)."""
+    out = {}
+    for s, v in seg.items():
+        w = dict(v)
+        for k in ("l1", "aud"):
+            w[f"{k}_invalid_est"] = v[f"{k}_invalid_opt"] + (v[f"{k}_invalid"] - v[f"{k}_invalid_opt"]) * p_inv
+        out[s] = w
+    return out
+
+
+def paired_est(a: dict, b: dict, la: list[str], lb_: list[str], n: int = 2000, seed: int = 75) -> dict:
+    """OURS(a) - system(b) of the estimated false / h, bootstrap over segments and over each system's labelled-cluster labels."""
+    segs = sorted(set(a) & set(b))
+    h = np.array([a[s]["hours"] for s in segs])
+    rng = np.random.default_rng(seed)
+    out = {}
+    for k in ("l1", "aud"):
+        def arr(d, key):
+            return np.array([d[s][key] for s in segs], float)
+        ao, ap, bo, bp = arr(a, f"{k}_invalid_opt"), arr(a, f"{k}_invalid"), arr(b, f"{k}_invalid_opt"), arr(b, f"{k}_invalid")
+        diffs = []
+        for _ in range(n):
+            i = rng.integers(0, len(segs), len(segs))
+            pa = np.mean(rng.choice(la, len(la)) == "invalid") if la else 1.0
+            pb = np.mean(rng.choice(lb_, len(lb_)) == "invalid") if lb_ else 1.0
+            ea = (ao[i] + (ap[i] - ao[i]) * pa).sum() / h[i].sum()
+            eb = (bo[i] + (bp[i] - bo[i]) * pb).sum() / h[i].sum()
+            diffs.append(ea - eb)
+        out[f"{k}_est_diff_ci95"] = [float(np.percentile(diffs, 2.5)), float(np.percentile(diffs, 97.5))]
+        ci = out[f"{k}_est_diff_ci95"]
+        out[f"{k}_claim"] = "OURS fewer false" if ci[1] < 0 else "OURS more false" if ci[0] > 0 else "no measurable difference"
+    return out
 
 
 def carla_metrics(paths: list[Path]) -> dict | None:
@@ -83,19 +143,30 @@ def kitti_metrics(p: Path | None) -> dict | None:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
-    ap.add_argument("--labels-new", type=Path, default=None, help="owner labels of the blind new onsets (segment, t_s, label, threat_developed)")
+    ap.add_argument("--label-export", type=Path, default=Path("/mnt/c/a75_label/labels.csv"), help="owner export of the blind page")
+    ap.add_argument("--label-map", type=Path, default=A / "label_map_private.csv")
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
-    paths = list(st.LABELS) + ([a.labels_new] if a.labels_new and a.labels_new.is_file() else [])
+    new_csv, shares = new_labels(a.label_export, a.label_map, A / "labels_a75_new.csv")
+    paths = list(st.LABELS) + ([new_csv] if new_csv else [])
     lab_lvl = le.load_labels(paths)
     lab_t = te.attach_tiers(te.load_label_table(paths), te.load_tiers(st.TIERS))
-    res = {"labels": [str(p) for p in paths], "systems": {}}
+    res = {"labels": [str(p) for p in paths], "new_label_shares": {k: {kk: vv for kk, vv in v.items() if kk != "labels"} for k, v in shares.items()},
+           "systems": {}}
     seg = {}
     for s in systems():
         r: dict = {"tier": s["tier"]}
         if s["a73"].is_dir() and any(s["a73"].iterdir()):
             seg[s["id"]] = cs.per_segment(s["a73"], lab_lvl, lab_t)
             r["a73"] = cs.summary(seg[s["id"]])
+            sh = shares.get(s["id"])
+            p_inv = sh["invalid"] / sh["n"] if sh and sh["n"] else None
+            if p_inv is not None:                    # addendum 75b estimate of the still-unlabelled onsets
+                est = estimated(seg[s["id"]], p_inv)
+                h = sum(v["hours"] for v in est.values())
+                r["a73"]["p_invalid_new_sample"] = {"p": round(p_inv, 3), "n_labelled_clusters": sh["n"]}
+                for k in ("l1", "aud"):
+                    r["a73"][f"{k}_false_per_h_est"] = round(sum(v[f"{k}_invalid_est"] for v in est.values()) / h, 2)
         r["carla"] = carla_metrics(s["carla"])
         r["kitti"] = kitti_metrics(s["kitti"])
         if s.get("c2k") is not None and s["c2k"].is_file():
@@ -103,6 +174,9 @@ def main(argv=None) -> int:
         res["systems"][s["id"]] = r
     if "OURS" in seg:
         res["paired_OURS_minus"] = {k: cs.paired(seg["OURS"], v, seed=75) for k, v in seg.items() if k != "OURS"}
+        if shares:
+            res["paired_OURS_minus_est"] = {k: paired_est(seg["OURS"], v, shares.get("OURS", {}).get("labels", []),
+                                                          shares.get(k, {}).get("labels", [])) for k, v in seg.items() if k not in ("OURS",)}
     if "OURS_PC" in seg:
         res["paired_OURS_PC_minus_tierB"] = {k: cs.paired(seg["OURS_PC"], v, seed=75) for k, v in seg.items()
                                              if k in ("LYNE", "VCA", "SDI", "OP", "FP")}
