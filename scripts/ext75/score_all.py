@@ -50,14 +50,16 @@ def systems() -> list[dict]:
                   "kitti": A / f"{sid}_A/kitti_score.json", "c2k": A / f"{sid}_A_c2k_score.json"})
     for arm in ("OURS", "NAIVE"):                 # amendment 74 phone runs (6 segments, fan)
         s.append({"id": f"PHONE_{arm}", "tier": "phone74", "a73": FILLED / f"PHONE_{arm}", "carla": [], "kitti": None, "c2k": None})
+    # addendum 75c: Lyne-ADAS L1 pipeline on the A73 (same 6 segments as PHONE_*)
+    s.append({"id": "LYNE_PHONE", "tier": "phone75c", "a73": FILLED / "LYNE_PHONE", "carla": [], "kitti": None, "c2k": None})
     return s
 
 
 def new_labels(export: Path, private: Path, out_csv: Path) -> tuple[Path | None, dict]:
     """Owner export of the blind page + private cluster map -> labels csv (segment, t_s, label, threat_developed) and per-system label shares
     over the labelled clusters (addendum 75b). Returns (csv path or None, {system: {"n", "invalid", "valid", "unsure", "clusters": [...] }})."""
-    pairs = [(export, private), (export.parent.with_name(export.parent.name + "_b2") / export.name,   # supplementary batch 2
-              private.with_name(private.stem + "_b2" + private.suffix))]
+    pairs = [(export, private)] + [(export.parent.with_name(export.parent.name + f"_{b}") / "labels.csv",   # supplementary batches 2, 3
+                                    private.with_name(private.stem + f"_{b}" + private.suffix)) for b in ("b2", "b3")]
     labs, maps = [], []
     for e, p in pairs:
         if e.is_file() and p.is_file():
@@ -66,17 +68,42 @@ def new_labels(export: Path, private: Path, out_csv: Path) -> tuple[Path | None,
     if not labs:
         return None, {}
     lab, mp = pd.concat(labs, ignore_index=True), pd.concat(maps, ignore_index=True)
-    m = mp.merge(lab[["onset_id", "label", "threat_developed"]], on="onset_id")
+    if "nuisance" not in lab.columns:
+        lab["nuisance"] = ""
+    m = mp.merge(lab[["onset_id", "label", "threat_developed", "nuisance"]], on="onset_id")
     m = m[m.label.str.strip().str.lower().isin(["valid", "invalid", "unsure"])]
     m[["segment", "t_s", "label", "threat_developed"]].to_csv(out_csv, index=False)
     shares: dict = {}
     for r in m.itertuples():
+        lb = r.label.strip().lower()
+        # addendum 75d: nuisance only counts on valid + threat n
+        nuis = lb == "valid" and r.threat_developed.strip().lower() == "n" and r.nuisance.strip().lower() == "f"
         for s in r.systems.split(";"):
-            d = shares.setdefault(s, {"n": 0, "invalid": 0, "valid": 0, "unsure": 0, "labels": []})
+            d = shares.setdefault(s, {"n": 0, "invalid": 0, "valid": 0, "unsure": 0, "nuisance": 0, "labels": []})
             d["n"] += 1
-            d[r.label.strip().lower()] += 1
-            d["labels"].append(r.label.strip().lower())
+            d[lb] += 1
+            d["nuisance"] += int(nuis)
+            d["labels"].append(lb)
     return out_csv, shares
+
+
+def secondary_75d(d: Path, lab_lvl, sh: dict | None, hours: float) -> dict:
+    """addendum 75d: strict PPV = valid threat / all labelled onsets (neutral in the denominator) and nuisance / h = flagged onsets of the
+    labelled new clusters + still-unlabelled onsets x the system's nuisance share (ratio estimate as 75b)."""
+    cls = le.classify(le.load_point(d), lab_lvl)
+    n = sum(c["n"] for c in cls.values())
+    unl = sum(len(c["unlabelled"]) for c in cls.values())
+    inv_lab = sum(c["invalid"] for c in cls.values()) - unl
+    neu = sum(c["neutral"] for c in cls.values())
+    val = n - inv_lab - unl - neu
+    lab = n - unl
+    out = {"labelled_onsets": lab, "unlabelled_onsets": unl, "valid_threat": val, "neutral": neu, "invalid": inv_lab,
+           "strict_ppv": {"value": round(val / lab, 3) if lab else None, "wilson95": st.wilson(val, lab)}}
+    if sh and sh["n"]:
+        p = sh["nuisance"] / sh["n"]
+        out["nuisance"] = {"labelled_new_clusters": sh["n"], "flagged": sh["nuisance"], "share": round(p, 3),
+                           "per_h_est": round((sh["nuisance"] + unl * p) / hours, 2) if hours else None}
+    return out
 
 
 def estimated(seg: dict[str, dict], p_inv: float) -> dict[str, dict]:
@@ -173,6 +200,7 @@ def main(argv=None) -> int:
                 r["a73"]["p_invalid_new_sample"] = {"p": round(p_inv, 3), "n_labelled_clusters": sh["n"]}
                 for k in ("l1", "aud"):
                     r["a73"][f"{k}_false_per_h_est"] = round(sum(v[f"{k}_invalid_est"] for v in est.values()) / h, 2)
+            r["a73"]["secondary_75d"] = secondary_75d(s["a73"], lab_lvl, sh, r["a73"]["hours"])
         r["carla"] = carla_metrics(s["carla"])
         r["kitti"] = kitti_metrics(s["kitti"])
         if s.get("c2k") is not None and s["c2k"].is_file():
@@ -183,6 +211,8 @@ def main(argv=None) -> int:
         if shares:
             res["paired_OURS_minus_est"] = {k: paired_est(seg["OURS"], v, shares.get("OURS", {}).get("labels", []),
                                                           shares.get(k, {}).get("labels", [])) for k, v in seg.items() if k not in ("OURS",)}
+    if "PHONE_OURS" in seg:                           # same-device comparison on the 6 phone segments (74 + 75c)
+        res["paired_PHONE_OURS_minus"] = {k: cs.paired(seg["PHONE_OURS"], seg[k], seed=75) for k in ("PHONE_NAIVE", "LYNE_PHONE") if k in seg}
     if "OURS_PC" in seg:
         res["paired_OURS_PC_minus_tierB"] = {k: cs.paired(seg["OURS_PC"], v, seed=75) for k, v in seg.items()
                                              if k in ("LYNE", "VCA", "SDI", "OP", "FP")}
