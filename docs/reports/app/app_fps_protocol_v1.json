@@ -3262,6 +3262,13 @@
      "docs/reports/final_RP_data/a76_scores/score_a76a.json": "0815359cfe605b236ac8e30ec3653c744d5404b04f091772cc35db2254c75552"
     }
    }
+  },
+  "addendum_75g": {
+   "registered": "2026-11-26, after the owner labelled batch b3 (37 / 37 clusters z75_0001-0037, all LYNE_PHONE onsets) and before any score with it exists (only the label counts of the file were read)",
+   "labels": "docs/reports/final_RP_data/a75_labels/labels_export_b3_owner.csv (owner export of the b3 page, 37 rows, nuisance flag column present)",
+   "rule": "score_all.new_labels reads batch b3 from <label-export dir>_b3/labels.csv with label_map_private_b3.csv unchanged; the owner export is placed there and score_all.py is run again with the same arguments as for score_reviewed.json, writing score_reviewed_b3.json (score_reviewed.json, score_full.json and every earlier file are not rewritten). Then a76_score.py is run again with b3 as an extra batch (as b4 in 76a), writing score_a76b.json: onsets z75_0008 and z75_0023, which amendment 76a left unlabelled, lie within 1.0 s of the V1 / V2 onsets and are matched by the same 1 s rule. Only LYNE_PHONE (and, through its pairs, the phone claims of 74 / 75c) and the two unlabelled onsets of V1 / V2 may change",
+   "check": "every other system / row of score_reviewed_b3.json must equal score_reviewed.json, and OURS / OURS_PC / V1 / V2 of score_a76b.json must equal score_a76a.json except the one unlabelled onset of V1 and of V2; if not, stop and report without a reading",
+   "no_change": "metrics, estimators, claims rule, system set and all other labels of amendment 75 / 75a-75f / 76 / 76a unchanged"
   }
  },
  "prototype_v2_alerts": {
