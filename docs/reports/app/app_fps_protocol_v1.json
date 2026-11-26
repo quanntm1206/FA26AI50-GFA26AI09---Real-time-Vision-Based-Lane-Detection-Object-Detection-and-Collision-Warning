@@ -2976,6 +2976,12 @@
    "finding": "the smoke replay (demo1) had 14 level-2 onsets in 60 s, several within 0.2-0.5 s of each other (level flicker 2 <-> 0/1); starting / stopping the sound on every onset / end gives chopped, repeated bursts",
    "rule": "one imminent situation = one full 3-burst sound (2.37 s, not cut when the tier ends); an imminent onset < 3.0 s after the previous sound start is silent (still shown and logged with imminent_sound=false). Visual tier unchanged (per frame). No level change",
    "build": "the demo runs in the adastest build (onnxruntime-android-qnn, lane on the HTP, the build of the 74 OURS runs); the proto flavor has ORT CPU only (lane falls back to CPU)"
+  },
+  "addendum_b": {
+   "registered": "2026-11-26 12:21, owner request after the recorded demo (12:15-12:19)",
+   "finding": "owner: the imminent 'PHANH!' + 3 fast bursts feels too strong for situations that are not that dangerous (demo1 had 13 imminent onsets in 60 s, many short flickers and low-speed stop-and-go)",
+   "rule": "level 2 still shows the red tier every frame (no level change). The imminent SOUND starts only when level 2 has been held >= 0.5 s and the ego speed > 15 km/h (GPS / SIM speed of the frame), at most once per 3.0 s; otherwise the red tier is silent. Sound = 1 burst (9 pulses of 50 ms, 30 ms gaps, ~0.7 s) at 700 / 1100 / 1500 Hz, amplitude 0.75 (was 3 bursts, 1000 / 1500 / 2500 Hz, 0.9). Banner 'ĐANG GẦN XE TRƯỚC <ttc> s' (was 'PHANH!'), border flash 2 Hz (was 4 Hz). Logged as alert_imminent_sound",
+   "note": "the hold / speed filter of the sound is a presentation choice for the prototype and was not evaluated; amendment 64 found that stricter audible rules (I1 a_req) lose real threats on the A73. Any claim about these audible rules needs a new amendment"
   }
  }
 }
