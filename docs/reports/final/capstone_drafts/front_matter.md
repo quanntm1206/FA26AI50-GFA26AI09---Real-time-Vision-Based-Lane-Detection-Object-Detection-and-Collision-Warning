@@ -16,7 +16,7 @@ Table 0.1. Which question does each contribution answer, and where is the eviden
 
 | Question | Contribution | Main result | Section |
 |---|---|---|---|
-| RQ1 false warnings | C2 root cause, C3 the map gate | origin: oncoming or adjacent vehicles in the lane polygon; S12 passed its gate (score +6, 0 of 87 lost); post-hoc -2.02 per hour [-3.84, -0.42], best of the 14 of 43 candidate rows scored on the reused test segments; targets A1 and K1 not met| 4.3, 4.5 |
+| RQ1 false warnings | C2 root cause, C3 the map gate | origin: oncoming or adjacent vehicles in the lane polygon; S12 passed its gate (score +6, 0 of 87 lost); post-hoc -2.02 per hour [-3.84, -0.42], best of the 14 of 43 candidate rows scored on the reused test segments; targets A1 and K1 not met| 4.3; 4.2 for K1 |
 | RQ2 limits | C5 a decomposition of warning-time loss | audible level passes 0 of 7 trials per NHTSA-style scenario (expected from the 1.5 s threshold); the rule loses 1.4 s, perception 0.6 s (1.0 s for two-wheelers) | 4.4 |
 | RQ3 comparison | C4 a same-protocol comparison and a lead-rule ablation | OURS 97 valid-threat onsets, 26.9 false per hour; changing the lead rule on the phone path lowers false warnings by 9.4 per hour [3.0, 17.4]; on six segments replayed on the same phone the naive baseline had a lower observed invalid-onset rate under pessimistic counting (14.7 versus 30.0 per hour) but more nuisance onsets, and the optimistic paired interval was not reported | 4.5 |
 | RQ4 feasibility | C1 an end-to-end pipeline with a measured deployment | F13 processed 12.17 frames/s in minutes 5 to 20 of the registered cool-start replay (T10 met) and 14.44 in minutes 0 to 5 (T15 missed); two separate hot runs averaged 9.80 and 5.17 frames/s over the whole run | 5.2 |

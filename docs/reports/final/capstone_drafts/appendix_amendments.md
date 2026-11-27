@@ -4,7 +4,7 @@ An amendment is a numbered protocol entry and a lettered addendum is attached to
 
 | Key | Date | Question and registered gate | Result and verdict |
 |---|---|---|---|
-| 1 (+1b-1g) | 2026-11-12 | Raise phone FPS for >= 10 Hz TTC updates; winner must pass every gate. | Detector at 3.3 Hz gives no TTC; QNN lane GO; F5 448x800 dropped. No parent verdict. |
+| 1 (+1b-1g) | 2026-11-12 | Raise phone throughput; the original entry states a goal of at least 10 Hz TTC updates (the Chapter 5 T10 verdict uses processed frames per second, not fresh TTC updates); winner must pass every gate. | Detector at 3.3 Hz gives no TTC; QNN lane GO; F5 448x800 dropped. No parent verdict. |
 | 2 | 2026-11-14 | Lane-event G3 cannot separate lane quality; gates T10, L3, R1, G5. | Reported later: far-end jumps 19.6 % to 11.0 % (left). No verdict recorded. |
 | 3 | 2026-11-14 | Student lane replaces CLRNet only if G3_frame >= F0L - 0.05, 3/3 runs. | No result field. No verdict recorded. |
 | 4 (+4b-4d) | 2026-11-19 | Jagged lanes, lag, box flicker; lead switches -50 %, p95 warn delay <= 200 ms. | S1: switches 27.0 to 9.7 /min, but delay 239 ms. FAIL (S1). |
@@ -77,6 +77,6 @@ An amendment is a numbered protocol entry and a lettered addendum is attached to
 | 72 | 2026-11-26 | Where is warning time lost? Oracle ladder; d_rule largest, CIs exclude 0. | Median d_rule 1.4 s, d_perc 0.6 s, d_est 0.0 s. PASS (H72 SUPPORTED). |
 | stats_plan_v1 | 2026-11-26 | Re-analysis of A73 test with no new tuning; no gate. | S12 minus S0 false level >= 1: -2.02 /h (95 % [-3.84, -0.42]); 0 threats lost. Descriptive. |
 | 73 | 2026-11-26 | Rider height prior: G1 CARLA range bias <= 0.10, G2 no harm on A73. | H_rider 1.504 m; G1 PASS; G2 lost 1 valid threat. FAIL (G2). |
-| 74 (+74a) | 2026-11-26 | Phone OURS vs NAIVE on A73 (6 segments): claim if paired CI excludes 0, both countings. | False level >= 1: Pessimistic false level >= 1: 30.0 vs 14.7 /h, paired 95 % CI [4.06, 29.46]. Optimistic paired interval not reported; the registered verdict is not verifiable from the reported results. |
+| 74 (+74a) | 2026-11-26 | Phone OURS vs NAIVE on A73 (6 segments): claim if paired CI excludes 0, both countings. | Under pessimistic counting, PHONE_OURS and PHONE_NAIVE produced 30.0 and 14.7 invalid onsets per hour at level >= 1, respectively; the paired 95 % CI for PHONE_OURS minus PHONE_NAIVE was [4.06, 29.46] onsets per hour. Optimistic paired interval not reported; the registered verdict is not verifiable from the reported results. |
 | 75 (+75a-75h) | 2026-11-26 | OURS vs 9 other rows (6 open-source projects and OURS_PC) on A73; claim only if paired bootstrap CI excludes 0. | OURS 26.9 /h, 97 caught; more false than 6 of 9. Descriptive; label-set dependent. |
 | 76 (+76a) | 2026-11-26 | Which factor explains OURS 26.9 vs OURS_PC 19.1 /h? One-factor swap, no gate. | Corridor lead on phone tracks: 26.9 to 17.5 /h; geo_hold on PC tracks: 19.1 to 22.2. Descriptive. |
