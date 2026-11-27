@@ -1,6 +1,6 @@
 # Chapter 1. Introduction
 
-A forward collision warning (FCW) that runs on one phone camera is hard to make trustworthy. This chapter explains why, states the four research questions that the report asks about it, and lists what the report contributes and what it does not claim.
+A phone-based forward collision warning (FCW) system must identify which vehicle is in the driver's path and decide whether it is closing fast enough to warrant an alert. This thesis tests how a single-camera system handles those decisions and whether a mid-range phone can run it at the required frame rate.
 
 ## 1.1 Problem and motivation
 
@@ -52,4 +52,4 @@ All labelled real-road drive data come from one phone, one mounting, one driver 
 
 ## 1.7 Outline
 
-Chapter 2 reviews lane detection, object detection, tracking, monocular range, TTC and the open-source systems, and states the gap. Chapter 3 describes the pipeline and the evaluation method. Chapter 4 reports the data and protocol (4.1), the perception results (4.2), the false-warning study (4.3, RQ1), the limits of warning time and closed-loop simulation (4.4, RQ2) and the comparison with open-source systems (4.5, RQ3). Chapter 5 reports the deployment on the phone (RQ4). Chapter 6 answers the four questions and lists the limits and future work. The appendices hold the register of experiments, the traceability of numbers, tables moved out of the body, terms and discrepancies, and reproduction notes.
+Chapter 2 reviews lane detection, object detection, tracking, monocular range, TTC and the open-source systems, and states the gap. Chapter 3 describes the pipeline and the evaluation method. Chapter 4 reports the data and protocol (4.1), the perception results (4.2), the false-warning study (4.3, RQ1), the limits of warning time and closed-loop simulation (4.4, RQ2) and the comparison with open-source systems (4.5, RQ3). Chapter 5 reports the deployment on the phone (RQ4). Chapter 6 answers the four questions and lists the limits and future work. The appendices document the experiment register, the sources of the reported results and the material available for reproduction.

@@ -80,7 +80,7 @@ def a76_2x2() -> None:
         ax.add_patch(Rectangle((x, y), cw, ch, fc="white", ec=col, lw=1.8 if name in ("OURS",) else 1.2, zorder=2))
         ax.text(x + cw / 2, y + ch - 0.42, name.replace("_", " "), ha="center", va="center", fontsize=8.5, fontweight="bold", color=col)
         ax.text(x + cw / 2, y + ch / 2 - 0.05, f"{s['l1_false_per_h_est']:.1f} false / h", ha="center", va="center", fontsize=9)
-        ax.text(x + cw / 2, y + 0.55, f"{s['valid_threats_caught']} valid-threat onsets", ha="center", va="center", fontsize=7.5, color="#444444")
+        ax.text(x + cw / 2, y + 0.55, f"{s['valid_threats_caught']} caught-threat count", ha="center", va="center", fontsize=7.5, color="#444444")
     for c, lab in (("geo", "lead = geo_hold\n(ego-lane polygon)"), ("cor", "lead = 1.75 m corridor\n(no lane model)")):
         ax.text(colx[c] + cw / 2, y0 + 2 * (ch + 0.7) - 0.45, lab, ha="center", va="bottom", fontsize=7.5)
     for r, lab in (("phone", "phone runs\n(phone detector,\nphone tracker)"), ("pc", "PC runs\n(D-d best.pt 960 px,\nByteTrack)")):

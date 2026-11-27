@@ -1,6 +1,6 @@
 # Chapter 5. On-device deployment
 
-This chapter answers RQ4: whether the pipeline can run in real time on a mid-range phone, and how close the phone is to the PC reference. It reports the deployed models, the frame-rate and thermal measurements on one Samsung Galaxy A73, and the attribution of the false-warning gap between PC and phone. Screens, alert sound design and packaging are outside the AI scope.
+This chapter answers RQ4: whether the shipped pipeline meets its processed-frame-rate targets on one Galaxy A73, and how selected phone and PC configurations compare. It reports the deployed models, the frame-rate and thermal measurements on one Samsung Galaxy A73, and the attribution of the false-warning gap between PC and phone. Screens, alert sound design and packaging are outside the AI scope.
 
 ## 5.1 Target and model optimisation
 
@@ -44,7 +44,7 @@ The YOLOv8 head concatenates box coordinates in pixels (0-320) and class scores 
 
 **The shipped default meets the 10 FPS target on a cool phone and misses the 15 FPS target.** A run is 1200 s of real-time replay of one 20-minute clip, on battery, after a cool-down to thermal status NONE with skin temperature at most 34.0 C held for 120 s [src: docs/reports/app/app_fps_protocol_v1.json#run_conditions]. T10 is the mean frame rate over minutes 5-20 (at least 10) and T15 the mean over minutes 0-5 (at least 15), each over three valid runs. Targets are reported pass or fail, and no gate was relaxed to reach one [src: docs/reports/app/app_fps_protocol_v1.json#targets]. Table 5.3 reports nine variants with three valid runs each, and the single-run F11U variant; the campaign is reported as 40 valid runs in all, of which Table 5.3 shows only part, and the run counts of the other measurements are in Appendix C.
 
-![Figure 5.1. Frame rate along the optimisation ladder from F0 (CLRNet on the CPU) to the shipped F13, with the T10 and T15 targets.](charts/fig_fps_ladder.png)
+![Figure 5.1. Processed frames per second during cool-start replay on the Galaxy A73, from the initial CPU lane model (F0) to the shipped configuration (F13); T10 requires a mean of at least 10 frames/s in minutes 5 to 20 and T15 at least 15 frames/s in minutes 0 to 5.](charts/fig_fps_ladder.png)
 
 
 Table 5.3. How far does each step of the optimisation ladder move the frame rate against the T10 and T15 gates?
@@ -123,4 +123,4 @@ Figure 5.4 shows the pipeline of Chapter 3 running as the Android prototype on t
 - The latency figures come from tools with different definitions; only numbers inside one table are comparable.
 - The A74 comparison used a fan, and the Lyne run is a different pipeline on the same segments.
 
-The phone runs D-d (TFLite fp16, GPU) and the lane student (QDQ u16, HTP) at 12.20-12.64 FPS on a cool phone, meeting T10 (shipped F13 12.17 in the campaign) and missing T15 (14.44 against 15). A hot phone fails: 5.17-9.80 FPS, and the default loses the marginal real 560 s warning in both runs; the 10 Hz candidate also fails its gate. Across six fan-cooled segment pairs the mean throughput was 13.50 FPS for OURS and 13.51 FPS for NAIVE; throughput equivalence was not tested. Across the tested KITTI ladder configurations the false-warning frame count rose from 0.585 to 1.637 per minute; the ladder changes detector weights, input encoding, runtime, lead selection and tracking, one step changes runtime and lead selection together, and it neither assigns the gap to the detector runtime nor measures a separate TTC-filter effect.
+In the registered cool-start replay, F13 (D-d on the GPU, the lane student on the HTP) averaged 12.17 processed frames/s in minutes 5 to 20 and 14.44 in minutes 0 to 5; it met T10 and missed T15. In separate hot runs outside that test the default averaged 9.80 and 5.17 frames/s over the whole run and lost the marginal real 560 s warning in both. Across six fan-cooled segment pairs the mean throughput was 13.50 FPS for OURS and 13.51 FPS for NAIVE; throughput equivalence was not tested. Across the tested KITTI ladder configurations the false-warning frame count rose from 0.585 to 1.637 per minute; the ladder changes detector weights, input encoding, runtime, lead selection and tracking, one step changes runtime and lead selection together, and it neither assigns the gap to the detector runtime nor measures a separate TTC-filter effect.
