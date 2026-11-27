@@ -1,0 +1,62 @@
+# Defence Q&A prep (AI part, FA26AI50)
+
+Rule for every answer: concede the fact first, then say what it does and does not show, then say what you would do next. Never use "pre-registered", "recall" or "safe". Numbers are those of the thesis; nothing here is new evidence.
+
+## About the false-warning target (≤ 1 per hour)
+The target was registered before the A73 results. Relaxing it after the numbers are known is exactly the move the protocol forbids and a committee will see it. What can be done instead: (a) keep the target and state the gap (24.2 to 26.9 per hour, 1.637 per minute on KITTI); (b) show the trade-off, where the only rows near the target (OP 1.1, FP 4.1 per hour) warn rarely (16 and 25 valid-threat onsets); (c) propose a new target before the next drive and write it into the protocol with the commit hash given to the supervisor beforehand.
+
+## The ten questions
+
+**1. "You designed the rules, labelled the data and decided disputes, and the protocol is a self-kept file. Why believe the gate verdicts?"**
+- Say: the file is version-controlled and records the order of entries, but it carries no independent time stamp and I do not call it pre-registered. Post-hoc steps (S12 default, latency-guard rewording, seven-class AP7, R30 and capture fix, addendum 75h) are marked where they occur. Negative results are kept (40 of 43 rows failed).
+- Strength: transparency and the number of failures kept. Weakness: dates are not attested; amendments 59 to 76 were written in two days.
+- Next: the next drive is scored once, with the rules hashed and given to the supervisor before the drive.
+
+**2. "26.9 false warnings per hour against a target of 1. What is the system for?"**
+- Say: the target is not met and the report says so. It is a research prototype with no safety claim. The measured cause is other-lane vehicles inside the ego-lane polygon, and changing the lead rule alone lowers the rate (26.9 to 17.5) at a cost of valid-threat onsets (97 to 53). The metric is onsets because a driver experiences a warning as an event, not as seconds.
+- Strength: the root cause and the one-factor ablation. Weakness: no driver-tolerance data, no user study; the IVBSS 0.07 per hour is a different system and is context only.
+
+**3. "A naive box-scale TTC baseline has about half the false warnings. Why ship the full chain?"**
+- Say: on six phone segments the naive baseline had fewer invalid-labelled onsets (14.7 against 30.0; difference 15.3, CI 4.06 to 29.46), but more nuisance onsets (17.8 against 1.4 per hour), lower strict precision (0.48 against 0.56) and a similar number of valid-threat onsets (63 against 69). The chain was chosen on KITTI TTC error, and the comparison came later. It is a finding: the benefit of the chain is not shown on this drive, and the three components it lacks (ekf_h, on40, S12) were removed together, so none is isolated.
+- Weakness: six segments, pessimistic counting only for the interval. Next: remove one component at a time.
+
+**4. "Why is S12 the default when its ABBA run failed and the evidence is weak?"**
+- Say: it was an author decision, disclosed. Facts: leave-one-segment-out score +6, 0 of 87 valid threats lost (upper bound about 3.4 %), the ABBA event was marginal (minimum TTC 2.77 s against 2.7 s) and two A runs gave 4 and 11 false onsets, so the gate had low power. After a Bonferroni adjustment for the 14 rows scored on the reused test segments the p-value is about 0.44, so I present it as a hypothesis for a new drive. Do not invent a rationale that the register does not hold; check amendment 59 before the defence.
+- Weakness: this is the thesis's most exposed point.
+
+**5. "What does '97 valid-threat onsets' mean? What is your recall?"**
+- Say: it counts warnings labelled valid with a threat developed, by the owner's definition. It is not recall: labels exist only for onsets that some system raised, so no miss rate is known. The threat flag has kappa 0.070 because the owner marked 71 of 484 clusters and the second labeller 3, a definitional mismatch, so every valid-threat figure uses the owner's definition. OURS is not measurably above LYNE, SDI, VCA_A or (on six segments) PHONE_NAIVE.
+- Next: a written guideline for the threat flag and a blind relabelling of a sample of OURS onsets.
+
+**6. "Is the comparison fair?"**
+- Say: no, and the report lists the advantages of OURS: its detector and lane student were fine-tuned on this drive, S12 was selected on the same 11 segments, most of its onsets were labelled non-blind. Other systems are re-implemented ports, and openpilot was engaged in the recordings. These advantages favour OURS on valid-threat counts, yet OURS still has more false warnings than six of the nine other rows, so the false-warning result is not explained by a handicap. RQ3 is read as a trade-off, not a ranking.
+- Weakness: the strict claim "better" is unavailable in both directions.
+
+**7. "The audible threshold (1.5 s) fails the NHTSA lines (2.0 to 2.4 s) by design. Why choose it?"**
+- Say: the 0 of 7 result follows from the threshold and the report says it was expected; I make no NCAP-compliance claim. The oracle ladder shows the threshold design costs a median 1.4 s and perception 0.6 s (1.0 s for two-wheelers); medians need not sum. The 40 m gate that removes false warnings caps the warning time at about 2.0 s at 72.4 km/h, which is the trade-off.
+- Verify before the defence: the exact reason the 1.5 s level was registered (check the protocol). If the register holds none, say it was a design choice and not derived from the standard.
+
+**8. "A dashboard phone is hot. Is 'real time' a defensible answer?"**
+- Say: only on a cool phone (12.64 and 12.20 Hz); a hot phone gave 9.80 and 5.17 Hz in thermal state MODERATE, where the real warning at 560 s was lost (a marginal event). With a fan both arms ran at about 13.5 Hz. All numbers are replays of one 20-minute clip on one phone, with no live-camera run. RQ4 is answered conditionally.
+- Next: a live-camera run in a car with and without airflow.
+
+**9. "How can KITTI frames per minute and A73 onsets per hour support one story? Why do KITTI TTC gains not reduce A73 false warnings?"**
+- Say: they are never compared; units differ and the report says so. TTC accuracy (MAE 37.23 s to 0.60 s on KITTI replay) and false warnings are different axes: A73 false warnings come mainly from selecting the wrong lead (other-lane vehicles), not from TTC error. Even on KITTI the false-warning target is missed (1.637 against 1.0 per minute).
+- Strength: the root-cause finding. Weakness: filters that lower TTC error did not help false warnings, so the KITTI work is of limited value for the target.
+
+**10. "Poisson and Wilson intervals assume independent onsets. How much confidence is left in 'OURS more false'?"**
+- Say: Poisson and Wilson intervals are descriptive and the report says so. Claims rest on the paired segment bootstrap (10,000 resamples), which is coarse with 6 or 11 segments. The strong claims are OURS against OP and FP (lower bounds about 12 to 16 per hour) and the ablation (9.4 per hour, CI 3.0 to 17.4); the weak ones (VCA 0.4, PHONE_NAIVE 1.2) are labelled borderline, and no multiplicity correction was applied.
+- Next: new drive, segment-level bootstrap for every headline interval.
+
+## Strengths to lead with
+- Negative results kept and counted (43 candidate rows, one positive, flagged as hypothesis).
+- Root cause measured and a one-factor ablation (9.4 per hour, CI 3.0 to 17.4).
+- Biases disclosed at the point of the claim (selection, non-blind labelling, comparison advantages, counting conventions).
+- A real deployment with thermal behaviour and a PC-to-phone attribution.
+
+## Weaknesses to own, not defend
+- One driver, one city, 4.3 hours, no hold-out.
+- S12 default rests on an author decision and an uncorrected p-value.
+- The threat flag (kappa 0.070) and no miss rate.
+- Hot-phone frame rate, replays only.
+- Targets not met (A1, K1, T15).
