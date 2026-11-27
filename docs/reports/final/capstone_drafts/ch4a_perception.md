@@ -174,6 +174,8 @@ Table 4.2.4. Which rungs of the distance and TTC ladder pass their gate, and wha
 | T3 (research) | –; 0.596; 0.862/0.649; 0.68 | – | – | MiD 57.4 [50.2, 64.5] | NO-GO |
 | V2-M + EKF-h | Table 4.2.3 | 0.0896; 0.603; 0.408/0.682; 3.04 | – | – | PASS (shipped pair) |
 
+The phone-replay column of this table comes from the 17/11 replay with the earlier app detector (3.04 false warnings per minute for the shipped pair); Table 4.2.3 uses detector D-d (2.69 per minute), so the two columns are not comparable.
+
 Source: [src: docs/reports/app/kitti_replay_v1.json#variants; docs/reports/app/range_ttc_v13.md#L15-L34; docs/reports/app/ttc_t3_v15.md; offrepo:depth_v12_compare]
 
 Cells of the two replay columns read AbsRel; TTC MAE in s; FCW precision/recall; false warnings per minute. KITTI PC replay: D1 + ByteTrack on the 21 Tracking training sequences; D5 uses ekf_h and L1 uses T3 under the pipeline's own warning level (amendment 14), EKF-h and T3 use the app rule, on40 without hysteresis (amendment 15). Phone replay: the 16 phone KITTI clips of the app test, original TTC for the distance rows, original range for the TTC rows; the D5 row is the amendment 14 run with D-d. KITTI Object validation: 19,723 objects, D1 boxes, nearest-face truth, AbsRel. nuScenes: 23 validation scenes, D1 boxes, nearest-face truth (AbsRel) or D1 + ByteTrack tracks with truth from the 3D annotations (MiD), after tuning on KITTI only; the D5 value is on tracked boxes. Rows B2 and V2 have no value in the sources read.
