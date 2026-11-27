@@ -1,6 +1,6 @@
 # Chapter 1. Introduction
 
-**What this chapter answers.** Why a forward collision warning (FCW) that runs on one phone camera is hard to make trustworthy, which four questions this report asks about it, and what the report contributes.
+A forward collision warning (FCW) that runs on one phone camera is hard to make trustworthy. This chapter explains why, states the four research questions that the report asks about it, and lists what the report contributes and what it does not claim.
 
 ## 1.1 Problem and motivation
 
@@ -51,7 +51,4 @@ All labelled real-road drive data come from one phone, one mounting, one driver 
 
 Chapter 2 reviews lane detection, object detection, tracking, monocular range, TTC and the open-source systems, and states the gap. Chapter 3 describes the pipeline and the evaluation method. Chapter 4 reports the data and protocol (4.1), perception results (4.2), the false-warning study (4.3, RQ1), the limits of warning time and closed-loop simulation (4.4, RQ2), and the comparison with open-source systems (4.5, RQ3). Chapter 5 reports the deployment on the phone (RQ4). Chapter 6 answers the four questions and lists the limits and future work. The appendices hold the register of experiments, the traceability of numbers, moved tables, terms and discrepancies, and reproduction notes.
 
-> **Findings.**
-> - A single-camera phone FCW is judged by valid and false warnings together, with the IVBSS definition of a valid warning.
-> - The questions are false-warning reduction (RQ1), warning-time limits (RQ2), comparison with open-source systems (RQ3) and feasibility on a phone (RQ4).
-> - The data are one driver, one city and about 4.3 hours, so the claims are bounded by that scope.
+A single-camera phone FCW is judged by valid and false warnings together, with the IVBSS definition of a valid warning. The questions are false-warning reduction (RQ1), warning-time limits (RQ2), comparison with open-source systems (RQ3) and feasibility on a phone (RQ4). The data are one driver, one city and about 4.3 hours, so the claims are bounded by that scope.

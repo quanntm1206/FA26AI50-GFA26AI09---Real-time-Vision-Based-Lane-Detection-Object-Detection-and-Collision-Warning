@@ -1,9 +1,6 @@
 # Chapter 4. Experiments and results
 
-**What this chapter answers.**
-- Sections 4.1 and 4.2: which data, splits and rules were fixed before scoring, and whether each perception component met its registered gate (the component evidence behind RQ1 to RQ4).
-- Sections 4.3 and 4.4: RQ1, which signals reduce false warnings without losing real threats, and RQ2, how far the warning threshold and timing limit the result.
-- Section 4.5: RQ3, how OURS compares with open-source systems under one protocol.
+This chapter reports the experiments. Sections 4.1 and 4.2 state which data, splits and rules were fixed before scoring and whether each perception component met its registered gate; these are the component evidence behind RQ1 to RQ4. Sections 4.3 and 4.4 address RQ1, which signals reduce false warnings without losing real threats, and RQ2, how far the warning threshold and timing limit the result. Section 4.5 addresses RQ3, how OURS compares with open-source systems under one protocol.
 
 ## 4.1 Data, splits and protocol
 
@@ -73,10 +70,7 @@ Metrics are defined as follows; the full definition table is in Appendix C. CULa
 
 Three limits apply to the whole chapter. First, the target-setting evidence is one driver, one area, one phone and one day, so no result transfers to other cities or seasons without a new hold-out. Second, the object, student and phone-detector results mostly rest on one seed per arm or on three seeds of one recipe, which bounds seed noise but not recipe choice. Third, labels that depend on a person or an agent (threat flags, GT4) carry that labeller's judgement; claims that depend on them are stated as such where they occur.
 
-> **Findings.**
-> - Every split uses a unit larger than the frame; the only residual overlap is KITTI Tracking with the Object days, so tracking and replay results are descriptive.
-> - The target-setting data are one driver, one area, one phone and one drive; GT4 includes agent verdicts without a blind human check, so object results on GT4 are provisional.
-> - KITTI Object and nuScenes are spent; the A73 object folds were opened many times and seven-class AP7 is post-hoc; the BDD100K object test and 850 embargo frames are unopened.
+Every split uses a unit larger than the frame; the only residual overlap is KITTI Tracking with the Object days, so tracking and replay results are descriptive. The target-setting data are one driver, one area, one phone and one drive; GT4 includes agent verdicts without a blind human check, so object results on GT4 are provisional. KITTI Object and nuScenes are spent; the A73 object folds were opened many times and seven-class AP7 is post-hoc; the BDD100K object test and 850 embargo frames are unopened.
 
 ## 4.2 Perception results
 
@@ -222,7 +216,4 @@ Table 4.2.5. Which registered perception gates passed, and which failed?
 
 Source: [src: docs/reports/app/app_fps_protocol_v1.json]; rows marked 17/11 and the lane, object and tracking rows come from the earlier (17/11) report (offrepo:report_1117) and the object report of the project.
 
-> **Findings.**
-> - Lane and detector accuracy gates passed (CULane reproduced within −0.44 to +1.04 F1; phone detector mAP50 0.5748), while parity, line-type, lane-change and fidelity gates failed; the phone lane and detector are therefore adequate for the pipeline but do not reproduce their PC teachers.
-> - GT4 lowers AP7 by about 0.16 for all models without changing their order; D4-7c is not accepted and R1 is accepted only provisionally.
-> - Range and TTC replay is descriptive: D-d with v2m and ekf_h gives AbsRel 0.0905 and TTC MAE 0.628 s, and the on40 gate cuts phone false warnings from 2.69 to 1.637 per minute, still above the 1.0 target. On the ladder, V2-M and EKF-h pass their gates, FUc has the lowest replay AbsRel but fails on warning recall, T3 is a NO-GO, and the research head L2 has the lowest nuScenes AbsRel (0.1031 against 0.1389 for B1).
+Lane and detector accuracy gates passed (CULane reproduced within −0.44 to +1.04 F1; phone detector mAP50 0.5748), while parity, line-type, lane-change and fidelity gates failed; the phone lane and detector are therefore adequate for the pipeline but do not reproduce their PC teachers. GT4 lowers AP7 by about 0.16 for all models without changing their order; D4-7c is not accepted and R1 is accepted only provisionally. Range and TTC replay is descriptive: D-d with v2m and ekf_h gives AbsRel 0.0905 and TTC MAE 0.628 s, and the on40 gate cuts phone false warnings from 2.69 to 1.637 per minute, still above the 1.0 target. On the ladder, V2-M and EKF-h pass their gates, FUc has the lowest replay AbsRel but fails on warning recall, T3 is a NO-GO, and the research head L2 has the lowest nuScenes AbsRel (0.1031 against 0.1389 for B1).

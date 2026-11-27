@@ -1,6 +1,6 @@
 # Chapter 5. On-device deployment
 
-**What this chapter answers.** RQ4: can the pipeline run in real time on a mid-range phone, and how close is the phone to the PC reference? The chapter covers the models, the frame-rate and thermal measurements on one Samsung Galaxy A73, and the source of the false-warning gap between PC and phone. Screens, alert sound design and packaging are outside the AI scope.
+This chapter answers RQ4: whether the pipeline can run in real time on a mid-range phone, and how close the phone is to the PC reference. It reports the deployed models, the frame-rate and thermal measurements on one Samsung Galaxy A73, and the attribution of the false-warning gap between PC and phone. Screens, alert sound design and packaging are outside the AI scope.
 
 ## 5.1 Target and model optimisation
 
@@ -126,7 +126,4 @@ Figure 5.4 shows the pipeline of Chapter 3 running as the Android prototype on t
 - The latency figures come from tools with different definitions; only numbers inside one table are comparable.
 - The A74 comparison used a fan, and the Lyne run is a different pipeline on the same segments.
 
-> **Findings.**
-> - The phone runs D-d (TFLite fp16, GPU) and the lane student (QDQ u16, HTP) at 12.20-12.64 FPS on a cool phone, meeting T10 (shipped F13 12.17 in the campaign) and missing T15 (14.44 against 15).
-> - A hot phone fails: 5.17-9.80 FPS, and the default loses the marginal real 560 s warning in both runs; the 10 Hz candidate also fails its gate. OURS and NAIVE run at the same speed (13.50 and 13.51 FPS).
-> - Against the PC reference the false warnings rise from 0.585 to 1.637 per minute, mostly through the detector runtime path and the tracker, with a TTC filter that costs nothing.
+The phone runs D-d (TFLite fp16, GPU) and the lane student (QDQ u16, HTP) at 12.20-12.64 FPS on a cool phone, meeting T10 (shipped F13 12.17 in the campaign) and missing T15 (14.44 against 15). A hot phone fails: 5.17-9.80 FPS, and the default loses the marginal real 560 s warning in both runs; the 10 Hz candidate also fails its gate. OURS and NAIVE run at the same speed (13.50 and 13.51 FPS). Against the PC reference the false warnings rise from 0.585 to 1.637 per minute, mostly through the detector runtime path and the tracker, with a TTC filter that costs nothing.

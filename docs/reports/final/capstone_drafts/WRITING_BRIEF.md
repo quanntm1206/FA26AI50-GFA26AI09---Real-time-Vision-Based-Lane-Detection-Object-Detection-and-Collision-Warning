@@ -69,3 +69,6 @@ with a `Source:` line under each. Do not git commit (the orchestrator commits).
 - Task 2 report (Vietnamese, Oct 17): E:/Đồ án/FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance/docs/reports/Task2_Report_FA26AI71.docx
   (+ Task2_Report_charts/). Object/lane results also in the research vault E:/Knowledge/ResearchVault/wiki/ai-research/cv/adas/{experiments,decisions,incidents}/.
 - Research questions & threats: E:/wt_app_test/docs/reports/app/research_framing_v1.md.
+
+## Paper-voice rule (2026-11-27)
+No "What this chapter answers" box and no "> Findings." box. Each chapter opens with a paragraph that states its question and claim and closes with a paragraph that states what was shown (with its strength) and what was not. Abstract, Chapters 1, 2, 4.5 and 6 are written in paper voice; numbers never change by rewriting.

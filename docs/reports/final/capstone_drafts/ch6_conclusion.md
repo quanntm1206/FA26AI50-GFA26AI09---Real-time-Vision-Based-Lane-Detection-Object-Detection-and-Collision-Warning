@@ -1,6 +1,6 @@
 # Chapter 6. Conclusion and future work
 
-**What this chapter answers.** What the evidence says about each research question, how far it can be trusted, and what should be done next. Numbers are those of the sections named; none is new.
+This chapter states what the evidence says about each research question, how far it can be trusted, and what should be done next. Numbers are those of the sections named; none is new.
 
 ## 6.1 Answers to the research questions
 
@@ -41,7 +41,4 @@ The comparison adds a trade-off, not a ranking. Systems whose warnings are rare 
 4. A second labeller on the threat flag with a written guideline, so that metrics that depend on it can be claimed.
 5. Maps of divided roads beyond one city, and a check of how often the S12 gate would fire elsewhere.
 
-> **Findings.**
-> - The phone pipeline runs in real time when cool and fails the frame-rate gate when hot; changing the lead rule alone measurably changes false warnings, while the role of the detector could not be isolated.
-> - Only a map-conditioned gate reduced false warnings without losing real ones in leave-one-segment-out, and it is a hypothesis for a new drive; the comparison shows a valid-threat-onset-versus-false-warning trade-off, not a winner.
-> - All claims are bounded by one driver, one city and about 4.3 hours; the next step is an out-of-sample drive.
+The phone pipeline runs in real time when cool and fails the frame-rate gate when hot; changing the lead rule alone measurably changes false warnings, while the role of the detector could not be isolated. Only a map-conditioned gate reduced false warnings without losing real ones in leave-one-segment-out, and it is a hypothesis for a new drive; the comparison shows a valid-threat-onset-versus-false-warning trade-off, not a winner. All claims are bounded by one driver, one city and about 4.3 hours; the next step is an out-of-sample drive.
