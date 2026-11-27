@@ -1,6 +1,6 @@
 # Appendix A. Register of registered experiments
 
-An amendment is a rule and gate set registered in the warning protocol before its first number was computed [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1]. Verdict words are the recorded ones: PASS, FAIL, NOT PASS, NOT ADOPTED, NEGATIVE, withdrawn; "descriptive" means no gate. Lettered addenda sit in their parent row. Two keys are absent: no amendment_39 parent key, no amendment_40.
+An amendment is a rule and gate set registered in the warning protocol before its first number was computed [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1]. Verdict words are the recorded ones: PASS, FAIL, NOT PASS, NOT ADOPTED, NEGATIVE, withdrawn; "descriptive" means no gate. Lettered addenda sit in their parent row. Two keys are absent: no amendment_39 parent key, no amendment_40. The register covers amendments 1 to 76 and was written between 2026-11-12 (amendment 1) and 2026-11-26 (amendment 76); amendments 59 to 76, which hold the map gate, the comparison and the ablation, date from 2026-11-25 and 2026-11-26.
 
 | Key | Date | Question and registered gate | Result and verdict |
 |---|---|---|---|
