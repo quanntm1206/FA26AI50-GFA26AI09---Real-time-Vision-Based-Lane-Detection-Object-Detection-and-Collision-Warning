@@ -39,7 +39,7 @@ Source: [src: docs/reports/final_RP_data/a75_scores/OURS_PC_c2k_score.json#level
 Source: `charts/data_c2k.csv`.
 
 - No system warned on more than two of the four hard-brake events at level 1; with four events the column cannot separate the systems.
-- Among tier B, the intervals of OURS_PC, LYNE and VCA overlap at level 1. SDI is higher and its interval does not overlap that of OURS_PC. OP is lower and its interval does not overlap that of OURS_PC; the interval of FP does. OP and FP rest on 14 and 13 onsets and were trained on this dataset (Section 4.5.6). OADAS_A has equal level 1 and level 2 rows because it has one level.
+- Among tier B, the intervals of OURS_PC, LYNE and VCA overlap at level 1. SDI is higher and its interval does not overlap that of OURS_PC. OP is lower and its interval does not overlap that of OURS_PC; the interval of FP does. OP and FP rest on 14 and 13 onsets and were developed on comma-fleet data of this kind (Section 4.5.6). OADAS_A has equal level 1 and level 2 rows because it has one level.
 - VCA_A warns on 361 radar-false onsets because its range uses an uncalibrated focal length; its median range error is 25.88 m (Table C.5.3). With our rule on its detections (VCA, tier B) the rate falls to a value close to OURS_PC. Most of the VCA_A false warnings therefore come from its range and rule and not from its detector; this is a reading of two rows, not a tested attribution.
 
 ### 4.5.3 A73 owner-label comparison

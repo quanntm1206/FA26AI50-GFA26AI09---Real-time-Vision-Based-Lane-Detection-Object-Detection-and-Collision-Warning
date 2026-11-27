@@ -1,20 +1,20 @@
 # Appendix C (moved from Sections 4.3 and 4.4): detail of the warning research
 
-This file holds the detail tables and notes that Section 4.3 and Section 4.4 summarise. Table C.12 lists every candidate in one row; the sections below carry the numbers behind those rows, in the order of the protocol. "Amendment N" is the key `amendment_N` of `docs/reports/app/app_fps_protocol_v1.json`. S0 is the shipped stack (v2m range, ekf_h TTC, on40 gate, geo_hold lead), S12 is S0 plus the map gate, and B12 is S0 plus S12 with margin m = 2, the replay base of amendment 68. An onset is the moment a lead's warning level rises from 0 to at least 1; level 1 is a visual warning at TTC of at most 2.7 s and level 2 (audible) at TTC of at most 1.5 s. Table identifiers below are Appendix C identifiers (C.1 to C.11).
+This part holds the detail tables and notes that Section 4.3 and Section 4.4 summarise. Table C.12 lists every candidate in one row; the sections below carry the numbers behind those rows, in the order of the protocol. "Amendment N" is the key `amendment_N` of `docs/reports/app/app_fps_protocol_v1.json`. S0 is the shipped stack (v2m range, ekf_h TTC, on40 gate, geo_hold lead), S12 is S0 plus the map gate, and B12 is S0 plus S12 with margin m = 2, the replay base of amendment 68. An onset is the moment a lead's warning level rises from 0 to at least 1; level 1 is a visual warning at TTC of at most 2.7 s and level 2 (audible) at TTC of at most 1.5 s. Table identifiers below are Appendix C identifiers (C.1 to C.11).
 
 **Table C.0.** Where is the detail of each family of rows in Table C.12?
 
 | Family in Table C.12 | Amendments | Section here |
 |---|---|---|
-| KITTI false-warning candidates | 17-35 | C.1 |
-| A73 suppressors and error analysis | 37-48 | C.2 |
-| Onset gates S9-S16 | 49-63 | C.3 |
-| Lane models and simulator | 53, 54, 56, 57 | C.4 |
-| Combined test on the map-gate base | 68 | C.5 |
-| CARLA collisions with the app pipeline | 65, 66b | C.6 |
-| ETTC and CAMP | 66a, 67 | C.7, C.8 |
-| New signals and tailgating tier | 69, 70 | C.9, C.10 |
-| Closed-loop CARLA, version 1 | v1 protocol | C.11 |
+| KITTI false-warning candidates | 17-35 | C.4.1 |
+| A73 suppressors and error analysis | 37-48 | C.4.2 |
+| Onset gates S9-S16 | 49-63 | C.4.3 |
+| Lane models and simulator | 53, 54, 56, 57 | C.4.4 |
+| Combined test on the map-gate base | 68 | C.4.5 |
+| CARLA collisions with the app pipeline | 65, 66b | C.4.6 |
+| ETTC and CAMP | 66a, 67 | C.4.7, C.4.8 |
+| New signals and tailgating tier | 69, 70 | C.4.9, C.4.10 |
+| Closed-loop CARLA, version 1 | v1 protocol | C.4.11 |
 
 Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final]
 
@@ -101,7 +101,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_49.progress.re
 
 **S9.** S9 is a clean case of overfitting to a small development set. It was selected on 62 invalid and 36 valid-threat onsets, passed its fresh-development check, and then lost two valid threats on the first test segments, at 18 to 20 km/h ego speed. At low speed a threat in the path with a noisy 1 s range slope can exceed ego speed plus 9 m/s. The remaining test segments were run for reference rates only. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_49.g3_partial.reading] Keys: amendment_49.g3_partial.verdict.
 
-**S10 and S11.** The viewpoint gates tried to recognise an oncoming car by its appearance. They fail because the genuine oncoming threats are also front-view cars on the left (Section C.4). Fine-tuning the classifier raised mean front precision only from 0.190 to 0.274. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_54.result.G2_camera] Keys: amendment_54.result.verdict, amendment_55.result_A.gate_A.
+**S10 and S11.** The viewpoint gates tried to recognise an oncoming car by its appearance. They fail because the genuine oncoming threats are also front-view cars on the left (Section C.4.4). Fine-tuning the classifier raised mean front precision only from 0.190 to 0.274. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_54.result.G2_camera] Keys: amendment_54.result.verdict, amendment_55.result_A.gate_A.
 
 **S13 to S16.** These gates remove invalid onsets by a rule on range, track age, standstill or lateral trajectory. S13 lowers the false rate from 26.2 to 11.8 per hour and costs 23 of 87 valid threats. The pattern repeats from amendment 41 to 63: a rule that removes many invalid onsets also removes real threats, because the camera quantities it needs (range, closing speed, lateral position) are noisy exactly at the onset. Amendment 62 is the one positive step: optical flow (KLT) inside the box separates the groups better than the box centre (AUC 0.853 against 0.667). Amendment 63 used it and failed, so a better signal is not enough when the gate is held to zero threat loss. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final]
 

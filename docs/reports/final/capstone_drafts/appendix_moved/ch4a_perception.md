@@ -10,7 +10,7 @@ KITTI labels of type DontCare, Misc and Person_sitting were removed and the Mode
 
 ## C.4a.2 Class imbalance and its treatment (training data only)
 
-Table C.4a.1. How was class imbalance measured and treated?
+Table C.3.1. How was class imbalance measured and treated?
 
 | Data | Imbalance | Treatment |
 |---|---|---|
@@ -33,7 +33,7 @@ Whether the treatment worked is a separate question. The PC detector D1 with RFS
 
 Each of the three lane models kept the recipe of its official repository; shared are the hardware, data, seeds, the official CULane evaluator and the checkpoint rule (last epoch, locked by hash on validation before the test set is scored). The comparison is therefore between three complete systems.
 
-Table C.4a.2. Which settings were used to train the three lane models?
+Table C.3.2. Which settings were used to train the three lane models?
 
 | Item | UFLD-R18 (B1) | LaneATT-R18 (B2) | CLRNet-R18 (V1) |
 |---|---|---|---|
@@ -56,7 +56,7 @@ The line-type classifier (C16) is a small CNN (0.37 M parameters for three seeds
 
 The baselines YOLOv10-N and YOLOv8s were trained on BDD100K with the same recipe (SGD, lr0 0.01, 50 epochs, batch 16, image size 640, COCO initialisation, seeds 17, 29, 43) [src: offrepo:report_1117#L368].
 
-Table C.4a.3. How was each detector version obtained?
+Table C.3.3. How was each detector version obtained?
 
 | Version | Change | Notes |
 |---|---|---|
@@ -87,7 +87,7 @@ Two yolo11s-cls heads are selected by the detector class: car (four size groups;
 
 ## C.4a.4 Detector selection on BDD100K
 
-Table C.4a.4. Which base detector was selected on BDD100K validation (mAP50-95, 10 classes, 640, seed 17)?
+Table C.3.4. Which base detector was selected on BDD100K validation (mAP50-95, 10 classes, 640, seed 17)?
 
 | Model | mAP50-95 |
 |---|---|
@@ -106,7 +106,7 @@ On A73 the weakest classes are pedestrian and bicycle (AP50 0.29 and 0.27). The 
 
 ## C.4a.6 Metric definitions
 
-Table C.4a.5. How is each metric defined?
+Table C.3.5. How is each metric defined?
 
 | Metric | Definition | Used for |
 |---|---|---|

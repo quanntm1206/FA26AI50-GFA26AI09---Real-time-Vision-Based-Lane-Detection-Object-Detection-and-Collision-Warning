@@ -1,7 +1,7 @@
 # Chapter 4. Experiments and results
 
 **What this chapter answers.**
-- Sections 4.1 and 4.2: which data, splits and rules were fixed before scoring, and whether each perception component met its registered gate (the perception evidence for RQ4).
+- Sections 4.1 and 4.2: which data, splits and rules were fixed before scoring, and whether each perception component met its registered gate (the component evidence behind RQ1 to RQ4).
 - Sections 4.3 and 4.4: RQ1, which signals reduce false warnings without losing real threats, and RQ2, how far the warning threshold and timing limit the result.
 - Section 4.5: RQ3, how OURS compares with open-source systems under one protocol.
 
@@ -84,7 +84,7 @@ Perception passed its accuracy gates for lane reproduction, the phone detector, 
 
 ### Lane
 
-The three lane baselines were reproduced between 0.44 F1 below and 1.04 F1 above the published values, which was the registered reproduction check for RQ4.
+The three lane baselines were reproduced between 0.44 F1 below and 1.04 F1 above the published values, which was the registered reproduction check of the lane baselines.
 
 Table 4.2.1. Are the published CULane results reproduced?
 
@@ -196,7 +196,7 @@ Table 4.2.5. Which registered perception gates passed, and which failed?
 
 | Component | Registered gate | Result | Verdict |
 |---|---|---|---|
-| Lane | CULane reproduction of three baselines (RQ4) | −0.44 to +1.04 F1 (Table 4.2.1) | reproduced |
+| Lane | CULane reproduction of three baselines | −0.44 to +1.04 F1 (Table 4.2.1) | reproduced |
 | Lane | Student validation F1 at least 0.755368 | 0.7685 | PASS |
 | Lane | Student strict parity phone vs PC, first fp16 GPU export (amendment 1; superseded by the u16 HTP export, parity 0.953, Table 5.1) | 0.9033 strict, 0.9433 tolerant (gate 0.95) | FAIL (superseded) |
 | Lane | Deployed student offline gates (amendment 13) and interactive G3 at least 0.90 | G3 0.943, 0.951 | PASS, owner approved |
