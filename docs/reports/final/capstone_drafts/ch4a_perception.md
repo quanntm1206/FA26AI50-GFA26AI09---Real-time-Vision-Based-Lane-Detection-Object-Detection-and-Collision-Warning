@@ -68,9 +68,7 @@ Five rules governed every component. The protocol of an experiment (data, candid
 
 Metrics are defined as follows; the full definition table is in Appendix C. CULane F1 counts a predicted lane as correct at IoU 0.5 or more. Line type uses macro recall over classes. BDD100K detection uses mAP50 and mAP50-95. AP7 is the pooled AP50 over seven road-user classes on A73 at confidence 0.25 or more, IoU 0.5, with the rider and motorcycle remap on, and paired bootstrap over sessions; it is not mAP50. The same detector D1 has BDD100K mAP50 0.5849 over 10 classes and 0.6303 over seven, and the pooled AP of the earlier scorer on GT3c is a third quantity, so each table states which it uses. Tracking uses IDF1 and MOTA. Distance uses AbsRel, the mean of the absolute relative error. TTC MAE is the mean absolute TTC error on object frames whose true TTC is at most 10 s. Warning precision, recall and false warnings per minute compare warning frames with frames whose true TTC is at most 2.7 s inside the corridor. Agreement (fidelity) is how often a phone model matches its PC teacher on unlabelled clips; it is not accuracy.
 
-Three limits apply to the whole chapter. First, the target-setting evidence is one driver, one area, one phone and one day, so no result transfers to other cities or seasons without a new hold-out. Second, the object, student and phone-detector results mostly rest on one seed per arm or on three seeds of one recipe, which bounds seed noise but not recipe choice. Third, labels that depend on a person or an agent (threat flags, GT4) carry that labeller's judgement; claims that depend on them are stated as such where they occur.
-
-Every split uses a unit larger than the frame; the only residual overlap is KITTI Tracking with the Object days, so tracking and replay results are descriptive. The target-setting data are one driver, one area, one phone and one drive; GT4 includes agent verdicts without a blind human check, so object results on GT4 are provisional. KITTI Object and nuScenes are spent; the A73 object folds were opened many times and seven-class AP7 is post-hoc; the BDD100K object test and 850 embargo frames are unopened.
+Every split uses a unit larger than the frame; the only residual overlap is KITTI Tracking with the Object days, so tracking and replay results are descriptive. KITTI Object and nuScenes are spent, the A73 object folds were opened many times and seven-class AP7 is post-hoc, while the BDD100K object test and the 850 embargo frames are unopened. Three limits apply to the whole chapter: the target-setting evidence is one driver, one area, one phone and one day, so no result transfers to other cities or seasons without a new hold-out; most object, student and phone-detector results rest on one seed per arm or three seeds of one recipe, which bounds seed noise but not recipe choice; and results that depend on a person or an agent (threat flags, GT4, which includes agent verdicts without a blind human check) carry that labeller's judgement and are stated as such where they occur.
 
 ## 4.2 Perception results
 
@@ -78,7 +76,7 @@ Perception passed its accuracy gates for lane reproduction, the phone detector, 
 
 ### Lane
 
-The three lane baselines were reproduced between 0.44 F1 below and 1.04 F1 above the published values, which was the registered reproduction check of the lane baselines.
+The three lane baselines were reproduced between 0.44 F1 below and 1.04 F1 above the published values.
 
 Table 4.2.1. Are the published CULane results reproduced?
 
