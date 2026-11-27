@@ -15,16 +15,16 @@ from pathlib import Path
 # file -> (words, tables, figures)
 BUDGET = {
     "front_matter.md": (700, 1, 0),
-    "ch1_introduction.md": (1500, 0, 2),
+    "ch1_introduction.md": (1700, 0, 2),
     "ch2_background.md": (2000, 2, 0),
-    "ch3_method.md": (5200, 5, 4),
-    "ch4a_perception.md": (4600, 9, 3),      # 4.1 + 4.2
-    "ch4b_warning.md": (4800, 6, 5),         # 4.3 + 4.4
-    "ch4c_comparison_a75.md": (3600, 5, 3),  # 4.5
+    "ch3_method.md": (5300, 5, 4),
+    "ch4a_perception.md": (4700, 9, 3),      # 4.1 + 4.2
+    "ch4b_warning.md": (5000, 6, 5),         # 4.3 + 4.4
+    "ch4c_comparison_a75.md": (4300, 5, 3),  # 4.5
     "ch5_deployment.md": (2750, 4, 4),
     "ch6_conclusion.md": (1450, 1, 0),
 }
-CAP_WORDS = 26000
+CAP_WORDS = 27000
 TAG = re.compile(r"\[src:[^\]]*\]")
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 

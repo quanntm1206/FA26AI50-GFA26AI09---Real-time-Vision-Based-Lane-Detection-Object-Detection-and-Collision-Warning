@@ -104,7 +104,7 @@ Table 3.3. Which rungs of the distance and TTC ladder exist, and what does each 
 | Rung | What changes | Where it is scored |
 |---|---|---|
 | B1 (distance) | textbook class heights in Z = f_y·H/h (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m) | Table 4.2.4, KITTI Object and nuScenes columns |
-| B2 (DisNet) | 3×100 perceptron on inverse box height, width, diagonal and class means; uses the ground-truth class, so an optimistic reference | Table 4.2.4 (value not recorded in the sources) |
+| B2 (DisNet-style, unscored) | perceptron on inverse box height, width and diagonal with class-size inputs supplied from the ground-truth class | no score is reported in Table 4.2.4; not a quantitative comparator |
 | V2 | effective height per class, H_eff = median(Z·h/f) on the training day | Table 4.2.4 (value not recorded in the registered sources) |
 | V2-M (shipped as v2m) | heights fitted to the nearest-face distance Z_near | Table 4.2.4 phone replay and nuScenes; gate in Table 4.2.6 |
 | FUc | V2-M fused with the road-plane cue in log space | Table 4.2.4; gate in Table 4.2.6 |
