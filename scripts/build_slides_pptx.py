@@ -40,6 +40,10 @@ def cite(n: int) -> int:
     return CITES.setdefault(n, len(CITES) + 1)
 
 
+def fm(s: str) -> str:
+    return re.sub(r"\{(\d+)\}", lambda m: str(cite(int(m.group(1)))), s)
+
+
 TITLE = "Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"
 
 # ------------------------------------------------------------------ markdown sources
@@ -487,18 +491,55 @@ def build(args) -> None:
     set_lines(by_id(s, 4), ["Lane, detection and tracking, monocular range and TTC", "Open-source projects and the research gap"])
     set_notes(s, "Phần 2: các công trình liên quan và khoảng trống nghiên cứu.")
 
-    s = d.content(1, "Literature Review", note_text("Related work in one slide") if False else "Bảng so sánh các công trình gần nhất theo cùng các trục. Con số lấy từ chương 2 của báo cáo; ký hiệu [n] là số trong slide References (đánh số theo thứ tự trích trong deck). Kết thúc bằng khoảng trống: chưa có công trình báo cáo số false warning mỗi giờ cho pipeline chỉ dùng điện thoại (không phải tìm kiếm có hệ thống).")
-    rows = [["Study", "Approach", "Dataset", "Key result", "Role in this work"],
-            ["UFLD / UFLDv2 [%d],[%d]" % (cite(5), cite(6)), "row-anchor lane detection", "CULane", "68.40 F1 (UFLD-R18)", "design of the phone lane student (800×320)"],
-            ["LaneATT [%d]" % cite(7), "anchor-based lane detection", "CULane", "75.09 F1 (published)", "reproduced: 74.95 ± 0.39"],
-            ["CLRNet [%d]" % cite(8), "cross-layer refinement", "CULane", "79.58 F1 (R18)", "teacher of the phone student"],
-            ["Dagan et al. [%d]" % cite(29), "FCW from a single camera", "own", "TTC from box scale", "basis of the NAIVE baseline"],
-            ["openpilot [%d], flowpilot [%d]" % (cite(58), cite(59)), "learned driving model", "comma-fleet data", "no false-warning rate published", "tier B comparators"],
-            ["Lyne-ADAS, Vehicle-CV-ADAS, open-adas [%d]" % cite(60), "own FCW rules (ground-plane / danger zone)", "India / COCO", "behaviour only", "tier A and B comparators"],
-            ["Parasuraman [%d]; Breznitz [%d]; Bliss & Acton [%d]" % (cite(1), cite(35), cite(36)), "human factors of false alarms", "-", "false alarms lower trust", "why we count false warnings"],
-            ["This project", "phone pipeline + self-registered protocol", "A73 drive 4.31 h", "false warnings per hour with valid-warning labels", "fills the gap"]]
-    table(s, X0, 1.45, [2.2, 2.0, 1.3, 1.9, 2.0], rows, size=10.5, row_h=0.5, hl_last=True)
-    strip(s, X0, 6.0, W, 0.6, "Research gap:", "nobody reports false warnings per hour for a phone-only pipeline (we found none; not a systematic search).", size=12.5)
+    LIT_NOTES = "Bảng tóm tắt các công trình liên quan theo từng nhóm; mô tả và con số lấy từ chương 2 của báo cáo. [n] là số trong slide References (đánh số theo thứ tự trích trong deck). Nhóm này đọc các công trình để chọn thiết kế, không tuyên bố tái hiện toàn bộ."
+    hdr = ["Study", "Approach", "Published result / figure", "Role in this work"]
+
+    def lit_slide(title, rows, gap=None):
+        s = d.content(1, title, LIT_NOTES)
+        table(s, X0, 1.45, [2.1, 3.0, 2.2, 2.1], [hdr] + [[fm(c) for c in r] for r in rows], size=10, row_h=0.52, hl_last=rows[-1][0] == "This project")
+        if gap:
+            strip(s, X0, 6.0, W, 0.6, gap[0], fm(gap[1]), size=12.5)
+        return s
+
+    lit_slide("Literature Review (1/4): Lane Detection", [
+        ["SCNN [{3}]", "segmentation; passes information along rows and columns", "introduced CULane (133,235 images)", "benchmark of our lane results"],
+        ["RESA [{4}]", "segmentation with row and column information passing", "-", "follows thin structures"],
+        ["UFLD [{5}]", "row-anchor; built for speed", "68.40 F1 (R18, CULane)", "reproduced: 69.44 ± 0.10"],
+        ["UFLDv2 [{6}]", "row-anchor with hybrid anchors and ordinal classification", "-", "design of the phone lane student (800×320)"],
+        ["LaneATT [{7}]", "anchor-based; attention between anchors", "75.09 F1 (R18)", "reproduced: 74.95 ± 0.39"],
+        ["CLRNet [{8}]", "anchor-based; refines priors across feature levels, line-IoU loss", "79.58 F1 (R18)", "teacher of the phone student; reproduced 79.14 ± 0.23"],
+        ["LSTR [{9}]", "predicts curve coefficients with a transformer", "-", "related work only"]],
+        ("Gap:", "all of them output geometry only; none says whether a line is solid or dashed, and CULane and BDD100K [{10}] contain no Vietnamese roads."))
+
+    lit_slide("Literature Review (2/4): Detection, Tracking and Range", [
+        ["YOLOv8 / YOLO11 [{12}]", "one-stage detector, box + distribution focal loss, trained on COCO [{11}]", "our detectors scored 10 to 13 points lower on BDD100K than on COCO", "D-d is a YOLO11n network"],
+        ["YOLOv10 [{13}]", "removes non-maximum suppression by dual assignment", "-", "compared in Appendix C"],
+        ["SORT [{19}]", "Kalman prediction matched to boxes by IoU", "-", "the phone tracker is a simple IoU tracker"],
+        ["ByteTrack [{20}]", "also associates low-score detections", "7.2 ms per frame (laptop CPU)", "PC pipeline tracker"],
+        ["BoT-SORT [{21}]", "adds camera-motion compensation", "IDF1 0.7117; 22.1 ms per frame", "passed its tracking gate on KITTI"],
+        ["Hoiem et al. [{23}]", "object heights and image positions constrain the viewpoint", "-", "idea behind our horizon estimate"],
+        ["DisNet [{24}], DistFormer [{25}]", "learned per-object range from box size / transformer", "-", "DisNet is rung B2 of our ladder"],
+        ["Depth Anything V2 [{26}], Metric3D [{27}]", "dense depth per pixel", "-", "not used: we keep a geometric model with few parameters"]])
+
+    lit_slide("Literature Review (3/4): TTC and Standards", [
+        ["Dagan et al. [{29}]", "TTC from the growth of the lead's image; the unknown height cancels", "-", "basis of the NAIVE baseline"],
+        ["Kılıçarslan & Zheng [{30}]", "expansion rate is noisy and needs temporal filtering", "-", "supports filtering the TTC"],
+        ["Stein et al. [{22}]", "accuracy limits of single-camera range and range rate", "-", "abstract only read; no numbers quoted"],
+        ["Lee [{37}]", "optical-expansion account of braking control", "-", "origin of TTC-based thresholds"],
+        ["ISO 15623 [{31}]", "TTC under constant relative velocity; nuisance-warning requirements", "-", "definition of TTC"],
+        ["CAMP report [{32}]", "thresholds derived from inverse TTC", "-", "tested as a candidate (amendment 67)"],
+        ["NHTSA NCAP [{33}]", "alert at TTC of at least 2.1 s (stopped), 2.0 s (slower), 2.4 s (decelerating lead)", "-", "NCAP-style scenarios (RQ2)"],
+        ["Euro NCAP VRU [{34}]", "FCW before a TTC of 1.7 s", "-", "our app warns at 2.7 s"]])
+
+    lit_slide("Literature Review (4/4): Human Factors, Open Source", [
+        ["Parasuraman et al. [{1}]", "alarm effectiveness in driver-centred collision warning", "-", "false alarms lead drivers to ignore the system"],
+        ["Breznitz [{35}]; Bliss & Acton [{36}]", "false alarms; collision alarms of low reliability", "-", "same reading"],
+        ["IVBSS field trial [{2}]", "integrated vehicle-based safety systems", "about 0.07 false alerts per hour", "context only; source of the valid / invalid definition"],
+        ["openpilot [{58}], flowpilot [{59}]", "learned driving model; phone port derived from it", "no false-warning rate published", "tier B comparators"],
+        ["open-adas [{60}]", "danger-zone rule only; weights unavailable", "-", "runs on our detector"],
+        ["Lyne-ADAS, Vehicle-CV-ADAS", "own FCW rules (ground-plane range; COCO detector)", "behaviour only", "tier A and B comparators"],
+        ["This project", "phone pipeline + self-registered protocol", "false warnings per hour with valid-warning labels", "fills the gap"]],
+        ("Research gap:", "nobody reports false warnings per hour for a phone-only pipeline (we found none; not a systematic search)."))
 
     # ================= 03 Methodology
     s = d.keep(11)
@@ -507,7 +548,7 @@ def build(args) -> None:
 
     s = d.content(2, "System Architecture", note_text("The pipeline on the phone"))
     pic(s, DR / "charts/fig_d1_pipeline.png", X0, 1.45, 5.7, 5.1)
-    for k, (h, txt) in enumerate([("Detector D-d (GPU)", "LiteRT fp16, 544×960; vehicles and riders"), ("Lane student (HTP)", "UFLDv2, QDQ 16-bit activations, ego-lane polygon"),
+    for k, (h, txt) in enumerate([("Detector D-d (GPU)", fm("YOLO11n [{12}], LiteRT fp16, 544×960; vehicles and riders")), ("Lane student (HTP)", fm("UFLDv2 [{6}] distilled from CLRNet [{8}]; QDQ 16-bit activations, ego-lane polygon")),
                                   ("Warning chain", "v2m range, ekf_h TTC, on40 gate, geo_hold lead, map gate S12; level 1 at TTC ≤ 2.7 s, level 2 (audible) at ≤ 1.5 s")]):
         y = 1.45 + k * 1.72
         rect(s, X0 + 5.9, y, 3.5, 1.58)
@@ -533,7 +574,7 @@ def build(args) -> None:
     s = d.content(2, "Data Collection & Preparation", note_text("Data: one drive, one phone"))
     pic(s, DR / "charts/fig_d3_data.png", X0, 1.45, 4.7, 3.6)
     add_text(s, X0 + 4.9, 1.45, 4.5, 3.7, [("Dataset 1: A73 drive (own)", {"bold": True, "color": DKORANGE, "size": 15}), ("15 segments at 1080p, 30 fps with GPS and IMU; 4 development (1.33 h) and 11 test segments (2.98 h)", {"size": 12.5}),
-                                            ("Dataset 2: public sets", {"bold": True, "color": DKORANGE, "size": 15}), ("CULane, BDD100K (lane and object), KITTI [%d], comma2k19 [%d] (radar labels), CARLA [%d] (simulation)" % (cite(52), cite(45), cite(53)), {"size": 12.5})], after=6)
+                                            ("Dataset 2: public sets", {"bold": True, "color": DKORANGE, "size": 15}), (fm("CULane [{3}], BDD100K [{10}] (lane and object), KITTI [{52}], comma2k19 [{45}] (radar labels), CARLA [{53}] (simulation)"), {"size": 12.5})], after=6)
     for k, (a, b) in enumerate([("15", "segments, 4.31 h"), ("87", "valid threats in test"), ("1 / 1 / 1", "driver / city / phone"), ("day", "daytime only")]):
         kpi(s, X0 + k * 2.37, 5.3, 2.2, 1.2, a, b)
 
@@ -553,13 +594,13 @@ def build(args) -> None:
                                              ("Code", {"bold": True}), "repository branch final_RP; hashes of models recorded in Appendix B"], size=13, after=5)
     rect(s, X0 + 4.85, 1.45, 4.55, 5.1)
     add_text(s, X0 + 5.0, 1.55, 4.3, 0.4, ["Training and statistics"], size=16, bold=True, color=ORANGE)
-    add_text(s, X0 + 5.0, 2.0, 4.3, 4.4, ["Lane student: 17 chosen of three seeds; CULane baselines 17, 29, 43", "Detector D-d: single seed 17", "Bootstrap: seed 74 or 75, 10,000 resamples (2,000 and seed 17 in pipeline studies)", "HTP calibration: 300 CULane images, seed 17", "Other seeds: not recorded in the sources"], size=13, bullet=True, after=6)
+    add_text(s, X0 + 5.0, 2.0, 4.3, 4.4, ["Lane student: 17 chosen of three seeds; CULane baselines 17, 29, 43", "Detector D-d: single seed 17", "Bootstrap: seed 74 or 75, 10,000 resamples (2,000 and seed 17 in pipeline studies)", fm("HTP calibration: 300 CULane images, seed 17; ONNX Runtime QNN provider [{42}]"), "Other seeds: not recorded in the sources"], size=13, bullet=True, after=6)
 
     s = d.content(3, "Evaluation Metrics & Protocol", note_text("How the evidence was produced"))
-    for k, (n, h, a, b) in enumerate([("01", "False level-1 warnings per hour", "onsets labelled invalid per hour of drive; Poisson 95 % interval", "lower is better; counted pessimistic, optimistic and estimate"),
+    for k, (n, h, a, b) in enumerate([("01", "False level-1 warnings per hour", fm("onsets labelled invalid per hour of drive; exact Poisson 95 % interval; Wilson interval [{49}] for proportions"), "lower is better; counted pessimistic, optimistic and estimate"),
                                       ("02", "Valid-threat onsets", "onsets labelled valid with a threat developed", "an onset count, not recall: one threat can give several onsets"),
                                       ("03", "LOSO score", "invalid onsets removed minus 10 × valid threats lost", "must be positive; one lost threat costs ten removals"),
-                                      ("04", "Paired segment bootstrap", "difference of two systems, segments as the unit", "claim only when the 95 % interval excludes 0 under both countings")]):
+                                      ("04", "Paired segment bootstrap", fm("difference of two systems, segments as the unit (bootstrap [{48}]); Cohen kappa [{47}] for labels"), "claim only when the 95 % interval excludes 0 under both countings")]):
         y = 1.45 + k * 1.3
         rect(s, X0, y, W, 1.2)
         add_text(s, X0 + 0.1, y + 0.25, 0.8, 0.7, [n], size=24, color=ORANGE, bold=True)
@@ -604,7 +645,7 @@ def build(args) -> None:
 
     s = bullets_slide(d, 4, "RQ1: The One Positive Result, with Its Caveats", blk("The one positive result")["on"], note_text("The one positive result"), "charts/fig_tradeoff.png", 4.4)
 
-    s = bullets_slide(d, 4, "RQ2: Warning Time Lost by the Rule", blk("RQ2: the warning rule loses")["on"], note_text("RQ2: the warning rule loses"), "charts/fig_ncap.png", 4.6)
+    s = bullets_slide(d, 4, "RQ2: Warning Time Lost by the Rule", blk("RQ2: the warning rule loses")["on"], note_text("RQ2: the warning rule loses"), "charts/fig_ncap.png", 4.6, strip_txt=("Standards:", fm("NHTSA NCAP [{33}] (2.1 / 2.0 / 2.4 s), Euro NCAP [{34}] (1.7 s), ISO 15623 [{31}]; our app warns at 2.7 s.")))
     s = bullets_slide(d, 4, "RQ2: Closed Loop in CARLA", blk("RQ2: closed loop")["on"], note_text("RQ2: closed loop"), "charts/fig_carla.png", 4.6)
 
     s = bullets_slide(d, 4, "RQ3: How the Comparison Was Set Up", blk("RQ3: how the comparison")["on"], note_text("RQ3: how the comparison"), None)
@@ -745,11 +786,14 @@ def build(args) -> None:
     set_para_text(ps[2], "We also thank the lecturers of <Department>, our classmates, and our families for their support. <Add organisations that provided data or hardware.>")
     set_notes(s, "Cảm ơn FPT University, GVHD và giảng viên phản biện. (Điền tên khoa và các tổ chức hỗ trợ trước buổi bảo vệ.)")
 
-    s = d.content(5, "References", "Các tham khảo chính, đánh số theo danh sách tham khảo của báo cáo (IEEE).")
-    refs = {int(m.group(1)): m.group(2) for m in (re.match(r"\[(\d+)\] (.*)", l.strip()) for l in read(DR / "references.md").split("\n")) if m}
+    refs = {int(m.group(1)): m.group(2) for m in (re.match(r"\[(\d+)\] (.*)", l.strip()) for l in read(DR / "references.md").split(chr(10))) if m}
     inv = sorted(CITES.items(), key=lambda kv: kv[1])
-    lines = ["[%d] %s" % (new, " ".join(refs[old].split())[:200]) for old, new in inv if old in refs]
-    add_text(s, X0, Y0, W, 5.1, lines, size=11.5, after=5)
+    lines = ["[%d] %s" % (new, " ".join(refs[old].split())[:190]) for old, new in inv if old in refs]
+    per = 12
+    nparts = (len(lines) + per - 1) // per
+    for k in range(nparts):
+        s = d.content(5, "References (%d/%d)" % (k + 1, nparts) if nparts > 1 else "References", "Các tham khảo trích trên slide, đánh số theo thứ tự xuất hiện trong deck (IEEE); nội dung lấy từ danh sách tham khảo của báo cáo.")
+        add_text(s, X0, Y0, W, 5.1, lines[k * per:(k + 1) * per], size=11, after=5)
 
     s = d.keep(32)
     set_value(by_id(s, 6), T("presented_short", "Nguyen Tran Minh Quan, Do Khang, Triet"))
