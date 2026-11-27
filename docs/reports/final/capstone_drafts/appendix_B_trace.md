@@ -44,6 +44,7 @@ Table B.2. Which sources lie outside the repository?
 
 | Source | Used in |
 |---|---|
+| `GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md` | ch4a |
 | `offrepo:ResearchVault/2026-11-04-e5-phone-students` | ch5 |
 | `offrepo:ResearchVault/experiments/2026-10-16-int8-clrnet-a73-on-device` | ch5 |
 | `offrepo:ResearchVault/incidents/2026-10-14-yolov8-int8-head-quantisation` | ch5 |

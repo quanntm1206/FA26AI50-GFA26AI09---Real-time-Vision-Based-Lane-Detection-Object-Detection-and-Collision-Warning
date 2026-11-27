@@ -125,3 +125,43 @@ Table C.3.5. How is each metric defined?
 | Agreement (fidelity) | how often a phone model agrees with its PC teacher on unlabelled clips | phone models |
 
 Source: [src: offrepo:report_1117#L420-L432]
+
+## External sets: depth ladder and published methods
+
+The tables below come from the distance and TTC module of the project (module `Distance_TTC_v2`) and are read from its locked result files. Names used in this report map to the module's names as follows: B1 is D0 (similar triangles), V2-M is D1 (nearest-face height prior), FUc is D2 with the ground-contact cue, EKF-h is T2, LS-5 is T1, T3 is T2 with the KLT scale cue, and L1 and L2 are the learned residual heads. Parameters were fixed on KITTI and each external set was scored once.
+
+**Table C.3.6.** Depth ladder on Argoverse 2 and nuScenes validation (AbsRel, lower is better; YOLO boxes, nearest-face truth, main classes)
+
+| Rung | Argoverse 2 | nuScenes |
+|---|---|---|
+| D0 similar triangles | 0.1271 [0.1172, 0.1370] | 0.1389 [0.1151, 0.1651] |
+| D1 nearest-face prior (V2-M) | 0.1249 [0.1128, 0.1378] | 0.1428 [0.1198, 0.1683] |
+| D2 + ground-contact cue | 0.1190 [0.1091, 0.1295] | 0.1412 [0.1154, 0.1694] |
+| D3 horizon from lanes | 0.1195 [0.1091, 0.1300] | 0.1415 [0.1176, 0.1690] |
+| D4 box clipped at the image edge | 0.1193 [0.1090, 0.1300] | 0.1352 [0.1162, 0.1509] |
+| L1 residual head | 0.1060 [0.0957, 0.1161] | 0.1210 [0.1036, 0.1366] |
+| L2 camera-invariant head | 0.1091 [0.0978, 0.1201] | 0.1031 [0.0938, 0.1143] |
+| L2-int8 (phone) | 0.1097 [0.0989, 0.1204] | 0.1058 [0.0972, 0.1162] |
+
+The Argoverse 2 population is 67,098 objects (62,188 of the main classes) in 25 logs, of which 28,954 boxes are matched by the detector. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md]
+
+**Table C.3.7.** Learned heads against published depth methods (AbsRel, lower is better; ground-truth boxes). The comparison is descriptive: conditions differ, and no claim of superiority is made.
+
+| Method | KITTI 3DOP validation, Car | KITTI 3DOP validation, all classes | nuScenes validation |
+|---|---|---|---|
+| D0 similar triangles | 0.1328 [0.1254, 0.1428] | 0.1277 [0.1219, 0.1352] | 0.1293 [0.1090, 0.1501] |
+| L1 residual head | 0.0787 [0.0766, 0.0811] | 0.0816 [0.0795, 0.0837] | 0.1079 [0.0951, 0.1239] |
+| L2-int8 (phone) | 0.1116 [0.1082, 0.1160] | 0.1130 [0.1100, 0.1165] | 0.1265 [0.1120, 0.1420] |
+| DisNet | 0.2649 | 0.2530 | 0.1847 |
+| DistFormer | 0.0997 | 0.1039 | 0.1116 (without MoM); 0.0813 (with MoM) |
+
+KITTI validation was opened many times, so the KITTI columns are descriptive. On nuScenes our heads are zero-shot (trained on KITTI only, 23 scenes, 4,345 objects), whereas the DistFormer and DisNet values are the published ones, trained on nuScenes. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md]
+
+**Table C.3.8.** TTC models of the literature against the per-object TTC of this work (MiD ×10^4, lower is better)
+
+| Model | Published | Our rerun | Scored |
+|---|---|---|---|
+| Optical expansion, Yang and Ramanan [YangRamanan2020], KITTI-trained | 75.00 | 73.6 | per pixel, KITTI scene flow split K-40 |
+| TPCV, Ling et al. [Ling2023], KITTI checkpoint | 42.84 | 39.3 | per pixel, KITTI scene flow split K-40 |
+
+These published models are scored on every pixel, whereas the TTC rungs of Table 4.2.5 are scored per object through a track, so the two are not comparable and are not ranked. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, report/khoa_luan.md, appendix H.2]

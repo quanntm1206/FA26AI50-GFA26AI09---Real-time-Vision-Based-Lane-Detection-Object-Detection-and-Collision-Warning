@@ -18,7 +18,7 @@ BUDGET = {
     "ch1_introduction.md": (1500, 0, 2),
     "ch2_background.md": (2000, 2, 0),
     "ch3_method.md": (4600, 5, 4),
-    "ch4a_perception.md": (4100, 8, 3),      # 4.1 + 4.2
+    "ch4a_perception.md": (4600, 9, 3),      # 4.1 + 4.2
     "ch4b_warning.md": (4800, 6, 5),         # 4.3 + 4.4
     "ch4c_comparison_a75.md": (3600, 5, 3),  # 4.5
     "ch5_deployment.md": (2750, 4, 4),

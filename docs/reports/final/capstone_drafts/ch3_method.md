@@ -106,12 +106,12 @@ Table 3.3. Which rungs of the distance and TTC ladder exist, and what does each 
 | B1 (distance) | textbook class heights in Z = f_y·H/h (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m) | Table 4.2.4, KITTI Object and nuScenes columns |
 | B2 (DisNet) | 3×100 perceptron on inverse box height, width, diagonal and class means; uses the ground-truth class, so an optimistic reference | Table 4.2.4 (value not recorded in the sources) |
 | V2 | effective height per class, H_eff = median(Z·h/f) on the training day | Table 4.2.4 (value not recorded in the registered sources) |
-| V2-M (shipped as v2m) | heights fitted to the nearest-face distance Z_near | Table 4.2.4 phone replay and nuScenes; gate in Table 4.2.5 |
-| FUc | V2-M fused with the road-plane cue in log space | Table 4.2.4; gate in Table 4.2.5 |
+| V2-M (shipped as v2m) | heights fitted to the nearest-face distance Z_near | Table 4.2.4 phone replay and nuScenes; gate in Table 4.2.6 |
+| FUc | V2-M fused with the road-plane cue in log space | Table 4.2.4; gate in Table 4.2.6 |
 | L1, L2 (research) | residual head on FUc; camera-invariant head on the width rung | Table 4.2.4, KITTI Object and nuScenes columns |
 | LS-5 (TTC) | least-squares slope of ln h over 5 frames | Table 4.2.4 phone replay and nuScenes |
-| EKF-h (shipped as ekf_h) | extended Kalman filter on [ln scale, 1/TTC] with hysteresis | Table 4.2.4; gate in Table 4.2.5 |
-| T3 (research) | EKF-h plus a KLT scale cue inside the box | Table 4.2.4; gate in Table 4.2.5 |
+| EKF-h (shipped as ekf_h) | extended Kalman filter on [ln scale, 1/TTC] with hysteresis | Table 4.2.4; gate in Table 4.2.6 |
+| T3 (research) | EKF-h plus a KLT scale cue inside the box | Table 4.2.4; gate in Table 4.2.6 |
 
 Source: [src: offrepo:report_1117#L398-L411]; the estimators are detailed in Appendix C.
 

@@ -108,14 +108,20 @@
 
 [54] Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153-157, 1947.
 
-[55] Ultralytics YOLO26 launch, BusinessWire, 14/01/2026
+[55] B. Wilson et al., "Argoverse 2: Next generation datasets for self-driving perception and forecasting," NeurIPS Datasets and Benchmarks, 2021, arXiv:2301.00493.
 
-[56] KITTI Object 2D evaluation page, https://www.cvlibs.net/datasets/kitti/eval_object.php
+[56] Ultralytics YOLO26 launch, BusinessWire, 14/01/2026
 
-[57] Euro NCAP, Test Protocol AEB Car-to-Car systems
+[57] KITTI Object 2D evaluation page, https://www.cvlibs.net/datasets/kitti/eval_object.php
 
-[58] comma.ai, "openpilot," GitHub repository, tag v0.11.2 (commit 6939d172e85e3b91f16d90cc8de72e8f938cc196), MIT licence. Available: https://github.com/commaai/openpilot
+[58] Euro NCAP, Test Protocol AEB Car-to-Car systems
 
-[59] flowdriveai, "flowpilot," GitHub repository, GPL-3.0 licence. Available: https://github.com/flowdriveai/flowpilot
+[59] G. Yang and D. Ramanan, "Upgrading optical flow to 3D scene flow through optical expansion," CVPR 2020, doi:10.1109/CVPR42600.2020.00141.
 
-[60] vietanhdev, "open-adas," GitHub repository, MIT licence. Available: https://github.com/vietanhdev/open-adas
+[60] H. Ling et al., "Learning optical expansion from scale matching," CVPR 2023, pp. 5445-5454, doi:10.1109/CVPR52729.2023.00527.
+
+[61] comma.ai, "openpilot," GitHub repository, tag v0.11.2 (commit 6939d172e85e3b91f16d90cc8de72e8f938cc196), MIT licence. Available: https://github.com/commaai/openpilot
+
+[62] flowdriveai, "flowpilot," GitHub repository, GPL-3.0 licence. Available: https://github.com/flowdriveai/flowpilot
+
+[63] vietanhdev, "open-adas," GitHub repository, MIT licence. Available: https://github.com/vietanhdev/open-adas

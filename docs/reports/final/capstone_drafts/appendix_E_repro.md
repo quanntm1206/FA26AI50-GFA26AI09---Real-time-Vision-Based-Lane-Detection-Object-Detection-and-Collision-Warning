@@ -13,6 +13,7 @@ Table E.1. What is released with the report, and what is withheld?
 | Raw A73 videos and frames | withheld | faces, plates and routes of other road users |
 | GPS and IMU logs | withheld | coordinates of the drive |
 | Third-party clones used for the comparison | not copied | public repositories; commits are given below |
+| Distance and TTC module results (GitHub branches `ttc/dev-oxs-v13-20261121` and `depth/dev-math-model-20261121`, commit 856e08c8, author Khang) | public repository, not copied | cited by branch and commit; the branch is not merged into `final_RP` |
 
 Table E.2. Which seeds are recorded in the sources?
 

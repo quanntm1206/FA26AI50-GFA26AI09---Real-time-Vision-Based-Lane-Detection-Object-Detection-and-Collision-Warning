@@ -159,6 +159,7 @@ DISCREPANCIES = [
 ]
 
 NAMING = [
+    ("Distance and TTC names", "report name = module name: B1 = D0, V2-M = D1, FUc = D2 with the ground cue, LS-5 = T1, EKF-h = T2, T3 = T2 plus the KLT scale cue; L1, L2 (learned heads), OX-M, OX-S and T-M (learned TTC cues) are research rungs outside the app"),
     ("Local labels", "G1-G4, A1/A2, B1/B2, L1/L2, R0-R30 and V1/V2 name different things in different sections (gates, runs, rungs, levels, ablation rows); each section defines its own"),
     ("S0 / shipped stack", "range v2m, TTC ekf_h, on40 gate and geo_hold lead selection, without a map gate"),
     ("S12 / map gate", "offline OpenStreetMap divided-road gate that suppresses onsets on vehicles across a median"),
@@ -209,6 +210,7 @@ Table E.1. What is released with the report, and what is withheld?
 | Raw A73 videos and frames | withheld | faces, plates and routes of other road users |
 | GPS and IMU logs | withheld | coordinates of the drive |
 | Third-party clones used for the comparison | not copied | public repositories; commits are given below |
+| Distance and TTC module results (GitHub branches `ttc/dev-oxs-v13-20261121` and `depth/dev-math-model-20261121`, commit 856e08c8, author Khang) | public repository, not copied | cited by branch and commit; the branch is not merged into `final_RP` |
 
 Table E.2. Which seeds are recorded in the sources?
 
