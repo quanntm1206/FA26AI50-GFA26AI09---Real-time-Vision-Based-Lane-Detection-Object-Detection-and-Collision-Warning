@@ -70,22 +70,22 @@ Trả lời: Chỉ đổi luật chọn lead (một yếu tố) làm false warni
 Bằng chứng: §4.5.4.
 Đừng nói: "lỗi nằm ở luật chọn lead" như nguyên nhân duy nhất.
 
-## D. Mục tiêu không đạt
+## D. Mục tiêu chưa đạt: hạn chế và lý do
 
 **D1. Mục tiêu ≤ 1 false warning mỗi giờ không đạt, vậy đóng góp là gì?**
-Trả lời: Mục tiêu không đạt (24,2 mỗi giờ với S12; 1,637 mỗi phút trên KITTI so với 1,0). Đóng góp là chẩn đoán nguồn gốc, một bản ghi các ứng viên fail kèm lý do, và một so sánh cùng giao thức. Nhóm không claim giải được bài toán.
-Bằng chứng: Table 6.1, §4.3.3.
+Trả lời: Hạn chế: 24,2 mỗi giờ với S12 và 1,637 mỗi phút trên KITTI so với 1,0. Lý do nhóm nói chắc được: trên A73, phần lớn onset sai là xe làn khác nằm trong đa giác làn (§4.3.2); trên KITTI, không bước nào của khoảng cách PC-phone giải thích hết (§5.3). Đóng góp là chẩn đoán đó, bản ghi các ứng viên không hiệu quả và so sánh cùng giao thức, không phải việc giải xong bài toán.
+Bằng chứng: Table 6.1, §4.3.2, §5.3.
 
-**D2. Vì sao gần như mọi ứng viên fail?**
-Trả lời: Các luật hình học hoặc động học nhiễu đúng lúc onset (ví dụ threat thật ở 28,6 m, TTC 1,2 s), nên loại xe ngược chiều cũng loại threat thật. Gate là zero-loss trên 36 threat dev, có độ phân giải khoảng 3 %, nên fail không chứng minh rằng không có tín hiệu ảnh nào hữu ích.
-Bằng chứng: §4.3.3, Appendix C (Table C.4.13).
+**D2. Vì sao gần như mọi ứng viên không đạt gate?**
+Trả lời: Với các luật động học như S9, range bị nhiễu đúng lúc onset (threat thật ở 28,6 m, TTC 1,2 s) nên loại xe ngược chiều cũng loại threat thật; cổng viewpoint fail vì threat thật cũng là xe nhìn từ phía trước ở bên trái; gate fine-tune làn nhạy kém (một frame bằng 1,56 điểm). Gate zero-loss với ít threat chỉ có độ phân giải thấp, nên fail không chứng minh rằng không tín hiệu ảnh nào hữu ích (nhận định của nhóm, không có trong một bảng của báo cáo).
+Bằng chứng: §4.3.3, Table C.4.13.
 
-**D3. Vì sao imminent tier fail?**
-Trả lời: Bốn gate: hai đạt (bắt 1 trên 1; audible false 9,75 mỗi giờ dưới giới hạn 13,1), hai không đạt (median TTC lúc audible 0,90 s so với ≥ 1,0 s; kappa 0,0 do mẫu retest chỉ có một threat imminent). Threat imminent quá hiếm (5 trên 128) nên không có claim nào về cảnh báo imminent trên đường thật.
+**D3. Vì sao tầng imminent không đạt?**
+Trả lời: Hạn chế: bốn gate, hai đạt (bắt 1 trên 1; audible false 9,75 mỗi giờ dưới 13,1), hai không đạt (median TTC lúc audible 0,90 s so với ≥ 1,0 s; kappa 0,0 vì mẫu retest chỉ có một threat imminent). Lý do: threat imminent quá hiếm (5 trên 128) nên cả việc chọn luật lẫn kiểm kappa đều không đủ sức; không có claim nào về cảnh báo imminent trên đường thật.
 Bằng chứng: §4.4.3.
 
-**D4. Tại sao thử nghiệm trên máy nóng fail?**
-Trả lời: Ở trạng thái nhiệt MODERATE, pipeline bị giới hạn tính toán khoảng 8 Hz: 9,80 và 5,17 Hz trong hai lần chạy, và cảnh báo thật ở giây 560 bị mất. Nâng bước MODERATE lên 10 FPS cũng fail gate (8,90 và 5,75 Hz).
+**D4. Vì sao thử nghiệm trên máy nóng không đạt?**
+Trả lời: Hạn chế: ở trạng thái nhiệt MODERATE, pipeline bị giới hạn tính toán khoảng 8 Hz: 9,80 và 5,17 Hz trong hai lần chạy; cảnh báo thật ở giây 560 mất ở cả hai lần, nhưng đó là sự kiện biên (TTC nhỏ nhất 2,77 s so với 2,7 s) nên phụ thuộc frame rate. Nâng bước MODERATE lên 10 FPS cũng không đạt gate (8,90 và 5,75 Hz). Thử nghiệm A74 dùng quạt nên 13,50 và 13,51 Hz chỉ nói về máy mát.
 Bằng chứng: §5.2, Table 5.4.
 
 ## E. Tổng quát hóa và an toàn
@@ -168,6 +168,40 @@ Bằng chứng: §4.4.1, Table 4.3.3.
 **I10. OURS và PHONE_OURS là cùng một hệ nhưng valid-threat onset khác nhau đo được. Cái nào là thật?**
 Trả lời: OURS là stack được ship, replay qua PC mirror của app trên 11 segment; PHONE_OURS là app chạy trực tiếp trên 6 segment (§4.5.3, §4.5.4). Mirror khớp các dòng lead của app ở mức 0,99983 (§4.3.5), nhưng các lần chạy trực tiếp biến thiên. Khác biệt cho thấy biến thiên giữa lần chạy và replay, không phải hai hệ khác nhau.
 Bằng chứng: §4.5.3, §4.5.4, §4.3.5.
+
+## J. Hạn chế và khả năng đánh giá
+
+**J1. Hạn chế lớn nhất của công trình là gì, và vì sao?**
+Trả lời: Phạm vi bằng chứng: một tài xế, một điện thoại, một thành phố, ban ngày, 4,31 giờ, không có drive độc lập để kiểm tra lại. Lý do là toàn bộ dữ liệu có nhãn đến từ một ngày lái trong khuôn khổ đề tài. Hệ quả: mọi kết luận cho S12 là giả thuyết, không có claim tổng quát hóa.
+Bằng chứng: §4.1, §6.3.
+
+**J2. Giao thức đánh giá của nhóm phát hiện được gì và không phát hiện được gì?**
+Trả lời: Phát hiện được: ứng viên có đạt gate đã đăng ký hay không, theo từng segment (bootstrap theo segment), có bị chọn lọc trên segment test không (LOSO), và cả hai cách đếm onset chưa gán nhãn. Không phát hiện được: hiệu ứng ngoài mẫu, đóng góp riêng của detector, tracker, range, độ tin cậy của cờ threat (kappa 0,070), hiệu ứng nhỏ hơn biến thiên giữa các lần chạy (hai lần chạy A cho 4 và 11 false onset), và cảnh báo imminent trên đường thật (5 trên 128).
+Bằng chứng: §3.4, §4.3.4, §4.4.3, §5.2.
+
+**J3. Làm sao biết một ứng viên fail là thật hay do gate yếu?**
+Trả lời: Không phân biệt được hoàn toàn. Báo cáo ghi fail theo gate đã đăng ký, không kết luận "tín hiệu đó vô dụng". Với nhiều gate zero-loss trên ít threat, hoặc gate lane 1 frame bằng 1,56 điểm, độ phân giải thấp. Vì vậy nhóm chỉ nói "không đạt gate".
+Bằng chứng: §4.3.3, §4.3.5.
+
+**J4. Nếu làm lại, nhóm sẽ đổi điều gì?**
+Trả lời: (1) Có drive thứ hai với tài xế và điện thoại khác, chấm một lần theo luật đã đăng ký; (2) hai người gán nhãn độc lập với hướng dẫn viết sẵn cho cờ threat, và gán lại blind một mẫu onset của OURS; (3) ghi detection thô trên điện thoại để tách detector và tracker trong ablation; (4) ghi commit của app trong mọi lần chạy; (5) đăng ký có dấu thời gian độc lập.
+Bằng chứng: §6.4, §6.3.
+
+**J5. Hạn chế nào, nếu giải quyết được, sẽ đổi kết luận nhiều nhất?**
+Trả lời: Nhãn threat và drive độc lập. Nếu cờ threat được hai người gán nhất quán, các số valid-threat mới có nghĩa so sánh; nếu có drive mới, S12 hoặc bị bác bỏ hoặc được xác nhận. Hiện tại cả hai đều chưa có.
+Bằng chứng: §4.5.1, §6.3. Đây là nhận định của nhóm.
+
+**J6. Vì sao nhóm vẫn công bố cả kết quả âm?**
+Trả lời: Vì kết quả âm là bằng chứng cho điều không hiệu quả (43 hàng ứng viên, chỉ S12 qua gate zero-loss trên test), và giúp người sau tránh lặp lại. Ẩn chúng sẽ khiến S12 trông mạnh hơn thực tế.
+Bằng chứng: §4.3.3, Table C.4.13.
+
+**J7. Nhãn của owner có thể làm lệch kết quả ra sao?**
+Trả lời: Cờ threat do owner đặt (71 trên 484 cluster so với 3 của người thứ hai); nhãn của §4.3 một người gán; onset của OURS phần lớn gán trong các phiên không blind. Hệ quả: số valid-threat theo định nghĩa của owner và hàng OURS có thể được lợi. Báo cáo không có bản gán nhãn lại blind để đo độ lệch.
+Bằng chứng: §3.4, §4.5.1, §4.5.6.
+
+**J8. Đăng ký trước (pre-registration) của nhóm có đáng tin không?**
+Trả lời: Không phải đăng ký độc lập. Đó là file giao thức trong repo, kiểm chứng được qua lịch sử commit, với các quyết định hậu nghiệm được đánh dấu (ví dụ addendum 75h, rule R30, owner override cho S12). Nhóm gọi là "self-registered".
+Bằng chứng: §3.4, §4.3.1, Appendix A.
 
 ## H. Mẹo trả lời
 

@@ -146,7 +146,7 @@ DISCREPANCIES = [
     ("LaneATT CULane F1", "75.09 in its paper; 75.13 in the CLRNet authors' re-measurement", "75.09 (the paper)"),
     ("Detector GFLOPs of D-d", "8.30 in the 17/11 report; 8.32 in the vault note", "8.3"),
     ("Lyne phone frame rate", "14.87 in the run JSON; 14.84 in the CSV", "14.87"),
-    ("Amendment 74 runs", "the protocol excludes the first OURS run (082052); `runtime_74.json` lists six runs including it", "mean 13.50 Hz includes it; stated in Section 5.2"),
+    ("Amendment 74 runs", "addendum 74a excludes the first OURS run on 082052 (stopped mid-run without a fan)", "`runtime_74.json` holds six OURS runs with the fan, one per segment, 082052 being the rerun; the mean 13.50 Hz is over these six (Section 5.2)"),
     ("False warnings along the PC-to-phone ladder", "ladder v27 and v28 give different values for the same rungs (different scorers)", "v28; v27 kept in Appendix C"),
     ("KITTI sequence sets", "21 (PC replay), 16 clips (phone replay), 18 (17/11 evaluation, which excluded 0018 and 0019; 21 minus 2 is 19, so the 18 is recorded as in the 17/11 report)", "each use names its set (Section 4.1)"),
     ("Detector effect on TTC", "-0.185 s (D1 vs YOLOv10s, 18 sequences) and +0.070 s (D1 vs the model labelled base, 21 sequences)", "both reported; they are different pairs"),
