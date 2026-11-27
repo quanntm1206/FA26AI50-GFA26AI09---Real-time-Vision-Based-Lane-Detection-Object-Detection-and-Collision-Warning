@@ -23,12 +23,12 @@ Four difficulties shape the work.
 
 ## 1.3 Research questions
 
-The report asks four questions. They are answered in Chapters 4 and 5 and summarised in Chapter 6.
+The report asks four questions. They are answered in the order given, in Chapters 4 and 5, and summarised in Chapter 6.
 
-- **RQ1 (feasibility).** Can a single-camera pipeline run in real time (the 10 Hz target) on a mid-range phone, with the accuracy of its models checked against registered gates?
+- **RQ1 (false warnings).** Which signals reduce false warnings without losing real threats?
 - **RQ2 (limits).** Where does a threshold-based FCW on one camera lose warning time, and how far is it from a published test standard?
-- **RQ3 (false warnings).** Which signals reduce false warnings without losing real threats?
-- **RQ4 (comparison).** How does the pipeline compare with open-source systems when all are run under one protocol?
+- **RQ3 (comparison).** How does the pipeline compare with open-source systems when all are run under one protocol?
+- **RQ4 (feasibility).** Can a single-camera pipeline run in real time (the 10 Hz target) on a mid-range phone?
 
 ## 1.4 Approach
 
@@ -45,13 +45,13 @@ We built a complete pipeline (Chapter 3) and then treated its warning quality as
 
 The report covers the AI part: perception, warning logic, evaluation and on-device deployment. It does not cover the user interface, packaging or service engineering.
 
-All labelled real-road data come from one phone, one mounting, one driver and one city, in daytime: 11 test segments of 2.98 hours and 4 development segments of 1.33 hours. One person labelled the first half of the warnings; a second person labelled the other half and the first person reviewed it. The review concurs with the second labeller on whether a warning is valid or invalid (Cohen's kappa 0.990; a review concordance, since the owner saw the labels) but almost not at all on whether a threat developed (kappa 0.070), so every metric that uses the threat flag depends on the labeller. The leave-one-segment-out test of the one positive result uses data already seen during development; it has not been repeated on a new drive. We therefore make no claim that the pipeline is safe, and no claim about imminent-collision warnings on real roads, where only 5 labelled threats were imminent.
+All labelled real-road data come from one phone, one mounting, one driver and one city, in daytime: 11 test segments of 2.98 hours and 4 development segments of 1.33 hours. One person labelled the first half of the warnings; a second person labelled the other half and the first person reviewed it. The review concurs with the second labeller on whether a warning is valid or invalid (Cohen's kappa 0.990; a review concordance, since the owner saw the labels) but almost not at all on whether a threat developed (kappa 0.070), so every metric that uses the threat flag depends on the labeller. The leave-one-segment-out test of the one positive result uses data already seen during development; it has not been repeated on a new drive. Data protection and consent are described in Section 3.6. We therefore make no claim that the pipeline is safe, and no claim about imminent-collision warnings on real roads, where only 5 labelled threats were imminent.
 
 ## 1.7 Outline
 
-Chapter 2 reviews lane detection, object detection, tracking, monocular range, TTC and the open-source systems, and states the gap. Chapter 3 describes the pipeline and the evaluation method. Chapter 4 reports the data and protocol (4.1), perception results (4.2), the false-warning study (4.3, RQ3), the limits of warning time and closed-loop simulation (4.4, RQ2), and the comparison with open-source systems (4.5, RQ4). Chapter 5 reports the deployment on the phone (RQ1). Chapter 6 answers the four questions and lists the limits and future work. The appendices hold the register of experiments, the traceability of numbers, moved tables, terms and discrepancies, and reproduction notes.
+Chapter 2 reviews lane detection, object detection, tracking, monocular range, TTC and the open-source systems, and states the gap. Chapter 3 describes the pipeline and the evaluation method. Chapter 4 reports the data and protocol (4.1), perception results (4.2), the false-warning study (4.3, RQ1), the limits of warning time and closed-loop simulation (4.4, RQ2), and the comparison with open-source systems (4.5, RQ3). Chapter 5 reports the deployment on the phone (RQ4). Chapter 6 answers the four questions and lists the limits and future work. The appendices hold the register of experiments, the traceability of numbers, moved tables, terms and discrepancies, and reproduction notes.
 
 > **Findings.**
 > - A single-camera phone FCW is judged by valid and false warnings together, with the IVBSS definition of a valid warning.
-> - The questions are feasibility (RQ1), warning-time limits (RQ2), false-warning reduction (RQ3) and comparison with open-source systems (RQ4).
+> - The questions are false-warning reduction (RQ1), warning-time limits (RQ2), comparison with open-source systems (RQ3) and feasibility on a phone (RQ4).
 > - The data are one driver, one city and about 4.3 hours, so the claims are bounded by that scope.

@@ -98,13 +98,13 @@
 
 [49] E. B. Wilson, "Probable inference, the law of succession, and statistical inference," JASA 22(158), 209-212, 1927
 
-[50] A. Geiger, P. Lenz, R. Urtasun, "Are we ready for autonomous driving? The KITTI vision benchmark suite," in Proc. CVPR, 2012.
+[50] N. Raina et al., "EgoBlur," arXiv:2308.13093, 2023
 
-[51] A. Geiger, P. Lenz, C. Stiller, R. Urtasun, "Vision meets robotics: The KITTI dataset," Int. J. Robotics Research, vol. 32, no. 11, 2013.
+[51] A. Geiger, P. Lenz, R. Urtasun, "Are we ready for autonomous driving? The KITTI vision benchmark suite," in Proc. CVPR, 2012.
 
-[52] A. Dosovitskiy et al., "CARLA," CoRL 2017, arXiv:1711.03938
+[52] A. Geiger, P. Lenz, C. Stiller, R. Urtasun, "Vision meets robotics: The KITTI dataset," Int. J. Robotics Research, vol. 32, no. 11, 2013.
 
-[53] N. Raina et al., "EgoBlur," arXiv:2308.13093, 2023
+[53] A. Dosovitskiy et al., "CARLA," CoRL 2017, arXiv:1711.03938
 
 [54] Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153-157, 1947.
 

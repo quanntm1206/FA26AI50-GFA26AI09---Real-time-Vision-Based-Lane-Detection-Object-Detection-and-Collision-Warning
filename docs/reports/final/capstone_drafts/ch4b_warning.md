@@ -1,10 +1,10 @@
-## 4.3 Why the phone warns falsely and what fixes it (RQ3)
+## 4.3 Why the phone warns falsely and what fixes it (RQ1)
 
 The phone warns falsely mainly because vehicles that are not in the ego path fall inside the ego-lane polygon, and almost no registered fix removes them without also removing real warnings. One candidate, the offline map gate (S12), does so, by a small amount. This section gives the record, the cause, the candidate fixes with their fate, and the one positive result.
 
 ### 4.3.1 The question, the record and how to read it
 
-RQ3 asks which context signals reduce false warnings without losing real threats. The evidence is the registered protocol file, which holds amendments 1 to 76 (it has no key for amendment 40, and amendment 39 appears only as addenda). Each amendment states its candidate, data, metric, gate and decision rule before its first number exists [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.registered]. Section 3.4 owns the method; only what is needed to read the tables follows.
+RQ1 asks which context signals reduce false warnings without losing real threats. The evidence is the registered protocol file, which holds amendments 1 to 76 (it has no key for amendment 40, and amendment 39 appears only as addenda). Each amendment states its candidate, data, metric, gate and decision rule before its first number exists [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.registered]. Section 3.4 owns the method; only what is needed to read the tables follows.
 
 An *onset* is the moment a lead's warning level rises from 0 to at least 1: level 1 is visual (TTC of at most 2.7 s), level 2 is audible (TTC of at most 1.5 s). On the A73 drives the owner labelled each onset on video with the IVBSS field-test definition [IVBSS-FOT]: *valid* when a vehicle is in the actual or intended forward path, *invalid* otherwise, plus a flag for whether a threat developed. There are 4 development segments (1.33 h) and 11 test segments (2.98 h, 87 valid-threat onsets). Candidates are selected by LOSO: a grid point is chosen on 10 test segments and scored on the held-out one, with score = invalid onsets removed − 10 × valid threats lost, required to be above 0, and no held-out segment may lose two or more valid threats. The factor 10 says that a lost real warning is ten times worse than a removed false one. A candidate that passes offline goes to an ABBA run on the phone. Differences use a paired bootstrap over segments, rates use exact Poisson intervals, and a difference is claimed only when its interval excludes 0 under both countings of unlabelled onsets (pessimistic: invalid; optimistic: neutral).
 
@@ -16,7 +16,7 @@ Most keys end in FAIL or in a recorded negative. Five carry PASS in the categori
 
 False warnings come from vehicles in other lanes that the lane model places inside the ego path. A phone-versus-PC gap exists but is not the main cause.
 
-The first target was KITTI. On 16 phone clips the shipped stack gave 1.637 false warnings per minute at recall 0.709 against a registered target of at most 1.0; with the on40 gate off the same clips gave 2.69 per minute [src: docs/reports/app/app_fps_protocol_v1.json#amendment_16.finding]. The PC pipeline gave 0.935 per minute, the PC with the phone detector 1.403 and the phone 1.637, so, in this ladder, the detector accounts for about 0.47 per minute and the rest of the phone path for about 0.23; a later attribution (amendment 28) splits the rest differently, see Section 4.2 [src: docs/reports/app/app_fps_protocol_v1.json#amendment_27.result]. No single stage explains the gap, and none of the nine KITTI candidates in Table 4.3.1 reached the target. KITTI is also not the road the app is meant for, so the work moved to A73 drives with owner labels.
+The first target was KITTI. On 16 phone clips the shipped stack gave 1.637 false warnings per minute at recall 0.709 against a registered target of at most 1.0; with the on40 gate off the same clips gave 2.69 per minute [src: docs/reports/app/app_fps_protocol_v1.json#amendment_16.finding]. Along the PC-to-phone ladder of Section 5.3 the false warnings rise from 0.585 per minute on the PC to 1.637 on the phone, in steps that no single stage explains [src: docs/reports/app/phone_gap_attribution_v28.md#L3-L13]. None of the nine KITTI candidates in Table 4.3.1 reached the target. KITTI is also not the road the app is meant for, so the work moved to A73 drives with owner labels.
 
 On three of the four development segments (1.0 h of the 1.33 h) the owner labelled 107 onsets, of which 62 were invalid; in the city segment 100056 alone, 53 of 82 onsets in 20 minutes were invalid [src: docs/reports/app/app_fps_protocol_v1.json#amendment_45.rate]. On the 11 test segments S0 (the stack without the map gate, Section 3.2) gives 26.21 false level-1 onsets per hour (Poisson 95 % CI 20.72 to 32.71). For scale, the PC pipeline on comma2k19 (3.12 h, radar labels, a different label definition) gave 5.12 per hour [2.93, 8.32].
 
@@ -30,55 +30,19 @@ A single feature cannot replace the lane. Ignoring leads beyond 30 m removes 32 
 
 ### 4.3.3 Candidate fixes and their fate
 
-Of 43 registered candidate rows, only S12 lowered false onsets with 0 valid threats lost on the test segments. Every rule that relied on camera quantities alone, without the map, failed its offline gate on the A73 data (one KITTI rule, S6, passed on its point estimate and was not used). Fourteen of the rows were scored on the 11 test segments (S9 in amendment 49; S13, S14, their combination and S12 in 59; the map-gate base re-runs in 68; ETTC in 66a; CAMP in 67; OSM lane count and signals in 69a; driver braking in 69b; headway in 69c; tailgating in 70; the rider prior in 73); the others were scored on KITTI, the development segments or CARLA. This count is read from the Result column of the table, and several rows bundle more than one rule. Table 4.3.1 lists all of them in five families: KITTI rules, A73 suppressors, onset gates and signals, lane and calibration, and earlier warning with new signals.
+Of 43 registered candidate rows, only S12 lowered false onsets with 0 valid threats lost on the test segments. Every rule that relied on camera quantities alone, without the map, failed its offline gate on the A73 data (one KITTI rule, S6, passed on its point estimate and was not used). Fourteen of the rows were scored on the 11 test segments (S9 in amendment 49; S13, S14, their combination and S12 in 59; the map-gate base re-runs in 68; ETTC in 66a; CAMP in 67; OSM lane count and signals in 69a; driver braking in 69b; headway in 69c; tailgating in 70; the rider prior in 73); the others were scored on KITTI, the development segments or CARLA. This count is read from the Result column of the table, and several rows bundle more than one rule. Table 4.3.1 summarises them in five families and Table C.4.13 lists all of them: KITTI rules, A73 suppressors, onset gates and signals, lane and calibration, and earlier warning with new signals.
 
-**Table 4.3.1.** Which candidate fixes passed their registered gate?
+**Table 4.3.1.** How many candidate fixes of each family were tried, scored on the test segments and passed?
 
-| Candidate (amendment) | Registered rule and gate | Result | Verdict |
-|---|---|---|---|
-| VRU persistence, range-slope and closing-speed rules, V1-V3 (17) | false ≤ 1.0 /min or −25 %; recall ≥ 0.70 | offline level function under-recalled the app: 0.636 against 0.709 | FAIL |
-| Lower bound of the ekf_h TTC, z = 1.0 (19) | same | 0.701 /min but recall 0.400 | FAIL |
-| Lower bound with smaller z (21) | fewest false with recall ≥ base − 0.02 | no z keeps recall within 0.02 on dev | NO-GO |
-| Box jitter as the cause (24) | stop if sigma_e ≤ 1.5 px | sigma_e 1.092 px | FAIL, line stops |
-| geo_hold lead on KITTI (25) | false ≤ 1.0 /min or −25 %; recall ≥ 0.70; missed ≤ 2 | false 1.637 /min unchanged; recall 0.709 to 0.827; missed 2 to 1 | FAIL on KITTI; adopted after a passed A73 ABBA (26) |
-| ByteTrack-style tracker, bt and bt_k (29) | precision ≥ A + 0.03; false ≤ A; recall ≥ A − 0.01 | dev false 4.118 /min against 2.471 | not run on the phone |
-| Box smoothing × rule grid (33) | false ≤ 1.0 /min or −25 %; recall ≥ 0.70 | 1.520 /min (−7 %), recall 0.682 | FAIL (two gates) |
-| ABBA with bt_k on the new default (34) | amendment-10 gate; frame rate ≥ 0.95 × A | real onset at 560 s lost; 5.72 Hz against 8.53 Hz | NOT PASS |
-| Detector input 448×800 for hot runs (35) | BDD val mAP50 ≥ 0.5673 | 0.5423 | FAIL |
-| S2 ego speed, S3 required deceleration, S4 driver braking, S5 looming (41) | dev: fewest false with recall ≥ 0.70; one KITTI test confirmation | only S2 (20 km/h) selected; test recall 0.823 to 0.344, 3 of 9 missed | FAIL |
-| S6 repeated onsets at standstill (42, 43) | rule of amendment 41; one KITTI test confirmation | 1.637 to 1.286 /min, recall unchanged, paired interval [−0.979, 0.000]; on A73 dev removes 0 invalid and 1 valid | PASS on the point estimate; not used |
-| S3 under radar braking labels (44) | side benchmark | removes radar-true onsets faster than false (19 to 5 to 1 to 1) | descriptive |
-| Teacher CLRNet ego lane as corridor (46) | excludes ≥ 50 % of invalid; keeps ≥ 90 % of valid threats | 39 % excluded; 53 % kept | FAIL |
-| Camera self-calibration + IMU predicted path (47) | drops ≥ 30 % of invalid and 0 valid | every point drops ≥ 12 valid threats | NOT PASS |
-| Autonomous search 48a-48d (48) | ≥ 19 of 62 invalid dropped, 0 of 36 valid lost; ≤ 4 iterations | best: 19 of 62 invalid, 1 of 36 lost | NOT PASS, stopped |
-| S9 oncoming-left onset gate (49) | g1 fresh dev 0 valid lost; g2 KITTI recall not lower; g3 A73 test once, 0 lost | g1, g2 pass; g3: 2 valid threats lost on 0.67 h at 18-20 km/h | FAIL (g3) |
-| ByteTrack association on labelled dev (50) | 0 valid removed, ≥ 1 invalid removed | bt 6 invalid / 5 valid removed; bt_k 8 / 10 | FAIL |
-| S10 viewpoint gate (51) | 0 valid threats dropped on dev | 2-3 valid lost at every threshold | NOT PASS |
-| S11 expansion ratio (52) | rule of amendment 49 on dev | loss-free only at ratio ≥ 3.0, which drops 1 of 62 invalid | NOT ADOPTED |
-| S10v2 viewpoint classifier fine-tuned on 480 crops (55) | mean front precision ≥ 0.90 and ≥ old | 0.274 against 0.190 | FAIL |
-| S13 range persistence (59) | LOSO score > 0; no segment loses ≥ 2 | 11.8 false /h; 23 of 87 lost; score −187 | FAIL |
-| S14 standstill launch (59) | same | 23.5 false /h; 5 of 87 lost; score −42 | FAIL |
-| S13 + S14 + S12 combined (59) | same | 10.4 false /h; 28 lost; score −233 | FAIL |
-| E1 lateral speed dominated by ego yaw (60) | valid-threat median ≤ 0.5 m/s and −25 %; AUC +0.05 | AUC 0.789 raw, 0.782 compensated | NEGATIVE |
-| S15 young-and-far track (61) | dev: 0 valid lost, ≥ 10 invalid removed | every grid point loses the same 2 valid threats | FAIL |
-| KLT lateral motion inside the box (62) | AUC +0.05; coverage ≥ 50 of 62; valid-threat median ≤ 0.5 m/s | AUC 0.853 against 0.667; coverage 62 of 62; median 0.447 m/s | PASS (signal step only) |
-| S16 miss-distance gate on KLT or box (63) | dev: 0 valid removed, ≥ 10 invalid removed | every half-width removes ≥ 13 of 36 valid threats | FAIL |
-| Radar range and closing speed in CARLA (53) | false −50 %; threat miss ≤ 1 % | −43 % (7.25 to 4.14 /h); miss 81 % with and without radar | FAIL |
-| Camera gates S9, S10, S11 in CARLA (54) | remove ≥ 50 % of 10 oncoming or adjacent false onsets, no more CCF misses | S9 removes 4 / 3 / 1, CCF misses rise 19 to 29 / 24 / 23; S10 removes 4 / 0 / 0; S11 0 | FAIL |
-| Lane student fine-tuned on owner ego pairs (56a, 56b) | +10 points ego-pair match; G3 ≥ 0.8727; CULane F1 ≥ 0.7586 | +1.56 points (82.81 % against 81.25 %); G3 and F1 pass | FAIL |
-| Lane fine-tune, early stop at seed 17 (57) | held-out CARLA oncoming or adjacent false −50 %; owner val; G3 and CULane | 50 to 46 (ratio 0.92); owner val 81.25 to 87.50 % | FAIL on (a) |
-| Calibrated corridor H1 on the map-gate base (68) | LOSO score > 0, no segment loses ≥ 2 | 5 valid lost; score −52 / −40 (pessimistic / optimistic) | FAIL |
-| S13-S16 re-run on the map-gate base (68) | same | 5 to 32 valid lost; scores −42 to −283 | FAIL |
-| ETTC, constant relative acceleration (66a) | A73 level-1 false ≤ 28.83 /h; audible ≤ 10.72 /h | 56.46-67.88 /h; audible 16.13-16.47 /h; 78-82 of 87 caught | FAIL |
-| CAMP three-tier inverse-TTC model (67) | CARLA G1 +0.15; A73 audible invalid ≤ 10.72 /h | G1 5 / 62; audible invalid 38.65 and 77.29 /h | FAIL |
-| OSM lane count and traffic signals, S17u / S17s (69a) | LOSO score > 0 | lane count on 6 % of ways: 0 removed; signals: 0 removed, 5 lost | FAIL |
-| Driver already braking, S18 / S4 (69b) | same | S18 removes 2, loses 1 (score −8); S4 0 and 0 | FAIL |
-| Headway tier (69c) | A73 ≤ 6 /h; ≥ 80 % of CARLA braking-lead cases ≥ 1.2 s before impact | A73 2.01 /h; CARLA 0 of 24 (design flaw of the gate) | FAIL |
-| Tailgating tier, confirmation on unseen data (70) | A73 ≤ 8 /h; ≥ 0.8 of tailgating collisions covered | A73 3.00 /h; 26 / 36 = 0.722 | FAIL |
-| Brake-light classifier (69d) | F1 ≥ 0.90 on CARLA cars; ≥ 0.80 on A73 cars | 0.6074 and 0.2105 | FAIL |
-| Rider height prior (73) | range error gate; A73 no harm, 0 valid lost | range passes; 1 valid lost; false 24.20 to 25.88 /h | FAIL (G2) |
-| Imminent tier (64) | c1-c4 (Section 4.4.3) | c3 0.90 s against ≥ 1.0 s; c4 kappa 0.0 | FAIL |
-| S12 map gate (59) | LOSO score > 0; no segment loses ≥ 2 | 6 invalid removed; 0 of 87 lost; score +6 | PASS offline; ABBA failed (Section 4.3.4) |
+| Family | Rows | Scored on the 11 test segments | Passed its gate | Best result |
+|---|---|---|---|---|
+| KITTI false-warning rules (amendments 17-44) | 12 | 0 | 1 (S6, point estimate; not used) | geo_hold lead failed on KITTI and was adopted after a passed A73 ABBA (26) |
+| A73 suppressors and error analysis (46-55) | 8 | 1 (S9) | 0 | S9 passed g1 and g2 and lost 2 valid threats in g3 |
+| Onset gates, signals and the map gate (59-63, 68) | 10 | 6 (S13, S14, their combination, S12, two re-runs on the map-gate base) | 2 (KLT signal step only; S12 offline) | S12: 6 invalid removed, 0 of 87 valid lost, score +6 |
+| Lane models and simulator (53, 54, 56a, 56b, 57) | 4 | 0 | 0 | lane fine-tune: +1.56 points of ego-pair match against +10 asked |
+| Earlier warning and new signals (64-67, 69-73) | 9 | 7 (ETTC, CAMP, OSM, driver braking, headway, tailgating, rider prior) | 0 | tailgating tier: A73 3.00 per hour, 0.722 of collisions covered against 0.8 asked |
+
+The 43 rows, with rule, gate, result and verdict, are in Table C.4.13 (Appendix C). Row counts follow the Result column of that table, and several rows bundle more than one rule.
 
 Source: protocol keys per row in Appendix C [src: docs/reports/app/app_fps_protocol_v1.json#amendment_59.result_loso_final].
 
@@ -118,7 +82,7 @@ The device test did not confirm the effect. The Kotlin port passed parity (246 o
 
 ### 4.3.5 Lane model and simulator parity
 
-The lane model is the lever, but neither a fine-tuned lane student nor CARLA produced a fix. Rows for these steps are in Table 4.3.1.
+The lane model is the lever, but neither a fine-tuned lane student nor CARLA produced a fix. Rows for these steps are in Table C.4.13 (Appendix C).
 
 CARLA reproduces the failure only with the deployed student. With CLRNet lanes the frames give 20 false onsets (20.7 per hour); with the student on the same frames, 267 (276.5 per hour) [src: docs/reports/app/app_fps_protocol_v1.json#amendment_56.step1_result.camera_student]. An earlier CARLA run had no lane model at all, only a geometric corridor. Adding radar range and closing speed cut false warnings by 43 % (7.25 to 4.14 per hour) against a gate of 50 %, and the miss rate stayed at 81 % with and without radar. The lead was chosen a median 2.05 s after the ground truth turned dangerous, so the bottleneck is path prediction, not range. The absolute miss rate is inflated by a ground truth that extrapolates constant velocity for 3 s, so only relative comparison is valid [src: docs/reports/app/carla_radar_tradeoff_v53.md#L6-L8]. No camera gate removed half of the oncoming or adjacent false onsets without more missed crossing-car warnings.
 
@@ -141,7 +105,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_73.result.G2_n
 
 The prior is not used. A correct, shorter rider range lets more rider tracks inside the on40 gate and lowers the S12 closing estimate, because both scale with range. Range-based gates tuned on the biased range would need retuning, which is a new registration [src: docs/reports/app/app_fps_protocol_v1.json#amendment_73.result.reading].
 
-> **Findings.** (RQ3)
+> **Findings.** (RQ1)
 > - Most false warnings are vehicles in other lanes inside the ego-lane polygon: 94 % of 62 labelled invalid onsets, and 46 of 62 have a painted line between lead and ego path.
 > - Of 43 registered candidates, only the map gate S12 passed its gate (score +6; 6 of 78 invalid onsets removed, 0 of 87 valid threats lost; the 95 % upper bound of the loss rate is about 3.4 %, and the 87 rest on a threat flag with low agreement between labellers). The 6 removals against 0 added give an exact sign test p = 0.03 if the onsets were independent, which they are not, and no correction for the many candidates is applied; one valid threat reclassified as lost would turn the score to −4. A post-hoc bootstrap gives −2.02 [−3.84, −0.42] false level-1 onsets per hour, a borderline effect, as the best of the 14 rows of Table 4.3.1 (of 43) scored on the reused test segments. The audible effect is inconclusive and the ABBA run failed, so the app default rests on an owner decision.
 > - The registered targets are missed: 24.2 false warnings per hour on the A73 against at most 1 (A1) and 1.637 per minute on the phone KITTI replay against at most 1.0 (K1).

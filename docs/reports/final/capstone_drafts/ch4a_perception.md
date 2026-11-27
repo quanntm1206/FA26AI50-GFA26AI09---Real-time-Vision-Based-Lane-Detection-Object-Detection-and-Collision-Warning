@@ -1,9 +1,9 @@
 # Chapter 4. Experiments and results
 
 **What this chapter answers.**
-- Sections 4.1 and 4.2: which data, splits and rules were fixed before scoring, and whether each perception component met its registered gate (the perception evidence for RQ1).
-- Sections 4.3 and 4.4: RQ3, which signals reduce false warnings without losing real threats, and RQ2, how far the warning threshold and timing limit the result.
-- Section 4.5: RQ4, how OURS compares with open-source systems under one protocol.
+- Sections 4.1 and 4.2: which data, splits and rules were fixed before scoring, and whether each perception component met its registered gate (the perception evidence for RQ4).
+- Sections 4.3 and 4.4: RQ1, which signals reduce false warnings without losing real threats, and RQ2, how far the warning threshold and timing limit the result.
+- Section 4.5: RQ3, how OURS compares with open-source systems under one protocol.
 
 ## 4.1 Data, splits and protocol
 
@@ -20,7 +20,7 @@ Table 4.1.1. Which data serve which role?
 | nuScenes [35] | cross-dataset check, no training | 23 validation scenes | scene |
 | comma2k19 [C2K] | secondary comparison (US highway) | 188 segments, 3.12 h | segment |
 | CARLA 0.9.16 [17] | exact range, TTC and crash outcome | scenario based | scenario |
-| A73 drive (own, 04/10/2026) | target setting: lane, warning | 15 segments, 4.31 h: 4 development (1.33 h), 11 test (2.98 h, 87 valid threats) | segment |
+| A73 drive (own, 2026-10-04) | target setting: lane, warning | 15 segments, 4.31 h: 4 development (1.33 h), 11 test (2.98 h, 87 valid threats) | segment |
 | A73 object pack | object evaluation | 597 frames (400 A73, 197 second dashcam), 33 session groups in two folds | session group |
 
 Source: A73 and comma2k19 sizes [src: docs/reports/app/app_fps_protocol_v1.json#amendment_37.audit.a73_drive]; other sizes from the integrity files of the Task 2 report (offrepo:integrity_v1).
@@ -31,7 +31,7 @@ Each source has one role. CULane tests whether the lane baselines are reproduced
 
 Source: [src: docs/reports/final/capstone_drafts/frag/base_figures.md]
 
-The A73 drive has 15 segments recorded at 1920×1080 and 30 fps with GPS and IMU logs (no coordinates are published). It is one driver, one area (Ho Chi Minh City) and daytime. The object pack mixes two cameras and holds 129 dark dashcam frames, so it is not all daytime. People reviewed 6,493 candidate clusters and added 229 missed objects (truths GT1 to GT3c; two reviewers took one half each, so no kappa exists). Language-model agents then judged 2,619 clusters nobody had reviewed and added 1,687 objects (GT4), plus 409 verdicts on boxes new in a later experiment (GT4w2). Agent verdicts are not human labels and no blind human check of them exists, so every result that depends on GT4 is provisional and every object number below names its truth. A silver pool of 6,064 further frames, labelled by teacher models, serves training only; frames within 60 s of an evaluation frame were dropped and 850 frames form an embargo set that was never labelled or scored. Faces and plates were blurred with EgoBlur [31] before any frame left the labelling PC (4,301 faces, 13,110 plates; an audit of 50 frames passed); no retention policy is written, and Except for a few frames shown with faces and licence plates blurred (Figures 1.2 and 5.4), A73 images are not reproduced in this thesis. Line types were labelled by one person with hidden language-model suggestions (kappa 0.758 hidden, 0.853 shown) [src: docs/reports/object/FA26AI71_Object_Report.md#L87-L89].
+The A73 drive has 15 segments recorded at 1920×1080 and 30 fps with GPS and IMU logs (no coordinates are published). It is one driver, one area (Ho Chi Minh City) and daytime. The object pack mixes two cameras and holds 129 dark dashcam frames, so it is not all daytime. People reviewed 6,493 candidate clusters and added 229 missed objects (truths GT1 to GT3c; two reviewers took one half each, so no kappa exists). Language-model agents then judged 2,619 clusters nobody had reviewed and added 1,687 objects (GT4), plus 409 verdicts on boxes new in a later experiment (GT4w2). Agent verdicts are not human labels and no blind human check of them exists, so every result that depends on GT4 is provisional and every object number below names its truth. A silver pool of 6,064 further frames, labelled by teacher models, serves training only; frames within 60 s of an evaluation frame were dropped and 850 frames form an embargo set that was never labelled or scored. Faces and plates were blurred with EgoBlur [31] before any frame left the labelling PC (4,301 faces, 13,110 plates; an audit of 50 frames passed; Section 3.6). Except for a few frames shown with faces and licence plates blurred (Figures 1.2 and 5.4), A73 images are not reproduced in this thesis. Line types were labelled by one person with hidden language-model suggestions (kappa 0.758 hidden, 0.853 shown) [src: docs/reports/object/FA26AI71_Object_Report.md#L87-L89].
 
 Frames from one video are nearly identical, so every split uses a unit larger than the frame.
 
@@ -84,7 +84,7 @@ Perception passed its accuracy gates for lane reproduction, the phone detector, 
 
 ### Lane
 
-The three lane baselines were reproduced between 0.44 F1 below and 1.04 F1 above the published values, which was the registered reproduction check for RQ1.
+The three lane baselines were reproduced between 0.44 F1 below and 1.04 F1 above the published values, which was the registered reproduction check for RQ4.
 
 Table 4.2.1. Are the published CULane results reproduced?
 
@@ -129,13 +129,13 @@ Per class, the weakest A73 classes are pedestrian and bicycle (AP50 0.29 and 0.2
 
 ### Tracking
 
-BoT-SORT on YOLOv8s at 960 reached report IDF1 0.7117 and MOTA 0.6419 on KITTI sequences 0011 to 0020, against IDF1 0.7068 for ByteTrack [12] at 640, and passed its gate; downscaling camera-motion compensation to save CPU lowered IDF1 to 0.705 and was rejected. BoT-SORT costs 22.1 ms per frame on the laptop CPU against 7.2 ms for ByteTrack. The phone app uses a simple tracker (greedy IoU of at least 0.3, no motion model). On the 16 phone clips it produced 4,029 tracks with median length 2, against 1,491 tracks with median length 11 for ByteTrack on the PC [src: docs/reports/app/app_fps_protocol_v1.json#amendment_27.followup_observed]. Re-tracking the phone's own default detections with ByteTrack gave 1.520 false warnings per minute and precision 0.565 against 1.637 and 0.510, so the tracker alone accounts for 0.12 false warnings per minute on the default detections; on the geo_hold detections the drop is 0.23 (1.637 to 1.403), and the phone detector runtime path accounts for a further 0.35 (1.403 against 1.052 for the PC detector on the same H.264 clips). These are descriptive, with no gate. The first ByteTrack-style port (amendment 29) was not run on the phone because the development clips contradicted the offline gain; a later port (bt_k, amendment 34) ran in an ABBA test, lost the real onset at 560 s and ran slower (5.72 against 8.53 Hz), so the simple tracker stays the default [src: docs/reports/app/app_fps_protocol_v1.json#amendment_28.result]. The detector at 960 with TensorRT FP16 passed its latency gate (p95 7.67 ms against 12 ms on the RTX 4060), whereas the whole parallel pipeline missed 30 fps; both timing results belong to Chapter 5.
+BoT-SORT on YOLOv8s at 960 reached report IDF1 0.7117 and MOTA 0.6419 on KITTI sequences 0011 to 0020, against IDF1 0.7068 for ByteTrack [12] at 640, and passed its gate; downscaling camera-motion compensation to save CPU lowered IDF1 to 0.705 and was rejected. BoT-SORT costs 22.1 ms per frame on the laptop CPU against 7.2 ms for ByteTrack. The phone app uses a simple tracker (greedy IoU of at least 0.3, no motion model). On the 16 phone clips it produced 4,029 tracks with median length 2, against 1,491 tracks with median length 11 for ByteTrack on the PC [src: docs/reports/app/app_fps_protocol_v1.json#amendment_27.followup_observed]. Re-tracking the phone's own default detections with ByteTrack gave 1.520 false warnings per minute and precision 0.565 against 1.637 and 0.510, the step-by-step attribution of the PC-to-phone gap, with no gate, is in Section 5.3. The first ByteTrack-style port (amendment 29) was not run on the phone because the development clips contradicted the offline gain; a later port (bt_k, amendment 34) ran in an ABBA test, lost the real onset at 560 s and ran slower (5.72 against 8.53 Hz), so the simple tracker stays the default [src: docs/reports/app/app_fps_protocol_v1.json#amendment_28.result]. The detector at 960 with TensorRT FP16 passed its latency gate (p95 7.67 ms against 12 ms on the RTX 4060), whereas the whole parallel pipeline missed 30 fps; both timing results belong to Chapter 5.
 
 ### Distance and TTC
 
 All distance and TTC accuracy results are on KITTI (LiDAR truth) or nuScenes; there is no truth for distance or TTC on Vietnamese roads, so every A73 number is an agreement, not an accuracy. Two detector pairs gave opposite TTC effects and both are reported: D1 against YOLOv10s in the 17/11 integrated pipeline (18 sequences) lowers TTC error by 0.185 s [−0.276, −0.128], and D1 against the model labelled `base` in the detector-only study (21 sequences) raises it by +0.070 s [+0.036, +0.111]. The recipe of `base` is not recorded in the repository, so the second pair cannot be reproduced.
 
-Section 3.2.5 defines the estimators and Table 3.5 their rungs; Table 4.2.3 scores the shipped pair, and the ladder below scores the others.
+Section 3.2.5 defines the estimators and Table 3.3 their rungs; Table 4.2.3 scores the shipped pair, and the ladder below scores the others.
 
 Table 4.2.3. How accurate are range and TTC on KITTI, and what does the on40 gate change?
 
@@ -153,7 +153,7 @@ An ego corridor is necessary on KITTI: without one 97.6 % of warnings were false
 
 ### Distance and TTC ladder
 
-The shipped range and TTC are the winners of a ladder of rungs (Table 3.5), and Table 4.2.4 lists every rung with the value of each evaluation set that has one; an empty cell means the sources hold no value for that rung on that set. Three findings follow. [src: docs/reports/app/kitti_replay_v1.json#decision_range.verdict]
+The shipped range and TTC are the winners of a ladder of rungs (Table 3.3), and Table 4.2.4 lists every rung with the value of each evaluation set that has one; an empty cell means the sources hold no value for that rung on that set. Three findings follow. [src: docs/reports/app/kitti_replay_v1.json#decision_range.verdict]
 
 Distance. V2-M passes its gate. On the phone replay it lowers AbsRel from 0.0997 to 0.0896 (interval of the difference [−0.0148, −0.0034]) and keeps FCW recall above the guard of 0.02 below the baseline (0.136 against 0.145). FUc has the lowest AbsRel of the replay, 0.0792, but its recall 0.118 falls below the guard and it fails, so the app keeps V2-M. Against B1 the geometric rungs show no gain on the research sets: on nuScenes B1 0.1389, V2-M 0.1428 and FUc 0.1412 have overlapping intervals, and on KITTI Object validation V2-M is higher than B1 (+0.0178 [+0.0165, +0.0193]), so the V2-M gain is measured against the original app prior on the replay only. The D5 range beats v2m on the PC but fails two gates on the phone. Among the research heads, L2 has the lowest AbsRel on nuScenes with D1 boxes, 0.1031 against 0.1389 for similar triangles (B1), and on KITTI Object validation, 0.0964. This ranking is not general: with ground-truth boxes L1 is lower on nuScenes (0.1159 against 0.1337 for L2), and for pedestrians alone B1 stays best (0.0662 against 0.1040 for L2, ground-truth boxes, centre truth). L1 and L2 were fixed on KITTI before the 23 nuScenes validation scenes were opened once; neither runs in the app.
 
@@ -196,7 +196,7 @@ Table 4.2.5. Which registered perception gates passed, and which failed?
 
 | Component | Registered gate | Result | Verdict |
 |---|---|---|---|
-| Lane | CULane reproduction of three baselines (RQ1) | −0.44 to +1.04 F1 (Table 4.2.1) | reproduced |
+| Lane | CULane reproduction of three baselines (RQ4) | −0.44 to +1.04 F1 (Table 4.2.1) | reproduced |
 | Lane | Student validation F1 at least 0.755368 | 0.7685 | PASS |
 | Lane | Student strict parity phone vs PC, first fp16 GPU export (amendment 1; superseded by the u16 HTP export, parity 0.953, Table 5.1) | 0.9033 strict, 0.9433 tolerant (gate 0.95) | FAIL (superseded) |
 | Lane | Deployed student offline gates (amendment 13) and interactive G3 at least 0.90 | G3 0.943, 0.951 | PASS, owner approved |

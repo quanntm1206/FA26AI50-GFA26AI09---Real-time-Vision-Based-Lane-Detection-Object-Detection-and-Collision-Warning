@@ -1,4 +1,4 @@
-## 4.5 Comparison with open-source systems (RQ4)
+## 4.5 Comparison with open-source systems (RQ3)
 
 Under one protocol, OURS has the most valid-threat onsets of the ten systems compared but warns falsely more often than six of the nine others. In an ablation of one factor, changing the lead-selection rule lowers false warnings on the phone path; detector, tracker and range stay confounded. This section gives the design, then the evidence on three datasets, then the ablation.
 
@@ -160,6 +160,6 @@ Runtime. Chapter 5 reports the phone runtime of OURS, NAIVE and LYNE_PHONE; thei
 - Tier A on comma2k19 and KITTI uses a camera model that the original projects were not built for, so the VCA_A and OADAS_A rows mostly show that their range formulas do not fit the calibration, not that their ideas are wrong.
 
 > **Findings.**
-> - RQ4, trade-off: OURS has the most valid-threat onsets (97, against 16 for OP and 25 for FP) but has more false warnings than six of the nine other rows (26.9 per hour; OP, FP, LYNE, VCA, SDI and VCA_A, paired bootstrap excluding 0); it is not measurably different from OURS_PC, LYNE_A, OADAS_A, PHONE_OURS and LYNE_PHONE. The claim against OURS_PC is label-set dependent, and those against VCA and PHONE_NAIVE are borderline.
+> - RQ3, trade-off: OURS has the most valid-threat onsets (97, against 16 for OP and 25 for FP) but has more false warnings than six of the nine other rows (26.9 per hour; OP, FP, LYNE, VCA, SDI and VCA_A, paired bootstrap excluding 0); it is not measurably different from OURS_PC, LYNE_A, OADAS_A, PHONE_OURS and LYNE_PHONE. The claim against OURS_PC is label-set dependent, and those against VCA and PHONE_NAIVE are borderline.
 > - Ablation: changing only the lead rule on the phone runs lowers false warnings from 26.9 to 17.5 per hour (difference 9.4, CI 3.0 to 17.4) and valid threats from 97 to 53 (difference 44, CI 15 to 80). The lead rule is the one factor varied; detector, tracker and range are confounded, so no claim is made that other factors have no effect.
 > - Scope: on comma2k19 and CARLA the comparison is descriptive (no system passes the NHTSA set, and OURS reaches neither warning goal in any imminent episode); all A73 results come from one drive day and labels whose threat flag depends on the labeller.

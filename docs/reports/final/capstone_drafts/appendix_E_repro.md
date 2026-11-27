@@ -1,5 +1,30 @@
 # Appendix E. Reproduction notes
 
+**Data and code availability.** Table E.1 says what the report releases and what it withholds. The numbers of Section 4.5 can be regenerated from the released score files with `python scripts/ext75/ch4c_tables.py`; no video is needed.
+
+Table E.1. What is released with the report, and what is withheld?
+
+| Item | Status | Reason |
+|---|---|---|
+| Owner and second-labeller labels, onset tables, score files (`docs/reports/final_RP_data`) | released | contain no images or coordinates |
+| Evaluation code (`scripts/ext75`, the check scripts, the build scripts of this report) | released | none |
+| Hashes of the model weights (Appendix B) | released | identify the exact models |
+| Model weights | on request | size and licence of third-party parts |
+| Raw A73 videos and frames | withheld | faces, plates and routes of other road users |
+| GPS and IMU logs | withheld | coordinates of the drive |
+| Third-party clones used for the comparison | not copied | public repositories; commits are given below |
+
+Table E.2. Which seeds are recorded in the sources?
+
+| Item | Seed | Where |
+|---|---|---|
+| Lane student training, three seeds compared | 17 (chosen), 29, 43 | Section 3.3 and 4.2 |
+| Detector D-d | 17 (single seed) | Section 3.5 |
+| Range and TTC pipeline studies, bootstrap | 17 (2,000 resamples) | Section 4.2 |
+| Comparison bootstrap and page shuffle | 74, 75 (10,000 resamples) | Sections 3.4 and 4.5 |
+| Calibration images of the HTP export | 17 (300 CULane images) | Section 5.1 |
+| Other training runs | not recorded | the sources do not state a seed |
+
 **Code and data.** All code is on branch `final_RP` of the project repository. Numbers of Chapter 4.5 are generated from `docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json` and `a76_scores/score_a76b.json` by `scripts/ext75/ch4c_tables.py`; headline numbers are checked by `scripts/check_numbers.py` against `canonical_numbers.json`. The copies of result files carry their sha256 in `docs/reports/final_RP_data/MANIFEST.json` (Appendix B).
 
 **Protocol.** Every experiment is a key of `docs/reports/app/app_fps_protocol_v1.json` (Appendix A). A rule and a gate are registered before the first number of the experiment; later additions are registered as lettered addenda (for example 75h, which was registered after its numbers had been seen, and says so).

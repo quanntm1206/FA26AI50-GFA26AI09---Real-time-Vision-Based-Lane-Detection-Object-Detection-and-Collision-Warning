@@ -1,6 +1,6 @@
 # Chapter 5. On-device deployment
 
-**What this chapter answers.** RQ1: can the pipeline run in real time on a mid-range phone, and how close is the phone to the PC reference? The chapter covers the models, the frame-rate and thermal measurements on one Samsung Galaxy A73, and the source of the false-warning gap between PC and phone. Screens, alert sound design and packaging are outside the AI scope.
+**What this chapter answers.** RQ4: can the pipeline run in real time on a mid-range phone, and how close is the phone to the PC reference? The chapter covers the models, the frame-rate and thermal measurements on one Samsung Galaxy A73, and the source of the false-warning gap between PC and phone. Screens, alert sound design and packaging are outside the AI scope.
 
 ## 5.1 Target and model optimisation
 

@@ -8,7 +8,7 @@ The task is to turn one forward camera stream into a timely, rare and correct co
 
 The only sensor is a forward-facing camera: either the live camera of a Samsung Galaxy A73 (Snapdragon 778G, Adreno 642L GPU, Hexagon 770 HTP v68) mounted behind the windscreen, or a recorded clip replayed in real time through the same code. The A73 evaluation drive has 15 segments of 1080p, 30 fps video (4.31 h) with a 1 Hz GPS log and an IMU log. Public data (KITTI tracking, CARLA, comma2k19) is replayed on the same path. Besides the image the pipeline may use the ego speed and, for one gate, the GPS position matched to an offline road table. No radar, LiDAR, vehicle bus or network is used at run time. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_37.audit.a73_drive]
 
-For every frame the system outputs up to four lane boundaries and the ego-lane pair; tracked boxes of seven road-user classes; a range Z to each ranged object; a time to collision (TTC) per track under constant relative velocity [ISO15623]; and one lead track in the ego path. The lead carries a warning level: 0 none, 1 Warning, 2 Critical. A warning onset is a frame where the lead level rises from 0 to at least 1. A fall to 0 ends it, and a move from 1 to 2 is not a new onset. Onsets, not frames, are the unit of every false-warning metric in Chapter 4. The driver sees the level as an alert tier: ADVISORY for level 1, IMMINENT for level 2, and an optional TAILGATE tier that is off by default. The tiers are presentation only; they change no threshold, model or logged metric. [src: apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AlertTiers.kt:3-12]
+For every frame the system outputs up to four lane boundaries and the ego-lane pair; tracked boxes of seven road-user classes; a range Z to each ranged object; a time to collision (TTC) per track under constant relative velocity [ISO15623]; and one lead track in the ego path. The lead carries a warning level: 0 none, 1 Warning, 2 Critical (the audible level, shown as IMMINENT in the app; the report calls it level 2 or audible). A warning onset is a frame where the lead level rises from 0 to at least 1. A fall to 0 ends it, and a move from 1 to 2 is not a new onset. Onsets, not frames, are the unit of every false-warning metric in Chapter 4. The driver sees the level as an alert tier: ADVISORY for level 1, IMMINENT for level 2, and an optional TAILGATE tier that is off by default. The tiers are presentation only; they change no threshold, model or logged metric. [src: apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AlertTiers.kt:3-12]
 
 Two relations carry the warning chain and are defined once in Section 3.2.5: range Z from the box height and a class height prior, and TTC from the growth of the box height alone. Range only selects objects (corridor, 40 m gate, closing-speed bound, S12) and is displayed; the warning time does not depend on it.
 
@@ -83,13 +83,13 @@ The lane model is the UFLDv2 student of Section 3.3, quantised to QDQ with 16-bi
 
 ### 3.2.4 Tracking
 
-The phone tracks with SimpleTracker: greedy IoU association at a threshold of 0.3 and no motion model, the simplest member of the SORT family [Bewley2016]. The PC pipeline and the range and TTC study use ByteTrack [12]. The phone tracker is a known weak point: the PC-phone attribution puts +0.23 false warnings per minute on KITTI on the tracker change alone. A ByteTrack-style tracker was ported and did not earn a place (Section 3.3), so the tracker stays simple. [src: docs/reports/app/phone_gap_attribution_v28.md#L22]
+The phone tracks with SimpleTracker: greedy IoU association at a threshold of 0.3 and no motion model, the simplest member of the SORT family [Bewley2016]. The PC pipeline and the range and TTC study use ByteTrack [12]. The phone tracker is a known weak point: in the PC-to-phone attribution of Section 5.3 the tracker step adds 0.23 false warnings per minute on KITTI. A ByteTrack-style tracker was ported and did not earn a place (Section 3.3), so the tracker stays simple. [src: docs/reports/app/phone_gap_attribution_v28.md#L22]
 
 ### 3.2.5 Range and TTC estimation
 
-Range and TTC come from the tracked box alone, by two separate routes: range fuses a size cue and a road-plane cue, and TTC uses only how fast the box grows. Figure 3.4 shows the module, from box to warning level, and Table 3.5 lists the rungs of the ladder from which the shipped choices were selected; Section 4.2 scores them.
+Range and TTC come from the tracked box alone, by two separate routes: range fuses a size cue and a road-plane cue, and TTC uses only how fast the box grows. Figure 3.2 shows the module, from box to warning level, and Table 3.3 lists the rungs of the ladder from which the shipped choices were selected; Section 4.2 scores them.
 
-![Figure 3.4. Distance, TTC and warning module: how the size cue and the road-plane cue are fused into a range, why TTC from the box height bypasses the height prior, and where the rungs of Table 3.5 sit.](charts/fig_d5_distance_ttc.png)
+![Figure 3.2. Distance, TTC and warning module: how the size cue and the road-plane cue are fused into a range, why TTC from the box height bypasses the height prior, and where the rungs of Table 3.3 sit.](charts/fig_d5_distance_ttc.png)
 
 Source: drawn by code from the stages of this section.
 
@@ -99,7 +99,7 @@ Source: drawn by code from the stages of this section.
 
 **TTC.** Under a constant closing speed the box height grows inversely with range, so TTC = 1/(d ln h/dt) [1], [2]. The class prior H cancels in this ratio: TTC depends on neither the height prior nor the range rung, and changing B1, V2 or FUc leaves it unchanged. LS-5 fits ln h by least squares over the last 5 frames. ekf_h is an extended Kalman filter on the state [ln scale, 1/TTC] with an exact constant-closing-speed transition and the box height as its only measurement; its noise model is σ_e = 1.5 px, σ_a = 10, NIS gate 9.0. A TTC is reported only after 5 track updates, with gaps of at most 0.25 s, an implied closing speed above 0.5 m/s and TTC ≤ 10 s. The level comes from a hysteresis on 1/TTC: Warning switches on at TTC ≤ 2.7 s and Critical at ≤ 1.5 s; they switch off only above 3.2 s and 1.8 s, and a lower level is not taken before the current one has lasted 0.5 s. The thresholds are a design choice, not taken from a standard. On the old KITTI development runs the app's original TTC had a mean absolute error of 30.7 s and FCW F1 0.12, against 0.43 s and 0.57 for ekf_h; the original TTC survives only as the NAIVE baseline of the external comparison, a simple monocular FCW in the spirit of [1]. T3 adds a second scale cue from KLT feature tracks inside the box and did not earn a place (Section 3.3). [src: apps/android/app/src/proto/assets/depth_ttc_v1.json#ttc.kf]
 
-Table 3.5. Which rungs of the distance and TTC ladder exist, and what does each change?
+Table 3.3. Which rungs of the distance and TTC ladder exist, and what does each change?
 
 | Rung | What changes | Where it is scored |
 |---|---|---|
@@ -129,13 +129,13 @@ S12 blocks a new lead onset on a divided road when the lead closes faster than t
 
 ## 3.3 Models and training lineage
 
-Both phone models are students of larger teachers trained on public data and adapted to the A73 with explicit leakage rules. Figure 3.2 shows the lineage; Table 3.3 gives what each model costs.
+Both phone models are students of larger teachers trained on public data and adapted to the A73 with explicit leakage rules. Figure 3.3 shows the lineage; Table 3.4 gives what each model costs.
 
-![Figure 3.2. Model lineage: which data and which teacher produced each model in the shipped pipeline, and where a step failed.](charts/fig_d2_lineage.png)
+![Figure 3.3. Model lineage: which data and which teacher produced each model in the shipped pipeline, and where a step failed.](charts/fig_d2_lineage.png)
 
 Source: drawn by code from the training records cited in this section.
 
-Table 3.3. What does each model in the shipped pipeline cost on the phone, against its teacher?
+Table 3.4. What does each model in the shipped pipeline cost on the phone, against its teacher?
 
 | Model | Role and unit | Parameters | GFLOPs | Median latency (ms) |
 |---|---|---|---|---|
@@ -154,13 +154,13 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1c.spike_6_lit
 
 ## 3.4 Evaluation method
 
-The warning stages were selected one change at a time under a registered protocol, and six instruments make each selection auditable. Table 3.4 lists them; Figure 3.3 shows the path a candidate takes and where it can be stopped.
+The warning stages were selected one change at a time under a registered protocol, and six instruments make each selection auditable. Table 3.5 lists them; Figure 3.4 shows the path a candidate takes and where it can be stopped.
 
-![Figure 3.3. Evaluation protocol: from registration through offline selection and on-device test to a default change, with the stop point at each step.](charts/fig_d4_protocol.png)
+![Figure 3.4. Evaluation protocol: from registration through offline selection and on-device test to a default change, with the stop point at each step.](charts/fig_d4_protocol.png)
 
 Source: drawn by code from the protocol rules described in this section.
 
-Table 3.4. Which instrument answers which question about a candidate?
+Table 3.5. Which instrument answers which question about a candidate?
 
 | Instrument | Question it answers | Unit of analysis | Used in |
 |---|---|---|---|
@@ -190,6 +190,12 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#stats_plan_v1.registered
 The design keeps limits that the evaluation cannot remove, and they are stated before the results. All evidence comes from one phone, one driver, one city and one drive day, in daylight; conclusions do not extend to night, rain, other phones or other cities. No new drive was recorded for the thesis, and LOSO selects on segments that have been seen, so no future hold-out exists. Detector D-d is a single-seed model (seed 17). The threat flag depends on the labeller (Section 3.4), so threat-based metrics carry that dependence. The phone runs record model hashes (detector d830bc82..., lane 71ff14e1...) but not an app commit, so the app code of a run is not identified. [src: docs/reports/app/research_framing_v1.md#L78-L79]
 
 Two design properties limit what S12 and the 40 m gate can do. S12 needs the offline OpenStreetMap table: outside the Ho Chi Minh City area, or without GPS, it never blocks. The 40 m gate caps the warning time at speed (Section 3.1). The system is a research prototype; it does not control the vehicle and has not been validated as a safety device. [src: apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AppDefaults.kt:40-45]
+
+## 3.6 Data protection and ethics
+
+The drive was recorded by the authors: the driver is a member of the project group and agreed to the recording, and no data on passengers were collected. The second dashcam that supplies 197 object frames is the group's own device, and its video is not shared outside the group. Other road users did not consent and cannot be asked, so faces and licence plates were blurred with EgoBlur [31] before any frame left the labelling PC (4,301 faces and 13,110 plates; an audit of 50 frames passed). The audit is small and the recall of the blur is not reported, so some faces or plates may remain in frames that were not shown; this is a limit, not a guarantee. The frames that language-model agents judged (Section 4.1, GT4) were blurred in the same way before they were sent.
+
+GPS and IMU logs were used only to match the drive to the offline OpenStreetMap table of divided roads, and no coordinates are published. The raw videos stay in the group's private project storage; who may access it, how long it is kept and the ethics approval or exemption of the university are not written in the sources and are left to the owner: <retention period>, <access list>, <ethics approval or exemption statement>. The report publishes the labels, the onset tables, the score files, the evaluation code and the hashes of the model weights (Appendix E); the weights are given on request. It does not publish raw video or frames. The system is a research prototype and makes no safety claim (Section 3.5).
 
 > **Findings.**
 > - The shipped system is one GPU detector, one HTP lane student and a chain of non-learned stages (v2m, ekf_h, on40, geo_hold, S12); defaults were set by registered gates where a gate existed (amendments 14, 15 and 16 set v2m, ekf_h and on40), with one disclosed exception: S12 became the default by an owner override after a failed ABBA run. The registration is a self-maintained file in the project repository, verifiable by its commit history.
