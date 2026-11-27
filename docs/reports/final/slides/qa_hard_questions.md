@@ -1,0 +1,134 @@
+# Bộ câu hỏi khó cho buổi bảo vệ (phần AI)
+
+Mỗi mục: câu hỏi, trả lời gợi ý (tiếng Việt), bằng chứng trong báo cáo, và "đừng nói" (claim bị cấm). Mọi số lấy từ báo cáo; mục nào chưa kiểm với file gốc đều ghi rõ.
+
+## A. Thống kê và kết luận
+
+**A1. Vì sao hội đồng nên tin S12 hiệu quả khi nó chỉ loại 6 onset?**
+Trả lời: Không nên tin hơn mức nhóm đã nói. S12 chỉ là giả thuyết cho một drive mới. Nó loại 6 trong 78 onset sai và không làm mất threat nào trong 87, nhưng được chọn trong 14 hàng ứng viên chấm trên cùng các segment test, không hiệu chỉnh đa so sánh, và chỉ cần một threat bị gán lại là điểm LOSO thành −4. Thử nghiệm A-B-B-A trên điện thoại không xác nhận hiệu ứng.
+Bằng chứng: §4.3.4, Table 4.3.2, Findings của §4.3.
+Đừng nói: "S12 giải quyết vấn đề false warning".
+
+**A2. Vì sao p = 0,03 mà vẫn nói không có ý nghĩa thống kê?**
+Trả lời: Đó là kiểm định dấu chính xác cho 6 trên 0 nếu các onset độc lập; chúng không độc lập (cùng segment, cùng sự kiện), và có nhiều ứng viên được thử. Nhóm không hiệu chỉnh cho đa so sánh nên không dùng p làm bằng chứng.
+Bằng chứng: §4.3.4.
+Đừng nói: "S12 có ý nghĩa thống kê".
+
+**A3. Bootstrap chỉ có 11 segment, có tin được không?**
+Trả lời: Giới hạn thật. Bootstrap theo segment là lựa chọn đúng về đơn vị độc lập, nhưng với 11 segment (6 segment cho các nhánh phone) độ phủ của khoảng bách phân vị bị hạn chế, nên nhóm gọi các kết quả có cận gần 0 là "borderline". Nhãn borderline dùng ngưỡng 1,5 mỗi giờ quanh 0, là mô tả thêm khi viết, không thuộc quy tắc đã đăng ký.
+Bằng chứng: §3.4, §4.5.3 (Table 4.5.3).
+Chưa kiểm với file gốc: bảng per-segment của 6 removal S12.
+
+**A4. Khoảng Poisson có đúng không khi các onset tương quan?**
+Trả lời: Khoảng Poisson giả định độc lập nên thường quá hẹp; nhóm dùng nó để mô tả, và dùng bootstrap theo segment cho các phép so sánh cặp.
+Bằng chứng: §3.4.
+
+**A5. 97 valid-threat onsets có nghĩa OURS bắt được 97 threat không?**
+Trả lời: Không. Đó là số onset, một threat có thể cho nhiều onset. Số threat theo cách đếm đã đăng ký ở §4.3 là 87. Khác biệt đến từ cách đếm (addendum 75a gap-filled), không phải từ hai tập threat khác nhau.
+Bằng chứng: §4.5.1, Table 4.5.2.
+Đừng nói: "recall của OURS là ..." hoặc "bắt được 97 threat".
+
+**A6. Vì sao 26,2, 24,2 và 26,9 khác nhau?**
+Trả lời: 26,2 là S0 (chưa có cổng bản đồ) theo cách đếm của addendum 58; 24,2 là S12 cùng cách đếm; 26,9 là hàng OURS của bảng so sánh, đếm theo addendum 75a và PC mirror của app. Chênh lệch do cách đếm 0,7 đến 2,7 mỗi giờ, bằng cỡ hiệu ứng S12, nên không so chéo các mục.
+Bằng chứng: §4.5.1, Appendix D.
+
+## B. Nhãn và độ tin cậy dữ liệu
+
+**B1. Ai gán nhãn, và kappa 0,990 nói lên điều gì?**
+Trả lời: Owner gán nhãn cuối cùng; một người khác gán nửa số cảnh báo, owner rà lại. 0,990 là độ phù hợp khi rà lại trên nhãn valid/invalid, không phải độ đồng thuận độc lập vì owner đã thấy nhãn. Trên cờ "threat developed", kappa chỉ 0,070 (owner đánh dấu 71 trên 484 cluster, người thứ hai chỉ 3), nên mọi số liệu dựa trên cờ này phụ thuộc người gán.
+Bằng chứng: §3.4, §4.5.1, §6.3.
+Đừng nói: "hai người gán nhãn độc lập đồng thuận 0,99".
+
+**B2. Nhãn của OURS có thiên vị không?**
+Trả lời: Có khả năng. Phần lớn onset của OURS được gán nhãn trong các phiên trước, không blind với hệ (chỉ 17 cluster onset của OURS mới ở các trang blind). Điều này có lợi cho hàng OURS. Nhóm chưa có bản gán nhãn lại blind để đo mức lệch.
+Bằng chứng: §4.5.1, §4.5.6.
+Việc cần làm nếu còn thời gian: gán nhãn lại blind một mẫu onset OURS.
+
+**B3. Vì sao dùng định nghĩa IVBSS?**
+Trả lời: Đó là định nghĩa đã công bố cho cảnh báo hợp lệ: xe nằm trong đường đi thực tế hoặc dự định của xe mình lúc cảnh báo. Dùng định nghĩa có sẵn tránh việc tự chọn tiêu chí.
+Bằng chứng: §1.1, §3.4.
+
+## C. So sánh công bằng
+
+**C1. Vì sao OURS có nhiều false warning hơn openpilot mà vẫn gọi là "đánh đổi"?**
+Trả lời: OP và FP cảnh báo rất ít (16 và 25 valid-threat onset), nên ít sai. OURS có 97 valid-threat onset nhưng 26,9 false/giờ. Các số 1,1 và 4,1 là tier B: detection và khoảng cách của họ qua luật cảnh báo của nhóm. Chưa kiểm chứng FCW gốc của openpilot vì openpilot đang engaged trong các bản ghi.
+Bằng chứng: §4.5.2, §4.5.6.
+Đừng nói: "OURS tệ hơn openpilot" hoặc "tốt hơn openpilot".
+
+**C2. Phép so sánh có thiên vị cho OURS không?**
+Trả lời: Có, và nhóm nêu rõ: detector và lane student của OURS được fine-tune trên frame của drive này (theo fold); margin S12 được chọn bằng LOSO trên chính 11 segment; nhãn của OURS không blind. Ngược lại các hệ khác có lợi thế sân nhà (Lyne trên đường Ấn Độ, OP/FP phát triển trên dữ liệu comma).
+Bằng chứng: §4.5.1, §3.3.
+Chưa kiểm với file gốc: mức trùng frame train/test của detector với 11 segment test.
+
+**C3. Tại sao baseline đơn giản (naive) lại có ít onset sai hơn?**
+Trả lời: Cùng điện thoại, cùng 6 segment: NAIVE có 14,7 onset gán sai mỗi giờ so với 30,0 của PHONE_OURS (hiệu 15,3, CI 4,06 đến 29,46). Nhưng NAIVE có nhiều onset phiền toái hơn (17,8 so với 1,4 mỗi giờ) và precision nghiêm ngặt thấp hơn (0,48 so với 0,56). Vì NAIVE bỏ ekf_h, on40 và S12 cùng lúc nên không tách được thành phần nào làm tăng.
+Bằng chứng: §4.5.3, Table 4.5.2 (khối phone).
+Đừng nói: "ekf_h làm hỏng hệ" hoặc "naive tốt hơn".
+
+**C4. Ablation chứng minh điều gì?**
+Trả lời: Chỉ đổi luật chọn lead (một yếu tố) làm false warning trên đường phone giảm từ 26,9 xuống 17,5 mỗi giờ nhưng valid-threat onset cũng giảm từ 97 xuống 53; trên đường PC hiệu ứng không đo được. Detector, tracker và range thay đổi cùng nhau nên không tách riêng.
+Bằng chứng: §4.5.4.
+Đừng nói: "lỗi nằm ở luật chọn lead" như nguyên nhân duy nhất.
+
+## D. Mục tiêu không đạt
+
+**D1. Mục tiêu ≤ 1 false warning mỗi giờ không đạt, vậy đóng góp là gì?**
+Trả lời: Mục tiêu không đạt (24,2 mỗi giờ với S12; 1,637 mỗi phút trên KITTI so với 1,0). Đóng góp là chẩn đoán nguồn gốc, một bản ghi các ứng viên fail kèm lý do, và một so sánh cùng giao thức. Nhóm không claim giải được bài toán.
+Bằng chứng: Table 6.1, §4.3.3.
+
+**D2. Vì sao gần như mọi ứng viên fail?**
+Trả lời: Các luật hình học hoặc động học nhiễu đúng lúc onset (ví dụ threat thật ở 28,6 m, TTC 1,2 s), nên loại xe ngược chiều cũng loại threat thật. Gate là zero-loss trên 36 threat dev, có độ phân giải khoảng 3 %, nên fail không chứng minh rằng không có tín hiệu ảnh nào hữu ích.
+Bằng chứng: §4.3.3, Appendix C (Table C.4.13).
+
+**D3. Vì sao imminent tier fail?**
+Trả lời: Bốn gate: hai đạt (bắt 1 trên 1; audible false 9,75 mỗi giờ dưới giới hạn 13,1), hai không đạt (median TTC lúc audible 0,90 s so với ≥ 1,0 s; kappa 0,0 do mẫu retest chỉ có một threat imminent). Threat imminent quá hiếm (5 trên 128) nên không có claim nào về cảnh báo imminent trên đường thật.
+Bằng chứng: §4.4.3.
+
+**D4. Tại sao thử nghiệm trên máy nóng fail?**
+Trả lời: Ở trạng thái nhiệt MODERATE, pipeline bị giới hạn tính toán khoảng 8 Hz: 9,80 và 5,17 Hz trong hai lần chạy, và cảnh báo thật ở giây 560 bị mất. Nâng bước MODERATE lên 10 FPS cũng fail gate (8,90 và 5,75 Hz).
+Bằng chứng: §5.2, Table 5.4.
+
+## E. Tổng quát hóa và an toàn
+
+**E1. Kết quả có áp dụng cho thành phố khác không?**
+Trả lời: Không có bằng chứng. Dữ liệu là một tài xế, một điện thoại, một thành phố, ban ngày, 4,31 giờ. S12 cần bản đồ OSM, ngoài khu vực TP.HCM hoặc không có GPS thì không bao giờ chặn.
+Bằng chứng: §3.5, §6.3.
+
+**E2. Hệ này có an toàn không?**
+Trả lời: Nhóm không claim an toàn. Đây là prototype nghiên cứu, không điều khiển xe. Mô phỏng CARLA (22 trên 22 va chạm đuôi được tránh, cận dưới Wilson 0,846) dùng luật 3,5 s của pipeline PC, không phải luật 2,7 s và 1,5 s của app, và chỉ là mô phỏng.
+Bằng chứng: §3.5, §4.4.4.
+
+**E3. Cảnh báo audible chưa đạt gate thì vì sao app vẫn có?**
+Trả lời: App hiển thị cả hai mức như cách trình bày của mức đã tính, không đổi ngưỡng hay mô hình, và chân trang ghi rõ gate chưa đạt.
+Bằng chứng: §4.4.3, §5.5.
+
+## F. Tái lập và đạo đức
+
+**F1. Ai cũng tái lập được kết quả không?**
+Trả lời: Một phần. Nhãn, bảng onset, file điểm, mã đánh giá và hash weight được công bố; lệnh `python scripts/ext75/ch4c_tables.py` tái tạo bảng ch4c từ file điểm, không cần video. Video thô, frame gốc và log GPS/IMU không công bố. Lần chạy trên điện thoại ghi hash mô hình nhưng không ghi commit của app.
+Bằng chứng: Appendix E (Table E.1, E.2), §6.3.
+
+**F2. Vấn đề quyền riêng tư và đạo đức?**
+Trả lời: Người lái là tác giả và đã đồng ý; không thu dữ liệu hành khách. Người đi đường không thể đồng ý nên mặt và biển số được làm mờ bằng EgoBlur trước khi frame rời máy gán nhãn; audit 50 frame, recall của việc làm mờ chưa đo. Video thô nằm trong Drive riêng của nhóm đến khi chấm xong; không xin ethics review.
+Bằng chứng: §3.6.
+Lưu ý: ảnh gửi cho agent ngôn ngữ (GT4) đã làm mờ; dịch vụ cụ thể và điều khoản dữ liệu không được ghi lại trong nguồn.
+
+**F3. Nhãn do agent ngôn ngữ (GT4) có đáng tin không?**
+Trả lời: Không phải nhãn người; không có kiểm tra người blind, nên mọi kết quả phụ thuộc GT4 là tạm thời và được ghi rõ tên truth.
+Bằng chứng: §4.1.
+
+## G. Đóng góp
+
+**G1. Đóng góp khoa học mới là gì?**
+Trả lời: (1) một pipeline FCW một camera đo được trên điện thoại; (2) chẩn đoán nguồn false warning và bản ghi 76 amendment cho thấy cái gì không hiệu quả; (3) một so sánh cùng giao thức với sáu dự án mã nguồn mở cùng ablation một yếu tố. Đóng góp không phải một thuật toán mới vượt trội.
+Bằng chứng: §1.5, Table 0.1.
+
+**G2. Vì sao không tự huấn luyện một mô hình chọn lead?**
+Trả lời: Các lần fine-tune mô hình làn trên cặp ego do owner gán chỉ cải thiện 1,56 điểm so với 10 điểm yêu cầu và không vượt gate; đây là hướng tương lai (mô hình có nhãn opposite-carriageway rõ ràng).
+Bằng chứng: Table C.4.13, §6.4.
+
+## H. Mẹo trả lời
+
+- Trả lời theo thứ tự: nói thẳng giới hạn, rồi bằng chứng, rồi mục báo cáo.
+- Không dùng "recall", "bắt được threat", "chứng minh", "an toàn".
+- Nếu bị hỏi con số không có trong báo cáo, nói rõ chưa có: ví dụ bảng per-segment của S12, mức trùng frame train/test của detector, nhãn blind cho OURS.
