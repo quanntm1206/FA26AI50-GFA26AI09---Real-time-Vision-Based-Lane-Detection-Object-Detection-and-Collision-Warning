@@ -133,9 +133,29 @@ Standing rules for the speaker:
 **Notes (VN):** Đây là slide cần nói chậm. S12 loại được 6 onset sai mà không mất threat nào, nhưng số tuyệt đối nhỏ, được chọn trong 14 ứng viên trên cùng các segment, và chỉ cần một nhãn threat đổi là điểm số đảo dấu. Thử nghiệm A-B-B-A trên điện thoại không xác nhận, và việc đặt S12 làm mặc định là quyết định của owner. Vì vậy nhóm coi đây là giả thuyết cho một drive mới.
 **If asked:** §4.3.4. Cổng bản đồ chỉ tác động trên đường có dải phân cách nên loại ít onset; phần lớn onset sai nằm trên đường đô thị không có dải phân cách.
 
+## Slide 13. RQ2: the warning rule loses more time than perception (F)
+**On slide:**
+- NHTSA-style scenarios: the audible level passes 0 of 7 trials in each scenario (expected from the 1.5 s threshold)
+- Median loss of warning time: rule 1.4 s, perception 0.6 s (1.0 s for two-wheelers against 0.0 s for cars)
+- The 40 m gate that removes false warnings caps the warning time at highway speed
+- Components are medians and do not sum
+**Visual:** `charts/fig_ncap.png` (Figure 4.4.1).
+**Notes (VN):** Câu hỏi RQ2: cảnh báo của FCW một camera mất thời gian ở đâu. Trong các kịch bản kiểu NHTSA, mức audible không đạt trong cả bảy lần chạy của mỗi kịch bản; điều này được dự báo từ ngưỡng 1,5 giây. Thời gian mất do luật cảnh báo (1,4 giây) lớn hơn do perception (0,6 giây); với xe hai bánh perception mất 1,0 giây so với 0,0 giây của ô tô. Cổng on40 giúp giảm cảnh báo sai nhưng cũng giới hạn thời gian cảnh báo ở tốc độ cao. Các thành phần là trung vị nên không cộng lại được.
+**If asked:** §4.4.1, Figure 4.4.1. Đây là phát hiện trong mô phỏng, không phải kiểm chứng trên đường thật.
+
+## Slide 14. RQ2: closed loop in CARLA, and what it does not show (F)
+**On slide:**
+- 22 of 22 rear-end collisions avoided (Wilson lower bound 0.846) with a 3.5 s rule of the PC pipeline, not the 2.7 s and 1.5 s rule of the app
+- False-warning gate passed only with rule R30, chosen post hoc (1.41 per 10 minutes under the frozen rule; 0.938 after a 30 m range gate chosen on the same episodes)
+- The first scored run failed on a capture defect and the episodes were captured again
+- Simulation bounds what the pipeline can do; it does not validate a collision-avoidance product
+**Visual:** `charts/fig_carla.png` (Figure 4.4.2).
+**Notes (VN):** Vòng kín CARLA cho thấy với luật 3,5 giây của pipeline PC, 22 trên 22 va chạm đuôi được tránh. Nhóm nói rõ ba hạn chế: đây không phải luật của app; cổng false warning chỉ đạt nhờ luật R30 chọn hậu nghiệm trên chính các episode; và lần chấm đầu thất bại do lỗi thu, nên episode được thu lại. Mô phỏng chỉ cho biết giới hạn trên của pipeline, không phải sản phẩm tránh va chạm đã được kiểm chứng.
+**If asked:** §4.4.4, Table 4.4.2, Appendix D.
+
 # Comparison and deployment
 
-## Slide 13. RQ3: how the comparison was set up (F)
+## Slide 15. RQ3: how the comparison was set up (F)
 **On slide:**
 - Six open-source projects (eight system rows over two tiers), our PC replay OURS_PC and OURS, on the same frames, calibration and scorer
 - Tier A: each project with its own models and warning rule; tier B: its detections and range through our warning rule
@@ -145,7 +165,7 @@ Standing rules for the speaker:
 **Notes (VN):** Công bằng của phép so sánh có giới hạn và nhóm nêu rõ: OURS được thích nghi với drive này còn các hệ khác thì không; phần lớn nhãn của OURS được gán trong các phiên không blind. Ngược lại, các hệ khác có lợi thế sân nhà ở dữ liệu của chính họ, ví dụ Lyne trên đường Ấn Độ.
 **If asked:** §4.5.1, §4.5.6.
 
-## Slide 14. RQ3 result: most valid-threat onsets, but also many false warnings (F)
+## Slide 16. RQ3 result: most valid-threat onsets, but also many false warnings (F)
 **On slide:**
 - OURS: 26.9 false level-1 per hour (95 % Poisson CI 21.3 to 33.5), 97 valid-threat onsets
 - OP 1.1 per hour (16 valid-threat onsets), FP 4.1 (25): few warnings of both kinds
@@ -156,20 +176,20 @@ Standing rules for the speaker:
 **Notes (VN):** Đây là một đánh đổi chứ không phải bảng xếp hạng, và chỉ đúng với một số cặp: OP và FP cảnh báo ít nên ít sai và ít valid-threat onset; OURS nhiều hơn cả hai. Với LYNE, SDI, VCA_A và PHONE_NAIVE, khác biệt về valid-threat onset không đo được, nên không thể nói OURS được lợi thế gì đổi lại. 97 là số onset chứ không phải recall.
 **If asked:** §4.5.3. Không dùng "OURS tốt hơn" hay "tệ hơn"; luôn nói "đánh đổi".
 
-## Slide 15. Clips: tier A, six systems side by side (V)
+## Slide 17. Clips: tier A, six systems side by side (V)
 **On slide:** (no text beyond the caption)
 - Caption: tier A, native models and warning rules. Box colour: white level 0, orange level 1, red level 2. Windows chosen by number of warnings, not by correctness; warnings are not labelled in the clip; verdicts come from Tables 4.5.2 and 4.5.3.
 **Visual:** clip `pc_native_20261004_082052_0401_blur_busy.mp4` (6 systems, 16 s) then `pc_native_20261004_082052_0090_blur_quiet.mp4` (no system warning).
 **Notes (VN):** Sáu panel là sáu hệ chạy cùng đoạn video. Cửa sổ "bận" là cửa sổ có nhiều hệ cảnh báo nhất theo quy tắc cố định; cửa sổ "yên tĩnh" là cửa sổ không hệ nào cảnh báo, chỉ để so sánh hình ảnh. Clip không gán nhãn đúng/sai nên không dùng để kết luận hệ nào tốt hơn. Clip vẽ lại từ log của từng hệ, không chạy lại detector.
 **If asked:** README của `a75_sbs`: "không dùng clip để kết luận hệ nào tốt hơn"; kết luận lấy từ bảng metric đã gán nhãn (§4.5.3).
 
-## Slide 16. Clips: tier B, same warning rule, different perception (V)
+## Slide 18. Clips: tier B, same warning rule, different perception (V)
 **On slide:** Caption: tier B, OURS_PC, LYNE_B, VCA_B, SDI_B all through our warning rule. Windows chosen by number of warnings, not by correctness; warnings are not labelled in the clip.
 **Visual:** `pc_tierB_same_rule_20261004_082052_0000_blur_busy.mp4` then `pc_tierB_same_rule_20261004_082052_0095_blur_quiet.mp4`.
 **Notes (VN):** Cùng luật cảnh báo nhưng perception khác. Nếu các panel cảnh báo khác nhau thì khác biệt đến từ detection và khoảng cách, không đến từ luật cảnh báo. Đây chính là mục đích của tier B.
 **If asked:** §4.5.1.
 
-## Slide 17. RQ3: a naive baseline has fewer invalid onsets, but not fewer problems (F)
+## Slide 19. RQ3: a naive baseline has fewer invalid onsets, but not fewer problems (F)
 **On slide:**
 - Same phone, same six segments: PHONE_OURS 30.0 (pessimistic; estimate 28.9) against PHONE_NAIVE 14.7 invalid-labelled onsets per hour (paired difference 15.3, 95 % CI 4.06 to 29.46)
 - Valid-threat onsets 69 against 63
@@ -179,13 +199,13 @@ Standing rules for the speaker:
 **Notes (VN):** Đây là kết quả bất tiện cho hệ của nhóm và được nêu thẳng. Baseline đơn giản dùng tỉ lệ kích thước box có ít onset bị gán sai hơn, nhưng lại có nhiều onset phiền toái (nuisance) hơn và precision nghiêm ngặt thấp hơn. Vì bỏ cả ba thành phần cùng lúc nên không kết luận thành phần nào có hại.
 **If asked:** §4.5.3. Chạy có quạt, 13.50 và 13.51 FPS: hai nhánh cùng tốc độ.
 
-## Slide 18. Clips: OURS, NAIVE and LYNE on the phone (V)
+## Slide 20. Clips: OURS, NAIVE and LYNE on the phone (V)
 **On slide:** Caption: A73 phone runs of the three systems. Windows chosen by number of warnings, not by correctness; warnings are not labelled in the clip; verdicts come from Table 4.5.2.
 **Visual:** `phone_vs_phone_20261004_082052_0055_blur_busy.mp4` then `phone_vs_phone_20261004_082052_0100_blur_quiet.mp4`.
 **Notes (VN):** Ba panel là OURS, NAIVE và LYNE chạy trên chính điện thoại. Clip chỉ để hình dung ba hệ cảnh báo khác nhau thế nào về thời điểm và mức; clip không gán nhãn đúng/sai, không thay thế bảng số.
 **If asked:** §4.5.3, README clip.
 
-## Slide 19. Ablation: changing the lead-selection rule (F)
+## Slide 21. Ablation: changing the lead-selection rule (F)
 **On slide:**
 - OURS 26.9 to V1 (corridor lead on the phone logs) 17.5 false level-1 per hour; difference 9.4 [3.0, 17.4]
 - The same change lowers valid-threat onsets from 97 to 53 (difference 44, CI 15 to 80)
@@ -195,7 +215,7 @@ Standing rules for the speaker:
 **Notes (VN):** Đổi duy nhất luật chọn lead làm giảm false warning 9.4 mỗi giờ trên đường chạy điện thoại, nhưng cũng giảm valid-threat onset từ 97 xuống 53. Hiệu ứng không cộng dồn trên đường chạy PC. Nghĩa là luật chọn lead là đòn bẩy đo được nhưng có giá, và chưa thể nói gì về riêng detector.
 **If asked:** §4.5.4.
 
-## Slide 20. RQ4: runs in real time when cool, not when hot (F)
+## Slide 22. RQ4: runs in real time when cool, not when hot (F)
 **On slide:**
 - Optimisation ladder: from CLRNet on the CPU (5.24 Hz) to the shipped stack
 - Cool phone: 12.64 and 12.20 Hz in two runs (replays of one 20-minute clip, no live-camera run); with a fan both arms about 13.5 Hz
@@ -206,7 +226,7 @@ Standing rules for the speaker:
 **Notes (VN):** Pipeline đạt mục tiêu 10 Hz khi máy mát, không đạt khi máy nóng. Bằng chứng ở mức trung bình: ít lần chạy, một điện thoại, thử nghiệm quạt không phải thử nghiệm nhiệt có kiểm soát.
 **If asked:** §5.2, Table 5.3 and 5.4.
 
-## Slide 21. The app on the phone (V)
+## Slide 23. The app on the phone (V)
 **On slide:** Caption: replay of 120 s of segment 20261004_082052 on the Android prototype (demo, not measured data). Level 1 = TTC ≤ 2.7 s; level 2 = TTC ≤ 1.5 s. Faces and plates blurred.
 **Visual:** `media/fig_app_storyboard.jpg` (Figure 5.4); optional: `demo_v2` screen recording only after blur.
 **Notes (VN):** Đây là bản demo đã chọn lọc, không phải số đo. Mức khẩn (level 2) chưa đạt gate của amendment 64, và ứng dụng ghi rõ điều đó ở chân trang: đây là prototype nghiên cứu, không phải hệ an toàn.
@@ -216,7 +236,7 @@ Standing rules for the speaker:
 
 How to present this block: say the limit first, then the evidence, then which claim it restricts. Every row has the same five fields: **What**, **How we know**, **Why it exists**, **What it does to the claims**, **What we did and what is next**.
 
-## Slide 22. Limitations register: twelve limits we recognise (table)
+## Slide 24. Limitations register: twelve limits we recognise (table)
 **On slide:**
 
 | # | Limitation | How we know | Consequence for the claims |
@@ -237,7 +257,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 **Notes (VN):** Đây là bảng tổng hợp để hội đồng thấy nhóm tự nhận ra được những giới hạn nào trước khi bị hỏi. Mỗi hàng có bằng chứng và nói rõ nó giới hạn kết luận nào. Các slide tiếp theo đi vào từng nhóm. Điều quan trọng không phải là nhóm không có hạn chế, mà là nhóm biết hạn chế nằm ở đâu, vì sao có, và đã làm gì.
 **If asked:** §6.3, §3.4, §3.5, §4.1.
 
-## Slide 23. Limits 1 and 2: the data and the labels (F)
+## Slide 25. Limits 1 and 2: the data and the labels (F)
 **On slide:**
 - What: A73 drive, 4.31 h (1.33 h development, 2.98 h test), one driver who is an author, one phone, one city, daytime; no hold-out drive
 - Labels: owner is the final labeller; a second person labelled half; the owner reviewed it
@@ -250,7 +270,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 **Notes (VN):** Hạn chế thứ nhất là phạm vi dữ liệu: một tài xế, một thành phố, ban ngày, không có drive thứ hai. Hạn chế thứ hai là nhãn. Con số 0,990 không phải độ đồng thuận độc lập vì owner đã nhìn nhãn của người thứ hai; con số 0,070 mới cho thấy cờ threat phụ thuộc người gán. Hệ quả: mọi số valid-threat là theo định nghĩa của owner, và hàng OURS có lợi vì phần lớn nhãn của nó được gán không blind. Điều này giới hạn kết luận về tổng quát hóa và về so sánh, không giới hạn chẩn đoán nguồn gốc false warning ở mức mô tả.
 **If asked:** §4.1, §3.4, §4.5.1, §4.5.6. Chưa có bản gán nhãn lại blind.
 
-## Slide 24. Limits 3 and 4: selection, multiplicity and the power of our gates (F)
+## Slide 26. Limits 3 and 4: selection, multiplicity and the power of our gates (F)
 **On slide:**
 - S12 is the best of 14 rows of Table C.4.13 scored on the same reused test segments; no correction for multiple comparisons
 - LOSO covers only the choice of the margin m (m = 2 chosen in 11 of 11 folds); the other S12 parameters were not varied
@@ -261,7 +281,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 **Notes (VN):** Hạn chế này là về năng lực đánh giá của chính giao thức. S12 được chọn trong 14 hàng trên cùng các segment, LOSO chỉ kiểm việc chọn tham số m, p = 0,03 chỉ đúng nếu onset độc lập, và chỉ một threat bị gán lại là điểm đảo dấu. Ở chiều ngược lại, các gate zero-loss và các thử nghiệm ABBA có độ phân giải thấp: một sự kiện biên, hai lần chạy A khác nhau 4 và 11 false onset. Vì vậy một ứng viên fail không có nghĩa tín hiệu đó vô dụng, và một ứng viên pass không có nghĩa nó hiệu quả.
 **If asked:** §4.3.4, §4.3.5, §4.4.3, §5.2, §3.4. Báo cáo nói thẳng: một tập dev 36 valid threat không thể chứng nhận một gate zero-loss (§4.3.3).
 
-## Slide 25. Limits 5 and 6: an uneven comparison and confounded causes (2C)
+## Slide 27. Limits 5 and 6: an uneven comparison and confounded causes (2C)
 **On slide:**
 - Advantages of OURS: detector and lane student fine-tuned on frames of this drive; S12 margin selected on the same 11 segments; labels mostly not blind
 - Other systems: re-implemented ports; home advantages (Lyne on Indian roads, openpilot and flowpilot developed on comma-fleet data, VCA on COCO); tier B runs their detections through our rule; openpilot was engaged, and whether its own warning is suppressed in that state was not verified
@@ -273,7 +293,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 **Notes (VN):** Phép so sánh không bằng phẳng và nhóm nêu cả hai phía: OURS được thích nghi với drive này, các hệ khác là bản port và có lợi thế sân nhà. Ba con số 26,2, 24,2 và 26,9 là ba cách đếm, không so chéo. Về nguyên nhân, ablation chỉ đổi luật chọn lead nên không tách được detector, tracker và range; baseline naive bỏ ba thành phần cùng lúc; khoảng cách PC-phone chỉ đo trên KITTI. Hai frame báo sai ở hình chỉ để minh họa, báo cáo không giải thích riêng cho chúng.
 **If asked:** §4.5.1, §4.5.3, §4.5.4, §4.5.6, §5.3.
 
-## Slide 26. Limits 7, 8 and 9: deployment, unmet targets and privacy (F)
+## Slide 28. Limits 7, 8 and 9: deployment, unmet targets and privacy (F)
 **On slide:**
 - One phone; the runs record model hashes but not an app commit; every frame-rate number is a replay of one 20-minute clip, with no live-camera run; the A74 runs used a fan (13.50 and 13.51 Hz)
 - Hot phone: 9.80 and 5.17 Hz in thermal state MODERATE; the stack is compute bound at about 8 Hz there
@@ -284,7 +304,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 **Notes (VN):** Các mục tiêu đã đăng ký mà không đạt được nêu cùng lý do mà nhóm có thể nói chắc: trên KITTI không bước nào giải thích hết khoảng cách PC-phone; trên A73 nguyên nhân chính là xe làn khác nằm trong đa giác làn. Triển khai chỉ có một điện thoại, và có quạt trong thử nghiệm A74. Về quyền riêng tư, recall của việc làm mờ chưa đo.
 **If asked:** §4.2, §4.3.2, §4.4.3, §5.2, §3.6.
 
-## Slide 27. What our evaluation can and cannot tell (2C)
+## Slide 29. What our evaluation can and cannot tell (2C)
 **On slide:**
 - Can: most candidates have rule and gate committed to a version-controlled file before their first number; post-hoc steps and amendments with no recorded verdict are listed in Appendix A
 - Can: paired bootstrap with segments as the unit; LOSO guards one tuned parameter (m) against in-sample tuning, not the selection of candidates on seen test segments; both counting conventions for unlabelled onsets (pessimistic, optimistic)
@@ -296,7 +316,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 **Notes (VN):** Slide này trả lời câu hỏi "đánh giá của nhóm tin được đến đâu". Giao thức làm được những việc kỷ luật: gate đăng ký trước, bootstrap theo segment, LOSO, giữ kết quả âm, nêu cả hai cách đếm. Nhưng nó không xác nhận được ngoài mẫu, không tách được thành phần, không đo được độ tin cậy của cờ threat, và việc đăng ký không có dấu thời gian độc lập.
 **If asked:** §3.4, §4.3.1, Appendix A.
 
-## Slide 28. Claims we make and claims we do not make (2C)
+## Slide 30. Claims we make and claims we do not make (2C)
 **On slide:**
 - We claim: on three development segments (1.0 h; 62 invalid onsets, 53 from one segment) most false warnings come from vehicles of other lanes inside the ego-lane polygon, consistent with the lead-rule ablation on the test segments
 - We claim: the registered targets are not met; 43 candidate rows, and only S12 passed a zero-loss gate on the test segments, as a hypothesis for a new drive
@@ -310,7 +330,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 
 # Validity, ethics and conclusions
 
-## Slide 29. Data protection and ethics (B)
+## Slide 31. Data protection and ethics (B)
 **On slide:**
 - The driver is an author who agreed to the recording; no passenger data
 - Second dashcam: the group's own device
@@ -320,7 +340,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 **Notes (VN):** Người lái là thành viên nhóm. Người đi đường khác không thể xin đồng ý nên mặt và biển số được làm mờ. Nhóm không công bố video thô.
 **If asked:** §3.6, Appendix E (Table E.1).
 
-## Slide 30. Answers to the four questions (2C)
+## Slide 32. Answers to the four questions (2C)
 **On slide:**
 - RQ1: oncoming or adjacent vehicles in the ego-lane polygon cause most false warnings; only S12 passed a zero-loss gate on the test segments (a hypothesis); targets not met
 - RQ2: the 1.5 s audible rule loses 1.4 s and perception 0.6 s; closed-loop 22 of 22 only for a 3.5 s PC rule
@@ -330,7 +350,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 **Notes (VN):** Bốn câu trả lời kèm mức bằng chứng. RQ1 yếu đến trung bình, RQ2 trung bình, RQ3 trung bình đến yếu, RQ4 trung bình. Mọi kết luận bị giới hạn bởi một tài xế, một thành phố và khoảng 4,3 giờ dữ liệu.
 **If asked:** Table 6.1, §6.1.
 
-## Slide 31. Future work and what we do not claim (B)
+## Slide 33. Future work and what we do not claim (B)
 **On slide:**
 - A new drive day (another driver and phone) scored once under the rules registered here
 - A lane or lead model trained with explicit opposite-carriageway labels
@@ -340,7 +360,7 @@ How to present this block: say the limit first, then the evidence, then which cl
 **Notes (VN):** Bước tiếp theo quan trọng nhất là một drive mới để kiểm tra S12 ngoài mẫu. Nhóm không claim an toàn và không claim cảnh báo va chạm sắp xảy ra trên đường thật.
 **If asked:** §6.4, §1.6.
 
-## Slide 32. Thank you, questions (T)
+## Slide 34. Thank you, questions (T)
 **On slide:** Thank you. Questions. Backup slides follow.
 
 ---
