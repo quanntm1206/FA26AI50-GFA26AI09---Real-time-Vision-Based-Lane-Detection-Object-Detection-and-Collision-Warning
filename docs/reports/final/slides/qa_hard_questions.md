@@ -73,19 +73,19 @@ Bằng chứng: §4.5.4.
 ## D. Mục tiêu chưa đạt: hạn chế và lý do
 
 **D1. Mục tiêu ≤ 1 false warning mỗi giờ không đạt, vậy đóng góp là gì?**
-Trả lời: Hạn chế: 24,2 mỗi giờ với S12 và 1,637 mỗi phút trên KITTI so với 1,0. Lý do nhóm nói chắc được: trên A73, phần lớn onset sai là xe làn khác nằm trong đa giác làn (§4.3.2); trên KITTI, không bước nào của khoảng cách PC-phone giải thích hết (§5.3). Đóng góp là chẩn đoán đó, bản ghi các ứng viên không hiệu quả và so sánh cùng giao thức, không phải việc giải xong bài toán.
+Trả lời: Hạn chế: 24,2 mỗi giờ với S12 so với mục tiêu 1 (khoảng 24 lần), và 1,637 mỗi phút trên KITTI so với 1,0. Lý do nhóm nói chắc được: trên A73, phần lớn onset sai là xe làn khác nằm trong đa giác làn (§4.3.2); ứng viên tốt nhất mà mất threat vẫn còn 11,8 mỗi giờ. Trên KITTI, §5.3 quy cho đường chạy detector trên điện thoại và tracker, không phải bộ lọc TTC: các bước +0,35, +0,12, +0,35 và +0,23 mỗi phút; sửa cả hai chỉ đưa về khoảng 1,05 mỗi phút, vẫn sát mục tiêu 1,0. Đóng góp là chẩn đoán đó, bản ghi các ứng viên không hiệu quả và so sánh cùng giao thức, không phải việc giải xong bài toán.
 Bằng chứng: Table 6.1, §4.3.2, §5.3.
 
 **D2. Vì sao gần như mọi ứng viên không đạt gate?**
-Trả lời: Với các luật động học như S9, range bị nhiễu đúng lúc onset (threat thật ở 28,6 m, TTC 1,2 s) nên loại xe ngược chiều cũng loại threat thật; cổng viewpoint fail vì threat thật cũng là xe nhìn từ phía trước ở bên trái; gate fine-tune làn nhạy kém (một frame bằng 1,56 điểm). Gate zero-loss với ít threat chỉ có độ phân giải thấp, nên fail không chứng minh rằng không tín hiệu ảnh nào hữu ích (nhận định của nhóm, không có trong một bảng của báo cáo).
+Trả lời: Với S9, ở tốc độ thấp một threat trong đường đi với độ dốc range 1 giây bị nhiễu có thể vượt tốc độ xe cộng 9 m/s (§4.3.3). Với các luật đơn đặc trưng trên tập dev, range và TTC nhiễu đúng lúc onset (threat thật ở 28,6 m, TTC 1,2 s). Cổng viewpoint fail vì threat thật cũng là xe nhìn từ phía trước ở bên trái; gate fine-tune làn nhạy kém (một frame bằng 1,56 điểm). Báo cáo nói thẳng: một tập dev 36 valid threat không thể chứng nhận một gate zero-loss, nên fail không chứng minh rằng không tín hiệu ảnh nào hữu ích.
 Bằng chứng: §4.3.3, Table C.4.13.
 
 **D3. Vì sao tầng imminent không đạt?**
-Trả lời: Hạn chế: bốn gate, hai đạt (bắt 1 trên 1; audible false 9,75 mỗi giờ dưới 13,1), hai không đạt (median TTC lúc audible 0,90 s so với ≥ 1,0 s; kappa 0,0 vì mẫu retest chỉ có một threat imminent). Lý do: threat imminent quá hiếm (5 trên 128) nên cả việc chọn luật lẫn kiểm kappa đều không đủ sức; không có claim nào về cảnh báo imminent trên đường thật.
+Trả lời: Hạn chế: bốn gate, hai đạt nhưng ít thông tin (bắt 1 trên 1 với n = 1; audible false 9,75 mỗi giờ dưới 13,1), hai không đạt (median TTC lúc audible 0,90 s so với ≥ 1,0 s; kappa 0,0 vì mẫu retest chỉ có một threat imminent). Lý do: threat imminent quá hiếm (5 trên 128) nên cả việc chọn luật lẫn kiểm kappa đều không đủ sức; không có claim nào về cảnh báo imminent trên đường thật.
 Bằng chứng: §4.4.3.
 
 **D4. Vì sao thử nghiệm trên máy nóng không đạt?**
-Trả lời: Hạn chế: ở trạng thái nhiệt MODERATE, pipeline bị giới hạn tính toán khoảng 8 Hz: 9,80 và 5,17 Hz trong hai lần chạy; cảnh báo thật ở giây 560 mất ở cả hai lần, nhưng đó là sự kiện biên (TTC nhỏ nhất 2,77 s so với 2,7 s) nên phụ thuộc frame rate. Nâng bước MODERATE lên 10 FPS cũng không đạt gate (8,90 và 5,75 Hz). Thử nghiệm A74 dùng quạt nên 13,50 và 13,51 Hz chỉ nói về máy mát.
+Trả lời: Hạn chế: ở trạng thái nhiệt MODERATE, pipeline bị giới hạn tính toán khoảng 8 Hz: 9,80 và 5,17 Hz trong hai lần chạy; cảnh báo thật ở giây 560 mất ở cả hai lần, nhưng đó là sự kiện biên (TTC nhỏ nhất 2,77 s so với 2,7 s) nên phụ thuộc frame rate. Nâng bước MODERATE lên 10 FPS cũng không đạt gate (8,90 và 5,75 Hz). Thử nghiệm A74 dùng quạt nên 13,50 và 13,51 Hz chỉ nói về máy mát. Chính sách nhiệt mặc định giữ trạng thái MODERATE ở 5 FPS (app_v10 nâng lên 10 FPS). Kết quả máy nóng là hai lần replay của một clip, và clip đó nằm trong fold huấn luyện của D-d nên chỉ cho thấy tốc độ và độ ổn định, không phải độ chính xác (§5.5). Khối bốn lần chạy liên tiếp trên mặc định cuối không được chạy vì các lần máy nóng đã không đạt.
 Bằng chứng: §5.2, Table 5.4.
 
 ## E. Tổng quát hóa và an toàn
@@ -176,7 +176,7 @@ Trả lời: Phạm vi bằng chứng: một tài xế, một điện thoại, m
 Bằng chứng: §4.1, §6.3.
 
 **J2. Giao thức đánh giá của nhóm phát hiện được gì và không phát hiện được gì?**
-Trả lời: Phát hiện được: ứng viên có đạt gate đã đăng ký hay không, theo từng segment (bootstrap theo segment), có bị chọn lọc trên segment test không (LOSO), và cả hai cách đếm onset chưa gán nhãn. Không phát hiện được: hiệu ứng ngoài mẫu, đóng góp riêng của detector, tracker, range, độ tin cậy của cờ threat (kappa 0,070), hiệu ứng nhỏ hơn biến thiên giữa các lần chạy (hai lần chạy A cho 4 và 11 false onset), và cảnh báo imminent trên đường thật (5 trên 128).
+Trả lời: Phát hiện được: ứng viên có đạt gate đã đăng ký hay không, theo từng segment (bootstrap theo segment), việc tự chỉnh một tham số trên chính segment test (LOSO bảo vệ tham số m, không bảo vệ việc chọn ứng viên trên các segment đã thấy), và cả hai cách đếm onset chưa gán nhãn. Không phát hiện được: hiệu ứng ngoài mẫu, đóng góp riêng của detector, tracker, range, độ tin cậy của cờ threat (kappa 0,070), hiệu ứng nhỏ hơn biến thiên giữa các lần chạy (hai lần chạy A cho 4 và 11 false onset), cảnh báo imminent trên đường thật (5 trên 128), threat mà không hệ nào cảnh báo (chỉ có nhãn cho các onset), và độ chính xác range/TTC trên đường Việt Nam (không có ground truth).
 Bằng chứng: §3.4, §4.3.4, §4.4.3, §5.2.
 
 **J3. Làm sao biết một ứng viên fail là thật hay do gate yếu?**
@@ -189,7 +189,7 @@ Bằng chứng: §6.4, §6.3.
 
 **J5. Hạn chế nào, nếu giải quyết được, sẽ đổi kết luận nhiều nhất?**
 Trả lời: Nhãn threat và drive độc lập. Nếu cờ threat được hai người gán nhất quán, các số valid-threat mới có nghĩa so sánh; nếu có drive mới, S12 hoặc bị bác bỏ hoặc được xác nhận. Hiện tại cả hai đều chưa có.
-Bằng chứng: §4.5.1, §6.3. Đây là nhận định của nhóm.
+Bằng chứng: §4.5.1, §6.3. Kết quả zero-loss của S12 dựa trên cờ threat có độ đồng thuận thấp (§4.3 Findings).
 
 **J6. Vì sao nhóm vẫn công bố cả kết quả âm?**
 Trả lời: Vì kết quả âm là bằng chứng cho điều không hiệu quả (43 hàng ứng viên, chỉ S12 qua gate zero-loss trên test), và giúp người sau tránh lặp lại. Ẩn chúng sẽ khiến S12 trông mạnh hơn thực tế.
@@ -200,8 +200,16 @@ Trả lời: Cờ threat do owner đặt (71 trên 484 cluster so với 3 của 
 Bằng chứng: §3.4, §4.5.1, §4.5.6.
 
 **J8. Đăng ký trước (pre-registration) của nhóm có đáng tin không?**
-Trả lời: Không phải đăng ký độc lập. Đó là file giao thức trong repo, kiểm chứng được qua lịch sử commit, với các quyết định hậu nghiệm được đánh dấu (ví dụ addendum 75h, rule R30, owner override cho S12). Nhóm gọi là "self-registered".
+Trả lời: Không phải đăng ký độc lập. Đó là file giao thức trong repo, kiểm chứng được qua lịch sử commit. Các amendment có ngày từ 2026-11-12 đến 11-26, sau drive ngày 2026-10-04, nên đăng ký không ngăn việc đã thấy dữ liệu; một số amendment không ghi verdict (Appendix A); các quyết định hậu nghiệm được đánh dấu (ví dụ addendum 75h, rule R30, owner override cho S12). Nhóm gọi là "self-registered".
 Bằng chứng: §3.4, §4.3.1, Appendix A.
+
+**J9. Có đo được tỉ lệ bỏ sót (miss) không?**
+Trả lời: Không. Nhãn chỉ có cho các onset do một hệ nào đó tạo ra (±5 giây quanh onset); không có cửa sổ không cảnh báo nào được gán nhãn. Vì vậy "0 trên 87 mất" chỉ là so với các cảnh báo đúng của chính S0, và không có claim nào về miss rate hay recall (nhận định của nhóm khi đọc §3.4).
+Bằng chứng: §3.4, Table 4.5.2.
+
+**J10. Về thời gian cảnh báo, mô phỏng và xe hai bánh, nhóm không claim gì?**
+Trả lời: Không claim về đủ thời gian cảnh báo hay tránh va chạm: NCAP-style 0 trên 7 ở mỗi kịch bản (chủ yếu do ngưỡng 1,5 s), cổng on40 giới hạn thời gian cảnh báo ở tốc độ cao, vòng kín CARLA chỉ đạt gate false warning nhờ R30 chọn hậu nghiệm với luật 3,5 s của pipeline PC, và bản đồ người đi bộ không hợp lệ (SET_TECH_FAIL). Với xe hai bánh: range lệch +73 % dưới 10 m, mất 1,0 s ở perception, đèn phanh chưa kiểm.
+Bằng chứng: §4.4.1, §4.4.4, Appendix C.
 
 ## H. Mẹo trả lời
 

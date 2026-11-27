@@ -121,7 +121,7 @@ Source: Table 4.5.4.
 The reading is descriptive, as registered.
 
 - Changing the lead rule has a measurable effect on the phone path. With only the lead rule changed, OURS goes from 191 to 129 onsets and from 26.9 to 17.5 false warnings per hour (OURS - V1 is 9.4, CI 3.0 to 17.4), more than the whole OURS - OURS_PC gap. V1 is then not measurably different from OURS_PC (V1 - OURS_PC: -1.7, CI -7.6 to 2.7). This agrees with the root cause of Section 4.3: oncoming or adjacent vehicles swallowed by the ego-lane polygon.
-- The price is recall: V1 has 53 valid-threat onsets against 97 for OURS (difference 44, CI 15 to 80). The lane-polygon lead that gives OURS its valid threats is also the source of most of its false level 1 warnings.
+- The price is valid-threat onsets: V1 has 53 valid-threat onsets against 97 for OURS (difference 44, CI 15 to 80). The lane-polygon lead that gives OURS its valid threats is also the source of most of its false level 1 warnings.
 - On the PC path the change is smaller. Putting geo_hold and the lane polygon on the PC runs moves false warnings from 19.1 to 22.2 per hour (not measurable, -3.0, CI -9.9 to 3.4) and valid threats from 40 to 58 (-18, CI -37 to -4).
 - Detector, tracker and range were varied together, so their separate effects are unknown. With geo_hold, OURS has more false warnings than V2 (4.7 per hour, CI 0.3 to 9.4, borderline); with the corridor, V1 and OURS_PC do not differ, and V1 has 13 more valid-threat onsets (CI 4 to 24).
 - The effects do not add up (9.4 per hour on one path, not measurable on the other), and the audible false rate does not differ measurably in any of the five pairs. V1 and V2 are diagnostic rows, not products; the app keeps geo_hold.

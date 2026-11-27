@@ -40,5 +40,5 @@ The comparison adds a trade-off, not a ranking. Systems whose warnings are rare 
 
 > **Findings.**
 > - The phone pipeline runs in real time when cool and fails the frame-rate gate when hot; changing the lead rule alone measurably changes false warnings, while the role of the detector could not be isolated.
-> - Only a map-conditioned gate reduced false warnings without losing real ones in leave-one-segment-out, and it is a hypothesis for a new drive; the comparison shows a recall-versus-false-warning trade-off, not a winner.
+> - Only a map-conditioned gate reduced false warnings without losing real ones in leave-one-segment-out, and it is a hypothesis for a new drive; the comparison shows a valid-threat-onset-versus-false-warning trade-off, not a winner.
 > - All claims are bounded by one driver, one city and about 4.3 hours; the next step is an out-of-sample drive.
