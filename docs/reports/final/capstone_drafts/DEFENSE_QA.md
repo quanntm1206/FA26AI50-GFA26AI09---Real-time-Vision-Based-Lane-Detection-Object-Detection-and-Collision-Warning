@@ -13,7 +13,7 @@ A1 was first set at 1 per hour by the group and was revised after the A73 result
 - Next: the next drive is scored once, with the rules hashed and given to the supervisor before the drive.
 
 **2. "26.9 false warnings per hour against a target of 1. What is the system for?"**
-- Say: the target is not met and the report says so. It is a research prototype with no safety claim. The measured cause is other-lane vehicles inside the ego-lane polygon, and changing the lead rule alone lowers the rate (26.9 to 17.5) at a cost of valid-threat onsets (97 to 53). The metric is onsets because a driver experiences a warning as an event, not as seconds.
+- Say: the target is not met and the report says so. It is a research prototype with no safety claim. The measured cause is other-lane vehicles inside the ego-lane polygon, and changing the lead rule alone lowers the rate (26.9 to 17.5) at a cost of valid-threat onsets (97 to 57 scorer-labelled onsets). The metric is onsets because a driver experiences a warning as an event, not as seconds.
 - Strength: the root cause and the one-factor ablation. Weakness: no driver-tolerance data, no user study; the IVBSS 0.07 per hour is a different system and is context only.
 
 **3. "A naive box-scale TTC baseline has about half the false warnings. Why ship the full chain?"**
@@ -68,6 +68,18 @@ A1 was first set at 1 per hour by the group and was revised after the A73 result
 
 **16. "Does a 12 Hz processed-frame rate mean 10 Hz TTC updates?"**
 - Say: no. The thesis counts processed frames per second; between real detections, boxes are predicted and range and TTC copied, and the 0.2 s detector gap is a scheduler target, not a guarantee under throttling.
+
+**17. "22 of 22 in CARLA: was that a clean one-shot test?"**
+- Say: no. The first scored rear-end capture exposed a controller defect; after the fix the same 22 episodes were captured and scored again with the warning rule unchanged. It is a rerun, not an independent test, and it uses the PC 3.5 s rule.
+
+**18. "Is TTC independent of the range estimator?"**
+- Say: only the raw box-scale estimate for a fixed track. A different range estimate can change which track is selected, whether a TTC is emitted and whether the gates allow an onset, so the warning chain is not range-invariant.
+
+**19. "Do 12 processed frames per second give 10 TTC updates per second?"**
+- Say: no. T10 is a processed-frame target; intermediate frames reuse the last TTC and the fresh-update rate is not reported.
+
+**20. "What do the label batches b3 and b4 cover?"**
+- Say: b3 is the label batch for the Lyne phone run (reported size 37) and b4 the 26 new ablation clusters. The report does not map b3 entries to scored onsets; after matching, no LYNE_PHONE onset was unlabelled.
 
 ## Strengths to lead with
 - Negative results kept and counted (43 candidate rows, one positive, flagged as hypothesis).
