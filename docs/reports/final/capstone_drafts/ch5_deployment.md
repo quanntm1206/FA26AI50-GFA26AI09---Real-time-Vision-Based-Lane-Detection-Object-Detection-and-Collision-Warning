@@ -42,7 +42,7 @@ The YOLOv8 head concatenates box coordinates in pixels (0-320) and class scores 
 
 ## 5.2 On-device benchmark
 
-**The shipped default meets the 10 FPS target on a cool phone and misses the 15 FPS target.** A run is 1200 s of real-time replay of one 20-minute clip, on battery, after a cool-down to thermal status NONE with skin temperature at most 34.0 C held for 120 s [src: docs/reports/app/app_fps_protocol_v1.json#run_conditions]. T10 is the mean frame rate over minutes 5-20 (at least 10) and T15 the mean over minutes 0-5 (at least 15), each over three valid runs. Targets are reported pass or fail, and no gate was relaxed to reach one [src: docs/reports/app/app_fps_protocol_v1.json#targets]. Table 5.3 reports nine variants with three valid runs each, and the single-run F11U variant; the campaign is reported as 40 valid runs in all, of which Table 5.3 shows only part, and the run counts of the other measurements are in Appendix C.
+**F13 met the cool-start T10 target for processed-frame throughput and missed T15.** These verdicts do not test amendment 1's original objective of at least 10 fresh TTC updates per second: intermediate frames can reuse the last TTC, and Table 5.3 does not report the fresh-update rate. A run is 1200 s of real-time replay of one 20-minute clip, on battery, after a cool-down to thermal status NONE with skin temperature at most 34.0 C held for 120 s [src: docs/reports/app/app_fps_protocol_v1.json#run_conditions]. T10 is the mean frame rate over minutes 5-20 (at least 10) and T15 the mean over minutes 0-5 (at least 15), each over three valid runs. Targets are reported pass or fail, and no gate was relaxed to reach one [src: docs/reports/app/app_fps_protocol_v1.json#targets]. Table 5.3 reports nine variants with three valid runs each, and the single-run F11U variant; the campaign is reported as 40 valid runs in all, of which Table 5.3 shows only part, and the run counts of the other measurements are in Appendix C.
 
 ![Figure 5.1. Processed frames per second during cool-start replay on the Galaxy A73, from the initial CPU lane model (F0) to the shipped configuration (F13); T10 requires a mean of at least 10 frames/s in minutes 5 to 20 and T15 at least 15 frames/s in minutes 0 to 5.](charts/fig_fps_ladder.png)
 
@@ -64,7 +64,7 @@ Table 5.3. How far does each step of the optimisation ladder move the frame rate
 
 Source: mean of 3 valid runs [src: docs/reports/app/app_fps_v1.md#L15-L24]; F13 [src: docs/reports/app/app_fps_v1.md#L72-L75]. The T10 column is the protocol key `fps_5_20min`, written `warn_rate` in the report; it is a frame rate, not a warning count.
 
-T10 is met from F11 on and T15 by no variant with three runs; the best is F13 at 14.44. F8 is faster than F7 but its detection rate of 3.18 is under the gate of 5, whereas F7 keeps 5.30, so adaptive keyframes were kept [src: docs/reports/app/app_fps_v1.md#L19-L20]. The thermal cap separates F11 from F11U: the uncapped run is faster by 6.57 FPS in minutes 0-5 for F11, 3.45 for F12 and 3.06 for F13, from one run each [src: docs/reports/app/app_fps_v1.md#L171-L174]. Of the later candidates only F12L and F13 passed the default-change rule, and F13 had the higher rate [src: docs/reports/app/app_fps_v1.md#L129-L137].
+T10 is met from F11 on and T15 by no variant with three runs; the best is F13 at 14.44. F8 is faster than F7 but its detection rate of 3.18 is under the gate of 5, whereas F7 keeps 5.30, so adaptive keyframes were kept [src: docs/reports/app/app_fps_v1.md#L19-L20]. The single uncapped F11U run reached 17.50 FPS in minutes 0-5, against a mean of 10.93 FPS for the three capped F11 runs; Table 5.3 shows no matched uncapped runs for F12 or F13, so it does not estimate the effect of removing their caps [src: docs/reports/app/app_fps_v1.md#L171-L174]. Of the later candidates only F12L and F13 passed the default-change rule, and F13 had the higher rate [src: docs/reports/app/app_fps_v1.md#L129-L137].
 
 **On a hot phone the default ran at 9.80 and 5.17 Hz (mean over the whole 20-minute run, two runs), outside the cool-start conditions of the registered 10 Hz gate.** Table 5.3 is a cool-start result. A registered ABBA run on a hot phone changed one thing: the MODERATE step of the thermal policy was raised from 5 to 10 FPS (candidate app_v10, amendment 18) [src: docs/reports/app/thermal_fps_v18.md#L3-L5]. Table 5.4 sets the hot runs against the cool runs and the final KPIs.
 
@@ -98,7 +98,7 @@ The gate required every B run to reach 10 Hz; B reached 8.90 and 5.75, so the ve
 - Step 2, D-d on the phone's H.264 clips: 1.052 (0.724, 0.844), +0.12.
 - Step 3, phone TFLite fp16 544×960 detections, ByteTrack, geo_hold: 1.403 (0.611, 0.827), +0.35.
 - Step 4, phone with the SimpleTracker: 1.637 (0.583, 0.827), +0.23.
-- Step 5, phone default lead: 1.637 (0.510, 0.709), +0.00, with recall -0.12.
+- Step 5, KITTI replay baseline lead, without the geo_hold change tested in amendment 25: 1.637 (0.510, 0.709), +0.00, with recall -0.12.
 
 ![Figure 5.3. False warnings per minute from the PC to the phone, steps 0 to 5 of attribution v28.](charts/fig_gap.png)
 
@@ -121,6 +121,6 @@ Figure 5.4 shows the pipeline of Chapter 3 running as the Android prototype on t
 - The block of four consecutive 20-minute runs on the final default was not run, because the hot runs already fail.
 - The OURS phone runs record the detector hash d830bc82... and the lane hash 71ff14e1..., not an app commit, so the app code of a run is not identified.
 - The latency figures come from tools with different definitions; only numbers inside one table are comparable.
-- The A74 comparison used a fan, and the Lyne run is a different pipeline on the same segments.
+- The OURS-NAIVE comparison on six A73 segments used a fan for both arms (Section 5.2; amendment 74); LYNE_PHONE is a different pipeline run on the same segments.
 
 In the registered cool-start replay, F13 (D-d on the GPU, the lane student on the HTP) averaged 12.17 processed frames/s in minutes 5 to 20 and 14.44 in minutes 0 to 5; it met T10 and missed T15. In separate hot runs outside that test the default averaged 9.80 and 5.17 frames/s over the whole run and lost the marginal real 560 s warning in both. Across six fan-cooled segment pairs the mean throughput was 13.50 FPS for OURS and 13.51 FPS for NAIVE; throughput equivalence was not tested. Across the tested KITTI ladder configurations the false-warning frame count rose from 0.585 to 1.637 per minute; the ladder changes detector weights, input encoding, runtime, lead selection and tracking, one step changes runtime and lead selection together, and it neither assigns the gap to the detector runtime nor measures a separate TTC-filter effect.
