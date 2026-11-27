@@ -12,6 +12,7 @@ Files are concatenated in ORDER (missing files are skipped and reported).
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -186,7 +187,7 @@ def _field(paragraph, instruction: str, placeholder: str = "") -> None:
             run._r.append(t)
 
 
-def add_cover(document, logo: Path | None) -> None:
+def add_cover(document, logo: Path | None, fields: dict | None = None) -> None:
     """Cover page in the layout of the 17/11 report; the group, member, supervisor and city cells stay as <...> placeholders for the owner to fill in Word."""
     _centered(document, "MINISTRY OF EDUCATION AND TRAINING", 14, bold=True, space_after=12)
     if logo and Path(logo).is_file():
@@ -198,9 +199,11 @@ def add_cover(document, logo: Path | None) -> None:
     _centered(document, COVER_TITLE, 22, bold=True, space_after=30)
     t = document.add_table(rows=5, cols=2)
     t.style = "Table Grid"
-    rows = [("<Group Name>", "<Group Name>"),
-            ("Group Members", "<Member name> <RollNo> <Student code>\n<Member name> <RollNo> <Student code>\n<Member name> <RollNo> <Student code>"),
-            ("Supervisor", "<Supervisor name>"), ("Ext Supervisor", "<Ext Supervisor name, if any>"), ("Capstone Project code", "FA26AI71")]
+    f = fields or {}
+    rows = [(("Group Name" if f.get("group") else "<Group Name>"), f.get("group", "<Group Name>")),
+            ("Group Members", f.get("members", "<Member name> <RollNo> <Student code>\n<Member name> <RollNo> <Student code>\n<Member name> <RollNo> <Student code>")),
+            ("Supervisor", f.get("supervisor", "<Supervisor name>")), ("Ext Supervisor", f.get("ext_supervisor", "<Ext Supervisor name, if any>")),
+            ("Capstone Project code", f.get("code", "FA26AI71"))]
     for row, (a, b) in zip(t.rows, rows):
         for cell, text in zip(row.cells, (a, b)):
             cell.text = ""
@@ -209,10 +212,10 @@ def add_cover(document, logo: Path | None) -> None:
             run.font.size = Pt(12)
             run.bold = text in ("Group Members", "Supervisor", "Ext Supervisor", "Capstone Project code")
     _centered(document, "", 12, space_after=30)
-    _centered(document, "- <City>, <month>/2026 -", 14, space_after=0)
+    _centered(document, f.get("place_date", "- <City>, <month>/2026 -"), 14, space_after=0)
     document.add_page_break()
     document.core_properties.title = COVER_TITLE
-    document.core_properties.subject = "Capstone project FA26AI71, AI part"
+    document.core_properties.subject = f"Capstone project {f.get('code', 'FA26AI71')}, AI part"
 
 
 def add_toc(document) -> None:
@@ -242,7 +245,7 @@ def build(args) -> None:
     document = docx.Document(args.template) if Path(args.template).is_file() else docx.Document()   # clean default style when the faculty template is absent
     clear_body(document)
     if not args.no_cover:
-        add_cover(document, args.logo)
+        add_cover(document, args.logo, json.loads(Path(args.cover_json).read_text(encoding='utf-8')) if args.cover_json else None)
         add_toc(document)
     missing, n_par, n_tab, n_img = [], 0, 0, 0
     for name in ORDER:
@@ -335,6 +338,7 @@ if __name__ == "__main__":
     ap.add_argument("--template", default=TEMPLATE)
     ap.add_argument("--out", default=str(ROOT / "FA26AI71_Thesis_AI_draft.docx"))
     ap.add_argument("--logo", type=Path, default=ROOT / "media" / "logo_fpt.png", help="logo for the cover page (skipped when missing)")
+    ap.add_argument("--cover-json", default=None, help="JSON with group, members, supervisor, ext_supervisor, code, place_date for the cover page (keep it outside the repository)")
     ap.add_argument("--no-cover", action="store_true", help="omit the cover page and the table of contents")
     ap.add_argument("--keep-src", action="store_true", help="show [src: ...] tags (default: dropped, Appendix B lists the sources)")
     ap.add_argument("--show-changes", action="store_true")

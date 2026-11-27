@@ -65,7 +65,7 @@ def build() -> dict[str, str]:
         rows.append([k, " / ".join(f"{c[0]:.1f}" for c in cells), " / ".join(str(c[1]) for c in cells), " / ".join(f"{c[2]:.2f}" for c in cells)])
     t["6d"] = table(["System", "False level >= 1 per hour (estimate): unreviewed / reviewed / reviewed + b3", "Valid-threat onsets: unreviewed / reviewed / reviewed + b3",
                      "Strict PPV: unreviewed / reviewed / reviewed + b3"], rows)
-    names = [("OURS", "OURS (shipped, phone runs, geo_hold lead)"), ("V1_OURS_corridor", "V1: OURS phone runs, lead = 1.75 m corridor"),
+    names = [("OURS", "OURS (shipped; PC mirror of the app on the phone logs; geo_hold lead)"), ("V1_OURS_corridor", "V1: OURS on the phone logs, lead = 1.75 m corridor"),
              ("OURS_PC", "OURS_PC (PC runs, corridor lead)"), ("V2_OURS_PC_geo_hold_lanes", "V2: OURS_PC runs, lead = geo_hold + lane polygon")]
     rows = []
     for k, l in names:
@@ -73,7 +73,7 @@ def build() -> dict[str, str]:
         rows.append([l, str(a["onsets"]), str(a["unlabelled_onsets"]), str(s["invalid"] + s["unlabelled_onsets"]), str(a["valid_threats_caught"]),
                      f1(a["l1_false_per_h_pess"]["value"]), f1(a["l1_false_per_h_opt"]["value"]), f1(a["l1_false_per_h_est"]), f1(a["aud_false_per_h_est"]), f"{s['strict_ppv']['value']:.2f}"])
     t["6f"] = table(["Row", "Onsets", "Unlabelled", "Invalid (pessimistic)", "Valid-threat onsets", "False L1 per hour, pess.", "opt.", "est.", "False audible per hour, est.", "Strict PPV"], rows)
-    pn = [("OURS_minus_V1_OURS_corridor", "OURS - V1 (lead rule changed on the phone runs)"), ("OURS_PC_minus_V2_OURS_PC_geo_hold_lanes", "OURS_PC - V2 (lead rule changed on the PC runs)"),
+    pn = [("OURS_minus_V1_OURS_corridor", "OURS - V1 (lead rule changed on the phone logs)"), ("OURS_PC_minus_V2_OURS_PC_geo_hold_lanes", "OURS_PC - V2 (lead rule changed on the PC runs)"),
           ("OURS_minus_V2_OURS_PC_geo_hold_lanes", "OURS - V2 (same lead rule, other perception)"), ("V1_OURS_corridor_minus_OURS_PC", "V1 - OURS_PC (same lead rule, other perception)"),
           ("OURS_minus_OURS_PC", "OURS - OURS_PC (everything differs)")]
     rows = []

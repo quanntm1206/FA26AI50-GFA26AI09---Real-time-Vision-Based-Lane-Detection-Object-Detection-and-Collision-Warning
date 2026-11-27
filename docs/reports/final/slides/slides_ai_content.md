@@ -187,7 +187,7 @@ Standing rules for the speaker:
 
 ## Slide 19. Ablation: changing the lead-selection rule (F)
 **On slide:**
-- OURS 26.9 to V1 (corridor lead on the phone runs) 17.5 false level-1 per hour; difference 9.4 [3.0, 17.4]
+- OURS 26.9 to V1 (corridor lead on the phone logs) 17.5 false level-1 per hour; difference 9.4 [3.0, 17.4]
 - The same change lowers valid-threat onsets from 97 to 53 (difference 44, CI 15 to 80)
 - On the PC path (V2) the effect is −3.0 per hour, CI −9.9 to 3.4, not measurable; the effects do not add up across the two paths
 - Detector, tracker and range were varied together and cannot be separated
