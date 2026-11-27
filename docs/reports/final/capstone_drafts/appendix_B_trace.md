@@ -36,7 +36,7 @@ Table B.1. Which repository files carry the numbers?
 | `docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json` | ch4c | dacba3a9e979c0bf |
 | `docs/reports/final_RP_data/a76_scores/score_a76b.json` | ch4c | a4c554250d19bd92 |
 | `docs/reports/object/FA26AI71_Object_Report.md` | ch2, ch3, ch4a | 9a18455b8f755034 |
-| `docs/reports/task2/Task2_Lane/analysis/lane_seed_results.json` | ch2, ch4a | 6e74afb199f56f5c |
+| `docs/reports/task2/Task2_Lane/analysis/lane_seed_results.json` | ch4a | 6e74afb199f56f5c |
 | `scripts/ext75/c2k_score.py` | ch4c | b8fc5cec604f1d7e |
 | `scripts/ext75/run_tierb.py` | ch4c | 648b20570d2b976d |
 
