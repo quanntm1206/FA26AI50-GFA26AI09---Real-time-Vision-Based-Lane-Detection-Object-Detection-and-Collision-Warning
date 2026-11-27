@@ -220,7 +220,7 @@ Table 4.2.5. Which registered perception gates passed, and which failed?
 | Pipeline | RT-01, detector p95 at most 12 ms (TensorRT fp16, 960) | 7.67 ms (RTX 4060) | PASS |
 | Pipeline | INT-01, at least 29.5 fps | 17.9 (RTX 4060), 29.2 (RTX 5060 Ti) | FAIL |
 
-Source: [src: docs/reports/app/app_fps_protocol_v1.json]; rows marked 17/11 and the lane, object and tracking rows come from the earlier (17/11) report (offrepo:report_1117) and the object report (docs/reports/object/FA26AI71_Object_Report.md).
+Source: [src: docs/reports/app/app_fps_protocol_v1.json]; rows marked 17/11 and the lane, object and tracking rows come from the earlier (17/11) report (offrepo:report_1117) and the object report of the project.
 
 > **Findings.**
 > - Lane and detector accuracy gates passed (CULane reproduced within −0.44 to +1.04 F1; phone detector mAP50 0.5748), while parity, line-type, lane-change and fidelity gates failed; the phone lane and detector are therefore adequate for the pipeline but do not reproduce their PC teachers.

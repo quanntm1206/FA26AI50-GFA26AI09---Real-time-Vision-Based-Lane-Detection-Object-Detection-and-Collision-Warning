@@ -118,7 +118,7 @@ def _label(spec: str) -> str | None:
     known = {"score_reviewed_b3": "final A73 score (amendment 75)", "score_reviewed": "A73 score before batch b3", "score_full": "unreviewed A73 score",
              "score_a76b": "ablation score (amendment 76)", "score_a76a": "ablation score before batch b3", "runtime.json": "PC GPU latency benchmark",
              "agreement_75f": "labeller agreement file", "range_ttc_v13": "KITTI replay report v13", "ttc_t3_v15": "T3 report v15",
-             "source_hashes": "source versions record", "kitti_replay_v1": "KITTI replay result file", "HANDOFF": "project hand-off notes"}
+             "source_hashes": "source versions record", "Object_Report": "object detection report of the project", "Object_Review2": "second review of the object report", "kitti_replay_v1": "KITTI replay result file", "HANDOFF": "project hand-off notes"}
     for key, name in known.items():
         if key in path:
             return name
@@ -203,7 +203,7 @@ def add_cover(document, logo: Path | None, fields: dict | None = None) -> None:
     rows = [(("Group Name" if f.get("group") else "<Group Name>"), f.get("group", "<Group Name>")),
             ("Group Members", f.get("members", "<Member name> <RollNo> <Student code>\n<Member name> <RollNo> <Student code>\n<Member name> <RollNo> <Student code>")),
             ("Supervisor", f.get("supervisor", "<Supervisor name>")), ("Ext Supervisor", f.get("ext_supervisor", "<Ext Supervisor name, if any>")),
-            ("Capstone Project code", f.get("code", "FA26AI71"))]
+            ("Capstone Project code", f.get("code", "FA26AI50"))]
     for row, (a, b) in zip(t.rows, rows):
         for cell, text in zip(row.cells, (a, b)):
             cell.text = ""
@@ -215,7 +215,7 @@ def add_cover(document, logo: Path | None, fields: dict | None = None) -> None:
     _centered(document, f.get("place_date", "- <City>, <month>/2026 -"), 14, space_after=0)
     document.add_page_break()
     document.core_properties.title = COVER_TITLE
-    document.core_properties.subject = f"Capstone project {f.get('code', 'FA26AI71')}, AI part"
+    document.core_properties.subject = f"Capstone project {f.get('code', 'FA26AI50')}, AI part"
 
 
 def add_toc(document) -> None:
@@ -336,7 +336,7 @@ def build(args) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", default=TEMPLATE)
-    ap.add_argument("--out", default=str(ROOT / "FA26AI71_Thesis_AI_draft.docx"))
+    ap.add_argument("--out", default=str(ROOT / "FA26AI50_Thesis_AI_draft.docx"))
     ap.add_argument("--logo", type=Path, default=ROOT / "media" / "logo_fpt.png", help="logo for the cover page (skipped when missing)")
     ap.add_argument("--cover-json", default=None, help="JSON with group, members, supervisor, ext_supervisor, code, place_date for the cover page (keep it outside the repository)")
     ap.add_argument("--no-cover", action="store_true", help="omit the cover page and the table of contents")

@@ -1,4 +1,4 @@
-# Writing brief — FA26AI71 thesis, AI part (shared by every writer; read fully before writing)
+# Writing brief — FA26AI50 thesis, AI part (shared by every writer; read fully before writing)
 
 ## Target
 English, academic but plain, short sentences. IEEE numeric citations `[n]` keyed to `references.md` (one shared list; add an entry only from

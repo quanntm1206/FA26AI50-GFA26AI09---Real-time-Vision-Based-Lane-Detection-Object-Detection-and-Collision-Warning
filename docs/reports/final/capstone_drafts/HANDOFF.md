@@ -1,4 +1,4 @@
-# HANDOFF — FA26AI71 thesis AI part (state 2026-11-26)
+# HANDOFF — FA26AI50 thesis AI part (state 2026-11-26)
 
 Branch `final_RP` (same content as tooling/feat-capstone-app-drafts). Read WRITING_BRIEF.md first (rules: every number `[src:]`, placeholders, no experiments).
 Approved plan: 6 Faculty chapters, English, IEEE, extend the 17/11 report, AI part only (no SE sections and no SE placeholders: owner decision 2026-11-26), all data charts drawn by code,
@@ -18,7 +18,7 @@ check_sources.py, build_docx.py. Last check: files=11 tags=1132 OK=1072 MISSING_
    no data file (only 17/11 text values) — say so in the caption or keep a placeholder.
 4. Write ch1_introduction.md, ch6_conclusion.md, front_matter.md (placeholders {{TEN_NHOM}} {{THANH_VIEN}} {{GVHD}}), 00_changes_since_1117.md
    (from `<!--changed:` comments), merge frag/* into glossary.md, placeholders.md, sources.md (sha256), references.md (IEEE, renumber).
-5. `python check_sources.py` must exit 0; `python build_docx.py` -> FA26AI71_Thesis_AI_draft.docx (template = 17/11 docx on Desktop/TASK 3).
+5. `python check_sources.py` must exit 0; `python build_docx.py` -> FA26AI50_Thesis_AI_draft.docx (template = 17/11 docx on Desktop/TASK 3).
 6. Later, when A75 numbers exist: fill {{A73_*}}/{{BENCH_*}} (scripts in E:/wt_app_test/scripts/ext75, scripts/phone/compare_score.py), then professor review.
 
 ## Source disagreements already found (keep both values in text)
