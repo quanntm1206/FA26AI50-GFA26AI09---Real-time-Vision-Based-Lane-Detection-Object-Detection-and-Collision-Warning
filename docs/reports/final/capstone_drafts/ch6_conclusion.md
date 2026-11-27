@@ -27,7 +27,7 @@ The comparison adds a trade-off, not a ranking. Systems whose warnings are rare 
 - *Selection.* The leave-one-segment-out test of S12 uses data seen during development, and S12 became the app default although its on-device run failed; both facts are disclosed. A new drive is needed before any claim of generalisation.
 - *Labels.* The owner is the final decider and a second person labelled half of the warnings; the owner's review concurs on valid versus invalid (kappa 0.990; not independent agreement, since the owner saw the labels), on whether a threat developed it does not (kappa 0.070: the owner marked 71 of 484 clusters as threat developed, the second labeller 3), so every valid-threat figure uses the owner's definition.
 - *Comparison.* Ports of the other systems are re-implementations; home advantages (Lyne on Indian roads, VCA on COCO, OP and FP on comma-fleet data) are disclosed, not corrected. The ablation cannot separate detector, tracker and range from each other.
-- *Ethics and data.* The driver is an author who agreed to the recording; other road users could not consent and were blurred with a tool whose recall is not measured; raw video is not published; retention and ethics-approval statements are left to the owner (Section 3.6).
+- *Ethics and data.* The driver is an author who agreed to the recording; other road users could not consent and were blurred with a tool whose recall is not measured; raw video is not published; no ethics review was sought and the raw videos are kept in a private group Drive until grading (Section 3.6).
 - *Reproducibility.* The phone runs record model hashes but not an app commit. Seeds of the training runs are given where the sources record them (Appendix E).
 
 ## 6.4 Future work
