@@ -21,7 +21,7 @@ Four difficulties shape the work.
 
 Figure 1.2 shows what these warnings look like on the recorded drive.
 
-![Figure 1.2. What do the warnings of the shipped app look like on the A73 drive? Selected frames (not measured data) with faces and licence plates blurred by EgoBlur: (a) a level 1 warning on a lead vehicle labelled valid with a threat developed; (b) and (c) level 1 warnings labelled invalid.](media/fig_qualitative.jpg)
+![Figure 1.2. What do the warnings of the shipped app look like on the A73 drive? Selected frames (not measured data) with faces and licence plates blurred by EgoBlur, a tool that detects and obscures faces and licence plates: (a) a level 1 warning on a lead vehicle labelled valid with a threat developed; (b) and (c) level 1 warnings labelled invalid.](media/fig_qualitative.jpg)
 
 ## 1.3 Research questions
 
@@ -34,7 +34,7 @@ The report asks four questions. They are answered in the order given, in Chapter
 
 ## 1.4 Approach
 
-The pipeline of Chapter 3 joins published components, and its warning quality was studied as a self-registered experimental programme. Each candidate change, with its data, metric, gate and decision rule, was written into a version-controlled protocol file before it was scored. The file is self-maintained and carries no independent time stamp, so the report flags every post-hoc choice and the one owner override where it occurs (Section 3.4) and lists the protocol entries among them in Appendix A. An amendment is a numbered, dated entry of the protocol file, and a lettered addendum is a later entry attached to it (Appendix A). The owner is the project owner, who designed the rules, labelled the onsets and decided disputed labels; the independence of the labelling is discussed in Section 3.4. The programme ran as amendments numbered 1 to 76 on a phone drive in Ho Chi Minh City, with leave-one-segment-out selection, paired bootstrap intervals and tests on the device in A-B-B-A order (ABBA). Most experiments failed their gates. The report keeps those results because they are the evidence for what does not work.
+The pipeline of Chapter 3 joins published components, and its warning quality was studied as a self-registered experimental programme. Each candidate change, with its data, metric, gate and decision rule, was written into a version-controlled protocol file before it was scored. The file is self-maintained and carries no independent time stamp, so the report flags every post-hoc choice and the one owner override where it occurs (Section 3.4) and lists the protocol entries among them in Appendix A. An amendment is a numbered, dated entry of the protocol file, and a lettered addendum is a later entry attached to it (Appendix A). The owner is the project owner, who designed the rules, labelled the onsets and decided disputed labels; the independence of the labelling is discussed in Section 3.4. The programme ran as amendments numbered 1 to 76 on a phone drive in Ho Chi Minh City, with leave-one-segment-out selection, paired bootstrap intervals and tests on the device in the order default, candidate, candidate, default (A-B-B-A, ABBA). Most experiments failed their gates. The report keeps those results because they are the evidence for what does not work.
 
 ## 1.5 Contributions
 

@@ -68,7 +68,7 @@ S12 is the only candidate that lowered false onsets without losing a valid threa
 |---|---|---|---|
 | False level ≥ 1 per hour, 11 test segments (Poisson 95 %) | 26.21 [20.72, 32.71] | 24.20 [18.93, 30.47] | −2.02 [−3.84, −0.42] |
 | False audible per hour, 11 test segments | 9.75 [6.53, 14.0] | 8.40 [5.44, 12.4] | −1.34 [−2.87, 0.0] |
-| Valid threats lost, of 87 | 0 | 0 | 0 [0.0, 0.0] |
+| Valid-threat onsets of S0 lost, of 87 | 0 | 0 | no loss observed; resampling these segments gives zero in every replicate, which does not bound the loss on a new drive |
 | Invalid onsets, of 78 for S0 | 78 | 72 | 6 removed; LOSO score +6; margin m = 2 chosen in 11 of 11 folds (so the leave-one-segment-out check covers only the choice of m; the other S12 parameters were not re-tuned or varied) |
 | Alarm PPV, level ≥ 1 (Wilson 95 %) | 0.527 [0.45, 0.60] | 0.547 [0.47, 0.62] | not tested |
 | ABBA, segment 084053, false onsets per run | A: 7.5 | B: 8.0 | gate failed; the two A runs differ (4 and 11) |
