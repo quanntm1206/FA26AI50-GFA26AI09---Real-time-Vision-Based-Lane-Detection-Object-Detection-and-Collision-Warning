@@ -16,7 +16,7 @@ Origin codes: 1117 = 17/11 reference list (C:/Users/Admin/AppData/Local/Temp/cla
 | [10] | G. Jocher et al., Ultralytics YOLOv8 / YOLO11, ultralytics 8.4.171 | 1117, REF 3 |
 | [11] | T.-Y. Lin et al., "Microsoft COCO," ECCV 2014, arXiv:1405.0312 | 1117 |
 | [12] | Y. Zhang et al., "ByteTrack," ECCV 2022, arXiv:2110.06864 | 1117, REF 3 |
-| [13] | M. A. Haseeb et al., "DisNet," IROS Workshop PPNIV 2018 | 1117 |
+| [13] | M. A. Haseeb, J. Guan, D. Ristic-Durrant and A. Graser, "DisNet: A novel method for distance estimation from monocular camera," 10th Planning, Perception and Navigation for Intelligent Vehicles (PPNIV), IROS 2018. | 1117 |
 | [14] | F. Yu et al., "BDD100K," CVPR 2020, arXiv:1805.04687 | 1117, REF 2 |
 | [15], [16] | KITTI (Geiger et al. CVPR 2012; IJRR 2013). Tracking is a website benchmark, not in the 2012 paper | 1117; REF 2 |
 | [17] | A. Dosovitskiy et al., "CARLA," CoRL 2017, arXiv:1711.03938 | 1117 |
@@ -28,7 +28,7 @@ Origin codes: 1117 = 17/11 reference list (C:/Users/Admin/AppData/Local/Temp/cla
 | [27]-[30] | Efron 1979; McNemar 1947; Cohen 1960; Wilson 1927 | 1117 |
 | [31] | N. Raina et al., "EgoBlur," arXiv:2308.13093, 2023 | 1117 |
 | [32], [33] | Vietnam Law 91/2025/QH15; Decree 356/2025/ND-CP | 1117 |
-| [34] | A. Panariello et al., DistFormer, CVIU 253, 104303, 2025, doi:10.1016/j.cviu.2025.104303 | 1117 |
+| [34] | A. Panariello et al., "Monocular Per-Object Distance Estimation with Masked Object Modeling" (DistFormer), Computer Vision and Image Understanding, vol. 253, art. 104303, 2025, doi:10.1016/j.cviu.2025.104303 | 1117; title checked against the arXiv/CVIU listing in review |
 | [35] | H. Caesar et al., "nuScenes," CVPR 2020, arXiv:1903.11027 | 1117, REF 2 |
 | [UFLDV2] | Z. Qin, P. Zhang, X. Li, "Ultra fast deep lane detection with hybrid anchor driven ordinal classification," IEEE TPAMI, doi:10.1109/TPAMI.2022.3182097 | E:/wt_app_test/docs/reports/app/lane_stability_methods.md (Sources table; Crossref pass 2026-11-19) |
 | [SORT] | A. Bewley et al., "Simple online and realtime tracking," ICIP 2016, doi:10.1109/ICIP.2016.7533003 | same file, Sources table |

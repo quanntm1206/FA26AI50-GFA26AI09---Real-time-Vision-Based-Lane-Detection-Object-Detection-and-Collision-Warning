@@ -45,14 +45,21 @@ def references() -> None:
             key = cells[0].strip("[] `")
             if key and key.lower() not in ("key", "---") and not set(key) <= set("-: ") and key not in entries:
                 entries[key] = cells[1]
+    # duplicate entries of one work: the alias is numbered with its canonical key
+    alias = {"Bewley2016": "SORT", "Hoiem2006": "HOIEM", "Qin2022": "UFLDV2", "Aharon2022": "BOTSORT", "IVBSS-FOT": "IVBSS2011",
+             "Kiefer2003": "CAMP", "Dagan2004": "1", "Comma2k19": "C2K"}
     order: "OrderedDict[str, int]" = OrderedDict()
     for name in CH + BACK:
         text = strip_tags(read(D / name))
         for m in CITE.finditer(text):
-            k = m.group(1)
+            k = alias.get(m.group(1), m.group(1))
             if k in entries and k not in order:
                 order[k] = len(order) + 1
-    (D / "refs_map.json").write_text(json.dumps(order, indent=1), encoding="utf-8")
+    refs_map = dict(order)
+    for a, c in alias.items():
+        if c in order:
+            refs_map[a] = order[c]
+    (D / "refs_map.json").write_text(json.dumps(refs_map, indent=1), encoding="utf-8")
     rows = [f"[{n}] {entries[k]}" for k, n in order.items()]
     out = "# References\n\n" + "\n\n".join(rows) + "\n"
     (D / "references.md").write_text(out, encoding="utf-8")

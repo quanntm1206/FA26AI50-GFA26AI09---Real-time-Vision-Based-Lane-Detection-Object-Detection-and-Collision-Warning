@@ -46,9 +46,9 @@
 
 [23] D. Hoiem, A. A. Efros, M. Hebert, "Putting objects in perspective," CVPR 2006, doi:10.1109/CVPR.2006.232
 
-[24] M. A. Haseeb et al., "DisNet," IROS Workshop PPNIV 2018
+[24] M. A. Haseeb, J. Guan, D. Ristic-Durrant and A. Graser, "DisNet: A novel method for distance estimation from monocular camera," 10th Planning, Perception and Navigation for Intelligent Vehicles (PPNIV), IROS 2018.
 
-[25] A. Panariello et al., DistFormer, CVIU 253, 104303, 2025, doi:10.1016/j.cviu.2025.104303
+[25] A. Panariello et al., "Monocular Per-Object Distance Estimation with Masked Object Modeling" (DistFormer), Computer Vision and Image Understanding, vol. 253, art. 104303, 2025, doi:10.1016/j.cviu.2025.104303
 
 [26] L. Yang et al., "Depth Anything V2," NeurIPS 2024, arXiv:2406.09414
 
@@ -90,48 +90,32 @@
 
 [45] H. Schafer, E. Santana, A. Haden, R. Biasini, "A commute in data: the comma2k19 dataset," arXiv:1812.05752, 2018
 
-[46] A. Bewley, Z. Ge, L. Ott, F. Ramos, B. Upcroft, "Simple Online and Realtime Tracking," ICIP 2016, doi:10.1109/ICIP.2016.7533003
+[46] K. He et al., "Deep residual learning for image recognition," CVPR 2016, arXiv:1512.03385
 
-[47] D. Hoiem, A. A. Efros, M. Hebert, "Putting Objects in Perspective," CVPR 2006, pp. 2137-2144, doi:10.1109/CVPR.2006.232
+[47] J. Cohen, "A coefficient of agreement for nominal scales," Educ. Psychol. Meas. 20(1), 37-46, 1960
 
-[48] K. He et al., "Deep residual learning for image recognition," CVPR 2016, arXiv:1512.03385
+[48] B. Efron, "Bootstrap methods: Another look at the jackknife," Annals of Statistics 7(1), 1-26, 1979
 
-[49] Z. Qin et al., UFLDv2 (row-anchor lane detection), IEEE TPAMI, doi:10.1109/TPAMI.2022.3182097. The author list and title are not written in the sources; fill them from the DOI before printing
+[49] E. B. Wilson, "Probable inference, the law of succession, and statistical inference," JASA 22(158), 209-212, 1927
 
-[50] N. Aharon, R. Orfaig, B.-Z. Bobrovsky, "BoT-SORT: Robust Associations Multi-Pedestrian Tracking," arXiv:2206.14651, 2022
+[50] A. Geiger, P. Lenz, R. Urtasun, "Are we ready for autonomous driving? The KITTI vision benchmark suite," in Proc. CVPR, 2012.
 
-[51] NHTSA Integrated Vehicle-Based Safety Systems (IVBSS) light-vehicle field operational test; used only for the valid / invalid warning definition. Full bibliographic data: use the ch3 entry of the same key (not repeated here, not written from memory)
+[51] A. Geiger, P. Lenz, C. Stiller, R. Urtasun, "Vision meets robotics: The KITTI dataset," Int. J. Robotics Research, vol. 32, no. 11, 2013.
 
-[52] J. Cohen, "A coefficient of agreement for nominal scales," Educ. Psychol. Meas. 20(1), 37-46, 1960
+[52] A. Dosovitskiy et al., "CARLA," CoRL 2017, arXiv:1711.03938
 
-[53] B. Efron, "Bootstrap methods: Another look at the jackknife," Annals of Statistics 7(1), 1-26, 1979
+[53] N. Raina et al., "EgoBlur," arXiv:2308.13093, 2023
 
-[54] E. B. Wilson, "Probable inference, the law of succession, and statistical inference," JASA 22(158), 209-212, 1927
+[54] Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153-157, 1947.
 
-[55] A. Geiger, P. Lenz, R. Urtasun, "Are we ready for autonomous driving? The KITTI vision benchmark suite," in Proc. CVPR, 2012.
+[55] Ultralytics YOLO26 launch, BusinessWire, 14/01/2026
 
-[56] A. Geiger, P. Lenz, C. Stiller, R. Urtasun, "Vision meets robotics: The KITTI dataset," Int. J. Robotics Research, vol. 32, no. 11, 2013.
+[56] KITTI Object 2D evaluation page, https://www.cvlibs.net/datasets/kitti/eval_object.php
 
-[57] A. Dosovitskiy et al., "CARLA," CoRL 2017, arXiv:1711.03938
+[57] Euro NCAP, Test Protocol AEB Car-to-Car systems
 
-[58] N. Raina et al., "EgoBlur," arXiv:2308.13093, 2023
+[58] comma.ai, "openpilot," GitHub repository, tag v0.11.2 (commit 6939d172e85e3b91f16d90cc8de72e8f938cc196), MIT licence. Available: https://github.com/commaai/openpilot
 
-[59] Q. McNemar, "Note on the sampling error of the difference between correlated proportions or percentages," Psychometrika, vol. 12, no. 2, pp. 153-157, 1947.
+[59] flowdriveai, "flowpilot," GitHub repository, GPL-3.0 licence. Available: https://github.com/flowdriveai/flowpilot
 
-[60] Kiefer et al. (CAMP), Forward Collision Warning Requirements Project Final Report, NHTSA DOT HS 809 574, https://rosap.ntl.bts.gov/view/dot/34015
-
-[61] Ultralytics YOLO26 launch, BusinessWire, 14/01/2026
-
-[62] KITTI Object 2D evaluation page, https://www.cvlibs.net/datasets/kitti/eval_object.php
-
-[63] Euro NCAP, Test Protocol AEB Car-to-Car systems
-
-[64] comma.ai, "openpilot," GitHub repository, tag v0.11.2 (commit 6939d172e85e3b91f16d90cc8de72e8f938cc196), MIT licence. Available: https://github.com/commaai/openpilot
-
-[65] flowdriveai, "flowpilot," GitHub repository, GPL-3.0 licence. Available: https://github.com/flowdriveai/flowpilot
-
-[66] vietanhdev, "open-adas," GitHub repository, MIT licence. Available: https://github.com/vietanhdev/open-adas
-
-[67] Dagan, Mano, Stein, Shashua, "Forward collision warning with a single camera," IEEE Intelligent Vehicles Symposium, 2004, doi 10.1109/IVS.2004.1336352
-
-[68] H. Schäfer, E. Santana, A. Haden and R. Biasini, "A commute in data: The comma2k19 dataset," arXiv:1812.05752, Dec. 2018. Available: https://arxiv.org/abs/1812.05752
+[60] vietanhdev, "open-adas," GitHub repository, MIT licence. Available: https://github.com/vietanhdev/open-adas
