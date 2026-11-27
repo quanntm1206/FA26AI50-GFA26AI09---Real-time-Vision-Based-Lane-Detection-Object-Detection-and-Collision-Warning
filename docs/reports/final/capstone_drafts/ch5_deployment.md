@@ -67,7 +67,7 @@ Source: mean of 3 valid runs [src: docs/reports/app/app_fps_v1.md#L15-L24]; F13 
 
 T10 is met from F11 on and T15 by no variant with three runs; the best is F13 at 14.44. F8 is faster than F7 but its detection rate of 3.18 is under the gate of 5, whereas F7 keeps 5.30, so adaptive keyframes were kept [src: docs/reports/app/app_fps_v1.md#L19-L20]. The thermal cap separates F11 from F11U: the uncapped run is faster by 6.57 FPS in minutes 0-5 for F11, 3.45 for F12 and 3.06 for F13, from one run each [src: docs/reports/app/app_fps_v1.md#L171-L174]. Of the later candidates only F12L and F13 passed the default-change rule, and F13 had the higher rate [src: docs/reports/app/app_fps_v1.md#L129-L137].
 
-**A hot phone fails the registered 10 Hz gate.** Table 5.3 is a cool-start result. A registered ABBA run on a hot phone changed one thing: the MODERATE step of the thermal policy was raised from 5 to 10 FPS (candidate app_v10, amendment 18) [src: docs/reports/app/thermal_fps_v18.md#L3-L5]. Table 5.4 sets the hot runs against the cool runs and the final KPIs.
+**On a hot phone the default ran at 9.80 and 5.17 Hz (mean over the whole 20-minute run, two runs), outside the cool-start conditions of the registered 10 Hz gate.** Table 5.3 is a cool-start result. A registered ABBA run on a hot phone changed one thing: the MODERATE step of the thermal policy was raised from 5 to 10 FPS (candidate app_v10, amendment 18) [src: docs/reports/app/thermal_fps_v18.md#L3-L5]. Table 5.4 sets the hot runs against the cool runs and the final KPIs.
 
 Table 5.4. Does the shipped default meet the final KPIs on a cool phone and on a hot phone?
 
@@ -93,7 +93,7 @@ The gate required every B run to reach 10 Hz; B reached 8.90 and 5.75, so the ve
 
 ## 5.3 PC against phone
 
-**The phone adds false warnings through its detector runtime path and its tracker, not through the TTC filter.** Attribution v28 replays the app's warning logic on the PC (exact on phone logs, per its source) over 16 KITTI clips with the on40 gate everywhere; each step swaps one part towards the phone [src: docs/reports/app/phone_gap_attribution_v28.md#L3-L13]. False warnings per minute, with precision and recall:
+**Along the v28 ladder false warnings rise at the detector steps and the tracker step; step 3 also changes the lead rule, and the TTC filter is not varied, so its share is not measured.** Attribution v28 replays the app's warning logic on the PC (exact on phone logs, per its source) over 16 KITTI clips with the on40 gate everywhere; each step swaps one part towards the phone [src: docs/reports/app/phone_gap_attribution_v28.md#L3-L13]. False warnings per minute, with precision and recall:
 
 - Step 0, PC D1 on PNG, ByteTrack, GeoCorridor: 0.585 (0.743, 0.743).
 - Step 1, PC D-d on PNG: 0.935 (0.744, 0.826), +0.35.
@@ -126,4 +126,4 @@ Figure 5.4 shows the pipeline of Chapter 3 running as the Android prototype on t
 - The latency figures come from tools with different definitions; only numbers inside one table are comparable.
 - The A74 comparison used a fan, and the Lyne run is a different pipeline on the same segments.
 
-The phone runs D-d (TFLite fp16, GPU) and the lane student (QDQ u16, HTP) at 12.20-12.64 FPS on a cool phone, meeting T10 (shipped F13 12.17 in the campaign) and missing T15 (14.44 against 15). A hot phone fails: 5.17-9.80 FPS, and the default loses the marginal real 560 s warning in both runs; the 10 Hz candidate also fails its gate. OURS and NAIVE run at the same speed (13.50 and 13.51 FPS). Against the PC reference the false warnings rise from 0.585 to 1.637 per minute, mostly through the detector runtime path and the tracker, with a TTC filter that costs nothing.
+The phone runs D-d (TFLite fp16, GPU) and the lane student (QDQ u16, HTP) at 12.20-12.64 FPS on a cool phone, meeting T10 (shipped F13 12.17 in the campaign) and missing T15 (14.44 against 15). A hot phone fails: 5.17-9.80 FPS, and the default loses the marginal real 560 s warning in both runs; the 10 Hz candidate also fails its gate. OURS and NAIVE run at the same speed (13.50 and 13.51 FPS). Against the PC reference the false warnings rise from 0.585 to 1.637 per minute, mostly through the detector runtime path and the tracker, with a TTC filter that costs no measurable frame rate (Section 5.2).
