@@ -48,7 +48,7 @@ Table 4.1.2. Do the splits leak between training and test?
 
 Source: [src: offrepo:report_1117#L312-L319]
 
-KITTI has four recording days, so the Object test set is a single day. Three KITTI Tracking sequence sets are used and each result names its set. The 21 sequences are the PC replay (all training sequences, descriptive). The 16 clips are the phone replay. The 18 sequences are the 17/11 integrated-pipeline evaluation, which left out sequences 0018 and 0019 because they share 66 % and 60 % of their frames with the Object test day; this exclusion applies to that evaluation only. The A73 folds come from one day, one route and two cameras, so they are not independent drives, cities or seasons.
+KITTI has four recording days, so the Object test set is a single day. Three KITTI Tracking sequence sets are used and each result names its set. The 21 sequences are the PC replay (all training sequences, descriptive). The 16 clips are the phone replay. The 18 sequences are the integrated-pipeline evaluation of the 17 November 2026 capstone report (the earlier version of this report, called the 17/11 report in the appendices), which left out sequences 0018 and 0019 because they share 66 % and 60 % of their frames with the Object test day; this exclusion applies to that evaluation only. The A73 folds come from one day, one route and two cameras, so they are not independent drives, cities or seasons.
 
 Table 4.1.3. Which test sets were opened, how often, and with what consequence?
 
@@ -133,7 +133,7 @@ BoT-SORT on YOLOv8s at 960 reached report IDF1 0.7117 and MOTA 0.6419 on KITTI s
 
 ### Distance and TTC
 
-All distance and TTC accuracy results are on KITTI (LiDAR truth) or nuScenes; there is no truth for distance or TTC on Vietnamese roads, so every A73 number is an agreement, not an accuracy. Two detector pairs gave opposite TTC effects and both are reported: D1 against YOLOv10s in the 17/11 integrated pipeline (18 sequences) lowers TTC error by 0.185 s [−0.276, −0.128], and D1 against the model labelled `base` in the detector-only study (21 sequences) raises it by +0.070 s [+0.036, +0.111]. The recipe of `base` is not recorded in the repository, so the second pair cannot be reproduced.
+All distance and TTC accuracy results are on KITTI (LiDAR truth) or nuScenes; there is no truth for distance or TTC on Vietnamese roads, so every A73 number is an agreement, not an accuracy. Two detector pairs gave opposite TTC effects and both are reported: D1 against YOLOv10s in the integrated pipeline of the earlier report (18 sequences) lowers TTC error by 0.185 s [−0.276, −0.128], and D1 against the model labelled `base` in the detector-only study (21 sequences) raises it by +0.070 s [+0.036, +0.111]. The recipe of `base` is not recorded in the repository, so the second pair cannot be reproduced.
 
 Section 3.2.5 defines the estimators and Table 3.3 their rungs; Table 4.2.3 scores the shipped pair, and the ladder below scores the others.
 
@@ -220,7 +220,7 @@ Table 4.2.5. Which registered perception gates passed, and which failed?
 | Pipeline | RT-01, detector p95 at most 12 ms (TensorRT fp16, 960) | 7.67 ms (RTX 4060) | PASS |
 | Pipeline | INT-01, at least 29.5 fps | 17.9 (RTX 4060), 29.2 (RTX 5060 Ti) | FAIL |
 
-Source: [src: docs/reports/app/app_fps_protocol_v1.json]; rows marked 17/11 and the lane, object and tracking rows come from the 17/11 report (offrepo:report_1117) and the object report (docs/reports/object/FA26AI71_Object_Report.md).
+Source: [src: docs/reports/app/app_fps_protocol_v1.json]; rows marked 17/11 and the lane, object and tracking rows come from the earlier (17/11) report (offrepo:report_1117) and the object report (docs/reports/object/FA26AI71_Object_Report.md).
 
 > **Findings.**
 > - Lane and detector accuracy gates passed (CULane reproduced within −0.44 to +1.04 F1; phone detector mAP50 0.5748), while parity, line-type, lane-change and fidelity gates failed; the phone lane and detector are therefore adequate for the pipeline but do not reproduce their PC teachers.
