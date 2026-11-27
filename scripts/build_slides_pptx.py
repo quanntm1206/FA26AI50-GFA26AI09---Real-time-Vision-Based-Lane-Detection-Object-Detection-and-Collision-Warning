@@ -33,6 +33,13 @@ SL = ROOT / "docs/reports/final/slides"
 DARK, GREY, LIGHT, ORANGE, PEACH, BLUE, GREEN, LINE, DKORANGE, WHITE = "1F2A37", "5B6573", "F5F6F8", "F27024", "FDEBDD", "0A6BB8", "1DAF4B", "E3E6EA", "C2500F", "FFFFFF"
 X0, W, Y0, Y1 = 3.45, 9.40, 1.45, 6.62
 NAV_REF = {0: 5, 1: 10, 2: 12, 3: 17, 4: 20, 5: 26}     # template slide (1-based) whose nav chrome is copied, per section
+CITES: dict[int, int] = {}      # thesis reference number -> number on the slides, in order of first citation
+
+
+def cite(n: int) -> int:
+    return CITES.setdefault(n, len(CITES) + 1)
+
+
 TITLE = "Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"
 
 # ------------------------------------------------------------------ markdown sources
@@ -437,7 +444,7 @@ def build(args) -> None:
     chip(s, X0, 1.45, 2.3, "Context")
     add_text(s, X0, 1.9, 4.6, 1.2, ["A forward collision warning (FCW) on one phone camera needs no radar and runs on the device; it is judged by false warnings as much as by hits."], size=14)
     chip(s, X0, 3.2, 2.3, "Motivation")
-    add_text(s, X0, 3.65, 4.6, 1.25, ["Drivers who meet false alarms learn to ignore the system, so quality is a pair: right and in-time warnings, and wrong ones. We count both (IVBSS valid-warning definition)."], size=14)
+    add_text(s, X0, 3.65, 4.6, 1.25, ["Drivers who meet false alarms learn to ignore the system, so quality is a pair: right and in-time warnings, and wrong ones. We count both (IVBSS valid-warning definition [%d]; false alarms [%d])." % (cite(2), cite(1))], size=14)
     chip(s, X0, 4.95, 2.3, "Key figure")
     add_text(s, X0, 5.4, 4.6, 1.2, [("26.9 false level-1 warnings per hour", {"bold": True, "color": ORANGE, "size": 18}), ("on our test drive, against a registered target of at most 1 per hour (Section 4.5)", {"size": 13, "color": GREY})])
     pic(s, DR / "charts/fig_teaser.png", X0 + 4.9, 1.45, 4.5, 4.9)
@@ -480,15 +487,15 @@ def build(args) -> None:
     set_lines(by_id(s, 4), ["Lane, detection and tracking, monocular range and TTC", "Open-source projects and the research gap"])
     set_notes(s, "Phần 2: các công trình liên quan và khoảng trống nghiên cứu.")
 
-    s = d.content(1, "Literature Review", note_text("Related work in one slide") if False else "Bảng so sánh các công trình gần nhất theo cùng các trục. Con số lấy từ chương 2 của báo cáo; ký hiệu [n] là số trong danh sách tham khảo của báo cáo. Kết thúc bằng khoảng trống: chưa có công trình báo cáo số false warning mỗi giờ cho pipeline chỉ dùng điện thoại (không phải tìm kiếm có hệ thống).")
+    s = d.content(1, "Literature Review", note_text("Related work in one slide") if False else "Bảng so sánh các công trình gần nhất theo cùng các trục. Con số lấy từ chương 2 của báo cáo; ký hiệu [n] là số trong slide References (đánh số theo thứ tự trích trong deck). Kết thúc bằng khoảng trống: chưa có công trình báo cáo số false warning mỗi giờ cho pipeline chỉ dùng điện thoại (không phải tìm kiếm có hệ thống).")
     rows = [["Study", "Approach", "Dataset", "Key result", "Role in this work"],
-            ["UFLD / UFLDv2 [5],[6]", "row-anchor lane detection", "CULane", "68.40 F1 (UFLD-R18)", "design of the phone lane student (800×320)"],
-            ["LaneATT [7]", "anchor-based lane detection", "CULane", "75.09 F1 (published)", "reproduced: 74.95 ± 0.39"],
-            ["CLRNet [8]", "cross-layer refinement", "CULane", "79.58 F1 (R18)", "teacher of the phone student"],
-            ["Dagan et al. [29]", "FCW from a single camera", "own", "TTC from box scale", "basis of the NAIVE baseline"],
-            ["openpilot [58], flowpilot [59]", "learned driving model", "comma-fleet data", "no false-warning rate published", "tier B comparators"],
-            ["Lyne-ADAS, Vehicle-CV-ADAS, open-adas", "own FCW rules (ground-plane / danger zone)", "India / COCO", "behaviour only", "tier A and B comparators"],
-            ["Parasuraman [1]; Breznitz [35]; Bliss & Acton [36]", "human factors of false alarms", "-", "false alarms lower trust", "why we count false warnings"],
+            ["UFLD / UFLDv2 [%d],[%d]" % (cite(5), cite(6)), "row-anchor lane detection", "CULane", "68.40 F1 (UFLD-R18)", "design of the phone lane student (800×320)"],
+            ["LaneATT [%d]" % cite(7), "anchor-based lane detection", "CULane", "75.09 F1 (published)", "reproduced: 74.95 ± 0.39"],
+            ["CLRNet [%d]" % cite(8), "cross-layer refinement", "CULane", "79.58 F1 (R18)", "teacher of the phone student"],
+            ["Dagan et al. [%d]" % cite(29), "FCW from a single camera", "own", "TTC from box scale", "basis of the NAIVE baseline"],
+            ["openpilot [%d], flowpilot [%d]" % (cite(58), cite(59)), "learned driving model", "comma-fleet data", "no false-warning rate published", "tier B comparators"],
+            ["Lyne-ADAS, Vehicle-CV-ADAS, open-adas [%d]" % cite(60), "own FCW rules (ground-plane / danger zone)", "India / COCO", "behaviour only", "tier A and B comparators"],
+            ["Parasuraman [%d]; Breznitz [%d]; Bliss & Acton [%d]" % (cite(1), cite(35), cite(36)), "human factors of false alarms", "-", "false alarms lower trust", "why we count false warnings"],
             ["This project", "phone pipeline + self-registered protocol", "A73 drive 4.31 h", "false warnings per hour with valid-warning labels", "fills the gap"]]
     table(s, X0, 1.45, [2.2, 2.0, 1.3, 1.9, 2.0], rows, size=10.5, row_h=0.5, hl_last=True)
     strip(s, X0, 6.0, W, 0.6, "Research gap:", "nobody reports false warnings per hour for a phone-only pipeline (we found none; not a systematic search).", size=12.5)
@@ -526,13 +533,13 @@ def build(args) -> None:
     s = d.content(2, "Data Collection & Preparation", note_text("Data: one drive, one phone"))
     pic(s, DR / "charts/fig_d3_data.png", X0, 1.45, 4.7, 3.6)
     add_text(s, X0 + 4.9, 1.45, 4.5, 3.7, [("Dataset 1: A73 drive (own)", {"bold": True, "color": DKORANGE, "size": 15}), ("15 segments at 1080p, 30 fps with GPS and IMU; 4 development (1.33 h) and 11 test segments (2.98 h)", {"size": 12.5}),
-                                            ("Dataset 2: public sets", {"bold": True, "color": DKORANGE, "size": 15}), ("CULane, BDD100K (lane and object), KITTI, comma2k19 (radar labels), CARLA (simulation)", {"size": 12.5})], after=6)
+                                            ("Dataset 2: public sets", {"bold": True, "color": DKORANGE, "size": 15}), ("CULane, BDD100K (lane and object), KITTI [%d], comma2k19 [%d] (radar labels), CARLA [%d] (simulation)" % (cite(52), cite(45), cite(53)), {"size": 12.5})], after=6)
     for k, (a, b) in enumerate([("15", "segments, 4.31 h"), ("87", "valid threats in test"), ("1 / 1 / 1", "driver / city / phone"), ("day", "daytime only")]):
         kpi(s, X0 + k * 2.37, 5.3, 2.2, 1.2, a, b)
 
     s = d.content(2, "Data Protection & Ethics", note_text("Data protection and ethics"))
     add_text(s, X0, Y0, W, 3.6, blk("Data protection and ethics")["on"], size=15, bullet=True, after=8)
-    strip(s, X0, 5.7, W, 0.9, "Limits:", "blur recall was not measured (50-frame audit); the language-model service and its data terms were not recorded.", size=13)
+    strip(s, X0, 5.7, W, 0.9, "Limits:", "faces and plates blurred with EgoBlur [%d]; blur recall was not measured (50-frame audit); the language-model service and its data terms were not recorded." % cite(50), size=13)
 
     # ================= 04 Experiments
     s = d.keep(16)
@@ -740,8 +747,8 @@ def build(args) -> None:
 
     s = d.content(5, "References", "Các tham khảo chính, đánh số theo danh sách tham khảo của báo cáo (IEEE).")
     refs = {int(m.group(1)): m.group(2) for m in (re.match(r"\[(\d+)\] (.*)", l.strip()) for l in read(DR / "references.md").split("\n")) if m}
-    show = [1, 2, 5, 6, 7, 8, 29, 35, 36, 45, 50, 52, 53, 58, 59, 60]
-    lines = ["[%d] %s" % (n, " ".join(refs[n].split())[:200]) for n in show if n in refs]
+    inv = sorted(CITES.items(), key=lambda kv: kv[1])
+    lines = ["[%d] %s" % (new, " ".join(refs[old].split())[:200]) for old, new in inv if old in refs]
     add_text(s, X0, Y0, W, 5.1, lines, size=11.5, after=5)
 
     s = d.keep(32)
