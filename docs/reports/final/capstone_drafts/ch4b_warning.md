@@ -10,7 +10,7 @@ An *onset* is the moment a lead's warning level rises from 0 to at least 1: leve
 
 Two limits apply. All labelled data come from one phone, one driver, one city (Ho Chi Minh City) and daytime. The first labeller labelled the development onsets and half of the comparison clusters; agreement on the threat flag is low (kappa 0.070, Section 3.4), so every metric that uses it depends on the labeller [src: docs/reports/final_RP_data/a75_labels/agreement_75f.json]. CARLA results are simulation: they bound what the pipeline can do and do not validate it as a collision-avoidance product.
 
-Most keys end in FAIL or in a recorded negative. Table C.4.13 shows three PASS verdicts (S6 on KITTI by its point estimate, the KLT signal step and S12), the categorised record counts five, and only two changed an app default: the geo_hold lead (after a passed ABBA) and S12 (after a failed ABBA, Section 4.3.4). Table 4.3.1 in Section 4.3.3 summarises the candidates by family and Table C.4.13 lists every one.
+Most keys end in FAIL or in a recorded negative. Table C.4.13 shows three PASS verdicts (S6 on KITTI by its point estimate, the KLT signal step and S12), and only two changed an app default: the geo_hold lead (after a passed ABBA) and S12 (after a failed ABBA, Section 4.3.4). Table 4.3.1 in Section 4.3.3 summarises the candidates by family and Table C.4.13 lists every one.
 
 ### 4.3.2 Where false warnings come from
 
@@ -30,7 +30,7 @@ A single feature cannot replace the lane. Ignoring leads beyond 30 m removes 32 
 
 ### 4.3.3 Candidate fixes and their fate
 
-Of 43 registered candidate rows, only S12 lowered false onsets with 0 valid threats lost on the test segments. Every rule that relied on camera quantities alone, without the map, failed its offline gate on the A73 data (one KITTI rule, S6, passed on its point estimate and was not used). Fourteen rows were scored on the 11 test segments and the others on KITTI, the development segments or CARLA; Table C.4.13 gives the amendment of each. Counts follow the Result column of that table, and several rows bundle more than one rule. Table 4.3.1 summarises them in five families and Table C.4.13 lists all of them: KITTI rules, A73 suppressors, onset gates and signals, lane and calibration, and earlier warning with new signals.
+Of 43 registered candidate rows, only S12 lowered false onsets with 0 valid threats lost on the test segments. Every rule that relied on camera quantities alone, without the map, failed its offline gate on the A73 data (one KITTI rule, S6, passed on its point estimate and was not used). Fourteen rows were scored on the 11 test segments and the others on KITTI, the development segments or CARLA; Table C.4.13 gives the amendment of each. Counts follow the Result column of that table, and several rows bundle more than one rule. Table 4.3.1 summarises them in five families (the S-numbers and other candidate names are defined in the amendment rows of Appendix A and Table C.4.13) and Table C.4.13 lists all of them: KITTI rules, A73 suppressors, onset gates and signals, lane and calibration, and earlier warning with new signals.
 
 **Table 4.3.1.** How many candidate fixes of each family were tried, scored on the test segments and passed?
 

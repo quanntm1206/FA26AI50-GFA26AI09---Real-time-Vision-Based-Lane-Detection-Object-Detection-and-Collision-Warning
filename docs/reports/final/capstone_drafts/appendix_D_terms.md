@@ -6,6 +6,7 @@ Table D.1. Which internal names appear in the body, and what do they mean?
 
 | Name | Meaning |
 |---|---|
+| Local labels | G1-G4, A1/A2, B1/B2, L1/L2, R0-R30 and V1/V2 name different things in different sections (gates, runs, rungs, levels, ablation rows); each section defines its own |
 | S0 / shipped stack | range v2m, TTC ekf_h, on40 gate and geo_hold lead selection, without a map gate |
 | S12 / map gate | offline OpenStreetMap divided-road gate that suppresses onsets on vehicles across a median |
 | on40 gate | leads farther than 40 m are ignored |
