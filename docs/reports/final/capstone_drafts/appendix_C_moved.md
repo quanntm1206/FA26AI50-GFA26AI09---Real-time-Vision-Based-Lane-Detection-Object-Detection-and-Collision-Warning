@@ -202,7 +202,7 @@ The student is UFLDv2 at 800×320 distilled from CLRNet-R18 and exported with QD
 
 All distance methods use Z = f·H/h and differ in how H is set. B1 uses textbook heights (car 1.5 m, van 2.0 m, truck 3.0 m, tram 3.5 m, pedestrian and cyclist 1.75 m). B2 is DisNet [13], a 3×100 perceptron with three seeds. V2 fits H_eff = median(Z·h/f) per class on the training day. V2-M (v2m) fits heights against the distance to the nearest corner. FUc adds a road-plane cue calibrated per camera without labels and fused in log space; it was added after the first validation run, so its validation score is optimistic. L1 and L2 are light learned heads, fixed on KITTI before nuScenes was opened. TTC methods: LS-5 is a least-squares fit of ln h over 5 frames; EKF-h (ekf_h) is an extended Kalman filter per track with state [ln scale, r], r = 1/TTC, sigma_a = 10 scaled by distance, sigma_e = 1.5, innovation gating and hysteresis (off only above 3.2 s for Warning and 1.8 s for Critical, hold at least 0.5 s), parameters locked on 09/11/2026; T3 adds a KLT scale cue. The detector for the distance tables is YOLOv10s at 640, matched one to one at IoU 0.5, unless a table names D1 [src: offrepo:report_1117#L398-L411].
 
-Detail of the distance and TTC ladder (Table 4.2.4). On the KITTI B1-eval tracks (D1 + ByteTrack, truth per ground-truth track, descriptive) the TTC error MiD (×10^-4) is 156.8 [140.7, 174.8] for the two-frame ratio, 119.4 [101.0, 142.3] for LS-5, 94.7 [83.9, 107.8] for EKF-h and 77.0 [67.6, 87.7] for T3, with 253.1, 89.3, 44.7 and 44.7 false alert events per hour; the same ordering holds on nuScenes (246.1, 96.3, 73.2, 57.4). The paired difference T3 − EKF-h on nuScenes is −15.18 [−22.40, −8.44], and EKF-h − LS-5 is −17.10 [−23.64, −10.60]. For distance, the paired differences on nuScenes (D1 boxes, nearest-face truth) are V2-M − B1 +0.0039 [−0.0004, +0.0077], FUc − V2-M −0.0016 [−0.0086, +0.0042] and L2 minus the D4 rung −0.0321 [−0.0460, −0.0174]; D5 − D4 on 2,460 tracked boxes is −0.0027 [−0.0062, +0.0011]. Rungs B2 (DisNet) and V2 have no value in the repository files read for Table 4.2.4: DisNet appears only as a published number from another paper, which is not like for like. [src: offrepo:depth_v12_compare#L1]
+Detail of the distance and TTC ladder (Table 4.2.4). On the KITTI B1-eval tracks (D1 + ByteTrack, truth per ground-truth track, descriptive) the TTC error MiD (×10^4) is 156.8 [140.7, 174.8] for the two-frame ratio, 119.4 [101.0, 142.3] for LS-5, 94.7 [83.9, 107.8] for EKF-h and 77.0 [67.6, 87.7] for T3, with 253.1, 89.3, 44.7 and 44.7 false alert events per hour; the same ordering holds on nuScenes (246.1, 96.3, 73.2, 57.4). The paired difference T3 − EKF-h on nuScenes is −15.18 [−22.40, −8.44], and EKF-h − LS-5 is −17.10 [−23.64, −10.60]. For distance, the paired differences on nuScenes (D1 boxes, nearest-face truth) are V2-M − B1 +0.0039 [−0.0004, +0.0077], FUc − V2-M −0.0016 [−0.0086, +0.0042] and L2 minus the D4 rung −0.0321 [−0.0460, −0.0174]; D5 − D4 on 2,460 tracked boxes is −0.0027 [−0.0062, +0.0011]. Rungs B2 (DisNet) and V2 have no value in the repository files read for Table 4.2.4: DisNet appears only as a published number from another paper, which is not like for like. [src: offrepo:depth_v12_compare#L1]
 
 Two yolo11s-cls heads are selected by the detector class: car (four size groups; CompCars) and truck (MIO-TCD), with 50 % of the training crops degraded to look like dashcam images. The first single classifier predicted a truck type for 66 % of BDD100K car boxes because truck classes came only from surveillance images. Version 2 reaches validation top-1 0.9105 (car) and 0.9474 (truck) on unseen models; on agent-labelled BDD100K silver labels 0.810 and 0.785, the truck figure only after a merge chosen on the same set (n = 93) and therefore optimistic. In CARLA the truck sub-type head was right on 0.31 of frames and was not adopted [src: docs/reports/object/FA26AI71_Object_Report.md#L177-L202].
 
@@ -249,7 +249,7 @@ Source: [src: offrepo:report_1117#L420-L432]
 
 ### C.3.7 External sets: depth ladder and published methods
 
-The tables below come from the distance and TTC module of the project (module `Distance_TTC_v2`) and are read from its locked result files. Names used in this report map to the module's names as follows: B1 is D0 (similar triangles), V2-M is D1 (nearest-face height prior), FUc is D2 with the ground-contact cue, EKF-h is T2, LS-5 is T1, T3 is T2 with the KLT scale cue, and L1 and L2 are the learned residual heads. Parameters were fixed on KITTI and each external set was scored once.
+The tables below come from the distance and TTC module of the project (module `Distance_TTC_v2`) and are read from its locked result files. Names used in this report map to the module's names as follows: B1 is D0 (similar triangles), V2-M is D1 (nearest-face height prior), FUc is D2 with the ground-contact cue, EKF-h is T2, LS-5 is T1, T3 is T2 with the KLT scale cue, L1 is the learned residual head on FUc and L2 the camera-invariant head. Parameters of D0 to D4, L1, L2 and T0 to T3 were fixed on KITTI only; nuScenes validation was opened once (v12) and later reused as a development set for OX-S; Argoverse 2 validation was opened once (v13).
 
 **Table C.3.6.** Depth ladder on Argoverse 2 and nuScenes validation (AbsRel, lower is better; YOLO boxes, nearest-face truth, main classes)
 
@@ -264,11 +264,11 @@ The tables below come from the distance and TTC module of the project (module `D
 | L2 camera-invariant head | 0.1091 [0.0978, 0.1201] | 0.1031 [0.0938, 0.1143] |
 | L2-int8 (phone) | 0.1097 [0.0989, 0.1204] | 0.1058 [0.0972, 0.1162] |
 
-The Argoverse 2 population is 67,098 objects (62,188 of the main classes) in 25 logs, of which 28,954 boxes are matched by the detector. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md]
+On Argoverse 2 the nearest-face truth comes from annotated cuboids (no LiDAR), and the median nearest-face distance is about 59 m. The Argoverse 2 population is 67,098 objects (62,188 of the main classes) in 25 logs, of which 28,954 boxes are matched by the detector. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md]
 
 **Table C.3.7.** Learned heads against published depth methods (AbsRel, lower is better; ground-truth boxes). The comparison is descriptive: conditions differ, and no claim of superiority is made.
 
-| Method | KITTI 3DOP validation, Car | KITTI 3DOP validation, all classes | nuScenes validation |
+| Method | KITTI 3DOP validation, Car | KITTI 3DOP validation, our 6 classes (paper: all but DontCare) | nuScenes validation |
 |---|---|---|---|
 | D0 similar triangles | 0.1328 [0.1254, 0.1428] | 0.1277 [0.1219, 0.1352] | 0.1293 [0.1090, 0.1501] |
 | L1 residual head | 0.0787 [0.0766, 0.0811] | 0.0816 [0.0795, 0.0837] | 0.1079 [0.0951, 0.1239] |
@@ -276,9 +276,9 @@ The Argoverse 2 population is 67,098 objects (62,188 of the main classes) in 25 
 | DisNet | 0.2649 | 0.2530 | 0.1847 |
 | DistFormer | 0.0997 | 0.1039 | 0.1116 (without MoM); 0.0813 (with MoM) |
 
-KITTI validation was opened many times, so the KITTI columns are descriptive. On nuScenes our heads are zero-shot (trained on KITTI only, 23 scenes, 4,345 objects), whereas the DistFormer and DisNet values are the published ones, trained on nuScenes. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md]
+KITTI validation was opened many times, so the KITTI columns are descriptive. The truth is LiDAR p10 on KITTI and the 3D-box centre on nuScenes, where our prediction is the near face plus half the class-prior length. On nuScenes our heads are zero-shot (trained on KITTI only) and scored on 23 validation scenes (4,345 objects); the DistFormer and DisNet values are published, trained on nuScenes and scored on the full validation split. Source: [src: GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md]
 
-**Table C.3.8.** TTC models of the literature against the per-object TTC of this work (MiD ×10^4, lower is better)
+**Table C.3.8.** Published TTC models: published MiD and our rerun of the released checkpoints (per pixel, KITTI K-40, before the lock; MiD ×10^4, lower is better)
 
 | Model | Published | Our rerun | Scored |
 |---|---|---|---|
