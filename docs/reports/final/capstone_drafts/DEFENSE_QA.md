@@ -61,7 +61,7 @@ A1 was first set at 1 per hour by the group and was revised after the A73 result
 - Say: the map-gate variants failed under both counting treatments, but I do not claim labelling was unnecessary: further labels cannot reverse a hard-cap loss of an already labelled onset, yet they could change the credit for invalid onsets removed.
 
 **14. "Do the ablation intervals apply to valid threats?"**
-- Say: only to the reported caught-threat tally (97 to 53 for V1 against OURS; 40 to 58 for V2 against OURS_PC), whose counting rule is undocumented. They do not apply to scorer-labelled onsets or distinct threats.
+- Say: only to the reported caught-threat tally (53 for V1 against 97 for OURS; 40 to 58 for V2 against OURS_PC), whose counting rule is undocumented. They do not apply to scorer-labelled onsets or distinct threats.
 
 **15. "Your UI shows SAFE. Is the scene safe?"**
 - Say: no; SAFE means no active warning. The label should read NO ACTIVE WARNING; the thesis states this and the footer says the app is a research prototype.
@@ -80,6 +80,33 @@ A1 was first set at 1 per hour by the group and was revised after the A73 result
 
 **20. "What do the label batches b3 and b4 cover?"**
 - Say: b3 is the label batch for the Lyne phone run (reported size 37) and b4 the 26 new ablation clusters. The report does not map b3 entries to scored onsets; after matching, no LYNE_PHONE onset was unlabelled.
+
+**21. "Which number goes into the A1 test, 26.9 or 24.2? And does the upper bound pass?"**
+- Say: A1 is claimed only if the Poisson 95 % upper bound is at most 17.2 per hour (Table 3.1). For S12 the offline rate is 24.20 per hour with an interval of 18.93 to 30.47, so A1 is not met; 26.9 belongs to OURS, the PC mirror scored under addendum 75a, and is not the number of the A1 test.
+
+**22. "Under which rules did the CARLA closed loop run? Are they the app's?"**
+- Say: no. The loop uses the PC pipeline's own rule: warning at TTC below 3.5 s in two frames, no range gate, lead taken from the lane with a strict corridor, and in pass 2 the ego brakes at maximum 1.2 s after the first warning. 22 of 22 is a rerun after a controller fix, with a Clopper-Pearson lower bound of 0.846.
+
+**23. "Is the lane parity improvement from 0.9033 to 0.953 a like-for-like step?"**
+- Say: no. 0.9033 is the strict phone-versus-PC parity of the first fp16 GPU export (0.9433 under the tolerant rule, gate 0.95); 0.953 is the app run of the shipped QDQ u16 HTP export, a different export and runtime. Do not subtract them.
+
+**24. "Write the S12 rule exactly."**
+- Say: S12 blocks only a new onset, when GPS matches a divided road, ego speed is known, the lead has at least 3 samples in 1.0 s, the negated range slope exceeds ego speed plus 2 m/s and the absolute lateral slope is below 0.5 m/s. Missing GPS, unknown speed or an undivided road never blocks. It is a heuristic and does not verify the lead's carriageway.
+
+**25. "Does changing the height prior change warnings if TTC does not use it?"**
+- Say: the raw box-scale TTC for a fixed track does not use the prior, but range does, and range acts through the on40 gate, lead selection and S12; so the prior can change whether an onset is issued: a lower range can move the lead under the 40 m limit or the closing-speed ceiling of the on40 gate, change which lead is nearest, or push the implied closing speed under the 0.5 m/s floor so that no TTC is emitted.
+
+**26. "A system that flickers 0, 1, 0, 1 on one real threat: how many valid-threat onsets?"**
+- Say: it can score several onsets for one threat, which is why valid-threat onsets are not recall. Counting per event with one hit per system per threat needs event identities that the labels do not provide; the report states this and claims no miss rate.
+
+**27. "0 of 7 per NCAP scenario, the 1.4 s rule gap and 22 of 22: do they contradict each other?"**
+- Say: no, they measure different things. 0 of 7 uses the true TTC at audible onset against the NHTSA lines; 1.4 s is the gap in elapsed lead time before impact against a 2.4 s reference in the oracle ladder; 22 of 22 is the PC closed loop with its own 3.5 s rule, rerun after a controller fix. They must not be mixed or subtracted.
+
+**28. "Prove that the drop from 26.9 to 17.5 per hour comes from the lane polygon being wrong."**
+- Say: the study cannot. The lead-selector swap changes the polygon and the hold together, the 94 % audit covers the development subset only, and the time-based label matcher does not verify the vehicle. The scorer counts 97 and 57 valid-threat onsets, and no paired interval is reported for that contrast.
+
+**29. "F13 runs at 12.17 FPS. Does that mean 10 fresh TTC updates per second, and what is the latency?"**
+- Say: no. 12.17 is processed frames per second; the detector ran 6.77 calls per second in minutes 5 to 20 and intermediate frames reuse the last TTC. Capture-to-audible latency was not measured, and the hot runs (9.80 and 5.17) lost the marginal warning at 560 s.
 
 ## Strengths to lead with
 - Negative results kept and counted (43 candidate rows, one positive, flagged as hypothesis).
