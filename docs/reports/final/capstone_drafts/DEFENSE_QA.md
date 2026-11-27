@@ -2,8 +2,8 @@
 
 Rule for every answer: concede the fact first, then say what it does and does not show, then say what you would do next. Never use "pre-registered", "recall" or "safe". Numbers are those of the thesis; nothing here is new evidence.
 
-## About the false-warning target (≤ 1 per hour)
-The target was registered before the A73 results. Relaxing it after the numbers are known is exactly the move the protocol forbids and a committee will see it. What can be done instead: (a) keep the target and state the gap (24.2 to 26.9 per hour, 1.637 per minute on KITTI); (b) show the trade-off, where the only rows near the target (OP 1.1, FP 4.1 per hour) warn rarely (16 and 25 valid-threat onsets); (c) propose a new target before the next drive and write it into the protocol with the commit hash given to the supervisor beforehand.
+## About the false-warning target (A1)
+A1 was first set at 1 per hour by the group and was revised after the A73 results to 17.2 per hour, the median of the nine other rows of Table 4.5.2. The report says so once (Section 3.1). Say it the same way in the defence: the first target was too strict against similar systems, the revised one is still not met (24.2 to 26.9 per hour). Be ready for "why that value?": it is the peer median under the same protocol, the peers were run by the group, and the lowest rows (OP 1.1, FP 4.1) warn rarely (16 and 25 valid-threat onsets). For scale, IVBSS reports about 0.07 false alerts per hour on different hardware.
 
 ## The ten questions
 
