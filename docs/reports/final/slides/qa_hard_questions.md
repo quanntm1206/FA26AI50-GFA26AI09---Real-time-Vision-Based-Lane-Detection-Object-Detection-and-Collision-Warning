@@ -24,13 +24,13 @@ Trả lời: Khoảng Poisson giả định độc lập nên thường quá h�
 Bằng chứng: §3.4.
 
 **A5. 97 valid-threat onsets có nghĩa OURS bắt được 97 threat không?**
-Trả lời: Không. Đó là số onset, một threat có thể cho nhiều onset. Số threat theo cách đếm đã đăng ký ở §4.3 là 87. Khác biệt đến từ cách đếm (addendum 75a gap-filled), không phải từ hai tập threat khác nhau.
-Bằng chứng: §4.5.1, Table 4.5.2.
+Trả lời: Không. Đó là số onset, một threat có thể cho nhiều onset. Số threat theo cách đếm đã đăng ký ở §4.3 là 87. Khác biệt đến từ cách đếm (addendum 75a gap-filled) và bộ nhãn khác của §4.5; báo cáo không chứng minh rằng hai tập threat trùng nhau.
+Bằng chứng: §4.5.3, Table 4.5.2.
 Đừng nói: "recall của OURS là ..." hoặc "bắt được 97 threat".
 
 **A6. Vì sao 26,2, 24,2 và 26,9 khác nhau?**
 Trả lời: 26,2 là S0 (chưa có cổng bản đồ) theo cách đếm của addendum 58; 24,2 là S12 cùng cách đếm; 26,9 là hàng OURS của bảng so sánh, đếm theo addendum 75a và PC mirror của app. Chênh lệch do cách đếm 0,7 đến 2,7 mỗi giờ, bằng cỡ hiệu ứng S12, nên không so chéo các mục.
-Bằng chứng: §4.5.1, Appendix D.
+Bằng chứng: §4.5.3, Appendix D.
 
 ## B. Nhãn và độ tin cậy dữ liệu
 
@@ -41,7 +41,7 @@ Bằng chứng: §3.4, §4.5.1, §6.3.
 
 **B2. Nhãn của OURS có thiên vị không?**
 Trả lời: Có khả năng. Phần lớn onset của OURS được gán nhãn trong các phiên trước, không blind với hệ (chỉ 17 cluster onset của OURS mới ở các trang blind). Điều này có lợi cho hàng OURS. Nhóm chưa có bản gán nhãn lại blind để đo mức lệch.
-Bằng chứng: §4.5.1, §4.5.6.
+Bằng chứng: §4.5.6.
 Việc cần làm nếu còn thời gian: gán nhãn lại blind một mẫu onset OURS.
 
 **B3. Vì sao dùng định nghĩa IVBSS?**
@@ -100,7 +100,7 @@ Bằng chứng: §3.5, §4.4.4.
 
 **E3. Cảnh báo audible chưa đạt gate thì vì sao app vẫn có?**
 Trả lời: App hiển thị cả hai mức như cách trình bày của mức đã tính, không đổi ngưỡng hay mô hình, và chân trang ghi rõ gate chưa đạt.
-Bằng chứng: §4.4.3, §5.5.
+Bằng chứng: §4.4.3, §5.4.
 
 ## F. Tái lập và đạo đức
 
@@ -126,6 +126,48 @@ Bằng chứng: §1.5, Table 0.1.
 **G2. Vì sao không tự huấn luyện một mô hình chọn lead?**
 Trả lời: Các lần fine-tune mô hình làn trên cặp ego do owner gán chỉ cải thiện 1,56 điểm so với 10 điểm yêu cầu và không vượt gate; đây là hướng tương lai (mô hình có nhãn opposite-carriageway rõ ràng).
 Bằng chứng: Table C.4.13, §6.4.
+
+## I. Câu hỏi khó bổ sung (từ vòng review giả lập hội đồng)
+
+**I1. LYNE và SDI ít false warning hơn mà không kém valid-threat onset đo được; vì sao gọi là đánh đổi chứ không phải thua?**
+Trả lời: Table 4.5.3: so với LYNE, OURS có nhiều false hơn 9,7 mỗi giờ [2,0; 18,2] nhưng hiệu valid-threat onset là 19 [−16; 61], không đo được; SDI tương tự (18 [−18; 63]). Với LYNE, SDI, VCA_A và PHONE_NAIVE nhóm không claim được lợi thế nào về valid-threat. Cách đọc "đánh đổi" chỉ đúng với OP, FP, OURS_PC, LYNE_A và OADAS_A.
+Bằng chứng: §4.5.3. Đừng nói: "OURS đổi false lấy recall" nói chung.
+
+**I2. D-d có được huấn luyện trên frame của các segment mà bạn chấm cảnh báo không?**
+Trả lời: D-d là công thức D-b cộng các frame A73 fold A do người gán nhãn, lặp mười lần (§3.3). Các fold object là nhóm phiên của cùng một drive; độ chính xác detector đo trên fold B. Ảnh hưởng lên điểm cảnh báo của 11 segment chưa được đo; §4.5.1 ghi đây là lợi thế cho OURS. Danh sách segment nào thuộc fold nào nằm trong tài liệu nội bộ, chưa có trong chương nào.
+Bằng chứng: §3.3, §4.5.1.
+
+**I3. T3, bt_k và kết quả máy nóng đều dựa trên một sự kiện thật ở giây 560. Một sự kiện có đủ bằng chứng không?**
+Trả lời: Không. Sự kiện đó biên: TTC nhỏ nhất của lead là 2,77 s so với ngưỡng 2,7 s (§5.2), nên phụ thuộc frame rate. Hai lần chạy A cho 4 và 11 false onset (§3.4), nên ABBA một clip không phân giải được các hiệu ứng nhỏ hơn biến thiên giữa các lần chạy. Đây là kết quả gate, không phải kích thước hiệu ứng.
+Bằng chứng: §5.2, §3.4.
+
+**I4. Người thiết kế S12 cũng là người gán nhãn các onset dùng để chấm nó. Ai kiểm tra nhãn?**
+Trả lời: Nhãn của §4.3 (78 và 87) do owner gán, một người (§3.4). Người gán nhãn thứ hai và các kappa chỉ áp dụng cho các cluster của §4.5; chỉ onset mới mới vào trang blind. Chưa có gán nhãn lại độc lập cho nhãn của §4.3.
+Bằng chứng: §3.4, §4.5.1.
+
+**I5. Vì sao S12 trở thành mặc định dù quyết định đã đăng ký là không đổi mặc định?**
+Trả lời: Quyết định đã đăng ký là không đổi mặc định khi ABBA không xác nhận. Owner quyết định đặt S12 làm mặc định; ghi rõ là owner override, không có video A/B. S12 chặn rất ít onset mỗi 20 phút, nhỏ hơn biến thiên giữa các lần chạy nên ABBA này không thể xác nhận. Mặc định dựa trên kết quả offline borderline và một phán đoán, và báo cáo nói rõ.
+Bằng chứng: §4.3.4, §3.5.
+
+**I6. Có khoảng 30 valid-threat onset mỗi giờ, còn IVBSS chỉ có 0,15 đến 0,2 cảnh báo mỗi giờ. Định nghĩa threat của nhóm có quá rộng không?**
+Trả lời: Có thể. §4.4.3 báo cáo đúng khoảng cách này và đó là lý do đăng ký hai tầng cảnh báo (advisory và imminent). Chỉ 5 trên 128 threat là imminent và cờ threat có kappa 0,070. Số liệu IVBSS là bối cảnh, không phải dữ liệu so sánh được.
+Bằng chứng: §4.4.3, §2.
+
+**I7. 37 s xuống 0,6 s là so với baseline độ dốc khoảng cách; ekf_h có thực sự giúp trên đường thật không?**
+Trả lời: Baseline 37,23 s là TTC từ độ dốc khoảng cách; so với LS-5 (1,14 s) mức giảm nhỏ hơn và LS-5 cảnh báo sai nhiều hơn (§4.2). Nhưng bộ lọc làm giảm sai số TTC trên KITTI không làm giảm false warning trên drive A73 (§6.2), và NAIVE không có ekf_h mà ít onset sai hơn, dù so sánh này lẫn ba thành phần.
+Bằng chứng: Table 4.2.4, §6.2.
+
+**I8. Cổng on40 giới hạn thời gian cảnh báo ở tốc độ cao; việc không đạt NCAP có nằm sẵn trong thiết kế không?**
+Trả lời: Một phần. §4.4.1: cổng giảm false warning ở §4.3 cũng giới hạn thời gian cảnh báo ở tốc độ cao. Cổng phụ thuộc tốc độ chưa được đăng ký; đây là hướng tương lai.
+Bằng chứng: §4.4.1.
+
+**I9. Xe hai bánh chiếm đa số giao thông ở Việt Nam; hệ thống làm gì cho chúng?**
+Trả lời: Ít điều đã được kiểm chứng. Perception mất 1,0 s với xe hai bánh so với 0,0 s với ô tô; range của xe hai bánh lệch xa +73 % dưới 10 m (§4.4.1). Rider height prior sửa độ lệch range nhưng mất một valid threat (Table 4.3.3) và bị gate fail. CARLA không vẽ đèn phanh xe hai bánh nên tín hiệu này chưa được kiểm.
+Bằng chứng: §4.4.1, Table 4.3.3.
+
+**I10. OURS và PHONE_OURS là cùng một hệ nhưng valid-threat onset khác nhau đo được. Cái nào là thật?**
+Trả lời: OURS là stack được ship, replay qua PC mirror của app trên 11 segment; PHONE_OURS là app chạy trực tiếp trên 6 segment (§4.5.3, §4.5.4). Mirror khớp các dòng lead của app ở mức 0,99983 (§4.3.5), nhưng các lần chạy trực tiếp biến thiên. Khác biệt cho thấy biến thiên giữa lần chạy và replay, không phải hai hệ khác nhau.
+Bằng chứng: §4.5.3, §4.5.4, §4.3.5.
 
 ## H. Mẹo trả lời
 
