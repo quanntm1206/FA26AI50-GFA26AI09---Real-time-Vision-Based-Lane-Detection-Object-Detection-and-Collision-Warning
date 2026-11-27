@@ -108,6 +108,24 @@ A1 was first set at 1 per hour by the group and was revised after the A73 result
 **29. "F13 runs at 12.17 FPS. Does that mean 10 fresh TTC updates per second, and what is the latency?"**
 - Say: no. 12.17 is processed frames per second; the detector ran 6.77 calls per second in minutes 5 to 20 and intermediate frames reuse the last TTC. Capture-to-audible latency was not measured, and the hot runs (9.80 and 5.17) lost the marginal warning at 560 s.
 
+**30. "Two systems alert 0.4 s apart on different vehicles; your matcher gives both the same label. What is the validity of the comparison?"**
+- Say: the matcher takes the nearest label within 1 s and does not verify that the label refers to the vehicle selected by that onset. The two counting conventions test sensitivity to missing labels, not to mismatched targets, and kappa 0.990 is an owner review concordance. So the false rates and strict PPV of the comparison are descriptive, and a blind onset-by-vehicle audit is the missing step.
+
+**31. "OADAS_A: 26.9 minus 39.5 is -12.6 per hour, but your paired estimate is -8.1. Which is right?"**
+- Say: both. The pooled rates are over each system's own scored time; the paired estimate is the mean over the segments both systems cover. Segment pairing does not prove identical scored time within a segment, so the same-footage claim is limited to the same source recordings.
+
+**32. "Which output runs at 10 Hz, on which build?"**
+- Say: processed frames per second of the replay (12.17, minutes 5 to 20, three cool-start runs on one clip); the detector gave 6.77 calls per second, so fresh TTC updates are at most that. Phone runs record model hashes, not an app commit, so the build is not pinned by this report.
+
+**33. "Show that no D-d training frame is in the 11 warning segments."**
+- Say: I cannot; there is no frame-to-segment crosswalk. Fold B was left out of the stated D-d fine-tune but opened many times in development, with provisional labels and one seed per arm. The warning evaluation is therefore not shown to be free of training footage.
+
+**34. "Is the 9.4 per hour of the lead swap the effect of the selector on the device?"**
+- Say: no. The swap replays fixed input logs; on the device the lead also drives the detection schedule, so the effect with a responding scheduler was not measured.
+
+**35. "The imminent tier's audible false rate of 9.75 per hour: which system, and does it pass?"**
+- Say: 9.75 is S0 (S12 is 8.40). It passes the 13.1 limit as a point estimate; the upper bound 14.00 does not.
+
 ## Strengths to lead with
 - Negative results kept and counted (43 candidate rows, one positive, flagged as hypothesis).
 - Root cause measured and a one-factor ablation (9.4 per hour, CI 3.0 to 17.4).
