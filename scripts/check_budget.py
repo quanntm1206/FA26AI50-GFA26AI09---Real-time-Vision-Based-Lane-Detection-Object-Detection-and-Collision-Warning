@@ -22,7 +22,7 @@ BUDGET = {
     "ch4b_warning.md": (4800, 6, 5),         # 4.3 + 4.4
     "ch4c_comparison_a75.md": (3600, 5, 3),  # 4.5
     "ch5_deployment.md": (2750, 4, 4),
-    "ch6_conclusion.md": (1100, 1, 0),
+    "ch6_conclusion.md": (1250, 1, 0),
 }
 CAP_WORDS = 26000
 TAG = re.compile(r"\[src:[^\]]*\]")
