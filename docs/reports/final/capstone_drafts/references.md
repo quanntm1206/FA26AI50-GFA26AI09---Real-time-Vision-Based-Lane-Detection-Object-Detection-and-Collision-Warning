@@ -68,11 +68,11 @@
 
 [34] Euro NCAP, AEB/LSS VRU Systems Test Protocol v4.4
 
-[35] S. Breznitz, Cry Wolf: The Psychology of False Alarms. Hillsdale, NJ: Lawrence Erlbaum, 1984.
+[35] S. Breznitz, Cry Wolf: The Psychology of False Alarms. Hillsdale, NJ: Lawrence Erlbaum Associates, 1984.
 
-[36] J. P. Bliss and S. A. Acton, "Alarm mistrust in automobiles: how collision alarm reliability affects driving," Applied Ergonomics, vol. 34, no. 6, pp. 499-509, 2003.
+[36] J. P. Bliss and S. A. Acton, "Alarm mistrust in automobiles: how collision alarm reliability affects driving," Applied Ergonomics, vol. 34, no. 6, pp. 499-509, 2003, doi:10.1016/j.apergo.2003.07.003.
 
-[37] D. N. Lee, "A theory of visual control of braking based on information about time-to-collision," Perception, vol. 5, no. 4, pp. 437-459, 1976.
+[37] D. N. Lee, "A theory of visual control of braking based on information about time-to-collision," Perception, vol. 5, no. 4, pp. 437-459, 1976, doi:10.1068/p050437.
 
 [38] Mobileye, "Headway monitoring warning," https://ims.mobileye.com/fleets/uk/technology/headway-monitoring-warning/ (accessed 29/10/2026).
 
