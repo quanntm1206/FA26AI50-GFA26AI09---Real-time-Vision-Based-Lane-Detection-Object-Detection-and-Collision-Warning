@@ -47,7 +47,7 @@ An amendment is a rule and gate set registered in the warning protocol before it
 | 42 (+42b) | 2026-11-23 | S6 standstill suppression; amendment-41 rule, confirm once on KITTI test. | 1.637 to 1.286 /min, recall unchanged; post-hoc CI95 [-0.979, 0.000]. PASS (point estimate). |
 | 43 | 2026-11-23 | Review fixes: S6 r0 vs r10 on A73 dev; improvement only if CI upper < 0. | S6 removes 0 invalid, 1 valid threat; kappa 0.809 / 0.611. Descriptive. |
 | 44 | 2026-11-23 | Does S3 do better under a braking-need label (comma2k19)? No selection. | S3 removes radar-true onsets faster than false ones; hard-brake recall 1/4 vs 2/4. Descriptive. |
-| 45 | 2026-11-23 | Error analysis of 107 labelled A73 dev onsets; no fix selected. | 62 invalid /h; 94 % oncoming or adjacent vehicles in ego polygon. Descriptive. |
+| 45 | 2026-11-23 | Error analysis of 107 labelled A73 dev onsets; no fix selected. | 62 invalid of 107 onsets (1.0 h); 94 % oncoming or adjacent vehicles in ego polygon. Descriptive. |
 | 46 | 2026-11-23 | CLRNet-R18 teacher lane excludes >= 50 % invalid, keeps >= 90 % valid threats. | Teacher-out 39 %, teacher-in 53 %; no teacher pair on half of frames. FAIL. |
 | 47 | 2026-11-23 | Self-calibration and IMU path corridor: drop >= 30 % invalid, 0 valid threats. | Every point drops >= 12 valid threats. NOT PASS. |
 | 48 | 2026-11-23 | Loop 48a-48d: drop >= 19 / 62 invalid, lose 0 / 36 valid threats; max 4 iterations. | Best 48c: 19 / 62 invalid, 1 / 36 threat lost. NOT PASS (loop stopped). |
@@ -78,5 +78,5 @@ An amendment is a rule and gate set registered in the warning protocol before it
 | stats_plan_v1 | 2026-11-26 | Re-analysis of A73 test with no new tuning; no gate. | S12 minus S0 false level >= 1: -2.02 /h (95 % [-3.84, -0.42]); 0 threats lost. Descriptive. |
 | 73 | 2026-11-26 | Rider height prior: G1 CARLA range bias <= 0.10, G2 no harm on A73. | H_rider 1.504 m; G1 PASS; G2 lost 1 valid threat. FAIL (G2). |
 | 74 (+74a) | 2026-11-26 | Phone OURS vs NAIVE on A73 (6 segments): claim if paired CI excludes 0, both countings. | False level >= 1: 30.0 vs 14.7 /h, CI [4.06, 29.46]. OURS more false. |
-| 75 (+75a-75h) | 2026-11-26 | OURS vs 9 open-source systems on A73; claim only if paired bootstrap CI excludes 0. | OURS 26.9 /h, 97 caught; more false than 6 of 9. Descriptive; label-set dependent. |
+| 75 (+75a-75h) | 2026-11-26 | OURS vs 9 other rows (6 open-source projects and OURS_PC) on A73; claim only if paired bootstrap CI excludes 0. | OURS 26.9 /h, 97 caught; more false than 6 of 9. Descriptive; label-set dependent. |
 | 76 (+76a) | 2026-11-26 | Which factor explains OURS 26.9 vs OURS_PC 19.1 /h? One-factor swap, no gate. | Corridor lead on phone tracks: 26.9 to 17.5 /h; geo_hold on PC tracks: 19.1 to 22.2. Descriptive. |
