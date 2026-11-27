@@ -38,12 +38,12 @@ Table 2.1. Which open-source systems are compared, and in what role?
 
 | System | Licence | Role in our comparison |
 |---|---|---|
-| openpilot v0.11.2 | MIT | learned driving model; its only FCW when not engaged is a learned hard-brake predictor |
-| flowpilot | GPL-3.0 | openpilot-derived phone port; same disengaged FCW |
-| Vehicle-CV-ADAS | GPL-3.0 | COCO detector with its own FCW rule |
-| Lyne-ADAS | MIT | own FCW rule (ground-plane range, looming TTC) with an Indian-roads detector |
-| open-adas | MIT | danger-zone rule only; its weights are unavailable, so it runs on our detector |
-| self-driving-ish | Apache-2.0 | detector and depth, no FCW; tier B only |
+| openpilot v0.11.2 (OP) | MIT | learned driving model; its only FCW when not engaged is a learned hard-brake predictor |
+| flowpilot (FP) | GPL-3.0 | openpilot-derived phone port; same disengaged FCW |
+| Vehicle-CV-ADAS (VCA) | GPL-3.0 | COCO detector with its own FCW rule |
+| Lyne-ADAS (LYNE) | MIT | own FCW rule (ground-plane range, looming TTC) with an Indian-roads detector |
+| open-adas (OADAS) | MIT | danger-zone rule only; its weights are unavailable, so it runs on our detector |
+| self-driving-ish (SDI) | Apache-2.0 | detector and depth, no FCW; tier B only |
 
 Source: [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.systems].
 
