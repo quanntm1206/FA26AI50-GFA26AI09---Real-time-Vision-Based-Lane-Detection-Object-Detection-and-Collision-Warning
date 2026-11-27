@@ -77,6 +77,6 @@ An amendment is a rule and gate set registered in the warning protocol before it
 | 72 | 2026-11-26 | Where is warning time lost? Oracle ladder; d_rule largest, CIs exclude 0. | Median d_rule 1.4 s, d_perc 0.6 s, d_est 0.0 s. PASS (H72 SUPPORTED). |
 | stats_plan_v1 | 2026-11-26 | Re-analysis of A73 test with no new tuning; no gate. | S12 minus S0 false level >= 1: -2.02 /h (95 % [-3.84, -0.42]); 0 threats lost. Descriptive. |
 | 73 | 2026-11-26 | Rider height prior: G1 CARLA range bias <= 0.10, G2 no harm on A73. | H_rider 1.504 m; G1 PASS; G2 lost 1 valid threat. FAIL (G2). |
-| 74 (+74a) | 2026-11-26 | Phone OURS vs NAIVE on A73 (6 segments): claim if paired CI excludes 0, both countings. | False level >= 1: 30.0 vs 14.7 /h, CI [4.06, 29.46]. OURS more false. |
+| 74 (+74a) | 2026-11-26 | Phone OURS vs NAIVE on A73 (6 segments): claim if paired CI excludes 0, both countings. | False level >= 1: Pessimistic false level >= 1: 30.0 vs 14.7 /h, paired 95 % CI [4.06, 29.46]. Optimistic paired interval not reported; the registered verdict is not verifiable from the reported results. |
 | 75 (+75a-75h) | 2026-11-26 | OURS vs 9 other rows (6 open-source projects and OURS_PC) on A73; claim only if paired bootstrap CI excludes 0. | OURS 26.9 /h, 97 caught; more false than 6 of 9. Descriptive; label-set dependent. |
 | 76 (+76a) | 2026-11-26 | Which factor explains OURS 26.9 vs OURS_PC 19.1 /h? One-factor swap, no gate. | Corridor lead on phone tracks: 26.9 to 17.5 /h; geo_hold on PC tracks: 19.1 to 22.2. Descriptive. |
