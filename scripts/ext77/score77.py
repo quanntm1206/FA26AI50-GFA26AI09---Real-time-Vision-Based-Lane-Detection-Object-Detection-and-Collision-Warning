@@ -63,6 +63,7 @@ def lead_frames(seg: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     tr.loc[j["_row"].to_numpy(), "naive_ttc_s"] = j["naive_ttc_s"].to_numpy()
     coverage = {"lead_rows": int(len(lead)), "with_shadow_row": int(j["naive_level"].notna().sum()),
                 "raw_lead_rows": int((pd.to_numeric(raw["is_lead"], errors="coerce") == 1).sum())}
+    tr.attrs["frames_ms"] = np.unique(pd.to_numeric(met["video_ms"], errors="coerce").dropna().to_numpy(float))
     return tr, coverage
 
 
@@ -73,13 +74,20 @@ def gps_speed(seg: str):
 
 
 def frame_table(tr: pd.DataFrame) -> pd.DataFrame:
-    """One row per video_ms: the max-level lead row (as loso_eval / tier_eval)."""
-    lead = tr[pd.to_numeric(tr["is_lead"], errors="coerce").fillna(0) == 1].copy()
+    """addendum 77b: one row per PROCESSED frame of the raw run (metrics.csv video_ms); the max-level real lead row of that frame
+    (rows inserted by the 75a fill have no track_id and are ignored), level 0 / no N* when the frame has no lead row."""
+    real = tr[pd.to_numeric(tr["track_id"], errors="coerce").notna()]
+    lead = real[pd.to_numeric(real["is_lead"], errors="coerce").fillna(0) == 1].copy()
     for c in ("video_ms", "ttc_s", "range_m", "v2m_m", "naive_ttc_s"):
         lead[c] = pd.to_numeric(lead[c], errors="coerce")
     lead["level"] = pd.to_numeric(lead["level"], errors="coerce").fillna(0).astype(int)
     lead = lead.dropna(subset=["video_ms"]).sort_values(["video_ms", "level"], ascending=[True, False], kind="stable")
-    return lead.drop_duplicates("video_ms").reset_index(drop=True)
+    lead = lead.drop_duplicates("video_ms")
+    frames = pd.DataFrame({"video_ms": tr.attrs["frames_ms"]})
+    ft = frames.merge(lead[["video_ms", "level", "ttc_s", "range_m", "v2m_m", "naive_level"]], on="video_ms", how="left")
+    ft["level"] = ft["level"].fillna(0).astype(int)
+    ft["naive_level"] = ft["naive_level"].fillna(0).astype(int)
+    return ft
 
 
 # ------------------------------------------------------------------ visual tier
