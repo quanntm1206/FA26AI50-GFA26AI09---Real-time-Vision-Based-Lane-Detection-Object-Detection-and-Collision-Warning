@@ -64,6 +64,14 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         tracks.flush()
     }
 
+    /** amendment 77 (two_tier on): naive.csv, opened on the first row (runs with two_tier off have no such file). */
+    private var naive: java.io.PrintWriter? = null
+    @Synchronized fun naiveRow(row: String) {
+        val w = naive ?: File(dir, "naive.csv").printWriter().also { it.println(NaiveShadow.CSV_HEADER); naive = it }
+        w.println(row)
+        w.flush()
+    }
+
     @Synchronized fun metric(row: String) { metrics.println(row); metrics.flush() }
     @Synchronized fun event(tNs: Long, kind: String, detail: String) {
         events.println(listOf(tNs.toString(), kind, detail.replace(",", ";")).joinToString(","))
@@ -93,5 +101,6 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         runCatching { thermal.close() }
         runCatching { tracks.close() }
         runCatching { lanes?.close() }
+        runCatching { synchronized(this) { naive?.close() } }
     }
 }

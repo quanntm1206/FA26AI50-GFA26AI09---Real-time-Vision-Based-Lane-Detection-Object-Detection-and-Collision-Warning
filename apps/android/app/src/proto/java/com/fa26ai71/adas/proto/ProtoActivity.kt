@@ -274,6 +274,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private val tailgateTier = TailgateTier()
     private var alertSounds: AlertSounds? = null
     @Volatile private var alertTier = AlertTiers.Tier.NONE
+    /** amendment 77: the drawn [alertTier] of the last frame comes from N* (two_tier=visual), not from the lead level */
+    @Volatile private var alertFromNaive = false
     private val alertsActive: Boolean get() = headless?.alerts ?: true
     /** amendment 5 (CI): cut-in warnings started in this run (the overlay beeps when it rises); processFrame thread only */
     @Volatile private var cutInEventCount = 0L
@@ -1474,6 +1476,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         stageGated = fpsConfig.ttcGateOn40, onsetBlocked = out.leadOnsetBlocked)
                 })
             }
+            // amendment 77 (two_tier on): N* of the lead, naive.csv (tracks.csv is unchanged)
+            out.naive?.let { n -> out.lead?.let { l -> runLogger?.naiveRow(NaiveShadow.csvRow(tNs, videoMs, l.id, n)) } }
             // amendment 5 (EV): warning onset / end of the lead, the level of the lead's tracks.csv row
             run {
                 val leadId = out.lead?.id
@@ -1490,7 +1494,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     val tS = videoMs?.let { it / 1000.0 } ?: (tNs / 1e9)
                     val tg = tailgateTier.update(tS, if (leadIdx >= 0) out.depth.getOrNull(leadIdx)?.v2mM else null, out.speedMps)
                     val ao = alertTiers.update(tS, level, tg, out.speedMps)
-                    alertTier = ao.tier
+                    // amendment 77 (two_tier=visual): the drawn tier may come from N*; sounds / chimes / events stay on `level`
+                    val shown = NaiveShadow.displayLevel(level, out.naive, fpsConfig.twoTier == "visual")
+                    alertFromNaive = shown > level
+                    alertTier = if (alertFromNaive) (if (shown >= 2) AlertTiers.Tier.IMMINENT else AlertTiers.Tier.ADVISORY) else ao.tier
                     for (e in ao.events) {
                         when (e) {
                             AlertTiers.Event.IMMINENT_SOUND -> alertSounds?.imminentStart()    // addendum_b: held >= 0.5 s and > 15 km/h
@@ -1544,7 +1551,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 virtualLane = out.virtualLane,
                 virtualAlpha = out.virtualAlpha,
             )
-            val ovA = if (alertsActive) ov.copy(alertTier = alertTier.name, alertTtcS = out.ttcS, alertRangeM = out.lead?.rangeM) else ov
+            val ovA = if (alertsActive) ov.copy(alertTier = alertTier.name, alertTtcS = if (alertFromNaive) out.naive?.ttcS else out.ttcS,
+                alertRangeM = out.lead?.rangeM) else ov
             runOnUiThread { overlay.state = ovA }
         } catch (t: Throwable) {
             Log.e("AdasProto", "processFrame", t)
@@ -1916,6 +1924,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setLeadExt(it.leadExt)
             pipe.setLeadHoldRecheck(it.leadHoldRecheck == "on")
             pipe.setTracker(it.tracker)
+            pipe.setTwoTier(it.twoTier)
         }
         pipe.setVirtualCalibration(activeCalibration())
         pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)

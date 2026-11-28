@@ -80,6 +80,8 @@ data class PipelineOutput(
     val virtualLane: com.fa26ai71.adas.marking.VirtualLane? = null,
     val virtualAlpha: Float = 0f,
     val egoPlausible: Boolean? = null,
+    /** amendment 77 (two_tier on): N* of this frame's lead ([NaiveShadow]); null when two_tier is off or there is no lead. */
+    val naive: NaiveShadow.Out? = null,
 )
 
 /**
@@ -343,6 +345,13 @@ class AdasPipeline(
     @Volatile private var roadNow: RoadMatch? = null
     @Volatile private var roadTimeline: RoadTimeline? = null
     @Volatile private var roadIndex: OsmRoadIndex? = null
+    /** amendment 77: two_tier off (default, nothing computed) | visual = [NaiveShadow] on the lead of every frame ([PipelineOutput.naive]). */
+    private var naiveShadow: NaiveShadow? = null
+    fun setTwoTier(mode: String) {
+        require(mode in NaiveShadow.MODES) { "two_tier $mode" }
+        naiveShadow = if (mode == "off") null else NaiveShadow(sizePrior, bumperOffsetM)
+    }
+
     fun setOnsetGate(mode: String) {
         require(mode in RunConfig.ONSET_GATES) { "onset_gate $mode" }
         onsetGateS9 = mode == "s9"
@@ -813,6 +822,10 @@ class AdasPipeline(
             )
             tracks = tracks.map { if (it.id == lead!!.id) lead!! else it }
         }
+        // amendment 77 (two_tier): N* = the NAIVE range / TTC / level on this lead (no effect on anything below; null when off)
+        val naive = naiveShadow?.update(
+            lead, runDet, tNs, fy, bitmap.width, bitmap.height, if (vtLabel != null && vtConf != null) vtLabel to vtConf else null,
+        )
         if (gateOn) {
             // debounce off: rangeHist is the lead's history, so it must not carry the ranges of the previous lead track
             if (!debounceOn && lead?.id != prevGateLeadId) rangeHist.clear()
@@ -954,6 +967,7 @@ class AdasPipeline(
             leadOnsetBlocked = leadOnsetBlocked,
             s9Block = s9Block,
             s12Block = s12Block,
+            naive = naive,
         )
     }
 
