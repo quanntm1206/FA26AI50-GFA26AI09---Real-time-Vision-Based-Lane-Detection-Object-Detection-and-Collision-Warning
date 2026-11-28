@@ -128,6 +128,7 @@ def shadow(tracks: pd.DataFrame, frame_w: int = 1920, frame_h: int = 1080, prior
     fy = fy_for_width(frame_w)
     lead = tracks[pd.to_numeric(tracks["is_lead"], errors="coerce") == 1].sort_values("t_ns", kind="stable")
     hist: deque = deque(maxlen=HIST_MAX)
+    hpx: deque = deque(maxlen=HIST_MAX)     # amendment 78: box height of each history sample (for the N* rate sigma)
     rows = []
     for r in lead.itertuples(index=False):
         rng = None
@@ -140,10 +141,18 @@ def shadow(tracks: pd.DataFrame, frame_w: int = 1920, frame_h: int = 1080, prior
                                          bumper_m)
         if rng is not None:
             hist.append((int(r.t_ns), rng))
+            hpx.append(float(np.float32(r.y2) - np.float32(r.y1)))
         ttc = ttc_estimate(list(hist), int(r.t_ns))
+        # amendment 78: span of the TtcEstimator window (newest - the sample it compares with) and the newest sample's box height
+        dt = h_new = np.nan
+        if len(hist) >= 2:
+            cutoff = int(r.t_ns) - int(0.5 * 1e9)
+            old = next((s for s in hist if s[0] <= cutoff), hist[0])
+            dt, h_new = (hist[-1][0] - old[0]) / 1e9, hpx[-1]
         rows.append((int(r.t_ns), r.video_ms, int(r.track_id), np.nan if rng is None else rng,
-                     np.nan if ttc is None else ttc, warning_level(ttc)))
-    return pd.DataFrame(rows, columns=["t_ns", "video_ms", "track_id", "naive_range_m", "naive_ttc_s", "naive_level"])
+                     np.nan if ttc is None else ttc, warning_level(ttc), dt, h_new))
+    return pd.DataFrame(rows, columns=["t_ns", "video_ms", "track_id", "naive_range_m", "naive_ttc_s", "naive_level", "naive_dt_s",
+                                       "naive_h_px"])
 
 
 def main(argv=None) -> int:
