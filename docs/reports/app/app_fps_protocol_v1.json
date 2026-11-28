@@ -3399,6 +3399,17 @@
   "labels": "unlabelled new onsets: pessimistic and optimistic first; a blind owner page (label_supplement.py, seed 78) only if a verdict differs between the two",
   "decision": "a passing arm is reported as exploratory and is NOT made the app default before the thesis submission; it becomes the next registered phone test (new data). Failing arms are reported as negative results",
   "output": "E:/week_runs/a78/ (replays, score.json, loso.json); nothing of earlier amendments is written",
-  "limits": "same data as 59-77; single annotator; sigma_N is a first-order pixel-noise model, not validated; gyro is phone-frame (mount angle assumed stable within a segment)"
+  "limits": "same data as 59-77; single annotator; sigma_N is a first-order pixel-noise model, not validated; gyro is phone-frame (mount angle assumed stable within a segment)",
+  "result": {
+   "date": "2026-11-28",
+   "files": "E:/week_runs/a78/score.json (sha256 a54617f7eabeecf4...), score78.log, replay11/ filled11/ (runs = copies of the 11 test-segment runs of E:/week_runs/tier2/T in E:/week_runs/a78/runs), ego/control_c3.json",
+   "deviation": "control C2 used S19j m = 1000 (the registered 'j = -2' is not a never-true condition in the implemented rule); it reproduces B12",
+   "controls": "C0 PASS (B12 replay = official OURS, 80 invalid / 97 valid threats, 26.88 / h); C1 PASS (F78 without N* = B12); C2 PASS; C3 FAIL (gyro axis x, r = -0.51 vs GPS bearing rate, n 9623, needs |r| >= 0.7)",
+   "S20y_steer": "not run: C3 failed as registered (the phone gyro could not be tied to the ego yaw with |r| >= 0.7 against 1 Hz GPS bearing); negative / infeasible with these logs",
+   "F78_fusion": "every z gives the same result (sigma_N of the long N* window, median ~0.002 1/s, is far below the EKF sigma, so the fused rate is the N* rate): in sample 66 invalid pess / 58 opt (B12 80), 91 valid threats (B12 97) = 23 threats gained and 29 lost; LOSO held-out score -46 pess / -38 opt, worst segment loses 12, median TTC 2.93 s (B12 2.27) -> FAIL",
+   "S19j_undivided": "j 30 / 60: 0 invalid removed, 2 threats lost; j 100: identical to B12 (no block); LOSO chose j100 in 11/11 folds, score 0 -> FAIL (score not > 0)",
+   "verdict": "78 FAIL on all three arms; nothing goes to the app",
+   "reading": "(1) fusing the box-scale N* rate into the EKF moves warnings to other events rather than removing false ones: 17 % fewer invalid onsets but 29 of 97 threats lost, the same trade-off as AND in amendment 77; the first-order pixel-noise sigma of N* is over-confident (it ignores lead switches and speed changes in the long window). (4) the remaining oncoming false onsets on undivided roads do not match the S12 kinematic signature away from junctions; the rule fires only on real threats. (2) needs a better ego yaw source (e.g. synchronised IMU at mount calibration) before it can be tested. Consistent with the literature review: no mono-camera method in the sources reduced false alarms at no threat loss"
+  }
  }
 }
