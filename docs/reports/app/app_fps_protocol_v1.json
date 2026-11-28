@@ -3307,6 +3307,21 @@
    "finding": "owner: the imminent 'PHANH!' + 3 fast bursts feels too strong for situations that are not that dangerous (demo1 had 13 imminent onsets in 60 s, many short flickers and low-speed stop-and-go)",
    "rule": "level 2 still shows the red tier every frame (no level change). The imminent SOUND starts only when level 2 has been held >= 0.5 s and the ego speed > 15 km/h (GPS / SIM speed of the frame), at most once per 3.0 s; otherwise the red tier is silent. Sound = 1 burst (9 pulses of 50 ms, 30 ms gaps, ~0.7 s) at 700 / 1100 / 1500 Hz, amplitude 0.75 (was 3 bursts, 1000 / 1500 / 2500 Hz, 0.9). Banner 'ĐANG GẦN XE TRƯỚC <ttc> s' (was 'PHANH!'), border flash 2 Hz (was 4 Hz). Logged as alert_imminent_sound",
    "note": "the hold / speed filter of the sound is a presentation choice for the prototype and was not evaluated; amendment 64 found that stricter audible rules (I1 a_req) lose real threats on the A73. Any claim about these audible rules needs a new amendment"
+  },
+  "addendum_c": {
+   "registered": "2026-11-28, owner request after the 3-road demo recording; before any code change",
+   "reason": "the red TOO_CLOSE status bar of the safe-gap state (below 60 km/h: gap under 2 s) reads as a collision alarm, even at queue speed",
+   "scope": "on-screen text and colour of the safe-gap status bar and lead box of the proto flavor only. SafeGapRule, its thresholds, the logged state strings, the collision warning levels, banners and sounds are unchanged.",
+   "display": {
+    "TOO_CLOSE, speed 15 km/h to under 60": "GAP < 2 s, dark amber bar, orange lead box",
+    "TOO_CLOSE, speed 60 km/h or more": "GAP < LEGAL, dark amber bar, orange lead box",
+    "TOO_CLOSE, speed under 15 km/h": "QUEUE, grey bar, yellow lead box",
+    "SAFE": "NO ACTIVE WARNING, blue grey bar, green lead box",
+    "UNKNOWN": "NO GAP CHECK, grey bar",
+    "UNCERTAIN": "unchanged"
+   },
+   "queue_speed_note": "15 km/h is the speed gate already used for the imminent sound in addendum_b",
+   "measurement": "none; no reported number changes. Phone measurement runs of the thesis used earlier builds."
   }
  }
 }
