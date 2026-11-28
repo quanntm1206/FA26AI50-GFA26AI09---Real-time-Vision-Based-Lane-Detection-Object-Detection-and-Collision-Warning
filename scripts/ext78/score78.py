@@ -22,7 +22,7 @@ import tier_eval as te  # noqa: E402
 
 SEGS = ["20261004_082052", "20261004_084053", "20261004_092055", "20261004_102057", "20261004_105903", "20261004_111903",
         "20261004_113904", "20261004_120654", "20261004_124656", "20261004_130656", "20261004_132657"]
-RUNS = Path("E:/week_runs/tier2/T")
+RUNS = Path("E:/week_runs/a78/runs")   # copies of the 11 test-segment runs of E:/week_runs/tier2/T
 BASE = ["--variants", "base", "--ego-dir", "E:/week_runs/ego", "--calib", "E:/week_runs/a58/calib_a73_t11.json",
         "--road-dir", "E:/week_runs/a59/road"]
 LABELS = [Path("E:/week_runs/label_t11/label_F.csv"), Path("E:/week_runs/label_a59/labels.csv"),
@@ -50,7 +50,7 @@ def run(cmd: list[str], log: Path) -> None:
 
 
 def replay(out: Path, arm: str, i: int, args: list[str]) -> Path:
-    rep, fil = out / "replay" / f"{arm}_{i}", out / "filled" / f"{arm}_{i}"
+    rep, fil = out / "replay11" / f"{arm}_{i}", out / "filled11" / f"{arm}_{i}"
     if not (fil / "DONE").exists():
         run([sys.executable, "scripts/phone/warn_rules_replay.py", "--runs", str(RUNS), "--out", str(rep), *BASE, *args], out / "replay.log")
         run([sys.executable, "scripts/ext75/fill_gaps.py", "--src", str(rep), "--dst", str(fil)], out / "replay.log")
