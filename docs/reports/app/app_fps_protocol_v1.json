@@ -3435,5 +3435,15 @@
    },
    "reading": "near-linear trade-off between 2.2 and 3.0 s: about 0.8 extra invalid onsets (~0.27 / h) per extra threat caught; below 2.0 s the threat count falls fast (56 at 2.0 s, 40 at 1.6 s). At the NCAP floor region (2.0-2.2 s) OURS would warn falsely 18.8-20.5 / h but catch 56-73 of the 97 threats. Under the 10:1 exchange used by the gates of 59-78, 3.0 s scores higher than 2.7 s (+8 threats for +2.9 to +17 invalid) but at earlier, more nuisance-prone timing; this is descriptive, nothing is changed. For comparison (descriptive only): the 78 F78 held-out point (91 threats, 22.2 / h pess) lies about 3 / h below this curve at the same threat count, although it failed its gate on per-segment threat loss; the 77 OR point (131 threats, 30.6-52.4 / h) lies beyond the swept range"
   }
+ },
+ "amendment_80": {
+  "registered": "2026-11-29, owner: 'cảnh báo khi vật phía trước nằm trên đường bánh phải sẽ đi qua ... intergrate phần này vào app đi'; before code",
+  "kind": "prototype feature (right wheel path warning); no gate, no metric, no number claimed, not part of the evaluated system or the thesis",
+  "input": "the stored / vl_cal virtual-lane calibration of amendment 6 (CAL): VP and the x of the left and right wheel at the bottom row; no calibration = feature inert (HUD says so)",
+  "rule": "right wheel edge x(row) = line from (x_right, H) to the VP. A confirmed (hits >= 2), non-decorative road user of the seven classes is on the right wheel path when its box bottom row v is below the VP row by >= 0.05 H, its box [x1, x2] meets [edge(v) - m, edge(v) + m] with m = 0.3 m expressed as 0.3/1.8 of the calibrated width at row v, its box centre is right of edge(v) - 0.25 x width(v) (a vehicle centred in the lane is the lead, not this), and range <= 10 m or, without a range, v >= 0.75 H",
+  "timing": "on after the condition holds >= 0.3 s, off after >= 0.5 s without it; shown only at ego speed <= 40 km/h (or unknown); one distinct beep per ON, only at 3 < speed <= 40 km/h, >= 3 s since the last, not while the IMMINENT tier is shown",
+  "defaults": "interactive camera mode: on (Settings checkbox); headless runs: off unless extra right_path=on; off = tracks.csv, levels, alerts and HUD as before",
+  "log": "events.csv rows right_path_on / right_path_off (track, class, range, speed, sound)",
+  "limits": "camera sees only ahead: nothing beside the doors or mirror and nothing hidden under the bonnet; straight-line path (no steering input, wrong in curves); only detected road users (no kerb, wall, pole, animal); the margin assumes a 1.8 m vehicle; never validated on road; silence does not mean the right side is clear"
  }
 }
