@@ -228,6 +228,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var host = "127.0.0.1"
     private var port = 5600
     private var bumperOffset = 1.6
+    /** addendum_80c: camera height above the road (m), interactive runs; default = the 1.5 m used before the setting existed. */
+    private var cameraHeightM = DepthTtcStage.A73_CAM_H_M
     private var fyOverride: Double? = null
     private var yHorizon = 0.45f
     private var adverse = false
@@ -359,6 +361,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         host = prefs().getString("host", "127.0.0.1") ?: "127.0.0.1"
         port = prefs().getInt("port", 5600)
         bumperOffset = prefs().getFloat("bumper", 1.6f).toDouble()
+        cameraHeightM = prefs().getFloat("cam_h_m", DepthTtcStage.A73_CAM_H_M.toFloat()).toDouble()
         fyOverride = prefs().getFloat("fy", -1f).toDouble().takeIf { it > 0 }
         // amendment 16: new pref keys so a dialog save from before the S0 default ("app" was then the only default) does not mask it
         interactiveRunConfig = runCatching {
@@ -713,7 +716,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }
         val hostPortEt = field("Stream host:port", "$host:$port")
         val listenEt = field("PC stream listen port", listenPort.toString())
-        val bumpEt = field("Camera-to-bumper offset m", bumperOffset.toString())
+        val bumpEt = field("Camera-to-bumper offset m (camera đến đầu xe)", "%.2f".format(java.util.Locale.US, bumperOffset))
+        val camHEt = field("Độ cao camera so với mặt đường m (0.5 - 3.5)", "%.2f".format(java.util.Locale.US, cameraHeightM))
         val fyEt = field("fy override (blank=auto)", fyOverride?.toString() ?: "")
         val yhEt = field("y_horizon fraction", yHorizon.toString())
         val cropEt = field("Lane crop top (0-0.6)", laneCropTop.toString())
@@ -767,7 +771,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         }
         val rangeEt = field("Range estimator: app | v2m | fuc", interactiveRunConfig.range)
         val ttcEt = field("TTC filter: app | ls5 | ekf_h", interactiveRunConfig.ttc)
-        android.app.AlertDialog.Builder(this).setTitle("Settings").setView(box)
+        android.app.AlertDialog.Builder(this).setTitle("Settings").setView(android.widget.ScrollView(this).apply { addView(box) })
             .setPositiveButton("Save") { _, _ ->
                 prefs().edit().putBoolean(PREF_ALERT_SOUND, alertSoundCb.isChecked).putFloat(PREF_ALERT_VOLUME, alertVol.progress / 100f)
                     .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).putBoolean(PREF_RIGHT_PATH, rightPathCb.isChecked).apply()
@@ -778,6 +782,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 port = parts.getOrNull(1)?.toIntOrNull() ?: 5600
                 listenPort = listenEt.text.toString().toIntOrNull() ?: 5601
                 bumperOffset = bumpEt.text.toString().toDoubleOrNull() ?: 1.6
+                // a comma is accepted as the decimal mark; anything outside 0.5..3.5 keeps the old value
+                val camHTyped = camHEt.text.toString().trim().replace(',', '.').toDoubleOrNull()
+                if (camHTyped != null && camHTyped in 0.5..3.5) cameraHeightM = camHTyped
+                else Toast.makeText(this, "Độ cao không hợp lệ, giữ $cameraHeightM m", Toast.LENGTH_LONG).show()
                 fyOverride = fyEt.text.toString().toDoubleOrNull()
                 yHorizon = yhEt.text.toString().toFloatOrNull() ?: 0.45f
                 laneCropTop = cropEt.text.toString().toDoubleOrNull()?.coerceIn(0.0, 0.6) ?: 0.17
@@ -801,6 +809,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     .putString("host", host).putInt("port", port)
                     .putInt("listen_port", listenPort)
                     .putFloat("bumper", bumperOffset.toFloat())
+                    .putFloat("cam_h_m", cameraHeightM.toFloat())
                     .putFloat("fy", (fyOverride ?: -1.0).toFloat())
                     .putFloat("y_horizon", yHorizon)
                     .putFloat("lane_crop_top", laneCropTop.toFloat())
@@ -860,6 +869,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enterImmersive()
         val settings = JSONObject().put("host", host).put("port", port).put("bumper", bumperOffset)
+            .put("cam_h_setting", if (headless == null) cameraHeightM else JSONObject.NULL)
             .put("headless", headless?.toJson() ?: JSONObject.NULL)
             .put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
             .put("adverse", adverse).put("y_horizon", yHorizon)
@@ -1971,7 +1981,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             pipe.setTwoTier(it.twoTier)
         }
         pipe.setVirtualCalibration(activeCalibration())
-        pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: DepthTtcStage.A73_CAM_H_M)
+        pipe.setLeadGeo(rc.lead, rc.cx, rc.cy, rc.camH ?: if (headless == null) cameraHeightM else DepthTtcStage.A73_CAM_H_M)
         pipe.setOnsetGate(rc.onsetGate)
         activeOnsetGate = rc.onsetGate
         if (rc.onsetGate == "s12") pipe.setRoadIndex(roadIndex())
@@ -1979,7 +1989,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val params = depthParams ?: DepthTtcParams.parse(assets.open(DepthTtcParams.ASSET).bufferedReader().use { it.readText() })
             .also { depthParams = it }
         val d5 = if (rc.range == "d5") d5Params ?: D5Params.load(assets).also { d5Params = it } else null
-        pipe.setDepthTtc(DepthTtcStage(params, rc.range, rc.ttc, rc.fy, rc.cy, rc.camH, rc.bumperM ?: bumperOffset, d5))
+        pipe.setDepthTtc(DepthTtcStage(params, rc.range, rc.ttc, rc.fy, rc.cy, rc.camH ?: cameraHeightM.takeIf { headless == null }, rc.bumperM ?: bumperOffset, d5))
         Log.i("AdasProto", "depth/ttc stage range=${rc.range} ttc=${rc.ttc} fy=${rc.fy} cy=${rc.cy} camH=${rc.camH}")
     }
 
