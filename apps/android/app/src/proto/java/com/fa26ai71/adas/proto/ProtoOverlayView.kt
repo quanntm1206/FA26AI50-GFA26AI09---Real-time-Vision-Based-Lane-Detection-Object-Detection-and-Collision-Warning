@@ -20,6 +20,9 @@ data class EgoMarkStyle(
     val color: String?,
 )
 
+/** amendment 80: the right-wheel path overlay; [cal] null = enabled but no calibration stored. */
+data class RightPathHud(val cal: VirtualLaneCalibration.Result?, val active: Boolean, val box: DetBox?)
+
 data class OverlayState(
     /** Lanes to draw: last result / HUD lanes, or with lane_hud_smooth=on (amendment 5, HS) the smoothed HUD lanes; [egoMarks] hold the same point lists, so those lanes are drawn once, styled. */
     val lanes: List<List<Pair<Float, Float>>> = emptyList(),
@@ -75,6 +78,8 @@ data class OverlayState(
     val alertTier: String = "NONE",
     val alertTtcS: Double? = null,
     val alertRangeM: Double? = null,
+    /** amendment 80: null = feature off. */
+    val rightPath: RightPathHud? = null,
 )
 
 class ProtoOverlayView @JvmOverloads constructor(
@@ -257,6 +262,7 @@ class ProtoOverlayView @JvmOverloads constructor(
             noticePaint.color = Color.rgb(255, 200, 60)
             canvas.drawText(b, left + 16f, top + 112f, noticePaint)
         }
+        s.rightPath?.let { drawRightPath(canvas, it, top, ::map) }
         drawAlert(canvas, s, top)
         canvas.drawText(
             "Research prototype - not a safety system  |  Cảnh báo khẩn = TTC ≤ 1.5 s, chưa đạt gate amendment 64",
@@ -268,6 +274,43 @@ class ProtoOverlayView @JvmOverloads constructor(
             noticePaint.color = if (s.noticeError) Color.rgb(255, 80, 80) else Color.WHITE
             canvas.drawText(it, left + 16f, height / 2f, noticePaint)
         }
+    }
+
+    private val pathPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 5f }
+    private val pathText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 40f; isFakeBoldText = true; textAlign = Paint.Align.RIGHT }
+
+    /** amendment 80: the two wheel paths; on a warning the right one and the object turn orange, with a banner on the right side. */
+    private fun drawRightPath(canvas: Canvas, r: RightPathHud, top: Float, map: (Float, Float) -> Pair<Float, Float>) {
+        val cal = r.cal
+        if (cal == null) {
+            pathText.color = Color.rgb(240, 192, 64)
+            canvas.drawText("Đường bánh phải: chưa Setup lane ảo", width - 24f, top + 170f, pathText)
+            return
+        }
+        val bottom = cal.imageH.toFloat()
+        val far = cal.vpY + 0.2f * (bottom - cal.vpY)
+        for (right in listOf(false, true)) {
+            val x = if (right) cal.xRight else cal.xLeft
+            val a = map(x, bottom)
+            val b = map(RightPathGeom.edgeX(cal, x, far), far)
+            pathPaint.color = if (right && r.active) Color.rgb(255, 120, 0) else Color.argb(190, 190, 140, 255)
+            pathPaint.strokeWidth = if (right && r.active) 12f else 5f
+            canvas.drawLine(a.first, a.second, b.first, b.second, pathPaint)
+        }
+        if (!r.active) return
+        r.box?.let {
+            val tl = map(it.x1, it.y1)
+            val br = map(it.x2, it.y2)
+            pathPaint.color = Color.rgb(255, 120, 0)
+            pathPaint.strokeWidth = 10f
+            canvas.drawRect(tl.first, tl.second, br.first, br.second, pathPaint)
+        }
+        pathPaint.style = Paint.Style.FILL
+        pathPaint.color = Color.argb(225, 255, 120, 0)
+        canvas.drawRect(width - pathText.measureText("VẬT BÊN PHẢI ▶") - 64f, top + 250f, width - 24f, top + 330f, pathPaint)
+        pathPaint.style = Paint.Style.STROKE
+        pathText.color = Color.BLACK
+        canvas.drawText("VẬT BÊN PHẢI ▶", width - 44f, top + 305f, pathText)
     }
 
     private val alertBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 22f }

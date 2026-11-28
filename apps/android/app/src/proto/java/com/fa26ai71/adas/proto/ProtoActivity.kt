@@ -145,9 +145,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val alerts: Boolean = false,
         /** prototype_v2_alerts: `demo=1` = the interactive AppDefaults stack on a clip, alerts on, real time, ends with the clip. */
         val demo: Boolean = false,
+        /** amendment 80: `right_path=on` = the right-wheel path warning with [vlCal]; headless default off. */
+        val rightPath: Boolean = false,
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .also { j -> if (alerts || demo) j.put("alerts", if (alerts) "on" else "off").put("demo", demo) }
+            .also { j -> if (rightPath) j.put("right_path", "on") }
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
             .put("thermal_policy", thermalPolicy).put("lane", if (laneOff) "off" else "on").put("gps_csv", gpsCsv?.name ?: "")
             .put("lane_mode", laneMode).put("lane_model", laneModel).put("lane_threads", laneThreads)
@@ -199,6 +202,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     companion object {
         /** settings-dialog range / ttc keys since amendment 16 (old keys "range_estimator" / "ttc_filter" are ignored) */
         const val PREF_ALERT_SOUND = "alert_sound_v2"
+        const val PREF_RIGHT_PATH = "right_path_a80"
         const val PREF_ALERT_VOLUME = "alert_volume_v2"
         const val PREF_TAILGATE = "alert_tailgate_v2"
         const val PREF_RANGE = "range_estimator_a16"
@@ -273,6 +277,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private val alertTiers = AlertTiers()
     private val tailgateTier = TailgateTier()
     private var alertSounds: AlertSounds? = null
+    // amendment 80: right-wheel path warning (interactive camera: setting; headless: extra right_path=on); set in startMode
+    private val rightPathWarning = RightPathWarning()
+    @Volatile private var rightPathOn = false
+    @Volatile private var rightPathCal: VirtualLaneCalibration.Result? = null
     @Volatile private var alertTier = AlertTiers.Tier.NONE
     /** amendment 77: the drawn [alertTier] of the last frame comes from N* (two_tier=visual), not from the lead level */
     @Volatile private var alertFromNaive = false
@@ -752,12 +760,16 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val tailgateCb = android.widget.CheckBox(this).apply {
             text = "Cảnh báo bám đuôi (thử nghiệm, chỉ hiển thị)"; isChecked = prefs().getBoolean(PREF_TAILGATE, false); box.addView(this)
         }
+        val rightPathCb = android.widget.CheckBox(this).apply {
+            text = "Cảnh báo vật trên đường bánh phải (thử nghiệm, cần Setup lane ảo)"
+            isChecked = prefs().getBoolean(PREF_RIGHT_PATH, true); box.addView(this)
+        }
         val rangeEt = field("Range estimator: app | v2m | fuc", interactiveRunConfig.range)
         val ttcEt = field("TTC filter: app | ls5 | ekf_h", interactiveRunConfig.ttc)
         android.app.AlertDialog.Builder(this).setTitle("Settings").setView(box)
             .setPositiveButton("Save") { _, _ ->
                 prefs().edit().putBoolean(PREF_ALERT_SOUND, alertSoundCb.isChecked).putFloat(PREF_ALERT_VOLUME, alertVol.progress / 100f)
-                    .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).apply()
+                    .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).putBoolean(PREF_RIGHT_PATH, rightPathCb.isChecked).apply()
                 applyAlertPrefs()
                 val hp = hostPortEt.text.toString().ifBlank { "127.0.0.1:5600" }
                 val parts = hp.split(":")
@@ -860,6 +872,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 .put("detector", modelSha)
                 .put("lane", LaneVariants.ALL[laneModelId]?.asset?.expectedSha256 ?: "")
                 .put("depth_ttc_sources", depthParams?.sources ?: JSONObject.NULL))
+        // amendment 80: off = nothing added to run.json
+        rightPathOn = headless?.rightPath ?: (m == Mode.CAMERA && prefs().getBoolean(PREF_RIGHT_PATH, true))
+        rightPathCal = if (rightPathOn) activeCalibration() else null
+        rightPathWarning.reset()
+        if (rightPathOn) settings.put("right_path", rightPathCal?.toJson() ?: "no_calibration")
         // lanes.csv is written by LaneLog (the RunLogger one has no vp columns, see amendment 6)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = false)
         laneLog = if (headless?.fps?.laneLog == true) runLogger?.let { LaneLog(it.dir) } else null
@@ -1512,6 +1529,26 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     }
                 }
             }
+            // amendment 80: a road user on the right-wheel path (presentation and its own beep; no level, lead or log column changes)
+            var rightPathHud: RightPathHud? = null
+            if (rightPathOn) {
+                val cal = rightPathCal?.scaledTo(bitmap.width, bitmap.height)
+                if (cal == null) {
+                    rightPathHud = RightPathHud(null, false, null)
+                } else {
+                    val r = rightPathWarning.update(
+                        videoMs?.let { it / 1000.0 } ?: (tNs / 1e9), RightPathGeom.nearest(cal, out.tracks), out.speedMps,
+                        alertTier == AlertTiers.Tier.IMMINENT,
+                    )
+                    rightPathHud = RightPathHud(cal, r.active, out.tracks.firstOrNull { it.id == r.track?.id }?.box)
+                    if (r.sound) alertSounds?.rightPath()
+                    val detail = "track=${r.track?.id ?: ""} class=${r.track?.box?.className ?: ""} range_m=${r.track?.rangeM ?: ""} " +
+                        "speed_mps=${out.speedMps ?: ""} video_ms=${videoMs ?: ""} sound=${alertSounds?.enabled == true}"
+                    if (r.started) runLogger?.event(tNs, "right_path_on", detail)
+                    if (r.sound) runLogger?.event(tNs, "right_path_sound", detail)
+                    if (r.ended) runLogger?.event(tNs, "right_path_off", detail)
+                }
+            }
             // amendment 5 (CI): one events.csv row (kind "cutin") per cut-in warning that started on this frame
             for (ev in out.cutInEvents) {
                 WarningEvents.cutInRow(tNs, ev).let { runLogger?.event(it.tNs, it.kind, it.detail) }
@@ -1553,7 +1590,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             )
             val ovA = if (alertsActive) ov.copy(alertTier = alertTier.name, alertTtcS = if (alertFromNaive) out.naive?.ttcS else out.ttcS,
                 alertRangeM = out.lead?.rangeM) else ov
-            runOnUiThread { overlay.state = ovA }
+            val ovR = if (rightPathHud != null) ovA.copy(rightPath = rightPathHud) else ovA
+            runOnUiThread { overlay.state = ovR }
         } catch (t: Throwable) {
             Log.e("AdasProto", "processFrame", t)
             runOnUiThread {
@@ -1982,6 +2020,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 "on" -> true
                 "off" -> false
                 else -> throw IllegalArgumentException("alerts $a")
+            },
+            rightPath = when (val a = i.getStringExtra("right_path")?.trim()?.ifEmpty { null } ?: "off") {
+                "on" -> true
+                "off" -> false
+                else -> throw IllegalArgumentException("right_path $a")
             },
         ).let { h -> if (i.getStringExtra("demo")?.trim() == "1") demoStream(h) else h }
     }
