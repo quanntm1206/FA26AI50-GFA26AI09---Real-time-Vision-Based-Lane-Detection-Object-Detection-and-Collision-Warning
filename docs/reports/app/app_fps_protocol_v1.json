@@ -3323,5 +3323,41 @@
    "queue_speed_note": "15 km/h is the speed gate already used for the imminent sound in addendum_b",
    "measurement": "none; no reported number changes. Phone measurement runs of the thesis used earlier builds."
   }
+ },
+ "amendment_77": {
+  "registered": "2026-11-28, owner: 'okay vậy giờ hãy nghiên cứu cái Hướng đáng làm sau này và làm nó ngay bây giờ đi'; owner chose: change the app default if a tier passes, the 11 old A73 segments with LOSO, blind owner labels for new onsets; plan approved; before any number of 77",
+  "why": "post-hoc, descriptive look at the 74 phone runs (6 segments, two separate runs merged by time, numbers seen before this registration): OURS and NAIVE catch partly different threats; OR of the two looked like more threats at more false, AND like far fewer false at fewer threats. Two tiers: visual = OR (do not miss), audible = AND (do not nag). Those post-hoc numbers are not evidence and are not reported as results of 77",
+  "shadow_naive": {
+   "definition": "N* = the NAIVE range / TTC / level of amendment 74 computed on the OURS lead of the same frame (no second detector, tracker or lead selection). Differs from the measured NAIVE arm, whose lead can differ (LeadSelector ranks by rangeM)",
+   "range": "RangeSizePrior.estimate(class, box h = y2 - y1, fy = fyForFrameWidth(W) = 2663.16 * W / 4000, bumper 1.6 m) with size_prior_v1.json (app asset), only when RangeLeadFilter.usableForRangeLead (h <= 0.6 H, y2 >= 0.40 H); no vehicle type (off in the runs)",
+   "history": "as AdasPipeline with ttc_gate off and lead_debounce off: one (t_ns, range) sample per detector frame whose lead has a range, at most 120 samples, NOT cleared when the lead changes",
+   "ttc": "TtcEstimator.ttc(history, t_ns of the frame), every frame with a lead",
+   "level": "warningLevel(ttc, 2.7, 1.5) without hysteresis, no gate, no S12 (as NAIVE)",
+   "mirror": "scripts/ext77/naive_shadow.py",
+   "control_C1": "before any score: the mirror on the 6 PHONE_NAIVE runs of 74 (raw, F:/a75_runs/PHONE_NAIVE or the _filled copies' non-inserted rows) reproduces the logged lead range_m (|d| <= 0.01 m on >= 99 % of lead rows with a range), level (>= 99 % of lead rows) and level>=1 onsets (same count per run, each within 0.5 s); else 77 stops and the mismatch is reported (no score)"
+  },
+  "data": "the 11 A73 evaluation segments; OURS = the amendment 75 OURS input (phone runs E:/week_runs/a73/runs_identity, lead rows + boxes) with the official OURS levels of F:/a75_runs/_filled/OURS (S12 m=2 replay, gap-filled, 75a); N* from the raw run, joined by video_ms and lead track_id (no lead / other id -> N* level 0); ego speed from the segment gps.csv (video_ms, speed_mps, linear interpolation); labels = label_F + label_a59 + labels_a75_new.reviewed_b3 (loso_eval.load_labels), tiers = E:/week_runs/label_tier/labels.csv (amendment 64)",
+  "control_C2": "V_OR with N* forced to 0 reproduces the OURS level>=1 onsets / invalid / valid threats of score_reviewed (same code path); else stop",
+  "visual_tier": {
+   "rule": "V_OR: lead level = max(OURS level, N* level); onsets, clustering and label matching exactly loso_eval (MATCH_S 1.0 s) / compare_score.per_segment; no parameter, no LOSO",
+   "gate_G_V": "all, under BOTH the pessimistic (unlabelled = invalid) and optimistic (unlabelled = neutral) counting: (1) 10 x (valid threats caught V_OR - OURS) - (invalid level>=1 onsets V_OR - OURS) > 0; (2) paired segment bootstrap (10000, seed 77) of valid threats caught V_OR - OURS: 95 % interval lower bound > 0; (3) median TTC at the first onset of caught valid threats >= OURS median - 0.3 s"
+  },
+  "audible_tier": {
+   "baseline_A_cur": "the app rule of prototype_v2_alerts addendum_b on OURS: condition = OURS lead level 2; sound when the condition has held >= 0.5 s AND ego speed > 15 km/h at that frame AND >= 3.0 s since the previous sound",
+   "grid": {
+    "AND1_w": "condition = OURS level >= 1 AND N* level >= 1 on some lead row in [t - w, t]",
+    "AND2_w": "condition = OURS level 2 AND N* level >= 1 on some lead row in [t - w, t]",
+    "w": "{0.5, 2.0} s; same hold / speed / 3 s filters as A_cur (4 grid points)"
+   },
+   "scoring": "audible onset = sound time; matching, invalid / unlabelled / neutral and imminent as tier_eval.score_segment (latest label in [t - 6, t + 1]); valid threat with sound = distinct valid label matched; TTC at the sound = OURS ttc_s of that row",
+   "selection": "LOSO over the 11 segments: on the other 10 pick the grid point with the largest (audible invalid removed vs A_cur - 10 x valid threats with sound lost vs A_cur); ties: fewer lost, more sounds kept, grid order AND1_0.5, AND1_2.0, AND2_0.5, AND2_2.0",
+   "gate_G_A": "on the LOSO held-out aggregate vs A_cur on the same segments, all, under both countings: (1) audible invalid / h <= 0.5 x A_cur; (2) imminent threats with sound >= A_cur; (3) valid threats with sound >= 0.7 x A_cur; (4) median TTC at the first sound of those threats >= A_cur median - 0.3 s"
+  },
+  "labels": "new unlabelled onsets: pessimistic and optimistic first; a blind owner page (label_supplement.py, no system name, seed 77) only if a gate verdict differs between the two countings; no existing label changed",
+  "decision": "visual and audible tiers decided independently; a passing tier becomes the app default behind RunConfig two_tier (off | visual | audible | both; off = the current app byte-identical in tracks.csv old columns) in its own commit quoting the gate line, after the on-device check below; a failing tier stays off and is reported",
+  "app_check": "NaiveShadow.kt + Kotlin unit test on a fixture produced by the Python mirror; one A73 segment (082052) on the phone with two_tier on, unplugged, fan as 74a: device naive_level vs the mirror on the same tracks.csv >= 99 % of lead rows; FPS / p95 frame time vs the 74 OURS run of that segment descriptive only",
+  "limits": "the 11 segments were used by amendments 59-76 and the 6-segment post-hoc numbers were seen before this registration: moderate evidence, not a clean held-out; single annotator; imminent threats are few (amendment 64: 5); A73 OURS runs had alerts off so every audible number is replayed offline; N* is NAIVE on the OURS lead, not the measured NAIVE arm",
+  "output": "E:/week_runs/a77/ (score.json, loso.json, onsets csv); nothing of 74 / 75 is written",
+  "no_change": "detector, tracker, lead selection, 2.7 / 1.5 s thresholds, on40, S12, labels of earlier amendments"
  }
 }
