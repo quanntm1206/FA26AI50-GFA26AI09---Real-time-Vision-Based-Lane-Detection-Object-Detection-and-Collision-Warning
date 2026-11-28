@@ -72,6 +72,14 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         w.flush()
     }
 
+    /** calib.csv: the online camera height estimate about once per second, opened on the first row. */
+    private var calib: java.io.PrintWriter? = null
+    @Synchronized fun calibRow(row: String) {
+        val w = calib ?: File(dir, "calib.csv").printWriter().also { it.println(CALIB_HEADER); calib = it }
+        w.println(row)
+        w.flush()
+    }
+
     @Synchronized fun metric(row: String) { metrics.println(row); metrics.flush() }
     @Synchronized fun event(tNs: Long, kind: String, detail: String) {
         events.println(listOf(tNs.toString(), kind, detail.replace(",", ";")).joinToString(","))
@@ -95,6 +103,11 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         thermal.flush()
     }
 
+    companion object {
+        const val CALIB_HEADER =
+            "t_ns,video_ms,pair_frames,row_px,horizon_row_px,lane_width_px,lane_width_assumed_m,cam_h_auto_m,cam_h_setting_m,frame_w,frame_h"
+    }
+
     fun close() {
         runCatching { metrics.close() }
         runCatching { events.close() }
@@ -102,5 +115,6 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         runCatching { tracks.close() }
         runCatching { lanes?.close() }
         runCatching { synchronized(this) { naive?.close() } }
+        runCatching { synchronized(this) { calib?.close() } }
     }
 }

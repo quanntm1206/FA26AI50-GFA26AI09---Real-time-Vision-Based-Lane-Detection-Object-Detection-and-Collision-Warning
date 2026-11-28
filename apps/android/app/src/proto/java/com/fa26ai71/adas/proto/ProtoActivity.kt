@@ -282,6 +282,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     // amendment 80: right-wheel path warning (interactive camera: setting; headless: extra right_path=on); set in startMode
     private val rightPathWarning = RightPathWarning()
     private val rightPathHeading = PathHeading()
+    private var lastCalibLogNs = 0L
     @Volatile private var rightPathOn = false
     @Volatile private var rightPathCal: VirtualLaneCalibration.Result? = null
     @Volatile private var alertTier = AlertTiers.Tier.NONE
@@ -888,6 +889,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         rightPathCal = if (rightPathOn) activeCalibration() else null
         rightPathWarning.reset()
         rightPathHeading.reset()
+        lastCalibLogNs = 0L
         if (rightPathOn) settings.put("right_path", rightPathCal?.toJson() ?: "no_calibration")
         // lanes.csv is written by LaneLog (the RunLogger one has no vp columns, see amendment 6)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = false)
@@ -1539,6 +1541,18 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                                 "imminent_sound=${ao.imminentSound} " +
                                 "sound=${alertSounds?.enabled == true}")
                     }
+                }
+            }
+            // calib.csv: the online camera height estimate and its inputs, about once per second (logging only)
+            if (tNs - lastCalibLogNs >= 1_000_000_000L) {
+                pipe.onlineCalibSnapshot()?.let { c ->
+                    lastCalibLogNs = tNs
+                    runLogger?.calibRow(
+                        listOf(
+                            tNs, videoMs ?: "", c.pairFrames, c.row ?: "", c.v0 ?: "", c.widthPx ?: "", c.laneWidthM, c.camH ?: "",
+                            if (headless == null) cameraHeightM else "", bitmap.width, bitmap.height,
+                        ).joinToString(","),
+                    )
                 }
             }
             // amendment 80: a road user on the right-wheel path (presentation and its own beep; no level, lead or log column changes)

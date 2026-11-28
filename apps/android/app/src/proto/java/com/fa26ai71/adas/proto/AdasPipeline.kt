@@ -352,6 +352,9 @@ class AdasPipeline(
         naiveShadow = if (mode == "off") null else NaiveShadow(sizePrior, bumperOffsetM)
     }
 
+    /** calib.csv: null when no onset gate runs, so the online calibration is not fed. */
+    fun onlineCalibSnapshot(): OnlineCalib.Snapshot? = if (onsetGateS9 || onsetGateS12) onlineCalib.snapshot() else null
+
     fun setOnsetGate(mode: String) {
         require(mode in RunConfig.ONSET_GATES) { "onset_gate $mode" }
         onsetGateS9 = mode == "s9"
