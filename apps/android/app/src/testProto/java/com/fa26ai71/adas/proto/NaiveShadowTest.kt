@@ -39,7 +39,9 @@ class NaiveShadowTest {
                 rangeRows++
             }
             val logTtc = col(h, r, "ttc_s").toDoubleOrNull()
-            if (logTtc == null) assertNull("ttc row ${col(h, r, "t_ns")}", out.ttcS) else assertEquals(logTtc, out.ttcS!!, 1e-6)
+            // relative tolerance: TTC of a slowly closing far lead reaches 1000+ s, where the csv round trip of the ranges shows at 1e-9
+            if (logTtc == null) assertNull("ttc row ${col(h, r, "t_ns")}", out.ttcS)
+            else assertEquals(logTtc, out.ttcS!!, 1e-6 * maxOf(1.0, logTtc))
             assertEquals("level row ${col(h, r, "t_ns")}", col(h, r, "level").toInt(), out.level)
             rows++
         }
