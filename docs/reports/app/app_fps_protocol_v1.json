@@ -3419,6 +3419,21 @@
   "sweep": "B12 replay (warn_rules_replay base, S12:m=2, REPLAY_A73 arguments, the 11 test segments of E:/week_runs/a78/runs) with the level-1 on threshold warn_s in {1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0} s and its hysteresis off threshold warn_off_s = warn_s x 3.2 / 2.7; critical 1.5 / 1.8 s, hold, on40 and S12 unchanged; new CLI --warn-s (default = depth_ttc_v1.json, byte-identical)",
   "metrics": "per warn_s: level>=1 invalid onsets / h pessimistic and optimistic, valid threats caught (of the labelled set), median TTC at the first onset of caught threats, onsets / h; same labels and matching as 77 / 78; control: warn_s 2.7 reproduces B12 (80 invalid, 97 threats)",
   "reading_rule": "unlabelled onsets give a band (pessimistic-optimistic); no blind labels unless the owner asks. Thresholds above 2.7 s create onsets earlier than any labelled one, so their counts are the least certain. Reported as context for the thesis (where 2.7 s sits; NCAP FCW floors 2.0-2.1 s), not as a tuning result",
-  "output": "E:/week_runs/a79/ (curve.json, curve.png)"
+  "output": "E:/week_runs/a79/ (curve.json, curve.png)",
+  "result": {
+   "date": "2026-11-28",
+   "files": "E:/week_runs/a79/curve.json (sha256 e77b59937194ce3e...), curve.png, replay11/ filled11/",
+   "control": "warn_s 2.7 reproduces B12 (80 invalid, 97 valid threats): True",
+   "curve": {
+    "1.6 s": "40 threats, false 12.4-12.4 / h, median TTC at first onset 1.42 s",
+    "1.8 s": "49 threats, false 15.5-15.5 / h, median TTC at first onset 1.57 s",
+    "2 s": "56 threats, false 18.8-18.8 / h, median TTC at first onset 1.66 s",
+    "2.2 s": "73 threats, false 20.5-20.5 / h, median TTC at first onset 2.00 s",
+    "2.4 s": "80 threats, false 22.5-22.9 / h, median TTC at first onset 2.06 s",
+    "2.7 s": "97 threats, false 26.9-26.9 / h, median TTC at first onset 2.27 s",
+    "3 s": "105 threats, false 27.9-32.6 / h, median TTC at first onset 2.40 s"
+   },
+   "reading": "near-linear trade-off between 2.2 and 3.0 s: about 0.8 extra invalid onsets (~0.27 / h) per extra threat caught; below 2.0 s the threat count falls fast (56 at 2.0 s, 40 at 1.6 s). At the NCAP floor region (2.0-2.2 s) OURS would warn falsely 18.8-20.5 / h but catch 56-73 of the 97 threats. Under the 10:1 exchange used by the gates of 59-78, 3.0 s scores higher than 2.7 s (+8 threats for +2.9 to +17 invalid) but at earlier, more nuisance-prone timing; this is descriptive, nothing is changed. For comparison (descriptive only): the 78 F78 held-out point (91 threats, 22.2 / h pess) lies about 3 / h below this curve at the same threat count, although it failed its gate on per-segment threat loss; the 77 OR point (131 threats, 30.6-52.4 / h) lies beyond the swept range"
+  }
  }
 }
