@@ -196,10 +196,11 @@ class ProtoOverlayView @JvmOverloads constructor(
             boxRight[i] = br.first
         }
         val labelY = OverlayLabels.staggerYs(desiredY, boxLeft, boxRight)
-        leadPaint.color = when (s.state) {
-            "SAFE" -> Color.rgb(40, 200, 80)
-            "TOO_CLOSE" -> Color.rgb(220, 40, 40)
-            "UNCERTAIN" -> Color.rgb(240, 192, 64)
+        val tone = OverlayLabels.gapTone(s.state, s.speedKmh)
+        leadPaint.color = when (tone) {
+            OverlayLabels.GapTone.CLEAR -> Color.rgb(40, 200, 80)
+            OverlayLabels.GapTone.CLOSE -> Color.rgb(240, 150, 0)
+            OverlayLabels.GapTone.UNSURE -> Color.rgb(240, 192, 64)
             else -> Color.YELLOW
         }
         for (i in visible.indices) {
@@ -228,10 +229,10 @@ class ProtoOverlayView @JvmOverloads constructor(
             if (a < 255) { p.alpha = 255; textPaint2.alpha = 255 }
         }
         if (s.hudVisible) {
-            barPaint.color = when (s.state) {
-                "SAFE" -> Color.rgb(20, 120, 40)
-                "TOO_CLOSE" -> Color.rgb(160, 30, 30)
-                "UNCERTAIN" -> Color.rgb(160, 120, 20)
+            barPaint.color = when (OverlayLabels.gapTone(s.state, s.speedKmh)) {
+                OverlayLabels.GapTone.CLEAR -> Color.rgb(55, 75, 95)
+                OverlayLabels.GapTone.CLOSE -> Color.rgb(140, 95, 0)
+                OverlayLabels.GapTone.UNSURE -> Color.rgb(160, 120, 20)
                 else -> Color.rgb(60, 60, 60)
             }
             canvas.drawRect(0f, top, width.toFloat(), top + 72f, barPaint)
