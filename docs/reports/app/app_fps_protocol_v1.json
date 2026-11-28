@@ -3365,6 +3365,12 @@
    "correction": "the mirror reads the vehicle-type decision of the detector frame from metrics.csv (by t_ns) and applies estimateWithType exactly; this is an implementation fix to match the app, no parameter and no scored number was involved",
    "c1_result": "after the fix, E:/week_runs/a77/control_c1.json: all 6 NAIVE runs PASS, range |d| max 2.4e-8 m on 100 % of lead rows with a range, level 100 %, level>=1 onsets identical (28, 9, 29, 4, 0, 12)",
    "app": "NaiveShadow.kt uses the vehicle-type decision the pipeline already makes for the lead (no extra model run)"
+  },
+  "addendum_77b": {
+   "registered": "2026-11-28, after the first score77 run, before any re-run",
+   "finding": "first run (E:/week_runs/a77/score77.log, kept): controls C1 / C2 pass; the visual numbers are final. The audible part was INVALID: A_cur gave 0 sounds in 2.98 h although the app sounds on these clips (demo logs). Cause: the audible frames were taken from the 75a gap-filled tracks.csv, whose 50 ms grid inserts level-0 lead rows BETWEEN the processed frames (~67-100 ms apart); every level-2 episode is cut by an artificial 0 and the 0.5 s hold is never reached. The app has no frame there (AlertTiers runs once per processed frame)",
+   "correction": "audible frames = the processed frames of the raw phone run (metrics.csv video_ms, one per frame); level = the official OURS level (S12 replay) of the lead row of that frame, 0 when the frame has no lead row; N* as before; ego speed still from gps.csv as registered. Rules, grid, LOSO, gate and labels unchanged. The visual tier keeps the 75a filled rows (that is the official onset counting, C2 reproduces the published OURS score)",
+   "disclosure": "the invalid first audible output was seen (A_cur 0 sounds, AND1_0.5 chosen in 11/11 folds with 1 sound); it is reported here and not used"
   }
  }
 }
