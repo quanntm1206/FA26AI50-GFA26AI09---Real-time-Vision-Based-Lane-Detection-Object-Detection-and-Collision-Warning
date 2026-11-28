@@ -80,6 +80,14 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         w.flush()
     }
 
+    /** gps.csv (live camera only): one row per location fix; video_ms is relative to video.mp4, so the pair replays in the app. */
+    private var gps: java.io.PrintWriter? = null
+    @Synchronized fun gpsRow(row: String) {
+        val w = gps ?: File(dir, "gps.csv").printWriter().also { it.println(GPS_HEADER); gps = it }
+        w.println(row)
+        w.flush()
+    }
+
     @Synchronized fun metric(row: String) { metrics.println(row); metrics.flush() }
     @Synchronized fun event(tNs: Long, kind: String, detail: String) {
         events.println(listOf(tNs.toString(), kind, detail.replace(",", ";")).joinToString(","))
@@ -104,6 +112,8 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
     }
 
     companion object {
+        const val GPS_HEADER =
+            "t_ns,video_ms,speed_mps,speed_acc_mps,lat,lon,bearing_deg,accuracy_m,road_way,road_divided,road_dist_m"
         const val CALIB_HEADER =
             "t_ns,video_ms,pair_frames,row_px,horizon_row_px,lane_width_px,lane_width_assumed_m,cam_h_auto_m,cam_h_setting_m,frame_w,frame_h"
     }
@@ -116,5 +126,6 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         runCatching { lanes?.close() }
         runCatching { synchronized(this) { naive?.close() } }
         runCatching { synchronized(this) { calib?.close() } }
+        runCatching { synchronized(this) { gps?.close() } }
     }
 }

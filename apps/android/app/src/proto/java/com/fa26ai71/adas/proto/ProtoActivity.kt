@@ -203,6 +203,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         /** settings-dialog range / ttc keys since amendment 16 (old keys "range_estimator" / "ttc_filter" are ignored) */
         const val PREF_ALERT_SOUND = "alert_sound_v2"
         const val PREF_RIGHT_PATH = "right_path_a80"
+        const val PREF_RECORD_VIDEO = "record_video"
+        /** No recording with less free space than this; the file stops this far from a full disk. */
+        const val VIDEO_MIN_FREE_BYTES = 1_000_000_000L
+        const val VIDEO_KEEP_FREE_BYTES = 500_000_000L
+        const val VIDEO_BITRATE = 4_000_000
         const val PREF_ALERT_VOLUME = "alert_volume_v2"
         const val PREF_TAILGATE = "alert_tailgate_v2"
         const val PREF_RANGE = "range_estimator_a16"
@@ -283,6 +288,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private val rightPathWarning = RightPathWarning()
     private val rightPathHeading = PathHeading()
     private var lastCalibLogNs = 0L
+    // live camera evidence: video.mp4 (no audio) + gps.csv + lanes.csv in the run folder
+    private var videoRecording: androidx.camera.video.Recording? = null
+    @Volatile private var videoStartNs = 0L
     @Volatile private var rightPathOn = false
     @Volatile private var rightPathCal: VirtualLaneCalibration.Result? = null
     @Volatile private var alertTier = AlertTiers.Tier.NONE
@@ -766,6 +774,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val tailgateCb = android.widget.CheckBox(this).apply {
             text = "Cảnh báo bám đuôi (thử nghiệm, chỉ hiển thị)"; isChecked = prefs().getBoolean(PREF_TAILGATE, false); box.addView(this)
         }
+        val recordCb = android.widget.CheckBox(this).apply {
+            text = "Quay video khi chạy camera (không ghi tiếng, khoảng 1.8 GB/giờ)"
+            isChecked = prefs().getBoolean(PREF_RECORD_VIDEO, true); box.addView(this)
+        }
         val rightPathCb = android.widget.CheckBox(this).apply {
             text = "Cảnh báo vật trên đường bánh phải (thử nghiệm, cần Setup lane ảo)"
             isChecked = prefs().getBoolean(PREF_RIGHT_PATH, true); box.addView(this)
@@ -775,7 +787,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         android.app.AlertDialog.Builder(this).setTitle("Settings").setView(android.widget.ScrollView(this).apply { addView(box) })
             .setPositiveButton("Save") { _, _ ->
                 prefs().edit().putBoolean(PREF_ALERT_SOUND, alertSoundCb.isChecked).putFloat(PREF_ALERT_VOLUME, alertVol.progress / 100f)
-                    .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).putBoolean(PREF_RIGHT_PATH, rightPathCb.isChecked).apply()
+                    .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).putBoolean(PREF_RIGHT_PATH, rightPathCb.isChecked).putBoolean(PREF_RECORD_VIDEO, recordCb.isChecked).apply()
                 applyAlertPrefs()
                 val hp = hostPortEt.text.toString().ifBlank { "127.0.0.1:5600" }
                 val parts = hp.split(":")
@@ -893,7 +905,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         if (rightPathOn) settings.put("right_path", rightPathCal?.toJson() ?: "no_calibration")
         // lanes.csv is written by LaneLog (the RunLogger one has no vp columns, see amendment 6)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = false)
-        laneLog = if (headless?.fps?.laneLog == true) runLogger?.let { LaneLog(it.dir) } else null
+        val liveCamera = headless == null && m == Mode.CAMERA
+        videoStartNs = 0L
+        laneLog = if (headless?.fps?.laneLog == true || liveCamera) runLogger?.let { LaneLog(it.dir) } else null
         // Video stream-to-PC uses CSV GPS only — never phone LocationManager / IMU.
         val skipPhoneSensors = m == Mode.PC_STREAM || (m == Mode.STREAM && streamSourceIsVideo)
         if (!skipPhoneSensors) startSensors()
@@ -1061,8 +1075,68 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     }
                 }
             provider.unbindAll()
-            provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewUse, analysis)
+            val video = if (!stream && headless == null && prefs().getBoolean(PREF_RECORD_VIDEO, true)) videoUseCase() else null
+            val bound = video != null && runCatching {
+                provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewUse, analysis, video)
+            }.onFailure { Log.w("AdasProto", "camera cannot add video", it) }.isSuccess
+            if (bound) {
+                startRecording(video!!)
+            } else {
+                if (video != null) {
+                    runLogger?.event(SystemClock.elapsedRealtimeNanos(), "video_unavailable", "bind failed")
+                    Toast.makeText(this, "Máy không quay video cùng lúc được", Toast.LENGTH_LONG).show()
+                    provider.unbindAll()
+                }
+                provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, previewUse, analysis)
+            }
         }, ContextCompat.getMainExecutor(this))
+    }
+
+    private fun videoUseCase(): androidx.camera.video.VideoCapture<androidx.camera.video.Recorder> {
+        val quality = androidx.camera.video.QualitySelector.from(
+            androidx.camera.video.Quality.HD,
+            androidx.camera.video.FallbackStrategy.lowerQualityOrHigherThan(androidx.camera.video.Quality.HD),
+        )
+        val recorder = androidx.camera.video.Recorder.Builder().setQualitySelector(quality).setTargetVideoEncodingBitRate(VIDEO_BITRATE).build()
+        return androidx.camera.video.VideoCapture.withOutput(recorder)
+    }
+
+    /** video.mp4 of the run folder, without audio (the beeps are in events.csv). video_start carries t_ns; video_end is only written when the recording stops while the run is still open (Stop closes the log first). */
+    private fun startRecording(video: androidx.camera.video.VideoCapture<androidx.camera.video.Recorder>) {
+        val logger = runLogger ?: return
+        val free = logger.dir.usableSpace
+        if (free < VIDEO_MIN_FREE_BYTES) {
+            logger.event(SystemClock.elapsedRealtimeNanos(), "video_unavailable", "free_bytes=$free")
+            Toast.makeText(this, "Bộ nhớ còn ít, KHÔNG quay video", Toast.LENGTH_LONG).show()
+            return
+        }
+        val options = androidx.camera.video.FileOutputOptions.Builder(File(logger.dir, "video.mp4"))
+            .setFileSizeLimit(free - VIDEO_KEEP_FREE_BYTES).build()
+        videoRecording = runCatching {
+            video.output.prepareRecording(this, options).start(ContextCompat.getMainExecutor(this)) { e ->
+                when (e) {
+                    is androidx.camera.video.VideoRecordEvent.Start -> {
+                        videoStartNs = SystemClock.elapsedRealtimeNanos()
+                        logger.event(videoStartNs, "video_start", "file=video.mp4 audio=false")
+                        Toast.makeText(this, "Đang quay video", Toast.LENGTH_SHORT).show()
+                    }
+                    is androidx.camera.video.VideoRecordEvent.Finalize -> {
+                        Log.i("AdasProto", "video finalized error=${e.error} bytes=${e.recordingStats.numBytesRecorded}")
+                        logger.event(SystemClock.elapsedRealtimeNanos(), "video_end", "error=${e.error}")
+                        if (e.hasError()) Toast.makeText(this, "Video dừng, mã lỗi ${e.error}", Toast.LENGTH_LONG).show()
+                    }
+                    else -> Unit
+                }
+            }
+        }.onFailure {
+            Log.w("AdasProto", "recording", it)
+            logger.event(SystemClock.elapsedRealtimeNanos(), "video_unavailable", it.javaClass.simpleName)
+        }.getOrNull()
+    }
+
+    private fun stopRecording() {
+        videoRecording?.stop()
+        videoRecording = null
     }
 
     private fun startVideo(uri: Uri, stream: Boolean = false) {
@@ -1794,6 +1868,19 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             // amendment 59: live S12 road match of the phone location (bearing / speed null when the fix has none)
             pipeline?.onRoadFix(loc.latitude, loc.longitude, if (loc.hasBearing()) loc.bearing.toDouble() else null, if (loc.hasSpeed()) loc.speed.toDouble() else null)
         }
+        if (mode == Mode.CAMERA && headless == null) {
+            val now = SystemClock.elapsedRealtimeNanos()
+            val road = pipeline?.roadMatchNow()
+            val start = videoStartNs
+            runLogger?.gpsRow(
+                listOf(
+                    now, if (start > 0L) (now - start) / 1_000_000L else "",
+                    if (loc.hasSpeed()) loc.speed else "", if (loc.hasSpeedAccuracy()) loc.speedAccuracyMetersPerSecond else "",
+                    loc.latitude, loc.longitude, if (loc.hasBearing()) loc.bearing else "", if (loc.hasAccuracy()) loc.accuracy else "",
+                    road?.wayId ?: "", road?.divided ?: "", road?.distM?.takeIf { it.isFinite() } ?: "",
+                ).joinToString(","),
+            )
+        }
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -1903,6 +1990,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun stopCaptureOnly() {
+        stopRecording()
         videoReplay?.stop(); videoReplay = null
         cameraProvider?.unbindAll()
         pcReceiver?.stop(); pcReceiver = null
@@ -2138,6 +2226,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     }
 
     private fun stopMode(keepHome: Boolean = true) {
+        stopRecording()
         videoReplay?.stop(); videoReplay = null
         cameraProvider?.unbindAll()
         pcReceiver?.stop(); pcReceiver = null

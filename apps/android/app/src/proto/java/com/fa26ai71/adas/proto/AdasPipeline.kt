@@ -355,6 +355,9 @@ class AdasPipeline(
     /** calib.csv: null when no onset gate runs, so the online calibration is not fed. */
     fun onlineCalibSnapshot(): OnlineCalib.Snapshot? = if (onsetGateS9 || onsetGateS12) onlineCalib.snapshot() else null
 
+    /** gps.csv: the S12 road match in force, null = none (gate off, no table, or no fix yet). */
+    fun roadMatchNow(): RoadMatch? = roadNow
+
     fun setOnsetGate(mode: String) {
         require(mode in RunConfig.ONSET_GATES) { "onset_gate $mode" }
         onsetGateS9 = mode == "s9"
