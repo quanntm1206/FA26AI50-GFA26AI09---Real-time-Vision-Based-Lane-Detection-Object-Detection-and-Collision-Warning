@@ -945,6 +945,8 @@ def main(argv=None) -> int:
                     help="amendment 69a: folder with <run folder name>/road2.csv from scripts/phone/osm_context.py, needed by S17u / S17s")
     ap.add_argument("--ettc", type=float, default=None, metavar="W",
                     help="amendment 66a: enhanced TTC hysteresis input for the base variant, tau history window W seconds (default off)")
+    ap.add_argument("--warn-s", type=float, default=None,
+                    help="amendment 79: level-1 on threshold (s) of the EKF-h mirror; its off threshold scales as warn_off_s = warn_s x 3.2 / 2.7")
     ap.add_argument("--fuse-z", type=float, default=None,
                     help="amendment 78 F78: hysteresis input = inverse-variance fused EKF + N* rate minus z x sigma (needs --naive-dir)")
     ap.add_argument("--naive-dir", type=Path, default=None,
@@ -987,6 +989,9 @@ def main(argv=None) -> int:
     params = load_params()
     if a.sigma_e is not None:
         params = {**params, "kf": {**params["kf"], "sigma_e": a.sigma_e}}
+    if a.warn_s is not None:                                       # amendment 79 operating curve
+        params = {**params, "warn_s": a.warn_s,
+                  "kf": {**params["kf"], "warn_off_s": a.warn_s * params["kf"]["warn_off_s"] / params["warn_s"]}}
     a.out.mkdir(parents=True, exist_ok=True)
     n, per_run, pooled = 0, {}, []
     for run in sorted(p for p in a.runs.iterdir() if (p / "tracks.csv").is_file()):
@@ -1049,6 +1054,7 @@ def main(argv=None) -> int:
                 out = tr.assign(level=lv, ttc_s=ttc)
             name = f"U1z{a.u1_z:g}" if (v == "U1" and a.u1_z != U1_Z) else v
             fsuf = f"_F{a.fuse_z:g}" if (a.fuse_z is not None and v == "base") else ""
+            fsuf += f"_W{a.warn_s:g}" if a.warn_s is not None else ""
             _write_run(a.out / f"{name}_{run.name}{suffix}{fsuf}", run, out, name,
                        {"ettc_w": a.ettc} if (a.ettc is not None and v == "base")
                        else {"camp": a.camp} if (a.camp is not None and v == "base") else None)
