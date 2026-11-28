@@ -1,74 +1,93 @@
-# FA26AI71 ADAS Baseline Package
+# Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance
 
-## Đọc trước (cập nhật 2026-11-04)
+Capstone project **FA26AI50** (group FA26AI50_GFA26AI09). The repository name keeps the earlier project id `FA26AI71`.
 
-Đồ án FA26AI71: hệ hỗ trợ lái xe bằng camera chạy thời gian thực, gồm phát hiện làn (CLRNet-R18 / UFLD), phát hiện + bám vật thể
-(YOLOv8s ft960 + BoT-SORT, bản điện thoại yolo11n TFLite) và cảnh báo va chạm (khoảng cách đơn mắt + TTC theo tỉ lệ box).
+An Android prototype that runs lane detection, road-user detection and forward collision warning (FCW) on one phone
+(Samsung Galaxy A73) with one forward camera and no radar, plus the PC evaluation code behind the thesis.
 
-| Cần gì | Ở đâu |
+**Research prototype. It was not validated for safety and must not be used to drive.**
+
+The branch the thesis cites is `final_RP`.
+
+## What the shipped app runs
+
+Defaults are in `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AppDefaults.kt`.
+
+| Stage | Default |
 |---|---|
-| Nhánh mới nhất (tổng hợp) | `release/fa26ai71-20261104`; bảng mọi nhánh, tên cũ → mới, tag lưu trữ: [`docs/BRANCHES.md`](docs/BRANCHES.md) |
-| Số liệu, hình, model, log → file nguồn | [`docs/ARTIFACTS.md`](docs/ARTIFACTS.md), [`docs/key_numbers.json`](docs/key_numbers.json) |
-| **Báo cáo Object đầy đủ (EN)** | [`docs/reports/object/FA26AI71_Object_Report.md`](docs/reports/object/FA26AI71_Object_Report.md) |
-| Báo cáo Task 2 (lane, object, TTC) | `docs/reports/task2/` |
-| Review 2: D4/W2/R5, pre-registration, kết quả | `docs/reports/review2/` |
-| E5: model cho điện thoại | [`docs/reports/e5/E5_report.md`](docs/reports/e5/E5_report.md), code `object_rv2/e5/` |
-| Khung báo cáo cuối | `docs/reports/final/` |
-| Runtime chung, contract, gate | `Phân chia/Integration_Triet_Khang/` (README, REQUIREMENTS) |
+| Detector | `D-d`: YOLO11n, TFLite fp16 544x960, LiteRT GPU, adaptive schedule (`544x960_fp16_dd`) |
+| Lane | UFLDv2 800x320 student distilled from CLRNet-R18, QNN HTP (`ufldv2s800_a13d2_htp`) |
+| Range | `v2m`: class height prior and box height |
+| TTC | `ekf_h`: EKF on box height, range gate 40 m (`on40`) |
+| Lead vehicle | `geo_hold`: ego-lane polygon, geometric corridor fallback, hold |
+| Onset gate | `s12`: divided-road filter from an offline OpenStreetMap table |
+| Thermal policy | `app_v9` |
 
-Kiểm tra nhanh: `python -m pytest -q "Phân chia/Integration_Triet_Khang/gates/tests"`. Dataset và weight không nằm trong git
-(xem `DATA_LOCATIONS.md` ở thư mục data). Phần dưới là mô tả khung ban đầu (tháng 9/2026), giữ để tra cứu.
+## Results in one place
 
-Khung thực nghiệm paper-based cho lane detection, object detection/tracking, metric depth và collision warning. Ba thành viên nhận cùng một **full pipeline**, dùng chung output contract và chỉ nghiên cứu sâu một component.
+These are the headline statements of the thesis abstract; read the thesis for definitions, intervals and limits.
 
-## Reference stack
+- On 2.98 h of labelled test driving, the `s12` filter lowered false warnings from 26.2 to 24.2 per hour. The 17.2 per hour
+  benchmark, set after the results, was not met. `s12` remains a hypothesis for a new drive (it failed its on-phone test).
+- Among ten configurations on the same drive, the PC replay of the shipped app had the most warnings labelled as involving a
+  developing threat (97) and the second-highest false-warning rate (26.9 per hour).
+- In cool-start replay the phone met the 10 frames-per-second target but not the 15.
+- One driver, one city, one phone, daytime; threat labels depended on the labeller; the real-road miss rate was not estimated.
 
-`UFLD-R18 -> YOLOv10s -> ByteTrack -> Depth Anything V2 Metric Small -> robust temporal TTC`
+## Layout
 
-- Triết: chuyên sâu YOLOv10n/s/m + ByteTrack.
-- Quân: chuyên sâu Canny-Hough, UFLD, LaneATT, RESA, CLRNet; quản lý contract/integration.
-- Khang: chuyên sâu Depth Anything V2, Metric3D, UniDepth x 4 TTC methods.
+| Path | Content |
+|---|---|
+| `apps/android/` | Current Android app (flavors `proto`, `adastest`, ...) and bench modules |
+| `scripts/phone/`, `scripts/carla/`, `scripts/ext75/`, `scripts/lane/` | Replay, scoring, simulation and comparison code |
+| `object_rv2/` | Detector training, export and TTC metrics |
+| `src/adas_baselines/`, `configs/`, `notebooks/` | Baseline package, frozen configs and notebooks |
+| `Phân chia/` | Per-member work areas and the shared integration contract and gates |
+| `tests/` | Python tests |
+| `docs/reports/app/app_fps_protocol_v1.json` | Registered protocol and amendments of the app study |
+| `docs/reports/final_RP_data/` | Labels, score files and run logs behind the thesis numbers (`MANIFEST.json` has sha256) |
+| `docs/reports/final/capstone_drafts/` | Report sources and checks |
+| `android/` | Early app shell, kept for history |
 
-Mỗi model xuất `FrameRecord` contract v1. Baseline config, official split, evaluator, coordinates, units và null semantics không được sửa trong nhánh cá nhân.
+## Weights and datasets
 
-## Bắt đầu
+Neither is stored in git. See [`weights/README.md`](weights/README.md) and [`datasets/README.md`](datasets/README.md).
+Third-party code and data are listed in [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
-```powershell
-$env:ADAS_DATA_ROOT = 'E:\Đồ án\data'
-python -m pip install -e .
-pwsh scripts/verify.ps1
-```
+## Reproduce the comparison tables
 
-WSL2:
-
-```bash
-export ADAS_DATA_ROOT='/mnt/e/Đồ án/data'
-python -m pip install -e .
-bash scripts/verify.sh
-```
-
-Đọc theo thứ tự:
-
-1. `E:\Đồ án\data\README.md` - trạng thái và cách mount dataset.
-2. `Phân chia\README.md` - contract, timeline và cách ghép nhóm.
-3. `Phân chia\<Tên>\README.md` và `DATASET_PATHS.md` - Definition of Done cá nhân.
-4. `notebooks/00_contract_demo.ipynb`, sau đó notebook chuyên sâu.
-
-## Dataset
-
-Dữ liệu canonical nằm ngoài repo tại `E:\Đồ án\data\canonical`; member folders chỉ chứa manifests/path templates. Source cũ trong `Data\` được giữ nguyên.
+Needs Python 3.12 and only the files in this repository (no video):
 
 ```powershell
-python scripts/relocate_prepared_data.py --target-root 'E:\Đồ án\data'
+python scripts/ext75/ch4c_tables.py
+python -m pytest -q tests/ext75
 ```
 
-Script copy-only, resumable, fail-closed khi destination khác kích thước, kiểm tra split counts, trích KITTI Tracking, tạo group-disjoint Integration manifests và sinh validation report/inventory.
+Integration gate tests (some launch Linux shell scripts and need a Linux or WSL environment):
 
-## Kiểm thử và notebooks
+```powershell
+python -m pytest -q "Phân chia/Integration_Triet_Khang/gates/tests"
+```
 
-- `scripts/verify.ps1`/`.sh`: tests, compile, config JSON và notebook smoke.
-- Notebook mặc định smoke mode, không tự tải dataset/checkpoint.
-- Full training chạy qua official repository đã pin và config experiment mới.
-- Runtime cuối chỉ báo trên RTX 4060 laptop; training dùng Kaggle hoặc RTX 5060 Ti.
+## Build the app
 
-Các config có placeholder/`PIN_BEFORE_TRAINING` cố ý fail-closed cho tới khi official revision, checkpoint, license và command được xác minh.
+JDK 17 and the Android SDK (compileSdk 35, minSdk 29, arm64).
+
+1. Download the model files (see [`weights/README.md`](weights/README.md)) and check their sha256.
+2. Set `sdk.dir` in `apps/android/local.properties`.
+3. Build and run the unit tests:
+
+```powershell
+cd apps/android
+.\gradlew.bat :app:testProtoDebugUnitTest :app:assembleProtoDebug
+```
+
+The APK is written to `apps/android/app/build/outputs/apk/proto/debug/`.
+
+The `s12` gate also needs `apps/android/app/src/proto/assets/osm_divided_hcm.bin`. It is not in git; it is built with
+`scripts/phone/osm_road_asset.py` from an OpenStreetMap extract of the driven area. Without it, or without GPS, the gate
+cannot block a warning.
+
+## Data protection
+
+Raw road video and GPS/IMU logs are not released with the thesis.
