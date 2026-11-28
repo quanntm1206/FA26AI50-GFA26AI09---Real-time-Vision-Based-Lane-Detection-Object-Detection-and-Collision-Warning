@@ -72,7 +72,7 @@ def panel(frame: np.ndarray, name: str, rows: pd.DataFrame, w: int, h: int) -> n
         b = [num(r.get(c)) for c in ("x1", "y1", "x2", "y2")]
         if all(v is not None for v in b):
             x1, y1, x2, y2 = (int(v * s) for v in b)
-            cv2.rectangle(img, (x1, y1), (x2, y2), COL[min(lv, 2)], 2)
+            cv2.rectangle(img, (x1, y1), (x2, y2), COL[min(lv, 2)], max(2, round(w / 480)))   # 2 px up to 960 wide
     if level >= 1:
         cv2.rectangle(img, (0, 0), (w - 1, h - 1), COL[min(level, 2)], max(4, w // 160))
     txt = f"{name}  L{level}" + (f"  TTC {ttc:.1f}s" if ttc is not None and ttc < 99 else "") + (f"  {rng:.0f} m" if rng is not None else "")
@@ -106,14 +106,17 @@ def windows(onsets: dict[str, dict], seg: str, k: int, win: float) -> list[tuple
     return out
 
 
-def render(seg: str, t0: float, win: float, systems: list[tuple[str, pd.DataFrame | None]], cols: int, pw: int, dst: Path) -> None:
+def render(seg: str, t0: float, win: float, systems: list[tuple[str, pd.DataFrame | None]], cols: int, pw: int, dst: Path,
+           video: Path | None = None, video_t0: float = 0.0, crf: int = 26, preset: str = "veryfast") -> None:
+    """[video] replaces the segment file; its time 0 is segment time [video_t0] (a pre-cut, e.g. face / plate blurred, window)."""
     ph = pw * SRC_H // SRC_W
     rows_n = (len(systems) + cols - 1) // cols
     W, H = pw * cols, ph * rows_n
-    rd = subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "error", "-ss", f"{t0:.3f}", "-i", str(VIDEO / f"LaneTeach_{seg}.mp4"), "-t", f"{win:.3f}",
+    src = video if video is not None else VIDEO / f"LaneTeach_{seg}.mp4"
+    rd = subprocess.Popen(["ffmpeg", "-nostdin", "-loglevel", "error", "-ss", f"{t0 - video_t0:.3f}", "-i", str(src), "-t", f"{win:.3f}",
                            "-an", "-vf", f"fps={FPS},scale={SRC_W}:{SRC_H}", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
     wr = subprocess.Popen(["ffmpeg", "-nostdin", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS),
-                           "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p", str(dst)], stdin=subprocess.PIPE)
+                           "-i", "-", "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-pix_fmt", "yuv420p", str(dst)], stdin=subprocess.PIPE)
     n = SRC_W * SRC_H * 3
     i = 0
     while True:
@@ -135,6 +138,12 @@ def render(seg: str, t0: float, win: float, systems: list[tuple[str, pd.DataFram
     wr.wait()
 
 
+def parse_clip(spec: str) -> tuple[str, float, Path]:
+    """SEG=T0=PATH: use PATH, whose first frame is segment time T0, for segment SEG."""
+    seg, t0, path = spec.split("=", 2)
+    return seg, float(t0), Path(path)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--name", required=True)
@@ -145,10 +154,16 @@ def main(argv=None) -> int:
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--win", type=float, default=16.0)
     ap.add_argument("--panel-w", type=int, default=0, help="panel width px (default 1920 / cols)")
+    ap.add_argument("--clip", action="append", default=[], metavar="SEG=T0=PATH",
+                    help="render exactly the window starting at T0 of SEG from the pre-cut PATH (no window search)")
+    ap.add_argument("--solo", action="store_true", help="also write one 1920x1080 file per system")
+    ap.add_argument("--crf", type=int, default=26)
+    ap.add_argument("--preset", default="veryfast")
     a = ap.parse_args(argv)
+    clips = {seg: (t0, p) for seg, t0, p in (parse_clip(c) for c in a.clip)}
     specs = [s.split("=", 1) for s in a.system]
     onsets = {n: le.load_point(Path(d)) for n, d in specs}
-    segs = a.segments.split(",") if a.segments else sorted(set.intersection(*(set(v) for v in onsets.values())))
+    segs = a.segments.split(",") if a.segments else sorted(clips or set.intersection(*(set(v) for v in onsets.values())))
     a.out.mkdir(parents=True, exist_ok=True)
     pw = a.panel_w or 1920 // a.cols
     idx = a.out / "index.csv"
@@ -159,13 +174,23 @@ def main(argv=None) -> int:
             w.writerow(["file", "comparison", "systems", "segment", "t0_s", "win_s", "systems_with_onset"])
         for seg in segs:
             systems = [(n, lead_rows(Path(d), seg)) for n, d in specs]
-            for t0, nsys in windows(onsets, seg, a.k, a.win):
-                dst = a.out / f"{a.name}_{seg}_{int(t0):04d}.mp4"
-                if not dst.is_file():
-                    render(seg, t0, a.win, systems, a.cols, pw, dst)
-                    w.writerow([dst.name, a.name, ";".join(n for n, _ in specs), seg, round(t0, 1), a.win, nsys])
-                    f.flush()
-                print(dst.name, nsys, flush=True)
+            if seg in clips:
+                t_clip, video = clips[seg]
+                n_on = sum(any(t_clip <= t <= t_clip + a.win for t, _ in pts.get(seg, {}).get("onsets", [])) for pts in onsets.values())
+                todo, source = [(t_clip, n_on)], {"video": video, "video_t0": t_clip}
+            else:
+                todo, source = windows(onsets, seg, a.k, a.win), {}
+            for t0, nsys in todo:
+                outputs = [(f"{a.name}_{seg}_{int(t0):04d}.mp4", a.name, systems, a.cols, pw)]
+                if a.solo:
+                    outputs += [(f"solo_{n}_{seg}_{int(t0):04d}.mp4", "solo", [(n, tr)], 1, SRC_W) for n, tr in systems]
+                for fname, comparison, shown, cols, width in outputs:
+                    dst = a.out / fname
+                    if not dst.is_file():
+                        render(seg, t0, a.win, shown, cols, width, dst, crf=a.crf, preset=a.preset, **source)
+                        w.writerow([dst.name, comparison, ";".join(n for n, _ in shown), seg, round(t0, 1), a.win, nsys])
+                        f.flush()
+                    print(dst.name, nsys, flush=True)
     return 0
 
 
