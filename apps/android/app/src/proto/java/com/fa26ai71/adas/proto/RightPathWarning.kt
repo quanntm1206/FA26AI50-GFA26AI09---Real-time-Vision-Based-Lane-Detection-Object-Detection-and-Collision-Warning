@@ -1,5 +1,8 @@
 package com.fa26ai71.adas.proto
 
+import com.fa26ai71.adas.marking.LanePlausibility
+import com.fa26ai71.adas.marking.VanishingPoint
+
 /**
  * amendment 80: warning for a road user on the path of the right wheels. Prototype feature, no gate, no measured accuracy.
  * The path is the straight-ahead line from the calibrated right-wheel point at the bottom row ([VirtualLaneCalibration.Result.xRight])
@@ -40,6 +43,58 @@ object RightPathGeom {
     /** Nearest object on the path: the one whose bottom edge is lowest in the image. */
     fun nearest(cal: VirtualLaneCalibration.Result, tracks: List<Track>): Track? =
         tracks.filter { onPath(cal, it) }.maxByOrNull { it.box.y2 }
+}
+
+/**
+ * addendum_80b: the wheel paths run parallel to the current lane. The calibrated wheel points at the bottom row stay (they hold where the
+ * car is in the picture, so an off-centre mount is covered); only the vanishing x follows the ego lane lines, so a camera that is turned a
+ * little, or a car at an angle to the lane, no longer draws a path running out of the lane. Straight line only (no bend).
+ */
+class PathHeading {
+    private var vpX: Float? = null
+    private var lastLaneS = 0.0
+
+    /** True when the last [update] used the lane direction, false = the calibrated one. */
+    var followsLane = false
+        private set
+
+    fun reset() {
+        vpX = null
+        followsLane = false
+    }
+
+    /** [cal] scaled to the frame of [lanes]; returns [cal] with the vanishing x to use now. */
+    fun update(tS: Double, cal: VirtualLaneCalibration.Result, lanes: List<List<Pair<Float, Float>>>): VirtualLaneCalibration.Result {
+        val measured = laneVpX(cal, lanes)
+        if (measured != null) {
+            val prev = vpX
+            vpX = if (prev == null) measured else prev + ALPHA * (measured - prev)
+            lastLaneS = tS
+        } else if (vpX != null && tS - lastLaneS >= HOLD_S) {
+            vpX = null
+        }
+        val x = vpX
+        followsLane = x != null
+        return if (x == null) cal else cal.copy(vpX = x)
+    }
+
+    companion object {
+        const val ALPHA = 0.2f
+        const val HOLD_S = 1.0
+        /** A lane direction further than this share of W from the calibrated one is not the lane being driven. */
+        const val MAX_SHIFT = 0.12f
+
+        fun laneVpX(cal: VirtualLaneCalibration.Result, lanes: List<List<Pair<Float, Float>>>): Float? {
+            val yRef = (LanePlausibility.Y_REF_FRAC * cal.imageH).toFloat()
+            val centre = (RightPathGeom.edgeX(cal, cal.xLeft, yRef) + RightPathGeom.edgeX(cal, cal.xRight, yRef)) / 2f
+            // egoPair splits at half the width it is given: give it the vehicle centre, not the image centre
+            val (left, right) = LanePlausibility.egoPair(lanes, 2f * centre, yRef.toDouble())
+            val xs = listOfNotNull(left, right)
+                .mapNotNull { VanishingPoint.lowerLine(it)?.xAt(cal.vpY.toDouble())?.toFloat() }
+                .filter { it.isFinite() && kotlin.math.abs(it - cal.vpX) <= MAX_SHIFT * cal.imageW }
+            return if (xs.isEmpty()) null else xs.average().toFloat()
+        }
+    }
 }
 
 /** Debounce and sound policy of amendment 80. */

@@ -84,6 +84,35 @@ class RightPathWarningTest {
         }
     }
 
+    /** A straight lane boundary from [xBottom] at the bottom row towards ([vpX], 400). */
+    private fun lane(xBottom: Float, vpX: Float) = (0..8).map { i ->
+        val y = 600f + 40f * i
+        (vpX + (xBottom - vpX) * (y - 400f) / 600f) to y
+    }
+
+    @Test
+    fun pathFollowsTheLaneDirectionAndKeepsTheWheelPoints() {
+        val h = PathHeading()
+        // lane lines converging at x = 560: the camera is turned relative to the lane
+        val out = h.update(0.0, cal, listOf(lane(50f, 560f), lane(950f, 560f)))
+        assertTrue(h.followsLane)
+        assertEquals(560f, out.vpX, 0.5f)
+        assertEquals(cal.xLeft, out.xLeft, 0f)
+        assertEquals(cal.xRight, out.xRight, 0f)
+        assertEquals("one side is enough", 560f, PathHeading.laneVpX(cal, listOf(lane(950f, 560f)))!!, 0.5f)
+    }
+
+    @Test
+    fun pathFallsBackToTheCalibrationWithoutAUsableLane() {
+        val h = PathHeading()
+        assertEquals(cal.vpX, h.update(0.0, cal, emptyList()).vpX, 0f)
+        h.update(1.0, cal, listOf(lane(950f, 560f)))
+        assertEquals("held for a short gap", 560f, h.update(1.5, cal, emptyList()).vpX, 0.5f)
+        assertEquals(cal.vpX, h.update(2.1, cal, emptyList()).vpX, 0f)
+        assertFalse(h.followsLane)
+        assertNull("a line heading far away is not the lane", PathHeading.laneVpX(cal, listOf(lane(950f, 800f))))
+    }
+
     @Test
     fun silentAboveFortyKmh() {
         val w = RightPathWarning()

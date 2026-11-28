@@ -279,6 +279,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var alertSounds: AlertSounds? = null
     // amendment 80: right-wheel path warning (interactive camera: setting; headless: extra right_path=on); set in startMode
     private val rightPathWarning = RightPathWarning()
+    private val rightPathHeading = PathHeading()
     @Volatile private var rightPathOn = false
     @Volatile private var rightPathCal: VirtualLaneCalibration.Result? = null
     @Volatile private var alertTier = AlertTiers.Tier.NONE
@@ -876,6 +877,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         rightPathOn = headless?.rightPath ?: (m == Mode.CAMERA && prefs().getBoolean(PREF_RIGHT_PATH, true))
         rightPathCal = if (rightPathOn) activeCalibration() else null
         rightPathWarning.reset()
+        rightPathHeading.reset()
         if (rightPathOn) settings.put("right_path", rightPathCal?.toJson() ?: "no_calibration")
         // lanes.csv is written by LaneLog (the RunLogger one has no vp columns, see amendment 6)
         runLogger = RunLogger(this, m.name.lowercase(), modelSha, settings, lanesCsv = false)
@@ -1532,18 +1534,22 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             // amendment 80: a road user on the right-wheel path (presentation and its own beep; no level, lead or log column changes)
             var rightPathHud: RightPathHud? = null
             if (rightPathOn) {
-                val cal = rightPathCal?.scaledTo(bitmap.width, bitmap.height)
+                val stored = rightPathCal?.scaledTo(bitmap.width, bitmap.height)
+                val pathTs = videoMs?.let { it / 1000.0 } ?: (tNs / 1e9)
+                // addendum_80b: parallel to the current lane when its lines are usable
+                val cal = stored?.let { rightPathHeading.update(pathTs, it, out.lanes) }
                 if (cal == null) {
                     rightPathHud = RightPathHud(null, false, null)
                 } else {
                     val r = rightPathWarning.update(
-                        videoMs?.let { it / 1000.0 } ?: (tNs / 1e9), RightPathGeom.nearest(cal, out.tracks), out.speedMps,
+                        pathTs, RightPathGeom.nearest(cal, out.tracks), out.speedMps,
                         alertTier == AlertTiers.Tier.IMMINENT,
                     )
                     rightPathHud = RightPathHud(cal, r.active, out.tracks.firstOrNull { it.id == r.track?.id }?.box)
                     if (r.sound) alertSounds?.rightPath()
                     val detail = "track=${r.track?.id ?: ""} class=${r.track?.box?.className ?: ""} range_m=${r.track?.rangeM ?: ""} " +
-                        "speed_mps=${out.speedMps ?: ""} video_ms=${videoMs ?: ""} sound=${alertSounds?.enabled == true}"
+                        "speed_mps=${out.speedMps ?: ""} video_ms=${videoMs ?: ""} sound=${alertSounds?.enabled == true} " +
+                        "path=${if (rightPathHeading.followsLane) "lane" else "calib"} vp_x=${cal.vpX}"
                     if (r.started) runLogger?.event(tNs, "right_path_on", detail)
                     if (r.sound) runLogger?.event(tNs, "right_path_sound", detail)
                     if (r.ended) runLogger?.event(tNs, "right_path_off", detail)
