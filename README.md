@@ -91,3 +91,7 @@ cannot block a warning.
 ## Data protection
 
 Raw road video and GPS/IMU logs are not released with the thesis.
+
+This repository is **private**. One parity-test fixture,
+`apps/android/app/src/testProto/resources/s12parity/s12_gps.csv.gz`, holds the GPS track of the test drive. Do not make
+the repository or an export of it public with that file or its history.
