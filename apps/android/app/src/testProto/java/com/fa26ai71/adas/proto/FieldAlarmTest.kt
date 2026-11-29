@@ -20,7 +20,9 @@ class FieldAlarmTest {
     private val fixtures = listOf("table_run1.csv", "table_run2.csv")
     private val mps20 = 20.0 / 3.6
 
-    private fun danger(r: Row) = r.level >= 2 || (r.range != null && r.range <= 3.0) || r.box >= 0.5
+    private fun danger(r: Row) = r.level >= 2 || (if (r.range != null) r.range <= 3.0 else r.box >= 0.5)
+    /** 2 s at 20 km/h. */
+    private val need20 = 2.0 * 20.0 / 3.6
 
     @Test
     fun g1EveryDangerIntervalOfTheLoggedRunsIsHeardAndRepeated() {
@@ -56,6 +58,7 @@ class FieldAlarmTest {
             val tiers = AlertTiers()
             val hold = BannerHold()
             val alarm = FieldAlarm()
+            val gap = GapWarning()
             var rawShown = AlertTiers.Tier.NONE
             var rawAt = -1e9
             var rawQuickDrops = 0
@@ -69,7 +72,13 @@ class FieldAlarmTest {
                     rawShown = raw
                     rawAt = r.t
                 }
-                val input = if (alarm.update(r.t, r.level, r.range, r.box, mps20).active) AlertTiers.Tier.IMMINENT else raw
+                val on = alarm.update(r.t, r.level, r.range, r.box, mps20).active
+                val g = gap.update(r.t, r.range != null && r.range < need20, r.level == 1, mps20, on)
+                val input = when {
+                    on -> AlertTiers.Tier.IMMINENT
+                    g.active && BannerHold.rank(raw) < BannerHold.rank(AlertTiers.Tier.ADVISORY) -> AlertTiers.Tier.ADVISORY
+                    else -> raw
+                }
                 val s = hold.update(r.t, input, null).tier
                 if (s != shown) {
                     if (BannerHold.rank(s) < BannerHold.rank(shown) && r.t - shownAt < 1.0) quickDrops++
@@ -112,6 +121,61 @@ class FieldAlarmTest {
         assertTrue("held without danger", a.update(1.9, 0, null, 0.0, mps20).active)
         val off = a.update(2.0, 0, null, 0.0, 1.0)
         assertTrue("stopping ends it at once", off.ended && !off.active)
+    }
+
+    @Test
+    fun g7OneChimePerViolation() {
+        val g = GapWarning()
+        var chimes = 0
+        fun at(t: Double, close: Boolean, mps: Double? = mps20, alarm: Boolean = false) =
+            g.update(t, close, false, mps, alarm).also { if (it.chime) chimes++ }
+        assertFalse(at(0.0, true).active)
+        assertFalse("not yet 1 s", at(0.9, true).active)
+        val on = at(1.0, true)
+        assertTrue(on.active && on.gapStarted && on.chime)
+        for (i in 11..80) at(i / 10.0, true)
+        assertEquals("continued violation stays silent", 1, chimes)
+        assertTrue("a short gap keeps it", at(9.0, false).gap)
+        at(9.5, true)
+        assertEquals(1, chimes)
+        assertTrue(at(11.6, false).gapEnded)
+        at(12.0, true)
+        assertTrue(at(13.0, true).chime)
+        assertEquals(2, chimes)
+        assertFalse("standing", at(20.0, true, 1.0).active)
+        assertFalse("unknown speed", at(25.0, true, null).active)
+        val quiet = GapWarning()
+        quiet.update(0.0, true, false, mps20, true)
+        val duringAlarm = quiet.update(1.0, true, false, mps20, true)
+        assertFalse(duringAlarm.chime || duringAlarm.active)
+    }
+
+    @Test
+    fun theTtcLevelOneChimesAtOnceWithinThreeSecondsOnlyOnce() {
+        val g = GapWarning()
+        assertTrue(g.update(0.0, false, true, mps20, false).chime)
+        g.update(0.5, false, false, mps20, false)
+        assertFalse(g.update(1.0, false, true, mps20, false).chime)
+        g.update(2.0, false, false, mps20, false)
+        assertTrue(g.update(3.5, false, true, mps20, false).chime)
+    }
+
+    @Test
+    fun theBoxRuleOnlyStandsInForAMissingRange() {
+        assertFalse("lead at 6 m, big box", FieldAlarm().update(0.0, 0, 6.14, 0.6, mps20).active)
+        assertTrue(FieldAlarm().update(0.0, 0, null, 0.6, mps20).active)
+        assertTrue(FieldAlarm().update(0.0, 0, 2.9, 0.1, mps20).active)
+    }
+
+    @Test
+    fun bannerWordsNameTheDistanceAndItsSource() {
+        assertEquals("GIỮ KHOẢNG CÁCH  12 m / cần 35 m (luật)", FieldText.advisory(false, null, true, 12.2, 35.0, "vn_tt38_2024_art11"))
+        assertEquals("GIỮ KHOẢNG CÁCH  6.0 m / cần 11 m (quy tắc 2 giây)", FieldText.advisory(false, null, true, 6.0, 11.1, "time_headway_2s"))
+        assertEquals("CHÚ Ý XE TRƯỚC  2.1 s", FieldText.advisory(true, 2.1, true, 12.0, 35.0, "vn_tt38_2024_art11"))
+        assertNull(FieldText.advisory(false, null, false, 12.0, 35.0, "none"))
+        assertEquals("NGUY CƠ VA CHẠM  1.2 s", FieldText.imminent(1.2, 8.0))
+        assertEquals("NGUY CƠ VA CHẠM  · CÁCH 2.0 m", FieldText.imminent(null, 2.0))
+        assertEquals("NGUY CƠ VA CHẠM  · RẤT GẦN", FieldText.imminent(null, null))
     }
 
     @Test

@@ -81,6 +81,8 @@ data class OverlayState(
     /** addendum_80d: live camera = no flashing; near = very close without a time to collision. */
     val alertSteady: Boolean = false,
     val alertNear: Boolean = false,
+    /** addendum_80f: banner words of a live run; null = the default text of the tier. */
+    val alertText: String? = null,
     /** amendment 80: null = feature off. */
     val rightPath: RightPathHud? = null,
     /** Field status line of a live camera run (FieldCheck.status); null = none. */
@@ -353,7 +355,12 @@ class ProtoOverlayView @JvmOverloads constructor(
             val y0 = top + 140f
             canvas.drawRect(width * 0.15f, y0, width * 0.85f, y0 + 96f, alertFill)
             alertText.color = if (tier == "ADVISORY") Color.BLACK else Color.WHITE
-            canvas.drawText(text, width / 2f, y0 + 70f, alertText)
+            val words = s.alertText ?: text
+            val size = alertText.textSize
+            val room = width * 0.68f
+            if (alertText.measureText(words) > room) alertText.textSize = size * room / alertText.measureText(words)
+            canvas.drawText(words, width / 2f, y0 + 70f, alertText)
+            alertText.textSize = size
         }
         if (tier == "IMMINENT" && !s.alertSteady) postInvalidateDelayed(60)
     }

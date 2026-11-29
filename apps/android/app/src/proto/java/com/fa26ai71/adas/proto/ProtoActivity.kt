@@ -205,6 +205,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         const val PREF_RIGHT_PATH = "right_path_a80"
         const val PREF_RECORD_VIDEO = "record_video"
         const val PREF_CONTINUOUS_ALARM = "field_alarm_a80d"
+        const val PREF_GAP_WARNING = "gap_warning_a80f"
         /** No recording with less free space than this; the file stops this far from a full disk. */
         const val VIDEO_MIN_FREE_BYTES = 1_000_000_000L
         const val VIDEO_KEEP_FREE_BYTES = 500_000_000L
@@ -304,6 +305,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     private var liveFrames = 0
     // addendum_80d: continuous imminent alarm and steady banner of a live camera run
     private val fieldAlarm = FieldAlarm()
+    private val gapWarning = GapWarning()
+    private var safeGapWarning = true
+    private val bannerText = Hold<String>(0.5)
+    private var bannerTextTier = AlertTiers.Tier.NONE
+    @Volatile private var liveWords: String? = null
     @Volatile private var liveAlarmNear = false
     @Volatile private var liveBannerTtc: Double? = null
     private val bannerHold = BannerHold()
@@ -804,6 +810,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             text = "Cảnh báo khẩn liên tục khi xe chạy > 5 km/h (gần ≤ 3 m hoặc TTC ≤ 1.5 s)"
             isChecked = prefs().getBoolean(PREF_CONTINUOUS_ALARM, true); box.addView(this)
         }
+        val gapCb = android.widget.CheckBox(this).apply {
+            text = "Cảnh báo khoảng cách an toàn (mức 1): luật từ 60 km/h, quy tắc 2 giây dưới 60"
+            isChecked = prefs().getBoolean(PREF_GAP_WARNING, true); box.addView(this)
+        }
         val recordCb = android.widget.CheckBox(this).apply {
             text = "Quay video khi chạy camera (không ghi tiếng, khoảng 1.8 GB/giờ)"
             isChecked = prefs().getBoolean(PREF_RECORD_VIDEO, true); box.addView(this)
@@ -817,7 +827,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         android.app.AlertDialog.Builder(this).setTitle("Settings").setView(android.widget.ScrollView(this).apply { addView(box) })
             .setPositiveButton("Save") { _, _ ->
                 prefs().edit().putBoolean(PREF_ALERT_SOUND, alertSoundCb.isChecked).putFloat(PREF_ALERT_VOLUME, alertVol.progress / 100f)
-                    .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).putBoolean(PREF_RIGHT_PATH, rightPathCb.isChecked).putBoolean(PREF_RECORD_VIDEO, recordCb.isChecked).putBoolean(PREF_CONTINUOUS_ALARM, alarmCb.isChecked).apply()
+                    .putBoolean(PREF_TAILGATE, tailgateCb.isChecked).putBoolean(PREF_RIGHT_PATH, rightPathCb.isChecked).putBoolean(PREF_RECORD_VIDEO, recordCb.isChecked).putBoolean(PREF_CONTINUOUS_ALARM, alarmCb.isChecked).putBoolean(PREF_GAP_WARNING, gapCb.isChecked).apply()
                 applyAlertPrefs()
                 val hp = hostPortEt.text.toString().ifBlank { "127.0.0.1:5600" }
                 val parts = hp.split(":")
@@ -947,6 +957,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         bannerHold.reset()
         gapHold.reset()
         continuousAlarm = prefs().getBoolean(PREF_CONTINUOUS_ALARM, true)
+        safeGapWarning = prefs().getBoolean(PREF_GAP_WARNING, true)
+        gapWarning.reset()
+        bannerText.reset()
+        bannerTextTier = AlertTiers.Tier.NONE
+        liveWords = null
         simButton.visibility = if (headless == null && m == Mode.CAMERA) View.VISIBLE else View.GONE
         fieldStatus = null
         laneLog = if (headless?.fps?.laneLog == true || liveCamera) runLogger?.let { LaneLog(it.dir) } else null
@@ -1734,17 +1749,50 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         if (alarm.ended) runLogger?.event(tNs, "alarm_off", d)
                     }
                     liveAlarmNear = alarm.active && alarm.reason == "near"
+                    // addendum_80f: level 1 from the safe distance or the app's level 1, while moving
+                    var gap = GapWarning.Out(false)
+                    if (liveCamera && safeGapWarning) {
+                        val a = out.assessment
+                        gap = gapWarning.update(tS, a.state == "TOO_CLOSE", level == 1, out.speedMps, alarm.active)
+                        if (gap.chime) alertSounds?.advisory()
+                        if (gap.gapStarted || gap.gapEnded) {
+                            runLogger?.event(
+                                tNs, if (gap.gapStarted) "gap_on" else "gap_off",
+                                "range_m=${a.rangeM ?: ""} required_m=${a.requiredGapM ?: ""} speed_mps=${out.speedMps ?: ""} " +
+                                    "rule=${a.ruleId} sound=${gap.chime && alertSounds?.enabled == true}",
+                            )
+                        }
+                    }
                     if (liveCamera) {
-                        val held = bannerHold.update(tS, if (alarm.active) AlertTiers.Tier.IMMINENT else alertTier, out.ttcS)
+                        val raw = when {
+                            alarm.active -> AlertTiers.Tier.IMMINENT
+                            gap.active && BannerHold.rank(alertTier) < BannerHold.rank(AlertTiers.Tier.ADVISORY) -> AlertTiers.Tier.ADVISORY
+                            else -> alertTier
+                        }
+                        val held = bannerHold.update(tS, raw, out.ttcS)
                         alertTier = held.tier
                         liveBannerTtc = held.ttcS
+                        val words = when (held.tier) {
+                            AlertTiers.Tier.IMMINENT -> FieldText.imminent(out.ttcS, out.lead?.rangeM)
+                            AlertTiers.Tier.ADVISORY -> FieldText.advisory(
+                                level == 1, out.ttcS, gap.gap, out.assessment.rangeM, out.assessment.requiredGapM, out.assessment.ruleId,
+                            )
+                            else -> null
+                        }
+                        if (held.tier != bannerTextTier) {
+                            bannerTextTier = held.tier
+                            bannerText.reset()
+                            liveWords = null
+                        }
+                        if (words != null) liveWords = bannerText.update(tS, words)
                     }
                     for (e in ao.events) {
                         when (e) {
                             // addendum_b: held >= 0.5 s and > 15 km/h; the continuous alarm plays instead when it is in use
                             AlertTiers.Event.IMMINENT_SOUND -> if (!(liveCamera && continuousAlarm)) alertSounds?.imminentStart()
                             AlertTiers.Event.IMMINENT_ON, AlertTiers.Event.IMMINENT_OFF -> Unit  // shown; the burst plays out (no chopped beeps)
-                            AlertTiers.Event.ADVISORY_ON -> if (ao.chime && !alarm.active) alertSounds?.advisory()
+                            // live with the level 1 setting on: GapWarning decides the chime
+                            AlertTiers.Event.ADVISORY_ON -> if (ao.chime && !alarm.active && !(liveCamera && safeGapWarning)) alertSounds?.advisory()
                             AlertTiers.Event.TAILGATE_ON -> Unit
                         }
                         runLogger?.event(tNs, "alert_" + e.name.lowercase(),
@@ -1851,6 +1899,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             val ovS = if (liveCamera) {
                 ovA.copy(
                     alertSteady = true, alertNear = liveAlarmNear, alertTtcS = if (alertsActive) liveBannerTtc else ovA.alertTtcS,
+                    alertText = if (alertsActive) liveWords else null,
                     state = gapHold.update(tNs / 1e9, ovA.state),
                 )
             } else {
