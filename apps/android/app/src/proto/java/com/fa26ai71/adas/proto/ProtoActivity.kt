@@ -447,6 +447,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             perms += Manifest.permission.READ_EXTERNAL_STORAGE
         }
         headless = parseHeadless(intent)
+        // the typed focal length belongs to the live camera stream; headless replays keep the automatic value (runConfig.fy still applies)
+        if (headless != null) fyOverride = null
         alertSounds = AlertSounds(this, captureFriendly = intent?.getStringExtra("alert_stream")?.trim() == "media")
         applyAlertPrefs()
         if (headless == null) permissions.launch(perms.toTypedArray())   // headless runs read an app-private clip only
@@ -883,6 +885,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         enterImmersive()
         val settings = JSONObject().put("host", host).put("port", port).put("bumper", bumperOffset)
             .put("cam_h_setting", if (headless == null) cameraHeightM else JSONObject.NULL)
+            .put("fy_override", fyOverride ?: JSONObject.NULL)
             .put("headless", headless?.toJson() ?: JSONObject.NULL)
             .put("detector_backend", headlessDetector?.backend ?: "ort_cpu")
             .put("adverse", adverse).put("y_horizon", yHorizon)
