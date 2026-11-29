@@ -1,0 +1,34 @@
+{
+ "runs": "/mnt/f/a75_runs/LYNE_A/c2k",
+ "exposure_h": 3.12,
+ "level1": {
+  "onsets": 19,
+  "radar_true": 7,
+  "radar_false": 12,
+  "false_per_h": 3.85,
+  "false_ci95": [
+   1.99,
+   6.72
+  ],
+  "ppv": 0.368,
+  "hard_brake_warned": "2/4"
+ },
+ "level2": {
+  "onsets": 2,
+  "radar_true": 1,
+  "radar_false": 1,
+  "false_per_h": 0.32,
+  "false_ci95": [
+   0.01,
+   1.79
+  ],
+  "ppv": 0.5,
+  "hard_brake_warned": "0/4"
+ },
+ "lead_range_vs_radar": {
+  "pairs": 36688,
+  "median_abs_dx_m": 3.77,
+  "median_rel_err": 0.106,
+  "median_signed_dx_m": -1.44
+ }
+}

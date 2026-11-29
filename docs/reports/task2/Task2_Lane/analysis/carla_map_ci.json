@@ -1,0 +1,74 @@
+{
+ "Town12": {
+  "f1": 0.9450980392156862,
+  "ci95_f1": [
+   0.8342590683652631,
+   0.9934926092201967
+  ],
+  "ci_unit": "episode",
+  "n_boot": 2000,
+  "tp": 482,
+  "fp": 6,
+  "fn": 50,
+  "labeled_frames": 2822,
+  "covered_frames": 2673,
+  "n_episodes": 36,
+  "n_crossing_episodes": 12,
+  "f1_left": 0.8898678414096917,
+  "f1_right": 0.989399293286219
+ },
+ "Town11": {
+  "f1": 0.9893992932862191,
+  "ci95_f1": [
+   0.9833327010622154,
+   0.9947089947089947
+  ],
+  "ci_unit": "episode",
+  "n_boot": 2000,
+  "tp": 560,
+  "fp": 10,
+  "fn": 2,
+  "labeled_frames": 2856,
+  "covered_frames": 2845,
+  "n_episodes": 36,
+  "n_crossing_episodes": 12,
+  "f1_left": 0.9876106194690266,
+  "f1_right": 0.9911816578483246
+ },
+ "Town13": {
+  "f1": 0.9788783685360524,
+  "ci95_f1": [
+   0.9491525423728814,
+   0.9931787175989086
+  ],
+  "ci_unit": "episode",
+  "n_boot": 2000,
+  "tp": 672,
+  "fp": 29,
+  "fn": 0,
+  "labeled_frames": 2856,
+  "covered_frames": 2856,
+  "n_episodes": 36,
+  "n_crossing_episodes": 12,
+  "f1_left": 0.988235294117647,
+  "f1_right": 0.9696969696969697
+ },
+ "Town13x": {
+  "f1": 0.9619872036130975,
+  "ci95_f1": [
+   0.9299999093217266,
+   0.9831314518202858
+  ],
+  "ci_unit": "episode",
+  "n_boot": 2000,
+  "tp": 1278,
+  "fp": 89,
+  "fn": 12,
+  "labeled_frames": 5652,
+  "covered_frames": 5649,
+  "n_episodes": 72,
+  "n_crossing_episodes": 26,
+  "f1_left": 0.9751552795031057,
+  "f1_right": 0.9495982468955443
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "schema": "object-rv2-result-v1",
+ "model": "yolov10s",
+ "run_name": "yolov10s_seed17",
+ "smoke": false,
+ "environment": {
+  "python": "3.11.9",
+  "torch": "2.11.0+cu128",
+  "ultralytics": "8.4.171",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+ },
+ "protocol_sha256": "3f9e68ada796bffcafae2dc1180a441e4285d36035299a63f7c85714644bd042",
+ "overrides": {},
+ "params_fused": 7000000,
+ "gflops_fused": 21.0,
+ "note": "SYNTHETIC_FIXTURE_NOT_A_RESULT",
+ "dataset_pack_sha256": "ac06bdd9e770b915cb40feac2af6885b522c97c0ec3d462761f239d2f2843055",
+ "metrics_val": {
+  "mAP50": 0.5,
+  "mAP50_95": 0.3,
+  "precision": 0.6,
+  "recall": 0.5,
+  "per_class_mAP50_95": {
+   "pedestrian": 0.3,
+   "rider": 0.3,
+   "car": 0.3,
+   "truck": 0.3,
+   "bus": 0.3,
+   "train": 0.3,
+   "motorcycle": 0.3,
+   "bicycle": 0.3,
+   "traffic light": 0.3,
+   "traffic sign": 0.3
+  }
+ },
+ "best_pt": {
+  "path": "external",
+  "bytes": 1,
+  "sha256": "abababababababababababababababababababababababababababababababab"
+ }
+}

@@ -1,0 +1,137 @@
+{
+ "schema": "quan-onboard-crossing-metrics-v2",
+ "profile_sha256": "38156af2b346cfb9297d98fa5fbbf986a70c055c5128f2a3254f19d0a0490d6b",
+ "labels_sha256": "21ca0051f945425df805bda0d5edc0b27abda66ae2c294ea4082bf302f469b89",
+ "strata": {
+  "all": {
+   "coverage": 0.48846960167714887,
+   "precision": 0.5555555555555556,
+   "recall": 0.09615384615384616,
+   "f1": 0.1639344262295082,
+   "tp": 5,
+   "fp": 4,
+   "fn": 47,
+   "tn": 410,
+   "stay_fp_rate": 0.0,
+   "labeled_frames": 954,
+   "covered_frames": 466
+  },
+  "side=left": {
+   "coverage": 0.4916317991631799,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "tp": 0,
+   "fp": 1,
+   "fn": 12,
+   "tn": 222,
+   "stay_fp_rate": 0.0,
+   "labeled_frames": 478,
+   "covered_frames": 235
+  },
+  "side=right": {
+   "coverage": 0.4852941176470588,
+   "precision": 0.625,
+   "recall": 0.125,
+   "f1": 0.20833333333333334,
+   "tp": 5,
+   "fp": 3,
+   "fn": 35,
+   "tn": 188,
+   "stay_fp_rate": 0.0,
+   "labeled_frames": 476,
+   "covered_frames": 231
+  },
+  "route=road20": {
+   "coverage": 0.8739495798319328,
+   "precision": 1.0,
+   "recall": 0.12195121951219512,
+   "f1": 0.21739130434782605,
+   "tp": 5,
+   "fp": 0,
+   "fn": 36,
+   "tn": 375,
+   "stay_fp_rate": 0.0,
+   "labeled_frames": 476,
+   "covered_frames": 416
+  },
+  "route=road9": {
+   "coverage": 0.10460251046025104,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "tp": 0,
+   "fp": 4,
+   "fn": 11,
+   "tn": 35,
+   "stay_fp_rate": 0.0,
+   "labeled_frames": 478,
+   "covered_frames": 50
+  },
+  "maneuver=approach": {
+   "coverage": 0.521875,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 167,
+   "stay_fp_rate": null,
+   "labeled_frames": 320,
+   "covered_frames": 167
+  },
+  "maneuver=cross_return": {
+   "coverage": 0.4171974522292994,
+   "precision": 0.5555555555555556,
+   "recall": 0.09615384615384616,
+   "f1": 0.1639344262295082,
+   "tp": 5,
+   "fp": 4,
+   "fn": 47,
+   "tn": 75,
+   "stay_fp_rate": null,
+   "labeled_frames": 314,
+   "covered_frames": 131
+  },
+  "maneuver=stay": {
+   "coverage": 0.525,
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "tp": 0,
+   "fp": 0,
+   "fn": 0,
+   "tn": 168,
+   "stay_fp_rate": 0.0,
+   "labeled_frames": 320,
+   "covered_frames": 168
+  }
+ },
+ "first_hit_delay": [
+  {
+   "episode": "test__road9__left__cross_return__s402",
+   "label_first_hit": 29,
+   "pred_first_hit": 10,
+   "delay_frames": -19
+  },
+  {
+   "episode": "test__road9__right__cross_return__s402",
+   "label_first_hit": 29,
+   "pred_first_hit": 17,
+   "delay_frames": -12
+  },
+  {
+   "episode": "test__road20__left__cross_return__s402",
+   "label_first_hit": 30,
+   "pred_first_hit": null,
+   "delay_frames": null
+  },
+  {
+   "episode": "test__road20__right__cross_return__s402",
+   "label_first_hit": 30,
+   "pred_first_hit": 29,
+   "delay_frames": -1
+  }
+ ]
+}

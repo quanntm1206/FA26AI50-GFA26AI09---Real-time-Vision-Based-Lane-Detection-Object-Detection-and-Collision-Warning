@@ -1,0 +1,2666 @@
+{
+ "n_test": 9863,
+ "n_ref": 60000,
+ "stage1_threshold": 3,
+ "stage1_flagged": 294,
+ "stage2_le_5": 0,
+ "stage2_le_20": 1,
+ "stage2_min": 19,
+ "pairs": [
+  {
+   "test": "a97c5872-af909749.jpg",
+   "test_index": 66415,
+   "ref": "01ccbe43-9852f803.jpg",
+   "ref_index": 661,
+   "split_ref": "calibration",
+   "d64": 0,
+   "d256": 19
+  },
+  {
+   "test": "a3ab241b-488ab902.jpg",
+   "test_index": 63999,
+   "ref": "409738b6-92dfb71a.jpg",
+   "ref_index": 25339,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 24
+  },
+  {
+   "test": "a8dbe900-cbb51f2a.jpg",
+   "test_index": 66134,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 28
+  },
+  {
+   "test": "aa1f79fc-65466709.jpg",
+   "test_index": 66669,
+   "ref": "01ccbe43-9852f803.jpg",
+   "ref_index": 661,
+   "split_ref": "calibration",
+   "d64": 0,
+   "d256": 32
+  },
+  {
+   "test": "9a00dad9-984d1e1a.jpg",
+   "test_index": 60141,
+   "ref": "8803cd52-6a72e0e9.jpg",
+   "ref_index": 53138,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 35
+  },
+  {
+   "test": "9b39df70-0c4dd1e9.jpg",
+   "test_index": 60630,
+   "ref": "6507b141-6012638e.jpg",
+   "ref_index": 39523,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 35
+  },
+  {
+   "test": "abc06e6c-8fc2a51c.jpg",
+   "test_index": 67248,
+   "ref": "6c77e0e8-5347e36a.jpg",
+   "ref_index": 42406,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 36
+  },
+  {
+   "test": "ae93c4b5-c06e2322.jpg",
+   "test_index": 68434,
+   "ref": "77640819-4837935d.jpg",
+   "ref_index": 46731,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 36
+  },
+  {
+   "test": "9e57b475-076d2abb.jpg",
+   "test_index": 61732,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 37
+  },
+  {
+   "test": "a01a3466-418b0deb.jpg",
+   "test_index": 62558,
+   "ref": "29da0a66-be26abfa.jpg",
+   "ref_index": 16428,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 37
+  },
+  {
+   "test": "a4b35e35-8bd2b633.jpg",
+   "test_index": 64444,
+   "ref": "2b5335fc-876cdf4d.jpg",
+   "ref_index": 17029,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 37
+  },
+  {
+   "test": "b037a184-e092794f.jpg",
+   "test_index": 69116,
+   "ref": "3d40b85f-328d86a2.jpg",
+   "ref_index": 24104,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 37
+  },
+  {
+   "test": "a48c8914-504a2d4c.jpg",
+   "test_index": 64378,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 38
+  },
+  {
+   "test": "a859a091-00950e1b.jpg",
+   "test_index": 65923,
+   "ref": "0c4103d5-f1be5f3f.jpg",
+   "ref_index": 4708,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 38
+  },
+  {
+   "test": "a8d310d8-de01922e.jpg",
+   "test_index": 66113,
+   "ref": "10fc5fdb-dfbee909.jpg",
+   "ref_index": 6500,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 39
+  },
+  {
+   "test": "a98e2bc9-dd54449a.jpg",
+   "test_index": 66470,
+   "ref": "02344f0c-77b524bd.jpg",
+   "ref_index": 808,
+   "split_ref": "calibration",
+   "d64": 0,
+   "d256": 39
+  },
+  {
+   "test": "ab17f15e-bf3e1aa2.jpg",
+   "test_index": 66994,
+   "ref": "039f5a02-762fa95a.jpg",
+   "ref_index": 1350,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 40
+  },
+  {
+   "test": "9e2cdbaa-0e10d3fd.jpg",
+   "test_index": 61661,
+   "ref": "6097fa36-cd527046.jpg",
+   "ref_index": 37928,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 41
+  },
+  {
+   "test": "9e57b475-df3f3804.jpg",
+   "test_index": 61738,
+   "ref": "56aa321a-c260d1c6.jpg",
+   "ref_index": 34018,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 41
+  },
+  {
+   "test": "afb45051-b636daf9.jpg",
+   "test_index": 68922,
+   "ref": "09ae20d2-a1ae95fe.jpg",
+   "ref_index": 3782,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 41
+  },
+  {
+   "test": "9c575988-74f287df.jpg",
+   "test_index": 61079,
+   "ref": "16d86d3d-d97c8607.jpg",
+   "ref_index": 8870,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 42
+  },
+  {
+   "test": "9ff4ac66-35dda6f9.jpg",
+   "test_index": 62500,
+   "ref": "0c4103d5-2ec4a811.jpg",
+   "ref_index": 4705,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 42
+  },
+  {
+   "test": "a8960a86-747a5290.jpg",
+   "test_index": 66038,
+   "ref": "3d8eb262-1178dd06.jpg",
+   "ref_index": 24194,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 42
+  },
+  {
+   "test": "b0e8542a-10db184a.jpg",
+   "test_index": 69404,
+   "ref": "5cf1aa75-969267dd.jpg",
+   "ref_index": 36541,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 42
+  },
+  {
+   "test": "a0792296-9ddcd49b.jpg",
+   "test_index": 62733,
+   "ref": "6c129222-7fc1212b.jpg",
+   "ref_index": 42266,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 43
+  },
+  {
+   "test": "a24dfff5-b0adf8bb.jpg",
+   "test_index": 63415,
+   "ref": "112b268e-413fa870.jpg",
+   "ref_index": 6584,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 43
+  },
+  {
+   "test": "a8637448-d10e6d30.jpg",
+   "test_index": 65961,
+   "ref": "16576334-1d3bb0da.jpg",
+   "ref_index": 8630,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 43
+  },
+  {
+   "test": "abe2f1dd-4285e48f.jpg",
+   "test_index": 67299,
+   "ref": "676f6e8e-516beec8.jpg",
+   "ref_index": 40470,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 43
+  },
+  {
+   "test": "ad7bd963-c0111bc7.jpg",
+   "test_index": 67977,
+   "ref": "4be42db2-694aeefe.jpg",
+   "ref_index": 29669,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 43
+  },
+  {
+   "test": "b114100f-63b246c8.jpg",
+   "test_index": 69482,
+   "ref": "091be679-5b7b91e4.jpg",
+   "ref_index": 3563,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 43
+  },
+  {
+   "test": "b142d842-853f5ac3.jpg",
+   "test_index": 69577,
+   "ref": "48f4aa57-95b59712.jpg",
+   "ref_index": 28523,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 43
+  },
+  {
+   "test": "9dca7bcd-968e66ed.jpg",
+   "test_index": 61571,
+   "ref": "0b5304e7-4fe66317.jpg",
+   "ref_index": 4366,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 44
+  },
+  {
+   "test": "a0dca814-21912d00.jpg",
+   "test_index": 62873,
+   "ref": "0c4103d5-2ec4a811.jpg",
+   "ref_index": 4705,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 44
+  },
+  {
+   "test": "a98e2bc9-43687654.jpg",
+   "test_index": 66467,
+   "ref": "570320c6-6e4e578a.jpg",
+   "ref_index": 34151,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 44
+  },
+  {
+   "test": "aa20ff51-5590d193.jpg",
+   "test_index": 66671,
+   "ref": "265589be-dfb150b6.jpg",
+   "ref_index": 15076,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 44
+  },
+  {
+   "test": "ab2b1dee-b32838d0.jpg",
+   "test_index": 67029,
+   "ref": "0ffaebd2-055be37b.jpg",
+   "ref_index": 6101,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 44
+  },
+  {
+   "test": "af36674a-54d0205a.jpg",
+   "test_index": 68723,
+   "ref": "1798f471-94e9d96d.jpg",
+   "ref_index": 9177,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 44
+  },
+  {
+   "test": "a2319d0e-bc171df8.jpg",
+   "test_index": 63358,
+   "ref": "30b6cf22-48ab2257.jpg",
+   "ref_index": 19118,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 45
+  },
+  {
+   "test": "9a15a41d-dce988e9.jpg",
+   "test_index": 60189,
+   "ref": "2c329697-8d4924a5.jpg",
+   "ref_index": 17394,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 46
+  },
+  {
+   "test": "9b18aec9-b3690344.jpg",
+   "test_index": 60576,
+   "ref": "039f5a02-762fa95a.jpg",
+   "ref_index": 1350,
+   "split_ref": "calibration",
+   "d64": 2,
+   "d256": 46
+  },
+  {
+   "test": "a1855337-f03f70cf.jpg",
+   "test_index": 63130,
+   "ref": "1c982fc7-d73f7d64.jpg",
+   "ref_index": 11084,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 46
+  },
+  {
+   "test": "a36779ef-ed4402ba.jpg",
+   "test_index": 63873,
+   "ref": "80ed17ad-53c30e66.jpg",
+   "ref_index": 50420,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 46
+  },
+  {
+   "test": "a47a78c6-1db37754.jpg",
+   "test_index": 64333,
+   "ref": "01ccbe43-9852f803.jpg",
+   "ref_index": 661,
+   "split_ref": "calibration",
+   "d64": 2,
+   "d256": 46
+  },
+  {
+   "test": "a7ecf098-d3b4623c.jpg",
+   "test_index": 65750,
+   "ref": "587ad91a-1576a8ba.jpg",
+   "ref_index": 34788,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 46
+  },
+  {
+   "test": "a908e2f2-b28a443a.jpg",
+   "test_index": 66211,
+   "ref": "467523fc-3b48d06d.jpg",
+   "ref_index": 27587,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 46
+  },
+  {
+   "test": "a91cf797-bce2713b.jpg",
+   "test_index": 66252,
+   "ref": "290a8caa-4d36a133.jpg",
+   "ref_index": 16112,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 46
+  },
+  {
+   "test": "aa6fba81-72561412.jpg",
+   "test_index": 66756,
+   "ref": "09967f9e-417e536e.jpg",
+   "ref_index": 3710,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 46
+  },
+  {
+   "test": "ac7d427c-a2ddb89d.jpg",
+   "test_index": 67564,
+   "ref": "5f168a48-a57d320a.jpg",
+   "ref_index": 37368,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 46
+  },
+  {
+   "test": "ad5560e4-6344047b.jpg",
+   "test_index": 67927,
+   "ref": "192c4167-93e1dcb8.jpg",
+   "ref_index": 9776,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 46
+  },
+  {
+   "test": "adba83c7-4b93cb07.jpg",
+   "test_index": 68078,
+   "ref": "0b2f825d-e7ec615f.jpg",
+   "ref_index": 4305,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 46
+  },
+  {
+   "test": "ae4894e7-b6f9c791.jpg",
+   "test_index": 68287,
+   "ref": "16576334-1d3bb0da.jpg",
+   "ref_index": 8630,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 46
+  },
+  {
+   "test": "9e5c9c86-f7a9112c.jpg",
+   "test_index": 61748,
+   "ref": "0ffaebd2-055be37b.jpg",
+   "ref_index": 6101,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 47
+  },
+  {
+   "test": "a1e0952c-6b99b292.jpg",
+   "test_index": 63251,
+   "ref": "1e1d4587-f9a27aea.jpg",
+   "ref_index": 11673,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 47
+  },
+  {
+   "test": "a310e8f3-16f3febb.jpg",
+   "test_index": 63721,
+   "ref": "039f5a02-762fa95a.jpg",
+   "ref_index": 1350,
+   "split_ref": "calibration",
+   "d64": 2,
+   "d256": 47
+  },
+  {
+   "test": "a7a09e09-3eca5a88.jpg",
+   "test_index": 65634,
+   "ref": "97c43042-cb1aba07.jpg",
+   "ref_index": 59225,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 47
+  },
+  {
+   "test": "ae3b8202-66616f3c.jpg",
+   "test_index": 68267,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 47
+  },
+  {
+   "test": "af483f97-0abcdf91.jpg",
+   "test_index": 68752,
+   "ref": "01ccbe43-9852f803.jpg",
+   "ref_index": 661,
+   "split_ref": "calibration",
+   "d64": 1,
+   "d256": 47
+  },
+  {
+   "test": "afed22cf-da82c4c5.jpg",
+   "test_index": 69004,
+   "ref": "16576334-1d3bb0da.jpg",
+   "ref_index": 8630,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 47
+  },
+  {
+   "test": "a39f046c-4bf13b0f.jpg",
+   "test_index": 63977,
+   "ref": "55343d85-0a989755.jpg",
+   "ref_index": 33408,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 48
+  },
+  {
+   "test": "a613185e-59b844ec.jpg",
+   "test_index": 65044,
+   "ref": "06fb50bb-6d44b337.jpg",
+   "ref_index": 2614,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 48
+  },
+  {
+   "test": "a9572647-a199257a.jpg",
+   "test_index": 66347,
+   "ref": "48cc7e67-0b599503.jpg",
+   "ref_index": 28471,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 48
+  },
+  {
+   "test": "ac95d0d8-8a80d73c.jpg",
+   "test_index": 67611,
+   "ref": "01ccbe43-9852f803.jpg",
+   "ref_index": 661,
+   "split_ref": "calibration",
+   "d64": 0,
+   "d256": 48
+  },
+  {
+   "test": "ad9a12f1-7f2e9fc7.jpg",
+   "test_index": 68027,
+   "ref": "68509061-983cdd3b.jpg",
+   "ref_index": 40817,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 48
+  },
+  {
+   "test": "9ac18bdc-e375741e.jpg",
+   "test_index": 60443,
+   "ref": "4b9930a7-cac9aeab.jpg",
+   "ref_index": 29535,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 49
+  },
+  {
+   "test": "a166fa25-e4f7d66e.jpg",
+   "test_index": 63097,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 49
+  },
+  {
+   "test": "a05ef4fd-d138bbd1.jpg",
+   "test_index": 62680,
+   "ref": "0bca9932-facfb675.jpg",
+   "ref_index": 4531,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 50
+  },
+  {
+   "test": "a3f1ed2e-7c3fcbc9.jpg",
+   "test_index": 64130,
+   "ref": "627ecf6c-88379e84.jpg",
+   "ref_index": 38645,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 50
+  },
+  {
+   "test": "af3bc82b-588cd63c.jpg",
+   "test_index": 68737,
+   "ref": "63323349-24a4a5ad.jpg",
+   "ref_index": 38888,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 50
+  },
+  {
+   "test": "b07ad9ea-2f077cd4.jpg",
+   "test_index": 69238,
+   "ref": "2e61c330-3a7d4e6d.jpg",
+   "ref_index": 18193,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 50
+  },
+  {
+   "test": "9a3e835e-db8fe503.jpg",
+   "test_index": 60245,
+   "ref": "1e0b3250-5ef94261.jpg",
+   "ref_index": 11649,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 51
+  },
+  {
+   "test": "9cf01781-efb3e3cd.jpg",
+   "test_index": 61265,
+   "ref": "09ae20d2-a1ae95fe.jpg",
+   "ref_index": 3782,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 51
+  },
+  {
+   "test": "9ebb9d10-b2df493a.jpg",
+   "test_index": 61905,
+   "ref": "0ff68cff-3ecf65d4.jpg",
+   "ref_index": 6094,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 51
+  },
+  {
+   "test": "9f4b9ccf-ca21bf19.jpg",
+   "test_index": 62194,
+   "ref": "16d86d3d-d97c8607.jpg",
+   "ref_index": 8870,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 51
+  },
+  {
+   "test": "a1e6e232-6aca798e.jpg",
+   "test_index": 63264,
+   "ref": "44a4dc63-d38b5c47.jpg",
+   "ref_index": 26881,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 51
+  },
+  {
+   "test": "a32543af-220c6832.jpg",
+   "test_index": 63747,
+   "ref": "2100ed96-5544817c.jpg",
+   "ref_index": 12890,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 51
+  },
+  {
+   "test": "a8e8484d-7eb2c84a.jpg",
+   "test_index": 66159,
+   "ref": "152cef85-91b93d38.jpg",
+   "ref_index": 8145,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 51
+  },
+  {
+   "test": "abf62bc9-a1af2d6f.jpg",
+   "test_index": 67320,
+   "ref": "02da8a10-630b1157.jpg",
+   "ref_index": 1064,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 51
+  },
+  {
+   "test": "9b18aec9-0286008a.jpg",
+   "test_index": 60572,
+   "ref": "15d9b016-95ed0511.jpg",
+   "ref_index": 8400,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 52
+  },
+  {
+   "test": "a2aef3f5-090e1183.jpg",
+   "test_index": 63544,
+   "ref": "2078f7a9-f9da6c8c.jpg",
+   "ref_index": 12648,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 52
+  },
+  {
+   "test": "a92b7d3e-f23e45e6.jpg",
+   "test_index": 66277,
+   "ref": "9521c4f3-e78f8e60.jpg",
+   "ref_index": 58190,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 52
+  },
+  {
+   "test": "aab0c374-a3681edf.jpg",
+   "test_index": 66857,
+   "ref": "3c53ab1e-60ba79e1.jpg",
+   "ref_index": 23732,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 52
+  },
+  {
+   "test": "af7a1b12-e07f82b9.jpg",
+   "test_index": 68816,
+   "ref": "801ef6af-6c2627ca.jpg",
+   "ref_index": 50103,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 52
+  },
+  {
+   "test": "afdf3d7d-f629f61c.jpg",
+   "test_index": 68976,
+   "ref": "9881157a-a297ecd5.jpg",
+   "ref_index": 59573,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 52
+  },
+  {
+   "test": "a09bfc5a-eabf5835.jpg",
+   "test_index": 62792,
+   "ref": "5a709e5b-70616cae.jpg",
+   "ref_index": 35595,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 53
+  },
+  {
+   "test": "a3db0555-01da2eba.jpg",
+   "test_index": 64093,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 53
+  },
+  {
+   "test": "a4033169-369acadf.jpg",
+   "test_index": 64161,
+   "ref": "2f767a45-0a41bf82.jpg",
+   "ref_index": 18650,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 53
+  },
+  {
+   "test": "a43234f1-c4694516.jpg",
+   "test_index": 64228,
+   "ref": "690ef435-670ab6e0.jpg",
+   "ref_index": 41085,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 53
+  },
+  {
+   "test": "a5eec9f6-37864018.jpg",
+   "test_index": 64958,
+   "ref": "0ffaebd2-055be37b.jpg",
+   "ref_index": 6101,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 53
+  },
+  {
+   "test": "a60a4a5f-80ed9e3e.jpg",
+   "test_index": 65031,
+   "ref": "0d9ca9fa-ee783c7c.jpg",
+   "ref_index": 5318,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 53
+  },
+  {
+   "test": "a67c0c9a-776a8269.jpg",
+   "test_index": 65206,
+   "ref": "70666619-7046bd70.jpg",
+   "ref_index": 43949,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 53
+  },
+  {
+   "test": "ab463abf-2767461b.jpg",
+   "test_index": 67059,
+   "ref": "8ba8fbc8-4175fe87.jpg",
+   "ref_index": 54640,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 53
+  },
+  {
+   "test": "b1a6893b-74752312.jpg",
+   "test_index": 69706,
+   "ref": "6b969d80-c33d9afc.jpg",
+   "ref_index": 42056,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 53
+  },
+  {
+   "test": "99cd070d-58d36ca4.jpg",
+   "test_index": 60068,
+   "ref": "8b26618d-8e0418d8.jpg",
+   "ref_index": 54412,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 54
+  },
+  {
+   "test": "9ef53d2f-dcb6d1b8.jpg",
+   "test_index": 62004,
+   "ref": "02344f0c-77b524bd.jpg",
+   "ref_index": 808,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 54
+  },
+  {
+   "test": "9fc1b74e-7d6bab4f.jpg",
+   "test_index": 62402,
+   "ref": "34dcb09c-98c7c63b.jpg",
+   "ref_index": 20698,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 54
+  },
+  {
+   "test": "a76544ff-3d149191.jpg",
+   "test_index": 65529,
+   "ref": "6d3d3c3d-32049ada.jpg",
+   "ref_index": 42718,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 54
+  },
+  {
+   "test": "a908e2f2-6249e255.jpg",
+   "test_index": 66210,
+   "ref": "0679098c-82d334ce.jpg",
+   "ref_index": 2413,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 54
+  },
+  {
+   "test": "a7e9116e-e34497fe.jpg",
+   "test_index": 65739,
+   "ref": "38451c43-ec598651.jpg",
+   "ref_index": 22116,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 55
+  },
+  {
+   "test": "ac7d00ec-8b1664c7.jpg",
+   "test_index": 67560,
+   "ref": "10fc5fdb-dfbee909.jpg",
+   "ref_index": 6500,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 55
+  },
+  {
+   "test": "acff5cdd-a61f38c2.jpg",
+   "test_index": 67762,
+   "ref": "65edc5a1-002e7789.jpg",
+   "ref_index": 39833,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 55
+  },
+  {
+   "test": "adfc8f5c-14d0c4cd.jpg",
+   "test_index": 68170,
+   "ref": "7a861562-7409a3e5.jpg",
+   "ref_index": 47935,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 55
+  },
+  {
+   "test": "99f48736-d40c7a2c.jpg",
+   "test_index": 60119,
+   "ref": "580262f8-cc4f79e7.jpg",
+   "ref_index": 34599,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 56
+  },
+  {
+   "test": "9aeeef4a-14e90f30.jpg",
+   "test_index": 60513,
+   "ref": "54a92bc0-8964a5db.jpg",
+   "ref_index": 33206,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 56
+  },
+  {
+   "test": "9dc6e7d0-29a086e8.jpg",
+   "test_index": 61566,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 56
+  },
+  {
+   "test": "a40368c5-00275cce.jpg",
+   "test_index": 64162,
+   "ref": "5ed3ddb0-1cd96d0c.jpg",
+   "ref_index": 37259,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 56
+  },
+  {
+   "test": "a5653718-c0fe63b1.jpg",
+   "test_index": 64699,
+   "ref": "02344f0c-d5d916ff.jpg",
+   "ref_index": 809,
+   "split_ref": "calibration",
+   "d64": 2,
+   "d256": 56
+  },
+  {
+   "test": "a8b39a41-b3b3f8fe.jpg",
+   "test_index": 66074,
+   "ref": "34978a68-10aa29cb.jpg",
+   "ref_index": 20619,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 56
+  },
+  {
+   "test": "ad18ba7d-9ae6ea3f.jpg",
+   "test_index": 67824,
+   "ref": "24ac78c9-0c0f84ee.jpg",
+   "ref_index": 14433,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 56
+  },
+  {
+   "test": "9c8a5cfa-3a72b61e.jpg",
+   "test_index": 61135,
+   "ref": "901a2533-e05e6df4.jpg",
+   "ref_index": 56401,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 57
+  },
+  {
+   "test": "a06d7093-314a1930.jpg",
+   "test_index": 62718,
+   "ref": "01af2f91-7bd5e6c9.jpg",
+   "ref_index": 627,
+   "split_ref": "calibration",
+   "d64": 2,
+   "d256": 57
+  },
+  {
+   "test": "a2319601-c5ec1f7a.jpg",
+   "test_index": 63355,
+   "ref": "587ad91a-1576a8ba.jpg",
+   "ref_index": 34788,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 57
+  },
+  {
+   "test": "a284eb0e-006fa89d.jpg",
+   "test_index": 63485,
+   "ref": "8686a0f4-fb6601a7.jpg",
+   "ref_index": 52586,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 57
+  },
+  {
+   "test": "a5577049-bbfb0ba1.jpg",
+   "test_index": 64678,
+   "ref": "039f5a02-762fa95a.jpg",
+   "ref_index": 1350,
+   "split_ref": "calibration",
+   "d64": 1,
+   "d256": 57
+  },
+  {
+   "test": "a5653718-be5cccd4.jpg",
+   "test_index": 64698,
+   "ref": "1b8202ed-8c2e4e64.jpg",
+   "ref_index": 10678,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 57
+  },
+  {
+   "test": "a632c1ea-8962a3e5.jpg",
+   "test_index": 65112,
+   "ref": "026ebbcd-610bf3b0.jpg",
+   "ref_index": 899,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 57
+  },
+  {
+   "test": "a75f21aa-66f7081f.jpg",
+   "test_index": 65498,
+   "ref": "2052468a-55a8ad41.jpg",
+   "ref_index": 12560,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 57
+  },
+  {
+   "test": "ab4edc1b-93ce2c0d.jpg",
+   "test_index": 67077,
+   "ref": "02344f0c-77b524bd.jpg",
+   "ref_index": 808,
+   "split_ref": "calibration",
+   "d64": 2,
+   "d256": 57
+  },
+  {
+   "test": "b1bc61a3-8b33e07b.jpg",
+   "test_index": 69736,
+   "ref": "334c2f6c-3a041df3.jpg",
+   "ref_index": 20180,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 57
+  },
+  {
+   "test": "9a6e54ef-75e58aa0.jpg",
+   "test_index": 60319,
+   "ref": "15e7be3e-1a9fc847.jpg",
+   "ref_index": 8420,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 58
+  },
+  {
+   "test": "9b34c434-ad0df782.jpg",
+   "test_index": 60620,
+   "ref": "6b106f10-74dd859a.jpg",
+   "ref_index": 41846,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 58
+  },
+  {
+   "test": "9cb8a2d4-2af3c14d.jpg",
+   "test_index": 61191,
+   "ref": "53f57c2b-c040c66a.jpg",
+   "ref_index": 32894,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 58
+  },
+  {
+   "test": "9efc90d8-5e722bd1.jpg",
+   "test_index": 62025,
+   "ref": "0ffaebd2-055be37b.jpg",
+   "ref_index": 6101,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 58
+  },
+  {
+   "test": "a4875ec5-efd7b652.jpg",
+   "test_index": 64354,
+   "ref": "894134c3-fd95257f.jpg",
+   "ref_index": 53626,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 58
+  },
+  {
+   "test": "a8389e93-b66a88a5.jpg",
+   "test_index": 65854,
+   "ref": "192c4167-93e1dcb8.jpg",
+   "ref_index": 9776,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 58
+  },
+  {
+   "test": "acfa425a-9a5b1517.jpg",
+   "test_index": 67752,
+   "ref": "80bcaf9f-8164c114.jpg",
+   "ref_index": 50332,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 58
+  },
+  {
+   "test": "ad64ebe9-1b4bab14.jpg",
+   "test_index": 67949,
+   "ref": "8686a0f4-fb6601a7.jpg",
+   "ref_index": 52586,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 58
+  },
+  {
+   "test": "fdbd0344-eab12777.jpg",
+   "test_index": 69762,
+   "ref": "4923bc51-e5ce95fc.jpg",
+   "ref_index": 28585,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 58
+  },
+  {
+   "test": "9e5c9c86-84e9212d.jpg",
+   "test_index": 61746,
+   "ref": "91104422-94debf20.jpg",
+   "ref_index": 56757,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 59
+  },
+  {
+   "test": "a1b7d976-771facab.jpg",
+   "test_index": 63193,
+   "ref": "3bd8e098-f906b616.jpg",
+   "ref_index": 23551,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 59
+  },
+  {
+   "test": "a2f9d6bf-225de409.jpg",
+   "test_index": 63682,
+   "ref": "176348dc-fb935fea.jpg",
+   "ref_index": 9088,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 59
+  },
+  {
+   "test": "a5ad9e2c-77048ad1.jpg",
+   "test_index": 64836,
+   "ref": "2623829e-4cce8747.jpg",
+   "ref_index": 14981,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 59
+  },
+  {
+   "test": "af625474-5bb3180d.jpg",
+   "test_index": 68784,
+   "ref": "70666619-7046bd70.jpg",
+   "ref_index": 43949,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 59
+  },
+  {
+   "test": "99f48736-f621704f.jpg",
+   "test_index": 60120,
+   "ref": "82a83078-bef454cd.jpg",
+   "ref_index": 51015,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 60
+  },
+  {
+   "test": "9ec8d547-2a9f42c7.jpg",
+   "test_index": 61924,
+   "ref": "8d42c2bd-21950cf8.jpg",
+   "ref_index": 55243,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 60
+  },
+  {
+   "test": "a310e8f3-65a5066d.jpg",
+   "test_index": 63722,
+   "ref": "4822e47b-66242940.jpg",
+   "ref_index": 28233,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 60
+  },
+  {
+   "test": "ae1b299b-551ce4b5.jpg",
+   "test_index": 68234,
+   "ref": "2fcdfba1-c66f10af.jpg",
+   "ref_index": 18796,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 60
+  },
+  {
+   "test": "fdd4fbe0-f4a4cb0d.jpg",
+   "test_index": 69785,
+   "ref": "0ff68cff-3ecf65d4.jpg",
+   "ref_index": 6094,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 60
+  },
+  {
+   "test": "9ca1fc7a-3fea6768.jpg",
+   "test_index": 61168,
+   "ref": "1e1d4587-f9a27aea.jpg",
+   "ref_index": 11673,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 61
+  },
+  {
+   "test": "9dc19b89-b304a867.jpg",
+   "test_index": 61551,
+   "ref": "0bed936e-6663282a.jpg",
+   "ref_index": 4579,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 61
+  },
+  {
+   "test": "a04783fd-23f2d167.jpg",
+   "test_index": 62635,
+   "ref": "01ccbe43-9852f803.jpg",
+   "ref_index": 661,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 61
+  },
+  {
+   "test": "a26f67a0-203d19e8.jpg",
+   "test_index": 63455,
+   "ref": "83c46dbd-5ef66d73.jpg",
+   "ref_index": 51460,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 61
+  },
+  {
+   "test": "a2cf327c-b7459845.jpg",
+   "test_index": 63612,
+   "ref": "3931f063-599564a5.jpg",
+   "ref_index": 22452,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 61
+  },
+  {
+   "test": "ab72eaea-fb8cb5f6.jpg",
+   "test_index": 67138,
+   "ref": "6ba14960-dedfedda.jpg",
+   "ref_index": 42071,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 61
+  },
+  {
+   "test": "99bfb995-69fde5a4.jpg",
+   "test_index": 60040,
+   "ref": "801ef6af-6c2627ca.jpg",
+   "ref_index": 50103,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 62
+  },
+  {
+   "test": "9db75fad-4c824342.jpg",
+   "test_index": 61540,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 62
+  },
+  {
+   "test": "9e63770c-168a4e01.jpg",
+   "test_index": 61755,
+   "ref": "4b8ab4b7-855cbe20.jpg",
+   "ref_index": 29505,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 62
+  },
+  {
+   "test": "9ee58f93-988e25d3.jpg",
+   "test_index": 61988,
+   "ref": "3be55027-b17a9869.jpg",
+   "ref_index": 23567,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 62
+  },
+  {
+   "test": "a3b8e6df-fd71a7e0.jpg",
+   "test_index": 64019,
+   "ref": "11808408-d6649ca4.jpg",
+   "ref_index": 6725,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 62
+  },
+  {
+   "test": "a7825612-cceb24d2.jpg",
+   "test_index": 65579,
+   "ref": "55cd836c-2c38bd22.jpg",
+   "ref_index": 33662,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 62
+  },
+  {
+   "test": "a99ddfb3-845c1fc7.jpg",
+   "test_index": 66486,
+   "ref": "02344f0c-77b524bd.jpg",
+   "ref_index": 808,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 62
+  },
+  {
+   "test": "aff035da-bc62e69b.jpg",
+   "test_index": 69008,
+   "ref": "7b9d4cf2-e4fc8e0d.jpg",
+   "ref_index": 48408,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 62
+  },
+  {
+   "test": "b112e05e-d7c43202.jpg",
+   "test_index": 69481,
+   "ref": "2f4f446d-7bab9011.jpg",
+   "ref_index": 18592,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 62
+  },
+  {
+   "test": "9a052db2-e47f2a21.jpg",
+   "test_index": 60155,
+   "ref": "62a87848-dad81a65.jpg",
+   "ref_index": 38717,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "9a63ac09-a4329c41.jpg",
+   "test_index": 60296,
+   "ref": "0af07355-56e42b91.jpg",
+   "ref_index": 4231,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 63
+  },
+  {
+   "test": "9e6eb115-76e546d5.jpg",
+   "test_index": 61778,
+   "ref": "052da241-2131247e.jpg",
+   "ref_index": 1939,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "a2dcaa9f-d23157f4.jpg",
+   "test_index": 63626,
+   "ref": "0c83837e-73833b1a.jpg",
+   "ref_index": 4804,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "a32543af-a802de3b.jpg",
+   "test_index": 63772,
+   "ref": "47b08d53-8816a30e.jpg",
+   "ref_index": 28084,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "a789e86f-3dd203d4.jpg",
+   "test_index": 65597,
+   "ref": "54bc928c-7c831f35.jpg",
+   "ref_index": 33224,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "aad3597b-0bd3737b.jpg",
+   "test_index": 66905,
+   "ref": "948fbe10-ede1e6ee.jpg",
+   "ref_index": 57961,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "ab32ee28-b56f0011.jpg",
+   "test_index": 67042,
+   "ref": "3c162fba-0ec297f9.jpg",
+   "ref_index": 23632,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 63
+  },
+  {
+   "test": "abfa65a1-e1875a7b.jpg",
+   "test_index": 67335,
+   "ref": "3b1b0f7a-58e76936.jpg",
+   "ref_index": 23219,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "acaeb78a-ed5069e5.jpg",
+   "test_index": 67645,
+   "ref": "791d7e66-3a932329.jpg",
+   "ref_index": 47398,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "ad54faa5-7a1cb429.jpg",
+   "test_index": 67926,
+   "ref": "2f77313c-bbdbf3cf.jpg",
+   "ref_index": 18652,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "aefd1f1c-0b1a2691.jpg",
+   "test_index": 68577,
+   "ref": "08c82c63-03a451ff.jpg",
+   "ref_index": 3429,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "b12e7089-5474d424.jpg",
+   "test_index": 69546,
+   "ref": "651f8390-0174a060.jpg",
+   "ref_index": 39551,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 63
+  },
+  {
+   "test": "99f88fba-d71ce21c.jpg",
+   "test_index": 60124,
+   "ref": "83c46dbd-5ef66d73.jpg",
+   "ref_index": 51460,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 64
+  },
+  {
+   "test": "9ee3d04d-6bd6b7c7.jpg",
+   "test_index": 61982,
+   "ref": "6c129222-7fc1212b.jpg",
+   "ref_index": 42266,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 64
+  },
+  {
+   "test": "a09bfc5a-66e0f333.jpg",
+   "test_index": 62790,
+   "ref": "688e61f6-b3f94131.jpg",
+   "ref_index": 40898,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 64
+  },
+  {
+   "test": "b11d3a0d-a281dca6.jpg",
+   "test_index": 69511,
+   "ref": "2cb605a6-b254a7dc.jpg",
+   "ref_index": 17590,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 64
+  },
+  {
+   "test": "b1a88bd8-41386899.jpg",
+   "test_index": 69711,
+   "ref": "00ccf2e8-59a6bfc9.jpg",
+   "ref_index": 295,
+   "split_ref": "calibration",
+   "d64": 2,
+   "d256": 64
+  },
+  {
+   "test": "9a9e4916-cf5a26f4.jpg",
+   "test_index": 60382,
+   "ref": "246493fe-20e0dad6.jpg",
+   "ref_index": 14335,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 65
+  },
+  {
+   "test": "9aab736d-db648148.jpg",
+   "test_index": 60399,
+   "ref": "832c9db2-31531476.jpg",
+   "ref_index": 51210,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 65
+  },
+  {
+   "test": "9e7ff3bb-3e3c726b.jpg",
+   "test_index": 61805,
+   "ref": "215cac43-96620c99.jpg",
+   "ref_index": 13033,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 65
+  },
+  {
+   "test": "9ff2206f-3593c80d.jpg",
+   "test_index": 62493,
+   "ref": "7a3da3fa-01a8b623.jpg",
+   "ref_index": 47833,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 65
+  },
+  {
+   "test": "a3db0555-e2caf8f8.jpg",
+   "test_index": 64095,
+   "ref": "19829784-7e4ee4e9.jpg",
+   "ref_index": 9893,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 65
+  },
+  {
+   "test": "9a6c68f2-73d3cff1.jpg",
+   "test_index": 60308,
+   "ref": "13f151ef-a9fdf19e.jpg",
+   "ref_index": 7637,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 66
+  },
+  {
+   "test": "9c0b0020-f6ce8d2a.jpg",
+   "test_index": 60927,
+   "ref": "15f89ba0-2a7e079a.jpg",
+   "ref_index": 8457,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 66
+  },
+  {
+   "test": "a173abe3-50fcccd6.jpg",
+   "test_index": 63114,
+   "ref": "01ccbe43-9852f803.jpg",
+   "ref_index": 661,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 66
+  },
+  {
+   "test": "a7b8e8a9-9bb3d68f.jpg",
+   "test_index": 65662,
+   "ref": "0b373e79-acbe5847.jpg",
+   "ref_index": 4322,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 66
+  },
+  {
+   "test": "a86192e1-890466d3.jpg",
+   "test_index": 65957,
+   "ref": "16d86d3d-d97c8607.jpg",
+   "ref_index": 8870,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 66
+  },
+  {
+   "test": "ac7dabd4-d0dec62c.jpg",
+   "test_index": 67565,
+   "ref": "36c3c236-5aac7d4f.jpg",
+   "ref_index": 21523,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 66
+  },
+  {
+   "test": "acd2ea60-0138a18d.jpg",
+   "test_index": 67708,
+   "ref": "14bac533-8ff89cb3.jpg",
+   "ref_index": 7954,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 66
+  },
+  {
+   "test": "ad22a2a2-9b6c8180.jpg",
+   "test_index": 67843,
+   "ref": "15f559a7-ab6e9739.jpg",
+   "ref_index": 8456,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 66
+  },
+  {
+   "test": "b090bc5d-843febf2.jpg",
+   "test_index": 69276,
+   "ref": "524946ff-cfc52cf3.jpg",
+   "ref_index": 32186,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 66
+  },
+  {
+   "test": "b0b5ee1c-9433f5ae.jpg",
+   "test_index": 69333,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 0,
+   "d256": 66
+  },
+  {
+   "test": "b0f8bdf8-9efe9ee3.jpg",
+   "test_index": 69429,
+   "ref": "0c5937f2-0381f440.jpg",
+   "ref_index": 4743,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 66
+  },
+  {
+   "test": "b144796a-b45c36dc.jpg",
+   "test_index": 69585,
+   "ref": "15248258-c2079874.jpg",
+   "ref_index": 8113,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 66
+  },
+  {
+   "test": "9a591d22-9263246d.jpg",
+   "test_index": 60283,
+   "ref": "7f4c341e-5060f760.jpg",
+   "ref_index": 49792,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 67
+  },
+  {
+   "test": "9b5a525e-70227b28.jpg",
+   "test_index": 60685,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 67
+  },
+  {
+   "test": "a08afb1e-8cfc6864.jpg",
+   "test_index": 62750,
+   "ref": "2a921d20-5a7572f5.jpg",
+   "ref_index": 16738,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 67
+  },
+  {
+   "test": "a0edde89-d3c16b0c.jpg",
+   "test_index": 62901,
+   "ref": "7c0ed1b8-cc3b2e88.jpg",
+   "ref_index": 48543,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 67
+  },
+  {
+   "test": "a535e685-201c994e.jpg",
+   "test_index": 64646,
+   "ref": "59eb15e7-cbed5a43.jpg",
+   "ref_index": 35416,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 67
+  },
+  {
+   "test": "a8e4e022-e0bd3994.jpg",
+   "test_index": 66154,
+   "ref": "1210b74f-07f644b2.jpg",
+   "ref_index": 6937,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 67
+  },
+  {
+   "test": "9a1a7824-a757dc2e.jpg",
+   "test_index": 60193,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 68
+  },
+  {
+   "test": "9a28c972-5560b3f8.jpg",
+   "test_index": 60209,
+   "ref": "8cf52734-be934ceb.jpg",
+   "ref_index": 55131,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 68
+  },
+  {
+   "test": "9ebb9d10-d167fb1d.jpg",
+   "test_index": 61906,
+   "ref": "37f9d136-89e2a51e.jpg",
+   "ref_index": 22002,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 68
+  },
+  {
+   "test": "9f52e2e3-f23b43df.jpg",
+   "test_index": 62213,
+   "ref": "37f9d136-89e2a51e.jpg",
+   "ref_index": 22002,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 68
+  },
+  {
+   "test": "a32e5175-15eab678.jpg",
+   "test_index": 63798,
+   "ref": "03375ea2-c96d61a8.jpg",
+   "ref_index": 1205,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 68
+  },
+  {
+   "test": "a36267a8-deac7954.jpg",
+   "test_index": 63859,
+   "ref": "009aecce-ab411438.jpg",
+   "ref_index": 242,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 68
+  },
+  {
+   "test": "a8468072-6bc6dc8a.jpg",
+   "test_index": 65885,
+   "ref": "17662c87-970195f4.jpg",
+   "ref_index": 9093,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 68
+  },
+  {
+   "test": "a98e2bc9-c2ad53f8.jpg",
+   "test_index": 66469,
+   "ref": "86aaf7be-b4c81d9c.jpg",
+   "ref_index": 52641,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 68
+  },
+  {
+   "test": "a9bc3710-78a16bf5.jpg",
+   "test_index": 66532,
+   "ref": "0bed936e-6663282a.jpg",
+   "ref_index": 4579,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 68
+  },
+  {
+   "test": "b144796a-c3ca6fbc.jpg",
+   "test_index": 69586,
+   "ref": "246493fe-20e0dad6.jpg",
+   "ref_index": 14335,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 68
+  },
+  {
+   "test": "b15d8b83-c2f523cf.jpg",
+   "test_index": 69629,
+   "ref": "49c6923b-5b494322.jpg",
+   "ref_index": 28829,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 68
+  },
+  {
+   "test": "99dfb821-72b8c4fa.jpg",
+   "test_index": 60091,
+   "ref": "1d73551a-f6938878.jpg",
+   "ref_index": 11421,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 69
+  },
+  {
+   "test": "9a3cfec0-92bfa1b7.jpg",
+   "test_index": 60236,
+   "ref": "68bde2ee-f640c4ce.jpg",
+   "ref_index": 40969,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 69
+  },
+  {
+   "test": "a2b1ab28-db33125e.jpg",
+   "test_index": 63573,
+   "ref": "128094d1-d5f505db.jpg",
+   "ref_index": 7132,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 69
+  },
+  {
+   "test": "a5e25f65-0ad52900.jpg",
+   "test_index": 64929,
+   "ref": "047e7f64-6df28989.jpg",
+   "ref_index": 1692,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 69
+  },
+  {
+   "test": "a7e8ee5c-daf05c03.jpg",
+   "test_index": 65737,
+   "ref": "057e15c9-f9d20b78.jpg",
+   "ref_index": 2046,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 69
+  },
+  {
+   "test": "a913570d-507315d1.jpg",
+   "test_index": 66228,
+   "ref": "2a20a16f-c09a46b5.jpg",
+   "ref_index": 16541,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 69
+  },
+  {
+   "test": "aa61505b-99d8f06e.jpg",
+   "test_index": 66744,
+   "ref": "3b3ff454-fac8ba8f.jpg",
+   "ref_index": 23280,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 69
+  },
+  {
+   "test": "9a4568da-3975b61a.jpg",
+   "test_index": 60252,
+   "ref": "95ed4bef-18c5b637.jpg",
+   "ref_index": 58503,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 70
+  },
+  {
+   "test": "9ca58c64-312a482e.jpg",
+   "test_index": 61172,
+   "ref": "39ce20ec-e6323645.jpg",
+   "ref_index": 22711,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 70
+  },
+  {
+   "test": "a4224094-a841bb04.jpg",
+   "test_index": 64212,
+   "ref": "04ce1444-dfa45792.jpg",
+   "ref_index": 1795,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 70
+  },
+  {
+   "test": "a6da91c7-034d37cb.jpg",
+   "test_index": 65338,
+   "ref": "4766b490-db8d49ad.jpg",
+   "ref_index": 27980,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 70
+  },
+  {
+   "test": "ad22a2a2-a60c79f2.jpg",
+   "test_index": 67844,
+   "ref": "17e365e7-e4ac6e75.jpg",
+   "ref_index": 9275,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 70
+  },
+  {
+   "test": "b03d087b-2d2edd7f.jpg",
+   "test_index": 69129,
+   "ref": "2a20a16f-c09a46b5.jpg",
+   "ref_index": 16541,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 70
+  },
+  {
+   "test": "b08a0dac-236dde6d.jpg",
+   "test_index": 69258,
+   "ref": "1b7e68ab-5f7abcdc.jpg",
+   "ref_index": 10671,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 70
+  },
+  {
+   "test": "9f4a290a-3670f8b9.jpg",
+   "test_index": 62188,
+   "ref": "192c4167-93e1dcb8.jpg",
+   "ref_index": 9776,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 71
+  },
+  {
+   "test": "a0c63c17-29a8f52d.jpg",
+   "test_index": 62845,
+   "ref": "1abfe6e9-a53a4102.jpg",
+   "ref_index": 10411,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 71
+  },
+  {
+   "test": "a69ccbd6-e35e3aed.jpg",
+   "test_index": 65257,
+   "ref": "1d012305-aa442a55.jpg",
+   "ref_index": 11215,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 71
+  },
+  {
+   "test": "a740e4e5-db0f3b75.jpg",
+   "test_index": 65466,
+   "ref": "71f084bc-6162c878.jpg",
+   "ref_index": 44554,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 71
+  },
+  {
+   "test": "af7e1bb8-dca379b3.jpg",
+   "test_index": 68829,
+   "ref": "5cbc97e4-f2998fe8.jpg",
+   "ref_index": 36449,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 71
+  },
+  {
+   "test": "9d630706-276db153.jpg",
+   "test_index": 61422,
+   "ref": "5b27653c-d8430835.jpg",
+   "ref_index": 35848,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 72
+  },
+  {
+   "test": "9dceaf71-5c180a6a.jpg",
+   "test_index": 61576,
+   "ref": "12374566-67ebaff2.jpg",
+   "ref_index": 7020,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 72
+  },
+  {
+   "test": "a09bfc5a-031acd19.jpg",
+   "test_index": 62788,
+   "ref": "168d16ae-a4753722.jpg",
+   "ref_index": 8737,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 72
+  },
+  {
+   "test": "a0be92e0-38bd3747.jpg",
+   "test_index": 62828,
+   "ref": "6d34f7b0-cd6e1529.jpg",
+   "ref_index": 42705,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 72
+  },
+  {
+   "test": "a33b4fd9-40b12c39.jpg",
+   "test_index": 63813,
+   "ref": "6638b297-0d78a21f.jpg",
+   "ref_index": 39957,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 72
+  },
+  {
+   "test": "a9b9db98-82c2ae1f.jpg",
+   "test_index": 66523,
+   "ref": "0abf21f6-e0708227.jpg",
+   "ref_index": 4168,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 72
+  },
+  {
+   "test": "fdd1e5d3-3b2ec93c.jpg",
+   "test_index": 69783,
+   "ref": "36c3c236-5aac7d4f.jpg",
+   "ref_index": 21523,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 72
+  },
+  {
+   "test": "9be8cd6e-22c7b1cb.jpg",
+   "test_index": 60886,
+   "ref": "009aecce-ab411438.jpg",
+   "ref_index": 242,
+   "split_ref": "calibration",
+   "d64": 2,
+   "d256": 73
+  },
+  {
+   "test": "9ef8e327-9bb0541c.jpg",
+   "test_index": 62016,
+   "ref": "0d05c79c-5bb37d6f.jpg",
+   "ref_index": 5056,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 73
+  },
+  {
+   "test": "a0c487d7-cccbc89d.jpg",
+   "test_index": 62842,
+   "ref": "7f45553a-a40791c6.jpg",
+   "ref_index": 49777,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 73
+  },
+  {
+   "test": "ae39f31b-1f0cc5cb.jpg",
+   "test_index": 68263,
+   "ref": "8b26618d-8e0418d8.jpg",
+   "ref_index": 54412,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 73
+  },
+  {
+   "test": "ae3fe6ff-e7d62746.jpg",
+   "test_index": 68269,
+   "ref": "8db9aff9-a8d9e1c4.jpg",
+   "ref_index": 55414,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 73
+  },
+  {
+   "test": "aec9b50e-a06b6865.jpg",
+   "test_index": 68512,
+   "ref": "3b3ff454-fac8ba8f.jpg",
+   "ref_index": 23280,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 73
+  },
+  {
+   "test": "ab2b1dee-908cb1fc.jpg",
+   "test_index": 67027,
+   "ref": "01af2f91-7bd5e6c9.jpg",
+   "ref_index": 627,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 74
+  },
+  {
+   "test": "ab937857-583da1b8.jpg",
+   "test_index": 67172,
+   "ref": "10183d3e-fb054efd.jpg",
+   "ref_index": 6159,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 74
+  },
+  {
+   "test": "ad4aa7dd-7c46e42c.jpg",
+   "test_index": 67910,
+   "ref": "744924e1-692d75e8.jpg",
+   "ref_index": 45519,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 74
+  },
+  {
+   "test": "af19251c-30c78d5d.jpg",
+   "test_index": 68629,
+   "ref": "4f988f6f-57c39265.jpg",
+   "ref_index": 31075,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 74
+  },
+  {
+   "test": "9ae90650-ae335d7c.jpg",
+   "test_index": 60505,
+   "ref": "05fd5ca5-3a7a96de.jpg",
+   "ref_index": 2225,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 75
+  },
+  {
+   "test": "9d252184-aa1f32a0.jpg",
+   "test_index": 61340,
+   "ref": "06ebf6cd-79235c8d.jpg",
+   "ref_index": 2588,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 75
+  },
+  {
+   "test": "9ed45cfe-e8ff47c4.jpg",
+   "test_index": 61953,
+   "ref": "0d9ca9fa-ee783c7c.jpg",
+   "ref_index": 5318,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 75
+  },
+  {
+   "test": "a7705a42-3b7b7eb7.jpg",
+   "test_index": 65554,
+   "ref": "505db1ee-49251cb9.jpg",
+   "ref_index": 31381,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 75
+  },
+  {
+   "test": "b08b7f57-83bd4463.jpg",
+   "test_index": 69261,
+   "ref": "431de9f3-dbc0c22e.jpg",
+   "ref_index": 26312,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 75
+  },
+  {
+   "test": "b136762d-cf240165.jpg",
+   "test_index": 69561,
+   "ref": "83c7c396-ebff9d56.jpg",
+   "ref_index": 51465,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 75
+  },
+  {
+   "test": "9a7c5bd5-96980100.jpg",
+   "test_index": 60333,
+   "ref": "02344f0c-77b524bd.jpg",
+   "ref_index": 808,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 76
+  },
+  {
+   "test": "a83dfb8c-21794c52.jpg",
+   "test_index": 65864,
+   "ref": "44a4dc63-d38b5c47.jpg",
+   "ref_index": 26881,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 76
+  },
+  {
+   "test": "a8a1511b-dfd8fa04.jpg",
+   "test_index": 66045,
+   "ref": "4d9f7e83-b6e9438a.jpg",
+   "ref_index": 30348,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 76
+  },
+  {
+   "test": "acdbeaf8-8c685b12.jpg",
+   "test_index": 67721,
+   "ref": "04c40cdc-8a4350d0.jpg",
+   "ref_index": 1778,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 76
+  },
+  {
+   "test": "ae4776d6-a8117eec.jpg",
+   "test_index": 68283,
+   "ref": "4f062853-444f7c73.jpg",
+   "ref_index": 30873,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 76
+  },
+  {
+   "test": "b119d566-d2309c8f.jpg",
+   "test_index": 69495,
+   "ref": "6ed95151-8668afc9.jpg",
+   "ref_index": 43312,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 76
+  },
+  {
+   "test": "a2e5e5bb-bbe798b5.jpg",
+   "test_index": 63636,
+   "ref": "06ce2498-6092fb43.jpg",
+   "ref_index": 2545,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 77
+  },
+  {
+   "test": "99bfb995-542a359a.jpg",
+   "test_index": 60038,
+   "ref": "5aff3f12-4255e929.jpg",
+   "ref_index": 35783,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 78
+  },
+  {
+   "test": "9bc2e679-3595edfa.jpg",
+   "test_index": 60835,
+   "ref": "430395d1-f3067f2d.jpg",
+   "ref_index": 26280,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 78
+  },
+  {
+   "test": "aececb10-76b20a6a.jpg",
+   "test_index": 68514,
+   "ref": "0332729f-b63cda04.jpg",
+   "ref_index": 1191,
+   "split_ref": "calibration",
+   "d64": 2,
+   "d256": 78
+  },
+  {
+   "test": "9d20e3f1-713d5669.jpg",
+   "test_index": 61333,
+   "ref": "708e765c-82282474.jpg",
+   "ref_index": 44031,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 79
+  },
+  {
+   "test": "9fc137cd-ef1c2e84.jpg",
+   "test_index": 62400,
+   "ref": "291ac92e-ff9d2930.jpg",
+   "ref_index": 16144,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 79
+  },
+  {
+   "test": "a3a0f34f-3eb7492b.jpg",
+   "test_index": 63985,
+   "ref": "06ce2498-6092fb43.jpg",
+   "ref_index": 2545,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 79
+  },
+  {
+   "test": "9c5535c2-afb116e0.jpg",
+   "test_index": 61072,
+   "ref": "747f2098-4e5d8460.jpg",
+   "ref_index": 45601,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 80
+  },
+  {
+   "test": "9f1a1159-a08fbaff.jpg",
+   "test_index": 62092,
+   "ref": "282f55fa-c26d87e2.jpg",
+   "ref_index": 15786,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 80
+  },
+  {
+   "test": "a27e99e7-ff3a4508.jpg",
+   "test_index": 63479,
+   "ref": "6ba14960-dedfedda.jpg",
+   "ref_index": 42071,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 80
+  },
+  {
+   "test": "ac988101-a1a27685.jpg",
+   "test_index": 67618,
+   "ref": "75a13ef8-03b839a3.jpg",
+   "ref_index": 46044,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 80
+  },
+  {
+   "test": "aea0d3f5-b2b91445.jpg",
+   "test_index": 68452,
+   "ref": "1210b74f-07f644b2.jpg",
+   "ref_index": 6937,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 80
+  },
+  {
+   "test": "aee42866-21ecf924.jpg",
+   "test_index": 68550,
+   "ref": "0309a59f-635b25c2.jpg",
+   "ref_index": 1135,
+   "split_ref": "calibration",
+   "d64": 1,
+   "d256": 80
+  },
+  {
+   "test": "a820480c-e69bf1fa.jpg",
+   "test_index": 65816,
+   "ref": "4f062853-444f7c73.jpg",
+   "ref_index": 30873,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 81
+  },
+  {
+   "test": "b04df2dd-7b9196d6.jpg",
+   "test_index": 69162,
+   "ref": "804e2bd0-ffec0526.jpg",
+   "ref_index": 50186,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 81
+  },
+  {
+   "test": "a213c35a-aad0e27a.jpg",
+   "test_index": 63312,
+   "ref": "6638b297-0d78a21f.jpg",
+   "ref_index": 39957,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 82
+  },
+  {
+   "test": "ae76fa23-8b1f9a37.jpg",
+   "test_index": 68365,
+   "ref": "0309a59f-635b25c2.jpg",
+   "ref_index": 1135,
+   "split_ref": "calibration",
+   "d64": 3,
+   "d256": 82
+  },
+  {
+   "test": "ae8327a0-d92366db.jpg",
+   "test_index": 68403,
+   "ref": "06c3126b-de9504ce.jpg",
+   "ref_index": 2519,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 82
+  },
+  {
+   "test": "afb80e59-c7ccd003.jpg",
+   "test_index": 68932,
+   "ref": "44e43485-f0ca07fa.jpg",
+   "ref_index": 26986,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 82
+  },
+  {
+   "test": "ac8f46d5-eae7d331.jpg",
+   "test_index": 67596,
+   "ref": "1213a39e-4ec7504a.jpg",
+   "ref_index": 6955,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 83
+  },
+  {
+   "test": "aeae66ac-2d42b7a0.jpg",
+   "test_index": 68473,
+   "ref": "246bcc8c-0453c243.jpg",
+   "ref_index": 14344,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 83
+  },
+  {
+   "test": "9c2159b5-da82d7d1.jpg",
+   "test_index": 60965,
+   "ref": "898c02c3-7d0f7cfd.jpg",
+   "ref_index": 53740,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 84
+  },
+  {
+   "test": "9ebdeac6-8ffbe8ee.jpg",
+   "test_index": 61908,
+   "ref": "8af63f34-94d33012.jpg",
+   "ref_index": 54358,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 84
+  },
+  {
+   "test": "a149cfc2-25796257.jpg",
+   "test_index": 63063,
+   "ref": "05b42e20-750fdf29.jpg",
+   "ref_index": 2123,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 84
+  },
+  {
+   "test": "a68885a4-0972e57a.jpg",
+   "test_index": 65223,
+   "ref": "0c665e73-cd1db64b.jpg",
+   "ref_index": 4773,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 84
+  },
+  {
+   "test": "a764b580-370905fc.jpg",
+   "test_index": 65518,
+   "ref": "7ba6fde9-bdcc266e.jpg",
+   "ref_index": 48414,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 84
+  },
+  {
+   "test": "a9671dd9-b7aeb4ef.jpg",
+   "test_index": 66378,
+   "ref": "3eff5b91-c046555b.jpg",
+   "ref_index": 24786,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 84
+  },
+  {
+   "test": "ac63801e-136e8bb5.jpg",
+   "test_index": 67516,
+   "ref": "76166f19-f3075ab9.jpg",
+   "ref_index": 46207,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 84
+  },
+  {
+   "test": "99d56fd0-a03d2de1.jpg",
+   "test_index": 60079,
+   "ref": "06ebf6cd-79235c8d.jpg",
+   "ref_index": 2588,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 85
+  },
+  {
+   "test": "9e2cdbaa-8380ea3a.jpg",
+   "test_index": 61662,
+   "ref": "2f9a2442-3d77c32d.jpg",
+   "ref_index": 18705,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 86
+  },
+  {
+   "test": "a364af31-6f772257.jpg",
+   "test_index": 63862,
+   "ref": "6e6cbfcc-19c96a8a.jpg",
+   "ref_index": 43145,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 86
+  },
+  {
+   "test": "a3bed343-dfa91c4c.jpg",
+   "test_index": 64038,
+   "ref": "95793bdd-eaec67d5.jpg",
+   "ref_index": 58324,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 86
+  },
+  {
+   "test": "a2aef3f5-812e75fd.jpg",
+   "test_index": 63550,
+   "ref": "1bb43438-e3f9df01.jpg",
+   "ref_index": 10732,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 87
+  },
+  {
+   "test": "a913570d-dfdea5b7.jpg",
+   "test_index": 66232,
+   "ref": "1e7c8650-281d1494.jpg",
+   "ref_index": 11812,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 87
+  },
+  {
+   "test": "b11496d7-20b00dbb.jpg",
+   "test_index": 69484,
+   "ref": "07ed8f12-782730e4.jpg",
+   "ref_index": 3029,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 87
+  },
+  {
+   "test": "a859a091-9cdd0291.jpg",
+   "test_index": 65928,
+   "ref": "40ad8b96-470a1a2c.jpg",
+   "ref_index": 25374,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 88
+  },
+  {
+   "test": "af09d01c-a1fa9b4d.jpg",
+   "test_index": 68597,
+   "ref": "266ceb2e-09006ad8.jpg",
+   "ref_index": 15109,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 88
+  },
+  {
+   "test": "9a28c972-6890ebda.jpg",
+   "test_index": 60210,
+   "ref": "09da03ba-9573e687.jpg",
+   "ref_index": 3846,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 89
+  },
+  {
+   "test": "9c9edc96-be478690.jpg",
+   "test_index": 61166,
+   "ref": "7db5f26c-a4f61bcb.jpg",
+   "ref_index": 49199,
+   "split_ref": "train",
+   "d64": 3,
+   "d256": 89
+  },
+  {
+   "test": "9a4b9a2b-faabc87f.jpg",
+   "test_index": 60263,
+   "ref": "1380820f-6a5e1c3e.jpg",
+   "ref_index": 7492,
+   "split_ref": "train",
+   "d64": 1,
+   "d256": 90
+  },
+  {
+   "test": "9c126870-3527613a.jpg",
+   "test_index": 60933,
+   "ref": "27724df3-f34ab3d8.jpg",
+   "ref_index": 15493,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 92
+  },
+  {
+   "test": "a2c9ea87-f4d61a29.jpg",
+   "test_index": 63605,
+   "ref": "2f0c1f5f-2e8dcba6.jpg",
+   "ref_index": 18453,
+   "split_ref": "train",
+   "d64": 2,
+   "d256": 98
+  }
+ ],
+ "visual_check": {
+  "pair": [
+   "a97c5872-af909749.jpg",
+   "01ccbe43-9852f803.jpg"
+  ],
+  "d256": 19,
+  "by": "Claude, 2026-10-25",
+  "verdict": "different night scenes (different road layout, lights); hash similarity from dark frames"
+ }
+}

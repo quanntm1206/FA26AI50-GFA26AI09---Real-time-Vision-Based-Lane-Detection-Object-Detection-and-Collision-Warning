@@ -1,0 +1,24 @@
+{
+ "schema": "fa26ai71-pipeline-modules-v1",
+ "note": "Labels of the prototype-v1 pipeline figure (Chương V). Each row cites where the module/model is defined. Research prototype, not a safety system.",
+ "pc": [
+  {"module": "Input", "model": "A73 stream (video + GPS) / CARLA", "detail": "phone_sim / adb reverse", "source": "demo/README.md (D1, D3)"},
+  {"module": "Object", "model": "YOLOv8s @960 + BoT-SORT", "detail": "FP16, conf 0.25", "source": "kitti_tracking.yaml profile v22_pkg10 (result_yolov8s_seed17.json); tracking_protocol_v2"},
+  {"module": "Mask", "model": "YOLOv8s-seg ft960", "detail": "gắn mask theo IoU", "source": "kitti_tracking.yaml profile v22_pkg10 (result_yolov8s-seg_ft960_seed17.json)"},
+  {"module": "Loại xe", "model": "yolo11s-cls car / truck", "detail": "box ≥ 48 px", "source": "kitti_tracking.yaml profile v22_pkg10 (vt_car_result, vt_truck_result)"},
+  {"module": "Lane", "model": "CLRNet-R18 ONNX + C16 marking", "detail": "C16 = 3-seed CNN, mỗi 3 frame", "source": "lane_events_protocol_v1.json components_fixed; run_live_khang.sh --marking-onnx"},
+  {"module": "Depth", "model": "Depth Anything V2 Metric-S", "detail": "mỗi 3 frame", "source": "kitti_tracking.yaml runtime.every depth=3, depth_model_id"},
+  {"module": "Khoảng cách / TTC", "model": "GeoDepth B-shape + Kalman", "detail": "size + ground cue", "source": "demo/README.md (Khang runtime v22_pkg10, hybrid_img lead)"},
+  {"module": "Quyết định", "model": "safe-gap vn_tt38_2024_art11 + lane events", "detail": "SAFE / TOO_CLOSE / UNKNOWN", "source": "demo/README.md; d1_metrics.jsonl rule_id"},
+  {"module": "Output", "model": "dashboard trình duyệt + overlay", "detail": "", "source": "demo/README.md (D1)"}
+ ],
+ "phone": [
+  {"module": "Input", "model": "camera A73 / replay video", "detail": "+ GPS", "source": "demo/README.md (D2)"},
+  {"module": "Object", "model": "YOLOv8s-A73 int8 @320 + SimpleTracker", "detail": "ONNX Runtime CPU", "source": "demo/README.md (proto 0.5.1); SimpleTracker.kt"},
+  {"module": "Loại xe", "model": "yolo11s-cls heads (xe trước)", "detail": "", "source": "demo/README.md; validation_v2 summary §1"},
+  {"module": "Lane", "model": "CLRNet-R18 ONNX + C16 marking", "detail": "UFLD-R18 fallback", "source": "lane_events_protocol_v1.json (app asset clrnet-r18.onnx, marking_c16_ensemble.onnx); app models_manifest (ufld-r18)"},
+  {"module": "Khoảng cách", "model": "size cue (prior lớp + loại xe)", "detail": "không có DAv2", "source": "validation_v2 summary §1 (phone + type)"},
+  {"module": "Quyết định", "model": "safe-gap + lane events", "detail": "cùng luật PC", "source": "LaneEvents.kt; demo/README.md"},
+  {"module": "Output", "model": "màn hình phone + log", "detail": "thermal guard giới hạn fps", "source": "demo/README.md (D2)"}
+ ]
+}

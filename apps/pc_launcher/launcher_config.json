@@ -1,0 +1,20 @@
+{
+  "repo_wsl": "/mnt/e/wt_cursor_proto",
+  "repo_win": "E:/wt_cursor_proto",
+  "wsl_distro": "Ubuntu-E",
+  "health_url": "http://127.0.0.1:8765/api/health",
+  "dashboard_url": "http://127.0.0.1:8765/",
+  "health_timeout_s": 180,
+  "stop_timeout_s": 30,
+  "recordings_dir": "C:/adas_demo/sessions",
+  "log_dir": "C:/adas_demo/logs",
+  "demo_video": "C:/adas_demo/clips/a73_084053_t210_180s.mp4",
+  "demo_session_dir": "C:/adas_demo/clips/a73_084053_t210",
+  "demo_host": "127.0.0.1",
+  "demo_port": 5600,
+  "demo_fps": 15,
+  "demo_duration_s": 60,
+  "adb_candidates": [
+    "E:/Android/Sdk/platform-tools/adb.exe"
+  ]
+}

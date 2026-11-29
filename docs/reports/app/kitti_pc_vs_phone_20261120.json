@@ -1,0 +1,110 @@
+{
+  "date": "2026-11-20",
+  "note": "KITTI tracking dev 0000-0008, every run scored by scripts/phone/kitti_replay_score.py (dtt GT, lead-only FCW, warn 2.7 s). Descriptive comparison (night task N2, amendment 6c), no gate. PC run = scripts/phone/pc_ttc_kitti.py (D1 d1_rfs_best.pt sha f5d7772f..., imgsz 960, ByteTrack, dtt ScaleEKF height-only per protocol_v8_ttc_kf sigma_e 1.5 sigma_a 10, GeoCorridor lead, app TTC levels).",
+  "rows": {
+    "F22_a6c": {
+      "ttc": {
+        "n": 3723,
+        "mae_s": 0.43843139794194796,
+        "median_abs_s": 0.1334311880099699,
+        "coverage": 0.828437917222964
+      },
+      "fcw": {
+        "tp": 60,
+        "pred_pos": 117,
+        "gt_pos": 83,
+        "precision": 0.5128205128205128,
+        "recall": 0.7228915662650602,
+        "f1": 0.6,
+        "false_warnings_per_min": 2.4318349299926303,
+        "level_changes_per_track": 0.18248175182481752,
+        "first_warning_delay": {
+          "n_events": 8,
+          "missed": 2,
+          "median_s": 0.0,
+          "p90_s": 0.05
+        }
+      },
+      "source": "D:/FA26AI71_d4/out/amend6/kitti_a6c_V0.json",
+      "distance_abs_rel": 0.09746001965258151
+    },
+    "old_app_R0_20261111": {
+      "ttc": {
+        "n": 219,
+        "mae_s": 30.6984110292283,
+        "median_abs_s": 6.332466975869089,
+        "coverage": 0.048731642189586116
+      },
+      "fcw": {
+        "tp": 10,
+        "pred_pos": 78,
+        "gt_pos": 83,
+        "precision": 0.1282051282051282,
+        "recall": 0.12048192771084337,
+        "f1": 0.12422360248447205,
+        "false_warnings_per_min": 2.4318349299926303,
+        "level_changes_per_track": 0.12056737588652482,
+        "first_warning_delay": {
+          "n_events": 8,
+          "missed": 5,
+          "median_s": 1.7,
+          "p90_s": 2.1
+        }
+      },
+      "source": "D:/FA26AI71_d4/out/amend6/kitti_old_R0.json",
+      "distance_abs_rel": 0.11146387528110074
+    },
+    "PC_D1_bytetrack_ekfh": {
+      "ttc": {
+        "n": 3933,
+        "mae_s": 0.6081183876218056,
+        "median_abs_s": 0.19972748247881533,
+        "coverage": 0.8751668891855807
+      },
+      "fcw": {
+        "tp": 72,
+        "pred_pos": 110,
+        "gt_pos": 83,
+        "precision": 0.6545454545454545,
+        "recall": 0.8674698795180723,
+        "f1": 0.7461139896373057,
+        "false_warnings_per_min": 2.2107590272660276,
+        "level_changes_per_track": 0.18584070796460178,
+        "first_warning_delay": {
+          "n_events": 8,
+          "missed": 0,
+          "median_s": 0.0,
+          "p90_s": 0.4
+        }
+      },
+      "source": "D:/FA26AI71_d4/out/amend6/kitti_pc_d1_ekfh.json",
+      "distance_abs_rel": 0.09402410447384481
+    },
+    "F17_demo5": {
+      "ttc": {
+        "n": 216,
+        "mae_s": 12.743596452270001,
+        "median_abs_s": 6.140026583136793,
+        "coverage": 0.04806408544726302
+      },
+      "fcw": {
+        "tp": 6,
+        "pred_pos": 61,
+        "gt_pos": 82,
+        "precision": 0.09836065573770492,
+        "recall": 0.07317073170731707,
+        "f1": 0.08391608391608392,
+        "false_warnings_per_min": 2.2107590272660276,
+        "level_changes_per_track": 0.058394160583941604,
+        "first_warning_delay": {
+          "n_events": 8,
+          "missed": 6,
+          "median_s": 1.05,
+          "p90_s": 1.9700000000000002
+        }
+      },
+      "source": "D:/FA26AI71_d4/out/amend5/kitti_demo5.json",
+      "distance_abs_rel": 0.11275270049537307
+    }
+  }
+}

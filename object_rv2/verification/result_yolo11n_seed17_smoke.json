@@ -1,0 +1,54 @@
+{
+  "schema": "object-rv2-result-v1",
+  "model": "yolo11n",
+  "run_name": "yolo11n_seed17_smoke",
+  "smoke": true,
+  "created_utc": "2026-10-01T18:45:12.550178+00:00",
+  "environment": {
+    "python": "3.14.4",
+    "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.171",
+    "cuda_available": true,
+    "cuda": "12.8",
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "gpu_mem_gb": 17.1
+  },
+  "protocol_sha256": "79bcf993a88faf6f86a8205235ce81da578d6167f036522f69c7ff9835c4ebeb",
+  "overrides": {},
+  "pretrained_weights_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "data_yaml": "/home/admin_mugen/object_rv2_data/bdd100k_det_yolo/data.yaml",
+  "metrics_val": {
+    "mAP50": 0.008241844940988676,
+    "mAP50_95": 0.005052023799722957,
+    "precision": 0.11302830824770145,
+    "recall": 0.02920260536910459,
+    "per_class_mAP50_95": {
+      "rider": 4.059167356365582e-06,
+      "car": 0.0352812341115845,
+      "truck": 6.874616453109649e-05,
+      "bus": 0.0,
+      "train": 0.0,
+      "traffic light": 0.0,
+      "traffic sign": 1.0127154588730974e-05
+    }
+  },
+  "speed_ms_this_machine": {
+    "preprocess": 0.24418371459923946,
+    "inference": 0.9575019449990577,
+    "loss": 0.00030455799887931786,
+    "postprocess": 0.8338707790005173
+  },
+  "speed_note": "machine-specific; use benchmark_latency.py on one common machine for the paper table",
+  "params": 2591790,
+  "gflops": 6.5092608,
+  "params_fused": 2584102,
+  "gflops_fused": 6.3816704,
+  "params_note": "params/gflops = checkpoint as loaded (YOLOv10 includes its training-only one-to-many head); *_fused = deepcopy(model).fuse(): the inference graph, matches official tables; used for the paper table",
+  "best_pt": {
+    "path": "/home/admin_mugen/object_rv2_smoke2/runs/yolo11n_seed17_smoke/weights/best.pt",
+    "bytes": 5446426,
+    "sha256": "d44695cb10126cf6dc72d6113eb1c2bed6c82b7feed0104a3764fba12ca1ccdd"
+  },
+  "train_wall_s": 181.3
+}

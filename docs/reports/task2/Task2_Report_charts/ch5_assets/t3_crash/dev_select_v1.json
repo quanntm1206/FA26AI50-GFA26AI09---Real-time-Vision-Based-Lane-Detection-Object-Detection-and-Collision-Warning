@@ -1,0 +1,3871 @@
+{
+ "schema": "crash-dev-select-v1",
+ "grid": [
+  {
+   "thr": 3.0,
+   "R": null,
+   "strict": false,
+   "avoid_all": 0.54,
+   "avoid_rear_le50": 0.6818181818181818,
+   "n_crash": 50,
+   "fa": {
+    "carfollow": {
+     "minutes": 40.53,
+     "onsets": 2,
+     "per_10min": 0.493421052631579
+    },
+    "carla_fa_v1": {
+     "minutes": 29.33,
+     "onsets": 10,
+     "per_10min": 3.409090909090909
+    },
+    "a73_v1": {
+     "minutes": 29.89,
+     "onsets": 0,
+     "per_10min": 0.0
+    },
+    "a73_v2": {
+     "minutes": 30.0,
+     "onsets": 0,
+     "per_10min": 0.0
+    }
+   },
+   "fa_ok": false,
+   "per": [
+    {
+     "episode": "ep000_CCRs_ClearNoon_30kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 9.150950581076973
+    },
+    {
+     "episode": "ep001_CCRs_ClearNoon_30kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.700000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 2.4053993226358794
+    },
+    {
+     "episode": "ep002_CCRs_ClearNoon_40kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 9.3,
+     "avoided": true,
+     "pred_min_gap_m": 12.810708184216711
+    },
+    {
+     "episode": "ep003_CCRs_ClearNoon_40kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.422658727654614
+    },
+    {
+     "episode": "ep004_CCRs_ClearNoon_50kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.1,
+     "avoided": true,
+     "pred_min_gap_m": 1.1019716575967922
+    },
+    {
+     "episode": "ep005_CCRs_ClearNoon_50kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.1734253814065636
+    },
+    {
+     "episode": "ep006_CCRs_ClearNoon_60kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 7.5,
+     "avoided": false,
+     "pred_min_gap_m": -1.0237367424083461
+    },
+    {
+     "episode": "ep007_CCRs_ClearNoon_60kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.9966151515827693
+    },
+    {
+     "episode": "ep008_CCRm_ClearNoon_50kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 6.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.01271344169286
+    },
+    {
+     "episode": "ep009_CCRm_ClearNoon_50kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.9,
+     "avoided": true,
+     "pred_min_gap_m": 2.2338310671207657
+    },
+    {
+     "episode": "ep010_CCRm_ClearNoon_70kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": false,
+     "pred_min_gap_m": -0.021430315274729717
+    },
+    {
+     "episode": "ep011_CCRm_ClearNoon_70kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.005631078196020045
+    },
+    {
+     "episode": "ep012_CCRb_ClearNoon_50kmh_prius_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.5,
+     "avoided": false,
+     "pred_min_gap_m": -0.5667676640277768
+    },
+    {
+     "episode": "ep013_CCRb_ClearNoon_50kmh_micra_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.1,
+     "avoided": true,
+     "pred_min_gap_m": 12.861683194685428
+    },
+    {
+     "episode": "ep014_CCRb_ClearNoon_50kmh_prius_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.700000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05659593634693283
+    },
+    {
+     "episode": "ep015_CCRb_ClearNoon_50kmh_micra_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.6549026591123193
+    },
+    {
+     "episode": "ep016_MOTO_ClearNoon_30kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 7.583315593925293
+    },
+    {
+     "episode": "ep017_MOTO_ClearNoon_30kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 9.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 18.305243875131467
+    },
+    {
+     "episode": "ep018_MOTO_ClearNoon_40kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 7.9,
+     "avoided": true,
+     "pred_min_gap_m": 8.119479556450182
+    },
+    {
+     "episode": "ep019_MOTO_ClearNoon_40kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4055272780585724
+    },
+    {
+     "episode": "ep020_MOTO_ClearNoon_50kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.7,
+     "avoided": false,
+     "pred_min_gap_m": -1.0803830903800424
+    },
+    {
+     "episode": "ep021_MOTO_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.5663731218293979
+    },
+    {
+     "episode": "ep022_MOTO_ClearNoon_60kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.5746055808374739
+    },
+    {
+     "episode": "ep023_MOTO_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.392234984674483
+    },
+    {
+     "episode": "ep024_MOTOm_ClearNoon_50kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.493721052869059
+    },
+    {
+     "episode": "ep025_MOTOm_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 3.677950988930956
+    },
+    {
+     "episode": "ep026_MOTOm_ClearNoon_60kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 1.4263643302411264
+    },
+    {
+     "episode": "ep027_MOTOm_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 2.3627173654289555
+    },
+    {
+     "episode": "ep028_MOTOb_ClearNoon_50kmh_yzf_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.3000000000000003,
+     "avoided": true,
+     "pred_min_gap_m": 12.929124510892432
+    },
+    {
+     "episode": "ep029_MOTOb_ClearNoon_50kmh_low_rider_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 10.064988212736234
+    },
+    {
+     "episode": "ep030_CUTIN_CLOSE_ClearNoon_50kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.25447388862367504
+    },
+    {
+     "episode": "ep031_CUTIN_CLOSE_ClearNoon_50kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.7430555891995443
+    },
+    {
+     "episode": "ep032_CUTIN_CLOSE_ClearNoon_70kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 29.3,
+     "avoided": false,
+     "pred_min_gap_m": -1.49779099326176
+    },
+    {
+     "episode": "ep033_CUTIN_CLOSE_ClearNoon_70kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 32.1,
+     "avoided": false,
+     "pred_min_gap_m": -0.7885509146470104
+    },
+    {
+     "episode": "ep000_PED_ClearNoon_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 3.0265978616008686
+    },
+    {
+     "episode": "ep001_PED_ClearNight_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.6189124195463362
+    },
+    {
+     "episode": "ep002_PED_ClearNoon_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.7114260748013264
+    },
+    {
+     "episode": "ep003_PED_ClearNight_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.5992357791056038
+    },
+    {
+     "episode": "ep004_PED_ClearNoon_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6368582883428067
+    },
+    {
+     "episode": "ep005_PED_ClearNight_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.690367360852251
+    },
+    {
+     "episode": "ep006_PED_ClearNoon_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.8307521453026778
+    },
+    {
+     "episode": "ep007_PED_ClearNight_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6208827533488135
+    },
+    {
+     "episode": "ep008_PED_ClearNoon_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 5.264531382744119
+    },
+    {
+     "episode": "ep009_PED_ClearNight_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.35618297072205235
+    },
+    {
+     "episode": "ep010_PED_ClearNoon_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.48038234870367724
+    },
+    {
+     "episode": "ep011_PED_ClearNight_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05806020697521597
+    },
+    {
+     "episode": "ep012_PED_ClearNoon_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.4240403195763366
+    },
+    {
+     "episode": "ep013_PED_ClearNight_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.334085463465587
+    },
+    {
+     "episode": "ep014_PED_ClearNoon_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.23816542715835942
+    },
+    {
+     "episode": "ep015_PED_ClearNight_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4618786378754567
+    }
+   ]
+  },
+  {
+   "thr": 3.0,
+   "R": null,
+   "strict": true,
+   "avoid_all": 0.54,
+   "avoid_rear_le50": 0.6818181818181818,
+   "n_crash": 50,
+   "fa": {
+    "carfollow": {
+     "minutes": 40.53,
+     "onsets": 2,
+     "per_10min": 0.493421052631579
+    },
+    "carla_fa_v1": {
+     "minutes": 29.33,
+     "onsets": 10,
+     "per_10min": 3.409090909090909
+    },
+    "a73_v1": {
+     "minutes": 29.89,
+     "onsets": 30,
+     "per_10min": 10.037361289243293
+    },
+    "a73_v2": {
+     "minutes": 30.0,
+     "onsets": 41,
+     "per_10min": 13.668944824137357
+    }
+   },
+   "fa_ok": false,
+   "per": [
+    {
+     "episode": "ep000_CCRs_ClearNoon_30kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 9.150950581076973
+    },
+    {
+     "episode": "ep001_CCRs_ClearNoon_30kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.700000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 2.4053993226358794
+    },
+    {
+     "episode": "ep002_CCRs_ClearNoon_40kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 9.3,
+     "avoided": true,
+     "pred_min_gap_m": 12.810708184216711
+    },
+    {
+     "episode": "ep003_CCRs_ClearNoon_40kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.422658727654614
+    },
+    {
+     "episode": "ep004_CCRs_ClearNoon_50kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.1,
+     "avoided": true,
+     "pred_min_gap_m": 1.1019716575967922
+    },
+    {
+     "episode": "ep005_CCRs_ClearNoon_50kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.1734253814065636
+    },
+    {
+     "episode": "ep006_CCRs_ClearNoon_60kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 7.5,
+     "avoided": false,
+     "pred_min_gap_m": -1.0237367424083461
+    },
+    {
+     "episode": "ep007_CCRs_ClearNoon_60kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.9966151515827693
+    },
+    {
+     "episode": "ep008_CCRm_ClearNoon_50kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 6.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.01271344169286
+    },
+    {
+     "episode": "ep009_CCRm_ClearNoon_50kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.9,
+     "avoided": true,
+     "pred_min_gap_m": 2.2338310671207657
+    },
+    {
+     "episode": "ep010_CCRm_ClearNoon_70kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": false,
+     "pred_min_gap_m": -0.021430315274729717
+    },
+    {
+     "episode": "ep011_CCRm_ClearNoon_70kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.005631078196020045
+    },
+    {
+     "episode": "ep012_CCRb_ClearNoon_50kmh_prius_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.5,
+     "avoided": false,
+     "pred_min_gap_m": -0.5667676640277768
+    },
+    {
+     "episode": "ep013_CCRb_ClearNoon_50kmh_micra_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.1,
+     "avoided": true,
+     "pred_min_gap_m": 12.861683194685428
+    },
+    {
+     "episode": "ep014_CCRb_ClearNoon_50kmh_prius_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.700000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05659593634693283
+    },
+    {
+     "episode": "ep015_CCRb_ClearNoon_50kmh_micra_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.6549026591123193
+    },
+    {
+     "episode": "ep016_MOTO_ClearNoon_30kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 7.583315593925293
+    },
+    {
+     "episode": "ep017_MOTO_ClearNoon_30kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 9.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 18.305243875131467
+    },
+    {
+     "episode": "ep018_MOTO_ClearNoon_40kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 7.9,
+     "avoided": true,
+     "pred_min_gap_m": 8.119479556450182
+    },
+    {
+     "episode": "ep019_MOTO_ClearNoon_40kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4055272780585724
+    },
+    {
+     "episode": "ep020_MOTO_ClearNoon_50kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.7,
+     "avoided": false,
+     "pred_min_gap_m": -1.0803830903800424
+    },
+    {
+     "episode": "ep021_MOTO_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.5663731218293979
+    },
+    {
+     "episode": "ep022_MOTO_ClearNoon_60kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.5746055808374739
+    },
+    {
+     "episode": "ep023_MOTO_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.392234984674483
+    },
+    {
+     "episode": "ep024_MOTOm_ClearNoon_50kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.493721052869059
+    },
+    {
+     "episode": "ep025_MOTOm_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 3.677950988930956
+    },
+    {
+     "episode": "ep026_MOTOm_ClearNoon_60kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 1.4263643302411264
+    },
+    {
+     "episode": "ep027_MOTOm_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 2.3627173654289555
+    },
+    {
+     "episode": "ep028_MOTOb_ClearNoon_50kmh_yzf_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.3000000000000003,
+     "avoided": true,
+     "pred_min_gap_m": 12.929124510892432
+    },
+    {
+     "episode": "ep029_MOTOb_ClearNoon_50kmh_low_rider_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 10.064988212736234
+    },
+    {
+     "episode": "ep030_CUTIN_CLOSE_ClearNoon_50kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.25447388862367504
+    },
+    {
+     "episode": "ep031_CUTIN_CLOSE_ClearNoon_50kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.7430555891995443
+    },
+    {
+     "episode": "ep032_CUTIN_CLOSE_ClearNoon_70kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 29.3,
+     "avoided": false,
+     "pred_min_gap_m": -1.49779099326176
+    },
+    {
+     "episode": "ep033_CUTIN_CLOSE_ClearNoon_70kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 32.1,
+     "avoided": false,
+     "pred_min_gap_m": -0.7885509146470104
+    },
+    {
+     "episode": "ep000_PED_ClearNoon_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 3.0265978616008686
+    },
+    {
+     "episode": "ep001_PED_ClearNight_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.6189124195463362
+    },
+    {
+     "episode": "ep002_PED_ClearNoon_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.7114260748013264
+    },
+    {
+     "episode": "ep003_PED_ClearNight_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.5992357791056038
+    },
+    {
+     "episode": "ep004_PED_ClearNoon_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6368582883428067
+    },
+    {
+     "episode": "ep005_PED_ClearNight_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.690367360852251
+    },
+    {
+     "episode": "ep006_PED_ClearNoon_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.8307521453026778
+    },
+    {
+     "episode": "ep007_PED_ClearNight_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6208827533488135
+    },
+    {
+     "episode": "ep008_PED_ClearNoon_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 5.264531382744119
+    },
+    {
+     "episode": "ep009_PED_ClearNight_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.35618297072205235
+    },
+    {
+     "episode": "ep010_PED_ClearNoon_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.48038234870367724
+    },
+    {
+     "episode": "ep011_PED_ClearNight_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05806020697521597
+    },
+    {
+     "episode": "ep012_PED_ClearNoon_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.4240403195763366
+    },
+    {
+     "episode": "ep013_PED_ClearNight_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.334085463465587
+    },
+    {
+     "episode": "ep014_PED_ClearNoon_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.23816542715835942
+    },
+    {
+     "episode": "ep015_PED_ClearNight_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4618786378754567
+    }
+   ]
+  },
+  {
+   "thr": 3.0,
+   "R": 30.0,
+   "strict": false,
+   "avoid_all": 0.48,
+   "avoid_rear_le50": 0.5454545454545454,
+   "n_crash": 50,
+   "fa": {
+    "carfollow": {
+     "minutes": 40.53,
+     "onsets": 0,
+     "per_10min": 0.0
+    },
+    "carla_fa_v1": {
+     "minutes": 29.33,
+     "onsets": 8,
+     "per_10min": 2.7272727272727275
+    },
+    "a73_v1": {
+     "minutes": 29.89,
+     "onsets": 0,
+     "per_10min": 0.0
+    },
+    "a73_v2": {
+     "minutes": 30.0,
+     "onsets": 0,
+     "per_10min": 0.0
+    }
+   },
+   "fa_ok": false,
+   "per": [
+    {
+     "episode": "ep000_CCRs_ClearNoon_30kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 9.150950581076973
+    },
+    {
+     "episode": "ep001_CCRs_ClearNoon_30kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.700000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 2.4053993226358794
+    },
+    {
+     "episode": "ep002_CCRs_ClearNoon_40kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.398799019860563
+    },
+    {
+     "episode": "ep003_CCRs_ClearNoon_40kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.422658727654614
+    },
+    {
+     "episode": "ep004_CCRs_ClearNoon_50kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.200000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.131776797563435
+    },
+    {
+     "episode": "ep005_CCRs_ClearNoon_50kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.1734253814065636
+    },
+    {
+     "episode": "ep006_CCRs_ClearNoon_60kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 7.5,
+     "avoided": false,
+     "pred_min_gap_m": -1.0237367424083461
+    },
+    {
+     "episode": "ep007_CCRs_ClearNoon_60kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.9966151515827693
+    },
+    {
+     "episode": "ep008_CCRm_ClearNoon_50kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 6.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.01271344169286
+    },
+    {
+     "episode": "ep009_CCRm_ClearNoon_50kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.9,
+     "avoided": true,
+     "pred_min_gap_m": 2.2338310671207657
+    },
+    {
+     "episode": "ep010_CCRm_ClearNoon_70kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": false,
+     "pred_min_gap_m": -0.021430315274729717
+    },
+    {
+     "episode": "ep011_CCRm_ClearNoon_70kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.005631078196020045
+    },
+    {
+     "episode": "ep012_CCRb_ClearNoon_50kmh_prius_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.5,
+     "avoided": false,
+     "pred_min_gap_m": -0.5667676640277768
+    },
+    {
+     "episode": "ep013_CCRb_ClearNoon_50kmh_micra_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.1,
+     "avoided": true,
+     "pred_min_gap_m": 12.861683194685428
+    },
+    {
+     "episode": "ep014_CCRb_ClearNoon_50kmh_prius_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.700000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05659593634693283
+    },
+    {
+     "episode": "ep015_CCRb_ClearNoon_50kmh_micra_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.6549026591123193
+    },
+    {
+     "episode": "ep016_MOTO_ClearNoon_30kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 7.583315593925293
+    },
+    {
+     "episode": "ep017_MOTO_ClearNoon_30kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 11.5,
+     "avoided": false,
+     "pred_min_gap_m": -0.023321422031662875
+    },
+    {
+     "episode": "ep018_MOTO_ClearNoon_40kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 9.200000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.7264349507255914
+    },
+    {
+     "episode": "ep019_MOTO_ClearNoon_40kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4055272780585724
+    },
+    {
+     "episode": "ep020_MOTO_ClearNoon_50kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.7,
+     "avoided": false,
+     "pred_min_gap_m": -1.0803830903800424
+    },
+    {
+     "episode": "ep021_MOTO_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.5663731218293979
+    },
+    {
+     "episode": "ep022_MOTO_ClearNoon_60kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.5746055808374739
+    },
+    {
+     "episode": "ep023_MOTO_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.392234984674483
+    },
+    {
+     "episode": "ep024_MOTOm_ClearNoon_50kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.493721052869059
+    },
+    {
+     "episode": "ep025_MOTOm_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 3.677950988930956
+    },
+    {
+     "episode": "ep026_MOTOm_ClearNoon_60kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 1.4263643302411264
+    },
+    {
+     "episode": "ep027_MOTOm_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 2.3627173654289555
+    },
+    {
+     "episode": "ep028_MOTOb_ClearNoon_50kmh_yzf_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.3000000000000003,
+     "avoided": true,
+     "pred_min_gap_m": 12.929124510892432
+    },
+    {
+     "episode": "ep029_MOTOb_ClearNoon_50kmh_low_rider_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 10.064988212736234
+    },
+    {
+     "episode": "ep030_CUTIN_CLOSE_ClearNoon_50kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.25447388862367504
+    },
+    {
+     "episode": "ep031_CUTIN_CLOSE_ClearNoon_50kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.7430555891995443
+    },
+    {
+     "episode": "ep032_CUTIN_CLOSE_ClearNoon_70kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 29.3,
+     "avoided": false,
+     "pred_min_gap_m": -1.49779099326176
+    },
+    {
+     "episode": "ep033_CUTIN_CLOSE_ClearNoon_70kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 32.1,
+     "avoided": false,
+     "pred_min_gap_m": -0.7885509146470104
+    },
+    {
+     "episode": "ep000_PED_ClearNoon_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 3.0265978616008686
+    },
+    {
+     "episode": "ep001_PED_ClearNight_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.6189124195463362
+    },
+    {
+     "episode": "ep002_PED_ClearNoon_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.7114260748013264
+    },
+    {
+     "episode": "ep003_PED_ClearNight_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.5992357791056038
+    },
+    {
+     "episode": "ep004_PED_ClearNoon_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6368582883428067
+    },
+    {
+     "episode": "ep005_PED_ClearNight_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.690367360852251
+    },
+    {
+     "episode": "ep006_PED_ClearNoon_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.8307521453026778
+    },
+    {
+     "episode": "ep007_PED_ClearNight_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6208827533488135
+    },
+    {
+     "episode": "ep008_PED_ClearNoon_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 5.264531382744119
+    },
+    {
+     "episode": "ep009_PED_ClearNight_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.35618297072205235
+    },
+    {
+     "episode": "ep010_PED_ClearNoon_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.48038234870367724
+    },
+    {
+     "episode": "ep011_PED_ClearNight_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05806020697521597
+    },
+    {
+     "episode": "ep012_PED_ClearNoon_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.4240403195763366
+    },
+    {
+     "episode": "ep013_PED_ClearNight_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.334085463465587
+    },
+    {
+     "episode": "ep014_PED_ClearNoon_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.23816542715835942
+    },
+    {
+     "episode": "ep015_PED_ClearNight_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4618786378754567
+    }
+   ]
+  },
+  {
+   "thr": 3.0,
+   "R": 30.0,
+   "strict": true,
+   "avoid_all": 0.5,
+   "avoid_rear_le50": 0.5909090909090909,
+   "n_crash": 50,
+   "fa": {
+    "carfollow": {
+     "minutes": 40.53,
+     "onsets": 0,
+     "per_10min": 0.0
+    },
+    "carla_fa_v1": {
+     "minutes": 29.33,
+     "onsets": 8,
+     "per_10min": 2.7272727272727275
+    },
+    "a73_v1": {
+     "minutes": 29.89,
+     "onsets": 4,
+     "per_10min": 1.3383148385657726
+    },
+    "a73_v2": {
+     "minutes": 30.0,
+     "onsets": 8,
+     "per_10min": 2.6671111851975327
+    }
+   },
+   "fa_ok": false,
+   "per": [
+    {
+     "episode": "ep000_CCRs_ClearNoon_30kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 9.150950581076973
+    },
+    {
+     "episode": "ep001_CCRs_ClearNoon_30kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.700000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 2.4053993226358794
+    },
+    {
+     "episode": "ep002_CCRs_ClearNoon_40kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.398799019860563
+    },
+    {
+     "episode": "ep003_CCRs_ClearNoon_40kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.422658727654614
+    },
+    {
+     "episode": "ep004_CCRs_ClearNoon_50kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.200000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.131776797563435
+    },
+    {
+     "episode": "ep005_CCRs_ClearNoon_50kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.1734253814065636
+    },
+    {
+     "episode": "ep006_CCRs_ClearNoon_60kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 7.5,
+     "avoided": false,
+     "pred_min_gap_m": -1.0237367424083461
+    },
+    {
+     "episode": "ep007_CCRs_ClearNoon_60kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.9966151515827693
+    },
+    {
+     "episode": "ep008_CCRm_ClearNoon_50kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 6.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.01271344169286
+    },
+    {
+     "episode": "ep009_CCRm_ClearNoon_50kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.9,
+     "avoided": true,
+     "pred_min_gap_m": 2.2338310671207657
+    },
+    {
+     "episode": "ep010_CCRm_ClearNoon_70kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": false,
+     "pred_min_gap_m": -0.021430315274729717
+    },
+    {
+     "episode": "ep011_CCRm_ClearNoon_70kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.005631078196020045
+    },
+    {
+     "episode": "ep012_CCRb_ClearNoon_50kmh_prius_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.5,
+     "avoided": false,
+     "pred_min_gap_m": -0.5667676640277768
+    },
+    {
+     "episode": "ep013_CCRb_ClearNoon_50kmh_micra_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.1,
+     "avoided": true,
+     "pred_min_gap_m": 12.861683194685428
+    },
+    {
+     "episode": "ep014_CCRb_ClearNoon_50kmh_prius_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.700000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05659593634693283
+    },
+    {
+     "episode": "ep015_CCRb_ClearNoon_50kmh_micra_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.6549026591123193
+    },
+    {
+     "episode": "ep016_MOTO_ClearNoon_30kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 7.583315593925293
+    },
+    {
+     "episode": "ep017_MOTO_ClearNoon_30kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 11.5,
+     "avoided": false,
+     "pred_min_gap_m": -0.023321422031662875
+    },
+    {
+     "episode": "ep018_MOTO_ClearNoon_40kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.6,
+     "avoided": true,
+     "pred_min_gap_m": 0.6609103159283072
+    },
+    {
+     "episode": "ep019_MOTO_ClearNoon_40kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4055272780585724
+    },
+    {
+     "episode": "ep020_MOTO_ClearNoon_50kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.7,
+     "avoided": false,
+     "pred_min_gap_m": -1.0803830903800424
+    },
+    {
+     "episode": "ep021_MOTO_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.5663731218293979
+    },
+    {
+     "episode": "ep022_MOTO_ClearNoon_60kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.5746055808374739
+    },
+    {
+     "episode": "ep023_MOTO_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.392234984674483
+    },
+    {
+     "episode": "ep024_MOTOm_ClearNoon_50kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.493721052869059
+    },
+    {
+     "episode": "ep025_MOTOm_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 3.677950988930956
+    },
+    {
+     "episode": "ep026_MOTOm_ClearNoon_60kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 1.4263643302411264
+    },
+    {
+     "episode": "ep027_MOTOm_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 2.3627173654289555
+    },
+    {
+     "episode": "ep028_MOTOb_ClearNoon_50kmh_yzf_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.3000000000000003,
+     "avoided": true,
+     "pred_min_gap_m": 12.929124510892432
+    },
+    {
+     "episode": "ep029_MOTOb_ClearNoon_50kmh_low_rider_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 10.064988212736234
+    },
+    {
+     "episode": "ep030_CUTIN_CLOSE_ClearNoon_50kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.25447388862367504
+    },
+    {
+     "episode": "ep031_CUTIN_CLOSE_ClearNoon_50kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.7430555891995443
+    },
+    {
+     "episode": "ep032_CUTIN_CLOSE_ClearNoon_70kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 29.3,
+     "avoided": false,
+     "pred_min_gap_m": -1.49779099326176
+    },
+    {
+     "episode": "ep033_CUTIN_CLOSE_ClearNoon_70kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 32.1,
+     "avoided": false,
+     "pred_min_gap_m": -0.7885509146470104
+    },
+    {
+     "episode": "ep000_PED_ClearNoon_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 3.0265978616008686
+    },
+    {
+     "episode": "ep001_PED_ClearNight_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.6189124195463362
+    },
+    {
+     "episode": "ep002_PED_ClearNoon_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.7114260748013264
+    },
+    {
+     "episode": "ep003_PED_ClearNight_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.5992357791056038
+    },
+    {
+     "episode": "ep004_PED_ClearNoon_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6368582883428067
+    },
+    {
+     "episode": "ep005_PED_ClearNight_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.690367360852251
+    },
+    {
+     "episode": "ep006_PED_ClearNoon_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.8307521453026778
+    },
+    {
+     "episode": "ep007_PED_ClearNight_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6208827533488135
+    },
+    {
+     "episode": "ep008_PED_ClearNoon_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 5.264531382744119
+    },
+    {
+     "episode": "ep009_PED_ClearNight_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.35618297072205235
+    },
+    {
+     "episode": "ep010_PED_ClearNoon_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.48038234870367724
+    },
+    {
+     "episode": "ep011_PED_ClearNight_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05806020697521597
+    },
+    {
+     "episode": "ep012_PED_ClearNoon_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.4240403195763366
+    },
+    {
+     "episode": "ep013_PED_ClearNight_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.334085463465587
+    },
+    {
+     "episode": "ep014_PED_ClearNoon_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.23816542715835942
+    },
+    {
+     "episode": "ep015_PED_ClearNight_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4618786378754567
+    }
+   ]
+  },
+  {
+   "thr": 3.5,
+   "R": null,
+   "strict": false,
+   "avoid_all": 0.56,
+   "avoid_rear_le50": 0.7272727272727273,
+   "n_crash": 50,
+   "fa": {
+    "carfollow": {
+     "minutes": 40.53,
+     "onsets": 5,
+     "per_10min": 1.2335526315789473
+    },
+    "carla_fa_v1": {
+     "minutes": 29.33,
+     "onsets": 13,
+     "per_10min": 4.431818181818182
+    },
+    "a73_v1": {
+     "minutes": 29.89,
+     "onsets": 0,
+     "per_10min": 0.0
+    },
+    "a73_v2": {
+     "minutes": 30.0,
+     "onsets": 0,
+     "per_10min": 0.0
+    }
+   },
+   "fa_ok": false,
+   "per": [
+    {
+     "episode": "ep000_CCRs_ClearNoon_30kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 9.150950581076973
+    },
+    {
+     "episode": "ep001_CCRs_ClearNoon_30kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.5,
+     "avoided": true,
+     "pred_min_gap_m": 4.001660120433434
+    },
+    {
+     "episode": "ep002_CCRs_ClearNoon_40kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 9.3,
+     "avoided": true,
+     "pred_min_gap_m": 12.810708184216711
+    },
+    {
+     "episode": "ep003_CCRs_ClearNoon_40kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.422658727654614
+    },
+    {
+     "episode": "ep004_CCRs_ClearNoon_50kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.1,
+     "avoided": true,
+     "pred_min_gap_m": 1.1019716575967922
+    },
+    {
+     "episode": "ep005_CCRs_ClearNoon_50kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": true,
+     "pred_min_gap_m": 3.4555780882140845
+    },
+    {
+     "episode": "ep006_CCRs_ClearNoon_60kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 7.300000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.8182424203903034
+    },
+    {
+     "episode": "ep007_CCRs_ClearNoon_60kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.9966151515827693
+    },
+    {
+     "episode": "ep008_CCRm_ClearNoon_50kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.2,
+     "avoided": true,
+     "pred_min_gap_m": 15.948887722701771
+    },
+    {
+     "episode": "ep009_CCRm_ClearNoon_50kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 3.1262106547280943
+    },
+    {
+     "episode": "ep010_CCRm_ClearNoon_70kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.0913592705769215
+    },
+    {
+     "episode": "ep011_CCRm_ClearNoon_70kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.005631078196020045
+    },
+    {
+     "episode": "ep012_CCRb_ClearNoon_50kmh_prius_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.5395983539288645
+    },
+    {
+     "episode": "ep013_CCRb_ClearNoon_50kmh_micra_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 12.571911894517335
+    },
+    {
+     "episode": "ep014_CCRb_ClearNoon_50kmh_prius_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.600000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.1760755487878194
+    },
+    {
+     "episode": "ep015_CCRb_ClearNoon_50kmh_micra_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.6549026591123193
+    },
+    {
+     "episode": "ep016_MOTO_ClearNoon_30kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 7.583315593925293
+    },
+    {
+     "episode": "ep017_MOTO_ClearNoon_30kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 9.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 18.305243875131467
+    },
+    {
+     "episode": "ep018_MOTO_ClearNoon_40kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 7.9,
+     "avoided": true,
+     "pred_min_gap_m": 8.119479556450182
+    },
+    {
+     "episode": "ep019_MOTO_ClearNoon_40kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.11115058609744283
+    },
+    {
+     "episode": "ep020_MOTO_ClearNoon_50kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.7,
+     "avoided": false,
+     "pred_min_gap_m": -1.0803830903800424
+    },
+    {
+     "episode": "ep021_MOTO_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.5663731218293979
+    },
+    {
+     "episode": "ep022_MOTO_ClearNoon_60kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.5746055808374739
+    },
+    {
+     "episode": "ep023_MOTO_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.392234984674483
+    },
+    {
+     "episode": "ep024_MOTOm_ClearNoon_50kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.493721052869059
+    },
+    {
+     "episode": "ep025_MOTOm_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.5,
+     "avoided": true,
+     "pred_min_gap_m": 4.4692192940634055
+    },
+    {
+     "episode": "ep026_MOTOm_ClearNoon_60kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 1.4263643302411264
+    },
+    {
+     "episode": "ep027_MOTOm_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 2.3627173654289555
+    },
+    {
+     "episode": "ep028_MOTOb_ClearNoon_50kmh_yzf_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 9.95355111289411
+    },
+    {
+     "episode": "ep029_MOTOb_ClearNoon_50kmh_low_rider_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 10.064988212736234
+    },
+    {
+     "episode": "ep030_CUTIN_CLOSE_ClearNoon_50kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.700000000000003,
+     "avoided": false,
+     "pred_min_gap_m": -0.25447388862367504
+    },
+    {
+     "episode": "ep031_CUTIN_CLOSE_ClearNoon_50kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.7430555891995443
+    },
+    {
+     "episode": "ep032_CUTIN_CLOSE_ClearNoon_70kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 29.200000000000003,
+     "avoided": false,
+     "pred_min_gap_m": -1.49779099326176
+    },
+    {
+     "episode": "ep033_CUTIN_CLOSE_ClearNoon_70kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 32.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.7885509146470104
+    },
+    {
+     "episode": "ep000_PED_ClearNoon_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 3.0265978616008686
+    },
+    {
+     "episode": "ep001_PED_ClearNight_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.6189124195463362
+    },
+    {
+     "episode": "ep002_PED_ClearNoon_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.7114260748013264
+    },
+    {
+     "episode": "ep003_PED_ClearNight_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.5992357791056038
+    },
+    {
+     "episode": "ep004_PED_ClearNoon_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6368582883428067
+    },
+    {
+     "episode": "ep005_PED_ClearNight_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.690367360852251
+    },
+    {
+     "episode": "ep006_PED_ClearNoon_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.8307521453026778
+    },
+    {
+     "episode": "ep007_PED_ClearNight_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6208827533488135
+    },
+    {
+     "episode": "ep008_PED_ClearNoon_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 5.264531382744119
+    },
+    {
+     "episode": "ep009_PED_ClearNight_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.35618297072205235
+    },
+    {
+     "episode": "ep010_PED_ClearNoon_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.48038234870367724
+    },
+    {
+     "episode": "ep011_PED_ClearNight_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05806020697521597
+    },
+    {
+     "episode": "ep012_PED_ClearNoon_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.4240403195763366
+    },
+    {
+     "episode": "ep013_PED_ClearNight_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.334085463465587
+    },
+    {
+     "episode": "ep014_PED_ClearNoon_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.23816542715835942
+    },
+    {
+     "episode": "ep015_PED_ClearNight_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4618786378754567
+    }
+   ]
+  },
+  {
+   "thr": 3.5,
+   "R": null,
+   "strict": true,
+   "avoid_all": 0.56,
+   "avoid_rear_le50": 0.7272727272727273,
+   "n_crash": 50,
+   "fa": {
+    "carfollow": {
+     "minutes": 40.53,
+     "onsets": 6,
+     "per_10min": 1.480263157894737
+    },
+    "carla_fa_v1": {
+     "minutes": 29.33,
+     "onsets": 14,
+     "per_10min": 4.772727272727273
+    },
+    "a73_v1": {
+     "minutes": 29.89,
+     "onsets": 41,
+     "per_10min": 13.717727095299168
+    },
+    "a73_v2": {
+     "minutes": 30.0,
+     "onsets": 53,
+     "per_10min": 17.669611601933653
+    }
+   },
+   "fa_ok": false,
+   "per": [
+    {
+     "episode": "ep000_CCRs_ClearNoon_30kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 9.150950581076973
+    },
+    {
+     "episode": "ep001_CCRs_ClearNoon_30kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.5,
+     "avoided": true,
+     "pred_min_gap_m": 4.001660120433434
+    },
+    {
+     "episode": "ep002_CCRs_ClearNoon_40kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 9.3,
+     "avoided": true,
+     "pred_min_gap_m": 12.810708184216711
+    },
+    {
+     "episode": "ep003_CCRs_ClearNoon_40kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.422658727654614
+    },
+    {
+     "episode": "ep004_CCRs_ClearNoon_50kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.1,
+     "avoided": true,
+     "pred_min_gap_m": 1.1019716575967922
+    },
+    {
+     "episode": "ep005_CCRs_ClearNoon_50kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": true,
+     "pred_min_gap_m": 3.4555780882140845
+    },
+    {
+     "episode": "ep006_CCRs_ClearNoon_60kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 7.300000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.8182424203903034
+    },
+    {
+     "episode": "ep007_CCRs_ClearNoon_60kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.9966151515827693
+    },
+    {
+     "episode": "ep008_CCRm_ClearNoon_50kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.2,
+     "avoided": true,
+     "pred_min_gap_m": 15.948887722701771
+    },
+    {
+     "episode": "ep009_CCRm_ClearNoon_50kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 3.1262106547280943
+    },
+    {
+     "episode": "ep010_CCRm_ClearNoon_70kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.0913592705769215
+    },
+    {
+     "episode": "ep011_CCRm_ClearNoon_70kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.005631078196020045
+    },
+    {
+     "episode": "ep012_CCRb_ClearNoon_50kmh_prius_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.5395983539288645
+    },
+    {
+     "episode": "ep013_CCRb_ClearNoon_50kmh_micra_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 12.571911894517335
+    },
+    {
+     "episode": "ep014_CCRb_ClearNoon_50kmh_prius_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.600000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.1760755487878194
+    },
+    {
+     "episode": "ep015_CCRb_ClearNoon_50kmh_micra_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.6549026591123193
+    },
+    {
+     "episode": "ep016_MOTO_ClearNoon_30kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 7.583315593925293
+    },
+    {
+     "episode": "ep017_MOTO_ClearNoon_30kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 9.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 18.305243875131467
+    },
+    {
+     "episode": "ep018_MOTO_ClearNoon_40kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 7.9,
+     "avoided": true,
+     "pred_min_gap_m": 8.119479556450182
+    },
+    {
+     "episode": "ep019_MOTO_ClearNoon_40kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.11115058609744283
+    },
+    {
+     "episode": "ep020_MOTO_ClearNoon_50kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.7,
+     "avoided": false,
+     "pred_min_gap_m": -1.0803830903800424
+    },
+    {
+     "episode": "ep021_MOTO_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.5663731218293979
+    },
+    {
+     "episode": "ep022_MOTO_ClearNoon_60kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.5746055808374739
+    },
+    {
+     "episode": "ep023_MOTO_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.392234984674483
+    },
+    {
+     "episode": "ep024_MOTOm_ClearNoon_50kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.493721052869059
+    },
+    {
+     "episode": "ep025_MOTOm_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.5,
+     "avoided": true,
+     "pred_min_gap_m": 4.4692192940634055
+    },
+    {
+     "episode": "ep026_MOTOm_ClearNoon_60kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 1.4263643302411264
+    },
+    {
+     "episode": "ep027_MOTOm_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 2.3627173654289555
+    },
+    {
+     "episode": "ep028_MOTOb_ClearNoon_50kmh_yzf_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 9.95355111289411
+    },
+    {
+     "episode": "ep029_MOTOb_ClearNoon_50kmh_low_rider_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 10.064988212736234
+    },
+    {
+     "episode": "ep030_CUTIN_CLOSE_ClearNoon_50kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.700000000000003,
+     "avoided": false,
+     "pred_min_gap_m": -0.25447388862367504
+    },
+    {
+     "episode": "ep031_CUTIN_CLOSE_ClearNoon_50kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.7430555891995443
+    },
+    {
+     "episode": "ep032_CUTIN_CLOSE_ClearNoon_70kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 29.200000000000003,
+     "avoided": false,
+     "pred_min_gap_m": -1.49779099326176
+    },
+    {
+     "episode": "ep033_CUTIN_CLOSE_ClearNoon_70kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 32.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.7885509146470104
+    },
+    {
+     "episode": "ep000_PED_ClearNoon_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 3.0265978616008686
+    },
+    {
+     "episode": "ep001_PED_ClearNight_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.6189124195463362
+    },
+    {
+     "episode": "ep002_PED_ClearNoon_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.7114260748013264
+    },
+    {
+     "episode": "ep003_PED_ClearNight_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.5992357791056038
+    },
+    {
+     "episode": "ep004_PED_ClearNoon_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6368582883428067
+    },
+    {
+     "episode": "ep005_PED_ClearNight_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.690367360852251
+    },
+    {
+     "episode": "ep006_PED_ClearNoon_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.8307521453026778
+    },
+    {
+     "episode": "ep007_PED_ClearNight_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6208827533488135
+    },
+    {
+     "episode": "ep008_PED_ClearNoon_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 5.264531382744119
+    },
+    {
+     "episode": "ep009_PED_ClearNight_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.35618297072205235
+    },
+    {
+     "episode": "ep010_PED_ClearNoon_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.48038234870367724
+    },
+    {
+     "episode": "ep011_PED_ClearNight_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05806020697521597
+    },
+    {
+     "episode": "ep012_PED_ClearNoon_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.4240403195763366
+    },
+    {
+     "episode": "ep013_PED_ClearNight_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.334085463465587
+    },
+    {
+     "episode": "ep014_PED_ClearNoon_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.23816542715835942
+    },
+    {
+     "episode": "ep015_PED_ClearNight_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4618786378754567
+    }
+   ]
+  },
+  {
+   "thr": 3.5,
+   "R": 30.0,
+   "strict": false,
+   "avoid_all": 0.48,
+   "avoid_rear_le50": 0.5454545454545454,
+   "n_crash": 50,
+   "fa": {
+    "carfollow": {
+     "minutes": 40.53,
+     "onsets": 3,
+     "per_10min": 0.7401315789473685
+    },
+    "carla_fa_v1": {
+     "minutes": 29.33,
+     "onsets": 11,
+     "per_10min": 3.75
+    },
+    "a73_v1": {
+     "minutes": 29.89,
+     "onsets": 0,
+     "per_10min": 0.0
+    },
+    "a73_v2": {
+     "minutes": 30.0,
+     "onsets": 0,
+     "per_10min": 0.0
+    }
+   },
+   "fa_ok": false,
+   "per": [
+    {
+     "episode": "ep000_CCRs_ClearNoon_30kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 9.150950581076973
+    },
+    {
+     "episode": "ep001_CCRs_ClearNoon_30kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.5,
+     "avoided": true,
+     "pred_min_gap_m": 4.001660120433434
+    },
+    {
+     "episode": "ep002_CCRs_ClearNoon_40kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.398799019860563
+    },
+    {
+     "episode": "ep003_CCRs_ClearNoon_40kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.422658727654614
+    },
+    {
+     "episode": "ep004_CCRs_ClearNoon_50kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.200000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.131776797563435
+    },
+    {
+     "episode": "ep005_CCRs_ClearNoon_50kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.3,
+     "avoided": false,
+     "pred_min_gap_m": -0.2253512130207958
+    },
+    {
+     "episode": "ep006_CCRs_ClearNoon_60kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 7.5,
+     "avoided": false,
+     "pred_min_gap_m": -1.0237367424083461
+    },
+    {
+     "episode": "ep007_CCRs_ClearNoon_60kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.9966151515827693
+    },
+    {
+     "episode": "ep008_CCRm_ClearNoon_50kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 6.5,
+     "avoided": true,
+     "pred_min_gap_m": 5.79453737166427
+    },
+    {
+     "episode": "ep009_CCRm_ClearNoon_50kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 3.1262106547280943
+    },
+    {
+     "episode": "ep010_CCRm_ClearNoon_70kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.0913592705769215
+    },
+    {
+     "episode": "ep011_CCRm_ClearNoon_70kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.005631078196020045
+    },
+    {
+     "episode": "ep012_CCRb_ClearNoon_50kmh_prius_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.5395983539288645
+    },
+    {
+     "episode": "ep013_CCRb_ClearNoon_50kmh_micra_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 12.571911894517335
+    },
+    {
+     "episode": "ep014_CCRb_ClearNoon_50kmh_prius_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.600000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.1760755487878194
+    },
+    {
+     "episode": "ep015_CCRb_ClearNoon_50kmh_micra_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.6549026591123193
+    },
+    {
+     "episode": "ep016_MOTO_ClearNoon_30kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 7.583315593925293
+    },
+    {
+     "episode": "ep017_MOTO_ClearNoon_30kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 11.5,
+     "avoided": false,
+     "pred_min_gap_m": -0.023321422031662875
+    },
+    {
+     "episode": "ep018_MOTO_ClearNoon_40kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 9.1,
+     "avoided": false,
+     "pred_min_gap_m": -0.5903990418083418
+    },
+    {
+     "episode": "ep019_MOTO_ClearNoon_40kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.11115058609744283
+    },
+    {
+     "episode": "ep020_MOTO_ClearNoon_50kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.7,
+     "avoided": false,
+     "pred_min_gap_m": -1.0803830903800424
+    },
+    {
+     "episode": "ep021_MOTO_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.5663731218293979
+    },
+    {
+     "episode": "ep022_MOTO_ClearNoon_60kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.5746055808374739
+    },
+    {
+     "episode": "ep023_MOTO_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.392234984674483
+    },
+    {
+     "episode": "ep024_MOTOm_ClearNoon_50kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.493721052869059
+    },
+    {
+     "episode": "ep025_MOTOm_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.5,
+     "avoided": true,
+     "pred_min_gap_m": 4.4692192940634055
+    },
+    {
+     "episode": "ep026_MOTOm_ClearNoon_60kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 1.4263643302411264
+    },
+    {
+     "episode": "ep027_MOTOm_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 2.3627173654289555
+    },
+    {
+     "episode": "ep028_MOTOb_ClearNoon_50kmh_yzf_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 9.95355111289411
+    },
+    {
+     "episode": "ep029_MOTOb_ClearNoon_50kmh_low_rider_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 10.064988212736234
+    },
+    {
+     "episode": "ep030_CUTIN_CLOSE_ClearNoon_50kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.700000000000003,
+     "avoided": false,
+     "pred_min_gap_m": -0.25447388862367504
+    },
+    {
+     "episode": "ep031_CUTIN_CLOSE_ClearNoon_50kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.7430555891995443
+    },
+    {
+     "episode": "ep032_CUTIN_CLOSE_ClearNoon_70kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 29.200000000000003,
+     "avoided": false,
+     "pred_min_gap_m": -1.49779099326176
+    },
+    {
+     "episode": "ep033_CUTIN_CLOSE_ClearNoon_70kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 32.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.7885509146470104
+    },
+    {
+     "episode": "ep000_PED_ClearNoon_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 3.0265978616008686
+    },
+    {
+     "episode": "ep001_PED_ClearNight_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.6189124195463362
+    },
+    {
+     "episode": "ep002_PED_ClearNoon_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.7114260748013264
+    },
+    {
+     "episode": "ep003_PED_ClearNight_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.5992357791056038
+    },
+    {
+     "episode": "ep004_PED_ClearNoon_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6368582883428067
+    },
+    {
+     "episode": "ep005_PED_ClearNight_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.690367360852251
+    },
+    {
+     "episode": "ep006_PED_ClearNoon_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.8307521453026778
+    },
+    {
+     "episode": "ep007_PED_ClearNight_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6208827533488135
+    },
+    {
+     "episode": "ep008_PED_ClearNoon_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 5.264531382744119
+    },
+    {
+     "episode": "ep009_PED_ClearNight_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.35618297072205235
+    },
+    {
+     "episode": "ep010_PED_ClearNoon_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.48038234870367724
+    },
+    {
+     "episode": "ep011_PED_ClearNight_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05806020697521597
+    },
+    {
+     "episode": "ep012_PED_ClearNoon_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.4240403195763366
+    },
+    {
+     "episode": "ep013_PED_ClearNight_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.334085463465587
+    },
+    {
+     "episode": "ep014_PED_ClearNoon_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.23816542715835942
+    },
+    {
+     "episode": "ep015_PED_ClearNight_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4618786378754567
+    }
+   ]
+  },
+  {
+   "thr": 3.5,
+   "R": 30.0,
+   "strict": true,
+   "avoid_all": 0.5,
+   "avoid_rear_le50": 0.5909090909090909,
+   "n_crash": 50,
+   "fa": {
+    "carfollow": {
+     "minutes": 40.53,
+     "onsets": 4,
+     "per_10min": 0.986842105263158
+    },
+    "carla_fa_v1": {
+     "minutes": 29.33,
+     "onsets": 12,
+     "per_10min": 4.090909090909091
+    },
+    "a73_v1": {
+     "minutes": 29.89,
+     "onsets": 6,
+     "per_10min": 2.007472257848659
+    },
+    "a73_v2": {
+     "minutes": 30.0,
+     "onsets": 10,
+     "per_10min": 3.3338889814969157
+    }
+   },
+   "fa_ok": false,
+   "per": [
+    {
+     "episode": "ep000_CCRs_ClearNoon_30kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.200000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 9.150950581076973
+    },
+    {
+     "episode": "ep001_CCRs_ClearNoon_30kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 13.5,
+     "avoided": true,
+     "pred_min_gap_m": 4.001660120433434
+    },
+    {
+     "episode": "ep002_CCRs_ClearNoon_40kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.398799019860563
+    },
+    {
+     "episode": "ep003_CCRs_ClearNoon_40kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 10.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.422658727654614
+    },
+    {
+     "episode": "ep004_CCRs_ClearNoon_50kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.200000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.131776797563435
+    },
+    {
+     "episode": "ep005_CCRs_ClearNoon_50kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 8.3,
+     "avoided": false,
+     "pred_min_gap_m": -0.2253512130207958
+    },
+    {
+     "episode": "ep006_CCRs_ClearNoon_60kmh_prius",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 7.5,
+     "avoided": false,
+     "pred_min_gap_m": -1.0237367424083461
+    },
+    {
+     "episode": "ep007_CCRs_ClearNoon_60kmh_micra",
+     "scenario": "CCRs",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 8.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.9966151515827693
+    },
+    {
+     "episode": "ep008_CCRm_ClearNoon_50kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 6.5,
+     "avoided": true,
+     "pred_min_gap_m": 5.79453737166427
+    },
+    {
+     "episode": "ep009_CCRm_ClearNoon_50kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 3.1262106547280943
+    },
+    {
+     "episode": "ep010_CCRm_ClearNoon_70kmh_prius",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.0913592705769215
+    },
+    {
+     "episode": "ep011_CCRm_ClearNoon_70kmh_micra",
+     "scenario": "CCRm",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 4.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.005631078196020045
+    },
+    {
+     "episode": "ep012_CCRb_ClearNoon_50kmh_prius_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.5395983539288645
+    },
+    {
+     "episode": "ep013_CCRb_ClearNoon_50kmh_micra_g12_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 12.571911894517335
+    },
+    {
+     "episode": "ep014_CCRb_ClearNoon_50kmh_prius_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.600000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.1760755487878194
+    },
+    {
+     "episode": "ep015_CCRb_ClearNoon_50kmh_micra_g40_b0.8",
+     "scenario": "CCRb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 11.4,
+     "avoided": false,
+     "pred_min_gap_m": -0.6549026591123193
+    },
+    {
+     "episode": "ep016_MOTO_ClearNoon_30kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 7.583315593925293
+    },
+    {
+     "episode": "ep017_MOTO_ClearNoon_30kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 11.5,
+     "avoided": false,
+     "pred_min_gap_m": -0.023321422031662875
+    },
+    {
+     "episode": "ep018_MOTO_ClearNoon_40kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.6,
+     "avoided": true,
+     "pred_min_gap_m": 0.6609103159283072
+    },
+    {
+     "episode": "ep019_MOTO_ClearNoon_40kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 8.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.11115058609744283
+    },
+    {
+     "episode": "ep020_MOTO_ClearNoon_50kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.7,
+     "avoided": false,
+     "pred_min_gap_m": -1.0803830903800424
+    },
+    {
+     "episode": "ep021_MOTO_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 7.6000000000000005,
+     "avoided": false,
+     "pred_min_gap_m": -0.5663731218293979
+    },
+    {
+     "episode": "ep022_MOTO_ClearNoon_60kmh_yzf",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.5746055808374739
+    },
+    {
+     "episode": "ep023_MOTO_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTO",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 6.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -1.392234984674483
+    },
+    {
+     "episode": "ep024_MOTOm_ClearNoon_50kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.6000000000000005,
+     "avoided": true,
+     "pred_min_gap_m": 5.493721052869059
+    },
+    {
+     "episode": "ep025_MOTOm_ClearNoon_50kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.5,
+     "avoided": true,
+     "pred_min_gap_m": 4.4692192940634055
+    },
+    {
+     "episode": "ep026_MOTOm_ClearNoon_60kmh_yzf",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 1.4263643302411264
+    },
+    {
+     "episode": "ep027_MOTOm_ClearNoon_60kmh_low_rider",
+     "scenario": "MOTOm",
+     "ego_kmh": 60.0,
+     "warned": true,
+     "t_warn_s": 4.7,
+     "avoided": true,
+     "pred_min_gap_m": 2.3627173654289555
+    },
+    {
+     "episode": "ep028_MOTOb_ClearNoon_50kmh_yzf_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 9.95355111289411
+    },
+    {
+     "episode": "ep029_MOTOb_ClearNoon_50kmh_low_rider_g15_b0.8",
+     "scenario": "MOTOb",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 2.0,
+     "avoided": true,
+     "pred_min_gap_m": 10.064988212736234
+    },
+    {
+     "episode": "ep030_CUTIN_CLOSE_ClearNoon_50kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.700000000000003,
+     "avoided": false,
+     "pred_min_gap_m": -0.25447388862367504
+    },
+    {
+     "episode": "ep031_CUTIN_CLOSE_ClearNoon_50kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 22.8,
+     "avoided": false,
+     "pred_min_gap_m": -0.7430555891995443
+    },
+    {
+     "episode": "ep032_CUTIN_CLOSE_ClearNoon_70kmh_prius_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 29.200000000000003,
+     "avoided": false,
+     "pred_min_gap_m": -1.49779099326176
+    },
+    {
+     "episode": "ep033_CUTIN_CLOSE_ClearNoon_70kmh_micra_c12",
+     "scenario": "CUTIN_CLOSE",
+     "ego_kmh": 70.0,
+     "warned": true,
+     "t_warn_s": 32.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.7885509146470104
+    },
+    {
+     "episode": "ep000_PED_ClearNoon_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 3.0265978616008686
+    },
+    {
+     "episode": "ep001_PED_ClearNight_20kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.6189124195463362
+    },
+    {
+     "episode": "ep002_PED_ClearNoon_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.7114260748013264
+    },
+    {
+     "episode": "ep003_PED_ClearNight_20kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 20.0,
+     "warned": true,
+     "t_warn_s": 10.9,
+     "avoided": true,
+     "pred_min_gap_m": 1.5992357791056038
+    },
+    {
+     "episode": "ep004_PED_ClearNoon_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6368582883428067
+    },
+    {
+     "episode": "ep005_PED_ClearNight_30kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 2.690367360852251
+    },
+    {
+     "episode": "ep006_PED_ClearNoon_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.8307521453026778
+    },
+    {
+     "episode": "ep007_PED_ClearNight_30kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 30.0,
+     "warned": true,
+     "t_warn_s": 7.4,
+     "avoided": true,
+     "pred_min_gap_m": 1.6208827533488135
+    },
+    {
+     "episode": "ep008_PED_ClearNoon_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": true,
+     "pred_min_gap_m": 5.264531382744119
+    },
+    {
+     "episode": "ep009_PED_ClearNight_40kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.35618297072205235
+    },
+    {
+     "episode": "ep010_PED_ClearNoon_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.48038234870367724
+    },
+    {
+     "episode": "ep011_PED_ClearNight_40kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 40.0,
+     "warned": true,
+     "t_warn_s": 5.800000000000001,
+     "avoided": false,
+     "pred_min_gap_m": -0.05806020697521597
+    },
+    {
+     "episode": "ep012_PED_ClearNoon_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": false,
+     "pred_min_gap_m": -0.4240403195763366
+    },
+    {
+     "episode": "ep013_PED_ClearNight_50kmh_0001",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 5.0,
+     "avoided": true,
+     "pred_min_gap_m": 5.334085463465587
+    },
+    {
+     "episode": "ep014_PED_ClearNoon_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.23816542715835942
+    },
+    {
+     "episode": "ep015_PED_ClearNight_50kmh_0002",
+     "scenario": "PED",
+     "ego_kmh": 50.0,
+     "warned": true,
+     "t_warn_s": 4.9,
+     "avoided": false,
+     "pred_min_gap_m": -0.4618786378754567
+    }
+   ]
+  }
+ ],
+ "selected": null,
+ "selected_by": "fallback"
+}

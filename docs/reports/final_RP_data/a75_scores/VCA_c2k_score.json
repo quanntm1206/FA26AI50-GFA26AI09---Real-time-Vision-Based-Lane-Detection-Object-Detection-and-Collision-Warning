@@ -1,0 +1,34 @@
+{
+ "runs": "F:\\a75_runs\\VCA\\c2k\\replay",
+ "exposure_h": 3.12,
+ "level1": {
+  "onsets": 49,
+  "radar_true": 33,
+  "radar_false": 16,
+  "false_per_h": 5.13,
+  "false_ci95": [
+   2.93,
+   8.33
+  ],
+  "ppv": 0.673,
+  "hard_brake_warned": "2/4"
+ },
+ "level2": {
+  "onsets": 7,
+  "radar_true": 3,
+  "radar_false": 4,
+  "false_per_h": 1.28,
+  "false_ci95": [
+   0.35,
+   3.28
+  ],
+  "ppv": 0.429,
+  "hard_brake_warned": "1/4"
+ },
+ "lead_range_vs_radar": {
+  "pairs": 4234,
+  "median_abs_dx_m": 1.71,
+  "median_rel_err": 0.119,
+  "median_signed_dx_m": 1.48
+ }
+}

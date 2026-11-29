@@ -1,0 +1,114 @@
+{
+ "schema": "quan-carla-safe-gap-protocol-v4-capture",
+ "status": "locked",
+ "purpose": "Capture-only protocol for P1 test set capture_v4 (same as v3 except seeds and spawn points); evaluation rules in carla_range_coverage_protocol_p1_v1.json",
+ "supersedes_result_of": "configs/risk/carla_safe_gap_protocol_v2.json (v2 decision NO-GO stands; v2 capture is used ONLY as dev data for tuning in v3)",
+ "carla": {
+  "version": "0.9.16",
+  "map": "Town04",
+  "fixed_delta_seconds": 0.05,
+  "record_every_ticks": 2,
+  "seed": 2033
+ },
+ "route_rule": "same as v2 but skip the first 8 passing spawn points (v2 used 1-4, v3 5-8)",
+ "route_skip_first": 8,
+ "camera": {
+  "width": 1280,
+  "height": 720,
+  "fov_deg": 90.0,
+  "mount_xyz_m": [
+   0.8,
+   0.0,
+   1.5
+  ],
+  "pitch_deg": -3.0
+ },
+ "speeds_kmh": [
+  30,
+  50,
+  70,
+  90
+ ],
+ "gap_multipliers": [
+  0.5,
+  0.8,
+  1.2,
+  1.6
+ ],
+ "lead_profile": {
+  "cruise_s": 20.0,
+  "brake_to_kmh_delta": -20.0,
+  "brake_decel_mps2": 3.0,
+  "hold_s": 10.0,
+  "episode_s": 40.0
+ },
+ "weathers": [
+  {
+   "name": "ClearNoon",
+   "adverse": false
+  },
+  {
+   "name": "WetCloudyNoon",
+   "adverse": true
+  }
+ ],
+ "sim_gps": {
+  "rate_hz": 1.0,
+  "hold": "zero_order_hold_between_fixes",
+  "latencies_s": [
+   0.0,
+   0.5,
+   1.0
+  ],
+  "primary_latency_s": 0.5,
+  "noise_sigma_mps": 0.09,
+  "noise_sigma_source": "median A73 speed_acc_mps (same as v2)",
+  "stress_sigma_mps": 0.84,
+  "noise_seed": 2033
+ },
+ "sim_imu": {
+  "rate_hz": 10.0,
+  "signal": "longitudinal acceleration = d(GT speed)/dt from frames.jsonl (central difference)",
+  "noise_sigma_mps2": 0.18,
+  "noise_source": "p95 per-axis accel std of A73 imu.csv in still/slow windows (median 0.087)",
+  "bias_mps2": "constant per episode ~ N(0, 0.10)",
+  "seed": "2033 + episode index"
+ },
+ "fusion": {
+  "model": "1-D Kalman filter, state [speed, accel bias]; predict with IMU accel; GPS fix applied as a delayed measurement (innovation against the buffered estimate at fix_time - latency, correction applied to the current state)",
+  "known_latency": "the filter is given the protocol latency of the run (0, 0.5 or 1.0 s)",
+  "tuning": "grid over process noise q_acc in {0.05,0.1,0.2,0.4} m/s2 and bias random walk q_bias in {0.001,0.005,0.02} m/s2/sqrt(s), GPS R = sim_gps sigma^2 (+ 0.05^2); choose min speed-error p95 at the primary latency on the v2 capture (dev); write fusion_params_v3.json and lock BEFORE the v3 capture is evaluated",
+  "locked_params": {
+   "q_acc": 0.05,
+   "q_bias": 0.005
+  },
+  "params_file": {
+   "path": "E:/FA26AI71_Quan/artifacts/risk/safe_gap_20261013/fusion_params_v3.json",
+   "sha256": "62458a28cd383c35d6b70cfd3278937a3d1982057865f6241633b9416cef6762",
+   "dev_result": "speed p95 1.59 km/h at 0.5 s latency on the v2 capture (dev; v2 ZOH was 17.15)"
+  }
+ },
+ "gt": {
+  "speed": "norm of ego get_velocity() (m/s)",
+  "gap": "lead rear bumper minus ego front bumper along ego forward axis from actor bounding boxes (m)"
+ },
+ "pipeline": {
+  "runner": "wt_khang_proto run_parallel.py --images <frames/episode> --camera <camera.json> --source-fps 10 --profile v22_pkg10 (depth maps off)",
+  "lead_mode": "same_lane",
+  "range_offset_m": 1.625
+ },
+ "gates": {
+  "speed_p95_kmh": 2.0,
+  "f1_too_close_gt_range": 0.9,
+  "pred_range_reported_not_gated": true,
+  "speed_metric": "|fused speed - GT| over all frames with a fused estimate, primary latency 0.5 s"
+ },
+ "reported_not_gated": [
+  "zero-order-hold GPS (as v2) on the v3 capture",
+  "latencies 0 and 1.0 s",
+  "stress GPS sigma 0.84 m/s",
+  "speed error by phase (steady / transient / first 10 s)"
+ ],
+ "one_shot": "evaluate the v3 capture once after fusion_params_v3.json and this file are locked (sha256 recorded); no tuning on v3 output",
+ "locked_utc": "2026-10-13T17:17:06.488133+00:00"
+}

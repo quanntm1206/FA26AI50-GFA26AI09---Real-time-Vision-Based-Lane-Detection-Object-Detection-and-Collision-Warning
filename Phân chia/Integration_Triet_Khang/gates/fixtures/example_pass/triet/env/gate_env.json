@@ -1,0 +1,31 @@
+{
+ "schema": "handoff-gate-env-v1",
+ "status": "PASS",
+ "checks": {
+  "python_3_11": {
+   "status": "PASS",
+   "detail": "SYNTHETIC_FIXTURE_NOT_A_RESULT"
+  },
+  "torch_cu128_cuda": {
+   "status": "PASS",
+   "detail": "SYNTHETIC_FIXTURE_NOT_A_RESULT"
+  },
+  "ultralytics_8_4_171": {
+   "status": "PASS",
+   "detail": "SYNTHETIC_FIXTURE_NOT_A_RESULT"
+  },
+  "onnxruntime_cuda_ep_real": {
+   "status": "PASS",
+   "detail": "SYNTHETIC_FIXTURE_NOT_A_RESULT"
+  },
+  "gpu_memory_8gb": {
+   "status": "PASS",
+   "detail": "SYNTHETIC_FIXTURE_NOT_A_RESULT"
+  }
+ },
+ "info": {
+  "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "final_runtime_machine": true,
+  "note": "SYNTHETIC_FIXTURE_NOT_A_RESULT"
+ }
+}

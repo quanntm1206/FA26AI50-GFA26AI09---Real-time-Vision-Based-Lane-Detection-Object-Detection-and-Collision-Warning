@@ -1,0 +1,210 @@
+t_ns,kind,detail
+254836405348825,state,UNKNOWN
+254837007128356,state,SAFE
+254841477254448,state,UNKNOWN
+254841726751062,state,SAFE
+254842644432729,warning,level=2;track=2;ttc=1.177;range=5.66
+254842644432729,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.1768854612968824 range_m=5.655564693733859 chime=false imminent_sound=false sound=true
+254842754735385,lane_state,CENTERED
+254842754735385,warning_end,level=0;track=2;ttc=;range=5.36
+254842754735385,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=5.357333169082525 chime=false imminent_sound=false sound=true
+254843274272520,warning,level=2;track=2;ttc=0.984;range=4.19
+254843274272520,alert_imminent_on,tier=IMMINENT level=2 ttc_s=0.984101057265859 range_m=4.192549251707313 chime=false imminent_sound=false sound=true
+254843376653926,warning_end,level=0;track=2;ttc=;range=4.11
+254843376653926,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=4.106733706884363 chime=false imminent_sound=false sound=true
+254843618337832,warning,level=1;track=66;ttc=2.077;range=3.72
+254843618337832,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.0772310259234104 range_m=3.716499091671591 chime=true imminent_sound=false sound=true
+254844033263666,warning_end,level=0;track=66;ttc=;range=4.33
+254846124919602,warning,level=1;track=67;ttc=2.352;range=7.06
+254846124919602,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.3520521693714027 range_m=7.063848857913035 chime=false imminent_sound=false sound=true
+254846634090904,state,UNKNOWN
+254846634090904,lane_state,
+254846634090904,warning_end,level=0;track=67;ttc=;range=
+254847321221321,state,SAFE
+254847911465591,warning,level=1;track=1;ttc=1.682;range=4.36
+254847911465591,alert_advisory_on,tier=ADVISORY level=1 ttc_s=1.6822910569827463 range_m=4.361764614499278 chime=true imminent_sound=false sound=true
+254848252861581,warning_end,level=0;track=1;ttc=;range=36.69
+254849066378403,state,TOO_CLOSE
+254849066378403,warning,level=2;track=1;ttc=1.023;range=2.01
+254849066378403,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.023196911961698 range_m=2.0059993642033147 chime=false imminent_sound=false sound=true
+254849416453143,warning_end,level=0;track=1;ttc=;range=1.69
+254849416453143,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=1.6897956977582553 chime=false imminent_sound=false sound=true
+254849561316528,warning,level=1;track=1;ttc=2.214;range=1.48
+254849561316528,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.213652393938747 range_m=1.4848665622765207 chime=false imminent_sound=false sound=true
+254849785126111,warning_end,level=0;track=1;ttc=;range=2.91
+254849975658195,state,UNKNOWN
+254850687387101,state,TOO_CLOSE
+254850955455850,warning,level=2;track=38;ttc=0.963;range=1.51
+254850955455850,alert_imminent_on,tier=IMMINENT level=2 ttc_s=0.9626296924426392 range_m=1.5107029658453515 chime=false imminent_sound=false sound=true
+254851056611684,warning_end,level=0;track=38;ttc=;range=1.62
+254851056611684,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=1.6241140123443643 chime=false imminent_sound=false sound=true
+254851586598194,state,SAFE
+254852540388089,state,UNKNOWN
+254853288216787,state,SAFE
+254855257408505,lane_state,CENTERED
+254856954444286,state,UNKNOWN
+254856954444286,lane_state,
+254857120069442,state,SAFE
+254859022418139,warning,level=1;track=82;ttc=2.347;range=9.82
+254859022418139,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.347446329125009 range_m=9.821158453420187 chime=true imminent_sound=false sound=true
+254859255835431,warning_end,level=0;track=82;ttc=;range=8.95
+254860016647774,warning,level=1;track=86;ttc=2.119;range=10.90
+254860016647774,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.119426265834586 range_m=10.89926190850097 chime=false imminent_sound=false sound=true
+254860511482930,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.4309848751000955 range_m=8.219814101451812 chime=false imminent_sound=false sound=true
+254860801337982,warning_end,level=0;track=86;ttc=;range=23.62
+254860801337982,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=23.621724946778492 chime=false imminent_sound=false sound=true
+254861140146836,state,UNKNOWN
+254862119555690,state,SAFE
+254863917585221,state,TOO_CLOSE
+254863917585221,warning,level=2;track=100;ttc=1.090;range=0.95
+254863917585221,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.08986180409479 range_m=0.9483734388320322 chime=false imminent_sound=false sound=true
+254864223924908,warning_end,level=0;track=100;ttc=;range=1.93
+254864223924908,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=1.9339479967923268 chime=false imminent_sound=false sound=true
+254864439787981,state,SAFE
+254865556319543,state,UNKNOWN
+254865556319543,lane_state,CROSSING_RIGHT
+254866222239855,state,SAFE
+254866852826053,lane_state,
+254867985455636,state,UNKNOWN
+254868221611573,state,SAFE
+254871156473916,state,UNKNOWN
+254871384960634,state,SAFE
+254872066840686,state,UNKNOWN
+254872621003915,lane_state,CROSSING_RIGHT
+254873186962300,state,SAFE
+254873954014019,lane_state,
+254876060392612,state,UNKNOWN
+254876554331414,state,SAFE
+254880757009537,state,UNKNOWN
+254881453028651,state,SAFE
+254881974413964,lane_state,CENTERED
+254882386234953,state,UNKNOWN
+254883119360057,state,SAFE
+254883422766567,state,TOO_CLOSE
+254883528159171,warning,level=1;track=140;ttc=1.525;range=8.03
+254883528159171,alert_advisory_on,tier=ADVISORY level=1 ttc_s=1.5250587215505247 range_m=8.030113146758639 chime=true imminent_sound=false sound=true
+254883661936880,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.0363683404942126 range_m=6.9256534873537525 chime=false imminent_sound=false sound=true
+254884275095629,warning_end,level=0;track=140;ttc=;range=4.82
+254884275095629,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=4.82007542322514 chime=false imminent_sound=false sound=true
+254884626185838,warning,level=1;track=148;ttc=2.208;range=4.86
+254884626185838,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.207927541288623 range_m=4.864149167713014 chime=false imminent_sound=false sound=true
+254884726928442,alert_imminent_on,tier=IMMINENT level=2 ttc_s=0.9650335835597262 range_m=4.733706695237692 chime=false imminent_sound=false sound=true
+254884825424952,state,UNKNOWN
+254884825424952,warning_end,level=0;track=148;ttc=;range=
+254884825424952,alert_imminent_off,tier=NONE level=0 ttc_s= range_m= chime=false imminent_sound=false sound=true
+254885081178910,state,TOO_CLOSE
+254885367319014,state,SAFE
+254885492367452,warning,level=1;track=151;ttc=2.665;range=16.25
+254885492367452,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.664787080061697 range_m=16.2516454042233 chime=false imminent_sound=false sound=true
+254885624060108,state,TOO_CLOSE
+254885624060108,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.3108606742556508 range_m=4.127339019622333 chime=false imminent_sound=false sound=true
+254885956724848,state,SAFE
+254885956724848,warning_end,level=0;track=151;ttc=;range=11.99
+254885956724848,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=11.99426285970118 chime=false imminent_sound=false sound=true
+254886160387087,state,UNKNOWN
+254886412415941,state,SAFE
+254886503003493,state,UNKNOWN
+254886666845837,state,TOO_CLOSE
+254886666845837,warning,level=2;track=132;ttc=0.715;range=1.60
+254886666845837,alert_imminent_on,tier=IMMINENT level=2 ttc_s=0.7150216327715487 range_m=1.6018787431292867 chime=false imminent_sound=false sound=true
+254886726920212,state,UNKNOWN
+254886726920212,warning_end,level=0;track=132;ttc=;range=
+254886726920212,alert_imminent_off,tier=NONE level=0 ttc_s= range_m= chime=false imminent_sound=false sound=true
+254886952170681,state,TOO_CLOSE
+254887688953389,state,SAFE
+254887555503649,lane_state,
+254887688953389,warning,level=1;track=151;ttc=3.423;range=11.02
+254887688953389,alert_advisory_on,tier=ADVISORY level=1 ttc_s=3.4232479936605174 range_m=11.018796668057634 chime=true imminent_sound=false sound=true
+254888121970211,warning_end,level=0;track=151;ttc=4.730;range=8.94
+254888223969326,warning,level=1;track=151;ttc=2.092;range=8.12
+254888223969326,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.0921189867706436 range_m=8.123896250504222 chime=false imminent_sound=false sound=true
+254888320911045,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.2394115548063789 range_m=7.277885940920942 chime=false imminent_sound=false sound=true
+254888423581878,state,UNKNOWN
+254888423581878,warning_end,level=0;track=151;ttc=;range=
+254888423581878,alert_imminent_off,tier=NONE level=0 ttc_s= range_m= chime=false imminent_sound=false sound=true
+254889084615003,lane_state,CROSSING_RIGHT
+254889390157086,state,SAFE
+254889788657034,state,UNKNOWN
+254890453274377,lane_state,
+254898020910520,state,SAFE
+254897951986405,lane_state,CENTERED
+254900038558019,warning,level=1;track=204;ttc=2.666;range=24.28
+254900038558019,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.6664053275222646 range_m=24.282783040175758 chime=true imminent_sound=false sound=true
+254900962972446,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.4041176423723118 range_m=13.97307909434065 chime=false imminent_sound=false sound=true
+254901186947915,lane_state,CROSSING_RIGHT
+254901683770935,state,TOO_CLOSE
+254902114946977,warning_end,level=0;track=204;ttc=;range=2.82
+254902114946977,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=2.821642082927818 chime=false imminent_sound=false sound=true
+254902258405258,state,SAFE
+254902363452081,warning,level=1;track=213;ttc=2.341;range=23.77
+254902363452081,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.341293719498742 range_m=23.77275324001574 chime=false imminent_sound=false sound=true
+254902752896143,warning_end,level=0;track=213;ttc=;range=16.06
+254903209611820,state,TOO_CLOSE
+254903612425466,state,SAFE
+254904088377393,lane_state,NEAR_RIGHT
+254904685852861,warning,level=1;track=219;ttc=2.176;range=37.82
+254904685852861,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.1756537675438654 range_m=37.81627713954622 chime=true imminent_sound=false sound=true
+254905556576038,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.4848988716128853 range_m=23.179238543785154 chime=false imminent_sound=false sound=true
+254905660978538,warning_end,level=0;track=219;ttc=;range=30.75
+254905660978538,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=30.74541825909111 chime=false imminent_sound=false sound=true
+254905854625725,warning,level=2;track=219;ttc=1.164;range=18.77
+254905854625725,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.1639749121317762 range_m=18.771393221659196 chime=false imminent_sound=false sound=true
+254905854625725,lane_state,CENTERED
+254906113919736,warning_end,level=0;track=219;ttc=;range=14.04
+254906113919736,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=14.035608076026108 chime=false imminent_sound=false sound=true
+254906439822861,state,TOO_CLOSE
+254906675980100,state,SAFE
+254909532979161,warning,level=1;track=209;ttc=2.553;range=26.64
+254909532979161,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.553222765126297 range_m=26.644710011797137 chime=true imminent_sound=false sound=true
+254909532979161,lane_state,NEAR_RIGHT
+254910645041349,state,TOO_CLOSE
+254910645041349,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.4366258999017152 range_m=13.168108801949506 chime=false imminent_sound=false sound=true
+254910986838015,lane_state,CROSSING_RIGHT
+254911202449369,alert_imminent_sound,tier=IMMINENT level=2 ttc_s=0.5754521379960994 range_m=6.285731121989412 chime=false imminent_sound=true sound=true
+254911828412754,warning_end,level=0;track=209;ttc=;range=1.92
+254911828412754,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=1.9172152883612936 chime=false imminent_sound=false sound=true
+254911954004942,state,SAFE
+254913409512806,warning,level=1;track=249;ttc=2.651;range=25.83
+254913409512806,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.6508358133713474 range_m=25.825564992755027 chime=true imminent_sound=false sound=true
+254913623590202,lane_state,NEAR_RIGHT
+254914626103795,state,TOO_CLOSE
+254914840859368,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.2277740535523924 range_m=11.559160830394847 chime=false imminent_sound=false sound=true
+254914933409837,lane_state,CENTERED
+254915399765409,alert_imminent_sound,tier=IMMINENT level=2 ttc_s=0.7655314722893088 range_m=6.7822943284117905 chime=false imminent_sound=true sound=true
+254915818184940,state,SAFE
+254915818184940,alert_imminent_off,tier=ADVISORY level=1 ttc_s=1.705362300260629 range_m=19.586248951479238 chime=false imminent_sound=false sound=true
+254915963809367,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.2132740434829656 range_m=25.38885217401941 chime=false imminent_sound=false sound=true
+254916402085982,state,TOO_CLOSE
+254917173840304,warning_end,level=0;track=249;ttc=;range=3.38
+254917173840304,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=3.3849997350572227 chime=false imminent_sound=false sound=true
+254917457533013,state,SAFE
+254920247560147,warning,level=1;track=273;ttc=1.520;range=20.13
+254920247560147,alert_advisory_on,tier=ADVISORY level=1 ttc_s=1.520094527161493 range_m=20.129486104692596 chime=true imminent_sound=false sound=true
+254920557023376,alert_imminent_on,tier=IMMINENT level=2 ttc_s=1.0217154615666928 range_m=17.06629863282871 chime=false imminent_sound=false sound=true
+254921189000928,state,TOO_CLOSE
+254921189000928,alert_imminent_sound,tier=IMMINENT level=2 ttc_s=1.02292102269471 range_m=11.980928806492177 chime=false imminent_sound=true sound=true
+254921340370511,warning_end,level=0;track=273;ttc=;range=11.28
+254921340370511,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=11.279178684560023 chime=false imminent_sound=false sound=true
+254921957380459,warning,level=2;track=273;ttc=0.499;range=5.83
+254921957380459,alert_imminent_on,tier=IMMINENT level=2 ttc_s=0.4987677342998743 range_m=5.827256409224257 chime=false imminent_sound=false sound=true
+254922089254000,warning_end,level=0;track=273;ttc=;range=5.33
+254922089254000,alert_imminent_off,tier=NONE level=0 ttc_s= range_m=5.334942357605309 chime=false imminent_sound=false sound=true
+254922343251240,state,SAFE
+254932524968059,state,UNKNOWN
+254932453609101,lane_state,
+254934121899933,state,SAFE
+254934455595246,state,UNKNOWN
+254935153416548,state,SAFE
+254935488158891,state,UNKNOWN
+254935624941912,state,SAFE
+254935725230141,state,UNKNOWN
+254937385209984,state,SAFE
+254938156707276,lane_state,CENTERED
+254952473434145,state,TOO_CLOSE
+254952594233728,warning,level=1;track=620;ttc=2.399;range=17.59
+254952594233728,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.398663966706706 range_m=17.59472540089472 chime=true imminent_sound=false sound=true
+254952819884510,state,SAFE
+254952819884510,warning_end,level=0;track=620;ttc=;range=56.44
+254954196717686,warning,level=1;track=691;ttc=2.280;range=36.92
+254954196717686,alert_advisory_on,tier=ADVISORY level=1 ttc_s=2.2802812401614587 range_m=36.92045265856013 chime=false imminent_sound=false sound=true
+254954332907426,warning_end,level=0;track=691;ttc=5.792;range=30.84

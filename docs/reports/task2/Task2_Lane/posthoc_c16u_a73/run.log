@@ -1,0 +1,64 @@
+max |p_onnx - p_pt(C16)| = 3.129243850708008e-07 mismatches vs stored {'C16': 0, 'C16_pt': 0, 'C16b': 0, 'C16b_pt': 0}
+{
+ "C16": {
+  "n": 649,
+  "covered": 649,
+  "coverage": 1.0,
+  "type_accuracy": 0.9892141756548536,
+  "acc_unknown_wrong": 0.9892141756548536,
+  "ci": [
+   0.9802108206610531,
+   0.9954200218767455
+  ]
+ },
+ "C16b": {
+  "n": 649,
+  "covered": 646,
+  "coverage": 0.9953775038520801,
+  "type_accuracy": 0.9907120743034056,
+  "acc_unknown_wrong": 0.9861325115562404,
+  "ci": [
+   0.9828926905132193,
+   0.9969183359013868
+  ]
+ },
+ "C16U": {
+  "n": 649,
+  "covered": 649,
+  "coverage": 1.0,
+  "type_accuracy": 0.9892141756548536,
+  "acc_unknown_wrong": 0.9892141756548536,
+  "ci": [
+   0.9800613496932515,
+   0.9968847352024922
+  ]
+ },
+ "C16Ub": {
+  "n": 649,
+  "covered": 649,
+  "coverage": 1.0,
+  "type_accuracy": 0.9892141756548536,
+  "acc_unknown_wrong": 0.9892141756548536,
+  "ci": [
+   0.9800613496932515,
+   0.9968847352024922
+  ]
+ }
+}
+{
+ "C16U_vs_C16": {
+  "only_C16U_correct": 1,
+  "only_C16_correct": 1,
+  "p_exact": 1.0
+ },
+ "C16Ub_vs_C16b": {
+  "only_C16Ub_correct": 3,
+  "only_C16b_correct": 1,
+  "p_exact": 0.625
+ },
+ "C16U_vs_C16b": {
+  "only_C16U_correct": 3,
+  "only_C16b_correct": 1,
+  "p_exact": 0.625
+ }
+}

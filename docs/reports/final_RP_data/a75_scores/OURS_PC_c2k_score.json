@@ -1,0 +1,34 @@
+{
+ "runs": "E:\\week_runs\\c2k\\m",
+ "exposure_h": 3.12,
+ "level1": {
+  "onsets": 31,
+  "radar_true": 17,
+  "radar_false": 14,
+  "false_per_h": 4.49,
+  "false_ci95": [
+   2.45,
+   7.53
+  ],
+  "ppv": 0.548,
+  "hard_brake_warned": "2/4"
+ },
+ "level2": {
+  "onsets": 9,
+  "radar_true": 3,
+  "radar_false": 6,
+  "false_per_h": 1.92,
+  "false_ci95": [
+   0.71,
+   4.19
+  ],
+  "ppv": 0.333,
+  "hard_brake_warned": "1/4"
+ },
+ "lead_range_vs_radar": {
+  "pairs": 4524,
+  "median_abs_dx_m": 1.25,
+  "median_rel_err": 0.085,
+  "median_signed_dx_m": 0.87
+ }
+}

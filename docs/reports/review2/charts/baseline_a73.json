@@ -1,0 +1,177 @@
+{
+ "note": "Review 2 (object), section 3.3: the two BDD baselines on A73 (GT3 = merged ground truth of eval_all_{A,B}), seed 17\ncheckpoints, A73 protocol (@960 FP16, conf >= 0.25, IoU 0.5), scored by taskC/eval_base.sh. AP remap off/on, unjudged\nboxes (excluded from scoring until reviewed), and session-cluster paired bootstrap D1 s17 - baseline (cluster_boot.boot).\nWrites /mnt/d/FA26AI71_d4/taskC/baseline_a73.json (copy next to this script).",
+ "folds": {
+  "A": {
+   "v1_remapoff": {
+    "ap": 0.570615677454186,
+    "precision": 0.73006993006993,
+    "recall": 0.6306886830447039,
+    "tp": 1566,
+    "fp": 579,
+    "unjudged": 1
+   },
+   "v1_remapon": {
+    "ap": 0.5926765730225432,
+    "precision": 0.7515151515151515,
+    "recall": 0.6492146596858639,
+    "tp": 1612,
+    "fp": 533,
+    "unjudged": 1
+   },
+   "v10n_remapoff": {
+    "ap": 0.3816401341203665,
+    "precision": 0.7721804511278195,
+    "recall": 0.41361256544502617,
+    "tp": 1027,
+    "fp": 303,
+    "unjudged": 31
+   },
+   "v10n_remapon": {
+    "ap": 0.38567812344209873,
+    "precision": 0.7796992481203008,
+    "recall": 0.4176399516713653,
+    "tp": 1037,
+    "fp": 293,
+    "unjudged": 31
+   },
+   "d1_rfs_remapoff": {
+    "ap": 0.6215883739465815,
+    "precision": 0.7142857142857143,
+    "recall": 0.6927104309303262,
+    "tp": 1720,
+    "fp": 688,
+    "unjudged": 0
+   },
+   "d1_rfs_remapon": {
+    "ap": 0.6323713850008498,
+    "precision": 0.7242524916943521,
+    "recall": 0.70237615787354,
+    "tp": 1744,
+    "fp": 664,
+    "unjudged": 0
+   },
+   "d1s17_minus_v1_remapon": {
+    "mean": 0.0396948119783066,
+    "ci95": [
+     0.013984880548376748,
+     0.058580339116018745
+    ],
+    "ci_above_zero": true,
+    "n_frames": 298,
+    "n_clusters": 11,
+    "draws": 2000,
+    "seed": 17,
+    "left_seed_aps": [
+     0.6323713850008498
+    ],
+    "right_seed_aps": [
+     0.5926765730225432
+    ]
+   },
+   "d1s17_minus_v10n_remapon": {
+    "mean": 0.24669326155875104,
+    "ci95": [
+     0.19439520401478835,
+     0.28019211485010853
+    ],
+    "ci_above_zero": true,
+    "n_frames": 298,
+    "n_clusters": 11,
+    "draws": 2000,
+    "seed": 17,
+    "left_seed_aps": [
+     0.6323713850008498
+    ],
+    "right_seed_aps": [
+     0.38567812344209873
+    ]
+   }
+  },
+  "B": {
+   "v1_remapoff": {
+    "ap": 0.5591474530044389,
+    "precision": 0.736009262832883,
+    "recall": 0.6161550888529886,
+    "tp": 1907,
+    "fp": 684,
+    "unjudged": 0
+   },
+   "v1_remapon": {
+    "ap": 0.5811259618633706,
+    "precision": 0.7599382477807797,
+    "recall": 0.6361873990306947,
+    "tp": 1969,
+    "fp": 622,
+    "unjudged": 0
+   },
+   "v10n_remapoff": {
+    "ap": 0.3654743683026359,
+    "precision": 0.7583850931677019,
+    "recall": 0.39450726978998385,
+    "tp": 1221,
+    "fp": 389,
+    "unjudged": 33
+   },
+   "v10n_remapon": {
+    "ap": 0.38870307193840115,
+    "precision": 0.8,
+    "recall": 0.4161550888529887,
+    "tp": 1288,
+    "fp": 322,
+    "unjudged": 33
+   },
+   "d1_rfs_remapoff": {
+    "ap": 0.617493038917393,
+    "precision": 0.728454172366621,
+    "recall": 0.6882067851373183,
+    "tp": 2130,
+    "fp": 794,
+    "unjudged": 0
+   },
+   "d1_rfs_remapon": {
+    "ap": 0.6295450782421971,
+    "precision": 0.7404240766073872,
+    "recall": 0.6995153473344103,
+    "tp": 2165,
+    "fp": 759,
+    "unjudged": 0
+   },
+   "d1s17_minus_v1_remapon": {
+    "mean": 0.048419116378826454,
+    "ci95": [
+     0.03645866894475562,
+     0.07258184508830434
+    ],
+    "ci_above_zero": true,
+    "n_frames": 299,
+    "n_clusters": 12,
+    "draws": 2000,
+    "seed": 17,
+    "left_seed_aps": [
+     0.6295450782421971
+    ],
+    "right_seed_aps": [
+     0.5811259618633706
+    ]
+   },
+   "d1s17_minus_v10n_remapon": {
+    "mean": 0.24084200630379593,
+    "ci95": [
+     0.20148442833040178,
+     0.2600800508139295
+    ],
+    "ci_above_zero": true,
+    "n_frames": 299,
+    "n_clusters": 12,
+    "draws": 2000,
+    "seed": 17,
+    "left_seed_aps": [
+     0.6295450782421971
+    ],
+    "right_seed_aps": [
+     0.38870307193840115
+    ]
+   }
+  }
+ }
+}

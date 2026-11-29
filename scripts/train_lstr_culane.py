@@ -6,20 +6,27 @@ import argparse
 import csv
 from datetime import datetime, timezone
 import hashlib
+import importlib.util
 import json
 import math
 import os
 from pathlib import Path
 import random
+import statistics
 import subprocess
 import sys
+import time
 from typing import Any, Sequence, TextIO
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "src") not in sys.path:
     sys.path.insert(0, str(ROOT / "src"))
 
-from adas_baselines.lane.culane import CULANE_OFFICIAL_TEST_SPLITS, CULaneEvaluationReport
+from adas_baselines.lane.culane import (
+    CULANE_OFFICIAL_TEST_SPLITS,
+    CULaneEvaluationReport,
+    parse_culane_evaluator_output,
+)
 from adas_baselines.lane.lstr import (
     LSTR_OFFICIAL_REPOSITORY,
     LSTR_OFFICIAL_REVISION,
@@ -146,6 +153,224 @@ def _activate_official_repo(repo_root: Path, config: dict[str, Any]) -> tuple[An
     return system_configs, datasets
 
 
+def _load_official_test_entrypoint(repo_root: Path) -> Any:
+    repo_root = repo_root.resolve()
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+    entrypoint = repo_root / "test.py"
+    spec = importlib.util.spec_from_file_location("lstr_official_test_entrypoint", entrypoint)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load LSTR test entrypoint: {entrypoint}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def ensure_culane_split_coverage(database: Any, *, culane_root: Path, split: str) -> dict[str, int]:
+    """Add CULane empty-lane images that the upstream LSTR loader skips."""
+
+    import numpy as np
+
+    split_path = culane_root / "list" / f"{split}.txt"
+    if not split_path.is_file():
+        raise FileNotFoundError(split_path)
+    relative_paths = [line.strip().replace("\\", "/") for line in split_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    original_records = len(database._image_ids)
+    existing_paths = {
+        annotation["old_anno"]["org_path"].replace("\\", "/")
+        for annotation in database._annotations.values()
+    }
+    next_image_id = max(database._image_ids, default=-1) + 1
+    added = 0
+    for relative_path in relative_paths:
+        if relative_path in existing_paths:
+            continue
+        image_path = culane_root / relative_path.lstrip("/\\")
+        if not image_path.is_file():
+            raise FileNotFoundError(image_path)
+        old_annotation = {
+            "path": str(image_path),
+            "org_path": relative_path,
+            "org_lanes": [],
+            "lanes": [],
+            "aug": False,
+            "y_samples": [],
+            "categories": [],
+        }
+        database._image_file.append(str(image_path))
+        database._image_ids.append(next_image_id)
+        database._annotations[next_image_id] = database._transform_annotation(old_annotation)
+        existing_paths.add(relative_path)
+        next_image_id += 1
+        added += 1
+    database._db_inds = np.arange(len(database._image_ids))
+    return {
+        "expected_records": len(relative_paths),
+        "original_records": original_records,
+        "added_empty_lane_records": added,
+    }
+
+
+def _prediction_coverage(*, culane_root: Path, prediction_root: Path, split: str) -> dict[str, Any]:
+    split_path = culane_root / "list" / f"{split}.txt"
+    relative_paths = [line.strip().replace("\\", "/") for line in split_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    missing = [
+        relative_path[:-4] + ".lines.txt"
+        for relative_path in relative_paths
+        if not (prediction_root / (relative_path[:-4] + ".lines.txt").lstrip("/\\")).is_file()
+    ]
+    return {
+        "expected_records": len(relative_paths),
+        "prediction_records": len(relative_paths) - len(missing),
+        "coverage": 0.0 if not relative_paths else (len(relative_paths) - len(missing)) / len(relative_paths),
+        "missing_predictions": missing,
+    }
+
+
+def evenly_spaced_indices(population: int, samples: int) -> list[int]:
+    if population <= 0 or samples <= 0:
+        raise ValueError("population and samples must be positive")
+    if samples > population:
+        raise ValueError("samples cannot exceed population")
+    if samples == 1:
+        return [0]
+    return [round(index * (population - 1) / (samples - 1)) for index in range(samples)]
+
+
+def summarize_latency_ms(values: Sequence[float]) -> dict[str, float]:
+    if not values:
+        raise ValueError("latency values cannot be empty")
+    ordered = sorted(float(value) for value in values)
+    p95_index = max(0, math.ceil(0.95 * len(ordered)) - 1)
+    return {
+        "mean": statistics.fmean(ordered),
+        "median": statistics.median(ordered),
+        "p95": ordered[p95_index],
+        "min": ordered[0],
+        "max": ordered[-1],
+    }
+
+
+def benchmark_lstr_runtime(
+    *,
+    repo_root: Path,
+    run_root: Path,
+    split: str,
+    iteration: int | None,
+    warmup_iterations: int,
+    measured_iterations: int,
+    output_path: Path,
+) -> dict[str, Any]:
+    """Benchmark LSTR in an isolated CLI process with image I/O excluded."""
+
+    if warmup_iterations < 0 or measured_iterations <= 0:
+        raise ValueError("warmup_iterations must be non-negative and measured_iterations positive")
+    repo_root = repo_root.resolve()
+    run_root = run_root.resolve()
+    output_path = output_path.resolve()
+    config = _load_config(run_root)
+    system_configs, datasets = _activate_official_repo(repo_root, config)
+
+    import cv2
+    import numpy as np
+    import resource
+    import torch
+    import torch.nn.functional as functional
+    from nnet.py_factory import NetworkFactory
+    from utils import normalize_
+
+    if not torch.cuda.is_available():
+        raise RuntimeError("CUDA GPU is required for LSTR runtime benchmark")
+    latest = discover_latest_lstr_checkpoint(run_root)
+    selected_iteration = iteration if iteration is not None else (latest[0] if latest else None)
+    if selected_iteration is None:
+        raise FileNotFoundError("no LSTR checkpoint found")
+    dataset_split = {"val": system_configs.val_split, "test": system_configs.test_split}[split]
+    database = datasets[system_configs.dataset](config["db"], dataset_split)
+    culane_root = Path(config["system"]["data_dir"]) / "CULane"
+    coverage = ensure_culane_split_coverage(database, culane_root=culane_root, split=split)
+    indices = evenly_spaced_indices(len(database), measured_iterations)
+    images = []
+    for index in indices:
+        image = cv2.imread(database.image_file(index))
+        if image is None:
+            raise FileNotFoundError(database.image_file(index))
+        images.append(image)
+
+    network = NetworkFactory()
+    network.load_params(selected_iteration)
+    network.cuda()
+    network.eval_mode()
+    input_height, input_width = database.configs["input_size"]
+
+    def run_once(image: Any) -> tuple[float, float, float, float]:
+        total_start = time.perf_counter()
+        preprocess_start = total_start
+        height, width = image.shape[:2]
+        resized_image = cv2.resize(image, (input_width, input_height)).astype(np.float32) / 255.0
+        normalize_(resized_image, database.mean, database.std)
+        resized_image = resized_image.transpose(2, 0, 1)
+        resized_mask = cv2.resize(np.zeros((height, width, 1), dtype=np.float32), (input_width, input_height))
+        image_tensor = torch.from_numpy(resized_image[None]).cuda(non_blocking=True)
+        mask_tensor = torch.from_numpy(resized_mask[None, None]).cuda(non_blocking=True)
+        target_sizes = torch.tensor([[input_height, input_width]], device="cuda")
+        torch.cuda.synchronize(0)
+        preprocess_end = time.perf_counter()
+
+        inference_start = preprocess_end
+        outputs, _weights = network.test([image_tensor, mask_tensor])
+        torch.cuda.synchronize(0)
+        inference_end = time.perf_counter()
+
+        postprocess_start = inference_end
+        probabilities = functional.softmax(outputs["pred_logits"], -1)
+        _scores, labels = probabilities.max(-1)
+        labels[labels != 1] = 0
+        result = torch.cat([labels.unsqueeze(-1).float(), outputs["pred_curves"]], dim=-1)
+        _ = result.cpu().numpy(), target_sizes.cpu().numpy()
+        postprocess_end = time.perf_counter()
+        return (
+            (preprocess_end - preprocess_start) * 1000.0,
+            (inference_end - inference_start) * 1000.0,
+            (postprocess_end - postprocess_start) * 1000.0,
+            (postprocess_end - total_start) * 1000.0,
+        )
+
+    for index in range(warmup_iterations):
+        run_once(images[index % len(images)])
+    torch.cuda.reset_peak_memory_stats()
+    samples = [run_once(image) for image in images]
+    preprocess, inference, postprocess, total = map(list, zip(*samples))
+    report = {
+        "model": "LSTR Transformer",
+        "split": split,
+        "checkpoint_iteration": selected_iteration,
+        "batch_size": 1,
+        "warmup_iterations": warmup_iterations,
+        "measured_iterations": measured_iterations,
+        "sampling": "evenly_spaced",
+        "disk_io_included": False,
+        "isolated_process": True,
+        "input_resolution": {"width": input_width, "height": input_height},
+        "preprocess_ms": summarize_latency_ms(preprocess),
+        "inference_ms": summarize_latency_ms(inference),
+        "postprocess_ms": summarize_latency_ms(postprocess),
+        "total_ms": summarize_latency_ms(total),
+        "fps": 1000.0 / statistics.fmean(total),
+        "peak_vram_allocated_mb": torch.cuda.max_memory_allocated() / (1024**2),
+        "peak_vram_reserved_mb": torch.cuda.max_memory_reserved() / (1024**2),
+        "process_peak_rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0,
+        "parameter_count": sum(parameter.numel() for parameter in network.model.parameters()),
+        "gpu": torch.cuda.get_device_name(0),
+        "torch": torch.__version__,
+        "cuda_runtime": torch.version.cuda,
+        "dataset_coverage": coverage,
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
 def train_run(*, repo_root: Path, run_root: Path, workers: int, resume: str) -> dict[str, Any]:
     run_root = run_root.resolve()
     config = _load_config(run_root)
@@ -207,11 +432,13 @@ def train_run(*, repo_root: Path, run_root: Path, workers: int, resume: str) -> 
 
 
 def infer_run(*, repo_root: Path, run_root: Path, split: str, iteration: int | None) -> dict[str, Any]:
+    repo_root = repo_root.resolve()
     run_root = run_root.resolve()
     config = _load_config(run_root)
-    system_configs, datasets = _activate_official_repo(repo_root.resolve(), config)
+    system_configs, datasets = _activate_official_repo(repo_root, config)
     import torch
-    import test as official_test
+
+    official_test = _load_official_test_entrypoint(repo_root)
 
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA GPU is required for LSTR inference")
@@ -221,14 +448,29 @@ def infer_run(*, repo_root: Path, run_root: Path, split: str, iteration: int | N
         raise FileNotFoundError("no LSTR checkpoint found")
     dataset_split = {"val": system_configs.val_split, "test": system_configs.test_split}[split]
     testing_db = datasets[system_configs.dataset](config["db"], dataset_split)
+    culane_root = Path(config["system"]["data_dir"]) / "CULane"
+    dataset_coverage = ensure_culane_split_coverage(testing_db, culane_root=culane_root, split=split)
     label = "validation" if split == "val" else "testing"
     official_test.test(testing_db, label, selected_iteration, modality="eval", batch=1)
     prediction_root = Path(system_configs.result_dir) / str(selected_iteration) / label
+    prediction_coverage = _prediction_coverage(
+        culane_root=culane_root,
+        prediction_root=prediction_root,
+        split=split,
+    )
+    if prediction_coverage["missing_predictions"]:
+        preview = prediction_coverage["missing_predictions"][:5]
+        raise RuntimeError(
+            f"LSTR inference coverage incomplete: {prediction_coverage['prediction_records']}/"
+            f"{prediction_coverage['expected_records']}; missing examples: {preview}"
+        )
     return {
         "status": "PREDICTIONS_READY",
         "split": split,
         "iteration": selected_iteration,
         "prediction_root": str(prediction_root),
+        "dataset_coverage": dataset_coverage,
+        "prediction_coverage": prediction_coverage,
     }
 
 
@@ -242,6 +484,8 @@ def official_evaluate(
     output_root.mkdir(parents=True, exist_ok=True)
     if not evaluator.is_file():
         raise FileNotFoundError(evaluator)
+    culane_dir = str(culane_root.resolve()) + os.sep
+    prediction_dir = str(prediction_root.resolve()) + os.sep
     split_files = {"aggregate": Path("list/test.txt"), **CULANE_OFFICIAL_TEST_SPLITS}
     outputs: dict[str, str] = {}
     for name, relative_list in split_files.items():
@@ -249,11 +493,11 @@ def official_evaluate(
         command = [
             str(evaluator.resolve()),
             "-a",
-            str(culane_root.resolve()),
+            culane_dir,
             "-d",
-            str(prediction_root.resolve()),
+            prediction_dir,
             "-i",
-            str(culane_root.resolve()),
+            culane_dir,
             "-l",
             str((culane_root / relative_list).resolve()),
             "-w",
@@ -297,6 +541,51 @@ def official_evaluate(
     return {"status": "OFFICIAL_EVALUATION_COMPLETE", "summary": str(summary_path), **payload}
 
 
+def official_evaluate_validation(
+    *,
+    culane_root: Path,
+    prediction_root: Path,
+    evaluator: Path,
+    output_root: Path,
+) -> dict[str, Any]:
+    """Evaluate the validation split only; this never reads the test manifest."""
+
+    output_root.mkdir(parents=True, exist_ok=True)
+    source_list = culane_root / "list" / "val.txt"
+    image_list = output_root / "val_images.txt"
+    images = [line.split()[0] for line in source_list.read_text(encoding="utf-8").splitlines() if line.strip()]
+    image_list.write_text("\n".join(images) + "\n", encoding="utf-8")
+    output_file = output_root / "validation.txt"
+    command = [
+        str(evaluator.resolve()),
+        "-a", str(culane_root.resolve()) + os.sep,
+        "-d", str(prediction_root.resolve()) + os.sep,
+        "-i", str(culane_root.resolve()) + os.sep,
+        "-l", str(image_list.resolve()),
+        "-w", "30", "-t", "0.5", "-c", "1640", "-r", "590", "-f", "1",
+        "-o", str(output_file.resolve()),
+    ]
+    subprocess.run(command, check=True, capture_output=True, text=True)
+    result = parse_culane_evaluator_output(output_file.read_text(encoding="utf-8"))
+    payload = {
+        "status": "VALIDATION_EVALUATION_COMPLETE",
+        "split": "validation",
+        "expected_predictions": len(images),
+        "metrics": result.to_dict(),
+        "manifest": str(source_list),
+        "manifest_sha256": _sha256(source_list),
+        "image_only_manifest": str(image_list),
+        "evaluator": str(evaluator.resolve()),
+        "evaluator_sha256": _sha256(evaluator),
+        "raw_output": str(output_file),
+        "command": command,
+    }
+    summary_path = output_root / "validation_summary.json"
+    summary_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    payload["summary"] = str(summary_path)
+    return payload
+
+
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -315,6 +604,12 @@ def _parser() -> argparse.ArgumentParser:
     infer = sub.add_parser("infer", parents=[common])
     infer.add_argument("--split", choices=("val", "test"), default="test")
     infer.add_argument("--iteration", type=int)
+    benchmark = sub.add_parser("benchmark", parents=[common])
+    benchmark.add_argument("--split", choices=("val", "test"), default="test")
+    benchmark.add_argument("--iteration", type=int)
+    benchmark.add_argument("--warmup-iterations", type=int, default=20)
+    benchmark.add_argument("--measured-iterations", type=int, default=200)
+    benchmark.add_argument("--output", type=Path, required=True)
     evaluate = sub.add_parser("official-eval")
     evaluate.add_argument("--culane-root", type=Path, required=True)
     evaluate.add_argument("--prediction-root", type=Path, required=True)
@@ -341,6 +636,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = train_run(repo_root=args.repo_root, run_root=args.run_root, workers=args.workers, resume=args.resume)
     elif args.command == "infer":
         result = infer_run(repo_root=args.repo_root, run_root=args.run_root, split=args.split, iteration=args.iteration)
+    elif args.command == "benchmark":
+        result = benchmark_lstr_runtime(
+            repo_root=args.repo_root,
+            run_root=args.run_root,
+            split=args.split,
+            iteration=args.iteration,
+            warmup_iterations=args.warmup_iterations,
+            measured_iterations=args.measured_iterations,
+            output_path=args.output,
+        )
     else:
         result = official_evaluate(
             culane_root=args.culane_root,

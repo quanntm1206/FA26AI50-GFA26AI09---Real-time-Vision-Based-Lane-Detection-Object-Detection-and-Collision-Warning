@@ -1,0 +1,801 @@
+{
+  "schema": "quan-claim-to-evidence-index-v2",
+  "audited_at": "2026-09-28",
+  "scope": {
+    "baseline_models": [
+      "Canny-Hough",
+      "UFLD",
+      "LaneATT",
+      "RESA",
+      "CLRNet",
+      "LSTR"
+    ],
+    "notebooks_audited": 7,
+    "read_only_audit": true,
+    "canonical_external_bundle": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1"
+  },
+  "metric_origin_policy": "Canonical six-model validation metrics are local reproduced results from frozen external artifacts. Published metrics are never substituted. Repo-local diagnostics are excluded from primary ranking.",
+  "references": {
+    "public_download_receipt": {
+      "path": ".artifacts/lane_legal/public_models/download_receipt.json",
+      "sha256": "d674eac8690355e8d395a8fb98ecbbe8cd5029d91d6c62cfefb6c5d74f84aa82",
+      "exists": true,
+      "human_verified": false
+    },
+    "lane_legal_phase_status": {
+      "path": "artifacts/quan/lane_legal/phase_l0_c0_l1_l2_status.json",
+      "sha256": "16032c4003abd0e25d463db00a8c6a7c28d7e205a737da8ac3807b2aba6bcf0c",
+      "exists": true
+    },
+    "lane_legal_pilot_selection": {
+      "path": "artifacts/quan/lane_legal/pilot_v1/selection_report.json",
+      "sha256": "146b873cadd850c1440d71a5adcd534175d3101adb4a85491a07c84aef26588b",
+      "exists": true
+    },
+    "lane_legal_agent_status": {
+      "path": "artifacts/quan/lane_legal/pilot_v1/independent_agent_annotation_status.json",
+      "sha256": "5bf6b6f4ba68efc18b0ddd080f737f36eb5f20a2476e6993a7b0c9e688240c3d",
+      "exists": true,
+      "human_verified": false
+    },
+    "lane_legal_l2_report": {
+      "path": "artifacts/quan/lane_legal/l2_h0_software_20260928/evaluation_report.json",
+      "sha256": "3084cfb882008de63a57a9b1a2aafcaf15ea823388c2685509711511d59d518f",
+      "exists": true
+    },
+    "calibration_protocol": {
+      "path": "configs/lane/a73_calibration_protocol.json",
+      "sha256": "5a78d469d1f40e7943702c446151b625c4932be15d9158f5f2779f8998665025",
+      "exists": true
+    },
+    "canonical_lane_comparison": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_model_comparison.json",
+      "sha256": "5aeac189ca71fe2bf068157af92ecb143c769ae709e5414b545d815db5da6fa5",
+      "exists": true,
+      "storage": "canonical_external_local"
+    },
+    "canonical_confirmation_runs": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_confirmation_runs.csv",
+      "sha256": "8dcae0cf0986ed79a8c97383e7daddd9a7e2bbad136caddf247b4460f8332370",
+      "exists": true,
+      "storage": "canonical_external_local"
+    },
+    "canonical_completion_audit": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\completion_audit.json",
+      "sha256": "a9b043b6254846ff8e75e8e255029213b11f0d852784f317cd25a898e2840386",
+      "exists": true,
+      "storage": "canonical_external_local"
+    },
+    "notebook_canny-hough": {
+      "path": "Phân chia/Quân/notebooks/RUN_CANNY_HOUGH_BASELINE.ipynb",
+      "sha256": "531813fe3c5388ce65730100762a7b9a122ff8e82758576b0ee3e9ea82b3325c",
+      "exists": true,
+      "execution": "all code cells unexecuted in stored notebook"
+    },
+    "notebook_ufld-r18": {
+      "path": "Phân chia/Quân/notebooks/RUN_UFLD_TRAINING.ipynb",
+      "sha256": "71b2ad508efd68942287753106f9e79ed27611e7e933c889d5d028ff605f278b",
+      "exists": true,
+      "execution": "all code cells unexecuted in stored notebook"
+    },
+    "notebook_laneatt-r18": {
+      "path": "Phân chia/Quân/notebooks/RUN_LANEATT_TRAINING.ipynb",
+      "sha256": "5c5eff9bdca33297579cf809d5cfa6fbb2d1354babe16338f425015b6ec752c3",
+      "exists": true,
+      "execution": "all code cells unexecuted in stored notebook"
+    },
+    "notebook_resa-r50": {
+      "path": "Phân chia/Quân/notebooks/RUN_RESA_TRAINING.ipynb",
+      "sha256": "2acf10cb19d611d96f8b56d82f2ed31f934e49e8c99efa397c4cceb7a0436e86",
+      "exists": true,
+      "execution": "all code cells unexecuted in stored notebook"
+    },
+    "notebook_clrnet-r18": {
+      "path": "Phân chia/Quân/notebooks/RUN_CLRNET_TRAINING.ipynb",
+      "sha256": "29e6849285123c69dea853c99a7733a224f99f153e43a7e0aa02aa7add88e498",
+      "exists": true,
+      "execution": "all code cells unexecuted in stored notebook"
+    },
+    "notebook_lstr-transformer": {
+      "path": "Phân chia/Quân/notebooks/RUN_LSTR_TRANSFORMER_TRAINING.ipynb",
+      "sha256": "506e387cc03158791af82ffbe91fe412dea97a0d5f1bbf492684b343bf476428",
+      "exists": true,
+      "execution": "all code cells unexecuted in stored notebook"
+    }
+  },
+  "claims": [
+    {
+      "id": "baseline.clrnet-r18.validation_seed17",
+      "claim": "CLRNet-R18 canonical local validation screening is complete with full 9,675-frame coverage.",
+      "evidence_class": "local_reproduced",
+      "canonical_evidence_status": "complete_frozen",
+      "repo_local_availability": "canonical artifacts outside checkout",
+      "run_id": "clrnet_screen_seed17",
+      "config": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\experiments\\clrnet_screen_seed17\\output\\20260922_080140_lr_6e-04_b_16\\config.py",
+        "sha256": "ff328d8ce7ec7b84adbeb52c767a0319ae0064f5d25800eb27395c0af762ef0e"
+      },
+      "checkpoint": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\experiments\\clrnet_screen_seed17\\output\\20260922_080140_lr_6e-04_b_16\\ckpt\\14.pth",
+        "sha256": "a6a3354c2af406623dddddcd3decc73d26154b350f778a7c07d69c313fe8f1b9"
+      },
+      "code_revision": "fcd3b5dffb0b93d74d16b0d677eb0dad4fc4c847",
+      "split": "CULane official validation",
+      "selection_split": "validation",
+      "test_used_for_selection": false,
+      "evaluator": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\experiments\\clrnet_screen_seed17\\validation\\14-a6a3354c2af4\\official\\validation.txt",
+        "sha256": "74a6ccb877c6d1d0cce4170e757741c788b6f98c14f0168cd892fad2f83d1ba1"
+      },
+      "raw_artifact": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_model_comparison.json",
+        "sha256": "5aeac189ca71fe2bf068157af92ecb143c769ae709e5414b545d815db5da6fa5"
+      },
+      "coverage": 9675,
+      "metric": {
+        "precision": 0.877044,
+        "recall": 0.744905,
+        "f1": 0.805592,
+        "origin": "local canonical reproduction; official evaluator"
+      },
+      "runtime": {
+        "p50_latency_ms": 8.471549008390866,
+        "p95_latency_ms": 11.60150600480847,
+        "fps": 110.05780975319402,
+        "peak_vram_mb": 94.70556640625,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "batch_size": 1,
+        "warmup_iterations": 20,
+        "benchmark_iterations": 200,
+        "repeat_count": 2,
+        "isolated_process": true,
+        "disk_io_included": false,
+        "source": "E:\\FA26AI71_Quan\\artifacts\\experiments\\clrnet_screen_seed17\\finalization\\runtime\\clrnet_runtime.json"
+      },
+      "scenario_metrics_status": "unavailable_on_official_validation_split",
+      "evidence_pass": true,
+      "supporting_reference_keys": [
+        "Zheng2022CLRNet",
+        "CLRNetOfficialRepository",
+        "CULaneOfficialDataset"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Not an annotation claim."
+      },
+      "claim_scope": "Validation-only comparison; not final-test SOTA, Vietnam-domain accuracy, or A73 timing.",
+      "supporting_artifact_reference_ids": []
+    },
+    {
+      "id": "baseline.resa-r50.validation_seed17",
+      "claim": "RESA-R50 canonical local validation screening is complete with full 9,675-frame coverage.",
+      "evidence_class": "local_reproduced",
+      "canonical_evidence_status": "complete_frozen",
+      "repo_local_availability": "canonical artifacts outside checkout",
+      "run_id": "resa_r50_seed17",
+      "config": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\resa\\resa_r50_seed17\\config\\resa_culane.py",
+        "sha256": "e5c35ebb30bc4dfdf2eba7b3e6ce89c8a5fed6cced799c522fe9f401e32f4f43"
+      },
+      "checkpoint": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\resa\\resa_r50_seed17\\training\\20260922_095231_lr_3e-02_b_8\\ckpt\\11.pth",
+        "sha256": "07265d90fc20973d7cbe726d3e770d8d8a1db6669807dcef3ef94daedf221db9"
+      },
+      "code_revision": "2d4e6312673eedd41ace54166686f4f2e70b50a3",
+      "split": "CULane official validation",
+      "selection_split": "validation",
+      "test_used_for_selection": false,
+      "evaluator": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\resa\\resa_r50_seed17\\validation\\official\\aggregate.txt",
+        "sha256": "571af39fd8ad06248518aa442a12eb43036372c0b59163cb8d6c1e23681a6257"
+      },
+      "raw_artifact": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_model_comparison.json",
+        "sha256": "5aeac189ca71fe2bf068157af92ecb143c769ae709e5414b545d815db5da6fa5"
+      },
+      "coverage": 9675,
+      "metric": {
+        "precision": 0.803981,
+        "recall": 0.760021,
+        "f1": 0.781383,
+        "origin": "local canonical reproduction; official evaluator"
+      },
+      "runtime": {
+        "p50_latency_ms": 23.704505991190672,
+        "p95_latency_ms": 30.359186988789588,
+        "fps": 41.01006303290256,
+        "peak_vram_mb": 212.98291015625,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "batch_size": 1,
+        "warmup_iterations": 20,
+        "benchmark_iterations": 200,
+        "repeat_count": 2,
+        "isolated_process": true,
+        "disk_io_included": false,
+        "source": "E:\\FA26AI71_Quan\\artifacts\\lane\\resa\\resa_r50_seed17\\final_summary.json"
+      },
+      "scenario_metrics_status": "unavailable_on_official_validation_split",
+      "evidence_pass": true,
+      "supporting_reference_keys": [
+        "Zheng2021RESA",
+        "RESAOfficialRepository",
+        "CULaneOfficialDataset"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Not an annotation claim."
+      },
+      "claim_scope": "Validation-only comparison; not final-test SOTA, Vietnam-domain accuracy, or A73 timing.",
+      "supporting_artifact_reference_ids": []
+    },
+    {
+      "id": "baseline.laneatt-r18.validation_seed17",
+      "claim": "LaneATT-R18 canonical local validation screening is complete with full 9,675-frame coverage.",
+      "evidence_class": "local_reproduced",
+      "canonical_evidence_status": "complete_frozen",
+      "repo_local_availability": "canonical artifacts outside checkout",
+      "run_id": "laneatt_screen_seed17",
+      "config": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\experiments\\laneatt_screen_seed17\\output\\experiments\\laneatt_screen_seed17\\config.yaml",
+        "sha256": "8e45de323f8097d20221ad6f2bf6f19584ffe75baae92dd6dc68088f05722698"
+      },
+      "checkpoint": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\experiments\\laneatt_screen_seed17\\output\\experiments\\laneatt_screen_seed17\\models\\model_0015.pt",
+        "sha256": "9d03c563cbe3d2b2aadd71e8f9bd289fe9a4350a7d943740f083713ec1125841"
+      },
+      "code_revision": "fcd3b5dffb0b93d74d16b0d677eb0dad4fc4c847",
+      "split": "CULane official validation",
+      "selection_split": "validation",
+      "test_used_for_selection": false,
+      "evaluator": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\experiments\\laneatt_screen_seed17\\validation\\model_0015-9d03c563cbe3\\official\\validation.txt",
+        "sha256": "d09b57da88013458af84de52537769be3e2906ff07d1a08b145ac04d73b92aef"
+      },
+      "raw_artifact": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_model_comparison.json",
+        "sha256": "5aeac189ca71fe2bf068157af92ecb143c769ae709e5414b545d815db5da6fa5"
+      },
+      "coverage": 9675,
+      "metric": {
+        "precision": 0.811576,
+        "recall": 0.71391,
+        "f1": 0.759616,
+        "origin": "local canonical reproduction; official evaluator"
+      },
+      "runtime": {
+        "p50_latency_ms": 6.465004989877343,
+        "p95_latency_ms": 8.071556978393346,
+        "fps": 150.46572568879034,
+        "peak_vram_mb": 120.87109375,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "batch_size": 1,
+        "warmup_iterations": 20,
+        "benchmark_iterations": 200,
+        "repeat_count": 2,
+        "isolated_process": true,
+        "disk_io_included": false,
+        "source": "E:\\FA26AI71_Quan\\artifacts\\experiments\\laneatt_screen_seed17\\finalization\\runtime\\laneatt_runtime.json"
+      },
+      "scenario_metrics_status": "unavailable_on_official_validation_split",
+      "evidence_pass": true,
+      "supporting_reference_keys": [
+        "Tabelini2021LaneATT",
+        "LaneATTOfficialRepository",
+        "CULaneOfficialDataset"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Not an annotation claim."
+      },
+      "claim_scope": "Validation-only comparison; not final-test SOTA, Vietnam-domain accuracy, or A73 timing.",
+      "supporting_artifact_reference_ids": []
+    },
+    {
+      "id": "baseline.ufld-r18.validation_seed17",
+      "claim": "UFLD-R18 canonical local validation screening is complete with full 9,675-frame coverage.",
+      "evidence_class": "local_reproduced",
+      "canonical_evidence_status": "complete_frozen",
+      "repo_local_availability": "canonical artifacts outside checkout",
+      "run_id": "ufld_screen_seed17",
+      "config": {
+        "path": "E:\\Đồ án\\FA26AI71_Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance\\external\\lane\\ufld\\configs\\culane.py",
+        "sha256": "dad55b21c00e1c532fda7b114f000d29edf572653dad5ffdb487fcdd375d41cd"
+      },
+      "checkpoint": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\experiments\\ufld_screen_seed17\\output\\20260915_145530_lr_1e-01_b_32_ufld_screen_seed17\\ep049.pth",
+        "sha256": "14f510799280e6919d0b584f3ffb887045d2bdbc083e8dd0ebef1503d9479d9b"
+      },
+      "code_revision": "fcd3b5dffb0b93d74d16b0d677eb0dad4fc4c847",
+      "split": "CULane official validation",
+      "selection_split": "validation",
+      "test_used_for_selection": false,
+      "evaluator": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\experiments\\ufld_screen_seed17\\validation\\ep049-14f510799280\\official\\validation.txt",
+        "sha256": "b4a71472bd5187cb93511c6e125680d0948a054d53ab00734df4b004a0e67fe1"
+      },
+      "raw_artifact": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_model_comparison.json",
+        "sha256": "5aeac189ca71fe2bf068157af92ecb143c769ae709e5414b545d815db5da6fa5"
+      },
+      "coverage": 9675,
+      "metric": {
+        "precision": 0.761471,
+        "recall": 0.719509,
+        "f1": 0.739896,
+        "origin": "local canonical reproduction; official evaluator"
+      },
+      "runtime": {
+        "p50_latency_ms": 8.016563500859775,
+        "p95_latency_ms": 9.924473997671157,
+        "fps": 119.10654764119194,
+        "peak_vram_mb": 213.38818359375,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "batch_size": 1,
+        "warmup_iterations": 20,
+        "benchmark_iterations": 200,
+        "repeat_count": 2,
+        "isolated_process": true,
+        "disk_io_included": false,
+        "source": "E:\\FA26AI71_Quan\\artifacts\\experiments\\ufld_screen_seed17\\finalization\\runtime\\ufld_runtime.json"
+      },
+      "scenario_metrics_status": "unavailable_on_official_validation_split",
+      "evidence_pass": true,
+      "supporting_reference_keys": [
+        "Qin2020UFLD",
+        "UFLDOfficialRepository",
+        "CULaneOfficialDataset"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Not an annotation claim."
+      },
+      "claim_scope": "Validation-only comparison; not final-test SOTA, Vietnam-domain accuracy, or A73 timing.",
+      "supporting_artifact_reference_ids": []
+    },
+    {
+      "id": "baseline.lstr-transformer.validation_seed17",
+      "claim": "LSTR Transformer canonical local validation screening is complete with full 9,675-frame coverage.",
+      "evidence_class": "local_reproduced",
+      "canonical_evidence_status": "complete_frozen",
+      "repo_local_availability": "canonical artifacts outside checkout",
+      "run_id": "lstr_screen_seed17_fullcoverage",
+      "config": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\lstr\\lstr_screen_seed17_fullcoverage\\config\\LSTR_CULANE.json",
+        "sha256": "0af92142a5c9fed2541dd0773e538878440fbfd158638a33ee5a3cb5f1ab84cf"
+      },
+      "checkpoint": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\lstr\\lstr_screen_seed17_fullcoverage\\cache\\nnet\\LSTR_CULANE\\LSTR_CULANE_83325.pkl",
+        "sha256": "52b8ca0686c5184d07bd26a50281e8d39945f54f7278c36382dae77720dac5ce"
+      },
+      "code_revision": "80874dbbc5d72d14e395b3a6dcc2b648b498acfe",
+      "split": "CULane official validation",
+      "selection_split": "validation",
+      "test_used_for_selection": false,
+      "evaluator": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\lstr\\lstr_screen_seed17_fullcoverage\\validation\\83325\\validation.txt",
+        "sha256": "d436d4356ce3643fca21528ac7daec790ab284f4d84da744f54e844fa9601393"
+      },
+      "raw_artifact": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_model_comparison.json",
+        "sha256": "5aeac189ca71fe2bf068157af92ecb143c769ae709e5414b545d815db5da6fa5"
+      },
+      "coverage": 9675,
+      "metric": {
+        "precision": 0.571396,
+        "recall": 0.619913,
+        "f1": 0.594667,
+        "origin": "local canonical reproduction; official evaluator"
+      },
+      "runtime": {
+        "p50_latency_ms": 7.38968700170517,
+        "p95_latency_ms": 14.129034971119836,
+        "fps": 121.40394275930677,
+        "peak_vram_mb": 27.06689453125,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "batch_size": 1,
+        "warmup_iterations": 20,
+        "benchmark_iterations": 200,
+        "repeat_count": 2,
+        "isolated_process": true,
+        "disk_io_included": false,
+        "source": "E:\\FA26AI71_Quan\\artifacts\\lane\\lstr\\lstr_screen_seed17_fullcoverage\\final_summary.json"
+      },
+      "scenario_metrics_status": "unavailable_on_official_validation_split",
+      "evidence_pass": true,
+      "supporting_reference_keys": [
+        "Liu2021LSTR",
+        "LSTROfficialRepository",
+        "CULaneOfficialDataset"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Not an annotation claim."
+      },
+      "claim_scope": "Validation-only comparison; not final-test SOTA, Vietnam-domain accuracy, or A73 timing.",
+      "supporting_artifact_reference_ids": []
+    },
+    {
+      "id": "baseline.canny-hough.validation_seed17",
+      "claim": "Canny-ROI-Hough canonical local validation screening is complete with full 9,675-frame coverage.",
+      "evidence_class": "local_reproduced",
+      "canonical_evidence_status": "complete_frozen",
+      "repo_local_availability": "canonical artifacts outside checkout",
+      "run_id": "canny_hough_seed17",
+      "config": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\canny_hough\\canny_hough_seed17\\frozen_config.json",
+        "sha256": "e6285a057d54fc89254ff1462df726a907ba43a64a82d7fd3cbe5f1a1b175e08"
+      },
+      "checkpoint": {
+        "path": null,
+        "sha256": null
+      },
+      "code_revision": "fcd3b5dffb0b93d74d16b0d677eb0dad4fc4c847",
+      "split": "CULane official validation",
+      "selection_split": "validation",
+      "test_used_for_selection": false,
+      "evaluator": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\canny_hough\\canny_hough_seed17\\sweep\\full_val\\roi55_c75-200_h30\\official.txt",
+        "sha256": "8bdd825753435140d44c41c728759528401f0ca362554e2a25fa0169ba1480e0"
+      },
+      "raw_artifact": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_model_comparison.json",
+        "sha256": "5aeac189ca71fe2bf068157af92ecb143c769ae709e5414b545d815db5da6fa5"
+      },
+      "coverage": 9675,
+      "metric": {
+        "precision": 0.182673,
+        "recall": 0.0909063,
+        "f1": 0.121399,
+        "origin": "local canonical reproduction; official evaluator"
+      },
+      "runtime": {
+        "p50_latency_ms": 3.6376115021994337,
+        "p95_latency_ms": 5.953491025138646,
+        "fps": 266.02024956053884,
+        "peak_vram_mb": 0.0,
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "batch_size": 1,
+        "warmup_iterations": 20,
+        "benchmark_iterations": 200,
+        "repeat_count": 2,
+        "isolated_process": true,
+        "disk_io_included": false,
+        "source": "E:\\FA26AI71_Quan\\artifacts\\lane\\canny_hough\\canny_hough_seed17\\final_summary.json"
+      },
+      "scenario_metrics_status": "unavailable_on_official_validation_split",
+      "evidence_pass": true,
+      "supporting_reference_keys": [
+        "Canny1986EdgeDetection",
+        "DudaHart1972Hough",
+        "OpenCV4Canny",
+        "OpenCV4HoughLines",
+        "CULaneOfficialDataset"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Not an annotation claim."
+      },
+      "claim_scope": "Validation-only comparison; not final-test SOTA, Vietnam-domain accuracy, or A73 timing.",
+      "supporting_artifact_reference_ids": []
+    },
+    {
+      "id": "baseline.clrnet-r18.confirmation_3seed",
+      "claim": "CLRNet-R18 has complete canonical confirmation for seeds 17/29/43 with all evidence and runtime checks passing.",
+      "evidence_class": "local_reproduced",
+      "canonical_evidence_status": "complete_frozen",
+      "repo_local_availability": "canonical artifacts outside checkout",
+      "run_id": "clrnet-r18_confirmation_17_29_43",
+      "config": null,
+      "checkpoint": {
+        "path": null,
+        "sha256_by_seed": {
+          "17": "db2824a8c380a12345f53ef5f0651ee50dd5644ad27f4e85c87852db21ed95a7",
+          "29": "b87e1b01af0569aba9f0ffa1c9482a702e322ec413e0d6a7c099202465aa3b1b",
+          "43": "7d79c25994d314b7e6912cd5c01a2fa51a17d4e9e8a27a0a75ff2a74efbac62a"
+        }
+      },
+      "split": "CULane official validation",
+      "selection_split": "validation",
+      "test_used_for_selection": false,
+      "evaluator": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_confirmation_runs.csv",
+        "sha256": "8dcae0cf0986ed79a8c97383e7daddd9a7e2bbad136caddf247b4460f8332370"
+      },
+      "raw_artifact": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\completion_audit.json",
+        "sha256": "a9b043b6254846ff8e75e8e255029213b11f0d852784f317cd25a898e2840386"
+      },
+      "coverage": 9675,
+      "metric": {
+        "f1_mean": 0.7989229999999999,
+        "f1_std_population": 0.0035357778022192528,
+        "f1_min": 0.795456,
+        "f1_max": 0.803777
+      },
+      "runtime": {
+        "p50_latency_ms_mean": 8.488101666443981,
+        "p95_latency_ms_mean": 10.067534332241243,
+        "fps_mean": 116.89293636144588,
+        "peak_vram_mb_mean": 94.70556640625
+      },
+      "evidence_pass": true,
+      "supporting_reference_keys": [
+        "Zheng2022CLRNet",
+        "CLRNetOfficialRepository",
+        "CULaneOfficialDataset"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Not an annotation claim."
+      },
+      "claim_scope": "Three-seed validation confirmation; not A73 timing or final-test ranking.",
+      "supporting_artifact_reference_ids": []
+    },
+    {
+      "id": "baseline.laneatt-r18.confirmation_3seed",
+      "claim": "LaneATT-R18 has complete canonical confirmation for seeds 17/29/43 with all evidence and runtime checks passing.",
+      "evidence_class": "local_reproduced",
+      "canonical_evidence_status": "complete_frozen",
+      "repo_local_availability": "canonical artifacts outside checkout",
+      "run_id": "laneatt-r18_confirmation_17_29_43",
+      "config": null,
+      "checkpoint": {
+        "path": null,
+        "sha256_by_seed": {
+          "17": "9d03c563cbe3d2b2aadd71e8f9bd289fe9a4350a7d943740f083713ec1125841",
+          "29": "9d80085c81f4b5b93c7a0664f07f4132f4e0fabbb551d10a68cfe161a6fd86ce",
+          "43": "60c9be2a007fe8864372662d0919eeccc0f96f6ca9d0cf16eb73ba4067a410de"
+        }
+      },
+      "split": "CULane official validation",
+      "selection_split": "validation",
+      "test_used_for_selection": false,
+      "evaluator": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_confirmation_runs.csv",
+        "sha256": "8dcae0cf0986ed79a8c97383e7daddd9a7e2bbad136caddf247b4460f8332370"
+      },
+      "raw_artifact": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\completion_audit.json",
+        "sha256": "a9b043b6254846ff8e75e8e255029213b11f0d852784f317cd25a898e2840386"
+      },
+      "coverage": 9675,
+      "metric": {
+        "f1_mean": 0.7678439999999999,
+        "f1_std_population": 0.006296331842165468,
+        "f1_min": 0.759616,
+        "f1_max": 0.774906
+      },
+      "runtime": {
+        "p50_latency_ms_mean": 6.6011823279647315,
+        "p95_latency_ms_mean": 10.469988992554136,
+        "fps_mean": 146.40950910273307,
+        "peak_vram_mb_mean": 120.87239583333333
+      },
+      "evidence_pass": true,
+      "supporting_reference_keys": [
+        "Tabelini2021LaneATT",
+        "LaneATTOfficialRepository",
+        "CULaneOfficialDataset"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Not an annotation claim."
+      },
+      "claim_scope": "Three-seed validation confirmation; not A73 timing or final-test ranking.",
+      "supporting_artifact_reference_ids": []
+    },
+    {
+      "id": "lane_legal.l0",
+      "claim": "Pilot selection complete: 100 unique frames, 80 train, 20 val, 0 sealed test, 45 clusters.",
+      "evidence_class": "local_reproduced",
+      "run_id": "pilot_v1",
+      "config": {
+        "path": "configs/lane/lane_legal_pilot_protocol.json",
+        "sha256": "2b0fd915681707146ee1ee7fcee81c4b02e0799645f54d9535ff1f021410b60e"
+      },
+      "checkpoint": null,
+      "split": "train/val pilot; sealed test untouched",
+      "evaluator": null,
+      "raw_artifact": {
+        "path": "artifacts/quan/lane_legal/pilot_v1/selection_report.json",
+        "sha256": "146b873cadd850c1440d71a5adcd534175d3101adb4a85491a07c84aef26588b"
+      },
+      "coverage": "100/100; 45 clusters",
+      "metric": null,
+      "runtime": null,
+      "supporting_reference_keys": [
+        "QCVN412024RoadSigns",
+        "Yu2020BDD100K",
+        "BDD100KOfficialRepository"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Selection/provenance claim only, not legal accuracy."
+      },
+      "supporting_artifact_reference_ids": [
+        "lane_legal_phase_status",
+        "lane_legal_pilot_selection"
+      ]
+    },
+    {
+      "id": "lane_legal.l1",
+      "claim": "Independent agent review is diagnostic only, human_verified=false, agreement below 0.80, named-human adjudication required.",
+      "evidence_class": "diagnostic",
+      "run_id": "pilot_v1",
+      "config": null,
+      "checkpoint": null,
+      "split": "36-frame overlap",
+      "evaluator": null,
+      "raw_artifact": {
+        "path": "artifacts/quan/lane_legal/pilot_v1/independent_agent_annotation_status.json",
+        "sha256": "5bf6b6f4ba68efc18b0ddd080f737f36eb5f20a2476e6993a7b0c9e688240c3d"
+      },
+      "coverage": "36 frames; 48 matched groups",
+      "metric": {
+        "semantic_kappa_min": 0.33333333333333326,
+        "semantic_kappa_max": 0.4440154440154442,
+        "threshold": 0.8,
+        "pass": false
+      },
+      "runtime": null,
+      "supporting_reference_keys": [
+        "QCVN412024RoadSigns",
+        "CVATOfficialRepository"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Agent labels are not human ground truth."
+      },
+      "supporting_artifact_reference_ids": [
+        "lane_legal_phase_status",
+        "lane_legal_agent_status"
+      ]
+    },
+    {
+      "id": "lane_legal.l2",
+      "claim": "H0 evaluator is software-complete but data-blocked: evaluated_markings=0; no human-approved val markings.",
+      "evidence_class": "blocked",
+      "run_id": "l2_h0_software_20260928",
+      "config": {
+        "method": "H0 deterministic photometric/run-length/periodicity"
+      },
+      "checkpoint": null,
+      "split": "val; test disabled",
+      "evaluator": null,
+      "raw_artifact": {
+        "path": "artifacts/quan/lane_legal/l2_h0_software_20260928/evaluation_report.json",
+        "sha256": "3084cfb882008de63a57a9b1a2aafcaf15ea823388c2685509711511d59d518f"
+      },
+      "coverage": "evaluated_markings=0",
+      "metric": "unavailable",
+      "runtime": null,
+      "supporting_reference_keys": [
+        "QCVN412024RoadSigns",
+        "PaulaJung2015LaneMarkings"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "No accuracy claim."
+      },
+      "supporting_artifact_reference_ids": [
+        "lane_legal_phase_status",
+        "lane_legal_l2_report"
+      ]
+    },
+    {
+      "id": "calibration.c0",
+      "claim": "A73 calibration C0 protocol is software-complete; physical accuracy claim is not allowed.",
+      "evidence_class": "local_reproduced",
+      "run_id": "C0",
+      "config": {
+        "path": "configs/lane/a73_calibration_protocol.json",
+        "sha256": "5a78d469d1f40e7943702c446151b625c4932be15d9158f5f2779f8998665025"
+      },
+      "checkpoint": null,
+      "split": "deterministic calibration/holdout protocol",
+      "evaluator": null,
+      "raw_artifact": {
+        "path": "artifacts/quan/lane_legal/phase_l0_c0_l1_l2_status.json",
+        "sha256": "16032c4003abd0e25d463db00a8c6a7c28d7e205a737da8ac3807b2aba6bcf0c"
+      },
+      "coverage": "protocol only; target 20 views; minimum 8 calibration + 2 holdout",
+      "metric": {
+        "physical_accuracy_claim_allowed": false,
+        "quality_target_px": 0.5,
+        "hard_gate_px": 1.0
+      },
+      "runtime": null,
+      "supporting_reference_keys": [
+        "Ernst1999CameraCalibration",
+        "OpenCV4CameraCalibration",
+        "OpenCV4ChArUco",
+        "OpenCV4GeometricTransforms"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Software/protocol claim only."
+      },
+      "supporting_artifact_reference_ids": [
+        "lane_legal_phase_status",
+        "calibration_protocol"
+      ]
+    },
+    {
+      "id": "calibration.c1_plus",
+      "claim": "Physical A73 calibration remains blocked: A73 not connected and measured checkerboard set missing; no centimetre evidence.",
+      "evidence_class": "blocked",
+      "run_id": "C1-C4",
+      "config": {
+        "path": "configs/lane/a73_calibration_protocol.json",
+        "sha256": "5a78d469d1f40e7943702c446151b625c4932be15d9158f5f2779f8998665025"
+      },
+      "checkpoint": null,
+      "split": null,
+      "evaluator": null,
+      "raw_artifact": null,
+      "coverage": "unavailable",
+      "metric": "unavailable",
+      "runtime": "unavailable",
+      "supporting_reference_keys": [
+        "Ernst1999CameraCalibration",
+        "OpenCV4CameraCalibration",
+        "OpenCV4ChArUco",
+        "OpenCV4GeometricTransforms"
+      ],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "No physical measurement is inferred."
+      },
+      "supporting_artifact_reference_ids": [
+        "lane_legal_phase_status",
+        "calibration_protocol"
+      ]
+    },
+    {
+      "id": "evidence.portability",
+      "claim": "Canonical six-model validation artifacts exist outside this repository checkout; portable release-bundle normalization remains incomplete.",
+      "evidence_class": "incomplete",
+      "canonical_evidence_status": "complete_frozen",
+      "repo_local_availability": "incomplete",
+      "run_id": "validation_review1",
+      "config": null,
+      "checkpoint": null,
+      "split": "validation",
+      "evaluator": null,
+      "raw_artifact": {
+        "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\comparison\\validation_review1\\lane_model_comparison.json",
+        "sha256": "5aeac189ca71fe2bf068157af92ecb143c769ae709e5414b545d815db5da6fa5"
+      },
+      "coverage": "six models",
+      "metric": "unavailable",
+      "runtime": "available in canonical bundle but not copied into repo",
+      "supporting_reference_keys": [],
+      "agent_annotation": {
+        "human_verified": false,
+        "note": "Evidence packaging claim only."
+      },
+      "supporting_artifact_reference_ids": []
+    }
+  ],
+  "summary": {
+    "baseline_rows": 6,
+    "baseline_classification_counts": {
+      "local_reproduced": 6,
+      "official_reference": 0,
+      "diagnostic": 0,
+      "incomplete": 0,
+      "blocked": 0
+    },
+    "claims_total": 14,
+    "canonical_screening_claims": 6,
+    "canonical_confirmation_claims": 2,
+    "official_metrics_misrepresented_as_local": 0,
+    "agent_annotations_human_verified_true": 0,
+    "portable_repo_bundle_complete": false,
+    "standardized_canonical_runtime_reports_available": 6
+  },
+  "reference_key_policy": {
+    "supporting_reference_keys": "BibTeX keys from REFERENCES_MASTER.csv/references.bib.",
+    "supporting_artifact_reference_ids": "Optional IDs from the top-level references object for machine-readable local evidence."
+  }
+}

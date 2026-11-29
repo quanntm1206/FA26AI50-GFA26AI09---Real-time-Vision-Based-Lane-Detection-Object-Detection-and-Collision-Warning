@@ -1,0 +1,57 @@
+# Chapter 1. Introduction
+
+**What this chapter answers.** Why a forward collision warning (FCW) that runs on one phone camera is hard to make trustworthy, which four questions this report asks about it, and what the report contributes.
+
+## 1.1 Problem and motivation
+
+A forward collision warning tells the driver that the vehicle ahead is closing fast enough to need action. Production systems use radar and a calibrated camera. This report studies the opposite end of the cost scale: a single camera on a mid-range phone (a Samsung Galaxy A73) that runs the whole chain on the device, from lane and vehicle detection to the warning sound. Such a system could reach drivers who will never buy a radar car. It is also easy to get wrong in the way that matters most to a user: it warns when nothing is wrong.
+
+A warning that is often false is not a harmless nuisance. Drivers who meet false alarms learn to ignore or switch off the system, and the alarm then fails when it is needed [Parasuraman1997]. For this reason the quality of an FCW is not one number. It is the pair formed by the warnings that were right and in time, and the warnings that were wrong. This report counts both, with a published definition of a valid warning: a warning is valid when a vehicle is in the actual or intended forward path of the host vehicle at the moment of the warning, as in the field operational test of the Integrated Vehicle-Based Safety Systems programme [IVBSS2011].
+
+## 1.2 Why the problem is hard
+
+Four difficulties shape the work.
+
+1. *One camera gives no direct range.* Distance and time to collision (TTC) are inferred from the size of the vehicle in the image and from the road geometry, so they carry error that grows with distance and with unusual vehicles such as two-wheelers.
+2. *Which vehicle is the lead?* The warning must follow the vehicle in the host's path. A vehicle in the opposite carriageway, or in the next lane, can look as close as the lead and close faster. In our data this confusion is the largest source of false warnings.
+3. *The phone is a constrained computer.* Detection and lane models share a phone processor, and the phone throttles under sustained load, so the frame rate that holds on a cool phone does not hold on a hot one.
+4. *There is almost no ground truth on real roads.* True range and true danger are not recorded on a phone drive. Warnings must be judged by a person who watches the video, on a small amount of data from one driver and one city.
+
+![Figure 1.1. Why does a vehicle in the opposite carriageway cause a false warning? Concept sketch, not measured data: the ego-lane polygon extends ahead of the ego car, an oncoming vehicle on the other side of the median falls inside it, and the closing speed makes its time to collision short.](charts/fig_teaser.png)
+
+![Figure 1.2. What do the warnings of the shipped app look like on the A73 drive? Selected frames (not measured data) with faces and licence plates blurred by EgoBlur: (a) a level 1 warning on a lead vehicle that the owner labelled valid with a threat developed; (b) and (c) level 1 warnings that the owner labelled invalid.](media/fig_qualitative.jpg)
+
+## 1.3 Research questions
+
+The report asks four questions. They are answered in Chapters 4 and 5 and summarised in Chapter 6.
+
+- **RQ1 (feasibility).** Can a single-camera pipeline run in real time on a mid-range phone with useful accuracy?
+- **RQ2 (limits).** Where does a threshold-based FCW on one camera lose warning time, and how far is it from a published test standard?
+- **RQ3 (false warnings).** Which signals reduce false warnings without losing real threats?
+- **RQ4 (comparison).** How does the pipeline compare with open-source systems when all are run under one protocol?
+
+## 1.4 Approach
+
+We built a complete pipeline (Chapter 3) and then treated its warning quality as a pre-registered experimental programme. Before the first number of each experiment existed, we wrote down the candidate change, the data, the metric, the gate and the decision rule. A gate was not relaxed after its result was seen, with one disclosed exception (Section 3.4). The programme ran as 75 numbered experiments ("amendments") on a phone drive in Ho Chi Minh City, with leave-one-segment-out selection, paired bootstrap intervals and tests on the device in A-B-B-A order. Most experiments failed their gates, and the report keeps those results because they are the evidence for what does not work.
+
+## 1.5 Contributions
+
+- **C1. An end-to-end pipeline with a measured deployment.** A detector on the phone GPU, a lane model on the phone neural processor, range, TTC, lead selection and a two-level warning, with its frame rate, thermal behaviour and the gap between the PC reference and the phone (Chapters 3 and 5).
+- **C2. A root-cause analysis and a pre-registered record.** Most false warnings are oncoming or adjacent vehicles swallowed by the ego-lane polygon, and 75 registered experiments, mostly negative, map what does and does not remove them (Section 4.3).
+- **C3. One positive result.** An offline map gate (S12) reduces false level-1 warnings from 26.2 to 24.2 per hour on the 11 test segments (paired difference -2.02, 95 % interval -3.84 to -0.42) without losing any of 87 valid threats; every filter built on the image failed its gate (Section 4.3).
+- **C4. A fair comparison and a one-factor ablation.** Six open-source projects (nine system rows, with two tiers) and OURS are run on the same frames, calibration and scorer. OURS catches the most valid threats (97) but has more false warnings per hour than six of the nine other rows; the lead-selection rule is the one factor whose effect is measurable (Section 4.5).
+
+## 1.6 Scope and what is not claimed
+
+The report covers the AI part: perception, warning logic, evaluation and on-device deployment. It does not cover the user interface, packaging or service engineering.
+
+All labelled real-road data come from one phone, one mounting, one driver and one city, in daytime: 11 test segments of 2.98 hours and 4 development segments of 1.33 hours. One person labelled the first half of the warnings; a second person labelled the other half and the first person reviewed it. The two agree on whether a warning is valid or invalid (Cohen's kappa 0.990) but almost not at all on whether a threat developed (kappa 0.070), so every metric that uses the threat flag depends on the labeller. The leave-one-segment-out test of the one positive result uses data already seen during development; it has not been repeated on a new drive. We therefore make no claim that the pipeline is safe, and no claim about imminent-collision warnings on real roads, where only 5 labelled threats were imminent.
+
+## 1.7 Outline
+
+Chapter 2 reviews lane detection, object detection, tracking, monocular range, TTC and the open-source systems, and states the gap. Chapter 3 describes the pipeline and the evaluation method. Chapter 4 reports the data and protocol (4.1), perception results (4.2), the false-warning study (4.3, RQ3), the limits of warning time and closed-loop simulation (4.4, RQ2), and the comparison with open-source systems (4.5, RQ4). Chapter 5 reports the deployment on the phone (RQ1). Chapter 6 answers the four questions and lists the limits and future work. The appendices hold the register of experiments, the traceability of numbers, moved tables, terms and discrepancies, and reproduction notes.
+
+> **Findings.**
+> - A single-camera phone FCW is judged by valid and false warnings together, with the IVBSS definition of a valid warning.
+> - The questions are feasibility (RQ1), warning-time limits (RQ2), false-warning reduction (RQ3) and comparison with open-source systems (RQ4).
+> - The data are one driver, one city and about 4.3 hours, so the claims are bounded by that scope.

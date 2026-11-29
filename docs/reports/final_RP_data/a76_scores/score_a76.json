@@ -1,0 +1,758 @@
+{
+ "labels": [
+  "/mnt/e/week_runs/label_t11/label_F.csv",
+  "/mnt/e/week_runs/label_a59/labels.csv",
+  "/mnt/e/week_runs/a76/labels_a75_new_reviewed.csv"
+ ],
+ "maps": [
+  "docs/reports/final_RP_data/a75_labels/label_map_private.csv",
+  "docs/reports/final_RP_data/a75_labels/label_map_private_b2.csv",
+  "docs/reports/final_RP_data/a75_labels/label_map_private_b3.csv"
+ ],
+ "systems": {
+  "OURS": {
+   "hours": 2.9757705555555556,
+   "segments": 11,
+   "valid_threats_caught": 97,
+   "imminent": "1/1",
+   "l1_false_per_h_pess": {
+    "value": 27.219840538034312,
+    "poisson95": [
+     21.616482451596877,
+     33.831776442634236
+    ]
+   },
+   "l1_false_per_h_opt": {
+    "value": 27.219840538034312,
+    "poisson95": [
+     21.616482451596877,
+     33.831776442634236
+    ]
+   },
+   "l1_ppv_pess": {
+    "value": 0.5449438202247191,
+    "wilson95": [
+     0.47160823192241363,
+     0.6163804351372691
+    ]
+   },
+   "aud_false_per_h_pess": {
+    "value": 10.417469835543995,
+    "poisson95": [
+     7.078165330932088,
+     14.786766883320372
+    ]
+   },
+   "aud_false_per_h_opt": {
+    "value": 10.417469835543995,
+    "poisson95": [
+     7.078165330932088,
+     14.786766883320372
+    ]
+   },
+   "aud_ppv_pess": {
+    "value": 0.5507246376811594,
+    "wilson95": [
+     0.43378559191253313,
+     0.6623133405656112
+    ]
+   },
+   "onsets": 191,
+   "unlabelled_onsets": 0,
+   "p_invalid_share_of": {
+    "system": "OURS",
+    "p": 0.471,
+    "n_labelled_clusters": 17
+   },
+   "l1_false_per_h_est": 27.22,
+   "aud_false_per_h_est": 10.42,
+   "secondary_75d": {
+    "labelled_onsets": 191,
+    "unlabelled_onsets": 0,
+    "valid_threat": 97,
+    "neutral": 13,
+    "invalid": 81,
+    "strict_ppv": {
+     "value": 0.508,
+     "wilson95": [
+      0.4374992727092145,
+      0.5778978498765167
+     ]
+    },
+    "nuisance": {
+     "labelled_new_clusters": 17,
+     "flagged": 0,
+     "share": 0.0,
+     "per_h_est": 0.0
+    }
+   },
+   "unlabelled_clusters": [],
+   "unlabelled_new_clusters": 0
+  },
+  "OURS_PC": {
+   "hours": 2.9783583333333334,
+   "segments": 11,
+   "valid_threats_caught": 40,
+   "imminent": "0/1",
+   "l1_false_per_h_pess": {
+    "value": 19.138059837214573,
+    "poisson95": [
+     14.494979626782564,
+     24.795576333594113
+    ]
+   },
+   "l1_false_per_h_opt": {
+    "value": 19.138059837214573,
+    "poisson95": [
+     14.494979626782564,
+     24.795576333594113
+    ]
+   },
+   "l1_ppv_pess": {
+    "value": 0.41237113402061853,
+    "wilson95": [
+     0.3195716568793632,
+     0.5118471226719331
+    ]
+   },
+   "aud_false_per_h_pess": {
+    "value": 11.415684815180622,
+    "poisson95": [
+     7.905693590005322,
+     15.952275306654869
+    ]
+   },
+   "aud_false_per_h_opt": {
+    "value": 11.415684815180622,
+    "poisson95": [
+     7.905693590005322,
+     15.952275306654869
+    ]
+   },
+   "aud_ppv_pess": {
+    "value": 0.32,
+    "wilson95": [
+     0.20758044093999403,
+     0.45810557136276076
+    ]
+   },
+   "onsets": 113,
+   "unlabelled_onsets": 0,
+   "p_invalid_share_of": {
+    "system": "OURS_PC",
+    "p": 0.652,
+    "n_labelled_clusters": 69
+   },
+   "l1_false_per_h_est": 19.14,
+   "aud_false_per_h_est": 11.42,
+   "secondary_75d": {
+    "labelled_onsets": 113,
+    "unlabelled_onsets": 0,
+    "valid_threat": 40,
+    "neutral": 16,
+    "invalid": 57,
+    "strict_ppv": {
+     "value": 0.354,
+     "wilson95": [
+      0.27194014667572775,
+      0.4456261995571208
+     ]
+    },
+    "nuisance": {
+     "labelled_new_clusters": 69,
+     "flagged": 6,
+     "share": 0.087,
+     "per_h_est": 2.01
+    }
+   },
+   "unlabelled_clusters": [],
+   "unlabelled_new_clusters": 0
+  },
+  "V1_OURS_corridor": {
+   "hours": 2.9757705555555556,
+   "segments": 11,
+   "valid_threats_caught": 51,
+   "imminent": "0/1",
+   "l1_false_per_h_pess": {
+    "value": 19.826797428938573,
+    "poisson95": [
+     15.093076831761444,
+     25.57512413734041
+    ]
+   },
+   "l1_false_per_h_opt": {
+    "value": 15.458181046291092,
+    "poisson95": [
+     11.317331353419641,
+     20.619047256864526
+    ]
+   },
+   "l1_ppv_pess": {
+    "value": 0.4824561403508772,
+    "wilson95": [
+     0.3928049157542809,
+     0.5732512138298388
+    ]
+   },
+   "aud_false_per_h_pess": {
+    "value": 9.409327593394577,
+    "poisson95": [
+     6.252429852537458,
+     13.59909817903052
+    ]
+   },
+   "aud_false_per_h_opt": {
+    "value": 7.729090523145546,
+    "poisson95": [
+     4.899580382575124,
+     11.597430732824096
+    ]
+   },
+   "aud_ppv_pess": {
+    "value": 0.391304347826087,
+    "wilson95": [
+     0.2639302235524884,
+     0.5354341628235508
+    ]
+   },
+   "onsets": 129,
+   "unlabelled_onsets": 13,
+   "p_invalid_share_of": {
+    "system": "OURS",
+    "p": 0.471,
+    "n_labelled_clusters": 17
+   },
+   "l1_false_per_h_est": 17.51,
+   "aud_false_per_h_est": 8.52,
+   "secondary_75d": {
+    "labelled_onsets": 116,
+    "unlabelled_onsets": 13,
+    "valid_threat": 55,
+    "neutral": 15,
+    "invalid": 46,
+    "strict_ppv": {
+     "value": 0.474,
+     "wilson95": [
+      0.3855624896647156,
+      0.564371423100134
+     ]
+    },
+    "nuisance": {
+     "labelled_new_clusters": 17,
+     "flagged": 0,
+     "share": 0.0,
+     "per_h_est": 0.0
+    }
+   },
+   "unlabelled_clusters": [
+    {
+     "segment": "20261004_082052",
+     "t_s": 192.05,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_082052",
+     "t_s": 214.68,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_084053",
+     "t_s": 308.719,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_084053",
+     "t_s": 817.554,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_092055",
+     "t_s": 520.332,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_092055",
+     "t_s": 1027.2,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 335.479,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 360.107,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 385.933,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": "z75_0008"
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 1052.825,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_111903",
+     "t_s": 246.234,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_124656",
+     "t_s": 590.845,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_130656",
+     "t_s": 504.067,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": null
+    }
+   ],
+   "unlabelled_new_clusters": 12
+  },
+  "V2_OURS_PC_geo_hold_lanes": {
+   "hours": 2.9783583333333334,
+   "segments": 11,
+   "valid_threats_caught": 54,
+   "imminent": "0/1",
+   "l1_false_per_h_pess": {
+    "value": 24.845902244804883,
+    "poisson95": [
+     19.509377227390136,
+     31.19175502227904
+    ]
+   },
+   "l1_false_per_h_opt": {
+    "value": 19.809570708695784,
+    "poisson95": [
+     15.07996305415235,
+     25.5529029233361
+    ]
+   },
+   "l1_ppv_pess": {
+    "value": 0.4307692307692308,
+    "wilson95": [
+     0.348839550245185,
+     0.516673115473097
+    ]
+   },
+   "aud_false_per_h_pess": {
+    "value": 12.087195686661834,
+    "poisson95": [
+     8.465723259395773,
+     16.73377374758562
+    ]
+   },
+   "aud_false_per_h_opt": {
+    "value": 11.415684815180622,
+    "poisson95": [
+     7.905693590005322,
+     15.952275306654869
+    ]
+   },
+   "aud_ppv_pess": {
+    "value": 0.4461538461538462,
+    "wilson95": [
+     0.331693339691393,
+     0.5666239568269913
+    ]
+   },
+   "onsets": 147,
+   "unlabelled_onsets": 15,
+   "p_invalid_share_of": {
+    "system": "OURS_PC",
+    "p": 0.652,
+    "n_labelled_clusters": 69
+   },
+   "l1_false_per_h_est": 23.09,
+   "aud_false_per_h_est": 11.85,
+   "secondary_75d": {
+    "labelled_onsets": 132,
+    "unlabelled_onsets": 15,
+    "valid_threat": 56,
+    "neutral": 17,
+    "invalid": 59,
+    "strict_ppv": {
+     "value": 0.424,
+     "wilson95": [
+      0.34324469964148885,
+      0.5095249968285174
+     ]
+    },
+    "nuisance": {
+     "labelled_new_clusters": 69,
+     "flagged": 6,
+     "share": 0.087,
+     "per_h_est": 2.45
+    }
+   },
+   "unlabelled_clusters": [
+    {
+     "segment": "20261004_082052",
+     "t_s": 309.661,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_092055",
+     "t_s": 1129.385,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 145.96,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 185.887,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 248.557,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 275.242,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 479.425,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_105903",
+     "t_s": 1128.261,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_111903",
+     "t_s": 475.794,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_111903",
+     "t_s": 1073.567,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_111903",
+     "t_s": 1160.405,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_111903",
+     "t_s": 1166.969,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_120654",
+     "t_s": 424.163,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_120654",
+     "t_s": 818.715,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": null
+    },
+    {
+     "segment": "20261004_132657",
+     "t_s": 16.873,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": "z75_0023"
+    }
+   ],
+   "unlabelled_new_clusters": 14
+  }
+ },
+ "paired": {
+  "OURS_minus_V1_OURS_corridor": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": 7.393043109095739,
+    "ci95": [
+     0.8981614858925341,
+     15.752772181755892
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": 11.761659491743222,
+    "ci95": [
+     5.568730197899459,
+     19.497795871272146
+    ]
+   },
+   "aud_invalid": {
+    "point": 1.008142242149419,
+    "ci95": [
+     -3.696833460962904,
+     7.537021614641791
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": 2.6883793123984505,
+    "ci95": [
+     -1.9591161534558865,
+     9.233646109514224
+    ]
+   },
+   "valid_caught_diff": {
+    "point": 46,
+    "ci95": [
+     15.0,
+     84.0
+    ]
+   },
+   "l1_claim": "OURS more false",
+   "aud_claim": "no measurable difference"
+  },
+  "OURS_PC_minus_V2_OURS_PC_geo_hold_lanes": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": -5.707842407590312,
+    "ci95": [
+     -13.11727607571881,
+     1.620035632575555
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": -0.6715108714812131,
+    "ci95": [
+     -6.886429519813027,
+     5.225518505801864
+    ]
+   },
+   "aud_invalid": {
+    "point": -0.6715108714812131,
+    "ci95": [
+     -9.856940229937445,
+     5.883756653582778
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": 0.0,
+    "ci95": [
+     -8.528163816795473,
+     6.077438712940044
+    ]
+   },
+   "valid_caught_diff": {
+    "point": -14,
+    "ci95": [
+     -33.02499999999998,
+     0.0
+    ]
+   },
+   "l1_claim": "no measurable difference",
+   "aud_claim": "no measurable difference"
+  },
+  "OURS_minus_OURS_PC": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": 8.065137937195352,
+    "ci95": [
+     0.6064207528978737,
+     16.325260172318828
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": 8.065137937195352,
+    "ci95": [
+     0.6064207528978737,
+     16.325260172318828
+    ]
+   },
+   "aud_invalid": {
+    "point": -1.008142242149419,
+    "ci95": [
+     -7.370497673607989,
+     6.199623203862613
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": -1.008142242149419,
+    "ci95": [
+     -7.370497673607989,
+     6.199623203862613
+    ]
+   },
+   "valid_caught_diff": {
+    "point": 57,
+    "ci95": [
+     22.975000000000023,
+     101.0
+    ]
+   },
+   "l1_claim": "OURS more false",
+   "aud_claim": "no measurable difference"
+  },
+  "V1_OURS_corridor_minus_OURS_PC": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": 0.6720948280996126,
+    "ci95": [
+     -5.936985442068911,
+     6.157971861251872
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": -3.6965215545478696,
+    "ci95": [
+     -8.935778034853737,
+     0.0
+    ]
+   },
+   "aud_invalid": {
+    "point": -2.016284484298838,
+    "ci95": [
+     -7.586770319104148,
+     1.631519218260831
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": -3.6965215545478696,
+    "ci95": [
+     -8.758943820352929,
+     -0.5460502842463744
+    ]
+   },
+   "valid_caught_diff": {
+    "point": 11,
+    "ci95": [
+     2.0,
+     21.0
+    ]
+   },
+   "l1_claim": "no measurable difference",
+   "aud_claim": "no measurable difference"
+  },
+  "OURS_minus_V2_OURS_PC_geo_hold_lanes": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": 2.3523318983486443,
+    "ci95": [
+     -1.3054178193702428,
+     6.453256500692007
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": 7.393043109095739,
+    "ci95": [
+     3.427432000747178,
+     11.268364553105664
+    ]
+   },
+   "aud_invalid": {
+    "point": -1.6802370702490317,
+    "ci95": [
+     -5.9323015257278335,
+     2.3198093976496525
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": -1.008142242149419,
+    "ci95": [
+     -4.805272636397166,
+     2.552926885085771
+    ]
+   },
+   "valid_caught_diff": {
+    "point": 43,
+    "ci95": [
+     17.0,
+     73.0
+    ]
+   },
+   "l1_claim": "no measurable difference",
+   "aud_claim": "no measurable difference"
+  }
+ }
+}

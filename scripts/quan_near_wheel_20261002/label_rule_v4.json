@@ -1,0 +1,28 @@
+{
+  "schema": "quan-near-wheel-label-rule-v4",
+  "status": "locked_before_labeling_v4",
+  "supersedes": "label_rule_v3 (coverage 0.5979; 100% oracle agreement; dashed right boundary gaps)",
+  "reason": "v2 unknowns dominated by STRIPE_NOT_OBSERVABLE when the stripe is inside the wheel (outer camera blocked by the body); add inner camera front_low_in_c",
+  "one_revision_policy": "v4 = the single additional iteration explicitly permitted by the prompt's dashed-marking clause; result accepted whatever it is; gate 0.90 unchanged",
+  "band_rows_around_contact": [
+    -10000,
+    10000
+  ],
+  "require_rows_on_both_sides_of_contact": true,
+  "stripe_tag": 24,
+  "uncertainty_px": "max(inlier residual std, 1) * sqrt(1 + leverage of the contact row in the quadratic design)",
+  "unknown_if_uncertainty_px_gt": 6.0,
+  "unknown_if_abs_margin_px_lt_uncertainty": true,
+  "dashed_gap_policy": "no interpolation across frames; frame without enough own stripe rows on both sides is unknown",
+  "combine": "union of outer and inner cameras; disagreement -> unknown CAMERA_CONFLICT",
+  "prompt_basis": "goal prompt Phase C: dashed occluded markings may be interpolated only if the SAME boundary is kept with uncertainty below a pre-locked threshold",
+  "same_boundary_model": {
+    "points": "per image row: centre of the stripe run nearest the contact column",
+    "model": "quadratic x(v) = a + b v + c v^2 fitted by RANSAC (3-point samples) then least-squares refit on inliers",
+    "ransac_iterations": 300,
+    "ransac_seed": 0,
+    "inlier_tol_px": 4.0,
+    "min_inliers": 20,
+    "require_inliers_on_both_sides_of_contact": true
+  }
+}

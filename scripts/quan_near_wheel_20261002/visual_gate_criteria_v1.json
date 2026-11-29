@@ -1,0 +1,19 @@
+{
+  "window_px": 41,
+  "contact_car_fraction": [
+    0.05,
+    0.95
+  ],
+  "contact_ground_min": 0.05,
+  "outside_car_max": 0.05,
+  "pass_rate_min": 0.9,
+  "ground_tags": [
+    1,
+    2,
+    10,
+    24,
+    25
+  ],
+  "car_tag": 14,
+  "selection": "highest mean contact-window ground fraction among passing mounts"
+}

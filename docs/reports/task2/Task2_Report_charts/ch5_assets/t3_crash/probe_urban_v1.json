@@ -1,0 +1,14 @@
+{
+ "Town05": {
+  "spawns": 302,
+  "chain_150m": 19,
+  "probed": 19,
+  "probe_ok": 19
+ },
+ "Town10HD": {
+  "spawns": 155,
+  "chain_150m": 12,
+  "probed": 12,
+  "probe_ok": 12
+ }
+}

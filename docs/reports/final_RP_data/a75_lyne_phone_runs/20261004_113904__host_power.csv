@@ -1,0 +1,3 @@
+when,level,ac,usb,temp_c
+start,60,false,false,32.2
+end,58,false,false,32.2

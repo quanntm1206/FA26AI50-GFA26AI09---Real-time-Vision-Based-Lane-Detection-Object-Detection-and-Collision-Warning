@@ -1,0 +1,13 @@
+panel,label,value_s,source
+a,LVS_app_audible_GT_TTC_median,1.07,docs/reports/app/app_fps_protocol_v1.json#amendment_71.result.audible
+a,LVM_app_audible_GT_TTC_median,1.01,docs/reports/app/app_fps_protocol_v1.json#amendment_71.result.audible
+a,LVD_app_audible_GT_TTC_median,0.88,docs/reports/app/app_fps_protocol_v1.json#amendment_71.result.audible
+a,LVS_NHTSA_line,2.1,docs/reports/app/app_fps_protocol_v1.json#amendment_71.result.audible
+a,LVM_NHTSA_line,2.0,docs/reports/app/app_fps_protocol_v1.json#amendment_71.result.audible
+a,LVD_NHTSA_line,2.4,docs/reports/app/app_fps_protocol_v1.json#amendment_71.result.audible
+b,oracle (R2)_level1,1.4,docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pooled_median_lead_s
+b,oracle (R2)_audible,1.0,docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pooled_median_lead_s
+b,oracle + perception (R1)_level1,0.8,docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pooled_median_lead_s
+b,oracle + perception (R1)_audible,0.0,docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pooled_median_lead_s
+b,app (R0)_level1,0.0,docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pooled_median_lead_s
+b,app (R0)_audible,0.0,docs/reports/app/app_fps_protocol_v1.json#amendment_72.result.pooled_median_lead_s

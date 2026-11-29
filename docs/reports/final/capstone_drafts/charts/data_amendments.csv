@@ -1,0 +1,76 @@
+key,number,date,verdict,default_change
+amendment_1,1,2026-11-12,no verdict recorded,rule only: a winner becomes default in its own commit
+amendment_2,2,2026-11-14,no verdict recorded,none recorded
+amendment_3,3,2026-11-14,no verdict recorded,rule only
+amendment_4,4,2026-11-19,FAIL,detector D-d (544x960_fp16_dd) default via the F16 decision (rule); D-d is the current default (AppDefaults.kt:17)
+amendment_5,5,2026-11-19,FAIL,ttc_gate on40 later part of the interactive default (AppDefaults.kt:31)
+amendment_6,6,2026-11-20,FAIL,"F23 stack (v2m, ekf_h, on40) is the later interactive default (AppDefaults.kt:29-31)"
+amendment_7,7,2026-11-20,no verdict recorded,none recorded
+amendment_8,8,2026-11-20,no result,none
+amendment_9,9,2026-11-20,descriptive,none (screening only)
+amendment_10,10,2026-11-20,no verdict recorded,none recorded
+amendment_11,11,2026-11-20,no verdict recorded,none recorded
+amendment_12,12,2026-11-21,NOT PASS,none
+amendment_13,13,2026-11-21,no verdict recorded,lane model a13d2 is the default (AppDefaults.kt:11)
+amendment_14,14,2026-11-21,no verdict recorded,"none (v2m / ekf_h stay, AppDefaults.kt:29-30)"
+amendment_15,15,2026-11-22,no verdict recorded,none
+amendment_16,16,2026-11-22,no verdict recorded,interactive default = S0 stack (recorded in amendment 19)
+amendment_17,17,2026-11-22,FAIL,none
+amendment_18,18,2026-11-22,FAIL,none
+amendment_19,19,2026-11-22,FAIL,none
+amendment_20,20,2026-11-22,withdrawn,none
+amendment_21,21,2026-11-22,no result,none
+amendment_22,22,2026-11-22,withdrawn,none
+amendment_23,23,2026-11-22,descriptive,none
+amendment_24,24,2026-11-22,FAIL,none
+amendment_25,25,2026-11-22,FAIL,none
+amendment_26,26,2026-11-22,PASS,owner approved the A/B video: interactive lead = geo_hold (AppDefaults.kt:38)
+amendment_27,27,2026-11-22,descriptive,none
+amendment_28,28,2026-11-22,descriptive,none
+amendment_29,29,2026-11-22,no verdict recorded,none (tracker simple)
+amendment_30,30,2026-11-22,descriptive,none
+amendment_31,31,2026-11-22,descriptive,none
+amendment_32,32,2026-11-22,FAIL,none (detector stays D-d)
+amendment_33,33,2026-11-22,FAIL,none
+amendment_34,34,2026-11-23,NOT PASS,none (tracker stays simple)
+amendment_35,35,2026-11-23,FAIL,none (544x960 stays)
+amendment_36,36,2026-11-23,descriptive,none
+amendment_37,37,2026-11-23,no result,none
+amendment_38,38,2026-11-23,descriptive,none
+amendment_39c+39d (no parent key),39,2026-11-23,descriptive,none
+amendment_40 (absent),40,-,absent,-
+amendment_41,41,2026-11-23,FAIL,none
+amendment_42,42,2026-11-23,PASS,none ('not a default change')
+amendment_43,43,2026-11-23,descriptive,none for S6
+amendment_44,44,2026-11-23,descriptive,none
+amendment_45,45,2026-11-23,descriptive,none
+amendment_46,46,2026-11-23,FAIL,none
+amendment_47,47,2026-11-23,NOT PASS,none
+amendment_48,48,2026-11-23,NOT PASS,none
+amendment_49,49,2026-11-23,FAIL,none (S9 not adopted)
+amendment_50,50,2026-11-23,FAIL,none
+amendment_51,51,2026-11-24,NOT PASS,none
+amendment_52,52,2026-11-24,FAIL,none
+amendment_53,53,2026-11-24,FAIL,none
+amendment_54,54,2026-11-24,FAIL,none
+amendment_55,55,2026-11-24,FAIL,none
+amendment_56,56,2026-11-24,FAIL,none
+amendment_57,57,2026-11-24,FAIL,none
+amendment_58,58,2026-11-24,descriptive,none
+amendment_59,59,2026-11-25,PASS,owner made S12 the default with the ABBA FAIL disclosed (AppDefaults.kt:46)
+amendment_60,60,2026-11-25,FAIL,none
+amendment_61,61,2026-11-25,FAIL,none
+amendment_62,62,2026-11-25,PASS,none
+amendment_63,63,2026-11-25,FAIL,none
+amendment_64,64,2026-11-25,FAIL,none
+amendment_65,65,2026-11-25,FAIL,none
+amendment_66,66,2026-11-25,FAIL,none
+amendment_67,67,2026-11-25,FAIL,none
+amendment_68,68,2026-11-25,FAIL,none
+amendment_69,69,2026-11-25,FAIL,none
+amendment_70,70,2026-11-26,FAIL,"tier shipped visual-only, default OFF (prototype_v2_alerts.tiers.tailgate)"
+amendment_71,71,2026-11-26,FAIL,none
+amendment_72,72,2026-11-26,PASS,none
+amendment_73,73,2026-11-26,FAIL,none (prior not used)
+amendment_74,74,2026-11-26,no result,none
+amendment_75,75,2026-11-26,no result,none

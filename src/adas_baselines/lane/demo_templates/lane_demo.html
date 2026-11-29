@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="demo-token" content="{{ demo_token }}">
+  <title>Lane Lab · Offline video demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='lane_demo.css') }}">
+  <script src="{{ url_for('static', filename='lane_demo.js') }}" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">//</span><span>LANE <strong>LAB</strong></span></div>
+    <span class="edition">QUÂN / LOCAL OFFLINE DEMO <span class="edition-dot">●</span> 01</span>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow"><span class="signal"></span> LANE LOOKAHEAD · VIDEO INPUT</p>
+      <h1 id="title">Đọc vạch làn.<br><em>Không đoán lấn làn.</em></h1>
+      <p class="intro">Tải video lái xe lên máy này để xem UFLD-R18 phát hiện hình học vạch làn theo từng khung hình. Không gửi video lên Internet.</p>
+      <div class="scope"><strong>UNVERIFIED LOOKAHEAD ONLY</strong><span>Không suy ra xe đã vượt vạch, loại vạch pháp lý, khoảng cách centimet hay cảnh báo lái xe.</span></div>
+    </section>
+    <div class="workspace">
+      <section class="viewer" aria-labelledby="viewer-title">
+        <div class="section-head"><span class="section-index">01 / OUTPUT</span><h2 id="viewer-title">Video đã đánh dấu</h2><span class="live-tag">QUALITATIVE</span></div>
+        <div class="screen" id="screen"><div class="screen-empty" id="screen-empty"><div class="lane-glyph" aria-hidden="true"><i></i><i></i></div><p>Chưa có video đầu ra</p><small>Chọn video để bắt đầu phiên phân tích ngoại tuyến.</small></div><video id="result-video" controls playsinline hidden aria-label="Video với đường làn được đánh dấu"></video></div>
+        <div class="screen-caption"><span>MODEL / UFLD-R18 FROZEN ONNX</span><span>FRAME CONTRACT / V2 · UNKNOWN</span></div>
+      </section>
+      <aside class="control" aria-labelledby="control-title">
+        <div class="section-head"><span class="section-index">02 / INPUT</span><h2 id="control-title">Nạp video</h2></div>
+        <form id="upload-form" data-max-bytes="{{ max_bytes }}">
+          <label class="dropzone" for="video-file" id="dropzone"><span class="upload-icon" aria-hidden="true">↑</span><strong>Chọn video lái xe</strong><span>MP4, MOV, AVI hoặc MKV · video ngang, không xoay metadata, constant frame rate<br>Tối đa {{ max_mb }} MB · {{ max_duration }} giây</span><input type="file" id="video-file" name="video" accept=".mp4,.mov,.avi,.mkv,video/*" required></label>
+          <div class="file-selected" id="file-selected" aria-live="polite">Chưa chọn tệp</div>
+          <button type="submit" id="submit-button">Phân tích video <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="status-block" role="status" aria-live="polite"><span class="status-label">TRẠNG THÁI</span><p id="status-text">Sẵn sàng nhận video.</p><div class="progress-track" aria-hidden="true"><span id="progress-fill"></span></div></div>
+        <div class="domain-block" id="domain-block" hidden aria-live="polite"></div>
+        <div class="provenance-block" id="provenance-block" hidden></div>
+        <div class="observation-block" id="observation-block" hidden aria-live="polite"></div>
+        <div class="downloads" id="downloads" hidden><a id="preview-link" download>Tải WebM (tương thích trình duyệt)</a><a id="video-link" download>Tải video MP4</a><a id="manifest-link" download>Tải manifest JSON</a><a id="records-link" download>Tải records JSONL</a></div>
+        <div class="note"><span class="note-mark">!</span><p><strong>Giới hạn an toàn.</strong> Overlay chỉ là vạch nhìn thấy phía trước. Thiếu camera calibration và duyệt nhãn người nên trạng thái lấn làn và legal luôn <code>UNKNOWN</code>. Không dùng để lái xe thật.</p></div>
+        <section class="recent" aria-labelledby="recent-title"><h3 id="recent-title">Phiên gần đây</h3><p>Chỉ các phiên hoàn tất, đã kiểm hash mới cho phép xem lại.</p><ul id="recent-runs" aria-live="polite"><li>Đang kiểm tra artifact cũ…</li></ul></section>
+      </aside>
+    </div>
+  </main>
+  <footer><span>FA26AI71 / LANE RESEARCH</span><span>LOCALHOST ONLY · AUDIO/HAPTIC OFF</span></footer>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "schema": "phone-vehicle-type-manifest-v1",
+  "imgsz": 224,
+  "output": "softmax probabilities [1,4] (Ultralytics classify export, opset 17)",
+  "heads": {
+    "car": {
+      "file": "vt_car_224.onnx",
+      "sha256": "4f2e7478d3d783605f3f475572016c708767a4e222793c468dc01ced44a9cfe4",
+      "source_pt_sha256": "c252f68baf368b373826e63eb9790f91d6eb536751f069d8c38b4332944c824c",
+      "classes": [
+        "low",
+        "minibus_van",
+        "pickup",
+        "tall"
+      ]
+    },
+    "truck": {
+      "file": "vt_truck_224.onnx",
+      "sha256": "9d53ba6225beffd6c92ab1b9606ce9a5b20e2b63a3e3b91ca04bb3769f11df99",
+      "source_pt_sha256": "f79577a4ce917e3842698c45ccc52fc9f7b19f061ef043330976861364cbfb38",
+      "classes": [
+        "articulated_truck",
+        "pickup",
+        "single_unit_truck",
+        "work_van"
+      ]
+    }
+  },
+  "min_box_height_px": 48,
+  "min_confidence": {
+    "car": 0.7,
+    "truck": 0.6
+  },
+  "output_label_map": {
+    "truck": {
+      "single_unit_truck": "heavy_truck",
+      "articulated_truck": "heavy_truck"
+    }
+  },
+  "preprocess": "crop_v1",
+  "thresholds_source": "Phan chia/Integration_Triet_Khang/protocol/vehicle_type_inference_v1.json",
+  "note": "research prototype, not a safety system"
+}

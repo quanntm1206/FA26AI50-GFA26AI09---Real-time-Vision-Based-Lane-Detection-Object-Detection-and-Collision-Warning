@@ -1,0 +1,92 @@
+{
+ "800 fp32 default": {
+  "dir": "runs/lane/culane_lat_clrnet800",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 423.2
+ },
+ "800 fp32 4 thr": {
+  "dir": "runs_v3/lane/culane_lat_clrnet800_t4",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 422.1
+ },
+ "800 fp32 xnnpack2": {
+  "dir": "runs_v6/lane/culane_lat_clrnet800_txnnpack2",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 440.5
+ },
+ "800 fp32 xnnpack3": {
+  "dir": "runs_v6/lane/culane_lat_clrnet800_txnnpack3",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 340.9
+ },
+ "800 fp32 xnnpack4": {
+  "dir": "runs_v3/lane/culane_lat_clrnet800_txnnpack4",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 282.2
+ },
+ "800 fp32 nnapi": {
+  "dir": "runs_v6/lane/culane_lat_clrnet800_tnnapi",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 1265.7
+ },
+ "800 fp32 nnapi_fp16": {
+  "dir": "runs_v6/lane/culane_lat_clrnet800_tnnapi_fp16",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 1268.9
+ },
+ "800 int8": {
+  "dir": "runs/lane/culane_lat_clrnet800_int8",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 272.2
+ },
+ "640 fp32": {
+  "dir": "runs/lane/culane_lat_clrnet640",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 345.7
+ },
+ "640 int8": {
+  "dir": "runs/lane/culane_lat_clrnet640_int8",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 251.4
+ },
+ "640 split GPU": {
+  "dir": "runs/lane/culane_lat_clrnet640_split_gpu",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 344.9
+ },
+ "800 GridSample rewrite": {
+  "dir": "runs_v4/lane/culane_lat_clrnet800_gs",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 433.6
+ },
+ "800 gs xnnpack4": {
+  "dir": "runs_v4/lane/culane_lat_clrnet800_gs_txnnpack4",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 317.0
+ },
+ "800 split gs": {
+  "dir": "runs_v4/lane/culane_lat_clrnet800_split_gs",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 425.4
+ },
+ "640 split gs": {
+  "dir": "runs_v4/lane/culane_lat_clrnet640_split_gs",
+  "n": 330,
+  "errors": 0,
+  "infer_ms_p50": 358.9
+ }
+}

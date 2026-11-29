@@ -1,0 +1,13 @@
+{
+ "schema": "gmc-scale-protocol-v1",
+ "date": "2026-10-16",
+ "question": "Can BoT-SORT's GMC run on a smaller image (cheaper on the CPU) without losing tracking quality? Motivation: GMC costs ~15 ms/frame on 1080p on the RTX 4060 laptop (tracker_cost_4060.json); turning GMC off doubles ID switches on KITTI dev (gmc_ablation_dev.json).",
+ "variants": {"protocol": "library default downscale=2", "W480": "GMC on ~480 px wide image", "W320": "~320 px", "W240": "~240 px"},
+ "mechanism": "gmcpatch/gmc_scale_patch.py: GMC.apply sets downscale = max(1, frame_width // W); nothing else changes (detector, thresholds, tracker yaml as shipped)",
+ "accuracy": "PC: yolov8s seed17 @960 conf 0.25 BoT-SORT, KITTI tracking DEV 0000-0010 (track_tools.kitti_eval), IDF1 / MOTA / ID switches per variant",
+ "cost": "laptop RTX 4060: per-frame model.track() time on 300 A73 1080p frames (tracker_cost.py style), and 1 INT-01 run (config FINAL, TRT det+mask, A73 1080p@30, 1800 frames) per variant",
+ "selection": "cheapest variant (smallest W) with dev IDF1 >= protocol IDF1 - 0.005 AND dev ID switches <= 1.10 x protocol ID switches; if none, keep protocol",
+ "confirmation": "selected variant: KITTI HELD-OUT 0011-0020 once (compare with the protocol held-out TRK-01 number) and 3 INT-01 runs on the laptop",
+ "status": "Task 3 proposal; tracking_protocol_v2 stays frozen until the team approves a change",
+ "note": "offline research, not a safety system"
+}

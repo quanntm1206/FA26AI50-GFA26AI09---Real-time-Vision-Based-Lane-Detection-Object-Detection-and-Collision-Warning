@@ -1,0 +1,189 @@
+{
+ "episodes": [
+  {
+   "episode": "ep000_CCRs_ClearNoon_30kmh_mkz_2020",
+   "fused_frames": 160,
+   "gt_frames": 162,
+   "ttc_differ": 7,
+   "warn_differ": 1,
+   "first_diff": [
+    [
+     "ep000_CCRs_ClearNoon_30kmh_mkz_2020_000144",
+     1.2145020386870882,
+     3.6407352252130147
+    ],
+    [
+     "ep000_CCRs_ClearNoon_30kmh_mkz_2020_000145",
+     1.311733509856922,
+     2.6538392140780895
+    ],
+    [
+     "ep000_CCRs_ClearNoon_30kmh_mkz_2020_000146",
+     1.4661110685950858,
+     2.2732171465892113
+    ]
+   ],
+   "runtime_warn_frames": 14
+  },
+  {
+   "episode": "ep006_CCRs_ClearNoon_40kmh_mkz_2020",
+   "fused_frames": 122,
+   "gt_frames": 124,
+   "ttc_differ": 8,
+   "warn_differ": 0,
+   "first_diff": [
+    [
+     "ep006_CCRs_ClearNoon_40kmh_mkz_2020_000114",
+     0.6265505683805046,
+     1.8782222277255944
+    ],
+    [
+     "ep006_CCRs_ClearNoon_40kmh_mkz_2020_000115",
+     0.7623121454094104,
+     1.5339047685269356
+    ],
+    [
+     "ep006_CCRs_ClearNoon_40kmh_mkz_2020_000116",
+     0.8455126890573239,
+     1.3124735310525675
+    ]
+   ],
+   "runtime_warn_frames": 18
+  },
+  {
+   "episode": "ep012_CCRs_ClearNoon_50kmh_mkz_2020",
+   "fused_frames": 105,
+   "gt_frames": 107,
+   "ttc_differ": 7,
+   "warn_differ": 0,
+   "first_diff": [
+    [
+     "ep012_CCRs_ClearNoon_50kmh_mkz_2020_000099",
+     0.5230023338485037,
+     1.5678137698058254
+    ],
+    [
+     "ep012_CCRs_ClearNoon_50kmh_mkz_2020_000100",
+     0.6201418327112836,
+     1.249369237014112
+    ],
+    [
+     "ep012_CCRs_ClearNoon_50kmh_mkz_2020_000101",
+     0.6778449121239668,
+     1.050927923015894
+    ]
+   ],
+   "runtime_warn_frames": 17
+  },
+  {
+   "episode": "ep018_CCRs_ClearNoon_60kmh_mkz_2020",
+   "fused_frames": 92,
+   "gt_frames": 93,
+   "ttc_differ": 3,
+   "warn_differ": 0,
+   "first_diff": [
+    [
+     "ep018_CCRs_ClearNoon_60kmh_mkz_2020_000088",
+     0.8856451715871306,
+     0.9835515322805626
+    ],
+    [
+     "ep018_CCRs_ClearNoon_60kmh_mkz_2020_000089",
+     0.7235358641798966,
+     0.8148415736620334
+    ],
+    [
+     "ep018_CCRs_ClearNoon_60kmh_mkz_2020_000090",
+     0.6133549074071655,
+     0.6779658644848753
+    ]
+   ],
+   "runtime_warn_frames": 17
+  },
+  {
+   "episode": "ep024_CCRm_ClearNoon_50kmh_mkz_2020",
+   "fused_frames": 87,
+   "gt_frames": 89,
+   "ttc_differ": 16,
+   "warn_differ": 0,
+   "first_diff": [
+    [
+     "ep024_CCRm_ClearNoon_50kmh_mkz_2020_000069",
+     1.0258364385348901,
+     3.07516886601398
+    ],
+    [
+     "ep024_CCRm_ClearNoon_50kmh_mkz_2020_000070",
+     1.3260231500194293,
+     2.6601640681649057
+    ],
+    [
+     "ep024_CCRm_ClearNoon_50kmh_mkz_2020_000071",
+     1.5031062161651738,
+     2.3384086812634033
+    ]
+   ],
+   "runtime_warn_frames": 19
+  },
+  {
+   "episode": "ep030_CCRm_ClearNoon_70kmh_mkz_2020",
+   "fused_frames": 65,
+   "gt_frames": 66,
+   "ttc_differ": 6,
+   "warn_differ": 0,
+   "first_diff": [
+    [
+     "ep030_CCRm_ClearNoon_70kmh_mkz_2020_000058",
+     1.2020153798758857,
+     1.3725294772928518
+    ],
+    [
+     "ep030_CCRm_ClearNoon_70kmh_mkz_2020_000059",
+     1.0332485152140385,
+     1.2005592098262718
+    ],
+    [
+     "ep030_CCRm_ClearNoon_70kmh_mkz_2020_000060",
+     0.9328029640522186,
+     1.0632041647370398
+    ]
+   ],
+   "runtime_warn_frames": 22
+  },
+  {
+   "episode": "ep036_CCRb_ClearNoon_50kmh_mkz_2020_g12_b0.4",
+   "fused_frames": 125,
+   "gt_frames": 125,
+   "ttc_differ": 0,
+   "warn_differ": 0,
+   "first_diff": [],
+   "runtime_warn_frames": 9
+  },
+  {
+   "episode": "ep042_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.4",
+   "fused_frames": 139,
+   "gt_frames": 140,
+   "ttc_differ": 4,
+   "warn_differ": 0,
+   "first_diff": [
+    [
+     "ep042_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.4_000133",
+     1.1350731692339502,
+     1.286605756733572
+    ],
+    [
+     "ep042_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.4_000134",
+     0.9470584410258299,
+     1.0847579314346607
+    ],
+    [
+     "ep042_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.4_000135",
+     0.8344179961419728,
+     0.9381023116575918
+    ]
+   ],
+   "runtime_warn_frames": 17
+  }
+ ],
+ "all_equal": false
+}

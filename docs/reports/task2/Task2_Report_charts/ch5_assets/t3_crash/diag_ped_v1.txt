@@ -1,0 +1,2 @@
+dev_ped runs 16 det labels [('pedestrian', 433), ('traffic sign', 260), ('rider', 13), ('car', 12), ('bicycle', 1)] risk relation [('ADJACENT', 261), ('SAME_LANE', 150), ('UNKNOWN', 4), ('OUTSIDE_COVERAGE', 2)] risk class [('person', 416), ('car', 1)] fcw frames 1282 lead 150 ttc<3.5 134 warn 118
+test_ped runs 16 det labels [('traffic sign', 442), ('pedestrian', 240), ('car', 29), ('rider', 18)] risk relation [('UNKNOWN', 152), ('ADJACENT', 7), ('OUTSIDE_COVERAGE', 1)] risk class [('person', 155), ('car', 5)] fcw frames 2055 lead 0 ttc<3.5 0 warn 0

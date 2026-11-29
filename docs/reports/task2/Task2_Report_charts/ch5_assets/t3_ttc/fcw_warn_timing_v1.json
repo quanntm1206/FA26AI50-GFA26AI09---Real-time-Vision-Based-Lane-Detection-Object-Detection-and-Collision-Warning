@@ -1,0 +1,1098 @@
+{
+ "E1_runtime": {
+  "per_event": [
+   {
+    "episode": "ep000_CCRs_ClearNoon_30kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.5382117978894088
+   },
+   {
+    "episode": "ep001_CCRs_WetCloudyNoon_30kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.8840903417904893
+   },
+   {
+    "episode": "ep002_CCRs_ClearNoon_30kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.508817970964682
+   },
+   {
+    "episode": "ep003_CCRs_WetCloudyNoon_30kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.48483253706413
+   },
+   {
+    "episode": "ep004_CCRs_ClearNoon_30kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.6410002390664689
+   },
+   {
+    "episode": "ep005_CCRs_WetCloudyNoon_30kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.5923726069806985
+   },
+   {
+    "episode": "ep006_CCRs_ClearNoon_40kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.480253341934931
+   },
+   {
+    "episode": "ep007_CCRs_WetCloudyNoon_40kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.217952496288566
+   },
+   {
+    "episode": "ep008_CCRs_ClearNoon_40kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.495354780743667
+   },
+   {
+    "episode": "ep009_CCRs_WetCloudyNoon_40kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.3857028876371351
+   },
+   {
+    "episode": "ep010_CCRs_ClearNoon_40kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.116056065440161
+   },
+   {
+    "episode": "ep011_CCRs_WetCloudyNoon_40kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.1486559738086497
+   },
+   {
+    "episode": "ep012_CCRs_ClearNoon_50kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.8596752808731278
+   },
+   {
+    "episode": "ep013_CCRs_WetCloudyNoon_50kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.7137634037281884
+   },
+   {
+    "episode": "ep014_CCRs_ClearNoon_50kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.7930082553711701
+   },
+   {
+    "episode": "ep015_CCRs_WetCloudyNoon_50kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.0097805613166042
+   },
+   {
+    "episode": "ep016_CCRs_ClearNoon_50kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.806674864984395
+   },
+   {
+    "episode": "ep017_CCRs_WetCloudyNoon_50kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.7589609067408504
+   },
+   {
+    "episode": "ep018_CCRs_ClearNoon_60kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.839799856605289
+   },
+   {
+    "episode": "ep019_CCRs_WetCloudyNoon_60kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.732797704782154
+   },
+   {
+    "episode": "ep020_CCRs_ClearNoon_60kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.7782125716312809
+   },
+   {
+    "episode": "ep021_CCRs_WetCloudyNoon_60kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.80456798665197
+   },
+   {
+    "episode": "ep022_CCRs_ClearNoon_60kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.6002363743720364
+   },
+   {
+    "episode": "ep023_CCRs_WetCloudyNoon_60kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.5903555447431359
+   },
+   {
+    "episode": "ep024_CCRm_ClearNoon_50kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.23581066102882
+   },
+   {
+    "episode": "ep025_CCRm_WetCloudyNoon_50kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.784770821019632
+   },
+   {
+    "episode": "ep026_CCRm_ClearNoon_50kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7763831814441682
+   },
+   {
+    "episode": "ep027_CCRm_WetCloudyNoon_50kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.6322667867441554
+   },
+   {
+    "episode": "ep028_CCRm_ClearNoon_50kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7626881086576702
+   },
+   {
+    "episode": "ep029_CCRm_WetCloudyNoon_50kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.817434288758978
+   },
+   {
+    "episode": "ep030_CCRm_ClearNoon_70kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.9239417982422413
+   },
+   {
+    "episode": "ep031_CCRm_WetCloudyNoon_70kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7733868645994122
+   },
+   {
+    "episode": "ep032_CCRm_ClearNoon_70kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.3137535140440244
+   },
+   {
+    "episode": "ep033_CCRm_WetCloudyNoon_70kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 0.9857321808762047
+   },
+   {
+    "episode": "ep034_CCRm_ClearNoon_70kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.3926166220116043
+   },
+   {
+    "episode": "ep035_CCRm_WetCloudyNoon_70kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 0.8993314092649495
+   },
+   {
+    "episode": "ep036_CCRb_ClearNoon_50kmh_tt_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.647460945495042
+   },
+   {
+    "episode": "ep037_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.5091671633802105
+   },
+   {
+    "episode": "ep038_CCRb_ClearNoon_50kmh_sprinter_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.617955257299126
+   },
+   {
+    "episode": "ep039_CCRb_ClearNoon_50kmh_tt_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.6388278872342772
+   },
+   {
+    "episode": "ep040_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.5016824172707013
+   },
+   {
+    "episode": "ep041_CCRb_ClearNoon_50kmh_sprinter_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.6518985926379145
+   },
+   {
+    "episode": "ep042_CCRb_ClearNoon_50kmh_tt_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.5108941238302522
+   },
+   {
+    "episode": "ep043_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.9512729890493273
+   },
+   {
+    "episode": "ep044_CCRb_ClearNoon_50kmh_sprinter_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.910698642026254
+   },
+   {
+    "episode": "ep045_CCRb_ClearNoon_50kmh_tt_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.3791818939925369
+   },
+   {
+    "episode": "ep046_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.0827669640846058
+   },
+   {
+    "episode": "ep047_CCRb_ClearNoon_50kmh_sprinter_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.9674718591176883
+   },
+   {
+    "episode": "ep048_CCRb70_ClearNoon_70kmh_tt_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 1.1334758662003126
+   },
+   {
+    "episode": "ep049_CCRb70_ClearNoon_70kmh_patrol_2021_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 0.9611709779158679
+   },
+   {
+    "episode": "ep050_CCRb70_ClearNoon_70kmh_sprinter_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 0.7306122212283036
+   }
+  ],
+  "summary": {
+   "events": 51,
+   "warned": 51,
+   "median_gt_ttc_at_warning_s": 1.3926166220116043,
+   "warned_at_gt_ttc_ge_2.5s": 3,
+   "warned_at_gt_ttc_ge_2.0s": 6,
+   "warned_at_gt_ttc_ge_1.5s": 23,
+   "warned_at_gt_ttc_ge_1.0s": 34,
+   "by_scenario_median": {
+    "CCRb": 0.7812986173320842,
+    "CCRb70": 0.9611709779158679,
+    "CCRm": 1.768037486628541,
+    "CCRs": 1.6166864230235838
+   }
+  }
+ },
+ "E2_scale_theilsen_1s": {
+  "per_event": [
+   {
+    "episode": "ep000_CCRs_ClearNoon_30kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.1523247371450462
+   },
+   {
+    "episode": "ep001_CCRs_WetCloudyNoon_30kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.402432109151294
+   },
+   {
+    "episode": "ep002_CCRs_ClearNoon_30kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.804876760087233
+   },
+   {
+    "episode": "ep003_CCRs_WetCloudyNoon_30kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.7825027007527012
+   },
+   {
+    "episode": "ep004_CCRs_ClearNoon_30kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.2351664142156915
+   },
+   {
+    "episode": "ep005_CCRs_WetCloudyNoon_30kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.9896695194742318
+   },
+   {
+    "episode": "ep006_CCRs_ClearNoon_40kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.2830264639703968
+   },
+   {
+    "episode": "ep007_CCRs_WetCloudyNoon_40kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.8231375007262862
+   },
+   {
+    "episode": "ep008_CCRs_ClearNoon_40kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.495354780743667
+   },
+   {
+    "episode": "ep009_CCRs_WetCloudyNoon_40kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.6818392434926634
+   },
+   {
+    "episode": "ep010_CCRs_ClearNoon_40kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.9076539609101102
+   },
+   {
+    "episode": "ep011_CCRs_WetCloudyNoon_40kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.9393984958810362
+   },
+   {
+    "episode": "ep012_CCRs_ClearNoon_50kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.663735536938325
+   },
+   {
+    "episode": "ep013_CCRs_WetCloudyNoon_50kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.517486675502201
+   },
+   {
+    "episode": "ep014_CCRs_ClearNoon_50kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.695088078111752
+   },
+   {
+    "episode": "ep015_CCRs_WetCloudyNoon_50kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.702402543776566
+   },
+   {
+    "episode": "ep016_CCRs_ClearNoon_50kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.9935806352058039
+   },
+   {
+    "episode": "ep017_CCRs_WetCloudyNoon_50kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.5515370098110446
+   },
+   {
+    "episode": "ep018_CCRs_ClearNoon_60kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.643653633747424
+   },
+   {
+    "episode": "ep019_CCRs_WetCloudyNoon_60kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.4371898704220654
+   },
+   {
+    "episode": "ep020_CCRs_ClearNoon_60kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.9742174688089005
+   },
+   {
+    "episode": "ep021_CCRs_WetCloudyNoon_60kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.80456798665197
+   },
+   {
+    "episode": "ep022_CCRs_ClearNoon_60kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.9832465155575398
+   },
+   {
+    "episode": "ep023_CCRs_WetCloudyNoon_60kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.8753258665309598
+   },
+   {
+    "episode": "ep024_CCRm_ClearNoon_50kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7149580815499401
+   },
+   {
+    "episode": "ep025_CCRm_WetCloudyNoon_50kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.5919748561125384
+   },
+   {
+    "episode": "ep026_CCRm_ClearNoon_50kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.889195099391113
+   },
+   {
+    "episode": "ep027_CCRm_WetCloudyNoon_50kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7522473327426311
+   },
+   {
+    "episode": "ep028_CCRm_ClearNoon_50kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.0539897697305145
+   },
+   {
+    "episode": "ep029_CCRm_WetCloudyNoon_50kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7183959774173012
+   },
+   {
+    "episode": "ep030_CCRm_ClearNoon_70kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.9239417982422413
+   },
+   {
+    "episode": "ep031_CCRm_WetCloudyNoon_70kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7733868645994122
+   },
+   {
+    "episode": "ep032_CCRm_ClearNoon_70kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.3137535140440244
+   },
+   {
+    "episode": "ep033_CCRm_WetCloudyNoon_70kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.9791801911694806
+   },
+   {
+    "episode": "ep034_CCRm_ClearNoon_70kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7094345832273212
+   },
+   {
+    "episode": "ep035_CCRm_WetCloudyNoon_70kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.4864681287756036
+   },
+   {
+    "episode": "ep036_CCRb_ClearNoon_50kmh_tt_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.5471995106747976
+   },
+   {
+    "episode": "ep037_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.5091671633802105
+   },
+   {
+    "episode": "ep038_CCRb_ClearNoon_50kmh_sprinter_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.617955257299126
+   },
+   {
+    "episode": "ep039_CCRb_ClearNoon_50kmh_tt_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.6388278872342772
+   },
+   {
+    "episode": "ep040_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.6011897526722133
+   },
+   {
+    "episode": "ep041_CCRb_ClearNoon_50kmh_sprinter_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.8515045349342454
+   },
+   {
+    "episode": "ep042_CCRb_ClearNoon_50kmh_tt_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.6099902528886871
+   },
+   {
+    "episode": "ep043_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.9512729890493273
+   },
+   {
+    "episode": "ep044_CCRb_ClearNoon_50kmh_sprinter_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.0114799376258008
+   },
+   {
+    "episode": "ep045_CCRb_ClearNoon_50kmh_tt_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.3791818939925369
+   },
+   {
+    "episode": "ep046_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.0827669640846058
+   },
+   {
+    "episode": "ep047_CCRb_ClearNoon_50kmh_sprinter_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.066843599538886
+   },
+   {
+    "episode": "ep048_CCRb70_ClearNoon_70kmh_tt_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 1.1334758662003126
+   },
+   {
+    "episode": "ep049_CCRb70_ClearNoon_70kmh_patrol_2021_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 0.9611709779158679
+   },
+   {
+    "episode": "ep050_CCRb70_ClearNoon_70kmh_sprinter_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 1.0357246842863506
+   }
+  ],
+  "summary": {
+   "events": 51,
+   "warned": 51,
+   "median_gt_ttc_at_warning_s": 1.663735536938325,
+   "warned_at_gt_ttc_ge_2.5s": 0,
+   "warned_at_gt_ttc_ge_2.0s": 3,
+   "warned_at_gt_ttc_ge_1.5s": 31,
+   "warned_at_gt_ttc_ge_1.0s": 43,
+   "by_scenario_median": {
+    "CCRb": 0.9013887619917864,
+    "CCRb70": 1.0357246842863506,
+    "CCRm": 1.7353216550799662,
+    "CCRs": 1.7935353437023356
+   }
+  }
+ },
+ "E3_kalman_range_cv": {
+  "per_event": [
+   {
+    "episode": "ep000_CCRs_ClearNoon_30kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.2429598475924566
+   },
+   {
+    "episode": "ep001_CCRs_WetCloudyNoon_30kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.2036428193183346
+   },
+   {
+    "episode": "ep002_CCRs_ClearNoon_30kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.7065338781529804
+   },
+   {
+    "episode": "ep003_CCRs_WetCloudyNoon_30kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.8802014668826286
+   },
+   {
+    "episode": "ep004_CCRs_ClearNoon_30kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.0452921913164894
+   },
+   {
+    "episode": "ep005_CCRs_WetCloudyNoon_30kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.0966537883375027
+   },
+   {
+    "episode": "ep006_CCRs_ClearNoon_40kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.2830264639703968
+   },
+   {
+    "episode": "ep007_CCRs_WetCloudyNoon_40kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.0194576099521546
+   },
+   {
+    "episode": "ep008_CCRs_ClearNoon_40kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.8902991521464947
+   },
+   {
+    "episode": "ep009_CCRs_WetCloudyNoon_40kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.3857028876371351
+   },
+   {
+    "episode": "ep010_CCRs_ClearNoon_40kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.0168904414790336
+   },
+   {
+    "episode": "ep011_CCRs_WetCloudyNoon_40kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.1486559738086497
+   },
+   {
+    "episode": "ep012_CCRs_ClearNoon_50kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.3669697836918469
+   },
+   {
+    "episode": "ep013_CCRs_WetCloudyNoon_50kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.1216037274643829
+   },
+   {
+    "episode": "ep014_CCRs_ClearNoon_50kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.5963544541034596
+   },
+   {
+    "episode": "ep015_CCRs_WetCloudyNoon_50kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.7117284193539712
+   },
+   {
+    "episode": "ep016_CCRs_ClearNoon_50kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.7071820322687513
+   },
+   {
+    "episode": "ep017_CCRs_WetCloudyNoon_50kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.6597784042351001
+   },
+   {
+    "episode": "ep018_CCRs_ClearNoon_60kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.4470805502844128
+   },
+   {
+    "episode": "ep019_CCRs_WetCloudyNoon_60kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.2391527921119319
+   },
+   {
+    "episode": "ep020_CCRs_ClearNoon_60kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.6906575722352056
+   },
+   {
+    "episode": "ep021_CCRs_WetCloudyNoon_60kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.7172499035551184
+   },
+   {
+    "episode": "ep022_CCRs_ClearNoon_60kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.5005862337786573
+   },
+   {
+    "episode": "ep023_CCRs_WetCloudyNoon_60kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 0.5903555447431359
+   },
+   {
+    "episode": "ep024_CCRm_ClearNoon_50kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.0334571419412355
+   },
+   {
+    "episode": "ep025_CCRm_WetCloudyNoon_50kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.4556506069652766
+   },
+   {
+    "episode": "ep026_CCRm_ClearNoon_50kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7763831814441682
+   },
+   {
+    "episode": "ep027_CCRm_WetCloudyNoon_50kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.0849416655809847
+   },
+   {
+    "episode": "ep028_CCRm_ClearNoon_50kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.2670284640796168
+   },
+   {
+    "episode": "ep029_CCRm_WetCloudyNoon_50kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.1258976239769507
+   },
+   {
+    "episode": "ep030_CCRm_ClearNoon_70kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.3564601203638167
+   },
+   {
+    "episode": "ep031_CCRm_WetCloudyNoon_70kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.7128509951037114
+   },
+   {
+    "episode": "ep032_CCRm_ClearNoon_70kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.0257462031518796
+   },
+   {
+    "episode": "ep033_CCRm_WetCloudyNoon_70kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.6649104177788745
+   },
+   {
+    "episode": "ep034_CCRm_ClearNoon_70kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 0.9023568685958993
+   },
+   {
+    "episode": "ep035_CCRm_WetCloudyNoon_70kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 0.7025804488765505
+   },
+   {
+    "episode": "ep036_CCRb_ClearNoon_50kmh_tt_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.34584847427796506
+   },
+   {
+    "episode": "ep037_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": null
+   },
+   {
+    "episode": "ep038_CCRb_ClearNoon_50kmh_sprinter_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": null
+   },
+   {
+    "episode": "ep039_CCRb_ClearNoon_50kmh_tt_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.5391439146942044
+   },
+   {
+    "episode": "ep040_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": null
+   },
+   {
+    "episode": "ep041_CCRb_ClearNoon_50kmh_sprinter_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": null
+   },
+   {
+    "episode": "ep042_CCRb_ClearNoon_50kmh_tt_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.6099902528886871
+   },
+   {
+    "episode": "ep043_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.7525017405096832
+   },
+   {
+    "episode": "ep044_CCRb_ClearNoon_50kmh_sprinter_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.8102187064705104
+   },
+   {
+    "episode": "ep045_CCRb_ClearNoon_50kmh_tt_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": null
+   },
+   {
+    "episode": "ep046_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.478730644161381
+   },
+   {
+    "episode": "ep047_CCRb_ClearNoon_50kmh_sprinter_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.2689751267277969
+   },
+   {
+    "episode": "ep048_CCRb70_ClearNoon_70kmh_tt_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 0.8332461154740427
+   },
+   {
+    "episode": "ep049_CCRb70_ClearNoon_70kmh_patrol_2021_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 0.15540786534734155
+   },
+   {
+    "episode": "ep050_CCRb70_ClearNoon_70kmh_sprinter_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 0.4279982874109253
+   }
+  ],
+  "summary": {
+   "events": 51,
+   "warned": 46,
+   "median_gt_ttc_at_warning_s": 1.1372767988928003,
+   "warned_at_gt_ttc_ge_2.5s": 0,
+   "warned_at_gt_ttc_ge_2.0s": 5,
+   "warned_at_gt_ttc_ge_1.5s": 13,
+   "warned_at_gt_ttc_ge_1.0s": 29,
+   "by_scenario_median": {
+    "CCRb": 0.7525017405096832,
+    "CCRb70": 0.4279982874109253,
+    "CCRm": 1.4060553636645468,
+    "CCRs": 1.1761493965634922
+   }
+  }
+ },
+ "E4_kalman_logh_cv": {
+  "per_event": [
+   {
+    "episode": "ep000_CCRs_ClearNoon_30kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.2429598475924566
+   },
+   {
+    "episode": "ep001_CCRs_WetCloudyNoon_30kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.3031028070489101
+   },
+   {
+    "episode": "ep002_CCRs_ClearNoon_30kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.201773820856256
+   },
+   {
+    "episode": "ep003_CCRs_WetCloudyNoon_30kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.276986892073941
+   },
+   {
+    "episode": "ep004_CCRs_ClearNoon_30kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.828096996414073
+   },
+   {
+    "episode": "ep005_CCRs_WetCloudyNoon_30kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.4833900813284973
+   },
+   {
+    "episode": "ep006_CCRs_ClearNoon_40kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.480253341934931
+   },
+   {
+    "episode": "ep007_CCRs_WetCloudyNoon_40kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.1188390056209516
+   },
+   {
+    "episode": "ep008_CCRs_ClearNoon_40kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.9896559005318164
+   },
+   {
+    "episode": "ep009_CCRs_WetCloudyNoon_40kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.5822649822496813
+   },
+   {
+    "episode": "ep010_CCRs_ClearNoon_40kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.2031363345514614
+   },
+   {
+    "episode": "ep011_CCRs_WetCloudyNoon_40kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.3340012192693957
+   },
+   {
+    "episode": "ep012_CCRs_ClearNoon_50kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.7620518071865534
+   },
+   {
+    "episode": "ep013_CCRs_WetCloudyNoon_50kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.418331821319871
+   },
+   {
+    "episode": "ep014_CCRs_ClearNoon_50kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.088919370661442
+   },
+   {
+    "episode": "ep015_CCRs_WetCloudyNoon_50kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.9974889393623436
+   },
+   {
+    "episode": "ep016_CCRs_ClearNoon_50kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 2.188600598956945
+   },
+   {
+    "episode": "ep017_CCRs_WetCloudyNoon_50kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.452993107814778
+   },
+   {
+    "episode": "ep018_CCRs_ClearNoon_60kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.839799856605289
+   },
+   {
+    "episode": "ep019_CCRs_WetCloudyNoon_60kmh_tt",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.633587031870108
+   },
+   {
+    "episode": "ep020_CCRs_ClearNoon_60kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.8756005788811154
+   },
+   {
+    "episode": "ep021_CCRs_WetCloudyNoon_60kmh_patrol_2021",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.7060656578403275
+   },
+   {
+    "episode": "ep022_CCRs_ClearNoon_60kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.8845789579610495
+   },
+   {
+    "episode": "ep023_CCRs_WetCloudyNoon_60kmh_sprinter",
+    "scenario": "CCRs",
+    "gt_ttc_at_first_warning": 1.777693963263387
+   },
+   {
+    "episode": "ep024_CCRm_ClearNoon_50kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.0334571419412355
+   },
+   {
+    "episode": "ep025_CCRm_WetCloudyNoon_50kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.5919748561125384
+   },
+   {
+    "episode": "ep026_CCRm_ClearNoon_50kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.3674792909646003
+   },
+   {
+    "episode": "ep027_CCRm_WetCloudyNoon_50kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.0849416655809847
+   },
+   {
+    "episode": "ep028_CCRm_ClearNoon_50kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.9375173579108296
+   },
+   {
+    "episode": "ep029_CCRm_WetCloudyNoon_50kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.9158340983995625
+   },
+   {
+    "episode": "ep030_CCRm_ClearNoon_70kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.9980560704110732
+   },
+   {
+    "episode": "ep031_CCRm_WetCloudyNoon_70kmh_tt",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 2.100312035228477
+   },
+   {
+    "episode": "ep032_CCRm_ClearNoon_70kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.9938962660169344
+   },
+   {
+    "episode": "ep033_CCRm_WetCloudyNoon_70kmh_patrol_2021",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.9791801911694806
+   },
+   {
+    "episode": "ep034_CCRm_ClearNoon_70kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.8206328735215658
+   },
+   {
+    "episode": "ep035_CCRm_WetCloudyNoon_70kmh_sprinter",
+    "scenario": "CCRm",
+    "gt_ttc_at_first_warning": 1.9978093197169617
+   },
+   {
+    "episode": "ep036_CCRb_ClearNoon_50kmh_tt_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.7480069816684378
+   },
+   {
+    "episode": "ep037_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.7092934051745962
+   },
+   {
+    "episode": "ep038_CCRb_ClearNoon_50kmh_sprinter_g12_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.919557517410865
+   },
+   {
+    "episode": "ep039_CCRb_ClearNoon_50kmh_tt_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.8373504626488831
+   },
+   {
+    "episode": "ep040_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.7998640111516427
+   },
+   {
+    "episode": "ep041_CCRb_ClearNoon_50kmh_sprinter_g12_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.0493817344510181
+   },
+   {
+    "episode": "ep042_CCRb_ClearNoon_50kmh_tt_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.8071122272459363
+   },
+   {
+    "episode": "ep043_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 0.8520670712962145
+   },
+   {
+    "episode": "ep044_CCRb_ClearNoon_50kmh_sprinter_g40_b0.4",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.3113511517592453
+   },
+   {
+    "episode": "ep045_CCRb_ClearNoon_50kmh_tt_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.2805834976661559
+   },
+   {
+    "episode": "ep046_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.5781712063105353
+   },
+   {
+    "episode": "ep047_CCRb_ClearNoon_50kmh_sprinter_g40_b0.8",
+    "scenario": "CCRb",
+    "gt_ttc_at_first_warning": 1.364835782679322
+   },
+   {
+    "episode": "ep048_CCRb70_ClearNoon_70kmh_tt_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 1.1334758662003126
+   },
+   {
+    "episode": "ep049_CCRb70_ClearNoon_70kmh_patrol_2021_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 1.556628965784288
+   },
+   {
+    "episode": "ep050_CCRb70_ClearNoon_70kmh_sprinter_g40_b0.8",
+    "scenario": "CCRb70",
+    "gt_ttc_at_first_warning": 1.3197108804869688
+   }
+  ],
+  "summary": {
+   "events": 51,
+   "warned": 51,
+   "median_gt_ttc_at_warning_s": 1.839799856605289,
+   "warned_at_gt_ttc_ge_2.5s": 2,
+   "warned_at_gt_ttc_ge_2.0s": 16,
+   "warned_at_gt_ttc_ge_1.5s": 36,
+   "warned_at_gt_ttc_ge_1.0s": 45,
+   "by_scenario_median": {
+    "CCRb": 0.9844696259309416,
+    "CCRb70": 1.3197108804869688,
+    "CCRm": 1.9979326950640175,
+    "CCRs": 1.9935724199470801
+   }
+  }
+ }
+}

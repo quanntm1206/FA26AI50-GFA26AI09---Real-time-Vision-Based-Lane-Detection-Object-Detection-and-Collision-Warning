@@ -1,0 +1,272 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "corridor_frame_v1",
+  "title": "Ego corridor frame: centre-line state, ground polygons, track assignments",
+  "description": "One JSONL row per camera frame from runtime/ego_corridor.py (draft aligned with lane_frame_v1; keywords are draft-07 for jsonschema_lite).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "frame_id",
+    "timestamp_ns",
+    "camera_profile_id",
+    "corridor",
+    "polygons_ground_m",
+    "assignments"
+  ],
+  "properties": {
+    "schema": {
+      "enum": [
+        "corridor_frame_v1"
+      ]
+    },
+    "frame_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp_ns": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "camera_profile_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "corridor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "confidence",
+        "width_m",
+        "width_source",
+        "centerline_coeffs",
+        "adjacent_left",
+        "adjacent_right",
+        "age_ms",
+        "reject_reason"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "detected",
+            "held",
+            "virtual"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "width_m": {
+          "type": "number"
+        },
+        "width_source": {
+          "enum": [
+            "measured",
+            "session_median",
+            "default",
+            "cold_start_param"
+          ]
+        },
+        "centerline_coeffs": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        },
+        "adjacent_left": {
+          "enum": [
+            "detected",
+            "assumed",
+            "none"
+          ]
+        },
+        "adjacent_right": {
+          "enum": [
+            "detected",
+            "assumed",
+            "none"
+          ]
+        },
+        "age_ms": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "reject_reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "polygons_ground_m": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ego"
+      ],
+      "properties": {
+        "ego": {
+          "$ref": "#/definitions/polygon"
+        },
+        "adj_left": {
+          "$ref": "#/definitions/polygon"
+        },
+        "adj_right": {
+          "$ref": "#/definitions/polygon"
+        }
+      }
+    },
+    "assignments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/assignment"
+      }
+    },
+    "horizon": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offset_deg",
+        "n_window",
+        "updated",
+        "source"
+      ],
+      "properties": {
+        "offset_deg": {
+          "type": "number"
+        },
+        "n_window": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updated": {
+          "type": "boolean"
+        },
+        "source": {
+          "enum": [
+            "objects",
+            "none"
+          ]
+        }
+      }
+    }
+  },
+  "definitions": {
+    "polygon": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "number"
+        }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "track_id",
+        "label",
+        "bin",
+        "lateral_m",
+        "longitudinal_m",
+        "lateral_offset_from_center_m",
+        "overlap_ego",
+        "straddling",
+        "lateral_velocity_mps",
+        "predicted_bin",
+        "confidence",
+        "reason"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "track_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "bin": {
+          "enum": [
+            "ego",
+            "adj_left",
+            "adj_right",
+            "watch",
+            "outside",
+            "unknown"
+          ]
+        },
+        "lateral_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "longitudinal_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "lateral_offset_from_center_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "overlap_ego": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "straddling": {
+          "type": "boolean"
+        },
+        "lateral_velocity_mps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "predicted_bin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

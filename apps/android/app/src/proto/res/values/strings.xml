@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ADAS Proto v1</string>
+    <string name="proto_banner">Research prototype – not a safety system</string>
+
+    <!-- amendment 6 (CAL): setup screen of the virtual lane -->
+    <string name="setup_lane_virtual">Setup lane ảo</string>
+    <string name="cal_title">Setup lane ảo</string>
+    <string name="cal_step_straight">Chạy thẳng giữa làn 10 giây</string>
+    <string name="cal_step_left">Cho bánh trái đè vạch trái 3 giây</string>
+    <string name="cal_step_right">Cho bánh phải đè vạch phải 3 giây</string>
+    <string name="cal_step_done">Xong. Bấm Save để lưu.</string>
+    <string name="cal_press_start">Xe vào vị trí rồi bấm Start.</string>
+    <string name="cal_progress">%1$d%% – %2$d mẫu</string>
+    <string name="cal_loading">Đang tải model lane…</string>
+    <string name="cal_no_model">Không mở được model lane</string>
+    <string name="cal_no_camera">Cần quyền camera</string>
+    <string name="cal_saved">Đã lưu lane ảo</string>
+    <string name="cal_reset_done">Đã xóa lane ảo đã lưu</string>
+    <string name="cal_nothing_to_save">Chưa có kết quả để lưu</string>
+    <string name="cal_stored">Đang lưu: x trái %1$d, x phải %2$d, điểm tụ (%3$d, %4$d)</string>
+    <string name="cal_none_stored">Chưa có lane ảo đã lưu (dùng hình học 1,8 m)</string>
+    <string name="cal_start">Start</string>
+    <string name="cal_retry">Retry</string>
+    <string name="cal_save">Save</string>
+    <string name="cal_reset">Reset</string>
+    <string name="cal_fail_vp_few">Thấy vạch hai bên quá ít. Chạy trên đoạn đường có vạch rõ rồi Retry.</string>
+    <string name="cal_fail_vp_unstable">Điểm tụ không ổn định. Giữ xe thẳng rồi Retry.</string>
+    <string name="cal_fail_no_left">Không thấy vạch trái. Retry.</string>
+    <string name="cal_fail_no_right">Không thấy vạch phải. Retry.</string>
+    <string name="cal_fail_order">Vạch trái nằm bên phải vạch phải. Retry.</string>
+    <string name="cal_fail_width">Khoảng cách hai vạch không hợp lý. Retry.</string>
+</resources>

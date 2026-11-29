@@ -1,0 +1,30 @@
+{
+ "fcw_v1": {
+  "events": 51,
+  "warned": 51,
+  "warned_ge_2.0s": 34,
+  "warned_ge_1.5s": 44,
+  "median_gt_ttc_at_warning_s": 2.186240620302267
+ },
+ "carla_fa_v1": {
+  "minutes": 30.0,
+  "false_onsets": 8,
+  "per_10min": 2.6666666666666665
+ },
+ "a73_v2_dev": {
+  "minutes": 29.995,
+  "onsets": 72,
+  "per_10min": 24.004000666777795
+ },
+ "reference_E4_same_pools": {
+  "fcw_v1_ge_2s": "31/51 (gate grid R=none,A=0)",
+  "carla_fa_v1_per_10min": 5.67,
+  "a73_v2_onsets_per_10min": 28.7
+ },
+ "params": {
+  "K": 3,
+  "THR": 3.5,
+  "DEB": 2,
+  "MIN_PTS": 8
+ }
+}

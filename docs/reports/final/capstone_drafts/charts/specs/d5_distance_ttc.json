@@ -1,0 +1,461 @@
+{
+ "type": "arch",
+ "venue": "word",
+ "theme": "cvpr-pastel",
+ "font_size": 6,
+ "nodes": [
+  {
+   "id": "det",
+   "shape": "box",
+   "pos": [
+    0.0,
+    4.3
+   ],
+   "size": [
+    3.0,
+    2.0
+   ],
+   "kind": "input",
+   "label": "Detector box\nper track:\nheight h, bottom\nrow y2, class",
+   "label_pos": "on"
+  },
+  {
+   "id": "size",
+   "shape": "box",
+   "pos": [
+    3.45,
+    8.4
+   ],
+   "size": [
+    3.0,
+    1.9
+   ],
+   "kind": "ours",
+   "label": "Size cue\nZ = f H / h\nper-class height prior\n(V2-M: nearest face)",
+   "label_pos": "on"
+  },
+  {
+   "id": "road",
+   "shape": "box",
+   "pos": [
+    3.45,
+    6.1
+   ],
+   "size": [
+    3.0,
+    1.6
+   ],
+   "kind": "neck",
+   "label": "Road-plane cue\nfrom y2, horizon row,\ncamera height",
+   "label_pos": "on"
+  },
+  {
+   "id": "fuse",
+   "shape": "box",
+   "pos": [
+    6.9,
+    7.2
+   ],
+   "size": [
+    3.0,
+    1.6
+   ],
+   "kind": "fusion",
+   "label": "Fusion, log space\ninverse-variance\nweights (FUc)",
+   "label_pos": "on"
+  },
+  {
+   "id": "rng",
+   "shape": "box",
+   "pos": [
+    10.350000000000001,
+    7.2
+   ],
+   "size": [
+    3.0,
+    1.6
+   ],
+   "kind": "ours",
+   "label": "Range Z\nphone default:\nv2m = size cue only",
+   "label_pos": "on"
+  },
+  {
+   "id": "fucf",
+   "shape": "box",
+   "pos": [
+    10.350000000000001,
+    5.7
+   ],
+   "size": [
+    3.0,
+    1.0
+   ],
+   "kind": "neutral",
+   "label": "FUc: FAIL on\nwarning recall",
+   "label_pos": "on",
+   "edge_color": "#D55E00",
+   "dashed": true,
+   "bold": true
+  },
+  {
+   "id": "lnh",
+   "shape": "box",
+   "pos": [
+    3.45,
+    2.2
+   ],
+   "size": [
+    3.0,
+    1.6
+   ],
+   "kind": "head",
+   "label": "$\\ln h$ over time\n(height prior\ncancels)",
+   "label_pos": "on"
+  },
+  {
+   "id": "ls5",
+   "shape": "box",
+   "pos": [
+    6.9,
+    3.3
+   ],
+   "size": [
+    3.0,
+    1.6
+   ],
+   "kind": "head",
+   "label": "LS-5\nleast-squares slope\nover 5 frames",
+   "label_pos": "on"
+  },
+  {
+   "id": "ekf",
+   "shape": "box",
+   "pos": [
+    6.9,
+    0.75
+   ],
+   "size": [
+    3.0,
+    2.1
+   ],
+   "kind": "ours",
+   "label": "EKF-h\nstate [ln scale,\nr = 1/TTC]\nconst. rel. velocity,\nhysteresis",
+   "label_pos": "on"
+  },
+  {
+   "id": "ttc",
+   "shape": "box",
+   "pos": [
+    10.350000000000001,
+    2.2
+   ],
+   "size": [
+    3.0,
+    1.4
+   ],
+   "kind": "output",
+   "label": "TTC",
+   "label_pos": "on"
+  },
+  {
+   "id": "g40",
+   "shape": "box",
+   "pos": [
+    13.8,
+    2.2
+   ],
+   "size": [
+    3.0,
+    1.4
+   ],
+   "kind": "ours",
+   "label": "Gate on40",
+   "label_pos": "on"
+  },
+  {
+   "id": "warn",
+   "shape": "box",
+   "pos": [
+    17.25,
+    1.7
+   ],
+   "size": [
+    3.0,
+    2.4
+   ],
+   "kind": "output",
+   "label": "Warning\nlevel 1: TTC <= 2.7 s\nlevel 2: TTC <= 1.5 s",
+   "label_pos": "on"
+  },
+  {
+   "id": "klt",
+   "shape": "box",
+   "pos": [
+    6.9,
+    -1.0
+   ],
+   "size": [
+    3.0,
+    1.3
+   ],
+   "kind": "neutral",
+   "label": "T3 research:\n+ KLT scale cue\nNO-GO",
+   "label_pos": "on",
+   "edge_color": "#D55E00",
+   "dashed": true,
+   "bold": true
+  },
+  {
+   "id": "rB1",
+   "shape": "box",
+   "pos": [
+    14.15,
+    9.35
+   ],
+   "size": [
+    1.65,
+    0.95
+   ],
+   "kind": "neutral",
+   "label": "B1\ntextbook\nheights",
+   "label_pos": "on",
+   "dashed": false
+  },
+  {
+   "id": "rB2",
+   "shape": "box",
+   "pos": [
+    15.92,
+    9.35
+   ],
+   "size": [
+    1.65,
+    0.95
+   ],
+   "kind": "neutral",
+   "label": "B2\nDisNet",
+   "label_pos": "on",
+   "dashed": false
+  },
+  {
+   "id": "rV2",
+   "shape": "box",
+   "pos": [
+    17.69,
+    9.35
+   ],
+   "size": [
+    1.65,
+    0.95
+   ],
+   "kind": "neutral",
+   "label": "V2\nper-class\nheight",
+   "label_pos": "on",
+   "dashed": false
+  },
+  {
+   "id": "rV2M",
+   "shape": "box",
+   "pos": [
+    14.15,
+    8.23
+   ],
+   "size": [
+    1.65,
+    0.95
+   ],
+   "kind": "ours",
+   "label": "V2-M\nnearest\nface",
+   "label_pos": "on",
+   "dashed": false
+  },
+  {
+   "id": "rFUc",
+   "shape": "box",
+   "pos": [
+    15.92,
+    8.23
+   ],
+   "size": [
+    1.65,
+    0.95
+   ],
+   "kind": "neutral",
+   "label": "FUc\nsize + road\nplane",
+   "label_pos": "on",
+   "dashed": false
+  },
+  {
+   "id": "rL12",
+   "shape": "box",
+   "pos": [
+    17.69,
+    8.23
+   ],
+   "size": [
+    1.65,
+    0.95
+   ],
+   "kind": "neutral",
+   "label": "L1 / L2\nlearned\n(research)",
+   "label_pos": "on",
+   "dashed": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "det",
+   "to": "size",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "style": "accent"
+  },
+  {
+   "from": "det",
+   "to": "road",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh"
+  },
+  {
+   "from": "det",
+   "to": "lnh",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "style": "accent"
+  },
+  {
+   "from": "size",
+   "to": "fuse",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh"
+  },
+  {
+   "from": "road",
+   "to": "fuse",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh"
+  },
+  {
+   "from": "fuse",
+   "to": "rng",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "style": "skip"
+  },
+  {
+   "from": "size",
+   "to": "rng",
+   "from_anchor": "top",
+   "to_anchor": "top",
+   "route": "over",
+   "rad": -0.25,
+   "style": "accent"
+  },
+  {
+   "from": "rng",
+   "to": "fucf",
+   "from_anchor": "bottom",
+   "to_anchor": "top",
+   "style": "skip"
+  },
+  {
+   "from": "lnh",
+   "to": "ls5",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh"
+  },
+  {
+   "from": "lnh",
+   "to": "ekf",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "style": "accent"
+  },
+  {
+   "from": "ls5",
+   "to": "ttc",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh"
+  },
+  {
+   "from": "ekf",
+   "to": "ttc",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "connector": "elbow",
+   "elbow": "hvh",
+   "style": "accent"
+  },
+  {
+   "from": "ttc",
+   "to": "g40",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "style": "accent"
+  },
+  {
+   "from": "g40",
+   "to": "warn",
+   "from_anchor": "right",
+   "to_anchor": "left",
+   "style": "accent"
+  },
+  {
+   "from": "ekf",
+   "to": "klt",
+   "from_anchor": "bottom",
+   "to_anchor": "top",
+   "style": "skip"
+  }
+ ],
+ "panels": [
+  {
+   "id": "lad",
+   "members": [
+    "rB1",
+    "rB2",
+    "rV2",
+    "rV2M",
+    "rFUc",
+    "rL12"
+   ],
+   "title": "Distance ladder (rungs)",
+   "style": "dotted",
+   "pad": 0.3
+  }
+ ],
+ "texts": [
+  {
+   "x": 3.45,
+   "y": 10.7,
+   "text": "Distance: range Z",
+   "size": 7,
+   "ha": "left",
+   "va": "bottom"
+  },
+  {
+   "x": 3.45,
+   "y": 4.45,
+   "text": "Time to collision",
+   "size": 7,
+   "ha": "left",
+   "va": "bottom"
+  }
+ ]
+}

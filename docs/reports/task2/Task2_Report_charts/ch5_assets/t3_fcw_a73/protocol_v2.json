@@ -1,0 +1,20 @@
+{
+  "schema": "protocol-v1",
+  "id": "fcw_scale_a73_false_alarm_v2",
+  "created": "2026-10-16",
+  "supersedes": "fcw_scale_a73_false_alarm_v1 — that run showed the hook marks every A73 track lane_relation UNKNOWN (CALIBRATION_INVALID / LANE_INVALID_OR_STALE), so no lead was ever selected and 0 warnings was not a measurement (result kept: onsets_v1.json, sanity_v1.json). Its 3 clips are now DEV (lead coverage only, dev_lead_coverage_v1.json; no warning counts were computed with the fallback on them).",
+  "question": "False-warning rate of the frozen FCW rule (E4 Kalman ln(h), TTC < 3.5 s, debounce 2 @10 Hz) with lead source lane+corridor (corridor bin 'ego' used only when lane relation is UNKNOWN) on real normal driving never used for any selection.",
+  "data": {
+    "clips": ["LaneTeach_20261004_105903.mp4", "LaneTeach_20261004_111903.mp4", "LaneTeach_20261004_130656.mp4"],
+    "segment": "first 600 s of each clip",
+    "resample": "ffmpeg -vf fps=10 (JPEG q 3, full 1920x1080)",
+    "camera": "quan_provides/camera_profiles/a73/<clip>.json"
+  },
+  "runtime": "Khang run_parallel.py --profile v22_pkg10 --source-fps 10 --fcw-scale --fcw-lead-source lane+corridor (code: branch cursor/fcw-corridor-lead, commit recorded in result)",
+  "metrics": {
+    "primary": "warning onsets per minute (onset = warning false->true)",
+    "secondary": "warning frames per minute; frames with a lead; each onset labelled by visual inspection of the onset frame and the frame 1 s before: TRUE_HAZARD (closing fast on an in-lane vehicle at short gap, braking lead, cut-in close ahead), FALSE (no closing hazard), UNCLEAR",
+    "labelling": "Claude on the owner's own A73 frames; labels written to labels_v2.json before totals; UNCLEAR reported separately"
+  },
+  "decision": "report-only; no rule or threshold change from this data. FALSE onsets > 1 per 10 min -> FCW not deployable by default."
+}

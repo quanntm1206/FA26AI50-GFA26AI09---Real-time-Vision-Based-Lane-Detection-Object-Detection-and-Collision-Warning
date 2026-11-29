@@ -1,0 +1,9 @@
+# Install PyTorch with CUDA first from https://pytorch.org/get-started/locally/ (match your driver), then:
+ultralytics==8.4.171
+onnx>=1.16
+onnxruntime-gpu[cuda,cudnn]>=1.30 ; platform_system != "Darwin"   # pulls CUDA 13 runtime via pip; runner calls onnxruntime.preload_dlls()
+transformers>=4.56   # uses the `dtype=` argument
+pillow>=10
+pandas>=2.0
+matplotlib>=3.8
+pytest>=8

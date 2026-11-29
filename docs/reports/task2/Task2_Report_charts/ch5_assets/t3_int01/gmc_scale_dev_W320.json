@@ -1,0 +1,10 @@
+{
+ "variant": "W320",
+ "split": "dev",
+ "metrics": {
+  "IDF1": 0.830147,
+  "ID_switches": 88,
+  "MOTA": 0.726691,
+  "HOTA": null
+ }
+}

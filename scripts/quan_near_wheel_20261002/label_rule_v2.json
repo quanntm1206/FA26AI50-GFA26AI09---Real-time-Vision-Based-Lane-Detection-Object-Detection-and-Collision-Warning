@@ -1,0 +1,16 @@
+{
+  "schema": "quan-near-wheel-label-rule-v2",
+  "status": "locked_before_labeling_v2",
+  "supersedes": "protocol_ch_v1.json label_rule (v1 labels kept: labels_dev_town04_v1.json, coverage 0.2854, gate fail)",
+  "reason": "v1 band (rows below the contact) is ground in front of the wheel where the outside stripe leaves the back-looking camera FOV; the projection puts the stripe at the wheel's longitudinal position near the contact row itself (outside_1m v=377 vs contact v=392). Diagnosed on Town04 development data only; Town05 untouched.",
+  "one_revision_policy": "single principled revision; result accepted whatever it is; gate thresholds unchanged",
+  "band_rows_around_contact": [-40, 40],
+  "min_rows_with_stripe": 12,
+  "require_rows_on_both_sides_of_contact": true,
+  "stripe_tag": 24,
+  "fit": "least-squares line x(v) over stripe centres of the run nearest the contact column in each band row (interpolation at contact row)",
+  "uncertainty_px": "max(residual_std, 1) * sqrt(1 + leverage at contact row)",
+  "unknown_if_uncertainty_px_gt": 6.0,
+  "unknown_if_abs_margin_px_lt_uncertainty": true,
+  "dashed_gap_policy": "no interpolation across frames; frame without enough own stripe rows on both sides is unknown"
+}

@@ -1,0 +1,62 @@
+{
+  "schema": "object-rv2-result-v1",
+  "model": "yolov8s",
+  "run_name": "yolov8s_seed17",
+  "smoke": false,
+  "created_utc": "2026-10-07T16:08:32.253986+00:00",
+  "environment": {
+    "python": "3.11.16",
+    "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "torch": "2.11.0+cu128",
+    "ultralytics": "8.4.171",
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "cuda": "12.8",
+    "gpu_mem_gb": 17.1
+  },
+  "protocol_sha256": "3f9e68ada796bffcafae2dc1180a441e4285d36035299a63f7c85714644bd042",
+  "overrides": {
+    "workers": {
+      "used": 4
+    }
+  },
+  "pretrained_weights_sha256": "1f47a78bf100391c2a140b7ac73a1caae18c32779be7d310658112f7ac9aa78a",
+  "data_yaml": "/home/admin_mugen/adas_object_work/datasets/bdd100k_det_yolo/data.yaml",
+  "dataset_pack_sha256": "ac06bdd9e770b915cb40feac2af6885b522c97c0ec3d462761f239d2f2843055",
+  "machine": "machine_3_heavy",
+  "speed_ms_this_machine": {
+    "preprocess": 0.24212964286271016,
+    "inference": 2.0304537784133574,
+    "loss": 0.0003054685716051608,
+    "postprocess": 0.8016700130712706
+  },
+  "speed_note": "machine-specific; final latency only from benchmark_latency.py on the common RTX 4060 laptop",
+  "params": 11139470,
+  "gflops": 28.6614016,
+  "params_fused": 11129454,
+  "gflops_fused": 28.452096,
+  "best_pt": {
+    "path": "/home/admin_mugen/adas_object_work/results_machine_3_heavy/runs/yolov8s_seed17/weights/best.pt",
+    "bytes": 22501802,
+    "sha256": "b8df7a7bb73f36026a648224eb0a3ae7f4e6bba6826287928fc1cfd5fcef009c"
+  },
+  "train_wall_s": 22359.0,
+  "metrics_val": {
+    "mAP50": 0.5305527048899517,
+    "mAP50_95": 0.299906982381243,
+    "precision": 0.739352337295997,
+    "recall": 0.47342969278262004,
+    "per_class_mAP50_95": {
+      "pedestrian": 0.3047689325380863,
+      "rider": 0.23151417050145734,
+      "car": 0.4823739790660616,
+      "truck": 0.4649883000219342,
+      "bus": 0.48312222872632526,
+      "train": 0.00037142857142857143,
+      "motorcycle": 0.21768615916098297,
+      "bicycle": 0.2287688085833633,
+      "traffic light": 0.23736947740457684,
+      "traffic sign": 0.34810633923821366
+    }
+  }
+}

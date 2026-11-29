@@ -1,0 +1,193 @@
+{
+ "note": "Review 2 (object), section 3.2b: same-parent comparisons on the merged ground truth GT3 (eval_all_{A,B}, remap on),\nsession-cluster paired bootstrap (same code as cluster_boot.py: 2000 draws, seed 17).\nD4 mask-on (3 seeds) - D1 seed 17, and D4 mask-on - Control (3 seeds); D4, control and D1 s17 share the D1 s17 parent.\nWrites /mnt/d/FA26AI71_d4/taskC/gt3_same_parent.json (copy next to this script).",
+ "tests": {
+  "foldA_d4on_minus_d1s17": {
+   "mean": 0.0007702021643081203,
+   "ci95": [
+    -0.03467130580059191,
+    0.052497165206730305
+   ],
+   "ci_above_zero": false,
+   "n_frames": 298,
+   "n_clusters": 11,
+   "draws": 2000,
+   "seed": 17,
+   "left_seed_aps": [
+    0.6380053035737543,
+    0.6322870614828365,
+    0.629132396438883
+   ],
+   "right_seed_aps": [
+    0.6323713850008498
+   ],
+   "files": {
+    "left": [
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/d4_foldB_s17_maskon_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/d4_foldB_s29_maskon_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/d4_foldB_s43_maskon_remapon.json"
+    ],
+    "right": [
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/d1_rfs_testA_remapon.json"
+    ]
+   }
+  },
+  "foldA_d4on_minus_control": {
+   "mean": 0.006395308053700255,
+   "ci95": [
+    -0.02599508676874841,
+    0.05377912482349549
+   ],
+   "ci_above_zero": false,
+   "n_frames": 298,
+   "n_clusters": 11,
+   "draws": 2000,
+   "seed": 17,
+   "left_seed_aps": [
+    0.6380053035737543,
+    0.6322870614828365,
+    0.629132396438883
+   ],
+   "right_seed_aps": [
+    0.6212103029122301,
+    0.6313921969841657,
+    0.627636337437977
+   ],
+   "files": {
+    "left": [
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/d4_foldB_s17_maskon_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/d4_foldB_s29_maskon_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/d4_foldB_s43_maskon_remapon.json"
+    ],
+    "right": [
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/ctl17_testA_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/ctl29_testA_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/ctl43_testA_remapon.json"
+    ]
+   }
+  },
+  "foldA_control_minus_d1s17": {
+   "mean": -0.005625105889392135,
+   "ci95": [
+    -0.013912433935396406,
+    0.004517452466613682
+   ],
+   "ci_above_zero": false,
+   "n_frames": 298,
+   "n_clusters": 11,
+   "draws": 2000,
+   "seed": 17,
+   "left_seed_aps": [
+    0.6212103029122301,
+    0.6313921969841657,
+    0.627636337437977
+   ],
+   "right_seed_aps": [
+    0.6323713850008498
+   ],
+   "files": {
+    "left": [
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/ctl17_testA_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/ctl29_testA_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/ctl43_testA_remapon.json"
+    ],
+    "right": [
+     "/mnt/d/FA26AI71_d4/eval_all_A/scores/d1_rfs_testA_remapon.json"
+    ]
+   }
+  },
+  "foldB_d4on_minus_d1s17": {
+   "mean": 0.032764257516927575,
+   "ci95": [
+    0.0053728232374785885,
+    0.055607055128498756
+   ],
+   "ci_above_zero": true,
+   "n_frames": 299,
+   "n_clusters": 12,
+   "draws": 2000,
+   "seed": 17,
+   "left_seed_aps": [
+    0.6699769302074843,
+    0.6598449589730951,
+    0.6571061180967948
+   ],
+   "right_seed_aps": [
+    0.6295450782421971
+   ],
+   "files": {
+    "left": [
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/d4_foldA_s17_maskon_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/d4_foldA_s29_maskon_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/d4_foldA_s43_maskon_remapon.json"
+    ],
+    "right": [
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/d1_rfs_testB_remapon.json"
+    ]
+   }
+  },
+  "foldB_d4on_minus_control": {
+   "mean": 0.02991108767072037,
+   "ci95": [
+    0.002485760616757468,
+    0.05114994974498336
+   ],
+   "ci_above_zero": true,
+   "n_frames": 299,
+   "n_clusters": 12,
+   "draws": 2000,
+   "seed": 17,
+   "left_seed_aps": [
+    0.6699769302074843,
+    0.6598449589730951,
+    0.6571061180967948
+   ],
+   "right_seed_aps": [
+    0.635482630042276,
+    0.6306493142879745,
+    0.6310627999349624
+   ],
+   "files": {
+    "left": [
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/d4_foldA_s17_maskon_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/d4_foldA_s29_maskon_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/d4_foldA_s43_maskon_remapon.json"
+    ],
+    "right": [
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/ctl17_testB_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/ctl29_testB_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/ctl43_testB_remapon.json"
+    ]
+   }
+  },
+  "foldB_control_minus_d1s17": {
+   "mean": 0.002853169846207204,
+   "ci95": [
+    0.00037227284894074956,
+    0.007540817480290187
+   ],
+   "ci_above_zero": true,
+   "n_frames": 299,
+   "n_clusters": 12,
+   "draws": 2000,
+   "seed": 17,
+   "left_seed_aps": [
+    0.635482630042276,
+    0.6306493142879745,
+    0.6310627999349624
+   ],
+   "right_seed_aps": [
+    0.6295450782421971
+   ],
+   "files": {
+    "left": [
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/ctl17_testB_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/ctl29_testB_remapon.json",
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/ctl43_testB_remapon.json"
+    ],
+    "right": [
+     "/mnt/d/FA26AI71_d4/eval_all_B/scores/d1_rfs_testB_remapon.json"
+    ]
+   }
+  }
+ }
+}

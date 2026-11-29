@@ -1,0 +1,2 @@
+INVALID for lane timing: onnxruntime-gpu 1.30 could not load CUDA 13 libs (see A_*.log 'Failed to create CUDAExecutionProvider'), so UFLD ran on CPU.
+Depth used the Hugging Face pipeline (PIL pre/post + upsampling). Kept only as evidence; superseded by bench_rtx5060ti_v2.

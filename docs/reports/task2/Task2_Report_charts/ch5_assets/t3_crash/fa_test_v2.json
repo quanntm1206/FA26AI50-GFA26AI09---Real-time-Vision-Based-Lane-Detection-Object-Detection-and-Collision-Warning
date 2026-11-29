@@ -1,0 +1,31 @@
+{
+ "schema": "crash-fa-test-v1",
+ "minutes": 29.31,
+ "false_onsets": 6,
+ "per_10min": 2.047432178809077,
+ "ci95_per_10min": [
+  0.7513715248219931,
+  4.456397892004328
+ ],
+ "by_scenario": {
+  "FOLLOW": {
+   "frames": 14237,
+   "onsets": 3,
+   "per_10min": 1.2643113015382454
+  },
+  "CUTIN": {
+   "frames": 2232,
+   "onsets": 3,
+   "per_10min": 8.064516129032258
+  },
+  "ADJPASS": {
+   "frames": 1114,
+   "onsets": 0,
+   "per_10min": 0.0
+  }
+ },
+ "runtime_vs_replay": {
+  "frames": 17983,
+  "warning_differ": 0
+ }
+}

@@ -1,0 +1,4 @@
+session,reason,evidence_frame
+VID_095,stationary_wall_not_road,dashcam_frames/VID_095_0010.jpg
+VID_101,stationary_wall_not_road,dashcam_frames/VID_101_0010.jpg
+VID_190,parking_garage_not_road,dashcam_frames/VID_190_0010.jpg

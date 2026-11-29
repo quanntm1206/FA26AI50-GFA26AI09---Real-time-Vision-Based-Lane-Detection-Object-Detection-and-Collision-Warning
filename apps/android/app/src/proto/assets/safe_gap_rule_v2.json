@@ -1,0 +1,69 @@
+{
+ "schema": "quan-safe-gap-rule-v2",
+ "source": {
+  "title": "Thông tư 38/2024/TT-BGTVT, Điều 11 khoản 2 điểm a",
+  "issued": "2024-11-15",
+  "effective": "2025-01-01",
+  "url": "https://luatvietnam.vn/giao-thong/thong-tu-38-2024-tt-bgtvt-toc-do-khoang-cach-an-toan-cua-xe-may-chuyen-dung-tham-gia-giao-thong-375831-d1.html",
+  "retrieved": "2026-10-13",
+  "replaces": "Thông tư 31/2019/TT-BGTVT"
+ },
+ "conditions": "dry road, no fog, not slippery, flat straight road, adequate visibility (clause 2a)",
+ "table_kmh_m": [
+  [
+   60.0,
+   60.0,
+   35.0
+  ],
+  [
+   60.0,
+   80.0,
+   55.0
+  ],
+  [
+   80.0,
+   100.0,
+   70.0
+  ],
+  [
+   100.0,
+   120.0,
+   100.0
+  ]
+ ],
+ "table_semantics": "row [lo, hi, gap]: first row applies to V == 60; other rows lo < V <= hi",
+ "below_60_rule": {
+  "type": "time_headway",
+  "seconds": 2.0,
+  "basis": "law sets no metre value below 60 km/h; project choice (user 2026-10-13)"
+ },
+ "above_120": {
+  "gap_m": 100.0,
+  "reason_code": "OUT_OF_TABLE"
+ },
+ "adverse_conditions_reason_code": "ADVERSE_CONDITIONS_LARGER_GAP_REQUIRED",
+ "adverse_policy": {
+  "type": "multiplier",
+  "factor": 2.0,
+  "applies_to": [
+   "rain",
+   "wet_road",
+   "fog",
+   "low_visibility"
+  ],
+  "status": "PROJECT POLICY, not law (TT 38/2024 Art. 11 cl. 2b says 'larger' without a number)",
+  "evidence": [
+   "UK Highway Code Rule 126: gap at least doubled on wet roads (gov.uk, checked 2026-10-13)",
+   "NY DMV manual: 3-4 s in bad weather vs 2 s (checked 2026-10-13)",
+   "RACQ: 2 s dry, 4 s rain",
+   "kinematic check artifacts/risk/safe_gap_20261013/p4/kinematic_policy_check.json: 2x law gap avoids collision in S1-S3 for mu 0.8/0.5/0.4 and t_r 1.0-1.5 s; law_dry fails S3 in wet; stop_wet fails S3 at mu 0.4"
+  ]
+ },
+ "visibility_check": {
+  "rule": "if a visible range V_vis (m) is given: flag SPEED_TOO_HIGH_FOR_VISIBILITY when v*t_r + v^2/(2*mu*g) > V_vis",
+  "t_r_s": 1.5,
+  "mu_wet": 0.5,
+  "mu_dry": 0.8,
+  "source": "StVO §3(1), UK Highway Code Rule 235 ('stop within the distance you can see')"
+ }
+}

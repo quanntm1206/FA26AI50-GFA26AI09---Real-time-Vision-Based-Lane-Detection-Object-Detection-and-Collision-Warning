@@ -1,0 +1,131 @@
+{
+  "schema": "size-prior-v1",
+  "status": "TEMPLATE_KHANG_MUST_FILL",
+  "owner": "Khang",
+  "use": "object_length/width/height_m and dimension_sigma_m inputs of adas_baselines.depth.geometric.estimate_size_range",
+  "rules": [
+    "every value must be a positive number in metres; sigma = 1 standard deviation of the class population, not a guess",
+    "citation must name a verifiable source (dataset statistics such as KITTI/nuScenes 3D box stats, or a published standard) with URL and access date",
+    "do NOT tune priors on the CARLA evaluation set used for distance_eval.json",
+    "two_wheeler_units: fill L/W/H/sigma for motorcycle_ridden / motorcycle_parked / bicycle_ridden / bicycle_parked (same citation rule as classes). Fusion should size-range a track_frame two_wheelers[] unit from the matching key (ridden + subtype); VN bicycle labels are unreliable — prefer motorcycle_* when subtype is unknown on scooters."
+  ],
+  "classes": {
+    "car": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "truck": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "bus": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "person": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "bicycle": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "motorcycle": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    }
+  },
+  "vehicle_types_rule": "one entry per class of protocol/vehicle_type_protocol_v1.json heads (car head: low, tall, pickup, minibus_van; truck head runtime outputs: pickup, work_van, heavy_truck (= single_unit + articulated, protocol/vehicle_type_inference_v1.json output_label_map); 'pickup' is shared), same fields and citation rule as 'classes'. Fusion uses vehicle_types[vehicle_type.label] when the track_frame detection carries vehicle_type, else classes.car/truck. Suggested use: mix with the class prior by vehicle_type.confidence.",
+  "vehicle_types": {
+    "low": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "tall": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "pickup": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "minibus_van": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "work_van": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "heavy_truck": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    }
+  },
+  "two_wheeler_units": {
+    "motorcycle_ridden": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "motorcycle_parked": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "bicycle_ridden": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    },
+    "bicycle_parked": {
+      "length_m": null,
+      "width_m": null,
+      "height_m": null,
+      "sigma_m": null,
+      "citation": ""
+    }
+  }
+}

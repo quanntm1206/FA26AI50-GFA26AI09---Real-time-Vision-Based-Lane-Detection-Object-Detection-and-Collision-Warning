@@ -1,0 +1,219 @@
+{
+ "note": "D4-7c decision, exactly as pre-registered (docs/reports/review2/d4_7c_preregistration.md + addenda).\nPrimary: AP7(D4-7c, 3 seeds) - AP7(D1, seeds 17/29/43) on GT3c (GT3 + blind review of the D4-7c boxes, taskC/rescore_gt3c.sh), paired session-cluster bootstrap 2000 draws seed 17,\nCI95 > 0 in BOTH test folds, AND every D4-7c run BDD7 >= 0.3747. Secondary: D4-7c - D4 10-class (same seeds), D4-7c -\nControl. Sensitivity: without seed 43 (addenda). Unreviewed D4-7c boxes are excluded and counted (final only when 0).\nWrites /mnt/d/FA26AI71_d4/taskC/d4_7c_decision.json (copy next to this script). Run in the WSL venv.",
+ "folds": {
+  "A": {
+   "d4_7c": {
+    "runs": [
+     "d47c_Bs17_testA_remapon",
+     "d47c_Bs29_testA_remapon",
+     "d47c_Bs43_testA_remapon"
+    ],
+    "ap7": [
+     0.6566357476049199,
+     0.6476371029679235,
+     0.644217969825083
+    ],
+    "mean": 0.6494969401326421,
+    "std": 0.00641440152756317
+   },
+   "D1": {
+    "runs": [
+     "d1_rfs_testA_remapon",
+     "d1s29_testA_remapon",
+     "d1s43_testA_remapon"
+    ],
+    "ap7": [
+     0.6266840095931796,
+     0.61244953514161,
+     0.5889846698740088
+    ],
+    "mean": 0.6093727382029328,
+    "std": 0.019037070766448106
+   },
+   "D4_10c": {
+    "runs": [
+     "d4_foldB_s17_maskon_remapon",
+     "d4_foldB_s29_maskon_remapon",
+     "d4_foldB_s43_maskon_remapon"
+    ],
+    "ap7": [
+     0.6647958431237148,
+     0.6501296153340487,
+     0.6539002874847255
+    ],
+    "mean": 0.6562752486474963,
+    "std": 0.007616094129414085
+   },
+   "Control": {
+    "runs": [
+     "ctl17_testA_remapon",
+     "ctl29_testA_remapon",
+     "ctl43_testA_remapon"
+    ],
+    "ap7": [
+     0.6188313506018395,
+     0.6278455406571581,
+     0.618620219929991
+    ],
+    "mean": 0.6217657037296629,
+    "std": 0.005266351378217179
+   },
+   "unjudged_d4_7c": {
+    "d47c_Bs17_testA_remapon": 0,
+    "d47c_Bs29_testA_remapon": 0,
+    "d47c_Bs43_testA_remapon": 0
+   },
+   "primary_d47c_minus_D1": {
+    "mean": 0.04012420192970945,
+    "ci95": [
+     -0.009466430358381309,
+     0.1085761853639698
+    ],
+    "ci_above_zero": false,
+    "n_frames": 298
+   },
+   "d47c_minus_D4_10c": {
+    "mean": -0.00677830851485417,
+    "ci95": [
+     -0.018598149221246814,
+     0.0033643501404955535
+    ],
+    "ci_above_zero": false,
+    "n_frames": 298
+   },
+   "d47c_minus_Control": {
+    "mean": 0.027731236402979254,
+    "ci95": [
+     -0.016440499434397588,
+     0.09779465779133162
+    ],
+    "ci_above_zero": false,
+    "n_frames": 298
+   },
+   "sens_no_seed43_d47c_minus_D1": {
+    "mean": 0.04276368708348899,
+    "ci95": [
+     -0.007723353970044344,
+     0.1107423574516123
+    ],
+    "ci_above_zero": false,
+    "n_frames": 298
+   }
+  },
+  "B": {
+   "d4_7c": {
+    "runs": [
+     "d47c_As17_testB_remapon",
+     "d47c_As29_testB_remapon",
+     "d47c_As43_testB_remapon"
+    ],
+    "ap7": [
+     0.6616803638725869,
+     0.6684574283046085,
+     0.650072079661929
+    ],
+    "mean": 0.6600699572797082,
+    "std": 0.009297866326421864
+   },
+   "D1": {
+    "runs": [
+     "d1_rfs_testB_remapon",
+     "d1s29_testB_remapon",
+     "d1s43_testB_remapon"
+    ],
+    "ap7": [
+     0.6070460897119723,
+     0.5934282046782647,
+     0.5922255652687879
+    ],
+    "mean": 0.5975666198863416,
+    "std": 0.008231454702456184
+   },
+   "D4_10c": {
+    "runs": [
+     "d4_foldA_s17_maskon_remapon",
+     "d4_foldA_s29_maskon_remapon",
+     "d4_foldA_s43_maskon_remapon"
+    ],
+    "ap7": [
+     0.6656730070329658,
+     0.6581475055745897,
+     0.6477432008939494
+    ],
+    "mean": 0.6571879045005017,
+    "std": 0.009003338975720105
+   },
+   "Control": {
+    "runs": [
+     "ctl17_testB_remapon",
+     "ctl29_testB_remapon",
+     "ctl43_testB_remapon"
+    ],
+    "ap7": [
+     0.6126447816031019,
+     0.6119342605982014,
+     0.6145141647866799
+    ],
+    "mean": 0.6130310689959944,
+    "std": 0.0013326251790593256
+   },
+   "unjudged_d4_7c": {
+    "d47c_As17_testB_remapon": 0,
+    "d47c_As29_testB_remapon": 0,
+    "d47c_As43_testB_remapon": 0
+   },
+   "primary_d47c_minus_D1": {
+    "mean": 0.06250333739336666,
+    "ci95": [
+     0.03304468422313589,
+     0.09065402657662164
+    ],
+    "ci_above_zero": true,
+    "n_frames": 299
+   },
+   "d47c_minus_D4_10c": {
+    "mean": 0.002882052779206501,
+    "ci95": [
+     -0.001905740060716621,
+     0.013303487595424268
+    ],
+    "ci_above_zero": false,
+    "n_frames": 299
+   },
+   "d47c_minus_Control": {
+    "mean": 0.04703888828371383,
+    "ci95": [
+     0.021795058171953537,
+     0.0729413501725196
+    ],
+    "ci_above_zero": true,
+    "n_frames": 299
+   },
+   "sens_no_seed43_d47c_minus_D1": {
+    "mean": 0.06750227620225624,
+    "ci95": [
+     0.04023957179569289,
+     0.09548326685304832
+    ],
+    "ci_above_zero": true,
+    "n_frames": 299
+   }
+  }
+ },
+ "bdd7": {
+  "d4_7c_foldB_s17_maskon": 0.3810171129532473,
+  "d4_7c_foldB_s29_maskon": 0.37925409299457113,
+  "d4_7c_foldA_s17_maskon": 0.37910564899027027,
+  "d4_7c_foldA_s29_maskon": 0.38133096915161063,
+  "d4_7c_foldA_s43_maskon": 0.3802529239518103,
+  "d4_7c_foldB_s43_maskon": 0.38227775871464
+ },
+ "bdd7_guard_pass": true,
+ "unreviewed_boxes": 0,
+ "decision": {
+  "primary_ci_above_zero_both_folds": false,
+  "bdd7_guard": true,
+  "accept_d4_7c": false,
+  "final": true
+ }
+}

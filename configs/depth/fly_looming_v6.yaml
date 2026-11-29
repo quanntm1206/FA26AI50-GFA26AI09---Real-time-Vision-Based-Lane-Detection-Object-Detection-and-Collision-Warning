@@ -1,0 +1,131 @@
+{
+  "schema": "fly_looming_public_ttc_experiment",
+  "schema_version": 1,
+  "protocol_version": "v6",
+  "status": "preregistered",
+  "artifact_root": "artifacts/depth/looming_v6",
+  "experimental_method_id": "looming_time_to_contact_experimental",
+  "registered_in_ttc_methods": false,
+  "dataset": {
+    "id": "KITTI Tracking",
+    "local_root": "E:/Đồ án/data/canonical/KITTI/Tracking",
+    "official_sources": [
+      "https://www.cvlibs.net/datasets/kitti/eval_tracking.php",
+      "https://www.cvlibs.net/datasets/kitti/setup.php",
+      "https://www.cvlibs.net/datasets/kitti/raw_data.php"
+    ],
+    "dt_seconds": 0.1,
+    "research_dev_sequences": [
+      "0001", "0002", "0003", "0005", "0006", "0009",
+      "0010", "0011", "0012", "0015", "0019"
+    ],
+    "sealed_validation_sequences": [
+      "0000", "0004", "0007", "0008", "0013",
+      "0014", "0016", "0017", "0018", "0020"
+    ],
+    "sealed_validation_policy": {
+      "maximum_evaluations": 1,
+      "requires_dev_gate_pass": true,
+      "refit_on_validation": false,
+      "tune_from_validation": false
+    }
+  },
+  "oracle": {
+    "definition": "current longitudinal distance divided by centered ground-truth closing velocity",
+    "distance_field": "KITTI camera-coordinate z in metres",
+    "derivative": "centered finite difference over one frame on each side",
+    "oracle_half_window_frames": 1,
+    "baseline_history_frames": 5,
+    "closing_epsilon_mps": 0.05,
+    "maximum_ttc_seconds": 20.0,
+    "timebase_seconds": 0.1,
+    "units": {
+      "distance": "m",
+      "velocity": "m/s",
+      "ttc": "s"
+    },
+    "exclusions": {
+      "object_types": ["Car", "Van", "Truck", "Pedestrian", "Cyclist"],
+      "maximum_truncation": 0.5,
+      "maximum_occlusion": 2,
+      "minimum_bbox_height_px": 25.0,
+      "minimum_forward_distance_m": 0.0,
+      "ego_path_half_width_m": 2.5,
+      "require_track_continuity": true,
+      "require_finite_calibration": true,
+      "missing_evidence_result": null
+    }
+  },
+  "looming_source": {
+    "protocol_version": "v5",
+    "frozen_config_path": "configs/depth/fly_looming_v5.yaml",
+    "frozen_config_sha256": "5dcf4b9a88f66b1ddc2c32beeb00c26201a78ee32467e99257cc29163fdd2ae7",
+    "frozen_parameters_path": "artifacts/depth/looming_v5/fly_looming_v5_dev_20260930_002000/frozen_parameters.json",
+    "frozen_parameters_sha256": "b08316929d8e75a15490c4e990207f34a8581ec863b12e18bb48cf6c6b34910b",
+    "synthetic_validation_summary_path": "artifacts/depth/looming_v5/fly_looming_v5_val_20260930_003000/final_summary.json",
+    "synthetic_validation_summary_sha256": "e3d20d293c2f4ca0520149e3252af7520f173e94dc08062074e02f2c003bbff5",
+    "run_detector_once_per_frame": true,
+    "score_ground_truth_track_boxes": true
+  },
+  "calibration": {
+    "candidate_transforms": [
+      "inverse_rate_linear",
+      "inverse_rate_zero_intercept",
+      "log_inverse_rate_linear"
+    ],
+    "selection": "lowest sequence-cross-validated MAE, then RMSE, then higher coverage",
+    "ridge": 1e-06,
+    "cross_validation_unit": "sequence",
+    "uncertainty": "absolute-residual quantiles on held-out sequences",
+    "bootstrap": {
+      "unit": "sequence",
+      "repetitions": 2000,
+      "confidence_level": 0.95,
+      "seed": 17
+    }
+  },
+  "gates": {
+    "minimum_finite_events": 200,
+    "minimum_sequences": 10,
+    "minimum_coverage": 0.8,
+    "minimum_mae_improvement_fraction": 0.05,
+    "minimum_rmse_improvement_fraction": 0.05,
+    "bootstrap_improvement_lower_bound": 0.0,
+    "maximum_dangerous_recall_regression_pp": 1.0,
+    "maximum_false_warning_relative_increase": 0.1,
+    "maximum_subgroup_missed_danger_regression_pp": 5.0,
+    "require_calibration_curve": true,
+    "require_reliability_report": true,
+    "require_uncertainty_analysis": true,
+    "require_abstention_analysis": true
+  },
+  "warning_protocol": {
+    "dangerous_ttc_seconds": 3.0,
+    "warning_ttc_seconds": 1.5,
+    "caution_ttc_seconds": 3.0,
+    "emergency_distance_m": 3.0,
+    "looming_must_not_suppress_existing_warning": true,
+    "outside_ego_path_forward_warning": false
+  },
+  "artifacts": {
+    "required": [
+      "config.json",
+      "hypothesis.json",
+      "data_manifest.json",
+      "predictions.jsonl",
+      "ttc_predictions.jsonl",
+      "metrics.json",
+      "calibration.json",
+      "ablations.json",
+      "runtime.json",
+      "failure_cases",
+      "final_summary.json"
+    ]
+  },
+  "hypothesis": {
+    "single_change": true,
+    "controlled_change": "calibrate V5 image-derived angular expansion to physical TTC on public KITTI Tracking ground truth",
+    "statement": "A preregistered calibration from V5 fly angular-expansion evidence to physical TTC can improve quantitative TTC over the best locked TTC baseline on KITTI Tracking research_dev.",
+    "ladder_deviation": "Calibration is moved to V6 because V5 already passed synthetic Dev and one-shot frozen Validation; quantitative TTC evidence is the remaining blocker."
+  }
+}

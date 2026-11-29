@@ -1,0 +1,28 @@
+{
+ "note": "Review 2 (object), section 1.2: data cleaning / labelling flowchart (charts as code).\nEvery number is a step count already reported in section 1.1-1.4 (sources: human_pack_v1/summary.json, folds.json,\nanon_h_v2/summary.json, anon_s/summary.json, near_duplicates.json, rfs_info.json). Writes cleaning_flowchart.png + .json.",
+ "columns": {
+  "BDD100K (public)": [
+   "Pack v1: thiếu box pedestrian /\nmotorcycle / bicycle → LOẠI",
+   "Pack v2: kiểm SHA-256, 0 ảnh rỗng\n69 863 train + 10 000 val, 10 lớp",
+   "Kiểm gần trùng (dHash ≤ 4 bit)\nval ↔ train: 565 / 10 000 ảnh",
+   "Cân bằng CHỈ trên train: RFS\nt = 0.2 → 78 904 dòng (+12.9 %)"
+  ],
+  "A73 + dashcam: tập eval": [
+   "Trích frame lưới 2 s: 8 367 frame\n(15 session A73 + 84 video)",
+   "Tách theo thời gian / session TRƯỚC\neval 597 · pool 6 920 · embargo 850",
+   "5 detector đề xuất box → 6 493 cụm\n(IoU 0.5)",
+   "Người duyệt verdict: 4 802 đúng · 415 sai\nlớp · 1 045 FP · 231 trùng",
+   "Vật bị sót: +229 box; gộp trùng 341 nhóm\n→ tối đa 1 TP / vật",
+   "Duyệt mù box unjudged: +123 / +167 (GT2)\nduyệt 25/10: +125 / +143 (GT3)",
+   "2 fold theo 23 nhóm session\nfold A 298 · fold B 299 frame"
+  ],
+  "A73: pool silver + riêng tư": [
+   "Loại ±60 s quanh eval/embargo (626)\nloại session kề fold test (4 280)",
+   "Bỏ 856 frame gần embargo",
+   "Silver: teacher D1 + ft960 (WBF), ngưỡng\ntheo lớp, conf thấp → ignore-mask",
+   "6 064 frame, 45 777 nhãn silver\n(chỉ dùng để train)",
+   "EgoBlur: 4 301 mặt + 13 110 biển số\naudit 50 frame + 24 vùng: PASS",
+   "Kiểm gần trùng eval ↔ silver\n44 / 597 frame (dHash ≤ 4 bit)"
+  ]
+ }
+}

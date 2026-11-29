@@ -1,0 +1,308 @@
+{
+ "type": "arch",
+ "venue": "word",
+ "family": "sans",
+ "theme": "cvpr-pastel",
+ "font_size": 7,
+ "nodes": [
+  {
+   "id": "reg",
+   "shape": "box",
+   "pos": [
+    0.0,
+    3.0
+   ],
+   "size": [
+    2.3,
+    1.5
+   ],
+   "kind": "neutral",
+   "label": "1 Register\namendment\nrule + gate,\nbefore any number",
+   "label_pos": "on"
+  },
+  {
+   "id": "freg",
+   "shape": "box",
+   "pos": [
+    0.1,
+    0.5
+   ],
+   "size": [
+    2.0999999999999996,
+    1.1
+   ],
+   "kind": "#FBE3D6",
+   "edge_color": "#D55E00",
+   "label": "FAIL\ncandidate\nrejected",
+   "label_pos": "on",
+   "bold": true
+  },
+  {
+   "id": "off",
+   "shape": "box",
+   "pos": [
+    2.8499999999999996,
+    3.0
+   ],
+   "size": [
+    2.3,
+    1.5
+   ],
+   "kind": "neutral",
+   "label": "2 Offline\ncandidate\ndevelopment\nsegments",
+   "label_pos": "on"
+  },
+  {
+   "id": "foff",
+   "shape": "box",
+   "pos": [
+    2.9499999999999997,
+    0.5
+   ],
+   "size": [
+    2.0999999999999996,
+    1.1
+   ],
+   "kind": "#FBE3D6",
+   "edge_color": "#D55E00",
+   "label": "FAIL\ncandidate\nrejected",
+   "label_pos": "on",
+   "bold": true
+  },
+  {
+   "id": "loso",
+   "shape": "box",
+   "pos": [
+    5.699999999999999,
+    3.0
+   ],
+   "size": [
+    2.3,
+    1.5
+   ],
+   "kind": "neutral",
+   "label": "3 LOSO\n11 test segments\nscore > 0",
+   "label_pos": "on"
+  },
+  {
+   "id": "floso",
+   "shape": "box",
+   "pos": [
+    5.799999999999999,
+    0.5
+   ],
+   "size": [
+    2.0999999999999996,
+    1.1
+   ],
+   "kind": "#FBE3D6",
+   "edge_color": "#D55E00",
+   "label": "FAIL\ncandidate\nrejected",
+   "label_pos": "on",
+   "bold": true
+  },
+  {
+   "id": "abba",
+   "shape": "box",
+   "pos": [
+    8.549999999999999,
+    3.0
+   ],
+   "size": [
+    2.3,
+    1.5
+   ],
+   "kind": "neutral",
+   "label": "4 ABBA on phone\non battery\nA1, B1, B2, A2",
+   "label_pos": "on"
+  },
+  {
+   "id": "fabba",
+   "shape": "box",
+   "pos": [
+    8.649999999999999,
+    0.5
+   ],
+   "size": [
+    2.0999999999999996,
+    1.1
+   ],
+   "kind": "#FBE3D6",
+   "edge_color": "#D55E00",
+   "label": "FAIL\ncandidate\nrejected",
+   "label_pos": "on",
+   "bold": true
+  },
+  {
+   "id": "vid",
+   "shape": "box",
+   "pos": [
+    11.399999999999999,
+    3.0
+   ],
+   "size": [
+    2.3,
+    1.5
+   ],
+   "kind": "neutral",
+   "label": "5 Owner video\napproval",
+   "label_pos": "on"
+  },
+  {
+   "id": "fvid",
+   "shape": "box",
+   "pos": [
+    11.499999999999998,
+    0.5
+   ],
+   "size": [
+    2.0999999999999996,
+    1.1
+   ],
+   "kind": "#FBE3D6",
+   "edge_color": "#D55E00",
+   "label": "FAIL\ncandidate\nrejected",
+   "label_pos": "on",
+   "bold": true
+  },
+  {
+   "id": "def",
+   "shape": "box",
+   "pos": [
+    14.249999999999998,
+    3.0
+   ],
+   "size": [
+    2.3,
+    1.5
+   ],
+   "kind": "ours",
+   "label": "6 Default change\nown commit,\nwith rollback",
+   "label_pos": "on"
+  },
+  {
+   "id": "fdef",
+   "shape": "box",
+   "pos": [
+    14.349999999999998,
+    0.5
+   ],
+   "size": [
+    2.0999999999999996,
+    1.1
+   ],
+   "kind": "#FBE3D6",
+   "edge_color": "#D55E00",
+   "label": "FAIL\ncandidate\nrejected",
+   "label_pos": "on",
+   "bold": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "reg",
+   "to": "freg",
+   "color": "#D55E00",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "off",
+   "to": "foff",
+   "color": "#D55E00",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "reg",
+   "to": "off"
+  },
+  {
+   "from": "loso",
+   "to": "floso",
+   "color": "#D55E00",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "off",
+   "to": "loso"
+  },
+  {
+   "from": "abba",
+   "to": "fabba",
+   "color": "#D55E00",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "loso",
+   "to": "abba"
+  },
+  {
+   "from": "vid",
+   "to": "fvid",
+   "color": "#D55E00",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "abba",
+   "to": "vid"
+  },
+  {
+   "from": "def",
+   "to": "fdef",
+   "color": "#D55E00",
+   "from_anchor": "bottom",
+   "to_anchor": "top"
+  },
+  {
+   "from": "vid",
+   "to": "def"
+  }
+ ],
+ "arrows": [
+  {
+   "pts": [
+    [
+     9.7,
+     4.5
+    ],
+    [
+     9.7,
+     5.3
+    ],
+    [
+     15.399999999999999,
+     5.3
+    ],
+    [
+     15.399999999999999,
+     4.5
+    ]
+   ],
+   "color": "#D55E00",
+   "ls": "--"
+  }
+ ],
+ "texts": [
+  {
+   "x": 12.549999999999999,
+   "y": 5.6,
+   "text": "S12: default changed although the ABBA run failed\n(owner decision, disclosed)",
+   "size": 7,
+   "color": "#D55E00",
+   "ha": "center",
+   "va": "bottom"
+  },
+  {
+   "x": 6.85,
+   "y": 4.8,
+   "text": "LOSO score =\ninvalid onsets removed\n- 10 x valid threats lost\n(must be > 0)",
+   "size": 7,
+   "ha": "center",
+   "va": "bottom"
+  }
+ ]
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+<rect width="100%" height="100%" fill="#f5f1e8"/>
+<text x="70.00" y="55.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" text-anchor="start" dominant-baseline="middle">Lane-legal evidence funnel</text>
+<text x="70.00" y="92.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" dominant-baseline="middle">Counts are evidence stages, not a strict nested subset chain; agent review is not human ground truth</text>
+<rect x="175.00" y="155.00" width="1050.00" height="58.00" rx="12" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="700.00" y="184.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle">Candidate pool: 1500</text>
+<rect x="350.00" y="255.00" width="700.00" height="58.00" rx="12" fill="#2d7d62" stroke="none" stroke-width="1"/>
+<text x="700.00" y="284.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle">Machine-provisional inventory: 1000</text>
+<rect x="637.00" y="355.00" width="126.00" height="58.00" rx="12" fill="#b58a2b" stroke="none" stroke-width="1"/>
+<text x="700.00" y="384.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle">Strict-audited eligible: 20</text>
+<rect x="637.00" y="455.00" width="126.00" height="58.00" rx="12" fill="#b58a2b" stroke="none" stroke-width="1"/>
+<text x="700.00" y="484.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle">Pilot selected: 100</text>
+<rect x="637.00" y="555.00" width="126.00" height="58.00" rx="12" fill="#b58a2b" stroke="none" stroke-width="1"/>
+<text x="700.00" y="584.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle">Independent-agent overlap: 36</text>
+<rect x="637.00" y="655.00" width="126.00" height="58.00" rx="12" fill="#b64b42" stroke="none" stroke-width="1"/>
+<text x="700.00" y="684.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="middle" dominant-baseline="middle">Named-human approved: 0</text>
+</svg>

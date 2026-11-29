@@ -1,0 +1,1 @@
+Superseded: YOLO received RGB arrays while Ultralytics treats numpy input as BGR (code review finding). Detector workload/box counts invalid; latency only mildly affected. Rerun as bench_rtx5060ti_v4.

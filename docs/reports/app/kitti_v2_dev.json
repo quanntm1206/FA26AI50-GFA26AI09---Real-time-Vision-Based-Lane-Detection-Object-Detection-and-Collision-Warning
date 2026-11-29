@@ -1,0 +1,415 @@
+{
+ "version": "kitti_replay_score_v1",
+ "dtt_config": {
+  "match_iou": 0.5,
+  "fps": 10.0,
+  "warn_s": 2.7,
+  "max_ttc_s": 10.0
+ },
+ "corridor_half_width_m": 1.75,
+ "bootstrap": {
+  "n": 2000,
+  "seed": 17,
+  "unit": "sequence"
+ },
+ "runs": [
+  {
+   "dir": "v2devV0_0000",
+   "seq": "0000",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV0_0001",
+   "seq": "0001",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV0_0002",
+   "seq": "0002",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV0_0003",
+   "seq": "0003",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV0_0005",
+   "seq": "0005",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV0_0006",
+   "seq": "0006",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV0_0007",
+   "seq": "0007",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV0_0008",
+   "seq": "0008",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV1_0000",
+   "seq": "0000",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV1_0001",
+   "seq": "0001",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV1_0002",
+   "seq": "0002",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV1_0003",
+   "seq": "0003",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV1_0005",
+   "seq": "0005",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV1_0006",
+   "seq": "0006",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV1_0007",
+   "seq": "0007",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV1_0008",
+   "seq": "0008",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV2_0000",
+   "seq": "0000",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV2_0001",
+   "seq": "0001",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV2_0002",
+   "seq": "0002",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV2_0003",
+   "seq": "0003",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV2_0005",
+   "seq": "0005",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV2_0006",
+   "seq": "0006",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV2_0007",
+   "seq": "0007",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  },
+  {
+   "dir": "v2devV2_0008",
+   "seq": "0008",
+   "range": "v2m",
+   "ttc": "ekf_h",
+   "usb_powered": false
+  }
+ ],
+ "variants": {
+  "range=v2m,ttc=ekf_h,lead=app": {
+   "kind": "base",
+   "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008"
+   ],
+   "metrics": {
+    "distance": {
+     "n": 6358,
+     "abs_rel": 0.09640902643883578,
+     "delta10": 0.6553947782321484,
+     "bias": 0.02878852561600737,
+     "by_class": {
+      "Car": 0.08083712840152285,
+      "Cyclist": 0.2710980815594241,
+      "Pedestrian": 0.07096603866726343,
+      "Truck": 0.11323956686565152,
+      "Van": 0.19449947465518314
+     },
+     "by_bin": {
+      "0-20": 0.11508667144827436,
+      "20-40": 0.07373476706848756,
+      "40-inf": 0.12390303835308221
+     }
+    },
+    "ttc": {
+     "n": 3760,
+     "mae_s": 0.42729687109530556,
+     "median_abs_s": 0.13755504605552887,
+     "coverage": 0.8366711170449488
+    },
+    "fcw": {
+     "tp": 60,
+     "pred_pos": 122,
+     "gt_pos": 83,
+     "precision": 0.4918032786885246,
+     "recall": 0.7228915662650602,
+     "f1": 0.5853658536585366,
+     "false_warnings_per_min": 2.8739867354458357,
+     "level_changes_per_track": 0.17482517482517482
+    }
+   },
+   "boot": null
+  },
+  "range=v2m,ttc=ekf_h,lead=geo": {
+   "kind": "combo",
+   "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008"
+   ],
+   "metrics": {
+    "distance": {
+     "n": 6358,
+     "abs_rel": 0.09640902643883578,
+     "delta10": 0.6553947782321484,
+     "bias": 0.02878852561600737,
+     "by_class": {
+      "Car": 0.08083712840152285,
+      "Cyclist": 0.2710980815594241,
+      "Pedestrian": 0.07096603866726343,
+      "Truck": 0.11323956686565152,
+      "Van": 0.19449947465518314
+     },
+     "by_bin": {
+      "0-20": 0.11508667144827436,
+      "20-40": 0.07373476706848756,
+      "40-inf": 0.12390303835308221
+     }
+    },
+    "ttc": {
+     "n": 3760,
+     "mae_s": 0.42729687109530556,
+     "median_abs_s": 0.13755504605552887,
+     "coverage": 0.8366711170449488
+    },
+    "fcw": {
+     "tp": 73,
+     "pred_pos": 144,
+     "gt_pos": 83,
+     "precision": 0.5069444444444444,
+     "recall": 0.8795180722891566,
+     "f1": 0.6431718061674009,
+     "false_warnings_per_min": 2.2107590272660276,
+     "level_changes_per_track": 0.15436241610738255
+    }
+   },
+   "boot": {
+    "range": {
+     "n_seq": 8,
+     "ci95": [
+      0.07764252447278346,
+      0.11306353420232695
+     ],
+     "diff_vs_base_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "ttc": {
+     "n_seq": 8,
+     "ci95": [
+      0.35091659850281803,
+      0.6788252337614289
+     ],
+     "diff_vs_base_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "fcw": {
+     "n_seq": 8,
+     "ci95": [
+      0.5,
+      0.8
+     ],
+     "diff_vs_base_ci95": [
+      0.010526315789473717,
+      0.07103035308692962
+     ]
+    }
+   }
+  },
+  "range=v2m,ttc=ekf_h,lead=geo_hold": {
+   "kind": "combo",
+   "sequences": [
+    "0000",
+    "0001",
+    "0002",
+    "0003",
+    "0005",
+    "0006",
+    "0007",
+    "0008"
+   ],
+   "metrics": {
+    "distance": {
+     "n": 6358,
+     "abs_rel": 0.09640902643883578,
+     "delta10": 0.6553947782321484,
+     "bias": 0.02878852561600737,
+     "by_class": {
+      "Car": 0.08083712840152285,
+      "Cyclist": 0.2710980815594241,
+      "Pedestrian": 0.07096603866726343,
+      "Truck": 0.11323956686565152,
+      "Van": 0.19449947465518314
+     },
+     "by_bin": {
+      "0-20": 0.11508667144827436,
+      "20-40": 0.07373476706848756,
+      "40-inf": 0.12390303835308221
+     }
+    },
+    "ttc": {
+     "n": 3760,
+     "mae_s": 0.42729687109530556,
+     "median_abs_s": 0.13755504605552887,
+     "coverage": 0.8366711170449488
+    },
+    "fcw": {
+     "tp": 73,
+     "pred_pos": 131,
+     "gt_pos": 83,
+     "precision": 0.5572519083969466,
+     "recall": 0.8795180722891566,
+     "f1": 0.6822429906542056,
+     "false_warnings_per_min": 1.9896831245394249,
+     "level_changes_per_track": 0.12080536912751678
+    }
+   },
+   "boot": {
+    "range": {
+     "n_seq": 8,
+     "ci95": [
+      0.07764252447278346,
+      0.11306353420232695
+     ],
+     "diff_vs_base_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "ttc": {
+     "n_seq": 8,
+     "ci95": [
+      0.35091659850281803,
+      0.6788252337614289
+     ],
+     "diff_vs_base_ci95": [
+      0.0,
+      0.0
+     ]
+    },
+    "fcw": {
+     "n_seq": 8,
+     "ci95": [
+      0.6451612903225806,
+      0.8
+     ],
+     "diff_vs_base_ci95": [
+      0.010526315789473717,
+      0.1906158357771261
+     ]
+    }
+   }
+  }
+ },
+ "decision_range": {
+  "verdict": {},
+  "chosen": "range=v2m,ttc=ekf_h,lead=app",
+  "note": "ch\u01b0a ph\u00e2n bi\u1ec7t (no variant passed)"
+ },
+ "decision_ttc": {
+  "verdict": {},
+  "chosen": "range=v2m,ttc=ekf_h,lead=app",
+  "note": "ch\u01b0a ph\u00e2n bi\u1ec7t (no variant passed)"
+ }
+}

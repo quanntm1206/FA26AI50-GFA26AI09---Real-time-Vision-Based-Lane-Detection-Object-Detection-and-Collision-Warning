@@ -1,0 +1,21 @@
+{
+  "schema": "quan-near-wheel-label-rule-v3",
+  "status": "locked_before_labeling_v3",
+  "supersedes": "label_rule_v2 single outer camera (coverage 0.534; 100% oracle agreement on labeled)",
+  "reason": "v2 unknowns dominated by STRIPE_NOT_OBSERVABLE when the stripe is inside the wheel (outer camera blocked by the body); add inner camera front_low_in_c",
+  "one_revision_policy": "v3 is the final label design for this goal iteration; result accepted whatever it is; gate unchanged (0.90)",
+  "band_rows_around_contact": [
+    -40,
+    40
+  ],
+  "min_rows_with_stripe": 12,
+  "require_rows_on_both_sides_of_contact": true,
+  "stripe_tag": 24,
+  "fit": "least-squares line x(v) over stripe centres of the run nearest the contact column in each band row (interpolation at contact row)",
+  "uncertainty_px": "max(residual_std, 1) * sqrt(1 + leverage at contact row)",
+  "unknown_if_uncertainty_px_gt": 6.0,
+  "unknown_if_abs_margin_px_lt_uncertainty": true,
+  "dashed_gap_policy": "no interpolation across frames; frame without enough own stripe rows on both sides is unknown",
+  "per_camera_rule": "exactly the v2 rule on each camera with its own projected contact pixel",
+  "combine": "if both cameras label and agree -> that label; if only one labels -> that label; if they disagree -> unknown CAMERA_CONFLICT; else unknown"
+}

@@ -1,0 +1,23 @@
+{
+ "schema": "handoff-tracking-v1",
+ "dataset": "KITTI Tracking",
+ "split": "train_eval",
+ "sequences": [
+  "0000"
+ ],
+ "detector_model_id": "yolo11s-seg",
+ "detector_weights_sha256": "abababababababababababababababababababababababababababababababab",
+ "tracker": "bytetrack",
+ "tracker_config_sha256": "51b8b8dfc21449f6abd9c1a04305aec6f3bd188f91a4e04b1cc7b865d66c875c",
+ "evaluator": {
+  "name": "SYNTHETIC_FIXTURE_NOT_A_RESULT",
+  "version_or_commit": "0"
+ },
+ "metrics": {
+  "IDF1": 0.7,
+  "ID_switches": 10,
+  "MOTA": 0.6,
+  "HOTA": null
+ },
+ "per_sequence": {}
+}

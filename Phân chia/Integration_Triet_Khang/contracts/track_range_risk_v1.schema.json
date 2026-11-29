@@ -1,0 +1,336 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "track_range_risk_v1",
+  "title": "Khang fusion output: one JSON line per (camera frame, track)",
+  "description": "Range cues -> adas_baselines.depth.geometric.fuse_range_cues -> GeometricRangeFilter per track -> depth.ttc.estimate_ttc -> lane.relation.classify_track_lane_relation (Quân lane) -> depth.ttc.classify_warning. Abstain = null value + non-empty reason codes. Vehicle frame: x forward, y left; range from the front bumper.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "frame_id",
+    "timestamp_ns",
+    "track_id",
+    "broad_class",
+    "depth_age_ms",
+    "cues",
+    "fused",
+    "temporal",
+    "ttc",
+    "lane_relation",
+    "risk"
+  ],
+  "properties": {
+    "schema": {
+      "enum": [
+        "track-range-risk-v1"
+      ]
+    },
+    "frame_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timestamp_ns": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "track_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "broad_class": {
+      "enum": [
+        "person",
+        "bicycle",
+        "motorcycle",
+        "car",
+        "bus",
+        "truck"
+      ]
+    },
+    "depth_age_ms": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "cues": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mask_median",
+        "box_core_median",
+        "box_full_median",
+        "size",
+        "ground_contact"
+      ],
+      "properties": {
+        "mask_median": {
+          "$ref": "#/definitions/cue"
+        },
+        "box_core_median": {
+          "$ref": "#/definitions/cue"
+        },
+        "box_full_median": {
+          "$ref": "#/definitions/cue"
+        },
+        "size": {
+          "$ref": "#/definitions/cue"
+        },
+        "ground_contact": {
+          "$ref": "#/definitions/cue"
+        }
+      }
+    },
+    "fused": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "range_longitudinal_m",
+        "range_sigma_m",
+        "range_lateral_m",
+        "valid_cues",
+        "stale",
+        "reason_codes"
+      ],
+      "properties": {
+        "range_longitudinal_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "range_sigma_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "range_lateral_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "valid_cues": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "mask_median",
+              "box_core_median",
+              "box_full_median",
+              "size",
+              "ground_contact",
+              "temporal"
+            ]
+          }
+        },
+        "stale": {
+          "type": "boolean"
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "temporal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "range_m",
+        "range_rate_mps",
+        "sigma_m"
+      ],
+      "properties": {
+        "range_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "range_rate_mps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "sigma_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "ttc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ttc_seconds",
+        "relative_speed_mps",
+        "method",
+        "history_len",
+        "reason"
+      ],
+      "properties": {
+        "ttc_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "relative_speed_mps": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "method": {
+          "enum": [
+            "finite_difference",
+            "linear_regression",
+            "theil_sen",
+            "kalman_constant_velocity"
+          ]
+        },
+        "history_len": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "lane_relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation",
+        "lane_model_id",
+        "lane_age_ms",
+        "reason_codes"
+      ],
+      "properties": {
+        "relation": {
+          "enum": [
+            "SAME_LANE",
+            "ADJACENT",
+            "CUT_IN",
+            "OUTSIDE_COVERAGE",
+            "UNKNOWN"
+          ]
+        },
+        "lane_model_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lane_age_ms": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "level",
+        "in_ego_path",
+        "presentation",
+        "reason_codes"
+      ],
+      "properties": {
+        "level": {
+          "enum": [
+            "safe",
+            "caution",
+            "warning"
+          ]
+        },
+        "in_ego_path": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "presentation": {
+          "enum": [
+            "OFF",
+            "simulator_diagnostic"
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value_m",
+        "sigma_m",
+        "reason_codes"
+      ],
+      "properties": {
+        "value_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "sigma_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "prior": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "size cue only (optional): size_prior_v1 entry used, e.g. 'vehicle_types.tall' (from track_frame vehicle_type) or 'classes.car'"
+        }
+      }
+    }
+  }
+}

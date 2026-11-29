@@ -1,0 +1,181 @@
+{
+  "schema": "handoff-dataset-registry-v1",
+  "note": "sha256 of dataset packs; editing this file does NOT change train_protocol_v1.json, so already-trained results stay valid",
+  "packs": {
+    "bdd100k_det_yolo_v1": {
+      "file": "bdd100k_det_yolo_v1.zip",
+      "sha256": "49948bc88abe3a81fb7337bd14dc63cd07978035c0f91fcc931843f6f2dc84cc",
+      "train": 69863,
+      "val": 10000,
+      "status": "INVALID - do not train on it",
+      "defect": "contains NO pedestrian/motorcycle/bicycle boxes: the canonical YOLO labels were converted from the official 2018 JSON looking for 'pedestrian'/'motorcycle'/'bicycle', but that JSON names them 'person'/'motor'/'bike' (val alone loses 13,262 person + 452 motor + 1,007 bike). Found 2026-10-06 by gate DET-02 on the yolov10s run."
+    },
+    "bdd100k_det_yolo_v2": {
+      "file": "bdd100k_det_yolo_v2.zip",
+      "sha256": "ac06bdd9e770b915cb40feac2af6885b522c97c0ec3d462761f239d2f2843055",
+      "train": 69863,
+      "val": 10000,
+      "instances_train_val": {
+        "pedestrian": 104611,
+        "rider": 5166,
+        "car": 815717,
+        "truck": 34216,
+        "bus": 13269,
+        "train": 151,
+        "motorcycle": 3454,
+        "bicycle": 8217,
+        "traffic light": 213002,
+        "traffic sign": 274594
+      },
+      "label_source": "official bdd100k_labels_images_{train,val}.json box2d, explicit map person->pedestrian, motor->motorcycle, bike->bicycle; unknown categories fail the build",
+      "builder": "dataset/build_bdd100k_yolo_pack_v2.py (copy: E:/Đồ án/data/packages/build_bdd100k_yolo_pack_v2.py)",
+      "verified": "for every train/val image the lines of the 7 classes v1 did contain are identical to v1 (--verify-against-v1, 0 differing images)",
+      "bytes": 4716392505,
+      "built": "2026-10-06 on Quân's machine; val box counts equal the official JSON (person 13262, motor 452, bike 1007, ...)"
+    },
+    "bdd100k_insseg_yolo_v1": {
+      "file": "bdd100k_insseg_yolo_v1.zip",
+      "sha256": "a9e7505614cf46cd4305d325f3c2ade1e5f50e494308ba04f2fa8cdf42d562bf",
+      "train": 7000,
+      "val": 1000,
+      "bytes": 1063887557,
+      "instances": {
+        "pedestrian": 7993,
+        "rider": 486,
+        "car": 33011,
+        "truck": 3897,
+        "bus": 1693,
+        "train": 87,
+        "motorcycle": 391,
+        "bicycle": 801
+      },
+      "label_source": "DERIVED: 8-connected components of object classes in the official BDD100K semantic maps (bdd100k_seg_maps.zip). Official ins_seg labels are no longer hosted (dl.cv.ethz.ch NXDOMAIN, 2026-10-03); user chose this option 2026-10-03.",
+      "known_limitation": "touching same-class objects merge into one mask; occluder-split objects become several masks",
+      "builder": "dataset/build_bdd100k_insseg_from_semantic_v1.py",
+      "sources": {
+        "bdd100k_images_10k.zip": "http://128.32.162.150/bdd100k/bdd100k_images_10k.zip (1103797977 B)",
+        "bdd100k_seg_maps.zip": "http://128.32.162.150/bdd100k/bdd100k_seg_maps.zip (167867229 B)"
+      }
+    },
+    "vehicle_type_cls_v1": {
+      "file": "vehicle_type_cls_v1.zip",
+      "sha256": "6dd2e6675ba6b584f0fffb53a05eb56739ff1bb6b181fa24e5ac87127a2319fe",
+      "builder": "dataset/build_vehicle_type_cls_v1.py",
+      "label_source": "CompCars car type (misc/attributes.txt + car_type.mat) on official bboxes; MIO-TCD work_van / single_unit_truck / articulated_truck (+ pickup_truck -> pickup)",
+      "sources": {
+        "compcars": "https://mmlab.ie.cuhk.edu.hk/datasets/comp_cars/ (instruction.txt: data.zip + data.z01-z22)",
+        "miotcd": "https://tcd.miovision.com/static/dataset/MIO-TCD-Localization.tar"
+      },
+      "bytes": 2802240648,
+      "classes": [
+        "articulated_truck",
+        "hatchback",
+        "minibus",
+        "mpv",
+        "pickup",
+        "sedan",
+        "single_unit_truck",
+        "sports",
+        "suv",
+        "work_van"
+      ],
+      "train_val": {
+        "articulated_truck": [
+          8214,
+          972
+        ],
+        "hatchback": [
+          13818,
+          2231
+        ],
+        "minibus": [
+          3807,
+          692
+        ],
+        "mpv": [
+          4818,
+          843
+        ],
+        "pickup": [
+          1608,
+          268
+        ],
+        "sedan": [
+          28067,
+          5887
+        ],
+        "single_unit_truck": [
+          5050,
+          543
+        ],
+        "sports": [
+          7276,
+          2119
+        ],
+        "suv": [
+          17374,
+          3338
+        ],
+        "work_van": [
+          7636,
+          845
+        ]
+      },
+      "known_limitation": "CompCars data.z02 unavailable (Drive quota, Dropbox removed) -> 5,693 typed images missing, clustered by make/model; truck/van types only from MIO-TCD surveillance views",
+      "status": "SUPERSEDED - v1 single classifier learned the camera domain (BDD probe 2026-10-06); use car_type_cls_v2 + truck_type_cls_v2"
+    },
+    "car_type_cls_v2": {
+      "file": "car_type_cls_v2.zip",
+      "sha256": "45216adcc1583f6c0749a3fd14b013858578a06bae0edbdd6a8bc6730a0b4f7e",
+      "builder": "dataset/build_vehicle_type_cls_v2.py",
+      "label_source": "CompCars web-nature, 4 size groups",
+      "train_augmentation": "50 % of train crops dash-cam degraded (vehicle_type_protocol_v1.json)",
+      "bytes": 2181015628,
+      "train_val": {
+        "low": [
+          51364,
+          10712
+        ],
+        "minibus_van": [
+          4037,
+          692
+        ],
+        "pickup": [
+          1758,
+          375
+        ],
+        "tall": [
+          24338,
+          4555
+        ]
+      },
+      "rebuilt": "2026-10-07 with the complete CompCars set (data.z02 recovered; 1 image still unreadable); superseded sha 0b4b6bbb517b569d8458e6fc881adda924063dc7c868d4877e4e2a7c79287d1c"
+    },
+    "truck_type_cls_v2": {
+      "file": "truck_type_cls_v2.zip",
+      "sha256": "3491fc22faa29fbf659fe9310ac20e4731cb0139a0aa6e1569234745a97fe71a",
+      "builder": "dataset/build_vehicle_type_cls_v2.py",
+      "label_source": "MIO-TCD, 4 truck/van types",
+      "train_augmentation": "50 % of train crops dash-cam degraded (vehicle_type_protocol_v1.json)",
+      "bytes": 380476628,
+      "train_val": {
+        "articulated_truck": [
+          8214,
+          972
+        ],
+        "pickup": [
+          39031,
+          4289
+        ],
+        "single_unit_truck": [
+          5050,
+          543
+        ],
+        "work_van": [
+          7636,
+          845
+        ]
+      }
+    }
+  }
+}

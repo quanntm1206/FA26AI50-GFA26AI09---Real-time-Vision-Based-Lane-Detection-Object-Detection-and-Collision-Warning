@@ -1,0 +1,7 @@
+step,label,false_per_min,delta_vs_previous,precision,recall,source
+0,PC D1 teacher (PNG; ByteTrack; GeoCorridor),0.585,,0.743,0.743,docs/reports/app/phone_gap_attribution_v28.md#ladder row 0 = old Table 5.13
+1,Detector D1 to D-d (PC; PNG),0.935,0.350,0.744,0.826,phone_gap_attribution_v28.md row 1 = old Tables 5.13/5.14
+2,PNG to H.264 clip,1.052,0.117,0.724,0.844,phone_gap_attribution_v28.md row 2 (Table 5.14: +0.12)
+3,PC PyTorch to phone TFLite fp16 544x960,1.403,0.351,0.611,0.827,phone_gap_attribution_v28.md row 3 (Table 5.14: +0.35)
+4,ByteTrack to SimpleTracker,1.637,0.234,0.583,0.827,phone_gap_attribution_v28.md row 4 (Table 5.14: +0.23)
+5,Geo lead to app lead (phone default),1.637,0.000,0.510,0.709,phone_gap_attribution_v28.md row 5 (Table 5.14: 0)

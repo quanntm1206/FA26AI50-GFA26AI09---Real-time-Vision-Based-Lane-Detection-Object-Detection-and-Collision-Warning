@@ -1,0 +1,49 @@
+{
+ "schema": "detector-paired-bootstrap-v1",
+ "split": "BDD100K val (10,000 images)",
+ "n_boot": 500,
+ "seed": 17,
+ "recorded_result_json_mAP50_95": {
+  "yolov8s": 0.299906982381243,
+  "yolov10s": 0.2967061326636478,
+  "yolo11s": 0.29565469353495344
+ },
+ "recomputed_full_mAP50_95": {
+  "yolov8s": 0.2989542401630781,
+  "yolov10s": 0.2963469851576588,
+  "yolo11s": 0.2948094213443545
+ },
+ "ci95_each": {
+  "yolov8s": [
+   0.2935994135682182,
+   0.30576000461226066
+  ],
+  "yolov10s": [
+   0.2908593046060321,
+   0.30306604318846675
+  ],
+  "yolo11s": [
+   0.2895321228356019,
+   0.30147467778035675
+  ]
+ },
+ "paired_diff": {
+  "yolov8s - yolov10s": {
+   "point": 0.0026072550054193067,
+   "ci95": [
+    0.00011915504492078651,
+    0.005052137981043354
+   ],
+   "p_gt_0": 0.976
+  },
+  "yolov8s - yolo11s": {
+   "point": 0.0041448188187235835,
+   "ci95": [
+    0.002074760387805469,
+    0.006284747438493296
+   ],
+   "p_gt_0": 1.0
+  }
+ },
+ "note": "single training seed per model: CI covers image sampling only, not training-seed variance"
+}

@@ -1,0 +1,20 @@
+{
+ "deviations": [
+  {
+   "utc": "2026-11-03T14:10:00Z",
+   "kind": "int8_calibration_size",
+   "protocol": "500 BDD train images",
+   "now": "300 BDD train images (seed 17)",
+   "reason": "the first int8 export (544x960) was OOM-killed in WSL (10 GB cap, anon RSS 6.4 GB) while the FCW replay ran; onnx2tf holds the calibration tensors in memory (500 x 544x960x3 float32 = 3.1 GB). Decided before any int8 accuracy or latency number existed.",
+   "also": "export order changed to all fp16 first, then int8"
+  },
+  {
+   "utc": "2026-11-03T16:10:00Z",
+   "kind": "stream_thermal_policy",
+   "protocol": "10-min AdasProto stream per config, full pipeline as when driving",
+   "now": "streams run with thermal_policy=uncapped (FPS caps of the app policy lifted; SEVERE pause and hard stop >= 45 C kept); each run waits for Android thermal status <= 1 and battery <= 39.0 C first; a run that covers < 90 % of 600 s or has no DONE marker is repeated after cooling, up to 3 attempts, all attempts kept",
+   "reason": "the first two streams (544x960 fp16 GPU and deployed yolov8s, thermal_policy app) measured the app's own ThermalPolicy, not the detector: it caps output at 8 fps when cool, 3 fps at MODERATE and pauses inference at SEVERE (fps_out 2.5, run ended after ~100 s; data runs/stream/stream_544x960_fp16_gpu and stream_deployed kept, not used for the selection rule). User said an overheated phone may cool down and the run be restarted.",
+   "selection_rule_unchanged": true
+  }
+ ]
+}

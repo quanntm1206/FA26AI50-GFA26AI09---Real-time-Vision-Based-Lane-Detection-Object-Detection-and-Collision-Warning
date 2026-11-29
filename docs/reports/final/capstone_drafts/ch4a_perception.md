@@ -1,0 +1,228 @@
+# Chapter 4. Experiments and results
+
+**What this chapter answers.**
+- Sections 4.1 and 4.2: which data, splits and rules were fixed before scoring, and whether each perception component met its registered gate (the perception evidence for RQ1).
+- Sections 4.3 and 4.4: RQ3, which signals reduce false warnings without losing real threats, and RQ2, how far the warning threshold and timing limit the result.
+- Section 4.5: RQ4, how OURS compares with open-source systems under one protocol.
+
+## 4.1 Data, splits and protocol
+
+The evidence rests on public data for training and reproduction, one own drive for the target setting, and rules for opening test sets that were written before the results. A registered rule is a decision rule committed before the run; a result chosen or measured after a test score was seen is marked post-hoc. "Phone" means the Galaxy A73. No result in this chapter is a safety validation.
+
+Table 4.1.1. Which data serve which role?
+
+| Source | Role | Size used | Split unit |
+|---|---|---|---|
+| CULane [3] | lane training, validation, reproduction test | 133,235 images: 88,880 train, 9,675 val, 34,680 test | video |
+| BDD100K [14] | detector training and validation; line type | objects: 69,863 train, 10,000 val images; line-type test: 9,863 images, 3,637 with an ego lane (7,209 boundaries) | official split; image index |
+| KITTI Object [15] | distance | 7,481 images; 22,674 of 51,865 labels kept (Moderate level) | recording day |
+| KITTI Tracking [16] | tracking, range and TTC replay | 21 training sequences, 8,008 frames | sequence |
+| nuScenes [35] | cross-dataset check, no training | 23 validation scenes | scene |
+| comma2k19 [C2K] | secondary comparison (US highway) | 188 segments, 3.12 h | segment |
+| CARLA 0.9.16 [17] | exact range, TTC and crash outcome | scenario based | scenario |
+| A73 drive (own, 04/10/2026) | target setting: lane, warning | 15 segments, 4.31 h: 4 development (1.33 h), 11 test (2.98 h, 87 valid threats) | segment |
+| A73 object pack | object evaluation | 597 frames (400 A73, 197 second dashcam), 33 session groups in two folds | session group |
+
+Source: A73 and comma2k19 sizes [src: docs/reports/app/app_fps_protocol_v1.json#amendment_37.audit.a73_drive]; other sizes from the integrity files of the Task 2 report (offrepo:integrity_v1).
+
+Each source has one role. CULane tests whether the lane baselines are reproduced. BDD100K supplies the detector and line-type training data, and KITTI supplies exact LiDAR range for distance and TTC. nuScenes checks that distance methods tuned on KITTI transfer, with nothing trained on it. CARLA gives what no real data can, the exact range, TTC and crash outcome, and comma2k19 gives radar-labelled highway driving for the system comparison, but on a US highway, the opposite of the Vietnamese urban case. Only the A73 drive represents the target setting.
+
+![Figure 4.1.1. Data sources, roles and splits, with the points at which a test set was opened.](charts/fig_d3_data.png)
+
+Source: [src: docs/reports/final/capstone_drafts/frag/base_figures.md]
+
+The A73 drive has 15 segments recorded at 1920×1080 and 30 fps with GPS and IMU logs (no coordinates are published). It is one driver, one area (Ho Chi Minh City) and daytime. The object pack mixes two cameras and holds 129 dark dashcam frames, so it is not all daytime. People reviewed 6,493 candidate clusters and added 229 missed objects (truths GT1 to GT3c; two reviewers took one half each, so no kappa exists). Language-model agents then judged 2,619 clusters nobody had reviewed and added 1,687 objects (GT4), plus 409 verdicts on boxes new in a later experiment (GT4w2). Agent verdicts are not human labels and no blind human check of them exists, so every result that depends on GT4 is provisional and every object number below names its truth. A silver pool of 6,064 further frames, labelled by teacher models, serves training only; frames within 60 s of an evaluation frame were dropped and 850 frames form an embargo set that was never labelled or scored. Faces and plates were blurred with EgoBlur [31] before any frame left the labelling PC (4,301 faces, 13,110 plates; an audit of 50 frames passed); no retention policy is written, and A73 images are not reproduced in this thesis. Line types were labelled by one person with hidden language-model suggestions (kappa 0.758 hidden, 0.853 shown) [src: docs/reports/object/FA26AI71_Object_Report.md#L87-L89].
+
+Frames from one video are nearly identical, so every split uses a unit larger than the frame.
+
+Table 4.1.2. Do the splits leak between training and test?
+
+| Data | Split | Duplicate check and outcome |
+|---|---|---|
+| CULane | official, by video | 64-bit dHash flagged 726 test images; a 256-bit hash left 0 of them; 2 near-identical val images (one video continues a training video) |
+| BDD100K line type | image index: calibration 1 to 1,500, train 1,501 to 60,000, locked test 60,001 to 69,863 | dHash in two steps |
+| A73 lane | first 4 sessions development, next 11 test | no lane model trained on test sessions |
+| A73 object | evaluation 597, pool and embargo 850 fixed first; two folds over session groups at least 423 s apart | 44 of 597 evaluation frames have a close pool match; 8 pairs checked by eye were different scenes |
+| KITTI Object | recording day: train 6,057, val 1,066, test 358 images | 8 of 40,594 near-duplicate pairs cross sets |
+| KITTI Tracking | select on sequences 0000 to 0010, report on 0011 to 0020 | known overlap with the Object days; results are descriptive |
+
+Source: [src: offrepo:report_1117#L312-L319]
+
+KITTI has four recording days, so the Object test set is a single day. Three KITTI Tracking sequence sets are used and each result names its set. The 21 sequences are the PC replay (all training sequences, descriptive). The 16 clips are the phone replay. The 18 sequences are the 17/11 integrated-pipeline evaluation, which left out sequences 0018 and 0019 because they share 66 % and 60 % of their frames with the Object test day; this exclusion applies to that evaluation only. The A73 folds come from one day, one route and two cameras, so they are not independent drives, cities or seasons.
+
+Table 4.1.3. Which test sets were opened, how often, and with what consequence?
+
+| Test set | Openings | Changed after seeing it? | Consequence |
+|---|---|---|---|
+| CULane test | once per locked checkpoint | no | independent |
+| BDD100K line type (7,209 boundaries) | 2 | threshold 0.54 tried after the first | gate stays FAIL; second score is a sensitivity check |
+| A73 line type (597 frames) | 1 | no | independent, one route |
+| A73 lane change (11 sessions) | 4 | labels, scorer and vote fixed | first opening is official (FAIL) |
+| CARLA lane-event maps | 1 per map | Town15 used to design a rule | only Town12, Town11, Town13 count as unseen |
+| A73 object folds A and B | many | seven-class scoring chosen after seeing numbers | seven-class numbers are post-hoc; 850 sealed frames unopened |
+| KITTI Object test (358 images) | 3 plus 1 analysis-only | no model chosen on it | spent |
+| KITTI Tracking | many replays | default corridor fixed after the first run | descriptive only |
+| nuScenes validation (23 scenes) | 1 | no | spent |
+| BDD100K object test; CULane test for the lane student | 0 | none | unused |
+
+Source: [src: offrepo:report_1117#L837-L849]
+
+Five rules governed every component. The protocol of an experiment (data, candidates, metric, decision rule) is committed before the run and its hash stored with the result. Choices are made on validation data and the test set is scored once. Every re-opening is logged in Table 4.1.3. Confidence intervals are bootstrapped over the independent unit (session for A73, sequence for KITTI Tracking, near-duplicate cluster for KITTI Object [27]), with 2,000 resamples and seed 17 in the pipeline studies and 10,000 in the distance study; paired classification results use McNemar's test [28] and proportions Wilson intervals [30]. Post-hoc work is labelled. The warning study adds a blind rule: the owner labels new warning onsets on a page without system names, in an order shuffled with seed 75.
+
+Metrics are defined as follows; the full definition table is in Appendix C. CULane F1 counts a predicted lane as correct at IoU 0.5 or more. Line type uses macro recall over classes. BDD100K detection uses mAP50 and mAP50-95. AP7 is the pooled AP50 over seven road-user classes on A73 at confidence 0.25 or more, IoU 0.5, with the rider and motorcycle remap on, and paired bootstrap over sessions; it is not mAP50. The same detector D1 has BDD100K mAP50 0.5849 over 10 classes and 0.6303 over seven, and the pooled AP of the earlier scorer on GT3c is a third quantity, so each table states which it uses. Tracking uses IDF1 and MOTA. Distance uses AbsRel, the mean of the absolute relative error. TTC MAE is the mean absolute TTC error on object frames whose true TTC is at most 10 s. Warning precision, recall and false warnings per minute compare warning frames with frames whose true TTC is at most 2.7 s inside the corridor. Agreement (fidelity) is how often a phone model matches its PC teacher on unlabelled clips; it is not accuracy.
+
+Three limits apply to the whole chapter. First, the target-setting evidence is one driver, one area, one phone and one day, so no result transfers to other cities or seasons without a new hold-out. Second, the object, student and phone-detector results mostly rest on one seed per arm or on three seeds of one recipe, which bounds seed noise but not recipe choice. Third, labels that depend on a person or an agent (threat flags, GT4) carry that labeller's judgement; claims that depend on them are stated as such where they occur.
+
+> **Findings.**
+> - Every split uses a unit larger than the frame; the only residual overlap is KITTI Tracking with the Object days, so tracking and replay results are descriptive.
+> - The target-setting data are one driver, one area, one phone and one drive; GT4 includes agent verdicts without a blind human check, so object results on GT4 are provisional.
+> - KITTI Object and nuScenes are spent; the A73 object folds were opened many times and seven-class AP7 is post-hoc; the BDD100K object test and 850 embargo frames are unopened.
+
+## 4.2 Perception results
+
+Perception passed its accuracy gates for lane reproduction, the phone detector, tracking and range and TTC replay on KITTI, and failed the parity, line-type, lane-change, fidelity and pipeline-speed gates. Table 4.2.5 lists every registered gate; the paragraphs below give the evidence in the order lane, object, tracking, distance and TTC.
+
+### Lane
+
+The three lane baselines were reproduced between 0.44 F1 below and 1.04 F1 above the published values, which was the registered reproduction check for RQ1.
+
+Table 4.2.1. Are the published CULane results reproduced?
+
+| Model | This work, F1 (%), mean ± std of 3 seeds | Published F1 (%) | Gap |
+|---|---|---|---|
+| UFLD-R18 [4] | 69.44 ± 0.10 | 68.40 | +1.04 |
+| LaneATT-R18 [5] | 74.95 ± 0.39 | 75.09 | −0.14 |
+| CLRNet-R18 [6] | 79.14 ± 0.23 | 79.58 | −0.44 |
+
+Source: [src: docs/reports/task2/Task2_Lane/analysis/lane_seed_results.json#summary]; seeds 17, 29, 43; published values from the cited papers.
+
+CLRNet leads LaneATT by 4.19 F1. Each model kept the recipe of its official repository, so the comparison is between three complete systems, not between architectures alone; the settings are in Appendix C.
+
+Line type and lane events missed two of their gates. On Vietnamese roads line type reached macro recall 0.991, but on the BDD100K test it reached 0.946 against a gate of 0.95; that test was opened twice and the second score is only a sensitivity check. Lane-change detection on the 11 test sessions missed one of four gates at its first, official scoring: correct direction 0.94 against 0.95. The event reference holds only 6 events, so the event-level lane gate cannot separate a good lane model from a poor one.
+
+On the phone, CLRNet ran at 5.19 FPS in its first five minutes, so a UFLDv2 student at 800×320 was distilled from CLRNet-R18 and exported with 16-bit per-channel quantisation to the Hexagon HTP. It passed its validation gate (CULane F1 0.7685 against at least 0.755368) but failed the strict phone-versus-PC parity gate (0.9033; tolerant rule 0.9433 against 0.95). The strict failure is mostly lane length, since the end rows switch on and off under fp16 on the GPU delegate; the tolerant failure is lateral, with 13 images whose mean offset exceeds 5 px on one lane [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1.results_before_amendment.student_G1_tolerant]. The deployed student, retrained with A73 pseudo-labels in which uncertain slots are ignored, passed its offline gates and was approved by the owner. On the interactive default two 20-minute runs gave agreement with the PC lane G3 = 0.943 and 0.951 (gate at least 0.90) and a top gap of 5.3 px (gate at most 10 px) [src: docs/reports/app/final_kpi_v1.md#L34-L35]. No candidate removed lane jaggedness on the display under the registered gates, so the app keeps the existing smoothing. The student's training log was not kept for the first versions; this is a limitation for reproducing it.
+
+### Object
+
+The detector base is YOLOv8s. The three "s" models were within seed noise (YOLOv8s 0.2989 ± 0.0012 mAP50-95 over three seeds on BDD100K), so the choice rests on recipe cost, not on a measured lead (YOLOv8s over YOLOv10s +0.0026 [+0.0001, +0.0051] from one seed per model); the selection table is in Appendix C. Fine-tuning at 960 raised validation mAP50-95 from 0.2999 (640) to 0.3306, and the detectors scored 10 to 13 points below their COCO figures because the two datasets differ. The PC detector D1 is YOLOv8s fine-tuned at 960 with repeat-factor sampling [src: docs/reports/object/FA26AI71_Object_Report.md#L120-L126].
+
+The truth behind the A73 object pack changed from GT3c to GT4, and AP7 fell for every model.
+
+Table 4.2.2. Does the change from GT3c to GT4 alter the ranking of the detectors?
+
+| AP7 on A73 | Fold | GT3c | GT4 |
+|---|---|---|---|
+| D1 (3 seeds) | A | 0.609 | 0.449 |
+| D1 (3 seeds) | B | 0.598 | 0.436 |
+| D4-7c (3 seeds) | A | 0.649 | 0.490 |
+| D4-7c (3 seeds) | B | 0.660 | 0.489 |
+| D4-7c minus D1 | A | +0.040 [−0.009, +0.109] | +0.041 [−0.002, +0.090] |
+| D4-7c minus D1 | B | +0.063 [+0.033, +0.091] | +0.053 [+0.028, +0.074] |
+
+Source: [src: offrepo:gt4_table_v1]; remap on; intervals are 95 % paired bootstrap over sessions.
+
+GT4 mined candidates at confidence 0.15 while AP7 scores at 0.25: of the 1,687 added objects 1,378 have a best confidence below 0.25. The fall is therefore an operating-threshold effect, and the gap between models holds. The registered rule required the interval of the gain of the seven-class fine-tune (D4-7c) over D1 to lie above zero in both folds. It does in fold B; in fold A it contains zero under both truths (lower bound −0.002 under GT4, borderline), so the fine-tune is not accepted. The three D1 seeds alone span 0.598 to 0.632 on fold A (std 0.017), so single-seed claims were withdrawn and every later comparison uses three seeds and a paired bootstrap. Extra BDD100K-only training from the same parent changed AP7 by −0.009 (fold A) and −0.008 (fold B) under GT4, so more BDD100K training alone adds little. On the old truth the ignore mask for uncertain automatic labels gave +0.061 (fold A) and +0.072 (fold B), both with intervals above zero, the strongest single finding; the silver labels added nothing measurable. The same recipe at image size 1280 (R1) was accepted under a second registered rule, provisionally (GT4w2): +0.0568 [+0.0227, +0.1036] in fold A and +0.0586 [+0.0410, +0.0935] in fold B over D1. Most of the gain is the A73 fine-tune, since the 1280 variant minus the fine-tune is +0.0167 [+0.0075, +0.0375] and +0.0066 [−0.0032, +0.0301]. The latency guard was reworded after the D1 latencies were known, and every 1280 run starts from one D1 seed. Dropping the pedestrian and bicycle classes was a NO-WIN: motorcycle AP fell by 0.011 in fold A and rider AP by 0.019 in fold B, above the allowed 0.010 [src: docs/reports/object/FA26AI71_Object_Report.md#L253-L272].
+
+The phone detector D-b (YOLO11n, BDD100K, TFLite fp16 at 544×960) has 4.30 times fewer parameters and 7.77 times fewer GFLOPs than D1. It passed its registered gate (TFLite mAP50 0.5748 against at least 0.5673), while a further distillation at 448×800 reached 0.5513 and failed. The student loses 0.0444 mAP50 under the same scoring script (0.6073 to 0.5629, interval [−0.0641, −0.0247]); the headline values 0.6303 and 0.5748 come from different scorers and are not subtracted. D-d adds A73 fold A labels to the D-b recipe and is the phone default. Its TFLite mAP50 is 0.5788 (pass). On the unseen fold B (299 frames, GT4w2, provisional) its AP7 is 0.4217 against 0.3479 for D-b (+0.074, interval above zero), equal to BDD-only D1 (+0.0004 [−0.0146, +0.0322]) and below the 1280 variant (0.480). Each nano arm has one seed, so this is weak evidence. Fidelity of every phone candidate to D1 on unlabelled A73 clips stayed below its threshold (0.4201 against 0.4616), which measures agreement with the teacher, not accuracy [src: docs/reports/object/FA26AI71_Object_Report.md#L300-L308].
+
+Per class, the weakest A73 classes are pedestrian and bicycle (AP50 0.29 and 0.27), not the rare BDD100K classes. Of the riders D1 matched on fold B, 107 were called pedestrians, 49 motorcycles were called bicycles and 67 background boxes were called pedestrian, which adds false alarms; the remap rule gained +0.013 AP. On the earlier truth the seven-class fine-tune raised rider AP from 0.529 to 0.725, motorcycle from 0.545 to 0.659, pedestrian from 0.218 to 0.275 and bicycle from 0.022 to 0.085, and lowered car from 0.854 to 0.788. Every nano detector's pedestrian AP50 is 0.06 to 0.07 below D1. Per-class values and the confusion matrix are in Appendix C.
+
+### Tracking
+
+BoT-SORT on YOLOv8s at 960 reached report IDF1 0.7117 and MOTA 0.6419 on KITTI sequences 0011 to 0020, against IDF1 0.7068 for ByteTrack [12] at 640, and passed its gate; downscaling camera-motion compensation to save CPU lowered IDF1 to 0.705 and was rejected. BoT-SORT costs 22.1 ms per frame on the laptop CPU against 7.2 ms for ByteTrack. The phone app uses a simple tracker (greedy IoU of at least 0.3, no motion model). On the 16 phone clips it produced 4,029 tracks with median length 2, against 1,491 tracks with median length 11 for ByteTrack on the PC [src: docs/reports/app/app_fps_protocol_v1.json#amendment_27.followup_observed]. Re-tracking the phone's own default detections with ByteTrack gave 1.520 false warnings per minute and precision 0.565 against 1.637 and 0.510, so the tracker accounts for about 0.23 false warnings per minute of the PC-to-phone gap and the phone detector runtime path for about 0.35. A ByteTrack port was not run on the phone because the development clips contradicted the offline gain, and the simple tracker stays the default [src: docs/reports/app/app_fps_protocol_v1.json#amendment_28.result]. The detector at 960 with TensorRT FP16 passed its latency gate (p95 7.67 ms against 12 ms on the RTX 4060), whereas the whole parallel pipeline missed 30 fps; both timing results belong to Chapter 5.
+
+### Distance and TTC
+
+All distance and TTC accuracy results are on KITTI (LiDAR truth) or nuScenes; there is no truth for distance or TTC on Vietnamese roads, so every A73 number is an agreement, not an accuracy. Two detector pairs gave opposite TTC effects and both are reported: D1 against YOLOv10s in the 17/11 integrated pipeline (18 sequences) lowers TTC error by 0.185 s [−0.276, −0.128], and D1 against the model labelled `base` in the detector-only study (21 sequences) raises it by +0.070 s [+0.036, +0.111]. The recipe of `base` is not recorded in the repository, so the second pair cannot be reproduced.
+
+Section 3.2.5 defines the estimators and Table 3.5 their rungs; Table 4.2.3 scores the shipped pair, and the ladder below scores the others.
+
+Table 4.2.3. How accurate are range and TTC on KITTI, and what does the on40 gate change?
+
+| Replay | Sequences | AbsRel | TTC MAE (s) | FCW precision | FCW recall | False warnings / min |
+|---|---|---|---|---|---|---|
+| PC: D1 + ByteTrack, v2m + ekf_h | 21 | 0.0934 | 0.645 | 0.655 | 0.621 | 1.35 |
+| Phone: D-d, v2m + ekf_h, no gate | 16 clips | 0.0905 | 0.628 | 0.438 | 0.709 | 2.69 |
+| Phone default: same + on40 gate | 16 clips | not reported | not reported | 0.510 | 0.709 | 1.637 |
+
+Source: [src: docs/reports/app/range_ttc_v13.md#L15-L34]; PC rows are descriptive because KITTI was used many times; precision and recall of PC and phone are not directly comparable because the lead definitions differ. Rows 2 and 3 are the same 16 clips without and with the on40 gate.
+
+Range error by class on the phone is Car 0.078, Pedestrian 0.070, Truck 0.146, Van 0.198 and Cyclist 0.254. The on40 gate cut phone false warnings from 2.69 to 1.637 per minute without changing recall, yet the KPI target of at most 1.0 per minute is not met; recall 0.709 (target at least 0.70) and 2 of 10 missed events (target at most 2) are met [src: docs/reports/app/final_kpi_v1.md#L28-L30]. The D5 range (a per-track Kalman filter on ln Z built on FUc) had lower AbsRel than v2m on the PC (difference interval [−0.0135, −0.0005]). Ported to the phone it gave AbsRel 0.0869 (interval of the difference [−0.0104, +0.0032]) and 2.92 false warnings per minute, so it failed two gates and the app keeps v2m. The PC-to-phone gap comes from the detector and the sequence set (21 against 16), not from the app code: the Kotlin port matched the Python reference on 16 of 16 sequences within 1e-5 [src: docs/reports/app/range_ttc_v13.md#L83-L114].
+
+An ego corridor is necessary on KITTI: without one 97.6 % of warnings were false, mostly on parked cars and other lanes, and a fixed corridor raised warning precision from 0.024 to 0.619 at recall 0.858, whereas a corridor built from the detected lane failed its registered rule (recall 0.748). The fixed corridor became the default after the first run, so this check is post-hoc and descriptive [src: offrepo:report_1117#L649-L650].
+
+### Distance and TTC ladder
+
+The shipped range and TTC are the winners of a ladder of rungs (Table 3.5), and Table 4.2.4 lists every rung with the value of each evaluation set that has one; an empty cell means the sources hold no value for that rung on that set. Three findings follow. [src: docs/reports/app/kitti_replay_v1.json#decision_range.verdict]
+
+Distance. V2-M passes its gate. On the phone replay it lowers AbsRel from 0.0997 to 0.0896 (interval of the difference [−0.0148, −0.0034]) and keeps FCW recall above the guard of 0.02 below the baseline (0.136 against 0.145). FUc has the lowest AbsRel of the replay, 0.0792, but its recall 0.118 falls below the guard and it fails, so the app keeps V2-M. Against B1 the geometric rungs show no gain on the research sets: on nuScenes B1 0.1389, V2-M 0.1428 and FUc 0.1412 have overlapping intervals, and on KITTI Object validation V2-M is higher than B1 (+0.0178 [+0.0165, +0.0193]), so the V2-M gain is measured against the original app prior on the replay only. The D5 range beats v2m on the PC but fails two gates on the phone. Among the research heads, L2 has the lowest AbsRel on nuScenes with D1 boxes, 0.1031 against 0.1389 for similar triangles (B1), and on KITTI Object validation, 0.0964. This ranking is not general: with ground-truth boxes L1 is lower on nuScenes (0.1159 against 0.1337 for L2), and for pedestrians alone B1 stays best (0.0662 against 0.1040 for L2, ground-truth boxes, centre truth). L1 and L2 were fixed on KITTI before the 23 nuScenes validation scenes were opened once; neither runs in the app.
+
+TTC. EKF-h passes its gate: on the phone replay it brings TTC MAE from 37.23 s (the slope of the distance history) to about 0.60 s and FCW recall from 0.145 to 0.664. LS-5 reaches 1.14 s but warns falsely 5.14 times per minute against 2.92 for EKF-h. On nuScenes the motion-in-depth error (MiD, |log η̂ − log η|·10^4 with η = 1 − Δt/TTC, lower is better) is 246.1 for the two-frame ratio, 96.3 for LS-5, 73.2 for EKF-h and 57.4 for T3. T3 nevertheless gets a NO-GO. On the PC, under the app's warning rule, it lowers TTC MAE from 0.645 s to 0.596 s but raises false warnings from 0.60 to 0.68 per minute, which fails the gate, so it was not ported; in the earlier A73 replay it also lost the one real warning at 560 s.
+
+Limits. nuScenes has 2 Hz keyframes and no continuous warning events, so it carries AbsRel and MiD only, and no FCW precision, recall or false warnings. The KITTI rows are descriptive because KITTI was used many times, and AbsRel of different sets is not comparable because boxes, truth and filters differ (footnote of the table). [src: offrepo:depth_v12_compare#L1]
+
+Table 4.2.4. Which rungs of the distance and TTC ladder pass their gate, and what does each reach on each set?
+
+| Rung | KITTI PC replay, 21 sequences | Phone replay, 16 clips | KITTI Object validation, AbsRel [95 % CI] | nuScenes research, AbsRel or MiD [95 % CI] | Verdict or gate |
+|---|---|---|---|---|---|
+| Original app (size prior, slope TTC) | – | 0.0997; 37.23; 0.071/0.145; 3.27 | – | – | baseline |
+| B1 | – | – | 0.2213 [0.2019, 0.2480] | 0.1389 [0.1151, 0.1651] | reference |
+| B2 (DisNet) | – | – | – | – | optimistic reference (ground-truth class) |
+| V2 | – | – | – | – | superseded by V2-M |
+| V2-M | – | 0.0896; 47.44; 0.070/0.136; 3.27 | 0.2392 [0.2190, 0.2667] | 0.1428 [0.1198, 0.1683] | PASS (shipped) |
+| FUc | – | 0.0792; 28.89; 0.060/0.118; 3.16 | 0.2299 [0.2091, 0.2586] | 0.1412 [0.1154, 0.1694] | FAIL, recall below guard |
+| D5 (research) | 0.0875; 0.643; 0.654/0.645; 1.43 | 0.0869; 0.629; 0.412/0.700; 2.92 | – | 0.1323 (D4 0.1350) | FAIL, two gates on the phone |
+| L1 (research) | 0.0876; 0.596; 0.671/0.697; 1.20 | – | 0.1379 [0.1316, 0.1451] | 0.1210 [0.1036, 0.1366] | not chosen: AbsRel not below D5 |
+| L2 (research) | – | – | 0.0964 [0.0938, 0.0992] | 0.1031 [0.0938, 0.1143] | research, lowest on nuScenes |
+| Two-frame ratio (reference) | – | – | – | MiD 246.1 [208.3, 300.4] | reference |
+| LS-5 | – | 0.0997; 1.14; 0.423/0.600; 5.14 | – | MiD 96.3 [85.8, 109.2] | passes gate, not chosen |
+| EKF-h | –; 0.645; 0.842/0.583; 0.60 | 0.0997; 0.603; 0.399/0.664; 2.92 | – | MiD 73.2 [61.2, 85.0] | PASS (shipped) |
+| T3 (research) | –; 0.596; 0.862/0.649; 0.68 | – | – | MiD 57.4 [50.2, 64.5] | NO-GO |
+| V2-M + EKF-h | Table 4.2.3 | 0.0896; 0.603; 0.408/0.682; 3.04 | – | – | PASS (shipped pair) |
+
+Source: [src: docs/reports/app/kitti_replay_v1.json#variants; docs/reports/app/range_ttc_v13.md#L15-L34; docs/reports/app/ttc_t3_v15.md; offrepo:depth_v12_compare]
+
+Cells of the two replay columns read AbsRel; TTC MAE in s; FCW precision/recall; false warnings per minute. KITTI PC replay: D1 + ByteTrack on the 21 Tracking training sequences; D5 uses ekf_h and L1 uses T3 under the pipeline's own warning level (amendment 14), EKF-h and T3 use the app rule, on40 without hysteresis (amendment 15). Phone replay: the 16 phone KITTI clips of the app test, original TTC for the distance rows, original range for the TTC rows; the D5 row is the amendment 14 run with D-d. KITTI Object validation: 19,723 objects, D1 boxes, nearest-face truth, AbsRel. nuScenes: 23 validation scenes, D1 boxes, nearest-face truth (AbsRel) or D1 + ByteTrack tracks with truth from the 3D annotations (MiD), after tuning on KITTI only; the D5 value is on tracked boxes. Rows B2 and V2 have no value in the sources read.
+
+![Figure 4.2.1. Distance and TTC ladder: AbsRel and TTC error of each rung on the phone replay, KITTI Object validation and nuScenes, with 95 % intervals where the source has them.](charts/fig_ladder.png)
+
+Source: [src: docs/reports/final/capstone_drafts/charts/data_ladder.csv]
+
+### Gate scorecard
+
+Perception accuracy on public data does not by itself predict warning quality on the phone. A detector that matches its teacher within 0.05 mAP50 and a range error of 9 % AbsRel still produce 1.637 false warnings per minute on KITTI with the on40 gate, and the ego corridor, not the detector, removed most of the false warnings in the corridor check. The reasons for false warnings on the A73 drive, and the signals that reduce them, are the subject of Section 4.3. The scorecard below collects every registered perception gate, including the failures, so that the later chapters can state which perception limits were known beforehand.
+
+Table 4.2.5. Which registered perception gates passed, and which failed?
+
+| Component | Registered gate | Result | Verdict |
+|---|---|---|---|
+| Lane | CULane reproduction of three baselines (RQ1) | −0.44 to +1.04 F1 (Table 4.2.1) | reproduced |
+| Lane | Student validation F1 at least 0.755368 | 0.7685 | PASS |
+| Lane | Student strict parity phone vs PC (amendment 1) | 0.9033 strict, 0.9433 tolerant (gate 0.95) | FAIL |
+| Lane | Deployed student offline gates (amendment 13) and interactive G3 at least 0.90 | G3 0.943, 0.951 | PASS, owner approved |
+| Lane | Line type, BDD100K test, macro recall at least 0.95 | 0.946 | FAIL |
+| Lane | Line type on A73 | macro recall 0.991 | PASS |
+| Lane | Lane change, correct direction at least 0.95 (first opening) | 0.94 | FAIL |
+| Object | D4-7c replaces D1 (interval above 0 in both folds) | fold A contains 0 (GT3c and GT4) | NOT ACCEPTED |
+| Object | R1 under the W2 rule | +0.057, +0.059 AP7 (GT4w2) | ACCEPTED, provisional |
+| Object | R5, drop two classes | motorcycle −0.011, rider −0.019 (limit 0.010) | NO-WIN |
+| Object | D-b TFLite mAP50 at least 0.5673 | 0.5748 | PASS |
+| Object | D-b second distillation at 448×800 | 0.5513 | FAIL |
+| Object | Fidelity of phone detector to D1 (F13) | 0.4201 (threshold 0.4616) | FAIL |
+| Tracking | TRK-01 | IDF1 0.7117 | PASS |
+| Distance | v2m replaces the app prior (KITTI replay) | AbsRel 0.0896 (17/11) | PASS |
+| Distance | FUc replaces the app prior | lowest AbsRel 0.0792, recall below gate | FAIL |
+| Distance | D5 replaces v2m on the phone (amendment 14) | AbsRel interval [−0.0104, +0.0032]; false 2.92 vs 2.69 per min | FAIL |
+| TTC | ekf_h replaces the app TTC (KITTI replay) | MAE 37.23 to 0.60 s (17/11) | PASS |
+| TTC | T3 replaces ekf_h (amendments 14, 15) | real warning at 560 s lost | NO-GO |
+| Range | Rider height prior, no harm on A73 (amendment 73) | 1 valid threat lost (limit 0) | FAIL |
+| Phone KPI | KITTI false warnings at most 1.0 per min | 1.637 | NOT MET |
+| Pipeline | RT-01, detector p95 at most 12 ms (TensorRT fp16, 960) | 7.67 ms (RTX 4060) | PASS |
+| Pipeline | INT-01, at least 29.5 fps | 17.9 (RTX 4060), 29.2 (RTX 5060 Ti) | FAIL |
+
+Source: [src: docs/reports/app/app_fps_protocol_v1.json]; rows marked 17/11 and the lane, object and tracking rows come from the 17/11 report (offrepo:report_1117) and the object report (docs/reports/object/FA26AI71_Object_Report.md).
+
+> **Findings.**
+> - Lane and detector accuracy gates passed (CULane reproduced within −0.44 to +1.04 F1; phone detector mAP50 0.5748), while parity, line-type, lane-change and fidelity gates failed; the phone lane and detector are therefore adequate for the pipeline but do not reproduce their PC teachers.
+> - GT4 lowers AP7 by about 0.16 for all models without changing their order; D4-7c is not accepted and R1 is accepted only provisionally.
+> - Range and TTC replay is descriptive: D-d with v2m and ekf_h gives AbsRel 0.0905 and TTC MAE 0.628 s, and the on40 gate cuts phone false warnings from 2.69 to 1.637 per minute, still above the 1.0 target. On the ladder, V2-M and EKF-h pass their gates, FUc has the lowest replay AbsRel but fails on warning recall, T3 is a NO-GO, and the research head L2 has the lowest nuScenes AbsRel (0.1031 against 0.1389 for B1).

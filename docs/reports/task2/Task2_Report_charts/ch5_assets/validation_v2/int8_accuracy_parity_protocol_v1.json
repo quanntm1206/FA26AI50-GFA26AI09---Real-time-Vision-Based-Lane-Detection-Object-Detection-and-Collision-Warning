@@ -1,0 +1,23 @@
+{
+ "schema": "quan-int8-accuracy-parity-protocol-v1",
+ "status": "locked",
+ "date": "2026-10-14",
+ "purpose": "Replace box-identity parity (IoU >= 0.9, validation v1: 0.648 FAIL) for the cross-backend int8 YOLO with accuracy-based parity: the on-device int8 detector must be as accurate as its PC replica, not bit-identical. The v1 FAIL stands as recorded. Offline research, not a safety system.",
+ "rationale": "on PC alone the int8conv model gives only 82.8 % IoU>=0.9 box identity when the ORT graph-optimisation level changes; fp32 on device matches 99.3 % -> the pipeline is correct and int8 kernels differ by backend",
+ "model": "yolov8s_a73_320_int8conv.onnx (sha256 40ba462c...) as shipped in the app; fp32 yolov8s_a73_320.onnx for reference",
+ "data": "1,000 BDD100K val images, seed 18, sampled from val minus the 200 images of validation v1 (det pack v2 labels); BDD val was used for model selection - reported, not tuned",
+ "runs": {
+  "device_int8": "A73 bench, app preprocessing/decode, conf 0.001, per-class NMS 0.50, max 300 boxes",
+  "pc_int8": "ONNX Runtime CPU, app letterbox + decode replica, same thresholds",
+  "pc_fp32": "same with the fp32 model"
+ },
+ "gates": {
+  "A_map_equivalence": "|mAP50(device_int8) - mAP50(pc_int8)| <= 0.01 and |mAP50-95(device_int8) - mAP50-95(pc_int8)| <= 0.01",
+  "B_vs_fp32": "mAP50(device_int8) >= mAP50(pc_fp32) - 0.03",
+  "C_operating_point": "at the app threshold conf 0.30: |precision diff| <= 0.02 and |recall diff| <= 0.02 (device_int8 vs pc_int8)",
+  "D_detection_agreement": "conf >= 0.30 boxes: >= 0.95 of pc_int8 boxes have a device box of the same class with IoU >= 0.5"
+ },
+ "reported": ["paired bootstrap 95 % CI (1,000 resamples over images) of the mAP differences", "IoU >= 0.9 identity rate (v1 metric) for continuity", "device latency/thermal"],
+ "one_shot": true,
+ "note": "offline research analysis; not a real-vehicle safety system"
+}

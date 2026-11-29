@@ -1,0 +1,160 @@
+{
+  "culane_root": "/mnt/e/\u0110\u1ed3 \u00e1n/data/canonical/CULane",
+  "floors": {
+    "clrnet": 0.7162,
+    "ufld": 0.6156
+  },
+  "gate": {
+    "models": {
+      "clrnet": {
+        "f1": null,
+        "pass": false,
+        "pc_recorded": 0.7906,
+        "threshold": 0.7806,
+        "threshold_floor": 0.7162,
+        "threshold_pc_minus_delta": 0.7806
+      },
+      "ufld": {
+        "f1": 0.698068,
+        "pass": true,
+        "pc_recorded": 0.6935,
+        "threshold": 0.6835,
+        "threshold_floor": 0.6156,
+        "threshold_pc_minus_delta": 0.6835
+      }
+    },
+    "pass": false,
+    "schema": "quan-lane-gate-phone-vs-pc-v1"
+  },
+  "kotlin_parity_notes": "phone_pipeline_pc.ufld_lanes / clrnet_lanes match UfldLaneDecoder.kt and ClrnetDecoder.kt on CULane-aspect full-frame crop; kotlin_*_decode ports used in tests.",
+  "models": {
+    "ufld": {
+      "latency_ms_p50": 6.743070498487214,
+      "latency_ms_p95": 8.641459299906273,
+      "model_path": "/mnt/e/wt_cursor_android/apps/android/app/src/main/assets/models/lane_detector.onnx",
+      "n_images": 34680,
+      "overall": {
+        "f_measure": 0.698068,
+        "false_negatives": 33556,
+        "false_positives": 28148,
+        "precision": 0.717043,
+        "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/aggregate.txt\ntp: 71330 fp: 28148 fn: 33556\nprecision: 0.717043\nrecall: 0.680072\nFmeasure: 0.698068\n\n",
+        "recall": 0.680072,
+        "true_positives": 71330
+      },
+      "predictions_root": "/mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/predictions/ufld_local1",
+      "provider": "CUDAExecutionProvider",
+      "providers": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "scenarios": {
+        "arrow": {
+          "f_measure": 0.831559,
+          "false_negatives": 605,
+          "false_positives": 439,
+          "n_images": 890,
+          "precision": 0.854443,
+          "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/arrow.txt\ntp: 2577 fp: 439 fn: 605\nprecision: 0.854443\nrecall: 0.809868\nFmeasure: 0.831559\n\n",
+          "recall": 0.809868,
+          "true_positives": 2577
+        },
+        "crossroad": {
+          "f_measure": 0.0,
+          "false_negatives": 0,
+          "false_positives": 1714,
+          "n_images": 3122,
+          "precision": 0.0,
+          "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/crossroad.txt\ntp: 0 fp: 1714 fn: 0\nprecision: 0\nrecall: -1\nFmeasure: 0\n\n",
+          "recall": null,
+          "true_positives": 0
+        },
+        "crowd": {
+          "f_measure": 0.671829,
+          "false_negatives": 9869,
+          "false_positives": 7847,
+          "n_images": 8113,
+          "precision": 0.697972,
+          "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/crowd.txt\ntp: 18134 fp: 7847 fn: 9869\nprecision: 0.697972\nrecall: 0.647573\nFmeasure: 0.671829\n\n",
+          "recall": 0.647573,
+          "true_positives": 18134
+        },
+        "curve": {
+          "f_measure": 0.602705,
+          "false_negatives": 599,
+          "false_positives": 341,
+          "n_images": 422,
+          "precision": 0.676471,
+          "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/curve.txt\ntp: 713 fp: 341 fn: 599\nprecision: 0.676471\nrecall: 0.543445\nFmeasure: 0.602705\n\n",
+          "recall": 0.543445,
+          "true_positives": 713
+        },
+        "highlight": {
+          "f_measure": 0.576114,
+          "false_negatives": 754,
+          "false_positives": 616,
+          "n_images": 486,
+          "precision": 0.60181,
+          "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/highlight.txt\ntp: 931 fp: 616 fn: 754\nprecision: 0.60181\nrecall: 0.552522\nFmeasure: 0.576114\n\n",
+          "recall": 0.552522,
+          "true_positives": 931
+        },
+        "night": {
+          "f_measure": 0.644373,
+          "false_negatives": 8062,
+          "false_positives": 6252,
+          "n_images": 7029,
+          "precision": 0.674714,
+          "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/night.txt\ntp: 12968 fp: 6252 fn: 8062\nprecision: 0.674714\nrecall: 0.616643\nFmeasure: 0.644373\n\n",
+          "recall": 0.616643,
+          "true_positives": 12968
+        },
+        "no_line": {
+          "f_measure": 0.40445,
+          "false_negatives": 8804,
+          "false_positives": 6560,
+          "n_images": 4067,
+          "precision": 0.442982,
+          "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/no_line.txt\ntp: 5217 fp: 6560 fn: 8804\nprecision: 0.442982\nrecall: 0.372085\nFmeasure: 0.40445\n\n",
+          "recall": 0.372085,
+          "true_positives": 5217
+        },
+        "normal": {
+          "f_measure": 0.891957,
+          "false_negatives": 3676,
+          "false_positives": 3374,
+          "n_images": 9621,
+          "precision": 0.896105,
+          "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/normal.txt\ntp: 29101 fp: 3374 fn: 3676\nprecision: 0.896105\nrecall: 0.887848\nFmeasure: 0.891957\n\n",
+          "recall": 0.887848,
+          "true_positives": 29101
+        },
+        "shadow": {
+          "f_measure": 0.606463,
+          "false_negatives": 1187,
+          "false_positives": 1005,
+          "n_images": 930,
+          "precision": 0.626949,
+          "raw_output": "file: /mnt/e/FA26AI71_Quan/artifacts/validation_v2/ufld/culane_test_local1/eval/ufld_local1/official/shadow.txt\ntp: 1689 fp: 1005 fn: 1187\nprecision: 0.626949\nrecall: 0.587274\nFmeasure: 0.606463\n\n",
+          "recall": 0.587274,
+          "true_positives": 1689
+        }
+      },
+      "ufld_decode": "local1"
+    }
+  },
+  "n_images": 34680,
+  "pc_recorded": {
+    "clrnet": 0.7906,
+    "ufld": 0.6935
+  },
+  "provider_equivalence": {},
+  "provider_request": "CUDA",
+  "providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "schema": "quan-phone-lane-culane-v1",
+  "split": "test",
+  "ufld_decode": "local1"
+}

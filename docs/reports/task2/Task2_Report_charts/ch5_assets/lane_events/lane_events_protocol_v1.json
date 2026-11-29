@@ -1,0 +1,84 @@
+{
+  "schema": "quan-lane-events-protocol-v1",
+  "status": "locked",
+  "date": "2026-10-14",
+  "purpose": "Add lane-marking type (solid / broken / double, white / yellow) and lane-crossing / lane-change events to the phone app and the PC live app, and measure them on real A73 drives with lane changes. Offline research, not a safety system.",
+  "user_decisions": {
+    "features": "both: marking type on the ego boundaries + crossing / lane-change warning, on phone and PC",
+    "ground_truth": "silver: Claude reviews candidate windows (frames) and labels them; the user spot-checks ~20 events on a review page; reported as Claude-reviewed silver, not human labels",
+    "demo_storage": "add to Drive 'ADAS/demo version 1' (sub-folder) and update its README"
+  },
+  "components_fixed": {
+    "lanes": "CLRNet-R18 ONNX 800x320 (app asset clrnet-r18.onnx sha a6f17c53...), app crop top 0.17, app decoder",
+    "marking": "C16 frozen (h3_selection_v1: 3-seed C15 CNN ensemble ONNX marking_c16_ensemble.onnx sha eecaadc6..., tau 0.5, C4 rule, f_min 0) on the ego left/right boundaries via the existing Kotlin MarkingRuntime / Python reference (rv2 bdd_marking strip sampler + rv3 fast_marking C4 + ONNX ensemble); per-side voter as in MarkingRuntime",
+    "crossing_v1": {
+      "geometry": "project each ego-boundary polyline to the ground with the per-session A73 camera profile (+ calibration sidecar pitch/yaw) via adas_baselines.lane.intrusion.project_image_points_to_ground; fit lateral offset y(x) by least squares on points with ground x in [4, 15] m; evaluate at x = 5 m",
+      "vehicle": "width 1.80 m, camera on the vehicle centreline (camera_lateral_offset 0)",
+      "margin": "margin_left = y_left - 0.90, margin_right = -y_right - 0.90 (m, positive = inside)",
+      "states": "CENTERED; NEAR_LEFT/RIGHT if margin < 0.30 m; CROSSING_LEFT/RIGHT if margin < 0 (wheel on/over the line); hold: a state must persist 0.3 s to be reported",
+      "lane_change_event": "LANE_CHANGE_LEFT (RIGHT) when the vehicle centreline (y = 0) passes the left (right) ego boundary: tracked boundary lateral offset changes sign, persisting 0.5 s; the boundary is tracked across frames by nearest lateral offset (gate 1.0 m); event time = first frame after the sign change",
+      "severity": "crossing a boundary whose voted marking type is solid or double -> VIOLATION_SOLID; broken -> LANE_CHANGE (info); unknown -> CROSSING_UNKNOWN_MARKING",
+      "no_tuned_parameters": "all numbers above fixed before any A73 run; dev may only fix bugs (any fix is logged with its commit)"
+    }
+  },
+  "data": {
+    "drives": "A73 drive 2026-10-04 (LaneTeach 0.5.1, 1920x1080 ~29.7 fps, 15 sessions x 20 min) E:/A73_raw/drive_20261004/raw/Movies/LaneTeach/*.mp4 + per-session camera profile wt_khang_proto/Phân chia/Integration_Triet_Khang/quan_provides/camera_profiles/a73/<session>.json (+ .calibration.json)",
+    "processing_rate": "10 fps (every 3rd frame), frames resized to 1280x720 as the phone stream",
+    "dev_sessions": [
+      "20261004_082052",
+      "20261004_084053",
+      "20261004_090054",
+      "20261004_092055"
+    ],
+    "test_sessions": [
+      "20261004_094055",
+      "20261004_100056",
+      "20261004_102057",
+      "20261004_105903",
+      "20261004_111903",
+      "20261004_113904",
+      "20261004_120654",
+      "20261004_122655",
+      "20261004_124656",
+      "20261004_130656",
+      "20261004_132657"
+    ],
+    "prior_use": "dev session 084053 is the demo clip; no lane-crossing evaluation on any A73 session before"
+  },
+  "silver_ground_truth": {
+    "candidates": "union of (a) detector events (LANE_CHANGE_*, CROSSING_*), (b) IMU/GPS candidates: integrated lateral displacement from GPS speed x yaw (IMU gyro z) over 3-8 s windows >= 2.5 m with heading returning within 3 deg, (c) 40 random 6-s windows per split (miss-rate check)",
+    "review": "Claude views 5 frames per window (t-2, t-1, t, t+1, t+2 s, 1280x720) and labels: lane_change none/left/right, event time (+-0.5 s), crossed marking solid/broken/double/none-visible, white/yellow; uncertain windows marked 'unsure' and excluded from metrics (count reported)",
+    "user_spot_check": "20 random reviewed windows from test on an HTML review page; agreement reported",
+    "bias_note": "recall is measured against the candidate union, so lane changes missed by all three sources are not counted"
+  },
+  "metrics_test": {
+    "lane_change_recall": "matched silver lane changes / silver lane changes (match = same direction, |dt| <= 1.5 s)",
+    "lane_change_precision": "matched detector LANE_CHANGE events / detector LANE_CHANGE events",
+    "direction_accuracy": "among time-matched events",
+    "crossed_marking_accuracy": "voted type of the crossed boundary (solid-or-double vs broken) vs silver label, on matched events with a visible label",
+    "random_window_false_alarm": "detector LANE_CHANGE events in the random windows labelled 'none' per hour",
+    "parity": "phone (A73 bench, frames from 2 test sessions x 3 min) vs PC reference: event list identical within 0.5 s >= 0.90; per-frame voted marking type identical >= 0.95; per-frame crossing state identical >= 0.95"
+  },
+  "gates_test": {
+    "G1_recall": ">= 0.80",
+    "G2_precision": ">= 0.80",
+    "G3_direction": ">= 0.95",
+    "G4_crossed_marking": ">= 0.85",
+    "G5_parity": "all three parity rates above"
+  },
+  "reported": [
+    "per-session counts",
+    "latency of marking + crossing on PC and phone",
+    "dev numbers (sanity only)",
+    "silver label counts incl. unsure"
+  ],
+  "one_shot": "test evaluated once after code + this file are committed",
+  "note": "offline research analysis; not a real-vehicle safety system",
+  "amendment_1": {
+    "date": "2026-10-14",
+    "before_any_label": "yes: no test window had been generated or viewed",
+    "change": "silver_ground_truth.candidates (b) IMU/GPS: keep only windows with mean GPS speed >= 8 m/s and, per session, the 10 windows with the largest |lateral displacement| after the 4 s non-max suppression",
+    "reason": "the locked criterion (|disp| >= 2.5 m, net heading <= 3 deg) fires ~120 times per 20-min session on dev (heading wobble / gentle curves), ~1,300 test windows cannot be reviewed; yaw axis = gyro x, corr with GPS bearing 0.95-0.97",
+    "effect": "recall support from (b) is capped: recall is still measured against the union (a)+(b)+(c) and is optimistic for lane changes missed by the detector and outside the IMU top-10"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "e5-phone-fps-protocol-v1",
+  "date": "2026-11-03",
+  "status": "locked before the first latency or accuracy number of part Q (git log of this file precedes them)",
+  "question": "Which yolo11n E5 detector configuration gives the highest sustained FPS on the Samsung A73 while keeping G1 (BDD val mAP50 on 7 classes >= 0.5673) and the phone/PC parity gates?",
+  "weights": {"file": "D:/FA26AI71_d4/out/E5_m1quan-5060ti_20261101/D-b/train/weights/best.pt", "run": "D-b yolo11n seed 17 (E5 winner)", "retraining": "none, export only"},
+  "variants": {
+    "input_hw": [[544, 960], [448, 800], [384, 672], [320, 576]],
+    "precision": ["fp16 (Ultralytics half=True)", "int8 (Ultralytics int8=True, calibration 500 BDD train images through a separate yaml; val is never used to calibrate)"],
+    "backend": ["LiteRT 1.4.2 GpuDelegate (precision loss allowed, sustained speed, serialization cache)", "LiteRT 1.4.2 CPU XNNPACK 4 threads"],
+    "preprocessing": "Kotlin letterbox written straight into a reused direct ByteBuffer (no FloatArray copy); same pixels as before"
+  },
+  "accuracy": {
+    "fp16": ".pt val on the GPU with the val letterbox patched to HxW (e5.val_hw), 10,000 BDD val images, conf 0.001, iou 0.7, 7 classes [0,1,2,3,4,6,7]; fp16 TFLite = .pt - 0.0001 at 544x960 (E5 D-b), so .pt stands for fp16",
+    "int8": "TFLite CPU on the first 2,000 val images (sorted) and the .pt on the same 2,000; G1 estimate = mAP50(int8,2000) - mAP50(pt,2000) + mAP50(pt,10000)",
+    "G1": 0.5673
+  },
+  "latency": "bench_out set bdd_val330, conf 0.30, resize android, 30 warm-up + 300 timed, 60 s cool-down; 1 run per variant x backend, 2 more runs for the top 3; total_ms p50 / p95",
+  "parity": "phone_bench_protocol_v1 gates A, C, D on the 2 best candidates (PC replica with the same TFLite file)",
+  "sustained": "AdasProto video replay of an own A73 clip (LaneTeach_20261004_130656.mp4, first 10 min, stream copy), full pipeline (lane + object + range) as when driving, detector swapped by intent extra; per frame fps_out, infer_ms, thermal status, battery temperature; configs: candidate 1, candidate 2, 544x960 fp16 GPU, deployed yolov8s int8 320; 5 min cool-down between runs",
+  "selection_rule": "phone_candidate = highest p50 fps_out over the 10-min stream among configs that pass G1 and parity A/C/D; if none beats 544x960 fp16 GPU, keep it. The app default is not changed by this result.",
+  "data_rules": "no BDD test, no CULane test; bench images and the clip are deleted from the phone when done",
+  "note": "offline research measurement, not a safety validation"
+}

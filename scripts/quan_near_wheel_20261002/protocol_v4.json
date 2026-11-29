@@ -1,0 +1,78 @@
+{
+  "schema": "quan-near-wheel-runtime-view-preflight-v4",
+  "status": "locked_not_captured",
+  "supersedes_protocol": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\bj_near_wheel_runtime_view_preflight_20261001\\protocol_v2.json",
+  "supersession_reason": "v2 top-down/outward mounts failed locked visual gate (tyre hides contact centre); v3 failed static projection (outside_1m out of frame); v4 = low front-diagonal mounts aimed at the contact/outside midpoint by geometry, Town04 only",
+  "claim_scope": "CARLA Town04 pose snapshots of vehicle-attached near-wheel cameras, not continuous runtime labels or warning metric",
+  "source_capture": "E:/FA26AI71_Quan/artifacts/lane/intrusion_next/bb_wheel_multiview_continuous_20261001/development_pilot_v2",
+  "source_capture_report_sha256": "914eb9cdd0f369357b02b4bbc9af5dedab687a08a8fc21f462ee6cd4e64262c5",
+  "vehicle": "vehicle.audi.a2",
+  "lateral_body_extent_m": 0.8943392634391785,
+  "mounts": {
+    "front_diag_a": {
+      "x": 2.3,
+      "y": 1.4,
+      "z": 0.35,
+      "pitch": -18.15,
+      "yaw": -169.61,
+      "fov": 90
+    },
+    "front_diag_b": {
+      "x": 2.6,
+      "y": 1.6,
+      "z": 0.45,
+      "pitch": -17.75,
+      "yaw": -163.79,
+      "fov": 90
+    },
+    "front_low_out": {
+      "x": 2.2,
+      "y": 1.1,
+      "z": 0.25,
+      "pitch": -14.65,
+      "yaw": 173.54,
+      "fov": 90
+    }
+  },
+  "frame_size": [
+    1024,
+    768
+  ],
+  "landmarks": {
+    "front_wheel_contact": [
+      1.25,
+      0.715,
+      0
+    ],
+    "outside_road_1m": [
+      1.25,
+      1.7,
+      0
+    ],
+    "forward_5m": [
+      5,
+      1.7,
+      0
+    ]
+  },
+  "frames": [
+    0,
+    18,
+    24,
+    29,
+    30,
+    32,
+    36,
+    42,
+    52,
+    73
+  ],
+  "side": "right",
+  "expected_rows": 30,
+  "max_bytes": 200000000,
+  "max_seconds": 900,
+  "projection_gate": "both front-wheel contact and outside-road 1m must project in image, then CARLA render must verify actual visibility and identity; pinhole alone never passes",
+  "oracle_use": "replay pose only; geometry not used to label these snapshots",
+  "town05": "not_used",
+  "warnings_enabled": false
+}
