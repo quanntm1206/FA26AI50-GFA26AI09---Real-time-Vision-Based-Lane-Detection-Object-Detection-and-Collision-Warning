@@ -145,12 +145,16 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val alerts: Boolean = false,
         /** prototype_v2_alerts: `demo=1` = the interactive AppDefaults stack on a clip, alerts on, real time, ends with the clip. */
         val demo: Boolean = false,
+        /** addendum_80h: wheel-path calibration of a demo replay and what it assumes; not given to the pipeline. */
+        val demoCal: VirtualLaneCalibration.Result? = null,
+        val demoCalNote: String = "",
         /** amendment 80: `right_path=on` = the right-wheel path warning with [vlCal]; headless default off. */
         val rightPath: Boolean = false,
     ) {
         fun toJson(): JSONObject = JSONObject().put("video", video.name).put("duration_s", durationS).put("det_model", detModel)
             .also { j -> if (alerts || demo) j.put("alerts", if (alerts) "on" else "off").put("demo", demo) }
             .also { j -> if (rightPath) j.put("right_path", "on") }
+            .also { j -> demoCal?.let { j.put("demo_cal", it.toJson()).put("demo_cal_note", demoCalNote) } }
             .put("det_variant", detVariant).put("det_backend", detBackend).put("gpu_opts", gpuOpts)
             .put("thermal_policy", thermalPolicy).put("lane", if (laneOff) "off" else "on").put("gps_csv", gpsCsv?.name ?: "")
             .put("lane_mode", laneMode).put("lane_model", laneModel).put("lane_threads", laneThreads)
@@ -481,6 +485,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         headless = parseHeadless(intent)
         // the typed focal length belongs to the live camera stream; headless replays keep the automatic value (runConfig.fy still applies)
         if (headless != null) fyOverride = null
+        // addendum_80h: a demo shows the drive footage with the evaluated bumper distance, not the one saved for another car
+        if (headless?.demo == true) bumperOffset = 1.6
         alertSounds = AlertSounds(this, captureFriendly = intent?.getStringExtra("alert_stream")?.trim() == "media")
         applyAlertPrefs()
         if (headless == null) permissions.launch(perms.toTypedArray())   // headless runs read an app-private clip only
@@ -942,8 +948,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 .put("lane", LaneVariants.ALL[laneModelId]?.asset?.expectedSha256 ?: "")
                 .put("depth_ttc_sources", depthParams?.sources ?: JSONObject.NULL))
         // amendment 80: off = nothing added to run.json
-        rightPathOn = headless?.rightPath ?: (m == Mode.CAMERA && prefs().getBoolean(PREF_RIGHT_PATH, true))
-        rightPathCal = if (rightPathOn) activeCalibration() else null
+        val demoCal = headless?.takeIf { it.demo }?.demoCal
+        rightPathOn = demoCal != null || (headless?.rightPath ?: (m == Mode.CAMERA && prefs().getBoolean(PREF_RIGHT_PATH, true)))
+        rightPathCal = demoCal ?: if (rightPathOn) activeCalibration() else null
         rightPathWarning.reset()
         rightPathHeading.reset()
         lastCalibLogNs = 0L
@@ -1004,6 +1011,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 simBar.visibility = View.VISIBLE
                 simLabel.visibility = View.VISIBLE
                 videoView.visibility = View.GONE
+                // addendum_80h: the demo takes its speed from the clip, so the SIM slider is not shown
+                if (headless?.demo == true) { simBar.visibility = View.GONE; simLabel.visibility = View.GONE }
             }
             Mode.STREAM -> startStreamSender()
             Mode.PC_STREAM -> {
@@ -1233,6 +1242,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             sensor?.width, sensor?.height, pixels?.width, pixels?.height, active?.width(), active?.height(),
         )
     }.onFailure { Log.w("AdasProto", "camera optics", it) }.getOrNull()
+
+    /** addendum_80h: the live camera, or a demo=1 replay recorded to show it. Presentation only. */
+    private val fieldUi: Boolean get() = headless?.demo ?: (mode == Mode.CAMERA)
 
     private fun stopRecording() {
         val r = videoRecording
@@ -1534,7 +1546,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             if (nowMs - lastInferAtMs < minGapMs) {
                 runOnUiThread {
                     // addendum_80e: live camera keeps the whole last overlay (banner, status, wheel paths); rebuilding it wiped them
-                    if (headless == null && mode == Mode.CAMERA) {
+                    if (fieldUi) {
+                        if (headless != null) overlay.replayBackground = bitmap
                         overlay.state = overlay.state.copy(
                             laneBanner = if (SystemClock.elapsedRealtime() <= laneBannerUntilMs) laneBannerText else null,
                         )
@@ -1600,7 +1613,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             } else null
             val speedSrc = if (videoMs != null) lastSpeedSource else lastSpeedSource
             runOnUiThread {
-                if (headless == null && mode == Mode.CAMERA) return@runOnUiThread     // addendum_80e: keep the last overlay
+                if (fieldUi) {     // addendum_80e / 80h: keep the last overlay
+                    if (headless != null) overlay.replayBackground = bitmap
+                    return@runOnUiThread
+                }
                 overlay.replayBackground = if (mode == Mode.VIDEO || (mode == Mode.STREAM && streamSourceIsVideo)) {
                     bitmap
                 } else {
@@ -1766,7 +1782,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     alertTier = if (alertFromNaive) (if (shown >= 2) AlertTiers.Tier.IMMINENT else AlertTiers.Tier.ADVISORY) else ao.tier
                     // addendum_80d: continuous alarm (live camera); it replaces the single burst and the chime while it is on
                     var alarm = FieldAlarm.Out(false)
-                    if (liveCamera && continuousAlarm) {
+                    if (fieldUi && continuousAlarm) {
                         alarm = fieldAlarm.update(tS, level, out.lead?.rangeM,
                             FieldAlarm.centralBoxFrac(out.tracks, bitmap.width, bitmap.height), out.speedMps)
                         if (alarm.beep) alertSounds?.imminentStart()
@@ -1779,7 +1795,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     liveAlarmNear = alarm.active && alarm.reason == "near"
                     // addendum_80f: level 1 from the safe distance or the app's level 1, while moving
                     var gap = GapWarning.Out(false)
-                    if (liveCamera && safeGapWarning) {
+                    if (fieldUi && safeGapWarning) {
                         val a = out.assessment
                         gap = gapWarning.update(tS, a.state == "TOO_CLOSE", level == 1, out.speedMps, alarm.active)
                         if (gap.chime) alertSounds?.advisory()
@@ -1791,7 +1807,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                             )
                         }
                     }
-                    if (liveCamera) {
+                    if (fieldUi) {
                         val raw = when {
                             alarm.active -> AlertTiers.Tier.IMMINENT
                             gap.active && BannerHold.rank(alertTier) < BannerHold.rank(AlertTiers.Tier.ADVISORY) -> AlertTiers.Tier.ADVISORY
@@ -1817,10 +1833,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                     for (e in ao.events) {
                         when (e) {
                             // addendum_b: held >= 0.5 s and > 15 km/h; the continuous alarm plays instead when it is in use
-                            AlertTiers.Event.IMMINENT_SOUND -> if (!(liveCamera && continuousAlarm)) alertSounds?.imminentStart()
+                            AlertTiers.Event.IMMINENT_SOUND -> if (!(fieldUi && continuousAlarm)) alertSounds?.imminentStart()
                             AlertTiers.Event.IMMINENT_ON, AlertTiers.Event.IMMINENT_OFF -> Unit  // shown; the burst plays out (no chopped beeps)
                             // live with the level 1 setting on: GapWarning decides the chime
-                            AlertTiers.Event.ADVISORY_ON -> if (ao.chime && !alarm.active && !(liveCamera && safeGapWarning)) alertSounds?.advisory()
+                            AlertTiers.Event.ADVISORY_ON -> if (ao.chime && !alarm.active && !(fieldUi && safeGapWarning)) alertSounds?.advisory()
                             AlertTiers.Event.TAILGATE_ON -> Unit
                         }
                         runLogger?.event(tNs, "alert_" + e.name.lowercase(),
@@ -1873,7 +1889,10 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         pathTs, RightPathGeom.nearest(cal, out.tracks), out.speedMps,
                         alertTier == AlertTiers.Tier.IMMINENT,
                     )
-                    rightPathHud = RightPathHud(cal, r.active, out.tracks.firstOrNull { it.id == r.track?.id }?.box)
+                    rightPathHud = RightPathHud(
+                        cal, r.active, out.tracks.firstOrNull { it.id == r.track?.id }?.box,
+                        assumed = headless?.demoCal != null,
+                    )
                     if (r.sound) alertSounds?.rightPath()
                     val detail = "track=${r.track?.id ?: ""} class=${r.track?.box?.className ?: ""} range_m=${r.track?.rangeM ?: ""} " +
                         "speed_mps=${out.speedMps ?: ""} video_ms=${videoMs ?: ""} sound=${alertSounds?.enabled == true} " +
@@ -1924,11 +1943,11 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             )
             val ovA = if (alertsActive) ov.copy(alertTier = alertTier.name, alertTtcS = if (alertFromNaive) out.naive?.ttcS else out.ttcS,
                 alertRangeM = out.lead?.rangeM) else ov
-            val ovS = if (liveCamera) {
+            val ovS = if (fieldUi) {
                 ovA.copy(
                     alertSteady = true, alertNear = liveAlarmNear, alertTtcS = if (alertsActive) liveBannerTtc else ovA.alertTtcS,
                     alertText = if (alertsActive) liveWords else null,
-                    state = gapHold.update(tNs / 1e9, ovA.state),
+                    state = gapHold.update(videoMs?.let { it / 1000.0 } ?: (tNs / 1e9), ovA.state),
                 )
             } else {
                 ovA
@@ -2391,6 +2410,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 "off" -> false
                 else -> throw IllegalArgumentException("right_path $a")
             },
+            demoCal = i.getStringExtra("demo_cal")?.trim()?.ifEmpty { null }?.let { VirtualLaneCalibration.Result.fromJson(it) },
+            demoCalNote = i.getStringExtra("demo_cal_note")?.trim().orEmpty(),
         ).let { h -> if (i.getStringExtra("demo")?.trim() == "1") demoStream(h) else h }
     }
 

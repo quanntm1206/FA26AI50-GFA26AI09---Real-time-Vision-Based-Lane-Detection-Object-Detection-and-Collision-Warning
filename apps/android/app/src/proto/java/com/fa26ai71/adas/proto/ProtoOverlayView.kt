@@ -21,7 +21,11 @@ data class EgoMarkStyle(
 )
 
 /** amendment 80: the right-wheel path overlay; [cal] null = enabled but no calibration stored. */
-data class RightPathHud(val cal: VirtualLaneCalibration.Result?, val active: Boolean, val box: DetBox?)
+data class RightPathHud(
+    val cal: VirtualLaneCalibration.Result?, val active: Boolean, val box: DetBox?,
+    /** addendum_80h: the calibration was not measured (replay demo); said on the picture. */
+    val assumed: Boolean = false,
+)
 
 data class OverlayState(
     /** Lanes to draw: last result / HUD lanes, or with lane_hud_smooth=on (amendment 5, HS) the smoothed HUD lanes; [egoMarks] hold the same point lists, so those lanes are drawn once, styled. */
@@ -314,6 +318,13 @@ class ProtoOverlayView @JvmOverloads constructor(
             pathPaint.color = if (right && r.active) Color.rgb(255, 120, 0) else Color.argb(190, 190, 140, 255)
             pathPaint.strokeWidth = if (right && r.active) 12f else 5f
             canvas.drawLine(a.first, a.second, b.first, b.second, pathPaint)
+        }
+        if (r.assumed) {
+            pathText.color = Color.argb(230, 200, 170, 255)
+            val size = pathText.textSize
+            pathText.textSize = 30f
+            canvas.drawText("Vệt bánh xe: giá trị giả định", width - 24f, height - 210f, pathText)
+            pathText.textSize = size
         }
         if (!r.active) return
         r.box?.let {
