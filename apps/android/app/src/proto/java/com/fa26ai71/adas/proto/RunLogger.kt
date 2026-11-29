@@ -113,7 +113,7 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
 
     companion object {
         const val GPS_HEADER =
-            "t_ns,video_ms,speed_mps,speed_acc_mps,lat,lon,bearing_deg,accuracy_m,road_way,road_divided,road_dist_m"
+            "t_ns,video_ms,speed_mps,speed_acc_mps,lat,lon,bearing_deg,accuracy_m,road_way,road_divided,road_dist_m,video_file"
         const val CALIB_HEADER =
             "t_ns,video_ms,pair_frames,row_px,horizon_row_px,lane_width_px,lane_width_assumed_m,cam_h_auto_m,cam_h_setting_m,frame_w,frame_h"
     }

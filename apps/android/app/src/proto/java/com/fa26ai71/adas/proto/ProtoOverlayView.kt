@@ -80,6 +80,9 @@ data class OverlayState(
     val alertRangeM: Double? = null,
     /** amendment 80: null = feature off. */
     val rightPath: RightPathHud? = null,
+    /** Field status line of a live camera run (FieldCheck.status); null = none. */
+    val fieldStatus: String? = null,
+    val fieldAlert: Boolean = false,
 )
 
 class ProtoOverlayView @JvmOverloads constructor(
@@ -233,6 +236,13 @@ class ProtoOverlayView @JvmOverloads constructor(
             canvas.drawText(if (cut) "CUT-IN $label" else label, tl.first, labelY[i], textPaint2)
             if (a < 255) { p.alpha = 255; textPaint2.alpha = 255 }
         }
+        s.fieldStatus?.let { line ->
+            fieldPaint.color = if (s.fieldAlert) Color.rgb(255, 90, 70) else Color.rgb(150, 255, 150)
+            val w = fieldPaint.measureText(line)
+            fieldBack.color = Color.argb(170, 0, 0, 0)
+            canvas.drawRect(width - w - 48f, top + 132f, width - 16f, top + 188f, fieldBack)
+            canvas.drawText(line, width - w - 32f, top + 172f, fieldPaint)
+        }
         if (s.hudVisible) {
             barPaint.color = when (OverlayLabels.gapTone(s.state, s.speedKmh)) {
                 OverlayLabels.GapTone.CLEAR -> Color.rgb(55, 75, 95)
@@ -276,6 +286,8 @@ class ProtoOverlayView @JvmOverloads constructor(
         }
     }
 
+    private val fieldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 34f; isFakeBoldText = true }
+    private val fieldBack = Paint()
     private val pathPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 5f }
     private val pathText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 40f; isFakeBoldText = true; textAlign = Paint.Align.RIGHT }
 
