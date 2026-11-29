@@ -210,6 +210,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         const val VIDEO_BITRATE = 4_000_000
         /** A crash or a kill loses at most the open segment. */
         const val VIDEO_SEGMENT_MS = 600_000L
+        const val ANALYSIS_FRAME_AT = 60
         const val PREF_ALERT_VOLUME = "alert_volume_v2"
         const val PREF_TAILGATE = "alert_tailgate_v2"
         const val PREF_RANGE = "range_estimator_a16"
@@ -298,6 +299,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     @Volatile private var videoFile = ""
     @Volatile private var lastGpsNs = 0L
     private var lastFieldNs = 0L
+    /** Processed frames of a live camera run; frame [ANALYSIS_FRAME_AT] is saved as the pixels the range code sees. */
+    private var liveFrames = 0
     @Volatile private var fieldStatus: String? = null
     @Volatile private var fieldAlert = false
     @Volatile private var rightPathOn = false
@@ -923,6 +926,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         videoFile = ""
         lastGpsNs = 0L
         lastFieldNs = 0L
+        liveFrames = 0
         fieldStatus = null
         laneLog = if (headless?.fps?.laneLog == true || liveCamera) runLogger?.let { LaneLog(it.dir) } else null
         // Video stream-to-PC uses CSV GPS only — never phone LocationManager / IMU.
@@ -1696,6 +1700,12 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                 val free = runLogger?.dir?.usableSpace ?: 0L
                 fieldStatus = FieldCheck.status(rec?.coerceAtLeast(0L), age?.coerceAtLeast(0.0), free, batteryTempC)
                 fieldAlert = FieldCheck.statusAlert(prefs().getBoolean(PREF_RECORD_VIDEO, true), rec, age, free, batteryTempC)
+            }
+            // analysis_frame.jpg: one frame of every live run, to measure the focal length of this stream on a target of known size
+            if (headless == null && mode == Mode.CAMERA && ++liveFrames == ANALYSIS_FRAME_AT) {
+                runCatching {
+                    runLogger?.let { lg -> File(lg.dir, "analysis_frame.jpg").outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 92, it) } }
+                }.onFailure { Log.w("AdasProto", "analysis frame", it) }
             }
             // calib.csv: the online camera height estimate and its inputs, about once per second (logging only)
             if (tNs - lastCalibLogNs >= 1_000_000_000L) {
