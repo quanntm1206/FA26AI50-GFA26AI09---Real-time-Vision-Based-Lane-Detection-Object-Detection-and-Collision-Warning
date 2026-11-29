@@ -29,6 +29,7 @@ object FieldCheck {
         val fy: Double?,
         val bumperM: Double,
         val cameraHeightM: Double,
+        val simSpeed: Boolean = false,
     )
 
     data class Line(val ok: Boolean, val text: String)
@@ -55,6 +56,7 @@ object FieldCheck {
         out += Line(i.ringerNormal, if (i.ringerNormal) "Chế độ đổ chuông" else "Máy đang rung / im lặng")
         out += Line(i.doNotDisturb, if (i.doNotDisturb) "Đã bật Không làm phiền" else "Chưa bật Không làm phiền (cuộc gọi làm video ngắt)")
         out += Line(i.gpsEnabled, if (i.gpsEnabled) "GPS đang bật" else "GPS đang TẮT: không có tốc độ")
+        if (i.simSpeed) out += Line(false, "Đang bật TỐC ĐỘ GIẢ (SIM): tắt trước khi chạy đường")
         if (i.rightPathOn) {
             out += Line(i.calibrated, if (i.calibrated) "Đã Setup lane ảo" else "Chưa Setup lane ảo: không có cảnh báo bên phải")
         }
@@ -66,11 +68,12 @@ object FieldCheck {
     }
 
     /** [recSeconds] null = not recording; [gpsAgeS] null = no fix yet. */
-    fun status(recSeconds: Long?, gpsAgeS: Double?, freeBytes: Long, batteryTempC: Float): String {
+    fun status(recSeconds: Long?, gpsAgeS: Double?, freeBytes: Long, batteryTempC: Float, sim: Boolean = false): String {
         val rec = if (recSeconds == null) "KHÔNG QUAY" else String.format(Locale.US, "REC %02d:%02d", recSeconds / 60, recSeconds % 60)
         val gps = if (gpsAgeS != null && gpsAgeS <= GPS_STALE_S) "GPS ok" else "GPS MẤT"
         val hot = if (batteryTempC >= HOT_C) " NÓNG" else ""
-        return String.format(Locale.US, "%s | %s | %.1f GB | %.0f°C%s", rec, gps, freeBytes / 1e9, batteryTempC, hot)
+        val fake = if (sim) "TỐC ĐỘ GIẢ | " else ""
+        return String.format(Locale.US, "%s%s | %s | %.1f GB | %.0f°C%s", fake, rec, gps, freeBytes / 1e9, batteryTempC, hot)
     }
 
     /** The status needs attention (drawn red): not recording although asked to, no GPS, hot or nearly full. */

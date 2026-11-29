@@ -254,14 +254,19 @@ class AdasPipeline(
     /** amendment 5 (CI): cutin=on runs [cutInDetector] after the lead selection; unused while off. */
     @Volatile private var cutInOn = false
     private val cutInDetector = CutInDetector()
-    private val kf = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
-    private val forward = ForwardAccel()
+    private var kf = newSpeedFilter()
+    private var forward = ForwardAccel()
     private val rangeHist = ArrayDeque<RangeSample>()
     private var frameIndex = 0L
     private var lastTNs: Long? = null
     private var lastA = 0.0
     private var accelSamples = 0
     private var lastSpeedSource: String? = null
+    private var lastGpsTNs: Long? = null
+    /** addendum_80d: a live camera run shows a speed only with a recent fix ([SpeedGuard]); replays keep the old behaviour. */
+    @Volatile var liveSpeedGuard = false
+    private fun newSpeedFilter() = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
+    private fun gpsAgeS(tNs: Long): Double? = lastGpsTNs?.let { (tNs - it) / 1e9 }
     /** When true, rule/HUD use [simSpeedMps] directly; Kalman is not predicted/updated. */
     private var simActive: Boolean = false
     private var simSpeedMps: Double? = null
@@ -510,6 +515,8 @@ class AdasPipeline(
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
     fun setDemoSpeed(enabled: Boolean, kmh: Double) {
+        // addendum_80d: SIM switched off -> the slider value must not stay as the speed until a fix arrives
+        if (demoSpeedEnabled && !enabled) { simActive = false; simSpeedMps = null; lastSpeedSource = null }
         demoSpeedEnabled = enabled
         demoSpeedKmh = kmh.coerceIn(0.0, 130.0)
     }
@@ -553,10 +560,12 @@ class AdasPipeline(
         val prev = lastTNs
         if (prev != null && kf.speed() != null) {
             val dt = (tNs - prev) / 1e9
-            if (dt > 0) kf.predict(lastA, dt)
+            // live: never integrate over a pause (addendum_80d)
+            if (liveSpeedGuard && dt > SpeedGuard.MAX_GPS_AGE_SHOW_S) lastA = 0.0 else if (dt > 0) kf.predict(lastA, dt)
         }
         kf.update(speedMps, rVar)
         lastTNs = tNs
+        lastGpsTNs = tNs
         lastSpeedSource = source
     }
 
@@ -570,7 +579,7 @@ class AdasPipeline(
             val prev = lastTNs
             if (prev != null && kf.speed() != null) {
                 val dt = (tNs - prev) / 1e9
-                if (dt > 0) kf.predict(a.toDouble(), dt)
+                if (SpeedGuard.predictAllowed(dt, gpsAgeS(tNs))) kf.predict(a.toDouble(), dt)
             }
             lastA = a.toDouble()
             lastTNs = tNs
@@ -841,7 +850,7 @@ class AdasPipeline(
             rangeHist.addLast(RangeSample(tNs, lead.rangeM))
             while (rangeHist.size > 120) rangeHist.removeFirst()
         }
-        val speed = fusedSpeedMps()
+        val speed = fusedSpeedMps().let { if (liveSpeedGuard && !simActive) SpeedGuard.liveSpeed(it, gpsAgeS(tNs)) else it }
         val speedSigma = fusedSpeedSigmaMps()
         val assess = safeGap.assess(
             rangeM = lead?.rangeM,
@@ -1239,6 +1248,13 @@ class AdasPipeline(
         hudSmoother.reset()
         simActive = false
         simSpeedMps = null
+        // addendum_80d: a new run starts without the speed, time and acceleration of the last one
+        kf = newSpeedFilter()
+        forward = ForwardAccel()
+        lastTNs = null
+        lastGpsTNs = null
+        lastA = 0.0
+        lastSpeedSource = null
         vtVoter?.reset()
         lastMarking = null
         lastMarkMs = 0.0

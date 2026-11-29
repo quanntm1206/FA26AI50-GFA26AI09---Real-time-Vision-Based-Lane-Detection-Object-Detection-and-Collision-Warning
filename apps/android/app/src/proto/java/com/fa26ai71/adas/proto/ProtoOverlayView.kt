@@ -78,6 +78,9 @@ data class OverlayState(
     val alertTier: String = "NONE",
     val alertTtcS: Double? = null,
     val alertRangeM: Double? = null,
+    /** addendum_80d: live camera = no flashing; near = very close without a time to collision. */
+    val alertSteady: Boolean = false,
+    val alertNear: Boolean = false,
     /** amendment 80: null = feature off. */
     val rightPath: RightPathHud? = null,
     /** Field status line of a live camera run (FieldCheck.status); null = none. */
@@ -236,13 +239,6 @@ class ProtoOverlayView @JvmOverloads constructor(
             canvas.drawText(if (cut) "CUT-IN $label" else label, tl.first, labelY[i], textPaint2)
             if (a < 255) { p.alpha = 255; textPaint2.alpha = 255 }
         }
-        s.fieldStatus?.let { line ->
-            fieldPaint.color = if (s.fieldAlert) Color.rgb(255, 90, 70) else Color.rgb(150, 255, 150)
-            val w = fieldPaint.measureText(line)
-            fieldBack.color = Color.argb(170, 0, 0, 0)
-            canvas.drawRect(width - w - 48f, top + 132f, width - 16f, top + 188f, fieldBack)
-            canvas.drawText(line, width - w - 32f, top + 172f, fieldPaint)
-        }
         if (s.hudVisible) {
             barPaint.color = when (OverlayLabels.gapTone(s.state, s.speedKmh)) {
                 OverlayLabels.GapTone.CLEAR -> Color.rgb(55, 75, 95)
@@ -265,6 +261,14 @@ class ProtoOverlayView @JvmOverloads constructor(
                 )
                 canvas.drawText(m, left + 16f, top + 110f, small)
             }
+        }
+        // field status: right end of the top bar
+        s.fieldStatus?.let { line ->
+            fieldPaint.color = if (s.fieldAlert) Color.rgb(255, 90, 70) else Color.rgb(150, 255, 150)
+            val w = fieldPaint.measureText(line)
+            fieldBack.color = Color.argb(215, 0, 0, 0)
+            canvas.drawRect(width - w - 40f, top + 8f, width - 8f, top + 64f, fieldBack)
+            canvas.drawText(line, width - w - 24f, top + 48f, fieldPaint)
         }
         s.laneBanner?.let { b ->
             barPaint.color = Color.argb(180, 20, 20, 20)
@@ -296,7 +300,7 @@ class ProtoOverlayView @JvmOverloads constructor(
         val cal = r.cal
         if (cal == null) {
             pathText.color = Color.rgb(240, 192, 64)
-            canvas.drawText("Đường bánh phải: chưa Setup lane ảo", width - 24f, top + 170f, pathText)
+            canvas.drawText("Đường bánh phải: chưa Setup lane ảo", width - 24f, height - 210f, pathText)
             return
         }
         val bottom = cal.imageH.toFloat()
@@ -333,14 +337,15 @@ class ProtoOverlayView @JvmOverloads constructor(
     private fun drawAlert(canvas: Canvas, s: OverlayState, top: Float) {
         val tier = s.alertTier
         if (tier == "NONE") return
-        val ttc = s.alertTtcS?.takeIf { it.isFinite() && it < 99 }?.let { "  %.1f s".format(it) } ?: ""
+        val ttc = s.alertTtcS?.takeIf { it.isFinite() && it < 99 }?.let { "  %.1f s".format(it) }
+            ?: if (s.alertNear && tier == "IMMINENT") "  · RẤT GẦN" else ""
         val (color, text) = when (tier) {
             "IMMINENT" -> Color.rgb(230, 30, 30) to "ĐANG GẦN XE TRƯỚC$ttc"     // addendum_b (was "PHANH!")
             "ADVISORY" -> Color.rgb(245, 190, 20) to "CHÚ Ý XE TRƯỚC$ttc"
             "TAILGATE" -> Color.rgb(40, 120, 230) to "GIỮ KHOẢNG CÁCH" + (s.alertRangeM?.let { "  %.0f m".format(it) } ?: "")
             else -> return
         }
-        val flashOff = tier == "IMMINENT" && (System.currentTimeMillis() / 250) % 2 == 1L     // 2 Hz (addendum_b)
+        val flashOff = !s.alertSteady && tier == "IMMINENT" && (System.currentTimeMillis() / 250) % 2 == 1L     // 2 Hz (addendum_b)
         if (!flashOff) {
             alertBorder.color = color
             canvas.drawRect(11f, 11f, width - 11f, height - 11f, alertBorder)
@@ -350,7 +355,7 @@ class ProtoOverlayView @JvmOverloads constructor(
             alertText.color = if (tier == "ADVISORY") Color.BLACK else Color.WHITE
             canvas.drawText(text, width / 2f, y0 + 70f, alertText)
         }
-        if (tier == "IMMINENT") postInvalidateDelayed(60)
+        if (tier == "IMMINENT" && !s.alertSteady) postInvalidateDelayed(60)
     }
 
     /** Virtual corridor: both boundaries dashed cyan and the horizon row (the VP row) across the frame, all at [alpha] (0..1). */
