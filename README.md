@@ -7,7 +7,8 @@ An Android prototype that runs lane detection, road-user detection and forward c
 
 **Research prototype. It was not validated for safety and must not be used to drive.**
 
-The branch the thesis cites is `final_RP`.
+Report, slides, datasets and model weights: [submission folder on Google Drive](https://drive.google.com/drive/folders/19kJe5fRevw7wkZmnX79lzY4WZrmbIa8G).
+Android APK: [latest release](https://github.com/quanntm1206/FA26AI71-vision-adas/releases/latest).
 
 ## What the shipped app runs
 
@@ -47,7 +48,8 @@ These are the headline statements of the thesis abstract; read the thesis for de
 | `docs/reports/app/app_fps_protocol_v1.json` | Registered protocol and amendments of the app study |
 | `docs/reports/final_RP_data/` | Labels, score files and run logs behind the thesis numbers (`MANIFEST.json` has sha256) |
 | `docs/reports/final/capstone_drafts/` | Report sources and checks |
-| `android/` | Early app shell, kept for history |
+| `docs/README.md` | Index of the documentation |
+| `archive/` | Early app shell, drafts and inventories kept for the record ([`archive/README.md`](archive/README.md)) |
 
 ## Weights and datasets
 

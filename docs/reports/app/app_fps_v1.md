@@ -2,7 +2,7 @@
 
 Protocol `docs/reports/app/app_fps_protocol_v1.json` (amendments 1, 1b-1f). Clip `a73_130656_20min.mp4` (sha256 `1d362010…6203`),
 battery, 1200 s per run. Round 1 from the old PC; rounds 2-3 (F0-F9, F11) and F12 rounds 2-3 run on 2026-11-13 from the new PC
-(`docs/handoff/HANDOFF_20261112.md`). Data `json`: `app_fps_v1.json`; chart `app_fps_v1.png`, both from
+(handoff of 2026-11-12, removed from the submission tree; see git history). Data `json`: `app_fps_v1.json`; chart `app_fps_v1.png`, both from
 `python scripts/phone/app_fps_report.py --summary <DataRoot>/summary/p.json --runs <DataRoot>/runs/main/P --g3-dir <DataRoot>/summary --out docs/reports/app/app_fps_v1.json --png docs/reports/app/app_fps_v1.png`
 after `scripts/phone/app_test_summarize.py` and `scripts/phone/score_g3.py --ref mainF0_r1` per run.
 

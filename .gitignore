@@ -34,11 +34,11 @@ __pycache__/
 build/
 
 # Android local state and generated outputs
-android/.gradle/
-android/**/build/
-android/local.properties
-android/app/src/main/assets/models/*.onnx
-android/app/src/main/assets/models/models_manifest.json
+archive/android_early_shell/.gradle/
+archive/android_early_shell/**/build/
+archive/android_early_shell/local.properties
+archive/android_early_shell/app/src/main/assets/models/*.onnx
+archive/android_early_shell/app/src/main/assets/models/models_manifest.json
 
 # Agent plans/specs/prompts: keep local only (user 2026-10-08)
 docs/plans/

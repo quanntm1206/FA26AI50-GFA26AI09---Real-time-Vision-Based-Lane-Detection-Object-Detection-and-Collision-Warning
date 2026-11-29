@@ -13,7 +13,7 @@ $driveRoot = "${driveName}:\"
 $createdMapping = $false
 
 if (Get-PSDrive -Name $driveName -ErrorAction SilentlyContinue) {
-    if (-not (Test-Path (Join-Path $driveRoot 'android/settings.gradle.kts'))) {
+    if (-not (Test-Path (Join-Path $driveRoot 'archive/android_early_shell/settings.gradle.kts'))) {
         throw "Drive $driveName is already in use and does not point to this repository."
     }
 } else {
