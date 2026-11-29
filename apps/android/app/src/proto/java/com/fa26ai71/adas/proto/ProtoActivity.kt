@@ -729,7 +729,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val listenEt = field("PC stream listen port", listenPort.toString())
         val bumpEt = field("Camera-to-bumper offset m (camera đến đầu xe)", "%.2f".format(java.util.Locale.US, bumperOffset))
         val camHEt = field("Độ cao camera so với mặt đường m (0.5 - 3.5)", "%.2f".format(java.util.Locale.US, cameraHeightM))
-        val fyEt = field("fy override (blank=auto)", fyOverride?.toString() ?: "")
+        val fyEt = field("Tiêu cự camera fy (pixel; để trống = tự động; đổi xong mở lại app)", fyOverride?.toString() ?: "")
         val yhEt = field("y_horizon fraction", yHorizon.toString())
         val cropEt = field("Lane crop top (0-0.6)", laneCropTop.toString())
         box.addView(TextView(this).apply { text = "Demo / SIM speed (km/h)" })

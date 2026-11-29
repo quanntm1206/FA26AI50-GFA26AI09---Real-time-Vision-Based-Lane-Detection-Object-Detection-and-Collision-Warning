@@ -65,7 +65,7 @@ android {
             buildConfigField("boolean", "MARKING", "false")
             buildConfigField("String", "APP_DIR", "\"AdasTest\"")
             buildConfigField("String", "DETECTOR", "\"ufld\"")
-            manifestPlaceholders["appLabel"] = "AdasTest"
+            manifestPlaceholders["appLabel"] = "ADAS Thesis"
         }
     }
 
