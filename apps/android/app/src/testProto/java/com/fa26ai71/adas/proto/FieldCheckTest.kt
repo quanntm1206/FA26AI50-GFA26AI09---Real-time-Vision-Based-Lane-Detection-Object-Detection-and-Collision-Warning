@@ -12,12 +12,18 @@ class FieldCheckTest {
         fy = 1000.0, bumperM = 1.2, cameraHeightM = 1.5,
     )
 
+    @Test
+    fun theFocalLineSaysWhereTheNumberComesFrom() {
+        assertTrue(FieldCheck.lines(good.copy(fy = null, autoFy = 852.2)).last().text.contains("theo thông số máy 852"))
+        assertEquals(1, bad(good.copy(fy = null, autoFy = null)).size)
+    }
+
     private fun bad(i: FieldCheck.Input) = FieldCheck.lines(i).filter { !it.ok }.map { it.text }
 
     @Test
     fun aReadyPhoneHasNoWarning() {
         assertEquals(emptyList<String>(), bad(good))
-        assertTrue(FieldCheck.lines(good).last().text.contains("tiêu cự 1000"))
+        assertTrue(FieldCheck.lines(good).last().text.contains("nhập tay 1000"))
     }
 
     @Test

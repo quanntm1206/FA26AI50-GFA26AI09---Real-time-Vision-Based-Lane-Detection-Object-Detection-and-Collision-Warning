@@ -241,6 +241,8 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
     /** addendum_80c: camera height above the road (m), interactive runs; default = the 1.5 m used before the setting existed. */
     private var cameraHeightM = DepthTtcStage.A73_CAM_H_M
     private var fyOverride: Double? = null
+    /** addendum_80g: from CameraCharacteristics of the first back camera (the one CameraX binds); null = not reported. */
+    private val cameraOptics: CameraOptics? by lazy { readCameraOptics() }
     private var yHorizon = 0.45f
     private var adverse = false
     private var showMetrics = false
@@ -759,7 +761,9 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         val listenEt = field("PC stream listen port", listenPort.toString())
         val bumpEt = field("Camera-to-bumper offset m (camera đến đầu xe)", "%.2f".format(java.util.Locale.US, bumperOffset))
         val camHEt = field("Độ cao camera so với mặt đường m (0.5 - 3.5)", "%.2f".format(java.util.Locale.US, cameraHeightM))
-        val fyEt = field("Tiêu cự camera fy (pixel; để trống = tự động; đổi xong mở lại app)", fyOverride?.toString() ?: "")
+        val fyEt = field("Tiêu cự camera fy (pixel; để trống = theo thông số máy" +
+            (cameraOptics?.fyFor(1280, 720)?.let { " %.0f".format(java.util.Locale.US, it) } ?: "") +
+            "; đổi xong mở lại app)", fyOverride?.toString() ?: "")
         val yhEt = field("y_horizon fraction", yHorizon.toString())
         val cropEt = field("Lane crop top (0-0.6)", laneCropTop.toString())
         box.addView(TextView(this).apply { text = "Demo / SIM speed (km/h)" })
@@ -1216,6 +1220,20 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         runLogger?.event(SystemClock.elapsedRealtimeNanos(), "sim_speed", if (demoSpeedCamera) "on kmh=$simSpeedKmh" else "off")
     }
 
+    private fun readCameraOptics(): CameraOptics? = runCatching {
+        val manager = getSystemService(android.hardware.camera2.CameraManager::class.java)
+        val back = manager.cameraIdList.map { manager.getCameraCharacteristics(it) }.first {
+            it.get(android.hardware.camera2.CameraCharacteristics.LENS_FACING) == android.hardware.camera2.CameraCharacteristics.LENS_FACING_BACK
+        }
+        val sensor = back.get(android.hardware.camera2.CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE)
+        val pixels = back.get(android.hardware.camera2.CameraCharacteristics.SENSOR_INFO_PIXEL_ARRAY_SIZE)
+        val active = back.get(android.hardware.camera2.CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE)
+        CameraOptics.of(
+            back.get(android.hardware.camera2.CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)?.firstOrNull(),
+            sensor?.width, sensor?.height, pixels?.width, pixels?.height, active?.width(), active?.height(),
+        )
+    }.onFailure { Log.w("AdasProto", "camera optics", it) }.getOrNull()
+
     private fun stopRecording() {
         val r = videoRecording
         videoRecording = null
@@ -1236,7 +1254,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             gpsEnabled = runCatching { locationManager?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true }.getOrDefault(false),
             recordVideo = prefs().getBoolean(PREF_RECORD_VIDEO, true), rightPathOn = prefs().getBoolean(PREF_RIGHT_PATH, true),
             calibrated = VirtualLaneCalStore.load(this) != null, fy = fyOverride, bumperM = bumperOffset, cameraHeightM = cameraHeightM,
-            simSpeed = demoSpeedCamera,
+            simSpeed = demoSpeedCamera, autoFy = cameraOptics?.fyFor(1280, 720),
         )
     }
 
@@ -1649,6 +1667,16 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             }
             val liveCamera = headless == null && mode == Mode.CAMERA
             pipe.liveSpeedGuard = liveCamera
+            pipe.cameraOptics = if (liveCamera) cameraOptics else null
+            if (liveCamera && liveFrames == 0) {
+                runLogger?.event(
+                    tNs, "camera_optics",
+                    "device=${android.os.Build.MODEL} fx_active_px=${cameraOptics?.fxActivePx ?: ""} " +
+                        "active=${cameraOptics?.activeW ?: ""}x${cameraOptics?.activeH ?: ""} " +
+                        "fy=${fyOverride ?: cameraOptics?.fyFor(bitmap.width, bitmap.height) ?: RangeSizePrior.fyForFrameWidth(bitmap.width)} " +
+                        "source=${if (fyOverride != null) "manual" else if (cameraOptics?.fyFor(bitmap.width, bitmap.height) != null) "device" else "a73"}",
+                )
+            }
             val out = pipe.process(bitmap, tNs, runLane, videoMs)
             if (!stream) frameId.incrementAndGet()
             lastDetMs = out.detMs

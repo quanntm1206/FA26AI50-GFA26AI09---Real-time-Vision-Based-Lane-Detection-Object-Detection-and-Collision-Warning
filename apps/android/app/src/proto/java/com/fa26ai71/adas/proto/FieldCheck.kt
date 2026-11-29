@@ -30,6 +30,8 @@ object FieldCheck {
         val bumperM: Double,
         val cameraHeightM: Double,
         val simSpeed: Boolean = false,
+        /** Focal length at 1280 x 720 from the phone's camera data; null = the phone gives none. */
+        val autoFy: Double? = null,
     )
 
     data class Line(val ok: Boolean, val text: String)
@@ -62,8 +64,13 @@ object FieldCheck {
         }
         out += Line(
             true,
-            "Đầu xe ${f(i.bumperM, 2)} m · cao ${f(i.cameraHeightM, 2)} m · tiêu cự ${i.fy?.let { f(it, 0) } ?: "tự động"}",
+            "Đầu xe ${f(i.bumperM, 2)} m · cao ${f(i.cameraHeightM, 2)} m",
         )
+        out += when {
+            i.fy != null -> Line(true, "Tiêu cự nhập tay ${f(i.fy, 0)}")
+            i.autoFy != null -> Line(true, "Tiêu cự theo thông số máy ${f(i.autoFy, 0)}")
+            else -> Line(false, "Máy không báo thông số camera: dùng số của A73, khoảng cách có thể sai")
+        }
         return out
     }
 

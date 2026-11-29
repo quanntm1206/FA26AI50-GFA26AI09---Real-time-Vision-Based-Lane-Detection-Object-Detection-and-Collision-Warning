@@ -265,6 +265,8 @@ class AdasPipeline(
     private var lastGpsTNs: Long? = null
     /** addendum_80d: a live camera run shows a speed only with a recent fix ([SpeedGuard]); replays keep the old behaviour. */
     @Volatile var liveSpeedGuard = false
+    /** addendum_80g: this phone's back camera, live camera only; null = the A73 constant (replays). */
+    @Volatile var cameraOptics: CameraOptics? = null
     private fun newSpeedFilter() = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
     private fun gpsAgeS(tNs: Long): Double? = lastGpsTNs?.let { (tNs - it) / 1e9 }
     /** When true, rule/HUD use [simSpeedMps] directly; Kalman is not predicted/updated. */
@@ -619,7 +621,7 @@ class AdasPipeline(
                 com.fa26ai71.adas.marking.OcclusionBox(it.x1, it.y1, it.x2, it.y2, it.score, it.className)
             }
         }
-        val fy = RangeSizePrior.fyForFrameWidth(bitmap.width, fyOverride)
+        val fy = RangeSizePrior.fyForFrameWidth(bitmap.width, fyOverride ?: cameraOptics?.fyFor(bitmap.width, bitmap.height))
         val ranged = det.boxes.map { box ->
             val usable = RangeLeadFilter.usableForRangeLead(box, bitmap.height)
             val est = if (usable) {
@@ -1095,7 +1097,7 @@ class AdasPipeline(
         val cal = calibration?.scaledTo(w, h)
         if (cal != null) return com.fa26ai71.adas.marking.VirtualLane.fromCalibration(vp, cal.xLeft, cal.xRight, w, h)
         return com.fa26ai71.adas.marking.VirtualLane.fromGeometry(
-            vp, w, h, camH = leadCamH.toFloat(), fy = RangeSizePrior.fyForFrameWidth(w, fyOverride).toFloat(),
+            vp, w, h, camH = leadCamH.toFloat(), fy = RangeSizePrior.fyForFrameWidth(w, fyOverride ?: cameraOptics?.fyFor(w, h)).toFloat(),
         )
     }
 
