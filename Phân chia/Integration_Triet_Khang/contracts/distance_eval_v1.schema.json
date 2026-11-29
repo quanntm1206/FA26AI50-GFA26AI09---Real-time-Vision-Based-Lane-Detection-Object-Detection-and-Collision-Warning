@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "distance_eval_v1",
+  "title": "Khang object-distance evaluation against ground truth (CARLA actor geometry); required ablation mask vs box",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "dataset", "gt_source", "frames", "objects", "detector_model_id", "depth_model_id", "methods",
+               "per_class", "size_prior_sha256", "tuned_on_this_set"],
+  "properties": {
+    "schema": {"enum": ["handoff-distance-eval-v1"]},
+    "dataset": {"type": "string", "minLength": 1},
+    "gt_source": {"enum": ["carla_actor_geometry"]},
+    "frames": {"type": "integer", "minimum": 1},
+    "objects": {"type": "integer", "minimum": 1},
+    "detector_model_id": {"enum": ["yolov10s", "yolo11s", "yolov8s", "yolo11s-seg", "yolov8s-seg"]},
+    "depth_model_id": {"type": "string", "minLength": 1},
+    "methods": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mask_median", "box_core_median", "box_full_median", "fused"],
+      "properties": {
+        "mask_median": {"$ref": "#/definitions/err"},
+        "box_core_median": {"$ref": "#/definitions/err"},
+        "box_full_median": {"$ref": "#/definitions/err"},
+        "fused": {"$ref": "#/definitions/err"}
+      }
+    },
+    "per_class": {"type": "object"},
+    "size_prior_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tuned_on_this_set": {"enum": [false]}
+  },
+  "definitions": {
+    "err": {
+      "type": "object",
+      "required": ["n", "coverage", "MAE_m", "AbsRel", "p90_abs_err_m"],
+      "properties": {
+        "n": {"type": "integer", "minimum": 1},
+        "coverage": {"type": "number", "minimum": 0, "maximum": 1},
+        "MAE_m": {"type": "number", "minimum": 0},
+        "AbsRel": {"type": "number", "minimum": 0},
+        "p90_abs_err_m": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

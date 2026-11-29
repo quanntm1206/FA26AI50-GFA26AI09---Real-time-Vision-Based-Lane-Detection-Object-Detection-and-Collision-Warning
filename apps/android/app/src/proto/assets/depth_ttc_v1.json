@@ -1,0 +1,75 @@
+{
+ "version": "depth_ttc_v1",
+ "sources": {
+  "priors_near_v2m.json": "7d62133878fece9a1745b5481e54b87ee70f6434abfb60a9ca64502772fc3606",
+  "protocol_v6.json": "ee8f963d6a84450ea3fe4dc4de11a5997aae9e969a57c3142619bcd728f4fa1c",
+  "pipeline": "origin/pipeline/exp-adas-v1-range-v7 config.yaml (ttc, range.fusion_gp, range.class_to_prior)"
+ },
+ "priors_m": {
+  "Car": 1.5435593040363456,
+  "Cyclist": 1.7609398183829443,
+  "Pedestrian": 1.717472113088243,
+  "Tram": 3.628842288848415,
+  "Truck": 2.881004688163136,
+  "Van": 2.0533643567325988
+ },
+ "class_to_prior": {
+  "car": "Car",
+  "truck": "Truck",
+  "bus": "Truck",
+  "pedestrian": "Pedestrian",
+  "rider": "Cyclist",
+  "motorcycle": "Cyclist",
+  "bicycle": "Cyclist"
+ },
+ "fuc": {
+  "cue_v2m": {
+   "bias": 0.0,
+   "a": 0.08845067185725602,
+   "b": -0.00016389447603706392,
+   "sigma_min": 0.01
+  },
+  "cue_gpc": {
+   "bias": 0.01621503151358047,
+   "a": 0.06170677034080219,
+   "b": 0.0032230526175419856,
+   "sigma_min": 0.01
+  },
+  "camera_height_m": 1.65,
+  "horizon_offset_px": 0,
+  "gp_min_px": 5,
+  "gp_bottom_edge_px": 3,
+  "min_det_box_h_px": 25,
+  "offset_window": 2000,
+  "offset_min_n": 200,
+  "offset_ratio_range": [
+   0.7,
+   1.4
+  ]
+ },
+ "ttc": {
+  "fps": 10.0,
+  "window": 5,
+  "max_ttc_s": 10.0,
+  "warn_s": 2.7,
+  "critical_s": 1.5,
+  "min_closing_mps": 0.5,
+  "kf": {
+   "sigma_e": 1.5,
+   "sigma_a": 10.0,
+   "sa_min": 0.05,
+   "sa_max": 1.0,
+   "sigma_l0": 0.05,
+   "sigma_r0": 0.5,
+   "gate_nis": 9.0,
+   "max_skips": 3,
+   "max_jump": 1.3,
+   "max_gap_s": 0.25,
+   "max_rT": 0.5,
+   "min_age": 5,
+   "warn_off_s": 3.2,
+   "critical_off_s": 1.8,
+   "min_hold_s": 0.5
+  }
+ }
+}

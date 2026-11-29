@@ -1,0 +1,15 @@
+{
+ "frames_processed": 1161,
+ "state_agreement_non_unknown": 0.872,
+ "n": 994,
+ "predicted_state_hist": {
+  "UNKNOWN": 167,
+  "SAFE": 933,
+  "TOO_CLOSE": 61
+ },
+ "speed_abs_err_kmh_p50": 0.27,
+ "speed_abs_err_kmh_p95": 5.78,
+ "range_absrel_p50": 0.046,
+ "lead_coverage": 0.856,
+ "note": "research prototype, not a safety system"
+}

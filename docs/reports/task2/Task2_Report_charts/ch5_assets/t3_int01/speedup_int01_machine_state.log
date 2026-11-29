@@ -1,0 +1,19 @@
+[11:08:05 AM] run int01_S1_r1 --gmc-prefetch | before gpu[210 MHz, 2.69 W, 36, P8] battery_status=2 cpu_mhz=2500
+[11:09:21 AM] end int01_S1_r1 exit 0 | after gpu[210 MHz, 5.69 W, 52, P8] battery_status=2 cpu_mhz=2500
+[11:09:42 AM] run int01_S1_r2 --gmc-prefetch | before gpu[210 MHz, 3.00 W, 44, P8] battery_status=2 cpu_mhz=2500
+[11:11:01 AM] end int01_S1_r2 exit 0 | after gpu[210 MHz, 5.51 W, 52, P8] battery_status=2 cpu_mhz=2500
+[11:11:22 AM] run int01_S1_r3 --gmc-prefetch | before gpu[210 MHz, 3.06 W, 45, P8] battery_status=2 cpu_mhz=2500
+[11:12:41 AM] end int01_S1_r3 exit 0 | after gpu[210 MHz, 5.49 W, 53, P8] battery_status=2 cpu_mhz=2500
+[11:13:02 AM] run int01_S12_r1 --gmc-prefetch --gpu-preprocess | before gpu[210 MHz, 3.01 W, 45, P8] battery_status=2 cpu_mhz=2500
+[11:14:21 AM] end int01_S12_r1 exit 0 | after gpu[210 MHz, 5.29 W, 53, P8] battery_status=2 cpu_mhz=2500
+[11:14:43 AM] run int01_S12_r2 --gmc-prefetch --gpu-preprocess | before gpu[210 MHz, 3.00 W, 45, P8] battery_status=2 cpu_mhz=2500
+[11:16:02 AM] end int01_S12_r2 exit 0 | after gpu[210 MHz, 5.54 W, 53, P8] battery_status=2 cpu_mhz=2500
+[11:16:23 AM] run int01_S12_r3 --gmc-prefetch --gpu-preprocess | before gpu[210 MHz, 3.05 W, 46, P8] battery_status=2 cpu_mhz=2500
+[11:17:42 AM] end int01_S12_r3 exit 0 | after gpu[210 MHz, 5.58 W, 54, P8] battery_status=2 cpu_mhz=2500
+[11:18:03 AM] run int01_S123_r1 --gmc-prefetch --gpu-preprocess --decode-thread | before gpu[210 MHz, 3.06 W, 46, P8] battery_status=2 cpu_mhz=2500
+[11:19:23 AM] end int01_S123_r1 exit 0 | after gpu[210 MHz, 5.54 W, 54, P8] battery_status=2 cpu_mhz=2500
+[11:19:44 AM] run int01_S123_r2 --gmc-prefetch --gpu-preprocess --decode-thread | before gpu[210 MHz, 3.05 W, 46, P8] battery_status=2 cpu_mhz=2500
+[11:21:02 AM] end int01_S123_r2 exit 0 | after gpu[210 MHz, 5.61 W, 54, P8] battery_status=2 cpu_mhz=2500
+[11:21:23 AM] run int01_S123_r3 --gmc-prefetch --gpu-preprocess --decode-thread | before gpu[210 MHz, 3.08 W, 46, P8] battery_status=2 cpu_mhz=2500
+[11:22:42 AM] end int01_S123_r3 exit 0 | after gpu[210 MHz, 5.50 W, 53, P8] battery_status=2 cpu_mhz=2500
+[11:23:02 AM] SPEEDUP DONE

@@ -1,0 +1,163 @@
+{
+ "schema": "quan-near-wheel-oracle-audit-v1",
+ "labels": "test_town05_fresh_v6",
+ "labels_sha256": "21ca0051f945425df805bda0d5edc0b27abda66ae2c294ea4082bf302f469b89",
+ "lock_utc": "2026-10-02T03:11:34.706973+00:00",
+ "oracle_definition": "signed distance of front-wheel contact beyond the query-side lane edge (map lane_width/2)",
+ "summary": {
+  "all": {
+   "frames": 960,
+   "oracle_crossed": 190,
+   "labeled": 954,
+   "agree": 953,
+   "unknown": 6,
+   "unknown_while_oracle_crossed": 4,
+   "coverage": 0.9938,
+   "agreement_on_labeled": 0.999,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 6
+   }
+  },
+  "road9": {
+   "frames": 480,
+   "oracle_crossed": 96,
+   "labeled": 478,
+   "agree": 478,
+   "unknown": 2,
+   "unknown_while_oracle_crossed": 1,
+   "coverage": 0.9958,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 2
+   }
+  },
+  "left": {
+   "frames": 480,
+   "oracle_crossed": 97,
+   "labeled": 478,
+   "agree": 477,
+   "unknown": 2,
+   "unknown_while_oracle_crossed": 2,
+   "coverage": 0.9958,
+   "agreement_on_labeled": 0.9979,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 2
+   }
+  },
+  "stay": {
+   "frames": 320,
+   "oracle_crossed": 0,
+   "labeled": 320,
+   "agree": 320,
+   "coverage": 1.0,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {}
+  },
+  "road9/left": {
+   "frames": 240,
+   "oracle_crossed": 50,
+   "labeled": 240,
+   "agree": 240,
+   "coverage": 1.0,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {}
+  },
+  "approach": {
+   "frames": 320,
+   "oracle_crossed": 0,
+   "labeled": 320,
+   "agree": 320,
+   "coverage": 1.0,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {}
+  },
+  "cross_return": {
+   "frames": 320,
+   "oracle_crossed": 190,
+   "labeled": 314,
+   "agree": 313,
+   "unknown": 6,
+   "unknown_while_oracle_crossed": 4,
+   "coverage": 0.9812,
+   "agreement_on_labeled": 0.9968,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 6
+   }
+  },
+  "right": {
+   "frames": 480,
+   "oracle_crossed": 93,
+   "labeled": 476,
+   "agree": 476,
+   "unknown": 4,
+   "unknown_while_oracle_crossed": 2,
+   "coverage": 0.9917,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 4
+   }
+  },
+  "road9/right": {
+   "frames": 240,
+   "oracle_crossed": 46,
+   "labeled": 238,
+   "agree": 238,
+   "unknown": 2,
+   "unknown_while_oracle_crossed": 1,
+   "coverage": 0.9917,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 2
+   }
+  },
+  "road20": {
+   "frames": 480,
+   "oracle_crossed": 94,
+   "labeled": 476,
+   "agree": 475,
+   "unknown": 4,
+   "unknown_while_oracle_crossed": 3,
+   "coverage": 0.9917,
+   "agreement_on_labeled": 0.9979,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 4
+   }
+  },
+  "road20/left": {
+   "frames": 240,
+   "oracle_crossed": 47,
+   "labeled": 238,
+   "agree": 237,
+   "unknown": 2,
+   "unknown_while_oracle_crossed": 2,
+   "coverage": 0.9917,
+   "agreement_on_labeled": 0.9958,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 2
+   }
+  },
+  "road20/right": {
+   "frames": 240,
+   "oracle_crossed": 47,
+   "labeled": 238,
+   "agree": 238,
+   "unknown": 2,
+   "unknown_while_oracle_crossed": 1,
+   "coverage": 0.9917,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 2
+   }
+  }
+ },
+ "disagreements": [
+  {
+   "episode": "test__road20__left__cross_return__s402",
+   "index": 75,
+   "label": "not_crossed",
+   "oracle_signed_m": 0.057646030850021214,
+   "margin_px": null
+  }
+ ],
+ "disagreement_count": 1
+}

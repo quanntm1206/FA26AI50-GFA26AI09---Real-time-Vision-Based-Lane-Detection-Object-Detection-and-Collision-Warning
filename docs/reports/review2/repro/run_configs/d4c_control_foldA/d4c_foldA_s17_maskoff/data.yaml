@@ -1,0 +1,14 @@
+train: /mnt/d/FA26AI71_d4/runs_d4c/d4c_foldA_s17_maskoff/train_list.txt
+val: /home/admin_mugen/adas_object_work/datasets/bdd100k_det_yolo/images/val
+nc: 10
+names:
+  0: pedestrian
+  1: rider
+  2: car
+  3: truck
+  4: bus
+  5: train
+  6: motorcycle
+  7: bicycle
+  8: traffic light
+  9: traffic sign

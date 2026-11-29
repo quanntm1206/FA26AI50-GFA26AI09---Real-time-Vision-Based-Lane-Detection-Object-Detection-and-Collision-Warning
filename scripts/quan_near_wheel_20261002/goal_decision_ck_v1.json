@@ -1,0 +1,76 @@
+{
+  "schema": "quan-lane-goal-decision-v3",
+  "goal_id": "lane_quan_sim_demo_20261002",
+  "run_id": "ck_goal_decision_20261002",
+  "created_utc": "2026-10-02T02:33:14.108024+00:00",
+  "status": "NO-GO",
+  "not_status": "lane_software_complete_simulator_demo_ready",
+  "summary": "B GO; visual gate GO (outer v4 front_low_out + inner v5 front_low_in_c); label gate NO-GO: v3 two-camera coverage 0.5979 < 0.90 with 100% oracle agreement on 861 labeled frames; D/E not run (prompt: no predictor fit before label gate).",
+  "label_history": {
+    "v1": 0.2854,
+    "v2": 0.534,
+    "v3_two_cameras": 0.5979
+  },
+  "root_cause": "Town04 development routes have a WHITE DASHED (Broken) right boundary and a yellow solid left boundary. Left: straight 0.904, slope 0.908 (pass); right: straight 0.317, slope 0.237. Dash gaps fall inside the near-wheel window; the prompt forbids interpolating across dash gaps without a pre-locked same-boundary uncertainty model. curve/left 0.412 (stripe leaves both views on the curve).",
+  "strata_coverage": {
+    "all": 0.5979,
+    "straight": 0.6104,
+    "left": 0.7417,
+    "stay": 0.5917,
+    "straight/left": 0.9042,
+    "approach": 0.6604,
+    "cross_return": 0.5417,
+    "right": 0.4542,
+    "straight/right": 0.3167,
+    "curve": 0.6104,
+    "curve/left": 0.4125,
+    "curve/right": 0.8083,
+    "slope": 0.5729,
+    "slope/left": 0.9083,
+    "slope/right": 0.2375
+  },
+  "policy": "label rule v3 declared final for this goal iteration before labeling; not revised after seeing the result",
+  "next_design": "pre-lock a longitudinal same-boundary model for dashed markings (fit the dash line over a longer image band/frames causally in the label tool, with a locked uncertainty threshold), then relabel Town04 only; gate stays 0.90",
+  "warning": "OFF",
+  "town05_used": false,
+  "reboot_performed": false,
+  "not_a_real_vehicle_safety_system": true,
+  "evidence": {
+    "prev_decision": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ci_goal_decision_20261002\\decision_v1.json",
+      "sha256": "eee012bf4b64bcd2a0d75e197b54d893b8a2518480ae922a73e3445ed064b77e"
+    },
+    "startup_cj": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\cj_carla_startup_20261002\\decision_v1.json",
+      "sha256": "3af7bc2ef71e8594c4914b598f9c626b5f0be9392dae1f093ef9a7e494f98597"
+    },
+    "protocol_v5": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\cf_near_wheel_capture_20261002\\protocol_v5.json",
+      "sha256": "f15b1d138a4a4276ef9e4f14633a69837927f89539278b33083cce805cee1497"
+    },
+    "visual_gate_v5": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\cf_near_wheel_capture_20261002\\visual_gate_v5.json",
+      "sha256": "318759676de3498c034f48f2bde86d02edd9785871e116956d3a23aeb4e518ac"
+    },
+    "protocol_ch_v2": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\protocol_ch_v2.json",
+      "sha256": "4a806dc2e061525bb2ec592205ff3acb4a99c8f05908e55488ab7adc234b46c5"
+    },
+    "label_rule_v3": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\label_rule_v3.json",
+      "sha256": "8e1cc3821f57bda130c018ccb72eef4441b9965246b3e6fd86525574404c4f90"
+    },
+    "capture_dev_v2": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\dev_town04_v2\\capture_report.json",
+      "sha256": "d0410177395441cce29844d921647fcf43c7063d19dec0daff4bb6290ca3d9e5"
+    },
+    "labels_v3": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\labels_dev_town04_v3.json",
+      "sha256": "e4e9de94c8f899115cff298c304c6b67ac26c755938f7c14b53e338a7d95e714"
+    },
+    "oracle_audit_v3": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\oracle_audit_dev_town04_v3.json",
+      "sha256": "5f2e1e6c0fd0d4c15575758b1a5810a1d7da9778e5f4f3aec942c477b99b0f8b"
+    }
+  }
+}

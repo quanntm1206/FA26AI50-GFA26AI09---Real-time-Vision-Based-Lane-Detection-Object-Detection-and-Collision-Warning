@@ -1,0 +1,106 @@
+{
+ "schema": "protocol-timeline-v1",
+ "evidence": "filesystem mtime, not git commit; lock files append SHA lines over time",
+ "rows": [
+  {
+   "experiment": "TTC/FCW CARLA (runtime)",
+   "protocol": "protocol_v1.json",
+   "protocol_mtime": "2026-10-16 02:59",
+   "lock_file": "pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 14:38",
+   "result": "ttc_fcw_v6.json",
+   "result_mtime": "2026-10-16 02:59",
+   "protocol_before_result": true
+  },
+  {
+   "experiment": "TTC scale-expansion",
+   "protocol": "scale_ttc_protocol_v1.json",
+   "protocol_mtime": "2026-10-16 03:00",
+   "lock_file": "pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 14:38",
+   "result": "scale_ttc_v6_dev.json",
+   "result_mtime": "2026-10-16 03:01",
+   "protocol_before_result": true
+  },
+  {
+   "experiment": "Range fusion ablation",
+   "protocol": "protocol_v1.json",
+   "protocol_mtime": "2026-10-16 14:35",
+   "lock_file": "pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 14:36",
+   "result": "fusion_ablation_v1.json",
+   "result_mtime": "2026-10-16 14:36",
+   "protocol_before_result": true
+  },
+  {
+   "experiment": "FT1r4 Town03/Town07",
+   "protocol": "protocol_v1.json",
+   "protocol_mtime": "2026-10-16 02:55",
+   "lock_file": "pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 02:55",
+   "result": "town07_metrics_FT1r4_v1.json",
+   "result_mtime": "2026-10-16 03:02",
+   "protocol_before_result": true
+  },
+  {
+   "experiment": "Detector paired bootstrap",
+   "protocol": "bootstrap_detectors.py",
+   "protocol_mtime": "2026-10-16 02:35",
+   "lock_file": "pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 02:35",
+   "result": "bootstrap_v1.json",
+   "result_mtime": "2026-10-16 03:03",
+   "protocol_before_result": true
+  },
+  {
+   "experiment": "int8 CLRNet on A73",
+   "protocol": "b5_protocol_v1.json",
+   "protocol_mtime": "2026-10-16 02:46",
+   "lock_file": "pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 02:47",
+   "result": "b5_a73_latency_v1.json",
+   "result_mtime": "2026-10-16 09:55",
+   "protocol_before_result": true
+  },
+  {
+   "experiment": "INT-01 load ladder",
+   "protocol": "d1_protocol_v1.json",
+   "protocol_mtime": "2026-10-16 02:56",
+   "lock_file": "d1_pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 11:08",
+   "result": null,
+   "result_mtime": null,
+   "protocol_before_result": false
+  },
+  {
+   "experiment": "GMC downscale",
+   "protocol": "gmc_scale_protocol_v1.json",
+   "protocol_mtime": "2026-10-16 10:08",
+   "lock_file": "pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 10:17",
+   "result": "gmc_scale_dev_W240.json",
+   "result_mtime": "2026-10-16 10:17",
+   "protocol_before_result": true
+  },
+  {
+   "experiment": "INT-01 speed-ups S1-S3",
+   "protocol": "speedup_protocol_v1.json",
+   "protocol_mtime": "2026-10-16 10:48",
+   "lock_file": "d1_pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 11:08",
+   "result": "speedup_eq_check_v1.json",
+   "result_mtime": "2026-10-16 11:09",
+   "protocol_before_result": true
+  },
+  {
+   "experiment": "PC deploy on phone set",
+   "protocol": "pc_deploy_on_phone_set.py",
+   "protocol_mtime": "2026-10-16 14:37",
+   "lock_file": "pre_run_lock_sha256.txt",
+   "lock_mtime": "2026-10-16 14:37",
+   "result": "pc_deploy_on_phone_set_v1.json",
+   "result_mtime": "2026-10-16 14:38",
+   "protocol_before_result": true
+  }
+ ]
+}

@@ -1,0 +1,249 @@
+{
+  "figures": {
+    "accuracy_latency_pareto": {
+      "pareto_models": [
+        "canny-hough",
+        "clrnet-r18",
+        "laneatt-r18"
+      ],
+      "points": [
+        {
+          "f1": 0.805592,
+          "model_id": "clrnet-r18",
+          "p95_latency_ms": 11.601506,
+          "pareto": true
+        },
+        {
+          "f1": 0.781383,
+          "model_id": "resa-r50",
+          "p95_latency_ms": 30.359187,
+          "pareto": false
+        },
+        {
+          "f1": 0.759616,
+          "model_id": "laneatt-r18",
+          "p95_latency_ms": 8.071557,
+          "pareto": true
+        },
+        {
+          "f1": 0.739896,
+          "model_id": "ufld-r18",
+          "p95_latency_ms": 9.924474,
+          "pareto": false
+        },
+        {
+          "f1": 0.594667,
+          "model_id": "lstr-transformer",
+          "p95_latency_ms": 14.129035,
+          "pareto": false
+        },
+        {
+          "f1": 0.121399,
+          "model_id": "canny-hough",
+          "p95_latency_ms": 5.953491,
+          "pareto": true
+        }
+      ],
+      "scope": "validation_only"
+    },
+    "baseline_evidence_heatmap": {
+      "matrix": {
+        "canny-hough": {
+          "3 seeds": "na",
+          "Canonical": "pass",
+          "Config/ckpt": "pass",
+          "Raw eval": "pass",
+          "Repo portable": "partial",
+          "Runtime": "pass",
+          "Scenario": "missing"
+        },
+        "clrnet-r18": {
+          "3 seeds": "pass",
+          "Canonical": "pass",
+          "Config/ckpt": "pass",
+          "Raw eval": "pass",
+          "Repo portable": "partial",
+          "Runtime": "pass",
+          "Scenario": "missing"
+        },
+        "laneatt-r18": {
+          "3 seeds": "pass",
+          "Canonical": "pass",
+          "Config/ckpt": "pass",
+          "Raw eval": "pass",
+          "Repo portable": "partial",
+          "Runtime": "pass",
+          "Scenario": "missing"
+        },
+        "lstr-transformer": {
+          "3 seeds": "na",
+          "Canonical": "pass",
+          "Config/ckpt": "pass",
+          "Raw eval": "pass",
+          "Repo portable": "partial",
+          "Runtime": "pass",
+          "Scenario": "missing"
+        },
+        "resa-r50": {
+          "3 seeds": "na",
+          "Canonical": "pass",
+          "Config/ckpt": "pass",
+          "Raw eval": "pass",
+          "Repo portable": "partial",
+          "Runtime": "pass",
+          "Scenario": "missing"
+        },
+        "ufld-r18": {
+          "3 seeds": "na",
+          "Canonical": "pass",
+          "Config/ckpt": "pass",
+          "Raw eval": "pass",
+          "Repo portable": "partial",
+          "Runtime": "pass",
+          "Scenario": "missing"
+        }
+      }
+    },
+    "calibration_evidence_ladder": {
+      "physical_accuracy_claimed": false,
+      "stages": [
+        {
+          "name": "C0 Software protocol",
+          "status": "software_complete"
+        },
+        {
+          "name": "C1 Intrinsic capture",
+          "status": "blocked"
+        },
+        {
+          "name": "C2 Extrinsic / mount",
+          "status": "blocked"
+        },
+        {
+          "name": "C3 Ground-control offsets",
+          "status": "blocked"
+        },
+        {
+          "name": "C4 Drift / thermal",
+          "status": "blocked"
+        }
+      ]
+    },
+    "coverage_robustness": {
+      "coverage_target": 9675,
+      "models_full_coverage": 6,
+      "scenario_metrics": "unavailable"
+    },
+    "legal_evidence_funnel": {
+      "human_verified": false,
+      "stages": [
+        {
+          "count": 1500,
+          "name": "Candidate pool"
+        },
+        {
+          "count": 1000,
+          "name": "Machine-provisional inventory"
+        },
+        {
+          "count": 20,
+          "name": "Strict-audited eligible"
+        },
+        {
+          "count": 100,
+          "name": "Pilot selected"
+        },
+        {
+          "count": 36,
+          "name": "Independent-agent overlap"
+        },
+        {
+          "count": 0,
+          "name": "Named-human approved"
+        }
+      ]
+    },
+    "published_vs_local": {
+      "comparison_warning": "not a controlled reproduction ranking",
+      "rows": 8
+    },
+    "reference_coverage": {
+      "references": 44,
+      "source_types": {
+        "official_documentation": 7,
+        "official_repository": 12,
+        "peer_reviewed_paper": 20,
+        "preprint": 3,
+        "standard_or_regulation": 2
+      },
+      "top_topics": [
+        {
+          "count": 19,
+          "topic": "lane_detection"
+        },
+        {
+          "count": 11,
+          "topic": "official_code"
+        },
+        {
+          "count": 7,
+          "topic": "CULane"
+        },
+        {
+          "count": 6,
+          "topic": "metric_depth"
+        },
+        {
+          "count": 4,
+          "topic": "classical_baseline"
+        },
+        {
+          "count": 3,
+          "topic": "ground_plane"
+        },
+        {
+          "count": 3,
+          "topic": "BDD100K"
+        },
+        {
+          "count": 3,
+          "topic": "camera_calibration"
+        }
+      ]
+    }
+  },
+  "generated_on": "2026-09-28",
+  "manual_metric_entry": false,
+  "schema": "quan-lane-evidence-figures-v1",
+  "source_files": [
+    {
+      "path": "Phân chia/Quân/evidence/BASELINE_STATUS_MATRIX.csv",
+      "sha256": "54588c2a7dbc5c8f175be7b006e6fde71a83b7383e4c4da28218388e90bfac0a"
+    },
+    {
+      "path": "Phân chia/Quân/evidence/SOTA_EVIDENCE_MATRIX.csv",
+      "sha256": "7e9061df9e2253fd39957d9f8d48cf9b44fa02e845c5c484883801820b7361e4"
+    },
+    {
+      "path": "Phân chia/Quân/evidence/REFERENCES_MASTER.csv",
+      "sha256": "5e1bc705ed91e5a05ce904ab2e0110de090c21e747a45f651b6f53178b487da5"
+    },
+    {
+      "path": "artifacts/quan/lane_legal/pilot_v1/selection_report.json",
+      "sha256": "146b873cadd850c1440d71a5adcd534175d3101adb4a85491a07c84aef26588b"
+    },
+    {
+      "path": "artifacts/quan/lane_legal/pilot_v1/independent_agent_annotation_status.json",
+      "sha256": "5bf6b6f4ba68efc18b0ddd080f737f36eb5f20a2476e6993a7b0c9e688240c3d"
+    },
+    {
+      "path": "E:\\Đồ án\\data\\staging\\Vietnam_Lane_Legal_CUSTOM\\candidate_pool_v2_finalscreening\\selection_report.json",
+      "sha256": "23ef4c703db09b218d3e2043911c475c7279c64ef76c151397cbfeb695e43f4f"
+    },
+    {
+      "path": "artifacts/quan/lane_legal/phase_l0_c0_l1_l2_status.json",
+      "sha256": "16032c4003abd0e25d463db00a8c6a7c28d7e205a737da8ac3807b2aba6bcf0c"
+    }
+  ],
+  "training_or_inference_run": false
+}

@@ -1,0 +1,36 @@
+{
+ "schema": "handoff-tracking-v1",
+ "dataset": "KITTI Tracking",
+ "split": "train_eval",
+ "sequences": [
+  "0000",
+  "0001"
+ ],
+ "detector_model_id": "yolov8s",
+ "detector_weights_sha256": "abababababababababababababababababababababababababababababababab",
+ "tracker": "botsort",
+ "tracker_config_sha256": "7f7e350e235a79b524cd8cf9b33697f731255a36bbd89db048f76592ed04d5c3",
+ "evaluator": {
+  "name": "SYNTHETIC",
+  "version_or_commit": "v2"
+ },
+ "tracker_protocol": "v2",
+ "imgsz": 960,
+ "conf": 0.25,
+ "metrics": {
+  "IDF1": 0.71,
+  "ID_switches": 228,
+  "MOTA": 0.64,
+  "HOTA": null
+ },
+ "metrics_kitti_filtered": {
+  "IDF1": 0.7117,
+  "ID_switches": 228,
+  "MOTA": 0.6419,
+  "HOTA": null,
+  "FP": 1,
+  "FN": 2,
+  "GT": 10
+ },
+ "per_sequence": {}
+}

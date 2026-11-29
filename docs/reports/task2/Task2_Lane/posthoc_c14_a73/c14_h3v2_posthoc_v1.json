@@ -1,0 +1,194 @@
+{
+ "schema": "quan-lane-h3v2-c14-posthoc-v1",
+ "note": "post-hoc paired comparison on the locked A73 H3 v2 labels; BDD test not reopened; not a gate decision",
+ "validation_bdd_val": {
+  "n_records": 7182,
+  "type_mismatches_vs_engine": 0,
+  "engine_type_accuracy": 0.9201156421180767,
+  "engine_coverage": 0.9150654413812308,
+  "this_type_accuracy": 0.9201156421180767,
+  "this_coverage": 0.9150654413812308,
+  "stored_type_accuracy": 0.9201156421180767,
+  "stored_coverage": 0.9150654413812308
+ },
+ "results": {
+  "C14": {
+   "all": {
+    "n": 649,
+    "covered": 649,
+    "coverage": 1.0,
+    "type_accuracy": 0.9861325115562404,
+    "acc_unknown_wrong": 0.9861325115562404,
+    "solid_recall_unknown_wrong": 0.9773584905660377
+   },
+   "strata": {
+    "A73 day": {
+     "n": 531,
+     "covered": 531,
+     "coverage": 1.0,
+     "type_accuracy": 0.9943502824858758,
+     "acc_unknown_wrong": 0.9943502824858758,
+     "solid_recall_unknown_wrong": 0.986046511627907
+    },
+    "dashcam dusk": {
+     "n": 8,
+     "covered": 8,
+     "coverage": 1.0,
+     "type_accuracy": 1.0,
+     "acc_unknown_wrong": 1.0,
+     "solid_recall_unknown_wrong": 1.0
+    },
+    "dashcam night": {
+     "n": 110,
+     "covered": 110,
+     "coverage": 1.0,
+     "type_accuracy": 0.9454545454545454,
+     "acc_unknown_wrong": 0.9454545454545454,
+     "solid_recall_unknown_wrong": 0.9347826086956522
+    }
+   },
+   "confusion": {
+    "broken -> broken": 381,
+    "solid -> solid": 259,
+    "solid -> broken": 6,
+    "mixed -> solid": 1,
+    "broken -> solid": 2
+   }
+  },
+  "C16": {
+   "all": {
+    "n": 649,
+    "covered": 649,
+    "coverage": 1.0,
+    "type_accuracy": 0.9892141756548536,
+    "acc_unknown_wrong": 0.9892141756548536,
+    "solid_recall_unknown_wrong": 0.9811320754716981
+   },
+   "strata": {
+    "A73 day": {
+     "n": 531,
+     "covered": 531,
+     "coverage": 1.0,
+     "type_accuracy": 0.992467043314501,
+     "acc_unknown_wrong": 0.992467043314501,
+     "solid_recall_unknown_wrong": 0.9813953488372092
+    },
+    "dashcam dusk": {
+     "n": 8,
+     "covered": 8,
+     "coverage": 1.0,
+     "type_accuracy": 1.0,
+     "acc_unknown_wrong": 1.0,
+     "solid_recall_unknown_wrong": 1.0
+    },
+    "dashcam night": {
+     "n": 110,
+     "covered": 110,
+     "coverage": 1.0,
+     "type_accuracy": 0.9727272727272728,
+     "acc_unknown_wrong": 0.9727272727272728,
+     "solid_recall_unknown_wrong": 0.9782608695652174
+    }
+   },
+   "confusion": {
+    "broken -> broken": 382,
+    "solid -> solid": 260,
+    "solid -> broken": 5,
+    "mixed -> solid": 1,
+    "broken -> solid": 1
+   }
+  },
+  "C16b": {
+   "all": {
+    "n": 649,
+    "covered": 646,
+    "coverage": 0.9953775038520801,
+    "type_accuracy": 0.9907120743034056,
+    "acc_unknown_wrong": 0.9861325115562404,
+    "solid_recall_unknown_wrong": 0.9773584905660377
+   },
+   "strata": {
+    "A73 day": {
+     "n": 531,
+     "covered": 528,
+     "coverage": 0.9943502824858758,
+     "type_accuracy": 0.9943181818181818,
+     "acc_unknown_wrong": 0.9887005649717514,
+     "solid_recall_unknown_wrong": 0.9767441860465116
+    },
+    "dashcam dusk": {
+     "n": 8,
+     "covered": 8,
+     "coverage": 1.0,
+     "type_accuracy": 1.0,
+     "acc_unknown_wrong": 1.0,
+     "solid_recall_unknown_wrong": 1.0
+    },
+    "dashcam night": {
+     "n": 110,
+     "covered": 110,
+     "coverage": 1.0,
+     "type_accuracy": 0.9727272727272728,
+     "acc_unknown_wrong": 0.9727272727272728,
+     "solid_recall_unknown_wrong": 0.9782608695652174
+    }
+   },
+   "confusion": {
+    "broken -> broken": 381,
+    "solid -> solid": 259,
+    "broken -> None": 1,
+    "solid -> broken": 4,
+    "solid -> None": 2,
+    "mixed -> solid": 1,
+    "broken -> solid": 1
+   }
+  }
+ },
+ "paired": {
+  "C16_vs_C14": {
+   "only_C16_correct": 4,
+   "only_C14_correct": 2,
+   "p_exact": 0.6875
+  },
+  "C16b_vs_C14": {
+   "only_C16b_correct": 3,
+   "only_C14_correct": 3,
+   "p_exact": 1.0
+  },
+  "ci95_diff_acc_unknown_wrong_C16_minus_C14": [
+   -0.004573345280208479,
+   0.01078582434514641
+  ]
+ },
+ "c14_params": {
+  "models": [
+   {
+    "model": "E:/FA26AI71_Quan/artifacts/lane/intrusion_next/dv_bdd_marking_20261003/c14_run1/seed0/epoch11.pt",
+    "model_sha256": "e0bce8ac5e155ef7f8e8e824e13c40ee9086d5bd9a51bcc8ec16d284fbcc10fa"
+   },
+   {
+    "model": "E:/FA26AI71_Quan/artifacts/lane/intrusion_next/dv_bdd_marking_20261003/c14_run1/seed1/epoch9.pt",
+    "model_sha256": "1513dcf6fea7ba974b8a23a4b120202c10f787bec7398184c4976900df03381b"
+   },
+   {
+    "model": "E:/FA26AI71_Quan/artifacts/lane/intrusion_next/dv_bdd_marking_20261003/c14_run1/seed2/epoch9.pt",
+    "model_sha256": "ec0616abb365bf7a0b55c883c5c8f123f1c3eb92817626dbee238f4c05657e84"
+   }
+  ],
+  "tau": 0.5,
+  "c4": {
+   "k": 3,
+   "t_min": 6,
+   "rho": 0.5,
+   "double_frac": 0.2,
+   "o_solid": 0.6,
+   "g_solid": 1.6,
+   "g_broken": 0.8
+  },
+  "f_min": 0.2
+ },
+ "files": {
+  "labels_final_v1.json": "a79fcc748562ebe3e1109530dd53ae81aee2f5c7ab088a2e44a0392bfc4493a6",
+  "script": "2055e35d0c57b15f3dae68245b3ba6f2d479a152350e438343c1a67cb0ee7275"
+ }
+}

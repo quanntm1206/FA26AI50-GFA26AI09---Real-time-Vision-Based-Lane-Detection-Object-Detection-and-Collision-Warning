@@ -1,0 +1,96 @@
+{
+  "schema": "fly_looming_public_ttc_experiment",
+  "schema_version": 1,
+  "protocol_version": "v10",
+  "status": "preregistered",
+  "artifact_root": "artifacts/depth/looming_v10",
+  "experimental_method_id": "looming_time_to_contact_experimental",
+  "registered_in_ttc_methods": false,
+  "source_v8": {
+    "ttc_predictions": "artifacts/depth/looming_v8/fly_looming_v8_dev_20260930_100516/ttc_predictions.jsonl",
+    "ttc_predictions_sha256": "7a961f4771fd9e9eb747a69bcc4df666800b8287c555297f9acf84113e84ed3f",
+    "final_summary": "artifacts/depth/looming_v8/fly_looming_v8_dev_20260930_100516/final_summary.json",
+    "final_summary_sha256": "3ccb83bdd2a1c01afdbc8f345a89442a53b410d76f3cdf9f64511f91d1eb0e5c"
+  },
+  "lineage_v9": {
+    "final_summary": "artifacts/depth/looming_v9/fly_looming_v9_dev_20260930_101006/final_summary.json",
+    "final_summary_sha256": "7c792dcd8dd83fd15ddfe79b0a87b4a987a6fb4ca1220ec09375980225a98207",
+    "conclusion": "reject"
+  },
+  "controlled_change": {
+    "id": "bounded_conservative_hybrid_v10",
+    "single_hypothesis": true,
+    "baseline_method": "finite_difference",
+    "maximum_correction_seconds": 0.5,
+    "maximum_correction_basis": "one nuScenes annotated keyframe interval",
+    "reuse_v9_alpha_grid": true,
+    "never_increase_baseline_ttc": true,
+    "fallback_to_baseline": true,
+    "future_frames_for_features": false
+  },
+  "selection": {
+    "unit": "scene",
+    "method": "leave-one-scene-out",
+    "alpha_grid": [
+      0.0,
+      0.1,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "ranking": "lowest training-scene MAE, then RMSE, then smaller alpha",
+    "no_validation_tuning": true
+  },
+  "attribution_ablation": {
+    "id": "baseline_only_multiplicative_recalibration",
+    "scale_grid": [
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      1.0
+    ],
+    "gate": "hybrid must beat baseline-only recalibration on both MAE and RMSE"
+  },
+  "calibration": {
+    "bootstrap": {
+      "unit": "scene",
+      "repetitions": 2000,
+      "confidence_level": 0.95,
+      "seed": 17
+    }
+  },
+  "gates": {
+    "minimum_finite_events": 200,
+    "minimum_sequences": 10,
+    "minimum_coverage": 0.8,
+    "minimum_mae_improvement_fraction": 0.05,
+    "minimum_rmse_improvement_fraction": 0.05,
+    "bootstrap_improvement_lower_bound": 0.0,
+    "maximum_dangerous_recall_regression_pp": 1.0,
+    "maximum_false_warning_relative_increase": 0.1,
+    "maximum_subgroup_missed_danger_regression_pp": 5.0,
+    "detector_p95_ms_max": 10.0,
+    "incremental_rss_mb_max": 100.0,
+    "runtime_median_drift_fraction_max": 0.1,
+    "require_looming_attribution": true
+  },
+  "warning_protocol": {
+    "dangerous_ttc_seconds": 3.0,
+    "warning_ttc_seconds": 1.5,
+    "looming_must_not_suppress_existing_warning": true,
+    "outside_ego_path_forward_warning": false
+  },
+  "runtime": {
+    "warmup_rows": 50,
+    "measured_rows": 1000,
+    "repeats": 3,
+    "inherited_detector_runtime": "artifacts/depth/looming_v7/fly_looming_v7_dev_20260930_093100/runtime.json"
+  },
+  "hypothesis": {
+    "failure_taxonomy": "V9 selected zero looming weight in every scene fold; large corrections were not robust enough to improve Dev accuracy.",
+    "single_change": "bound the already-conservative V9 correction to 0.5 seconds, while retaining V8 uncertainty abstention, the same alpha grid, baseline fallback, and safety contracts.",
+    "expected_result": "full coverage and preserved safety with >=5% MAE/RMSE improvement attributable to bounded looming corrections."
+  }
+}

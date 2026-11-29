@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+<rect width="100%" height="100%" fill="#f5f1e8"/>
+<text x="70.00" y="55.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" text-anchor="start" dominant-baseline="middle">Published references versus local evidence</text>
+<text x="70.00" y="92.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" dominant-baseline="middle">Context only: direct metric family does not make training recipes or model capacity identical</text>
+<text x="342.00" y="176.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="middle">UFLD ResNet-18 (paper value reported by of</text>
+<rect x="360.00" y="145.00" width="733.89" height="62.00" rx="6" fill="#176b87" stroke="none" stroke-width="1"/>
+<text x="1103.89" y="176.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="middle">68.40%</text>
+<text x="342.00" y="246.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="middle">SCNN</text>
+<rect x="360.00" y="215.00" width="768.23" height="62.00" rx="6" fill="#176b87" stroke="none" stroke-width="1"/>
+<text x="1138.23" y="246.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="middle">71.60%</text>
+<text x="342.00" y="316.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="middle">RESA ResNet-34 + RESA</text>
+<rect x="360.00" y="285.00" width="799.34" height="62.00" rx="6" fill="#176b87" stroke="none" stroke-width="1"/>
+<text x="1169.34" y="316.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="middle">74.50%</text>
+<text x="342.00" y="386.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="middle">LaneATT ResNet-18</text>
+<rect x="360.00" y="355.00" width="806.10" height="62.00" rx="6" fill="#176b87" stroke="none" stroke-width="1"/>
+<text x="1176.10" y="386.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="middle">75.13%</text>
+<text x="342.00" y="456.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="middle">CLRNet ResNet-18</text>
+<rect x="360.00" y="425.00" width="853.85" height="62.00" rx="6" fill="#176b87" stroke="none" stroke-width="1"/>
+<text x="1223.85" y="456.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="middle">79.58%</text>
+<text x="342.00" y="526.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="middle">CLRNet DLA-34</text>
+<rect x="360.00" y="495.00" width="863.40" height="62.00" rx="6" fill="#176b87" stroke="none" stroke-width="1"/>
+<text x="1233.40" y="526.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="middle">80.47%</text>
+<text x="342.00" y="596.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="middle">CLRerNet DLA-34</text>
+<rect x="360.00" y="565.00" width="870.37" height="62.00" rx="6" fill="#176b87" stroke="none" stroke-width="1"/>
+<text x="1240.37" y="596.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="middle">81.12%</text>
+<text x="342.00" y="666.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="end" dominant-baseline="middle">Local LSTR frozen checkpoint 83325</text>
+<rect x="360.00" y="635.00" width="563.90" height="62.00" rx="6" fill="#dc6b32" stroke="none" stroke-width="1"/>
+<text x="933.90" y="666.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="15" font-weight="400" text-anchor="start" dominant-baseline="middle">52.56%</text>
+<text x="70.00" y="810.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" dominant-baseline="middle">Blue: published/official reference   Orange: local reproduced result</text>
+</svg>

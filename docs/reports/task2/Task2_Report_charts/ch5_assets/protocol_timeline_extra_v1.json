@@ -1,0 +1,60 @@
+{
+ "schema": "protocol-timeline-extra-v1",
+ "note": "git commit times (git log, +0700) and file times for the FCW v1/v2 chain; added after examiner review round 3 (A8). Local time 2026-10-16.",
+ "rows": [
+  {
+   "experiment": "FCW v1 capture (CARLA)",
+   "protocol_evidence": "git 2f4c39c 14:59:15 (carla_fcw_protocol_v1.json)",
+   "result_evidence": "first frame dir 14:59:25, capture_report 15:02:45; scored 3028e7f 15:27:06",
+   "verdict": "có (git)"
+  },
+  {
+   "experiment": "Luật cảnh báo (chọn trên dev)",
+   "protocol_evidence": "warn_rule_protocol_v1.json 15:28:35 (file), commit cùng grid ở 51e544d 15:51:12",
+   "result_evidence": "warn_rule_grid_dev_v1.json 15:47:54, warn_rule_selection_v1.json 15:48:26",
+   "verdict": "có (file); git không tách được"
+  },
+  {
+   "experiment": "FCW v2 capture + test 1 lần",
+   "protocol_evidence": "git b4af2d0 15:29:18 (carla_fcw_protocol_v2.json); luật chọn 15:48:26",
+   "result_evidence": "first frame dir 15:49:02, capture_report 15:52:20, test scored 16:10:08, report de0b4a5 16:11:52",
+   "verdict": "có: luật chốt 36 s trước khi capture bắt đầu, 22 phút trước khi chấm"
+  },
+  {
+   "experiment": "CARLA FA set (held-out)",
+   "protocol_evidence": "git 05c5bbf 16:39:24; amendments 1-4 (spawn/map only) 20:27:15-20:31:27",
+   "result_evidence": "first frame dir 20:31:38 (11 s after amendment 4); scored 21:16:57",
+   "verdict": "có (git); amendment cuối sát giờ capture"
+  },
+  {
+   "experiment": "FCW v2 qua runtime (51 tập)",
+   "protocol_evidence": "fcw_runtime51.sh, SHA ghi vào pre_run_lock trước khi chạy",
+   "result_evidence": "fcw_runtime51_v1.json 19:49:42",
+   "verdict": "có (file)"
+  },
+  {
+   "experiment": "A73 FA lượt 1 (lead lane)",
+   "protocol_evidence": "protocol_v1.json 16:31:27 (SHA lock)",
+   "result_evidence": "onsets_v1.json 19:32:27 (0 lead -> vô nghĩa)",
+   "verdict": "có (file)"
+  },
+  {
+   "experiment": "A73 FA lượt 2 (lead lane+corridor)",
+   "protocol_evidence": "protocol_v2.json 19:34:46 (SHA lock, trước khi trích frame)",
+   "result_evidence": "labels_v2.json 20:29:11",
+   "verdict": "có (file)"
+  },
+  {
+   "experiment": "Gate grid (dev)",
+   "protocol_evidence": "pre_run_lock 21:23:16 (trường created 21:30 trong protocol ghi nhầm, xem amendment)",
+   "result_evidence": "gate_grid_dev_v1.json 21:23:45",
+   "verdict": "có (file, 29 s)"
+  },
+  {
+   "experiment": "KLT TTC (dev, khám phá)",
+   "protocol_evidence": "pre_run_lock 21:34:34",
+   "result_evidence": "klt_dev_v1.json 21:45:56",
+   "verdict": "có (file)"
+  }
+ ]
+}

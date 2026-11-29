@@ -1,0 +1,14 @@
+{
+ "schema": "handoff-submission-v1",
+ "role": "integration",
+ "run_id": "fixture_integration",
+ "created_utc": "2026-10-02T00:00:00Z",
+ "author": "SYNTHETIC_FIXTURE_NOT_A_RESULT",
+ "git_revision": "0000000",
+ "files": {
+  "env/gate_env.json": "f919732d27367defc5523736e71b4fd9d480d1342f5932e4c181703c73899df6",
+  "parallel/parallel_D.json": "23d399e28685cd0232a8f5790886d189c9a28f723cf5bd1a3f49971d78705f3c",
+  "parallel/track_frames.jsonl": "f9b16466cb71f1c79b94ee1819f421bdee8a85c3b5850d0e85abfad7428924ee",
+  "parallel/track_range_risk.jsonl": "adf3195f3e7b934185250b3efcee91024853aa9c5a3f290afddf57b0ba2375ee"
+ }
+}

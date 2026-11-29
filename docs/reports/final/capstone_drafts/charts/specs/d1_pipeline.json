@@ -1,0 +1,278 @@
+{
+ "type": "pipeline",
+ "venue": "word",
+ "family": "sans",
+ "theme": "cvpr-pastel",
+ "palette": "print",
+ "title_gap": 0.4,
+ "platforms": [
+  {
+   "id": "sense",
+   "title": "Sensing",
+   "x": 0.0,
+   "w": 2.0,
+   "l": 3.0
+  },
+  {
+   "id": "ai",
+   "title": "AI models",
+   "x": 2.8,
+   "w": 2.8,
+   "l": 3.4
+  },
+  {
+   "id": "rule",
+   "title": "Rule chain (CPU)",
+   "x": 6.4,
+   "w": 8.0,
+   "l": 3.0
+  },
+  {
+   "id": "warn",
+   "title": "Warning",
+   "x": 15.6,
+   "w": 4.8,
+   "l": 3.0
+  }
+ ],
+ "nodes": [
+  {
+   "id": "cam",
+   "type": "phone",
+   "platform": "sense",
+   "at": [
+    0.8,
+    1.5
+   ],
+   "label": "Camera\n10 Hz",
+   "label_side": "below",
+   "screen": {
+    "type": "road",
+    "seed": 5
+   },
+   "params": {
+    "landscape": true
+   }
+  },
+  {
+   "id": "obj",
+   "type": "gpu_card",
+   "platform": "ai",
+   "at": [
+    0.5,
+    0.4
+   ],
+   "color": "object",
+   "label": "Detector D-d\nGPU, LiteRT fp16\n544x960",
+   "label_side": "top",
+   "params": {
+    "w": 1.3
+   }
+  },
+  {
+   "id": "lane",
+   "type": "npu_chip",
+   "platform": "ai",
+   "at": [
+    0.9,
+    2.2
+   ],
+   "color": "lane",
+   "label": "Lane UFLDv2\nHTP, QDQ INT8\n800x320",
+   "label_side": "below"
+  },
+  {
+   "id": "trk",
+   "type": "module",
+   "platform": "rule",
+   "at": [
+    0.4,
+    0.4
+   ],
+   "color": "neutral",
+   "label": "Tracking\n(CPU)",
+   "label_side": "top",
+   "params": {
+    "w": 0.9,
+    "l": 0.7,
+    "h": 0.35
+   }
+  },
+  {
+   "id": "rng",
+   "type": "module",
+   "platform": "rule",
+   "at": [
+    2.2,
+    0.4
+   ],
+   "color": "neutral",
+   "label": "Range v2m\n(CPU)",
+   "label_side": "top",
+   "params": {
+    "w": 0.9,
+    "l": 0.7,
+    "h": 0.35
+   }
+  },
+  {
+   "id": "ttc",
+   "type": "module",
+   "platform": "rule",
+   "at": [
+    4.0,
+    0.4
+   ],
+   "color": "neutral",
+   "label": "TTC ekf_h\nhysteresis, on40",
+   "label_side": "top",
+   "params": {
+    "w": 0.9,
+    "l": 0.7,
+    "h": 0.35
+   },
+   "label_offset": [
+    0.55,
+    0.15
+   ]
+  },
+  {
+   "id": "lead",
+   "type": "module",
+   "platform": "rule",
+   "at": [
+    4.0,
+    1.9
+   ],
+   "color": "neutral",
+   "label": "Lead geo_hold\nego-lane polygon",
+   "label_side": "left",
+   "params": {
+    "w": 0.9,
+    "l": 0.7,
+    "h": 0.35
+   }
+  },
+  {
+   "id": "gate",
+   "type": "module",
+   "platform": "rule",
+   "at": [
+    5.9,
+    1.9
+   ],
+   "color": "neutral",
+   "label": "Map gate S12\noffline OSM",
+   "label_side": "right",
+   "params": {
+    "w": 0.9,
+    "l": 0.7,
+    "h": 0.35
+   }
+  },
+  {
+   "id": "l1",
+   "type": "warning",
+   "platform": "warn",
+   "at": [
+    0.7,
+    1.9
+   ],
+   "label": "Level 1 visual\nTTC <= 2.7 s",
+   "label_side": "top",
+   "label_color": "accent",
+   "params": {
+    "size": 0.7
+   },
+   "label_offset": [
+    0.5,
+    0
+   ]
+  },
+  {
+   "id": "l2",
+   "type": "warning",
+   "platform": "warn",
+   "at": [
+    2.4,
+    1.9
+   ],
+   "label": "Level 2 audible\nTTC <= 1.5 s",
+   "label_side": "top",
+   "label_color": "accent",
+   "params": {
+    "size": 0.7
+   },
+   "label_offset": [
+    0.3,
+    0
+   ]
+  },
+  {
+   "id": "on",
+   "type": "gauge",
+   "platform": "warn",
+   "at": [
+    4.0,
+    1.9
+   ],
+   "params": {
+    "value": 0.5
+   },
+   "label": "Onset",
+   "label_side": "top"
+  }
+ ],
+ "flows": [
+  {
+   "from": "cam",
+   "to": "obj",
+   "color": "data"
+  },
+  {
+   "from": "cam",
+   "to": "lane",
+   "color": "data"
+  },
+  {
+   "from": "obj",
+   "to": "trk"
+  },
+  {
+   "from": "lane",
+   "to": "lead"
+  },
+  {
+   "from": "trk",
+   "to": "rng"
+  },
+  {
+   "from": "rng",
+   "to": "ttc"
+  },
+  {
+   "from": "ttc",
+   "to": "lead"
+  },
+  {
+   "from": "lead",
+   "to": "gate"
+  },
+  {
+   "from": "gate",
+   "to": "l1",
+   "color": "accent"
+  },
+  {
+   "from": "l1",
+   "to": "l2",
+   "color": "accent"
+  },
+  {
+   "from": "l2",
+   "to": "on",
+   "color": "accent"
+  }
+ ],
+ "notes": []
+}

@@ -25,3 +25,31 @@ __pycache__/
 .env
 .vscode/
 .idea/
+
+# AI-assistant / tool local state
+.superpowers/
+.claude/
+.serena/
+.fastembed_cache/
+build/
+
+# Android local state and generated outputs
+archive/android_early_shell/.gradle/
+archive/android_early_shell/**/build/
+archive/android_early_shell/local.properties
+archive/android_early_shell/app/src/main/assets/models/*.onnx
+archive/android_early_shell/app/src/main/assets/models/models_manifest.json
+
+# Agent plans/specs/prompts: keep local only (user 2026-10-08)
+docs/plans/
+docs/superpowers/
+Phân chia/Integration_Triet_Khang/*_PLAN*.md
+CURSOR_TASK.md
+
+# amendment 59 S12 road table (4.4 MB, generated): python scripts/phone/osm_road_asset.py (header json stays tracked)
+apps/android/app/src/proto/assets/osm_divided_hcm.bin
+
+# addendum 75c: Lyne-ADAS sources + models copied by scripts/ext75/lynebench_sync.py (MIT, commit 09da6dc), not committed
+apps/android/lynebench/src/main/java/com/lyne/
+apps/android/lynebench/src/main/assets/
+apps/android/lynebench/build/

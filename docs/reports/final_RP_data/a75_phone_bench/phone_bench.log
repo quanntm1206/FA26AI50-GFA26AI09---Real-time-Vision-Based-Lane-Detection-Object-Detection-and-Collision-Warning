@@ -1,0 +1,35 @@
+START vca_yolov10n_p1 2026-11-26T10:53:21.7733337+07:00 battery=42 % thermal=0 skin=34.2 bat_c=33 powered=[]
+/sdcard/Android/data/com.fa26ai71.adastest/files/opbench/vca_yolov10n_p1.json: 1 file pulled, 0 skipped. 1.6 MB/s (16007 bytes in 0.010s)
+END   vca_yolov10n_p1 ok=True error= battery=41 % powered=[]
+START sdi_yolox_nano_p1 2026-11-26T10:56:29.5016626+07:00 battery=40 % thermal=0 skin=35.3 bat_c=32.9 powered=[]
+/sdcard/Android/data/com.fa26ai71.adastest/files/opbench/sdi_yolox_nano_p1.json: 1 file pulled, 0 skipped. 3.0 MB/s (15131 bytes in 0.005s)
+END   sdi_yolox_nano_p1 ok=True error= battery=40 % powered=[]
+START sdi_ufld_culane_p1 2026-11-26T10:58:44.4576564+07:00 battery=39 % thermal=0 skin=35.3 bat_c=33 powered=[]
+/sdcard/Android/data/com.fa26ai71.adastest/files/opbench/sdi_ufld_culane_p1.json: 1 file pulled, 0 skipped. 2.5 MB/s (16048 bytes in 0.006s)
+END   sdi_ufld_culane_p1 ok=True error= battery=37 % powered=[]
+START sdi_ldrn_depth_p1 2026-11-26T11:03:44.0574558+07:00 battery=37 % thermal=0 skin=35.4 bat_c=33.3 powered=[]
+/sdcard/Android/data/com.fa26ai71.adastest/files/opbench/sdi_ldrn_depth_p1.json: 1 file pulled, 0 skipped. 3.7 MB/s (16996 bytes in 0.004s)
+END   sdi_ldrn_depth_p1 ok=True error= battery=23 % powered=[]
+[31;1mException: [0mE:\wt_app_test\scripts\phone\run_level3_bench.ps1:50
+[36;1mLine |[0m
+[36;1m[36;1m  50 | [0m .  if ($s.level -lt 25) { [36;1mthrow "battery $($s.level) % < 25 at $name"[0m }
+[36;1m     | [31;1m                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[36;1m[31;1m[31;1m[36;1m     | [31;1mbattery 23 % < 25 at sdi_ldrn_depth_p2[0m
+[36;1m[31;1m[31;1m[36;1m[31;1m[0m
+SKIP vca_yolov10n_p1
+SKIP sdi_yolox_nano_p1
+SKIP sdi_ufld_culane_p1
+SKIP sdi_ldrn_depth_p1
+START sdi_ldrn_depth_p2 2026-11-26T12:33:42.4674269+07:00 battery=83 % thermal=0 skin=34.3 bat_c=33.4 powered=[]
+/sdcard/Android/data/com.fa26ai71.adastest/files/opbench/sdi_ldrn_depth_p2.json: 1 file pulled, 0 skipped. 1.6 MB/s (17019 bytes in 0.010s)
+END   sdi_ldrn_depth_p2 ok=True error= battery=70 % powered=[]
+START sdi_ufld_culane_p2 2026-11-26T13:00:37.3110299+07:00 battery=69 % thermal=0 skin=35.8 bat_c=34.3 powered=[]
+/sdcard/Android/data/com.fa26ai71.adastest/files/opbench/sdi_ufld_culane_p2.json: 1 file pulled, 0 skipped. 3.5 MB/s (16058 bytes in 0.004s)
+END   sdi_ufld_culane_p2 ok=True error= battery=68 % powered=[]
+START sdi_yolox_nano_p2 2026-11-26T13:06:07.2358806+07:00 battery=67 % thermal=0 skin=35.2 bat_c=34.1 powered=[]
+/sdcard/Android/data/com.fa26ai71.adastest/files/opbench/sdi_yolox_nano_p2.json: 1 file pulled, 0 skipped. 2.1 MB/s (15111 bytes in 0.007s)
+END   sdi_yolox_nano_p2 ok=True error= battery=66 % powered=[]
+START vca_yolov10n_p2 2026-11-26T13:08:22.2101274+07:00 battery=66 % thermal=0 skin=35.6 bat_c=33.9 powered=[]
+/sdcard/Android/data/com.fa26ai71.adastest/files/opbench/vca_yolov10n_p2.json: 1 file pulled, 0 skipped. 1.7 MB/s (16016 bytes in 0.009s)
+END   vca_yolov10n_p2 ok=True error= battery=65 % powered=[]
+LEVEL3 BENCH DONE 2026-11-26T13:10:38.8477503+07:00

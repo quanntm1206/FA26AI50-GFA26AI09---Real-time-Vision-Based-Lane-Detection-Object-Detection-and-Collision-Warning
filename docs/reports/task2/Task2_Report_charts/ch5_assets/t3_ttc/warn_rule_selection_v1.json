@@ -1,0 +1,1 @@
+{"selected_on_dev": {"estimator": "E4_kalman_logh_cv", "threshold_s": 3.5, "debounce": 2}, "dev_result": "30/51 warned at GT TTC >= 2 s, FA 0.076/min on v6+safegap", "decided_before_test_capture": true}

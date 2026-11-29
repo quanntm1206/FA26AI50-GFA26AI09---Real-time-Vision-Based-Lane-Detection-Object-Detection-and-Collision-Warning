@@ -1,0 +1,9 @@
+{
+ "local_quan:lane/clrnet/desktop_alpha_": "CULane frames (licensed dataset)",
+ "canny_gallery": "CULane frames (licensed dataset)",
+ "/preview/": "rendered report pages embed the CULane gallery",
+ "local_quan:readiness/reference_pipeline/reference_pipeline_smoke\\.mp4": "KITTI-like frames, source not confirmed (licensed dataset)",
+ "local_quan:lane/a73_drive_20261004/.*\\.mp4": "own A73 video, not blurred, plates of nearby cars readable",
+ "local_quan:object/corridor_v1/.*overlay\\.mp4": "own A73 video, not blurred, faces and plates not screened frame by frame",
+ "local_quan:lane/demo/codec_probe_": "codec test files, no content"
+}

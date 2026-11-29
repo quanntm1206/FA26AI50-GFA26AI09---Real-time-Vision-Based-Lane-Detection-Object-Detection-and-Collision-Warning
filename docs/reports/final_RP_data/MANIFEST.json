@@ -1,0 +1,503 @@
+{
+ "created": "2026-11-26T18:05:47",
+ "files": [
+  {
+   "path": "a75_scores/FP_c2k_score.json",
+   "src": "E:\\week_runs\\a75\\FP_c2k_score.json",
+   "sha256": "9a2d66657b79e778f99a370cf482a463d8554463ab0a39605cf7ee46b74d8d6a",
+   "bytes": 578
+  },
+  {
+   "path": "a75_scores/LYNE_A_c2k_score.json",
+   "src": "E:\\week_runs\\a75\\LYNE_A_c2k_score.json",
+   "sha256": "978ff94e78f4bb9e55af43e716a0f923c696175a98ed6140f1de2d16b6d9bd67",
+   "bytes": 552
+  },
+  {
+   "path": "a75_scores/LYNE_PHONE_runtime.json",
+   "src": "E:\\week_runs\\a75\\LYNE_PHONE_runtime.json",
+   "sha256": "d654690e68bd462bbb0d38f97727da30c4dfb61098e0522451acb59d51757083",
+   "bytes": 2513
+  },
+  {
+   "path": "a75_scores/LYNE_c2k_score.json",
+   "src": "E:\\week_runs\\a75\\LYNE_c2k_score.json",
+   "sha256": "1fe66faf52ae6ea1ee0c34f68057f8d65f2b39bba383faf5e8124393ca7598a0",
+   "bytes": 593
+  },
+  {
+   "path": "a75_scores/OADAS_A_c2k_score.json",
+   "src": "E:\\week_runs\\a75\\OADAS_A_c2k_score.json",
+   "sha256": "ea5f0684740fd9ae372353882e61d7ac12df2cb2f5fe9c8046eead42ee025c44",
+   "bytes": 557
+  },
+  {
+   "path": "a75_scores/OP_c2k_score.json",
+   "src": "E:\\week_runs\\a75\\OP_c2k_score.json",
+   "sha256": "82d00fd1c4b5d9db44bfe304a0e3046fab4fad3c79021dfc492dc09e62eb94c6",
+   "bytes": 573
+  },
+  {
+   "path": "a75_scores/OURS_PC_c2k_score.json",
+   "src": "E:\\week_runs\\a75\\OURS_PC_c2k_score.json",
+   "sha256": "ca9838e22495ac8cdcde4fe76f6a87f603d523c4073ce08fe29bb9f34bf82088",
+   "bytes": 581
+  },
+  {
+   "path": "a75_scores/SDI_c2k_score.json",
+   "src": "E:\\week_runs\\a75\\SDI_c2k_score.json",
+   "sha256": "7701fbc0ef02bcac5f7d97b99e73ed8744827824250ff71c8fbc3b93a951691d",
+   "bytes": 596
+  },
+  {
+   "path": "a75_scores/VCA_A_c2k_score.json",
+   "src": "E:\\week_runs\\a75\\VCA_A_c2k_score.json",
+   "sha256": "5a657ae41150ba8bc9d327aeb5a466a684c9c0ed13c483c2376d2a82467c8d2f",
+   "bytes": 571
+  },
+  {
+   "path": "a75_scores/VCA_c2k_score.json",
+   "src": "E:\\week_runs\\a75\\VCA_c2k_score.json",
+   "sha256": "da1e6f7f793a433a5ab0f7ba55f2be46a4bbe8f077044499dd280e94d698004d",
+   "bytes": 590
+  },
+  {
+   "path": "a75_scores/score_full.json",
+   "src": "E:\\week_runs\\a75\\score_full.json",
+   "sha256": "22c052739b860c06522931d20d9445d0d571cf7e8985a062deea797c88ea7eef",
+   "bytes": 53790
+  },
+  {
+   "path": "a75_scores/score_half1.json",
+   "src": "E:\\week_runs\\a75\\score_half1.json",
+   "sha256": "f60b6323ba5627da6251cafc07a354b28cff12e6dd7c72eacf58b416d917f80f",
+   "bytes": 53836
+  },
+  {
+   "path": "a75_phone_bench/sdi_ldrn_depth_p1.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_ldrn_depth_p1.json",
+   "sha256": "8c18460f700bd7edfdf99353e22d5f30921908adaeccdf972e25eb0b0d70d083",
+   "bytes": 16996
+  },
+  {
+   "path": "a75_phone_bench/sdi_ldrn_depth_p1.samples.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_ldrn_depth_p1.samples.json",
+   "sha256": "d7ada1db8647474790a5878f0c3a520d0d8df24bccfb7b6b381d537a474fdc8c",
+   "bytes": 21598
+  },
+  {
+   "path": "a75_phone_bench/sdi_ldrn_depth_p2.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_ldrn_depth_p2.json",
+   "sha256": "0bf05f0ca1d9099374f7b9333d3beec9ea2c9af5451e16da82acdfae5b853213",
+   "bytes": 17019
+  },
+  {
+   "path": "a75_phone_bench/sdi_ldrn_depth_p2.samples.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_ldrn_depth_p2.samples.json",
+   "sha256": "97beadd035aa8bc10ca90dfe4acc2c4912641d9551d48e186d0b83e551945669",
+   "bytes": 21749
+  },
+  {
+   "path": "a75_phone_bench/sdi_ufld_culane_p1.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_ufld_culane_p1.json",
+   "sha256": "a8e54c34b11c374ae0b3bb26def318afeaef4532fba5198dab312361c2737d81",
+   "bytes": 16048
+  },
+  {
+   "path": "a75_phone_bench/sdi_ufld_culane_p1.samples.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_ufld_culane_p1.samples.json",
+   "sha256": "14748942129e87e512ca36c1d236d2b2844454687877dde62dd2ba5e15d9bc43",
+   "bytes": 3025
+  },
+  {
+   "path": "a75_phone_bench/sdi_ufld_culane_p2.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_ufld_culane_p2.json",
+   "sha256": "7a2ada2875a23068cca1e883fc270afd1a12a3f628becf842644635f52cf76e5",
+   "bytes": 16058
+  },
+  {
+   "path": "a75_phone_bench/sdi_ufld_culane_p2.samples.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_ufld_culane_p2.samples.json",
+   "sha256": "108b17ff9acec93522b9516a8de03645694a91656c33e4f83b18976be774b17e",
+   "bytes": 3025
+  },
+  {
+   "path": "a75_phone_bench/sdi_yolox_nano_p1.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_yolox_nano_p1.json",
+   "sha256": "7ff9fb37d39df6171bb4855cf4afcbf9e6e886a96831d23b28f78ab78d8872f4",
+   "bytes": 15131
+  },
+  {
+   "path": "a75_phone_bench/sdi_yolox_nano_p1.samples.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_yolox_nano_p1.samples.json",
+   "sha256": "01afb9c5e34c07f9a6d6f5ba57fe942a30c58ce600a050a3ed04ad648f6b8935",
+   "bytes": 1062
+  },
+  {
+   "path": "a75_phone_bench/sdi_yolox_nano_p2.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_yolox_nano_p2.json",
+   "sha256": "77f403b2893bdd126accc9e7785e45312f7ef45abd42fbc26230b301dc02334b",
+   "bytes": 15111
+  },
+  {
+   "path": "a75_phone_bench/sdi_yolox_nano_p2.samples.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\sdi_yolox_nano_p2.samples.json",
+   "sha256": "66a9208e024222de95f23d020884256b12fae661459cc2ffe1c5c551b890f830",
+   "bytes": 1062
+  },
+  {
+   "path": "a75_phone_bench/vca_yolov10n_p1.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\vca_yolov10n_p1.json",
+   "sha256": "e0bc0b3d4542b50f4cc9f92619dcf68fdc01fdb245b524eb5848f17e6f59d1df",
+   "bytes": 16007
+  },
+  {
+   "path": "a75_phone_bench/vca_yolov10n_p1.samples.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\vca_yolov10n_p1.samples.json",
+   "sha256": "4df825d1f0e064337b2381d1e6bea3e14fb48f1a918e082c11ad1e2f5efd3bb3",
+   "bytes": 1817
+  },
+  {
+   "path": "a75_phone_bench/vca_yolov10n_p2.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\vca_yolov10n_p2.json",
+   "sha256": "d621057aa263ef14b371727b5db57686ea89e0faf5754f00c68b4b72f47014b2",
+   "bytes": 16016
+  },
+  {
+   "path": "a75_phone_bench/vca_yolov10n_p2.samples.json",
+   "src": "E:\\week_runs\\a75\\phone_bench\\bench_raw\\vca_yolov10n_p2.samples.json",
+   "sha256": "c70e50dccf7e7dd6ca9b75bb78184650df44e8d74597dcf22d271f6b43d4d459",
+   "bytes": 1968
+  },
+  {
+   "path": "a75_phone_bench/phone_bench.log",
+   "src": "E:\\week_runs\\a75\\phone_bench.log",
+   "sha256": "c9c65befe3675f09018147d8487f400d5ef6641a4f2fc95a51f32f9b9cb97c0e",
+   "bytes": 3119
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_082052__perf.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_082052\\perf.csv",
+   "sha256": "38acec2d17ae0d3b15746af00e7f0cd7794f563f9fc2a12ff245a9a77dc15bfa",
+   "bytes": 103891
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_092055__perf.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_092055\\perf.csv",
+   "sha256": "45b7787c81b3921db6f3094010d307930c649bc9438dded87acbc070a414e0a9",
+   "bytes": 103894
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_105903__perf.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_105903\\perf.csv",
+   "sha256": "b9661e4cf01179a7c437b83241194c4302f7cec1796117deeaf30c551b1fb5a8",
+   "bytes": 103889
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_113904__perf.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_113904\\perf.csv",
+   "sha256": "36bdfbffe04a4da0baa70fec260e229d1f900881c3bb9e01af6c9fd0be6fc670",
+   "bytes": 17788
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_124656__perf.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_124656\\perf.csv",
+   "sha256": "13435423ebf065be9eb00603d40ea3c883b52da72dc45144d6495bbc5e8d0522",
+   "bytes": 104086
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_132657__perf.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_132657\\perf.csv",
+   "sha256": "8c7f6634d265768419d66c78fd958b537c2188007d083b97cba528ed9963f628",
+   "bytes": 75862
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_082052__meta.txt",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_082052\\meta.txt",
+   "sha256": "91badf7e55bdea19ad86a1395a0d8a12a6a11f197c8c1d9cdd174c5055fe37e6",
+   "bytes": 1659
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_092055__meta.txt",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_092055\\meta.txt",
+   "sha256": "7ccdb29e1e5d2e93affbb115628ded2f1bec7920b841c46af4ec2bf2f22b219f",
+   "bytes": 1658
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_105903__meta.txt",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_105903\\meta.txt",
+   "sha256": "31f2dc5a281ac6fd1b1f3c5d587e20fafe7cdae0f1f726f643d7e7b009eba1ad",
+   "bytes": 1659
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_113904__meta.txt",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_113904\\meta.txt",
+   "sha256": "acc1ea0dd2fca060b1a0eb90627117ae83d668ae0cdd7d01e2458d673d0cf03b",
+   "bytes": 1654
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_124656__meta.txt",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_124656\\meta.txt",
+   "sha256": "f13951d10e25f0c251ae426a50ccf0cd1bab9a529b1c7142d2c1235016aabdbe",
+   "bytes": 1658
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_132657__meta.txt",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_132657\\meta.txt",
+   "sha256": "4ff2b79cd9730fe1f1bba9d8b7ed4a341e54adb96939a3a97fac8be4854ce0dc",
+   "bytes": 1659
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_082052__host_power.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_082052\\host_power.csv",
+   "sha256": "8d2a161865cde4b3a6b9dacc302d4b15275ea01654c4c3c2ba4df99d3b7792c4",
+   "bytes": 78
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_092055__host_power.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_092055\\host_power.csv",
+   "sha256": "67bba8bafec72a4f932005a67789e2645e6e8979ff82940cafcd56c98cc2f6e1",
+   "bytes": 76
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_105903__host_power.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_105903\\host_power.csv",
+   "sha256": "debcbb39a8191d70de4f66bf2adc3ea9afe6c6e0b6e60f431d0dd041576c4c99",
+   "bytes": 78
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_113904__host_power.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_113904\\host_power.csv",
+   "sha256": "808a15c9f68086ea278dbca2447e87a97698dd1e30ec20eb6fd47854533219a8",
+   "bytes": 78
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_124656__host_power.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_124656\\host_power.csv",
+   "sha256": "1438f409cafc30a11ae0d7a3d7e0ed7451cef8ad92ccdc3a278fde0ea0c78d0e",
+   "bytes": 76
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_132657__host_power.csv",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_132657\\host_power.csv",
+   "sha256": "91fd28c229067f3570ec6306c1d3c798def1abf891b2e793b2881bdb47e58c12",
+   "bytes": 78
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_082052__DONE",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_082052\\DONE",
+   "sha256": "16149626b0365e04a9a52d02e17ca8aeb63680b9f5ee2ba334b0b1a38a833cfe",
+   "bytes": 3
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_092055__DONE",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_092055\\DONE",
+   "sha256": "16149626b0365e04a9a52d02e17ca8aeb63680b9f5ee2ba334b0b1a38a833cfe",
+   "bytes": 3
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_105903__DONE",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_105903\\DONE",
+   "sha256": "16149626b0365e04a9a52d02e17ca8aeb63680b9f5ee2ba334b0b1a38a833cfe",
+   "bytes": 3
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_113904__DONE",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_113904\\DONE",
+   "sha256": "16149626b0365e04a9a52d02e17ca8aeb63680b9f5ee2ba334b0b1a38a833cfe",
+   "bytes": 3
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_124656__DONE",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_124656\\DONE",
+   "sha256": "16149626b0365e04a9a52d02e17ca8aeb63680b9f5ee2ba334b0b1a38a833cfe",
+   "bytes": 3
+  },
+  {
+   "path": "a75_lyne_phone_runs/20261004_132657__DONE",
+   "src": "E:\\adastest_data\\runs\\lyne_phone\\20261004_132657\\DONE",
+   "sha256": "16149626b0365e04a9a52d02e17ca8aeb63680b9f5ee2ba334b0b1a38a833cfe",
+   "bytes": 3
+  },
+  {
+   "path": "a75_labels/labels_export_full.csv",
+   "src": "C:\\a75_label\\labels_export_full.csv",
+   "sha256": "88ce04cbf143f3ac0cdde17c4c97b5cd493a96a44093398ccc93e87b5b8c8ca8",
+   "bytes": 40023
+  },
+  {
+   "path": "a75_labels/labels_export_half1.csv",
+   "src": "C:\\a75_label\\labels_export_half1.csv",
+   "sha256": "d4336bb7b702165fdc64275ecb2f126f785ce6b044c693619ad7b6f86678757f",
+   "bytes": 35493
+  },
+  {
+   "path": "a75_labels/labels_export_half2_labeller2.csv",
+   "src": "C:\\a75_label\\labels_export_half2_labeller2.csv",
+   "sha256": "f1c4e7b4e99a9c5aefa468d3d79920f45184d1bcd2d142a4b468a6e513e37de7",
+   "bytes": 35091
+  },
+  {
+   "path": "a75_labels/label_map_private.before_b2.csv",
+   "src": "E:\\week_runs\\a75\\label_map_private.before_b2.csv",
+   "sha256": "e22e5ddf287ef2422a20b558f0fe83382b500d277c29cbd0baf52ea7413d36a3",
+   "bytes": 40900
+  },
+  {
+   "path": "a75_labels/label_map_private.csv",
+   "src": "E:\\week_runs\\a75\\label_map_private.csv",
+   "sha256": "bcb0d0ac7294a7c6f272a38147e5175e665f990a4ebeaebea9b24915c8e17d33",
+   "bytes": 41395
+  },
+  {
+   "path": "a75_labels/label_map_private_b2.csv",
+   "src": "E:\\week_runs\\a75\\label_map_private_b2.csv",
+   "sha256": "df26f2af0475d782dfefc9f37f29c823d018e55518eb416594a4082222cac046",
+   "bytes": 204
+  },
+  {
+   "path": "a75_labels/label_map_private_b3.csv",
+   "src": "E:\\week_runs\\a75\\label_map_private_b3.csv",
+   "sha256": "ae2e1e2f3c938c33871babed59cf151b51001f03ac44d9f16b49a196bd8f5c94",
+   "bytes": 1646
+  },
+  {
+   "path": "a75_labels/labels_a75_new.csv",
+   "src": "E:\\week_runs\\a75\\labels_a75_new.csv",
+   "sha256": "fbedeefe299e36ffb1f39d0c8230b59801053279c7cb7b45a9fc51bb85619f02",
+   "bytes": 31670
+  },
+  {
+   "path": "a75_labels/a75_label_b2__labels.csv",
+   "src": "C:\\a75_label_b2\\labels.csv",
+   "sha256": "679fceb80eb3e26f1b331108be50a962ad08363481f9440576cc8f8be4b0eb51",
+   "bytes": 166
+  },
+  {
+   "path": "a75_labels/a75_label_b3__labels.csv",
+   "src": "C:\\a75_label_b3\\labels.csv",
+   "sha256": "755443ec0275ad02a23f4f4f047c4e609087e661d0e24880d4481f225f95053e",
+   "bytes": 1235
+  },
+  {
+   "path": "a75_sbs_clips_index/index.csv",
+   "src": "C:\\a75_sbs\\index.csv",
+   "sha256": "ce89745b1cb14ac13c82a0fb0759571cbd771adaeb1716ef40c1be2c9f35619a",
+   "bytes": 9524
+  },
+  {
+   "path": "a75_sbs_clips_index/README.md",
+   "src": "C:\\a75_sbs\\README.md",
+   "sha256": "4433985f5fe1d7e330ffe7ba8a834aa80e4c275967c4ac203d945ba3f572be71",
+   "bytes": 2383
+  },
+  {
+   "path": "a74_runtime/runtime_74.json",
+   "src": "E:\\week_runs\\a74\\runtime_74.json",
+   "sha256": "55f44f567795287e7e434b9b4addf2c838e4bab7e8c4fb428bf9a2c838b0c882",
+   "bytes": 2516
+  },
+  {
+   "path": "a74_runtime/compare_v1.log",
+   "src": "E:\\week_runs\\a74\\compare_v1.log",
+   "sha256": "5643d1dc2537cd423f8f089f2b1a3bba9402c981576fe70c9e5defaefb6ba97f",
+   "bytes": 134
+  },
+  {
+   "path": "a74_runtime/compare_v1a.log",
+   "src": "E:\\week_runs\\a74\\compare_v1a.log",
+   "sha256": "1a63b052556d8548ca9a7855f255c69f138bd2ec384bf90ffad84d48b5d19c4c",
+   "bytes": 3615
+  },
+  {
+   "path": "demo_v2/README.md",
+   "src": "D:\\FA26AI71_demo_v2\\one120\\README.md",
+   "sha256": "332ee91b591d669c1c1c373e0ec77cde5440c732d8efd7fb1a3853f14cf7f541",
+   "bytes": 5080
+  },
+  {
+   "path": "demo_v2/picks.csv",
+   "src": "D:\\FA26AI71_demo_v2\\one120\\picks.csv",
+   "sha256": "376b24937b5d2dd17b0d67038d45579c22833ba827d48f79bffb0210fc0f3de6",
+   "bytes": 804
+  },
+  {
+   "path": "demo_v2/events.csv",
+   "src": "D:\\FA26AI71_demo_v2\\one120\\demo1_20261004_082052_0000\\run\\events.csv",
+   "sha256": "8205a7b8190758c39b3db40e6f152605273823535091feab5e563c18f7a7690c",
+   "bytes": 14907
+  },
+  {
+   "path": "demo_v2/headless.json",
+   "src": "D:\\FA26AI71_demo_v2\\one120\\demo1_20261004_082052_0000\\run\\headless.json",
+   "sha256": "2a6676e1ded851e5756ae96052fe2483c14a1b90cad1c7871adb7e8a24ee0cac",
+   "bytes": 1964
+  },
+  {
+   "path": "demo_v2/metrics.csv",
+   "src": "D:\\FA26AI71_demo_v2\\one120\\demo1_20261004_082052_0000\\run\\metrics.csv",
+   "sha256": "f8652ae58b382767507a22727afa0fda70bb8c24b0cc1f9889591654fe36a6f6",
+   "bytes": 331254
+  },
+  {
+   "path": "a75_labels/labels_export_half2_owner_review.csv",
+   "src": "C:\\Users\\quany\\Downloads\\labels.csv",
+   "sha256": "edc2825be834df1966cf0b36e024c77a9d0bf97309b5cd4045942d953973f460",
+   "bytes": 35089
+  },
+  {
+   "path": "a75_labels/labels_export_full_reviewed.csv",
+   "src": "(derived) scripts/ext75/merge_review.py",
+   "sha256": "ad55013780ef70fa9c6eb72c819c51d0f819c989b06708f5d9bc3e825f6cebd0",
+   "bytes": 40021
+  },
+  {
+   "path": "a75_labels/agreement_75f.json",
+   "src": "(derived) scripts/ext75/merge_review.py",
+   "sha256": "75b9e1f9c13056480c44c61110dae4b8677bd6959ced4c835553d6d014c4c5e1",
+   "bytes": 3811
+  },
+  {
+   "path": "a75_scores/score_reviewed.json",
+   "src": "E:\\week_runs\\a75\\score_reviewed.json",
+   "sha256": "685999a685f3f555a8bd7aefc9f50d60e3c3747663bb22f651b4f34334a3b22d",
+   "bytes": 53825
+  },
+  {
+   "path": "a75_scores/runtime.json",
+   "src": "E:\\week_runs\\a75\\runtime.json",
+   "sha256": "bb39ec3d6b0d708f9e9a0c348f54c3c66827d70694c4c62ee4d60c78002293ec",
+   "bytes": 1241
+  },
+  {
+   "path": "source_hashes.json",
+   "src": "(derived) git rev-parse / describe of E:/ext/{openpilot,flowpilot,open-adas} + run.json / headless.json of the OURS phone runs",
+   "sha256": "e27ccfd886b73f49f26cedbe279875168aebe8703f3e0461dc807deca07f9899",
+   "bytes": 9867
+  },
+  {
+   "path": "a75_scores/score_reviewed_b3.json",
+   "src": "E:\\week_runs\\a75\\score_reviewed_b3.json",
+   "sha256": "dacba3a9e979c0bf75ca627ae1130aa0c0b24807b0438d38f56457c380f8ff93",
+   "bytes": 55085
+  },
+  {
+   "path": "a76_scores/score_a76b.json",
+   "src": "E:\\week_runs\\a76\\score_a76b.json",
+   "sha256": "a4c554250d19bd9246d3e806d22673deca8182cf76288f4512f76289064b46b0",
+   "bytes": 10702
+  },
+  {
+   "path": "a75_labels/labels_a75_new.reviewed_b3.csv",
+   "src": "E:\\week_runs\\a75\\labels_a75_new.reviewed_b3.csv",
+   "sha256": "615c13e3e5e3579d51bc37341402edd98013f21701cce20e05cabf00728cc6e6",
+   "bytes": 32863
+  }
+ ],
+ "skipped": [],
+ "not_included": [
+  "videos (demo recordings D:/FA26AI71_demo_v2/*.mp4, side-by-side clips C:/a75_sbs/*.mp4, label clips C:/a75_label/clips)",
+  "full run folders (E:/adastest_data/runs/*, F:/a75_runs/*: tracks.csv per run)",
+  "models, APKs, datasets"
+ ]
+}

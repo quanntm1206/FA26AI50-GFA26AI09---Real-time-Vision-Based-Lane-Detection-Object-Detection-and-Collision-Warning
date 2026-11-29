@@ -1,0 +1,3721 @@
+[
+ {
+  "id": "t2_v10s_map5095",
+  "claim": "Task2 YOLOv10s BDD val mAP50-95, 10 classes, 640, seed 17",
+  "value": 0.2967061326636478,
+  "where": "wsl_obj",
+  "file": "results_machine_1_light/result_yolov10s_seed17.json",
+  "key": [
+   "metrics_val",
+   "mAP50_95"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "t2_y11s_map5095",
+  "claim": "Task2 YOLO11s BDD val mAP50-95, 10 classes, 640, seed 17",
+  "value": 0.29565469353495344,
+  "where": "wsl_obj",
+  "file": "results_machine_2_medium/result_yolo11s_seed17.json",
+  "key": [
+   "metrics_val",
+   "mAP50_95"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "t2_v8s_map5095",
+  "claim": "Task2 YOLOv8s BDD val mAP50-95, 10 classes, 640, seed 17",
+  "value": 0.299906982381243,
+  "where": "wsl_obj",
+  "file": "results_machine_3_heavy/result_yolov8s_seed17.json",
+  "key": [
+   "metrics_val",
+   "mAP50_95"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "t2_v8s_map5095_3seed_mean",
+  "claim": "YOLOv8s mAP50-95 mean of 3 seeds",
+  "value": 0.2988580123602039,
+  "where": "git",
+  "file": "docs/reports/review2/charts/bdd_seeds.json",
+  "key": [
+   "yolov8s_640_bdd_val_mAP50_95",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "seeds 17/29/43; matches Object_Review2_results_auto.md 0.2989"
+ },
+ {
+  "id": "t2_v8s_map5095_3seed_std",
+  "claim": "YOLOv8s mAP50-95 std of 3 seeds",
+  "value": 0.0011505652684531992,
+  "where": "git",
+  "file": "docs/reports/review2/charts/bdd_seeds.json",
+  "key": [
+   "yolov8s_640_bdd_val_mAP50_95",
+   "std"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "sample std (ddof 1) of seeds 17/29/43; matches Object_Review2_results_auto.md 0.0012"
+ },
+ {
+  "id": "t2_v8s_minus_v10s",
+  "claim": "YOLOv8s - YOLOv10s mAP50-95 (bootstrap)",
+  "value": 0.0026072550054193067,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/p1_detector/bootstrap_v1.json",
+  "key": [
+   "paired_diff",
+   "yolov8s - yolov10s",
+   "point"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "paired image bootstrap 500, seed 17; CI95 [+0.0001, +0.0051] in same object; hint +0.0026 OK"
+ },
+ {
+  "id": "t2_v8s_minus_y11s",
+  "claim": "YOLOv8s - YOLO11s mAP50-95",
+  "value": 0.0041448188187235835,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/p1_detector/bootstrap_v1.json",
+  "key": [
+   "paired_diff",
+   "yolov8s - yolo11s",
+   "point"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "paired image bootstrap 500, seed 17; hint +0.0041 OK"
+ },
+ {
+  "id": "t2_v10n_map5095",
+  "claim": "YOLOv10n baseline-1 mAP50-95",
+  "value": 0.24611209010240334,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/baseline_v10n/result_yolov10n_seed17.json",
+  "key": [
+   "metrics_val",
+   "mAP50_95"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "t2_v8s_map5095_960",
+  "claim": "YOLOv8s @960 BDD mAP50-95",
+  "value": 0.3199,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "experiments",
+   "yolov8s_ft960",
+   "bdd_val_map50_95",
+   "v1@960"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "t2_v8s_ft960_map5095",
+  "claim": "YOLOv8s fine-tuned 960 mAP50-95",
+  "value": 0.3306,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "experiments",
+   "yolov8s_ft960",
+   "bdd_val_map50_95",
+   "ft@960"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "seg_ft960_box",
+  "claim": "yolov8s-seg ft@960 box mAP (insseg val)",
+  "value": 0.299,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "masks",
+   "evidence",
+   "bdd_insseg_val",
+   "ft@960",
+   "box"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "best epoch picked on same val split (slightly optimistic)"
+ },
+ {
+  "id": "seg_ft960_mask",
+  "claim": "yolov8s-seg ft@960 mask mAP",
+  "value": 0.2538,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "masks",
+   "evidence",
+   "bdd_insseg_val",
+   "ft@960",
+   "mask"
+  ],
+  "unit": "fraction",
+  "phase": "task2",
+  "provenance": "best epoch picked on same val split (slightly optimistic)"
+ },
+ {
+  "id": "trk_sel_botsort_idf1",
+  "claim": "KITTI selection split IDF1 BoT-SORT 960",
+  "value": 0.8726,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "results",
+   "selection_split",
+   "yolov8s botsort 960 conf0.25",
+   "IDF1"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "read from source"
+ },
+ {
+  "id": "trk_sel_bytetrack_idf1",
+  "claim": "KITTI selection IDF1 ByteTrack 640",
+  "value": 0.813,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "results",
+   "selection_split",
+   "yolov8s bytetrack 640 conf0.25",
+   "IDF1"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "read from source"
+ },
+ {
+  "id": "trk_sel_seg_idf1",
+  "claim": "KITTI selection IDF1 seg ByteTrack 640",
+  "value": 0.446,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "results",
+   "selection_split",
+   "yolov8s-seg bytetrack 640 conf0.25",
+   "IDF1"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "read from source"
+ },
+ {
+  "id": "trk_rep_botsort_idf1",
+  "claim": "KITTI report split IDF1 BoT-SORT 960 (chosen)",
+  "value": 0.7117,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "results",
+   "report_split",
+   "yolov8s botsort 960 conf0.25 (chosen)",
+   "IDF1"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "FP32 run (earlier, by mistake); FP16 = trk_rep_fp16_idf1"
+ },
+ {
+  "id": "trk_rep_botsort_mota",
+  "claim": "same MOTA",
+  "value": 0.6419,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "results",
+   "report_split",
+   "yolov8s botsort 960 conf0.25 (chosen)",
+   "MOTA"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "FP32 run"
+ },
+ {
+  "id": "trk_rep_bytetrack_idf1",
+  "claim": "report IDF1 ByteTrack 640 baseline",
+  "value": 0.7068,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "results",
+   "report_split",
+   "yolov8s bytetrack 640 conf0.25 (baseline)",
+   "IDF1"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "read from source"
+ },
+ {
+  "id": "trk_rep_fp16_idf1",
+  "claim": "report IDF1 BoT-SORT 960 FP16",
+  "value": 0.7166,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "results",
+   "report_split",
+   "yolov8s botsort 960 conf0.25 half (chosen, FP16 as specified)",
+   "IDF1"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "TRK-01 submission value (KITTI-filtered metric)"
+ },
+ {
+  "id": "trk_rep_fp16_mota",
+  "claim": "same MOTA",
+  "value": 0.6391,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json",
+  "key": [
+   "results",
+   "report_split",
+   "yolov8s botsort 960 conf0.25 half (chosen, FP16 as specified)",
+   "MOTA"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "read from source"
+ },
+ {
+  "id": "trk_gmc_heldout_idf1",
+  "claim": "BoT-SORT GMC protocol held-out IDF1",
+  "value": 0.716572,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_filtered_v1.json",
+  "key": [
+   "heldout_protocol",
+   "filtered",
+   "IDF1"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "KITTI-filtered IDF1; vault 2026-10-16-botsort-gmc-downscale 0.717 (rounded) OK"
+ },
+ {
+  "id": "trk_gmc_w240_idf1",
+  "claim": "GMC downscale W240 held-out IDF1",
+  "value": 0.705167,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/gmc_scale_filtered_v1.json",
+  "key": [
+   "heldout_W240",
+   "filtered",
+   "IDF1"
+  ],
+  "unit": "fraction",
+  "phase": "tracking",
+  "provenance": "KITTI-filtered IDF1; hint 0.705 OK"
+ },
+ {
+  "id": "trk_cost_botsort_ms",
+  "claim": "tracker cost BoT-SORT p50 ms RTX4060",
+  "value": 22.15,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/tracker_cost_4060.json",
+  "key": [
+   "botsort_shipped",
+   "p50_ms"
+  ],
+  "unit": "ms",
+  "phase": "tracking",
+  "provenance": "BoT-SORT with sparseOptFlow GMC as shipped, n=300, includes predict"
+ },
+ {
+  "id": "trk_cost_bytetrack_ms",
+  "claim": "tracker cost ByteTrack p50 ms",
+  "value": 7.21,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_int01/tracker_cost_4060.json",
+  "key": [
+   "bytetrack",
+   "p50_ms"
+  ],
+  "unit": "ms",
+  "phase": "tracking",
+  "provenance": "n=300, includes predict"
+ },
+ {
+  "id": "rt01_pt_p95_640",
+  "claim": "RT-01 PyTorch yolov8s p95 ms @640 RTX4060",
+  "value": 14.301,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_pytorch_balanced.json",
+  "key": [
+   "models",
+   "yolov8s",
+   "total",
+   "p95"
+  ],
+  "unit": "ms",
+  "phase": "latency",
+  "provenance": "Windows Balanced power mode; hint 14.30 OK"
+ },
+ {
+  "id": "rt01_trt_p95_640",
+  "claim": "RT-01 TRT FP16 p95 @640",
+  "value": 6.249,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/latency_tensorrt_fp16.json",
+  "key": [
+   "models",
+   "yolov8s",
+   "total",
+   "p95"
+  ],
+  "unit": "ms",
+  "phase": "latency",
+  "provenance": "hint 6.25 OK"
+ },
+ {
+  "id": "rt01_trt_p50_960",
+  "claim": "RT-01 TRT FP16 p50 ms @960 RTX4060",
+  "value": 6.3,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rt01_deploy_960.json",
+  "key": [
+   "models",
+   "tensorrt_fp16",
+   "total_p50"
+  ],
+  "unit": "ms",
+  "phase": "latency",
+  "provenance": "read from source"
+ },
+ {
+  "id": "rt01_trt_p95_960",
+  "claim": "RT-01 TRT FP16 p95 @960",
+  "value": 7.67,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rt01_deploy_960.json",
+  "key": [
+   "models",
+   "tensorrt_fp16",
+   "total_p95"
+  ],
+  "unit": "ms",
+  "phase": "latency",
+  "provenance": "read from source"
+ },
+ {
+  "id": "rt01_pt_p95_960",
+  "claim": "RT-01 PyTorch p95 @960",
+  "value": 17.22,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/latency_final_rtx4060/rt01_deploy_960.json",
+  "key": [
+   "models",
+   "pytorch_fp16",
+   "total_p95"
+  ],
+  "unit": "ms",
+  "phase": "latency",
+  "provenance": "read from source"
+ },
+ {
+  "id": "lat_r1_total_p95",
+  "claim": "R1 TRT 1280 total p95 ms (W2 guard)",
+  "value": 7.56,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "w2",
+   "candidates",
+   "R1",
+   "latency",
+   "total_p95_ms"
+  ],
+  "unit": "ms",
+  "phase": "latency",
+  "provenance": "guard limit 8.48 ms in same object"
+ },
+ {
+  "id": "int01_pc_fps",
+  "claim": "INT-01 full pipeline fps PC (5060Ti) TRT",
+  "value": 29.23,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/int01_a73_30fps_pc.json",
+  "key": [
+   "by_config",
+   "trt_det_mask",
+   "throughput_fps",
+   "mean"
+  ],
+  "unit": "fps",
+  "phase": "latency",
+  "provenance": "mean of 3 TRT det+mask runs (28.86 / 29.4 / 29.44); hint said 28.9 (first run) / 29.2 (mean, Object_Review2)"
+ },
+ {
+  "id": "int01_laptop_fps",
+  "claim": "INT-01 fps RTX4060 laptop",
+  "value": 17.88,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/int01_a73_30fps_4060.json",
+  "key": [
+   "by_config",
+   "trt_det_mask",
+   "throughput_fps",
+   "mean"
+  ],
+  "unit": "fps",
+  "phase": "latency",
+  "provenance": "mean of 3 TRT det+mask runs; hint 17.9 OK"
+ },
+ {
+  "id": "int01_gate_fps",
+  "claim": "INT-01 gate fps",
+  "value": 29.5,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/int01_a73_30fps_pc.json",
+  "key": [
+   "gate_int01",
+   "throughput_fps_min"
+  ],
+  "unit": "fps",
+  "phase": "latency",
+  "provenance": "read from source"
+ },
+ {
+  "id": "vt_car_top1",
+  "claim": "vehicle type car head top-1 (unseen-model val)",
+  "value": 0.9104934492469695,
+  "where": "wsl_obj",
+  "file": "results_machine_1_light/result_yolo11s-cls-car_seed17.json",
+  "key": [
+   "metrics_val",
+   "top1"
+  ],
+  "unit": "fraction",
+  "phase": "vehicle_type",
+  "provenance": "current result (16,334 val); VEHICLE_TYPE.md says 0.907 = the SUPERSEDED_missing_z02 result"
+ },
+ {
+  "id": "vt_truck_top1",
+  "claim": "vehicle type truck head top-1",
+  "value": 0.9473605053391487,
+  "where": "wsl_obj",
+  "file": "results_machine_1_light/result_yolo11s-cls-truck_seed17.json",
+  "key": [
+   "metrics_val",
+   "top1"
+  ],
+  "unit": "fraction",
+  "phase": "vehicle_type",
+  "provenance": "read from source"
+ },
+ {
+  "id": "vt_v1_car_as_truck",
+  "claim": "v1 classifier: share of BDD car boxes predicted truck",
+  "value": 66.0,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md",
+  "key": null,
+  "doc_text": "**66 % box `car` bị đoán là loại xe tải**",
+  "unit": "percent",
+  "phase": "vehicle_type",
+  "provenance": "doc writes a percent (66 %), value kept as 66, not a fraction; = (725+626+495)/2801 = 0.659; probe JSON was session scratch only"
+ },
+ {
+  "id": "vt_v2_car_silver",
+  "claim": "v2 car head BDD silver accuracy",
+  "value": 0.81,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md",
+  "key": null,
+  "doc_text": "**0.448 → 0.810**",
+  "unit": "fraction",
+  "phase": "vehicle_type",
+  "provenance": "AI-labelled silver set; eval JSON only outside allowed roots (~/zip0*_check/reports/vehicle_type_silver_eval.json)"
+ },
+ {
+  "id": "vt_v2_truck_silver_merged",
+  "claim": "v2 truck heavy_truck merged silver accuracy",
+  "value": 0.785,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md",
+  "key": null,
+  "doc_text": "gộp box truck + đầu kéo thành `heavy_truck` → **0.785**",
+  "unit": "fraction",
+  "phase": "vehicle_type",
+  "provenance": "AI-labelled silver set, n=93 trucks; optimistic"
+ },
+ {
+  "id": "vt_phone_g1_absrel",
+  "claim": "phone vtype G1 CARLA v6 AbsRel with type",
+  "value": 0.186925603059755,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/vtype_decision.json",
+  "key": [
+   "gates",
+   "G1_carla_better_than_v1",
+   "phone_type"
+  ],
+  "unit": "fraction",
+  "phase": "vehicle_type",
+  "provenance": "CARLA v6 0-40 m AbsRel p50"
+ },
+ {
+  "id": "vt_phone_g1_class_prior",
+  "claim": "same, class prior",
+  "value": 0.196002709268551,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v2/vtype_decision.json",
+  "key": [
+   "gates",
+   "G1_carla_better_than_v1",
+   "phone_class_prior"
+  ],
+  "unit": "fraction",
+  "phase": "vehicle_type",
+  "provenance": "CARLA v6 0-40 m AbsRel p50"
+ },
+ {
+  "id": "rng_kitti_absrel_p50",
+  "claim": "KITTI Tracking clean test seqs 0000-0012 (pkg10 runtime): fused object range AbsRel p50 vs LiDAR",
+  "value": 0.069,
+  "where": "local_quan",
+  "file": "risk/kitti_full_v1/decision_kitti_full_v1.json",
+  "key": [
+   "per_cue_clean_absrel_p50",
+   "fused"
+  ],
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "clean test 0000-0012; hint 0.069 OK"
+ },
+ {
+  "id": "rng_size_only_absrel",
+  "claim": "range fusion ablation, KITTI Tracking report split: size cue only, mean AbsRel",
+  "value": 0.10524257910327374,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/fusion_ablation_v1.json",
+  "key": [
+   "splits",
+   "report",
+   "size_only",
+   "abs_rel"
+  ],
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "report split (select 0.1064, confirm 0.0995)"
+ },
+ {
+  "id": "p1_v5_too_close_f1",
+  "claim": "CARLA P1 v5 TOO_CLOSE F1 test",
+  "value": 0.881243,
+  "where": "local_quan",
+  "file": "risk/safe_gap_20261013/decision_p1_v5.json",
+  "key": [
+   "gates",
+   "f1_too_close_pred_range",
+   "value"
+  ],
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "hint 0.881 OK"
+ },
+ {
+  "id": "e1_trailer_bias_merged",
+  "claim": "E1 container range bias merged prior",
+  "value": 0.33,
+  "where": "vault",
+  "file": "experiments/2026-10-22-e1-truck-container-size-prior.md",
+  "key": null,
+  "doc_text": "Trailer size-cue bias: +0.33 (median) with merged prior vs +0.04 with its own.",
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "median relative bias; e1_results_v1.json is in D:/FA26AI71_e1 (not an allowed root)"
+ },
+ {
+  "id": "e1_trailer_bias_split",
+  "claim": "E1 bias split prior",
+  "value": 0.04,
+  "where": "vault",
+  "file": "experiments/2026-10-22-e1-truck-container-size-prior.md",
+  "key": null,
+  "doc_text": "Trailer size-cue bias: +0.33 (median) with merged prior vs +0.04 with its own.",
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "median relative bias; e1_results_v1.json is in D:/FA26AI71_e1 (not an allowed root)"
+ },
+ {
+  "id": "e2_car_recall_lt25_d1",
+  "claim": "E2 car recall <25 px D1 A73",
+  "value": 0.9,
+  "where": "vault",
+  "file": "experiments/2026-10-23-e2-d4-tradeoffs-fcw-range.md",
+  "key": null,
+  "doc_text": "car recall < 25 px D1 0.90 vs D4.1 0.70",
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "A73 fold B, conf>=0.25; NOT in e2_range/e2_range_recall_v1.json (KITTI/CARLA distance bins only); size bins came from confusion_b*.py and were not saved"
+ },
+ {
+  "id": "e2_car_recall_lt25_d41",
+  "claim": "E2 car recall <25 px D4.1",
+  "value": 0.7,
+  "where": "vault",
+  "file": "experiments/2026-10-23-e2-d4-tradeoffs-fcw-range.md",
+  "key": null,
+  "doc_text": "car recall < 25 px D1 0.90 vs D4.1 0.70",
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "A73 fold B, conf>=0.25; not in e2_range_recall_v1.json (see d1 row)"
+ },
+ {
+  "id": "d1_bdd_map50_10c",
+  "claim": "D1 BDD val mAP50 10 classes 960",
+  "value": 0.5849154459662146,
+  "where": "local_d4",
+  "file": "eval_d4/d1_bdd_val_same_settings.json",
+  "key": [
+   "mAP50"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "same source as docs/key_numbers.json d1_bdd_map50"
+ },
+ {
+  "id": "d1_bdd_map50_7c",
+  "claim": "D1 BDD val mAP50 7 classes 960 rect (E5 sanity)",
+  "value": 0.630294551616488,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/d1_sanity.json",
+  "key": [
+   "mAP50"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d1_bdd_map5095_7c",
+  "claim": "D1 7-class mAP50-95",
+  "value": 0.3797460235686952,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/d1_sanity.json",
+  "key": [
+   "mAP50_95"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_minus_d1_foldA",
+  "claim": "D4 - D1 (D1 seed 17 only) pooled AP, old truth (GT at D4 time), D4 scorer a73-fold-ap-v1, remap on, test fold A",
+  "value": 0.0009479917549698372,
+  "where": "local_d4",
+  "file": "d4_decision_2fold_v1.json",
+  "key": [
+   "decision",
+   "paired_d4_minus_d1remap",
+   "A",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "D4 mask-on minus D1+remap (the decision pair); CI [-0.023, 0.025]"
+ },
+ {
+  "id": "d4_minus_d1_foldB",
+  "claim": "same, test fold B",
+  "value": 0.033944771645531335,
+  "where": "local_d4",
+  "file": "d4_decision_2fold_v1.json",
+  "key": [
+   "decision",
+   "paired_d4_minus_d1remap",
+   "B",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "CI [0.016, 0.052]"
+ },
+ {
+  "id": "d47c_minus_d1_gt4_A",
+  "claim": "D4-7c - D1 AP7 GT4 fold A",
+  "value": 0.04080733383388696,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_7c_minus_D1",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "same as docs/key_numbers.json"
+ },
+ {
+  "id": "d47c_minus_d1_gt4_B",
+  "claim": "same fold B",
+  "value": 0.05295996712517059,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_7c_minus_D1",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "same as docs/key_numbers.json"
+ },
+ {
+  "id": "ap7_d1_gt4_A",
+  "claim": "AP7 D1 GT4 fold A",
+  "value": 0.4489640684898757,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D1",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "mean of D1 seeds 17/29/43"
+ },
+ {
+  "id": "ap7_d47c_gt4_A",
+  "claim": "AP7 D4-7c GT4 fold A",
+  "value": 0.48977140232376265,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_7c",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "same as docs/key_numbers.json"
+ },
+ {
+  "id": "gt4_added_objects",
+  "claim": "GT4 objects added by agent verdicts",
+  "value": 1687,
+  "where": "local_d4",
+  "file": "small_box/gt4_additions_v1.json",
+  "key": [
+   "folds",
+   "*",
+   "added",
+   "objects",
+   "sum"
+  ],
+  "unit": "count",
+  "phase": "review2",
+  "provenance": "fold A 677 + fold B 1010"
+ },
+ {
+  "id": "gt4_added_lowconf",
+  "claim": "of which conf < 0.25",
+  "value": 1378,
+  "where": "local_d4",
+  "file": "small_box/gt4_additions_v1.json",
+  "key": [
+   "folds",
+   "*",
+   "added",
+   "conf<0.25",
+   "sum"
+  ],
+  "unit": "count",
+  "phase": "review2",
+  "provenance": "fold A 577 + fold B 801 (best member conf < 0.25)"
+ },
+ {
+  "id": "w2_ap7_d1_A",
+  "claim": "W2 AP7 D1 fold A GT4w2",
+  "value": 0.4359832261087131,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "A",
+   "D1",
+   "ap7",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "mean of 3 seeds, GT4w2"
+ },
+ {
+  "id": "w2_ap7_r1_A",
+  "claim": "W2 AP7 R1 fold A",
+  "value": 0.49276341243397953,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "A",
+   "R1",
+   "ap7",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "mean of 3 seeds, GT4w2"
+ },
+ {
+  "id": "w2_r1_minus_d1_A",
+  "claim": "R1 - D1 fold A mean",
+  "value": 0.056780186325266435,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "A",
+   "R1_minus_D1",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_minus_d1_A_lo",
+  "claim": "CI low",
+  "value": 0.022747896994531107,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "A",
+   "R1_minus_D1",
+   "ci95",
+   0
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_minus_d1_A_hi",
+  "claim": "CI high",
+  "value": 0.1035675478745745,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "A",
+   "R1_minus_D1",
+   "ci95",
+   1
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_ap7_d1_B",
+  "claim": "AP7 D1 fold B",
+  "value": 0.42134346871441236,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "B",
+   "D1",
+   "ap7",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "mean of 3 seeds, GT4w2"
+ },
+ {
+  "id": "w2_ap7_r1_B",
+  "claim": "AP7 R1 fold B",
+  "value": 0.47991265713364434,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "B",
+   "R1",
+   "ap7",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "mean of 3 seeds, GT4w2"
+ },
+ {
+  "id": "w2_r1_minus_d1_B",
+  "claim": "R1 - D1 fold B mean",
+  "value": 0.05856918841923192,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "B",
+   "R1_minus_D1",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_minus_d1_B_lo",
+  "claim": "CI low",
+  "value": 0.04095921986416918,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "B",
+   "R1_minus_D1",
+   "ci95",
+   0
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_minus_d1_B_hi",
+  "claim": "CI high",
+  "value": 0.09349945533634042,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "B",
+   "R1_minus_D1",
+   "ci95",
+   1
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_bdd7_min",
+  "claim": "min BDD7 mAP50-95 over 6 R1 runs",
+  "value": 0.391715982612907,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "w2",
+   "candidates",
+   "R1",
+   "bdd7",
+   "runs",
+   "min"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "min over 6 runs (folds A/B x seeds 17/29/43)"
+ },
+ {
+  "id": "w2_r1_kitti_ttc_mae_A",
+  "claim": "R1 KITTI TTC MAE diff fold A",
+  "value": -0.09738525581505841,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "w2",
+   "candidates",
+   "R1",
+   "kitti",
+   "folds",
+   "A",
+   "ttc_mae",
+   "mean"
+  ],
+  "unit": "s",
+  "phase": "w2",
+  "provenance": "R1 minus D1 TTC MAE (negative = better)"
+ },
+ {
+  "id": "r5_ap5_diff_A",
+  "claim": "R5 - D4-7c AP5 fold A",
+  "value": 0.005113902416141958,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "r5_verdict",
+   "ap5_diff",
+   "A",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "r5_ap5_diff_B",
+  "claim": "same fold B",
+  "value": -0.004157290117762169,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "r5_verdict",
+   "ap5_diff",
+   "B",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "r5_moto_drop_A",
+  "claim": "R5 motorcycle AP drop fold A",
+  "value": 0.011218230384668793,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "r5_verdict",
+   "class_drops",
+   "A",
+   "motorcycle"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "positive = AP lost"
+ },
+ {
+  "id": "r5_rider_drop_B",
+  "claim": "R5 rider AP drop fold B",
+  "value": 0.018829682898805933,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "r5_verdict",
+   "class_drops",
+   "B",
+   "rider"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "positive = AP lost"
+ },
+ {
+  "id": "w2_r1_minconf015_A",
+  "claim": "R1 gain at min-conf 0.15 fold A",
+  "value": 0.012886494617527333,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "sensitivity",
+   "min_conf_0.15",
+   "A",
+   "R1_minus_D1_ap7",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "CI includes 0"
+ },
+ {
+  "id": "w2_r1_minconf015_B",
+  "claim": "same fold B",
+  "value": 0.015649434222126835,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "sensitivity",
+   "min_conf_0.15",
+   "B",
+   "R1_minus_D1_ap7",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "w2",
+  "provenance": "CI includes 0"
+ },
+ {
+  "id": "gt5_pilot1_recall",
+  "claim": "GT5 agent pilot 1 recall",
+  "value": 0.6122448979591837,
+  "where": "local_d4",
+  "file": "d5/gt5_agent/pilot/pilot_score_v1.json",
+  "key": [
+   "recall"
+  ],
+  "unit": "fraction",
+  "phase": "small_box",
+  "provenance": "gate 0.85 FAIL"
+ },
+ {
+  "id": "gt5_pilot2_recall",
+  "claim": "GT5 pilot 2 recall",
+  "value": 0.6949152542372882,
+  "where": "local_d4",
+  "file": "d5/gt5_agent/pilot2/pilot_score_v1.json",
+  "key": [
+   "recall"
+  ],
+  "unit": "fraction",
+  "phase": "small_box",
+  "provenance": "gate 0.85 FAIL"
+ },
+ {
+  "id": "sb_range_dev_far",
+  "claim": "small-box range gate dev FAR reduction",
+  "value": 0.5510204081632653,
+  "where": "local_d4",
+  "file": "small_box/fcw_gate_dev_v2_range.json",
+  "key": [
+   "a73",
+   "cuts",
+   "34.2",
+   "FAR_reduction"
+  ],
+  "unit": "fraction",
+  "phase": "small_box",
+  "provenance": "34.2 px cut = 56 m for a 1.5 m car at fy 1278"
+ },
+ {
+  "id": "sb_range_test_false_before",
+  "claim": "test false onsets /10 min before",
+  "value": 7.334555759293216,
+  "where": "local_d4",
+  "file": "small_box/fcw_gate_test_v2_range.json",
+  "key": [
+   "a73",
+   "cuts",
+   "34.2",
+   "false_per_10min_before"
+  ],
+  "unit": "count",
+  "phase": "small_box",
+  "provenance": "false FCW onsets per 10 min"
+ },
+ {
+  "id": "sb_range_test_false_after",
+  "claim": "after gate",
+  "value": 4.0006667777963,
+  "where": "local_d4",
+  "file": "small_box/fcw_gate_test_v2_range.json",
+  "key": [
+   "a73",
+   "cuts",
+   "34.2",
+   "false_per_10min_after"
+  ],
+  "unit": "count",
+  "phase": "small_box",
+  "provenance": "false FCW onsets per 10 min"
+ },
+ {
+  "id": "e5_g1",
+  "claim": "E5 gate G1",
+  "value": 0.5673,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/plan_locked.json",
+  "key": [
+   "class_set",
+   "G1_threshold"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_da_tflite",
+  "claim": "D-a TFLite mAP50 7c",
+  "value": 0.5742356479157346,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/D-a/result.json",
+  "key": [
+   "tflite",
+   "D-a_e2e_544x960_float16.tflite",
+   "mAP50"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "e2e export (no-e2e identical)"
+ },
+ {
+  "id": "e5_db_pt",
+  "claim": "D-b .pt mAP50",
+  "value": 0.5800377428433305,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/D-b/result.json",
+  "key": [
+   "pt",
+   "mAP50"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "best.pt @960"
+ },
+ {
+  "id": "e5_db_tflite",
+  "claim": "D-b TFLite",
+  "value": 0.5748087599163968,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/D-b/result.json",
+  "key": [
+   "tflite",
+   "D-b_544x960_float16.tflite",
+   "mAP50"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_dc_tflite",
+  "claim": "D-c TFLite",
+  "value": 0.574526401090751,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/D-c/result.json",
+  "key": [
+   "tflite",
+   "D-c_544x960_float16.tflite",
+   "mAP50"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_dd_tflite",
+  "claim": "D-d TFLite",
+  "value": 0.5788262682666072,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/D-d/result.json",
+  "key": [
+   "tflite",
+   "D-d_544x960_float16.tflite",
+   "mAP50"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_lane_f1",
+  "claim": "L-a CULane VAL F1",
+  "value": 0.794203,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/L-a/val_metrics.json",
+  "key": [
+   "f1"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_dd_foldB_ap7",
+  "claim": "D-d AP7 A73 fold B",
+  "value": 0.4217,
+  "where": "local_d4",
+  "file": "phone_e5/e5dd_foldB_v1.json",
+  "key": [
+   "AP7",
+   "D-d (yolo11n, BDD+A73 fold A)"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_db_foldB_ap7",
+  "claim": "D-b AP7 fold B",
+  "value": 0.3479,
+  "where": "local_d4",
+  "file": "phone_e5/e5dd_foldB_v1.json",
+  "key": [
+   "AP7",
+   "D-b (yolo11n, BDD only)"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_dd_minus_db",
+  "claim": "D-d - D-b mean",
+  "value": 0.0737,
+  "where": "local_d4",
+  "file": "phone_e5/e5dd_foldB_v1.json",
+  "key": [
+   "D-d_minus_D-b",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "paired session bootstrap; CI [0.0586, 0.0995]"
+ },
+ {
+  "id": "nano10_db",
+  "claim": "D-b 10-class mAP50",
+  "value": 0.40602641999033134,
+  "where": "local_d4",
+  "file": "phone_e5/nano10_val.json",
+  "key": [
+   "D-b",
+   "mAP50_10"
+  ],
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_p_parity_gpu_mapdiff",
+  "claim": "part P parity |mAP| GPU",
+  "value": 0.0034221696363312404,
+  "where": "git",
+  "file": "docs/reports/e5/phone_bench_v1.json",
+  "key": [
+   "detector_parity",
+   "bdd_acc_yolo11n_gpu",
+   "gates",
+   "A_map_abs_diff"
+  ],
+  "unit": "fraction",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_p_box_match",
+  "claim": "part P box match",
+  "value": 0.9945275446917183,
+  "where": "git",
+  "file": "docs/reports/e5/phone_bench_v1.json",
+  "key": [
+   "detector_parity",
+   "bdd_acc_yolo11n_gpu",
+   "gates",
+   "D_box_match"
+  ],
+  "unit": "fraction",
+  "phase": "phone",
+  "provenance": "of 2741 PC boxes, IoU>=0.5"
+ },
+ {
+  "id": "ph_p_lane_match",
+  "claim": "part P lane match rate",
+  "value": 0.9966666666666667,
+  "where": "git",
+  "file": "docs/reports/e5/phone_bench_v1.json",
+  "key": [
+   "lane_parity",
+   "culane_acc_clrnet640",
+   "all_lanes_match_rate"
+  ],
+  "unit": "fraction",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_lat_y11n_gpu",
+  "claim": "A73 yolo11n 544 GPU total p50 (round 1)",
+  "value": 88.7398965,
+  "where": "git",
+  "file": "docs/reports/e5/phone_bench_v1.json",
+  "key": [
+   "latency",
+   "bdd_lat_r1_yolo11n_gpu",
+   "total_ms",
+   "p50"
+  ],
+  "unit": "ms",
+  "phase": "phone",
+  "provenance": "round 1"
+ },
+ {
+  "id": "ph_lat_v8s_int8",
+  "claim": "A73 deployed yolov8s int8 320 total p50",
+  "value": 71.2662755,
+  "where": "git",
+  "file": "docs/reports/e5/phone_bench_v1.json",
+  "key": [
+   "latency",
+   "bdd_lat_r1_yolov8s_int8_320",
+   "total_ms",
+   "p50"
+  ],
+  "unit": "ms",
+  "phase": "phone",
+  "provenance": "round 1"
+ },
+ {
+  "id": "ph_lat_clr640",
+  "claim": "A73 CLRNet 640 total p50",
+  "value": 351.438854,
+  "where": "git",
+  "file": "docs/reports/e5/phone_bench_v1.json",
+  "key": [
+   "latency",
+   "culane_lat_r1_clrnet640",
+   "total_ms",
+   "p50"
+  ],
+  "unit": "ms",
+  "phase": "phone",
+  "provenance": "round 1"
+ },
+ {
+  "id": "ph_q_cand_ms",
+  "claim": "part Q candidate total ms p50",
+  "value": 74.6,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": [
+   "phone_candidate",
+   "bench_total_ms_p50"
+  ],
+  "unit": "ms",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_q_cand_stream_fps",
+  "claim": "candidate object-only stream fps",
+  "value": 9.6,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": [
+   "phone_candidate",
+   "object_only_stream_fps"
+  ],
+  "unit": "fps",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_q_int8gpu_phone_map",
+  "claim": "int8 GPU phone mAP50 (fails parity)",
+  "value": 0.523,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": null,
+  "doc_text": "phone mAP50 0.523 vs PC 0.580",
+  "unit": "fraction",
+  "phase": "phone",
+  "provenance": "only stored as text in phone_fps_v1.json phone_candidate.excluded (parity A_map_abs_diff 0.0574)"
+ },
+ {
+  "id": "ph_q_res_320_map",
+  "claim": "320x576 mAP50",
+  "value": 0.45429748882654863,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": [
+   "accuracy",
+   "pt_320x576_10000",
+   "mAP50"
+  ],
+  "unit": "fraction",
+  "phase": "phone",
+  "provenance": "7 classes, 10k val"
+ },
+ {
+  "id": "ph_q_res_448_map",
+  "claim": "448x800 mAP50",
+  "value": 0.5440922097266655,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": [
+   "accuracy",
+   "pt_448x800_10000",
+   "mAP50"
+  ],
+  "unit": "fraction",
+  "phase": "phone",
+  "provenance": "7 classes, 10k val"
+ },
+ {
+  "id": "v1_phone_int8_map50",
+  "claim": "validation v1 phone YOLO int8 320 mAP50",
+  "value": 0.28549054813169933,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/validation_summary.json",
+  "key": [
+   "gates",
+   "object_int8_vs_fp32_mAP50",
+   "int8"
+  ],
+  "unit": "fraction",
+  "phase": "phone",
+  "provenance": "hint 0.2855 OK"
+ },
+ {
+  "id": "v1_phone_int8_parity",
+  "claim": "validation v1 on-device int8 parity IoU>=0.9",
+  "value": 0.6476462196861626,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/validation_v1/validation_summary.json",
+  "key": [
+   "gates",
+   "parity_object_int8",
+   "rate"
+  ],
+  "unit": "fraction",
+  "phase": "phone",
+  "provenance": "hint 0.648 OK"
+ },
+ {
+  "id": "fcw_a73_pkg10_per10",
+  "claim": "A73 onsets per 10 min pkg10",
+  "value": 22.060680906003533,
+  "where": "local_d4",
+  "file": "w4/fcw_r1_gate_v1.json",
+  "key": [
+   "fcwr1base",
+   "per_10min"
+  ],
+  "unit": "count",
+  "phase": "fcw",
+  "provenance": "FCW onsets per 10 min"
+ },
+ {
+  "id": "fcw_a73_r1_per10",
+  "claim": "same R1",
+  "value": 19.33693915870302,
+  "where": "local_d4",
+  "file": "w4/fcw_r1_gate_v1.json",
+  "key": [
+   "fcwr1r1",
+   "per_10min"
+  ],
+  "unit": "count",
+  "phase": "fcw",
+  "provenance": "FCW onsets per 10 min"
+ },
+ {
+  "id": "fcw_a73_pkg10_gated",
+  "claim": "pkg10 after 34.2 px gate",
+  "value": 14.314182267254202,
+  "where": "local_d4",
+  "file": "w4/fcw_r1_gate_v1.json",
+  "key": [
+   "fcwr1base",
+   "per_10min_after_gate"
+  ],
+  "unit": "count",
+  "phase": "fcw",
+  "provenance": "after 34.2 px gate"
+ },
+ {
+  "id": "fcw_a73_r1_gated",
+  "claim": "R1 after gate",
+  "value": 13.788078356640415,
+  "where": "local_d4",
+  "file": "w4/fcw_r1_gate_v1.json",
+  "key": [
+   "fcwr1r1",
+   "per_10min_after_gate"
+  ],
+  "unit": "count",
+  "phase": "fcw",
+  "provenance": "after 34.2 px gate"
+ },
+ {
+  "id": "carla_fcw2_recall_base",
+  "claim": "CARLA fcw2 event recall pkg10",
+  "value": 0.8181818181818182,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_fcw2_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "event_recall"
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_fcw2_recall_r1",
+  "claim": "same R1",
+  "value": 0.9090909090909091,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_fcw2_r1.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "event_recall"
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_fa_base",
+  "claim": "CARLA v6 false alarm frames/min pkg10",
+  "value": 1.263157894736842,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_base.json",
+  "key": [
+   "results",
+   "false_alarm_frames_per_min"
+  ],
+  "unit": "count",
+  "phase": "fcw",
+  "provenance": "false-alarm frames per minute"
+ },
+ {
+  "id": "carla_v6_fa_r1",
+  "claim": "same R1",
+  "value": 0.631578947368421,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_r1.json",
+  "key": [
+   "results",
+   "false_alarm_frames_per_min"
+  ],
+  "unit": "count",
+  "phase": "fcw",
+  "provenance": "false-alarm frames per minute"
+ },
+ {
+  "id": "fcw_closed_loop_avoided",
+  "claim": "closed-loop rear-end avoided (<=50 km/h)",
+  "value": 18,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json",
+  "key": [
+   "test_highway_b1.0",
+   "summary",
+   "REAR_le50",
+   "avoided"
+  ],
+  "unit": "count",
+  "phase": "fcw",
+  "provenance": "of n=22 (CI 0.61-0.93), brake level 1.0; hint 18/22 OK"
+ },
+ {
+  "id": "fcw_rule_warns",
+  "claim": "FCW rule warns on 51/51 collision episodes",
+  "value": 51,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_ttc/warn_rule_test_result_v1.json",
+  "key": [
+   "pre_registered_rule",
+   "warned"
+  ],
+  "unit": "count",
+  "phase": "fcw",
+  "provenance": "of 51 events, capture_fcw_v2 held-out"
+ },
+ {
+  "id": "d42_minus_d12_foldA",
+  "claim": "D4.2 minus D1.2 (both car conf >= 0.15, others 0.25) AP fold A, old truth + 299 reviewed low-conf boxes",
+  "value": -0.06571418577834479,
+  "where": "git",
+  "file": "docs/reports/review2/charts/d42_compare_A.json",
+  "key": [
+   "overall",
+   "D1.2",
+   "left_minus_right",
+   "mean"
+  ],
+  "unit": "fraction",
+  "phase": "review2",
+  "provenance": "LEFT (D4.2, car conf 0.15) minus D1.2; CI [-0.092, -0.039]"
+ },
+ {
+  "id": "lat_d41_trt_p95",
+  "claim": "D4.1 TRT FP16 960 p95 ms (GPU not recorded in trt_report.json; vault note 2026-10-23 says RTX 5060 Ti)",
+  "value": 5.809539456095081,
+  "where": "local_d4",
+  "file": "latency_d41/trt_report.json",
+  "key": [
+   "engine",
+   "latency_p95_ms"
+  ],
+  "unit": "ms",
+  "phase": "latency",
+  "provenance": "file has no GPU field; RTX 5060 Ti is from the spec hint"
+ },
+ {
+  "id": "a73_eval_a73_frames",
+  "claim": "A73 phone frames in the 597-frame eval pack",
+  "value": 400,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "15 session; eval 400",
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_eval_dash_frames",
+  "claim": "second VN dashcam frames in the eval pack",
+  "value": 197,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "eval 197 · pool 335 · embargo 101 frame",
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_foldA_a73",
+  "claim": "fold A A73 frames",
+  "value": 191,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "| Fold A (eval) | 298 | 191 / 107 |",
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_foldA_dash",
+  "claim": "fold A dashcam frames",
+  "value": 107,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "| Fold A (eval) | 298 | 191 / 107 |",
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_foldB_a73",
+  "claim": "fold B A73 frames",
+  "value": 209,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "| Fold B (eval) | 299 | 209 / 90 |",
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_foldB_dash",
+  "claim": "fold B dashcam frames",
+  "value": 90,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "| Fold B (eval) | 299 | 209 / 90 |",
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_embargo_frames",
+  "claim": "embargo frames (A73 749 + dashcam 101)",
+  "value": 850,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "| Embargo (niêm phong) | 850 | 749 / 101 |",
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_eval_night_frames",
+  "claim": "dark dashcam frames among the 597 eval frames",
+  "value": 129,
+  "where": "vault",
+  "file": "experiments/2026-11-01-small-box-range-gate-gt5-pilot.md",
+  "key": null,
+  "doc_text": "129/597 eval frames are dark dashcam frames",
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_session_groups",
+  "claim": "fold split by session groups",
+  "value": 33,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "fold chia theo **33 nhóm session**",
+  "unit": "groups",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_silver_guard_s",
+  "claim": "silver frames dropped within N s of an eval/embargo frame",
+  "value": 60,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "silver loại frame trong 60 s quanh frame eval/embargo (626 frame)",
+  "unit": "s",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "a73_dhash_le4",
+  "claim": "A73 eval frames with a silver near-duplicate (dHash <= 4 bit)",
+  "value": 44,
+  "where": "git",
+  "file": "docs/reports/review2/charts/near_duplicates.json",
+  "key": [
+   "a73_eval_vs_silver",
+   "le4"
+  ],
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "a73_dhash_inspected",
+  "claim": "near-duplicate pairs inspected by eye (0 real duplicates)",
+  "value": 8,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "xem tận mắt 8 cặp: 0 cặp trùng thật",
+  "unit": "pairs",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "anon_faces",
+  "claim": "faces blurred (EgoBlur) in 597 + 6064 frames",
+  "value": 4301,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "597 + 6 064 frame, 4 301 mặt, 13 110 biển số",
+  "unit": "faces",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "anon_plates",
+  "claim": "licence plates blurred",
+  "value": 13110,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "597 + 6 064 frame, 4 301 mặt, 13 110 biển số",
+  "unit": "plates",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "anon_audit_frames",
+  "claim": "anonymisation audit frames",
+  "value": 50,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "audit 50 frame + 24 crop lớn nhất: PASS",
+  "unit": "frames",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "gt4_agent_clusters",
+  "claim": "GT4: agent (Claude) verdicts on never-reviewed candidate clusters",
+  "value": 2619,
+  "where": "git",
+  "file": "docs/reports/review2/w2_w3_preregistration.md",
+  "key": null,
+  "doc_text": "agent (Claude) verdicts on 2619 never-reviewed candidate clusters",
+  "unit": "clusters",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "gt4_unreachable",
+  "claim": "GT4 added objects with no same-label member at conf >= 0.25 (unreachable by the scorer)",
+  "value": 1445,
+  "where": "local_d4",
+  "file": "small_box/gt4_additions_v1.json",
+  "key": [
+   "folds",
+   "*",
+   "added",
+   "unreachable",
+   "sum"
+  ],
+  "unit": "objects",
+  "phase": "small_box",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_ttc_mae_base",
+  "claim": "CARLA v6 TTC MAE s (base)",
+  "value": 8.13618971308706,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_base.json",
+  "key": [
+   "results",
+   "ttc",
+   "mae_s"
+  ],
+  "unit": "s",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_cov_base",
+  "claim": "CARLA v6 TTC coverage (base)",
+  "value": 0.45169886742171883,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_base.json",
+  "key": [
+   "results",
+   "ttc",
+   "coverage"
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_events_det_base",
+  "claim": "CARLA v6 TTC<3 s events detected (base)",
+  "value": 0,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "events_detected"
+  ],
+  "unit": "events",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_episodes_base",
+  "claim": "CARLA v6 episodes (base)",
+  "value": 30,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_base.json",
+  "key": [
+   "episodes"
+  ],
+  "unit": "episodes",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_ttc_mae_r1",
+  "claim": "CARLA v6 TTC MAE s (r1)",
+  "value": 8.471881694193915,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_r1.json",
+  "key": [
+   "results",
+   "ttc",
+   "mae_s"
+  ],
+  "unit": "s",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_cov_r1",
+  "claim": "CARLA v6 TTC coverage (r1)",
+  "value": 0.44437041972018654,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_r1.json",
+  "key": [
+   "results",
+   "ttc",
+   "coverage"
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_events_det_r1",
+  "claim": "CARLA v6 TTC<3 s events detected (r1)",
+  "value": 0,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_r1.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "events_detected"
+  ],
+  "unit": "events",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_episodes_r1",
+  "claim": "CARLA v6 episodes (r1)",
+  "value": 30,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_r1.json",
+  "key": [
+   "episodes"
+  ],
+  "unit": "episodes",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_fa_frames_base",
+  "claim": "CARLA v6 false-alarm frames (base)",
+  "value": 24,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "fp"
+  ],
+  "unit": "frames",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_fa_frames_r1",
+  "claim": "CARLA v6 false-alarm frames (R1)",
+  "value": 12,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_r1.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "fp"
+  ],
+  "unit": "frames",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_v6_events",
+  "claim": "CARLA v6 GT TTC<3 s events",
+  "value": 10,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_v6_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "events"
+  ],
+  "unit": "events",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_fcw2_events_det_base",
+  "claim": "CARLA fcw2 TTC<3 s events detected (base)",
+  "value": 45,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_fcw2_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "events_detected"
+  ],
+  "unit": "events",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_fcw2_frame_recall_base",
+  "claim": "CARLA fcw2 frame recall TTC<3 s (base)",
+  "value": 0.2089442815249267,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_fcw2_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "recall"
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_fcw2_lead_base",
+  "claim": "CARLA fcw2 median warning lead time s, negative = after GT TTC<3 s (base)",
+  "value": -1.8999999999999995,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_fcw2_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "lead_time_s_median"
+  ],
+  "unit": "s",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_fcw2_events_det_r1",
+  "claim": "CARLA fcw2 TTC<3 s events detected (r1)",
+  "value": 50,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_fcw2_r1.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "events_detected"
+  ],
+  "unit": "events",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_fcw2_frame_recall_r1",
+  "claim": "CARLA fcw2 frame recall TTC<3 s (r1)",
+  "value": 0.23460410557184752,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_fcw2_r1.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "recall"
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_fcw2_lead_r1",
+  "claim": "CARLA fcw2 median warning lead time s, negative = after GT TTC<3 s (r1)",
+  "value": -1.8999999999999995,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_fcw2_r1.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "lead_time_s_median"
+  ],
+  "unit": "s",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_fcw2_events",
+  "claim": "CARLA fcw2 GT TTC<3 s events",
+  "value": 55,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_fcw2_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "events"
+  ],
+  "unit": "events",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_safegap_ttc_mae_base",
+  "claim": "CARLA safegap TTC MAE s (base)",
+  "value": 9.397479917013774,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_safegap_base.json",
+  "key": [
+   "results",
+   "ttc",
+   "mae_s"
+  ],
+  "unit": "s",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_safegap_cov_base",
+  "claim": "CARLA safegap TTC coverage (base)",
+  "value": 0.43601895734597157,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_safegap_base.json",
+  "key": [
+   "results",
+   "ttc",
+   "coverage"
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_safegap_events_det_base",
+  "claim": "CARLA safegap TTC<3 s events detected (base)",
+  "value": 0,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_safegap_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "events_detected"
+  ],
+  "unit": "events",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_safegap_episodes_base",
+  "claim": "CARLA safegap episodes (base)",
+  "value": 32,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_safegap_base.json",
+  "key": [
+   "episodes"
+  ],
+  "unit": "episodes",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_safegap_ttc_mae_r1",
+  "claim": "CARLA safegap TTC MAE s (r1)",
+  "value": 7.129296786791678,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_safegap_r1.json",
+  "key": [
+   "results",
+   "ttc",
+   "mae_s"
+  ],
+  "unit": "s",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_safegap_cov_r1",
+  "claim": "CARLA safegap TTC coverage (r1)",
+  "value": 0.4324644549763033,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_safegap_r1.json",
+  "key": [
+   "results",
+   "ttc",
+   "coverage"
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_safegap_events_det_r1",
+  "claim": "CARLA safegap TTC<3 s events detected (r1)",
+  "value": 0,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_safegap_r1.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "events_detected"
+  ],
+  "unit": "events",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_safegap_episodes_r1",
+  "claim": "CARLA safegap episodes (r1)",
+  "value": 31,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_safegap_r1.json",
+  "key": [
+   "episodes"
+  ],
+  "unit": "episodes",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "carla_safegap_events",
+  "claim": "CARLA safegap GT TTC<3 s events",
+  "value": 24,
+  "where": "local_d4",
+  "file": "carla_r1/ttc_fcw_safegap_base.json",
+  "key": [
+   "results",
+   "warn_ttc_lt_3.0s",
+   "events"
+  ],
+  "unit": "events",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "fcw_clips_pool",
+  "claim": "frames of the 6 A73 FCW sessions in split pool (object_frames.jsonl)",
+  "value": 2860,
+  "where": "local_d4",
+  "file": "w4/fcw_clip_overlap_v1.json",
+  "key": [
+   "total",
+   "pool"
+  ],
+  "unit": "frames",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "fcw_clips_eval_foldA",
+  "claim": "frames of the 6 A73 FCW sessions in split eval_foldA (object_frames.jsonl)",
+  "value": 54,
+  "where": "local_d4",
+  "file": "w4/fcw_clip_overlap_v1.json",
+  "key": [
+   "total",
+   "eval_foldA"
+  ],
+  "unit": "frames",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "fcw_clips_eval_foldB",
+  "claim": "frames of the 6 A73 FCW sessions in split eval_foldB (object_frames.jsonl)",
+  "value": 186,
+  "where": "local_d4",
+  "file": "w4/fcw_clip_overlap_v1.json",
+  "key": [
+   "total",
+   "eval_foldB"
+  ],
+  "unit": "frames",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "fcw_clips_embargo",
+  "claim": "frames of the 6 A73 FCW sessions in split embargo (object_frames.jsonl)",
+  "value": 465,
+  "where": "local_d4",
+  "file": "w4/fcw_clip_overlap_v1.json",
+  "key": [
+   "total",
+   "embargo"
+  ],
+  "unit": "frames",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "fcw_clip_130656_foldA",
+  "claim": "fold-A eval frames (R1 training labels) in session 20261004_130656",
+  "value": 54,
+  "where": "local_d4",
+  "file": "w4/fcw_clip_overlap_v1.json",
+  "key": [
+   "clips",
+   "20261004_130656",
+   "eval_foldA"
+  ],
+  "unit": "frames",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_inf_p95",
+  "claim": "R1 @1280 inference-only p95 ms (RTX 5060 Ti)",
+  "value": 3.23,
+  "where": "git",
+  "file": "docs/reports/review2/w2_w3_preregistration.md",
+  "key": null,
+  "doc_text": "R1 architecture @1280 FP16: inference p95 3.23 ms (> 1.5 × 1.79 = 2.69, would fail)",
+  "unit": "ms",
+  "phase": "w2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "w2_inf_limit",
+  "claim": "latency guard on the inference-only reading (1.5 x D1 1.79 ms)",
+  "value": 2.69,
+  "where": "git",
+  "file": "docs/reports/review2/w2_w3_preregistration.md",
+  "key": null,
+  "doc_text": "R1 architecture @1280 FP16: inference p95 3.23 ms (> 1.5 × 1.79 = 2.69, would fail)",
+  "unit": "ms",
+  "phase": "w2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "w2_total_limit",
+  "claim": "latency guard on the total reading (1.5 x D1 5.65 ms)",
+  "value": 8.48,
+  "where": "git",
+  "file": "docs/reports/review2/w2_w3_preregistration.md",
+  "key": null,
+  "doc_text": "(≤ 1.5 × 5.65 = 8.48, passes)",
+  "unit": "ms",
+  "phase": "w2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "w2_r1_minus_d47c_A",
+  "claim": "R1 - D4-7c AP7 GT4w2 test fold A",
+  "value": 0.016738375797837213,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "A",
+   "R1_minus_D4_7c",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_minus_d47c_A_lo",
+  "claim": "CI low",
+  "value": 0.007477963975245509,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "A",
+   "R1_minus_D4_7c",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_minus_d47c_A_hi",
+  "claim": "CI high",
+  "value": 0.0374653602313246,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "A",
+   "R1_minus_D4_7c",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_minus_d47c_B",
+  "claim": "R1 - D4-7c AP7 GT4w2 test fold B",
+  "value": 0.006627588916669036,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "B",
+   "R1_minus_D4_7c",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_minus_d47c_B_lo",
+  "claim": "CI low",
+  "value": -0.003181149330616534,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "B",
+   "R1_minus_D4_7c",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "w2_r1_minus_d47c_B_hi",
+  "claim": "CI high",
+  "value": 0.030076551207646834,
+  "where": "local_d4",
+  "file": "w2_decision.json",
+  "key": [
+   "folds",
+   "B",
+   "R1_minus_D4_7c",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "w2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_10c_minus_d1_gt4_A",
+  "claim": "D4_10c_minus_D1 AP7 on GT4, test fold A (3 seeds each)",
+  "value": 0.045748635780882785,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_10c_minus_D1",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_10c_minus_d1_gt4_A_lo",
+  "claim": "CI low",
+  "value": 0.002093660624177856,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_10c_minus_D1",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_10c_minus_d1_gt4_A_hi",
+  "claim": "CI high",
+  "value": 0.09579247699084081,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_10c_minus_D1",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_d1_gt4_A_lo",
+  "claim": "CI low",
+  "value": -0.0022815506448806574,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_7c_minus_D1",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_d1_gt4_A_hi",
+  "claim": "CI high",
+  "value": 0.09001257740287218,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_7c_minus_D1",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d1_minus_ctl_gt4_A",
+  "claim": "D1_minus_Control AP7 on GT4, test fold A (3 seeds each)",
+  "value": -0.009032709875280098,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D1_minus_Control",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d1_minus_ctl_gt4_A_lo",
+  "claim": "CI low",
+  "value": -0.02051508560590976,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D1_minus_Control",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d1_minus_ctl_gt4_A_hi",
+  "claim": "CI high",
+  "value": 0.003913756702101196,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D1_minus_Control",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_ctl_gt4_A",
+  "claim": "D4_7c_minus_Control AP7 on GT4, test fold A (3 seeds each)",
+  "value": 0.03177462395860686,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_7c_minus_Control",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_ctl_gt4_A_lo",
+  "claim": "CI low",
+  "value": -0.005838848281909113,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_7c_minus_Control",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_ctl_gt4_A_hi",
+  "claim": "CI high",
+  "value": 0.08085886944008612,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "A",
+   "D4_7c_minus_Control",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_minus_d1_foldA_lo",
+  "claim": "CI low",
+  "value": -0.0229397883460871,
+  "where": "local_d4",
+  "file": "d4_decision_2fold_v1.json",
+  "key": [
+   "decision",
+   "paired_d4_minus_d1remap",
+   "A",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_minus_d1_foldA_hi",
+  "claim": "CI high",
+  "value": 0.024997951206708575,
+  "where": "local_d4",
+  "file": "d4_decision_2fold_v1.json",
+  "key": [
+   "decision",
+   "paired_d4_minus_d1remap",
+   "A",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_mask_on_minus_off_A",
+  "claim": "ignore-mask ablation: D4 mask-on - mask-off AP, test fold A",
+  "value": 0.06071319958159756,
+  "where": "local_d4",
+  "file": "d4_decision_2fold_v1.json",
+  "key": [
+   "decision",
+   "paired_mask_on_minus_mask_off",
+   "A",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_10c_minus_d1_gt4_B",
+  "claim": "D4_10c_minus_D1 AP7 on GT4, test fold B (3 seeds each)",
+  "value": 0.04929961022277113,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_10c_minus_D1",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_10c_minus_d1_gt4_B_lo",
+  "claim": "CI low",
+  "value": 0.03030759951355694,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_10c_minus_D1",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_10c_minus_d1_gt4_B_hi",
+  "claim": "CI high",
+  "value": 0.06609177352017231,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_10c_minus_D1",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_d1_gt4_B_lo",
+  "claim": "CI low",
+  "value": 0.028464017785216667,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_7c_minus_D1",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_d1_gt4_B_hi",
+  "claim": "CI high",
+  "value": 0.07369612733941311,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_7c_minus_D1",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d1_minus_ctl_gt4_B",
+  "claim": "D1_minus_Control AP7 on GT4, test fold B (3 seeds each)",
+  "value": -0.007666185753651078,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D1_minus_Control",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d1_minus_ctl_gt4_B_lo",
+  "claim": "CI low",
+  "value": -0.01778864117556545,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D1_minus_Control",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d1_minus_ctl_gt4_B_hi",
+  "claim": "CI high",
+  "value": -0.0007499256993499043,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D1_minus_Control",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_ctl_gt4_B",
+  "claim": "D4_7c_minus_Control AP7 on GT4, test fold B (3 seeds each)",
+  "value": 0.045293781371519515,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_7c_minus_Control",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_ctl_gt4_B_lo",
+  "claim": "CI low",
+  "value": 0.022132836123749843,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_7c_minus_Control",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d47c_minus_ctl_gt4_B_hi",
+  "claim": "CI high",
+  "value": 0.06235819111194307,
+  "where": "local_d4",
+  "file": "d5/gt4_table_v1.json",
+  "key": [
+   "gt",
+   "gt4",
+   "B",
+   "D4_7c_minus_Control",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_minus_d1_foldB_lo",
+  "claim": "CI low",
+  "value": 0.01564505751451413,
+  "where": "local_d4",
+  "file": "d4_decision_2fold_v1.json",
+  "key": [
+   "decision",
+   "paired_d4_minus_d1remap",
+   "B",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_minus_d1_foldB_hi",
+  "claim": "CI high",
+  "value": 0.05234591623357896,
+  "where": "local_d4",
+  "file": "d4_decision_2fold_v1.json",
+  "key": [
+   "decision",
+   "paired_d4_minus_d1remap",
+   "B",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d4_mask_on_minus_off_B",
+  "claim": "ignore-mask ablation: D4 mask-on - mask-off AP, test fold B",
+  "value": 0.07196410626418157,
+  "where": "local_d4",
+  "file": "d4_decision_2fold_v1.json",
+  "key": [
+   "decision",
+   "paired_mask_on_minus_mask_off",
+   "B",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d42_minus_d12_foldA_lo",
+  "claim": "CI low",
+  "value": -0.09248244288963049,
+  "where": "git",
+  "file": "docs/reports/review2/charts/d42_compare_A.json",
+  "key": [
+   "overall",
+   "D1.2",
+   "left_minus_right",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d42_minus_d12_foldA_hi",
+  "claim": "CI high",
+  "value": -0.03924231642898021,
+  "where": "git",
+  "file": "docs/reports/review2/charts/d42_compare_A.json",
+  "key": [
+   "overall",
+   "D1.2",
+   "left_minus_right",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "rng_kitti_size_p50",
+  "claim": "KITTI Tracking clean test 0000-0012: size cue alone AbsRel p50",
+  "value": 0.065,
+  "where": "local_quan",
+  "file": "risk/kitti_full_v1/decision_kitti_full_v1.json",
+  "key": [
+   "per_cue_clean_absrel_p50",
+   "size"
+  ],
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "read from source"
+ },
+ {
+  "id": "rng_runtime_fused_absrel",
+  "claim": "range fusion ablation, KITTI Tracking report split: runtime fused (size + ground) mean AbsRel",
+  "value": 0.14019905397213017,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_fusion/fusion_ablation_v1.json",
+  "key": [
+   "splits",
+   "report",
+   "runtime",
+   "abs_rel"
+  ],
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e2_d41_recall_conf010",
+  "claim": "E2 D4.1 car recall <25 px at conf 0.10",
+  "value": 0.91,
+  "where": "vault",
+  "file": "experiments/2026-10-23-e2-d4-tradeoffs-fcw-range.md",
+  "key": null,
+  "doc_text": "D4.1 recall < 25 px 0.70 → 0.91 at conf 0.10",
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "doc line"
+ },
+ {
+  "id": "e2_fy_px",
+  "claim": "A73 focal length fy px used in E2",
+  "value": 1278,
+  "where": "vault",
+  "file": "experiments/2026-10-23-e2-d4-tradeoffs-fcw-range.md",
+  "key": null,
+  "doc_text": "On A73 (fy 1278 px, 1920×1080)",
+  "unit": "px",
+  "phase": "range",
+  "provenance": "doc line"
+ },
+ {
+  "id": "e2_dist_25px_m",
+  "claim": "distance of a 1.5 m car at 25 px on the A73",
+  "value": 77,
+  "where": "vault",
+  "file": "experiments/2026-10-23-e2-d4-tradeoffs-fcw-range.md",
+  "key": null,
+  "doc_text": "< 25 px ⇔ > 77 m",
+  "unit": "m",
+  "phase": "range",
+  "provenance": "doc line"
+ },
+ {
+  "id": "e2_stop_80_m",
+  "claim": "required detection distance at 80 km/h (stationary lead, 0.5+1.5 s, 6 m/s2)",
+  "value": 86,
+  "where": "vault",
+  "file": "experiments/2026-10-23-e2-d4-tradeoffs-fcw-range.md",
+  "key": null,
+  "doc_text": "80 → ~86 m",
+  "unit": "m",
+  "phase": "range",
+  "provenance": "doc line"
+ },
+ {
+  "id": "ph_stream_deployed_lane_fps",
+  "claim": "A73 10-min stream fps_out_mean, uncapped thermal policy: stream_deployed_uncapped",
+  "value": 3.1929655437201117,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": [
+   "stream",
+   "stream_deployed_uncapped",
+   "fps_out_mean"
+  ],
+  "unit": "fps",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_stream_544_lane_fps",
+  "claim": "A73 10-min stream fps_out_mean, uncapped thermal policy: stream_544x960_fp16_gpu_uncapped",
+  "value": 3.644715453879346,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": [
+   "stream",
+   "stream_544x960_fp16_gpu_uncapped",
+   "fps_out_mean"
+  ],
+  "unit": "fps",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_stream_320_lane_fps",
+  "claim": "A73 10-min stream fps_out_mean, uncapped thermal policy: stream_320x576_fp16_gpu_uncapped",
+  "value": 4.836800832649841,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": [
+   "stream",
+   "stream_320x576_fp16_gpu_uncapped",
+   "fps_out_mean"
+  ],
+  "unit": "fps",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_stream_deployed_obj_fps",
+  "claim": "A73 10-min stream fps_out_mean, uncapped thermal policy: stream_deployed_uncapped_laneoff",
+  "value": 5.062985704370719,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": [
+   "stream",
+   "stream_deployed_uncapped_laneoff",
+   "fps_out_mean"
+  ],
+  "unit": "fps",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_stream_544_obj_fps",
+  "claim": "A73 10-min stream fps_out_mean, uncapped thermal policy: stream_544x960_fp16_gpu_uncapped_laneoff",
+  "value": 9.576778258255638,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_v1.json",
+  "key": [
+   "stream",
+   "stream_544x960_fp16_gpu_uncapped_laneoff",
+   "fps_out_mean"
+  ],
+  "unit": "fps",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_app_cap_fps",
+  "claim": "app ThermalPolicy output cap when cool",
+  "value": 8,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_deviations.json",
+  "key": null,
+  "doc_text": "it caps output at 8 fps when cool, 3 fps at MODERATE",
+  "unit": "fps",
+  "phase": "phone",
+  "provenance": "doc line"
+ },
+ {
+  "id": "ph_app_cap_moderate_fps",
+  "claim": "app ThermalPolicy cap at MODERATE",
+  "value": 3,
+  "where": "git",
+  "file": "docs/reports/e5/phone_fps_deviations.json",
+  "key": null,
+  "doc_text": "it caps output at 8 fps when cool, 3 fps at MODERATE",
+  "unit": "fps",
+  "phase": "phone",
+  "provenance": "doc line"
+ },
+ {
+  "id": "ph_lane_ms_stream_p50",
+  "claim": "CLRNet ms per lane frame in the app stream (median of 6 uncapped lane-on runs' p50)",
+  "value": 484.91830649999997,
+  "where": "local_d4",
+  "file": "phone_e5/stream_summary_v1.json",
+  "key": [
+   "lane_ms_p50_median_over_runs"
+  ],
+  "unit": "ms",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_lane_ms_stream_min",
+  "claim": "lowest per-run p50",
+  "value": 478.835338,
+  "where": "local_d4",
+  "file": "phone_e5/stream_summary_v1.json",
+  "key": [
+   "lane_ms_p50_min"
+  ],
+  "unit": "ms",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_lane_ms_stream_max",
+  "claim": "highest per-run p50",
+  "value": 488.1255725,
+  "where": "local_d4",
+  "file": "phone_e5/stream_summary_v1.json",
+  "key": [
+   "lane_ms_p50_max"
+  ],
+  "unit": "ms",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "ph_lat_clr800_fp32",
+  "claim": "A73 bench CLRNet 800 fp32 total p50 ms",
+  "value": 430.6892705,
+  "where": "git",
+  "file": "docs/reports/e5/phone_bench_v1.json",
+  "key": [
+   "latency",
+   "culane_lat_r1_clrnet800_fp32",
+   "total_ms",
+   "p50"
+  ],
+  "unit": "ms",
+  "phase": "phone",
+  "provenance": "read from source"
+ },
+ {
+  "id": "vt_v2_truck_silver_unmerged",
+  "claim": "v2 truck head silver accuracy without heavy_truck merge",
+  "value": 0.484,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md",
+  "key": null,
+  "doc_text": "0.366 → 0.484; gộp box truck",
+  "unit": "fraction",
+  "phase": "vehicle_type",
+  "provenance": "doc line"
+ },
+ {
+  "id": "vt_truck_silver_n",
+  "claim": "truck silver set size (merge + thresholds chosen on it)",
+  "value": 93,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md",
+  "key": null,
+  "doc_text": "(đặc biệt xe tải, n = 93)",
+  "unit": "crops",
+  "phase": "vehicle_type",
+  "provenance": "doc line"
+ },
+ {
+  "id": "vt_truck_val_pickup_n",
+  "claim": "truck head val crops of class pickup",
+  "value": 4289,
+  "where": "wsl_obj",
+  "file": "results_machine_1_light/result_yolo11s-cls-truck_seed17.json",
+  "key": [
+   "metrics_val",
+   "per_class_n",
+   "pickup"
+  ],
+  "unit": "crops",
+  "phase": "vehicle_type",
+  "provenance": "read from source"
+ },
+ {
+  "id": "vt_truck_val_n",
+  "claim": "truck head val crops",
+  "value": 6649,
+  "where": "wsl_obj",
+  "file": "results_machine_1_light/result_yolo11s-cls-truck_seed17.json",
+  "key": [
+   "metrics_val",
+   "n_val"
+  ],
+  "unit": "crops",
+  "phase": "vehicle_type",
+  "provenance": "read from source"
+ },
+ {
+  "id": "vt_truck_mean_class_acc",
+  "claim": "truck head mean class accuracy (val)",
+  "value": 0.8974712409022165,
+  "where": "wsl_obj",
+  "file": "results_machine_1_light/result_yolo11s-cls-truck_seed17.json",
+  "key": [
+   "metrics_val",
+   "mean_class_accuracy"
+  ],
+  "unit": "fraction",
+  "phase": "vehicle_type",
+  "provenance": "read from source"
+ },
+ {
+  "id": "vt_car_top1_doc",
+  "claim": "car head top-1 as written in VEHICLE_TYPE.md (superseded)",
+  "value": 0.907,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md",
+  "key": null,
+  "doc_text": "top-1 **0.907**",
+  "unit": "fraction",
+  "phase": "vehicle_type",
+  "provenance": "doc line"
+ },
+ {
+  "id": "vt_silver_human_agree",
+  "claim": "silver vehicle-type labels confirmed by a human (of 50)",
+  "value": 49,
+  "where": "git",
+  "file": "Phân chia/Integration_Triet_Khang/dataset/VEHICLE_TYPE.md",
+  "key": null,
+  "doc_text": "khớp với nhãn AI **49/50 = 0.98**",
+  "unit": "crops",
+  "phase": "vehicle_type",
+  "provenance": "doc line"
+ },
+ {
+  "id": "e1_subtype_acc_frame",
+  "claim": "E1 truck sub-type head accuracy per frame (CARLA)",
+  "value": 0.31,
+  "where": "vault",
+  "file": "experiments/2026-10-22-e1-truck-container-size-prior.md",
+  "key": null,
+  "doc_text": "Truck sub-type head accuracy: 0.31 per frame, 0.50 track-smoothed.",
+  "unit": "fraction",
+  "phase": "range",
+  "provenance": "doc line"
+ },
+ {
+  "id": "e5_dd_minus_d1",
+  "claim": "D-d - D1 (3 seeds) AP7 fold B, GT4w2",
+  "value": 0.0004,
+  "where": "local_d4",
+  "file": "phone_e5/e5dd_foldB_v1.json",
+  "key": [
+   "D-d_minus_D1_3seeds",
+   "mean"
+  ],
+  "unit": "AP",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_dd_minus_d1_lo",
+  "claim": "CI low",
+  "value": -0.0146,
+  "where": "local_d4",
+  "file": "phone_e5/e5dd_foldB_v1.json",
+  "key": [
+   "D-d_minus_D1_3seeds",
+   "ci95",
+   0
+  ],
+  "unit": "AP",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_dd_minus_d1_hi",
+  "claim": "CI high",
+  "value": 0.0322,
+  "where": "local_d4",
+  "file": "phone_e5/e5dd_foldB_v1.json",
+  "key": [
+   "D-d_minus_D1_3seeds",
+   "ci95",
+   1
+  ],
+  "unit": "AP",
+  "phase": "e5",
+  "provenance": "read from source"
+ },
+ {
+  "id": "e5_g2_threshold",
+  "claim": "E5 gate G2 (A73 fold B class accuracy, 'measured elsewhere')",
+  "value": 0.805,
+  "where": "local_d4",
+  "file": "out/E5_m1quan-5060ti_20261101/plan_locked.json",
+  "key": null,
+  "doc_text": "(fold B) class accuracy >= 0.805",
+  "unit": "fraction",
+  "phase": "e5",
+  "provenance": "doc line"
+ },
+ {
+  "id": "e5_g3_ped_gap_lo",
+  "claim": "G3: nano pedestrian AP50 below D1, low end",
+  "value": 0.06,
+  "where": "git",
+  "file": "docs/reports/e5/E5_report.md",
+  "key": null,
+  "doc_text": "pedestrian AP50 is 0.06–0.07 below D1",
+  "unit": "AP",
+  "phase": "e5",
+  "provenance": "doc line"
+ },
+ {
+  "id": "e5_g3_ped_gap_hi",
+  "claim": "G3: high end",
+  "value": 0.07,
+  "where": "git",
+  "file": "docs/reports/e5/E5_report.md",
+  "key": null,
+  "doc_text": "pedestrian AP50 is 0.06–0.07 below D1",
+  "unit": "AP",
+  "phase": "e5",
+  "provenance": "doc line"
+ },
+ {
+  "id": "t2_boot_n",
+  "claim": "Task 2 image bootstrap resamples",
+  "value": 500,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/p1_detector/bootstrap_v1.json",
+  "key": [
+   "n_boot"
+  ],
+  "unit": "resamples",
+  "phase": "task2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "t2_v8s_minus_v10s_lo",
+  "claim": "CI low",
+  "value": 0.00011915504492078651,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/p1_detector/bootstrap_v1.json",
+  "key": [
+   "paired_diff",
+   "yolov8s - yolov10s",
+   "ci95",
+   0
+  ],
+  "unit": "mAP",
+  "phase": "task2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "t2_v8s_minus_v10s_hi",
+  "claim": "CI high",
+  "value": 0.005052137981043354,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/p1_detector/bootstrap_v1.json",
+  "key": [
+   "paired_diff",
+   "yolov8s - yolov10s",
+   "ci95",
+   1
+  ],
+  "unit": "mAP",
+  "phase": "task2",
+  "provenance": "read from source"
+ },
+ {
+  "id": "d3_ped_pred_before",
+  "claim": "D3 silver fine-tune: pedestrian predictions before",
+  "value": 121,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "pedestrian sụp 121 → 10 dự đoán",
+  "unit": "boxes",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "d3_ped_pred_after",
+  "claim": "D3 silver fine-tune: pedestrian predictions after",
+  "value": 10,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "pedestrian sụp 121 → 10 dự đoán",
+  "unit": "boxes",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "r9_human_only_minus_d4_B",
+  "claim": "R9 human labels only (no silver) - D4, fold B",
+  "value": 0.0005,
+  "where": "vault",
+  "file": "experiments/2026-10-23-d4-vn-finetune-final.md",
+  "key": null,
+  "doc_text": "= D4 on fold B (+0.0005, CI [−0.010, 0.011])",
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "silver_rider_boxes",
+  "claim": "silver pedestrian->rider rule (>= 50 % inside a two-wheeler): boxes changed",
+  "value": 1885,
+  "where": "git",
+  "file": "docs/reports/review2/Object_Review2_FA26AI71.md",
+  "key": null,
+  "doc_text": "hai bánh → rider: 1 885 box",
+  "unit": "boxes",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "d1_seed_a73_hi",
+  "claim": "D1 seeds on A73 fold A (old truth): best seed",
+  "value": 0.632,
+  "where": "vault",
+  "file": "experiments/2026-10-26-correction-d4-same-parent-seed-variance.md",
+  "key": null,
+  "doc_text": "D1 seeds on A73 (fold A): 0.632 / 0.619 / 0.598 (std 0.017)",
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "d1_seed_a73_lo",
+  "claim": "worst seed",
+  "value": 0.598,
+  "where": "vault",
+  "file": "experiments/2026-10-26-correction-d4-same-parent-seed-variance.md",
+  "key": null,
+  "doc_text": "D1 seeds on A73 (fold A): 0.632 / 0.619 / 0.598 (std 0.017)",
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "d1_seed_a73_std",
+  "claim": "std of the 3 seeds",
+  "value": 0.017,
+  "where": "vault",
+  "file": "experiments/2026-10-26-correction-d4-same-parent-seed-variance.md",
+  "key": null,
+  "doc_text": "D1 seeds on A73 (fold A): 0.632 / 0.619 / 0.598 (std 0.017)",
+  "unit": "AP",
+  "phase": "review2",
+  "provenance": "doc line"
+ },
+ {
+  "id": "fcw_closed_loop_n",
+  "claim": "closed-loop rear-end episodes <= 50 km/h",
+  "value": 22,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json",
+  "key": [
+   "test_highway_b1.0",
+   "summary",
+   "REAR_le50",
+   "n"
+  ],
+  "unit": "episodes",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "fcw_closed_loop_rate",
+  "claim": "avoid rate",
+  "value": 0.8181818181818182,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json",
+  "key": [
+   "test_highway_b1.0",
+   "summary",
+   "REAR_le50",
+   "avoid_rate"
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "fcw_closed_loop_lo",
+  "claim": "CI low",
+  "value": 0.6148297802336214,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json",
+  "key": [
+   "test_highway_b1.0",
+   "summary",
+   "REAR_le50",
+   "ci95",
+   0
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ },
+ {
+  "id": "fcw_closed_loop_hi",
+  "claim": "CI high",
+  "value": 0.9269323397589488,
+  "where": "git",
+  "file": "docs/reports/task2/Task2_Report_charts/ch5_assets/t3_crash/crash_summary_v2.json",
+  "key": [
+   "test_highway_b1.0",
+   "summary",
+   "REAR_le50",
+   "ci95",
+   1
+  ],
+  "unit": "fraction",
+  "phase": "fcw",
+  "provenance": "read from source"
+ }
+]

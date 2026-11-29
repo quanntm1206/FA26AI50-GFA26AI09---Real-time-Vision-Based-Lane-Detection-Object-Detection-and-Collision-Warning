@@ -1,0 +1,75 @@
+{
+  "schema": "quan-a73-calibration-protocol-v1",
+  "device_model": "Samsung Galaxy A73 5G",
+  "claims": {
+    "reprojection_unit": "pixel",
+    "physical_accuracy_claim_allowed": false,
+    "note": "Intrinsic reprojection error is not centimetre ground-control accuracy."
+  },
+  "camera_binding": {
+    "camera_id_source": "camera_contract_probe",
+    "required_runtime_fields": [
+      "camera_id",
+      "image_width",
+      "image_height",
+      "analysis_rotation_degrees",
+      "stabilization_mode",
+      "crop_left",
+      "crop_top",
+      "crop_right",
+      "crop_bottom"
+    ],
+    "capture_metadata": [
+      "autofocus_mode",
+      "exposure_mode",
+      "electronic_stabilization_mode",
+      "mount_id"
+    ]
+  },
+  "capture": {
+    "target_valid_views": 20,
+    "below_target_status": "minimum_pass_quality_pending"
+  },
+  "capture_diversity": {
+    "center_min": 0.35,
+    "center_max": 0.65,
+    "far_area_ratio_max": 0.04,
+    "near_area_ratio_min": 0.12,
+    "roll_min_abs_deg": 8.0,
+    "pitch_min_abs_log_ratio": 0.1,
+    "required_position_bins": [
+      "center",
+      "top_left",
+      "top_right",
+      "bottom_left",
+      "bottom_right"
+    ],
+    "required_scale_bins": [
+      "near",
+      "far"
+    ],
+    "required_roll_bins": [
+      "clockwise",
+      "counterclockwise"
+    ],
+    "required_pitch_bins": [
+      "positive",
+      "negative"
+    ]
+  },
+  "split": {
+    "holdout_fraction": 0.2,
+    "minimum_calibration_views": 8,
+    "minimum_holdout_views": 2,
+    "assignment": "sha256_rank_v1"
+  },
+  "reprojection": {
+    "quality_target_px": 0.5,
+    "hard_gate_px": 1.0,
+    "per_view_outlier_threshold_px": 1.0,
+    "hard_gate_applies_to": [
+      "calibration_mean",
+      "holdout_mean"
+    ]
+  }
+}

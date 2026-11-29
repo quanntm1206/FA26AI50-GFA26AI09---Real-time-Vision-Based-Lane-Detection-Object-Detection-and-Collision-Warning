@@ -1,0 +1,96 @@
+{
+ "runs": {
+  "UFLD-R18 (B1)": [
+   {
+    "run": "ufld_screen_seed17",
+    "val": 73.99,
+    "test": 69.35,
+    "git_revision": "fcd3b5dffb0b93d74d16b0d677eb0dad4fc4c847"
+   },
+   {
+    "run": "ufld_confirm_seed29",
+    "val": 74.11,
+    "test": 69.44,
+    "git_revision": "5e5601fca0366db432302100f877a35f830ba520"
+   },
+   {
+    "run": "ufld_confirm_seed43",
+    "val": 74.75,
+    "test": 69.54,
+    "git_revision": "5e5601fca0366db432302100f877a35f830ba520"
+   }
+  ],
+  "LaneATT-R18 (B2)": [
+   {
+    "run": "laneatt_screen_seed17",
+    "val": 75.96,
+    "test": 74.91,
+    "git_revision": "fcd3b5dffb0b93d74d16b0d677eb0dad4fc4c847"
+   },
+   {
+    "run": "laneatt_confirm_seed29",
+    "val": 76.9,
+    "test": 75.36,
+    "git_revision": "5e5601fca0366db432302100f877a35f830ba520"
+   },
+   {
+    "run": "laneatt_confirm_seed43",
+    "val": 77.49,
+    "test": 74.58,
+    "git_revision": "5e5601fca0366db432302100f877a35f830ba520"
+   }
+  ],
+  "CLRNet-R18 (V1)": [
+   {
+    "run": "clrnet_confirm_seed17",
+    "val": 80.38,
+    "test": 79.29,
+    "git_revision": "5e5601fca0366db432302100f877a35f830ba520"
+   },
+   {
+    "run": "clrnet_confirm_seed29",
+    "val": 79.55,
+    "test": 78.87,
+    "git_revision": "5e5601fca0366db432302100f877a35f830ba520"
+   },
+   {
+    "run": "clrnet_confirm_seed43",
+    "val": 79.75,
+    "test": 79.26,
+    "git_revision": "5e5601fca0366db432302100f877a35f830ba520"
+   }
+  ]
+ },
+ "summary": {
+  "UFLD-R18 (B1)": {
+   "val": [
+    74.28333333333333,
+    0.4085747585611903
+   ],
+   "test": [
+    69.44333333333333,
+    0.0950438495292277
+   ]
+  },
+  "LaneATT-R18 (B2)": {
+   "val": [
+    76.78333333333333,
+    0.7716432681837738
+   ],
+   "test": [
+    74.95,
+    0.39153543900903853
+   ]
+  },
+  "CLRNet-R18 (V1)": {
+   "val": [
+    79.89333333333333,
+    0.4331666346030498
+   ],
+   "test": [
+    79.14,
+    0.23430749027720033
+   ]
+  }
+ }
+}

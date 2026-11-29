@@ -1,0 +1,122 @@
+{
+ "schema": "quan-lane-int8-clrnet-decision-v1",
+ "scored_utc": "2026-10-15T16:51:35.152579+00:00",
+ "model": {
+  "file": "clrnet-r18.int8.backbone_neck.onnx",
+  "sha256": "260e5e9b799cb4d7750aa8f32abca5f6536e0e1721dd66afaf77ad0238dab203",
+  "size_mb": 13.6
+ },
+ "test_f1": 0.792716,
+ "fp32_test_f1_reference": 0.79344,
+ "delta_vs_fp32": -0.000724,
+ "gate_accuracy": {
+  "threshold": 0.7806,
+  "pass": true
+ },
+ "gate_latency_proxy": {
+  "fp32_p50_ms": 133.02,
+  "int8_p50_ms": 83.91,
+  "speedup": 1.585,
+  "pass": true
+ },
+ "overall_raw": {
+  "precision": 0.87891,
+  "recall": 0.721917,
+  "f_measure": 0.792716,
+  "true_positives": 75719,
+  "false_positives": 10432,
+  "false_negatives": 29167
+ },
+ "scenarios": {
+  "normal": {
+   "n_images": 9621,
+   "precision": 0.946251,
+   "recall": 0.91793,
+   "f_measure": 0.931876,
+   "true_positives": 30087,
+   "false_positives": 1709,
+   "false_negatives": 2690
+  },
+  "crowd": {
+   "n_images": 8113,
+   "precision": 0.86765,
+   "recall": 0.708174,
+   "f_measure": 0.779842,
+   "true_positives": 19831,
+   "false_positives": 3025,
+   "false_negatives": 8172
+  },
+  "highlight": {
+   "n_images": 486,
+   "precision": 0.833462,
+   "recall": 0.638576,
+   "f_measure": 0.723118,
+   "true_positives": 1076,
+   "false_positives": 215,
+   "false_negatives": 609
+  },
+  "shadow": {
+   "n_images": 930,
+   "precision": 0.881744,
+   "recall": 0.710362,
+   "f_measure": 0.786828,
+   "true_positives": 2043,
+   "false_positives": 274,
+   "false_negatives": 833
+  },
+  "no_line": {
+   "n_images": 4067,
+   "precision": 0.763236,
+   "recall": 0.387633,
+   "f_measure": 0.514142,
+   "true_positives": 5435,
+   "false_positives": 1686,
+   "false_negatives": 8586
+  },
+  "arrow": {
+   "n_images": 890,
+   "precision": 0.93833,
+   "recall": 0.865493,
+   "f_measure": 0.900441,
+   "true_positives": 2754,
+   "false_positives": 181,
+   "false_negatives": 428
+  },
+  "curve": {
+   "n_images": 422,
+   "precision": 0.867542,
+   "recall": 0.554116,
+   "f_measure": 0.676279,
+   "true_positives": 727,
+   "false_positives": 111,
+   "false_negatives": 585
+  },
+  "crossroad": {
+   "n_images": 3122,
+   "precision": 0.0,
+   "recall": null,
+   "f_measure": 0.0,
+   "true_positives": 0,
+   "false_positives": 1059,
+   "false_negatives": 0
+  },
+  "night": {
+   "n_images": 7029,
+   "precision": 0.863722,
+   "recall": 0.654589,
+   "f_measure": 0.744752,
+   "true_positives": 13766,
+   "false_positives": 2172,
+   "false_negatives": 7264
+  }
+ },
+ "selection_v3_sha256": "1d2e3acc811f719f75df72dbe5570577baa83845a0742797bf2947a7c11abce9",
+ "protocol_sha256": "3bd99092d2fc45c8335198d5d52d9f0acec9dfb65d0759140db590df68bf034f",
+ "amendments_sha256": [
+  "ac6883d5cb0200863b4672544d95b89e80313eaacff101dc8dc4674e296cf28f",
+  "6afdb321543eaa7aed6956ddcb88dcd748e6935a9b721962748145d25d2483cb",
+  "1bf025367ee49b2bded463f413d9959bfcd6835dc262111ea03716c9c931a9cd"
+ ],
+ "note": "latency is a laptop i5-12500H CPU proxy (4 threads), not an A73 measurement",
+ "decision": "GO"
+}

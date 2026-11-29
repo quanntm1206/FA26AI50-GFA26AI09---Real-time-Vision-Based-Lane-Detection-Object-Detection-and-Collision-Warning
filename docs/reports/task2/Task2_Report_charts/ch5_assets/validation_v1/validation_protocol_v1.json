@@ -1,0 +1,48 @@
+{
+ "schema": "quan-validation-protocol-v1",
+ "status": "locked",
+ "date": "2026-10-14",
+ "purpose": "Module validation of Lane / Object / Depth on PC and phone with labelled datasets and standard metrics; offline research, not a safety system.",
+ "user_decisions": {
+  "phone": "parity + on-device: run the exact phone ONNX models with the app pre/post-processing on PC over full datasets; push 200 images per dataset to the A73 and require output parity; log latency/thermal",
+  "comparison": "models inside the project, same data and evaluator",
+  "test_sets": "standard test sets may be re-run for reporting only (no tuning/selection); prior use stated per table; BDD100K test forbidden; sealed integration test untouched",
+  "floors": ">= 90 % of the official paper number on the same benchmark; otherwise reproduce the recorded project number (+/- 1 point) and phone build <= 3 points below the PC build"
+ },
+ "paper_references_verified_2026_10_14": {
+  "CLRNet-R18 CULane test F1@50": {"value": 79.58, "source": "https://github.com/Turoad/CLRNet (README results table)"},
+  "UFLD-R18 CULane test F1": {"value": 68.4, "source": "https://github.com/cfzd/Ultra-Fast-Lane-Detection (README, paper value; repo model 69.7)"},
+  "LaneATT-R18 CULane test F1": {"value": 75.13, "source": "https://github.com/lucastabelini/LaneATT (README, official impl.)"},
+  "RESA-R50 CULane test F1": {"value": 75.3, "source": "RESA paper value as tabulated in BSNet arXiv:2301.06910; reproduction 74.04 in PriorLane arXiv:2209.06994"}
+ },
+ "lane": {
+  "pc_recorded_culane_test": {"source": "E:/FA26AI71_Quan/artifacts/lane/comparison/lane_model_comparison.md (sealed test, run once)", "CLRNet-R18": 0.7906, "RESA-R50": 0.7548, "LaneATT-R18": 0.7491, "UFLD-R18": 0.6935, "LSTR": 0.4974, "Canny-Hough": 0.1192},
+  "floors_pc": {"CLRNet-R18": 0.7162, "RESA-R50": 0.6777, "LaneATT-R18": 0.6762, "UFLD-R18": 0.6156},
+  "phone_path": "clrnet-r18.onnx (app asset, 800x320, BGR/255, conf 0.4, NMS 50 px, top 4) and UFLD lane_detector.onnx (800x288, ImageNet norm) with the app decoders, on CULane test (all 9 scenarios), official evaluator",
+  "gate_phone_vs_pc": "phone CLRNet path F1 >= 0.7906 - 0.01 and >= 0.7162; phone UFLD path F1 >= 0.6935 - 0.01 and >= 0.6156",
+  "marking": "C16 recorded BDD test type accuracy 0.946 (sealed) - phone C16 ONNX parity only (export report max abs diff 3.1e-7); reproduce on BDD dev strips +/- 1 point",
+  "carla": "report only (capture v5 lanes), no gate"
+ },
+ "object": {
+  "dataset": "BDD100K val 10,000 (det pack v2 sha ac06bdd9...; used for model selection - reported, not tuned)",
+  "metrics": "mAP50, mAP50-95 (COCO 101-point, IoU 0.50:0.95), per class, precision/recall, latency",
+  "pc_recorded": {"yolov8s@640": {"mAP50": 0.5299, "mAP50_95": 0.2989}, "yolov8s@960": {"mAP50": 0.5675, "mAP50_95": 0.3199}, "yolov10s": {"mAP50_95": 0.297}, "source": "Phân chia/Integration_Triet_Khang/protocol/tracking_protocol_v2.json; result_yolov8s_seed17.json"},
+  "gate_reproduce": "re-evaluated PC models within +/- 0.01 of recorded mAP50-95",
+  "phone_path": "yolov8s_a73_320 fp32 + int8conv ONNX, app letterbox (pad 114, centred, RGB/255) + app decode (conf 0.30, per-class NMS IoU 0.50); mAP computed with conf 0.001 for the curve and reported also at the app operating point (P/R at conf 0.30)",
+  "gate_phone": "int8 mAP50 >= fp32 mAP50 - 0.03 (same 320 model); phone-320 vs PC-960 gap reported",
+  "cross_domain": "KITTI Tracking 2D boxes (Car/Van->car, Truck->truck, Pedestrian->pedestrian, Cyclist->bicycle/rider) mAP50 - report",
+  "tracking": "KITTI Tracking report split 0011-0020 IDF1/MOTA (track_tools.py kitti-eval) reproduce recorded IDF1 0.7117 / MOTA 0.6419 within +/- 0.01; HOTA reported if TrackEval runs"
+ },
+ "depth": {
+  "kitti_full": "configs/risk/kitti_full_protocol_v1.json (done: system GO, DAv2 per-pixel NO-GO)",
+  "dav2_input_size": "configs/risk/dav2_input_size_protocol_v1.json (running)",
+  "phone_range": "RangeSizePrior replica (class height prior from size_prior_v1.json, fy from intrinsics) on KITTI Object g1 val GT boxes: AbsRel p50; gate: <= PC size cue AbsRel + 0.02 on the same boxes",
+  "carla": "capture v5 GT range: PC fused + phone size-prior replica, report"
+ },
+ "phone_on_device_parity": {
+  "samples": "200 images per dataset (CULane test, BDD val, KITTI Object g1), pushed via adb to the user's phone only, deleted after",
+  "gates": {"object": ">= 95 % of PC-replica boxes matched (IoU >= 0.9, same class) on device (int8)", "lane": ">= 95 % lanes matched, mean x error <= 2 px at 1640x590", "range": "|relative difference| <= 1 %"},
+  "logged": "per-image latency p50/p95, thermal status, battery temperature (thermal guard on)"
+ },
+ "note": "offline research analysis; not a real-vehicle safety system"
+}

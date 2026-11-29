@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "depth_frame_v1",
+  "title": "Khang depth output: one JSON line per depth inference (may run every N camera frames)",
+  "description": "The depth map itself is a file referenced by path + sha256 (fields mirror contracts.DepthArtifact). Metric metres only; relative depth is not accepted here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "frame_id", "timestamp_ns", "model", "depth", "timing_ms"],
+  "properties": {
+    "schema": {"enum": ["depth-frame-v1"]},
+    "frame_id": {"type": "string", "minLength": 1},
+    "timestamp_ns": {"type": "integer", "minimum": 0},
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "weights_sha256", "input_wh", "dtype"],
+      "properties": {
+        "model_id": {"type": "string", "minLength": 1},
+        "weights_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "input_wh": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1}},
+        "dtype": {"enum": ["float16", "float32"]}
+      }
+    },
+    "depth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "format", "width", "height", "sha256", "units", "scale_type", "valid_ratio"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "format": {"enum": ["npy", "npz", "png16_mm"]},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "units": {"enum": ["m"]},
+        "scale_type": {"enum": ["metric"]},
+        "valid_ratio": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "timing_ms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preprocess", "inference", "postprocess"],
+      "properties": {
+        "preprocess": {"type": "number", "minimum": 0},
+        "inference": {"type": "number", "minimum": 0},
+        "postprocess": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

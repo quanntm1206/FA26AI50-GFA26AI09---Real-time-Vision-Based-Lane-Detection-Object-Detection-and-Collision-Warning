@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+<rect width="100%" height="100%" fill="#f5f1e8"/>
+<text x="70.00" y="55.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" text-anchor="start" dominant-baseline="middle">Validation accuracy-latency Pareto</text>
+<text x="70.00" y="92.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" dominant-baseline="middle">Canonical local runs; CULane validation; RTX 5060 Ti; lower p95 and higher F1 are better</text>
+<polyline points="130.00,155.00 130.00,735.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<polyline points="130.00,735.00 1300.00,735.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<text x="130.00" y="763.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" dominant-baseline="middle">0</text>
+<text x="112.00" y="735.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" dominant-baseline="middle">0.00</text>
+<polyline points="364.00,155.00 364.00,735.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<polyline points="130.00,619.00 1300.00,619.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<text x="364.00" y="763.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" dominant-baseline="middle">7</text>
+<text x="112.00" y="619.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" dominant-baseline="middle">0.17</text>
+<polyline points="598.00,155.00 598.00,735.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<polyline points="130.00,503.00 1300.00,503.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<text x="598.00" y="763.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" dominant-baseline="middle">13</text>
+<text x="112.00" y="503.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" dominant-baseline="middle">0.35</text>
+<polyline points="832.00,155.00 832.00,735.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<polyline points="130.00,387.00 1300.00,387.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<text x="832.00" y="763.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" dominant-baseline="middle">20</text>
+<text x="112.00" y="387.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" dominant-baseline="middle">0.52</text>
+<polyline points="1066.00,155.00 1066.00,735.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<polyline points="130.00,271.00 1300.00,271.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<text x="1066.00" y="763.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" dominant-baseline="middle">26</text>
+<text x="112.00" y="271.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" dominant-baseline="middle">0.70</text>
+<polyline points="1300.00,155.00 1300.00,735.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<polyline points="130.00,155.00 1300.00,155.00" fill="none" stroke="#d8d3c8" stroke-width="1"/>
+<text x="1300.00" y="763.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="middle" dominant-baseline="middle">33</text>
+<text x="112.00" y="155.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="end" dominant-baseline="middle">0.87</text>
+<polyline points="130.00,155.00 130.00,735.00 1300.00,735.00" fill="none" stroke="#17211d" stroke-width="2"/>
+<text x="715.00" y="790.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle" dominant-baseline="middle">p95 latency (ms)</text>
+<text x="55.00" y="445.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" text-anchor="middle" dominant-baseline="middle">F1</text>
+<circle cx="543.99" cy="197.96" r="10.00" fill="#dc6b32" stroke="#17211d" stroke-width="2"/>
+<text x="557.99" y="181.96" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" dominant-baseline="middle">CLRNet-R18</text>
+<circle cx="1213.33" cy="214.10" r="10.00" fill="#176b87" stroke="#17211d" stroke-width="2"/>
+<text x="1227.33" y="198.10" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" dominant-baseline="middle">RESA-R50</text>
+<circle cx="418.02" cy="228.61" r="10.00" fill="#dc6b32" stroke="#17211d" stroke-width="2"/>
+<text x="432.02" y="212.61" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" dominant-baseline="middle">LaneATT-R18</text>
+<circle cx="484.14" cy="241.76" r="10.00" fill="#176b87" stroke="#17211d" stroke-width="2"/>
+<text x="498.14" y="225.76" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" dominant-baseline="middle">UFLD-R18</text>
+<circle cx="634.18" cy="338.57" r="10.00" fill="#176b87" stroke="#17211d" stroke-width="2"/>
+<text x="648.18" y="322.57" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="400" text-anchor="start" dominant-baseline="middle">LSTR Transformer</text>
+<circle cx="342.44" cy="654.07" r="10.00" fill="#dc6b32" stroke="#17211d" stroke-width="2"/>
+<text x="356.44" y="638.07" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="16" font-weight="700" text-anchor="start" dominant-baseline="middle">Canny-ROI-Hough</text>
+</svg>

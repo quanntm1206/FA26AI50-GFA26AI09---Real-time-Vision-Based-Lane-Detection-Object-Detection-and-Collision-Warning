@@ -1,0 +1,177 @@
+{
+ "note": "Final A73 table on the merged ground truth (eval_all_{A,B}, remap on): AP over all 9 classes and over the 7\ncollision-relevant classes (no traffic light / traffic sign), per model family (mean \u00b1 std over seeds), plus paired\nsession-cluster bootstrap D4 - D1 (3 seeds each). The 7-class view is a POST-HOC analysis (not pre-registered).\nWrites taskC/final_table.json",
+ "folds": {
+  "A": {
+   "Control": {
+    "n": 3,
+    "runs": [
+     "ctl17_testA",
+     "ctl29_testA",
+     "ctl43_testA"
+    ],
+    "ap_all": [
+     0.6267462791114576,
+     0.005148970245736923
+    ],
+    "ap_safety7": [
+     0.6279015494901533,
+     0.0053183219510288095
+    ]
+   },
+   "D1": {
+    "n": 3,
+    "runs": [
+     "d1_rfs_testA",
+     "d1s29_testA",
+     "d1s43_testA"
+    ],
+    "ap_all": [
+     0.6164082758786793,
+     0.01715154618813166
+    ],
+    "ap_safety7": [
+     0.6151234677963161,
+     0.019647876312360008
+    ]
+   },
+   "D4 maskoff": {
+    "n": 3,
+    "runs": [
+     "d4_foldB_s17_maskoff",
+     "d4_foldB_s29_maskoff",
+     "d4_foldB_s43_maskoff"
+    ],
+    "ap_all": [
+     0.575309396709992,
+     0.006510042112318454
+    ],
+    "ap_safety7": [
+     0.6089117154637701,
+     0.008071049415805612
+    ]
+   },
+   "D4 maskon": {
+    "n": 3,
+    "runs": [
+     "d4_foldB_s17_maskon",
+     "d4_foldB_s29_maskon",
+     "d4_foldB_s43_maskon"
+    ],
+    "ap_all": [
+     0.6331415871651579,
+     0.004497752868080097
+    ],
+    "ap_safety7": [
+     0.6625696882884214,
+     0.007386308769349513
+    ]
+   },
+   "D4on_minus_D1_all": [
+    0.01673331128647859,
+    -0.022950150402192716,
+    0.06729098823881033
+   ],
+   "D4on_minus_D1_safety7": [
+    0.04744622049210534,
+    -0.0042151502961945446,
+    0.11414461209904427
+   ],
+   "D4on_minus_Control_all": [
+    0.006395308053700255,
+    -0.02574972076472356,
+    0.05088315068376961
+   ],
+   "D4on_minus_Control_safety7": [
+    0.03466813879826813,
+    -0.009403627796959297,
+    0.10191742466949556
+   ]
+  },
+  "B": {
+   "Control": {
+    "n": 3,
+    "runs": [
+     "ctl17_testB",
+     "ctl29_testB",
+     "ctl43_testB"
+    ],
+    "ap_all": [
+     0.6323982480884043,
+     0.002679141956502726
+    ],
+    "ap_safety7": [
+     0.619129666976458,
+     0.001345882492819097
+    ]
+   },
+   "D1": {
+    "n": 3,
+    "runs": [
+     "d1_rfs_testB",
+     "d1s29_testB",
+     "d1s43_testB"
+    ],
+    "ap_all": [
+     0.6187132721496768,
+     0.009509174820599462
+    ],
+    "ap_safety7": [
+     0.6035113733671035,
+     0.008313343428106723
+    ]
+   },
+   "D4 maskoff": {
+    "n": 3,
+    "runs": [
+     "d4_foldA_s17_maskoff",
+     "d4_foldA_s29_maskoff",
+     "d4_foldA_s43_maskoff"
+    ],
+    "ap_all": [
+     0.5933361282068476,
+     0.0032188831653079493
+    ],
+    "ap_safety7": [
+     0.6043440967177329,
+     0.00415832823073905
+    ]
+   },
+   "D4 maskon": {
+    "n": 3,
+    "runs": [
+     "d4_foldA_s17_maskon",
+     "d4_foldA_s29_maskon",
+     "d4_foldA_s43_maskon"
+    ],
+    "ap_all": [
+     0.6623093357591248,
+     0.006780067536891439
+    ],
+    "ap_safety7": [
+     0.6636209761590496,
+     0.009077949997290563
+    ]
+   },
+   "D4on_minus_D1_all": [
+    0.0435960636094479,
+    0.007899000264244182,
+    0.0722999228707603
+   ],
+   "D4on_minus_D1_safety7": [
+    0.060109602791946104,
+    0.028782682171613172,
+    0.0837836597554257
+   ],
+   "D4on_minus_Control_all": [
+    0.02991108767072037,
+    0.0008946110532110225,
+    0.05171402000843596
+   ],
+   "D4on_minus_Control_safety7": [
+    0.04449130918259159,
+    0.017968629309564037,
+    0.06751810169395009
+   ]
+  }
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "schema": "quan-near-wheel-oracle-audit-v1",
+ "labels": "test_town05_v6",
+ "labels_sha256": "5a473f8e7de7f1a3692baad430ac7bfad0ce24dcd0d7887e4e2598e4ce355d71",
+ "lock_utc": "2026-10-02T03:00:29.981667+00:00",
+ "oracle_definition": "signed distance of front-wheel contact beyond the query-side lane edge (map lane_width/2)",
+ "summary": {
+  "all": {
+   "frames": 960,
+   "oracle_crossed": 186,
+   "labeled": 952,
+   "agree": 949,
+   "unknown": 8,
+   "unknown_while_oracle_crossed": 2,
+   "coverage": 0.9917,
+   "agreement_on_labeled": 0.9968,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 7,
+    "NO_TRACKED_SAME_BOUNDARY": 1
+   }
+  },
+  "road45": {
+   "frames": 480,
+   "oracle_crossed": 92,
+   "labeled": 477,
+   "agree": 476,
+   "unknown": 3,
+   "unknown_while_oracle_crossed": 0,
+   "coverage": 0.9938,
+   "agreement_on_labeled": 0.9979,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 3
+   }
+  },
+  "left": {
+   "frames": 480,
+   "oracle_crossed": 92,
+   "labeled": 477,
+   "agree": 474,
+   "unknown": 3,
+   "unknown_while_oracle_crossed": 0,
+   "coverage": 0.9938,
+   "agreement_on_labeled": 0.9937,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 3
+   }
+  },
+  "stay": {
+   "frames": 320,
+   "oracle_crossed": 0,
+   "labeled": 320,
+   "agree": 320,
+   "coverage": 1.0,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {}
+  },
+  "road45/left": {
+   "frames": 240,
+   "oracle_crossed": 41,
+   "labeled": 239,
+   "agree": 238,
+   "unknown": 1,
+   "unknown_while_oracle_crossed": 0,
+   "coverage": 0.9958,
+   "agreement_on_labeled": 0.9958,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 1
+   }
+  },
+  "approach": {
+   "frames": 320,
+   "oracle_crossed": 0,
+   "labeled": 320,
+   "agree": 320,
+   "coverage": 1.0,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {}
+  },
+  "cross_return": {
+   "frames": 320,
+   "oracle_crossed": 186,
+   "labeled": 312,
+   "agree": 309,
+   "unknown": 8,
+   "unknown_while_oracle_crossed": 2,
+   "coverage": 0.975,
+   "agreement_on_labeled": 0.9904,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 7,
+    "NO_TRACKED_SAME_BOUNDARY": 1
+   }
+  },
+  "right": {
+   "frames": 480,
+   "oracle_crossed": 94,
+   "labeled": 475,
+   "agree": 475,
+   "unknown": 5,
+   "unknown_while_oracle_crossed": 2,
+   "coverage": 0.9896,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 4,
+    "NO_TRACKED_SAME_BOUNDARY": 1
+   }
+  },
+  "road45/right": {
+   "frames": 240,
+   "oracle_crossed": 51,
+   "labeled": 238,
+   "agree": 238,
+   "unknown": 2,
+   "unknown_while_oracle_crossed": 0,
+   "coverage": 0.9917,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 2
+   }
+  },
+  "road30": {
+   "frames": 480,
+   "oracle_crossed": 94,
+   "labeled": 475,
+   "agree": 473,
+   "unknown": 5,
+   "unknown_while_oracle_crossed": 2,
+   "coverage": 0.9896,
+   "agreement_on_labeled": 0.9958,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 4,
+    "NO_TRACKED_SAME_BOUNDARY": 1
+   }
+  },
+  "road30/left": {
+   "frames": 240,
+   "oracle_crossed": 51,
+   "labeled": 238,
+   "agree": 236,
+   "unknown": 2,
+   "unknown_while_oracle_crossed": 0,
+   "coverage": 0.9917,
+   "agreement_on_labeled": 0.9916,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 2
+   }
+  },
+  "road30/right": {
+   "frames": 240,
+   "oracle_crossed": 43,
+   "labeled": 237,
+   "agree": 237,
+   "unknown": 3,
+   "unknown_while_oracle_crossed": 2,
+   "coverage": 0.9875,
+   "agreement_on_labeled": 1.0,
+   "unknown_reasons": {
+    "MARGIN_WITHIN_UNCERTAINTY": 2,
+    "NO_TRACKED_SAME_BOUNDARY": 1
+   }
+  }
+ },
+ "disagreements": [
+  {
+   "episode": "test__road45__left__cross_return__s401",
+   "index": 73,
+   "label": "crossed",
+   "oracle_signed_m": -0.005611703480369537,
+   "margin_px": null
+  },
+  {
+   "episode": "test__road30__left__cross_return__s401",
+   "index": 26,
+   "label": "crossed",
+   "oracle_signed_m": -0.04679392415888452,
+   "margin_px": null
+  },
+  {
+   "episode": "test__road30__left__cross_return__s401",
+   "index": 78,
+   "label": "crossed",
+   "oracle_signed_m": -0.018313182129641403,
+   "margin_px": null
+  }
+ ],
+ "disagreement_count": 3
+}

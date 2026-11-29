@@ -1,0 +1,187 @@
+{
+ "left": "LEFT",
+ "note": "With D4 weights use rider-only (pedestrian->rider kept, bicycle->motorcycle off).",
+ "overall": {
+  "LEFT": {
+   "ap": 0.6172499636011043
+  },
+  "D1.2": {
+   "ap": 0.6828556801977795,
+   "left_minus_right": {
+    "mean": -0.06571418577834479,
+    "ci95": [
+     -0.09248244288963049,
+     -0.03924231642898021
+    ],
+    "ci_above_zero": false
+   }
+  }
+ },
+ "per_class": {
+  "pedestrian": {
+   "LEFT": {
+    "ap": 0.31772909846028125
+   },
+   "D1.2": {
+    "ap": 0.22379075424379602,
+    "left_minus_right": {
+     "mean": 0.0668001488765001,
+     "ci95": [
+      -0.08009502209047771,
+      0.2271205815949363
+     ],
+     "ci_above_zero": false
+    }
+   }
+  },
+  "rider": {
+   "LEFT": {
+    "ap": 0.6833923414369042
+   },
+   "D1.2": {
+    "ap": 0.48678940051835884,
+    "left_minus_right": {
+     "mean": 0.19739873800573116,
+     "ci95": [
+      0.1369802615566176,
+      0.2571544463168944
+     ],
+     "ci_above_zero": true
+    }
+   }
+  },
+  "motorcycle": {
+   "LEFT": {
+    "ap": 0.6342515354873696
+   },
+   "D1.2": {
+    "ap": 0.5658814386356324,
+    "left_minus_right": {
+     "mean": 0.06865536257382257,
+     "ci95": [
+      -0.003908518251867876,
+      0.13768850062187155
+     ],
+     "ci_above_zero": false
+    }
+   }
+  },
+  "bicycle": {
+   "LEFT": {
+    "ap": 0.125
+   },
+   "D1.2": {
+    "ap": 0.020833333333333332,
+    "left_minus_right": {
+     "mean": 0.09008910875409916,
+     "ci95": [
+      -0.14285714285714285,
+      0.4000000000000001
+     ],
+     "ci_above_zero": false
+    }
+   }
+  },
+  "car": {
+   "LEFT": {
+    "ap": 0.635605267657748
+   },
+   "D1.2": {
+    "ap": 0.8429711998253497,
+    "left_minus_right": {
+     "mean": -0.20648396076249292,
+     "ci95": [
+      -0.23518207385474632,
+      -0.1773935331474306
+     ],
+     "ci_above_zero": false
+    }
+   }
+  }
+ },
+ "bicycle": {
+  "LEFT": {
+   "tp_mean": 1.0,
+   "fn_mean": 7.0,
+   "n_truth_mean": 8.0
+  },
+  "D1.2": {
+   "tp_mean": 1.0,
+   "fn_mean": 7.0,
+   "n_truth_mean": 8.0,
+   "left_minus_right": {
+    "tp": {
+     "mean": 0.019,
+     "ci95": [
+      -3.0,
+      3.0
+     ]
+    },
+    "fn": {
+     "mean": -0.019,
+     "ci95": [
+      -3.0,
+      3.0
+     ]
+    }
+   }
+  }
+ },
+ "label": "D4.2 fold A FINAL (pre-registered decision; merged review)",
+ "files": {
+  "LEFT": [
+   "D:\\FA26AI71_d4\\eval_d42_A_final\\scores\\d4_foldB_s17_maskon_remaprider-only.json",
+   "D:\\FA26AI71_d4\\eval_d42_A_final\\scores\\d4_foldB_s29_maskon_remaprider-only.json",
+   "D:\\FA26AI71_d4\\eval_d42_A_final\\scores\\d4_foldB_s43_maskon_remaprider-only.json"
+  ],
+  "D1.2": [
+   "D:\\FA26AI71_d4\\eval_d42_A_final\\scores\\d1_rfs_testA_remapon.json"
+  ]
+ },
+ "unjudged": {
+  "LEFT": [
+   1,
+   0,
+   0
+  ],
+  "D1.2": [
+   0
+  ]
+ },
+ "precision": {
+  "LEFT": [
+   [
+    0.755085097550851,
+    [
+     0.7547717842323651,
+     0.7551867219917012
+    ]
+   ],
+   [
+    0.7590564448188711,
+    [
+     0.7590564448188711,
+     0.7590564448188711
+    ]
+   ],
+   [
+    0.756189676877885,
+    [
+     0.756189676877885,
+     0.756189676877885
+    ]
+   ]
+  ],
+  "D1.2": [
+   [
+    0.6920782234007292,
+    [
+     0.6920782234007292,
+     0.6920782234007292
+    ]
+   ]
+  ]
+ },
+ "accept": false,
+ "rule": "CI95(left \u2212 D1.2) entirely > 0 (pre-registered)"
+}

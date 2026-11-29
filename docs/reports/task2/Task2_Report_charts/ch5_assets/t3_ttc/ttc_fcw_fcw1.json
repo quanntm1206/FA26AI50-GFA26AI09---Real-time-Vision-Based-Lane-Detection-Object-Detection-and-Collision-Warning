@@ -1,0 +1,125 @@
+{
+ "schema": "ttc-fcw-carla-eval-v1",
+ "dataset": "fcw_v1",
+ "episodes": 51,
+ "runs": {
+  "ep000_CCRs_ClearNoon_30kmh_tt": "ep000_CCRs_ClearNoon_30kmh_tt",
+  "ep001_CCRs_WetCloudyNoon_30kmh_tt": "ep001_CCRs_WetCloudyNoon_30kmh_tt",
+  "ep002_CCRs_ClearNoon_30kmh_patrol_2021": "ep002_CCRs_ClearNoon_30kmh_patrol_2021",
+  "ep003_CCRs_WetCloudyNoon_30kmh_patrol_2021": "ep003_CCRs_WetCloudyNoon_30kmh_patrol_2021",
+  "ep004_CCRs_ClearNoon_30kmh_sprinter": "ep004_CCRs_ClearNoon_30kmh_sprinter",
+  "ep005_CCRs_WetCloudyNoon_30kmh_sprinter": "ep005_CCRs_WetCloudyNoon_30kmh_sprinter",
+  "ep006_CCRs_ClearNoon_40kmh_tt": "ep006_CCRs_ClearNoon_40kmh_tt",
+  "ep007_CCRs_WetCloudyNoon_40kmh_tt": "ep007_CCRs_WetCloudyNoon_40kmh_tt",
+  "ep008_CCRs_ClearNoon_40kmh_patrol_2021": "ep008_CCRs_ClearNoon_40kmh_patrol_2021",
+  "ep009_CCRs_WetCloudyNoon_40kmh_patrol_2021": "ep009_CCRs_WetCloudyNoon_40kmh_patrol_2021",
+  "ep010_CCRs_ClearNoon_40kmh_sprinter": "ep010_CCRs_ClearNoon_40kmh_sprinter",
+  "ep011_CCRs_WetCloudyNoon_40kmh_sprinter": "ep011_CCRs_WetCloudyNoon_40kmh_sprinter",
+  "ep012_CCRs_ClearNoon_50kmh_tt": "ep012_CCRs_ClearNoon_50kmh_tt",
+  "ep013_CCRs_WetCloudyNoon_50kmh_tt": "ep013_CCRs_WetCloudyNoon_50kmh_tt",
+  "ep014_CCRs_ClearNoon_50kmh_patrol_2021": "ep014_CCRs_ClearNoon_50kmh_patrol_2021",
+  "ep015_CCRs_WetCloudyNoon_50kmh_patrol_2021": "ep015_CCRs_WetCloudyNoon_50kmh_patrol_2021",
+  "ep016_CCRs_ClearNoon_50kmh_sprinter": "ep016_CCRs_ClearNoon_50kmh_sprinter",
+  "ep017_CCRs_WetCloudyNoon_50kmh_sprinter": "ep017_CCRs_WetCloudyNoon_50kmh_sprinter",
+  "ep018_CCRs_ClearNoon_60kmh_tt": "ep018_CCRs_ClearNoon_60kmh_tt",
+  "ep019_CCRs_WetCloudyNoon_60kmh_tt": "ep019_CCRs_WetCloudyNoon_60kmh_tt",
+  "ep020_CCRs_ClearNoon_60kmh_patrol_2021": "ep020_CCRs_ClearNoon_60kmh_patrol_2021",
+  "ep021_CCRs_WetCloudyNoon_60kmh_patrol_2021": "ep021_CCRs_WetCloudyNoon_60kmh_patrol_2021",
+  "ep022_CCRs_ClearNoon_60kmh_sprinter": "ep022_CCRs_ClearNoon_60kmh_sprinter",
+  "ep023_CCRs_WetCloudyNoon_60kmh_sprinter": "ep023_CCRs_WetCloudyNoon_60kmh_sprinter",
+  "ep024_CCRm_ClearNoon_50kmh_tt": "ep024_CCRm_ClearNoon_50kmh_tt",
+  "ep025_CCRm_WetCloudyNoon_50kmh_tt": "ep025_CCRm_WetCloudyNoon_50kmh_tt",
+  "ep026_CCRm_ClearNoon_50kmh_patrol_2021": "ep026_CCRm_ClearNoon_50kmh_patrol_2021",
+  "ep027_CCRm_WetCloudyNoon_50kmh_patrol_2021": "ep027_CCRm_WetCloudyNoon_50kmh_patrol_2021",
+  "ep028_CCRm_ClearNoon_50kmh_sprinter": "ep028_CCRm_ClearNoon_50kmh_sprinter",
+  "ep029_CCRm_WetCloudyNoon_50kmh_sprinter": "ep029_CCRm_WetCloudyNoon_50kmh_sprinter",
+  "ep030_CCRm_ClearNoon_70kmh_tt": "ep030_CCRm_ClearNoon_70kmh_tt",
+  "ep031_CCRm_WetCloudyNoon_70kmh_tt": "ep031_CCRm_WetCloudyNoon_70kmh_tt",
+  "ep032_CCRm_ClearNoon_70kmh_patrol_2021": "ep032_CCRm_ClearNoon_70kmh_patrol_2021",
+  "ep033_CCRm_WetCloudyNoon_70kmh_patrol_2021": "ep033_CCRm_WetCloudyNoon_70kmh_patrol_2021",
+  "ep034_CCRm_ClearNoon_70kmh_sprinter": "ep034_CCRm_ClearNoon_70kmh_sprinter",
+  "ep035_CCRm_WetCloudyNoon_70kmh_sprinter": "ep035_CCRm_WetCloudyNoon_70kmh_sprinter",
+  "ep036_CCRb_ClearNoon_50kmh_tt_g12_b0.4": "ep036_CCRb_ClearNoon_50kmh_tt_g12_b0.4",
+  "ep037_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.4": "ep037_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.4",
+  "ep038_CCRb_ClearNoon_50kmh_sprinter_g12_b0.4": "ep038_CCRb_ClearNoon_50kmh_sprinter_g12_b0.4",
+  "ep039_CCRb_ClearNoon_50kmh_tt_g12_b0.8": "ep039_CCRb_ClearNoon_50kmh_tt_g12_b0.8",
+  "ep040_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.8": "ep040_CCRb_ClearNoon_50kmh_patrol_2021_g12_b0.8",
+  "ep041_CCRb_ClearNoon_50kmh_sprinter_g12_b0.8": "ep041_CCRb_ClearNoon_50kmh_sprinter_g12_b0.8",
+  "ep042_CCRb_ClearNoon_50kmh_tt_g40_b0.4": "ep042_CCRb_ClearNoon_50kmh_tt_g40_b0.4",
+  "ep043_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.4": "ep043_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.4",
+  "ep044_CCRb_ClearNoon_50kmh_sprinter_g40_b0.4": "ep044_CCRb_ClearNoon_50kmh_sprinter_g40_b0.4",
+  "ep045_CCRb_ClearNoon_50kmh_tt_g40_b0.8": "ep045_CCRb_ClearNoon_50kmh_tt_g40_b0.8",
+  "ep046_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.8": "ep046_CCRb_ClearNoon_50kmh_patrol_2021_g40_b0.8",
+  "ep047_CCRb_ClearNoon_50kmh_sprinter_g40_b0.8": "ep047_CCRb_ClearNoon_50kmh_sprinter_g40_b0.8",
+  "ep048_CCRb70_ClearNoon_70kmh_tt_g40_b0.8": "ep048_CCRb70_ClearNoon_70kmh_tt_g40_b0.8",
+  "ep049_CCRb70_ClearNoon_70kmh_patrol_2021_g40_b0.8": "ep049_CCRb70_ClearNoon_70kmh_patrol_2021_g40_b0.8",
+  "ep050_CCRb70_ClearNoon_70kmh_sprinter_g40_b0.8": "ep050_CCRb70_ClearNoon_70kmh_sprinter_g40_b0.8"
+ },
+ "results": {
+  "ttc": {
+   "n_gt_le_10s": 3303,
+   "coverage": 0.45685740236148953,
+   "mae_s": 5.257805004414592,
+   "median_abs_s": 1.1141677320632988,
+   "bands": {
+    "0-10m": {
+     "n": 339,
+     "mae_s": 0.4378268943565231
+    },
+    "10-20m": {
+     "n": 423,
+     "mae_s": 3.8466943980895643
+    },
+    "20-30m": {
+     "n": 350,
+     "mae_s": 9.184895842163556
+    },
+    "30-50m": {
+     "n": 374,
+     "mae_s": 7.561595215983238
+    }
+   }
+  },
+  "warn_ttc_lt_3.0s": {
+   "frames_gt_pos": 1372,
+   "tp": 367,
+   "fp": 0,
+   "fn": 1005,
+   "precision": 1.0,
+   "recall": 0.26749271137026237,
+   "events": 51,
+   "events_detected": 51,
+   "event_recall": 1.0,
+   "lead_time_s_median": -1.9
+  },
+  "warn_ttc_lt_2.0s": {
+   "frames_gt_pos": 968,
+   "tp": 367,
+   "fp": 0,
+   "fn": 601,
+   "precision": 1.0,
+   "recall": 0.37913223140495866,
+   "events": 51,
+   "events_detected": 51,
+   "event_recall": 1.0,
+   "lead_time_s_median": -0.9000000000000004
+  },
+  "false_alarm_frames_per_min": 0.0,
+  "frames": 4842,
+  "frames_with_any_prediction": 4739
+ },
+ "ci95_by_episode": {
+  "ttc_mae_s": [
+   3.8043642981296553,
+   6.845211037903155
+  ],
+  "recall_3s": [
+   0.24516930187541058,
+   0.2907923902723473
+  ],
+  "precision_3s": [
+   1.0,
+   1.0
+  ]
+ }
+}

@@ -1,0 +1,1514 @@
+{
+ "20261004_094055_0015500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection turn"
+ },
+ "20261004_094055_0036557": {
+  "lane_change": "left",
+  "t_ms": 36600,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "RELABELLED right->left on re-review (direction misread; median/road edge side confirms)"
+ },
+ "20261004_094055_0057018": {
+  "lane_change": "right",
+  "t_ms": 57000,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_094055_0085751": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_094055_0109500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_094055_0130099": {
+  "lane_change": "left",
+  "t_ms": 130100,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "RELABELLED right->left on re-review (direction misread; median/road edge side confirms)"
+ },
+ "20261004_094055_0145895": {
+  "lane_change": "right",
+  "t_ms": 145900,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "dash moves from right of centre to left 143.9-147.9 s"
+ },
+ "20261004_094055_0155292": {
+  "lane_change": "right",
+  "t_ms": 155300,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_094055_0171000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "turn at intersection/roundabout"
+ },
+ "20261004_094055_0206000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_094055_0226238": {
+  "lane_change": "left",
+  "t_ms": 226200,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_094055_0307000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_0462500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_0486000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_0512033": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "straight through intersection / crosswalk"
+ },
+ "20261004_100056_0925000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "through intersection"
+ },
+ "20261004_100056_0967228": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_1052500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "curve"
+ },
+ "20261004_105903_1051000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_105903_1086118": {
+  "lane_change": "right",
+  "t_ms": 1086100,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_105903_1120500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "curve after roundabout"
+ },
+ "20261004_111903_0152760": {
+  "lane_change": "right",
+  "t_ms": 152800,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "just after intersection"
+ },
+ "20261004_111903_0219715": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0322168": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0399500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0475108": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "drifts onto right broken line ~475-479 s then returns left (no completed change)"
+ },
+ "20261004_111903_0478208": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "return from the drift of 475108"
+ },
+ "20261004_111903_0508537": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0561219": {
+  "lane_change": "right",
+  "t_ms": 561000,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_111903_0669678": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "bridge"
+ },
+ "20261004_113904_0070000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "through intersection"
+ },
+ "20261004_113904_0077000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_113904_0088477": {
+  "lane_change": "right",
+  "t_ms": 88500,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_113904_0099000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_113904_0119000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_113904_0128300": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_0109138": {
+  "lane_change": "left",
+  "t_ms": 109100,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_0121388": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_0141500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_0142328": {
+  "lane_change": "left",
+  "t_ms": 142300,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "passing LPG tanker"
+ },
+ "20261004_122655_0197247": {
+  "lane_change": "right",
+  "t_ms": 197200,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_122655_0254395": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_0632868": {
+  "lane_change": "right",
+  "t_ms": 633500,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "Claude unsure; resolved by user spot-check = right"
+ },
+ "20261004_122655_0642632": {
+  "lane_change": "left",
+  "t_ms": 642600,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_122655_0731500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "road widening"
+ },
+ "20261004_124656_0503368": {
+  "lane_change": "right",
+  "t_ms": 503400,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_124656_0547000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0717500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_130656_0603482": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "stopped at red light"
+ },
+ "20261004_130656_0663000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "road merge, faded markings"
+ },
+ "20261004_130656_0681855": {
+  "lane_change": "right",
+  "t_ms": 682000,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_130656_0995000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_132657_0025326": {
+  "lane_change": "left",
+  "t_ms": 25300,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_132657_0030292": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_132657_0152292": {
+  "lane_change": "right",
+  "t_ms": 152300,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "approaching intersection"
+ },
+ "20261004_132657_0160990": {
+  "lane_change": "left",
+  "t_ms": 161000,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_132657_0367205": {
+  "lane_change": "left",
+  "t_ms": 367200,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "moderate confidence"
+ },
+ "20261004_132657_0541592": {
+  "lane_change": "left",
+  "t_ms": 541600,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "bridge, passing truck"
+ },
+ "20261004_132657_0556088": {
+  "lane_change": "right",
+  "t_ms": 556100,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "bridge"
+ },
+ "20261004_132657_0625500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_132657_0663000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "bridge, solid lines"
+ },
+ "20261004_132657_0712500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "unmarked toll plaza"
+ },
+ "20261004_132657_0750039": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "unmarked concrete yard"
+ },
+ "20261004_094055_0367500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_094055_0385500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_094055_0399280": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_094055_0462500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "turn onto road"
+ },
+ "20261004_094055_0892503": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_094055_1008000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection"
+ },
+ "20261004_094055_1149264": {
+  "lane_change": "right",
+  "t_ms": 1149300,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_100056_0104038": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "road narrows, marking under car 104-105 s, direction unclear"
+ },
+ "20261004_100056_0151500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_0192814": {
+  "lane_change": "left",
+  "t_ms": 191800,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_100056_0200978": {
+  "lane_change": "right",
+  "t_ms": 201000,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_100056_0395000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_0426886": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "just after crosswalk, line position unclear"
+ },
+ "20261004_100056_0448000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_0455000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_0524114": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "through intersection"
+ },
+ "20261004_100056_0564686": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "driving on white broken line 562-578 s, no completed change"
+ },
+ "20261004_100056_0576049": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "driving on white broken line"
+ },
+ "20261004_100056_0639433": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "construction zone, no markings"
+ },
+ "20261004_100056_0683088": {
+  "lane_change": "left",
+  "t_ms": 683100,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_100056_0714335": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_0846312": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "construction zone, swerve around parked truck over yellow centreline"
+ },
+ "20261004_100056_0850877": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "construction zone"
+ },
+ "20261004_100056_0858975": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "after crosswalk, mixed yellow/white"
+ },
+ "20261004_100056_0888435": {
+  "lane_change": "right",
+  "t_ms": 888400,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_100056_0898665": {
+  "lane_change": "left",
+  "t_ms": 898700,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_100056_0904500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_100056_1090960": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "traffic jam"
+ },
+ "20261004_102057_0003500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_105903_0032192": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "near/on broken line 31-34 s, no clear completion"
+ },
+ "20261004_105903_0123212": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "drift right after crosswalk, completes outside window?"
+ },
+ "20261004_105903_0145161": {
+  "lane_change": "right",
+  "t_ms": 145200,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_105903_0150260": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection"
+ },
+ "20261004_105903_0303815": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "behind van"
+ },
+ "20261004_105903_0352643": {
+  "lane_change": "left",
+  "t_ms": 352600,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "moderate confidence"
+ },
+ "20261004_105903_0566942": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection"
+ },
+ "20261004_105903_0678500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_105903_0702151": {
+  "lane_change": "right",
+  "t_ms": 702200,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_105903_0707000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection"
+ },
+ "20261004_105903_0737500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_105903_0808000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_105903_0827500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_105903_0867774": {
+  "lane_change": "left",
+  "t_ms": 867800,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "just after intersection"
+ },
+ "20261004_105903_0879500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_105903_0979212": {
+  "lane_change": "left",
+  "t_ms": 979200,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_105903_1130106": {
+  "lane_change": "left",
+  "t_ms": 1130100,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "right after intersection, moderate confidence"
+ },
+ "20261004_105903_1185059": {
+  "lane_change": "right",
+  "t_ms": 1185100,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_111903_0119830": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0748500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0753000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0760000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0766000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0771500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0794500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0808500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0817500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_111903_0888902": {
+  "lane_change": "left",
+  "t_ms": 888900,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_111903_0912462": {
+  "lane_change": "left",
+  "t_ms": 912500,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_111903_0946753": {
+  "lane_change": "right",
+  "t_ms": 946800,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_111903_0953248": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_113904_0022756": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_113904_0039000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_113904_0053500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection"
+ },
+ "20261004_113904_0149000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_113904_0175000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_113904_0201981": {
+  "lane_change": "right",
+  "t_ms": 202500,
+  "crossed_marking": "solid",
+  "colour": "white",
+  "note": "moves over solid edge line onto shoulder"
+ },
+ "20261004_120654_0018795": {
+  "lane_change": "left",
+  "t_ms": 18800,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_0028500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_0053500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_0214877": {
+  "lane_change": "right",
+  "t_ms": 214900,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_0362172": {
+  "lane_change": "right",
+  "t_ms": 362200,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_0413459": {
+  "lane_change": "right",
+  "t_ms": 413500,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "moderate confidence"
+ },
+ "20261004_120654_0439500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_0493377": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_0504302": {
+  "lane_change": "right",
+  "t_ms": 504300,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_0547356": {
+  "lane_change": "left",
+  "t_ms": 547400,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_0592279": {
+  "lane_change": "left",
+  "t_ms": 592300,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_0627869": {
+  "lane_change": "right",
+  "t_ms": 627900,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_0693000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "unmarked road"
+ },
+ "20261004_120654_0853477": {
+  "lane_change": "right",
+  "t_ms": 853500,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_0920893": {
+  "lane_change": "left",
+  "t_ms": 920900,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "passing LPG tanker"
+ },
+ "20261004_120654_0946453": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_0980500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection"
+ },
+ "20261004_120654_1030734": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_1043703": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection"
+ },
+ "20261004_120654_1049335": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_1058889": {
+  "lane_change": "right",
+  "t_ms": 1058900,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "RELABELLED left->right on re-review (direction misread; median/road edge side confirms)"
+ },
+ "20261004_120654_1067500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_1075000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_120654_1081884": {
+  "lane_change": "left",
+  "t_ms": 1081900,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_120654_1130500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_0045054": {
+  "lane_change": "right",
+  "t_ms": 44600,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_122655_0063749": {
+  "lane_change": "left",
+  "t_ms": 63700,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_122655_0308951": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection"
+ },
+ "20261004_122655_0329989": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_0525087": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_0827359": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "ramp, no markings"
+ },
+ "20261004_122655_0843421": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "ramp, no markings"
+ },
+ "20261004_122655_0920893": {
+  "lane_change": "left",
+  "t_ms": 920900,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "RELABELLED right->left on re-review (direction misread; median/road edge side confirms)"
+ },
+ "20261004_122655_0923992": {
+  "lane_change": "left",
+  "t_ms": 924000,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_122655_0928624": {
+  "lane_change": "left",
+  "t_ms": 928600,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "second consecutive left change"
+ },
+ "20261004_122655_0970780": {
+  "lane_change": "right",
+  "t_ms": 970800,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_122655_1030000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_1054500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_1071000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_1094500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_1100500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_1109000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_1146500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_1164500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_122655_1174000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0009000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0052000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0081846": {
+  "lane_change": "left",
+  "t_ms": 81800,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "moderate confidence, near merge"
+ },
+ "20261004_124656_0093909": {
+  "lane_change": "right",
+  "t_ms": 93900,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "after merge chevrons"
+ },
+ "20261004_124656_0149500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0179000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0245000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0299500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0354500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0374000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_124656_0455015": {
+  "lane_change": "left",
+  "t_ms": 455000,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_124656_0463584": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_130656_0049000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_130656_0066000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_130656_0110971": {
+  "lane_change": "left",
+  "t_ms": 111000,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_130656_0182652": {
+  "lane_change": "right",
+  "t_ms": 182700,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_130656_0283500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "exit ramp diverge"
+ },
+ "20261004_130656_0291653": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "ramp curve"
+ },
+ "20261004_130656_0357500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_130656_0425345": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "merge area"
+ },
+ "20261004_130656_0490771": {
+  "lane_change": "right",
+  "t_ms": 490800,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "after intersection"
+ },
+ "20261004_130656_0708413": {
+  "lane_change": "left",
+  "t_ms": 708400,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "two-way road, moves toward centre line; moderate confidence"
+ },
+ "20261004_130656_0722109": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "two-way road, lateral motion unclear"
+ },
+ "20261004_130656_0734500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_130656_0772000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_130656_0918000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_130656_0936500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_132657_0045755": {
+  "lane_change": "right",
+  "t_ms": 45800,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "behind container truck"
+ },
+ "20261004_132657_0102540": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "faded/unmarked road"
+ },
+ "20261004_132657_0123867": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "faded markings"
+ },
+ "20261004_132657_0378702": {
+  "lane_change": "right",
+  "t_ms": 378700,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "bridge"
+ },
+ "20261004_132657_0408500": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_132657_0436953": {
+  "lane_change": "left",
+  "t_ms": 437000,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "bridge"
+ },
+ "20261004_132657_0452000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_132657_0461000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_132657_0473544": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "faint dashes on bridge"
+ },
+ "20261004_132657_0773292": {
+  "lane_change": "left",
+  "t_ms": 773300,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": "behind container truck, moderate confidence"
+ },
+ "20261004_132657_0779064": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": ""
+ },
+ "20261004_132657_0823685": {
+  "lane_change": "left",
+  "t_ms": 823700,
+  "crossed_marking": "broken",
+  "colour": "white",
+  "note": ""
+ },
+ "20261004_132657_0845147": {
+  "lane_change": "unsure",
+  "t_ms": null,
+  "crossed_marking": "unsure",
+  "colour": "unsure",
+  "note": "multi-lane before intersection"
+ },
+ "20261004_132657_0849415": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "intersection"
+ },
+ "20261004_132657_0857000": {
+  "lane_change": "none",
+  "t_ms": null,
+  "crossed_marking": "none",
+  "colour": "unsure",
+  "note": "road widening"
+ }
+}

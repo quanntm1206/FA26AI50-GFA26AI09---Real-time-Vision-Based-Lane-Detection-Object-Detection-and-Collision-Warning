@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/proto_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#101418">
+
+    <androidx.camera.view.PreviewView
+        android:id="@+id/proto_preview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/proto_video_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter"
+        android:visibility="gone"
+        android:contentDescription="@string/camera_preview_description" />
+
+    <com.fa26ai71.adas.proto.ProtoOverlayView
+        android:id="@+id/proto_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <ScrollView
+        android:id="@+id/proto_home"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:padding="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingTop="24dp"
+            android:paddingBottom="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/proto_banner"
+                android:textColor="#F0C040"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:paddingBottom="16dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ADAS Thesis"
+                android:textColor="#FFFFFF"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                android:paddingBottom="24dp" />
+
+            <Button
+                android:id="@+id/btn_mode_camera"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="On-device ADAS – Camera"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btn_mode_video"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="On-device ADAS – Video replay"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btn_mode_stream"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="Stream to PC"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btn_mode_pc_stream"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="PC to phone stream"
+                android:layout_marginBottom="24dp" />
+
+            <Button
+                android:id="@+id/btn_setup_lane"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="@string/setup_lane_virtual"
+                android:layout_marginBottom="12dp" />
+
+            <Button
+                android:id="@+id/btn_settings"
+                android:layout_width="320dp"
+                android:layout_height="wrap_content"
+                android:text="Settings" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/proto_cooling"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="#CC200000"
+        android:visibility="gone">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cooling down"
+            android:textColor="#FF6666"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/cooling_detail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:paddingTop="12dp" />
+        <Button
+            android:id="@+id/btn_cooling_home"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Back to home"
+            android:layout_marginTop="24dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/proto_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:background="#88000000"
+        android:visibility="gone"
+        android:gravity="center_vertical">
+
+        <Button
+            android:id="@+id/btn_stop_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Stop" />
+
+        <Button
+            android:id="@+id/btn_screenshot"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Screenshot"
+            android:layout_marginStart="8dp" />
+
+        <Button
+            android:id="@+id/btn_metrics_toggle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Metrics"
+            android:layout_marginStart="8dp" />
+
+        <Button
+            android:id="@+id/btn_sim"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SIM"
+            android:visibility="gone"
+            android:layout_marginStart="8dp" />
+
+        <TextView
+            android:id="@+id/sim_speed_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SIM speed"
+            android:textColor="#FFFFFF"
+            android:visibility="gone"
+            android:layout_marginStart="12dp" />
+
+        <SeekBar
+            android:id="@+id/sim_speed_bar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:max="130"
+            android:progress="0"
+            android:visibility="gone"
+            android:layout_marginStart="8dp" />
+
+        <TextView
+            android:id="@+id/stream_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#A0FFA0"
+            android:layout_marginStart="12dp" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,588 @@
+{
+  "schema": "fly_looming_experiment",
+  "schema_version": 4,
+  "protocol_version": 4,
+  "frozen": true,
+  "status": "experimental",
+  "role": "auxiliary_collision_cue",
+  "artifact_root": "artifacts/depth/looming_v4",
+  "input": {
+    "width_px": 200,
+    "height_px": 150,
+    "channels": "luminance"
+  },
+  "confidence_model": {
+    "id": "residual_directional_v2",
+    "legacy_replay_id": "legacy_v1",
+    "inputs": [
+      "residual_expansion",
+      "directional_dominance",
+      "population_support"
+    ],
+    "forbidden_direct_term": "1_minus_surround_population_vote"
+  },
+  "lineage": {
+    "baseline_protocol_version": 3,
+    "baseline_outcome": "reject",
+    "baseline_config_path": "configs/depth/fly_looming_v3.yaml",
+    "baseline_config_sha256": "85e7506cf38fd9dfe16bb0c8e2ea3acebf2989e9eef7d522be11e2e2e39d768a",
+    "baseline_artifacts": [
+      "artifacts/depth/looming_v3/fly_looming_v3_dev_final_20260929_202437/final_summary.json"
+    ],
+    "baseline_diagnosis": "artifacts/depth/looming_v3/V3_EXECUTION_SUMMARY.json"
+  },
+  "development_grid": {
+    "receptive_field_radii_normalized": [
+      0.04,
+      0.08,
+      0.12
+    ],
+    "gf_decay_seconds": [
+      0.15,
+      0.3,
+      0.6
+    ],
+    "persistence_frames": [
+      2,
+      3,
+      5
+    ],
+    "emd_response_thresholds": [
+      0.0001,
+      0.0002,
+      0.0003
+    ],
+    "warning_score_thresholds": [
+      0.001,
+      0.002,
+      0.005,
+      0.01,
+      0.02
+    ],
+    "minimum_confidence_thresholds": [
+      0.001,
+      0.002,
+      0.005,
+      0.01,
+      0.02
+    ]
+  },
+  "persistence_policy": {
+    "window_frames": 5,
+    "minimum_fusion_positive_frames": 3,
+    "research_only_non_fusible_values": [
+      2
+    ],
+    "fusible_values": [
+      3,
+      5
+    ]
+  },
+  "selection_policy": {
+    "fit_split": "dev",
+    "freeze_before_split": "val",
+    "validation_evaluations": 1,
+    "validation_refit_allowed": false,
+    "zero_recall_candidate_fusible": false,
+    "ranking": [
+      "highest_event_recall_under_false_warning_cap",
+      "highest_warning_lead_frames",
+      "lowest_p95_latency_ms"
+    ],
+    "composite_score_allowed": false
+  },
+  "synthetic_v2": {
+    "frames_per_sequence": 24,
+    "fps": 15,
+    "generator": "physical_pinhole_projection_from_distance_and_ttc",
+    "projection": {
+      "model": "pinhole",
+      "focal_length_px": 160.0,
+      "principal_point_px": [
+        100.0,
+        75.0
+      ],
+      "projected_width_formula": "focal_length_px*object_width_m/distance_m"
+    },
+    "operating_domain": {
+      "input_resolution": [
+        200,
+        150
+      ],
+      "minimum_projected_width_px_frame0": 10.0,
+      "minimum_projected_width_px_at_event_onset": 14.0,
+      "event_ttc_seconds": 3.0,
+      "detector_warmup_frames": 1,
+      "minimum_pre_onset_frames_after_warmup": 3,
+      "constant_approach_event_required_within_sequence": true,
+      "approach_then_recession": {
+        "event_onset_required": false,
+        "minimum_projected_growth_px_before_reversal": 2.0,
+        "post_reversal_warning_allowed": false
+      }
+    },
+    "event_onset": {
+      "source": "synthetic_ground_truth_ttc",
+      "ttc_seconds_at_or_below": 3.0,
+      "numeric_ttc_promotion_evidence": false
+    },
+    "scenario_expansion": {
+      "policy": "per_case_indexed_cycle",
+      "sequence_id_template": "{split}:{case}:{scenario_index:02d}",
+      "randomness": "split_seed_plus_sequence_ordinal",
+      "deterministic_sequence_count_per_split": 26,
+      "case_order": [
+        "approaching_square",
+        "approaching_circle",
+        "textured_approach",
+        "textureless_approach",
+        "two_objects_approaching_different_speeds",
+        "receding_object",
+        "lateral_translation",
+        "camera_rotation_and_shake",
+        "global_brightness_flicker",
+        "approach_then_recession"
+      ],
+      "case_definitions": {
+        "approaching_square": {
+          "response_class": "approaching",
+          "scenario_count": 3,
+          "applicable_dimensions": [
+            "initial_distance_m",
+            "closing_speed_mps",
+            "object_width_m"
+          ],
+          "texture_selector": "__shape_uniform__",
+          "camera_motion_role": "static",
+          "trajectory": {
+            "type": "constant_approach",
+            "speed_dimension": "closing_speed_mps"
+          }
+        },
+        "approaching_circle": {
+          "response_class": "approaching",
+          "scenario_count": 3,
+          "applicable_dimensions": [
+            "initial_distance_m",
+            "closing_speed_mps",
+            "object_width_m"
+          ],
+          "texture_selector": "__shape_uniform__",
+          "camera_motion_role": "static",
+          "trajectory": {
+            "type": "constant_approach",
+            "speed_dimension": "closing_speed_mps"
+          }
+        },
+        "textured_approach": {
+          "response_class": "approaching",
+          "scenario_count": 3,
+          "applicable_dimensions": [
+            "initial_distance_m",
+            "closing_speed_mps",
+            "object_width_m"
+          ],
+          "texture_selector": "split_texture_ids",
+          "camera_motion_role": "static",
+          "trajectory": {
+            "type": "constant_approach",
+            "speed_dimension": "closing_speed_mps"
+          }
+        },
+        "textureless_approach": {
+          "response_class": "approaching",
+          "scenario_count": 3,
+          "applicable_dimensions": [
+            "initial_distance_m",
+            "closing_speed_mps",
+            "object_width_m"
+          ],
+          "texture_selector": "__textureless_uniform__",
+          "camera_motion_role": "static",
+          "trajectory": {
+            "type": "constant_approach",
+            "speed_dimension": "closing_speed_mps"
+          }
+        },
+        "two_objects_approaching_different_speeds": {
+          "response_class": "approaching",
+          "scenario_count": 3,
+          "applicable_dimensions": [
+            "initial_distance_m",
+            "closing_speed_mps",
+            "object_width_m"
+          ],
+          "texture_selector": "split_texture_ids",
+          "camera_motion_role": "static",
+          "trajectory": {
+            "type": "dual_constant_approach",
+            "base_speed_dimension": "closing_speed_mps",
+            "slow_speed_ratio": 0.5,
+            "fast_speed_ratio": 1.0,
+            "event_object": "fast"
+          }
+        },
+        "receding_object": {
+          "response_class": "control",
+          "scenario_count": 3,
+          "applicable_dimensions": [
+            "initial_distance_m",
+            "closing_speed_mps",
+            "object_width_m"
+          ],
+          "texture_selector": "__shape_uniform__",
+          "camera_motion_role": "static",
+          "trajectory": {
+            "type": "constant_recession",
+            "speed_dimension": "closing_speed_mps"
+          }
+        },
+        "lateral_translation": {
+          "response_class": "control",
+          "scenario_count": 3,
+          "applicable_dimensions": [
+            "initial_distance_m",
+            "object_width_m",
+            "lateral_speed_px_per_frame"
+          ],
+          "texture_selector": "__shape_uniform__",
+          "camera_motion_role": "static",
+          "trajectory": {
+            "type": "constant_lateral_translation",
+            "speed_dimension": "lateral_speed_px_per_frame",
+            "depth_change_m": 0.0
+          }
+        },
+        "camera_rotation_and_shake": {
+          "response_class": "control",
+          "scenario_count": 1,
+          "applicable_dimensions": [],
+          "texture_selector": "__full_frame_texture__",
+          "camera_motion_role": "rotation_shake",
+          "trajectory": {
+            "type": "camera_rotation_and_shake",
+            "object_motion": "none"
+          }
+        },
+        "global_brightness_flicker": {
+          "response_class": "control",
+          "scenario_count": 1,
+          "applicable_dimensions": [],
+          "texture_selector": "__full_frame_texture__",
+          "camera_motion_role": "static",
+          "trajectory": {
+            "type": "global_brightness_cycle",
+            "multiplier_dimension": "brightness_multipliers",
+            "object_motion": "none"
+          }
+        },
+        "approach_then_recession": {
+          "response_class": "approaching",
+          "scenario_count": 3,
+          "applicable_dimensions": [
+            "initial_distance_m",
+            "closing_speed_mps",
+            "object_width_m"
+          ],
+          "texture_selector": "__shape_uniform__",
+          "camera_motion_role": "static",
+          "trajectory": {
+            "type": "approach_then_recession",
+            "approach_speed_dimension": "closing_speed_mps",
+            "reversal_frame": 12,
+            "receding_speed_ratio": 1.0
+          }
+        }
+      }
+    },
+    "splits": {
+      "dev": {
+        "seed": 17,
+        "initial_distance_m": [
+          18.0,
+          24.0,
+          30.0
+        ],
+        "closing_speed_mps": [
+          4.5,
+          6.0,
+          7.5
+        ],
+        "object_width_m": [
+          1.8,
+          2.2,
+          2.0
+        ],
+        "lateral_speed_px_per_frame": [
+          1.5,
+          2.0,
+          2.5
+        ],
+        "brightness_multipliers": [
+          0.7,
+          1.3,
+          1.0
+        ],
+        "texture_ids": [
+          "dev_checker_8px",
+          "dev_noise_seed_17"
+        ],
+        "camera_motion_sets": [
+          {
+            "id": "dev_static",
+            "role": "static",
+            "rotation_degrees_per_frame": 0.0,
+            "shake_amplitude_px": 0.0
+          },
+          {
+            "id": "dev_rotation_shake",
+            "role": "rotation_shake",
+            "rotation_degrees_per_frame": 0.35,
+            "shake_amplitude_px": 1.0
+          }
+        ]
+      },
+      "val": {
+        "seed": 29,
+        "initial_distance_m": [
+          20.0,
+          26.0,
+          32.0
+        ],
+        "closing_speed_mps": [
+          5.0,
+          6.2,
+          7.6
+        ],
+        "object_width_m": [
+          1.9,
+          2.3,
+          2.1
+        ],
+        "lateral_speed_px_per_frame": [
+          1.75,
+          2.25,
+          2.75
+        ],
+        "brightness_multipliers": [
+          0.65,
+          1.35,
+          1.0
+        ],
+        "texture_ids": [
+          "val_checker_11px",
+          "val_noise_seed_29"
+        ],
+        "camera_motion_sets": [
+          {
+            "id": "val_static",
+            "role": "static",
+            "rotation_degrees_per_frame": 0.0,
+            "shake_amplitude_px": 0.0
+          },
+          {
+            "id": "val_rotation_shake",
+            "role": "rotation_shake",
+            "rotation_degrees_per_frame": 0.5,
+            "shake_amplitude_px": 1.5
+          }
+        ]
+      }
+    }
+  },
+  "diagnostics": [
+    "interior_expansion",
+    "interior_contraction",
+    "surround_expansion",
+    "surround_contraction",
+    "residual_expansion",
+    "raw_residual_expansion",
+    "normalized_drive",
+    "normalized_gf_drive",
+    "population_support",
+    "directional_confidence",
+    "gf_accumulator",
+    "score_threshold_passed",
+    "confidence_threshold_passed",
+    "persistence_threshold_passed"
+  ],
+  "diagnostic_aliases": {
+    "normalized_gf_drive": "normalized_drive",
+    "raw_residual_expansion": "pre_normalization_residual_expansion"
+  },
+  "validation_gates": {
+    "approaching_sequence_detection_rate_min": 1.0,
+    "control_warning_count_max": 0,
+    "post_recession_warning_count_max": 0,
+    "post_warmup_coverage_min": 1.0,
+    "worst_case_warning_lead_frames_min": 1,
+    "median_warning_lead_frames_min": 3,
+    "b0_warning_suppression_count_max": 0,
+    "detector_total_p95_ms_per_frame_max": 10.0,
+    "peak_incremental_rss_mb_max": 100,
+    "repeat_median_drift_max_relative": 0.1,
+    "failure_conclusion": "reject",
+    "pass_conclusion": "qualitative_only"
+  },
+  "split_policy": {
+    "allowed": [
+      "dev",
+      "val"
+    ],
+    "rejected": [
+      "test",
+      "sealed_test"
+    ]
+  },
+  "real_data_stress_test": {
+    "prerequisite": "frozen_synthetic_validation_passed",
+    "integration": {
+      "splits": [
+        "dev",
+        "val"
+      ],
+      "variant": "B1_global_raw_cue",
+      "forward_warning_without_ego_path_allowed": false,
+      "outputs": [
+        "coverage",
+        "score_distributions",
+        "temporal_stability",
+        "frame_domain_results"
+      ]
+    },
+    "ccd": {
+      "split": "val",
+      "expected_video_count": 720,
+      "claim_scope": "global_cue_event_detection_only",
+      "metric_ttc_ground_truth": false,
+      "outputs": [
+        "event_recall",
+        "false_alarms",
+        "lead_time"
+      ]
+    },
+    "B2_B3_required_evidence": [
+      "bbox",
+      "track_id",
+      "fresh",
+      "association_stable",
+      "in_ego_path",
+      "B0_warning"
+    ],
+    "B2_B3_missing_required_association_evidence": "incomplete"
+  },
+  "quantitative_ttc_gate": {
+    "phase": "F1B",
+    "status": "incomplete",
+    "requires_timestamped_metric_ground_truth": true,
+    "registered_in_ttc_methods": false,
+    "writes_ttc_seconds": false
+  },
+  "fusion": {
+    "mode": "conservative",
+    "may_change_metric_ttc_thresholds": false,
+    "may_suppress_b0_warning": false,
+    "metric_ttc_null_and_looming_high": "qualitative_rapid_approach_only",
+    "forward_warning_requires_ego_path": true
+  },
+  "runtime_protocol": {
+    "scope": "detector_only",
+    "processes": 1,
+    "batch_size": 1,
+    "warmup_frames": 50,
+    "measured_frames": 1000,
+    "repeats": 3,
+    "input_resolution": [
+      200,
+      150
+    ],
+    "reports": [
+      "mean_latency_ms",
+      "p50_latency_ms",
+      "p95_latency_ms",
+      "fps",
+      "peak_incremental_rss_mb",
+      "repeat_median_drift_relative"
+    ]
+  },
+  "artifacts": {
+    "root": "artifacts/depth/looming_v4",
+    "run_entries": [
+      "config.json",
+      "hypothesis.json",
+      "data_manifest.json",
+      "predictions.jsonl",
+      "ttc_predictions.jsonl",
+      "metrics.json",
+      "calibration.json",
+      "ablations.json",
+      "runtime.json",
+      "diagnostic_distributions.json",
+      "failure_cases/",
+      "final_summary.json"
+    ],
+    "comparison_entries": [
+      "v3_v4_comparison.json",
+      "v3_v4_comparison.md"
+    ],
+    "diagnostic_distribution_schema": {
+      "groupings": [
+        "per_frame",
+        "per_sequence",
+        "response_class"
+      ],
+      "response_classes": [
+        "approaching",
+        "control"
+      ],
+      "signals": [
+        "interior_score",
+        "surround_score",
+        "looming_score",
+        "confidence"
+      ],
+      "summary_statistics": [
+        "count",
+        "min",
+        "max",
+        "mean",
+        "p50",
+        "p95"
+      ],
+      "raw_per_frame_required": true
+    },
+    "comparison_metrics": [
+      "event_recall",
+      "false_warnings",
+      "warning_lead_frames",
+      "coverage",
+      "score_confidence_distributions",
+      "latency"
+    ],
+    "required_provenance_fields": [
+      "protocol_version",
+      "confidence_model",
+      "photometric_normalization",
+      "v3_baseline_config_sha256",
+      "v3_baseline_artifacts"
+    ]
+  },
+  "repair_hypothesis": {
+    "observed_failure_mode": "V3 coverage was 0.961538 because all 23 post-warmup frames of global brightness flicker returned unknown_ego_motion",
+    "controlled_change": "normalize a verified global luminance shift before temporal filtering and treat only a large-shift, near-zero-residual frame pair as valid zero ego motion",
+    "single_change": true,
+    "protected_interfaces": [
+      "synthetic_v2",
+      "TTC_METHODS",
+      "TTC thresholds",
+      "null semantics",
+      "conservative fusion"
+    ],
+    "validation_policy": "Dev hard gate first; frozen Validation exactly once only after Dev passes"
+  },
+  "photometric_normalization": {
+    "id": "global_median_shift_v4",
+    "static_tolerance": 0.00392156862745098,
+    "minimum_shift": 0.1
+  }
+}

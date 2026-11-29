@@ -1,0 +1,624 @@
+{
+ "schema": "fcw-a73-onset-labels-v2",
+ "labeller": "Claude (visual, onset frame + frame 1 s before, lead box drawn)",
+ "totals": {
+  "minutes": 29.99,
+  "onsets": 86,
+  "TRUE_HAZARD": 0,
+  "UNCLEAR": 17,
+  "FALSE": 69,
+  "false_by_category": {
+   "FAR": 49,
+   "ADJ": 14,
+   "PARKED": 4,
+   "BESIDE": 2
+  },
+  "false_onsets_per_10min": 23.003833972328724,
+  "false_onsets_per_10min_if_unclear_false": 28.67144524087348,
+  "decision": "NOT deployable by default (FALSE onsets > 1 per 10 min)"
+ },
+ "onsets": [
+  {
+   "idx": 0,
+   "frame_id": "20261004_105903_000377",
+   "ttc_scale_s": 1.6760350555373993,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 1,
+   "frame_id": "20261004_105903_000409",
+   "ttc_scale_s": 3.4663639442833594,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 2,
+   "frame_id": "20261004_105903_000451",
+   "ttc_scale_s": 2.487874402883225,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 3,
+   "frame_id": "20261004_105903_000464",
+   "ttc_scale_s": 3.3446356452998782,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 4,
+   "frame_id": "20261004_105903_000556",
+   "ttc_scale_s": 2.193873405772334,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 5,
+   "frame_id": "20261004_105903_000585",
+   "ttc_scale_s": 3.0864625407784305,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 6,
+   "frame_id": "20261004_105903_000592",
+   "ttc_scale_s": 2.7721563023964,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 7,
+   "frame_id": "20261004_105903_000639",
+   "ttc_scale_s": 2.2598458381179283,
+   "label": "UNCLEAR",
+   "note": "approaching car at junction"
+  },
+  {
+   "idx": 8,
+   "frame_id": "20261004_105903_001561",
+   "ttc_scale_s": 3.198403540710954,
+   "label": "FALSE",
+   "category": "PARKED"
+  },
+  {
+   "idx": 9,
+   "frame_id": "20261004_105903_001569",
+   "ttc_scale_s": 3.023535447491792,
+   "label": "FALSE",
+   "category": "PARKED"
+  },
+  {
+   "idx": 10,
+   "frame_id": "20261004_105903_001574",
+   "ttc_scale_s": 3.34979960334452,
+   "label": "FALSE",
+   "category": "PARKED"
+  },
+  {
+   "idx": 11,
+   "frame_id": "20261004_105903_001790",
+   "ttc_scale_s": 2.1729219082106668,
+   "label": "UNCLEAR",
+   "note": "scooter crossing ahead at junction"
+  },
+  {
+   "idx": 12,
+   "frame_id": "20261004_105903_001882",
+   "ttc_scale_s": 1.732766356083568,
+   "label": "FALSE",
+   "category": "PARKED"
+  },
+  {
+   "idx": 13,
+   "frame_id": "20261004_105903_002195",
+   "ttc_scale_s": 0.784743970454462,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 14,
+   "frame_id": "20261004_105903_002589",
+   "ttc_scale_s": 2.9274187826021056,
+   "label": "UNCLEAR",
+   "note": "scooter turning across ahead"
+  },
+  {
+   "idx": 15,
+   "frame_id": "20261004_105903_002774",
+   "ttc_scale_s": 1.0526437601961514,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 16,
+   "frame_id": "20261004_105903_002932",
+   "ttc_scale_s": 0.5138715056975526,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 17,
+   "frame_id": "20261004_105903_003293",
+   "ttc_scale_s": 2.4103632636402,
+   "label": "FALSE",
+   "category": "BESIDE"
+  },
+  {
+   "idx": 18,
+   "frame_id": "20261004_105903_003352",
+   "ttc_scale_s": 1.654416011308219,
+   "label": "FALSE",
+   "category": "BESIDE"
+  },
+  {
+   "idx": 19,
+   "frame_id": "20261004_105903_003601",
+   "ttc_scale_s": 2.8226081403832053,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 20,
+   "frame_id": "20261004_105903_003624",
+   "ttc_scale_s": 3.287393364947666,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 21,
+   "frame_id": "20261004_105903_003642",
+   "ttc_scale_s": 1.0203920061229548,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 22,
+   "frame_id": "20261004_105903_003662",
+   "ttc_scale_s": 3.199953798343876,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 23,
+   "frame_id": "20261004_105903_003673",
+   "ttc_scale_s": 1.6933135544454707,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 24,
+   "frame_id": "20261004_105903_003685",
+   "ttc_scale_s": 1.1751160021259968,
+   "label": "UNCLEAR",
+   "note": "closing on scooter stopping at red light"
+  },
+  {
+   "idx": 25,
+   "frame_id": "20261004_105903_003698",
+   "ttc_scale_s": 1.342040495931744,
+   "label": "UNCLEAR",
+   "note": "same"
+  },
+  {
+   "idx": 26,
+   "frame_id": "20261004_105903_003708",
+   "ttc_scale_s": 2.4453436605568464,
+   "label": "UNCLEAR",
+   "note": "same"
+  },
+  {
+   "idx": 27,
+   "frame_id": "20261004_105903_003984",
+   "ttc_scale_s": 1.7640418256347374,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 28,
+   "frame_id": "20261004_105903_004238",
+   "ttc_scale_s": 3.415922454487619,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 29,
+   "frame_id": "20261004_105903_004275",
+   "ttc_scale_s": 1.0315026026385916,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 30,
+   "frame_id": "20261004_105903_004678",
+   "ttc_scale_s": 3.177702503795782,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 31,
+   "frame_id": "20261004_105903_004796",
+   "ttc_scale_s": 2.0751038245879387,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 32,
+   "frame_id": "20261004_105903_004800",
+   "ttc_scale_s": 3.4253565354055224,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 33,
+   "frame_id": "20261004_105903_004819",
+   "ttc_scale_s": 1.110425334744999,
+   "label": "UNCLEAR",
+   "note": "crossing two-wheelers at busy junction"
+  },
+  {
+   "idx": 34,
+   "frame_id": "20261004_105903_004831",
+   "ttc_scale_s": 1.083930119586856,
+   "label": "UNCLEAR",
+   "note": "same"
+  },
+  {
+   "idx": 35,
+   "frame_id": "20261004_105903_004839",
+   "ttc_scale_s": 1.3263191323153052,
+   "label": "UNCLEAR",
+   "note": "same"
+  },
+  {
+   "idx": 36,
+   "frame_id": "20261004_105903_004842",
+   "ttc_scale_s": 1.8649136047095636,
+   "label": "UNCLEAR",
+   "note": "same"
+  },
+  {
+   "idx": 37,
+   "frame_id": "20261004_105903_004846",
+   "ttc_scale_s": 1.2291316350595727,
+   "label": "UNCLEAR",
+   "note": "same"
+  },
+  {
+   "idx": 38,
+   "frame_id": "20261004_105903_004851",
+   "ttc_scale_s": 1.554595217177424,
+   "label": "UNCLEAR",
+   "note": "oncoming scooter at junction"
+  },
+  {
+   "idx": 39,
+   "frame_id": "20261004_105903_004912",
+   "ttc_scale_s": 1.9089771231560941,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 40,
+   "frame_id": "20261004_105903_004956",
+   "ttc_scale_s": 1.0631205890238193,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 41,
+   "frame_id": "20261004_105903_005024",
+   "ttc_scale_s": 1.3225973733540302,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 42,
+   "frame_id": "20261004_105903_005067",
+   "ttc_scale_s": 2.826217343970977,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 43,
+   "frame_id": "20261004_105903_005093",
+   "ttc_scale_s": 2.771979803964703,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 44,
+   "frame_id": "20261004_105903_005130",
+   "ttc_scale_s": 2.929625511645102,
+   "label": "UNCLEAR",
+   "note": "following a scooter closely in lane"
+  },
+  {
+   "idx": 45,
+   "frame_id": "20261004_105903_005139",
+   "ttc_scale_s": 2.604286030385899,
+   "label": "UNCLEAR",
+   "note": "same"
+  },
+  {
+   "idx": 46,
+   "frame_id": "20261004_105903_005148",
+   "ttc_scale_s": 0.7140612112725521,
+   "label": "UNCLEAR",
+   "note": "same"
+  },
+  {
+   "idx": 47,
+   "frame_id": "20261004_105903_005205",
+   "ttc_scale_s": 2.556921938276881,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 48,
+   "frame_id": "20261004_105903_005255",
+   "ttc_scale_s": 2.6277922390341995,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 49,
+   "frame_id": "20261004_105903_005271",
+   "ttc_scale_s": 2.3965733394370776,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 50,
+   "frame_id": "20261004_105903_005357",
+   "ttc_scale_s": 2.664627272306598,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 51,
+   "frame_id": "20261004_105903_005477",
+   "ttc_scale_s": 1.8371316208486017,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 52,
+   "frame_id": "20261004_105903_005692",
+   "ttc_scale_s": 1.2706987958242928,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 53,
+   "frame_id": "20261004_105903_005839",
+   "ttc_scale_s": 2.636601894542363,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 54,
+   "frame_id": "20261004_105903_005876",
+   "ttc_scale_s": 3.179270510220819,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 55,
+   "frame_id": "20261004_105903_005891",
+   "ttc_scale_s": 2.6504059912440465,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 56,
+   "frame_id": "20261004_111903_000265",
+   "ttc_scale_s": 2.4637342133130993,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 57,
+   "frame_id": "20261004_111903_000295",
+   "ttc_scale_s": 2.6198964592091984,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 58,
+   "frame_id": "20261004_111903_000419",
+   "ttc_scale_s": 3.420070927373224,
+   "label": "UNCLEAR",
+   "note": "closing on car stopping at red light"
+  },
+  {
+   "idx": 59,
+   "frame_id": "20261004_111903_001010",
+   "ttc_scale_s": 1.7519570331900627,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 60,
+   "frame_id": "20261004_111903_001683",
+   "ttc_scale_s": 1.6490677197834396,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 61,
+   "frame_id": "20261004_111903_001948",
+   "ttc_scale_s": 2.9943040660093323,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 62,
+   "frame_id": "20261004_111903_002025",
+   "ttc_scale_s": 2.483840772460299,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 63,
+   "frame_id": "20261004_111903_002325",
+   "ttc_scale_s": 2.4546006616387177,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 64,
+   "frame_id": "20261004_111903_002460",
+   "ttc_scale_s": 1.0905820725663942,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 65,
+   "frame_id": "20261004_111903_002811",
+   "ttc_scale_s": 3.0694743812316774,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 66,
+   "frame_id": "20261004_111903_002840",
+   "ttc_scale_s": 3.0350715035775946,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 67,
+   "frame_id": "20261004_111903_003635",
+   "ttc_scale_s": 0.8339371019880554,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 68,
+   "frame_id": "20261004_130656_001076",
+   "ttc_scale_s": 0.8506670332630326,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 69,
+   "frame_id": "20261004_130656_001188",
+   "ttc_scale_s": 2.1780560070542543,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 70,
+   "frame_id": "20261004_130656_001197",
+   "ttc_scale_s": 1.1102477378687121,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 71,
+   "frame_id": "20261004_130656_001317",
+   "ttc_scale_s": 3.259356027292455,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 72,
+   "frame_id": "20261004_130656_001393",
+   "ttc_scale_s": 3.388405854676323,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 73,
+   "frame_id": "20261004_130656_001679",
+   "ttc_scale_s": 2.604772620883814,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 74,
+   "frame_id": "20261004_130656_001730",
+   "ttc_scale_s": 2.9159368785194157,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 75,
+   "frame_id": "20261004_130656_003164",
+   "ttc_scale_s": 2.8503397723124038,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 76,
+   "frame_id": "20261004_130656_003170",
+   "ttc_scale_s": 2.5961930602363976,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 77,
+   "frame_id": "20261004_130656_003198",
+   "ttc_scale_s": 2.3444348397085766,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 78,
+   "frame_id": "20261004_130656_003245",
+   "ttc_scale_s": 2.9102540431053616,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 79,
+   "frame_id": "20261004_130656_003687",
+   "ttc_scale_s": 3.416504190514627,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 80,
+   "frame_id": "20261004_130656_003695",
+   "ttc_scale_s": 1.738605203999391,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 81,
+   "frame_id": "20261004_130656_004294",
+   "ttc_scale_s": 1.7066113427952307,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 82,
+   "frame_id": "20261004_130656_004948",
+   "ttc_scale_s": 2.772491255848444,
+   "label": "FALSE",
+   "category": "ADJ"
+  },
+  {
+   "idx": 83,
+   "frame_id": "20261004_130656_005397",
+   "ttc_scale_s": 2.41798912680333,
+   "label": "FALSE",
+   "category": "FAR"
+  },
+  {
+   "idx": 84,
+   "frame_id": "20261004_130656_005599",
+   "ttc_scale_s": 3.4401292828473062,
+   "label": "UNCLEAR",
+   "note": "closing on car queued at red light"
+  },
+  {
+   "idx": 85,
+   "frame_id": "20261004_130656_005637",
+   "ttc_scale_s": 2.818587305335696,
+   "label": "FALSE",
+   "category": "ADJ"
+  }
+ ]
+}

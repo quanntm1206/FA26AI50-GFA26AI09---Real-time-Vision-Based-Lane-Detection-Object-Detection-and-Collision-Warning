@@ -1,0 +1,475 @@
+{
+ "type": "arch",
+ "venue": "word",
+ "family": "sans",
+ "theme": "cvpr-pastel",
+ "font_size": 7,
+ "nodes": [
+  {
+   "id": "cu",
+   "shape": "box",
+   "pos": [
+    0,
+    7.6499999999999995
+   ],
+   "size": [
+    3.6,
+    0.8
+   ],
+   "kind": "#FFFFFF",
+   "label": "CULane",
+   "label_pos": "on",
+   "bold": true,
+   "edge_color": "#555555"
+  },
+  {
+   "id": "rcu",
+   "shape": "box",
+   "pos": [
+    8.2,
+    7.6499999999999995
+   ],
+   "size": [
+    4.4,
+    0.8
+   ],
+   "kind": "lane",
+   "label": "Lane: train and test\nF1 at IoU 0.5",
+   "label_pos": "on"
+  },
+  {
+   "id": "tcu",
+   "shape": "box",
+   "pos": [
+    5.0,
+    7.829999999999999
+   ],
+   "size": [
+    1.4,
+    0.44
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#333333",
+   "label": "opened",
+   "label_pos": "on"
+  },
+  {
+   "id": "bdd",
+   "shape": "box",
+   "pos": [
+    0,
+    6.699999999999999
+   ],
+   "size": [
+    3.6,
+    0.8
+   ],
+   "kind": "#FFFFFF",
+   "label": "BDD100K",
+   "label_pos": "on",
+   "bold": true,
+   "edge_color": "#555555"
+  },
+  {
+   "id": "rbdd",
+   "shape": "box",
+   "pos": [
+    8.2,
+    6.699999999999999
+   ],
+   "size": [
+    4.4,
+    0.8
+   ],
+   "kind": "object",
+   "label": "Objects and line type\ntrain / val / test",
+   "label_pos": "on"
+  },
+  {
+   "id": "tbdd",
+   "shape": "box",
+   "pos": [
+    5.0,
+    6.879999999999999
+   ],
+   "size": [
+    1.4,
+    0.44
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#333333",
+   "label": "opened",
+   "label_pos": "on"
+  },
+  {
+   "id": "kit",
+   "shape": "box",
+   "pos": [
+    0,
+    4.949999999999998
+   ],
+   "size": [
+    3.6,
+    0.8
+   ],
+   "kind": "#FFFFFF",
+   "label": "KITTI Tracking / Object",
+   "label_pos": "on",
+   "bold": true,
+   "edge_color": "#555555"
+  },
+  {
+   "id": "rkit",
+   "shape": "box",
+   "pos": [
+    8.2,
+    4.949999999999998
+   ],
+   "size": [
+    4.4,
+    0.8
+   ],
+   "kind": "depth",
+   "label": "Distance and TTC\nreplay",
+   "label_pos": "on"
+  },
+  {
+   "id": "tkit",
+   "shape": "box",
+   "pos": [
+    5.0,
+    5.129999999999998
+   ],
+   "size": [
+    1.4,
+    0.44
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#333333",
+   "label": "opened",
+   "label_pos": "on"
+  },
+  {
+   "id": "nus",
+   "shape": "box",
+   "pos": [
+    0,
+    3.999999999999999
+   ],
+   "size": [
+    3.6,
+    0.8
+   ],
+   "kind": "#FFFFFF",
+   "label": "nuScenes",
+   "label_pos": "on",
+   "bold": true,
+   "edge_color": "#555555"
+  },
+  {
+   "id": "rnus",
+   "shape": "box",
+   "pos": [
+    8.2,
+    3.999999999999999
+   ],
+   "size": [
+    4.4,
+    0.8
+   ],
+   "kind": "depth",
+   "label": "Cross-dataset check\n(nothing trained on it)",
+   "label_pos": "on"
+  },
+  {
+   "id": "tnus",
+   "shape": "box",
+   "pos": [
+    5.0,
+    4.179999999999999
+   ],
+   "size": [
+    1.4,
+    0.44
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#333333",
+   "label": "opened",
+   "label_pos": "on"
+  },
+  {
+   "id": "com",
+   "shape": "box",
+   "pos": [
+    0,
+    3.049999999999999
+   ],
+   "size": [
+    3.6,
+    0.8
+   ],
+   "kind": "#FFFFFF",
+   "label": "comma2k19",
+   "label_pos": "on",
+   "bold": true,
+   "edge_color": "#555555"
+  },
+  {
+   "id": "rcom",
+   "shape": "box",
+   "pos": [
+    8.2,
+    3.049999999999999
+   ],
+   "size": [
+    4.4,
+    0.8
+   ],
+   "kind": "neutral",
+   "label": "Radar-label false-onset\ncheck, 188 segments",
+   "label_pos": "on"
+  },
+  {
+   "id": "car",
+   "shape": "box",
+   "pos": [
+    0,
+    1.2999999999999987
+   ],
+   "size": [
+    3.6,
+    0.8
+   ],
+   "kind": "#FFFFFF",
+   "label": "CARLA",
+   "label_pos": "on",
+   "bold": true,
+   "edge_color": "#555555"
+  },
+  {
+   "id": "rcar",
+   "shape": "box",
+   "pos": [
+    8.2,
+    1.2999999999999987
+   ],
+   "size": [
+    4.4,
+    0.8
+   ],
+   "kind": "neutral",
+   "label": "Simulated warnable\nepisodes, closed loop",
+   "label_pos": "on"
+  },
+  {
+   "id": "tcar",
+   "shape": "box",
+   "pos": [
+    5.0,
+    1.4799999999999986
+   ],
+   "size": [
+    1.4,
+    0.44
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#333333",
+   "label": "opened",
+   "label_pos": "on"
+  },
+  {
+   "id": "a73",
+   "shape": "box",
+   "pos": [
+    0,
+    0.34999999999999853
+   ],
+   "size": [
+    3.6,
+    0.8
+   ],
+   "kind": "#FFFFFF",
+   "label": "A73 drive 2026-10-04",
+   "label_pos": "on",
+   "bold": true,
+   "edge_color": "#555555"
+  },
+  {
+   "id": "ra73",
+   "shape": "box",
+   "pos": [
+    8.2,
+    0.34999999999999853
+   ],
+   "size": [
+    4.4,
+    0.8
+   ],
+   "kind": "ours",
+   "label": "Owner-labelled warnings:\n4 development, 11 test segments",
+   "label_pos": "on"
+  },
+  {
+   "id": "ta73",
+   "shape": "box",
+   "pos": [
+    5.0,
+    0.5299999999999986
+   ],
+   "size": [
+    1.4,
+    0.44
+   ],
+   "kind": "#FFFFFF",
+   "edge_color": "#333333",
+   "label": "opened",
+   "label_pos": "on"
+  }
+ ],
+ "edges": [
+  {
+   "from": "cu",
+   "to": "tcu",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "tcu",
+   "to": "rcu",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "bdd",
+   "to": "tbdd",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "tbdd",
+   "to": "rbdd",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "kit",
+   "to": "tkit",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "tkit",
+   "to": "rkit",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "nus",
+   "to": "tnus",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "tnus",
+   "to": "rnus",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "com",
+   "to": "rcom",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "car",
+   "to": "tcar",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "tcar",
+   "to": "rcar",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "a73",
+   "to": "ta73",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  },
+  {
+   "from": "ta73",
+   "to": "ra73",
+   "from_anchor": "right",
+   "to_anchor": "left"
+  }
+ ],
+ "panels": [
+  {
+   "id": "p_cu",
+   "rect": [
+    -0.3,
+    6.499999999999999,
+    12.9,
+    8.95
+   ],
+   "title": "Public training data",
+   "title_pos": "top",
+   "style": "dashed"
+  },
+  {
+   "id": "p_kit",
+   "rect": [
+    -0.3,
+    2.8499999999999988,
+    12.9,
+    6.249999999999998
+   ],
+   "title": "Replay and checks",
+   "title_pos": "top",
+   "style": "dashed"
+  },
+  {
+   "id": "p_car",
+   "rect": [
+    -0.3,
+    0.14999999999999852,
+    12.9,
+    2.5999999999999988
+   ],
+   "title": "Simulation and own drive",
+   "title_pos": "top",
+   "style": "dashed"
+  }
+ ],
+ "texts": [
+  {
+   "x": 1.8,
+   "y": 9.149999999999999,
+   "text": "Dataset",
+   "size": 7,
+   "ha": "center",
+   "va": "bottom",
+   "color": "#333333"
+  },
+  {
+   "x": 10.4,
+   "y": 9.149999999999999,
+   "text": "Role",
+   "size": 7,
+   "ha": "center",
+   "va": "bottom",
+   "color": "#333333"
+  },
+  {
+   "x": -0.3,
+   "y": -0.2,
+   "text": "opened = test set opened under a registered rule",
+   "size": 7,
+   "ha": "left",
+   "va": "top"
+  }
+ ]
+}

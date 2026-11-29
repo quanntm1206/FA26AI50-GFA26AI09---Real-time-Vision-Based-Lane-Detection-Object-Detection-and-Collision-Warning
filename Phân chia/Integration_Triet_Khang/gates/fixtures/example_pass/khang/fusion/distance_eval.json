@@ -1,0 +1,42 @@
+{
+ "schema": "handoff-distance-eval-v1",
+ "dataset": "SYNTHETIC_FIXTURE_NOT_A_RESULT",
+ "gt_source": "carla_actor_geometry",
+ "frames": 10,
+ "objects": 100,
+ "detector_model_id": "yolo11s-seg",
+ "depth_model_id": "depth-anything-v2-metric-outdoor-small",
+ "methods": {
+  "mask_median": {
+   "n": 100,
+   "coverage": 0.95,
+   "MAE_m": 1.0,
+   "AbsRel": 0.05,
+   "p90_abs_err_m": 2.0
+  },
+  "box_core_median": {
+   "n": 100,
+   "coverage": 0.95,
+   "MAE_m": 1.0,
+   "AbsRel": 0.05,
+   "p90_abs_err_m": 2.0
+  },
+  "box_full_median": {
+   "n": 100,
+   "coverage": 0.95,
+   "MAE_m": 1.0,
+   "AbsRel": 0.05,
+   "p90_abs_err_m": 2.0
+  },
+  "fused": {
+   "n": 100,
+   "coverage": 0.95,
+   "MAE_m": 1.0,
+   "AbsRel": 0.05,
+   "p90_abs_err_m": 2.0
+  }
+ },
+ "per_class": {},
+ "size_prior_sha256": "17647020ec2836dcee4e8f21229acbb18d3639926c425d61665a0fa93b20a363",
+ "tuned_on_this_set": false
+}

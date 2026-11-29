@@ -1,0 +1,100 @@
+{
+ "schema": "size-prior-v1",
+ "status": "filled",
+ "owner": "Khang",
+ "use": "object_length/width/height_m and dimension_sigma_m inputs of adas_baselines.depth.geometric.estimate_size_range",
+ "rules": [
+  "every value must be a positive number in metres; sigma = 1 standard deviation of the class population, not a guess",
+  "citation must name a verifiable source (dataset statistics such as KITTI/nuScenes 3D box stats, or a published standard) with URL and access date",
+  "do NOT tune priors on the CARLA evaluation set used for distance_eval.json"
+ ],
+ "classes": {
+  "car": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "truck": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "bus": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "person": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "bicycle": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "motorcycle": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  }
+ },
+ "vehicle_types_rule": "one entry per class of protocol/vehicle_type_protocol_v1.json heads (car head: low, tall, pickup, minibus_van; truck head runtime outputs: pickup, work_van, heavy_truck (= single_unit + articulated, protocol/vehicle_type_inference_v1.json output_label_map); 'pickup' is shared), same fields and citation rule as 'classes'. Fusion uses vehicle_types[vehicle_type.label] when the track_frame detection carries vehicle_type, else classes.car/truck. Suggested use: mix with the class prior by vehicle_type.confidence.",
+ "vehicle_types": {
+  "low": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "tall": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "pickup": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "minibus_van": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "work_van": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  },
+  "heavy_truck": {
+   "length_m": 1.0,
+   "width_m": 1.0,
+   "height_m": 1.0,
+   "sigma_m": 0.2,
+   "citation": "SYNTHETIC_FIXTURE_NOT_A_RESULT https://example.invalid"
+  }
+ }
+}

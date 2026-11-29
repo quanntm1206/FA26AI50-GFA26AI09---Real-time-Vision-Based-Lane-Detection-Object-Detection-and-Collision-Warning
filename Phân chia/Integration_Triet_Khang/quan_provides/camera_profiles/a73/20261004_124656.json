@@ -1,0 +1,27 @@
+{
+  "schema": "camera-profile-v1",
+  "camera_id": "a73_20261004_124656",
+  "image_width": 1920,
+  "image_height": 1080,
+  "fx": 1278.315703125,
+  "fy": 1278.315703125,
+  "cx": 960.0,
+  "cy": 540.0,
+  "distortion_coefficients": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "camera_height_m": 1.5,
+  "camera_pitch_deg": -0.7,
+  "camera_yaw_deg": 3.15,
+  "camera_roll_deg": 1.26,
+  "camera_offset_from_vehicle_center_m": 0.0,
+  "calibration_method": "A73 sensor intrinsics scaled to 1920x1080 + centre principal point + pitch self-calibrated from lane parallelism + user height estimate 1.5 m",
+  "calibration_error": 0.0,
+  "calibration_valid": false,
+  "source": "A73 RAW session 20261004_124656; height_source=user estimate 2026-10-08",
+  "notes": "Assumptions:\n- active_array width 4000 px; video 1920x1080; scale=0.48\n- centred 16:9 crop of 4:3 active array; crop_height=2250.0\n- camera.json cx=cy=0 treated as unknown -> principal point at video centre\n- distortion coefficients set to zeros (unknown)\n- gravity_pitch_deg_median=1.92 (raw from frames.csv); camera_pitch_deg = gravity * pitch_sign(1.0)\n- camera_roll_deg = median gravity roll for speed_mps>3 -> 1.26\n- camera_height_m=1.5 from: user estimate 2026-10-08\n- camera_yaw_deg=0; offset_from_vehicle_center_m=0 (windshield centre / forward)\n- calibration_valid=false (not a surveyed calibration)\n- vehicle_setup.json present: vehicle_setup.json | 2026-10-08: pitch self-calibrated (see pitch_calibration); height still an estimate -> absolute metres carry ~+-7 % scale uncertainty (1.4-1.6 m); calibration_valid stays false until height/intrinsics are measured.\n- 2026-10-09: camera_yaw_deg self-calibrated from lane heading (see yaw_calibration); was 0. Mount yaw ~4.1-4.3 deg until 10:20, ~2.4-3.2 deg from 10:59 (phone re-mounted)."
+}

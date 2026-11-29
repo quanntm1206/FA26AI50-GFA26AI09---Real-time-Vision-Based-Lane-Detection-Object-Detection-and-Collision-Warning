@@ -1,0 +1,41 @@
+{
+  "mAP50": 0.5849154459662146,
+  "mAP50_95": 0.33315276987563036,
+  "per_class": {
+    "pedestrian": 0.3572500946145525,
+    "rider": 0.26145474518540984,
+    "car": 0.5158615958057353,
+    "truck": 0.49418852964939897,
+    "bus": 0.512865395511461,
+    "train": 0.0011416091690117374,
+    "motorcycle": 0.2507375464768234,
+    "bicycle": 0.26586425773748507,
+    "traffic light": 0.27434168301731193,
+    "traffic sign": 0.3978222415891134
+  },
+  "args": {
+    "passed": {
+      "data": "/home/admin_mugen/adas_object_work/datasets/bdd100k_det_yolo/data.yaml",
+      "split": "val",
+      "imgsz": 960,
+      "batch": 16,
+      "workers": 4,
+      "plots": false
+    },
+    "not_passed": [
+      "conf",
+      "iou",
+      "half",
+      "rect"
+    ],
+    "effective": {
+      "data": "/home/admin_mugen/adas_object_work/datasets/bdd100k_det_yolo/data.yaml",
+      "split": "val",
+      "imgsz": 960,
+      "batch": 16,
+      "workers": 4,
+      "plots": false,
+      "rect": true
+    }
+  }
+}

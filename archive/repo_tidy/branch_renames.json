@@ -1,0 +1,12 @@
+{
+ "object/d4-20261020-base": "object/dev-d4-base",
+ "object/e5-phone-students": "object/exp-e5-phone-students",
+ "object/machines-light-medium-heavy-20261003": "object/dev-machines-root",
+ "object/machine-1-light-yolov10s": "object/train-m1-yolov10s",
+ "object/machine-2-medium-yolo11s": "object/train-m2-yolo11s",
+ "object/machine-3-heavy-yolov8s": "object/train-m3-yolov8s",
+ "khang/pipeline-handoff-20261007": "pipeline/feat-khang-handoff",
+ "khang/prototype-pipeline-v1": "pipeline/feat-khang-prototype-v1",
+ "lane/task2-repro-20261025": "lane/exp-task2-repro",
+ "chore/repo-tidy": "tooling/feat-repo-tidy"
+}

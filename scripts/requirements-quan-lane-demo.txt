@@ -1,0 +1,7 @@
+# Versions verified in the local Windows 2026-10-01 demo environment.
+# These are reproducibility pins, not a claim that they are latest releases.
+Flask==3.1.3
+numpy==2.4.6
+onnxruntime==1.26.0
+opencv-contrib-python-headless==4.13.0.92
+pillow==12.2.0

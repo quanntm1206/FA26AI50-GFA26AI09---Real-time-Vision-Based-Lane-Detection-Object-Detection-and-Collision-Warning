@@ -1,0 +1,88 @@
+{
+  "schema": "fly_looming_public_ttc_validation",
+  "schema_version": 1,
+  "protocol_version": "v14-validation",
+  "status": "preregistered",
+  "split": "sealed_validation",
+  "artifact_root": "artifacts/depth/looming_v14_validation",
+  "experimental_method_id": "looming_time_to_contact_experimental",
+  "registered_in_ttc_methods": false,
+  "goal_ledger": "artifacts/depth/looming_research_v11_v30/goal_state.json",
+  "dev_source": {
+    "final_summary": "artifacts/depth/looming_v14/fly_looming_v14_dev_20260930_104640/final_summary.json",
+    "final_summary_sha256": "5170c8efb8302815652cbb8099cb47dde4b3272991477af99446d17f367a22b9",
+    "calibration": "artifacts/depth/looming_v14/fly_looming_v14_dev_20260930_104640/calibration.json",
+    "calibration_sha256": "e8d3ba7f75cd5334d2be13fa3187a2098e02a13f9f4f39c30cd724d880154623",
+    "runtime": "artifacts/depth/looming_v14/fly_looming_v14_dev_20260930_104640/runtime.json",
+    "runtime_sha256": "31c5a4486da3d1daad023aff2f8f5d896e808ee58830088a457e3edff9c907f0"
+  },
+  "dataset": {
+    "id": "nuScenes v1.0-trainval CAM_FRONT",
+    "protocol_audit": "artifacts/depth/looming_research/nuscenes_protocol_audit.json",
+    "protocol_audit_sha256": "da19c0a0d16b5f14d09a3611eb8a42e4e49edf498573c71d6b81e41f9bf15c32",
+    "keyframe_tracks": "artifacts/depth/looming_research/nuscenes_keyframe_tracks.jsonl",
+    "keyframe_tracks_sha256": "880baf9c0c210151dbadab011ac5abcfc9b8218ffe4c71dd898fa6a18157e859",
+    "oracle_events": "artifacts/depth/looming_research/nuscenes_oracle_ttc_events.jsonl",
+    "oracle_events_sha256": "cb75f0453b68b8680b7201d0e7ecde0f191e53e55addb76e5d935f913dff1a14"
+  },
+  "frozen_parameters": {
+    "baseline_method": "finite_difference",
+    "alpha": 0.1462973014779206,
+    "baseline_only_scale": 0.9926075948046075,
+    "height_calibration": {
+      "transform": "log_inverse_rate_linear",
+      "coefficients": [
+        6.455167050260068,
+        -5.313441255728409
+      ],
+      "ridge": 1e-06,
+      "fitted_count": 1579,
+      "fitted_sequence_count": 82
+    },
+    "oracle": {
+      "baseline_history_frames": 5,
+      "closing_epsilon_mps": 0.05
+    }
+  },
+  "validation_policy": {
+    "maximum_evaluations": 1,
+    "requires_dev_gate_pass": true,
+    "refit_on_validation": false,
+    "tune_from_validation": false,
+    "mark_consumed_before_data_access": true
+  },
+  "calibration": {
+    "bootstrap": {
+      "unit": "scene",
+      "repetitions": 2000,
+      "confidence_level": 0.95,
+      "seed": 17
+    }
+  },
+  "gates": {
+    "minimum_finite_events": 200,
+    "minimum_sequences": 10,
+    "minimum_coverage": 0.8,
+    "minimum_mae_improvement_fraction": 0.05,
+    "minimum_rmse_improvement_fraction": 0.05,
+    "bootstrap_improvement_lower_bound": 0.0,
+    "maximum_dangerous_recall_regression_pp": 1.0,
+    "maximum_false_warning_relative_increase": 0.1,
+    "maximum_subgroup_missed_danger_regression_pp": 5.0,
+    "detector_p95_ms_max": 10.0,
+    "incremental_rss_mb_max": 100.0,
+    "runtime_median_drift_fraction_max": 0.1,
+    "require_looming_attribution": true
+  },
+  "warning_protocol": {
+    "dangerous_ttc_seconds": 3.0,
+    "warning_ttc_seconds": 1.5,
+    "looming_must_not_suppress_existing_warning": true,
+    "outside_ego_path_forward_warning": false
+  },
+  "hypothesis": {
+    "candidate": "V14 continuous clipped-median alpha fitted only on research_dev",
+    "success_condition": "all preregistered quantitative TTC, bootstrap, safety, attribution, coverage, and inherited runtime gates pass on the one-shot sealed validation",
+    "failure_action": "reject V14 and stop the V11-V30 goal without tuning from sealed validation"
+  }
+}

@@ -1,0 +1,47 @@
+{
+ "foldA_gt_sensitivity": {
+  "d4_minus_d1_final_gt": 0.0006931570290344968,
+  "ci_final": [
+   -0.03657622466017767,
+   0.05550418779437824
+  ],
+  "d4_minus_d1_pre_unjudged_gt": -0.02356916441125989,
+  "ci_pre": [
+   -0.055303573986668644,
+   0.029235172915563892
+  ],
+  "d1_ap_final_gt": 0.6658940411183685,
+  "d1_ap_pre_unjudged_gt": 0.7025405588175065
+ },
+ "foldB_gt_sensitivity": {
+  "d4_minus_d1_final_gt": 0.034069589365742114,
+  "ci_final": [
+   0.004126119471154982,
+   0.06201100527022491
+  ],
+  "d4_minus_d1_pre_unjudged_gt": 0.010884907248831954,
+  "ci_pre": [
+   -0.02344718838109521,
+   0.03681904283573105
+  ],
+  "d1_ap_final_gt": 0.6598178182050739,
+  "d1_ap_pre_unjudged_gt": 0.6993689939553452
+ },
+ "pooled_2fold": {
+  "mean": 0.017381373197388306,
+  "ci95": [
+   -0.005862906293311232,
+   0.048263452052922456
+  ],
+  "ci_above_zero": false
+ },
+ "heterogeneity_B_minus_A": {
+  "mean": 0.03337643233670762,
+  "ci95": [
+   -0.02954434464216903,
+   0.08005976110750866
+  ],
+  "ci_excludes_zero": false
+ },
+ "method": "session-cluster bootstrap per fold (folds independent), 2000 draws; pooled = mean of fold effects"
+}

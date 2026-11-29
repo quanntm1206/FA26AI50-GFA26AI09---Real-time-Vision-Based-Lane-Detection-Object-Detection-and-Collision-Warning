@@ -1,0 +1,15 @@
+{
+ "schema": "quan-near-wheel-manual-review-v1",
+ "reviewer": "agent visual review (Claude), human_verified=false; named human review pending",
+ "created_utc": "2026-10-02T02:54:23.944464+00:00",
+ "gallery": "manual_review_gallery_v6.jpg",
+ "gallery_sha256": "4a11ff48d5b5a769464fc56bf8b05f528e009f9d60bbe418cb8ad3f94c24bc27",
+ "selection_sha256": "b865b4710b5d076370cb83f82707fda8422aa7dba7a2d2e050d666a6f3bbf215",
+ "findings": {
+  "first_hit_frames": "tyre on/over the paint in every first-hit frame; margins +0.045..+0.114 m -> crossed plausible",
+  "return_frames": "tyre back inside the lane next to the paint; margins negative -> not_crossed plausible",
+  "unknown_frames": "margins ~+-0.02 m (tyre on the paint centre) -> abstention appropriate",
+  "oracle_disagreements": "3 frames (curve_left f27/f28, straight_left f76), labels crossed with margin 0.03-0.14 m; oracle uses map lane_width/2 edge which can differ from the painted stripe centre by centimetres; kept as known limitation"
+ },
+ "verdict": "labels consistent with imagery for all 24 pre-selected cases; no relabel"
+}

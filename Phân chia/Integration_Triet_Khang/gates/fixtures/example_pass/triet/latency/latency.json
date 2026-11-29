@@ -1,0 +1,122 @@
+{
+ "schema": "object-rv2-latency-v1",
+ "environment": {
+  "torch": "2.11.0+cu128",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "half": true
+ },
+ "images": 300,
+ "rounds": 3,
+ "models": {
+  "yolov10s": {
+   "preprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "inference": {
+    "p50": 6.0,
+    "p95": 7.0,
+    "mean": 6.2
+   },
+   "postprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "total": {
+    "p50": 8.0,
+    "p95": 10.0,
+    "mean": 8.4
+   }
+  },
+  "yolo11s": {
+   "preprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "inference": {
+    "p50": 6.0,
+    "p95": 7.0,
+    "mean": 6.2
+   },
+   "postprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "total": {
+    "p50": 8.0,
+    "p95": 10.0,
+    "mean": 8.4
+   }
+  },
+  "yolov8s": {
+   "preprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "inference": {
+    "p50": 6.0,
+    "p95": 7.0,
+    "mean": 6.2
+   },
+   "postprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "total": {
+    "p50": 8.0,
+    "p95": 10.0,
+    "mean": 8.4
+   }
+  },
+  "yolo11s-seg": {
+   "preprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "inference": {
+    "p50": 6.0,
+    "p95": 7.0,
+    "mean": 6.2
+   },
+   "postprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "total": {
+    "p50": 8.0,
+    "p95": 10.0,
+    "mean": 8.4
+   }
+  },
+  "yolov8s-seg": {
+   "preprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "inference": {
+    "p50": 6.0,
+    "p95": 7.0,
+    "mean": 6.2
+   },
+   "postprocess": {
+    "p50": 1.0,
+    "p95": 1.5,
+    "mean": 1.1
+   },
+   "total": {
+    "p50": 8.0,
+    "p95": 10.0,
+    "mean": 8.4
+   }
+  }
+ }
+}

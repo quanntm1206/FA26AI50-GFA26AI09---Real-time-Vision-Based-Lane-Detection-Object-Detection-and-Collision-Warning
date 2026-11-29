@@ -1,0 +1,518 @@
+{
+ "note": "Review 2 (object): A73 fold-B confusion matrices + failure-case categories, D1 vs D4.1 (conf >= 0.25).\nTruth = pooled human review objects (dedup groups collapsed; the 167 objects added by the unjudged review are NOT\nincluded here, so D1 has a small advantage). Predictions class-agnostic greedy match IoU >= 0.5 (largest truth first).\nFP categories (prediction with no IoU>=0.5 truth): duplicate (IoU>=0.5 with an already-matched truth), mislocalized\n(0.1 <= IoU < 0.5 with some truth), background (IoU < 0.1 with every truth). Wrong-class = matched with another label.\nFN by box height bin, class, source. Outputs json + PNG next to this script (charts as code; data in the json).",
+ "n_frames": 280,
+ "n_truth": 2824,
+ "models": {
+  "D1": {
+   "n_pred": 2914,
+   "confusion": {
+    "bicycle->MISSED": 10,
+    "bicycle->bicycle": 19,
+    "bicycle->motorcycle": 7,
+    "bicycle->pedestrian": 1,
+    "bus->MISSED": 1,
+    "bus->bus": 8,
+    "bus->car": 2,
+    "bus->truck": 4,
+    "car->MISSED": 74,
+    "car->bus": 3,
+    "car->car": 889,
+    "car->motorcycle": 1,
+    "car->rider": 1,
+    "car->truck": 17,
+    "motorcycle->MISSED": 84,
+    "motorcycle->bicycle": 51,
+    "motorcycle->car": 9,
+    "motorcycle->motorcycle": 354,
+    "motorcycle->pedestrian": 6,
+    "motorcycle->rider": 14,
+    "pedestrian->MISSED": 9,
+    "pedestrian->pedestrian": 49,
+    "pedestrian->rider": 2,
+    "rider->MISSED": 97,
+    "rider->bicycle": 2,
+    "rider->car": 5,
+    "rider->motorcycle": 25,
+    "rider->pedestrian": 126,
+    "rider->rider": 341,
+    "traffic light->MISSED": 5,
+    "traffic light->traffic light": 35,
+    "traffic light->traffic sign": 3,
+    "traffic sign->MISSED": 82,
+    "traffic sign->car": 1,
+    "traffic sign->traffic light": 2,
+    "traffic sign->traffic sign": 428,
+    "truck->MISSED": 3,
+    "truck->bus": 5,
+    "truck->car": 1,
+    "truck->truck": 48
+   },
+   "fp_categories": {
+    "wrong_class": [
+     288,
+     0.388
+    ],
+    "background": [
+     246,
+     0.331
+    ],
+    "duplicate": [
+     167,
+     0.225
+    ],
+    "mislocalized": [
+     42,
+     0.057
+    ]
+   },
+   "fn_total": 365,
+   "fn_by": {
+    "size": {
+     "25-64": [
+      178,
+      0.488
+     ],
+     ">=64": [
+      126,
+      0.345
+     ],
+     "<25": [
+      61,
+      0.167
+     ]
+    },
+    "class": {
+     "rider": [
+      97,
+      0.266
+     ],
+     "motorcycle": [
+      84,
+      0.23
+     ],
+     "traffic sign": [
+      82,
+      0.225
+     ],
+     "car": [
+      74,
+      0.203
+     ],
+     "bicycle": [
+      10,
+      0.027
+     ],
+     "pedestrian": [
+      9,
+      0.025
+     ],
+     "traffic light": [
+      5,
+      0.014
+     ],
+     "truck": [
+      3,
+      0.008
+     ],
+     "bus": [
+      1,
+      0.003
+     ]
+    },
+    "source": {
+     "A73": [
+      300,
+      0.822
+     ],
+     "dashcam": [
+      65,
+      0.178
+     ]
+    }
+   }
+  },
+  "D4.1 s17": {
+   "n_pred": 2885,
+   "confusion": {
+    "bicycle->MISSED": 14,
+    "bicycle->bicycle": 3,
+    "bicycle->motorcycle": 18,
+    "bicycle->rider": 2,
+    "bus->MISSED": 3,
+    "bus->bus": 4,
+    "bus->car": 3,
+    "bus->truck": 5,
+    "car->MISSED": 154,
+    "car->car": 805,
+    "car->motorcycle": 6,
+    "car->rider": 2,
+    "car->truck": 18,
+    "motorcycle->MISSED": 57,
+    "motorcycle->bicycle": 1,
+    "motorcycle->car": 5,
+    "motorcycle->motorcycle": 431,
+    "motorcycle->pedestrian": 3,
+    "motorcycle->rider": 21,
+    "pedestrian->MISSED": 19,
+    "pedestrian->motorcycle": 1,
+    "pedestrian->pedestrian": 27,
+    "pedestrian->rider": 13,
+    "rider->MISSED": 76,
+    "rider->car": 4,
+    "rider->motorcycle": 23,
+    "rider->pedestrian": 30,
+    "rider->rider": 463,
+    "traffic light->MISSED": 21,
+    "traffic light->traffic light": 20,
+    "traffic light->traffic sign": 2,
+    "traffic sign->MISSED": 119,
+    "traffic sign->car": 1,
+    "traffic sign->traffic light": 3,
+    "traffic sign->traffic sign": 390,
+    "truck->MISSED": 4,
+    "truck->bus": 1,
+    "truck->car": 5,
+    "truck->truck": 47
+   },
+   "fp_categories": {
+    "background": [
+     233,
+     0.335
+    ],
+    "duplicate": [
+     206,
+     0.296
+    ],
+    "wrong_class": [
+     167,
+     0.24
+    ],
+    "mislocalized": [
+     89,
+     0.128
+    ]
+   },
+   "fn_total": 467,
+   "fn_by": {
+    "size": {
+     "25-64": [
+      195,
+      0.418
+     ],
+     "<25": [
+      174,
+      0.373
+     ],
+     ">=64": [
+      98,
+      0.21
+     ]
+    },
+    "class": {
+     "car": [
+      154,
+      0.33
+     ],
+     "traffic sign": [
+      119,
+      0.255
+     ],
+     "rider": [
+      76,
+      0.163
+     ],
+     "motorcycle": [
+      57,
+      0.122
+     ],
+     "traffic light": [
+      21,
+      0.045
+     ],
+     "pedestrian": [
+      19,
+      0.041
+     ],
+     "bicycle": [
+      14,
+      0.03
+     ],
+     "truck": [
+      4,
+      0.009
+     ],
+     "bus": [
+      3,
+      0.006
+     ]
+    },
+    "source": {
+     "A73": [
+      378,
+      0.809
+     ],
+     "dashcam": [
+      89,
+      0.191
+     ]
+    }
+   }
+  },
+  "D4.1 s29": {
+   "n_pred": 2882,
+   "confusion": {
+    "bicycle->MISSED": 13,
+    "bicycle->bicycle": 3,
+    "bicycle->motorcycle": 19,
+    "bicycle->rider": 2,
+    "bus->MISSED": 2,
+    "bus->bus": 3,
+    "bus->car": 4,
+    "bus->truck": 6,
+    "car->MISSED": 151,
+    "car->car": 805,
+    "car->motorcycle": 7,
+    "car->rider": 2,
+    "car->truck": 20,
+    "motorcycle->MISSED": 64,
+    "motorcycle->bicycle": 2,
+    "motorcycle->car": 4,
+    "motorcycle->motorcycle": 427,
+    "motorcycle->pedestrian": 2,
+    "motorcycle->rider": 19,
+    "pedestrian->MISSED": 20,
+    "pedestrian->motorcycle": 1,
+    "pedestrian->pedestrian": 28,
+    "pedestrian->rider": 11,
+    "rider->MISSED": 76,
+    "rider->bicycle": 1,
+    "rider->car": 3,
+    "rider->motorcycle": 23,
+    "rider->pedestrian": 33,
+    "rider->rider": 460,
+    "traffic light->MISSED": 23,
+    "traffic light->traffic light": 17,
+    "traffic light->traffic sign": 3,
+    "traffic sign->MISSED": 130,
+    "traffic sign->car": 1,
+    "traffic sign->traffic light": 1,
+    "traffic sign->traffic sign": 380,
+    "traffic sign->truck": 1,
+    "truck->MISSED": 3,
+    "truck->bus": 2,
+    "truck->car": 7,
+    "truck->truck": 45
+   },
+   "fp_categories": {
+    "background": [
+     247,
+     0.346
+    ],
+    "duplicate": [
+     199,
+     0.279
+    ],
+    "wrong_class": [
+     174,
+     0.244
+    ],
+    "mislocalized": [
+     94,
+     0.132
+    ]
+   },
+   "fn_total": 482,
+   "fn_by": {
+    "size": {
+     "25-64": [
+      201,
+      0.417
+     ],
+     "<25": [
+      170,
+      0.353
+     ],
+     ">=64": [
+      111,
+      0.23
+     ]
+    },
+    "class": {
+     "car": [
+      151,
+      0.313
+     ],
+     "traffic sign": [
+      130,
+      0.27
+     ],
+     "rider": [
+      76,
+      0.158
+     ],
+     "motorcycle": [
+      64,
+      0.133
+     ],
+     "traffic light": [
+      23,
+      0.048
+     ],
+     "pedestrian": [
+      20,
+      0.041
+     ],
+     "bicycle": [
+      13,
+      0.027
+     ],
+     "truck": [
+      3,
+      0.006
+     ],
+     "bus": [
+      2,
+      0.004
+     ]
+    },
+    "source": {
+     "A73": [
+      395,
+      0.82
+     ],
+     "dashcam": [
+      87,
+      0.18
+     ]
+    }
+   }
+  },
+  "D4.1 s43": {
+   "n_pred": 2842,
+   "confusion": {
+    "bicycle->MISSED": 15,
+    "bicycle->bicycle": 4,
+    "bicycle->motorcycle": 16,
+    "bicycle->rider": 2,
+    "bus->MISSED": 3,
+    "bus->bus": 3,
+    "bus->car": 3,
+    "bus->truck": 6,
+    "car->MISSED": 158,
+    "car->car": 797,
+    "car->motorcycle": 6,
+    "car->rider": 3,
+    "car->truck": 21,
+    "motorcycle->MISSED": 66,
+    "motorcycle->bicycle": 4,
+    "motorcycle->car": 4,
+    "motorcycle->motorcycle": 425,
+    "motorcycle->pedestrian": 2,
+    "motorcycle->rider": 17,
+    "pedestrian->MISSED": 20,
+    "pedestrian->motorcycle": 1,
+    "pedestrian->pedestrian": 24,
+    "pedestrian->rider": 15,
+    "rider->MISSED": 82,
+    "rider->car": 5,
+    "rider->motorcycle": 21,
+    "rider->pedestrian": 32,
+    "rider->rider": 456,
+    "traffic light->MISSED": 23,
+    "traffic light->traffic light": 18,
+    "traffic light->traffic sign": 2,
+    "traffic sign->MISSED": 117,
+    "traffic sign->traffic light": 2,
+    "traffic sign->traffic sign": 393,
+    "traffic sign->truck": 1,
+    "truck->MISSED": 4,
+    "truck->bus": 3,
+    "truck->car": 6,
+    "truck->truck": 44
+   },
+   "fp_categories": {
+    "background": [
+     228,
+     0.336
+    ],
+    "duplicate": [
+     192,
+     0.283
+    ],
+    "wrong_class": [
+     172,
+     0.254
+    ],
+    "mislocalized": [
+     86,
+     0.127
+    ]
+   },
+   "fn_total": 488,
+   "fn_by": {
+    "size": {
+     "25-64": [
+      207,
+      0.424
+     ],
+     "<25": [
+      172,
+      0.352
+     ],
+     ">=64": [
+      109,
+      0.223
+     ]
+    },
+    "class": {
+     "car": [
+      158,
+      0.324
+     ],
+     "traffic sign": [
+      117,
+      0.24
+     ],
+     "rider": [
+      82,
+      0.168
+     ],
+     "motorcycle": [
+      66,
+      0.135
+     ],
+     "traffic light": [
+      23,
+      0.047
+     ],
+     "pedestrian": [
+      20,
+      0.041
+     ],
+     "bicycle": [
+      15,
+      0.031
+     ],
+     "truck": [
+      4,
+      0.008
+     ],
+     "bus": [
+      3,
+      0.006
+     ]
+    },
+    "source": {
+     "A73": [
+      395,
+      0.809
+     ],
+     "dashcam": [
+      93,
+      0.191
+     ]
+    }
+   }
+  }
+ }
+}

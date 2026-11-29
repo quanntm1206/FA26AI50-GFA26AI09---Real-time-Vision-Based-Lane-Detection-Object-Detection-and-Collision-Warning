@@ -1,0 +1,243 @@
+{
+ "agreement_owner_review_vs_labeller2_0501_0984": {
+  "n": 484,
+  "label": {
+   "pct": 0.9958677685950413,
+   "kappa": 0.9901537960777932
+  },
+  "valid_threat": {
+   "pct": 0.859504132231405,
+   "kappa": 0.07001977959875713,
+   "owner_y": 71,
+   "labeller2_y": 3
+  },
+  "nuisance_among_valid_n_both": {
+   "n": 269,
+   "pct": 0.9739776951672863,
+   "kappa": 0.9004072565716402,
+   "owner_f": 231,
+   "labeller2_f": 224
+  },
+  "label_counts_owner": {
+   "valid": 340,
+   "invalid": 144,
+   "unsure": 0
+  },
+  "label_counts_labeller2": {
+   "valid": 338,
+   "invalid": 146,
+   "unsure": 0
+  }
+ },
+ "unlabelled_in_reviewed_full": [
+  "x75_0060"
+ ],
+ "reviewed_full_counts": {
+  "valid": 702,
+  "invalid": 275,
+  "unsure": 6,
+  "": 1
+ },
+ "unreviewed_full_counts": {
+  "valid": 700,
+  "invalid": 277,
+  "unsure": 6,
+  "": 1
+ },
+ "owner_vs_labeller2_threat_y_share_valid": {
+  "half1_owner": [
+   112,
+   363
+  ],
+  "half2_review": [
+   71,
+   340
+  ]
+ },
+ "shares_reviewed": {
+  "VCA_A": {
+   "n": 373,
+   "invalid": 20,
+   "valid": 353,
+   "unsure": 0,
+   "nuisance": 246
+  },
+  "SDI": {
+   "n": 172,
+   "invalid": 38,
+   "valid": 132,
+   "unsure": 2,
+   "nuisance": 69
+  },
+  "PHONE_NAIVE": {
+   "n": 95,
+   "invalid": 16,
+   "valid": 79,
+   "unsure": 0,
+   "nuisance": 29
+  },
+  "OADAS_A": {
+   "n": 199,
+   "invalid": 98,
+   "valid": 100,
+   "unsure": 1,
+   "nuisance": 62
+  },
+  "LYNE": {
+   "n": 139,
+   "invalid": 46,
+   "valid": 93,
+   "unsure": 0,
+   "nuisance": 30
+  },
+  "PHONE_OURS": {
+   "n": 35,
+   "invalid": 20,
+   "valid": 15,
+   "unsure": 0,
+   "nuisance": 2
+  },
+  "VCA": {
+   "n": 107,
+   "invalid": 43,
+   "valid": 61,
+   "unsure": 3,
+   "nuisance": 27
+  },
+  "OURS_PC": {
+   "n": 69,
+   "invalid": 45,
+   "valid": 24,
+   "unsure": 0,
+   "nuisance": 6
+  },
+  "LYNE_A": {
+   "n": 92,
+   "invalid": 56,
+   "valid": 36,
+   "unsure": 0,
+   "nuisance": 10
+  },
+  "LYNE_PHONE": {
+   "n": 38,
+   "invalid": 12,
+   "valid": 26,
+   "unsure": 0,
+   "nuisance": 13
+  },
+  "OURS": {
+   "n": 17,
+   "invalid": 8,
+   "valid": 9,
+   "unsure": 0,
+   "nuisance": 0
+  },
+  "FP": {
+   "n": 39,
+   "invalid": 10,
+   "valid": 28,
+   "unsure": 1,
+   "nuisance": 6
+  },
+  "OP": {
+   "n": 7,
+   "invalid": 0,
+   "valid": 7,
+   "unsure": 0,
+   "nuisance": 0
+  }
+ },
+ "shares_unreviewed": {
+  "VCA_A": {
+   "n": 373,
+   "invalid": 20,
+   "valid": 353,
+   "unsure": 0,
+   "nuisance": 245
+  },
+  "SDI": {
+   "n": 172,
+   "invalid": 39,
+   "valid": 131,
+   "unsure": 2,
+   "nuisance": 66
+  },
+  "PHONE_NAIVE": {
+   "n": 95,
+   "invalid": 17,
+   "valid": 78,
+   "unsure": 0,
+   "nuisance": 32
+  },
+  "OADAS_A": {
+   "n": 199,
+   "invalid": 100,
+   "valid": 98,
+   "unsure": 1,
+   "nuisance": 63
+  },
+  "LYNE": {
+   "n": 139,
+   "invalid": 46,
+   "valid": 93,
+   "unsure": 0,
+   "nuisance": 31
+  },
+  "PHONE_OURS": {
+   "n": 35,
+   "invalid": 20,
+   "valid": 15,
+   "unsure": 0,
+   "nuisance": 2
+  },
+  "VCA": {
+   "n": 107,
+   "invalid": 44,
+   "valid": 60,
+   "unsure": 3,
+   "nuisance": 27
+  },
+  "OURS_PC": {
+   "n": 69,
+   "invalid": 45,
+   "valid": 24,
+   "unsure": 0,
+   "nuisance": 7
+  },
+  "LYNE_A": {
+   "n": 92,
+   "invalid": 56,
+   "valid": 36,
+   "unsure": 0,
+   "nuisance": 10
+  },
+  "LYNE_PHONE": {
+   "n": 38,
+   "invalid": 12,
+   "valid": 26,
+   "unsure": 0,
+   "nuisance": 14
+  },
+  "OURS": {
+   "n": 17,
+   "invalid": 8,
+   "valid": 9,
+   "unsure": 0,
+   "nuisance": 0
+  },
+  "FP": {
+   "n": 39,
+   "invalid": 11,
+   "valid": 27,
+   "unsure": 1,
+   "nuisance": 6
+  },
+  "OP": {
+   "n": 7,
+   "invalid": 0,
+   "valid": 7,
+   "unsure": 0,
+   "nuisance": 0
+  }
+ }
+}

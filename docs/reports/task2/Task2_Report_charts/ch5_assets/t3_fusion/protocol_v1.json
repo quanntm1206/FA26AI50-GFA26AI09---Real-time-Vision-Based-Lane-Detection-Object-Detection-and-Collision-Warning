@@ -1,0 +1,20 @@
+{
+ "schema": "range-fusion-ablation-protocol-v1",
+ "date": "2026-10-16",
+ "question": "professor review R2/N7: on KITTI the runtime's fused range (AbsRel 0.140) is worse than the size cue alone (0.105). Which cue breaks the fusion, and does a fusion variant beat size-only without re-tuning on the report split?",
+ "data": "existing runtime outputs ~/khang_proto_v1/kitti21_outputs/*_par_00NN_kitti21 (Khang v22_pkg10, all 21 KITTI tracking sequences); GT and matching exactly as Khang scripts/evaluate_ttc.py (IoU >= 0.5, not truncated, occluded <= 2, nearest bottom corner)",
+ "variants": {
+  "runtime": "fused.range_longitudinal_m as written by the runtime",
+  "refit_runtime": "re-fusion from the stored cues with the runtime rule (inverse variance over fused.valid_cues, abstain on 3-sigma disagreement) — must reproduce 'runtime' (sanity)",
+  "size_only": "cues.size",
+  "ground_only": "cues.ground_contact",
+  "size_ground_s2": "size + ground with ground sigma x2",
+  "size_ground_s4": "size + ground with ground sigma x4",
+  "size_gated": "size + ground, ground used only if |ground - size| <= 0.2 * size, else size"
+ },
+ "splits": {"select": "sequences 0000-0010", "confirm": "0011-0017", "report": "0018-0020 (the split used in the report)"},
+ "metrics": "AbsRel, MAE, delta1, coverage per cue/variant; per split; AbsRel by GT distance band (0-10,10-20,20-30,30-50,>50 m)",
+ "selection_rule": "the variant with the lowest AbsRel on 'select' among those with coverage >= size_only coverage - 0.02; it is adopted only if it also beats size_only on 'confirm'. 'report' is scored once for all variants.",
+ "no_changes": "runtime outputs read-only; no model or threshold change; a runtime change (if any) is a recommendation for Khang",
+ "note": "offline research"
+}

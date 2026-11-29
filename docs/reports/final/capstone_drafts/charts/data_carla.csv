@@ -1,0 +1,9 @@
+variant,n,avoided,rate,cp_lower,fa_per_10min,ci_low,ci_high,src
+"v1 Town04, scoring v2 (rear<=50)",22,18,0.8181818181818182,0.5971542169221286,2.047432178809077,0.7513715248219931,4.456397892004328,E:/FA26AI71_Quan/artifacts/crash_eval_20261016/crash_summary_v2.json#test_highway_b1.0.summary.REAR_le50 ; fa_carla_v2
+"v1 Town04, amendment-3 rescoring (rear<=50)",22,15,0.6818181818181818,0.4512755724262295,2.047432178809077,0.7513715248219931,4.456397892004328,E:/FA26AI71_Quan/artifacts/crash_eval_20261016/score3_test_highway_b1.0.json#summary.REAR_le50.denom_conservative ; crash_summary_v2.json#fa_carla_v2
+v2.1 Town13 cv21c (capture defect),22,0,0.0,0.0,1.4067995310668229,0.726913846274586,2.4573956680160562,G:/My Drive/ADAS/results/crash_v21_20261019/summaries/cv21c_summary.json#REAR_le50.conservative ; FA_pooled
+"v2.1 Town13 cv21d, frozen E4 FA + fixed capture",22,22,1.0,0.8456274871844254,1.4067995310668229,0.726913846274586,2.4573956680160562,G:/My Drive/ADAS/results/crash_v21_20261019/summaries/cv21d_summary.json#REAR_le50.conservative ; cv21c_summary.json#FA_pooled (E4 FA of the same 20 episodes)
+"v2.1 Town13 cv21d + R30 (post-hoc, full pool)",22,22,1.0,0.8456274871844254,0.9378663540445487,0.4049041238861081,1.8479706002571294,G:/My Drive/ADAS/results/crash_v21_20261019/summaries/cv21d_summary.json#REAR_le50.conservative ; FA_pooled
+R30 tune half (10 episodes),,,,,1.64126611957796,0.6598741035216567,3.3816354892619875,G:/My Drive/ADAS/results/crash_v21_20261019/mix/p1_fa_holdout_E4R30.json#tune_E4_R30
+R30 holdout half (10 episodes),,,,,0.23447575129938644,0.005936412048369974,1.3064152700626595,G:/My Drive/ADAS/results/crash_v21_20261019/mix/p1_fa_holdout_E4R30.json#holdout_E4_R30
+"cv21d highway pass-2, all families (34)",34,34,1.0,0.8971820757409874,,,,G:/My Drive/ADAS/results/crash_v21_20261019/summaries/cv21d_summary.json#sys_pass2

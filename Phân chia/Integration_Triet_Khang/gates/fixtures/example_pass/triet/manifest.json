@@ -1,0 +1,23 @@
+{
+ "schema": "handoff-submission-v1",
+ "role": "triet",
+ "run_id": "fixture_triet",
+ "created_utc": "2026-10-02T00:00:00Z",
+ "author": "SYNTHETIC_FIXTURE_NOT_A_RESULT",
+ "git_revision": "0000000",
+ "files": {
+  "detection/result_yolo11s_seed17.json": "154e7617c9dbba514884d6a856498a9e4905231f15c07daf597829a2d4a3398d",
+  "detection/result_yolov10s_seed17.json": "b0ba1e4b90ee356882299dfca2c7eb43aefeb7bbba76d880ee660cfc34318a0f",
+  "detection/result_yolov8s_seed17.json": "28a334a757ae45845aea175b62cae878c8be678a4472a51eb5e1cb536d9e1ce2",
+  "env/gate_env.json": "f919732d27367defc5523736e71b4fd9d480d1342f5932e4c181703c73899df6",
+  "latency/latency.json": "f9ac849c14aba3f1ac5a0b58d8907a202c6a2f138a603639004e7339551f9762",
+  "segmentation/result_yolo11s-seg_seed17.json": "ecb2419a020e074d398415d866fd5c70f384ca0ee704d288ce790953f9e29dca",
+  "segmentation/result_yolov8s-seg_seed17.json": "93a6d066981d3a0852cd2b9385940056cf2299632e2e4f64d9217c873df6de4a",
+  "tracking/bytetrack.yaml": "51b8b8dfc21449f6abd9c1a04305aec6f3bd188f91a4e04b1cc7b865d66c875c",
+  "tracking/tracking_metrics.json": "ca3f33b5c3023ccd2db382d3463748eae77187df4d3c66b5d8060139f8a5bb48",
+  "tracks/yolo11s-seg/track_frames.jsonl": "f9b16466cb71f1c79b94ee1819f421bdee8a85c3b5850d0e85abfad7428924ee",
+  "tracks/yolov10s/track_frames.jsonl": "39419d5c40f0084dd48c903fa343fc75d5094c2828754c595bf0ddbfdcced36b",
+  "vehicle_type/result_yolo11s-cls-car_seed17.json": "c7fd1fec659eba59a17a7451d07e8ddc7816ce721c53c82135ec23f25afb997d",
+  "vehicle_type/result_yolo11s-cls-truck_seed17.json": "e13942b7d71523b1a8467cd7ae7678ca899cb0e4f73634cd88937775fc02c53c"
+ }
+}

@@ -1,0 +1,840 @@
+{
+  "schema": "a73-fold-ap-v1",
+  "scoring_method": "score-model",
+  "group_by": [
+    "fold",
+    "model",
+    "mask"
+  ],
+  "bootstrap": 2000,
+  "seed": 17,
+  "groups": [
+    {
+      "fold": "A",
+      "model": "d1_rfs",
+      "mask": "on",
+      "remap": "off",
+      "seeds": [
+        0
+      ],
+      "ap_mean": 0.6545394115815759,
+      "ap_seed_std": 0.0,
+      "ap_ci95": [
+        0.6194033921541456,
+        0.6893731108586002
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.22027305374036765,
+        "rider": 0.4831810945665376,
+        "motorcycle": 0.5043605687072429,
+        "bicycle": 0.20287979511769832,
+        "car": 0.8377394010702431
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.26222982588139,
+        "rider": 0.9411965071244018,
+        "motorcycle": 0.9057179226784998,
+        "bicycle": 0.23186262299165525,
+        "car": 0.9598220273568581
+      },
+      "ap_by_source": {
+        "A73": 0.7455962558890916,
+        "dashcam": 0.5072258133762046
+      }
+    },
+    {
+      "fold": "A",
+      "model": "d1_rfs",
+      "mask": "on",
+      "remap": "on",
+      "seeds": [
+        0
+      ],
+      "ap_mean": 0.6658940411183685,
+      "ap_seed_std": 0.0,
+      "ap_ci95": [
+        0.6297166029126883,
+        0.700536960846488
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.22379075424379602,
+        "rider": 0.48678940051835884,
+        "motorcycle": 0.5658814386356324,
+        "bicycle": 0.020833333333333332,
+        "car": 0.8377394010702431
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.2664175645759476,
+        "rider": 0.9384496690405468,
+        "motorcycle": 0.8488221579534494,
+        "bicycle": 0.16666666666666666,
+        "car": 0.9598220273568581
+      },
+      "ap_by_source": {
+        "A73": 0.7592685827502953,
+        "dashcam": 0.5145264475787753
+      }
+    },
+    {
+      "fold": "A",
+      "model": "d4",
+      "mask": "off",
+      "remap": "off",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "ap_mean": 0.6068013550951846,
+      "ap_seed_std": 0.005583236918863808,
+      "ap_ci95": [
+        0.5814500569678925,
+        0.6318561974937136
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.3461650561570066,
+        "rider": 0.6518470956053317,
+        "motorcycle": 0.5764769941470059,
+        "bicycle": 0.125,
+        "car": 0.6993218118775338
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.7229583587674709,
+        "rider": 0.9364863809845757,
+        "motorcycle": 0.8416136921698816,
+        "bicycle": 1.0,
+        "car": 0.9776925548257033
+      },
+      "ap_by_source": {
+        "A73": 0.6786555555316157,
+        "dashcam": 0.4880454584179801
+      }
+    },
+    {
+      "fold": "A",
+      "model": "d4",
+      "mask": "off",
+      "remap": "on",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "ap_mean": 0.6058071382658653,
+      "ap_seed_std": 0.005597203373566198,
+      "ap_ci95": [
+        0.5801950291227783,
+        0.6325100497504966
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.32138142072352593,
+        "rider": 0.6514168481928257,
+        "motorcycle": 0.5745997449933244,
+        "bicycle": 0.0,
+        "car": 0.6993218118775338
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.7329884862390843,
+        "rider": 0.9358686671946416,
+        "motorcycle": 0.8388719170851404,
+        "bicycle": 0.0,
+        "car": 0.9776925548257033
+      },
+      "ap_by_source": {
+        "A73": 0.6786555555316157,
+        "dashcam": 0.48526685047045265
+      }
+    },
+    {
+      "fold": "A",
+      "model": "d4",
+      "mask": "on",
+      "remap": "off",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "ap_mean": 0.6669292364937798,
+      "ap_seed_std": 0.0033207871033574614,
+      "ap_ci95": [
+        0.6411980370105094,
+        0.6930285692208977
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.3382394281963248,
+        "rider": 0.6828099268479644,
+        "motorcycle": 0.6342515354873696,
+        "bicycle": 0.125,
+        "car": 0.7644780299923118
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.6564867273653746,
+        "rider": 0.9186435144520981,
+        "motorcycle": 0.8279068465198377,
+        "bicycle": 1.0,
+        "car": 0.9674374666161313
+      },
+      "ap_by_source": {
+        "A73": 0.7467564743873273,
+        "dashcam": 0.5359606736992584
+      }
+    },
+    {
+      "fold": "A",
+      "model": "d4",
+      "mask": "on",
+      "remap": "on",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "ap_mean": 0.666587198147403,
+      "ap_seed_std": 0.0037114255103563184,
+      "ap_ci95": [
+        0.6396128872161829,
+        0.6934733781111843
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.31772909846028125,
+        "rider": 0.6833923414369042,
+        "motorcycle": 0.6356682568542235,
+        "bicycle": 0.0,
+        "car": 0.7644780299923118
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.665092535567446,
+        "rider": 0.9183207134864165,
+        "motorcycle": 0.8255171577000713,
+        "bicycle": 0.0,
+        "car": 0.9674374666161313
+      },
+      "ap_by_source": {
+        "A73": 0.7472219946443919,
+        "dashcam": 0.5341362259751846
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d1_rfs",
+      "mask": "on",
+      "remap": "off",
+      "seeds": [
+        0
+      ],
+      "ap_mean": 0.6471862361833097,
+      "ap_seed_std": 0.0,
+      "ap_ci95": [
+        0.6190902421010396,
+        0.6752536449128328
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.3128754885247419,
+        "rider": 0.9388475034282783,
+        "motorcycle": 0.840988307123499,
+        "bicycle": 0.4227645189986021,
+        "car": 0.9720543977968221
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.3128754885247419,
+        "rider": 0.9388475034282783,
+        "motorcycle": 0.840988307123499,
+        "bicycle": 0.4227645189986021,
+        "car": 0.9720543977968221
+      },
+      "ap_by_source": {
+        "A73": 0.6777326348394348,
+        "dashcam": 0.5189166987608729
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d1_rfs",
+      "mask": "on",
+      "remap": "on",
+      "seeds": [
+        0
+      ],
+      "ap_mean": 0.6598178182050739,
+      "ap_seed_std": 0.0,
+      "ap_ci95": [
+        0.6327509178525801,
+        0.685229829190107
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.3167568207322394,
+        "rider": 0.9339761145222696,
+        "motorcycle": 0.811024695361994,
+        "bicycle": 0.4,
+        "car": 0.9720543977968221
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.3167568207322394,
+        "rider": 0.9339761145222696,
+        "motorcycle": 0.811024695361994,
+        "bicycle": 0.4,
+        "car": 0.9720543977968221
+      },
+      "ap_by_source": {
+        "A73": 0.6847549328638433,
+        "dashcam": 0.5540328100307838
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d4",
+      "mask": "off",
+      "remap": "off",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "ap_mean": 0.6214934149261508,
+      "ap_seed_std": 0.0027171544025428596,
+      "ap_ci95": [
+        0.6002098990403402,
+        0.6424810121025241
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.577598275194669,
+        "rider": 0.9304086330088109,
+        "motorcycle": 0.8626788806818895,
+        "bicycle": 1.0,
+        "car": 0.9889652524628247
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.577598275194669,
+        "rider": 0.9304086330088109,
+        "motorcycle": 0.8626788806818895,
+        "bicycle": 1.0,
+        "car": 0.9889652524628247
+      },
+      "ap_by_source": {
+        "A73": 0.6311630668471394,
+        "dashcam": 0.5787355591644628
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d4",
+      "mask": "off",
+      "remap": "on",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "ap_mean": 0.6218676995598388,
+      "ap_seed_std": 0.0027545888828390363,
+      "ap_ci95": [
+        0.6010180397410184,
+        0.6425524463166433
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.6083162314771213,
+        "rider": 0.9300583730918355,
+        "motorcycle": 0.857239620741539,
+        "bicycle": 0.0,
+        "car": 0.9889652524628247
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.6083162314771213,
+        "rider": 0.9300583730918355,
+        "motorcycle": 0.857239620741539,
+        "bicycle": 0.0,
+        "car": 0.9889652524628247
+      },
+      "ap_by_source": {
+        "A73": 0.6310577440710878,
+        "dashcam": 0.5813090048708478
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d4",
+      "mask": "on",
+      "remap": "off",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "ap_mean": 0.6930015004784028,
+      "ap_seed_std": 0.00654950446233502,
+      "ap_ci95": [
+        0.6721937582690731,
+        0.7140658545415036
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.5411083654494435,
+        "rider": 0.9223781725511432,
+        "motorcycle": 0.8414213999315785,
+        "bicycle": 0.7956084656084657,
+        "car": 0.9795236277461946
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.5411083654494435,
+        "rider": 0.9223781725511432,
+        "motorcycle": 0.8414213999315785,
+        "bicycle": 0.7956084656084657,
+        "car": 0.9795236277461946
+      },
+      "ap_by_source": {
+        "A73": 0.7120668918466647,
+        "dashcam": 0.610602641875331
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d4",
+      "mask": "on",
+      "remap": "on",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "ap_mean": 0.693887407570816,
+      "ap_seed_std": 0.005765206055389386,
+      "ap_ci95": [
+        0.6738847362935498,
+        0.713188269628511
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.5753709349011954,
+        "rider": 0.9211113966917921,
+        "motorcycle": 0.8341300684885208,
+        "bicycle": 0.0,
+        "car": 0.9795236277461946
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.5753709349011954,
+        "rider": 0.9211113966917921,
+        "motorcycle": 0.8341300684885208,
+        "bicycle": 0.0,
+        "car": 0.9795236277461946
+      },
+      "ap_by_source": {
+        "A73": 0.7116004593167826,
+        "dashcam": 0.6175033198204262
+      }
+    }
+  ],
+  "per_class_ap_remap_off": [
+    {
+      "fold": "A",
+      "model": "d1_rfs",
+      "mask": "on",
+      "seeds": [
+        0
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.22027305374036765,
+        "rider": 0.4831810945665376,
+        "motorcycle": 0.5043605687072429,
+        "bicycle": 0.20287979511769832,
+        "car": 0.8377394010702431
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.26222982588139,
+        "rider": 0.9411965071244018,
+        "motorcycle": 0.9057179226784998,
+        "bicycle": 0.23186262299165525,
+        "car": 0.9598220273568581
+      }
+    },
+    {
+      "fold": "A",
+      "model": "d4",
+      "mask": "off",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.3461650561570066,
+        "rider": 0.6518470956053317,
+        "motorcycle": 0.5764769941470059,
+        "bicycle": 0.125,
+        "car": 0.6993218118775338
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.7229583587674709,
+        "rider": 0.9364863809845757,
+        "motorcycle": 0.8416136921698816,
+        "bicycle": 1.0,
+        "car": 0.9776925548257033
+      }
+    },
+    {
+      "fold": "A",
+      "model": "d4",
+      "mask": "on",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.3382394281963248,
+        "rider": 0.6828099268479644,
+        "motorcycle": 0.6342515354873696,
+        "bicycle": 0.125,
+        "car": 0.7644780299923118
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.6564867273653746,
+        "rider": 0.9186435144520981,
+        "motorcycle": 0.8279068465198377,
+        "bicycle": 1.0,
+        "car": 0.9674374666161313
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d1_rfs",
+      "mask": "on",
+      "seeds": [
+        0
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.3128754885247419,
+        "rider": 0.9388475034282783,
+        "motorcycle": 0.840988307123499,
+        "bicycle": 0.4227645189986021,
+        "car": 0.9720543977968221
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.3128754885247419,
+        "rider": 0.9388475034282783,
+        "motorcycle": 0.840988307123499,
+        "bicycle": 0.4227645189986021,
+        "car": 0.9720543977968221
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d4",
+      "mask": "off",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.577598275194669,
+        "rider": 0.9304086330088109,
+        "motorcycle": 0.8626788806818895,
+        "bicycle": 1.0,
+        "car": 0.9889652524628247
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.577598275194669,
+        "rider": 0.9304086330088109,
+        "motorcycle": 0.8626788806818895,
+        "bicycle": 1.0,
+        "car": 0.9889652524628247
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d4",
+      "mask": "on",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.5411083654494435,
+        "rider": 0.9223781725511432,
+        "motorcycle": 0.8414213999315785,
+        "bicycle": 0.7956084656084657,
+        "car": 0.9795236277461946
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.5411083654494435,
+        "rider": 0.9223781725511432,
+        "motorcycle": 0.8414213999315785,
+        "bicycle": 0.7956084656084657,
+        "car": 0.9795236277461946
+      }
+    }
+  ],
+  "per_class_ap_remap_on": [
+    {
+      "fold": "A",
+      "model": "d1_rfs",
+      "mask": "on",
+      "seeds": [
+        0
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.22379075424379602,
+        "rider": 0.48678940051835884,
+        "motorcycle": 0.5658814386356324,
+        "bicycle": 0.020833333333333332,
+        "car": 0.8377394010702431
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.2664175645759476,
+        "rider": 0.9384496690405468,
+        "motorcycle": 0.8488221579534494,
+        "bicycle": 0.16666666666666666,
+        "car": 0.9598220273568581
+      }
+    },
+    {
+      "fold": "A",
+      "model": "d4",
+      "mask": "off",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.32138142072352593,
+        "rider": 0.6514168481928257,
+        "motorcycle": 0.5745997449933244,
+        "bicycle": 0.0,
+        "car": 0.6993218118775338
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.7329884862390843,
+        "rider": 0.9358686671946416,
+        "motorcycle": 0.8388719170851404,
+        "bicycle": 0.0,
+        "car": 0.9776925548257033
+      }
+    },
+    {
+      "fold": "A",
+      "model": "d4",
+      "mask": "on",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.31772909846028125,
+        "rider": 0.6833923414369042,
+        "motorcycle": 0.6356682568542235,
+        "bicycle": 0.0,
+        "car": 0.7644780299923118
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.665092535567446,
+        "rider": 0.9183207134864165,
+        "motorcycle": 0.8255171577000713,
+        "bicycle": 0.0,
+        "car": 0.9674374666161313
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d1_rfs",
+      "mask": "on",
+      "seeds": [
+        0
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.3167568207322394,
+        "rider": 0.9339761145222696,
+        "motorcycle": 0.811024695361994,
+        "bicycle": 0.4,
+        "car": 0.9720543977968221
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.3167568207322394,
+        "rider": 0.9339761145222696,
+        "motorcycle": 0.811024695361994,
+        "bicycle": 0.4,
+        "car": 0.9720543977968221
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d4",
+      "mask": "off",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.6083162314771213,
+        "rider": 0.9300583730918355,
+        "motorcycle": 0.857239620741539,
+        "bicycle": 0.0,
+        "car": 0.9889652524628247
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.6083162314771213,
+        "rider": 0.9300583730918355,
+        "motorcycle": 0.857239620741539,
+        "bicycle": 0.0,
+        "car": 0.9889652524628247
+      }
+    },
+    {
+      "fold": "B",
+      "model": "d4",
+      "mask": "on",
+      "seeds": [
+        17,
+        29,
+        43
+      ],
+      "per_class_ap": {
+        "pedestrian": 0.5753709349011954,
+        "rider": 0.9211113966917921,
+        "motorcycle": 0.8341300684885208,
+        "bicycle": 0.0,
+        "car": 0.9795236277461946
+      },
+      "per_class_ap_own_tp_scaled": {
+        "pedestrian": 0.5753709349011954,
+        "rider": 0.9211113966917921,
+        "motorcycle": 0.8341300684885208,
+        "bicycle": 0.0,
+        "car": 0.9795236277461946
+      }
+    }
+  ],
+  "per_class_ap_remap_rider_only": [],
+  "decision": {
+    "accept": false,
+    "pending_fold": null,
+    "mask_on_ci_above_zero": {
+      "A": false,
+      "B": true
+    },
+    "paired_d4_minus_d1remap": {
+      "A": {
+        "mean": 0.0009479917549698372,
+        "ci95": [
+          -0.0229397883460871,
+          0.024997951206708575
+        ],
+        "ci_above_zero": false
+      },
+      "B": {
+        "mean": 0.033944771645531335,
+        "ci95": [
+          0.01564505751451413,
+          0.05234591623357896
+        ],
+        "ci_above_zero": true
+      }
+    },
+    "paired_mask_off_minus_d1": {
+      "A": {
+        "mean": -0.05976520782662772,
+        "ci95": [
+          -0.08410804317691548,
+          -0.035699507190051674
+        ],
+        "ci_above_zero": false
+      },
+      "B": {
+        "mean": -0.038019334618650244,
+        "ci95": [
+          -0.0617293863199512,
+          -0.015879437716246274
+        ],
+        "ci_above_zero": false
+      }
+    },
+    "paired_mask_on_minus_mask_off": {
+      "A": {
+        "mean": 0.06071319958159756,
+        "ci95": [
+          0.04957050702272715,
+          0.0721364398252862
+        ],
+        "ci_above_zero": true
+      },
+      "B": {
+        "mean": 0.07196410626418157,
+        "ci95": [
+          0.06044888504505473,
+          0.08354140524053999
+        ],
+        "ci_above_zero": true
+      }
+    },
+    "paired_d4_minus_d1raw": {
+      "A": {
+        "mean": 0.012273645697677398,
+        "ci95": [
+          -0.01269690623070965,
+          0.03728371297154902
+        ],
+        "ci_above_zero": false
+      },
+      "B": {
+        "mean": 0.0466659711900634,
+        "ci95": [
+          0.02486087543326368,
+          0.06822208479168286
+        ],
+        "ci_above_zero": true
+      }
+    },
+    "bdd_guard": true,
+    "bdd_map50_95": {
+      "d1": 0.33315276987563036,
+      "d4_mask_on": [
+        {
+          "map50_95": 0.3332146524214036,
+          "job": "d4_foldA_s17_maskon",
+          "fold": "A"
+        },
+        {
+          "map50_95": 0.3329688030212789,
+          "job": "d4_foldA_s29_maskon",
+          "fold": "A"
+        },
+        {
+          "map50_95": 0.33101648163547037,
+          "job": "d4_foldA_s43_maskon",
+          "fold": "A"
+        },
+        {
+          "map50_95": 0.3334737708512164,
+          "job": "d4_foldB_s17_maskon",
+          "fold": "B"
+        },
+        {
+          "map50_95": 0.33254903336779884,
+          "job": "d4_foldB_s29_maskon",
+          "fold": "B"
+        },
+        {
+          "map50_95": 0.3325855056925209,
+          "job": "d4_foldB_s43_maskon",
+          "fold": "B"
+        }
+      ]
+    },
+    "mask_ablation": {
+      "A": {
+        "mask_on_ap": 0.666587198147403,
+        "mask_off_ap": 0.6058071382658653,
+        "mask_on_ge_mask_off": true
+      },
+      "B": {
+        "mask_on_ap": 0.693887407570816,
+        "mask_off_ap": 0.6218676995598388,
+        "mask_on_ge_mask_off": true
+      }
+    },
+    "mask_ablation_pass": true
+  },
+  "skipped": []
+}

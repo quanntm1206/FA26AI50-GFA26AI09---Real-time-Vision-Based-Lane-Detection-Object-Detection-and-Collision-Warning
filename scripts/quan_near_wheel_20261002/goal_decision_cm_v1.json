@@ -1,0 +1,221 @@
+{
+  "schema": "quan-lane-goal-decision-v4",
+  "goal_id": "lane_quan_sim_demo_20261002",
+  "run_id": "cm_goal_decision_20261002",
+  "created_utc": "2026-10-02T03:02:31.734657+00:00",
+  "status": "NO-GO",
+  "not_status": "lane_software_complete_simulator_demo_ready",
+  "all_phases_executed": true,
+  "phases": {
+    "A": "done (ca)",
+    "B": "GO (cg/cj/cl; pagefile-aware guard; load_world Town04_Opt)",
+    "C_visual_gate": "GO (outer front_low_out v4, inner front_low_in_c v5; locked criteria)",
+    "C_labels_town04": {
+      "status": "GO",
+      "coverage": 0.9924,
+      "oracle_agreement": 0.9979,
+      "rule": "v6 (multi-camera ground-plane same-boundary, 3x3 grid sampling)",
+      "history": {
+        "v1": 0.2854,
+        "v2": 0.534,
+        "v3": 0.5979,
+        "v4": 0.65,
+        "v5": 0.7639,
+        "v5_wide_third": 0.7722,
+        "v6": 0.9924
+      },
+      "manual_review": "24 pre-selected cases, agent review, human_verified=false"
+    },
+    "D_predictor": {
+      "status": "frozen",
+      "profile_sha256": "cd70d0d470daa39f0b48b4aaf8634c3c9ee1e9dddc74a8cb6875bfd25ac6a6d8",
+      "chosen_variant": "temporal_causal",
+      "threshold_m": -2.531,
+      "town04_f1": {
+        "baseline": 0.2257383966244726,
+        "temporal_causal": 0.26795096322241685
+      },
+      "town04_coverage": {
+        "baseline": 0.5885234429671099,
+        "temporal_causal": 0.6920923722883136
+      }
+    },
+    "E_town05": {
+      "status": "NO-GO",
+      "run_once_after_freeze": true,
+      "label_coverage": 0.9917,
+      "label_oracle_agreement": 0.9968,
+      "predictor_coverage": 0.08928571428571429,
+      "crossing_f1": 0.7121212121212122,
+      "precision": 0.5529411764705883,
+      "recall": 1.0,
+      "stay_fp_rate": 1.0,
+      "gates": {
+        "coverage>=0.90": false,
+        "f1>=0.90": false,
+        "stay_fp<=0.05": false
+      },
+      "strata": {
+        "all": {
+          "coverage": 0.08928571428571429,
+          "f1": 0.7121212121212122,
+          "stay_fp_rate": 1.0
+        },
+        "side=left": {
+          "coverage": 0.14255765199161424,
+          "f1": 0.6262626262626263,
+          "stay_fp_rate": 1.0
+        },
+        "side=right": {
+          "coverage": 0.035789473684210524,
+          "f1": 0.9696969696969697,
+          "stay_fp_rate": 1.0
+        },
+        "route=road30": {
+          "coverage": 0.1031578947368421,
+          "f1": 0.9462365591397849,
+          "stay_fp_rate": null
+        },
+        "route=road45": {
+          "coverage": 0.07547169811320754,
+          "f1": 0.15384615384615385,
+          "stay_fp_rate": 1.0
+        },
+        "maneuver=approach": {
+          "coverage": 0.06875,
+          "f1": 0.0,
+          "stay_fp_rate": null
+        },
+        "maneuver=cross_return": {
+          "coverage": 0.16987179487179488,
+          "f1": 0.9400000000000001,
+          "stay_fp_rate": null
+        },
+        "maneuver=stay": {
+          "coverage": 0.03125,
+          "f1": 0.0,
+          "stay_fp_rate": 1.0
+        }
+      },
+      "marking_breakdown": {
+        "dashed/yellow": {
+          "frames": 240,
+          "label_known": 239,
+          "pred_known": 35,
+          "correct": 3,
+          "predictor_coverage": 0.146,
+          "accuracy_on_covered": 0.086
+        },
+        "dashed/white": {
+          "frames": 480,
+          "label_known": 475,
+          "pred_known": 17,
+          "correct": 16,
+          "predictor_coverage": 0.036,
+          "accuracy_on_covered": 0.941
+        },
+        "unknown/yellow": {
+          "frames": 240,
+          "label_known": 238,
+          "pred_known": 33,
+          "correct": 28,
+          "predictor_coverage": 0.139,
+          "accuracy_on_covered": 0.848
+        }
+      },
+      "validity_note": "Town05 road45/30 previously evaluated in aa1/aa4 for other predictors (disclosed)"
+    },
+    "F": {
+      "tests": "test_pipeline_ch.py 12 passed",
+      "log": "pytest_pipeline_ch.log"
+    }
+  },
+  "root_cause_predictor": "(1) repo feature uses near-field 0-5 m boundary points but the onboard camera (x=1.5 m, z=1.6 m, pitch -5) first sees ground at ~5 m -> feature mostly unavailable (Town05 coverage 0.089); (2) after crossing, UFLD ego slot L1/R1 switches to the next boundary (identity switch) -> feature jumps to -1.3..-2.3 m; the one predefined temporal variant (median of 3 within 0.5 s) cannot fix identity.",
+  "next_research": "boundary-identity tracking across the crossing (lane-change-aware slot association) + far-field extrapolation to the wheel; must be pre-registered as a NEW single variant and evaluated on a fresh unseen route",
+  "warning": "OFF (gates not both passed)",
+  "reboot_performed": false,
+  "not_a_real_vehicle_safety_system": true,
+  "pending_external": [
+    "named human label review (human_verified=false)",
+    "A73 runtime/calibration",
+    "Object/Depth integration"
+  ],
+  "evidence": {
+    "protocol_ch_v4": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\protocol_ch_v4.json",
+      "sha256": "c4d60fd5b1a9609d2f16d0f2bd14545619adf22d3bfb54b9c86cff840f0a01e9"
+    },
+    "label_rule_v6": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\label_rule_v6.json",
+      "sha256": "16399548c49c630ff92d6cc0f3daed37a7348595727201a7b94b5ae394a0d7c7"
+    },
+    "labels_town04": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\labels_dev_town04_v6.json",
+      "sha256": "85a45a0513a293c7e8ef0d2475a155f703083fa982d2dad20aca0b0ec295ec60"
+    },
+    "oracle_audit_town04": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\oracle_audit_dev_town04_v6.json",
+      "sha256": "8b244fbfcfe9d1b201b64abaf48bdee9e4fe6485aa671d12df196268be730aee"
+    },
+    "manual_review": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\manual_review_v6.json",
+      "sha256": "effc19b78bed0ad24d2bb42c285dc8d8dff9ddbe013f14c7e5d4a9a315c79421"
+    },
+    "manual_review_gallery": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\manual_review_gallery_v6.jpg",
+      "sha256": "4a11ff48d5b5a769464fc56bf8b05f528e009f9d60bbe418cb8ad3f94c24bc27"
+    },
+    "features_town04": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\features_dev_town04_v4.json",
+      "sha256": "f77a754b7f84dba3e1f6be10a1aa11e8cf1758bdabf32f6bd4e24202614f9a51"
+    },
+    "profile": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\profile_town04_v1.json",
+      "sha256": "cd70d0d470daa39f0b48b4aaf8634c3c9ee1e9dddc74a8cb6875bfd25ac6a6d8"
+    },
+    "capture_town05": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\test_town05_v1\\capture_report.json",
+      "sha256": "f24bb5d1e5651cee412b0893eb0af2ff56f94bbb09a9b1f68bfbd313f55a3d9b"
+    },
+    "labels_town05": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\labels_test_town05_v6.json",
+      "sha256": "5a473f8e7de7f1a3692baad430ac7bfad0ce24dcd0d7887e4e2598e4ce355d71"
+    },
+    "oracle_audit_town05": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\oracle_audit_test_town05_v6.json",
+      "sha256": "930b2329836ec3d5f2e5fe7e7f9f0de1636e9d88ecf875a54d590b402289911b"
+    },
+    "features_town05": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\features_test_town05_v1.json",
+      "sha256": "580b62b6ff3edd568141ec145ad9523cf9b6b4df87c48e7401713a3e413daf40"
+    },
+    "metrics_town05": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\metrics_town05_v1.json",
+      "sha256": "61a1176a861cd71011deadb81c4b89be1f09696c1c8312b297e324ebe084c088"
+    },
+    "tests_log": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\pytest_pipeline_ch.log",
+      "sha256": "906b37ac97f91001adbd9a98f0d38dee8f436e95d26790339e6aa3e460f10ecb"
+    },
+    "predictor": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\predictor_ch.py",
+      "sha256": "61b5c25896c4d0528c3e03bfa1ce98451d0d56eaf3e8f7b3f33e464bc2ced3bd"
+    },
+    "labeler": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\ch_near_wheel_pipeline_20261002\\label_ch_v6.py",
+      "sha256": "44a7cfc35ff60882d835cb8ceeab396dd9c2cd07e9c90050fa7d8b38ec13b313"
+    },
+    "visual_gate_v4": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\cf_near_wheel_capture_20261002\\visual_gate_v4.json",
+      "sha256": "6ae214c3c3488b9911abf4b6779d38f379261cf6b060b83489b3254496c950b1"
+    },
+    "visual_gate_v5": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\cf_near_wheel_capture_20261002\\visual_gate_v5.json",
+      "sha256": "318759676de3498c034f48f2bde86d02edd9785871e116956d3a23aeb4e518ac"
+    },
+    "startup_cl": {
+      "path": "E:\\FA26AI71_Quan\\artifacts\\lane\\intrusion_next\\cl_carla_startup_20261002\\decision_v1.json",
+      "sha256": "434bc017bb611f860a093c8b757850dcec11c1392f6d50122efe1e6c2ef9970b"
+    }
+  }
+}

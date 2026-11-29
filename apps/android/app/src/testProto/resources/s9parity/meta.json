@@ -1,0 +1,18 @@
+{
+ "rows": 178170,
+ "lead_rows": 13166,
+ "ref_onsets": 103,
+ "ref_history_blocks": 9,
+ "expected_blocks": 37,
+ "s9_run_blocked_lead_rows": 37,
+ "blocked_not_ref_onset": 28,
+ "level_diff_rows": 37,
+ "level_diff_nonblock_rows": 0,
+ "s9_run_onsets": 97,
+ "cx": 1045.5,
+ "v0": 492.3,
+ "H": 1.3,
+ "m": 9.0,
+ "hw": 1.0,
+ "seg": "20261004_100056"
+}

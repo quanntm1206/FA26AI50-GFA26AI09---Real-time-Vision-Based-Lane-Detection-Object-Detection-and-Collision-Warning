@@ -1,0 +1,27 @@
+{
+ "model": "d1_rfs",
+ "seed": 43,
+ "parent": "/mnt/d/FA26AI71_d4/results_seeds/runs/yolov8s_seed43/weights/best.pt",
+ "best_pt": {
+  "path": "/mnt/d/FA26AI71_d4/runs_d1seeds/d1_rfs_s43/weights/best.pt",
+  "sha256": "60a0cfd6a7b98f192b9a7adac04a125da6534567ee60392d2bbeeb2360dff503"
+ },
+ "recipe_from": "results_finetune/yolov8s_ft960rfs_seed17/args.yaml",
+ "train_wall_s": 12520.62514591217,
+ "bdd_val_960": {
+  "mAP50": 0.5846617957867121,
+  "mAP50_95": 0.3326132448978185
+ },
+ "per_class_mAP50_95": {
+  "pedestrian": 0.3579157031012544,
+  "rider": 0.2643589143975669,
+  "car": 0.5162564647930717,
+  "truck": 0.4874604297306834,
+  "bus": 0.5055201444661547,
+  "train": 0.01659451586982724,
+  "motorcycle": 0.23545285251718534,
+  "bicycle": 0.2713854140471839,
+  "traffic light": 0.273983303060361,
+  "traffic sign": 0.3972047069948962
+ }
+}

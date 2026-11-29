@@ -1,0 +1,6 @@
+panel,label,percent_of_62_invalid_onsets,source
+a,oncoming vehicle or beyond a median strip,66,docs/reports/final/capstone_drafts/ch4b_warning.md section 4.3.2 (owner grouping of 62 invalid onsets)
+a,vehicle in a side lane or on the road edge,27,same
+a,cut-in or the ego changing lane,6,same
+b,belongs to another lane but inside the ego-lane polygon of the student lane model,94,docs/reports/app/app_fps_protocol_v1.json#amendment_45.reading
+b,a painted line separates the lead from the ego path (46 of 62),74,docs/reports/app/app_fps_protocol_v1.json#amendment_56.step0_result.invalid_62

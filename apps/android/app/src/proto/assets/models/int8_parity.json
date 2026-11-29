@@ -1,0 +1,14 @@
+{
+ "fp32": "/home/admin_mugen/phone_export/out/yolov8s_a73_320.onnx",
+ "fp32_sha256": "f8841714700b8a98174186ee069e6fa14d58bf4607318f650af39dfeb82fd5e8",
+ "int8": "yolov8s_a73_320_int8conv.onnx",
+ "int8_sha256": "40ba462c8ec1027835368a7b0678b3f781f0c3e3d24a1ee34406a591c5e4d0d4",
+ "int8_bytes": 11521405,
+ "calib_video": "LaneTeach_20261004_090054.mp4",
+ "parity_video": "LaneTeach_20261004_111903.mp4",
+ "parity_boxes_fp32": 141,
+ "parity_match_iou_ge_0_5": 133,
+ "parity_match_rate": 0.9432624113475178,
+ "parity_pass": true,
+ "note": "research prototype; int8 parity measured against fp32 detections (not ground truth)"
+}

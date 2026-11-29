@@ -1,0 +1,552 @@
+{
+ "labels": [
+  "/mnt/e/week_runs/label_t11/label_F.csv",
+  "/mnt/e/week_runs/label_a59/labels.csv",
+  "/mnt/e/week_runs/a76/labels_a75_new_reviewed.csv",
+  "/mnt/e/week_runs/a76/labels_a75_new_reviewed_extra1.csv"
+ ],
+ "maps": [
+  "docs/reports/final_RP_data/a75_labels/label_map_private.csv",
+  "docs/reports/final_RP_data/a75_labels/label_map_private_b2.csv",
+  "docs/reports/final_RP_data/a75_labels/label_map_private_b3.csv",
+  "docs/reports/final_RP_data/a76_labels/label_map_private_b4.csv"
+ ],
+ "systems": {
+  "OURS": {
+   "hours": 2.9757705555555556,
+   "segments": 11,
+   "valid_threats_caught": 97,
+   "imminent": "1/1",
+   "l1_false_per_h_pess": {
+    "value": 27.219840538034312,
+    "poisson95": [
+     21.616482451596877,
+     33.831776442634236
+    ]
+   },
+   "l1_false_per_h_opt": {
+    "value": 27.219840538034312,
+    "poisson95": [
+     21.616482451596877,
+     33.831776442634236
+    ]
+   },
+   "l1_ppv_pess": {
+    "value": 0.5449438202247191,
+    "wilson95": [
+     0.47160823192241363,
+     0.6163804351372691
+    ]
+   },
+   "aud_false_per_h_pess": {
+    "value": 10.417469835543995,
+    "poisson95": [
+     7.078165330932088,
+     14.786766883320372
+    ]
+   },
+   "aud_false_per_h_opt": {
+    "value": 10.417469835543995,
+    "poisson95": [
+     7.078165330932088,
+     14.786766883320372
+    ]
+   },
+   "aud_ppv_pess": {
+    "value": 0.5507246376811594,
+    "wilson95": [
+     0.43378559191253313,
+     0.6623133405656112
+    ]
+   },
+   "onsets": 191,
+   "unlabelled_onsets": 0,
+   "p_invalid_share_of": {
+    "system": "OURS",
+    "p": 0.471,
+    "n_labelled_clusters": 17
+   },
+   "l1_false_per_h_est": 27.22,
+   "aud_false_per_h_est": 10.42,
+   "secondary_75d": {
+    "labelled_onsets": 191,
+    "unlabelled_onsets": 0,
+    "valid_threat": 97,
+    "neutral": 13,
+    "invalid": 81,
+    "strict_ppv": {
+     "value": 0.508,
+     "wilson95": [
+      0.4374992727092145,
+      0.5778978498765167
+     ]
+    },
+    "nuisance": {
+     "labelled_new_clusters": 17,
+     "flagged": 0,
+     "share": 0.0,
+     "per_h_est": 0.0
+    }
+   },
+   "unlabelled_clusters": [],
+   "unlabelled_new_clusters": 0
+  },
+  "OURS_PC": {
+   "hours": 2.9783583333333334,
+   "segments": 11,
+   "valid_threats_caught": 40,
+   "imminent": "0/1",
+   "l1_false_per_h_pess": {
+    "value": 19.138059837214573,
+    "poisson95": [
+     14.494979626782564,
+     24.795576333594113
+    ]
+   },
+   "l1_false_per_h_opt": {
+    "value": 19.138059837214573,
+    "poisson95": [
+     14.494979626782564,
+     24.795576333594113
+    ]
+   },
+   "l1_ppv_pess": {
+    "value": 0.41237113402061853,
+    "wilson95": [
+     0.3195716568793632,
+     0.5118471226719331
+    ]
+   },
+   "aud_false_per_h_pess": {
+    "value": 11.415684815180622,
+    "poisson95": [
+     7.905693590005322,
+     15.952275306654869
+    ]
+   },
+   "aud_false_per_h_opt": {
+    "value": 11.415684815180622,
+    "poisson95": [
+     7.905693590005322,
+     15.952275306654869
+    ]
+   },
+   "aud_ppv_pess": {
+    "value": 0.32,
+    "wilson95": [
+     0.20758044093999403,
+     0.45810557136276076
+    ]
+   },
+   "onsets": 113,
+   "unlabelled_onsets": 0,
+   "p_invalid_share_of": {
+    "system": "OURS_PC",
+    "p": 0.652,
+    "n_labelled_clusters": 69
+   },
+   "l1_false_per_h_est": 19.14,
+   "aud_false_per_h_est": 11.42,
+   "secondary_75d": {
+    "labelled_onsets": 113,
+    "unlabelled_onsets": 0,
+    "valid_threat": 40,
+    "neutral": 16,
+    "invalid": 57,
+    "strict_ppv": {
+     "value": 0.354,
+     "wilson95": [
+      0.27194014667572775,
+      0.4456261995571208
+     ]
+    },
+    "nuisance": {
+     "labelled_new_clusters": 69,
+     "flagged": 6,
+     "share": 0.087,
+     "per_h_est": 2.01
+    }
+   },
+   "unlabelled_clusters": [],
+   "unlabelled_new_clusters": 0
+  },
+  "V1_OURS_corridor": {
+   "hours": 2.9757705555555556,
+   "segments": 11,
+   "valid_threats_caught": 53,
+   "imminent": "0/1",
+   "l1_false_per_h_pess": {
+    "value": 17.810512944639736,
+    "poisson95": [
+     13.341296377248963,
+     23.29658944967338
+    ]
+   },
+   "l1_false_per_h_opt": {
+    "value": 17.474465530589928,
+    "poisson95": [
+     13.050766675527779,
+     22.9154366802793
+    ]
+   },
+   "l1_ppv_pess": {
+    "value": 0.5181818181818182,
+    "wilson95": [
+     0.4257777238231319,
+     0.6093588167736271
+    ]
+   },
+   "aud_false_per_h_pess": {
+    "value": 8.401185351245159,
+    "poisson95": [
+     5.436804197697588,
+     12.401806862639809
+    ]
+   },
+   "aud_false_per_h_opt": {
+    "value": 8.401185351245159,
+    "poisson95": [
+     5.436804197697588,
+     12.401806862639809
+    ]
+   },
+   "aud_ppv_pess": {
+    "value": 0.4318181818181818,
+    "wilson95": [
+     0.29682504164854573,
+     0.5777610925944561
+    ]
+   },
+   "onsets": 129,
+   "unlabelled_onsets": 1,
+   "p_invalid_share_of": {
+    "system": "OURS",
+    "p": 0.471,
+    "n_labelled_clusters": 17
+   },
+   "l1_false_per_h_est": 17.63,
+   "aud_false_per_h_est": 8.4,
+   "secondary_75d": {
+    "labelled_onsets": 128,
+    "unlabelled_onsets": 1,
+    "valid_threat": 57,
+    "neutral": 19,
+    "invalid": 52,
+    "strict_ppv": {
+     "value": 0.445,
+     "wilson95": [
+      0.36205379206482013,
+      0.5317581762365354
+     ]
+    },
+    "nuisance": {
+     "labelled_new_clusters": 17,
+     "flagged": 0,
+     "share": 0.0,
+     "per_h_est": 0.0
+    }
+   },
+   "unlabelled_clusters": [
+    {
+     "segment": "20261004_105903",
+     "t_s": 385.933,
+     "systems": [
+      "V1_OURS_corridor"
+     ],
+     "on_page": "z75_0008"
+    }
+   ],
+   "unlabelled_new_clusters": 0
+  },
+  "V2_OURS_PC_geo_hold_lanes": {
+   "hours": 2.9783583333333334,
+   "segments": 11,
+   "valid_threats_caught": 58,
+   "imminent": "0/1",
+   "l1_false_per_h_pess": {
+    "value": 22.15985875888003,
+    "poisson95": [
+     17.138433158750637,
+     28.192773684330618
+    ]
+   },
+   "l1_false_per_h_opt": {
+    "value": 21.824103323139425,
+    "poisson95": [
+     16.843382197430106,
+     27.81661121452419
+    ]
+   },
+   "l1_ppv_pess": {
+    "value": 0.47619047619047616,
+    "wilson95": [
+     0.39098550347951744,
+     0.5628043450744129
+    ]
+   },
+   "aud_false_per_h_pess": {
+    "value": 11.415684815180622,
+    "poisson95": [
+     7.905693590005322,
+     15.952275306654869
+    ]
+   },
+   "aud_false_per_h_opt": {
+    "value": 11.415684815180622,
+    "poisson95": [
+     7.905693590005322,
+     15.952275306654869
+    ]
+   },
+   "aud_ppv_pess": {
+    "value": 0.4603174603174603,
+    "wilson95": [
+     0.34308665416425693,
+     0.5821096307840387
+    ]
+   },
+   "onsets": 147,
+   "unlabelled_onsets": 1,
+   "p_invalid_share_of": {
+    "system": "OURS_PC",
+    "p": 0.652,
+    "n_labelled_clusters": 69
+   },
+   "l1_false_per_h_est": 22.04,
+   "aud_false_per_h_est": 11.42,
+   "secondary_75d": {
+    "labelled_onsets": 146,
+    "unlabelled_onsets": 1,
+    "valid_threat": 60,
+    "neutral": 21,
+    "invalid": 65,
+    "strict_ppv": {
+     "value": 0.411,
+     "wilson95": [
+      0.3344293943372726,
+      0.4920540388348239
+     ]
+    },
+    "nuisance": {
+     "labelled_new_clusters": 69,
+     "flagged": 6,
+     "share": 0.087,
+     "per_h_est": 2.04
+    }
+   },
+   "unlabelled_clusters": [
+    {
+     "segment": "20261004_132657",
+     "t_s": 16.873,
+     "systems": [
+      "V2_OURS_PC_geo_hold_lanes"
+     ],
+     "on_page": "z75_0023"
+    }
+   ],
+   "unlabelled_new_clusters": 0
+  }
+ },
+ "paired": {
+  "OURS_minus_V1_OURS_corridor": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": 9.409327593394577,
+    "ci95": [
+     2.9123247596431088,
+     17.754692819820725
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": 9.745375007444384,
+    "ci95": [
+     3.2478228130677604,
+     18.019517350134016
+    ]
+   },
+   "aud_invalid": {
+    "point": 2.016284484298838,
+    "ci95": [
+     -3.0034828683454706,
+     8.876551705677691
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": 2.016284484298838,
+    "ci95": [
+     -3.0034828683454706,
+     8.876551705677691
+    ]
+   },
+   "valid_caught_diff": {
+    "point": 44,
+    "ci95": [
+     15.0,
+     80.0
+    ]
+   },
+   "l1_claim": "OURS more false",
+   "aud_claim": "no measurable difference"
+  },
+  "OURS_PC_minus_V2_OURS_PC_geo_hold_lanes": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": -3.021798921665459,
+    "ci95": [
+     -9.89424080154945,
+     3.3603835654639354
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": -2.6860434859248525,
+    "ci95": [
+     -9.553060084254643,
+     3.7457668290407344
+    ]
+   },
+   "aud_invalid": {
+    "point": 0.0,
+    "ci95": [
+     -8.528163816795473,
+     6.077438712940044
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": 0.0,
+    "ci95": [
+     -8.528163816795473,
+     6.077438712940044
+    ]
+   },
+   "valid_caught_diff": {
+    "point": -18,
+    "ci95": [
+     -37.0,
+     -4.0
+    ]
+   },
+   "l1_claim": "no measurable difference",
+   "aud_claim": "no measurable difference"
+  },
+  "OURS_minus_OURS_PC": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": 8.065137937195352,
+    "ci95": [
+     0.6064207528978737,
+     16.325260172318828
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": 8.065137937195352,
+    "ci95": [
+     0.6064207528978737,
+     16.325260172318828
+    ]
+   },
+   "aud_invalid": {
+    "point": -1.008142242149419,
+    "ci95": [
+     -7.370497673607989,
+     6.199623203862613
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": -1.008142242149419,
+    "ci95": [
+     -7.370497673607989,
+     6.199623203862613
+    ]
+   },
+   "valid_caught_diff": {
+    "point": 57,
+    "ci95": [
+     22.975000000000023,
+     101.0
+    ]
+   },
+   "l1_claim": "OURS more false",
+   "aud_claim": "no measurable difference"
+  },
+  "V1_OURS_corridor_minus_OURS_PC": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": -1.3441896561992253,
+    "ci95": [
+     -7.426385004753732,
+     3.5856841470798977
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": -1.6802370702490317,
+    "ci95": [
+     -7.581794557972651,
+     2.6948877249994654
+    ]
+   },
+   "aud_invalid": {
+    "point": -3.024426726448257,
+    "ci95": [
+     -8.30333990060895,
+     0.3213497424717999
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": -3.024426726448257,
+    "ci95": [
+     -8.30333990060895,
+     0.3213497424717999
+    ]
+   },
+   "valid_caught_diff": {
+    "point": 13,
+    "ci95": [
+     4.0,
+     24.0
+    ]
+   },
+   "l1_claim": "no measurable difference",
+   "aud_claim": "no measurable difference"
+  },
+  "OURS_minus_V2_OURS_PC_geo_hold_lanes": {
+   "segments": 11,
+   "l1_invalid": {
+    "point": 5.040711210747095,
+    "ci95": [
+     0.9641240491904037,
+     9.480792886001973
+    ]
+   },
+   "l1_invalid_opt": {
+    "point": 5.376758624796901,
+    "ci95": [
+     1.5317556154773417,
+     9.592066363557787
+    ]
+   },
+   "aud_invalid": {
+    "point": -1.008142242149419,
+    "ci95": [
+     -4.805272636397166,
+     2.552926885085771
+    ]
+   },
+   "aud_invalid_opt": {
+    "point": -1.008142242149419,
+    "ci95": [
+     -4.805272636397166,
+     2.552926885085771
+    ]
+   },
+   "valid_caught_diff": {
+    "point": 39,
+    "ci95": [
+     13.0,
+     68.0
+    ]
+   },
+   "l1_claim": "OURS more false",
+   "aud_claim": "no measurable difference"
+  }
+ }
+}

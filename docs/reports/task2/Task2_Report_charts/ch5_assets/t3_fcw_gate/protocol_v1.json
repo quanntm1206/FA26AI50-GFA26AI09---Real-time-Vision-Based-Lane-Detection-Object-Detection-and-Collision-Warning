@@ -1,0 +1,39 @@
+{
+  "schema": "protocol-v1",
+  "id": "fcw_gate_v1",
+  "created": "2026-10-16 21:30",
+  "question": "Do two gates on the frozen E4 rule (TTC < 3.5 s, debounce 2) cut held-out false alarms below 1 / 10 min while keeping early warnings? Gate R: lead fused range <= R_max. Gate A: same lead track for >= A_min consecutive frames. A frame counts toward the debounce streak only if it passes both gates.",
+  "grid": {
+    "R_max_m": [
+      null,
+      40,
+      30,
+      20
+    ],
+    "A_min_frames": [
+      0,
+      5,
+      10
+    ]
+  },
+  "dev": {
+    "timing": "capture_fcw_v1 pipeline runs (51 collision-course eps; dev since the warn-rule selection)",
+    "false_alarm": [
+      "v6 + safegap car-following (as before)",
+      "capture_fa_v1 runtime runs (20 eps, 30 min; was held-out, scored once, now dev)",
+      "A73 dev clips 090054/100056/122655 (runs fcwa73; replay with lead source lane+corridor from corridor_frames; every onset counted as false — 0/86 onsets were true on the A73 test labelling)"
+    ],
+    "replay": "offline, using runtime fcw_scale.FcwScale + lead() from commit a85005b on the saved hook rows; dt from timestamps"
+  },
+  "selection_rule": "among grid points with false onsets <= 1.0 per 10 min on EACH of the three FA pools, pick max warned_at_gt_ttc_ge_2.0s on FCW v1; ties -> lower total FA, then larger R_max, then smaller A_min. If no point qualifies, report the best and stop (no test).",
+  "test_once": {
+    "timing": "capture_fcw_v3: carla_fcw_protocol_v3 (new seed, new lead models, spawns #5-8 with route_skip_first actually applied)",
+    "false_alarm": [
+      "capture_fa_v2: carla_fa_protocol_v2 (new seed, spawns #9-12)",
+      "A73 test clips 082052/092055/124656 (first 600 s @10 Hz), onsets labelled visually as in fcw_scale_a73_false_alarm_v2"
+    ],
+    "runtime": "--fcw-scale with the selected gates implemented as flags (default off), frame-equivalence checked against this replay first"
+  },
+  "note": "research analysis; not a safety validation",
+  "amendment_1": "2026-10-16 23:10, after the result: the created field (21:30) was typed wrong; the protocol and script were SHA-locked at 21:23:16 (pre_run_lock_sha256.txt) and the result written 21:23:45. No content change."
+}

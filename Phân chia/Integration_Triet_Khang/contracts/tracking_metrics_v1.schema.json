@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "tracking_metrics_v1",
+  "title": "Triết tracking evaluation (ByteTrack on top of one frozen detector/segmenter)",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "dataset", "split", "sequences", "detector_model_id", "detector_weights_sha256", "tracker",
+               "tracker_config_sha256", "evaluator", "metrics", "per_sequence"],
+  "properties": {
+    "schema": {"enum": ["handoff-tracking-v1"]},
+    "dataset": {"enum": ["KITTI Tracking"]},
+    "split": {"enum": ["train_eval", "val"]},
+    "sequences": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "detector_model_id": {"enum": ["yolov10s", "yolo11s", "yolov8s", "yolo11s-seg", "yolov8s-seg"]},
+    "detector_weights_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "tracker": {"enum": ["bytetrack"]},
+    "tracker_config_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "evaluator": {
+      "type": "object",
+      "required": ["name", "version_or_commit"],
+      "properties": {"name": {"type": "string", "minLength": 1}, "version_or_commit": {"type": "string", "minLength": 1}}
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["IDF1", "ID_switches", "MOTA", "HOTA"],
+      "properties": {
+        "IDF1": {"type": "number", "minimum": 0, "maximum": 1},
+        "ID_switches": {"type": "integer", "minimum": 0},
+        "MOTA": {"type": "number", "maximum": 1},
+        "HOTA": {"type": ["number", "null"], "minimum": 0, "maximum": 1}
+      }
+    },
+    "per_sequence": {"type": "object"}
+  }
+}

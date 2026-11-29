@@ -1,0 +1,21 @@
+{
+ "schema": "ttc-fcw-carla-eval-protocol-v1",
+ "date": "2026-10-16",
+ "question": "professor review C3: the system is called a collision-warning system but TTC and warnings were never scored. How accurate is the runtime TTC, and how good are its warnings, against CARLA ground truth?",
+ "data": {
+  "v6": "GT E:/FA26AI71_Quan/carla_captures/capture_v6/frames.jsonl (32 episodes x 400 frames, 10 Hz); predictions E:/FA26AI71_Quan/carla_captures/pipeline_runs_v6_full/<run>/track_range_risk.jsonl.gz (existing runs, not re-run)",
+  "safegap": "GT C:/safegap_carla/capture_v2/frames.jsonl; predictions ~/khang_proto_v1/carla_safegap_outputs/*_carla (latest run per episode, '_fps0' variants excluded)"
+ },
+ "gt": "closing speed v = gt_speed_mps - lead_speed_mps; GT TTC = gt_gap_m / v if v > 0.3 m/s else infinite; first 2.0 s of every episode excluded (vehicles accelerating from rest)",
+ "lead_association": "per frame, among predicted tracks with lane_relation SAME_LANE or risk.in_ego_path, the one with the smallest fused.range_longitudinal_m (no GT used)",
+ "metrics": {
+  "ttc_error": "frames with GT TTC <= 10 s and a finite predicted ttc.ttc_seconds of the associated lead: MAE, median absolute error, by GT gap band (0-10, 10-20, 20-30, 30-50 m); plus coverage (share of such frames with a finite prediction)",
+  "warning_frame": "system warning = any track with risk.level == 'warning'; GT positive = GT TTC < 3.0 s (primary) and < 2.0 s (secondary); precision / recall per frame",
+  "warning_event": "GT events = maximal runs of GT-positive frames per episode; an event is detected if a system warning occurs in [event start - 1.0 s, event end]; lead time = event start - first warning time (s, positive = earlier)",
+  "false_alarms": "system-warning frames where GT TTC > 5 s or the lead is not closing, per minute of driving",
+  "uncertainty": "95% bootstrap CI over episodes (2000 resamples, seed 17)"
+ },
+ "limitations_declared": "gt_gap_m definition (bumper vs centre) not re-verified: constant offset of a few metres can bias short TTC; few dangerous frames (GT TTC < 3 s) in v6",
+ "no_changes": "runtime, thresholds and predictions are not modified; single scoring",
+ "note": "offline research on simulator data, not a safety validation"
+}

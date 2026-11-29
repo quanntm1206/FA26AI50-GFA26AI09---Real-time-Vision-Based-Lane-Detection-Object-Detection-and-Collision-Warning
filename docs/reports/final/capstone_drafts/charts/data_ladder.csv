@@ -1,0 +1,101 @@
+rung,dataset,metric,value,source
+Original app,kitti_phone_replay_16,absrel,0.0997,docs/reports/app/kitti_replay_v1.json#variants
+Original app,kitti_phone_replay_16,ttc_mae_s,37.2256,docs/reports/app/kitti_replay_v1.json#variants
+Original app,kitti_phone_replay_16,fcw_precision,0.0714,docs/reports/app/kitti_replay_v1.json#variants
+Original app,kitti_phone_replay_16,fcw_recall,0.1455,docs/reports/app/kitti_replay_v1.json#variants
+Original app,kitti_phone_replay_16,false_per_min,3.2736,docs/reports/app/kitti_replay_v1.json#variants
+V2-M,kitti_phone_replay_16,absrel,0.0896,docs/reports/app/kitti_replay_v1.json#variants
+V2-M,kitti_phone_replay_16,ttc_mae_s,47.4402,docs/reports/app/kitti_replay_v1.json#variants
+V2-M,kitti_phone_replay_16,fcw_precision,0.0698,docs/reports/app/kitti_replay_v1.json#variants
+V2-M,kitti_phone_replay_16,fcw_recall,0.1364,docs/reports/app/kitti_replay_v1.json#variants
+V2-M,kitti_phone_replay_16,false_per_min,3.2736,docs/reports/app/kitti_replay_v1.json#variants
+FUc,kitti_phone_replay_16,absrel,0.0792,docs/reports/app/kitti_replay_v1.json#variants
+FUc,kitti_phone_replay_16,ttc_mae_s,28.8927,docs/reports/app/kitti_replay_v1.json#variants
+FUc,kitti_phone_replay_16,fcw_precision,0.0602,docs/reports/app/kitti_replay_v1.json#variants
+FUc,kitti_phone_replay_16,fcw_recall,0.1182,docs/reports/app/kitti_replay_v1.json#variants
+FUc,kitti_phone_replay_16,false_per_min,3.1567,docs/reports/app/kitti_replay_v1.json#variants
+LS-5,kitti_phone_replay_16,absrel,0.0997,docs/reports/app/kitti_replay_v1.json#variants
+LS-5,kitti_phone_replay_16,ttc_mae_s,1.1368,docs/reports/app/kitti_replay_v1.json#variants
+LS-5,kitti_phone_replay_16,fcw_precision,0.4231,docs/reports/app/kitti_replay_v1.json#variants
+LS-5,kitti_phone_replay_16,fcw_recall,0.6,docs/reports/app/kitti_replay_v1.json#variants
+LS-5,kitti_phone_replay_16,false_per_min,5.1442,docs/reports/app/kitti_replay_v1.json#variants
+EKF-h,kitti_phone_replay_16,absrel,0.0998,docs/reports/app/kitti_replay_v1.json#variants
+EKF-h,kitti_phone_replay_16,ttc_mae_s,0.6034,docs/reports/app/kitti_replay_v1.json#variants
+EKF-h,kitti_phone_replay_16,fcw_precision,0.3989,docs/reports/app/kitti_replay_v1.json#variants
+EKF-h,kitti_phone_replay_16,fcw_recall,0.6636,docs/reports/app/kitti_replay_v1.json#variants
+EKF-h,kitti_phone_replay_16,false_per_min,2.9228,docs/reports/app/kitti_replay_v1.json#variants
+V2-M + EKF-h,kitti_phone_replay_16,absrel,0.0896,docs/reports/app/kitti_replay_v1.json#variants
+V2-M + EKF-h,kitti_phone_replay_16,ttc_mae_s,0.6034,docs/reports/app/kitti_replay_v1.json#variants
+V2-M + EKF-h,kitti_phone_replay_16,fcw_precision,0.4076,docs/reports/app/kitti_replay_v1.json#variants
+V2-M + EKF-h,kitti_phone_replay_16,fcw_recall,0.6818,docs/reports/app/kitti_replay_v1.json#variants
+V2-M + EKF-h,kitti_phone_replay_16,false_per_min,3.0398,docs/reports/app/kitti_replay_v1.json#variants
+D5,kitti_phone_replay_16,absrel,0.0869,docs/reports/app/range_ttc_v13.md#L83-L90
+D5,kitti_phone_replay_16,ttc_mae_s,0.629,docs/reports/app/range_ttc_v13.md#L83-L90
+D5,kitti_phone_replay_16,fcw_precision,0.412,docs/reports/app/range_ttc_v13.md#L83-L90
+D5,kitti_phone_replay_16,fcw_recall,0.7,docs/reports/app/range_ttc_v13.md#L83-L90
+D5,kitti_phone_replay_16,false_per_min,2.92,docs/reports/app/range_ttc_v13.md#L83-L90
+V2-M + EKF-h,kitti_pc_replay_21,absrel,0.0934,docs/reports/app/range_ttc_v13.md#L15-L20
+V2-M + EKF-h,kitti_pc_replay_21,ttc_mae_s,0.645,docs/reports/app/range_ttc_v13.md#L15-L20
+V2-M + EKF-h,kitti_pc_replay_21,fcw_precision,0.655,docs/reports/app/range_ttc_v13.md#L15-L20
+V2-M + EKF-h,kitti_pc_replay_21,fcw_recall,0.621,docs/reports/app/range_ttc_v13.md#L15-L20
+V2-M + EKF-h,kitti_pc_replay_21,false_per_min,1.35,docs/reports/app/range_ttc_v13.md#L15-L20
+D5,kitti_pc_replay_21,absrel,0.0875,docs/reports/app/range_ttc_v13.md#L15-L20
+D5,kitti_pc_replay_21,ttc_mae_s,0.643,docs/reports/app/range_ttc_v13.md#L15-L20
+D5,kitti_pc_replay_21,fcw_precision,0.654,docs/reports/app/range_ttc_v13.md#L15-L20
+D5,kitti_pc_replay_21,fcw_recall,0.645,docs/reports/app/range_ttc_v13.md#L15-L20
+D5,kitti_pc_replay_21,false_per_min,1.43,docs/reports/app/range_ttc_v13.md#L15-L20
+L1,kitti_pc_replay_21,absrel,0.0876,docs/reports/app/range_ttc_v13.md#L15-L20
+L1,kitti_pc_replay_21,ttc_mae_s,0.596,docs/reports/app/range_ttc_v13.md#L15-L20
+L1,kitti_pc_replay_21,fcw_precision,0.671,docs/reports/app/range_ttc_v13.md#L15-L20
+L1,kitti_pc_replay_21,fcw_recall,0.697,docs/reports/app/range_ttc_v13.md#L15-L20
+L1,kitti_pc_replay_21,false_per_min,1.2,docs/reports/app/range_ttc_v13.md#L15-L20
+EKF-h,kitti_pc_replay_21_app_rule,ttc_mae_s,0.645,docs/reports/app/ttc_t3_v15.md
+EKF-h,kitti_pc_replay_21_app_rule,fcw_precision,0.842,docs/reports/app/ttc_t3_v15.md
+EKF-h,kitti_pc_replay_21_app_rule,fcw_recall,0.583,docs/reports/app/ttc_t3_v15.md
+EKF-h,kitti_pc_replay_21_app_rule,false_per_min,0.6,docs/reports/app/ttc_t3_v15.md
+T3,kitti_pc_replay_21_app_rule,ttc_mae_s,0.596,docs/reports/app/ttc_t3_v15.md
+T3,kitti_pc_replay_21_app_rule,fcw_precision,0.862,docs/reports/app/ttc_t3_v15.md
+T3,kitti_pc_replay_21_app_rule,fcw_recall,0.649,docs/reports/app/ttc_t3_v15.md
+T3,kitti_pc_replay_21_app_rule,false_per_min,0.68,docs/reports/app/ttc_t3_v15.md
+B1,kitti_object_val_D1_boxes,absrel,0.2213,offrepo:depth_v12_compare
+B1,kitti_object_val_D1_boxes,absrel_ci_lo,0.2019,offrepo:depth_v12_compare
+B1,kitti_object_val_D1_boxes,absrel_ci_hi,0.248,offrepo:depth_v12_compare
+V2-M,kitti_object_val_D1_boxes,absrel,0.2392,offrepo:depth_v12_compare
+V2-M,kitti_object_val_D1_boxes,absrel_ci_lo,0.219,offrepo:depth_v12_compare
+V2-M,kitti_object_val_D1_boxes,absrel_ci_hi,0.2667,offrepo:depth_v12_compare
+FUc,kitti_object_val_D1_boxes,absrel,0.2299,offrepo:depth_v12_compare
+FUc,kitti_object_val_D1_boxes,absrel_ci_lo,0.2091,offrepo:depth_v12_compare
+FUc,kitti_object_val_D1_boxes,absrel_ci_hi,0.2586,offrepo:depth_v12_compare
+L1,kitti_object_val_D1_boxes,absrel,0.1379,offrepo:depth_v12_compare
+L1,kitti_object_val_D1_boxes,absrel_ci_lo,0.1316,offrepo:depth_v12_compare
+L1,kitti_object_val_D1_boxes,absrel_ci_hi,0.1451,offrepo:depth_v12_compare
+L2,kitti_object_val_D1_boxes,absrel,0.0964,offrepo:depth_v12_compare
+L2,kitti_object_val_D1_boxes,absrel_ci_lo,0.0938,offrepo:depth_v12_compare
+L2,kitti_object_val_D1_boxes,absrel_ci_hi,0.0992,offrepo:depth_v12_compare
+B1,nuscenes_val_D1_boxes,absrel,0.1389,offrepo:depth_v12_compare
+B1,nuscenes_val_D1_boxes,absrel_ci_lo,0.1151,offrepo:depth_v12_compare
+B1,nuscenes_val_D1_boxes,absrel_ci_hi,0.1651,offrepo:depth_v12_compare
+V2-M,nuscenes_val_D1_boxes,absrel,0.1428,offrepo:depth_v12_compare
+V2-M,nuscenes_val_D1_boxes,absrel_ci_lo,0.1198,offrepo:depth_v12_compare
+V2-M,nuscenes_val_D1_boxes,absrel_ci_hi,0.1683,offrepo:depth_v12_compare
+FUc,nuscenes_val_D1_boxes,absrel,0.1412,offrepo:depth_v12_compare
+FUc,nuscenes_val_D1_boxes,absrel_ci_lo,0.1154,offrepo:depth_v12_compare
+FUc,nuscenes_val_D1_boxes,absrel_ci_hi,0.1694,offrepo:depth_v12_compare
+L1,nuscenes_val_D1_boxes,absrel,0.121,offrepo:depth_v12_compare
+L1,nuscenes_val_D1_boxes,absrel_ci_lo,0.1036,offrepo:depth_v12_compare
+L1,nuscenes_val_D1_boxes,absrel_ci_hi,0.1366,offrepo:depth_v12_compare
+L2,nuscenes_val_D1_boxes,absrel,0.1031,offrepo:depth_v12_compare
+L2,nuscenes_val_D1_boxes,absrel_ci_lo,0.0938,offrepo:depth_v12_compare
+L2,nuscenes_val_D1_boxes,absrel_ci_hi,0.1143,offrepo:depth_v12_compare
+Two-frame ratio,nuscenes_val_D1_tracks,mid_1e-4,246.1,offrepo:depth_v12_compare
+Two-frame ratio,nuscenes_val_D1_tracks,mid_ci_lo,208.3,offrepo:depth_v12_compare
+Two-frame ratio,nuscenes_val_D1_tracks,mid_ci_hi,300.4,offrepo:depth_v12_compare
+LS-5,nuscenes_val_D1_tracks,mid_1e-4,96.3,offrepo:depth_v12_compare
+LS-5,nuscenes_val_D1_tracks,mid_ci_lo,85.8,offrepo:depth_v12_compare
+LS-5,nuscenes_val_D1_tracks,mid_ci_hi,109.2,offrepo:depth_v12_compare
+EKF-h,nuscenes_val_D1_tracks,mid_1e-4,73.2,offrepo:depth_v12_compare
+EKF-h,nuscenes_val_D1_tracks,mid_ci_lo,61.2,offrepo:depth_v12_compare
+EKF-h,nuscenes_val_D1_tracks,mid_ci_hi,85.0,offrepo:depth_v12_compare
+T3,nuscenes_val_D1_tracks,mid_1e-4,57.4,offrepo:depth_v12_compare
+T3,nuscenes_val_D1_tracks,mid_ci_lo,50.2,offrepo:depth_v12_compare
+T3,nuscenes_val_D1_tracks,mid_ci_hi,64.5,offrepo:depth_v12_compare

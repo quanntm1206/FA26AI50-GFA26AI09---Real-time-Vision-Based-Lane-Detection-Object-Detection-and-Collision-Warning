@@ -1,0 +1,47 @@
+{
+  "schema": "fly_looming_measurement_validity_audit",
+  "schema_version": 1,
+  "protocol_version": "v11",
+  "status": "preregistered",
+  "artifact_root": "artifacts/depth/looming_v11",
+  "split": "research_dev",
+  "sealed_validation_consumed": false,
+  "sources": {
+    "negative_result": "artifacts/depth/looming_research/V4_V10_NEGATIVE_RESULT.json",
+    "negative_result_sha256": "561a847de0dbbf9bc26d6ae02636e03ed2f20c4ea087137fef107ec834a56af9",
+    "protocol_audit": "artifacts/depth/looming_research/nuscenes_protocol_audit.json",
+    "protocol_audit_sha256": "da19c0a0d16b5f14d09a3611eb8a42e4e49edf498573c71d6b81e41f9bf15c32",
+    "front_sample_data": "artifacts/depth/looming_research/nuscenes_front_sample_data.jsonl",
+    "front_sample_data_sha256": "0084cd2e0434d636fc10a068d9529c30f6ba0af724faa6d2b69f926c86ff7e43",
+    "keyframe_tracks": "artifacts/depth/looming_research/nuscenes_keyframe_tracks.jsonl",
+    "keyframe_tracks_sha256": "880baf9c0c210151dbadab011ac5abcfc9b8218ffe4c71dd898fa6a18157e859",
+    "oracle_events": "artifacts/depth/looming_research/nuscenes_oracle_ttc_events.jsonl",
+    "oracle_events_sha256": "cb75f0453b68b8680b7201d0e7ecde0f191e53e55addb76e5d935f913dff1a14",
+    "v8_predictions": "artifacts/depth/looming_v8/fly_looming_v8_dev_20260930_100516/predictions.jsonl",
+    "v8_predictions_sha256": "b7e88abd4977ba9affac90126e889b672eeb92a9dfa34c51d400bc28c3002ecd"
+  },
+  "hypothesis": {
+    "failure_taxonomy": "V8-V10 selected zero looming weight despite valid safety fallback. Association, projected bbox geometry, or oracle consistency may be invalid.",
+    "single_change": "diagnostic-only audit; do not alter features, calibration, TTC methods, thresholds, or splits.",
+    "statement": "Boundary clipping of projected CAM_FRONT boxes is the dominant measurement defect: association/oracle controls remain healthy, while clipped boxes have >=25% higher expansion error and explain >=30% of bbox sign failures.",
+    "expected_result": "Identify whether clipping is causal enough to justify one filtered V12 hypothesis."
+  },
+  "audit_protocol": {
+    "image_edge_tolerance_px": 1.0,
+    "nominal_max_gap_seconds": 0.75,
+    "association_mismatch_rate_max": 0.01,
+    "clipped_error_relative_increase_min": 0.25,
+    "clipped_sign_failure_share_min": 0.3,
+    "minimum_events": 200,
+    "minimum_scenes": 10,
+    "bootstrap_repetitions": 2000,
+    "bootstrap_seed": 17,
+    "oracle_baseline_mae_seconds_max": 1.0
+  },
+  "safety": {
+    "research_dev_only": true,
+    "no_candidate_ttc_output": true,
+    "no_sealed_validation": true,
+    "no_ttc_registry_change": true
+  }
+}

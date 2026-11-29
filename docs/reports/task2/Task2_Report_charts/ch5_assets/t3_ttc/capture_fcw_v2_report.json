@@ -1,0 +1,468 @@
+{
+ "note": "offline research analysis in simulation; not a real-vehicle safety system",
+ "protocol_sha256": "3154ab1e2143f36e9870b379b5bf06cc4aa3704962e27919b5c6017c9deee4ea",
+ "episodes": [
+  {
+   "name": "ep000_CCRs_ClearNoon_30kmh_mkz_2020",
+   "scenario": "CCRs",
+   "n_frames": 162,
+   "collision": false,
+   "min_gap_m": 0.1328622872514913,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 8.076064125582487
+  },
+  {
+   "name": "ep001_CCRs_WetCloudyNoon_30kmh_mkz_2020",
+   "scenario": "CCRs",
+   "n_frames": 164,
+   "collision": false,
+   "min_gap_m": 0.14048545166427795,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 8.053798699447086
+  },
+  {
+   "name": "ep002_CCRs_ClearNoon_30kmh_t2_2021",
+   "scenario": "CCRs",
+   "n_frames": 158,
+   "collision": false,
+   "min_gap_m": 0.32343132671816877,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 8.058734608024146
+  },
+  {
+   "name": "ep003_CCRs_WetCloudyNoon_30kmh_t2_2021",
+   "scenario": "CCRs",
+   "n_frames": 160,
+   "collision": false,
+   "min_gap_m": 0.13016908376441982,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 8.056331806587417
+  },
+  {
+   "name": "ep004_CCRs_ClearNoon_30kmh_cooper_s_2021",
+   "scenario": "CCRs",
+   "n_frames": 162,
+   "collision": false,
+   "min_gap_m": 0.29918754084741783,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 8.076064125582487
+  },
+  {
+   "name": "ep005_CCRs_WetCloudyNoon_30kmh_cooper_s_2021",
+   "scenario": "CCRs",
+   "n_frames": 164,
+   "collision": false,
+   "min_gap_m": 0.30637500512956484,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 8.053798699447086
+  },
+  {
+   "name": "ep006_CCRs_ClearNoon_40kmh_mkz_2020",
+   "scenario": "CCRs",
+   "n_frames": 124,
+   "collision": false,
+   "min_gap_m": 0.22766498628995802,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 10.70108474650045
+  },
+  {
+   "name": "ep007_CCRs_WetCloudyNoon_40kmh_mkz_2020",
+   "scenario": "CCRs",
+   "n_frames": 126,
+   "collision": false,
+   "min_gap_m": 0.03982216435890873,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 10.71325898933298
+  },
+  {
+   "name": "ep008_CCRs_ClearNoon_40kmh_t2_2021",
+   "scenario": "CCRs",
+   "n_frames": 127,
+   "collision": false,
+   "min_gap_m": 0.10001028748895147,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 10.700761199457
+  },
+  {
+   "name": "ep009_CCRs_WetCloudyNoon_40kmh_t2_2021",
+   "scenario": "CCRs",
+   "n_frames": 129,
+   "collision": false,
+   "min_gap_m": -0.014463618611263662,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 10.69818153564687
+  },
+  {
+   "name": "ep010_CCRs_ClearNoon_40kmh_cooper_s_2021",
+   "scenario": "CCRs",
+   "n_frames": 124,
+   "collision": false,
+   "min_gap_m": 0.39406667103030824,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 10.70108474650045
+  },
+  {
+   "name": "ep011_CCRs_WetCloudyNoon_40kmh_cooper_s_2021",
+   "scenario": "CCRs",
+   "n_frames": 126,
+   "collision": false,
+   "min_gap_m": 0.2057963921899728,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 10.71325898933298
+  },
+  {
+   "name": "ep012_CCRs_ClearNoon_50kmh_mkz_2020",
+   "scenario": "CCRs",
+   "n_frames": 107,
+   "collision": false,
+   "min_gap_m": -0.002756953562534026,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.323075682216896
+  },
+  {
+   "name": "ep013_CCRs_WetCloudyNoon_50kmh_mkz_2020",
+   "scenario": "CCRs",
+   "n_frames": 109,
+   "collision": false,
+   "min_gap_m": 0.02327598490906002,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.320953647280696
+  },
+  {
+   "name": "ep014_CCRs_ClearNoon_50kmh_t2_2021",
+   "scenario": "CCRs",
+   "n_frames": 105,
+   "collision": false,
+   "min_gap_m": 0.02230361308013329,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.324078671998738
+  },
+  {
+   "name": "ep015_CCRs_WetCloudyNoon_50kmh_t2_2021",
+   "scenario": "CCRs",
+   "n_frames": 106,
+   "collision": false,
+   "min_gap_m": 0.12044232328285664,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.324269827234763
+  },
+  {
+   "name": "ep016_CCRs_ClearNoon_50kmh_cooper_s_2021",
+   "scenario": "CCRs",
+   "n_frames": 107,
+   "collision": false,
+   "min_gap_m": 0.16408059413677645,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.323075682216896
+  },
+  {
+   "name": "ep017_CCRs_WetCloudyNoon_50kmh_cooper_s_2021",
+   "scenario": "CCRs",
+   "n_frames": 109,
+   "collision": false,
+   "min_gap_m": 0.18974071744228915,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.320953647280696
+  },
+  {
+   "name": "ep018_CCRs_ClearNoon_60kmh_mkz_2020",
+   "scenario": "CCRs",
+   "n_frames": 93,
+   "collision": true,
+   "min_gap_m": -0.02736451540266094,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 4.557613455356771
+  },
+  {
+   "name": "ep019_CCRs_WetCloudyNoon_60kmh_mkz_2020",
+   "scenario": "CCRs",
+   "n_frames": 94,
+   "collision": false,
+   "min_gap_m": 0.41538441558016714,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 15.921236532465088
+  },
+  {
+   "name": "ep020_CCRs_ClearNoon_60kmh_t2_2021",
+   "scenario": "CCRs",
+   "n_frames": 95,
+   "collision": false,
+   "min_gap_m": 0.48388170045116574,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 15.919535255131
+  },
+  {
+   "name": "ep021_CCRs_WetCloudyNoon_60kmh_t2_2021",
+   "scenario": "CCRs",
+   "n_frames": 96,
+   "collision": false,
+   "min_gap_m": 0.12387321388096595,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 15.91911317142805
+  },
+  {
+   "name": "ep022_CCRs_ClearNoon_60kmh_cooper_s_2021",
+   "scenario": "CCRs",
+   "n_frames": 93,
+   "collision": false,
+   "min_gap_m": -0.05279252923386446,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 15.921606941970206
+  },
+  {
+   "name": "ep023_CCRs_WetCloudyNoon_60kmh_cooper_s_2021",
+   "scenario": "CCRs",
+   "n_frames": 94,
+   "collision": true,
+   "min_gap_m": 0.006860839373186156,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 4.069417214803872
+  },
+  {
+   "name": "ep024_CCRm_ClearNoon_50kmh_mkz_2020",
+   "scenario": "CCRm",
+   "n_frames": 89,
+   "collision": false,
+   "min_gap_m": 0.16592666256438893,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.32115723289296
+  },
+  {
+   "name": "ep025_CCRm_WetCloudyNoon_50kmh_mkz_2020",
+   "scenario": "CCRm",
+   "n_frames": 92,
+   "collision": false,
+   "min_gap_m": 0.14051080795452453,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.324562220293318
+  },
+  {
+   "name": "ep026_CCRm_ClearNoon_50kmh_t2_2021",
+   "scenario": "CCRm",
+   "n_frames": 82,
+   "collision": false,
+   "min_gap_m": 0.37219428554962164,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.324695106708845
+  },
+  {
+   "name": "ep027_CCRm_WetCloudyNoon_50kmh_t2_2021",
+   "scenario": "CCRm",
+   "n_frames": 84,
+   "collision": false,
+   "min_gap_m": 0.46783580662839874,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.321429036538934
+  },
+  {
+   "name": "ep028_CCRm_ClearNoon_50kmh_cooper_s_2021",
+   "scenario": "CCRm",
+   "n_frames": 89,
+   "collision": false,
+   "min_gap_m": 0.45043450821119,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.32483298619901
+  },
+  {
+   "name": "ep029_CCRm_WetCloudyNoon_50kmh_cooper_s_2021",
+   "scenario": "CCRm",
+   "n_frames": 92,
+   "collision": false,
+   "min_gap_m": 0.13576400093483088,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 13.324562220293318
+  },
+  {
+   "name": "ep030_CCRm_ClearNoon_70kmh_mkz_2020",
+   "scenario": "CCRm",
+   "n_frames": 66,
+   "collision": false,
+   "min_gap_m": 0.37762811217301806,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 18.87503659500167
+  },
+  {
+   "name": "ep031_CCRm_WetCloudyNoon_70kmh_mkz_2020",
+   "scenario": "CCRm",
+   "n_frames": 67,
+   "collision": false,
+   "min_gap_m": 0.34810527264219315,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 18.874375529172816
+  },
+  {
+   "name": "ep032_CCRm_ClearNoon_70kmh_t2_2021",
+   "scenario": "CCRm",
+   "n_frames": 64,
+   "collision": false,
+   "min_gap_m": 0.3853590449428763,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 18.87762110721275
+  },
+  {
+   "name": "ep033_CCRm_WetCloudyNoon_70kmh_t2_2021",
+   "scenario": "CCRm",
+   "n_frames": 66,
+   "collision": false,
+   "min_gap_m": 0.3675986549192354,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 18.874611665789296
+  },
+  {
+   "name": "ep034_CCRm_ClearNoon_70kmh_cooper_s_2021",
+   "scenario": "CCRm",
+   "n_frames": 66,
+   "collision": false,
+   "min_gap_m": 0.3323078574409304,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 18.87503659500167
+  },
+  {
+   "name": "ep035_CCRm_WetCloudyNoon_70kmh_cooper_s_2021",
+   "scenario": "CCRm",
+   "n_frames": 67,
+   "collision": false,
+   "min_gap_m": 0.28793481103998264,
+   "lead_decel_mps2": null,
+   "ego_speed_at_end_mps": 18.874375529172816
+  },
+  {
+   "name": "ep036_CCRb_ClearNoon_50kmh_mkz_2020_g12_b0.4",
+   "scenario": "CCRb",
+   "n_frames": 125,
+   "collision": false,
+   "min_gap_m": 0.0782178369990647,
+   "lead_decel_mps2": 6.685727752825619,
+   "ego_speed_at_end_mps": 13.321381905798406
+  },
+  {
+   "name": "ep037_CCRb_ClearNoon_50kmh_t2_2021_g12_b0.4",
+   "scenario": "CCRb",
+   "n_frames": 123,
+   "collision": false,
+   "min_gap_m": 0.203706247448034,
+   "lead_decel_mps2": 5.92063760436034,
+   "ego_speed_at_end_mps": 13.32283291741497
+  },
+  {
+   "name": "ep038_CCRb_ClearNoon_50kmh_cooper_s_2021_g12_b0.4",
+   "scenario": "CCRb",
+   "n_frames": 124,
+   "collision": false,
+   "min_gap_m": -0.12089122543322794,
+   "lead_decel_mps2": 6.624840499755807,
+   "ego_speed_at_end_mps": 13.321407975138868
+  },
+  {
+   "name": "ep039_CCRb_ClearNoon_50kmh_mkz_2020_g12_b0.8",
+   "scenario": "CCRb",
+   "n_frames": 123,
+   "collision": false,
+   "min_gap_m": 0.4210706242070157,
+   "lead_decel_mps2": 6.686797216248496,
+   "ego_speed_at_end_mps": 13.3217994281719
+  },
+  {
+   "name": "ep040_CCRb_ClearNoon_50kmh_t2_2021_g12_b0.8",
+   "scenario": "CCRb",
+   "n_frames": 122,
+   "collision": false,
+   "min_gap_m": -0.016561735728059634,
+   "lead_decel_mps2": 6.525269868232832,
+   "ego_speed_at_end_mps": 13.324499271971048
+  },
+  {
+   "name": "ep041_CCRb_ClearNoon_50kmh_cooper_s_2021_g12_b0.8",
+   "scenario": "CCRb",
+   "n_frames": 123,
+   "collision": false,
+   "min_gap_m": 0.2518314591254649,
+   "lead_decel_mps2": 6.624616478846376,
+   "ego_speed_at_end_mps": 13.326115933953252
+  },
+  {
+   "name": "ep042_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.4",
+   "scenario": "CCRb",
+   "n_frames": 140,
+   "collision": false,
+   "min_gap_m": 0.48663050156997834,
+   "lead_decel_mps2": 6.685198510289893,
+   "ego_speed_at_end_mps": 13.321356891448653
+  },
+  {
+   "name": "ep043_CCRb_ClearNoon_50kmh_t2_2021_g40_b0.4",
+   "scenario": "CCRb",
+   "n_frames": 128,
+   "collision": false,
+   "min_gap_m": 0.15585872072950258,
+   "lead_decel_mps2": 5.922074977972758,
+   "ego_speed_at_end_mps": 13.32365099491703
+  },
+  {
+   "name": "ep044_CCRb_ClearNoon_50kmh_cooper_s_2021_g40_b0.4",
+   "scenario": "CCRb",
+   "n_frames": 139,
+   "collision": false,
+   "min_gap_m": 0.2789688972816706,
+   "lead_decel_mps2": 6.624459028238965,
+   "ego_speed_at_end_mps": 13.320899797692926
+  },
+  {
+   "name": "ep045_CCRb_ClearNoon_50kmh_mkz_2020_g40_b0.8",
+   "scenario": "CCRb",
+   "n_frames": 140,
+   "collision": false,
+   "min_gap_m": 0.3507320551911093,
+   "lead_decel_mps2": 6.687571933209064,
+   "ego_speed_at_end_mps": 13.324679846941574
+  },
+  {
+   "name": "ep046_CCRb_ClearNoon_50kmh_t2_2021_g40_b0.8",
+   "scenario": "CCRb",
+   "n_frames": 127,
+   "collision": false,
+   "min_gap_m": 0.02552211831229112,
+   "lead_decel_mps2": 6.524971965306077,
+   "ego_speed_at_end_mps": 13.319326285012624
+  },
+  {
+   "name": "ep047_CCRb_ClearNoon_50kmh_cooper_s_2021_g40_b0.8",
+   "scenario": "CCRb",
+   "n_frames": 137,
+   "collision": false,
+   "min_gap_m": 0.0035112179118237385,
+   "lead_decel_mps2": 6.6250547253402745,
+   "ego_speed_at_end_mps": 13.3230575536931
+  },
+  {
+   "name": "ep048_CCRb70_ClearNoon_70kmh_mkz_2020_g40_b0.8",
+   "scenario": "CCRb70",
+   "n_frames": 138,
+   "collision": false,
+   "min_gap_m": 0.425070142925271,
+   "lead_decel_mps2": 8.068534257960222,
+   "ego_speed_at_end_mps": 18.8763068212575
+  },
+  {
+   "name": "ep049_CCRb70_ClearNoon_70kmh_t2_2021_g40_b0.8",
+   "scenario": "CCRb70",
+   "n_frames": 123,
+   "collision": false,
+   "min_gap_m": 0.19649181346201594,
+   "lead_decel_mps2": 6.6834510698205545,
+   "ego_speed_at_end_mps": 18.947989419055894
+  },
+  {
+   "name": "ep050_CCRb70_ClearNoon_70kmh_cooper_s_2021_g40_b0.8",
+   "scenario": "CCRb70",
+   "n_frames": 136,
+   "collision": false,
+   "min_gap_m": 0.27857195396347034,
+   "lead_decel_mps2": 9.453014925534497,
+   "ego_speed_at_end_mps": 18.876321992470032
+  }
+ ],
+ "n_episodes": 51,
+ "frames": 5806,
+ "wall_s": 211.934
+}

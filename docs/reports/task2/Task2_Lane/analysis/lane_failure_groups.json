@@ -1,0 +1,276 @@
+{
+ "culane_clrnet_confirm_seed17_test": {
+  "arrow": {
+   "tp": 2755,
+   "fp": 180,
+   "fn": 427,
+   "errors": 607,
+   "share_of_errors": 0.015320158501804598,
+   "share_of_gt_lanes": 0.030337699979024847,
+   "f1": 0.9007683504986105
+  },
+  "crossroad": {
+   "tp": 0,
+   "fp": 1052,
+   "fn": 0,
+   "errors": 1052,
+   "share_of_errors": 0.026551576184346684,
+   "share_of_gt_lanes": 0.0,
+   "f1": 0.0
+  },
+  "crowd": {
+   "tp": 19858,
+   "fp": 3086,
+   "fn": 8145,
+   "errors": 11231,
+   "share_of_errors": 0.2834607909946745,
+   "share_of_gt_lanes": 0.26698510764067657,
+   "f1": 0.7795552240563723
+  },
+  "curve": {
+   "tp": 733,
+   "fp": 106,
+   "fn": 579,
+   "errors": 685,
+   "share_of_errors": 0.017288811488856918,
+   "share_of_gt_lanes": 0.012508819098831113,
+   "f1": 0.6815434681543469
+  },
+  "highlight": {
+   "tp": 1083,
+   "fp": 209,
+   "fn": 602,
+   "errors": 811,
+   "share_of_errors": 0.020468943237172205,
+   "share_of_gt_lanes": 0.01606506111397136,
+   "f1": 0.7275780987571381
+  },
+  "night": {
+   "tp": 13828,
+   "fp": 2213,
+   "fn": 7202,
+   "errors": 9415,
+   "share_of_errors": 0.23762651119355896,
+   "share_of_gt_lanes": 0.20050340369544076,
+   "f1": 0.7460278924226484
+  },
+  "no_line": {
+   "tp": 5450,
+   "fp": 1705,
+   "fn": 8571,
+   "errors": 10276,
+   "share_of_errors": 0.25935741147371344,
+   "share_of_gt_lanes": 0.133678469957859,
+   "f1": 0.5147336607480166
+  },
+  "normal": {
+   "tp": 30085,
+   "fp": 1724,
+   "fn": 2692,
+   "errors": 4416,
+   "share_of_errors": 0.11145604603619293,
+   "share_of_gt_lanes": 0.3125011917701123,
+   "f1": 0.931626048988945
+  },
+  "shadow": {
+   "tp": 2040,
+   "fp": 292,
+   "fn": 836,
+   "errors": 1128,
+   "share_of_errors": 0.028469750889679714,
+   "share_of_gt_lanes": 0.027420246744084054,
+   "f1": 0.783410138248848
+  }
+ },
+ "culane_total_errors": 39621,
+ "marking_c16_bdd_test": {
+  "n_boundaries": 7209,
+  "n_errors_incl_unknown": 676,
+  "groups": {
+   "đúng": {
+    "n": 6533,
+    "share_of_all": 0.9062283257039812,
+    "share_of_errors": null
+   },
+   "liền → đứt (nguy hiểm: bỏ sót vi phạm)": {
+    "n": 184,
+    "share_of_all": 0.025523650991815784,
+    "share_of_errors": 0.27218934911242604
+   },
+   "đứt → liền (cảnh báo thừa)": {
+    "n": 197,
+    "share_of_all": 0.02732695242058538,
+    "share_of_errors": 0.29142011834319526
+   },
+   "đôi → đơn (cùng loại liền)": {
+    "n": 101,
+    "share_of_all": 0.014010264946594535,
+    "share_of_errors": 0.14940828402366865
+   },
+   "đơn → đôi": {
+    "n": 46,
+    "share_of_all": 0.006380912747953946,
+    "share_of_errors": 0.06804733727810651
+   },
+   "không chắc (UNKNOWN, fail-closed)": {
+    "n": 148,
+    "share_of_all": 0.02052989318906922,
+    "share_of_errors": 0.21893491124260356
+   }
+  }
+ },
+ "lane_events_a73_test_v2": {
+  "n_fp": 12,
+  "n_fn": 1,
+  "by_cause": {
+   "giao lộ / vạch qua đường (không có vạch làn)": 3,
+   "trôi lên vạch đứt rồi quay lại (không hoàn tất đổi làn)": 5,
+   "công trường / không vạch / vạch mờ": 3,
+   "đúng thời điểm nhưng sai hướng hoặc loại event": 2
+  },
+  "events": [
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_100056",
+    "t_s": 510.5,
+    "dir": "left",
+    "severity": "LANE_CHANGE",
+    "window": "20261004_100056_0512033",
+    "label": "none",
+    "note": "straight through intersection / crosswalk",
+    "cause": "giao lộ / vạch qua đường (không có vạch làn)"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_100056",
+    "t_s": 512.0,
+    "dir": "right",
+    "severity": "LANE_CHANGE",
+    "window": "20261004_100056_0512033",
+    "label": "none",
+    "note": "straight through intersection / crosswalk",
+    "cause": "giao lộ / vạch qua đường (không có vạch làn)"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_100056",
+    "t_s": 563.5,
+    "dir": "right",
+    "severity": "VIOLATION_SOLID",
+    "window": "20261004_100056_0564686",
+    "label": "none",
+    "note": "driving on white broken line 562-578 s, no completed change",
+    "cause": "trôi lên vạch đứt rồi quay lại (không hoàn tất đổi làn)"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_100056",
+    "t_s": 564.7,
+    "dir": "left",
+    "severity": "VIOLATION_SOLID",
+    "window": "20261004_100056_0564686",
+    "label": "none",
+    "note": "driving on white broken line 562-578 s, no completed change",
+    "cause": "trôi lên vạch đứt rồi quay lại (không hoàn tất đổi làn)"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_100056",
+    "t_s": 576.0,
+    "dir": "left",
+    "severity": "LANE_CHANGE",
+    "window": "20261004_100056_0576049",
+    "label": "none",
+    "note": "driving on white broken line",
+    "cause": "trôi lên vạch đứt rồi quay lại (không hoàn tất đổi làn)"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_100056",
+    "t_s": 639.4,
+    "dir": "left",
+    "severity": "CROSSING_UNKNOWN_MARKING",
+    "window": "20261004_100056_0639433",
+    "label": "none",
+    "note": "construction zone, no markings",
+    "cause": "công trường / không vạch / vạch mờ"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_105903",
+    "t_s": 150.3,
+    "dir": "right",
+    "severity": "CROSSING_UNKNOWN_MARKING",
+    "window": "20261004_105903_0150260",
+    "label": "none",
+    "note": "intersection",
+    "cause": "giao lộ / vạch qua đường (không có vạch làn)"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_111903",
+    "t_s": 475.1,
+    "dir": "right",
+    "severity": "LANE_CHANGE",
+    "window": "20261004_111903_0475108",
+    "label": "none",
+    "note": "drifts onto right broken line ~475-479 s then returns left (no completed change)",
+    "cause": "trôi lên vạch đứt rồi quay lại (không hoàn tất đổi làn)"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_111903",
+    "t_s": 478.2,
+    "dir": "left",
+    "severity": "LANE_CHANGE",
+    "window": "20261004_111903_0478208",
+    "label": "none",
+    "note": "return from the drift of 475108",
+    "cause": "trôi lên vạch đứt rồi quay lại (không hoàn tất đổi làn)"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_120654",
+    "t_s": 413.5,
+    "dir": "left",
+    "severity": "VIOLATION_SOLID",
+    "window": "20261004_120654_0413459",
+    "label": "right",
+    "note": "moderate confidence",
+    "cause": "đúng thời điểm nhưng sai hướng hoặc loại event"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_132657",
+    "t_s": 102.5,
+    "dir": "left",
+    "severity": "LANE_CHANGE",
+    "window": "20261004_132657_0102540",
+    "label": "none",
+    "note": "faded/unmarked road",
+    "cause": "công trường / không vạch / vạch mờ"
+   },
+   {
+    "kind": "báo sai (FP)",
+    "session": "20261004_132657",
+    "t_s": 750.0,
+    "dir": "right",
+    "severity": "LANE_CHANGE",
+    "window": "20261004_132657_0750039",
+    "label": "none",
+    "note": "unmarked concrete yard",
+    "cause": "công trường / không vạch / vạch mờ"
+   },
+   {
+    "kind": "bỏ sót (FN)",
+    "session": "20261004_120654",
+    "t_s": 413.5,
+    "dir": "right",
+    "window": "20261004_120654_0413459",
+    "label": "right",
+    "note": "moderate confidence",
+    "cause": "đúng thời điểm nhưng sai hướng hoặc loại event"
+   }
+  ]
+ }
+}

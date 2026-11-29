@@ -1,0 +1,4 @@
+system,fps_mean,fps_min,p95_ms,src
+OURS_PHONE,13.5,13.3,82.2,"E:/week_runs/a74/runtime_74.json#OURS.fps_mean,OURS.fps_min,OURS.p95_total_ms_median"
+NAIVE_PHONE,13.51,13.28,81.7,"E:/week_runs/a74/runtime_74.json#NAIVE.fps_mean,NAIVE.fps_min,NAIVE.p95_total_ms_median"
+LYNE_PHONE,14.84,14.68,55.0,"E:/week_runs/a75/LYNE_PHONE_runtime.json#per_run[].fps (mean, min of 6); median_over_runs.lat_p95_ms"

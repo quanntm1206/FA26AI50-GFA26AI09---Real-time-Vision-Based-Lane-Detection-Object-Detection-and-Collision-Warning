@@ -1,0 +1,22 @@
+{
+ "version": 1,
+ "format": "OSMD v1: header, ways {i64 id,u8 flags,u32 n}, nodes {f32 x,f32 y} ENU metres",
+ "origin_lat": 10.5592262,
+ "origin_lon": 106.93803930000001,
+ "m_per_deg": 111320.0,
+ "ways": 2555,
+ "nodes": 20237,
+ "segments": 17682,
+ "oneway_ways": 1086,
+ "dual_carriageway_ways": 0,
+ "divided_ways": 842,
+ "bbox": {
+  "lat_min": 10.318918344125045,
+  "lat_max": 10.799534055874954,
+  "lon_min": 106.69611847396281,
+  "lon_max": 107.1799601260372
+ },
+ "bytes": 195127,
+ "sha256": "bf4be00412f337da0f77f6e20845211c96f7b6695e359fdee1a497abb0a66dd0",
+ "regenerate": "python scripts/phone/osm_road_asset.py --area E:/week_runs/a59/osm_area.json --out apps/android/app/src/proto/assets/osm_divided_hcm.bin"
+}

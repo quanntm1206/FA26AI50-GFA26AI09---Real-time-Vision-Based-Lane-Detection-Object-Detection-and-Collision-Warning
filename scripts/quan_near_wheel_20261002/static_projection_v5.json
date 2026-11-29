@@ -1,0 +1,109 @@
+{
+  "schema": "quan-near-wheel-static-projection-v5",
+  "status": "projection_only_unverified_visibility",
+  "protocol_sha256": "f15b1d138a4a4276ef9e4f14633a69837927f89539278b33083cce805cee1497",
+  "rows": [
+    {
+      "mount": "front_low_in_a",
+      "landmarks": {
+        "front_wheel_contact": {
+          "pixel_xy": [
+            241.61245561158393,
+            390.1082052029471
+          ],
+          "in_frame": true,
+          "camera_forward_m": 0.9429363633410075
+        },
+        "outside_road_1m": {
+          "pixel_xy": [
+            -370.5294575193484,
+            403.9873414610183
+          ],
+          "in_frame": false,
+          "camera_forward_m": 0.8580720329364622
+        },
+        "forward_5m": {
+          "pixel_xy": null,
+          "in_frame": false,
+          "camera_forward_m": -2.754931015615339
+        },
+        "inside_road_1m": {
+          "pixel_xy": [
+            759.7976386606501,
+            378.35935643409437
+          ],
+          "in_frame": true,
+          "camera_forward_m": 1.029093043954759
+        }
+      }
+    },
+    {
+      "mount": "front_low_in_b",
+      "landmarks": {
+        "front_wheel_contact": {
+          "pixel_xy": [
+            306.9297534217897,
+            378.86082118885906
+          ],
+          "in_frame": true,
+          "camera_forward_m": 1.2421885398274202
+        },
+        "outside_road_1m": {
+          "pixel_xy": [
+            -53.839378438826316,
+            369.7974920073357
+          ],
+          "in_frame": false,
+          "camera_forward_m": 1.3370465439812285
+        },
+        "forward_5m": {
+          "pixel_xy": null,
+          "in_frame": false,
+          "camera_forward_m": -2.2746764232289802
+        },
+        "inside_road_1m": {
+          "pixel_xy": [
+            734.2940669058581,
+            389.59717059205127
+          ],
+          "in_frame": true,
+          "camera_forward_m": 1.1458859975392897
+        }
+      }
+    },
+    {
+      "mount": "front_low_in_c",
+      "landmarks": {
+        "front_wheel_contact": {
+          "pixel_xy": [
+            230.456852413825,
+            400.7020777893812
+          ],
+          "in_frame": true,
+          "camera_forward_m": 0.8709473456903024
+        },
+        "outside_road_1m": {
+          "pixel_xy": [
+            -715.0952378236761,
+            456.776423767556
+          ],
+          "in_frame": false,
+          "camera_forward_m": 0.5934814798723116
+        },
+        "forward_5m": {
+          "pixel_xy": null,
+          "in_frame": false,
+          "camera_forward_m": -2.927490203006908
+        },
+        "inside_road_1m": {
+          "pixel_xy": [
+            724.7257099691867,
+            371.3903103987185
+          ],
+          "in_frame": true,
+          "camera_forward_m": 1.152638580023288
+        }
+      }
+    }
+  ]
+}

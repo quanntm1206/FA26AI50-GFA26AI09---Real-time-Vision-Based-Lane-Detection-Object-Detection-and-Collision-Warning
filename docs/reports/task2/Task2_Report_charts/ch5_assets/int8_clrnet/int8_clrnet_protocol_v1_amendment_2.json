@@ -1,0 +1,10 @@
+{
+ "schema": "quan-lane-int8-clrnet-protocol-amendment",
+ "amends": "int8_clrnet_protocol_v1.json + amendment_1",
+ "date": "2026-10-15",
+ "reason": "Entropy calibration was OOM-killed three times on the laptop WSL (anon-rss 7.27-7.34 GB; limit 7.8 GB shared with Docker Desktop), even with CalibMaxIntermediateOutputs 25 and 4: the ORT augmented model that exposes every intermediate tensor of CLRNet-R18 at 800x320 does not fit. The main PC is busy training (RAM tight).",
+ "change": "candidates reduced to MinMax only (model already built, sha 097cac58...395e, 12.49 MB). Entropy and Percentile are NOT evaluated; reported as not run (hardware limit), not as worse.",
+ "unchanged": "fp32 reference, VAL scoring (official evaluator) of fp32 + MinMax, gates (test F1 >= 0.7806; CPU 4-thread p50 int8 <= fp32/1.5), one-shot test",
+ "selection": "with one candidate, VAL is used only as a sanity check (int8 VAL F1 must be >= fp32 VAL F1 - 0.01 to proceed to the single test run); otherwise stop and report",
+ "before_any_val_or_test_scoring": true
+}

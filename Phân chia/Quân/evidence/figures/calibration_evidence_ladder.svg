@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
+<rect width="100%" height="100%" fill="#f5f1e8"/>
+<text x="70.00" y="55.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="34" font-weight="700" text-anchor="start" dominant-baseline="middle">Physical calibration evidence ladder</text>
+<text x="70.00" y="92.00" fill="#66726c" font-family="DejaVu Sans, Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" dominant-baseline="middle">Reprojection protocol is not centimetre accuracy; physical claims remain fail-closed</text>
+<rect x="170.00" y="190.00" width="1060.00" height="90.00" rx="14" fill="#2d7d62" stroke="#2d7d62" stroke-width="3"/>
+<text x="200.00" y="235.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" dominant-baseline="middle">C0 Software protocol</text>
+<text x="1205.00" y="235.00" fill="#ffffff" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="end" dominant-baseline="middle">software_complete</text>
+<polyline points="700.00,280.00 700.00,305.00" fill="none" stroke="#66726c" stroke-width="3"/>
+<rect x="170.00" y="305.00" width="1060.00" height="90.00" rx="14" fill="#e6d3ce" stroke="#b64b42" stroke-width="3"/>
+<text x="200.00" y="350.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" dominant-baseline="middle">C1 Intrinsic capture</text>
+<text x="1205.00" y="350.00" fill="#b64b42" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="end" dominant-baseline="middle">blocked</text>
+<polyline points="700.00,395.00 700.00,420.00" fill="none" stroke="#66726c" stroke-width="3"/>
+<rect x="170.00" y="420.00" width="1060.00" height="90.00" rx="14" fill="#e6d3ce" stroke="#b64b42" stroke-width="3"/>
+<text x="200.00" y="465.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" dominant-baseline="middle">C2 Extrinsic / mount</text>
+<text x="1205.00" y="465.00" fill="#b64b42" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="end" dominant-baseline="middle">blocked</text>
+<polyline points="700.00,510.00 700.00,535.00" fill="none" stroke="#66726c" stroke-width="3"/>
+<rect x="170.00" y="535.00" width="1060.00" height="90.00" rx="14" fill="#e6d3ce" stroke="#b64b42" stroke-width="3"/>
+<text x="200.00" y="580.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" dominant-baseline="middle">C3 Ground-control offsets</text>
+<text x="1205.00" y="580.00" fill="#b64b42" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="end" dominant-baseline="middle">blocked</text>
+<polyline points="700.00,625.00 700.00,650.00" fill="none" stroke="#66726c" stroke-width="3"/>
+<rect x="170.00" y="650.00" width="1060.00" height="90.00" rx="14" fill="#e6d3ce" stroke="#b64b42" stroke-width="3"/>
+<text x="200.00" y="695.00" fill="#17211d" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" dominant-baseline="middle">C4 Drift / thermal</text>
+<text x="1205.00" y="695.00" fill="#b64b42" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" text-anchor="end" dominant-baseline="middle">blocked</text>
+</svg>

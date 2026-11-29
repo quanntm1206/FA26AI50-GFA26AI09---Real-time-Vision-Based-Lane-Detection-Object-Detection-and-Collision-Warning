@@ -12,6 +12,12 @@
   "camera_yaw_deg": 0.0,
   "camera_roll_deg": 0.0,
   "camera_offset_from_vehicle_center_m": 1.0,
+  "analysis_rotation_degrees": 0,
+  "stabilization_mode": "OFF",
+  "crop_left": 0,
+  "crop_top": 0,
+  "crop_right": 1280,
+  "crop_bottom": 720,
   "calibration_method": "REPLACE_WITH_MEASURED_METHOD",
   "calibration_error": 0.0
 }

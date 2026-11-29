@@ -1,0 +1,66 @@
+{
+  "schema": "quan-onboard-crossing-profile-v2",
+  "status": "frozen",
+  "frozen_utc": "2026-10-02T03:07:09.630543+00:00",
+  "variant": "tracked_far_field",
+  "threshold_m": -0.021,
+  "town04": {
+    "coverage": 0.5381385584324703,
+    "precision": 0.5454545454545454,
+    "recall": 0.3103448275862069,
+    "f1": 0.39560439560439564,
+    "tp": 18,
+    "fp": 15,
+    "fn": 40,
+    "tn": 696,
+    "stay_fp_rate": 0.02,
+    "labeled_frames": 1429,
+    "covered_frames": 769
+  },
+  "spec_sha256": "adac8e6b7cf0e4077f8530d9b5102233f7d50b056c6b49b3720cfa96d69ad7f7",
+  "model": {
+    "onnx": "E:\\FA26AI71_Quan\\artifacts\\lane\\export\\validation_review1\\ufld_bestval_20260928_r4\\ufld-r18.onnx",
+    "sha256": "d55f247525f3bb5b5aa184cb9861b36bbee04a2b64fbbe4bffe65ed5b9e1aab0"
+  },
+  "camera": {
+    "camera_id": "carla_onboard_1640x590_fov90",
+    "image_width": 1640,
+    "image_height": 590,
+    "fx": 820.0000000000001,
+    "fy": 820.0000000000001,
+    "cx": 820.0,
+    "cy": 295.0,
+    "distortion_coefficients": [],
+    "camera_height_m": 1.6,
+    "camera_pitch_deg": 5.0,
+    "camera_yaw_deg": 0.0,
+    "camera_roll_deg": 0.0,
+    "camera_offset_from_vehicle_center_m": 1.5,
+    "calibration_method": "simulator_rig_known",
+    "calibration_error": 0.0
+  },
+  "mount": {
+    "width": 1640,
+    "height": 590,
+    "fov_deg": 90.0,
+    "x": 1.5,
+    "y": 0.0,
+    "z": 1.6,
+    "pitch": -5.0
+  },
+  "tracker": {
+    "gate0_m": 0.4,
+    "gate_rate_mps": 0.5,
+    "max_coast_ns": 1500000000,
+    "x_range_m": [
+      3.0,
+      40.0
+    ]
+  },
+  "fit_data": {
+    "labels_sha256": "85a45a0513a293c7e8ef0d2475a155f703083fa982d2dad20aca0b0ec295ec60",
+    "features_sha256": "1018bbffef4ec2420acafb76b2373c4fe71fcf96051c921aa4ab5a3b53b129eb"
+  },
+  "predictor_sha256": "b5a973ecf38fe45852636923e19281515f9fa67b5a29586145d4c676a142b62e",
+  "evaluation_routes_used": false
+}
