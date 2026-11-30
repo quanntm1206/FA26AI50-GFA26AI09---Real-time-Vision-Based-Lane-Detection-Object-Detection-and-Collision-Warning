@@ -86,9 +86,12 @@ cd apps/android
 
 The APK is written to `apps/android/app/build/outputs/apk/proto/debug/`.
 
-The `s12` gate also needs `apps/android/app/src/proto/assets/osm_divided_hcm.bin`. It is not in git; it is built with
-`scripts/phone/osm_road_asset.py` from an OpenStreetMap extract of the driven area. Without it, or without GPS, the gate
-cannot block a warning.
+The `s12` gate reads the offline road table `apps/android/app/src/proto/assets/osm_divided_hcm.bin` (4.4 MB, sha256
+`1b82f40c…827a`, as recorded in the tracked header `osm_divided_hcm.json`). It is the same file the evaluated APK used and
+it is packed into the APK at build time. It was built with `scripts/phone/osm_road_asset.py` from an OpenStreetMap extract
+of the driven area (Ho Chi Minh City – Ba Ria-Vung Tau), and it holds OpenStreetMap roads only, no drive GPS. Without
+GPS, or outside the table's area, the gate cannot block a warning. The table is © OpenStreetMap contributors and is
+available under the Open Database Licence (ODbL) 1.0; see [`THIRD_PARTY.md`](THIRD_PARTY.md).
 
 ## Data protection
 

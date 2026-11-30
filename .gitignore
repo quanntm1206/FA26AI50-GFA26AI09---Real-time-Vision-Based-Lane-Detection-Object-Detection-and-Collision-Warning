@@ -46,8 +46,7 @@ docs/superpowers/
 Phân chia/Integration_Triet_Khang/*_PLAN*.md
 CURSOR_TASK.md
 
-# amendment 59 S12 road table (4.4 MB, generated): python scripts/phone/osm_road_asset.py (header json stays tracked)
-apps/android/app/src/proto/assets/osm_divided_hcm.bin
+# amendment 59 S12 road table osm_divided_hcm.bin (4.4 MB, ODbL, see THIRD_PARTY.md) is tracked since 2026-11-30 so a fresh build has S12
 
 # addendum 75c: Lyne-ADAS sources + models copied by scripts/ext75/lynebench_sync.py (MIT, commit 09da6dc), not committed
 apps/android/lynebench/src/main/java/com/lyne/
