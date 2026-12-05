@@ -3,7 +3,7 @@
 Sinh bằng `scripts/tidy/build_artifact_index.py` ngày 2026-10-30. Bản đầy đủ: `docs/artifacts_index.json`.
 
 Nơi lưu: `git` là file trong repo; `local_d4` là `D:/FA26AI71_d4`; `local_quan` là `E:/FA26AI71_Quan/artifacts`.
-Dữ liệu trên Drive: xem `DATA_LOCATIONS.md`. Ảnh dataset có license (BDD100K, CULane, CompCars, nuScenes, KITTI) không nằm trong git.
+Dữ liệu trên Drive: xem `datasets/README.md` và `weights/README.md`. Ảnh dataset có license (BDD100K, CULane, CompCars, nuScenes, KITTI) không nằm trong git.
 
 ## Con số quan trọng
 

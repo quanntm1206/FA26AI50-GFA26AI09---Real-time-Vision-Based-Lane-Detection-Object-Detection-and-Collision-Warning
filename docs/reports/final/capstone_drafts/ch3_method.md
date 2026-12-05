@@ -79,7 +79,7 @@ D-d is a YOLO11n network exported to TFLite fp16 at 544×960 and run through the
 
 ### 3.2.3 Lane student (HTP)
 
-The lane model is the UFLDv2 student of Section 3.3, quantised to QDQ with 16-bit activations and 8-bit per-channel weights, and run on the Hexagon HTP through the ONNX Runtime QNN provider with CPU fallback disabled. Its registered gate is a CULane validation F1 of at least 0.755368 and a phone parity of at least 0.95; the HTP export reached 0.7685 and 0.953, at a median latency of about 19 ms. Putting the lane on the HTP leaves the GPU to the detector, so the two models do not share one unit. Raw student lanes sometimes bar sideways onto the next line, so a cleaner (drops sideways excursions, keeps the longest consistent run) and a smoother (matching by mean |dx| ≤ 70 px, exponential average 0.5) act on the live lanes only; the parity gates score the raw output. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1c.spike_7_qnn_htp.verdict]
+The lane model is the UFLDv2 student of Section 3.3, quantised to QDQ with 16-bit activations and 8-bit per-channel weights, and run on the Hexagon HTP through the ONNX Runtime QNN provider with CPU fallback disabled. Its registered gate is a CULane validation F1 of at least 0.755368 and a phone parity of at least 0.95; the HTP export reached 0.7685 and 0.953, at a median latency of about 19 ms. Putting the lane on the HTP leaves the GPU to the detector, so the two models do not share one unit. Raw student lanes sometimes jump sideways onto the next line, so a cleaner (drops sideways excursions, keeps the longest consistent run) and a smoother (matching by mean |dx| ≤ 70 px, exponential average 0.5) act on the live lanes only; the parity gates score the raw output. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1c.spike_7_qnn_htp.verdict]
 
 ### 3.2.4 Tracking
 
@@ -87,7 +87,7 @@ The phone tracks with SimpleTracker: greedy IoU association at a threshold of 0.
 
 ### 3.2.5 Range and TTC estimation
 
-Range and TTC come from the tracked box alone, by two separate routes: range fuses a size cue and a road-plane cue, and TTC uses only how fast the box grows. Figure 3.4 shows the module, from box to warning level, and Table 3.5 lists the rungs of the ladder from which the shipped choices were selected; Section 4.2 scores them.
+Range and TTC come from the tracked box alone, by two separate routes: range uses the size cue (v2m on the phone; the PC reference FUc also fuses a road-plane cue), and TTC uses only how fast the box grows. Figure 3.4 shows the module, from box to warning level, and Table 3.5 lists the rungs of the ladder from which the shipped choices were selected; Section 4.2 scores them.
 
 ![Figure 3.4. Distance, TTC and warning module: how the size cue and the road-plane cue are fused into a range, why TTC from the box height bypasses the height prior, and where the rungs of Table 3.5 sit.](charts/fig_d5_distance_ttc.png)
 
@@ -125,7 +125,7 @@ The lead is the nearest ranged road user inside the ego-lane polygon built from 
 
 ### 3.2.8 Map gate S12
 
-S12 blocks a new lead onset on a divided road when the lead closes faster than the ego vehicle drives. From the lead's rows over the last 1.0 s (at least 3), the closing speed is the negated least-squares slope of range and v_lat the slope of the calibrated lateral position. The onset is blocked when the road is divided, the closing speed exceeds v_ego + m and |v_lat| < 0.5 m/s, with m = 2 m/s. An unknown ego speed, a missing GPS fix or an undivided road never blocks. "Divided" comes from an offline OpenStreetMap table of the driven area: a GPS fix is matched to the nearest way within 15 m whose direction is within 30° of the bearing, and the road counts as divided when that way is one-way (or a dual carriageway) and another one-way runs within 40 m in a direction more than 150° away. On a divided road, a track "in our lane" that closes faster than we drive is the opposite carriageway. The gate acts after the level is computed and only at the onset, The Kotlin port matched its Python mirror on 246 of 246 gate decisions. Section 3.4 covers its selection and default status. [src: apps/android/app/src/proto/java/com/fa26ai71/adas/proto/S12Gate.kt:77-91]
+S12 blocks a new lead onset on a divided road when the lead closes faster than the ego vehicle drives. From the lead's rows over the last 1.0 s (at least 3), the closing speed is the negated least-squares slope of range and v_lat the slope of the calibrated lateral position. The onset is blocked when the road is divided, the closing speed exceeds v_ego + m and |v_lat| < 0.5 m/s, with m = 2 m/s. An unknown ego speed, a missing GPS fix or an undivided road never blocks. "Divided" comes from an offline OpenStreetMap table of the driven area: a GPS fix is matched to the nearest way within 15 m whose direction is within 30° of the bearing, and the road counts as divided when that way is one-way (or a dual carriageway) and another one-way runs within 40 m in a direction more than 150° away. On a divided road, a track "in our lane" that closes faster than we drive is the opposite carriageway. The gate acts after the level is computed and only at the onset. The Kotlin port matched its Python mirror on 246 of 246 gate decisions. Section 3.4 covers its selection and default status. [src: apps/android/app/src/proto/java/com/fa26ai71/adas/proto/S12Gate.kt:77-91]
 
 ## 3.3 Models and training lineage
 
@@ -164,7 +164,7 @@ Table 3.4. Which instrument answers which question about a candidate?
 
 | Instrument | Question it answers | Unit of analysis | Used in |
 |---|---|---|---|
-| Pre-registration and gates | Was the rule fixed before the number existed? | one amendment | all of Chapter 4 |
+| Self-registration and gates | Was the rule fixed before the number existed? | one amendment | all of Chapter 4 |
 | IVBSS owner labels | Was this warning valid? | one onset | 4.3, 4.5 |
 | Leave-one-segment-out (LOSO) | Does a tuned candidate hold on a segment it was not tuned on? | one segment | 4.3 |
 | ABBA | Does the ported candidate behave the same on the device? | one 20 min run | 4.3, Chapter 5 |
@@ -183,7 +183,7 @@ Source: [src: docs/reports/app/app_fps_protocol_v1.json#stats_plan_v1.registered
 
 **Paired bootstrap, Poisson and Wilson intervals.** A difference between two systems is a 95 % percentile bootstrap over segments, the independent unit [27], with 10,000 resamples paired by segment. Every per-hour rate carries an exact Poisson 95 % interval. Alarm positive predictive value, valid/(valid + invalid) after Parasuraman et al. [Parasuraman1997], carries a Wilson 95 % interval [30]. The claims rule applies to the whole thesis: a difference is claimed only when the bootstrap interval (10,000 resamples, seed 74 or 75 by comparison) excludes 0 under both the pessimistic and the optimistic counting; otherwise the result is "no measurable difference". An interval bound within 0.5 of 0 is called borderline. No correction for multiple comparisons is applied, so results outside the claims rule are descriptive. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_74.claims_rule]
 
-**Tier A and tier B.** The shipped pipeline is compared with open-source systems (openpilot, flowpilot, Vehicle-CV-ADAS, Lyne-ADAS, open-adas, self-driving-ish). One score would mix two questions: whose perception and range are more accurate, and whose warning rule suits these roads. Every system is therefore scored twice. In tier A each system runs its own models and warning rule at repository defaults. In tier B its detections and range feed our corridor, nearest-lead, on40 and ekf_h rule, which isolates perception and range. All systems see the same frames at their native rate, use calibration from our files and are not tuned on test data. Home advantages are disclosed: Lyne-ADAS is trained on Indian roads, openpilot and flowpilot on comma2k19. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.tiers]
+**Tier A and tier B.** The shipped pipeline is compared with open-source systems (openpilot, flowpilot, Vehicle-CV-ADAS, Lyne-ADAS, open-adas, self-driving-ish). One score would mix two questions: whose perception and range are more accurate, and whose warning rule suits these roads. Where both are possible a system is scored twice (OP, FP and SDI have tier B only, open-adas tier A only). In tier A each system runs its own models and warning rule at repository defaults. In tier B its detections and range feed our corridor, nearest-lead, on40 and ekf_h rule, which isolates perception and range. All systems see the same frames at their native rate, use calibration from our files and are not tuned on test data. Home advantages are disclosed: Lyne-ADAS is trained on Indian roads, openpilot and flowpilot on comma2k19. [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.tiers]
 
 ## 3.5 Design limits
 

@@ -31,7 +31,7 @@ Table D.2. What do the other terms of the report mean?
 | addenda 75a to 75f | Later registrations under amendment 75: onset-counting fix (75a), labelling by a random prefix of clusters (75b), Lyne-ADAS on the phone (75c), nuisance flag and strict PPV (75d), owner review of the second labeller (75e), import of the review and agreement (75f) |
 | ADVISORY / IMMINENT / TAILGATE | Alert tiers: level 1 (yellow, chime) / level 2 (flashing red, pulse burst) / headway tier (visual only, off by default) |
 | amendment 75 | Registered protocol amendment that defines the comparison of OURS with open-source ADAS projects |
-| amendment N | key `amendment_N` of the registered protocol app_fps_protocol_v1.json; a dated, pre-registered extension |
+| amendment N | key `amendment_N` of the registered protocol app_fps_protocol_v1.json; a dated, self-registered extension |
 | Amendment N | A written change to `app_fps_protocol_v1.json`, registered with its gate before the run it governs |
 | AP7 | pooled AP50 over 7 classes on A73, conf >= 0.25, IoU 0.5, remap on |
 | B12 | S0 + S12 with m = 2; replay base of amendments 68-73 |

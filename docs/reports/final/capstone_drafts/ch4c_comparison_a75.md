@@ -1,6 +1,6 @@
-## 4.5 Comparison with open-source systems (RQ4)
+## 4.5 Comparison with open-source systems (RQ3)
 
-Under one protocol, OURS catches the most valid threats of the ten systems compared but warns falsely more often than six of the nine others. In an ablation of one factor, the lead-selection rule is the only factor with a measurable effect. This section gives the design, then the evidence on three datasets, then the ablation.
+Under one protocol, OURS catches the most valid threats of the ten systems compared but warns falsely more often than six of the nine others. In an ablation of one factor, the lead-selection rule has the largest measurable effect (9.4 false warnings per hour on the phone path); the perception path has a borderline effect under geo_hold. This section gives the design, then the evidence on three datasets, then the ablation.
 
 ### 4.5.1 Why and how the systems are compared
 
@@ -44,7 +44,7 @@ Source: `charts/data_c2k.csv`.
 
 ### 4.5.3 A73 owner-label comparison
 
-On the owner labels of the A73 drive, OURS has the second most false warnings per hour of ten rows and the most valid threats caught. The 11 evaluation segments last 2.6 to 3.0 h each. For every system every onset lies in a labelled cluster, so the pessimistic (unlabelled counted invalid), optimistic (unlabelled counted neutral) and estimate columns are equal, with two exceptions: one onset of VCA_A and four onsets of PHONE_OURS are unlabelled. The OURS value of 26.9 per hour uses the gap-filled onset count of addendum 75a and all owner labels; the 26.2 per hour of Section 4.3 is a different count of the same stack. The phone rows form a separate block on 6 segments (1.6 h); the Lyne phone onsets were all labelled in batch b3, so LYNE_PHONE has no unlabelled onset [src: docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems].
+On the owner labels of the A73 drive, OURS has the second most false warnings per hour of ten rows and the most valid threats caught. The 11 evaluation segments total 2.6 to 3.0 h per system (exposure differs by system). For every system every onset lies in a labelled cluster, so the pessimistic (unlabelled counted invalid), optimistic (unlabelled counted neutral) and estimate columns are equal, with two exceptions: one onset of VCA_A and four onsets of PHONE_OURS are unlabelled. The OURS value of 26.9 per hour uses the gap-filled onset count of addendum 75a and all owner labels; the 26.2 per hour of Section 4.3 is a different count of the same stack. The phone rows form a separate block on 6 segments (1.6 h); the Lyne phone onsets were all labelled in batch b3, so LYNE_PHONE has no unlabelled onset [src: docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json#systems].
 
 Table 4.5.2. How many false warnings per hour does each system produce on the A73 drive, and how many valid threats does it catch? False level >= 1 per hour on owner-reviewed labels including batch b3. "Valid threats caught" counts onsets labelled valid with threat developed (87 exist in the reference). Strict PPV = valid threat divided by all labelled onsets. The phone block has no Poisson interval in the source.
 
@@ -161,5 +161,5 @@ Runtime. Chapter 5 reports the phone runtime of OURS, NAIVE and LYNE_PHONE; thei
 
 > **Findings.**
 > - RQ4, trade-off: OURS catches the most valid threats (97, against 16 for OP and 25 for FP) but has more false warnings than six of the nine other rows (26.9 per hour; OP, FP, LYNE, VCA, SDI and VCA_A, paired bootstrap excluding 0); it is not measurably different from OURS_PC, LYNE_A, OADAS_A, PHONE_OURS and LYNE_PHONE. The claim against OURS_PC is label-set dependent, and those against VCA and PHONE_NAIVE are borderline.
-> - Ablation: changing only the lead rule on the phone runs lowers false warnings from 26.9 to 17.5 per hour (difference 9.4, CI 3.0 to 17.4) and valid threats from 97 to 53 (difference 44, CI 15 to 80). The lead rule is the only factor with a measurable effect; detector, tracker and range are confounded.
+> - Ablation: changing only the lead rule on the phone runs lowers false warnings from 26.9 to 17.5 per hour (difference 9.4, CI 3.0 to 17.4) and valid threats from 97 to 53 (difference 44, CI 15 to 80). The lead rule has the largest measurable effect; detector, tracker and range are confounded and show a borderline effect only under geo_hold.
 > - Scope: on comma2k19 and CARLA the comparison is descriptive (no system passes the NHTSA set, and OURS reaches neither warning goal in any imminent episode); all A73 results come from one drive day and labels whose threat flag depends on the labeller.

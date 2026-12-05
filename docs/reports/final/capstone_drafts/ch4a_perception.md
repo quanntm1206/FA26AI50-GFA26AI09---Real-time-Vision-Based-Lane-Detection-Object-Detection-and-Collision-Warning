@@ -1,9 +1,9 @@
 # Chapter 4. Experiments and results
 
 **What this chapter answers.**
-- Sections 4.1 and 4.2: which data, splits and rules were fixed before scoring, and whether each perception component met its registered gate (the perception evidence for RQ1).
-- Sections 4.3 and 4.4: RQ3, which signals reduce false warnings without losing real threats, and RQ2, how far the warning threshold and timing limit the result.
-- Section 4.5: RQ4, how OURS compares with open-source systems under one protocol.
+- Sections 4.1 and 4.2: which data, splits and rules were fixed before scoring, and whether each perception component met its registered gate (component evidence for RQ4).
+- Sections 4.3 and 4.4: RQ1, which signals reduce false warnings without losing real threats, and RQ2, how far the warning threshold and timing limit the result.
+- Section 4.5: RQ3, how OURS compares with open-source systems under one protocol.
 
 ## 4.1 Data, splits and protocol
 
@@ -100,7 +100,7 @@ CLRNet leads LaneATT by 4.19 F1. Each model kept the recipe of its official repo
 
 Line type and lane events missed two of their gates. On Vietnamese roads line type reached macro recall 0.991, but on the BDD100K test it reached 0.946 against a gate of 0.95; that test was opened twice and the second score is only a sensitivity check. Lane-change detection on the 11 test sessions missed one of four gates at its first, official scoring: correct direction 0.94 against 0.95. The event reference holds only 6 events, so the event-level lane gate cannot separate a good lane model from a poor one.
 
-On the phone, CLRNet ran at 5.19 FPS in its first five minutes, so a UFLDv2 student at 800×320 was distilled from CLRNet-R18 and exported with 16-bit per-channel quantisation to the Hexagon HTP. It passed its validation gate (CULane F1 0.7685 against at least 0.755368) but failed the strict phone-versus-PC parity gate (0.9033; tolerant rule 0.9433 against 0.95). The strict failure is mostly lane length, since the end rows switch on and off under fp16 on the GPU delegate; the tolerant failure is lateral, with 13 images whose mean offset exceeds 5 px on one lane [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1.results_before_amendment.student_G1_tolerant]. The deployed student, retrained with A73 pseudo-labels in which uncertain slots are ignored, passed its offline gates and was approved by the owner. On the interactive default two 20-minute runs gave agreement with the PC lane G3 = 0.943 and 0.951 (gate at least 0.90) and a top gap of 5.3 px (gate at most 10 px) [src: docs/reports/app/final_kpi_v1.md#L34-L35]. No candidate removed lane jaggedness on the display under the registered gates, so the app keeps the existing smoothing. The student's training log was not kept for the first versions; this is a limitation for reproducing it.
+On the phone, CLRNet ran at 5.19 FPS in its first five minutes, so a UFLDv2 student at 800×320 was distilled from CLRNet-R18 and exported with 16-bit per-channel quantisation to the Hexagon HTP. Its first export (fp16 TFLite on the GPU) passed the validation gate (CULane F1 0.7687) but failed the strict phone-versus-PC parity gate (0.9033; tolerant rule 0.9433 against 0.95); the shipped QDQ u16 per-channel export on the HTP reached F1 0.7685 and parity 0.953 and passed (Table 5.1). The strict failure is mostly lane length, since the end rows switch on and off under fp16 on the GPU delegate; the tolerant failure is lateral, with 13 images whose mean offset exceeds 5 px on one lane [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1.results_before_amendment.student_G1_tolerant]. The deployed student, retrained with A73 pseudo-labels in which uncertain slots are ignored, passed its offline gates and was approved by the owner. On the interactive default two 20-minute runs gave agreement with the PC lane G3 = 0.943 and 0.951 (gate at least 0.90) and a top gap of 5.3 px (gate at most 10 px) [src: docs/reports/app/final_kpi_v1.md#L34-L35]. No candidate removed lane jaggedness on the display under the registered gates, so the app keeps the existing smoothing. The student's training log was not kept for the first versions; this is a limitation for reproducing it.
 
 ### Object
 
@@ -198,7 +198,7 @@ Table 4.2.5. Which registered perception gates passed, and which failed?
 |---|---|---|---|
 | Lane | CULane reproduction of three baselines (RQ1) | −0.44 to +1.04 F1 (Table 4.2.1) | reproduced |
 | Lane | Student validation F1 at least 0.755368 | 0.7685 | PASS |
-| Lane | Student strict parity phone vs PC (amendment 1) | 0.9033 strict, 0.9433 tolerant (gate 0.95) | FAIL |
+| Lane | Student strict parity phone vs PC, fp16 GPU export (amendment 1; superseded) | 0.9033 strict, 0.9433 tolerant (gate 0.95) | FAIL; shipped QDQ u16 HTP export 0.953 PASS (Table 5.1) |
 | Lane | Deployed student offline gates (amendment 13) and interactive G3 at least 0.90 | G3 0.943, 0.951 | PASS, owner approved |
 | Lane | Line type, BDD100K test, macro recall at least 0.95 | 0.946 | FAIL |
 | Lane | Line type on A73 | macro recall 0.991 | PASS |
@@ -207,6 +207,7 @@ Table 4.2.5. Which registered perception gates passed, and which failed?
 | Object | R1 under the W2 rule | +0.057, +0.059 AP7 (GT4w2) | ACCEPTED, provisional |
 | Object | R5, drop two classes | motorcycle −0.011, rider −0.019 (limit 0.010) | NO-WIN |
 | Object | D-b TFLite mAP50 at least 0.5673 | 0.5748 | PASS |
+| Object | D-d (shipped) TFLite mAP50 at least 0.5673 | 0.5788 | PASS |
 | Object | D-b second distillation at 448×800 | 0.5513 | FAIL |
 | Object | Fidelity of phone detector to D1 (F13) | 0.4201 (threshold 0.4616) | FAIL |
 | Tracking | TRK-01 | IDF1 0.7117 | PASS |
@@ -223,6 +224,6 @@ Table 4.2.5. Which registered perception gates passed, and which failed?
 Source: [src: docs/reports/app/app_fps_protocol_v1.json]; rows marked 17/11 and the lane, object and tracking rows come from the 17/11 report (offrepo:report_1117) and the object report (docs/reports/object/FA26AI71_Object_Report.md).
 
 > **Findings.**
-> - Lane and detector accuracy gates passed (CULane reproduced within −0.44 to +1.04 F1; phone detector mAP50 0.5748), while parity, line-type, lane-change and fidelity gates failed; the phone lane and detector are therefore adequate for the pipeline but do not reproduce their PC teachers.
+> - Lane and detector accuracy gates passed (CULane reproduced within −0.44 to +1.04 F1; shipped phone detector D-d mAP50 0.5788), while parity, line-type, lane-change and fidelity gates failed; the phone lane and detector are therefore adequate for the pipeline but do not reproduce their PC teachers.
 > - GT4 lowers AP7 by about 0.16 for all models without changing their order; D4-7c is not accepted and R1 is accepted only provisionally.
 > - Range and TTC replay is descriptive: D-d with v2m and ekf_h gives AbsRel 0.0905 and TTC MAE 0.628 s, and the on40 gate cuts phone false warnings from 2.69 to 1.637 per minute, still above the 1.0 target. On the ladder, V2-M and EKF-h pass their gates, FUc has the lowest replay AbsRel but fails on warning recall, T3 is a NO-GO, and the research head L2 has the lowest nuScenes AbsRel (0.1031 against 0.1389 for B1).

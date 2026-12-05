@@ -25,21 +25,21 @@ Four difficulties shape the work.
 
 The report asks four questions. They are answered in Chapters 4 and 5 and summarised in Chapter 6.
 
-- **RQ1 (feasibility).** Can a single-camera pipeline run in real time on a mid-range phone with useful accuracy?
+- **RQ1 (false warnings).** Which signals reduce false warnings without losing real threats?
 - **RQ2 (limits).** Where does a threshold-based FCW on one camera lose warning time, and how far is it from a published test standard?
-- **RQ3 (false warnings).** Which signals reduce false warnings without losing real threats?
-- **RQ4 (comparison).** How does the pipeline compare with open-source systems when all are run under one protocol?
+- **RQ3 (comparison).** How does the pipeline compare with open-source systems when all are run under one protocol?
+- **RQ4 (feasibility).** Can a single-camera pipeline run in real time on a mid-range phone with useful accuracy?
 
 ## 1.4 Approach
 
-We built a complete pipeline (Chapter 3) and then treated its warning quality as a pre-registered experimental programme. Before the first number of each experiment existed, we wrote down the candidate change, the data, the metric, the gate and the decision rule. A gate was not relaxed after its result was seen, with one disclosed exception (Section 3.4). The programme ran as 75 numbered experiments ("amendments") on a phone drive in Ho Chi Minh City, with leave-one-segment-out selection, paired bootstrap intervals and tests on the device in A-B-B-A order. Most experiments failed their gates, and the report keeps those results because they are the evidence for what does not work.
+We built a complete pipeline (Chapter 3) and then treated its warning quality as a self-registered experimental programme. Before the first number of each experiment existed, we wrote down the candidate change, the data, the metric, the gate and the decision rule. A gate was not relaxed after its result was seen, with one disclosed exception (Section 3.4). The programme ran as 79 numbered amendments on a phone drive in Ho Chi Minh City, with leave-one-segment-out selection, paired bootstrap intervals and tests on the device in A-B-B-A order. Most experiments failed their gates, and the report keeps those results because they are the evidence for what does not work.
 
 ## 1.5 Contributions
 
 - **C1. An end-to-end pipeline with a measured deployment.** A detector on the phone GPU, a lane model on the phone neural processor, range, TTC, lead selection and a two-level warning, with its frame rate, thermal behaviour and the gap between the PC reference and the phone (Chapters 3 and 5).
-- **C2. A root-cause analysis and a pre-registered record.** Most false warnings are oncoming or adjacent vehicles swallowed by the ego-lane polygon, and 75 registered experiments, mostly negative, map what does and does not remove them (Section 4.3).
+- **C2. A root-cause analysis and a self-registered record.** Most false warnings are oncoming or adjacent vehicles swallowed by the ego-lane polygon, and 79 registered amendments, mostly negative, map what does and does not remove them (Section 4.3).
 - **C3. One positive result.** An offline map gate (S12) reduces false level-1 warnings from 26.2 to 24.2 per hour on the 11 test segments (paired difference -2.02, 95 % interval -3.84 to -0.42) without losing any of 87 valid threats; every filter built on the image failed its gate (Section 4.3).
-- **C4. A fair comparison and a one-factor ablation.** Six open-source projects (nine system rows, with two tiers) and OURS are run on the same frames, calibration and scorer. OURS catches the most valid threats (97) but has more false warnings per hour than six of the nine other rows; the lead-selection rule is the one factor whose effect is measurable (Section 4.5).
+- **C4. A same-protocol comparison and a one-factor ablation.** Six open-source projects (nine system rows, with two tiers) and OURS are run on the same frames, calibration and scorer. OURS catches the most valid threats (97) but has more false warnings per hour than six of the nine other rows; the lead-selection rule is a measured lever (Section 4.5).
 
 ## 1.6 Scope and what is not claimed
 

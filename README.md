@@ -132,8 +132,8 @@ Shipped defaults ([`AppDefaults.kt`](apps/android/app/src/proto/java/com/fa26ai7
 | Onset gate | `s12` | divided-road filter from an offline OpenStreetMap table |
 | Thermal policy | `app_v9` | frame-rate caps by Android thermal status (20 / 17 / 12 / 5 FPS) |
 
-The warning chain was ported from the PC pipeline to Kotlin and checked for parity (246 of 246 cases). The detector stays
-in fp16: int8 on the GPU was only 16 % faster (62.9 against 74.6 ms) and matched 0.77 of the boxes against a 0.95 gate,
+The warning chain was ported from the PC pipeline to Kotlin and checked for parity: the S12 gate matched its Python mirror on 246 of 246 decisions, and range and TTC on 16 of 16 KITTI sequences within 1e-5. The detector stays
+in fp16: int8 on the GPU cut latency by only 16 % (62.9 against 74.6 ms) and matched 0.77 of the boxes against a 0.95 gate,
 and small box shifts matter because TTC comes from box height.
 
 The model lineage (data, teacher, failed steps) is in
@@ -148,7 +148,7 @@ candidates failed their gates, and the failures are kept because they are the ev
 
 | Aspect | Choice |
 |---|---|
-| Data | Ho Chi Minh City drive on the A73, 4.31 h of 1080p 30 fps video with 1 Hz GPS and IMU logs: 11 test segments (2.98 h), 4 development segments (1.33 h). KITTI, nuScenes, Argoverse 2, CARLA and comma2k19 are replayed through the same code. |
+| Data | Ho Chi Minh City drive on the A73, 4.31 h of 1080p 30 fps video with 1 Hz GPS and IMU logs: 11 test segments (2.98 h), 4 development segments (1.33 h). KITTI tracking, CARLA and comma2k19 are replayed through the same code; nuScenes checks the range and TTC estimators offline. |
 | Unit | Warning onsets, not frames: a frame where the lead level rises from 0 to at least 1. Levels 1-2-1-2 count as one onset. |
 | Labels | Each onset labelled valid or invalid on the forward video (IVBSS definition); the owner is the final labeller. Cohen's kappa 0.990 on valid/invalid (a review concordance), 0.070 on whether a threat developed. |
 | Main metrics | False level-1 warnings per hour with a Poisson 95 % interval; distinct valid threats caught; strict PPV. |
@@ -191,7 +191,7 @@ The result is a trade-off with stated limits and no claim of safety.
 | | UFLD-R18 69.44 ± 0.10 | 68.40 | yes | reproduced (+1.04) |
 | Lane, phone student | val F1 0.7685; app default (A73 fine-tune D2) 0.7707 | – | – | no published comparison |
 | Object | D1, BDD100K val, 10 classes: mAP50 0.5849, mAP50-95 0.3332 | BDD100K model zoo mAP50-95: Faster R-CNN R50 31.04, best 36.11 | no | reference only |
-| Tracking | KITTI 0011-0020: IDF1 0.7117, MOTA 0.6419 | BoT-SORT on MOT17: IDF1 79.5, MOTA 80.6 | no | other data, no claim |
+| Tracking | BoT-SORT (TRK-01), KITTI 0011-0020: IDF1 0.7117, MOTA 0.6419 | BoT-SORT on MOT17: IDF1 79.5, MOTA 80.6 | no | other data, no claim |
 | Distance | KITTI car, GT boxes: AbsRel 0.0787 [0.0766, 0.0811] | DistFormer 0.0997 | partly | lower; descriptive |
 | | nuScenes, GT boxes: 0.1079 (zero-shot) | DistFormer + MoM 0.0813 (trained on it) | no | DistFormer ahead |
 | TTC | optical expansion / TPCV rerun: MiD 73.6 / 39.3 | 75.00 / 42.84 | yes | scorer reproduced |
@@ -226,7 +226,7 @@ of the same 22 episodes, not an independent test, and the rule missed the false-
 
 ### RQ3: comparison with open-source systems
 
-Six open-source projects (nine system rows over two tiers), our PC replay OURS_PC and the app OURS run on the same frames,
+Six open-source projects (eight system rows over two tiers), our PC replay OURS_PC and the app OURS run on the same frames,
 calibration and scorer. Tier A runs each project with its own models and warning rule; tier B passes its detections and
 range through our warning rule. openpilot (OP) and flowpilot (FP) are tier B only.
 
@@ -240,11 +240,10 @@ range through our warning rule. openpilot (OP) and flowpilot (FP) are tier B onl
 | VCA | 18.4 | 13.8 to 24.1 | 54 | 0.37 |
 | SDI | 17.2 | 12.8 to 22.6 | 79 | 0.36 |
 | LYNE_A | 22.3 | 17.2 to 28.5 | 35 | 0.30 |
-| VCA_A | 9.5 | 6.3 to 13.8 | 73 | 0.19 |
+| VCA_A | 9.5 (pessimistic; estimate 9.2) | 6.3 to 13.8 | 73 | 0.19 |
 | OADAS_A | 39.5 | 32.3 to 47.9 | 28 | 0.13 |
 
-Read it as a trade-off against OP, FP, OURS_PC, LYNE_A and OADAS_A; against LYNE, SDI, VCA_A and PHONE_NAIVE there is no
-measurable valid-threat gain. Disclosed advantages for OURS: the detector and lane student were fine-tuned on A73 frames,
+OURS has more false warnings and catches more valid threats than OP, FP and VCA (a trade-off); against OURS_PC, LYNE_A and OADAS_A it catches more valid threats with no measurable difference in false warnings; against LYNE, SDI, VCA_A and PHONE_NAIVE it has more false warnings with no measurable valid-threat gain. Disclosed advantages for OURS: the detector and lane student were fine-tuned on A73 frames,
 S12 was selected on the test segments, and most OURS onsets were labelled in earlier sessions not blind to the system.
 
 ![False warnings per hour against valid threats caught for every system](docs/reports/final/capstone_drafts/charts/fig_a75_scatter.png)
@@ -267,7 +266,7 @@ strict PPV (0.48 against 0.56). The three missing parts were removed together, s
 | Cool-start replay, minutes 0 to 5 | 14.44 |
 | Hot runs, whole-run means | 9.80 and 5.17 |
 
-The warning at 560 s lost on a hot phone is marginal (minimum TTC 2.77 s against the 2.7 s threshold). Rates are
+The real warning at 560 s that was lost on a hot phone is marginal (minimum TTC 2.77 s against the 2.7 s threshold). Rates are
 processed frames from replays of one clip, not fresh TTC updates (the detector runs 6.77 calls/s in minutes 5 to 20);
 latency was not measured.
 

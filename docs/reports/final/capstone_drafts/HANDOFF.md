@@ -1,4 +1,4 @@
-# HANDOFF — FA26AI71 thesis AI part (state 2026-11-26)
+# HANDOFF — FA26AI71 thesis AI part (historical note, state 2026-11-26; superseded by the final report)
 
 Branch `final_RP` (same content as tooling/feat-capstone-app-drafts). Read WRITING_BRIEF.md first (rules: every number `[src:]`, placeholders, no experiments).
 Approved plan: 6 Faculty chapters, English, IEEE, extend the 17/11 report, AI part only (no SE sections and no SE placeholders: owner decision 2026-11-26), all data charts drawn by code,
