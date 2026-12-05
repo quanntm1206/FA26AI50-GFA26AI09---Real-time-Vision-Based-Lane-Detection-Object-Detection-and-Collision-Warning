@@ -71,7 +71,7 @@ An amendment is a rule and gate set registered in the warning protocol before it
 | 66 | 2026-11-25 | 66b horizon fix; 66a ETTC: CARLA G1 / G2 +0.15, A73 false <= 1.10 x S0. | 66b still 0 / 123; 66a A73 invalid 67.88 /h (limit 28.83). FAIL (66a). |
 | 67 | 2026-11-25 | CAMP inverse-TTC imminent model: CARLA G1 +0.15, A73 audible invalid <= 10.72 /h. | CARLA +0.08; A73 audible 38.65 / 77.29 /h. FAIL. |
 | 68 (+68a) | 2026-11-25 | Improve S12 with earlier fixes + calibrated corridor; LOSO score > 0. | Every arm fails, unlabelled onsets neutral; CARLA identical to 66b. FAIL (all arms). |
-| 69 (+69d-b) | 2026-11-25 | Four signals: OSM, driver reacting, headway, brake light; LOSO, A73 <= 6 /h. | 69a / 69b FAIL; 69c CARLA 0 / 24; 69d F1 0.6074, 0.2105. FAIL (all four). |
+| 69 (+69a-69d) | 2026-11-25 | Four signals: OSM, driver reacting, headway, brake light; LOSO, A73 <= 6 /h. | 69a / 69b FAIL; 69c CARLA 0 / 24; 69d F1 0.6074, 0.2105. FAIL (all four). |
 | 70 | 2026-11-26 | Tailgating tier at 0.8 s headway; G_A73 <= 8 /h, G_tailgate >= 0.8. | 3.00 /h PASS; 26 / 36 = 0.722; 0 / 24 PASS. FAIL (G_tailgate); shipped visual-only. |
 | 71 | 2026-11-26 | NHTSA FCW scenarios in CARLA; >= 5 / 7 trials with TTC >= NHTSA line. | LVS 0 / 7, LVM 0 / 7, LVD 0 / 7. FAIL. |
 | 72 | 2026-11-26 | Where is warning time lost? Oracle ladder; d_rule largest, CIs exclude 0. | Median d_rule 1.4 s, d_perc 0.6 s, d_est 0.0 s. PASS (H72 SUPPORTED). |

@@ -5,7 +5,7 @@ Owner decisions (2026-11-26): AI part only; 60-70 pages (~23k words body, hard c
 ## 1. Story (one paragraph, every chapter serves it)
 A single-camera pipeline runs in real time on a mid-range phone (RQ1) but warns falsely too often, mainly because oncoming or adjacent vehicles are swallowed by the ego-lane polygon (RQ3). Of 75 pre-registered experiments only the offline map gate S12 reduced false warnings without losing real ones; the remaining limit is the warning threshold more than perception (RQ2). A fair comparison with open-source systems shows a recall-versus-false-warning trade-off: OURS catches the most valid threats but warns falsely more than 6 of 9 other systems; a one-factor ablation shows that the lead-selection rule is the factor with a measurable effect (RQ4).
 
-Research questions: RQ1 feasibility on the phone; RQ2 limits of the warning rule and timing; RQ3 which signals reduce false warnings without losing real threats; RQ4 how OURS compares with open-source systems under one protocol.
+Research questions (final, as in README): RQ1 which signals reduce false warnings without losing real threats; RQ2 limits of the warning rule and timing; RQ3 how OURS compares with open-source systems under one protocol; RQ4 feasibility on the phone. (Or move SPEC.md, WRITING_BRIEF.md, HANDOFF.md, NOTES_FOR_EDIT.md to archive/.)
 Contributions: C1 an end-to-end phone pipeline with a measured deployment; C2 a root-cause analysis and a pre-registered record of 75 experiments (mostly negative); C3 the S12 map gate, the only positive result; C4 a fair comparison protocol with results and a lead-rule ablation.
 
 ## 2. Chapters and budgets (words of body text, tables and figures in the body)

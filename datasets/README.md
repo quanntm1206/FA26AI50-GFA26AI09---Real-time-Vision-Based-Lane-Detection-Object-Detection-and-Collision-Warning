@@ -22,7 +22,7 @@ publisher's page is the source to cite and to download from.
 | BDD100K | https://github.com/bdd100k/bdd100k |
 | KITTI | https://www.cvlibs.net/datasets/kitti/ |
 | nuScenes | https://www.nuscenes.org/ |
-| Argoverse 2 | https://www.argoverse.org/av2.html |
+| Argoverse 2 (used only in the range/TTC research rungs on branch depth/dev-math-model-20261121; not in the report) | https://www.argoverse.org/av2.html |
 | comma2k19 | https://github.com/commaai/comma2k19 |
 | CompCars | https://mmlab.ie.cuhk.edu.hk/datasets/comp_cars/ |
 | MIO-TCD | https://tcd.miovision.com/ |

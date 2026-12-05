@@ -67,7 +67,7 @@ Mỗi run lưu tại `artifacts/<component>/<model>/<run_id>/` và có config, r
 - Full pipeline replay xuất JSONL/video đúng contract, không sửa tay.
 - Không thay đổi protected files trong nhánh cá nhân.
 
-## Timeline đến 10/10/2026
+## Timeline đến 10/10/2026 (kế hoạch ban đầu, đã hết hiệu lực; hệ thống cuối cùng xem README.md ở thư mục gốc)
 
 | Ngày | Mốc bắt buộc |
 |---|---|

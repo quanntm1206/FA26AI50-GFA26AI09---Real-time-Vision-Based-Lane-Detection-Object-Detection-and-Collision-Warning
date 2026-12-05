@@ -1,10 +1,10 @@
-## 4.3 Why the phone warns falsely and what fixes it (RQ3)
+## 4.3 Why the phone warns falsely and what fixes it (RQ1)
 
 The phone warns falsely mainly because vehicles that are not in the ego path fall inside the ego-lane polygon, and almost no registered fix removes them without also removing real warnings. One candidate, the offline map gate (S12), does so, by a small amount. This section gives the record, the cause, the candidate fixes with their fate, and the one positive result.
 
 ### 4.3.1 The question, the record and how to read it
 
-RQ3 asks which context signals reduce false warnings without losing real threats. The evidence is the registered protocol file, which holds amendments 1 to 75 (it has no parent key for amendment 39 and no key for amendment 40). Each amendment states its candidate, data, metric, gate and decision rule before its first number exists [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.registered]. Section 3.4 owns the method; only what is needed to read the tables follows.
+RQ1 asks which context signals reduce false warnings without losing real threats. The evidence is the registered protocol file, which holds amendments 1 to 80 (it has no parent key for amendment 39 and no key for amendment 40; amendment 80 is a prototype feature outside the evaluation). Each amendment states its candidate, data, metric, gate and decision rule before its first number exists [src: docs/reports/app/app_fps_protocol_v1.json#amendment_75.registered]. Section 3.4 owns the method; only what is needed to read the tables follows.
 
 An *onset* is the moment a lead's warning level rises from 0 to at least 1: level 1 is visual (TTC of at most 2.7 s), level 2 is audible (TTC of at most 1.5 s). On the A73 drives the owner labelled each onset on video with the IVBSS field-test definition [IVBSS-FOT]: *valid* when a vehicle is in the actual or intended forward path, *invalid* otherwise, plus a flag for whether a threat developed. There are 4 development segments (1.33 h) and 11 test segments (2.98 h, 87 valid-threat onsets). Candidates are selected by LOSO: a grid point is chosen on 10 test segments and scored on the held-out one, with score = invalid onsets removed − 10 × valid threats lost, required to be above 0, and no held-out segment may lose two or more valid threats. The factor 10 says that a lost real warning is ten times worse than a removed false one. A candidate that passes offline goes to an ABBA run on the phone. Differences use a paired bootstrap over segments, rates use exact Poisson intervals, and a difference is claimed only when its interval excludes 0 under both countings of unlabelled onsets (pessimistic: invalid; optimistic: neutral).
 
@@ -16,13 +16,13 @@ Most keys end in FAIL or in a recorded negative. Five carry PASS in the categori
 
 False warnings come from vehicles in other lanes that the lane model places inside the ego path. A phone-versus-PC gap exists but is not the main cause.
 
-The first target was KITTI. On 16 phone clips the shipped stack gave 1.637 false warnings per minute at recall 0.709 against a registered target of at most 1.0; with the on40 gate off the same clips gave 2.69 per minute [src: docs/reports/app/app_fps_protocol_v1.json#amendment_16.finding]. The PC pipeline gave 0.935 per minute, the PC with the phone detector 1.403 and the phone 1.637, so the detector accounts for about 0.47 per minute and everything else for about 0.23 [src: docs/reports/app/app_fps_protocol_v1.json#amendment_27.result]. No single stage explains the gap, and none of the nine KITTI candidates in Table 4.3.1 reached the target. KITTI is also not the road the app is meant for, so the work moved to A73 drives with owner labels.
+The first target was KITTI. On 16 phone clips the shipped stack gave 1.637 false warnings per minute at recall 0.709 against a registered target of at most 1.0; with the on40 gate off the same clips gave 2.69 per minute [src: docs/reports/app/app_fps_protocol_v1.json#amendment_16.finding]. The PC pipeline gave 0.935 per minute, the PC with the phone detector 1.403 and the phone 1.637, so the detector accounts for about 0.47 per minute and everything else for about 0.23 [src: docs/reports/app/app_fps_protocol_v1.json#amendment_27.result]. No single stage explains the gap, and none of the 12 KITTI-family candidates in Table 4.3.1 reached the target. KITTI is also not the road the app is meant for, so the work moved to A73 drives with owner labels.
 
-On the four development segments the owner labelled 107 onsets, of which 62 were invalid; in the city segment 100056 alone, 53 of 82 onsets in 20 minutes were invalid [src: docs/reports/app/app_fps_protocol_v1.json#amendment_45.rate]. On the 11 test segments the shipped stack gives 26.21 false level-1 onsets per hour (Poisson 95 % CI 20.72 to 32.71). For scale, the PC pipeline on comma2k19 (3.12 h, radar labels, a different label definition) gave 5.12 per hour [2.93, 8.32].
+On three development segments (1.0 h) the owner labelled 107 onsets, of which 62 were invalid; in the city segment 100056 alone, 53 of 82 onsets in 20 minutes were invalid [src: docs/reports/app/app_fps_protocol_v1.json#amendment_45.rate]. On the 11 test segments the shipped stack gives 26.21 false level-1 onsets per hour (Poisson 95 % CI 20.72 to 32.71). For scale, the PC pipeline on comma2k19 (3.12 h, radar labels, a different label definition) gave 5.12 per hour [2.93, 8.32].
 
 The owner grouped the 62 invalid onsets (Figure 4.3.1): 66 % were oncoming vehicles or vehicles beyond a median strip, 27 % vehicles in a side lane or on the road edge, 6 % cut-ins or the ego changing lane. In 94 % the vehicle belonged to another lane but lay inside the ego-lane polygon of the student lane model, on undivided city roads [src: docs/reports/app/app_fps_protocol_v1.json#amendment_45.reading]. In 46 of the 62 (74 %) a painted line separates the lead from the ego path [src: docs/reports/app/app_fps_protocol_v1.json#amendment_56.step0_result.invalid_62]. The image therefore holds the information needed to exclude them; the lane model does not use it.
 
-![Figure 4.3.1. Where do invalid onsets come from? Owner grouping of the 62 invalid onsets on the four A73 development segments.](charts/fig_rootcause.png)
+![Figure 4.3.1. Where do invalid onsets come from? Owner grouping of the 62 invalid onsets on three A73 development segments.](charts/fig_rootcause.png)
 
 Source: owner error analysis [src: docs/reports/app/fcw_false_warning_v37.md#L24].
 
@@ -32,7 +32,7 @@ A single feature cannot replace the lane. Ignoring leads beyond 30 m removes 32 
 
 Of 43 registered candidates, only S12 lowered false onsets with 0 valid threats lost on the test segments. Every rule built on a camera quantity failed its gate. Table 4.3.1 lists all of them in registered order within five families: KITTI rules, A73 suppressors, onset gates and signals, lane and calibration, and earlier warning with new signals.
 
-**Table 4.3.1.** Which candidate fixes passed their registered gate?
+Table 4.3.1. Which candidate fixes passed their registered gate?
 
 | Candidate (amendment) | Registered rule and gate | Result | Verdict |
 |---|---|---|---|
