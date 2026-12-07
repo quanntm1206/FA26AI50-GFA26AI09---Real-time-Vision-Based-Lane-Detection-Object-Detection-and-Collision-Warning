@@ -1030,13 +1030,21 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
         } else {
             emptyList()
         }
+        // Built-in scenarios (assets/scenarios) come first: clip + its GPS CSV load together.
+        val scenarios = ScenarioCatalog.load(this)
         val labels = ArrayList<String>()
+        scenarios.forEach { labels += "▶ ${it.label}" }
         labels += "Pick with SAF…"
         if (lastVideoUri != null) labels += "Last video"
         files.forEach { labels += it.name }
         android.app.AlertDialog.Builder(this)
             .setTitle("Video source")
-            .setItems(labels.toTypedArray()) { _, which ->
+            .setItems(labels.toTypedArray()) { _, pos ->
+                if (pos < scenarios.size) {
+                    startScenario(scenarios[pos], stream)
+                    return@setItems
+                }
+                val which = pos - scenarios.size
                 when {
                     which == 0 -> pickVideo.launch(arrayOf("video/*"))
                     which == 1 && lastVideoUri != null -> startVideo(lastVideoUri!!, stream)
@@ -1045,6 +1053,7 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
                         if (idx in files.indices) {
                             val uri = Uri.fromFile(files[idx])
                             lastVideoUri = uri
+                            autoPairGps(files[idx])
                             startVideo(uri, stream)
                         }
                     }
@@ -1053,6 +1062,41 @@ class ProtoActivity : ComponentActivity(), SensorEventListener {
             .setNeutralButton("GPS CSV") { _, _ -> pickGps.launch(arrayOf("*/*")) }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    /** Built-in scenario: copy the clip out of the APK once (background), load its GPS CSV, then replay. */
+    private fun startScenario(s: Scenario, stream: Boolean) {
+        Toast.makeText(this, "Scenario ${s.id} · ${s.title}\n${s.description}", Toast.LENGTH_LONG).show()
+        Thread {
+            try {
+                val clip = ScenarioCatalog.clipFile(this, s)
+                val gps = GpsCsvSpeed.parse(ScenarioCatalog.gpsText(this, s))
+                runOnUiThread {
+                    gpsCsv = gps
+                    streamGpsEmitIndex = 0
+                    Log.i("AdasProto", "scenario ${s.id} '${s.title}': GPS CSV loaded (${gps.size} rows)")
+                    val uri = Uri.fromFile(clip)
+                    lastVideoUri = uri
+                    startVideo(uri, stream)
+                }
+            } catch (e: Exception) {
+                Log.w("AdasProto", "scenario ${s.id} failed: ${e.message}")
+                runOnUiThread { Toast.makeText(this, "Scenario ${s.id} failed: ${e.message}", Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    /** A user clip <name>.mp4 next to <name>_gps.csv (or <name>.csv) gets that GPS loaded automatically. */
+    private fun autoPairGps(video: File) {
+        val base = video.nameWithoutExtension
+        val csv = listOf(File(video.parentFile, "${base}_gps.csv"), File(video.parentFile, "$base.csv")).firstOrNull { it.isFile } ?: return
+        try {
+            gpsCsv = GpsCsvSpeed.parse(csv.readText())
+            streamGpsEmitIndex = 0
+            Toast.makeText(this, "GPS CSV loaded (${gpsCsv?.size ?: 0} rows): ${csv.name}", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Log.w("AdasProto", "autoPairGps failed: ${e.message}")
+        }
     }
 
     private fun startPcReceiver() {

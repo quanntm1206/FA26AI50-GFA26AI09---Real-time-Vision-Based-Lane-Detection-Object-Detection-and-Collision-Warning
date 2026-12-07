@@ -1,0 +1,185 @@
+{
+ "schema": "demo-scenarios-v1",
+ "scenarios": [
+  {
+   "id": "01",
+   "title": "Following a slowing truck",
+   "description": "The truck ahead slows down to cut across; the app raises a forward-collision warning (owner label: valid).",
+   "clip": "scenario_01.mp4",
+   "gps": "scenario_01_gps.csv",
+   "duration_s": 40.0,
+   "gps_rows": 42,
+   "source": {
+    "segment": "20261004_090054",
+    "start_s": 30.0,
+    "end_s": 70.0,
+    "why": "label_dev4 t=49.22 valid: xe t\u1ea3i \u0111ang ch\u1eadm l\u1ea1i \u0111\u1ec3 c\u1eaft qua"
+   },
+   "clip_sha256": "1e8b66e26418412a60df0bc89dd7fb1bf34879fcc4533d941fcd9fdb7e057e53",
+   "gps_sha256": "2e25934a7f8ec75f8d855873c185d993fc86c2c11a02e065b4dde0ed763709bd",
+   "clip_bytes": 18433538
+  },
+  {
+   "id": "02",
+   "title": "Truck across the median",
+   "description": "An oncoming truck on the other side of the median looks close; the S12 divided-road map gate should keep it from warning (owner label: invalid onset).",
+   "clip": "scenario_02.mp4",
+   "gps": "scenario_02_gps.csv",
+   "duration_s": 35.0,
+   "gps_rows": 36,
+   "source": {
+    "segment": "20261004_090054",
+    "start_s": 0.0,
+    "end_s": 35.0,
+    "why": "label_dev4 t=4.898 invalid: xe t\u1ea3i b\u00ean kia d\u1ea3i ph\u00e2n c\u00e1ch"
+   },
+   "clip_sha256": "ef6463878527c8171c336a463d30903056437d3bebc53922abc11a3d653197fe",
+   "gps_sha256": "a710dee04410bd1a1dc8137968c7625c6434bb349d7937b9adbd1e33c36e3386",
+   "clip_bytes": 17099112
+  },
+  {
+   "id": "03",
+   "title": "Motorbike crossing at a crosswalk",
+   "description": "A motorbike crosses in front at a pedestrian crossing at about 40 km/h (owner label: invalid onset, crossing traffic).",
+   "clip": "scenario_03.mp4",
+   "gps": "scenario_03_gps.csv",
+   "duration_s": 40.0,
+   "gps_rows": 42,
+   "source": {
+    "segment": "20261004_090054",
+    "start_s": 410.0,
+    "end_s": 450.0,
+    "why": "label_dev4 t=429.58/431.52 invalid: xe m\u00e1y c\u1eaft ngang t\u1ea1i v\u1ea1ch qua \u0111\u01b0\u1eddng"
+   },
+   "clip_sha256": "bef3bc5d428dfd43d0ed1707ec3663b0cf4040a6f7e176a489319dc7011dfc97",
+   "gps_sha256": "9959a719affcdaaa17f0c63cb0d0527f830d3156ecd972d858b2ff8913c10fd3",
+   "clip_bytes": 17486565
+  },
+  {
+   "id": "04",
+   "title": "Bus overtaking on the right",
+   "description": "A bus passes close on the right edge of the frame while the ego car drives on a curve under an overpass.",
+   "clip": "scenario_04.mp4",
+   "gps": "scenario_04_gps.csv",
+   "duration_s": 40.0,
+   "gps_rows": 42,
+   "source": {
+    "segment": "20261004_090054",
+    "start_s": 250.0,
+    "end_s": 290.0,
+    "why": "label_dev4 t=265.72/273.72 invalid: xe m\u00e1y / xe bu\u00fdt m\u00e9p ph\u1ea3i"
+   },
+   "clip_sha256": "106c5677f27d1154e13d367e93a10e9d9d2503753e0cb6225d841158fca64695",
+   "gps_sha256": "f63872e427f3c476381cb0e3665bb09e863ac5a9d81e2b7881831bda237128d8",
+   "clip_bytes": 15247199
+  },
+  {
+   "id": "05",
+   "title": "Tanker alongside in the left lane",
+   "description": "A tanker truck drives very close in the next lane at about 60 km/h; it is not in the ego path.",
+   "clip": "scenario_05.mp4",
+   "gps": "scenario_05_gps.csv",
+   "duration_s": 40.0,
+   "gps_rows": 42,
+   "source": {
+    "segment": "20261004_090054",
+    "start_s": 700.0,
+    "end_s": 740.0,
+    "why": "label_dev4 t=721.01 invalid: xe b\u1ed3n l\u00e0n tr\u00e1i ch\u1ea1y song song"
+   },
+   "clip_sha256": "d0a295a3c552525f7a6a059bf05538d61df83528aeda00dba54a08195a91d30c",
+   "gps_sha256": "b676382642f635a06f9be2effe1f30592a0d5845e5de2557d5c5e7b2e79b76f5",
+   "clip_bytes": 19297488
+  },
+  {
+   "id": "06",
+   "title": "Intersection with crossing traffic",
+   "description": "The ego car passes an intersection after a crossing line while other vehicles turn across.",
+   "clip": "scenario_06.mp4",
+   "gps": "scenario_06_gps.csv",
+   "duration_s": 30.0,
+   "gps_rows": 31,
+   "source": {
+    "segment": "20261004_094055",
+    "start_s": 0.0,
+    "end_s": 30.0,
+    "why": "label_dev4 t=12.729 invalid: xe \u1edf giao l\u1ed9 r\u1ebd / c\u1eaft ngang"
+   },
+   "clip_sha256": "7ac6d1f5b22421207d40564ce3e8b3d5629a3e16a36cc9a2edbe1254358b8ee8",
+   "gps_sha256": "510829206fa21c955ea978b4165eb6b9a289b042ff9538eeae7ac55d79c90458",
+   "clip_bytes": 13369263
+  },
+  {
+   "id": "07",
+   "title": "Ego lane change",
+   "description": "The ego car changes into a new lane at a safe distance from the vehicle ahead.",
+   "clip": "scenario_07.mp4",
+   "gps": "scenario_07_gps.csv",
+   "duration_s": 35.0,
+   "gps_rows": 37,
+   "source": {
+    "segment": "20261004_094055",
+    "start_s": 25.0,
+    "end_s": 60.0,
+    "why": "label_dev4 t=36.923 invalid (owner): \u0111\u00e3 chuy\u1ec3n sang l\u00e0n m\u1edbi"
+   },
+   "clip_sha256": "7352d21086c4d277f6f527616a7cb8c144fed6b968845dd9b586995aa30ea9e9",
+   "gps_sha256": "c943f37ab1ac13d3b6ae9324440909ea01c682ad6205904e921d7873f9240257",
+   "clip_bytes": 14796361
+  },
+  {
+   "id": "08",
+   "title": "Stopped at a busy intersection",
+   "description": "The ego car stands still at a junction while motorbikes cross in front; warnings while fully stopped are labelled invalid.",
+   "clip": "scenario_08.mp4",
+   "gps": "scenario_08_gps.csv",
+   "duration_s": 40.0,
+   "gps_rows": 42,
+   "source": {
+    "segment": "20261004_105903",
+    "start_s": 430.0,
+    "end_s": 470.0,
+    "why": "label t=448.21 invalid: xe \u0111ang d\u1eebng ho\u00e0n to\u00e0n"
+   },
+   "clip_sha256": "1fd258dd8cfb7cc015305765eb6c346bc2f633e690296f3ec76904b0ff29393d",
+   "gps_sha256": "d5c89220ffe1387790bbc6a9d586e9d1e956b30bceb0067e00c33bce49d6ac4e",
+   "clip_bytes": 16700891
+  },
+  {
+   "id": "09",
+   "title": "Narrow road with a close lead",
+   "description": "On a narrow road the lead vehicle is close at low speed; the owner judged the warning reasonable (valid).",
+   "clip": "scenario_09.mp4",
+   "gps": "scenario_09_gps.csv",
+   "duration_s": 40.0,
+   "gps_rows": 42,
+   "source": {
+    "segment": "20261004_105903",
+    "start_s": 170.0,
+    "end_s": 210.0,
+    "why": "label t=186.97/188.27 valid: \u0111\u01b0\u1eddng h\u1eb9p n\u00ean c\u1ea3nh b\u00e1o h\u1ee3p l\u00fd"
+   },
+   "clip_sha256": "42e1dc031ad321faf8cff4da39a55858eb8344346e702f64c6b39124c93b3633",
+   "gps_sha256": "345973503b876c3b105e19eeb6679e41719936f687c6bc7c0ed7857e0a0e59b8",
+   "clip_bytes": 39084222
+  },
+  {
+   "id": "10",
+   "title": "Vehicle approaching from behind",
+   "description": "A vehicle comes up from behind and passes the ego car; it usually moves around it (owner label: unsure).",
+   "clip": "scenario_10.mp4",
+   "gps": "scenario_10_gps.csv",
+   "duration_s": 40.0,
+   "gps_rows": 42,
+   "source": {
+    "segment": "20261004_120654",
+    "start_s": 565.0,
+    "end_s": 605.0,
+    "why": "label t=583.04 unsure: xe t\u1eeb \u0111\u1eb1ng sau \u0111i l\u00ean"
+   },
+   "clip_sha256": "1a241820d36d84e0bf7b6d8aeaa9c68756f1a912de0b82b7cadfdb42244d0cb3",
+   "gps_sha256": "1b663f5f3e3151878d75a1050b61b09d7b528cba88c789e76a95cb7e306949b3",
+   "clip_bytes": 24711900
+  }
+ ]
+}

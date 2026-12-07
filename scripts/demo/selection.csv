@@ -1,0 +1,11 @@
+id,title,description,segment,start_s,end_s,why
+01,Following a slowing truck,"The truck ahead slows down to cut across; the app raises a forward-collision warning (owner label: valid).",20261004_090054,30,70,label_dev4 t=49.22 valid: xe tải đang chậm lại để cắt qua
+02,Truck across the median,"An oncoming truck on the other side of the median looks close; the S12 divided-road map gate should keep it from warning (owner label: invalid onset).",20261004_090054,0,35,label_dev4 t=4.898 invalid: xe tải bên kia dải phân cách
+03,Motorbike crossing at a crosswalk,"A motorbike crosses in front at a pedestrian crossing at about 40 km/h (owner label: invalid onset, crossing traffic).",20261004_090054,410,450,label_dev4 t=429.58/431.52 invalid: xe máy cắt ngang tại vạch qua đường
+04,Bus overtaking on the right,"A bus passes close on the right edge of the frame while the ego car drives on a curve under an overpass.",20261004_090054,250,290,label_dev4 t=265.72/273.72 invalid: xe máy / xe buýt mép phải
+05,Tanker alongside in the left lane,"A tanker truck drives very close in the next lane at about 60 km/h; it is not in the ego path.",20261004_090054,700,740,label_dev4 t=721.01 invalid: xe bồn làn trái chạy song song
+06,Intersection with crossing traffic,"The ego car passes an intersection after a crossing line while other vehicles turn across.",20261004_094055,0,30,label_dev4 t=12.729 invalid: xe ở giao lộ rẽ / cắt ngang
+07,Ego lane change,"The ego car changes into a new lane at a safe distance from the vehicle ahead.",20261004_094055,25,60,label_dev4 t=36.923 invalid (owner): đã chuyển sang làn mới
+08,Stopped at a busy intersection,"The ego car stands still at a junction while motorbikes cross in front; warnings while fully stopped are labelled invalid.",20261004_105903,430,470,label t=448.21 invalid: xe đang dừng hoàn toàn
+09,Narrow road with a close lead,"On a narrow road the lead vehicle is close at low speed; the owner judged the warning reasonable (valid).",20261004_105903,170,210,label t=186.97/188.27 valid: đường hẹp nên cảnh báo hợp lý
+10,Vehicle approaching from behind,"A vehicle comes up from behind and passes the ego car; it usually moves around it (owner label: unsure).",20261004_120654,565,605,label t=583.04 unsure: xe từ đằng sau đi lên
