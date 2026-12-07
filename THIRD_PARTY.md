@@ -23,3 +23,15 @@ QNN execution provider), LiteRT. See the thesis references for papers and the up
 
 See [`datasets/README.md`](datasets/README.md). OpenStreetMap data is © OpenStreetMap contributors, under the
 Open Database Licence.
+
+### OpenStreetMap road table in the app
+
+`apps/android/app/src/proto/assets/osm_divided_hcm.bin` (with its header `osm_divided_hcm.json`) is a derived database
+built from OpenStreetMap data by `scripts/phone/osm_road_asset.py` (osmium 4.3.2 extract; 63,763 ways inside the
+bounding box given in the header).
+
+- Attribution: © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
+- Licence: this road table is made available under the Open Data Commons Open Database License (ODbL) 1.0
+  (https://opendatacommons.org/licenses/odbl/1-0/). Any rights in individual contents of the database are licensed
+  under the Database Contents License (https://opendatacommons.org/licenses/dbcl/1-0/).
+- The ODbL covers this table only; it does not change the terms of the rest of the repository.
