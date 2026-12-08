@@ -1,0 +1,25 @@
+{
+  "source": "scenario_08.mp4",
+  "t0_s": 0.0,
+  "win_s": 40.033333,
+  "frames": 1201,
+  "boxes_blurred": 7422,
+  "manual_tracks": [
+    {
+      "label": "registration number painted on dump truck bed side (tracked, then checked)",
+      "from_s": 15.7,
+      "to_s": 21.8,
+      "keys": 14
+    }
+  ],
+  "manual_boxes_blurred": 184,
+  "score_threshold": 0.05,
+  "size": "1280x720",
+  "bitrate": "3334325",
+  "box_scale": 1.3,
+  "nms_iou": 0.5,
+  "models": "EgoBlur Gen2 face + licence plate",
+  "device": "cuda:0",
+  "source_sha256": "1fd258dd8cfb7cc015305765eb6c346bc2f633e690296f3ec76904b0ff29393d",
+  "output_sha256": "cbe5151d4f559dd95cca5856440f6c16a7e5c941dd6df1a13b66a5dbd406a1b5"
+}
