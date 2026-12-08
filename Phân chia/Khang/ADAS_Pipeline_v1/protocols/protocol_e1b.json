@@ -1,0 +1,37 @@
+{
+  "name": "E1b — pipeline variants on KITTI Tracking: lead-vehicle-only FCW (CIPV) and cut-in warning",
+  "written": "2026-10-28, before 05_variants_kitti.py is run; this file is hashed into every E1b output",
+  "status_of_data": "EXPLORATORY. KITTI Tracking was already used by E1 (and by the distance report for TTC). Variants are post-detector rules scored on the stored D1 + ByteTrack tracks of E1 (outputs/20261028T130305Z_e1/track_cache). Nothing is tuned on these results; confirmation needs new data (A73, Task 3).",
+  "shared": {
+    "tracks": "E1 track cache (D1 sha f5d7772f, imgsz 960, conf 0.25, ByteTrack), all tracked detections incl. unmatched",
+    "distance_ttc": "Distance_TTC_v2 04_run_ttc.py predict_series with V2 priors (priors_eff.json of 20261028T060235Z): Z_hat = f_y*H_eff/h, TTC scale-change, window 5, fps 10, warn 2.7 s, critical 1.5 s, min closing 0.5 m/s",
+    "lateral": "X_hat = (u - c_x) * Z_hat / f_x, u = box bottom-centre x; f_x, c_x from calib P2 of each sequence",
+    "corridor": "|X| <= 1.75 m (fixed corridor, current default)"
+  },
+  "variants": {
+    "P0": "FCW alert in a frame if ANY detection with |X_hat| <= 1.75 has level >= Warning",
+    "P1_CIPV": "FCW alert in a frame if the in-corridor detection with the smallest Z_hat has level >= Warning (other objects ignored)",
+    "P2_cutin": "P1 for FCW, plus a separate cut-in channel: detection with 1.75 < |X_hat| <= 5.25 m, Z_hat <= 40 m, lateral speed toward the centre v (least-squares slope of |X_hat| over the last 5 frames, same gap rule as TTC) with v <= -0.3 m/s and (|X_hat| - 1.75) / |v| <= 1.0 s"
+  },
+  "gt": {
+    "fcw_frame": "frame needs an alert if the nearest GT object (Distance_TTC_v2 filter classes, passes_filter not required) with |X_gt| <= 1.75 has GT TTC in (0, 2.7] s (GT TTC from GT Z over 5 frames, same as E1)",
+    "cutin_event": "GT track with 1.75 < |X_gt| <= 5.25 at frame t that reaches |X_gt| <= 1.75 within 20 frames (2 s) with Z_gt <= 40 m at entry; one event per track (first occurrence); entry frame = first in-corridor frame"
+  },
+  "metrics": {
+    "M1": "FCW frame-level precision, recall and false alerts per minute (10 Hz) for P0 and P1 over all 18 sequences; frames considered = all KITTI frames of each sequence",
+    "M2": "Paired difference P1 - P0 in frame precision and recall, 95% CI by cluster bootstrap over sequences (2000 resamples, seed 17)",
+    "M3": "Cut-in event recall: event detected if a cut-in alert is raised on a detection IoU >= 0.5 with that GT track in [entry - 20 frames, entry]; lead time = entry - first such alert (s)",
+    "M4": "Cut-in precision: alert (deduplicated per track: first alert frame of each detection track) counts as true if the IoU-matched GT track enters |X_gt| <= 1.75 within 20 frames after; unmatched -> false",
+    "M5": "Cut-in metrics split by class group: vehicle (Car, Van, Truck, Tram) vs vulnerable (Pedestrian, Cyclist)",
+    "check": "P0 object-frame alert precision/recall recomputed the E1 way must reproduce E1 (0.619 / 0.858) before any variant number is trusted"
+  },
+  "decision_rules": {
+    "P1_vs_P0": "P1 reported 'better than P0' only if the 95% CI of (precision P1 - P0) is > 0 AND recall P1 >= 0.9 * recall P0; otherwise 'not shown'",
+    "cutin": "descriptive only (no baseline)"
+  },
+  "known_limits": [
+    "KITTI was used before (E1) -> exploratory",
+    "most KITTI 'corridor entries' come from the ego vehicle turning or pedestrians crossing, not true lane cut-ins; X is in the camera frame",
+    "adjacent band is geometric (fixed 1.75-5.25 m), not from CLRNet lanes"
+  ]
+}

@@ -1,0 +1,12 @@
+outputs/
+__pycache__/
+*.pyc
+.pytest_cache/
+android_bench/.gradle/
+android_bench/build/
+android_bench/app/build/
+android_bench/local.properties
+android_adas/.gradle/
+android_adas/build/
+android_adas/app/build/
+android_adas/local.properties

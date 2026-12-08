@@ -1,0 +1,45 @@
+{
+ "schema": "protocol-v1",
+ "id": "E5",
+ "status": "locked",
+ "written_before_runs": "no E5 model trained, exported or measured before this commit",
+ "extends": "protocols/protocol_e4_phone_fast.json (fps measurement, parity and tablet run setup apply unchanged unless overridden here)",
+ "question": "Can nano detector students trained with the D1 recipe plus a lower-resolution CLRNet-R18 keep the E4 gates, and how much faster is the Tab S9 FE pipeline?",
+ "baseline": "E4 r6a: D1 YOLOv8s LiteRT GPU fp16 960x544 + CLRNet-R18 int8 lane every 2, 3.21 fps",
+ "detector": {
+  "recipe": "D1 recipe (COCO-pretrained, BDD100K train with RFS list bdd_rfs_names.txt, 10-way head, train/eval classes [0,1,2,3,4,6,7], imgsz 960, batch 16, SGD lr0 0.002 lrf 0.01 momentum 0.937 wd 5e-4 warmup 3, mosaic 1.0 close_mosaic 10, fliplr 0.5 scale 0.5 translate 0.1, hsv 0.015/0.7/0.4, erasing 0.4, randaugment, amp, deterministic)",
+  "declared_change_vs_D1": "epochs 30 (D1: 12), patience 0",
+  "runs": {
+   "D-a": "yolo26n.pt seed 17, BDD only",
+   "D-b": "yolo11n.pt seed 17, BDD only",
+   "D-c": "winner of D-a/D-b by BDD val 7-class mAP50 at imgsz 960 (.pt), seed 29, BDD only",
+   "D-d": "winner, seed 17, BDD + A73 human-labelled frames of the fold complementary to the 299-frame G2 set (repeat x10, no silver frames); requires overlap_check.json proving zero overlap by file name and image SHA256 and disjoint recording sessions, else skipped"
+  },
+  "deploy_format": "TFLite fp16 960x544 (LiteRT GPU); YOLO26 exported end2end and, if supported, end2end=False"
+ },
+ "lane": {
+  "runs": {
+   "L-a": "CLRNet-R18, upstream clr_resnet18_culane.py, img_w 640 img_h 256, cut_height scaled to the same image fraction, everything else identical, seed 17, 15 epochs, CULane train"
+  },
+  "anchor": "reference CLRNet-R18 800x320 checkpoint re-evaluated with the same val eval, expected 0.799 +/- 0.01",
+  "test_split": "CULane test opened once, only for the selected lane model, reported not gated"
+ },
+ "gates": {
+  "G1_det_map": "BDD val 10k, 7-class mAP50 of the deployed TFLite fp16 960x544 >= 0.5673 (0.6273 - 0.06); for D-a/D-b/D-c winner both seeds must pass",
+  "G2_class_acc": "A73 299-frame set micro class accuracy (13_class_accuracy_d1.py settings) >= 0.805 (0.865 - 0.06)",
+  "G3_safety_report": "pedestrian and bicycle AP50 (BDD) and recall at conf 0.25 (A73) vs D1 - reported, not gating",
+  "G4_lane": "CULane val F1@IoU0.5 >= 0.779 (0.799 - 0.02); E4 S1 lane gate vs CLRNet ref reported, not gating",
+  "G5_parity": "the five E2 parity criteria (protocol_e2_phone.json) on the tablet"
+ },
+ "fps_targets": {
+  "confirmatory": "model fps >= 10 for the full pipeline (detector GPU and lane CPU may run concurrently, every model frame gets a detector result and a lane result no older than lane_every frames)",
+  "exploratory": "detector fps with lane running asynchronously on its own thread; reported together with lane result age p50/p95 ms and the E4 S1 lane gate measured in async mode"
+ },
+ "selection": "highest tablet model fps among configurations passing G1, G2, G4, G5; D-d is compared to the winner seed 17 as a separate variable (adds VN data) and is selected only if it passes G1, G2, G5 and is not slower; if nothing passes, keep r6a and report a negative result",
+ "expected_negative_results": [
+  "nano mAP50 drop > 0.06 on BDD (many small objects)",
+  "pedestrian / bicycle collapse (already weak on A73)",
+  "YOLO26 end2end TFLite output [1,300,6] needs a new Kotlin decoder"
+ ],
+ "compute_budget": "about 5 GPU h per detector run on an RTX 5060 Ti 16 GB (D4-7c measured ~21 min/epoch for v8s; nano estimated ~10 min/epoch), 4 runs; lane wall time logged"
+}

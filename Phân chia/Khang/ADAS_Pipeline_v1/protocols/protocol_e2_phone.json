@@ -1,0 +1,42 @@
+{
+  "schema": "protocol-v1",
+  "id": "E2-phone",
+  "status": "exploratory (descriptive; no ground truth for FCW / distance on Vietnamese video)",
+  "written_before_runs": true,
+  "data": {
+    "source": "LaneTeach recordings 2026-10-04 on the Galaxy A73 SD card (Movies/LaneTeach, Documents/LaneTeach/<session>/gps.csv)",
+    "privacy": "only LaneTeach research recordings; DCIM is never opened; clips used in slides are blurred (heuristic: lower half of vehicle boxes, top quarter of person boxes)",
+    "segment_rule": "scripts/08_pick_segments.py, applied once to every 2026-10-04 session gps.csv, before any video frame is looked at; 60 s windows on a 1 s grid, first window in session order that satisfies the rule",
+    "segments": {
+      "S1_cruise": "median speed >= 30 km/h and min speed >= 20 km/h",
+      "S2_stop_go": ">= 10 s below 5 km/h and >= 10 s above 20 km/h",
+      "S3_urban": "median speed in [10, 30) km/h, not overlapping S2",
+      "soak": "the 10 min starting at S1 start (same session), M1 only, for thermal throttling"
+    }
+  },
+  "runs": {
+    "M1": "scripts/07_phone_run.py --mode pipeline on S1, S2, S3 (ep cpu, ORT default threads, lane || object) + soak; XNNPACK on S1 as a variant",
+    "M2_live": "scripts/07_phone_run.py --mode stream on S1, S2, S3 (jpeg q85, live pacing 10 fps, frames dropped while the PC is busy, PC detector pt)",
+    "M2_parity_ref": "scripts/07_phone_run.py --mode stream --queue --jpeg-q 95 --pc-detector onnx on S1 (no drops; PC gets the phone's own decoded frames)"
+  },
+  "metrics": {
+    "latency": "per stage p50 / p95 after 20 warm-up frames; M1 throughput = frames / wall time; thermal status + battery temperature at start / every 50 frames / end",
+    "M2": "share of frames sent, dropped, round trip phone->PC->phone p50 / p95 (phone clock), PC processing ms, effective processed fps",
+    "gps": "frames with FCW muted by the low-speed gate; THW distribution of the closest in-corridor object (descriptive)",
+    "parity": "M1 (phone) vs M2_parity_ref (Python, same ONNX detector, same decoded frames, JPEG q95) on S1, frames matched by video_ms"
+  },
+  "parity_criteria": {
+    "matching": "per frame, greedy IoU matching of in-scene objects, same class, IoU >= 0.5",
+    "det_recall": "share of Python objects matched by a phone object >= 0.90",
+    "det_precision": "share of phone objects matched by a Python object >= 0.90",
+    "z_rel_diff_median": "median |Z_phone - Z_py| / Z_py over matched objects <= 0.05",
+    "fcw_agreement": "share of frames with the same FCW level >= 0.95",
+    "lane_ego_px": "median |x_phone - x_py| of the two ego boundaries at rows 0.75 H and 0.95 H, frames where both have an ego pair, <= 8 px",
+    "verdict": "PASS only if all five hold; otherwise report the failing numbers as they are. Thresholds are not changed after the run."
+  },
+  "not_claimed": [
+    "accuracy of FCW / distance / lane events on Vietnamese roads (no labels)",
+    "real-time on the phone: the number is reported, whatever it is",
+    "lane change / solid-line violation events on the phone (LaneEventEngine not ported)"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "schema": "protocol-v1",
+ "id": "E4b",
+ "status": "locked",
+ "written_before_runs": "A-split lane gate already run once on PC before this file (hold 1: 0.004 px / 0.998 PASS; hold 2: 0.019 px / 0.925 FAIL) and recorded as such; no tablet run of the split and no display-interpolation run before this commit",
+ "extends": "protocols/protocol_e4_phone_fast.json (all its gates, fps measurement and selection rule apply unchanged)",
+ "A_gpu_lane": {
+  "change": "CLRNet fp32 split at the 3 FPN outputs: backbone+neck as TFLite fp16 on the LiteRT GPU delegate, ROI-gather head as ONNX (onnxslim) on ORT CPU. No retraining; same weights.",
+  "gate": "the E4 lane gate (15_eval_lane_variant.py, 300 S1 frames, median ego px <= 2 at 1920 px and marking agreement >= 0.95), per lane_every value",
+  "tablet_runs": "M1 S1 60 s, D1 LiteRT GPU fp16 960x544, lane split, lane_every only from values passing the lane gate; cooldown 3 min"
+ },
+ "B_display_interpolation": {
+  "change": "display only: the overlay drawn at the 30 fps video rate moves each box by the velocity of its track (difference of the two latest model results of the same track id, per ms of video time) to the video time on screen, capped at horizon_ms; a track seen once is held. FCW / TTC / THW stay computed on model frames only (unchanged).",
+  "horizon_ms": 500,
+  "pc_simulation": "scripts/17_display_interp.py on S1 (228-288 s, all 30 fps frames, 1280x720): reference = D1 (.pt, config) + ByteTrack on every frame; low-rate = a separate D1 + ByteTrack fed only every k-th frame, its result of frame f shown from frame f+k to f+2k-1 (latency of one model period)",
+  "k": [3, 6, 10],
+  "metrics": "on the shown frames: recall of reference boxes (one-to-one greedy IoU >= 0.5, class ignored), precision of shown boxes, mean IoU of matched pairs; method hold (last result as is) vs extrapolate",
+  "gate": "at k = 6 (5 Hz model rate): extrapolate recall >= hold recall AND extrapolate mean IoU >= hold mean IoU; otherwise B is reported as negative and the app keeps hold",
+  "claim_limit": "the display rate is not the model rate; reports must state both. Warning latency is the model period plus processing latency, not changed by B."
+ },
+ "not_claimed": ["B makes detection faster", "interpolated boxes are detections"]
+}
