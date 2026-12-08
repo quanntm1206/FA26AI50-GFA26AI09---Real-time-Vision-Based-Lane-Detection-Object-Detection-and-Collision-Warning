@@ -187,6 +187,10 @@ def test_launcher_refuses_existing_run_directory_without_resume(tmp_path: Path) 
     assert marker.read_text(encoding="utf-8") == "preserve me"
 
 
+@pytest.mark.skipif(
+    os.name != "nt",
+    reason="launcher starts the worker with Start-Process -WindowStyle, which PowerShell supports only on Windows",
+)
 def test_launcher_worker_smoke_writes_status_logs_and_artifact(tmp_path: Path) -> None:
     artifact_root = tmp_path / "smoke runs"
     run_id = "monitor_smoke"
