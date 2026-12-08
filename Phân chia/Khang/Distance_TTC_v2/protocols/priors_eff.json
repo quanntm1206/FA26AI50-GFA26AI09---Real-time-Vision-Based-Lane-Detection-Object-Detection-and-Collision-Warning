@@ -1,0 +1,24 @@
+{
+  "priors": {
+    "Car": 1.7122571696530895,
+    "Cyclist": 1.8239929112505138,
+    "Pedestrian": 1.7621570570740799,
+    "Tram": 4.1955129995286455,
+    "Truck": 3.385274255246817,
+    "Van": 2.3125480484249135
+  },
+  "fitted_on": "train frames minus holdout, filtered objects; H_eff = median(gt_z * box_h / f_y)",
+  "_meta": {
+    "argv": [
+      "scripts/03_run_distance.py",
+      "--eval-split",
+      "val",
+      "--boxes",
+      "both"
+    ],
+    "seed": 17,
+    "config_sha256": "1ed7887eea65d5aaae15614edf3110821141a8b896178246e425ea58ca6ba3ab",
+    "utc_time": "2026-10-28T06:02:35.195316+00:00",
+    "n_samples": 15017
+  }
+}

@@ -1,0 +1,19 @@
+{
+ "model": "D:\\adas\\Pipeline-material\\models\\object\\d1_rfs_960.onnx",
+ "model_sha256": "c8572071ccf1db29f4fac9289880b935651f9b3232686660de626a5490170833",
+ "imgsz": 960,
+ "conf": 0.25,
+ "class_map": {
+  "car": "Car",
+  "truck": "Truck",
+  "bus": "Truck",
+  "pedestrian": "Pedestrian",
+  "rider": "Cyclist",
+  "motorcycle": "Cyclist",
+  "bicycle": "Cyclist"
+ },
+ "n_images": 7481,
+ "seconds": 343.1,
+ "what": "det",
+ "set": "object"
+}

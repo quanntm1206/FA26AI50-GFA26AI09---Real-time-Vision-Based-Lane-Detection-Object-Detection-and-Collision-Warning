@@ -1,0 +1,16 @@
+{
+  "opened_utc": "2026-11-06T15:13:33Z",
+  "access": "3b analysis-only (no selection, no change)",
+  "approved": "user, 2026-11-06",
+  "head": {
+    "commit": "a668fc339f1cacd8d2156e04c83ced124a466633",
+    "dirty": false
+  },
+  "test_frames_sha256": "f62b6b5fa81e67e4724895dfa3d26a92cccc1d28fb965260ebe3c6105b9aa710",
+  "protocol": "protocols/protocol_v6.json",
+  "b2e_val_check": {
+    "median_rel_diff": 0.0,
+    "p95_rel_diff": 0.0,
+    "n": 3662
+  }
+}

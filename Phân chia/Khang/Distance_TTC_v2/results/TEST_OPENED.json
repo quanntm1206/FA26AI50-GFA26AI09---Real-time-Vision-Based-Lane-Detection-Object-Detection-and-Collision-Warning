@@ -1,0 +1,18 @@
+{
+  "opened_utc": "2026-10-28T06:07:54.443572+00:00",
+  "boxes": "both",
+  "_meta": {
+    "argv": [
+      "scripts/03_run_distance.py",
+      "--eval-split",
+      "test",
+      "--boxes",
+      "both",
+      "--open-test"
+    ],
+    "seed": 17,
+    "config_sha256": "1ed7887eea65d5aaae15614edf3110821141a8b896178246e425ea58ca6ba3ab",
+    "utc_time": "2026-10-28T06:07:54.443572+00:00",
+    "n_samples": null
+  }
+}

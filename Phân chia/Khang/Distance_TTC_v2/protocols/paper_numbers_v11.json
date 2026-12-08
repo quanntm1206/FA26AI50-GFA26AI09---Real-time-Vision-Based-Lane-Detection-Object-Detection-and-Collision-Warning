@@ -1,0 +1,46 @@
+{
+  "_about": "Hand-entered numbers quoted from papers for the v11 comparison tables (scripts/98_v11_compare_tables.py). Every other number in those tables is read from result JSON files. AbsRel stored as a fraction, delta1 as a fraction, MiD as x1e4.",
+  "distance_kitti_3dop": {
+    "protocol": "KITTI Object, 3DOP split 3712 train / 3768 val, GT 2D boxes, GT = camera z of the 10th-percentile (by height) LiDAR point inside the 3D box (DistFormer code dataset/get_gt.py @20922ce)",
+    "source": {
+      "citation": "Panariello A. et al. Monocular per-object distance estimation with Masked Object Modeling (DistFormer). CVIU 253, 2025, 104303. doi:10.1016/j.cviu.2025.104303",
+      "url": "https://ar5iv.labs.arxiv.org/html/2401.03191",
+      "where": "Table C (class-wise results on KITTI)",
+      "verified": "ar5iv HTML read 2026-11-12 in the main session and again by the v11 A1 agent; Car/All rows also match Task2_Depth_Report/analysis/paper_numbers.json"
+    },
+    "methods": {
+      "DisNet (re-run by DistFormer)": {
+        "Car": {"abs_rel": 0.2649, "sq_rel": null, "rmse": 6.17, "d1": 0.7021},
+        "Pedestrian": {"abs_rel": 0.0769},
+        "Cyclist": {"abs_rel": 0.1213},
+        "All": {"abs_rel": 0.2530, "note": "starred row in Table C"}
+      },
+      "Zhu & Fang, enhanced (re-run by DistFormer)": {
+        "Car": {"abs_rel": 0.161, "sq_rel": null, "rmse": 3.58, "d1": 0.848}
+      },
+      "DistFormer (+MoM)": {
+        "Car": {"abs_rel": 0.0997, "sq_rel": 0.22, "rmse": 2.11, "d1": 0.9432},
+        "Pedestrian": {"abs_rel": 0.0567},
+        "Cyclist": {"abs_rel": 0.0801},
+        "All": {"abs_rel": 0.1039, "sq_rel": 0.32, "rmse": 2.95, "d1": 0.9367, "note": "paper text says Car/Ped/Cyc; the authors' code default keeps all non-DontCare classes; 10.39% is above every class row, so it is not a mean of the three"}
+      }
+    }
+  },
+  "ttc_k40_pixel": {
+    "protocol": "KITTI Scene Flow 2015, K-40 split (40 scenes), pixel-level MiD = |log tau - log tau_hat| x 1e4, pixels with |log tau| < log 2, prediction clipped to +-log 2, mean over images",
+    "methods": {
+      "Yang & Ramanan (optical expansion)": {"mid": 75.0, "citation": "Yang G., Ramanan D. Upgrading Optical Flow to 3D Scene Flow through Optical Expansion. CVPR 2020", "where": "paper table (README of the official repo gives 73.6 for exp-kitti-train)"},
+      "TPCV": {"mid": 42.84, "citation": "Ling H. et al. Learning Optical Expansion from Scale Matching (TPCV). CVPR 2023", "where": "number as quoted in the ScaleFlow++ comparison table (report/khoa_luan.md H.2)"},
+      "ScaleFlow++": {"mid": 38.44, "citation": "Ling H., Sun Q. ScaleFlow++. arXiv:2407.09797, 2024 (preprint)", "where": "ScaleFlow++ table; KITTI fine-tuned checkpoint not released"}
+    }
+  },
+  "ttc_tsttc": {
+    "protocol": "TSTTC val (test labels hidden), box-level MiD",
+    "methods": {
+      "Deep Scale": {"mid_val": 14.4, "rte_val_pct": 12.1, "mid_test": 14.8},
+      "Box-area ratio": {"mid_val": 213.9, "mid_test": 214.5}
+    },
+    "citation": "Shi Y. et al. TSTTC: A Large-Scale Dataset for Time-to-Contact Estimation in Driving Scenarios. arXiv:2309.01539",
+    "status": "not comparable yet: TSTTC not downloaded, step 3b pending"
+  }
+}

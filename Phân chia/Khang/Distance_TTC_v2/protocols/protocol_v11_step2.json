@@ -1,0 +1,240 @@
+{
+ "name": "v11 step 2: per-object residual head (FUc+R) on KITTI Object 3DOP val, GT = df_exact (amendment A1)",
+ "date_utc": "2026-11-12",
+ "plan": "C:/Users/Admin/.claude/plans/c-users-admin-downloads-kiem-tra-khoi-l-vast-hamster.md section 2, with the caller's change: 'height head' replaced by a per-object residual head",
+ "replaces_height_head_because": "step-1 tail error comes from truncated/near objects; a height-only correction cannot fix it (train-only diagnosis in outputs/20261112T142446Z_v11_A1_train_diag)",
+ "amends": "protocols/protocol_v11.json gates_step2 (G1-G4 and claim rule adapted to df_exact and to the residual head); GT/filters from protocols/protocol_v11_A1.json",
+ "target": "r = log(df_exact / Z_FUc) on TRAIN objects (df_exact>0, 6 prior classes, no truncation/occlusion/size filter), clipped to +-2 (training only); Z_FUc = train-fit near-face FUc of the same box. Output r_hat and log sigma_hat (Gaussian NLL, log sigma clamped [-4,2]). FUc+R = Z_FUc*exp(r_hat).",
+ "inputs": {
+  "crop": "box expanded 15% per side, clipped to the image, squashed to 128 (cached) then resized to the config size; train augmentation = GT box, 2 jittered GT boxes (sigma 0.06 of side), matched YOLO box (else a 3rd jitter), random flip, brightness/contrast jitter",
+  "geometry": "17 features (src/dtt/v11/head.py geom_vector): log h/fy, log w/fx, centre x, top and bottom rows minus cy (over fy), log w/h, 4 touches-border flags computed from the BOX (2 px tol), class one-hot (6), log Z_FUc. No label truncation/occlusion field."
+ },
+ "model": {
+  "backbone": "timm mobilenetv4_conv_small.e2400_r224_in1k (pretrained) + geometry embedding 64 + MLP 128 -> (r_hat, log_sigma); ablation: geometry-only MLP (no image)",
+  "optimiser": "AdamW wd 1e-4, OneCycle, 8 epochs, batch 128, bf16 autocast",
+  "init": "last layer zero -> r_hat=0 (identity to FUc), sigma=0.2"
+ },
+ "selection": {
+  "method": "5-fold dHash-cluster CV inside the 3712 train images (dtt.split.dup_components, hamming<=4, folds via dtt.v11.head.cluster_folds seed 17), one seed (17) per CV run",
+  "grid": {
+   "lr": [
+    0.0003,
+    0.001
+   ],
+   "crop": [
+    96,
+    128
+   ],
+   "image": [
+    true,
+    false
+   ]
+  },
+  "rule": "min over configs of the mean over the 5 folds of AbsRel(FUc+R) (df_exact, GT boxes, 6 prior classes, no truncation filter)",
+  "cv_run": "outputs/20261112T143358Z_v11_head_cv",
+  "selected": "img_lr0.0003_crop128",
+  "selected_geometry_only": "geom_lr0.001_crop0",
+  "mean_cv_abs_rel": {
+   "img_lr0.0003_crop96": 0.07093725031765494,
+   "img_lr0.0003_crop128": 0.07005890130533896,
+   "img_lr0.001_crop96": 0.07978439466559359,
+   "img_lr0.001_crop128": 0.07602179155280506,
+   "geom_lr0.0003_crop0": 0.09445254600447378,
+   "geom_lr0.001_crop0": 0.08865618353207749
+  },
+  "mean_fuc_abs_rel_cv": 0.12785280395335374,
+  "caveat": "Z_FUc of CV holdout objects comes from the FUc fitted on ALL train (few parameters), so the CV AbsRel is slightly optimistic; it is only used for ranking configs"
+ },
+ "config": {
+  "use_image": true,
+  "lr": 0.0003,
+  "crop": 128
+ },
+ "config_geom_only": {
+  "use_image": false,
+  "lr": 0.001,
+  "crop": 0
+ },
+ "seeds": [
+  17,
+  29,
+  41
+ ],
+ "ensemble": "r_hat = mean over the 3 seeds; sigma = sqrt(mean sigma_k^2 + var_k r_hat_k)",
+ "final_json": "outputs/20261112T151022Z_v11_head_final/final.json",
+ "final_json_sha256": "07d1aa38d2ee889f4112f06bf9dc3fc3b404b909bb8e20349eea2be7d2461a6e",
+ "checkpoints": {
+  "main_s17": {
+   "path": "outputs\\20261112T150141Z_v11_head_final\\head_main_s17.pt",
+   "sha256": "10258f0da4318b02e4ff1b9d3a123087ee5b8e7dbfe8f3f6fbcc04a5e36166cf"
+  },
+  "main_s29": {
+   "path": "outputs\\20261112T150141Z_v11_head_final\\head_main_s29.pt",
+   "sha256": "be07d2c2298620096a380c61b283cd5082a957d68d8a7855ee17f5704f59903a"
+  },
+  "main_s41": {
+   "path": "outputs\\20261112T150141Z_v11_head_final\\head_main_s41.pt",
+   "sha256": "5c5cea5ff63d85f0207a95d56affdbb705311da2260170f08848f1b61e46f284"
+  },
+  "geom_s17": {
+   "path": "outputs\\20261112T150141Z_v11_head_final\\head_geom_s17.pt",
+   "sha256": "7196cd815c665241a9dd946d960eb042ac7e4f890cedb35d27b90768bd3536a6"
+  },
+  "geom_s29": {
+   "path": "outputs\\20261112T150141Z_v11_head_final\\head_geom_s29.pt",
+   "sha256": "daa4c2e5cb9f83b650885541ba840e7e6a72e70f54e89f9639e582bc65100e41"
+  },
+  "geom_s41": {
+   "path": "outputs\\20261112T150141Z_v11_head_final\\head_geom_s41.pt",
+   "sha256": "abb86c5332f3f3b3ca10b3bd1f5418ccaeb8b9324b34f89e932f899d7011b044"
+  }
+ },
+ "onnx": {
+  "final_s17_fp32": {
+   "path": "outputs/20261112T151022Z_v11_head_final/head_final_s17_fp32.onnx",
+   "sha256": "dab914a64fbc18f83cd2709fdb071e6188f3123897c61c88b37386c4c426eba0",
+   "mb": 10.64
+  },
+  "final_s17_int8": {
+   "path": "outputs/20261112T151022Z_v11_head_final/head_final_s17_int8.onnx",
+   "sha256": "638d4c9d9cb7f002ea3d98a15a3d50e9729e3b401af8163ad401a03879f51240",
+   "mb": 3.49
+  },
+  "fold0_fp32": {
+   "path": "outputs/20261112T151022Z_v11_head_final/head_fold0_fp32.onnx",
+   "sha256": "a78e70b4fd0e31339cc74e664e472dcef44a4b7a71529309c63efaa10401216e",
+   "mb": 10.64
+  },
+  "fold0_int8": {
+   "path": "outputs/20261112T151022Z_v11_head_final/head_fold0_int8.onnx",
+   "sha256": "0ac276c300fda29328dfa69ea74c696a1d2a5844ebfbd1a1d3fb55bd7bdd24f2",
+   "mb": 3.49
+  }
+ },
+ "weights_note": "checkpoints and ONNX files live in outputs/ (git-ignored, not committed); their sha256 are locked here and re-checked by scripts/94 before it scores val",
+ "dev_g3": {
+  "n": 3799,
+  "fuc": 0.12971648641532793,
+  "torch_fp32": 0.07350029808204998,
+  "onnx_fp32": 0.07346613437027857,
+  "onnx_int8": 0.07546500182155974,
+  "int8_minus_fp32": 0.0019988674512811666
+ },
+ "latency_dev": {
+  "fp32": {
+   "mean_ms": 1.5419070006464608,
+   "median_ms": 1.4708999951835722,
+   "p95_ms": 2.0171200201730244,
+   "n_warm": 50,
+   "n_run": 300,
+   "threads": 1,
+   "ensemble3_mean_ms_est": 4.625721001939382
+  },
+  "int8": {
+   "mean_ms": 0.7825746673430937,
+   "median_ms": 0.7259000121848658,
+   "p95_ms": 1.1037349890102635,
+   "n_warm": 50,
+   "n_run": 300,
+   "threads": 1,
+   "ensemble3_mean_ms_est": 2.347724002029281
+  }
+ },
+ "methods": {
+  "report_order": [
+   "B1",
+   "V2-M",
+   "FUc",
+   "B2e",
+   "FUc+R",
+   "FUc+R-geom",
+   "FUc+R-fuse",
+   "FUc+R-s17",
+   "FUc+R-s17-onnx-fp32",
+   "FUc+R-s17-onnx-int8"
+  ],
+  "paired": [
+   [
+    "FUc+R",
+    "FUc"
+   ],
+   [
+    "FUc+R",
+    "V2-M"
+   ],
+   [
+    "FUc+R",
+    "B2e"
+   ],
+   [
+    "FUc+R-geom",
+    "FUc"
+   ],
+   [
+    "FUc+R",
+    "FUc+R-geom"
+   ],
+   [
+    "FUc+R-fuse",
+    "FUc"
+   ],
+   [
+    "FUc+R",
+    "FUc+R-fuse"
+   ],
+   [
+    "FUc+R-s17",
+    "FUc"
+   ],
+   [
+    "FUc+R-s17-onnx-int8",
+    "FUc+R-s17-onnx-fp32"
+   ]
+  ],
+  "FUc+R": "Z_FUc*exp(r_hat), 3-seed ensemble, main config (GT boxes and YOLO boxes alike)",
+  "FUc+R-geom": "same with the geometry-only head (3 seeds)",
+  "FUc+R-fuse": "ablation: per-object inverse-variance log fusion (dtt.v11.head.fuse_log_obj) of FUc (bias and sigma(Z)=a+bZ fitted by dtt.fusion.fit_cue on TRAIN GT boxes, log(Z_FUc/df_exact)) and the head's absolute estimate Z_FUc*exp(r_hat) with its sigma_hat (NOT independent of FUc, documented)",
+  "FUc+R-s17 / -onnx-fp32 / -onnx-int8": "single seed-17 network in torch / ONNX fp32 / ONNX int8 (static QDQ, 256 train calibration crops)"
+ },
+ "gt": "df_exact; boxes gt and yolo as in A1; population = val objects with df_exact>0 and the 6 prior classes (as the A1 run)",
+ "filters": "df_code / df_paper3 / car_only exactly as protocols/protocol_v11_A1.json",
+ "bootstrap": "unchanged (cluster dHash, 2000 resamples, seed 17, paired = same resamples)",
+ "gates": {
+  "G1": "YOLO boxes, df_code filter, df_exact: FUc+R - FUc dAbsRel, CI95 upper bound < 0",
+  "G2": "GT boxes, df_code filter, df_exact: FUc+R - V2-M dAbsRel, CI95 upper bound < 0",
+  "G3": "int8 - fp32 AbsRel(FUc+R) <= 0.003 on the DEV set = CV fold-0 holdout, fold-0 CV model (value measured before val, in final.json dev_fold0); val value reported as info",
+  "G3_max": 0.003,
+  "G4": "mean latency <= 3 ms per crop, 1 CPU thread (onnxruntime, 50 warm-up + 300 runs, batch 1) of ONE network; precision = int8 if G3 passes else fp32; the 3-seed ensemble costs 3x (reported)",
+  "G4_max_ms": 3.0,
+  "claim_car": "better than DistFormer on Car only if GT boxes, df_exact, car_only: FUc+R AbsRel CI95 upper < 0.0997",
+  "claim_all": "better than DistFormer on All (code default, df_code) only if FUc+R AbsRel CI95 upper < 0.1039; df_paper3 is reported too"
+ },
+ "paper": {
+  "distformer_car": 0.0997,
+  "distformer_all": 0.1039,
+  "disnet_car": 0.2649,
+  "disnet_all": 0.253,
+  "distformer_ped": 0.0567,
+  "distformer_cyc": 0.0801,
+  "disnet_ped": 0.0769,
+  "disnet_cyc": 0.1213,
+  "source": "protocol_v11_A1.json paper_numbers (ar5iv 2401.03191 Table C)"
+ },
+ "extra_reports": "per class, distance bins, label-truncated vs not, box-touches-border vs not, paired CIs",
+ "gpu": {
+  "cv_seconds": 1467.3,
+  "final_seconds": 0.0,
+  "budget_hours": 2,
+  "vram_cap_gb": 6
+ },
+ "code_sha256": {
+  "src/dtt/v11/head.py": "afbabbc4e2b10cb1113963d66faf6f125a72372d1b6266372211cdc39cc93c5a",
+  "src/dtt/v11/baselines.py": "dd016f994896e3b989e41d4b91551b6b50c18063237b2944b5ff43d41f34f4b1",
+  "src/dtt/v11/gt_lidar.py": "279c0b85e7985d6bd91c78eab0ce4bb1960db490d27673c8e0093a701899f771",
+  "scripts/91_v11_baselines.py": "04718a23f5b45c6e6436b7e3141d86b5ae889abc04ff1f34f1b3c097e231e260",
+  "scripts/92_v11_baselines_A1.py": "492d7ac571858fd955e9a46cf6a9c4c4142d6252a67546215d0a42ecce8703be",
+  "scripts/93_v11_head_train.py": "888f878d3e068d6ae889542a7edd1fc770f41d7422a88eafee1f0e9a2df9668b",
+  "scripts/94_v11_step2_eval.py": "7528d5aa2dff920ed9bee829dfbf9844cbfa1e326ea3626ce5360f1ebea52503"
+ },
+ "opening_rule": "val is read by scripts/94_v11_step2_eval.py once, after VAL_OPENED_v11_step2.json is committed. No model, seed, threshold or filter is changed after the lock. Negative results are kept."
+}

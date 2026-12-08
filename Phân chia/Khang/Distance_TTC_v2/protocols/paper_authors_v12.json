@@ -1,0 +1,13 @@
+{
+ "_about": "Author-year labels for the paper rows of results/v12/best_vs_paper.md (scripts/124). Baseline -> reference mapping as cited by DistFormer (arXiv 2401.03191v2, Sec. 4.2 + bibliography), read 2026-11-14. Numbers stay in paper_numbers_v11.json / paper_numbers_v12.json.",
+ "SVR": {"label": "SVR — Gökçe et al. (2015)", "ref": "Gökçe F., Üçoluk G., Şahin E., Kalkan S. Vision-based detection and distance estimation of micro unmanned aerial vehicles. Sensors, 2015."},
+ "IPM": {"label": "IPM — Tuohy et al. (2010)", "ref": "Tuohy S., O'Cualain D., Jones E., Glavin M. Distance determination for an automobile environment using inverse perspective mapping in OpenCV. IET Irish Signals and Systems Conference, 2010."},
+ "DisNet": {"label": "DisNet — Haseeb et al. (2018)", "ref": "Haseeb M.A., Guan J., Ristic-Durrant D., Gräser A. DisNet: a novel method for distance estimation from monocular camera. PPNIV workshop @ IROS, 2018."},
+ "Zhu & Fang": {"label": "Zhu & Fang (2019)", "ref": "Zhu J., Fang Y. Learning object-specific distance from a monocular image. ICCV, 2019."},
+ "DepthAnythingV2-L": {"label": "Depth Anything V2-L — Yang et al. (2024)", "ref": "Yang L., Kang B., Huang Z., Zhao Z., Xu X., Feng J., Zhao H. Depth Anything V2. arXiv:2406.09414, 2024 (run by DistFormer with the metric-depth weights)."},
+ "DistFormer": {"label": "DistFormer — Panariello et al. (2025)", "ref": "Panariello A., Mancusi G., Haj Ali F., Porrello A., Calderara S., Cucchiara R. Monocular per-object distance estimation with Masked Object Modeling. CVIU 253, 2025, 104303."},
+ "Yang & Ramanan": {"label": "Optical expansion — Yang & Ramanan (2020)", "ref": "Yang G., Ramanan D. Upgrading Optical Flow to 3D Scene Flow through Optical Expansion. CVPR, 2020."},
+ "TPCV": {"label": "TPCV — Ling et al. (2023)", "ref": "Ling H. et al. Learning Optical Expansion from Scale Matching. CVPR, 2023."},
+ "ScaleFlow++": {"label": "ScaleFlow++ — Ling & Sun (2024)", "ref": "Ling H., Sun Q. ScaleFlow++. arXiv:2407.09797, 2024 (preprint)."},
+ "Deep Scale": {"label": "Deep Scale — Shi et al. (2023)", "ref": "Shi Y. et al. TSTTC: A Large-Scale Dataset for Time-to-Contact Estimation in Driving Scenarios. arXiv:2309.01539, 2023."}
+}

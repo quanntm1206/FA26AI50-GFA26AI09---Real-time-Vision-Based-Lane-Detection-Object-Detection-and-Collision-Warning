@@ -1,0 +1,43 @@
+{
+  "about": "Overall height (m) per VTID2 body type, simple mean over ASEAN-market models (VN/TH), collected 2026-11-09. 'official' = manufacturer page or brochure read; 'secondary' = spec aggregator / press. Height = unladen manufacturer figure (roof rails may be included). Used as H_web; the distance prior is H_web * kappa (kappa fitted on KITTI Train D1, see protocol_v8_vtype.json).",
+  "heights_m": {"Seden": 1.47, "Hatchback": 1.50, "SUV": 1.69, "Pickup": 1.81, "Other": null},
+  "summary": {
+    "Seden": {"n_models": 6, "mean_mm": 1466, "sd_mm": 18, "range_mm": [1440, 1485]},
+    "Hatchback": {"n_models": 4, "mean_mm": 1505, "sd_mm": 15, "range_mm": [1488, 1520], "note": "VinFast VF3 (1622) / VF5 (1578) are marketed as mini SUVs and excluded; with them the mean is 1536"},
+    "SUV": {"n_models": 15, "mean_mm": 1688, "sd_mm": 75, "range_mm": [1590, 1842], "note": "CUV/monocoque 1656 (n=12), body-on-frame and D-SUV 1816 (n=3)"},
+    "Pickup": {"n_models": 4, "mean_mm": 1819, "sd_mm": 39, "range_mm": [1790, 1875], "note": "VN double cab; Thai standard-cab low-riders are ~1685, so 1.81 is used (between VN 1.82 and a Thai-weighted ~1.78)"},
+    "Other": {"note": "VTID2 'Other' mixes motorcycles (with rider ~1.5-1.7 m) and light trucks (1.9-2.7 m): no single prior, the generic detector-class prior is used"}
+  },
+  "models": [
+    {"type": "Seden", "model": "Toyota Vios (VN)", "height_mm": 1475, "status": "official", "url": "https://www.toyota.com.vn/PDFs/7998F56DE52DEC3E2F464597F5EDF92D.pdf"},
+    {"type": "Seden", "model": "Hyundai Accent 2024 (VN)", "height_mm": 1485, "status": "secondary", "url": "https://mekongasean.vn/can-canh-hyundai-accent-2024-tran-ngap-cong-nghe-rong-nhat-phan-khuc-29645.html"},
+    {"type": "Seden", "model": "Honda City (VN)", "height_mm": 1467, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-honda-city-nam-2024"},
+    {"type": "Seden", "model": "Kia K3 (VN)", "height_mm": 1450, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-kia-k3-nam-2025"},
+    {"type": "Seden", "model": "Mazda3 sedan (VN)", "height_mm": 1440, "status": "secondary", "url": "https://xe.chotot.com/kinh-nghiem/?p=77420"},
+    {"type": "Seden", "model": "Toyota Yaris Ativ (TH)", "height_mm": 1480, "status": "secondary", "url": "https://zigwheels.co.th/en/new-cars/toyota/yaris-ativ/specifications"},
+    {"type": "Hatchback", "model": "Kia Morning 2024", "height_mm": 1495, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-kia-morning-nam-2024"},
+    {"type": "Hatchback", "model": "Hyundai Grand i10 2024", "height_mm": 1520, "status": "secondary", "url": "https://vnreview.vn/threads/huyndai-new-grand-i10-chinh-thuc-len-ke-o-viet-nam-6-phien-ban-gia-tu-360-trieu-dong.43050/latest"},
+    {"type": "Hatchback", "model": "Toyota Wigo 2023+", "height_mm": 1515, "status": "secondary", "url": "https://mytour.vn/vi/blog/bai-viet/gia-xe-toyota-wigo-va-uu-dai-thang-3-2024.html"},
+    {"type": "Hatchback", "model": "Honda City Hatchback (TH)", "height_mm": 1488, "status": "secondary", "url": "https://paultan.org/2020/11/24/2021-honda-city-hatchback-makes-its-first-debut-in-thailand/"},
+    {"type": "SUV", "model": "Toyota Yaris Cross (VN)", "height_mm": 1655, "status": "official", "url": "https://www.toyota.com.vn/PDFs/26B7DBEA29828147752C8618B2E8AB6A.pdf"},
+    {"type": "SUV", "model": "Hyundai Creta (VN)", "height_mm": 1660, "status": "secondary", "url": "https://hyundai-api.thanhcong.vn/storage/uploads/product/20250627/HouVffZvoj6YdeDPQfSbaimpPbGjTDDi0W40rVFx.pdf"},
+    {"type": "SUV", "model": "Mitsubishi Xforce", "height_mm": 1660, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-mitsubishi-xforce-nam-2025"},
+    {"type": "SUV", "model": "Kia Seltos (VN)", "height_mm": 1645, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-kia-seltos-nam-2025"},
+    {"type": "SUV", "model": "Honda HR-V (TH)", "height_mm": 1590, "status": "secondary", "url": "https://zigwheels.co.th/en/new-cars/honda/hr-v-ehev/rs"},
+    {"type": "SUV", "model": "Ford Territory (VN)", "height_mm": 1706, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-ford-territory-nam-2025"},
+    {"type": "SUV", "model": "Hyundai Tucson (VN)", "height_mm": 1700, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-hyundai-tucson-nam-2025"},
+    {"type": "SUV", "model": "Mazda CX-5 (VN)", "height_mm": 1680, "status": "secondary", "url": "https://xe.chotot.com/kinh-nghiem/kich-thuoc-xe-mazda-cx-5.html"},
+    {"type": "SUV", "model": "Honda CR-V gen 6 (VN)", "height_mm": 1681, "status": "secondary", "url": "https://mytour.vn/vi/blog/bai-viet/thong-so-ky-thuat-cua-xe-honda-cr-v-the-he-moi-tai-viet-nam.html"},
+    {"type": "SUV", "model": "VinFast VF6", "height_mm": 1594, "status": "secondary", "url": "https://vingroup.net/en/news/detail/2708/vinfast-cong-bo-thong-so-va-thoi-diem-dat-cho-vf-6-vf-7"},
+    {"type": "SUV", "model": "VinFast VF7", "height_mm": 1636, "status": "secondary", "url": "https://vingroup.net/en/news/detail/2708/vinfast-cong-bo-thong-so-va-thoi-diem-dat-cho-vf-6-vf-7"},
+    {"type": "SUV", "model": "VinFast VF8", "height_mm": 1667, "status": "secondary", "url": "https://oto.com.vn/thong-so-ky-thuat/vinfast-vf-8-2025-articleid-qu3tbrd"},
+    {"type": "SUV", "model": "Hyundai Santa Fe MX5 (VN)", "height_mm": 1770, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-hyundai-santafe-nam-2025"},
+    {"type": "SUV", "model": "Toyota Fortuner", "height_mm": 1835, "status": "secondary", "url": "https://bonbanh.com/chi-tiet-thong-so-ky-thuat-xe-toyota-fortuner-2.7v-4x4-at-2020-11205"},
+    {"type": "SUV", "model": "Ford Everest", "height_mm": 1842, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-ford-everest-nam-2024"},
+    {"type": "Pickup", "model": "Ford Ranger XLS 2.0 4x2 (VN)", "height_mm": 1875, "status": "secondary", "url": "https://bonbanh.com/chi-tiet-thong-so-ky-thuat-xe-ford-ranger-xls-2.0l-4x2-at-2024-15801"},
+    {"type": "Pickup", "model": "Toyota Hilux (VN)", "height_mm": 1815, "status": "secondary", "url": "https://bonbanh.com/chi-tiet-thong-so-ky-thuat-xe-toyota-hilux-2.4l-4x2-at-2024-16460"},
+    {"type": "Pickup", "model": "Mitsubishi Triton 2024 2WD", "height_mm": 1795, "status": "secondary", "url": "https://bonbanh.com/thong-so-ky-thuat-xe-mitsubishi-triton-nam-2024"},
+    {"type": "Pickup", "model": "Isuzu D-Max Type Z 4x4 (VN)", "height_mm": 1790, "status": "official", "url": "https://isuzu-vietnam.com/?p=6282"},
+    {"type": "Pickup", "model": "Toyota Hilux Revo Standard Cab 4x2 (TH, not in the mean)", "height_mm": 1685, "status": "secondary", "url": "https://www.zigwheels.co.th/en/compare-cars/isuzu-d-max-spark-vs-tata-xenon-double-cab-vs-toyota-hilux-revo-standard-cab"}
+  ]
+}

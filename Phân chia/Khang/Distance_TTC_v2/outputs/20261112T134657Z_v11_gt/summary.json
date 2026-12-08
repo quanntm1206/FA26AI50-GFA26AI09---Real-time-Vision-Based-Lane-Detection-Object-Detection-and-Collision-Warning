@@ -1,0 +1,250 @@
+{
+  "n_frames": 7481,
+  "n_objects": 40570,
+  "n_min_points": 5,
+  "percentile": 10,
+  "frames_in_split": {
+    "train": 3712,
+    "val": 3769,
+    "in_neither": 0
+  },
+  "counts_per_class_per_split": {
+    "train": {
+      "Car": 14357,
+      "Pedestrian": 2207,
+      "Van": 1297,
+      "Cyclist": 734,
+      "Truck": 488,
+      "Misc": 337,
+      "Tram": 224,
+      "Person_sitting": 56
+    },
+    "val": {
+      "Car": 14385,
+      "Pedestrian": 2280,
+      "Van": 1617,
+      "Cyclist": 893,
+      "Misc": 636,
+      "Truck": 606,
+      "Tram": 287,
+      "Person_sitting": 166
+    },
+    "none": {}
+  },
+  "flagged_lt_nmin": {
+    "total": 1487,
+    "per_split": {
+      "train": 963,
+      "val": 524
+    },
+    "per_class": {
+      "Car": 1251,
+      "Van": 64,
+      "Tram": 60,
+      "Pedestrian": 56,
+      "Cyclist": 35,
+      "Truck": 12,
+      "Misc": 8,
+      "Person_sitting": 1
+    },
+    "zero_points": 441
+  },
+  "distformer_filter": {
+    "classes": [
+      "Car",
+      "Pedestrian",
+      "Cyclist"
+    ],
+    "quotes_from_paper": {
+      "classes": "pedestrians, cars, and cyclists, are present.  (Sec. 4.1)",
+      "gt_distance": "n-th depth point where n=0.1⋅(number of points)  (App. C)",
+      "dontcare": "remove objects marked with the Don't Care class  (App. C)",
+      "negative": "objects with a negative distance from the training set  (App. C)",
+      "not_stated": "no occlusion/truncation/difficulty filter, no distance cutoff, no minimum LiDAR point count found in the text"
+    },
+    "source": "https://ar5iv.labs.arxiv.org/html/2401.03191",
+    "implemented": "type in {Car,Pedestrian,Cyclist}; n_points>=1; lidar_p10>0; box-centre z>0; no occlusion/truncation/range/min-point rule (none stated; N_MIN=5 is only a flag)",
+    "inferred": "n_points>=1 (cannot have a LiDAR GT without points); p10 via np.percentile (paper: n=0.1*N-th sorted depth; lidar_nth column has that variant)",
+    "counts_per_class_per_split": {
+      "train": {
+        "Car": 14069,
+        "Pedestrian": 2192,
+        "Cyclist": 725
+      },
+      "val": {
+        "Car": 14262,
+        "Pedestrian": 2279,
+        "Cyclist": 892
+      }
+    }
+  },
+  "lidar_p10_vs_near_face_rel_gap": {
+    "definition": "|lidar_p10 - z_near| / z_near over objects with n_points>=5",
+    "all": {
+      "n": 38867,
+      "median": 0.008350759546820758,
+      "p95": 0.05582377009270794
+    },
+    "per_class": {
+      "Car": {
+        "n": 27359,
+        "median": 0.007284962639189981,
+        "p95": 0.05021453178139775
+      },
+      "Cyclist": {
+        "n": 1592,
+        "median": 0.022020102180632092,
+        "p95": 0.07842188758570164
+      },
+      "Misc": {
+        "n": 958,
+        "median": 0.006728710737283376,
+        "p95": 0.05539776334876453
+      },
+      "Pedestrian": {
+        "n": 4431,
+        "median": 0.01762289877610268,
+        "p95": 0.06488894704012449
+      },
+      "Person_sitting": {
+        "n": 221,
+        "median": 0.015933758138329923,
+        "p95": 0.04808302582522172
+      },
+      "Tram": {
+        "n": 430,
+        "median": 0.009893254545068248,
+        "p95": 0.1482270297783501
+      },
+      "Truck": {
+        "n": 1057,
+        "median": 0.005146133167858394,
+        "p95": 0.039148307345255595
+      },
+      "Van": {
+        "n": 2819,
+        "median": 0.006089803222091111,
+        "p95": 0.04438804090786614
+      }
+    },
+    "per_split": {
+      "train": {
+        "n": 18646,
+        "median": 0.008524307399251585,
+        "p95": 0.055947915667215055
+      },
+      "val": {
+        "n": 20221,
+        "median": 0.008169467584527409,
+        "p95": 0.055679830362355
+      }
+    },
+    "distformer_val": {
+      "n": 17054,
+      "median": 0.008732964509678089,
+      "p95": 0.0559715122296727
+    },
+    "signed_median_lidar_minus_near_m": 0.1701201594984738,
+    "signed_median_lidar_minus_center_m": -1.6659427520531516
+  },
+  "leakage": {
+    "hamming_max": 4,
+    "n_tracking_images": 6551,
+    "tracking_sequences": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0010",
+      "0011",
+      "0012",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0018",
+      "0019",
+      "0020"
+    ],
+    "val": {
+      "n_images": 3769,
+      "n_with_near_duplicate": 1457,
+      "n_pairs": 20395,
+      "sequences": [
+        "0001",
+        "0005",
+        "0006",
+        "0007",
+        "0008",
+        "0015",
+        "0017",
+        "0019",
+        "0020"
+      ],
+      "images_per_sequence": {
+        "0001": 287,
+        "0005": 4,
+        "0006": 36,
+        "0007": 321,
+        "0008": 188,
+        "0015": 108,
+        "0017": 10,
+        "0019": 208,
+        "0020": 296
+      }
+    },
+    "train": {
+      "n_images": 3712,
+      "n_with_near_duplicate": 1101,
+      "n_pairs": 21896,
+      "sequences": [
+        "0000",
+        "0002",
+        "0003",
+        "0005",
+        "0006",
+        "0008",
+        "0010",
+        "0011",
+        "0012",
+        "0014",
+        "0016",
+        "0017",
+        "0018"
+      ],
+      "images_per_sequence": {
+        "0000": 10,
+        "0002": 90,
+        "0003": 23,
+        "0005": 216,
+        "0006": 154,
+        "0008": 2,
+        "0010": 197,
+        "0011": 178,
+        "0012": 18,
+        "0014": 71,
+        "0016": 29,
+        "0017": 17,
+        "0018": 103
+      }
+    }
+  },
+  "_meta": {
+    "argv": [
+      "scripts/90_v11_gt.py"
+    ],
+    "seed": 17,
+    "config_sha256": "18d8d9d08879f97658768e9dfd029d799b218d0bebb2f2e07ebd9c14be3be631",
+    "utc_time": "2026-11-12T13:54:49.754134+00:00",
+    "n_samples": 40570,
+    "inputs_used": {},
+    "git": {
+      "commit": "03cd807797256dd2f2e9a6527f14ae4c0e6104df",
+      "dirty": true
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "opened_utc": "2026-11-12T14:06:48Z",
+  "opening": "v11 step 1 (first v11 use of 3DOP val labels for scoring)",
+  "protocol_commit": "e6dbf7f54306c251877439f2c1036f0dbc5c5b3c",
+  "head_before_lock": "e6dbf7f54306c251877439f2c1036f0dbc5c5b3c",
+  "purpose": "score the step-1 baselines B1, V2-M, V2-M-L, FUc, B2e (+FUc-L, B2e-L) fitted on 3DOP train only, with GT boxes and YOLO boxes, via scripts/91_v11_baselines.py --eval-split val; one run",
+  "val_ids_sha256": "657ac4bcc1e156e5b106a4ca18e1f88e012787ea1d2b5d0adeea97fee903fa86"
+}

@@ -1,0 +1,104 @@
+{
+ "selected": "L2-aug",
+ "cfg": {
+  "feats": "v12",
+  "aug": "aug"
+ },
+ "base_rung": "D4",
+ "cv_run": "outputs/20261114T043224Z_v12_l2_cv",
+ "select_run": "outputs/20261114T043846Z_v12_select_depth",
+ "seeds": [
+  17,
+  29,
+  41
+ ],
+ "ckpt": {
+  "s17": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17.pt",
+   "sha256": "d7ff111da36809c3abad619729dc6e1b93f1479273b2a2725c2b6b398031b73b"
+  },
+  "s29": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s29.pt",
+   "sha256": "4506422fa92429a61e3e9fa25add44f1940c7781f48e37819a2524677edc5e70"
+  },
+  "s41": {
+   "path": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s41.pt",
+   "sha256": "68d439c9ff2365d2eda4438472e51b96376302ef654b4d22c624389acea58cca"
+  }
+ },
+ "train_nll": {
+  "s17": [
+   -1.1334388248491318,
+   -1.5192633298890479,
+   -1.7292715656775046,
+   -1.8721557716103159,
+   -1.9734132656334364,
+   -2.073439088695656,
+   -2.162823211042361,
+   -2.1841588475225535
+  ],
+  "s29": [
+   -1.1146080029675434,
+   -1.5309831856266027,
+   -1.746875894885966,
+   -1.894273549160362,
+   -1.994880493020314,
+   -2.1022083653922503,
+   -2.178834791225929,
+   -2.2069625830736257
+  ],
+  "s41": [
+   -1.1130386695584833,
+   -1.531474191985293,
+   -1.7311340391016725,
+   -1.8854213882761282,
+   -1.9809799705341202,
+   -2.0845061830982,
+   -2.1481243854916547,
+   -2.1932490725675984
+  ]
+ },
+ "gpu_s": {
+  "s17": 84.9,
+  "s29": 70.8,
+  "s41": 63.4
+ },
+ "gpu_seconds_final": 219.1,
+ "onnx": {
+  "fp32": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_fp32.onnx",
+  "int8": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261114T044810Z_v12_l2_final\\l2_L2-aug_s17_int8.onnx",
+  "fp32_sha256": "e520bb515aee58bc44ee7ca1a01b42738573d2d6a24c3a658dfa1b10b7feb566",
+  "int8_sha256": "28db26511be18698f4dd2abf4fc49192f6af09d523f180c0a2cb1545a4b3498c",
+  "fp32_mb": 10.64,
+  "int8_mb": 3.49
+ },
+ "latency": {
+  "fp32": {
+   "mean_ms": 1.3973690001148498,
+   "median_ms": 1.3702000032935757,
+   "p95_ms": 1.702150002165581,
+   "n_warm": 50,
+   "n_run": 300,
+   "threads": 1
+  },
+  "int8": {
+   "mean_ms": 0.8018673334057288,
+   "median_ms": 0.7771999989927281,
+   "p95_ms": 0.9599200038792333,
+   "n_warm": 50,
+   "n_run": 300,
+   "threads": 1
+  }
+ },
+ "int8_vs_fp32_on_train_rows": {
+  "n": 512,
+  "mean_abs_r_diff": 0.014889843761920929,
+  "abs_rel_fp32": 0.05313220141532671,
+  "abs_rel_int8": 0.05479899555727924
+ },
+ "torch": {
+  "version": "2.11.0+cu128",
+  "device": "NVIDIA GeForce RTX 5060 Ti",
+  "max_vram_gb": 0.49
+ }
+}
