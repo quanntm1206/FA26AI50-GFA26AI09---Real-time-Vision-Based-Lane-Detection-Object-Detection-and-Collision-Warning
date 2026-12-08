@@ -1,0 +1,37 @@
+# Third-party code, models and data
+
+This file lists what the project builds on. Each item keeps its own licence; read the upstream licence before reuse.
+This repository does not grant rights over third-party material.
+
+## Open-source driver-assistance systems used as comparators (thesis Chapter 4.5)
+
+| Project | Licence as recorded in the thesis | Use here |
+|---|---|---|
+| openpilot (https://github.com/commaai/openpilot), tag v0.11.2 | MIT | run for comparison, code not copied into git |
+| flowpilot (https://github.com/flowdriveai/flowpilot) | GPL-3.0 | warning rule reimplemented in the replay setup |
+| open-adas (https://github.com/vietanhdev/open-adas) | MIT | warning rule reimplemented in the replay setup |
+| Vehicle-CV-ADAS, Lyne-ADAS, self-driving-ish | see each upstream repository | commits are recorded in thesis Appendix C |
+
+Ported rules are under `scripts/ext75/` and `scripts/ext_fcw/`. Third-party clones and their weights are not in git.
+
+## Model architectures and libraries
+
+Ultralytics (YOLOv8, YOLOv10, YOLO11), CLRNet, UFLD / UFLDv2, LaneATT, RESA, ByteTrack, ONNX Runtime (including the
+QNN execution provider), LiteRT. See the thesis references for papers and the upstream repositories for licences.
+
+## Data
+
+See [`datasets/README.md`](datasets/README.md). OpenStreetMap data is © OpenStreetMap contributors, under the
+Open Database Licence.
+
+### OpenStreetMap road table in the app
+
+`apps/android/app/src/proto/assets/osm_divided_hcm.bin` (with its header `osm_divided_hcm.json`) is a derived database
+built from OpenStreetMap data by `scripts/phone/osm_road_asset.py` (osmium 4.3.2 extract; 63,763 ways inside the
+bounding box given in the header).
+
+- Attribution: © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
+- Licence: this road table is made available under the Open Data Commons Open Database License (ODbL) 1.0
+  (https://opendatacommons.org/licenses/odbl/1-0/). Any rights in individual contents of the database are licensed
+  under the Database Contents License (https://opendatacommons.org/licenses/dbcl/1-0/).
+- The ODbL covers this table only; it does not change the terms of the rest of the repository.

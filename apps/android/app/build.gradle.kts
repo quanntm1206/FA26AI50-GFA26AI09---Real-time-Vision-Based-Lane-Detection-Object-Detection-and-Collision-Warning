@@ -12,8 +12,8 @@ android {
         applicationId = "com.fa26ai71.laneteach"
         minSdk = 29
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.5.1"
+        versionCode = 10
+        versionName = "0.5.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
@@ -65,7 +65,7 @@ android {
             buildConfigField("boolean", "MARKING", "false")
             buildConfigField("String", "APP_DIR", "\"AdasTest\"")
             buildConfigField("String", "DETECTOR", "\"ufld\"")
-            manifestPlaceholders["appLabel"] = "AdasTest"
+            manifestPlaceholders["appLabel"] = "ADAS Thesis"
         }
     }
 
@@ -91,6 +91,7 @@ android {
     }
     androidResources {
         noCompress += "onnx"
+        noCompress += "mp4"   // assets/scenarios clips: ScenarioCatalog.clipFile uses openFd (stored entries only)
     }
     // QNN HTP skel / stub libraries must be real files in nativeLibraryDir for FastRPC (adastest QnnLaneRuntime)
     packaging { jniLibs { useLegacyPackaging = true } }

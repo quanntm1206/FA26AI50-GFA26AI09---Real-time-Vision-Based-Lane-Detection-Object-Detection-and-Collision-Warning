@@ -22,6 +22,8 @@ param(
     [int]$CoolMaxMin = 45,
     [int]$MaxAttempts = 2,
     [string]$WaitFlag = "",                     # addendum 74a: a run starts only while this file exists (owner confirms the fan is on)
+    [string[]]$OnlyArms = @("OURS", "NAIVE"),   # amendment 77 parity run: -OnlyArms OURS
+    [string[]]$ExtraEs = @(),                   # amendment 77 parity run: -ExtraEs two_tier=visual (key=value, added to every arm)
     [switch]$DryRun,
     [string]$Adb = $(if ($env:ADB) { $env:ADB } else { (Get-Command adb -ErrorAction SilentlyContinue).Source })
 )
@@ -35,6 +37,8 @@ $arms = @{
     OURS  = @{ range = "v2m"; ttc = "ekf_h"; ttc_gate = "on40"; onset_gate = "s12" }
     NAIVE = @{ range = "app"; ttc = "app"; ttc_gate = "off"; onset_gate = "off" }
 }
+foreach ($kv in $ExtraEs) { $k, $v = $kv -split "=", 2; $base[$k] = $v }
+$OnlyArms = @($OnlyArms | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 $pkg = "com.fa26ai71.adastest"
 $logRoot = "/sdcard/Android/data/$pkg/files/AdasTest"
 $dev = if ($Device) { @("-s", $Device) } else { @() }
@@ -133,7 +137,7 @@ function Run-One([string]$id, [string]$arm, [string]$clip, [string]$gpsName, [in
 $plan = @()
 for ($i = 0; $i -lt $Ids.Count; $i++) {
     $order = if ($i % 2 -eq 0) { @("OURS", "NAIVE") } else { @("NAIVE", "OURS") }
-    foreach ($arm in $order) { $plan += [pscustomobject]@{ Id = $Ids[$i]; Arm = $arm } }
+    foreach ($arm in $order) { if ($arm -in $OnlyArms) { $plan += [pscustomobject]@{ Id = $Ids[$i]; Arm = $arm } } }
 }
 Write-Output "compare_v1: $($plan.Count) runs -> $Out"
 if ($DryRun) {

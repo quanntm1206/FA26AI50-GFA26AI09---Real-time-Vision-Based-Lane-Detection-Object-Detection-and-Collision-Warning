@@ -38,6 +38,7 @@ class AlertSounds(context: Context, captureFriendly: Boolean = false) {
 
     private val chime: AudioTrack? = build(PcmSynth.chime(), usageAdvisory)
     private val imminent: AudioTrack? = build(PcmSynth.imminent(), usageImminent)
+    private val rightPath: AudioTrack? = build(PcmSynth.rightPath(), usageAdvisory)
 
     private fun build(pcm: ShortArray, usage: Int): AudioTrack? = runCatching {
         val t = AudioTrack.Builder()
@@ -68,6 +69,13 @@ class AlertSounds(context: Context, captureFriendly: Boolean = false) {
         vibrate(longArrayOf(0, 80), intArrayOf(0, 120))
     }
 
+    /** amendment 80: two low notes, unlike the forward chime. */
+    fun rightPath() {
+        if (!enabled) return
+        replay(rightPath, volume * 0.7f)
+        vibrate(longArrayOf(0, 60, 60, 60), intArrayOf(0, 140, 0, 140))
+    }
+
     fun imminentStart() {
         if (!enabled) return
         replay(imminent, volume)
@@ -87,6 +95,7 @@ class AlertSounds(context: Context, captureFriendly: Boolean = false) {
     fun release() {
         runCatching { chime?.release() }
         runCatching { imminent?.release() }
+        runCatching { rightPath?.release() }
     }
 }
 
@@ -111,6 +120,9 @@ object PcmSynth {
     fun silence(durMs: Double) = ShortArray(ms(durMs))
 
     fun chime(): ShortArray = tone(listOf(880.0), 120.0, 0.6, 5.0, 40.0) + tone(listOf(1320.0), 120.0, 0.6, 5.0, 60.0)
+
+    /** amendment 80: two 90 ms notes at 600 Hz with a 60 ms gap. */
+    fun rightPath(): ShortArray = tone(listOf(600.0), 90.0, 0.7) + silence(60.0) + tone(listOf(600.0), 90.0, 0.7)
 
     /** addendum_b: one burst = [PULSES] pulses of 50 ms with 30 ms gaps (~0.7 s), lower components, amplitude 0.75 (was 3 bursts, 0.9). */
     fun imminent(): ShortArray {

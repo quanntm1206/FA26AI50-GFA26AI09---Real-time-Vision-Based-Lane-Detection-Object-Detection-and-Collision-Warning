@@ -79,6 +79,11 @@ data class FpsConfig(
      * Kalman filter, two-stage association, lost-track buffer); AdasPipeline.setTracker
      */
     val tracker: String = "simple",
+    /**
+     * two_tier (amendment 77): off | visual = the drawn alert tier of the lead is max(lead level, N* level) of [NaiveShadow] (NAIVE range /
+     * TTC on the same lead); sounds, tracks.csv, events and every decision stay on the lead level. off = nothing computed (bit-identical)
+     */
+    val twoTier: String = "off",
 ) {
     fun toJson(): JSONObject = JSONObject().put("det_schedule", detSchedule).put("det_every", detEvery)
         .put("gpu_backend", gpuBackend).put("lane_every", if (laneEvery == LANE_EVERY_SPEED) "speed" else laneEvery)
@@ -88,7 +93,7 @@ data class FpsConfig(
         .put("ttc_gate", ttcGate).put("cutin", cutin).put("lane_window", laneWindow).put("lane_hud_smooth", laneHudSmooth)
         .put("lane_vp", laneVp).put("lane_virtual", laneVirtual).put("lead_ext", leadExt).put("fps_cap", fpsCap)
         .put("lane_exist_margin", laneExistMargin).put("lane_grow", laneGrow).put("lead_hold_recheck", leadHoldRecheck)
-        .put("htp_perf", htpPerf).put("tracker", tracker)
+        .put("htp_perf", htpPerf).put("tracker", tracker).put("two_tier", twoTier)
 
     /** Frame-rate cap of a frame: [policyCapFps] (<= 0 = none) limited by [fpsCap] when it is set; <= 0 = no cap. */
     fun effectiveCapFps(policyCapFps: Double): Double = when {
@@ -244,10 +249,12 @@ data class FpsConfig(
             require(perf in HTP_PERF) { "htp_perf $perf" }
             val tracker = str("tracker") ?: "simple"
             require(tracker in TRACKER) { "tracker $tracker" }
+            val twoTier = str("two_tier") ?: "off"
+            require(twoTier in NaiveShadow.MODES) { "two_tier $twoTier" }
             return FpsConfig(
                 sched, every, backend, lane, smooth, log == "on" || smooth == "v2" || smooth == "v3", curve, source, everyMax, box,
                 rowfilter, occlusion, debounce, gate, cutin, window, hudSmooth, vpFilter, virtual, leadExt, cap, margin, grow, recheck, perf,
-                tracker,
+                tracker, twoTier,
             )
         }
 
@@ -256,7 +263,7 @@ data class FpsConfig(
             "lane_source", "lane_every_max", "box_smooth", "lane_rowfilter", "lane_occlusion",
             "lead_debounce", "ttc_gate", "cutin", "lane_window", "lane_hud_smooth", "lane_vp",
             "lane_virtual", "lead_ext", "fps_cap", "lane_exist_margin", "lane_grow", "lead_hold_recheck",
-            "htp_perf", "tracker",
+            "htp_perf", "tracker", "two_tier",
         )
     }
 }

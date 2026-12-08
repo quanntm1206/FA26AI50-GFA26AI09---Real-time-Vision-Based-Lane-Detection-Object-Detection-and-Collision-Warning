@@ -2,6 +2,31 @@ package com.fa26ai71.adas.proto
 
 /** Pure helpers for overlay filtering / labels / HUD text (unit-testable). */
 object OverlayLabels {
+    /** prototype_v2_alerts addendum_c: below this speed a short following gap is a queue, not something to flag. */
+    const val QUEUE_SPEED_KMH = 15.0
+
+    /** How the safe-gap status bar and lead box look. The logged state strings of SafeGapRule are unchanged. */
+    enum class GapTone { CLOSE, QUEUE, CLEAR, UNSURE, NONE }
+
+    fun gapTone(state: String, speedKmh: Double?): GapTone = when (state) {
+        "TOO_CLOSE" -> if (speedKmh != null && speedKmh < QUEUE_SPEED_KMH) GapTone.QUEUE else GapTone.CLOSE
+        "SAFE" -> GapTone.CLEAR
+        "UNCERTAIN" -> GapTone.UNSURE
+        else -> GapTone.NONE
+    }
+
+    /** Wording of the safe-gap state on screen (a following-gap state, not the collision warning). */
+    fun gapLabel(state: String, speedKmh: Double?): String = when (state) {
+        "TOO_CLOSE" -> when {
+            gapTone(state, speedKmh) == GapTone.QUEUE -> "QUEUE"
+            speedKmh != null && speedKmh >= 60.0 -> "GAP < LEGAL"
+            else -> "GAP < 2 s"
+        }
+        "SAFE" -> "NO ACTIVE WARNING"
+        "UNKNOWN" -> "NO GAP CHECK"
+        else -> state
+    }
+
     val VEHICLE_CLASSES = setOf(
         "car", "truck", "bus", "motorcycle", "bicycle", "rider", "pedestrian",
     )
@@ -63,7 +88,7 @@ object OverlayLabels {
         ttcS: Double?,
     ): String {
         val parts = ArrayList<String>()
-        parts += state
+        parts += gapLabel(state, speedKmh)
         if (speedKmh == null) {
             parts += "NO SPEED"
         } else {

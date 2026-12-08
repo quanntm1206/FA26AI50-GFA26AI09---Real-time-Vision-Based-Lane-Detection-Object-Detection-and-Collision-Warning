@@ -121,7 +121,7 @@ if ($Group -eq "T") {
 }
 if (-not $Out) { $Out = Join-Path $DataRoot "runs" }
 if (-not $KittiDir) { $KittiDir = Join-Path $DataRoot "kitti_replay" }
-# sha256 of the clips that travel on the phone (docs/handoff/data_manifest.json)
+# sha256 of the clips that travel on the phone (docs/reports/app/data_manifest.json)
 $KnownClipSha = @{
     "a73_130656_20min.mp4" = "1d3620103a93b37e310db5c10556d52c5ac2dd7edd080a33562041234b066203"
     "a73_130656_10min.mp4" = "49adab0d6b616232d88534743083dfa11d22f41dce597cdd67538f8d3833b67d"

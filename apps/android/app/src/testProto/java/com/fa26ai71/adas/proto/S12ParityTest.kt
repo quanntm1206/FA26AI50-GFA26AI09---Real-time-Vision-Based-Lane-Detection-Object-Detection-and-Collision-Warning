@@ -48,7 +48,14 @@ class S12ParityTest {
         out
     }
 
-    private fun gps(): List<Gps> = GZIPInputStream(res("s12_gps.csv.gz")).bufferedReader().useLines { lines ->
+    // s12_gps.csv.gz is the GPS track of the test drive and is left out of released archives: skip, do not fail, without it.
+    private fun gpsStream(): java.io.InputStream {
+        val s = javaClass.classLoader!!.getResourceAsStream("s12parity/s12_gps.csv.gz")
+        org.junit.Assume.assumeTrue("s12parity/s12_gps.csv.gz withheld (GPS of the drive)", s != null)
+        return s!!
+    }
+
+    private fun gps(): List<Gps> = GZIPInputStream(gpsStream()).bufferedReader().useLines { lines ->
         val it = lines.iterator()
         assertEquals("seg,video_ms,lat,lon,speed_mps,bearing_deg,way_id,divided", it.next())
         val out = ArrayList<Gps>()

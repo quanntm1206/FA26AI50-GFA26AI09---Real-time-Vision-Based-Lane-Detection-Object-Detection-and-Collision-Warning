@@ -20,6 +20,13 @@ data class EgoMarkStyle(
     val color: String?,
 )
 
+/** amendment 80: the right-wheel path overlay; [cal] null = enabled but no calibration stored. */
+data class RightPathHud(
+    val cal: VirtualLaneCalibration.Result?, val active: Boolean, val box: DetBox?,
+    /** addendum_80h: the calibration was not measured (replay demo); said on the picture. */
+    val assumed: Boolean = false,
+)
+
 data class OverlayState(
     /** Lanes to draw: last result / HUD lanes, or with lane_hud_smooth=on (amendment 5, HS) the smoothed HUD lanes; [egoMarks] hold the same point lists, so those lanes are drawn once, styled. */
     val lanes: List<List<Pair<Float, Float>>> = emptyList(),
@@ -75,6 +82,16 @@ data class OverlayState(
     val alertTier: String = "NONE",
     val alertTtcS: Double? = null,
     val alertRangeM: Double? = null,
+    /** addendum_80d: live camera = no flashing; near = very close without a time to collision. */
+    val alertSteady: Boolean = false,
+    val alertNear: Boolean = false,
+    /** addendum_80f: banner words of a live run; null = the default text of the tier. */
+    val alertText: String? = null,
+    /** amendment 80: null = feature off. */
+    val rightPath: RightPathHud? = null,
+    /** Field status line of a live camera run (FieldCheck.status); null = none. */
+    val fieldStatus: String? = null,
+    val fieldAlert: Boolean = false,
 )
 
 class ProtoOverlayView @JvmOverloads constructor(
@@ -196,10 +213,11 @@ class ProtoOverlayView @JvmOverloads constructor(
             boxRight[i] = br.first
         }
         val labelY = OverlayLabels.staggerYs(desiredY, boxLeft, boxRight)
-        leadPaint.color = when (s.state) {
-            "SAFE" -> Color.rgb(40, 200, 80)
-            "TOO_CLOSE" -> Color.rgb(220, 40, 40)
-            "UNCERTAIN" -> Color.rgb(240, 192, 64)
+        val tone = OverlayLabels.gapTone(s.state, s.speedKmh)
+        leadPaint.color = when (tone) {
+            OverlayLabels.GapTone.CLEAR -> Color.rgb(40, 200, 80)
+            OverlayLabels.GapTone.CLOSE -> Color.rgb(240, 150, 0)
+            OverlayLabels.GapTone.UNSURE -> Color.rgb(240, 192, 64)
             else -> Color.YELLOW
         }
         for (i in visible.indices) {
@@ -228,10 +246,10 @@ class ProtoOverlayView @JvmOverloads constructor(
             if (a < 255) { p.alpha = 255; textPaint2.alpha = 255 }
         }
         if (s.hudVisible) {
-            barPaint.color = when (s.state) {
-                "SAFE" -> Color.rgb(20, 120, 40)
-                "TOO_CLOSE" -> Color.rgb(160, 30, 30)
-                "UNCERTAIN" -> Color.rgb(160, 120, 20)
+            barPaint.color = when (OverlayLabels.gapTone(s.state, s.speedKmh)) {
+                OverlayLabels.GapTone.CLEAR -> Color.rgb(55, 75, 95)
+                OverlayLabels.GapTone.CLOSE -> Color.rgb(140, 95, 0)
+                OverlayLabels.GapTone.UNSURE -> Color.rgb(160, 120, 20)
                 else -> Color.rgb(60, 60, 60)
             }
             canvas.drawRect(0f, top, width.toFloat(), top + 72f, barPaint)
@@ -250,12 +268,21 @@ class ProtoOverlayView @JvmOverloads constructor(
                 canvas.drawText(m, left + 16f, top + 110f, small)
             }
         }
+        // field status: right end of the top bar
+        s.fieldStatus?.let { line ->
+            fieldPaint.color = if (s.fieldAlert) Color.rgb(255, 90, 70) else Color.rgb(150, 255, 150)
+            val w = fieldPaint.measureText(line)
+            fieldBack.color = Color.argb(215, 0, 0, 0)
+            canvas.drawRect(width - w - 40f, top + 8f, width - 8f, top + 64f, fieldBack)
+            canvas.drawText(line, width - w - 24f, top + 48f, fieldPaint)
+        }
         s.laneBanner?.let { b ->
             barPaint.color = Color.argb(180, 20, 20, 20)
             canvas.drawRect(0f, top + 72f, width.toFloat(), top + 128f, barPaint)
             noticePaint.color = Color.rgb(255, 200, 60)
             canvas.drawText(b, left + 16f, top + 112f, noticePaint)
         }
+        s.rightPath?.let { drawRightPath(canvas, it, top, ::map) }
         drawAlert(canvas, s, top)
         canvas.drawText(
             "Research prototype - not a safety system  |  Cảnh báo khẩn = TTC ≤ 1.5 s, chưa đạt gate amendment 64",
@@ -269,6 +296,52 @@ class ProtoOverlayView @JvmOverloads constructor(
         }
     }
 
+    private val fieldPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 34f; isFakeBoldText = true }
+    private val fieldBack = Paint()
+    private val pathPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 5f }
+    private val pathText = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 40f; isFakeBoldText = true; textAlign = Paint.Align.RIGHT }
+
+    /** amendment 80: the two wheel paths; on a warning the right one and the object turn orange, with a banner on the right side. */
+    private fun drawRightPath(canvas: Canvas, r: RightPathHud, top: Float, map: (Float, Float) -> Pair<Float, Float>) {
+        val cal = r.cal
+        if (cal == null) {
+            pathText.color = Color.rgb(240, 192, 64)
+            canvas.drawText("Đường bánh phải: chưa Setup lane ảo", width - 24f, height - 210f, pathText)
+            return
+        }
+        val bottom = cal.imageH.toFloat()
+        val far = cal.vpY + 0.2f * (bottom - cal.vpY)
+        for (right in listOf(false, true)) {
+            val x = if (right) cal.xRight else cal.xLeft
+            val a = map(x, bottom)
+            val b = map(RightPathGeom.edgeX(cal, x, far), far)
+            pathPaint.color = if (right && r.active) Color.rgb(255, 120, 0) else Color.argb(190, 190, 140, 255)
+            pathPaint.strokeWidth = if (right && r.active) 12f else 5f
+            canvas.drawLine(a.first, a.second, b.first, b.second, pathPaint)
+        }
+        if (r.assumed) {
+            pathText.color = Color.argb(230, 200, 170, 255)
+            val size = pathText.textSize
+            pathText.textSize = 30f
+            canvas.drawText("Vệt bánh xe: giá trị giả định", width - 24f, height - 210f, pathText)
+            pathText.textSize = size
+        }
+        if (!r.active) return
+        r.box?.let {
+            val tl = map(it.x1, it.y1)
+            val br = map(it.x2, it.y2)
+            pathPaint.color = Color.rgb(255, 120, 0)
+            pathPaint.strokeWidth = 10f
+            canvas.drawRect(tl.first, tl.second, br.first, br.second, pathPaint)
+        }
+        pathPaint.style = Paint.Style.FILL
+        pathPaint.color = Color.argb(225, 255, 120, 0)
+        canvas.drawRect(width - pathText.measureText("VẬT BÊN PHẢI ▶") - 64f, top + 250f, width - 24f, top + 330f, pathPaint)
+        pathPaint.style = Paint.Style.STROKE
+        pathText.color = Color.BLACK
+        canvas.drawText("VẬT BÊN PHẢI ▶", width - 44f, top + 305f, pathText)
+    }
+
     private val alertBorder = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 22f }
     private val alertFill = Paint()
     private val alertText = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 64f; isFakeBoldText = true; textAlign = Paint.Align.CENTER }
@@ -277,14 +350,15 @@ class ProtoOverlayView @JvmOverloads constructor(
     private fun drawAlert(canvas: Canvas, s: OverlayState, top: Float) {
         val tier = s.alertTier
         if (tier == "NONE") return
-        val ttc = s.alertTtcS?.takeIf { it.isFinite() && it < 99 }?.let { "  %.1f s".format(it) } ?: ""
+        val ttc = s.alertTtcS?.takeIf { it.isFinite() && it < 99 }?.let { "  %.1f s".format(it) }
+            ?: if (s.alertNear && tier == "IMMINENT") "  · RẤT GẦN" else ""
         val (color, text) = when (tier) {
             "IMMINENT" -> Color.rgb(230, 30, 30) to "ĐANG GẦN XE TRƯỚC$ttc"     // addendum_b (was "PHANH!")
             "ADVISORY" -> Color.rgb(245, 190, 20) to "CHÚ Ý XE TRƯỚC$ttc"
             "TAILGATE" -> Color.rgb(40, 120, 230) to "GIỮ KHOẢNG CÁCH" + (s.alertRangeM?.let { "  %.0f m".format(it) } ?: "")
             else -> return
         }
-        val flashOff = tier == "IMMINENT" && (System.currentTimeMillis() / 250) % 2 == 1L     // 2 Hz (addendum_b)
+        val flashOff = !s.alertSteady && tier == "IMMINENT" && (System.currentTimeMillis() / 250) % 2 == 1L     // 2 Hz (addendum_b)
         if (!flashOff) {
             alertBorder.color = color
             canvas.drawRect(11f, 11f, width - 11f, height - 11f, alertBorder)
@@ -292,9 +366,14 @@ class ProtoOverlayView @JvmOverloads constructor(
             val y0 = top + 140f
             canvas.drawRect(width * 0.15f, y0, width * 0.85f, y0 + 96f, alertFill)
             alertText.color = if (tier == "ADVISORY") Color.BLACK else Color.WHITE
-            canvas.drawText(text, width / 2f, y0 + 70f, alertText)
+            val words = s.alertText ?: text
+            val size = alertText.textSize
+            val room = width * 0.68f
+            if (alertText.measureText(words) > room) alertText.textSize = size * room / alertText.measureText(words)
+            canvas.drawText(words, width / 2f, y0 + 70f, alertText)
+            alertText.textSize = size
         }
-        if (tier == "IMMINENT") postInvalidateDelayed(60)
+        if (tier == "IMMINENT" && !s.alertSteady) postInvalidateDelayed(60)
     }
 
     /** Virtual corridor: both boundaries dashed cyan and the horizon row (the VP row) across the frame, all at [alpha] (0..1). */

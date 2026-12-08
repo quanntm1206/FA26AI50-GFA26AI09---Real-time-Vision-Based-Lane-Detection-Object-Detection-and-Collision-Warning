@@ -18,6 +18,15 @@ class OnlineCalib(private val laneWidthM: Double = LANE_W_M) {
     private var cxV: Double? = null
     private var v0V: Double? = null
     private var hV: Double? = null
+    private var wV: Double? = null
+
+    /** The inputs and result of the height estimate at this moment (calib.csv), so it can be recomputed by hand. */
+    data class Snapshot(val pairFrames: Int, val row: Double?, val v0: Double?, val widthPx: Double?, val laneWidthM: Double, val camH: Double?)
+
+    @Synchronized fun snapshot(): Snapshot {
+        refresh()
+        return Snapshot(widths.size, row.takeIf { !it.isNaN() }, v0V, wV, laneWidthM, hV)
+    }
 
     val cx: Double? @Synchronized get() = refresh().let { cxV }
     val v0: Double? @Synchronized get() = refresh().let { v0V }
@@ -28,7 +37,7 @@ class OnlineCalib(private val laneWidthM: Double = LANE_W_M) {
 
     @Synchronized fun reset() {
         vpX.clear(); vpY.clear(); widths.clear()
-        row = Double.NaN; computedAt = -1; cxV = null; v0V = null; hV = null
+        row = Double.NaN; computedAt = -1; cxV = null; v0V = null; hV = null; wV = null
     }
 
     /**
@@ -63,11 +72,12 @@ class OnlineCalib(private val laneWidthM: Double = LANE_W_M) {
         val lo = percentile(sorted, 10.0)
         val hi = percentile(sorted, 90.0)
         val band = sorted.filter { it >= lo && it <= hi }
-        if (band.isEmpty() || vpX.isEmpty()) { cxV = null; v0V = null; hV = null; return }
+        if (band.isEmpty() || vpX.isEmpty()) { cxV = null; v0V = null; hV = null; wV = null; return }
         val wPx = median(band)
         val v0m = median(vpY.sorted())
         cxV = median(vpX.sorted())
         v0V = v0m
+        wV = wPx
         hV = if (wPx > 0.0 && row > v0m) laneWidthM * (row - v0m) / wPx else null
     }
 

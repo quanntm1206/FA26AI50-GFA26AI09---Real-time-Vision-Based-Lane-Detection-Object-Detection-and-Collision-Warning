@@ -80,6 +80,8 @@ data class PipelineOutput(
     val virtualLane: com.fa26ai71.adas.marking.VirtualLane? = null,
     val virtualAlpha: Float = 0f,
     val egoPlausible: Boolean? = null,
+    /** amendment 77 (two_tier on): N* of this frame's lead ([NaiveShadow]); null when two_tier is off or there is no lead. */
+    val naive: NaiveShadow.Out? = null,
 )
 
 /**
@@ -252,14 +254,21 @@ class AdasPipeline(
     /** amendment 5 (CI): cutin=on runs [cutInDetector] after the lead selection; unused while off. */
     @Volatile private var cutInOn = false
     private val cutInDetector = CutInDetector()
-    private val kf = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
-    private val forward = ForwardAccel()
+    private var kf = newSpeedFilter()
+    private var forward = ForwardAccel()
     private val rangeHist = ArrayDeque<RangeSample>()
     private var frameIndex = 0L
     private var lastTNs: Long? = null
     private var lastA = 0.0
     private var accelSamples = 0
     private var lastSpeedSource: String? = null
+    private var lastGpsTNs: Long? = null
+    /** addendum_80d: a live camera run shows a speed only with a recent fix ([SpeedGuard]); replays keep the old behaviour. */
+    @Volatile var liveSpeedGuard = false
+    /** addendum_80g: this phone's back camera, live camera only; null = the A73 constant (replays). */
+    @Volatile var cameraOptics: CameraOptics? = null
+    private fun newSpeedFilter() = SpeedKalman(qAcc = 0.05, qBias = 0.005, rGps = 0.04)
+    private fun gpsAgeS(tNs: Long): Double? = lastGpsTNs?.let { (tNs - it) / 1e9 }
     /** When true, rule/HUD use [simSpeedMps] directly; Kalman is not predicted/updated. */
     private var simActive: Boolean = false
     private var simSpeedMps: Double? = null
@@ -343,6 +352,19 @@ class AdasPipeline(
     @Volatile private var roadNow: RoadMatch? = null
     @Volatile private var roadTimeline: RoadTimeline? = null
     @Volatile private var roadIndex: OsmRoadIndex? = null
+    /** amendment 77: two_tier off (default, nothing computed) | visual = [NaiveShadow] on the lead of every frame ([PipelineOutput.naive]). */
+    private var naiveShadow: NaiveShadow? = null
+    fun setTwoTier(mode: String) {
+        require(mode in NaiveShadow.MODES) { "two_tier $mode" }
+        naiveShadow = if (mode == "off") null else NaiveShadow(sizePrior, bumperOffsetM)
+    }
+
+    /** calib.csv: null when no onset gate runs, so the online calibration is not fed. */
+    fun onlineCalibSnapshot(): OnlineCalib.Snapshot? = if (onsetGateS9 || onsetGateS12) onlineCalib.snapshot() else null
+
+    /** gps.csv: the S12 road match in force, null = none (gate off, no table, or no fix yet). */
+    fun roadMatchNow(): RoadMatch? = roadNow
+
     fun setOnsetGate(mode: String) {
         require(mode in RunConfig.ONSET_GATES) { "onset_gate $mode" }
         onsetGateS9 = mode == "s9"
@@ -495,6 +517,8 @@ class AdasPipeline(
     fun setCropTopFraction(v: Double) { cropTopFraction = v.coerceIn(0.0, 0.6) }
     fun setPreferClrnet(v: Boolean) { preferClrnet = v }
     fun setDemoSpeed(enabled: Boolean, kmh: Double) {
+        // addendum_80d: SIM switched off -> the slider value must not stay as the speed until a fix arrives
+        if (demoSpeedEnabled && !enabled) { simActive = false; simSpeedMps = null; lastSpeedSource = null }
         demoSpeedEnabled = enabled
         demoSpeedKmh = kmh.coerceIn(0.0, 130.0)
     }
@@ -538,10 +562,12 @@ class AdasPipeline(
         val prev = lastTNs
         if (prev != null && kf.speed() != null) {
             val dt = (tNs - prev) / 1e9
-            if (dt > 0) kf.predict(lastA, dt)
+            // live: never integrate over a pause (addendum_80d)
+            if (liveSpeedGuard && dt > SpeedGuard.MAX_GPS_AGE_SHOW_S) lastA = 0.0 else if (dt > 0) kf.predict(lastA, dt)
         }
         kf.update(speedMps, rVar)
         lastTNs = tNs
+        lastGpsTNs = tNs
         lastSpeedSource = source
     }
 
@@ -555,7 +581,7 @@ class AdasPipeline(
             val prev = lastTNs
             if (prev != null && kf.speed() != null) {
                 val dt = (tNs - prev) / 1e9
-                if (dt > 0) kf.predict(a.toDouble(), dt)
+                if (SpeedGuard.predictAllowed(dt, gpsAgeS(tNs))) kf.predict(a.toDouble(), dt)
             }
             lastA = a.toDouble()
             lastTNs = tNs
@@ -595,7 +621,7 @@ class AdasPipeline(
                 com.fa26ai71.adas.marking.OcclusionBox(it.x1, it.y1, it.x2, it.y2, it.score, it.className)
             }
         }
-        val fy = RangeSizePrior.fyForFrameWidth(bitmap.width, fyOverride)
+        val fy = RangeSizePrior.fyForFrameWidth(bitmap.width, fyOverride ?: cameraOptics?.fyFor(bitmap.width, bitmap.height))
         val ranged = det.boxes.map { box ->
             val usable = RangeLeadFilter.usableForRangeLead(box, bitmap.height)
             val est = if (usable) {
@@ -813,6 +839,10 @@ class AdasPipeline(
             )
             tracks = tracks.map { if (it.id == lead!!.id) lead!! else it }
         }
+        // amendment 77 (two_tier): N* = the NAIVE range / TTC / level on this lead (no effect on anything below; null when off)
+        val naive = naiveShadow?.update(
+            lead, runDet, tNs, fy, bitmap.width, bitmap.height, if (vtLabel != null && vtConf != null) vtLabel to vtConf else null,
+        )
         if (gateOn) {
             // debounce off: rangeHist is the lead's history, so it must not carry the ranges of the previous lead track
             if (!debounceOn && lead?.id != prevGateLeadId) rangeHist.clear()
@@ -822,7 +852,7 @@ class AdasPipeline(
             rangeHist.addLast(RangeSample(tNs, lead.rangeM))
             while (rangeHist.size > 120) rangeHist.removeFirst()
         }
-        val speed = fusedSpeedMps()
+        val speed = fusedSpeedMps().let { if (liveSpeedGuard && !simActive) SpeedGuard.liveSpeed(it, gpsAgeS(tNs)) else it }
         val speedSigma = fusedSpeedSigmaMps()
         val assess = safeGap.assess(
             rangeM = lead?.rangeM,
@@ -954,6 +984,7 @@ class AdasPipeline(
             leadOnsetBlocked = leadOnsetBlocked,
             s9Block = s9Block,
             s12Block = s12Block,
+            naive = naive,
         )
     }
 
@@ -1066,7 +1097,7 @@ class AdasPipeline(
         val cal = calibration?.scaledTo(w, h)
         if (cal != null) return com.fa26ai71.adas.marking.VirtualLane.fromCalibration(vp, cal.xLeft, cal.xRight, w, h)
         return com.fa26ai71.adas.marking.VirtualLane.fromGeometry(
-            vp, w, h, camH = leadCamH.toFloat(), fy = RangeSizePrior.fyForFrameWidth(w, fyOverride).toFloat(),
+            vp, w, h, camH = leadCamH.toFloat(), fy = RangeSizePrior.fyForFrameWidth(w, fyOverride ?: cameraOptics?.fyFor(w, h)).toFloat(),
         )
     }
 
@@ -1219,6 +1250,13 @@ class AdasPipeline(
         hudSmoother.reset()
         simActive = false
         simSpeedMps = null
+        // addendum_80d: a new run starts without the speed, time and acceleration of the last one
+        kf = newSpeedFilter()
+        forward = ForwardAccel()
+        lastTNs = null
+        lastGpsTNs = null
+        lastA = 0.0
+        lastSpeedSource = null
         vtVoter?.reset()
         lastMarking = null
         lastMarkMs = 0.0
