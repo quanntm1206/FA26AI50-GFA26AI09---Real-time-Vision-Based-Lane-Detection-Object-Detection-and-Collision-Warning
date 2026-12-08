@@ -8,6 +8,10 @@ Table B.1. Which repository files carry the numbers?
 |---|---|---|
 | `docs/reports/app/app_fps_protocol_v1.json` | ch4c | 4906a5ceb69388d2 |
 | `apps/android/app/src/proto/assets/depth_ttc_v1.json` | ch3 | 2cecff96f00bae82 |
+| `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AlertTiers.kt` | ch3 | 57c39455da900a90 |
+| `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AppDefaults.kt` | ch3, ch4b | 8c327fbc48a2bed3 |
+| `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/DetSchedule.kt` | ch3 | 54cb87b5daf5fb45 |
+| `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/S12Gate.kt` | ch3 | 98531c60d75e778d |
 | `docs/reports/app/app_fps_protocol_v1.json` | appendix, ch2, ch3, ch4a, ch4b, ch5 | 4906a5ceb69388d2 |
 | `docs/reports/app/app_fps_v1.json` | ch5 | 4ab47f554c91dedb |
 | `docs/reports/app/app_fps_v1.md` | ch5 | 37c092d4fce5247a |
@@ -17,7 +21,7 @@ Table B.1. Which repository files carry the numbers?
 | `docs/reports/app/kitti_replay_v1.json` | ch4a | e89cdf20de9754d6 |
 | `docs/reports/app/lane_stability_methods.md` | ch3 | 3dc486fe4b6bc668 |
 | `docs/reports/app/pc_phone_ladder_v27.md` | ch5 | cb98659a56a1b39d |
-| `docs/reports/app/phone_gap_attribution_v28.md` | ch3, ch5 | f8f554334b3859a1 |
+| `docs/reports/app/phone_gap_attribution_v28.md` | ch3, ch4b, ch5 | f8f554334b3859a1 |
 | `docs/reports/app/range_ttc_v13.md` | ch4a | 2a1f43c22261f2e4 |
 | `docs/reports/app/research_framing_v1.md` | ch3 | 3a6035b6dc869f02 |
 | `docs/reports/app/thermal_fps_v18.md` | ch5 | eed253b0b417e902 |
@@ -32,7 +36,7 @@ Table B.1. Which repository files carry the numbers?
 | `docs/reports/final_RP_data/a75_scores/score_reviewed_b3.json` | ch4c | dacba3a9e979c0bf |
 | `docs/reports/final_RP_data/a76_scores/score_a76b.json` | ch4c | a4c554250d19bd92 |
 | `docs/reports/object/FA26AI71_Object_Report.md` | ch2, ch3, ch4a | 9a18455b8f755034 |
-| `docs/reports/task2/Task2_Lane/analysis/lane_seed_results.json` | ch2, ch4a | 6e74afb199f56f5c |
+| `docs/reports/task2/Task2_Lane/analysis/lane_seed_results.json` | ch4a | 6e74afb199f56f5c |
 | `scripts/ext75/c2k_score.py` | ch4c | b8fc5cec604f1d7e |
 | `scripts/ext75/run_tierb.py` | ch4c | 648b20570d2b976d |
 
@@ -40,11 +44,7 @@ Table B.2. Which sources lie outside the repository?
 
 | Source | Used in |
 |---|---|
-| `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AlertTiers.kt:3-12` | ch3 |
-| `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AppDefaults.kt:40-45` | ch3, ch4b |
-| `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/AppDefaults.kt:9-46` | ch3 |
-| `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/DetSchedule.kt:11-35` | ch3 |
-| `apps/android/app/src/proto/java/com/fa26ai71/adas/proto/S12Gate.kt:77-91` | ch3 |
+| `GitHub origin/ttc/dev-oxs-v13-20261121 commit 856e08c8, results/v13/tables.md and results/v12/best_vs_paper.md` | ch4a |
 | `offrepo:ResearchVault/2026-11-04-e5-phone-students` | ch5 |
 | `offrepo:ResearchVault/experiments/2026-10-16-int8-clrnet-a73-on-device` | ch5 |
 | `offrepo:ResearchVault/incidents/2026-10-14-yolov8-int8-head-quantisation` | ch5 |

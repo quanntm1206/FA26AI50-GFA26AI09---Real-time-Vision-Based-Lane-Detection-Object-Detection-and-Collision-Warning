@@ -12,6 +12,7 @@ Files are concatenated in ORDER (missing files are skipped and reported).
 from __future__ import annotations
 
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -100,7 +101,142 @@ def add_table(document, rows: list[list[str]], args) -> None:
                     run.bold = True
 
 
+SRC_TAG = re.compile(r"\[src:\s*([^\]]+)\]")
+
+
+def _label(spec: str) -> str | None:
+    """Readable name of the file or protocol key behind one [src: ...] tag (no repository paths in the printed report)."""
+    path, _, loc = spec.strip().partition("#")
+    path = path.strip().strip("`")
+    m = re.search(r"amendment_(\d+[a-z]?)", loc)
+    if "app_fps_protocol" in path:
+        if m:
+            return f"protocol amendment {m.group(1)}"
+        if "stats_plan" in loc:
+            return "statistics plan of the protocol"
+        return "registered protocol"
+    known = {"score_reviewed_b3": "final A73 score (amendment 75)", "score_reviewed": "A73 score before batch b3", "score_full": "unreviewed A73 score",
+             "score_a76b": "ablation score (amendment 76)", "score_a76a": "ablation score before batch b3", "runtime.json": "PC GPU latency benchmark",
+             "agreement_75f": "labeller agreement file", "range_ttc_v13": "KITTI replay report v13", "ttc_t3_v15": "T3 report v15",
+             "source_hashes": "source versions record", "Object_Report": "object detection report of the project", "Object_Review2": "second review of the object report", "kitti_replay_v1": "KITTI replay result file", "HANDOFF": "project hand-off notes"}
+    for key, name in known.items():
+        if key in path:
+            return name
+    if path.startswith("offrepo:"):
+        return "project records outside the repository"
+    if path.endswith(".kt"):
+        return "app source code"
+    if path.endswith((".py", ".sh")):
+        return f"script {Path(path).name}"
+    return Path(path).stem.replace("_", " ") if path else None
+
+
+def source_line(text: str) -> str:
+    """A 'Source:' line without its internal tags: keep the readable words; if only tags were there, name them; if nothing is there, return ''."""
+    tags = SRC_TAG.findall(text)
+    rest = re.sub(r"\s+", " ", SRC_TAG.sub("", text[len("Source:"):])).strip(" ;,.:")
+    rest = re.sub(r"\s+([;,.])", r"\1", rest)
+    if rest:
+        return f"Source: {rest}."
+    labels: list[str] = []
+    for t in tags:
+        for spec in t.split("[src:"):
+            lab = _label(spec)
+            if lab and lab not in labels:
+                labels.append(lab)
+    if not labels:
+        return ""
+    return "Source: " + ("; ".join(labels[:4])) + (f" ({rest})" if rest else "") + ". Details in Appendix B."
+
+
 REFS: dict = {}
+COVER_TITLE = "Real-time Vision-Based Lane Detection, Object Detection, and Collision Warning System for Driver Assistance"
+
+
+def _centered(document, text: str, size: float, bold: bool = False, font: str = "Cambria", space_after: float = 6, color=None):
+    p = document.add_paragraph()
+    p.alignment = 1
+    p.paragraph_format.space_after = Pt(space_after)
+    r = p.add_run(text)
+    r.font.name = font
+    r.font.size = Pt(size)
+    r.bold = bold
+    if color:
+        r.font.color.rgb = RGBColor(*color)
+    return p
+
+
+def _field(paragraph, instruction: str, placeholder: str = "") -> None:
+    """Insert a Word complex field (TOC, PAGE) into a paragraph."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    run = paragraph.add_run()
+    for kind, text in (("begin", None), (None, instruction), ("separate", None), (None, placeholder), ("end", None)):
+        if kind:
+            el = OxmlElement("w:fldChar")
+            el.set(qn("w:fldCharType"), kind)
+            run._r.append(el)
+        elif text is instruction:
+            it = OxmlElement("w:instrText")
+            it.set(qn("xml:space"), "preserve")
+            it.text = f" {instruction} "
+            run._r.append(it)
+        else:
+            t = OxmlElement("w:t")
+            t.text = placeholder
+            run._r.append(t)
+
+
+def add_cover(document, logo: Path | None, fields: dict | None = None) -> None:
+    """Cover page in the layout of the 17/11 report; the group, member, supervisor and city cells stay as <...> placeholders for the owner to fill in Word."""
+    _centered(document, "MINISTRY OF EDUCATION AND TRAINING", 14, bold=True, space_after=12)
+    if logo and Path(logo).is_file():
+        p = document.add_paragraph()
+        p.alignment = 1
+        p.add_run().add_picture(str(logo), width=Cm(6))
+    _centered(document, "FPT UNIVERSITY", 32, bold=True, space_after=18)
+    _centered(document, "Capstone Project Document", 26, bold=True, space_after=18)
+    _centered(document, COVER_TITLE, 22, bold=True, space_after=30)
+    t = document.add_table(rows=5, cols=2)
+    t.style = "Table Grid"
+    f = fields or {}
+    rows = [(("Group Name" if f.get("group") else "<Group Name>"), f.get("group", "<Group Name>")),
+            ("Group Members", f.get("members", "<Member name> <RollNo> <Student code>\n<Member name> <RollNo> <Student code>\n<Member name> <RollNo> <Student code>")),
+            ("Supervisor", f.get("supervisor", "<Supervisor name>")), ("Ext Supervisor", f.get("ext_supervisor", "<Ext Supervisor name, if any>")),
+            ("Capstone Project code", f.get("code", "FA26AI50"))]
+    for row, (a, b) in zip(t.rows, rows):
+        for cell, text in zip(row.cells, (a, b)):
+            cell.text = ""
+            run = cell.paragraphs[0].add_run(text)
+            run.font.name = "Cambria"
+            run.font.size = Pt(12)
+            run.bold = text in ("Group Members", "Supervisor", "Ext Supervisor", "Capstone Project code")
+    _centered(document, "", 12, space_after=30)
+    _centered(document, f.get("place_date", "- <City>, <month>/2026 -"), 14, space_after=0)
+    document.add_page_break()
+    document.core_properties.title = COVER_TITLE
+    document.core_properties.subject = f"Capstone project {f.get('code', 'FA26AI50')}, AI part"
+
+
+def add_toc(document) -> None:
+    """Table of contents as a Word field (Word asks to update fields when the file is opened) and page numbers in the footer."""
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    p = document.add_paragraph()
+    r = p.add_run("Table of contents")
+    r.bold = True
+    r.font.size = Pt(16)
+    _field(document.add_paragraph(), 'TOC \\o "1-3" \\h \\z \\u', "Right-click and choose Update field to build the table of contents.")
+    document.add_page_break()
+    sec = document.sections[0]
+    sec.different_first_page_header_footer = True            # no page number on the cover
+    fp = sec.footer.paragraphs[0]
+    fp.alignment = 1
+    _field(fp, "PAGE", "1")
+    st = document.settings.element
+    uf = OxmlElement("w:updateFields")
+    uf.set(qn("w:val"), "true")
+    st.append(uf)
 
 
 def build(args) -> None:
@@ -108,6 +244,9 @@ def build(args) -> None:
     REFS = load_refs_map()
     document = docx.Document(args.template) if Path(args.template).is_file() else docx.Document()   # clean default style when the faculty template is absent
     clear_body(document)
+    if not args.no_cover:
+        add_cover(document, args.logo, json.loads(Path(args.cover_json).read_text(encoding='utf-8')) if args.cover_json else None)
+        add_toc(document)
     missing, n_par, n_tab, n_img = [], 0, 0, 0
     for name in ORDER:
         f = ROOT / name
@@ -125,6 +264,11 @@ def build(args) -> None:
             nonlocal n_par
             if para_buf:
                 text = " ".join(s.strip() for s in para_buf)
+                if text.startswith("Source:") and not args.keep_src:
+                    text = source_line(text)
+                    if not text:                      # nothing readable is left once the internal tags are gone
+                        para_buf.clear()
+                        return
                 p = document.add_paragraph(style=style_or(document, "Normal"))
                 if text.startswith("Source:"):
                     add_runs(p, text, args)
@@ -192,7 +336,10 @@ def build(args) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--template", default=TEMPLATE)
-    ap.add_argument("--out", default=str(ROOT / "FA26AI71_Thesis_AI_draft.docx"))
+    ap.add_argument("--out", default=str(ROOT / "FA26AI50_Thesis_AI_draft.docx"))
+    ap.add_argument("--logo", type=Path, default=ROOT / "media" / "logo_fpt.png", help="logo for the cover page (skipped when missing)")
+    ap.add_argument("--cover-json", default=None, help="JSON with group, members, supervisor, ext_supervisor, code, place_date for the cover page (keep it outside the repository)")
+    ap.add_argument("--no-cover", action="store_true", help="omit the cover page and the table of contents")
     ap.add_argument("--keep-src", action="store_true", help="show [src: ...] tags (default: dropped, Appendix B lists the sources)")
     ap.add_argument("--show-changes", action="store_true")
     a = ap.parse_args()

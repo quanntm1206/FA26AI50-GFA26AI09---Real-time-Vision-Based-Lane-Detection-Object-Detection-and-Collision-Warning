@@ -6,6 +6,8 @@ Table D.1. Which internal names appear in the body, and what do they mean?
 
 | Name | Meaning |
 |---|---|
+| Distance and TTC names | report name = module name: B1 = D0, V2-M = D1, FUc = D2 with the ground cue, LS-5 = T1, EKF-h = T2, T3 = T2 plus the KLT scale cue; L1, L2 (learned heads), OX-M, OX-S and T-M (learned TTC cues) are research rungs outside the app |
+| Local labels | G1-G4, A1/A2, B1/B2, L1/L2, R0-R30 and V1/V2 name different things in different sections (gates, runs, rungs, levels, ablation rows); each section defines its own |
 | S0 / shipped stack | range v2m, TTC ekf_h, on40 gate and geo_hold lead selection, without a map gate |
 | S12 / map gate | offline OpenStreetMap divided-road gate that suppresses onsets on vehicles across a median |
 | on40 gate | leads farther than 40 m are ignored |
@@ -154,7 +156,7 @@ Table D.3. Where did two sources disagree, and which value does the report use?
 | LaneATT CULane F1 | 75.09 in its paper; 75.13 in the CLRNet authors' re-measurement | 75.09 (the paper) |
 | Detector GFLOPs of D-d | 8.30 in the 17/11 report; 8.32 in the vault note | 8.3 |
 | Lyne phone frame rate | 14.87 in the run JSON; 14.84 in the CSV | 14.87 |
-| Amendment 74 runs | the protocol excludes the first OURS run (082052); `runtime_74.json` lists six runs including it | mean 13.50 Hz includes it; stated in Section 5.2 |
+| Amendment 74 runs | addendum 74a excludes the first OURS run on 082052 (stopped mid-run without a fan) | `runtime_74.json` holds six OURS runs with the fan, one per segment, 082052 being the rerun; the mean 13.50 Hz is over these six (Section 5.2) |
 | False warnings along the PC-to-phone ladder | ladder v27 and v28 give different values for the same rungs (different scorers) | v28; v27 kept in Appendix C |
 | KITTI sequence sets | 21 (PC replay), 16 clips (phone replay), 18 (17/11 evaluation, which excluded 0018 and 0019; 21 minus 2 is 19, so the 18 is recorded as in the 17/11 report) | each use names its set (Section 4.1) |
 | Detector effect on TTC | -0.185 s (D1 vs YOLOv10s, 18 sequences) and +0.070 s (D1 vs the model labelled base, 21 sequences) | both reported; they are different pairs |

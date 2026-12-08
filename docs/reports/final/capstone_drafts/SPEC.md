@@ -21,7 +21,7 @@ Contributions: C1 an end-to-end phone pipeline with a measured deployment; C2 a 
 | 4.3 False-warning study (RQ3) | ch4b 4.B.1-8, 11-13 | 3300 | 4 | 3 |
 | 4.4 Warning-time limits and CARLA (RQ2) | ch4b 4.B.9-10, 16 | 1500 | 2 | 2 |
 | 4.5 Comparison with open-source systems (RQ4) | ch4c | 3200 | 5 | 3 |
-| 5 On-device deployment | ch5 | 2600 | 4 | 3 |
+| 5 On-device deployment | ch5 | 2750 | 4 | 4 (incl. app storyboard) |
 | 6 Conclusion | new | 1000 | 1 | 0 |
 | Appendices A-E | appendix_amendments + moved tables | free | free | free |
 
@@ -56,3 +56,5 @@ A writer may be 10 % under budget, never over. Tables and figures not listed in 
 - Tables are GitHub markdown with a caption line `Table N.M. <question>?` above and a `Source:` line below.
 - Numbering: chapters 2, 3, 5 number per chapter (Table 3.2, Figure 5.1); the sections of Chapter 4 number per section (Table 4.3.2, Figure 4.5.1) because different writers own them. A cross-reference is written "Table 4.3.2". Chapter 4 files: ch4a = sections 4.1 and 4.2 (starts with `# Chapter 4. Experiments and results` and the chapter-level "What this chapter answers"), ch4b = sections 4.3 and 4.4, ch4c = section 4.5; sections use `##`. Each section ends with its own `> **Findings.**` box.
 - Word budgets are measured by `python scripts/check_budget.py` (prose only: tables, figure lines, tags and comments excluded); tables and figures have their own budgets.
+
+- 2026-11-27: chapter boxes removed (paper voice); project code is FA26AI50; docx file name FA26AI50_Thesis_AI_draft.docx.

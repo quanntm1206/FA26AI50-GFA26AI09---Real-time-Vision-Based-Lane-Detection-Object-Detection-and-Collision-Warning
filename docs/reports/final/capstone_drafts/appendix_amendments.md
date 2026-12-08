@@ -1,10 +1,10 @@
 # Appendix A. Register of registered experiments
 
-An amendment is a rule and gate set registered in the warning protocol before its first number was computed [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1]. Verdict words are the recorded ones: PASS, FAIL, NOT PASS, NOT ADOPTED, NEGATIVE, withdrawn; "descriptive" means no gate. Lettered addenda sit in their parent row. Two keys are absent: no amendment_39 parent key, no amendment_40.
+An amendment is a numbered protocol entry and a lettered addendum is attached to its parent entry; entries may record prospective rules, descriptive analyses or decisions made after results were inspected, so an entry number does not establish that a rule preceded scoring, and the internal dates are not independently attested [src: docs/reports/app/app_fps_protocol_v1.json#amendment_1]. Verdict words are the recorded ones: PASS, FAIL, NOT PASS, NOT ADOPTED, NEGATIVE, withdrawn; "descriptive" means no gate. Lettered addenda sit in their parent row. Two keys are absent: no amendment_39 parent key, no amendment_40. The register covers amendments 1 to 76 and was written between 2026-11-12 (amendment 1) and 2026-11-26 (amendment 76); amendments 59 to 76, which hold the map gate, the comparison and the ablation, date from 2026-11-25 and 2026-11-26.
 
 | Key | Date | Question and registered gate | Result and verdict |
 |---|---|---|---|
-| 1 (+1b-1g) | 2026-11-12 | Raise phone FPS for >= 10 Hz TTC updates; winner must pass every gate. | Detector at 3.3 Hz gives no TTC; QNN lane GO; F5 448x800 dropped. No parent verdict. |
+| 1 (+1b-1g) | 2026-11-12 | Raise phone throughput; the original entry states a goal of at least 10 Hz TTC updates (the Chapter 5 T10 verdict uses processed frames per second, not fresh TTC updates); winner must pass every gate. | Detector at 3.3 Hz gives no TTC; QNN lane GO; F5 448x800 dropped. No parent verdict. |
 | 2 | 2026-11-14 | Lane-event G3 cannot separate lane quality; gates T10, L3, R1, G5. | Reported later: far-end jumps 19.6 % to 11.0 % (left). No verdict recorded. |
 | 3 | 2026-11-14 | Student lane replaces CLRNet only if G3_frame >= F0L - 0.05, 3/3 runs. | No result field. No verdict recorded. |
 | 4 (+4b-4d) | 2026-11-19 | Jagged lanes, lag, box flicker; lead switches -50 %, p95 warn delay <= 200 ms. | S1: switches 27.0 to 9.7 /min, but delay 239 ms. FAIL (S1). |
@@ -31,7 +31,7 @@ An amendment is a rule and gate set registered in the warning protocol before it
 | 25 | 2026-11-22 | Lead geo_hold on phone KITTI (H2); false <= 1.0 /min or -25 %, recall >= 0.70. | False 1.637 /min unchanged; recall 0.709 to 0.827. FAIL. |
 | 26 | 2026-11-22 | Lead geo_hold on A73, ABBA G7; amendment-10 rules (real >= A, false <= A). | Every gate passed: lead_agree 0.766 / 0.797, TTC MAE 0.978 / 0.890, false 0 / 0. PASS. |
 | 27 | 2026-11-22 | Component ladder PC to phone on 16 KITTI clips; no gate. | L0 PC 0.935 /min, phone detector 1.403, phone default 1.637. Descriptive. |
-| 28 | 2026-11-22 | Is SimpleTracker the cause of the phone gap? Re-track with ByteTrack, no gate. | 1.520 /min versus 1.637; tracker accounts for about 0.23 /min. Descriptive. |
+| 28 | 2026-11-22 | Is SimpleTracker the cause of the phone gap? Re-track with ByteTrack, no gate. | 1.520 /min versus 1.637 on default detections (0.12 /min); 1.403 versus 1.637 on geo_hold detections (0.23 /min). Descriptive. |
 | 29 | 2026-11-22 | ByteTrack-style tracker in app: P >= A + 0.03, false <= A; parity >= 99 %. | Parity 1.0000 on 10518 rows; dev contradicts gain; no phone run. No verdict recorded. |
 | 30 | 2026-11-22 | Selection set KITTI dev + CARLA clips; data step, no gate. | CARLA sets packaged; FA 0.067 false /min, FCW recall 0.474. Descriptive. |
 | 31 | 2026-11-22 | T1: phone tracker bt_k, box jitter, FCW; no gate. | Jitter 0.514 px; geo_hold 0.935 /min, R 0.789; dev 4.118 /min. Descriptive. |
@@ -47,7 +47,7 @@ An amendment is a rule and gate set registered in the warning protocol before it
 | 42 (+42b) | 2026-11-23 | S6 standstill suppression; amendment-41 rule, confirm once on KITTI test. | 1.637 to 1.286 /min, recall unchanged; post-hoc CI95 [-0.979, 0.000]. PASS (point estimate). |
 | 43 | 2026-11-23 | Review fixes: S6 r0 vs r10 on A73 dev; improvement only if CI upper < 0. | S6 removes 0 invalid, 1 valid threat; kappa 0.809 / 0.611. Descriptive. |
 | 44 | 2026-11-23 | Does S3 do better under a braking-need label (comma2k19)? No selection. | S3 removes radar-true onsets faster than false ones; hard-brake recall 1/4 vs 2/4. Descriptive. |
-| 45 | 2026-11-23 | Error analysis of 107 labelled A73 dev onsets; no fix selected. | 62 invalid /h; 94 % oncoming or adjacent vehicles in ego polygon. Descriptive. |
+| 45 | 2026-11-23 | Error analysis of 107 labelled A73 dev onsets; no fix selected. | 62 invalid of 107 onsets (1.0 h); 94 % oncoming or adjacent vehicles in ego polygon. Descriptive. |
 | 46 | 2026-11-23 | CLRNet-R18 teacher lane excludes >= 50 % invalid, keeps >= 90 % valid threats. | Teacher-out 39 %, teacher-in 53 %; no teacher pair on half of frames. FAIL. |
 | 47 | 2026-11-23 | Self-calibration and IMU path corridor: drop >= 30 % invalid, 0 valid threats. | Every point drops >= 12 valid threats. NOT PASS. |
 | 48 | 2026-11-23 | Loop 48a-48d: drop >= 19 / 62 invalid, lose 0 / 36 valid threats; max 4 iterations. | Best 48c: 19 / 62 invalid, 1 / 36 threat lost. NOT PASS (loop stopped). |
@@ -77,6 +77,6 @@ An amendment is a rule and gate set registered in the warning protocol before it
 | 72 | 2026-11-26 | Where is warning time lost? Oracle ladder; d_rule largest, CIs exclude 0. | Median d_rule 1.4 s, d_perc 0.6 s, d_est 0.0 s. PASS (H72 SUPPORTED). |
 | stats_plan_v1 | 2026-11-26 | Re-analysis of A73 test with no new tuning; no gate. | S12 minus S0 false level >= 1: -2.02 /h (95 % [-3.84, -0.42]); 0 threats lost. Descriptive. |
 | 73 | 2026-11-26 | Rider height prior: G1 CARLA range bias <= 0.10, G2 no harm on A73. | H_rider 1.504 m; G1 PASS; G2 lost 1 valid threat. FAIL (G2). |
-| 74 (+74a) | 2026-11-26 | Phone OURS vs NAIVE on A73 (6 segments): claim if paired CI excludes 0, both countings. | False level >= 1: 30.0 vs 14.7 /h, CI [4.06, 29.46]. OURS more false. |
-| 75 (+75a-75h) | 2026-11-26 | OURS vs 9 open-source systems on A73; claim only if paired bootstrap CI excludes 0. | OURS 26.9 /h, 97 caught; more false than 6 of 9. Descriptive; label-set dependent. |
+| 74 (+74a) | 2026-11-26 | Phone OURS vs NAIVE on A73 (6 segments): claim if paired CI excludes 0, both countings. | Under pessimistic counting, PHONE_OURS and PHONE_NAIVE produced 30.0 and 14.7 invalid onsets per hour at level >= 1, respectively; the paired 95 % CI for PHONE_OURS minus PHONE_NAIVE was [4.06, 29.46] onsets per hour. Optimistic paired interval not reported; the registered verdict is not verifiable from the reported results. |
+| 75 (+75a-75h) | 2026-11-26 | OURS vs 9 other rows (6 open-source projects and OURS_PC) on A73; claim only if paired bootstrap CI excludes 0. | OURS 26.9 /h, 97 caught; more false than 6 of 9. Descriptive; label-set dependent. |
 | 76 (+76a) | 2026-11-26 | Which factor explains OURS 26.9 vs OURS_PC 19.1 /h? One-factor swap, no gate. | Corridor lead on phone tracks: 26.9 to 17.5 /h; geo_hold on PC tracks: 19.1 to 22.2. Descriptive. |
