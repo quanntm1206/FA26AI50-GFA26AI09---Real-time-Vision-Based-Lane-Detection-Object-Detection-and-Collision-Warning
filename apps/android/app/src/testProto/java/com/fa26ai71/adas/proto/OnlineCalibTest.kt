@@ -53,6 +53,18 @@ class OnlineCalibTest {
     }
 
     @Test
+    fun snapshotCarriesTheInputsThatGiveTheHeight() {
+        val c = OnlineCalib()
+        repeat(10) { c.observe(lanes(1000f, 480f, 0.6f), 1000f, 480f, w, h, crop) }
+        val early = c.snapshot()
+        assertEquals(10, early.pairFrames)
+        assertNull(early.camH); assertNull(early.widthPx)
+        repeat(OnlineCalib.MIN_FRAMES) { c.observe(lanes(1000f, 480f, 0.6f), 1000f, 480f, w, h, crop) }
+        val s = c.snapshot()
+        assertEquals(s.laneWidthM * (s.row!! - s.v0!!) / s.widthPx!!, s.camH!!, 1e-9)
+    }
+
+    @Test
     fun resetForgetsEverything() {
         val c = OnlineCalib()
         repeat(200) { c.observe(lanes(1000f, 480f, 0.6f), 1000f, 480f, w, h, crop) }

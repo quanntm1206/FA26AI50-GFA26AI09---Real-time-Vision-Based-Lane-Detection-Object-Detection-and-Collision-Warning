@@ -175,7 +175,7 @@ def test_android_golden_frame_is_accepted_by_python_contract() -> None:
     fixture = json.loads(
         (
             PROJECT_ROOT
-            / "android/app/src/test/resources/frame_record_v2.json"
+            / "archive/android_early_shell/app/src/test/resources/frame_record_v2.json"
         ).read_text(encoding="utf-8")
     )
 

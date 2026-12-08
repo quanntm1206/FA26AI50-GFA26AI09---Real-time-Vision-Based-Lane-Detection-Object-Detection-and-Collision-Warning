@@ -1,9 +1,9 @@
 <#
-app_fps_protocol_v1 campaign runner for any machine (handoff 2026-11-12). Runs the steps of a plan JSON (docs/handoff/campaign_remaining.json):
+app_fps_protocol_v1 campaign runner for any machine (handoff 2026-11-12). Runs the steps of a plan JSON (docs/reports/app/campaign_remaining.json):
 each step = an AdasTest APK built at a git commit + queue variants / rounds. The APK is taken from <DataRoot>/apk/app-adastest-debug_<commit>.apk
 or built: git worktree at the commit, model assets copied from <DataRoot>/assets (gitignored in the repo), gradlew assembleAdastestDebug.
 Finished runs SKIP (run_app_test_queue.ps1 DONE files), so the same command resumes after a stop / a charge.
-  pwsh scripts/phone/campaign.ps1 -Plan docs/handoff/campaign_remaining.json [-Device <ip:port>] [-DryRun]
+  pwsh scripts/phone/campaign.ps1 -Plan docs/reports/app/campaign_remaining.json [-Device <ip:port>] [-DryRun]
 Env: ADAS_DATA_ROOT (runs, apk, assets; default E:/adastest_data), ADB (adb.exe path, else adb on PATH).
 #>
 param(

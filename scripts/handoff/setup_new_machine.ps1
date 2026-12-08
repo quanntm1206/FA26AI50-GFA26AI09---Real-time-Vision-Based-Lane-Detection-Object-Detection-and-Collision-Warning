@@ -1,5 +1,5 @@
 <#
-Handoff 2026-11-12 (docs/handoff/HANDOFF_20261112.md): prepare a new Windows machine for the AdasTest FPS work.
+Handoff 2026-11-12 (see docs/reports/app/app_fps_v1.md): prepare a new Windows machine for the AdasTest FPS work.
   pwsh scripts/handoff/setup_new_machine.ps1 -Bundle <dir with the Drive files> -DataRoot <data dir> [-SkipBuild] [-CheckOnly]
 1. checks tools: git, JDK 17 (java), Android SDK (ANDROID_HOME / ANDROID_SDK_ROOT or local.properties), adb, Python 3.11;
 2. checks the three bundle parts against tar_sha256.json, extracts them into -DataRoot, checks every file against sha256_manifest.json;

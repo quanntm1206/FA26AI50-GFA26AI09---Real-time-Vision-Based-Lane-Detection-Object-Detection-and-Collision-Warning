@@ -64,6 +64,30 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         tracks.flush()
     }
 
+    /** amendment 77 (two_tier on): naive.csv, opened on the first row (runs with two_tier off have no such file). */
+    private var naive: java.io.PrintWriter? = null
+    @Synchronized fun naiveRow(row: String) {
+        val w = naive ?: File(dir, "naive.csv").printWriter().also { it.println(NaiveShadow.CSV_HEADER); naive = it }
+        w.println(row)
+        w.flush()
+    }
+
+    /** calib.csv: the online camera height estimate about once per second, opened on the first row. */
+    private var calib: java.io.PrintWriter? = null
+    @Synchronized fun calibRow(row: String) {
+        val w = calib ?: File(dir, "calib.csv").printWriter().also { it.println(CALIB_HEADER); calib = it }
+        w.println(row)
+        w.flush()
+    }
+
+    /** gps.csv (live camera only): one row per location fix; video_ms is relative to video.mp4, so the pair replays in the app. */
+    private var gps: java.io.PrintWriter? = null
+    @Synchronized fun gpsRow(row: String) {
+        val w = gps ?: File(dir, "gps.csv").printWriter().also { it.println(GPS_HEADER); gps = it }
+        w.println(row)
+        w.flush()
+    }
+
     @Synchronized fun metric(row: String) { metrics.println(row); metrics.flush() }
     @Synchronized fun event(tNs: Long, kind: String, detail: String) {
         events.println(listOf(tNs.toString(), kind, detail.replace(",", ";")).joinToString(","))
@@ -87,11 +111,21 @@ class RunLogger(context: Context, mode: String, modelSha: String, settings: JSON
         thermal.flush()
     }
 
+    companion object {
+        const val GPS_HEADER =
+            "t_ns,video_ms,speed_mps,speed_acc_mps,lat,lon,bearing_deg,accuracy_m,road_way,road_divided,road_dist_m,video_file"
+        const val CALIB_HEADER =
+            "t_ns,video_ms,pair_frames,row_px,horizon_row_px,lane_width_px,lane_width_assumed_m,cam_h_auto_m,cam_h_setting_m,frame_w,frame_h"
+    }
+
     fun close() {
         runCatching { metrics.close() }
         runCatching { events.close() }
         runCatching { thermal.close() }
         runCatching { tracks.close() }
         runCatching { lanes?.close() }
+        runCatching { synchronized(this) { naive?.close() } }
+        runCatching { synchronized(this) { calib?.close() } }
+        runCatching { synchronized(this) { gps?.close() } }
     }
 }

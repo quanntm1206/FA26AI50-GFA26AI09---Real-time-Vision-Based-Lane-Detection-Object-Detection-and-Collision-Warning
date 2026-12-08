@@ -13,7 +13,7 @@ from adas_baselines.lane.demo_preflight import preflight_demo
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MANIFEST = PROJECT_ROOT / "android/app/src/main/assets/models/models_manifest.json"
+DEFAULT_MANIFEST = PROJECT_ROOT / "archive/android_early_shell/app/src/main/assets/models/models_manifest.json"
 
 
 def parser() -> argparse.ArgumentParser:

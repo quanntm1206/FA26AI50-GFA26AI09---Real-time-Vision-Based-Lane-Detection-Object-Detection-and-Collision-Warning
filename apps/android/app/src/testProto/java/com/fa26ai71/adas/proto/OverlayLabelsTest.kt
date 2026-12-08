@@ -46,6 +46,23 @@ class OverlayLabelsTest {
     }
 
     @Test
+    fun gapWordingFollowsAddendumC() {
+        fun label(state: String, kmh: Double?) = OverlayLabels.gapLabel(state, kmh)
+        assertEquals("QUEUE", label("TOO_CLOSE", 5.0))
+        assertEquals("GAP < 2 s", label("TOO_CLOSE", 15.0))
+        assertEquals("GAP < 2 s", label("TOO_CLOSE", 59.9))
+        assertEquals("GAP < LEGAL", label("TOO_CLOSE", 60.0))
+        assertEquals("NO ACTIVE WARNING", label("SAFE", 40.0))
+        assertEquals("NO GAP CHECK", label("UNKNOWN", null))
+        assertEquals("UNCERTAIN", label("UNCERTAIN", 40.0))
+        assertEquals(OverlayLabels.GapTone.QUEUE, OverlayLabels.gapTone("TOO_CLOSE", 14.9))
+        assertEquals(OverlayLabels.GapTone.CLOSE, OverlayLabels.gapTone("TOO_CLOSE", 15.0))
+        val hud = OverlayLabels.formatHud("TOO_CLOSE", 5.0, "GPS", 2.8, 2.7, -0.1, null)
+        assertTrue(hud.startsWith("QUEUE  5 km/h GPS"))
+        assertFalse(hud.contains("TOO_CLOSE"))
+    }
+
+    @Test
     fun staggerSeparatesOverlappingLabels() {
         val y = floatArrayOf(100f, 105f)
         val left = floatArrayOf(10f, 20f)
