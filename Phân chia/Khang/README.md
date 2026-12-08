@@ -1,5 +1,7 @@
 # Phân công Khang - Full pipeline, chuyên sâu Metric Depth/TTC
 
+> Khang's own repositories (Distance_TTC_v2, ADAS_Pipeline_v1) and what the app uses from them: [`IMPORTED_WORK.md`](IMPORTED_WORK.md).
+
 > Khang chạy toàn bộ pipeline, nhưng nghiên cứu sâu depth error truyền xuống object distance, TTC và collision warning. Lane/detection/tracking dùng frozen reference stack.
 
 ## Bắt đầu từ đây

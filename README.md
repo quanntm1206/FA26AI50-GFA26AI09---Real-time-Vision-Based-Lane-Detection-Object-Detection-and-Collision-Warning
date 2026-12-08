@@ -306,13 +306,13 @@ guideline for the threat flag; maps of divided roads beyond one city.
 
 | Member | Student ID | Role | Work |
 |---|---|---|---|
-| Nguyen Tran Minh Quan | SE194342 | Team leader | Lane detection; object detection and tracking; Android app integration and optimisation |
-| Do Khang | SE196305 | Member | Distance and TTC; integrated PC pipeline |
-| Nguyen Minh Triet | SE194257 | Member | Object detection |
+| Nguyen Tran Minh Quan | SE194342 | Team leader | Lane detection; object detection and tracking used in the app; Android app integration and optimisation; protocol and evaluation |
+| Do Khang | SE196305 | Member | Distance and TTC: the range estimator V2-M and the TTC filter EKF-h that the app ships, the v13 depth D5 (tested, not adopted) and the PC pipeline ([`Phân chia/Khang/IMPORTED_WORK.md`](Phân%20chia/Khang/IMPORTED_WORK.md)) |
+| Nguyen Minh Triet | SE194257 | Member | Object detection and tracking (separate pipeline, not used in the results) |
 
 Supervisor: **Nguyễn Xuân Huy**, FPT University. External supervisor: **Nguyễn Quốc Trung**.
 
-Per-member work areas and the shared integration contract are in [`Phân chia/`](Phân%20chia/README.md); the original task
+Who did what, with the git evidence: [`CONTRIBUTORS.md`](CONTRIBUTORS.md). Per-member work areas and the shared integration contract are in [`Phân chia/`](Phân%20chia/README.md); the original task
 split is in [`docs/assignments/`](docs/assignments/).
 
 ## Repository layout
@@ -323,7 +323,7 @@ split is in [`docs/assignments/`](docs/assignments/).
 | `scripts/phone/`, `scripts/carla/`, `scripts/ext75/`, `scripts/lane/` | Replay, scoring, simulation and comparison code |
 | `object_rv2/` | Detector training, export and TTC metrics |
 | `src/adas_baselines/`, `configs/`, `notebooks/` | Baseline package, frozen configs and notebooks |
-| `Phân chia/` | Per-member work areas and the shared integration contract and gates |
+| `Phân chia/` | Who did what, with the git evidence: [`CONTRIBUTORS.md`](CONTRIBUTORS.md). Per-member work areas and the shared integration contract and gates |
 | `tests/` | Python tests |
 | `docs/reports/app/app_fps_protocol_v1.json` | Registered protocol and amendments of the app study |
 | `docs/reports/final_RP_data/` | Labels, score files and run logs behind the thesis numbers (`MANIFEST.json` has sha256) |
