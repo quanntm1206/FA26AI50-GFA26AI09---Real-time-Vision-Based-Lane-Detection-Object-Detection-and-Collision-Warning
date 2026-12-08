@@ -1,0 +1,662 @@
+{
+ "n": 18991,
+ "note": "TRAIN rows, GT boxes, train-fitted methods => in-sample, not a held-out estimate",
+ "by": {
+  "B1": {
+   "abs_rel": 0.1316721282764772,
+   "median_abs_rel": 0.0729382661467198,
+   "top_share_of_total_error": {
+    "top0.5%": 0.1462068544656242,
+    "top1%": 0.2093978097567276,
+    "top5%": 0.37625423165165384,
+    "top10%": 0.4765800375605627
+   },
+   "abs_rel_without_top1pct": 0.10514670166583658,
+   "groups": {
+    "class": {
+     "Car": {
+      "n": 14100,
+      "n_share": 0.7424569532936655,
+      "mean_abs_rel": 0.1297540620419066,
+      "share_of_total_error": 0.7316415922041528
+     },
+     "Cyclist": {
+      "n": 725,
+      "n_share": 0.03817597809488705,
+      "mean_abs_rel": 0.07815777272749114,
+      "share_of_total_error": 0.022660448028338734
+     },
+     "Pedestrian": {
+      "n": 2192,
+      "n_share": 0.11542309515033437,
+      "mean_abs_rel": 0.08170954645424747,
+      "share_of_total_error": 0.0716261586907464
+     },
+     "Tram": {
+      "n": 200,
+      "n_share": 0.010531304302037808,
+      "mean_abs_rel": 0.3054129626546224,
+      "share_of_total_error": 0.024427317228055592
+     },
+     "Truck": {
+      "n": 481,
+      "n_share": 0.025327786846400926,
+      "mean_abs_rel": 0.2528430126472181,
+      "share_of_total_error": 0.0486356073510406
+     },
+     "Van": {
+      "n": 1293,
+      "n_share": 0.06808488231267443,
+      "mean_abs_rel": 0.1953451822415446,
+      "share_of_total_error": 0.10100887649766588
+     }
+    },
+    "truncated(label)": {
+     "(0,0.3]": {
+      "n": 685,
+      "n_share": 0.03606971723447949,
+      "mean_abs_rel": 0.1274954627934703,
+      "share_of_total_error": 0.034925578798145104
+     },
+     "(0.3,0.6]": {
+      "n": 546,
+      "n_share": 0.028750460744563215,
+      "mean_abs_rel": 0.16146818731078547,
+      "share_of_total_error": 0.03525639663867913
+     },
+     "(0.6,1]": {
+      "n": 1140,
+      "n_share": 0.0600284345216155,
+      "mean_abs_rel": 0.7541188076111311,
+      "share_of_total_error": 0.34379767424394725
+     },
+     "0": {
+      "n": 16620,
+      "n_share": 0.8751513874993418,
+      "mean_abs_rel": 0.0881705129444448,
+      "share_of_total_error": 0.5860203503192284
+     }
+    },
+    "touches_border(box)": {
+     "no": {
+      "n": 16609,
+      "n_share": 0.8745721657627297,
+      "mean_abs_rel": 0.08817513105611019,
+      "share_of_total_error": 0.5856631645858439
+     },
+     "yes": {
+      "n": 2382,
+      "n_share": 0.12542783423727027,
+      "mean_abs_rel": 0.4349641630510681,
+      "share_of_total_error": 0.41433683541415606
+     }
+    },
+    "distance_bin": {
+     "0-10": {
+      "n": 2763,
+      "n_share": 0.1454899689326523,
+      "mean_abs_rel": 0.3772412245749278,
+      "share_of_total_error": 0.4168293986125761
+     },
+     "10-20": {
+      "n": 4438,
+      "n_share": 0.23368964246221893,
+      "mean_abs_rel": 0.10056445413342578,
+      "share_of_total_error": 0.17848022689739454
+     },
+     "20-40": {
+      "n": 7707,
+      "n_share": 0.4058238112790269,
+      "mean_abs_rel": 0.08712835540295938,
+      "share_of_total_error": 0.26853641482773316
+     },
+     "40+": {
+      "n": 4083,
+      "n_share": 0.21499657732610183,
+      "mean_abs_rel": 0.08338589323127628,
+      "share_of_total_error": 0.13615395966229618
+     }
+    },
+    "n_points": {
+     "20-99": {
+      "n": 6332,
+      "n_share": 0.333421094202517,
+      "mean_abs_rel": 0.08085766862369359,
+      "share_of_total_error": 0.20474836018878795
+     },
+     "5-19": {
+      "n": 2568,
+      "n_share": 0.13522194723816544,
+      "mean_abs_rel": 0.06803932180782392,
+      "share_of_total_error": 0.06987363008441437
+     },
+     "<5": {
+      "n": 668,
+      "n_share": 0.03517455636880628,
+      "mean_abs_rel": 0.060261527604205445,
+      "share_of_total_error": 0.016098110718873924
+     },
+     ">=100": {
+      "n": 9423,
+      "n_share": 0.4961824021905113,
+      "mean_abs_rel": 0.1882218987086118,
+      "share_of_total_error": 0.7092798990079237
+     }
+    }
+   },
+   "top1pct_profile": {
+    "n": 189,
+    "median_df_exact": 2.0431471425784378,
+    "median_z_near": 0.9132029350107138,
+    "median_truncated": 0.99,
+    "share_truncated_gt0": 1.0,
+    "share_touch_border": 1.0,
+    "share_df_below_5m": 1.0,
+    "median_pred_over_gt": 3.06816240823653,
+    "class_counts": {
+     "Car": 161,
+     "Van": 13,
+     "Truck": 9,
+     "Tram": 4,
+     "Pedestrian": 2
+    },
+    "median_n_points": 4796.0,
+    "median_df_over_zcenter": 0.7057050617371522
+   }
+  },
+  "V2-M": {
+   "abs_rel": 0.12392312017953376,
+   "median_abs_rel": 0.06361293803086704,
+   "top_share_of_total_error": {
+    "top0.5%": 0.1634892028064176,
+    "top1%": 0.23454806170189263,
+    "top5%": 0.42093399818409327,
+    "top10%": 0.5210565486812494
+   },
+   "abs_rel_without_top1pct": 0.09581070862425395,
+   "groups": {
+    "class": {
+     "Car": {
+      "n": 14100,
+      "n_share": 0.7424569532936655,
+      "mean_abs_rel": 0.12248495514414055,
+      "share_of_total_error": 0.7338405173213902
+     },
+     "Cyclist": {
+      "n": 725,
+      "n_share": 0.03817597809488705,
+      "mean_abs_rel": 0.07879737788699707,
+      "share_of_total_error": 0.02427446119651
+     },
+     "Pedestrian": {
+      "n": 2192,
+      "n_share": 0.11542309515033437,
+      "mean_abs_rel": 0.07610258616832946,
+      "share_of_total_error": 0.07088262490298652
+     },
+     "Tram": {
+      "n": 200,
+      "n_share": 0.010531304302037808,
+      "mean_abs_rel": 0.3135119076400155,
+      "share_of_total_error": 0.026643045275861754
+     },
+     "Truck": {
+      "n": 481,
+      "n_share": 0.025327786846400926,
+      "mean_abs_rel": 0.19803382604014955,
+      "share_of_total_error": 0.040474759891903654
+     },
+     "Van": {
+      "n": 1293,
+      "n_share": 0.06808488231267443,
+      "mean_abs_rel": 0.18908313077709044,
+      "share_of_total_error": 0.10388459141134793
+     }
+    },
+    "truncated(label)": {
+     "(0,0.3]": {
+      "n": 685,
+      "n_share": 0.03606971723447949,
+      "mean_abs_rel": 0.118923306378222,
+      "share_of_total_error": 0.03461444504816678
+     },
+     "(0.3,0.6]": {
+      "n": 546,
+      "n_share": 0.028750460744563215,
+      "mean_abs_rel": 0.1595414559467803,
+      "share_of_total_error": 0.037013999967746986
+     },
+     "(0.6,1]": {
+      "n": 1140,
+      "n_share": 0.0600284345216155,
+      "mean_abs_rel": 0.8007865394515765,
+      "share_of_total_error": 0.38790148504668553
+     },
+     "0": {
+      "n": 16620,
+      "n_share": 0.8751513874993418,
+      "mean_abs_rel": 0.07653160171713023,
+      "share_of_total_error": 0.5404700699374008
+     }
+    },
+    "touches_border(box)": {
+     "no": {
+      "n": 16609,
+      "n_share": 0.8745721657627297,
+      "mean_abs_rel": 0.07654967516574214,
+      "share_of_total_error": 0.5402399092368336
+     },
+     "yes": {
+      "n": 2382,
+      "n_share": 0.12542783423727027,
+      "mean_abs_rel": 0.4542445090267484,
+      "share_of_total_error": 0.45976009076316643
+     }
+    },
+    "distance_bin": {
+     "0-10": {
+      "n": 2763,
+      "n_share": 0.1454899689326523,
+      "mean_abs_rel": 0.39071777345651393,
+      "share_of_total_error": 0.4587159897141735
+     },
+     "10-20": {
+      "n": 4438,
+      "n_share": 0.23368964246221893,
+      "mean_abs_rel": 0.08985985888504949,
+      "share_of_total_error": 0.1694544025693501
+     },
+     "20-40": {
+      "n": 7707,
+      "n_share": 0.4058238112790269,
+      "mean_abs_rel": 0.07464643546482488,
+      "share_of_total_error": 0.2444523741400451
+     },
+     "40+": {
+      "n": 4083,
+      "n_share": 0.21499657732610183,
+      "mean_abs_rel": 0.07341970007590563,
+      "share_of_total_error": 0.1273772335764314
+     }
+    },
+    "n_points": {
+     "20-99": {
+      "n": 6332,
+      "n_share": 0.333421094202517,
+      "mean_abs_rel": 0.07086997181491632,
+      "share_of_total_error": 0.19067905580813016
+     },
+     "5-19": {
+      "n": 2568,
+      "n_share": 0.13522194723816544,
+      "mean_abs_rel": 0.06257708659262123,
+      "share_of_total_error": 0.06828262142920953
+     },
+     "<5": {
+      "n": 668,
+      "n_share": 0.03517455636880628,
+      "mean_abs_rel": 0.05984821625959938,
+      "share_of_total_error": 0.016987422955022202
+     },
+     ">=100": {
+      "n": 9423,
+      "n_share": 0.4961824021905113,
+      "mean_abs_rel": 0.18083399628209826,
+      "share_of_total_error": 0.7240508998076383
+     }
+    }
+   },
+   "top1pct_profile": {
+    "n": 189,
+    "median_df_exact": 2.0431471425784378,
+    "median_z_near": 0.9132029350107138,
+    "median_truncated": 0.99,
+    "share_truncated_gt0": 1.0,
+    "share_touch_border": 1.0,
+    "share_df_below_5m": 1.0,
+    "median_pred_over_gt": 3.172377657643143,
+    "class_counts": {
+     "Car": 160,
+     "Van": 13,
+     "Truck": 10,
+     "Tram": 4,
+     "Pedestrian": 2
+    },
+    "median_n_points": 4796.0,
+    "median_df_over_zcenter": 0.7005461534760467
+   }
+  },
+  "FUc": {
+   "abs_rel": 0.12785290208838937,
+   "median_abs_rel": 0.06855953722643929,
+   "top_share_of_total_error": {
+    "top0.5%": 0.15803266648470182,
+    "top1%": 0.22669797686821563,
+    "top5%": 0.4048687394675556,
+    "top10%": 0.5012406497793375
+   },
+   "abs_rel_without_top1pct": 0.09986275018325567,
+   "groups": {
+    "class": {
+     "Car": {
+      "n": 14100,
+      "n_share": 0.7424569532936655,
+      "mean_abs_rel": 0.12999747024937797,
+      "share_of_total_error": 0.7549107147408434
+     },
+     "Cyclist": {
+      "n": 725,
+      "n_share": 0.03817597809488705,
+      "mean_abs_rel": 0.07979877849893999,
+      "share_of_total_error": 0.0238273544848297
+     },
+     "Pedestrian": {
+      "n": 2192,
+      "n_share": 0.11542309515033437,
+      "mean_abs_rel": 0.06499842740677696,
+      "share_of_total_error": 0.058679306833472514
+     },
+     "Tram": {
+      "n": 200,
+      "n_share": 0.010531304302037808,
+      "mean_abs_rel": 0.30913962919908333,
+      "share_of_total_error": 0.025463978163467373
+     },
+     "Truck": {
+      "n": 481,
+      "n_share": 0.025327786846400926,
+      "mean_abs_rel": 0.19347964163519116,
+      "share_of_total_error": 0.038328509110151655
+     },
+     "Van": {
+      "n": 1293,
+      "n_share": 0.06808488231267443,
+      "mean_abs_rel": 0.1855126313152692,
+      "share_of_total_error": 0.0987901366672355
+     }
+    },
+    "truncated(label)": {
+     "(0,0.3]": {
+      "n": 685,
+      "n_share": 0.03606971723447949,
+      "mean_abs_rel": 0.12710724839900464,
+      "share_of_total_error": 0.03585935425255547
+     },
+     "(0.3,0.6]": {
+      "n": 546,
+      "n_share": 0.028750460744563215,
+      "mean_abs_rel": 0.166522570078874,
+      "share_of_total_error": 0.037446163019644256
+     },
+     "(0.6,1]": {
+      "n": 1140,
+      "n_share": 0.0600284345216155,
+      "mean_abs_rel": 0.7998109970931369,
+      "share_of_total_error": 0.3755206278812611
+     },
+     "0": {
+      "n": 16620,
+      "n_share": 0.8751513874993418,
+      "mean_abs_rel": 0.08052227066534556,
+      "share_of_total_error": 0.5511738548465392
+     }
+    },
+    "touches_border(box)": {
+     "no": {
+      "n": 16609,
+      "n_share": 0.8745721657627297,
+      "mean_abs_rel": 0.08054132951496445,
+      "share_of_total_error": 0.5509394298974531
+     },
+     "yes": {
+      "n": 2382,
+      "n_share": 0.12542783423727027,
+      "mean_abs_rel": 0.45774287222777404,
+      "share_of_total_error": 0.44906057010254685
+     }
+    },
+    "distance_bin": {
+     "0-10": {
+      "n": 2763,
+      "n_share": 0.1454899689326523,
+      "mean_abs_rel": 0.38770752734173675,
+      "share_of_total_error": 0.4411910499216367
+     },
+     "10-20": {
+      "n": 4438,
+      "n_share": 0.23368964246221893,
+      "mean_abs_rel": 0.08971089136703363,
+      "share_of_total_error": 0.1639736430389005
+     },
+     "20-40": {
+      "n": 7707,
+      "n_share": 0.4058238112790269,
+      "mean_abs_rel": 0.08019913334770559,
+      "share_of_total_error": 0.2545637793496471
+     },
+     "40+": {
+      "n": 4083,
+      "n_share": 0.21499657732610183,
+      "mean_abs_rel": 0.08341584837563601,
+      "share_of_total_error": 0.14027152768981577
+     }
+    },
+    "n_points": {
+     "20-99": {
+      "n": 6332,
+      "n_share": 0.333421094202517,
+      "mean_abs_rel": 0.07783550197361426,
+      "share_of_total_error": 0.20298325506841505
+     },
+     "5-19": {
+      "n": 2568,
+      "n_share": 0.13522194723816544,
+      "mean_abs_rel": 0.07339458848792414,
+      "share_of_total_error": 0.07762482516994205
+     },
+     "<5": {
+      "n": 668,
+      "n_share": 0.03517455636880628,
+      "mean_abs_rel": 0.06652867477205475,
+      "share_of_total_error": 0.018303195177328174
+     },
+     ">=100": {
+      "n": 9423,
+      "n_share": 0.4961824021905113,
+      "mean_abs_rel": 0.18065176770444183,
+      "share_of_total_error": 0.7010887245843148
+     }
+    }
+   },
+   "top1pct_profile": {
+    "n": 189,
+    "median_df_exact": 2.0431471425784378,
+    "median_z_near": 0.9132224481758344,
+    "median_truncated": 0.99,
+    "share_truncated_gt0": 1.0,
+    "share_touch_border": 1.0,
+    "share_df_below_5m": 1.0,
+    "median_pred_over_gt": 3.1723776576431435,
+    "class_counts": {
+     "Car": 160,
+     "Van": 13,
+     "Truck": 10,
+     "Tram": 4,
+     "Pedestrian": 2
+    },
+    "median_n_points": 4752.0,
+    "median_df_over_zcenter": 0.7005461534760467
+   }
+  },
+  "B2e": {
+   "abs_rel": 0.12897422475789952,
+   "median_abs_rel": 0.06820594695482668,
+   "top_share_of_total_error": {
+    "top0.5%": 0.17908128954002256,
+    "top1%": 0.24250922390660884,
+    "top5%": 0.41606278280875714,
+    "top10%": 0.5125975184656628
+   },
+   "abs_rel_without_top1pct": 0.09867884562704606,
+   "groups": {
+    "class": {
+     "Car": {
+      "n": 14100,
+      "n_share": 0.7424569532936655,
+      "mean_abs_rel": 0.12214955234088012,
+      "share_of_total_error": 0.7031698360461769
+     },
+     "Cyclist": {
+      "n": 725,
+      "n_share": 0.03817597809488705,
+      "mean_abs_rel": 0.0808349883028216,
+      "share_of_total_error": 0.023926910578774056
+     },
+     "Pedestrian": {
+      "n": 2192,
+      "n_share": 0.11542309515033437,
+      "mean_abs_rel": 0.07611631292718546,
+      "share_of_total_error": 0.06811888535076499
+     },
+     "Tram": {
+      "n": 200,
+      "n_share": 0.010531304302037808,
+      "mean_abs_rel": 0.40818622142904765,
+      "share_of_total_error": 0.03333017366716131
+     },
+     "Truck": {
+      "n": 481,
+      "n_share": 0.025327786846400926,
+      "mean_abs_rel": 0.2921237278481186,
+      "share_of_total_error": 0.057366869431483135
+     },
+     "Van": {
+      "n": 1293,
+      "n_share": 0.06808488231267443,
+      "mean_abs_rel": 0.21611734921436163,
+      "share_of_total_error": 0.11408732492563975
+     }
+    },
+    "truncated(label)": {
+     "(0,0.3]": {
+      "n": 685,
+      "n_share": 0.03606971723447949,
+      "mean_abs_rel": 0.12788379163332347,
+      "share_of_total_error": 0.03576476006539863
+     },
+     "(0.3,0.6]": {
+      "n": 546,
+      "n_share": 0.028750460744563215,
+      "mean_abs_rel": 0.17267733028677085,
+      "share_of_total_error": 0.03849259660373891
+     },
+     "(0.6,1]": {
+      "n": 1140,
+      "n_share": 0.0600284345216155,
+      "mean_abs_rel": 0.8286568953342425,
+      "share_of_total_error": 0.38568152881578044
+     },
+     "0": {
+      "n": 16620,
+      "n_share": 0.8751513874993418,
+      "mean_abs_rel": 0.07959075945191516,
+      "share_of_total_error": 0.5400611145150821
+     }
+    },
+    "touches_border(box)": {
+     "no": {
+      "n": 16609,
+      "n_share": 0.8745721657627297,
+      "mean_abs_rel": 0.07957135645034616,
+      "share_of_total_error": 0.5395721018993374
+     },
+     "yes": {
+      "n": 2382,
+      "n_share": 0.12542783423727027,
+      "mean_abs_rel": 0.4734461977722378,
+      "share_of_total_error": 0.4604278981006627
+     }
+    },
+    "distance_bin": {
+     "0-10": {
+      "n": 2763,
+      "n_share": 0.1454899689326523,
+      "mean_abs_rel": 0.40446429430346725,
+      "share_of_total_error": 0.45625781215617944
+     },
+     "10-20": {
+      "n": 4438,
+      "n_share": 0.23368964246221893,
+      "mean_abs_rel": 0.0929371581386362,
+      "share_of_total_error": 0.16839373369090452
+     },
+     "20-40": {
+      "n": 7707,
+      "n_share": 0.4058238112790269,
+      "mean_abs_rel": 0.08167354843717836,
+      "share_of_total_error": 0.2569898812702717
+     },
+     "40+": {
+      "n": 4083,
+      "n_share": 0.21499657732610183,
+      "mean_abs_rel": 0.07100208464173137,
+      "share_of_total_error": 0.11835857288264452
+     }
+    },
+    "n_points": {
+     "20-99": {
+      "n": 6332,
+      "n_share": 0.333421094202517,
+      "mean_abs_rel": 0.07288303346780194,
+      "share_of_total_error": 0.18841548234345787
+     },
+     "5-19": {
+      "n": 2568,
+      "n_share": 0.13522194723816544,
+      "mean_abs_rel": 0.0701285374716547,
+      "share_of_total_error": 0.07352567857401278
+     },
+     "<5": {
+      "n": 668,
+      "n_share": 0.03517455636880628,
+      "mean_abs_rel": 0.06316076860530122,
+      "share_of_total_error": 0.01722555045222882
+     },
+     ">=100": {
+      "n": 9423,
+      "n_share": 0.4961824021905113,
+      "mean_abs_rel": 0.18736842372955512,
+      "share_of_total_error": 0.7208332886303006
+     }
+    }
+   },
+   "top1pct_profile": {
+    "n": 189,
+    "median_df_exact": 2.095861958037512,
+    "median_z_near": 1.0575844545409598,
+    "median_truncated": 0.99,
+    "share_truncated_gt0": 1.0,
+    "share_touch_border": 1.0,
+    "share_df_below_5m": 0.9947089947089947,
+    "median_pred_over_gt": 3.064983187899784,
+    "class_counts": {
+     "Car": 150,
+     "Van": 16,
+     "Truck": 13,
+     "Tram": 7,
+     "Pedestrian": 3
+    },
+    "median_n_points": 4936.0,
+    "median_df_over_zcenter": 0.6716402537995289
+   }
+  }
+ },
+ "coverage": {
+  "n_df_exact_positive": 19384,
+  "n_evaluated": 18991,
+  "dropped_no_prior_class": {
+   "Misc": 337,
+   "Person_sitting": 56
+  }
+ }
+}

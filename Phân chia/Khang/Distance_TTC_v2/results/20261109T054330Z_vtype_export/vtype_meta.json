@@ -1,0 +1,53 @@
+{
+ "classes": [
+  "Hatchback",
+  "Other",
+  "Pickup",
+  "Seden",
+  "SUV"
+ ],
+ "input": {
+  "name": "image",
+  "shape": [
+   1,
+   3,
+   224,
+   224
+  ],
+  "layout": "NCHW",
+  "color": "RGB",
+  "scale": "x/255",
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "resize": "crop with pad -> square resize, no letterbox"
+ },
+ "crop_pad": 0.05,
+ "temperature": 0.6244935989379883,
+ "output": "logits (divide by temperature, softmax)",
+ "heights_m": {
+  "Seden": 1.47,
+  "Hatchback": 1.5,
+  "SUV": 1.69,
+  "Pickup": 1.81,
+  "Other": null
+ },
+ "reject_classes": [
+  "Other"
+ ],
+ "min_box_px": 25,
+ "apply_to": [
+  "Car",
+  "Van",
+  "Truck"
+ ],
+ "source_run": "20261109T051226Z_vtype_mobilenetv4_conv_small_s41",
+ "backbone": "mobilenetv4_conv_small.e2400_r224_in1k"
+}

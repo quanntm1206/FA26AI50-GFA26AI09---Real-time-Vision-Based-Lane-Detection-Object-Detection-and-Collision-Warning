@@ -1,0 +1,9 @@
+{
+ "opened_utc": "2026-11-14T05:27:30Z",
+ "what": "nuScenes val external test (23 official val scenes of blob 01, CAM_FRONT) opened ONCE by scripts/120_v12_locked_eval.py --mode locked; the same run also scores KITTI Object val and KITTI Tracking B1-eval descriptively",
+ "protocol": "protocols/protocol_v12.json",
+ "protocol_commit": "511941ba32d20d5061b13a5e91ef2ce67f02add9",
+ "protocol_sha256": "9ce71d77a472ec1e0d02956d2191d07a97dd0880e5eacc5cb4479784d6183388",
+ "branch": "exp/v12-ladder",
+ "rule": "no re-opening: a bug found after opening is fixed, recorded as an amendment in the protocol (configs and rule unchanged), and both runs are reported"
+}

@@ -1,0 +1,1201 @@
+{
+  "runs_new": {
+    "plain": {
+      "sequential": {
+        "detect_track": {
+          "p50": 12.176949996501207,
+          "p95": 17.530599994643126,
+          "mean": 12.969105333128633,
+          "n": 300
+        },
+        "lane": {
+          "p50": 9.591549998731352,
+          "p95": 26.16376000078163,
+          "mean": 13.037461000300633,
+          "n": 300
+        },
+        "fusion": {
+          "p50": 0.31755000236444175,
+          "p95": 0.5856899937498388,
+          "mean": 0.3409886672549571,
+          "n": 300
+        },
+        "e2e": {
+          "p50": 22.440800006734207,
+          "p95": 39.96107999992092,
+          "mean": 26.353879000331897,
+          "n": 300
+        },
+        "decode": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "mean": 0.0,
+          "n": 300
+        },
+        "e2e_decode": {
+          "p50": 22.440800006734207,
+          "p95": 39.96107999992092,
+          "mean": 26.353879000331897,
+          "n": 300
+        },
+        "fps_from_mean_e2e": 37.945078217419386
+      },
+      "parallel": {
+        "detect_track": {
+          "p50": 19.445100013399497,
+          "p95": 39.69843000086258,
+          "mean": 22.91720900160726,
+          "n": 300
+        },
+        "lane": {
+          "p50": 12.213399983011186,
+          "p95": 34.78240000695223,
+          "mean": 16.158674333419185,
+          "n": 300
+        },
+        "fusion": {
+          "p50": 0.30950001382734627,
+          "p95": 0.5297650088323282,
+          "mean": 0.3310980001697317,
+          "n": 300
+        },
+        "e2e": {
+          "p50": 19.78834999317769,
+          "p95": 40.171800012467436,
+          "mean": 23.287918666998547,
+          "n": 300
+        },
+        "decode": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "mean": 0.0,
+          "n": 300
+        },
+        "e2e_decode": {
+          "p50": 19.78834999317769,
+          "p95": 40.171800012467436,
+          "mean": 23.287918666998547,
+          "n": 300
+        },
+        "fps_from_mean_e2e": 42.940720220614054
+      },
+      "_meta": {
+        "argv": [
+          "D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\scripts\\03_latency_pc.py"
+        ],
+        "utc": "20261112T055828Z",
+        "config_sha256": "64e0579b5c9c7dcfb016d7169a9e93c173b13e53bd0163c01939bc46320d77b7",
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "torch": "2.11.0+cu128",
+        "with_decode": false,
+        "fusion_fuc": false,
+        "lane": true,
+        "frame_size": [
+          1242,
+          375
+        ],
+        "warmup": 50,
+        "n": 300,
+        "source": "KITTI Tracking from seq 0000",
+        "detector": {
+          "imgsz": 960,
+          "half": true,
+          "runtime": "ultralytics torch .pt + ByteTrack"
+        },
+        "lane_runtime": "onnxruntime 1.31.1"
+      }
+    },
+    "decode": {
+      "sequential": {
+        "detect_track": {
+          "p50": 12.350000004516914,
+          "p95": 18.570225010626018,
+          "mean": 13.227453666913789,
+          "n": 300
+        },
+        "lane": {
+          "p50": 9.737400003359653,
+          "p95": 27.00267001491739,
+          "mean": 12.786300000443589,
+          "n": 300
+        },
+        "fusion": {
+          "p50": 0.308599992422387,
+          "p95": 0.7193900033598767,
+          "mean": 0.3540150000480935,
+          "n": 300
+        },
+        "e2e": {
+          "p50": 22.99460000358522,
+          "p95": 41.349240008275956,
+          "mean": 26.376639999022398,
+          "n": 300
+        },
+        "decode": {
+          "p50": 7.828899993910454,
+          "p95": 9.560439977212809,
+          "mean": 8.037447999425543,
+          "n": 300
+        },
+        "e2e_decode": {
+          "p50": 30.875299984472804,
+          "p95": 50.0979499600362,
+          "mean": 34.41408799844794,
+          "n": 300
+        },
+        "fps_from_mean_e2e": 37.912334551977175
+      },
+      "parallel": {
+        "detect_track": {
+          "p50": 18.855200003599748,
+          "p95": 37.155269988579676,
+          "mean": 21.951302334297605,
+          "n": 300
+        },
+        "lane": {
+          "p50": 12.349900003755465,
+          "p95": 35.433274997922126,
+          "mean": 16.00931866511625,
+          "n": 300
+        },
+        "fusion": {
+          "p50": 0.31659999513067305,
+          "p95": 0.5228200214332901,
+          "mean": 0.3314563333212088,
+          "n": 300
+        },
+        "e2e": {
+          "p50": 19.21484999184031,
+          "p95": 38.02084501221543,
+          "mean": 22.42060066588844,
+          "n": 300
+        },
+        "decode": {
+          "p50": 7.698750006966293,
+          "p95": 8.987250017526094,
+          "mean": 7.814523999404628,
+          "n": 300
+        },
+        "e2e_decode": {
+          "p50": 27.11194999574218,
+          "p95": 45.87543001980521,
+          "mean": 30.235124665293068,
+          "n": 300
+        },
+        "fps_from_mean_e2e": 44.60183805518816
+      },
+      "_meta": {
+        "argv": [
+          "D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\scripts\\03_latency_pc.py",
+          "--with-decode"
+        ],
+        "utc": "20261112T055908Z",
+        "config_sha256": "64e0579b5c9c7dcfb016d7169a9e93c173b13e53bd0163c01939bc46320d77b7",
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "torch": "2.11.0+cu128",
+        "with_decode": true,
+        "fusion_fuc": false,
+        "lane": true,
+        "frame_size": [
+          1242,
+          375
+        ],
+        "warmup": 50,
+        "n": 300,
+        "source": "KITTI Tracking from seq 0000",
+        "detector": {
+          "imgsz": 960,
+          "half": true,
+          "runtime": "ultralytics torch .pt + ByteTrack"
+        },
+        "lane_runtime": "onnxruntime 1.31.1"
+      }
+    },
+    "decode_fusion": {
+      "sequential": {
+        "detect_track": {
+          "p50": 12.08694999513682,
+          "p95": 15.515574996243231,
+          "mean": 12.460834000182027,
+          "n": 300
+        },
+        "lane": {
+          "p50": 10.361799984821118,
+          "p95": 25.815380006679334,
+          "mean": 12.944266332973106,
+          "n": 300
+        },
+        "fusion": {
+          "p50": 0.5147500050952658,
+          "p95": 0.7929399827844463,
+          "mean": 0.5316220006595055,
+          "n": 300
+        },
+        "e2e": {
+          "p50": 23.31074999528937,
+          "p95": 39.37314997892827,
+          "mean": 25.945522000644512,
+          "n": 300
+        },
+        "decode": {
+          "p50": 7.939999995869584,
+          "p95": 8.95699499815237,
+          "mean": 8.00285333340677,
+          "n": 300
+        },
+        "e2e_decode": {
+          "p50": 31.358549997094087,
+          "p95": 47.34529002744239,
+          "mean": 33.948375334051285,
+          "n": 300
+        },
+        "fps_from_mean_e2e": 38.54229643077364
+      },
+      "parallel": {
+        "detect_track": {
+          "p50": 18.417550003505312,
+          "p95": 36.470799980452284,
+          "mean": 21.149388666672166,
+          "n": 300
+        },
+        "lane": {
+          "p50": 11.732000013580546,
+          "p95": 32.49883498210693,
+          "mean": 15.24234333289011,
+          "n": 300
+        },
+        "fusion": {
+          "p50": 0.5187500064494088,
+          "p95": 0.7140850182622672,
+          "mean": 0.524700665846467,
+          "n": 300
+        },
+        "e2e": {
+          "p50": 18.945200004964136,
+          "p95": 37.51650499762036,
+          "mean": 21.776256999874022,
+          "n": 300
+        },
+        "decode": {
+          "p50": 7.660300005227327,
+          "p95": 8.145930005412083,
+          "mean": 7.671516332581329,
+          "n": 300
+        },
+        "e2e_decode": {
+          "p50": 26.68144999188371,
+          "p95": 45.12151002854807,
+          "mean": 29.447773332455352,
+          "n": 300
+        },
+        "fps_from_mean_e2e": 45.921574125699614
+      },
+      "_meta": {
+        "argv": [
+          "D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\scripts\\03_latency_pc.py",
+          "--with-decode",
+          "--fusion"
+        ],
+        "utc": "20261112T055944Z",
+        "config_sha256": "64e0579b5c9c7dcfb016d7169a9e93c173b13e53bd0163c01939bc46320d77b7",
+        "gpu": "NVIDIA GeForce RTX 5060 Ti",
+        "torch": "2.11.0+cu128",
+        "with_decode": true,
+        "fusion_fuc": true,
+        "lane": true,
+        "frame_size": [
+          1242,
+          375
+        ],
+        "warmup": 50,
+        "n": 300,
+        "source": "KITTI Tracking from seq 0000",
+        "detector": {
+          "imgsz": 960,
+          "half": true,
+          "runtime": "ultralytics torch .pt + ByteTrack"
+        },
+        "lane_runtime": "onnxruntime 1.31.1"
+      }
+    }
+  },
+  "runs_new_info": {
+    "plain": {
+      "cmd": [
+        "D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\scripts\\03_latency_pc.py"
+      ],
+      "folder": "outputs/20261112T055828Z_latency_pc",
+      "gpu_activity_attempts": [
+        {
+          "gpu_before": {
+            "apps": [
+              {
+                "pid": 7472,
+                "name": "ShellHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15020,
+                "name": "CrossDeviceResume.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 22520,
+                "name": "explorer.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7232,
+                "name": "StartMenuExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15344,
+                "name": "SearchHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3856,
+                "name": "msedgewebview2.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17800,
+                "name": "vgtray.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 19928,
+                "name": "TextInputHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 20520,
+                "name": "Zalo.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 6472,
+                "name": "ZaloCall.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 8228,
+                "name": "ShellExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15260,
+                "name": "ApplicationFrameHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7316,
+                "name": "SystemSettings.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7676,
+                "name": "msedge.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 10508,
+                "name": "python.exe",
+                "used": "[N/A]"
+              }
+            ],
+            "util_samples": [
+              10,
+              2,
+              2,
+              2,
+              2
+            ],
+            "util_mean": 3.6,
+            "other_cuda_python_apps": [],
+            "busy": false
+          },
+          "gpu_after": {
+            "apps": [
+              {
+                "pid": 7472,
+                "name": "ShellHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15020,
+                "name": "CrossDeviceResume.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 22520,
+                "name": "explorer.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7232,
+                "name": "StartMenuExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15344,
+                "name": "SearchHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3856,
+                "name": "msedgewebview2.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17800,
+                "name": "vgtray.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 19928,
+                "name": "TextInputHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 20520,
+                "name": "Zalo.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 6472,
+                "name": "ZaloCall.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 8228,
+                "name": "ShellExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15260,
+                "name": "ApplicationFrameHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7316,
+                "name": "SystemSettings.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7676,
+                "name": "msedge.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 10508,
+                "name": "python.exe",
+                "used": "[N/A]"
+              }
+            ],
+            "util_samples": [
+              2,
+              2,
+              2,
+              3,
+              3
+            ],
+            "util_mean": 2.4,
+            "other_cuda_python_apps": [],
+            "busy": false
+          },
+          "overlap_suspected": false
+        }
+      ],
+      "overlap_suspected": false,
+      "stdout_tail": [
+        "WARNING 'half' is deprecated and will be removed in the future. Use 'quantize' instead.",
+        "parallel {'detect_track': 19.45, 'lane': 12.21, 'fusion': 0.31, 'e2e': 19.79, 'decode': 0.0, 'e2e_decode': 19.79} fps=42.9",
+        "wrote D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\outputs\\20261112T055828Z_latency_pc"
+      ]
+    },
+    "decode": {
+      "cmd": [
+        "D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\scripts\\03_latency_pc.py",
+        "--with-decode"
+      ],
+      "folder": "outputs/20261112T055908Z_latency_pc",
+      "gpu_activity_attempts": [
+        {
+          "gpu_before": {
+            "apps": [
+              {
+                "pid": 7472,
+                "name": "ShellHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15020,
+                "name": "CrossDeviceResume.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 22520,
+                "name": "explorer.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7232,
+                "name": "StartMenuExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15344,
+                "name": "SearchHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3856,
+                "name": "msedgewebview2.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17800,
+                "name": "vgtray.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 19928,
+                "name": "TextInputHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 20520,
+                "name": "Zalo.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 6472,
+                "name": "ZaloCall.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 8228,
+                "name": "ShellExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15260,
+                "name": "ApplicationFrameHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7316,
+                "name": "SystemSettings.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7676,
+                "name": "msedge.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 10508,
+                "name": "python.exe",
+                "used": "[N/A]"
+              }
+            ],
+            "util_samples": [
+              3,
+              2,
+              2,
+              3,
+              3
+            ],
+            "util_mean": 2.6,
+            "other_cuda_python_apps": [],
+            "busy": false
+          },
+          "gpu_after": {
+            "apps": [
+              {
+                "pid": 7472,
+                "name": "ShellHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15020,
+                "name": "CrossDeviceResume.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 22520,
+                "name": "explorer.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7232,
+                "name": "StartMenuExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15344,
+                "name": "SearchHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3856,
+                "name": "msedgewebview2.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17800,
+                "name": "vgtray.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 19928,
+                "name": "TextInputHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 20520,
+                "name": "Zalo.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 6472,
+                "name": "ZaloCall.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 8228,
+                "name": "ShellExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15260,
+                "name": "ApplicationFrameHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7316,
+                "name": "SystemSettings.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7676,
+                "name": "msedge.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 10508,
+                "name": "python.exe",
+                "used": "[N/A]"
+              }
+            ],
+            "util_samples": [
+              2,
+              3,
+              3,
+              3,
+              3
+            ],
+            "util_mean": 2.8,
+            "other_cuda_python_apps": [],
+            "busy": false
+          },
+          "overlap_suspected": false
+        }
+      ],
+      "overlap_suspected": false,
+      "stdout_tail": [
+        "WARNING 'half' is deprecated and will be removed in the future. Use 'quantize' instead.",
+        "parallel {'detect_track': 18.86, 'lane': 12.35, 'fusion': 0.32, 'e2e': 19.21, 'decode': 7.7, 'e2e_decode': 27.11} fps=44.6",
+        "wrote D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\outputs\\20261112T055908Z_latency_pc"
+      ]
+    },
+    "decode_fusion": {
+      "cmd": [
+        "D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\scripts\\03_latency_pc.py",
+        "--with-decode",
+        "--fusion"
+      ],
+      "folder": "outputs/20261112T055944Z_latency_pc",
+      "gpu_activity_attempts": [
+        {
+          "gpu_before": {
+            "apps": [
+              {
+                "pid": 7472,
+                "name": "ShellHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15020,
+                "name": "CrossDeviceResume.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 22520,
+                "name": "explorer.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7232,
+                "name": "StartMenuExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15344,
+                "name": "SearchHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3856,
+                "name": "msedgewebview2.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17800,
+                "name": "vgtray.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 19928,
+                "name": "TextInputHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 20520,
+                "name": "Zalo.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 6472,
+                "name": "ZaloCall.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 8228,
+                "name": "ShellExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15260,
+                "name": "ApplicationFrameHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7316,
+                "name": "SystemSettings.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7676,
+                "name": "msedge.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 10508,
+                "name": "python.exe",
+                "used": "[N/A]"
+              }
+            ],
+            "util_samples": [
+              3,
+              3,
+              3,
+              3,
+              2
+            ],
+            "util_mean": 2.8,
+            "other_cuda_python_apps": [],
+            "busy": false
+          },
+          "gpu_after": {
+            "apps": [
+              {
+                "pid": 7472,
+                "name": "ShellHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15020,
+                "name": "CrossDeviceResume.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 22520,
+                "name": "explorer.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7232,
+                "name": "StartMenuExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15344,
+                "name": "SearchHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3856,
+                "name": "msedgewebview2.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17800,
+                "name": "vgtray.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 19928,
+                "name": "TextInputHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 20520,
+                "name": "Zalo.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 6472,
+                "name": "ZaloCall.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 8228,
+                "name": "ShellExperienceHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 15260,
+                "name": "ApplicationFrameHost.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7316,
+                "name": "SystemSettings.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 17600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 3600,
+                "name": "claude.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 7676,
+                "name": "msedge.exe",
+                "used": "[N/A]"
+              },
+              {
+                "pid": 10508,
+                "name": "python.exe",
+                "used": "[N/A]"
+              }
+            ],
+            "util_samples": [
+              2,
+              3,
+              2,
+              2,
+              3
+            ],
+            "util_mean": 2.4,
+            "other_cuda_python_apps": [],
+            "busy": false
+          },
+          "overlap_suspected": false
+        }
+      ],
+      "overlap_suspected": false,
+      "stdout_tail": [
+        "WARNING 'half' is deprecated and will be removed in the future. Use 'quantize' instead.",
+        "parallel {'detect_track': 18.42, 'lane': 11.73, 'fusion': 0.52, 'e2e': 18.95, 'decode': 7.66, 'e2e_decode': 26.68} fps=45.9",
+        "wrote D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\outputs\\20261112T055944Z_latency_pc"
+      ]
+    }
+  },
+  "runs_historical": {
+    "plain": "outputs/20261028T131255Z_latency_pc/latency.json",
+    "decode_fusion": "results/20261106T151843Z_latency_pc/latency.json"
+  },
+  "lane_providers_now": {
+    "requested": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "after_filter": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "clrnet": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "marking": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "ort": "1.31.1"
+  },
+  "gaps_sequential_p50": {
+    "historical_148_vs_18.5": {
+      "total_ms": 129.58260005689226,
+      "ratio": 7.994521315406485,
+      "stages": {
+        "detect_track": {
+          "fast": 9.795699967071414,
+          "slow": 22.345649980707094,
+          "delta_ms": 12.54995001363568,
+          "share_pct": 9.6849036893269
+        },
+        "lane": {
+          "fast": 8.041199995204806,
+          "slow": 120.2072500018403,
+          "delta_ms": 112.16605000663549,
+          "share_pct": 86.55949946782194
+        },
+        "fusion": {
+          "fast": 0.388749991543591,
+          "slow": 1.094950013794005,
+          "delta_ms": 0.7062000222504139,
+          "share_pct": 0.5449805930274297
+        }
+      },
+      "residual_ms": 4.16040001437068
+    },
+    "now_decode_fusion_vs_plain": {
+      "total_ms": 0.8699499885551631,
+      "ratio": 1.0387664427424201,
+      "stages": {
+        "detect_track": {
+          "fast": 12.176949996501207,
+          "slow": 12.08694999513682,
+          "delta_ms": -0.09000000136438757,
+          "share_pct": -10.345422443635185
+        },
+        "lane": {
+          "fast": 9.591549998731352,
+          "slow": 10.361799984821118,
+          "delta_ms": 0.770249986089766,
+          "share_pct": 88.53957080556071
+        },
+        "fusion": {
+          "fast": 0.31755000236444175,
+          "slow": 0.5147500050952658,
+          "delta_ms": 0.19720000273082405,
+          "share_pct": 22.667970035649894
+        }
+      },
+      "residual_ms": -0.007499998901039362
+    },
+    "now_decode_vs_plain (decode flag only)": {
+      "total_ms": 0.5537999968510121,
+      "ratio": 1.0246782644417678,
+      "stages": {
+        "detect_track": {
+          "fast": 12.176949996501207,
+          "slow": 12.350000004516914,
+          "delta_ms": 0.17305000801570714,
+          "share_pct": 31.2477444925415
+        },
+        "lane": {
+          "fast": 9.591549998731352,
+          "slow": 9.737400003359653,
+          "delta_ms": 0.14585000462830067,
+          "share_pct": 26.336223448469692
+        },
+        "fusion": {
+          "fast": 0.31755000236444175,
+          "slow": 0.308599992422387,
+          "delta_ms": -0.008950009942054749,
+          "share_pct": -1.6161087022292915
+        }
+      },
+      "residual_ms": 0.24384999414905906
+    },
+    "now_decode_fusion_vs_decode (--fusion only)": {
+      "total_ms": 0.31614999170415103,
+      "ratio": 1.013748879808949,
+      "stages": {
+        "detect_track": {
+          "fast": 12.350000004516914,
+          "slow": 12.08694999513682,
+          "delta_ms": -0.2630500093800947,
+          "share_pct": -83.20418038354826
+        },
+        "lane": {
+          "fast": 9.737400003359653,
+          "slow": 10.361799984821118,
+          "delta_ms": 0.6243999814614654,
+          "share_pct": 197.50118546445213
+        },
+        "fusion": {
+          "fast": 0.308599992422387,
+          "slow": 0.5147500050952658,
+          "delta_ms": 0.2061500126728788,
+          "share_pct": 65.20639509166625
+        }
+      },
+      "residual_ms": -0.2513499930500984
+    },
+    "now_plain_vs_historical_plain (drift)": {
+      "total_ms": 3.91450003371574,
+      "ratio": 1.2112942162988174,
+      "stages": {
+        "detect_track": {
+          "fast": 9.795699967071414,
+          "slow": 12.176949996501207,
+          "delta_ms": 2.3812500294297934,
+          "share_pct": 60.8315240495592
+        },
+        "lane": {
+          "fast": 8.041199995204806,
+          "slow": 9.591549998731352,
+          "delta_ms": 1.550350003526546,
+          "share_pct": 39.60531332669106
+        },
+        "fusion": {
+          "fast": 0.388749991543591,
+          "slow": 0.31755000236444175,
+          "delta_ms": -0.07119998917914927,
+          "share_pct": -1.81887823645168
+        }
+      },
+      "residual_ms": 0.0540999899385497
+    }
+  },
+  "meta_diff_historical_pair": {
+    "argv": {
+      "a": [
+        "scripts/03_latency_pc.py"
+      ],
+      "b": [
+        "scripts/03_latency_pc.py",
+        "--with-decode",
+        "--fusion"
+      ]
+    },
+    "config_sha256": {
+      "a": "bc6930cc6fc35a4643d77b8118f26851ad4b13ec3fab15ed993d626aa62ca067",
+      "b": "b34c4c02102c78e156a5368cf77013f9207b685b8eda5544aec5d34cd11378d9"
+    },
+    "lane_runtime": {
+      "a": "onnxruntime 1.30.0",
+      "b": "onnxruntime 1.31.1"
+    },
+    "with_decode": {
+      "a": null,
+      "b": true
+    },
+    "fusion_fuc": {
+      "a": null,
+      "b": true
+    }
+  },
+  "meta_diff_now_vs_historical_fast": {
+    "argv": {
+      "a": [
+        "scripts/03_latency_pc.py"
+      ],
+      "b": [
+        "D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\scripts\\03_latency_pc.py"
+      ]
+    },
+    "config_sha256": {
+      "a": "bc6930cc6fc35a4643d77b8118f26851ad4b13ec3fab15ed993d626aa62ca067",
+      "b": "64e0579b5c9c7dcfb016d7169a9e93c173b13e53bd0163c01939bc46320d77b7"
+    },
+    "lane_runtime": {
+      "a": "onnxruntime 1.30.0",
+      "b": "onnxruntime 1.31.1"
+    },
+    "with_decode": {
+      "a": null,
+      "b": false
+    },
+    "fusion_fuc": {
+      "a": null,
+      "b": false
+    },
+    "lane": {
+      "a": null,
+      "b": true
+    }
+  },
+  "explanation": {
+    "historical_gap": "e2e p50 differs by 129.6 ms (x8.0); the largest part is `lane` (8.0 -> 120.2 ms, 87 % of the gap). `decode` (13.4 ms p50 with --with-decode) is a SEPARATE field and is not part of `e2e`, so decoding cannot explain it. The two runs also differ in runtime meta (see meta_diff).",
+    "provider_evidence": "Lane sessions run on CUDA (clrnet, marking) in this environment (ORT 1.31.1).",
+    "flags": "Flags alone do not explain it: with the SAME environment, decode vs plain e2e p50 differ by 0.6 ms and --fusion adds 0.3 ms (fusion stage 0.21 ms)."
+  },
+  "table_md": "| run | pipeline | detect_track | lane | fusion | e2e | decode | e2e_decode |\n|---|---|---:|---:|---:|---:|---:|---:|\n| hist:plain | sequential | 9.8 | 8.0 | 0.4 | 18.5 | \u2013 | \u2013 |\n| hist:plain | parallel | 16.4 | 11.9 | 0.4 | 16.9 | \u2013 | \u2013 |\n| hist:decode_fusion | sequential | 22.3 | 120.2 | 1.1 | 148.1 | 13.4 | 162.6 |\n| hist:decode_fusion | parallel | 26.7 | 113.7 | 1.3 | 116.2 | 15.2 | 131.9 |\n| now:plain | sequential | 12.2 | 9.6 | 0.3 | 22.4 | 0.0 | 22.4 |\n| now:plain | parallel | 19.4 | 12.2 | 0.3 | 19.8 | 0.0 | 19.8 |\n| now:decode | sequential | 12.4 | 9.7 | 0.3 | 23.0 | 7.8 | 30.9 |\n| now:decode | parallel | 18.9 | 12.3 | 0.3 | 19.2 | 7.7 | 27.1 |\n| now:decode_fusion | sequential | 12.1 | 10.4 | 0.5 | 23.3 | 7.9 | 31.4 |\n| now:decode_fusion | parallel | 18.4 | 11.7 | 0.5 | 18.9 | 7.7 | 26.7 |",
+  "gpu_after": {
+    "util_pct": 5,
+    "used_mb": 1105.32421875,
+    "clock_sm_mhz": 1567,
+    "power_w": 16.304,
+    "temp_c": 43
+  },
+  "_meta": {
+    "broken_env_repro": false,
+    "argv": [
+      "scripts/31_reconcile_latency.py"
+    ],
+    "utc": "20261112T055757Z",
+    "config_sha256": "64e0579b5c9c7dcfb016d7169a9e93c173b13e53bd0163c01939bc46320d77b7"
+  }
+}

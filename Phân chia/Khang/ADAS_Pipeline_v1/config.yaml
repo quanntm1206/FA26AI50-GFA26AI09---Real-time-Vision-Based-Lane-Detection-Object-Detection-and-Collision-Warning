@@ -1,0 +1,123 @@
+# ADAS_Pipeline_v1 — single source of truth for paths, models, thresholds.
+# ${VAR} is expanded from the environment; ${VAR:-default} gives a fallback.
+# {root} = env DOAN_ROOT, else the parent of this folder (Do_an). {drive} = drive/anchor of {root}:
+# material + Quân's repo default to a SHORT path {drive}/adas/... because Windows MAX_PATH breaks the lane code.
+
+paths:
+  material: ${ADAS_MATERIAL:-{drive}/adas/Pipeline-material}          # Drive folder "Pipeline-material" (Quân)
+  quan_repo: ${QUAN_REPO:-{drive}/adas/qrepo}                          # FA26AI71-vision-adas @ f4332e7 (lane code)
+  dtt_repo: ${DTT_REPO:-{root}/Distance_TTC_v2}   # Khang distance/TTC module
+  kitti_tracking: ${KITTI_TRACKING:-{root}/00_SHARED_INTEGRATION/canonical/KITTI/Tracking/training}
+  outputs: ${ADAS_OUT:-{root}/ADAS_Pipeline_v1/outputs}
+
+models:
+  clrnet_onnx: ${CLRNET_ONNX:-{root}/07_KHANG_PIPELINE_HANDOFF/models/lane_onnx/clrnet-r18.onnx}
+  clrnet_sha256_prefix: a6f17c53
+  marking_onnx: "{material}/models/marking_c16_ensemble.onnx"
+  detector_pt: "{material}/models/object/yolov8s_best.pt"          # D1 = YOLOv8s ft 960 + RFS
+  detector_sha256_prefix: f5d7772f
+  detector_onnx: "{material}/models/object/d1_rfs_960.onnx"       # same weights, static 960x960 export (phone app)
+  detector_onnx_sha256_prefix: c8572071
+  lane_artifacts: "{material}/lane_artifacts"
+
+lane:
+  frame_size: [1280, 720]   # lane code (phone replica) works on 1280x720 frames for A73; KITTI keeps native size
+  marking_every: 3          # C16 runs every 3rd processed frame, as on the phone
+  providers: [CUDAExecutionProvider, CPUExecutionProvider]
+
+detector:
+  backend: pt              # pt (default, ultralytics .pt) | onnx (d1_rfs_960.onnx, as on the phone; 01_run --detector onnx)
+  imgsz: 960
+  conf: 0.25
+  half: true
+  tracker: bytetrack.yaml
+  # 7 collision classes (BDD names); traffic light / sign / train are dropped at runtime
+  keep_classes: [pedestrian, rider, car, truck, bus, motorcycle, bicycle]
+  vn_remap: false           # true on Vietnamese video: bicycle -> motorcycle (Object report §8.5 rule)
+
+range:
+  # V2 effective-height priors (m), fitted on KITTI train minus holdout (Distance_TTC_v2 report §3.3)
+  # exp/range-v4: V2-M priors = H fitted against the NEAREST face (Z = distance to the near face, not the centre).
+  # Previous (V2 H_eff, centre): {dtt_repo}/outputs/20261028T060235Z_distance_val_yolo/priors_eff.json
+  priors_json: "{dtt_repo}/protocols/priors_near_v2m.json"
+  # E1c (protocols/protocol_e1c_corridor.json): lateral X keeps the previous centre priors, Z for range/THW uses near.
+  lateral_priors_json: "{dtt_repo}/protocols/priors_eff.json"   # committed copy of outputs/20261028T060235Z_distance_val_yolo/priors_eff.json (same SHA)
+  # FUc (Distance_TTC_v2 protocol_v6, Test D3 #3): V2-M fused with the self-calibrated ground plane. Off by default:
+  # needs c_y and a known camera height (KITTI 1.65 m from the protocol; set camera_height_m for another camera).
+  fusion_gp:
+    enabled: false
+    protocol_json: "{dtt_repo}/protocols/protocol_v6.json"
+    camera_height_m: null     # null = the protocol's (KITTI) value
+    offset_window: 2000       # detections kept for the running camera offset
+    offset_min_n: 200         # V2-M only until this many usable detections were seen (v7: p95 offset error ~3 % at 200, ~9 % at 50)
+    offset_ratio_range: [0.7, 1.4]   # exp(offset) outside this -> keep V2-M (KITTI days: 0.96-1.17)
+  # v13: v2m (default, V2-M / FUc as configured) | math (D5: D4 fused cues + track Kalman) | model (L1 ensemble residual head, bundle)
+  method: v2m
+  # detector class -> KITTI prior class. bus/motorcycle/bicycle have no own KITTI prior (assumption, see README)
+  class_to_prior: {car: Car, truck: Truck, bus: Truck, pedestrian: Pedestrian, rider: Cyclist,
+                   motorcycle: Cyclist, bicycle: Cyclist}
+  # exp/range-v7: body type (VTID2 classifier, ONNX) -> per-type height. Did NOT pass the v8 gates on KITTI -> off.
+  vehicle_type:
+    enabled: false
+    onnx: "{dtt_repo}/results/20261109T054330Z_vtype_export/vtype_int8.onnx"
+    meta_json: "{dtt_repo}/results/20261109T054330Z_vtype_export/vtype_meta.json"
+    heights_json: "{dtt_repo}/results/20261109T054326Z_distance_vtype/vt_heights_near.json"
+    apply_to: [car, truck]
+    every_k: 5
+    threads: 1
+
+ttc:
+  fps: 10.0             # processing rate; A73 video is subsampled to 10 fps like the lane runner
+  window: 5
+  max_ttc_s: 10.0
+  warn_s: 2.7
+  critical_s: 1.5
+  min_closing_mps: 0.5
+  # exp/range-v7 (Distance_TTC_v2 protocol_v8_ttc_kf.json): ls5 (E1) | ekf_h (default since 2026-11-09, user decision) | ekf (rejected)
+  filter: ekf_h
+  # v13: filter (= ttc.filter above, default) | math (T3: EKF-h + KLT scale cue) | model (EKF-h + OX-M net cue, bundle)
+  method: filter
+  kf: {sigma_e: 1.5, sigma_a: 10.0, sa_min: 0.05, sa_max: 1.0, sigma_l0: 0.05, sigma_r0: 0.5, gate_nis: 9.0,
+       max_skips: 3, max_jump: 1.3, max_gap_s: 0.25, max_rT: 0.5, min_age: 5,
+       warn_off_s: 3.2, critical_off_s: 1.8, min_hold_s: 0.5}
+
+corridor:
+  # mode: fixed | lane_then_fixed. E1 (KITTI, protocol 990927d) ran lane_then_fixed; it lost to fixed
+  # (alert precision 0.23 vs 0.62, recall 0.75 vs 0.86) -> default switched to fixed AFTER E1 (post-hoc,
+  # to be confirmed on new data). lane_then_fixed stays available for A73 (E2).
+  mode: fixed
+  half_width_m: 1.75    # fixed corridor: |X| <= half lane width (3.5 m lane)
+  lane_margin_px: 0     # lane corridor: box bottom-centre between ego boundaries (+ margin)
+
+fcw:
+  # all_in_path = P0 (any in-corridor object can raise FCW); lead_only = P1 CIPV (closest in-corridor object only).
+  # E1b (protocols/protocol_e1b.json) compares them on KITTI (exploratory).
+  policy: all_in_path
+
+cutin:                  # P2: adjacent-band object drifting into the ego corridor (protocol_e1b.json)
+  enabled: false
+  band_outer_m: 5.25    # adjacent band 1.75 < |X| <= 5.25 m (one and a half 3.5 m lanes)
+  max_z_m: 40.0
+  t_enter_s: 1.0        # warn if predicted time to reach the corridor edge <= this
+  min_lateral_mps: 0.3
+
+ego:                    # GPS ego speed (LaneTeach gps.csv, 01_run.py --gps); unused on KITTI
+  speed_gate_kmh: 5.0   # FCW muted below this own speed (design choice: stop-and-go / red light, not tuned)
+  thw_min_speed_mps: 1.0
+  thw_monitor_s: 2.5    # Mobileye HMW starts monitoring at <= 2.5 s headway (ims.mobileye.com HMW page)
+  thw_red_s: 0.6        # Mobileye Series 5 manual: car icon turns red below 0.6 s
+
+kitti_camera:           # camera-profile-v1 fields not in KITTI calib
+  camera_height_m: 1.65 # Geiger et al., IJRR 2013
+  camera_pitch_deg: 0.0
+
+latency:
+  warmup: 50
+  n_frames: 300
+
+# v13 (exp/math-model-v13): method families of Khang's two modules (Distance_TTC_v2 v12/v13 ladders). Used when
+# range.method != v2m or ttc.method != filter. Bundle = parameters + ONNX models + priors (README "Chế độ math vs model").
+v13:
+  deploy_json: "{dtt_repo}/results/v13_deploy/deploy.json"
+  threads: 1               # ONNX Runtime intra-op threads for the L1 / OX-M nets
+  track_max_age_s: 1.0     # forget a track's filter state after this long unseen

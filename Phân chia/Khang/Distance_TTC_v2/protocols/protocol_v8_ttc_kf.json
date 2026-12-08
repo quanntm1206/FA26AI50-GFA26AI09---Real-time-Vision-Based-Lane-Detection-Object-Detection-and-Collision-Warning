@@ -1,0 +1,48 @@
+{
+  "name": "v8 Kalman TTC (scale-change EKF on [ln scale, 1/TTC])",
+  "locked_utc": "2026-11-09",
+  "tuned_on": {
+    "sequences": ["0000", "0001", "0002", "0003", "0005", "0006", "0007", "0008"],
+    "run": "outputs/20261109T050530Z_ttc_kf_dev",
+    "grid": {"sigma_e": [0.75, 1.0, 1.5, 2.5], "sigma_a": [3.0, 6.0, 10.0, 15.0, 25.0]},
+    "note": "first grid (sigma_e 1.5-4, sigma_a 1.5-6, run 20261109T050326Z) had its optimum on the grid corner, so the grid was widened on dev only"
+  },
+  "selection_rule": "among EKF configs with dev MiD <= 1.05 x best dev MiD, the lowest jitter (SD of frame-to-frame change of r); the goal of the filter is a steadier TTC at no real accuracy cost. Pure MiD-min would pick sigma_e 0.75 / sigma_a 10 (MiD 92.1, jitter 0.076, more flicker).",
+  "ekf_params": {"sigma_e": 1.5, "sigma_a": 10.0},
+  "dev_result_chosen": {"mid_mean": 95.41, "jitter_sd_dr": 0.0695, "coverage": 0.958, "flicker_hyst": 0.355, "false_events_per_hour_hyst": 13.2},
+  "dev_result_LS5": {"mid_mean": 107.40, "jitter_sd_dr": 0.0897, "coverage": 0.989, "flicker_hyst": 0.385, "false_events_per_hour_hyst": 39.5},
+  "eval": {
+    "sequences": ["0010", "0011", "0012", "0014", "0015", "0016", "0017", "0020"],
+    "never_used": ["0018", "0019"],
+    "reference": "nearest-face GT TTC of the E1-near run (ADAS_Pipeline_v1/outputs/20261030T104806Z_e1near)",
+    "methods": ["LS5", "LS9", "EMA", "AB", "KF-lin", "EKF-h", "EKF", "EKF-nogate"],
+    "primary": "paired MiD EKF - LS5 on frames where both have an estimate, bootstrap over tracks (2000, seed 17), 95% CI",
+    "secondary": ["jitter_sd_dr", "extra level changes per track (plain / hysteresis)", "median Warning / Critical onset delay", "event recall", "false events per hour", "TTC error by GT bin"]
+  },
+  "acceptance": {
+    "A1": "paired MiD CI upper bound <= 0 (EKF not less accurate than LS5)",
+    "A2": "jitter_sd_dr(EKF) < jitter_sd_dr(LS5)",
+    "A3": "median Warning onset delay (hysteresis) <= LS5 + 0.2 s",
+    "A4": "event recall (hysteresis) >= LS5",
+    "decision": "all of A1-A4 -> EKF + hysteresis recommended as ttc.filter in the pipeline (flag, default off until the user decides); otherwise LS5 stays and the result is reported as negative"
+  },
+  "amendments_after_eval_opened": {
+    "note": "written 2026-11-09 AFTER the first eval run (outputs/20261109T050635Z_ttc_kf_eval, kept). EKF parameters were NOT changed; only metric bugs that apply to every method were fixed, so every number is reported under both definitions.",
+    "M1_mid_raw_rate": "metric v1 scored MiD only on frames with clamped r > 0; clamping (r*Z <= min_closing -> 0) let each filter drop its own hard frames (selection bias: unpaired EKF 97.3 < LS5 110.8 but paired EKF - LS5 = +14.8). v2 scores MiD on the raw rate (any sign, r*dt < 0.95); clamped r is used for warnings only; jitter on the raw rate.",
+    "M2_windowed_event": "metric v1 counted a track as detected if it warned at ANY time; LS5 'detected' 0017 track 6 with a 3-frame spike 10 s before the GT onset. v2 adds detected_windowed: predicted onset within [GT onset - 1.0 s, last GT warning frame] (config v8.kf.event_window_before_s).",
+    "M3_paired_all": "paired MiD bootstrap reported for every method vs LS5 (was EKF only); phase dev_all scores all methods on dev with the locked parameters.",
+    "finding_dev_selection": "the dev rule compared UNPAIRED MiD (coverage-confounded). Paired on dev, the locked EKF (w+h) was already not better than LS5 (+3.3 [-4.3, 11.7]); the height-only EKF-h (pre-listed ablation, same parameters) was (-8.2 [-13.0, -3.3]). Width adds positive bias (+20 to +28 x1e-4 signed MiD): box width also changes with yaw / lateral motion.",
+    "result_primary_EKF": "eval paired MiD EKF - LS5 = +13.2 [+6.1, +20.6] -> A1 FAILS; locked primary method rejected (negative result).",
+    "result_EKF_h": {
+      "status": "post-hoc choice among pre-listed ablations (supported by dev under the corrected paired metric); evidence level moderate, no untouched confirmation set remains (0018/0019 overlap Test D3)",
+      "A1": "eval paired MiD EKF-h - LS5 = -2.9 [-6.8, +1.1]: not significantly better, not worse (CI upper +1.1 = +1.2% of LS5 MiD) -> strict A1 not met, non-inferior",
+      "A2": "jitter 0.056 vs 0.107 (-48%) -> pass",
+      "A3": "windowed median Warning onset delay -0.35 s vs -0.45 s (+0.10 s) -> pass",
+      "A4": "windowed events 2/3 vs 2/3 (dev 7/8 vs 7/8) -> pass",
+      "also": "extra level changes per track 0.54 vs 1.09 (plain), 0.38 vs 0.62 (hysteresis); false events/hour 44.7 vs 89.3 (3 eval events only: descriptive)"
+    },
+    "decision": "pipeline gets ttc.filter in {ls5, ekf_h} (EKF-h = height-only measurement, sigma_e 1.5, sigma_a 10, NIS gate, hysteresis); default stays ls5 until the user decides, recommendation ekf_h (steadier TTC and warnings, accuracy not measurably different)",
+    "runs": {"dev_all": "outputs/20261109T051139Z_ttc_kf_dev_all", "eval": "outputs/20261109T051147Z_ttc_kf_eval"}
+  },
+  "caveats": ["few FCW events per split (8 on dev): event recall and false events/hour are descriptive, not tested", "onset delay is quantised to the 0.1 s frame period"]
+}

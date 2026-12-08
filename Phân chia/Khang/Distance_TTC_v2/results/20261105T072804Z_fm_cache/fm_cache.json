@@ -1,0 +1,62 @@
+{
+  "test_drop": {
+    "test_label_rows_dropped": 2749,
+    "test_frames_dropped": 358,
+    "banned_day": "D3",
+    "label_rows_used": 49116,
+    "kept_objects": 21193,
+    "near_excluded_z_near_below_min_z": 0,
+    "near_excluded_by_split": {
+      "train": 0,
+      "val": 0
+    },
+    "splits_present": [
+      "train",
+      "val"
+    ],
+    "days_present": [
+      "D1",
+      "D2",
+      "D4"
+    ]
+  },
+  "n_frames": 7123,
+  "n_det": 58431,
+  "n_gt": 21193,
+  "model": "depth-anything/Depth-Anything-V2-Metric-Outdoor-Small-hf",
+  "weights_sha256": "ad065c77a7421ca55159a1f0db9433397a607690f2d76bb8a6fc54b1be7a3124",
+  "n_params": 24785089,
+  "device": "cuda",
+  "ms_per_image": {
+    "mean": 100.244732888582,
+    "p95": 103.3924031233255,
+    "batch": 8
+  },
+  "rois": {
+    "inner": {
+      "x_half": 0.25,
+      "y0": 0.2,
+      "y1": 0.8
+    },
+    "lower": {
+      "x_half": 0.25,
+      "y0": 0.6,
+      "y1": 1.0
+    }
+  },
+  "percentiles": [
+    10,
+    25,
+    50
+  ],
+  "smoke": false,
+  "_meta": {
+    "argv": [
+      "scripts/50_fm_cache.py"
+    ],
+    "seed": 17,
+    "config_sha256": "85dc8e32fb9487d1552a963a52551d21fcb2961624f6b959792e70203959a668",
+    "utc_time": "2026-11-05T07:28:05.250562+00:00",
+    "n_samples": null
+  }
+}

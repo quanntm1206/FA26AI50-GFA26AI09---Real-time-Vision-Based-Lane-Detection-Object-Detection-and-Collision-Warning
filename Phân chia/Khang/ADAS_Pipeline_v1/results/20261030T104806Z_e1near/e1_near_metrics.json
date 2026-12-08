@@ -1,0 +1,313 @@
+{
+  "sets": {
+    "all18": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0010",
+      "0011",
+      "0012",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0018",
+      "0019",
+      "0020"
+    ],
+    "excl_0018_0019": [
+      "0000",
+      "0001",
+      "0002",
+      "0003",
+      "0005",
+      "0006",
+      "0007",
+      "0008",
+      "0010",
+      "0011",
+      "0012",
+      "0014",
+      "0015",
+      "0016",
+      "0017",
+      "0020"
+    ]
+  },
+  "priors": {
+    "old_H_eff_center": "D:\\FPTUNIVERSITY\\Do_an\\Distance_TTC_v2\\outputs\\20261028T060235Z_distance_val_yolo\\priors_eff.json",
+    "near_V2M": "D:/FPTUNIVERSITY/Do_an/Distance_TTC_v2/protocols/priors_near_v2m.json"
+  },
+  "all18": {
+    "video_minutes": 10.918333333333333,
+    "n_matched_object_frames": 19416,
+    "old_H_eff_center": {
+      "ttc": {
+        "near": {
+          "n_gt_ttc_frames": 10682,
+          "n_pred_available": 10129,
+          "coverage": 0.9482306684141546,
+          "mae_s": 1.1148531535578674,
+          "median_abs_err_s": 0.3324847632286012,
+          "signed_mean_s": 0.40809754828546957,
+          "signed_median_s": 0.08626724766188709
+        },
+        "center": {
+          "n_gt_ttc_frames": 10397,
+          "n_pred_available": 9891,
+          "coverage": 0.9513321150331826,
+          "mae_s": 1.074646285301019,
+          "median_abs_err_s": 0.3702001167335629,
+          "signed_mean_s": 0.06917552553877739,
+          "signed_median_s": -0.13542780727681003
+        }
+      },
+      "fcw_fixed_corridor": {
+        "n_rows": 19416,
+        "pred_alert_object_frames": 176,
+        "gt_center": {
+          "gt_alerts": 127,
+          "tp": 109,
+          "false_alert_object_frames": 67,
+          "precision": 0.6193181818181818,
+          "recall": 0.8582677165354331,
+          "false_alerts_per_min": 6.136467714852694,
+          "false_alert_frames": 60,
+          "false_alert_frames_per_min": 5.495344222256144
+        },
+        "gt_near": {
+          "gt_alerts": 167,
+          "tp": 119,
+          "false_alert_object_frames": 57,
+          "precision": 0.6761363636363636,
+          "recall": 0.7125748502994012,
+          "false_alerts_per_min": 5.220577011143337,
+          "false_alert_frames": 52,
+          "false_alert_frames_per_min": 4.762631659288658
+        }
+      }
+    },
+    "near_V2M": {
+      "ttc": {
+        "near": {
+          "n_gt_ttc_frames": 10682,
+          "n_pred_available": 10117,
+          "coverage": 0.9471072832802846,
+          "mae_s": 1.0981508848486594,
+          "median_abs_err_s": 0.3312925414633966,
+          "signed_mean_s": 0.390556980943933,
+          "signed_median_s": 0.08616923949832911
+        },
+        "center": {
+          "n_gt_ttc_frames": 10397,
+          "n_pred_available": 9882,
+          "coverage": 0.950466480715591,
+          "mae_s": 1.0674112389406902,
+          "median_abs_err_s": 0.3692955687396058,
+          "signed_mean_s": 0.06102474988904754,
+          "signed_median_s": -0.13564282201266098
+        }
+      },
+      "fcw_fixed_corridor": {
+        "n_rows": 19416,
+        "pred_alert_object_frames": 202,
+        "gt_center": {
+          "gt_alerts": 127,
+          "tp": 115,
+          "false_alert_object_frames": 87,
+          "precision": 0.5693069306930693,
+          "recall": 0.905511811023622,
+          "false_alerts_per_min": 7.968249122271409,
+          "false_alert_frames": 79,
+          "false_alert_frames_per_min": 7.235536559303923
+        },
+        "gt_near": {
+          "gt_alerts": 167,
+          "tp": 126,
+          "false_alert_object_frames": 76,
+          "precision": 0.6237623762376238,
+          "recall": 0.7544910179640718,
+          "false_alerts_per_min": 6.960769348191116,
+          "false_alert_frames": 70,
+          "false_alert_frames_per_min": 6.411234925965502
+        }
+      }
+    }
+  },
+  "excl_0018_0019": {
+    "video_minutes": 8.588333333333333,
+    "n_matched_object_frames": 14313,
+    "old_H_eff_center": {
+      "ttc": {
+        "near": {
+          "n_gt_ttc_frames": 8384,
+          "n_pred_available": 8091,
+          "coverage": 0.9650524809160306,
+          "mae_s": 0.9316674043956691,
+          "median_abs_err_s": 0.26507987711768255,
+          "signed_mean_s": 0.349582022348637,
+          "signed_median_s": 0.08443085733482913
+        },
+        "center": {
+          "n_gt_ttc_frames": 8180,
+          "n_pred_available": 7919,
+          "coverage": 0.9680929095354524,
+          "mae_s": 0.8967236292485262,
+          "median_abs_err_s": 0.2955945506284863,
+          "signed_mean_s": 0.026258775572357246,
+          "signed_median_s": -0.13463617443720222
+        }
+      },
+      "fcw_fixed_corridor": {
+        "n_rows": 14313,
+        "pred_alert_object_frames": 109,
+        "gt_center": {
+          "gt_alerts": 74,
+          "tp": 67,
+          "false_alert_object_frames": 42,
+          "precision": 0.6146788990825688,
+          "recall": 0.9054054054054054,
+          "false_alerts_per_min": 4.890355132932273,
+          "false_alert_frames": 35,
+          "false_alert_frames_per_min": 4.075295944110227
+        },
+        "gt_near": {
+          "gt_alerts": 108,
+          "tp": 77,
+          "false_alert_object_frames": 32,
+          "precision": 0.7064220183486238,
+          "recall": 0.7129629629629629,
+          "false_alerts_per_min": 3.7259848631864934,
+          "false_alert_frames": 27,
+          "false_alert_frames_per_min": 3.1437997283136037
+        }
+      },
+      "distance": {
+        "near": {
+          "absrel": 0.15316552484471976,
+          "absrel_ci95": [
+            0.13160881636874283,
+            0.173605776597219
+          ],
+          "bias_rel": 0.13259920013614374,
+          "bias_m": 2.505327484421534,
+          "mae_m": 3.0842419381017208
+        },
+        "center": {
+          "absrel": 0.08491944341265745,
+          "absrel_ci95": [
+            0.07579381488978928,
+            0.0954456850766801
+          ],
+          "bias_rel": 0.027040028993034707,
+          "bias_m": 0.7486799820635701,
+          "mae_m": 2.125751341900286
+        }
+      }
+    },
+    "near_V2M": {
+      "ttc": {
+        "near": {
+          "n_gt_ttc_frames": 8384,
+          "n_pred_available": 8086,
+          "coverage": 0.964456106870229,
+          "mae_s": 0.9196420167934007,
+          "median_abs_err_s": 0.26447090911322074,
+          "signed_mean_s": 0.33719670067386864,
+          "signed_median_s": 0.08435741839376149
+        },
+        "center": {
+          "n_gt_ttc_frames": 8180,
+          "n_pred_available": 7915,
+          "coverage": 0.96760391198044,
+          "mae_s": 0.8930481857006833,
+          "median_abs_err_s": 0.295317111362869,
+          "signed_mean_s": 0.022143425591828927,
+          "signed_median_s": -0.13486327411466892
+        }
+      },
+      "fcw_fixed_corridor": {
+        "n_rows": 14313,
+        "pred_alert_object_frames": 123,
+        "gt_center": {
+          "gt_alerts": 74,
+          "tp": 70,
+          "false_alert_object_frames": 53,
+          "precision": 0.5691056910569106,
+          "recall": 0.9459459459459459,
+          "false_alerts_per_min": 6.17116242965263,
+          "false_alert_frames": 45,
+          "false_alert_frames_per_min": 5.239666213856006
+        },
+        "gt_near": {
+          "gt_alerts": 108,
+          "tp": 81,
+          "false_alert_object_frames": 42,
+          "precision": 0.6585365853658537,
+          "recall": 0.75,
+          "false_alerts_per_min": 4.890355132932273,
+          "false_alert_frames": 36,
+          "false_alert_frames_per_min": 4.1917329710848055
+        }
+      },
+      "distance": {
+        "near": {
+          "absrel": 0.08939269651116385,
+          "absrel_ci95": [
+            0.07804916461110042,
+            0.10225106059821998
+          ],
+          "bias_rel": 0.03313784140986628,
+          "bias_m": 0.2235559731982777,
+          "mae_m": 1.8071025207242533
+        },
+        "center": {
+          "absrel": 0.09096709697420477,
+          "absrel_ci95": [
+            0.08143231690386693,
+            0.10121035160369106
+          ],
+          "bias_rel": -0.06243170778253986,
+          "bias_m": -1.533091529159686,
+          "mae_m": 2.1510617544081967
+        }
+      }
+    }
+  },
+  "sanity_vs_original_e1": {
+    "e1_fixed_tp_pred_gt": [
+      109,
+      176,
+      127
+    ],
+    "rescored_fixed_tp_pred_gt": [
+      109,
+      176,
+      127
+    ],
+    "e1_ttc_sc_mae_s": 1.074646285301019,
+    "rescored_ttc_sc_mae_center_s": 1.074646285301019
+  },
+  "_meta": {
+    "argv": [
+      "scripts/20_e1_near_reference.py"
+    ],
+    "utc": "20261030T104806Z",
+    "reused_e1": "D:\\FPTUNIVERSITY\\Do_an\\ADAS_Pipeline_v1\\outputs\\20261028T130305Z_e1",
+    "config_sha256": "df56ba2eb83c267c785e45933c93515dde75e2df00f7943b111d8dfc9ffeeaaf",
+    "near_priors_sha256": "0cb5c08a34f985cf4214ab5076226b35f8d893a76a651080a161dcd89b1729c1",
+    "old_priors_sha256": "21eab3318b119d251679df0b2fda31fe1b10a44b045eddcfdedc4f19b2e52880",
+    "detector_run": "D1 not re-run: track cache of the E1 run re-used (detections do not depend on the prior)",
+    "distance_scoring_excludes": [
+      "0018",
+      "0019"
+    ],
+    "distance_exclusion_reason": "0018/0019 overlap Test D3",
+    "lane_gate": "not re-evaluated"
+  }
+}

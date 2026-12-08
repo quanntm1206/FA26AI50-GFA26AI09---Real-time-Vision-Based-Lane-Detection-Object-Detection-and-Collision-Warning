@@ -1,0 +1,1 @@
+GT in this run = lidar_p10 = 10th percentile (np.percentile) of in-box depth: OUR definition, NOT DistFormer's. DistFormer's exact GT is df_exact, see protocols/protocol_v11_A1.json and the A1 run outputs/20261112T142933Z_v11_baselines_A1/.

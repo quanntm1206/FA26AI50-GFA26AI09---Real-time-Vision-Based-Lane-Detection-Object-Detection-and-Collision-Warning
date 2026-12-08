@@ -1,0 +1,20 @@
+{
+  "train": {
+    "url": "https://raw.githubusercontent.com/charlesq34/frustum-pointnets/master/kitti/image_sets/train.txt",
+    "sha256": "b6417a1d9b18c8fdb085128e633d28ff321b7674a6d1b3841b8f43d865b281cb",
+    "n_ids": 3712,
+    "n_unique": 3712,
+    "file_ends_with_newline": false
+  },
+  "val": {
+    "url": "https://raw.githubusercontent.com/charlesq34/frustum-pointnets/master/kitti/image_sets/val.txt",
+    "sha256": "657ac4bcc1e156e5b106a4ca18e1f88e012787ea1d2b5d0adeea97fee903fa86",
+    "n_ids": 3769,
+    "n_unique": 3769,
+    "file_ends_with_newline": false
+  },
+  "overlap": 0,
+  "union": 7481,
+  "discrepancy": "val.txt has 3769 ids (train 3712); 3712+3769=7481 = all KITTI Object training images. DistFormer (ar5iv 2401.03191) states 3712/3768, which sums to 7480; the 3768 appears to be a miscount (wc -l gives 3768 because the last line has no trailing newline).",
+  "identical_to_existing_protocols/kitti_3dop_split": true
+}

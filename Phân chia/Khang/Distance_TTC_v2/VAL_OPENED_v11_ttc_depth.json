@@ -1,0 +1,8 @@
+{
+  "opened_utc": "2026-11-12T18:21:04Z",
+  "opening": "v11 step 3a (TTC from depth): B1-eval (KITTI Tracking eval sequences, third use after v8 and v10) and K-40 (SF2015, used by v10 and the TPCV re-fine-tune) scored with DepthEKF / HybridEKF",
+  "protocol": "protocols/protocol_v11_ttc_depth.json",
+  "protocol_commit": "77a0d45ab0d68da1e903e6bb26bfe8610706128d",
+  "purpose": "one run of scripts/95_v11_ttc_depth.py --phase eval; D1/D2/D3 and K1 are descriptive, leakage-free subset primary",
+  "tuning_data": "Tracking DEV sequences only (outputs/*_v11_ttc_depth_dev); no B1-eval or K-40 label was read before this lock (code-path debug used DEV sequences and 20 K-160 scenes)"
+}

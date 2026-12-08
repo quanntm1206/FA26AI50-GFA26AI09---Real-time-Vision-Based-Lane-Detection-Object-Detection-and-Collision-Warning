@@ -1,0 +1,212 @@
+{
+  "about": "Input runs of every reported number. dtt.config.latest_run returns these folders (outputs/<pin> or the committed copy results/<pin>) instead of the newest one. Set env DTT_UNPINNED=1 to use the newest run. scripts/90_snapshot_results.py copies the listed files into results/.",
+  "pins": {
+    "split": "20261028T060159Z_split",
+    "distance_val_yolo": "20261028T060235Z_distance_val_yolo",
+    "ablation_val": "20261028T060235Z_ablation_val",
+    "disnet_reference": "20261030T095348Z_disnet_reference",
+    "lodo": "20261030T104002Z_lodo",
+    "fm_cache": "20261105T072804Z_fm_cache",
+    "select_v6": "20261105T073909Z_select_v6",
+    "lodo_v6": "20261105T073927Z_lodo_v6",
+    "focal_eval": "20261103T141454Z_focal_eval",
+    "vtype_summary": "20261109T053625Z_vtype_summary",
+    "vtype_kitti": "20261109T054033Z_vtype_kitti",
+    "distance_vtype": "20261109T054326Z_distance_vtype",
+    "vtype_export": "20261109T054330Z_vtype_export",
+    "ttc_kf_dev": "20261109T050530Z_ttc_kf_dev",
+    "ttc_kf_dev_all": "20261109T051139Z_ttc_kf_dev_all",
+    "ttc_kf_eval": "20261109T051147Z_ttc_kf_eval",
+    "sf15_overlap": "20261110T100447Z_sf15_overlap",
+    "exp_p3_kitti_sf15": "20261110T101722Z_exp_p3_kitti_sf15",
+    "exp_p3_driving_sf15": "20261110T101915Z_exp_p3_driving_sf15",
+    "exp_p4_demo_sf15": "20261110T102050Z_exp_p4_demo_sf15",
+    "exp_p5_tpcv_kitti_sf15": "20261110T102427Z_exp_p5_tpcv_kitti_sf15",
+    "exp_p3_driving_tracking": "20261110T102035Z_exp_p3_driving_tracking",
+    "exp_p5_tpcv_kitti_tracking": "20261110T110653Z_exp_p5_tpcv_kitti_tracking",
+    "ttcnet_mnv4_s17": "20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17",
+    "ttcnet_mnv4_s29": "20261110T125312Z_ttcnet_mobilenetv4_conv_small_s29",
+    "ttcnet_mnv4_s41": "20261110T133049Z_ttcnet_mobilenetv4_conv_small_s41",
+    "ttcnet_lite0_s17": "20261110T122515Z_ttcnet_efficientnet_lite0_s17",
+    "ttcnet_mnv4_nos1_s17": "20261110T135321Z_ttcnet_mobilenetv4_conv_small_nos1_s17",
+    "ttcnet_export": "20261110T123018Z_ttcnet_export",
+    "ttc_v10_dev": "20261110T124102Z_ttc_v10_dev",
+    "ttc_v10_eval": "20261110T134550Z_ttc_v10_eval",
+    "sf15_object_k160": "20261110T121529Z_sf15_object_k160",
+    "sf15_object_k40": "20261110T134641Z_sf15_object_k40",
+    "ttcnet_export_allops": "20261110T122539Z_ttcnet_export",
+    "ttc_v10_dev_first": "20261110T110947Z_ttc_v10_dev"
+  },
+  "snapshot": {
+    "20261028T060159Z_split": [
+      "split.json",
+      "summary.json",
+      "dhash.npy"
+    ],
+    "20261028T060235Z_distance_val_yolo": [
+      "distance.json",
+      "priors_eff.json"
+    ],
+    "20261028T060235Z_ablation_val": [
+      "ablation.json",
+      "ablation.md"
+    ],
+    "20261028T060818Z_ablation_test": [
+      "ablation.json",
+      "ablation.md"
+    ],
+    "20261028T060818Z_distance_test_yolo": [
+      "distance.json"
+    ],
+    "20261028T060247Z_ttc_gt": [
+      "ttc_metrics.json"
+    ],
+    "20261028T060251Z_ttc_yolo": [
+      "ttc_metrics.json"
+    ],
+    "20261030T094659Z_audit_accuracy": [
+      "audit_accuracy.json"
+    ],
+    "20261030T094814Z_audit_repeatability": [
+      "audit_repeatability.json"
+    ],
+    "20261030T095348Z_disnet_reference": [
+      "disnet_reference.json",
+      "disnet_val_predictions.csv"
+    ],
+    "20261030T100556Z_select_on_val": [
+      "select_on_val.json",
+      "cand_geometry.json"
+    ],
+    "20261030T104002Z_lodo": [
+      "lodo.json"
+    ],
+    "20261030T104037Z_confirm": [
+      "confirm.json"
+    ],
+    "20261103T141454Z_focal_eval": [
+      "focal_eval.json"
+    ],
+    "20261105T072804Z_fm_cache": [
+      "fm_cache.json",
+      "det_fm.csv",
+      "gt_fm.csv"
+    ],
+    "20261105T073909Z_select_v6": [
+      "select_v6.json",
+      "protocol_v6_draft.json"
+    ],
+    "20261105T073927Z_lodo_v6": [
+      "lodo_v6.json"
+    ],
+    "20261105T074034Z_test3_confirm": [
+      "test3_confirm.json"
+    ],
+    ".": [
+      "TEST_OPENED_1st_prefix.json",
+      "TEST_OPENED.json",
+      "TEST_OPENED_3rd.json",
+      "TEST_ANALYSIS_3b.json"
+    ],
+    "20261106T150959Z_v7_analysis": [
+      "v7_analysis.json"
+    ],
+    "20261106T151433Z_test3_analysis": [
+      "test3_analysis.json",
+      "test3_per_object.csv"
+    ],
+    "20261106T151542Z_standard_split": [
+      "standard_split.json"
+    ],
+    "20261106T152526Z_ttc_standard": [
+      "ttc_standard.json",
+      "fcw_events.csv"
+    ],
+    "20261109T053625Z_vtype_summary": [
+      "vtype_summary.json"
+    ],
+    "20261109T054033Z_vtype_kitti": [
+      "grid_val_by_pred.jpg",
+      "vtype_kitti.json"
+    ],
+    "20261109T054326Z_distance_vtype": [
+      "distance_vtype.json",
+      "vt_heights_near.json"
+    ],
+    "20261109T054330Z_vtype_export": [
+      "export.json",
+      "vtype_fp32.onnx",
+      "vtype_int8.onnx",
+      "vtype_meta.json"
+    ],
+    "20261109T050530Z_ttc_kf_dev": [
+      "ttc_kf_dev.json"
+    ],
+    "20261109T051139Z_ttc_kf_dev_all": [
+      "ttc_kf_dev_all.json"
+    ],
+    "20261109T051147Z_ttc_kf_eval": [
+      "ttc_kf_eval.json"
+    ],
+    "20261109T051226Z_vtype_mobilenetv4_conv_small_s41": [
+      "run.json"
+    ],
+    "20261110T100447Z_sf15_overlap": [
+      "overlap.json"
+    ],
+    "20261110T101722Z_exp_p3_kitti_sf15": [
+      "summary.json"
+    ],
+    "20261110T101915Z_exp_p3_driving_sf15": [
+      "summary.json"
+    ],
+    "20261110T102050Z_exp_p4_demo_sf15": [
+      "summary.json"
+    ],
+    "20261110T102427Z_exp_p5_tpcv_kitti_sf15": [
+      "summary.json"
+    ],
+    "20261110T102035Z_exp_p3_driving_tracking": [
+      "summary.json"
+    ],
+    "20261110T110653Z_exp_p5_tpcv_kitti_tracking": [
+      "summary.json"
+    ],
+    "20261110T115702Z_ttcnet_mobilenetv4_conv_small_s17": [
+      "run.json"
+    ],
+    "20261110T125312Z_ttcnet_mobilenetv4_conv_small_s29": [
+      "run.json"
+    ],
+    "20261110T133049Z_ttcnet_mobilenetv4_conv_small_s41": [
+      "run.json"
+    ],
+    "20261110T122515Z_ttcnet_efficientnet_lite0_s17": [
+      "run.json"
+    ],
+    "20261110T135321Z_ttcnet_mobilenetv4_conv_small_nos1_s17": [
+      "run.json"
+    ],
+    "20261110T123018Z_ttcnet_export": [
+      "oxm_meta.json"
+    ],
+    "20261110T124102Z_ttc_v10_dev": [
+      "ttc_v10_dev.json"
+    ],
+    "20261110T134550Z_ttc_v10_eval": [
+      "ttc_v10_eval.json"
+    ],
+    "20261110T121529Z_sf15_object_k160": [
+      "sf15_object.json"
+    ],
+    "20261110T134641Z_sf15_object_k40": [
+      "sf15_object.json"
+    ],
+    "20261110T122539Z_ttcnet_export": [
+      "oxm_meta.json"
+    ],
+    "20261110T110947Z_ttc_v10_dev": [
+      "ttc_v10_dev.json"
+    ]
+  }
+}

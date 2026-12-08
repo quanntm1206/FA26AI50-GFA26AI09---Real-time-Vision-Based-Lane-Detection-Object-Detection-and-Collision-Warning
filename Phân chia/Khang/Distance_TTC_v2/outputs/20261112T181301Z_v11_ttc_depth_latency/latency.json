@@ -1,0 +1,37 @@
+{
+ "crop_geom_fuc": {
+  "mean_ms": 0.29440933440734324,
+  "median_ms": 0.2632500109029934,
+  "p95_ms": 0.40845999610610306
+ },
+ "head_int8_s17": {
+  "mean_ms": 0.8575856666235874,
+  "median_ms": 0.7848500099498779,
+  "p95_ms": 1.1269349837675695
+ },
+ "ekf_depth": {
+  "mean_ms": 0.012909333357432237,
+  "median_ms": 0.0048000074457377195,
+  "p95_ms": 0.03615001187426971
+ },
+ "ekf_hybrid": {
+  "mean_ms": 0.05277000125109529,
+  "median_ms": 0.0508499942952767,
+  "p95_ms": 0.08459000382572414
+ },
+ "ekf_h": {
+  "mean_ms": 0.01711599975048254,
+  "median_ms": 0.015199999324977398,
+  "p95_ms": 0.031085003865882775
+ },
+ "total": {
+  "mean_ms": 1.2540123348784011,
+  "median_ms": 1.1618499993346632,
+  "p95_ms": 1.6310349761624825
+ },
+ "n": 300,
+ "threads": 1,
+ "fuc_one_vs_batch_max_rel_diff": 0.0,
+ "note": "one network (seed 17 int8) per detection; the locked 3-seed ensemble head costs ~3x head_int8_s17; total does not include image decode or YOLO",
+ "total_ensemble3_est_mean_ms": 2.969183668125576
+}

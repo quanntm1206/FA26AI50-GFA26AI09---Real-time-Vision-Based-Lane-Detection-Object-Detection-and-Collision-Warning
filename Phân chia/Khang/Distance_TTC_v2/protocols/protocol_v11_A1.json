@@ -1,0 +1,97 @@
+{
+ "name": "v11 amendment A1: GT definition fix (DistFormer-exact GT), methods and fits unchanged",
+ "date_utc": "2026-11-12",
+ "amends": "protocols/protocol_v11.json (locked at e6dbf7f; step-1 val opened at 1ffe727, results 24ae2be)",
+ "reason": "After the step-1 val run, DistFormer's KITTI GT code was read (github.com/apanariello4/DistFormer @20922ce): the GT is NOT the 10th percentile of depth. protocol_v11.json defined the primary GT as np.percentile(depth, 10) of in-box points; that is our own definition, not DistFormer's. The step-1 val numbers therefore compare against the paper under a different GT definition. This is a post-hoc correction of the GT definition (discovered after val was opened), not a change of methods; the step-1 results stay on record and are labelled 'ours (LiDAR-p10), not DistFormer's'.",
+ "evidence": {
+  "repo": "github.com/apanariello4/DistFormer",
+  "commit": "20922ce",
+  "files": [
+   "dataset/get_gt.py (gt_distances)",
+   "dataset/kitti_ds.py",
+   "utils/metrics.py",
+   "dataset/kitti/calibration.py (bbox_rect_to_lidar, rect_to_lidar)",
+   "dataset/kitti/kitti_utils.py (boxes_to_corners_3d, is_within_3d_box)"
+  ],
+  "raw_urls_read": "https://raw.githubusercontent.com/apanariello4/DistFormer/20922ce/<file>"
+ },
+ "gt_df_exact": {
+  "column": "df_exact",
+  "role": "primary (replaces lidar_p10)",
+  "code": "src/dtt/v11/gt_lidar.py gt_distformer_exact",
+  "procedure": [
+   "3D label boxes (camera-rect bottom centre, h,w,l,ry) -> velodyne frame as bbox_rect_to_lidar: centre = inv((R0_ext.Tr_ext)^T) applied to the row vector, z += h/2 (bottom -> centre), OpenPCDet box [x,y,z,dx=l,dy=w,dz=h,heading=-(pi/2+ry)], corners via boxes_to_corners_3d",
+   "points = all velodyne xyz (no FOV restriction); in-box = scipy Delaunay(8 corners).find_simplex(points) >= 0 (an AABB prefilter with 1 cm margin is used for speed only)",
+   "points_in_box sorted ascending by VELODYNE z (height), keypoint_idx = int(0.1*N) (0-based), distance = camera-rect z of that point = (R0 . Tr . p)[2]",
+   "empty box -> -1"
+  ],
+  "known_differences": "float32 calib/points as in the authors' code; argsort tie order is numpy's default; objects whose box centre is behind the camera plane (Z<=0, large near vans) can still get df_exact>0 as in the authors' code (no FOV rule)",
+  "gt_table_run": "outputs/20261112T141711Z_v11_gt_A1",
+  "unit_tests": "tests/test_v11_gt.py (synthetic points; sort by velodyne z not depth; hull vs oriented-box test)"
+ },
+ "dataset_rule_in_authors_code": "drop DontCare; drop distance < 0 (train AND val); metric mask y_true > 0; no max distance; ABS = mean(|pred-true|/true); classes_to_keep default 'all' (all KITTI classes except DontCare) while the paper text says 'All' = Car/Pedestrian/Cyclist: CONFLICT RECORDED, both reported",
+ "filters": {
+  "df_code": {
+   "classes": [
+    "Car",
+    "Van",
+    "Truck",
+    "Tram",
+    "Pedestrian",
+    "Cyclist"
+   ],
+   "rule": "df_exact > 0; all non-DontCare KITTI classes EXCEPT Misc and Person_sitting, for which no prior / DisNet class dimension is fitted in step 1 (counts of the dropped objects are reported in coverage.dropped_no_prior_class). Label 'all classes (code default)'."
+  },
+  "df_paper3": {
+   "classes": [
+    "Car",
+    "Pedestrian",
+    "Cyclist"
+   ],
+   "rule": "df_exact > 0; Car/Pedestrian/Cyclist (paper text)"
+  },
+  "car_only": {
+   "classes": [
+    "Car"
+   ],
+   "rule": "df_exact > 0; Car"
+  }
+ },
+ "boxes": "unchanged from protocol_v11.json (gt: label 2D box; yolo: YOLOv10s matched 1-1 IoU>=0.5 against the evaluated objects of the frame)",
+ "methods": "UNCHANGED: B1, V2-M, V2-M-L, FUc, B2e, FUc-L, B2e-L with the same train-only fits, seeds 17/29/41, bootstrap (cluster dHash, 2000, seed 17). scripts/92 imports scripts/91 and calls its fit_all / predict_methods / evaluate. V2-M-L, FUc-L, B2e-L still fit to lidar_p10 (our definition); no method is re-fitted to df_exact.",
+ "old_rows": "outputs/20261112T140946Z_v11_baselines/results.{json,md} are kept as is; their GT (lidar_p10) is 'ours (10th percentile of in-box depth), not DistFormer's'. They are not re-run.",
+ "data": {
+  "split_dir": "protocols/split_3dop (unchanged, hashes in protocol_v11.json)",
+  "gt_run_A1": "outputs/20261112T141711Z_v11_gt_A1",
+  "objects_csv_sha256_A1": "de938c2a7ac3dab15867016dacc3a885a42aeba2b753b798a3a868feb3c0845a",
+  "dhash_clusters": "unchanged: outputs/20261112T134657Z_v11_gt/dhash_object_{train,val}.npy (the A1 run skipped the leakage audit)",
+  "consistency_check": "scripts/92 asserts lidar_p10, n_points of the A1 table equal the step-1 table row by row"
+ },
+ "paper_numbers": {
+  "source": "https://ar5iv.labs.arxiv.org/html/2401.03191 Table C (Appendix G), re-read 2026-11-12",
+  "rows": {
+   "DistFormer (+MoM)": {
+    "Car": "9.97",
+    "Pedestrian": "5.67",
+    "Cyclist": "8.01",
+    "All": "10.39"
+   },
+   "DisNet (run by DistFormer authors)": {
+    "Car": "26.49",
+    "Pedestrian": "7.69",
+    "Cyclist": "12.13",
+    "All": "25.30"
+   }
+  },
+  "note": "All = 10.39 for DistFormer and 25.30 for DisNet* in the paper tables; the paper does not say whether All includes Van/Truck/Tram"
+ },
+ "gating": "no gate in A1; it is a re-scoring of unchanged methods. Step-2 gates are set in protocols/protocol_v11_step2.json.",
+ "code_sha256": {
+  "src/dtt/v11/gt_lidar.py": "279c0b85e7985d6bd91c78eab0ce4bb1960db490d27673c8e0093a701899f771",
+  "src/dtt/v11/baselines.py": "dd016f994896e3b989e41d4b91551b6b50c18063237b2944b5ff43d41f34f4b1",
+  "scripts/90_v11_gt.py": "ce1e496762f3fbf6722968cf1d2b0d0579d9cb788441ead60d1575f5b7cbf9cb",
+  "scripts/91_v11_baselines.py": "04718a23f5b45c6e6436b7e3141d86b5ae889abc04ff1f34f1b3c097e231e260",
+  "scripts/92_v11_baselines_A1.py": "492d7ac571858fd955e9a46cf6a9c4c4142d6252a67546215d0a42ecce8703be"
+ },
+ "opening_rule": "val is read by scripts/92_v11_baselines_A1.py --eval-split val only, once, after VAL_OPENED_v11_step1_A1.json is committed. The train diagnosis (--eval-split train) is in-sample and never reads val labels."
+}

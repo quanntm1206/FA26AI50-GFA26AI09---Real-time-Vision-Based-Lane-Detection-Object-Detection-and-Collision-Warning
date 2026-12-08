@@ -1,0 +1,101 @@
+{
+  "url": "https://s3.eu-central-1.amazonaws.com/avg-kitti/data_tracking_oxts.zip",
+  "zip": "data_tracking_oxts.zip",
+  "zip_bytes": 8352970,
+  "zip_sha256": "0b93e47a01d9479b7aeffcad50c0a08566f723119b6dfb7a11da3466acaf02de",
+  "extracted_to": "data/canonical/KITTI/Tracking/training/oxts",
+  "note": "zip holds 21 training + test oxts; only the 18 sequences that have image_02 locally were extracted",
+  "sequences": {
+    "0000": {
+      "oxts_lines": 154,
+      "images": 154,
+      "sha256": "a887773dd5c9ac5e70aebd73f75dc2b9695856fbab9e34daef434ba04a50f270"
+    },
+    "0001": {
+      "oxts_lines": 447,
+      "images": 447,
+      "sha256": "648f32c9c1a1436bdb9d0250f3c667086fd4f20d46f407118676db69992327a2"
+    },
+    "0002": {
+      "oxts_lines": 233,
+      "images": 233,
+      "sha256": "d391ad000620656dfcf79a66dd24b176cbcbb33a95247daed9a0593c7c0188c0"
+    },
+    "0003": {
+      "oxts_lines": 144,
+      "images": 144,
+      "sha256": "995b1d1881ad4a9325102455acb2c0bf08edcfb05d72a1ce588d65e72faf32c2"
+    },
+    "0005": {
+      "oxts_lines": 297,
+      "images": 297,
+      "sha256": "1acc32795c967a443bd5b27aa5becd24429c1ee92f7c7d23dd7e0c0c56aac5b9"
+    },
+    "0006": {
+      "oxts_lines": 270,
+      "images": 270,
+      "sha256": "1babadbc3516e903075179f90f96dacb99651092a4f13f2e681ece4f492640db"
+    },
+    "0007": {
+      "oxts_lines": 800,
+      "images": 800,
+      "sha256": "cceaac21462898f57da37c2da007ad02311078d4b389b93f26275407299327b2"
+    },
+    "0008": {
+      "oxts_lines": 390,
+      "images": 390,
+      "sha256": "4818a947f1238cc56e118beccce04d8757c40d0dbb0b00aa748872b89f082b64"
+    },
+    "0010": {
+      "oxts_lines": 294,
+      "images": 294,
+      "sha256": "d6a69f2b42de9e34357d7c3b581608a8eba2d4c57653da16e2401a7935395968"
+    },
+    "0011": {
+      "oxts_lines": 373,
+      "images": 373,
+      "sha256": "cf30652118322b5f072aab5c3c2247ceb361c5037d5260bd8f22e5fe556efb5f"
+    },
+    "0012": {
+      "oxts_lines": 78,
+      "images": 78,
+      "sha256": "587a3e2d75d93c22e4b97e95e2e73d2b9d07775d92b04678b2bd17d4937141f2"
+    },
+    "0014": {
+      "oxts_lines": 106,
+      "images": 106,
+      "sha256": "972a12e2a49105ce35478262c85ec3e96034500c80747b499918b9997490078a"
+    },
+    "0015": {
+      "oxts_lines": 376,
+      "images": 376,
+      "sha256": "0c8232e682d971fd7f5664d2884e678c71296ae0645998c58c61792199ea2af6"
+    },
+    "0016": {
+      "oxts_lines": 209,
+      "images": 209,
+      "sha256": "86f5cc3d367cc0d4fabbede35d8ae27d3898a8ffd86302acb1b88439b5550718"
+    },
+    "0017": {
+      "oxts_lines": 145,
+      "images": 145,
+      "sha256": "73cb8614ff2f6bbf8a8cee0a673b512e6d47959ed30a7850861ed23003536503"
+    },
+    "0018": {
+      "oxts_lines": 339,
+      "images": 339,
+      "sha256": "5454e5207a0541c45abd40f40b5fa4bba3b9203c63f5c2bed70cf8622722ae33"
+    },
+    "0019": {
+      "oxts_lines": 1059,
+      "images": 1059,
+      "sha256": "0051b2f95ea9ceb14cb6850d2efa2c594f7c41cee10fc0b5347d5a14982f0ec7"
+    },
+    "0020": {
+      "oxts_lines": 837,
+      "images": 837,
+      "sha256": "91e04acb2f62b38cbc7c40d3ea54df0302abe8bdad6942f04e2e2a31948d6460"
+    }
+  },
+  "all_line_counts_match_image_counts": true
+}

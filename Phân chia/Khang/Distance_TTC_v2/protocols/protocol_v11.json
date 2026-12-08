@@ -1,0 +1,200 @@
+{
+ "name": "v11 step 1: baselines on KITTI Object 3DOP val under the DistFormer protocol, everything fitted on train only",
+ "date_utc": "2026-11-12",
+ "plan": "C:/Users/Admin/.claude/plans/c-users-admin-downloads-kiem-tra-khoi-l-vast-hamster.md (step 1 and gates of step 2)",
+ "data": {
+  "split_dir": "protocols/split_3dop",
+  "split_source": "protocols/split_3dop/SOURCE.json (charlesq34/frustum-pointnets image_sets)",
+  "split_sha256": {
+   "train": "b6417a1d9b18c8fdb085128e633d28ff321b7674a6d1b3841b8f43d865b281cb",
+   "val": "657ac4bcc1e156e5b106a4ca18e1f88e012787ea1d2b5d0adeea97fee903fa86"
+  },
+  "n_images": {
+   "train": 3712,
+   "val": 3769
+  },
+  "val_count_note": "val has 3769 ids, DistFormer states 3768; 3712+3769=7481 = all KITTI Object training images, so 3768 is likely a miscount (last line has no newline).",
+  "gt_run": "outputs/20261112T134657Z_v11_gt",
+  "objects_csv_sha256": "39e2eedfc7b5f85de21e1bd0ef84e1c59bee237c41e5aa5d5cef971abae80e57",
+  "leakage_note": "38.7% of val images (1457/3769, dHash hamming<=4) have a near-duplicate in KITTI Tracking (outputs/20261112T134657Z_v11_gt/leakage.json). Irrelevant for distance methods fitted only on 3DOP train; relevant for later TTC models trained on Tracking.",
+  "day_note": "train and val share recording days (as in the DistFormer paper), so results do not measure generalisation to unseen days.",
+  "detections_cache": "paper-tomas2023-trisim/outputs/20261020T091659Z_detections (yolov10s_best.pt, imgsz 640, conf 0.25, 7481 frames)"
+ },
+ "detector_audit": {
+  "detector": "YOLOv10s, weights 07_KHANG_PIPELINE_HANDOFF/models/yolov10s_best.pt (config.yaml paths.yolo_weights), sha256 086207dc5b6cb08bd659a79c5562f3d6bbb26a19633b61bd8c199648d94b81b2 (equals best_pt.sha256 in models/result_yolov10s_seed17.json)",
+  "training_data": "BDD100K detection official train (69863 images; val 10000; test not used), 10 classes; data_yaml bdd100k_det_yolo/data.yaml, pack sha256 ac06bdd9e770b915cb40feac2af6885b522c97c0ec3d462761f239d2f2843055; initialised from Ultralytics COCO yolov10s.pt (sha256 65fa8332c38a7189597a268897bce6c1026f9499711b9761fb0c2c639b91d4d6)",
+  "evidence": [
+   "07_KHANG_PIPELINE_HANDOFF/models/result_yolov10s_seed17.json",
+   "07_KHANG_PIPELINE_HANDOFF/repo/object_rv2/common/protocol.json (dataset.name BDD100K detection official train/val)",
+   "07_KHANG_PIPELINE_HANDOFF/README.md (detector BDD100K 10 class)"
+  ],
+  "finding": "No KITTI image is in the detector's training set (BDD100K train only, COCO initialisation); the 3DOP val images were not seen. YOLO-box val results are not optimistic from detector leakage. Residual caveats: COCO pretraining content is not audited here; BDD100K is a different domain."
+ },
+ "gt_definitions": {
+  "lidar_p10": {
+   "column": "lidar_p10",
+   "role": "primary",
+   "text": "10th percentile (np.percentile) of the depths of velodyne points inside the 3D label box, rectified camera frame (DistFormer App. C: n-th depth point, n=0.1*N)"
+  },
+  "near_face": {
+   "column": "z_near",
+   "role": "secondary",
+   "min_z_m": 1.0,
+   "text": "nearest corner of the 3D label box along the optical axis (dtt.reference.z_nearest); objects with z_near<1.0 m dropped"
+  }
+ },
+ "filters": {
+  "distformer": {
+   "classes": [
+    "Car",
+    "Pedestrian",
+    "Cyclist"
+   ],
+   "rule": "objects.csv column distformer: type in classes, n_points>=1, lidar_p10>0, box-centre z>0; no occlusion/truncation/range rule (none stated in the paper)"
+  },
+  "car_only": {
+   "classes": [
+    "Car"
+   ],
+   "rule": "distformer filter restricted to Car"
+  },
+  "distformer_t03": {
+   "classes": [
+    "Car",
+    "Pedestrian",
+    "Cyclist"
+   ],
+   "max_truncated": 0.3,
+   "rule": "distformer filter and label truncated<=0.3 (secondary, added at lock after a TRAIN-only look: truncated objects with LiDAR p10 near 0 m give relative errors up to ~470 and dominate the mean AbsRel; per-class rows give Car)"
+  }
+ },
+ "boxes": {
+  "gt": "primary: label 2D box + GT class (DistFormer uses GT boxes)",
+  "yolo": "secondary: YOLOv10s detection matched 1-1 to the GT object (greedy highest IoU first, IoU>=0.5, dtt.v6.match_dets) against the distformer-filter objects of the frame; evaluated on matched objects only (match rate reported); class = detector class mapped to KITTI (config yolo_to_kitti), except DisNet which takes the GT class (recipe of B2)"
+ },
+ "metrics": {
+  "AbsRel": "mean|p-g|/g",
+  "SqRel": "mean (p-g)^2/g",
+  "RMSE": "sqrt mean (p-g)^2 (m)",
+  "RMSElog": "sqrt mean (ln p - ln g)^2",
+  "delta": "share max(p/g,g/p)<1.25^k, k=1,2,3",
+  "bins_m": [
+   "0-10",
+   "10-20",
+   "20-40",
+   "40+"
+  ],
+  "bins_by": "GT distance of the cell's GT definition"
+ },
+ "bootstrap": {
+  "unit": "image dHash cluster (connected components of hamming<=4 inside the evaluated split, dtt.split.dup_components on outputs/<gt_run>/dhash_object_<split>.npy)",
+  "n_resamples": 2000,
+  "seed": 17,
+  "hamming_max": 4,
+  "interval": "percentile 95%",
+  "paired": "same resamples for both methods; difference first minus second"
+ },
+ "methods": {
+  "report_order": [
+   "B1",
+   "V2-M",
+   "V2-M-L",
+   "FUc",
+   "B2e",
+   "FUc-L",
+   "B2e-L"
+  ],
+  "primary": [
+   "B1",
+   "V2-M",
+   "V2-M-L",
+   "FUc",
+   "B2e"
+  ],
+  "secondary_descriptive": [
+   "FUc-L",
+   "B2e-L"
+  ],
+  "paired": [
+   [
+    "FUc",
+    "V2-M"
+   ],
+   [
+    "B2e",
+    "V2-M"
+   ],
+   [
+    "V2-M-L",
+    "V2-M"
+   ],
+   [
+    "FUc",
+    "B2e"
+   ],
+   [
+    "FUc-L",
+    "V2-M-L"
+   ],
+   [
+    "B2e-L",
+    "V2-M-L"
+   ]
+  ],
+  "fit_population": "TRAIN rows only, GT boxes, project cleaning filter (config.yaml filter: classes Car/Van/Truck/Tram/Pedestrian/Cyclist, box_h>=25 px, occluded<=1, truncated<=0.3, label Z>=1.0); reference near also needs z_near>=1.0, reference lidar needs n_points>=1 and lidar_p10>0",
+  "B1": "Z=f_y*H/h with the textbook heights of config.yaml prior_fixed_h",
+  "V2-M": "Z=f_y*H[class]/h, H[class]=median(z_near*h/f_y) refit on train (the shipped protocols/priors_near_v2m.json was fitted on day D1 only and is not used)",
+  "V2-M-L": "same form, H[class]=median(lidar_p10*h/f_y) on train. NOTE: fitted to the LiDAR-p10 reference, i.e. to the evaluation GT definition (on train rows)",
+  "FUc": {
+   "text": "inverse-variance log fusion (dtt.fusion.fuse_log) of V2-M and the ground-plane cue (camera height 1.65, horizon=c_y) corrected by a per-camera self-calibration offset = median log(GP/V2-M) over TRAIN YOLO detections (box_h>=25) of that camera; guard: a camera with <200 usable train detections gets offset 0; cue bias/sigma(Z) fitted (dtt.fusion.fit_cue) on train YOLO-matched objects with YOLO boxes against z_near, V2-M bias fixed to 0",
+   "min_dets_per_camera": 200,
+   "min_box_h_px": 25
+  },
+  "FUc-L": "FUc with the V2-M-L prior and cue parameters fitted against lidar_p10",
+  "B2e": {
+   "text": "DisNet B2 (6 features, 3x100 SELU MLP, config disnet recipe, weighted MSE, early stopping on holdout AbsRel), target z_near, GT boxes for training, 3 seeds, prediction = mean of the 3 seeds (ensemble)",
+   "seeds": [
+    17,
+    29,
+    41
+   ],
+   "holdout_frac": 0.1,
+   "holdout_seed": 17,
+   "holdout_unit": "whole dHash clusters of train images"
+  },
+  "disnet": {
+   "seeds": [
+    17,
+    29,
+    41
+   ],
+   "holdout_frac": 0.1,
+   "holdout_seed": 17
+  },
+  "B2e-L": "B2e with target lidar_p10 (what DistFormer's DisNet baseline used)"
+ },
+ "paper_numbers": {
+  "source_file": "D:/FPTUNIVERSITY/Do_an/Task2_Depth_Report/analysis/paper_numbers.json",
+  "distformer_car_abs_rel": 0.0997,
+  "disnet_by_distformer_car_abs_rel": 0.2649,
+  "zhu_fang_car_abs_rel_base_vgg16": 0.15,
+  "zhu_fang_car_abs_rel_enhanced_vgg16": 0.161,
+  "distformer_all_classes_abs_rel": 0.1039,
+  "all_class_source": "https://ar5iv.labs.arxiv.org/html/2401.03191 Table 3 (Sec. 4.1) and Table C 'All' block, DistFormer (+MoM) ABS = 10.39% (re-read 2026-11-12 during v11 step 1)",
+  "car_source": "same page, Table C (Appendix G), Car block: DistFormer 9.97%, DisNet 26.49%",
+  "caveat": "paper trains DistFormer/DisNet on 3DOP train with its own preprocessing; our DisNet and heights are fitted by us and are not the paper's runs"
+ },
+ "gates_step2": {
+  "G1": "YOLO boxes: FUc+H - FUc dAbsRel, CI95 upper bound < 0",
+  "G2": "GT boxes: FUc+H - V2-M dAbsRel, CI95 upper bound < 0",
+  "G3": "int8 - fp32 dAbsRel on dev <= 0.003",
+  "G4": "<= 3 ms per crop, 1 CPU thread",
+  "claim_rule": "better than DistFormer only if Car, GT boxes, LiDAR p10 gives CI95 upper bound < 0.0997; otherwise report on par / worse with the CI",
+  "interpretation_added_at_lock": "G1/G2 are evaluated on the distformer filter (all classes), GT definition LiDAR p10 (primary), same cluster bootstrap and paired CIs as above; near-face is reported but not gating. Added here, before val is opened, because the plan text does not specify it."
+ },
+ "code_sha256": {
+  "src/dtt/v11/baselines.py": "dd016f994896e3b989e41d4b91551b6b50c18063237b2944b5ff43d41f34f4b1",
+  "scripts/91_v11_baselines.py": "04718a23f5b45c6e6436b7e3141d86b5ae889abc04ff1f34f1b3c097e231e260"
+ },
+ "opening_rule": "val is read by scripts/91_v11_baselines.py --eval-split val only, once, after VAL_OPENED_v11_step1.json is committed. Fitting never touches val rows. Negative results are kept."
+}

@@ -1,0 +1,10 @@
+{
+ "inputs": {
+  "results/v12/locked_results.json": "a581d1d88c33029d93fbb0351d6b73bdb86572ec3e10650bbfd26b9cb61c4edf",
+  "protocols/protocol_v12.json": "944d3054f5c2d5dcfd4060610985450dfc48e2736fa767db2094909e5b466d44",
+  "protocols/paper_numbers_v12.json": "f203d41cc565aaad8553ff26f0cbd61b9dd5d5af7c45f902842bacf7b4da9279",
+  "protocols/paper_numbers_v11.json": "995f09f1e10b0cdcd5663f6bdee504969b69490169fc456d9567a9d8e2c5589f"
+ },
+ "script": "scripts/121_v12_tables.py",
+ "script_sha256": "7e2cdc7e9dcdd2bdca9af48f101728aa488fa6206d1ae22d11afa8e657588a2f"
+}

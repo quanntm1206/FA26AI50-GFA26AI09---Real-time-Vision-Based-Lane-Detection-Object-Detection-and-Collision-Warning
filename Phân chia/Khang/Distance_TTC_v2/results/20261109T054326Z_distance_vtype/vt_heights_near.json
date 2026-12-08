@@ -1,0 +1,26 @@
+{
+ "variant": "VT-mix",
+ "tau": 0.9,
+ "mix": true,
+ "H_type_near": {
+  "Hatchback": 1.5403131712492169,
+  "Pickup": 1.5641071690911603,
+  "Seden": 1.5131495175780647,
+  "SUV": 1.5203711282022458
+ },
+ "H_class_near": {
+  "Car": 1.5435593040363456,
+  "Cyclist": 1.7609398183829443,
+  "Pedestrian": 1.717472113088243,
+  "Tram": 3.628842288848415,
+  "Truck": 2.881004688163136,
+  "Van": 2.0533643567325988
+ },
+ "kappa": 1.013369641509813,
+ "reject_classes": [
+  "Other"
+ ],
+ "min_box_px": 25,
+ "classifier_run": "20261109T051226Z_vtype_mobilenetv4_conv_small_s41",
+ "gates_passed": false
+}

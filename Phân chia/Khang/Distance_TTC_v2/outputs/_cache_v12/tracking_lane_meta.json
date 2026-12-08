@@ -1,0 +1,13 @@
+{
+ "model": "D:\\FPTUNIVERSITY\\Do_an\\07_KHANG_PIPELINE_HANDOFF\\models\\lane_onnx\\clrnet-r18.onnx",
+ "model_sha256": "a6f17c53c9da9046323502399e3b6f126623f724295f3fdca4c0c05d68c9f2d4",
+ "quan_repo": "D:\\adas\\qrepo",
+ "providers": [
+  "CUDAExecutionProvider",
+  "CPUExecutionProvider"
+ ],
+ "n_images": 5153,
+ "seconds": 267.8,
+ "what": "lane",
+ "set": "tracking"
+}
